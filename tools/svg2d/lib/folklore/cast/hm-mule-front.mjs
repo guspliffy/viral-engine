@@ -63,7 +63,7 @@ export const GAPS = [[[399, 476], [402, 468], [414, 458], [432, 444], [450, 432]
 export function drawFront(S, o) {
   // S: the state numbers of hm-mule.mjs (lenK, ribs, g, dim, j ...)      o: { L (screen -> picture px), hole, aim, open, crouch, hooves, sway, det, lw, swing, sc }
   const { t, det } = S, lw = Math.max(3.9, 3.4 / o.sc), g = S.g, up = 1 - o.crouch, back = [], front = [], ground = [], miss = [];
-  const HY = -205 * up + 9 * S.b - 14 * S.j + (o.bob ?? 0), sway = o.sway ?? 0, body = (p) => [385 + (p[0] - 385) * (1 - 0.05 * up) + sway + S.j * 3, p[1] + HY * (1 - 0.0 * p[1]), p[2]], st = { lw, g: 0.85 * g, mo: S.moon, det, seed: 3 };
+  const HY = -205 * up + 9 * S.b - 22 * S.j + (o.bob ?? 0), sway = o.sway ?? 0, body = (p) => [385 + (p[0] - 385) * (1 - 0.05 * up) + sway + S.j * 3, p[1] + HY * (1 - 0.0 * p[1]), p[2]], st = { lw, g: 0.85 * g, mo: S.moon, det, seed: 3 };
   const H = o.hooves;
   // ---- hind legs (behind everything)
   const hind = (sd) => {
@@ -89,7 +89,7 @@ export function drawFront(S, o) {
   // flames that drip out of the lowest gap
   if (S.ribs > 0.25) { let d = ""; for (const [x, l, i] of [[490, 74, 0], [514, 50, 1]]) { const q = l * (0.75 + 0.25 * Math.sin(t * 4.2 + i * 2)) * clamp(S.ribs * 1.2), y = 574 - i * 12, w = (a) => Math.sin(t * 5 + i - a) * a * 2; d += tapeD([[x + 6, y - 12], [x + 2, y + q * 0.2], [x + w(1), y + q * 0.5], [x - 5 + w(1.5), y + q * 0.75], [x - 4 + w(2), y + q]].map(body), 7, 0.3, 0.05, 0.3); } back.push(line(d, lw * 0.6, E.emberL) + fill(d, E.flameR)); }
   // collar bone over the ribs
-  back.push(piece({ o: [[376, 470], [380, 454], [406, 446], [430, 428], [454, 410], [482, 400], [512, 392], [520, 404], [500, 412], [474, 416], [450, 428], [426, 444], [404, 460], [392, 474]], li: [[[390, 456], [430, 434], [460, 412], [500, 398], [470, 414], [430, 440]]], fi: [[[[396, 468], [426, 446], [452, 430], [478, 416], [508, 408]], 6]], ln: [], ha: [] }, body, st));
+  back.push(piece({ o: [[372, 474], [376, 450], [404, 440], [430, 421], [454, 402], [482, 390], [516, 380], [526, 400], [504, 414], [476, 420], [452, 432], [428, 449], [406, 466], [392, 480]], tx: 0, li: [[[386, 452], [430, 428], [460, 406], [506, 390], [474, 410], [430, 438]]], fi: [[[[394, 472], [426, 448], [451, 431], [476, 419], [510, 408]], 8], [[[384, 450], [408, 442], [432, 424]], 4]], ln: [], ha: [] }, body, st));
   // ---- the forelegs with their blades
   const knees = {}, hv = {}, tops = [];
   const fore = (sd) => {
@@ -100,7 +100,7 @@ export function drawFront(S, o) {
     const pw = 33 * sg, pt = [add(F, [0, 0]), lerp2(F, hf.top, 0.5), hf.top], ax = unit(sub(hf.top, F)), nx = [-ax[1], ax[0]], q = (p, v) => add(p, nx, v), dP = path([q(F, -pw * 0.92), q(pt[1], -pw * 0.78), q(hf.top, -hf.topW * 1.02), q(hf.top, hf.topW * 1.02), q(pt[1], pw * 0.74), q(F, pw * 0.92), add(F, ax, -10)]);
     let s = piece(ARM, ma, sh) + hf.svg + inked(dP, HIDE.b, lw) + clipTo(dP, fill(path([q(F, sd * -pw * 0.15), q(pt[1], sd * -pw * 0.1), q(hf.top, sd * -pw * 0.2), q(hf.top, sd * -pw * 2), q(F, sd * -pw * 2)]), HIDE.s) + tape([q(F, sd * pw * 0.7), q(pt[1], sd * pw * 0.58), q(hf.top, sd * hf.topW * 0.8)], 13 * sg, mix(HIDE.b, E.flameR, 0.55 * g), 0.6, 0.6) + tape([q(F, sd * pw * 0.8), q(pt[1], sd * pw * 0.66), q(hf.top, sd * hf.topW * 0.92)], 6 * sg, mix(HIDE.b, E.fireRim, g), 0.6, 0.6) + (det > 0.4 ? tape([q(F, -pw * 0.2), q(pt[1], -pw * 0.3), q(hf.top, -pw * 0.5)], 3, INK) + tape([q(F, pw * 0.25), q(pt[1], pw * 0.15), q(hf.top, pw * 0.3)], 3, INK) : ""));
     s += cuff(add(hf.top, U, 3), U, hf.topW * 1.04, 15 * sg, HIDE.b, 6 + sd, lw * 0.8) + (det > 0.4 ? hatch([add(hf.top, nx, -hf.topW * 0.8), add(hf.top, nx, hf.topW * 0.8), [ax[0] * 14, ax[1] * 14], 10, 2.4 * sg, INK], id, 9 + sd) : "");
-    s += piece(SHANK, ms, sh) + piece(CAP, ms, sh) + piece(BLADE, (p) => { const q0 = m0(p), q1 = body(q0), hh = clamp((400 - q0[1]) / 300); return [q1[0] + sd * S.j * 9 * hh, q1[1] - (S.j * 16 + 3 * S.b) * hh, p[2]]; }, { ...sh, seed: 11 + sd });
+    s += piece(SHANK, ms, sh) + piece(CAP, ms, sh) + piece(BLADE, (p) => { const q0 = m0(p), q1 = body(q0), hh = clamp((400 - q0[1]) / 300); return [q1[0] + -sd * S.j * 12 * hh, q1[1] - (S.j * 34 + 3 * S.b) * hh, p[2]]; }, { ...sh, seed: 11 + sd });
     return s;
   };
   const near = H.fl.show >= H.fr.show ? 1 : -1; front.push(fore(near), fore(-near));
@@ -108,7 +108,7 @@ export function drawFront(S, o) {
   front.push(N.loose, N.svg, N.hair, N.hole, N.fire, N.bridle); if (N.miss) miss.push(N.miss);
   front.push(S.out > 0.02 && S.out < 1 ? embers([hole[0] - 60, hole[1] - 10, hole[0] + 60, hole[1] + 160], 9, t, 1 - S.out * 0.7, 5, 6, 160) : "", det > 0.3 && S.g > 0.2 ? embers([200, 560, 600, 1000], 14, t, clamp(S.g), 9, 4.5, 170) : "");
   // sparks under the hooves: o.spark { fl: u, ... } u 0..1
-  for (const k of ["fl", "fr", "hl", "hr"]) { const u = o.spark?.[k]; if (u > 0 && u < 1) (k[0] === "f" ? front : back).push(sparks([H[k].x, H[k].y - 6], u, k[0] === "f" ? 130 : 60, k.charCodeAt(1), k[0] === "f" ? 14 : 8)); }
+  for (const k of ["fl", "fr", "hl", "hr"]) { const u = o.spark?.[k]; if (u > 0 && u < 1) (k[0] === "f" ? front : back).push(sparks([H[k].x, H[k].y - 6], u, k[0] === "f" ? 130 : 60, k.charCodeAt(1), k[0] === "f" ? 14 : 8, true, (k[0] === "f" ? 32 : 18) * (1 + 0.9 * H[k].show))); }
   // ---- the light bars on the road
   const gl = clamp(S.ribs * 0.9 + 0.1) * (1 - S.out), c0 = [390 + sway, 560 + HY * 0.5]; let bars = "", sh = "";
   for (const sd of [-1, 1]) for (const [a0, a1, y0b, l] of [[0.2, 0.31, 870, 330], [0.4, 0.56, 862, 420], [0.68, 0.86, 858, 520], [1.02, 1.3, 850, 620], [1.55, 1.95, 846, 700]]) { const w = 0.02 * Math.sin(t * 2.6 + a0 * 7) + 0.03 * S.b, q0 = (a, y) => [c0[0] + sd * Math.tan(Math.atan(a + w)) * (y - c0[1]), y], y1b = y0b + l * (0.8 + 0.2 * gl); bars += path([[...q0(a0, y0b), 1], [...q0(a1, y0b), 1], [...q0(a1 * 1.02, y1b), 1], [...q0((a0 + a1) / 2, y1b + 150), 1], [...q0(a0 * 1.01, y1b - 14), 1]]); }

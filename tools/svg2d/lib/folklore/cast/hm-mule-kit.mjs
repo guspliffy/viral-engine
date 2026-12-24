@@ -115,8 +115,8 @@ export function embers(box, n0, t, a = 1, seed = 1, sz = 4, up = 120) {
   return fill(d, E.emberL) + fill(d2, E.ember) + s;
 }
 // sparks of iron on stone: white strokes that fly out from p. u 0..1 = their life
-export function sparks(p, u, r, seed = 1, n0 = 12, half = true) {
-  if (u <= 0 || u >= 1) return ""; let d = ""; for (let i = 0; i < n0; i++) { const a = half ? -Math.PI * (0.03 + 0.94 * (i + 0.3 + 0.4 * rnd(i, seed)) / n0) : TAU * (i + rnd(i, seed)) / n0, side = Math.abs(Math.cos(a)), l = r * (0.45 + 0.75 * rnd(i, seed + 2)) * (0.5 + 0.7 * side), e = 1 - Math.pow(1 - u, 2), e0 = Math.max(0, e * 1.15 - 0.42), q = [Math.cos(a), Math.sin(a) * 0.8 + 0.1], A = add(p, q, l * (0.25 + e0)), B = add(p, q, l * (0.25 + e)), h = r * 0.022 * (1 - u) * (0.7 + rnd(i, 7)), n = [-q[1], q[0]]; d += `M${P2(A)}L${P2(add(lerp2(A, B, 0.7), n, h))}L${P2(B)}L${P2(add(lerp2(A, B, 0.7), n, -h))}Z`; }
+export function sparks(p, u, r, seed = 1, n0 = 12, half = true, r0 = 0) {
+  if (u <= 0 || u >= 1) return ""; let d = ""; for (let i = 0; i < n0; i++) { const a = half ? -Math.PI * (0.03 + 0.94 * (i + 0.3 + 0.4 * rnd(i, seed)) / n0) : TAU * (i + rnd(i, seed)) / n0, side = Math.abs(Math.cos(a)), l = r * (0.45 + 0.75 * rnd(i, seed + 2)) * (0.5 + 0.7 * side), e = 1 - Math.pow(1 - u, 2), e0 = Math.max(0, e * 1.15 - 0.42), q = [Math.cos(a), Math.sin(a) * 0.55 + 0.06], A = add(p, q, r0 + l * (0.25 + e0)), B = add(p, q, r0 + l * (0.25 + e)), h = r * 0.022 * (1 - u) * (0.7 + rnd(i, 7)), n = [-q[1], q[0]]; d += `M${P2(A)}L${P2(add(lerp2(A, B, 0.7), n, h))}L${P2(B)}L${P2(add(lerp2(A, B, 0.7), n, -h))}Z`; }
   return fill(d, E.spark);
 }
 
@@ -184,4 +184,4 @@ export function hoof(o) {
   return { svg: s, top: L(0, topY), topW: tw * r, L };
 }
 // the hairy cuff over the hoof
-export function cuff(c, U, w, h, col, seed, lw) { const X = [-U[1], U[0]], q = (x, y, k) => [c[0] + X[0] * x * w + U[0] * y * h, c[1] + X[1] * x * w + U[1] * y * h, k], p = [q(-0.92, 0.7), q(-1.1, 0.1)]; for (let i = 0; i <= 14; i++) { const x = -1.08 + 2.16 * i / 14; p.push(q(x, (i % 2 ? 0.02 : -0.42 - 0.35 * rnd(i, seed)) - 0.12 * (1 - x * x), 1)); } p.push(q(1.1, 0.1), q(0.92, 0.7), q(0, 1)); return inked(path(p), col, lw); }
+export function cuff(c, U, w, h, col, seed, lw) { const X = [-U[1], U[0]], q = (x, y, k) => [c[0] + X[0] * x * w + U[0] * y * h, c[1] + X[1] * x * w + U[1] * y * h, k], p = [q(-0.84, 1.1), q(-0.97, 0.35)]; for (let i = 0; i <= 14; i++) { const x = -1.08 + 2.16 * i / 14; p.push(q(x, (i % 2 ? 0.02 : -0.42 - 0.35 * rnd(i, seed)) - 0.12 * (1 - x * x), 1)); } p.push(q(0.97, 0.35), q(0.84, 1.1), q(0, 1.3)); let hs = ""; for (let i = 0; i < 9; i++) { const x = -0.85 + 0.21 * i; hs += tapeD([q(x * 0.9, 0.5 + 0.3 * rnd(i, 3)), q(x, 0.1), q(x * 1.06, -0.25)], w * 0.06, 0.1, 0.1); } return inked(path(p), col, lw) + fill(path([q(-0.86, 0.55), q(-0.8, 1.6), q(0.8, 1.6), q(0.86, 0.55), q(0, 0.5)]), col) + fill(hs, mix(col, INK, 0.6)); }
