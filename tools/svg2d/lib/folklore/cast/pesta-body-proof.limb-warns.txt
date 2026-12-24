@@ -1,0 +1,25 @@
+# Pesta (A2 proof board). She is a monster folded double that walks on her tools: elbows high over the back, head hanging down on a long neck.
+intended door ELBOW_UP her.L the design: elbows stick up over the back (ref/pesta-big-v2.jpg)
+intended door ELBOW_UP her.R the design: elbows stick up over the back
+intended door ARM_RATIO her.L the upper arm points away from the camera, the forearm hangs down to the broom
+intended stand3 ELBOW_UP her.R the design: elbow up beside the rake
+intended leave ELBOW_UP her.R the design: elbow up beside the rake
+intended leave ARM_RATIO her.L foreshortened while she turns
+intended leave LEG_POP her.R a real step out of the turn, the foot is under the skirt
+intended walk3 ARM_RATIO her.R seen from behind, the forearm points away from us
+intended walk3 FOOT_UP her.L seen from behind: the toes point away from us, up on the screen
+intended walk3 FOOT_UP her.R seen from behind: the toes point away from us, up on the screen
+intended walk4 ELBOW_UP her.R the design: elbows over the back
+intended walk4 ELBOW_UP her.L the design: elbows over the back
+intended walk4 ARM_RATIO her.L foreshortened
+intended walk4 ARM_POP her.R the rake swings forward to its next hole
+intended walk4 LEG_POP her.L one dragged step
+intended walk4q ELBOW_UP her.R the design: elbows over the back
+intended walk4q ELBOW_UP her.L the design: elbows over the back
+intended walk4q ARM_POP her.R the rake swings forward to its next hole
+intended walk4q LEG_POP her.L one dragged step
+intended walk4 ARM_RATIO her.R foreshortened: the upper arm points into the depth
+intended walk4 ARM_RATIO her.L foreshortened: the upper arm points into the depth
+intended walk4q ARM_RATIO her.R foreshortened: the upper arm points into the depth
+intended walk4 HAND_IN_FACE her.R seen in motion, reads right
+intended walk4q HAND_IN_FACE her.R seen in motion, reads right

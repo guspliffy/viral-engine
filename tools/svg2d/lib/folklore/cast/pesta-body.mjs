@@ -1,7 +1,7 @@
 // PESTA: THE WHOLE BODY (A2, 24 Dec 2026). Truth: design/ref/pesta-big-v2.jpg: folded over double, the back above everything, elbows higher than the back, a long bony neck that hangs down in front, the head low, the skirt behind it like a red wall. She walks on her rake and her broom.
 // ============================== USAGE ==============================
 //   import * as BO from "./folklore/cast/pesta-body.mjs";
-//   const z = BO.body(pose, st, head)  ->  { svg (= back + front + tools + hands), back (skirt, feet), front (back, arms, shawl, neck, head), tools, hands (forearm + hand on the tool), dust, floor (ash line, shadow: lay it UNDER her), at }
+//   const z = BO.body(pose, st, head)  ->  { svg (= back + front + tools + hands), back (skirt, feet), front (back, arms, shawl, neck, head), tools, hands (forearm + hand on the tool), dust, floor (soft shadow on the ground, with walk3 / walk4 also the ash line: lay it UNDER her; not inside svg), at }
 //   st     every pose has its own numbers from PL.VIEWS: st = { t } is enough. Always: t (seconds), side: -1 | 1 (where the warm light is; -1 = screen left), warm 0..1, cold 0..1 (ice-blue rim), clack: [seconds] (hem things knock), dark 0..1
 //   head   goes to herHead of pesta-face.mjs (eyeL, eyeR, talk, suck, open, spots, yaw, pitch, roll as ADDITIONS to what the pose does)
 //   at     { head, hole, eyes, neck, handL, handR, elbowL, elbowR, rakeFoot, broomGrip, top: [x, y] (highest point of the back) }      L / R = HER left / right (her right hand has the rake: SCREEN LEFT when she looks at us)
@@ -19,6 +19,7 @@ import * as TL from "./pesta-tools.mjs";
 import * as CL from "./pesta-cloth.mjs";
 import * as HF from "./pesta-face.mjs";
 import { herHand } from "./pesta.mjs";
+import { bookShut } from "./pesta-book.mjs";
 import { logArm, logHand, logLeg } from "../../limbs.mjs";
 import { r1, pt, F, S, OUT, poly, mid, blade, wedge, form } from "./pesta-cloth.mjs";
 const { M, E, lerp, clamp, hash, mix, smoothPath, uid } = PE, V = PL.VIEWS, R = Math.PI / 180, TAU = Math.PI * 2;
@@ -82,6 +83,8 @@ function figure(q) {
   const dk = q.dark ?? 0.35, dq = (c, z = 1) => mix(c, "#0f0c16", dk * 0.75 * z), skin = { fill: dq(mix(M.wax, M.waxD, 0.2)), shade: dq(mix(M.waxD, M.fold, 0.3)), light: dq(mix(M.wax, M.waxL, 0.6)), line: M.fold, warm, cold }, backTone = { fill: dq(mix(M.wax, M.waxD, 0.75), 1.1), shade: mix(mix(M.waxD, M.fold, 0.55), M.kerchD, 0.3), light: dq(mix(M.wax, M.waxD, 0.15)) };
   // ---- skirt and feet
   const hem = q.hem ?? {}, sk = CL.skirt((r, h, f) => at(r, h, f), { t, cam: -yaw, f0: hem.f0 ?? B.pel[1] + 0.12, top: [B.pel[0] + 0.22, hem.top ?? 0.4], hem: [hem.h ?? 0.1, hem.r ?? 0.95], sway: hem.sway, side, lit: warm, sw, belt: q.belt ?? true, clack: q.clack, swing: hem.swing, detail: det, squash: hem.squash, rim: cold ? -side : 0, thingZ: hem.thingZ, folds: hem.folds, things: hem.things });
+  const bA = 2.05, bf = Math.cos(bA + yaw * R), bk = bf > 0.12 ? (() => { const p = sk.at(0.3, bA), z = p[2] * 0.46 * (0.45 + 0.55 * bf); return CL.tight(bookShut({ x: p[0], y: p[1] + p[2] * 0.12, w: z, ang: 5 + CL.hang(3, t, { swing: hem.swing, clack: q.clack }) * 0.5, belt: true }).svg); })() : "";
+  sk.svg += bk;
   const foot = (f, i) => { const G = frame(f.p, f.yaw ?? yaw), z = (r, h, ff) => P(G(r, h + (f.lift ?? 0), ff)), g = i ? 1 : -1, H = hull([...[0, 1, 2, 3, 4, 5].map((j) => z(0.1 * Math.sin(j * 60 * R), 0.02, -0.12 + 0.1 * Math.cos(j * 60 * R))), z(-0.17, 0, 0.36), z(0.17, 0, 0.36), z(-0.14, 0.1, 0.34), z(0.14, 0.1, 0.34), z(-0.12 + 0.05 * g, 0.03, 0.54), z(0.12 + 0.03 * g, 0.03, 0.5), z(0, 0.28, 0.02), z(-0.09, 0.24, -0.06), z(0.09, 0.24, -0.06)], 26), a = z(0, 0.18, -0.02), b = z(0, 0.62, f.knee ?? 0.1), kk = a[2]; logLeg({ owner: `her.${i ? "L" : "R"}`, hip: b, knee: z(0, 0.6, 0), ankle: a, heel: z(0, 0, -0.15), toe: z(0, 0, 0.5), k: 1, headH: kk, creature: true, planted: !(f.lift > 0.02), edge: true });
     const toes = z(0, 0.05, 0.4), front = Math.cos((f.yaw ?? yaw) * R); let tl = ""; if (front > -0.2 && det > 0.5) for (const r of [-0.07, 0.0, 0.07]) tl += wedge(z(r, 0.07, 0.34), z(r, 0.07, 0.42), z(r * 1.15, 0.01, 0.52), kk * 0.014);
     return tube([b, mid(b, a, 0.5), a], [0.14 * kk, 0.12 * kk, 0.14 * kk], { ...skin, sw, warm: 0, cold: 0, seed: 3 + i }).svg + form(smoothPath(H, true, 0.5), skin.fill, sw, F(smoothPath(H.map((p) => [p[0] - side * kk * 0.12, p[1] + kk * 0.06])), skin.shade, ` opacity=".7"`) + F(tl, skin.line) + S(`M${r1(toes[0] - kk * 0.2)},${r1(toes[1] - kk * 0.1)}q${r1(kk * 0.2)},${r1(-kk * 0.05)} ${r1(kk * 0.4)},0`, skin.shade, sw * 0.5)); };
@@ -126,11 +129,13 @@ function figure(q) {
   // ---- the order of things
   const G = (s) => `<g>${s}</g>`; let back, front, tools = "", hands = "";
   const nearL = -sy > 0 ? 1 : -1;   // which arm is nearer to us from the side: her left when she looks to the screen left
-  if (cy > 0.35) { back = G(feet) + G(sk.svg); front = G(torso) + G(capeS + capes) + AR.all + AL.all + G(shawl) + neck + hd.svg + AR.hb + AL.hb; tools = (rk?.svg ?? "") + (bm?.svg ?? ""); hands = AR.hf + AL.hf; }
+  const farR = cy > 0.35 && sy < -0.3, farL = cy > 0.35 && sy > 0.3 && !!bm;   // turned: the tool on her far side goes behind her head
+  if (cy > 0.35) { back = G(feet) + G(sk.svg); front = G(torso) + G(capeS + capes) + (farR ? AR.all + AR.hb + (rk?.svg ?? "") + AR.hf : AR.all) + (farL ? AL.all + AL.hb + bm.svg + AL.hf : AL.all) + G(shawl) + neck + hd.svg + (farR ? "" : AR.hb) + (farL ? "" : AL.hb); tools = (farR ? "" : rk?.svg ?? "") + (farL ? "" : bm?.svg ?? ""); hands = (farR ? "" : AR.hf) + (farL ? "" : AL.hf); }
   else if (!behind) { const far = nearL > 0 ? [AR, rk] : [AL, bm], near = nearL > 0 ? [AL, bm] : [AR, rk]; back = far[0].hb + (far[1]?.svg ?? "") + far[0].all + far[0].hf + G(feet) + G(torso) + G(sk.svg + sash); front = neck + G(capeS + capes) + near[0].hb; tools = near[1]?.svg ?? ""; hands = near[0].all + G(shawl) + hd.svg + near[0].hf; }
   else { back = hd.svg + neck + AR.hb + (rk?.svg ?? "") + AR.all + AR.hf + AL.hb + (bm?.svg ?? "") + AL.all + AL.hf; front = G(feet) + G(capeS + capes) + G(shawl) + G(torso) + G(sk.svg + sash); }
   const top = HB.reduce((m, p) => p[1] < m[1] ? p : m, HB[0]), g0 = P([pos[0], 0, pos[1]]);
-  [back, front, tools, hands] = [back, front, tools, hands].map(CL.tight); return { back, front, tools, hands, dust: hd.dust ?? "", svg: back + front + tools + hands + (hd.dust ?? ""), at: { head: [H0.x, H0.y, H0.k], hole: hd.at.hole, eyes: hd.at.eyes, neck: ne, ...seen, rakeFoot: rk?.at.foot, broomGrip: gL, top, ground: g0 } };
+  [back, front, tools, hands] = [back, front, tools, hands].map(CL.tight); const shade = (c, w, a) => F(smoothPath(Array.from({ length: 12 }, (_, i) => { const an = i / 12 * TAU, z = 1 + 0.12 * (hash(i * 3) - 0.5); return [c[0] + Math.cos(an) * c[2] * w * z, c[1] + Math.sin(an) * c[2] * w * 0.2 * z]; })), E.ink, ` opacity="${a}"`), fc = P(W(0, 0, B.pel[1] + 0.12)), floor = shade(fc, 1.05, 0.3) + (q.rake && q.rake.foot[1] < 0.05 ? shade(P([q.rake.foot[0], 0, q.rake.foot[2]]), 0.2, 0.35) : "");
+  return { floor, back, front, tools, hands, dust: hd.dust ?? "", svg: back + front + tools + hands + (hd.dust ?? ""), at: { head: [H0.x, H0.y, H0.k], hole: hd.at.hole, eyes: hd.at.eyes, neck: ne, ...seen, rakeFoot: rk?.at.foot, broomGrip: gL, top, ground: g0 } };
 }
 
 // ================================================================ THE POSES
@@ -152,7 +157,7 @@ function door(st, head) {
 TL.broom.gripOf = (pose, u) => TL.broom(pose, { twigs: 0, rim: 0 }).at.grip(u);
 function stand3(st, head) {
   const vw = V.DOOR_B, h = vw.heads.her, t = st.t ?? 0, k = st.k ?? h.k, L = clamp(st.leave ?? 0), n = clamp(st.nod ?? 0), P = camera({ cx: st.x ?? h.x, hz: vw.hz + ((st.y ?? h.y) - h.y), k, e: 1.15, D: 9 });
-  const dir = st.dir ?? -1, yaw = dir * 84 * ramp(L, 0, 0.42), g = gait(0.25 + clamp((L - 0.2) / 0.8) * (st.cycles ?? 1.6), 1.05), W0 = frame([0, 0], dir * 84), wk = (s, r) => { const p = W0(r, 0, s); return [p[0], p[2]]; }, mv = ramp(L, 0.05, 0.4);
+  const dir = st.dir ?? -1, yaw = dir * 84 * ramp(L, 0, 0.42), g = gait(0.28 + clamp((L - 0.2) / 0.8) * (st.cycles ?? 1.6), 1.05), W0 = frame([0, 0], dir * 84), wk = (s, r) => { const p = W0(r, 0, s); return [p[0], p[2]]; }, mv = ramp(L, 0.05, 0.4);
   const body0 = wk(g.body, 0), pos = [body0[0], body0[1] - 0.55 * (1 - mv)], br = 0.014 * Math.sin(t * 1.4), B = mixB(RISE, { ...FOLD, head: [1.85, 1.55] }, mv * 0.6);
   B.a = [B.a[0] + br, ...B.a.slice(1)];
   const f0 = [-0.98, 0, 0.62], rw = wk(0.75 + g.tool, -0.75), rakeFoot = [lerp(f0[0], rw[0], mv), g.toolLift + 0.3 * bump(L, 0.05, 0.4), lerp(f0[2], rw[1], mv)], lean = [lerp(0.16, dir * -0.32, mv), 4.6, lerp(-0.18, 0, mv)], rakeTop = add(rakeFoot, lean), handR = add(rakeFoot, mul(lean, 0.52)), W = frame(pos, yaw);
@@ -165,22 +170,22 @@ const mixB = (a, b, u) => Object.fromEntries(Object.keys(a).map((q) => [q, a[q].
 // one stride: the rake (and then the broom) swings forward and lands, the body is pulled after it, the feet are dragged. c = strides so far, d = length of one. Everything planted stands still.
 function gait(c, d) {
   const n = Math.floor(c), p = c - n, st = (a, b) => (n + ramp(p, a, b)) * d;
-  return { p, tool: st(0.02, 0.24), toolLift: 0.3 * bump(p, 0.02, 0.24), tool2: st(0.2, 0.42), tool2Lift: 0.26 * bump(p, 0.2, 0.42), body: (n + 0.5 * ramp(p, 0.26, 0.66) + 0.5 * ramp(p, 0.3, 0.95)) * d, footL: st(0.46, 0.7), liftL: 0.05 * bump(p, 0.46, 0.7), footR: st(0.7, 0.96), liftR: 0.05 * bump(p, 0.7, 0.96), haul: bump(p, 0.24, 0.7) };
+  return { p, tool: st(0.0, 0.27), toolLift: 0.26 * bump(p, 0.0, 0.27), tool2: st(0.22, 0.48), tool2Lift: 0.24 * bump(p, 0.22, 0.48), body: (n + 0.5 * ramp(p, 0.26, 0.66) + 0.5 * ramp(p, 0.3, 0.95)) * d, footL: st(0.42, 0.7), liftL: 0.05 * bump(p, 0.42, 0.7), footR: st(0.68, 0.98), liftR: 0.05 * bump(p, 0.68, 0.98), haul: bump(p, 0.24, 0.7) };
 }
-export const TOCK = 0.24;   // of a stride: the moment the rake lands
+export const TOCK = 0.27;   // of a stride: the moment the rake lands
 function walk(st, head, four) {
   const t = st.t ?? 0, A = V.AWAY.her, from = st.from ?? (four ? [260, 1420] : A.from), to = st.to ?? (four ? [820, 1420] : A.to), k0 = st.k0 ?? st.k ?? (four ? 190 : A.k0), k1 = st.k1 ?? st.k ?? (four ? 190 : A.k1), cyc = st.cycles ?? (four ? Math.max(1, Math.round(Math.hypot(to[0] - from[0], 0) / k0 / 0.95)) : 2), u = st.u ?? 0; let P, d, hx, hz;
   if (Math.abs(k0 - k1) > 1) { const e = (from[1] - to[1]) / (k0 - k1), X1 = (to[0] - from[0]) / k1; d = Math.max(st.stride ?? 1.15, Math.abs(X1) * 1.12 / cyc); const Z1 = -Math.sqrt(d * d * cyc * cyc - X1 * X1) * Math.sign(k0 - k1), D = Z1 / (1 - k0 / k1); P = camera({ cx: from[0], hz: from[1] - e * k0, k: k0, e, D }); hx = X1; hz = Z1; }
   else { const e = st.e ?? 2.3; P = camera({ cx: from[0], hz: from[1] - e * k0, k: k0, e, D: 14 }); hx = (to[0] - from[0]) / k0; hz = -(st.yaw !== undefined && Math.abs(st.yaw) < 80 ? 0 : 0); d = Math.abs(hx) / cyc; }
   const yaw = st.yaw !== undefined ? st.yaw : Math.atan2(hx, hz) / R, path = Math.atan2(hx, hz) / R, G = frame([0, 0], path), O = (s, r) => { const p = G(r, 0, s); return [p[0], p[2]]; }, g = gait(u * cyc, d), pos = O(g.body, 0), W = frame(pos, yaw), rel = (r, f, s0) => { const a = frame([0, 0], yaw)(r, 0, f), m = O(s0, 0); return [a[0] + m[0], a[2] + m[1]]; };
   const B = mixB(FOLD, RISE, four ? 0.12 : 0.3); B.a = [B.a[0] + 0.05 * g.haul, ...B.a.slice(1)]; B.sho = [B.sho[0] - 0.09 * g.haul, ...B.sho.slice(1)]; B.b = [B.b[0] - 0.03 * g.haul, ...B.b.slice(1)];
-  const sd = Math.abs(Math.sin(yaw * R)), rp = rel(-0.78, four ? lerp(1.75, 1.2, sd) : 1.75, g.tool), rakeFoot = [rp[0], g.toolLift, rp[1]], tip = W(-0.62, 4.5, (four ? 0.35 + 0.42 * (lerp(1.75, 1.2, sd) + g.tool - g.body) : 1.2) + 0.1 * g.haul), rakeTop = [tip[0], 4.6 + g.toolLift, tip[2]], handR = [0, 1, 2].map((i) => lerp(rakeFoot[i], rakeTop[i], 0.5));
+  const sd = Math.abs(Math.sin(yaw * R)), rp = rel(-0.78, four ? lerp(1.75, 1.2, sd) : 1.75, g.tool), rakeFoot = [rp[0], g.toolLift, rp[1]], tip = W(-0.62, 4.5, (four ? 0.35 + 0.42 * (lerp(1.75, 1.2, sd) + g.tool - g.body) : 1.2) + 0.1 * g.haul), rakeTop = [tip[0], 4.6 + g.toolLift, tip[2]], handR = [0, 1, 2].map((i) => lerp(rakeFoot[i], rakeTop[i], four ? 0.41 : 0.5));
   let broomPose = null, handL; if (four) { const bp = rel(0.78, lerp(1.75, 2.2, sd), g.tool2), bt = W(0.72, 0, lerp(1.45, 0.9, sd) + 0.5 * (g.tool2 - g.body) * sd + 1.05 * sd), a = P([bp[0], g.tool2Lift, bp[1]]), b = P([bt[0], 3.3 + g.tool2Lift, bt[2]]); broomPose = { end: a.slice(0, 2), tips: b.slice(0, 2), sway: 5 * Math.sin(g.p * TAU) }; handL = [0, 1, 2].map((i) => lerp([bp[0], g.tool2Lift, bp[1]][i], [bt[0], 3.3 + g.tool2Lift, bt[2]][i], 0.58)); } else handL = W(1.72 + 0.03 * Math.sin(t * 1.3), 1.42 + 0.05 * g.haul, 0.1 + 0.16 * Math.sin((g.p - 0.3) * TAU));
   const z = figure({ P, k: P([pos[0], 0, pos[1]])[2], t, pos, yaw, B, side: st.side ?? 1, warm: st.warm ?? (four ? 0.4 : 0), cold: st.cold ?? 1, dark: st.dark ?? 0.45, detail: 0.7, clack: st.clack, head, pitch: 14 - 6 * g.haul, close: st.close ?? 0,
     hem: { r: 0.86, h: 0.3, sway: (v) => [0.07 * v * v * Math.sin(g.p * TAU + 1 - v * 1.4), -0.2 * v * v * bump(g.p, 0.24, 0.92)], swing: 9 }, feet: [{ p: rel(-0.4, -0.98, g.footR), yaw, lift: g.liftR, knee: 0.45 }, { p: rel(0.4, -0.98, g.footL), yaw, lift: g.liftL, knee: 0.45 }],
     handK: four ? 1 : 1.25, rake: { foot: rakeFoot, top: rakeTop, view: "front", w: 1.9, yaw: Math.abs(Math.sin(yaw * R)) * 62 }, broomPose, handR, handL, poleR: W(-1.5, 4.6, 0.2), poleL: four ? W(1.5, 4.6, 0.2) : W(2.6, 3.0, -0.6), hangAng: four ? undefined : 97, lens: { R: four ? [1.2, 1.2] : [1.05, 1.3], L: four ? [1.32, 1.36] : [1.12, 1.2] } });
   z.at.tocks = Array.from({ length: Math.ceil(cyc) }, (_, i) => (i + TOCK) / cyc).filter((q) => q <= 1);
-  const N = 9, tr = Array.from({ length: N }, (_, i) => { const s = lerp(-3.2, g.body - 1.1, i / (N - 1)), p = O(s, 0.04 * Math.sin(s * 3)), a = P([p[0], 0, p[1]]); return [a[0], a[1], a[2] * 0.42]; }).filter((p) => p[2] > 0 && p[2] < 400); z.floor = CL.ash(tr, { t }); return z;
+  const N = 9, tr = Array.from({ length: N }, (_, i) => { const s = lerp(-3.2, g.body - 1.1, i / (N - 1)), p = O(s, 0.04 * Math.sin(s * 3)), a = P([p[0], 0, p[1]]); return [a[0], a[1], a[2] * 0.42]; }).filter((p) => p[2] > 0 && p[2] < 400); z.floor = CL.ash(tr, { t }) + z.floor; return z;
 }
 function skirtWall(st) {
   const p = clamp(st.pull ?? 0), t = st.t ?? 0, w = CL.skirtWall({ y: V.DRAG.skirtY, t, pull: p, clack: st.clack, side: st.side ?? -1, w: st.w }), hk = st.hook ?? mid(V.DRAG.table.from, V.DRAG.table.to, ease(p)), tp = st.top ?? [hk[0] + 420, hk[1] - 1150], r = TL.rake({ foot: [hk[0], hk[1] + 40], top: tp }, { view: "down", w: 700, pull: -0.8, rim: 1 });
