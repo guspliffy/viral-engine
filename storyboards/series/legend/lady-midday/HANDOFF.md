@@ -1,6 +1,6 @@
 # HANDOFF: legend-lady-midday (Until one o'clock; Sorbs, Germany / Poland; recipe A, all code)
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper (v7) by section when a step needs it.
-**STATUS 24 Dec 2026: STORY v3 + LOOK LOCKED and BUILD ORDERED by Jonny 15:38 Berlin (card cmsg_01YCKTvBCTSRKePBnonvhTQZWyRRiptguddWwFPovge3Yf, "Lock it and build it"). VOICES OPEN.**
+**STATUS: DELIVERED 24 Dec 2026, see DELIVERY.md (project files). STORY v3 + LOOK LOCKED and BUILD ORDERED by Jonny 24 Dec 15:38 Berlin (card "Lock it and build it").**
 
 ## Jonny's own words (24 Dec, Berlin time)
 13:38 picked the concept on a card ("My five, all at the same time"). 14:06 "feel free to chose the stiries". 14:07 "choose what you think is best the stories need to be really good". So the twist, the ending and her line are OUR picks (OPTIONS.md, last part). 15:38 "Lock it and build it", with the story and the six pictures (design/look-board.jpg) in front of him.
