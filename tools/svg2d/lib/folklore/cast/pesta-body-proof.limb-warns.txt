@@ -17,3 +17,4 @@ intended walk4 LEG_POP her.L one dragged step, half under the skirt
 intended walk4q ELBOW_UP her.R the design: elbows over the back
 intended walk4q ELBOW_UP her.L the design: elbows over the back
 intended walk4q LEG_POP her.L one dragged step, half under the skirt
+intended door ARM_RATIO her.R spider arms: the forearm to the rake is longer than the upper arm, as in key-i1
