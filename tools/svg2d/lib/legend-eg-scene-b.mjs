@@ -186,7 +186,7 @@ function breakfast(t, s) { // s { egle, girl, eldest, young: { m, lt }, drop, br
   for (const n of ["young", "eldest", "egle", "girl"]) { const { m, lt, key } = s[n], cam = make("27c" + key, () => aimCam(m, s[n].t0 ?? 0, B27[n], { tilt: 0.2 })), g0 = m.at(lt); s[n].fix?.(g0, cam, f); if (s[n].ty) g0.solids = g0.solids.map((q) => (q.id === "table" ? cutTop(s[n].ty, s[n].zt, q) : q)); let g;
     if (s[n].onTop === "L") { const st = g0.people[0]; st.hide = { L: 1 }; g = people(g0, cam); st.hide = { R: 1 }; un += g.under; ov += g.over; top2 += people(g0, cam).over; st.hide = null; }   // his left arm lies before the bread, the right one behind it
     else { g = people(g0, cam); un += g.under; if (s[n].onTop) top2 += g.over; else ov += g.over; } }
-  return G(fit(s.z ?? 1, s.c ?? [540, 960], s.d ?? s.c), f.back + f.benchBack + un + f.table + ov + f.top + top2 + f.front + f.light);
+  return G(fit(s.z ?? 1, s.c ?? [540, 960], s.d ?? s.c), f.back + f.benchBack + un + f.table + ov + f.top + (s.extra?.(f) ?? "") + top2 + f.front + f.light);
 }
 const bare = (m) => after(m, (f) => { f.people[0].bareHead = true; });
 const girlB = (rt = 0.25) => ({ key: "girl", onTop: true, ty: 2.82, zt: 0.5, fix: (g0) => { const st = g0.people[0]; arm(st, "L", { p: add(st.pos, [0.12, 2.2, 0.62]), aim: unit([-0.7, -0.2, 0.7]), palm: [0, -1, 0], pose: "relax", pole: [0.7, -0.6, -0.5] }); }, /* the other hand lies in her lap */ m: make("27g" + rt, () => EMV.eatSit({ a: KID(3), yaw: 0, tableY: 2.82, hold: 0, quiet: true, rattle: rt, tremble: 1, rim: DAY(), face: () => ({ expr: "guilty", look: [0, 0.6], ...(rt === 1 ? { blink: 0 } : {}) }) })) });
@@ -199,9 +199,15 @@ function s27(t, x) {
   const eg = { key: "egle", m: make("27E", () => bare(EMV.sit({ a: EGLE(), yaw: 0, lean: 0.1, rim: DAY(), face: (u) => ({ expr: mix2("sleepy", "smile", soft(0.3, 1.1, u)), look: [0.45, 0] }), head: (u) => ({ yaw: 6 * soft(0.2, 0.9, u), tilt: -4, nod: 2 }) }))) };
   return breakfast(t, { egle: { ...eg, lt }, girl: { ...girlB(), lt: lt + 0.4 }, young: { ...youngB(), lt: lt + 0.2 }, eldest: { ...el, lt, fix: lift, onTop: true }, noBowl: ["eldest"], z: 1 + 0.045 * x.u, c: [560, 900], d: [560, 900] });
 }
+// her spoon rattles on the bowl: small rings run over the milk, short strokes jump off the rim
+function rattleArt(t, [x, y, k, sq]) {
+  const R = 0.44 * k, r = R * (sq ?? 0.34); let s = ""; for (let i = 0; i < 3; i++) { const u = (t * 2.2 + i / 3) % 1; s += `<ellipse cx="${(x + 0.1 * k).toFixed(1)}" cy="${(y + 0.02 * k).toFixed(1)}" rx="${(R * 0.72 * u + 4).toFixed(1)}" ry="${(r * 0.72 * u + 2).toFixed(1)}" fill="none" stroke="${mix(M.woodD, E.ink, 0.25)}" stroke-width="3" opacity="${(0.6 * (1 - u)).toFixed(2)}"/>`; }
+  const n = Math.floor(t * 13), on = n % 2 ? 1 : 0.55; let d = ""; for (const [a, l] of [[-64, 1], [-38, 1.25], [-12, 1]]) { const q = (a + 7 * (hash(n + a) - 0.5)) * Math.PI / 180, c = Math.cos(q), z = Math.sin(q), e = k * 0.13 * l * on; const X = x + 0.52 * k * c + 8 * c, Y = y - 0.03 * k + 0.26 * k * z; d += `M${X.toFixed(1)} ${Y.toFixed(1)}l${(c * e).toFixed(1)} ${(z * e).toFixed(1)}`; }
+  return s + `<path d="${d}" fill="none" stroke="${E.ink}" stroke-width="13" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>`;
+}
 function s28b(t, x) {
   const lt = t - x.t0, hit = 0.5, eg = { key: "egle", m: make("28E", () => bare(EMV.sit({ a: EGLE(), yaw: 0, lean: 0.18, rim: DAY(), face: (u) => ({ expr: moods(u, [[0, "smile"], [hit + 0.2, "puzzled"]], 0.3), ...(u > hit - 0.3 ? { blink: hump(hit + 0.02, hit + 0.08, hit + 0.1, hit + 0.18, u) } : {}), look: [lerp(0.2, 0.05, soft(hit, hit + 0.15, u)), kf(u, [[0, 0.35], [hit, 0.75], [hit + 0.2, 0.75], [hit + 0.42, -0.9]])] }), head: (u) => ({ nod: kf(u, [[0, 4], [hit + 0.02, 6], [hit + 0.16, 12], [hit + 0.4, 9], [hit + 0.85, -17]]), yaw: -8 * soft(hit + 0.4, hit + 0.85, u) }) }))) };
-  return breakfast(t, { egle: { ...eg, lt }, girl: { ...girlB(1), lt: lt + 0.4 }, young: { ...youngB(), lt: lt + 0.5 }, eldest: { ...eldestB("28", { lean: 0.18, face: () => ({ expr: "tooCalm", look: [-0.4, 0.1] }) }), lt }, drop: x.t0 + hit, z: 1.35 + 0.05 * x.u, c: [240, 1000], d: [450, 1040] });
+  return breakfast(t, { egle: { ...eg, lt }, girl: { ...girlB(1), lt: lt + 0.4 }, young: { ...youngB(), lt: lt + 0.5 }, eldest: { ...eldestB("28", { lean: 0.18, face: () => ({ expr: "tooCalm", look: [-0.4, 0.1] }) }), lt }, drop: x.t0 + hit, extra: (f) => rattleArt(t, f.at.bowls.girl), z: 1.35 + 0.05 * x.u, c: [240, 1000], d: [450, 1040] });
 }
 function s29(t, x) {
   const T0 = x.T["29a"], lt = t - T0, sh = x.shot, Tb = x.T["29b"] - T0, Tc = x.T["29c"] - T0, call = x.word("L28", 3) - T0, vo = x.LINE.L27.voEnd - T0, tie0 = 0.05, stopAt = Math.max(1.75, Tb + 0.15);
