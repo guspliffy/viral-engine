@@ -16,7 +16,7 @@ const flowerN = (S) => { const f = xy(S.at("flower")); return PR.flowerY({ x: f.
 // the key as THE brightest metal of the picture (colours wait for a row in legend-lb-look.mjs: DESIGN-CHECK; then this helper goes)
 const keyB = (o) => { const M = LB.M, s = [M.key, M.keyL, M.keyD]; M.key = "#b9b4c8"; M.keyL = "#fbf6e6"; M.keyD = "#6a6480"; const k = PR.key(o).svg; [M.key, M.keyL, M.keyD] = s; return k; };
 // Bruno's elbow must be sent forward (hands.L.elbow), else a bare ball sticks out of the sleeve; the key 250 px long lies over everybody
-const barnF = (push, t = 0) => { const S = farm("BARN", t), n = B.who("nico", null, t, "BARN", { push, x: 545, key: false, expr: "calm", rim: moonR }), b = B.who("bruno", null, t, "BARN", { x: 965, reach: push, rim: moonR, ...(push > 0 ? { grips: { L: [LB.lerp(845, 760, push), LB.lerp(1420, 1080, push)] }, hands: { L: { elbow: [0.2, 1.2, 1.4], z: 0.6 } } } : {}) }), q = n.at.key; return wrap(S, b.svg + n.svg + keyB({ x: q.x + 23, y: q.y, ang: q.ang, len: 250 })); };
+const barnF = (push, t = 0) => { const S = farm("BARN", t), n = B.who("nico", null, t, "BARN", { push, x: 545, key: false, expr: "calm", rim: moonR }), b = B.who("bruno", null, t, "BARN", { x: 945, reach: push, rim: moonR, ...(push > 0 ? { grips: { L: [LB.lerp(845, 760, push), LB.lerp(1420, 1080, push)] }, hands: { L: { elbow: [0.2, 1.2, 1.4], z: 0.6 } } } : {}) }), q = n.at.key; return wrap(S, b.svg + n.svg + keyB({ x: q.x + 23, y: q.y, ang: q.ang, len: 250 })); };
 const strawF = (t, n, b, d, o = {}) => { const S = barn("STRAW", t, { lamp: 1 }), L = lan({ ...V.STRAW.lantern, burn: 1, pool: 0.8 }), D = AN.donkey({ view: "STRAW", t, ...d }), N = B.who("nico", null, t, "STRAW", { rim: lampR, ...n }), U = B.who("bruno", null, t, "STRAW", { rim: lampL, ...b });
   return S.back + S.mid + L.light + D.back + (o.brunoOver ? N.svg + D.front + U.svg : U.svg + N.svg + D.front) + S.front + L.svg + S.light; };
 const moonF = (ears, letGo) => { const t = 1, S = barn("MOONF", t, { moon: 1 }), n = B.who("nico", null, t, "MOONF", { rim: moonL }); return S.back + S.mid + AN.earShadow({ ears }) + n.svg + B.moonHand({ letGo, t }, n.at.hand).svg + S.front + S.light; };
@@ -29,7 +29,7 @@ const runF = (u, howl = 0, o = {}) => { const t = 1, w = wolf("unfold", { t, u, 
 const overF = (w0, m0) => { const t = 1, w = wolf("over", { t, slide: 1, ...w0 }), S = house("OVER", t, { inside: w.back + w.front }), m = MA.who("mama", "over", t, "OVER", { rim: lampR, ...m0 }); return S.back + S.mid + m.svg + w.claws + S.front + S.light; };
 const shutF = (shut, line, people, o = {}) => { const t = 1, S = house("SHUT", t, { shut, line, ...o }), b = people ? B.who("bruno", null, t, "SHUT", { hit: 1, rim: moonR }).svg : "", n = people ? B.who("nico", null, t, "SHUT", { fists: [0.95, 1.2], rim: moonR }).svg : ""; return S.back + S.mid + (o.over ?? "") + b + n + S.front + S.light; };
 // deeper in the flock than BP says (y 1040, k 92): at lift 0 its head is down between the backs
-const hillF = (heads, lift) => { const t = 1, S = farm("HILL", t), f = AN.flock("HILL", t, { heads }), w = wolf("far", { t, lift, x: 500, y: 1175, k: 84, ground: 1440 }); return S.back + S.mid + f.back + w.back + w.front + w.claws + f.mid + f.front + S.front + S.light; };
+const hillF = (heads, lift) => { const t = 1, S = farm("HILL", t), f = AN.flock("HILL", t, { heads }), w = wolf("far", { t, lift, x: 520, y: 1128, k: 98, ground: 1460 }); return S.back + S.mid + f.back + w.back + w.front + w.claws + f.mid + f.front + S.front + S.light; };
 
 export const F = {
   // -------- the farm
@@ -48,7 +48,7 @@ export const F = {
   CROSSN1: ["cold", () => { const S = farm("CROSSN", 1, { breath: 1 }); return wrap(S, flowerN(S) + B.who("nico", null, 1, "CROSSN", { rim: moonL }).svg); }],
   PATHIN: ["morn", () => { const S = farm("PATHIN", 1), f = AN.flock("PATHIN", 1.2); let s = ""; for (const w of ["br4", "br5", "br2", "br3", "papa"]) s += B.who(w, null, 1, "PATHIN", w === "papa" ? { count: 1 } : {}).svg; return S.back + S.mid + f.back + s + f.mid + f.front + S.front + S.light; }],
   // -------- inside the barn
-  INSHUT: ["lamp", () => { const S = barn("INSHUT", 1, { gap: 0.5 }), e = S.at("edge"), L = lan({ ...V.INSHUT.lantern, burn: 1 }), l = PR.lock({ ...V.INSHUT.lock, r: 48 }), b = B.who("bruno", null, 1, "INSHUT", { pull: 0.5, rim: lampL }), n = B.who("nico", null, 1, "INSHUT", { rise: 1, out: 1, rim: lampL }); return S.back + S.mid + L.light + l.svg + b.svg + n.svg + L.svg + S.front + S.light; }],
+  INSHUT: ["lamp", () => { const S = barn("INSHUT", 1, { gap: 0.5 }), e = S.at("edge"), L = lan({ ...V.INSHUT.lantern, burn: 1 }), l = PR.lock({ ...V.INSHUT.lock, r: 48 }), b = B.who("bruno", null, 1, "INSHUT", { pull: 0.5, hands: { L: { elbow: [0.2, 1.2, 1.4], z: 0.6 } }, rim: lampL }), n = B.who("nico", null, 1, "INSHUT", { rise: 1, out: 1, rim: lampL }); return S.back + S.mid + L.light + l.svg + b.svg + n.svg + L.svg + S.front + S.light; }],
   NECK: ["lamp", () => { const S = barn("NECK", 1); return wrap(S, B.who("bruno", null, 1, "NECK", { hang: 1, pat: 1, rim: lampL }).svg); }],
   STRAW: ["lamp", () => strawF(1, { expr: "mean" }, { offer: 0 }, { over: 0 })],
   STRAW17: ["lamp", () => strawF(1, { asleep: 1, expr: "snore", lash: [0.4, -0.3] }, { wall: 1 }, { over: 1, snort: 1 })],
@@ -62,7 +62,7 @@ export const F = {
   // -------- the house outside
   BARS: ["dusk", () => { const m = MA.who("mateo", "bed", 1, "BARS", { ribbon: true }), a = MA.who("mama", "sitDown", 1, "BARS", { u: 1, wrist: m.at.wrist }), S = house("BARS", 1, { mateo: m.back + m.arm }); return S.back + a.svg + S.mid + S.front + S.light; }],
   RUN0: ["night", () => runF(0)], RUN3: ["night", () => runF(3)], RUN: ["night", () => runF(6)], RUNH: ["night", () => runF(6, 1)],
-  OVER: ["night", () => overF({ breath: 0.5 }, { reach: 0, smile: 0 })], OVER25: ["night", () => overF({ lean: 1 }, { reach: 1, smile: 1 })],
+  OVER: ["night", () => overF({ breath: 0 }, { reach: 0, smile: 0 })], OVER25: ["night", () => overF({ lean: 1 }, { reach: 1, smile: 1, wing: [150, 1300] /* default 218 leaves a loose elbow */ })],
   BOLTS: ["night", () => { const S = house("BOLTS", 1, { slide: [0, 0] }), w = wolf("clawsEdge", { t: 1, open: 0.5 }); return S.back + S.mid + MA.boltHand({ t: 1, find: 1 }).svg + S.front + w.claws + S.light; }],
   SHUT5: [["night", "cold", 0.5], () => shutF(0.5, 1, false)], SHUT: ["cold", () => shutF(1, 1, true, { over: wolf("feetShadow", { t: 1, u: 0.3 }).front })], SHUT0: ["cold", () => shutF(1, 0, false)],
   EAR: ["cold", () => { const S = house("EAR", 1); return S.back + B.who("nico", null, 1, "EAR", { expr: "wide", look: [0.6, 0], rim: moonL }).svg + S.mid + S.front + S.light; }],
