@@ -1,0 +1,43 @@
+{
+ "_about": "Only in the mirror (White Lady of Balete Drive, Manila), folklore recipe A, v2 23 Dec 2026 (v1 + swipe review + stranger check). Speakers: N narrator, R old driver on the taxi radio, W the woman in the mirror, P the driver, D his daughter (7). Say bah-LEH-teh.",
+ "voices": {
+  "N": {"cast": "narrator"},
+  "R": {"cast": "grandpa"},
+  "W": {"cast": "young-woman"},
+  "P": {"cast": "father"},
+  "D": {"cast": "little-girl"}
+ },
+ "lines": [
+  ["L01", "N", "His back seat is empty. His mirror isn't.", "low, close, calm"],
+  ["L02", "N", "As long as he doesn't turn around, she stays in there.", "quiet, a warning"],
+  ["L03", "N", "Taxi drivers call her the White Lady of Balete Drive.", "steady, clear on the name"],
+  ["L04", "N", "He never takes this road. But tonight, the others are under water.", "tense"],
+  ["L05", "N", "And his daughter turns seven today.", "warm"],
+  ["L06", "P", "She's in my mirror.", "quiet, into the radio, scared"],
+  ["L07", "R", "She looks into every taxi. At the old tree, she gets out.", "old, rough, calm"],
+  ["L08", "R", "Just don't turn around. The ones who did never came home.", "old, rough, serious"],
+  ["L09", "N", "So he drives. And every time he looks up, she's closer.", "slow, building"],
+  ["L10", "W", "Look at me.", "soft, very near"],
+  ["L11", "N", "No mirror. No White Lady.", "relieved, almost light"],
+  ["L12", "D", "Papa! When are you coming home?", "happy"],
+  ["L13", "P", "Ten minutes, sweetheart.", "warm, hiding his fear"],
+  ["L14", "D", "Papa... who's the lady behind you?", "curious"],
+  ["L15", "D", "She's waving at you! Turn around, Papa!", "delighted"],
+  ["L16", "D", "Now she's crying. Why won't you look at her?", "worried, sad"],
+  ["L17", "N", "There. The old tree.", "breathless"],
+  ["L18", "N", "And the mirror is empty.", "relief"],
+  ["L19", "P", "I'm coming home.", "laughing with relief"],
+  ["L20", "N", "Then one of his headlights goes out.", "quiet"],
+  ["L21", "N", "The other one shines on a shoe. He knows that shoe.", "slow, terrible"],
+  ["L22", "N", "Seven years ago, the night his daughter was born, he drove too fast.", "low"],
+  ["L23", "N", "He saw her in his mirror. She was still moving.", "very quiet"],
+  ["L24", "N", "And he didn't turn around.", "flat, hard"],
+  ["L25", "W", "Look at me.", "the same words, tired and sad"],
+  ["L26", "N", "He could drive off. He's done it before.", "close"],
+  ["L27", "N", "This time, he turns around.", "calm"],
+  ["L28", "P", "I'm so sorry.", "breaking"],
+  ["L29", "D", "Papa? Why are you sitting in the back?", "puzzled, small"],
+  ["L30", "N", "His front seat is empty. His mirror isn't.", "the same tone as the first line"]
+ ],
+ "say": { "L03": "Taxi drivers call her the White Lady of Bah-leh-teh Drive." }
+}
