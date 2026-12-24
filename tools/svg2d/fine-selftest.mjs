@@ -6,12 +6,14 @@ import { drawLayered } from "./lib/folklore/stock/layers.mjs";
 import { resetIds } from "./lib/folklore/stock/stock.mjs";
 import { FINE } from "./lib/folklore/stock/draw.mjs";
 import { dress, softLight, castShadow, motes, embers, mist } from "./lib/folklore/finish.mjs";
+import { grain } from "./lib/folklore/look.mjs";
 
 let bad = 0; const ok = (name, v, note = "") => { console.log(`${v ? "ok  " : "FAIL"} ${name}${v ? "" : "  " + note}`); if (!v) bad++; };
 const at = (s) => ({ x: 500 + s.x * 100, y: 1000, k: 100, yaw: s.yaw, on: "f" });
 const pic = (p, s) => { resetIds(); return drawLayered(p, s.pose, at(s)); };
 const WHO = ["girl-redskirt", "man-woodcutter", "abuela-shawl", "wife-pine"];
 
+ok("grain nobody can see (under .05) writes nothing; grain you can see is still 900 dots", grain(1) === "" && (grain(1, 0.06).match(/opacity="0\.1"/g) ?? []).length === 900);
 for (const n of WHO) {
   const plain = preset(n, { owner: "a" }), fine = preset(n, { owner: "a", fine: true }), A = actor(plain, { dir: 1 }), B = actor(fine, { dir: 1 }), s0 = play(0.4, A.idle?.(1) ?? A.stand(1));
   const a = pic(plain, s0), b = pic(fine, s0);
