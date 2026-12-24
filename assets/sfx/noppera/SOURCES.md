@@ -11,16 +11,15 @@ Cut by `storyboards/series/legend/noppera/noppera-mix.py` (table SRC) out of the
 | `clave-*` | Claves Multi-take | Sadiquecat | https://freesound.org/s/792633/ | CC0 |
 | `slide-*` | Opening and closing paper sliding door 01 | miduno | https://freesound.org/s/671259/ | CC BY 4.0 |
 | `slidewood-*` | Japanese Wooden Sliding Door with Frosted Glass | KoimeMatsuchiya | https://freesound.org/s/874658/ | CC0 |
-| `pound-*` | door frantic pounding, basement | TRP | https://freesound.org/s/576454/ | CC0 |
 | `rip-*` | Cloth Rip Even Long | Rudmer_Rotteveel | https://freesound.org/s/591527/ | CC0 |
 | `leather-*` | Leather - Creak, soft | Vrymaa | https://freesound.org/s/734598/ | CC0 |
-| `obi-*` | Obi_Creak (a kimono belt) | MHCerberus | https://freesound.org/s/141575/ | CC BY 4.0 |
+| `obi-*` | Obi_Creak (a kimono belt) | MHCerberus | https://freesound.org/s/141575/ | CC BY 3.0 |
 | `rope-*` | Mooring Rope | Rmutt | https://freesound.org/s/145721/ | CC0 |
 | `woodcreak-*` | Slow Creaking | harveyism | https://freesound.org/s/130364/ | CC0 |
 | `wring-*` | wringing wet cloth into water | phonoflora | https://freesound.org/s/518475/ | CC0 |
 | `ragrub-*` | wetter_rag_rub | j1987 | https://freesound.org/s/677290/ | CC0 |
 | `gel-*` | squishing gel between hands | breadparticles | https://freesound.org/s/575333/ | CC0 |
-| `cream-*` | Putting On Face Cream | CUeckermann | https://freesound.org/s/444803/ | CC BY 4.0 |
+| `cream-*` | Putting On Face Cream | CUeckermann | https://freesound.org/s/444803/ | CC BY 3.0 |
 | `wetcloth-*` | Wet Cloth Hits Slapping | ChristopherJngs | https://freesound.org/s/846432/ | CC0 |
 | `tea-*` | FOLEY_Pouring tea into glass | WilliamJMeyer | https://freesound.org/s/439587/ | CC0 |
 | `simmer-*` | Simmer | TravieDoodle | https://freesound.org/s/730089/ | CC0 |

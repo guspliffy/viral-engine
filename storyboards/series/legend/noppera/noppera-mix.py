@@ -26,16 +26,15 @@ SRC={
 "clave":(792633,"Claves Multi-take","Sadiquecat","CC0",[(2.70,.40),(7.59,.09),(8.31,.45),(5.68,.36),(6.85,.45)]),
 "slide":(671259,"Opening and closing paper sliding door 01","miduno","CC BY 4.0",[(1.1,3.4),(6.0,1.9),(8.0,2.4),(13.3,2.4)]),
 "slidewood":(874658,"Japanese Wooden Sliding Door with Frosted Glass","KoimeMatsuchiya","CC0",[(2.6,1.7),(12.4,1.7)]),
-"pound":(576454,"door frantic pounding, basement","TRP","CC0",[(0,12.)]),
 "rip":(591527,"Cloth Rip Even Long","Rudmer_Rotteveel","CC0",[(0,2.95)]),
 "leather":(734598,"Leather - Creak, soft","Vrymaa","CC0",[(.3,2.9),(4.3,2.4),(6.9,1.6),(13.0,2.4),(20.0,4.0)]),
-"obi":(141575,"Obi_Creak (a kimono belt)","MHCerberus","CC BY 4.0",[(3.0,3.2),(10.8,2.4),(24.0,2.0)]),
+"obi":(141575,"Obi_Creak (a kimono belt)","MHCerberus","CC BY 3.0",[(3.0,3.2),(10.8,2.4),(24.0,2.0)]),
 "rope":(145721,"Mooring Rope","Rmutt","CC0",[(33.4,3.4),(55.2,2.0),(38.0,2.6)]),
 "woodcreak":(130364,"Slow Creaking","harveyism","CC0",[(.2,2.4),(4.2,3.0),(12.0,2.0)]),
 "wring":(518475,"wringing wet cloth into water","phonoflora","CC0",[(.3,5.2),(5.5,3.0)]),
 "ragrub":(677290,"wetter_rag_rub","j1987","CC0",[(.3,2.6),(3.2,2.2),(10.4,1.2),(12.0,1.4),(15.6,1.8)]),
 "gel":(575333,"squishing gel between hands","breadparticles","CC0",[(18.3,1.8),(20.0,2.6),(22.3,2.4)]),
-"cream":(444803,"Putting On Face Cream","CUeckermann","CC BY 4.0",[(.2,1.6),(5.0,1.6)]),
+"cream":(444803,"Putting On Face Cream","CUeckermann","CC BY 3.0",[(.2,1.6),(5.0,1.6)]),
 "wetcloth":(846432,"Wet Cloth Hits Slapping","ChristopherJngs","CC0",[(.05,1.0),(1.6,1.2)]),
 "tea":(439587,"FOLEY_Pouring tea into glass","WilliamJMeyer","CC0",[(1.8,1.2),(9.6,1.5)]),
 "simmer":(730089,"Simmer","TravieDoodle","CC0",[(10.0,12.0)]),
@@ -107,13 +106,14 @@ def fx(i,at,g=.5,take=0,sl=None,r=1.,lo=0,hi=0,p=0,i_=.004,o=.08,b="sfx",on=True
     x=fade(x,i_,o)
     if swell: x*=np.linspace(0,1,len(x))**swell
     if curve is not None: x*=curve(np.arange(len(x))/SR)
-    put(b,x*(.16/peakrms(x)),at-d,g,p); log(at,nm,g,b,note,lic); return len(x)/SR-d
+    x*=.16/peakrms(x); x=np.where(np.abs(x)>.42,np.sign(x)*(.42+.22*np.tanh((np.abs(x)-.42)/.22)),x)      # crackles in a rub or a tear must not click
+    put(b,x,at-d,g,p); log(at,nm,g,b,note,lic); return len(x)/SR-d
 def air(i,p,q,g,take=0,i_=.4,o=.4,hi=0,lo=0,pn=0,skip=0,r=1.,note=""):                         # a bed, looped with cross-fades
     f,_,nm,lic=src(i,take); x=load(f,r,2); x=x[:,int((skip+.1)*SR):-int(.2*SR)]
     if lo or hi: x=band(x,lo,hi)
     n=int((q-p)*SR); w=int(.5*SR); y=x.copy()
     while y.shape[1]<n: y=np.concatenate([y[:,:-w],y[:,-w:]*np.sqrt(np.linspace(1,0,w))+x[:,:w]*np.sqrt(np.linspace(0,1,w)),x[:,w:]],1)
-    y=y[:,:n]; y=y/np.sqrt(np.mean(y**2))*.16; put("air",fade(y,i_,o),p,g,pn); log(p,f"{nm} (to {q:.1f})",g,"air",note,lic)
+    y=y[:,:n]; y=y/np.sqrt(np.mean(y**2))*.16; y=np.where(np.abs(y)>.6,np.sign(y)*(.6+.5*np.tanh((np.abs(y)-.6)/.5)),y); put("air",fade(y,i_,o),p,g,pn); log(p,f"{nm} (to {q:.1f})",g,"air",note,lic)
 # ---- the orchestra: single recorded notes (VSCO 2 CE, CC0). Strings and brass are named an octave low: +12
 PC=dict(C=0,D=2,E=4,F=5,G=7,A=9,B=11); mid=lambda n: PC[n[0]]+(n[1]=="#")+12*(int(n[-1])+1)
 VS="out/nb/inst/vsco/"; INST={"vcs":("Strings/Cello Section/susvib",r"_([A-G]#?\d)_v(\d)"),"vct":("Strings/Cello Section/trem",r"_([A-G]#?\d)_v(\d)"),"vcp":("Strings/Cello Section/spic",r"_([A-G]#?\d)_v(\d)_RR1"),
@@ -147,7 +147,7 @@ def nt(inst,n,t,dur,g=.5,att=.04,rel=.25,loud=False,gl=0.,sw=(1,1),p=0,lo=0,hi=0
     if lo or hi: x=band(x,lo,hi)
     x*=(sw[0]+(sw[1]-sw[0])*u**1.4)*g; put(b,fade(x,att,rel),t,1,p)
 def hit(inst,t,g=1.,take=0,r=1.,dur=None,o=.3,p=0,hi=0):
-    x=nload(NOTES[inst][take%len(NOTES[inst])][2],r); x=x[:,:int(dur*SR)] if dur else x
+    x=nload(next(q for q in NOTES[inst] if q[1]==take)[2],r); x=x[:,:int(dur*SR)] if dur else x
     if hi: x=band(x,0,hi)
     put("orch",fade(x*.16/peakrms(x),.001,o),t-.006,g,p); log(t,f"VSCO2 {inst} {take+1}",g,"orch","drum" if inst!="gong" else "gong","VSCO 2 CE, CC0")
 def chord(inst,ns,t,dur,g,note="",**k):
@@ -193,7 +193,7 @@ def feet(ts,g,lo=60,hi=0,p=0,k0=0,note="bare feet",fallo=1.,take=2):            
 # ==== AIR
 air("lap",0,S["5a"]+.25,.085,0,i_=.01,o=.5,lo=90,note="night water"); fx("crickets-one",.03,.13,sl=(.77,.30),on=False,o=.02,b="air",p=.5,note="crickets: one last chirp, then they STOP")
 air("wind-grass",S["5a"]-.2,S["6a"]+.1,.045,i_=.3,o=.3,lo=120,note="lane, night wind")
-air("fire-crackle",S["6a"]-.6,S["8a"]+.9,.17,0,i_=.8,o=1.4,note="the stall: small charcoal fire"); air("simmer",S["6a"]-.4,S["9"]-.35,.075,i_=.7,o=.9,lo=120,note="the pot simmers")
+air("fire-crackle",S["6a"]-.6,S["9"]-.01,.19,0,i_=.8,o=.012,note="the stall: small charcoal fire"); air("simmer",S["6a"]-.4,S["9"]-.01,.085,i_=.7,o=.012,lo=120,note="the pot simmers")
 air("wind-chimney",C["lampOut"]+.2,S["15"],.030,0,i_=1.,o=.4,hi=1800,note="night comes in through the roof")
 air("wind-grass",S["15"],C["doorOpen"]+.2,.065,skip=2,i_=.05,o=.2,lo=100,note="wind in the hanging cloths")
 air("fire-crackle",C["doorOpen"]+.1,S["18"],.13,1,i_=.3,o=.08,note="home"); air("wind-chimney",S["18"],S["19"],.045,1,i_=.06,o=.06,skip=3,note="outside the paper wall"); air("fire-crackle",S["18"],S["19"],.05,1,i_=.05,o=.05,hi=900,skip=5,note="the room, through paper")
@@ -209,7 +209,7 @@ chord("cbt",[26,27],.25,3.3,.30,"low strings: something is wrong",att=.9,rel=.4,
 for k,(t,d) in enumerate(((.34,.42),(.92,.36),(1.45,.40),(1.92,.24))): fx("ragrub",t,.17-.01*k,take=k,sl=(.05+.3*k,d),r=.85,on=False,i_=.05,o=.1,hi=5000,p=-.15,note="wet fingers search")
 fx("gasp",1.72,.30,take=1,p=.25,note="he sees it")
 for t,k in ((2.27,0),(2.48,1)): fx("steps-mud",t,.34,take=k,sl=(.3+.9*k,.35),o=.15,p=.2,note="he stumbles back")
-fx("selkie/hide-slap-1",C["grab"],.85,r=.9,o=.12,p=-.1,note="her wet hand closes on his sleeve"); fx("cloth-flap",C["grab"]-.02,.50,sl=(2.30,.35),r=1.15,lo=120,o=.1,note="sleeve")
+fx("selkie/hide-slap-1",C["grab"],1.2,r=.9,o=.12,p=-.1,note="her wet hand closes on his sleeve"); fx("cloth-flap",C["grab"]-.02,.50,sl=(2.30,.35),r=1.15,lo=120,o=.1,note="sleeve")
 chord("vcp",[38,39,44],C["grab"],.5,.75,"strings: grabbed",loud=True,att=.001,rel=.2); hit("taiko",C["grab"],.60,2,r=.9)
 for k,t in enumerate((3.02,3.34)): fx("obi",t,.34,take=k,sl=(.4,.30),r=.95,lo=100,on=False,i_=.02,o=.08,note="he pulls, the cloth holds")
 c25=lambda at,g,**k: cry("L25",at,g,**k)
@@ -218,7 +218,7 @@ chord("vct",[38,39],S["3a"],3.2,.42,"low strings climb with the skin",att=.15,re
 nt("vns",86,5.6,1.27,.12,att=.6,rel=.05,sw=(.3,1.5),gl=1.)
 fx("obi",S["4a"]+.05,.50,take=0,sl=(1.0,.75),r=.9,lo=90,on=False,i_=.03,o=.05,note="the cloth goes tight")
 for t in (7.32,7.52,7.66,7.76): fx("rip",t,.24,sl=(.1+(t-7.3),.07),r=1.1,o=.03,note="threads burst")
-fx("cloth-tear",C["rip"],1.10,take=2,sl=(.24,.85),r=.92,o=.15,note="the sleeve RIPS"); fx("rip",C["rip"]-.03,1.15,sl=(0,.75),r=.95,on=False,o=.12,note="the sleeve RIPS"); fx("cloth-flap",C["rip"]+.18,.4,sl=(2.3,.4),lo=100,note="he falls free")
+fx("cloth-tear",C["rip"],1.7,take=2,sl=(.24,.85),r=.92,o=.15,note="the sleeve RIPS"); fx("rip",C["rip"]-.03,1.8,sl=(0,.75),r=.95,on=False,o=.12,note="the sleeve RIPS"); fx("cloth-flap",C["rip"]+.18,.4,sl=(2.3,.4),lo=100,note="he falls free")
 hit("taiko",C["rip"],1.0,0); hit("gong",C["rip"]+.01,.22,1,dur=2.2,o=1.2)
 sham(1,S["4b"]+.02,10.02,.56,skip=.15,note="shamisen: run!",sw=([0,.5,1.5,2.0],[1,1,.9,.45]),o=.10)
 for k,t in enumerate(np.arange(S["4b"]+.02,10.0,.545)): hit("sticks",t,.40-.05*k,1+k%2,r=.8,dur=.8,o=.4); hit("bdrum",t,.34-.03*k,2,dur=.8)
@@ -231,7 +231,7 @@ furin(C["chime5"],.46,p=.2,note="glass chime, far and pretty"); furin(C["chime5"
 
 # ==== 6-8 the stall
 fx("body-fall",S["6a"]+.10,.42,take=2,r=1.1,p=.15,note="he falls against the counter"); fx("wood-clatter",S["6a"]+.11,.26,take=0,p=.1,note="counter"); fx("cups-clank",S["6a"]+.14,.30,p=-.1,note="bowls")
-fx("guy",S["6a"]+.02,.18,sl=(.5,.36),on=False,i_=.03,o=.1,p=.2,note="out of breath"); fx("bowl-scrape" if False else "drip-bowl",13.02,.10,sl=(.9,.3),p=-.3,note="a drop in the pot"); fx("woodcreak",S["6b"]-.02,.13,take=2,sl=(.1,.5),r=1.2,on=False,i_=.05,note="the lamp comes nearer")
+fx("guy",S["6a"]+.02,.18,sl=(.5,.36),on=False,i_=.03,o=.1,p=.2,note="out of breath"); fx("drip-bowl",13.02,.10,sl=(.9,.3),p=-.3,note="a drop in the pot"); fx("woodcreak",S["6b"]-.02,.13,take=2,sl=(.1,.5),r=1.2,on=False,i_=.05,note="the lamp comes nearer")
 koto(62-12,wd("L06",4)-.05,.34,dur=1.6,note="one low note: blue")
 fx("sigh-man",S["7"]+.02,.24,take=2,sl=(.92,.55),on=False,i_=.05,o=.2,p=.1,note="he breathes out")
 tune(0,(15.22,16.36,17.68),.42,"Haru's tune: a first hint",idx=(0,1,2),durs=(1.0,1.1,1.0)); koto(67,18.62,.36,dur=.95,bend=-1.6,note="... and bends out of tune")
@@ -246,7 +246,7 @@ chord("vat",[50,51],S["8b"]-.2,S["9"]-S["8b"]+.12,.26,"low violas climb, cut dea
 fx("breath-scared",22.62,.30,take=1,sl=(1.5,.42),on=False,i_=.03,o=.12,p=.1,note="he can't say it"); fx("leather",S["8b"]+1.35,.28,take=4,sl=(.4,.75),r=.6,lo=70,hi=3500,on=False,i_=.12,o=.2,p=.4,note="the neck moves past behind him")
 # ==== 9 SILENCE: the hand, one drop
 W=C["wipe"]
-fx("hides" if False else "selkie/hide-slap-3",W-.02,.10,r=.75,hi=1800,o=.12,note="the palm lies down"); fx("gel",W+.02,.40,take=1,sl=(.05,1.02),r=.92,on=False,i_=.10,o=.10,hi=6500,note="the wet hand, forehead to chin"); fx("ragrub",W+.03,.34,take=0,sl=(.6,.80),r=.75,on=False,i_=.12,o=.12,hi=4500,note="the wet hand"); fx("cream",W+.10,.20,take=0,sl=(.1,.85),r=.9,lo=150,on=False,i_=.12,o=.15,note="wet skin")
+fx("selkie/hide-slap-3",W-.02,.10,r=.75,hi=1800,o=.12,note="the palm lies down"); fx("gel",W+.02,.40,take=1,sl=(.05,1.02),r=.92,on=False,i_=.10,o=.10,hi=6500,note="the wet hand, forehead to chin"); fx("ragrub",W+.03,.34,take=0,sl=(.6,.80),r=.75,on=False,i_=.12,o=.12,hi=4500,note="the wet hand"); fx("cream",W+.10,.20,take=0,sl=(.1,.85),r=.9,lo=150,on=False,i_=.12,o=.15,note="wet skin")
 fx("drip-bowl",26.55,.34,take=0,sl=(.90,.7),r=.92,o=.4,note="one drop")
 
 # ==== 10 it stands up: the only brass of the film
@@ -254,24 +254,24 @@ fx("blow-out",C["lampOut"],.55,take=0,r=.9,o=.15,note="the lamp dies"); fx("sizz
 s1,s2,s3=C["stops"]
 def stop(t,g,k,dur,low,brs,hrns):                                                               # one STOP: drum, brass that swells into silence, wood, wet neck
     hit("taiko",t,1.15*g,0,r=.72); hit("bdrum",t,.9*g,0,r=.8,dur=1.6); hit("timp",t,.7*g,0,dur=1.6,o=.8)
-    chord("tub",low,t,dur,.95*g,"BRASS: it stands up",loud=True,att=.012,rel=.12,sw=(1,.75)); chord("tbn",brs,t,dur,1.05*g,"BRASS",loud=True,att=.012,rel=.12,sw=(1,.8)); chord("hrn",hrns,t+.01,dur,.75*g,"BRASS: horns",loud=True,att=.02,rel=.12,sw=(1,.85))
+    chord("tub",low,t,dur,.95*g,"BRASS: it stands up",loud=True,att=.012,rel=.22,sw=(1,1.)); chord("tbn",brs,t,dur,1.05*g,"BRASS",loud=True,att=.012,rel=.22,sw=(.9,1.1)); chord("hrn",hrns,t+.01,dur,.75*g,"BRASS: horns",loud=True,att=.02,rel=.12,sw=(1,.85))
     chord("cbt",[26,27],t,dur+.1,.5*g,"basses",loud=True,att=.01,rel=.15)
     fx("wood-crack",t,.75*g,take=(1,0,0)[k],sl=((0,.8),(0,.3),(1.5,.6))[k],r=.62,o=.2,p=(.1,-.2,.2)[k],note="wood gives way"); fx(f"selkie/planks-{1+k}",t+.01,.55*g,r=.75,o=.3,p=.2,note="wood gives way"); fx("body-fall",t,.7*g,take=k,r=.55,note="its weight"); fx(("leather","obi","rope")[k],t+.05,.55*g,take=(1,1,0)[k],sl=(.2,.5),r=.5,lo=60,on=False,i_=.03,o=.15,note="its neck")
-stop(s1,.80,0,.62,[26],[38,39],[50,51]); stop(s2,.92,1,.52,[26,27],[39,44],[51,57]); stop(s3,1.18,2,1.28,[26,33],[38,45,46],[57,58,63])
-hit("gong",s3,.75,0,dur=4.2,o=2.4); chord("vnt",[74,75,80,81],s3,1.3,.55,"violins scream over it",loud=True,att=.01,rel=.25,sw=(1.1,.7)); hit("scrape",s2+.1,.20,0,dur=.65,o=.1)
+stop(s1,.80,0,.62,[26],[38,39],[50,51]); stop(s2,.92,1,.52,[26,27],[39,44],[51,57]); stop(s3,1.30,2,1.80,[26,33],[38,45,46],[57,58,63])
+hit("gong",s3,.75,0,dur=4.2,o=2.4); chord("vnt",[74,75,80,81],s3,1.75,.60,"violins scream over it",loud=True,att=.01,rel=.25,sw=(1.1,.7)); hit("scrape",s2+.1,.20,0,dur=.65,o=.1)
 fx("papertear",s3-.02,1.0,take=2,sl=(.35,.9),r=.62,o=.2,p=-.1,note="THROUGH the paper roof"); fx("papertear",s3+.12,.75,take=1,sl=(.9,1.),r=.8,o=.3,p=.25,note="paper tears"); fx("paper-crumple",s3+.75,.20,sl=(.2,1.2),r=1.1,on=False,i_=.15,o=.6,p=-.3,note="scraps rain down")
 for k,d in enumerate((0,.20,.41,.62,.80)): fx("eat-slime",C["faces"]+d,.24+.03*k,take=0,sl=((.52,.2),(.61,.25),(1.64,.22),(1.82,.3),(2.12,.3))[k],r=.75,lo=80,hi=3500,p=.35*(-1)**k,note="faces press from inside")
 # ==== 11 the head comes down; the hand waits; yes, yes, yes
 CM=C["come"]
 for k,(d,s,q,rr) in enumerate(((0,"obi",0,.55),(.40,"leather",3,.55),(.78,"rope",0,.6),(1.15,"leather",0,.7))): fx(s,CM+.05+d,.38-.05*k,take=q,sl=(.3,.5),r=rr,lo=60,on=False,i_=.08,o=.2,p=-.2+.15*k,note="the head comes down")
 chord("cbs",[26,27],CM-.05,4.40,.46,"low strings held",att=.7,rel=.012,sw=(.8,1.25)); chord("vcs",[38,39],CM+.4,3.95,.34,"cellos rub D against Eb",att=.9,rel=.012,sw=(.6,1.5)); chord("vat",[63,64],32.6,2.50,.15,"violas tremble",att=1.2,rel=.012,sw=(.3,2.)); nt("vns",93,33.2,1.90,.09,att=.9,rel=.012,sw=(.3,2.),gl=.6); log(33.2,"VSCO2 violins A, sliding up",.09,"orch","one thin line","VSCO 2 CE, CC0")
-hit("bdrum",CM+.95,.55,2,dur=1.6); fx("selkie/hide-peel-1",C["hand"]+.05,.26,r=.7,on=False,i_=.08,o=.3,p=.35,note="its wide hand opens"); fx("leather",C["hand"]+.35,.22,take=2,sl=(.2,.6),r=.65,lo=80,on=False,i_=.08,o=.2,p=.35,note="its fingers")
+hit("scrape",CM+.02,.34,1,r=.7,dur=1.5,o=.5); hit("bdrum",CM+.95,.70,2,dur=1.6); fx("selkie/hide-peel-1",C["hand"]+.05,.26,r=.7,on=False,i_=.08,o=.3,p=.35,note="its wide hand opens"); fx("leather",C["hand"]+.35,.22,take=2,sl=(.2,.6),r=.65,lo=80,on=False,i_=.08,o=.2,p=.35,note="its fingers")
 fx("drip-bowl",32.86,.13,take=1,sl=(1.42,.3),r=.8,o=.2,p=-.2,note="something runs down"); hit("bdrum",32.55,.34,3,dur=1.4)
 # ==== 12-13
 stretchskin(S["12a"]-.02,.9,.28,2,"one big mouth presses through",p=-.1)
 chord("vnt",[80,81,86],C["lips"]-.10,C["slap"]-C["lips"]+.10,.40,"violins: don't",att=.35,rel=.006,sw=(.25,2.)); chord("cbt",[26,32],C["lips"]-.05,C["slap"]-C["lips"]+.05,.42,"basses",att=.4,rel=.006,sw=(.3,1.6)); hit("timproll",C["lips"]-.02,.34,0,dur=C["slap"]-C["lips"]+.02,o=.006)
 fx("breath-scared",C["lips"]+.12,.42,take=1,sl=(3.0,.80),on=False,i_=.08,o=.05,p=.05,note="his lips tremble")
-SL=C["slap"]; fx("hand-pat",SL,1.05,take=1,r=.9,note="SLAP: his own hand"); fx("selkie/hide-slap-2",SL,.85,r=1.1,o=.12,note="SLAP"); hit("taiko",SL,.55,2,r=.9)
+SL=C["slap"]; fx("hand-pat",SL,1.7,take=1,r=.9,note="SLAP: his own hand"); fx("selkie/hide-slap-2",SL,1.35,r=1.1,o=.12,note="SLAP"); hit("taiko",SL,.55,2,r=.9)
 fx("cloth-flap",SL+.28,.35,sl=(1.0,.6),lo=120,on=False,i_=.05,o=.2,p=-.1,note="he slides down")
 for k,t in enumerate((38.12,38.50,38.86,39.20,39.52,39.82)): fx("steps-mud",t,.36*.88**k,take=k%2,sl=((.3,.3),(1.2,.3),(2.1,.3))[k%3],r=.9,lo=70,hi=5000*.9**k,p=-.15-.1*k,note="he crawls through under it"); fx("hands-rub-real",t+.05,.10,take=1,sl=(1.3,.25),p=-.15-.1*k,on=False,note="cloth on earth")
 for k,t in enumerate((SL+.55,SL+1.30,SL+2.05)): hit("bdrum",t,.42-.05*k,2,r=.9,dur=.7); hit("bdrum",t+.20,.26-.04*k,3,r=.9,dur=.6)
@@ -286,29 +286,29 @@ for k,t in enumerate((42.98,43.26,43.48,43.64,43.76)): pluck(t,.26+.06*k,0,1.,no
 KN=C["knocks"]; DO=C["doorOpen"]
 sham(0,S["15"],DO+.01,.52,skip=.10,o=.012,note="shamisen: is it there already?");
 for k,t in enumerate(np.arange(S["15"],DO-.1,.43)): hit("sticks",t,.42,1+k%2,r=.8,dur=.6); hit("bdrum",t,.36,2,dur=.6)
-for k,t in enumerate(KN): fx("knock-again",t,.85+.05*k,take=2,sl=((.02,.16),(.35,.16),(.21,.13))[k%3],r=.92+.03*(k%2),o=.07,b="key",p=.05,note="his fists on the door"); fx("thump-wood",t,.55,take=k%2,r=.7,o=.1,b="key",note="the door shakes");
+for k,t in enumerate(KN): fx("knock-again",t,1.45+.06*k,take=2,sl=((.02,.16),(.35,.16),(.21,.13))[k%3],r=.92+.03*(k%2),o=.07,b="key",p=.05,note="his fists on the door"); fx("thump-wood",t,.9,take=k%2,r=.7,o=.1,b="key",note="the door shakes");
 for k,t in enumerate(KN[1::2]): fx("wood-clatter",t+.01,.18,take=1,r=1.2,p=.1,note="the frame rattles")
 fx("guy",S["15"]+.02,.22,sl=(1.0,.42),on=False,i_=.02,o=.08,note="his breath"); fx("cloth-flap",S["15"]+.05,.16,sl=(3.0,1.6),lo=90,hi=2500,on=False,i_=.1,o=.4,p=-.4,note="blue cloths in the wind")
 # ==== 16-17 home
 fx("slide",DO-.02,.62,take=1,sl=(.05,.75),r=1.5,on=False,i_=.02,o=.12,note="the door slides open"); fx("sigh-man",DO+.30,.22,take=0,sl=(.25,.6),on=False,i_=.05,o=.25,note="he can breathe")
 tune(S["16"]+.22,(0,.30,.60,1.06,1.40,1.74,2.20),.46,"Haru's tune, whole, warm",durs=(.6,.6,.85,.7,.7,.8,1.7)); chord("vcs",[50,57],S["16"]+.20,2.75,.20,"warm cellos",att=.5,rel=.35); chord("vas",[62,66],S["16"]+1.1,1.80,.10,"warm violas",att=.6,rel=.3)
-fx("iz" if False else "hands-rub-real",C["reach"]+.10,.10,take=1,sl=(1.3,.4),on=False,i_=.05,note="his sleeves"); fx("cloth-flap",C["catch"],.34,sl=(2.32,.22),r=1.3,lo=150,o=.06,note="she catches his wrists through her sleeves"); fx("hand-pat",C["catch"]+.01,.30,take=0,r=.9,hi=2500,note="quick")
+fx("hands-rub-real",C["reach"]+.10,.10,take=1,sl=(1.3,.4),on=False,i_=.05,note="his sleeves"); fx("cloth-flap",C["catch"],.34,sl=(2.32,.22),r=1.3,lo=150,o=.06,note="she catches his wrists through her sleeves"); fx("hand-pat",C["catch"]+.01,.30,take=0,r=.9,hi=2500,note="quick")
 nt("cbs",27,C["catch"]+.05,1.5,.22,att=.3,rel=.4); log(C["catch"],"VSCO2 bass Eb",.22,"orch","something is not right","VSCO 2 CE, CC0")
 W0,W1=C["watch"]
 for k,(t,g) in enumerate(((W0,.62),(W0+.20,.66),(W0+.68,.46),(W0+.88,.48),(W0+1.52,.24),(W0+1.72,.24))): clap(t,g,k,hi=(7000,7000,4200,4200,2200,2200)[k],p=.55-.24*k,note="night watchman's clappers, outside, going away")
-fx("slide",C["doorShut"]-.52,.42,take=2,sl=(.2,.75),r=1.45,on=False,i_=.05,o=.05,note="she pushes the door shut"); fx("slide",C["doorShut"],.75,take=0,sl=(2.28,.5),r=.95,o=.15,b="key",note="shut"); fx("thump-wood",C["doorShut"],.4,r=.7,note="shut")
-fx("selkie/tub-scrape",C["bolt"]-.26,.26,sl=(.3,.24),r=.9,on=False,i_=.03,o=.03,note="the bolt slides"); fx("wood-clatter",C["bolt"],.62,take=2,sl=(.22,.4),r=.9,o=.12,b="key",note="the bolt falls"); fx("thump-wood",C["bolt"],.5,take=1,r=.85,note="the bolt falls")
+fx("slide",C["doorShut"]-.52,.42,take=2,sl=(.2,.75),r=1.45,on=False,i_=.05,o=.05,note="she pushes the door shut"); fx("slide",C["doorShut"],1.1,take=0,sl=(2.28,.5),r=.95,hi=6500,o=.15,b="key",note="shut"); fx("thump-wood",C["doorShut"],.4,r=.7,note="shut")
+fx("selkie/tub-scrape",C["bolt"]-.26,.26,sl=(.3,.24),r=.9,on=False,i_=.03,o=.03,note="the bolt slides"); fx("wood-clatter",C["bolt"],.95,take=2,sl=(.22,.4),r=.9,o=.12,b="key",note="the bolt falls"); fx("thump-wood",C["bolt"],.5,take=1,r=.85,note="the bolt falls")
 # ==== 18 two of them
 BK=C["back"]
-nt("vcs",39,52.35,3.35,.20,att=1.2,rel=.05,sw=(.4,1.8)); nt("cbs",27,52.35,3.35,.28,att=1.2,rel=.05,sw=(.4,1.8)); log(52.35,"VSCO2 cello + bass Eb",.28,"orch","low strings creep in","VSCO 2 CE, CC0")
-hit("taiko",BK+.05,.55,2,r=.6); hit("gong",BK+.05,.30,2,r=.8,dur=2.,o=.9); chord("cbt",[26,27,32],BK,1.95,.55,"a big back moves into the picture",att=.35,rel=.05,sw=(.6,1.5)); chord("vnt",[80,81],BK+.35,1.6,.16,"violins",att=.7,rel=.05,sw=(.3,1.7))
+nt("vcs",39,52.35,C["chime18"]-52.38,.20,att=1.2,rel=.012,sw=(.4,1.8)); nt("cbs",27,52.35,C["chime18"]-52.38,.28,att=1.2,rel=.012,sw=(.4,1.8)); log(52.35,"VSCO2 cello + bass Eb",.28,"orch","low strings creep in","VSCO 2 CE, CC0")
+hit("taiko",BK+.05,.55,2,r=.6); hit("gong",BK+.05,.30,2,r=.8,dur=2.,o=.9); chord("cbt",[26,27,32],BK,C["chime18"]-BK-.03,.60,"a big back moves into the picture",att=.35,rel=.012,sw=(.6,1.7)); chord("vnt",[80,81],BK+.35,C["chime18"]-BK-.38,.22,"violins",att=.5,rel=.012,sw=(.3,1.9)); hit("scrape",BK+.02,.26,2,r=.65,dur=1.2,o=.4)
 fx("body-fall",BK+.04,.55,take=1,r=.5,hi=900,p=-.4,note="a heavy, slow step"); fx("steps-mud",BK+.08,.24,take=1,sl=(1.2,.4),r=.65,hi=2500,p=-.4,note="wet ground"); fx("body-fall",BK+.92,.45,take=1,r=.48,hi=900,p=-.25,note="and another"); fx("obi",BK+.35,.36,take=0,sl=(.5,.8),r=.5,lo=60,on=False,i_=.12,o=.25,p=-.4,note="its neck")
-furin(C["chime18"],.52,hi=5200,p=-.1,note="glass chime: outside. nobody touched it in the house"); furin(C["chime18"]+.40,.28,hi=5200,p=-.05,dur=.5)
+furin(C["chime18"],.62,hi=5200,p=-.1,note="glass chime: outside. nobody touched it in the house"); furin(C["chime18"]+.40,.28,hi=5200,p=-.05,dur=.5)
 # ==== 19-20 her hands
 fx("tea",C["pour"]-.03,.36,take=0,sl=(.10,.95),i_=.03,o=.12,p=.1,on=False,note="tea"); fx("cups-clank",57.25,.14,r=.9,p=.1,hi=5000,note="the cup")
 koto(69,S["19"]+.05,.36,dur=1.,note="the tune ..."); koto(70,56.28,.32,dur=.8); koto(73,C["seesHand"]+.72,.36,dur=.9,bend=-.7,note="... goes wrong"); nt("vns",87,C["seesHand"],2.0,.085,att=.5,rel=.35,sw=(.5,1.4)); log(C["seesHand"],"VSCO2 violins Eb",.085,"orch","he sees her hand","VSCO 2 CE, CC0")
 RB=C["rub"]
-for k,(t,d,g) in enumerate(((RB[0],.24,.26),(RB[0]+.33,.20,.32),(RB[0]+.60,.16,.38),(RB[0]+.80,.13,.44),(RB[1]+.04,.13,.46))): fx("hands-rub-real",t,g,take=1,sl=(1.38+.14*(k%2),d),r=.95+.05*k,on=False,i_=.02,o=.04,p=.1,note="he rubs. it doesn't come off")
+for k,(t,d,g) in enumerate(((RB[0],.24,.26),(RB[0]+.33,.20,.32),(RB[0]+.60,.16,.38),(RB[0]+.80,.13,.44),(RB[1]+.04,.13,.46))): fx("hands-rub-real",t,g,take=1,sl=(1.38+.14*(k%2),d),r=.80+.05*k,hi=5500,on=False,i_=.02,o=.04,p=.1,note="he rubs. it doesn't come off")
 # ==== 21-22 the cloth
 fx("wring",S["21"]-.16,.40,take=0,sl=(.5,.75),on=False,i_=.06,o=.2,p=-.2,note="wrung out of warm water"); fx("splash-small",S["21"]+.02,.16,take=1,r=.9,p=-.25,note="drops back")
 for k,(t,d,g) in enumerate(((C["clothOn"],.60,.24),(62.50,.70,.17),(63.30,.75,.15))): fx("ragrub",t,g,take=k,sl=(.1,d*.8),r=.8,hi=4200,on=False,i_=.12,o=.2,p=.05,note="like a mother")
@@ -333,29 +333,29 @@ nt("vct",39,SC+.05,Z["25"]-SC-.06,.30,att=.2,rel=.01,sw=(.6,1.6)); nt("cbt",26,S
 CD,CO=C["clothDown"],C["clothOff"]
 nt("cbs",26,S["26"]+.02,2.6,.34,att=.05,rel=.1); nt("cbs",27,S["26"]+.02,2.6,.30,att=.6,rel=.1); chord("vat",[62,63],S["26"]+.5,2.1,.14,"violas, sweet and wrong",att=1.,rel=.08,sw=(.4,1.6)); log(S["26"],"VSCO2 bass D + Eb",.34,"orch","it wears her face","VSCO 2 CE, CC0"); hit("bdrum",S["26"]+.02,.45,2,dur=1.2)
 fx("hands-rub-real",S["26"]+.05,.10,take=0,sl=(3.0,.8),on=False,i_=.1,o=.3,note="she leans over us")
-fx("wetcloth",CD+.02,1.05,take=1,sl=(.05,.62),r=.62,o=.25,b="key",note="the wet cloth comes down over us"); fx("bucket-splash",CD,.35,sl=(.15,.6),r=.7,hi=2500,o=.3,b="key",note="wet"); fx("cream",CD+.12,.5,take=1,r=.7,sl=(.1,.4),on=False,b="key",note="over the ear")
-fx("selkie/hide-peel-3",CO-.04,.75,r=.9,on=False,i_=.04,o=.25,p=.25,note="drawn off"); fx("ragrub",CO+.02,.40,take=1,sl=(.1,.55),r=.85,on=False,i_=.05,o=.15,p=.3,note="drawn off")
+fx("wetcloth",CD+.02,1.05,take=1,sl=(.05,.62),r=.62,hi=6000,o=.25,b="key",note="the wet cloth comes down over us"); fx("bucket-splash",CD,.35,sl=(.15,.6),r=.7,hi=2500,o=.3,b="key",note="wet"); fx("cream",CD+.12,.5,take=1,r=.7,sl=(.1,.4),hi=2500,on=False,b="key",note="over the ear")
+fx("selkie/hide-peel-3",CO-.04,.75,r=.9,hi=5000,on=False,i_=.04,o=.25,p=.25,note="drawn off"); fx("ragrub",CO+.02,.40,take=1,sl=(.1,.55),r=.85,hi=3500,on=False,i_=.05,o=.15,p=.3,note="drawn off")
 TO=C["tryOn"]
 for k,(t,g) in enumerate(((TO,.30),(TO+.62,.30),(TO+1.24,.36))): fx("leather",t,g,take=(2,1,3)[k],sl=(.15,.30),r=.7,lo=80,on=False,i_=.03,o=.08,p=(-.2,.2,0)[k],note="tries his smile"); fx("eat-slime",t+.03,g*.6,sl=((1.64,.2),(.61,.2),(2.12,.25))[k],r=.7,hi=3000,p=(-.2,.2,0)[k],note="wet"); nt("vcp",(44,45,51)[k],t,.35,.34,att=.001,rel=.15); nt("vcp",(38,39,39)[k],t,.35,.34,att=.001,rel=.15)
 log(TO,"VSCO2 cello spiccato, three steps",.34,"orch","left corner, right, too wide","VSCO 2 CE, CC0"); nt("cbs",26,CO+.25,2.35,.28,att=.5,rel=.05,sw=(.7,1.2)); nt("vns",87,TO+.9,.95,.09,att=.5,rel=.02,sw=(.4,1.6))
-furin(C["chime27"],.72,note="glass chime, right here")
+furin(C["chime27"],.92,note="glass chime, right here")
 # ==== 28 pushed out
 PU=C["pushed"]; DS=C["doorShut28"]
 fx("body-fall",PU,.70,take=2,r=.8,note="two hands push him"); fx("cloth-flap",PU+.02,.40,sl=(2.3,.4),lo=100,note="his coat"); hit("taiko",PU,.45,1,r=.9)
 for k,t in enumerate((PU+.30,PU+.55,PU+.95)): fx("steps-mud",t,.40-.06*k,take=k%2,sl=((.3,.3),(1.2,.3),(2.1,.3))[k],p=-.1,note="he stumbles out")
-fx("slide",DS-.50,.42,take=2,sl=(.2,.72),r=1.45,on=False,i_=.05,o=.04,p=.2,note="the door slides"); fx("slide",DS,.95,take=0,sl=(2.28,.5),r=.88,o=.2,b="key",p=.15,note="SHUT"); fx("thump-wood",DS,.6,r=.6,note="SHUT")
+fx("slide",DS-.50,.42,take=2,sl=(.2,.72),r=1.45,on=False,i_=.05,o=.04,p=.2,note="the door slides"); fx("slide",DS,1.45,take=0,sl=(2.28,.5),r=.88,hi=6500,o=.2,b="key",p=.15,note="SHUT"); fx("thump-wood",DS,1.0,r=.6,note="SHUT")
 fx("runbreath",PU+.35,.62,take=0,sl=(1.4,1.6),hi=560,on=False,i_=.1,o=.4,b="vfx",note="his breath, behind skin now"); fx("runbreath",85.05,.40,take=2,sl=(.4,1.2),hi=560,on=False,i_=.1,o=.4,b="vfx",note="his breath, behind skin now")
 cry("L48",C["sob28"]-.02,1.05,sl=(1.70,.62),hi=650,p=-.5,note="sobbing from the dark: it's her",o=.15); cry("L48",C["sob28"]+.70,.95,sl=(3.10,1.0),hi=650,p=-.45,note="sobbing",o=.35)
 # ==== 29 the hand
 T9=C["touch"]
-fx("iz" if False else "hands-rub-real",T9,.14,take=1,sl=(1.38,.35),on=False,i_=.06,o=.12,p=-.15,note="a hand finds the torn sleeve"); fx("cloth-flap",C["fits"],.14,sl=(.62,.25),r=.8,hi=2500,note="the strip fits"); fx("hands-rub-real",C["slide"],.16,take=0,sl=(3.0,.6),on=False,i_=.1,o=.2,note="slides into his hand"); fx("hand-pat",88.78,.24,take=2,r=.7,hi=1800,note="he holds it tight");
+fx("hands-rub-real",T9,.14,take=1,sl=(1.38,.35),on=False,i_=.06,o=.12,p=-.15,note="a hand finds the torn sleeve"); fx("cloth-flap",C["fits"],.14,sl=(.62,.25),r=.8,hi=2500,note="the strip fits"); fx("hands-rub-real",C["slide"],.16,take=0,sl=(3.0,.6),on=False,i_=.1,o=.2,note="slides into his hand"); fx("hand-pat",88.78,.24,take=2,r=.7,hi=1800,note="he holds it tight");
 tune(0,(86.50,87.08,87.66,88.42,89.02,89.62,90.36),.50,"Haru's tune, whole, slow",durs=(1.,1.,1.3,1.1,1.,1.1,2.6))
 chord("vcs",[43,50],86.75,2.3,.22,"warm cellos",att=.9,rel=.7); nt("vas",62,87.3,1.9,.13,att=.8,rel=.7); chord("vcs",[46,53],89.55,2.75,.27,"home: warm strings",att=.9,rel=.9); chord("vas",[62,65],89.75,2.55,.17,"warm violas",att=.9,rel=.9); nt("cbs",34,89.7,2.4,.20,att=.8,rel=.9); nt("vns",77,90.2,1.95,.07,att=.9,rel=.8)
 fx("water-plop",89.75,.16,r=.8,p=.4,note="the lantern turns in the water"); fx("breath-slow",90.55,.16,take=1,sl=(1.15,.9),hi=600,on=False,i_=.1,o=.4,b="vfx",note="two breaths behind skin")
 # ==== 30 not THAT house
 CF=C["clapFall"]
 fx("woodcreak",S["30a"]+.02,.16,take=2,sl=(.1,.5),r=1.3,on=False,i_=.05,p=.4,note="a lantern swings"); fx("steps-dry-grass",S["30a"]+.05,.24,sl=(1.25,1.0),on=False,o=.2,p=.4,note="somebody comes"); fx("gasp",CF-.34,.42,take=5,r=1.08,p=.2,note="his face falls apart")
-clap(CF,.66,0,p=.15,note="the clappers slip: clack"); G1=CF+.45; clap(G1,.74,1,p=.15,hi=4000,note="and hit stone"); fx("body-fall",G1,.40,take=3,r=1.3,p=.15,note="wet earth"); clap(G1+.11,.34,2,p=.2,hi=3500,note="bounce"); fx("steps-mud",G1+.16,.38,take=0,sl=(.3,.4),p=.3,note="he stumbles back")
+clap(CF,.85,0,p=.15,note="the clappers slip: clack"); G1=CF+.45; clap(G1,.95,1,p=.15,hi=4000,note="and hit stone"); fx("body-fall",G1,.40,take=3,r=1.3,p=.15,note="wet earth"); clap(G1+.11,.34,2,p=.2,hi=3500,note="bounce"); fx("steps-mud",G1+.16,.38,take=0,sl=(.3,.4),p=.3,note="he stumbles back")
 chord("vct",[38,39,45],CF-.30,Z["30a"]-CF+.29,.55,"strings: he sees their faces",loud=True,att=.25,rel=.01,sw=(.4,1.7)); chord("vnt",[80,81],CF,Z["30a"]-CF-.01,.30,"violins",loud=True,att=.02,rel=.01,sw=(.7,1.5)); hit("taiko",CF,.5,2)
 sham(0,S["30b"],S["31"]-.01,.58,skip=3.10,o=.010,r=1.06,note="shamisen: not THAT house")
 for k,t in enumerate(np.arange(S["30b"],S["31"]-.1,.405)): hit("sticks",t,.50,k%3,r=.8,dur=.6); hit("bdrum",t,.45,1,dur=.6)
@@ -402,7 +402,7 @@ def whisper(x):
 WH=[("L41",0,.62,-.6),("L42",0,.60,.6),("L43",0,.70,0),("L41",2.40,.62,.75),("L42",2.75,.62,-.75),("L43",1.42,.70,.3),("L41",.98,.62,-.3),("L42",1.36,.60,.45),("L43",2.55,.60,-.5)]
 for j,t in enumerate(C["whisper"]):
     for i in range(3):
-        k,p0,d,pn=WH[3*j+i]; x=vo(k)[int(p0*SR):int((p0+d)*SR)]; w=whisper(x); w*=.16/peakrms(w); r=band(x,120,1500); r*=.16/peakrms(r); z=fade(w+.30*r,.01,.12); z*=10**((TARGET-3.5-lufs(z))/20); put("vox",z*(.80 if i else 1.),t+(0,.035,.075)[i],1,pn)
+        k,p0,d,pn=WH[3*j+i]; x=vo(k)[int(p0*SR):int((p0+d)*SR)]; w=whisper(x); w*=.16/peakrms(w); r=band(x,120,1500); r*=.16/peakrms(r); z=fade(w+.30*r,.01,.12); z*=10**((TARGET-7.-lufs(z))/20); put("vox",z*(.80 if i else 1.),t+(0,.035,.075)[i],1,pn)
     log(t,"vo L41 + L42 + L43, breath only",.6,"vox","yes ...","our own voice take")
 # his own mouth: "No!" goes into the cloth and dies; then thin and tiny, out of the cloth
 x=vo("L47")[:int(.36*SR)]; x*=10**((TARGET+.5-lufs(x))/20); u=np.arange(len(x))/SR+TK-.10; c=np.clip((u-TK)/.05,0,1); m_=muff(x,520); x=(x*(1-c)+m_*1.25*c)*np.clip((TK+.25-u)/.09,0,1); put("vox",fade(x,.005,.004),TK-.10); log(TK-.10,"vo L47",1,"vox","his cry, cut off by the cloth","our own voice take")
@@ -410,20 +410,22 @@ x=np.concatenate([vo("L247")[int(1.14*SR):int(1.90*SR)],np.zeros(int(.05*SR)),vo
 
 # ==== MIX
 def smooth(on,pre,post,r): n=N//48; o=on[:n*48].reshape(n,48).max(1); w=int((pre+post)*1000); c=np.convolve(o,np.ones(w),"full")[int(pre*1000):][:n]>0; k=np.hanning(int(r*1000)+2); c=np.convolve(c.astype(float),k/k.sum(),"same"); return np.interp(np.arange(N)/48,np.arange(n),c)
-sp=smooth(act,.10,.16,.14); D_=dict(orch=.34,koto=.42,air=.55,sfx=.60,key=.72,vfx=.42); R={k:B[k]*(1-(1-g)*sp) for k,g in D_.items()}
+sp=smooth(act,.10,.16,.14); D_=dict(orch=.31,koto=.36,air=.55,sfx=.58,key=.68,vfx=.42); LIFT=dict(orch=1.70,koto=1.50,air=1.1,sfx=1.15,key=1.1,vfx=1.)
+sp*=1-seg(s2-.02,wd("L11",2)-.05,.025); R={k:B[k]*LIFT[k]*(1-(1-g)*sp) for k,g in D_.items()}                      # 10: the second stop falls between two sentences
 def hush(p,q,g=0.,r=.03,ks=("orch","koto","air")):
     for k in ks: R[k]*=1-(1-g)*seg(p,q,r)
 hush(S["9"]-.02,C["lampOut"]-.01,0,.012); hush(S["12a"]-.01,C["lips"]-.10,.10,.012); hush(S["20a"]+.35,S["21"]-.20,0,.15); hush(C["clothStops"],TK-.01,0,.012); hush(97.50,LW-.02,.0,.05)
-hush(TK+.40,OF+.30,.0,.03,("orch",)); hush(END-.004,DUR+1,0,.004,("orch","koto","air","sfx","vfx"))
+hush(C["whisper"][0]-.06,S["12a"],.50,.08,("orch",)); hush(TK+.40,OF+.30,.0,.03,("orch",)); hush(END-.004,DUR+1,0,.004,("orch","koto","air","sfx","vfx"))
 low=1-0*tt; g=np.clip((tt-CD-.03)/.10,0,1)*np.clip((CO+.22-tt)/.22,0,1)                       # the cloth over our own ears: the world goes dull, and opens again
 for k in ("orch","koto","air","sfx","vfx"):
     i,j=int((CD-1)*SR),int((CO+1)*SR); d=band(R[k][:,i:j],0,330,3); R[k][:,i:j]=R[k][:,i:j]*(1-g[i:j])+d*g[i:j]*1.2
 for k in ("sfx","key"): R[k]=np.where(np.abs(R[k])>.55,np.sign(R[k])*(.55+.35*np.tanh((np.abs(R[k])-.55)/.35)),R[k])
 VX=B["vox"]; rest=sum(R.values()); lev=lambda x,p,q: 10*np.log10(np.mean(x[...,int(p*SR):int(q*SR)]**2)+1e-10); r4=lambda x: band(x,1000,4000)
-vk=kw(VX.mean(0)); rk=kw(rest.mean(0)); v4=r4(VX.mean(0)); q4=r4(rest.mean(0)); trim=np.ones(N); WANT=8.5
+vk=kw(VX.mean(0)); rk=kw(rest.mean(0)); v4=r4(VX.mean(0)); q4=r4(rest.mean(0)); trim=np.ones(N); WANT=8.0; LESS=dict(L04=6.1,L11=6.6,L16=6.6,L02=7.,L18=7.)
 for k,q in L.items():
-    p1=SC if k=="L25" else q["voEnd"]; d=min(lev(vk,q["at"],p1)-lev(rk,q["at"],p1)-WANT,lev(v4,q["at"],p1)-lev(q4,q["at"],p1)-7)
-    if d<0: trim=np.minimum(trim,1-(1-10**(d/20))*seg(q["at"]-.08,p1+.10,.08))
+    p1=SC if k=="L25" else q["voEnd"]; i,j=int(q["at"]*SR),int(p1*SR); w=sp[i:j]>.6; z=lambda x: 10*np.log10(np.mean(x[i:j][w]**2)+1e-10)          # measured while he speaks, not in his pauses
+    W_=LESS.get(k,WANT); d=min(z(vk)-z(rk)-W_,z(v4)-z(q4)-W_+1.2)
+    if d<0: trim=np.minimum(trim,1-(1-10**(d/20))*sp*seg(q["at"]-.12,p1+.18,.02))
 rest=rest*trim; mix=rest+VX; mix[:,-int(.02*SR):]*=np.linspace(1,0,int(.02*SR))
 # ---- master: -14 LUFS, true peak <= -1 dB
 raw=OUT+".f32"; pk=.9/np.abs(mix).max(); (mix*pk).T.astype(np.float32).tofile(raw); inp=["ffmpeg","-hide_banner","-y","-f","f32le","-ar",str(SR),"-ac","2","-i",raw]
@@ -446,8 +448,8 @@ if RAW or not os.path.exists(IDX):
     json.dump(idx,open(IDX,"w"),indent=0)
 # ---- what a deaf mixer can check
 rk=kw(rest.mean(0)); q4=r4(rest.mean(0)); mm=kw(((R["orch"]+R["koto"])*trim).mean(0)); ff=kw(((R["sfx"]+R["key"]+R["air"]+R["vfx"])*trim).mean(0)); rows=[]; P=lambda p,q: round(lev(full,p,q),1)
-for k,q in L.items(): p0,p1=q["at"],(SC if k=="L25" else q["voEnd"]); rows.append((k,q["who"],round(LUF[k]+20*np.log10(G),1),round(lev(vk,p0,p1)-lev(rk,p0,p1),1),round(lev(v4,p0,p1)-lev(q4,p0,p1),1),round(lev(vk,p0,p1)-lev(ff,p0,p1),1),round(lev(vk,p0,p1)-lev(mm,p0,p1),1),round(20*np.log10(trim[int((p0+p1)/2*SR)]),1)))
-j=np.abs(np.diff(full,axis=1)).max(0); cl=[round(i/SR,3) for i in np.argsort(j)[-6:]]
+for k,q in L.items(): p0,p1=q["at"],(SC if k=="L25" else q["voEnd"]); i0,i1=int(p0*SR),int(p1*SR); w=sp[i0:i1]>.6; z=lambda x: 10*np.log10(np.mean(x[i0:i1][w]**2)+1e-7); rows.append((k,q["who"],round(LUF[k]+20*np.log10(G),1),round(z(vk)-z(rk),1),round(z(v4)-z(q4),1),round(z(vk)-z(ff),1),round(z(vk)-z(mm),1),round(20*np.log10(trim[int((p0+p1)/2*SR)]),1)))
+j=np.abs(np.diff(full,axis=1)).max(0); cl=[(round(float(i/SR),3),round(float(j[i]),2)) for i in np.argsort(j)[-60::10]]
 h=int(.1*SR); lv=np.array([lev(full,i*.1,i*.1+.1) for i in range(int(DUR*10))]); quiet=[]; i=0
 while i<len(lv):
     n=i
@@ -455,9 +457,9 @@ while i<len(lv):
     if n-i>=3: quiet.append((round(i*.1,1),round(n*.1,1)))
     i=max(n,i+1)
 rep=[f"Was it like this? sound mix. {OUT}: {I} LUFS, true peak {TP} dBTP, LRA {LRA} LU, {full.shape[1]/SR:.3f} s (timing.json end {DUR}), master gain {gain:.1f} dB","",
-"VOICE OVER BED   line who | loudness LUFS | over everything (K dB) | 1-4 kHz dB | over effects | over music | extra trim of the bed"]+["  %-4s %s  %6.1f  %5.1f  %5.1f  %5.1f  %5.1f  %5.1f"%r for r in rows]+["worst margin %s, worst 1-4 kHz %s, line loudness spread %.1f..%.1f"%(min(rows,key=lambda r:r[3])[::3],min(rows,key=lambda r:r[4])[0:5:4],min(r[2] for r in rows),max(r[2] for r in rows)),"",
+"VOICE OVER BED   line who | loudness LUFS | over everything (K dB) | 1-4 kHz dB | over effects | over music | extra trim of the bed"]+["  %-4s %s  %6.1f  %5.1f  %5.1f  %5.1f  %5.1f  %5.1f"%r for r in rows]+["worst margin %s, worst 1-4 kHz %s, line loudness spread %.1f..%.1f"%(min(rows,key=lambda r:r[3])[:4:3],min(rows,key=lambda r:r[4])[0:5:4],min(r[2] for r in rows),max(r[2] for r in rows)),"",
 "LEVEL PER SHOT (dB rms)  "+" ".join(f"{s['shot']}:{P(s['t0'],s['t1'])}" for s in TM["shots"]),"quieter than -42 dB for .3 s+: "+str(quiet),"steepest samples at "+str(sorted(cl)),"",
-"CREDIT LINES THE POST NEEDS (CC BY 4.0)"]+[f"  \"{v[1]}\" by {v[2]} (freesound.org/s/{v[0]}), CC BY 4.0" for k,v in SRC.items() if v[3]!="CC0" and any(q[1].startswith(k+"-") for q in LOG)]+["","SOURCES"]+[f"  {k}: \"{v[1]}\" by {v[2]}, https://freesound.org/s/{v[0]}/, {v[3]}" for k,v in SRC.items()]+["  assets/sfx/real: FSD50K, CC0 (manifest.json there); assets/sfx/selkie: freesound, CC0 (SOURCES.md there); orchestra: VSCO 2 Community Edition, CC0","","EVERY PLACED SOUND  film second | file | dB | bus | what | licence"]+["  %6.2f  %-34s %6.1f  %-5s %s  [%s]"%q for q in sorted(LOG,key=lambda q:q[0])]
+"CREDIT LINES THE POST NEEDS"]+[f"  \"{v[1]}\" by {v[2]} (freesound.org/s/{v[0]}), {v[3]}" for k,v in SRC.items() if v[3]!="CC0" and any(q[1].startswith(k+"-") for q in LOG)]+["","SOURCES"]+[f"  {k}: \"{v[1]}\" by {v[2]}, https://freesound.org/s/{v[0]}/, {v[3]}" for k,v in SRC.items()]+["  assets/sfx/real: FSD50K, CC0 (manifest.json there); assets/sfx/selkie: freesound, CC0 (SOURCES.md there); orchestra: VSCO 2 Community Edition, CC0","","EVERY PLACED SOUND  film second | file | dB | bus | what | licence"]+["  %6.2f  %-34s %6.1f  %-5s %s  [%s]"%q for q in sorted(LOG,key=lambda q:q[0])]
 open(OUT.replace(".wav","-report.txt"),"w").write("\n".join(rep)+"\n"); json.dump(dict(sounds=sorted(LOG,key=lambda q:q[0]),lines=rows,lufs=I,tp=TP),open(OUT.replace(".wav","-cues.json"),"w"),indent=0)
 open(f"{AS}/SOURCES.md","w").write("# The Noppera-bo's own recordings (24 Dec 2026)\nCut by `storyboards/series/legend/noppera/noppera-mix.py` (table SRC) out of the high-quality previews of freesound.org; licence as shown on each page on 24 Dec 2026. `notes/` = single notes of VSCO 2 Community Edition (CC0, https://github.com/sgossner/VSCO-2-CE).\n\n| files | recording | author | source | licence |\n|---|---|---|---|---|\n"+"".join(f"| `{k}-*` | {v[1]} | {v[2]} | https://freesound.org/s/{v[0]}/ | {v[3]} |\n" for k,v in SRC.items()))
-print("\n".join(rep[:rep.index("CREDIT LINES THE POST NEEDS (CC BY 4.0)")]))
+print("\n".join(rep[:rep.index("CREDIT LINES THE POST NEEDS")]))
