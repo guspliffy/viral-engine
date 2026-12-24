@@ -198,7 +198,7 @@ export function clothHand(o = {}) {
 }
 // 14B: his two hands, flat and quiet on the table left and right of the bowl. Nothing moves. y = the finger tips
 export function sleeveHands(o = {}) {
-  const x = o.x ?? 540, y = o.y ?? 1230, k = o.k ?? 330, gap = o.gap ?? 360, S = .92 * k; let svg = ""; const at = {};
+  const x = o.x ?? 540, y = o.y ?? 1230, k = o.k ?? 330, gap = o.gap ?? 400, S = .92 * k; let svg = ""; const at = {};
   for (const g of [-1, 1]) { const ang = 90 + g * 13, w = [x + g * gap + Math.cos((ang + 180) * D2R) * S, y - Math.sin(ang * D2R) * S], e = [w[0] + g * 190, w[1] - 1300], H = bigHand(w, ang, -g, S, .1, { lt: o.lt ?? -g }), sl = bigSleeve(w, e, S * .92, "knit", { lt: o.lt ?? 1 }); svg += H.svg + sl.svg; at[g < 0 ? "handL" : "handR"] = H.grip; logBig(`dad.${g < 0 ? "R" : "L"}`, w, e, H, S, "flat"); }
   return { back: "", front: svg, svg, at };
 }
