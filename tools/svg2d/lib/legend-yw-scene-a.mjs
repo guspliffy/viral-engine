@@ -245,7 +245,7 @@ function deadFace(who, a, d, o = {}) {
 S[16] = (s, x, t) => { const { a, d } = loc(x, t); return deadFace(x.framing === "B" ? "teacher" : "baker", a, d, { t: s, seed: x.framing === "B" ? 5 : 0 }); };
 S[17] = (s, x, t) => {
   const { a, d } = loc(x, t); if (x.framing === "A") return deadFace("grandma", a, d, { t: s, seed: 9 });
-  const R = CH.church("DOOR", { t: s }), p = PP.person("elin", DOOR_E({ yaw: 80, headYaw: 86, t: 0, idle: 0, hold: 1, blink: 0, tear: tk(a, [[0, 0.3], [0.2, 0.35], [0.95, 1]]), tearFrost: seg(a, 0.85, 1.3), expr: ex(a, [[0, "scared"], [0.1, "pleading", 0.5]]), wetR: 1, frostR: 0.5, hands: { L: { at: [R.at.ring[0] - 20, R.at.ringBottom[1]], pose: "fist", z: 0.35, aim: [0.8, -0.5] } } }));
+  const R = CH.church("DOOR", { t: s }), p = PP.person("elin", DOOR_E({ yaw: 80, headYaw: 86, t: 0, idle: 0, hold: 1, blink: 0, tear: tk(a, [[0, 0.3], [0.2, 0.35], [0.95, 1]]), tearFrost: seg(a, 0.85, 1.3), expr: ex(a, [[0, "scared"], [0.1, "pleading", 0.5]]), wetR: 1, frostR: 0.8, hands: { L: { at: [R.at.ring[0] - 20, R.at.ringBottom[1]], pose: "fist", z: 0.35, aim: [0.8, -0.5] } } }));
   return push({ z: lerp(1.12, 1.24, a / d), at: [500, 930] }, all(R, "", p.svg + eyePatch(p.at, 400, 0.9)));
 };
 void mix;
