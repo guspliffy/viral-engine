@@ -31,7 +31,15 @@ jobs:
         c: ${{ fromJSON(needs.plan.outputs.chunks) }}
     steps:
       - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup
+      # a machine can hang in its set-up (24 Dec 2026, Only in the mirror: 1 of 20 stood still for 25 min, 1 for 11, and held the whole
+      # film back; the set-up normally takes about a minute): stop it after 5 minutes and try once more
+      - id: setup
+        uses: ./.github/actions/setup
+        timeout-minutes: 5
+        continue-on-error: true
+      - if: steps.setup.outcome != 'success'
+        uses: ./.github/actions/setup
+        timeout-minutes: 10
       # the svg2d renderers require('playwright') (the cloud sessions have it globally); same version as playwright-core
       - run: npm i --no-save --no-audit --no-fund playwright@$(node -p "require('playwright-core/package.json').version")
       - name: Render chunk ${{ matrix.c.i }} (${{ matrix.c.from }}-${{ matrix.c.to }} s)

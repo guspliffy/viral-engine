@@ -24,6 +24,9 @@ NOT: <the tempting wrong choice, e.g. "no cut away before 10 s", "do not show th
 CHECK: <what the director will look for on the strip>
 ```
 
+Picture hits: each scene file exports `HITS = [[t, "what"], ...]` in film seconds, from the same constants that move the
+picture (axe lands, door shuts, claw taps). The mix takes its effect times from there, never by eye.
+
 **STATE is one table, not a memory** (Red Envelope, 22 Dec 2026: 4 of 7 blocking check items were one state told two ways:
 the ring shown before its reveal, a paper hand healthy again one shot later, healed twice, a sleeve blue after it had
 turned red). Films with a change that grows (a curse, a wound, a transformation) put all STATE lines in one table at the
