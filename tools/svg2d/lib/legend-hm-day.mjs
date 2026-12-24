@@ -6,7 +6,7 @@
 //     WELL 8 ("morning")       r.front = the well with its hood: Rosa stands BEHIND it, he in front of the wall.  at: well, rope, bucket, rim (a hand can lie on it)
 //     WELLNEAR 9 ("morning")   r.front = rim, winch, rope, bucket.  slip 0..1 the rope runs out, the bucket drops into the well (2.1 s; 0 -> 1 in .3 s)   pull -1..1 the rope jerks sideways in her hands.  at: rope [x, y] = where the hands hold it, bucket
 //     FACE10 10A 10C ("morning")   only wall, branches and their moving shade; draw her after r.back
-//     WALL 11 ("sunset")       sun 1..0 the light sinks up the wall   melt 0..1 her shadow (0 a woman, .1-.6 the neck grows, .4-.95 the hips, .7-1 the head goes into smoke).  Rosa and he after r.back.  The wall stands on y 1650; her shadow comes in over the ground from her feet
+//     WALL 11 ("sunset")       sun 1..0 the light sinks up the wall   melt 0..1 her shadow (0 a woman, .2 she has bowed to the left and her hair falls, .46 the neck is a long arch, .74 the back spreads, 1 the horse; linear in 1.1 s). NEAR 12: shadow 0..1 = that shadow behind the two.  Rosa and he after r.back.  The wall stands on y 1650; her shadow comes in over the ground from her feet
 //     NEAR 12, HUSH 13 ("sunset")   sun (.55 / .18), wind; the house corner, right of it sky and cane
 //     CANE 14 (mood("sunset", "night", u))   sun 1..0 the last strip goes out   part [x, 0..1] she runs in at x   burst 0..1 red light deep in the field   fall 0..1 the front rows fall, from us to the horizon
 //     VILLAGE 15 ("night")     lamps 1..0 the last lamp goes out   smoke 0..1 its thread   foot 1..0 the child's foot is pulled in   dog 0..1 lays its head down.  at: lamp, foot, dog, horizon, rooms
