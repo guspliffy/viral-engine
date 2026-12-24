@@ -21,5 +21,5 @@ if (what !== "key") {
   for (const u of [.25, .5, .75, .97]) add("embers out " + u, frame("BURST", { open: .1, embers: wave(u, -1) }));
   const path = [{ x: 262, y: 1240, k: 170, dir: 97 }], c = [{ x: 935, y: 1080, k: 75, dir: 90, tip: 1 }, { x: 560, y: 1345, k: 75, dir: 180, tip: 1 }]; path.hz = 640; c.hz = 100; const p0 = [{ x: 262, y: 1240, k: 170, dir: 97, up: .35 }, { x: 800, y: 1500, k: 150, dir: 180, up: 0 }]; p0.hz = 640;
   add("saw PATH up .35 / 0", fin(p0)); add("saw PATH", fin(path)); add("saw CIRCLE", fin(c)); add("SIDE", frame("SIDE", { open: .05 }, { at: [110, 1060, 330], girl: false }));
-  await snap(L, out + "/sow-states.jpg", { w: 164, cols: 8 });
+  await snap(L, out + "/sow-states.jpg", { w: 290, cols: 8 });
 }
