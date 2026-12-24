@@ -1,7 +1,7 @@
 // Say "black" (the Karakoncolos): THE ROOM, every view of it, and its firelight. R1 (Opus 5.6), 24 Dec 2026. FIRE typed from key-i6; framings = legend-kk-plan.mjs, colours = legend-kk-look.mjs.
 // ============================== USAGE ==============================
 //   import { room } from "./legend-kk-room.mjs";   per frame: KK.resetIds(); KK.mood("fire") FIRST (DAY: KK.mood("day")); const R = room("FIRE", { t });
-//   draw order: R.back -> people + creature -> R.front -> R.light (gloom + warm light: lies over people too, keep it) -> KK.grade() KK.vignette() KK.grain(seed).   A push = one <g transform="${KP.push(...)}"> round all of it. 120 px past every edge.
+//   draw order: R.back -> people + creature -> R.front -> R.light (only the corners sink away; the warm air lies on the set in R.back, people get it as rim + side light) -> KK.grade() KK.vignette() KK.grain(seed).   A push = one <g transform="${KP.push(...)}"> round all of it. 120 px past every edge.
 //   VIEWS (shots)  DAY 6B | GAP 21 | FIRESIDE 22 | WALL 23 25 | NEAR 24 25 | RISE 26 | WINDOW 27 | FIRE 28 29
 //   o  t seconds     fire 0..1 (how strong the firelight is; default 1)     light 0..1 (the tiny far lantern outside the window, default 1; 0 = none; DAY and views without a window: nothing)     lightAt [x, y]     swing deg (its swing: give it 10 * sin(t * 2.2))
 //      snowOut 0..1 (snow that drives past the window, .75)     chestOpen 0..1 (DAY, FIRESIDE, RISE, FIRE; default shut)     dayIn 0..1 (sun; DAY has 1 by itself)
@@ -25,7 +25,7 @@ const K = (x, y) => KP.key(x, y);
 const S = {};
 function tones(o) {
   const md = KK.moodNow(), w = (m) => (md.a === m ? 1 - md.u : 0) + (md.b === m ? md.u : 0), nt = clamp(1 - w("day") - (o.dayIn ?? 0) * 0.5), c = (a, b, u) => mix(M[a], M[b], u * nt), g = (h, u) => mix(h, M.leaf, u * nt);
-  Object.assign(S, { nt, wall: g(c("wall", "stoneL", 0.4), 0.16), wallL: g(c("wallL", "stoneL", 0.3), 0.1), wallD: g(c("wallD", "stoneD", 0.55), 0.12), base: c("base", "stoneL", 0.42), baseD: c("baseD", "stoneD", 0.6), baseL: c("baseL", "stoneL", 0.45), floor: g(c("floor", "stoneL", 0.18), 0.2), floorD: g(c("floorD", "stoneD", 0.4), 0.1), floorL: g(c("floorL", "stoneL", 0.12), 0.14), beam: c("ceil", "stoneL", 0.26), beamD: c("ceilD", "stoneD", 0.4), beamL: c("chestL", "stoneL", 0.4), ceil: mix(c("ceilD", "stone", 0.4), M.ceil, 0.25 + 0.5 * (1 - nt)), ceilD: mix(M.ceilD, INK, 0.3 * nt), ceilL: c("ceil", "stoneL", 0.35), wood: mix(M.chest, M.ceil, 0.4) });
+  Object.assign(S, { nt, wall: g(c("wall", "stoneL", 0.2), 0.05), wallL: g(c("wallL", "stoneL", 0.12), 0.03), wallD: g(c("wallD", "stoneD", 0.4), 0.06), base: c("base", "stoneL", 0.42), baseD: c("baseD", "stoneD", 0.6), baseL: c("baseL", "stoneL", 0.45), floor: g(c("floor", "stoneL", 0.18), 0.2), floorD: g(c("floorD", "stoneD", 0.4), 0.1), floorL: g(c("floorL", "stoneL", 0.12), 0.14), beam: c("ceil", "stoneL", 0.26), beamD: c("ceilD", "stoneD", 0.4), beamL: c("chestL", "stoneL", 0.4), ceil: mix(c("ceilD", "stone", 0.4), M.ceil, 0.25 + 0.5 * (1 - nt)), ceilD: mix(M.ceilD, INK, 0.3 * nt), ceilL: c("ceil", "stoneL", 0.35), wood: mix(M.chest, M.ceil, 0.4) });
   M.frame2 = mix(mix(M.chest, M.ceil, 0.4), M.stoneL, 0.24 * nt); return S;
 }
 const WOOD = () => ({ c: S.beam, d: S.beamD, l: S.beamL }), PL = (o) => ({ c: S.wall, d: S.wallD, l: S.wallL, ...o }), FL = (o) => ({ c: S.floor, d: S.floorD, l: S.floorL, ...o }), CE = (o) => ({ c: S.ceil, d: S.ceilD, l: S.ceilL, ...o });
@@ -35,6 +35,8 @@ const foot = (x0, x1, y0, y1, sz, sd, amp = 40) => { const n = Math.round((x1 - 
 // a floor of wide boards that run away from us: y0 = the wall line
 const floorB = (y0, y1, vp, o = {}) => { const s = (y1 - y0) , a = o.x0 ?? -160, b = o.x1 ?? 1240, sp = o.sp ?? 0.5, f = face([a, y0], [b, y0], [b + (b - vp) * sp, y1], [a - (vp - a) * sp, y1]); return boards(f, FL({ n: o.n ?? 9, sd: o.sd ?? 6, w: 5, gr: 8, joints: 0.7, nails: 1, knots: 0.6 })) + fill(poly([[a, y0], [b, y0], [b, y0 + s * 0.09], [600, y0 + s * 0.06], [a, y0 + s * 0.12]]), INK, 0.4) + line(open(wobL([a, y0], [b, y0], 5, 2)), INK, 6); };
 // ================================================================ the light of the fire
+// the dark over everything, people too: only the corners of the picture
+const corners = (a) => { const id = KK.uid("gl"); return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="540" cy="640" r="1160" gradientTransform="scale(1 1.5)">${[0.62, 0.74, 0.86, 1].map((u, i) => `<stop offset="${u}" stop-color="${DARK}" stop-opacity="${r2(a * [0, 0.2, 0.58, 1][i])}"/>`).join("")}</radialGradient><rect x="-160" y="-160" width="1400" height="2240" fill="url(#${id})" style="mix-blend-mode:multiply"/>`; };
 function warm(t, x, y, r, a, k, o = {}) { const br = 0.9 + 0.1 * k; return glow(x, y, r * (0.97 + 0.03 * k), E.glow, a * br, o.sq ?? 1) + glow(x, y, r * 0.55, E.flame, a * 0.55 * br, o.sq ?? 1); }
 // thick brown dark: everything far from the fire sinks away (never pure black). (x, y) = the fire
 const DARK = "#231a1a"; function gloom(x, y, r, a, sq = 1) { const id = KK.uid("gl"); return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${r1(x)}" cy="${r1(y / sq)}" r="${r}" gradientTransform="scale(1 ${sq})">${[0, 0.3, 0.5, 0.7, 0.86, 1].map((u) => `<stop offset="${u}" stop-color="${DARK}" stop-opacity="${r2(a * sm((u - 0.18) / 0.82))}"/>`).join("")}</radialGradient><rect x="-160" y="-160" width="1400" height="2240" fill="url(#${id})" style="mix-blend-mode:multiply"/>`; }
@@ -62,7 +64,7 @@ const V = {
     let s = boards(face([-260, -170], [1240, -170], W1, W0), CE({ dir: "h", n: 7, sd: 3, w: 5, gr: 12, joints: 0.6, nails: 1, knots: 1 }));
     const wd = poly([...wobL(W0, W1, 4, 3), [1240, fy], [-160, fy]]);
     s += plaster(wd, [-160, 60, 1240, fy], PL({ sd: 5, n: 12, cracks: [[...K(100, 78), 190, 84, 7], [...K(150, 480), 210, 100, 6], [...K(196, 560), 120, 60, 5], [...K(655, 240), 230, 96, 7], [...K(735, 420), 200, 110, 6], [...K(600, 700), 300, 78, 7], [...K(232, 1000), 90, 120, 5], [...K(18, 720), 80, 40, 4]], holes: [[...K(168, 604), 40, 58], [...K(712, 292), 46, 30], [...K(690, 880), 70, 48]], hs: 44, sc: S.base, sD: S.baseD, sl: S.baseL,
-      over: fill(poly([W0, W1, [1240, W1[1] + 60], [760, W1[1] - 44], [300, W0[1] + 116], [-160, W0[1] + 70]]), INK, 0.34) }));
+      over: [[200, 330, 150, 90], [300, 640, 90, 170], [1010, 560, 120, 200], [60, 1100, 130, 90], [330, 1130, 80, 120]].map(([x, y, a, b], i) => fill(soft(blobAt(x, y, a, b, 40 + i, 13, 0.34)), i % 2 ? S.wallL : mix(S.wall, S.stone ?? M.stoneL, 0.35), 0.42)).join("") + [[250, 480, 120, 60], [90, 960, 150, 44], [960, 380, 170, 70], [340, 900, 60, 130]].map(([x, y, a, b], i) => fill(soft(blobAt(x, y, a, b, 60 + i, 12, 0.36)), S.wallD, 0.32)).join("") + line([[210, 420, 90, 80], [330, 700, 70, 90], [40, 1130, 120, 20], [280, 560, 60, 50]].map(([x, y, l, an], i) => hatch([x - l, y - 40, x + l, y + 40], 9, an, 46, 90 + i)).join(""), S.wallD, 2.6, 0.6) + fill(poly([W0, W1, [1240, W1[1] + 60], [760, W1[1] - 44], [300, W0[1] + 116], [-160, W0[1] + 70]]), INK, 0.34) }));
     s += foot(-160, 1240, K(0, 1012)[1], fy, 74, 9);
     // beams under the boards, from the wall up to us
     const bm = (a, b, w0, w1, sd) => timber(...K(...a), ...K(...b), w0, w1, { ...WOOD(), under: 22, lit: -1, sd, w: 6, gr: 16, knots: 3 }); s += bm([84, 124], [420, -44], 56, 84, 8) + bm([338, 172], [742, -30], 58, 88, 5) + bm([556, 236], [860, 118], 60, 84, 12);
@@ -73,7 +75,7 @@ const V = {
     const old = fill(poly([[0, 900], [600, 900], [600, 1600], [0, 1600]]), S.wallD, 0.34); const rg = face(K(101, 734), K(240, 738), K(238, 1003), K(103, 1000), 3, 2); s += fill(poly([K(108, 724), K(250, 728), K(249, 992), K(110, 990)]), INK, 0.36) + KT.kilim(rg, { w: 4.5, rows: 2, fringe: 26, nf: 18, over: old }) + timber(K(94, 733)[0], K(0, 733)[1], K(247, 737)[0], K(0, 737)[1], 13, 13, { ...WOOD(), w: 4, knots: 0, gr: 3 });
     s += floorB(fy, 2060, 500, { n: 13, sp: 0.75 });
     const cy = 1583; s += fill(poly([[840, 1722], [900, 1690], [1240, 1690], [1240, 1766], [930, 1764]]), INK, 0.5); const ch = KT.chest({ x: 1072, y: cy, k: 356, open: o.chestOpen }); s += ch.back + ch.front;
-    const light = gloom(300, 1300, 1560, 0.84 * S.nt) + warm(t, 170, 1620, 1150, 0.2 * o.fire, k);
+    s += gloom(420, 1180, 1500, 0.42 * S.nt) + warm(t, 120, 1700, 900, 0.16 * o.fire, k); const light = corners(0.5 * S.nt);
     return { back: s, front: "", light, at: { win: box, lantern: o.lightAt ?? [84, 800], pan: [64, 1229], rug: K(170, 868), chest: ch.at, chestBox: [887, 1443, 1250, 1712], floor: fy, fire: [170, 1560] } };
   },
   // the same room this morning: wider, friendly
@@ -96,7 +98,7 @@ const V = {
     const h = ocak(t, { box: H, fire: o.fire, k, sd: 2 }); s += h.svg + floorB(fy, 1720, 540, { n: 9, sp: 0.6, x0: 100, x1: 980 }) + KT.kilim(face([330, 1330], [760, 1326], [850, 1520], [250, 1530]), { w: 5, rows: 1, both: true, fringe: 22, m: 0.1, my: 0.14, nh: 9, nv: 5, weave: 20 }) + timber(100, 1690, 980, 1690, 70, 70, { ...WOOD(), sd: 5, gr: 18 }) + fill("M100 1726H980V2080H100Z", M.snowD);
     const D = { c: mix(S.beamD, INK, 0.25), d: mix(S.beamD, INK, 0.6), l: S.beam }, leaf = (a, b, e, sd) => { const f = KT.rect(a, -160, b, 2080), band = (y) => { const q = poly(wobP([[a, y], [b, y + 4], [b, y + 62], [a, y + 58]], y, 2)); return form(q, mix(M.iron, INK, 0.4), 6, line(open([[a, y + 9], [b, y + 13]]), M.ironL, 3.5, 0.5), 3) + [0.16, 0.5, 0.84].map((u) => form(disc(lerp(a, b, u), y + 30, 11), mix(M.iron, INK, 0.2), 3.5, "", 2)).join(""); }; return boards(f, { n: 3, ...D, gr: 9, sd, w: 6, knots: 1 }) + band(430) + band(1450) + fill(poly(e > 0 ? [[b - 30, -160], [b, -160], [b, 2080], [b - 22, 2080]] : [[a, -160], [a + 30, -160], [a + 22, 2080], [a, 2080]]), E.fireRim, 0.55 * clamp(k)) + line(open(e > 0 ? [[b, -160], [b, 2080]] : [[a, -160], [a, 2080]]), INK, 9) + line(open(e > 0 ? [[b - 9, -160], [b - 7, 2080]] : [[a + 9, -160], [a + 7, 2080]]), E.flameL, 5, 0.75 * clamp(k)); };
     const front = leaf(-160, g0, 1, 21) + leaf(g1, 1240, -1, 25) + `<g>${pen(disc(g0 - 92, 1010, 46, 56), 16, 3, INK)}${line(disc(g0 - 92, 1010, 46, 56), M.iron, 13)}${line(`M${g0 - 134} 990a46 56 0 0 1 40-36`, M.ironL, 5, 0.8)}${form(disc(g0 - 92, 954, 20), M.iron, 5, "", 4)}</g>` + form(soft([[-200, 1800], [40, 1762], [220, 1776], [400, 1822], [560, 1812], [720, 1768], [900, 1752], [1240, 1790], [1300, 2100], [-200, 2100]]), M.snow, 6, fill(soft([[-200, 1880], [120, 1840], [380, 1880], [620, 1862], [900, 1822], [1300, 1870], [1300, 2100], [-200, 2100]]), M.snowS, 0.8) + fill(soft([[g0 - 30, 1800], [470, 1826], [620, 1806], [g1 + 30, 1762], [g1 + 90, 1960], [g0 - 90, 1980]]), E.flame, 0.5 * clamp(k), "screen") + line(hatch([0, 1800, 1080, 1900], 24, 172, 60, 4), M.snowL, 4, 0.5), 5);
-    return { back: s, front, light: glow(545, 1000, 620, E.glow, 0.3 * k, 1.25) + glow(545, 980, 300, E.flame, 0.24 * k, 1.2), at: { gap: [g0, g1], hearth: H, fire: h.at, floor: KP.VIEWS.GAP.floor } };
+    return { back: s + glow(545, 1000, 620, E.glow, 0.24 * k, 1.25), front, light: glow(545, 1080, 420, E.glow, 0.12 * k, 1.2), at: { gap: [g0, g1], hearth: H, fire: h.at, floor: KP.VIEWS.GAP.floor } };
   },
   // the low room from the side: the fire at the left
   FIRESIDE(o, k) {
@@ -106,7 +108,8 @@ const V = {
     s += KT.kilim(face([210, 1470], [960, 1462], [1130, 1770], [90, 1790]), { w: 5.5, rows: 1, both: true, fringe: 30, m: 0.08, my: 0.14, nh: 15, nv: 6, weave: 40, over: fill(poly([[700, 1400], [1240, 1400], [1240, 1900], [900, 1900]]), INK, 0.3) });
     s += fill(poly([[790, 1400], [860, 1376], [1240, 1376], [1240, 1440], [880, 1436]]), INK, 0.5); const ch = KT.chest({ x: 1000, y: 1304, k: 290, open: o.chestOpen }); s += ch.back + ch.front + fill(disc(700, 1444, 96, 14), INK, 0.42) + KT.stool({ x: 690, y: 1440, k: 180 }) + fill(disc(420, 1600, 230, 24), INK, 0.42) + KT.pillow({ x: 400, y: 1556, w: 440, h: 96, c: M.rugB, d: mix(M.rugB, INK, 0.5), l: M.stoneL });
     s += form(poly(wobP([[-160, 1384], [380, 1376], [430, 1430], [-160, 1444]], 3, 3)), S.baseL, 6, stones(poly([[-160, 1376], [430, 1370], [440, 1444], [-160, 1448]]), [-160, 1370, 440, 1450], 74, { c: S.base, d: S.baseD, l: S.baseL, sd: 14 }), 3);
-    return { back: s, front: "", light: gloom(200, 1150, 1500, 0.95 * S.nt, 0.95) + warm(t, 140, 1190, 1150, 0.28 * o.fire, k), at: { hearth: H, fire: [135, 1250], pillow: [400, 1520], chest: ch.at, stool: [690, 1345], floor: 1560 } };
+    s += gloom(280, 1100, 1560, 0.6 * S.nt, 0.95) + warm(t, 140, 1190, 1050, 0.24 * o.fire, k);
+    return { back: s, front: "", light: corners(0.5 * S.nt), at: { hearth: H, fire: [135, 1250], pillow: [400, 1520], chest: ch.at, stool: [690, 1345], floor: 1560 } };
   },
   // Gul leans on the shawl; the calm wall at the right carries the two shadows
   WALL(o, k) {
@@ -114,19 +117,21 @@ const V = {
     s += plaster(poly([...wobL(W0, W1, 4, 3), [1240, fy], [-160, fy]]), [-160, 180, 1240, fy], PL({ sd: 45, n: 7, cracks: [[90, 330, 170, 80, 6], [1050, 300, 120, 100, 5], [1010, 1120, 170, 84, 6]], over: fill(poly([W0, W1, [1240, W1[1] + 60], [760, W1[1] + 20], [-160, W0[1] + 80]]), INK, 0.34) + fill(soft(blobAt(900, 800, 420, 560, 3, 17, 0.3)), S.wallL, 0.3) })) + foot(-160, 1240, 1370, fy, 78, 49);
     s += KT.windowPane({ box: [-110, 470, 78, 850], t, frame: 30, snowOut: o.snowOut, dayIn: o.dayIn, bars: [1, 2], light: o.light > 0 ? { x: o.lightAt?.[0] ?? 26, y: o.lightAt?.[1] ?? 752, a: o.light, swing: o.swing, r: 40 } : null, seed: 6, dens: 1.6 }) + fill(disc(92, 1104, 62), INK, 0.36) + KT.copperPan({ x: 74, y: 1118, k: 122 });
     s += floorB(fy, 2060, 480, { n: 12, sp: 0.7 });
-    return { back: s, front: "", light: gloom(560, 900, 1350, 0.72 * S.nt) + glow(850, 740, 560, E.glow, 0.17 * k, 1.15) + warm(t, 60, 1660, 900, 0.18 * o.fire, k), at: { shadowWall: [620, 330, 1090, 1130], win: [-110, 470, 78, 850], floor: fy, fire: [60, 1660] } };
+    s += gloom(640, 900, 1400, 0.45 * S.nt) + glow(850, 740, 560, E.glow, 0.12 * k, 1.15) + warm(t, 60, 1660, 800, 0.16 * o.fire, k);
+    return { back: s, front: "", light: corners(0.5 * S.nt), at: { shadowWall: [620, 330, 1090, 1130], win: [-110, 470, 78, 850], floor: fy, fire: [60, 1660] } };
   },
   // very near: only the red cloth behind her (the one cloth of kk-shawl.mjs), in deep slanting folds
   NEAR(o, k) {
     const s = shawlCloth({ d: "M-130 -130H1210V2050H-130Z", k: 190, ang: 12, flow: 0.8, folds: [[[1010, -140], [860, 500], [900, 1200], [820, 2060]], [[620, -140], [420, 420], [240, 1100], [130, 2060]], [[300, -140], [110, 300], [-60, 900]], [[1200, 300], [1040, 900], [1060, 1500], [980, 2060]]], at: [540, 700], edge: false, fringe: 0, t: 0, seed: 4, lt: -1, dark: 0.25, lw: 0 });
-    return { back: s, front: "", light: gloom(330, 1300, 1350, 0.8 * S.nt) + warm(o.t, 40, 1640, 1000, 0.16 * o.fire, k), at: {} };
+    return { back: s + gloom(330, 1200, 1400, 0.6 * S.nt) + warm(o.t, 40, 1640, 900, 0.14 * o.fire, k), front: "", light: corners(0.5 * S.nt), at: {} };
   },
   // the comb rises: the wall and the shut chest behind it
   RISE(o, k) {
     const t = o.t, fy = 1186, W0 = [-160, 120], W1 = [1240, 170]; let s = ceiling(W0, W1, [[[150, 176], [400, -90], 54, 80, 8], [[640, 196], [960, -90], 56, 82, 5]]);
     s += plaster(poly([...wobL(W0, W1, 4, 3), [1240, fy], [-160, fy]]), [-160, 120, 1240, fy], PL({ sd: 65, n: 9, cracks: [[250, 300, 220, 84, 7], [980, 330, 220, 100, 6]], holes: [[130, 760, 60, 40]], hs: 50, over: fill(poly([W0, W1, [1240, W1[1] + 70], [600, W1[1] + 30], [-160, W0[1] + 90]]), INK, 0.36) })) + foot(-160, 1240, 1000, fy, 74, 69, 30) + floorB(fy, 2060, 540, { n: 12, sp: 0.8 });
     s += fill(poly([[600, 1216], [660, 1184], [1010, 1180], [1080, 1206], [1010, 1236], [640, 1236]]), INK, 0.5); const ch = KT.chest({ x: 790, y: 1080, k: 330, open: o.chestOpen }); s += ch.back + ch.front;
-    return { back: s, front: "", light: gloom(430, 1040, 1250, 0.95 * S.nt) + warm(t, 120, 1560, 1150, 0.24 * o.fire, k), at: { chest: ch.at, floor: fy, comb: KP.VIEWS.RISE.comb, fire: [120, 1560] } };
+    s += gloom(480, 960, 1350, 0.65 * S.nt) + warm(t, 120, 1560, 1000, 0.2 * o.fire, k);
+    return { back: s, front: "", light: corners(0.55 * S.nt), at: { chest: ch.at, floor: fy, comb: KP.VIEWS.RISE.comb, fire: [120, 1560] } };
   },
   // the small window near
   WINDOW(o, k) {
@@ -134,7 +139,8 @@ const V = {
     const n = [[70, 372], [1012, 372], [1012, 1258], [70, 1258]]; s += fill(poly(wobP(n.map(([x, y], i) => [x + [-26, 26, 26, -26][i], y + [-22, -22, 20, 20][i]]), 3, 6)), S.wallL, 0.75) + form(poly(wobP(n, 4, 5)), S.wallD, 6, fill(poly([[70, 372], [1012, 372], [900, 470], [180, 470]]), INK, 0.5) + fill(poly([[70, 372], [180, 470], [180, 1190], [70, 1258]]), INK, 0.3) + fill(poly([[1012, 372], [900, 470], [900, 1190], [1012, 1258]]), S.wallL, 0.6), 5);
     s += KT.windowPane({ box, t, frame: 58, snowOut: o.snowOut, dayIn: o.dayIn, bars: [3, 3], light: o.light > 0 ? { x: L[0], y: L[1], a: o.light, swing: o.swing, r: 74 } : null, seed: 6, dens: 1.5, w: 6.5 });
     s += fill(poly([[40, 1330], [1050, 1330], [1010, 1392], [500, 1372], [60, 1400]]), INK, 0.36);
-    return { back: s, front: "", light: gloom(480, 1100, 1350, 0.9 * S.nt) + warm(t, 160, 1960, 1000, 0.3 * o.fire, k), at: { win: box, lantern: L, sill: 1230 } };
+    s += gloom(500, 1050, 1400, 0.55 * S.nt) + warm(t, 160, 1960, 900, 0.24 * o.fire, k);
+    return { back: s, front: "", light: corners(0.5 * S.nt), at: { win: box, lantern: L, sill: 1230 } };
   },
 };
 export const VIEW_NAMES = () => Object.keys(V);

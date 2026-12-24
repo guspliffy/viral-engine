@@ -39,7 +39,7 @@ export function space(o) {   // the head's own space: x right, y down, z toward 
 export function karaHead(o) {
   const op = clamp(o.open ?? 0), slot = lerp(0.9, 1.3, op), jawEnd = slot + 0.2, still = clamp(o.listen ?? 0), S = space({ ...o, jawEnd }), { k, F, sil } = S, t = o.t ?? 0, th = clamp(o.throat ?? 0), wet = clamp(o.wet ?? 0), dark = clamp(o.dark ?? 0.2), seed = o.seed ?? 1, L = { from: -1, col: null, a: 0.35, ...(o.light ?? {}) }, side = L.from, lw = Math.max(3.2, k * 0.0175), rim = o.rim === false ? null : (o.rim ?? E.iceRim);
   const Q = (l) => l.map(([x, y, z]) => F(x, y, z ?? 0)), C = (l, c, z) => curve(Q(l), c, z), O = (l) => open(Q(l)), mir = (l, s) => l.map(([x, y, z]) => [x * s, y, z]), rn = (a, b = 0) => rnd(a + seed * 13, b), ro = (o.roll ?? 0) * D2R;
-  const col = { b: mix(M.hide, M.iceL, 0.24), s: mix(M.hideS, M.hideD, 0.12), d: mix(M.hideD, INK, 0.12), l: mix(M.hideL, M.iceL, 0.2) }; if (L.col) { col.l = mix(col.l, L.col, L.a); col.b = mix(col.b, L.col, L.a * 0.3); }
+  const col = { b: mix(M.hide, M.iceL, 0.24), s: mix(M.hideS, M.hideD, 0.12), d: mix(M.hideD, INK, 0.12), l: mix(M.hideL, M.iceL, 0.2) }; if (L.col) { col.l = mix(col.l, L.col, L.a * 0.12); }
   const LL = mix(col.l, M.iceL, 0.55), deep = mix(col.d, INK, 0.55), line = mix(INK, col.d, 0.12), M2 = mane(S, { ...o, t: t * (1 - still) + still * 3, light: L });
   // ---------------------------------------------------------------- the outline of the face
   const Y = [-0.62, -0.52, -0.38, -0.22, -0.09, 0.03, 0.14, 0.23, 0.33, 0.42, 0.5], J = [0.12, 0.28, 0.45, 0.62, 0.78, 0.9, 0.97], ys = [...Y, ...J.map((v) => lerp(0.5, jawEnd, v))], wobl = (s, i) => (rn(i, s + 5) - 0.5) * 0.014;
