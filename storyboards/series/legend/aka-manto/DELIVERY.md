@@ -50,7 +50,9 @@ limbgate PASS (59 findings, all looked at enlarged, 0 open) · framecheck PASS, 
 | Part | Actual |
 |---|---|
 | Story, look and voices (own thread) | $11.86, measured |
-| Build: design of people, rooms, cloak, first sound | $13.53, read before the shots were built |
-| Build: 29 shots, check, fix, render, delivery | not on the meter yet |
+| Build thread: design, 29 shots, check, fix, render, delivery | $54.82, measured 20:21 Berlin |
+| **Total** | **$66.68, about 4.8 % of the week (limit 4 % = $56)** |
+
+Why over: two design helpers were cut off by the usage limit and their work was finished by new ones, and four large Opus runs (two for the shots, two for the fixes). The first guess of $45 to $55 at delivery was too low.
 
 Time: build order 15:38 Berlin, delivered about 19:55; about 2 h of that was a usage limit pause.
