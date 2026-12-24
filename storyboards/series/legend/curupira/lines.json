@@ -1,0 +1,545 @@
+{
+ "_about": "The footprints (Curupira, Brazil), 24 Dec 2026, v2, LOCKED 10:27 Berlin. N the usual storyteller, H the hunter, C the creature in H's voice (same cast on purpose), G Nina (~6), G2 the creature in Nina's voice (same cast on purpose).",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "H": {
+   "cast": "father"
+  },
+  "C": {
+   "cast": "father"
+  },
+  "G": {
+   "cast": "little-girl"
+  },
+  "G2": {
+   "cast": "little-girl"
+  }
+ },
+ "say": {
+  "L102": "The Koo-roo-PEE-rah. Its feet are on backwards.",
+  "L202": "The Koo-roo-PEE-rah. Its feet are on backwards.",
+  "L302": "The Koo-roo-PEE-rah. Its feet are on backwards.",
+  "L402": "The Kooroopeera. Its feet are on backwards.",
+  "L502": "The Curupira. Its feet are on backwards."
+ },
+ "lines": [
+  [
+   "L101",
+   "N",
+   "If its footprints lead away from you, run.",
+   "low, close, a warning"
+  ],
+  [
+   "L201",
+   "N",
+   "If its footprints lead away from you, run.",
+   "low, close, a warning"
+  ],
+  [
+   "L301",
+   "N",
+   "If its footprints lead away from you, run.",
+   "low, close, a warning"
+  ],
+  [
+   "L102",
+   "N",
+   "The Curupira. Its feet are on backwards.",
+   ""
+  ],
+  [
+   "L202",
+   "N",
+   "The Curupira. Its feet are on backwards.",
+   ""
+  ],
+  [
+   "L302",
+   "N",
+   "The Curupira. Its feet are on backwards.",
+   ""
+  ],
+  [
+   "L103",
+   "N",
+   "It once gave him a gun that never misses.",
+   ""
+  ],
+  [
+   "L203",
+   "N",
+   "It once gave him a gun that never misses.",
+   ""
+  ],
+  [
+   "L303",
+   "N",
+   "It once gave him a gun that never misses.",
+   ""
+  ],
+  [
+   "L104",
+   "H",
+   "I'll only take what I need.",
+   ""
+  ],
+  [
+   "L204",
+   "H",
+   "I'll only take what I need.",
+   ""
+  ],
+  [
+   "L304",
+   "H",
+   "I'll only take what I need.",
+   ""
+  ],
+  [
+   "L105",
+   "C",
+   "Only... what I need.",
+   ""
+  ],
+  [
+   "L205",
+   "C",
+   "Only... what I need.",
+   ""
+  ],
+  [
+   "L305",
+   "C",
+   "Only... what I need.",
+   ""
+  ],
+  [
+   "L106",
+   "N",
+   "One shot. One dinner.",
+   ""
+  ],
+  [
+   "L206",
+   "N",
+   "One shot. One dinner.",
+   ""
+  ],
+  [
+   "L306",
+   "N",
+   "One shot. One dinner.",
+   ""
+  ],
+  [
+   "L107",
+   "H",
+   "Nina! Come and see!",
+   ""
+  ],
+  [
+   "L207",
+   "H",
+   "Nina! Come and see!",
+   ""
+  ],
+  [
+   "L307",
+   "H",
+   "Nina! Come and see!",
+   ""
+  ],
+  [
+   "L108",
+   "C",
+   "Nina... come and see.",
+   ""
+  ],
+  [
+   "L208",
+   "C",
+   "Nina... come and see.",
+   ""
+  ],
+  [
+   "L308",
+   "C",
+   "Nina... come and see.",
+   ""
+  ],
+  [
+   "L109",
+   "N",
+   "One was enough. But it was so easy.",
+   ""
+  ],
+  [
+   "L209",
+   "N",
+   "One was enough. But it was so easy.",
+   ""
+  ],
+  [
+   "L309",
+   "N",
+   "One was enough. But it was so easy.",
+   ""
+  ],
+  [
+   "L110",
+   "G",
+   "Papa! Wait for me!",
+   ""
+  ],
+  [
+   "L210",
+   "G",
+   "Papa! Wait for me!",
+   ""
+  ],
+  [
+   "L310",
+   "G",
+   "Papa! Wait for me!",
+   ""
+  ],
+  [
+   "L111",
+   "N",
+   "That night, the forest went quiet.",
+   ""
+  ],
+  [
+   "L211",
+   "N",
+   "That night, the forest went quiet.",
+   ""
+  ],
+  [
+   "L311",
+   "N",
+   "That night, the forest went quiet.",
+   ""
+  ],
+  [
+   "L112",
+   "N",
+   "The footprints pointed left. So he ran right. Straight to it.",
+   ""
+  ],
+  [
+   "L212",
+   "N",
+   "The footprints pointed left. So he ran right. Straight to it.",
+   ""
+  ],
+  [
+   "L312",
+   "N",
+   "The footprints pointed left. So he ran right. Straight to it.",
+   ""
+  ],
+  [
+   "L113",
+   "N",
+   "New ones. Leading away from him. He felt safe.",
+   ""
+  ],
+  [
+   "L213",
+   "N",
+   "New ones. Leading away from him. He felt safe.",
+   ""
+  ],
+  [
+   "L313",
+   "N",
+   "New ones. Leading away from him. He felt safe.",
+   ""
+  ],
+  [
+   "L114",
+   "N",
+   "But he had a gun that never misses.",
+   ""
+  ],
+  [
+   "L214",
+   "N",
+   "But he had a gun that never misses.",
+   ""
+  ],
+  [
+   "L314",
+   "N",
+   "But he had a gun that never misses.",
+   ""
+  ],
+  [
+   "L115",
+   "G2",
+   "Papa...? Wait for me.",
+   ""
+  ],
+  [
+   "L215",
+   "G2",
+   "Papa...? Wait for me.",
+   ""
+  ],
+  [
+   "L315",
+   "G2",
+   "Papa...? Wait for me.",
+   ""
+  ],
+  [
+   "L116",
+   "H",
+   "Nina? Nina!",
+   ""
+  ],
+  [
+   "L216",
+   "H",
+   "Nina? Nina!",
+   ""
+  ],
+  [
+   "L316",
+   "H",
+   "Nina? Nina!",
+   ""
+  ],
+  [
+   "L117",
+   "N",
+   "Nobody was there. For the first time, the gun had missed.",
+   ""
+  ],
+  [
+   "L217",
+   "N",
+   "Nobody was there. For the first time, the gun had missed.",
+   ""
+  ],
+  [
+   "L317",
+   "N",
+   "Nobody was there. For the first time, the gun had missed.",
+   ""
+  ],
+  [
+   "L118",
+   "N",
+   "And the toes show where it came from.",
+   ""
+  ],
+  [
+   "L218",
+   "N",
+   "And the toes show where it came from.",
+   ""
+  ],
+  [
+   "L318",
+   "N",
+   "And the toes show where it came from.",
+   ""
+  ],
+  [
+   "L119",
+   "N",
+   "It came from his house.",
+   ""
+  ],
+  [
+   "L219",
+   "N",
+   "It came from his house.",
+   ""
+  ],
+  [
+   "L319",
+   "N",
+   "It came from his house.",
+   ""
+  ],
+  [
+   "L120",
+   "G",
+   "Papa? You're all wet.",
+   ""
+  ],
+  [
+   "L220",
+   "G",
+   "Papa? You're all wet.",
+   ""
+  ],
+  [
+   "L320",
+   "G",
+   "Papa? You're all wet.",
+   ""
+  ],
+  [
+   "L121",
+   "N",
+   "He threw the gun back into the trees. And the rain washed the footprints away.",
+   ""
+  ],
+  [
+   "L221",
+   "N",
+   "He threw the gun back into the trees. And the rain washed the footprints away.",
+   ""
+  ],
+  [
+   "L321",
+   "N",
+   "He threw the gun back into the trees. And the rain washed the footprints away.",
+   ""
+  ],
+  [
+   "L122",
+   "C",
+   "Nina. Come and see.",
+   ""
+  ],
+  [
+   "L222",
+   "C",
+   "Nina. Come and see.",
+   ""
+  ],
+  [
+   "L322",
+   "C",
+   "Nina. Come and see.",
+   ""
+  ],
+  [
+   "L123",
+   "N",
+   "In the morning, her bed was empty.",
+   ""
+  ],
+  [
+   "L223",
+   "N",
+   "In the morning, her bed was empty.",
+   ""
+  ],
+  [
+   "L323",
+   "N",
+   "In the morning, her bed was empty.",
+   ""
+  ],
+  [
+   "L124",
+   "N",
+   "Small footprints, leading away. And right beside them, long ones, leading to the door.",
+   ""
+  ],
+  [
+   "L224",
+   "N",
+   "Small footprints, leading away. And right beside them, long ones, leading to the door.",
+   ""
+  ],
+  [
+   "L324",
+   "N",
+   "Small footprints, leading away. And right beside them, long ones, leading to the door.",
+   ""
+  ],
+  [
+   "L125",
+   "N",
+   "It took only what it needed.",
+   ""
+  ],
+  [
+   "L225",
+   "N",
+   "It took only what it needed.",
+   ""
+  ],
+  [
+   "L325",
+   "N",
+   "It took only what it needed.",
+   ""
+  ],
+  [
+   "L402",
+   "N",
+   "The Curupira. Its feet are on backwards.",
+   ""
+  ],
+  [
+   "L502",
+   "N",
+   "The Curupira. Its feet are on backwards.",
+   ""
+  ],
+  [
+   "L416",
+   "H",
+   "Nina? Nina! Nina, where are you?",
+   ""
+  ],
+  [
+   "L516",
+   "H",
+   "Nina? Is that you? Nina! Answer me!",
+   ""
+  ],
+  [
+   "L407",
+   "H",
+   "Nina! Come and see! Look how big it is!",
+   ""
+  ],
+  [
+   "L408",
+   "C",
+   "Nina... come and see. Nina... come and see.",
+   ""
+  ],
+  [
+   "L405",
+   "C",
+   "I only take... what I need. Only... what I need.",
+   ""
+  ],
+  [
+   "L410",
+   "G",
+   "Papa! Wait for me! I'm coming too!",
+   ""
+  ],
+  [
+   "L415",
+   "G2",
+   "Papa...? Wait for me. Please, wait for me.",
+   ""
+  ],
+  [
+   "L420",
+   "G",
+   "Papa? You're all wet. Did it rain?",
+   ""
+  ],
+  [
+   "L422",
+   "C",
+   "Nina. Come and see. It's all right.",
+   ""
+  ]
+ ]
+}
