@@ -31,6 +31,14 @@ const SHEETS = {
     s += cell(((Ex.length) % 6) * w, y0 + Math.floor(Ex.length / 6) * H, w, H, bust({ x: 146, y: 150, k: 215, state: "wild", yaw: 78, cluck: 0 }), "beak shut"); s += cell(((Ex.length + 1) % 6) * w, y0 + Math.floor((Ex.length + 1) / 6) * H, w, H, bust({ x: 146, y: 150, k: 215, state: "wild", yaw: 78, cluck: 1 }), "beak open");
     await sheet("girl-heads", 1800, y0 + Math.ceil((Ex.length + 2) / 6) * H, s, 1500);
   },
+  // the figure on the base from eight sides, beside the painted one
+  async turn() {
+    const { makeRypa } = await import("../base/people/pesta-girl.mjs"); await import("../base/moves.mjs"); const { camera, scene, resetIds } = await import("../base/figure.mjs"), { MOVES } = await import("../base/moves.mjs");
+    PE.mood("home"); let s = ""; const w = 250, H = 560, k = 95, BG = "#e2c08e";
+    ["home", "wild", "new"].forEach((st, r) => { const p = makeRypa({ state: st, id: "g" + r }), m = MOVES.stand({ a: p, face: { expr: ["worry", "walk", "smile"][r] } }); s += cell(0, r * H, w, H, `<g transform="translate(${125 - [121.7, 325, 523.5][r] * .9},${530 - 555 * .9}) scale(.9)"><image href="file://${REF}" width="647"/></g>`, "sheet", null, BG);
+      [0, 30, 60, 90, 135, 180, 225, 315].forEach((y, i) => { const svg = scene(m.at(1).people, [], camera({ x: 122, y: 520, k, yaw: y })).svg.replace(/(id="|#)mb/g, `$1r${r}i${i}`); resetIds(); s += cell((i + 1) * w, r * H, w, H, svg, "yaw " + y + " " + Math.round(svg.length / 1024) + "k", null, BG); }); });
+    await sheet("girl-turn", w * 9, H * 3, s, 1500);
+  },
 };
 export { SHEETS, cell, sheet, bust };
 if (process.argv[1]?.endsWith("pe-girl-proof.mjs")) for (const n of arg[0] === "all" ? Object.keys(SHEETS) : arg) await SHEETS[n]();
