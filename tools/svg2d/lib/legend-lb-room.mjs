@@ -17,9 +17,9 @@
 // NOTES: no writing anywhere. Deterministic (hash seeds, t).
 import * as LB from "./legend-lb-look.mjs";
 import * as BP from "./legend-lb-plan.mjs";
-import { dOf, cut, soft, fill, line, form, clipTo, sliver, crack, plaster, nail, palm, SCREEN, MULT } from "./legend-lb-house.mjs";
+import { dOf, cut, soft, fill, line, form, clipTo, sliver, crack, nail, palm, dabs, SCREEN, MULT, OVERL } from "./legend-lb-house.mjs";
 import * as PROPS from "./legend-lb-props.mjs";
-const { M, E, dabs, hash, mix, lerp, clamp, uid } = LB;
+const { M, E, hash, mix, lerp, clamp, uid } = LB;
 const V = BP.VIEWS, jt = (s, a = 1) => (hash(s) * 2 - 1) * a, r1 = (v) => Math.round(v * 10) / 10;
 const ell = (x, y, rx, ry, s = 1, N = 12, a = 0.05) => soft(Array.from({ length: N }, (_, i) => { const an = i / N * 6.283, q = 1 + jt(s + i, a); return [x + Math.cos(an) * rx * q, y + Math.sin(an) * ry * q]; }));
 // ---------------------------------------------------------------- the hills under the blankets: chains of [u, v, radius, height]
@@ -69,7 +69,7 @@ function bedTop(B) {
   const P = (u, v) => S(u, v, 0), de = B.dent ?? 0;
   s += form(soft([P(0.07, -0.015), P(0.2, -0.05), P(0.5, -0.042), P(0.8, -0.052), P(0.94, -0.012), P(0.915, 0.07), P(0.945, 0.17), P(0.89, 0.225), P(0.7, 0.232), P(0.48, 0.24), P(0.27, 0.23), P(0.1, 0.222), P(0.06, 0.165), P(0.09, 0.07)]), M.pillow, { w: lw, seed: sd + 7, inn:
     fill(soft([P(0.04, 0.13), P(0.2, 0.18), P(0.5, 0.195), P(0.78, 0.17), P(0.86, 0.06), P(0.84, -0.06), P(1.05, -0.06), P(1.05, 0.28), P(0, 0.28)]), M.pillowD, 0.75) + [[0.12, 0.0, 0.25, 0.05], [0.9, 0.2, 0.76, 0.15], [0.12, 0.2, 0.24, 0.16], [0.88, 0.0, 0.77, 0.04], [0.3, 0.21, 0.33, 0.17]].map(([a, b, c, d], i) => sliver([P(a, b), P((a + c) / 2 + 0.01, (b + d) / 2 + 0.006), P(c, d)], 6 * k, M.pillowD, 1, i)).join("")
-    + (de ? fill(soft([P(0.33, 0.07), P(0.4, 0.028), P(0.52, 0.016), P(0.64, 0.034), P(0.69, 0.085), P(0.65, 0.14), P(0.53, 0.162), P(0.4, 0.145)]), M.pillowD, 0.9 * de) + fill(soft([P(0.37, 0.09), P(0.45, 0.06), P(0.56, 0.058), P(0.66, 0.09), P(0.63, 0.135), P(0.53, 0.155), P(0.42, 0.14)]), mix(M.pillow, M.pillowD, 0.4), de) + sliver([P(0.34, 0.1), P(0.37, 0.145), P(0.46, 0.17), P(0.58, 0.168)], 7 * k, mix(M.pillow, "#ffffff", 0.5), 0.9 * de, 3) + sliver([P(0.7, 0.07), P(0.78, 0.05), P(0.83, 0.06)], 5 * k, M.pillowD, de, 4) : "") });
+    + (de ? fill(soft([P(0.34, 0.1), P(0.37, 0.05), P(0.46, 0.022), P(0.57, 0.024), P(0.66, 0.056), P(0.68, 0.1), P(0.62, 0.072), P(0.52, 0.058), P(0.43, 0.07), P(0.385, 0.112), P(0.4, 0.158), P(0.36, 0.142)]), M.pillowD, 0.95 * de) + fill(soft([P(0.385, 0.112), P(0.43, 0.07), P(0.52, 0.058), P(0.62, 0.072), P(0.68, 0.1), P(0.65, 0.15), P(0.53, 0.172), P(0.42, 0.165)]), mix(M.pillow, M.pillowD, 0.38), de) + sliver([P(0.42, 0.176), P(0.53, 0.187), P(0.66, 0.158)], 9 * k, mix(M.pillow, "#ffffff", 0.6), de, 3) + sliver([P(0.7, 0.07), P(0.78, 0.045), P(0.86, 0.05)], 7 * k, M.pillowD, de, 4) + sliver([P(0.34, 0.15), P(0.27, 0.17), P(0.2, 0.166)], 7 * k, M.pillowD, de, 5) + sliver([P(0.5, 0.12), P(0.54, 0.105), P(0.6, 0.11)], 5 * k, M.pillowD, de, 6) : "") });
   const api = { x: cx, y: yH + 90 * k, k: 205 * k, t, on: (u, v) => S(u, 0.26 + 0.74 * v) };
   s += B.sleep?.under ? B.sleep.under(api) : "";
   // the blanket: v 0.27 .. 1.1, cloth over the hill, hanging at both sides, a turned-down hem of the sheet
@@ -121,7 +121,7 @@ function hatIn(n, x, y, k) {      // until C's hat(n) is there: brim and crown, 
 const peg = (x, y, k) => fill(cut([[x - 4 * k, y + 8 * k], [x + 26 * k, y + 20 * k], [x + 30 * k, y + 50 * k], [x + 4 * k, y + 40 * k]], 3, 2), M.rwallD, 0.7) + form(soft([[x - 11 * k, y - 15 * k], [x + 10 * k, y - 16 * k], [x + 13 * k, y], [x + 8 * k, y + 16 * k], [x - 9 * k, y + 15 * k], [x - 13 * k, y]]), M.peg, { w: 4 * k });
 const HAT = (n, x, y, k, o) => o.hats?.[n] ? o.hats[n](x, y, k) : PROPS.hat ? PROPS.hat(n, { x, y: y - 34 * k, w: (n === 7 ? 132 : 190) * k, peg: true, shade: true }) : peg(x, y - 34 * k, k) + hatIn(n, x, y, k);
 // moonlight through the bars: a slanted patch cut by four shadows, over everything it falls on
-function moonPatch(x, y0, y1, w, slant, a, seed, cols = 5) { if (a <= 0.004) return ""; let s = ""; const g = 0.2; for (let i = 0; i < cols; i++) { const u0 = (i + g * 0.5) / cols, u1 = (i + 1 - g * 0.5) / cols, xa = (u, v) => x - w / 2 + u * w + slant * v; for (const [v0, v1] of [[0, 0.47], [0.5, 1]]) s += cut([[xa(u0, v0), lerp(y0, y1, v0)], [xa(u1, v0), lerp(y0, y1, v0)], [xa(u1, v1), lerp(y0, y1, v1)], [xa(u0, v1), lerp(y0, y1, v1)]], seed + i * 3 + v0 * 9, 4, 70); } return fill(s, M.moonDisc, a, SCREEN); }
+function moonPatch(x, y0, y1, w, slant, a, seed, cols = 5) { if (a <= 0.004) return ""; let s = ""; const g = 0.2; for (let i = 0; i < cols; i++) { const u0 = (i + g * 0.5) / cols, u1 = (i + 1 - g * 0.5) / cols, xa = (u, v) => x - w / 2 + u * w + slant * v; for (const [v0, v1] of [[0, 0.47], [0.5, 1]]) s += cut([[xa(u0, v0), lerp(y0, y1, v0)], [xa(u1, v0), lerp(y0, y1, v0)], [xa(u1, v1), lerp(y0, y1, v1)], [xa(u0, v1), lerp(y0, y1, v1)]], seed + i * 3 + v0 * 9, 4, 70); } return fill(s, M.moonDisc, Math.min(1, a * 1.9), OVERL); }
 function wallTop(x0, x1, seed, o = {}) {      // the whitewashed wall down to the floor line, with its age
   const y1 = o.y1 ?? 905; let s = fill(dOf([[x0, -60], [x1, -60], [x1, y1 + 4], [x0, y1 + 4]]), M.rwall); return s + LB.patches([x0, 0, x1, y1], [M.rwallL, M.rwallD, M.rwallL], seed, 5, 0.12) + dabs([x0, 40, x1, y1], Math.round((x1 - x0) / 16), seed + 3, [M.rwallL, M.rwallD, M.rwallL], 60, 7, 0.28);
 }
@@ -138,12 +138,12 @@ const VW = {
     for (let n = 1; n <= 7; n++) {
       const cx = sx(n); pt["head" + n] = [cx, V.GLIDE.heads.sleeper.y]; if (n === 6) pt.wrist6 = [cx + 118, 1090]; if (cx < -430 || cx > 1510) continue;
       const lit = clamp(o.lit?.[n] ?? 0), sl = o.sleep?.[n];
-      s += HAT(n, cx, 420, 1, o); beds += bedTop({ n, cx, yH: g.head, yF: g.foot, w: g.bedW - 34, k: 1, t, sleep: sl, dent: sl?.under ? 0 : 1 }) + things(n, cx + 6, 1748, 1);
-      const a = 0.2 + 0.2 * lit; light += moonPatch(cx + 74, 640, 1500, 520, -120, a, n * 9) + (lit > 0.004 ? moonPatch(cx + 70, 300, 640, 400, -20, 0.16 * lit, n * 11) + fill(cut([[cx - 250, 700], [cx + 262, 690], [cx + 286, 1560], [cx - 270, 1580]], n, 12, 90), M.moonDisc, 0.1 * lit, SCREEN) : "");
+      s += HAT(n, cx, 420, 1, o); beds += bedTop({ n, cx, yH: g.head, yF: g.foot, w: g.bedW - 34, k: 1, t, sleep: sl, dent: sl?.under ? 0 : 1 }) + things(n, cx + 6, 1762, 1.3);
+      const a = 0.26 + 0.24 * lit; light += moonPatch(cx + 74, 640, 1500, 520, -120, a, n * 9) + (lit > 0.004 ? moonPatch(cx + 70, 300, 640, 400, -20, 0.16 * lit, n * 11) + fill(cut([[cx - 250, 700], [cx + 262, 690], [cx + 286, 1560], [cx - 270, 1580]], n, 12, 90), M.moonDisc, 0.3 * lit, OVERL) : "");
     }
     // before bed 1: the corner, black
     const c0 = sx(1) - 372; if (c0 > -60) beds += fill(cut([[-900, -70], [c0, -70], [c0 + 14, 900], [c0 - 60, 1990], [-900, 1990]], 9, 5, 120), E.vig, 0.86) + fill(cut([[c0 - 8, -70], [c0 + 84, -70], [c0 + 90, 900], [c0 + 6, 1990], [c0 - 66, 1990], [c0 + 8, 900]], 10, 8, 120), E.vig, 0.45);
-    beds += `<g${MULT}>${fill("M-60,1600H1140V1990H-60Z", M.floorL, 0.35)}${fill(cut([[-60, -60], [1140, -60], [1140, 236], [560, 262], [-60, 240]], 12, 9, 90), M.floorL, 0.5)}</g>`;
+    beds += `<g${MULT}>${fill(cut([[-60, -60], [1140, -60], [1140, 206], [-60, 210]], 12, 5, 90), M.floorL, 0.5)}</g>`;
     return { back: s + beds, light, pt };
   },
   EMPTY(t, o) {
@@ -191,7 +191,7 @@ const VW = {
   },
   HOLD(t, o) {
     const lamp = o.lamp ?? 1, fl = 1 + 0.02 * Math.sin(t * 6.3) + 0.012 * Math.sin(t * 9.7), C = M.b6, Cd = M.b6d; let s = fill("M-60,-60H1140V1990H-60Z", mix(M.rwallD, E.vig, 0.72));
-    s += fill(soft([[1200, 120], [1010, 210], [860, 430], [800, 720], [860, 1010], [1200, 1200]]), mix(M.rwallD, M.rwall, 0.3), 0.85 * lamp) + fill(cut(Array.from({ length: 16 }, (_, i) => { const a = i / 16 * 6.283, q = 1 + jt(i + 5, 0.06); return [1130 + Math.cos(a) * 250 * q * fl, 640 + Math.sin(a) * 330 * q * fl]; }), 5, 8, 70), M.rwallL, 0.55 * lamp);
+    s += fill(soft([[1200, 120], [1010, 210], [860, 430], [800, 720], [860, 1010], [1200, 1200]]), mix(M.rwallD, M.rwall, 0.3), 0.85 * lamp) + fill(soft(Array.from({ length: 16 }, (_, i) => { const a = i / 16 * 6.283, q = 1 + jt(i + 5, 0.06); return [1130 + Math.cos(a) * 250 * q * fl, 640 + Math.sin(a) * 330 * q * fl]; })), M.rwallL, 0.55 * lamp);
     // big soft forms out of the light: the iron head end, the pillow's corner
     s += line("M-20,330Q180,250 420,300M80,310V900M220,276V900M360,290V900", mix(M.bedI, E.vig, 0.45), 24) + fill(soft([[-90, 600], [140, 560], [330, 640], [400, 800], [330, 930], [-90, 960]]), mix(M.pillowD, E.vig, 0.5));
     s += form(soft([[-90, 1130], [240, 1150], [560, 1180], [860, 1150], [1200, 1110], [1200, 2060], [-90, 2060]], true, 0.4), M.sheetD, { w: 7, inn: fill(soft([[380, 1230], [640, 1196], [900, 1168], [1200, 1130], [1200, 1700], [860, 1560], [560, 1500], [420, 1380]]), M.sheet, 0.95 * lamp) + fill(soft([[360, 1200], [560, 1190], [800, 1196], [900, 1262], [760, 1336], [500, 1330], [370, 1276]]), mix(M.sheetD, Cd, 0.3), 0.8) + [[[420, 1480], [620, 1440], [860, 1470]], [[700, 1640], [880, 1600], [1080, 1640]], [[300, 1700], [520, 1660], [720, 1720]]].map((p, i) => sliver(p, 18, M.sheetD, 1, i)).join("") + fill(soft([[-90, 1500], [300, 1470], [560, 1640], [700, 2060], [-90, 2060]]), E.vig, 0.4) });
@@ -203,7 +203,7 @@ const VW = {
   },
   LOOKS(t, o) {
     const w = V.LOOKS.window, lamp = o.lamp ?? 1, mo = o.moon ?? 1, x0 = w.x0 + 22, y0 = w.y0, y1 = w.y1, dk = mix(M.rwallD, E.vig, 0.55), fl = 1 + 0.02 * Math.sin(t * 6.7); let s = fill("M-60,-60H1140V1990H-60Z", dk);
-    s += fill(cut([[430, -60], [1140, -60], [1140, 1990], [560, 1990], [500, 1300], [600, 700]], 3, 16, 120), mix(M.rwallD, M.rwall, 0.4), lamp) + fill(cut([[660, 1090], [1140, 1060], [1140, 1990], [700, 1990], [640, 1500]], 4, 14, 100), M.rwall, 0.7 * lamp * fl) + dabs([440, 40, 1120, 1880], 40, 5, [M.rwall, M.rwallD], 50, 8, 0.3) + crack(690, 1110, 420, 1.8, 6, 6);
+    s += fill(soft([[400, -160], [1240, -160], [1240, 2090], [600, 2090], [470, 1560], [520, 1100], [600, 760], [500, 300]]), mix(M.rwallD, M.rwall, 0.4), lamp) + fill(soft([[690, 1130], [900, 1080], [1240, 1070], [1240, 2090], [760, 2090], [640, 1560]]), M.rwall, 0.7 * lamp * fl) + dabs([440, 40, 1120, 1880], 40, 5, [M.rwall, M.rwallD], 50, 8, 0.3) + crack(690, 1110, 420, 1.8, 6, 6);
     s += fill(cut([[-60, -60], [1140, -60], [1140, 120], [-60, 170]], 5, 5), M.beamD) + form(cut([[-60, 96], [1140, 62], [1140, 168], [-60, 226]], 6, 5, 90), mix(M.beam, E.vig, 0.3), { w: 7, inn: fill(cut([[-60, 176], [1140, 128], [1140, 172], [-60, 230]], 7, 5), M.beamD) });
     // out of the light at the left: the iron head ends of the row, the sixth bed
     const ir = mix(M.bedI, E.vig, 0.35), il = mix(M.bedIL, dk, 0.55); for (const [x, y, q] of [[330, 700, 0.62], [230, 660, 0.8]]) s += line(`M${x - 190 * q},${y + 40 * q}Q${x - 60},${y - 30 * q} ${x + 110 * q},${y + 26 * q}` + [0, 1, 2, 3, 4].map((i) => `M${x + (-190 + i * 75) * q},${y + 30 * q}V1300`).join(""), ir, 15 * q) + line(`M${x - 190 * q},${y + 34 * q}Q${x - 60},${y - 36 * q} ${x + 110 * q},${y + 20 * q}`, il, 4 * q);
@@ -228,6 +228,9 @@ const VW = {
     const d = [372, 470, 708, 1096]; s += fill(cut([[d[0], d[1]], [d[2], d[1]], [d[2], d[3]], [d[0], d[3]]], 7, 1), M.night2) + clipTo(dOf([[d[0], d[1]], [d[2], d[1]], [d[2], d[3]], [d[0], d[3]]]), fill("M360,470H720V880H360Z", mix(M.violet, "#ffffff", 0.35)) + fill(soft([[340, 700], [440, 668], [560, 690], [740, 660], [740, 720], [340, 730]]), M.cloud, 0.9) + fill(soft([[340, 880], [420, 850], [540, 862], [740, 846], [740, 920], [340, 920]]), M.hill) + fill("M350,884H720V1110H350Z", M.earthL) + fill(soft([[340, 940], [500, 925], [740, 946], [740, 1120], [340, 1120]]), M.pathL, 0.8) + palm(640, 886, 170, 2, t) + palm(690, 890, 120, 4, t));
     s += form(cut([[d[0] - 26, d[1] - 26], [d[2] + 28, d[1] - 28], [d[2] + 28, d[1] + 2], [d[0] - 26, d[1] + 2]], 8, 2), M.door, { w: 5 }) + form(cut([[d[0] - 24, d[1]], [d[0] + 4, d[1]], [d[0] + 4, d[3]], [d[0] - 24, d[3]]], 9, 2), M.door, { w: 5, inn: fill(`M${d[0] - 6},400h14v760h-14z`, M.doorL) }) + form(cut([[d[2] - 4, d[1]], [d[2] + 26, d[1]], [d[2] + 26, d[3]], [d[2] - 4, d[3]]], 10, 2), M.door, { w: 5, inn: fill(`M${d[2] - 8},400h14v760h-14z`, M.doorL) });
     s += fill(cut([[d[0], d[3] - 4], [d[2], d[3] - 4], [900, 1700], [180, 1700]], 11, 8, 90), M.floorL, 0.85);
+    // a shelf with jars at the left, a ladle and a string of maize at the right
+    s += form(cut([[26, 700], [196, 740], [196, 764], [26, 726]], 31, 2), M.beam, { w: 5 }) + [[58, 640, 26, M.clay, M.clayD], [106, 664, 21, M.bowl, M.bowlD], [156, 690, 18, M.pBlue, M.pBlueD]].map(([x, y, r, c, cd], i) => form(soft([[x - r * 0.6, y - r * 1.1], [x + r * 0.6, y - r * 1.05], [x + r, y - r * 0.2], [x + r * 0.9, y + r * 1.8], [x - r * 0.9, y + r * 1.6], [x - r, y - r * 0.2]]), c, { w: 4.5, seed: i, inn: fill(soft([[x - r * 1.2, y - r * 1.3], [x - r * 0.2, y - r * 1.3], [x - r * 0.3, y + r], [x - r * 0.1, y + r * 2], [x - r * 1.2, y + r * 2]]), cd) })).join("");
+    s += line("M944,560L950,640M1010,520L1014,700", M.rope, 5) + [0, 1, 2, 3].map((i) => form(soft([[936 + i * 5, 634 + i * 34], [958 + i * 3, 628 + i * 34], [972, 660 + i * 34], [958, 690 + i * 34], [938, 678 + i * 34]]), i % 2 ? M.strawL : M.straw, { w: 4, inn: fill(`M930,${650 + i * 34}l20,60h-30z`, M.strawD) })).join("") + form(soft([[1002, 700], [1024, 700], [1022, 800], [1048, 830], [1036, 872], [1000, 874], [984, 836], [1004, 800]]), M.iron, { w: 4.5, inn: fill(soft([[1004, 836], [1024, 830], [1030, 856], [1006, 862]]), M.ironL) });
     // Nico's stool side: a bench at each long side
     const bench = (sg) => { const X = (v) => 540 + sg * v; return form(cut([[X(196), 1090], [X(246), 1088], [X(700), 1640], [X(560), 1650]], 12 + sg, 3, 90), M.tableD, { w: 5.5, inn: fill(cut([[X(210), 1090], [X(236), 1090], [X(660), 1640], [X(600), 1640]], 14 + sg, 4, 90), M.table) }); };
     s += bench(-1) + bench(1) + form(cut([[440, 1010], [640, 1008], [640, 1040], [440, 1042]], 15, 2), M.tableD, { w: 5 });
