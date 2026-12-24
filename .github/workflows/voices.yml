@@ -1,5 +1,7 @@
 # Synthesize all episode voice lines with VoxCPM2 + faster-whisper on free 16 GB GitHub runners (0% load on Jonny's PC).
-# Runs up to 4 parallel shards (~7 lines each) so a 28-line episode finishes in ~3-5 min instead of ~30 min locally.
+# Runs parallel shards (at least the number asked for, never more than 11 takes on one runner, at most 12 runners), because one slow
+# runner needs 2 min a take and stops at 45 min (Nobody touches her neck, 24 Dec 2026: 21 takes on one runner, all lost). A runner that
+# is stopped still hands over the takes it has finished; the bundle job then names the missing ones.
 #
 # Trigger from Actions tab ("Cloud Voices (VoxCPM2)") or CLI:
 #   gh workflow run voices.yml --ref main -f lines=storyboards/series/legend/<ep>/lines.json -f branch=<branch>
@@ -18,7 +20,7 @@ on:
         description: "Branch to checkout (leave empty for current ref)"
         default: ""
       shards:
-        description: "Parallel 16 GB runners (1-4)"
+        description: "Parallel 16 GB runners (1-12; more are added when a runner would get over 11 takes)"
         default: "4"
       ids:
         description: "Optional space-separated line IDs (e.g. 'L04 L08'); empty = all lines"
@@ -35,6 +37,7 @@ jobs:
       shards: ${{ steps.split.outputs.shards }}
       lines_path: ${{ steps.split.outputs.lines_path }}
       ref_name: ${{ steps.split.outputs.ref_name }}
+      wanted: ${{ steps.split.outputs.wanted }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -71,7 +74,8 @@ jobs:
                 process.exit(1);
               }
             }
-            const n = Math.max(1, Math.min(4, Number(process.env.IN_SHARDS || job.shards || 4), wanted.length));
+            const asked = Math.max(1, Math.min(12, Number(process.env.IN_SHARDS || job.shards || 4)));
+            const n = Math.min(12, wanted.length, Math.max(asked, Math.ceil(wanted.length / 11)));
             const buckets = Array.from({ length: n }, () => []);
             wanted.forEach((id, i) => buckets[i % n].push(id));
             const shards = buckets.map((ids, i) => ({ i: String(i).padStart(2, "0"), ids: ids.join(" ") }));
@@ -79,6 +83,7 @@ jobs:
             fs.appendFileSync(out, `lines_path=${linesPath}\n`);
             fs.appendFileSync(out, `ref_name=${process.env.IN_BRANCH || ""}\n`);
             fs.appendFileSync(out, `shards=${JSON.stringify(shards)}\n`);
+            fs.appendFileSync(out, `wanted=${wanted.join(" ")}\n`);
           '
 
   synth:
@@ -113,6 +118,7 @@ jobs:
             node engine/voice/setup.mjs --vox
           fi
       - name: Synthesize shard ${{ matrix.s.i }}
+        timeout-minutes: 38
         env:
           PYTHONUTF8: "1"
           LINES_PATH: ${{ needs.plan.outputs.lines_path }}
@@ -121,15 +127,18 @@ jobs:
           read -r -a IDS <<< "$SHARD_IDS"
           engine/voice/.venv-vox/bin/python tools/svg2d/read-lines.py "$LINES_PATH" out/voices "${IDS[@]}"
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: voice-shard-${{ matrix.s.i }}
           path: |
             out/voices/*.wav
             out/voices/*.words.json
+            !out/voices/*.raw.wav
           retention-days: 3
 
   bundle:
     needs: [plan, synth]
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
@@ -147,6 +156,13 @@ jobs:
             out/voices/*.wav
             out/voices/*.words.json
           retention-days: 7
+      - name: Name the takes that are missing
+        env:
+          WANTED: ${{ needs.plan.outputs.wanted }}
+        run: |
+          missing=""
+          for id in $WANTED; do [ -s "out/voices/$id.wav" ] && [ -s "out/voices/$id.words.json" ] || missing="$missing $id"; done
+          if [ -n "$missing" ]; then echo "::error::missing takes, run them again with ids:$missing"; exit 1; fi
       - name: Verify all WAVs with voicebright & voicecut
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg python3-numpy > /dev/null

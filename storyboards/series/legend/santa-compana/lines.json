@@ -1,0 +1,179 @@
+{
+ "_about": "Don't take the cross (Santa Compana, Galicia), folklore recipe A, 23 Dec 2026, v2 (after swipe review 1 + stranger check). Speakers: N the usual storyteller, I Iria (13), B her brother (17), D the dead (many as one). VoxCPM2, voice base names.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "I": {
+   "cast": "teen-girl"
+  },
+  "B": {
+   "cast": "teen-boy",
+   "style": "a friendly farm boy of seventeen, natural clear full voice"
+  },
+  "D": {
+   "cast": "deep-monster"
+  }
+ },
+ "say": {
+  "L20": "Ee-ree-ah? Why am I barefoot?"
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Don't take the cross. Not even from your brother.",
+   "low, close, a warning"
+  ],
+  [
+   "L02",
+   "N",
+   "He is asleep. The ones behind him are not.",
+   "dark, plain"
+  ],
+  [
+   "L03",
+   "N",
+   "Whoever takes it walks with the dead.",
+   "clear, matter of fact"
+  ],
+  [
+   "L04",
+   "D",
+   "It smells of the living.",
+   "slow, searching"
+  ],
+  [
+   "L05",
+   "N",
+   "It began with a tired man. Could he hold this for a moment?",
+   "warmer, casual"
+  ],
+  [
+   "L06",
+   "N",
+   "The man woke up. And her brother fell asleep.",
+   "plain, then colder"
+  ],
+  [
+   "L07",
+   "N",
+   "Now, every morning, there is wax on his sleeve. And he remembers nothing.",
+   "sad, clear"
+  ],
+  [
+   "L08",
+   "B",
+   "I slept like a stone.",
+   "friendly, very tired"
+  ],
+  [
+   "L09",
+   "N",
+   "Every night, a little less of him comes home. Soon he'll be one of them.",
+   "quiet but full"
+  ],
+  [
+   "L10",
+   "I",
+   "Then I'll get rid of it.",
+   "angry, brave"
+  ],
+  [
+   "L11",
+   "N",
+   "Midnight. And he stays in bed.",
+   "hopeful"
+  ],
+  [
+   "L12",
+   "N",
+   "But the cross is already back.",
+   "very plain"
+  ],
+  [
+   "L13",
+   "N",
+   "And now they come to get him.",
+   "dark"
+  ],
+  [
+   "L14",
+   "N",
+   "But the dead can't cross chalk.",
+   "intrigued"
+  ],
+  [
+   "L15",
+   "N",
+   "And that gives her an idea.",
+   "a little faster"
+  ],
+  [
+   "L16",
+   "N",
+   "By morning he can't lift his spoon.",
+   "soft, sad"
+  ],
+  [
+   "L17",
+   "N",
+   "One foot stays in.",
+   "tense, clear"
+  ],
+  [
+   "L18",
+   "I",
+   "Give it to me.",
+   "shaking, brave"
+  ],
+  [
+   "L19",
+   "N",
+   "And the foot holds.",
+   "relieved, astonished"
+  ],
+  [
+   "L20",
+   "B",
+   "Iria? Why am I barefoot?",
+   "awake, puzzled"
+  ],
+  [
+   "L21",
+   "N",
+   "He eats everything in the house.",
+   "warm, amused"
+  ],
+  [
+   "L22",
+   "N",
+   "Her foot stayed in the circle. Her hand didn't.",
+   "very plain, dark"
+  ],
+  [
+   "L23",
+   "N",
+   "He knows the trick doesn't work. He goes anyway.",
+   "quiet but full"
+  ],
+  [
+   "L24",
+   "B",
+   "Give it to me.",
+   "calm, loving"
+  ],
+  [
+   "L25",
+   "N",
+   "One night he walks. One night she does. And neither of them dies.",
+   "simple, a little warm"
+  ],
+  [
+   "L26",
+   "N",
+   "Sixty years. And tonight is his turn.",
+   "slow, moved; the last words plain"
+  ]
+ ]
+}
