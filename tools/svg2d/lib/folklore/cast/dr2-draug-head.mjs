@@ -114,11 +114,11 @@ const EX = .455, EY = .53, EZ = .43, CZ = -.07;
 const LEAVES = (() => {
   const L = [], h = (i, s) => hash(i * 7.31 + s * 13.7);
   for (let i = 0; i < 13; i++) { const lon = 60 + (240 / 12) * i; L.push({ lon: lon + (h(i, 1) - .5) * 12, th: 5 + 18 * h(i, 2), len: .92 + .95 * h(i, 3) ** 1.3, w: .18 + .13 * h(i, 4), seed: i + 1, lod: i % 2 ? 1 : 2, fan: .04 + .22 * h(i, 30) ** 2, mus: i % 4 === 1, dr: (h(i, 14) - .5) * .5 }); }
-  for (let i = 0; i < 8; i++) { const lon = -49 + 14 * i; L.push({ lon: lon + (h(i, 5) - .5) * 6, th: 4 + 15 * h(i, 6), len: [1.32, .98, 1.62, 1.12, 1.45, .92, 1.7, 1.1][i], w: .2 + .13 * h(i, 8), seed: 40 + i, cur: true, lod: i % 2 ? 1 : 2, fan: .05 + .12 * h(i, 31), mus: i % 3 === 1, bl: i === 4, dr: (h(i, 15) - .5) * .4 }); }
+  for (let i = 0; i < 8; i++) { const lon = -49 + 14 * i; L.push({ lon: lon + (h(i, 5) - .5) * 6, th: 4 + 15 * h(i, 6), len: [1.32, .98, 1.62, 1.12, 1.45, .92, 1.7, 1.1][i], w: .2 + .13 * h(i, 8), seed: 40 + i, cur: true, lod: i % 2 ? 1 : 2, fan: .05 + .12 * h(i, 31), mus: i % 3 === 1,  dr: (h(i, 15) - .5) * .4 }); }
   for (const [lon, th, len, w, sd, fan, mus] of [[172, 14, 1.5, .24, 150, 0, 1], [191, 6, 1.08, .2, 151, .05, 0], [204, 17, 1.72, .17, 152, .1, 0], [158, 10, .96, .19, 153, .12, 1]]) L.push({ lon, th, len, w, seed: sd, lod: sd % 2 ? 1 : 2, dr: (h(sd, 14) - .5) * .5, fan, mus });
   for (const [lon, th, len, w, sd, dr, mus] of [[-5, 16, 1.2, .25, 160, .5, 1], [9, 10, 1.52, .19, 161, -.4, 0], [-22, 20, 1.02, .2, 163, .2, 1]]) L.push({ lon, th, len, w, seed: sd, cur: true, lod: sd % 2 ? 1 : 2, dr, fan: 0, mus });
-  for (let i = 0; i < 7; i++) { const lon = i * 51.4 + 11; L.push({ lon, th: 3 + 10 * h(i, 9), len: 1.25 + .6 * h(i, 10), w: .022 + .014 * h(i, 11), seed: 70 + i, cur: lon < 54 || lon > 306, lod: 1, str: true, dr: (h(i, 16) - .5) * .8 }); }
-  for (let i = 0; i < 6; i++) { const lon = -70 + 27 * i + 10 * h(i, 12); L.push({ lon, th: 2, len: .7 + .34 * h(i, 13), w: .056, seed: 90 + i, cur: Math.abs(lon) < 54, lod: 1, stalk: true, dr: (h(i, 17) - .5) * .9 }); }
+  for (let i = 0; i < 4; i++) { const lon = i * 90 + 31; L.push({ lon, th: 3 + 10 * h(i, 9), len: 1.25 + .6 * h(i, 10), w: .022 + .014 * h(i, 11), seed: 70 + i, cur: lon < 54 || lon > 306, lod: 1, str: true, dr: (h(i, 16) - .5) * .8 }); }
+  for (let i = 0; i < 5; i++) { const lon = -70 + 33 * i + 10 * h(i, 12); L.push({ lon, th: 2, len: .7 + .34 * h(i, 13), w: .056, seed: 90 + i, cur: Math.abs(lon) < 54, lod: 1, stalk: true, dr: (h(i, 17) - .5) * .9 }); }
   for (let i = 0; i < 9; i++) L.push({ lon: -52 + 13 * i, p: 1, len: .34 + .3 * h(i, 18) + (i === 3 ? .2 : 0), w: .11 + .06 * h(i, 19), seed: 110 + i, lod: i % 2 ? 1 : 2, beard: true, dr: (h(i, 20) - .5) * .5 });
   for (let i = 0; i < 8; i++) L.push({ lon: -56 + 16 * i, th: 24 + 8 * h(i, 21), len: .15 + .13 * h(i, 22) + (i === 1 || i === 6 ? .16 : 0), w: .09 + .05 * h(i, 23), seed: 130 + i, lod: i % 2 ? 1 : 2, brow: true, dr: (h(i, 24) - .5) * .7 });
   return L.map((l) => ({ ...l, lon: ((l.lon + 180) % 360 + 360) % 360 - 180 }));
@@ -183,7 +183,7 @@ export function draugHead(o = {}) {
   const gid = DR.uid("g"), hid = DR.uid("h"); let back = "", front = "", light = "", lit = 0; const sparks = [], twSh = [];
   const facing = R.f([0, 0, 1])[2];
   // ---- leaves
-  const N = lod === 2 ? 8 : lod === 1 ? 13 : k < 330 ? 14 : 17, all = [];
+  const N = lod === 2 ? 7 : lod === 1 ? 12 : k < 330 ? 13 : 15, all = [];
   for (const l0 of LEAVES) { if (lod === 2 && l0.lod === 1 && !l0.stalk || lod === 1 && (l0.str && l0.seed % 2 || !l0.cur && l0.seed < 20 && l0.seed % 4 === 3)) continue; if (lod === 2 && (l0.str || l0.stalk || l0.beard && l0.seed % 3 || l0.brow && l0.seed % 2)) continue; const l = { ...l0, lon: l0.lon + (hash(l0.seed + seed * 31) - .5) * 9, len: l0.len * lerp(.88, 1.14, hash(l0.seed * 3 + seed * 17)) }; const a = Math.abs(l.lon), sg = l.lon < 0 ? -1 : 1, e = part * part * (3 - 2 * part);
     l.lon2 = l.cur ? sg * lerp(a, Math.max(a, 57 + a * .45), clamp(e * 1.15 - .0025 * a * (1 - e))) : l.lon; if (l.stalk && l.cur) l.len *= lerp(1, .8, e);
     const pts = drape(l, R, { ...o, t, len: (o.hang ?? 1) }, N).map((p) => [x + p[0] * k, y + p[1] * k, p[2], p[3], p[4]]), z = (pts[Math.floor(N * .45)][2] + pts[Math.floor(N * .7)][2]) / 2 + (l.str ? .03 : 0) + (l.stalk ? .05 : 0) + (l.brow ? .12 : 0); if (z < -.1 && Math.abs(facing) > .5 && [.5, .75, 1].every((v) => Math.abs(pts[Math.round(N * v)][0] - x) < .27 * k)) continue; all.push({ l, pts, z }); }
