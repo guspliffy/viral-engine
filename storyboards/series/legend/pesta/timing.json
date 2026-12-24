@@ -104,7 +104,7 @@
    "t1": 35.2,
    "mood": "hearth",
    "view": "ABOVE",
-   "capY": 300
+   "capY": 1710
   },
   {
    "shot": "14",
@@ -256,7 +256,7 @@
    "t1": 86.0333,
    "mood": "home",
    "view": "HANDS",
-   "capY": 250
+   "capY": 1715
   },
   {
    "shot": "32",

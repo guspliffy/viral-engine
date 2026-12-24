@@ -3,7 +3,7 @@
 //   import { above, ABOVE } from "./legend-pe-above.mjs";      per frame: PE.resetIds(); PE.mood("hearth") FIRST. 1080 x 1920, painted 60 px past every edge.
 //   const a = above({ t, u: PE.clamp(x.t / 3.4) });   svg = a.svg;   then the board's grade, vignette, grain. Nothing else belongs in the picture (room, girl, rake, Pesta, dust, light are all in it).
 //   t        s: her breath, hair, eyes, drifting dust, the small stutter of the wood
-//   u 0..1   the pull. PASS IT ALMOST LINEAR (a scrape has no ease; at most 0.2 s in and out).  0 = the beam is just coming in at the top edge, tips above the girl | .61 the two middle tips are level with the crown of her head | .71 her eyes | .60 .. .89 the right tooth takes the strand along, then it slides out | 1 the tips are at her hip.
+//   u 0..1   the pull. PASS IT ALMOST LINEAR (a scrape has no ease; at most 0.2 s in and out).  0 = the beam is just coming in at the top edge, tips above the girl | .61 the two middle tips are level with the crown of her head | .71 her eyes | .60 .. .89 the right tooth takes the strand along, then it slides out | 1 the tips are at her hip | 1.44 below her feet (the whole way).
 //            Pesta comes in after her rake: at .2 her hair and chin hang over the beam, from .45 on the whole face; at 1 she hangs right over the girl.  ABOVE.uOf(v) = the u at which the tips pass height v (k from the girl's head centre; 0 = eyes)
 //   strand   0..1 (left out = by the tooth itself; give 0 to keep the hair lying still; other values only together with the matching u)
 //   handle   0..1 how much of the white end of the broom shows behind her shoulder (.8)
@@ -24,7 +24,7 @@ const { M, E, clamp, lerp, mix, hash, uid } = PE, R1 = (v) => Math.round(v * 10)
 const F = (d, c, a = 1) => (a < 0.01 ? "" : `<path d="${d}" fill="${c}"${a < 1 ? ` opacity="${Math.round(a * 100) / 100}"` : ""}/>`), INKED = (d, w, c) => `<path d="${d}" fill="${c}" stroke="${E.ink}" stroke-width="${w}" stroke-linejoin="round"/>`, clip = (d, s) => { const id = uid("ab"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${s}</g>`; };
 const h2 = (a, b = 0) => hash(a * 3.17 + b * 17.31 + 0.7), jj = (a, b, z = 1) => (h2(a, b) * 2 - 1) * z;
 // THE NUMBERS: tracks of the six tips, turn of the beam (deg), length of a tooth on the screen, the way of the middle of the tips
-const X = [44, 190, 342, 738, 890, 1036], TURN = -3.4, CX = 540, LEN = 440, Y0 = 440, Y1 = 1276, TILT = Math.tan(TURN * RAD);
+const X = [44, 190, 342, 738, 890, 1036], TURN = -3.4, CX = 540, LEN0 = 440, Y0 = 440, Y1 = 1276, TILT = Math.tan(TURN * RAD);
 const tipY = (u) => lerp(Y0, Y1, u), track = (x, y) => x + 2.6 * Math.sin(y * 0.011 + x) + 1.2 * Math.sin(y * 0.037 + x * 2);
 export const ABOVE = { X, face: [FLAT.x, FLAT.y], uOf: (v) => (FLAT.y + v * FLAT.k - Y0) / (Y1 - Y0) };
 const WARM = [-1, 0.35];   // the fire lies to the screen left, a little below: light from there, shadows to the upper right
@@ -60,7 +60,8 @@ function roll(x, yT, i, t, amt) {
   return s;
 }
 // ---- the rake. Teeth come down from the beam (near us, thick) to the floor (thin)
-const rakeAt = (u, t) => { const j = 1.3 * Math.sin(t * 31) * Math.sin(t * 7.3), y = tipY(clamp(u, -0.2, 1.6)) + j; const T = X.map((x) => { const ty = y + (x - CX) * TILT; return [track(x, ty), ty]; }), R = X.map((x, i) => [CX + (x - CX) * 1.035 + LEN * TILT * 0.55, T[i][1] - LEN + (x - CX) * TILT * 0.06]); return { y, T, R, beam: [CX + LEN * TILT * 0.55, y - LEN] }; };
+// she pulls the shaft down towards herself: the teeth lean and show longer, so the beam stays above the girl's face while the tips go on past her feet (u to 1.44)
+const rakeAt = (u, t) => { const LEN = lerp(LEN0, 770, sm(0.1, 1.45, u)), j = 1.3 * Math.sin(t * 31) * Math.sin(t * 7.3), y = tipY(clamp(u, -0.2, 1.6)) + j; const T = X.map((x) => { const ty = y + (x - CX) * TILT; return [track(x, ty), ty]; }), R = X.map((x, i) => [CX + (x - CX) * 1.035 + LEN * TILT * 0.55, T[i][1] - LEN + (x - CX) * TILT * 0.06]); return { y, T, R, beam: [CX + LEN * TILT * 0.55, y - LEN] }; };
 function tooth([rx, ry], [tx, ty], i) {
   const c = (v) => [lerp(rx, tx, v) + 5 * Math.sin(v * 3.1 + i * 2) * (1 - v) * v * 2, lerp(ry, ty, v)], hw = (v) => lerp(35, 19, Math.pow(v, 0.8)) * (1 + 0.05 * jj(i, Math.round(v * 6))), V = [0, 0.18, 0.38, 0.58, 0.78, 0.93], e = (g, m = 1) => V.map((v) => { const p = c(v); return [p[0] + g * hw(v) * m, p[1]]; }), tip = [tx + jj(i, 5, 3), ty + 7], d = path([...e(-1), [tx - 9, ty - 4], tip, [tx + 9, ty - 5], ...e(1).reverse()], true), lit = clamp(1 - rx / 1250);
   const strip = (a, b, v0 = 0) => { const Q = V.filter((v) => v >= v0); return path([...Q.map((v) => { const p = c(v); return [p[0] + a * hw(v), p[1]]; }), [tx + a * 8, ty], ...Q.slice().reverse().map((v) => { const p = c(v); return [p[0] + b * hw(v) * (1 + jj(i + 3, v * 9, 0.12)), p[1]]; })], true); };
@@ -91,12 +92,12 @@ function shadowOf(R) {
   const one = (g) => { let d = ""; R.T.forEach(([tx, ty], i) => { const [rx, ry] = R.R[i], a = [rx + SHX, ry + SHY], w0 = 17 + g, w1 = 40 + g * 2.4; d += `M${R1(tx - w0)} ${R1(ty)}L${R1(a[0] - w1)} ${R1(a[1])}H${R1(a[0] + w1)}L${R1(tx + w0)} ${R1(ty + 4)}Z`; }); return d; };
   const q = shaftOf(R), c = Math.cos(TURN * RAD), b = (g) => { const [x, y] = [R.beam[0] + SHX, R.beam[1] + SHY], p = (a, z) => [x + a * c - z * TILT, y + a * TILT + z]; return "M" + [p(-600, -52 - g), p(700, -52 - g), p(700, 44 + g), p(-600, 44 + g)].map((v) => v.map(R1).join(" ")).join("L") + "Z"; }, s0 = q.at(0), s1 = q.at(800), sh = (g) => `M${R1(s0[0] + SHX - 34 - g)} ${R1(s0[1] + SHY)}L${R1(s1[0] + SHX * 2.2 - 60 - g)} ${R1(s1[1] - 60)}h${R1(120 + 2 * g)}L${R1(s0[0] + SHX + 34 + g)} ${R1(s0[1] + SHY)}Z`;
   // one group per tone, so that crossing shadows never add up
-  return [[9, 0.2], [0, 0.34]].map(([g, a]) => `<g opacity="${a}" fill="${E.vig}"><path d="${one(g)}"/><path d="${b(g)}"/><path d="${sh(g)}"/></g>`).join("");
+  return [[9, 0.15], [0, 0.25]].map(([g, a]) => `<g opacity="${a}" fill="${E.vig}"><path d="${one(g)}"/><path d="${b(g)}"/><path d="${sh(g)}"/></g>`).join("");
 }
 // ---- Pesta: she hangs in from the top edge after her rake
 const ik = (a, b, l1, l2) => { const d = Math.min(Math.hypot(b[0] - a[0], b[1] - a[1]), (l1 + l2) * 0.998), p = (l1 * l1 - l2 * l2 + d * d) / (2 * d); return { elbow: clamp(p / d, 0.3, 0.62), bend: Math.sqrt(Math.max(0, l1 * l1 - p * p)) / d }; };
 function pesta(R, q, u, t, more) {
-  const dy = -500 * (1 - u) + 5 * Math.sin(t * 1.1), hx = 706 + 6 * Math.sin(t * 0.7), hy = 330 + dy, k = 268, ak = 300, g1 = q.at(415), g2 = q.at(196), S1 = [hx - 150, hy - 210], S2 = [hx + 250, hy - 130];
+  const dy = -500 * (1 - u + 0.36 * sm(0.8, 1.5, u)) + 5 * Math.sin(t * 1.1), hx = 706 + 6 * Math.sin(t * 0.7), hy = 330 + dy, k = 268, ak = 300, g1 = q.at(415), g2 = q.at(196), S1 = [hx - 150, hy - 210], S2 = [hx + 250, hy - 130];
   const reach = (S, g, sd, l1, l2) => ({ ...ik(S, g, l1, l2), sd }), A = reach(S1, g1, 1, 300, 300), B = reach(S2, g2, 1, 396, 412), o = { k: ak, t, pose: "grip", pole: q.deg, light: { cold: [0.6, -0.8], warm: WARM }, holding: "rake" };
   const far = HER.armHand(S1, null, { ...o, at: g1, bend: A.bend, elbow: A.elbow, sleeve: 0.24, owner: "her.R" }), near = HER.armHand(S2, null, { ...o, at: g2, bend: -B.bend, elbow: B.elbow, sleeve: 0.3, seed: 8, owner: "her.L" });
   // the red skirt at the edge: a wall of folds with the things of the houses on its cord
@@ -130,5 +131,5 @@ export function above(o = {}) {
   // one low lump lies in front of every tip: the tooth stands IN the dust
   const feet = R.T.map(([x, y], i) => F(path([[x - 22, y + 10], [x - 15, y - 3], [x, y + 3], [x + 14, y - 4], [x + 23, y + 9], [x + 8, y + 19], [x - 10, y + 18]], true), DU) + F(path([[x - 18, y + 8], [x - 12, y + 1], [x - 1, y + 6], [x - 6, y + 13]], true), DUL, 0.85)).join("");
   L.teeth = L.rake; L.rake += feet; L.her = (P?.back ?? "") + q.shaft + (P?.hands ?? "") + q.beam + (P?.head ?? ""); L.air = air(t, R.y, dust) + gl.over;
-  return { svg: L.floor + L.rolls + L.girl + L.shadow + L.rake + L.her + L.air, layers: L, at: { teeth: R.T.map((p) => p.map(R1)), beam: R.beam.map(R1), face: ABOVE.face, ...(P?.at ?? {}), strand: S, strandTip: g.at.strandTip, girl: g.at } };
+  return { /* on her the shadow is thinner: she stays the clearest thing */ svg: L.floor + L.rolls + L.shadow + L.girl + `<g opacity=".3">${L.shadow}</g>` + L.rake + L.her + L.air, layers: L, at: { teeth: R.T.map((p) => p.map(R1)), beam: R.beam.map(R1), face: ABOVE.face, ...(P?.at ?? {}), strand: S, strandTip: g.at.strandTip, girl: g.at } };
 }
