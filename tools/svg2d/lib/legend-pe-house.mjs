@@ -139,10 +139,12 @@ export function room(view, st = {}) {
   return K.withCtx({ L, lw: o.lw ?? 5, soft: o.soft ?? 0, t: S.t, dust: S.dust, B: B ? 1 : 0, yMax: o.tall ? 2990 : 1990 }, (C) => {
     const R = { out: "", back: "", mid: "", front: "", glow: "", ...o.draw(S, at) }, H = o.tall ? 2960 : 1980, full = (u) => `<rect x="-60" y="-60" width="1200" height="${H + 60}" fill="${u}"/>`, F = at.fire, Z = o.c;
     const glow = `<g style="mix-blend-mode:screen">${full(fade(M.lit, r2(byMood(WARM) * fk), F.x, F.y, o.glowR ?? 820))}${full(fade(M.cold, byMood(BLUE), Z[0], Z[1], o.cr ?? 520))}${R.glow}</g>`;
+    // DOOR_B: the door's haze would wash out whoever stands outside: inside the door hole the glow lies BEHIND her (in out), the wall and floor keep theirs
+    let gl = glow; if (view === "DOOR_B") { const q = V_.DOOR_B.door, c = PE.uid("dg"), hole = `M${q.x0} ${q.y0}H${q.x1}V${q.y1}H${q.x0}Z`; R.out += `<clipPath id="${c}o"><path clip-rule="evenodd" d="M-60 -60H1140V1980H-60Z${hole}"/></clipPath><clipPath id="${c}i"><path d="${hole}"/></clipPath><g clip-path="url(#${c}i)">${glow}<rect x="${q.x0}" y="${q.y0}" width="${q.x1 - q.x0}" height="${q.y1 - q.y0}" fill="${M.snowL}" opacity=".34"/></g>`; gl = `<g clip-path="url(#${c}o)">${glow}</g>`; }
     const cn = byMood(CORN), id = PE.uid("v"), cx = 540 * 0.6 + clamp(L.x, 100, 980) * 0.4, cy = 960 * 0.65 + clamp(L.y, 300, 1600) * 0.35; const vg = `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${f1(cx)}" cy="${f1(cy)}" r="1240"><stop offset=".36" stop-color="${E.vig}" stop-opacity="0"/><stop offset=".66" stop-color="${E.vig}" stop-opacity="${r2(cn * 0.4)}"/><stop offset="1" stop-color="${E.vig}" stop-opacity="${r2(cn)}"/></radialGradient>`;
     const lo = (o.tall ? "" : full(`url(#${id})`)) + (S.dust > 0.05 ? motes(S.t, { box: [60, 260, 1020, 1700], n: 24, a: 0.5 * S.dust, seed: 6, col: M.ashL }) : byMood([0.3, 0.3, 0, 0, 0, 1, 0.5, 0.4]) > 0.2 ? motes(S.t, { box: [80, 260, 1000, 1500], n: 16, a: byMood([0.2, 0.25, 0, 0, 0, 0.5, 0.3, 0.2]), seed: 3, col: B ? E.flameL : M.lit }) : "");
     const defs = `<defs>${C.defs}</defs>`; let out = R.out, back = R.back; if (out) out = defs + out; else back = defs + back;      // all gradients live in the first layer
-    return { out, back, mid: R.mid, front: R.front, glow, light: `<defs>${vg}</defs>${lo}`, at, rim: { fire: S.fire < 0.05 ? 0 : F.x > 540 ? 1 : -1, cold: Z[0] === 540 ? 0 : Z[0] > 540 ? 1 : -1 } };
+    return { out, back, mid: R.mid, front: R.front, glow: gl, light: `<defs>${vg}</defs>${lo}`, at, rim: { fire: S.fire < 0.05 ? 0 : F.x > 540 ? 1 : -1, cold: Z[0] === 540 ? 0 : Z[0] > 540 ? 1 : -1 } };
   });
 }
 export const light = (view, st) => { const { glow, light: l } = room(view, st); return { glow, light: l }; };

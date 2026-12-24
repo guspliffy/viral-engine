@@ -24,6 +24,14 @@ const over = (t, a, b, q = 0.09) => { const u = clamp((t - a) / (b - a)); return
 const keys = (t, K) => { if (t <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (t < K[i][0]) { const u = ease(t, K[i - 1][0], K[i][0]), a = K[i - 1][1], b = K[i][1]; return Array.isArray(a) ? a.map((v, j) => lerp(v, b[j], u)) : lerp(a, b, u); } return K[K.length - 1][1]; };
 const cam = (st, at, amt, s, d = [0, 0]) => `<g transform="${PL.cam(1 + amt * (st.push ?? 0), at, d)}">${s}</g>`;
 const shadow = (x, y, w, a = 0.42) => `<path d="${PE.smoothPath([[x - w, y], [x - w * 0.3, y - w * 0.2], [x + w * 0.7, y - w * 0.14], [x + w * 1.2, y + w * 0.06], [x + w * 0.4, y + w * 0.26], [x - w * 0.6, y + w * 0.2]], true, 0.8)}" fill="${PE.E.vig}" opacity="${a}"/>`;
+const flatShadow = (x, y, w, h, a = 0.3, rot = 0) => `<g transform="translate(${PE.n(x)} ${PE.n(y)}) rotate(${rot})"><path d="${PE.smoothPath([[-w, 0], [-w * 0.5, -h], [w * 0.5, -h], [w, -h * 0.1], [w * 0.6, h], [-w * 0.55, h]], true, 0.8)}" fill="${PE.E.vig}" opacity="${PE.n(a)}"/></g>`;
+// lighter, for people far away: whole pixels, the rounding error is carried along the path, so no line drifts
+const whole = (svg) => svg.replace(/ d="(M[^"]*)"/g, (m, d) => {
+  if (/[^MLCQZmlcqz\d\s.,-]/.test(d)) return m; let out = "", x = 0, y = 0, X = 0, Y = 0, sx = 0, sy = 0, SX = 0, SY = 0;      // x y = true pen, X Y = rounded pen
+  for (const [, c, a] of d.matchAll(/([MLCQZmlcqz])([^MLCQZmlcqz]*)/g)) { const v = (a.match(/-?(?:\d+\.?\d*|\.\d+)/g) ?? []).map(Number), rel = c === c.toLowerCase(), n = { m: 2, l: 2, c: 6, q: 4, z: 0 }[c.toLowerCase()], o = []; if (!n) { out += c; x = sx; y = sy; X = SX; Y = SY; continue; } if (v.length % n) return m;
+    for (let i = 0; i < v.length; i += n) { const px = x, py = y, PX = X, PY = Y; for (let j = 0; j < n; j += 2) { const ax = (rel ? px : 0) + v[i + j], ay = (rel ? py : 0) + v[i + j + 1], rx = Math.round(ax), ry = Math.round(ay); o.push(rel ? rx - PX : rx, rel ? ry - PY : ry); if (j === n - 2) { x = ax; y = ay; X = rx; Y = ry; } } if (c === "M" || c === "m") if (!i) { sx = x; sy = y; SX = X; SY = Y; } }
+    out += c + o.join(" ").replace(/ -/g, "-"); } return ` d="${out}"`; });
+const far = (r) => { for (const q of ["back", "hands"]) r[q] = whole(r[q]); return r; };
 const feather = (x, y, rot, l = 120) => `<g transform="translate(${PE.n(x)} ${PE.n(y)}) rotate(${PE.n(rot)}) scale(${PE.n(l / 120)})"><path d="M0 8Q-32 -44 6 -118Q36 -50 0 8Z" fill="${PE.M.feather}" stroke="${PE.E.ink}" stroke-width="5" stroke-linejoin="round"/><path d="M2 0Q22 -44 7 -108Q34 -50 0 8Z" fill="${PE.M.featherD}" opacity=".7"/><path d="M0 26Q-3 -40 5 -104" fill="none" stroke="${PE.E.ink}" stroke-width="3" stroke-linecap="round"/></g>`;
 // loose snow that falls off something: n crumbs, a = seconds since it came loose
 const crumbs = (x, y, a, n = 9, k = 1, seed = 1) => { if (a < 0 || a > 0.8) return ""; let d = ""; for (let i = 0; i < n; i++) { const vx = (h1(i * 3.1 + seed) - 0.62) * 420 * k, vy = -(60 + 170 * h1(i * 1.7 + seed)) * k, X = x + vx * a + (h1(i + seed) - 0.5) * 60 * k, Y = y + vy * a + 760 * k * a * a, r = (7 + 11 * h1(i * 2.3 + seed)) * k * (1 - 0.7 * a / 0.8); d += PE.smoothPath([[X - r, Y], [X - r * 0.2, Y - r * 0.8], [X + r, Y - r * 0.1], [X + r * 0.3, Y + r * 0.8]], true, 0.8); } return `<path d="${d}" fill="${PE.M.snowL}" stroke="${PE.M.snowD}" stroke-width="2.5"/>`; };
@@ -33,12 +41,12 @@ const spoonIn = (at, k) => TH.spoon({ x: at.grip?.[0] ?? at.grip?.x, y: at.grip?
 // 25a  u 0 stone up .. 1 stone in the hole | dug 0..1 | chips s since the last blow | girl { ... }
 export function bury(st = {}) {
   const t = st.t ?? 0, q = V.BURY, S = WI.place("BURY", { t, dug: st.dug ?? 0.5, chips: st.chips ?? null }), g = PG.girl("dig", { t, u: st.u ?? 0, light: 1, ...(st.girl ?? {}) }), b = TL.bundle(q.bundle, { t, snow: 0.25, rim: 1, rimCol: PE.M.rimC });
-  return cam(st, [560, 1200], 0.05, S.back + shadow(400, 1700, 330, 0.3) + shadow(560, 1640, 380, 0.26) + g.back + g.hands + b.svg + S.mid + S.front + S.glow + S.light, [0, st.shake ?? 0]);
+  return cam(st, [560, 1200], 0.05, S.back + flatShadow(330, 1880, 330, 50, 0.3) + g.back + g.hands + flatShadow(590, 1640, 420, 26, 0.34, -4) + b.svg + S.mid + S.front + S.glow + S.light, [0, st.shake ?? 0]);
 }
 // 25b  dy px (she hangs dy lower) | kick 0..1
 export function lift(st = {}) {
-  const t = st.t ?? 0, S = WI.place("BURY", { t, dug: 0.85 }), dy = st.dy ?? 0, g = PG.girl("lifted", { t, kick: st.kick ?? 1, dy, light: 1, ...(st.girl ?? {}) }), d = PH.dad("liftHands", { t, pits: g.at.pits, light: 1 }), b = TL.bundle(V.BURY.bundle, { t, snow: 0.25, rim: 1, rimCol: PE.M.rimC });
-  return cam(st, [540, 900], 0.04, S.back + shadow(540, 1560, 300, 0.24 * (1 - clamp(-dy / 500))) + b.svg + d.back + g.back + d.front + S.mid + S.front + S.glow + S.light);
+  const t = st.t ?? 0, S = WI.place("BURY", { t, dug: 0.85 }), dy = st.dy ?? 0, g = PG.girl("lifted", { t, kick: st.kick ?? 1, dy, light: 1, ...(st.girl ?? {}) }), d = PH.dad("liftHands", { t, pits: g.at.pits.map(([x, y], i) => [x + (i ? 58 : -58), y]), light: 1 }), b = TL.bundle(V.BURY.bundle, { t, snow: 0.25, rim: 1, rimCol: PE.M.rimC });
+  return cam(st, [540, 900], 0.04, S.back + flatShadow(540, 1800, 260, 40, 0.3) + flatShadow(590, 1640, 420, 26, 0.34, -4) + b.svg + d.back + g.back + d.front + S.mid + S.front + S.glow + S.light);
 }
 // 26   give 0..1 | brush 0..1 one stroke | snow 0..1 on the bundle | dust [[x, y, a, seed]] falling snow | dad { }, girl { }
 export function give(st = {}) {
@@ -46,19 +54,23 @@ export function give(st = {}) {
   return cam(st, [540, 900], 0.045, S.back + d.back + g.back + b.svg + g.hands + d.hands + (st.dust ?? []).map((q) => crumbs(q[0], q[1], q[2], 9, 1, q[3])).join("") + S.mid + S.front + S.glow + S.light);
 }
 // 27   the next valley: every roof smokes
-export function valley(st = {}) { const S = WI.place("VALLEY", { t: st.t ?? 0, variant: "alive" }); return cam(st, [600, 1080], 0.06, S.back + S.mid + S.front + S.glow + S.light); }
+export function valley(st = {}) { const S = WI.place("VALLEY", { t: st.t ?? 0, variant: "alive" }); const id = PE.uid("vw"), W = `<radialGradient id="${id}"><stop offset="0" stop-color="${PE.M.lit}" stop-opacity=".62"/><stop offset=".45" stop-color="${PE.M.lit}" stop-opacity=".24"/><stop offset="1" stop-color="${PE.M.lit}" stop-opacity="0"/></radialGradient><g style="mix-blend-mode:screen">${S.at.holes.map(([x, y], i) => { const k = 0.1 + 0.2 * clamp((y - 300) / 1000), f = 1 + 0.05 * Math.sin((st.t ?? 0) * 6 + i * 2.1); return `<ellipse cx="${PE.n(x)}" cy="${PE.n(y + 260 * k)}" rx="${PE.n(980 * k * f)}" ry="${PE.n(620 * k * f)}" fill="url(#${id})"/>`; }).join("")}</g>`;
+  return cam(st, [600, 1080], 0.06, S.back + W + S.mid + S.front + S.glow + S.light); }
 // 28   comb 0..1 one stroke | feather, bow, laugh, talk (mother) | cluck, pull (girl) | reach, miss (boy) | gramps, tot, dad: laugh 0..1 at the table
 export function full(st = {}) {
-  const t = st.t ?? 0, R = HO.room("FULL", { t }), la = st.table ?? 0, gp = PH.gramps("tableLaugh", { t, laugh: lerp(0.25, 1, la), dec: 0 }), da = PH.dad("tableSit", { t, spoon: st.dadSpoon ?? 0.1, dec: 0, ...(la > 0.4 ? { expr: "laugh" } : {}) }), to = PH.tot("tableEat", { t, spoon: st.totSpoon ?? 0.3, dec: 0, ...(la > 0.4 ? { expr: "clap" } : {}) });
-  const m = PH.mum("combBehind", { t, u: st.comb ?? 0, feather: st.feather ?? 0, bow: st.bow ?? 0, laugh: st.laugh ?? 0, talk: st.talk ?? 0, light: -1 }), g = PG.girl("tableSit", { t, pull: st.pull ?? 0, cluck: st.cluck ?? 0, light: -1, ...(st.girl ?? {}) }), b = TL.bundle(g.at.bundle, { t, rim: -1, rimCol: PE.M.rimW });
-  const boy = PH.boy("reachTwig", { t, twig: st.twigAt ?? b.at.twig, u: st.reach ?? 0, miss: st.miss ?? 0, light: -1 }), c = m.at.comb, f = m.at.feather, seat = g.at.seat;
+  const t = st.t ?? 0, R = HO.room("FULL", { t }), la = st.table ?? 0, gp = far(PH.gramps("tableLaugh", { t, laugh: lerp(0.25, 1, la) })), da = far(PH.dad("tableSit", { t, spoon: st.dadSpoon ?? 0.1, ...(la > 0.4 ? { expr: "laugh" } : {}) })), to = far(PH.tot("tableEat", { t, spoon: st.totSpoon ?? 0.3, ...(la > 0.4 ? { expr: "clap" } : {}) }));
+  const m = far(PH.mum("combBehind", { t, u: st.comb ?? 0, feather: st.feather ?? 0, bow: st.bow ?? 0, laugh: st.laugh ?? 0, talk: st.talk ?? 0, light: -1 })), g = PG.girl("tableSit", { t, pull: st.pull ?? 0, cluck: st.cluck ?? 0, light: -1, ...(st.girl ?? {}) }), b = TL.bundle(g.at.bundle, { t, rim: -1, rimCol: PE.M.rimW });
+  const boy = far(PH.boy("reachTwig", { t, twig: st.twigAt ?? b.at.twig, u: st.reach ?? 0, miss: st.miss ?? 0, light: -1 })), c = m.at.comb, f = m.at.feather, seat = g.at.seat;
   full.at = { twig: b.at.twig };
-  return cam(st, [480, 900], 0.05, R.out + R.back + R.glow + gp.back + to.back + da.back + R.mid + gp.hands + spoonIn(to.at.spoon, to.at.k) + to.hands + spoonIn(da.at.spoon, da.at.k) + da.hands + m.back + TH.stool({ x: seat[0], y: seat[1], w: 330, h: 300 }).svg + g.back + b.svg + g.hands + TH.comb({ x: c.x, y: c.y, ang: c.rot, len: 110 }).svg + ((st.feather ?? 0) > 0.12 ? feather(f.x, f.y, f.rot, 130) : "") + m.hands + boy.back + boy.hands + R.front + R.light);
+  return cam(st, [480, 900], 0.05, R.out + whole(R.back) + R.glow + gp.back + to.back + da.back + whole(R.mid) + gp.hands + spoonIn(to.at.spoon, to.at.k) + to.hands + spoonIn(da.at.spoon, da.at.k) + da.hands + m.back + TH.stool({ x: seat[0], y: seat[1], w: 330, h: 300 }).svg + g.back + b.svg + g.hands + TH.comb({ x: c.x, y: c.y, ang: c.rot, len: 110 }).svg + ((st.feather ?? 0) > 0.12 ? feather(f.x, f.y, f.rot, 130) : "") + m.hands + boy.back + boy.hands + R.front + R.light);
 }
 // 29   stroke 0..1 (her hand on the hair) | u 0 .. 0.35 (on the knot) .. 1 (it opens) | slip 0..1 the girl's arms
 export function knot(st = {}) {
   const t = st.t ?? 0, R = HO.room("KNOT", { t, fire: st.fire ?? 0.3 }), g = PG.girl("asleep", { t, slip: st.slip ?? 1, light: 1 }), o = { t, rim: 1, rimCol: PE.M.rimW }, k = TL.bundle(g.at.bundle, o).at.knot, m = PH.mum("untie", { t, stroke: st.stroke ?? 0.5, u: st.u ?? 0, knot: k, light: 1, ...(st.mum ?? {}) }), b = TL.bundle(g.at.bundle, { ...o, open: m.at.open ?? 0 });
-  return cam(st, [600, 1000], 0.06, R.out + R.back + R.glow + m.back + R.mid + g.back + b.svg + R.front + g.hands + m.hands + R.light);
+  // her sleeve comes over the head of the bed: its open side gets the ink line it has nowhere else (her body stays behind the board)
+  const ids = [...m.hands.matchAll(/<(?:g|path) id="(\w+_a\d+)"/g)], sl = ids.length ? ids[ids.length - 1][1] : null, cutAt = sl ? m.hands.indexOf(`<use href="#${sl}" `) : -1, arms = cutAt < 0 ? m.hands : m.hands.slice(0, cutAt) + `<use href="#${sl}" fill="${PE.E.ink}" stroke="${PE.E.ink}" stroke-width="17" stroke-linejoin="round"/>` + m.hands.slice(cutAt);
+  const id = PE.uid("kn"), dark = (a, r) => { const q = `${id}${r}`; return `<radialGradient id="${q}" gradientUnits="userSpaceOnUse" cx="560" cy="1060" r="1100"><stop offset="${r}" stop-color="#1a1440" stop-opacity="0"/><stop offset="1" stop-color="#1a1440" stop-opacity="${a}"/></radialGradient><rect x="-60" y="-60" width="1200" height="2040" fill="url(#${q})" style="mix-blend-mode:multiply"/>`; };
+  return cam(st, [690, 1050], 0.12, R.out + R.back + R.glow + dark(0.95, 0.12) + m.back + R.mid + g.back + b.svg + R.front + g.hands + arms + dark(0.8, 0.42) + R.light);
 }
 // 30   u 0..1 eyes open, arms search | feel -1..1 | pan 0..980 px down over the bed's edge
 export function empty(st = {}) {
@@ -72,7 +84,7 @@ export function hands(st = {}) {
 }
 // 32   u 0..1 the scream | loosen 0..1 | open 0..1 (mother opens the fingers) | take 0..1 (she carries the broom off) | mum { }, girl { }
 export function scream(st = {}) {
-  const t = st.t ?? 0, R = HO.room("SCREAM", { t }), cl = st.clap ?? 1, bo = PH.boy("clap", { t, jump: 0.5 + 0.5 * cl }), to = PH.tot("clap", { t, jump: 0.5 + 0.5 * cl }), g = PG.girl("bigScream", { t, u: st.u ?? 0, loosen: st.loosen ?? 0, light: -1, ...(st.girl ?? {}) });
+  const t = st.t ?? 0, R = HO.room("SCREAM", { t }), cl = st.clap ?? 1, bo = PH.boy("clap", { t, jump: 0.5 + 0.5 * cl, head: { x: 128, y: 730 } }), to = PH.tot("clap", { t, jump: 0.5 + 0.5 * cl, head: { x: 78, y: 985, k: 178 } }), g = PG.girl("bigScream", { t, u: st.u ?? 0, loosen: st.loosen ?? 0, light: -1, ...(st.girl ?? {}) });
   const p = g.at.broom, hb = TL.broom.gripOf(p, 0.3), fb = TL.broom.gripOf(p, 0.6), m = PH.mum("takeBack", { t, u: st.open ?? 0, take: st.take ?? 0, at: [fb.x, fb.y], hold: [hb.x, hb.y], light: -1, ...(st.mum ?? {}) }), [dx, dy] = m.at.take ?? [0, 0], b = TL.broom({ end: [p.end[0] + dx, p.end[1] + dy], tips: [p.tips[0] + dx, p.tips[1] + dy] }, { t, sway: st.sway ?? 0, rim: -1, rimCol: PE.M.rimW }), off = (st.take ?? 0) > 0.02;
   return cam(st, [480, 960], 0.05, R.out + R.back + R.glow + bo.back + to.back + R.mid + m.back + g.back + (off ? g.hands + b.svg : b.svg + g.hands) + m.hands + R.front + R.light);
 }
@@ -89,7 +101,7 @@ export function clock(x) {
     30: { eyes: T[30] + 0.08, feel: T[30] + 0.5, tilt: T[30] + 0.86, down: T[30] + 1.42 },
     31: { stroke: T[31] + 0.25, stroked: T[31] + 1.25, stop: c.stop31 },
     32: { s: [c.scream1, c.scream2, c.scream3], open: w("L26", "Let", T[32] + 2.9) - 0.5, take: c.take, gone: T[32] + 4.62 },
-    33: { hand: T[33] + 0.8, closed: T[33] + 1.4, stop: c.stop33, nod: c.nod33, leave: c.leave33, black: one(c.black)[0] },
+    33: { hand: T[33] + 0.8, closed: T[33] + 1.4, stop: c.stop33, nod: c.stop33 + 0.1, leave: c.stop33 + 0.6, black: one(c.black)[0] },
   };
 }
 export function hits(x) {
@@ -107,7 +119,7 @@ const D = {
       return bury({ t, push: u0, u, chips, dug, shake: sh, girl: a > 0 ? { head: { yaw: lerp(q.yaw, 58, a), pitch: lerp(q.pitch, -8, a), roll: -5 * a }, look: [lerp(0.4, 1, a), lerp(0.9, 0, a)], expr: { from: "dig", to: "exposed", u: a }, jerk: 0 } : {} });
     }
     const v = t - k.cut, dy = 330 - 390 * ease(v, 0.12, 1.02) + 10 * Math.sin(v * 5) * ease(v, 0.9, 1.2);
-    return lift({ t, push: clamp(v / 1.3), dy, kick: 0.35 + 0.65 * ease(v, 0.1, 0.35), girl: { look: [Math.sin(v * 3) * 0.3, 0.9] } });
+    return lift({ t, push: clamp(v / 1.3), dy, kick: 0.35 + 0.65 * ease(v, 0.1, 0.35), girl: { blink: 0, look: [Math.sin(v * 3) * 0.3, 0.9] } });
   },
   // three soft strokes, then into her arms; she looks at it, at him, at it
   26(t, x) {
@@ -142,10 +154,10 @@ const D = {
   },
   // frame 0 again, in the loved house
   33(t, x) {
-    const k = clock(x)[33], close = inOut(t, k.hand + 0.15, k.closed + 0.1) * (1 - inOut(t, k.closed + 0.35, k.closed + 0.95)), lv = clamp((t - k.leave) / (k.black - 0.16 - k.leave));
+    const k = clock(x)[33], close = inOut(t, k.hand + 0.15, k.closed + 0.1) * (1 - inOut(t, k.closed + 0.35, k.closed + 0.95)), lv = clamp((t - k.leave) / 1.42);
     const back = ease(t, x.t0 + 0.35, x.t0 + 0.5), us = ease(t, k.stop + 0.15, k.stop + 0.27);
-    return door({ house: "B", t, push: (t - x.t0) / (k.black - x.t0), turn: (t - k.stop + TL.TURN) / TL.TURN, her: { close, nod: (t - k.nod) / 0.7, leave: lv, dark: 0.55, warm: 0, cold: 1 }, mum: { lift: ease(t, k.black - 0.42, k.black - 0.04), light: -1 },
-      girl: { look: [lerp(lerp(0, 0.95, back), 0, us), lerp(lerp(0, 0.2, back), 0, us)], tear: ease(t, k.stop - 0.4, k.black), shake: 2 + us, light: -1 } });
+    return door({ house: "B", t, push: (t - x.t0) / (k.black - x.t0), turn: (t - k.stop + TL.TURN) / TL.TURN, her: { x: V.DOOR_B.heads.her.x - 22, close, nod: (t - k.nod) / 0.6, leave: lv, dark: 0.55, warm: 0, cold: 1 }, mum: { lift: ease(t, k.black - 0.42, k.black - 0.04), light: -1, ...(t > k.stop - 0.1 ? { blink: 0 } : {}) },
+      girl: { look: [lerp(lerp(0, 0.95, back), 0, us), lerp(lerp(0, 0.2, back), 0, us)], tear: ease(t, k.stop - 0.4, k.black), shake: 2 + us, light: -1, ...(t > k.stop - 0.5 ? { blink: 0 } : {}) } });
   },
 };
 export const draw = (shot, t, x) => D[parseInt(shot, 10)](t, x);
