@@ -35,7 +35,8 @@ const POSE = { open: { curl: 0.1, thumb: 0.5, index: 1 }, grip: { curl: 0.9, thu
 //            headH, headW (head height / width, same units), handLen, sleeveW (at the shoulder), cuff: [x, y] (where the sleeve /
 //            cuff ends), glove: [x, y] | null (where the hand drawing starts), midX (x of the torso midline), side (a profile view:
 //            no midline), holding (a prop in the hand), fore (1 = full length; < 1 = pointing at the camera), edge (the shoulder is
-//            off frame, so no limb length can be judged), under (set after the call: the arm is drawn behind the torso) })
+//            off frame, so no limb length can be judged), under (set after the call: the arm is drawn behind the torso),
+//            real ([upper, fore] = the true lengths of a 3-D arm, any unit: ARM_RATIO judges these, not the lengths on the screen) })
 export function logArm(e) {
   const L = globalThis.__ARMLOG;
   if (!Array.isArray(L)) return null;

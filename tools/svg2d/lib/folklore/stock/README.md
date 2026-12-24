@@ -244,3 +244,10 @@ Same clean finish as the Kuntilanak film, with SIMPLE hands (one mitten shape + 
 - husband `../cast/tm-man.mjs`: `man(pose, st)` with 20+ poses (lies on a beam, wriggles, runs, hangs from a branch, sits at the hearth, sells from a back basket); `manHead`, `MAN_EXPR`. Neighbour `../cast/tm-granny.mjs`: `granny("pull" | "beside" | "folded", st)`.
 - colours and six moods `../../legend-tm-look.mjs`; props (money box, rice bowls, knife, pot, tub) `../../legend-tm-props.mjs`. Proofs `../cast/two-mouths-proof.mjs`, `../cast/tm-people-proof.mjs`.
 - mouth flaps: one opening per syllable, never faster than 0.17 s (3 flaps per 0.25 s made a big mouth's lips buzz at 30 fps).
+
+### Toyol soft puppets (23 Dec 2026): a mother, a boy, close feet, NOT stock slots; the Toyol itself is never reused
+Every file has a USAGE header; everyone together: `storyboards/series/legend/toyol/proof/`.
+- mother `../cast/ty-mama.mjs` (lying in three views, at a table, scraping a pot, coughing) with `ty-mama-head.mjs`; boy `../cast/ty-adi.mjs` (in bed, side sleep, chest, kneeling at marbles, throwing himself on a jar) with `ty-adi-head.mjs`; both also on the movement base: `makeMama`, `makeAdi`.
+- feet `../cast/ty-feet.mjs`: one bare foot close from the front, the side, from above (own ten toes), with drops or dried dots.
+- monster `../cast/toyol*.mjs` (front, side, on its belly, shadow, folding into a jar).
+- places and things: stilt house `../../legend-toy-house.mjs` (22 views, day, lamp, moon, rain), jetty + deep water `../../legend-toy-jetty.mjs`, jar, coins, rolling marbles, patched blankets, lamp, stove `../../legend-toy-props.mjs`.
