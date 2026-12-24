@@ -20,6 +20,7 @@
 // Deterministic (hash seeds + t). No clock.
 import * as DR from "./legend-dr2-look.mjs";
 import * as DP from "./legend-dr2-plan.mjs";
+import { lidOnGrave } from "./folklore/cast/dr2-lids.mjs";
 import { snow as snowFx } from "./folklore/elements/weather.mjs";
 const { M, E, hash, mix, clamp, lerp, uid } = DR;
 const G = DP.YARD, PI = Math.PI, RAD = PI / 180;
@@ -265,9 +266,10 @@ function hammerLying(e) {
 }
 export function pitLip(cam) { const e = eye(cam), a = e.line([[FX[1], 0.03, FZ[0]], [FX[1], 0.03, FZ[1]], [FX[1] + 0.1, 0, FZ[1] + 0.05], [FX[1] + 0.1, 0, FZ[0] - 0.05]]); return a.length < 4 ? "" : F(poly(a), M.snowL) + L(poly(a.slice(0, 2), false), E.ink, lw(a[0][2])); }
 // ================================================================= the dark lids, lying on their graves
-const LIDX = [-0.82, 1.43];
+const LIDX = [-0.93, 1.32];
 const hexa = (i, y, g = 0) => { const z = G.graveZ(i) + jj(i * 5.1, 0.025), l = LIDX[1] - LIDX[0], a = jj(i * 3.7, 1.6) * RAD, w = DP.WHO.lid.w / 2; return [[0, -0.19], [0.28, -w], [1, -0.17], [1, 0.17], [0.28, w], [0, 0.19]].map(([u, v]) => { const x = u * l + (u < 0.5 ? -g : g), vv = v + Math.sign(v) * g; return [LIDX[0] + x - vv * Math.sin(a), y, z + vv + x * Math.sin(a)]; }); };
-function lyingLid(e, i) {
+function lyingLid(e, i, cam) {
+  { const z = G.graveZ(i), q = e.xy(0.2, 0.2, z); if (!q || q[2] > 150) return e.inside(0.3, z, 1.4) ? F(e.fp(hexa(i, 0.03, 0.09)), mix(M.snowD, E.ink, 0.35), 0.75) + lidOnGrave(cam, i).all : ""; }   // near: the cast's own lid (the same planks as in their hands); far off a lighter one of the same size
   const z = G.graveZ(i); if (!e.inside(0.3, z, 1.4)) return ""; const q0 = e.xy(0.3, 0.2, z), m = q0 ? q0[2] : 600, w = lw(m, 1), y1 = 0.2, y0 = 0.135, top = hexa(i, y1), bot = hexa(i, y0), z0 = z, sd = i * 23, pl = (u, v, y = y1 + 0.002) => { const a = jj(i * 3.7, 1.6) * RAD, x = u * (LIDX[1] - LIDX[0]); return [LIDX[0] + x - v * Math.sin(a), y, z0 + jj(i * 5.1, 0.025) + v + x * Math.sin(a)]; };
   let s = F(e.fp(hexa(i, 0.03, 0.09)), mix(M.snowD, E.ink, 0.35), 0.75), sides = "";
   const ctr = [0.3, z]; top.forEach((a, j) => { const b = top[(j + 1) % 6], A = bot[j], B = bot[(j + 1) % 6], nx = (a[0] + b[0]) / 2 - ctr[0], nz = (a[2] + b[2]) / 2 - ctr[1]; if ((e.c.x - (a[0] + b[0]) / 2) * nx * 0.4 + (e.c.z - (a[2] + b[2]) / 2) * nz * 2.2 > 0) sides += FS(e.fp([a, b, B, A]), M.lidDD, w * 0.9); });
@@ -463,7 +465,7 @@ export function yard(cam, t = 0, o = {}) {
   mid += tally("church", church(e, t));
   // graves, then everything that stands, from far to near
   const gi = CR.map((C) => C.i).sort((a, b) => e.dist(0.2, G.graveZ(b)) - e.dist(0.2, G.graveZ(a))), list = [], open = (i) => i >= 1 && gr(i) > 0.02;
-  for (const i of gi) mid += tally("graves", gr(i) > 0.02 ? broken(e, i, gr(i), t) : (bare(i) ? "" : mound(e, i, ld(i) ? 0.45 : 0)) + (ld(i) ? lyingLid(e, i) : ""));
+  for (const i of gi) mid += tally("graves", gr(i) > 0.02 ? broken(e, i, gr(i), t) : (bare(i) ? "" : mound(e, i, ld(i) ? 0.45 : 0)) + (ld(i) ? lyingLid(e, i, cam) : ""));
   mid += F(CR.filter((C) => !open(C.i) && !open(C.i - 1)).map((C) => crossShade(e, C)).join(""), mix(M.snowS, M.snowD, 0.5), 0.42 - 0.1 * day);
   if (ku > 0.05) for (const K of KELP) mid += tally("kelp", kelp(e, K, ku));
   for (const C of CR) { const Z = e.dist(C.x, C.z), v = cam.cut ? ss(Z, cam.cut, cam.cut + 0.35) : 1; if (v > 0.02) list.push([Z, () => { const g = tally("crosses", cross(e, C, t)); return v < 0.99 && g ? `<g opacity="${r1(v * 10) / 10}">${g}</g>` : g; }]); } for (const B of BIRCH) list.push([e.dist(B.x, B.z), () => tally("birch", birch(e, B, t))]);
