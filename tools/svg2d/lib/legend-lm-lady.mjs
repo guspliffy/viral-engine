@@ -21,7 +21,7 @@
 //   edge()                22: hanging sickle and a bit of cloth at the left edge, still (calm 0 is the default)
 //   hem({ lift, hooves }) 9B: lift 0..1 (one gust: LL.gust), hooves 1; 23: lift 1, hooves 2. She never steps. shade: false = without the shadow on the earth
 //   hoodTip({ u, p })     24: the tip of the hood slides up to p
-//   down({ view, come, shake })   25 "DOWN", 28 "TEAR": upside down from above. come 0..1 brings her in; shake -1..1 slow head shake (Math.sin(t * 2) * .8). blade: false = without arm and sickle
+//   down({ view, come, shake })   25 "DOWN", 28 "TEAR": upside down from above. come 0..1 brings her in; shake -1..1 slow head shake (Math.sin(t * 2) * .8). blade: false = without arm and sickle. neckAt, handle: [x, y], r: his neck, her grip, size of the sickle, when he stands elsewhere
 //   back()                26, 27B: white back and hood from behind, left edge
 //   turn({ u })           29B: the body is still, the head turns 0..180 degrees; linear u over 2 s or more. dir 1 = over the right shoulder
 //   above({ s })          3: s 9 -> 1, straight from above, scale about ABOVE.centre. It draws the boy as his hat (hat: false = without)
@@ -144,6 +144,7 @@ export function hoodTip(o = {}) {
 // DOWN (25, 28): the neck comes from above out of the frame, the face hangs upside down beside his. shake -1..1 = the slow, sorry shake of the head; come 0..1 = it comes down
 export function down(o = {}) {
   const T = o.view === "TEAR", D = T ? { head: V.TEAR.people.lady, neck: [760, 1392], nw: 168, handle: [250, 1316], a0: 150, sh: [-120, 640], el: [-30, 1000], r: 440, near: 0.95, hk: 150, sk: 420 } : { head: V.DOWN.people.lady, neck: [740, 1396], nw: 140, handle: [236, 1300], a0: 150, sh: [-120, 660], el: [-24, 990], r: 400, near: 0.83, hk: 140, sk: 400 };
+  if (o.neckAt) D.neck = o.neckAt; if (o.handle) D.handle = o.handle; if (o.r) D.r = o.r;
   const sw = swayOf(o, 330), k = o.k ?? D.head[2], c = 1 - ez(o.come ?? 1), hx = (o.x ?? D.head[0]) + sw * 0.03 * k, hy = (o.y ?? D.head[1]) - c * 1250, q = o.shake ?? 0, F = face({ ...headArgs(o), x: hx + q * 6, y: hy, k, yaw: (o.yaw ?? 14) + q * 17, roll: (o.roll ?? 168) + sw * 1.6 + q * 3, wind: sw });
   const N = B.neck({ pts: [[hx - 130, hy - 1.02 * k - 640], [hx - 120, hy - 1.02 * k - 240], [hx - 60, hy - 0.8 * k], [hx - 6, hy - 0.42 * k], F.at.neck], w: [0.44 * k, 0.38 * k, 0.31 * k, 0.27 * k, 0.25 * k], k: k * 0.95, n: 13, seed: 5, wind: sw }), W = { k, kb: k * 0.85, sw, Bd: null }, { r: R, L } = o.blade === false ? { r: null, L: null } : withSickle(o, W, D);
   return out({ back: N.svg + F.svg + (L ? L.arm : ""), front: R ? R.front + R.handle + L.hand.back : "", top: L ? L.hand.front : "", at: { ...F.at, ...(R ? { edge: R.edge, lift: R.at.lift, blade: R.at.touch, grip: R.at.grip } : {}) } });
