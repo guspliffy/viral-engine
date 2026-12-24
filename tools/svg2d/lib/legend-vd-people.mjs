@@ -1,4 +1,31 @@
-// WIP header
+// He is already home (vardøger): THE FOUR PEOPLE in every pose of the film. K1, 24 Dec 2026. Every function is a pure function of its options.
+//   import * as PP from "./legend-vd-people.mjs";     per frame first VD.resetIds(); PP.resetIds(); VD.mood(..)
+// person(who, o) -> { front, hands, svg, at, miss }     who: "dad" "mother" "astrid" "nils".   front = body, hands = the arms that lie in front of a table or thing: draw front, the table, hands. svg = both.
+//   x, y = HEAD CENTRE, k = px per head height, t = seconds in the shot, seed.
+//   STANDING PEOPLE: k comes from the floor. k = PP.fitK(who, headY, floorY). The plan's k 240-270 in GUARD, DOORWAY, CUTOPEN, FROMDOOR puts the feet out of the picture: whole figures there are k 149-156 (FROMDOOR family 186).
+//   yaw (body), headYaw: 0 = to us, + = to screen right, 180 = back.   pitch + = head down,  roll, lean, bow = deg.  look [x, y] -1..1.  expr = name or { from, to, u } (list in vd-heads.mjs), talk 0..1, blink, tear 0..1, shake 0..1, idle 0..1.
+//   pose: stand | sit | lap | walk | glide | run | tiptoe | kneel | guard (arms spread before the door).    step (walk, glide, run) counts double steps: 1 = left and right foot; x moves PP.stepX(who, k, pose) * sin(yaw) per step.
+//   stance = feet apart (1.25), legs: false = no legs (behind a table), table: y of the back edge = he sits at it, hands rest on it.
+//   Dad: wear "in" (navy sweater, BLACK laces; still, blank face by itself; still: false = he lives) | "coat" (long coat, sleeves swallow the hands, snow, old boots with RED laces) | "past" (coat that fits, open hands, black laces).
+//        snow 0..1, pale 0..1, slack 0..1 (the skin sags), cuffs, backToe: "L" | "R" (screen side) = that boot points BACKWARDS.   headArt(a) -> { back, front } = another head (the thing).
+//   hands: { L: {..}, R: {..} } by SCREEN side:  at [x, y] px, z = how far in front of the chest in heads (0.3 near .. 1.3 far), pose relax | grip | flat | pointUp | chin | chest | fist | rest, aim [x, y, toward us] where the fingers point,
+//        palm down | up | us | away | [x, y, z], pole [x, y, z] where the elbow points ([0, 1, 0] = down), u01 0..1 = the way from rest to the grip (ease is inside), over: false = the arm belongs to the body, not to `hands`.
+//        No wrist turns more than 64 deg; miss.L / R = px the hand stays short of the target: keep it under 12.
+//   light: { from: [x, y], col, a } = lamp on the lit tones;  rim: colour = a hard light edge.   at = head points + handL/R, elbowL/R, wristL/R, hipL/R, footL/R, chest in px.
+// group([o, o, ..]) with who in each o: people who TOUCH go through one group (arms sort in depth; z per person, + = nearer).      shadowMan(who, o + { col, a }) = the same man as a flat shadow.
+// READY SCENES   all take t, light, rim and { dad: {..}, mother: {..}, astrid: {..}, nils: {..} } to change one person
+//   lap({ u, reach, mother })   15, 16: Nils on Dad's lap, arms close u 0..1, Mother's hands come reach 0..1, mother: false = without her.   armsRound = lap with Mother.
+//   hugTwo({ u, from, x, y, k })   27: she comes u 0, held at 1; give u about 3 s. y 740 k 200 = floor 1480. from "front" u 0..1; from "back" ONLY u .45..1 (before that her hand jumps round his back).
+//   hugAll({ x, k, floor })   28, 30, 32: all four, floor 1560 k 186, the boot at Nils points backwards with red laces.    carryNils()   24: Mother with Nils on her arm (CORNER, no legs).
+//   buttoning({ u })   7: Mother does up the cardigan, u 0..1 from button to button (WALL, no legs).
+// CLOSE-UPS   { back, front, svg, at }: draw back, the thing they hold or press, front
+//   nailHand({ x, y, k, u, shake, near, ang })   8, 12, 34: x, y = where the nail enters the wax, u = pushed in, near 0..1 = the hand comes in from the right. The candle goes under svg.
+//   keyHand({ x, y, k, turn, hold })   24, 26: x, y = keyhole, turn 0..1 = 100 deg; hold: true = the key free in her hand.      clothHand({ x, y, k })   14C: grip on the hem, the cloth between back and front.
+//   sleeveHands({ x, y, gap })   14B: Dad's two hands beside the bowl, y = finger tips.
+//   floorDad({ x, y, k, look, talk, snow })   22: his head lies sideways outside; the SET clips svg to the gap.      floorAstrid({ x, y, k })   22: she lies in front.
+// PROVEN: heads 0..180, every expression at 0, 40, 85; poses and moves in legend-vd-people-proof.mjs (its SHOTS are good starting values for the shots).
+// WEIGHT KB: Dad 87 (coat 107, without legs 86), Astrid 83, Nils 65, Mother 61; room of four 270, hugAll 330, hugTwo 150-185, lap 182.
+// GATES: a shot board gets ARM_RATIO / WRIST_BEND for arms that point to us: "intended", the flat measure of 3-D arms (see legend-vd-people-proof.limb-warns.txt).
 import * as VD from "./legend-vd-look.mjs";
 import * as VP from "./legend-vd-plan.mjs";
 import { camera, scene, solved, reach, within, resetIds as figIds } from "./folklore/base/figure.mjs";
@@ -16,6 +43,8 @@ const sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 
 export const resetIds = figIds;
 const TILT = 0.12, SEED = { dad: 1, mother: 4, astrid: 7, nils: 11 }, PROP = { dad: DAD_PROP, mother: MOTHER_PROP, astrid: ASTRID_PROP, nils: NILS_PROP };
 export const fitK = (who, headY, floorY) => (floorY - headY) / (PROP[who].head - 0.03);
+// how far one step (step 0..1 = left and right foot) carries him: px along his way, so the feet do not slide. Seen at yaw y: times sin(y) on screen
+export const stepX = (who, k, pose = "walk", stride) => (stride ?? (pose === "glide" ? 0.85 : 1.32)) * (PROP[who].hip - PROP[who].ankle) * k;
 const PALM = { down: [0, -1, 0.1], up: [0, 1, 0.1], us: [0, 0, 1], away: [0, 0, -1] }, POSE = { relax: "relax", grip: "grip", flat: "palm", push: "palm", point: "pointUp", fist: "fist", rest: "rest", hold: "hold" };
 const LIT = ["skin", "skinL", "dot", "hairD", "hairDL", "hairM", "hairML", "hairL", "hairLL", "hairN", "hairNL", "dressL", "apron", "apronL", "card", "cardL", "stock", "nshirt", "nshirtL", "white"];
 function lit(L, fn) {   // the lit tones take the colour of the lamp, the shadows keep the colour of the room
@@ -26,8 +55,8 @@ const rimmed = (svg, col, d) => svg.replace(/<use href="#([^"]+)" fill="([^"]+)"
 
 // the base writes every body twice (clip + form) and every hull in absolute numbers: written once and in short steps the same picture weighs a third
 const short = (d) => { let cx = 0, cy = 0, o = "", first = true; for (const sub of d.slice(1).split("Z")) { if (!sub) continue; const P = thinOut(sub.replace(/^M/, "").split("L").map((q) => q.split(" ").map((v) => Math.round(+v * 10)))), num = (v) => { const a = Math.abs(v), t = (a % 10 ? (a < 10 ? "." + a : (a / 10).toFixed(1)) : String(a / 10)); return (v < 0 ? "-" : "") + t; }, pair = (x, y) => { const b = num(y); return num(x) + (b[0] === "-" ? b : " " + b); }; o += (first ? "M" : "m") + pair(P[0][0] - cx, P[0][1] - cy); [cx, cy] = P[0]; first = false; const sx = cx, sy = cy; let l = "l"; for (const [x, y] of P.slice(1)) { if (x === cx && y === cy) continue; const q = pair(x - cx, y - cy); o += l === "l" ? l + q : q[0] === "-" ? q : " " + q; l = ""; cx = x; cy = y; } o += "z"; cx = sx; cy = sy; } return o; };
-// points that lie on the line between their neighbours (less than .3 px off) are left out
-const thinOut = (P) => { const keep = new Uint8Array(P.length), go = [[0, P.length - 1]]; keep[0] = keep[P.length - 1] = 1; while (go.length) { const [a, b] = go.pop(), dx = P[b][0] - P[a][0], dy = P[b][1] - P[a][1], l = Math.hypot(dx, dy); let w = 0, n = -1; for (let i = a + 1; i < b; i++) { const ex = P[i][0] - P[a][0], ey = P[i][1] - P[a][1], d = l > 0.5 ? Math.abs(ex * dy - ey * dx) / l : Math.hypot(ex, ey); if (d > w) { w = d; n = i; } } if (w > 3) { keep[n] = 1; go.push([a, n], [n, b]); } } return P.filter((_, i) => keep[i]); };
+// points that lie on the line between their neighbours (less than .5 px off) are left out
+const thinOut = (P) => { const keep = new Uint8Array(P.length), go = [[0, P.length - 1]]; keep[0] = keep[P.length - 1] = 1; while (go.length) { const [a, b] = go.pop(), dx = P[b][0] - P[a][0], dy = P[b][1] - P[a][1], l = Math.hypot(dx, dy); let w = 0, n = -1; for (let i = a + 1; i < b; i++) { const ex = P[i][0] - P[a][0], ey = P[i][1] - P[a][1], d = l > 0.5 ? Math.abs(ex * dy - ey * dx) / l : Math.hypot(ex, ey); if (d > w) { w = d; n = i; } } if (w > 5) { keep[n] = 1; go.push([a, n], [n, b]); } } return P.filter((_, i) => keep[i]); };
 const slim = (svg) => svg.replace(/<clipPath id="([^"]+)c">((?:<path d="[^"]*"\/>)+)<\/clipPath><defs><g id="\1">\2<\/g><\/defs>/g, (m, id, p) => `<defs><path id="${id}" d="${p.replace(/<path d="|"\/>/g, "")}"/></defs><clipPath id="${id}c"><use href="#${id}"/></clipPath>`).replace(/ d="(M[-\d. MLZ]+Z)"/g, (m, d) => ` d="${short(d)}"`);
 
 // a piece the depth sort draws a second time keeps its shape, but is defined only once: every id stays unique
@@ -35,6 +64,13 @@ const prune = (svg) => { let at = 0, o = ""; for (;;) { const i = svg.indexOf('<
 const once = (svg0) => { const svg = prune(svg0); const seen = new Set(), first = (m, id) => (seen.has(id) ? "" : (seen.add(id), m)); return svg.replace(/<defs><path id="([^"]+)" d="[^"]*"\/><\/defs>/g, first).replace(/<clipPath id="([^"]+)">.*?<\/clipPath>/g, first).replace(/<path id="([^"]+)" [^>]*\/>(?!<\/defs>)/g, (m, id) => (first(m, id) ? m : `<use href="#${id}"/>`)); };
 
 
+// no wrist turns more than WRIST deg from its forearm: the hand gives way toward the arm, the grip stays where it is
+const WRIST = 64;
+const soft = (f, a) => { const d = clamp(f[0] * a[0] + f[1] * a[1] + f[2] * a[2], -1, 1); if (Math.acos(d) / D2R <= WRIST + 0.5) return a; const side = sub(a, mul(f, d)), l = Math.hypot(...side) || 1; return unit(add(mul(f, Math.cos(WRIST * D2R)), mul(side, Math.sin(WRIST * D2R) / l))); };
+function easy(st, Q, r) {
+  let q = r; for (let i = 0; i < 4; i++) { reach(st, Q, q.p, q); const J = solved(st).J, f = unit(sub(J["wrist" + Q], J["elbow" + Q])), a = st.hands[Q].aim ?? f, n = soft(f, a); if (n === a) break; q = { ...q, aim: n }; }
+  return q;
+}
 // ---------- one person set up in the world. K = px per hh of the scene's camera
 function setUp(who, o, K, id, camY) {
   if (!MAKE[who]) throw new Error(`vardoger people: no "${who}" (have ${Object.keys(MAKE).join(", ")})`);
@@ -55,25 +91,26 @@ function setUp(who, o, K, id, camY) {
   const c0 = camera({ x: 0, y: 0, k: K, tilt: TILT }), zz = o.z ?? 0; st.pos = [0, 0, zz]; st._s = null; const h = c0.px(solved(st).J.head); const Y = camY ?? o.y - h[1]; st.pos = [(o.x - h[0]) / K, (Y - (o.y - h[1])) / K, zz]; st._s = null;   // feet stay near world y 0: the cloth of the base knows the floor there
   // the arms. his own side of a screen side
   const mine = (S) => ((cy >= -1e-6) === (S === "L") ? "R" : "L"), over = {}, long = who === "dad" && wear === "coat";
+  const rest = (Q, S, shd, H) => { const g = S === "L" ? -1 : 1, zt = (H?.z0 ?? 0.62) * z + zz, w = [shd[0] + g * (H?.out ?? 0.1) * z, 0, zt]; w[1] = (-(o.table + 0.2 * o.k - Y) / K) + zt * TILT + 0.1 * z; return within(st, Q, { p: w, aim: unit([-g * 0.8, -0.05, 0.55]), palm: [0, -1, 0.1], pose: "rest", swing: 34 }); };
   for (const S of ["L", "R"]) {
-    const Q = mine(S), sd = Q === "L" ? 1 : -1, H = o.hands?.[S] ?? (pose === "guard" ? { at: [o.x + (S === "L" ? -1 : 1) * 1.62 * o.k, o.y + 1.02 * o.k], z: -0.02, pose: "flat", palm: "away", aim: [S === "L" ? -1 : 1, -0.28, 0], pole: [S === "L" ? -0.3 : 0.3, 1, 0], over: false } : pose === "run" ? { at: [o.x + (S === "L" ? -1 : 1) * 0.92 * o.k, o.y + (1.18 - 0.34 * (kit.c ?? 0) * (S === "L" ? 1 : -1)) * o.k], z: 0.35 + 0.3 * (kit.c ?? 0) * (S === "L" ? 1 : -1), pose: "relax", aim: [S === "L" ? -0.35 : 0.35, -0.8, 0.5], pole: [S === "L" ? -1 : 1, 0.6, -0.2], over: false } : undefined), J = solved(st).J, shd = J["shoulder" + Q];
+    const Q = mine(S), sd = Q === "L" ? 1 : -1, H = o.hands?.[S] ?? (pose === "guard" ? { at: [o.x + (S === "L" ? -1 : 1) * 1.62 * o.k, o.y + 1.02 * o.k], z: -0.02, pose: "flat", palm: "away", aim: [S === "L" ? -1 : 1, -0.28, 0], pole: [S === "L" ? -0.3 : 0.3, 1, 0], over: false } : pose === "run" ? { at: [o.x + (S === "L" ? -1 : 1) * 0.78 * o.k, o.y + (1.24 - 0.3 * (kit.c ?? 0) * (S === "L" ? 1 : -1)) * o.k], z: 0.5 + 0.34 * (kit.c ?? 0) * (S === "L" ? 1 : -1), pose: "relax", aim: [S === "L" ? -0.2 : 0.2, -0.75, 0.6], pole: [S === "L" ? -0.7 : 0.7, 1, -0.5], over: false } : undefined), J = solved(st).J, shd = J["shoulder" + Q];
     if (!H?.at) {
-      if (o.table !== undefined) { const g = S === "L" ? -1 : 1, zt = (H?.z ?? 0.62) * z + zz, w = [shd[0] + g * (H?.out ?? 0.1) * z, 0, zt]; w[1] = (-(o.table + 0.2 * o.k - Y) / K) + zt * TILT + 0.1 * z; const r = within(st, Q, { p: w, aim: unit([-g * 0.8, -0.05, 0.55]), palm: [0, -1, 0.1], pose: "rest", swing: 34 }); reach(st, Q, r.p, r); over[Q] = true; }
+      if (o.table !== undefined) { const r = rest(Q, S, shd, H && { ...H, z0: H.z }); easy(st, Q, r); over[Q] = true; }
       else { const c = (kit.c ?? 0) * sd, rn = pose === "run"; hang(st, Q, { fwd: (0.08 + 0.46 * c) * z, bend: rn ? 2.4 : 0.5 + Math.abs(c) * 0.4 }); if (long) st.hands[Q] = { ...st.hands[Q], pose: "fist" }; }
       continue;
     }
     const zh = zz + (H.z ?? 0.75) * z, p0 = [H.at[0] / K, -((H.at[1] - Y) / K) + zh * TILT, zh], ps = POSE[H.pose ?? "relax"] ?? H.pose, v = sub(p0, shd), a = H.aim ? unit([H.aim[0], -H.aim[1], H.aim[2] ?? 0.12]) : unit(add(unit(v), [0, -0.05, 0.1])), r0 = { p: p0, aim: a, pose: ps, to: H.to, u: H.u, swing: H.swing ?? 32, ...(H.palm ? { palm: unit(Array.isArray(H.palm) ? H.palm : PALM[H.palm]) } : {}), ...(H.side ? { side: H.side } : {}) };
     if (H.pole) { const w = mv(Ry(-yaw), [H.pole[0], -H.pole[1], H.pole[2] ?? 0]); r0.pole = [w[0] * sd, w[1], w[2]]; }
     let r = within(st, Q, r0);
-    if (H.u01 !== undefined && H.u01 < 1) { const j = hang(st, Q, { bend: 0.5 }), w0 = solved(j).J["wrist" + Q], e = sm(0, 1, H.u01), hp = add(w0, mul(st.hands[Q].aim, 0.5 * P.handLen)); r = within(st, Q, { ...r, p: r.p.map((q, i) => lerp(hp[i], q, e) + (i === 2 ? 0.25 * z * Math.sin(Math.PI * e) : 0)), aim: unit(st.hands[Q].aim.map((q, i) => lerp(q, a[i], e) + (i === 2 ? 0.02 : 0))) }); }   // u01: the way from the hanging arm to the grip
-    reach(st, Q, r.p, r); if (long) st.hands[Q] = { ...st.hands[Q], pose: "fist", to: undefined }; st.wanted = { ...(st.wanted ?? {}), [Q]: p0 }; over[Q] = H.over !== false;
+    if (H.u01 !== undefined && H.u01 < 1) { const tb = o.table !== undefined ? rest(Q, S, shd) : null; if (tb) reach(st, Q, tb.p, tb); const w0 = tb ? null : solved(hang(st, Q, { bend: 0.5 })).J["wrist" + Q], e = sm(0, 1, H.u01), hp = tb ? tb.p : add(w0, mul(st.hands[Q].aim, 0.5 * P.handLen)); r = within(st, Q, { ...r, p: r.p.map((q, i) => lerp(hp[i], q, e) + (i === 2 ? 0.25 * z * Math.sin(Math.PI * e) : 0)), aim: unit(st.hands[Q].aim.map((q, i) => lerp(q, a[i], e) + (i === 2 ? 0.02 : 0))) }); }   // u01: the way from the hanging arm to the grip
+    easy(st, Q, r); if (long) st.hands[Q] = { ...st.hands[Q], pose: "fist", to: undefined }; st.wanted = { ...(st.wanted ?? {}), [Q]: p0 }; over[Q] = H.over !== false;
   }
   return { who, o, st, mine, over, z, lx, Y };
 }
 const faceOf = (who, o, t, seed, idle, still, wear) => { const f = { expr: o.expr ?? (still && who === "dad" ? "blank" : "calm"), look: o.look ?? [0, 0], talk: o.talk ?? 0, blink: Math.max(o.blink ?? 0, o.blink === undefined ? (still ? slowBlink(t) : idle > 0 ? blinkAt(t, seed) : 0) : 0), tear: o.tear, tearSide: o.tearSide, pale: o.pale ?? (who === "dad" && wear === "coat" ? 0.35 : 0), rim: o.rim ?? null, light: 1, still }; if (who === "dad") { f.snow = o.snow ?? (wear === "coat" ? 1 : wear === "past" ? 0.8 : 0); f.slack = o.slack ?? 0; } if (o.past) f.past = o.past; if (f.tear === undefined) delete f.tear; return f; };
 function points(u, cam, head) {
   const { st, mine } = u, J = solved(st).J, px = (p) => cam.px(p).slice(0, 2), at = { ...head, chest: px(J.chest) }, miss = {}, hl = st.P.handLen;
-  for (const S of ["L", "R"]) { const Q = mine(S), h = st.hands[Q], g = gripOf(h.pose, h), w = J["wrist" + Q], grip = sub(add(w, mul(h.aim, g[0] * hl)), mul(h.thumb, g[1] * hl)); at["hand" + S] = px(grip); for (const [n, j] of [["shoulder", "shoulder"], ["elbow", "elbow"], ["wrist", "wrist"], ["hip", "hip"], ["knee", "knee"], ["foot", "ball"]]) at[n + S] = px(J[j + Q]); if (st.wanted?.[Q]) { const a = px(st.wanted[Q]), b = at["hand" + S]; miss[S] = R1(Math.hypot(a[0] - b[0], a[1] - b[1])); } }
+  for (const S of ["L", "R"]) { const Q = mine(S), h = st.hands[Q], g = gripOf(h.pose, h), w = J["wrist" + Q], grip = sub(add(w, mul(h.aim, g[0] * hl)), mul(h.thumb, g[1] * hl)); at["hand" + S] = px(grip); { const f = unit(sub(w, J["elbow" + Q])); at["wristBend" + S] = Math.round(Math.acos(clamp(f[0] * h.aim[0] + f[1] * h.aim[1] + f[2] * h.aim[2], -1, 1)) / D2R); } for (const [n, j] of [["shoulder", "shoulder"], ["elbow", "elbow"], ["wrist", "wrist"], ["hip", "hip"], ["knee", "knee"], ["foot", "ball"]]) at[n + S] = px(J[j + Q]); if (st.wanted?.[Q]) { const a = px(st.wanted[Q]), b = at["hand" + S]; miss[S] = R1(Math.hypot(a[0] - b[0], a[1] - b[1])); } }
   return { at, miss };
 }
 const armsOnly = (P) => ({ ...P, draw(st, cam) { const r = P.draw(st, cam); return { ...r, lower: "", torso: "", headBack: "", hairMid: "", headFront: "" }; } });
@@ -98,7 +135,7 @@ function fromMove(name, L, t, m = {}) {
     const mk = (o) => { const P = MAKE[o.who]({ size: o.k / K, wear: o.wear, snow: o.snow, cuffs: 0 }); return P; }, f = MOVES[name]({ a: mk(a), b: mk(b), yaw: 0, ...m }).at(t), lx = a.light?.from ? Math.sign(a.light.from[0] - a.x) || 1 : 1, c0 = camera({ x: 0, y: 0, k: K, yaw: a.turn ?? 0, tilt: TILT }), h = c0.px(solved(f.people[0]).J.head), cam = camera({ x: a.x - h[0], y: a.y - h[1], k: K, yaw: a.turn ?? 0, tilt: TILT, lt: lx }), heads = [{}, {}];
     f.people.forEach((st, i) => { const o = L[i]; if (name === "hugKneel" && !i) for (const S of ["L", "R"]) { const h = st.hands[S]; if (h?.target) reach(st, S, add(h.target, [0, -0.1, 0]), { aim: h.aim, palm: h.palm, pose: h.pose, pole: [0.62, -0.95, -0.12] }); }   // his elbows hang, they do not stand out
       if (m.tuck && i) for (const S of ["L", "R"]) { const sd = S === "L" ? 1 : -1, q = o.k / K, W = (v) => mv(Ry(st.yaw), v), p = add(solved(st).J["shoulder" + S], W([-sd * 0.16 * q, -0.62 * q, 0.42 * q])); reach(st, S, p, { aim: W([-sd * 0.5, 0.6, 0.3]), palm: W([0, 0, 1]), pose: "chest", pole: [1, -0.5, -0.1] }); }   // seen from behind her: her arms lie between them
-      const fc = faceOf(o.who, o, o.t ?? 0, SEED[o.who], 1, false, o.wear); if (o.headYaw !== undefined) fc.yaw = o.headYaw; if (o.roll !== undefined) fc.roll = o.roll; if (o.pitch !== undefined) fc.pitch = o.pitch; st.face = { ...fc, light: lx }; st.swing = { ...(st.swing ?? {}), braid: true }; st.t = o.t ?? t; if (o.wear === "coat") for (const S of ["L", "R"]) st.hands[S] = { ...st.hands[S], pose: "fist", to: undefined }; caught(st, heads[i]); });
+      const fc = faceOf(o.who, o, o.t ?? 0, SEED[o.who], 1, false, o.wear); if (o.headYaw !== undefined) fc.yaw = o.headYaw; if (o.roll !== undefined) fc.roll = o.roll; if (o.pitch !== undefined) fc.pitch = o.pitch; st.face = { ...fc, light: lx }; st.swing = { ...(st.swing ?? {}), braid: true }; st.t = o.t ?? t; for (const S of ["L", "R"]) { const h = st.hands[S], J = solved(st).J; if (h?.aim) st.hands[S] = { ...h, aim: soft(unit(sub(J["wrist" + S], J["elbow" + S])), h.aim) }; } if (o.wear === "coat") for (const S of ["L", "R"]) st.hands[S] = { ...st.hands[S], pose: "fist", to: undefined }; caught(st, heads[i]); });
     let svg = scene(f.people, f.solids, cam).svg; svg = once(slim(svg)); if (a.rim) svg = rimmed(svg, a.rim, 0.02 * K * lx);
     return { back: "", front: svg, hands: "", svg, people: f.people.map((st, i) => ({ at: { ...heads[i], ...points({ st, mine: (S) => ((Math.cos((st.yaw + (a.turn ?? 0)) * D2R) >= 0) === (S === "L") ? "R" : "L") }, cam, heads[i]).at }, miss: {} })) };
   });
@@ -139,7 +176,7 @@ const polar = (p, ang, l) => [p[0] + Math.cos(ang * D2R) * l, p[1] + Math.sin(an
 
 // 8, 12, 34: Nils's finger pushes the nail into the wax. x, y = the place in the wax where the nail goes in
 export function nailHand(o = {}) {
-  const x = o.x ?? 560, y = o.y ?? 1180, k = o.k ?? 420, u = clamp(o.u ?? 0), t = o.t ?? 0, sh = clamp(o.shake ?? 0), ang = o.ang ?? 188, len = lerp(.4, .15, u) * k, jx = sh * (3.4 * Math.sin(t * 41) + 2 * Math.sin(t * 27 + 1)), jy = sh * (3 * Math.sin(t * 37 + 2)), S = .82 * k, away = (1 - clamp(o.near ?? 1)) * 1.2 * k;
+  const x = o.x ?? 560, y = o.y ?? 1180, k = o.k ?? 420, u = clamp(o.u ?? 0), t = o.t ?? 0, sh = clamp(o.shake ?? 0), ang = o.ang ?? 188, len = lerp(.4, .15, u) * k, jx = sh * (3.4 * Math.sin(t * 41) + 2 * Math.sin(t * 27 + 1)), jy = sh * (3 * Math.sin(t * 37 + 2)), S = .7 * k, away = (1 - clamp(o.near ?? 1)) * 1.2 * k;
   const back = polar([x, y], ang + 180, len), tip = [back[0] + jx, back[1] + jy], hang = ang + (o.tilt ?? 6), hd = hang * D2R, side = Math.cos(hd) < 0 ? -1 : 1, tp = [polar(tip, hang + 180, 1.06 * S + away)[0] - Math.sin(hd) * .26 * side * S * -1 * -1, polar(tip, hang + 180, 1.06 * S + away)[1] + Math.cos(hd) * .26 * side * S], H = pointHand(tp, hang, side, S, { lt: o.lt ?? -1 }), e = [tp[0] + 1000, tp[1] + (o.drop ?? 330)], sl = bigSleeve(tp, e, S * .8, o.kind ?? "linen", { lt: o.lt ?? -1, t });
   const n = [Math.cos(ang * D2R), Math.sin(ang * D2R)], q = (a, b) => [back[0] + n[0] * a - n[1] * b, back[1] + n[1] * a + n[0] * b], nw = .026 * k, nail = o.nail === false ? "" : `<path d="${curve([q(0, -nw), q(len, -nw * .55), q(len, nw * .55), q(0, nw)], true)}" fill="${M.nail}" stroke="${INK}" stroke-width="${R1(.018 * k)}" stroke-linejoin="round"/><path d="${curve([q(-.022 * k, -nw * 2.3), q(.022 * k, -nw * 2.1), q(.022 * k, nw * 2.1), q(-.022 * k, nw * 2.3)], true)}" fill="${M.nail}" stroke="${INK}" stroke-width="${R1(.018 * k)}" stroke-linejoin="round"/>` + brush([q(.05 * k, -nw * .3), q(len * .6, -nw * .2)], [nw * .5, nw * .2], M.nailL);
   logBig("nils.R", tp, e, H, S, "point"); return { back: nail, front: H.svg + sl.svg, svg: nail + H.svg + sl.svg, at: { nail: back, tip: H.tip, wax: [x, y], wrist: tp } };
@@ -191,7 +228,7 @@ const vp = (v, who, o) => { const [x, y, k] = VP.VIEWS[v].people[who]; return { 
 // 27: he kneels, she runs into his arms. u 0 = she comes, 1 = held tight. from: "front" (we see his face, her back) | "back" (we see his back and her face over his shoulder)
 export function hugTwo(o = {}) {
   const u = clamp(o.u ?? 1), a = { who: "dad", x: o.x ?? 560, y: o.y ?? 740, k: o.k ?? 200, wear: "coat", expr: "relief", light: o.light, rim: o.rim, t: o.t ?? 0, turn: (o.from === "back" ? 180 : 0) + (o.turn ?? (o.from === "back" ? 24 : -16)), ...(o.dad ?? {}) }, b = { who: "astrid", k: a.k * .84, expr: "relief", t: o.t ?? 0, ...(o.astrid ?? {}) };
-  return fromMove("hugKneel", [a, b], lerp(.35, 3.3, u) + (u >= 1 ? .5 * Math.sin((o.t ?? 0) * .9) : 0), { cheek: o.cheek ?? 1, tuck: o.from !== "back" });
+  return fromMove("hugKneel", [a, b], lerp(.35, 3.3, u) + sm(.75, 1, u) * .5 * Math.sin((o.t ?? 0) * .9), { cheek: o.cheek ?? 1, tuck: o.from !== "back" });
 }
 // 24: Mother in the corner, Nils sits on her arm (screen right) and holds on to her neck
 export function carryNils(o = {}) {
@@ -218,6 +255,6 @@ export function hugAll(o = {}) {
 }
 // 7: Mother kneels at Astrid's side and does up the cardigan. u 0..1 = from button to button
 export function buttoning(o = {}) {
-  const v = VP.VIEWS.WALL.people, u = clamp(o.u ?? .5), a = { who: "astrid", x: v.astrid[0] + 60, y: v.astrid[1] - 80, k: v.astrid[2] * .82, t: o.t ?? 0, yaw: -22, headYaw: -34, expr: "listen", look: [-.6, -.1], light: o.light, legs: false, ...(o.astrid ?? {}) }, m = { who: "mother", x: v.mother[0] - 60, y: v.mother[1] - 40, k: v.mother[2] * .86, t: o.t ?? 0, yaw: 52, headYaw: 46, expr: "smile", look: [.6, .5], pitch: 8, light: o.light, legs: false, z: -.15, ...(o.mother ?? {}) }, bx = a.x - .13 * a.k, by = a.y + lerp(1.42, 1.02, u) * a.k + .02 * a.k * Math.sin((o.t ?? 0) * 6);
-  return group([{ ...m, hands: { L: { at: [bx - .16 * a.k, by + .06 * a.k], z: .95, pose: "chin", aim: [1, -.15, .1], swing: 20 }, R: { at: [bx + .1 * a.k, by + .05 * a.k], z: 1.02, pose: "chin", aim: [.9, -.35, .1], swing: 30 }, ...(o.hands ?? {}) } }, a]);
+  const v = VP.VIEWS.WALL.people, u = clamp(o.u ?? .5), a = { who: "astrid", x: v.astrid[0] + 60, y: v.astrid[1] - 80, k: v.astrid[2] * .82, t: o.t ?? 0, yaw: -18, headYaw: -34, expr: "listen", look: [-.6, -.1], light: o.light, legs: false, ...(o.astrid ?? {}) }, m = { who: "mother", x: v.mother[0] - 60, y: v.mother[1] - 40, k: v.mother[2] * .86, t: o.t ?? 0, yaw: 52, headYaw: 46, expr: "smile", look: [.6, .5], pitch: 8, light: o.light, legs: false, z: .4, ...(o.mother ?? {}) }, bx = a.x - .13 * a.k, by = a.y + lerp(1.42, 1.02, u) * a.k + .02 * a.k * Math.sin((o.t ?? 0) * 6);
+  return group([{ ...m, hands: { L: { at: [bx - .17 * a.k, by + .1 * a.k], z: .52, pose: "chin", aim: [1, -.35, .05], pole: [.1, 1, 0] }, R: { at: [bx + .1 * a.k, by - .02 * a.k], z: .4, pose: "chin", aim: [.9, -.4, .05], pole: [.2, 1, .2] }, ...(o.hands ?? {}) } }, a]);
 }

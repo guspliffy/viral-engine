@@ -1,4 +1,5 @@
-// Proof sheets of K1 (the four people of He is already home). node tools/svg2d/lib/legend-vd-people-proof.mjs [heads | room | dads | poses | close | all] [outdir]      The poses here are good starting values for the shots.
+// Proof sheets of K1 (the four people of He is already home). node tools/svg2d/lib/legend-vd-people-proof.mjs [heads | room | dads | poses | poses2 | close | move | all] [outdir]      The poses here are good starting values for the shots.
+// It is also the proof board of the gates (TIMELINE, draw): node tools/svg2d/limbgate.mjs tools/svg2d/lib/legend-vd-people-proof.mjs --lib tools/svg2d/lib/legend-vd-people.mjs      and headcheck.mjs the same way.
 import { snap } from "../../../storyboards/series/legend/vardoger/tools/snap.mjs";
 import { readFileSync } from "node:fs";
 import * as VD from "./legend-vd-look.mjs";
@@ -7,7 +8,7 @@ import * as PP from "./legend-vd-people.mjs";
 import { dadHead, motherHead, astridHead, nilsHead } from "./folklore/cast/vd-heads.mjs";
 const { M, INK } = VD, V = VP.VIEWS, at = (view, who, dx = 0, dy = 0) => { const [x, y, k] = V[view].people[who]; return { x: x + dx, y: y + dy, k }; };
 const HEAD = { dad: dadHead, mother: motherHead, astrid: astridHead, nils: nilsHead }, start = (m, a, b) => { VD.resetIds(); PP.resetIds(); VD.mood(m, a, b); }, bg = (c = M.wall) => `<rect width="1080" height="1920" fill="${c}"/>`;
-const say = (n, p) => { for (const q of p.people ?? [p]) { const m = Object.entries(q.miss ?? {}).filter(([, v]) => v > 12); if (m.length) console.log(n, "MISS", JSON.stringify(m)); } return p; };
+const say = (n, p) => { for (const q of p.people ?? [p]) { const m = Object.entries(q.miss ?? {}).filter(([, v]) => v > 12); if (m.length && process.env.SAY) console.log(n, "MISS", JSON.stringify(m)); for (const S of ["L", "R"]) if (process.env.SAY && q.at?.["wristBend" + S] > 72) console.log(n, p.people?.indexOf(q) ?? "", S, "wrist", q.at["wristBend" + S]); } return p; };
 const box = (x, y, w, h, c) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}" stroke="${INK}" stroke-width="7"/>`, floor = (y) => box(-10, y, 1100, 1940 - y, M.floor), quad = (P, c) => `<path d="M${P.map((p) => p.join(" ")).join("L")}Z" fill="${c}" stroke="${INK}" stroke-width="7"/>`;
 const key = (f) => `<image href="data:image/jpeg;base64,${readFileSync(new URL(`../../../storyboards/series/legend/vardoger/design/ref/${f}.jpg`, import.meta.url)).toString("base64")}" width="1080" height="1920"/>`;
 const warm = (x, y) => ({ from: [x, y], col: VD.E.candlePool, a: 0.3 });
@@ -23,9 +24,9 @@ export const SHOTS = {
   },
   "3 pair"(t = 1) { start("uneasy"); const a = PP.person("astrid", { ...at("PAIR", "astrid"), t, yaw: -30, headYaw: -52, look: [-0.8, -0.1], expr: "doubt", table: 1500 }), d = PP.person("dad", { ...at("PAIR", "dad"), t, yaw: 20, headYaw: 30, look: [0.7, 0], table: 1500 }); return bg() + d.front + a.front + box(-10, 1500, 1100, 500, M.table) + d.hands + a.hands; },
   "4 seat"(t = 1) { start("uneasy"); const d = say("4", PP.person("dad", { ...at("DADSEAT", "dad"), t, table: 1500, light: { from: [540, 1420], col: VD.E.candlePool, a: 0.5 } })); return bg(M.wallD) + d.front + box(-10, 1500, 1100, 500, M.table) + d.hands; },
-  "25 mouth"(t = 1.2) { start("uneasy"); const d = say("25", PP.person("dad", { ...at("DADSEAT", "dad"), t, expr: { name: "cannotSpeak" }, look: [0.2, 0.3], yaw: -8, hands: { R: { at: [820, 1420], z: 1.5, pose: "relax", aim: [0.5, -0.2, 0.8] } } })); return bg(M.wallD) + d.svg; },
+  "25 mouth"(t = 1.2) { start("uneasy"); const d = say("25", PP.person("dad", { ...at("DADSEAT", "dad"), t, expr: { name: "cannotSpeak" }, look: [0.2, 0.3], yaw: -8, hands: { R: { at: [640, 1330], z: 0.72, pose: "chest", palm: "away", aim: [-1, -0.35, 0], pole: [1, 0.8, 0.1] } } })); return bg(M.wallD) + d.svg; },
   "7 buttons"(t = 1) { start("candle"); return bg() + say("7", PP.buttoning({ t, u: 0.7 })).svg; },
-  "8 nils"(t = 1) { start("candle"); const v = V.TOP, n = say("8", PP.person("nils", { ...at("TOP", "nils"), t, yaw: -18, headYaw: -26, look: [-0.7, 0.8], expr: "smile", table: v.tableBack, hands: { L: { at: [505, 1240], z: 1.0, pose: "pointUp", aim: [-1, 0.1, 0.1], swing: 40 } } })); return bg() + n.front + box(-10, v.tableBack, 1100, 800, M.table) + box(390, 1130, 80, 200, M.wax) + n.hands; },
+  "8 nils"(t = 1) { start("candle"); const v = V.TOP, n = say("8", PP.person("nils", { ...at("TOP", "nils"), t, yaw: -18, headYaw: -26, look: [-0.7, 0.8], expr: "smile", table: v.tableBack, hands: { L: { at: [440, 1225], z: 0.8, pose: "pointUp", aim: [-1, 0.12, 0.25], pole: [-0.5, 1, -0.4] } } })); return bg() + n.front + box(-10, v.tableBack, 1100, 800, M.table) + box(390, 1130, 80, 200, M.wax) + n.hands; },
   "9 home"(t = 1) { start("glad"); const k = PP.fitK("dad", 760, 1480) * 1.3, d = say("9", PP.person("dad", { x: 560, y: 700, k: 170, t, wear: "past", expr: "joy", hands: { L: { at: [250, 900], z: 0.7, pose: "relax", palm: "us", aim: [-0.8, -0.35, 0.4], swing: 40 }, R: { at: [870, 900], z: 0.7, pose: "relax", palm: "us", aim: [0.8, -0.35, 0.4], swing: 40 } } })); void k; return bg() + box(330, 430, 510, 1050, VD.E.snowLight) + floor(1480) + d.svg; },
   "16 lap"(t = 1) { start("uneasy"); return bg() + say("16", PP.armsRound({ t, u: 1, reach: 1 })).svg + box(-10, 1500, 1100, 500, M.table); },
   "15 lap .4"(t = 1) { start("uneasy"); return bg() + say("15", PP.lap({ t, u: 0.4, mother: false })).svg + box(-10, 1500, 1100, 500, M.table); },
@@ -43,7 +44,7 @@ export const SHOTS = {
   "32 up"(t = 1) { start("uneasy"); const a = PP.person("astrid", { ...at("WALL", "astrid"), t, yaw: 30, headYaw: 12, expr: { from: "smile", to: "understand", u: 1 }, legs: false }); return bg() + a.svg; },
   "32 slack"(t = 1) { start("uneasy"); return bg() + PP.person("dad", { ...at("WALL", "dad"), t, wear: "coat", expr: "smile", slack: 1, idle: 0.3, headYaw: -10, legs: false, light: { from: [200, 1400], col: VD.E.candlePool, a: 0.5 } }).svg; },
   "33 run"(t = 0.8) { start("black"); return bg(M.wallD) + PP.person("nils", { ...at("LEGS", "nils"), t, yaw: -8, pose: "run", step: 0.3, expr: "joy" }).svg + box(-10, 1560, 1100, 400, M.table); },
-  "34 push"(t = 1) { start("black"); const n = say("34", PP.person("nils", { ...at("REVEAL", "nils"), t, yaw: 24, headYaw: 20, expr: "smile", look: [0.3, 0.8], table: 1240, hands: { R: { at: [330, 1285], z: 0.95, pose: "pointUp", aim: [-0.9, 0.4, 0.2] } } })); return bg(M.wallD) + n.front + box(-10, 1240, 640, 500, M.table) + box(255, 1210, 50, 110, M.wax) + n.hands; },
+  "34 push"(t = 1) { start("black"); const n = say("34", PP.person("nils", { ...at("REVEAL", "nils"), t, yaw: 24, headYaw: 20, expr: "smile", look: [0.3, 0.8], table: 1240, hands: { R: { at: [330, 1262], z: 0.8, pose: "pointUp", aim: [-0.75, 0.75, 0.25], pole: [0.8, 0.5, 0] } } })); return bg(M.wallD) + n.front + box(-10, 1240, 640, 500, M.table) + box(255, 1210, 50, 110, M.wax) + n.hands; },
 };
 export const CLOSE = {
   "nail u0"() { start("candle"); return bg() + box(420, 1000, 170, 520, M.wax) + PP.nailHand({ x: 590, y: 1180, u: 0, t: 1 }).svg; }, "nail u1"() { start("candle"); return bg() + box(420, 1000, 170, 520, M.wax) + PP.nailHand({ x: 590, y: 1180, u: 1, t: 1, shake: 1 }).svg; },
@@ -51,6 +52,26 @@ export const CLOSE = {
   cloth() { start("candle"); const h = PP.clothHand({ t: 1 }); return bg(M.dark) + h.back + `<path d="M-20 -20H1100V860L760 730L640 700L520 740L-20 900Z" fill="${M.apron}" stroke="${INK}" stroke-width="8"/>` + h.front; },
   sleeves() { start("uneasy"); return bg() + box(-10, 640, 1100, 1300, M.table) + PP.sleeveHands({}).svg + `<ellipse cx="540" cy="1000" rx="230" ry="130" fill="${M.bowl}" stroke="${INK}" stroke-width="8"/>`; }, "arms .5"() { start("uneasy"); return bg() + PP.armsRound({ u: 0.5, reach: 0.3, t: 1 }).svg; },
 };
+// every pose that goes from one state to another, u 0..1 over the shot
+export const MOVE = {
+  "M7 buttoning"(u, t) { start("candle"); return bg() + PP.buttoning({ t, u }).svg; },
+  "M8 push"(u, t) { start("candle"); const v = V.TOP, n = PP.person("nils", { ...at("TOP", "nils"), t, yaw: -18, headYaw: -26, look: [-0.7, 0.8], expr: { from: "calm", to: "smile", u }, table: v.tableBack, hands: { L: { at: [440, 1225], z: 0.8, pose: "pointUp", aim: [-1, 0.12, 0.25], pole: [-0.5, 1, -0.4], u01: u } } }); return bg() + n.front + box(-10, v.tableBack, 1100, 800, M.table) + n.hands; },
+  "M8 nail"(u, t) { start("candle"); return bg() + box(420, 1000, 170, 520, M.wax) + PP.nailHand({ x: 590, y: 1180, u, t, shake: u, near: clamp01(u * 2) }).svg; },
+  "M15 lap"(u, t) { start("uneasy"); return bg() + PP.lap({ t, u: clamp01(u * 1.6), reach: clamp01(u * 2 - 1) }).svg + box(-10, 1500, 1100, 500, M.table); },
+  "M20 glide"(u, t) { start("door"); const k = 150; return bg() + floor(1500) + PP.person("dad", { x: 160 + PP.stepX("dad", k, "glide") * 0.985 * 2 * u, y: 760, k, t, yaw: 80, pose: "glide", step: 2 * u }).svg; },
+  "M23 turn"(u, t) { start("door"); const k = 152; return bg() + floor(1560) + PP.person("dad", { x: 540, y: 1560 - 4.95 * k, k, t, wear: "coat", yaw: 20 - 150 * u, headYaw: 30 - 160 * u, expr: "plead" }).svg; },
+  "M24 tiptoe"(u, t) { start("uneasy"); const [hx, hy] = V.GUARD.hook, k = 138; return bg() + floor(1470) + PP.person("astrid", { x: 318, y: 1470 - 4.02 * k, k, t, pose: "tiptoe", yaw: -60, headYaw: -64, pitch: -18, expr: "brave", hands: { L: { at: [hx + 30, hy + 30], z: 0.3, pose: "grip", aim: [-0.35, -1, 0.1], u01: u } } }).svg; },
+  "M26 key"(u, t) { start("door"); return bg(M.door) + box(360, 780, 360, 460, M.iron) + PP.keyHand({ turn: u, t }).svg; },
+  "M27 front"(u, t) { start("glad"); return bg() + floor(1480) + PP.hugTwo({ t, u }).svg; },
+  "M27 back"(u, t) { start("glad"); return bg() + floor(1480) + PP.hugTwo({ t, u, from: "back" }).svg; },
+  "M32 slack"(u, t) { start("uneasy"); return bg() + PP.person("dad", { ...at("WALL", "dad"), t, wear: "coat", expr: "smile", slack: u, legs: false }).svg; },
+  "M33 run"(u, t) { start("black"); return bg(M.wallD) + PP.person("nils", { ...at("LEGS", "nils"), t, yaw: -8, pose: "run", step: 2 * u, expr: "joy" }).svg; },
+  "M34 mother"(u, t) { start("uneasy"); return bg() + floor(1500) + PP.person("mother", { x: 540, y: 1500 - 4.73 * 160, k: 160, t, yaw: -30 + 90 * u, headYaw: -60 + 150 * u, expr: { from: "stare", to: "plead", u }, pose: "walk", step: u }).svg; },
+};
+const clamp01 = (v) => Math.max(0, Math.min(1, v));
+const LIST = [...Object.entries(SHOTS).map(([id, f]) => [id, 0.8, (u, t) => f(t)]), ...Object.entries(CLOSE).map(([id, f]) => [id, 0.3, () => f()]), ...Object.entries(MOVE).map(([id, f]) => [id, id.startsWith("M27") ? 3 : 1.5, f])];
+let T0 = 0; export const TIMELINE = LIST.map(([id, d]) => { const s = { id: id.replace(/ /g, "_"), at: T0, end: T0 + d }; T0 += d; return s; }), DUR = T0;
+export const draw = (time) => { const i = Math.max(0, TIMELINE.findIndex((s) => time < s.end - 1e-9)), s = TIMELINE[i] ?? TIMELINE.at(-1), t = time - s.at; return LIST[i][2](clamp01(t / (s.end - s.at - 0.1)), t); };
 if (process.argv[1]?.endsWith("legend-vd-people-proof.mjs")) {
   const what = process.argv[2] ?? "all", dir = process.argv[3] ?? "/mnt/project-files/videos/folklore-legend/vardoger/sheets", on = (n) => what === "all" || what === n, pick = (L) => L.map((n) => ({ svg: SHOTS[n](), label: n }));
   const face = (who, o) => { start("candle"); const h = HEAD[who]({ x: 540, y: 640, k: 620, t: 0.7, ...o }); return bg() + h.back + h.front; }, crop = [0, 0, 1080, 1330], cell = (who, o, l) => ({ svg: face(who, o), label: l ?? `${who} ${o.expr ?? ""} ${o.yaw ?? 0}` });
@@ -60,4 +81,5 @@ if (process.argv[1]?.endsWith("legend-vd-people-proof.mjs")) {
   if (on("poses")) await snap(pick(["7 buttons", "16 lap", "21 guard", "22 floor", "24 corner", "24 tiptoe", "27 front", "27 back", "28 all", "33 run", "3 pair", "4 seat"]), `${dir}/people-poses.jpg`, { w: 194, cols: 6 });
   if (on("poses2")) await snap(pick(["8 nils", "9 home", "15 lap .4", "20 glide", "21 near", "25 mouth", "26 back", "32 up", "32 slack", "34 push"]), `${dir}/people-poses-2.jpg`, { w: 230, cols: 5 });
   if (on("close")) await snap(Object.entries(CLOSE).map(([label, f]) => ({ svg: f(), label })), `${dir}/people-closeups.jpg`, { w: 280, cols: 4 });
+  if (on("move")) await snap(Object.entries(MOVE).flatMap(([label, f]) => [0, 0.2, 0.4, 0.6, 0.8, 1].map((u) => ({ svg: f(u, 1.5 * u), label: `${label} ${u}` }))), `${dir}/people-moves.jpg`, { w: 98, cols: 12 });
 }
