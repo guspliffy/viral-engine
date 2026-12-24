@@ -24,21 +24,21 @@ const rect = (y0, y1, col, a) => fill(`M-130 ${r0(y0)}H1210V${r0(y1)}H-130z`, co
 function sky(hy, t) {
   const [d, g] = grad([[0, mix(M.night, E.ink, 0.35)], [0.3, M.night], [0.62, M.night2], [0.86, mix(M.night2, M.teal, 0.7)], [1, M.teal]]); let s = d + rect(-130, hy + 40, g), a = "", b = "";
   for (let i = 0; i < 9; i++) { const w = 260 + 300 * hash(i + 2), x = -80 + 1240 * hash(i * 3.3) + Math.sin(t * 0.05 + i) * 20, y = hy * (0.06 + 0.8 * hash(i * 5.1)), h = 24 + 46 * hash(i * 2.7), p = [[x - w, y + h * 0.2], [x - w * 0.5, y - h * 0.5], [x - w * 0.1, y - h * (0.6 + 0.5 * hash(i))], [x + w * 0.4, y - h * 0.35], [x + w, y - h * 0.1], [x + w * 0.45, y + h * 0.4], [x, y + h * 0.7], [x - w * 0.5, y + h * 0.4]]; if (i % 2) a += P(p); else b += P(p); }
-  return s + fill(a, mix(M.night, E.ink, 0.5), 0.4) + fill(b, M.cloud, 0.28);
+  return s + fill(a, mix(M.night, E.ink, 0.5), 0.3) + fill(b, M.cloud, 0.2);
 }
 function farShore(hy, win, t) {
-  const [x, y] = win, Q = (p) => p.map(([a, b]) => [x + a, y + b]);
+  const [x, y] = win, Q = (p) => p.map(([a, b]) => [x + a * 0.8, y + 24 + (b - 28) * 0.8]);
   let s = fill(P([[-140, hy + 6], [-140, hy - 60], [40, hy - 78], [190, hy - 40], [330, hy - 52], [470, hy - 22], [620, hy - 34], [760, hy - 96], [840, hy - 128], [930, hy - 92], [1060, hy - 132], [1220, hy - 170], [1220, hy + 6]]), mix(M.hill, M.teal, 0.3));
   s += fill(L(Q([[-88, -6], [-64, -52], [-46, -86], [70, -96], [92, -60], [134, -10], [150, 4], [104, 6], [104, 78], [-62, 78], [-62, 4], [-96, 4]])), M.hillD) + line(L(Q([[-46, -86], [70, -96]]), false) + L(Q([[-20, -84], [-46, -10]]), false) + L(Q([[24, -90], [22, -8]]), false) + L(Q([[60, -90], [92, -8]]), false), mix(M.hill, M.teal, 0.35), 3, 0.7);
   const k = flick(t, 21); return s + fill(L(Q([[-14, 14], [15, 13], [16, 41], [-13, 42]])), M.lit) + fill(L(Q([[-10, 18], [11, 17], [11, 37], [-9, 38]])), M.litL, 0.75 * k) + line(L(Q([[1, 14], [1, 41]]), false) + L(Q([[-13, 27], [15, 27]]), false), M.hillD, 3.4);
 }
 // ---------------------------------------------------------------- fog: round hand-cut heaps in two tones, melting downwards. sp = px a second
 function fogBank(t, y, h, seed, col, a, sp = 10, big = 150) {
-  if (a < 0.02) return ""; const x0 = -260, sh = t * sp, i0 = Math.floor((x0 - sh) / big), nn = Math.ceil(1560 / big) + 1, p = [], yy = (i) => y - h * (0.25 + 0.75 * hash(seed + i * 3.7)) * (0.85 + 0.15 * Math.sin(t * 0.4 + i)); let q = "";
-  const pt = (i) => [i * big + sh + jit(seed + i, big * 0.28), yy(i)]; let [px, py] = pt(i0).map(r0); let d = `M${px} ${r0(y + h * 1.7)}V${py}`;
-  for (let i = i0 + 1; i <= i0 + nn; i++) { const [x, yb] = pt(i).map(r0), dx = x - px, dy = yb - py, r = r0(Math.hypot(dx, dy) * (0.54 + 0.12 * hash(seed + i * 1.9))); d += `a${r} ${r} 0 0 1 ${dx} ${dy}`; px = x; py = yb; }
-  d += `V${r0(y + h * 1.7)}z`; const id = NB.uid("f"), [g1, f1] = grad([[0, col, 0.55], [0.35, col, 0.75], [1, col, 0]]);
-  return g1 + `<g opacity="${r1(a * 10) / 10}"><g fill="${f1}"><path id="${id}" d="${d.replace(/ -/g, "-")}"/><use href="#${id}" transform="translate(46 ${r0(h * 0.32)})"/></g></g>`;
+  if (a < 0.02) return ""; const sh = t * sp, bump = (k, al, dy, bg) => {
+    const i0 = Math.floor((-300 - sh * k) / bg), nn = Math.ceil(1640 / bg) + 1, pt = (i) => [r0(i * bg + sh * k + jit(seed + i + dy, bg * 0.36)), r0(y + dy - h * k * (0.1 + 0.9 * Math.pow(hash(seed + i * 3.7 + dy), 1.4)) * (0.86 + 0.14 * Math.sin(t * 0.4 + i)))]; let [px, py] = pt(i0), d = `M${px} ${r0(y + h * 1.7)}V${py}`;
+    for (let i = i0 + 1; i <= i0 + nn; i++) { const [x, yb] = pt(i), dx = x - px, dy2 = yb - py, l = Math.hypot(dx, dy2); d += hash(seed + i * 2.2 + dy) > 0.3 ? `a${r0(l * 0.62)} ${r0(l * 0.5)} ${r0(jit(i, 20))} 0 1 ${dx} ${dy2}` : `q${r0(dx * 0.4)} ${r0(dy2 * 0.9 + 10)} ${dx} ${dy2}`; px = x; py = yb; }
+    const [g, f] = grad([[0, col, 0.18], [0.3, col, 0.62], [0.55, col, 0.7], [1, col, 0]]); return g + fill((d + `V${r0(y + h * 1.7)}z`).replace(/ -/g, "-"), f, al); };
+  return bump(1.25, a * 0.55, 0, big * 1.3) + bump(1, a * 0.75, 7, big) + bump(0.62, a * 0.8, 23, big * 0.66);
 }
 // long thin strips of mist lying on the water
 function wisps(t, y0, y1, nn, seed, col, a, sp = 14) {
@@ -55,7 +55,7 @@ function marks(t, o) {
 }
 function lake(t, hy, yb, o = {}) {
   const [d, g] = grad([[0, mix(M.teal, M.water, 0.42)], [0.12, mix(M.water, M.teal, 0.28)], [0.4, M.water], [1, M.waterD]]), nn = o.n ?? 1, q = o.q ?? 1;
-  return d + rect(hy, yb, g) + fill(marks(t, { y0: hy + 10, y1: yb, n: r0(64 * nn), seed: 3, len: [40, 150 * q], th: [3, 13 * q] }), mix(M.waterD, E.ink, 0.55), 0.92) + fill(marks(t + 5, { y0: hy + 5, y1: yb, n: r0(38 * nn), seed: 11, len: [30, 110 * q], th: [1.6, 5 * q] }), M.waterL, 0.62) + fill(marks(t + 9, { y0: hy + 4, y1: hy + 150, n: r0(18 * nn), seed: 17, len: [30, 90], th: [1.4, 3.4] }), M.fogL, 0.5);
+  return d + rect(hy, yb, g) + fill(marks(t, { y0: hy + 10, y1: yb, n: r0(110 * nn), seed: 3, pow: 1.9, len: [46, 170 * q], th: [3, 13 * q] }), mix(M.waterD, E.ink, 0.55), 0.92) + fill(marks(t + 5, { y0: hy + 5, y1: yb, n: r0(60 * nn), seed: 11, pow: 1.8, len: [30, 110 * q], th: [1.6, 5 * q] }), M.waterL, 0.62) + fill(marks(t + 9, { y0: hy + 4, y1: hy + 150, n: r0(26 * nn), seed: 17, len: [30, 90], th: [1.4, 3.4] }), M.fogL, 0.5);
 }
 // rings: round standing feet (o.t undefined) or thrown (start second)
 export function rings(t, list) {
@@ -89,8 +89,8 @@ function twigs(t, list, wind = 0.3, soft = false) {
   const st = ["", "", ""], bo = ["", "", ""]; let li = "";
   for (const [x, y0, len, sz, tone, sd] of list) {
     const m = Math.max(4, Math.round(len / 95)), at = (u) => { const lag = u * 1.5, gust = noise(t * 0.55 - u * 0.5 + x * 0.0013, sd * 0.1) - 0.35, a = wind * (0.16 + 0.34 * gust) * Math.pow(u, 1.25) + Math.sin(t * 1.25 + sd - lag) * 0.034 * (0.6 + wind) * Math.pow(u, 1.35) + jit(sd, 0.05) * Math.sin(u * 2.4); return [x + len * a, y0 + len * (u - 0.5 * a * a)]; };
-    st[tone] += P(Array.from({ length: m + 1 }, (_, i) => at(i / m)), false); const step = 25 * sz / len; let sg = 1, k = 0;
-    for (let u = 0.03; u < 1; u += step * (0.8 + 0.4 * hash(sd + k)), k++, sg = -sg) { const p = at(u), q = at(Math.min(1.02, u + 0.03)), an = Math.atan2(q[1] - p[1], q[0] - p[0]) - sg * (0.3 + 0.32 * hash(sd + k * 1.7)) * (1 - u * 0.35) + Math.sin(t * 2.1 + k * 0.8 + sd) * 0.05, l = sz * (36 + 20 * hash(sd + k * 2.3)) * (0.75 + 0.35 * Math.sin(Math.PI * Math.min(1, u + 0.15))), w = l * (0.15 + 0.05 * hash(sd + k)), c = Math.cos(an), s = Math.sin(an), bend = sg * l * 0.07;
+    st[tone] += P(Array.from({ length: m + 1 }, (_, i) => at(i / m)), false); const step = 28 * sz / len; let sg = 1, k = 0;
+    for (let u = 0.03; u < 1; u += step * (0.8 + 0.4 * hash(sd + k)), k++, sg = -sg) { const p = at(u), q = at(Math.min(1.02, u + 0.03)), an = Math.atan2(q[1] - p[1], q[0] - p[0]) - sg * (0.3 + 0.32 * hash(sd + k * 1.7)) * (1 - u * 0.35) + Math.sin(t * 2.1 + k * 0.8 + sd) * 0.05, l = sz * (42 + 22 * hash(sd + k * 2.3)) * (0.75 + 0.35 * Math.sin(Math.PI * Math.min(1, u + 0.15))), w = l * (0.15 + 0.05 * hash(sd + k)), c = Math.cos(an), s = Math.sin(an), bend = sg * l * 0.07;
       const x0 = r0(p[0]), y0r = r0(p[1]), tx = r0(c * l - s * bend), ty = r0(s * l + c * bend), ax = r0(c * l * 0.45 - s * w), ay = r0(s * l * 0.45 + c * w), bx = r0(c * l * 0.45 + s * w), by = r0(s * l * 0.45 - c * w);
       bo[tone] += `M${x0} ${y0r}q${ax} ${ay} ${tx} ${ty}q${bx - tx} ${by - ty} ${-tx} ${-ty}z`; if (tone === 0 && !soft && hash(sd + k * 3.1) > 0.25) li += `M${x0} ${y0r}q${sg > 0 ? bx : ax} ${sg > 0 ? by : ay} ${tx} ${ty}z`; }
   }
@@ -107,14 +107,14 @@ function shoreLeft(t, hy, wind) {          // the willow stands on it
   return fill(a, mix(M.bankD, M.fog, 0.1)) + cut(P([...top, [300, y + 142], [120, y + 150], [-140, y + 160]]), mix(M.bankD, M.bank, 0.45), 0, { in: fill(P([[-140, y + 40], [80, y + 34], [240, y + 66], [400, y + 112], [480, y + 160], [-140, y + 220]]), M.bankD, 0.85) + line(hat(-60, y + 14, 32, 5, 14, 22, 15, 6), M.bankL, 3.4, 0.5) }) + fill(b, mix(M.grass, M.bankD, 0.3));
 }
 function post(x, y, h, w, t) {             // a wooden landing post with a wound rope, one end hangs into the water
-  const c = [mix(M.plank, M.water, 0.5), mix(M.waterL, M.plank, 0.45), M.plankD], ry = y + h * 0.26; let rope = ""; for (let i = 0; i < 4; i++) rope += P([[x - w * 0.6, ry + i * w * 0.24], [x, ry + w * 0.14 + i * w * 0.24], [x + w * 0.6, ry - w * 0.05 + i * w * 0.24]], false); const sw = Math.sin(t * 0.9) * w * 0.12, tail = P([[x + w * 0.5, ry + w * 0.4], [x + w * 0.95 + sw, ry + h * 0.22], [x + w * 0.8 + sw * 2, ry + h * 0.44], [x + w * 1.05 + sw, y + h]], false), rc = mix(M.cordD, M.slip, 0.45);
+  const c = [mix(M.plank, M.water, 0.5), mix(M.waterL, M.plank, 0.45), M.plankD], ry = y + h * 0.26; let rope = ""; for (let i = 0; i < 4; i++) rope += P([[x - w * 0.6, ry + i * w * 0.24], [x, ry + w * 0.14 + i * w * 0.24], [x + w * 0.6, ry - w * 0.05 + i * w * 0.24]], false); const sw = Math.sin(t * 0.9) * w * 0.12, tail = P([[x + w * 0.5, ry + w * 0.4], [x + w * 0.95 + sw, ry + h * 0.22], [x + w * 0.8 + sw * 2, ry + h * 0.44], [x + w * 1.05 + sw, y + h]], false), rc = mix(M.woodL, M.fogL, 0.35);
   return plank(x, y + h, x + jit(3, 4), y, w, { c, seed: 6 }) + cut(P([[x - w * 0.52, y + 2], [x - w * 0.1, y - w * 0.2], [x + w * 0.5, y - 2], [x + w * 0.1, y + w * 0.18]]), c[1], 4) + line(tail, E.ink, w * 0.3) + line(tail, rc, w * 0.17) + line(rope, E.ink, w * 0.34) + line(rope, rc, w * 0.21) + line(rings0(x, y + h, w, t), M.waterL, 3, 0.8);
 }
 const rings0 = (x, y, w, t) => P([[x - w * 1.1, y - 2], [x - w * 0.4, y + w * 0.22], [x + w * 0.5, y + w * 0.2], [x + w * (1.4 + 0.1 * Math.sin(t)), y - 4]], false);
 // lantern light on the world: warm strokes on the water, a warm cut in the fog. Hand-cut, small; no veil
 function lampPool(t, L0, hy, yb, onWater = true) {
   if (!L0 || !(L0.a ?? 1)) return ""; const a = clamp(L0.a ?? 1) * flick(t, 4), { x, y, r } = L0, R = r * 3.1, yw = Math.max(hy + 40, y - r * 0.4);
-  return (onWater ? fill(marks(t * 1.2, { y0: yw, y1: Math.min(yb, y + r * 2.9), x0: x - R, x1: x + R, n: 34, seed: 23, pow: 1, len: [30, 92], th: [3, 9], keep: (mx, my) => Math.abs(mx - x) < R * (1 - 0.5 * Math.abs(my - y) / (r * 3)) }), M.waterW, 0.62 * a) : "") + NB.lightBlobs(x, y, [r * 3.3, r * 2.3], mix(M.waterW, E.coalRim, 0.5), [0.09 * a, 0.12 * a], 5, 0.8);
+  return (onWater ? fill(marks(t * 1.2, { y0: yw, y1: Math.min(yb, y + r * 2.9), x0: x - R, x1: x + R, n: 62, seed: 23, pow: 1, len: [34, 110], th: [3, 11], keep: (mx, my) => Math.abs(mx - x) < R * (1 - 0.5 * Math.abs(my - y) / (r * 3)) }), M.waterW, 0.62 * a) : "") + NB.lightBlobs(x, y, [r * 2.1], E.coalRim, [0.1 * a], 5, 0.85);
 }
 const veil = (col, a) => rect(-130, 2050, col, a);
 const wrap = (tr, s) => `<g transform="${tr}">${s}</g>`;
@@ -124,7 +124,7 @@ export function water(view = "WATER1", t = 0, o = {}) {
   const wind = o.wind ?? 0.3, fg = clamp(o.fog ?? 0.6), lamp = o.lamp, at = { lantern: V.lantern, horizon: V.horizon ?? 740, window: V.farWindow ? [V.farWindow.x, V.farWindow.y] : null, bankY: V.bank }; let back = "", mid = "", front = "", light = "";
   const F = (x, k = 1) => clamp(x * (0.35 + fg * 1.08) * k);
   // the one place: far -> near, up to the willow and its curtain
-  const place = (hy, win, p = {}) => { const oy = hy - 740; at.window = win; return sky(hy, t) + farShore(hy, win, t) + fogBank(t, hy - 16, 190, 3, M.fog, F(0.62), 7, 170) + fogBank(t, hy + 4, 95, 8, M.fogL, F(0.4), -9, 120) + lake(t, hy, 2050, p) + wisps(t, hy - 6, hy + 90, 6, 3, M.fogL, F(0.3), 12) +
+  const place = (hy, win, p = {}) => { const oy = hy - 740; at.window = win; return sky(hy, t) + farShore(hy, win, t) + fogBank(t, hy - 20, 270, 3, M.fog, F(0.7), 7, 170) + fogBank(t, hy + 2, 120, 8, M.fogL, F(0.55), -9, 130) + lake(t, hy, 2050, p) + wisps(t, hy - 6, hy + 90, 6, 3, M.fogL, F(0.3), 12) +
     wrap(`translate(0 ${oy})`, twigs(t, TW_BACK, wind * 0.8) + shoreLeft(t, 740, wind) + willow()) + fogBank(t, hy - 34, 74, 14, M.fog, F(0.5), 13, 110) + wisps(t, hy - 70, hy + 40, 5, 9, M.fogL, F(0.3), 17) + wrap(`translate(0 ${oy})`, twigs(t, [...TW_NEAR, ...(p.twigs ?? [])], wind)); };
   if (view === "WATER1") {
     back = place(740, [1010, 622], { n: 1.25 }) + post(74, 842, 232, 58, t) + lampPool(t, lamp, 740, 2050) + rings(t, o.rings); at.post = [74, 842];

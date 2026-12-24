@@ -91,7 +91,7 @@ export function lantern(o = {}) {
     return { svg, light: "", at: { hold: [x + r * 0.45, y - HT * 0.9 * r], c: [x, y], water: y + wy } };
   }
   const sw = o.swing ?? 0, hold = [x, y - HT * r], c = rot(x, y, hold[0], hold[1], sw);
-  return { svg: `<g transform="${sw ? `rotate(${r1(sw)} ${r1(hold[0])} ${r1(hold[1])}) ` : ""}translate(${r1(x)} ${r1(y)})">${bot}${ball}${handle}${top}</g>`, light: lit > 0.03 ? NB.lightBlobs(c[0], c[1], [r * 1.75 * k, r * 1.42 * k, r * 1.18 * k], HOT, [0.12 * lit, 0.15 * lit, 0.2 * lit], 7) : "", at: { hold, c } };
+  return { svg: `<g transform="${sw ? `rotate(${r1(sw)} ${r1(hold[0])} ${r1(hold[1])}) ` : ""}translate(${r1(x)} ${r1(y)})">${bot}${ball}${handle}${top}</g>`, light: lit > 0.03 ? NB.lightBlobs(c[0], c[1], [r * 1.6 * k, r * 1.28 * k], HOT, [0.12 * lit, 0.13 * lit], 7) : "", at: { hold, c } };
 }
 // ============================================================ the chime
 export function ringing(t, hits = [], wind = 0.3) {
@@ -128,5 +128,5 @@ export function lampHeld(o = {}) {
   const front = cut(G([[-0.8, -0.98], [0.46, -1.0], [0.52, 0.92], [-0.9, 0.9]]), c0, w * 0.7, { in: fill(D([[-0.62, -0.6], [-0.7, 0.2], [-0.5, 0.74], [0.02, 0.8], [0.32, 0.4], [0.26, -0.4], [-0.1, -0.78]]), mix(c0, cL, 0.65)) + (lit > 0.03 ? fill(D([[-0.36, 0.5], [-0.44, 0.1], [-0.24, -0.34 - 0.1 * k], [-0.02, 0.06], [-0.04, 0.48], [-0.2, 0.62]]), cL, lit) + fill(D([[-0.28, 0.5], [-0.3, 0.2], [-0.2, -0.08 - 0.12 * k], [-0.1, 0.18], [-0.12, 0.48]]), "#ffffff", 0.9 * lit) : "") }), sideP = cut(G([[0.46, -1.0], [0.92, -0.86], [0.98, 0.78], [0.52, 0.92]]), cD, w * 0.7, { in: fill(G([[0.46, -0.5], [0.72, -0.3], [0.7, 0.5], [0.5, 0.7]]), c0, 0.6) });
   const st = (a, b, c, d, q) => plank(a * r, b * r, c * r, d * r, q * r, { c: wd, ink: w * 0.8, g: 1 }), bow = D([[-0.66, -1.0], [-0.6, -1.5], [-0.3, -1.8], [0.1, -HT], [0.5, -1.74], [0.72, -1.42], [0.74, -0.92]], false);
   const svg = `<g transform="${sw ? `rotate(${r1(sw)} ${r1(x + 0.1 * r)} ${r1(y - HT * r)}) ` : ""}translate(${r1(x)} ${r1(y)})">${front}${sideP}${st(0.94, -0.95, 1.0, 0.95, 0.12)}${st(-0.82, -1.08, -0.92, 1.12, 0.15)}${st(0.47, -1.08, 0.53, 1.14, 0.15)}${st(-0.92, -0.98, 0.56, -1.0, 0.16)}${st(0.46, -1.0, 1.0, -0.85, 0.13)}${st(-0.88, -0.08, 0.5, -0.06, 0.06)}${st(-1.0, 0.92, 0.6, 0.95, 0.19)}${st(0.52, 0.95, 1.05, 0.8, 0.16)}${line(bow, E.ink, r * 0.15)}${line(bow, M.woodL, r * 0.07)}</g>`, hold = [x + 0.1 * r, y - HT * r], c = rot(x, y, hold[0], hold[1], sw);
-  return { svg, light: lit > 0.03 ? NB.lightBlobs(c[0], c[1], [r * 2.6 * k, r * 1.95 * k, r * 1.45 * k], HOT, [0.12 * lit, 0.15 * lit, 0.2 * lit], 11) : "", at: { hold, c } };
+  return { svg, light: lit > 0.03 ? NB.lightBlobs(c[0], c[1], [r * 2.3 * k, r * 1.7 * k], HOT, [0.12 * lit, 0.13 * lit], 11) : "", at: { hold, c } };
 }
