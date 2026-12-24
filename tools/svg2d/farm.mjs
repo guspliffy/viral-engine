@@ -14,7 +14,7 @@ import { pathToFileURL } from "node:url";
 import { execFileSync } from "node:child_process";
 import { writeFileSync, mkdtempSync, cpSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { gate as limbGate } from "./limbgate.mjs";
+import { gate as limbGate, codeTree, readPass, writePass } from "./limbgate.mjs";
 import { longHolds } from "./openinghold.mjs";
 
 const a = process.argv.slice(2), o = { n: 20, extra: [], name: "", dry: false, scale: null, preview: false };
@@ -30,7 +30,9 @@ if (!board || !o.name) { console.error("usage: farm.mjs <board.mjs> --name <vide
 // limb gate (4 Dec 2026, Tokoloshe): no farm job while an arm / hand / leg / foot finding is untriaged or "real" (limbgate.mjs);
 // --force "<why>" pushes anyway and prints the reason
 if (!o.dry) {
-  const lg = await limbGate(board); console.log(lg.text);
+  // a PASS on exactly these files is not run twice (limbgate.mjs codeTree); --extra files are outside git's view, so then it always runs, and measures anew
+  const key = o.extra.length ? null : codeTree(), old = readPass(board, key), lg = old ? { pass: true, text: `${old}\nfarm: same files as that PASS, the gate is not run again` } : await limbGate(board, { fresh: o.extra.length > 0 }); console.log(lg.text);
+  if (!old && lg.pass) writePass(board, key, lg.text);
   if (!lg.pass && !o.force) { console.error("farm: STOP, limb gate FAIL (list above). Triage or fix, or add --force \"<why>\"."); process.exit(1); }
   if (!lg.pass) console.log(`farm: --force "${o.force}" over the limb gate`);
 }

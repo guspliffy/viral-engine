@@ -16,11 +16,12 @@
 // the findings are kept in out/.limbgate/ under a fingerprint of every source file the board can reach (tools/svg2d + the board's
 // folder), so a second run on the same code only reads the triage file again; one changed letter measures anew. --fresh measures anyway.
 // render.mjs (full render) and farm.mjs call gate() and stop on FAIL (--force "<why>" over it).
-import { resolve, dirname } from "node:path";
-import { createRequire } from "node:module";
+import { resolve, dirname, basename, join } from "node:path";
+import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { armcheck } from "./armcheck.mjs";
 import { handcheck } from "./handcheck.mjs";
@@ -78,6 +79,25 @@ export async function look(board, cells, out, { w = 236, cols = 5, rows = 2 } = 
   await b.close(); return files;
 }
 
+// One verdict per state of the code (Count the brothers, 24 Dec 2026): the gate had just passed (8 min 40 with its look sheets) and the
+// farm ran all of it once more on the same files. A PASS leaves a stamp in out/ with the git tree of tools/ + storyboards/ + assets/ as
+// they lie on the disk, committed or not; farm.mjs skips the second run only when that tree is still the same.
+export const stampFile = (board) => resolve("out", "gates", `limb-${basename(board, ".mjs")}-${createHash("sha1").update(resolve(board)).digest("hex").slice(0, 8)}.json`);
+export function codeTree(dir = process.cwd()) {   // null = git can't say: then nothing is skipped
+  const tmp = mkdtempSync(join(tmpdir(), "gate-")), env = { ...process.env, GIT_INDEX_FILE: join(tmp, "index") };
+  const git = (...args) => execFileSync("git", args, { cwd: dir, env, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  try {
+    const root = git("rev-parse", "--show-toplevel"), at = ["tools", "storyboards", "assets"].filter((d) => existsSync(join(root, d)));
+    if (!at.length) return null;
+    copyFileSync(resolve(dir, execFileSync("git", ["rev-parse", "--git-path", "index"], { cwd: dir, encoding: "utf8" }).trim()), env.GIT_INDEX_FILE);   // a copy of the real index: git then reads only files that changed
+    execFileSync("git", ["add", "-A", "--", ...at], { cwd: root, env, stdio: "ignore" });
+    return git("write-tree");
+  } catch { return null; } finally { rmSync(tmp, { recursive: true, force: true }); }
+}
+export const passKey = (tree, { libs = [], warns = null } = {}) => tree && !libs.length && !warns ? tree : null;   // only the plain run counts, the one the farm does
+export function writePass(board, key, text) { if (!key) return; const f = stampFile(board); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, JSON.stringify({ key, text: text.split("\n")[0] }) + "\n"); }
+export function readPass(board, key) { try { const s = JSON.parse(readFileSync(stampFile(board), "utf8")); return key && s.key === key ? s.text : null; } catch { return null; } }
+
 // the fingerprint: name + content of every code and data file under tools/svg2d and the board's own folder, + the extra libs.
 // The triage file is not in it: it changes no measurement. Nor are the small boards slicecheck.mjs puts there for a
 // moment: a builder beside us may take his away while we read.
@@ -127,8 +147,9 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   for (let i = 0; i < a.length; i++) { if (a[i] === "--lib") o.lib.push(a[++i]); else if (a[i] === "--warns") o.warns = a[++i]; else if (a[i] === "--look") o.look = a[++i]; else if (a[i] === "--fresh") o.fresh = true;
     else if (a[i].startsWith("--")) { console.error(`limbgate: unknown option ${a[i]} (this gate always checks the whole film; for a few shots: node tools/svg2d/slicecheck.mjs <board.mjs> --shots 3,4)`); process.exit(2); } else pos.push(a[i]); }
   if (!pos[0]) { console.log("usage: limbgate.mjs <board.mjs> [--lib <lib.mjs> ...] [--warns <file>] [--look <out prefix>] [--fresh]"); process.exit(2); }
-  const r = await gate(pos[0], { libs: o.lib, warns: o.warns, fresh: o.fresh });
+  const key = passKey(codeTree(), { libs: o.lib, warns: o.warns }), r = await gate(pos[0], { libs: o.lib, warns: o.warns, fresh: o.fresh });
   console.log(r.text);
+  if (r.pass) writePass(pos[0], key, r.text);   // key read BEFORE the run: a file changed meanwhile makes it useless
   if (o.look) { const f = await look(pos[0], lookCells(r.intended), o.look); console.log(f.length ? `limbgate: ${f.length} sheet(s) to read: ${f.join(" ")}` : "limbgate: no intended finding to look at"); }
   process.exit(r.pass ? 0 : 1);
 }
