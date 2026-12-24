@@ -21,6 +21,7 @@ const line = (a) => (a < 60 ? lerp(-0.235, -0.225, a / 60) : a < 95 ? lerp(-0.22
 export function oldCap(c) {
   const { k, lw, S, T, small, tiny, yaw, lag, cy, sy } = c, H = capShape(c, line, 0.05, { edge: 0.1, off: 0.045 }), cl = M.headc, d = M.headcD; let hairS = "";
   // grey hair under the cloth: temples, nape
+  for (const g of [-1, 1]) for (let i = 0; i < (small ? 3 : 7); i++) { const a = lerp(62, 86, i / (small ? 2 : 6)), q = S(g * a, -0.15); if (q.f < 0) continue; hairS += taper([S(g * a, -0.2, 0.02), S(g * (a + 1), -0.07, 0.035), S(g * (a - 2 + (i % 3) * 2), 0.02 + 0.03 * (i % 3), 0.02)].map((p) => p.slice(0, 2)), lw * (small ? 2.4 : 4.4), M.ink); }
   for (const g of [-1, 1]) for (let i = 0; i < (small ? 3 : 7); i++) { const a = lerp(62, 86, i / (small ? 2 : 6)), q = S(g * a, -0.15); if (q.f < 0) continue; hairS += taper([S(g * a, -0.2, 0.02), S(g * (a + 1), -0.07, 0.035), S(g * (a - 2 + (i % 3) * 2), 0.02 + 0.03 * (i % 3), 0.02)].map((p) => p.slice(0, 2)), lw * (small ? 1.6 : 2.6), i % 2 ? M.hairO : M.hairOS); }
   for (let i = 0; i < 9; i++) { const a = lerp(118, 242, i / 8), q = S(a, 0.12); if (q.f > 0.05) hairS += taper([S(a, 0.02, 0.02), S(a, 0.16, 0.02), S(a + (i % 3 - 1) * 4, 0.25 + 0.03 * (i % 2), 0)].map((p) => p.slice(0, 2)), lw * 2.8, i % 2 ? M.hairO : M.hairOS); }
   // the cloth: a band across the forehead, folds that run to the knot behind the left ear

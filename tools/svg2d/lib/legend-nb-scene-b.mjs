@@ -47,13 +47,13 @@ export function handface(s) {   // up 0..1 = his open hand is in front of his fa
 // ---------------------------------------------------------------- 9
 // behind the hand the skin is not an old man's any more: pale, wet, stretched; two flat tones with hand-cut edges, two hollows where eyes were
 function waxed(h, k, cx, y0, y1, t) {
-  if (y1 - y0 < 12) return ""; const id = NB.uid("wx"), W = SK.toneOf("wax"), e = (a, i) => a * k * Math.sin(i * 2.1 + 0.7), low = (d, n = 9) => Array.from({ length: n }, (_, i) => { const v = i / (n - 1); return [cx + lerp(0.36, -0.36, v) * k, y1 - d * k + e(0.012, i) + 0.02 * k * (i % 2)]; }), sh = (m, d) => NB.smoothPath([[cx - (0.36 - m) * k, y0 + 0.02 * k], [cx - 0.2 * k, y0 - (0.012 - m * 0.3) * k], [cx + 0.2 * k, y0 - (0.012 - m * 0.3) * k], [cx + (0.36 - m) * k, y0 + 0.02 * k], ...low(d)], true, 0.5), hol = (x, y) => { const f = (u, v) => [x + u * k, y + v * k]; return y1 > y + 0.05 * k ? `<path d="${NB.smoothPath([f(-0.085, 0), f(-0.04, -0.04), f(0.03, -0.042), f(0.085, 0.002), f(0.05, 0.045), f(-0.03, 0.05)], true, 0.6)}" fill="${W.D}" opacity=".34"/>` : ""; };
+  if (y1 - y0 < 12) return ""; const id = NB.uid("wx"), W = SK.toneOf("wax"), e = (a, i) => a * k * Math.sin(i * 2.1 + 0.7), low = (d, n = 9) => Array.from({ length: n }, (_, i) => { const v = i / (n - 1); return [cx + lerp(0.36, -0.36, v) * k, y1 - d * k + e(0.012, i) + 0.02 * k * (i % 2)]; }), sh = (m, d) => NB.smoothPath([[cx - (0.36 - m) * k, y0 + 0.02 * k], [cx - 0.2 * k, y0 - (0.012 - m * 0.3) * k], [cx + 0.2 * k, y0 - (0.012 - m * 0.3) * k], [cx + (0.36 - m) * k, y0 + 0.02 * k], ...low(d)], true, 0.5), hol = (x, y, m) => { const f = (u, v) => [x + u * m * k, y + v * k]; return y1 > y + 0.05 * k ? `<path d="${NB.smoothPath([f(-0.12, 0.02), f(-0.085, -0.045), f(-0.01, -0.07), f(0.075, -0.05), f(0.1, 0.0), f(0.05, -0.016), f(-0.02, -0.022), f(-0.075, -0.004)], true, 0.6)}${NB.smoothPath([f(-0.07, 0.05), f(0.0, 0.034), f(0.07, 0.046), f(0.01, 0.062)], true, 0.6)}" fill="${W.D}" opacity=".3"/>` : ""; };
   const eL = h.at.eyeL, eR = h.at.eyeR, X = (p) => p.x ?? p[0], Y = (p) => p.y ?? p[1], b1 = Math.min(y1 - 0.03 * k, y0 + 0.46 * k), hi = (x, w, a, l) => (b1 > y0 + 0.09 * k ? `<path d="${NB.smoothPath([[x, y0 + 0.05 * k], [x + w * k, y0 + 0.1 * k], [x + w * 0.8 * k, lerp(y0 + 0.06 * k, b1, l)], [x - w * 0.2 * k, lerp(y0 + 0.06 * k, b1, l * 0.8)], [x - w * 0.5 * k, y0 + 0.12 * k]], true, 0.6)}" fill="#ffffff" opacity="${a}"/>` : "");
-  return `<clipPath id="${id}"><path d="${h.faceD}"/></clipPath><g clip-path="url(#${id})"><path d="${sh(0, 0)}" fill="${mix(W.B, M.oskin, 0.25)}" opacity=".62"/><path d="${sh(0.05, 0.03)}" fill="${W.L}" opacity=".5"/>${hol(X(eL), Y(eL))}${hol(X(eR), Y(eR))}${hi(cx - 0.16 * k, 0.03, 0.75, 0.7)}${hi(cx - 0.09 * k, 0.012, 0.6, 0.45)}${hi(cx + 0.2 * k, 0.01, 0.4, 0.8)}</g>`;
+  return `<clipPath id="${id}"><path d="${h.faceD}"/></clipPath><g clip-path="url(#${id})"><path d="${sh(0, 0)}" fill="${mix(W.B, M.oskin, 0.25)}" opacity=".62"/><path d="${sh(0.05, 0.03)}" fill="${W.L}" opacity=".5"/>${hol(X(eL), Y(eL), 1)}${hol(X(eR), Y(eR), -1)}${hi(cx - 0.16 * k, 0.03, 0.75, 0.7)}${hi(cx - 0.09 * k, 0.012, 0.6, 0.45)}${hi(cx + 0.2 * k, 0.01, 0.4, 0.8)}</g>`;
 }
 export function wipe(s) {
   const { t, u = -1, run = 0 } = s, V = NP.VIEWS.WIPE.heads.old, st = ST.stall("WIPE", t, { lamp: 1 }), b = act("old", "WIPE", t, { head: false, rim: LAMP });
-  const h = oldHead({ ...V, y: V.y + 2 * Math.sin(t * 1.4), expr: "warm", t, talk: s.talk ?? 0, blink: 0, rim: { ...LAMP, side: 1 } }), cx = 540, tp = V.y - 0.23 * V.k, ln = u < 0 ? tp : V.y - V.k / 2 + V.k * lerp(0.16, 1.02, ss(u)), w = SK.wipeFace({ front: h.front + (u > 0 ? waxed(h, V.k, cx, tp, ln, t) : ""), feat: h.feat, at: h.at, k: V.k, u: Math.max(0, u), run, t, pal: "oskin" });
+  const h = oldHead({ ...V, y: V.y + 2 * Math.sin(t * 1.4), expr: "warm", t, talk: s.talk ?? 0, blink: 0, rim: { ...LAMP, side: 1 } }), cx = 540, tp = V.y - 0.196 * V.k, ln = u < 0 ? tp : V.y - V.k / 2 + V.k * lerp(0.16, 1.02, ss(u)), w = SK.wipeFace({ front: h.front + (u > 0 ? waxed(h, V.k, cx, tp, ln, t) : ""), feat: h.feat, at: h.at, k: V.k, u: Math.max(0, u), run, t, pal: "oskin" });
   const o = s.off ?? 0, hd = s.hand ? NG.whiteHand({ x: w.hand[0] + (s.hx ?? 0), y: w.hand[1] + (s.hy ?? 0), k: V.k, size: V.k * 0.78, ang: -68 + (s.ha ?? 0), pose: "wipe", side: 1, t, ink: 0.9 * clamp(u * 1.6 - 0.2) }) : null, W = hd?.wrist;
   const el = W && [W[0] + 330, W[1] + 250], arm = W ? GB.boneArm([[1330, W[1] + 760], [1290, W[1] + 520], el, [lerp(el[0], W[0], 0.55), lerp(el[1], W[1], 0.5)], W], 92, hd.w * 0.4, { elbow: 0.4, tendons: 4, seed: 9, owner: "old.L", headH: V.k }).svg : "";
   return cam(s, st.back + (st.mid ?? "") + b.back + h.back + (u >= 0 ? w.face : h.front + h.feat) + b.front + arm + (hd?.svg ?? "") + st.front + st.light);
@@ -79,7 +79,7 @@ export function lips(s) {
 function feet(t, y0 = 1486, a = 0.94) { const id = NB.uid("fg"), c = mix(M.fog, M.lane, 0.62); let s = `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity="0"/><stop offset=".42" stop-color="${c}" stop-opacity="${a}"/><stop offset=".7" stop-color="${c}" stop-opacity="${a}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient><rect x="-130" y="${y0 - 130}" width="1340" height="380" fill="url(#${id})"/>`; for (let i = 0; i < 9; i++) { const y = y0 - 34 + i * 19, x = 100 + ((i * 397) % 900) + 26 * Math.sin(t * 0.7 + i * 1.7), w = 300 + 90 * ((i * 5) % 4), h = 14 + 5 * (i % 3); s += `<path d="${NB.smoothPath([[x - w, y], [x - w * 0.55, y - h * 0.8], [x - w * 0.1, y - h * 0.5], [x + w * 0.3, y - h], [x + w * 0.8, y - h * 0.35], [x + w, y + 4], [x + w * 0.4, y + h * 0.7], [x - w * 0.3, y + h * 0.5]], true, 0.6)}" fill="${mix(M.fog, M.lane, 0.5 - 0.03 * i)}" opacity="${0.3 + 0.04 * i}"/>`; } return s; }
 export function legs(s) {
   const { t } = s, st = ST.stall("LEGS", t, { lamp: 0, broken: 0.6, roof: 1 }), g = NG.ghost("legs", { t, shut: s.shut ?? 0 }), man = act("shiro", "LEGS", t, { rim: { ...MOON, side: 1 }, ...s.shiro });
-  return cam(s, st.back + g.back + (st.mid ?? "") + feet(t) + g.hand + man.back + man.front + st.front + st.light);
+  return cam(s, st.back + g.back + (st.mid ?? "") + feet(t) + st.front + g.hand + man.back + man.front + st.light);
 }
 // ---------------------------------------------------------------- 14
 export function chime(s) {
@@ -90,6 +90,7 @@ export function chime(s) {
 
 // ================================================================ the motion
 const push = (x, t, a, px, d = [0, 0], rot = 0) => { const u = ss((t - x.t0) / (x.t1 - x.t0)) * 0.5 + 0.5 * clamp((t - x.t0) / (x.t1 - x.t0)); return { z: 1 + a * u, px, d, rot: rot * u }; };
+const even = (v) => lerp(v, 0.5 - Math.sin(Math.asin(1 - 2 * v) / 3), 0.6);   // the wipe is slow and EVEN: takes most of the ease out of wipeFace
 const shake = (t, f, a) => a * (Math.sin(t * f) + 0.6 * Math.sin(t * f * 1.73 + 1));
 const NK = (t, x) => { const a = x.T["7"], b = x.T["8b"] ?? a + 6.3, u = clamp((t - a) / (b - a)); return { z: 1 + 0.05 * u, px: [600, 900] }; };   // one camera through 7 and 8a
 const D = {
@@ -98,12 +99,12 @@ const D = {
   "7": (t, x) => { const c = x.cues, u = (t - c.neckGo) / (c.neckDone - c.neckGo), v = clamp(u + 0.022 * Math.sin(u * 4 * 2 * Math.PI) * (u > 0 && u < 1 ? 1 : 0)); return neck({ t: t - x.t0, u: lerp(v, ss(v), 0.55), shiro: { talk: x.talk("L07", t), T: { see: 0.15 } }, ring: [[c.neckGo - x.t0 + 1.0, 0.55], [c.neckGo - x.t0 + 1.7, 0.35]], ...NK(t, x) }); },
   "8a": (t, x) => { const o = x.T["7"]; return neck({ t: t - o, u: 1, talk: x.talk("L08", t), shiro: { T: { see: 0.15, stop: x.LINE.L08.at + 0.25 - o } }, ring: [[x.cues.neckGo - o + 1.0, 0.55], [x.cues.neckGo - o + 1.7, 0.35]], ...NK(t, x) }); },
   "8b": (t, x) => {
-    const q = t - x.t0, w = x.word("L09", 3) ?? x.t0 + 1, u = seg(w - 0.45, w + 0.1, t), h = [508 + shake(t, 17, 2.2) * u, 1082 + 8 * Math.sin(q * 2.1) - 12 * seg(w + 0.4, x.t1, t)];
+    const q = t - x.t0, w = x.word("L09", 3) ?? x.t0 + 1, u = seg(w - 0.45, w + 0.1, t), h = [508 + shake(t, 17, 2.2) * u, 1060 + 8 * Math.sin(q * 2.1) - 12 * seg(w + 0.4, x.t1, t)];
     return handface({ t: q, neckU: ss((q - 0.2) / (x.t1 - x.t0)), shiro: { talk: x.talk("L09", t), grips: { R: h }, reachU: u, T: { up: 0 }, look: [0.02, 0.05] }, ...push(x, t, 0.05, [540, 900]) });
   },
   "9": (t, x) => {   // still kind -> the hand -> 1.1 s, forehead to chin -> the ink runs on -> hold
-    const w = x.cues.wipe, u = (t - w) / 1.1, inn = 1 - ss((t - w + 0.66) / 0.62), off = ss((u - 0.985) / 0.3);
-    return wipe({ t: t - x.t0, u: t < w ? -1 : clamp(u), run: clamp((t - w - 0.95) / 2), hand: t > w - 0.66 && off < 1, hx: 620 * inn + 180 * off, hy: 260 * inn + 720 * off, ha: 14 * inn + 10 * off, talk: x.talk("L10", t), z: 1 + 0.03 * clamp((t - x.t0) / (x.t1 - x.t0)) + 0.17 * seg(w + 0.9, x.t1 + 0.3, t), px: [540, 890] });
+    const w = x.cues.wipe, u = (t - w) / 1.1, inn = 1 - ss((t - w + 0.66) / 0.62), off = ss((u - 0.97) / 0.46);
+    return wipe({ t: t - x.t0, u: t < w ? -1 : even(clamp(u)), run: clamp((t - w - 0.95) / 2), hand: t > w - 0.66 && off < 1, hx: 620 * inn + 180 * off, hy: 260 * inn + 720 * off, ha: 14 * inn + 10 * off, talk: x.talk("L10", t), z: 1 + 0.03 * clamp((t - x.t0) / (x.t1 - x.t0)) + 0.17 * seg(w + 0.9, x.t1 + 0.3, t), px: [540, 890] });
   },
   "10": (t, x) => {   // three stops (x.cues.stops = the second it STANDS), a wait after each; the roof breaks over its back; the neck last
     const [a, b, c] = x.cues.stops, s1 = out((t - x.t0 - 0.05) / (a - x.t0 - 0.05)), s2 = seg(b - 0.42, b, t), s3 = clamp((t - c + 0.42) / 0.46) ** 2.1, s4 = clamp((t - c - 0.24) / 0.95), sh = t > c - 0.02 ? 5 * Math.exp(-(t - c) * 7) : 0, bump = t > b - 0.05 ? 3 * Math.exp(-(t - b) * 9) : 0;
@@ -112,8 +113,8 @@ const D = {
   "11": (t, x) => {   // the first frame IS the painting; the head sinks the last bit, the hand comes up to his face and waits; three mouths say yes
     const c = x.cues, q = t - x.t0, near = seg(c.hand - 0.15, c.hand + 0.75, t) + 0.22 * seg(c.whisper[0] - 0.2, x.t1, t), wh = c.whisper.map((w) => Math.sin(Math.PI * clamp((t - w + 0.03) / 0.33)));
     const v = clamp((q - 0.5) / 3.4), st = v + 0.03 * Math.sin(v * 22), dy = lerp(-0.34, 0.5, st), du = 0.06 - 0.23 * seg(-0.05, 0.16, dy) * (1 - 0.55 * seg(0.34, 0.5, dy));
-    return reach({ t: q, ghost: { u: lerp(0.84, 1, out(q / 0.95)), near, open: 0.78 + 0.22 * seg(c.hand, c.hand + 0.6, t), whisper: wh, mouth: 0.62 + 0.1 * Math.sin(q * 1.7) - 0.25 * Math.max(wh[1], wh[2]), swing: 9 * Math.sin(q * 1.15) },
-      shiro: { T: { back: c.hand - x.t0 - 0.1 }, dx: -18 * near + shake(t, 41, 0.9), dy: shake(t, 53, 0.7) }, drop: v > 0 && v < 1 ? [du, dy, 10, 6] : null, ring: [[0.05, 0.35]], ...push(x, t, 0.08, [430, 1180]) });
+    return reach({ t: q, ghost: { u: lerp(0.82, 1, out(q / 0.95)), dy: -64 * (1 - out(q / 1.0)) + 14 * v, near, open: 0.78 + 0.22 * seg(c.hand, c.hand + 0.6, t), whisper: wh, mouth: 0.62 + 0.1 * Math.sin(q * 1.7) - 0.25 * Math.max(wh[1], wh[2]), swing: 9 * Math.sin(q * 1.15) },
+      shiro: { T: { back: c.hand - x.t0 - 0.1 }, dx: -18 * near + shake(t, 41, 0.9), dy: shake(t, 53, 0.7) }, drop: v > 0 && v < 1 ? [du, dy, 10, 6] : null, ring: [[0.05, 0.35]], ...push(x, t, 0.15, [430, 1150]) });
   },
   "12a": (t, x) => speak({ t: t - x.t0, talk: x.talk("L13", t), ...push(x, t, 0.08, [540, 1180]) }),
   "12b": (t, x) => {   // the yes is already on his lips
