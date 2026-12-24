@@ -19,13 +19,13 @@
 import * as BV from "./legend-bv-look.mjs";
 import * as BP from "./legend-bv-plan.mjs";
 import * as T from "./legend-bv-home-things.mjs";
-import { hall as hall0, cupboard, wall, tiles, boards, rug, wallClock, timeOf, lampOf, scr, mul, frost } from "./legend-bv-hall.mjs";
+import { hall as hall0, cupboard, wall, tiles, boards, rug, wallClock, timeOf, lampOf, scr, mul, frost, corners } from "./legend-bv-hall.mjs";
 export { cupboard };
 const { mix, hash, clamp, lerp, INK, E, M } = BV, { P, R, B, blob, cut, tone, line, put, r1 } = T, j = (s) => hash(s) * 2 - 1;
 const small = (r) => { for (const k of ["back", "mid", "front", "light"]) r[k] = r[k].replace(/ d="([^"]*)"/g, (m, d) => ` d="${d.replace(/-?\d+\.\d+/g, (v) => r1(+v))}"`); return r; };
 export const hall = (view, t, o) => small(hall0(view, t, o));
 // the car's headlights from below: the window with its cross, thrown slanted onto the wall. Rises into place with u.
-function beam(v, u, plant = true) {
+function beam(v, u, plant = false) {
   const { x0, x1, y0, y1 } = v, w = x1 - x0, h = y1 - y0, up = (1 - u * (2 - u)) * h * 0.55, m = (a, b) => [x0 + w * (a * 0.88 + (1 - b) * 0.12), y0 + up + h * (b * 0.86 + (1 - a) * 0.14 + (1 - b) * 0)], q = (a0, b0, a1, b1, s) => P([m(a0, b0), m(a1, b0), m(a1, b1), m(a0, b1)], { r: 5, amp: 3, seed: s });
   const all = P([m(0, 0), m(1, 0), m(1, 1), m(0, 1)], { r: 4, seed: 2 }), col = mix(M.dial, E.white, 0.35);
   if (u < 0.01) return { svg: "", d: all, x0, x1, y0, y1 };
@@ -35,13 +35,13 @@ function beam(v, u, plant = true) {
   return { svg: `<g opacity="${r1(clamp(u * 1.6) * 100) / 100}">` + tone(P([m(-0.05, -0.05), m(1.05, -0.05), m(1.05, 1.05), m(-0.05, 1.05)], { r: 14, amp: 6, seed: 9 }), mix(M.wallL, M.lampSL, 0.4), 0.55) + `<clipPath id="${id}"><path d="${pan}"/></clipPath>` + tone(pan, mix(M.wallL, col, 0.9)) + `<g clip-path="url(#${id})">` + tone(P([m(0.62, -0.1), m(1.1, -0.1), m(1.1, 1.1), m(0.8, 1.1)], { r: 4, seed: 4 }), mix(M.wallL, col, 0.45), 0.8) + pl + "</g></g>", d: all, x0, x1, y0, y1 };
 }
 // ---------------------------------------------------------------- furniture
-const oil = (id, sx, sy, sk = 0) => { const a = mix(M.cloth, M.balc, 0.42), b = mix(M.cloth, M.jack, 0.4); return `<pattern id="${id}" width="104" height="104" patternUnits="userSpaceOnUse" patternTransform="skewX(${sk}) scale(${sx} ${sy})">${line("M-2,14C30,11 70,17 106,13M-2,24C40,27 70,21 106,25M14,-2C11,40 17,70 13,106M24,-2C27,30 21,70 25,106", 3.4, a)}${T.flower(66, 62, 17, b, M.yel, 0.5)}${line("M50,86q12,-4 16,-10M84,84q-10,-2 -14,-8", 4, mix(M.cloth, M.greenL, 0.6))}</pattern>`; };
+const oil = (id, sx, sy, sk = 0) => { const a = mix(M.cloth, M.balc, 0.42), b = mix(M.cloth, M.jack, 0.4); return `<pattern id="${id}" width="104" height="104" patternUnits="userSpaceOnUse" patternTransform="skewX(${sk}) scale(${sx} ${sy})">${line("M-2,14C30,11 70,17 106,13M-2,24C40,27 70,21 106,25M14,-2C11,40 17,70 13,106M24,-2C27,30 21,70 25,106", 3.4, a)}${T.flower(66, 62, 22, b, M.yel, 0.5)}${line("M50,86q12,-4 16,-10M84,84q-10,-2 -14,-8", 4, mix(M.cloth, M.greenL, 0.6))}</pattern>`; };
 // the table: top (seen shallow), cloth that hangs down (or the bare scarred wood, "old"), dark under it
 function table({ x0, x1, y, d = 100, out = 60, drop = 190, foot = 1800, scars = false, lw = 6, seed = 1, k = 1 }) {
   const top = P([[x0, y], [x1, y], [x1 + out, y + d], [x0 - out, y + d]], { r: 12, amp: 3, seed }), a = x0 - out, b = x1 + out, Y = y + d; let o = "";
   if (foot) o += tone(P([[a + 50, Y + 40], [b - 50, Y + 40], [b - 30, foot - 60], [b - 80, foot], [a + 60, foot + 6], [a + 30, foot - 50]], { r: 30, amp: 8 }), mix(M.floorD, INK, 0.55)) + [[a + 58, a + 66], [b - 108, b - 114]].map(([p, q]) => cut(P([[p, Y], [p + 50, Y], [q + 42, foot + 14], [q + 6, foot + 14]], { r: 6 }), { f: M.wood, lw, in: tone(`M${p + 28},${Y}H${p + 80}V${foot + 30}H${q + 26}Z`, M.woodD) })).join("");
   if (scars) {
-    o += cut(P([[a + 14, Y], [b - 14, Y], [b - 20, Y + drop], [a + 20, Y + drop]], { r: 5 }), { f: M.woodD, lw, in: tone(`M${a},${Y}H${b}V${Y + 26}H${a}Z`, INK, 0.4) + line(`M${lerp(a, b, 0.36)},${Y + drop * 0.62}h${(b - a) * 0.28}`, 5, INK, 0.6) }) + cut(top, { f: M.wood, lw, in: tone(P([[lerp(x0, x1, 0.3), y - 9], [lerp(x0, x1, 0.8), y - 9], [lerp(a, b, 0.86), Y + 9], [lerp(a, b, 0.2), Y + 9]], { r: 20, amp: 22 }), mix(M.wood, M.woodL, 0.8)) + [0.2, 0.41, 0.6, 0.79].map((u, i) => line(`M${r1(lerp(x0, x1, u))},${y}L${r1(lerp(a, b, u + (u - 0.5) * 0.01) + j(i) * 5)},${Y}`, 3.4, M.woodD)).join("")
+    o += cut(P([[a + 14, Y], [b - 14, Y], [b - 20, Y + drop], [a + 20, Y + drop]], { r: 5 }), { f: M.woodD, lw, in: tone(`M${a},${Y}H${b}V${Y + 26}H${a}Z`, INK, 0.4) + cut(R(lerp(a, b, 0.34), Y + 62, lerp(a, b, 0.66), Y + 176, { r: 6 }), { f: mix(M.wood, M.woodD, 0.55), lw: 5, in: tone(`M${lerp(a, b, 0.34) - 9},${Y + 150}H${b}V${Y + 200}H${lerp(a, b, 0.3)}Z`, M.woodD) + line(`M${lerp(a, b, 0.36)},${Y + 90}q90,8 200,-2M${lerp(a, b, 0.5)},${Y + 130}q60,-8 150,2`, 3, M.woodD) }) + cut(blob(lerp(a, b, 0.5), Y + 118, 17, 15, 3), { f: M.brass, lw: 5, in: tone(`M${lerp(a, b, 0.5)},${Y + 118}h40v40h-60z`, M.brassD) }) + line(`M${lerp(a, b, 0.08)},${Y + 80}q80,10 200,-4M${lerp(a, b, 0.72)},${Y + 110}q120,-10 220,6M${lerp(a, b, 0.1)},${Y + 170}q90,-6 180,4`, 3.4, mix(M.woodD, INK, 0.5)) }) + cut(top, { f: M.wood, lw, in: tone(P([[lerp(x0, x1, 0.3), y - 9], [lerp(x0, x1, 0.8), y - 9], [lerp(a, b, 0.86), Y + 9], [lerp(a, b, 0.2), Y + 9]], { r: 20, amp: 22 }), mix(M.wood, M.woodL, 0.8)) + [0.2, 0.41, 0.6, 0.79].map((u, i) => line(`M${r1(lerp(x0, x1, u))},${y}L${r1(lerp(a, b, u + (u - 0.5) * 0.01) + j(i) * 5)},${Y}`, 3.4, M.woodD)).join("")
       + [0.12, 0.33, 0.52, 0.7, 0.88].map((u, i) => line(`M${r1(lerp(x0, x1, u))},${r1(y + d * 0.16)}C${r1(lerp(x0, x1, u) - 5)},${r1(y + d * 0.4)} ${r1(lerp(a, b, u) + 10)},${r1(y + d * 0.6)} ${r1(lerp(a, b, u))},${r1(y + d * 0.92)}`, 2.4, M.woodD, 0.6)).join("")
       + `<g fill="none" stroke="${M.woodD}" stroke-width="5" opacity=".8"><ellipse cx="${r1(lerp(x0, x1, 0.66))}" cy="${r1(y + d * 0.4)}" rx="${46 * k}" ry="${15 * k}" stroke-dasharray="90 14"/><ellipse cx="${r1(lerp(x0, x1, 0.71))}" cy="${r1(y + d * 0.56)}" rx="${44 * k}" ry="${15 * k}" stroke-dasharray="60 20"/></g>` + line(`M${r1(lerp(x0, x1, 0.5))},${r1(y + d * 0.62)}l${60 * k},${-13 * k}M${r1(lerp(x0, x1, 0.52))},${r1(y + d * 0.74)}l${74 * k},${-9 * k}M${r1(lerp(x0, x1, 0.47))},${r1(y + d * 0.8)}l${40 * k},${8 * k}`, 5, M.woodD) + line(`M${r1(lerp(x0, x1, 0.5) + 2)},${r1(y + d * 0.62 + 5)}l${60 * k},${-13 * k}`, 2.4, M.woodL) }) + cut(P([[a - 2, Y - 3], [b + 2, Y - 3], [b, Y + 25 * k], [a, Y + 25 * k]], { r: 7, amp: 4, seed: 4 }), { f: mix(M.wood, M.woodL, 0.5), lw, in: tone(`M${a - 9},${Y + 13 * k}H${b + 9}V${Y + 40 * k}H${a - 9}Z`, M.woodD) + tone(P([[lerp(a, b, 0.3), Y - 6], [lerp(a, b, 0.3) + 46, Y - 6], [lerp(a, b, 0.3) + 30, Y + 11], [lerp(a, b, 0.3) + 12, Y + 9]], { r: 3 }), M.woodD) });
     return o;
@@ -61,7 +61,6 @@ const shelf = (x0, x1, y, lw = 5) => tone(R(x0 + 6, y + 14, x1 + 10, y + 44, { r
 const curtain = (x0, x1, y0, y1, f, t, seed, tie = 0) => { const N = 4, sw = Math.sin(t * 0.8 + seed) * 3, X = (u, v) => lerp(x0, x1, u) + (tie ? (f > 0 ? -1 : 1) * tie * Math.sin(clamp(v) * Math.PI * 0.9) * (f > 0 ? u : 1 - u) : 0) + sw * v; let folds = ""; for (let i = 0; i < N; i++) { const u = (i + 0.35) / N, z = 0.32 / N; folds += `M${r1(X(u, 0))},${y0}C${r1(X(u, 0.4))},${r1(lerp(y0, y1, 0.4))} ${r1(X(u, 0.7))},${r1(lerp(y0, y1, 0.7))} ${r1(X(u, 1))},${y1 + 9}L${r1(X(u + z, 1))},${y1 + 9}C${r1(X(u + z, 0.7))},${r1(lerp(y0, y1, 0.7))} ${r1(X(u + z * 0.5, 0.4))},${r1(lerp(y0, y1, 0.4))} ${r1(X(u + z * 0.3, 0))},${y0}Z`; }
   const e = [0, 0.25, 0.5, 0.75, 1]; return cut(B([...e.map((v) => [X(0, v), lerp(y0, y1, v)]), [X(0.5, 1), y1 + 7], ...e.slice().reverse().map((v) => [X(1, v), lerp(y0, y1, v)])], true, 0.5), { f: M.curtK, lw: 5, in: tone(folds, M.curtKD) + line(e.map((v) => "").join("") + `M${r1(X(0, 1))},${y1 - 30}Q${r1(X(0.5, 1))},${y1 - 20} ${r1(X(1, 1))},${y1 - 30}M${r1(X(0, 1))},${y1 - 18}Q${r1(X(0.5, 1))},${y1 - 8} ${r1(X(1, 1))},${y1 - 18}`, 4, M.balc) }); };
 const sun = (q, u, seed = 1) => { const [a, b, c, d] = q, m = (x, y) => [lerp(lerp(a[0], b[0], x), lerp(d[0], c[0], x), y), lerp(lerp(a[1], b[1], x), lerp(d[1], c[1], x), y)], f = (x0, y0, x1, y1, s) => P([m(x0, y0), m(x1, y0), m(x1, y1), m(x0, y1)], { r: 5, amp: 4, seed: s }); return u > 0.01 ? tone(f(0, 0, 0.47, 0.44, seed) + f(0.53, 0, 1, 0.44, seed + 1) + f(0, 0.51, 0.47, 1, seed + 2) + f(0.53, 0.51, 1, 1, seed + 3), mix(M.wallL, M.dialL, 0.6), 0.62 * u) : ""; };
-const corners = (a, c = M.wallD) => mul("M-60,-60H1140V210C900,100 700,66 540,66C340,66 160,120 -60,280Z", c, 0.45 * a) + mul("M-60,1980V1480C40,1660 120,1800 340,1980Z", c, 0.6 * a) + mul("M1140,1980V1460C1040,1640 960,1800 740,1980Z", c, 0.6 * a);
 // ---------------------------------------------------------------- the yard, far below (TIN)
 function far(x0, x1, y0, y1) {
   let o = `<path d="M${x0 - 20},${y0 - 20}H${x1 + 20}V${y1 + 20}H${x0 - 20}Z" fill="${M.sky2}"/>`; const id = BV.uid("fw");
@@ -89,7 +88,7 @@ export function kitchen(view = "KITCHEN", t = 0, o = {}) {
     const S = [[330, 1356, 60], [196, 1404, 66], [448, 1394, 60], [640, 1404, 66], [310, 1420, 30], [560, 1428, 30], [732, 1376, 24]]; front += S.map(([x, y, w]) => shad(x, y, w)).join("");
     front += T.bread({ x: 330, y: 1366, s: 0.56 }) + T.salt({ x: 742, y: 1376, s: 0.75 }) + T.soup({ x: 452, y: 1398, s: 0.72 }) + T.soup({ x: 190, y: 1412, s: 0.8 }) + T.soup({ x: 652, y: 1410, s: 0.8, steam: true, t }) + T.tea({ x: 318, y: 1428, s: 0.8, t }) + T.tea({ x: 552, y: 1432, s: 0.82, t, steam: false }) + T.glassesCase({ x: 745, y: 1428, s: 0.6 });
     front += T.chair({ x: 330, y: 2030, s: 1.5, mended: true, h: 400, lw: 7 });
-    light = scr("M352,592C420,604 540,604 608,592C700,800 830,1080 900,1430H20C100,1080 260,800 352,592Z", M.lampSL, 0.1 * on) + scr("M392,594C440,600 520,600 568,594C620,800 700,1100 730,1420H190C240,1100 330,800 392,594Z", M.lampSL, 0.08 * on) + corners(1);
+    back += shelf(950, 1110, 664) + T.radio({ x: 1026, y: 662, s: 0.62, on: on }); light = scr("M362,592C420,604 540,604 598,592C670,800 780,1080 830,1420C600,1440 330,1440 110,1420C180,1080 280,800 362,592Z", M.lampSL, 0.05 * on) + corners(1.35);
     Object.assign(at, { table: { x0: tb.x0, x1: tb.x1, y: tb.y, front: tb.y + 104 }, beam: bm, lamp: L });
   } else if (view === "TELL") {
     const bm = beam(V.light, u);
@@ -97,7 +96,7 @@ export function kitchen(view = "KITCHEN", t = 0, o = {}) {
     back += T.mushrooms({ x: -30, y: 398, w: 330, s: 1.15, sag: 24, drop: -14, t, lw: 5 }) + T.calendar({ x: 118, y: 520, s: 1.36, lw: 5 }) + T.drawing({ x: 955, y: 590, s: 1.18, rot: 4, lw: 5 }) + bm.svg;
     back += stove({ x0: 380, x1: 740, y: 1420, y1: 1990, lw: 7 }) + T.kettle({ x: 545, y: 1414, s: 1.3, t, steam: (o.steam ?? 0.35) * (1 - 0.8 * u), lw: 7 }) + T.lamp({ x: 1030, y: 420, s: 1.38, on, lw: 7 });
     front = table({ x0: -120, x1: 1200, y: 1748, d: 130, out: 60, drop: 200, foot: 0, k: 1.4, lw: 8 }) + shad(150, 1830, 50) + T.tea({ x: 140, y: 1846, s: 1.5, t, lw: 7 }) + shad(880, 1822, 190, 14) + T.bread({ x: 880, y: 1838, s: 1.12, lw: 7 }) + T.glassesCase({ x: 430, y: 1858, s: 1.2, rot: -4, lw: 6 });
-    light = scr("M880,430H1140V1980H420C520,1400 740,800 880,430Z", M.lampSL, 0.09 * on) + corners(1);
+    light = corners(1.5);
     Object.assign(at, { beam: bm, table: { y: 1748, front: 1878 } });
   } else if (view === "TIN") {
     const w = V.window, tn = o.tin === false ? null : T.tin({ x: V.tin.x, y: V.tin.y, w: V.tin.w, lid: o.lid ?? 1, key: o.key ?? null, t });
@@ -112,7 +111,7 @@ export function kitchen(view = "KITCHEN", t = 0, o = {}) {
     mid += T.pot({ x: 208, y: 1052, s: 1.05, t }) + T.jar({ x: 880, y: 1050, s: 0.95, kind: 1 }) + T.photo({ x: 1030, y: 640, w: 120, h: 150, kind: 0 }) + T.garlic({ x: 58, y: 600, s: 1.3, t, lw: 5 });
     const i1 = BV.uid("oc"); mid += `<defs>${oil(i1, 1.5, 0.95)}</defs>` + cut(P([[40, 1206], [1040, 1206], [1190, 1980], [-110, 1980]], { r: 12, amp: 5 }), { f: M.cloth, lw: 7, in: `<path d="M-120,1190H1200V1990H-120Z" fill="url(#${i1})" opacity=".85"/>` + tone(P([[240, 1200], [560, 1200], [440, 1980], [-60, 1980]], { r: 4, amp: 10 }) + P([[600, 1200], [800, 1200], [860, 1980], [520, 1980]], { r: 4, amp: 10 }), M.clothL, 0.6) + tone(P([[980, 1190], [1060, 1190], [1200, 1990], [960, 1990]], { r: 4, amp: 12 }), M.clothD, 0.6) }) + (tn ? shad(540, 1570, 250, 22) + tn.back : "");
     front = (tn ? tn.front : "") + shad(905, 1420, 54, 12) + T.tea({ x: 895, y: 1424, s: 1.5, t, lw: 6 }) + shad(170, 1700, 100, 13) + T.glassesCase({ x: 160, y: 1700, s: 1.5, rot: -9, lw: 6 }) + shad(880, 1716, 130, 14) + T.bread({ x: 890, y: 1720, s: 0.95, lw: 6 });
-    light = scr("M200,480H880L1080,1980H-40Z", M.dialL, 0.06) + corners(0.5, mix(M.wallD, M.wallL, 0.4)); at.tin = tn && tn.at;
+    light = corners(0.55, mix(M.wallD, M.jackD, 0.4)); at.tin = tn && tn.at;
   } else if (view === "FIXED") {
     const y = V.table.y, tn = o.tin === false ? null : T.tin({ x: V.tin.x, y: V.tin.y, w: V.tin.w, lid: o.lid ?? 1, t, lw: 5 });
     back = wall({ x: 640, y: 720, s: 1.05, seed: 3, old: true, y1: 1500 }) + sun([[560, 420], [1030, 500], [1090, 1010], [610, 900]], 1) + tiles({ x0: -20, x1: 1100, y0: 1046, y1: 1500, c: 100, seed: 8, lit: [700, 1100, 420], crackAt: [1, 1], odd: [6, 1], more: 0.09 });
@@ -121,15 +120,15 @@ export function kitchen(view = "KITCHEN", t = 0, o = {}) {
     back += stove({ x0: 800, x1: 1110, y: 1076, y1: 1500, old: false }) + T.kettle({ x: 962, y: 1072, s: 1.0, t, steam: 0.6 }) + T.lamp({ x: 560, y: 118, s: 1.15, on: 0.12, top: -20 }); at.wall = V.wall;
     front = table({ x0: 0, x1: 1080, y, d: 230, out: 120, drop: 300, foot: 0, scars: true, k: 1.7, lw: 7 }) + sun([[610, 1454], [900, 1454], [1010, 1676], [640, 1676]], 0.55, 5);
     front += (tn ? shad(258, 1566, 150, 14) + tn.back + tn.front : "") + shad(500, 1624, 110, 8) + T.screwdriver({ x: 500, y: 1612, s: 1.45, rot: -9, lw: 5.5 }) + `<g stroke="${INK}" stroke-width="3" fill="${M.brassL}"><path d="M640,1636l10,-4l5,8l-9,5z"/><path d="M672,1618l9,-3l4,7l-8,4z"/><circle cx="626" cy="1604" r="7"/></g>` + shad(890, 1560, 46, 10) + T.tea({ x: 880, y: 1562, s: 1.35, t, lw: 6 }) + shad(850, 1652, 90, 10) + T.glassesCase({ x: 840, y: 1652, s: 1.3, rot: 5, lw: 6 });
-    light = scr("M1140,300V1980H300C420,1500 760,700 1140,300Z", M.lampSL, 0.1) + corners(0.8, mix(M.wallD, M.wall, 0.3)); Object.assign(at, { table: { y, front: y + 230 }, tin: tn && tn.at });
+    light = corners(0.9); Object.assign(at, { table: { y, front: y + 230 }, tin: tn && tn.at });
   } else if (view === "OLD") {
     const d = clamp(o.dim || 0), F = V.frame, fr = T.frame({ x: F.x, w: F.w });
     back = wall({ x: 700, y: 820, s: 1.0, seed: 7, old: true, paper: 1.35 }) + sun([[560, 640], [1010, 720], [1110, 1290], [620, 1180]], 1 - d, 3) + tiles({ x0: F.x, x1: 1100, y0: 1310, y1: 1960, c: 150, seed: 4, lit: [760, 1360, 420], crackAt: [1, 0], odd: [4, 1], more: 0.08 });
     back += T.photo({ x: 372, y: 424, w: 150, h: 190, kind: 0, rot: -1.5, lw: 5 }) + T.photo({ x: 560, y: 404, w: 140, h: 172, kind: 2, rot: 1, lw: 5 }) + T.photo({ x: 716, y: 440, w: 116, h: 150, kind: 1, rot: -2, lw: 5 }) + wallClock(V.wall, timeOf(o, 29, t), { lit: 0.35 * (1 - d) });
     back += shelf(850, 1130, 1040, 6) + T.radio({ x: 985, y: 1038, s: 1.05, lw: 6, on: 0.5 * (1 - d) }) + T.pot({ x: 1040, y: 330, s: 1.1, big: true, t, vines: [[[-10, -40], [-46, 40], [-30, 150], [-8, 260], [-34, 380], [-16, 470]], [[20, -40], [40, 90], [24, 200], [38, 320]]] });
-    back += `<path d="M-60,-60H${F.x}V1980H-60Z" fill="${M.hole}"/>` + tone("M-60,1700L190,1560V1980H-60Z", M.stairWD, 0.6 * (1 - 0.5 * d)) + line("M30,520V600q2,16 16,8", 9, mix(M.hole, M.woodL, 0.35)) + tone("M-30,600C40,580 90,620 100,760C110,960 120,1160 116,1330C60,1360 0,1350 -60,1340V620Z", mix(M.hole, M.trou, 0.28 * (1 - 0.6 * d))) + tone(R(F.x + 26, -60, F.x + 74, 1980, { r: 2, amp: 8 }), INK, 0.26);
+    back += `<path d="M-60,-60H${F.x}V1980H-60Z" fill="${M.hole}"/>` + tone("M-60,1700L190,1560V1980H-60Z", M.stairWD, 0.6 * (1 - 0.5 * d))  + tone(R(F.x + 26, -60, F.x + 74, 1980, { r: 2, amp: 8 }), INK, 0.26);
     mid = fr.svg; at.frame = fr.at; at.wall = V.wall; at.fingers = V.fingers;
-    light = scr("M1140,420V1980H260C420,1600 800,800 1140,420Z", M.lampSL, 0.1 * (1 - d)) + mul("M-60,-60H1140V1980H-60Z", mix(E.white, mix(E.iceD, INK, 0.35), 0.8), d * 0.75) + scr(P([[F.x + 20, 300], [560, 900], [700, 1980], [F.x + 20, 1980]], { r: 3, amp: 20 }), E.iceD, 0.22 * d) + corners(0.8, mix(M.wallD, M.wall, 0.3 * (1 - d)));
+    light = mul("M-60,-60H1140V1980H-60Z", mix(E.white, mix(E.iceD, INK, 0.35), 0.8), d * 0.75) + scr(P([[F.x + 20, 300], [560, 900], [700, 1980], [F.x + 20, 1980]], { r: 3, amp: 20 }), E.iceD, 0.22 * d) + corners(0.9);
   } else throw new Error(`bv home: no kitchen view "${view}" (KITCHEN, TELL, TIN, FIXED, OLD)`);
   return small({ back, mid, front, light, at });
 }
