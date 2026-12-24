@@ -70,13 +70,13 @@ function collarShot(t, o) {
   return cam(1.06, [540, 960], [540, 960], LF.sky("COLLAR", { t }).back + c.svg + `<g transform="translate(0 ${r1(y - k.at.y)})">${k.back ?? ""}${k.front}</g>`);
 }
 function s3(t, x) {
-  const stonesBy = [[668, 1040], [622, 1230], [640, 1330], [860, 1330]].map(([a, b], i) => PR.stones({ x: a, y: b, k: 0.26, n: 1, seed: 4 + i * 5 }).svg).join(""), f = x.f, C = V.ABOVE.centre, sh = () => noonShadow([C[0] + 4, C[1] + 6], V.ABOVE.shadowTo, 168, 1, t) + stonesBy;
+  const stonesBy = [[668, 1040], [622, 1230], [640, 1330], [860, 1330]].map(([a, b], i) => PR.stones({ x: a, y: b, k: 0.26, n: 1, seed: 4 + i * 5 }).svg).join(""), f = x.f, C = V.ABOVE.centre, sh = () => noonShadow([C[0] + 4, C[1] + 6], V.ABOVE.shadowTo, 168, 1, t, 1, 0.5) + stonesBy;
   if (x.framing === "A") {
     const u = clamp(f / 1.7), z = 9 * (1.6 / 9) ** (0.12 * u + 0.88 * u ** 2.3), a = LF.above({ z, t, gust: 0.35 * hump(f, 0, 1.7) }), l = LD.above({ s: z, t });
-    return a.back + a.mid + a.wrap(sh(z)) + l.back + l.front + l.top + a.front;
+    return a.back + (a.mid ?? "") + a.wrap(sh(z)) + l.back + l.front + l.top + (a.front ?? "");
   }
   const z0 = 1.5, a = LF.above({ z: z0, t }), l = LD.above({ s: z0, t }), u = lin(f, 0, 2.13), k = 2.6 / z0, p = [lerp(650, 730, u), lerp(1130, 1290, u)], w = (q) => [C[0] + (q[0] - C[0]) * z0, C[1] + (q[1] - C[1]) * z0];
-  return cam(k, w(p), [540, 1010], a.back + a.mid + a.wrap(sh(z0)) + l.back + l.front + l.top + a.front);
+  return cam(k, w(p), [540, 1010], a.back + (a.mid ?? "") + a.wrap(sh(z0)) + l.back + l.front + l.top + (a.front ?? ""));
 }
 function s4(t, x) {
   const f = x.f, B4 = x.framing === "B", pan = B4 ? 0.95 : 0.75 * ease(0.08 + 0.84 * lin(f, 0, 2.33)), q = x.f1 - t;
@@ -98,9 +98,9 @@ function s6(t, x) {
   const f = x.f, s = LF.field("SHIRT", { t, shimmer: 1 }), fr = LD.far({ t, at: V.SHIRT.people.lady }), b = at("SHIRT", "boy"), q = at("SHIRT", "farmer"), land = 0.92, dy = -190 * (1 - ease(lin(f, 0.25, land)) ** 1.0), on = f >= land, sq = 9 * hump(f, land, land + 0.22);
   const st = (ph) => Math.sin(f * 4.1 + ph), pitch = 17 - 3 * hump(f, land, land + 0.3) - 9 * seg(f, 2.2, 2.6);
   const bo = { ...b, y: b.y + sq, t, yaw: 8, headYaw: 6, pitch, expr: ex(f, [[0, "proud"], [0.75, "beam"]], 0.35), look: tk(f, [[0.72, [0, 0.9]], [0.86, [0, -0.7]], [1.15, [0, -0.6]], [1.35, [0, 0.9]], [2.3, [0, 0.9]], [2.5, [0.1, -0.1]]]), hat: on, legs: false, hands: { L: { at: [b.x - 72 + 5 * st(0), b.y + 452 + 46 * st(0)], z: 0.55, pose: "chest", aim: [0.75, 0.35, 0.1], palm: "away" }, R: { at: [b.x + 66 + 5 * st(1.9), b.y + 492 + 42 * st(1.9)], z: 0.55, pose: "chest", aim: [-0.75, 0.35, 0.1], palm: "away" } } };
-  const H = on ? null : hatOnHead({ x: bo.x, y: bo.y + dy, k: bo.k, yaw: 6, pitch: lerp(4, 17, lin(f, 0.25, land)), roll: 5 * (1 - lin(f, 0.25, land)), t }), p = LK.person("boy", bo), hold = [bo.x + 262, bo.y - 78 + (on ? 0 : dy)], away = seg(f, land + 0.06, land + 0.6);
+  const H = on ? null : hatOnHead({ x: bo.x, y: bo.y + dy, k: bo.k, yaw: 6, pitch: lerp(4, 17, lin(f, 0.25, land)), roll: 5 * (1 - lin(f, 0.25, land)), t }), p = LK.person("boy", bo), hold = [bo.x + 262, bo.y - 78 + (on ? 0 : dy)], away = seg(f, land + 0.04, land + 0.78);
   const fo = { ...q, x: q.x + 100 + 26 * seg(f, 1.2, 2.6), t, yaw: 118, headYaw: lerp(105, 122, seg(f, 0.9, 1.6)), hatDown: true, legs: false }, id = away > 0 && away < 1 ? LK.person("farmer", fo).at.handL : [0, 0];   // the arm goes home to where it hangs by itself
-  const fa = LK.person("farmer", { ...fo, ...(away < 1 ? { hands: { L: { at: [lerp(hold[0], id[0], away) + 150 * Math.sin(Math.PI * away), lerp(hold[1], id[1], away)], z: lerp(0.5, 0.12, away), pose: away > 0.15 ? "relax" : "grip", aim: [lerp(-0.9, -0.1, away), lerp(-0.2, 1, away), 0.1], palm: "down", swing: 20, over: away < 0.5 } } } : {}) });
+  const fa = LK.person("farmer", { ...fo, ...(away < 1 ? { hands: { L: { at: [lerp(hold[0], id[0], away) + 150 * Math.sin(Math.PI * away), lerp(hold[1], id[1], away)], z: lerp(0.5, 0.12, away), pose: away > 0.15 ? "relax" : "grip", aim: [lerp(-0.6, -0.1, away), lerp(-0.7, 1, away), 0.1], palm: "down", swing: 20, over: away < 0.5 } } } : {}) });
   return s.back + PR.heat(fr.back, { x: 560, y: 560, w: 180, h: 420, t }) + s.mid + (H ? H.back : "") + p.svg + (H ? H.front : "") + fa.svg + s.front + s.light;
 }
 function s7(t, x) {
@@ -108,7 +108,7 @@ function s7(t, x) {
   const f = x.f, s = LF.field("RUN", { t, gust: 0.2 }), z = 1 - 0.1 * f, vp = [705, 800], R = V.RUN.runners.map(([a, b, k], i) => { const q = z * (1 - 0.02 * i); return [vp[0] + (a - vp[0]) * q, vp[1] + (b - vp[1]) * q, k * q]; });
   let d = ""; R.forEach(([a, b, k], i) => { for (let j = 0; j < 3; j++) { const T = 0.62, u = ((f + 0.2 * i + j * T / 3 + 1) / T) % 1; d += puff(a + (j - 1) * 0.5 * k, b + 5.0 * k, k * 0.62, u, i * 5 + j); } });
   const w = f * TAU, sx = 4 * Math.sin(w * 3.1), sy = 4 * Math.sin(w * 4.3 + 1), bl = Math.max(...x.ev.bell7.map((e) => 0)) || LT.stroke(t - x.ev.bell7[0] + LT.HIT) + LT.stroke(t - x.ev.bell7[1] + LT.HIT);
-  return push(1.04, [540, 960], s.back + farBell(706, 624, 11, bl) + s.mid + LK.runners(R, f) + d + s.front + s.light, sx, sy);
+  return push(1.04, [540, 960], s.back + farBell(706, 624, 11, bl) + s.mid + LK.runners(R, f + 0.35) + d + s.front + s.light, sx, sy);
 }
 const farBell = (x, y, k, sw) => { const a = sw * 0.7, c = Math.cos(a), d = Math.sin(a), q = ([u, v]) => [x + (u * c - v * d) * k, y + (u * d + v * c) * k]; return ink(PR.P([[-0.35, 0], [0.35, 0], [0.55, 0.9], [0.85, 1.25], [-0.85, 1.25], [-0.55, 0.9]].map(q)), M.bronze, 1.6); };
 // the cart: 7 B stands, 8 rolls
@@ -149,9 +149,9 @@ function s9(t, x) {
   return s.back + h.back + h.svg + noonShadow([620, -160], [610, 1590], 560, u, t, 1) + dust + (come > 0.9 ? hoof : "") + (t > b + 0.02 ? `<g transform="translate(0 ${r1(-960 * (1 - come))})">${l.back + l.front}</g>` : "");
 }
 // her shadow, looked down upon: robe, narrow shoulders, thin neck, big pointed hood, one arm with the sickle hanging free beside it. from = feet, to = tip of the hood; u 0..1 = it slides on along its own line
-function noonShadow(from, to, w, u, t, side = 1) {
+function noonShadow(from, to, w, u, t, side = 1, foot = 1) {
   const dx = to[0] - from[0], dy = to[1] - from[1], L = Math.hypot(dx, dy), a = [dx / L, dy / L], n = [-a[1] * side, a[0] * side], sw = LL.wind(t, from[0]) * 0.035, q = (v, x) => { const c = v * L - (1 - u) * L, b = (x + sw * v * v) * w; return [from[0] + a[0] * c + n[0] * b, from[1] + a[1] * c + n[1] * b]; }, m = (al, b) => q(al / L, b / w), vS = 1 - (1.02 * w) / L, hd = (v) => (v > 0.655 ? 1 - ((1 - v) / 0.345) * (1 - vS) : (v / 0.655) * vS);
-  const S = [[0, -0.5], [0.04, -0.47], [0.3, -0.36], [0.5, -0.2], [0.6, -0.3], [0.66, -0.36], [0.69, -0.28], [0.715, -0.11], [0.75, -0.1], [0.765, -0.2], [0.8, -0.27], [0.86, -0.25], [0.91, -0.13], [0.96, 0.02], [1, 0.14], [0.95, 0.17], [0.9, 0.24], [0.84, 0.29], [0.79, 0.26], [0.76, 0.16], [0.745, 0.1], [0.715, 0.12], [0.69, 0.3], [0.655, 0.37], [0.6, 0.3], [0.5, 0.2], [0.3, 0.36], [0.04, 0.47], [0, 0.5]].map(([v, x]) => q(hd(v), x));
+  const S = [[0, -0.5], [0.04, -0.47], [0.3, -0.36], [0.5, -0.2], [0.6, -0.3], [0.66, -0.36], [0.69, -0.28], [0.715, -0.11], [0.75, -0.1], [0.765, -0.2], [0.8, -0.27], [0.86, -0.25], [0.91, -0.13], [0.96, 0.02], [1, 0.14], [0.95, 0.17], [0.9, 0.24], [0.84, 0.29], [0.79, 0.26], [0.76, 0.16], [0.745, 0.1], [0.715, 0.12], [0.69, 0.3], [0.655, 0.37], [0.6, 0.3], [0.5, 0.2], [0.3, 0.36], [0.04, 0.47], [0, 0.5]].map(([v, x]) => q(hd(v), x * lerp(foot, 1, clamp(v / 0.5))));
   const rib = (P, W) => { const A = [], C = []; P.forEach((p, i) => { const e = P[Math.min(P.length - 1, i + 1)], b = P[Math.max(0, i - 1)], X = e[0] - b[0], Y = e[1] - b[1], l = Math.hypot(X, Y) || 1, h = W(i / (P.length - 1)) / 2; A.push([p[0] - Y / l * h, p[1] + X / l * h]); C.push([p[0] + Y / l * h, p[1] - X / l * h]); }); return PR.C([...A, ...C.reverse()], true, 0.4); };
   const Rr = 0.33 * w, hand = [vS * L + 0.02 * w, 0.68 * w], c = [hand[0] + 0.12 * w + Rr, hand[1] - 0.02 * w], arc = Array.from({ length: 19 }, (_, i) => { const g = Math.PI + 0.12 - (i / 18) * 3.95; return m(c[0] + Math.cos(g) * Rr, c[1] + Math.sin(g) * Rr); }), arm = [q(hd(0.65), 0.3), m(vS * L - 0.22 * w, 0.47 * w), m(vS * L - 0.36 * w, 0.62 * w), m(vS * L - 0.22 * w, 0.69 * w), m(...hand)];
   return `<g fill="${E.shadow}" opacity=".64">` + pth(PR.C(S, true, 0.28), E.shadow) + pth(rib(arm, (v) => w * (0.15 - 0.05 * v)), E.shadow) + pth(rib([m(hand[0] - 0.14 * w, hand[1] + 0.02 * w), m(...hand), arc[0]], () => w * 0.075), E.shadow) + pth(rib(arc, (v) => w * 0.13 * Math.sin(Math.PI * (0.12 + 0.88 * v)) ** 0.8 + 1), E.shadow) + "</g>";
@@ -164,8 +164,8 @@ function s10(t, x) {
     return push(1.1 + 0.03 * lin(f, 0, 1.63), [540, 1180], stack(s, l, p));
   }
   const a = x.at("L09"), b = x.word("L09", 5) + 0.5, u = lin(t, a, b), short = (L) => L.filter(([X, , len]) => X < 500 || len < 700).concat([[985, 2060, 560, 4], [1085, 2070, 640, -5]]).map((q) => (q[0] < 0 || q[0] > 90 ? q : [q[0] - 50, ...q.slice(1)])), s = LF.low("GROUND", { t, near: short, gust: 0.3 * LL.gust(lin(t, a, b)) }), v = x.talk("L09", t);
-  const l = LD.ground({ u, t, lookAt: u > 0.3 ? eye("GROUND") : undefined, mouth: LD.say(v, t), crumbs: v > 0.06 && u > 0.3 ? 0.8 : 0 }), y1 = tk(f, [[1.75, 160], [2.4, 26]]), y2 = tk(f, [[1.6, 160], [2.15, 46]]);
-  const p = boy("GROUND", { t, yaw: y1, headYaw: y2, pitch: tk(f, [[0, -10], [0.5, -16], [1.6, -16], [2.2, -10]]), expr: ex(f, [[0, "stammer"], [2.3, { name: "nothing", bi: 0.12, bo: -0.034, kn: 0, mo: 0.13 }]], 0.4), hat: true, look: [0.85, -0.55], dy: breath(t, 1.5) });
+  const l = LD.ground({ u, t, lookAt: u > 0.3 ? eye("GROUND") : undefined, mouth: LD.say(v, t), crumbs: v > 0.06 && u > 0.3 ? 0.8 : 0 }), y1 = tk(f, [[1.75, 160], [2.4, 26]]), y2 = tk(f, [[1.6, 160], [2.15, 32]]);
+  const p = boy("GROUND", { t, yaw: y1, headYaw: y2, pitch: tk(f, [[0, -10], [0.5, -16], [1.6, -16], [2.2, -5]]), expr: ex(f, [[0, { name: "stammer", bi: 0.11, bo: -0.034, kn: 0 }], [2.3, { name: "nothing", bi: 0.12, bo: -0.034, kn: 0, mo: 0.13 }]], 0.4), hat: true, look: [0.95, -0.55], dy: breath(t, 1.5) });
   return push(1.02, [540, 960], stack(s, l, p), 0, lerp(-34, 26, ease(lin(f, 0, 4.3))));
 }
 
@@ -206,7 +206,7 @@ function s14(t, x) {
 function dark(fn) { const o = {}, K = ["linen", "linenL", "linenS", "linenD"], C = [mix(M.linenS, M.linenD, 0.3), M.linenS, M.linenD, mix(M.linenD, INK, 0.35)]; K.forEach((k, i) => { o[k] = M[k]; }); K.forEach((k, i) => { M[k] = C[i]; }); try { return fn(); } finally { Object.assign(M, o); } }
 function s15(t, x) {
   const f = x.f, c = x.ev.chin15, [g0, g1] = x.ev.gape15, v = x.talk("L15", t), g = lin(t, g0, g1), gape = 0.3 * ease(lin(g, 0, 0.5)) + 0.7 * ease(lin(g, 0.4, 0.94)), still = seg(t, c - 0.35, c - 0.1), lf = 1 - (1 - lin(t, c, c + 0.3)) ** 2, near = tk(t, [[55.9, 0.7], [56.5, 0.78], [57.0, 0.8], [c, 0.8]]) + 0.2 * lf;
-  const s = LF.sky("CHIN", { t, wind: 1 - still }), l = LD.chin({ gape, near, t, calm: 1 - still, lookAt: eye("CHIN", 0, -40 * lf), mouth: herLips(x.lead("L15", t), t, 0.4) }), up = l.at.lift ?? 0;
+  const s = LF.sky("CHIN", { t, wind: 1 - still }), l = LD.chin({ gape, near, grip: [-90, 1290], elbow: [-260, 1000], t, calm: 1 - still, lookAt: eye("CHIN", 0, -40 * lf), mouth: herLips(x.lead("L15", t), t, 0.4) }), up = l.at.lift ?? 0;
   const p = boy("CHIN", { t, dy: -up + breath(t, 2 * (1 - still)), yaw: 20, headYaw: 38, pitch: -14 * lf, talk: v, expr: ex(t, [[0, "stammer"], [55.95, "think"], [56.55, "stammer"], [57.05, "nothing"]], 0.18), sweat: 1, blink: 0, idle: lerp(1, 0.25, still), look: tk(t, [[55.2, [0.85, -0.3]], [55.9, [0.85, -0.3]], [56.0, [-0.95, 0.05]], [56.22, [-0.95, 0.05]], [56.33, [0.5, 0.7]], [56.5, [0.5, 0.7]], [56.6, [0.85, -0.3]], [56.98, [-0.6, -0.5]], [c, [-0.2, 0.95]], [c + 0.16, [0.9, -0.35]]]) });
   return push(1 + 0.07 * ease(lin(f, 0.3, 3.2)), [700, 1010], s.back + l.back + p.svg + l.front + l.top);
 }
