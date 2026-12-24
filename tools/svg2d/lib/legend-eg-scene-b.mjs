@@ -196,7 +196,7 @@ function s29(t, x) {
   X27 = (u) => (u > stopAt ? 0 : x.talk("L27", u + T0));
   const push = sh === "29a" ? 0 : soft(Tb + 0.15, Tb + 1.15, lt), el = { ...eldestB("29", { lean: 0.18, face: (u) => ({ expr: mix2("cheerful", "tooCalm", soft(call - 0.1, call + 0.45, u)), look: [-0.35, 0.05], ...(u > call - 0.2 ? { blink: 0 } : {}) }), head: (u) => ({ nod: -2 + 4 * soft(call, call + 0.5, u), yaw: -4 * soft(Tb, Tb + 0.6, u) }) }), lt, fix: (g0, cam, f) => { const st = g0.people[0]; st.face.talk = x.talk("L28", t); const h = st.hands.L, d = mv(Ry(-cam.yaw), [(f.at.bread[0] - 735 + 74 - 14 * hump(Tb - 0.25, Tb, Tb + 0.1, Tb + 0.4, lt)) / cam.k, 0, 0]); arm(st, "L", { ...h, p: add(h.target, d), pole: [0.85, -0.55, -0.35] }); } };
   const cam = sh === "29a" ? { z: 1.2 + 0.03 * x.u, c: [330, 860], d: [470, 920] } : sh === "29b" ? { z: 1.24 + 0.04 * x.u, c: [806, 860], d: [650, 920] } : { z: 1.6 + 0.03 * x.u, c: [330, 830], d: [545, 900] };
-  return breakfast(t, { egle: eg, girl: { ...girlB(), lt: lt + 0.4 }, young: { ...youngB(), lt: lt + 0.7 }, eldest: { ...el, onTop: "L" }, bread: push, ...cam });
+  return breakfast(t, { egle: eg, girl: { ...girlB(), lt: lt + 0.4 }, young: { ...youngB(), lt: 0.7 + (sh === "29c" ? Tc + 0.12 * (1 - Math.exp(-(lt - Tc) / 0.12)) : lt) }, eldest: { ...el, onTop: "L" }, bread: push, ...cam });
 }
 let X27 = () => 0;
 
