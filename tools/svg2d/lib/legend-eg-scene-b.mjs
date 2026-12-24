@@ -126,11 +126,11 @@ function men19(t, lt, x, f) {
   return f.back + un + f.table + f.top + ov;
 }
 function s19(t, x) {
-  const T1 = x.T["19b"], lt = t - T1, wd = x.word("L18", 11) - T1, c0 = x.LINE.L18.voEnd + 0.15 - T1, door = kf(lt, [[c0, 0], [c0 + 0.42, 0.62], [c0 + 0.72, 0.72], [c0 + 0.92, 1]]), f = FA.farm("THRESHOLD", t, { door });
-  const U = (d) => (u) => clamp(soft(0.12 + d, 0.66 + d, u) - soft(wd - 0.3 + d, wd + 0.04 + d, u) + soft(wd + 0.16 + d, wd + 0.52 + d, u));
-  const m = make("19g", () => EMV.standKid({ a: KIDN(3), yaw: 0, small: 0.4, rim: rim(1, E.rimLamp, 1), twist: (u) => 36 * U(0.2)(u), head: (u) => ({ yaw: 84 * U(0.09)(u) + 4, nod: -9 * (1 - U(0.09)(u)) + 2 * U(0.09)(u), tilt: -4 * U(0.2)(u) }), face: (u) => ({ expr: "wideMute", look: [0.75 * (U(0)(u) - U(0.12)(u)) + 0.12 * U(0.2)(u), -0.12 * (1 - U(0)(u))], blink: 0 }) }));
+  const T1 = x.T["19b"], lt = t - T1, wd = x.word("L18", 11) - T1, c0 = x.LINE.L18.voEnd + 0.15 - T1, door = kf(lt, [[c0, 0], [c0 + 0.45, 0.5], [c0 + 0.9, 0.62], [c0 + 1.12, 1]]), f = FA.farm("THRESHOLD", t, { door });
+  const U = (d) => (u) => soft(wd - 0.24 + d, wd + 0.24 + d, u);   // she listens to the men; on "do you?" she turns to us and stays so
+  const m = make("19g", () => EMV.standKid({ a: KIDN(3), yaw: 0, small: 0.4, rim: rim(1, E.rimLamp, 1), twist: (u) => 44 * U(0.16)(u), head: (u) => ({ yaw: 104 * U(0.09)(u) - 12, nod: -9 * (1 - U(0.09)(u)) + 2 * U(0.09)(u), tilt: -4 * U(0.2)(u) }), face: (u) => ({ expr: "wideMute", look: [0.75 * (U(0)(u) - U(0.12)(u)) + 0.12 * U(0.2)(u), -0.12 * (1 - U(0)(u))], blink: 0 }) }));
   const ex = f.at.strip[1], on = clamp(door * 2.2), strip = on > 0.01 && door < 0.99 ? `<path d="M270 345H${ex.toFixed(1)}V1879H270Z" fill="${E.lampL}" opacity="${(0.34 * on).toFixed(3)}" style="mix-blend-mode:soft-light"/>` : "";
-  const cam = make("19gc", () => aimCam(m, -1, { x: 432, y: 1010, k: 250, yaw: -166 }, { tilt: 0.1 })), g = tint(people(m.at(lt), cam).svg, [0.88, 0.9, 0.92], RIMS), body = men19(t, lt, x, f) + g + strip + f.door + f.front + f.light;
+  const cam = make("19gc", () => aimCam(m, -1, { x: 404, y: 1010, k: 250, yaw: -164 }, { tilt: 0.1 })), g = tint(people(m.at(lt), cam).svg, [0.88, 0.9, 0.92], RIMS), body = men19(t, lt, x, f) + g + strip + f.door + f.front + f.light;
   if (x.shot === "19a") return G(EP.cam(1.7 + 0.08 * x.u, [668, 768], [-90, 110]), body);
   return G(fit(1 + 0.3 * soft(0.1, c0 + 0.45, lt), [440, 1010], [lerp(440, 520, soft(0.1, c0 + 0.45, lt)), lerp(1010, 960, soft(0.1, c0 + 0.45, lt))]), body);
 }
