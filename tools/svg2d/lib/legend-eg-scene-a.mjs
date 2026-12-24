@@ -133,11 +133,11 @@ export function longingF({ t, s, miss, sink, u }) {
 }
 
 // ================================================================ 7  RISE
-const ride = make("ride", () => [EMV.rider({ a: egle, b: kids[3], yaw: 6, w: 0.75, wet: 0.3, rim: GOLD(1), wind: (t) => [0.25 * Math.sin(t * 3), 0.05] }), ...[0, 1, 2].map((i) => EMV.rider({ a: kids[i], yaw: 14 + 5 * i, w: 0.85, wet: 0.3, ...(i === 1 ? { free: "L" } : {}), rim: GOLD(1), wind: (t) => [0.25 * Math.sin(t * 3 + i), 0.05] }))]);
+const ride = make("ride", () => [EMV.rider({ a: egle, b: kids[3], yaw: 6, w: 0.75, wet: 0.12, rim: GOLD(1), wind: (t) => [0.25 * Math.sin(t * 3), 0.05] }), ...[0, 1, 2].map((i) => EMV.rider({ a: kids[i], yaw: 14 + 5 * i, w: 0.85, wet: 0.12, ...(i === 1 ? { free: "L" } : {}), rim: GOLD(1), wind: (t) => [0.25 * Math.sin(t * 3 + i), 0.05] }))]);
 export function riseF({ t, s, rise, u }) {
-  const N = [-96, 0], out = soft(0.5, 0.78, rise), S = SH.shore("RISE", t, { neck: rise > 0.46 ? [890, lerp(120, 205, out), 1440] : null, spray: { t0: X.burst, x: 380, y: 1425, k: 430 } }), p = K.rise(t, { u: rise });
-  const seat = p.at.riders, men = rise < 0.4 ? "" : ride.map((m, i) => { const [x, y, k] = seat[i]; return figs(m.at(s), camera({ x, y: y + 0.12 * k, k: k * 1.0, yaw: 0, tilt: 0.1 })).svg; }).reverse().join("");
-  const hh = 640 * soft(-0.05, 0.36, rise) * (1 - 0.94 * soft(0.5, 0.82, rise)), hump = K.hill(t, { x: 670, base: 1452, y: 0, w: 1120, h: hh, foam: 0, run: 1, seed: 3, open: 0.12 * soft(0.38, 0.5, rise) }), on = (0.55 + 0.45 * soft(0.02, 0.4, rise)) * (1 - 0.75 * soft(0.75, 1, rise));
+  const N = [-96, 0], out = soft(0.5, 0.78, rise), S = SH.shore("RISE", t, { neck: rise > 0.46 ? [890, lerp(120, 205, out), 1440] : null, spray: { t0: X.burst, x: 380, y: 1425, k: 430, near: 0.25 } }), p = K.rise(t, { u: rise });
+  const seat = p.at.riders, late = 330 * (1 - soft(0.52, 0.8, rise)), men = rise < 0.4 ? "" : ride.map((m, i) => { const [x, y, k] = seat[i]; return figs(m.at(s), camera({ x, y: y + 0.12 * k + late, k: k * 1.0, yaw: 0, tilt: 0.1 })).svg; }).reverse().join("");
+  const hh = 640 * soft(-0.05, 0.36, rise) * (1 - 0.94 * soft(0.5, 0.82, rise)), hump = K.hill(t, { x: 670, base: 1452, y: 0, w: 1120, h: hh, foam: 0, run: 1, seed: 3, open: 0.12 * soft(0.38, 0.5, rise) }), on = (0.55 + 0.45 * soft(0.02, 0.4, rise)) * (1 - 0.4 * soft(0.75, 1, rise));
   return G(drift(u, 1.05, 1.0, [500, 1150]), S.back + S.mid + G(`translate(${N[0]} ${N[1]})`, p.back + p.clip(men) + p.front) + hump + F.churn(t, 600, 590, 1440, { k: 62, sq: 0.07, on }) + S.front + S.light);
 }
 
@@ -150,7 +150,7 @@ export function chinF({ t, s, down, speak = 0, people = true, thin = 0, eyeGhost
 }
 
 // ================================================================ 9a  FEET
-const feetE = make("feetE", () => EMV.standKid({ a: egle, yaw: 8, wet: 0.9, wind: (t) => [0.12 * Math.sin(t * 1.7), 0] })), feetG = make("feetG", () => EMV.standKid({ a: kids[3], x: 1.27, z: 0.3, yaw: -10, wet: 0.9 }));
+const feetE = make("feetE", () => EMV.standKid({ a: egle, yaw: 8, wet: 0.7, wind: (t) => [0.12 * Math.sin(t * 1.7), 0] })), feetG = make("feetG", () => EMV.standKid({ a: kids[3], x: 1.27, z: 0.3, yaw: -10, wet: 0.15 }));
 export function feetF({ t, s, w0, stay, u }) {
   const c = F.call("FEET", t, { w0: w0 - EP.WAVES.period, stay }), S = SH.shore("FEET", t, { foam: c }), cam = camera({ x: 310, y: 1262, k: 470, yaw: 0, tilt: 0.42 });
   return G(drift(u, 1.0, 1.05, [540, 1250]), S.back + S.mid + figs(feetE.at(s), cam).svg + figs(feetG.at(s), cam).svg + S.front + S.light);
@@ -168,10 +168,10 @@ function farGroup(t, s, play) {      // tiny below: his head on the sand, his ne
   const ppl = play ? [[far.k[0], 470, 960], [far.g, 560, 985], [far.k[1], 420, 1010], [far.k[2], 640, 1020], [far.e, 590, 935]] : [[far.kc[0], 470, 950], [far.kc[1], 440, 972], [far.kc[2], 505, 985], [far.e, 566, 940], [far.g, 548, 975]];
   return b.svg + h.svg + ppl.sort((a, c) => a[2] - c[2]).map(([m, x, y]) => figs(m.at(s), at(x, y), { tol: 0.9 }).svg).join("");
 }
-const lieA = make("lieA", () => EMV.lieDune({ a: young, yaw: 170, head: (t) => ({ nod: X.nod(t), yaw: X.turn(t) }), rim: GOLD(1), wind: (t) => [0.12 * Math.sin(t * 2.3), 0] }));
-export function duneF({ t, s, z = 1, nod = () => 0, turn = () => 0, play = false, crawl = null, up = 99, u }) {
-  Object.assign(X, { nod: () => 0, turn: () => 0 }); const cam = make("duneC", () => aimCam(lieA, 0.1, { ...V.DUNE.heads.young, yaw: 0 }, { tilt: 0.62, fixed: true })); Object.assign(X, { nod, turn });
-  const m = crawl === null ? lieA : make(`lieB ${crawl.toFixed(2)} ${up.toFixed(2)}`, () => EMV.lieDune({ a: young, yaw: 170, crawl, up, head: (t) => ({ nod: X.nod(t), yaw: X.turn(t) }), rim: GOLD(1) }));
+const lieA = make("lieA", () => EMV.lieDune({ a: young, yaw: 170, head: (t) => ({ nod: X.nod(t), yaw: X.turn(t) }), ear: (t) => X.ear(t), rim: GOLD(1), wind: (t) => [0.12 * Math.sin(t * 2.3), 0] }));
+export function duneF({ t, s, z = 1, nod = () => 0, turn = () => 0, ear = () => 0, play = false, crawl = null, up = 99, u }) {
+  Object.assign(X, { nod: () => 0, turn: () => 0, ear: () => 0 }); const cam = make("duneC", () => aimCam(lieA, 0.1, { ...V.DUNE.heads.young, yaw: 0 }, { tilt: 0.62, fixed: true })); Object.assign(X, { nod, turn, ear });
+  const m = crawl === null ? lieA : make(`lieB ${crawl.toFixed(2)} ${up.toFixed(2)}`, () => EMV.lieDune({ a: young, yaw: 170, crawl, up, ear: (t) => X.ear(t), head: (t) => ({ nod: X.nod(t), yaw: X.turn(t) }), rim: GOLD(1) }));
   const S = SH.shore("DUNE", t), w = V.DUNE.scythe, back = crawl === null ? 0 : soft(crawl, up + 0.3, s), sc = SC.scythe({ x: w.x + 60 * back, y: w.y + 900 * back, k: 128, ang: 16, side: -1, t, i: 1, len: 6 }).svg;
   return G(drift(u, z, z * 1.04, [560, 1100]), S.back + farGroup(t, s + 1, play) + S.mid + sc + figs(m.at(s), cam).svg + S.front + S.light);
 }
@@ -191,14 +191,17 @@ export function draw(shot, t, x) {
     case "9a": return feetF({ t, s, u, w0: x.t0 - 0.12, stay: Math.max(0.3, D - 1.2) });
     case "9b": return saysF({ t, s, u, speak: says("L08", t) });
     case "9c": return duneF({ t, s, u, nod: (q) => 5 * soft(L.L08.voEnd + 0.3, L.L08.voEnd + 0.7, q + x.t0) });
-    case "12a": return duneF({ t, s, u, z: 1.12, play: true, nod: (q) => -8 * soft(0.4, 0.9, q) });
-    case "12b": return duneF({ t, s, u, z: 1.12, play: true, crawl: 0.9, up: Math.max(1.4, D - 1.4), turn: (q) => 14 * Math.sin((q - 0.2) * 9) * soft(0.2, 0.3, q) * (1 - soft(0.75, 0.9, q)) });
+    case "12a": return duneF({ t, s, u, z: 1.12, play: true, nod: (q) => -8 * soft(0.4, 0.9, q), ear: (q) => soft(0.7, 1.35, q), turn: (q) => -16 * soft(0.75, 1.3, q) });
+    case "12b": return duneF({ t, s, u, z: 1.12, play: true, crawl: 0.9, up: Math.max(1.35, D - 1.2), ear: (q) => 1 - soft(0.1, 0.6, q), nod: (q) => -8 * (1 - soft(0.1, 0.5, q)), turn: (q) => -16 * (1 - soft(0, 0.25, q)) + 14 * Math.sin((q - 0.2) * 9) * soft(0.2, 0.3, q) * (1 - soft(0.75, 0.9, q)) });
     case "25b": return chinF({ t, s, u, people: false, down: clamp(0.35 + s / 2.4), thin: x.t0 + 0.6 });
     case "26": return eyeF({ t, u, mirror: mirrorMan(t, s), flinch: soft(1.4, 1.5, s) * (1 - 0.5 * soft(1.6, 1.8, s)), dark: soft(1.45, 1.65, s) });
   }
   return "";
 }
+// what he sees at the end: the kindest face, the beach in the mist, eleven men in it; then the blades
 function mirrorMan(t, s) {
-  const id = [`<rect x="80" y="560" width="920" height="1000" fill="${M.sky2}"/>`, `<rect x="80" y="900" width="920" height="600" fill="${M.sea}"/>`].join(""), h = manHead({ i: 0, x: 520, y: 1040, k: 330, yaw: -6, pitch: 6, t, expr: "gentle", blink: 0, look: [0, 0.1], rim: ICE(1, 0.8) });
-  return id + `<g transform="translate(520 1040)">${SC.bladesUp(t, soft(0.55, 1.15, s), { k: 250 })}</g>` + h.back + h.front;
+  const row = (n, y, r, col, a, sd) => { let d = ""; for (let i = 0; i < n; i++) { const x = 200 + (640 * (i + 0.5)) / n + 14 * (hash(i * 3.1 + sd) - 0.5), h = y + 16 * (hash(i * 5.3 + sd) - 0.5) + 2 * Math.sin(t * 1.6 + i), q = r * (0.92 + 0.2 * hash(i + sd)); d += `M${R1(x - q)} ${R1(h)}a${R1(q)} ${R1(q * 1.2)} 0 0 1 ${R1(2 * q)} 0l${R1(q * 0.7)} ${R1(q * 0.12)}l${R1(-q * 0.7)} ${R1(q * 0.16)}q${R1(-q * 0.05)} ${R1(q * 1.1)} ${R1(-q * 0.4)} ${R1(q * 1.3)}q${R1(q * 1.7)} ${R1(q * 0.5)} ${R1(q * 1.7)} ${R1(q * 6)}h${R1(-4.6 * q)}q0 ${R1(-q * 5.5)} ${R1(q * 1.7)} ${R1(-q * 6)}q${R1(-q * 0.35)} ${R1(-q * 0.2)} ${R1(-q * 0.4)} ${R1(-q * 1.3)}l${R1(-q * 0.7)} ${R1(-q * 0.16)}Z`; } return fill(d, col, a); };
+  const sky = SC.lin(0, 640, 0, 960, [[0, mix(M.sky, M.sky2, 0.3)], [1, mix(M.sky2, E.white, 0.35)]]), id = `${sky[0]}<rect x="80" y="560" width="920" height="420" fill="${sky[1]}"/><rect x="80" y="962" width="920" height="600" fill="${mix(M.sand, M.sandL, 0.4)}"/><rect x="80" y="948" width="920" height="16" fill="${M.duneD}" opacity=".6"/>`;
+  EG.mood("mist", "gold", 0.5); const h = manHead({ i: 0, x: 520, y: 1100, k: 300, yaw: -5, pitch: 5, t, expr: "gentle", blink: 0, look: [0, 0.1], rim: ICE(1, 0.8) }), a = h.at.neckTop ?? [520, 1230], coat = `M${R1(a[0] - 60)} 1200C${R1(a[0] - 70)} 1250 330 1262 270 1330L240 1500H800L770 1330C710 1262 ${R1(a[0] + 70)} 1250 ${R1(a[0] + 60)} 1200Z`, body = inked(coat, M.shirt, 8) + fill(`M560 1236C690 1262 730 1300 770 1330L800 1500H640Z`, M.shirtD, 0.8) + inked("M395 1262C420 1330 430 1420 428 1500H300L330 1310ZM648 1262C626 1330 612 1420 614 1500H752L716 1310Z", M.black, 7); EG.mood(X.mood);
+  return id + row(6, 1010, 30, mix(M.duneD, M.sky2, 0.35), 0.75, 2) + `<g transform="translate(520 1085)">${SC.bladesUp(t, clamp((s - 0.55) / 0.6), { k: 118 })}</g>` + row(5, 1062, 40, mix(M.duneD, E.ink, 0.35), 0.95, 9) + h.back + body + h.front;
 }
