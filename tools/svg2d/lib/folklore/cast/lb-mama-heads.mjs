@@ -58,10 +58,14 @@ function faceArt(c, s, sk) {
   void soft; return f;
 }
 // his eyes of the end: no lids left, round, all white in a dark ring, one red point each
+// the white itself: its upper edge comes down flat and hard toward the nose (no astonished circle)
+const whiteOf = (c, s, g, v) => { const h = s.eh * lerp(.08, 1, v), w = s.ew * .86; return path(c.F([[-1, .02], [-.86, -.42], [-.4, -.72], [.2, -.9], [.7, -.74], [1, -.1], [.84, .52], [.4, .9], [-.15, .96], [-.7, .62]].map(([a, b]) => [g * (s.ex + a * w), s.ey + .004 + b * h]))); };
 function whiteEyes(c, s, u) {
   const { S, V, k, w, F } = c; let f = ""; const v = ss(0, 1, u);
   for (const g of [1, -1]) { if (c.nz(g * s.ex, s.ey) < 0.05) continue; const cx = g * s.ex, cy = s.ey + 0.004, R = (rx, ry, n = 14, sd = 0) => path(F(Array.from({ length: n }, (_, i) => { const a = i / n * TAU, z = 1 + 0.03 * Math.sin(i * 2.4 + sd + g); return [cx + Math.cos(a) * rx * z, cy + Math.sin(a) * ry * z + (Math.sin(a) < 0 ? 0 : 0.0)]; }))), h = s.eh * lerp(0.1, 1.14, v), wd = s.ew * lerp(1, 0.94, v);
-    f += P0(R(wd * 1.38, h * 1.5 + 0.014, 14, 1), M.shadowE, ' opacity=".8"') + P0(R(wd * 1.17, h * 1.22 + 0.01, 14, 3), mix(M.shadowE, E.ink, 0.6), ` opacity="${f1(8 * v) / 10}"`) + P0(R(wd * 1.08 + 0.4 * w / k, h + 0.9 * w / k, 14, 2), E.ink) + P0(R(wd * 1.0, h, 14, 2), E.wolfEye) + (v > 0.35 ? P0(R(0.0135 * v, 0.0145 * v, 9), E.wolfRed) : ""); }
+    // the face of the wolf already sits in his: black hollows with a hand-cut edge, deeper toward the nose and down the cheek; the white lies small and hard in them
+    const HO = (m, dn) => path(F([[-1.3, -.1], [-1.05, -.95], [-.35, -1.42], [.45, -1.36], [1.12, -.82], [1.38, -.02], [1.2, .86], [.62, 1.5], [.1, 1.78 + dn], [-.52, 1.42], [-1.08, .78]].map(([a, b]) => [cx + g * a * wd * m, cy + b * s.eh * lerp(.55, 1, v) * m])));
+    f += P0(HO(1.16, .35), M.shadowE, ` opacity="${f1(5 + 4 * v) / 10}"`) + P0(HO(.97, .1), mix(M.shadowE, E.ink, .82), ` opacity="${f1(10 * ss(0, .5, v)) / 10}"`) + P0(whiteOf(c, s, g, v), E.wolfEye) + (v > 0.35 ? P0(R(0.0125 * v, 0.0135 * v, 9), E.wolfRed) : ""); }
   void S; void V; return f;
 }
 const skinOf = (c, sk, inside, o = {}) => { const { S, V, light } = c, d = path(outline(S, V, { mid: [0, 0.02, 0], map: nape(V), n: 60 })); return K.skinForm(d, V, sk, inside + rimArt(d, V, c.o.rim), { light, sh: o.sh ?? 0.045 }); };
@@ -142,7 +146,7 @@ const TLOCKS = [
   // the fringe: spikes stuck together by sweat
   [64, 0.03, 0.062, 7], [-62, 0.06, 0.06, -5], [47, -0.09, 0.06, -7], [-44, -0.055, 0.055, 7], [29, -0.045, 0.052, 6], [-27, -0.12, 0.055, -7], [13, 0.045, 0.043, -6, { pt: 0.25 }], [-8, -0.075, 0.048, 7], [2, -0.14, 0.05, -8]];
 export function mateoHead(o0) {
-  const o = { ...o0 }, sick = clamp(o.eyes ?? 0); let e = exprOf(MATEO_EXPR, o.expr, "asleep"); if (sick > 0) e = { ...e, open: 0, white: sick, bi: lerp(e.bi, 0.004, sick), bo: lerp(e.bo, 0.006, sick), ms: lerp(e.ms, -0.1, sick), bl: 0 }; const t = o.t ?? 0, sv = e.wob * (o.shiver ?? 1); o.x += sv * 0.0045 * o.k * Math.sin(t * 57); o.roll = (o.roll ?? 0) + sv * 0.35 * Math.sin(t * 49 + 1); o.expr = e; o.fall ??= 0.22;
+  const o = { ...o0 }, sick = clamp(o.eyes ?? 0); let e = exprOf(MATEO_EXPR, o.expr, "asleep"); if (sick > 0) e = { ...e, open: 0, white: sick, bi: lerp(e.bi, -0.016, sick), bo: lerp(e.bo, 0.0, sick), ms: lerp(e.ms, -0.1, sick), bl: 0 }; const t = o.t ?? 0, sv = e.wob * (o.shiver ?? 1); o.x += sv * 0.0045 * o.k * Math.sin(t * 57); o.roll = (o.roll ?? 0) + sv * 0.35 * Math.sin(t * 49 + 1); o.expr = e; o.fall ??= 0.22;
   const c = begin(o, MATEO_EXPR, TS, 6, "asleep"), { S, V, w } = c, sk = { f: M.tskin, s: M.tskinS, l: M.tskinL }, H = { f: M.hair, s: M.hairS, l: M.sheen };
   const hl = (phi) => { const a = abs(wrap(phi)); return a < 60 ? -0.24 + 0.05 * a / 60 : a < 100 ? lerp(-0.19, 0.04, ss(60, 100, a)) : lerp(0.04, 0.3, ss(100, 150, a)); }, inH = ([, y], phi) => hl(phi) - y;
   // on the pillow the strings lie closer to the head and spread instead of hanging straight
@@ -151,7 +155,8 @@ export function mateoHead(o0) {
   // the fringe's shade on the forehead + a few drops of sweat
   const f = hairShade(c, ([, y], phi) => hl(phi) + 0.1 + 0.03 * Math.cos(phi * 0.17) - y, sk, { a: 0.5 }) + faceArt(c, TF, sk) + (o.sweat === false ? "" : [[0.24, -0.02, 0.011], [-0.12, -0.12, 0.009], [0.12, 0.43, 0.009]].map(([x, y, r]) => { if (c.nz(x, y) < 0.3) return ""; const p = V.p(S.on(x, y)); return K.bead(p[0], p[1], r * o.k * 0.8); }).join(""));
   const back = form([path(outline(S, V, { lift: 0.04, mid: [0, -0.1, 0], keep: (i, phi) => i < 8 || abs(phi) > 95, map: nape(V) }))], H.f, w) + hair.back;
-  return done(c, TF, back, E2.back + skinOf(c, sk, f) + E2.front + hair.front, E2, "mateo");
+  const r = done(c, TF, back, E2.back + skinOf(c, sk, f) + E2.front + hair.front, E2, "mateo"); if (sick > 0) r.at.whites = [1, -1].filter((g) => c.nz(g * TF.ex, TF.ey) > 0.05).map((g) => whiteOf(c, TF, g, ss(0, 1, sick)));      // px paths of the two whites: a scene can leave them out of its dark (28b)
+  return r;
 }
 
 // ================================================================== THE SLEEPERS: Bruno's stand-in and four brothers, each somebody

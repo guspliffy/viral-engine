@@ -19,7 +19,7 @@
 //    foot({ x, y, w, slip 0..1, t, skirt: true })       10b  FOOT numbers: her skirt, his thin foot, red earth, the striped blanket that slides off.  parts: skirt, sheet (earth on the sheet), foot, blanket.  The mattress + sheet are the room's (they lie under all of it but the skirt)
 //    mamaHands({ x, y (middle), k (a hand's length px), t, tight 0..1, flinch 0..1, tremble 0..1, stroke 0..1 })       HOLD  { under, over }: under -> his hand (lb-wolf.mjs "hand") -> over.  at.her = the hand that the claws close round
 //    boltHand({ x, y, find 0..1, t, from: [x, y] })       24b  0 = off to the right, feels along the wood, 1 = lies on the bolt at x, y (then ease x, y to the second bolt).  at.fingers
-//   SLEEPERS (GLIDE)     sleeper(n, { x (middle of the bed, px), t, ribbon, eyes, expr, y, k }) -> { head (neck, shirt, head: on the pillow), arm (over the blanket or ""), hill (closed path = the blanket's outline over the body; breathes), hillTop (points), foot (n 5, over the blanket's end), over (what must lie on top), at }
+//   SLEEPERS (GLIDE)     sleeper(n, { x (middle of the bed, px), t, ribbon, eyes, turn 0..1 (28b: his face comes straight round to us), expr, y, k }) -> { head (neck, shirt, head: on the pillow), arm (over the blanket or ""), hill (closed path = the blanket's outline over the body; breathes), hillTop (points), foot (n 5, over the blanket's end), over (what must lie on top), at }
 //        1 Bruno (stand-in: arm out over the edge)   2 curled up on his side   3 mouth open   4 face down   5 foot out of the blanket   6 Mateo.     ORDER: bed + pillow -> head -> blanket(hill) -> arm + foot
 // ===================================================================
 import * as LB from "../../legend-lb-look.mjs";
@@ -210,7 +210,7 @@ const SL = [null,
   { yaw: 10, pitch: -4, roll: 8, dx: 0, shirt: "gown", w: 0.82, arm: 6 }];
 export function sleeper(n, o = {}) {
   const S = SL[n], v = V.GLIDE, h = v.heads.sleeper, t = o.t ?? 0, k = o.k ?? h.k * [0, 1.04, 1, 1.01, 1, 0.95, 0.97][n], x = (o.x ?? 540) + S.dx, y = (o.y ?? h.y) + (S.dy ?? 0), w = lineW(k), b = Math.sin(t * (1.55 + 0.13 * n) + n * 1.9), sk = n === 6 ? skinOf("mateo") : { f: M.skin, s: M.skinS, l: M.skinL }, c = { f: M[S.shirt], s: M[S.shirt + "D"], l: M[S.shirt + "L"] ?? M[S.shirt] }, W = S.w ?? 1, top = y + 0.86 * k, foot0 = v.foot;
-  const hd = { x, y, k, yaw: S.yaw, pitch: S.pitch, roll: S.roll + 0.5 * b, t, seed: n, owner: n === 6 ? "mateo" : `br${n}`, expr: o.expr, light: o.light ?? 1, rim: o.rim, fall: 0.12 }, H = n === 6 ? HD.mateoHead({ ...hd, lying: true, eyes: o.eyes ?? 0, sweat: true }) : HD.brotherHead(n, hd), nt = H.at.neckTop;
+  const tn = clamp(o.turn ?? 0), hd = { x, y, k, yaw: lerp(S.yaw, -2, tn), pitch: lerp(S.pitch, 3, tn), roll: lerp(S.roll + 0.5 * b, -1, tn), t, seed: n, owner: n === 6 ? "mateo" : `br${n}`, expr: o.expr, light: o.light ?? 1, rim: o.rim, fall: 0.12 }, H = n === 6 ? HD.mateoHead({ ...hd, lying: true, eyes: o.eyes ?? 0, sweat: true }) : HD.brotherHead(n, hd), nt = H.at.neckTop;
   const G = (P) => P.map(([a, q, z]) => [x + a * k, y + q * k, z]);
   // neck and shoulders in the shirt; the blanket hides the rest
   const neck = S.curl ? "" : part([[nt[0] - 0.15 * k, nt[1] - 0.1 * k], [nt[0] - 0.15 * k, y + 0.6 * k], [x - 0.2 * k, y + 0.8 * k], [x + 0.2 * k, y + 0.8 * k], [nt[0] + 0.15 * k, y + 0.6 * k], [nt[0] + 0.15 * k, nt[1] - 0.1 * k]], { ...sk, f: mix(sk.f, sk.s, 0.45) }, w);
