@@ -4,6 +4,7 @@ import * as KP from "../../legend-kk-plan.mjs";
 import { snap } from "../../../../../storyboards/series/legend/karakoncolos/tools/snap.mjs";
 import { comb, combNear } from "./kara-comb.mjs";
 import { karaHead } from "./kara-head.mjs";
+import { karaHand, karaArm, lookThrough } from "./kara-hand.mjs";
 import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -12,6 +13,10 @@ const frame = (md, f, bg) => { KK.resetIds(); KK.mood(md); const inner = f(); re
 const REF = resolve(ROOT, "storyboards/series/legend/karakoncolos/design/ref"), pic = (f) => ({ label: f, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"><image href="data:image/jpeg;base64,${readFileSync(`${REF}/${f}.jpg`).toString("base64")}" width="1080" height="1920"/></svg>` });
 const big = { x: 559, y: 843, k: 614, yaw: 0, pitch: 0, open: 1, look: [0, 0] }, i1 = { x: 470, y: 515, k: 370, yaw: 14, pitch: 4, roll: -31, open: 1, look: [0.1, 0.35] };
 const JOB = {
+  async hands() { const bg = "#1b2c48", H = (x, y, pose, ang, o = {}) => karaHand({ x, y, k: 420, pose, ang, ...o }).svg, c = comb({ x: 740, y: 1140, ang: 219, k: 640 });
+    await snap([pic("kara-big-v3"), { label: "through", svg: frame("snow", () => lookThrough({ ...big, open: 0.5, hand: { side: "R" } }).svg, "#0a1020") }, { label: "poses", svg: frame("snow", () => H(260, 420, "flat", 270) + H(780, 420, "stroke", 250) + H(260, 960, "hang", 90) + H(780, 900, "point", 0, { k: 340 }) + H(260, 1500, "scrape", 100) + H(780, 1450, "flat", 200, { side: -1, light: E.holeFire, ray: 1 }), bg) },
+      pic("key-i1-v2"), { label: "grip", svg: frame("snow", () => { const g = karaHand({ x: 842, y: 1118, k: 470, ang: 186, pose: "grip", side: -1 }), c2 = comb({ x: 842, y: 1118, ang: 219, k: 640 }), a = karaArm({ from: [1180, 700], to: g.at.wrist, k: 370, bend: -1, len: [420, 330], w: 100 }); return a.svg + c2.back + g.back + c2.front + g.front; }, bg) }, { label: "grip fire", svg: frame("fire", () => { const g = karaHand({ x: 842, y: 1118, k: 470, ang: 186, pose: "grip", side: -1, light: E.holeFire, ray: 0.6 }), c2 = comb({ x: 842, y: 1118, ang: 219, k: 640 }); return c2.back + g.back + c2.front + g.front; }, M.wallD) }], `${OUT}/hands.jpg`, { w: 390, cols: 3 }); },
+  async face() { const h = [pic("kara-big-v3"), { label: "big", svg: frame("snow", () => karaHead(big).svg, "#0a1020") }]; await snap(h, `${OUT}/face.jpg`, { w: 590, cols: 2, crop: [190, 440, 740, 1360] }); },
   async head() { const H = (md, o, bg) => frame(md, () => karaHead(o).svg, bg ?? "#0a1020"); await snap([pic("kara-big-v3"), { label: "big", svg: H("snow", big) }, pic("key-i1-v2"), { label: "i1", svg: H("snow", i1) }], `${OUT}/head.jpg`, { w: 540, cols: 2 }); },
   async comb() {
     const eye = () => `<ellipse cx="560" cy="960" rx="150" ry="96" fill="${M.white}"/><circle cx="560" cy="960" r="70" fill="${M.iris}"/>`;

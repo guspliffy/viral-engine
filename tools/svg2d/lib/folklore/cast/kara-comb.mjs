@@ -17,7 +17,7 @@
 //   Weight: comb 14 KB, combNear 22 KB
 // ===================================================================
 import * as KK from "../../legend-kk-look.mjs";
-import { R, rnd, sm, fill, pen, inked, clipTo, poly, tube, open, curve, icicle, dab, D2R, spine } from "./kara-ink.mjs";
+import { layer, R, rnd, sm, fill, pen, inked, clipTo, poly, tube, open, curve, icicle, dab, D2R, spine } from "./kara-ink.mjs";
 const { M, E, INK, lerp, clamp, mix } = KK;
 export const COMB = { N: 10, MISS: 2, end: 0.585, butt: -0.415, t0: 0.535, pitch: 0.0575, len: 0.25, w: 0.021, bar: 0.052 };
 const C = COMB, slotX = (i) => C.t0 - i * C.pitch;
@@ -39,13 +39,13 @@ export function comb(o) {
     if (h(11) < frost * 0.9) { const y = lerp(C.bar, y1, 0.3 + 0.5 * h(12)); rime += curve(PP([[x - w * 1.5, y], [x - w * 0.6, y - 0.012], [x - w * 0.1, y + 0.01], [x - w * 0.5, y + 0.034], [x - w * 1.35, y + 0.026]])); }
     if (h(13) < frost * 0.55) ici += icicle(P(x + lean * 0.8 - w * 0.4, lerp(y0, y1, 0.86)), k * (0.02 + 0.03 * h(14)), k * 0.0042);
   }
-  const teeth = `<path d="${body}" fill="${M.steel}" stroke="${INK}" stroke-width="${R(lw * 1.7)}" stroke-linejoin="round"/>` + fill(body, M.steel) + fill(shade, M.steelD) + fill(rst, rust, 0.85) + pen(edge, Math.max(1.4, lw * 0.62), lit) + stump + fill(rime, M.iceL, 0.9) + (ici ? inked(ici, M.ice, Math.max(1, lw * 0.28), mix(INK, M.ice, 0.35)) : "");
+  const teeth = `<path d="${body}" fill="${M.steel}" stroke="${INK}" stroke-width="${R(lw * 1.7)}"/>` + fill(body, M.steel) + fill(shade, M.steelD) + fill(rst, rust, 0.85) + pen(edge, Math.max(1.4, lw * 0.62), lit) + stump + fill(rime, M.iceL, 0.9) + (ici ? inked(ici, M.ice, Math.max(1, lw * 0.28), mix(INK, M.ice, 0.35)) : "");
   // ---- locks of her hair that close over the teeth
   let hr = ""; const sink = clamp(o.sink ?? 0);
   if (sink > 0.01) {
     let d = "", li = "", dk = ""; for (let i = 0; i < 13; i++) { const u = (i + 0.5) / 13, x = lerp(C.t0 + 0.05, slotX(9) - 0.03, u) + (rnd(i, 31) - 0.5) * 0.02, top = lerp(C.bar + C.len * 1.05, C.bar + C.len * (0.3 + 0.32 * rnd(i, 30)), sink), h2 = rnd(i, 33), W = 0.02 + 0.018 * rnd(i, 32), q = PP([[x + 0.04, top], [x + 0.012, lerp(top, C.bar + C.len, 0.35)], [x - 0.012, lerp(top, C.bar + C.len, 0.75)], [x - 0.02 + 0.03 * h2, C.bar + C.len * 1.18], [x - 0.02 + 0.05 * h2, C.bar + C.len * 1.42]]);
       const ws = [0.1, 0.75, 1, 0.8, 0.1].map((v) => v * W * k); d += tube(q, ws); if (i % 2) li += tube(q.slice(0, 4).map(([X, Y]) => [X - W * k * 0.2, Y]), [0.4, W * k * 0.18, W * k * 0.16, 0.4]); else dk += open(q.slice(0, 4)); }
-    hr = `<path d="${d}" fill="${M.hair}" stroke="${mix(INK, M.hairS, 0.4)}" stroke-width="${R(lw * 0.7)}" stroke-linejoin="round"/>` + pen(dk, lw * 0.6, M.hairS) + fill(li, M.hairL, 0.8);
+    hr = `<path d="${d}" fill="${M.hair}" stroke="${mix(INK, M.hairS, 0.4)}" stroke-width="${R(lw * 0.7)}"/>` + pen(dk, lw * 0.6, M.hairS) + fill(li, M.hairL, 0.8);
   }
   // ---- the wood: thick, worn, a hand has held it for a very long time
   const top = [[C.end - 0.012, -0.05], [C.end - 0.05, -0.056], [0.3, -0.058], [0.05, -0.054], [-0.1, -0.05], [-0.28, -0.052], [C.butt + 0.03, -0.053], [C.butt + 0.004, -0.036]], bot = [[C.butt, -0.002], [C.butt + 0.008, 0.032], [C.butt + 0.04, 0.045], [-0.26, 0.042], [-0.1, 0.04], [-0.035, 0.05], [0.02, C.bar + 0.002], [0.3, C.bar + 0.003], [C.end - 0.03, C.bar], [C.end - 0.003, 0.04], [C.end + 0.004, 0]];
@@ -66,7 +66,7 @@ export function comb(o) {
   }
   const hi = clamp(o.hairIn ?? 0); let hs = "";
   if (hi > 0.01) { const r = P(slotX(4), C.bar + 0.1), r2 = P(slotX(3) + 0.02, C.bar + 0.16), sw = Math.sin(t * 1.7) * 0.02 * k, l = k * 0.95 * hi, q = spine([P(slotX(5) - 0.02, C.bar + 0.05), r, r2, [r2[0] + sw * 0.3 - k * 0.012, r2[1] + l * 0.3], [r2[0] + sw + k * 0.03, r2[1] + l * 0.65], [r2[0] + sw * 1.8 - k * 0.01, r2[1] + l]], 16); hs = pen(open(q), Math.max(4, lw * 1.25), INK, 0.85) + pen(open(q), Math.max(2.4, lw * 0.7), mix(M.hairL, M.woodL, 0.35)); }
-  const down = P(0, 1), g0 = P(0, 0), front = W + hs, back = teeth + hr;
+  const down = P(0, 1), g0 = P(0, 0), front = layer(W + hs), back = layer(teeth + hr);
   return { back, front, svg: back + front, at: { tips, gap: P(slotX(C.MISS), C.bar + C.len * 0.55), grip: [o.x, o.y], root: P(slotX(0), C.bar), end: P(C.end, 0), butt: P(C.butt, 0), teeth: Math.atan2(down[1] - g0[1], down[0] - g0[0]) / D2R, line: [P(C.t0, C.bar + C.len), P(slotX(9), C.bar + C.len)] } };
 }
 
@@ -99,5 +99,5 @@ export function combNear(o = {}) {
     for (let i = 0; i < 8; i++) { const X = lerp(x0, x1, (i + rnd(i, 210)) / 8), l = 40 + 70 * rnd(i, 211); if (rnd(i, 212) < frost) { fr += curve(S([[X - l, bar + 5], [X - l * 0.6, bar - 14], [X, bar - 10 - 14 * rnd(i, 213)], [X + l * 0.5, bar - 20], [X + l, bar + 5]]), [0, 4]); if (i % 2) ic += icicle(Q([X, bar + 3]), 60 + 110 * rnd(i, 214), 9); } }
     s = stump + s + fill(d, M.wood) + clipTo(d, fill(poly(S([[x0, bar - 62], [lerp(x0, x1, 0.5), bar - 74], [x1, bar - 58], [x1, bar + 40], [x0, bar + 40]])), M.woodS) + fill(rg, rust, 0.6) + pen(g, 5, M.woodS) + pen(gl, 5, M.woodL, 0.7) + fill(sock, INK) + fill(fr, M.iceL, 0.9)) + (ic ? inked(ic, M.ice, 3, mix(INK, M.ice, 0.3)) : "") + KK.ink(d, lw * 1.1, seed + 40, 2);
   } else s = stump + s;
-  return { svg: s, at: { gap: [x, y], stump: Q([x, bar + 80]) }, gaps, holes, gapD };
+  return { svg: layer(s), at: { gap: [x, y], stump: Q([x, bar + 80]) }, gaps, holes, gapD };
 }
