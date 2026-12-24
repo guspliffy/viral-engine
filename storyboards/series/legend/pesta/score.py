@@ -140,33 +140,33 @@ def heart(p, t, lev): p.add(hit("bdp", lev, .7, .82), t); p.add(hit("bdp", lev -
 S1 = 1.2                                           # the twigs stop
 def onestring():
     """THE ONE STRING: a bow leans on the double bass, more and more, and is dead with the twigs; then one breath later the next low string, a half tone too high"""
-    p = Piece("one string", -17.5, wet=.26, ir=HALL, stop=2.75, fade=.3)
+    p = Piece("one string", -16, wet=.26, ir=HALL, stop=2.75, fade=.3)
     y = note("cbs", 38, S1, -18, fin=.02, rel=.02, curve=lambda t: -1. * np.clip(t / S1, 0, 1) ** 2, env=[(0, -4), (.3, -1), (S1, 4)]); y = press(y, .25, S1, "one", rate=23, amt=.8, bright=6); y[int((S1 - .012) * SR):] *= np.linspace(1, 0, len(y) - int((S1 - .012) * SR)); p.add(y, 0., 0)
     p.add(note("cbz", 33, 1.0, -15, rel=.3), S1 + .01, .05); p.add(note("cbs", 39, 1.25, -23, fin=.35, rel=.25, curve=lambda t: .5 * np.clip(t / 1.2, 0, 1), env=[(0, -8), (.7, 0), (1.25, -8)]), S1 + .35, .1); return p
 def teeth2():
-    a = S["2"]; k = C["tock"]; e = S["3"]; p = Piece("teeth2", -21, wet=.3, ir=HALL, stop=e - .02, fade=.05); slide(p, "vct", a + .05, k - a - .1, 50, 44, -21, -.3, ((0, -10), (1, 0)), PONT); p.add(note("vck", 38, .5, -15), k, -.1); p.add(note("cbz", 33, .9, -15, rel=.3), k)
+    a = S["2"]; k = C["tock"]; e = S["3"]; p = Piece("teeth2", -18.5, wet=.3, ir=HALL, stop=e - .02, fade=.05); slide(p, "vct", a + .05, k - a - .1, 50, 44, -21, -.3, ((0, -10), (1, 0)), PONT); p.add(note("vck", 38, .5, -15), k, -.1); p.add(note("cbz", 33, .9, -15, rel=.3), k)
     q = wd("L02", 4) - .05; p.add(eq(note("fdp", 80, e - q, -25, skip=.8, fin=.25, curve=lambda t: 5 * np.clip(t / (e - q), 0, 1), env=[(0, -8), (e - q, 0)]), [(400, -14), (1300, 0), (5000, -10)]), q, .3)       # some slip through: one thin string slides up between the teeth
 def face3():
     """low brass: what IS that. The blow comes in the breath before the line, then the trombones stand and lean on 'Pesta'"""
-    a = S["3"] + .02; e = S["4"]; d = e - a; p = Piece("face3", -13.5, wet=.3, ir=HALL, stop=e + .1, fade=.25); n = wd("L03", 5) - a; q = wd("L03", 7) - a; v = [(0, 2), (.35, -5), (n - .1, -4), (n + .1, 2), (q - .1, -4), (q + .08, 3), (d, -5)]
+    a = S["3"] + .02; e = S["4"]; d = e - a; p = Piece("face3", -12.5, wet=.3, ir=HALL, stop=e + .1, fade=.25); n = wd("L03", 5) - a; q = wd("L03", 7) - a; v = [(0, 2), (.35, -5), (n - .1, -4), (n + .1, 2), (q - .1, -4), (q + .08, 3), (d, -5)]
     for k, m, l, pan in (("tub", 34, -14, .1), ("tbn", 38, -13, .35), ("tbn", 44, -14, .45), ("tbz", 39, -17, .4), ("hrn", 50, -17, -.4), ("hrn", 51, -19, -.5), ("cbs", 34, -17, 0), ("vct", 50, -19, -.3)): p.add(note(k, m, d, l, fin=.01, rel=.2, env=v, curve=lambda t: -.5 * np.clip(t / d, 0, 1)), a, pan)
     p.add(hit("giantm", -8, 1.6, .9), a, -.1); p.add(hit("timp", -11, 1.6, .9), a, .2); p.add(hit("bdm", -9, 1.6), a + q); p.add(hit("cym", -20, 2., .8), a, .3)
 def valley4():
     """the tune with most of its voices missing: one viola, and where the others sang there is a hole"""
-    a = S["4"] + .08; b = (S["5"] - a) / 6; p = Piece("valley4", -20, wet=.45, ir=HALL, stop=S["5"] + .3, fade=.3); n = tune(a, b, -12, warm=False, bars=(1, 2)); lead(p, "vas", [x for i, x in enumerate(n) if i not in (1, 3)], -18, .15, [(150, -3), (900, 0), (2500, -4), (8000, -14)])
+    a = S["4"] + .08; b = (S["5"] - a) / 6; p = Piece("valley4", -17, wet=.45, ir=HALL, stop=S["5"] + .3, fade=.3); n = tune(a, b, -12, warm=False, bars=(1, 2)); lead(p, "vas", [x for i, x in enumerate(n) if i not in (1, 3)], -18, .15, [(150, -3), (900, 0), (2500, -4), (8000, -14)])
     p.add(note("cbz", 38, 1.2, -19, rel=.4), a, -.1); p.add(note("cbz", 33, 1.2, -20, rel=.4), a + 3 * b, -.1); p.add(eq(note("fdp", 93, 5.5 * b, -32, skip=1, fin=.6, rel=.3), [(500, -20), (1700, 0), (5000, -12)]), a, .5)
 def fall5():
     """down with the smoke, faster and faster, through the hole"""
-    a = S["5"] + .05; e = S["6"]; d = e - a; p = Piece("fall5", -16.5, wet=.3, ir=HALL, stop=e - .04, fade=.05); v = ((0, -14), (.5, -5), (1, 2))
+    a = S["5"] + .05; e = S["6"]; d = e - a; p = Piece("fall5", -15, wet=.3, ir=HALL, stop=e - .04, fade=.05); v = ((0, -14), (.5, -5), (1, 2))
     for k, m0, m1, l, pan in (("vnt", 81, 64, -21, -.5), ("vat", 69, 51, -20, .4), ("vct", 62, 39, -18, -.2), ("vct", 63, 40, -20, .3)): slide(p, k, a, d, m0, m1, l, pan, v, PONT if k != "vct" else None, pw=1.7)
     p.add(note("cbt", 40, d, -20, fin=.5, env=[(0, -12), (d, 2)], curve=lambda t: -4 * np.clip(t / d, 0, 1)), a)
 def book6():
-    p = Piece("book6", -21, wet=.26, stop=S["7"] + .2, fade=.2); a = S["6"]
+    p = Piece("book6", -18.5, wet=.26, stop=S["7"] + .2, fade=.2); a = S["6"]
     for t, m, l in ((a + .12, 50, 0), (a + .55, 53, -3), (C["lean"] + .02, 56, 1), (C["lean"] + .45, 53, -4), (C["lean"] + .85, 50, -3), (wd("L06", 7) - .02, 57, 0)): p.add(note("piz", m + 12, 1., -18 + l, rel=.3), t, .1); p.add(note("cbz", m - 24 if m > 52 else 38, 1., -20 + l, rel=.3), t, -.15)
     h = wd("L06", 7); p.add(eq(note("fdt", 74, S["7"] - h + .1, -24, fin=.3, env=[(0, -10), (.7, 0)]), PONT), h, .2); p.add(eq(note("fdt", 75, S["7"] - h - .1, -26, fin=.3, env=[(0, -12), (.5, 0)]), PONT), h + .2, -.2)      # take it
 def page7():
     """a slow heart; one low pluck on each name; on 'the little one' a single high string"""
-    p = Piece("page7", -19, wet=.28, ir=HALL, stop=C["hold"] + .0, fade=.04); t = S["7"] + .1
+    p = Piece("page7", -17, wet=.28, ir=HALL, stop=C["hold"] + .0, fade=.04); t = S["7"] + .1
     while t < C["hold"] - .35: heart(p, t, -11); t += .93
     nm = [at("L07"), wd("L07", 1), wd("L07", 3)]
     for i, q in enumerate(nm): p.add(note("cbz", (38, 34, 33)[i], 1.4, -13, rel=.4), q - .02); d = (nm + [S["8"]])[i + 1] - q; p.add(note("vct", (50, 51, 53)[i], d, -22, fin=.25, env=[(0, -8), (d, 0)]), q, -.3); p.add(note("vct", (56, 57, 59)[i], d, -24, fin=.3, env=[(0, -8), (d, 0)]), q, .3)
@@ -175,11 +175,11 @@ def page8():
     a = C["page"]; e = S["9"]; p = Piece("page8", -23, wet=.4, ir=HALL, stop=e + .1, fade=.2); p.add(note("cbz", 33, 1., -16, rel=.3), a); p.add(note("vcp", 45, e - a, -24, skip=.2, fin=.2, env=[(0, 0), (e - a, -10)], curve=lambda t: -1. * t), a, -.2)
 def theft9():
     """one bow, a half tone higher every time the broom gives a hand; dead on the twig"""
-    a = S["9"] + .1; e = C["snap"]; p = Piece("theft9", -20.5, wet=.22, stop=e - .01, fade=.012); n = 5; st = (e - a) / n
+    a = S["9"] + .1; e = C["snap"]; p = Piece("theft9", -18, wet=.22, stop=e - .01, fade=.012); n = 5; st = (e - a) / n
     for i in range(n): d = st + (.02 if i < n - 1 else .05); y = note("fd", 62 + (0, 1, 3, 4, 6)[i], d, -20 + i * .9, fin=.004, rel=.05, skip=.2, curve=lambda t: -.4 * np.exp(-t / .05)); p.add(press(eq(y, PONT), .02, d, f"th{i}", rate=26 + 3 * i, amt=.7), a + i * st, .15); p.add(note("cbz", 33 + (0, 1, 0, 1, 2)[i], .5, -20 + i, rel=.15), a + i * st, -.1)
 def bag11():
     """FULL ORCHESTRA: the face opens like a bag"""
-    a = C["string"]; e = S["12"]; d = e - a; p = Piece("bag11", -10.5, wet=.26, ir=HALL, stop=e + .0, fade=.05); orch(p, a, d, 34, (80, 81, 86, 87), env=[(0, 4), (.15, 0), (.5, -2), (d, 3)]); p.add(hit("gong", -9, 2.6, .8), a, .1); p.add(hit("cym", -13, 2.), a, .3)
+    a = C["string"]; e = S["12"]; d = e - a; p = Piece("bag11", -8.5, wet=.26, ir=HALL, stop=e + .0, fade=.05); orch(p, a, d, 34, (80, 81, 86, 87), env=[(0, 4), (.15, 0), (.5, -2), (d, 3)]); p.add(hit("gong", -9, 2.6, .8), a, .1); p.add(hit("cym", -13, 2.), a, .3)
     slide(p, "tbn", a, d, 50, 40, -12, .4, ((0, 0), (1, 2)), pw=1.3, fin0=.004); slide(p, "hrn", a, d, 57, 46, -14, -.4, ((0, 0), (1, 2)), pw=1.3, fin0=.004); slide(p, "vct", a + .2, d - .2, 45, 57, -15, -.3, ((0, -8), (1, 2)), PONT)
     for i in range(5): p.add(hit("giant" if i % 2 == 0 else "giant2", -10 + i, .8), a + .5 + i * .24, (-.25, .25)[i % 2])
     q = Piece("tremble11", -26, wet=.3, ir=HALL, stop=a - .005, fade=.01); q.add(eq(note("fdt", 87, a - S["11"] - .02, -24, fin=.1, env=[(0, -10), (.3, 0)]), PONT), S["11"] + .02, .2)
@@ -190,48 +190,48 @@ def drag12():
     slide(p, "vnt", a, d, 75, 82, -22, .5, ((0, -3), (1, -6)), PONT); slide(p, "vat", a, d, 63, 69, -22, -.5, ((0, -3), (1, -6)), PONT)
 def violin13():
     """one violin alone, at the bridge, hardly moving, while the teeth go by; it holds its breath with the eye (14 is empty) and comes back in 15 to stop on 'nobody'"""
-    G = [(300, -12), (900, -2), (1600, 0), (3000, 3), (6000, 2), (10000, -8)]; a = S["13"] + .1; e = S["14"]; d = e - a; p = Piece("violin13", -21, wet=.34, ir=HALL, stop=e - .01, fade=.05); T1, T2 = at("L11") - a, wd("L11", 5) - a
+    G = [(300, -12), (900, -2), (1600, 0), (3000, 3), (6000, 2), (10000, -8)]; a = S["13"] + .1; e = S["14"]; d = e - a; p = Piece("violin13", -18.5, wet=.34, ir=HALL, stop=e - .01, fade=.05); T1, T2 = at("L11") - a, wd("L11", 5) - a
     for q0, q1, m in ((0, T1, 81), (T1, T2, 82), (T2, d, 84)): y = note("fdp", m, q1 - q0 + .08, -20, skip=.8, fin=.1, rel=.08, curve=lambda t, L=q1 - q0: .35 * np.sin(t * 2.1) * np.clip(t, 0, 1) + .5 * np.clip((t - L + .3) / .3, 0, 1), env=[(0, -3), ((q1 - q0) / 2, 1), (q1 - q0, 0)]); p.add(press(eq(y, G), .15, q1 - q0, f"v{m}", rate=31, amt=.35, bright=5), a + q0, .12)
-    a = S["15"] + .05; e = wd("L12", 3) - .02; d = e - a; p = Piece("violin15", -20, wet=.34, ir=HALL, stop=e, fade=.02); y = note("fd", 86, d + .1, -20, skip=.9, fin=.12, curve=lambda t: 1.6 * np.clip(t / d, 0, 1) ** 2, env=[(0, -4), (d, 3)]); p.add(press(eq(y, G), .1, d, "v15", rate=34, amt=.55, bright=6), a, .12); p.add(eq(note("fdp", 74, d + .1, -29, skip=.5, fin=.2), G), a, -.1)
+    a = S["15"] + .05; e = wd("L12", 3) - .02; d = e - a; p = Piece("violin15", -18, wet=.34, ir=HALL, stop=e, fade=.02); y = note("fd", 86, d + .1, -20, skip=.9, fin=.12, curve=lambda t: 1.6 * np.clip(t / d, 0, 1) ** 2, env=[(0, -4), (d, 3)]); p.add(press(eq(y, G), .1, d, "v15", rate=34, amt=.55, bright=6), a, .12); p.add(eq(note("fdp", 74, d + .1, -29, skip=.5, fin=.2), G), a, -.1)
 def away16():
     """she goes: bass and tuba step after her on three legs, further and further off"""
-    a = S["16"] + .05; p = Piece("away16", -21.5, wet=.45, ir=HALL, stop=at("L14") - .55, fade=.3)
+    a = S["16"] + .05; p = Piece("away16", -19, wet=.45, ir=HALL, stop=at("L14") - .55, fade=.3)
     for i, (t, m) in enumerate(((0, 38), (.62, 33), (1.24, 39), (1.86, 38))): p.add(note("cbz", m, 1., -15 - 2 * i, rel=.3), a + t, .1 + .12 * i); p.add(note("tub", m, .42, -19 - 2.5 * i, fin=.01, rel=.15, env=[(0, 0), (.42, -8)]), a + t, .15 + .1 * i); p.add(note("vcp", m + 12, .5, -24 - 2 * i, skip=.1, fin=.03, rel=.2, env=[(0, 0), (.5, -8)]), a + t, -.2)
 def dawn17():
     """one voice. It has sung one bar when she calls; nobody answers, and it goes on alone"""
-    b = .36; a = ve("L13") + .12; e = at("L14") - .08; ns = tune(a, (e - a) / 3, warm=False, bars=(1,)); p = Piece("dawn17", -22, wet=.32, stop=e, fade=.12); fiddle(p, ns, inst="fdp", seed="d1"); a = ve("L14") + .3; ns = tune(a, .37, warm=False, bars=(2,)); p = Piece("dawn17b", -22, wet=.32, stop=at("L15") - .02, fade=.25); fiddle(p, ns, inst="fdp", seed="d2", last=.4)
+    b = .36; a = ve("L13") + .12; e = at("L14") - .08; ns = tune(a, (e - a) / 3, warm=False, bars=(1,)); p = Piece("dawn17", -20.5, wet=.32, stop=e, fade=.12); fiddle(p, ns, inst="fdp", seed="d1"); a = ve("L14") + .3; ns = tune(a, .37, warm=False, bars=(2,)); p = Piece("dawn17b", -20, wet=.32, stop=at("L15") - .02, fade=.25); fiddle(p, ns, inst="fdp", seed="d2", last=.4)
 def fire18():
     """the fire goes: one low note sinks away with it, and one high string breaks off with the last smoke"""
-    a = C["out18"] - .75; e = S["19"]; d = e - a; p = Piece("fire18", -19, wet=.4, ir=HALL, stop=e + .1, fade=.3); v = ((0, -6), (.35, 1), (1, -14)); slide(p, "cbs", a, d, 40, 33, -17, 0, v, fin0=.2); slide(p, "vcp", a, d, 52, 45, -20, -.25, v, fin0=.3); slide(p, "vct", a, d, 58, 51, -23, .3, v, fin0=.3)
+    a = C["out18"] - .75; e = S["19"]; d = e - a; p = Piece("fire18", -17.5, wet=.4, ir=HALL, stop=e + .1, fade=.3); v = ((0, -6), (.35, 1), (1, -14)); slide(p, "cbs", a, d, 40, 33, -17, 0, v, fin0=.2); slide(p, "vcp", a, d, 52, 45, -20, -.25, v, fin0=.3); slide(p, "vct", a, d, 58, 51, -23, .3, v, fin0=.3)
     q = C["thread"] + .38; p = Piece("thread18", -26, wet=.4, ir=HALL, stop=q, fade=.03); p.add(eq(note("fdp", 86, q - C["out18"] - .3, -26, skip=1, fin=.35, env=[(0, -6), (.8, 0)]), [(500, -20), (1300, 0), (5000, -12)]), C["out18"] + .3, .2)
 def birch19():
-    a = S["19"]; e = C["tock19"] - .06; p = Piece("birch19", -23, wet=.4, ir=HALL, stop=e, fade=.1)
+    a = S["19"]; e = C["tock19"] - .06; p = Piece("birch19", -20, wet=.4, ir=HALL, stop=e, fade=.1)
     for i, (t, m) in enumerate(((.05, 62), (.6, 69), (1.15, 68), (1.7, 65))): p.add(note("pizp", m, .9, -19 - i % 2, rel=.3), a + t, -.1); p.add(note("cbz", 38 if i % 2 == 0 else 33, .9, -22, rel=.3), a + t, .1)
     p.add(eq(note("fdp", 88, e - a, -28, skip=1, fin=.6), [(500, -20), (1300, 0), (5000, -12)]), a, .4); p.add(eq(note("vnt", 81, e - a - .5, -30, fin=1., env=[(0, -10), (1.5, 0)]), PONT), a + .5, -.5)
 def flute20():
     """the flute has it now, in the warm light, with plucked fifths; the whole tune, over two shots"""
-    a = S["20"] + .12; b = (S["22"] - a - .15) / 12; p = Piece("flute20", -20, wet=.34, ir=HALL, stop=S["22"] + .3, fade=.3); n = tune(a, b); lead(p, "flt", n, -17, .1, BIRCH, fin=.03)
+    a = S["20"] + .12; b = (S["22"] - a - .15) / 12; p = Piece("flute20", -17, wet=.34, ir=HALL, stop=S["22"] + .3, fade=.3); n = tune(a, b); lead(p, "flt", n, -17, .1, BIRCH, fin=.03)
     for k, (m, c) in enumerate(((38, (57, 62)), (38, (57, 62)), (33, (57, 61)), (38, (57, 62)))):
         t = a + 3 * k * b; p.add(note("cbz", m, 1.2, -21, rel=.4), t, -.15); p.add(note("piz", c[0], .7, -25, rel=.3), t + b, .25); p.add(note("piz", c[1], .7, -26, rel=.3), t + 2 * b, .3)
         for m2 in c: p.add(note("vas", m2, 3 * b, -30, skip=.2, fin=.2, rel=.2), t, -.3)
 def hope22():
     """she only wants out: it climbs, brighter with every step, holds its breath with the twigs, and is gone on the stroke"""
-    a = S["22"] + .05; h = C["stop22"]; e = C["sweep22"]; p = Piece("hope22", -18, wet=.3, ir=HALL, stop=e, fade=.012); st = (h - a) / 8
+    a = S["22"] + .05; h = C["stop22"]; e = C["sweep22"]; p = Piece("hope22", -15.5, wet=.3, ir=HALL, stop=e, fade=.012); st = (h - a) / 8
     for i, m in enumerate((62, 66, 69, 71, 69, 71, 74, 76)): p.add(note("piz", m, .6, -20 + i * .5, rel=.2), a + i * st, -.2 + .06 * i)
     for k, (t, c) in enumerate(((0, (50, 57, 66)), (4 * st, (52, 59, 68)))): pads(p, "vas" if k else "vcp", a + t, 4 * st + .1, [m if k else m for m in (c if k else (50, 57, 62))], -26 + 2 * k, fin=.2, env=[(0, -4), (4 * st, 1)])
     lead(p, "flt", [(a + 2 * st, 74, 2 * st, "bow"), (a + 4 * st, 76, 2 * st, "slur"), (a + 6 * st, 78, h - a - 6 * st, "slur")], -21, .15, BIRCH); d = e - h
     for k, m, l, pan in (("vns", 80, -20, .4), ("vns", 74, -20, -.4), ("vas", 68, -21, .2), ("vas", 62, -21, -.2), ("vcs", 50, -20, -.1), ("flt", 80, -24, .1)): p.add(note(k, m, d + .1, l, skip=.1, fin=.12, env=[(0, -3), (d * .5, -5), (d, 4)]), h - .05, pan)             # G sharp over D: it wants to go home, and never does
 def bury25():
-    a = C["lift"] - .05; p = Piece("bury25", -21, wet=.3, ir=HALL, stop=S["26"] + .25, fade=.3); d = S["26"] - a
+    a = C["lift"] - .05; p = Piece("bury25", -18.5, wet=.3, ir=HALL, stop=S["26"] + .25, fade=.3); d = S["26"] - a
     for k, m0, m1, l, pan in (("vcs", 45, 50, -19, -.25), ("vas", 57, 62, -21, .25)): slide(p, k, a, d + .15, m0, m1, l, pan, ((0, -8), (1, 1)), pw=1.4)
 def give26():
     """a warm chord, everything is good now, and one wrong note in it: the black twig that sticks out"""
-    a = S["26"] + .02; e = S["27"]; d = e - a; p = Piece("give26", -18.5, wet=.34, ir=HALL, stop=e - .02, fade=.15); v = [(0, -5), (.8, 0), (d, 1)]
+    a = S["26"] + .02; e = S["27"]; d = e - a; p = Piece("give26", -16.5, wet=.34, ir=HALL, stop=e - .02, fade=.15); v = [(0, -5), (.8, 0), (d, 1)]
     for k, m, l, pan in (("cbs", 38, -21, 0), ("vcs", 50, -18, -.3), ("vcs", 57, -19, .3), ("vas", 66, -20, -.15), ("vas", 62, -20, .2), ("hrn", 57, -23, -.4)): p.add(note(k, m, d, l, skip=.15, fin=.35, rel=.1, env=v), a, pan)
     fiddle(p, [(a + .1, 69, .7, "soft"), (a + .8, 71, .4, "slur"), (a + 1.2, 69, .9, "slur")], inst="fdp", lev=-20, seed="g"); q = wd("L22", 7) - .02; d2 = e - q; y = note("fd", 63, d2 + .1, -16, skip=.4, fin=.25, env=[(0, -8), (.5, 0), (d2, 3)]); p.add(press(eq(y, PONT), .2, d2, "wrong", rate=25, amt=.5), q, .35); p.add(eq(note("vat", 68 - 12 + 7, d2, -22, fin=.3, env=[(0, -8), (d2, 2)]), PONT), q, -.4)
 def all27():
     """THE TUNE WITH ALL ITS VOICES, for the first time: fiddle with its drone strings, flute above, violins and violas under, cellos the other way round, horns in open fifths, bass and soft drum. It rolls on into the full room and makes way for the mother"""
-    a = S["27"] + .02; b = .355; e = a + 12 * b; p = Piece("all27", -13.5, wet=.32, ir=HALL, stop=e + .75, fade=.6); n = tune(a, b); n[-1] = (*n[-1][:2], 2.6 * b, "slur"); up = [(t, m + 12, d, h) for t, m, d, h in n]
+    a = S["27"] + .02; b = .355; e = a + 12 * b; p = Piece("all27", -11.5, wet=.32, ir=HALL, stop=e + .45, fade=.4); n = tune(a, b); n[-1] = (*n[-1][:2], 2.6 * b, "slur"); up = [(t, m + 12, d, h) for t, m, d, h in n]
     fiddle(p, up, lev=-15, seed="all", last=.4); fiddle(p, n, lev=-18, pan=-.12, seed="all2", last=.4); lead(p, "flt", up, -17, .3, BIRCH); lead(p, "vns", n, -17, -.45); lead(p, "vns", [(t, m + 12 if m < 66 else m, d, h) for t, m, d, h in up], -20, .5)
     for i in range(4):
         t = a + 3 * i * b; d = 3 * b * (1 if i < 3 else 1.3); L = -21 + (i == 0)
@@ -241,16 +241,16 @@ def all27():
         for q, m in enumerate(((50, 54, 57), (62, 57, 54), (57, 52, 49), (50, 57, 62))[i]): p.add(note("vcs", m, b, -18, skip=.1, fin=.03, rel=.1), t + q * b, -.25)
 def knot29():
     """the whole tune, very soft, as you sing somebody to sleep; its last note slides wrong with the first knot"""
-    a = S["29"] + .05; k = C["knot"]; b = (k - a) / 10; p = Piece("knot29", -23.5, wet=.36, stop=S["30"] - .01, fade=.12); n = tune(a, b); n = n[:-1]; fiddle(p, [(t, m, d, "soft" if h == "bow" else h) for t, m, d, h in n], inst="fdp", lev=-19, seed="kn")
+    a = S["29"] + .05; k = C["knot"]; b = (k - a) / 10; p = Piece("knot29", -21, wet=.36, stop=S["30"] - .01, fade=.12); n = tune(a, b); n = n[:-1]; fiddle(p, [(t, m, d, "soft" if h == "bow" else h) for t, m, d, h in n], inst="fdp", lev=-19, seed="kn")
     e = S["30"] - k; p.add(eq(note("fdp", 62, e + .05, -19, skip=.8, fin=.07, curve=lambda t: 1.05 * np.clip((t - .08) / .3, 0, 1), env=[(0, 0), (e, 2)]), WOOD), k, .06); p.add(note("vcp", 50, e + .05, -24, skip=.2, fin=.15), k, -.2); p.add(eq(note("vat", 63, e, -25, fin=.15, env=[(0, -6), (e, 3)]), PONT), k, .4)
     for i, c in enumerate(((50, 57), (50, 57), (49, 57))): pads(p, "vcp", a + 3 * i * b, 3 * b if i < 2 else 4 * b, c, -28, fin=.15, wide=.25)
 def hands31():
     """under the friendly voice the low strings get up, turn with the broom and are dead with it"""
-    a = S["31"] + .5; e = C["stop31"]; d = e - a; p = Piece("hands31", -18, wet=.26, ir=HALL, stop=e, fade=.012); v = ((0, -14), (.6, -5), (1, 3))
+    a = S["31"] + .5; e = C["stop31"]; d = e - a; p = Piece("hands31", -16, wet=.26, ir=HALL, stop=e, fade=.012); v = ((0, -14), (.6, -5), (1, 3))
     slide(p, "cbt", a, d, 33, 38, -17, 0, v); slide(p, "vct", a, d, 45, 51, -18, -.3, v, PONT); slide(p, "vat", a + .4, d - .4, 57, 63, -20, .35, v, PONT); y = note("cbs", 38, .75, -17, fin=.05, env=[(0, -6), (.75, 4)]); p.add(press(y, .1, .75, "h31", rate=23, amt=.8, bright=6), e - .75)
 def scream32():
     """the horror under the laughing: the brass play her tune, too low, too slow, a half tone apart; the drum goes with the clapping children; every scream is a stab; dead when the arms are empty"""
-    a = S["32"] + .02; e = S["33"] - .03; d = e - a; p = Piece("scream32", -13, wet=.26, ir=HALL, stop=e, fade=.02); b = d / 6.3
+    a = S["32"] + .02; e = S["33"] - .03; d = e - a; p = Piece("scream32", -11, wet=.26, ir=HALL, stop=e, fade=.02); b = d / 6.3
     for t, m, dd, h in tune(a, b, -24, warm=False, bars=(1, 2)):
         for k, o, l, pan in (("tbn", 0, -14, .3), ("tbn", 1, -18, .45), ("hrn", 7, -18, -.4), ("tub", -12, -15, .1), ("vcs", 12, -18, -.25)): p.add(note(k, m + o if m + o > 31 else m, dd * .98, l, fin=.01, rel=.08, env=[(0, 1), (dd, -1)]), t, pan)
     for i, q in enumerate((C["scream1"], C["scream2"], C["scream3"])):
@@ -260,12 +260,12 @@ def scream32():
     for i in range(int(d / st)): p.add(hit("giantm", -15 + i * .25 + (i % 2 == 0) * 2, .7), a + i * st, (-.25, .25)[i % 2]); i % 2 == 0 and p.add(note("vck", 38 if i % 4 else 39, .3, -15 + i * .2, rel=.1), a + i * st, -.2)
 def last33():
     """after the same string has stopped the same way: the old one nods, two low notes; then a bow starts, leans harder and harder, and black cuts it"""
-    n = C["nod33"]; e = C["black"]; p = Piece("nod33", -19, wet=.4, ir=HALL, stop=e, fade=.012); p.add(note("tub", 38, .7, -17, fin=.03, rel=.3, env=[(0, 0), (.7, -9)]), n, .2); p.add(note("tbn", 44, .8, -19, fin=.03, rel=.3, env=[(0, 0), (.8, -9)]), n + .03, .3); p.add(hit("bdp", -11, 1.2), n)
-    a = C["leave33"] + .2; d = e - a; y = note("cbs", 38, d + .05, -16, fin=.3, curve=lambda t: 1. * np.clip(t / d, 0, 1) ** 2, env=[(0, -12), (d * .6, -2), (d, 5)]); q = Piece("last33", -15.5, wet=.22, ir=HALL, stop=e, fade=.012); q.add(press(y, .4, d, "last", rate=25, amt=.85, bright=7), a); q.add(press(eq(note("fd", 62, d, -20, skip=.3, fin=.5, env=[(0, -14), (d, 4)], curve=lambda t: 1. * np.clip(t / d, 0, 1) ** 2), PONT), .5, d, "l2", rate=31, amt=.7), a, .2); q.add(eq(note("vat", 68, d - .3, -21, fin=.6, env=[(0, -14), (d - .3, 4)]), PONT), a + .3, -.4)
+    n = C["nod33"]; e = C["black"]; p = Piece("nod33", -17.5, wet=.4, ir=HALL, stop=e, fade=.012); p.add(note("tub", 38, .7, -17, fin=.03, rel=.3, env=[(0, 0), (.7, -9)]), n, .2); p.add(note("tbn", 44, .8, -19, fin=.03, rel=.3, env=[(0, 0), (.8, -9)]), n + .03, .3); p.add(hit("bdp", -11, 1.2), n)
+    a = C["leave33"] + .2; d = e - a; y = note("cbs", 38, d + .05, -16, fin=.3, curve=lambda t: 1. * np.clip(t / d, 0, 1) ** 2, env=[(0, -12), (d * .6, -2), (d, 5)]); q = Piece("last33", -13.5, wet=.22, ir=HALL, stop=e, fade=.012); q.add(press(y, .4, d, "last", rate=25, amt=.85, bright=7), a); q.add(press(eq(note("fd", 62, d, -20, skip=.3, fin=.5, env=[(0, -14), (d, 4)], curve=lambda t: 1. * np.clip(t / d, 0, 1) ** 2), PONT), .5, d, "l2", rate=31, amt=.7), a, .2); q.add(eq(note("vat", 68, d - .3, -21, fin=.6, env=[(0, -14), (d - .3, 4)]), PONT), a + .3, -.4)
 def render():
     M = np.zeros((2, N + 4 * SR)); w = onestring(); Piece.all.remove(w); a, y = w.render(); i33 = int(round((C["stop33"] - C["stop1"]) * SR)); log = []
     for f in (teeth2, face3, valley4, fall5, book6, page7, page8, theft9, bag11, drag12, violin13, away16, dawn17, fire18, birch19, flute20, hope22, bury25, give26, all27, knot29, hands31, scream32, last33): f()
-    for t in (int(round((C["stop1"] - S1) * SR)), i33): M[:, t:t + y.shape[1]] += y; print(f"one string  {t / SR:7.2f}")
+    for t in (int(round((C["stop1"] - S1) * SR)), i33): c = max(0, -t); M[:, t + c:t + y.shape[1]] += y[:, c:]; print(f"one string  {t / SR:7.2f}")
     for p in Piece.all: a, z = p.render(); a0 = max(0, -a); a = max(0, a); z = z[:, a0:]; n = min(z.shape[1], M.shape[1] - a); M[:, a:a + n] += z[:, :n]; print(f"{p.name:10s} {a / SR:7.2f} - {(a + z.shape[1]) / SR:7.2f}  loudest 0.4 s {p.lufs:6.1f} LUFS  peak {20 * np.log10(abs(z).max()):5.1f} dB", flush=True)
     return M[:, :N]
 def wav(path, y): os.makedirs(os.path.dirname(path) or ".", exist_ok=True); subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-c:a", "pcm_f32le", "-bitexact", path], input=y.T.astype(np.float32).tobytes(), check=True)
