@@ -116,7 +116,7 @@ export function roofF({ t, s, keelX, up, lookUp, duck, u }) {
 }
 
 // ================================================================ 5  ORDERS
-const ordM = make("ordM", () => [[0, -2.15, 0, 20, 0], [1, -1.05, 0.3, 12, 0.02], [2, 1.98, 0.5, -16, 0.35], [3, 0.98, 0.9, -66, 0.03]].map(([i, x, z, yaw, d]) => EMV.fingerLips({ a: kids[i], x, z, y: i === 3 ? 0.95 : 0, yaw, get t0() { return X.lips + d; }, side: i === 3 ? "R" : "R", ...(i === 3 ? { then: { get t() { return X.his; }, to: [0.05, 3.75, 0.95] } } : {}), face: (t) => ({ look: i === 3 ? [0.6 * (1 - soft(X.his - 0.2, X.his, t)), 0] : [0.35 * Math.sign(-x) * (1 - soft(X.lips - 0.3, X.lips, t)), -0.5 * (1 - soft(X.lips - 0.3, X.lips, t))] }), head: (t) => ({ yaw: i === 3 ? 50 * (1 - soft(X.his - 0.12, X.his + 0.2, t)) : 0, nod: i === 3 ? 0 : -8 * (1 - soft(X.lips - 0.2, X.lips + 0.2, t)) }), rim: ICE(1, 0.7) })));
+const ordM = make("ordM", () => [[0, -2.15, 0, 20, 0], [1, -1.05, 0.3, 12, 0.02], [2, 1.98, 0.5, -16, 0.35], [3, 0.98, 0.9, -66, 0.03]].map(([i, x, z, yaw, d]) => EMV.fingerLips({ a: kids[i], x, z, y: i === 3 ? 0.95 : 0, yaw, get t0() { return X.lips + d; }, side: i === 3 ? "R" : "R", ...(i === 3 ? { then: { get t() { return X.his; }, to: [0.05, 3.95, 0.95] } } : {}), face: (t) => ({ look: i === 3 ? [0.6 * (1 - soft(X.his - 0.2, X.his, t)), 0] : [0.35 * Math.sign(-x) * (1 - soft(X.lips - 0.3, X.lips, t)), -0.5 * (1 - soft(X.lips - 0.3, X.lips, t))] }), head: (t) => ({ yaw: i === 3 ? 50 * (1 - soft(X.his - 0.12, X.his + 0.2, t)) : 0, nod: i === 3 ? 0 : -8 * (1 - soft(X.lips - 0.2, X.lips + 0.2, t)) }), rim: ICE(1, 0.7) })));
 export function ordersF({ t, s, speak, dip, lips, his, u }) {
   Object.assign(X, { lips, his }); const h = HA.hall("ORDERS", t, { shiver: speak }), p = K.orders(t, { speak, dy: 190 * dip }), cam = camera({ x: 540, y: 2036, k: 183, yaw: 0, tilt: 0.08 }), g = ordM.map((m) => figs(m.at(s), cam).svg);
   return G(drift(u, 1.0, 1.04, [560, 1050]), h.back + p.back + K.shiver(t, { speak, n: 16, seed: 3 }) + g[0] + g[1] + g[2] + g[3] + HA.nets(t, { a: 0.1 }));
@@ -125,7 +125,7 @@ export function ordersF({ t, s, speak, dip, lips, his, u }) {
 // ================================================================ 6  LONGING
 const longM = make("longM", () => swinging({ id: "long", dur: 6, at(t) {
   const P = egle.prop, a = soft(0, 1.6, t), sm = X.miss(t), st = standing(egle, { t, yaw: 24, pos: [0, 0, 0], pose: { root: [0.03 * Math.sin(t * 0.8), P.hip - 0.014, 0], twist: 6, bend: 1, breath: Math.sin(t * 1.7), breathAmp: 0.03, head: { yaw: 8 - 6 * a, nod: lerp(-20, -10, sm), tilt: lerp(-2, -7, sm) } }, face: { expr: mix2("smile", "longing", sm), look: [0.35 * (1 - a), -0.75 + 0.25 * sm], blink: 0 } });
-  const y = 5.02 - 0.42 * soft(0.4, 2.6, t) + 0.04 * Math.sin(t * 1.3), w = within(st, "L", { p: [1.2, y, 0.5], aim: [0.3, 0.92, 0.05], palm: [0.45, -0.1, -0.88], pose: "palm", pole: [0.5, -0.95, 0.1] }); reach(st, "L", w.p, w); st.rim = AMB(-1, 0.9); return { people: [st], solids: [] };
+  const y = 5.02 - 0.42 * soft(0.4, 2.6, t) + 0.04 * Math.sin(t * 1.3), w = within(st, "L", { p: [1.0, y, 0.5], aim: [0.3, 0.92, 0.05], palm: [0.45, -0.1, -0.88], pose: "palm", pole: [0.5, -0.95, 0.1] }); reach(st, "L", w.p, w); st.rim = AMB(-1, 0.9); return { people: [st], solids: [] };
 } }));
 export function longingF({ t, s, miss, sink, u }) {
   X.miss = miss; const cam = make("longC", () => { const h = V.LONGING.heads.egle; return aimCam(longM, 0.9, { ...h, yaw: 0 }, { tilt: 0.1, fixed: true }); }), h = HA.hall("LONGING", t), p = K.sinks(t, { u: sink });
@@ -133,31 +133,32 @@ export function longingF({ t, s, miss, sink, u }) {
 }
 
 // ================================================================ 7  RISE
-const ride = make("ride", () => [EMV.rider({ a: egle, b: kids[3], yaw: 6, w: 0.75, wet: 0.7, rim: GOLD(1), wind: (t) => [0.25 * Math.sin(t * 3), 0.05] }), ...[0, 1, 2].map((i) => EMV.rider({ a: kids[i], yaw: 14 + 5 * i, w: 0.85, wet: 0.7, ...(i === 1 ? { free: "L" } : {}), rim: GOLD(1), wind: (t) => [0.25 * Math.sin(t * 3 + i), 0.05] }))]);
+const ride = make("ride", () => [EMV.rider({ a: egle, b: kids[3], yaw: 6, w: 0.75, wet: 0.3, rim: GOLD(1), wind: (t) => [0.25 * Math.sin(t * 3), 0.05] }), ...[0, 1, 2].map((i) => EMV.rider({ a: kids[i], yaw: 14 + 5 * i, w: 0.85, wet: 0.3, ...(i === 1 ? { free: "L" } : {}), rim: GOLD(1), wind: (t) => [0.25 * Math.sin(t * 3 + i), 0.05] }))]);
 export function riseF({ t, s, rise, u }) {
-  const N = [-96, 0], S = SH.shore("RISE", t, { hill: { u: clamp(rise / 0.42) * 0.8, x: 470, k: 100 }, neck: rise > 0.34 ? [lerp(520, 800, 1), 200, 1440] : null, spray: { t0: X.t0 + 0.55, x: 420, y: 1420, k: 430 } }), p = K.rise(t, { u: rise });
-  const seat = p.at.riders, men = ride.map((m, i) => { const [x, y, k] = seat[i]; return figs(m.at(s), camera({ x, y: y + 0.12 * k, k: k * 1.0, yaw: 0, tilt: 0.1 })).svg; }).reverse().join("");
-  return G(drift(u, 1.05, 1.0, [500, 1150]), S.back + G(`translate(${N[0]} ${N[1]})`, p.back + p.clip(men) + p.front) + S.mid + F.churn(t, 520, 420, 1450, { k: 60 }) + S.front + S.light);
+  const N = [-96, 0], out = soft(0.5, 0.78, rise), S = SH.shore("RISE", t, { neck: rise > 0.46 ? [890, lerp(120, 205, out), 1440] : null, spray: { t0: X.burst, x: 380, y: 1425, k: 430 } }), p = K.rise(t, { u: rise });
+  const seat = p.at.riders, men = rise < 0.4 ? "" : ride.map((m, i) => { const [x, y, k] = seat[i]; return figs(m.at(s), camera({ x, y: y + 0.12 * k, k: k * 1.0, yaw: 0, tilt: 0.1 })).svg; }).reverse().join("");
+  const hh = 640 * soft(-0.05, 0.36, rise) * (1 - 0.94 * soft(0.5, 0.82, rise)), hump = K.hill(t, { x: 670, base: 1452, y: 0, w: 1120, h: hh, foam: 0, run: 1, seed: 3, open: 0.12 * soft(0.38, 0.5, rise) }), on = (0.55 + 0.45 * soft(0.02, 0.4, rise)) * (1 - 0.75 * soft(0.75, 1, rise));
+  return G(drift(u, 1.05, 1.0, [500, 1150]), S.back + S.mid + G(`translate(${N[0]} ${N[1]})`, p.back + p.clip(men) + p.front) + hump + F.churn(t, 600, 590, 1440, { k: 62, sq: 0.07, on }) + S.front + S.light);
 }
 
 // ================================================================ 8, 25b  CHIN
 const chinE = make("chinE", () => EMV.forehead({ a: egle, yaw: 80, wet: 0.5, rim: GOLD(-1), snout: false, sink: 0.4 })), chinG = make("chinG", () => EMV.count({ a: kids[3], yaw: 34, wet: 0.4, rim: GOLD(-1), get beats() { return X.beats; } }));
 export function chinF({ t, s, down, speak = 0, people = true, thin = 0, eyeGhost = 0, u, look }) {
   const gold = X.mood === "gold", S = SH.shore("CHIN", t, thin ? { foam: F.wave("CHIN", t, { w0: thin }) } : {}), p = K.chinDown(t, { u: down, speak, look, ...(gold ? {} : { rim: ICE(-1, 0.9) }) }); let g = "";
-  if (people) { const c1 = make("chinC1", () => aimCam(chinE, 2, { ...V.CHIN.heads.egle, yaw: 0 }, { tilt: 0.1, fixed: true })), c2 = make("chinC2", () => aimCam(chinG, 0, { ...V.CHIN.heads.girl, yaw: 0 }, { tilt: 0.1, fixed: true })); g = figs(chinE.at(s + 2), c1).svg + figs(chinG.at(s), c2).svg; }
-  return G(drift(u, 1.0, 1.05, [480, 1200]), S.back + S.mid + p.back + p.front + g + S.front + S.light);
+  if (people) { const c1 = make("chinC1", () => aimCam(chinE, 2, { ...V.CHIN.heads.egle, x: 436, yaw: 0 }, { tilt: 0.1, fixed: true })), c2 = make("chinC2", () => aimCam(chinG, 0, { x: 138, y: 1196, k: 192, yaw: 0 }, { tilt: 0.1, fixed: true })); g = figs(chinE.at(s + 2), c1).svg + figs(chinG.at(s), c2).svg; }
+  return G(drift(u, 1.05, 1.11, [420, 1130]), S.back + S.mid + p.back + p.front + g + S.front + S.light);
 }
 
 // ================================================================ 9a  FEET
-const feetE = make("feetE", () => EMV.standKid({ a: egle, yaw: 8, wet: 0.9, wind: (t) => [0.12 * Math.sin(t * 1.7), 0] })), feetG = make("feetG", () => EMV.standKid({ a: kids[3], x: 1.5, z: 0.25, yaw: -12, wet: 0.9 }));
-export function feetF({ t, s, w0, u }) {
-  const c = F.call("FEET", t, { w0 }), S = SH.shore("FEET", t, { foam: c }), cam = camera({ x: 400, y: 1290, k: 400, yaw: 0, tilt: 0.42 });
+const feetE = make("feetE", () => EMV.standKid({ a: egle, yaw: 8, wet: 0.9, wind: (t) => [0.12 * Math.sin(t * 1.7), 0] })), feetG = make("feetG", () => EMV.standKid({ a: kids[3], x: 1.27, z: 0.3, yaw: -10, wet: 0.9 }));
+export function feetF({ t, s, w0, stay, u }) {
+  const c = F.call("FEET", t, { w0: w0 - EP.WAVES.period, stay }), S = SH.shore("FEET", t, { foam: c }), cam = camera({ x: 310, y: 1262, k: 470, yaw: 0, tilt: 0.42 });
   return G(drift(u, 1.0, 1.05, [540, 1250]), S.back + S.mid + figs(feetE.at(s), cam).svg + figs(feetG.at(s), cam).svg + S.front + S.light);
 }
 // ================================================================ 9b  SAYS
 export function saysF({ t, speak, u }) {
   const S = SH.shore("SAYS", t, { word: speak, neck: [540, 330, 1440] }), p = K.says(t, { speak });
-  return G(drift(u, 1.0, 1.05, [540, 860]), S.back + p.back + K.rings(t, { x: 560, y: 1450, rx: 620, squash: 0.17, speak, n: 6, w: 8 }) + S.mid + S.front + S.light);
+  return G(drift(u, 1.0, 1.05, [540, 860]), S.back + S.mid + p.back + K.rings(t, { x: 560, y: 1450, rx: 620, squash: 0.17, speak, n: 6, w: 8 }) + S.front + S.light);
 }
 
 // ================================================================ 9c, 12  DUNE
@@ -168,10 +169,10 @@ function farGroup(t, s, play) {      // tiny below: his head on the sand, his ne
   return b.svg + h.svg + ppl.sort((a, c) => a[2] - c[2]).map(([m, x, y]) => figs(m.at(s), at(x, y), { tol: 0.9 }).svg).join("");
 }
 const lieA = make("lieA", () => EMV.lieDune({ a: young, yaw: 170, head: (t) => ({ nod: X.nod(t), yaw: X.turn(t) }), rim: GOLD(1), wind: (t) => [0.12 * Math.sin(t * 2.3), 0] }));
-export function duneF({ t, s, z = 1, nod = () => 0, turn = () => 0, play = false, crawl = null, up = 99, u, scythe = 1 }) {
-  Object.assign(X, { nod: () => 0, turn: () => 0 }); const cam = make("duneC", () => aimCam(lieA, 0.1, { ...V.DUNE.heads.young, yaw: 0 }, { tilt: 0.45, fixed: true })); Object.assign(X, { nod, turn });
+export function duneF({ t, s, z = 1, nod = () => 0, turn = () => 0, play = false, crawl = null, up = 99, u }) {
+  Object.assign(X, { nod: () => 0, turn: () => 0 }); const cam = make("duneC", () => aimCam(lieA, 0.1, { ...V.DUNE.heads.young, yaw: 0 }, { tilt: 0.62, fixed: true })); Object.assign(X, { nod, turn });
   const m = crawl === null ? lieA : make(`lieB ${crawl.toFixed(2)} ${up.toFixed(2)}`, () => EMV.lieDune({ a: young, yaw: 170, crawl, up, head: (t) => ({ nod: X.nod(t), yaw: X.turn(t) }), rim: GOLD(1) }));
-  const S = SH.shore("DUNE", t), w = V.DUNE.scythe, sc = scythe ? SC.scythe({ x: w.x, y: w.y, k: 210, ang: 76, side: -1, t, i: 1 }).svg : "";
+  const S = SH.shore("DUNE", t), w = V.DUNE.scythe, back = crawl === null ? 0 : soft(crawl, up + 0.3, s), sc = SC.scythe({ x: w.x + 60 * back, y: w.y + 900 * back, k: 128, ang: 16, side: -1, t, i: 1, len: 6 }).svg;
   return G(drift(u, z, z * 1.04, [560, 1100]), S.back + farGroup(t, s + 1, play) + S.mid + sc + figs(m.at(s), cam).svg + S.front + S.light);
 }
 
@@ -181,13 +182,13 @@ export function draw(shot, t, x) {
   switch (shot) {
     case "1": return nestF({ t, s, u, tight: u * u * (3 - 2 * u) * 0.6 + u * 0.4, down: 0.25 + 0.75 * clamp(s / 1.25), gust: soft(1.3, 1.6, s) * (1 - soft(1.8, 2.4, s)) });
     case "2": { const f = x.word("L02", 4); return hugF({ t, s, u, hug: soft(f, f + 0.16, t) * (1 - soft(f + 0.3, f + 0.7, t)), lay: (q) => K.stopDead(clamp((q + x.t0 - L.L02.voEnd) / Math.min(0.5, Math.max(0.3, x.t1 - L.L02.voEnd - 0.1)))) }); }
-    case "3": { const e = x.word("L03", 7), near = clamp((t - e + 0.05) / Math.max(1.2, L.L03.voEnd + 0.2 - e)), h = x.word("L03", 8), hu = soft(h, h + 0.7, t); return eyeF({ t, u, mirror: mirrorHall(t, t - e + 0.2, near), beat: beat(s), hand: hu > 0.001 ? flatHand({ x: lerp(-460, 212, hu), y: lerp(1700, 1500, hu), k: 480, ang: -24, who: "egle", t, sash: false, press: soft(h + 0.6, h + 0.9, t) }).svg : "" }); }
+    case "3": { const e = x.word("L03", 7), near = clamp((t - e + 0.05) / Math.max(1.2, L.L03.voEnd + 0.2 - e)), h = x.word("L03", 8), hu = soft(h, h + 0.7, t); return eyeF({ t, u, mirror: mirrorHall(t, t - e + 0.2, near), beat: beat(s), hand: hu > 0.001 ? flatHand({ x: lerp(-460, 212, hu), y: lerp(1700, 1500, hu), k: 480, ang: -24, who: "egle", t, sash: false, press: 0 }).svg : "" }); }
     case "4": return roofF({ t, s, u, keelX: (q) => lerp(1420, -300, clamp(q / D)), up: clamp((s - 0.7) / 1.3), lookUp: (q) => soft(0.25, 0.75, q), duck: (q) => soft(0.9, 1.3, q) * (1 - 0.6 * soft(D - 0.8, D, q)) });
     case "5": { const v = L.L05.voEnd - x.t0; return ordersF({ t, s, u, speak: says("L05", t), lips: v - 0.35, his: v + 0.35, dip: K.stopDead((s - v - 0.1) / 0.55) }); }
     case "6": return longingF({ t, s, u, miss: (q) => soft(0.5, 1.7, q), sink: clamp((s - 0.5) / (D - 0.5)) });
-    case "7": return riseF({ t, s, u, rise: clamp((s + 0.35) / 2.3) });
+    case "7": x.burst = x.t0 + 0.75; return riseF({ t, s, u, rise: clamp((s + 0.35) / 2.3) });
     case "8": { const b1 = x.word("L07", 8) - x.t0, b2 = x.word("L07", 9) - x.t0; x.beats = [b1, b2]; return chinF({ t, s, u, down: clamp(0.35 + s / 0.8), speak: says("L07", t) }); }
-    case "9a": return feetF({ t, s, u, w0: x.t0 - 0.1 });
+    case "9a": return feetF({ t, s, u, w0: x.t0 - 0.12, stay: Math.max(0.3, D - 1.2) });
     case "9b": return saysF({ t, s, u, speak: says("L08", t) });
     case "9c": return duneF({ t, s, u, nod: (q) => 5 * soft(L.L08.voEnd + 0.3, L.L08.voEnd + 0.7, q + x.t0) });
     case "12a": return duneF({ t, s, u, z: 1.12, play: true, nod: (q) => -8 * soft(0.4, 0.9, q) });
