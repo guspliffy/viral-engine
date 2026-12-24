@@ -230,8 +230,8 @@ whistle("11 HIS whistle (glass)", t11, 0, S(12), -21, k0=1); s = Seg("11 plucked
 # ---- 12-13: one warm note, three notes of HER tune, two bars more; the slip breaks it off
 m, slip = H(12, "mama", 1.1), H(13, "slip", 1.03); bar = (slip + .08 - (m + .62)) / 2.72
 s = Seg("12-13 HER tune, broken off", m, 0, -20, stop=slip + .02, damp=.012)
-s.tone("vli", m + .04, .66, [(0, midi("D4") - .4), (.09, midi("D4")), (.66, midi("D4"))], [(0, 0), (.12, .8), (.4, 1), (.66, 0)], g=.6); strum(s, 0, m + .06, 1.2, .3)
-her(s, m + .62, bar, slip + .02, fiddle=.65, dul=.22, drone=.2); s.end()
+s.tone("vli", m + .04, .66, [(0, midi("D4") - .4), (.09, midi("D4")), (.66, midi("D4"))], [(0, 0), (.12, .8), (.4, 1), (.66, 0)], g=1.0); strum(s, 0, m + .06, 1.2, .18)
+her(s, m + .62, bar, slip + .02, fiddle=1.1, dul=.16, drone=.12); s.end()
 # ---- 14: one fiddle note that bends and trembles; two dulcimer notes on "forget"
 t, fg = S(14, .1), H(14, "forget", 2.75)
 s = Seg("14 one bent note", t, 0, -26, stop=E(14), damp=.1); D = E(14) - t; tr = [(.4 + .075 * k, (.75 + .25 * (k % 2)) * (.75 + .25 * np.sin(k * .23))) for k in range(int((D - .6) / .075))]
@@ -277,25 +277,25 @@ a = H(22, "find", 2.06); s = Seg("22 one low drum", a - .01, 2.0, -17); s.drum(h
 s = Seg("23 the line that never arrives", S(23, .1), 0, -16, stop=E(23), damp=.006); L23 = [("vcs", "D3"), ("vcs", "Eb3"), ("vcs", "F3"), ("vlas", "F#3"), ("vlas", "G#3"), ("vlas", "A3"), ("vlas", "B3"), ("vla", "C4"), ("vla", "D4"), ("vla", "Eb4"), ("vln", "F4"), ("vln", "F#4"), ("vln", "G#4"), ("vln", "A4"), ("vln", "Bb4"), ("vln", "B4"), ("vln", "C5"), ("vln", "C#5")]
 w = np.array([1.35 * .94 ** k for k in range(len(L23))]); w = w / w.sum() * (E(23) - S(23, .1)); t = S(23, .1)
 for k, (i, n) in enumerate(L23):
-    last = k == len(L23) - 1; g = .3 + .05 * k; s.note(i, n, t, w[k] + (0 if last else .1), g=g, swell=(.7, 1.1), att=.05, rel=.004 if last else .06, loud=k > 8, hum=not last)
+    last = k == len(L23) - 1; g = (.55 + .035 * k) * (.42 if i in ('vla', 'vln') else 1); s.note(i, n, t, w[k] + (0 if last else .1), g=g, swell=(.7, 1.1), att=.05, rel=.004 if last else .06, loud=k > 8, hum=not last)
     if k > 5: s.note("vcs", midi(n) - 24, t, w[k] + (0 if last else .08), g=g * .7, swell=(.8, 1.1), att=.04, rel=.004 if last else .05, loud=k > 8)
     t += w[k]
 s.end()
 # ---- 24: only one low stroke under each step, each stronger
 s = Seg("24 five low strokes", H(24, "turn1", .5) - .01, 0, -14, stop=H(24, "sink", 2.96) - .06, damp=.06)
 for k in range(5):
-    a = H(24, f"turn{k + 1}", .5 + .5 * k); d = H(24, f"stop{k + 1}", .78 + .5 * k) - a + .1; g = .3 + .17 * k
+    a = H(24, f"turn{k + 1}", .5 + .5 * k); d = H(24, f"stop{k + 1}", .78 + .5 * k) - a + .1; g = .45 + .14 * k
     for n in ("D2", "D3") if k < 2 else ("D2", "D3", "Ab2", "Eb3"): s.tone("vcs", a, d, [(0, midi(n) + k), (d, midi(n) + k + .5)], [(0, 0), (.03, 1), (d - .08, .8), (d, 0)], g=g * (1 if n == "D2" else .5), loud=True, base=midi(n) + k)
     if k > 1: s.drum(hc.BD % "mp_1", a, .2 * k, dur=.45, fade=.15)
 s.end()
 # ---- 25-27: HER TUNE WHOLE, for the first and only time: fiddle, dulcimer, low strings; it ends just before the old hand grabs
 a, grab = VO("L21", .1), H(27, "grab", 2.6); bar = (grab - .12 - a) / 8.35
 s = Seg("25-27 HER TUNE WHOLE", a, 0, -18, stop=grab, damp=.06); t = a + .02
-her(s, t, bar, grab - .03, fiddle=.62, dul=.26, drone=.3, rit=.08)
+her(s, t, bar, grab - .03, fiddle=1.25, dul=.2, drone=.17, rit=.08)
 LOW = [("D2", "F#3", "A3"), ("D2", "D3", "A3"), ("G2", "D3", "B3"), ("A2", "C#3", "E3"), ("G2", "D3", "B3"), ("F#2", "D3", "A3"), ("A2", "G3", "C#4"), ("D2", "F#3", "D4")]; bt = t
 for b, ch in enumerate(LOW):
     L = bar * (1 + .08 * max(0, b - 5)); L = min(L, grab - .03 - bt)
-    for j, n in enumerate(ch): s.note("cbs" if j == 0 and b % 2 == 0 else "vcs" if midi(n) < 57 else "vlas", n, bt, L + .1, g=(.16 + .03 * min(b, 5)) * (1.1 if j == 0 else .8), swell=(.6, 1) if b % 2 == 0 else (1, .6), att=.14, rel=.14)
+    for j, n in enumerate(ch): s.note("cbs" if j == 0 and b % 2 == 0 else "vcs" if midi(n) < 57 else "vlas", n, bt, L + .1, g=(.13 + .025 * min(b, 5)) * (1.1 if j == 0 else .8), swell=(.6, 1) if b % 2 == 0 else (1, .6), att=.14, rel=.14)
     bt += L
 s.end()
 # ---- 27-28: the strings run from the grab and are cut in the middle of a stroke when the first heads turn
