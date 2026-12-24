@@ -109,7 +109,7 @@ export function P17A(S) {
   const { t } = S, kx = -2.55 + 0.19 * S.go, kz = 15.7 - 0.98 * S.go, cam = { world: "yard", x: kx - 1.52, z: kz - 1.4, h: 1.2 + 0.012 * Math.sin(t * 9), head: 45 - 5.5 * t, f: 1500, hy: 900 }, Yd = Y.yard(cam, t, { seaGlow: 0.8, snow: 0.4, near: 1.2 });
   const d = B.draug("climb", { ...st(cam, 1.5, 20.3), t, u: S.rise, wall: Y.wallTop(cam, 1.5).y, part: 1, open: 0, glow: 0.9 }), q = st(cam, 1.5, 21);
   const mv = mk("pig17", () => N.piggyback({ a: ola(), b: liv(), look: (q) => 0.8 + 0.08 * Math.sin(q * 2.2), side: "R", wet: 0.6, faceB: { sea: 0.25, seaFrom: -1 } }));
-  return Yd.back + halo(q.x, q.y - 1.7 * q.m, 2.4 * q.m, soft(0.15, 0.5, S.rise)) + d.back + d.front + d.hands + scr(d.light) + Yd.mid + Yd.light + Y.shadowUnder(cam, kx, kz, 0.36) + place(lowArm(mv.at(t)), cam, kx, kz, 56).svg + kicks(cam, t, (q) => [-2.55 + 0.19 * 2.45 * q, 15.7 - 0.98 * 2.45 * q]) + Yd.front;
+  return Yd.back + halo(q.x, q.y - 1.7 * q.m, 2.4 * q.m, soft(0.15, 0.5, S.rise)) + d.back + d.front + d.hands + scr(d.light) + Yd.mid + Yd.light + Y.shadowUnder(cam, kx, kz, 0.36) + kicks(cam, t, (q) => [-2.55 + 0.19 * 2.45 * q, 15.7 - 0.98 * 2.45 * q]) + place(lowArm(mv.at(t)), cam, kx, kz, 56).svg + Yd.front;
 }
 // B: w = seconds of "ask" and "pay" in this framing
 export const st17B = (s, d, w = { ask: 0.65, pay: 1.28 }) => ({ t: s, d, sea: 0.15 + 0.45 * soft(0, d, s), shut: soft(w.ask - 0.02, w.ask + 0.12, s) * (1 - soft(w.pay - 0.16, w.pay - 0.03, s)), dec: soft(w.pay - 0.2, w.pay + 0.02, s), down: soft(w.ask - 0.3, w.ask, s) * (1 - soft(w.pay - 0.2, w.pay + 0.1, s)), back: 1 - soft(w.ask - 0.4, w.ask - 0.25, s), her: soft(w.pay, w.pay + 0.12, s) });
