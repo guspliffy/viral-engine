@@ -137,9 +137,9 @@ export function water(view = "WATER1", t = 0, o = {}) {
     wrap(`translate(0 ${oy})`, twigs(t, TW_BACK, wind * 0.8) + shoreLeft(t, 740, wind) + willow()) + fogBank(t, hy - 34, 74, 14, M.fog, F(0.5), 13, 110) + wisps(t, hy - 70, hy + 40, 5, 9, M.fogL, F(0.3), 17) + wrap(`translate(0 ${oy})`, twigs(t, [...TW_NEAR, ...(p.twigs ?? [])], wind)); };
   if (view === "WATER1") {
     back = place(740, [1010, 622], { n: 1.25 }) + post(74, 842, 232, 58, t) + lampPool(t, lamp, 740, 2050) + rings(t, o.rings); at.post = [74, 842];
-    front = wisps(t, 1800, 1960, 4, 31, M.fog, F(0.32), 20);
+    front = wisps(t, 1830, 1980, 4, 31, M.fog, F(0.17), 20);
   } else if (view === "SLEEVE") {
-    back = wrap(`translate(-40 -210) scale(1.32)`, place(740, [1010, 622], { n: 1.1 })) + veil(M.night, 0.16) + lampPool(t, lamp, 780, 2050) + rings(t, o.rings); front = wisps(t, 1790, 1960, 4, 31, M.fog, F(0.3), 24); at.horizon = 767;
+    back = wrap(`translate(-40 -210) scale(1.32)`, place(740, [1010, 622], { n: 1.1 })) + veil(M.night, 0.16) + lampPool(t, lamp, 780, 2050) + rings(t, o.rings); front = wisps(t, 1830, 1980, 4, 31, M.fog, F(0.17), 24); at.horizon = 767;
   } else if (view === "MOUTH") {
     back = sky(900, t) + fogBank(t, 940, 300, 3, M.fog, F(0.4), 9, 300) + lake(t, 960, 2050, { n: 0.5, q: 2 }) + wrap("translate(-330 -240) scale(1.9)", willow({ soft: true })) + twigs(t, [[60, -140, 1000, 2.2, 2, 3], [250, -140, 760, 2.1, 2, 4], [830, -140, 900, 2.2, 2, 5], [980, -140, 1180, 2.4, 0, 6], [1090, -140, 800, 2.2, 2, 7]], wind, true) + veil(M.night, 0.4) + lampPool(t, lamp ?? { x: 540, y: 1960, r: 230, a: 0.9 }, 960, 2050) + rings(t, o.rings);
   } else if (view === "FIST") {
