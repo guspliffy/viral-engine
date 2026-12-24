@@ -9,6 +9,7 @@
 //   stay   seconds wave two stands at your feet before it slides back. 33: stay: 99 (the red wave never leaves; it breathes)
 //   red    F.redAt(t, t0): 0 .. 1 in 0.8 s = from `from` to both edges, on to 1.6 = the last white bubbles go under. Let it run on, do not clamp.   First the water under the lace goes dark (~0.1 s), then the foam from below.
 //          33: t0 = w0 + 2.15 + 0.7 + one breath (0.9 .. 1.2). Mood in the same time: EG.mood("flat", "red", min(1, (t - t0) / 0.8)).
+//   seed(e, x, y, { r, ang }) = the first drop of red at one point, e seconds old: draw it over S.back, under the hand (33b), and start redAt ~0.2 s later
 //   from   [[x, y] ...] where it starts. HAND: pass the gap from P's flatHand at.gaps; without it: between the two long fingers by EP. CALL + LAST: the hand
 //   bodies [[x, half width, y of the waterline] ...] what stands in the water; the foam parts round it and a thin collar lies in front of it. Default F.BODIES[view]; [] = nobody
 //   hold   true = the wave stands at its farthest and breathes (34, LAST): F.wave("LAST", t, { hold: true, red: 2 }); a cut from 33 to 34 needs no other state
@@ -35,7 +36,7 @@ export const CAMS = {
   WALK: { hy: 860, f: 1600, h: 1.8, e: [1500, 30], run: 5, out: 1.6, calm: 0.7, lip: 1.8 },
   DUNE: { hy: 560, f: 1500, h: 6.2, e: [925, -6], run: 18, out: 6, calm: 2.5, lip: 7, ps: 6 },
   FEET: { hy: -500, f: 2600, h: 1.34, e: [1560, -4], run: 1.7, out: 0.95, calm: 1.05, lip: 1.05, idle: 1 },
-  HAND: { flat: 1500, e: [1500, -7], run: 1.5, out: 0.98, calm: 1.6, lip: 0.92, ps: 1.2 },
+  HAND: { flat: 1500, e: [1500, -7], run: 1.5, out: 0.98, calm: 1.6, lip: 0.52, ps: 1.2 },
   LAST: { hy: 690, f: 1500, h: 0.577, e: [1338, 1.5], sea: -1, run: 0.62, out: 0.3, calm: 0.7, lip: 0.85, ps: 0.95, fat: 1.15, pat: "close", ridges: [[0.16, 0.8, 0.25], [0.36, 0.9, 0.36], [0.55, 0.75, 0.42]] },
 };
 const GR = {};
@@ -201,6 +202,12 @@ export function wave(view, t, o = {}) {
     const pass = bodies.filter(([x, , by]) => out.edge(x) > by + 4), fade = s > T3 ? ` opacity="${r2(1 - seg(s, T3 + 0.05, T3 + 0.6))}"` : ""; if (alive && !G.flat && G.sea > 0) out.front += fade ? `<g${fade}>${q.front}</g>` : q.front;
     const on0 = pass.length || o.hold ? (1 - 0.8 * c.out) * (1 - seg(s, T3, T3 + 0.4)) : 0; out.wet = on0; const rf = red > 0 ? redField(G, red, from) : null; if (rf) out.redOf = (x, y) => (y > out.edge(x) - 330 * (G.hy > 0 ? (out.edge(x) - G.hy) / 895 : 1) ? rf(x, y) : 0); const list = o.hold ? bodies : pass; if (list.length && !G.flat) { const wC = whiteC(), rC = redC(); for (const b of list) { const on = (o.hold ? 1 : seg(out.edge(b[0]) - b[2], 4, 55)) * on0; const sq = G.sq(b[2]); out.front += collars(t, [b], on, wC, { sq, q: rf ? (x, y) => 1 - rf(x, y) : null }); if (rf) out.front += collars(t, [b], on, rC, { sq, q: rf }).replace(/^<path[^>]*opacity="0.4"\/>/, ""); } } }
   return out;
+}
+// the very first red (33b): it wells up at one point under the white, a small lobed stain that sends thin threads into the lace; e = seconds since it started. Lies over c.back, under the hand
+export function seed(e, x, y, o = {}) {
+  if (e <= 0) return ""; const u = clamp(e / 0.42), R = (o.r ?? 105) * (1 - (1 - u) ** 2), N = 22, dir = o.ang ?? -1, blob = (z, sd) => curve(Array.from({ length: N }, (_, i) => { const a = (i / N) * Math.PI * 2, l = 0.72 + 0.3 * Math.sin(a * 3 + sd) + 0.2 * Math.sin(a * 5 + sd * 2.3) + 0.5 * Math.max(0, Math.cos(a - dir)) ** 3; return [x + Math.cos(a) * R * z * l, y + Math.sin(a) * R * z * l]; }), true); let th = "", bu = "";
+  for (let i = 0; i < 7; i++) { const a = dir + (i - 3) * 0.62 + jit(i * 3.1, 0.2), L = R * (1.5 + 1.1 * hash(i * 5.3)), w = R * 0.1, p = [0.3, 0.6, 1].map((q) => [x + Math.cos(a + 0.35 * jit(i, 1) * q) * L * q, y + Math.sin(a + 0.35 * jit(i, 1) * q) * L * q]); th += `M${h5(x + Math.cos(a + 1.57) * w)} ${h5(y + Math.sin(a + 1.57) * w)}Q${h5(p[1][0])} ${h5(p[1][1])} ${h5(p[2][0])} ${h5(p[2][1])}Q${h5(p[1][0] - w)} ${h5(p[1][1])} ${h5(x - Math.cos(a + 1.57) * w)} ${h5(y - Math.sin(a + 1.57) * w)}Z`; if (u > 0.3) bu += disc(p[2][0], p[2][1], 3 + R * 0.05 * hash(i + 2)); }
+  return P(blob(1.12, 2), mix(M.foam, RED.foam, 0.45), 0.8 * (1 - clamp((e - 0.24) / 0.16))) + P(th + bu, RED.foam) + P(blob(1, 2), RED.foam) + P(blob(0.5, 4), RED.foamD, 0.55);
 }
 // the two counted waves of one call, already in the right order
 export function call(view, t, o = {}) { const a = wave(view, t, { ...o, n: 1, red: 0, stay: 0 }), b = wave(view, t, { ...o, n: 2 }); return { back: a.back + b.back, front: a.front + b.front, waves: [a, b], edge: (x) => Math.max(a.live && a.s > 0 ? a.edge(x) : 0, b.live && b.s > 0 ? b.edge(x) : 0), wet: Math.max(a.wet, b.wet) }; }

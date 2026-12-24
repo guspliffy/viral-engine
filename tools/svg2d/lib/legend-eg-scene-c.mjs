@@ -41,7 +41,7 @@ const SCRIPT = {
     faceB: (t) => ({ expr: moods(t, [[0, "smile"], [X.LINE.L10.voEnd + 0.12, "stopSmile"], [X.cues.leap + 0.3, "joy"]], 0.25), look: [0.5, 0] }), headB: (t) => ({ nod: -5 * seg(t, X.cues.leap + 0.1, X.cues.leap + 0.45), yaw: 4 * Math.sin(t * 0.9) }),
     boy: (t, i) => { const L = X.cues.leap, f = (id) => { const at = X.LINE[id].at - 0.12 + 0.05 * i; return 0.44 * (1 - Math.pow(1 - clamp((t - at) / 0.28), 2)) * (1 - seg(t, at + 0.62, at + 1.0)); }, up = Math.max(f("L09"), f("L10") * (t < X.LINE.L10.voEnd + 1.2 ? 1 : 0)); return { jump: t > L + 0.18 ? t - L - 0.18 - 0.07 * i : up, face: { expr: moods(t, [[0, "smile"], [X.LINE.L09.at - 0.1, "shout"], [X.LINE.L09.voEnd + 0.4, "smile"], [X.LINE.L10.at - 0.12, "shout"], [X.LINE.L10.voEnd + 0.15, "stopSmile"], [L + 0.3, "joy"]], 0.2), talk: Math.max(X.talk("L09", t), X.talk("L10", t)), look: [0.4, 0] }, head: { yaw: 6 * Math.sin(t * 0.8 + i), nod: 0 } }; } },
   b: { t0: () => st0("23"), wind: (t) => breeze(t, 0.5), face: (t) => ({ expr: "gentle", talk: Math.max(X.talk("L21", t), X.talk("L22", t)), look: [0.5, -0.05] }), head: (t) => ({ nod: -3 * seg(t, X.cues.w0.b - 0.3, X.cues.w0.b + 0.5) - 4 * seg(t, X.cues.hill, X.cues.hill + 0.6) }) },
-  c: { t0: () => st0("31"), wind: (t) => breeze(t, 1.6), cloth: () => 0.7, tremble: () => 1,
+  c: { t0: () => st0("31"), from: BASE - 0.4, wind: (t) => breeze(t, 1.6), cloth: () => 0.7, tremble: () => 1,
     face: (t) => { const w = X.cues.w0.c; return { expr: moods(t, [[0, "callsBroken"], [w + 0.15, "hope"], [w + 0.8, "relief"], [w + 2.0, "waits"], [X.cues.red - 0.2, "relief"], [X.cues.red + 0.25, "afraid"], [X.cues.wide + 0.55, "sees"]], 0.35), talk: X.talk("L29", t), look: [0.45, -0.05 + 0.5 * seg(t, w + 0.5, w + 0.8) * (1 - seg(t, w + 1.7, w + 2)) + 0.6 * seg(t, X.cues.red, X.cues.red + 0.3)] }; },
     head: (t) => { const w = X.cues.w0.c; return { nod: -8 * (1 - seg(t, w - 0.1, w + 0.5)) + 10 * seg(t, w + 0.5, w + 1.0) * (1 - seg(t, w + 1.75, w + 2.2)) + 9 * seg(t, X.cues.red, X.cues.red + 0.5) }; },
     faceB: (t) => { const w = X.cues.w0.c; return { expr: moods(t, [[0, "afraid"], [w + 0.9, "guilty"], [w + 2.05, "afraid"]], 0.3), look: [0.4 - 0.2 * seg(t, w + 0.9, w + 1.2), 0] }; }, headB: (t) => ({ nod: 8 * seg(t, X.cues.w0.c + 0.9, X.cues.w0.c + 1.3) * (1 - seg(t, X.cues.w0.c + 2.0, X.cues.w0.c + 2.4)) }),
@@ -50,7 +50,7 @@ const SCRIPT = {
 const CALLS = {}, onBoard = (key, f, d) => { const S = SCRIPT[key], p0 = S.t0() - BASE; return f ? (t) => f(t + p0) : d; };
 function callOf(key, man) {                                                  // the move of one call and its camera; made once
   if (CALLS[key]) return CALLS[key]; const S = SCRIPT[key], b = (n, d) => onBoard(key, S[n], d), rim = () => SH.rimFrom("CALL"), z = { t0: S.t0(), rim, yaw: 0, face: b("face"), head: b("head", {}), wind: b("wind") };
-  const m = man ? EMV.call({ a: ELDEST(), ...z }) : EMV.call({ a: EGLE(), b: GIRL(), ...z, faceB: b("faceB"), headB: b("headB", {}), wet: 0, cloth: b("cloth", 0), tremble: b("tremble", 0), sit: CP.sit, hand: CP.hand, girlAt: CP.girlAt, girlYaw: CP.girlYaw });
+  const m = man ? EMV.call({ a: ELDEST(), ...z }) : EMV.call({ a: EGLE(), b: GIRL(), ...z, faceB: b("faceB"), headB: b("headB", {}), wet: 0, cloth: b("cloth", 0), tremble: b("tremble", 0), sit: CP.sit, hand: CP.hand, girlAt: CP.girlAt, girlYaw: CP.girlYaw, from: S.from });
   // the camera is taken from the pose alone, without the script: the same place in every call
   const c = man ? EMV.call({ a: ELDEST(), yaw: 0 }) : EMV.call({ a: EGLE(), b: GIRL(), yaw: 0, sit: CP.sit, hand: CP.hand }), cam = aimCam(c, 1, V.CALL.heads[man ? "eldest" : "egle"], { tilt: CTILT });
   const boysAt = (L) => L.map(([x, y], i) => footCam(EMV.standKid({ a: BOYS()[i], yaw: 0 }), x, y, hhAt(y) * BOYS()[i].headSize, BOYAT[i][2]));
@@ -87,7 +87,7 @@ const opt = (key, d) => () => LIVE[key] ?? d, faceOf = (k) => () => LIVE[k] ?? {
 // ================================================================ THE HAND from above
 export function handPic(t, o = {}) {
   const c = o.foam, h = o.h, S = SH.shore("HAND", t, { foam: c });
-  return S.back + h.under + S.mid + h.svg + S.front + S.light;
+  return S.back + h.under + (o.seed ?? "") + S.mid + h.svg + S.front + S.light;
 }
 
 // ================================================================ THE TWELVE AT DAWN
@@ -106,11 +106,17 @@ const veil = (t, m) => `<path d="M${r1(m.x - 230)} ${r1(m.y - m.k * 8.6)}Q${r1(m
 
 // ================================================================ THE RUN
 const runE = once(() => EMV.runDown({ a: EGLE(), b: GIRL(), yaw: 0, face: faceOf("face"), faceB: faceOf("faceB"), wind: opt("wind", null), rim: () => LIVE.rim, tremble: 1 })), runB = once(() => BOYS().map((a, i) => EMV.runDown({ a, yaw: 0, T: 0.56 + 0.03 * i, face: () => ({ expr: "afraid", ...(LIVE.boys?.[i] ?? {}) }), wind: opt("wind", null), rim: () => LIVE.rim })));
+const CREST = [[-60, 1090], [90, 1062], [250, 1096], [430, 1150], [620, 1172], [800, 1140], [960, 1092], [1140, 1078]], crestY = (x) => { let i = 0; while (i < CREST.length - 2 && CREST[i + 1][0] < x) i++; const [a, b] = [CREST[i], CREST[i + 1]]; return lerp(a[1], b[1], clamp((x - a[0]) / (b[0] - a[0]))); };
+const slopeK = (y) => 104 + (y - 1160) * 0.132;                              // px per hh of somebody whose feet stand at y on our side of the dune
+// w = way: < 0 behind the crest (it hides the feet), then down toward us
+const onDune = (w, x) => { const c = crestY(x) + 14; return w < 0 ? { x, y: c - w * 420, k: slopeK(c) * (1 + 0.2 * w), hide: true } : { x, y: c + w * 730, k: slopeK(c + w * 730) }; };
+const puffs = (s, T, x, y, k) => { let d = ""; for (let j = 0; j < 3; j++) { const n = Math.floor(s / (T / 2)) - j, e = s - n * T / 2; if (e > 0.5) continue; for (let i = 0; i < 9; i++) { const q = n * 13 + i * 3.7, a = -Math.PI * (0.1 + 0.8 * hash(q)), v = k * (0.7 + 1.5 * hash(q + 1)), r = k * (0.02 + 0.035 * hash(q + 2)) * (1 - e * 1.6), X = x + (n % 2 ? 0.2 : -0.2) * k + Math.cos(a) * v * e, Y = y - 6 + Math.sin(a) * v * e * 1.4 + k * 5 * e * e; if (r > 0.6) d += `M${r1(X - r)} ${r1(Y)}a${r1(r)} ${r1(r * 0.8)} 0 1 0 ${r1(2 * r)} 0a${r1(r)} ${r1(r * 0.8)} 0 1 0 ${r1(-2 * r)} 0`; } } return d ? `<path d="${d}" fill="${M.duneL}" stroke="${M.duneD}" stroke-width="2"/>` : ""; };
 export function runPic(t, o = {}) {
   for (const k in LIVE) delete LIVE[k]; Object.assign(LIVE, { rim: SH.rimFrom("RUN"), ...o });
-  const S = SH.shore("RUN", t); let boys = ""; for (const i of [2, 1, 0]) { const b = o.boyAt(i); if (!b) continue; boys += drawP(runB()[i].at(o.s + i * 0.23), footCam(runB()[i], b[0], b[1], b[2] * BOYS()[i].headSize, 12 - 6 * i, 0.08)).svg; }
-  const e = o.egleAt, g = drawP(runE().at(o.s), footCam(runE(), e[0], e[1], e[2], 14, 0.08));
-  return S.back + S.mid + boys + g.svg + S.front + S.light;
+  const S = SH.shore("RUN", t), id = EG.uid("cr"), clip = `<clipPath id="${id}"><path d="M-200 -200H1300V1078L${CREST.slice().reverse().map((p) => `${p[0]} ${p[1] - 3}`).join("L")}L-200 1090Z"/></clipPath>`; let hid = "", boys = "";
+  for (const i of [2, 1, 0]) { const b = o.boyAt(i), a = drawP(runB()[i].at(o.s + i * 0.23), footCam(runB()[i], b.x, b.y, b.k * BOYS()[i].headSize, b.yaw ?? 6, 0.08), { tol: 0.7 }).svg; if (b.hide) hid += a; else boys += puffs(o.s + i * 0.23, 0.56 + 0.03 * i, b.x, b.y, b.k) + a; }
+  const e = o.egleAt, g = drawP(runE().at(o.s), footCam(runE(), e.x, e.y, e.k, o.yaw ?? 10, 0.08));
+  return S.back + S.mid + clip + (hid ? `<g clip-path="url(#${id})">${hid}</g>` : "") + boys + puffs(o.s, 0.66, e.x, e.y, e.k) + g.svg + puffs(o.s + 0.17, 0.46, e.x + 1.5 * e.k, e.y, e.k * 0.7) + S.front + S.light;
 }
 
 // ================================================================ THE LAST PICTURE
@@ -150,14 +156,24 @@ Q["22"] = (t, x) => { const s = t - x.t0; return G(EP.cam(lerp(1.03, 1.09, s / (
 const BLADE = (t) => -86 + 56 * seg(t, X.T["23"] + 0.28, X.T["23"] + 0.75) - 7 * seg(t, X.cues.hill + 0.35, X.cues.hill + 0.6) + 0.5 * Math.sin(t * 1.7);
 Q["23"] = (t, x) => G(drift(x, t, 1, 1.02), callPic(t, { key: "b", foam: callB("CALL", t, x), blade: BLADE(t), glint: cut(t, x.T["23"] + 0.55, x.T["23"] + 1.15) }));
 Q["24a"] = (t, x) => G(EP.cam(1.02), callPic(t, { key: "b", blade: BLADE(t), foam: callB("CALL", t, x) }));
-Q["24b"] = (t, x) => handPic(t, { foam: callB("HAND", t, x), h: flatHand({ ...V.HAND.hand, who: "eldest", t, wet: 1 }) });
+Q["24b"] = (t, x) => G(drift(x, t, 1.0, 1.05, [560, 1000]), handPic(t, { foam: callB("HAND", t, x), h: flatHand({ ...V.HAND.hand, who: "eldest", t, wet: 1, press: 0.35 + 0.3 * seg(t, x.LINE.L23.at - 0.1, x.LINE.L23.at + 0.3) }) }));
 Q["24c"] = (t, x) => G(EP.cam(1.02), callPic(t, { key: "b", blade: BLADE(t), glint: cut(t, x.cues.hill + 0.45, x.cues.hill + 1.0), foam: callB("CALL", t, x), hill: { u: cut(t, x.cues.hill, x.cues.hill + 2.4) } }));
 Q["25a"] = (t, x) => { const u = (t - x.t0) / (x.t1 - x.t0); return G(EP.cam(lerp(1, 1.5, u * u), [612, 1000]), callPic(t, { key: "b", blade: BLADE(t), foam: callB("CALL", t, x), far: K.crown(t, { near: 0.1 + 0.9 * u ** 1.6, rim: { side: 1, col: E.rimIce, a: 0.9 } }).svg })); };
-Q["30"] = (t, x) => { const u = (t - x.t0) / (x.t1 - x.t0); return runPic(t, { s: t - x.t0 + 0.6, wind: [0.4, 0.1], egleAt: [lerp(470, 500, u), lerp(1500, 1900, u), lerp(120, 190, u)], boyAt: (i) => [[250, 1300, 100], [800, 1240, 92], [150, 1200, 86]][i].map((v, j) => v + u * [0, 160, 24][j]) }); };
-Q["31"] = (t, x) => callPic(t, { key: "c", foam: callC("CALL", t, x) });
-Q["32"] = (t, x) => callPic(t, { key: "c", foam: callC("CALL", t, x) });
-Q["33a"] = (t, x) => callPic(t, { key: "c", foam: callC("CALL", t, x) });
-Q["33b"] = (t, x) => { const u = clamp((t - x.cues.red) / 0.8); EG.mood("flat", "red", u); const h = flatHand({ ...V.HAND.hand, who: "egle", t, wet: 1 }); return handPic(t, { foam: callC("HAND", t, x, { from: [h.at.gaps[1]] }), h }); };
+Q["30"] = (t, x) => {                                                        // over the crest and down to us; the camera breathes with her steps
+  const s = t - x.t0, u = s / (x.t1 - x.t0), st = Math.abs(Math.sin(Math.PI * s / 0.33));
+  return G(EP.cam(lerp(1.02, 1.06, u), [500, 1000], [0, -9 * st], 0.35 * Math.sin(Math.PI * s / 0.33)), runPic(t, { s: s + 0.6, wind: [-0.3, 0.16], face: { expr: "runs", look: [-0.1, 0.1] }, faceB: { expr: "afraid" }, egleAt: onDune(lerp(0.07, 0.98, u), lerp(560, 455, u)),
+    boyAt: (i) => [onDune(lerp(-0.12, 0.5, u), lerp(290, 175, u)), onDune(lerp(-0.42, 0.36, u), lerp(790, 860, u)), onDune(lerp(-0.62, 0.2, u), lerp(400, 330, u))][i] }));
+};
+Q["31"] = (t, x) => {                                                        // she falls on her knees in the water, the hand after
+  const s = t - x.t0, f = 1 - clamp(s / 0.3) ** 2; let sp = []; if (s > 0.28 && s < 1) for (let i = 0; i < 30; i++) { const e = s - 0.28, a = -Math.PI * (0.06 + 0.88 * hash(i * 3.1)), v = 260 + 620 * hash(i * 5.7), X = 330 + 460 * (hash(i * 7.3) - 0.5) + Math.cos(a) * v * e, Y = 1500 + Math.sin(a) * v * e + 1500 * e * e; if (Y < 1530) sp.push([X, Y, 3 + 9 * hash(i * 2.9)]); }
+  return G(drift(x, t, 1.0, 1.02), callPic(t, { key: "c", foam: callC("CALL", t, x), fall: s < 0.3 ? [-46 * f, -165 * f] : null, over: drops(sp) }));
+};
+Q["32"] = (t, x) => G(drift(x, t, 1.02, 1.1, [560, 1150]), callPic(t, { key: "c", foam: callC("CALL", t, x) }));
+Q["33a"] = (t, x) => G(drift(x, t, 1.1, 1.12, [560, 1150]), callPic(t, { key: "c", foam: callC("CALL", t, x) }));
+Q["33b"] = (t, x) => {                                                       // one breath of white, then the red starts at ONE gap between her fingers
+  const R = x.cues.red, u = clamp((t - R) / 0.8); EG.mood("flat", "red", u); const h = flatHand({ ...V.HAND.hand, who: "egle", t: Math.min(t, R + 0.45), wet: 1, press: 0.45 - 0.25 * seg(t, x.t0 + 0.1, x.t0 + 0.7) + 0.2 * seg(t, R - 0.4, R), curl: 0.85 * seg(t, R + 0.16, R + 0.42) }), p = h.at.gaps[1];
+  return G(EP.cam(1 + 0.05 * (t - x.t0) / (x.t1 - x.t0) + 0.05 * seg(t, R - 0.1, R + 0.9), [p[0], p[1] + 60]), handPic(t, { foam: callC("HAND", t, x, { from: [p], red: Math.max(0, (t - R - 0.2) / 0.6) }), h, seed: t > R && t < R + 0.75 ? F.seed(t - R, p[0], p[1], { ang: V.HAND.hand.ang * Math.PI / 180 }) : "" }));
+};
 Q["33c"] = (t, x) => callPic(t, { key: "c", foam: callC("CALL", t, x) });
 const lastFoam = (t, x) => F.wave("LAST", t, { bodies: LBOD, hold: true, red: Math.max(1.6, F.redAt(t, x.cues.red)) });
 Q["34a"] = (t, x) => lastPic(t, { s: t - x.T["34a"] + 1.5, foam: lastFoam(t, x) });
