@@ -255,9 +255,11 @@ HAS.push(28);
 // ---------------------------------------------------------------- 29: at her ear
 SHOTS[29] = (t, x, h) => {
   const s = x.s, d = (((s - h("spade1")) / (h("spade2") - h("spade1")) + .6) % 1 + 1) % 1, R = GO.outside("EAR", { t, dig: d }), bd = sm(h("bend"), h("bend") + .55, s), sp = (n) => { const v = s - h(n); return v > 0 && v < .22 ? 1 - v / .22 : 0; }, k = Math.max(sp("spade1"), sp("spade2")), [px, py] = R.at.spadeTip ?? V.EAR.grave;
-  const g = PP.group([{ who: "mother", ...who("EAR", "mother"), t, z: 0, wear: "coat", yaw: -18, headYaw: -22, expr: "iron", look: [.9, -.35], blink: 0, idle: .5 }, { who: "husband", ...who("EAR", "husband"), x: lerp(330, 392, bd), y: lerp(716, 770, bd), t: t + 1, z: -.1, wear: "wedding", yaw: 40, headYaw: lerp(50, 64, bd), lean: lerp(4, 12, bd), bow: lerp(6, 16, bd), roll: lerp(3, 12, bd), pitch: 8, expr: "smile", look: [.8, .3], talk: x.talk("L24", t) }]);
-  const spark = k > 0 ? `<path d="${[[-1, -.5], [-.5, -1], [.15, -1.1], [.7, -.8], [1.05, -.3]].map(([a, b]) => `M${(px + a * 16).toFixed(1)} ${(py + b * 16).toFixed(1)}L${(px + a * (24 + 40 * (1 - k))).toFixed(1)} ${(py + b * (24 + 40 * (1 - k))).toFixed(1)}`).join("")}" stroke="${M.snowL}" stroke-width="${(7 * k + 1).toFixed(1)}" stroke-linecap="round" fill="none"/>` : "";
-  return cam(lerp(1.02, 1.1, sm(0, x.d, s)), [660, 860], 0, 0, R.back + spark + R.mid + g.svg + R.front + R.light);
+  const g = PP.group([{ who: "mother", ...who("EAR", "mother"), t, z: 0, wear: "coat", yaw: -18, headYaw: -22, expr: "iron", look: [.9, -.35], blink: 0, idle: .5 }, { who: "husband", ...who("EAR", "husband"), x: lerp(296, 366, bd), y: lerp(800, 862, bd), t: t + 1, z: -.1, wear: "wedding", yaw: 40, headYaw: lerp(50, 64, bd), lean: lerp(4, 12, bd), bow: lerp(6, 16, bd), roll: lerp(3, 12, bd), pitch: 8, expr: "smile", look: [.8, .3], talk: x.talk("L24", t) }]);
+  // the ground is frozen: the spade rings, a star of light and three crumbs of ice fly
+  const star = [[-1, -.35], [-.7, -.85], [-.1, -1.15], [.55, -1], [1.05, -.5]].map(([a, b]) => `M${(px + a * 20).toFixed(1)} ${(py + b * 20).toFixed(1)}L${(px + a * (34 + 62 * (1 - k))).toFixed(1)} ${(py + b * (34 + 62 * (1 - k))).toFixed(1)}`).join(""), ice = [[-1.2, 1], [.5, 1.5], [1.4, .9]].map(([a, b]) => { const v = 1 - k; return `M${(px + a * 110 * v - 8).toFixed(1)} ${(py - b * 210 * v * (1 - v * .8)).toFixed(1)}l9 -9l8 7l-7 9z`; }).join("");
+  const spark = k > 0 ? `<path d="${star}" stroke="${INK}" stroke-width="${(10 * k + 6).toFixed(1)}" stroke-linecap="round" fill="none"/><path d="${star}" stroke="${M.snowL}" stroke-width="${(10 * k + 1).toFixed(1)}" stroke-linecap="round" fill="none"/><path d="${ice}" fill="${M.snowL}" stroke="${INK}" stroke-width="4"/>` : "";
+  return cam(lerp(1.02, 1.1, sm(0, x.d, s)), [660, 900], 0, 0, R.back + spark + R.mid + g.svg + R.front + R.light);
 };
 HAS.push(29);
 
