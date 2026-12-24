@@ -1,4 +1,4 @@
-// Proof sheets of task D (house, room, cloth things).  USAGE: node tools/svg2d/lib/legend-nb-hr-proof.mjs <grey | shadows | views | things | motion | one:VIEW@{json with ; for ,},VIEW#w>   (NODE_PATH=/opt/node-tools/node_modules) [out dir]
+// Proof sheets of task D (house, room, cloth things).  USAGE: node tools/svg2d/lib/legend-nb-hr-proof.mjs <grey | shadows | views (two sheets) | things | motion | one:VIEW@{json with ; for ,},VIEW#w>   (NODE_PATH=/opt/node-tools/node_modules) [out dir]
 import * as NB from "./legend-nb-look.mjs"; import * as NP from "./legend-nb-plan.mjs"; import * as CL from "./legend-nb-cloth.mjs"; import { house } from "./legend-nb-house.mjs"; import { snap } from "../../../storyboards/series/legend/noppera/tools/snap.mjs";
 import { readFileSync, existsSync } from "node:fs";
 let room = null; if (existsSync(new URL("./legend-nb-room.mjs", import.meta.url))) room = (await import("./legend-nb-room.mjs")).room;
@@ -23,6 +23,7 @@ const OUTS = () => [L("SHADOWS", "SHADOWS"), L("DOOR 15", "DOOR", 0.4, {}, { who
 const INS = () => [L("ENTRY", "ENTRY", 0.4, { watch: 0.5 }), L("ENTRY shut", "ENTRY", 0.4, { door: 0, bolt: 1 }, { who: 0 }), L("TEA", "TEA", 0.4, { steam: 1 }), L("HER", "HER", 0.4, {}, { mood: "pale" }), L("CLOTH", "CLOTH", 0.4, { steam: 1 }, { mood: "pale" }), L("YES", "YES", 0.4, {}, { mood: "low" }), L("HANDS", "HANDS", 0.4, {}, { mood: "low" }), L("OVERUS", "OVERUS", 0.4, {}, { mood: "low" })];
 // things on a plain ground, 1080 x 1920 each
 const T = (label, fn, mood = "home", bg = "#5a4030") => { NB.resetIds(); NB.mood(mood); const b = fn(); return { svg: `<svg viewBox="0 0 1080 1920">${NB.defs()}<rect x="-200" y="-200" width="1480" height="2320" fill="${bg}"/>${b}</svg>`, label }; };
+const lerp2 = (a, b, i) => NB.lerp(a, b, CL.ease((i - 2) / 6));
 const face = (x, y, k) => oval("shiro", { x, y, k, yaw: 4 });
 const THINGS = () => [
   T("hang (YES) + patch, hold", () => { const c = CL.wetCloth({ form: "hang", x: 830, y: 1330, w: 420, hold: [860, 1010], drip: 1, t: 0.6, under: 0.5 }), p = c.at.patch; return face(400, 880, 620) + c.svg + `<rect x="${p.x - p.w / 2}" y="${p.y - p.h / 2}" width="${p.w}" height="${p.h}" fill="none" stroke="#c22" stroke-width="4" transform="rotate(${p.ang ?? 0} ${p.x} ${p.y})"/><circle cx="${c.at.hold[0]}" cy="${c.at.hold[1]}" r="14" fill="#c22"/>`; }, "low"),
@@ -35,6 +36,11 @@ const THINGS = () => [
   T("tea things", () => { const p = CL.teapot({ x: 700, y: 640, s: 330, tilt: 28, dir: -1 }), c = CL.cup({ x: 400, y: 1080, s: 190, level: 0.6, steam: 1, t: 0.5 }); return CL.tray(470, 1200, 760) + c.svg + p.svg + CL.pour(p.at.spout, [c.at.rim[0], c.at.rim[1] + 12], 0.95, 0.4) + CL.basin(540, 1600, 620, { t: 0.4, cloth: true }) + CL.steam(540, 1540, 260, 0.4, 1, 3); }),
   T("clappers, bolt, prints", () => CL.clappers({ x: 300, y: 320, s: 300, u: 0, t: 0.4 }).svg + CL.clappers({ x: 760, y: 320, s: 300, u: 1, t: 1, ground: 860 }).svg + CL.bolt({ x: 540, y: 1080, w: 620, h: 60, u: 1 }) + CL.handprint(250, 1500, 260, { seed: 3, side: 1, run: 0 }) + CL.handprint(560, 1500, 260, { seed: 8, side: -1, run: 150, rot: 10 }) + CL.handprint(850, 1500, 260, { seed: 12, side: 1, dry: 1, rot: -14 })),
 ];
+if (what === "wet") { const a = THINGS(); await snap([a[8], L("PRINTS", "PRINTS"), L("ENTRY", "ENTRY", 0.4, { watch: 0.5 }), L("HANDS", "HANDS", 0.4, {}, { mood: "low" })], out("w-wet"), { w: 290, cols: 4 }); }
+if (what === "big") await snap([L("SHADOWS dim .8", "SHADOWS", 0.9, { dim: 0.8 }, { who: ["shiroShadow", "wifeShadow"] }), L("DOOR 15", "DOOR", 0.4, { knock: 1 }, { who: 0 }), L("DOOR .5", "DOOR", 0.4, { door: 0.5 }, { who: 0 }), L("DOORFAR", "DOORFAR", 0.4, {}, { who: 0 }), L("PUSHOUT .4", "PUSHOUT", 0.4, { door: 0.4 }, { who: 0 }), L("CLOTHLANE", "CLOTHLANE", 0.4, {}, { who: 0 }), L("LAST", "LAST", 0.4, {}, { who: 0 }), THINGS()[0]], out("w-big"), { w: 290, cols: 4 });
 if (what === "things") await snap(THINGS(), out("hr-things"), { w: 236, cols: 5 });
-if (what === "outs") await snap([key(), ...OUTS()], out("w-outs"), { w: 236, cols: 5 });
-if (what === "ins") await snap(INS(), out("w-ins"), { w: 290, cols: 4 });
+if (what === "views") { await snap([key(), ...OUTS()], out("hr-views-out"), { w: 236, cols: 5 }); await snap(INS(), out("hr-views-in"), { w: 290, cols: 4 }); }
+if (what === "motion") { const row = (n, f) => Array.from({ length: n }, (_, i) => f(i, i / 12)), door = { who: 0 };   // 12 fps, one row = one thing
+  await snap([...row(10, (i, t) => L(`door ${i}`, "DOOR", t, { door: CL.ease(i / 5), knock: i < 1 ? 1 : 0, wind: 0.6 }, door)), ...row(10, (i, t) => L(`cloths ${i * 2}`, "CLOTHLANE", t * 2, { wind: 1 }, door)),
+    ...row(10, (i, t) => T(`over u ${(i * 2 / 9).toFixed(2)}`, () => face(540, 860, 540) + CL.clothOver(i * 2 / 9, { t, blot: { x: 540, y: 860, k: 540, a: i > 4 ? 0 : 1 } }), "low")), ...row(10, (i, t) => T(`pad>hang ${i}`, () => face(400, 880, 620) + CL.wetCloth({ form: ["pad", "hang", CL.ease((i - 2) / 6)], x: lerp2(430, 800, i), y: lerp2(1090, 1300, i), w: 420, hold: [lerp2(500, 850, i), lerp2(960, 1000, i)], t, drip: 1 }).svg, "low")),
+    ...row(10, (i, t) => T(`clappers ${i}`, () => CL.clappers({ x: 400, y: 300, s: 380, u: i / 9, t, ground: 1500 }).svg)), ...row(10, (i, t) => L(`shut + bolt ${i}`, "ENTRY", t, { door: 1 - CL.ease(i / 4), bolt: NB.clamp((i - 4) / 4) }, door))], out("hr-motion"), { w: 114, cols: 10 }); }
