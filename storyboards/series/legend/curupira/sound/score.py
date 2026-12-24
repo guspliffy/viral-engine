@@ -18,8 +18,11 @@ C = json.load(open(HERE + "/cues.json")); TJ = json.load(open(HERE + "/../timing
 S = lambda n, s=0.0: SH[n]["t0"] + s
 E = lambda n, s=0.0: SH[n]["t1"] + s
 def FR(n, k, s=0.0): return next(f[1] for f in SH[n]["framings"] if f[0] == k) + s
-def WORDS(i, a, b=None):   # start times of the words from the one that begins with a to the one that begins with b
-    w = [(v[0].lower(), v[1]) for v in TJ["lines"][i]["words"]]; k = next(j for j, v in enumerate(w) if v[0].startswith(a)); return [v[1] for v in w[k:]]
+def WORDS(i, a):   # start times of the words from the one that begins with a (or the word in its place, if the take's words differ)
+    clean = lambda v: "".join(c for c in v.lower() if c.isalpha() or c == "'"); L = TJ["lines"][i]; w = [(clean(v[0]), v[1]) for v in L["words"]]
+    k = next((j for j, v in enumerate(w) if v[0].startswith(a)), None)
+    if k is None: k = min(len(w) - 1, next(j for j, v in enumerate(L["text"].split()) if clean(v).startswith(a)))
+    return [v[1] for v in w[k:]]
 V = lambda i, s=0.0: TJ["lines"][i]["voEnd"] + s
 
 INS = os.path.abspath(sys.argv[1]); os.makedirs(INS + "/gtr", exist_ok=True)

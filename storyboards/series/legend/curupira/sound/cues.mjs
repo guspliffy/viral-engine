@@ -9,7 +9,9 @@ const TJ = JSON.parse(readFileSync(D + "../timing.json", "utf8")), SH = Object.f
 export const S = (n, s = 0) => SH[n].t0 + s, E = (n, s = 0) => SH[n].t1 + s;
 export const F = (n, k, s = 0) => (SH[n].framings?.find((f) => f[0] === k)?.[1] ?? SH[n].t0) + s;
 const norm = (w) => w.toLowerCase().replace(/[^a-z']/g, "");
-export const W = (id, word, s = 0, end = false) => { const w = TJ.lines[id].words.find((v) => norm(v[0]).startsWith(word.toLowerCase())); if (!w) throw new Error(`${id}: no word ${word}`); return w[end ? 2 : 1] + s; };
+export const W = (id, word, s = 0, end = false) => { const w = TJ.lines[id].words.find((v) => norm(v[0]).startsWith(word.toLowerCase())); if (w) return w[end ? 2 : 1] + s;
+  const k = TJ.lines[id].text.split(/\s+/).findIndex((v) => norm(v).startsWith(word.toLowerCase())); if (k < 0) throw new Error(`${id}: no word ${word}`);      // the recogniser heard it differently: same place in the line
+  const L = TJ.lines[id].words, q = L[Math.min(L.length - 1, k)]; console.log(`${id}: "${word}" not among the take's words, using "${q[0]}"`); return q[end ? 2 : 1] + s; };
 export const V = (id, s = 0) => TJ.lines[id].voEnd + s, A = (id, s = 0) => TJ.lines[id].at + s;
 const bangs = (n) => (TJ.beats[n] ?? []).filter((b) => b[0] === "bang").map((b) => b[1]);
 
