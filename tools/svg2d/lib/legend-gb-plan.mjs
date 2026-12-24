@@ -14,7 +14,7 @@ export const key = (x, y) => [KS * x, KS * y];
 export const HEAD = [540, 1010, 330], HANDL = [388, 1030], HANDR = [692, 1030];
 const V = (set, shots, what, people = {}, more = {}) => ({ set, shots, what, people, ...more });
 export const VIEWS = {
-  COFFIN: V("rooms", "1 2A", "key-i1-v2, nearer: open coffin from the foot end, white pillow with the hollow of her head, six candles, covered mirror left, snow window, small dark guests behind", { clara: HEAD, husband: [330, 590, 225], mother: [850, 660, 235] }, { bow: [540, 1300, 620], guestHand: [70, 860], pillow: [540, 1010, 760, 420] }),
+  COFFIN: V("rooms", "1 2A", "key-i1-v2, nearer: open coffin from the foot end, white pillow with the hollow of her head, six candles, covered mirror left, snow window, small dark guests behind", { clara: HEAD, husband: [330, 548, 205], mother: [850, 660, 235] }, { bow: [540, 1300, 620], guestHand: [70, 860], pillow: [540, 1010, 760, 420] }),
   BOW: V("rooms", "2B 3", "very near on the bow: chin above, coffin edges left and right, candle light", { clara: [540, 720, 520] }, { bow: [540, 1190, 860] }),
   FACE: V("rooms", "4 5", "one face in candle light, dark log wall, the covered mirror or guests as shapes; shot 4: the bow and his thumb at the lower edge", { husband: [540, 800, 500], mother: [540, 900, 600] }, { bow: [540, 1660, 700] }),
   INSIDE: V("rooms", "6 30", "from inside the coffin straight up: four plank edges in perspective, white linen, the lid; ceiling beams (6) or grey sky with snow (30)", { husband: [330, 700, 250], mother: [760, 720, 240], sheriff: [540, 560, 250], girl: [800, 1010, 230] }, { open: [150, 430, 930, 1560], bow: [540, 1660, 620] }),
