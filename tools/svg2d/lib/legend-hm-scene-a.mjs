@@ -227,7 +227,7 @@ const ON = {
   },
   27(t, x) {
     const s = t - x.f0;
-    if (x.framing === "A") return ["step", { t, z: 1.2 + .1 * s / 1.7, p: [470, 860], girl: { ...(s > .95 ? { pose: "walk", step: (s - .95) * 1.1 } : {}), x: lerp(470, 484, sm(.95, 1.7, s)), y: 802 + 44 * sm(.95, 1.8, s), k: 160 + 13 * sm(.95, 1.8, s), yaw: K(s, [[0, 8], [.9, 20]]), headYaw: K(s, [[0, -26], [.35, -26], [.8, 34]]), expr: "fear", look: K(s, [[.3, [-.6, 0]], [.7, [.7, 0]], [1.2, [.5, .7]]]), pitch: K(s, [[.9, 0], [1.4, 12]]), talk: x.talk("L26", t), gesture: 0 } }];
+    if (x.framing === "A") return ["step", { t, z: 1.2 + .1 * s / 1.7, p: [470, 860], girl: { ...(s > .95 ? { pose: "walk", step: (s - .95) * 1.1 } : { ease: 1 - sm(.7, .95, s) }), x: lerp(470, 484, sm(.95, 1.7, s)), y: 802 + 44 * sm(.95, 1.8, s), k: 160 + 13 * sm(.95, 1.8, s), yaw: K(s, [[0, 8], [.9, 20]]), headYaw: K(s, [[0, -26], [.35, -26], [.8, 34]]), expr: "fear", look: K(s, [[.3, [-.6, 0]], [.7, [.7, 0]], [1.2, [.5, .7]]]), pitch: K(s, [[.9, 0], [1.4, 12]]), talk: x.talk("L26", t), gesture: 0 } }];
     if (x.framing === "B") return ["prints", { t, z: 1.16, p: [540, 960], fire: 0, dx: K(s, [[0, 70], [1.5, -70]]), dy: K(s, [[0, -110], [1.5, 130]]), girl: { x: 30, y: lerp(-560, -660, s / 1.5), k: 560, pose: "walk", step: .1 + s * .7, yaw: 152 } }];
     return ["canewall", { t, z: 1.05 + .1 * s / 1.2, p: [470, 860], fire: .85 * sm(.05, 1.1, s), girl: { yaw: 6, headYaw: -4, pitch: 14, look: [.05, .85], expr: "fear", rim: s > .35 ? E.fireRim : null, rimSide: 1 } }];
   },
