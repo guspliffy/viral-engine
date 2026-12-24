@@ -23,8 +23,8 @@ const strk = (d, col, w, x = "") => d ? `<path d="${d}" fill="none" stroke="${co
 
 // ------------------------------------------------------------ the solid skull: z, half width, top, bottom, height of the widest place
 const SEC = [
-  [1.42, 0.02, 0.27, 0.33, 0.3], [1.385, 0.27, 0.07, 0.5, 0.29], [1.26, 0.47, -0.08, 0.63, 0.27], [1.0, 0.63, -0.2, 0.74, 0.25], [0.62, 0.77, -0.33, 0.82, 0.25], [0.18, 0.9, -0.46, 0.9, 0.27],
-  [-0.35, 1.05, -0.58, 0.96, 0.3], [-0.9, 1.2, -0.63, 1.02, 0.34], [-1.4, 1.31, -0.62, 1.06, 0.36], [-1.85, 1.25, -0.6, 1.03, 0.34], [-2.3, 1.12, -0.64, 0.98, 0.28], [-2.8, 1.1, -0.74, 0.95, 0.2], [-3.2, 1.12, -0.8, 0.95, 0.15]];
+  [1.42, 0.02, 0.27, 0.33, 0.3], [1.385, 0.29, 0.06, 0.55, 0.29], [1.26, 0.49, -0.09, 0.71, 0.28], [1.0, 0.65, -0.2, 0.82, 0.28], [0.62, 0.78, -0.33, 0.88, 0.28], [0.18, 0.92, -0.46, 0.93, 0.29],
+  [-0.35, 1.05, -0.58, 0.96, 0.3], [-0.9, 1.27, -0.63, 1.02, 0.34], [-1.38, 1.47, -0.62, 1.06, 0.38], [-1.82, 1.36, -0.6, 1.03, 0.35], [-2.3, 1.14, -0.64, 0.98, 0.28], [-2.8, 1.1, -0.74, 0.95, 0.2], [-3.2, 1.12, -0.8, 0.95, 0.15]];
 const NS = SEC.length;
 const cr = (a, b, c, d, u) => 0.5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u);
 function sec(u) { const i = Math.min(NS - 2, Math.max(0, Math.floor(u))), f = u - i, r = []; for (let q = 0; q < 5; q++) { const g = (j) => j < 0 ? 2 * SEC[0][q] - SEC[1][q] : j >= NS ? 2 * SEC[NS - 1][q] - SEC[NS - 2][q] : SEC[j][q]; r.push(cr(g(i - 1), SEC[i][q], SEC[i + 1][q], g(i + 2), f)); } return r; }
@@ -46,39 +46,45 @@ const aY = (z, y, s = 1) => { const [, , yT, yB, y0] = sec(uOf(z)), c = y > y0 ?
 const GU = 44, GA = 60, GRID = [];
 for (let i = 0; i <= GU; i++) { const u = (NS - 1) * (i / GU) ** 1.12, row = []; for (let j = 0; j <= GA; j++) { const a = j * 360 / GA; row.push({ p: surfU(u, a), n: nrmU(u, a), u, a }); } GRID.push(row); }
 // the mouth: far too long, sags at the hinge
-const MOUTH = [[1.4, 0.4], [1.2, 0.45], [0.85, 0.5], [0.5, 0.47], [0.1, 0.45], [-0.3, 0.52], [-0.7, 0.66], [-1.05, 0.76], [-1.22, 0.75]];
+const MOUTH = [[1.4, 0.35], [1.2, 0.4], [0.85, 0.47], [0.5, 0.49], [0.1, 0.52], [-0.3, 0.59], [-0.7, 0.71], [-1.08, 0.83], [-1.26, 0.83]];
 const mY = (z) => { let i = 0; while (i < MOUTH.length - 2 && z < MOUTH[i + 1][0]) i++; const [a, b] = [MOUTH[i], MOUTH[i + 1]], g = (j) => MOUTH[Math.max(0, Math.min(MOUTH.length - 1, j))][1]; return cr(g(i - 1), a[1], b[1], g(i + 2), clamp((a[0] - z) / (a[0] - b[0]))); };
-const EYE = { p: [0.87, 0.04, 0.27], n: norm([0.78, -0.1, 0.62]), r: 0.31 };
+// front view (x, y) -> [z, a] on the skin: the snout's plates are drawn from the front
+const XY = (x, y) => { let a = 0.02, b = 8; const f = (u) => { const [, W, yT, yB, y0] = sec(u), e = y < y0 ? ET : EB, H = y < y0 ? y0 - yT : yB - y0; return Math.abs(x / W) ** (2 / e) + Math.abs((y - y0) / H) ** (2 / e) - 1; }; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (f(m) > 0) a = m; else b = m; } const u = (a + b) / 2, [z, W, yT, yB, y0] = sec(u), e = y < y0 ? ET : EB, H = y < y0 ? y0 - yT : yB - y0; return [z, Math.atan2(Math.sign(x) * Math.min(1, Math.abs(x / W)) ** (1 / e), (y < y0 ? 1 : -1) * Math.min(1, Math.abs((y - y0) / H)) ** (1 / e)) / D]; };
+const EYE = { p: [0.89, -0.01, 0.3], n: norm([0.73, -0.22, 0.65]), r: 0.33 };
 
 // ------------------------------------------------------------ plates of one side: [z, a] corners. t = tone -1..1
 const PLATES = [
-  { id: "inas", P: [[1.2, 3], [1.23, 30], [1.12, 46], [0.8, 44], [0.74, 22], [0.78, 3]], t: 0.1 },
-  { id: "pref", P: [[0.72, 3], [0.68, 24], [0.75, 48], [0.5, 54], [0.34, 34], [0.3, 13], [0.38, 3]], t: -0.1 },
-  { id: "nasal", P: [[1.27, 44], [1.33, 66], [1.27, 82], [1.0, 84], [0.94, 62], [1.06, 48]], t: 0 },
+  { id: "inas", P: [XY(0.012, -0.01), XY(0.2, 0.05), [1.27, 40], [1.1, 46], [0.8, 44], [0.74, 22], [0.78, 0.4]], t: 0.1 },
+  { id: "pref", P: [[0.72, 0.4], [0.68, 24], [0.75, 48], [0.5, 54], [0.34, 34], [0.3, 13], [0.43, 0.4]], t: -0.1 },
+  { id: "soc", P: [[0.29, 15], [0.45, 37], [0.12, 45], [-0.34, 45], [-0.2, 16], [0.02, 18]], t: -0.05 },
+  { id: "nasal", P: [XY(0.23, 0.08), [1.255, 43], [1.06, 49], [0.94, 63], [0.98, 80], [1.2, 78], XY(0.28, 0.165)], t: 0 },
   { id: "lore", P: [[0.9, 50], [0.9, 66], [0.96, 86], [0.7, 88], [0.58, 70], [0.64, 54]], t: -0.25 },
-  { id: "pari", P: [[-0.33, 9], [-0.24, 18], [-0.4, 42], [-0.8, 49], [-1.25, 42], [-1.52, 20], [-1.44, 3], [-0.6, 3]], t: 0.15 },
+  { id: "pari", P: [[-0.33, 9], [-0.24, 18], [-0.4, 42], [-0.8, 49], [-1.25, 42], [-1.52, 20], [-1.44, 0.5], [-0.6, 0.5]], t: 0.15 },
   { id: "tmpA", P: [[-0.16, 56], [-0.4, 47], [-0.72, 53], [-0.78, 74], [-0.44, 82], [-0.2, 78]], t: -0.2 },
   { id: "tmpB", P: [[-0.22, 82], [-0.46, 86], [-0.8, 78], [-0.9, 92], [-0.66, 103], [-0.3, 97]], t: 0.05 },
   { id: "tmpC", P: [[-0.78, 52], [-1.16, 47], [-1.2, 66], [-1.12, 84], [-0.86, 76]], t: 0.1 },
 ];
 const FRONTAL = [[0.36, -11], [0.42, 0], [0.36, 11], [0.02, 15], [-0.26, 9], [-0.54, 0], [-0.26, -9], [0.02, -15]];
-const ROSTRAL = [[1.3, -36], [1.17, 0], [1.3, 36], [1.355, 70], [1.375, 100], [1.385, 140], [1.39, 180], [1.385, 220], [1.375, 260], [1.355, 290]];
+// the two plates over the pole of the snout: jittered in the front view, then laid on the skin
+const cap3 = (P, sd) => { const o = []; P.forEach((a, i) => { const b = P[(i + 1) % P.length], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 0.07)); for (let j = 0; j < n; j++) { const u = j / n, w = j ? 0.018 : 0.006; o.push(XY(a[0] + (b[0] - a[0]) * u + (hash(sd + i * 7 + j * 1.3) - 0.5) * w, a[1] + (b[1] - a[1]) * u + (hash(sd + i * 3 + j * 2.9) - 0.5) * w)); } }); return o; };
+const ROSTRAL = cap3([[-0.19, 0.075], [0, 0.015], [0.19, 0.075], [0.245, 0.19], [0.21, 0.35], [0.07, 0.32], [-0.07, 0.32], [-0.21, 0.35], [-0.245, 0.19]], 3);
+const MENTAL = cap3([[-0.22, 0.42], [0, 0.39], [0.22, 0.42], [0.17, 0.6], [-0.17, 0.6]], 9);
 // brow slab of one side, head space: low in front, far out over the eye
-const BROW = [[0.3, -0.36, 0.6], [0.5, -0.2, 0.78], [0.77, -0.08, 0.72], [1.0, -0.17, 0.47], [1.12, -0.31, 0.1], [1.12, -0.47, -0.32], [0.74, -0.68, -0.42], [0.42, -0.62, -0.18], [0.3, -0.52, 0.2]];
+const BROW = [[0.6, -0.4, 0.62], [0.63, -0.13, 0.88], [0.81, -0.03, 0.83], [1.07, -0.2, 0.52], [1.2, -0.36, 0.1], [1.21, -0.51, -0.36], [0.97, -0.64, -0.46], [0.78, -0.62, -0.1], [0.68, -0.52, 0.28]];
 const MOON = [[-1.12, 40], [-1.5, 46], [-1.82, 62], [-1.95, 84], [-1.86, 106], [-1.56, 122], [-1.2, 128], [-1.36, 114], [-1.47, 96], [-1.46, 78], [-1.34, 58]];
 // crown: [angle round the ring, length, base radius, broken, bug]
-const CROWN = [[8, 1.12, 0.17], [42, 0.72, 0.14], [74, 1.38, 0.19, 0, 1], [112, 0.8, 0.15], [146, 1.2, 0.18], [178, 0.62, 0.15], [212, 1.3, 0.17], [246, 0.95, 0.2, 1], [280, 1.5, 0.2, 0, 1], [316, 0.66, 0.13], [340, 0.9, 0.13]];
+const CROWN = [[4, 0.78, 0.13], [30, 0.36, 0.1], [47, 1.02, 0.15], [79, 1.62, 0.2, 0, 1], [97, 0.52, 0.12], [126, 0.92, 0.15], [158, 1.34, 0.17], [186, 0.5, 0.12], [214, 1.12, 0.16], [243, 0.95, 0.22, 1], [262, 0.44, 0.1], [284, 1.78, 0.21, 0, 1], [306, 0.8, 0.13], [330, 0.3, 0.09], [345, 1.2, 0.14]];
 
 export function head(o = {}) {
   const { x = 540, y = 960, k = 200, yaw = 0, pitch = 0, roll = 0, t = 0, speak = 0, tongue = 0, look = [0, 0], drip = 1, scars = true, close = false, dim = 0, seed = 1 } = o;
-  const lod = k < 70 ? 0 : k < 150 ? 1 : close ? 3 : 2, q = k < 130 ? 10 : 1, sh = o.shade ?? 1, persp = o.persp ?? 0.065, wI = Math.max(2.5, 0.02 * k), uid = EG.uid("sn");
+  const lod = k < 70 ? 0 : k < 150 ? 1 : close ? 3 : 2, q = k < 130 ? 10 : 1, sh = o.shade ?? 1, persp = o.persp ?? 0.08, wI = Math.max(2.5, 0.02 * k), uid = EG.uid("sn");
   const cy = Math.cos(yaw * D), sy = Math.sin(yaw * D), cp = Math.cos(pitch * D), sp = Math.sin(pitch * D), cr0 = Math.cos(roll * D), sr = Math.sin(roll * D);
   const rot = (p) => { const y1 = p[1] * cp + p[2] * sp, z1 = p[2] * cp - p[1] * sp, x2 = p[0] * cy + z1 * sy, z2 = z1 * cy - p[0] * sy; return [x2 * cr0 - y1 * sr, x2 * sr + y1 * cr0, z2]; };
   const trem = speak > 0 ? speak * 0.02 * Math.sin(TAU * 11 * t) : 0, trem2 = speak > 0 ? speak * 0.014 * Math.sin(TAU * 11 * t + 1.9) : 0;
   const mv = (p) => trem === 0 && trem2 === 0 || p[1] < 0.55 || p[2] > 1.1 ? p : [p[0] * (1 + trem2 * (p[1] - 0.55) * 2), p[1] + (p[1] - 0.55) * 2.2 * (trem + trem2 * Math.sin(p[2] * 5)), p[2]];
   const pr = (p) => { const r = rot(mv(p)), s = k / (1 - persp * r[2]); return [x + r[0] * s, y + r[1] * s, r[2]]; };
   const fac = (p, n) => { const r = rot(p), m = rot(n), v = norm([-r[0] * persp, -r[1] * persp, 1 - r[2] * persp]); return dot(m, v); };
-  const L = norm(o.light ?? [-sh * 0.66, -0.62, 0.42]), L2 = [L[0], L[1]], rim = o.rim ?? { side: sh || 1, col: E.rimIce, a: 0.9 }, RD = norm([rim.side * 0.92, -0.38, 0]);
+  const L = norm(o.light ?? [-sh * 0.68, -0.46, 0.5]), L2 = [L[0], L[1]], rim = o.rim ?? { side: sh || 1, col: E.rimIce, a: 0.9 }, RD = norm([rim.side * 0.92, -0.38, 0]);
   const lam = (n) => dot(rot(n), L);
   // ---- the solid on screen
   const G = GRID.map((row, i) => row.map((v, j) => { const s = pr(v.p), m = rot(v.n), r = rot(v.p), vv = norm([-r[0] * persp, -r[1] * persp, 1 - r[2] * persp]); return { s, f: dot(m, vv), m, v, i, j }; }));
@@ -112,16 +118,16 @@ export function head(o = {}) {
   const area = (P) => { let a = 0; for (let i = 0; i < P.length; i++) { const b = P[(i + 1) % P.length]; a += P[i][0] * b[1] - b[0] * P[i][1]; } return a / 2; };
   // the worn lit edge: lit sides of the face are pulled in, so the pale edge under it shows there only
   const inset = (P, e) => { const sg = area(P) > 0 ? 1 : -1, n = P.length; return P.map((p, i) => { const a = P[(i + n - 1) % n], b = P[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = dy / l * sg, ny = -dx / l * sg, w = e * (0.18 + Math.max(0, nx * L2[0] + ny * L2[1]) * 1.25); return [p[0] - nx * w, p[1] - ny * w]; }); };
-  const TONES = [mix(M.scD, M.plateD, 0.5), M.plateD, mix(M.plateD, M.plate, 0.65), M.plate, mix(M.plate, M.plateL, 0.28)];
-  const tone = (v) => TONES[Math.max(0, Math.min(4, Math.round(v)))];
+  const TONES = [mix(M.scD, M.plateD, 0.5), M.plateD, mix(M.plateD, M.plate, 0.65), M.plate, mix(M.plate, M.plateL, 0.3), mix(M.plate, M.plateL, 0.58)];
+  const tone = (v) => TONES[Math.max(0, Math.min(5, Math.round(v)))];
   let cracks = "", rings = "", glints = "", chips = "", dark = "";
   function plate(P2, sd, tn = 0, h = 0.045, opt = {}) {
-    const S = sub(P2, sd, opt.amp), lo = clipF(S.map(([z, a]) => onS(z, a, 0))); if (lo.length < 3) return "";
+    const S = opt.raw ? P2 : sub(P2, sd, opt.amp), lo = clipF(S.map(([z, a]) => onS(z, a, 0))); if (lo.length < 3) return "";
     const hi3 = S.map(([z, a]) => onS(z, a, h)), hi = clipF(hi3); if (hi.length < 3 || Math.abs(area(hi)) < 6) return "";
-    const zc = S.reduce((s, p) => s + p[0], 0) / S.length, ac = S.reduce((s, p) => s + p[1], 0) / S.length, c = onS(zc, ac, h), l = lam(c[3].n), v = 2 + l * 1.5 + tn * 1.4;
+    const zc = opt.xy ? 1.41 : S.reduce((s, p) => s + p[0], 0) / S.length, ac = opt.xy ? 0 : S.reduce((s, p) => s + p[1], 0) / S.length, c = onS(zc, ac, h), l = lam(c[3].n), v = 1.9 + l * 2.7 + tn * 1.4;
     dark += rel(lo, q); let s = strk(rel(lo, q), E.ink, wI * 0.9, ` fill-opacity="1"`).replace('fill="none"', `fill="${E.ink}"`);
-    s += pth(rel(hi, q), opt.edge ?? mix(M.plate, M.plateL, clamp(0.35 + l * 0.6))) + pth(rel(inset(hi, k * 0.03), q), opt.fill ?? tone(v));
-    if (lod > 0 && c[2] > 0.08) {
+    s += pth(rel(hi, q), opt.edge ?? mix(M.plate, M.plateL, clamp(0.4 + l * 0.75))) + pth(rel(inset(hi, k * 0.03), q), opt.fill ?? tone(v));
+    if (lod > 0 && c[2] > 0.08 && !opt.xy) {
       const shr = (f, dz = 0, da = 0) => S.map(([z, a]) => onS(zc + (z - zc) * f + dz, ac + (a - ac) * f + da, h));
       // a hand-cut darker patch on the side away from the light, growth rings, cracks from the edge, a bite out of it
       if (!opt.plain) { const pc = clipF(shr(0.62, -0.05 * (hash(sd) - 0.2), 4 * sh)); if (pc.length > 2) s += pth(rel(pc, q), tone(v - 1), ` opacity=".75"`); }
@@ -149,27 +155,28 @@ export function head(o = {}) {
     for (const s of [-1, 1]) { const A0 = lo(z), A1 = lo(z1), mk = (a0, a1, b0, b1) => { const V = []; for (let u = 0; u <= 4; u++) V.push([z, lerp(a0, a1, u / 4)]); for (let u = 4; u >= 0; u--) V.push([z1, lerp(b0, b1, u / 4)]); return clipF(V.map(([p, a]) => onS(p + (hash(i + s * 3 + a) - 0.5) * 0.02, a * s, 0.015))); };
       const P = mk(A0, 178.5, A1, 178.5); if (P.length > 2) gB += rel(P, q); if (i % 2 === (s > 0 ? 0 : 1) || i > 5) { const h1 = 0.18 + 0.4 * hash(i * 3 + s), B = mk(lerp(A0, 180, 0.5 - h1 / 2), lerp(A0, 180, 0.62 + h1 / 2), lerp(A1, 180, 0.52 - h1 / 2), lerp(A1, 180, 0.6 + h1 / 2)); if (B.length > 2) gK += rel(B, q); } } }
 
-  let S = pth(rel(OUT, q), M.scD) + `<g clip-path="url(#${uid}c)">`;
+  let MOONS = "", S = pth(rel(OUT, q), M.scD) + `<g clip-path="url(#${uid}c)">`;
   const thr = region((g) => { const a = Math.abs(((g.v.a + 540) % 360) - 180); return g.v.p[2] > -1.2 ? (g.v.p[1] - mY(Math.min(1.4, g.v.p[2]))) * 3 : (a - 126) * 0.1; });
   S += pth(thr, mix(M.throatD, M.scD, 0.35)) + pth(gB, mix(M.throat, M.throatD, 0.25)) + pth(gK, M.bblock);
   S += pth(sD, mix(M.scD, M.sc, 0.55)) + pth(sM, M.sc2) + pth(sL2, mix(M.sc2, M.scL, 0.75)) + strk(kD, mix(M.sc2, M.scL, 0.4), k * 0.022) + strk(kL, M.ridge, k * 0.03);
   // the yellow half-moon: how we know him in a second
-  for (const s of [-1, 1]) { const mk = (f, h, sd) => clipF(sub(MOON.map(([z, a]) => [-1.5 + (z + 1.5) * f[0] + f[2], (84 + (a - 84) * f[1]) * s]), sd, 0.012, 0.12).map(([z, a]) => onS(z, a, h))); const B = mk([1.42, 1.17, -0.02], 0.03, 5 + s), Y = mk([1, 1, 0], 0.04, 6 + s); if (Y.length > 2) { S += pth(rel(B, q), M.moonD); S += pth(rel(Y, q), mix(M.moon, M.bellyD, 0.45)) + pth(rel(inset(Y, -k * 0.02).map((p) => [p[0] + L2[0] * k * 0.018, p[1] + L2[1] * k * 0.018]), q), M.moon); } }
-  if (lod > 0) for (const s of [-1, 1]) { let g = ""; for (let i = 0; i < 6; i++) { const a = 52 + i * 14, z0 = -1.5 - 0.3 * Math.sin((a - 40) / 88 * Math.PI); for (const r of runs([onS(z0 + 0.17, a * s, 0.045), onS(z0, (a + 3) * s, 0.045), onS(z0 - 0.14, a * s, 0.045)])) g += rel(r, q, false); } S += strk(g, mix(M.moon, M.moonD, 0.5), k * 0.014); }
+  for (const s of [-1, 1]) { const mk = (f, h, sd) => clipF(sub(MOON.map(([z, a]) => [-1.38 + (z + 1.5) * f[0] + f[2], (84 + (a - 84) * f[1]) * s]), sd, 0.012, 0.12).map(([z, a]) => onS(z, a, h))); const B = mk([1.42, 1.17, -0.02], 0.03, 5 + s), Y = mk([1, 1, 0], 0.04, 6 + s); if (Y.length > 2) { MOONS += pth(rel(Y, q), mix(M.moon, M.scD, 0.3), ` opacity=".62"`); S += pth(rel(B, q), M.moonD); S += pth(rel(Y, q), mix(M.moon, M.bellyD, 0.45)) + pth(rel(inset(Y, -k * 0.02).map((p) => [p[0] + L2[0] * k * 0.018, p[1] + L2[1] * k * 0.018]), q), M.moon); } }
+  if (lod > 0) for (const s of [-1, 1]) { let g = ""; for (let i = 0; i < 6; i++) { const a = 52 + i * 14, z0 = -1.38 - 0.3 * Math.sin((a - 40) / 88 * Math.PI); for (const r of runs([onS(z0 + 0.17, a * s, 0.045), onS(z0, (a + 3) * s, 0.045), onS(z0 - 0.14, a * s, 0.045)])) g += rel(r, q, false); } S += strk(g, mix(M.moon, M.moonD, 0.5), k * 0.014); }
+  const moonLate = MOONS;
   // plates, side first, top last
   const order = [...PLATES.filter((p) => p.id[0] === "t" || p.id === "lore" || p.id === "nasal"), ...PLATES.filter((p) => p.id[0] !== "t" && p.id !== "lore" && p.id !== "nasal")];
   order.forEach((p, i) => { for (const s of [-1, 1]) S += plate(p.P.map(([z, a]) => [z, a * s]), 20 + i * 11 + s * 3, p.t + 0.25 * (hash(i * 5 + s) - 0.5), 0.045, { cracks: p.id === "pari" ? 3 : 1 }); });
   S += plate(FRONTAL, 71, 0.2, 0.055, { cracks: 2 });
   // lips: pale plates with black seams, like shut teeth
-  const bone = (z, l) => mix(mix(M.belly, M.bellyD, 0.3 + 0.3 * hash(z * 31)), M.plate, clamp(0.12 + 0.22 * Math.max(0, -z)));
+  const bone = (z) => mix(mix(M.belly, M.bellyD, 0.1 + 0.45 * hash(z * 31)), M.plate, clamp(0.04 + 0.24 * Math.max(0, -z)));
   for (const s of [-1, 1]) {
     const ZU = [1.33, 1.06, 0.76, 0.45, 0.14, -0.17, -0.5, -0.84, -1.16];
-    for (let i = 0; i < 8; i++) { const z0 = ZU[i] - 0.012, z1 = ZU[i + 1] + 0.018, tp = (z, i2) => 0.25 + 0.05 * Math.sin(i2 * 2.1) + (z < -0.6 ? -0.05 : 0); S += plate([[z0, aY(z0, mY(z0) - tp(z0, i), s)], [z1, aY(z1, mY(z1) - tp(z1, i + 1), s)], [z1, aY(z1, mY(z1) - 0.03, s)], [z0, aY(z0, mY(z0) - 0.03, s)]], 200 + i * 7 + s, 0, 0.05, { plain: true, cracks: 0, amp: 0.01, fill: bone(z0, 0), edge: mix(M.belly, "#ffffff", 0.18) }); }
+    for (let i = 0; i < 8; i++) { const z0 = i ? ZU[i] - 0.012 : 1.372, z1 = ZU[i + 1] + 0.018, tp = (z, i2) => 0.23 + 0.03 * Math.sin(i2 * 2.1) - (z < 0.7 && z > -0.2 ? 0.05 : 0); S += plate([[z0, aY(z0, mY(z0) - tp(z0, i), s)], [z1, aY(z1, mY(z1) - tp(z1, i + 1), s)], [z1, aY(z1, mY(z1) - 0.03, s)], [z0, aY(z0, mY(z0) - 0.03, s)]], 200 + i * 7 + s, 0, 0.05, { plain: true, cracks: 0, amp: 0.01, fill: bone(z0, 0), edge: mix(M.belly, "#ffffff", 0.18) }); }
     const ZL = [1.3, 1.08, 0.82, 0.54, 0.25, -0.05, -0.36, -0.68, -1.0];
-    for (let i = 0; i < 8; i++) { const z0 = ZL[i] - 0.01, z1 = ZL[i + 1] + 0.016; S += plate([[z0, aY(z0, mY(z0) + 0.05, s)], [z1, aY(z1, mY(z1) + 0.05, s)], [z1, aY(z1, mY(z1) + 0.21, s)], [z0, aY(z0, mY(z0) + 0.2, s)]], 300 + i * 7 + s, 0, 0.02, { plain: true, cracks: 0, amp: 0.01, fill: mix(bone(z0 + 3, 0), M.scD, 0.3), edge: mix(M.bellyD, M.belly, 0.5) }); }
+    for (let i = 0; i < 8; i++) { const z0 = i ? ZL[i] - 0.01 : 1.365, z1 = ZL[i + 1] + 0.016; S += plate([[z0, aY(z0, mY(z0) + 0.05, s)], [z1, aY(z1, mY(z1) + 0.05, s)], [z1, aY(z1, mY(z1) + (z1 < -0.5 ? 0.15 : 0.24), s)], [z0, aY(z0, mY(z0) + (z0 < -0.5 ? 0.15 : 0.23), s)]], 300 + i * 7 + s, 0, 0.02, { plain: true, cracks: 0, amp: 0.01, fill: mix(bone(z0 + 3, 0), M.scD, 0.16), edge: mix(M.bellyD, M.belly, 0.75) }); }
   }
-  S += plate(ROSTRAL, 81, 0.1, 0.05, { cracks: 2 });
-  if (lod > 0) for (const s of [-1, 1]) { const N0 = clipF(Array.from({ length: 9 }, (_, i) => onS(1.17 + 0.055 * Math.cos(i / 9 * TAU), (64 + 8 * Math.sin(i / 9 * TAU)) * s, 0.05))); S += pth(rel(N0, q), E.ink); }
+  S += plate(ROSTRAL, 81, 0.25, 0.055, { cracks: 0, raw: true, plain: true, xy: true }) + plate(MENTAL, 85, 0, 0.03, { raw: true, plain: true, xy: true, cracks: 0, fill: mix(M.belly, M.bellyD, 0.4), edge: M.belly });
+  if (lod > 0) for (const s of [-1, 1]) { const N0 = clipF(Array.from({ length: 9 }, (_, i) => onS(1.215 + 0.075 * Math.cos(i / 9 * TAU + 0.5), (60 + 13 * Math.sin(i / 9 * TAU)) * s, 0.052))); S += pth(rel(N0, q), "#020405") + strk(rel(N0.slice(0, 5), q, false), M.plateL, k * 0.016); }
   S += strk(rings, E.ink, k * 0.009, ` opacity=".5"`) + strk(cracks, E.ink, k * 0.014) + pth(chips, M.scD);
   // the old wound over the face: bare, pinched skin
   if (scars && lod > 0) { const sc = [[0.95, -20], [0.62, -34], [0.34, -44]], sc2 = [[-0.16, -84], [-0.5, -96], [-0.86, -100], [-1.2, -92]], w = [0.02, 0.05, 0.03];
@@ -179,7 +186,7 @@ export function head(o = {}) {
   const half = region((g) => 0.16 - dot(g.m, L) + nz(g, 1, 1)), deep = region((g) => -0.2 - dot(g.m, L) + nz(g, 1.2, 4));
   const wetR = lod > 0 ? region((g) => dot(g.m, norm([L[0], L[1], L[2] + 0.55])) - 0.965 + nz(g, 2.6, 2) * 0.28) : "";
   S += pth(wetR, M.plateL, ` opacity=".34"`) + strk(glints, mix(M.plateL, E.white, 0.55), k * 0.018, ` opacity=".9"`);
-  S += pth(half, mix(M.scD, E.ink, 0.5), ` opacity="${o.night ?? 0.66}"`) + pth(deep, "#05090b", ` opacity=".72"`);
+  S += pth(half, mix(M.scD, E.ink, 0.5), ` opacity="${o.night ?? 0.66}"`) + pth(deep, "#05090b", ` opacity=".72"`) + moonLate;
   const rimD = region((g) => (dot(g.m, RD) - 0.72) * 1.4 - Math.max(0, g.f - 0.12) * 2.2 + nz(g, 2.4, 7) * 0.7);
   if (rim.a !== 0) S += pth(rimD, rim.col, ` opacity="${rim.a ?? 0.9}"`);
   if (dim > 0) S += pth(rel(OUT, q), o.dimCol ?? M.deep, ` opacity="${Math.round(dim * 100) / 100}"`);
@@ -193,16 +200,17 @@ export function head(o = {}) {
   const eyeOf = (s) => {
     const P = [EYE.p[0] * s, EYE.p[1], EYE.p[2]], N = norm([EYE.n[0] * s, EYE.n[1], EYE.n[2]]), U = norm(cross([0, 1, 0], N)), V = cross(N, U), f = fac(P, N), circ = (r, h, n = 20, w = 0) => Array.from({ length: n }, (_, i) => { const a = i / n * TAU, rr = r * (1 + w * (hash(i * 3.3 + s) - 0.5)); return pr(add(add(add(P, U, Math.cos(a) * rr), V, Math.sin(a) * rr), N, h)); });
     const hull = (Q) => { const p = Q.map((a) => [a[0], a[1]]).sort((a, b) => a[0] - b[0] || a[1] - b[1]), h = (A) => { const r = []; for (const c of A) { while (r.length > 1 && (r[r.length - 1][0] - r[r.length - 2][0]) * (c[1] - r[r.length - 2][1]) - (r[r.length - 1][1] - r[r.length - 2][1]) * (c[0] - r[r.length - 2][0]) <= 0) r.pop(); r.push(c); } r.pop(); return r; }; return [...h(p), ...h(p.reverse())]; };
-    const cen = pr(add(P, N, 0.1)), c3 = add(P, N, -0.1), R = 0.335, rc = rot(c3), Nr = rot(N), limb = Array.from({ length: 28 }, (_, i) => { const a = i / 28 * TAU; return [Math.cos(a) * R, Math.sin(a) * R, 0]; }).filter((v) => dot(v, Nr) > 0.08).map((v) => { const p = [rc[0] + v[0], rc[1] + v[1], rc[2]], sc = k / (1 - persp * p[2]); return [x + p[0] * sc, y + p[1] * sc]; });
+    const cen = pr(add(P, N, 0.1)), c3 = add(P, N, -0.1), R = 0.355, rc = rot(c3), Nr = rot(N), limb = Array.from({ length: 28 }, (_, i) => { const a = i / 28 * TAU; return [Math.cos(a) * R, Math.sin(a) * R, 0]; }).filter((v) => dot(v, Nr) > 0.08).map((v) => { const p = [rc[0] + v[0], rc[1] + v[1], rc[2]], sc = k / (1 - persp * p[2]); return [x + p[0] * sc, y + p[1] * sc]; });
     let g = "";
-    if (f > 0.02) { g += pth(EG.smoothPath(circ(0.47, -0.02, 16, 0.12), true).replace(/\d+\.\d+/g, (m) => String(Math.round(+m))), E.ink);
-      if (lod > 0) for (let i = 0; i < 9; i++) { const a0 = (i + 0.06) / 9 * TAU, a1 = (i + 0.94) / 9 * TAU, ro = 0.47 + 0.07 * hash(i * 2.7 + s), pt = (a, r, h) => pr(add(add(add(P, U, Math.cos(a) * r), V, Math.sin(a) * r), N, h)), Q = [pt(a0, 0.365, 0.05), pt(a0, ro, -0.03), pt((a0 + a1) / 2, ro + 0.03, -0.04), pt(a1, ro, -0.03), pt(a1, 0.365, 0.05), pt((a0 + a1) / 2, 0.37, 0.055)], am = (a0 + a1) / 2, nn = norm(add(add(N, U, Math.cos(am) * 0.9), V, Math.sin(am) * 0.9)), l = lam(nn); g += strk(rel(Q, q), E.ink, wI * 0.7).replace('fill="none"', `fill="${mix(M.plate, M.plateL, clamp(l * 0.7))}"`) + pth(rel(inset(Q, k * 0.018), q), l > 0.1 ? tone(1.6 + l * 1.6) : mix(M.scD, "#05090b", 0.35)); } }
-    const ball = hull([...circ(0.31, 0.03), ...limb]);
-    if (f > 0.02) g += pth(EG.smoothPath(circ(0.375, 0.05, 18), true).replace(/\d+\.\d+/g, (m) => String(Math.round(+m))), "#020304");
+    if (f > 0.02) { g += pth(EG.smoothPath(circ(0.455, -0.03, 16, 0.08), true).replace(/\d+\.\d+/g, (m) => String(Math.round(+m))), E.ink);
+      if (lod > 0) for (let i = 0; i < 9; i++) { const a0 = (i + 0.06) / 9 * TAU, a1 = (i + 0.94) / 9 * TAU, ro = 0.49 + 0.07 * hash(i * 2.7 + s) - 0.07 * (Math.abs((i + 0.5) / 9 - 0.25) < 0.17 ? 1 : 0), pt = (a, r, h) => pr(add(add(add(P, U, Math.cos(a) * r), V, Math.sin(a) * r), N, h)), Q = [pt(a0, 0.385, 0.05), pt(a0, ro, -0.03), pt((a0 + a1) / 2, ro + 0.03, -0.04), pt(a1, ro, -0.03), pt(a1, 0.385, 0.05), pt((a0 + a1) / 2, 0.39, 0.055)], am = (a0 + a1) / 2, nn = norm(add(add(N, U, Math.cos(am) * 0.9), V, Math.sin(am) * 0.9)), l = lam(nn); g += strk(rel(Q, q), E.ink, wI * 0.7).replace('fill="none"', `fill="${mix(M.plateL, M.belly, clamp(0.2 + l * 0.6))}"`) + pth(rel(inset(Q, k * 0.02), q), l > 0.45 ? mix(M.plateL, M.belly, 0.3) : l > 0.02 ? mix(M.plate, M.plateL, 0.62) : l > -0.35 ? M.plateD : mix(M.scD, "#05090b", 0.2)); } }
+    if (f > 0.02 && rim.a !== 0 && lod > 0) { const e = circ(0.43, 0.02, 28).map((p) => [p, (p[0] - cen[0]) * RD[0] + (p[1] - cen[1]) * RD[1]]), i0 = e.reduce((b, v, i) => v[1] > e[b][1] ? i : b, 0); g += taperLine([-5, -4, -3, -2, -1, 0, 1, 2, 3, 4].map((d) => e[(i0 + d + 28) % 28][0]), k * 0.04, { col: rim.col, a: 0.5, b: 0.5, op: 0.85 }); }
+    const ball = hull([...circ(0.33, 0.03), ...limb]);
+    if (f > 0.02) g += pth(EG.smoothPath(circ(0.395, 0.05, 18), true).replace(/\d+\.\d+/g, (m) => String(Math.round(+m))), "#020304");
     if (f > -0.55) g += strk(rel(ball, 10), "#010203", wI * 0.7).replace('fill="none"', `fill="${M.eye}"`);
-    if (f > -0.1) { const lx = clamp(look[0], -1, 1), ly = clamp(look[1], -1, 1), hx = cen[0] + k * (L[0] * 0.1 + lx * 0.07) * (0.4 + 0.6 * clamp(f * 1.4)), hy = cen[1] + k * (L[1] * 0.12 + ly * 0.07), a = k * 0.034;
+    if (f > -0.1) { const lx = clamp(look[0], -1, 1), ly = clamp(look[1], -1, 1), hx = cen[0] + k * (L[0] * 0.1 + lx * 0.07) * (0.4 + 0.6 * clamp(f * 1.4)), hy = cen[1] + k * (0.05 + ly * 0.06), a = k * 0.042;
       // a faint wet edge low on the ball, then the one hard light
-      if (lod > 1 && f > 0.15) { const e = circ(0.285, 0.05, 24), lowE = e.slice().sort((a2, b2) => (b2[0] - a2[0]) * -L[0] + (b2[1] - a2[1]) * -L[1]).slice(0, 1)[0], i0 = e.indexOf(lowE), r = [-3, -2, -1, 0, 1, 2, 3].map((d) => e[(i0 + d + 24) % 24]); g += taperLine(r, k * 0.02, { col: mix(rim.col, "#030506", 0.45), a: 0.5, b: 0.5 }); }
+      if (lod > 1 && f > 0.15) { const e = circ(0.305, 0.05, 24), lowE = e.slice().sort((a2, b2) => (b2[0] - a2[0]) * -L[0] + (b2[1] - a2[1]) * -L[1]).slice(0, 1)[0], i0 = e.indexOf(lowE), r = [-3, -2, -1, 0, 1, 2, 3].map((d) => e[(i0 + d + 24) % 24]); g += taperLine(r, k * 0.02, { col: mix(rim.col, "#030506", 0.45), a: 0.5, b: 0.5 }); }
       g += pth(rel([[hx - a * 0.9, hy - a * 1.15], [hx + a * 0.8, hy - a * 1.3], [hx + a * 1.05, hy + a * 0.5], [hx - a * 0.55, hy + a * 0.95]], 10), "#fbfdf6"); }
     return { g, f, cen };
   };
@@ -226,14 +234,14 @@ export function head(o = {}) {
 
   // ---- the crown: raw amber grown out through the plates
   const spikes = CROWN.map(([an, len, r0, br, bug], i) => {
-    const A = an * D, z = -0.98 + 0.52 * Math.cos(A), a = 43 * Math.sin(A), b = at3(z, a, -0.03), out = norm([Math.sin(A) * 0.55, -1, Math.cos(A) * 0.28 - 0.3]), dir = norm(add(out, [hash(i * 3) - 0.5, 0, hash(i * 7) - 0.5], 0.35)), f = fac(b.p, b.n);
-    const U = norm(cross(dir, [0.3, 0.1, 1])), V = cross(dir, U), kink = [(hash(i * 5) - 0.5) * 0.16, 0, (hash(i * 9) - 0.5) * 0.16], n = 5, top = br ? 0.5 : 1;
+    const A = an * D, z = -0.98 + 0.52 * Math.cos(A), a = 43 * Math.sin(A), b = at3(z, a, -0.03), out = norm([Math.sin(A) * 0.5, -1, Math.cos(A) * 0.25 - 0.42]), dir = norm(add(out, [hash(i * 3) - 0.5, 0, hash(i * 7) - 0.5], 0.5)), f = fac(b.p, b.n);
+    const U = norm(cross(dir, [0.3, 0.1, 1])), V = cross(dir, U), kink = [(hash(i * 5) - 0.5) * 0.24 * len, 0, (hash(i * 9) - 0.5) * 0.24 * len], n = 5, top = br ? 0.5 : 1;
     const ring = (h, r, tw) => { const c = add(add(b.p, dir, h * len), kink, Math.sin(Math.PI * h)); return Array.from({ length: n }, (_, j) => { const w = (j + tw + 0.3 * hash(i + j)) / n * TAU, rr = r0 * r * (0.8 + 0.45 * hash(i * 11 + j)); return add(add(c, U, Math.cos(w) * rr), V, Math.sin(w) * rr); }); };
     const rings3 = br ? [ring(0, 1.15, 0), ring(0.26, 0.98, 0.1), ring(0.52, 0.72, 0.1).map((p, j) => add(p, dir, (j % 2 ? 0.12 : -0.04)))] : [ring(0, 1.15, 0), ring(0.3, 0.92, 0.1), ring(0.68, 0.5, 0.2)], tip = br ? null : add(add(b.p, dir, len), kink, 0.4);
     let g = ""; const all = [...rings3.flat(), ...(tip ? [tip] : [])].map(pr), F = [];
     const pts2 = all.map((p) => [p[0], p[1]]);
     const hullP = (() => { const p = pts2.slice().sort((a2, b2) => a2[0] - b2[0] || a2[1] - b2[1]), h = (Q) => { const r = []; for (const c of Q) { while (r.length > 1 && (r[r.length - 1][0] - r[r.length - 2][0]) * (c[1] - r[r.length - 2][1]) - (r[r.length - 1][1] - r[r.length - 2][1]) * (c[0] - r[r.length - 2][0]) <= 0) r.pop(); r.push(c); } r.pop(); return r; }; return [...h(p), ...h(p.reverse())]; })();
-    const face3 = (P) => { const c = P.reduce((s, p) => add(s, p, 1 / P.length), [0, 0, 0]); let nn = norm(cross(add(P[1], P[0], -1), add(P[P.length - 1], P[0], -1))); const o2 = add(c, add(b.p, dir, len * 0.4), -1); if (dot(nn, o2) < 0) nn = nn.map((v) => -v); if (rot(nn)[2] <= 0) return; F.push([P.map(pr), lam(nn), c]); };
+    const face3 = (P) => { const c = P.reduce((s, p) => add(s, p, 1 / P.length), [0, 0, 0]); let nn = norm(cross(add(P[1], P[0], -1), add(P[P.length - 1], P[0], -1))); const o2 = add(c, add(b.p, dir, len * 0.4), -1); if (dot(nn, o2) < 0) nn = nn.map((v) => -v); if (rot(nn)[2] <= 0) return; F.push([P.map(pr), lam(nn) - (dot(add(c, b.p, -1), dir) < len * 0.18 ? 0.42 : 0), c]); };
     for (let q2 = 0; q2 < rings3.length - 1; q2++) for (let j = 0; j < n; j++) face3([rings3[q2][j], rings3[q2][(j + 1) % n], rings3[q2 + 1][(j + 1) % n], rings3[q2 + 1][j]]);
     if (tip) for (let j = 0; j < n; j++) face3([rings3[2][j], rings3[2][(j + 1) % n], tip]);
     g += strk(rel(hullP, q), E.ink, wI * 1.5).replace('fill="none"', `fill="${M.amberDD}"`);
@@ -259,16 +267,16 @@ export function head(o = {}) {
     const har = strk(rel(blade, q), E.ink, wI).replace('fill="none"', `fill="${M.iron}"`) + strk(rel(shaft, q), E.ink, wI).replace('fill="none"', `fill="${M.woodD}"`) + strk(rel([hp(0.05, -0.02), hp(0.55, -0.02)], q, false), M.ironL, k * 0.02) + strk(rel([hp(0.64, -0.03), hp(0.98, -0.03)], q, false) + rel([hp(0.7, 0.02), hp(0.9, 0.025)], q, false), M.woodL, k * 0.014) + strk([0.6, 0.65, 0.7].map((u) => rel([hp(u, -0.09), hp(u, 0.09)], q, false)).join(""), M.net, k * 0.026);
     if (hf > 0) junkF += har; else junkB += har;
     const hook = (z, a, sz, an, line) => { const v = onS(z, a, 0.05); if (v[2] < 0.03) return ""; const s = sz * k, g = `<g transform="translate(${v[0].toFixed(1)} ${v[1].toFixed(1)}) rotate(${an + roll}) scale(${(s * clamp(0.35 + v[2] * 1.2)).toFixed(1)} ${s.toFixed(1)})"><path d="M0 0L.05 .8Q.1 1.3 .5 1.25Q.95 1.15 .85 .62L.62 .8" fill="none" stroke="${E.ink}" stroke-width=".34" stroke-linecap="round" stroke-linejoin="round"/><path d="M0 0L.05 .8Q.1 1.3 .5 1.25Q.95 1.15 .85 .62L.62 .8" fill="none" stroke="${M.iron}" stroke-width=".17" stroke-linecap="round"/><path d="M-.02 .1L.05 .7" stroke="${M.ironL}" stroke-width=".07"/></g>`; if (!line) return g; const sw = Math.sin(t * 1.3 + z * 4) * 0.05, P = [[v[0], v[1]], [v[0] + k * (0.05 + sw * 0.4), v[1] + k * line * 0.4], [v[0] + k * (-0.02 + sw), v[1] + k * line * 0.75], [v[0] + k * (0.06 + sw * 1.7), v[1] + k * line]]; return strk(EG.smoothPath(P, false).replace(/\d+\.\d+/g, (m) => String(Math.round(+m))), M.net, k * 0.016) + g; };
-    junkF += hook(-0.42, 60, 0.24, 20, 0) + hook(-1.2, 52, 0.2, -30, 0.9) + hook(0.62, -58, 0.2, 35, 0.75) + (lod > 1 ? hook(0.9, 86, 0.17, -10, 0.5) + hook(-1.1, -56, 0.22, 10, 0) : "");
+    junkF += hook(-0.62, 52, 0.24, 20, 0) + hook(-1.2, 52, 0.2, -30, 0.9) + hook(0.98, -92, 0.19, 30, 0.75) + (lod > 1 ? hook(0.55, 96, 0.17, -10, 0.5) + hook(-1.25, -40, 0.22, 10, 0) : "");
     // net: warp and weft over the crown's foot, hanging off the cheek
-    let nt = ""; const NW = 7, NH = 6, np = (i, j) => { const u = i / (NW - 1), v = j / (NH - 1); return [lerp(-0.42, -1.3, u) + 0.05 * Math.sin(j * 2.2 + i), lerp(24, 84 + 16 * Math.sin(u * 5), v) + 4 * Math.sin(i * 1.9 + j)]; }, keep = (i, j, d) => hash(i * 7.7 + j * 3.1 + d) > 0.16;
+    let nt = ""; const NW = 7, NH = 6, np = (i, j) => { const u = i / (NW - 1), v = j / (NH - 1); return [lerp(-0.6, -1.42, u) + 0.05 * Math.sin(j * 2.2 + i), lerp(24, 66 + 14 * Math.sin(u * 5), v) + 4 * Math.sin(i * 1.9 + j)]; }, keep = (i, j, d) => hash(i * 7.7 + j * 3.1 + d) > 0.16;
     for (let i = 0; i < NW; i++) for (let j = 0; j < NH; j++) { const a = np(i, j); if (i < NW - 1 && j < NH - 1 && keep(i, j, 1)) for (const r of runs(line3([a, np(i + 1, j + 1)], 0.2).map(([z, w]) => onS(z, w, 0.075)))) nt += rel(r, q, false); if (i > 0 && j < NH - 1 && keep(i, j, 2)) for (const r of runs(line3([a, np(i - 1, j + 1)], 0.2).map(([z, w]) => onS(z, w, 0.075)))) nt += rel(r, q, false); }
     for (let i = 0; i < NW; i++) { const p = onS(...np(i, NH - 1), 0.075); if (p[2] < 0.03) continue; const ln = (0.2 + 0.5 * hash(i * 3.3)) * k, sw = Math.sin(t * 1.1 + i * 0.8) * ln * 0.09; nt += rel([p, [p[0] + sw * 0.4 + ln * 0.05, p[1] + ln * 0.5], [p[0] + sw, p[1] + ln]], q, false); }
     junkF += strk(nt, E.ink, k * 0.036) + strk(nt, M.net, k * 0.019);
     // barnacles in patches, weed out of the grooves
-    const cl = [[-0.95, 96, 6], [-0.62, -62, 5], [0.42, 62, 3], [-1.05, -108, 6], [0.98, -46, 3], [-1.75, 30, 5], [-1.9, -36, 6], [0.05, 20, 2], ...(close ? [[-0.1, -98, 4], [-2.2, 70, 5]] : [])];
+    const cl = [[-0.95, 96, 6], [-0.62, -62, 5], [-0.75, -112, 6], [0.8, -26, 3], [-1.75, 30, 5], [-1.9, -36, 6], [0.05, 20, 2], ...(close ? [[-0.1, -98, 4], [-2.2, 70, 5]] : [])];
     cl.forEach(([z, a, n], c) => { for (let i = 0; i < n; i++) { const w = hash(c * 9 + i) * TAU, r = 0.05 + 0.15 * Math.sqrt(i / n), zz = z + Math.cos(w + i * 2.4) * r, aa = a + Math.sin(w + i * 2.4) * r / D * 0.8, rr = (0.045 + 0.05 * hash(c * 5 + i * 3)) * (i ? 1 : 1.3); shellS += barn((dz2, da2, h) => onS(zz + dz2, aa + da2 / D / 1.05, h), rr, c * 31 + i, k, q, L2); } });
-    const wd = [[-0.8, 50, 0.75], [-0.86, 53, 0.5], [0.72, 48, 0.4], [-0.3, -50, 0.55], [-1.2, -46, 0.95], [-1.24, -50, 0.7], [-1.6, 100, 0.7], [0.32, -14, 0.35], [-1.95, 60, 0.9], [-2.0, -70, 0.8]];
+    const wd = [[-0.8, 50, 0.75], [-0.86, 53, 0.5], [-1.2, -30, 0.8], [-1.55, -58, 0.95], [-1.6, -62, 0.7], [-1.6, 100, 0.7], [-1.95, 60, 0.9], [-2.0, -70, 0.8]];
     wd.forEach(([z, a, ln], i) => { const p = onS(z, a, 0.05); if (p[2] < 0.04) return; for (let j = 0; j < (lod > 1 ? 3 : 2); j++) { const l = ln * k * (0.6 + 0.5 * hash(i * 3 + j)), sw = l * (0.1 * Math.sin(t * 1.2 + i + j) + 0.22 * (hash(i + j * 5) - 0.5)); weedF += taperLine([[p[0] + j * k * 0.03, p[1] - k * 0.02], [p[0] + j * k * 0.05 + sw * 0.2, p[1] + l * 0.35], [p[0] + j * k * 0.03 + sw * 0.9 + l * 0.05, p[1] + l * 0.7], [p[0] + sw, p[1] + l]], k * (0.05 + 0.02 * hash(j + i)), { col: (i + j) % 3 ? M.weedD : M.weed, a: 0.1, b: 0.7 }); } });
   }
   // ---- water always runs off him
