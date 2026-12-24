@@ -1,0 +1,20 @@
+# FRAME-CHECK (director, 23 Dec 2026): the one look at the whole film before the render, 2 fps + 72 frames enlarged. framecheck PASS (1226 samples), motioncheck 0 frozen pictures.
+Most of the film is at the bar: leave everything not listed as it is. Times are board seconds. Look with `node tools/svg2d/film.mjs CLIP/board.mjs /tmp/f/x --at a,b,c --w 290 --cols 6` (moves: --from --to --fps 12).
+## FA (LIB/legend-bt-scene-a.mjs, legend-bt-scene-b.mjs and the libs they alone use)
+A1. **8, 25.1-25.8**: the opened mitten is a halved egg at the left edge. A flat open mitten (one palm + thumb lobe, frost on the palm), it opens, is pulled back out of the picture in .5 s, arm with it.
+A2. **12a**: his joy is invisible (back of the head for 3.4 s). From "light" (36.5) he turns his head to a clear profile / three-quarter (yaw ~75) toward the light at the right, mouth open, laughing, and hops. The wiping hand lies ON the glass.
+A3. **14a, 41.5-43.2**: two trousers without a girl. From above we must see HER: crown of black hair, scarf, red shoulders over the tops of both legs, moving on with the steps (camera goes with her), boots reach out in front into the next huge print. Keep the prints as they are.
+A4. **14b**: the ice is a small patch at the bottom. It starts at 43.3 along the whole hem and reaches the scarf at the end, across about 80 % of her back; same crystals. (17 and 18 show it on her: keep them matching.)
+A5. **16, 49-50**: her smile in profile has slit eyes, it looks sly. Open happy eye, round cheek, mouth corner up.
+A6. **17, 53.4-54.4**: Taro's shadow is two brown blobs. One clear flat silhouette (round head with his tuft, collar, both arms up), much darker than the paper, in the middle of the window; jumps, then runs out toward the door.
+A7. **19a, 57.17-57.3**: four frames of flat white stripes. A real gust: hundreds of flakes, ice splinters and streaks in the night's colours, never a flat white picture, her thing just readable as a dark shape in it. Also 59.35: keep some depth, no even veil.
+A8. **19b, 59.6-59.9**: the heap is first in front of his legs, then behind him. He stands IN it the whole time: a low front rim of plates and snow stays over his shins.
+A9. **23, 25a, 26 -> 27**: he changes from socks to boots and mittens in the cut. From 23 on he wears them (he wanted to run out to her). 25a: his right hand lies clearly ON the door frame.
+## FB (LIB/legend-bt-scene-c.mjs and the libs it alone uses; bt-mice-*)
+B1. **38 CUT (the picture people send each other), key I8**: Taro squats on an invisible stool. He sits ON the floor boards: bottom on the floor, back and head against the wood, knees drawn up, boots flat, arms round the knees, turned a little toward the door (three-quarter). His head is lower then; she bends over him all the more (her cheek may go 30-60 px down). Slide 112.6-113.6 ends there. Small sobs shake his shoulders, slower and slower. Her smile stays.
+B2. **40b, THE LAST PICTURE, 120.6-122**: she floats, boots hang in the air. She stands and walks ON the snow: boots sink in, a row of prints from the window to her, smaller with every step (k 150 -> 80), scarf end and the brass bell in her open hand are the two colours that stay clear.
+B3. **33, 100.3-102.4**: her boots are pots hanging in the picture. Each landing: snow bursts up over the boot (hide everything below the ice shin), 6 px shake, and each burst bigger than the one before; legs come down one after the other, not both standing.
+B4. **36, 107.8-108.1**: three frames of a flat white spiral. Same as A7: torn snow, dark blue between, the claw comes out of it first.
+B5. **39**: look at her right arm (screen left): sleeve, torn end and forearm must read as ONE arm, shoulder to fist. She takes two real steps toward us (head bobs, grows), then stops for the bell.
+B6. **30, 91.4**: the scarf end stands out stiff like a board: let it hang and flutter.
+Limbs: the composers' "intended" reasons are accepted after my look, collected in CLIP/board.limb-warns.txt.

@@ -1,0 +1,11 @@
+# The rake or the broom: post pack
+- Title: If she sweeps, everyone here dies
+- Caption line 1: If she sweeps, everyone here dies. 🧹 In Norway, they call her Pesta, the plague.
+- Caption line 2: Which one are you: the one who takes the broom, or the one who stays under the table?
+- Hashtags: #folklore #animation #pesta
+- Poll: The old woman comes in. / I take the broom / I stay under the table
+- Other titles: The rake or the broom? / She couldn't warn them
+- Playlist: Folklore. Slot: 11:00-15:00 Berlin.
+- First comment (optional): Pesta with her rake and her broom is from the Norwegian plague legends, and so is the one girl left alive, shy as a bird. The stolen broom and the ending are ours.
+- YouTube Shorts and Instagram Reels: the same subtitled file, staggered.
+- Cover: painted whole by Google's tool on the PC, title sewn on her red skirt.
