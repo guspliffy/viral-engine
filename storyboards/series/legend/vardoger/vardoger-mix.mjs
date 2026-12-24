@@ -160,7 +160,7 @@ const ding = (t, db, big) => {
 };
 ding(EV.ding[0], -8, false);
 three("key", EV.key[1], -6, NEAR);
-one("door-heavy", EV.doorOpen[1] - 0.033, -10, 1.6, { take: 0, on: true, fo: 0.5 }); one("wind-gust", EV.doorOpen[1], -16, 1.4, { fo: 0.6 }); one("s2-sand-burst", EV.doorOpen[1] + 0.05, -14, 0.5, { take: 2 });
+one("door-heavy", EV.doorOpen[1] - 0.033, -10, 1.6, { take: 0, on: true, fo: 0.5 }); one("wind-gust", EV.doorOpen[1] + 0.09, -16, 1.4, { fo: 0.6, on: true }); one("s2-sand-burst", EV.doorOpen[1] + 0.14, -14, 0.5, { take: 2 });
 // ==== 10: he is just there; 11: wet prints, the four boots (dry); 12: nail, breath
 cut("iz-cloth", 2, 0, S(10, 1.2), -28, 0.32, "highpass=f=300,"); cut("drip-ceiling", 0, 0.2, F(11, "LANDING", 0.3), -30, 0.4); cut("drip-ceiling", 0, 1.6, F(11, "LANDING", 0.75), -31, 0.4);
 bootsAt(EV.boots[1][0], -3, DRY);
