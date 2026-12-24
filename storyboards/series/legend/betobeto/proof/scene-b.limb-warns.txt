@@ -1,0 +1,30 @@
+# SB, 23 Dec 2026. PROPOSED only (the director writes the "intended" lines after the look). Looked at on 12 fps strips (17-19, 21, 25a, 27), stills or the 3 fps sheet (rest). Take the "# " away to accept.
+# intended * ARM_SHORT taro a six-year-old's arm: 1.25 of his own big head (head 1.2 x, design check item 6)
+# intended * ARM_SHORT mio her arms at 1.6-1.7 head heights are her own OKed build
+# intended * ARM_SHORT thing its head is giant, the arm is 1.3-1.6 of it
+# intended S12a HAND_SNAP taro.R the bare hand opens while it goes up to wipe the glass
+# intended S17 ARM_POP taro his shadow drops both arms and runs, only seen as a shape behind paper
+# intended S17 HAND_POP taro the same shadow
+# intended S17 LEG_POP taro the same shadow, legs under the window
+# intended S17 LEG_POP mio first running step
+# intended S17 ARM_RATIO mio a running arm from behind, one sample
+# intended S18 ARM_POP mio she throws herself into the picture in 0.25 s, as the spec asks
+# intended S18 HAND_POP mio the same leap
+# intended S18 LEG_POP mio the same leap
+# intended S18 ARM_RATIO mio arms stretched away from us into the straw
+# intended S19b ARM_RATIO man forearms point at us, he looks at his hands
+# intended S21 ARM_RATIO man running arms from behind
+# intended S21 HAND_POP man running arms, close to the lens
+# intended S21 LEG_POP man first step, close to the lens
+# intended S21 FOOT_UP man the pushing foot of a run, seen from behind
+# intended S25a ARM_POP taro he starts back from her voice
+# intended S25a HAND_POP taro the same start
+# intended S25a ARM_RATIO taro both hands up in front of him, forearms point at us
+# intended S25a WRIST_BEND taro.R open palm toward us
+# intended S25b HAND_POP mio.R the hand tears at the lump
+# intended S27 ARM_POP taro his arm goes up to the lantern on the first frames
+# intended S27 HAND_POP taro the same reach
+# intended S27 HAND_IN_FACE taro.L from behind, the hand is on the far side of his head
+# intended S27 WRIST_BEND taro.R the reach from behind, first frame
+# intended S27 ARM_RATIO taro reach and lantern arm point away from or at us
+# intended S27 LEG_POP taro he runs at the lens

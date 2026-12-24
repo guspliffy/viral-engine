@@ -43,6 +43,7 @@ svg += scene(f.people, f.solids, cam).svg;
 ## Who is there
 | Person | File | Good for |
 |---|---|---|
+| `makeMio`, `makeTaro`, `makeMan` | `betobeto.mjs` | girl of 11 in a padded jacket and knitted scarf, boy of 6 with a tuft, thin man of 40 in a straw cape and hat (Japan, snow) |
 | `makeKate`, `makeLittleTom`, `makeGran` | `kate.mjs`, `dullahan.mjs` | girl of ten, boy of six in a nightshirt, grandmother (`wear: "coat"` or `"shawl"`) |
 | `makeDad` | `wendigo-dad.mjs` | father in a plaid shirt |
 | `makeTom`, `makeNell` | `grave.mjs` | young man in a waistcoat, girl with a shawl |
