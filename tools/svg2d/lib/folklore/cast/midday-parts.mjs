@@ -11,7 +11,14 @@ export const add = (a, b, s = 1) => [a[0] + b[0] * s, a[1] + b[1] * s];
 export const lp = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
 export const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 export const rot = (p, deg, c = [0, 0]) => { const s = Math.sin(deg * D2R), k = Math.cos(deg * D2R), x = p[0] - c[0], y = p[1] - c[1]; return [c[0] + x * k - y * s, c[1] + x * s + y * k]; };
-export const LW = (k) => clamp(k * 0.02, 2.2, 9);
+export const LW = (k) => clamp(k * 0.0185, 2, 7.5);
+// short path writing: relative numbers off the last rounded point, so nothing drifts and the frame stays small
+const N1 = (i) => { let s = (i / 10).toString(); if (s.startsWith("0.")) s = s.slice(1); else if (s.startsWith("-0.")) s = "-" + s.slice(2); return s; };
+let PR = 1; // how fine a mark is written: 1 = .1 px (outlines), 5 = .5 px (folds, hairs, dust)
+export const coarse = (fn, q = 5) => { const o = PR; PR = q; try { return fn(); } finally { PR = o; } };
+const Q1 = (p) => [Math.round(p[0] * 10 / PR) * PR, Math.round(p[1] * 10 / PR) * PR];
+const rel = (cmd, o, list) => { let s = cmd; list.forEach((p, i) => { for (const v of [p[0] - o[0], p[1] - o[1]]) { const t = N1(v); s += (s === cmd || t[0] === "-" ? "" : " ") + t; } void i; }); return s; };
+const path = (start, segs, cmd, z = "Z") => { let o = Q1(start), d = `M${N1(o[0])} ${N1(o[1])}`; for (const g of segs) { const q = g.map(Q1); d += rel(cmd, o, q); o = q[q.length - 1]; } return d + z; };
 // ---- svg
 const op = (a) => (a < 1 ? ` opacity="${Math.round(a * 100) / 100}"` : "");
 export const fill = (d, c, a = 1) => (d ? `<path d="${d}" fill="${c}"${op(a)}/>` : "");
@@ -21,16 +28,16 @@ export const clip = (d, inner) => { if (!inner) return ""; const id = uid("c"); 
 export const g = (tr, inner) => `<g transform="${tr}">${inner}</g>`;
 // ---- curves
 export function curve(p, closed = false, ten = 1 / 6) {
-  const N = p.length, q = (i) => (closed ? p[(i + N) % N] : p[clamp(i, 0, N - 1)]); let d = "M" + P(p[0]);
-  for (let i = 0; i < (closed ? N : N - 1); i++) { const a = q(i - 1), b = q(i), c = q(i + 1), e = q(i + 2); d += `C${P([b[0] + (c[0] - a[0]) * ten, b[1] + (c[1] - a[1]) * ten])} ${P([c[0] - (e[0] - b[0]) * ten, c[1] - (e[1] - b[1]) * ten])} ${P(c)}`; }
-  return d + (closed ? "Z" : "");
+  const N = p.length, q = (i) => (closed ? p[(i + N) % N] : p[clamp(i, 0, N - 1)]), S = [];
+  for (let i = 0; i < (closed ? N : N - 1); i++) { const a = q(i - 1), b = q(i), c = q(i + 1), e = q(i + 2); S.push([[b[0] + (c[0] - a[0]) * ten, b[1] + (c[1] - a[1]) * ten], [c[0] - (e[0] - b[0]) * ten, c[1] - (e[1] - b[1]) * ten], c]); }
+  return path(p[0], S, "c", closed ? "Z" : "");
 }
-export const poly = (p) => (p.length ? "M" + p.map(P).join("L") + "Z" : "");
-export const blob = (a) => { const m = a.map((p, i) => lp(p, a[(i + 1) % a.length], 0.5)); return "M" + P(m[m.length - 1]) + a.map((p, i) => `Q${P(p)} ${P(m[i])}`).join("") + "Z"; };
+export const poly = (p) => (p.length ? path(p[0], p.slice(1).map((q) => [q]), "l") : "");
+export const blob = (a) => { const m = a.map((p, i) => lp(p, a[(i + 1) % a.length], 0.5)); return path(m[m.length - 1], a.map((p, i) => [p, m[i]]), "q"); };
 // one ink mark that swells and thins: from a over the control point c to b, w = its full width in the middle
-export const swell = (a, c, b, w) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = (-dy / L) * w, ny = (dx / L) * w; return `M${P(a)}Q${P([c[0] + nx, c[1] + ny])} ${P(b)}Q${P([c[0] - nx, c[1] - ny])} ${P(a)}Z`; };
+export const swell = (a, c, b, w) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = (-dy / L) * w, ny = (dx / L) * w; return path(a, [[[c[0] + nx, c[1] + ny], b], [[c[0] - nx, c[1] - ny], a]], "q"); };
 // a spike with a broad foot: hair, thread, tooth. a = foot, b = tip, bend = sideways px, w = foot width
-export const spike = (a, b, bend, w) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, m = [a[0] + dx * 0.5 + nx * bend, a[1] + dy * 0.5 + ny * bend], h = w / 2; return `M${P([a[0] + nx * h, a[1] + ny * h])}Q${P([m[0] + nx * h * 0.7, m[1] + ny * h * 0.7])} ${P(b)}Q${P([m[0] - nx * h * 0.7, m[1] - ny * h * 0.7])} ${P([a[0] - nx * h, a[1] - ny * h])}Z`; };
+export const spike = (a, b, bend, w) => { const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L, m = [a[0] + dx * 0.5 + nx * bend, a[1] + dy * 0.5 + ny * bend], h = w / 2; return path([a[0] + nx * h, a[1] + ny * h], [[[m[0] + nx * h * 0.7, m[1] + ny * h * 0.7], b], [[m[0] - nx * h * 0.7, m[1] - ny * h * 0.7], [a[0] - nx * h, a[1] - ny * h]]], "q"); };
 // a long tapered line through many points; w(u) = full width
 export function ribbon(pts, w) { const N = pts.length, L = [], R = []; for (let i = 0; i < N; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)], l = dist(a, b) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, h = w(i / (N - 1)) / 2; L.push([pts[i][0] + nx * h, pts[i][1] + ny * h]); R.push([pts[i][0] - nx * h, pts[i][1] - ny * h]); } return L.concat(R.reverse()); }
 export function hull(pts) {
@@ -53,10 +60,11 @@ export function tube(pts, w, N = 40) {
   return { at, dir: (u) => pick(T, u), w: wf, len, side: (v, m = N, u0 = 0, u1 = 1) => Array.from({ length: m + 1 }, (_, i) => at(lerp(u0, u1, i / m), v)) };
 }
 // ---- cloth: base in shadow colour, the lit cloth cut out of it (moved toward the light), folds, dirt. ds = list of closed paths that make ONE shape
+// a shape used several times (outline, base, light, clip) is written once
+export const shape = (ds) => { const id = uid("s"), l = Array.isArray(ds) ? ds : [ds]; return { def: `<defs>${l.map((d, i) => `<path id="${id}_${i}" d="${d}"/>`).join("")}</defs>`, use: (attr) => `<g ${attr}>${l.map((_, i) => `<use href="#${id}_${i}"/>`).join("")}</g>`, clip: (inner) => `<clipPath id="${id}c">${l.map((_, i) => `<use href="#${id}_${i}"/>`).join("")}</clipPath><g clip-path="url(#${id}c)">${inner}</g>` }; };
 export function clothUnion(ds, o) {
-  const { k, lw = LW(k), light = [-0.1, -0.05], col = M.linen, shade = M.linenS, inner = "", deep = "" } = o, all = ds.join("");
-  const id = uid("c");
-  return `<path d="${all}" fill="${INK}" stroke="${INK}" stroke-width="${f1(lw * 2)}" stroke-linejoin="round"/><path d="${all}" fill="${shade}"/><clipPath id="${id}">${ds.map((d) => `<path d="${d}"/>`).join("")}</clipPath><g clip-path="url(#${id})"><path d="${all}" fill="${col}" transform="translate(${f1(light[0] * k)} ${f1(light[1] * k)})"/>${inner}</g>${deep}`;
+  const { k, lw = LW(k), light = [-0.1, -0.05], col = M.linen, shade = M.linenS, inner = "" } = o, z = shape(ds);
+  return z.def + z.use(`fill="${INK}" stroke="${INK}" stroke-width="${f1(lw * 2)}" stroke-linejoin="round"`) + z.use(`fill="${shade}"`) + z.clip(z.use(`fill="${col}" transform="translate(${f1(light[0] * k)} ${f1(light[1] * k)})"`) + inner);
 }
 export function specks(pt, N, r, seed, col, a) { let d = ""; for (let i = 0; i < N; i++) { const p = pt(rnd(seed, i), rnd(seed + 5, i)), q = r * (0.4 + rnd(seed + 9, i)); if (p) d += `M${P([p[0] - q, p[1]])}q${f1(q)} ${f1(-q)} ${f1(q * 2)} 0q${f1(-q)} ${f1(q)} ${f1(-q * 2)} 0Z`; } return fill(d, col, a); }
 // dry roots: each { at, ang (deg), len, w, n branches }. They creep a little with sway.
