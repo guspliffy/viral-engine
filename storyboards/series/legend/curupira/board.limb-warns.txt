@@ -24,7 +24,6 @@ intended S09 WRIST_BEND hunter.L  the hand hangs over the lantern's handle
 intended S09 FOOT_UP hunter.L  walks straight at us: the foot is seen from the front, sole on the ground
 intended S11 ARM_RATIO hunter.*  the same kneeling pose as the first picture, arms seen shortened
 intended S12 ARM_RATIO hunter.*  the same kneeling pose as the first picture, arms seen shortened
-intended S12 FOOT_UP hunter.*  seen from behind down to the chest, the feet are under the frame
 intended S13 ARM_POP hunter.*  he falls backwards in half a second, the free arm is flung up
 intended S13 HAND_POP hunter.*  the hands go with the fall, the gun hand stays on the gun
 intended S13 LEG_POP hunter.*  the feet slip away under him, that starts the fall
@@ -46,3 +45,9 @@ intended S21 WRIST_BEND hunter.*  sleeps sitting, the hands hang from the knees,
 intended S22 ARM_RATIO hunter.*  sits with the arms on his knees, forearms toward us
 intended S22 WRIST_BEND hunter.*  relaxed sleeping hands on the shins, gone when he starts up
 intended S23 FOOT_UP hunter.*  tiny figure from behind on the step, seen from high above, both feet flat
+intended S03 ARM_POP hunter.*  he lifts both arms to the gun in half a second, smooth in the 15 fps strip
+intended S03 HAND_POP hunter.*  the same reach for the gun, the hands go with the arms
+intended S15 ARM_POP hunter.*  54.75 s is the cut inside the shot from him to the close print, not a movement
+intended S15 HAND_POP hunter.*  the same cut to the close print
+intended S15 HAND_SNAP hunter.*  the same cut to the close print, another picture with another hand
+intended S15 LEG_POP hunter.*  the same cut to the close print
