@@ -89,7 +89,7 @@ SHOTS[19] = (t, x, h) => {
   const s = x.s, d = sm(h("sink"), h("rest"), s);
   return backView(t, { z: 1.12, p: [560, 1000], rx: -60, clara: { scarf: "yellow", expr: "shut", hold: "two", holdU: 1, head: { tilt: 7, nod: -8 } },
     mother: { wear: "night", idle: .3, y: V.BACK.people.mother[1] + 14 * d, headYaw: -142, pitch: lerp(-4, 8, d), hands: { L: false } },
-    arm: (m) => { const w = [lerp(722, 690, d), lerp(1215, 1600, d) + 2 * Math.sin(t * 2.1) * (1 - d)]; return nightArm(m.at.shoulderL, w, lerp(-112, 96, d), ["open", "hang", d], 330, -1); } });
+    arm: (m) => { const w = [lerp(722, 690, d) - 74 * Math.sin(Math.PI * d), lerp(1215, 1600, d) + 2 * Math.sin(t * 2.1) * (1 - d)]; return nightArm(m.at.shoulderL, w, lerp(-112, 96, d), ["open", "hang", d], 330, -1); } });
 };
 HAS.push(19);
 // 17B: the brush in the hair, a dead leaf falls out
@@ -108,7 +108,7 @@ SHOTS[25] = (t, x, h) => {
   const s = x.s, c = h("catch"), up = h("upright"), Q = who("LOVE", "clara"), R = RO.room("LOVE", { t, warm: sm(.1, 1.6, s) });
   const tilt = keys(s, [[0, 26], [h("sink"), 33], [c + .06, 58], [c + .16, 55], [up, 5], [x.d, 4]]) + jerk(s, c + .06, 3, 3, 8), kind = sm(.1, .75, s), shut = Math.max(bump(h("close") - .05, h("close") + 1.05, s) > .5 ? 1 : 0, 0), lid = sm(h("close"), h("close") + .22, s) * (1 - sm(h("close") + .82, h("close") + 1.05, s));
   const C = claraBack({ ...Q, seat: null, head: { turn: 180, tilt }, late: { turn: 180, tilt: keys(s - .14, [[0, 26], [h("sink"), 33], [c + .06, 58], [c + .16, 55], [up, 5], [x.d, 4]]) }, expr: lid > .01 ? ["kind", "shut", lid] : ["stare", "kind", kind], look: [lerp(-.7, .12, sm(.05, .3, s)), lerp(.25, .02, sm(.05, .3, s))], talk: x.talk("L21", t), dark: 1 - sm(0, 1.2, s) });
-  void shut; const u = sm(c - .42, c + .04, s), [hx, hy] = C.at.head, g = u > 0 ? GR.grip({ x: hx + .13 * Q.k * Math.sin(tilt * D2R), y: hy + 10 + .13 * Q.k * Math.sin(Math.abs(tilt) * D2R), k: Q.k, who: "mother", from: "below", tilt: tilt * lerp(.35, 1, u), hold: 1, shake: .18 * u, t, lights: [{ from: [-.8, .6], col: E.candlePool, a: .5 }], roots: { L: [-150, 2100], R: [1230, 2100] }, go: { L: { at: [60, 2050], u: 1 - u, ang: -80, pose: "open" }, R: { at: [1020, 2050], u: 1 - u, ang: -100, pose: "open" } } }) : null;
+  void shut; const u = clamp((s - c + .62) / .66), [hx, hy] = C.at.head, g = u > 0 ? GR.grip({ x: hx + .13 * Q.k * Math.sin(tilt * D2R), y: hy + 10 + .13 * Q.k * Math.sin(Math.abs(tilt) * D2R), k: Q.k, who: "mother", from: "below", tilt: tilt * lerp(.35, 1, u), hold: 1, shake: .18 * u, t, lights: [{ from: [-.8, .6], col: E.candlePool, a: .5 }], roots: { L: [-150, 2100], R: [1230, 2100] }, go: { L: { at: [-420, 1500], u: 1 - u, ang: -40, pose: "open" }, R: { at: [1500, 1420], u: 1 - u, ang: -140, pose: "open" } } }) : null;
   return cam(lerp(1.02, 1.1, sm(0, x.d, s)), [540, 900], 0, 0, R.back + R.mid + (g?.back ?? "") + C.svg + (g?.front ?? "") + R.front + R.light);
 };
 HAS.push(25);
@@ -144,7 +144,7 @@ SHOTS[23] = (t, x, h) => {
   const s = x.s, [bx, by, bk] = V.NECK.bow, P = (v) => [[-.16 * bk, .16 * bk], [.16 * bk, .2 * bk]][v];
   const p1 = sm(h("loop1") - .06, h("loop1") + .56, s), p2 = sm(h("loop2") - .06, h("loop2") + .5, s), sl = in2(h("slide") - .04, h("scarfdown"), s) ** .8, open = .35 * p1 + .33 * p2 + .32 * sl, slack = 5 * Math.sin(s * 26) * (bump(h("loop1") - .1, h("loop1") + .2, s) + bump(h("loop2") - .1, h("loop2") + .2, s));
   const R = RO.room("NECK", { t }), C = claraFront({ ...who("NECK", "clara"), hands: "none", expr: "shut", head: { tilt: 0 }, breath: 0, bow: open < .999 ? { x: bx, y: by, k: bk, tight: 1 - .5 * p1, open, sway: slack } : null, });
-  const K = C.at.knot ?? [bx, by], eL = C.at.endL ?? K, eR = C.at.endR ?? K, w = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)], off = sm(h("slide") - .05, h("slide") + .55, s);
+  const K = C.at.knot ?? [bx, by], eL = C.at.endL ?? K, eR = C.at.endR ?? K, w = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)], off = sm(h("slide") - .1, h("slide") + .85, s);
   const gL = [bx + P(0)[0] + 12 * p1, by + P(0)[1] + 330 * p1], gR = [bx + P(1)[0] - 6 * p2, by + P(1)[1] + 310 * p2]; void eL; void eR; void w; void slack;
   const H = off < 1 ? PP.fromBehind({ u: 1, x: bx, y: by, k: bk, t, goal: { L: [gL[0] - 700 * off, gL[1] + 380 * off], R: [gR[0] + 700 * off, gR[1] + 380 * off] } }) : null;
   const z = lerp(1.0, 1.62, sm(h("slide") - .1, h("marks") + .5, s));
@@ -270,7 +270,7 @@ function blanket(low, t) {
 }
 function cellView(t, q) {
   const R = RO.room("CELL", { t, door: q.door ?? 0 }), C = q.clara ? claraBack({ ...who("CELL", "clara"), seat: V.CELL.seat, ...CELLC, ...q.clara }).svg : "", p = PP.person("husband", { ...who("CELL", "prisoner"), t, wear: "prison", yaw: 30, headYaw: 60, expr: "terror", look: [.8, -.3], legs: false, rim: E.moonRim, ...q.man });
-  return cam(q.z ?? 1, q.p ?? [600, 960], q.dx ?? 0, q.dy ?? 0, R.back + R.mid + G(q.sink ? `translate(0 ${q.sink.toFixed(2)})` : "translate(0 0)", `<g opacity="${(q.seen ?? 1).toFixed(3)}">${C}</g>`) + p.svg + blanket(q.low ?? 0, t) + R.front + R.light) + (q.over ?? "");
+  return cam(q.z ?? 1, q.p ?? [600, 960], q.dx ?? 0, q.dy ?? 0, R.back + R.mid + veil(E.moonRay, .075) + G(q.sink ? `translate(0 ${q.sink.toFixed(2)})` : "translate(0 0)", `<g opacity="${(q.seen ?? 1).toFixed(3)}">${C}</g>`) + p.svg + blanket(q.low ?? 0, t) + R.front + R.light) + (q.over ?? "");
 }
 const REST = { L: { at: [360, 1700], z: .7, pose: "flat", aim: [.5, -.2, 0], pole: [-.6, 1, 0] }, R: { at: [430, 1720], z: .8, pose: "flat", aim: [-.4, -.2, 0], pole: [1, 1, 0] } };
 SHOTS[31] = (t, x, h) => {
