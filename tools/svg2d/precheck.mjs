@@ -2,7 +2,7 @@
 // command, so Sol's round 1 starts on the faults only eyes can see. Goal: Sol round 1 under 15 items (was 39 on average
 // over 17 videos, 28 Nov - 1 Dec: hands 36 %, prop contacts 33 %, pops at cuts 25 %, light/colour jumps 22 %, small or
 // cropped figures 18 %, feet sliding 13 %; one item can be in two kinds).
-//   node tools/svg2d/precheck.mjs --scene <scene.mjs> --video <draft.mp4> [--speed 1] [--lib <clip lib.mjs> ...] [--out <dir>]
+//   node tools/svg2d/precheck.mjs --scene <scene.mjs> --video <draft.mp4> [--speed 1] [--lib <clip lib.mjs> ...] [--out <dir>] [--jobs <checks at once, default: CPU cores>]
 // --speed is the speed of the video file (a 1x draft: 1; a posted 1.08x file: 1.08); the opening check always judges
 // the opening at POSTED_SPEED (posted-speed.mjs). Runs: scalecheck (the scene + --lib files), framecheck (the scene's probe), motioncheck
 // (SNAP, DEAD_HOLD, CUT_POP, with the scene's TIMELINE), armcheck (ARM_RATIO, ARM_LONG / SHORT, ELBOW_UP, CROSS, CUFF_GAP, ARM_POP
@@ -19,9 +19,10 @@
 // SOUND (2 Dec 2026, from the Tiktik): the board renders silent pictures and the mix is joined by hand, so two drafts
 // (1c and 2) went out with no sound track and the final nearly did. FAIL NO_AUDIO when the draft has no audio stream,
 // FAIL SILENT when its loudest second is below -50 dBFS: what Jonny, Sol's story and the final judge must be heard.
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { availableParallelism } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { POSTED_SPEED } from "./posted-speed.mjs";
 
@@ -29,11 +30,22 @@ const here = dirname(fileURLToPath(import.meta.url)), a = process.argv.slice(2),
 for (let i = 0; i < a.length; i++) { const k = a[i].replace(/^--/, ""); k === "lib" ? o.lib.push(a[++i]) : (o[k] = a[++i]); }
 if (!o.scene || !o.video) { console.log("usage: precheck.mjs --scene <scene.mjs> --video <draft.mp4> [--speed 1] [--lib <lib.mjs> ...] [--out <dir>]"); process.exit(2); }
 const speed = +(o.speed || 1), POSTED = POSTED_SPEED;
-const run = (name, cmd, args) => {
-  const r = spawnSync(cmd, args, { encoding: "utf8", maxBuffer: 64 << 20 });
-  const text = ((r.stdout || "") + (r.stderr || "")).trim();
+// the checks don't depend on each other, so they run side by side, one per CPU core at a time (24 Dec 2026, Hide your teeth, 108 s:
+// 5 min 11 one after the other, 2 min 17 side by side, the same 140 findings). The report keeps the order of the list below; a crash or a missing program stays code null = FAIL.
+const LANES = Math.max(1, +(o.jobs || availableParallelism()));
+const waiting = []; let busy = 0;
+const lane = async (job) => { if (busy >= LANES) await new Promise((go) => waiting.push(go)); else busy++; try { return await job(); } finally { const next = waiting.shift(); next ? next() : busy--; } };
+const start = (cmd, args) => new Promise((done) => {
+  const out = [], err = [], c = spawn(cmd, args, { stdio: ["ignore", "pipe", "pipe"] });
+  c.stdout.on("data", (d) => out.push(d)); c.stderr.on("data", (d) => err.push(d));
+  c.on("error", (e) => done({ status: null, stdout: "", stderr: String(e.message) }));
+  c.on("close", (status) => done({ status, stdout: Buffer.concat(out).toString("utf8"), stderr: Buffer.concat(err).toString("utf8") }));
+});
+const run = (name, cmd, args) => lane(async () => {
+  const r = await start(cmd, args);
+  const text = (r.stdout + r.stderr).trim();
   return { name, code: r.status, text, n: text.split("\n").filter((l) => /\b(WARN|FAIL|HOLD|SAME)\b/.test(l) && !/^(framecheck|motioncheck|openingcheck|scalecheck|armcheck|legcheck|headcheck|handcheck|contactcheck|cutcheck|soundcheck)\b/.test(l)).length };
-};
+});
 // sound: an audio stream that is not silent (ffprobe + ffmpeg volumedetect; no audio = FAIL)
 function soundcheck(video) {
   const p = spawnSync("ffprobe", ["-v", "error", "-select_streams", "a", "-show_entries", "stream=codec_type", "-of", "csv=p=0", video], { encoding: "utf8" });
@@ -45,7 +57,7 @@ function soundcheck(video) {
 // the board's cut times in the file's own seconds, so openingcheck also sees cuts between shots of one palette
 const { TIMELINE = [] } = await import(pathToFileURL(resolve(o.scene)).href);
 const cuts = TIMELINE.map((s) => +(s.at / speed).toFixed(3)).filter((t) => t > 0).join(",");
-const steps = [
+const steps = await Promise.all([
   run("scalecheck", "node", [join(here, "scalecheck.mjs"), o.scene, ...o.lib]),
   run("framecheck", "node", [join(here, "framecheck.mjs"), o.scene]),
   // arms and body joins (2 Dec 2026, from Setagaya): ratio, length, elbow over the shoulder, sleeve across the chest, glove off the cuff, arm pops
@@ -65,7 +77,7 @@ const steps = [
   soundcheck(o.video),
   // openingcheck reads a 1x file and the posted speed; a file already at the posted speed is read at 1x
   run("openingcheck", "python3", [join(here, "openingcheck.py"), o.video, "--speed", String(+(POSTED / speed).toFixed(4)), ...(cuts ? ["--cuts", cuts] : [])]),
-];
+]);
 // a check that could not run (exit 2 = no probe / bad args, a crash, a spawn failure: status null) is a FAIL, never a pass (audit 6 Dec);
 // motioncheck's exit 1 stays advisory, its exit 2 does not
 const broken = steps.filter((s) => s.code !== 0 && s.code !== 1);
@@ -81,7 +93,7 @@ const headNote = (x) => [...new Set(heads.filter((h) => h.shot === x.shot && h.a
 if (snaps.length) {
   const dir = join(dirname(out), "look-first"), list = join(dir, "snaps.md");
   mkdirSync(dir, { recursive: true });
-  writeFileSync(list, snaps.map((x, i) => `FIX ${i + 1} shot ${x.shot} ${(x.a * speed).toFixed(2)}-${(x.b * speed).toFixed(2)} s pose jump, diff ${x.d}`).join("\n") + "\n");
+  writeFileSync(list, snaps.map((x, i) => `FIX ${i + 1} shot ${x.shot} ${x.a.toFixed(2)}-${x.b.toFixed(2)} s pose jump, diff ${Math.round(x.d)}`).join("\n") + "\n");   // times of the FILE (solcheck cuts its frames out of o.video); the diff without decimals, or solcheck reads it as a time
   const r = spawnSync("node", [join(here, "solcheck.mjs"), list, o.video, dir], { encoding: "utf8" });
   md.splice(4, 0, "## LOOK FIRST: the 10 biggest pose jumps inside shots", "", `Burst sheets: ${dir}/item-FIX<n>.jpg${r.status ? " (solcheck failed: " + (r.stderr || "").trim().split("\n").pop() + ")" : ""}. Each is a real in-between to add, a planned cut (mark the motioncheck line "intended"), or fine.`, "", ...snaps.map((x, i) => `${i + 1}. ${x.a.toFixed(2)}-${x.b.toFixed(2)} s  shot ${x.shot}  diff ${x.d}${headNote(x)}`), "");
 }

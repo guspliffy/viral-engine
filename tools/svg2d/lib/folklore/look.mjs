@@ -108,8 +108,10 @@ export function blades(x0, x1, yb, h, count, seed, cols, lean = 0) {
   }
   return s;
 }
-// paper grain over the whole frame: 1-2 px dots
+// paper grain over the whole frame: 1-2 px dots. Opacity is written with one decimal: under .05 every dot would get opacity 0, 70 KB a
+// frame that nobody can see (the default until 23 Dec 2026), so nothing is written. For grain you can see: a >= .05 (written as .1).
 export function grain(seed = 1, a = 0.04) {
+  if (n(a) === 0) return "";
   let s = "";
   for (let i = 0; i < 900; i++) s += `<rect x="${n(hash(seed + i * 3.7) * W)}" y="${n(hash(seed + i * 5.1 + 2) * H)}" width="${n(1 + hash(i))}" height="${n(1 + hash(i + 9))}" fill="${i % 2 ? "#ffffff" : INK}" opacity="${n(a)}"/>`;
   return s;
