@@ -47,9 +47,9 @@ function shadows(s) {   // { talk, back 0..1, lift 0..1, chime: hits }
   let g = ""; if (s.back > 0) { const G = NG.ghost("back", { t: s.t, u: s.back, lift: s.lift ?? 1 }), c = TH.chime({ x: G.at.grip[0], y: G.at.grip[1], r: V.SHADOWS.chime.r, t: s.t, lit: 0.5, ...TH.ringing(s.bt ?? s.t, s.hits ?? [], 0.3) }); g = G.back + G.front + c.svg + G.hand + (c.light ?? ""); }
   return cam(s.cam, S.back + S.mid + g + S.front + S.light);
 }
-function pushout(s) {
-  const S = house("PUSHOUT", s.t, { door: s.door ?? 1, warm: s.warm ?? 1, fog: 1 }), m = act("shiro", "PUSHOUT", s.t, { rim: rimWarm(1, 0.9 * (s.door ?? 1)), ...s.shiro });
-  return cam(s.cam, S.back + S.mid + (s.hands ?? "") + m.back + m.front + S.front + S.light);
+function pushout(s) {   // s.hands: (at of the man) -> { under: sleeves + hands behind him, inside the doorway, over: hands that lie on his shoulders }
+  const S = house("PUSHOUT", s.t, { door: s.door ?? 1, warm: s.warm ?? 1, fog: 1 }), m = act("shiro", "PUSHOUT", s.t, { rim: rimWarm(1, 0.9 * (s.door ?? 1)), ...s.shiro }), h = s.hands ? s.hands(m.at) : { under: "", over: "" };
+  return cam(s.cam, S.back + h.under + S.mid + m.back + h.over + m.front + S.front + S.light);
 }
 function clothlane(s) {
   const S = house("CLOTHLANE", s.t, { wind: 1 }), g = act("guard", "CLOTHLANE", s.t, { rim: rimWarm(-1, 0.6), ...s.guard });
@@ -90,8 +90,8 @@ function cloth(s) {   // { c: [x, y, ang] the cloth on his face, on 0..1, shiro,
   return cam(s.cam, S.back + m.back + m.front + w.back + c.svg + w.front + CL.steam(x - 60, y - 60, 230, s.t, 0.7, 7) + S.mid + S.front + S.light);
 }
 function yes(s) {   // 22, 23 = one take. { shiro, take 0..1 (0 his mouth is there, 1 it is on the cloth), c: wetCloth state, hand: (cloth.at) -> handIn state, ink: { talk, a } }
-  const S = room("YES", s.t, { low: 1, big: 1 }), c = CL.wetCloth({ t: s.t, under: 0.5, drip: 0.7, ...s.c }), H = s.hand ? handIn(s.t, { kind: "kim", ...s.hand(c.at) }) : null, u = s.take ?? 0; let T = null;
-  const take = (h) => { T = SK.takeMouth({ front: "", feat: h.feat, at: h.at, k: V.YES.heads.shiro.k, u, pull: [1, 0.2], pal: "skin" }); return u > 0.001 ? T.face : h.feat; }, m = act("shiro", "YES", s.t, { rim: rimWarm(-1, 0.8), under: 0.5, feat: take, ...s.shiro }), p = c.at.patch;
+  const S = room("YES", s.t, { low: 1, big: 0, dark: s.dark ?? 0.6 }), c = CL.wetCloth({ t: s.t, under: 0.5, drip: 0.7, ...s.c }), H = s.hand ? handIn(s.t, { kind: "kim", ...s.hand(c.at) }) : null, u = s.take ?? 0; let T = null;
+  const take = (h) => { T = SK.takeMouth({ front: "", feat: h.feat, at: h.at, k: V.YES.heads.shiro.k, u, pull: [1, 0.2], pal: "skin" }); return u > 0.001 ? T.face : h.feat; }, m = act("shiro", "YES", s.t, { rim: rimWarm(-1, 1), under: 0.5, feat: take, ...s.shiro }), p = c.at.patch;
   const ink = T && s.ink?.a > 0 ? T.onCloth(p.x + (s.ink.dx ?? 0), p.y + (s.ink.dy ?? 0), s.ink.k ?? 620, s.t, { talk: s.ink.talk, ang: s.ink.ang ?? -4, fade: s.ink.a }) : "";
   const st = s.steam ? CL.steam(p.x, p.y - 60, 330, s.t, s.steam, 4) : "";
   return cam(s.cam, S.back + m.back + m.front + S.mid + (H?.sleeve ?? "") + c.svg + ink + (H?.hand ?? "") + st + S.front + S.light);
@@ -127,9 +127,13 @@ const D = {
   "24b"(t, x) { return hands({ t: t - x.t0, cam: { z: 1.02 + 0.035 * x.u, at: [540, 980] } }); },
   "24c"(t, x) { return prints({ t, cam: { z: 1.12 + 0.035 * x.u, at: [520, 900] } }); },
   26(t, x) { return overus(overAt(t, x)); }, 27(t, x) { return overus(overAt(t, x)); },
-  "28a"(t, x) {   // four hands could push, two do: one of hers, one of his; they stay in the door, then draw back
-    const L = t - x.t0, c = x.cues, sh = c.doorShut28, p = seg(x.t0, x.t0 + 0.28, t), bk = seg(x.t0 + 0.5, x.t0 + 0.95, t), one = (sd, kind) => { const X = 540 + sd * lerp(lerp(180, 312, p), 170, bk), Y = lerp(lerp(945, 955, p), 1000, bk), h = handIn(L, { x: X, y: Y, size: lerp(lerp(170, 250, p), 180, bk), ang: sd * lerp(8, 16, p), side: -sd, pose: "push", from: [540 + sd * 100, Y + 420], w0: lerp(44, 58, p) * (1 - 0.2 * bk), w1: 84, kind, hang: sd }); return h.sleeve + h.hand; };
-    return pushout({ t: L, cam: { z: 1.03 + 0.04 * x.u, at: [540, 900] }, hands: bk < 1 ? one(1, "kim") + one(-1, "coat") : "", door: 1 - seg(sh - 0.36, sh, t), warm: 1 - 0.55 * seg(sh, sh + 0.4, t) }); },
+  "28a"(t, x) {   // four hands could push, two do: his from above (he is too tall), hers from the other door post. They lie over his shoulders from behind, shove, let go and draw back into the light
+    const L = t - x.t0, c = x.cues, sh = c.doorShut28, on = L < 0.36, bk = seg(x.t0 + 0.36, x.t0 + 0.8, t), sq = 1 - 0.09 * bump(x.t0 + 0.02, x.t0 + 0.26, t);
+    const hands = bk >= 1 ? undefined : (at) => { let under = "", over = ""; for (const [sd, S, kind] of [[-1, "R", "coat"], [1, "L", "kim"]]) {
+      const a0 = on ? at : act("shiro", "PUSHOUT", 0.36, {}).at, k = a0.k, sp = a0.shoulders[S], W0 = [sp[0] + sd * 0.04 * k, sp[1] - 0.3 * k], F = [540 + sd * 400, W0[1] - (sd < 0 ? 330 : 190)], W = [lerp(W0[0], F[0], 0.9 * bk), lerp(W0[1], F[1], 0.9 * bk)];
+      const size = 0.82 * k * sq, ang = sd < 0 ? 166 : 194, r = ang * Math.PI / 180, H = NG.whiteHand({ x: W[0] + Math.sin(r) * 0.32 * size, y: W[1] - Math.cos(r) * 0.32 * size, size, ang, side: sd, pose: "shoulder", rim: false, t: L }), q = Math.hypot(F[0] - W[0], F[1] - W[1]) || 1;
+      under += sleeve([W[0] + (F[0] - W[0]) / q * 14, W[1] + (F[1] - W[1]) / q * 14], [F[0] + sd * 60, F[1] - 40], 62, 96, L, { kind, side: sd }); if (on) over += H.svg; else under = H.svg + under; } return { under, over }; };
+    return pushout({ t: L, cam: { z: 1.03 + 0.04 * x.u, at: [540, 900] }, hands, door: 1 - seg(sh - 0.36, sh, t), warm: 1 - 0.55 * seg(sh, sh + 0.4, t) }); },
   "28b"(t, x) { const c = x.cues; return doorfar({ t: t - x.t0, warm: lerp(0.45, 0.25, x.u), cam: { z: 1.26 - 0.07 * x.u, at: [500, 1300] }, shiro: { x: 540, y: 925 - 4 * x.u, k: 132, yaw: lerp(12, -72, seg(c.sob28, c.sob28 + 0.35, t)) } }); },
   "30b"(t, x) { return clothlane({ t: t - x.t0, cam: { z: 1.02 + 0.06 * x.u, at: [560, 900] }, guard: { x: lerp(500, 548, x.u), y: lerp(880, 905, x.u), k: lerp(235, 150, out3(x.u * 0.8) / out3(0.8)) } }); },
   31(t, x) {
@@ -145,7 +149,7 @@ function yesAt(t, x) {
   const cx = lerp(lerp(v.x + 6, v.x + 10 + rub, dn), 775, of), cy = lerp(lerp(v.y - 196, v.y + 206, dn), 1190, of) - 70 * Math.sin(of * Math.PI) * 0.6, hold = [lerp(v.x + 150, 806, of), lerp(v.y + 150, 812, of)], w = lerp(lerp(500, 440, dn), 600, of);
   const said = x.LINE.L23.voEnd, ex = t < c.take ? { from: { name: "sleepy", lid: 0.8 }, to: "yes", u: seg(s0 + 0.12, s0 + 0.5, t) } : { from: { from: "yes", to: "sleepy", u: seg(c.take - 0.05, c.take + 0.2, t) }, to: "shock", u: seg(c.eyesOpen - 0.03, c.eyesOpen + 0.12, t) };
   void said; const wk = seg(c.eyesOpen, c.eyesOpen + 0.2, t) * Math.sin((t - c.eyesOpen) * 11);   // his cheeks work, nothing comes
-  return { t: L, cam: { z: 1.02 + 0.03 * clamp(L / 1.6) + 0.17 * big + 0.02 * seg(c.off + 0.8, x.T["24a"], t), at: [lerp(500, 760, big), lerp(880, 1120, big)] }, take: t < c.take ? 0 : of, steam: 0.8 * (1 - 0.5 * of),
+  return { t: L, dark: 0.62 * seg(s0, s0 + 0.9, t), cam: { z: 1.02 + 0.03 * clamp(L / 1.6) + 0.17 * big + 0.02 * seg(c.off + 0.8, x.T["24a"], t), at: [lerp(500, 760, big), lerp(880, 1120, big)] }, take: t < c.take ? 0 : of, steam: 0.8 * (1 - 0.5 * of),
     c: { form: dn <= 0 ? "lay" : dn < 1 ? ["lay", "pad", dn] : of <= 0 ? "pad" : ["pad", "hang", of], x: cx, y: cy, w, ang: lerp(-4, 6, dn) * (1 - of), hold, sag: 0.1 },
     hand: (at) => ({ x: lerp(lerp(v.x + 176, v.x + 170 + rub, dn), at.hold[0], of), y: lerp(lerp(v.y - 212, v.y + 196, dn), at.hold[1] + 14, of), ang: lerp(lerp(-82, -76, dn), -118, of), size: 330, side: 1, pose: of > 0.35 ? "hold" : "wipe", from: [1190, lerp(lerp(760, 1290, dn), 560, of)], w1: 150, hang: 1 }),
     ink: { a: seg(c.off + 0.02, c.off + 0.3, t), k: 760, talk: 0.5 + 0.5 * Math.sin(t * 10.5) * Math.sin(t * 3.7 + 1), ang: -4 }, shiro: { talk: x.talk("L23", t), expr: ex, blink: 0, dy: 5 * wk, roll: 1.5 * wk, look: t > c.eyesOpen ? [lerp(0, 0.75, seg(c.eyesOpen + 0.25, c.eyesOpen + 0.45, t)), lerp(-0.1, 0.6, seg(c.eyesOpen + 0.25, c.eyesOpen + 0.45, t))] : [0, 0.2] } };

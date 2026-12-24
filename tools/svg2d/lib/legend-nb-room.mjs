@@ -79,7 +79,7 @@ const SETS = {
   },
   YES(t, o) {
     const lo = o.low ?? 1, ly = o.lampY ?? lerp(900, 1700, lo), wd = o.wind ?? 0.08, bg = (o.big ?? 0.72) * lo; let s = clay(rectQ(-160, 60, 1240, 2070), 4, { cracks: 4, strokes: 8 }) + pool(200, ly, 900, 5, 0.5) + B(846, 60, 934, 2070, 7, { w: 8 }) + top(90, 25, t, wd, [[-80, 220, 520, 3, "waves", 0.45], [160, 190, 380, 9, "rings", 0.55], [956, 240, 700, 12, "bands", 0.5]]);
-    s += bigShadow(655 + 14 * S(t * 1.1), lerp(840, 700, lo), 860, bg) + (bg ? hatch(1010, 560, 170, 62, 7, 22, M.beamD, 6, 8, 0.45 * lo) + hatch(40, 700, 150, 118, 6, 22, M.beamD, 9, 8, 0.4 * lo) : "") + dusk(260, ly, 1650, 0.55 + 0.25 * lo, 1.05) + lamp(96, ly, 340, t, { stand: 200 });
+    s += bigShadow(655 + 14 * S(t * 1.1), lerp(840, 700, lo), 860, bg) + (bg ? hatch(1010, 560, 170, 62, 7, 22, M.beamD, 6, 8, 0.45 * lo) + hatch(40, 700, 150, 118, 6, 22, M.beamD, 9, 8, 0.4 * lo) : "") + dusk(260, ly, 1650, 0.55 + 0.25 * lo, 1.05) + (o.dark ? dusk(200, ly - 120, 1500, o.dark, 1) : "") + lamp(96, ly, 340, t, { stand: 200 });
     return { back: s, mid: "", front: "", light: "", at: { lamp: [96, ly] } };
   },
   HANDS(t, o) {
