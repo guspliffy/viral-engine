@@ -43,7 +43,7 @@ export const F = {};
 // 1 = the end of 17 (o.price: no cap, no vest is the state in BOTH). MOVES: run t, claw closes by 40 px, hands u from 0.4 / 0.5 / 0.8 s, push 1.00 -> 1.06 on Liv.
 F["1"] = (t = 1.2, o = {}) => {
   begin("sea"); const cam = DP.cam("ROW", { dx: 0.22 }), S = Y.yard(cam, t, { waterOver: 0.35, seaGlow: 0.5, snow: 0.4 });   // cross 12 stays BEHIND Ola: S.front is drawn before the children
-  const kids = put(mk("pig1", () => N.piggyback({ a: ola(), b: livSock(), look: 0.42, fear: 1, faceB: { expr: "fright", sea: 0.3, seaFrom: 1, look: [0.6, -0.2] } })), t, cam, -0.1, 17.5, -14), cap = kids.at.cap;
+  const kids = put(mk("pig1", () => N.piggyback({ a: ola(), b: livSock(), look: 0.42, fear: 1, faceB: { expr: "fright", blink: 0, sea: 0.3, seaFrom: 1, look: [0.6, -0.2] } })), t, cam, -0.1, 17.5, -14), cap = kids.at.cap;
   const d = B.draug("climb", { ...st(cam, -0.1, 19.7), t, u: 0.8, wall: Y.wallTop(cam, 0).y, flip: true, hand: [cap.x + 30, cap.y - 30], look: [cap.x, cap.y], part: 0.4, glow: 0.6 });
   const hand = (x, y, v, side, a) => D.groundHand({ x, y, m: 1.15 * (y - 860) / 1.39, u: clamp((t - a) / 0.35), v, side, t, seed: x }).all;
   return end(S.back + S.mid + d.back + S.front + Y.shadowUnder(cam, -0.1, 17.5, 0.6) + S.light + hand(190, 1530, 1, 1, 0.4) + hand(850, 1500, 1, -1, 0.5) + kids.svg + d.front + d.hands + hand(730, 1800, 1, -1, 0.8) + scr(d.light), o);   // S.light BEHIND the children: it washes their colours out
@@ -87,7 +87,7 @@ F["17B"] = (t = 1.6, o = {}) => {
 F["17C"] = (t = 1.2, o = {}) => {
   begin("sea"); const cam = DP.cam("ROW", { dz: -0.5 }), S = Y.yard(cam, t, { waterOver: 0.3, seaGlow: 0.8, snow: 0.4 });
   const d = B.draug("climb", { ...st(cam, 0.55, 19.75), t, u: 0.82, wall: Y.wallTop(cam, 0.55).y, hand: [610, 560], look: [500, 900], part: 1, glow: 0.8 });
-  const kids = put(mk("pig17c", () => N.piggyback({ a: ola(), b: livSock(), look: 0.42, shout: 1, wet: 0.6, faceB: { expr: "fright", sea: 0.3, seaFrom: 1 } })), t, cam, -0.42, 16.3, -14);
+  const kids = put(mk("pig17c", () => N.piggyback({ a: ola(), b: livSock(), look: 0.42, shout: 1, wet: 0.6, faceB: { expr: "fright", blink: 0, sea: 0.3, seaFrom: 1 } })), t, cam, -0.42, 16.3, -14);
   return end(S.back + S.mid + d.back + d.front + d.hands + scr(d.light) + S.front + S.light + Y.shadowUnder(cam, -0.42, 16.3, 0.6) + kids.svg, o);
 };
 // 18  MOVES: row u = seconds / 3.2; graves follow it.
@@ -197,9 +197,9 @@ F["14"] = (t = 3.95, o = {}) => {
 };
 // 15  MOVES: pull 0 -> 1, free 0 -> 1 from 2.4, the hand goes back with the boot (grabFoot pull).
 F["15"] = (t = 1.4, o = {}) => {
-  begin("sea"); const cam = DP.cam("LOW", { dh: 0.5 }), S = SH.shore(cam, t, { come: 0.6 }), kids = P.putAt(mk("grab", () => N.piggyback({ a: ola(), b: liv(), mode: "grab", look: 0.95, side: "R", wet: 0.9, pull: 1, free: 0, faceB: { expr: "wetFoot", sea: 0.3, seaFrom: -1 } })).at(t), { x: 690, y: 1640, k: 225, yaw: 62, tilt: 0.05 }), a = kids.at.ankle, b = kids.at.boot;
-  const h = B.draug("grabFoot", { m: 700, root: [-260, 1750], hand: [lerp(a.x, b.x, 1.6), lerp(a.y, b.y, 1.6)], u: 1, t }), W2 = SH.blackWater({ from: [[-60, 1590], [1140, 1580]], to: [[-60, 2050], [1140, 2050]], m: 600, reach: 1, phase: t, glow: 0.6, depth: 1 });
-  return end(S.back + S.mid + h.back + kids.svg + h.front + (h.hands ?? "") + `<g opacity=".9">${W2.back}</g>` + W2.front + S.front + S.light + scr(h.light ?? ""), o);
+  begin("sea"); const cam = DP.cam("LOW", { dh: 0.5 }), S = SH.shore(cam, t, { come: 0.6 }), kids = P.putAt(mk("grab", () => N.piggyback({ a: ola(), b: liv(), mode: "grab", look: 0.95, side: "R", wet: 0.9, pull: 1, free: 0, faceB: { expr: "wetFoot", sea: 0.3, seaFrom: -1 } })).at(t), { x: 690, y: 1640, k: 225, yaw: 62, tilt: 0.05 }), a = kids.at.ankle, b = kids.at.boot, id = DR.uid("kg");   // the shaft of the boot is drawn once more over the claws: we must see WHAT he holds
+  const h = B.draug("grabFoot", { m: 480, root: [-260, 1750], hand: [b.x - 62, b.y + 62], u: 1, t }), W2 = SH.blackWater({ from: [[-60, 1590], [1140, 1580]], to: [[-60, 2050], [1140, 2050]], m: 600, reach: 1, phase: t, glow: 0.6, depth: 1 });
+  return end(S.back + S.mid + h.back + `<g id="${id}">${kids.svg}</g>` + h.front + (h.hands ?? "") + `<clipPath id="${id}c"><circle cx="${b.x + 62}" cy="${b.y - 40}" r="62"/></clipPath><g clip-path="url(#${id}c)"><use href="#${id}"/></g>` + `<g opacity=".9">${W2.back}</g>` + W2.front + S.front + S.light + scr(h.light ?? ""), o);
 };
 // 19A  the carpenter's lid slams down between Liv and the claw
 F["19A"] = (t = 0.25, o = {}) => {
