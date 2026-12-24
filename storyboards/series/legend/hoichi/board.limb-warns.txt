@@ -1,0 +1,33 @@
+# Hoichi, limb findings decided by the director (24 Dec 2026) after 447 frames at 4 fps, 84 enlarged frames and the --look sheets.
+intended * ARM_RATIO * arms in 3-D under wide cloth: what is measured is the foreshortened length, looked at enlarged in every shot
+intended * ARM_SHORT * same: foreshortened arms on laps, lute and in glass; the boy is six
+intended S7 CROSS samurai* the far arm leads the blind man, seen from the side
+intended S7 ARM_POP * hard cut inside the shot at 16.47
+intended S7 HAND_POP * hard cut inside the shot at 16.47
+intended S7 LEG_POP * hard cut inside the shot at 16.47
+intended S29 CROSS samurai* seen from behind, both hands carry the ears before him
+intended S38 CROSS hoichi* he reaches over to the iron hand
+intended S2 HAND_IN_FACE samurai* the glove passes BEHIND the see-through head
+intended S6 WRIST_BEND hoichi* hand flat on the lute in the bow
+intended S9 HAND_IN_FACE dead* rows of the dead sit behind each other
+intended S11 HAND_POP dead-sink* the drowning hand grabs at the air
+intended S12 HAND_EDGE dead* hands on the knees of the crowd at the edge
+intended S12 HAND_IN_FACE dead* rows of the dead sit behind each other
+intended S14 HAND_POP boy* the lantern swings to the side with the scare
+intended S14 HAND_IN_FACE hoichi* he sits far behind the boy's head
+intended S14 FOOT_UP boy* feet out of the picture
+intended S16 LEG_POP * both are running for their lives
+intended S18 WRIST_BEND * brush held across the hand
+intended S21 LEG_POP boy* he runs to the gate
+intended S22 WRIST_BEND boy* brush in the fist
+intended S22 ARM_POP boy* fright, then a hard cut to the run at 67.0
+intended S22 HAND_POP boy* fright, then a hard cut to the run at 67.0
+intended S22 LEG_POP boy* he runs toward us
+intended S30 HAND_IN_FACE priest* wipes his eye
+intended S30 FOOT_UP boy* he kneels on his toes
+intended S32 WRIST_BEND * hands folded before the belly
+intended S35 HAND_EDGE samurai* the arm is behind the stone
+intended S37 ARM_POP hoichi* his hand glides from the head to the small hand
+intended S37 HAND_POP * the same move, and the boy's hand is led back
+intended S37 HAND_IN_FACE hoichi* he strokes the small head
+intended S38 HAND_POP samurai* the glove comes in out of the rain

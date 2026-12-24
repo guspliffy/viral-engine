@@ -1,0 +1,189 @@
+{
+ "_about": "The ladle (Funayurei, Japan), folklore recipe A, 23 Dec 2026. N the usual storyteller, C Nami (about 11), G her grandpa. Voice base names.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "C": {
+   "cast": "girl"
+  },
+  "G": {
+   "cast": "grandpa"
+  }
+ },
+ "say": {
+  "L08": "Nah-mee! Not the ladle!",
+  "L16": "That's only his hand, Nah-mee!",
+  "L26": "He took it off, Nah-mee. So you won't look for him again."
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "One of these hands is her father's.",
+   "low, close, plain"
+  ],
+  [
+   "L02",
+   "N",
+   "Give them the ladle, and they fill your boat until you're one of them.",
+   "tense, clear"
+  ],
+  [
+   "L03",
+   "N",
+   "They can't take it from you. They can only ask.",
+   "dark, plain"
+  ],
+  [
+   "L04",
+   "N",
+   "Her father never came home from the sea. Tonight she went out to find him.",
+   "warmer, sad"
+  ],
+  [
+   "L05",
+   "N",
+   "He wears the same red cord.",
+   "quiet, close"
+  ],
+  [
+   "L06",
+   "C",
+   "Papa? It's me.",
+   "small, brave, hopeful"
+  ],
+  [
+   "L07",
+   "N",
+   "Three knocks. That's how he always came home.",
+   "soft but full"
+  ],
+  [
+   "L08",
+   "G",
+   "Nami! Not the ladle!",
+   "shouting across water"
+  ],
+  [
+   "L09",
+   "G",
+   "Give them one without a bottom, or no boat comes home!",
+   "urgent"
+  ],
+  [
+   "L10",
+   "N",
+   "They scoop, and they scoop, and nothing stays in it.",
+   "dry, almost amused"
+  ],
+  [
+   "L11",
+   "G",
+   "Now they're busy.",
+   "relieved, out of breath"
+  ],
+  [
+   "L12",
+   "N",
+   "But when he saved her, he broke the boat.",
+   "plain, bitter"
+  ],
+  [
+   "L13",
+   "N",
+   "One has to hold the plank. One has to bail. One has to row.",
+   "counting, quick"
+  ],
+  [
+   "L14",
+   "N",
+   "Then she lifts a full ladle. And all of them hear it.",
+   "dark"
+  ],
+  [
+   "L15",
+   "C",
+   "Papa. It's you.",
+   "breathless"
+  ],
+  [
+   "L16",
+   "G",
+   "That's only his hand, Nami!",
+   "harsh, afraid"
+  ],
+  [
+   "L17",
+   "G",
+   "They all heard you knock. He was my son, and I say no.",
+   "breaking, quiet but full"
+  ],
+  [
+   "L18",
+   "N",
+   "She gives it to him.",
+   "very simple"
+  ],
+  [
+   "L19",
+   "N",
+   "Now they have a real one. And now they can take.",
+   "cold"
+  ],
+  [
+   "L20",
+   "N",
+   "All of them push the boat down. One of them bails it out.",
+   "rising, full"
+  ],
+  [
+   "L21",
+   "N",
+   "Now they are three.",
+   "warm, proud"
+  ],
+  [
+   "L22",
+   "N",
+   "They pull at him, and he doesn't stop.",
+   "tense"
+  ],
+  [
+   "L23",
+   "C",
+   "Papa, come! We're home!",
+   "joyful, crying"
+  ],
+  [
+   "L24",
+   "N",
+   "But with this ladle, no boat would ever come home again.",
+   "dark, plain"
+  ],
+  [
+   "L25",
+   "N",
+   "He broke it himself.",
+   "soft, full"
+  ],
+  [
+   "L26",
+   "G",
+   "He took it off, Nami. So you won't look for him again.",
+   "gentle"
+  ],
+  [
+   "L27",
+   "N",
+   "One of these hands is her father's.",
+   "exactly like the first line"
+  ],
+  [
+   "L28",
+   "N",
+   "Now she will never know which.",
+   "very quiet, plain"
+  ]
+ ]
+}

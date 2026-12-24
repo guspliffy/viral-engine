@@ -10752,6 +10752,200 @@
     "la-tunda"
    ]
   },
+  "ai/sc-bell": {
+   "family": "unsorted",
+   "says": "one single stroke of a small old church bell, close, long clean ring, real recording (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sc-bell/sc-bell-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "bell",
+    "church",
+    "toll"
+   ]
+  },
+  "ai/sc-scream": {
+   "family": "unsorted",
+   "says": "a young girl screaming in terror, several screams one after the other, real recording (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sc-scream/sc-scream-01.ogg",
+    "ai/sc-scream/sc-scream-02.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "scream",
+    "girl",
+    "horror"
+   ]
+  },
+  "ai/sc-laugh": {
+   "family": "unsorted",
+   "says": "a child laughing for real (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sc-laugh/sc-laugh-01.ogg",
+    "ai/sc-laugh/sc-laugh-02.ogg",
+    "ai/sc-laugh/sc-laugh-03.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "laugh",
+    "child",
+    "warm"
+   ]
+  },
+  "ai/sc-glass-squeak": {
+   "family": "unsorted",
+   "says": "wet skin squeaking slowly down a pane of glass, real recording (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sc-glass-squeak/sc-glass-squeak-01.ogg",
+    "ai/sc-glass-squeak/sc-glass-squeak-02.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "glass",
+    "squeak",
+    "skin"
+   ]
+  },
+  "ai/sc-window-break": {
+   "family": "unsorted",
+   "says": "a window pane broken in, big, falling glass, real recording (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sc-window-break/sc-window-break-01.ogg",
+    "ai/sc-window-break/sc-window-break-02.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "glass",
+    "break",
+    "window"
+   ]
+  },
+  "ai/sc-shovel": {
+   "family": "unsorted",
+   "says": "a shovel pushed into loose gritty stuff and tipped out, real recording (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sc-shovel/sc-shovel-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "shovel",
+    "earth"
+   ]
+  },
+  "ai/sc-snow-step": {
+   "family": "unsorted",
+   "says": "slow steps in dry crunchy snow, foley (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sc-snow-step/sc-snow-step-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "snow",
+    "steps"
+   ]
+  },
+  "ai/sc-breath-scared": {
+   "family": "unsorted",
+   "says": "frightened shaky breathing, close, real recording (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sc-breath-scared/sc-breath-scared-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "breath",
+    "scared"
+   ]
+  },
+  "ai/sc-breath-in": {
+   "family": "unsorted",
+   "says": "one long breath in, close, real recording (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sc-breath-in/sc-breath-in-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "breath",
+    "inhale"
+   ]
+  },
+  "ai/sc-breath-out": {
+   "family": "unsorted",
+   "says": "one soft breath out, close, real recording (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sc-breath-out/sc-breath-out-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "breath",
+    "exhale"
+   ]
+  },
+  "ai/sc-barefeet": {
+   "family": "unsorted",
+   "says": "dirty bare feet slapping on a hard floor, quick steps, real recording (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sc-barefeet/sc-barefeet-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "steps",
+    "barefoot"
+   ]
+  },
+  "ai/sc-thump-soil": {
+   "family": "unsorted",
+   "says": "a dull thump on bare soil, real recording (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sc-thump-soil/sc-thump-soil-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "thump",
+    "earth",
+    "stamp"
+   ]
+  },
+  "ai/sc-fizz": {
+   "family": "unsorted",
+   "says": "fizzing carbonated water, small dense bubbles, real recording (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sc-fizz/sc-fizz-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "fizz",
+    "chalk",
+    "hiss"
+   ]
+  },
+  "ai/sc-metal-screech": {
+   "family": "unsorted",
+   "says": "long thin screeching metal on stone, real recording (soundgen label, not yet measured)",
+   "source": "ai",
+   "files": [
+    "ai/sc-metal-screech/sc-metal-screech-01.ogg"
+   ],
+   "gain": 0.8,
+   "tags": [
+    "metal",
+    "screech"
+   ]
+  },
   "ai-package/cardboard-rustle": {
    "family": "handling",
    "says": "a cardboard parcel snatched or handled: dry rustle and scrape (AI)",

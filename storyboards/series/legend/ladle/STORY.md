@@ -1,0 +1,62 @@
+# The ladle (Funayurei, Japan; folklore, recipe A, all code): the story shot by shot (v2, 23 Dec 2026)
+
+**Status: LOCKED by Jonny 23 Dec 2026 14:00 Berlin (card "Lock both", story + look).** Picked by Jonny on cards, 23 Dec 13:20-13:41 Berlin: they get home and the father breaks the ladle; she rowed out to see him again; hook "One of these hands is her father's."; he knocks three times like at home; last picture = his red cord on the ladle.
+**In one sentence:** a girl must never give the drowned a good ladle, but one of the hands is her father's.
+**Rule:** only ever give them a ladle without a bottom.
+**Three things to keep track of:** the good ladle, the red cord, the water in the boat.
+**Comes back changed:** the ring of open hands (first picture = last picture, but no hand wears the cord).
+**Feeling sentence:** "He is one of them now, and I still want to give it to him."
+**Ending in one sentence:** her father breaks the good ladle so the drowned can never sink a boat with it, and sends back the red cord so she will never come looking for him; now all the hands look the same, and she can never find him again.
+
+**Kept from the legend:** the drowned who ask for a ladle and fill the boat with it; the ladle without a bottom; hands out of the sea; the one night (16th day of Bon) when nobody may fish; "give them nothing, say nothing".
+**Ours:** the girl, Grandpa, the father who helps, the red cord, the three knocks, the broken plank, the tower of dead. No source has a drowned relative who is recognised.
+**Dignity:** Bon is a living custom: the festival on the shore is warm and never mocked.
+
+**Planted -> paid:** red cord on her wrist and behind her back -> her find -> on the ladle. Three knocks (hers) -> his -> from under the water. "They can only ask" -> "And now they can take." Three tasks, nobody at the oar -> "Now they are three." Face through the hole of the old ladle -> through the good one. She presses the ladle to her chest (0 s) -> he does the same as he falls. "Or no boat comes home" -> "no boat would ever come home again".
+**Every fix makes the next problem:** she knocks -> all the dead look at her. Grandpa jumps in to save her -> he breaks the boat. The old ladle keeps them busy -> the leak needs the good one -> they hear it. She gives it to him -> now they may take. He gets them home -> the dead have a real ladle. He breaks it -> she loses him for good.
+**Meter without words:** water over the boards, her toes, knees, waist, ankles, sand; the shore lanterns small or big.
+**Sound of the legend:** three knocks on wood. Under everything the far Bon drum on the shore: nearer = home.
+**Two moments people will argue about:** would you have given it to him? And: was it her fault that he had to?
+
+**What the two fresh readers changed:** the leak is told in one line instead of three and the counting is shorter, with his hand in the picture; the dead no longer pour water with their hands (then they would never need a ladle), instead they may touch the boat only after she gives; he can't simply hand her the ladle, they already hold it; the landing gets more time; the red cord is said aloud twice; the danger for every boat is planted at 25 s.
+**Rejected:** cut the last line (Jonny picked it, and the stranger needed it); hide the red cord in the first picture completely (finding it is the fun, only half of it shows).
+
+| # | t | line | PICTURE | SOUND / MUSIC | T | viewer asks |
+|---|---|---|---|---|---|---|
+| 1 | 0.0 | L01 "One of these hands is her father's." | **[I1] frame 0** (key-I1): steep from above. Nami kneels alone in a small boat, the good ladle pressed to her chest. Pale open hands reach over the edge from every side, upturned faces behind them. Only the lantern is warm. At 0.4 all the hands slide a palm's width closer; between two grey sleeves on the right, behind her back, a bit of red shows. | water, a far festival drum on the shore, one low string | 5 | which one? |
+| 2 | 2.7 | L02 "Give them the ladle, and they fill your boat until you're one of them." | **[I2]** Close: a drowned face comes up right beside hers, black caves for eyes, and stares at the ladle. On "until": straight down into the water, under the faces more faces, shoulders under feet, a tower of dead going down into the black. | dripping, her breath; strings swell from below | 5 | don't give it to them! |
+| 3 | 7.7 | L03 "They can't take it from you. They can only ask." | All the palms turn up at the same moment, so close that they almost touch her knees. She makes herself small. | many hands on wood, softly | 5 | and if she says no? |
+| 4 | 11.3 | L04 "Her father never came home from the sea. Tonight she went out to find him." | Her face, searching the hands on her left, one by one. Then big: the red braided cord on her own wrist. | the drum far off | 4 | will she find him? |
+| 5 | 16.6 | L05 "He wears the same red cord." | Over her shoulder, sharp and big: a grey open hand with the same red cord, a palm away from her back. She looks the wrong way. | one high string | 5 | turn around! |
+| 6 | 19.0 | L06 NAMI: "Papa? It's me." | She makes a fist and knocks on the edge of the boat, three times. | TOK. TOK. TOK. (wood, clean) | 4 | will he answer? |
+| 7 | 21.6 | L07 "Three knocks. That's how he always came home." | Behind her the hand with the red cord slowly starts to close. And every dead head turns to her at once. | everything stops for a beat, then one low drum | 5 | he heard her! |
+| 8 | 24.8 | L08 GRANDPA: "Nami! Not the ladle!" | Out of the fog Grandpa comes swimming from the shore, right through the middle of the dead. They don't touch him, they only turn their open palms to him. | splashing, breath, drum faster | 5 | will they let him through? |
+| 9 | 27.1 | - | He throws himself over the edge and lands hard. Big: a plank under his knee breaks. Nobody looks at it. | a heavy fall, one loud CRACK | 4 | did the boat just break? |
+| 10 | 28.8 | L09 GRANDPA: "Give them one without a bottom, or no boat comes home!" | From under the bench he pulls the old grey ladle and smashes its bottom out with one blow. We see Nami's face through the hole. He throws it, the hands snatch it. | one blow, splinters | 4 | why without a bottom? |
+| 11 | 32.8 | L10 "They scoop, and they scoop, and nothing stays in it." | **[I3]** Eight dead hands hold the old ladle together, dip it, lift it over the boat, tip it. Not a drop. Again. In the crush the hand with the red cord is pushed under. | scoop, nothing; scoop, nothing: a slow rhythm | 4 | it works! |
+| 12 | 36.5 | L11 GRANDPA: "Now they're busy." | He pulls her into his arms. At the bottom of the picture, where neither of them looks, black water already runs over the boards. | strings warm for the first time; under them trickling | 4 | look down! |
+| 13 | 38.2 | L12 "But when he saved her, he broke the boat." | The water reaches her toes. She looks down. Grandpa feels for the crack, and the sea shoots up between his fingers. | the warm chord drops out; water under pressure | 5 | his own fault! |
+| 14 | 41.5 | L13 "One has to hold the plank. One has to bail. One has to row." | Three pictures, one per sentence, same size: Grandpa throws his back against the plank. Nami bails with the good ladle, the water is at her knees. The oar, and nobody at it; behind it the shore lanterns get smaller, and in the water beside it swims a closed grey fist with a red cord. | one drum hit on each | 5 | who rows? |
+| 15 | 46.6 | L14 "Then she lifts a full ladle. And all of them hear it." | **[I4]** Water pours from the good ladle, it shines in the lantern light. The old ladle drops into the sea. Every hand opens again, every face turns, and under the water the whole tower bends toward her. | all rhythm stops; one clear splash; wood creaks | 5 | oh no |
+| 16 | 51.1 | L15 NAMI: "Papa. It's you." | Between the grey palms one hand comes up: the red cord. Big in the picture, water running from it. She holds her own cord beside it. | one high string | 5 | finally! |
+| 17 | 53.0 | L16 GRANDPA: "That's only his hand, Nami!" | The hand turns over. Palm up. Empty. Exactly like all the others. Grandpa can't move, the water is at his chest. | the string goes sour | 5 | is it still him? |
+| 18 | 55.3 | - | The open hand closes. It knocks on the edge of the boat, three times. | TOK. TOK. TOK. | 5 | !!! |
+| 19 | 57.8 | L17 GRANDPA: "They all heard you knock. He was my son, and I say no." | Grandpa's face, very close, tears and sea water. Behind him more and more fists come up out of the sea and close. | nothing but water | 5 | what would I do? |
+| 20 | 62.6 | L18 "She gives it to him." | **[I5]** The good ladle passes from her small hand into the dead one. The two red cords touch. | one held note | 5 | don't / do it |
+| 21 | 64.9 | - | The hand and the ladle sink. Flat black water. She waits, the water is at her waist. | silence | 5 | was it a trick? |
+| 22 | 66.9 | L19 "Now they have a real one. And now they can take." | The ladle shoots up, full to the brim, a dozen hands on its handle. A wall of black water falls on her. Then the hands close on the boat, for the first time they grab, and push its edge down. | strings crash, water, wood groans | 5 | she was wrong! |
+| 23 | 71.3 | - | In the crush one hand closes on the handle: the red cord. | one drum hit, everything else stops | 5 | him? |
+| 24 | 72.9 | L20 "All of them push the boat down. One of them bails it out." | **[I6]** From above, like the first picture: from every side dead hands press the edge of the boat under, and the sea runs in. The arm with the red cord throws it out again in one great shining arc, faster than all of them. | full orchestra, drums on every scoop | 5 | is he fast enough? |
+| 25 | 77.6 | L21 "Now they are three." | The same three pictures: Grandpa at the plank. The dead hand with the ladle. Nami at the oar. | the same three drum hits, now warm | 4 | go! |
+| 26 | 79.5 | L22 "They pull at him, and he doesn't stop." | Dead hands hang on his arm, his sleeve, his neck. For the first time we see his face among them: a drowned man who looks only at her. Cut on the drum: the shore lanterns small, half as big, huge. The water falls from her waist to her ankles. | beat faster, breath, the festival drum comes nearer | 5 | hold on! |
+| 27 | 82.9 | L23 NAMI: "Papa, come! We're home!" | The boat runs onto sand, beside the other boats of the village. She jumps into the surf and holds out her hand. He kneels in the shallow water and holds out his free one. A finger's width is missing. | everything warm, the festival drum close | 3 | take it! |
+| 28 | 86.3 | L24 "But with this ladle, no boat would ever come home again." | Behind him a hundred hands rise. They are already on the ladle, on his arm, on his neck. He can't lift it to her. He looks at the boats on the beach. Then at his old father, who understands, and slowly nods. | the warm music stops in the middle | 5 | what will he do? |
+| 29 | 90.4 | - | He takes his hand back, presses the ladle to his chest with both arms, the way she did, and lets himself fall backwards. The sea closes over all of them. | one big wave, then nothing | 5 | NO |
+| 30 | 92.4 | - | Flat water. Nami and Grandpa listen. The lantern in the boat goes out. | from below: TOK. TOK. CRACK. | 5 | what was that? |
+| 31 | 95.8 | L25 "He broke it himself." | Still dark, only a thin grey line in the fog. The good ladle washes up at her feet. She lifts it, and we see her face through the hole where the bottom was. | small waves; the three knocks as a tune on one string | 3 | he saved everybody |
+| 32 | 97.7 | - | Very big: around the handle, tied with care, his red cord. | the string holds | 4 | why did he take it off? |
+| 33 | 99.6 | L26 GRANDPA: "He took it off, Nami. So you won't look for him again." | Grandpa's hand on her shoulder. She presses the cord to her cheek. Then she lifts her head and stops. | waves; under them, water dripping from many hands | 4 | what does she see? |
+| 34 | 104.1 | L27 "One of these hands is her father's." | **[I7]** The first picture again, from the beach: in the fog hands stand in the surf from one side to the other, all open, all empty. Not one of them wears a cord. | the low string of the first second | 5 | which one? |
+| 35 | 107.1 | L28 "Now she will never know which." | Slow push in on the hands. All exactly alike. One small wave goes over them. CUT. | the festival drum stops on the cut | 5 | ... |
+
+End 109.9 s.
