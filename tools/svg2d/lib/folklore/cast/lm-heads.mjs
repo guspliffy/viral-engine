@@ -17,7 +17,7 @@
 import * as LL from "../../legend-lm-look.mjs";
 import { logHead } from "../../limbs.mjs";
 import { curve, brush, brushD, fillP, line, sm, blinkAt } from "./tu-heads.mjs";
-import { hatOnHead } from "../../legend-lm-hat.mjs";
+import { hatOnHead, pack } from "../../legend-lm-hat.mjs";
 const { M, E, INK, lerp, clamp, hash, mix, uid } = LL, D2R = Math.PI / 180, R1 = (v) => { const q = Math.round(v * 10) / 10; return Object.is(q, -0) ? 0 : q; };
 export { blinkAt, curve, brush, fillP, line, sm };
 const op1 = (o) => (o < 1 ? ` opacity="${Math.round(o * 100) / 100}"` : "");
@@ -38,14 +38,14 @@ const BOY = {
     face([[.21, -.38], [.31, -.22], [.33, -.07], [.336, .03], [.34, .12], [.326, .2], [.304, .27], [.272, .335], [.222, .4], [.13, .47], [0, .5]]),
     [[.29, -.38], [.372, -.22], [.38, -.07], [.39, .04], [.405, .12], [.396, .21], [.378, .29], [.352, .35], [.306, .41], [.226, .472], [.1, .5], [-.035, .462], [-.142, .38], [-.222, .2], [-.205, -.04], [-.05, -.4]],
     [[.29, -.39], [.366, -.23], [.383, -.1], [.36, .0], [.38, .12], [.376, .232], [.397, .288], [.372, .325], [.386, .365], [.364, .44], [.25, .495], [.115, .452], [.02, .38], [-.05, .22], [-.04, -.02], [.08, -.4]], ...backOf(1)],
-  eyeN: [[-.172, .045, .172, .158, 0], [.034, .045, .168, .158, 0], [.272, .045, .104, .155, 1], ...P_EYE], eyeF: [[.172, .045, .172, .158, 0], [.302, .042, .126, .155, 0], [.4, .05, .03, .1, 0], ...P_EYE],
+  eyeN: [[-.172, .05, .168, .148, 0], [.034, .05, .164, .148, 0], [.272, .05, .102, .146, 1], ...P_EYE], eyeF: [[.172, .05, .168, .148, 0], [.302, .047, .123, .146, 0], [.4, .05, .03, .1, 0], ...P_EYE],
   nose: [[[-.024, .07], [-.03, .14], [-.064, .19], [-.05, .234], [0, .252], [.05, .234], [.064, .19], [.03, .14], [.024, .07]], [[.196, .06], [.202, .145], [.176, .195], [.19, .236], [.258, .256], [.328, .236], [.344, .188], [.298, .128], [.252, .05]], [[.35, .05], [.345, .14], [.326, .2], [.345, .24], [.41, .252], [.49, .224], [.498, .18], [.44, .11], [.39, .02]], ...P_NOSE],
   nw: [[0, 0, .5, .95, .9, .95, .5, 0, 0], [0, 0, .3, .85, .95, 1, .95, .6, 0], [0, 0, .3, .7, 1, 1, 1, 1, .8]],
   mouth: [[0, .356, .088, .088], [.228, .356, .088, .058], [.37, .33, .085, .012], [.4, .3, .03, .01], [.35, .3, .02, .01]], ear: [[-.385, .12, 1.32], [-.245, .13, 1.38], [-.04, .12, 1.34], [.17, .12, 1.28], [.4, .11, 1.2]], earF: [[.385, .12, 1.32], [.41, .12, .6], [.3, .1, .4], [-.3, .11, .7], [-.4, .11, 1.2]], earR: .108,
-  browY: -.118, brow: { o: [-.1, .03], m: [-.02, -.015], i: [.082, -.007], w: .036 }, irisR: .053, lash: .03, blushAt: [[-.215, .2, .085], [-.03, .205, .085], [.225, .2, .075]], neck: [[0, .42], [-.02, .42], [-.06, .38], [-.03, .38], [0, .38]],
+  browY: -.118, brow: { o: [-.1, .03], m: [-.02, -.015], i: [.082, -.007], w: .036 }, irisR: .05, lash: .03, blushAt: [[-.215, .2, .085], [-.03, .205, .085], [.225, .2, .075]], neck: [[0, .42], [-.02, .42], [-.06, .38], [-.03, .38], [0, .38]],
   // hem of the hair: [lon, y, out]: tip, valley, tip ...; lon 0 over the nose, + his left (screen right). Long uneven bangs, locks before the ears, a ragged nape
   hair: { rx: .432, rz: .475, zc: -.02, yc: -.08, ry: .455, hem: [[-170, .31, .02], [-156, .24, 0], [-142, .33, .03], [-128, .24, 0], [-113, .31, .04], [-97, .03, .02], [-86, .03, .03], [-68, .18, .03], [-51, -.12, .02], [-42, -.03, .05], [-31, -.25, .01], [-15, -.1, .045], [-6, -.31, 0], [10, -.055, .05], [19, -.28, .01], [34, -.12, .045], [44, -.24, .01], [53, -.03, .05], [58, -.1, .02], [70, .17, .04], [87, .03, .03], [97, .03, .02], [115, .32, .04], [130, .24, 0], [144, .34, .03], [158, .24, 0], [173, .32, .02], [182, .24, 0]],
-    tufts: [[-20, 80, -72, 60, .63, .05, .32], [30, 82, 70, 82, .73, .055, .3], [40, 72, 84, 57, .67, .06, .3], [-84, 44, -91, 4, .56, .07, .12], [84, 48, 92, 9, .57, .07, -.12], [-88, 18, -93, -17, .53, .05, .08], [88, 20, 94, -15, .53, .05, -.08], [170, 62, 192, 50, .565, .06, .2]] },
+    tufts: [[-10, 82, -74, 66, .6, .045, .34], [32, 84, 66, 80, .67, .05, .3], [44, 74, 86, 56, .625, .055, .28], [-86, 34, -92, 6, .52, .055, .1], [86, 40, 92, 10, .535, .06, -.1], [-89, 8, -94, -16, .505, .045, .08], [89, 10, 94, -17, .505, .045, -.08], [170, 62, 192, 50, .565, .06, .2]] },
 };
 const LITTLE = {
   id: "little", skin: [
@@ -58,7 +58,7 @@ const LITTLE = {
   mouth: [[0, .31, .1, .1], [.25, .31, .1, .066], [.38, .29, .09, .014], [.4, .3, .03, .01], [.35, .3, .02, .01]], ear: [[-.435, .17, 1.12], [-.27, .18, 1.2], [-.05, .17, 1.16], [.18, .16, 1.1], [.435, .15, 1.04]], earF: [[.435, .17, 1.12], [.44, .16, .6], [.3, .1, .4], [-.32, .15, .7], [-.435, .15, 1.04]], earR: .1,
   browY: -.128, brow: { o: [-.07, .012], m: [-.008, -.016], i: [.058, -.002], w: .021 }, irisR: .058, lash: .024, blushAt: [[-.27, .225, .088], [-.05, .23, .09], [.24, .225, .078]], neck: [[0, .42], [-.02, .42], [-.06, .38], [-.03, .38], [0, .38]],
   hair: { rx: .452, rz: .485, zc: -.03, yc: -.07, ry: .45, hem: [[-170, .22, .01], [-158, .17, 0], [-146, .22, .02], [-133, .16, 0], [-113, .2, .03], [-97, .03, .02], [-86, .02, .02], [-70, .15, .03], [-55, -.13, .01], [-44, -.12, .04], [-33, -.2, .01], [-17, -.13, .04], [-7, -.19, .01], [18, -.215, .04], [25, -.27, .01], [46, -.15, .04], [56, -.14, .01], [71, .14, .03], [86, .02, .02], [97, .03, .02], [114, .2, .03], [134, .16, 0], [148, .22, .02], [160, .17, 0], [172, .22, .01], [181, .17, 0]],
-    tufts: [[36, 80, 24, 85, .67, .04, .25], [40, 78, 80, 70, .65, .042, .3], [28, 84, -66, 74, .58, .035, .3]] },
+    tufts: [[36, 82, 24, 86, .62, .035, .28], [40, 80, 80, 70, .6, .04, .3], [28, 84, -66, 76, .55, .03, .3]] },
 };
 const FARMER = {
   id: "farmer", skin: [
@@ -98,7 +98,7 @@ function expression(e, who) {
   const named = (n) => { if (!X0[n]) throw new Error(`lm-heads: no expr "${n}" (have ${Object.keys(X0).join(", ")})`); return { ...B0, ...X0[n], ...(OWN[who]?.[n] ?? {}) }; }, blend = (a, b, u) => { const o = {}; for (const q in B0) o[q] = lerp(a[q], b[q], clamp(u)); return o; };
   const one = (q) => (q == null ? named("calm") : typeof q === "string" ? named(q) : q.from !== undefined ? blend(one(q.from), one(q.to), q.u ?? 0) : { ...named(q.name ?? "calm"), ...q }); return one(e);
 }
-const colours = (who) => { const p = who[0], g = (n) => M[p + n]; return { f: g("skin"), s: g("skinS"), l: g("skinL"), line: mix(g("skinS"), INK, .42), hair: g("hair"), hairS: g("hairS"), hairL: g("hairL"), hairD: mix(g("hairS"), INK, .45), white: E.white, whiteS: mix(g("skinS"), E.white, .5), iris: who === "boy" ? E.iris : who === "farmer" ? E.irisF : E.irisL, blush: g("blush"), lip: mix(M.blip, g("skin"), .45), mouth: mix(E.hole, M.blip, .3), tongue: mix(M.blip, g("blush"), .5) }; };
+const colours = (who) => { const p = who[0], g = (n) => M[p + n]; return { f: g("skin"), s: g("skinS"), l: g("skinL"), line: mix(g("skinS"), INK, .42), hair: g("hair"), hairS: g("hairS"), hairL: g("hairL"), hairD: mix(g("hairS"), INK, .45), white: E.white, whiteS: mix(g("skinS"), E.white, .5), iris: who === "boy" ? mix(E.iris, INK, .14) : who === "farmer" ? E.irisF : E.irisL, blush: g("blush"), lip: mix(M.blip, g("skin"), .45), mouth: mix(E.hole, M.blip, .3), tongue: mix(M.blip, g("blush"), .5) }; };
 
 function head(o, G) {
   const who = G.id, k = o.k ?? 200, t = o.t ?? 0, seed = o.seed ?? 1, X = expression(o.expr, who), C = colours(who), talk = clamp(o.talk ?? 0), small = k < 110, lt = (typeof o.light === "number" ? o.light : 1) >= 0 ? 1 : -1; if (o.lids) X.shut = Math.max(X.shut, clamp(o.lids));
@@ -191,7 +191,7 @@ function head(o, G) {
   const [mx, my] = K("mouth"); Object.assign(at, { chin: skP[10], chinTip: skP[10], mouth: Pf([mx, my]), neckTop: P(K("neck"), -.02) }); at.top = H ? H.at.crown : at.crown; at.throat ??= P([K("neck")[0], .6], .0); at.ear ??= P(K("ear").slice(0, 2)); at.nose ??= at.mouth;
   at.eyeL = (s > 0 ? eyeAt.eyeN : eyeAt.eyeF) ?? P([0, 0]); at.eyeR = (s > 0 ? eyeAt.eyeF : eyeAt.eyeN) ?? P([0, 0]);
   logHead({ owner: o.owner ?? who, head: [o.x, o.y], rot: roll, headH: k, headW: .95 * k, jaw: at.neckTop, neckTop: at.neckTop, neckBase: P([K("neck")[0], K("neck")[1] + .4], -.05), k: 1, view: a < 60 ? "front" : a < 110 ? "side" : "back", hidden: true });
-  const ears = ear("earF", true) + ear("ear", false), body = hairB + f + ears + hairF + over; return { back: "", front: (H ? H.back : "") + body + (H ? H.front : ""), at };
+  const ears = ear("earF", true) + ear("ear", false), body = hairB + f + ears + hairF + over; return { back: "", front: (H ? H.back : "") + pack(body) + (H ? H.front : ""), at };
 }
 const drop = ([x, y], r, { Pf, k, C }) => { const q = (dx, dy) => Pf([x + dx * r, y + dy * r]); return `<path d="${curve([q(0, -1.9), q(.72, -.2), q(.78, .5), q(0, 1.15), q(-.78, .5), q(-.72, -.2)], [0])}" fill="${E.tear}" stroke="${mix(C.s, INK, .25)}" stroke-width="${R1(Math.max(1, .007 * k))}"/>` + oval(...q(-.25, .35), r * .24 * k, r * .34 * k, E.tearL); };
 // ---------- the eye: big, round, white, the lid a thick line
@@ -204,7 +204,7 @@ function eye([cx, cy, w, h, pr], side, G, X, q) {
     i0 += oval(x, y, ir * 1.04 * k * sq, ir * 1.08 * k, INK);
     if (q.fig) {   // her, small and white, in his eye
       const R = ir * .92 * k; i0 += oval(x, y, R, R * 1.04, mix(C.iris, INK, .35)) + oval(x, y + R * .2, R * .86, R * .8, C.iris) + oval(x, y, R * .66, R * .84, E.pupil) + `<path d="${curve([[0, -1.0], [.17, -.72], [.24, -.42], [.17, -.26], [.34, .1], [.44, .92], [-.44, .92], [-.34, .1], [-.17, -.26], [-.24, -.42], [-.17, -.72]].map(([u, v]) => [x + u * R * 1.02, y + v * R * .9]), [0, 5, 6])}" fill="${E.glintL}"/>` + oval(x, y - R * .42, R * .1, R * .15, E.pupil) + oval(x + R * .5 * q.lt, y - R * .55, R * .16, R * .16, E.glintL);
-    } else i0 += oval(x, y + ir * .04 * k, ir * .86 * k * sq, ir * .9 * k, C.iris) + oval(x, y - ir * .3 * k, ir * .84 * k * sq, ir * .55 * k, mix(C.iris, INK, .45), .8) + oval(x, y, ir * (who === "little" ? .64 : .54) * k * sq, ir * (who === "little" ? .68 : .58) * k, E.pupil) + oval(x + ir * .34 * k * q.lt * sq, y - ir * .38 * k, .3 * ir * k * sq, .32 * ir * k, E.glintL) + (small ? "" : oval(x - ir * .42 * k * q.lt * sq, y + ir * .42 * k, .15 * ir * k, .15 * ir * k, E.glintL, .85));
+    } else i0 += oval(x, y + ir * .04 * k, ir * .86 * k * sq, ir * .9 * k, C.iris) + oval(x, y - ir * .3 * k, ir * .84 * k * sq, ir * .55 * k, mix(C.iris, INK, .45), .8) + oval(x, y, ir * (who === "little" ? .64 : .58) * k * sq, ir * (who === "little" ? .68 : .62) * k, E.pupil) + oval(x + ir * .34 * k * q.lt * sq, y - ir * .38 * k, .3 * ir * k * sq, .32 * ir * k, E.glintL) + (small ? "" : oval(x - ir * .42 * k * q.lt * sq, y + ir * .42 * k, .15 * ir * k, .15 * ir * k, E.glintL, .85));
     const wet = Math.max(X.wet, sm(0, .2, q.tv)); if (wet > .05) i0 += fillP(curve([...Lo.slice(1, 6), ...Lo.slice(1, 6).reverse().map(([px, py], i) => [px, py - .02 * wet * [.2, .9, 1.1, .9, .2][i]])].map(Pf), [0, 4, 5, 9]), E.tear, .9) + (small ? "" : brush(Lo.slice(2, 5).map(([px, py]) => Pf([px, py - .012 * wet])), [.2, .8, .2].map((v) => v * li), E.tearL)); s += clip(D, i0);
   }
   s += brush(Lo.map(Pf), [.4, .7, .9, .9, .8, .6, .4].map((v) => v * li * (B > .9 ? .15 : 1.05)), mix(C.line, INK, .5));

@@ -28,6 +28,7 @@
 // ===================================================================
 import * as LL from "./legend-lm-look.mjs";
 import { jug as jugArt } from "./legend-lm-props.mjs";
+import { pack } from "./legend-lm-hat.mjs";
 import { camera, scene, solved, reach, within, resetIds as figIds } from "./folklore/base/figure.mjs";
 import { standing, hang, footAt } from "./folklore/base/stand.mjs";
 import "./folklore/base/moves.mjs";   // first, or the base imports itself in a circle
@@ -68,7 +69,7 @@ function setUp(who, o, K, id, camY) {
   else if (pose === "tiptoe") { const w = walkPose(P, o.step ?? 0, { stride: 0.7 }), up = (f) => ({ ...f, pitch: Math.max(34, f.pitch), planted: f.planted }); kit = { root: [w.root[0], w.root[1] - 0.05 * p.hip, 0], feet: { L: up(w.feet.L), R: up(w.feet.R) }, roll: w.roll * 0.5, legPole: [0.12, 0, 1], c: w.c * 0.4 }; S0.bend += 9; S0.pitch += 4; }
   else if (pose === "kneel") { const sL = p.knee - p.ankle, one = (o.knee ?? (who === "farmer" ? "one" : "both")) === "one", f = (x) => ({ ball: [x, 0.02 * z, -sL * 0.98 - 0.1 * z], planted: false, pitch: 72 }), up = o.front === "R" ? "R" : "L", sit = clamp(o.sit ?? 0); kit = { root: [0, lerp((p.hip - p.knee) * 0.985 + 0.14 * z, p.knee * 0.55, sit), -0.3 * sit * z], feet: { L: f(p.hw * 1.45), R: f(-p.hw * 1.45) }, legPole: [0.1, -0.2, 1] }; if (one) { kit.feet[up] = { ball: [(up === "L" ? 1 : -1) * p.hw * 1.5, 0, (p.hip - p.knee) * 0.98 + 0.42 * p.foot], planted: true, yaw: up === "L" ? 12 : -12 }; kit.legPole = [0.12, 0.35, 1]; } }
   else if (pose === "pull") {   // one bundle = one turn of o.step: 0 bends down and grips, .35 rips, .6 swings it aside, 1 bends again
-    const q = (((o.step ?? 0) % 1) + 1) % 1, w = 1 - sm(0.22, 0.46, q) + sm(0.72, 1, q); kit = { root: [0, p.hip * lerp(0.965, 0.8, w), -0.2 * z * w], feet: { L: footAt(p, p.hw * 1.9), R: { ...footAt(p, -p.hw * 1.9) } }, legPole: [0.2, 0, 1], pullW: w, pullQ: q }; S0.pitch += lerp(6, 44, w); S0.bend += lerp(8, 38, w); S0.side += 9 * Math.sin(Math.PI * sm(0.42, 0.95, q)); }
+    const q = (((o.step ?? 0) % 1) + 1) % 1, w = 1 - sm(0.22, 0.46, q) + sm(0.72, 1, q); kit = { root: [0, p.hip * lerp(0.965, 0.87, w), -0.12 * z * w], feet: { L: footAt(p, p.hw * 1.9), R: { ...footAt(p, -p.hw * 1.9) } }, legPole: [0.55, 0, 1], pullW: w, pullQ: q }; S0.pitch += lerp(5, 40, w); S0.bend += lerp(6, 36, w); S0.side += 9 * Math.sin(Math.PI * sm(0.42, 0.95, q)); }
   else kit = { root: [0.03 * wt * z, p.hip - 0.02 * z, 0], feet: { L: footAt(p, p.hw * 1.25), R: footAt(p, -p.hw * 1.25) } };
   const st = standing(P, { t, yaw, seed, pose: { ...kit, ...S0, hands: {}, head: { yaw: clamp(((hy - yaw + 540) % 360) - 180, -78, 78), tilt: clamp(((o.roll ?? 0) - lean * 0.6) * cy, -30, 30), nod: clamp((o.pitch ?? 0) * 0.5, -14, 14) } } });
   st.noLegs = o.legs === false; if (o.headArt) st.headArt = o.headArt; const lx = o.light?.from ? (Math.sign(o.light.from[0] - o.x) || 1) : typeof o.light === "number" ? o.light : 1;
@@ -114,7 +115,7 @@ export function person(who, o = {}) {
   o = { ...o, who };
   return lit(o.light, () => {
     const u = setUp(who, o, o.k), { st } = u, cam = camera({ x: 0, y: u.Y, k: o.k, tilt: TILT, lt: u.lx }); let head = {}; const draw = st.P.head; st.P.head = (a, b) => { const h = draw(a, b); head = h.at ?? {}; return h; };
-    const fin = (s) => slim(o.rim ? rimmed(s, o.rim, 0.02 * o.k * u.lx) : s); st.hide = { L: !!u.over.L, R: !!u.over.R }; let front = fin(scene([st], [], cam).svg), hands = ""; const { at, miss } = points(u, cam, head);
+    const fin = (s) => pack(slim(o.rim ? rimmed(s, o.rim, 0.02 * o.k * u.lx) : s)); st.hide = { L: !!u.over.L, R: !!u.over.R }; let front = fin(scene([st], [], cam).svg), hands = ""; const { at, miss } = points(u, cam, head);
     if (u.over.L || u.over.R) { const s2 = { ...st, P: armsOnly({ ...st.P, head: () => ({ back: "", front: "", at: {} }) }), hide: { L: !u.over.L, R: !u.over.R } }; hands = fin(scene([s2], [], cam).svg); }
     if (JUG(o)) { const J = drawJug(at, o); if (u.over.L || u.over.R) hands = J + hands; else front = J + front; }
     if (o.grab > 0.6) hands = clench(at, o) + hands;
@@ -124,7 +125,7 @@ export function person(who, o = {}) {
 export function group(L) {
   const K = L[0].k; return lit(L[0].light, () => {
     const name = (o, i) => (L.findIndex((q) => q.who === o.who) === i ? o.who : o.who + i), Y = Math.max(...L.map((o, i) => setUp(o.who, { ...o, hands: undefined }, K, name(o, i)).Y)), us = L.map((o, i) => setUp(o.who, o, K, name(o, i), Y)), cam = camera({ x: 0, y: Y, k: K, tilt: TILT, lt: us[0].lx }), heads = us.map(() => ({})); us.forEach((u, i) => { const d = u.st.P.head; u.st.P.head = (a, b) => { const h = d(a, b); heads[i] = h.at ?? {}; return h; }; });
-    let svg = scene(us.map((u) => u.st), [], cam).svg; svg = once(slim(svg)); if (L[0].rim) svg = rimmed(svg, L[0].rim, 0.02 * K * us[0].lx); const people = us.map((u, i) => points(u, cam, heads[i])); return { back: "", front: svg, hands: "", svg, people };
+    let svg = scene(us.map((u) => u.st), [], cam).svg; svg = once(pack(slim(svg))); if (L[0].rim) svg = rimmed(svg, L[0].rim, 0.02 * K * us[0].lx); const people = us.map((u, i) => points(u, cam, heads[i])); return { back: "", front: svg, hands: "", svg, people };
   });
 }
 export function shadowMan(who, o = {}) {

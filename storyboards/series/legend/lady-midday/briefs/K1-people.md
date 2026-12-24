@@ -16,3 +16,11 @@ LOG arms, hands, legs, heads for the gates (the base does it for its own), owner
 PROOFS: sheets heads.jpg (3 heads x front, 40, 85, 150 + all expressions, the front ones beside the cast sheet at the same size), people-shots.jpg (5B, 6, 8, 9A, 11B, 22, 26, 30 at their LP places), closeups.jpg, hat.jpg. One 12 fps strip each of: pull, carryJug walk, kneel with arms up, looked at large.
 BUDGET: a person <= 90 KB, close-ups <= 110 KB, all runners together <= 160 KB.
 OUT OF SCOPE: the Lady, the sickle, sets, shots.
+
+# STATE + DIRECTOR'S NOTES (24 Dec, 18:20 Berlin; the first run was cut off by a usage limit, its work is in the files, some of it uncommitted: commit it first, then go on, never start over)
+Seen: out/k1/cast.jpg (cast sheet beside yours). Heads, colours, little one and jug are a strong start. To change:
+1. The boy's collar is a neck brace: a stand-up collar half that height, open in front with the V slit, soft linen, exactly as on the cast sheet; his neck is seen.
+2. Outlines read blue-violet on the bodies: E.ink (warm dark brown) everywhere, same width as on the heads.
+3. Boy: warmer and more alive than the sheet: eyes of the cast sheet (large dark pupil, thin grey-green iris ring, clear white, soft lower lid), not pale rings; hair hangs in a few big soft strands, not spikes; ears smaller. Trousers wide and ragged at the hem, legs with knees, not two tubes; loose shirt with folds over the rope.
+4. Farmer: heavier shoulders and belly, trousers bag over the boots, boots with a real sole and foot; hands bigger.
+5. Then the rest of the brief: poses, runners, close-ups, sheets.

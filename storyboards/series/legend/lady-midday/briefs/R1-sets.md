@@ -14,3 +14,10 @@ BUILD, in this order (commit each)
 PROOFS: sheets field.jpg (every view in the mood of its shot; CART and LAST beside their key), closeups.jpg (ground, lane, low, pond, nails), tower.jpg (both times big, the two clocks next to each other at 120 px wide: can you tell them apart?), wind.jpg (12 fps strip of CART: the wave runs through the field).
 BUDGET: a view <= 230 KB (field views carry two or three people and her on top), near views <= 100 KB, above <= 260 KB. A view must build in < 60 ms.
 OUT OF SCOPE: people, the Lady, the sickle, the hat, shots.
+
+# STATE + DIRECTOR'S NOTES (24 Dec, 18:20 Berlin; the first run was cut off by a usage limit, its work is in the files and committed: go on, never start over)
+Seen: out/lm-sets/t4a.jpg: ears, low views, ABOVE and pond are very good. Notes:
+1. HANDS / HAT earth: it is noon: sun-bleached, dusty, dry cracks (E of the look: earthL / dust as the main tone, earth as shadow), not wet dark soil; the wheat wall at the top stops at the upper 12 % (her hem comes there).
+2. GROUND: the sun is small, white, hard: no star of rays; a thin pale ring is enough.
+3. ABOVE at z 1 was 429 KB: under 260.
+4. Then: tower, loft, loft2, the sheets, the wind strip, everything else in the brief that is still open.

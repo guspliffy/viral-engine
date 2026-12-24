@@ -15,3 +15,12 @@ PROOFS: sheets lady-face.jpg (beside lady-big-v2 at the same size; yaw -60 0 60,
 LOG her arms for the gates with logArm / logHand (LIB/limbs.mjs), owner "lady".
 BUDGET: face <= 130 KB, a pose <= 230 KB, far <= 10 KB.
 OUT OF SCOPE: people, sets, wheat, shots.
+
+# STATE + DIRECTOR'S NOTES (24 Dec, 18:20 Berlin; the first run was cut off by a usage limit, its work is in the files, some of it uncommitted: commit it first, then go on, never start over)
+Seen: out/L1/p1.jpg (key-i1, ear, tree, ground 0 / .5 / 1). Face plates, roots, hair arms, hats, sickle are a strong start. To change before the other poses:
+1. She looks like somebody in a padded parka: the hood has a wide white even rim round a small face. As in the painting: the face is BIGGER in the hood (face height about .72 of the opening, the opening reaches almost to the edge), the rim narrow, ragged, frayed, uneven, heavy folds falling from ONE crooked point at the top back; deep black between face and cloth on one side only.
+2. The neck reads as a hose with a hole in the collar. As in the painting: it grows OUT of the shoulders, as broad as they are at the base (1.6 of the width near the head), and narrows toward the hood; overlapping loose linen folds, not even rings; no visible hole, no tube end; one long curve, no U-turn: the arch is wide.
+3. The head TILTS lovingly (roll 14 to 24 in ear / ground 1 / stroke), eyes bigger (each about .24 of the face height), rolled toward HIM, the dark dried-earth rings round them wider; lips narrow, dry, closed or half open, never a smile. Bigger holes with thicker roots. This face must frighten at first sight.
+4. Upright (tree, ground 0): thinner, taller, shoulders hanging, head pushed forward and down, not a doll with a round head.
+5. The sickle is open: a crescent that comes round the neck from the left and ends in a point past his right side, not a closed hoop; as large as in the painting.
+6. Weight: a pose was 290-350 KB; budget 230. Fewer, better folds (compact paths, LOD by k).

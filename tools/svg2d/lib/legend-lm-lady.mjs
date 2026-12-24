@@ -13,8 +13,8 @@ const out = (r) => ({ back: "", front: "", top: "", at: {}, ...r });
 // ---- the sickle round a neck
 const GAP = knots([[0, 2.6], [0.3, 1.05], [0.6, 0.42], [0.9, 0.06], [1, -0.02]]);
 export function ring(neckX, neckY, neckW, near = 0.6, o = {}) {
-  const k = o.k ?? neckW * 3.2, lift = (o.lift ?? neckW * 0.3) * sm(0.9, 1, near), w = neckW * (o.wide ?? 0.52), rx = o.r ?? neckW * 2.45, ry = rx * (o.flat ?? 0.4), yE = neckY + neckW * GAP(near) - lift, cx = neckX + neckW * 0.2 - neckW * 1.1 * sm(0.3, 0, near), cy = yE - ry + w * 0.5;
-  const a0 = 196, a1 = lerp(-60, -128, sm(0, 0.35, near)), s0 = [cx + rx * Math.cos(a0 * D2R), cy + ry * Math.sin(a0 * D2R)], grip = o.grip ?? [s0[0] - k * 0.1, s0[1] - k * 0.42], dg = dist(grip, s0) || 1, tang = lp(s0, grip, Math.min(0.5, (k * 0.15) / dg));
+  const k = o.k ?? neckW * 3.2, lift = (o.lift ?? neckW * 0.3) * sm(0.9, 1, near), w = neckW * (o.wide ?? 0.6), rx = o.r ?? neckW * 2.8, ry = rx * (o.flat ?? 0.4), yE = neckY + neckW * GAP(near) - lift, cx = neckX + neckW * 0.2 - neckW * 1.1 * sm(0.3, 0, near), cy = yE - ry + w * 0.5;
+  const a0 = 196, a1 = lerp(-60, -100, sm(0, 0.35, near)), s0 = [cx + rx * Math.cos(a0 * D2R), cy + ry * Math.sin(a0 * D2R)], grip = o.grip ?? [s0[0] - k * 0.1, s0[1] - k * 0.42], dg = dist(grip, s0) || 1, tang = lp(s0, grip, Math.min(0.5, (k * 0.15) / dg));
   const s = B.sickle({ cx, cy, rx, ry, a0, a1, w, tang, grip, k, split: true, flat: 1, shine: o.shine ?? 0.5 });
   return { back: s.back, front: s.front, handle: s.handle, edge: (u) => s.edge(clamp((a0 - lerp(180, 0, u)) / (a0 - a1))), at: { lift, y: yE, grip, end: s.at.end, dir: s.at.dir, tip: s.at.tip, touch: [neckX, yE] } };
 }
@@ -44,9 +44,9 @@ const headArgs = (o) => ({ t: o.t ?? 0, look: o.look, lookAt: o.lookAt, mouth: o
 function bowed(o, D) {
   const sw = swayOf(o, D.head[0]), k = o.k ?? D.head[2], hx = (o.x ?? D.head[0]) + sw * 0.03 * k, hy = (o.y ?? D.head[1]) + Math.abs(sw) * 0.008 * k, kb = D.kb ?? k, S = add(o.S ?? D.S, [sw * 0.012 * kb, 0]), yaw = o.yaw ?? D.yaw, roll = (o.roll ?? D.roll) + sw * 1.6;
   const F = face({ ...headArgs(o), x: hx, y: hy, k, yaw, roll, wind: sw, dim: o.dim ?? D.dim, dark: o.dark ?? D.dark });
-  const bl = add(S, [-0.12 * kb, 0.78 * kb]), hm = add(S, [-0.1 * kb, (D.hemY ?? 3.4) * kb]), Bd = D.noBody ? null : body({ S, k: kb, sw, belt: bl, hem: hm, hats: D.hats ?? [0, 1, 2], tilt: D.tilt ?? 8, wH: D.wH });
+  const bl = add(S, [-0.12 * kb, 0.78 * kb]), hm = add(S, [-0.1 * kb, (D.hemY ?? 3.4) * kb]), Bd = D.noBody ? null : body({ S, k: kb, sw, belt: bl, hem: hm, hats: o.hats ?? D.hats ?? [0, 2], tilt: D.tilt ?? 8, wH: D.wH });
   const top = (o.neckTop ?? D.top).map((p, i) => add(p, [sw * k * 0.02 * (i + 1), 0])), en = add(F.at.crown, rot([-0.05 * k, 0.2 * k], roll)), start = Bd ? Bd.at.neck : S;
-  const N = B.neck({ pts: [start, ...top, en], w: D.wN ?? [k * 0.23, k * 0.2, k * 0.17, k * 0.155, k * 0.19], k: Math.min(k, kb * 1.1), seed: 2 });
+  const N = B.neck({ pts: [start, ...top, en], w: D.wN ?? [k * 0.185, k * 0.2, k * 0.17, k * 0.155, k * 0.19], k: Math.min(k, kb * 1.1), seed: 2 });
   return { sw, k, kb, F, Bd, N, S, back: (Bd ? Bd.skirt + Bd.chest + Bd.belt : ""), head: N.svg + (Bd ? Bd.lip : "") + F.svg };
 }
 function withSickle(o, W, D) { // her left-screen arm with the sickle round his neck

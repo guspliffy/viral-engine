@@ -58,7 +58,7 @@ export function face(o = {}) {
     const hulls = [hull([...p1, ...p2]), hull([...p2, ...p3]), hull([...p3, ...p4])].map((h) => blob(corners(h, k * 0.05))), open = cy > 0;
     const LP5 = [p0, p1, p2, p3, p4], H = (i, s) => { const j = ((i % 30) + 30) % 30, a = Math.floor(j), u = j - a, q = clamp(s, 0, 3.999), b = Math.floor(q), v = q - b; return lp(lp(LP5[b][a], LP5[b][(a + 1) % 30], u), lp(LP5[b + 1][a], LP5[b + 1][(a + 1) % 30], u), v); };
     const front = (i, s) => { const a = H(i, s), b = H(i + 0.5, s), c = H(i, s + 0.2); return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]) < 0; };
-    const run = (i0, s0, i1, s1, w, wob = 0.05) => { const p = []; for (let q = 0; q <= 6; q++) { const u = q / 6, i = lerp(i0, i1, u), s = lerp(s0, s1, u) + wob * Math.sin(u * 5 + i0 * 2.3 + s0); if (!front(i, s)) { if (p.length) break; else continue; } p.push(H(i, s)); } return p.length > 3 ? curveRibbon(p, (u) => w * Math.sin(Math.PI * clamp(u * 0.92 + 0.05)) ** 0.8 + 0.3) : ""; };
+    const run = (i0, s0, i1, s1, w, wob = 0.05) => { const p = []; for (let q = 0; q <= 4; q++) { const u = q / 4, i = lerp(i0, i1, u), s = lerp(s0, s1, u) + wob * Math.sin(u * 5 + i0 * 2.3 + s0); if (!front(i, s)) { if (p.length) break; else continue; } p.push(H(i, s)); } return p.length > 2 ? curveRibbon(p, (u) => w * Math.sin(Math.PI * clamp(u * 0.92 + 0.05)) ** 0.8 + 0.3) : ""; };
     let fo = "", fl = "", sh = "", mid = "", tx = "";
     coarse(() => { for (let i = 0; i < (small ? 14 : 34); i++) { const c = rnd(i, 5) * 30, s = 0.1 + (i % 2 ? 0.85 : 3) * rnd(i, 6), l = 2.5 + 6 * rnd(i, 7), sg = i % 2 ? 1 : -1, w = s < 1 ? 0.55 : 1; mid += run(c, s, c + sg * l, s + 0.3 * jit(i, 8), k * w * (0.022 + 0.04 * rnd(i, 9)), 0.1); if (i % 3 === 1) sh += run(c + 0.4, s + 0.05, c + sg * l * 0.8, s + 0.1, k * w * (0.014 + 0.014 * rnd(i, 10))); if (i % 4) fo += run(c, s + 0.03, c + sg * l * 0.9, s + 0.2 * jit(i, 8), lw * (0.3 + 0.45 * rnd(i, 11))); }
     for (let i = -14; i <= 14; i += 1) { const c = i * 0.95 + 0.6 * jit(i, 12), s0 = (i % 3 ? 0.9 : 0.05) + 0.9 * rnd(i, 13), s1 = 2 + 1.9 * rnd(i, 14), z = Math.abs(i) > 9 ? 0.7 : 1; fo += run(c, s0, c * 0.85, s1, lw * z * (0.3 + 0.5 * rnd(i, 15)), 0.03); mid += run(c + 0.4, s0, c * 0.85 + 0.35, s1, k * (0.012 + 0.035 * rnd(i, 16)), 0.03); if (i % 2) fl += run(c - 0.4, s0, c * 0.85 - 0.35, s1 * 0.95, k * 0.012, 0.03); }
@@ -91,17 +91,17 @@ export function face(o = {}) {
     const sil = curve([...R, ...L.slice().reverse()], true); F += inked(sil, M.crackD, lw);
     const CB = mix(mix(M.clay, M.clayL, 0.62), M.rootL, 0.14), CE = mix(M.clayS, M.clay, 0.35); let under = "", plates = "", hole = "", inner = "", cr1 = "", dust = [], hi = "";
     const cells = CELLS.map((c) => ({ ...c, p: c.pts.map(([s, b]) => C(s, b)), z: C(...c.c)[2] })).sort((a, b) => a.z - b.z);
-    for (const c of cells) {
+    coarse(() => { for (const c of cells) {
       let ar = 0; c.p.forEach((a, i) => { const b = c.p[(i + 1) % c.p.length]; ar += a[0] * b[1] - a[1] * b[0]; }); if (ar < k * k * 0.0002 || !box(c.p)) continue;
       if (GONE.has(c.i)) { hole += blob(c.p); continue; }
       const a = clamp(c.c[0] / 0.37, -1.9, 1.9), lit = clamp(0.5 + 0.42 * (Math.sin(a) * Lc[0] * 1.1 + c.c[1] * 1.6 * Lc[1]) + (c.tone - 0.5) * 0.5), col = lit > 0.5 ? mix(CB, M.clayL, (lit - 0.5) * 1.3) : mix(CB, M.clay, (0.5 - lit) * 1.5), m = c.p.reduce((s, q) => [s[0] + q[0] / c.p.length, s[1] + q[1] / c.p.length], [0, 0]), e = Math.min(0.0042 * k, 6), cut = c.p.map((q) => { const l = dist(q, m) || 1; return add(lp(q, m, Math.min(0.2, e * 0.8 / l)), [-0.35 * e, -0.5 * e]); });
-      under += poly(c.p); plates += fill(blob(cut), col);
+      coarse(() => { under += poly(c.p); plates += fill(blob(cut), col); });
       if (small || o.dim > 0.8) continue; const h = rnd(c.i, 31); if (h > 0.35 && c.p.length > 4) { const j = Math.floor(h * 97) % c.p.length, v = lp(c.p[j], m, 0.05), w2 = lp(m, c.p[(j + 3) % c.p.length], 0.2 + 0.5 * rnd(c.i, 32)); cr1 += swell(v, add(lp(v, w2, 0.5), [jit(c.i, 1) * 0.02 * k, jit(c.i, 2) * 0.02 * k]), w2, k * 0.0032); if (big || h > 0.75) cr1 += swell(lp(v, w2, 0.5), add(lp(v, w2, 0.6), [jit(c.i, 6) * 0.015 * k, jit(c.i, 7) * 0.02 * k]), add(m, [jit(c.i, 4) * 0.03 * k, jit(c.i, 5) * 0.03 * k]), k * 0.0024); }
       const lc = c.p.map((q, i) => [q, (q[0] - m[0]) * -0.55 + (q[1] - m[1]) * -0.83, i]).sort((u, v) => v[1] - u[1])[0]; { const i = lc[2], N = c.p.length, u = lp(cut[(i + N - 1) % N], m, 0.08), v = lp(cut[(i + 1) % N], m, 0.08); hi += swell(u, lp(cut[i], m, 0.04), v, k * 0.0045); }
       if (big) for (let q = 0; q < 5; q++) dust.push(lp(m, c.p[Math.floor(rnd(c.i, q + 40) * c.p.length)], rnd(c.i, q + 50) * 0.85)); else if (h < 0.6) dust.push(lp(m, c.p[Math.floor(h * 50) % c.p.length], 0.5));
       if (big) for (let q = 0; q < 3; q++) { const i = Math.floor(rnd(c.i, q + 60) * c.p.length), v = c.p[i], w2 = lp(v, m, 0.25 + 0.4 * rnd(c.i, q + 63)); cr1 += swell(v, add(lp(v, w2, 0.5), [jit(c.i, q + 66) * 0.012 * k, jit(c.i, q + 69) * 0.012 * k]), w2, k * 0.002); }
     }
-    let dd = ""; dust.forEach((p, i) => { const q = k * (0.0018 + 0.0028 * rnd(i, 71)); dd += `M${P(p)}q${f1(q)} ${f1(-q)} ${f1(q * 2)} 0q${f1(-q)} ${f1(q * 1.2)} ${f1(-q * 2)} 0Z`; });
+    }, k > 250 ? 3 : 1); let dd = ""; dust.forEach((p, i) => { const q = k * (0.0018 + 0.0028 * rnd(i, 71)); dd += `M${P(p)}q${f1(q)} ${f1(-q)} ${f1(q * 2)} 0q${f1(-q)} ${f1(q * 1.2)} ${f1(-q * 2)} 0Z`; });
     F += fill(under, CE) + plates + fill(hi, M.clayL, 0.75) + fill(cr1, M.crackD, 0.85) + fill(dd, M.clayD, 0.55);
     // the hard shadow: the half turned away from the sun, cut along brow, nose and mouth
     const ed = [[-0.5, 6], [-0.4, 14], [-0.3, 8], [-0.2, 16], [-0.13, 4], [-0.02, 3], [0.09, 9], [0.125, -4], [0.18, 10], [0.24, 16], [0.31, 6], [0.38, 18], [0.5, 8]].map(([b, a]) => [clamp((a * dark - yaw), -98, 98), b]);

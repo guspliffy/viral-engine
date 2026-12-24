@@ -12,11 +12,13 @@
 //     at        { crown (top), brimL, brimR (outermost left / right), front, rear (edge of the brim there), hole (= x, y), band }  px. Her fingers hold at.crown or at.rear; the belt loop ties at.crown.
 //   hatOnHead({ x, y, k, yaw, pitch, roll, ...same }) -> the same; x, y, k, yaw, pitch, roll are those of the HEAD (head centre). DRAW: hat.back, head.back, body, head.front, hat.front.
 //   It casts no shadow of its own: on the ground the set puts a dot under it.
-// Weight: 25 KB at k > 110, 8 KB below (fewer rings).
+// Weight: 20 KB at k > 110, 7 KB below (fewer rings).
 // ===================================================================
 import * as LL from "./legend-lm-look.mjs";
 import { curve, brush } from "./folklore/cast/tu-heads.mjs";
 const { M, INK, lerp, clamp, hash, mix, uid } = LL, D = Math.PI / 180, R1 = (v) => Math.round(v * 10) / 10;
+// path numbers without the letters nobody needs: the same picture, a quarter lighter
+export const pack = (svg) => svg.replace(/ d="([^"]*)"/g, (m, d) => ` d="${d.replace(/(^|[^\d.])0\.(?=\d)/g, "$1.").replace(/ (?=-)/g, "").replace(/([a-zA-Z]) /g, "$1").replace(/(?<=c[-\d. ]*\d)c/g, " ").replace(/ (?=-)/g, "")}"`);
 export const BRIM = 0.8;                        // half width in heads, size 1
 const N = 48;   // opening half width / depth, crown height
 export function strawHat(o = {}) {
@@ -73,7 +75,7 @@ export function strawHat(o = {}) {
     return `<clipPath id="${id}"><path d="${D1([U(L[0], -f * w, 0), ...L, U(L.at(-1), f * w, 0), U(L.at(-1), f * w, q), U(L[0], -f * w, q)], true)}"/></clipPath><g clip-path="url(#${id})">${cw}</g>${frontB}`; })();
   const ex = (f) => out.reduce((b, q) => (f(q) > f(b) ? q : b)).slice(0, 2), c2 = (q) => q.slice(0, 2);
   const at = { crown: c2(P(0, -HI, 0)), brimL: ex((q) => -q[0]), brimR: ex((q) => q[0]), front: c2(B(0, 1)), rear: c2(B(180, 1)), hole: [x, y], band: c2(K(0, 0.06, 1)) };
-  return { back, front, svg: under ? cw + hole() + part(null) : part(null) + cw, at };
+  return { back: pack(back), front: pack(front), get svg() { return pack(under ? cw + hole() + part(null) : part(null) + cw); }, at };
 }
 // on a head: the opening sits a hand's breadth above the brow, tipped a little back
 export function hatOnHead(o = {}) {
