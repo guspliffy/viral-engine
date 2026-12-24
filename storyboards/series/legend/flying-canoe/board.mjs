@@ -66,7 +66,7 @@ const CAPY = { 34: 1470 };   // { shot: y } where a face sits in the default ban
 const KEY = /^(wrong|fall|listening|kiss|canoe|river|tracks|devil's|cross|god's|name|curses|church|knocks|louis|midnight|hides|safe|leon|stop|her|who|why|away|calmly|god|say|paddles|back|bark|thank)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
-const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + (ORDER[i] === "L27" ? 1.2 : 0.3), ...(ORDER[i] === "L27" ? [] : TIM.shots).filter((q) => q.t0 >= LINE[ORDER[i]].end - 0.06).map((q) => q.t0));
+const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + (ORDER[i] === "L27" ? 1.2 : 0.3), ...TIM.shots.filter((q) => q.t0 >= LINE[ORDER[i]].end - 0.06).map((q) => q.t0));
 const lineAt = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; if (t >= ln.at - 0.04 && t < holdEnd(i)) k = ln; }); return k; };
 function phraseAt(t) { const ln = lineAt(t); if (!ln) return null; const u = t - ln.at; let pi = -1; for (let i = 0; i < ln.phrases.length; i++) if (u >= ln.phrases[i].at - 0.04) pi = i; return pi < 0 ? null : { ln, u, pi }; }
 function capBox(ph, y) {

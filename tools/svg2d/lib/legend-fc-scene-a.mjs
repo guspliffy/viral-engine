@@ -34,8 +34,7 @@ function hero(q) {
   const z = q.z ?? 1, bob = 7 * wave(q.t, .38), S = FS.sky("ATUS", { t: q.t + 20, speed: q.speed ?? 1, spire: !!q.spire, snowOn: q.snowOn ?? 1, spireAt: q.spireAt, snow: q.snow ?? 0 });
   const canoe = { ...V.hero.canoe, eyes: q.eyes ?? 0, look: q.look, wind: q.wind ?? [.5, -.25], breath: q.breath ?? 1, still: q.still ?? 0 }, r = CH.prow({ t: q.t, ...canoe }).at.rail("R", .4);
   const c = CR.crew({ ...V.hero, t: q.t, canoe, paddle: q.paddle, men: { ...q.men, louis: { yaw: -6, frost: .8, hands: { R: { at: [r[0] + 40, r[1] - 10], pose: "grip", aim: [-.6, .8, .2] } }, ...q.men.louis } } });
-  const L = c.men[0].at;
-  return S.back + G(FP.push(z, [440, 1050], 0, bob), c.svg + (q.after?.(c) ?? "")) + S.front + S.light;
+  return S.back + G(FP.push(z, [440, 1050], 0, bob + (q.dy ?? 0)), c.svg + (q.after?.(c) ?? "")) + S.front + S.light;
 }
 const BEHIND = ["leon", "tom", "pierre"];
 function s1(s, t, x) {
@@ -53,7 +52,7 @@ function s2(s, t, x) {
 // ================================================================ 3A: the eye stays on him.  3B: far ahead one window
 function s3a(s, t, x) {
   const dn = on(s, .15, .85), up = on(s, .95, 1.3), face = dn < .75 ? "afraid" : "relief";
-  return hero({ t: s + 2.6, z: lerp(1.1, 1.15, s / 1.7), eyes: (e) => (e.big ? .5 : 0), look: [470, 720], paddle: { phase: s * .8, who: BEHIND },
+  return hero({ t: s + 2.6, z: lerp(1.5, 1.57, s / 1.7), dy: 150, eyes: (e) => (e.big ? .5 : 0), look: [470, 720], paddle: { phase: s * .8, who: BEHIND },
     men: { all: { expr: "calm" }, leon: { expr: "calm", look: [-.6, 0] }, louis: { mouthHand: "L", mouthU: 1 - .7 * dn, expr: { from: "afraid", to: "smile", u: on(s, .5, 1.1) }, look: [lerp(0, -.1, up), lerp(.6, -.8, up)], pitch: lerp(4, -8, on(s, 1, 1.45)) } },
     after: (c) => breath(s - .75, ...c.men[0].at.mouth, 300, -.7, 4) }) + flakes(s + 5, 7, { skip: [[230, 430, 760, 860]] });
 }
