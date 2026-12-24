@@ -77,11 +77,13 @@ export function P16(S) {
   const cr = { back: many([[60, 26], [-0.75, 24.6 - 1.6 * c], [2.6, 26 - 3 * c]], 2) + many([[1.1 - 0.15 * S.rise, 25 - 2.6 * c - 0.9 * S.rise]], 0) };   // only the one in the middle gets the full crust
   const a = W16.yaw * Math.PI / 180, dir = [Math.sin(a), -Math.cos(a)], climb = S.run <= 0, stum = pop(0.02, 0.45, S.run), go = 0.62 + 2.3 * S.run - 0.25 * (1 - Math.exp(-S.run * 5)), X = climb ? W16.x : W16.x + dir[0] * go, Z = climb ? W16.z : W16.z + dir[1] * go;
   const fb = { sea: 0.35, seaFrom: -1 }, mv = climb ? mk("cl16", () => N.piggyback({ a: ola(), b: liv(), mode: "climb", look: 0.8, side: "R", u: () => NOW.u, wet: 0.6, faceB: fb })) : mk("rn16", () => N.piggyback({ a: ola(), b: liv(), look: 0.8, side: "R", wet: 0.6, phase: 0.27 - W16.T / BEAT, lean: () => 16 * NOW.st, faceB: fb }));
-  const gone = DP.at(cam, X, 0, Z).Z < 0.6 || DP.at(cam, X, 0, Z).x > 1750, kids = gone ? { svg: "" } : place(at(mv, { ...S, st: stum }, t), cam, X, Z, W16.yaw), behind = climb && S.u < 0.42;
+  const gone = DP.at(cam, X, 0, Z).Z < 0.6 || DP.at(cam, X, 0, Z).x > 1750, kids = gone ? { svg: "" } : place(at(mv, { ...S, st: stum }, t), cam, X, Z, W16.yaw), behind = climb && S.u < 0.56;
   const claw = ([x, side, size, an], i) => { const u = S.claws[i]; if (u <= 0) return ""; const p = Y.wallTop(cam, x), dig = soft(0.1, 1.2, t - 2.9 - 0.06 * i), h = B.draugHand({ x: p.x, y: p.y + (lerp(0.12, -0.03, out(0, 0.5, u)) + 0.05 * dig + 0.012 * Math.sin(t * 9 + i * 2) * dig) * p.m, ang: lerp(-70, an, soft(0.3, 1, u)) + 5 * pop(1, 0.2, u), k: size * p.m, side, pose: "lay", t, seed: x + 3 }); return h.back + h.front; };
   const L = [[-0.35, 1, 0.42, 78], [1.05, -1, 0.36, 100], [0.2, -1, 0.34, 66], [1.5, 1, 0.4, 84], [0.66, 1, 0.31, 96]].map(claw).join(""), w = Y.wallTop(cam, 0.4);
-  return thin(Yd.back, 0.8) + thin(cr.back, 0.9) + (behind ? kids.svg : "") + thin(Yd.mid, 0.9) + spray(w, S.hit, 1080) + L + Yd.light + (behind ? "" : kids.svg) + (climb || gone ? "" : kicks(cam, t, () => [X, Z], 0.27 - W16.T / BEAT)) + Yd.front;
+  return thin(Yd.back, 0.8) + thin(cr.back, 0.9) + thin(Yd.mid, 0.9) + spray(w, S.hit, 1080) + L + Yd.light + (behind ? overWall(cam, kids.svg) : kids.svg) + (climb || gone ? "" : kicks(cam, t, () => [X, Z], 0.27 - W16.T / BEAT)) + Yd.front;
 }
+// somebody who is still behind the wall, but drawn after the light: only what looks over the snow on top of it
+function overWall(cam, s) { const id = DR.uid("ow"), L = Array.from({ length: 15 }, (_, i) => Y.wallTop(cam, -1.4 + i * 0.28)); return `<clipPath id="${id}"><path d="M-400 -400L${L.map((p) => `${p.x.toFixed(0)} ${p.y.toFixed(0)}`).join("L")}L1500 -400Z"/></clipPath><g clip-path="url(#${id})">${s}</g>`; }
 // the wave hits the stones: one breaking body of water jumps up behind the wall, a torn white crest on it, then it falls over the top
 function spray(w, h, wide) {
   const u = h / 1.0; if (u <= 0 || u >= 1) return ""; const m = w.m, up = Math.sin(Math.min(1, u / 0.3) * Math.PI / 2) * (1 - soft(0.3, 0.9, u)), y0 = w.y + 0.05 * m, f = (v) => v.toFixed(0);
