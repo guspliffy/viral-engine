@@ -13,10 +13,10 @@ const out = (r) => ({ back: "", front: "", top: "", at: {}, ...r });
 // ---- the sickle round a neck
 const GAP = knots([[0, 2.6], [0.3, 1.05], [0.6, 0.42], [0.9, 0.06], [1, -0.02]]);
 export function ring(neckX, neckY, neckW, near = 0.6, o = {}) {
-  const k = o.k ?? neckW * 3.2, lift = (o.lift ?? neckW * 0.3) * sm(0.9, 1, near), w = neckW * (o.wide ?? 0.6), rx = o.r ?? neckW * 2.8, ry = rx * (o.flat ?? 0.4), yE = neckY + neckW * GAP(near) - lift, cx = neckX + neckW * 0.2 - neckW * 1.1 * sm(0.3, 0, near), cy = yE - ry + w * 0.5;
-  const a0 = 196, a1 = lerp(-60, -100, sm(0, 0.35, near)), s0 = [cx + rx * Math.cos(a0 * D2R), cy + ry * Math.sin(a0 * D2R)], grip = o.grip ?? [s0[0] - k * 0.1, s0[1] - k * 0.42], dg = dist(grip, s0) || 1, tang = lp(s0, grip, Math.min(0.5, (k * 0.15) / dg));
-  const s = B.sickle({ cx, cy, rx, ry, a0, a1, w, tang, grip, k, split: true, flat: 1, shine: o.shine ?? 0.5 });
-  return { back: s.back, front: s.front, handle: s.handle, edge: (u) => s.edge(clamp((a0 - lerp(180, 0, u)) / (a0 - a1))), at: { lift, y: yE, grip, end: s.at.end, dir: s.at.dir, tip: s.at.tip, touch: [neckX, yE] } };
+  const k = o.k ?? neckW * 3.2, lift = (o.lift ?? neckW * 0.3) * sm(0.9, 1, near), w = neckW * (o.wide ?? 0.62), rx = o.r ?? neckW * 2.75, ry = rx * (o.flat ?? 0.6), yE = neckY + neckW * GAP(near) - lift, cx = neckX + neckW * 0.12 - neckW * 1.3 * sm(0.3, 0, near), cy = yE - ry + w * 0.5;
+  const a0 = 188, a1 = lerp(-26, 40, sm(0.3, 0, near)), s0 = [cx + rx * Math.cos(a0 * D2R), cy + ry * Math.sin(a0 * D2R)], grip = o.grip ?? [s0[0] - k * 0.1, s0[1] - k * 0.42], dg = dist(grip, s0) || 1, tang = lp(s0, grip, Math.min(0.5, (k * 0.15) / dg));
+  const s = B.sickle({ cx, cy, rx, ry, a0, a1, w, tang, grip, k, split: false, flat: 0.5, shine: o.shine ?? 0.5 });
+  return { back: "", front: s.front, handle: s.handle, edge: (u) => s.edge(clamp((a0 - lerp(170, 0, u)) / (a0 - a1))), at: { lift, y: yE, grip, end: s.at.end, dir: s.at.dir, tip: s.at.tip, touch: [neckX, yE] } };
 }
 // ---- the sickle in a hanging hand (flat to us): grip, ang = the way from the handle to the blade
 export function sickle({ grip, ang = 80, r = 150, sweep = 215, side = "left", k = 300, w, shine = 0.5 } = {}) {
@@ -37,7 +37,7 @@ function body(o) {
   const H = [[0.8, 0.26, 0.66, 1], [0.95, 0.2, 0.5, 2], [0.83, 0.72, 0.46, 3], [0.62, 0.4, 0.34, 4], [0.1, 0.26, 0.55, 5], [0.24, 0.42, 1, 6]]; for (const i of hats) { const [u, len, sz, sd] = H[i], a = R.tube.at(u, 0); hs += B.hangHat({ at: a, len: len * k + 0.1 * k * sz, hk: k * 0.62, size: sz, seed: sd, roll: 5 * sw * (1 + 0.2 * i) + 3 * jit(i, 4), k, band: i % 2 ? M.cordD : undefined }).svg; }
   const knot = R.tube.at(0.42), tl = [0, 1].map((i) => B.cord([knot, add(knot, [(i ? 0.05 : -0.03) * k + sw * 0.02 * k, k * 0.22]), add(knot, [(i ? 0.03 : -0.05) * k + sw * 0.05 * k, k * (0.42 + 0.1 * i)])], k * 0.026, k)).join("");
   const mt = B.mantle({ c: S, w: k * mantleW * 1.24, h: k * 0.58, k, wind: sw, tilt, seed: seed + 2 });
-  return { skirt: skirt.svg, chest: chest.svg, belt: R.svg + tl + hs, mantle: mt.svg, lip: mt.lip, at: { ...mt.at, belt, low: skirt.low, rope: R.tube } };
+  return { skirt: skirt.svg, chest: chest.svg, belt: R.svg + tl + hs, mantle: mt.svg, at: { ...mt.at, belt, low: skirt.low, rope: R.tube } };
 }
 const headArgs = (o) => ({ t: o.t ?? 0, look: o.look, lookAt: o.lookAt, mouth: o.mouth, gape: o.gape, crumbs: o.crumbs, pitch: o.pitch, dark: o.dark, dim: o.dim, tip: o.tip });
 // THE BOWED LADY: shoulders upper left, the neck goes over in one long curve, the face hangs at the right of his
@@ -45,9 +45,9 @@ function bowed(o, D) {
   const sw = swayOf(o, D.head[0]), k = o.k ?? D.head[2], hx = (o.x ?? D.head[0]) + sw * 0.03 * k, hy = (o.y ?? D.head[1]) + Math.abs(sw) * 0.008 * k, kb = D.kb ?? k, S = add(o.S ?? D.S, [sw * 0.012 * kb, 0]), yaw = o.yaw ?? D.yaw, roll = (o.roll ?? D.roll) + sw * 1.6;
   const F = face({ ...headArgs(o), x: hx, y: hy, k, yaw, roll, wind: sw, dim: o.dim ?? D.dim, dark: o.dark ?? D.dark });
   const bl = add(S, [-0.12 * kb, 0.78 * kb]), hm = add(S, [-0.1 * kb, (D.hemY ?? 3.4) * kb]), Bd = D.noBody ? null : body({ S, k: kb, sw, belt: bl, hem: hm, hats: o.hats ?? D.hats ?? [0, 2], tilt: D.tilt ?? 8, wH: D.wH });
-  const top = (o.neckTop ?? D.top).map((p, i) => add(p, [sw * k * 0.02 * (i + 1), 0])), en = add(F.at.crown, rot([-0.05 * k, 0.2 * k], roll)), start = Bd ? Bd.at.neck : S;
-  const N = B.neck({ pts: [start, ...top, en], w: D.wN ?? [k * 0.185, k * 0.2, k * 0.17, k * 0.155, k * 0.19], k: Math.min(k, kb * 1.1), seed: 2 });
-  return { sw, k, kb, F, Bd, N, S, back: (Bd ? Bd.skirt + Bd.chest + Bd.belt : ""), head: N.svg + (Bd ? Bd.lip : "") + F.svg };
+  const top = (o.neckTop ?? D.top).map((p, i) => add(p, [sw * k * 0.02 * (i + 1), 0])), en = F.at.neck, start = Bd ? add(S, [-0.06 * kb, 0.12 * kb]) : S;
+  const N = B.neck({ pts: [start, ...top, en], w: D.wN ?? [k * 0.37, k * 0.27, k * 0.205, k * 0.18, k * 0.175, k * 0.17], k: Math.min(k, kb * 1.1), seed: 2, wind: sw });
+  return { sw, k, kb, F, Bd, N, S, back: (Bd ? Bd.skirt + Bd.chest + Bd.belt : ""), head: N.svg + (Bd ? B.cowl(N.tube, kb, { wind: sw }) : "") + F.svg };
 }
 function withSickle(o, W, D) { // her left-screen arm with the sickle round his neck
   const { neck, nw, handle } = D, near = o.near ?? D.near ?? 0.6, r = ring(neck[0], neck[1], nw, near, { grip: o.grip ?? handle, k: D.sk ?? W.k * 0.8, lift: o.lift, shine: o.shine ?? 0.5 + 0.35 * W.sw, r: D.r }), dir = r.at.dir;
@@ -55,8 +55,8 @@ function withSickle(o, W, D) { // her left-screen arm with the sickle round his 
   return { r, L };
 }
 export function ear(o = {}) {
-  const view = o.view ?? "EAR", P = V[view], D = { EAR: { head: P.people.lady, S: [285, 545], top: [[400, 385], [585, 335], [760, 440]], yaw: -24, roll: 15, neck: [390, 1400], nw: 112, handle: [92, 1176], el: [38, 905], near: 0.57 },
-    ROUND: { head: V.ROUND.people.lady, S: [330, 505], top: [[450, 340], [640, 295], [800, 400]], yaw: -24, roll: 14, neck: [420, 1318], nw: 106, handle: [78, 1216], el: [60, 880], near: 0.3 },
+  const view = o.view ?? "EAR", P = V[view], D = { EAR: { head: V.EAR.people.lady, S: [272, 560], top: [[375, 420], [520, 345], [675, 395], [755, 540]], yaw: -20, roll: 22, neck: [390, 1400], nw: 112, handle: [92, 1176], el: [30, 905], near: 0.57 },
+    ROUND: { head: V.ROUND.people.lady, S: [300, 500], top: [[405, 355], [550, 285], [710, 330], [800, 450]], yaw: -20, roll: 19, neck: [420, 1318], nw: 106, handle: [78, 1216], el: [44, 880], near: 0.3 },
     STILL: { head: V.STILL.people.lady, S: [420, 60], top: [[640, -60], [860, -20], [1010, 100]], yaw: -34, roll: 12, neck: [500, 1300], nw: 176, handle: [40, 1130], sh: [-60, 560], el: [-70, 850], hk: 150, noBody: true, near: 0.95, sk: 430 },
     FACE: { head: V.FACE.people.lady, S: [420, 60], top: [[640, -120], [860, -100], [1020, 60]], yaw: -38, roll: 10, neck: V.FACE.neck, nw: 210, handle: [20, 1290], sh: [-90, 760], el: [-80, 1000], hk: 170, noBody: true, near: 0.65, sk: 500 } }[view === "STILL" || view === "FACE" || view === "ROUND" ? view : "EAR"];
   const W = bowed(o, D), { r, L } = withSickle(o, W, D);
@@ -68,20 +68,22 @@ export function chin(o = {}) {
 }
 export function lips(o = {}) { const sw = swayOf(o, 900), [x, y, k] = V.LIPS.people.lady, F = face({ ...headArgs(o), x: (o.x ?? x) + sw * 8, y: o.y ?? y, k: o.k ?? k, yaw: o.yaw ?? -24, roll: (o.roll ?? 5) + sw * 0.6, wind: sw, veil: o.veil ?? 1, dark: o.dark ?? 1 }); return out({ back: F.svg, at: F.at }); }
 export function nails(o = {}) { const sw = swayOf(o, 500), [x, y, k] = V.NAILS.people.lady, X = (o.x ?? x) + sw * 14, Y = o.y ?? y, F = face({ ...headArgs(o), x: X, y: Y, k: o.k ?? k, yaw: (o.yaw ?? -5) + sw, roll: (o.roll ?? 9) + sw * 1.4, wind: sw }), N = B.neck({ pts: [[60, -120], [250, -60], [430, 60], add(F.at.crown, [0, 90])], w: [120, 112, 110, 130], k: 420, seed: 4 }); return out({ back: N.svg + F.svg, at: F.at }); }
+const ARMW = [0.105, 0.07, 0.045];
 // UPRIGHT: as tall as the trees, both arms hanging, face dark in the hood
 export function tree(o = {}) {
-  const [X, Y, K] = V.CART.people.lady, k = o.k ?? K, sw = swayOf(o, X), hx = (o.x ?? X) + sw * 0.05 * k, hy = o.y ?? Y, S = [(o.x ?? X) - 0.1 * k + sw * 0.02 * k, hy + 1.02 * k], hem = [(o.x ?? X) - 0.12 * k, o.hemY ?? hy + 5.9 * k], belt = [S[0] - 0.03 * k, S[1] + 1.25 * k], Bd = body({ S, k, sw, belt, hem, wS: 0.42, wB: 0.27, wH: 0.66, hats: o.hats ?? [0, 1, 2], folds: 26 }), F = face({ ...headArgs(o), x: hx, y: hy, k, yaw: o.yaw ?? 16, roll: (o.roll ?? 7) + sw * 2, wind: sw, dim: o.dim ?? 0.86 });
-  const N = B.neck({ pts: [add(S, [0, 0.2 * k]), add(S, [0.0, -0.1 * k]), add(S, [0.02 * k, -0.35 * k]), [hx - 0.04 * k, hy + 0.3 * k]], w: [0.24 * k, 0.17 * k, 0.15 * k, 0.17 * k], k, n: 9 }), Lg = add(Bd.at.l, [-0.16 * k + sw * 0.05 * k, 2.75 * k]), Rg = add(Bd.at.r, [0.14 * k + sw * 0.05 * k, 2.7 * k]);
-  const s = sickle({ grip: Lg, ang: 78 + sw * 3, r: k * 0.62, k: k * 1.15, side: "left", sweep: 190, shine: 0.5 + 0.4 * sw }), a = limb({ sh: Bd.at.l, el: add(Bd.at.l, [-0.22 * k, 1.35 * k]), grip: Lg, ang: 82, hk: 0.36 * k, pose: "grip", flip: -1, k, sw, owner: "lady.L", holding: "sickle", seed: 1 }), b = limb({ sh: Bd.at.r, el: add(Bd.at.r, [0.2 * k, 1.3 * k]), grip: Rg, ang: 88, hk: 0.42 * k, pose: "hang", flip: 1, k, sw, owner: "lady.R", seed: 2, curl: 0.6 });
-  return out({ back: b.arm + Bd.skirt + Bd.chest + b.sleeve + b.hand.front + Bd.belt + a.arm + a.sleeve + Bd.mantle + N.svg + Bd.lip + F.svg + a.hand.back + s.front + a.hand.front, at: { ...F.at, belt, hem } });
+  const [X, Y, K] = o.at ?? V.CART.people.lady, k = o.k ?? K, sw = swayOf(o, X), x = o.x ?? X, y = o.y ?? Y, hx = x + sw * 0.05 * k, hy = y, S = [x - 0.62 * k + sw * 0.02 * k, y + 0.12 * k], hem = [x - 0.5 * k, o.hemY ?? y + 6.2 * k], belt = [x - 0.62 * k, y + 1.75 * k], small = k < 60;
+  const Bd = body({ S, k, sw, belt, hem, wS: 0.37, wB: 0.24, wH: 0.52, hats: o.hats ?? (small ? [0] : [0, 1, 2]), folds: small ? 9 : 20, tilt: -6 }), F = face({ ...headArgs(o), x: hx, y: hy, k, yaw: o.yaw ?? 14, roll: (o.roll ?? 13) + sw * 2, wind: sw, dim: o.dim ?? 0.86 });
+  const N = B.neck({ pts: [add(S, [-0.04 * k, 0.2 * k]), add(S, [0.06 * k, -0.2 * k]), add(S, [0.3 * k, -0.38 * k]), F.at.neck], w: [0.36 * k, 0.29 * k, 0.21 * k, 0.17 * k], k, n: 9, wind: sw }), Lg = add(Bd.at.l, [-0.1 * k + sw * 0.05 * k, 3.05 * k]), Rg = add(Bd.at.r, [0.1 * k + sw * 0.05 * k, 3.0 * k]);
+  const s = sickle({ grip: Lg, ang: 62 + sw * 3, r: k * 0.62, k: k * 1.15, side: "left", sweep: 165, shine: 0.5 + 0.4 * sw }), a = limb({ sh: Bd.at.l, el: add(Bd.at.l, [-0.2 * k, 1.5 * k]), grip: Lg, ang: 82, hk: 0.36 * k, pose: "grip", flip: -1, k, sw, w: ARMW, owner: "lady.L", holding: "sickle", seed: 1 }), b = limb({ sh: Bd.at.r, el: add(Bd.at.r, [0.16 * k, 1.45 * k]), grip: Rg, ang: 88, hk: 0.42 * k, pose: "hang", flip: 1, k, sw, w: ARMW, owner: "lady.R", seed: 2, curl: 0.6 });
+  return out({ back: b.arm + Bd.skirt + Bd.chest + b.sleeve + b.hand.front + Bd.belt + a.arm + a.sleeve + Bd.mantle + N.svg + B.cowl(N.tube, k, { wind: sw }) + F.svg + a.hand.back + s.front + a.hand.front, at: { ...F.at, belt, hem } });
 }
 // THE BIG MOVE (10): u 0 = from below, higher than a church; u 1 = bowed down in one long curve, her face in front of his
 export function ground(o = {}) {
-  const u = clamp(o.u ?? 0), e = ez(u), sw = swayOf(o, 560) * lerp(1, 0.6, e), [ax, ay, ak] = V.GROUND.people.lady, [bx, by, bk] = V.GROUND.people.ladyDown, q = (a, b, c, v) => a * (1 - v) ** 2 + 2 * b * v * (1 - v) + c * v * v, k = ak * (bk / ak) ** (e ** 1.15), hx = q(ax, 830, bx, e) + sw * 0.05 * k, hy = q(ay, 330, by, e), kb = lerp(ak * 1.0, 262, e), S = lp([ax - 14, ay + 1.05 * ak], [300, 545], e), belt = lp([ax - 22, ay + 2.6 * ak], [262, 800], e), hem = [lerp(ax - 20, 250, e), 1700];
-  const Bd = body({ S, k: kb, sw, belt, hem, wS: 0.44, wB: 0.3, wH: lerp(2.0, 1.15, e), hats: o.hats ?? [0, 1, 2], tilt: 8 * e, folds: 40 }), F = face({ ...headArgs(o), x: hx, y: hy, k, yaw: o.yaw ?? lerp(6, -26, e), roll: (o.roll ?? lerp(4, 16, sm(0.1, 1, e))) + sw * 1.8, pitch: o.pitch ?? 0, wind: sw, dim: o.dim ?? 0.9 * (1 - sm(0.25, 0.75, e)) });
-  const up = add([hx, hy], [-0.03 * k, 0.3 * k]), dn = add(F.at.crown, rot([-0.05 * k, 0.2 * k], 14)), en = lp(up, dn, sm(0.12, 0.6, e)), st = lp(add(S, [0, 0.18 * kb]), Bd.at.neck, e), m1 = lp(lp(st, en, 0.33), [430, 372], e), m2 = lp(lp(st, en, 0.66), [600, 322], e), m3 = lp(lp(st, en, 0.85), [735, 450], e);
-  const N = B.neck({ pts: [st, m1, m2, m3, en], w: [kb * 0.2, kb * lerp(0.17, 0.2, e), lerp(kb * 0.15, k * 0.165, e), lerp(kb * 0.15, k * 0.17, e), lerp(kb * 0.16, k * 0.2, e)], k: lerp(kb, k * 0.9, e), n: 17, seed: 2 });
-  const sh = Bd.at.l, Lg = lp([ax - 96, ay + 4.4 * ak], [70, 1300], e), el = lp([ax - 100, ay + 2.9 * ak], [44, 930], e), hang = sickle({ grip: Lg, ang: lerp(84, 70, e) + sw * 2, r: lerp(ak * 0.75, 215, e), k: kb * 1.1, sweep: 200, shine: 0.5 + 0.4 * sw });
-  const a = limb({ sh, el, grip: Lg, ang: 80, hk: kb * 0.34, pose: "grip", flip: -1, k: kb, sw, owner: "lady.L", holding: "sickle", seed: 1 }), Rg = lp([ax + 78, ay + 4.3 * ak], [470, 1330], e), b = limb({ sh: Bd.at.r, el: lp([ax + 80, ay + 2.8 * ak], [500, 980], e), grip: Rg, ang: 88, hk: kb * 0.4, flip: 1, k: kb, sw, owner: "lady.R", seed: 2, curl: 0.6 });
-  return out({ back: b.arm + Bd.skirt + Bd.chest + b.sleeve + b.hand.front + Bd.belt + a.arm + a.sleeve + Bd.mantle + N.svg + Bd.lip + F.svg + a.hand.back + hang.front + a.hand.front, at: { ...F.at, grip: Lg, head: [hx, hy, k] } });
+  const u = clamp(o.u ?? 0), e = ez(u), sw = swayOf(o, 560) * lerp(1, 0.6, e), [ax, ay, ak] = V.GROUND.people.lady, [bx, by, bk] = V.GROUND.people.ladyDown, q = (a, b, c, v) => a * (1 - v) ** 2 + 2 * b * v * (1 - v) + c * v * v, k = ak * (bk / ak) ** (e ** 1.15), hx = q(ax, 830, bx, e) + sw * 0.05 * k, hy = q(ay, 340, by, e), kb = lerp(ak, 270, e), S = lp([ax - 0.6 * ak, ay + 0.16 * ak], [285, 560], e), belt = lp([ax - 0.62 * ak, ay + 1.75 * ak], [255, 840], e), hem = [lerp(ax - 50, 250, e), 1700];
+  const Bd = body({ S, k: kb, sw, belt, hem, wS: lerp(0.37, 0.42, e), wB: lerp(0.25, 0.3, e), wH: lerp(1.35, 1.05, e), hats: o.hats ?? [0, 1, 2], tilt: 6 * e, folds: 28 }), F = face({ ...headArgs(o), x: hx, y: hy, k, yaw: o.yaw ?? lerp(8, -20, e), roll: (o.roll ?? lerp(12, 20, sm(0.1, 1, e))) + sw * 1.8, pitch: o.pitch ?? 0, wind: sw, dim: o.dim ?? 0.9 * (1 - sm(0.25, 0.75, e)) });
+  const st = add(S, [-0.05 * kb, 0.16 * kb]), P0 = [[0.02, -0.12], [0.13, -0.3], [0.3, -0.38], [0.45, -0.3]].map((p) => add(S, p, ak)), P1 = [[385, 420], [530, 345], [680, 415], [752, 610]], md = P0.map((p, i) => lp(p, P1[i], e)), wa = [0.36, 0.31, 0.26, 0.21, 0.18, 0.17].map((v) => v * ak), wb = [145, 112, 86, 74, 70, 68];
+  const N = B.neck({ pts: [st, ...md, F.at.neck], w: wa.map((v, i) => lerp(v, wb[i], e)), k: lerp(kb, k * 0.95, e), n: 17, seed: 2, wind: sw });
+  const Lg = lp([ax - 1.12 * ak, ay + 3.7 * ak], [70, 1300], e), el = lp([ax - 1.2 * ak, ay + 2.1 * ak], [40, 930], e), hang = sickle({ grip: Lg, ang: lerp(66, 62, e) + sw * 2, r: lerp(ak * 0.75, 215, e), k: kb * 1.1, sweep: 165, shine: 0.5 + 0.4 * sw });
+  const a = limb({ sh: Bd.at.l, el, grip: Lg, ang: 80, hk: kb * 0.34, pose: "grip", flip: -1, k: kb, sw, w: ARMW, owner: "lady.L", holding: "sickle", seed: 1 }), Rg = lp([ax - 0.06 * ak, ay + 3.65 * ak], [470, 1330], e), b = limb({ sh: Bd.at.r, el: lp([ax - 0.02 * ak, ay + 2.1 * ak], [492, 980], e), grip: Rg, ang: 88, hk: kb * 0.4, flip: 1, k: kb, sw, w: ARMW, owner: "lady.R", seed: 2, curl: 0.6 });
+  return out({ back: b.arm + Bd.skirt + Bd.chest + b.sleeve + b.hand.front + Bd.belt + a.arm + a.sleeve + Bd.mantle + N.svg + B.cowl(N.tube, kb, { wind: sw }) + F.svg + a.hand.back + hang.front + a.hand.front, at: { ...F.at, grip: Lg, head: [hx, hy, k] } });
 }
