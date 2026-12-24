@@ -8,7 +8,7 @@ import * as PP from "../../../../../tools/svg2d/lib/legend-cu-people.mjs";
 import { hunterHead, ninaHead } from "../../../../../tools/svg2d/lib/folklore/cast/cu-heads.mjs";
 import { snap } from "../tools/snap.mjs";
 const V = CP.VIEWS, at = (v, w) => { const P = V[v].people, q = P[w] ?? P[Object.keys(P).find((n) => n.startsWith(w))], [x, y, k] = q; return { x, y, k }; };
-const LAMP = { from: [200, 1200], col: "#ffe9a8", a: 1 };   // the lantern lights his skin and clothes a little
+const LAMP = { from: [200, 1200], col: "#ffe0a0", a: 0.4 };   // the lantern lights his skin and clothes a little
 const CASES = {   // name: [mood, who, options(u)]   u runs 0..1 through the pose
   "1 kneel": ["night", "hunter", (u) => ({ ...at("ROOTS", "hunter"), pose: "kneel", gun: "back", light: LAMP, lantern: { lit: 1 }, expr: "calm", t: 3 * u })],
   "3 basket": ["day", "hunter", (u) => ({ ...at("TREEDAY", "hunter"), pose: "offer", phase: u, basket: true, pitch: -13, expr: "amazed" })],
