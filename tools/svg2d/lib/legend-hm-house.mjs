@@ -6,11 +6,11 @@
 //     BED  1       back, ROSA (asleep in the rocker), mid (chair arm, headboard, pillow, bed), HE, lap (blanket over his legs + the sheet), GIRL, front (foot post)
 //     PALM 2A      back, his forearm and hand (at.palm; scar at.scar)
 //     CEIL 2B      back, GIRL, front (sheet edge + quilt)                                     mood "night"
-//     CHEST 24B    back, ROSA (head on the pillow), mid (her blanket, open chest, lamp), BRIDLE at R.at.bridle (330 wide), front (chest front; the lid while nearly shut), HE (sits at R.at.lidTop when it is shut)
+//     CHEST 24B    back, ROSA (head on the pillow), mid (her blanket, open chest, lamp), BRIDLE at R.at.bridle (330 wide, straps: 0, or they poke through the sides), front (chest front; the lid while nearly shut), HE (sits at R.at.lidTop when it is shut)
 //     BED2 25      back (headboard, pillow, lamp), HE, lap (blanket), GIRL from behind, mid (foot board, back of Rosa's chair), ROSA big, front (chair arm)
 //     KITCHEN 26   back (clock, door with the chest in the dark bedroom, his empty chair with his hat), ROSA, mid (table, dry peel, his cup upside down), her hands on the table if any        mood "dusk"
 //     PORCH 23     back, ROSA and HE (sit on the edge, y 1552), GIRL (one step lower, 1695), front (hibiscus corner)       mood "gold"
-//     STEP 27A     back, GIRL in the door (feet R.at.stand)      PRINTS 27B  back, her feet at R.at.feet      CANEWALL 27C  back, GIRL (hand on the wall at R.at.hand)      mood "dusk"
+//     STEP 27A     back, GIRL in the door (feet R.at.stand: head at [470, 802, 160]; at HP's k 200 her feet are on the path)      PRINTS 27B  back, her feet at R.at.feet      CANEWALL 27C  back, GIRL (hand on the wall at R.at.hand)      mood "dusk"
 //   o (all optional)
 //     t seconds     lamp 0..1 (default 1 in mood lamp, else 0; it flickers by itself)     moon 0..1 (window patches)     shake 0..1 a knock: things hop; give a pulse 1 -> 0 in .2 s     wind 0..1 (.4)
 //     BED      slide 0..1  the sheet slides off his legs down to the floor (.4-1.2 s: slide = (s - .4) / .8)     lock 1
