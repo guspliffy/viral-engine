@@ -80,7 +80,7 @@ export function expression(e) {
   const one = (q) => (q == null ? named("calm") : typeof q === "string" ? named(q) : q.from !== undefined ? blend(one(q.from), one(q.to), q.u ?? 0) : { ...named(q.name ?? "calm"), ...q }); return one(e);
 }
 // skin and coat as they are painted on people: a little warmer and lighter than the plain colour of the mood (head, neck, hands, coat all take these)
-export const tone = () => ({ skin: mix(mix(M.skin, M.skinL, .32), M.blush, .08), skinS: mix(M.skinS, M.blush, .22), skinL: M.skinL, coat: mix(M.coat, M.knit, .25), coatS: mix(M.coatS, M.knitS, .22), coatL: mix(M.coatL, M.knit, .2) });
+export const tone = () => ({ skin: mix(mix(M.skin, M.skinL, .32), M.blush, .08), skinS: mix(M.skinS, M.blush, .22), skinL: M.skinL, coat: mix(M.coat, M.knit, .36), coatS: mix(M.coatS, M.knitS, .32), coatL: mix(M.coatL, M.knit, .2) });
 const colours = () => ({ f: tone().skin, s: tone().skinS, l: M.skinL, line: mix(M.skinS, INK, .5), hair: M.hair, hairS: M.hairS, hairL: M.hairL, hairD: mix(M.hairS, INK, .6), brow: mix(M.hairS, INK, .35), white: mix(M.white, E.glint, .8), whiteS: mix(M.skinS, M.white, .5), iris: mix(M.iris, M.hairL, .12), irisL: mix(M.hairL, M.skin, .1), lip: M.lip, blush: mix(M.blush, M.scarfL, .35) });
 
 function head(o, G) {
