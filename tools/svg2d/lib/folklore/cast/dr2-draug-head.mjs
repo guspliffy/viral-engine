@@ -30,7 +30,7 @@ export const tube = (pts, wf) => {   // outline of a limb: wf(u, i) = half width
   const N = pts.length, L = [], R = []; for (let i = 0; i < N; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, w = wf(i / (N - 1), i); L.push([pts[i][0] + dy / l * w, pts[i][1] - dx / l * w]); R.push([pts[i][0] - dy / l * w, pts[i][1] + dx / l * w]); } return { L, R };
 };
 // every string that leaves these files goes through here: round joins once for all, paths written relative (half the weight, the same picture)
-export const wrap = (svg, big) => svg ? `<g stroke-linecap="round" stroke-linejoin="round">${slim(svg, big ? 1 : 10)}</g>` : "";   // big = drawn so large that whole px are fine enough
+export const wrap = (svg, big) => svg ? `<g stroke-linecap="round" stroke-linejoin="round">${slim(svg, big ? 1 : 2)}</g>` : "";   // big = drawn so large that whole px are fine enough
 const num = (v) => { let q = String(v / 10); if (q.startsWith("0.")) q = q.slice(1); else if (q.startsWith("-0.")) q = "-" + q.slice(2); return q; };
 export const slim = (svg, pr = 10) => svg.replace(/ d="(M[^"a-y]*)"/g, (m, d) => {
   let out = "", x = 0, y = 0, sx = 0, sy = 0, last = ""; for (const g of d.matchAll(/([MLQCZ])([^MLQCZ]*)/g)) { const c = g[1]; if (c === "Z") { out += "z"; x = sx; y = sy; last = "z"; continue; } const v = (g[2].match(/-?\d*\.?\d+/g) ?? []).map((q) => Math.round(q * pr) * 10 / pr), st = c === "Q" ? 4 : c === "C" ? 6 : 2;
@@ -113,8 +113,8 @@ export function mussel(c, A, B, q, o = {}) {
 const EX = .455, EY = .53, EZ = .43, CZ = -.07;
 const LEAVES = (() => {
   const L = [], h = (i, s) => hash(i * 7.31 + s * 13.7);
-  for (let i = 0; i < 13; i++) { const lon = 60 + (240 / 12) * i; L.push({ lon: lon + (h(i, 1) - .5) * 12, th: 5 + 18 * h(i, 2), len: .92 + .95 * h(i, 3) ** 1.3, w: .15 + .13 * h(i, 4), seed: i + 1, lod: i % 2 ? 1 : 2, fan: .04 + .22 * h(i, 30) ** 2, mus: i % 4 === 1, dr: (h(i, 14) - .5) * .5 }); }
-  for (let i = 0; i < 8; i++) { const lon = -49 + 14 * i; L.push({ lon: lon + (h(i, 5) - .5) * 6, th: 4 + 15 * h(i, 6), len: [1.32, .98, 1.62, 1.12, 1.45, .92, 1.7, 1.1][i], w: .16 + .13 * h(i, 8), seed: 40 + i, cur: true, lod: i % 2 ? 1 : 2, fan: .05 + .12 * h(i, 31), mus: i % 3 === 1, bl: i === 4, dr: (h(i, 15) - .5) * .4 }); }
+  for (let i = 0; i < 13; i++) { const lon = 60 + (240 / 12) * i; L.push({ lon: lon + (h(i, 1) - .5) * 12, th: 5 + 18 * h(i, 2), len: .92 + .95 * h(i, 3) ** 1.3, w: .18 + .13 * h(i, 4), seed: i + 1, lod: i % 2 ? 1 : 2, fan: .04 + .22 * h(i, 30) ** 2, mus: i % 4 === 1, dr: (h(i, 14) - .5) * .5 }); }
+  for (let i = 0; i < 8; i++) { const lon = -49 + 14 * i; L.push({ lon: lon + (h(i, 5) - .5) * 6, th: 4 + 15 * h(i, 6), len: [1.32, .98, 1.62, 1.12, 1.45, .92, 1.7, 1.1][i], w: .2 + .13 * h(i, 8), seed: 40 + i, cur: true, lod: i % 2 ? 1 : 2, fan: .05 + .12 * h(i, 31), mus: i % 3 === 1, bl: i === 4, dr: (h(i, 15) - .5) * .4 }); }
   for (const [lon, th, len, w, sd, fan, mus] of [[172, 14, 1.5, .24, 150, 0, 1], [191, 6, 1.08, .2, 151, .05, 0], [204, 17, 1.72, .17, 152, .1, 0], [158, 10, .96, .19, 153, .12, 1]]) L.push({ lon, th, len, w, seed: sd, lod: sd % 2 ? 1 : 2, dr: (h(sd, 14) - .5) * .5, fan, mus });
   for (const [lon, th, len, w, sd, dr, mus] of [[-5, 16, 1.2, .25, 160, .5, 1], [9, 10, 1.52, .19, 161, -.4, 0], [-22, 20, 1.02, .2, 163, .2, 1]]) L.push({ lon, th, len, w, seed: sd, cur: true, lod: sd % 2 ? 1 : 2, dr, fan: 0, mus });
   for (let i = 0; i < 7; i++) { const lon = i * 51.4 + 11; L.push({ lon, th: 3 + 10 * h(i, 9), len: 1.25 + .6 * h(i, 10), w: .022 + .014 * h(i, 11), seed: 70 + i, cur: lon < 54 || lon > 306, lod: 1, str: true, dr: (h(i, 16) - .5) * .8 }); }
@@ -156,7 +156,7 @@ export function kelpLeaf(S, w, o) {
   if (o.str) return s + line(soft(mid.slice(1), false), hi, lw * .5, .8);
   const side = o.side ?? 1, X = side > 0 ? R : L; s += fill(soft([...mid.slice(1), ...X.slice(1).reverse()]), dk, .92);
   if (o.stalk) { s += line(soft((side > 0 ? L : R).map((p, i) => l2(p, mid[i], .4)).slice(1), false), hi, lw * .8, .9); let r = ""; for (let i = 3; i < N - 1; i += 3) r += "M" + P(L[i]) + "Q" + P(add(mid[i], [ex * .5, ey * .5])) + " " + P(R[i]); return s + line(r, E.ink, lw * .4, .7); }
-  if (lod < 2) { s += line(soft(mid.slice(0, N), false), mix(hi, base, .2), lw * .62);
+  if (lod < 2) { if (lift > .34 || seed % 2) s += line(soft(mid.slice(0, N), false), mix(hi, base, lift > .5 ? .2 : .5), lw * .62);
     if (lod < 1) { let r = "", g = ""; for (let i = 2; i < N; i++) { const j = hash(seed * 11 + i); if (j > .62) r += "M" + P(l2(mid[i], L[i], .18)) + "Q" + P(l2(mid[Math.min(N, i + 1)], L[i], .5)) + " " + P(l2(mid[i], L[i], .85)); if (j < .4) r += "M" + P(l2(mid[i], R[i], .2)) + "Q" + P(l2(mid[Math.min(N, i + 1)], R[i], .5)) + " " + P(l2(mid[i], R[i], .8));
         if (hash(seed * 5 + i * 3) > .9 && i < N - 3 && i > 3) { const q = side > 0 ? L : R; g += soft([0, 1, 2, 3].map((j) => l2(q[i + j], mid[i + j], .3 + .1 * Math.sin(j))), false); i += 2; } }
       s += line(r, dk === base ? E.ink : mix(dk, E.ink, .3), lw * .42, .85) + line(g, mix(C("rimDL"), C("kelpL"), .5), lw * .85, .7);
@@ -183,15 +183,15 @@ export function draugHead(o = {}) {
   const gid = DR.uid("g"), hid = DR.uid("h"); let back = "", front = "", light = "", lit = 0; const sparks = [], twSh = [];
   const facing = R.f([0, 0, 1])[2];
   // ---- leaves
-  const N = lod === 2 ? 8 : lod === 1 ? 14 : 19, all = [];
+  const N = lod === 2 ? 8 : lod === 1 ? 13 : k < 330 ? 14 : 17, all = [];
   for (const l0 of LEAVES) { if (lod === 2 && l0.lod === 1 && !l0.stalk || lod === 1 && (l0.str && l0.seed % 2 || !l0.cur && l0.seed < 20 && l0.seed % 4 === 3)) continue; if (lod === 2 && (l0.str || l0.stalk || l0.beard && l0.seed % 3 || l0.brow && l0.seed % 2)) continue; const l = { ...l0, lon: l0.lon + (hash(l0.seed + seed * 31) - .5) * 9, len: l0.len * lerp(.88, 1.14, hash(l0.seed * 3 + seed * 17)) }; const a = Math.abs(l.lon), sg = l.lon < 0 ? -1 : 1, e = part * part * (3 - 2 * part);
     l.lon2 = l.cur ? sg * lerp(a, Math.max(a, 57 + a * .45), clamp(e * 1.15 - .0025 * a * (1 - e))) : l.lon; if (l.stalk && l.cur) l.len *= lerp(1, .8, e);
-    const pts = drape(l, R, { ...o, t, len: (o.hang ?? 1) }, N).map((p) => [x + p[0] * k, y + p[1] * k, p[2], p[3], p[4]]), z = (pts[Math.floor(N * .45)][2] + pts[Math.floor(N * .7)][2]) / 2 + (l.str ? .03 : 0) + (l.stalk ? .05 : 0) + (l.brow ? .12 : 0); all.push({ l, pts, z }); }
+    const pts = drape(l, R, { ...o, t, len: (o.hang ?? 1) }, N).map((p) => [x + p[0] * k, y + p[1] * k, p[2], p[3], p[4]]), z = (pts[Math.floor(N * .45)][2] + pts[Math.floor(N * .7)][2]) / 2 + (l.str ? .03 : 0) + (l.stalk ? .05 : 0) + (l.brow ? .12 : 0); if (z < -.1 && Math.abs(facing) > .5 && [.5, .75, 1].every((v) => Math.abs(pts[Math.round(N * v)][0] - x) < .27 * k)) continue; all.push({ l, pts, z }); }
   all.sort((a, b) => a.z - b.z);
   let xl = 0, xr = 0; all.forEach((a, i) => { if (a.l.stalk || a.l.str || a.l.beard || a.l.brow || a.z < -.25) return; const q = a.pts[Math.floor(N * .6)][0]; if (!xl || q < xl[0]) xl = [q, i]; if (!xr || q > xr[0]) xr = [q, i]; }); if (xl) all[xl[1]].rim = -1; if (xr) all[xr[1]].rim = 1;
   const one = ({ l, pts, z, rim }) => { const ex = (pts[N][0] - x) / k; return ((q) => l.mus && lod < 2 && z > -.2 ? q + tuft(l, pts) : q)(kelpLeaf(pts, l.w * (lod === 2 ? 1.6 : lod === 1 && !l.str && !l.stalk ? 1.3 : 1), { C, seed: l.seed + seed * 100, k, lw, lod: z < -.12 && lod < 2 ? (Math.abs(ex) < .3 && part > .5 && facing > .6 ? 2 : 1) : lod, lift: clamp(.42 + z * .9 + .62 * (hash(l.seed * 9) - .5)), side: ex > 0 ? 1 : -1, str: l.str, stalk: l.stalk, bl: l.bl && lod < 2, rim: rim ?? 0 })); };
   // small shut mussels that have grown on the leaves
-  const tuft = (l, pts) => { let q = ""; for (const [u, n] of [[.34, 2], [.62, 3]]) { const i = Math.round(u * N), p = pts[i], g = dirOf(pts[i - 1], pts[Math.min(N, i + 1)]); for (let j = 0; j < n; j++) { const r = k * (.034 + .02 * hash(l.seed + j)), a = g + (hash(l.seed * 3 + j + i) - .5) * 100, c = [p[0] + (j - (n - 1) / 2) * k * .042, p[1] + (hash(l.seed + j * 5) - .5) * k * .06], A = pol([0, 0], a, r), B = pol([0, 0], a + 90, r * .56); q += mussel(c, A, B, 0, { C, tone: hash(j + l.seed), w: lw * .6, lod: 1 }).svg; } } return q; };
+  const tuft = (l, pts) => { let q = ""; for (const [u, n] of [[.36, 1], [.62, 2]]) { const i = Math.round(u * N), p = pts[i], g = dirOf(pts[i - 1], pts[Math.min(N, i + 1)]); for (let j = 0; j < n; j++) { const r = k * (.034 + .02 * hash(l.seed + j)), a = g + (hash(l.seed * 3 + j + i) - .5) * 100, c = [p[0] + (j - (n - 1) / 2) * k * .042, p[1] + (hash(l.seed + j * 5) - .5) * k * .06], A = pol([0, 0], a, r), B = pol([0, 0], a + 90, r * .56); q += mussel(c, A, B, 0, { C, tone: hash(j + l.seed), w: lw * .6, lod: 1 }).svg; } } return q; };
   const knot = rootKnot(R, X, k, C, lw, lod);
   // ---- the dark inside
   const core = []; for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * Math.PI, s = Math.sin(a), c = Math.cos(a); core.push([x + c * k * .44 + R.f([0, 0, CZ])[0] * k, y + (s > 0 ? s * .47 : s * .5) * k + R.f([0, 0, CZ])[1] * k]); }
