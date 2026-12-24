@@ -23,6 +23,7 @@
 //   hoodTip({ u, p })     24: the tip of the hood slides up to p
 //   down({ view, come, shake })   25 "DOWN", 28 "TEAR": upside down from above. come 0..1 brings her in; shake -1..1 slow head shake (Math.sin(t * 2) * .8). blade: false = without arm and sickle. neckAt, handle: [x, y], r: his neck, her grip, size of the sickle, when he stands elsewhere
 //   back()                26, 27B: white back and hood from behind, left edge
+//   beside()              14A: { body, head }: her hood at the left edge from the side, the torn edge toward him
 //   turn({ u })           29B: the body is still, the head turns 0..180 degrees; linear u over 2 s or more. dir 1 = over the right shoulder
 //   above({ s })          3: s 9 -> 1, straight from above, scale about ABOVE.centre. It draws the boy as his hat (hat: false = without)
 //   reflection({ near, ripple })   12A: in the black water
@@ -153,6 +154,12 @@ export function down(o = {}) {
 export function back(o = {}) {
   const sw = swayOf(o, 100), k = o.k ?? 300, x = (o.x ?? 0) + sw * 4, S = [70 + x, 800], bl = [40 + x, 1230], Bd = body({ S, k, sw, belt: bl, hem: [20 + x, 2240], wS: 0.5, wB: 0.42, wH: 0.9, hats: o.hats ?? [0, 1], folds: 20, tilt: 6 }), F = face({ x: 212 + x + sw * 8, y: o.y ?? 560, k, yaw: o.yaw ?? 152, roll: (o.roll ?? 20) + sw * 1.6, wind: sw, only: "hood", dark: o.dark ?? 1 });
   const N = B.neck({ pts: [[52 + x, 850], [66 + x, 690], [130 + x, 590], F.at.neck], w: [0.5 * k, 0.4 * k, 0.32 * k, 0.28 * k], k, n: 8, seed: 3, wind: sw }); return out({ back: Bd.skirt + Bd.chest + Bd.belt + Bd.mantle + N.svg + B.cowl(N.tube, k, { wind: sw }) + F.svg, at: F.at });
+}
+// BESIDE (14A): at the left edge, from behind and from the side: the bowed hood with its point up, the torn black edge of the opening toward him (screen right), her shoulder and robe under it
+export function beside(o = {}) {
+  const sw = o.wind ?? swayOf(o, 100), k = o.k ?? 305, x = (o.x ?? 74) + sw * 5, y = o.y ?? 660, Bd = body({ S: [-120, 960], k: k * 1.15, sw, belt: [-150, 1500], hem: [-150, 2300], wS: 0.5, wB: 0.42, wH: 0.8, hats: [], folds: 18, tilt: 10 }), F = face({ x, y, k, yaw: 76, roll: (o.roll ?? 43) + sw * 1.4, wind: sw, only: "hood", dark: 1 });
+  const N = B.neck({ pts: [[-150, 1010], [-130, 830], [-80, 690], F.at.neck], w: [0.5 * k, 0.42 * k, 0.36 * k, 0.32 * k], k, n: 9, seed: 3, wind: sw }); const R = roots([[0.56, 0.1, 0.3, 78], [0.3, 0.42, 0.24, 96], [0.1, 0.64, 0.28, 84]].map(([a, b, l, g]) => ({ at: [x + a * k, y + b * k], ang: g - sw * 8, len: l * k, w: 0.02 * k, n: 4 })), { sway: sw, seed: 12, lw: LW(k) * 0.5 });
+  return { body: Bd.skirt + Bd.chest + Bd.mantle, head: N.svg + R + F.svg, at: F.at };
 }
 // TURN (29B): her body stands still from the front; only the head turns, u 0..1 = 0..180 degrees, and the linen of the neck is wrung like straw
 export function turn(o = {}) {
