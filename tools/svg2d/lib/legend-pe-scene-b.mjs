@@ -45,8 +45,8 @@ export const VIEW = {
   },
   // rake [x, y] = the middle of its beam on the wall
   shadow({ t = 0, flat = 0, fire = 0.35, rake = V.SHADOW.rakeShadow.from, tilt = 330, girl = {}, cam }) {
-    const R = HO.room("SHADOW", { t, flat, fire }), [x, y] = rake, r = TL.rake({ foot: [x, y + 440], top: [x + tilt, y - 520] }, { view: "shadow", down: true, w: V.SHADOW.rakeShadow.w }), id = PE.uid("sw"), g = PG.girl("cheekFloor", { t, view: "SHADOW", light: 1, ...girl });
-    return shot({ cam }, R.back + `<clipPath id="${id}"><rect x="-60" y="-60" width="1200" height="1060"/></clipPath><g clip-path="url(#${id})"><g transform="${R.at.flick}">${r.svg}</g></g>` + R.glow + R.mid + g.all + R.front + R.light);
+    const R = HO.room("SHADOW", { t, flat, fire }), [x, y] = rake, r = TL.rake({ foot: [x, y + 440], top: [x + tilt, y - 520] }, { view: "shadow", down: true, w: V.SHADOW.rakeShadow.w, a: 0.96, col: E.vig }), r2 = TL.rake({ foot: [x + 9, y + 432], top: [x + tilt + 9, y - 528] }, { view: "shadow", down: true, w: V.SHADOW.rakeShadow.w * 1.02, a: 0.6, col: M.wallL }), id = PE.uid("sw"), g = PG.girl("cheekFloor", { t, view: "SHADOW", light: 1, ...girl });
+    return shot({ cam }, R.back + `<clipPath id="${id}"><rect x="-60" y="-60" width="1200" height="1060"/></clipPath><g clip-path="url(#${id})"><g transform="${R.at.flick}">${r2.svg}${r.svg}</g></g>` + R.glow + R.mid + g.all + R.front + R.light);
   },
   away({ t = 0, u = 0.4, close = 0, ash = 1, head = {}, cam }) {
     const S = WI.place("AWAY", { t, ash }), h = BO.body("walk3", { t, u, close, cycles: 2 }, head);
@@ -129,7 +129,7 @@ const DRAW = {
   },
   15(s, x) {
     const q = V.SHADOW.rakeShadow, n = at(x, "L12", 3), a = keys(s, [[0, 0.06], [1.12, 1], [L15(x) - 0.1, 0.1, 1.24]]), lift = bell(s, 1.0, 1.36), p = mv(q.from, q.to, a);   // pulled over them, a hand up, pulled back over them
-    return VIEW.shadow({ t: s, flat: ease(s, n - 0.05, n + 0.55), fire: lerp(0.36, 0.2, ease(s, 0.4, 2.4)), rake: [p[0], p[1] - 46 * lift + 26 * ease(s, n, n + 0.5)], tilt: lerp(330, 250, a), girl: { tear: ease(s, 0.5, 2.5), look: [-0.7, -0.15 - 0.1 * ease(s, 1.2, 1.5)], blink: bell(s, 2.02, 2.24) }, cam: push(s / L15(x), 0.045, [430, 1250]) });
+    return VIEW.shadow({ t: s, flat: ease(s, n - 0.05, n + 0.55), fire: lerp(0.36, 0.2, ease(s, 0.4, 2.4)), rake: [p[0], p[1] - 74 - 40 * lift + 84 * ease(s, n, n + 0.5)], tilt: lerp(330, 250, a), girl: { tear: ease(s, 0.5, 2.5), look: [-0.7, -0.15 - 0.1 * ease(s, 1.2, 1.5)], blink: bell(s, 2.02, 2.24) }, cam: push(s / L15(x), 0.045, [430, 1250]) });
   },
   16(s, x) { const L = x.t1 - x.t0; return VIEW.away({ t: s, u: lerp(0.04, 1, s / L), close: bell(s, 0.45, 1.2) + bell(s, 1.4, 2.15), cam: [lerp(1.04, 1.08, s / L), [600, 1200], [lerp(16, -26, s / L), 0]] }); },
   17(s, x) { const L = x.t1 - x.t0; return VIEW.dawn({ t: s, u: ease(s, 0.08, 0.95), wait: ease(s, 1.42, 2.0), talk: x.talk("L14", x.t0 + s), girl: { blink: bell(s, 1.36, 1.6) }, cam: push(s / L, 0.04, [430, 1000]) }); },
