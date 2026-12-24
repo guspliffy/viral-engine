@@ -294,7 +294,7 @@ export function thrown({ u, from: [hx, hy], to, k = 260, t = 0, rim = E.rim }) {
 export function inDoor(o) {
   const { door: [x0, y0, x1, y1], x, y, k, reach } = o, bk = o.bk ?? k * .82, cxd = (x0 + x1) / 2, nk = [x + k * .14, y + k * .66], hip = [cxd - k * .05, nk[1] + bk * 1.42], fy = y1 - 8, lk = clamp((fy - hip[1]) / (bk * 2.75), .5, 1);
   const c = clown({ yaw: -4, pitch: 12, roll: 11, ...o, bk, farArm: null, body: { neck: nk, hip, hump: .22, turn: -.1, w: 1.15, ...(o.body ?? {}) },
-    L: { from: [x - k * .4, y + k * .92], at: [x0 + k * .34, y0 + k * .34], k: .78, ang: -84, pose: "hold", bend: -1, hk: 1.2, ...(o.L ?? {}) }, R: reach ? { at: reach.at, ang: 100, pose: "reach", bend: 1, hk: 1.15, ...reach } : { ...(o.R ?? {}) },
+    L: { from: [x - k * .4, y + k * .92], at: [x0 + k * .42, y0 + k * .3], k: .78, ang: -90, pose: "fist", bend: -1, hk: 1.3, ...(o.L ?? {}) }, R: reach ? { at: reach.at, ang: 100, pose: "reach", bend: 1, hk: 1.15, ...reach } : { ...(o.R ?? {}) },
     legs: { L: { at: [cxd - k * .62, fy], dir: -1, bend: -1, front: .55, k: lk }, R: { at: [cxd + k * .62, fy], dir: 1, bend: 1, front: .55, k: lk }, ...(o.legs ?? {}) } });
   const id = uid("d");
   return { ...c, behind: `<clipPath id="${id}"><path d="M${x0} ${y0 - 4}H${x1}V${y1 + 60}H${x0}Z"/></clipPath><g clip-path="url(#${id})">${c.cape + c.legs + c.body + c.armL + (reach ? "" : c.armR) + c.collar + (reach ? c.armR : "") + c.head + c.hood}</g>`, front: c.handL + (reach ? c.handR : ""), handBehind: reach ? "" : c.handR };

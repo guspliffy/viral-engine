@@ -102,7 +102,7 @@ SHOT[5] = (t, x) => {
 const climb = (n) => { const i = Math.floor(n), q = n - i; return i + 0.12 * seg(q, 0, 0.3) + 0.88 * seg(q, 0.38, 0.86); };           // the foot feels, finds, then the weight
 function upF({ t, n = 0, wall = 0, z = 1, jerk = 0, near = 0 }) {
   const R = CH.house("STAIRSUP", { t, tv: 1, wall }), at = P("STAIRSUP", "jess"), c = climb(n), bob = Math.sin(Math.PI * clamp((n % 1 - 0.38) / 0.48));
-  const j = PP.person("jess", { x: at.x + 6 * hz(c, 0.5), y: at.y - 14 * bob + 26 * near, k: at.k * lerp(0.9, 1.04, near), t, yaw: 176, headYaw: -150 + 34 * jerk, pitch: 14 - 8 * jerk, roll: 3 * hz(c, 0.5), lean: 2 * hz(c, 0.5), bow: -4, pose: "stairs", dir: "up", backwards: true, step: 0.05 + c / 2, light: { from: [330, 800], col: E.tv, a: 0.3 }, rim: E.tv,
+  const j = PP.person("jess", { x: at.x + 6 * hz(c, 0.5), y: at.y - 26 * bob - 70 * (1 - near) + 26 * near, k: at.k * lerp(0.76, 1.06, near), t, yaw: 176, headYaw: -150 + 34 * jerk, pitch: 14 - 8 * jerk, roll: 4 * hz(c, 0.5), lean: 4 * hz(c, 0.5), bow: -4, pose: "stairs", dir: "up", backwards: true, step: 0.05 + c / 2, light: { from: [330, 800], col: E.tv, a: 0.3 }, rim: E.tv,
     hands: { R: { at: [1150 + 14 * near + 16 * (c - n), 1205 - 10 * bob], z: -0.35, pose: "grip", aim: [0.6, 0.35, -0.4] } } });
   return push(z, [420, 800], R.back + inside(R.at.doorClip, CC.sideTiny({ x: 398, y: 742, k: 58, t })) + R.mid + j.svg + R.front + R.light);
 }
@@ -157,7 +157,7 @@ SHOT[9] = (t, x) => {
 // 10: he pushes, behind her the door fills up
 SHOT[10] = (t, x) => {
   const s = x.s, sq = x.squeaks.map((q) => q - x.t0), R = RM.room("DOORBACK", { t, lamp: 1 }), m1 = w(x, "L10", "Move!"), m2 = w(x, "L10", "can't"), shove = (a) => tk(s, [[a - 0.12, 0], [a + 0.1, 1], [a + 0.24, 0.85], [a + 0.6, 0.12]]), pu = Math.max(shove(m1), shove(m2 + 0.05), 0.6 * shove(w(x, "L10", "door!")));
-  const u = s < sq[0] ? 0.55 * rush(s, sq[0] - 0.42, sq[0]) : 0.55 + 0.45 * rush(s, (sq[1] ?? x.d) - 0.5, sq[1] ?? x.d), arm = 0.8 * clamp((s - x.d + 0.62) / 0.62) ** 1.3, c = CC.doorBack({ u, arm, t, L: { at: [lerp(395, 377, arm / 0.8), lerp(1290, 942, arm / 0.8)], ang: lerp(95, 68, arm / 0.8), pose: "reach", bend: -1, hk: 1.2 } }), late = snap(s, x.d - 0.27, x.d - 0.12);
+  const u = s < sq[0] ? 0.55 * rush(s, sq[0] - 0.42, sq[0]) : 0.55 + 0.45 * rush(s, (sq[1] ?? x.d) - 0.5, sq[1] ?? x.d), arm = 0.8 * clamp((s - x.d + 0.62) / 0.62) ** 1.3, c = CC.doorBack({ u, arm, t, L: { at: [lerp(405, 330, arm / 0.8), lerp(835, 800, arm / 0.8)], ang: lerp(84, 104, arm / 0.8), pose: "reach", bend: 1, k: 0.56, hk: 2 } }), late = snap(s, x.d - 0.27, x.d - 0.12);
   const jx = 700 + 30 * pu, j = PP.person("jess", { ...P("DOORBACK", "jess"), x: jx, t, yaw: -28, headYaw: lerp(-40, -26, late), pitch: 10 - 6 * late, lean: 3 + 7 * pu, roll: 4 * pu, pose: "kneel", expr: { from: "puzzled", to: "stare", u: late }, look: mixV([-0.6, 0.6], [0.95, -0.1], late), blink: late > 0 ? 0 : undefined, light: { from: [1080, 1150], col: E.lampPool, a: 0.3 } });
   const tx = 300 + 22 * pu, b = PP.person("toby", { ...P("DOORBACK", "toby"), x: tx, y: 1210 + 8 * pu, t, yaw: 104, headYaw: 112 + 5 * hz(s, 1.1), lean: 6 + 8 * pu, roll: 4 * pu, pose: "bed", expr: "push", talk: x.talk("L10", t), light: { from: [1080, 1150], col: E.lampPool, a: 0.3 }, hands: { L: { at: [552 + 34 * pu, 1440], z: 0.5, pose: "push", palm: "away", aim: [0.7, -0.6, 0] }, R: { at: [632 + 34 * pu, 1385], z: 0.0, pose: "push", palm: "away", aim: [0.8, -0.5, 0] } } });
   const bed = CC.bedBlanket({ x0: -80, x1: 1160, y: 1640, to: 2060, spread: 60, sag: 10, t });
@@ -170,7 +170,7 @@ const REACH = { at: [650, 1330], ang: 92, pose: "pinch", hk: 1.35 };            
 const pulled = (t, tug = 0) => { const a = 5 * tug * hz(t, 9.5), b = 4 * tug * hz(t, 12.3, 1); return CC.C.blanketPiece({ corners: [[596 + a * 0.3, 1606], [716 + a * 0.3, 1598 + b * 0.4], [1330 + a, 2120 + b], [-250 + a, 2120 - b]], sag: -18, waves: 3, amp: 0.02, k: 330, t: 0.2 + tug * hz(t, 6) * 0.2, nu: 4, nv: 3, rim: null }).svg; };
 function roomF({ t, lamp = 1, hall, he = {}, sheet = null, blanket = null, over = "", mid = "", frame, cam = [1, 540, 960] }) {
   const R = RM.room("ROOMDOOR", { t, lamp, ...(frame ? { frame } : {}) }), c = he ? CC.roomDoor({ t, ...he }) : null, sh = sheet ? CC.sheet({ t, ...sheet }) : null;
-  return camera(cam, R.back + (c ? c.behind : "") + (sh ? sh.svg : "") + (R.mid || "") + R.front + (blanket ?? "") + (c ? c.front : "") + mid + over + R.light);
+  return camera(cam, R.back + (c ? c.behind + (c.handBehind ?? "") : "") + (sh ? sh.svg : "") + (R.mid || "") + R.front + (blanket ?? "") + (c ? c.front : "") + mid + over + R.light);
 }
 const lampOut = (t, a, on = 1) => 1 - (1 - RM.flicker(t, a)) * on;
 // 11: up along the blankets of the other children
@@ -193,20 +193,19 @@ SHOT[13] = (t, x) => {
   const u = clamp(f / 0.55) ** 0.9, on = f >= 0.55, a = f - 0.55, swing = on ? Math.exp(-a * 7) * (1 - Math.exp(-a * 22)) : 0, tuck = seg(f, 0.3, 0.52), lift = seg(f, -0.1, 0.24), rest = seg(f, 0.5, 1.0);
   const from = [330, 1500], hl = mixV(mixV([150, 1560], [215, 1020], lift), [70, 1690], rest), hr = mixV(mixV([450, 1560], [470, 985], lift), [420, 1700], rest);
   const j = PP.person("jess", { ...P("ROOMDOOR", "jess"), x: 250, y: 1450 + 40 * rest, t, yaw: 160, headYaw: 152, pitch: -10, legs: false, light: LAMP(1080, 1500, 0.35), hands: { L: { at: hl, z: 0.7, pose: "grip", aim: [0.1, -1, 0.3] }, R: { at: hr, z: 0.7, pose: "grip", aim: [0.3, -1, 0.3] } } });
-  return roomF({ t, lamp: lampOut(t, 0.25, 1 - seg(f, 0.4, 0.7)), he: on ? null : tuck > 0 ? { x: lerp(500, 535, tuck), roll: lerp(11, 2, tuck), L: { at: mixV([292, 552], [470, 1130], tuck), k: lerp(0.78, 0.62, tuck), ang: lerp(-84, 90, tuck), pose: tuck > 0.3 ? "hang" : "hold" }, R: { at: mixV([770, 1330], [600, 1200], tuck), k: lerp(1, 0.75, tuck) } } : {}, sheet: on ? { s: 0, sway: 0.05 + 0.35 * swing, tilt: 14 * swing * hz(a, 2.2) } : null, frame: f > 0.5 ? "back" : undefined, over: (on ? "" : CC.throwOver({ u, from, t }).svg) + j.svg, cam: [lerp(1, 1.03, f / L), 540, 950] });
+  return roomF({ t, lamp: lampOut(t, 0.25, 1 - seg(f, 0.4, 0.7)), he: on ? null : tuck > 0 ? { x: lerp(500, 535, tuck), roll: lerp(11, 2, tuck), L: { at: mixV([319, 539], [470, 1130], tuck), k: lerp(0.78, 0.62, tuck), ang: lerp(-90, 90, tuck), pose: tuck > 0.3 ? "hang" : "fist" }, R: { at: mixV([770, 1330], [600, 1200], tuck), k: lerp(1, 0.75, tuck) } } : {}, sheet: on ? { s: 0, sway: 0.05 + 0.35 * swing, tilt: 14 * swing * hz(a, 2.2) } : null, frame: f > 0.5 ? "back" : undefined, over: (on ? "" : CC.throwOver({ u, from, t }).svg) + j.svg, cam: [lerp(1, 1.03, f / L), 540, 950] });
 };
 // 14: the rule
 SHOT[14] = (t, x) => {
-  const s = x.s, R = RM.room("KIDWALL", { t, lamp: 1 }), no = w(x, "L14", "No!"), him = w(x, "L14", "HIM!"), door = seg(s, x.d - 0.36, x.d - 0.2), shake = s > no ? Math.exp(-(s - no) * 3.2) * hz(s - no, 3.1) : 0, pt = tk(s, [[him - 0.16, 0], [him + 0.1, 1]]), nod = pulse(s, him, 0.3);
-  const j = PP.person("toby", { ...P("KIDWALL", "toby"), y: 950 + 10 * nod, t, yaw: 6, headYaw: lerp(-12 + 24 * shake, 12, door), roll: -3 + 5 * shake, pitch: -3 + 6 * nod, blink: 0, expr: { from: "watch", to: "horror", u: seg(s, 0, 0.12) }, look: mixV([-0.55, -0.5], [0.6, 0], door), talk: x.talk("L14", t), shake: 0.2, pose: "bed", light: { from: [1080, 900], col: E.lampPool, a: 0.4 },
-    hands: { L: { at: mixV([330, 2090], [690, 1500], pt), z: 1.05, pose: "point", palm: "down", aim: [0.95, -0.22, 0.25], swing: 40 } } });
+  const s = x.s, R = RM.room("KIDWALL", { t, lamp: 1 }), no = w(x, "L14", "No!"), him = w(x, "L14", "HIM!"), door = seg(s, x.d - 0.36, x.d - 0.2), shake = s > no ? Math.exp(-(s - no) * 3.2) * hz(s - no, 3.1) : 0, nod = pulse(s, him, 0.3);
+  const j = PP.person("toby", { ...P("KIDWALL", "toby"), y: 950 + 10 * nod, t, yaw: 6, headYaw: lerp(-12 + 24 * shake, 12, door), roll: -3 + 5 * shake, pitch: -3 + 6 * nod, blink: 0, expr: { from: "watch", to: "horror", u: seg(s, 0, 0.12) }, look: mixV([-0.55, -0.5], [0.6, 0], door), talk: x.talk("L14", t), shake: 0.2, pose: "bed", light: { from: [1080, 900], col: E.lampPool, a: 0.4 } });
   return push(lerp(1.0, 1.06, s / x.d), [540, 930], R.back + R.mid + j.svg + R.front + R.light);
 };
 // 15: the blanket takes a step
 SHOT[15] = (t, x) => {
   const s = x.s, sq = x.squeaks.map((q) => q - x.t0), len = 0.42, st = (i) => (sq[i] === undefined ? 0 : clamp((s - sq[i] + len) / len) ** 1.5), S = (st(0) + st(1)) / 2, last = sq[1] ?? x.d, kick = sq.reduce((a, q) => a + pulse(s, q, 0.35) * hz(s - q, 2.6, 1.4), 0);
   const arm = tk(s, [[0.9, 0], [2.1, 0.86], [x.d, 1]]), tilt = 14 * seg(s, last + 0.12, last + 0.62), suck = 0.5 - 0.5 * Math.cos((s - 0.2) / 1.1 * 6.2832);
-  return roomF({ t, lamp: lampOut(t, 0.4), he: null, frame: "back", sheet: { s: S, ph: st(0) + st(1), arm, tilt: tilt + 3 * kick, lift: [{ s: 1, u: arm, at: [lerp(790, 1010, arm), lerp(1250, 985, arm)] }], suck: 0.12 + 0.88 * suck * seg(s, 0.2, 0.8), sway: 0.05 + 0.1 * Math.abs(kick) }, cam: [lerp(1, 1.05, s / x.d), 540, lerp(960, 930, s / x.d)] });
+  return roomF({ t, lamp: lampOut(t, 0.4), he: null, frame: "back", sheet: { s: S, ph: st(0) + st(1), arm, tilt: tilt + 3 * kick, lift: [{ s: 1, u: arm, at: [lerp(790, 1010, arm), lerp(1250, 985, arm)] }], suck: 0.12 + 0.88 * suck * seg(s, 0.2, 0.8), sway: 0.05 + 0.1 * Math.abs(kick) }, cam: [1 + 0.05 * s / x.d + 0.2 * S, 540, lerp(960, 890, S)] });
 };
 // 16: she tears it off. He is a const from the first frame he is seen
 SHOT[16] = (t, x) => {
@@ -228,8 +227,8 @@ SHOT[18] = (t, x) => {
     const R = CH.house("FOOT", { t }), u = f < slip ? tk(f, [[0.25, 0.04], [0.8, 0.4], [1.05, 0.26], [1.5, 0.45], [1.72, 0.3], [slip - 0.12, 0.5]]) : 0.5 + 0.5 * rush(f, slip, slip + 0.15), k = pulse(f, slip + 0.13, 0.35);
     return push(lerp(1, 1.07, f / L) + 0.03 * k, [460, 1080], R.back + R.mid + PP.sockFoot({ x: V.FOOT.step[0], y: V.FOOT.step[1], k: 420, u, t }).svg + R.front + R.light + lift(0.055), 0, 14 * k * hz(f, 7));
   }
-  const at = P("STAIRSDOWN", "jess18"), R = CH.house("STAIRSDOWN", { t, lamp: [430, 760, 640, 1] }), c = CC.top({ ...P("STAIRSDOWN", "clown18"), t }), sw = Math.exp(-f * 6) * Math.cos(f * 15), g = [180, 846];
-  const j = PP.carry({ view: "side", jess: { ...at, x: at.x + 50 + 14 * sw, y: at.y + 90 + 24 * sw, headYaw: -100, pitch: -14, roll: -4 + 6 * sw, bow: 12 + 7 * sw, lean: -8, blink: 0, expr: { from: "terror", to: "stare", u: seg(f, 0.3, 0.8) }, look: [-0.5, -0.8], hands: { L: { at: g, z: 0.3, pose: "fist", aim: [-0.9, -0.3, 0.1] } } }, toby: { x: at.x + 198 + 20 * sw, y: at.y + 165 + 28 * sw, k: 185, head: "down", expr: "hide" }, t, rim: E.tv });
+  const at = P("STAIRSDOWN", "jess18"), R = CH.house("STAIRSDOWN", { t, lamp: [430, 760, 640, 1] }), c = CC.top({ ...P("STAIRSDOWN", "clown18"), tall: true, t: 0 }), sw = Math.exp(-f * 6) * Math.cos(f * 15), g = [180, 846];
+  const j = PP.carry({ view: "behind", jess: { ...at, x: at.x - 10 + 14 * sw, y: at.y + 130 + 24 * sw, pitch: -10, roll: -4 + 6 * sw, bow: 4 + 7 * sw, lean: -5, hands: { L: { at: g, z: 0.3, pose: "fist", aim: [-0.9, -0.3, 0.1] } } }, toby: { x: at.x + 150 + 20 * sw, y: at.y + 170 + 28 * sw, k: 185, head: "down", expr: "hide" }, t, rim: E.tv });
   return push(lerp(1.04, 1.08, f / L), [540, 800], R.back + c.svg + R.mid + R.front + j.svg + R.light + lift(0.055), 0, 12 * sw);
 };
 

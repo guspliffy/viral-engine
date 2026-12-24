@@ -106,7 +106,7 @@ export const FRAME = {
     return push(s, R.back + R.mid + l.svg + R.light);
   },
   chair(s) {
-    const R = HM.home("ARMCHAIR", { t: s.t, curtain: 0, aside: s.aside, prints: 1, split: true }), v = V.ARMCHAIR, e = lerp(466, 205, s.aside), c = s.aside > 0 ? clipTo(`M${f1(e)} -200H${f1(466 + 300 * ease(s.aside / 0.55))}V2100H${f1(lerp(e, 30, seg(s.aside, 0.35, 1)))}V1444H${f1(e)}Z`, CC.corner({ t: 0 }).svg) : "";   // seen only beside the cloth that hangs before him
+    const R = HM.home("ARMCHAIR", { t: s.t, curtain: 0, aside: s.aside, prints: 1 - s.aside, split: true }), v = V.ARMCHAIR, e = lerp(466, 205, s.aside), c = s.aside > 0 ? clipTo(`M${f1(e)} -200H${f1(466 + 300 * ease(s.aside / 0.55))}V2100H${f1(lerp(e, 30, seg(s.aside, 0.35, 1)))}V1444H${f1(e)}Z`, CC.corner({ t: 0 }).svg) : "";   // seen only beside the cloth that hangs before him
     const l = miss("33", PP.lap({ jess: { ...P("ARMCHAIR", "jess", s.jess), seat: v.chair.seat }, toby: { ...P("ARMCHAIR", "toby"), expr: "asleep" }, t: s.t, light: WARM }));
     return push(s, R.back + c + R.curt + R.mid + l.svg + R.front + R.light);
   },
@@ -135,9 +135,9 @@ const threadNeedle = (g, o, t) => CR.needleProp({ x: g[0] + 20, y: g[1] - 6, len
 const needleLine = (g, ang, len) => { const a = ang * Math.PI / 180, l = len * 0.72, e = [g[0] - Math.cos(a) * l * 0.28, g[1] - Math.sin(a) * l * 0.28]; return (u) => [e[0] + Math.cos(a) * l * u, e[1] + Math.sin(a) * l * u]; };
 const bead = (at, u) => { if (u == null || u <= 0 || u >= 1) return ""; const [x, y] = at(lerp(0.42, 1, u)), r = 13 * Math.sin(Math.PI * u) + 4; return pth(`M${f1(x - r * 2.2)} ${f1(y)}Q${f1(x)} ${f1(y)} ${f1(x)} ${f1(y - r * 2.2)}Q${f1(x)} ${f1(y)} ${f1(x + r * 2.2)} ${f1(y)}Q${f1(x)} ${f1(y)} ${f1(x)} ${f1(y + r * 2.2)}Q${f1(x)} ${f1(y)} ${f1(x - r * 2.2)} ${f1(y)}Z`, E.glint); };
 
-// 22: both arms wide, a hand on each wall in turn; the right glove (screen left) carries the needle, point toward her
+// 22: both arms reach down toward her in turn; the right glove (screen left) carries the needle, point toward her
 function arms22(u, ph) { const e = u * u * (1.6 - 0.6 * u), a = V.STAIRSDOWN.people.clown20, b = V.STAIRSDOWN.people.clown22, k = lerp(a[2], b[2], e), x = lerp(a[0], b[0], e), y = lerp(a[1], b[1], e), w = Math.sin(ph * Math.PI);
-  return { L: { at: [x - k * (1.5 + 0.12 * w), y + k * (0.25 + 0.4 * w)], ang: -20, pose: "pinch", bend: -1, needleAng: 62, needleLen: 0.8 }, R: { at: [x + k * (1.62 - 0.12 * w), y + k * (0.2 - 0.38 * w)], ang: -50, pose: "reach", bend: 1 } }; }
+  return { L: { at: [x - k * (1.3 + 0.2 * w), y + k * (1.45 + 0.42 * w)], ang: 104, pose: "pinch", bend: -1, needleAng: 62, needleLen: 0.8 }, R: { at: [x + k * (1.42 - 0.2 * w), y + k * (1.35 - 0.42 * w)], ang: 74, pose: "reach", bend: 1 } }; }
 
 // ================================================================ STATES
 export function stateOf(n, t, x) {
@@ -180,7 +180,7 @@ export function stateOf(n, t, x) {
         jess: { expr: "puzzled", talk: x.talk("L23", t), look: tk(t, [[x.t0, [0.95, 0.1]], [x.t0 + 0.25, [0.95, 0.1]], [w, [0.45, 0.95]], [w + 0.5, [0.45, 0.95]], [w + 0.7, [0.9, 0]]]), headYaw: 14, pitch: tk(t, [[x.t0 + 0.2, 3], [w, 12], [w + 0.5, 12], [w + 0.75, 3]]), hands: { R: { pose: "phoneFront", at: [640, 1420], h: 290, ang: -8 } } }, toby: { expr: "watch", look: [0.7, -0.6] },
         poff: { dx: 640 * go, dy: -90 * ease(lin(q, 0.1, 0.8)) }, police: { yaw: lerp(-48, 30, seg(q, 0.3, 0.8)), headYaw: lerp(-46, 34, seg(q, 0.25, 0.7)), pitch: lerp(14, 4, seg(q, 0.1, 0.6)), bow: lerp(12, 0, seg(q, 0.1, 0.7)), lean: lerp(-8, 0, seg(q, 0.1, 0.7)), expr: "puzzled", look: [-0.6, 0.75], hands: { L: { at: [745 + 640 * go, 1300 - 40 * seg(q, 0, 0.5)], z: 0.9, pose: "rest", palm: "down", aim: [-1, -0.12, 0.1] }, R: { at: [950 + 640 * go, 1500 - 60 * go], z: 0.6, pose: "grip", aim: [-0.8, 0.4, 0.2], cap: true } } } }; }
       const out = lin(q, 0, 0.95), dr = lin(t, x.f0, x.f1);
-      return { f: "wide", ...b, door: lerp(0.8, 0.12, seg(q, 0.7, 1.15)), edge: 820 + 200 * seg(q, 0.62, 0.95), phone: true, police: q > 0.96 ? null : { x: lerp(872, 912, out), y: lerp(600, 508, out), k: lerp(110, 54, out), yaw: 172, step: q * 1.15 }, dx: 50 * ease(dr), z: 1.05, at: [540, 960],
+      return { f: "wide", ...b, door: lerp(0.8, 0.12, seg(q, 0.7, 1.15)), edge: 820 + 200 * seg(q, 0.62, 0.95), phone: true, police: q > 0.96 ? null : { x: lerp(872, 912, out), y: lerp(600, 508, out), k: lerp(110, 54, out), yaw: 172, step: q * 1.15 }, dx: 30 * ease(dr), z: lerp(1.05, 1.34, ease(lin(q, 0.55, x.f1 - x.f0 + 0.3))), at: [330, 1010],
         jess: { expr: "puzzled", talk: x.talk("L23", t), look: tk(q, [[0.3, [0.7, 0]], [0.8, [0.3, 0.9]]]), pitch: tk(q, [[0.3, 2], [0.8, 11]]), headYaw: tk(q, [[0.3, 20], [0.8, 8]]), hands: { R: { pose: "phoneFront", at: [662, 1335], h: 135, ang: -8 } } }, toby: { expr: "watch", look: [0.7, -0.8] } };
     }
     case 30: {
@@ -189,7 +189,7 @@ export function stateOf(n, t, x) {
     }
     case 31: {
       const ey = x.word("L26", "eyes."), nw = x.word("L26", "looking"), a = ey ?? x.t0 + 0.5, h = seg(t, a - 0.12, a + 0.4), back = seg(t, a + 0.5, a + 0.95), sl = seg(t, a + 0.45, a + 1.05), up = seg(t, nw - 0.08, nw + 0.4);
-      return { f: "lids", ...b, hand: [-45 - 66 * back, lerp(-66, 62, h) + 218 * back], z: 1 + 0.03 * lin(s, 0, x.d), at: [500, 950],
+      return { f: "lids", ...b, hand: [-45 - 66 * back, lerp(-66, 62, h) + 218 * back], z: 1.2 + 0.04 * lin(s, 0, x.d), at: [540, 860],
         jess: { expr: ex(t, [[x.t0, "tears"], [a - 0.35, "tender", 0.4], [nw, "stare", 0.4]]), tear: 0.4 + 0.6 * seg(s, 0.3, 1.8), talk: x.talk("L26", t), headYaw: lerp(26, 4, up), pitch: lerp(14, -3, up), look: mixV([0.6, 0.8], [0.1, -0.1], up) },
         toby: { expr: ex(t, [[x.t0, "tired"], [a + 0.35, "asleep", 0.4]]), lids: Math.max(0.35, clamp(0.35 + 0.8 * h)), dy: 10 * sl, roll: lerp(8, 15, sl), pitch: 6 * sl } };
     }

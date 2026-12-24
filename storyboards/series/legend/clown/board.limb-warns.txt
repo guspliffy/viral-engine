@@ -1,0 +1,11 @@
+# Every finding looked at large by the director, 24 Dec 2026, after the fix pass (shots 6, 11, 13, 14, 15, 17, 18, 22, 28, 31, 33 changed).
+intended * ARM_RATIO * forearm or upper arm points toward or away from us (phone at the ear, arms round a neck, hands in a lap, arms from behind): real 3D arms, shorter on the screen
+intended * WRIST_BEND * the grip round a phone, a neck, a chain or in a lap: the simple hand turns with what it holds
+intended * FOOT_UP * feet outside the picture, a walking step, or seated legs
+intended * ARM_SHORT toby.* his arms lie round her neck: the far part is behind her
+intended S07 *_POP jess.* she runs across the whole picture in .9 s
+intended S16 *_POP jess.R she tears the blanket up in .2 s
+intended S23 *_POP jess.R her thumb stabs the red button
+intended S24 *_POP * they come in at a run
+intended S26 *_POP * they run at the camera
+intended S22 LEG_POP jess.L stepping down, legs below the picture

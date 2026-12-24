@@ -5,7 +5,7 @@
 // The board does CL.resetIds(), CL.mood(...), draw, CL.grade / vignette / grain, captions. Framing BLACK of shot 33 = black, drawn here, no scene called.
 import { readFileSync, existsSync } from "node:fs";
 import * as CL from "../../../../tools/svg2d/lib/legend-cl-look.mjs";
-import { align, phrases, captionSvg } from "../../../../tools/svg2d/lib/captions.mjs";
+import { align, phrases, captionSvg, capGroups } from "../../../../tools/svg2d/lib/captions.mjs";
 
 export const W = 1080, H = 1920, FPS = 30;
 // The farm has no Inter: without this the captions fall back to a serif face and the page gets a black line on top.
@@ -17,14 +17,14 @@ const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
-const capText = (text) => { const ws = text.split(/\s+/), tot = text.length, k = Math.ceil(tot / 36); if (k < 2) return text; const out = [[]]; let acc = 0; for (const w of ws) { if (out.length < k && acc + w.length / 2 > tot * out.length / k) out.push([]); out[out.length - 1].push(w); acc += w.length + 1; } return out.map((a) => a.join(" ")).join("|"); };
+const BREAKS = { L02: "Jess...|we don't have a clown.", L03: "She turned around.|He wasn't in the corner|anymore.", L04: "He only moves|when nobody looks at him.", L05: "Toby keeps dreaming|about a clown...|Get him out!|I'm calling the police!", L06: "So she climbed the stairs|backwards,|and never took her eyes|off him.", L09: "He came to my birthday.|He waits until|I fall asleep.", L10: "Move!|I can't see the door!", L14: "No!|We can't see HIM!", L16: "She pulled it off his face.|And he stopped.", L17: "Close your eyes.|I'm looking.", L18: "But with a child in her arms,|she couldn't walk|down backwards.", L22: "The house is empty, miss.|But what is that|in your collar?", L23: "But my phone was dead.|Why did he stop?", L24: "Because I was looking.|Like every night.", L26: "Close your eyes.|I'm looking now." };
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
 for (const [id, who, text] of rows) {
   const tl = TIM.lines[id]; if (!tl) continue;
   const at = tl.at, words = align(text.split(/\s+/), tl.words.map((q) => [q[0], q[1] - at, q[2] - at]));
   const ln = { id, who, text, at, dur: tl.dur, voEnd: tl.voEnd, words, abs: tl.words.map((q) => [q[0], q[1], q[2]]) };
-  ln.phrases = phrases(words, text, capText(text));
+  ln.phrases = phrases(words, text, BREAKS[id] ?? capGroups(text));
   for (let i = 1; i < ln.phrases.length; i++) { const pv = ln.phrases[i - 1], lw = pv.ws[pv.ws.length - 1]; ln.phrases[i].at = Math.max(ln.phrases[i].at, Math.min(ln.phrases[i].at + 0.55, lw[1] + 0.35)); }
   ln.end = tl.voEnd;
   LINE[id] = ln;
