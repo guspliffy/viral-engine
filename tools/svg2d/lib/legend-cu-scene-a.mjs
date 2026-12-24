@@ -177,12 +177,12 @@ function s9(t, x) {
 const K10 = (x) => { const q = w8(x); return { left: q.w("L12", 3), so: q.w("L12", 4), straight: q.w("L12", 8), it: q.w("L12", 10), end: x.d }; };
 const R10 = (x, s) => { const k = K10(x), a = Math.max(0, s - k.so), T = k.end - k.so, v = 2130 / (T - 0.35); return a < 0.7 ? v * a * a / 1.4 : v * (a - 0.35); };   // he runs: px from where he stood
 function s10(t, x) {
-  const s = x.s, k = K10(x), run = R10(x, s), wx = 330 + run, camX = clamp(tk(s, [[0, 0], [k.so, 0]]) + Math.max(0, wx + 330 * seg(s, k.so, k.so + 0.9) + 190 * seg(s, k.straight - 0.45, k.straight + 0.3) - 700), 0, 1520), P = seg(s, k.straight + 0.52, k.it + 0.16);
+  const s = x.s, k = K10(x), run = R10(x, s), wx = 330 + run, camX = clamp(tk(s, [[0, 0], [k.so, 0]]) + Math.max(0, wx + 330 * seg(s, k.so, k.so + 0.9) + 190 * seg(s, k.straight - 0.45, k.straight + 0.3) - 700), 0, 1520), P = ease(lin(s, k.straight + 0.2, k.it + 0.3)) * 0.35 + lin(s, k.straight + 0.2, k.it + 0.3) * 0.65;
   const turn = seg(s, k.so - 0.12, k.so + 0.22), look = seg(s, k.left - 0.5, k.left + 0.1), dir = lerp(lerp(150, 182, look), 360, turn), sx = wx - camX, R0 = [2120 - camX, 985];
-  const g = R0[0] < 1500 ? it("top", { x: 0, y: 0, dir: 1, k: 0.95, t, phase: P * 0.999 }) : null, m = PP.topMan({ x: sx, y: 985, k: 95, dir, step: run / (95 * 3.3) + 0.06 * look, t, lamp: 1 }), lit = [sx + 40 * Math.cos(dir * D2R), 985];
-  const R = F.forest("ABOVE", { t, camX, lamp: { at: lit, r: 460, a: 1 }, ...(g ? { fire: { at: [R0[0] + 130 * P, R0[1] - 130 * P], r: 640, a: 1 } } : {}) });
+  const g = R0[0] < 1500 ? it("top", { x: 0, y: 0, dir: 1, k: 0.95, t, phase: P * 1.999 }) : null, m = PP.topMan({ x: sx, y: 985, k: 112, dir, step: run / (112 * 3.3) + 0.06 * look, t, lamp: 1 }), lit = [sx + 40 * Math.cos(dir * D2R), 985];
+  const R = F.forest("ABOVE", { t, camX, lamp: { at: lit, r: 460, a: 1 }, ...(g ? { fire: { at: [R0[0] + 60 * P, R0[1] - 60 * P], r: 640, a: 1 } } : {}) });
   const T = trail("it", [[-1, 0], [9.05, 0]], { cam: R.at.cam, t }), jog = run > 0 ? 5 * hz(run / 310, 2) : 0;
-  return push(1.1, [540, 975], R.back + R.ground + T.svg + T.smoke + (g ? `<g transform="translate(${r1(R0[0] + 46 * P)} ${r1(R0[1] - 46 * P)}) rotate(${r1(lerp(-18, -52, seg(s, k.straight - 0.1, k.straight + 0.5)))})">${g.svg}</g>` : "") + m.svg + halo(lit, 300, 0.4) + R.front + R.light, 0, jog);
+  return push(1.1, [540, 975], R.back + R.ground + T.svg + T.smoke + (g ? `<g transform="translate(${r1(R0[0] + 46 * P)} ${r1(R0[1] - 90 * P)}) rotate(${r1(lerp(-18, -42, seg(s, k.straight - 0.1, k.straight + 0.4)))})">${g.svg}</g>` : "") + m.svg + halo(lit, 300, 0.4) + R.front + R.light, 0, jog);
 }
 
 // ================================================================ 11, 12A
@@ -282,7 +282,7 @@ const HITS = {
   5: (x) => { const k = K5(x); return [[k.bang, "bang"], [k.bird, "bird-fall"], [k.land, "thump"], [k.land + 0.75, "laugh"]]; },
   7: (x) => { const k = K7(x); return [...k.bang.map((b) => [b, "bang"]), ...k.land.map((b) => [b, "thump"]), [(k.bang[5] ?? 3) + 0.35, "yawn"]]; },
   9: (x) => { const k = K9(x); return [...k.frogs.map((f, i) => [f, "frog-stop-" + "LMR"[i]]), ...k.sees.map((f, i) => [f + 0.12, "glow-" + (i + 1)]), ...falls(0.2, k.steps, (p) => (p >= k.steps - 1e-6 ? k.stop - 0.08 : (p - 0.2) / k.rate), "step"), [k.stop, "still"], [k.whistle, "whistle"], [k.whistle + 0.16, "head-up"]]; },
-  10: (x) => { const k = K10(x), L = [[k.so, "turn"]]; for (let s = k.so, n = 0; s < x.d; s += 1 / 120) { const q = Math.floor(R10(x, s) / (95 * 1.65)); if (q > n) { n = q; L.push([s, "run"]); } } return [...L, [k.straight + 0.52, "it-step"], [k.it + 0.16, "it-heel"]]; },
+  10: (x) => { const k = K10(x), L = [[k.so, "turn"]]; for (let s = k.so, n = 0; s < x.d; s += 1 / 120) { const q = Math.floor(R10(x, s) / (112 * 1.65)); if (q > n) { n = q; L.push([s, "run"]); } } return [...L, [k.straight + 0.2, "it-step"], [(k.straight + k.it) / 2 + 0.25, "it-heel"], [k.it + 0.3, "it-gone"]]; },
   11: (x) => { const k = K11(x); return [[0, "stop"], [0.35, "kneel"], [k.ones, "lantern-swing"], [k.ones + 0.3, "print-flare"], [k.safe, "breath-out"], [k.duck, "duck"], [k.there, "there"], [k.wide, "eyes-wide"]]; },
   12: (x) => { const [b, c] = F12(x); return [[0.02, "whip"], [b, "reveal"], [b + (c - b) * K12.land, "hand-land"], [c, "face"], [c + 0.28, "jaw"]]; },
   13: (x) => { const k = K13(x); return [[0.05, "lantern-off"], [k.fall * 0.9, "body-land"], [k.lampLand, "lantern-land"], [0.95, "lantern-roll"], [k.bang, "bang"], [k.bang + 0.14, "breath"], [k.bang + 0.74, "breath"]]; },
