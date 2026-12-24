@@ -5,3 +5,4 @@ intended S34 ARM_POP thing.L the boot comes down on the floor while the back unr
 intended S34 ARM_POP thing.R the second arm snaps up beside the body, later it stabs at the lock
 intended S34 ARM_RATIO thing.L logged from first elbow to second elbow to wrist: planks of different length by design
 intended S34 LEG_POP thing.L its own folded leg shoots out from under the coat behind the table
+intended S34 ARM_RATIO thing.R logged from first elbow to second elbow to wrist: planks of different length by design; looked at in 21 steps of the move (D1, new way down beside the head to the key)
