@@ -272,7 +272,7 @@ function head(o, who) {
     f += rimOn(skD) + seaOn(skD) + `</g>`;
     for (const [key, side] of eyes) {
       const e = K(key), vis = key === "eyeN" ? 1 - sm(108, 122, a) : 1 - sm(46, 56, a); eyeAt[key] = Pf(e);
-      if (vis > .02) { const z = eye(e, side, C, X, { Pf, k, blink, look: [((o.look?.[0] ?? 0) * s) + X.lx, (o.look?.[1] ?? 0) + X.ly], s, mom: gran }); if (key === "eyeN" && a < 95 || a < 16) un += z; else fe += z; }
+      if (vis > .02) { const z = eye(e, side, C, X, { Pf, k, blink, look: [Math.max(-.95, Math.min(.95, ((o.look?.[0] ?? 0) * s) + X.lx)), Math.max(-.95, Math.min(.95, (o.look?.[1] ?? 0) + X.ly))], s, mom: gran }); if (key === "eyeN" && a < 95 || a < 16) un += z; else fe += z; }
     }
     const np = K("nose"); at.nose = Pf([np[2][0], np[2][1] - .02]); const mk = K("mouth"); if (puff > 0) mk[0] += .012 * chew * .3;
     fe += nose(np, Pf, k, a, yaw, C, false) + mouth(mk, X, talk, Pf, k, lw, C, false, s, liv);
