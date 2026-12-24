@@ -56,6 +56,8 @@ const SLICES = ["s1", "s2"], DRAW = {};
 for (const sl of SLICES) { if (!existsSync(`${DIR}/${sl}.mjs`)) continue; const m = await import(`./${sl}.mjs`); for (const s of m.shots) DRAW[s.shot] = s.draw; }
 const SH = Object.fromEntries(TIM.shots.map((s) => [s.shot, s]));
 const ALL = TIM.shots.map((s, i) => ({ id: "S" + (String(s.shot).length < 2 || /^\d\D/.test(s.shot) ? "0" : "") + s.shot, n: s.shot, at: s.t0, end: i === TIM.shots.length - 1 ? TIM.end : s.t1 }));
+// shots that cut inside themselves: 23 jumps on (50, 55, 58 s)
+export const CUTS = [T["23"] + 0.7333, T["23"] + 1.4666];
 export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
 function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.end + 1e-9) s = q; return s ?? ALL[ALL.length - 1]; }
 const BLACK_AT = [].concat(TIM.cues.black)[0];
