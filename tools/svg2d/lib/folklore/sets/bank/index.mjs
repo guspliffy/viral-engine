@@ -23,6 +23,7 @@ import { SETS as DULLAHAN } from "./dullahan.mjs";
 import { SETS as TWOMOUTHS } from "./two-mouths.mjs";
 import { SETS as TMOUT } from "./two-mouths-out.mjs";
 import { SETS as JIANGSHI } from "./jiangshi.mjs";
+import { SETS as DRAUGYARD } from "./draug-yard.mjs";
 import { SETS as DRAUGSHORE } from "./draug-shore.mjs";
 import { SETS as DRAUGHOME } from "./draug-home.mjs";
 
