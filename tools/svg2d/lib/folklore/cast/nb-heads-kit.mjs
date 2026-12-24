@@ -59,17 +59,17 @@ export function makeHead(Dn) {
     const sk = Dn.skin.map((n) => M[n]), skin = sk[0], skinL = sk[1], skinS = sk[2]; c.sk = sk;
     // ---------- the skin: a finished smooth face
     const shift = (dx, dy) => `transform="translate(${R1(dx * k * sg)} ${R1(dy * k)})"`; let ear = ""; const eN = earAt(c, -1), eF = earAt(c, 1);
-    const inner = `<path d="${faceD}" fill="${mix(skin, skinL, 0.25)}" ${shift(0.055, -0.035)}/>` + (k > 130 ? `<path d="${faceD}" fill="${mix(skin, skinL, 0.75)}" ${shift(0.055 + 0.17 * cy, -0.12)} opacity=".55"/>` : "") + (Dn.extra?.skin?.(c) ?? "") + (o.under ? underLight(c, sk) : "");
+    const inner = `<path d="${faceD}" fill="${mix(skin, skinL, 0.25)}" ${shift(0.055, -0.035)}/>` + (k > 130 && !Dn.noGlow ? `<path d="${faceD}" fill="${mix(skin, skinL, 0.75)}" ${shift(0.055 + 0.17 * cy, -0.12)} opacity=".55"/>` : "") + (Dn.extra?.skin?.(c) ?? "") + (o.under ? underLight(c, sk) : "");
     let front = shapeP(faceP, mix(skin, skinS, 0.62), lw, { in: inner }); void ear;
     const earFar = yaw < 14 ? eF : "", nearOver = yaw >= 5 && yaw < 178; const cap = Dn.cap(c), loose = k > 110;
-    front = (cap.under ?? "") + earFar + (nearOver ? "" : eN) + front + cap.front + (nearOver ? eN : "") + (cap.over ?? "");
-    const rim = o.rim ? rimLine(c, cap.arc) : ""; void loose; front += rim;
+    const lower = (cap.under ?? "") + earFar + (nearOver ? "" : eN) + front; let upper = cap.front + (nearOver ? eN : "") + (cap.over ?? "");
+    const rim = o.rim ? rimLine(c, cap.arc) : ""; void loose; upper += rim; front = lower + upper;
     // ---------- the features, one group of their own
     const seen = yaw < 108 && o.face !== "none", feat = seen ? `<g>${features(c, Dn)}</g>` : "";
     const mz = 0.72 + 0.38 * sm(40, 88, yaw), ey = [F(-Dn.eye.x, Dn.eye.y), F(Dn.eye.x, Dn.eye.y)], br = [F(-Dn.eye.x, Dn.eye.y - 0.13), F(Dn.eye.x, Dn.eye.y - 0.13)], [l, rr] = sg > 0 ? [0, 1] : [1, 0];
     const at = { crown: T(K.cz * sy, -0.5), chin: T(P[12][0], P[12][1]), mouth: F(0, Dn.mouth.y, 0, mz), eyeL: ey[l], eyeR: ey[rr], browL: br[l], browR: br[rr], ear: S(-95, 0.02).slice(0, 2), neckTop: T(-0.1 * sy, 0.42), nose: F(0, 0.17, 0.05), nape: S(180, 0.25).slice(0, 2), face: faceP };
     if (!o.quiet) logHead({ owner: o.owner ?? Dn.who, x, y, k, yaw: yw, crown: at.crown, chin: at.chin });
-    return { back: cap.back ?? "", front, feat, at };
+    return { back: cap.back ?? "", front, feat, at, withSkin: (z) => lower + z + upper, faceD };
   };
 }
 const TALK = (v) => { const u = clamp(v ?? 0); return { mo: u < 0.34 ? u / 0.34 * 0.24 : u < 0.67 ? lerp(0.24, 0.62, (u - 0.34) / 0.33) : lerp(0.62, 0.55, (u - 0.67) / 0.33), rd: sm(0.67, 1, u) }; };

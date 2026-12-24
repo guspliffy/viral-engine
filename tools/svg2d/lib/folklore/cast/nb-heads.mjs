@@ -22,7 +22,7 @@ const pt3 = (c, x, v, z) => c.T(x * c.cy + z * c.sy, v, z * c.cy - x * c.sy);
 
 // ================================================================== SHIRO, 30
 const S_LINE = ss([[0, -0.285], [14, -0.31], [34, -0.335], [47, -0.29], [57, -0.15], [66, -0.06], [73, 0.075], [80, 0.05], [84, -0.09], [97, -0.11], [108, 0.0], [120, 0.16], [150, 0.25], [180, 0.265]]);
-export const SHIRO_B0 = { bi: 0.15, bo: 0, bf: 0, by: 0, lid: 0.16, lo: 0.1, er: 1, lx: 0, ly: 0, mo: 0, rd: 0, mw: 1, mc: 0.12, wr: 0, bag: 1, fold: 0.15, wet: 0, tear: 0, press: 0, tremble: 0 };
+export const SHIRO_B0 = { bi: 0.15, bo: 0, bf: 0, by: 0, lid: 0.14, lo: 0.1, er: 1, lx: 0, ly: 0, mo: 0, rd: 0, mw: 1, mc: 0.12, wr: 0, bag: 0, fold: 0, wet: 0, tear: 0, press: 0, tremble: 0 };
 export const SHIRO_EXPR = {
   calm: {}, kind: { mc: 0.5, lid: 0.22, lo: 0.3, bi: 0.2, fold: 0.4 }, tender: { bi: 0.5, mc: 0.4, lid: 0.3, wet: 0.4 },
   frightened: { bi: 0.85, bo: 0.15, by: 0.6, er: 1.42, lid: 0, pu: 0.86, mo: 0.42, mw: 0.95, mc: -0.5, wr: 1, sweat: 0.8 },
@@ -45,7 +45,7 @@ export const SHIRO_EXPR = {
 function shiroCap(c) {
   const { k, lw, T, S, lag, small, tiny, t } = c, H = capShape(c, S_LINE, 0.022), hair = M.hair, kn = pt3(c, 0, -0.49, -0.36), away = c.yaw > 100; let s = "";
   const ends = [[12, -0.31], [30, -0.335], [46, -0.3], [58, -0.15], [66, -0.05], [84, -0.09], [100, -0.1], [118, 0.13], [140, 0.22], [165, 0.25]], L = []; if (!tiny) for (const [a, v] of small ? ends.filter((_, i) => i % 2) : ends) for (const g of [-1, 1]) L.push([g * a, v, strand(c, g * a, v + 0.012, 180 * g, -0.455)]);
-  let inn = ""; L.forEach(([a, v, P], i) => { if (P.length < 3) return; inn += stroke(P, lw * (i % 3 ? 0.55 : 0.9), i % 3 === 1 ? mix(M.hair, M.sheen, 0.45) : M.hairS); if (!small && i % 2 === 0 && P.length > 4) { const m = P.slice(1, 5); inn += stroke(m, 0.03 * k, M.sheen, 0.75) + stroke(m.map((p) => [p[0] + 0.022 * k * (a < 0 ? 1 : -1), p[1] + 0.012 * k]), 0.012 * k, M.sheen, 0.7); } });
+  let inn = ""; L.forEach(([a, v, P], i) => { if (P.length < 3) return; inn += stroke(P, lw * (i % 3 ? 0.55 : 0.9), i % 3 === 1 ? mix(M.hair, M.sheen, 0.45) : M.hairS); if (!small && i % 2 === 0 && P.length > 4) { const m = P.slice(1, 5); inn += i % 4 ? "" : stroke(m, 0.02 * k, M.sheen, 0.55); } });
   // the knot: a loose ball of three turns on a cord, ends stick out
   const kr = 0.128 * k, B = (a, r2, q = 1) => { const g = a * D; return [kn[0] + Math.cos(g) * kr * 1.18 * r2 + lag[0] * 0.06, kn[1] + Math.sin(g) * kr * 0.98 * r2 * q]; };
   const ball = [B(100, 0.98), B(140, 1.02), B(180, 1.03), B(220, 0.96), B(262, 1.04), B(300, 1.0), B(338, 1.05), B(15, 1.0), B(55, 1.03)], bunD = path(ball); let bi = ""; if (!tiny) bi = fillP(path([B(200, 0.85), B(250, 0.9), B(290, 0.8), B(270, 0.5), B(220, 0.45)]), M.sheen, 0.6) + stroke([B(150, 1), B(215, 0.55), B(300, 0.45), B(20, 0.7), B(70, 0.5)], lw * 0.8, M.hairS) + stroke([B(230, 1), B(280, 0.62), B(350, 0.95)], lw * 0.75, M.hairS) + stroke([B(100, 0.9), B(60, 0.55), B(10, 0.3), B(330, 0.1), B(250, 0.2)], lw * 0.7, M.hairS) + stroke([B(170, 0.9), B(140, 0.6), B(95, 0.62)], lw * 0.6, mix(M.hair, M.sheen, 0.4));
@@ -56,8 +56,9 @@ function shiroCap(c) {
     for (const a of [150, 175, -160]) { const q = S(a, 0.25); if (q.f > 0.1) loose += bend([q.slice(0, 2), S(a + 6, 0.33, -0.1).slice(0, 2), S(a + 2, 0.4, -0.12).slice(0, 2)], lw * 0.8, a); } }
   return { under: away ? "" : bun + tie, front: s, over: loose + (away ? tie + bun : ""), arc: H.arc };
 }
-const manWarp = (q) => q;
-export const shiroHead = makeHead({ who: "shiro", skin: ["skin", "skinL", "skinS"], warp: manWarp, cap: shiroCap, B0: SHIRO_B0, EXPR: SHIRO_EXPR, eye: { x: 0.155, y: 0.02, w: 0.172, h: 0.088, iris: 0.037, tilt: 0.014 }, brow: { up: 0.098, w: 0.034, arch: 0.012, end: 0.006 }, nose: { w: 0.05, y: 0.195 }, mouth: { y: 0.325, w: 0.2, lipH: 0.018, lip: 0.3 }, bag: 1,
+const S_JAW = { 5: 0.99, 6: 0.98, 7: 0.965, 8: 0.95, 9: 0.93, 10: 0.915, 11: 0.92, 13: 0.92, 14: 0.93, 15: 0.985 };      // a younger, leaner jaw
+const manWarp = ([u, v], i, yaw) => { const m = yaw < 100 ? lerp(0, 0.17, clamp(yaw / 88)) : 0.17, f = 1 - (1 - (S_JAW[i] ?? 1)) * (i > 12 || yaw < 50 ? 1 : 0.3); return [m + (u - m) * f, v]; };
+export const shiroHead = makeHead({ who: "shiro", skin: ["skin", "skinL", "skinS"], warp: manWarp, cap: shiroCap, B0: SHIRO_B0, EXPR: SHIRO_EXPR, eye: { x: 0.155, y: 0.02, w: 0.172, h: 0.088, iris: 0.037, tilt: 0.014 }, brow: { up: 0.1, w: 0.041, arch: 0.012, end: 0.004 }, nose: { w: 0.043, y: 0.2 }, mouth: { y: 0.325, w: 0.2, lipH: 0.018, lip: 0.3 }, bag: 0,
   extra: { skin: (c) => cheekHatch(c) } });
 function cheekHatch(c) { if (c.k < 170 || c.yaw > 110) return ""; const { F, lw, sk } = c, col = mix(sk[2], E.ink, 0.15); let s = ""; for (let i = 0; i < 4; i++) s += stroke([F(-0.262 + i * 0.026, 0.135 + i * 0.006), F(-0.284 + i * 0.026, 0.185 + i * 0.008)], lw * 0.5, col, 0.85); for (let i = 0; i < 3; i++) s += stroke([F(-0.3 + i * 0.018, 0.29 + i * 0.03), F(-0.262 + i * 0.02, 0.33 + i * 0.03)], lw * 0.55, col, 0.8); return s; }
 
@@ -71,8 +72,8 @@ export const WIFE_EXPR = { soft: { mc: 0.3, bi: 0.3, lid: 0.18 }, smile: { mc: 0
 const H_LINE = ss([[0, -0.385], [10, -0.375], [26, -0.3], [44, -0.17], [58, -0.02], [68, 0.12], [76, 0.1], [84, -0.06], [96, -0.08], [108, 0.06], [122, 0.22], [180, 0.3]]);
 function parting(c, H, line, to, fill = 0) {   // hair combed from the middle parting to both sides
   const { k, lw, small, tiny, S } = c; if (tiny) return ""; let s = ""; const N = small ? 4 : 8; void H; void fill;
-  for (const g of [-1, 1]) for (let i = 0; i < N; i++) { const u = (i + 0.5) / N, a1 = lerp(24, 150, u), P = strand(c, g * (i < 2 ? 3 : 0) + (i > N * 0.5 ? 180 : 0), lerp(-0.4, -0.485, Math.min(1, u * 2)), g * a1, to(a1), 7); if (P.length > 2) s += stroke(P, lw * (i % 2 ? 0.55 : 0.85), i % 3 === 1 ? mix(M.hair, M.sheen, 0.5) : M.hairS) + (small || i % 2 || P.length < 5 ? "" : stroke(P.slice(1, 5), 0.034 * k, M.sheen, 0.8) + stroke(P.slice(2, 6).map((p) => [p[0] + g * 0.018 * k, p[1] + 0.014 * k]), 0.013 * k, M.sheen, 0.75)); }
-  const p = [-0.375, -0.43, -0.475].map((v) => S(0, v, 0.02)).filter((q) => q.f > 0).map((q) => q.slice(0, 2)); return s + (p.length > 1 && c.yaw < 90 ? stroke(p, lw * 1.1, mix(M.wskinS, M.hair, 0.35)) : ""); }
+  for (const g of [-1, 1]) for (let i = 0; i < N; i++) { const u = (i + 0.5) / N, a1 = lerp(24, 150, u), P = strand(c, g * (i < 2 ? 3 : 0) + (i > N * 0.5 ? 180 : 0), lerp(-0.4, -0.485, Math.min(1, u * 2)), g * a1, to(a1), 7); if (P.length > 2) s += stroke(P, lw * (i % 2 ? 0.55 : 0.85), i % 3 === 1 ? mix(M.hair, M.sheen, 0.5) : M.hairS) + (small || i % 2 || P.length < 5 ? "" : stroke(P.slice(1, 5), 0.02 * k, M.sheen, 0.6)); }
+  const p = [-0.375, -0.43, -0.475].map((v) => S(0, v, 0.02)).filter((q) => q.f > 0).map((q) => q.slice(0, 2)); return s + (p.length > 1 && c.yaw < 90 ? stroke(p, lw * 0.7, mix(M.wskinS, M.hair, 0.45)) : ""); }
 const wifeCap = (c) => {
   const { k, lw, small, tiny } = c, H = capShape(c, W_LINE, 0.045, { edge: 0.05 }), kn = pt3(c, 0, -0.36, -0.52), away = c.yaw > 92, rx = 0.2 * k, ry = 0.17 * k, B = (a, r) => [kn[0] + Math.cos(a * D) * rx * r, kn[1] + Math.sin(a * D) * ry * r];
   const bi = tiny ? "" : fillP(path([B(200, 0.86), B(245, 0.9), B(290, 0.8), B(275, 0.6), B(225, 0.62)]), M.sheen, 0.75) + stroke([B(140, 1), B(205, 0.62), B(290, 0.55), B(10, 0.7), B(60, 0.95)], lw * 0.7, M.hairS) + stroke([B(170, 0.5), B(240, 0.3), B(320, 0.3), B(30, 0.45)], lw * 0.6, M.hairS); let bun = shapeP([0, 40, 80, 120, 160, 200, 240, 280, 320].map((a) => B(a, 1)), M.hair, lw, { in: bi });
@@ -81,9 +82,9 @@ const wifeCap = (c) => {
 const W_LINE = ss([[0, -0.37], [10, -0.355], [28, -0.29], [46, -0.2], [58, -0.06], [66, 0.07], [73, 0.09], [80, -0.02], [100, -0.05], [112, 0.06], [130, 0.18], [180, 0.24]]);
 const blushOf = (c) => (c.k < 130 || c.yaw > 100 ? "" : [-1, 1].map((g) => (g > 0 && c.yaw > 55 ? "" : fillP(path(blob(...c.F(g * 0.2, 0.17), 0.06 * c.k, 0.03 * c.k, 5 + g, 0.12)), M.blush, 0.28))).join(""));
 export const wifeHead = makeHead({ ...WOMAN, who: "wife", cap: wifeCap, B0: WIFE_B0, EXPR: WIFE_EXPR, extra: { skin: blushOf } });
-const haru0 = makeHead({ ...WOMAN, who: "haru", cap: (c) => { const H = capShape(c, H_LINE, 0.075, { edge: 0.06 }); return hairLong(c, H, H.P.length ? shapeP(H.P, M.hair, c.lw, { in: parting(c, H, H_LINE, (a) => H_LINE(a) - 0.01) }) : ""); }, B0: WIFE_B0, EXPR: WIFE_EXPR, extra: { skin: wetSkin } });
+const haru0 = makeHead({ ...WOMAN, noGlow: true, who: "haru", cap: (c) => { const H = capShape(c, H_LINE, 0.075, { edge: 0.06 }); return hairLong(c, H, H.P.length ? shapeP(H.P, M.hair, c.lw, { in: parting(c, H, H_LINE, (a) => H_LINE(a) - 0.01) }) : ""); }, B0: WIFE_B0, EXPR: WIFE_EXPR, extra: { skin: wetSkin } });
 export function haruHead(o) { const u = clamp(o.real ?? 0), h = haru0({ expr: "soft", ...o, smooth: 1 - u }); return { ...h, feat: u > 0.01 && o.face !== "none" ? `<g opacity="${Math.round(u * 100) / 100}">${h.feat}</g>` : "" }; }
-function wetSkin(c) { if (c.k < 130 || c.yaw > 100) return ""; const { F, k, sk, t, o } = c, w = o.wet ?? 1; let s = fillP(path([F(-0.13, -0.3), F(-0.03, -0.33), F(0.05, -0.28), F(0.0, -0.17), F(-0.1, -0.12), F(-0.17, -0.18)]), mix(sk[1], E.white, 0.5), 0.75); if (w > 0.05) for (const [u, v, l, sp] of [[0.17, -0.26, 0.07, 0.05], [-0.2, -0.05, 0.05, 0.035], [0.24, -0.08, 0.055, 0.045], [-0.1, 0.36, 0.05, 0.03]]) { const y = v + (((t * sp + hash(u * 9)) % 1) * 0.12), a = F(u, y), b = F(u + 0.004, y + l); s += stroke([a, [(a[0] + b[0]) / 2 + 0.004 * k, lerp(a[1], b[1], 0.6)], b], 0.026 * k, mix(sk[2], E.tear, 0.35), 0.9) + stroke([[a[0] - 0.004 * k, a[1]], [b[0] - 0.004 * k, b[1] - 0.006 * k]], 0.013 * k, E.white); } return s; }
+function wetSkin(c) { if (c.k < 130 || c.yaw > 100) return ""; const { F, k, sk, t, o } = c, w = o.wet ?? 1; let s = ""; if (w > 0.05) for (const [u, v, l, sp] of [[0.17, -0.26, 0.07, 0.05], [-0.2, -0.05, 0.05, 0.035], [0.24, -0.08, 0.055, 0.045], [-0.1, 0.36, 0.05, 0.03]]) { const y = v + (((t * sp + hash(u * 9)) % 1) * 0.12), a = F(u, y), b = F(u + 0.004, y + l); s += stroke([a, [(a[0] + b[0]) / 2 + 0.004 * k, lerp(a[1], b[1], 0.6)], b], 0.026 * k, mix(sk[2], E.tear, 0.35), 0.9) + stroke([[a[0] - 0.004 * k, a[1]], [b[0] - 0.004 * k, b[1] - 0.006 * k]], 0.013 * k, E.white); } return s; }
 
 // ================================================================== THE OLD MAN, 70
 export const OLD_EXPR = { warm: {}, kind: { mc: 0.7, bi: 0.6 } };
