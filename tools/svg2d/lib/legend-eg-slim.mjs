@@ -13,7 +13,7 @@ function fuse(S) {
     else out.push(a); i = j + 1; }
   return out;
 }
-export function slim(svg, st = 0.5) {
+export function slim(svg, st = 0.5, pre = "sl") {   // pre: its own id prefix for every slim() inside a frame that is slimmed again
   const R = (v) => Math.round(v / st) * st + 0, seen = new Map();
   let s = svg.replace(/ d="([^"]*)"/g, (m0, d) => {
     let out = "", last = "", cur = "", x = 0, y = 0, X = 0, Y = 0, sx = 0, sy = 0, SX = 0, SY = 0; // x, y true pen, X, Y the pen as it is written
@@ -30,7 +30,7 @@ export function slim(svg, st = 0.5) {
       if (k === "m") { SX = X; SY = Y; } if (k !== cur || k === "m") { out += first ? "M" : k; last = ""; cur = k; } put(o); if (k === "m") cur = first ? "M" : "l"; }
     if (out.length > 80) seen.set(out, (seen.get(out) ?? 0) + 1);
     return ` d="${out}"`; });
-  const ids = new Map(); let k = 0, defs = ""; for (const [d, n] of seen) if (n > 1) { ids.set(d, `sl${k}`); defs += `<path id="sl${k++}" d="${d}"/>`; }
+  const ids = new Map(); let k = 0, defs = ""; for (const [d, n] of seen) if (n > 1) { ids.set(d, `${pre}${k}`); defs += `<path id="${pre}${k++}" d="${d}"/>`; }
   s = s.replace(/<path((?: [\w:-]+="[^"]*")*?) d="([^"]*)"((?: [\w:-]+="[^"]*")*)\/>/g, (m, a, d, b) => (ids.has(d) && !/ id=/.test(a + b) ? `<use href="#${ids.get(d)}"${a}${b}/>` : m));
   return (defs ? `<defs>${defs}</defs>` : "") + s;
 }
