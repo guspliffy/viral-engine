@@ -44,9 +44,9 @@ const moonAt = (x) => x.f0 - x.t0 + 2.5;
 // ------------------------------------------------------------ the framings
 const F = {
   bed(S) {
-    const R = HH.house("BED", { t: S.t, slide: S.slide, lamp: S.lamp }), C = PP.coverMouth({ t: S.t, close: S.close, hold: S.hold, a: S.old, b: S.girl, light: { from: [186, 740], col: E.flameL ?? "#ffb060", a: .5 } }), Z = PP.person("rosaOld", { ...at("BED", "rosaOld"), t: S.t, pose: "chairSleep", yaw: -15, wear: "shawl" });
+    const R = HH.house("BED", { t: S.t, slide: S.slide, lamp: S.lamp }), C = PP.coverMouth({ t: S.t, close: S.close, hold: S.hold, a: S.old, b: S.girl, light: { from: [186, 740], col: E.flameL ?? "#ffb060", a: .5 } }), q = at("BED", "rosaOld"), Z = PP.person("rosaOld", { ...q, x: q.x - 2, y: q.y + 56, t: S.t, pose: "chairSleep", lap: true, yaw: -24, headYaw: -22, roll: -24 + 1.2 * Math.sin(S.t * 1.5), pitch: 13, wear: "shawl", hands: { L: { at: [q.x - 62, q.y + 330], pose: "rest", palm: "down", aim: [-.6, .5, .6], z: .55, swing: 20 }, R: { at: [q.x - 6, q.y + 318], pose: "rest", palm: "down", aim: [-.85, .3, .5], z: .6, swing: 26 } } }), keep = `<clipPath id="sa1"><rect x="300" y="700" width="${(q.x + 22 - 300).toFixed(0)}" height="500"/></clipPath><use href="#sa1l" clip-path="url(#sa1)"/>`;   // the skirt falls in FRONT of the seat, but behind the right arm of the chair
     const g = C.at.hand;
-    return cam(S.z, S.p, R.back + Z.svg + R.mid + C.back + (R.lap ?? "") + C.front + (S.glint > .02 ? HR.sparkStar(g[0] + 46, g[1] - 30, 50 * S.glint, 1) : "") + (R.front ?? "") + (R.light ?? ""), S.dx);
+    return cam(S.z, S.p, R.back + Z.front + `<g id="sa1l">${Z.lap}</g>` + R.mid + keep + Z.hands + C.back + (R.lap ?? "") + C.front + (S.glint > .02 ? HR.sparkStar(g[0] + 46, g[1] - 30, 50 * S.glint, 1) : "") + (R.front ?? "") + (R.light ?? ""), S.dx);
   },
   palm(S) { const R = HH.house("PALM", { t: S.t }), P = NP.palm({ t: S.t, open: S.open, sink: S.sink }); return cam(S.z, [560, 1000], R.back + P.svg + (R.front ?? "") + R.light); },
   ceil(S) {
@@ -139,7 +139,7 @@ const ON = {
     const talk = x.talk("L02", t), hu = spring(s, .32, .22, .1);
     return ["bed", { t, slide: clamp((s - .4) / .8), lamp: 1, close: cl, hold: 1, glint: 1 - sm(.06, .2, s), z: B ? lerp(1.3, 1.38, clamp((s - b) / 1.75)) : 1 + .05 * clamp(s / 1.1), p: B ? [650, 850] : [700, 900],
       old: { talk, shake: 1, expr: talk > .02 || s > 1.1 ? "terror" : "dying", look: [.85, .3], roll: K(s, [[0, 0], [.5, 2], [1.05, -2], [1.2, 3], [1.9, 1], [2.8, 3]]), pitch: K(s, [[1.0, 0], [1.2, 5], [2.8, 3]]) },
-      girl: { look: K(s, [[0, [-.75, -.2]], [.9, [-.75, -.25]], [1.1, [-.8, -.35]]]), shake: .25, blink: s > 2.2 ? pulse(s, 2.25, .16) : 0, roll: K(s, [[0, 0], [.4, -2], [1.2, 1], [2.8, -1]]), hands: hu > .01 ? { R: { at: mixV([800, 1450], [612, 1130], Math.min(1.04, hu)), z: lerp(.5, 1.1, clamp(hu)), pose: "relax", to: "grip", u: clamp(hu), aim: [-.75, -.6, .2], swing: 38 } } : {} } }];
+      girl: { look: K(s, [[0, [-.75, -.2]], [.9, [-.75, -.25]], [1.1, [-.8, -.35]]]), shake: .25, blink: 0, roll: K(s, [[0, 0], [.4, -2], [1.2, 1], [2.8, -1]]), hands: hu > .01 ? { R: { at: mixV([800, 1450], [612, 1130], Math.min(1.04, hu)), z: lerp(.5, 1.1, clamp(hu)), pose: "relax", to: "grip", u: clamp(hu), aim: [-.75, -.6, .2], swing: 38 } } : {} } }];
   },
   2(t, x) {
     const s = t - x.f0;
@@ -218,7 +218,7 @@ const ON = {
     const s = x.s, w = x.word("L23", 6) - x.t0, l = x.at("L24") - x.t0;
     return ["bed2", { t, z: 1.02 + .2 * sm(.8, 4.4, s), p: [lerp(600, 720, sm(.8, 4.4, s)), 960],
       he: { yaw: -22, headYaw: K(s, [[w - .1, -30], [w + .5, 20]]), pitch: K(s, [[w, 4], [w + .5, 8]]), look: K(s, [[w - .3, [-.8, .4]], [w - .05, [.6, .4]], [w + .5, [.65, .6]]]), expr: { from: "dying", to: "sad", u: .5 * sm(w, w + .6, s) }, talk: x.talk("L24", t), shake: .7, blink: pulse(s, w - .2, .16) },
-      girl: { yaw: 112, headYaw: K(s, [[0, 80], [l, 80], [l + .5, 72]]), look: [.9, -.3], expr: "fear", shake: .2 },
+      girl: { yaw: 112, headYaw: K(s, [[0, 80], [l, 80], [l + .5, 72]]), look: [.9, -.3], expr: "fear", shake: .2, blink: 0 },
       rosa: { yaw: -38, wear: "shawl", light: { from: [170, 640], col: "#ffb060", a: .5 }, rim: E.lampRim ?? "#f0a050", rimSide: -1 } }];
   },
   26(t, x) {
