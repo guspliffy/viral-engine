@@ -89,7 +89,7 @@ SHOTS[19] = (t, x, h) => {
   const s = x.s, d = sm(h("sink"), h("rest"), s);
   return backView(t, { z: 1.12, p: [560, 1000], rx: -60, clara: { scarf: "yellow", expr: "shut", hold: "two", holdU: 1, head: { tilt: 7, nod: -8 } },
     mother: { wear: "night", idle: .3, y: V.BACK.people.mother[1] + 14 * d, headYaw: -142, pitch: lerp(-4, 8, d), hands: { L: false } },
-    arm: (m) => { const w = [lerp(722, 690, d) - 74 * Math.sin(Math.PI * d), lerp(1215, 1600, d) + 2 * Math.sin(t * 2.1) * (1 - d)]; return nightArm(m.at.shoulderL, w, lerp(-112, 96, d), ["open", "hang", d], 330, -1); } });
+    arm: (m) => { const w = [lerp(722, 690, d) - 74 * Math.sin(Math.PI * d), lerp(1215, 1600, d) + 2 * Math.sin(t * 2.1) * (1 - d)]; return nightArm(m.at.shoulderL, w, lerp(-112, -264, d), ["open", "hang", d], 330, -1); } });
 };
 HAS.push(19);
 // 17B: the brush in the hair, a dead leaf falls out
@@ -270,7 +270,7 @@ function blanket(low, t) {
 }
 function cellView(t, q) {
   const R = RO.room("CELL", { t, door: q.door ?? 0 }), C = q.clara ? claraBack({ ...who("CELL", "clara"), seat: V.CELL.seat, ...CELLC, ...q.clara }).svg : "", p = PP.person("husband", { ...who("CELL", "prisoner"), t, wear: "prison", yaw: 30, headYaw: 60, expr: "terror", look: [.8, -.3], legs: false, rim: E.moonRim, ...q.man });
-  return cam(q.z ?? 1, q.p ?? [600, 960], q.dx ?? 0, q.dy ?? 0, R.back + R.mid + veil(E.moonRay, .075) + G(q.sink ? `translate(0 ${q.sink.toFixed(2)})` : "translate(0 0)", `<g opacity="${(q.seen ?? 1).toFixed(3)}">${C}</g>`) + p.svg + blanket(q.low ?? 0, t) + R.front + R.light) + (q.over ?? "");
+  return cam(q.z ?? 1, q.p ?? [600, 960], q.dx ?? 0, q.dy ?? 0, R.back + R.mid + veil(E.moonRay, .075) + R.light + G(q.sink ? `translate(0 ${q.sink.toFixed(2)})` : "translate(0 0)", `<g opacity="${(q.seen ?? 1).toFixed(3)}">${C}</g>`) + p.svg + blanket(q.low ?? 0, t) + R.front) + (q.over ?? "");
 }
 const REST = { L: { at: [360, 1700], z: .7, pose: "flat", aim: [.5, -.2, 0], pole: [-.6, 1, 0] }, R: { at: [430, 1720], z: .8, pose: "flat", aim: [-.4, -.2, 0], pole: [1, 1, 0] } };
 SHOTS[31] = (t, x, h) => {
