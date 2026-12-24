@@ -32,6 +32,14 @@ const says = (id, t) => { const L = X.LINE[id]; if (!L) return 0; const on = sof
 const warmly = (u, f) => { EG.mood("hall", "warm", u); M.skin = mix(M.skin, M.skinL, 0.42); const r = f(); EG.mood(X.mood); return r; };   // the children are the only warm thing under the sea
 const clipBox = (d, s) => { const id = EG.uid("sa"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${s}</g>`; };
 
+// the yellow blanket: top = its upper edge on screen; woven border, folds, a dark side
+function sheetArt(top, yB, w, seed, x0 = top[0][0], x1 = top[top.length - 1][0]) {
+  const hem = (P, dy) => P.map(([a, b]) => [a, b + dy]), d = sp(top) + `L${R1(top[top.length - 1][0])} ${yB}L${R1(top[0][0])} ${yB}Z`, back = (P) => sp(P.slice().reverse()).replace(/^M/, "L"), band = (a, b) => sp(hem(top, a)) + back(hem(top, b)) + "Z"; let f = "", zig = "";
+  for (let i = 0; i < 6; i++) { const x = lerp(x0 + 40, x1 - 40, (i + 0.5) / 6), y = top.reduce((m, p) => (Math.abs(p[0] - x) < Math.abs(m[0] - x) ? p : m))[1] + 62; f += taperLine([[x, y], [x + 10 * Math.sin(i * 2 + seed), y + 60], [x + 26 * Math.sin(i * 1.3 + seed), y + 150]], 7, { a: 0.1, b: 0.95 }); }
+  const P = hem(top, 38); for (let i = 0; i < P.length - 1; i++) { const n = Math.max(1, Math.round(Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]) / 46)); for (let q = 0; q < n; q++) { const a = [lerp(P[i][0], P[i + 1][0], q / n), lerp(P[i][1], P[i + 1][1], q / n)], b = [lerp(P[i][0], P[i + 1][0], (q + 1) / n), lerp(P[i][1], P[i + 1][1], (q + 1) / n)], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; zig += `M${R1(a[0])} ${R1(a[1])}L${R1(m[0])} ${R1(m[1] - 11)}L${R1(b[0])} ${R1(b[1])}L${R1(m[0])} ${R1(m[1] + 11)}Z`; } }
+  return `<path d="${d}" fill="${M.dress}" stroke="${E.ink}" stroke-width="${w * 1.25}" stroke-linejoin="round"/>` + clipBox(d, fill(sp([[x1 - 190, 1180], [x1 - 60, 1240], [x1 + 60, 1240], [x1 + 60, 1900], [x1 - 260, 1900], [x1 - 150, 1420]], true), M.dressD, 0.8) + fill(band(0, 20), M.linenL) + fill(band(20, 26), M.sash) + fill(band(52, 58), M.sash) + fill(zig, M.sash) + f + fill(band(100, 108), M.linenL, 0.55) + fill(band(170, 190), M.linenL, 0.4) + fill(band(260, 268), M.sash, 0.5));
+}
+
 // ================================================================ 1  NEST: four children asleep in his coils
 // the sleepers: [child, x, y (head centre), k, yaw, pitch, roll]
 const SLEEP = [[1, 322, 1196, 204, 26, 6, 15], [0, 490, 1112, 200, 10, 8, -8], [2, 764, 1180, 200, -28, 8, -15], [3, 572, 1282, 240, -14, 8, 9]];
@@ -46,10 +54,7 @@ function sleepers(t, tight, gust) {
   let s = inked(sp(fl, true), mix(M.linenD, M.sandL, 0.35), w) + fill(sp(fl.map(([a, b], i) => [cx + (a - cx) * 0.9 - 14, 1250 + (b - 1262) * 0.84 + 4 * Math.sin(i * 1.9)]), true), mix(M.linen, M.dressL, 0.35));
   let curl = ""; for (let i = 0; i < 44; i++) { const a = hash(i * 3.1) * TAU, r = 0.6 + 0.36 * hash(i * 5.7), x = cx + Math.cos(a) * 380 * sq * r, y = 1255 + Math.sin(a) * 226 * r; curl += `M${R1(x - 11)} ${R1(y)}q8 -13 18 -3q4 9 -6 9`; } s += `<path d="${curl}" fill="none" stroke="${M.linenD}" stroke-width="4" stroke-linecap="round"/>`;
   // one yellow blanket, two layers: over the three big ones, then over her
-  const hem = (P, dy) => P.map(([a, b]) => [a, b + dy]), blanket = (top, seed, x0, x1) => { const yB = 1640, d = sp(top) + `L${R1(top[top.length - 1][0])} ${yB}L${R1(top[0][0])} ${yB}Z`, back = (P) => sp(P.slice().reverse()).replace(/^M/, "L"), band = (a, b) => sp(hem(top, a)) + back(hem(top, b)) + "Z"; let f = "";
-    for (let i = 0; i < 6; i++) { const x = lerp(x0 + 40, x1 - 40, (i + 0.5) / 6), y = top.reduce((m, p) => (Math.abs(p[0] - x) < Math.abs(m[0] - x) ? p : m))[1] + 62; f += taperLine([[x, y], [x + 10 * Math.sin(i * 2 + seed), y + 60], [x + 26 * Math.sin(i * 1.3 + seed), y + 150]], 7, { a: 0.1, b: 0.95 }); }
-    let zig = ""; for (const dy of [38]) { const P = hem(top, dy); for (let i = 0; i < P.length - 1; i++) for (let q = 0; q < 2; q++) { const a = [lerp(P[i][0], P[i + 1][0], q / 2), lerp(P[i][1], P[i + 1][1], q / 2)], b = [lerp(P[i][0], P[i + 1][0], (q + 1) / 2), lerp(P[i][1], P[i + 1][1], (q + 1) / 2)], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; zig += `M${R1(a[0])} ${R1(a[1])}L${R1(m[0])} ${R1(m[1] - 11)}L${R1(b[0])} ${R1(b[1])}L${R1(m[0])} ${R1(m[1] + 11)}Z`; } }
-    return `<path d="${d}" fill="${M.dress}" stroke="${E.ink}" stroke-width="${w * 1.25}" stroke-linejoin="round"/>` + clipBox(d, fill(band(74, 400), M.dress) + fill(sp([[x1 - 190, 1180], [x1 - 60, 1240], [x1 + 60, 1240], [x1 + 60, 1700], [x1 - 260, 1700], [x1 - 150, 1420]], true), M.dressD, 0.8) + fill(band(0, 20), M.linenL) + fill(band(20, 26), M.sash) + fill(band(52, 58), M.sash) + fill(zig, M.sash) + f + fill(band(100, 108), M.linenL, 0.55)); };
+  const blanket = (top, seed, x0, x1) => sheetArt(top, 1640, w, seed, x0, x1);
   const [a, b, c, g] = H, y3 = (h, d) => h.y + h.k * d, y0 = 3 * br(2);
   s += [b, a, c].map((h) => { const q = head(h); return shirt(h) + q.back + q.front; }).join("");
   s += blanket([[a.x - 196, a.y + 330], [a.x - 172, a.y + 196 + y0], [a.x - 104, y3(a, 0.68) + y0], [a.x - 20, y3(a, 0.6) + y0], [a.x + 70, y3(a, 0.62) + y0], [b.x + 40, y3(a, 0.6)], [g.x, y3(a, 0.6)], [c.x - 80, y3(c, 0.6) - y0], [c.x + 20, y3(c, 0.61) - y0], [c.x + 100, y3(c, 0.7) - y0], [c.x + 160, c.y + 206], [c.x + 180, c.y + 330]], 1, a.x - 190, c.x + 176);
@@ -66,10 +71,17 @@ export function nestF({ t, s, tight, down, gust = 0, u = 0 }) {
 }
 
 // ================================================================ 2  HUG
-export function hugF({ t, s, lay, u, glint }) {
-  const H = V.HUG.heads, m = make("hug", () => EMV.sitHug({ a: girlN, yaw: 82, start: "up", up: 0.01, hug: 0.0, r: 0.8, rim: AMB(1, 0.9) })), cam = make("hugC", () => aimCam(m, 1.6, { ...H.girl }, { tilt: 0.06 }));
-  const h = HA.hall("HUG", t), f = m.at(s), g = figs(f, cam), p = K.snout(t, { lay, x: H.snake.x, k: H.snake.k });
-  return G(drift(u, 1.0, 1.05, [520, 900]), h.back + g.under + p.back + g.over + h.light);
+export function hugF({ t, s, lay, u, hug }) {
+  const H = V.HUG.heads, m = make("hug", () => EMV.sitHug({ a: girlN, yaw: 80, start: "up", up: 0.01, hug: -0.12, r: 0.62, dy: 0.14, dz: 0.3, head: (q) => ({ nod: 4 + 5 * soft(0.4, 0.9, q), tilt: -4 }), rim: AMB(1, 0.9) })), cam = make("hugC", () => { const h = { ...H.girl, yaw: 0 }; return aimCam(m, 1.4, h, { tilt: 0.06, fixed: true }); });
+  const h = HA.hall("HUG", t), ld = K.stopDead(lay), f = m.at(s), p = K.snout(t, { lay: ld, x: H.snake.x, y: H.snake.y + 74 * ld });
+  const c1 = K.body({ pts: [[-180, 1020], [120, 1130], [560, 1290], [900, 1270], [1270, 1100]], k: 150, w: [2.4, 2.7, 2.5], belly: 120, t, seed: 9, flow: 0.1 * t, dim: 0.2, rim: AMB(-1, 0.9) }), c2 = K.body({ pts: [[-180, 1760], [180, 1850], [620, 1870], [1270, 1700]], k: 200, w: [2.6, 2.8], belly: 236, t, seed: 12, flow: 0.1 * t, rim: AMB(-1, 0.9) });
+  const [under, over] = warmly(0.5, () => { const g = figs(f, cam); return [g.under, g.over]; });
+  return G(drift(u, 1.0, 1.05, [420, 1000]), h.back + c1.svg + SC.glow(300, 1050, 520, E.lampL, 0.3) + under + p.back + over + lapBlanket(t, s, ld) + c2.svg + h.light);
+}
+// her yellow blanket over her knees; his chin sinks into it
+function lapBlanket(t, s, lay) {
+  const b = 3 * Math.sin(t * 2), top = [[-60, 1420], [60, 1392 + b], [180, 1372 + b], [330, 1352 + 10 * lay], [470, 1330 + 34 * lay], [600, 1322 + 40 * lay], [720, 1352 + 26 * lay], [820, 1440], [890, 1600]], w = 7;
+  return warmly(0.5, () => sheetArt(top, 1960, w, 3));
 }
 
 // ================================================================ 3, 26  EYE

@@ -73,8 +73,8 @@ export function nest(t, o = {}) {
 }
 // HUG (2): exact profile to the left; she hugs the snout; he lays the chin down
 export function snout(t, o = {}) {
-  const lay = ss(0, 1, o.lay ?? 0), H = V.HUG.heads.snake, y = lerp(H.y - 130, H.y, lay), k = o.k ?? H.k, h = head({ x: o.x ?? H.x, y, k, yaw: -90, pitch: lerp(5, -1.5, lay), t, close: true, shade: o.shade ?? 1, light: [-0.35, -0.8, 0.5], rim: o.rim ?? { side: -1, col: E.rimAmber, a: 0.85 }, look: o.look ?? [-0.6, 0.3], tongue: o.tongue ?? 0, drip: 0.8, speak: o.speak ?? 0 });
-  const n = h.at.neck, b = body({ pts: [[n[0] - k * 0.1, n[1]], [n[0] + k * 0.9, n[1] + k * 0.15], [n[0] + k * 2, n[1] + k * 0.9], [n[0] + k * 3, n[1] + k * 2]], k, w: [2.05, 2.3, 2.6], belly: 122, t, seed: 2, flow: lay * 0.3, rim: { side: -1, col: E.rimAmber, a: 0.8 } });
+  const lay = ss(0, 1, o.lay ?? 0), H = V.HUG.heads.snake, pp = o.pitch ?? H.pitch ?? 0, y = o.y ?? lerp(H.y - 130, H.y, lay), k = o.k ?? H.k, h = head({ x: o.x ?? H.x, y, k, yaw: -90, pitch: pp + lerp(5, -1.5, lay), t, close: true, shade: o.shade ?? 1, light: [-0.35, -0.8, 0.5], rim: o.rim ?? { side: -1, col: E.rimAmber, a: 0.85 }, look: o.look ?? [-0.6, 0.3], tongue: o.tongue ?? 0, drip: 0.8, speak: o.speak ?? 0 });
+  const n = h.at.neck, q = clamp(pp / 30), b = body({ pts: [[n[0] - k * 0.1, n[1]], [n[0] + k * 0.9, n[1] + k * lerp(0.15, -0.6, q)], [n[0] + k * 2, n[1] + k * lerp(0.9, -1.1, q)], [n[0] + k * 3, n[1] + k * lerp(2, -1.2, q)]], k, w: [2.05, 2.3, 2.6], belly: 122, t, seed: 2, flow: lay * 0.3, rim: { side: -1, col: E.rimAmber, a: 0.8 } });
   return { back: b.svg + h.back + h.front, front: "", at: h.at, svg: b.svg + h.back + h.front };
 }
 // ROOF (4): from behind, between the keel and the children
