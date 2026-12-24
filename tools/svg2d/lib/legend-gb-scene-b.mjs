@@ -57,7 +57,7 @@ const BK = who("BACK", "clara");
 function backView(t, q) {   // q: { z, p, dx, dy, clara, mother (person opts | null), under (svg on Clara), over }
   const R = RO.room("BACK", { t, ...(q.room ?? {}) }), C = claraBack({ ...BK, seat: V.BACK.seat, expr: "stare", ...q.clara });
   const m = q.mother ? PP.person("mother", { ...who("BACK", "mother"), t, yaw: -148, headYaw: -138, expr: "knowing", legs: false, ...q.mother }) : null;
-  return cam(q.z ?? 1, q.p ?? [540, 900], q.dx ?? 0, q.dy ?? 0, G(`translate(${q.rx ?? -100} 0)`, R.back + R.mid) + C.svg + (q.on ? q.on(C) : "") + (m ? m.front + m.hands : "") + (q.over ?? "") + R.front + G(`translate(${q.rx ?? -100} 0)`, R.light));
+  return cam(q.z ?? 1, q.p ?? [540, 900], q.dx ?? 0, q.dy ?? 0, G(`translate(${q.rx ?? -100} 0)`, R.back + R.mid) + C.svg + (q.on ? q.on(C) : "") + (m ? (q.arm ? q.arm(m) : "") + m.front + m.hands : "") + (q.over ?? "") + R.front + G(`translate(${q.rx ?? -100} 0)`, R.light));
 }
 SHOTS[24] = (t, x, h) => {
   const s = x.s, turn = (v) => turnSteps(v - h("turn1"), { n: 5, deg: 36, move: h("stop1") - h("turn1"), stop: h("turn2") - h("stop1") });
@@ -70,7 +70,7 @@ HAS.push(24);
 // 21: her back in front of the camera, she puts the candle on the stool, goes to the right and sits down behind her daughter
 SHOTS[21] = (t, x, h) => {
   const s = x.s, c = h("candle"), go = sm(c + .12, h("sit"), s), sit = sm(h("sit") - .3, h("sit") + .18, s), col = keys(s, [[h("collar") - .28, 0], [h("collar"), 1], [h("collar") + .62, 1], [h("fold"), 0]]), fold = sm(h("collar") + .62, h("fold") + .1, s), lit = sm(c - .12, c + .5, s);
-  const mx = lerp(470, 905, go), my = lerp(960, V.BACK.people.mother[1], sit) + 26 * jerk(s, h("sit") + .1, .5, 1.6, 5) - 22 * bump(c + .15, h("sit") - .1, s), k = lerp(390, 330, go), down = 1 - sm(c, c + .3, s);
+  const mx = lerp(600, 905, go), my = lerp(960, V.BACK.people.mother[1], sit) + 26 * jerk(s, h("sit") + .1, .5, 1.6, 5) - 22 * bump(c + .15, h("sit") - .1, s), k = lerp(380, 330, go), down = 1 - sm(c, c + .3, s);
   const tug = 7 * Math.sin((s - h("collar")) * 11) * sm(h("collar"), h("collar") + .1, s) * (1 - sm(h("collar") + .5, h("collar") + .62, s)), back = sm(c + .06, c + .5, s);
   return backView(t, { z: lerp(1.03, 1.12, sm(0, x.d, s)), p: [520, 1000], room: { candle: lit },
     clara: { scarf: "yellow", expr: "shut", head: { tilt: 9 }, breath: 0 },
@@ -78,11 +78,17 @@ SHOTS[21] = (t, x, h) => {
       hands: back < 1 ? { L: { at: [lerp(168, mx - 200, back), lerp(1490, my + 640, back)], z: lerp(-.1, .1, back), pose: "grip", aim: [lerp(-.7, -.1, back), lerp(.5, 1, back), 0], pole: [-.6, 1, 0] } } : col > .001 ? { L: { at: [lerp(mx - 190, mx - 72, col) + tug, lerp(my + 640, my + 232, col) - Math.abs(tug)], z: lerp(.1, .3, col), pose: "grip", aim: [lerp(-.1, .7, col), lerp(1, -.7, col), 0], pole: [-1, .8, 0] } } : undefined } });
 };
 HAS.push(21);
+// one free arm of the mother (nightgown or green dress) from her shoulder: hand + sleeve, elbow on one side for the whole shot
+function nightArm(root, w, ang, pose, k, side, o = {}) {
+  const el = GR.elbowOf(root, w, k * .88, k * .8, side), W = o.wear ?? "night", hd = GR.hand({ at: w, ang, k: k * .62, pose, flip: o.flip ?? 1, col: GR.skinOf("mother"), fore: [lerp(el[0], w[0], .62), lerp(el[1], w[1], .62)], foreW: k * .1, owner: "mother.L", headH: k, lights: o.lights });
+  return hd.svg + GR.arm({ root, elbow: el, wrist: w, w: [k * .2, k * .17, k * .15], end: .82, sleeve: GR.sleeveOf(W), cuff: GR.sleeveOf(W).cuff, open: true, seed: 3, shade: 1, owner: "mother.L", headH: k, lights: o.lights });
+}
 // 19: nobody moves. Only the mother's hand sinks
 SHOTS[19] = (t, x, h) => {
   const s = x.s, d = sm(h("sink"), h("rest"), s);
   return backView(t, { z: 1.12, p: [560, 1000], rx: -60, clara: { scarf: "yellow", expr: "shut", hold: "two", holdU: 1, head: { tilt: 7, nod: -8 } },
-    mother: { wear: "night", idle: .3, y: V.BACK.people.mother[1] + 14 * d, headYaw: -142, pitch: lerp(-4, 8, d), hands: { L: { at: [lerp(742, 716, d), lerp(1190, 1640, d)], z: lerp(-.1, .05, d), pose: "flat", aim: [lerp(-.45, -.15, d), lerp(-1, 1, d), 0], pole: [-1, 1, 0] } } } });
+    mother: { wear: "night", idle: .3, y: V.BACK.people.mother[1] + 14 * d, headYaw: -142, pitch: lerp(-4, 8, d), hands: { L: false } },
+    arm: (m) => { const w = [lerp(722, 690, d), lerp(1215, 1600, d) + 2 * Math.sin(t * 2.1) * (1 - d)]; return nightArm(m.at.shoulderL, w, lerp(-112, 96, d), ["open", "hang", d], 330, -1); } });
 };
 HAS.push(19);
 // 17B: the brush in the hair, a dead leaf falls out
@@ -95,3 +101,37 @@ SHOTS["17B"] = (t, x, h) => {
   return backView(t, { z: 1.16, p: [560, 900], rx: -60, clara: { scarf: "yellow", expr: "shut", breath: breathAt(t), head: { tilt: 5 + 3 * pull, nod: -5 * pull }, sway: 12 * pull }, over: B.back + B.front + leafArt(lx, ly, 46, stuck ? 62 : 62 + 95 * sway + 60 * v, Math.cos(Math.max(0, v) * 6)) });
 };
 HAS.push(17);
+
+// ---------------------------------------------------------------- 25: her face, the kindest eyes in the film
+SHOTS[25] = (t, x, h) => {
+  const s = x.s, c = h("catch"), up = h("upright"), Q = who("LOVE", "clara"), R = RO.room("LOVE", { t, warm: sm(.1, 1.6, s) });
+  const tilt = keys(s, [[0, 26], [h("sink"), 33], [c + .06, 58], [c + .16, 55], [up, 5], [x.d, 4]]) + jerk(s, c + .06, 3, 3, 8), kind = sm(.1, .75, s), shut = Math.max(bump(h("close") - .05, h("close") + 1.05, s) > .5 ? 1 : 0, 0), lid = sm(h("close"), h("close") + .22, s) * (1 - sm(h("close") + .82, h("close") + 1.05, s));
+  const C = claraBack({ ...Q, seat: null, head: { turn: 180, tilt }, late: { turn: 180, tilt: keys(s - .14, [[0, 26], [h("sink"), 33], [c + .06, 58], [c + .16, 55], [up, 5], [x.d, 4]]) }, expr: lid > .01 ? ["kind", "shut", lid] : ["stare", "kind", kind], look: [lerp(-.7, .12, sm(.05, .3, s)), lerp(.25, .02, sm(.05, .3, s))], talk: x.talk("L21", t), dark: 1 - sm(0, 1.2, s) });
+  void shut; const u = sm(c - .42, c + .04, s), [hx, hy] = C.at.head, g = u > 0 ? GR.grip({ x: hx + .13 * Q.k * Math.sin(tilt * D2R), y: hy + 10 + .13 * Q.k * Math.sin(Math.abs(tilt) * D2R), k: Q.k, who: "mother", from: "below", tilt: tilt * lerp(.35, 1, u), hold: 1, shake: .18 * u, t, lights: [{ from: [-.8, .6], col: E.candlePool, a: .5 }], roots: { L: [40, 2120], R: [1040, 2120] }, go: { L: { at: [60, 2050], u: 1 - u, ang: -80, pose: "open" }, R: { at: [1020, 2050], u: 1 - u, ang: -100, pose: "open" } } }) : null;
+  return cam(lerp(1.02, 1.1, sm(0, x.d, s)), [540, 900], 0, 0, R.back + R.mid + (g?.back ?? "") + C.svg + (g?.front ?? "") + R.front + R.light);
+};
+HAS.push(25);
+
+// ---------------------------------------------------------------- the cell: 31 32 33 34
+const CELLC = { frost: 1, stiff: 1, veil: 0, tuck: 1, scarf: null, expr: "stare" };
+// THE ONE PICTURE again (GP.HEAD): turn, slip, hold in one place
+function handsView(t, q) {
+  const R = RO.room("HANDS", { t }), z = at3(GP.HEAD), C = claraBack({ ...z, seat: 1740, ...CELLC, cheekLift: 0, ...q.clara }), g = GR.grip({ ...z, who: "prisoner", from: "below", t, ...q.grip });
+  return cam(q.z ?? 1, [540, 1010], q.dx ?? 0, q.dy ?? 0, R.back + R.mid + g.back + C.svg + g.front + R.front + R.light);
+}
+SHOTS["32B"] = (t, x, h) => {
+  const s = x.s, c = h("catch"), v = s - c, tr = sm(.1, .6, v);
+  return handsView(t, { z: 1.0 + .03 * Math.exp(-Math.max(0, v) * 9), dy: 10 * jerk(s, c, 1, 3.4, 8), clara: { head: { turn: 36 - 2.5 * (1 - Math.exp(-Math.max(0, v) * 9)) } }, grip: { shake: lerp(.35, .7, tr) } });
+};
+const TURN33 = (s) => 33.5 + [1, 2, 3, 4, 5, 6].reduce((a, i) => { const p = HITS[33]["slip" + i]; return a + .7 * sm(p, p + .12, s); }, 0);
+SHOTS[33] = (t, x, h) => {
+  const s = x.s, F = (i) => { const p = h("slip" + i), u = sm(p, p + .16, s); return u + .12 * jerk(s, p + .14, 1, 5, 9); };
+  return handsView(t, { z: lerp(1, 1.04, sm(0, x.d, s)), clara: { head: { turn: TURN33(s) } }, grip: { shake: lerp(.7, 1.25, sm(0, 1.6, s)), slip: { R: [F(1), F(3), F(5)], L: [F(2), F(4), F(6)] } } });
+};
+SHOTS[34] = (t, x, h) => {
+  const s = x.s, off = sm(h("off"), h("off") + .3, s), m = h("stop1") - h("turn1"), st = h("turn2") - h("stop1"), turn = 37.7 + turnSteps(s - h("turn1"), { n: 2, deg: 17.2, move: m, stop: st, over: 1.6 }), S1 = 1 - .55 * off;
+  return handsView(t, { z: lerp(1.04, 1.24, sm(0, x.d, s)), dx: 46 * sm(.2, 1.7, s), clara: { head: { turn }, late: { turn: 37.7 + turnSteps(s - .1 - h("turn1"), { n: 2, deg: 17.2, move: m, stop: st, over: 1.6 }) }, cheekLift: sm(h("smile"), h("smile") + .45, s) },
+    grip: { hold: 1 - off, shake: lerp(1.25, .8, off), slip: { R: [S1, S1, S1], L: [S1, S1, S1] } } });
+};
+SHOTS["32A"] = SHOTS[31] = () => "";
+HAS.push(32, 33, 34);
