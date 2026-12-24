@@ -110,11 +110,11 @@ function s3(t, x) {
   const hang = (S, to) => ({ at: mixV(rest[S], to, reach), z: 0.85, pose: reach > 0.55 ? "grip" : "relax", aim: reach > 0.55 ? [0.25, -1, 0] : [0, 1, 0.1], palm: "away" });
   const gun = (a) => { const free = s >= k.let; if (free) return gunMid(P[0][0], P[0][1], P[1], len); const g = a.at.grip; return gunMid(g[0], g[1], lerp(24, 50, seg(s, 0.3, k.down)), len); };
   return treeDay({ t, arm: { u, hand: [690, 900], x0: 755, y0: 350, bar: lerp(24, 50, seg(s, 0.3, k.down)), d: 40 }, gun, let: s >= k.let + 0.05, gunFree: reach > 0.5, points: seg(s, 2.2, 2.4), z: 1 + 0.05 * ease(x.u), at: [560, 820],
-    man: { yaw: 40, basket: true, pitch: tk(s, [[0, -9], [1.2, -15], [k.let, -15], [x.d, -6]]), expr: ex(s, [[0, "tired"], [k.gun - 0.25, "amazed", 0.3]]), look: tk(s, [[0, [0.6, -0.8]], [k.down, [0.6, -0.6]], [k.let, [0.6, -0.5]]]), hands: { L: hang(0, on(-0.24)), R: hang(1, on(0.13)) } } });
+    man: { yaw: 40, basket: true, pitch: tk(s, [[0, -9], [1.2, -15], [k.let, -15], [x.d, -6]]), expr: ex(s, [[0, "tired"], [k.gun - 0.25, "amazed", 0.3]]), look: tk(s, [[0, [0.6, -0.8]], [k.down, [0.6, -0.6]], [k.let, [0.6, -0.5]]]), hands: { L: hang(0, on(-0.24)), R: hang(1, on(0.07)) } } });
 }
 function s4a(t, x) {
   const s = x.s, q = w8(x), hand = seg(s, 0.05, 0.55);
-  const m = { yaw: 34, gun: "hand", gunHand: "L", gunAng: 74, expr: "promise", talk: x.talk("L04", t), pitch: -8 + 2.5 * hz(s, 0.5) + 5 * seg(s, q.w("L04", 5), q.ve("L04")), look: [0.6, -0.75], bow: 1.5 * seg(s, q.w("L04", 5), q.ve("L04")), hands: { R: { at: mixV([520, 1390], [385, 1262], hand), z: 0.62, aim: mixV([0.2, 0.9, 0], [-0.8, -0.35, 0], hand), palm: "away", pose: "relax", swing: 30 } } };
+  const m = { yaw: 34, gun: "hand", gunHand: "L", gunAng: 74, expr: "promise", talk: x.talk("L04", t), pitch: -8 + 2.5 * hz(s, 0.5) + 5 * seg(s, q.w("L04", 5), q.ve("L04")), look: [0.6, -0.75], bow: 1.5 * seg(s, q.w("L04", 5), q.ve("L04")), hands: { R: { at: mixV([478, 1340], [385, 1262], hand), z: 0.62, aim: mixV([0.2, 0.9, 0], [-0.8, -0.35, 0], hand), palm: "away", pose: "relax", swing: 30 } } };
   return treeDay({ t, z: 1.45 + 0.05 * ease(lin(t, x.f0, x.f1)), at: [120, 1060], points: 1, man: m });
 }
 // 4B: up in the leaves. It doesn't move. The leaves sway against the wind.
@@ -155,12 +155,12 @@ function s7(t, x) {
 // ================================================================ GIANT: 9
 const HHM = 0.5;                                                                                  // his head in metres on this mud (k 130 where the plan has him)
 const K9 = (x) => { const q = w8(x), wh = beat(x, "whistle")[0] ?? x.d - 1.3; return { frogs: [q.w("L11", 4), q.ve("L11") + 0.2, q.w("L11", 5)], whistle: wh, foot: Math.max(1.2, wh - 1.1), stop: wh + 0.16 }; };
-const stepRate = 0.82;
+const stepRate = 0.67;
 function s9(t, x) {
   const s = x.s, k = K9(x), sw = Math.min(s, k.stop), st = 0.2 + stepRate * sw, late = Math.max(0, s - k.stop);
-  CU.mood(x.mood); const cam = F.forest("GIANT", { t: 0, frogs: false }).at.cam, Y = 2.25 - 0.6 * sw, g = cam.project([0.05, Y, 0]), kk = HHM * g.s;
+  CU.mood(x.mood); const cam = F.forest("GIANT", { t: 0, frogs: false }).at.cam, Y = 2.95 - 0.8 * sw, g = cam.project([0.05, Y, 0]), kk = HHM * g.s;
   const fz = k.frogs, still = (i) => seg(s, fz[i], fz[i] + 0.15), snapUp = seg(s, k.whistle + 0.05, k.whistle + 0.19);
-  const o = { pose: "walk", step: st, yaw: 14, k: kk, x: g.x, y: 0, gun: "back", belt: true, t };
+  const o = { pose: "walk", step: st, yaw: 14, stride: 0.8, k: kk, x: g.x, y: 0, gun: "back", belt: true, t };
   const probe = man({ ...o, y: 900, step: 0.25 }), y = g.y - (probe.at.ground - 900);
   const m = man({ ...o, y, idle: 0.6, headYaw: tk(s, [[0, 14], [0.7, 30], [1.5, -14], [k.whistle, -10], [k.whistle + 0.18, 6]]), pitch: lerp(3, -12, snapUp), lantern: { hand: "R", lit: 1, tilt: 24 * Math.exp(-late * 1.1) * Math.sin(late * 5.2) * (late > 0 ? 1 : 0) }, light: { from: [g.x + 200, 1200], col: LAMP, a: 0.4 }, look: tk(s, [[0, [0.3, 0.2]], [1.5, [-0.6, 0]], [k.whistle, [-0.4, 0]], [k.whistle + 0.14, [0.2, -0.8]]]), expr: ex(s, [[0, "listen"], [k.whistle + 0.04, "afraid", 0.14]]) });
   const smoke = lin(s, 0.5, x.d - 0.2), R = F.forest("GIANT", { t, smoke, lamp: { at: m.at.flame, r: 720, a: 1 }, lampY: g.y + 10, fire: { at: [430, 700], r: 420, a: 0.35 * seg(s, k.foot, k.foot + 0.5) }, fireY: 1230,
@@ -175,12 +175,12 @@ function s9(t, x) {
 const K10 = (x) => { const q = w8(x); return { left: q.w("L12", 3), so: q.w("L12", 4), straight: q.w("L12", 8), it: q.w("L12", 10), end: x.d }; };
 const R10 = (x, s) => { const k = K10(x), a = Math.max(0, s - k.so), T = k.end - k.so, v = 2130 / (T - 0.35); return a < 0.7 ? v * a * a / 1.4 : v * (a - 0.35); };   // he runs: px from where he stood
 function s10(t, x) {
-  const s = x.s, k = K10(x), run = R10(x, s), wx = 330 + run, camX = clamp(tk(s, [[0, 0], [k.so, 0]]) + Math.max(0, wx + 330 * seg(s, k.so, k.so + 0.9) - 700), 0, 1520), P = seg(s, k.it - 0.12, k.it + 0.42);
+  const s = x.s, k = K10(x), run = R10(x, s), wx = 330 + run, camX = clamp(tk(s, [[0, 0], [k.so, 0]]) + Math.max(0, wx + 330 * seg(s, k.so, k.so + 0.9) + 190 * seg(s, k.straight - 0.45, k.straight + 0.3) - 700), 0, 1520), P = seg(s, k.straight + 0.52, k.it + 0.16);
   const turn = seg(s, k.so - 0.12, k.so + 0.22), look = seg(s, k.left - 0.5, k.left + 0.1), dir = lerp(lerp(150, 182, look), 360, turn), sx = wx - camX, R0 = [2120 - camX, 985];
   const g = R0[0] < 1500 ? it("top", { x: 0, y: 0, dir: 1, k: 0.95, t, phase: P * 0.999 }) : null, m = PP.topMan({ x: sx, y: 985, k: 95, dir, step: run / (95 * 3.3) + 0.06 * look, t, lamp: 1 }), lit = [sx + 40 * Math.cos(dir * D2R), 985];
   const R = F.forest("ABOVE", { t, camX, lamp: { at: lit, r: 460, a: 1 }, ...(g ? { fire: { at: [R0[0] + 130 * P, R0[1] - 130 * P], r: 640, a: 1 } } : {}) });
   const T = trail("it", [[-1, 0], [9.05, 0]], { cam: R.at.cam, t }), jog = run > 0 ? 5 * hz(run / 310, 2) : 0;
-  return push(1.1, [540, 975], R.back + R.ground + T.svg + T.smoke + (g ? `<g transform="translate(${r1(R0[0])} ${R0[1]}) rotate(${r1(lerp(-18, -52, seg(s, k.straight - 0.1, k.straight + 0.5)))})">${g.light}${g.svg}</g>` : "") + m.svg + halo(lit, 300, 0.4) + R.front + R.light, 0, jog);
+  return push(1.1, [540, 975], R.back + R.ground + T.svg + T.smoke + (g ? `<g transform="translate(${r1(R0[0] + 46 * P)} ${r1(R0[1] - 46 * P)}) rotate(${r1(lerp(-18, -52, seg(s, k.straight - 0.1, k.straight + 0.5)))})">${g.svg}</g>` : "") + m.svg + halo(lit, 300, 0.4) + R.front + R.light, 0, jog);
 }
 
 // ================================================================ 11, 12A
@@ -189,7 +189,7 @@ const itIn = (e) => ({ itX: lerp(560, 235, ease(e)), it: { bend: 0.35 + 0.4 * ea
 function s11(t, x) {
   const s = x.s, k = K11(x), glow = tk(s, [[k.lead, 0], [k.him, 0.55], [k.safe + 0.2, 1]]), e = lin(s, k.hand, x.d), n = seg(s, 0, 0.45);
   const over = (g, m) => (glow > 0.2 ? sparks({ from: [860, 1540], to: [1040, 900], t, n: Math.round(4 + 6 * glow), spread: 220, r: 5, seed: 5 }) : "");
-  return roots({ t, fire: glow * 0.95 + 0.001, fireAt: [lerp(1260, 900, e), 720], ...(e > 0 ? itIn(e) : {}), z: 1 + 0.06 * ease(x.u), at: [470, 880], prints: { seed: 9 }, over,
+  return roots({ t, fire: glow * 0.95 + 0.001, fireAt: [lerp(1190, 900, e), lerp(980, 720, e)], ...(e > 0 ? itIn(e) : {}), z: 1 + 0.06 * ease(x.u), at: [470, 880], prints: { seed: 9 }, over,
     man: { bow: lerp(11, 0, n) + 3.2 * seg(s, k.safe - 0.5, k.safe + 0.1), lean: lerp(5, 0, n), pitch: tk(s, [[0, -4], [0.35, 12], [k.lead, 12], [k.him, 4], [k.safe, 12]]), lantern: { lit: 1, tilt: 20 * Math.exp(-s * 1.6) * Math.sin(s * 6 + 1.2) }, headYaw: tk(s, [[0, -30], [0.35, -48], [k.lead, -48], [k.lead + 0.4, -72], [k.him, -72], [k.safe, -48]]),
       look: tk(s, [[0, [-0.4, 0.4]], [k.ones, [-0.35, 0.85]], [k.lead + 0.1, [-0.35, 0.85]], [k.lead + 0.5, [-0.95, 0.35]], [k.safe - 0.2, [-0.5, 0.6]], [x.d - 0.3, [-0.5, 0.6]], [x.d - 0.18, [0.9, 0.2]]]), expr: ex(s, [[0, "listen"], [k.him + 0.35, "relief", 0.35], [x.d - 0.3, "dread", 0.12]]), hands: {} } });
 }
@@ -219,7 +219,7 @@ function s13(t, x) {
   const R = F.forest("FALL", { t, lamp: { at: fl, r: 480, a: 0.8 * lit }, lampY: 1640, ...(fire ? { fire: { at: [hx, hy], r: 820, a: fire }, fireY: 1500 } : {}) });
   const m = man({ ...hd("FALL", "hunter"), pose: "fallBack", phase: u, belt: true, t, hat: B || a > 0 ? false : undefined, expr: ex(s, [[0, "terror"], [k.bang + 0.5, "dread", 0.4]]), look: [0.8, -0.5], flash: flash ? 1 : 0, idle: 1, bow: a > 0 ? 3 * Math.exp(-a * 5) : 1.2 * hz(s, 1.3), light: { from: [900, 1600], col: LAMP, a: 0.25 }, rim: fire ? E.flameO : null, shake: B ? 0 : 0.12 });
   const hush = B ? 0.72 : 0.38 * seg(s, 0.1, 0.8), hair = B || come <= 0 ? "" : `<g opacity="${come.toFixed(2)}">${hairOnly({ x: hx, y: hy, h: 430, t, near, yaw: -28, look: [-0.6, 0.6] })}</g>`;
-  const mist = B ? [0, 1].map((i) => breathPuff(m.at.mouth[0] + 22, m.at.mouth[1] - 8, 130, -120, (a - 0.14 - i * 0.6) / 0.62, 46, 0.5)).join("") : "";
+  const mist = B ? [0, 1].map((i) => breathPuff(m.at.mouth[0] + 22, m.at.mouth[1] - 8, 130, -120, (a - 0.14 - i * 0.6) / 0.62, 44, 0.34)).join("") : "";
   const thread = B ? smokeOf(hx, hy + 260, 420 + 160 * ease(a), t, 4, 0.95 * (1 - 0.5 * clamp(a / 1.4))) : "", js = flash ? 10 : 0;
   if (flash) return push(1.03, [540, 960], `<rect x="-200" y="-200" width="1480" height="2320" fill="${E.flash}"/>` + `<g style="mix-blend-mode:multiply" opacity=".28">${R.back}</g>` + m.svg, js, -js);
   return push(1 + 0.05 * ease(lin(s, 0, k.bang)), [500, 1000], R.back + R.ground + dark(hush) + hair + (fire ? sparks({ from: [hx, 1540], to: [hx, hy - 120], t, n: 10, spread: 260, r: 6, seed: 8 }) : "") + thread + shade(430, 1586, 420, 40, 0.5) + m.svg + (B ? dark(0.34) : "") + lamp.svg + halo(fl, 330 * lit + 60, 0.55) + mist + R.light);
@@ -240,7 +240,7 @@ const K15 = (x) => { const q = w8(x); return { left: q.w("L16", 0), right: q.w("
 function s15a(t, x) {
   const s = x.s, k = K15(x), L = x.f1 - x.f0, sweep = tk(s, [[0, 0.1], [k.left + 0.1, -1], [k.right - 0.12, -0.9], [k.right + 0.2, 0.95], [k.nobody + 0.5, 0.8], [k.nobody + 1.3, -0.7], [L, 0.1]]);
   const [hx, hy, kk] = V.SEARCH.people.hunter, lampAt = [hx - 285 + 75 * sweep, 1135 + 105 * Math.max(0, sweep)], zoom = 1.12 + 0.05 * ease(s / L);
-  const m = man({ x: hx + 26 * sweep, y: hy, k: kk, pose: "allFours", step: 0.55 * s, t, hat: false, bow: -14, gun: "back", belt: true, headYaw: -24 + 58 * sweep, pitch: 8, look: [sweep, 0.5], expr: "search", talk: x.talk("L16", t), lantern: { lit: 1 }, hands: { L: { at: lampAt, z: 1.1, pose: "grip", aim: [-0.4, 0.4, 0.6], palm: "down", swing: 4 } }, light: { from: [200, 1200], col: LAMP, a: 0.42 } });
+  const m = man({ x: hx + 26 * sweep, y: hy, k: kk, pose: "allFours", step: 0.55 * s, t, hat: false, bow: -14, gun: "back", belt: true, headYaw: -24 + 58 * sweep, pitch: 8, look: [sweep, 0.5], expr: "search", talk: x.talk("L16", t), lantern: { lit: 1 }, hands: { L: { at: lampAt, z: 1.1, pose: "grip", aim: [-0.4, 0.4, 0.6], palm: "down", pole: [0.2, 1, -0.2] } }, light: { from: [200, 1200], col: LAMP, a: 0.42 } });
   const R = F.forest("SEARCH", { t, lamp: { at: m.at.flame, r: 900, a: 1 }, lampY: 1500 });
   return push(zoom, [560, 1130], R.back + R.ground + shade(hx + 130, m.at.ground - 4, 330, 44, 0.5) + m.svg + halo(m.at.flame, 380, 0.5) + R.front + R.light);
 }
@@ -248,7 +248,7 @@ function s15b(t, x) {
   const f = t - x.f0, L = x.f1 - x.f0, sl = seg(f, 0, 0.9), lampAt = [lerp(1050, 820, sl), lerp(1500, 1180, sl)], R = F.forest("PRINTLOW", { near: true, t, lamp: { at: lampAt, r: 1050, a: 1 } });
   const p = print("it", { cam: R.at.cam, pos: [0, 0], toes: 128, foot: "R", glow: 1, t, deep: true }), b = p.at.ball, h = p.at.heel, bl = [lerp(b[0], h[0], 0.22), lerp(b[1], h[1], 0.22)];
   let em = ""; for (let i = 0; i < 12; i++) { const q = (f * 0.55 + hash(i * 2.7)) % 1, an = hash(i * 5.1) * 6.283, c = [lerp(p.at.toe[0], h[0], hash(i * 9.3)), lerp(p.at.toe[1], h[1], hash(i * 9.3))], D = 120 + 210 * (1 - ease(q)); em += spark(c[0] + Math.cos(an) * D, c[1] + Math.sin(an) * D, 6 + 3 * hash(i), Math.sin(Math.PI * q)); }   // embers crawl back INTO the edge
-  const hu = seg(f, 0.75, 1.45), hand = [lerp(1130, bl[0] + 215, hu), lerp(1560, bl[1] + 120, hu)], m = man({ x: hand[0] + 640, y: hand[1] + 60, k: 330, pose: "stand", yaw: -40, t, hat: false, legs: false, bow: 22, hands: { L: { at: hand, z: 1.6, pose: "flat", aim: [-0.75, -0.65, 0], palm: "away", swing: 40 } }, light: { from: [700, 1100], col: LAMP, a: 0.45 } });
+  const hu = seg(f, 0.75, 1.45), hand = [lerp(1130, bl[0] + 215, hu), lerp(1560, bl[1] + 120, hu)], m = man({ x: hand[0] + 575, y: hand[1] + 40, k: 330, pose: "stand", yaw: -40, t, hat: false, legs: false, bow: 22, hands: { L: { at: hand, z: 1.6, pose: "flat", aim: [-0.75, -0.65, 0], palm: "away", swing: 40 } }, light: { from: [700, 1100], col: LAMP, a: 0.45 } });
   return push(1.02 + 0.05 * ease(f / L), [bl[0], bl[1]], R.back + R.ground + p.svg + CO.bullet({ x: bl[0], y: bl[1], k: 120, ang: 128, glow: 1, t }).svg + em + p.smoke + shade(hand[0] - 20, hand[1] + 46, 100 * hu, 40 * hu, 0.35) + m.svg + R.front + R.light);
 }
 
@@ -257,7 +257,7 @@ const K16 = (x) => { const q = w8(x); return { toes: q.w("L18", 2), came: q.w("L
 function s16(t, x) {
   const s = x.s, k = K16(x), cam = CP.cam(CP.CAMS.TOES), [hx, hy, kk] = V.TOES.people.hunter, along = seg(s, k.toes, k.came - 0.1), up = seg(s, k.came, x.d - 0.05);
   const p = print("it", { cam, pos: [-0.15, 0], toes: 122, foot: "R", glow: 1, t, deep: true }), bl = [lerp(p.at.ball[0], p.at.heel[0], 0.25), lerp(p.at.ball[1], p.at.heel[1], 0.25)];
-  const m = man({ x: hx, y: hy - 26 * up, k: kk, pose: "allFours", yaw: -8, headYaw: lerp(-14, -34, Math.max(0.35 * along, up)), pitch: lerp(20, -8, up), roll: -4 * up, hat: false, t, gun: "back", belt: true, step: 0, expr: ex(s, [[0, "search"], [k.toes, "listen", 0.3], [k.came, "dread", 0.35]]), look: tk(s, [[0, [-0.15, 1]], [k.toes, [-0.15, 1]], [k.came - 0.1, [-0.75, 0.55]], [x.d - 0.15, [-0.85, -0.7]]]), light: { from: [900, 1500], col: LAMP, a: 0.3 }, rim: E.flameO });
+  const m = man({ x: hx, y: hy - 26 * up, k: kk, pose: "allFours", yaw: -8, headYaw: lerp(-14, -34, Math.max(0.35 * along, up)), pitch: lerp(20, -8, up), roll: -4 * up, hat: false, t, gun: "back", belt: true, step: 0, expr: ex(s, [[0, "search"], [k.toes, "listen", 0.3], [k.came, "dread", 0.35]]), look: tk(s, [[0, [-0.15, 1]], [k.toes, [-0.15, 1]], [k.came - 0.1, [-0.75, 0.55]], [x.d - 0.15, [-0.85, -0.7]]]), blink: Math.max(0, 1 - Math.abs(s - 0.5) / 0.09), light: { from: [900, 1500], col: LAMP, a: 0.3 }, rim: E.flameO });
   const lan = CO.lantern({ x: 925, y: 1262, k: 280, lit: 1, t });
   const R = F.forest("TOES", { t, lamp: { at: [925, 1500], r: 760, a: 0.9 }, fire: { at: [430, 1300], r: 560, a: 0.4 } });
   return push(1 + 0.07 * ease(x.u), [hx - 40, hy], R.back + R.ground + shade(hx, 1240, 420, 70, 0.5) + m.svg + p.svg + CO.bullet({ x: bl[0], y: bl[1], k: 74, ang: 122, glow: 1, t }).svg + p.smoke + shade(925, 1640, 120, 24, 0.5) + lan.svg + halo(lan.at.flame, 300, 0.45) + R.front + R.light);
@@ -277,7 +277,7 @@ const HITS = {
   5: (x) => { const k = K5(x); return [[k.bang, "bang"], [k.bird, "bird-fall"], [k.land, "thump"], [k.land + 0.75, "laugh"]]; },
   7: (x) => { const k = K7(x); return [...k.bang.map((b) => [b, "bang"]), ...k.land.map((b) => [b, "thump"]), [(k.bang[5] ?? 3) + 0.35, "yawn"]]; },
   9: (x) => { const k = K9(x); return [...k.frogs.map((f, i) => [f, "frog-stop-" + "LMR"[i]]), ...falls(0.2, 0.2 + stepRate * k.stop, (p) => (p - 0.2) / stepRate, "step"), [k.foot + 0.35, "it-heel"], [k.foot + 0.75, "it-sole"], [k.whistle, "whistle"], [k.stop, "stop"]]; },
-  10: (x) => { const k = K10(x), L = [[k.so, "turn"]]; for (let s = k.so, n = 0; s < x.d; s += 1 / 120) { const q = Math.floor(R10(x, s) / (95 * 1.65)); if (q > n) { n = q; L.push([s, "run"]); } } return [...L, [k.it - 0.12, "it-step"], [k.it + 0.42, "it-heel"]]; },
+  10: (x) => { const k = K10(x), L = [[k.so, "turn"]]; for (let s = k.so, n = 0; s < x.d; s += 1 / 120) { const q = Math.floor(R10(x, s) / (95 * 1.65)); if (q > n) { n = q; L.push([s, "run"]); } } return [...L, [k.straight + 0.52, "it-step"], [k.it + 0.16, "it-heel"]]; },
   11: (x) => { const k = K11(x); return [[0, "stop"], [0.35, "kneel"], [k.lead, "ember-glow"], [k.safe, "breath-out"], [k.hand, "it-near"], [x.d - 0.3, "eyes-wide"]]; },
   12: (x) => { const [b, c] = F12(x); return [[0.02, "whip"], [b, "reveal"], [b + (c - b) * K12.land, "hand-land"], [c, "face"], [c + 0.28, "jaw"]]; },
   13: (x) => { const k = K13(x); return [[0.05, "lantern-off"], [k.fall * 0.9, "body-land"], [k.lampLand, "lantern-land"], [0.95, "lantern-roll"], [k.bang, "bang"], [k.bang + 0.14, "breath"], [k.bang + 0.74, "breath"]]; },
