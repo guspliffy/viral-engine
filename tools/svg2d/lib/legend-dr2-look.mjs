@@ -87,7 +87,9 @@ export function mood(a = "night", b = a, u = 0) {
   return M;
 }
 mood();
-export const defs = L.defs, vignette = L.vignette, grain = L.grain, keys = L.keys;
+export const defs = L.defs, vignette = L.vignette, keys = L.keys;
+// the same 900 dots as folklore/look.mjs grain, as two paths (light, dark) instead of 900 rects: 69 KB -> 18 KB a frame
+export const grain = (seed = 1, a = 0.04) => { const d = ["", ""], v = (x) => n(x); for (let i = 0; i < 900; i++) { const w = v(1 + hash(i)), h = v(1 + hash(i + 9)); d[i % 2] += `M${v(hash(seed + i * 3.7) * W)} ${v(hash(seed + i * 5.1 + 2) * H)}h${w}v${h}h-${w}z`; } return `<path d="${d[0]}" fill="${INK}" opacity="${n(a)}"/><path d="${d[1]}" fill="#ffffff" opacity="${n(a)}"/>`; };
 export const grade = () => { const c = mix(GRADE[A], GRADE[B], U); return c.toLowerCase() === "#ffffff" ? "" : `<rect width="${W}" height="${H}" fill="${c}" style="mix-blend-mode:multiply"/>`; };
 export const { ink, lightBlobs, wob, patches, dabs, blades, smoothPath, taperPts, taper, paint, compact } = L;
 export { W, H, n, lerp, clamp, hash, mix };
