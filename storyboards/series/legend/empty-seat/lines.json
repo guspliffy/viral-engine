@@ -15,462 +15,149 @@
   }
  },
  "say": {
-  "L19": "Ay-lin? I'm hungry.",
-  "L119": "Ay-lin? I'm hungry.",
-  "L219": "Ay-lin? I'm hungry.",
-  "L115": "Oh... thank God.",
-  "L215": "Hhh... ahh."
+  "L319": "Ellin? I'm hungry.",
+  "L419": "Ellin, I'm hungry.",
+  "L519": "Elin... I'm hungry.",
+  "L619": "Ellin? I'm hungry.",
+  "L321": "Come on. Everyone's in there.",
+  "L421": "Come on, come on. Everyone's in there!",
+  "L521": "Come on... everyone's in there!",
+  "L621": "Come on. Everyone's in there.",
+  "L324": "Mine. I'm sitting here!",
+  "L424": "Mine. I'm sitting here!"
  },
  "lines": [
   [
-   "L01",
+   "L301",
    "N",
    "Everyone in there dies this year.",
    "low, close, plain"
   ],
   [
-   "L02",
-   "N",
-   "They can't see her. But they can hear her.",
-   "dark, careful"
-  ],
-  [
-   "L03",
-   "N",
-   "One sound, and they keep a seat for her.",
-   "clear, a warning"
-  ],
-  [
-   "L04",
-   "N",
-   "But she has to know if her brother is in there.",
-   "warmer, worried"
-  ],
-  [
-   "L05",
-   "G",
-   "Through the keyhole. And not one sound, child.",
-   "tired, kind, serious"
-  ],
-  [
-   "L06",
-   "N",
-   "In Sweden, they call it the year walk.",
-   "intrigued"
-  ],
-  [
-   "L07",
-   "N",
-   "A ghost sow guards the church.",
-   "dark, surprised"
-  ],
-  [
-   "L08",
-   "N",
-   "If Elin screams, it kills her.",
-   "slow, close"
-  ],
-  [
-   "L09",
-   "N",
-   "Midnight. And the church is full.",
-   "clear, uneasy"
-  ],
-  [
-   "L10",
-   "N",
-   "She sees only backs. And one of them is small.",
-   "tense, the end very plain"
-  ],
-  [
-   "L11",
-   "N",
-   "The baker. The teacher.",
-   "one after the other, cold"
-  ],
-  [
-   "L12",
-   "N",
-   "Grandma, who is asleep at home.",
-   "quiet but full, sad"
-  ],
-  [
-   "L13",
-   "N",
-   "And the small one?",
-   "held back"
-  ],
-  [
-   "L14",
-   "N",
-   "Only the old bell ringer. Axel is not in there.",
-   "relieved, warm"
-  ],
-  [
-   "L15",
-   "E",
-   "Haah...",
-   "one small sigh of relief"
-  ],
-  [
-   "L16",
-   "N",
-   "She listens. Nothing happens.",
-   "careful, then easy"
-  ],
-  [
-   "L17",
-   "N",
-   "But inside, they move over.",
-   "very plain, dark"
-  ],
-  [
-   "L18",
-   "N",
-   "Whoever sits there dies this year.",
-   "slow, plain"
-  ],
-  [
-   "L19",
-   "A",
-   "Elin? I'm hungry.",
-   "awake, happy"
-  ],
-  [
-   "L20",
-   "G",
-   "I'll go ahead, and keep you a seat.",
-   "warm, kind, in passing"
-  ],
-  [
-   "L21",
-   "A",
-   "Come on! Everyone's in there!",
-   "laughing, impatient"
-  ],
-  [
-   "L22",
-   "N",
-   "The same people. The same seats.",
-   "plain, colder"
-  ],
-  [
-   "L23",
-   "G",
-   "Come in, child. We kept your seat.",
-   "warm, kind, nothing scary"
-  ],
-  [
-   "L24",
-   "A",
-   "Mine! I'm sitting here!",
-   "laughing, loud"
-  ],
-  [
-   "L25",
-   "N",
-   "Everyone in there dies this year.",
-   "slow, plain, exactly like the first line"
-  ],
-  [
-   "L101",
+   "L401",
    "N",
    "Everyone in there dies this year.",
    "low, close, plain"
   ],
   [
-   "L102",
-   "N",
-   "They can't see her. But they can hear her.",
-   "dark, careful"
-  ],
-  [
-   "L103",
-   "N",
-   "One sound, and they keep a seat for her.",
-   "clear, a warning"
-  ],
-  [
-   "L104",
-   "N",
-   "But she has to know if her brother is in there.",
-   "warmer, worried"
-  ],
-  [
-   "L105",
-   "G",
-   "Through the keyhole. And not one sound, child.",
-   "tired, kind, serious"
-  ],
-  [
-   "L106",
-   "N",
-   "In Sweden, they call it the year walk.",
-   "intrigued"
-  ],
-  [
-   "L107",
-   "N",
-   "A ghost sow guards the church.",
-   "dark, surprised"
-  ],
-  [
-   "L108",
-   "N",
-   "If Elin screams, it kills her.",
-   "slow, close"
-  ],
-  [
-   "L109",
-   "N",
-   "Midnight. And the church is full.",
-   "clear, uneasy"
-  ],
-  [
-   "L110",
-   "N",
-   "She sees only backs. And one of them is small.",
-   "tense, the end very plain"
-  ],
-  [
-   "L111",
-   "N",
-   "The baker. The teacher.",
-   "one after the other, cold"
-  ],
-  [
-   "L112",
-   "N",
-   "Grandma, who is asleep at home.",
-   "quiet but full, sad"
-  ],
-  [
-   "L113",
-   "N",
-   "And the small one?",
-   "held back"
-  ],
-  [
-   "L114",
-   "N",
-   "Only the old bell ringer. Axel is not in there.",
-   "relieved, warm"
-  ],
-  [
-   "L115",
-   "E",
-   "Haah...",
-   "one small sigh of relief"
-  ],
-  [
-   "L116",
-   "N",
-   "She listens. Nothing happens.",
-   "careful, then easy"
-  ],
-  [
-   "L117",
-   "N",
-   "But inside, they move over.",
-   "very plain, dark"
-  ],
-  [
-   "L118",
-   "N",
-   "Whoever sits there dies this year.",
-   "slow, plain"
-  ],
-  [
-   "L119",
-   "A",
-   "Elin? I'm hungry.",
-   "awake, happy"
-  ],
-  [
-   "L120",
-   "G",
-   "I'll go ahead, and keep you a seat.",
-   "warm, kind, in passing"
-  ],
-  [
-   "L121",
-   "A",
-   "Come on! Everyone's in there!",
-   "laughing, impatient"
-  ],
-  [
-   "L122",
-   "N",
-   "The same people. The same seats.",
-   "plain, colder"
-  ],
-  [
-   "L123",
-   "G",
-   "Come in, child. We kept your seat.",
-   "warm, kind, nothing scary"
-  ],
-  [
-   "L124",
-   "A",
-   "Mine! I'm sitting here!",
-   "laughing, loud"
-  ],
-  [
-   "L125",
-   "N",
-   "Everyone in there dies this year.",
-   "slow, plain, exactly like the first line"
-  ],
-  [
-   "L201",
+   "L501",
    "N",
    "Everyone in there dies this year.",
    "low, close, plain"
   ],
   [
-   "L202",
+   "L601",
    "N",
-   "They can't see her. But they can hear her.",
-   "dark, careful"
+   "Everyone in there dies this year.",
+   "low, close, plain"
   ],
   [
-   "L203",
-   "N",
-   "One sound, and they keep a seat for her.",
-   "clear, a warning"
-  ],
-  [
-   "L204",
-   "N",
-   "But she has to know if her brother is in there.",
-   "warmer, worried"
-  ],
-  [
-   "L205",
-   "G",
-   "Through the keyhole. And not one sound, child.",
-   "tired, kind, serious"
-  ],
-  [
-   "L206",
-   "N",
-   "In Sweden, they call it the year walk.",
-   "intrigued"
-  ],
-  [
-   "L207",
-   "N",
-   "A ghost sow guards the church.",
-   "dark, surprised"
-  ],
-  [
-   "L208",
-   "N",
-   "If Elin screams, it kills her.",
-   "slow, close"
-  ],
-  [
-   "L209",
+   "L309",
    "N",
    "Midnight. And the church is full.",
    "clear, uneasy"
   ],
   [
-   "L210",
+   "L409",
    "N",
-   "She sees only backs. And one of them is small.",
-   "tense, the end very plain"
+   "Midnight. And the church is full.",
+   "clear, uneasy"
   ],
   [
-   "L211",
+   "L509",
    "N",
-   "The baker. The teacher.",
-   "one after the other, cold"
+   "Midnight. And the church is full.",
+   "clear, uneasy"
   ],
   [
-   "L212",
-   "N",
-   "Grandma, who is asleep at home.",
-   "quiet but full, sad"
-  ],
-  [
-   "L213",
+   "L313",
    "N",
    "And the small one?",
    "held back"
   ],
   [
-   "L214",
+   "L413",
+   "N",
+   "And the small one?",
+   "held back"
+  ],
+  [
+   "L513",
+   "N",
+   "And the small one?",
+   "held back"
+  ],
+  [
+   "L314",
    "N",
    "Only the old bell ringer. Axel is not in there.",
    "relieved, warm"
   ],
   [
-   "L215",
-   "E",
-   "Haah...",
-   "one small sigh of relief"
-  ],
-  [
-   "L216",
+   "L414",
    "N",
-   "She listens. Nothing happens.",
-   "careful, then easy"
+   "Only the old bell ringer. Axel is not in there.",
+   "relieved, warm"
   ],
   [
-   "L217",
-   "N",
-   "But inside, they move over.",
-   "very plain, dark"
-  ],
-  [
-   "L218",
-   "N",
-   "Whoever sits there dies this year.",
-   "slow, plain"
-  ],
-  [
-   "L219",
+   "L319",
    "A",
    "Elin? I'm hungry.",
    "awake, happy"
   ],
   [
-   "L220",
-   "G",
-   "I'll go ahead, and keep you a seat.",
-   "warm, kind, in passing"
+   "L419",
+   "A",
+   "Elin? I'm hungry.",
+   "awake, happy"
   ],
   [
-   "L221",
+   "L519",
+   "A",
+   "Elin? I'm hungry.",
+   "awake, happy"
+  ],
+  [
+   "L619",
+   "A",
+   "Elin? I'm hungry.",
+   "awake, happy"
+  ],
+  [
+   "L321",
    "A",
    "Come on! Everyone's in there!",
    "laughing, impatient"
   ],
   [
-   "L222",
-   "N",
-   "The same people. The same seats.",
-   "plain, colder"
+   "L421",
+   "A",
+   "Come on! Everyone's in there!",
+   "laughing, impatient"
   ],
   [
-   "L223",
-   "G",
-   "Come in, child. We kept your seat.",
-   "warm, kind, nothing scary"
+   "L521",
+   "A",
+   "Come on! Everyone's in there!",
+   "laughing, impatient"
   ],
   [
-   "L224",
+   "L621",
+   "A",
+   "Come on! Everyone's in there!",
+   "laughing, impatient"
+  ],
+  [
+   "L324",
    "A",
    "Mine! I'm sitting here!",
    "laughing, loud"
   ],
   [
-   "L225",
-   "N",
-   "Everyone in there dies this year.",
-   "slow, plain, exactly like the first line"
+   "L424",
+   "A",
+   "Mine! I'm sitting here!",
+   "laughing, loud"
   ]
  ]
 }
