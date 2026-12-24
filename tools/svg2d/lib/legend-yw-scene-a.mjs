@@ -112,11 +112,13 @@ S[3] = (s, x, t) => {
   return benchFrame({ t: s, turn: 1, ...cam(1.42, [540, 1130], [540, 1010]), who: { grandma: { hand: { at, pose: "flat", side: -1, aim: tk(a, [[0, 120], [0.5, 150], [1.08, 172], [1.5, 160]]) } } } });
 };
 // ---------------------------------------------------------------- 4: he puts her mitten on
-S[4] = (s, x) => {
-  const R = HO.home("BED", { t: s }), pull = tk(s, [[0, 0], [0.12, 0], [0.42, 1], [0.62, 0.72], [0.95, 1.5], [1.2, 1.12]]) - 1, tug = pull * 26, c = W(x, "L04", "brother") + 0.75, co = Math.max(0, seg(s, c, c + 0.1) * (1 - seg(s, c + 0.55, c + 0.85))), hack = co * Math.abs(Math.sin((s - c) * Math.PI * 4.2)), pat = Math.max(pulse2(s, 1.42, 0.3), pulse2(s, 1.76, 0.3));
-  const a = PP.person("axel", { ...P3(V.BED.people.axel), t: s, x: 330 + 10 * hack, y: 930 + 16 * co + 14 * hack, yaw: 38, headYaw: 46 - 14 * co, pitch: 12 + 16 * co, roll: 4 * hack, wet: 1, expr: ex(s, [[0, "sick"], [c - 0.05, "cough", 0.1], [c + 0.6, "sick", 0.25]]), legs: false, hands: { L: { at: [525 + tug, 1222], pose: "hold", z: 0.95, aim: [1, -0.25] }, R: { at: [600 + tug * (1 - seg(s, 1.1, 1.35)) - 24 * seg(s, 1.1, 1.35), 1130 - 62 * pat + 10 * seg(s, 1.1, 1.35)], pose: "rest", z: 0.8, aim: [1, 0.25] } } });
-  const e = PP.person("elin", { ...P3(V.BED.people.elin), t: s, yaw: -38, headYaw: -52, wear: "open", pose: "sit", expr: "worried", pitch: 10 + 4 * co, look: [-0.5, 0.5 - 0.6 * co], hands: { L: { at: [525 + tug, 1195 + 5 * pulse2(s, 1.57, 0.2) + 5 * pulse2(s, 1.91, 0.2)], pose: "relax", z: 0.85, aim: [-1, 0.02] }, R: { lap: true } } });
-  return push({ z: lerp(1.0, 1.05, s / x.d), at: [520, 1080] }, R.back + HO.inBed(a.front) + R.mid + e.svg + a.hands + (R.front ?? "") + R.light);
+S[4] = (s, x) => {   // m = how far the mitten is on her hand (0 only its rim .. 1 on); his hands hold it by the cuff
+  const R = HO.home("BED", { t: s }), m = tk(s, [[0.05, 0.12], [0.36, 0.6], [0.52, 0.55], [0.86, 1.04], [1.0, 1]]), tug = 10 * (pulse2(s, 0.1, 0.4) + pulse2(s, 0.52, 0.45)), c = W(x, "L04", "brother") + 0.75, co = seg(s, c, c + 0.1) * (1 - seg(s, c + 0.55, c + 0.85)), hack = co * Math.abs(Math.sin((s - c) * Math.PI * 4.2)), let0 = seg(s, 1.05, 1.32), pat = pulse2(s, 1.4, 0.3) + pulse2(s, 1.74, 0.3), beat = pulse2(s, 1.6, 0.16) + pulse2(s, 1.94, 0.16);
+  const hx = 520 + tug, hy = 1186 + 6 * beat, mx = hx - 112 * (1 - m), cuff = mx + 44;
+  const a = PP.person("axel", { ...P3(V.BED.people.axel), t: s, x: 330 + 10 * hack, y: 930 + 16 * co + 14 * hack, yaw: 38, headYaw: 46 - 14 * co, pitch: 12 + 16 * co, roll: 4 * hack, wet: 1, blink: s < 1 ? 0 : undefined, look: [0.6, 0.7], expr: ex(s, [[0, "sick"], [c - 0.05, "cough", 0.1], [c + 0.6, "sick", 0.25]]), legs: false, hands: { L: { at: [cuff - 6 - 34 * let0, hy + 72 + 6 * let0], pose: "hold", z: 0.95, aim: [1, -0.25] }, R: { at: [cuff + 2 - 30 * let0, hy - 64 - 8 * let0 + (8 * beat) - 64 * pat], pose: "rest", z: 0.8, aim: [1, 0.12] } } });
+  const e = PP.person("elin", { ...P3(V.BED.people.elin), t: s, yaw: -38, headYaw: -52, wear: "open", pose: "sit", expr: "worried", pitch: 10 + 4 * co, look: [-0.5, 0.5 - 0.6 * co], bareR: true, hands: { L: { at: [hx, hy], pose: "relax", z: 0.85, aim: [-1, 0.02] }, R: { lap: true } } });
+  const mit = PP.mitten({ x: mx - 6, y: hy + 2, k: 158, state: "worn", ang: 178, side: -1, t: s }).svg;
+  return push(cam(lerp(1.16, 1.24, s / x.d), [588, 1080], [540, 1080]), R.back + HO.inBed(a.front) + R.mid + e.svg + mit + a.hands + (R.front ?? "") + R.light);
 };
 // a soft up and down: 0 at a, 1 in the middle, 0 at a + d
 function pulse2(t, a, d) { const u = (t - a) / d; return u <= 0 || u >= 1 ? 0 : Math.sin(Math.PI * u) ** 2; }
@@ -179,23 +181,23 @@ S[9] = (s, x) => {
     elin: { hold: seg(s, 0.2, 0.6), shake: 0.35 * full, tear: tk(s, [[0.6, 0], [kill, 0.25], [x.d, 0.8]]), bow: lerp(-6, -3, b), ...(s < kill ? { expr: { from: "scared", to: "screamComing", u: full } } : { expr: { from: "screamComing", to: "bite", u: seg(s, kill + 0.1, kill + 0.3) } }) } });
 };
 // what flies out of a roar: wet drops and torn breath, from the mouth to screen left
-function spray(a, [x0, y0], n = 46) {
-  if (a <= 0) return ""; let d = "", c = "", dk = "";
-  for (let i = 0; i < n; i++) { const born = hash(i * 3 + 1) * 0.75, u = (a - born) / (0.3 + 0.2 * hash(i * 5)); if (u <= 0 || u >= 1) continue; const an = Math.PI + (hash(i * 7) - 0.5) * 0.95 - 0.05, r = 60 + 980 * u ** 0.8, x = x0 + Math.cos(an) * r, y = y0 + Math.sin(an) * r + 130 * u * u, l = 16 + 52 * (1 - u) * hash(i * 9 + 2) + 10, w = 3 + 6 * hash(i * 11); const cs = Math.cos(an), sn = Math.sin(an); d += `M${f1(x)} ${f1(y - w)}L${f1(x + cs * l)} ${f1(y + sn * l)}L${f1(x)} ${f1(y + w)}A${f1(w)} ${f1(w)} 0 0 0 ${f1(x)} ${f1(y - w)}Z`; }
-  for (let i = 0; i < 9; i++) { const born = hash(i * 13 + 4) * 0.5, u = (a - born) / 0.55; if (u <= 0 || u >= 1) continue; const an = Math.PI + (hash(i * 17) - 0.5) * 0.7, r = 90 + 760 * u, x = x0 + Math.cos(an) * r, y = y0 + Math.sin(an) * r, w = (40 + 90 * u) * (0.7 + 0.6 * hash(i)), al = Math.sin(Math.PI * u) * 0.3; const q = Array.from({ length: 8 }, (_, j) => { const b = j / 8 * 6.283, m = 0.75 + 0.5 * hash(i * 5 + j); return `${f1(x + Math.cos(b) * w * 1.6 * m)} ${f1(y + Math.sin(b) * w * 0.55 * m)}`; }); c += `<path d="M${q.join("L")}Z" fill="${M.tuskS}" stroke="${M.tuskS}" stroke-width="${f1(w * 0.3)}" stroke-linejoin="round" opacity="${f1(al * 100) / 100}"/>`; }
-  void dk; return c + (d ? `<path d="${d}" fill="${E.tear}" stroke="${INK}" stroke-width="2" opacity=".85"/>` : "");
+function spray(a, [x0, y0], n = 70) {
+  if (a <= 0) return ""; let d = "", c = ""; const foul = mix(M.hideS, E.ember, 0.3);
+  for (let i = 0; i < n; i++) { const born = hash(i * 3 + 1) * 0.75, u = (a - born) / (0.3 + 0.2 * hash(i * 5)); if (u <= 0 || u >= 1) continue; const an = Math.PI + (hash(i * 7) - 0.5) * 0.95 - 0.05, r = 60 + 980 * u ** 0.8, x = x0 + Math.cos(an) * r, y = y0 + Math.sin(an) * r + 130 * u * u, l = 26 + 90 * (1 - u) * hash(i * 9 + 2), w = 4 + 10 * hash(i * 11) ** 1.6; const cs = Math.cos(an), sn = Math.sin(an); d += `M${f1(x)} ${f1(y - w)}L${f1(x + cs * l)} ${f1(y + sn * l)}L${f1(x)} ${f1(y + w)}A${f1(w)} ${f1(w)} 0 0 0 ${f1(x)} ${f1(y - w)}Z`; }
+  for (let i = 0; i < 9; i++) { const born = hash(i * 13 + 4) * 0.5, u = (a - born) / 0.55; if (u <= 0 || u >= 1) continue; const an = Math.PI + (hash(i * 17) - 0.5) * 0.7, r = 90 + 760 * u, x = x0 + Math.cos(an) * r, y = y0 + Math.sin(an) * r, w = (40 + 90 * u) * (0.7 + 0.6 * hash(i)), al = Math.sin(Math.PI * u) * 0.2; const q = Array.from({ length: 8 }, (_, j) => { const b = j / 8 * 6.283, m = 0.75 + 0.5 * hash(i * 5 + j); return `${f1(x + Math.cos(b) * w * 1.6 * m)} ${f1(y + Math.sin(b) * w * 0.55 * m)}`; }); c += `<path d="M${q.join("L")}Z" fill="${foul}" stroke="${foul}" stroke-width="${f1(w * 0.3)}" stroke-linejoin="round" opacity="${f1(al * 100) / 100}"/>`; }
+  return c + (d ? `<path d="${d}" fill="${E.tear}" stroke="${INK}" stroke-width="2" opacity=".9"/>` : "");
 }
 const bitten = (o) => ({ expr: "bite", ...o });
 S[10] = (s, x, t) => {
   const { a, d } = loc(x, t);
   if (x.framing === "A") {
     const roar = Math.min(seg(a, 0, 0.15), 1), gust = seg(a, 0.08, 0.24), j = [10 * gust * Math.sin(a * 71) * (1 - 0.5 * a / d), 8 * gust * Math.cos(a * 59) * (1 - 0.5 * a / d)], fl = 0.08 * Math.sin(a * 41);
-    return snoutFrame({ t: 3 + s, z: lerp(1.03, 1.0, seg(a, 0, 0.2)), at: [470, 1000], dx: j[0], dy: j[1], wind: -gust, stir: lin(a, 0.1, 1.5), sow: { open: lerp(0.12, 1, roar) + 0.04 * gust * Math.sin(a * 37), tilt: lerp(-9, 0, roar), ear: lerp(1, 0.2, roar), shake: gust, steam: gust, look: [-0.8, 0.25] },
+    return snoutFrame({ t: 3 + s, z: lerp(1.03, 1.0, seg(a, 0, 0.2)), at: [470, 1000], dx: j[0] - 95 * seg(a, 0, 0.2), dy: j[1], wind: -gust, stir: lin(a, 0.1, 1.5), sow: { open: lerp(0.12, 1, roar) + 0.04 * gust * Math.sin(a * 37), tilt: lerp(-9, 0, roar), ear: lerp(1, 0.2, roar), shake: gust, steam: 0, look: [-0.8, 0.25] },
       elin: { ...bitten(), tear: 0.85, wind: [-0.95 * gust + fl * gust, -0.18 * gust + fl * gust], bow: lerp(-3, -11, go(a, 0.08, 0.32)), shake: 0.6 * gust, hold: 1 }, over: ({ G }) => spray(a - 0.08, G.at.mouth ?? G.at.snout) });
   }
   const calm = seg(a, 0.25, 0.95), w = 1 - calm, R = WO.wood("EYES", { t: 4 + s, stir: lin(a, -0.9, 0.75), wind: -w }), fl = 0.1 * Math.sin(a * 33) * w;
-  const e = PP.person("elin", { ...P3(V.EYES.people.elin), t: s, blink: 0, tear: 0.85, expr: { name: "bite", open: 1.4 }, wind: [-0.95 * w + fl, -0.15 * w + fl], shake: 0.5 * w + 0.12, hands: { L: { pose: "mouth" } } }), nose = e.at.nose, br = (b, sd, side) => { const u = (a - b) / 0.62; return u > 0 && u < 1 ? PP.breath({ x: nose[0] + side * 12, y: nose[1] + 24, dir: [side * 0.8, 0.35], u: u * 0.8, k: 260, a: 0.75, seed: sd }) : ""; };
-  return push({ z: lerp(1.0, 1.05, a / d), at: [540, 900] }, R.back + e.svg + br(0.5, 2, -1) + br(0.5, 4, 1) + br(1.0, 6, -1) + br(1.0, 8, 1) + (R.front ?? "") + (R.light ?? ""));
+  const e = PP.person("elin", { ...P3(V.EYES.people.elin), t: s, blink: 0, tear: 0.85, expr: { name: "bite", open: 1.4 }, wind: [-0.95 * w + fl, -0.15 * w + fl], shake: 0.5 * w + 0.12, hands: { L: { pose: "mouth" } } }), nose = e.at.nose, br = (b, sd, side) => { const u = (a - b) / 0.62; return u > 0 && u < 1 ? PP.breath({ x: nose[0] + side * 62, y: nose[1] + 14, dir: [side * 0.95, 0.12], u: u * 0.85, k: 250, a: 0.8, seed: sd }) : ""; };
+  return push({ z: lerp(1.0, 1.05, a / d), at: [540, 900] }, R.back + e.svg + br(0.42, 4, 1) + br(0.92, 8, 1) + (R.front ?? "") + (R.light ?? ""));
 };
 S[11] = (s, x, t) => {
   const { a, d } = loc(x, t);
