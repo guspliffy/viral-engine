@@ -1,4 +1,4 @@
-// What time is it?: Y's PROOF. node tools/svg2d/lib/legend-bv-yard-proof.mjs hook | a | b | c | views | motion   -> sheets in OUT (--out dir). Ovals + car window at BP's numbers.
+// What time is it?: Y's PROOF. node tools/svg2d/lib/legend-bv-yard-proof.mjs hook | a | b | c | big | views | motion   -> sheets in OUT (--out dir). Ovals + car window at BP's numbers.
 import { createRequire } from "node:module";
 import { mkdirSync, readFileSync } from "node:fs";
 import * as BV from "./legend-bv-look.mjs";
@@ -26,7 +26,7 @@ const RUN = {
   a: () => sheet([V("PASS", "eve"), V("GAP", "eve"), V("GAP", "eve", { behind: "window" }, { label: "GAP window" }), V("ARM", "morning"), V("YARDDAY", "day"), V("MITTEN", "day")], "a.jpg", { cols: 3, tw: 390 }),
   b: () => sheet([V("DOORWAY", "eve"), V("SQUEEZE", "eve"), V("SLEEVE", "eve"), V("SHOUT", "eve"), V("SHOUT", "eve", { pan: 1 }, { label: "SHOUT pan 1" }), V("DUSK", "dusk")], "b.jpg", { cols: 3, tw: 390 }),
   c: () => sheet([V("INCAR", "morning"), V("SCHOOL", "morning"), V("STAIRS", "stair", { lift: 0.45 }), V("FLOOR", "stair")], "c.jpg", { cols: 4, tw: 390 }),
-  big: () => sheet([V("PASS", "eve", {}, { bare: 1 }), V("HOOK", "dusk", { time: BP.TIME[31].church }, { bare: 1 }), V("YARDDAY", "day", {}, { bare: 1 }), V("DOORWAY", "eve", {}, { bare: 1 }), V("DUSK", "dusk", {}, { bare: 1 }), V("MITTEN", "day", {}, { bare: 1 })], "big.jpg", { cols: 3, tw: 390 }),
+  big: () => sheet([V("PASS", "eve"), V("HOOK", "eve", {}, { bare: 1 }), V("YARDDAY", "day"), V("DOORWAY", "eve", {}, { bare: 1 }), V("DUSK", "dusk", {}, { bare: 1 }), V("STAIRS", "stair", { lift: 0.5 })], "big.jpg", { cols: 3, tw: 390 }),
   views: () => sheet([V("PASS", "eve", {}, { bare: 1 }), V("GAP", "eve"), V("GAP", "eve", { behind: "window" }, { label: "GAP window" }), V("ARM", "morning", {}, { bare: 1 }), V("YARDDAY", "day"), V("MITTEN", "day", {}, { bare: 1 }), V("DOORWAY", "eve", {}, { bare: 1 }), V("SQUEEZE", "eve"), V("SLEEVE", "eve", {}, { bare: 1 }), V("SHOUT", "eve"), V("DUSK", "dusk", {}, { bare: 1 }), V("INCAR", "morning"), V("SCHOOL", "morning"), V("STAIRS", "stair", { lift: 0.5 }), V("FLOOR", "stair")], "yard-views.jpg", { cols: 5, tw: 232 }),
   motion: () => { const T = []; for (let i = 0; i < 12; i++) T.push(V("SHOUT", "eve", { pan: i / 11, open: 1 }, { t: i / 12, label: "pan f" + i })); for (let i = 0; i < 12; i++) T.push(V("STAIRS", "stair", { lift: i / 11 }, { t: i / 12, label: "lift " + (i / 11).toFixed(2) })); for (let i = 0; i < 12; i++) T.push(V("DUSK", "dusk", { kitchenLight: BV.clamp((6 - i) / 2) }, { t: i / 12, label: "light f" + i })); return sheet(T, "yard-motion.jpg", { cols: 12, tw: 150 }); },
 };
