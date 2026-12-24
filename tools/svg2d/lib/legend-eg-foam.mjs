@@ -161,7 +161,7 @@ export function churn(t, x, hw, y, o = {}) {
   const k = o.k ?? hw * 0.16, H = [], sq = o.sq ?? 0.3, on = o.on ?? 1; let w = ""; const n = Math.round((hw / k) * 7);
   for (let j = 0; j < 3; j++) for (let i = 0; i <= n; i++) { const q = i * 5.9 + j * 311 + (o.seed ?? 2), v = clamp((i + jit(q, 0.6)) / n), a = lerp(-0.02, Math.PI + 0.02, v), e = noise((i / n) * 7 + j * 3 + t * 0.35, 6), R = k * (0.35 + 1.05 * e) * (0.55 + 0.75 * hash(q + 1)) * (1 - 0.2 * j) * on * (0.4 + 0.6 * Math.sin(Math.PI * v) ** 0.5) * (1 + 0.1 * Math.sin(t * 3.1 + i * 1.7)); if (R < 1.5 || (j && e < 0.35)) continue; const ex = 1 + j * 0.13 * (0.6 + e) + 0.02 * Math.sin(t * 1.4 + i); H.push([x + Math.cos(a) * hw * ex, y + Math.sin(a) * hw * sq * ex - R * 0.4 + j * k * 0.35, R, q, j]); }
   for (let i = 0; i < 16; i++) { const c = t / 1.9 + hash(i * 3.1), u = c - Math.floor(c), a = Math.PI * hash(i * 7.7 + Math.floor(c)), R = hw * (1.1 + 0.75 * u), L = hw * 0.34 * Math.sin(Math.PI * u); w += `M${h5(x + Math.cos(a) * R - L / 2)} ${h5(y + Math.sin(a) * R * sq + k * 0.6)}q${h5(L / 2)} ${h5(k * 0.3)} ${h5(L)} 0q${h5(-L / 2)} ${h5(k * 0.62)} ${h5(-L)} 0`; }
-  H.sort((a, b) => a[1] - b[1]); return P(`M${h5(x - hw)} ${h5(y)}A${h5(hw)} ${h5(hw * sq)} 0 0 0 ${h5(x + hw)} ${h5(y)}Z`, mix(M.foamD, M.sea, 0.35), on) + P(w, M.foam, 0.85 * on) + heapSvg(H, whiteC(), { ink: clamp(k * 0.13, 2, 5), drop: k * 0.18 });
+  H.sort((a, b) => a[1] - b[1]); return P(`M${h5(x - hw)} ${h5(y)}A${h5(hw)} ${h5(hw * sq)} 0 0 0 ${h5(x + hw)} ${h5(y)}Z`, o.fill ?? mix(M.foamD, M.sea, 0.35), on) + P(w, M.foam, 0.85 * on) + heapSvg(H, whiteC(), { ink: clamp(k * 0.13, 2, 5), drop: k * 0.18 });
 }
 // ---------------------------------------------------------------- PUBLIC
 export const _pat = pattern;
