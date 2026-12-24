@@ -23,7 +23,7 @@
 //   CUT      door 0 shut .. 1 swung out into the snow behind Elin (32: door 1)
 //   BENCH    mask 0..1  the keyhole we look through: 1 = the plan's size, smaller = we come nearer to it, below .4 its rim has left the picture, 0 = none (cheapest)
 //            maskShift px | [x, y]  her breathing, the look to the left and right (13)      maskZoom 1.0..1.1 the slow push of 15
-//            gap [x0, x1] | null  px of the plank without frost (23: null = frost lies on the empty place; after the wipe [470, 660])
+//            gap [x0, x1] | null  px of the plank without frost (23: null = frost lies on the empty place; after the wipe [436, 626])
 //   RING     ringAng degrees (0..25) turns the ring about its boss      crack 0..1 the leaf goes in by a finger's width: black gap with green light at the right (at.gap)
 //   DOOR     beamTo [x, y] where the green beam ends = her eye (default [500, 886])
 //   SEAT     wiped 0..1 a hand clears the frost in two strokes (0 to .5 there, .5 to 1 back); put the hand on at.wipe(wiped) (= YC.wipeAt). By day it is clean

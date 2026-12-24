@@ -13,7 +13,7 @@
 //     o.look   [x, y] -1..1 on the screen (default: at us; CUT at the door), or YC.lookTo([x, y] head, [tx, ty] target): shot 21 = the breath cloud, everybody the same target
 //     o.expr o.talk o.blink (alive): smile kind talk asleep whisper stern calm laugh, or { from, to, u }: cast/yw-heads.mjs     o.breath 0..1 one white cloud at the mouth, u of its life (alive only)
 //     o.hand   { at: [x, y] the WRIST on the screen, pose: "flat" | "hold", aim (deg, way of the fingers, default = the forearm), side -1 | 1 (which arm, default the side of at), bend }: one arm reaches out, drawn in `hands`. Reach 1.8 k. The arm comes from under the shawl.
-//        30A Grandma's pat: { at: [565, 1430 - 40 * YC.patLift(u)] } at SEATS.day      3B the hand on the wood: { at: [540 + 40 * sin, 1435] }      31 round Axel: { at: his far shoulder, pose: "flat" }
+//        30A Grandma's pat: { at: [531, 1430 - 40 * YC.patLift(u)] } at SEATS.day      3B the hand on the wood: { at: [540 + 40 * sin, 1435] }      31 round Axel: { at: his far shoulder, pose: "flat" }
 //     at = crown chin mouth eyeL eyeR nose ear neckTop | head neck seat shoulderL shoulderR (hand elbow)
 //   YC.row(view, i 1..3, o) -> { back, front, svg, people }      the plain people of row i (1 = right in front of the last bench); o as sitter (dead, turn, crank, listen, look, lookAt: [x, y] = everybody to one point, t).   YC.rowSeats(view, i) = where they sit
 //        BENCH order: row 3, 2, 1 (back, the set's bench, front), then the last bench.  CUT leaves out who is beyond the right edge (o.pad 50 px: more for a big push)

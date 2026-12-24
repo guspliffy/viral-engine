@@ -13,3 +13,11 @@ A part that fails or looks wrong: a small fault in a file whose owner has finish
 CHECK as you go: `node tools/svg2d/film.mjs CLIP/board.mjs out/<you>/f --from <a> --to <b> --fps 3 --w 147` (contact sheet), and `--fps 12` for your three hardest moves; every shot once at 540 px wide. Then one pass of fixes. `node tools/svg2d/limbgate.mjs CLIP/board.mjs --from <a> --to <b>` (see its header): 0 or "intended: <why>" lines sent in your report (real faults are fixed, not called intended). Two share 4 cores: at most 2 render processes each, nothing over 60 s in the foreground.
 DONE WHEN: all your shots stand in the board and move; sheets film-<SA|SB>.jpg (3 fps, <= 1200 px) and hero frames beside their keys (SA: 1, 9, 15; SB: 20, 24, 32) are saved in SHEETS.
 REPORT <= 180 words: per shot OK / weak (why), KB max, what is still below the key.
+## Director's notes after the design check (24 Dec, read before you start)
+- CLIP/proof/combo.mjs holds the checked calls for 23 frames (stoop, hug, Axel big in 32, sow 30 px to the right, `R.light` BEFORE Elin in 8 and 9): start from those, not from RECIPES. DESIGN-CHECK.md items 1, 3-8, 11 and 12 are already in the libs.
+- THE GREEN BEAM in DOOR and CUT looks like rays out of her eyes. It is light that falls OUT of the keyhole: weakest at her face (alpha .12 there, .4 at the hole), and she gets a small green light patch round the eye instead.
+- 15 and 18: the mask may grow until the last bench's faces are 250 px high; 13 starts smaller.
+- F1 (the fixer) works beside you on: the saw fin (gloson.mjs sawFin), `YC.seatSides({ dead })` for SEAT, necks from behind, STOVE `cap: false`, weight of CUT 32. Call them as DESIGN-CHECK.md describes them; pull the new state when he commits.
+- Weight: 700 KB is the goal, 760 is the wall. Use `YC.cutPeople` / skip who is off the frame.
+- Voices L01 L09 L13 L14 L19 L21 L24 are guessed in timing.json until they arrive: never type a time, use x.word / x.voEnd.
+- Two composers + a fixer + the sound share 4 cores and 15 GB: one render process each.
