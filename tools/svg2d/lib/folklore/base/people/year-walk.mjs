@@ -17,7 +17,7 @@ const { hash, E } = YW, D = Math.PI / 180, R1 = (v) => Math.round(v * 10) / 10;
 export const ELIN_PROP = { ...grow(KATE_PROP, 0.88), head: 3.93, sw: 0.345, hw: 0.165 };
 export const AXEL_PROP = { ...grow(KATE_PROP, 0.77), head: 3.44, sw: 0.31, hw: 0.15 };
 const headOf = (fn, who) => (st, a) => { const q = { ...a, expr: "calm", ...(st.face ?? {}), t: st.t ?? 0, seed: who === "elin" ? 2 : 5, blink: st.face?.blink ?? 0, owner: st.P.id }; return st.headArt ? { back: "", at: {}, ...st.headArt(q) } : fn(q); };
-const lean = (P) => ({ ...P, draw: ((d) => (st, cam) => { const r = d(st, cam); return st.noLegs ? { ...r, lower: "" } : r; })(P.draw) });
+const lean = (P) => ({ ...P, draw: ((d) => (st, cam) => { const r = d(st, cam); const q = st.tie ? { ...r, torso: r.torso + st.tie(cam) } : r; return st.noLegs ? { ...q, lower: "" } : q; })(P.draw) });   // st.tie(cam): the blanket over his shoulders
 const faces = () => feelings(B0, YW_EXPR, "calm", {}, 1);
 let SIDE = "L";   // which arm is being drawn: the hand's skin asks for it (the base draws sleeve, then hand)
 const handSkin = (st) => (st.mitts?.[SIDE] ? RED(st.mitts[SIDE]) : st.cold?.[SIDE] ? COLD() : { f: YW.M.skin, s: YW.M.skinS, l: YW.M.skinL });
