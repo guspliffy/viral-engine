@@ -16,6 +16,7 @@
 import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { popPartner } from "./armcheck.mjs";
 
 export const RATIO_MIN = 0.75, RATIO_MAX = 1.35, LONG_HEADS = 4.8, SHORT_HEADS = 2.0, BACK_HEADS = 0.1, ANKLE_MIN = 55, TOE_UP = 0.33, OFF_HEADS = 0.35, POP_PX = 60, POP_DT = 1 / 12, SIDE = 0.85;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -105,8 +106,8 @@ export async function legcheck(boardPath, { every = 0, libs = [] } = {}) {
       const figs = new Map();
       for (const [key, g] of A) { nLegs++; for (const f of judge(g)) add(sh.id, t, f.kind, key, f.text, f.v); const F = figOf(g); figs.set(F, [...(figs.get(F) ?? []), g]); }
       for (const [F, legs] of figs) for (const f of pairJudge(legs)) add(sh.id, t, f.kind, F, f.text, f.v);
-      const tb = t + POP_DT <= sh.end - 0.01 ? t + POP_DT : t - POP_DT;
-      if (tb > sh.at + 0.005) { const B = legsAt(S, tb); for (const [key, a] of A) { const b = B.get(key); if (b) for (const f of popJudge(a, b)) add(sh.id, Math.min(t, tb), f.kind, key, f.text, f.v); } }
+      const tb = popPartner(t, sh, S.CUTS);
+      if (tb !== null) { const B = legsAt(S, tb); for (const [key, a] of A) { const b = B.get(key); if (b) for (const f of popJudge(a, b)) add(sh.id, Math.min(t, tb), f.kind, key, f.text, f.v); } }
     }
   }
   const rows = [...found.values()].sort((a, b) => a.t0 - b.t0 || a.kind.localeCompare(b.kind));

@@ -27,4 +27,10 @@ const pops = cutPops(diffs(b2), { fps });
 console.log(pops.map((f) => `${f.t0}-${f.t1} ${f.kind} ${f.id} ${f.msg}`).join("\n") || "(no CUT_POP)");
 const gp = pops.map((f) => `${f.kind}@${f.t1}`).join(" ");
 if (gp !== "CUT_POP@2.2") { console.error(`FAIL: got "${gp}", want "CUT_POP@2.2"`); process.exit(1); }
+// a planned cut inside a shot (board CUTS): one shot over the hard cut at 2.0 s gives SNAP, split there it gives none
+import { splitAtCuts } from "./motioncheck.mjs";
+const one = [{ id: "x", at: 0, end: 4 }], snaps = (c) => check(diffs(b2), splitAtCuts(one, c), { fps }).filter((f) => f.kind === "SNAP" && f.t0 < 2.05).length;
+if (snaps([]) !== 1 || snaps([2]) !== 0) { console.error(`FAIL: CUTS: ${snaps([])} SNAP without, ${snaps([2])} with the cut (want 1 and 0)`); process.exit(1); }
+const sp = JSON.stringify(splitAtCuts([{ id: "a", at: 0, end: 4 }, { id: "b", at: 4, end: 8 }], [6, 4, 0, 9, 6, 5]).map((q) => [q.id, q.at, q.end]));
+if (sp !== '[["a",0,4],["b",4,5],["b",5,6],["b",6,8]]') { console.error(`FAIL: splitAtCuts ${sp}`); process.exit(1); }
 console.log("motioncheck selftest ok");
