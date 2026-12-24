@@ -3,7 +3,7 @@
 //   import { karaHead } from "./folklore/cast/kara-head.mjs";      KK.resetIds() + KK.mood(..) first
 //   karaHead(o) -> { back, face, front, svg, at }       DRAW back (mane + neck), [body parts], face, front (strips over the face). svg = all three
 //     x, y      the point BETWEEN THE EYES, screen px       k   px from skull top to upper lip (KP: kara [x, y, k]). The jaw comes on top: chin at about + .55 k (open 0) .. + .95 k (open 1) under the lip
-//     yaw       -75..75, + = faces screen right      pitch  + = looks down (-25..30)      roll  + = clockwise (key-i1: yaw 14, pitch 6, roll -31)
+//     yaw       -50..50 (it holds to 75, but flat: no nose to show), + = faces screen right      pitch  + = looks down (-25..30)      roll  + = clockwise (key-i1: yaw 14, pitch 6, roll -31)
 //     open      0..1 the jaw: 0 = it already hangs, 1 = the long black slot of the key. IT DOES NOT MOVE WHEN IT SPEAKS: use throat
 //     throat    0..1 the sack under the jaw swells, left and right of it (give it the voice's loudness, softened)
 //     look      [x, y] -1..1 SCREEN direction of the pinpoints. The eyes never blink
@@ -33,7 +33,7 @@ export function space(o) {   // the head's own space: x right, y down, z toward 
   const raw = (p, u = 0) => { const P = pose(u), [x, y, z] = p, z0 = z - f0, x1 = x * P.cy + z0 * P.sy, z1 = -x * P.sy + z0 * P.cy, y1 = y * P.cp + z1 * P.sp; return [P.x + (x1 * P.cr - y1 * P.sr) * k, P.y + (x1 * P.sr + y1 * P.cr) * k, z1]; };
   const at = (p, u = 0) => raw(p, u).slice(0, 2), F = (x, y, dz = 0) => at([x, y, zs(x, y) + dz]), facing = (x, y) => { const w = wid(y) * 1.06, P = pose(0), nx = x / (w * w), nz = zs(x, y) / (dep(y) ** 2) + 1e-3, l = Math.hypot(nx, nz); return (nz * P.cy - nx * P.sy) / l; };
   // where the skin turns away from us, left (-1) or right (1), at height y
-  const sil = (s, y) => { const P = pose(0), w = wid(y), sy = P.sy * s, d = sy > 0 ? dep(y) * 0.98 : 0.18 * (1 - 0.7 * sm(0.4, 0.7, y)), X = Math.hypot(w * P.cy, d * P.sy) * s, z = 0, x1 = X - f0 * P.sy, y1 = y * P.cp + z * P.sp - f0 * P.sp + (sy > 0 ? 0 : 0); return [P.x + (x1 * P.cr - y1 * P.sr) * k, P.y + (x1 * P.sr + y1 * P.cr) * k]; };
+  const sil = (s, y) => { const P = pose(0), w = wid(y), sy = P.sy * s, d = sy > 0 ? dep(y) * 0.98 : 0.18 * (1 - 0.7 * sm(0.4, 0.7, y)), jv = y > 0.5 ? sm(0.55, 1, (y - 0.5) / (jaw - 0.5)) * 0.9 : 0, bump = sy > 0 ? sy * (0.045 * Math.exp(-(((y + 0.17) / 0.07) ** 2)) - 0.05 * Math.exp(-(((y - 0.02) / 0.08) ** 2)) + 0.03 * Math.exp(-(((y - 0.2) / 0.07) ** 2))) : 0, X = lerp((Math.hypot(w * P.cy, d * P.sy) + bump) * s, dep(y) * P.sy + w * P.cy * s * 0.8, jv), z = 0, x1 = X - f0 * P.sy, y1 = y * P.cp + z * P.sp - f0 * P.sp + (sy > 0 ? 0 : 0); return [P.x + (x1 * P.cr - y1 * P.sr) * k, P.y + (x1 * P.sr + y1 * P.cr) * k]; };
   return { k, t, at, F, zs, wid, dep, sil, facing, pose: pose(0) };
 }
 export function karaHead(o) {
@@ -49,6 +49,11 @@ export function karaHead(o) {
   const nd = curve([NP(0, -0.26), NP(0.25, -0.24 - 0.22 * th), NP(0.5, -0.2 - 0.3 * th), NP(0.72, -0.2 - 0.14 * th), NP(1, -0.27), NP(1, 0.27), NP(0.72, 0.2 + 0.14 * th), NP(0.5, 0.2 + 0.3 * th), NP(0.25, 0.24 + 0.22 * th), NP(0, 0.26)], [0, 4, 5, 9]); void sw; void bl; void nm;
   let cords = "", cordL = ""; for (let i = 0; i < 9; i++) { const v = lerp(-0.9, 0.9, i / 8), q = [0.08, 0.3, 0.5, 0.72, 0.96].map((u, j) => NP(u, v * [0.23, 0.24 + 0.22 * th, 0.2 + 0.3 * th, 0.2 + 0.14 * th, 0.25][j])); cords += tube(q, [0.012, 0.024, 0.02 + 0.014 * (1 - th), 0.024, 0.01].map((w) => w * k)); if (i % 2) cordL += open(q.slice(1, 4).map(([x, y]) => [x + k * 0.018, y])); }
   const neck = inked(nd, mix(mix(col.d, INK, 0.45), col.s, 0.15 + 0.6 * th), lw * 0.9) + clipTo(nd, fill(cords, deep, 0.75) + pen(cordL, k * 0.01, mix(col.s, col.b, th), 0.55 + 0.4 * th) + (rim ? pen(open([0.2, 0.4, 0.6, 0.85].map((u, j) => NP(u, [0.24, 0.235 + 0.29 * th, 0.2 + 0.26 * th, 0.225][j] * (perp[0] * side > 0 ? -1 : 1)))), k * 0.03, rim, 0.55) : ""));
+  // the sack itself, under and beside the jaw, in front of the mane: slack at 0, round and pale at 1, the cords stand out on it
+  const sa = lerp(0.2, 0.6, th), sb0 = lerp(0.62, 0.42, th), sb1 = jawEnd + lerp(0.12, 0.34, th), SP = (a, v) => { const y = lerp(sb0, sb1, v), w = sa * Math.sin(Math.PI * clamp(0.16 + 0.8 * v ** 0.85)) ** 0.7; return S.at([a * w, y, -0.1 + 0.1 * th * (1 - a * a)]); }, sd = curve([...[0, 0.25, 0.5, 0.75, 0.93].map((v) => SP(-1, v)), SP(0, 1.02), ...[0.93, 0.75, 0.5, 0.25, 0].map((v) => SP(1, v))], [0, 10]); let sc = "", sl = "", sh2 = "";
+  for (let i = 0; i < 9; i++) { const a = lerp(-0.88, 0.88, i / 8) + (rn(i, 350) - 0.5) * 0.16, ve = 0.62 + 0.36 * rn(i, 351), bw = 0.6 + 0.9 * rn(i, 352); sc += tube([0.02, 0.35, 0.7, 1].map((v, j) => SP(a * (1 - 0.25 * v * v) + (j % 2 ? 0.05 : -0.04) * (rn(i, 353) - 0.3), v * ve)), [0.008, 0.015, 0.014, 0.002].map((w) => w * k * bw)); sl += tube([0.15, 0.45, 0.75, 0.92].map((v) => SP((a + 0.09 * side * -1) * (1 - 0.25 * v * v), v)), [0.002, lerp(0.012, 0.036, th), lerp(0.012, 0.034, th), 0.002].map((w) => w * k)); }
+  sh2 = curve([[0.25, 0], [0.45, 0.35], [0.35, 0.7], [0.1, 1.04], [1.3, 1.1], [1.3, 0]].map(([a, v]) => SP(a * -side, v)), [0, 3, 4, 5]);
+  const sack = inked(sd, mix(col.d, col.s, 0.35 + 0.65 * th), lw * 0.95) + clipTo(sd, fill(sh2, col.d, 0.7) + fill(sl, mix(col.s, col.l, 0.2 + 0.75 * th), 0.8) + fill(sc, deep, 0.8) + (rim ? pen(open([0.1, 0.35, 0.6, 0.85].map((v) => SP(-side, v))), k * 0.03, rim, 0.7) : ""));
   let collar = ""; for (let i = 0; i < 9; i++) { const v = lerp(-0.34, 0.34, ((i * 4) % 9) / 8), b2 = (rn(i, 330) - 0.5) * 0.12; collar += lock([NP(0.5 + 0.12 * rn(i, 331) + 0.25 * v * v, v * 0.9), NP(0.85, v * 1.25 + b2), NP(1.2, v * 1.3 - b2), NP(1.5 + 0.25 * rn(i, 332), v * 1.2 + b2 * 2)], k * 0.2, { c: mix(M.furD, M.furS, 0.25 + 0.3 * rn(i, 333)), d: mix(M.furD, INK, 0.3), l: M.furS, lw: lw * 0.5, k, sd: 340 + i, n: 4, lines: 3 }); }
   // ---------------------------------------------------------------- skin: flat tone, one hard shadow, planes, dry strokes
   const lit = side, sh = -side, PL = [];   // sh = the shadow side on the screen
@@ -128,6 +133,6 @@ export function karaHead(o) {
   const ice = `<path d="${ic}" fill="${mix(M.ice, M.iceL, 0.4)}" stroke="${mix(INK, M.ice, 0.3)}" stroke-width="${R(k * 0.005)}"/>` + fill(dr, M.iceL, 0.85);
   const at = { eyeL: eA.p, eyeR: eB.p, eyeRad: 0.105 * k, lip: F(0, 0.5), chin: F(0, jawEnd), mouth: F(0, (0.5 + slot) / 2), nose: F(0, 0.29), crown: S.at([0, -0.66, 0]), neck: nLow, brow: F(0, -0.2), F };
   if (o.log !== false) logHead({ owner: o.owner ?? "kara", head: [o.x, o.y], rot: o.roll ?? 0, headH: (jawEnd + 0.62) * k, headW: k, jaw: at.chin, neckTop: nTop, neckBase: nLow, k: 1, hidden: true });
-  const back = layer(neck + collar + M2.back), front = layer(M2.top + (o.strips === false ? "" : M2.strips)), fc = layer(ice + face);
+  const back = layer(neck + collar + M2.back + sack), front = layer(M2.top + (o.strips === false ? "" : M2.strips)), fc = layer(ice + face);
   return { back, face: fc, front, svg: back + fc + front, at };
 }
