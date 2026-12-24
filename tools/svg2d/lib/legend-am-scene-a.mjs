@@ -155,8 +155,8 @@ const S = {
         hands: s > 0.4 ? { L: put(L, 0, 0.6, 0.82), R: put(R, 2, 0.4, 0.56) } : undefined }, cam: { z: 1 + 0.07 * ease((s - 0.9) / 2), at: [745, 1100] } }];
   },
   8(s, t, x) {
-    const end = x.voEnd("L08") - x.t0, pb = end - 0.5, wa = seg(s, 0.5, 2.6), nr = tk(s, [[0, 0], [1.1, 0.34], [2.2, 0.72], [pb, 1]]), bk = seg(s, pb, pb + 0.2);
-    return ["handle", { t: s + 21, open: 0.56 + 0.12 * wa + 0.12 * seg(s, 1.4, pb) - 0.17 * seg(s, pb + 0.1, pb + 0.95) + 0.012 * Math.sin(s * 2.2), warm: 0.25 + 0.75 * wa - 0.3 * bk, hand: { k: 520, x: lerp(lerp(118, 206, nr), -460, bk), y: lerp(lerp(1610, 1500, nr), 1800, bk), ang: -50, pose: "reach", to: "fist", u: bk, shiver: 0.9 * (1 - seg(s, 0.9, 2.2)) + 0.6 * bk, warm: wa * (1 - 0.4 * bk) }, cam: { z: 1.02 + 0.08 * ease(s / x.d), at: [400, 1100], dx: 90 } }];
+    const end = x.voEnd("L08") - x.t0, pb = end - 0.5, wa = seg(s, 0.5, 2.6), nr = tk(s, [[0, 0], [1.1, 0.34], [2.2, 0.72], [pb, 1]]), bk = seg(s, pb - 0.04, pb + 0.4), fs = seg(s, pb - 0.1, pb + 0.12);   // the hand shuts first, then it is drawn back
+    return ["handle", { t: s + 21, open: 0.56 + 0.12 * wa + 0.12 * seg(s, 1.4, pb) - 0.17 * seg(s, pb + 0.1, pb + 0.95) + 0.012 * Math.sin(s * 2.2), warm: 0.25 + 0.75 * wa - 0.3 * bk, hand: { k: 520, x: lerp(lerp(118, 206, nr), -460, bk), y: lerp(lerp(1610, 1500, nr), 1800, bk), ang: -50, pose: "reach", to: "fist", u: fs, shiver: 0.9 * (1 - seg(s, 0.9, 2.2)) + 0.6 * bk, warm: wa * (1 - 0.4 * bk) }, cam: { z: 1.02 + 0.08 * ease(s / x.d), at: [400, 1100], dx: 90 } }];
   },
   9(s, t, x) {
     const rd = w(x, "L09", 0), tp = go(s, rd - 0.02, rd + 0.45, 0.08);
@@ -183,7 +183,7 @@ const S = {
     const cut = x.voEnd("L13") - x.t0;
     if (s < cut - 1e-6) { const op = seg(s, 0.3, 0.62), dn = ease((s - 0.72) / 0.45), y = 1400, k = 470, L = k * 0.66; let g = ""; for (const sg of [-1, 1]) { const gx = RC.glove({ x: 540 + sg * (0.56 + 0.14 * op) * k, y: y + k * 0.1 + dn * L * 1.15, ang: -90 - sg * lerp(12, -14, op), k: L, pose: ["grab", "open", op], yellow: true, slack: 0.7, flip: sg < 0, t: 0.5, seed: 5 + sg, ink: 7 }), id = AM.uid("c"), wx = 540 + sg * (0.56 + 0.14 * op) * k; g += `<clipPath id="${id}"><path d="M-300 -300H1400V${y + 24}H-300Z"/></clipPath><g clip-path="url(#${id})">${gx.svg}</g>` + line(O([[wx - 74, y + 22], [wx, y + 34], [wx + 74, y + 22]]), M.wetL, 6, 0.85); }
       return ["room", { t: 36, bulb: 0.8, la: 0.3, soft: 1 - 0.4 * dn, softAt: [540, 1440], cloak: ["big", { t: 35.4, arms: "hang", y: -290, lean: 1, mask: { x: 840, y: 560, k: 320, yaw: -26, pitch: 20, roll: -8 } }], lip: { x: 540, y, w: 460, t: 0.6 + 0.3 * s }, front: g, k: { x: 520, y: 880, k, expr: ex(s, [[0, "horror"], [0.42, "puzzled", 0.3]]), look: [tk(s, [[0, 0], [0.12, 0], [0.3, -0.5], [0.75, -0.5], [0.9, 0.5]]), 0.9], pitch: 14 * seg(s, 0.1, 0.4), idle: 0.4, cut: y }, cam: { z: 1.02, at: [540, 1300] } }]; }
-    const b = s - cut; return ["room", { t: 36 + 0.4 * b, bulb: 0.9, la: 0.32, soft: 0, under: floorRed({ t: b, u: seg(b, -0.6, 1.3) }), bt: b + 0.7, bo: { a: 0.8, dir: [-0.8, -0.3] }, k: { x: 470, y: 1040, k: 230, pose: "sit", yaw: 32, expr: "puzzled", pitch: 18, look: [0.4, 0.85] }, cam: { z: 1.03 + 0.02 * ease(b / 1.3), at: [540, 1250] } }];
+    const b = s - cut; return ["room", { t: 36 + 0.4 * b, bulb: 0.9, la: 0.32, soft: 0, under: floorRed({ t: b, u: seg(b, -0.6, 1.3) }), bt: b + 0.7, bo: { a: 0.8, dir: [-0.8, -0.3] }, k: { x: 470, y: 1040, k: 230, pose: "seat", yaw: 32, expr: "puzzled", pitch: 18, look: [0.4, 0.85] }, cam: { z: 1.03 + 0.02 * ease(b / 1.3), at: [540, 1250] } }];
   },
 };
 export const HAS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
