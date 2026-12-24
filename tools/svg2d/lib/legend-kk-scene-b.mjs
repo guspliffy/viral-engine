@@ -132,10 +132,10 @@ function near24(s, t, x) {
   return push(1 + 0.06 * ease(s / x.d), [520, 1080], R.back + g.svg + nearArm(t, at, ang) + warmth(330, 1250, 520, 620, 0.5, E.glow) + R.light);
 }
 function wall25(s, t, x) {
-  const R = room("WALL", { t }), G = P("WALL"), c = kara({ pose: "shawled", view: "WALL", stroke: 0.3, t, breath: 0 }), w0 = 0.42, no = x.at("L26") - x.t0, z = 1.4 + 0.07 * ease(s / x.d);
+  const R = room("WALL", { t }), G = P("WALL"), c = kara({ pose: "shawled", view: "WALL", stroke: 0.3, t, breath: 0, headUp: 1.4 }), w0 = 0.42, no = x.at("L26") - x.t0, z = 1.7 + 0.08 * ease(s / x.d);   // so near that its covered head is out of the picture
   const expr = s < w0 + 0.42 ? { from: { name: "asleep", ms: 0.6 }, to: "waking", u: seg(s, w0, w0 + 0.3) } : { from: "waking", to: { name: "frozen", open: 1.24 }, u: seg(s, no + 0.15, no + 0.5) };
   const g = PP.leanBack({ ...G, t, expr, yawn: 0, roll: 4, pitch: -4, wet: 0.6, snow: 0.2, idle: 0.15, blink: 0, look: tk(s, [[0, [0, 0]], [no + 0.2, [0, 0]], [no + 0.42, [0.95, -0.2]]]) });
-  return `<g transform="translate(${f1(540 * (1 - z) + 36)} ${f1(1120 - 1270 * z)}) scale(${f1(z * 1000) / 1000})">${R.back}${warmth(900, 700, 430, 560, 0.5, E.flameL)}${c.back}${g.svg}${c.front}${R.light}</g>`;
+  return `<g transform="translate(${f1(530 - 440 * z)} ${f1(1150 - 1270 * z)}) scale(${f1(z * 1000) / 1000})">${R.back}${warmth(900, 700, 430, 560, 0.5, E.flameL)}${c.back}${g.svg}${c.front}${R.light}</g>`;
 }
 function rise26(s, t, x) {
   const R = room("RISE", { t }), hid = x.word("L27", "hidden") - x.t0, u = 0.42 + 0.29 * lin(s, 0.1, 1.3) + 0.29 * lin(s, 0.5, 2.3), G = P("RISE"), C = kara({ pose: "shawled", mode: "rise", u, x: 395 + 190 * (1 - ease(u)), y: 690, t, ray: R.at.k, holeLight: E.holeFire });
