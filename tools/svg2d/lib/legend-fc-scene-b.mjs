@@ -125,7 +125,7 @@ function s12(x) {
   if (x.framing === "B") {
     const u = x.t - x.f0, t = x.t, S = FK.kitchen("STOVE", { t, flare: 0.9 * bump(u, 0.32, 0.75) }), f = clamp(u / 0.34), y = 300 + 760 * f * f, sq = kf(u, [0.34, 0], [0.46, 1], [0.95, 1]), sh = kf(u, [0.55, 1], [1.08, 0]), ch = kf(u, [0.4, 0], [1, 0.85]);
     const c = sh < 0.03 ? "" : CH.scrap({ x: 540 + 9 * sq * Math.sin(u * 70), y, k: 460 * lerp(0.35, 1, sh), ang: -50 + 130 * f + 30 * sq * u, open: 0.85 * bump(u, 0.38, 0.42), look: [0, -1], t, squeal: sq }).svg;
-    let sp = ""; for (let i = 0; i < 26; i++) { const q = clamp((u - 0.34 - 0.5 * hash(i * 9)) / 0.6); if (q > 0 && q < 1) sp += oval(540 + (hash(i * 3) - 0.5) * 560 * q, 1060 - 620 * q * (0.4 + hash(i * 5)), 8 * (1 - q) + 2); }
+    let sp = ""; for (let i = 0; i < 26; i++) { const q = clamp((u - 0.34 - 0.5 * hash(i * 9)) / 0.6); if (q > 0 && q < 1) sp += oval(540 + (i % 2 ? 1 : -1) * (105 + 230 * hash(i * 3) * q), 1060 - 620 * q * (0.4 + hash(i * 5)), 8 * (1 - q) + 2); }
     return cam(kf(u, [0, 1], [1.27, 1.07]), [540, 1050], 0, 0, S.back + `<g style="filter:brightness(${(1 - 0.7 * ch).toFixed(3)})">${c}</g>` + S.front + fill(sp, E.smoulderL) + S.light);
   }
   const { s, t } = x, here = at(x, "L11", 4), dont = at(x, "L12", 0), S = FK.kitchen("ROOM", { t, fire: 1 }), b = s * BPM / 60, off = kf(s, [here - 0.25, 0], [here + 0.2, 1]), slow = 1 - off, sw = slow * Math.sin(b * Math.PI), pk = kf(s, [here - 0.3, 0], [here - 0.02, 1]), up = kf(s, [here + 0.02, 0], [here + 0.34, 1]), cold = kf(s, [dont - 0.05, 0], [dont + 0.3, 1]);
@@ -198,7 +198,7 @@ const wound = (h, k, t) => { let s = ""; for (const [i, dy] of [[0, -0.05], [1, 
 // 28: she has waited
 function s28(x) {
   const { s, t } = x, pd = at(x, "L24", "paddles."), S = FL.field("YEAR", { t, snow: 0.25 }), e = kf(s, [pd, 0], [pd + 0.2, 1]), hd = kf(s, [pd + 0.16, 0], [pd + 0.75, 1]), X = 540, Y = 760, k = 292, h = [X + 118, Y + 395 - 26 * hd];
-  const p = PP.person("adele", { x: X, y: Y, k, t, year: true, cross: false, yaw: 8, headYaw: lerp(10, 4, hd), pitch: lerp(10, -20, hd), look: [0.1 * e, lerp(0.5, -1, e)], expr: "stern", legs: false, frost: 0.6, hands: { R: { at: h, z: 0.95, pose: "fist", aim: [-0.1, -1, 0] }, L: { at: [X - 200, Y + 880], z: 0.2, pose: "fist" } } });
+  const p = PP.person("adele", { x: X, y: Y, k, t, year: true, cross: false, yaw: 8, headYaw: lerp(10, 4, hd), pitch: lerp(10, -20, hd), look: [lerp(0.35, 0.1, e), lerp(0.95, -1, e)], expr: "stern", legs: false, frost: 0.6, light: { from: [h[0] + 60, h[1] - 200], col: E.moonRim, a: 0.3 }, hands: { R: { at: h, z: 0.95, pose: "fist", aim: [-0.1, -1, 0] }, L: { at: [X - 200, Y + 880], z: 0.2, pose: "fist" } } });
   const cr = PP.crossPendant({ x: h[0] + k * 0.12, y: h[1] + k * 0.1, k: 760, t, len: 120, swing: 4 * Math.sin(s * 1.9), glow: 0.45 + 0.4 * e }).svg;
   return cam(kf(s, [0, 1.0], [3.6, 1.13]), [570, 900], 0, 0, S.back + p.svg + lying(p, 1, 1.25) + glow(h[0] + 36, h[1] + 230, 260, E.moonRim, 0.35 + 0.25 * e) + cr + wound(h, k, t) + breath(p.at.mouth[0], p.at.mouth[1], (s - pd - 0.45) / 0.7, 110) + S.front + S.light);
 }
@@ -226,18 +226,18 @@ function s30(x) {
 // one scene for 32, 33, 34: her at the table, the scrap on her shoulder (screen right)
 function morning(o) {
   const { t } = o, S = FK.kitchen("TABLE", { t, cup: false, knock: o.knock ?? 0 }), sit = o.cup ?? 1;
-  const p = PP.person("adele", { k: 330, t, year: true, cross: false, thin: 0.7, legs: false, table: S.at.table, ...o.p }), R = p.at.shoulderTopR, pk = p.at, sc = CH.scrap({ x: R[0] + (o.sx ?? 26), y: R[1] + (o.sy ?? 34), k: o.sk ?? 190, ang: o.sang ?? 58, open: o.open ?? 0, look: o.look ?? [0, -1], t: o.st ?? 0, squeal: 0 }).svg;
+  const p = PP.person("adele", { k: 330, t, year: true, cross: false, thin: 0.7, legs: false, table: S.at.table, ...o.p }), R = p.at.shoulderTopR, pk = p.at, sc = CH.scrap({ x: R[0] + (o.sx ?? 26), y: R[1] + (o.sy ?? 34), k: o.sk ?? 190, ang: o.sang ?? 58, open: o.open ?? 0, look: o.look ?? [0, -1], t: o.st ?? 0, squeal: 0, curl: false }).svg;
   const back = (q) => (q ? `<g transform="translate(116 0)">${q}</g>` : ""), cup = FR.cup({ x: 490 + (o.cx ?? 0), y: 1458 - 10 * (o.knock ?? 0), r: 64, steam: 0.25 * sit, t }).svg; void pk;
   return cam(o.z ?? 1, o.zp ?? [540, 900], o.dx ?? 0, o.dy ?? 0, back(S.back) + p.front + sc + back(S.table + S.things) + cup + p.hands + back(S.front + S.light));
 }
 function s32(x) {
   const { s, t } = x, bk = at(x, "L26", "bark.") + 0.2, c = kf(s, [0, 0], [bk + 0.15, 1]);
-  return morning({ t, z: lerp(1, 1.12, c) + 0.03 * kf(s, [bk, 0], [3.3, 1]), zp: [760, 1080], p: { x: 490, y: 770 + 3 * Math.sin(s * 1.4), yaw: -4, headYaw: -10, pitch: 15, look: [-0.1, 0.9], expr: "sad", blink: bump(s, 1.9, 0.22), hands: { L: { at: [400, 1505], z: 0.95, pose: "hold", aim: [0.8, 0.1, 0.3] }, R: { at: [580, 1505], z: 0.95, pose: "hold", aim: [-0.8, 0.1, 0.3] } } } });
+  return morning({ t, z: lerp(1, 1.12, c) + 0.03 * kf(s, [bk, 0], [3.3, 1]), zp: [760, 1080], p: { x: 490, y: 770 + 3 * Math.sin(t * 1.4), yaw: -4, headYaw: -10, pitch: 15, look: [-0.1, 0.9], expr: "sad", blink: bump(s, 1.9, 0.22), hands: { L: { at: [400, 1505], z: 0.95, pose: "hold", aim: [0.8, 0.1, 0.3] }, R: { at: [580, 1505], z: 0.95, pose: "hold", aim: [-0.8, 0.1, 0.3] } } } });
 }
 function s33(x) {
   const { s, t } = x, [k1, , k3] = x.knocks.map((k) => k - x.t0), th = at(x, "L27", 0), ju = spring(s, k3 + 0.1, 0.4, 1.1), e = kf(s, [k1 + 0.04, 0], [k1 + 0.16, 1]), h = kf(s, [k1 + 0.12, 0], [k1 + 0.45, 1]), dr = kf(s, [k3 + 0.05, 0], [k3 + 0.45, 1]), let_ = kf(s, [k3 + 0.02, 0], [k3 + 0.3, 1]);
-  const X = 490 - 24 * ju, Y = 770 - 128 * ju - 6 * bump(s, k1 + 0.1, 0.3), sob = ju > 0.9 ? 5 * Math.sin(s * 17) : 0;
-  return morning({ t, knock: x.knock, z: lerp(1.03, 1.08, clamp(s / 2.4)), zp: [560, 760], sy: 34, p: { x: X, y: Y + sob, yaw: lerp(-4, -14, dr), headYaw: lerp(-10, -36, dr), pitch: lerp(15 * (1 - h), -3, dr), look: [lerp(-0.1 * (1 - e) - 0.4 * e, -0.95, dr), lerp(0.9, 0, e)], talk: x.talk("L27", t), tear: kf(s, [k3 + 0.2, 0], [th, 1]), shake: 0.5 * ju * (ju > 0.95 ? 1 : 0), expr: expr(s, [0, "sad"], [k1 + 0.1, "gasp", 0.25], [k3 + 0.08, "cryLaugh", 0.25]), hands: { L: { at: [lerp(400, 280, let_), lerp(1505, 1530, let_) - 80 * Math.sin(Math.PI * let_)], z: 0.95, pose: "relax", aim: [0.5, 0.6, 0.3] }, R: { at: [lerp(580, 690, let_), lerp(1505, 1530, let_) - 80 * Math.sin(Math.PI * let_)], z: 0.95, pose: "relax", aim: [-0.5, 0.6, 0.3] } } } });
+  const X = 490 - 24 * ju, Y = 770 + 3 * Math.sin(t * 1.4) * (1 - clamp(ju)) - 128 * ju - 6 * bump(s, k1 + 0.1, 0.3), sob = ju > 0.9 ? 5 * Math.sin(s * 17) : 0;
+  return morning({ t, knock: x.knock, z: kf(s, [k3, 1.15], [k3 + 0.45, 1.05]), zp: [760, 1080], p: { x: X, y: Y + sob, yaw: lerp(-4, -14, dr), headYaw: lerp(-10, -36, dr), pitch: lerp(15 * (1 - h), -3, dr), look: [lerp(-0.1 * (1 - e) - 0.4 * e, -0.95, dr), lerp(0.9, 0, e)], talk: x.talk("L27", t), tear: kf(s, [k3 + 0.2, 0], [th, 1]), shake: 0.5 * ju * (ju > 0.95 ? 1 : 0), expr: expr(s, [0, "sad"], [k1 + 0.1, "gasp", 0.25], [k3 + 0.08, "cryLaugh", 0.25]), hands: { L: { at: [lerp(400, 280, let_), lerp(1505, 1530, let_) - 80 * Math.sin(Math.PI * let_)], z: 0.95, pose: "relax", aim: [0.5, 0.6, 0.3] }, R: { at: [lerp(580, 690, let_), lerp(1505, 1530, let_) - 80 * Math.sin(Math.PI * let_)], z: 0.95, pose: "relax", aim: [-0.5, 0.6, 0.3] } } } });
 }
 function s34(x) {
   const t = x.t, H = { L: { at: [280, 1530], z: 0.95, pose: "relax", aim: [0.5, 0.6, 0.3] }, R: { at: [690, 1530], z: 0.95, pose: "relax", aim: [-0.5, 0.6, 0.3] } };
