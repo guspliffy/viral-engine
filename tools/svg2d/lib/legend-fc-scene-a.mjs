@@ -211,17 +211,19 @@ function s27a(s, t, x) {
   return stage(S, c.back + seated + c.front + men, FP.push(1 + .03 * s, [540, 900]));
 }
 const DROP = { louis: [380, 760, 84, 14], leon: [690, 900, 82, -30], tom: [400, 1130, 70, 36], pierre: [665, 1290, 66, -20] };
-function jaw(side, u, t) {      // one half of the shut mouth: bark with its rail and its needles, u 0 = out of the picture, 1 = the two halves have met
+const upTo = (y, dy, svg) => { const id = FC.uid("up"); return `<clipPath id="${id}"><rect x="-200" y="-200" width="1480" height="${y + 200}"/></clipPath><g transform="translate(0 ${dy.toFixed(1)})"><g clip-path="url(#${id})">${svg}</g></g>`; };
+function jaw(side, u, t, art) {      // one half of the shut mouth: bark with its rail and its needles, u 0 = out of the picture, 1 = the two halves have met
   const X = (y) => 540 - side * lerp(760, 0, u) - side * 330 * (1 - u) * Math.sin(Math.PI * clamp((y + 100) / 2100)) * -1 + 13 * Math.sin(y / 170), id = FC.uid("jaw"), Y = [-160, 60, 300, 560, 820, 1080, 1340, 1600, 1840, 2080], ed = Y.map((y) => [X(y), y]), out_ = side > 0 ? -500 : 1580, d = FR.C([...ed, [out_, 2080], [out_, -160]], true, .3), ln = FR.O(ed), sh = (q) => FR.O(ed.map(([a, b]) => [a - side * q, b]));
   let th = ""; for (let i = 0; i < 17; i++) { const y = -70 + i * 122 + (side > 0 ? 0 : 61), x0 = X(y) - side * 14, l = 92 + 46 * hash(i * 3 + side + 5); th += FR.P([[x0, y - 17], [x0 + side * l, y + 12 * (hash(i + 2) - .5)], [x0, y + 17]]); }
-  const eyes = [[300, 420, 105], [180, 830, 88], [330, 1130, 76], [170, 1440, 98], [330, 1640, 60]].map(([a, b, r], i) => ({ x: side > 0 ? a : 1080 - a + 20 * (i % 2), y: b + side * 40, r, open: 1, look: [side * .9, 0] }));
-  return `<path d="${th}" fill="${M.needle}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${G(`translate(${(-side * 760 * (1 - u)).toFixed(1)} 0)`, CH.barkWall({ t, k: 230, dark: .3, seed: side > 0 ? 2 : 6, more: eyes }))}</g>` + FR.line(ln, INK, 62) + FR.line(ln, M.wood, 44) + FR.line(sh(8), M.woodL, 9) + FR.line(sh(-13), M.woodS, 9);
+  return `<path d="${th}" fill="${M.needle}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${G(`translate(${(-side * 760 * (1 - u)).toFixed(1)} 0)` + (side < 0 ? " translate(1110 -100) scale(-1.12 1.12)" : ""), `<use href="#${art}"/>`)}</g>` + FR.line(ln, INK, 62) + FR.line(ln, M.wood, 44) + FR.line(sh(8), M.woodL, 9) + FR.line(sh(-13), M.woodS, 9);
 }
+function jaws(u, t) { const id = FC.uid("jaws"), more = [[300, 420, 105], [180, 830, 88], [330, 1130, 76], [170, 1440, 98], [330, 1640, 60]].map(([x, y, r]) => ({ x, y, r, open: 1, look: [.9, 0] })); return `<defs><g id="${id}">${CH.barkWall({ t, k: 230, dark: .3, seed: 2, more })}</g></defs>` + jaw(1, u, t, id) + jaw(-1, u, t, id); }
 function s27b(s, t, x) {
   const S = FS.sky("JAWS", { t: 86 }), come = on(s, 0, .6, out), grab = on(s, .8, 1.35), shut = on(s, 1.22, 1.55, inn), jx = s > 1.55 ? 20 * Math.exp(-(s - 1.55) * 13) * Math.cos((s - 1.55) * 62) : 0;
   const c = shut >= 1 ? { back: "", front: "" } : CH.canoe({ t: s + 1, fit: { seat: "mid", x: 540, y: lerp(1500, 1130, come), k: lerp(42, 62, come) }, yaw: 180, pitch: 58, D: 30, open: 1, gape: 1, lift: 1, grab: (i) => clamp(grab * 1.35 - .03 * i), fingers: "front", eyes: 1, look: [540, 960] });
+  const wings = shut >= 1 ? "" : upTo(1130, lerp(420, 0, come), CH.maw({ t: s + 1, open: 1, rise: 1, eyes: 1, look: [540, 1100], lift: 0, x: 0, y: -330, k: 1 }).back);      // its torn bow left and right of the moon
   let men = ""; if (shut < 1) for (const [w, [X, Y, k, a]] of Object.entries(DROP).reverse()) { const f = s / 1.55, q = FALLERS[w]; men += faller(w, lerp(X, 540, .3 * inn(f)), lerp(Y - 300, Y + 70, out(f * 1.1) * .7 + f * .3), k * lerp(1.25, .85, f), a * (.4 + f), q, s + 1); }
-  return stage(S, FR.glow(540, 620, 1250, M.halo, .42) + G(FP.push(1, [540, 960], jx, 0), c.back + men + c.front + (shut > 0 ? jaw(1, shut, s) + jaw(-1, shut, s) : "")), FP.push(1 + .03 * ez(s / 1.8), [540, 1000]));
+  return stage(S, FR.glow(540, 620, 1250, M.halo, .42) + G(FP.push(1, [540, 960], jx, 0), wings + c.back + men + c.front + (shut > 0 ? jaws(shut, s) : "")), FP.push(1 + .03 * ez(s / 1.8), [540, 1000]));
 }
 function s27c(s, t, x) {
   const hit = .25, S = FL.field("SNOWFEET", { t: 87, feet: false, warm: .2, hole: .55 * on(s, hit, hit + .06), snow: 0 }), y = lerp(-240, 1066, inn(s / hit)), fl = [[330, 300, 0], [780, 60, 1]].map(([X, Y, i]) => FR.oval(X + 26 * wave(s, .5, i / 2), Y + 520 * s, 9, 8)).join("");
