@@ -9,9 +9,10 @@ import * as P from "./folklore/base/people/draug.mjs";
 import { DR_MOVES as N } from "./folklore/base/moves-draug.mjs";
 import { MOVES } from "./folklore/base/moves.mjs";
 import { standing } from "./folklore/base/stand.mjs";
-import { reach, within } from "./folklore/base/figure.mjs";
+import { reach, within, surf } from "./folklore/base/figure.mjs";
+import { mv, Ry } from "./kit/skeleton.mjs";
 import { swinging } from "./folklore/base/swing.mjs";
-const { M, E, clamp, lerp } = DR;
+const { M, E, clamp, lerp, hash, mix, INK } = DR, { poly, fill, line, clip, ink } = DX;
 
 export const HAS = [4, 5, 8, 24, 25, 26];
 
@@ -42,7 +43,7 @@ function table4(S) {
 }
 
 // ================================================================ 5  the hole in the frost: his back, and the wet tracks up to her window
-const wipeAt = (v) => [0.12 - 0.23 * Math.cos(v * Math.PI * 3.1 + 0.35), 0.36 - 0.42 * v];   // the hand's way over the glass: three swings, upward (parts of the hole's width)
+const wipeAt = (v) => [0.06 - 0.25 * Math.cos(v * Math.PI * 3.1 + 0.35), 0.36 - 0.42 * v];   // the hand's way over the glass: three swings, upward (parts of the hole's width)
 const act5 = (s) => { const wipe = clamp((s - 0.42) / 0.62); return { wipe, hand: soft(0.12, 0.42, s) * (1 - soft(1.08, 1.5, s)), swing: Math.sin(wipe * Math.PI * 3.1), lean: 1 - soft(0.2, 0.6, s) + 0.5 * soft(1.4, 2, s), tilt: 4 * soft(1.4, 2.0, s) }; };
 const wipeMove = (hc, k, xyk) => {   // seen from behind (yaw 172): she breathes on the glass, wipes it, looks out
   const a = liv(), pa = a.prop; let cam = null;
@@ -58,7 +59,7 @@ function window5(S) {
   const R = DO.home("WINDOW", S.t, { outside: far({ glow: 1, blink: 0 }) }), hc = R.at("hole"), hb = R.box("hole"), k = hb.w, { m, cam } = mk("wipe", () => wipeMove(hc, k, R.people.liv));
   const at = (v) => { const [a, b] = wipeAt(v); return [hc[0] + a * k, hc[1] + b * k]; }, V = P.putAt(m.at(S.s), { cam });
   let haze = ""; if (S.haze > 0.01) { const id = DR.uid("hz"), pts = []; for (let i = 0; i <= 40 * S.wipe + 0.001; i++) pts.push(at(i / 40)); if (S.wipe > 0) pts.push(at(S.wipe)); const d = pts.map((q, i) => `${i ? "L" : "M"}${q[0].toFixed(1)} ${q[1].toFixed(1)}`).join(""), c = DR.mix(M.frost, M.pane, 0.3), blob = (r, sx) => `<ellipse cx="${hc[0].toFixed(1)}" cy="${(hc[1] + 0.08 * k).toFixed(1)}" rx="${(k * r * sx).toFixed(1)}" ry="${(k * r).toFixed(1)}" fill="${c}"/>`;
-    haze = `<clipPath id="${id}c"><path d="${R.holeD}"/></clipPath><mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><rect width="1080" height="1920" fill="#fff"/>${S.wipe > 0 ? `<path d="${d}" fill="none" stroke="#000" stroke-width="${(0.36 * k).toFixed(0)}" stroke-linecap="round" stroke-linejoin="round"/>` : ""}</mask><g clip-path="url(#${id}c)"><g mask="url(#${id}m)" opacity="${S.haze.toFixed(3)}"><g opacity=".5">${blob(0.6, 0.98)}</g><g opacity=".75">${blob(0.47, 1.05)}</g></g></g>`; }
+    haze = `<clipPath id="${id}c"><path d="${R.holeD}"/></clipPath><mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><rect width="1080" height="1920" fill="#fff"/>${S.wipe > 0 ? `<path d="${d}" fill="none" stroke="#000" stroke-width="${(0.46 * k).toFixed(0)}" stroke-linecap="round" stroke-linejoin="round"/>` : ""}</mask><g clip-path="url(#${id}c)"><g mask="url(#${id}m)" opacity="${S.haze.toFixed(3)}"><g opacity=".5">${blob(0.6, 0.98)}</g><g opacity=".75">${blob(0.47, 1.05)}</g></g></g>`; }
   return g(pushTo(S.z, hc, [lerp(hc[0], 560, S.pan), lerp(hc[1], 800, S.pan)]), R.back + haze + V.svg + R.front + R.light);
 }
 
@@ -84,10 +85,20 @@ function night25(S) {
 }
 
 // ================================================================ 26  the empty straw, then she stands over him and laughs
-const hollow = () => { let d = ""; for (let i = 0; i < 26; i++) { const a = DR.hash(i * 3.1) * 6.28, r = 0.55 + 0.4 * DR.hash(i * 7.3), x = 470 + Math.cos(a) * 150 * r, y = 1462 + Math.sin(a) * 44 * r; d += `M${x.toFixed(0)} ${y.toFixed(0)}l${(44 * Math.cos(a + 1.5)).toFixed(0)} ${(13 * Math.sin(a + 1.5)).toFixed(0)}`; } return `<path d="M300 1462C310 1425 380 1408 470 1410C570 1410 640 1430 645 1464C640 1500 560 1514 470 1512C370 1512 305 1500 300 1462Z" fill="${M.strawD}" opacity=".75"/><path d="M330 1452C360 1424 420 1416 480 1417C560 1417 610 1432 622 1456C560 1436 400 1432 330 1452Z" fill="${DR.ink ? E.ink : "#2a1e30"}" opacity=".4"/><path d="${d}" stroke="${M.strawL}" stroke-width="4" stroke-linecap="round" fill="none"/>`; };   // where she lay: pressed straw, empty
+// a heap of straw along the line pts (the heap of legend-dr2-home.mjs, with a top edge of our own)
+function heap(pts, y1, seed, n, k = 1) {
+  const x0 = pts[0][0], x1 = pts.at(-1)[0], j = (q, a) => (hash(q) * 2 - 1) * a, topY = (x) => { for (let i = 1; i < pts.length; i++) if (x <= pts[i][0]) { const [a, b] = [pts[i - 1], pts[i]]; return lerp(a[1], b[1], ease((x - a[0]) / (b[0] - a[0]))); } return pts.at(-1)[1]; }, R = Math.round;
+  const d = poly([...Array.from({ length: 45 }, (_, i) => { const x = lerp(x0, x1, i / 44); return [x, topY(x) + (i % 2 ? -1 : 1) * (5 + 9 * hash(seed + i)) * k]; }), [x1, y1], [x0, y1]]), T = ["", "", "", ""], cr = ["", ""], q = (x, y, a, L, b, h) => `M${R(x)},${R(y)}q${R(Math.cos(a) * L * 0.5 + b)},${R(Math.sin(a) * L * 0.5 - h)} ${R(Math.cos(a) * L)},${R(Math.sin(a) * L)}`;
+  for (let i = 0; i < n; i++) { const x = lerp(x0, x1, hash(seed + i * 1.31)), L = (55 + 90 * hash(seed + i * 3.7)) * k; T[i % 4] += q(x, lerp(topY(x) + 6, y1 + 20, hash(seed + i * 2.77)), j(seed + i * 4.9, 0.75) + (hash(i) > 0.5 ? Math.PI : 0) - 0.12, L, 0, L * 0.07); }
+  for (let i = 0; i < R((x1 - x0) / (9 * k)); i++) { const x = lerp(x0, x1, hash(seed + i * 7.1)); cr[i % 2] += q(x, topY(x) + 12 * k, -1.57 + j(seed + i * 2.3, 1.15), (34 + 62 * hash(seed + i * 1.9)) * k, j(i, 14) * k, 0); }
+  const w = 6.5 * k; return line(cr.join(""), mix(M.strawD, INK, 0.55), w * 1.9) + ink(d, w * 0.9, seed) + line(cr[0], M.straw, w) + line(cr[1], M.strawL, w * 0.9) + fill(d, mix(M.strawD, M.straw, 0.7)) + clip(d, line(T[0], mix(M.strawD, INK, 0.45), w * 1.1) + line(T[1], M.strawD, w) + line(T[2], M.straw, w * 1.15) + line(T[3], M.strawL, w * 1.05));
+}
+const HEAP26 = [[-150, 1400], [80, 1392], [300, 1362], [450, 1305], [620, 1262], [780, 1292], [930, 1338], [1230, 1320]];
+const onHeart = (st, u) => { if (u <= 0) return; const rest = st.hands.R, c = surf(st, st.P.prop.shoulder - 0.42, 0, 0.12), X = (v) => mv(Ry(st.yaw), v), r = within(st, "R", { p: c.p, aim: X([0.85, 0.42, 0.1]), palm: c.n.map((v) => -v), pose: "chest", pole: [0.9, -1, 0] }), L = (p, q) => p.map((v, i) => lerp(v, q[i], u)); reach(st, "R", L(rest.target, r.p), { ...r, aim: L(rest.aim, r.aim), palm: L(rest.palm, r.palm) }); };   // phew
+const hollow = () => { let d = ""; for (let i = 0; i < 26; i++) { const a = DR.hash(i * 3.1) * 6.28, r = 0.55 + 0.4 * DR.hash(i * 7.3), x = 470 + Math.cos(a) * 150 * r, y = 1462 + Math.sin(a) * 44 * r; d += `M${x.toFixed(0)} ${y.toFixed(0)}l${(44 * Math.cos(a + 1.5)).toFixed(0)} ${(13 * Math.sin(a + 1.5)).toFixed(0)}`; } return `<path d="M300 1462C310 1425 380 1408 470 1410C570 1410 640 1430 645 1464C640 1500 560 1514 470 1512C370 1512 305 1500 300 1462Z" fill="${M.strawD}" opacity=".75"/><path d="M330 1452C360 1424 420 1416 480 1417C560 1417 610 1432 622 1456C560 1436 400 1432 330 1452Z" fill="${INK}" opacity=".4"/><path d="${d}" stroke="${M.strawL}" stroke-width="4" stroke-linecap="round" fill="none"/>`; };   // where she lay: pressed straw, empty
 function morn26(S) {
-  const R = DO.home("STRAWM", S.t, {}), m = mk("wake", () => N.wakeHim({ a: ola(), b: liv("shoe"), y: 0.2, at: 0.4 })), W = show(m, S.s, camOf("26", m, 1.6, 1, [R.people.liv[0] + 150, R.people.liv[1], R.people.liv[2]], 0), (f) => { f.people[1].face = { ...f.people[1].face, talk: S.talk }; return f; });
-  return g(pushTo(S.z, S.from, S.to), R.back + R.mid + W.svg + g("translate(0 -205)", R.mid) + hollow(R) + g("translate(0 -95)", R.front) + R.front + R.light);
+  const R = DO.home("STRAWM", S.t, {}), m = mk("wake", () => N.wakeHim({ a: ola(), b: liv("shoe"), y: 0.2, at: 0.4 })), W = show(m, S.s, camOf("26", m, 1.6, 1, [R.people.liv[0] + 150, R.people.liv[1], R.people.liv[2]], 0), (f) => { f.people[1].face = { ...f.people[1].face, talk: S.talk }; onHeart(f.people[0], S.heart); return f; });
+  return g(pushTo(S.z, S.from, S.to), R.back + R.mid + W.svg + heap(HEAP26, 1700, 27, 210, 1.05) + hollow(R) + g("translate(0 -95)", R.front) + R.front + R.light);
 }
 
 // ================================================================ the motion
@@ -100,12 +111,12 @@ export function stateOf(shot, t, x) {
   }
   if (shot === 5) {
     const bh = W("L04", "boathouse.");
-    return { s, t: s, haze: Math.min(1, 0.45 + soft(0, 0.3, s)) * (1 - soft(1.2, 2.6, s) * 0.75), wipe: act5(s).wipe, z: 1.1 + 0.08 * clamp(s / bh) + 0.55 * ease((s - bh + 0.75) / (d - bh + 0.75)), pan: 0.35 * clamp(s / d) + 0.65 * ease((s - bh + 0.75) / (d - bh + 0.75)) };
+    return { s, t: s, haze: Math.min(1, 0.45 + soft(0, 0.3, s)) * (1 - soft(1.1, 1.9, s) * 0.9), wipe: act5(s).wipe, z: 1.1 + 0.08 * clamp(s / bh) + 0.55 * ease((s - bh + 0.75) / (d - bh + 0.75)), pan: 0.35 * clamp(s / d) + 0.65 * ease((s - bh + 0.75) / (d - bh + 0.75)) };
   }
   if (shot === 8) return { s, t: s, face: { blink: 0 }, z: 1.3 + 0.07 * clamp(s / d), pan: 14 * soft(0.1, 0.6, s) };
   if (shot === 24) { const H = [0.9, 1.9, 2.9], hit = blow(H), u = ease((s - 0.5) / (d - 0.5)); return { s, t: s, hits: H, hit, face: { light: 1 }, z: lerp(1.05, 1.4, u), from: [lerp(540, 380, u), lerp(980, 1090, u)], to: [540, lerp(980, 1010, u) + 6 * hit] }; }
   if (shot === 25) { const H = [0.3, 1.3], hit = blow(H), turn = 1.32; return { s, t: s, hits: H, hit, turn, gt: s < turn ? s : turn + (s - turn) * 1.35, olaLook: [lerp(0.9, 0.7, soft(1.5, 1.7, s)), -0.1], jolt: 5 * hit, z: 1.0 + 0.05 * clamp(s / d) + 0.03 * soft(1.4, 1.9, s) }; }
-  if (shot === 26) { const u = soft(0.5, 1.15, s); return { s, t: s, talk: x.talk("L21", t), z: lerp(1.45, 1.24, u) + 0.05 * clamp((s - 1.1) / (d - 1.1)), from: [lerp(250, 738, u), lerp(1290, 900, u)], to: [540, lerp(1010, 900, u)] }; }
+  if (shot === 26) { const u = soft(0.5, 1.15, s); return { s, t: s, talk: x.talk("L21", t), heart: soft(1.12, 1.5, s), z: lerp(1.45, 1.24, u) + 0.05 * clamp((s - 1.1) / (d - 1.1)), from: [lerp(250, 738, u), lerp(1290, 900, u)], to: [540, lerp(1010, 900, u)] }; }
   return { s, t: s };
 }
 const DRAW = { 4: table4, 5: window5, 8: door8, 24: straw24, 25: night25, 26: morn26 };
