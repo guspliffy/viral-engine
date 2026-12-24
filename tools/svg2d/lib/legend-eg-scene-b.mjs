@@ -73,9 +73,9 @@ function s17(t, x) {
   return table({ t, lt, key: "17", lean: (q, i) => (i === 0 ? 0.35 + 0.25 * soft(0.2, 0.9, q) : 0.16 + 0.1 * hash(i)), expr: (i) => (i === 0 ? "question" : KIND[i]), talk: x.talk("L16", t), front: front + dp + ri, z, c: [540, 760] });
 }
 function s18(t, x) {
-  const n = { a: 0, b: 1, c: 2 }[x.shot[2]], lt = t - x.t0, D = x.t1 - x.t0, d1 = D - 0.25, d0 = d1 - 0.35, op = d0 - 0.16, low = [0.25, 0.6, 1][n], ln = [0.3, 0.6, 0.95][n];
+  const n = { a: 0, b: 1, c: 2 }[x.shot[2]], lt = t - x.t0, D = x.t1 - x.t0, d1 = D - Math.min(0.25, 0.18 * D), dd = Math.min(0.35, 0.28 * D), d0 = d1 - dd, op = d0 - 0.16, low = [0.25, 0.6, 1][n], ln = [0.3, 0.6, 0.95][n];
   const { m, cam } = stand("18b" + n, KIDN(n), BOY[n], { small: 0.5, rim: rim(n === 1 ? -1 : 1, E.rimLamp, 1), head: (u) => ({ nod: 5 - 17 * soft(op - 0.42, op, u), yaw: [7, -9, 6][n] * soft(op - 0.4, op + 0.1, u), tilt: 3 * soft(op - 0.1, op + 0.1, u) }), face: (u) => ({ expr: "afraid", talk: 0.55 * soft(op, op + 0.14, u) }) });
-  const u = clamp((lt - d0) / 0.35), door = u ** 1.6;
+  const u = clamp((lt - d0) / dd), door = u ** 1.6;
   return table({ t: t + n * 3.1, lt, key: "18" + n, lamp: { low }, lean: (q, i) => ln * (0.8 + 0.35 * hash(i * 2.3)) + 0.06 * soft(0, 1.2, q), expr: (i) => (i === 0 ? "gentle" : KIND[(i + n) % 12]), front: tint(people(m.at(lt), cam).svg, [0.72, 0.74, 0.76], RIMS), door, z: 1.06 + 0.012 * x.u, c: [540, 820] });
 }
 
@@ -90,8 +90,8 @@ function embrace(t, x) {
   const cam = make("14c", () => aimCam(m, 0, { ...V.EMBRACE.heads.eldest, yaw: -12 }, { tilt: 0.1 }));
   X13 = (u) => x.talk("L13", u + T14);
   const cool = soft(he + 0.15, he + 1.3, lt), f = FA.farm("EMBRACE", t, { cool }), g = people(m.at(lt), cam).svg, rock = 1.3 * Math.sin(TAU * clamp((lt - 0.35) / 1.7)) * (1 - soft(1.6, 2.1, lt));
-  const p = soft(0, 1, (lt - s15) / Math.max(0.5, he + 0.9 - s15)), z = lt < s15 ? 1.1 + 0.04 * (lt / s15) : lerp(1.2, 1.6, p) + 0.02 * soft(he + 0.9, he + 2.4, lt);
-  return G(fit(z, [lerp(712, 610, p), lerp(960, 770, p)], [540, lerp(1030, 860, p)], [-55, 1135, -15, 1935]), f.back + G(`rotate(${rock.toFixed(2)} 540 1900)`, g) + f.light);
+  const p = soft(0, 1, (lt - s15) / Math.max(0.5, he + 0.9 - s15)), z = lt < s15 ? 1.1 + 0.04 * (lt / s15) : lerp(1.2, 1.8, p) + 0.02 * soft(he + 0.9, he + 2.4, lt);
+  return G(fit(z, [lerp(712, 604, p), lerp(960, 764, p)], [540, lerp(1030, 860, p)], [-55, 1135, -15, 1935]), f.back + G(`rotate(${rock.toFixed(2)} 540 1900)`, g) + f.light);
 }
 let X13 = () => 0;
 // 15b: what he sees: four small heads from behind, the yellow half-moon behind every ear
@@ -131,7 +131,7 @@ function s19(t, x) {
   const ex = f.at.strip[1], on = clamp(door * 2.2), strip = on > 0.01 && door < 0.99 ? `<path d="M270 345H${ex.toFixed(1)}V1879H270Z" fill="${E.lampL}" opacity="${(0.34 * on).toFixed(3)}" style="mix-blend-mode:soft-light"/>` : "";
   const cam = make("19gc", () => aimCam(m, -1, { x: 432, y: 1010, k: 250, yaw: -166 }, { tilt: 0.1 })), g = tint(people(m.at(lt), cam).svg, [0.88, 0.9, 0.92], RIMS), body = men19(t, lt, x, f) + g + strip + f.door + f.front + f.light;
   if (x.shot === "19a") return G(EP.cam(1.7 + 0.08 * x.u, [668, 768], [-90, 110]), body);
-  return G(EP.cam(1 + 0.05 * soft(0, 1, x.u), [500, 1010]), body);
+  return G(fit(1 + 0.3 * soft(0.1, c0 + 0.45, lt), [440, 1010], [lerp(440, 520, soft(0.1, c0 + 0.45, lt)), lerp(1010, 960, soft(0.1, c0 + 0.45, lt))]), body);
 }
 
 // ================================================================ BED (20)
