@@ -240,7 +240,7 @@ export function dust(t, { x = 540, y = 1500, w = 300, h = 90, dir = 0, dur = 0.9
   if (t <= 0 || t >= dur * 1.25) return ""; const d = ["", ""];   // the puffs of one tone are ONE shape, so where they overlap nothing shows; they shrink away, they don't blink out
   for (let i = 0; i < count; i++) { const g = (k) => hash(seed * 19 + i * 6.1 + k), t0 = g(1) * 0.2 * dur, u = (t - t0) / (dur * (0.75 + 0.3 * g(2))); if (u <= 0 || u >= 1) continue; const e = 1 - (1 - u) * (1 - u), px = x + (g(3) - 0.5) * w + dir * e * w * (0.3 + 0.5 * g(4)) + (g(3) - 0.5) * w * 0.4 * e, R = h * (0.16 + 0.3 * g(5)) * Math.min(1, u * 5) * (0.5 + 0.7 * e) * Math.min(1, (1 - u) * 2.2), py = y - R * 0.5 - e * h * (0.3 + 0.75 * g(6));
     d[i % 3 ? 0 : 1] += path(Array.from({ length: 9 }, (_, j) => { const a = j / 9 * 6.283, rr = R * (0.8 + 0.4 * hash(seed + i * 9 + j)); return [px + Math.cos(a) * rr * 1.35, py + Math.sin(a) * rr * 0.8]; })); }
-  const op = 0.6 * Math.min(1, (dur * 1.25 - t) / (dur * 0.6)); return d.map((v, i) => v ? `<path d="${v}" fill="${i ? mix(col, M.earthL, 0.5) : col}" opacity="${r1(op * 100) / 100}"/>` : "").join("");
+  const op = 0.6 * Math.min(1, (dur * 1.25 - t) / (dur * 0.6)); return `<g opacity="${r1(op * 100) / 100}">${d.map((v, i) => v ? `<path d="${v}" fill="${i ? mix(col, M.earthL, 0.5) : col}"/>` : "").join("")}</g>`;
 }
 export function blanketRoll({ x = 540, y = 1600, w: W0 = 260 } = {}) {
   const R = W0 / 2, w = clamp(R * 0.03, 2, 5.5), S = (L) => L.map(([a, b]) => [a * R, b * R]), P = (L, c, o) => fil(S(L), c, o);
