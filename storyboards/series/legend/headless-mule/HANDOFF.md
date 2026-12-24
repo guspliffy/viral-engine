@@ -1,6 +1,6 @@
 # HANDOFF: legend-headless-mule (Hide your teeth; Brazil; love + creepy; recipe A, all code)
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper (v7) by section when a step needs it.
-**STATUS 24 Dec 2026: STORY LOCKED by Jonny 10:36 Berlin. BUILD ORDERED by Jonny 10:49 Berlin ("go", message cmsg_01YCKTvBCTSRKePBnonvhTQZ173E1UrPkf5PguNT3fQtFF). LOOK OPEN (nothing painted): he sees pictures before any coding. VOICES OPEN.**
+**STATUS 24 Dec 2026: DELIVERED, see DELIVERY.md. Look approved by Jonny 13:08 Berlin. The pull request waits for his "merge it".**
 
 ## Jonny's own picks (cards, 24 Dec, Berlin time)
 10:22 he knew it and told nobody, his last words warn the granddaughter. 10:22 hook "His last words were: hide your teeth." 10:23 the granddaughter smiles at the Mule. 10:24 Rosa always covers her mouth, the burns give her away. 10:25 we learn "only free while he lives" after his death; the clue before is that he never leaves the village. 10:36 lock, with the changed ending: the Mule walks away, she is safe, she smiles to call it back.

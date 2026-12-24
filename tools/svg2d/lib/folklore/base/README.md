@@ -65,6 +65,7 @@ svg += scene(f.people, f.solids, cam).svg;
 | `makePeMum`, `makePeDad`, `makePeGramps`, `makePeBoy`, `makePeTot` | `pesta-home.mjs` | Norwegian farm family: rosy mother in a headcloth, bearded father (`hat: false` = indoors), bald grandfather, boy of five, girl of three |
 | `makeRypa` | `pesta-girl.mjs` | girl of nine, Norwegian: `state: "home"` mustard dress, bare feet, one plait; `"wild"` torn dress, sheepskin vest, feathers in loose hair; `"new"` blue dress, two plaits (`dust` 0..1) |
 | `makeNico` | `nico.mjs` | baby of ten months (`socks`); only the baby moves |
+| `makeYoung`, `makeOld`, `makeRosa`, `makeRosaOld`, `makeGirl` | `hide-teeth.mjs` | Brazilian couple at 20 and at 80 (`wear`, `jacket`), girl of twelve (`wear: "night"` or `"check"`). Not in `cases.mjs`: their colours come from the film's own light at the call |
 | `makeEgle`, `makeKid(0..3)`, `makeBrother(0..11)`, `makeEldest` | `eg-egle.mjs`, `eg-kids.mjs`, `eg-brothers.mjs` | young mother in a white blouse, green checked skirt and headcloth (`night: true`, bare head), three boys and a girl of five, twelve farmer brothers with hats, beards and vests (`far: true` = light). Not in `cases.mjs`; their moves for kneeling with a hand in water, a long table, a bed for five, riding: `folklore/cast/eg-moves.mjs` |
 
 For another film change colours, clothes and head: the same person must not walk through two legends unchanged.
