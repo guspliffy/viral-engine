@@ -1,18 +1,18 @@
 // Say "black" (Karakoncolos): THE FILM, shots 15-29 (the white-out, home, the fire, frame 0 again). SB (Opus 5.6), 24 Dec 2026. Motion typed from CLIP/SHOT-SPEC.md.
 // ============================== USAGE ==============================
 //   HAS = shots done;  draw(shot, t, x) -> svg body (set, people, weather, light). x = the board's kit (board.mjs header). The board does mood, grade, vignette, grain, captions.
-//   One function per framing, all pure: run15 near16 hide17 over18 tears19 house20 prints20 gap21 door21 fireside22 wall (23, 25) near24 rise26 window27 fireFrame (28, 29).
-//   fireFrame(st) -> svg.  st = { t, z, at [x, y], gul: { bust options }, kara: { kara over options }, set: { room options } }      SAME places as frontFrame of legend-kk-scene-a.mjs (both from KP.VIEWS.FRONT / FIRE).
+//   One function per framing, all pure: run15 near16 hide17 over18 tears19 house20 prints20 gap21 door21 fireside22 wall (23, 25) near24 rise26 window27 fire28 fire29.
+//   28 and 29 = frontFrame({ fire: true }) of legend-kk-scene-a.mjs: the same camera and places as frame 0.
 //   tk(t, [[time, value | [..]], ...]) eased track    seg(t, a, b) eased 0..1    ex(t, [[time, expr, dur], ...]) expression changes    breath(mouth, k, t, o) cloud    clumps(...) snow that falls from an edge
 // ===================================================================
 import * as KK from "./legend-kk-look.mjs";
 import * as KP from "./legend-kk-plan.mjs";
 import * as PP from "./legend-kk-people.mjs";
-import { storm, flakes, farLight } from "./legend-kk-storm.mjs";
+import { storm, flakes } from "./legend-kk-storm.mjs";
 import { home, print } from "./legend-kk-home.mjs";
 import { room } from "./legend-kk-room.mjs";
 import { kara } from "./folklore/cast/kara.mjs";
-import { shawlCloth } from "./folklore/cast/kk-shawl.mjs";
+import { frontFrame } from "./legend-kk-scene-a.mjs";
 import { curve } from "./folklore/cast/kk-heads.mjs";
 import { palmHand, sleeve } from "./folklore/cast/kk-bust.mjs";
 const { M, E, INK, clamp, lerp, mix, hash, uid } = KK, V = KP.VIEWS, f1 = (v) => Math.round(v * 10) / 10, D2R = Math.PI / 180;
@@ -92,36 +92,75 @@ function house20(s, t, x) {
   return push(1 + 0.04 * u, [650, 1000], R.back + g.svg + R.front + R.light + flakes(t, { power: 0.3, wind: 0.2, layer: "front" }));
 }
 function prints20(s, t, x) {
-  const up = V.PRINTS.prints.slice().reverse(), st = 0.15 + 5.0 * lin(s, 0, x.d), R = home("PRINTS", { t, fill: 0.5 }), slide = 100 * ease(s / x.d); let mine = "";
+  const up = V.PRINTS.prints.slice().reverse(), st = 0.95 + 4.4 * lin(s, 0, x.d), R = home("PRINTS", { t, fill: 0.5 }), slide = 100 * ease(s / x.d); let mine = "";
   up.forEach(([a, b], i) => { if (st > i + 0.02) mine += print({ x: a, y: b, k: 138, ang: 180 + (a > 540 ? 5 : -5), fill: 0, side: a > 540 ? 1 : -1, warm: 0.5, sd: 40 + i }); });
   return push(1.04, [540, 1100], R.back + mine + PP.bigBoots({ at: up, step: st, k: 162 }).svg + R.front + R.light + flakes(t, { power: 0.25, wind: 0.15, layer: "front" }), 0, slide - 40);
 }
 // the two door boards of GAP, each moved on its own. l, r = px outwards
-function leaves(front, l, r) { const a = uid("la"), b = uid("lb"), g = uid("lg"); return `<defs><g id="${g}">${front}</g></defs><clipPath id="${a}"><rect x="-200" y="-200" width="740" height="2400"/></clipPath><clipPath id="${b}"><rect x="540" y="-200" width="740" height="2400"/></clipPath><g transform="translate(${f1(-l)} 0)"><g clip-path="url(#${a})"><use href="#${g}"/></g></g><g transform="translate(${f1(r)} 0)"><g clip-path="url(#${b})"><use href="#${g}"/></g></g>`; }
+function leaves(front, l, r) { const a = uid("la"), b = uid("lb"), g = uid("lg"); const c = uid("lc"); return `<defs><g id="${g}">${front}</g></defs><clipPath id="${a}"><rect x="-200" y="-200" width="740" height="2020"/></clipPath><clipPath id="${b}"><rect x="540" y="-200" width="740" height="2020"/></clipPath><clipPath id="${c}"><path d="M-200 1800L40 1762L220 1776L400 1822H560L720 1768L900 1752L1240 1790V2100H-200Z"/></clipPath><g transform="translate(${f1(-l)} 0)"><g clip-path="url(#${a})"><use href="#${g}"/></g></g><g transform="translate(${f1(r)} 0)"><g clip-path="url(#${b})"><use href="#${g}"/></g></g><g clip-path="url(#${c})"><use href="#${g}"/></g>`; }
 function gap21(s, t, x) {
-  const R = room("GAP", { t, fire: 1 + 0.12 * Math.sin(Math.PI * lin(s, 0.25, 0.6)) }), c = kara({ pose: "shawled", view: "GAP", t }), h = seg(s, 0.3, 0.62), opn = 46 * seg(s, 0.7, x.d + 0.1), k = 330, w = [lerp(-140, 168, h) - opn, lerp(1420, 1268, h)];
-  const el = [lerp(-420, -90, h) - opn, lerp(1700, 1560, h)], fr = [-330, 1500], sv = sleeve({ from: fr, elbow: el, to: [w[0] + 8, w[1] - 6], k: 470, light: 1, w: [0.26, 0.24, 0.2, 0.16], seed: 4, snow: 0.7, owner: "gul", midX: -300, holding: true }), hd = palmHand({ x: w[0], y: w[1], ang: -30, side: -1, S: 230, curl: 0.12, light: 1, owner: "gul", pose: "palm" });
-  void k; return push(1 + 0.06 * ease(s / x.d), [540, 950], R.back + c.svg + R.light + leaves(R.front, opn, 0) + (h > 0 ? sv.svg + sv.hole + hd.svg : ""));
+  const R = room("GAP", { t, fire: 1 + 0.12 * Math.sin(Math.PI * lin(s, 0.25, 0.6)) }), c = kara({ pose: "shawled", view: "GAP", t }), h = seg(s, 0.3, 0.62), opn = 46 * seg(s, 0.7, x.d + 0.1), w = [lerp(20, 178, h) - opn, lerp(1960, 1330, h)];
+  const sv = sleeve({ from: [-330, 2300], elbow: [lerp(-190, -60, h) - opn, lerp(2250, 1760, h)], to: [w[0] - 4, w[1] + 10], k: 470, light: 1, w: [0.27, 0.25, 0.2, 0.15], seed: 4, snow: 0.7, owner: "gul", midX: -300, holding: true }), hd = palmHand({ x: w[0], y: w[1], ang: -72, side: 1, S: 215, curl: 0, light: 1, owner: "gul", pose: "palm" });
+  return push(1 + 0.06 * ease(s / x.d), [540, 950], R.back + c.svg + R.light + leaves(R.front, opn, 0) + (h > 0 ? sv.svg + sv.hole + hd.svg : ""));
 }
 function door21(s, t, x) {
-  const o = outq(s / 0.38), out = lin(s, x.d - 0.36, x.d), e = out * out, v = x.talk("L22", t), pant = Math.sin(t * 9.5) * (1 - out), q = { x: lerp(560, 535, o) - 980 * e, y: 1085 + 60 * (1 - o) + 7 * pant + 200 * e, k: lerp(410, 540, o) + 200 * e + 14 * s };
+  const o = outq(s / 0.38), out = lin(s, x.d - 0.36, x.d), e = out * out, v = x.talk("L22", t), pant = Math.sin(t * 9.5) * (1 - out), q = { x: lerp(560, 535, o) - 980 * e, y: 1035 + 60 * (1 - o) + 7 * pant + 200 * e, k: lerp(430, 575, o) + 200 * e + 14 * s };
   const night = uid("ng"), sky = `<linearGradient id="${night}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${M.sky}"/><stop offset="1" stop-color="${M.sky2}"/></linearGradient><rect x="-160" y="-160" width="1400" height="2240" fill="url(#${night})"/><path d="${curve([[-200, 1190], [140, 1150], [430, 1185], [760, 1140], [1280, 1180], [1280, 2100], [-200, 2100]], [0, 4, 5, 6])}" fill="${M.snowS}"/><path d="${curve([[-200, 1300], [240, 1260], [620, 1310], [1280, 1250], [1280, 2100], [-200, 2100]], [0, 3, 4, 5])}" fill="${M.snow}"/>`;
   const melt = seg(s, 0.2, 2.2), g = PP.bust({ ...q, t, yaw: tk(s, [[0, 6], [0.5, -4], [1.3, -9], [2.0, -16], [2.4, -30]]), bodyYaw: -6, roll: tk(s, [[0, 5], [0.5, -4], [1.15, 4], [1.9, -3], [2.4, -10]]) + pant * 0.7, pitch: tk(s, [[0, -5], [0.4, -8], [0.9, 2], [1.5, -5], [2.4, 4]]), look: tk(s, [[0, [0, 0]], [0.9, [-0.3, 0.1]], [2.4, [-0.7, 0.15]]]), expr: ex(s, [[0, "relief"], [0.08, "joy", 0.25], [1.0, "relief", 0.25], [1.55, "joy", 0.35]]), talk: v, tear: 0.35 + 0.65 * seg(s, 0.5, 1.5), frozenTear: false, frost: lerp(0.8, 0.25, melt), snowIn: lerp(0.8, 0.35, melt), snow: lerp(0.7, 0.35, melt), wet: 0.5 * melt, wind: 0.25 * (1 - o) + 0.35 * e, light: -1, rim: undefined, past: (T) => ({ x: q.x, y: q.y, roll: 0, T }) });
   const R = room("GAP", { t });
   return push(1.02, [540, 960], sky + flakes(t, { power: 0.3, wind: 0.1, layer: "front" }) + leaves(R.front, lerp(-20, 225, o), lerp(-20, 215, o)) + `<path d="${curve([[-160, 1700], [300, 1640], [780, 1650], [1240, 1700], [1240, 2100], [-160, 2100]], [0, 3, 4, 5])}" fill="${M.floorD}"/>` + g.svg + breath(g.at.mouth, q.k, s, { per: 0.85, ph: 0.25, life: 0.9, dir: [-0.3, -0.12], size: 0.7, a: 0.28, t1: 1.6 }) + warmth(300, 1350, 760, 800, 0.55, E.glow));
 }
 function fireside22(s, t, x) {
-  const R = room("FIRESIDE", { t }), pat = 2 * lin(s, 0.1, 0.8), c = kara({ pose: "shawled", view: "FIRESIDE", t, pat }), G = P("FIRESIDE"), u = lin(s, 0.2, 1.4), near = seg(s, 2.5, 3.2), gx = G.x + 45 - 55 * near, gy = G.y + 10 * Math.sin(Math.PI * near), k = G.k, rub = seg(s, 1.45, 1.72) * (1 - seg(s, 2.3, 2.6)), eye = [gx - 0.33 * k, gy + 0.03 * k], lap = [gx - 0.75 * k, gy + 1.3 * k], lean = [gx - 0.95 * k, gy + 1.05 * k];
+  const R = room("FIRESIDE", { t }), pat = 2 * lin(s, 0.1, 0.8), c = kara({ pose: "shawled", view: "FIRESIDE", t, pat, armOut: 1 - seg(s, 0.85, 1.25) }), G = P("FIRESIDE"), u = lin(s, 0.2, 1.4), near = seg(s, 2.5, 3.2), gx = G.x + 45 - 55 * near, gy = G.y + 10 * Math.sin(Math.PI * near), k = G.k, rub = seg(s, 1.45, 1.72) * (1 - seg(s, 2.3, 2.6)), eye = [gx - 0.33 * k, gy + 0.03 * k], lap = [gx - 0.75 * k, gy + 1.3 * k], lean = [gx - 0.95 * k, gy + 1.05 * k];
   const rest = mixV(lap, lean, seg(s, 2.6, 3.2)), at = mixV(rest, [eye[0] + 9 * Math.sin(s * 16) * rub, eye[1] + 5 * Math.cos(s * 16) * rub], rub), melt = seg(s, 0, 3.5);
   const g = PP.dropDown({ x: gx, y: gy, k, u, t, at, frost: lerp(0.3, 0.1, melt), snowIn: lerp(0.5, 0.3, melt), snow: 0.4, wet: 0.5, headYaw: tk(s, [[0, -50], [1.7, -42], [2.4, -48], [3.2, -56]]), pitch: tk(s, [[0, 0], [1.5, 8], [2.4, 2], [3.3, -6]]), roll: tk(s, [[0, 0], [1.7, -6], [2.5, 0], [3.3, -7]]), blink: rub > 0.4 ? 1 : undefined });
   return push(1 + 0.05 * ease(s / x.d), [560, 1050], R.back + c.back + c.front + g.svg + R.front + R.light);
 }
 function wall23(s, t, x) {
-  const R = room("WALL", { t, swing: 10 * Math.sin(t * 2.2) }), G = P("WALL"), y1 = lin(s, 0.8, 2.0), y2 = seg(s, 1.4, 2.35) * (1 - seg(s, 2.75, 3.45)), st = s < 1.8 ? seg(s, 0, 1.8) : 1 - seg(s, 1.8, 3.6), [sx, sy, sk] = V.WALL.shadow.small, c = kara({ pose: "shawled", view: "WALL", stroke: st, t });
+  const R = room("WALL", { t, swing: 10 * Math.sin(t * 2.2) }), G = P("WALL"), y1 = lin(s, 0.8, 2.0), y2 = seg(s, 1.4, 2.35) * (1 - seg(s, 2.75, 3.45)), st = s < 1.8 ? seg(s, 0, 1.8) : 1 - seg(s, 1.8, 3.6), [sx, sy, sk] = [762, 818, 152], c = kara({ pose: "shawled", view: "WALL", stroke: st, t });
   const g = PP.leanBack({ ...G, t, yawn: y1, wet: 0.6, snow: 0.3, snowIn: 0.3 * (1 - seg(s, 0, 3)), frost: 0, blink: y1 > 0 && y1 < 1 ? 0 : undefined, idle: 0.6 }), k = R.at.k;
-  return push(1 + 0.1 * ease(s / x.d), [900, 760], R.back + warmth(860, 720, 430, 560, 0.75, E.flameL) + kara({ pose: "shadow", yawn: y2, t, a: 0.74 }).svg + PP.shadowOf("leanBack", { x: sx, y: sy, k: sk * (0.99 + 0.015 * k), t, yawn: y1, yaw: 82, a: 0.74 }) + c.back + g.svg + c.front + R.light);
+  return push(1 + 0.09 * ease(s / x.d), [900, 760], R.back + warmth(900, 700, 430, 560, 0.75, E.flameL) + kara({ pose: "shadow", yawn: y2, t, a: 0.78, x: 1030, y: 590, k: 238 }).svg + PP.shadowOf("leanBack", { x: sx, y: sy, k: sk * (0.99 + 0.015 * k), t, yawn: y1, yaw: -82, a: 0.78 }) + c.back + g.svg + c.front + R.light, -88);
 }
 
-const SHOTS = { 15: run15, 16: near16, 17: hide17, 18: over18, 19: tears19, 20: ab(house20, prints20), 21: ab(gap21, door21), 22: fireside22, 23: wall23 };
+// the false mother's sleeve in 24: the arm of WALL, as much bigger as Gul is
+const nearArm = (t, at, ang) => kara({ pose: "shawled", view: "WALL", x: 559, y: 100, k: 814, t, dark: 0.45, hand: { at, ang, k: 560, from: [1420, 1240], len: 400 } }).hands;
+function near24(s, t, x) {
+  const R = room("NEAR", { t }), G = P("NEAR"), q = seg(s, 0.15, 2.0), say = x.talk("L25", t), sink = seg(s, 0, 3.2), nod = Math.sin(s * 1.6) * 0.8;
+  const at = [tk(s, [[0, 610], [0.15, 610], [1.1, 800], [2.1, 1010], [3.4, 1090]]), tk(s, [[0, 765], [0.15, 765], [1.1, 800], [2.1, 1000], [3.4, 1150]])], ang = tk(s, [[0, 193], [0.15, 193], [1.1, 178], [2.1, 142], [3.4, 128]]); void q;
+  const g = PP.bust({ ...G, y: G.y + 14 * sink, x: G.x - 14, t, scarf: "off", yaw: -9, bodyYaw: -3, roll: 9 + 4 * sink + nod, pitch: -3 + 5 * sink, expr: { from: { name: "asleep", ms: 0.62 }, to: { name: "asleep", ms: 0.8, cheek: 0.4 }, u: seg(s, 0.4, 1.5) }, talk: 0.42 * say, blink: 0, wet: 0.6, snowIn: 0, frost: 0, light: -1, combAt: s < 2.4 ? [at[0] - 150, at[1] + 20] : undefined, combPull: 0.18 * Math.sin(Math.PI * lin(s, 0.1, 2.2)) });
+  return push(1 + 0.06 * ease(s / x.d), [520, 1080], R.back + g.svg + nearArm(t, at, ang) + warmth(330, 1250, 520, 620, 0.5, E.glow) + R.light);
+}
+function wall25(s, t, x) {
+  const R = room("WALL", { t }), G = P("WALL"), c = kara({ pose: "shawled", view: "WALL", stroke: 0.3, t, breath: 0 }), w0 = 0.42, no = x.at("L26") - x.t0, z = 1.4 + 0.07 * ease(s / x.d);
+  const expr = s < w0 + 0.42 ? { from: { name: "asleep", ms: 0.6 }, to: "waking", u: seg(s, w0, w0 + 0.3) } : { from: "waking", to: { name: "frozen", open: 1.24 }, u: seg(s, no + 0.15, no + 0.5) };
+  const g = PP.leanBack({ ...G, t, expr, yawn: 0, roll: 4, pitch: -4, wet: 0.6, snow: 0.2, idle: 0.15, blink: 0, look: tk(s, [[0, [0, 0]], [no + 0.2, [0, 0]], [no + 0.42, [0.95, -0.2]]]) });
+  return `<g transform="translate(${f1(540 * (1 - z) + 96)} ${f1(1120 - 1270 * z)}) scale(${f1(z * 1000) / 1000})">${R.back}${warmth(900, 700, 430, 560, 0.5, E.flameL)}${c.back}${g.svg}${c.front}${R.light}</g>`;
+}
+function rise26(s, t, x) {
+  const R = room("RISE", { t }), hid = x.word("L27", "hidden") - x.t0, u = 0.5 * lin(s, 0.15, 1.35) + 0.5 * lin(s, 0.55, 2.3), G = P("RISE"), C = kara({ pose: "shawled", mode: "rise", u, x: 395, y: 800, t, ray: R.at.k, holeLight: E.holeFire });
+  const g = PP.bust({ ...G, t, scarf: "off", expr: ex(s, [[0, { name: "frozen", open: 1.24 }], [1.3, "terror", 0.7]]), look: tk(s, [[0, [0.9, -0.25]], [0.5, [0.9, -0.3]], [1.2, [0.35, -1]], [2.6, [0.1, -1]]]), pitch: tk(s, [[0, 0], [1.4, -7]]), blink: 0, idle: 0.25, wet: 0.6, tear: 0.25 * seg(s, 1.6, 3), light: -1 });
+  const sp = seg(s, 0.9, 1.3), B = tk(s, [[0.9, [735, 1560]], [1.5, [640, 1470]], [2.2, [505, 1385]]]), k = R.at.k, id = uid("ry"), h = C.at.hole, a = sp * (0.8 + 0.2 * k), beam = h && sp > 0.02 ? `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${f1(h.x)}" y1="${f1(h.y)}" x2="${f1(B[0])}" y2="${f1(B[1])}"><stop offset="0" stop-color="${E.flameL}" stop-opacity="${f1(5 * a) / 10}"/><stop offset="1" stop-color="${E.flameL}" stop-opacity=".12"/></linearGradient><path d="M${f1(h.x - h.r * 0.7)} ${f1(h.y)}L${f1(h.x + h.r * 0.7)} ${f1(h.y)}L${f1(B[0] + 50)} ${f1(B[1])}L${f1(B[0] - 50)} ${f1(B[1])}Z" fill="url(#${id})" style="mix-blend-mode:screen"/>` : "";
+  const spot = `<path d="${blob(B[0], B[1], 58, 44, 3, 11)}" fill="${E.flameL}" opacity="${f1(6 * a) / 10}" style="mix-blend-mode:soft-light"/><path d="${blob(B[0], B[1], 50, 37, 3, 11)}" fill="${E.flameL}" opacity="${f1(3.5 * a) / 10}" style="mix-blend-mode:screen"/>`, ch = seg(s, hid - 0.2, hid + 0.35);
+  return push(1 + 0.05 * ease(s / x.d), [560, 1100], R.back + warmth(800, 1070, 330, 270, 0.95 * ch, E.flameL) + warmth(800, 1070, 260, 200, 0.6 * ch, E.flameCore) + C.back + g.svg + beam + spot + R.light);
+}
+function window27(s, t, x) {
+  const L = V.WINDOW.light, sw = 14 * Math.sin(t * 2.6), call = x.at("L28") - x.t0, at = [L[0] + 22 * Math.sin(t * 1.3), L[1] - 6 * Math.sin(t * 2.6)], R = room("WINDOW", { t, light: 1, lightAt: at, swing: sw, snowOut: 0.9 }), G = P("WINDOW"), fog = 0.35 + 0.3 * Math.sin(s * 2.2 + 0.4);
+  const g = PP.bust({ ...G, x: G.x - 25, y: G.y - 40, t, scarf: "off", yaw: tk(s, [[0, -14], [0.5, -36]]), bodyYaw: -10, roll: tk(s, [[0, 3], [0.6, -4], [2.3, -7]]), pitch: tk(s, [[0, 0], [0.6, -8]]), look: tk(s, [[0, [-0.4, -0.2]], [0.25, [-0.9, -0.55]]]), expr: ex(s, [[0, { name: "frozen", open: 1.2 }], [call + 0.35, "pleading", 0.5], [1.75, { name: "pleading", mo: 0.07, open: 1.14 }, 0.5]]), tear: 0.25 + 0.75 * seg(s, 0.9, 1.9), blink: 0, wet: 0.6, light: -1 });
+  const glass = warmth(at[0], at[1], 230, 230, 0.75 + 0.2 * Math.sin(t * 5), E.lantern), mist = `<g opacity="${f1(3 * fog) / 10}"><path d="${blob(800, 1080, 120, 90, 2) + blob(720, 1120, 100, 62, 5) + blob(850, 1010, 80, 70, 8)}" fill="${E.breath}" clip-path="url(#kkwf)"/></g>`;
+  return push(1 + 0.12 * ease(s / x.d), [500, 860], R.back + `<clipPath id="kkwf"><rect x="640" y="960" width="236" height="215"/></clipPath>` + mist + glass + g.svg + R.light);
+}
+const hd28 = (q) => ({ x: 470, y: 540, roll: -31 - 3 * seg(q, 0.3, 1.8) + 3 * seg(q, 2.0, 2.6) });
+function fire28(s, t, x) {
+  const real = x.word("L29", "real") - x.t0;
+  return frontFrame({ t, fire: true, z: 1 + 0.05 * ease(s / x.d), at: [560, 900], set: { swing: 12 * Math.sin(t * 2.4) }, kara: { slide: tk(s, [[0, 0.45], [0.3, 0.45], [1.8, 1]]), lift: 0.86 + 0.14 * seg(s, 0.4, 3.4), open: tk(s, [[0, 0.3], [real - 0.1, 0.42], [real + 0.75, 1]]), look: [0.12, 0.72], roll: hd28(s).roll, past: (q) => hd28(q - x.t0), swing: 9 * Math.exp(-1.2 * Math.max(0, s - 0.3)) * Math.sin(s * 6) },
+    gul: { expr: ex(s, [[0, "frozen"], [real + 0.1, { name: "terror", mo: 0.05 }, 1.2]]), look: tk(s, [[0, [0, 0]], [2.3, [0, 0]], [3.3, [0.45, -1]]]), pitch: -4 * seg(s, 2.4, 3.6), tear: 0.2 + 0.8 * seg(s, 0.7, 2.0), wet: 0.8, idle: 0.3, blink: s > 0.5 && s < 0.62 ? 1 : 0 } });
+}
+function fire29(s, t, x) {
+  const u = clamp(s / x.d);
+  return frontFrame({ t, fire: true, z: 1.05 + 0.05 * u * u, at: [560, 900], set: { swing: 12 * Math.sin(t * 2.4) }, kara: { slide: 1, lift: 1 - 0.88 * u ** 2.1, sink: 0, open: 1, look: [0, tk(s, [[0, 0.72], [0.16, 0]])], roll: hd28(9).roll - 2 * ease(u), past: () => ({ x: 470, y: 540, roll: -31 }), swing: 14 * u * Math.sin(s * 14) },
+    gul: { expr: ex(s, [[0, { name: "terror", mo: 0.05 }], [0.12, { name: "terror", mo: 0.2, open: 1.36 }, 0.3]]), talk: 0.35 * x.talk("L30", t), look: tk(s, [[0, [0.45, -1]], [0.2, [0.1, -0.2]], [0.35, [0, 0]]]), pitch: lerp(-4, -9, ease(u)), dy: -10 * ease(u), tear: 1, wet: 0.8, idle: 0.2, blink: 0 } });
+}
+
+const SHOTS = { 15: run15, 16: near16, 17: hide17, 18: over18, 19: tears19, 20: ab(house20, prints20), 21: ab(gap21, door21), 22: fireside22, 23: wall23, 24: near24, 25: wall25, 26: rise26, 27: window27, 28: fire28, 29: fire29 };
 export const HAS = Object.keys(SHOTS).map(Number);
 export function draw(shot, t, x) { PP.resetIds(); return SHOTS[shot](x.s, t, x); }
