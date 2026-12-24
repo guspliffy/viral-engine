@@ -1,0 +1,561 @@
+{
+ "_about": "takes, throwaway",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "D": {
+   "cast": "deep-monster"
+  },
+  "L": {
+   "cast": "teen-girl"
+  },
+  "G": {
+   "cast": "grandpa"
+  },
+  "T": {
+   "cast": "little-boy"
+  },
+  "B": {
+   "cast": "boy"
+  },
+  "O": {
+   "cast": "grandma"
+  }
+ },
+ "say": {
+  "L119": "He comes when her watch says ten past nine.",
+  "L219": "He comes when her watch says ten past nine.",
+  "L319": "He comes when her watch says ten past nine."
+ },
+ "lines": [
+  [
+   "L101",
+   "D",
+   "What time is it?",
+   "polite, slow, close"
+  ],
+  [
+   "L201",
+   "D",
+   "What time is it?",
+   "polite, slow, close"
+  ],
+  [
+   "L301",
+   "D",
+   "What time is it?",
+   "polite, slow, close"
+  ],
+  [
+   "L401",
+   "D",
+   "What time is it?",
+   "polite, slow, close"
+  ],
+  [
+   "L102",
+   "L",
+   "Ten past nine.",
+   "natural"
+  ],
+  [
+   "L202",
+   "L",
+   "Ten past nine.",
+   "natural"
+  ],
+  [
+   "L302",
+   "L",
+   "Ten past nine.",
+   "natural"
+  ],
+  [
+   "L402",
+   "L",
+   "Ten past nine.",
+   "natural"
+  ],
+  [
+   "L103",
+   "D",
+   "Then tomorrow night, at ten past nine, you die.",
+   "polite, slow, close"
+  ],
+  [
+   "L203",
+   "D",
+   "Then tomorrow night, at ten past nine, you die.",
+   "polite, slow, close"
+  ],
+  [
+   "L303",
+   "D",
+   "Then tomorrow night, at ten past nine, you die.",
+   "polite, slow, close"
+  ],
+  [
+   "L403",
+   "D",
+   "Then tomorrow night, at ten past nine, you die.",
+   "polite, slow, close"
+  ],
+  [
+   "L104",
+   "N",
+   "Never tell him what time it is.",
+   "low, close"
+  ],
+  [
+   "L204",
+   "N",
+   "Never tell him what time it is.",
+   "low, close"
+  ],
+  [
+   "L304",
+   "N",
+   "Never tell him what time it is.",
+   "low, close"
+  ],
+  [
+   "L105",
+   "N",
+   "In the morning, he was waiting outside her school.",
+   "low, close"
+  ],
+  [
+   "L205",
+   "N",
+   "In the morning, he was waiting outside her school.",
+   "low, close"
+  ],
+  [
+   "L305",
+   "N",
+   "In the morning, he was waiting outside her school.",
+   "low, close"
+  ],
+  [
+   "L106",
+   "N",
+   "On his arm, he wore the watches of everyone who told him.",
+   "low, close"
+  ],
+  [
+   "L206",
+   "N",
+   "On his arm, he wore the watches of everyone who told him.",
+   "low, close"
+  ],
+  [
+   "L306",
+   "N",
+   "On his arm, he wore the watches of everyone who told him.",
+   "low, close"
+  ],
+  [
+   "L107",
+   "N",
+   "They were all still ticking.",
+   "low, close"
+  ],
+  [
+   "L207",
+   "N",
+   "They were all still ticking.",
+   "low, close"
+  ],
+  [
+   "L307",
+   "N",
+   "They were all still ticking.",
+   "low, close"
+  ],
+  [
+   "L108",
+   "N",
+   "She ran home. He was there first.",
+   "low, close"
+  ],
+  [
+   "L208",
+   "N",
+   "She ran home. He was there first.",
+   "low, close"
+  ],
+  [
+   "L308",
+   "N",
+   "She ran home. He was there first.",
+   "low, close"
+  ],
+  [
+   "L109",
+   "D",
+   "Not yet.",
+   "polite, slow, close"
+  ],
+  [
+   "L209",
+   "D",
+   "Not yet.",
+   "polite, slow, close"
+  ],
+  [
+   "L309",
+   "D",
+   "Not yet.",
+   "polite, slow, close"
+  ],
+  [
+   "L409",
+   "D",
+   "Not yet.",
+   "polite, slow, close"
+  ],
+  [
+   "L110",
+   "G",
+   "Who asked you the time?",
+   "quiet, afraid"
+  ],
+  [
+   "L210",
+   "G",
+   "Who asked you the time?",
+   "quiet, afraid"
+  ],
+  [
+   "L310",
+   "G",
+   "Who asked you the time?",
+   "quiet, afraid"
+  ],
+  [
+   "L111",
+   "G",
+   "Never say the time. Say: God's time. Then he has to leave.",
+   "quiet, afraid"
+  ],
+  [
+   "L211",
+   "G",
+   "Never say the time. Say: God's time. Then he has to leave.",
+   "quiet, afraid"
+  ],
+  [
+   "L311",
+   "G",
+   "Never say the time. Say: God's time. Then he has to leave.",
+   "quiet, afraid"
+  ],
+  [
+   "L112",
+   "L",
+   "God's time! It's God's time!",
+   "natural"
+  ],
+  [
+   "L212",
+   "L",
+   "God's time! It's God's time!",
+   "natural"
+  ],
+  [
+   "L312",
+   "L",
+   "God's time! It's God's time!",
+   "natural"
+  ],
+  [
+   "L412",
+   "L",
+   "God's time! It's God's time!",
+   "natural"
+  ],
+  [
+   "L113",
+   "D",
+   "You already told me.",
+   "polite, slow, close"
+  ],
+  [
+   "L213",
+   "D",
+   "You already told me.",
+   "polite, slow, close"
+  ],
+  [
+   "L313",
+   "D",
+   "You already told me.",
+   "polite, slow, close"
+  ],
+  [
+   "L413",
+   "D",
+   "You already told me.",
+   "polite, slow, close"
+  ],
+  [
+   "L114",
+   "N",
+   "So they locked the door, and watched the clock.",
+   "low, close"
+  ],
+  [
+   "L214",
+   "N",
+   "So they locked the door, and watched the clock.",
+   "low, close"
+  ],
+  [
+   "L314",
+   "N",
+   "So they locked the door, and watched the clock.",
+   "low, close"
+  ],
+  [
+   "L115",
+   "N",
+   "And then the lift started to move.",
+   "low, close"
+  ],
+  [
+   "L215",
+   "N",
+   "And then the lift started to move.",
+   "low, close"
+  ],
+  [
+   "L315",
+   "N",
+   "And then the lift started to move.",
+   "low, close"
+  ],
+  [
+   "L116",
+   "N",
+   "Ten past nine.",
+   "low, close"
+  ],
+  [
+   "L216",
+   "N",
+   "Ten past nine.",
+   "low, close"
+  ],
+  [
+   "L316",
+   "N",
+   "Ten past nine.",
+   "low, close"
+  ],
+  [
+   "L117",
+   "N",
+   "Nothing happened.",
+   "low, close"
+  ],
+  [
+   "L217",
+   "N",
+   "Nothing happened.",
+   "low, close"
+  ],
+  [
+   "L317",
+   "N",
+   "Nothing happened.",
+   "low, close"
+  ],
+  [
+   "L118",
+   "T",
+   "Lena... your watch is slow.",
+   "small, puzzled"
+  ],
+  [
+   "L218",
+   "T",
+   "Lena... your watch is slow.",
+   "small, puzzled"
+  ],
+  [
+   "L318",
+   "T",
+   "Lena... your watch is slow.",
+   "small, puzzled"
+  ],
+  [
+   "L418",
+   "T",
+   "Lena... your watch is slow.",
+   "small, puzzled"
+  ],
+  [
+   "L119",
+   "N",
+   "He comes when HER watch says ten past nine.",
+   "low, close"
+  ],
+  [
+   "L219",
+   "N",
+   "He comes when HER watch says ten past nine.",
+   "low, close"
+  ],
+  [
+   "L319",
+   "N",
+   "He comes when HER watch says ten past nine.",
+   "low, close"
+  ],
+  [
+   "L120",
+   "N",
+   "So she stopped it.",
+   "low, close"
+  ],
+  [
+   "L220",
+   "N",
+   "So she stopped it.",
+   "low, close"
+  ],
+  [
+   "L320",
+   "N",
+   "So she stopped it.",
+   "low, close"
+  ],
+  [
+   "L121",
+   "N",
+   "As long as it didn't tick, he couldn't come.",
+   "low, close"
+  ],
+  [
+   "L221",
+   "N",
+   "As long as it didn't tick, he couldn't come.",
+   "low, close"
+  ],
+  [
+   "L321",
+   "N",
+   "As long as it didn't tick, he couldn't come.",
+   "low, close"
+  ],
+  [
+   "L122",
+   "N",
+   "She grew old. And he waited.",
+   "low, close"
+  ],
+  [
+   "L222",
+   "N",
+   "She grew old. And he waited.",
+   "low, close"
+  ],
+  [
+   "L322",
+   "N",
+   "She grew old. And he waited.",
+   "low, close"
+  ],
+  [
+   "L123",
+   "B",
+   "Grandma! I fixed your watch!",
+   "proud, happy"
+  ],
+  [
+   "L223",
+   "B",
+   "Grandma! I fixed your watch!",
+   "proud, happy"
+  ],
+  [
+   "L323",
+   "B",
+   "Grandma! I fixed your watch!",
+   "proud, happy"
+  ],
+  [
+   "L423",
+   "B",
+   "Grandma! I fixed your watch!",
+   "proud, happy"
+  ],
+  [
+   "L124",
+   "O",
+   "Go outside and play, darling.",
+   "warm, holding back tears"
+  ],
+  [
+   "L224",
+   "O",
+   "Go outside and play, darling.",
+   "warm, holding back tears"
+  ],
+  [
+   "L324",
+   "O",
+   "Go outside and play, darling.",
+   "warm, holding back tears"
+  ],
+  [
+   "L424",
+   "O",
+   "Go outside and play, darling.",
+   "warm, holding back tears"
+  ],
+  [
+   "L125",
+   "N",
+   "Nobody had ever told him why.",
+   "low, close"
+  ],
+  [
+   "L225",
+   "N",
+   "Nobody had ever told him why.",
+   "low, close"
+  ],
+  [
+   "L325",
+   "N",
+   "Nobody had ever told him why.",
+   "low, close"
+  ],
+  [
+   "L126",
+   "D",
+   "What time is it?",
+   "polite, slow, close"
+  ],
+  [
+   "L226",
+   "D",
+   "What time is it?",
+   "polite, slow, close"
+  ],
+  [
+   "L326",
+   "D",
+   "What time is it?",
+   "polite, slow, close"
+  ],
+  [
+   "L426",
+   "D",
+   "What time is it?",
+   "polite, slow, close"
+  ]
+ ]
+}
