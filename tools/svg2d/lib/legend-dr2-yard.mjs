@@ -80,7 +80,9 @@ function eye(cam) {
 }
 const lw = (m, k = 1) => clamp(m * 0.0085, 1.3, 6.5) * k;
 const flat = (x, z, rx, rz, seed, N = 10, j = 0.14, y = 0) => oval(x, z, rx, rz, seed, N, j).map(([a, b]) => [a, y, b]);
-export function shadowUnder(cam, x, z, w = 0.5, a = 0.42) { const e = eye(cam); return F(e.fc(flat(x, z, w * 0.62, w * 0.42, x + z, 10, 0.06)), mix(M.snowD, E.ink, 0.45), a); }
+export function shadowUnder(cam, x, z, w = 0.5, a = 0.42) {   // small and flat, in the shadow colour of the snow: a dark step at the feet, a soft wide one that falls away from the light over the sea (like crossShade)
+  const e = eye(cam), k = a / 0.42, S = (r, d) => e.fc(flat(x + d * w * 0.5, z - d * w, w * r, w * r * 0.42, x + z, 11, 0.07)); return F(S(0.47, 0.15), M.snowD, 0.34 * k) + F(S(0.33, 0.05), mix(M.snowD, E.ink, 0.22), 0.62 * k);
+}
 // ================================================================= sky, hills, sea, beach (a panorama: it turns with the camera, it doesn't slide)
 const MOON = { az: -2.2, el: 11.5, r: 1.35 };
 const CLOUDS = Array.from({ length: 46 }, (_, i) => ({ az: -178 + i * 5.3 + jj(i * 3.1, 3), el: 3.5 + 22 * hash(i * 5.7 + 1) ** 1.2, w: 6 + 11 * hash(i * 2.3 + 2), h: 0.7 + 1.5 * hash(i * 4.1), s: i * 17 + 3, dk: hash(i * 9.1) > 0.55 }));

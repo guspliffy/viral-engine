@@ -91,7 +91,11 @@ function beam(c, a, b, r, L, seed = 1, o = {}) {
 }
 // rope / line with weight between points
 const sagLine = (a, b, sag, n = 8) => Array.from({ length: n + 1 }, (_, i) => { const u = i / n, p = lerp3(a, b, u); p[1] -= sag * 4 * u * (1 - u); return p; });
-export function shadowUnder(cam, x, z, w, o = {}) { const y = o.y ?? 0, h = o.h ?? 0.34; const P = poly(cam, Array.from({ length: 14 }, (_, i) => { const a = i / 14 * TAU; return [x + Math.cos(a) * w * 0.62 * (1 + jit(i + w * 7, 0.05)), y, z + Math.sin(a) * w * h]; })); return P ? fill(curve(P, true), INK, o.a ?? 0.5) : ""; }
+// under a person (w < 1): small and flat in two steps, in the snow's shadow colour (in the boathouse dark on the boards); things (w >= 1) keep their one full shape
+export function shadowUnder(cam, x, z, w, o = {}) {
+  const y = o.y ?? 0, h = o.h ?? 0.34, a = o.a ?? 0.5, one = (r, rz, d) => { const P = poly(cam, Array.from({ length: 14 }, (_, i) => { const q = i / 14 * TAU; return [x + d * w * 0.5 + Math.cos(q) * w * r * (1 + jit(i + w * 7, 0.05)), y, z - d * w + Math.sin(q) * w * rz]; })); return P ? curve(P, true) : ""; };
+  if (w >= 1) return fill(one(0.62, h, 0), INK, a); const c = cam.world === "boat" ? [INK, INK] : [M.snowD, mix(M.snowD, INK, 0.22)]; return (one(0.47, h * 0.62, 0.12) ? fill(one(0.47, h * 0.62, 0.12), c[0], a * 0.7) : "") + (one(0.33, h * 0.42, 0.03) ? fill(one(0.33, h * 0.42, 0.03), c[1], a * 1.3) : "");
+}
 // ---------------------------------------------------------------- sky and sea
 const blob = (x, y, w, h, seed, n = 11) => { const P = []; for (let i = 0; i < n; i++) { const a = i / n * TAU, k = 1 + jit(seed + i * 2.7, 0.22), s = Math.sin(a); P.push([x + Math.cos(a) * w * k, y + s * h * k * (s > 0 ? 0.45 : 1)]); } return curve(P, true, 0.6); };
 export function skyNight(cam, t = 0, o = {}) {
