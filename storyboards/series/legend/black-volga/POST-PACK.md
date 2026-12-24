@@ -1,0 +1,11 @@
+# What time is it?: post pack
+- Title: Never tell him what time it is
+- Caption line 1: Never tell him what time it is. ⌚ In Eastern Europe, they still talk about the black car with the curtains.
+- Caption line 2: What should the boy say?
+- Hashtags: #folklore #animation #blackvolga
+- Poll: The window rolls down. "What time is it?" / I look at my watch / I say: God's time
+- Other titles: He only asks what time it is / Her watch was five minutes slow
+- Playlist: Folklore. Slot: 11:00-15:00 Berlin.
+- First comment (optional): The black car with the curtains and the question about the time are from the legend, and so is the answer that sends him away. Lena, her slow watch and the boy are ours.
+- Not directly before or after "Come tomorrow" or "We don't have a clown".
+- YouTube Shorts and Instagram Reels: the same subtitled file, staggered.
