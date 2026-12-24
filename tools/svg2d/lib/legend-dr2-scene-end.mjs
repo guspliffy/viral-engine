@@ -101,7 +101,7 @@ PIC[27] = ({ t, s, u, see, spoon, back, near, on, drop }) => {   // the camera w
 // ================================================================ 28A: she counts along the row
 STATE["28A"] = (t, x) => ({ t, s: x.s, B: [say(x, "L23", "ten", 0.15), say(x, "L23", "eleven", 1.2), say(x, "L23", "twelve", 2.0)], talk: x.talk("L23", t) });
 PIC["28A"] = ({ t, s, B, talk }) => {
-  V.fa = { talk }; const key = B.map((b) => b.toFixed(2)).join(), o = { beats: B.map((b) => b + 0.1), dir: 1, step: 1.6 / HH, up: 9, target: () => [0, 3.7, 2.2], face: fa }, mv = mk("count28" + key, () => N.count({ a: livShoe(), ...o })), way = mk("count28w" + key, () => N.count({ a: livShoe(), ...o, travel: true }));
+  V.fa = { talk }; const key = B.map((b) => b.toFixed(2)).join(), o = { beats: B.map((b) => b + 0.1), dir: 1, step: 1.6 / HH, small: 3, up: 9, target: () => [0, 3.7, 2.2], face: fa }, mv = mk("count28" + key, () => N.count({ a: livShoe(), ...o })), way = mk("count28w" + key, () => N.count({ a: livShoe(), ...o, travel: true }));
   const z = 12.8 + Math.abs(way.at(s).track[0]) * HH, X0 = -1.42, near = soft(0, B[2], s), cam = { world: "yard", x: -1.75, z: z + lerp(2.45, 2.0, near), h: 1.15, head: 170, f: 1500, hy: 800, cut: 0.7 }, S = Y.yard(cam, t, { lids: true, skipFree: true });
   const W = put(mv, s, cam, X0, z, -62, { tilt: 0.12 }), h = W.heads[0];
   return S.back + S.mid + Y.shadowUnder(cam, X0, z, 0.5) + W.svg + breath(h.x, h.y + h.k * 0.2, h.k, s, { dir: -1, T: 1.3 }) + S.front + S.light;
