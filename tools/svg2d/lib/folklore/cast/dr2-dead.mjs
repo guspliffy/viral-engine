@@ -230,6 +230,7 @@ function clawHand(w, ang, H, s, c, sk, W, sd = 0, th = 1) {
   m.f(curve([Q(-0.14, 0.3), Q(-0.1, 0.02), Q(0.16, 0.06), Q(0.4, 0.13), Q(0.62, 0.12), Q(0.8, 0.3), Q(0.3, 0.5)]), sk.d).l(Q(0.02, -0.1), Q(0.3, -0.2), Q(0.6, -0.24), 0.05 * H, sk.l).l(Q(0.1, -0.02), Q(0.34, -0.05), Q(0.62, -0.03), 0.035 * H, sk.d).f(blob(Q(0.34, -0.12), 0.1 * H, 0.06 * H, ang * D2R, sd, 7, 0.35), M.dirt, 0.55);
   svg += inked(palm, W, sk.f) + z.svg() + clipG(palm, m.svg(), "q");
   lobe(0.2, 0.17, lerp(62, 48, c) * th, 0.56, 0.2, lerp(-22, -58, c), 0); const r0 = pens(); r0.f(curve([Q(0.06, 0.09), Q(0.2, 0.06), Q(0.34, 0.2), Q(0.26, 0.27), Q(0.12, 0.2)]), sk.d);
+  r0.f(curve([[...Q(-0.2, -0.108), 1], [...Q(-0.04, -0.118), 1], [...Q(0.05, -0.14), 1], [...Q(0.05, 0.0), 1], [...Q(-0.2, 0.0), 1]]), sk.f).f(curve([[...Q(-0.2, 0.0), 1], [...Q(0.05, 0.0), 1], [...Q(0.05, 0.12), 1], [...Q(-0.04, 0.115), 1], [...Q(-0.2, 0.105), 1]]), sk.d);
   return { svg: svg + r0.svg(), tips: tips.slice(0, 3), thumb: tips[3], tip: tips[1], palm: Q(0.42, 0.02), back: Q(0.3, -0.3) };
 }
 export function groundHand(o = {}) {
@@ -239,7 +240,7 @@ export function groundHand(o = {}) {
   if (u > 0.02) { const R0 = (0.26 + 0.3 * rise) * L; for (let i = 0; i < 7; i++) { const a = i / 7 * TAU + hash(sd + i), l = R0 * (1.2 + 0.7 * hash(sd + i * 2)) * cr, c = Math.cos(a), q = Math.sin(a) * 0.34; bk.l([x, y], [x + c * l * 0.5 + jit(sd + i, 0.1) * L, y + q * l * 0.5], [x + c * l, y + q * l], 0.04 * L, M.snowD); } if (rise > 0.02) bk.f(blob([x, y], R0 * 1.25, R0 * 0.5, 0, sd, 11, 0.3), M.snowL).f(blob([x, y + 0.02 * L], R0, R0 * 0.36, 0, sd + 1, 11, 0.3), M.dirtD).f(blob([x - 0.06 * L, y + 0.05 * L], R0 * 0.8, R0 * 0.2, 0, sd + 2, 9, 0.3), M.dirt); }
   let arm = "", tips = [], palm = Q(0, 1), wrist = Q(0, 0.7), hd = null;
   if (rise > 0.02) {
-    const breathe = 0.05 * Math.sin(t * 2.6 + sd), curl = clamp(lerp(0.12, [0.72, 0.62 + 0.2 * hash(sd), 0.5, 0.45, 0.7][v] ?? 0.7, grab) + breathe * grab);
+    const breathe = 0.05 * Math.sin(t * 2.6 + sd), curl = clamp(lerp(0.12, [0.72, 0.36 + 0.24 * hash(sd), 0.5, 0.45, 0.5][v] ?? 0.7, grab) + breathe * grab);
     // a dry forearm: thin, one long hollow between the two bones
     const fore = (P, w0 = 0.27, w1 = 0.185) => { const r = band(P, (q) => L * (w0 + (w1 - w0) * q + 0.03 * Math.sin(q * Math.PI)), 7), e = r.side(0.5, 1)[0] > r.side(0.5, -1)[0] ? 1 : -1, z = pens(); z.f(curve([r.side(0, e * 1.2), r.side(0.5, e * 1.2), r.side(1.05, e * 1.2), r.side(1.05, e * 0.2), r.side(0.5, e * 0.35), r.side(0, e * 0.1)]), sk.d).l(r.side(0.2, 0), r.side(0.55, -e * 0.12), r.side(0.96, e * 0.05), 0.05 * L, sk.dd, 0.75).l(r.side(0.15, -e * 0.55), r.side(0.5, -e * 0.62), r.side(0.92, -e * 0.5), 0.045 * L, sk.l); for (const [a, b] of [[0.34, -0.5], [0.62, 0.3], [0.8, -0.2]]) z.f(blob(r.side(a, b * e), 0.06 * L, 0.035 * L, 0, sd + a * 9, 6, 0.4), M.dirt, 0.8); return { r, e, svg: inked(r.d, W, sk.f) + clipG(r.d, z.svg(), "f") }; };
     // the torn end of a sleeve, too wide for this arm: we look into its dark mouth
