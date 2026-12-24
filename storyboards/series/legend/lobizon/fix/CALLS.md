@@ -17,3 +17,9 @@
 - `wolf("hand", { close })`: `aroundW` and `aroundAng` are no longer used (may stay in the call); keep k 540 and her hands 445 / 1080 / k 305 as in HOLD1. Give `close` 0.8 s or more, linear.
 - `wolf("unfold")`: `dark` 0 is the default now. `clawsEdge`: same call, new fingers.
 - limbgate on the board will name wolf.L in OVER (ARM_POP, HAND_POP, ARM_RATIO, ELBOW_UP): intended, reasons in cast/lb-wolf-proof.limb-warns.txt.
+
+## X2 BOYS
+- NICO's poncho is now one whole cloth (`mantle` in base/people/lobizon-boys.mjs), in every move, same calls. All his `sit`, `sunk`, `sitDoor` poses have knees up under the cloth, hands on the knees.
+- `who("bruno", null, t, "BARN", { reach })` and `"INSHUT"`: elbow and z are right by default; `hands: { L: { elbow, z } }` is no longer needed. `grips` stay as they were. Running, his elbows no longer flip.
+- `fingersUnder`: w 300 in UNDER, 250 in GAP (pass `w`, BP says 230); `wave` -1..1 lifts finger after finger; new `dy` (0.02, in w) = how far out on the earth. Ribbon there: `W.ribbon({ x: w.x, y: w.y, w: w.w, ang: w.ang, len: 1, t })`.
+- Keep `straw` >= 0.4 for Nico in the barn. Bruno's beret hangs to his left; nothing to pass.
