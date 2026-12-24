@@ -106,7 +106,7 @@ function board(o, S) {   // S = { h, w, th, col: { f, d, dd, l }, i, fresh }
   out += `<path d="${wall}${poly(top)}" fill="${C.dd}" stroke="${E.ink}" stroke-width="${f1(W * 2)}" stroke-linejoin="round" paint-order="stroke"/>`;
   { let ed = ""; for (let j = 0; j < strips.length; j++) { const [a, b, c, d] = strips[j], am = mid(a, b), dm = mid(c, d); if (dist(am, dm) > W * 1.2 && dm[1] < am[1] - 1) ed += poly([a, b, c, d]); } if (ed) out += fill(ed, C.d); }
   const fd = poly(top); out += fill(fd, C.f);
-  const zf = away ? -S.th : 0, G = (u, v) => Q(u, v, zf), pen = pens(), edge = pens(), dk = mix(C.d, C.dd, 0.4), tiny = m < 95, big1 = m > 420;
+  const zf = away ? -S.th : 0, G = (u, v) => Q(u, v, zf), pen = pens(), edge = pens(), dk = mix(C.d, C.dd, 0.4), tiny = m < 118, big1 = m > 420;
   // three boards, own tones
   const J = [-0.5, -0.175 + jit(s, 0.02), 0.165 + jit(s + 1, 0.02), 0.5], tone = [mix(C.f, C.l, 0.2), mix(C.f, C.d, 0.14), mix(C.f, C.d, 0.42)];
   for (let b = 0; b < 3; b++) pen.f(poly([G(J[b], -0.02), G(J[b], 1.02), G(J[b + 1], 1.02), G(J[b + 1], -0.02)]), tone[(b + (S.fresh ? 0 : S.i % 2 ? 0 : 0)) % 3]);
@@ -131,7 +131,7 @@ function board(o, S) {   // S = { h, w, th, col: { f, d, dd, l }, i, fresh }
   // seams between the boards, chamfer
   for (const u of [J[1], J[2]]) { const a = G(u, -0.01), b = G(u + jit(s + u * 9, 0.006), 1.01), c = G(u + 0.012, 0.5); pen.l(a, c, b, Math.max(1.4, W * (S.fresh ? 0.75 : 1.15)), S.fresh ? C.dd : E.ink); if (!tiny) pen.l(G(u + 0.02, 0.02), G(u + 0.03, 0.5), G(u + 0.02, 0.97), 0.006 * m, C.l, 0.8); }
   if (!tiny) { const ins = HEX.map(([u, v]) => G(u * 0.9, 0.5 + (v - 0.5) * 0.968)); pen.f("", C.d); edge.l(ins[1], mid(ins[1], ins[2]), ins[2], 0.008 * m, C.l, 0.9).l(ins[2], mid(ins[2], ins[3]), ins[3], 0.009 * m, C.l, 0.9).l(ins[0], mid(ins[0], ins[1]), ins[1], 0.008 * m, C.l, 0.8).l(ins[4], mid(ins[4], ins[5]), ins[5], 0.007 * m, C.dd, 0.8); }
-  if (!S.fresh && m >= 135) {   // years in the ground: cracks from the ends, nails with rust, worm holes, lichen, earth
+  if (!S.fresh && m >= 120) {   // years in the ground: cracks from the ends, nails with rust, worm holes, lichen, earth
     for (let j = 0; j < 3; j++) { const u = lerp(-0.28, 0.28, hash(s + j * 11)), up = j !== 1, v = up ? 1 : 0, l = (0.12 + 0.2 * hash(s + j * 13)) * (up ? -1 : 1), a = G(u, v), b = G(u + 0.02, v + l), c = G(u - 0.02, v + l * 0.5); edge.l(a, c, b, 0.016 * m, E.ink).l(G(u + 0.014, v), G(u - 0.004, v + l * 0.5), G(u + 0.03, v + l * 0.9), 0.006 * m, C.l, 0.7); }
     for (const [a, b] of [[-0.4, 0.74], [0.4, 0.74], [-0.25, 0.955], [0.25, 0.955], [-0.24, 0.05], [0.24, 0.05], [-0.34, 0.42], [0.34, 0.42]]) if (hash(s + a * 7 + b * 5) > 0.22) { const c = G(a, b); edge.l(G(a, b), G(a + 0.006, b - 0.03), G(a, b - 0.05 - 0.05 * hash(s + a)), 0.018 * m, M.rootD, 0.85).f(blob(c, 0.014 * m, 0.014 * m, 0, s + a, 5, 0.1), E.ink).f(blob([c[0] - 0.003 * m, c[1] - 0.004 * m], 0.006 * m, 0.006 * m, 0, s, 4, 0), C.l); }
     for (let j = 0; j < 5; j++) { const c = G(lerp(-0.4, 0.4, hash(s + j * 3 + 40)), lerp(0.1, 0.95, hash(s + j * 5 + 41))); edge.f(blob(c, 0.0075 * m, 0.0075 * m, 0, j, 4, 0.1), E.ink, 0.8); }
