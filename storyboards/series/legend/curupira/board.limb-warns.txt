@@ -1,0 +1,53 @@
+# The footprints: limb findings, each looked at as a strip (12 fps, quiet shots 6 fps or stills) and at 480 px wide. Fix pass, 24 Dec 2026.
+intended S01 ARM_RATIO hunter.*  he kneels turned to the side: the lantern arm and the arm on the knee are seen shortened, both read whole
+intended S02 ARM_RATIO hunter.*  only his sandal is in the picture, the arms are outside the frame
+intended S03 ARM_RATIO hunter.*  arms come toward us as he takes the gun: shortened forearm, shoulder to hand unbroken in the strip
+intended S04 ARM_RATIO hunter.*  both hands on the gun at his chest, forearms point at us and look short
+intended S05 WRIST_BEND hunter.L  fist on the hip, the bent wrist is the proud pose (81 against 80)
+intended S06 ARM_RATIO hunter.*  arms reach toward Nina and close round her, shortened toward us
+intended S06 ARM_RATIO nina.L  her arm goes round his neck in the hug, seen shortened
+intended S06 HAND_IN_FACE hunter.R  he holds her: the hand is behind her back and shoulder, not on her face
+intended S06 WRIST_BEND hunter.L  the hand folds under her while he lifts her, it lies on the dress
+intended S07 ARM_RATIO hunter.R  gun over the shoulder, the forearm comes toward us
+intended S07 WRIST_BEND hunter.*  fist on the hip, and the hand closed on the gun at his chest
+intended S08 ARM_POP nina.R  first two frames of her run in at the frame edge, arms swing with the run
+intended S08 HAND_POP nina.R  the same run in at the frame edge, the hand goes with the arm
+intended S08 ELBOW_UP nina.R  running arm swings back, still half outside the frame
+intended S08 LEG_POP nina.L  a running step, the leg swings through
+intended S08 LEG_POP hunter.L  a walking step close to us, big in the frame, no jump in the strip
+intended S08 ARM_RATIO hunter.R  the forearm lies on the gun and points at us
+intended S08 WRIST_BEND hunter.R  the hand is closed round the gun he is loading
+intended S08 ARM_RATIO nina.R  her hand lies on the fence rail, the forearm comes toward us
+intended S08 WRIST_BEND nina.R  the hand lies flat over the fence rail
+intended S09 ARM_RATIO hunter.L  he holds the lantern in front of him, forearm toward us
+intended S09 WRIST_BEND hunter.L  the hand hangs over the lantern's handle
+intended S09 FOOT_UP hunter.L  walks straight at us: the foot is seen from the front, sole on the ground
+intended S11 ARM_RATIO hunter.*  the same kneeling pose as the first picture, arms seen shortened
+intended S12 ARM_RATIO hunter.*  the same kneeling pose as the first picture, arms seen shortened
+intended S13 ARM_POP hunter.*  he falls backwards in half a second, the free arm is flung up
+intended S13 HAND_POP hunter.*  the hands go with the fall, the gun hand stays on the gun
+intended S13 LEG_POP hunter.*  the feet slip away under him, that starts the fall
+intended S13 FOOT_UP hunter.L  lies on his back with the knees up, the heel is on the ground
+intended S13 ARM_RATIO hunter.*  gun aimed up along the lying body, the arms are seen shortened
+intended S15 ARM_RATIO hunter.R  only the hand and wrist are in the close picture of the print
+intended S16 ARM_RATIO hunter.R  leans on this arm behind the print, the forearm lies toward us
+intended S16 WRIST_BEND hunter.R  the palm is flat on the mud under his weight, behind the toes of the print
+intended S17 ARM_RATIO hunter.*  seen from behind, he stops with the lantern swinging forward
+intended S17 FOOT_UP hunter.R  seen from behind, the feet are under the frame
+intended S18 ARM_RATIO hunter.L  bends over the bed, the arm goes away from us to the blanket
+intended S18 ARM_RATIO nina.*  her arms are under the blanket or behind his arm in the hug
+intended S19 ARM_RATIO hunter.R  first frame of the throw, the gun arm is seen from behind and shortened
+intended S19 FOOT_UP hunter.L  seen from behind, the feet are under the frame
+intended S20 ARM_RATIO hunter.*  sleeps behind the bed, both arms are hidden by it
+intended S20 WRIST_BEND hunter.*  sleeps behind the bed, both hands are hidden by it
+intended S21 ARM_RATIO hunter.*  sleeps sitting, the arms lie round the knees, then hidden by the bed
+intended S21 WRIST_BEND hunter.*  sleeps sitting, the hands hang from the knees, then hidden by the bed
+intended S22 ARM_RATIO hunter.*  sits with the arms on his knees, forearms toward us
+intended S22 WRIST_BEND hunter.*  relaxed sleeping hands on the shins, gone when he starts up
+intended S23 FOOT_UP hunter.*  tiny figure from behind on the step, seen from high above, both feet flat
+intended S03 ARM_POP hunter.*  he lifts both arms to the gun in half a second, smooth in the 15 fps strip
+intended S03 HAND_POP hunter.*  the same reach for the gun, the hands go with the arms
+intended S15 ARM_POP hunter.*  54.75 s is the cut inside the shot from him to the close print, not a movement
+intended S15 HAND_POP hunter.*  the same cut to the close print
+intended S15 HAND_SNAP hunter.*  the same cut to the close print, another picture with another hand
+intended S15 LEG_POP hunter.*  the same cut to the close print

@@ -1,0 +1,6 @@
+# R2: two small set repairs
+1. **White water reads as a bed sheet** in the FLOOR and BAR views (legend-nb-room.mjs `whiteWater`, and the view code that calls it). The story: chalk washed off the door runs in under it as thin milky water and carries the clue. Wanted: a thin flat puddle on a stone floor: uneven tongue-shaped front edge that follows the slab joints, the floor and its joints visible THROUGH it (opacity .35-.6), denser chalk swirls and threads inside that drift slowly, a thin bright wet rim, a few loose chalk grains, a dark wet band around it; lamp reflection as 2-3 broken strokes. No folds, no hem, no thick outline. It moves in every frame. Exports, option names and `at` points stay as they are.
+2. **LANE** (legend-nb-lane.mjs): the lit window sits on the house with the brown door; it belongs to OUR house, the one with the teal door. Move it.
+Read: briefs/COMMON.md, headers of legend-nb-room.mjs, legend-nb-lane.mjs, legend-nb-plan.mjs and only the functions named above; look at sheets/room-water.jpg, room-views.jpg, lane-views.jpg and at key-i1-v3.jpg.
+OWN: these two lib files (only these functions).
+CHECK: water at three widths in FLOOR and BAR at t 0, 1, 2; no NaN, no duplicate ids, two runs identical. Sheets room-water.jpg (rewritten) and lane-window.jpg. At most two looks per picture.

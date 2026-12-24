@@ -1,0 +1,14 @@
+# SC (composer) 24 Dec 2026, after looking at sheets of all 13 shots and 8-12 fps sheets of 4a, 10b, 10c, 21, 28b: looks intended, the director has the last word. headcheck NECK_POP in 4a and 28b = the same camera slide, no head moves by itself.
+intended S04a ARM_POP br1.L the camera slides from bed to bed, the arm lies still on its blanket
+intended S04a HAND_POP br1.L the camera slides from bed to bed, the arm lies still on its blanket
+intended S04a ARM_POP br3.L the camera slides from bed to bed, the arm lies still on its blanket
+intended S04a ARM_RATIO br3.L a sleeper seen from above, his upper arm goes under the blanket
+intended S04a ARM_RATIO mateo.L a sleeper seen from above, his upper arm goes under the blanket
+intended S10a ARM_RATIO mama.R her forearm reaches over him, the upper arm points at us under the shawl
+intended S10a HAND_IN_FACE mama.R her hand on his forehead: the shot
+intended S10c ARM_RATIO mama.R her forearm points at us while she ties
+intended S28b ARM_POP br1.L the quick slide out of the dark, the arm lies still on its blanket
+intended S28b HAND_POP br1.L the quick slide out of the dark, the arm lies still on its blanket
+intended S28b ARM_POP mateo.L the camera slides to the sixth bed, the arm lies still on its blanket
+intended S28b HAND_POP mateo.L the camera slides to the sixth bed, the arm lies still on its blanket
+intended S28b ARM_RATIO mateo.L a sleeper seen from above, his upper arm goes under the blanket
