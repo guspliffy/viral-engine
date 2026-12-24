@@ -164,11 +164,9 @@ function faceArt(F, o, C) {
     if (a < 112 && fine) { const m = g(lt * s > 0 ? "blF" : "blN"), z = 1 - (lt * s > 0 ? sm(25, 55, a) : 0); q += brush([[-0.055, -0.052], [0, -0.066], [0.06, -0.058]].map(([x, y]) => Pf([m[0] + x, m[1] + y])), [0.004, 0.018, 0.003].map((v) => v * k), c.l, 0.85 * z); }   // the lamp on the cheekbone
     const n = g("nose"); if (a < 104) q += C.child ? fillP(path(lump(...Pf([(n[2][0] + n[3][0]) / 2, n[3][1] - 0.014]), 0.05 * k * (1 - 0.3 * sm(50, 90, a)), 0.034 * k, 6, 0.08, 9)), M.blush, 0.4 * warm) : fillP(path([n[0], [n[1][0] + 0.004, n[1][1]], n[2], n[3], [n[3][0] - 0.022, n[3][1] - 0.02], [n[1][0] - 0.034, n[1][1] - 0.01]].map(Pf)), c.s, 0.6);
     return q; };
-  let sh = skin(col, C.warm);
-  if (pc > 0.01) {   // porcelain climbs from the chin up: a hard, uneven front with a thin dark seam
-    const y0 = lerp(0.56, -0.56, sm(0, 0.98, pc) * 0.5 + 0.5 * pc), L = [-0.6, -0.42, -0.26, -0.12, 0.02, 0.16, 0.3, 0.45, 0.6].map((x, i) => P([x, y0 + 0.05 * (hash(i * 3.7) - 0.5) + 0.22 * x * x * (1 - pc)], 0.2)), front = path([...L, [...F.scr(0.9, 1.2), 1], [...F.scr(-0.9, 1.2), 1]].map((p, i) => (i === 0 || i === 8 ? [p[0], p[1], 1] : p)));
-    sh += clipped(front, skin({ f: M.porc, s: M.porcS, l: M.porcL }, 0)) + (pc < 0.97 ? lineP(path(L, false), 0.012 * k, M.porcS, 0.9) : "");
-  }
+  // porcelain: the blood leaves the whole face at once (a front that climbed from the chin read as a paper mask)
+  const pu = sm(0, 0.85, pc), pcol = pc > 0.01 ? { ...col, f: mix(col.f, M.porc, pu), s: mix(col.s, M.porcS, pu), l: mix(col.l, M.porcL, pu) } : col;
+  let sh = skin(pcol, C.warm * (1 - sm(0, 0.5, pc)));
   let f = `<defs><path id="${id}" d="${d}"/></defs><clipPath id="${id}c"><use href="#${id}"/></clipPath><use href="#${id}" fill="${INK}" stroke="${INK}" stroke-width="${R1(lw * 1.1)}" stroke-linejoin="round"/><use href="#${id}" x="${R1(lw * 0.25)}" y="${R1(lw * 0.25)}" fill="none" stroke="${INK}" stroke-width="${R1(lw)}"/><g clip-path="url(#${id}c)">${sh}</g>`;
   // features
   let fe = "", over = ""; const ey = {}, rain = clamp(o.rainEyes ?? 0), blink = C.noBlink ? 0 : clamp(o.blink ?? 0) * (1 - rain) * (1 - C.hole);

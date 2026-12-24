@@ -32,7 +32,7 @@ const OUT = { sky: "#101a34", sky2: "#2a3c60", cloud: "#33456a", wallo: "#6b5648
 const PEOPLE = { skin: "#f0bb98", skinS: "#c48a74", skinL: "#ffdcbc", cold: "#7f93bd", blush: "#e08470", lip: "#b05c50", white: "#fbf4ea", lash: "#1c1418", hairK: "#2a242c", hairKS: "#17131a", hairKL: "#5a5668", scarf: "#e9e4d8", scarfS: "#aaa6ae", scarfL: "#fffdf4",
   cardi: "#55663f", cardiS: "#38462f", cardiL: "#84965e", patch: "#8a6248", blouse: "#efe8da", blouseS: "#b2aeb4", apron: "#ece5d4", apronS: "#aea9ac", apronL: "#fffcf0", skirt: "#4a4850", skirtS: "#302e38", skirtL: "#706e78", sock: "#b8b0a4", sockS: "#7e7a80", sandal: "#a87e54", sandalS: "#6c4e38", strap: "#7a3e3c",
   cap: "#2f4060", capS: "#1c2840", capL: "#5a72a0", shirt: "#e6e2d6", shirtS: "#a2a2ac", vest: "#3c3a46", vestS: "#262530", trous: "#3a3a44", trousS: "#24242e" };
-const CLOAK = { red: "#a8242a", redS: "#6c151d", redD: "#3c0c14", redL: "#dc4a40", blue: "#27508c", blueS: "#173260", blueD: "#0d1c3a", blueL: "#4c80c0", glove: "#e2dccc", gloveS: "#9a9aa4", gloveL: "#fffcf0", yel: "#e8b52c", yelS: "#a0701c", yelL: "#ffe27a", porc: "#f0e9dc", porcS: "#9fa6b8", porcD: "#5a6078", porcL: "#fffdf6",
+const CLOAK = { red: "#931f27", redS: "#581219", redD: "#2c0a12", redL: "#c23f38", blue: "#234679", blueS: "#142a52", blueD: "#0a1730", blueL: "#4372ae", glove: "#e2dccc", gloveS: "#9a9aa4", gloveL: "#fffcf0", yel: "#e8b52c", yelS: "#a0701c", yelL: "#ffe27a", porc: "#f0e9dc", porcS: "#9fa6b8", porcD: "#5a6078", porcL: "#fffdf6",
   coat: "#1c2436", coatS: "#111725", coatL: "#3c4c68" };
 //             bulb                     dim                      full                    tent                     offer                   rain                     lamp
 const T_ROOM = [["#fff0da", "#c08a50", .05], ["#a8b0dc", "#1e2c5c", .22], ["#ffffff", "#ffd890", .12], ["#6c8ad0", "#122450", .5], ["#e0bca0", "#a8683c", .3], ["#7c90c0", "#142040", .3], ["#fff0d0", "#c08a50", .06]];
@@ -43,7 +43,7 @@ const T_CLO = [["#fffaf0", "#ffffff", 0], ["#dcd4ea", "#201c4c", .08], ["#ffffff
 const TABLE = [];
 for (const [G, T] of [[ROOM, T_ROOM], [WATER, T_WAT], [OUT, T_OUT], [PEOPLE, T_PEO], [CLOAK, T_CLO]]) for (const [k, v] of Object.entries(G)) TABLE.push([k, ...T.map(([m, to, a]) => mix(mul(v, m), to, a))]);
 // the lining is the only light in the tent; when the cloak offers itself the lining looks like a warm bed
-const FIX = { blue: { tent: "#2a5698", offer: "#8a6a78" }, blueL: { tent: "#5a92d6", offer: "#f0b888" }, blueS: { tent: "#183668", offer: "#5a4058" }, blueD: { tent: "#0e2046", offer: "#33243c" }, sky: { lamp: "#0e1428" }, sky2: { lamp: "#232c44" } };
+const FIX = { blue: { tent: "#2a5698", offer: "#8a6a78" }, blueL: { tent: "#5a92d6", offer: "#f0b888" }, blueS: { tent: "#183668", offer: "#5a4058" }, blueD: { tent: "#0e2046", offer: "#33243c" }, porc: { lamp: "#f6f4f0" }, porcS: { lamp: "#8d97b2" }, porcL: { lamp: "#ffffff" }, sky: { lamp: "#0e1428" }, sky2: { lamp: "#232c44" } };
 for (const r of TABLE) if (FIX[r[0]]) for (const [m, v] of Object.entries(FIX[r[0]])) r[1 + MOODS[m]] = v;
 export const E = { ink: INK, hole: "#07060a", bulb: "#f0b968", bulbL: "#ffe0a0", bulbCore: "#fff8dc", lampG: "#ffd9a0", lampCore: "#fff4d4", warm: "#ffc890", rim: "#9fd0ff", breath: "#e4eef8", steam: "#d8e4f0", drop: "#d4ecfc", rain: "#a8c8e8", glint: "#ffffff", vig: "#0a0a18", thread: "#c8323a" };
 const src = { ...BASE_SRC };
