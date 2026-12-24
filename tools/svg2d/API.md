@@ -189,6 +189,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - farm.mjs: node tools/svg2d/farm.mjs <board.mjs> --name <video> [--n 20] [--extra out/<video>/vo] [--extra ...] [--dry] [--force "<why>"]
 - film.mjs: node tools/svg2d/film.mjs <board.mjs> <out prefix> [--fps 3] [--from 0] [--to DUR] [--w 147] [--cols 8] [--rows 4] [--part 0/1] [--at 0.02,36.6] [--c…
 - framecheck.mjs: node tools/svg2d/framecheck.mjs <scene.mjs> [--fps 10]
+- framematch.mjs: node tools/svg2d/framematch.mjs <board.mjs> <video.mp4> [--every 3] [--speed 1] [--w 90] [--part 0/1] [--limit 26]
 - handcheck.mjs: node tools/svg2d/handcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.5] (run from the repo root, like the board)
 - headcheck.mjs: node tools/svg2d/headcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--fps 12] (run from the repo root, like the board)
 - hookcheck.mjs: node tools/svg2d/hookcheck.mjs <lines.json> [--shots SHOTS.md] [--wps 3.0] [--until 10] [--strict]
@@ -198,6 +199,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - moodcheck.mjs: node tools/svg2d/moodcheck.mjs <look.mjs> --keys hair,gown,skin,hide,stone [--moods lamp,moon,...]
 - motioncheck.mjs: node tools/svg2d/motioncheck.mjs <video.mp4> [--board <board.mjs>] [--speed 1.05] [--fps 30] [--hold 1.5] [--snap 4]
 - oldcel-finish.mjs: node tools/svg2d/oldcel-finish.mjs <in.mp4> <out.mp4>
+- openinghold.mjs: Shots in the first 10 s of the posted film that stand longer than 2.5 s, from the board's cut times alone, so farm.mjs can
 - patch-render.mjs: node tools/svg2d/patch-render.mjs <board.mjs> --run <farm run id> --out <final.mp4> [--jobs 4] [--repo owner/name] [--dry]
 - posted-speed.mjs: The posted speed of every new video, in ONE place (improvement loop after Lake Bodom, 3 Dec 2026).
 - precheck.mjs: node tools/svg2d/precheck.mjs --scene <scene.mjs> --video <draft.mp4> [--speed 1] [--lib <clip lib.mjs> ...] [--out <dir>]
