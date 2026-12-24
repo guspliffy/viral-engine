@@ -28,7 +28,7 @@ import * as SC from "./legend-gb-scarf.mjs";
 import * as GR from "./legend-gb-grip.mjs";
 import * as PP from "./legend-gb-people.mjs";
 import { claraBack, claraFront, lag, breathAt } from "./folklore/cast/clara.mjs";
-export const HAS = [1, 2, 3];
+export const HAS = [1, 2, 3, 4, 5, 6, 7, 8];
 const TIM = JSON.parse(readFileSync("storyboards/series/legend/greenbrier/timing.json", "utf8"));
 // second in the shot at which a framing starts
 function f0(x, shot, name) { const s = TIM.shots.find((q) => q.shot === shot), f = s?.framings?.find((q) => q[0] === name); return f ? f[1] - s.t0 : 0; }
@@ -98,5 +98,69 @@ function s3(t, x) {
     mo: { grief: false, shake: 0, yaw: -30, headYaw: lerp(-26, -52, sm(c + 0.04, c + 0.3, t)), pitch: lerp(12, 0, sm(c, c + 0.25, t)), look: [-0.8, lerp(0.8, -0.1, sm(c + 0.02, c + 0.14, t))], expr: { from: "lateLook", to: "startled", u: sm(c - 0.02, c + 0.14, t) }, hands: { L: false } } });
 }
 
-const SHOT = { 1: s1, 2: s2, 3: s3 };
+// ---------------------------------------------------------------- 4, 5: THE TWO FACES
+const flick = (t) => 0.5 + 0.5 * (0.6 * Math.sin(t * 9.1) + 0.4 * Math.sin(t * 15.7 + 1));               // the candle flame trembles
+function s4(t, x) {
+  const h = (n) => hit(4, x, n), T = x.t0 + t, R = RO.room("FACE", { t: T, who: "husband" }), so = sm(h("soft"), h("soft") + 0.42, t), pr = 0.72 + 0.28 * sm(h("press"), h("press") + 0.25, t) + 0.12 * Math.sin(t * 5) * (1 - sm(h("press"), h("press") + 0.2, t));
+  const g = PP.person("guest", { x: 905, y: 640, k: 250, n: 4, yaw: -30, t: T * 0.5, legs: false, expr: "stare" }).svg, g2 = PP.person("guest", { x: 1080, y: 720, k: 235, n: 1, yaw: -44, t: T * 0.5, legs: false, expr: "sad" }).svg;
+  const hu = person("FACE", "husband", { x: 520, y: 812, t: T, legs: false, light: { from: [-200, 1500], col: E.candlePool, a: 0.5 }, yaw: 10, headYaw: lerp(22, 6, so), pitch: lerp(6, 2, so), roll: lerp(0, -5, so), look: [lerp(0.9, 0.05, sm(0.1, 0.36, t)), lerp(0.1, 0, so)], expr: { from: "hard", to: "warmLie", u: so }, tear: 0.25 * so, talk: x.talk("L04", T), hands: { L: false, R: false } });
+  const b = SC.bow({ x: 540, y: 1600, k: 820, wrap: false, tight: 0.55 + 0.45 * clamp(pr), col: "yellow" }), th = PP.thumb({ press: clamp(pr), t: T, x: 540, y: 1600 });
+  return cam(1.0 + 0.05 * sm(0, x.d, t), [540, 1000], R.back + g + g2 + GT.fill(GT.quad(-140, 300, 1220, 2060), INK, 0.4) + R.mid + hu.svg + R.light + b.back + th.back + b.front + th.front);
+}
+function s5(t, x) {
+  const h = (n) => hit(5, x, n), T = x.t0 + t, R = RO.room("FACE", { t: T, who: "mother" }), sn = (a) => sm(a, a + 0.09, t), f = flick(T);
+  const look = [keys(t, [[0, -0.62], [h("thumb"), -0.62], [h("thumb") + 0.09, -0.2], [h("bow"), -0.2], [h("bow") + 0.09, -0.62], [h("us"), -0.62], [h("us") + 0.12, 0]]), keys(t, [[0, 0.85], [h("thumb"), 0.85], [h("thumb") + 0.09, 0.98], [h("bow"), 0.98], [h("bow") + 0.09, 0.85], [h("us"), 0.85], [h("us") + 0.12, 0]])], us = sn(h("us"));
+  const mo = person("FACE", "mother", { t: T, legs: false, idle: 0.6, blink: Math.max(0, 1 - Math.abs(t - h("us") - 0.03) / 0.07), light: { from: [1400, 1400], col: E.candlePool, a: 0.38 + 0.2 * f }, rim: mix(E.fireRim, M.skin, 0.35 + 0.4 * f), yaw: -12, headYaw: lerp(-16, -5, sm(h("us") - 0.05, h("us") + 0.35, t)), pitch: lerp(9, 1, us), look, expr: { from: "seeing", to: "knowing", u: sm(h("bow"), h("us") + 0.2, t) } });
+  const b = SC.bow({ x: 190, y: 1690, k: 660, wrap: false, tight: 1, col: "yellow", rot: -6 }), th = PP.thumb({ press: 0.8 + 0.2 * Math.sin(t * 4), t: T, x: 190, y: 1690, size: 360 });   // what she looks at, dark and near at the lower edge
+  return cam(1.0 + 0.08 * sm(0, x.d, t), [540, 880], R.back + mo.svg + R.mid + R.light + b.back + th.back + b.front + th.front);
+}
+
+const shade = (y0, y1, a, c = mix(INK, M.dark, 0.5)) => { if (a < 0.01) return ""; const [d, q] = GT.grad("l", [0, y0, 0, y1], [[0, c, 0], [1, c, a]]); return d + `<rect x="-140" y="${y0}" width="1360" height="${2100 - y0}" fill="${q}"/>`; };   // darkness from below
+// ---------------------------------------------------------------- 6: FROM INSIDE THE COFFIN
+function s6(t, x) {
+  const h = (n) => hit(6, x, n), T = x.t0 + t, B = x.framing === "B", K = V.INSIDE.people, F = [h("finger1"), h("finger2"), h("finger3")], n = B ? [1, 2, 3].reduce((q, i) => q + clamp((t - h("nail" + i)) / 0.07), 0) : 0;
+  const open = B ? 0 : keys(t, [[0, 1], [h("lid"), 1], [h("stop"), 0.42, (a, b, q) => clamp((q - a) / (b - a)) ** 1.25], [h("finger3") + 0.16, 0.42], [h("shut"), 0, (a, b, q) => clamp((q - a) / (b - a)) ** 1.6]]) + (t < h("finger3") ? jolt(t, h("stop"), 0.02, 5, 9) : 0);
+  const kick = B ? [1, 2, 3].reduce((q, i) => q + jolt(t, h("nail" + i), 9, 9, 16), 0) : jolt(t, h("shut"), 8, 9, 16), R = RO.room("INSIDE", { t: T, open: clamp(open), nails: n, sky: "ceiling", thread: 1 }), lt = { from: [540, 1800], col: E.candlePool, a: 0.45 }, ex = 112 + 900 * open;
+  let ppl = "", hands = "";
+  if (!B && open > 0.02) {
+    const gone = sm(h("finger3") + 0.1, h("finger3") + 0.3, t), lu = keys(t, [[0, 0], [h("stop") + 0.02, 0], [F[0], 0.3], [F[1], 0.6], [F[2], 0.9], [F[2] + 0.2, 1]], (a, b, q) => clamp((q - a) / (b - a)));
+    if (open > 0.05) ppl = PP.person("sheriff", { ...at(K.sheriff), y: 700, k: 215, t: T, legs: false, light: lt, yaw: 4, pitch: 4, expr: "tired", look: [0.3, 0.8], hat: true, hands: { L: { at: [505, 1130], z: 0.8, pose: "grip", aim: [0.3, -0.9, 0.2], held: (q) => GT.hammer({ x: q.x, y: q.y, k: 1.05, ang: 14 }).svg }, R: false } }).svg
+      + PP.person("mother", { ...at(K.mother), x: 800, y: 830, t: T, legs: false, light: lt, yaw: -14, pitch: 16, expr: { from: "seeing", to: "scared", u: sm(0.1, 0.4, t) }, look: [-0.4, 0.8], hands: { L: false, R: false } }).svg
+      + PP.person("husband", { ...at(K.husband), x: 306, y: 800, k: 275, t: T, legs: false, light: lt, yaw: 16, headYaw: lerp(10, 34, sm(h("stop"), h("stop") + 0.2, t)), pitch: 14, look: [lerp(0.2, 0.8, sm(h("stop"), h("stop") + 0.15, t)), 0.7], expr: { from: "calm", to: "hard", u: sm(h("stop"), h("stop") + 0.2, t) }, hands: { L: false, R: false } }).svg;
+    if (t > h("lid") + 0.2) { const inn = 1 - sm(h("lid") + 0.2, h("stop") - 0.12, t), L = PP.liftOff({ u: t < h("stop") ? 0 : lu, hisIn: sm(h("stop"), F[0] - 0.04, t), t: T, x: Math.max(ex - 20, 112 + 900 * 0.42 - 20) + 420 * inn + 300 * gone, y: 1240 }); hands = L.front; }
+  }
+  const bw = { x: 540, y: 1640, k: 640, tight: 1, wrap: false, col: "yellow" }, bow = SC.bow(bw), id = GB.uid("sl"), dk = B ? 0.6 + 0.1 * n : 0.6 * (1 - sm(0, 0.75, open)), edge = B ? 0 : lerp(150, 1010, clamp(open * 1.12)), lit = !B && dk > 0.04 ? SC.bow(bw) : null;
+  const bows = `<g>${bow.back}${bow.front}</g>` + shade(1340, 1560, dk) + (lit ? `<clipPath id="${id}"><path d="M150 1300L${edge.toFixed(1)} 1300L${(edge * 1.04 - 10).toFixed(1)} 2060L${120} 2060Z"/></clipPath><g clip-path="url(#${id})">${lit.back}${lit.front}</g>` : "");
+  return cam(1.02 + 0.03 * sm(0, x.d, t), [540, 1000], R.back + ppl + hands + R.mid + R.front + bows + R.light, 0, kick);
+}
+
+// ---------------------------------------------------------------- 7: THE HILL. He walks past the mother like a man who has somewhere nice to go
+function s7(t, x) {
+  const h = (n) => hit(7, x, n), T = x.t0 + t, pan = sm(0.35, 2.75, t), R = GO.outside("HILL", { t: T, pan }), sx = R.at.shift?.[0] ?? R.at.shift, k = 168, st = 0.8, step = (h("step2") - h("step1")) * 2;
+  const pStop = 2.54, raw = (t - h("step1")) / step, ph = raw < 2.3 ? raw : 2.3 + (pStop - 2.3) * (1 - Math.exp(-(raw - 2.3) / (pStop - 2.3))), adv = 2.49 * st * k * Math.sin(80 * Math.PI / 180), hx = 1118 - (pStop - ph) * adv + sx, hy = 828;
+  const on = sm(h("hat") - 0.16, h("hat"), t), li = sm(h("lift") - 0.16, h("lift") + 0.14, t), lift = Math.max(0.55 * (1 - on), 0.62 * li), up = Math.max(1 - sm(h("hat") + 0.05, h("hat") + 0.42, t), sm(h("lift") - 0.5, h("lift") - 0.14, t)), sw = Math.cos(ph * 2 * Math.PI);
+  const base = { x: hx, y: hy, k, t: T, yaw: 80, headYaw: lerp(70, 62, li), pose: "walk", step: ph, stride: st, hat: true, hatLift: lift, expr: { from: "calm", to: "smile", u: 0.55 + 0.45 * li }, look: [0.7, 0.1], roll: 3 * sw * (1 - li) + 7 * li, lean: 2 * li };
+  const br = PP.person("husband", base).at, bp = br.brimR ?? [hx + 0.42 * k, hy - (0.36 + 0.3 * lift) * k], sp = [hx + (0.3 - 0.42 * sw) * k, hy + (2.42 - 0.12 * Math.abs(sw)) * k], hu = PP.person("husband", { ...base, hands: { R: { at: [lerp(sp[0], bp[0], up) + 0.75 * k * Math.sin(Math.PI * up) , lerp(sp[1], bp[1], up)], z: 0.34, pose: up > 0.5 ? "hold" : "relax", aim: [lerp(0.1, -0.6, up), lerp(1, -0.6, up), 0.1] } } });
+  const mo = PP.person("mother", { x: 352 + sx, y: 905, k: 150, t: T, bonnet: true, yaw: 16, headYaw: keys(t, [[0, -20], [0.9, 30], [1.5, 44]]), expr: "seeing", look: [keys(t, [[0, -0.6], [0.7, 0], [1.2, 0.8]]), 0] });
+  const gi = PP.person("girl", { x: 1330 + sx, y: 890, k: 152, t: T, yaw: -40, headYaw: -50, roll: 4 * sm(h("smile") - 0.1, h("smile") + 0.2, t), look: [-0.8, 0], expr: { from: "calm", to: "bride", u: Math.max(0.3, sm(h("smile") - 0.12, h("smile") + 0.12, t)) } });
+  return cam(1.04, [540, 1200], R.back + gi.svg + mo.svg + R.mid + hu.svg + R.front + R.light, -46 * pan);
+}
+
+// ---------------------------------------------------------------- 8, 9: IT STANDS IN THE ROOM. S = { t, C: claraBack options, z, mo: the mother's fists }
+const FAR = { x: 560, feet: 1330, k: 165 }, NEAR = { x: 600, feet: 1560, k: 255 };
+export function bedroom(S) {
+  const R = RO.room("BED", { t: S.clock ?? 0, shadow: { x: S.C.x, feet: S.C.feet, k: S.C.k } }), c = claraBack({ pose: "stand", scarf: "yellow", ...S.C }), f = PP.fists({ open: 0, t: S.t });
+  return cam(S.z ?? 1, S.zp ?? [540, 1000], R.back + R.mid + c.svg + R.front + R.light + f.back + f.front, 0, S.dy ?? 0);
+}
+function s8(t, x) {
+  const h = (n) => hit(8, x, n), T = x.t0 + t;
+  if (x.framing === "A") {
+    const R = RO.room("EYE", { t: T }), op = sm(h("open") - 0.03, h("open") + 0.09, t), mo = PP.person("mother", { x: 540, y: 960, k: 900, t: T, idle: 0.4, blink: 0, wear: "night", legs: false, yaw: 0, headYaw: 4, roll: 5, expr: { from: "sleeping", to: "scared", u: op }, look: [lerp(0, -0.35, sm(0.36, 0.44, t)), lerp(0, -0.1, op)], light: { from: [1300, 500], col: E.moonRim, a: 0.4 } });
+    return cam(1.0 + 0.05 * sm(0, 0.7, t), [540, 960], R.back + mo.svg + R.front + R.light);
+  }
+  const v = t - h("see"), sk = sm(h("sink"), h("sink") + 0.4, t), arm = sm(h("hand"), h("catch"), t);
+  return bedroom({ t: T, clock: x.t0 + h("see"), z: 1 + 0.09 * sm(0, x.d - h("see"), v), zp: [520, 900], C: { ...FAR, head: { tilt: 58 + 30 * sk + jolt(t, h("sink") + 0.36, 5, 3, 8) - 5 * sm(h("catch") - 0.05, h("catch") + 0.12, t) }, armOver: arm } });
+}
+
+const SHOT = { 1: s1, 2: s2, 3: s3, 4: s4, 5: s5, 6: s6, 7: s7, 8: s8 };
 export function draw(shot, t, x) { PP.resetIds(); return SHOT[shot]?.(x.s, x) ?? ""; }
