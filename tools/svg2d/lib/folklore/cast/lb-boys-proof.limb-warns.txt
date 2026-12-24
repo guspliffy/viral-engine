@@ -22,3 +22,4 @@ intended 26 ARM_POP nico.L fists beat on the door
 intended 26 HAND_POP nico.L same move as the line above
 intended 30b WRIST_BEND nico.L hand rests on his lap, forearm points at us: 52 deg at most in 3-D
 intended * FOOT_UP * seen from behind or walking at us: the shoe points away from / at the camera, so toe and heel lie above each other on the screen
+# headcheck (546 heads, 2 findings): NECK_POP shot 26 bruno 60 px intended (throws his shoulder at the door); NECK_POP shot 31a nico 79 px intended (his face comes down in 0.7 s)

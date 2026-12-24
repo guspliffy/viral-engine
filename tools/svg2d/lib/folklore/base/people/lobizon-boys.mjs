@@ -4,6 +4,7 @@
 //   import { makeNico, makeBruno, makeMan, wing } from "./folklore/base/people/lobizon-boys.mjs";      LB.mood() FIRST (the colours are those of the moment: a new mood = a new person)
 //   makeNico({ id })   makeBruno({ id })   makeMan(i, { id })  i 0 = Papa, 1..4 = br2..br5
 //   P.poncho = the numbers of the loose cloth: wing(st, S, cam, P) -> { d, svg } draws what hangs from one arm; it belongs OVER that arm and over the body (behind the body for the far arm of a side view). scene() does not know it: draw these people with cast/lb-boys.mjs
+//   P.poncho.drape (the men): drape(st, cam, P) -> svg, one whole poncho for front and back views, over the hanging arms, under a raised one
 //   st.rim = { side, col, a }, st.hd = { x, y, k, yaw, pitch, roll } lays the head exactly, st.wind [x, y] hh, st.keyCord 0..1 (Bruno: the big key on its cord round the neck), st.lag [x, y] hh (cloth that comes late)
 // ===================================================================
 import * as LB from "../../../legend-lb-look.mjs";
@@ -45,6 +46,20 @@ export function wing(st, S, cam, P) {
   if (k > 130) { ins += fold([lerp(x[0], e[0], 0.12), x[1] + 0.12 * k], [lerp(tip[0], bx, 0.2), tip[1] - 0.12 * k], out * 0.03) + fold([e[0] + out * 0.02 * k, e[1] + 0.14 * k], [lerp(tip[0], bx, 0.5), lerp(tip[1], by, 0.5) - 0.18 * k], -out * 0.05) + fold([s[0] - out * 0.02 * k, s[1] + 0.12 * k], [lerp(s[0], bx, 0.45), lerp(s[1], by, 0.45)], out * 0.05, 0.6); }
   if (st.rim?.a > 0) { const r = st.rim, z = 0.03 * k, on = out === r.side; ins += `<path d="${d}M-9000 -9000H9000V9000H-9000Z" fill-rule="evenodd" transform="translate(${f1(-r.side * z * (on ? 1 : 0.3))} ${f1(z * 0.7)})" fill="${r.col}" opacity="${f1(r.a * 8) / 10}" clip-path="url(#${id}h)"/><clipPath id="${id}h"><path d="${path([...top.map((p) => [p[0], p[1] - 0.05 * k]), ...edge.slice(1).map((p) => [p[0] + out * 0.02 * k, p[1]]), ...top.slice().reverse().map((p) => [p[0] - out * 0.12 * k, p[1] + 0.16 * k])])}"/></clipPath>`; }
   return { d, x, n: n2, dir: (() => { const a = px(J["wrist" + S]), l = Math.hypot(a[0] - x[0], a[1] - x[1]); return l < 0.06 * k ? null : [(a[0] - x[0]) / l, (a[1] - x[1]) / l]; })(), svg: `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${path(line, false)}" fill="none" stroke="${INK}" stroke-width="${f1(w * 2)}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="${mixc(c.f, c.d, 0.7)}"/><g clip-path="url(#${id})">${ins}</g>` };
+}
+
+// ---------- A MAN'S PONCHO, seen from the front or the back: one whole cloth over both shoulders, its corners beside the forearms, the hem comes to a point in the middle
+export function drape(st, cam, P) {
+  const N = P.poncho, { J } = solved(st), k = cam.k, px = (p) => cam.px(p).slice(0, 2), t = st.t ?? 0, wi = st.wind ?? [0, 0], lag = st.lag ?? [0, 0], w = Math.max(3.5, 0.024 * k), c = N.c, lt = cam.lt ?? 1, sw = (wi[0] + lag[0] + 0.012 * Math.sin(t * 1.6)) * k, ch = px(J.chest), pe = px(J.pelvis), nk = px(J.neck);
+  const [a, b] = ["L", "R"].map((S) => ({ s: px(J["shoulder" + S]), e: px(J["elbow" + S]) })).sort((p, q) => p.s[0] - q.s[0]), tip = [pe[0] + sw * 0.7, pe[1] + N.point * k];
+  const side = ({ s, e }, o) => { const cr = [e[0] + o * 0.3 * k + sw, Math.max(e[1] + 0.52 * k, s[1] + 0.5 * k)]; return { up: [[nk[0] + o * 0.16 * k, nk[1] + 0.02 * k], [s[0] + o * 0.02 * k, s[1] - 0.14 * k], [s[0] + o * 0.2 * k, s[1] + 0.12 * k], [lerp(s[0], e[0], 0.75) + o * 0.27 * k + sw * 0.3, lerp(s[1], e[1], 0.75)], [...cr, 1]], cr, m: [lerp(cr[0], tip[0], 0.5), lerp(cr[1], tip[1], 0.5) + 0.05 * k] }; }, A = side(a, -1), B = side(b, 1);
+  const hem = [[...A.cr, 1], A.m, [...tip, 1], B.m, [...B.cr, 1]], d = path([...A.up, A.m, [...tip, 1], B.m, ...B.up.slice().reverse()]), id = LB.uid("d"), hm = (g) => hem.map((p, i) => [p[0] + (i === 0 ? -0.1 : i === 4 ? 0.1 : 0) * k, p[1] - g * k, 1]), strip = (g, h, col) => `<path d="${path([...hm(g), ...hm(h).reverse()])}" fill="${col}"/>`;
+  const L = hm(0.24), Z = []; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) Z.push([lerp(L[i][0], L[i + 1][0], j / 4), lerp(L[i][1], L[i + 1][1], j / 4) + (j % 2 ? 0.05 : -0.05) * k]);
+  const li = mixc(c.d, INK, 0.35), F = (p, q, bend) => taperLine([p, [(p[0] + q[0]) / 2 + bend * k, (p[1] + q[1]) / 2], q], w * 0.8, { a: 0.5, b: 0.6, col: li }), far = lt > 0 ? A : B, o = lt > 0 ? -1 : 1, fs = lt > 0 ? a : b;
+  let ins = `<path d="${path([[fs.s[0] + o * 0.5 * k, fs.s[1] - 0.2 * k], [fs.s[0] - o * 0.02 * k, fs.s[1] + 0.1 * k], [lerp(far.cr[0], tip[0], 0.3), lerp(ch[1], tip[1], 0.55)], [lerp(far.cr[0], tip[0], 0.42), tip[1] + 0.1 * k], [far.cr[0] + o * 0.3 * k, tip[1]]])}" fill="${c.d}" opacity=".6"/>` + strip(0.09, 0.17, N.stripes[0][2]) + `<path d="M${Z.map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L")}" fill="none" stroke="${N.stripes[0][2]}" stroke-width="${f1(0.035 * k)}"/>`;
+  ins += F([a.s[0] + 0.02 * k, a.s[1] + 0.16 * k], [lerp(A.cr[0], tip[0], 0.32), lerp(A.cr[1], tip[1], 0.2) - 0.3 * k], 0.05) + F([b.s[0] - 0.02 * k, b.s[1] + 0.16 * k], [lerp(B.cr[0], tip[0], 0.32), lerp(B.cr[1], tip[1], 0.2) - 0.3 * k], -0.05) + F([ch[0] + 0.03 * k, ch[1] + 0.25 * k], [tip[0] + 0.02 * k, tip[1] - 0.42 * k], 0.03);
+  if (st.rim?.a > 0) { const r = st.rim; ins += `<path d="${d}M-9000 -9000H9000V9000H-9000Z" fill-rule="evenodd" transform="translate(${f1(-r.side * 0.035 * k)} ${f1(0.02 * k)})" fill="${r.col}" opacity="${f1(r.a * 8) / 10}"/>`; }
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${c.f}" stroke="${INK}" stroke-width="${f1(w * 2)}" stroke-linejoin="round" paint-order="stroke"/><g clip-path="url(#${id})">${ins}</g>`;
 }
 
 // ---------- NICO
@@ -101,13 +116,13 @@ export function makeMan(i, o = {}) {
   const P = person({
     id: o.id ?? `men.${name}`, kind: "man", prop, handLen: 0.5, headSize: 1, skin: SK, colours: {}, hangOut: 0.24, neckR: 0.17, rings: ringsFor(prop, [[0.0, 0.62, 0.48], [0.3, 0.6, 0.46], [0.6, 0.58, 0.44], [0.85, 0.56, 0.4], [1.0, 0.5, 0.34], [1.08, 0.36, 0.26], [1.15, 0.22, 0.2]], { w: z, n: 7 }),
     faces: feelings(BB, BRUNO_EXPR, "calm", {}, 0.85),
-    top: { c, marks: (q) => shade(q.S, q.n, c.d, 0.45) + band(q, q.S, q.n * 0.08, q.n * 0.17, trim, { ink: false }) },
-    collar: (q) => ({ front: cape(q, { f: i === 1 ? M.kerch : M.linen, d: i === 1 ? M.kerchD : M.linenD }, { low: () => prop.shoulder + 0.0, out: 0.03, top: -0.02, n: 16, sh: 0.03 }) }),
+    top: { c: { f: tr.f, d: tr.d, l: tr.f }, marks: () => "" },   // under the poncho
+    collar: (q) => ({ front: cape(q, i === 1 ? { f: M.kerch, d: M.kerchD } : { f: mixc(c.f, c.d, 0.6), d: c.d }, { low: () => prop.shoulder + 0.06, out: 0.03, top: -0.02, n: 16, sh: 0.03 }) }),
     arm: { widths: [0.17, 0.16, 0.15, 0.13], cloth: () => ({ f: M.linen, d: M.linenD }), cuff: 0 },
     leg: trousers(prop, { up: 0.3, w: 0.46, r: [0.27, 0.22, 0.18], hem: 0.85 }), legC: tr, sock: true,
     foot: { w: 0.15, h: 0.22, ankle: 0.15, shaft: 0.19, up: 0.72, col: () => ({ f: M.pBoot, d: mixc(M.pBoot, INK, 0.5) }) },
     head: (st, a) => manHead({ ...headOpts(st, a), i, far: true, owner: o.id ?? `men.${name}` }),
   });
-  P.poncho = { out: 0.52, hang: 0.8, hem: prop.hip + X.hem - 0.12, up: 0.17, half: 0.6 * z, c, stripes: [[0.13, 0.22, trim]] }; return P;
+  P.poncho = { drape: true, point: 0.62 - X.hem, out: 0.52, hang: 0.8, hem: prop.hip + X.hem - 0.12, up: 0.17, half: 0.6 * z, c, stripes: [[0.13, 0.22, trim]] }; return P;
 }
 void blob;

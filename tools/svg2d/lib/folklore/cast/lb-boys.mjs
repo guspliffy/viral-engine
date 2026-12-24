@@ -10,7 +10,7 @@
 //   holdKey        KEYF    take (the key goes to Bruno and leaves with his hand: draw takeHand after him), nod, blanket: true
 //   turnHands      DOORN   turn (0 palms down .. 1 backs down; palms to him), part (hands apart, he looks between), straw 0..1
 //   stand          CROSS, CROSSN, anywhere     hands hang.   o.up 0..1 looks up (pitch, look)
-//   kneelUp        INSHUT  rise (from sitting on his heels up on his knees, one hand out: no!), out 0..1 (the hand)
+//   kneelUp        INSHUT  rise (from sitting on his heels up on his knees), out 0..1 (one hand held out: no!)
 //   sit            STRAW   asleep 0..1 (sinks to Bruno's side, head down), jolt -1..1 (he is shaken), laugh 0..1 (head back, shoulders; runs by itself), lash [x, y] (snort in his hair), hold: false (his hand is not on his knee: use grips)
 //   sunk           MOONF   sleeps against the wall; hand: at.hand = where Bruno's hand holds his (draw moonHand after him)
 //   sleeve         SLIT    grip (his hand closes on Bruno's sleeve; draw him AFTER Bruno)
@@ -41,7 +41,7 @@ import { walkPose } from "../base/moves-ground.mjs";
 import { scene, camera, reach, within, solved, resetIds, hull } from "../base/figure.mjs";
 import { hand as handArt, arm as armArt, gripOf, path, taperLine, INK, HANDS as SHAPE } from "../base/limbs.mjs";
 import { standing } from "../base/stand.mjs";
-import { makeNico, makeBruno, makeMan, wing } from "../base/people/lobizon-boys.mjs";
+import { makeNico, makeBruno, makeMan, wing, drape } from "../base/people/lobizon-boys.mjs";
 import { blinkNow, laughBeat } from "./lb-boys-heads.mjs";
 import { lighten } from "./eg-headkit.mjs";
 import { logArm, logHand } from "../../limbs.mjs";
@@ -111,6 +111,7 @@ function compose(F, more) {
     logArm({ owner: `${P.id}.${S}`, shoulder: F.px(J["shoulder" + S]), elbow: g.e, wrist: g.w, k: 1, headH: k, headW: 0.8 * k, handLen: P.handLen * k, sleeveW: 2 * ws[0] * k, cuff: g.w, glove: g.w, side: false, midX: F.px(J.chest)[0], fore: 0.9, holding: !!g.h.touching }); logHand({ owner: `${P.id}.${S}`, wrist: H.at.wrist, tip: H.at.tip, grip: H.at.grip, pose: g.h.pose, headH: k, touch: g.h.touch, big: true });
     A[S] += bare ? wristSkin(S) : ""; return A[S] + lip + hold(S); };
   const far = S2.slice().sort((a, b) => cam.z(J["shoulder" + a]) - cam.z(J["shoulder" + b])), pick = (l) => far.filter((S) => lay_[S] === l).map((S) => A[S] + (l === "front" || W[S].back ? "" : "")).join("");
+  if (P.poncho?.drape) { const up = (S) => F.px(J["wrist" + S])[1] < F.px(J["elbow" + S])[1], u2 = S2.filter((S) => !up(S)).map((S) => { lay_[S] = "done"; return cut(S); }).join(""), D = drape(q, cam, P); W.L.svg = u2 + D; W.R.svg = " "; W.L.back = W.R.back = false; }
   // the cloth of an arm lies over that arm; a far arm's cloth behind the body
   let back = B.headBack, front = ""; for (const S of far) if (lay_[S] === "back") { back += cut(S); if (W[S].svg) lay_[S] = "back"; } for (const S of far) if (W[S].back) { back += W[S].svg; if (lay_[S] === "front") { back += cut(S); lay_[S] = "done"; } } void pick;
   back += d.lowerOver ? B.torso + B.lower : B.lower + B.torso; back += F.onBody?.(F) ?? "";
