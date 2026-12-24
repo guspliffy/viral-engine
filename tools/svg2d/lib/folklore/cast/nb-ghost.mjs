@@ -119,17 +119,29 @@ function speak(st) {
   return { back: neck.svg, front: g.under + e.svg + g.over, hand: "", at: { head: [x, y], crown: e.crown, chin: e.chin, mouth: e.m(0.01, 0.2) } };
 }
 
+// u -> four moves: s1 over the counter, s2 crown against the roof (the hands let go of the wood), s3 its BACK breaks through the roof while the head still hangs below, s4 the neck unfolds last, up into the sky, and bends the face down again
 function rise(st) {
-  const t = st.t ?? 0, v = { ...hv("RISE", "ghost"), ...pick(st) }, k = v.k, z = k / 460 * 1.12, u = clamp(st.u ?? 1), s1 = seg(u, 0, 0.22), s2 = seg(u, 0.34, 0.5), s3 = seg(u, 0.62, 0.8), s4 = seg(u, 0.75, 0.98), over = Math.sin(Math.PI * clamp((u - 0.9) / 0.1)) * 10, x = v.x + (st.dx ?? 0), dy = st.dy ?? 0, ct = NP.VIEWS.RISE.counter;
-  const ry = lerp(1560, 1345, s1) - 90 * s2 - 105 * s3 + dy, sway = 5 * Math.sin(t * 1.1), hy = lerp(1130, 960, s1) - 118 * s2 + 34 * s3 - (st.y !== undefined ? 0 : 0) + (v.y - 876 + 34 * 0) * s4 + dy - over, hx = x + sway - 26 * s1 * (1 - s4) + 40 * Math.sin(Math.PI * s4);
-  const R = viewR(x, ry, z, 350, 160), b = bodyFront({ R, z, t, chest: true, bottom: 900, under: 0.25 });
-  const root = R(404, 260), nb = [hx + 0.04 * k, hy + 0.3 * k], fold_ = 1 - s4, side = 0.52 * k * (0.35 + 0.65 * fold_), top = Math.min(root[1], nb[1]) - 0.1 * k * fold_, L = root[1] - nb[1];
-  const pts = [root, [root[0] + side * 0.5, root[1] - L * 0.22 - 0.06 * k * fold_], [root[0] + side * 0.62, lerp(root[1], nb[1], 0.52)], [lerp(root[0], nb[0], 0.7) + side * 0.36, lerp(root[1], nb[1], 0.8)], nb], neck = tube(pts, (q) => (41 - 5 * Math.sin(q * 3.1)) * z, { bones: 9, boneSide: 1, tendons: 5, N: 32, seed: 5 });
-  const pa = st.press ?? seg(u, 0.7, 0.95), h = egg({ x: hx, y: hy, k, t, under: 0.35, roll: -4 + 4 * s4 + sway * 0.4, yaw: 8 - 8 * s4, press: [pf(-0.14, -0.2, { s: 0.42, side: -1, mouth: 0.75 * pa, depth: pa, seed: 4, t }), pr(0.03, 0.24, { rx: 0.115, ry: 0.135, open: 0.35 + 0.6 * pa, seed: 3, t, under: 0.4, folds: 12 }), pr(0.16, -0.16, { rx: 0.06, ry: 0.07, open: 0.8 * pa, depth: pa, seed: 9, t, folds: 9 }), ph(0.18, 0.05, { s: 0.2, ang: 38, depth: pa, seed: 5, t }), wd(t, 7, [-0.2, 0.02, 0.0, 0.14])] });
-  // both white hands hold the edge of the counter all the time: the body unfolds between them
-  let hands = "", arms = ""; for (const sd of [-1, 1]) { const p = [x + sd * 262, ct + 8 + dy], hd = whiteHand({ x: p[0], y: p[1], size: 190, ang: 180 - sd * 8, side: sd, pose: "shoulder", under: 0.3 }), a = armTo(sd < 0 ? b.inL : b.inR, hd.wrist, z, sd < 0 ? 60 * z : -46 * z, { owner: sd < 0 ? "ghost.L" : "ghost.R", headH: k, w1: hd.w * 0.42, seed: 8 + sd }); arms += a.svg; hands += hd.svg; logHand({ owner: sd < 0 ? "ghost.L" : "ghost.R", wrist: hd.wrist, tip: hd.tip, grip: hd.grip, pose: "palm", headH: k, big: true }); }
-  logH([hx, hy], k, 0, nb, root);
-  return { back: b.svg + arms + b.cuffL() + b.slL() + b.cuffR() + b.slR() + neck.svg + h.svg, front: "", hand: hands, at: { head: [hx, hy], crown: h.crown, chin: h.chin, mouth: h.m(0.03, 0.24), shoulders: ry, roof: h.crown[1] <= NP.VIEWS.RISE.roofY + 30, through: s4 } };
+  const t = st.t ?? 0, v = { ...hv("RISE", "ghost"), ...pick(st) }, u = clamp(st.u ?? 1), s1 = st.s1 ?? seg(u, 0, 0.22), s2 = st.s2 ?? seg(u, 0.34, 0.5), s3 = st.s3 ?? seg(u, 0.62, 0.72), s4 = st.s4 ?? clamp((u - 0.72) / 0.26), x = v.x + 30 + (st.dx ?? 0), dy = st.dy ?? 0, ct = NP.VIEWS.RISE.counter;
+  const upN = ss(s4 / 0.62), dn = ss((s4 - 0.5) / 0.5), k = v.k * (1 + 0.14 * dn), z = 0.86 + 0.12 * s3, sway = 5 * Math.sin(t * 1.1), pop = Math.sin(Math.PI * clamp(s3 * 1.0)) * 16;
+  const ry = lerp(lerp(lerp(1560, 1335, s1), 1085, s2), 770, s3) - pop + 3 * Math.sin(t * 1.6) + dy;
+  // where the head is after every move: [x, y, roll]
+  const K = [[20, 1130, 2], [-20, 965, -5], [-6, 832, 13], [-44, 905, -9], [30, 470, 3], [-64, 588, -15]], W = [s1, s2, s3, upN, dn].map((q) => q); let hd0 = K[0]; W.forEach((q, i) => { hd0 = hd0.map((a, j) => lerp(a, K[i + 1][j], q)); });
+  const hx = x + hd0[0] + sway - 90 * Math.sin(Math.PI * upN), hy = hd0[1] + dy + 4 * Math.sin(t * 1.3), roll = hd0[2] + sway * 0.4;
+  const R = viewR(x, ry, z, 350, 160), root = R(404, 250), rel = (a) => a.map(([p, q]) => [x + p, q + dy]);
+  // the neck between collar and head, typed per state
+  const N = [rel([[150, 1500], [210, 1400], [150, 1270]]), rel([[170, 1270], [190, 1160], [100, 1075]]), rel([[215, 1060], [220, 960], [90, 905]]), rel([[205, 742], [150, 640], [10, 690]]), rel([[120, 760], [104, 660], [54, 560]]), rel([[190, 610], [150, 380], [16, 378]])];
+  let nb3 = N[0]; W.forEach((q, i) => { nb3 = nb3.map((p, j) => mid(p, N[i + 1][j], q)); });
+  const low = 1 - s3 + s3 * upN * (1 - dn), nb = [hx + 0.05 * k * low, hy + lerp(-0.3, 0.3, low) * k], pts = [root, ...nb3, nb], neck = tube(pts, (q) => (44 - 5 * Math.sin(q * 3.1)) * z, { bones: 11, boneSide: 1, tendons: 5, N: 34, seed: 5, night: 0.35 }), b = bodyFront({ R, z, t, chest: true, bottom: 1000, under: 0.25 });
+  const pa = st.press ?? seg(u, 0.7, 0.95), h = egg({ x: hx, y: hy, k, t, under: 0.35, run: 1, roll, yaw: -6 - 12 * dn, press: [pf(-0.14, -0.2, { s: 0.42, side: -1, mouth: 0.75 * pa, depth: pa, seed: 4, t }), pr(0.03, 0.24, { rx: 0.115, ry: 0.15, open: 0.3 + 0.7 * pa, seed: 3, t, under: 0.4, folds: 14 }), pr(0.16, -0.16, { rx: 0.06, ry: 0.07, open: 0.8 * pa, depth: pa, seed: 9, t, folds: 9 }), ph(0.18, 0.05, { s: 0.2, ang: 38, depth: pa, seed: 5, t }), wd(t, 7, [-0.2, 0.02, 0.0, 0.14])] });
+  // the white hands: over the edge of the counter; on the way to the roof they drag back over the wood, let go, and hang down as far as its knees
+  const drag = ss(s2 / 0.45), hang = ss((s2 - 0.35) / 0.65); let hands = "", arms = "";
+  for (const sd of [-1, 1]) {
+    const sw = 7 * Math.sin(t * 1.5 + sd) * hang, a0 = [x + sd * 250, ct + 8], a1 = [x + sd * 214, ct - 70], a2 = [x + sd * 300 + sw, ct - 118 - 14 * s3], p = mid(mid(a0, a1, drag), a2, hang), on = hang < 0.12, hd = whiteHand({ x: p[0], y: p[1] + dy, size: 200, ang: 180 - sd * lerp(8, 3, hang) + sw * 0.6, side: sd, pose: on ? "shoulder" : "lap", under: 0.3 });
+    const a = armTo(sd < 0 ? b.inL : b.inR, hd.wrist, z, (sd < 0 ? 60 : -46) * z * (1 - 0.55 * hang), { owner: sd < 0 ? "ghost.L" : "ghost.R", headH: k, w1: hd.w * 0.42, seed: 8 + sd }); arms += a.svg; hands += hd.svg; logHand({ owner: sd < 0 ? "ghost.L" : "ghost.R", wrist: hd.wrist, tip: hd.tip, grip: hd.grip, pose: "palm", headH: k, big: true });
+  }
+  logH([hx, hy], k, roll, nb, root);
+  const top = s3 > 0.6;   // once the back is through, neck and head are in front of the broken roof
+  return { back: b.svg + arms + b.cuffL() + b.slL() + b.cuffR() + b.slR() + (top ? "" : neck.svg + h.svg), front: top ? neck.svg + h.svg : "", hand: hands, at: { head: [hx, hy], crown: h.crown, chin: h.chin, mouth: h.m(0.03, 0.24), shoulders: ry, roof: s2 > 0.9, through: s4 } };
 }
 
 function legs(st) {

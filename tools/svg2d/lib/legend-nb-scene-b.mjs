@@ -49,7 +49,7 @@ export function wipe(s) {
 }
 // ---------------------------------------------------------------- 10
 export function rise(s) {
-  const { t, u } = s, g = NG.ghost("rise", { t, u, press: s.press }), st = ST.stall("RISE", t, { lamp: s.lamp ?? 0, roof: s.roof ?? 0, t0: s.t0 ?? 99, steam: 0.4, coal: 0.9 }), man = act("shiro", "RISE", t, { rim: { ...MOON, side: 1 }, ...s.shiro });
+  const { t } = s, g = NG.ghost("rise", { t, ...s.ghost }), st = ST.stall("RISE", t, { lamp: s.lamp ?? 0, roof: s.roof ?? 0, t0: s.t0 ?? 99, steam: 0.4, coal: 0.9 }), man = act("shiro", "RISE", t, { rim: { ...MOON, side: 1 }, ...s.shiro });
   return cam(s, st.back + g.back + st.mid + g.front + g.hand + man.back + man.front + st.front + st.light);
 }
 // ---------------------------------------------------------------- 11
@@ -76,7 +76,7 @@ export function chime(s) {
 }
 
 // ================================================================ the motion
-const push = (x, t, a, px, d = [0, 0], rot = 0) => { const u = ss((t - x.t0) / (x.t1 - x.t0)) * 0.5 + 0.5 * clamp((t - x.t0) / (x.t1 - x.t0)); return { z: 1 + a * u, px, d: [d[0] * u, d[1] * u], rot: rot * u }; };
+const push = (x, t, a, px, d = [0, 0], rot = 0) => { const u = ss((t - x.t0) / (x.t1 - x.t0)) * 0.5 + 0.5 * clamp((t - x.t0) / (x.t1 - x.t0)); return { z: 1 + a * u, px, d, rot: rot * u }; };
 const D = {
   "6a": (t, x) => counter({ t: t - x.t0, talk: x.talk("L06", t), ...push(x, t, 0.04, [560, 1000]) }),
   "6b": (t, x) => marks({ t: t - x.t0, wet: 1, lit: 0.15 + 0.85 * seg(x.t0 + 0.05, x.t0 + 0.75, t), ...push(x, t, 0.05, [540, 900]) }),
@@ -84,7 +84,10 @@ const D = {
   "8a": (t, x) => neck({ t: t - x.T["7"], u: 1, talk: x.talk("L08", t), shiro: { expr: { from: "tenderSmile", to: "stopSmile", u: seg(x.t0 + 0.2, x.t0 + 0.7, t) } } }),
   "8b": (t, x) => handface({ t: t - x.t0, shiro: { talk: x.talk("L09", t) }, ...push(x, t, 0.04, [540, 900]) }),
   "9": (t, x) => { const w = x.cues.wipe, u = (t - w) / 1.1; return wipe({ t: t - x.t0, u: u < 0 ? -1 : clamp(u), run: clamp((t - w - 1.1) / 2), hand: t > w - 0.4, hx: 700 * (1 - out((t - w + 0.4) / 0.4)), talk: x.talk("L10", t), ...push(x, t, 0.05, [540, 880]) }); },
-  "10": (t, x) => { const [a, b, c] = x.cues.stops, q = t < a ? lerp(0, 0.22, clamp((t - x.t0) / (a - x.t0))) : t < b ? lerp(0.34, 0.5, clamp((t - b + 0.45) / 0.45)) : lerp(0.62, 1, clamp((t - c + 0.35) / 1.2)); return rise({ t: t - x.t0, u: q, lamp: 1 - seg(x.cues.lampOut, x.cues.lampOut + 0.28, t), roof: seg(c - 0.05, c + 0.12, t), t0: c - x.t0, ...push(x, t, 0.04, [540, 900]) }); },
+  "10": (t, x) => {   // three stops (x.cues.stops = the second it STANDS), a wait after each; the roof breaks over its back; the neck last
+    const [a, b, c] = x.cues.stops, s1 = out((t - x.t0 - 0.05) / (a - x.t0 - 0.05)), s2 = seg(b - 0.42, b, t), s3 = clamp((t - c + 0.16) / 0.2) ** 1.6, s4 = clamp((t - c - 0.24) / 0.95), sh = t > c - 0.02 ? 5 * Math.exp(-(t - c) * 7) : 0, bump = t > b - 0.05 ? 3 * Math.exp(-(t - b) * 9) : 0;
+    return rise({ t: t - x.t0, ghost: { s1, s2, s3, s4, press: seg(x.cues.faces - 0.35, x.cues.faces + 0.35, t) }, lamp: 1 - seg(x.cues.lampOut, x.cues.lampOut + 0.28, t), roof: seg(c - 0.1, c + 0.1, t), t0: c - x.t0 - 0.06, shiro: { dx: -46 }, ...push(x, t, 0.03, [560, 800], [(sh + bump) * Math.sin(t * 71), (sh + bump) * Math.cos(t * 83)]) });
+  },
   "11": (t, x) => reach({ t: t - x.t0, ghost: { whisper: x.cues.whisper.map((w) => Math.sin(Math.PI * clamp((t - w) / 0.32))) }, ...push(x, t, 0.05, [540, 1000]) }),
   "12a": (t, x) => speak({ t: t - x.t0, talk: x.talk("L13", t), ...push(x, t, 0.05, [540, 1200]) }),
   "12b": (t, x) => lips({ t: t - x.t0, ...push(x, t, 0.05, [520, 1000]) }),
