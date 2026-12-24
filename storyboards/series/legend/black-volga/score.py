@@ -278,7 +278,7 @@ def dusk30():
     pluck(p, k, 38, -13); slide(p, "vct", k, d, 45, 51, -19, -.3, ((0, -8), (1, 2)), PONT); slide(p, "cbt", k, d, 33, 37, -18, .05, ((0, -6), (1, 2))); lead(p, "clr", [(a + .35, 69, .5, "bow"), (a + .85, 68, max(.2, k - a - .85), "slur")], -21, .25, REED)
 def face31():
     """the window goes down in steps: every step the orchestra opens further, down and up at once; then he asks, the question in the low brass on his words; then everything, up to the cut"""
-    a = S["31"]; d0, d1 = C["down"][0], C["down"][-1]; b = C["black"] if not isinstance(C["black"], list) else C["black"][0]; n = max(4, len(C["down"])) if len(C["down"]) > 2 else 6; st = [d0 + i * (d1 - d0) / n for i in range(n)] if len(C["down"]) <= 2 else list(C["down"]); p = P("face31", -10.5, .28, b, .012); q1 = at("L26") - .06
+    a = S["31"]; d0, d1 = C["down"][0], C["down"][-1]; b = C["black"] if not isinstance(C["black"], list) else C["black"][0]; n = max(4, len(C["down"])) if len(C["down"]) > 2 else 6; st = [d0 + i * (d1 - d0) / n for i in range(n)] if len(C["down"]) <= 2 else list(C["down"])[::max(1, round(len(C["down"]) / 6))]; p = P("face31", -10.5, .28, b, .012); q1 = at("L26") - .06
     p.add(note("vct", 50, d0 - a, -22, fin=.1, env=[(0, -4), (d0 - a, 2)]), a, -.3)
     for i, t in enumerate(st):
         d = (st + [q1])[i + 1] - t; v = [(0, 3), (min(.12, d * .4), 0), (d, 1)]; l = -21 + i * 1.6

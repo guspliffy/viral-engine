@@ -194,7 +194,7 @@ def sounds():
     # 31: the window goes down, all the way
     fx("the glass starts", "bv/gate-clank", D0, -24, sp=1.4, L=.25, lp=3500, hp=200, pan=-.35)
     for i, t in enumerate(DOWN):
-        n = (DOWN + [D1])[i + 1] - t; n = n if n > .1 else .3; fx("GLASS slides down a step" + "=" * (i == 0), "bv/car-window", t, -19 + i * .5, skip=.75 + .3 * i, L=n * .72, sp=.8, lp=5500, hp=110, fi=.012, fo=.06, pan=-.35); fx("small cog wheels", "bv/watch-wind", t, -23 + i * .5, skip=.02 + .1 * i, L=n * .6, sp=.55, lp=7000, hp=300, fi=.008, fo=.05, pan=-.25); fx("the cog holds", "bv/clasp-2", t + n * .72, -25 + i * .5, sp=.9, L=.16, lp=6000, pan=-.3)
+        n = (DOWN + [D1])[i + 1] - t; n = n if n > .1 else .3; j = i * 5 / max(5, len(DOWN) - 1); fx("GLASS slides down a step" + "=" * (j == 0), "bv/car-window", t, -19 + j * .5, skip=.75 + .3 * j, L=n * .72, sp=.8, lp=5500, hp=110, fi=.012, fo=.06, pan=-.35); fx("small cog wheels", "bv/watch-wind", t, -23 + j * .5, skip=.02 + .1 * j, L=n * .6, sp=.55, lp=7000, hp=300, fi=.008, fo=.05, pan=-.25); fx("the cog holds", "bv/clasp-2", t + n * .72, -25 + j * .5, sp=.9, L=.16, lp=6000, pan=-.3)
     fx("the glass is gone=", "bv/gate-clank", D1, -10.5, ev=.14, sp=.9, L=.4, lp=3000, pan=-.35); [skin(t, -28, j, -.4, sp=.65, L=.4) for j, t in enumerate((D0 + .4, D0 + 1.1, D1 - .2))]
     fx("one cog turns with his mouth", "bv/watch-wind-slow", at("L26") - .22, -27, skip=2.4, L=.2, sp=.6, pan=-.2); fx("the boy's sleeve", "bv/jacket-2", one("looks"), -25, skip=.15, L=.45, fi=.02, fo=.15, pan=.35)
 

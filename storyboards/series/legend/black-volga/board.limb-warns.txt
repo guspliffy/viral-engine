@@ -1,0 +1,27 @@
+intended S04 HAND_POP driver.R  the hand hangs out of the moving car: it travels with the car at 1330 px/s
+intended S06 HAND_EDGE driver.R  first frames: the hand has only just come over the edge of the glass, the arm follows from 0.2 s on
+intended S06 HAND_POP driver.R  his first step out over the glass (12 even steps, the arm is 1040 px long)
+intended S27a ARM_POP *  the camera goes from the old woman's window back to the yard while the children run
+intended S27a HAND_POP *  the same camera move, running children
+intended S27a LEG_POP *  the same camera move, running children
+intended S27a ARM_SHORT *  running child, bent arms, child's proportions
+intended S27b ARM_POP boy.mitten  the mitten is pulled away by the snowball (last 0.25 s)
+intended S27b HAND_POP boy.mitten  the same pull
+intended S27b HAND_EDGE boy.mitten  the mitten reaches in from the lower right, sleeve cut by the frame on purpose
+intended S31 ARM_SHORT boy.R  child's arm, hanging and bent, mostly out of the frame
+intended S14 FOOT_UP father.L  his soles brace against the floor while he pushes; the feet are under the picture
+intended S14 FOOT_UP father.R  his soles brace against the floor while he pushes; the feet are under the picture
+intended S14 FOOT_UP tomek.L  his feet are below the picture's edge
+intended S22 FOOT_UP father.L  pushed back on his soles, feet under the picture
+intended S22 FOOT_UP tomek.L  his feet are below the picture's edge
+intended S17 WRIST_BEND father.L  his hand lies behind grandpa's back
+intended S17 WRIST_BEND tomek.R  the hand is under Lena's sleeve
+intended S18 HAND_IN_FACE father.R  the hand is behind Tomek's head, on Lena
+intended S18 WRIST_BEND father.L  the hand is behind grandpa's back
+intended S23 HAND_EDGE lena.big  close-up: her palm carries the watch, the arm is out of the picture
+intended S24 HAND_EDGE lena.big  the same picture as 23
+intended S24 HAND_EDGE lena.twoR  close-up: thumb and finger on the little wheel, the arm comes from the right edge
+intended S25 HAND_EDGE driver.R  his hand goes back into the dark, out of the picture
+intended S28b HAND_EDGE lena.big  close-up: the boy's palm carries the watch
+intended S29 ARM_SHORT old.R  1.89 against 1.9, the arm hangs straight down in the sleeve
+intended S08a ARM_POP * she comes round the corner running, close to the camera
