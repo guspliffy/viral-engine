@@ -104,9 +104,9 @@ function shot4(s, x) {
 
 // ---------------------------------------------------------------- 5: eyes, fist, lips
 function shot5(s, x) {
-  const c = CUE[5], f = x.framing ?? "A", a = f === "A" ? c.eyes + 0.12 : f === "B" ? c.nails + 0.02 : c.teeth + 0.02, u = OUT(s, a, a + 0.15), t = x.t, q = s - (x.f0 - x.t0), j = shake(s, 5 * hit(s, a + 0.12, 0.07)), fa = 0.72 + 0.22 * Math.sin(t * 7) * Math.sin(t * 3.1);
+  const c = CUE[5], f = x.framing ?? "A", q5 = s - (x.f0 - x.t0), a = f === "A" ? c.eyes + 0.12 : f === "B" ? c.nails + 0.02 : c.teeth + 0.02, u = OUT(s, a, a + 0.15), t = x.t, q = s - (x.f0 - x.t0), j = shake(s, 5 * hit(s, a + 0.12, 0.07)), fa = 0.72 + 0.22 * Math.sin(t * 7) * Math.sin(t * 3.1);
   const view = { A: "EYES", B: "FIST", C: "LIPS" }[f], r = RD.road(view, { t, fire: { at: { A: [540, 1500], B: [640, 900], C: [560, 1420] }[f], a: fa } }), lt = { light: 1, rim: E.fireRim, rimSide: 1, dust: 0.8 };
-  const p = f === "A" ? NP.eyesNear({ shut: u, t, look: [0.5, -0.5], ...lt }) : f === "B" ? NP.fistNear({ close: u, t }) : NP.lipsNear({ press: u, t, ...lt });
+  const p = f === "A" ? NP.eyesNear({ shut: u, t, look: [0.5, -0.5], ...lt }) : f === "B" ? NP.fistNear({ close: u, t }) : NP.lipsNear({ press: clamp((q5 - 0.1) / 0.3), t, ...lt });
   return f === "B" ? r.back + r.ground + G(p.svg, 1.38 + 0.06 * q, [600, 1010], j[0] + 40, j[1]) + r.front + r.light : G(r.back + r.ground + p.svg + r.front + r.light, 1.02 + 0.05 * q, [540, 960], j[0], j[1]);
 }
 
@@ -212,15 +212,13 @@ function shot20(s, x) {
   const c = CUE[20], t = x.t;
   if (s < c.cut) {
     const cl = c.hand, sg = s < cl - 0.12 ? ["reach", 0.3 + 0.7 * P(s, 0, cl - 0.12)] : ["close", clamp((s - cl + 0.12) / 0.2)], bar = [560 + 14 * Math.sin(s * 9) * (1 - P(s, 0.6, 0.8)), 1000 + 10 * Math.sin(s * 7)], J = shake(s, 6 + 18 * hit(s, cl, 0.12)), gl = P(s, 0.35, cl), n = muleShot("GRIPA", { bar, bAng: 0, t, breath: K(s, [[0, 0.7], [cl, 1]]), seen: 0.25 + 0.5 * hit(s, cl, 0.3), hot: 1, swing: 6 * Math.sin(s * 8) }), r = RD.road("GRIPA", { t, fire: { at: [820, 1100], a: 0.9 } });
-    const h = NP.gripHand({ stage: sg[0], u: sg[1], x: bar[0], y: bar[1], glow: 0.25 + 0.75 * gl, t }), tongues = s > cl ? licks([bar[0] - 10, bar[1] - 40], 300, t, OUT(s, cl, cl + 0.1)) : "";
-    return G(r.back + r.ground + n.svg + h.svg + tongues + RD.sparks({ x: bar[0], y: bar[1], k: 3, u: life(s, cl, 0.35), seed: 4 }) + r.front + r.light, 1.02 + 0.05 * s / c.cut, [560, 1000], J[0], J[1]);
+    const h = NP.gripHand({ stage: sg[0], u: sg[1], x: bar[0], y: bar[1], glow: 0.25 + 0.75 * gl, t });
+    return G(r.back + r.ground + n.svg + h.svg + RD.sparks({ x: bar[0], y: bar[1], k: 3, u: life(s, cl, 0.35), seed: 4 }) + r.front + r.light, 1.02 + 0.05 * s / c.cut, [560, 1000], J[0], J[1]);
   }
   if (s < c.cut2) return hang(s, x, { q: s - c.cut, d: c.cut2 - c.cut });
   const q = s - c.cut2, d = SH[20].t1 - SH[20].t0 - c.cut2, y0 = 1010 + 5 * Math.sin(q * 11), sw = 4 * Math.sin(q * 7), J = shake(s, 7 + 8 * hit(s, c.held, 0.12)), r = RD.road("GRIPC", { t, fire: { at: [620, 1000], a: 1 } }), n = holeNear({ x: 600 + 20 * Math.sin(q * 5), y: 300, k: 640, aim: [-0.05 + 0.1 * Math.sin(q * 4), 1], from: [760, -900], t, breath: 0.7, seen: 0.45 + 0.2 * Math.sin(q * 9), bridle: false }), br = bridle({ x: 590, y: y0, k: 610, ang: sw, swing: -sw * 2, hot: 1, t }), h = NP.gripHand({ stage: "hold", x: 455, k: 440, y: y0 - 135 * Math.sin(sw * Math.PI / 180), glow: 0.85 + 0.15 * Math.sin(t * 19), t });
-  return G(r.back + r.ground + n.svg + br.svg + h.svg + licks([445, y0 - 66], 230, t, 0.8) + r.front + r.light, 1 + 0.07 * q / d, [600, 1000], J[0], J[1]);
+  return G(r.back + r.ground + n.svg + br.svg + h.svg + r.front + r.light, 1 + 0.07 * q / d, [600, 1000], J[0], J[1]);
 }
-// hard little flames that lick out between his fingers
-function licks([x, y], k, t, a) { let o = "", i2 = ""; if (a < 0.02) return ""; for (let i = 0; i < 6; i++) { const u = (t * 2.1 + hash(i * 3.3)) % 1, bx = x + (i - 2.5) * 0.17 * k + 6 * Math.sin(t * 9 + i), h = k * (0.28 + 0.3 * hash(i * 5)) * a * (0.55 + 0.45 * Math.sin(Math.PI * u)), bw = 0.06 * k * a, by = y + 0.05 * k * Math.abs(i - 2.5), tx = bx + 0.12 * k * Math.sin(t * 6 + i * 2); const f = (w1, hh) => cur([[bx - w1, by], [bx - w1 * 0.9, by - hh * 0.4], [tx - w1 * 0.1, by - hh], [bx + w1 * 0.8, by - hh * 0.45], [bx + w1, by]], 1) + "Z"; o += f(bw, h); i2 += f(bw * 0.5, h * 0.62); } return `<path d="${o}" fill="${E.flame}" stroke="${E.flameR}" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/>` + fill(i2, E.cream); }
 // 20B and the start of 21: he hangs on the bridle, she stands up
 function hang(s, x, { q, d, torn = 0, out = 0, flash = 0 }) {
   const t = x.t, rear = torn ? 1 : K(q, [[0, 0.45], [0.5, 1], [d, 0.92]]), sw = 0.75 * Math.sin(q * 5.2 + 0.4), up = K(q, [[0, 230], [0.45, 0], [d, 34]]), bx = V.GRIPB.bar[0] - 20 + 46 * Math.sin(q * 5.2), by = 745 + up, bar = [bx, by], J = shake(s, 9), m = muleShot("GRIPB", { t, rear, bar: torn ? null : bar, hole: [bx + 62, by - 112], aim: [0.12, 1], bend: [bx + 190, 1600], bAng: 8 * sw, hot: 1, breath: 0.8, seen: 0.35, out, bridle: torn ? false : undefined, hooves: undefined, jet: out > 0.95 ? false : undefined }), a = m.light.a * (1 - out), r = RD.road("GRIPB", { t, fire: a > 0.02 ? { at: [bx + 40, 1560], a } : undefined, bars: 0.7 * a });

@@ -4,13 +4,13 @@
 //   bridle({ x, y (the middle of the bar), k (px length of the bar), ang (deg), swing (deg: straps + rings lag behind), hot 0..1 (cold iron -> red hot), ringL, ringR (true | false), straps 0..1 (length; 0 = none),
 //            side: "front" | "cheek" (seen from the side: the bar is foreshortened to .5, the near ring big), lie 0..1 (it lies on the ground: straps spread flat, no hanging), pull [x, y] | null (a strap / the bar is pulled there: straps stretch), t, light 0..1 (fire on it, default 1) })
 //     -> { svg, bar (only bar + rings), strapsSvg, at: { barL, barR, ringL, ringR, grip } }       layers: strapsSvg, then bar. A hand that holds it: strapsSvg + bar, then the fingers over it at `grip`.
-//   scar({ x, y, k (px length of the bar), ang, fresh 0..1 (1 = just burned, red and shining; 0 = an old pale burn), ring: "L" | "R" (which end), skin (hex: the palm it lies on) }) -> svg       the same bar and ONE ring as an old burn
+//   scar({ a [x, y] (far end of the bar), to [x, y] (middle of the ring), w (px thick), r (px, outside of the ring), fresh 0..1 (1 = just burned), skin (hex: the palm it lies on) }) -> svg       the print of the bar and ONE ring; let it run over the edges of the palm and clip it with the hand: something that was held. Or x, y, k (bar px), ang, ring: "L" | "R"
 // ===================================================================
 import * as HM from "../../legend-hm-look.mjs";
 import { INK, path, poly, fill, line, inked, tape, tapeD, clipTo, f1, P2, rnd, add, lerp2, TAU } from "./hm-mule-kit.mjs";
 const { E, lerp, clamp, mix } = HM, D2R = Math.PI / 180;
 // the outline both share, in units of the bar (length 1): bar from -.5 to .5, ferrules, ring centre at .5 + RO
-const BAR = 0.042, FER = 0.066, RR = 0.165, RO = 0.115;
+const FER = 0.066, BAR = 0.042, RR = 0.165, RO = 0.115;
 const ringD = (c, r, w) => { const o = r + w / 2, i = r - w / 2; return `M${P2([c[0] - o, c[1]])}a${f1(o)} ${f1(o)} 0 1 0 ${f1(2 * o)} 0a${f1(o)} ${f1(o)} 0 1 0 ${f1(-2 * o)} 0ZM${P2([c[0] - i, c[1]])}a${f1(i)} ${f1(i)} 0 1 1 ${f1(2 * i)} 0a${f1(i)} ${f1(i)} 0 1 1 ${f1(-2 * i)} 0Z`; };
 export function bridle(o = {}) {
   const { x = 540, y = 960, k = 300, ang = 0, swing = 0, hot = 0, ringL = true, ringR = true, straps = 1, side = "front", lie = 0, t = 0, light = 1 } = o, c = Math.cos(ang * D2R), s = Math.sin(ang * D2R), fx = side === "cheek" ? 0.55 : 1, lw = Math.max(2.2, k * 0.021);
@@ -41,12 +41,18 @@ export function bridle(o = {}) {
   const at = { barL: L(-0.5, 0), barR: L(0.5, 0), ringL: cL, ringR: cR, grip: L(0, 0) };
   return { svg: st + b, bar: b, strapsSvg: st, at };
 }
-export function scar({ x = 540, y = 1000, k = 300, ang = 0, fresh = 0, ring = "R", skin = null } = {}) {
-  const c = Math.cos(ang * D2R), s = Math.sin(ang * D2R), sd = ring === "L" ? -1 : 1, L = (u, v) => [x + (u * sd * c - v * s) * k, y + (u * sd * s + v * c) * k], f = clamp(fresh), base = mix(mix(E.scar, skin ?? E.scarL, 0.12), E.flameR, 0.35 * f), hi = mix(E.scarL, E.emberL, 0.55 * f), dk = mix(mix(E.scar, E.burnD, 0.35), E.flameD, 0.5 * f), hal = mix(skin ?? E.scarL, E.scar, 0.4 + 0.2 * f), cc = L(0.5 + RO, 0), r = RR * k, w = k * 0.062;
-  const jag = (i, a) => a * (rnd(i, 3) - 0.5), up = [], lo = []; for (let i = 0; i <= 12; i++) { const u = -0.5 + 0.99 * i / 12, h = u > 0.41 ? FER * 1.08 : BAR * 1.25; up.push(L(u, -h + jag(i, 0.016))); lo.push(L(u, h + jag(i + 20, 0.016))); }
-  const dB = path([...up, ...lo.reverse()]), rr = (R0, j) => path(Array.from({ length: 16 }, (_, i) => { const a = TAU * i / 16, q = R0 + jag(i + j, k * 0.012); return [cc[0] + Math.cos(a) * q, cc[1] + Math.sin(a) * q]; })), dR = rr(r, 1);
-  let out = line(dB + dR, k * 0.075, hal, 0.55) + line(dR, w, dk) + fill(dB, dk) + line(dR, w * 0.62, base) + fill(path([...up.map((p, i) => lerp2(p, lo[12 - i], 0.16)), ...lo.map((p, i) => lerp2(p, up[12 - i], 0.16))]), base);
-  let g = ""; for (let i = 0; i < 5; i++) { const u = -0.42 + 0.17 * i + 0.05 * rnd(i, 6); g += tapeD([L(u, -0.02 + jag(i, 0.02)), L(u + 0.05, 0.006), L(u + 0.1, 0.018 + jag(i + 4, 0.02))], k * 0.012); }
-  out += fill(g, hi, 0.75) + tape([L(-0.46, -0.03), L(-0.1, -0.036), L(0.36, -0.03)], k * 0.013, hi, 0.2, 0.2) + tape(Array.from({ length: 7 }, (_, i) => { const a = 3.4 + 1.9 * i / 6; return [cc[0] + Math.cos(a) * r, cc[1] + Math.sin(a) * r]; }), k * 0.016, hi, 0.2, 0.1) + tape(Array.from({ length: 5 }, (_, i) => { const a = 0.4 + 1.2 * i / 4; return [cc[0] + Math.cos(a) * r, cc[1] + Math.sin(a) * r]; }), k * 0.012, hi, 0.2, 0.1);
-  return out;
+// the print of something that was HELD: the bar runs across the palm and off its edge, the ring is big and cut by the other edge. The hand clips it.
+export function scar({ x = 540, y = 1000, k = 300, ang = 0, fresh = 0, ring = "R", skin = null, a = null, to = null, w = null, r = null } = {}) {
+  const c0 = Math.cos(ang * D2R), s0 = Math.sin(ang * D2R), sd = ring === "L" ? -1 : 1, A = a ?? [x - sd * c0 * k * 0.5, y - sd * s0 * k * 0.5], C = to ?? [x + sd * c0 * k * 0.6, y + sd * s0 * k * 0.6], W = (w ?? k * 0.13) / 2, R = r ?? k * 0.27, l = Math.hypot(C[0] - A[0], C[1] - A[1]) || 1, e = [(C[0] - A[0]) / l, (C[1] - A[1]) / l], L = (u, v) => [A[0] + e[0] * u - e[1] * v, A[1] + e[1] * u + e[0] * v], end = l - R + W * 0.7, sk = skin ?? E.scarL, f = clamp(fresh);
+  const dk = mix(mix(E.scar, E.burnD, 0.3), E.flameD, 0.4 * f), hal = mix(sk, E.scar, 0.42), md = mix(mix(sk, E.scarL, 0.55), E.emberL, 0.3 * f), hi = mix(mix(E.scarL, sk, 0.45), "#ffffff", 0.42), j = (i, q) => q * (rnd(i, 5) - 0.5);
+  // out = how far beyond (or inside) the iron's own edge; jg = how torn that edge is
+  const bar = (out, jg, sh = 0) => { const n = 13, U = [], D = []; for (let i = 0; i <= n; i++) { const u = lerp(-W, end + W * 0.4, i / n), z = 1 + 0.06 * Math.sin(i * 1.3); U.push(L(u, -(W * z + out) + sh + j(i * 2, jg))); D.push(L(u, W * z + out + sh + j(i * 2 + 31, jg))); } return path([...U, ...D.reverse()]); };
+  const rr = (q, jg, sh = 0, rev = 0) => { const n = 22, P = Array.from({ length: n }, (_, i) => { const an = TAU * i / n, z = q + j(i + 60 + rev * 30, jg); return [C[0] + Math.cos(an) * z - e[1] * sh, C[1] + Math.sin(an) * z + e[0] * sh]; }); return path(rev ? P.reverse() : P); };
+  const ann = (out, jg, sh = 0) => rr(R + out, jg, sh) + rr(R - 2 * W - out, jg, sh, 1), g = W * 0.42;
+  let o = fill(bar(g * 1.5, W * 0.5), hal, 0.5) + fill(ann(g * 1.4, W * 0.5), hal, 0.5) + fill(bar(0, W * 0.36), dk) + fill(ann(0, W * 0.36), dk) + fill(bar(-g, W * 0.34, W * 0.1), md) + fill(ann(-g, W * 0.32, W * 0.08), md);
+  // short puckers of skin over the dark edge, a few hard shines on the smooth middle
+  let pk = "", sh = ""; for (let i = 0; i < 4; i++) { const u = end * (0.16 + 0.19 * i + 0.1 * rnd(i, 11)), q = i % 2 ? 1 : -1, v = W * (0.75 + 0.25 * rnd(i, 2)); pk += tapeD([L(u, q * v), L(u + W * 0.12, q * (v + W * 0.55)), L(u + W * 0.42 * (rnd(i, 9) - 0.3), q * (v + W * 1.05))], W * 0.2, 0.8, 0.05); } for (let i = 0; i < 5; i++) { const an = TAU * (i + 0.6 * rnd(i, 3)) / 5, q = i % 3 ? 1 : -1, r0 = q > 0 ? R - W * 0.2 : R - 1.8 * W, p = (z, d) => [C[0] + Math.cos(an + d) * z, C[1] + Math.sin(an + d) * z]; pk += tapeD([p(r0, 0), p(r0 + q * W * 0.55, 0.03), p(r0 + q * W * 1.0, 0.02 + 0.1 * (rnd(i, 7) - 0.5))], W * 0.22, 0.8, 0.05); }
+  for (const [u0, u1, v] of [[0.06, 0.34, -0.2], [0.42, 0.6, -0.12], [0.66, 0.94, -0.24], [0.24, 0.44, 0.22]]) sh += tapeD([L(end * u0, W * v), L(end * (u0 + u1) / 2, W * (v - 0.08)), L(end * u1, W * v)], W * 0.2, 0.1, 0.1);
+  for (const [a0, a1] of [[2.7, 4.1], [4.5, 5.6], [0.3, 1.1]]) sh += tapeD(Array.from({ length: 5 }, (_, i) => { const q = lerp(a0, a1, i / 4); return [C[0] + Math.cos(q) * (R - W * 0.92), C[1] + Math.sin(q) * (R - W * 0.92)]; }), W * 0.2, 0.1, 0.1);
+  return o + fill(pk, dk, 0.75) + fill(sh, hi, 0.9);
 }
