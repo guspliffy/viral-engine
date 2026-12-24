@@ -11,6 +11,7 @@
 //     t, dead 1 | 0, turn, crank, u 0 full bench .. 1 the gap is there (default 0 dead, 1 alive), us: { teacher: .4 } own u per person, set: { ...CH.church("BENCH") options but mask },
 //     who: { grandma: { ... } }, all: {} the four, row: {} the plain rows,   lookAt: [x, y] everybody's eyes go to this point (the cloud of 21)
 //     mask: { m 0..1, shift: [x, y], zoom } | null      the KEYHOLE. It stands still while the push (z) moves the church behind it
+//     behind: svg between the plain rows and the last bench (the wisp of 21)
 //     axel: { front, hands } | svg,   on: svg lies on the plank (mitten),   over: (q) => svg before the post, light: (q) => svg on top (cloud), q = { R, S: { baker: sitter, .. } } }
 //   ringFrame(st) -> svg.   14, 25, 28B. st = { t, bell, ang 0..25 the ring turns, crack 0..1, set: {}, hand: "grip" | "slip" | null, frost 0..1, wet, u (slipOut), handO: { ...PP.gripRing / slipOut options }, mid: (q) => svg goes into the gap (behind the jamb), over: (q) => svg, q = { R, ring } }
 //   eyePatch(at, k, a)   the small green light on her face where the beam of the keyhole ends (at = person().at); never a ray at her eye
@@ -68,7 +69,7 @@ export function benchFrame(st = {}) {
   const t = st.t ?? 0, dead = st.dead ?? 1, turn = st.turn ?? 0, u = st.u ?? (dead ? 0 : 1), R = CH.church("BENCH", { t, bell: st.bell ?? 0, ...(st.set ?? {}), mask: 0 }), base = { view: "BENCH", dead, turn, crank: st.crank, t, ...(st.all ?? {}) }, S = {};
   for (const w of WHO) { const [x, y, k] = YP.seat("BENCH", YP.slide(w, st.us?.[w] ?? u), w), o = { x, y, k, ...base, seatY: V.BENCH.seatY, ...(st.who?.[w] ?? {}) }; if (st.lookAt && !o.look) o.look = YC.lookTo([x, y], st.lookAt); S[w] = YC.sitter(w, o); }
   const q = { R, S }, all = (f) => WHO.map((w) => S[w][f]).join(""), ax = st.axel ?? null, rows = { dead, turn, crank: st.crank, t, ...(st.lookAt ? { lookAt: st.lookAt } : {}), ...(st.row ?? {}) };
-  const pic = R.back + [3, 2, 1].map((i) => YC.row("BENCH", i, rows).svg).join("") + all("back") + R.mid + call(st.on, q) + all("front") + (typeof ax === "string" ? ax : ax?.front ?? ax?.svg ?? "") + all("hands") + (ax?.hands ?? "") + call(st.over, q) + R.front + R.light + call(st.light, q);
+  const pic = R.back + [3, 2, 1].map((i) => YC.row("BENCH", i, rows).svg).join("") + call(st.behind, q) + all("back") + R.mid + call(st.on, q) + all("front") + (typeof ax === "string" ? ax : ax?.front ?? ax?.svg ?? "") + all("hands") + (ax?.hands ?? "") + call(st.over, q) + R.front + R.light + call(st.light, q);
   return push(st, pic) + (st.mask ? CH.keymask(st.mask.m ?? 1, st.mask.shift ?? 0, st.mask.zoom ?? 1) : "");
 }
 export function ringFrame(st = {}) {
@@ -219,7 +220,7 @@ S[12] = (s, x) => {
 // ---------------------------------------------------------------- 13, 15: through the keyhole
 S[13] = (s, x) => {
   const bk = W(x, "L10", "backs,"), sm = W(x, "L10", "small."), open = go(s, 0.04, 0.42, 0.03), z = tk(s, [[bk - 0.1, 1.62], [bk + 0.75, 1.2], [sm - 0.35, 1.2], [sm + 0.35, 1.72]]), f = tk(s, [[bk - 0.1, [905, 985]], [bk + 0.75, [455, 940]], [sm - 0.35, [470, 940]], [sm + 0.35, [900, 985]]]), br = [3 * Math.sin(s * 2.1), 5 * Math.sin(s * 2.7)];
-  return benchFrame({ t: s, turn: 0, bell: x.bell, ...cam(z, f, [540, 860]), mask: { m: 1, zoom: Math.max(0.02, open) * lerp(1.1, 1.16, s / x.d), shift: [br[0] + tk(s, [[bk - 0.1, 26], [bk + 0.75, -26], [sm - 0.35, -26], [sm + 0.35, 18]]), br[1]] } });
+  return benchFrame({ t: s, turn: 0, bell: x.bell, ...cam(z, f, [540, 860]), mask: { m: 1, zoom: lerp(0.1, 1, open) * lerp(1.1, 1.16, s / x.d), shift: [br[0] + tk(s, [[bk - 0.1, 26], [bk + 0.75, -26], [sm - 0.35, -26], [sm + 0.35, 18]]), br[1]] } });
 };
 S[15] = (s, x) => {
   const b = x.bells[0] - x.t0, u = lin(s, b, b + CRANK), p = seg(s, b + CRANK + 0.1, x.d + 0.4), j = jolt(s, b, 0.25, 5);

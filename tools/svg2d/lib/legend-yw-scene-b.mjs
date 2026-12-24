@@ -70,7 +70,7 @@ S[22] = (t, s, x) => {
 // ================================================================ 25: THE MITTEN IS PULLED IN
 S[25] = (t, s, x) => {
   const ang = 25 * go(s, 0.2, 0.42, 0.12) * (1 - 0.3 * seg(s, 1.25, 1.42)), crack = seg(s, 0.5, 0.72) * (1 - seg(s, 1.32, 1.4)), pull = 0.16 * seg(s, 0.7, 0.82) + 0.34 * seg(s, 0.86, 1.05) + 0.5 * lin(s, 1.05, 1.28) ** 1.5;
-  return ringFrame({ t, ang, crack, z: 1 + 0.04 * ease(x.u), at: [700, 1100], set: { shake: kick(s, 1.38, 0.3) + 0.4 * kick(s, 0.2, 0.25) }, mid: (q) => { const [rx, ry] = q.R.at.ring, F = PP.mitten({ x: 0, y: 0, k: 359, state: "hang", ang: -62, lt: -1, wet: 1, frost: 1, t }).svg, a = lerp(ang * 0.7, 74, seg(pull, 0, 0.55)), p = [lerp(rx - 77, 1190, pull), lerp(ry + 190, 1090, seg(pull, 0, 0.6))]; return (s > 0.7 ? PP.redThreads({ ring: q.R.at.ring, t, at: 112 + ang }) : "") + `<g transform="translate(${f1(p[0])} ${f1(p[1])}) rotate(${f1(a)}) scale(1 ${f1(100 - 24 * seg(pull, 0.3, 0.7)) / 100})">${F}</g>`; } });
+  return ringFrame({ t, ang, crack, z: 1 + 0.04 * ease(x.u), at: [700, 1100], set: { shake: kick(s, 1.38, 0.3) + 0.4 * kick(s, 0.2, 0.25) }, mid: (q) => { const [rx, ry] = q.R.at.ring, F = PP.mitten({ x: 0, y: 0, k: 359, state: "hang", ang: -62, lt: -1, wet: 1, frost: 1, t }).svg, a = lerp(ang * 0.7, 74, seg(pull, 0, 0.55)), p = [lerp(rx - 77, 1190, pull), lerp(ry + 190, 1090, seg(pull, 0, 0.6))]; return (s > 0.7 ? PP.redThreads({ ring: q.R.at.ring, t, at: 112 + ang, wind: 0.5 * bump(s, 0.7, 1.4), grow: seg(s, 0.72, 1.15) }) : "") + `<g transform="translate(${f1(p[0])} ${f1(p[1])}) rotate(${f1(a)}) scale(1 ${f1(100 - 24 * seg(pull, 0.3, 0.7)) / 100})">${F}</g>`; } });
 };
 // ================================================================ 26: MORNING. He is well
 S[26] = (t, s, x) => {
@@ -104,12 +104,12 @@ S[19] = (t, s, x) => {
   return doorFrame({ t, z: 1.1 + 0.07 * q, at: [500, 940], patch: 1 - g, elin: { yaw: 80, headYaw: lerp(82, 78, g), hold: 1, expr: ex(a, e), look: [0.6, 0], blink: 0, shrug: 0.7 * (1 - g), roll: -3 * g, pitch: -4 * g, frostR: 0.8, light: { from: V.DOOR.keyhole, col: mix(E.greenL, E.goldL, g), a: 0.3 + 0.35 * g } } });
 };
 // ================================================================ 21: THE CLOUD OVER THE BENCHES, every eye follows it
-const CLOUD = [[262, 1500], [296, 1180], [318, 860], [420, 590], [590, 505], [742, 560]];
+// it comes in over the baker's crown, in front of the row before them, and never touches a face of the last bench
+const CLOUD = [[-120, 742], [60, 668], [240, 622], [420, 640], [580, 676], [735, 690]];
 S[21] = (t, s, x) => {
-  const u = clamp((s + 0.12) / 1.38) ** 0.82, pos = along(CLOUD, u), door = s > 1.52, k = lerp(150, 92, u);
-  return benchFrame({ t, dead: 1, turn: 1, ...(door ? {} : { lookAt: pos }), z: 1.05 + 0.04 * ease(x.u), at: [480, 900], light: PP.sighCloud({ u, t, k, path: CLOUD, a: 1 - 0.95 * seg(s, 0.95, 1.36) }) });
+  const u = clamp((s + 0.3) / 1.62) ** 0.85, pos = PP.sighPos(CLOUD, u), door = s > 1.52, k = lerp(108, 88, u);
+  return benchFrame({ t, dead: 1, turn: 1, ...(door ? {} : { lookAt: pos }), z: 1.05 + 0.04 * ease(x.u), at: [480, 900], behind: PP.sighCloud({ u, t, k, path: CLOUD, a: 1 - 0.97 * seg(s, 0.95, 1.4) }) });
 };
-const along = (P, u) => { const L = P.slice(1).map((p, i) => Math.hypot(p[0] - P[i][0], p[1] - P[i][1])), T = L.reduce((a, b) => a + b, 0); let d = clamp(u) * T; for (let i = 0; i < L.length; i++) { if (d <= L[i] || i === L.length - 1) return mixV(P[i], P[i + 1], clamp(d / L[i])); d -= L[i]; } return P.at(-1); };
 // ================================================================ 23: THEY MOVE OVER. Wood, wood, wood
 S[23] = (t, s, x) => {
   const K = { baker: 0.5, teacher: 1.0, grandma: 1.6, ringer: 1.64 }, us = {}, w = {}; let j = 0; for (const [n, a] of Object.entries(K)) { us[n] = go(s, a, a + 0.2, 0.07); w[n] = { slide: (n === "baker" || n === "teacher" ? 1 : -1) * bump(s, a - 0.02, a + 0.27) }; if (n !== "ringer") j += kick(s, a + 0.17, 0.22) * Math.sin((s - a) * 70); }
