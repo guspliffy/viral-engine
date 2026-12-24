@@ -58,20 +58,23 @@ PIC["9A"] = PIC[7];
 // ================================================================ 9B + 10: he bends down over her; the kelp parts; ALL open
 //  tau = seconds since all shells open (< 0 in 9B)
 STATE["9B"] = (t, x) => {
-  const T9 = x.T[9], T10 = x.T[10], tau = t - T10 - 0.15, b0 = x.shot === 9 ? x.f0 : null, no = x.word("L07", "no") ?? T10 - 1.6, end = x.voEnd("L07") ?? T10 - 0.8; void T9;
+  const T10 = x.T[10], tau = t - T10 - 0.15, b0 = x.shot === 9 ? x.f0 : null, no = x.word("L07", "no") ?? T10 - 1.6, end = x.voEnd("L07") ?? T10 - 0.8;
   const s = b0 === null ? 9 : t - b0;   // seconds since the cut to the face
-  return { t, tau, bend: keys([[0, 0.3], [0.95, 0.94], [1.35, 1]], s), part: soft(no - 0.35, no + 0.5, t), twitch: tau < 0 ? soft(end + 0.16, end + 0.24, t) * (1 - 0.55 * soft(end + 0.3, end + 0.45, t)) : 0, open: clamp(tau / 0.2), near: soft(0, 1.6, tau), stare: soft(0.62, 0.74, tau), night: x.shot === 9 };
+  return { t, tau, s, bend: keys([[0, 0.3], [0.95, 0.94], [1.35, 1]], s), part: soft(no - 0.35, no + 0.5, t), claw: keys([[0.7, 0], [1.9, 0.62], [2.8, 0.8]], s) + 0.2 * out3(tau / 0.16) + 0.12 * soft(0.5, 1.5, tau), twitch: tau < 0 ? soft(end + 0.16, end + 0.24, t) * (1 - 0.55 * soft(end + 0.3, end + 0.45, t)) : 0, open: clamp(tau / 0.17),
+    near: keys([[0.02, 0], [0.24, 0.8, out3], [1.55, 1]], tau), creep: soft(1.2, 3, s), stare: soft(0.42, 0.52, tau) };
 };
 const H9 = { v: {} }, hold9 = () => mk("h9", () => N.holdBowl({ a: liv(), lift: () => H9.v.lift, look: () => H9.v.look, bowl: bowlArt(), face: () => H9.v.face }));
 PIC["9B"] = (q) => {
-  const { t, tau, bend, part, twitch, open, near, stare } = q, on = clamp(open * 1.2), J = jolt(tau, 26);
-  const cam = DP.cam("FACE"), S = SH.boat(cam, t, { wetFloor: 1, glow: on, drip: 0.4, barrel: false });
-  const V0 = { lift: 0.55 - 0.2 * soft(0.05, 0.3, tau), look: lerp(0.55, 1, soft(0.3, 1, bend)) , face: { expr: { from: "awe", to: "fright", u: soft(0.03, 0.16, tau) }, sea: on * 0.8, seaFrom: 1, look: [0.5, -0.7] } };
-  H9.v = { lift: 0.55, look: 1, face: V0.face }; const c9 = camOf(hold9(), 0, [255, 1330, 235], 104); H9.v = V0; const V = P.putAt(hold9().at(tau), { cam: c9 }), m = 235 / 0.21, eye = V.heads?.[0], look = [330, 1290]; void eye;
-  const k = lerp(740, 830, near), fy = 690 + 34 * near + 5 * Math.sin(t * 1.1), wild = (i, a) => [540 + 900 * Math.sin(i * 2.4 + 1), 700 + 900 * Math.cos(i * 1.7)][a]; void wild;
-  const d = B.draug("turnBend", { x: 720, y: 1780, m: 610, u: bend, face: [610, fy], k, part, open: open ? open : 0, twitch, look: [lerp(900, look[0], stare), lerp(300, look[1], stare)], t, glow: 0.12 + 0.3 * on });
-  const col = mix("#ffffff", E.sea, on);
-  return g(`translate(${f1(J[0] - 22)} ${f1(J[1] - 38)}) scale(1.04)`, S.back + d.back + V.svg + d.front + d.hands + steamAt(V.at.steam, m, t, { h: 0.5, col }) + S.mid + S.front + S.light + scr(d.light));
+  const { t, tau, bend, part, claw, twitch, open, near, stare, creep } = q, on = clamp(open * 1.2), J = jolt(tau, 30), hit = soft(0.04, 0.16, tau);
+  const cam = DP.cam("FACE", { zoom: 1 + 0.03 * creep }), S = SH.boat(cam, t, { wetFloor: 1, glow: 0.4 * on, drip: 0.4, barrel: false });
+  // she shrinks away from it: sinks and leans back, the bowl comes down
+  const face = { expr: { from: "awe", to: "fright", u: hit }, sea: on, seaFrom: 1, look: [0.5, -0.7] };
+  H9.v = { lift: 0.55, look: 1, face }; const c9 = camOf(hold9(), 0, [262, 1345, 235], 96), c10 = { ...c9 }; H9.v = { lift: 0.55 - 0.25 * soft(0.05, 0.3, tau), look: lerp(0.55, 1, soft(0.3, 1, bend)), face };
+  const V = P.putAt(hold9().at(tau), { cam: c10 }), m = 235 / 0.21, eye = [345, 1330], k = lerp(770 + 40 * creep, 1010, near), fx = lerp(612, 640, near), fy = lerp(700 + 14 * creep, 742, near) + 5 * Math.sin(t * 1.1);
+  const tip = [lerp(-190, 128, claw), lerp(980, 1205, claw) + 4 * Math.sin(t * 2.3)];
+  const d = B.draug("turnBend", { x: 720, y: 1780, m: 610, u: bend, face: [fx, fy], k, part, open: open || 0, twitch, hand: claw > 0.01 ? tip : undefined, handU: clamp(claw * 3), look: [lerp(900, eye[0], stare), lerp(300, eye[1], stare)], t, glow: 0.1 + 0.2 * on });
+  const col = mix("#ffffff", E.sea, on), sh = `translate(${f1(J[0] + 18 * hit)} ${f1(J[1] + 10 * hit)})`;
+  return g(`translate(${f1(J[0] - 22)} ${f1(J[1] - 38)}) scale(1.04)`, S.back + S.light + d.back + d.front + d.hands + g(sh, V.svg + steamAt(V.at.steam, m, t, { h: 0.5, col })) + S.mid + S.front + scr(d.light));
 };
 STATE[10] = STATE["9B"]; PIC[10] = PIC["9B"];
 // ================================================================ 11A: the hand closes round mitten and bowl, almost kindly
