@@ -145,7 +145,7 @@ const drop = (x, y, r, ang = 0) => `<g transform="translate(${r1(x)} ${r1(y)}) r
 // ---------------------------------------------------------------- framings
 // his face, hers beside it, the blade under it:  EAR views ROUND, FACE, STILL
 function beside(view, st) {
-  const { t, wind = 1 } = st, s = LF.field(view, { t: st.tw ?? t, wind }), l = LD.ear({ view, t: st.tw ?? t, calm: wind, near: st.near, shine: st.shine, lookAt: st.herAt ?? eye(view), mouth: st.her }), a = at(view, "boy"), b = LK.person("boy", { ...a, y: a.y - l.at.lift, legs: false, t, dust: 0.7, ...st.boy });
+  const { t, wind = 1 } = st, s = LF.field(view, { t: st.tw ?? t, wind }), l = LD.ear({ view, ...(view === "FACE" ? { grip: [-190, 1190] } : view === "STILL" ? { grip: [64, 1118] } : {}), t: st.tw ?? t, calm: wind, near: st.near, shine: st.shine, lookAt: st.herAt ?? eye(view), mouth: st.her }), a = at(view, "boy"), b = LK.person("boy", { ...a, y: a.y - l.at.lift, legs: false, t, dust: 0.7, ...st.boy });
   return push(st.z ?? 1, st.at ?? [540, 960], stack(s, l, b) + (st.over ? st.over(l, b) : ""), st.dx ?? 0, st.dy ?? 0);
 }
 // her face from above, upside down (25)
@@ -172,7 +172,7 @@ function laneShot(st) {
   return push(st.z ?? 1, st.at ?? [540, 960], s.back + s.mid + PR.dot({ x: 602, y: 760 + 3.86 * st.k, w: st.k * 1.1, h: st.k * 0.18 }) + p.svg + (st.over ? st.over(f) : "") + s.front + l.back + l.front + l.top, st.dx ?? 0, st.dy ?? 0);
 }
 function tearShot(st) {
-  const { t } = st, s = LF.lane("TEAR", { t }), BX = 806, BY = 1076, l = LD.down({ view: "TEAR", t, x: 268, y: 712, k: 440, near: 0.95, lookAt: st.herAt, mouth: st.her, neckAt: [BX, 1396], handle: [170, 1350] }), q = LK.person("little", { x: 506, y: 1056, k: 88, t, pose: "carryJug", step: 0, expr: "beam", tuck: 0.7 });
+  const { t } = st, s = LF.lane("TEAR", { t }), BX = 806, BY = 1076, l = LD.down({ view: "TEAR", t, x: 268, y: 712, k: 440, near: 0.95, lookAt: st.herAt, mouth: st.her, neckAt: [BX, 1396], handle: [170, 1350] }), q = LK.person("little", { x: 506, y: 1056, k: 88, t, pose: "carryJug", step: 0.25, expr: "beam", tuck: 0.7 });
   const b = LK.person("boy", { x: BX, y: BY - l.at.lift, k: 520, legs: false, t, yaw: -6, headYaw: -10, expr: "say", tear: st.tear, tearSide: "L", dust: 0.7, soil: 1, snap1: 1, snap2: 1, lids: st.lids, talk: st.talk, look: st.look, blink: 0 });
   const D = st.run; let dr = ""; if (D > 0) { const e = l.at.edge(0.46), a = [e[0] - 60, b.at.chin[1] - 60], [x, y] = D < 0.3 ? [a[0], lerp(a[1], e[1], ease(D / 0.3))] : [a[0] + 6 * Math.sin(D * 9), e[1] + 96 * ease((D - 0.3) / 0.7)]; dr = (D > 0.3 ? line(sg([a[0], e[1] + 6], [x, y - 10]), E.tearL, 9, 0.75) : "") + drop(x, y, 15); }
   return push(st.z ?? 1, st.at ?? [540, 1000], s.back + s.mid + PR.dot({ x: 506, y: 1322, w: 90, h: 14 }) + q.svg + l.back + b.front + l.front + b.hands + l.top + dr);
@@ -221,11 +221,11 @@ const SHOT = {
     return beside("STILL", { t, tw: x.f0, wind: 0, near: 0.95, her: { shape: "wait", open: 0.5 }, boy: { idle: 0, yaw: 6, headYaw: 6, expr: { from: "nothing", to: "hope", u: seg(x.f, 0.3, 0.95) }, talk: 0, tear: 1, snap1: 1, blink: 0, look: tk(x.f, [[0, [0.9, -0.1]], [0.12, [0.9, -0.1]], [0.26, [-0.1, 0.9]], [0.5, [-0.1, 0.9]], [0.66, [0.9, -0.25]], [0.85, [0.9, -0.25]], [1.02, [0, -0.1]]]) } });
   },
   22: (t, x) => {   // he drops straight down out of the sickle, dives under it to the right, comes up on his knees
-    const f = x.s, G = 1880, fall = clamp(f / 0.24) ** 2, dive = seg(f, 0.02, 0.24) * (1 - seg(f, 0.3, 0.62)), X = tk(f, [[0, 330], [0.2, 360], [0.5, 590], [0.62, 580]]), up = go(f, 0.44, 0.8, 0.05), L = 1 - lin(t, x.voEnd("L22") - 0.1, x.voEnd("L22") + 1), sh = seg(f, 0.45, 0.7) * L, lk = f > 0.24 ? 9 * Math.exp(-(f - 0.24) * 9) * Math.sin((f - 0.24) * 55) : 0;
+    const f = x.s, G = 1880, fall = clamp(f / 0.3) ** 1.7, dive = seg(f, 0, 0.29) * (1 - seg(f, 0.33, 0.64)), X = tk(f, [[0, 345], [0.22, 372], [0.54, 590], [0.66, 580]]), up = go(f, 0.44, 0.8, 0.05), L = 1 - lin(t, x.voEnd("L22") - 0.1, x.voEnd("L22") + 1), sh = seg(f, 0.45, 0.7) * L, lk = f > 0.3 ? 9 * Math.exp(-(f - 0.3) * 9) * Math.sin((f - 0.3) * 55) : 0;
     const s = LF.field("FREE", { t, wind: 1 }), l = LD.edge({ t: 0, calm: 0 }), o = { x: X, y: 950, k: 262, t, pose: "kneel", sit: lerp(0.5, 1, dive), armsUp: clamp(up), bow: 58 * dive, lean: 16 * dive + 2 * Math.sin(t * 5) * sh, roll: 14 * dive + 3 * Math.sin(t * 4.3) * sh, expr: ex(f, [[0, "nothing"], [0.3, "hope", 0.2], [0.55, "joy", 0.25]]), talk: Math.max(x.talk("L22", t), f > 1.7 ? 0.45 * sh * (0.5 + 0.5 * Math.sin(t * 21)) : 0), pitch: lerp(12, -12, seg(f, 0.36, 0.72)), tear: 0.9, dust: 0.7, soil: seg(f, 0.2, 0.7), snap1: 1, shake: sh * 0.8, blink: 0 };
-    const p0 = LK.person("boy", o).at, y = o.y + G - Math.max(p0.kneeL[1], p0.kneeR[1]) - 330 * (1 - fall) - (f > 0.24 ? 0 : 0); LK.resetIds(); const p = LK.person("boy", { ...o, y });
+    const p0 = unlogged(() => LK.person("boy", o).at), y = o.y + G - Math.max(p0.kneeL[1], p0.kneeR[1]) - 330 * (1 - fall); LK.resetIds(); const p = LK.person("boy", { ...o, y });
     const c = (q, t0, sd) => crumbs(q[0], q[1] - 20, f - t0, 13, sd, 380);
-    return push(1.0 + 0.03 * ease(x.u), [560, 1000], s.back + s.mid + PR.dot({ x: X, y: 1852, w: lerp(240, 560, fall), h: 60 }) + l.back + l.front + l.top + puff(X, 1870, 900, (f - 0.22) / 0.75, 0.8, 13, 3) + p.front + p.hands + c(p.at.handL, 0.6, 3) + c(p.at.handR, 0.64, 60) + c(p.at.handL, 1.35, 90) + s.front + s.light, 0, lk);
+    return push(1.0 + 0.03 * ease(x.u), [560, 1000], s.back + s.mid + PR.dot({ x: X, y: 1852, w: lerp(240, 560, fall), h: 60 }) + l.back + l.front + l.top + puff(X, 1870, 900, (f - 0.28) / 0.75, 0.8, 13, 3) + p.front + p.hands + c(p.at.handL, 0.6, 3) + c(p.at.handR, 0.64, 60) + c(p.at.handL, 1.35, 90) + s.front + s.light, 0, lk);
   },
   23: (t, x) => {
     const e = x.ev.laughEnd23, L = 1 - lin(t, e - 0.25, e), u = 0.75 * seg(x.s, 0.12, 0.95), q = 11 * L * Math.sin(t * 2 * Math.PI * 5.2);
@@ -243,7 +243,7 @@ const SHOT = {
     const q = t - x.ev.shake25; return above({ t, come: 1, near: lerp(0.8, 0.85, silence(t, x, "L26", x.f0, x.f1)), shake: q > 0 ? -Math.sin((q / 0.65) * 2 * Math.PI) * (1 - 0.75 * lin(q, 0, 1.3)) : 0, her: sayOr(x.talk("L26", t), t, rest), boy: { ...base, headYaw: -18, expr: "empty", talk: 0, look: [-0.95, -0.25], blink: 0 } });
   },
   26: (t, x) => {
-    const cyc = 1.25, ph = x.s * cyc, k = 1900 / (12.3 - 1.75 * x.s), w = x.at("L27") + 1.75;   // he really walks: the lane passes under him at the speed of his steps
+    const cyc = 1.25, ph = 0.25 + x.s * cyc, k = 1900 / (12.3 - 1.75 * x.s), w = x.at("L27") + 1.75;   // he really walks: the lane passes under him at the speed of his steps
     const j = pulseAt(t, x.f0 + 0.55, 0.5) + (x.framing === "B" ? pulseAt(t, x.f0 + 1.35, 0.45) * 0.7 : 0), base = { step: ph, expr: "careful", pitch: 20, look: LOOKJ, lids: 0.2, blink: 0 };
     if (x.framing === "A") return laneShot({ t, k, z: 1.02 + 0.05 * x.f, at: [600, 960], little: { ...base, slop: 0.35 } });
     void w; const K = laneAt(k); return laneShot({ t, k, z: 1.95, at: [600, K.y + 0.95 * k], dx: -40, dy: 960 - (K.y + 0.95 * k), little: { ...base, pitch: 20 + 6 * j, roll: 5 * Math.sin(x.f * 4) * j, slop: clamp(0.3 + 0.8 * j), hug: 1 - 0.1 * j }, over: (a) => (j > 0 ? splash(a.jug[0], a.jug[1] - 0.44 * k, t - x.f0 - 0.55, k) + splash(a.jug[0], a.jug[1] - 0.44 * k, t - x.f0 - 1.35, k, 40) : "") });
@@ -266,6 +266,8 @@ const SHOT = {
   30: (t, x) => { const e = x.ev.shadow30, u = seg(t, e[0], e[1]), h = seg(x.s, 0, 0.42); return last({ t, out: go(x.s, 0.05, 0.5), k: lerp(240, 252, h), feet: lerp(1412, 1420, h), base: lerp(2370, 1372, u), look: [0, lerp(0, -0.42, seg(t, e[1] - 0.25, e[1] + 0.12))], blink: 0 }); },
 };
 const invEase = (v) => { let a = 0, b = 1; for (let i = 0; i < 22; i++) { const m = (a + b) / 2; if (ease(m) < v) a = m; else b = m; } return (a + b) / 2; };   // LD.down eases come itself: this undoes it
+// a figure drawn only to be measured leaves no trace in the limb checkers' logs
+const unlogged = (fn) => { const G = globalThis, L = Object.keys(G).filter((q) => /^__\w*LOG$/.test(q) && Array.isArray(G[q])).map((q) => [G[q], G[q].length]), r = fn(); for (const [a, n] of L) a.length = n; return r; };
 const pulseAt = (t, a, d) => (t < a || t > a + d ? 0 : Math.sin(Math.PI * ((t - a) / d) ** 0.6));
 function splash(x, y, q, k, sd = 1) { if (q <= 0 || q > 0.62) return ""; let s = ""; for (let i = 0; i < 7; i++) { const a = lerp(-2.5, -0.64, i / 6), v = k * (1.4 + 1.3 * hash(sd + i * 3)), X = x + Math.cos(a) * v * q * 1.1, Y = y + Math.sin(a) * v * q + 5.2 * k * q * q, r = k * (0.022 + 0.03 * hash(sd + i * 7)); s += drop(X, Y, r, Math.cos(a) * 40); } return s; }
 export const HAS = [17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30];
