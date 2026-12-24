@@ -73,8 +73,8 @@ export function nestF({ t, s, tight, down, gust = 0, u = 0 }) {
 // ================================================================ 2  HUG
 const glint = (x, y, r, a) => (a < 0.02 ? "" : op(a, `<path d="M${R1(x)} ${R1(y - r)}Q${R1(x + r * 0.1)} ${R1(y - r * 0.1)} ${R1(x + r * 0.62)} ${R1(y)}Q${R1(x + r * 0.1)} ${R1(y + r * 0.1)} ${R1(x)} ${R1(y + r)}Q${R1(x - r * 0.1)} ${R1(y + r * 0.1)} ${R1(x - r * 0.62)} ${R1(y)}Q${R1(x - r * 0.1)} ${R1(y - r * 0.1)} ${R1(x)} ${R1(y - r)}Z" fill="${E.white}"/>`));
 export function hugF({ t, s, lay, u, hug }) {
-  const H = V.HUG.heads, m = make("hug", () => EMV.sitHug({ a: girlN, yaw: 80, start: "up", up: 0.01, hug: -0.3, r: 0.62, dy: -0.12, dz: 0.3, head: (q) => ({ nod: 2 + 6 * soft(0.4, 0.9, q), tilt: -3, yaw: -12 }), face: { expr: "hugHappy", blink: 0 }, rim: AMB(1, 0.9) })), cam = make("hugC", () => { const h = { ...H.girl, yaw: 0 }; return aimCam(m, 1.4, h, { tilt: 0.06, fixed: true }); });
-  const h = HA.hall("HUG", t), ld = K.stopDead(lay), f = m.at(s), p = K.snout(t, { lay: ld, x: H.snake.x - 58 * soft(-0.2, 0.4, s), y: H.snake.y + 26 + 64 * ld });
+  X.lay = () => 0; const H = V.HUG.heads, m = make("hug", () => EMV.sitHug({ a: girlN, yaw: 80, start: "up", up: 0.01, hug: -0.3, r: 0.62, dy: (q) => -0.12 - 0.2 * X.lay(q), dz: 0.3, head: (q) => ({ nod: 2 + 6 * soft(0.4, 0.9, q) + 9 * X.lay(q), tilt: -3, yaw: -20 }), face: { expr: "hugHappy", blink: 0 }, rim: AMB(1, 0.9) })), cam = make("hugC", () => { const h = { ...H.girl, yaw: 0 }; return aimCam(m, 1.4, h, { tilt: 0.06, fixed: true }); });
+  X.lay = lay; const h = HA.hall("HUG", t), ld = lay(s), f = m.at(s), p = K.snout(t, { lay: ld, x: H.snake.x - 58 * soft(-0.2, 0.4, s), y: H.snake.y + 26 + 112 * ld });
   const c1 = K.body({ pts: [[-180, 1020], [120, 1130], [560, 1290], [900, 1270], [1270, 1100]], k: 150, w: [2.4, 2.7, 2.5], belly: 120, t, seed: 9, flow: 0.1 * t, dim: 0.2, rim: AMB(-1, 0.9) }), c2 = K.body({ pts: [[-180, 1790], [180, 1860], [620, 1840], [1270, 1590]], k: 200, w: [2.6, 2.8], belly: 236, t, seed: 12, flow: 0.1 * t, rim: AMB(-1, 0.9) });
   const hx = headPx(f.people[0], cam), shine = hug;
   const [under, over] = warmly(0.5, () => { const g = figs(f, cam); return [g.under, g.over]; });
@@ -82,7 +82,7 @@ export function hugF({ t, s, lay, u, hug }) {
 }
 // her yellow blanket over her knees; his chin sinks into it
 function lapBlanket(t, s, lay) {
-  const b = 3 * Math.sin(t * 2), top = [[-60, 1440], [60, 1412 + b], [190, 1398 + b], [320, 1372 + 26 * lay], [430, 1360 + 40 * lay], [550, 1386 + 30 * lay], [660, 1400 + 14 * lay], [770, 1368 + 8 * lay], [860, 1392], [960, 1480], [1020, 1640]], w = 7;
+  const b = 3 * Math.sin(t * 2), top = [[-60, 1440], [60, 1412 + b], [190, 1398 + b], [320, 1350 + 30 * lay], [430, 1330 + 58 * lay], [550, 1352 + 40 * lay], [660, 1376 + 6 * lay], [770, 1352 - 6 * lay], [860, 1392], [960, 1480], [1020, 1640]], w = 7;
   return warmly(0.5, () => sheetArt(top, 1960, w, 3));
 }
 
@@ -173,7 +173,7 @@ export function draw(shot, t, x) {
   X = x; resetBase(); const s = t - x.t0, u = x.u, D = x.t1 - x.t0, L = x.LINE;
   switch (shot) {
     case "1": return nestF({ t, s, u, tight: u * u * (3 - 2 * u) * 0.6 + u * 0.4, down: 0.25 + 0.75 * clamp(s / 1.25), gust: soft(1.3, 1.6, s) * (1 - soft(1.8, 2.4, s)) });
-    case "2": { const f = x.word("L02", 4); return hugF({ t, s, u, hug: soft(f, f + 0.16, t) * (1 - soft(f + 0.3, f + 0.7, t)), lay: clamp((t - L.L02.voEnd) / Math.min(0.5, Math.max(0.3, x.t1 - L.L02.voEnd - 0.1))) }); }
+    case "2": { const f = x.word("L02", 4); return hugF({ t, s, u, hug: soft(f, f + 0.16, t) * (1 - soft(f + 0.3, f + 0.7, t)), lay: (q) => K.stopDead(clamp((q + x.t0 - L.L02.voEnd) / Math.min(0.5, Math.max(0.3, x.t1 - L.L02.voEnd - 0.1)))) }); }
     case "3": { const e = x.word("L03", 7), near = clamp((t - e + 0.05) / Math.max(1.2, L.L03.voEnd + 0.2 - e)), h = x.word("L03", 8), hu = soft(h, h + 0.7, t); return eyeF({ t, u, mirror: mirrorHall(t, t - e + 0.2, near), hand: hu > 0.001 ? flatHand({ x: lerp(-420, 210, hu), y: lerp(1560, 1400, hu), k: 560, ang: -28, who: "egle", t, sash: false, press: soft(h + 0.6, h + 0.9, t) }).svg : "" }); }
     case "4": return roofF({ t, s, u, keelX: (q) => lerp(1420, -300, clamp(q / D)), up: clamp((s - 0.7) / 1.3), lookUp: (q) => soft(0.25, 0.75, q), duck: (q) => soft(0.9, 1.3, q) * (1 - 0.6 * soft(D - 0.8, D, q)) });
     case "5": { const v = L.L05.voEnd - x.t0; return ordersF({ t, s, u, speak: says("L05", t), lips: v - 0.35, his: v + 0.35, dip: K.stopDead((s - v - 0.2) / 0.5) }); }
