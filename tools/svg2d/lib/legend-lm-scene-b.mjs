@@ -85,7 +85,7 @@ function heldShirt(a, b, k, t) {
 function mirrorBlade(st) {
   const { t, shine = 0.5, look, headYaw = 0, z = 1, shake = 0.35, tear = 1 } = st, F = { ...FARM, y: FARM.y + 3 * Math.sin(t * 2.3) }, k = F.k, gl = 0.5 * k, fy = F.y + 1.28 * k;
   const fist = (e) => ({ at: [F.x + e * gl, fy + 2 * Math.sin(t * 7 + e)], pose: "grip", aim: [-e * 0.25, -0.95, 0], palm: "us", z: 0.8, swing: 14 });
-  const own = [M.sleeve, M.sleeveS]; M.sleeve = mix(M.sleeve, M.earthD, 0.26); M.sleeveS = mix(M.sleeveS, M.earthD, 0.34); const f = LK.person("farmer", { ...F, t, yaw: 4, headYaw, pitch: 3, expr: "cry", tear, eyeFigure: true, legs: false, look, shake, blink: st.blink, hands: { L: fist(-1), R: fist(1) } }); [M.sleeve, M.sleeveS] = own;
+  const own = [M.sleeve, M.sleeveS]; M.sleeve = mix(M.sleeve, M.earthD, 0.26); M.sleeveS = mix(M.sleeveS, M.earthD, 0.34); const f = LK.person("farmer", { ...F, t, yaw: 4, headYaw, pitch: 3, expr: { name: "cry", open: st.wide ?? 1.12, low: 0 }, tear, eyeFigure: 1.42, legs: false, look, shake, blink: st.blink, hands: { L: fist(-1), R: fist(1) } }); [M.sleeve, M.sleeveS] = own;
   const man = bend(f.front + heldShirt(f.at.handL, f.at.handR, k * 1.16, t) + f.hands, curved), eyes = [f.at.eyeL, f.at.eyeR].map((p) => curved(...p)), id = uid("man");
   // the plate
   const eN = 90, E1 = Array.from({ length: eN + 1 }, (_, i) => { const u = i / eN, p = onCurve(EDGE, u), q = onCurve(EDGE, u + 0.01), l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; let d = 0; for (const [c, h] of NICKS) d = Math.max(d, h * Math.max(0, 1 - Math.abs(u - c) / 0.013)); return [p[0] + ((q[1] - p[1]) / l) * d * -1, p[1] + ((q[0] - p[0]) / l) * d]; });
@@ -199,7 +199,7 @@ const SHOT = {
       return beside("ROUND", { t, near: 0.6, shine: u, z: lerp(1.14, 1.24, x.f / 1.07) * (1 + 0.7 * ease(lin(t, x.f1 - 0.3, x.f1)) ** 2), at: [470, 1230], dy: -70, her: sayOr(x.talk("L17", t), t, wait(t, 0.4)), boy: { yaw: 14, headYaw: 26, expr: ex(t, [[x.t0, "idea"], [x.at("L17") + 0.3, "unsure", 0.35]]), look: tk(t, [[x.at("L17"), [0.7, -0.3]], [x.at("L17") + 0.45, [0.1, 0.75]]]) },
         over: (l) => { if (u <= 0) return ""; const e = l.at.edge(gu); return star(e[0], e[1], 70 + 150 * Math.sin(Math.PI * clamp(u * 1.1)), 0.95) + (fl > 0 ? fill(P([[e[0] - 700 * fl - 60, 2100], [e[0] + 700 * fl - 60, 2100], [e[0] + 700 * fl + 420, -200], [e[0] - 700 * fl + 420, -200]]), E.white, 0.55 + 0.4 * fl) + `<rect x="-200" y="-200" width="1500" height="2400" fill="${E.goldL}" opacity="${r1(fl * 10) / 10}"/>` : ""); } }); }
     const sh = 0.35 + 0.25 * lin(t, x.f0, x.f1), f0 = 1 - lin(x.f, 0, 0.16);
-    return mirrorBlade({ t, shine: sh, z: lerp(1, 1.62, seg(x.f, 2.75, 3.6)), dy: 60 * seg(x.f, 2.75, 3.6), talk: x.talk("L18", t), bexpr: "nothing", headYaw: tk(t, [[w, 10], [w + 0.18, 0], [w + 0.5, 0], [w + 0.75, 12]]), look: tk(t, [[w, [0.6, 0.05]], [w + 0.14, [0, 0.12]], [w + 0.48, [0, 0.12]], [w + 0.66, [0.62, 0.02]]]), blink: 0 }) + (f0 > 0 ? `<rect width="1080" height="1920" fill="${E.goldL}" opacity="${Math.round(f0 * 85) / 100}"/>` : "");
+    return mirrorBlade({ t, shine: sh, z: lerp(1, 2.6, seg(x.f, 2.7, 3.6)), dy: 170 * seg(x.f, 2.7, 3.6), dx: 20 * seg(x.f, 2.7, 3.6), talk: x.talk("L18", t), bexpr: "nothing", headYaw: tk(t, [[w, 10], [w + 0.18, 0], [w + 0.5, 0], [w + 0.75, 12]]), look: tk(t, [[w, [0.6, 0.05]], [w + 0.14, [0, 0.12]], [w + 0.48, [0, 0.12]], [w + 0.66, [0.62, 0.02]]]), blink: 0 }) + (f0 > 0 ? `<rect width="1080" height="1920" fill="${E.goldL}" opacity="${Math.round(f0 * 85) / 100}"/>` : "");
   },
   18: (t, x) => {
     const to = x.word("L20", "to"), me = x.word("L20", "me..."), own = x.talk("L19", t), lead = t < to - 0.55 ? x.lead("L20", t) : t < to + 0.12 ? x.talk("L20", t + 0.4) : 0, u = silence(t, x, "L20");
@@ -214,7 +214,7 @@ const SHOT = {
   20: (t, x) => {
     if (x.framing === "A") { const s = t - x.ev.rope20, p = s < 0 ? 0 : Math.min(1, ease(s / 0.13)) - 0.16 * Math.exp(-s * 6) * Math.sin(s * 40), k = s > 0 ? 7 * Math.exp(-s * 8) * Math.sin(s * 70) : 0, l = LT.loft({ pull: clamp(p), dust: s < 0 ? 0 : clamp(s / 0.12) * Math.exp(-Math.max(0, s - 0.3) * 1.2), t }); return push(1.02 + 0.05 * x.f, [540, 900], l.back + l.front + l.light, k, Math.abs(k)); }
     const q = go(t, x.ev.eyes20 - 0.04, x.ev.eyes20 + 0.14, 0.12);
-    return beside("FACE", { t, near: 0.95, z: 1.62 + 0.03 * x.f, at: [480, 1010], dx: 60, dy: -60, her: wait(t, 0.5), boy: { yaw: 3, headYaw: lerp(3, 10, q), expr: { from: "realise", to: "nothing", u: clamp(q) }, talk: 0, tear: 1, snap1: 1, blink: lerp(0.62, 0, clamp(q)), look: [lerp(-0.2, 1, q), lerp(0.35, -0.12, q)] } });
+    return beside("FACE", { t, near: 0.95, z: 1.62 + 0.03 * x.f, at: [480, 1010], dx: 60, dy: -60, her: wait(t, 0.5), boy: { yaw: 3, headYaw: lerp(3, 10, q), expr: { from: "realise", to: "nothing", u: clamp(q) }, talk: 0, tear: 1, snap1: 1, blink: lerp(0.18, 0, clamp(q)), look: [lerp(-0.1, 1, q), lerp(0.85, -0.12, q)] } });
   },
   21: (t, x) => {
     const s = t - x.ev.bell21; if (x.framing === "A") { const l = LT.loft2({ swing: LT.stroke(s + LT.HIT), lag: LT.clap(s + LT.HIT), t, dust: s > 0 ? Math.exp(-s * 2) : 0 }), k = s > 0 ? 9 * Math.exp(-s * 5) * Math.sin(s * 60) : 0; return push(1.02, [540, 800], l.back + l.front + l.light, k * 0.5, k); }
