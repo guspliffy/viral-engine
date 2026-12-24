@@ -118,7 +118,7 @@ jobs:
             node engine/voice/setup.mjs --vox
           fi
       - name: Synthesize shard ${{ matrix.s.i }}
-        timeout-minutes: 38
+        timeout-minutes: 4
         env:
           PYTHONUTF8: "1"
           LINES_PATH: ${{ needs.plan.outputs.lines_path }}
