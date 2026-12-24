@@ -28,7 +28,7 @@ import * as SC from "./legend-gb-scarf.mjs";
 import * as GR from "./legend-gb-grip.mjs";
 import * as PP from "./legend-gb-people.mjs";
 import { claraBack, claraFront, lag, breathAt } from "./folklore/cast/clara.mjs";
-export const HAS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+export const HAS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16];
 const TIM = JSON.parse(readFileSync("storyboards/series/legend/greenbrier/timing.json", "utf8"));
 // second in the shot at which a framing starts
 function f0(x, shot, name) { const s = TIM.shots.find((q) => q.shot === shot), f = s?.framings?.find((q) => q[0] === name); return f ? f[1] - s.t0 : 0; }
@@ -194,5 +194,50 @@ function s12(t, x) {
   return cam(1.0 + 0.07 * sm(0, x.d, t), [540, 1000], R.back + R.mid + R.front + c.svg + R.light + f.back + f.front);
 }
 
-const SHOT = { 1: s1, 2: s2, 3: s3, 4: s4, 5: s5, 6: s6, 7: s7, 8: s8, 9: s9, 10: s10, 11: s11, 12: s12 };
+// ---------------------------------------------------------------- 13, 14: FROM THE FRONT. Only we see it. S = { t, C: claraFront options, m: the mother behind her, grip [x, y] of the mother's hand on the shoulder }
+const MOON = { from: [-200, 500], col: E.moonRim, a: 0.4 };
+export function front(S) {
+  const R = RO.room("FRONT", { t: S.t }), K = V.FRONT, c = claraFront({ ...at(K.people.clara), t: S.t, ...S.C, bow: { x: K.bow[0] + (S.dx ?? 0), y: K.bow[1], k: K.bow[2], tight: 0.7, ...(S.C?.bow ?? {}) }, x: K.people.clara[0] + (S.dx ?? 0) });
+  const m = PP.person("mother", { x: 836, y: 738, k: 262, t: S.t, wear: "night", legs: false, yaw: -22, headYaw: -34, light: MOON, expr: "laughCry", ...S.m, hands: { L: { at: S.grip, z: 1.25, pose: "grip", aim: [-0.75, 0.6, 0.2], palm: "down", pole: [0.9, 0.8, 0.2] }, R: false } });
+  return cam(S.z ?? 1, S.zp ?? [500, 1050], R.back + R.mid + m.front + c.back + c.front + (S.reach ? "" : m.hands) + (S.reach ? m.hands + S.reach(c) : "") + R.front + R.light);
+}
+function s13(t, x) {
+  const h = (n) => hit(13, x, n), T = x.t0 + t;
+  if (x.framing !== "B") {
+    const R = RO.room("CRAWL", { t: T }), cr = keys(t, [[0, 0], [h("touch") + 0.02, 1]], (a, b, q) => { const u = clamp((q - a) / (b - a)); return u + 0.05 * Math.sin(u * 4 * Math.PI); }), c = claraBack({ x: 330, y: 742, k: 270, seat: 1345, scarf: "yellow", head: { tilt: 9, turn: 0 } }), to = c.at.shoulderR ?? [480, 1030];
+    const mx = lerp(915, 700, cr), my = 812 - 16 * Math.abs(Math.sin(cr * 2 * Math.PI)), re = sm(0.2, h("touch"), t);
+    const m = PP.person("mother", { x: mx, y: my, k: 250, t: T, wear: "night", pose: "kneel", yaw: -62, headYaw: -58, pitch: -4, bow: 44 - 8 * re, expr: "laughCry", tear: 0.7, talk: x.talk("L11", T), light: MOON, look: [-0.8, 0], hands: { L: { at: [lerp(mx - 190, to[0] - 26, re), lerp(1290, to[1] + 4, re)], z: 0.9, pose: ["flat", "grip"][re > 0.9 ? 1 : 0], aim: [-1, 0.15, 0.1], palm: "down" }, R: { at: [mx - 40 + 30 * Math.sin(cr * 6), 1318], z: 1.0, pose: "flat", aim: [-1, 0.3, 0.1], palm: "down" } } });
+    return cam(1.0 + 0.08 * sm(0, 0.83, t), [430, 960], R.back + R.mid + c.svg + m.svg + R.front + R.light);
+  }
+  const pu = sm(h("pull"), h("pull") + 0.12, t) - 0.6 * sm(h("pull") + 0.16, h("pull") + 0.6, t), dx = 34 * pu, fall = clamp((t - h("slip")) / 0.3), sl = fall * fall, got = sm(h("catch") - 0.02, h("catch") + 0.14, t);
+  const tilt = 44 * sl - 9 * got + jolt(t, h("catch"), 5, 3, 7), ca = sm(h("slip") + 0.12, h("catch") + 0.02, t);
+  return front({ t: T, z: 1.0 + 0.05 * sm(h("catch"), x.d, t), dx, C: { head: { tilt: tilt - 5 * pu * (1 - fall), slip: [-66 * sl + 10 * got, 8 * sl] }, catch: ca, catchSide: "L", bow: { sway: 14 * jolt(t, h("pull"), 1, 1.6, 3) } }, m: { talk: x.talk("L11", T), tear: 0.8, shake: 0.4, roll: -4 }, grip: [742 + dx, 1290] });
+}
+function s14(t, x) {
+  const h = (n) => hit(14, x, n), T = x.t0 + t, re = sm(h("reach"), h("find"), t), cl = sm(h("close") - 0.1, h("close") + 0.2, t), tk = x.talk("L12", T), tr = 0.35 * sm(0, 0.4, t) + 0.65 * (sm(h("forget") - 0.15, h("forget") + 0.1, t));
+  const G = [742, 1290];
+  return front({ t: T, z: 1.05 + 0.13 * sm(0, x.d, t), zp: [500, 1000], C: { head: { tilt: 35 - 27 * sm(0.05, 0.75, t) + 3 * sm(h("forget") - 0.1, h("forget") + 0.4, t), slip: [-56 + 46 * sm(0.05, 0.75, t), 8 - 8 * sm(0.05, 0.75, t)], nod: 5 * sm(h("forget"), h("forget") + 0.5, t) }, catch: 1, catchSide: "L", talk: tk, tremble: tr, reachBack: re, reachSide: "R", at: { hand: [G[0] + 22, G[1] - 30 - 6 * (1 - cl)] } },
+    m: { headYaw: -34 + 6 * cl, roll: lerp(-4, -10, cl), pitch: 6 * cl, tear: 0.8, look: [-0.6, lerp(0, 0.6, sm(h("find"), h("find") + 0.2, t))], expr: { from: "laughCry", to: "hope", u: sm(h("find") - 0.2, h("find") + 0.4, t) } }, grip: G });
+}
+
+// ---------------------------------------------------------------- 15, 16: THE NEXT ONE, in the shop's mirror
+export function shop(S) {
+  const t = S.t, R = GO.outside("SHOP", { t, bright: S.bright ?? 0 }), K = V.SHOP, [tx, ty] = K.throat, p = S.pull ?? 0, sw = S.sway ?? 0;
+  const bow = (q) => { const b = SC.bow({ x: q.throat[0], y: q.throat[1] + 0.1 * q.k, k: 1.12 * q.k, neck: 0.19, col: "blue", tight: S.tight ?? 1, open: S.open ?? 0 }); return b.back + b.front; };
+  const mo = S.mother ? PP.person("mother", { ...at(K.people.mother), x: 292, y: 806, k: 158, t, yaw: 12, headYaw: 20, legs: false, expr: "startled", hands: { R: { at: S.fist, z: 0.9, pose: "fist", aim: [0.1, -1, 0.3], palm: "us" } }, ...S.mo }).svg : "";
+  const hx = 78 + 34 * p, g = PP.group([{ who: "girl", ...at(K.people.girl), t, z: 0, yaw: -6 + 10 * sw, headYaw: -14 + 16 * sw, roll: -4 + 4 * sw, expr: "vain", look: [-0.3, 0.2], legs: false, scarf: bow, ...S.girl, hands: { L: { at: [476 + 6 * sw, 1500], z: 0.72, pose: "cover", aim: [1, 0.35, 0.1], palm: "down", pole: [-1, 0.8, 0] }, R: { at: [540 + 6 * sw, 1488], z: 0.8, pose: "cover", aim: [-1, 0.35, 0.1], palm: "down", pole: [1, 0.8, 0] } } },
+    { who: "husband", ...at(K.people.husband), t, z: -0.62, wear: "shirt", yaw: -10, headYaw: -30, legs: false, expr: "smile", ...S.hu, hands: { L: { at: [tx - hx, ty + 52 + 6 * p], z: 0.72, pose: "grip", aim: [0.85, -0.2, 0.1], palm: "away", pole: [-1, 0.5, 0] }, R: { at: [tx + hx, ty + 52 + 6 * p], z: 0.72, pose: "grip", aim: [-0.85, -0.2, 0.1], palm: "away", pole: [1, 0.5, 0] } } }]);
+  return cam(S.z ?? 1, S.zp ?? [540, 1100], R.back + mo + R.mid + g.svg + R.front + R.light);
+}
+function s15(t, x) {
+  const h = (n) => hit(15, x, n), T = x.t0 + t, P = pulls(t, h("pull1"), h("pull2")), la = sm(h("laugh") - 0.12, h("laugh") + 0.12, t), open = 0.94 * (1 - keys(t, [[h("cloth"), 0], [h("tied"), 1]], (a, b, q) => clamp((q - a) / (b - a))));
+  return shop({ t: T, z: 1.0 + 0.08 * sm(0, x.d, t), zp: [500, 1150], open, tight: P.tight, pull: P.out + 0.7 * open, girl: { expr: { from: "vain", to: "laugh", u: la }, roll: -4 + 7 * la, shake: 0.35 * la, headYaw: -14 + 8 * la, y: 950 + 4 * P.out }, hu: { headYaw: -26, pitch: 16, look: [-0.5, 0.9], expr: { from: "warmLie", to: "hard", u: 0.55 * P.out }, talk: x.talk("L13", T) } });
+}
+function s16(t, x) {
+  const h = (n) => hit(16, x, n), T = x.t0 + t, kn = [1, 2, 3].reduce((q, i) => Math.max(q, Math.exp(-(((t - h("knock" + i)) / 0.06) ** 2))), 0), up = sm(h("knock1") - 0.5, h("knock1") - 0.15, t), lo = sm(h("look"), h("look") + 0.22, t), sm2 = sm(h("smile") - 0.1, h("smile") + 0.25, t);
+  return shop({ t: T, z: 1.0 + 0.14 * sm(0.4, x.d, t), zp: [380, 900], bright: sm(h("bright") - 0.25, h("bright") + 0.4, t), tight: 1, sway: Math.sin(t * 1.9), mother: true, fist: [lerp(330, 348, up) + 9 * kn, lerp(1010, 836, up) + 3 * kn], mo: { x: 292 + 3 * kn, expr: { from: "seeing", to: "startled", u: up }, look: [0.8, 0.2] },
+    girl: { expr: "vain" }, hu: { headYaw: lerp(-26, -62, lo), pitch: lerp(14, 0, lo), look: [lerp(-0.5, -0.9, sm(h("look") - 0.1, h("look"), t)), lerp(0.8, 0.1, lo)], expr: { from: "calm", to: "smile", u: sm2 } } });
+}
+
+const SHOT = { 1: s1, 2: s2, 3: s3, 4: s4, 5: s5, 6: s6, 7: s7, 8: s8, 9: s9, 10: s10, 11: s11, 12: s12, 13: s13, 14: s14, 15: s15, 16: s16 };
 export function draw(shot, t, x) { PP.resetIds(); return SHOT[shot]?.(x.s, x) ?? ""; }
