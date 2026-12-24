@@ -78,7 +78,7 @@ SHOT[2] = (t, x) => {
 // ---------------------------------------------------------------- 3, 13 PAIR: she and the man who does not move
 function pair(s = {}) {
   const t = s.t, R = VN.kitchen("PAIR", { t }), light = { from: [420, 1500], col: E.candlePool, a: .35 }, tb = V.PAIR.tableBack;
-  const d = P("dad", { ...at("PAIR", "dad"), t, yaw: 20, headYaw: 30, look: [.7, 0], blink: 0, table: tb, light, hands: { L: { at: [120, 1560], z: .8, pose: "rest", aim: [.8, .1, .4] }, R: { at: [470, 1640], z: .4, pose: "rest", aim: [-.3, 1, .2], pole: [.2, 1, -.3], over: false } }, ...s.dad }), a = P("astrid", { ...at("PAIR", "astrid"), t, yaw: -30, headYaw: -52, look: [-.8, -.1], expr: "doubt", table: tb, light, hands: { L: { at: [610, 1600], z: 1.05, pose: "rest", aim: [.6, .1, .5], pole: [-1, .8, 0] }, R: { at: [850, 1590], z: .8, pose: "rest", aim: [-.8, .1, .4], pole: [.4, 1, 0] } }, ...s.astrid });
+  const d = P("dad", { ...at("PAIR", "dad"), t, yaw: 20, headYaw: 30, look: [.7, 0], blink: 0, table: tb, light, hands: { L: { at: [172, 1562], z: .8, pose: "rest", aim: [.8, .1, .4] }, R: { at: [470, 1640], z: .4, pose: "rest", aim: [-.3, 1, .2], pole: [.2, 1, -.3], over: false } }, ...s.dad }), a = P("astrid", { ...at("PAIR", "astrid"), t, yaw: -30, headYaw: -52, look: [-.8, -.1], expr: "doubt", table: tb, light, hands: { L: { at: [610, 1600], z: 1.05, pose: "rest", aim: [.6, .1, .5], pole: [-1, .8, 0] }, R: { at: [850, 1590], z: .8, pose: "rest", aim: [-.8, .1, .4], pole: [.4, 1, 0] } }, ...s.astrid });
   return pushed(s.push, [500, 850], R.back + d.front + a.front + R.table + R.things + d.hands + a.hands + R.front + R.light);
 }
 SHOT[3] = (t, x) => {
