@@ -28,7 +28,7 @@ export function claraHead(o = {}) {
   const rig = (tn, tl) => {
     let a = (fr ? 0 : 180) + dir * tn; a = ((a + 180) % 360 + 360) % 360 - 180; const A = a * D2R, ca = Math.cos(A), sa = Math.sin(A), T = tl * D2R, ct = Math.cos(T), st = Math.sin(T), p = nod * D2R, cp = Math.cos(p), sp = Math.sin(p);
     const v3 = (q) => { const Y = q[1] * cp + q[2] * sp, Z = q[2] * cp - q[1] * sp, xx = q[0] * ca + Z * sa; return [xx, Y, Z * ca - q[0] * sa]; }, scr = (v) => [x + k * (v[0] * ct + v[1] * st), y + k * (-v[0] * st + v[1] * ct)];
-    const lie = clamp(o.lie ?? 0), gy = lerp(1, .25, lie), gz = -lie, gx0 = -gy * st, gy0 = gy * ct, G0 = [gx0 * ca - gz * sa, gy0, gx0 * sa + gz * ca], gl = Math.hypot(...G0), grav = [G0[0], G0[1] * cp - G0[2] * sp, G0[1] * sp + G0[2] * cp].map((v) => v / gl);
+    const lie = clamp(o.lie ?? 0), gy = 1, gz = -.55 * lie, gx0 = -gy * st, gy0 = gy * ct, G0 = [gx0 * ca - gz * sa, gy0, gx0 * sa + gz * ca], gl = Math.hypot(...G0), grav = [G0[0], G0[1] * cp - G0[2] * sp, G0[1] * sp + G0[2] * cp].map((v) => v / gl);
     return { a, A, ca, sa, v3, scr, P: (q) => scr(v3(q)), grav };
   };
   const R = rig(turn, tilt), { a, ca, sa, v3, scr } = R;
@@ -121,7 +121,7 @@ export function claraHead(o = {}) {
     if (Math.abs(sa) > .3 && Math.abs(a) < 80) { const f = sm(.3, .5, Math.abs(sa)); feat += `<g opacity="${f1(f * 10) / 10}">` + F3(nose.map(([u, v]) => [u, v]), dead) + F3([[n1 * -.012, .06], [n1 * .012, .06], [n1 * .012, .15], [n1 * -.008, .165]], M.deadL, .9) + "</g>"; }
     feat += both2((s) => F3([[s * .012, .2], [s * .03, .187], [s * .05, .192], [s * .044, .206], [s * .024, .21]], INK)) + both2((s) => T3([[s * .052, .143], [s * .07, .17], [s * .06, .197], [s * .044, .197]], lw * .6, INK)) + F3([[-.012, .05], [.01, .05], [.014, .13], [.002, .155], [-.014, .13]], M.deadL, .95) + T3([[-.03, .203], [0, .216], [.03, .203]], lw * .55, INK);
     // the mouth: slate, cracked, crooked, a little open
-    const op = .006 + .032 * talk + 0.015 * (1 - X.soft) * X.o, cr = .02 * (1 - X.soft * .85), ml = [-.112, .302 + cr], mr = [.1, .292 - cr * .7], q = (u) => lerp(ml[1], mr[1], (u + .108) / .212);
+    const op = .006 + .032 * talk + 0.015 * (1 - X.soft) * X.o, cr = .02 * (1 - X.soft * .85), ml = [-.112, .309 + cr], mr = [.1, .303 - cr * .6], q = (u) => lerp(ml[1], mr[1], (u + .108) / .212) - .015 * (1 - (u / .11) ** 2);
     const upL = [ml, [-.06, q(-.06) - .026], [-.02, q(-.02) - .036], [0, q(0) - .029], [.022, q(.02) - .036], [.066, q(.066) - .02], mr], midU = [mr, [.05, q(.05) - op * .5], [0, q(0) - op * .4], [-.05, q(-.05) - op * .5], ml], midL = [mr, [.05, q(.05) + op * .8], [0, q(0) + op], [-.05, q(-.05) + op * .8], ml], loL = [ml, [-.07, q(-.07) + .026 + op], [-.03, q(-.03) + .047 + op], [.02, q(.02) + .05 + op], [.066, q(.066) + .03 + op], mr];
     const mD = (l) => curve(pl(l)), join = (p, q2) => mD(p) + mD(q2).replace("M", "L") + "Z", mv = Math.max(vis(0, .3), vis(-.09, .3), vis(.09, .3));
     if (mv > .03) {
@@ -139,7 +139,7 @@ export function claraHead(o = {}) {
     }
   }
   const mk = clamp(o.mask ?? 0);
-  if (mk > .01 && faceD.length) feat += fill(poly([scr([-.7, -1]), scr([.7, -1]), scr([.7, 0]), ...[[.32, .13], [.27, .2], [.225, .265], [.19, .2], [.13, .25], [.075, .228], [.02, .242], [-.04, .226], [-.1, .255], [-.15, .205], [-.21, .275], [-.27, .19], [-.32, .12]].map(([u, v]) => px(u, v)), scr([-.7, 0])]), E.mouth, .97 * mk);
+  if (mk > .01 && faceD.length) feat += fill(curve([scr([-.7, -1]), scr([.7, -1]), scr([.7, 0]), ...[[.32, .16], [.24, .215], [.185, .275], [.13, .225], [.06, .238], [-.01, .222], [-.07, .245], [-.13, .22], [-.2, .29], [-.26, .21], [-.32, .15]].map(([u, v]) => px(u, v)), scr([-.7, 0])], true, .12), E.mouth, .97 * mk);
   // ---- ears
   const ear = (sd) => { const pts = [[0, -.045], [.045, -.075], [.088, -.05], [.092, 0], [.066, .05], [.036, .095], [.006, .1]], to = (b, v) => [sd * (.318 + b * .78), .055 + v, -.035 - b * .62], c = v3(to(.04, .02)), vz = sm(-.26, -.1, c[2]); if (vz < .02) return ""; const q = (l) => l.map(([b, v]) => scr(v3(to(b * vz, v * vz)))), d = curve(q(pts), true); return fill(d, dead) + clip(d, fill(curve(q([[.02, -.03], [.055, -.05], [.075, -.01], [.045, .045], [.012, .07]]), true), S1) + fill(curve(q([[.022, -.01], [.048, -.02], [.05, .012], [.026, .04]]), true), H, .9) + rims(.7).map((r) => rim(d, r.d, r.col, r.a)).join("")) + line(d, lw * .8) + line(curve(q([[.02, -.035], [.05, -.056], [.074, -.02], [.055, .03]])), lw * .4, D1); };
   // ---- hair: every lock is rooted on the skull and falls the way the world pulls, not the way the head looks
@@ -156,7 +156,7 @@ export function claraHead(o = {}) {
   const late = o.late ? rig(o.late.turn ?? turn, o.late.tilt ?? tilt) : null, on = (th, la) => { const c = Math.cos(la * D2R), q = th * D2R; return [RX[0] * c * Math.sin(q), -RX[1] * Math.sin(la * D2R), RX[2] * c * Math.cos(q) + CZ]; };
   const long = o.hairLen ?? 1,  locks = [], mk1 = (th, la, len, w, i, free = 0, thin = false) => {
     const r = on(th, la), A3 = flow(R, r, len * long, free), B3 = late ? flow(late, r, len * long, free) : null, N = A3.length - 1; let zz = 0;
-    const pts = A3.map((q, j) => { const u = j / N, v = v3(q); if (j > 8 && j < 16) zz += v[2] / 7; let s = scr(v); if (B3) { const z = late.P(B3[j]); s = lp(s, z, u * u * .85); } const fall = sm(.3, 1, u), wv = Math.sin(u * (6.5 + 4 * rnd(i, 6)) + i * 2.1) * .03 * fall + Math.sin(u * 6.2 + 1.2 + (s[0] - x) / k) * .05 * fall + (rnd(i, 5) - .5) * .2 * fall * fall; let X1 = s[0] + wv * k + (s[0] - x) * lerp(.2, (s[0] - x) * tilt < 0 ? .34 : -.12, sm(20, 60, Math.abs(tilt))) * fall + (o.sway ?? 0) * u * u; if (o.lie) { const dx = s[0] - x, dy = s[1] - y + .1 * k, dl = Math.hypot(dx, dy) || 1, q = o.lie * k * .62 * u * u * (.7 + .6 * rnd(i, 8)); return [X1 + dx / dl * q, s[1] + (dy / dl * .8 + .55) * q]; } if (o.pinch) { const [qx, qy, qw] = o.pinch, dx = X1 - qx, dy = (s[1] - qy) / (.3 * k); X1 = qx + dx * (1 - .62 * qw * Math.exp(-dy * dy) * Math.exp(-((dx / (.62 * k)) ** 4))); } return [X1, s[1]]; });
+    const pts = A3.map((q, j) => { const u = j / N, v = v3(q); if (j > 8 && j < 16) zz += v[2] / 7; let s = scr(v); if (B3) { const z = late.P(B3[j]); s = lp(s, z, u * u * .85); } const fall = sm(.3, 1, u), wv = Math.sin(u * (6.5 + 4 * rnd(i, 6)) + i * 2.1) * .03 * fall + Math.sin(u * 6.2 + 1.2 + (s[0] - x) / k) * .05 * fall + (rnd(i, 5) - .5) * .2 * fall * fall; let X1 = s[0] + wv * k + (s[0] - x) * lerp(.2, (s[0] - x) * tilt < 0 ? .34 : -.12, sm(20, 60, Math.abs(tilt))) * fall + (o.sway ?? 0) * u * u; if (o.lie) { const dx = s[0] - x, dy = s[1] - y + .1 * k, dl = Math.hypot(dx, dy) || 1, q = o.lie * k * .85 * u * u * (.7 + .6 * rnd(i, 8)); return [X1 + dx / dl * q, s[1] + (dy / dl * .8 + .3) * q]; } if (o.pinch) { const [qx, qy, qw] = o.pinch, dx = X1 - qx, dy = (s[1] - qy) / (.3 * k); X1 = qx + dx * (1 - .62 * qw * Math.exp(-dy * dy) * Math.exp(-((dx / (.62 * k)) ** 4))); } return [X1, s[1]]; });
     locks.push({ pts, z: zz, w, i, thin, free });
   };
   if (o.hair !== false) {
@@ -165,7 +165,7 @@ export function claraHead(o = {}) {
     [[172, 40, 1.95], [140, 34, 1.8], [222, 36, 1.88], [112, 28, 1.7], [250, 30, 1.75], [84, 46, 1.62], [276, 47, 1.7], [195, 12, 1.65]].forEach(([th, la, len], i) => mk1(th > 180 ? th - 360 : th, la, len, .017, 40 + i, 0, true));
   }
   // locks over the face: they let go one after the other
-  const veil = o.veil ?? (o.body === "front" ? 0 : 1 - sm(150, 178, turn)), vl = []; if (o.hair !== false && Math.abs(a) < 140) [[-22, 47, 1.3, .03], [20, 48, 1.36, .026], [-46, 45, 1.25, .034], [44, 46, 1.3, .03], [-8, 50, 1.2, .014], [8, 52, 1.42, .013]].forEach(([th, la, len, w], i) => mk1(th, la, len, w * (.55 + .45 * veil), 60 + i, .9 * Math.max(i > 3 && !fr ? .3 : 0, sm(0, 1, clamp(veil * 1.7 - (5 - i) * .14))), i > 3));
+  const veil = o.veil ?? (o.body === "front" ? 0 : 1 - sm(150, 178, turn)), vl = []; if (o.hair !== false && !o.lie && Math.abs(a) < 140) [[-22, 47, 1.3, .03], [20, 48, 1.36, .026], [-46, 45, 1.25, .034], [44, 46, 1.3, .03], [-8, 50, 1.2, .014], [8, 52, 1.42, .013]].forEach(([th, la, len, w], i) => mk1(th, la, len, w * (.55 + .45 * veil), 60 + i, .9 * Math.max(i > 3 && !fr ? .3 : 0, sm(0, 1, clamp(veil * 1.7 - (5 - i) * .14))), i > 3));
   void vl;
   const lockS = (l) => { const pt = l.pts.filter((_, j) => j % 3 === 0 || j === l.pts.length - 1), W = l.w * k, w = l.thin ? [W * .6, W, W * .8, W * .6, W * .15] : [W * .08, W * .85, W * 1.08, W * 1.0, W * .66, W * .05]; return { d: curve(taperPts(pt, w), true), pt, W }; };
   const draw = (ls, al = 1) => {
@@ -184,7 +184,7 @@ export function claraHead(o = {}) {
   };
   const n0 = (q) => q.pt.length - 1, frontness = (l) => (l.i >= 60 ? 1 : sm(-.1, .04, l.z)), ord = (p, q) => p.z - q.z || p.i - q.i;
   const bk = locks.filter((l) => frontness(l) < 1).sort(ord), fa = locks.filter((l) => frontness(l) >= .999).sort((p, q) => (p.thin - q.thin) || ord(p, q)), fade = locks.filter((l) => { const f = frontness(l); return f > .02 && f < .999; });
-  const over = Math.abs(a) < 40, veilL = fa.filter((l) => l.i >= 60), side = fa.filter((l) => l.i < 60);   // face to us: the locks at the side hang behind its edge
+  const over = Math.abs(a) < 40 || !!o.lie, veilL = fa.filter((l) => l.i >= 60), side = fa.filter((l) => l.i < 60);   // face to us: the locks at the side hang behind its edge
   const xsAll = locks.map((z) => z.pts[Math.min(12, z.pts.length - 1)][0]).sort((p, q) => p - q), XA = xsAll[1] ?? 0, XB = xsAll[xsAll.length - 2] ?? 0, back0 = draw(bk), sideS = fade.map((l) => draw([l], frontness(l))).join("") + draw(side), back = back0 + (over ? sideS : ""), front = (over ? "" : sideS) + draw(veilL);
   // ---- put together
   const part = [[0, -.36], [.004, -.44], [0, -.52]], strands = [];
@@ -192,6 +192,7 @@ export function claraHead(o = {}) {
   void part;
   let skull = CF.defs + CF.fill(mix(M.hairC, M.hairCS, .85)) + CF.clip(fill(curve([[-.5, .0], [0, .12], [.5, 0], [.5, .7], [-.5, .7]].map((q) => scr(q)), true), M.hairCS) + strands.join("") + rims(.8).map(CF.rim).join("")) + CF.ink(lw, seed);
   if (over) skull += "";
+  const bk1 = sm(12, 28, -nod) * (1 - sm(50, 75, Math.abs(a))); if (bk1 > .01) { const cy = v3([0, .47, .22])[1]; skull += CF.clip(fill(curve([[-.24, cy - .16], [.24, cy - .16], [.22, cy + .06], [.17, 1], [-.17, 1], [-.22, cy + .06]].map((q) => scr(q)), true, .08), D1, bk1) + fill(curve([[-.2, cy - .1], [.1, cy - .1], [.06, cy + .1], [-.02, 1], [-.12, 1]].map((q) => scr(q)), true, .08), S1, bk1)); }
   if (faceD.length) {
     const mainD = both ? faceDs[0] : faceDs[sa > 0 ? 1 : 0], ra = 1 - mk;   // the half that carries the edge light
     skull += faceD.map((d) => fill(d, dead)).join("") + clip(faceD, under + feat + (mainD ? rims(1).map((r) => rim(mainD, r.d, r.col, r.a * ra)).join("") : "")) + (Math.abs(a) > 100 ? faceD : [mainD]).filter(Boolean).map((d) => line(d, lw * .95)).join("");

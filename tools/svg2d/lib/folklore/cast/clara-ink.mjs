@@ -50,3 +50,5 @@ export const taper = (pts, w) => curve(taperPts(pts, w), true);
 export function hull(p) { const q = p.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), x = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), h = (l) => { const r = []; for (const z of l) { while (r.length > 1 && x(r[r.length - 2], r[r.length - 1], z) <= 0) r.pop(); r.push(z); } r.pop(); return r; }; return [...h(q), ...h(q.reverse())]; }
 // n points spread evenly along a closed outline (a hull has them bunched at the corners)
 export function even(p, n) { const c = [...p, p[0]], S = [0]; for (let i = 1; i < c.length; i++) S.push(S[i - 1] + Math.hypot(c[i][0] - c[i - 1][0], c[i][1] - c[i - 1][1])); let j = 0; return Array.from({ length: n }, (_, i) => { const s = S[S.length - 1] * i / n; while (S[j + 1] < s) j++; return lp(c[j], c[j + 1], (s - S[j]) / ((S[j + 1] - S[j]) || 1)); }); }
+// every part of a union must turn the same way round, or two overlapping parts cancel out
+export const turnOne = (p) => { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[i], r = p[(i + 1) % p.length]; a += q[0] * r[1] - r[0] * q[1]; } return a < 0 ? p.slice().reverse() : p; };

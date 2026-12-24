@@ -7,7 +7,7 @@ import { lightOf, skinTone } from "./clara-head.mjs";
 import { M, INK, lerp, clamp, mix, sm, rnd, D2R, add, lp, curve, fill, line, clip, rim, taper, f1, LW, form, wid, poly, specks, wrap } from "./clara-ink.mjs";
 const key = (T, a) => { let i = 0; while (i < T.length - 2 && T[i + 1][0] < a) i++; const u = sm(0, 1, clamp((a - T[i][0]) / (T[i + 1][0] - T[i][0]))); return [lerp(T[i][1], T[i + 1][1], u * .5 + .5 * clamp((a - T[i][0]) / (T[i + 1][0] - T[i][0]))), lerp(T[i][2], T[i + 1][2], u * .5 + .5 * clamp((a - T[i][0]) / (T[i + 1][0] - T[i][0])))]; };
 //            tilt, the neck's end beside / below the rest centre
-const BEND = [[0, 0, .34], [30, .12, .32], [62, .22, .25], [80, .05, .36], [95, -.12, .5], [120, -.24, .66]];
+const BEND = [[0, 0, .34], [30, .12, .32], [62, .22, .25], [80, .1, .34], [95, -.05, .45], [120, -.2, .62]];
 export function neckOf(o) {
   const { x, y, k, turn = 0, tilt = 0, dir = 1, front = false } = o, wr = clamp(o.wring ?? Math.abs(turn) / 180), sl = Array.isArray(o.slip) ? o.slip : [o.slip ?? 0, 0], sg = tilt < 0 ? -1 : 1, [bx, by] = key(BEND, Math.abs(tilt)), rise = front ? 0 : .24 * wr * (1 - .5 * sm(60, 95, Math.abs(tilt)));
   const T = tilt * D2R, up = [-Math.sin(T), -Math.cos(T)], baseY = o.baseY ?? (front ? 1.12 : .88), base = [x, y + baseY * k], top = [x + bx * sg * k + sl[0], y + (by - rise) * k + sl[1]], head = add(top, up, .34 * k);
@@ -22,7 +22,7 @@ export function neckOf(o) {
 }
 export function drawNeck(N, o = {}) {
   const { k, at, wr, F } = N, lw = LW(k), L = lightOf(o.light), dead = skinTone(), S1 = mix(M.deadS, M.dead, .12), D1 = M.deadD, us = Array.from({ length: 20 }, (_, i) => -.06 + i / 19 * 1.06), d = curve([...us.map((s) => at(s, -1)), ...us.map((s) => at(s, 1)).reverse()], true, .15), Fm = form(d);
-  const sdv = L.length && L[0].from[0] < 0 ? 1 : -1; let inn = fill(curve([...us.map((s) => at(s, sdv * (.3 + .1 * Math.sin(s * 9)))), ...us.map((s) => at(s, sdv * 1.3)).reverse()], true, .15), S1);
+  const sdv = L.length && L[0].from[0] < 0 ? 1 : -1; let inn = fill(curve([...us.map((s) => at(s, sdv * (.3 + .1 * Math.sin(s * 9) + 1.1 * (1 - sm(-.05, .24, s))))), ...us.map((s) => at(s, sdv * 1.3)).reverse()], true, .15), S1);
   // tendons at rest
   const ten = (1 - wr) ** 1.5; if (ten > .05) for (const [a, b] of [[-.55, -.2], [.5, .18], [-.1, -.05]]) inn += line(curve([.0, .3, .6, .95].map((s) => at(s, lerp(a, b, s)))), lw * .6, D1, .7 * ten);
   if (N.front) { inn += fill(curve([at(.02, -.18), at(.1, 0), at(.02, .2), at(-.05, 0)], true), D1, .9) + [-1, 1].map((v) => line(curve([at(.98, v * .95), at(.6, v * .62), at(.25, v * .3), at(.05, v * .14)]), lw * .55, D1, .8 * (1 - .6 * wr)) + fill(curve([at(.95, v * .8), at(.6, v * .5), at(.3, v * .26), at(.55, v * .34), at(.9, v * .55)], true), S1, 1 - .5 * wr)).join("") + fill(curve([at(1, -.9), at(1, .9), at(.86, .75), at(.78, 0), at(.86, -.75)], true), D1, .85); }
@@ -34,7 +34,7 @@ export function drawNeck(N, o = {}) {
   for (let i = 0; i < 4; i++) { const c = at(.12 + .24 * i, (rnd(i, 3) - .5) * 1.4); inn += fill(curve(Array.from({ length: 6 }, (_, j) => [c[0] + Math.cos(j) * k * .03 * (.5 + rnd(i, j)), c[1] + Math.sin(j) * k * .018 * (.5 + rnd(j, i))]), true), M.earthy, .3); }
   // four ovals in a row and one on the other side
   const mk = clamp(o.marks ?? 0); if (mk > .01) {
-    const G = N.front ? [[.3, -52, 1], [.41, -30, 1.1], [.52, -8, 1.1], [.62, 14, .95], [.4, 47, 1.2]] : [[.36, -46, .85], [.45, -17, 1.05], [.54, 12, 1.15], [.62, 42, .95], [.27, 58, .9]], full = 324 * N.dir;
+    const G = N.front ? [[.23, -50, 1], [.305, -27, 1.05], [.38, -5, 1.05], [.445, 18, .95], [.27, 50, 1.15]] : [[.36, -46, .85], [.45, -17, 1.05], [.54, 12, 1.15], [.62, 42, .95], [.27, 58, .9]], full = 324 * N.dir;
     for (const [s, fin, z] of G) { const th = N.front ? fin : fin * N.dir - full * N.tw(s) + N.W * N.tw(s), c = Math.cos(th * D2R); if (c < .08) continue; const v = Math.sin(th * D2R), o0 = at(s, v), e1 = at(s + .02, v), l = Math.hypot(e1[0] - o0[0], e1[1] - o0[1]) || 1, U = [(e1[0] - o0[0]) / l, (e1[1] - o0[1]) / l], V = [-U[1], U[0]], ln = .35 * wr * N.dir, el = (r, dx = 0) => curve(Array.from({ length: 10 }, (_, j) => { const a = j * .6283, p = Math.cos(a) * r * 1.3 * z, q = (Math.sin(a) * r * .95 * z + p * ln * -1) * c + dx; return add(add(o0, U, p * k), V, q * k); }), true); const A = mk; inn += fill(el(.052), D1, .55 * A) + fill(el(.043), M.markS, A) + fill(el(.031, .004), M.mark, A) + line(el(.043), lw * .42, INK, .85 * A); }
   }
   if (o.frost > .02) inn += specks(Array.from({ length: Math.round(34 * o.frost) }, (_, i) => [...at(rnd(i, 61), rnd(i, 62) * 1.9 - .95), k * (.003 + .006 * rnd(i, 63))]), M.frost, .85);
