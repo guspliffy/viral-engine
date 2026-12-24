@@ -159,7 +159,7 @@ function s8(t, x) {
     const R = RO.room("EYE", { t: T }), op = sm(h("open") - 0.03, h("open") + 0.09, t), mo = PP.person("mother", { x: 540, y: 960, k: 900, t: T, idle: 0.4, blink: 0, wear: "night", legs: false, yaw: 0, headYaw: 4, roll: 5, expr: { from: "sleeping", to: "scared", u: op }, look: [lerp(0, -0.35, sm(0.36, 0.44, t)), lerp(0, -0.1, op)], light: { from: [1300, 500], col: E.moonRim, a: 0.4 } });
     return cam(1.0 + 0.05 * sm(0, 0.7, t), [540, 960], R.back + mo.svg + R.front + R.light);
   }
-  const v = t - h("see"), sk = sm(h("sink"), h("sink") + 0.4, t), ha = h("hand"), hc = h("catch"), arm = keys(t, [[ha - 0.1, 0], [ha + 0.06, 0.28], [ha + 0.36, 0.66], [hc, 1]], (a, b, q) => clamp((q - a) / (b - a)));   // slow through the wide part of the way
+  const v = t - h("see"), sk = sm(h("sink"), h("sink") + 0.4, t), ha = h("hand"), hc = h("catch"), arm = 0.45 * clamp((t - ha + 0.12) / (hc - ha + 0.12)) + 0.55 * sm(ha - 0.12, hc, t);   // close to the body all the way
   return bedroom({ t: T, clock: x.t0 + h("see"), z: 1 + 0.09 * sm(0, x.d - h("see"), v), zp: [520, 900], C: { ...FAR, head: { tilt: 58 + 30 * sk + jolt(t, h("sink") + 0.36, 5, 3, 8) - 5 * sm(h("catch") - 0.05, h("catch") + 0.12, t) }, armOver: arm } });
 }
 
