@@ -1,0 +1,142 @@
+# part A (SA, 24 Dec 2026): every frame below was looked at (crops 290-600 px, moves at 12 fps)
+intended S02 ARM_POP *  her arms fly up and round his snout in 0.4 s, the shot starts in the middle of the move
+intended S02 HAND_POP *  the same fast throw of the arms
+intended S02 ARM_RATIO *  arms reach towards and away from us round the snout: foreshortened, seen in profile
+intended S04 FOOT_UP second.R#0  seen from behind and a little from above, both feet flat on the floor
+intended S05 ARM_SHORT *  children's arms in Egle's measure, hanging or bent to the lips
+intended S05 ARM_RATIO second.R#0  the upper arm comes towards us, finger on his lips
+intended S06 ARM_RATIO egle.L#0  forearm stands up on the rib, bent towards us
+intended S07 ARM_POP *  the whole family shoots up out of the sea with him, no arm moves on its body
+intended S07 HAND_POP *  the same rise
+intended S07 LEG_POP *  the same rise
+intended S07 ARM_RATIO *  arms folded in front, foreshortened
+intended S07 ARM_SHORT *  children's arms, hands hold on in front of them
+intended S08 ARM_RATIO *  Egle's palms on the snout, the girl counts on her open hand: foreshortened
+intended S08 ARM_SHORT girl.R#0  a child's arm of five
+intended S08 FOOT_UP *  she kneels, the toes are under the hem and outside the picture
+intended S09c ARM_SHORT *  children 60 px high, far below on the beach
+intended S12a ARM_SHORT *  children 60 px high, far below on the beach
+intended S12b ARM_SHORT *  children 60 px high, far below on the beach
+intended S12a ARM_RATIO third.R#0  jumps, both arms up, 60 px high
+intended S12b ARM_RATIO *  jumps, both arms up, 60 px high; the young one pushes himself up from the sand
+intended S12a HAND_IN_FACE third.R#0  jumps, arms up beside the head, 60 px high
+intended S12b HAND_IN_FACE third.R#0  jumps, arms up beside the head, 60 px high
+intended S12a ARM_POP young.R#0  his hand goes up behind his ear; the elbow swings out once, clean at 12 fps
+intended S12a HAND_POP young.R#0  the same hand
+intended S12b ARM_POP *  he gets up, turns round and runs out past us in 1.4 s
+intended S12b LEG_POP *  the same run
+# part C (SC): its * lines are written out for part C's own shots, so they wave nothing through elsewhere
+# Composer SC, shots 10-11, 22-25a, 30-34; looked at on film.mjs sheets at 230-540 px, 24 Dec 2026. Children's arms are 1.0-1.6 head heights long (the gate's 1.9 is for grown-ups).
+intended S10 ARM_SHORT girl.* a child of five: her whole arm is 1.0-1.1 of her head heights
+intended S11a ARM_SHORT girl.* a child of five: her whole arm is 1.0-1.1 of her head heights
+intended S11b ARM_SHORT girl.* a child of five: her whole arm is 1.0-1.1 of her head heights
+intended S11c ARM_SHORT girl.* a child of five: her whole arm is 1.0-1.1 of her head heights
+intended S22 ARM_SHORT girl.* a child of five: her whole arm is 1.0-1.1 of her head heights
+intended S23 ARM_SHORT girl.* a child of five: her whole arm is 1.0-1.1 of her head heights
+intended S24a ARM_SHORT girl.* a child of five: her whole arm is 1.0-1.1 of her head heights
+intended S24c ARM_SHORT girl.* a child of five: her whole arm is 1.0-1.1 of her head heights
+intended S25a ARM_SHORT girl.* a child of five: her whole arm is 1.0-1.1 of her head heights
+intended S30 ARM_SHORT girl.* a child of five: her whole arm is 1.0-1.1 of her head heights
+intended S31 ARM_SHORT girl.* a child of five: her whole arm is 1.0-1.1 of her head heights
+intended S32 ARM_SHORT girl.* a child of five: her whole arm is 1.0-1.1 of her head heights
+intended S33a ARM_SHORT girl.* a child of five: her whole arm is 1.0-1.1 of her head heights
+intended S33c ARM_SHORT girl.* a child of five: her whole arm is 1.0-1.1 of her head heights
+intended S34a ARM_SHORT girl.* a child of five: her whole arm is 1.0-1.1 of her head heights
+intended S34b ARM_SHORT girl.* a child of five: her whole arm is 1.0-1.1 of her head heights
+intended S10 ARM_SHORT oldest.* a child, arm partly towards the camera
+intended S11a ARM_SHORT oldest.* a child, arm partly towards the camera
+intended S11b ARM_SHORT oldest.* a child, arm partly towards the camera
+intended S11c ARM_SHORT oldest.* a child, arm partly towards the camera
+intended S22 ARM_SHORT oldest.* a child, arm partly towards the camera
+intended S23 ARM_SHORT oldest.* a child, arm partly towards the camera
+intended S24a ARM_SHORT oldest.* a child, arm partly towards the camera
+intended S24c ARM_SHORT oldest.* a child, arm partly towards the camera
+intended S25a ARM_SHORT oldest.* a child, arm partly towards the camera
+intended S30 ARM_SHORT oldest.* a child, arm partly towards the camera
+intended S31 ARM_SHORT oldest.* a child, arm partly towards the camera
+intended S32 ARM_SHORT oldest.* a child, arm partly towards the camera
+intended S33a ARM_SHORT oldest.* a child, arm partly towards the camera
+intended S33c ARM_SHORT oldest.* a child, arm partly towards the camera
+intended S34a ARM_SHORT oldest.* a child, arm partly towards the camera
+intended S34b ARM_SHORT oldest.* a child, arm partly towards the camera
+intended S10 ARM_SHORT second.* a child, arm partly towards the camera
+intended S11a ARM_SHORT second.* a child, arm partly towards the camera
+intended S11b ARM_SHORT second.* a child, arm partly towards the camera
+intended S11c ARM_SHORT second.* a child, arm partly towards the camera
+intended S22 ARM_SHORT second.* a child, arm partly towards the camera
+intended S23 ARM_SHORT second.* a child, arm partly towards the camera
+intended S24a ARM_SHORT second.* a child, arm partly towards the camera
+intended S24c ARM_SHORT second.* a child, arm partly towards the camera
+intended S25a ARM_SHORT second.* a child, arm partly towards the camera
+intended S30 ARM_SHORT second.* a child, arm partly towards the camera
+intended S31 ARM_SHORT second.* a child, arm partly towards the camera
+intended S32 ARM_SHORT second.* a child, arm partly towards the camera
+intended S33a ARM_SHORT second.* a child, arm partly towards the camera
+intended S33c ARM_SHORT second.* a child, arm partly towards the camera
+intended S34a ARM_SHORT second.* a child, arm partly towards the camera
+intended S34b ARM_SHORT second.* a child, arm partly towards the camera
+intended S10 ARM_SHORT third.* a child, arm partly towards the camera
+intended S11a ARM_SHORT third.* a child, arm partly towards the camera
+intended S11b ARM_SHORT third.* a child, arm partly towards the camera
+intended S11c ARM_SHORT third.* a child, arm partly towards the camera
+intended S22 ARM_SHORT third.* a child, arm partly towards the camera
+intended S23 ARM_SHORT third.* a child, arm partly towards the camera
+intended S24a ARM_SHORT third.* a child, arm partly towards the camera
+intended S24c ARM_SHORT third.* a child, arm partly towards the camera
+intended S25a ARM_SHORT third.* a child, arm partly towards the camera
+intended S30 ARM_SHORT third.* a child, arm partly towards the camera
+intended S31 ARM_SHORT third.* a child, arm partly towards the camera
+intended S32 ARM_SHORT third.* a child, arm partly towards the camera
+intended S33a ARM_SHORT third.* a child, arm partly towards the camera
+intended S33c ARM_SHORT third.* a child, arm partly towards the camera
+intended S34a ARM_SHORT third.* a child, arm partly towards the camera
+intended S34b ARM_SHORT third.* a child, arm partly towards the camera
+intended S10 ARM_RATIO * one half of the arm points at the camera: fixed bone lengths of the base, seen foreshortened
+intended S11a ARM_RATIO * one half of the arm points at the camera: fixed bone lengths of the base, seen foreshortened
+intended S11b ARM_RATIO * one half of the arm points at the camera: fixed bone lengths of the base, seen foreshortened
+intended S11c ARM_RATIO * one half of the arm points at the camera: fixed bone lengths of the base, seen foreshortened
+intended S22 ARM_RATIO * one half of the arm points at the camera: fixed bone lengths of the base, seen foreshortened
+intended S23 ARM_RATIO * one half of the arm points at the camera: fixed bone lengths of the base, seen foreshortened
+intended S24a ARM_RATIO * one half of the arm points at the camera: fixed bone lengths of the base, seen foreshortened
+intended S24c ARM_RATIO * one half of the arm points at the camera: fixed bone lengths of the base, seen foreshortened
+intended S25a ARM_RATIO * one half of the arm points at the camera: fixed bone lengths of the base, seen foreshortened
+intended S30 ARM_RATIO * one half of the arm points at the camera: fixed bone lengths of the base, seen foreshortened
+intended S31 ARM_RATIO * one half of the arm points at the camera: fixed bone lengths of the base, seen foreshortened
+intended S32 ARM_RATIO * one half of the arm points at the camera: fixed bone lengths of the base, seen foreshortened
+intended S33a ARM_RATIO * one half of the arm points at the camera: fixed bone lengths of the base, seen foreshortened
+intended S33c ARM_RATIO * one half of the arm points at the camera: fixed bone lengths of the base, seen foreshortened
+intended S34a ARM_RATIO * one half of the arm points at the camera: fixed bone lengths of the base, seen foreshortened
+intended S34b ARM_RATIO * one half of the arm points at the camera: fixed bone lengths of the base, seen foreshortened
+intended S30 ARM_POP * a run at full speed, arms pumping: 6.7 head heights a second, looked at in the 12 fps strip
+intended S30 HAND_POP * a run at full speed, arms pumping
+intended S30 LEG_POP * a run at full speed: the free foot swings forward
+intended S31 HAND_POP egle.* she falls on her knees, the hand drops into the water
+intended S11c ARM_POP * the children jump for joy, arms fly up
+intended S11c LEG_POP * the children jump for joy
+intended S11c HAND_IN_FACE third.* he stands in front of the oldest: his raised hand passes before his brother's chest and chin
+# director, 24 Dec 2026: one frame of every group below looked at at 300 px (37.35, 38.78, 39.1, 45.92, 47.64, 49.42, 59.42, 65.9, 69.59, 96.15, 102.63, 106.98), the moves on the fixer's 12 fps strips
+intended S03 * egle.*  she walks in the mirror of the eye, legs outside the ball
+intended S09c * *  figures 60 px high on the far beach
+intended S11a * *  the boys throw their arms up at "Two!", hands beside their own heads
+intended S11b * *  the raised arms sink in half a second, punch-in 1.75
+intended S13 * *  men behind a table and behind each other, arms towards us; the guests step in, feet below the picture
+intended S14 * *  her hand is behind his back, his two hands on her back are clean
+intended S15a * *  the same hug, closer
+intended S15b * *  four backs, arms hang, feet outside the picture
+intended S16a * *  children from behind, arms hang, feet flat on the boards
+intended S16b * *  the same, the oldest walks in
+intended S17 * *  forearms point over the table, far men half hidden
+intended S18a * *  the same table
+intended S18b * *  the same table
+intended S18c * *  the same table
+intended S19a * *  men at the table behind her head
+intended S19b * *  men at the table behind her head
+intended S20a * *  all arms are under the blanket
+intended S20c * *  all arms are under the blanket
+intended S27 * *  bowl lifted towards us; spoon to mouth; a small child's arm
+intended S28b * *  bowl, spoon, a small child's arm
+intended S29a * *  bowl, spoon, a small child's arm, hands at the headcloth
+intended S29b * *  bowl, spoon, a small child's arm, hands at the headcloth
+intended S29c * *  hands at the headcloth
+intended S30 * *  a real run, the free arms pump beside the body
+intended S12b HAND_IN_FACE third.L#0  the same jump, the other hand beside the head, 60 px high (looked at at 12 fps)
