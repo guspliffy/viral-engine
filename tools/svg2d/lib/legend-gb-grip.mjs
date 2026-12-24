@@ -12,7 +12,7 @@
 //   GR.skinOf("dead" | "husband" | "mother")   GR.sleeveOf(who)
 // Logs every arm and hand for armcheck / handcheck (owner = who + ".L" / ".R").
 // ===================================================================
-import { M, INK, lerp, clamp, sm, D2R, add, lp, curve, fill, line, clip, rim, shape, union, taper, taperPts, spl, f1, rnd, LW, poly, wid } from "./folklore/cast/clara-ink.mjs";
+import { M, INK, lerp, clamp, sm, D2R, add, lp, curve, fill, line, clip, rim, shape, union, taper, taperPts, spl, f1, rnd, LW, poly, wid, wrap } from "./folklore/cast/clara-ink.mjs";
 import { logArm, logHand } from "./limbs.mjs";
 // len[3], spread, bend (curve of the lobes to the thumb side), thumb [x, y, angle, length], w
 const POSE = {
@@ -41,7 +41,7 @@ export function hand(o) {
   const inner = fill(sh, C.s) + (fore ? fill(taper([o.fore, S([-.02, -.11 ])], [k * .05, k * .05]), C.s) : "") + lobes.slice(0, 2).map((L) => { const p = L.map((r) => S([r[0], r[1] + .035])); return line(curve(p.slice(1, 4)), k * .02, C.l, .75); }).join("") + line(curve([[.12, .16], [.24, .19], [.36, .19]].map(S)), k * .022, C.l, .7) + (C.tip ? lobes.map((L) => { const n = L.length - 1, e = S(add(L[n], [.06, 0])); return `<circle cx="${f1(e[0])}" cy="${f1(e[1])}" r="${f1(k * .085)}" fill="${C.tip}" opacity=".55"/>`; }).join("") : "") + line(gap, lw * .5, INK, .75);
   const n4 = lobes[1][4], thT = T[T.length - 1], at = { tip: S(add(n4, [.08, 0])), palm: S([.3, 0]), thumb: S(thT) };
   if (o.owner) logHand({ owner: o.owner, wrist: [x, y], tip: at.tip, grip: at.palm, pose: typeof o.pose === "string" ? o.pose : "open", headH: o.headH ?? k * 1.55, ...(o.log ?? {}) });
-  return { svg: union(ds, { col: C.b, w: lw * .72, inner, rim: rimsOf(o.lights, k * .032).sort((p, q) => q.a - p.a)[0] }), at, ds };
+  return { svg: wrap(union(ds, { col: C.b, w: lw * .72, inner, rim: rimsOf(o.lights, k * .032).sort((p, q) => q.a - p.a)[0] })), at, ds };
 }
 export function elbowOf(r, w, a, b, side = 1) { const dx = w[0] - r[0], dy = w[1] - r[1], L = Math.hypot(dx, dy) || 1, q = Math.max(L * 1.001, a + b) === a + b ? 1 : L * 1.001 / (a + b), A = a * q, B = b * q, p = clamp((A * A - B * B + L * L) / (2 * L * A), -1, 1) * A, h = Math.sqrt(Math.max(0, A * A - p * p)) * side; return [r[0] + dx / L * p - dy / L * h, r[1] + dy / L * p + dx / L * h]; }
 
@@ -50,17 +50,18 @@ export function arm(o) {
   // a rounded elbow: the bend is drawn in, never a corner
   const nd = lp(lp(root, elbow, .82), lp(elbow, e, .18), .5), el = lp(elbow, nd, .45), pts = [root, m1, el, m2, e], W = [w[0], lerp(w[0], w[1], .55), w[1], lerp(w[1], w[2], .5), w[2]];
   const n = 16, sp = spl(pts), cs = Array.from({ length: n + 1 }, (_, i) => sp(i / n)), N = cs.map((p, i) => { const a = cs[Math.max(0, i - 1)], b = cs[Math.min(n, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / l, (b[0] - a[0]) / l]; });
-  const at = (u, v) => { const z = clamp(u) * n, i = Math.min(n - 1, Math.floor(z)), f = z - i, c = lp(cs[i], cs[i + 1], f), q = lp(N[i], N[i + 1], f); return add(c, q, wid(W, u) * v); }, us = Array.from({ length: 11 }, (_, i) => i / 10), T = [(cs[n][0] - cs[n - 1][0]), (cs[n][1] - cs[n - 1][1])], tl = Math.hypot(...T) || 1;
+  const raw = N.map((q, i) => { const a = N[Math.max(0, i - 1)], b = N[Math.min(n, i + 1)], tr = a[0] * b[1] - a[1] * b[0], len = Math.hypot(cs[Math.min(n, i + 1)][0] - cs[Math.max(0, i - 1)][0], cs[Math.min(n, i + 1)][1] - cs[Math.max(0, i - 1)][1]); return tr / (len || 1); }), kap = raw.map((_, i) => [-2, -1, 0, 1, 2].reduce((m, j) => { const z = raw[clamp(i + j, 0, n)]; return Math.abs(z) > Math.abs(m) ? z : m; }, 0));
+  const at = (u, v) => { const z = clamp(u) * n, i = Math.min(n - 1, Math.floor(z)), f = z - i, c = lp(cs[i], cs[i + 1], f), q = lp(N[i], N[i + 1], f), kp = lerp(kap[i], kap[i + 1], f); let ww = wid(W, u); if (v * kp > 0) ww = Math.min(ww, .8 / Math.abs(kp)); return add(c, q, ww * v); }, us = Array.from({ length: 11 }, (_, i) => i / 10), T = [(cs[n][0] - cs[n - 1][0]), (cs[n][1] - cs[n - 1][1])], tl = Math.hypot(...T) || 1;
   const hem = o.torn ? Array.from({ length: 8 }, (_, i) => { const v = 1 - 2 * (i + .5) / 8; return add(at(1, v), [T[0] / tl, T[1] / tl], w[2] * (i % 2 ? .5 + .5 * rnd(seed, i) : -.28 * rnd(i, seed))); }) : [add(at(1, .5), [T[0] / tl, T[1] / tl], w[2] * .1), add(at(1, -.5), [T[0] / tl, T[1] / tl], w[2] * .1)];
   const wr = (u, sd) => 1 + .035 * Math.sin(u * 17 + seed * 2 + sd), side = (v) => us.map((u) => at(u, v * wr(u, v))), A = side(1), B = side(-1).reverse(), root0 = [at(0, .9), at(-.001, 0)];
   void root0; const d = curve(A, false, .15) + (o.torn ? "L" + hem.map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L") : `Q${f1(hem[0][0])} ${f1(hem[0][1])} ${f1(at(1, 0)[0] + T[0] / tl * w[2] * .12)} ${f1(at(1, 0)[1] + T[1] / tl * w[2] * .12)}Q${f1(hem[1][0])} ${f1(hem[1][1])} ${f1(B[0][0])} ${f1(B[0][1])}`) + curve(B, false, .15).replace("M", "L") + `Q${f1(root[0] - (cs[1][0] - cs[0][0]) * 1.4)} ${f1(root[1] - (cs[1][1] - cs[0][1]) * 1.4)} ${f1(A[0][0])} ${f1(A[0][1])}Z`;
   const ss = o.shade ?? -1, shade = curve([...us.map((u) => at(u, ss * (.2 + .16 * Math.sin(u * 14 + seed)))), ...us.map((u) => at(u, ss * 1.5)).reverse()], true);
-  const F = [[.38, 1, .5, -.1], [.44, 1, .6, .15], [.52, 1, .47, 0], [.6, -1, .7, .1], [.8, 1, .88, -.2], [.16, -1, .3, .1]].map(([a, v, b, v2], i) => { const p = [at(a, v), at((a + b) / 2, lerp(v, v2, .6)), at(b, v2)]; return fill(taper(p, [w[1] * .02, w[1] * .13, w[1] * .02]), C.s) + line(curve(p), lw * .45, C.d); }).join("");
+  const F = [[.4, 1, .5, -.1], [.47, 1, .58, .1], [.64, -1, .74, .0], [.82, 1, .9, .0], [.14, -1, .3, -.1]].map(([a, v, b, v2], i) => { const p = [at(a, v), at((a + b) / 2, lerp(v, v2, .6)), at(b, v2)]; return fill(taper(p, [w[1] * .02, w[1] * .13, w[1] * .02]), C.s) + line(curve(p), lw * .45, C.d); }).join("");
   const hi = line(curve([.08, .2, .34].map((u) => at(u, -ss * .62))) + curve([.62, .74, .86].map((u) => at(u, -ss * .6))), w[1] * .1, C.l, .8);
   let s = shape(d, { col: C.b, w: lw, seed, rims: rimsOf(o.lights, w[1] * .16), inner: fill(shade, C.s) + F + hi + (o.extra?.(at) ?? "") }), cuff = "";
   if (o.cuff) { const q = [[.97, 1.12], [1.0, 1.14], [1.06, .0], [1.0, -1.14], [.97, -1.12]], b = add(at(1, 0), [T[0] / tl, T[1] / tl], w[2] * .5), p = [at(.97, 1.06), add(at(1, 1.05), T, w[2] * .42 / tl), add(b, T, w[2] * .1 / tl), add(at(1, -1.05), T, w[2] * .42 / tl), at(.97, -1.06)]; void q; cuff = shape(curve(p, true, .1), { col: o.cuff, w: lw * .85, seed: seed + 3, inner: "" }); s = cuff + s; }
   if (o.owner) logArm({ owner: o.owner, shoulder: root, elbow, wrist, headH: o.headH, sleeveW: w[0] * 2, cuff: e, ...(o.log ?? {}) });
-  return s;
+  return wrap(s);
 }
 
 export function grip(o = {}) {

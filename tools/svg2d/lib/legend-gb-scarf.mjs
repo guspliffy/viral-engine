@@ -6,7 +6,7 @@
 //        -> { svg = back + front, back (the cloth behind the neck: draw BEFORE the neck), front, at: { knot, endL, endR, loopL, loopR } }    endL / endR = the middle of the lower edge of a tail: a pulling hand sits there.
 //        tight   0 = soft, just laid; 1 = pulled hard: small knot, long creases, loops stand up. Two pulls (shots 2, 15) = tight 0 -> .6 -> 1 with a little back between.
 //        open    0 -> .36 the loop at SCREEN LEFT is drawn into the knot (its tail gets longer: at.endL moves down), .32 -> .68 the other one, .66 -> 1 the knot is gone, the two ends slide apart, the cloth runs round the neck to SCREEN RIGHT and falls (1 = out of the picture, returns "").
-//   SC.band({ at: (s, v) => [x, y], s0, s1, k (px per head height), col, wide 1, lights })      the scarf round a tube seen FROM BEHIND: at(s, v) = the neck's own frame (s 0 base .. 1 head, v -1..1 across). clara-back does this for you.
+//   SC.band({ at: (s, v) => [x, y], s0, s1, k (px per head height), col, wide 1, bent: true (a neck that is bent: rounded outline), lights })      the scarf round a tube seen FROM BEHIND: at(s, v) = the neck's own frame (s 0 base .. 1 head, v -1..1 across). clara-back does this for you.
 //   SC.collar({ x, y, k, w, h, col })  the same band as a plain ring, no tube needed (x, y middle, w half width px, h height px): people seen from behind
 //   SC.cloth({ mode: "lie" | "hang" | "fall", x, y, k, col, u 0..1, t, earth 0..1, lights })   -> { svg, at: { mid, fist, endL, endR } }
 //        "lie"   on a sheet, crumpled, earth in the folds (27; x, y = middle, k = width px)      "hang"  out of a fist (x, y = the fist, k = length px; sway by t) (28-30)
@@ -14,7 +14,7 @@
 // at(s, v), rims and the flowers work on every piece, so nothing is stuck on: the pattern bends with the cloth.
 // ===================================================================
 import * as GB from "./legend-gb-look.mjs";
-import { M, INK, lerp, clamp, uid, rnd, sm, D2R, add, lp, curve, poly, fill, line, clip, shape, ink, spl, taper, f1 } from "./folklore/cast/clara-ink.mjs";
+import { M, INK, lerp, clamp, uid, rnd, sm, D2R, add, lp, curve, poly, fill, line, clip, shape, ink, spl, taper, f1, hull, even, wrap } from "./folklore/cast/clara-ink.mjs";
 export const cols = (c) => (c === "blue" ? { b: M.blu, s: M.bluS, l: M.bluL, d: M.bluD, f: M.bluF } : { b: M.yel, s: M.yelS, l: M.yelL, d: M.yelD, f: M.yelF });
 const LWb = (k) => Math.max(3.5, k * 0.0105);
 // a piece of cloth between two edges (point lists of equal meaning): at(u 0..1 along, v 0..1 across)
@@ -86,16 +86,16 @@ export function bow(o = {}) {
     const kn = Q([[-kr * .95, -kr * .85], [0, -kr * 1.08], [kr * .95, -kr * .85], [kr * 1.1, 0], [kr * .9, kr * .95], [0, kr * 1.16], [-kr * .9, kr * .95], [-kr * 1.1, 0]].map(([a, b]) => [a, b + drop])), g = (a, b) => S([a * kr, b * kr + drop]);
     front += shape(curve(kn, true, .19), { col: C.b, w: lw, seed: 31, rims, inner: fill(curve([g(.2, -1.2), g(.35, 0), g(.1, 1.3), g(1.4, 1.2), g(1.4, -1)], true), C.s) + [[-.55, .15], [-.1, .1], [.35, -.05], [.68, -.12]].map(([a, b]) => line(curve([g(a, -.95), g(a + b, 0), g(a * .9, 1)]), lw * .55, C.d)).join("") + fill(curve([g(-.8, -.6), g(-.45, -.75), g(-.5, .3), g(-.82, .3)], true), C.l, .9) });
   }
-  return { svg: back + front, back, front, at: { knot: S([0, drop]), ...{ loopL: S([0, 0]), loopR: S([0, 0]) }, ...ends } };
+  return { svg: wrap(back + front), back: wrap(back), front: wrap(front), at: { knot: S([0, drop]), ...{ loopL: S([0, 0]), loopR: S([0, 0]) }, ...ends } };
 }
 
 export function band(o) {
   const { at, s0 = .1, s1 = .72, k } = o, C = cols(o.col ?? "yellow"), lw = Math.max(3.5, k * .019), rims = (o.lights ?? []).map((l) => ({ d: [-l.from[0] * k * .018, -l.from[1] * k * .018], col: l.col, a: (l.a ?? .8) * .85 }));
   const G = (u, v) => { const w = v * 2 - 1, bl = (o.wide ?? 1) * (1.17 + .16 * Math.sin(Math.PI * u) + .1 * (1 - u) + .025 * Math.sin(u * 11)); return at(lerp(s0, s1, u) - .06 * (1 - w * w) - (w > 0 ? .03 : 0) * w, w * bl); };
-  const n = 7, pts = [...Array.from({ length: n }, (_, i) => G(i / (n - 1), 0)), ...[.2, .5, .8].map((v) => G(1, v)), ...Array.from({ length: n }, (_, i) => G(1 - i / (n - 1), 1)), ...[.8, .5, .2].map((v) => G(0, v))], d = curve(pts, true);
+  const n = 7, pts = [...Array.from({ length: n }, (_, i) => G(i / (n - 1), 0)), ...[.2, .5, .8].map((v) => G(1, v)), ...Array.from({ length: n }, (_, i) => G(1 - i / (n - 1), 1)), ...[.8, .5, .2].map((v) => G(0, v))], d = curve(o.bent ? even(hull(pts), 22) : pts, true);
   const F = [[.2, 0, .5, 1], [.44, 0, .3, .8], [.62, .02, .82, 1], [.84, 0, .72, .7], [.05, .1, .22, .95]].map(([a, b, c, e]) => { const p = Array.from({ length: 7 }, (_, i) => G(lerp(a, c, i / 6) - .07 * Math.sin(Math.PI * i / 6), lerp(b, e, i / 6))); return fill(taper(p, [k * .008, k * .034, k * .022, k * .003]), C.s) + line(curve(p), lw * .5, C.d); }).join("");
   const shade = curve([G(0, .62), G(.5, .7), G(1, .74), G(1, 1.1), G(.5, 1.15), G(0, 1.1)], true);
-  return shape(d, { col: C.b, w: lw, seed: 7, rims, inner: fill(shade, C.s, .8) + pattern(G, [[.2, .22, .9], [.34, .6, 1], [.62, .3, 1.05], [.75, .74, .85], [.9, .32, .7], [.1, .74, .75], [.52, .9, .7], [.86, .06, .6]], C, k * .052) + F + line(curve(Array.from({ length: 7 }, (_, i) => G(.93, i / 6))), k * .012, C.l, .9) + line(curve(Array.from({ length: 7 }, (_, i) => G(.06, i / 6))), k * .01, C.l, .8) });
+  return wrap(shape(d, { col: C.b, w: lw, seed: 7, rims, inner: fill(shade, C.s, .8) + pattern(G, [[.2, .22, .9], [.34, .6, 1], [.62, .3, 1.05], [.75, .74, .85], [.9, .32, .7], [.1, .74, .75], [.52, .9, .7], [.86, .06, .6]], C, k * .052) + F + line(curve(Array.from({ length: 7 }, (_, i) => G(.93, i / 6))), k * .012, C.l, .9) + line(curve(Array.from({ length: 7 }, (_, i) => G(.06, i / 6))), k * .01, C.l, .8) }));
 }
 export const collar = ({ x, y, k, w, h, ...o }) => band({ k, s0: 0, s1: 1, at: (s, v) => [x + v * w / 1.2, y + h / 2 - s * h - h * .1 * v * v], ...o });
 
@@ -112,15 +112,15 @@ export function cloth(o = {}) {
   if (mode === "hang") {
     const sw = .05 * Math.sin(t * 1.7) + (o.sway ?? 0) / k, a = strip([[-.01, -.02], [-.06 + sw * .2, .25], [-.075 + sw * .6, .6], [-.12 + sw, .94]], [.035, .07, .085, .1], 2, { fl: 6 }), b = strip([[.02, -.02], [.05 + sw * .3, .22], [.09 + sw * .7, .5], [.1 + sw * 1.2, .78]], [.035, .065, .085, .095], 5, { fl: 5, st: [[.8, .4, .8]] });
     const tuft = curve(Q([[-.045, 0], [-.06, -.07], [-.01, -.1], [.045, -.08], [.05, 0]]), true);
-    return { svg: b.svg + a.svg + shape(tuft, { col: C.b, w: lw, seed: 9, rims, inner: fill(curve(Q([[.01, .02], [.02, -.12], [.1, -.1], [.1, .02]]), true), C.s) }), at: { fist: [x, y], mid: a.at(.5, .5), endL: a.at(1, .5), endR: b.at(1, .5) } };
+    return { svg: wrap(b.svg + a.svg + shape(tuft, { col: C.b, w: lw, seed: 9, rims, inner: fill(curve(Q([[.01, .02], [.02, -.12], [.1, -.1], [.1, .02]]), true), C.s) })), at: { fist: [x, y], mid: a.at(.5, .5), endL: a.at(1, .5), endR: b.at(1, .5) } };
   }
   const L1 = [[-.48, .1], [-.34, .0], [-.2, -.08], [-.04, -.04], [.1, .05], [.26, .03], [.47, -.09]], L2 = [[-.36, -.14], [-.2, .0], [-.02, .12], [.18, .1], [.38, .16]];
   if (mode === "fall") {
     const q = sm(.35, 1, u), A = [[-.3, .55], [-.27, .22], [-.13, -.08], [0, -.17], [.13, -.06], [.24, .2], [.33, .44]], r = Math.sin(u * 5 + .6) * .16 * (1 - q), pts = A.map((p, i) => { const f = [p[0] + r * p[1] + .03 * Math.sin(i * 1.7 + u * 9) * (1 - q), p[1] - r * p[0] + .03 * Math.cos(i * 2.1 + u * 8) * (1 - q)]; return lp(f, L1[i], q); });
-    const s = strip(pts, [.085, .075, .07, .075, .07, .075, .09], 4, { fringe: [0, 1], fl: 9 }); return { svg: s.svg, at: { mid: s.at(.5, .5), fist: s.at(.5, .5), endL: s.at(0, .5), endR: s.at(1, .5) } };
+    const s = strip(pts, [.085, .075, .07, .075, .07, .075, .09], 4, { fringe: [0, 1], fl: 9 }); return { svg: wrap(s.svg), at: { mid: s.at(.5, .5), fist: s.at(.5, .5), endL: s.at(0, .5), endR: s.at(1, .5) } };
   }
   const under = strip(L2, [.09, .075, .085, .07, .09], 3, { fringe: [0, 1], fl: 6, st: [[.4, .4, .9]] }), over = strip(L1, [.11, .09, .1, .075, .095, .09, .115], 4, { fringe: [0, 1], fl: 10, st: [[.22, .5, 1], [.52, .5, 1.1], [.82, .4, .8]] });
   const sh = curve(Q([[-.52, .16], [-.3, .24], [0, .22], [.3, .25], [.54, .14], [.3, .02], [-.3, .02]]), true); let cr = ""; for (let i = 0; i < 26; i++) { const p = S([(rnd(i, 3) - .5) * 1.1, .02 + .27 * rnd(i, 8)]); cr += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(k * (.003 + .006 * rnd(i, 5)))}" fill="${M.earthD}"/>`; }
-  return { svg: fill(sh, M.linenS, .9) + under.svg + over.svg + (earth ? cr : ""), at: { mid: over.at(.5, .5), fist: over.at(.45, .5), endL: over.at(0, .5), endR: over.at(1, .5) } };
+  return { svg: wrap(fill(sh, M.linenS, .9) + under.svg + over.svg + (earth ? cr : "")), at: { mid: over.at(.5, .5), fist: over.at(.45, .5), endL: over.at(0, .5), endR: over.at(1, .5) } };
 }
 void uid; void GB; void ink; void clip;
