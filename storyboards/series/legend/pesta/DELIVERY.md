@@ -39,5 +39,5 @@ What was settled for Jonny in the night: `CHOICES.md` in the project folder.
 | Story + look + voices (own thread) | - | $10.97 |
 | Build thread | $88 | $74.38 at the last reading (07:10 UTC pause), about $80 with fix check, render and delivery (estimated) |
 
-Together about $91, roughly 6-7 % of the weekly limit: over the target of 4 %. Why: 14 Opus runs; her whole body in the door was drawn twice (first by the text, then beside the painting that came later), and all six designers read the same long headers. Next time the painting of the monster is there before her body is coded.
+Together about $91, roughly 6-7 % of the weekly limit: over the target of 4 %. Why: 15 Opus runs; her whole body in the door was drawn twice (first by the text, then beside the painting that came later), and all six designers read the same long headers. Next time the painting of the monster is there before her body is coded.
 Not measured per phase. Time: 02:03 to about 08:45 Berlin, with one usage limit pause of 3 h 25 min, so about 3 h 15 min of work. One farm render.
