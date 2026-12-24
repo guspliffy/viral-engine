@@ -9,7 +9,7 @@
 //        at.valleys = the bottoms of the same Vs, at.tips = [thumb, 1, 2, 3], at.wrist, at.outline = the hand as screen points (to let foam run ROUND it), at.d = the same as a path (clip or mask)
 //   held({ x, y (middle of the small hand's back), k, ang (the way the small fingers point, 0 = right), t, tremble 0..1, close 0..1 (0 = her open hand lies under it, 1 = folded round), sleeve: false,
 //          night: true (both in nightshirt linen; false = her day sleeve, same linen, green band) })        shot 20 k 640, shot 34 k 300
-//     -> { svg, at: { small, big, wristS, wristB } }           her hand comes from below right, the child's arm from the left. Turn all of it with ang; mirror: 1 | -1 (-1 = the child's arm from the right)
+//     -> { svg, at: { small, big, wristS, wristB } }           her hand comes from below right, the child's arm from the left. arms: [big, small] = short sleeves of that length (hh), to lie over the arms of a figure (34). Turn all of it with ang; mirror: 1 | -1 (-1 = the child's arm from the right)
 //   tremble(t, a 0..1) -> { r (deg, turn of the hand in the wrist), n (deg, up and down), e 0..1 (how strong now), ph }     6.5 a second, small, in uneven bursts. Fingers and wrist ONLY, never the arm.
 //        The moves use it by themselves (o.tremble); take it for anything she holds (the spoon: r * 0.6)
 import * as EG from "../../legend-eg-look.mjs";
@@ -24,7 +24,7 @@ const FLAT = [[-0.02, -0.14], [0.08, -0.186], [0.16, -0.265], [0.2, -0.4], [0.26
 const SPREAD = (p, u, wide) => { let [x, y] = p; y *= wide; if (x > 0.66 && y > -0.42 * wide) y += (x - 0.66) * u * 0.32 * clamp(y / 0.22, -1, 1); if (y < -0.36 * wide) { y -= 0.03 * u; x += 0.02 * u; } return [x, y]; };
 const inkOf = (k) => lineW(k) * 1.05;
 // a sleeve that ends at x = x1 and runs back to x0 (local units along the arm), hw = half width at both ends
-function sleeve(T, k, { x0, x1, h0, h1, band, wet = 0, t = 0, seed = 1, cloth = "linen" }) {
+function sleeve(T, k, { x0, x1, h0, h1, open = false, band, wet = 0, t = 0, seed = 1, cloth = "linen" }) {
   const w = inkOf(k), n = 7, up = [], lo = []; for (let i = 0; i <= n; i++) { const u = i / n, x = lerp(x1, x0, u), puff = lerp(h1, h0, Math.min(1, u * 2.6) ** 0.7), b = 0.025 * Math.sin(u * 13 + seed); up.push([x, -puff + b]); lo.push([x, puff + b * 0.7]); }
   const pts = [...up.slice().reverse(), [x1 + 0.035, -h1 * 0.5], [x1 + 0.045, 0], [x1 + 0.035, h1 * 0.5], ...lo], d = path(pts.map(T)), id = EG.uid("sl"), sh = path([...lo.slice().reverse(), [x1, h1 * 0.35], [lerp(x1, x0, 0.3), h0 * 0.42], [lerp(x1, x0, 0.65), h0 * 0.3], [x0, h0 * 0.45]].map(T));
   let s = `<path d="${d}" fill="${M[cloth]}" stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round" paint-order="stroke"/><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})"><path d="${sh}" fill="${M[cloth + "D"]}"/>`;
@@ -32,7 +32,7 @@ function sleeve(T, k, { x0, x1, h0, h1, band, wet = 0, t = 0, seed = 1, cloth = 
   let fo = ""; for (let j = 0; j < 6; j++) { const v = -0.78 + j * 0.31, l = 0.24 + 0.26 * hash(j * 3 + seed); fo += taperLine([[x1 - 0.1, v * h1], [x1 - 0.1 - l * 0.5, lerp(v * h1, v * h0, 0.45)], [x1 - 0.1 - l, v * h0 * 0.86]].map(T), w * 0.62, { a: 1, b: 0.05 }); } s += fo;
   // the band: straight edge, woven crosses
   if (band) { const b0 = x1 - 0.13, q = (a, b) => path([[a, -h1 * 1.3], [a + 0.035, 0], [a, h1 * 1.3], [b, h1 * 1.3], [b + 0.035, 0], [b, -h1 * 1.3]].map((p) => { const r = T(p); r[2] = 1; return r; })); s += `<path d="${q(b0, x1 + 0.02)}" fill="${M[band]}"/>`; let z = ""; for (let i = 0; i < 6; i++) { const y = (-0.83 + i * 0.333) * h1, c = x1 - 0.045 - 0.03 * (y / h1) ** 2, r = 0.034; z += `M${[[c - r, y], [c, y - r], [c + r, y], [c, y + r]].map((p) => T(p).map(f1).join(" ")).join("L")}Z`; } s += `<path d="${z}" fill="${M[cloth]}"/>`; }
-  void t; return s + "</g>";
+  void t; s += "</g>"; if (!open) return s; const oc = EG.uid("so"); return `<clipPath id="${oc}"><path d="${path([[x0 + 0.09, -1], [x1 + 0.4, -1], [x1 + 0.4, 1], [x0 + 0.09, 1]].map((p) => { const r = T(p); r[2] = 1; return r; }))}"/></clipPath><g clip-path="url(#${oc})">${s}</g>`;   // open: no line at the far end, it runs into the sleeve of the figure under it
 }
 function skinHand(P, T, k, C, sPts, marks = "", light = null) { const w = inkOf(k), d = path(P.map(T)), id = EG.uid("fh"), base = M[C.f]; return { d, svg: `<path d="${d}" fill="${base}" stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round" paint-order="stroke"/><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${sPts ? `<path d="${sPts.map((S) => path(S.map(T))).join("")}" fill="${mix(M[C.f], M[C.s], 0.62)}"/>` : ""}${light ? `<path d="${light.map((S) => path(S.map(T))).join("")}" fill="${M[C.l]}" opacity=".7"/>` : ""}</g>${marks}` }; }
 export function flatHand(o = {}) {
@@ -58,7 +58,7 @@ export function held(o = {}) {
   const inkP = (d, f, z = 2) => `<path d="${d}" fill="${f}" stroke="${E.ink}" stroke-width="${f1(w * z)}" stroke-linejoin="round" paint-order="stroke"/>`, half = mix(M.skin, M.skinS, 0.3), deep = mix(M.skin, M.skinS, 0.75), fan = op > 0.01 ? X.map((x, i) => path(line([[x, -0.1], [x * 1.12 + 0.01 * i, -0.2 - 0.15 * op], [x * 1.25 + 0.03 * i, -0.22 - 0.27 * op * [0.94, 1.06, 0.95][i]]], () => hw * k))).join("") : "", pd = path(palm.map(T));
   const big = inkP(fan + pd, half) + `<path d="${fan}${pd}" fill="${half}"/><path d="${path([[-0.31, 0.1], [-0.1, 0.17], [0.16, 0.19], [0.24, 0.2], [0.14, 0.3], [0.08, 0.46], [0.1, 0.7], [0.02, 0.72], [-0.03, 0.48], [-0.18, 0.33]].map(T))}" fill="${deep}"/>`;
   const Tb = (p) => T([0.17 + p[1] * 0.98 + p[0] * 0.05, 0.62 - p[0]]);   // the arm runs down
-  const slB = o.sleeve === false ? "" : sleeve(Tb, k, { x0: -2.4, x1: -0.02, h0: 0.36, h1: 0.21, band, seed: 5 }), Ta = (p) => T([-0.3 + p[0], p[1]]), slS = o.sleeve === false ? "" : sleeve(Ta, k, { x0: -2.0, x1: 0.0, h0: 0.24, h1: 0.16, band, seed: 3 });
+  const slB = o.sleeve === false ? "" : sleeve(Tb, k, { x0: o.arms ? -o.arms[0] : -2.4, x1: -0.02, h0: o.arms ? o.arms[2] ?? 0.27 : 0.36, h1: 0.21, open: !!o.arms, band, seed: 5 }), Ta = (p) => T([-0.3 + p[0], p[1]]), slS = o.sleeve === false ? "" : sleeve(Ta, k, { x0: o.arms ? -o.arms[1] : -2.0, x1: 0.0, h0: o.arms ? 0.19 : 0.24, h1: 0.16, open: !!o.arms, band, seed: 3 });
   let over = ""; if (ov > 0.01) {
     // one silhouette: a round back of three lobes, open below where the tips lie on the small hand
     const yT = X.map((_, i) => lerp(-0.2, [0.075, 0.1, 0.06][i], ov)), yS = lerp(-0.2, -0.265, ov), c = (i) => X[i] - 0.02 * ov, P1 = [[c(0) - hw - 0.012, -0.12], [c(0) - hw + 0.02, yS + 0.045], [c(0) + 0.03, yS], [c(1), yS - 0.012], [c(2) - 0.02, yS + 0.004], [c(2) + hw - 0.015, yS + 0.05], [c(2) + hw + 0.008, -0.12]]; for (let i = 2; i >= 0; i--) { const y = Math.max(yT[i], -0.115), l = y - 0.02; P1.push([c(i) + hw, lerp(-0.12, l, 0.75)], [c(i) + hw * 0.72, y - 0.012], [c(i), y + 0.022], [c(i) - hw * 0.72, y - 0.012]); if (i) P1.push([c(i) - hw + 0.004, lerp(-0.12, l, 0.72)]); else P1.push([c(0) - hw - 0.004, lerp(-0.12, l, 0.7)]); }
