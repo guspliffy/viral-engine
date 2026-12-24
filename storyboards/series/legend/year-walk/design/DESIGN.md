@@ -12,11 +12,11 @@ Our folklore look (paper 4), finish of Kuntilanak / Izanami / The Unquiet Grave.
 
 ## B. The ghost sow (Gloson; designed AND coded by Opus; unique, no part from any earlier monster)
 **Idea:** a sow as big as a barn door that swims UNDER the snow like a shark. First we only see her back: a row of rusty saw teeth, as tall as the girl's knee, cutting through the smooth snow.
-- **Body:** starved and huge at once: heavy sagging head and shoulders, ribs and hip bones under hide, black-brown skin like wet burnt leather, thin bristles as long as needles with ice drops on them. The saw grows out of the spine: real iron, rust, broken teeth, skin healed badly round it, scraps of cloth and fir twigs caught in it.
+- **Body:** starved and huge at once: heavy sagging head and shoulders, ribs and hip bones under hide, **bone-pale hide like old candle wax, frozen hard, hanging in folds, torn open over black emptiness** (decided after the pictures, RESULTS.md), thin white bristles as long as needles with ice on them. The saw grows out of the spine: real iron, rust, broken teeth, skin healed badly round it, scraps of cloth and fir twigs caught in it.
 - **Head:** long, low, scarred, split much too far back; two pairs of tusks, one has grown back through her own lip; wet snout as big as the girl's whole face, steam. Small crooked teeth in several rows. Never a grin, never a cartoon pig, never a boar from a hunting picture.
 - **Eyes:** she has two burning ones, deep ember orange with a slit, and MORE of them, small, glowing under the hide in rows along neck and flanks like coals under ash (in the old records her whole body is covered with glowing eyes). They close and open one after the other, in a wave from head to tail.
 - **OWN MOVEMENT:** glides under the snow, the surface bulges and the saw draws a clean line; circles; sinks; bursts straight up out of the snow in front of us; stops dead one hand from the face and LISTENS with her head tilted, ear flap lifted. She sinks backwards into the snow and it closes over her.
-- **Light:** black against blue snow, ice-blue rim, her embers light the girl's face orange from below.
+- **Light:** bone-pale against black firs, half of her in black shadow, ice-blue rim, her embers light the girl's face orange from below.
 
 ## People (movement base; new hair, face, colours, clothes; `fine: true`)
 - **Elin, 11** = `makeKate` or `makeLuz` body. Straw-blond hair in two short plaits, freckles, grey eyes, grey wool coat, dark blue skirt, brown boots, pale yellow headscarf, and **thick RED knitted mittens** with a white star: the only strong red in the film. Her breath is always visible outside.
