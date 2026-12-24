@@ -92,7 +92,7 @@ const XH = {
 };
 const XN = {
   calm: { ms: .3, bl: .7 }, joy: { open: 1.0, low: .16, bi: .01, ba: .022, mo: .1, ms: 1, mw: 1.3, lau: .95, te: 1, bl: .95, cheek: .6 }, call: { open: .94, low: .1, bi: .02, ba: .026, mo: .15, ms: .75, mw: 1.24, lau: .8, te: 1, bl: .95, cheek: .4 },
-  wait: { open: 1.04, bi: .046, bo: -.014, ms: -.36, mw: .66, iris: 1.04, bl: .55 }, sleepy: { open: .4, low: .06, bi: .012, bo: -.006, mo: .024, mr: .5, ms: .05, mw: .62, wk: 1, bl: .85 }, laughSmall: { shut: 1, hap: 1, low: .3, ba: .022, mo: .075, ms: .95, mw: 1.1, lau: 1, te: 1, bl: 1, cheek: .8 },
+  wait: { open: 1.04, bi: .046, bo: -.014, ms: -.36, mw: .66, iris: 1.04, bl: .55 }, sleepy: { open: .4, low: .06, bi: .012, bo: -.006, mo: .024, mr: .5, ms: .05, mw: .62, wk: .4, bl: .85 }, laughSmall: { shut: 1, hap: 1, low: .3, ba: .022, mo: .075, ms: .95, mw: 1.1, lau: 1, te: 1, bl: 1, cheek: .8 },
 };
 export const CU_EXPR = { hunter: XH, nina: XN };
 function expression(e, who) {

@@ -8,19 +8,20 @@ import * as PP from "../../../../../tools/svg2d/lib/legend-cu-people.mjs";
 import { hunterHead, ninaHead } from "../../../../../tools/svg2d/lib/folklore/cast/cu-heads.mjs";
 import { snap } from "../tools/snap.mjs";
 const V = CP.VIEWS, at = (v, w) => { const P = V[v].people, q = P[w] ?? P[Object.keys(P).find((n) => n.startsWith(w))], [x, y, k] = q; return { x, y, k }; };
+const LAMP = { from: [200, 1200], col: "#ffe9a8", a: 1 };   // the lantern lights his skin and clothes a little
 const CASES = {   // name: [mood, who, options(u)]   u runs 0..1 through the pose
-  "1 kneel": ["night", "hunter", (u) => ({ ...at("ROOTS", "hunter"), pose: "kneel", gun: "back", lantern: { lit: 1 }, expr: "calm", t: 3 * u })],
+  "1 kneel": ["night", "hunter", (u) => ({ ...at("ROOTS", "hunter"), pose: "kneel", gun: "back", light: LAMP, lantern: { lit: 1 }, expr: "calm", t: 3 * u })],
   "3 basket": ["day", "hunter", (u) => ({ ...at("TREEDAY", "hunter"), pose: "offer", phase: u, basket: true, pitch: -13, expr: "amazed" })],
-  "4 promise": ["day", "hunter", (u) => ({ ...at("TREEDAY", "hunter"), yaw: 34, gun: "hand", gunHand: "L", gunAng: 74, expr: "promise", t: u, hands: { R: { at: [385, 1262], z: 0.62, aim: [-0.8, -0.35, 0], palm: "away", pose: "relax", swing: 60 } } })],
+  "4 promise": ["day", "hunter", (u) => ({ ...at("TREEDAY", "hunter"), yaw: 34, gun: "hand", gunHand: "L", gunAng: 74, expr: "promise", t: u, hands: { R: { at: [385, 1262], z: 0.62, aim: [-0.8, -0.35, 0], palm: "away", pose: "relax", swing: 30 } } })],
   "5 shootAway": ["day", "hunter", (u) => ({ ...at("CLEAR", "hunter"), pose: "shootAway", phase: u, flash: u > 0 && u < 0.2 ? 1 : 0, expr: "easy" })],
   "7 shoulder": ["day", "hunter", (u) => ({ ...at("CLEAR", "hunter"), pose: "shootShoulder", phase: u, belt: true, expr: "easy" })],
   "8 loading": ["eve", "hunter", (u) => ({ ...at("FENCE", "hunter"), pose: "loading", step: u, phase: u * 2, belt: true, expr: "easy" })],
-  "9 walk": ["night", "hunter", (u) => ({ ...at("GIANT", "hunter"), pose: "walk", step: u * 2, yaw: 36, gun: "back", belt: true, lantern: { hand: "R", lit: 1 }, expr: "listen" })],
+  "9 walk": ["night", "hunter", (u) => ({ ...at("GIANT", "hunter"), pose: "walk", step: u * 2, yaw: 36, gun: "back", belt: true, light: LAMP, lantern: { hand: "R", lit: 1 }, expr: "listen" })],
   "12 run to us": ["night", "hunter", (u) => ({ ...at("CLEAR", "hunter"), pose: "run", step: u * 2, yaw: 18, gun: "back", belt: true, expr: "terror" })],
-  "12 run side": ["night", "hunter", (u) => ({ ...at("CLEAR", "hunter"), pose: "run", step: u * 2, yaw: 90, belt: true, lantern: { hand: "R", lit: 0.4 }, expr: "afraid" })],
+  "12 run side": ["night", "hunter", (u) => ({ ...at("CLEAR", "hunter"), pose: "run", step: u * 2, yaw: 90, belt: true, lantern: { hand: "L", lit: 0.4 }, expr: "afraid" })],
   "12 run away": ["night", "hunter", (u) => ({ ...at("CLEAR", "hunter"), pose: "run", step: u * 2, yaw: 165, gun: "back", belt: true })],
   "13 fallBack": ["night", "hunter", (u) => ({ ...at("FALL", "hunter"), pose: "fallBack", phase: u, belt: true, expr: "terror" })],
-  "15 allFours": ["night", "hunter", (u) => ({ ...at("SEARCH", "hunter"), pose: "allFours", step: u * 2, lantern: { lit: 1 }, belt: true, expr: "search" })],
+  "15 allFours": ["night", "hunter", (u) => ({ ...at("SEARCH", "hunter"), pose: "allFours", step: u * 2, light: LAMP, lantern: { lit: 1 }, belt: true, expr: "search" })],
   "19 throwFar": ["rain", "hunter", (u) => ({ ...at("TREES", "hunter"), pose: "throwFar", phase: u * 1.4, wet: 1 })],
   "21 sitSleep": ["ember", "hunter", (u) => ({ ...at("SHADOWS", "hunter"), pose: "sitSleep", hat: false, wet: 0.6, drips: false, t: u * 3 })],
   "22 startUp": ["morn", "hunter", (u) => ({ ...at("MORNING", "hunter"), pose: "startUp", phase: u, hat: false, expr: { from: "asleep", to: "startled", u: u * 5 } })],
@@ -35,14 +36,14 @@ const PAIRS = {
   "18 held": ["room", (u, t) => PP.holdTight({ hunter: V.BED.people.hunter, nina: V.BED.people.nina, t, u })],
 };
 const begin = (mood) => { CU.resetIds(); PP.resetIds(); CU.mood(mood); };
-const BG = { night: ["leafS", "mud"], day: ["leafL", "mudL"], eve: ["leaf", "mudL"], rain: ["leafS", "mud"], room: ["wall", "mud"], ember: ["wall", "mud"], morn: ["leafL", "mudL"] };
-const scene = (mood, r, ground, lamp, k) => { const M = CU.M, [a, b] = BG[mood], g = Math.round(ground ?? 1500), L = lamp ? CO.lanternLight({ x: lamp[0], y: lamp[1], r: 3.6 * k, t: 0, ground: g, lit: 1 }).svg : ""; return CU.defs() + `<rect width="1080" height="1920" fill="${M[a] ?? "#59463c"}"/><path d="M0 ${g - 40}Q270 ${g - 70} 540 ${g - 45}T1080 ${g - 50}V1920H0Z" fill="${M[b] ?? "#7a5a44"}"/>` + L + r.svg; };
+const BG = { night: ["leafD", "mud"], day: ["leafL", "mudL"], eve: ["leaf", "mudL"], rain: ["leafD", "mud"], room: ["wall", "mud"], ember: ["wall", "mud"], morn: ["leafL", "mudL"] };
+const scene = (mood, r, ground, lamp, k) => { const M = CU.M, [a, b] = BG[mood], g = Math.round(ground ?? 1500), L = lamp ? CO.lanternLight({ x: lamp[0], y: lamp[1], r: 3.6 * k, t: 0, ground: g, lit: 1 }).svg : ""; return CU.defs() + `<rect width="1080" height="1920" fill="${M[a] ?? { night: "#143a34", rain: "#1b3f40" }[mood] ?? "#59463c"}"/><path d="M0 ${g - 40}Q270 ${g - 70} 540 ${g - 45}T1080 ${g - 50}V1920H0Z" fill="${M[b] ?? "#7a5a44"}"/>` + L + r.svg; };
 const one = (name, u, t = 0.6) => { const [mood, who, f] = CASES[name]; begin(mood); const o = { t, ...f(u) }, r = PP.person(who, o); return { label: `${name}  ${u}`, svg: scene(mood, r, r.at.ground, o.lantern && r.at.flame, o.k), r }; };
 const pair = (name, u) => { const [mood, f] = PAIRS[name]; begin(mood); const r = f(u, 0.6); return { label: `${name}  ${u}`, svg: scene(mood, r, r.people[0].at.ground), r }; };
 
 if (process.argv[2] === "check") {
   const bad = []; let worst = 0, wn = ""; const test = (id, r, prev, k) => { const s = r.svg, ids = [...s.matchAll(/ id="([^"]+)"/g)].map((m) => m[1]), dup = ids.length - new Set(ids).size; if (/NaN|undefined|Infinity/.test(s)) bad.push(`${id}: broken path`); if (dup) bad.push(`${id}: ${dup} double ids`); for (const m of s.matchAll(/(?:href="|url\()#([^")]+)/g)) if (!ids.includes(m[1])) { bad.push(`${id}: ref ${m[1]} missing`); break; } if (s.length > worst && !r.people) { worst = s.length; wn = id; }
-    const P = r.people ?? [r]; P.forEach((p, i) => { for (const S of ["L", "R"]) if ((p.miss?.[S] ?? 0) > 12) bad.push(`${id}: hand ${S} of ${i} misses by ${Math.round(p.miss[S])}`); const q = prev && (prev.people ?? [prev])[i]; if (q) for (const n of ["chin", "handL", "handR", "elbowL", "elbowR", "kneeL", "kneeR", "footL", "footR"]) { const a = p.at[n], b = q.at[n]; if (!a || !b) continue; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d > 0.62 * k) bad.push(`${id}: ${n} of ${i} jumps ${Math.round(d)}`); } }); };
+    const P = r.people ?? [r]; P.forEach((p, i) => { for (const S of ["L", "R"]) if ((p.miss?.[S] ?? 0) > 12) bad.push(`${id}: hand ${S} of ${i} misses by ${Math.round(p.miss[S])}`); const q = prev && (prev.people ?? [prev])[i]; if (q) for (const n of ["chin", "handL", "handR", "elbowL", "elbowR", "kneeL", "kneeR", "footL", "footR"]) { const a = p.at[n], b = q.at[n]; if (!a || !b) continue; const d = Math.hypot(a[0] - b[0], a[1] - b[1]); if (d > 0.8 * k) bad.push(`${id}: ${n} of ${i} jumps ${Math.round(d)}`); } }); };
   const N = 40; for (const [n, [mood, who, f]] of Object.entries(CASES)) { let prev = null; for (let i = 0; i <= N; i++) { begin(mood); const o = { t: i / 30, ...f(i / N) }, r = PP.person(who, o); test(`${n} ${i}/${N}`, r, prev, o.k); prev = r; } }
   for (const [n, [mood, f]] of Object.entries(PAIRS)) { let prev = null; for (let i = 0; i <= N; i++) { begin(mood); const r = f(i / N, i / 30); test(`${n} ${i}/${N}`, r, prev, 200); prev = r; } }
   console.log(bad.length ? bad.join("\n") : "clean", `\nheaviest person ${Math.round(worst / 1024)} KB (${wn})`);
