@@ -271,7 +271,11 @@ function s16(t, x) {
 }
 
 // ================================================================ the film
-const SHOTS = { 1: s1, 2: s2, 3: s3, 4: (t, x) => (x.framing === "B" ? s4b : s4a)(t, x), 5: s5, 7: s7, 9: s9, 10: s10, 11: s11, 12: (t, x) => ({ A: s12a, B: s12b, C: s12c })[x.framing ?? "C"](t, x), 13: s13, 14: s14, 15: (t, x) => (x.framing === "B" ? s15b : s15a)(t, x), 16: s16 };
+// the opening never holds one picture longer than 2.5 s: 2A = close on the heel that stamps down, 2B = the whole foot, its toes behind; 3B = close on the hands that take the gun
+const near = (g, z, [cx, cy], [tx, ty]) => `<g transform="translate(${r1(tx)} ${r1(ty)}) scale(${z.toFixed(4)}) translate(${r1(-cx)} ${r1(-cy)})">${g}</g>`;
+const s2cut = (t, x) => (x.framing === "A" ? near(s2(t, x), 2.05 + 0.1 * ease(x.s / 1.8), [250, 1250], [470, 1130]) : s2(t, x));
+const s3cut = (t, x) => (x.framing === "B" ? near(s3(t, x), 1.85 + 0.08 * ease(lin(t, x.f0, x.f1)), [560, 960], [540, 1010]) : s3(t, x));
+const SHOTS = { 1: s1, 2: s2cut, 3: s3cut, 4: (t, x) => (x.framing === "B" ? s4b : s4a)(t, x), 5: s5, 7: s7, 9: s9, 10: s10, 11: s11, 12: (t, x) => ({ A: s12a, B: s12b, C: s12c })[x.framing ?? "C"](t, x), 13: s13, 14: s14, 15: (t, x) => (x.framing === "B" ? s15b : s15a)(t, x), 16: s16 };
 export const HAS = Object.keys(SHOTS).map(Number);
 export function draw(shot, t, x) { PP.resetIds(); return SHOTS[shot]?.(t, x) ?? ""; }
 // footfalls of a walk / run whose step runs from a to b (1 = two footfalls, one at every half); at(step) -> seconds

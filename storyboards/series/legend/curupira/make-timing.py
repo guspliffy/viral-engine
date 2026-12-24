@@ -8,7 +8,7 @@ SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-
 GAP = {"L02": [0.4], "L05": [0.5], "L06": [0.4], "L08": [0.45], "L09": [0.45], "L12": [0.42, 0.5], "L13": [0.45, 0.5], "L15": [0.7], "L16": [0.45], "L17": [0.5], "L21": [0.5], "L22": [0.6], "L24": [0.55]}
 # shot: (view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, "start" | ("word", line, n, d) | ("after", line, s) | ("line", line, s) | seconds)])
 S = [
- (1, "ROOTS", "night", 2.6, .35, [("L01", .1)]), (2, "PRINTLOW", "night", 2.7, .4, [("L02", .1)]), (3, "TREEDAY", "day", 2.9, .5, [("L03", .1)]),
+ (1, "ROOTS", "night", 2.6, .26, [("L01", .1)]), (2, "PRINTLOW", "night", 2.7, .4, [("L02", .2)], [("A", 0), ("B", ("word", "L02", 2, -.08))]), (3, "TREEDAY", "day", 2.9, .5, [("L03", .1)], [("A", 0), ("B", ("word", "L03", 6, -.05))]),
  (4, "TREEDAY", "day", 4.2, .5, [("L04", .15), ("L05", .6)], [("A", 0), ("B", ("line", "L05", -.4))]), (5, "CLEAR", "day", 2.4, .8, [("L06", .1)]),
  (6, "YARD", "eve", 5.0, .5, [("L07", .45), ("L08", 1.35)], [("A", 0), ("B", ("line", "L08", -.45))]),
  (7, "CLEAR", "day", 3.8, 1.25, [("L09", .1)], [("A", 0), ("B", ("word", "L09", 3, -.1)), ("C", ("word", "L09", 6, -.05))]), (8, "FENCE", "eve", 3.7, 1.15, [("L10", .7)]),
