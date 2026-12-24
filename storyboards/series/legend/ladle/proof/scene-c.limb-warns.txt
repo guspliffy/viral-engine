@@ -1,0 +1,29 @@
+# looked at on 290 px crops, 23 Dec 2026 (SC)
+intended S24 ARM_RATIO nami.R foreshortened: both hands on the shaft, the forearm comes towards us
+intended S24 ARM_SHORT gran.L sits, his arms are braced behind him and under water
+intended S24 WRIST_BEND gran.R hands flat against the planks behind him, under water
+intended S24 WRIST_BEND gran.L hands flat against the planks behind him, under water
+intended S25a ARM_SHORT gran.R seen from the front, forearms towards us
+intended S25b ARM_POP father.R the throw: he bails faster than all of them
+intended S25b HAND_POP father.R the throw: he bails faster than all of them
+intended S25c ARM_RATIO nami.L foreshortened: both hands on the shaft
+intended S26c ARM_RATIO nami.L foreshortened: both hands on the shaft
+intended S27 ARM_POP nami.R she runs into the picture, first frames at its edge
+intended S27 LEG_POP nami.L under water, she runs into the picture
+intended S27 ARM_SHORT nami.L runs, elbows bent
+intended S27 ARM_SHORT nami.R runs, elbows bent
+intended S27 ARM_RATIO father.R the sleeve hides the upper arm, foreshortened towards us
+intended S27 ELBOW_UP father.R one frame at the start, the arm lies low before him inside the sleeve
+intended S27 FOOT_UP nami.R under the surf, not seen
+intended S29 ARM_POP father.R he pulls the hand back
+intended S29 ARM_RATIO father.R the sleeve hides the upper arm, foreshortened towards us
+intended S29 FOOT_UP nami.R under the surf, not seen
+intended S30 ARM_SHORT nami.R hangs, seen from the front, hand in the water
+intended S30 ARM_RATIO nami.L her hand looks for his, forearm towards us
+intended S33 ARM_RATIO nami.L holds the cup, forearm towards us
+intended S33 ARM_RATIO gran.R hand on her shoulder, arm towards us
+intended S34 FOOT_UP nami.L from behind and a little above: heels first, the soles stand flat
+intended S34 FOOT_UP nami.R from behind and a little above: heels first, the soles stand flat
+intended S35 FOOT_UP nami.L from behind and a little above: heels first, the soles stand flat
+intended S35 FOOT_UP nami.R from behind and a little above: heels first, the soles stand flat
+intended S25b WRIST_BEND father.R 81 deg for one frame in the throw, the fist turns with the shaft; clean at 290 px

@@ -1,0 +1,54 @@
+{
+ "_about": "Tailypo (USA, Appalachia), folklore recipe A, v2 23 Dec 2026 (v1 + swipe review + stranger check). Speakers: N narrator, A Ada (8), P Pa, T the Tailypo. Say TAY-lee-poh. BUILD: L13 and L15 are cut in two in the clock (L13b, L15b), same takes.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "A": {
+   "cast": "girl"
+  },
+  "P": {
+   "cast": "father"
+  },
+  "T": {
+   "cast": "deep-monster"
+  }
+ },
+ "lines": [
+  ["L01", "N", "That's not the dog.", "low, close, calm"],
+  ["L02", "A", "Calico... move over.", "half asleep, smiling"],
+  ["L03", "T", "Tailypo... Who's got my tailypo?", "slow, deep, almost friendly"],
+  ["L04", "N", "In Appalachia, they call it the Tailypo.", "steady, clear on the name"],
+  ["L05", "N", "That evening, they were starving. It crept in, and Pa's axe was faster.", "quick, tense"],
+  ["L06", "A", "Pa... give it some of our rabbit.", "small, kind, scared"],
+  ["L07", "N", "There never was any rabbit.", "quiet, terrible"],
+  ["L08", "T", "Every night I don't have it, I take one of yours.", "calm, a deal"],
+  ["L09", "N", "Pa could have told it who ate the tail. He looked at Ada, and kept quiet.", "slow, close"],
+  ["L10", "N", "Outside, the barking stopped.", "low"],
+  ["L11", "A", "Pa, my back itches.", "sleepy, a bit cross"],
+  ["L12", "P", "That's just the wool.", "tired, warm"],
+  ["L13", "N", "The second night,", "low, close"],
+  ["L13b", "N", "it found the bowl.", "low, close"],
+  ["L14", "T", "Which one of you?", "slow, curious"],
+  ["L15", "N", "It took the second dog.", "quiet, uneasy"],
+  ["L15b", "N", "And Calico wouldn't sleep in her bed anymore.", "quiet, uneasy"],
+  ["L16", "T", "One of yours.", "friendly, through the door"],
+  ["L17", "A", "No, Pa! Not Calico!", "crying, loud"],
+  ["L18", "P", "It's him or you.", "hard, breaking"],
+  ["L19", "N", "The fourth night, there was nothing left to give.", "very quiet"],
+  ["L20", "P", "I ate it. Take me.", "firm, afraid"],
+  ["L21", "A", "He's lying! It wasn't rabbit. It was me!", "shouted, crying, brave"],
+  ["L22", "P", "Please! You'll grow a new one!", "begging, shouted"],
+  ["L23", "T", "It is growing.", "slow, pleased"],
+  ["L24", "N", "In the morning, it had given all three dogs back.", "warm, puzzled"],
+  ["L25", "A", "Calico... you came back.", "half asleep, happy"],
+  ["L26", "P", "Ada... that's not the dog.", "very quiet, horrified"],
+  ["L27", "A", "Ow!", "short, surprised, awake"],
+  ["L28", "T", "There's my tailypo.", "tender"]
+ ],
+ "say": {
+  "L03": "Taily-poe... Who's got my taily-poe?",
+  "L04": "In Appa-latch-uh, they call it the Taily-poe.",
+  "L28": "There's my taily-poe."
+ }
+}

@@ -1,0 +1,13 @@
+# C1: the cabin (one room, seven lights)
+stage: design
+You design AND code it yourself. Read whole: CLIP/briefs/COMMON.md, CLIP/SHOT-SPEC.md, header + VIEWS + STATE of LIB/legend-tp-plan.mjs. Look at ref/key-I1.jpg, key-I9.jpg, key-I8.jpg.
+WHY: one poor, snowed-in log cabin that gets darker every night while its fire dies, and gold at the end. It must look built by hand and loved, and it must be the SAME room in every view.
+OWN: LIB/legend-tp-cabin.mjs, CLIP/proof/cabin.mjs.
+BUILD
+1. Parts, each at (x, y, k or w, h) with light from TP.M: `logs(rect, o)` (round logs with grain, knots, moss chinks, cut ends at corners), `boards(o)` floor in perspective to the view's hz (worn, nails, knots, dust), `beams(o)`, `window(o)` (four panes, snow up to `drift` 0..1, sky by mood), `door(o)` (planks, Z-brace, iron latch, `open` 0..1, `crack` px; outside through it: porch post, blue snow, black trees, falling snow from the elements), `hearth(o)` (field stones, mantel with small things, iron pot on its hook, fire from the elements with `power`), `gap(o)` (missing board, broken edge, real depth), `bed(o)`: headboard, footboard, posts, pillow (dented by a head at a point), turned-back sheet and the patchwork quilt (hand-cut patches in a perspective grid, cross stitches, each patch its own cloth: checks, dots, stripes; the quilt can lie over a body: `bulge` points; `lift` for 29), split back / mid / front so that people and the creature can lie between.
+2. `set(view, st)` -> { back, mid, front, light, at }: every VIEW of PL composed from the parts with the view's numbers; st = { fire, door, crack, drift, trunkAt, collars, t ... } with defaults from PL.STATE by shot. Story things in every wide: herb bunches, a tin lamp (out), a rifle rack that is empty, Ada's drawing in charcoal on a log, snow melting in a pan, firewood getting less every night (`wood` 8, 5, 2, 0).
+   Close-ups (ARM, STUMP, MOUTH, SPOON, POINT stations, FINGERS, PINCH, SMILE ...) get a real, soft, readable piece of the same room behind them, never flat darkness.
+3. `light(view, st)`: hearth glow that breathes with the fire's light.k, blue from door / window, dark corners; near-black at most 30 % of a frame. The seven moods must each look like another time.
+ROUGH BEFORE DETAIL: BED and RISE first as grey boxes beside key-I1 / key-I9 with the PL numbers; detail only when they match.
+DONE WHEN: sheets cabin-views.jpg (all views, thumbnails 270 px wide in their moods), cabin-BED.jpg (fire + gold, beside key-I1), cabin-RISE.jpg, cabin-UNDER.jpg (beside keys), cabin-moods.jpg (BED in all seven). A whole set <= 260 KB; fire and snow move.
+OUT OF SCOPE: people, creature, dogs, table things and other props (C2).

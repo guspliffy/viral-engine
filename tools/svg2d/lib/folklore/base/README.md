@@ -53,15 +53,19 @@ svg += scene(f.people, f.solids, cam).svg;
 | `makeJosie`, `makeBrother` | `wendigo-kids.mjs` | girl of ten in a knitted sweater, boy of seven with braces |
 | `makeMika`, `makeHana`, `makeTekeGran` | `teke-teke.mjs` | two schoolgirls of thirteen (`scarf`, `coat`), grandmother in a quilted jacket (`apron`) |
 | `makeSayFather`, `makeSayGirl`, `makeSayMother` | `sayona.mjs` | modern father, girl of seven in pyjamas, mother in a cardigan |
+| `makeMama`, `makeAdi` | `toyol.mjs` | woman of thirty in a flowered blouse and batik sarong (`state` 0-2 = healthy, pale, grey), boy of seven in a vest and checked sarong (`bag`) |
 | `makeLuz`, `makeLechuzaGran` | `lechuza.mjs` | girl of eleven in a white gown, grandmother (`shawl`) |
 | `makeInga`, `makeSelkieDad`, `makeSelkieMom` | `selkie.mjs` | girl of seven, bearded father in a jumper, mother with long dark hair |
 | `makeJiangGirl`, `makeJiangDad`, `makeJiangMom`, `makeWalker` | `jiangshi.mjs` | girl of nine, father in a long robe, mother, old man with a white beard (`hat`) |
 | `makeMateo`, `makeNanay` | `manananggal.mjs` | man of twenty, his mother |
 | `makeMina`, `makeEmil` | `sandman.mjs` | girl of eleven and boy of six in nightshirts |
+| `makeAsha`, `makeRavi`, `makeMom` | `nale-ba.mjs` | Indian family around 1990: girl of ten in a green dress with braids and red ribbons, boy of five in vest and shorts, mother in a yellow sari (`bag`) |
 | `makeGudrun`, `makeSister` | `dark-river.mjs` | young woman with red plaits (`coat: false` = blue dress), girl of nine |
 | `makeJun`, `makeLin`, `makeLinMother` | `red-envelope.mjs` | young man in a vest, young woman, her mother |
 | `makeTundaMama`, `makeTundaLuz`, `makeNilo`, `makeAbuela` | `la-tunda.mjs` | mother with a head wrap, girl of ten, boy of six in shorts, grandmother |
 | `makeMiser`, `makeWife` | `two-mouths.mjs` | poor man with a topknot, wife in a kimono |
+| `makeAda`, `makeTailypoPa` | `tailypo.mjs` | girl of eight in a long cream nightshirt (`wool` = grey blanket), bearded father in red and black plaid (film poses: `cast/tp-people.mjs`) |
+| `makeNami`, `makeGran` | `fy-nami.mjs`, `fy-gran.mjs` | girl of eleven in a patched jacket far too big, bald old fisherman in a straw cape. Not in `cases.mjs`: 111 of 131 base moves are clean; give them no `table`, `cold`, `dig`, `climb`, `hug`, `hugKneel`, `carry`, `pull`, him no `drink`, `write`, `sweep`, `pot`, `stir`, `cut`. Their own moves (swim, bail, row, plank, waist-deep, hug in a boat ...) are in `../cast/fy-moves.mjs`, clean from the views that file lists |
 | `makePeMum`, `makePeDad`, `makePeGramps`, `makePeBoy`, `makePeTot` | `pesta-home.mjs` | Norwegian farm family: rosy mother in a headcloth, bearded father (`hat: false` = indoors), bald grandfather, boy of five, girl of three |
 | `makeRypa` | `pesta-girl.mjs` | girl of nine, Norwegian: `state: "home"` mustard dress, bare feet, one plait; `"wild"` torn dress, sheepskin vest, feathers in loose hair; `"new"` blue dress, two plaits (`dust` 0..1) |
 | `makeNico` | `nico.mjs` | baby of ten months (`socks`); only the baby moves |

@@ -1,8 +1,11 @@
 // Limb gate (4 Dec 2026, Jonny on the Tokoloshe final: "arms, hands, legs and feet dont look weird or glitched"). Tokoloshe went
 // out with 157 arm WARNs waved through as "0 FAIL". From now on a full render waits until every limb finding is a decision:
-//   node tools/svg2d/limbgate.mjs <board.mjs> [--lib <lib.mjs> ...] [--warns <file>] [--look <out prefix>] [--fresh]
+//   node tools/svg2d/limbgate.mjs <board.mjs> [--lib <lib.mjs> ...] [--warns <file>] [--look <out prefix>] [--list <file>] [--fresh]
 // --look draws every "intended" finding at its own moment (one cell per shot + limb, straight from the board) on contact sheets. READ them
 // before the farm: Teke Teke (22 Dec 2026) shipped arms and boots that an "intended" line had waved through, La Lechuza had one too.
+// Findings with no line yet are drawn first, marked OPEN (Say "black", 24 Dec 2026: 74 reasons had to be typed before the gate drew a
+// single picture, so the verdict came before the look). --list <file> writes one "look ..." line per open finding: look, then change
+// "look" to "intended" + a why, or to "real". A "look" line decides nothing, so a list left as it is keeps the gate on FAIL.
 // Runs armcheck, handcheck, legcheck and contactcheck's foot kinds (FOOT_FLOAT / SINK / SLIDE / GLIDE) on the board (no render),
 // then reads the triage file (default: the board path with .mjs -> .limb-warns.txt). One line per decision:
 //   intended <shot|*> <KIND|*> <owner|*>  <why, in words>      the pose is meant (a strip around the time was looked at)
@@ -16,11 +19,12 @@
 // the findings are kept in out/.limbgate/ under a fingerprint of every source file the board can reach (tools/svg2d + the board's
 // folder), so a second run on the same code only reads the triage file again; one changed letter measures anew. --fresh measures anyway.
 // render.mjs (full render) and farm.mjs call gate() and stop on FAIL (--force "<why>" over it).
-import { resolve, dirname } from "node:path";
-import { createRequire } from "node:module";
+import { resolve, dirname, basename, join } from "node:path";
+import { tmpdir } from "node:os";
 import { createHash } from "node:crypto";
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { execFileSync } from "node:child_process";
+import { createRequire } from "node:module";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { armcheck } from "./armcheck.mjs";
 import { handcheck } from "./handcheck.mjs";
@@ -34,11 +38,18 @@ const glob = (p) => new RegExp("^" + p.replace(/[.+?^${}()|[\]\\]/g, "\\$&").rep
 // "S5" lines matched nothing and the limb gate failed on findings the director had already decided)
 const shotGlob = (p) => /^S\d+$/i.test(p) ? new RegExp(`^S0*${+p.slice(1)}$`) : glob(p);
 
+// one "look" line per shot + kind + owner that has no verdict, in film order, with the seconds and the measured text behind "#"
+export function openList(untriaged) {
+  const M = new Map();
+  for (const r of [...untriaged].sort((a, b) => a.t0 - b.t0)) { const k = `look ${r.id} ${r.kind} ${String(r.owner).split("#")[0]}`; if (!M.has(k)) M.set(k, `${k}  # at ${r.t0.toFixed(2)} s: ${String(r.text ?? "").replace(/#/g, "")}`); }
+  return [...M.values()].join("\n") + (M.size ? "\n" : "");
+}
 export function parseWarns(text) {
   const out = [], bad = [];
   text.split("\n").forEach((raw, i) => {
     const l = raw.replace(/#(?![\d])(.*)$/, "").trim();   // "# comment"; keeps owner#0
     if (!l) return;
+    if (/^look\s/.test(l)) return;   // still open: the finding itself stays untriaged
     const m = l.match(/^(intended|real)\s+(\S+)\s+(\S+)\s+(\S+)\s*(.*)$/);
     if (!m) { bad.push(`line ${i + 1}: "${raw.trim()}" (want: intended|real <shot> <KIND> <owner> <why>)`); return; }
     if (m[1] === "intended" && m[5].trim().split(/\s+/).filter(Boolean).length < 3) { bad.push(`line ${i + 1}: an intended line needs a why of 3+ words`); return; }
@@ -60,8 +71,8 @@ export function triage(rows, rules) {
 // what --look draws: one cell per shot + limb, at the middle of its first finding; the label carries every kind it was let through for
 export function lookCells(intended) {
   const M = new Map();
-  for (const r of intended) { if (r.id === "*") continue; const o = String(r.owner).split("#")[0], k = `${r.id} ${o}`, c = M.get(k); if (!c) M.set(k, { t: +((r.t0 + r.t1) / 2).toFixed(3), label: k, kinds: [r.kind] }); else if (!c.kinds.includes(r.kind)) c.kinds.push(r.kind); }
-  return [...M.values()].sort((a, b) => a.t - b.t);
+  for (const r of intended) { if (r.id === "*") continue; const o = String(r.owner).split("#")[0], k = `${r.id} ${o}`, c = M.get(k); if (!c) M.set(k, { t: +((r.t0 + r.t1) / 2).toFixed(3), label: k, kinds: [r.kind], ...(r.open ? { open: true } : {}) }); else if (!c.kinds.includes(r.kind)) c.kinds.push(r.kind); if (c && r.open) c.open = true; }
+  return [...M.values()].sort((a, b) => !!b.open - !!a.open || a.t - b.t);
 }
 export async function look(board, cells, out, { w = 236, cols = 5, rows = 2 } = {}) {
   const B = await import(pathToFileURL(resolve(board)).href), h = Math.round(w * (B.H ?? 1920) / (B.W ?? 1080)), n = cols * rows, files = [];
@@ -71,12 +82,31 @@ export async function look(board, cells, out, { w = 236, cols = 5, rows = 2 } = 
   for (let i = 0; i < cells.length; i += n) {
     const im = [];
     for (const c of cells.slice(i, i + n)) { await pg.setContent(`<body style="margin:0"><style>svg{display:block}body>svg{width:${w}px;height:${h}px}</style>${B.HEAD ?? ""}${B.draw(c.t)}</body>`); im.push([(await pg.screenshot({ type: "jpeg", quality: 88 })).toString("base64"), c]); }
-    await sh.setContent(`<body style="margin:0;background:#111;display:flex;flex-wrap:wrap;align-content:flex-start;font:11px sans-serif;color:#fff">${im.map(([u, c]) => `<div style="position:relative;margin:1px;width:${w}px;height:${h}px"><img src="data:image/jpeg;base64,${u}" width=${w} height=${h}><b style="position:absolute;left:0;bottom:0;background:#000c;padding:1px 3px">${c.t} s ${c.label}<br>${c.kinds.join(" ")}</b></div>`).join("")}</body>`);
+    await sh.setContent(`<body style="margin:0;background:#111;display:flex;flex-wrap:wrap;align-content:flex-start;font:11px sans-serif;color:#fff">${im.map(([u, c]) => `<div style="position:relative;margin:1px;width:${w}px;height:${h}px"><img src="data:image/jpeg;base64,${u}" width=${w} height=${h}><b style="position:absolute;left:0;bottom:0;background:#000c;padding:1px 3px">${c.open ? "<i style=\"color:#ff6\">OPEN</i> " : ""}${c.t} s ${c.label}<br>${c.kinds.join(" ")}</b></div>`).join("")}</body>`);
     await sh.evaluate(() => Promise.all([...document.images].map((x) => x.decode())));
     files.push(`${out}-${String(i / n).padStart(2, "0")}.jpg`); await sh.screenshot({ path: files.at(-1), type: "jpeg", quality: 80 });
   }
   await b.close(); return files;
 }
+
+// One verdict per state of the code (Count the brothers, 24 Dec 2026): the gate had just passed (8 min 40 with its look sheets) and the
+// farm ran all of it once more on the same files. A PASS leaves a stamp in out/ with the git tree of tools/ + storyboards/ + assets/ as
+// they lie on the disk, committed or not; farm.mjs skips the second run only when that tree is still the same.
+export const stampFile = (board) => resolve("out", "gates", `limb-${basename(board, ".mjs")}-${createHash("sha1").update(resolve(board)).digest("hex").slice(0, 8)}.json`);
+export function codeTree(dir = process.cwd()) {   // null = git can't say: then nothing is skipped
+  const tmp = mkdtempSync(join(tmpdir(), "gate-")), env = { ...process.env, GIT_INDEX_FILE: join(tmp, "index") };
+  const git = (...args) => execFileSync("git", args, { cwd: dir, env, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  try {
+    const root = git("rev-parse", "--show-toplevel"), at = ["tools", "storyboards", "assets"].filter((d) => existsSync(join(root, d)));
+    if (!at.length) return null;
+    copyFileSync(resolve(dir, execFileSync("git", ["rev-parse", "--git-path", "index"], { cwd: dir, encoding: "utf8" }).trim()), env.GIT_INDEX_FILE);   // a copy of the real index: git then reads only files that changed
+    execFileSync("git", ["add", "-A", "--", ...at], { cwd: root, env, stdio: "ignore" });
+    return git("write-tree");
+  } catch { return null; } finally { rmSync(tmp, { recursive: true, force: true }); }
+}
+export const passKey = (tree, { libs = [], warns = null } = {}) => tree && !libs.length && !warns ? tree : null;   // only the plain run counts, the one the farm does
+export function writePass(board, key, text) { if (!key) return; const f = stampFile(board); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, JSON.stringify({ key, text: text.split("\n")[0] }) + "\n"); }
+export function readPass(board, key) { try { const s = JSON.parse(readFileSync(stampFile(board), "utf8")); return key && s.key === key ? s.text : null; } catch { return null; } }
 
 // the fingerprint: name + content of every code and data file under tools/svg2d and the board's own folder, + the extra libs.
 // The triage file is not in it: it changes no measurement. Nor are the small boards slicecheck.mjs puts there for a
@@ -117,18 +147,21 @@ export async function gate(board, { libs = [], warns = null, fresh = false, keep
     ...T.stale.map((x) => `limbgate: NOTE line ${x.line} of the triage file matches nothing now (fixed? delete it)`),
     ...(T.intended.length ? [`limbgate: READ the intended ones once before the farm: node tools/svg2d/limbgate.mjs ${board} --look out/limbs`] : []),
     ...(shots ? [`look at them in motion: node tools/svg2d/strips.mjs ${board} <draft.mp4> <outdir> --fps 12 --shots ${shots}`,
+      `all of them as pictures, OPEN ones first: --look out/limbs; as a list to fill in: --list ${file}`,
       `then add a line per finding to ${file}: "intended <shot> <KIND> <owner> <why>" or fix it in the lib ("real" lines block until it is gone)`] : []),
   ].join("\n");
   return { pass, rows, ...T, bad, file, text, known };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const a = process.argv.slice(2), o = { lib: [], warns: null, look: null, fresh: false }, pos = [];
-  for (let i = 0; i < a.length; i++) { if (a[i] === "--lib") o.lib.push(a[++i]); else if (a[i] === "--warns") o.warns = a[++i]; else if (a[i] === "--look") o.look = a[++i]; else if (a[i] === "--fresh") o.fresh = true;
+  const a = process.argv.slice(2), o = { lib: [], warns: null, look: null, list: null, fresh: false }, pos = [];
+  for (let i = 0; i < a.length; i++) { if (a[i] === "--lib") o.lib.push(a[++i]); else if (a[i] === "--warns") o.warns = a[++i]; else if (a[i] === "--look") o.look = a[++i]; else if (a[i] === "--list") o.list = a[++i]; else if (a[i] === "--fresh") o.fresh = true;
     else if (a[i].startsWith("--")) { console.error(`limbgate: unknown option ${a[i]} (this gate always checks the whole film; for a few shots: node tools/svg2d/slicecheck.mjs <board.mjs> --shots 3,4)`); process.exit(2); } else pos.push(a[i]); }
-  if (!pos[0]) { console.log("usage: limbgate.mjs <board.mjs> [--lib <lib.mjs> ...] [--warns <file>] [--look <out prefix>] [--fresh]"); process.exit(2); }
-  const r = await gate(pos[0], { libs: o.lib, warns: o.warns, fresh: o.fresh });
+  if (!pos[0]) { console.log("usage: limbgate.mjs <board.mjs> [--lib <lib.mjs> ...] [--warns <file>] [--look <out prefix>] [--list <file>] [--fresh]"); process.exit(2); }
+  const key = passKey(codeTree(), { libs: o.lib, warns: o.warns }), r = await gate(pos[0], { libs: o.lib, warns: o.warns, fresh: o.fresh });
   console.log(r.text);
-  if (o.look) { const f = await look(pos[0], lookCells(r.intended), o.look); console.log(f.length ? `limbgate: ${f.length} sheet(s) to read: ${f.join(" ")}` : "limbgate: no intended finding to look at"); }
+  if (r.pass) writePass(pos[0], key, r.text);   // key read BEFORE the run: a file changed meanwhile makes it useless
+  if (o.look) { const f = await look(pos[0], lookCells([...[...r.untriaged, ...r.real].map((q) => ({ ...q, open: true })), ...r.intended]), o.look); console.log(f.length ? `limbgate: ${f.length} sheet(s) to read: ${f.join(" ")}` : "limbgate: no finding to look at"); }
+  if (o.list) { if (existsSync(o.list)) { console.error(`limbgate: ${o.list} exists, not written over`); process.exit(2); } writeFileSync(o.list, openList(r.untriaged)); console.log(`limbgate: open findings -> ${o.list} ("look" lines: look first, then "intended ... <why>" or "real")`); }
   process.exit(r.pass ? 0 : 1);
 }
