@@ -1,0 +1,34 @@
+// Proof sheets of Pesta's bodies and tools (A2).   node tools/svg2d/lib/folklore/cast/pesta-body-proof.mjs <tools | bodies | frame0 | moves | hem | all> [--out dir]
+import { createRequire } from "node:module";
+import { writeFileSync, mkdtempSync, mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { execFileSync } from "node:child_process";
+import * as PE from "../../legend-pe-look.mjs";
+import * as PL from "../../legend-pe-plan.mjs";
+import * as TL from "./pesta-tools.mjs";
+const require = createRequire("/home/user/viral-engine/x.js"), REF = "/home/user/viral-engine/storyboards/series/legend/pesta/design/ref/", V = PL.VIEWS;
+const arg = process.argv.slice(2), oi = arg.indexOf("--out"), OUT = oi >= 0 ? arg.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/pesta/sheets";
+const lab = (s, x, y, z = 18) => `<text x="${x}" y="${y}" font-family="sans-serif" font-size="${z}" fill="#fff">${s}</text>`;
+const img = (f, x, y, w) => `<image href="file://${REF}${f}" x="${x}" y="${y}" width="${w}"/>`;
+const cell = (x, y, w, h, inner, name = "", vb = null, bg = PE.M.wallD) => `<svg x="${x}" y="${y}" width="${w - 4}" height="${h - 4}" viewBox="${vb ? vb.join(" ") : `0 0 ${w - 4} ${h - 4}`}" preserveAspectRatio="xMidYMid slice"><rect x="-9999" y="-9999" width="29999" height="29999" fill="${bg}"/>${inner}</svg>` + (name ? lab(name, x + 7, y + 20) : "");
+async function sheet(name, W, H, body, max = 1200) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${PE.defs()}<rect width="${W}" height="${H}" fill="#1c1524"/>${body}</svg>`;
+  mkdirSync(OUT, { recursive: true }); const dir = mkdtempSync(`${tmpdir()}/pe-`), html = dir + "/p.html"; writeFileSync(html, `<body style="margin:0">${svg}</body>`);
+  const { chromium } = require("playwright"), b = await chromium.launch(), p = await b.newPage({ viewport: { width: W, height: H } }); await p.goto("file://" + html); await p.screenshot({ path: dir + "/p.png" }); await b.close();
+  execFileSync("convert", [dir + "/p.png", "-resize", `${max}x${max}>`, "-quality", "88", `${OUT}/${name}.jpg`]); console.log(`${OUT}/${name}.jpg`, W, H, Math.round(svg.length / 1024) + " KB svg");
+}
+const kb = (s) => `${Math.round(s.length / 1024)} KB`;
+const SHEETS = {
+  async tools() {
+    let s = ""; const w = 225, h = 400, F = [0, 0, 1080, 1920];
+    PE.mood("hearth"); const B = V.DOOR_A.broom;
+    [0, 0.2, 0.35, 0.5, 0.62, 0.75, 1, 1.35].forEach((u, i) => { const g = TL.turnBroom(u, B), b = TL.broom(g.pose, { t: u }); s += cell(i * w, 0, w, h, `<rect y="${B.floorY}" width="1080" height="400" fill="${PE.M.earth}"/>` + b.svg + g.grips.map((q) => `<rect x="${q.x - 9}" y="${q.y - 9}" width="18" height="18" fill="${PE.M.lit}"/>`).join(""), `turn ${u} ${i ? "" : kb(b.svg)}`, F, PE.M.wall); });
+    const put = (i, r, name, inner, vb = F, bg) => { s += cell(i * w, h * r, w, h, inner, name, vb, bg); };
+    ["hearth", "day", "home"].forEach((m, i) => { PE.mood(m); const bg = [PE.M.night2, PE.M.snow, PE.M.pine][i], b = TL.broom({ end: [300, 1700], tips: [420, 480] }, { t: 1, dust: i === 0 ? 1 : 0, rimCol: i === 2 ? PE.M.rimW : undefined }), r = TL.rake({ foot: [760, 1720], top: [740, 330] }, { view: "front", w: 520 }); put(i, 1, m, r.svg + b.svg, F, bg); });
+    PE.mood("hearth"); put(3, 1, "planted", TL.rake({ foot: [420, 1600], top: [500, 260] }, { view: "planted", w: 620 }).svg, F, PE.M.earthD); put(4, 1, "down", TL.rake({ foot: [440, 1500], top: [900, 200] }, { view: "down", w: 700, pull: 1 }).svg, F, PE.M.earthD); put(5, 1, "beam", TL.rake(V.TEETH, { view: "beam", light: 0.8 }).svg, F, PE.M.night); const ab = TL.rake({ y: 900, x: V.ABOVE.teeth.x, w: 84 }, { view: "above", grooves: 0 }); put(6, 1, "above", ab.floor + ab.svg, F, PE.M.ash); put(7, 1, "shadow", TL.rake({ foot: [980, 1500], top: [380, 400] }, { view: "shadow", w: 620 }).svg, F, PE.M.wallL);
+    PE.mood("day"); put(0, 2, "bundle BURY", TL.bundle(V.BURY.bundle, { snow: 1 }).svg, F, PE.M.snow); put(1, 2, "GIVE", TL.bundle(V.GIVE.bundle).svg, F, PE.M.snow); PE.mood("eve"); [0, 0.5, 1].forEach((q, i) => put(2 + i, 2, "KNOT open " + q, TL.bundle(V.KNOT.bundle, { open: q, rimCol: PE.M.rimW }).svg, [360, 760, 640, 1138], PE.M.pineD)); PE.mood("home"); put(5, 2, "cloth", TL.clothOpen({ ...V.EMPTY.cloth, sun: 1 }).svg, [0, 900, 1080, 1100], PE.M.straw); { const b = TL.broom({ mid: V.HANDS.broom.mid, l: 1370, rot: 180 }, { big: true, rimCol: PE.M.rimW }); put(6, 2, "HANDS big " + kb(b.svg), b.svg, F, PE.M.red); } PE.mood("night"); { const b = TL.broom({ end: [540, 3000], tips: [540, -100] }, { big: true, mass: 0, dust: 1, frost: 1, feather: 1, t: 1 }); put(7, 2, "TWIGS " + kb(b.svg), b.svg, F, PE.M.birch); }
+    await sheet("her-tools", 8 * w, 3 * h, s, +(process.env.MAX ?? 1200));
+  },
+};
+export { SHEETS, cell, img, sheet, lab };
+if (process.argv[1]?.endsWith("pesta-body-proof.mjs")) for (const n of arg[0] === "all" ? Object.keys(SHEETS) : arg) await SHEETS[n]();
