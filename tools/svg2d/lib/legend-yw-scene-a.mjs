@@ -14,6 +14,7 @@
 //     axel: { front, hands } | svg,   on: svg lies on the plank (mitten),   over: (q) => svg before the post, light: (q) => svg on top (cloud), q = { R, S: { baker: sitter, .. } } }
 //   ringFrame(st) -> svg.   14, 25, 28B. st = { t, bell, ang 0..25 the ring turns, crack 0..1, set: {}, hand: "grip" | "slip" | null, frost 0..1, wet, u (slipOut), handO: { ...PP.gripRing / slipOut options }, mid: (q) => svg goes into the gap (behind the jamb), over: (q) => svg, q = { R, ring } }
 //   eyePatch(at, k, a)   the small green light on her face where the beam of the keyhole ends (at = person().at); never a ray at her eye
+//   HER RIGHT HAND (the bitten, wet, later bare one) is hands.L wherever she looks to screen right (DOOR, CUT, SNOUT) or at us: hands.L goes on the ring, hands.R to her mouth.
 //   tk(t, [[time, value | [..]], ...]) eased track;  seg(t, a, b) eased 0..1;  go(t, a, b, over) with one small settle;  ex(t, [[time, expr, dur?], ...], dur) expression changes;  pulse(t, a, d) 1 -> 0
 //   drops([x0, y0, x1, y1], t, n, seed) frost crumbs that fall once from a place (t = seconds since)
 // Pure functions of their numbers. No random, no clock.
@@ -44,7 +45,7 @@ const jolt = (t, a, d, px, f = 11) => { const p = pulse(t, a, d); return p ? [px
 // ---------------------------------------------------------------- small shared things
 export function eyePatch(at, k, a = 1) {
   const p = at.eyeR ?? at.eyeL, q = [[-0.13, 0.02], [-0.04, -0.12], [0.08, -0.13], [0.17, -0.03], [0.15, 0.1], [0.04, 0.17], [-0.09, 0.13]].map(([x, y]) => `${f1(p[0] + x * k)} ${f1(p[1] + y * k)}`);
-  return a > 0.01 ? `<path d="M${q.join("L")}Z" fill="${E.green}" stroke="${E.green}" stroke-width="${f1(0.05 * k)}" stroke-linejoin="round" opacity="${f1(a * 30) / 100}" style="mix-blend-mode:soft-light"/>` : "";
+  return a > 0.01 ? `<path d="M${q.join("L")}Z" fill="${E.green}" stroke="${E.green}" stroke-width="${f1(0.05 * k)}" stroke-linejoin="round" opacity="${f1(a * 20) / 100}" style="mix-blend-mode:screen"/>` : "";
 }
 export function drops([x0, y0, x1, y1], t, n = 14, seed = 1, c = E.breath, fall = 1400) {
   if (t <= 0 || t > 1.6) return ""; let d = "", a = 1 - clamp((t - 1.1) / 0.5);
@@ -84,21 +85,19 @@ const loc = (x, t) => ({ a: t - (x.f0 ?? x.t0), d: (x.f1 ?? x.t1) - (x.f0 ?? x.t
 const cam = (z, [fx, fy], [cx, cy] = [540, 900]) => ({ z, at: [0, 0], dx: cx - z * fx, dy: cy - z * fy });   // the point f of the set stands at c
 const all = (R, a = "", b = "") => R.back + a + (R.mid ?? "") + b + (R.front ?? "") + (R.light ?? "");
 const CRANK = 0.55;                                                     // all heads right round
-const puffs = (p, k, dir, t, every, off = 0, a = 0.8) => { const n = Math.floor((t - off) / every), u = (t - off - n * every) / 0.95; return t < off || u >= 1 ? "" : PP.breath({ x: p[0], y: p[1], dir, u, k, a, seed: n + 3 }); };
 
 // ---------------------------------------------------------------- 1: the impossible picture. Frame 0 = the thumbnail
 S[1] = (s, x) => {
   const b = x.bells[0] - x.t0, stare = b + CRANK;
   return cutFrame({ t: s, bell: x.bell, turn: lin(s, b, stare), crank: true, z: lerp(1, 1.06, s / x.d), at: [700, 1010],
-    elin: { t: s, blink: 0, expr: ex(s, [[0, "scared"], [stare - 0.1, "wideEyes", 0.18]]), shrug: 0.7 * go(s, stare - 0.05, stare + 0.2) },
-    over: ({ elin }) => (s < b ? puffs(elin.at.mouth, 150, [-0.35, -0.5], s + 0.35, 9) : "") });
+    elin: { t: s, blink: 0, expr: ex(s, [[0, "scared"], [stare - 0.1, "wideEyes", 0.18]]), shrug: 0.7 * go(s, stare - 0.05, stare + 0.2) } });
 };
 // ---------------------------------------------------------------- 2: her eye, and an ear that listens
 S[2] = (s, x) => {
   const R = CH.church("INHOLE", { t: s }), [hx, hy] = V.INHOLE.hole, e = W(x, "L02", "but"), u = seg(s, e, e + 0.75), stop = e + 0.72;
   const look = tk(s, [[0, [-0.55, 0]], [0.28, [-0.55, 0.05]], [0.38, [0.6, 0]], [0.72, [0.6, 0.05]], [0.82, [-0.35, 0.25]], [e - 0.15, [-0.35, 0.25]], [e + 0.1, [0.75, 0]], [stop + 0.05, [0.75, 0]]]), blink = Math.max(0, 1 - Math.abs(s - 0.98) / 0.09);
   const fear = lerp(0.35, 1, seg(s, e, stop)), eye = PP.keyEye({ x: hx, y: hy + 10, look, open: lerp(1, 1.18, seg(s, e, stop)), blink, fear, tear: 0.12, t: s });
-  const ear = u > 0 ? YC.greyEar({ x: 835, y: 940, k: 1000, u, t: 0 }) : null, z = lerp(1.04, 1.13, seg(s, 0, x.d));
+  const ear = u > 0 ? YC.greyEar({ x: 818, y: 940, k: 1000, u, t: 0 }) : null, z = lerp(1.04, 1.13, seg(s, 0, x.d));
   return push({ z, at: [470, 930] }, R.back + eye + R.mid + (R.front ?? "") + (ear?.svg ?? "") + drops([600, 560, 960, 760], s - stop, 16, 5) + drops([330, 700, 560, 790], s - stop - 0.06, 7, 9) + R.light);
 };
 // ---------------------------------------------------------------- 3: not one sound / a hand that looks for room
@@ -123,8 +122,8 @@ S[4] = (s, x) => {
 function pulse2(t, a, d) { const u = (t - a) / d; return u <= 0 || u >= 1 ? 0 : Math.sin(Math.PI * u) ** 2; }
 // ---------------------------------------------------------------- 5: the finger, and she falls asleep
 S[5] = (s, x, t) => {
-  const R = HO.home("STOVE", { t: s, cap: false }), [gx, gy, k] = V.STOVE.people.grandma, n = W(x, "L05", "not"), end = VE(x, "L05"), z1 = seg(s, end + 0.12, end + 0.55), lips = [gx - 40, gy + 0.27 * k + 4], low = [gx - 95, gy + 1.32 * k], m = tk(s, [[n - 0.5, [...low]], [n - 0.05, lips], [end + 0.15, lips], [end + 0.6, low]]);
-  const g = YC.granny({ x: gx, y: gy, k, t: s, pose: "sit", yaw: -12, headYaw: lerp(-20, -14, z1), pitch: 14 * z1 - 3 * seg(s, n - 0.3, n) * (1 - z1), roll: -7 * z1, sink: 22 * z1, expr: ex(s, [[0, "whisper"], [end + 0.05, "asleep", 0.4]]), talk: x.talk("L05", t), blink: s > end ? 0 : undefined, hands: { L: { pose: "hush", at: m } } });
+  const R = HO.home("STOVE", { t: s, cap: false }), [gx, gy, k] = V.STOVE.people.grandma, n = W(x, "L05", "not"), end = VE(x, "L05"), z1 = seg(s, end + 0.12, end + 0.55), lips = [gx - 40, gy + 0.27 * k + 4], up = seg(s, n - 0.55, n - 0.05) * (1 - seg(s, end + 0.12, end + 0.62)), hl = 0.46 * k, aim = lerp(18, -74, up), q = aim * Math.PI / 180, lap = [528, 1582], m = [lerp(lap[0] + 1.04 * hl * Math.cos(q) - 0.2 * hl * Math.sin(q), lips[0], up) + 150 * Math.sin(Math.PI * up), lerp(lap[1] + 1.04 * hl * Math.sin(q) - 0.2 * hl * Math.cos(q), lips[1], up)];
+  const g = YC.granny({ x: gx, y: gy, k, t: s, pose: "sit", yaw: -12, headYaw: lerp(-20, -14, z1), pitch: 14 * z1 - 3 * seg(s, n - 0.3, n) * (1 - z1), roll: -7 * z1, sink: 22 * z1, expr: ex(s, [[0, "whisper"], [end + 0.05, "asleep", 0.4]]), talk: x.talk("L05", t), blink: s > end ? 0 : undefined, hands: { L: { pose: "hush", at: m, aim, point: seg(up, 0.15, 0.7) } } });
   const w = end + 0.34, hd = tk(s, [[0, 118], [w, 118], [w + 0.17, 212]]), sh = seg(s, w, w + 0.12) * (1 - seg(s, x.d - 0.34, x.d - 0.05));
   const e = PP.person("elin", { ...P3(V.STOVE.people.elin), t: s, yaw: lerp(145, 160, seg(s, w, w + 0.25)), headYaw: hd, wear: "open", legs: false, expr: "worried", shrug: 0.9 * sh, hold: sh });
   return push({ z: lerp(1.0, 1.05, s / x.d), at: [640, 900] }, R.back + g.front + R.mid + g.hands + e.svg + (R.front ?? "") + R.light);
@@ -132,23 +131,22 @@ S[5] = (s, x, t) => {
 
 // ---------------------------------------------------------------- 6 + 7A: the white path. She comes towards us, something swims behind her
 const HZ = V.PATH.horizon, onPath = (k) => { const q = k / 215; return { x: 600 + (q - 1) * 6, y: HZ + (V.PATH.people.elin[1] - HZ) * q, k }; };
-const FIN = { x: 345, y: 1130, k: 200, dir: 38 };
-export function pathFrame(st = {}) {   // st: t, k (how near she is), step, saw 0..1, fin: { x, y, k, dir, up, bulge, trail } | null, fall, elin: {}, wind, breathU, z, at, dx, dy
-  const t = st.t ?? 0, R = WO.wood("PATH", { t, saw: st.saw ?? 0, fall: st.fall ?? 0, sink: st.sink ?? 0, stir: st.stir ?? 0, wind: st.wind ?? 0 }), f = st.fin ? sawFin({ t, n: 7, trail: 0.3, ...st.fin }) : null, q = onPath(st.k ?? 215), e = PP.person("elin", { ...q, t, yaw: -8, pose: "walk", step: st.step ?? 0.12, expr: "worried", ...(st.elin ?? {}) });
+export function pathFrame(st = {}) {   // st: t, k (how near she is), step, saw 0..1, way: "by" | "cross", fin: { up, bulge } | null, fall, elin: {}, wind, breathU, z, at, dx, dy
+  const t = st.t ?? 0, R = WO.wood("PATH", { t, way: st.way, saw: st.saw ?? 0, fall: st.fall ?? 0, sink: st.sink ?? 0, stir: st.stir ?? 0, wind: st.wind ?? 0 }), f = st.fin ? sawFin({ t, trail: 0, ...WO.sawAt(st.saw, st.way), ...st.fin }) : null, q = onPath(st.k ?? 215), e = PP.person("elin", { ...q, t, yaw: -8, pose: "walk", step: st.step ?? 0.12, expr: "worried", ...(st.elin ?? {}) });
   return push(st, R.back + (st.fall ? "" : "") + (f ? f.svg + f.front : "") + e.svg + (st.breathU != null ? PP.breath({ x: e.at.mouth[0], y: e.at.mouth[1] + 6, dir: -1, u: st.breathU, k: q.k, seed: st.seed ?? 1 }) : "") + (R.front ?? "") + (R.light ?? ""));
 }
 S[6] = (s, x) => {
-  const cyc = 1.15, step = (s / cyc + 0.05) % 1, bu = ((s + 0.35) % cyc) / 0.95, run = seg(s, 1.1, x.d + 0.6), up = go(s, 0.8, 1.2, 0.08), bul = go(s, 0.45, 0.85, 0.1);
+  const cyc = 1.15, step = (s / cyc + 0.05) % 1, bu = ((s + 0.35) % cyc) / 0.95, run = lerp(0.2, 1, lin(s, 0.45, x.d) ** 1.25), up = go(s, 0.8, 1.2, 0.08), bul = go(s, 0.45, 0.85, 0.1);
   return pathFrame({ t: s, k: lerp(190, 235, s / x.d), step, breathU: bu < 1 ? bu : null, seed: Math.floor((s + 0.35) / cyc) + 2, elin: { look: [0.1, 0], headYaw: -4 },
-    fin: s > 0.45 ? { ...FIN, x: lerp(225, 300, run), y: lerp(925, 1230, run) , k: lerp(120, 235, run), dir: 62, up, bulge: 0.75 * bul } : null });
+    way: "by", saw: s > 0.45 ? run : 0, fin: s > 0.45 ? { up, bulge: bul } : null });
 };
 S[7] = (s, x, t) => {
   const { a, d } = loc(x, t);
   if (x.framing === "A") {
-    const u = lin(a, -0.1, 0.55), fall = lin(a, 0.12, 1.28), stop = 0.42, hit = jolt(a, 0.12 + 0.68 * 1.16, 0.3, 7);
-    return pathFrame({ t: 5 + s, k: 238 + 6 * seg(a, 0, stop), step: 0.02 + 0.42 * Math.min(a, stop) / stop, saw: 0.5 + 0.5 * u, fall, dx: hit[0], dy: hit[1], z: 1.02, at: [540, 960],
-      fin: a < 0.5 ? { ...FIN, x: lerp(300, 120, seg(a, -0.2, 0.5)), y: 1230 + 60 * a, k: 235, dir: 150, up: 1 - seg(a, 0.2, 0.5), bulge: 0.75 * (1 - seg(a, 0.3, 0.5)) } : null,
-      elin: { expr: ex(a, [[0, "worried"], [0.5, "wideEyes", 0.2]]), look: tk(a, [[0, [0.1, 0]], [0.5, [0.1, 0]], [0.62, [-0.9, 0]], [1.1, [-0.9, 0]], [1.2, [0.9, 0]]]), shrug: 0.7 * go(a, 0.42, 0.62), hold: seg(a, 0.5, 0.7), headYaw: -8 } });
+    const F0 = WO.sawFirAt("cross"), u = lerp(0.02, 1, lin(a, -0.12, 0.95)), at0 = -0.12 + 1.07 * (F0 - 0.02) / 0.98, fall = lin(a, at0, at0 + 1.12), stop = 0.42, hit = jolt(a, at0 + 0.68 * 1.12, 0.3, 7);
+    return pathFrame({ t: 5 + s, k: 238 + 6 * seg(a, 0, stop), step: 0.02 + 0.42 * Math.min(a, stop) / stop, way: "cross", saw: u, fall, ...(() => { const c = cam(1.16, [430, 1000], [540, 1000]); return { ...c, dx: c.dx + hit[0], dy: c.dy + hit[1] }; })(),
+      fin: u < 1 ? { up: 1 - seg(u, 0.9, 1), bulge: 1 } : null,
+      elin: { blink: 0, expr: ex(a, [[0, "worried"], [0.5, "wideEyes", 0.2]]), look: tk(a, [[0, [0.1, 0]], [0.5, [0.1, 0]], [0.62, [-0.9, 0]], [1.1, [-0.9, 0]], [1.2, [0.9, 0]]]), shrug: 0.7 * go(a, 0.42, 0.62), hold: seg(a, 0.5, 0.7), headYaw: -8 } });
   }
   const r = lin(a, 0.04, 0.76), sink = seg(a, 0.78, 1.04), R = WO.wood("CIRCLE", { t: 6 + s, ring: r, sink }), q = R.at.ringAt(r), dn = seg(a, 0.7, 0.86), fin = a > 0.04 && dn < 1 ? sawFin({ x: q.x, y: q.y, k: 92, dir: q.dir, tip: 1, trail: 0, t: s, up: seg(a, 0.0, 0.1) * (1 - dn), bulge: 1 - seg(a, 0.76, 0.88) }) : null, far = q.y < 1265;
   const e = PP.person("elin", { ...P3(V.CIRCLE.people.elin), t: s, blink: 0, expr: "wideEyes", look: r < 1 ? [clamp((q.x - 540) / 260, -1, 1), clamp((q.y - 1200) / 200, -0.6, 1)] : [0, 0.7], headYaw: clamp((q.x - 540) / 395, -1, 1) * 34 * (1 - sink), shrug: 0.7, hold: 1 });
@@ -214,16 +212,16 @@ S[11] = (s, x, t) => {
 S[12] = (s, x) => {
   const b0 = x.bells[0] - x.t0, sw = clamp(WO.bellSwing(s - b0) + (s < b0 ? 1 : Math.max(0, 1 - (s - b0) / 0.2)) * WO.bellSwing(s + 0.35), -1, 1), R = WO.wood("FAR", { t: s, bell: sw, lit: 1 }), go1 = seg(s, -0.6, 1.75), stop = seg(s, 1.55, 1.85), q = [lerp(120, 262, go1), lerp(1320, 1220, go1), lerp(178, 154, go1)];
   const e = PP.person("elin", { x: q[0], y: q[1], k: q[2], t: s, yaw: lerp(150, 164, stop), headYaw: lerp(140, 148, stop), pitch: -4 * stop, pose: stop < 1 ? "walk" : "stand", step: (0.05 + 0.92 * go1 * 1.55) % 1, frostR: 1, wetR: 1, light: { from: [640, 900], col: E.greenL, a: 0.3 } });
-  return push({ z: lerp(1.0, 1.05, s / x.d), at: [600, 900] }, R.back + e.svg + (R.front ?? "") + (R.light ?? ""));
+  return push({ z: lerp(1.08, 1.15, s / x.d), at: [560, 1010] }, R.back + e.svg + (R.front ?? "") + (R.light ?? ""));
 };
 // ---------------------------------------------------------------- 13, 15: through the keyhole
 S[13] = (s, x) => {
-  const bk = W(x, "L10", "backs,"), sm = W(x, "L10", "small."), open = go(s, 0.04, 0.42, 0.03), z = tk(s, [[bk - 0.1, 1.62], [bk + 0.75, 1.2], [sm - 0.35, 1.2], [sm + 0.35, 1.72]]), f = tk(s, [[bk - 0.1, [872, 985]], [bk + 0.75, [455, 940]], [sm - 0.35, [470, 940]], [sm + 0.35, [880, 985]]]), br = [3 * Math.sin(s * 2.1), 5 * Math.sin(s * 2.7)];
-  return benchFrame({ t: s, turn: 0, bell: x.bell, ...cam(z, f, [540, 860]), mask: { m: 1, zoom: Math.max(0.02, open) * lerp(1.0, 1.05, s / x.d), shift: [br[0] + tk(s, [[bk - 0.1, 26], [bk + 0.75, -26], [sm - 0.35, -26], [sm + 0.35, 18]]), br[1]] } });
+  const bk = W(x, "L10", "backs,"), sm = W(x, "L10", "small."), open = go(s, 0.04, 0.42, 0.03), z = tk(s, [[bk - 0.1, 1.62], [bk + 0.75, 1.2], [sm - 0.35, 1.2], [sm + 0.35, 1.72]]), f = tk(s, [[bk - 0.1, [905, 985]], [bk + 0.75, [455, 940]], [sm - 0.35, [470, 940]], [sm + 0.35, [900, 985]]]), br = [3 * Math.sin(s * 2.1), 5 * Math.sin(s * 2.7)];
+  return benchFrame({ t: s, turn: 0, bell: x.bell, ...cam(z, f, [540, 860]), mask: { m: 1, zoom: Math.max(0.02, open) * lerp(1.08, 1.13, s / x.d), shift: [br[0] + tk(s, [[bk - 0.1, 26], [bk + 0.75, -26], [sm - 0.35, -26], [sm + 0.35, 18]]), br[1]] } });
 };
 S[15] = (s, x) => {
   const b = x.bells[0] - x.t0, u = lin(s, b, b + CRANK), p = seg(s, b + CRANK + 0.1, x.d + 0.4), j = jolt(s, b, 0.25, 5);
-  return benchFrame({ t: s, turn: u, crank: true, bell: x.bell, who: { ringer: { turn: 0 } }, ...cam(lerp(1.1, 1.24, p), [lerp(505, 520, p), 935], [540, 900]), mask: { m: lerp(1, 0.84, p), zoom: lerp(1.0, 1.02, p), shift: j }, over: () => (s > b ? drops([180, 640, 900, 860], s - b - 0.1, 22, 3, M.frostL) : "") });
+  return benchFrame({ t: s, turn: u, crank: true, bell: x.bell, who: { ringer: { turn: 0 } }, ...cam(lerp(1.06, 1.17, p), [lerp(545, 560, p), 930], [540, 890]), mask: { m: 1, zoom: lerp(1.07, 1.17, p), shift: j }, over: () => (s > b ? drops([180, 640, 900, 860], s - b - 0.1, 22, 3, M.frostL) : "") });
 };
 // ---------------------------------------------------------------- 14: iron and wet wool
 S[14] = (s, x) => {
@@ -240,7 +238,7 @@ function deadFace(who, a, d, o = {}) {
 S[16] = (s, x, t) => { const { a, d } = loc(x, t); return deadFace(x.framing === "B" ? "teacher" : "baker", a, d, { t: s, seed: x.framing === "B" ? 5 : 0 }); };
 S[17] = (s, x, t) => {
   const { a, d } = loc(x, t); if (x.framing === "A") return deadFace("grandma", a, d, { t: s, seed: 9 });
-  const R = CH.church("DOOR", { t: s }), p = PP.person("elin", DOOR_E({ yaw: 80, headYaw: 86, t: 0, idle: 0, hold: 1, blink: 0, tear: tk(a, [[0, 0.3], [0.2, 0.35], [0.95, 1]]), tearFrost: seg(a, 0.85, 1.3), expr: ex(a, [[0, "scared"], [0.1, "pleading", 0.5]]), wetR: 1, frostR: 1, hands: { R: { at: [R.at.ring[0] - 20, R.at.ringBottom[1]], pose: "grip", z: 0.35, aim: [1, 0] } } }));
+  const R = CH.church("DOOR", { t: s }), p = PP.person("elin", DOOR_E({ yaw: 80, headYaw: 86, t: 0, idle: 0, hold: 1, blink: 0, tear: tk(a, [[0, 0.3], [0.2, 0.35], [0.95, 1]]), tearFrost: seg(a, 0.85, 1.3), expr: ex(a, [[0, "scared"], [0.1, "pleading", 0.5]]), wetR: 1, frostR: 1, hands: { L: { at: [R.at.ring[0] - 20, R.at.ringBottom[1]], pose: "grip", z: 0.35, aim: [1, 0] } } }));
   return push({ z: lerp(1.12, 1.24, a / d), at: [500, 930] }, all(R, "", p.svg + eyePatch(p.at, 400, 0.9)));
 };
 void mix;
