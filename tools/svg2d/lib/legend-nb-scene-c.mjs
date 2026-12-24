@@ -14,13 +14,24 @@ import { room } from "./legend-nb-room.mjs";
 import * as NG from "./folklore/cast/nb-ghost.mjs";
 import * as SK from "./folklore/cast/nb-skin.mjs";
 import { shiroHead } from "./folklore/cast/nb-heads.mjs";
-import { sleeveMarks } from "./folklore/cast/nb-people-close.mjs";
+import { marks } from "./legend-nb-scene-b.mjs";
 import { act, shadowOf } from "./folklore/base/people/noppera.mjs";
 const { M, E, clamp, lerp, mix } = NB, V = NP.VIEWS;
 const ss = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, seg = (a, b, t) => ss((t - a) / (b - a)), out3 = (u) => 1 - (1 - clamp(u)) ** 3, bump = (a, b, t) => Math.sin(clamp((t - a) / (b - a)) * Math.PI);
-const rimWarm = (side, a = 0.9) => ({ side, col: E.lampRim, a }), rimMoon = (side, a = 0.8) => ({ side, col: E.moonRim, a });
-const cam = (c, s) => `<g transform="${NP.cam(c?.z ?? 1, c?.at ?? [540, 960], c?.d ?? [0, 0], c?.rot ?? 0)}">${s}</g>`;
-const head = (h) => h.back + h.front + h.feat;
+const rimWarm = (side, a = 0.9) => ({ side, col: E.lampRim, a });
+const cam = (c, s) => `<rect x="-20" y="-20" width="1120" height="1960" fill="${M.beamD}"/><g transform="${NP.cam(c?.z ?? 1, c?.at ?? [540, 960], c?.d ?? [0, 0], c?.rot ?? 0)}">${s}</g>`;
+
+// a long sleeve round a white wrist, from the edge of the picture: W wrist px, F where it leaves the picture, w0 / w1 half widths; kind "kim" (hers, indigo + waves) | "coat" (the seller's, torn, striped). Only inserts: the hand itself is NG.whiteHand
+function sleeve(W, F, w0, w1, t, o = {}) {
+  const l = Math.hypot(F[0] - W[0], F[1] - W[1]) || 1, f = [(F[0] - W[0]) / l, (F[1] - W[1]) / l], sd = o.side ?? 1, nn = [-f[1] * sd, f[0] * sd], A = (u, v, h = 0) => [W[0] + f[0] * u * l + nn[0] * v * lerp(w0, w1, clamp(u)), W[1] + f[1] * u * l + nn[1] * v * lerp(w0, w1, clamp(u)) + h * w0 + 0.03 * w0 * Math.sin(t * 1.9 + u * 4)], kim = o.kind !== "coat", c = kim ? M.kim : M.coatG, dk = kim ? M.kimD : M.coatGD, li = kim ? M.kimL : M.coatGL;
+  const cuff = kim ? [A(0, -1), A(-0.012, -0.4), A(0.0, 0.4), A(0.01, 1.05)] : Array.from({ length: 9 }, (_, i) => A(i % 2 ? 0.05 : -0.02 - 0.03 * NB.hash(i + 3), -1.05 + 2.1 * i / 8)), O = [...cuff, ...(kim ? [A(0.05, 1.5, 0.5), A(0.2, 1.55, 0.8), A(0.4, 1.25, 0.5)] : [A(0.3, 1.05)]), A(0.7, 1.02), A(1.1, 1), A(1.1, -1), A(0.6, -1.02), A(0.25, -1.06)], d = kim ? NB.smoothPath(O, true, 0.6) : CL.poly(O); let g = CL.fil(NB.smoothPath([A(-0.1, 0.15), A(0.3, 0.3), A(0.7, 0.15), A(1.2, 0.3), A(1.2, 1.4), A(0.5, 2, 1), A(-0.1, 2, 0.6)]), dk, 0.8);
+  if (kim) { let w = ""; for (let i = 0; i < 8; i++) { const [x, y] = A(0.14 + 0.13 * i, i % 2 ? 0.42 : -0.38), z = 0.36 * w0; for (const k of [1, 0.64, 0.3]) w += NB.taper([0, 0.25, 0.5, 0.75, 1].map((u) => [x - z * k * Math.cos(u * Math.PI), y - z * 0.7 * k * Math.sin(u * Math.PI)]), 2, 2, 0.05 * w0, i); } g += CL.fil(w, M.kimP, 0.75); }
+  else for (let i = 0; i < 6; i++) g += CL.brush([A(-0.05, -0.85 + i * 0.34), A(0.5, -0.8 + i * 0.32), A(1.1, -0.85 + i * 0.34)], 4, 5, M.stripe, 0.6);
+  g += CL.brush([A(0.02, -0.7), A(0.22, -0.4), A(0.5, -0.5)], 3, 0.06 * w0, dk, 0.95, 0.06 * w0) + CL.brush([A(0.04, 0.1), A(0.3, 0.2), A(0.62, 0.0)], 3, 0.05 * w0, dk, 0.95, 0.08 * w0) + CL.brush([A(0.1, -0.9), A(0.5, -0.88), A(1.05, -0.86)], 4, 5, li, 0.9, 6) + (kim ? CL.brush(cuff.map(([x, y]) => [x + f[0] * 0.07 * w0, y + f[1] * 0.07 * w0]), 0.13 * w0, 0.13 * w0, M.collar, 1) : "");
+  return CL.fil(d, c) + CL.clipTo(d, g) + CL.line(d, clamp(w0 * 0.065, 4.5, 8.5), 3);
+}
+// a white hand of the two, with its sleeve: { x, y, ang, size, pose, side, from: [x, y], w1, kind, .. }
+function handIn(t, h) { const H = NG.whiteHand({ rim: false, ...h, t }); return { hand: H.svg, sleeve: sleeve(H.wrist, h.from, h.w0 ?? H.w * 0.95, h.w1 ?? H.w * 1.7, t, { kind: h.kind, side: h.hang ?? 1 }), at: H }; }
 
 // ---------------------------------------------------------------- outside
 function door(s) {   // { door, wife: act state, shiro: act state, knock }
@@ -29,7 +40,7 @@ function door(s) {   // { door, wife: act state, shiro: act state, knock }
 }
 function doorfar(s) {
   const S = house("DOORFAR", s.t, { door: 0, warm: s.warm ?? 0.8, fog: 1, wind: 0.6 }), m = act("shiro", "DOOR", s.t, { do: "alone", x: 545, y: 834, k: 118, rim: rimWarm(1, 0.7), ...s.shiro });
-  return cam(s.cam, S.back + S.mid + m.back + m.front + S.front + S.light);
+  return cam(s.cam, S.back + S.mid + CL.fogBand(-160, 1240, 1560, 130, s.t, 3, 0.4) + m.back + m.front + S.front + CL.fogBand(-160, 1240, 1790, 170, s.t, 9, 0.6, M.fogL) + S.light);
 }
 function shadows(s) {   // { talk, back 0..1, lift 0..1, chime: hits }
   const sh = `<g fill="${mix(M.frameD, "#0c0608", 0.55)}"><path d="${shadowOf("shiro", s.t, s.talk ?? 0)}"/><path d="${shadowOf("wife", s.t, 0)}"/></g>`, S = house("SHADOWS", s.t, { shadows: sh, dim: 0.7 * (s.back ?? 0), fog: 0.8 });
@@ -48,16 +59,16 @@ function clothlane(s) {
 function husbandOf(view, s) {
   const v = { ...V[view].heads.husband, ...(s.at ?? {}) }, h = shiroHead({ ...v, quiet: true, t: s.t, expr: s.expr ?? "kind", talk: s.talk ?? 0, blink: s.blink ?? 0, look: s.look, seed: 9, rim: s.rim, under: s.under });
   let hd = h, w = null; if (s.brow > 0) { w = SK.wipeFace({ front: h.front, feat: NG.borrowed({ ...h, front: "" }, { k: v.k, crooked: s.crooked ?? 0.7, t: s.t }), at: h.at, k: v.k, u: s.brow, only: "brow", side: "L", pal: "skin", yaw: v.yaw }); hd = { ...h, front: w.face }; }
-  const g = NG.ghost("husband", { head: hd, k: v.k, view, t: s.t, crooked: s.crooked ?? 0.7, hands: s.hands, noFace: !!w, neck: s.neck, size: s.size, under: s.under });
+  const g = NG.ghost("husband", { head: hd, k: v.k, view, t: s.t, crooked: s.crooked ?? 0.7, hands: s.hands, noFace: !!w, neck: s.neck ?? (view === "OVERUS" ? undefined : "man"), size: s.size, under: s.under });
   return { ...g, h, wipe: w };
 }
 function couple(s) {
-  const S = house("COUPLE", s.t, { wind: 0.4 }), H = husbandOf("COUPLE", { t: s.t, rim: rimWarm(1, 0.6), ...s.husband }), w = act("wife", "COUPLE", s.t, { rim: rimWarm(1, 0.7), ...s.wife }), m = act("guard", "COUPLE", s.t, { rim: rimWarm(1), ...s.guard });
+  const S = house("COUPLE", s.t, { wind: 0.4, tub: null }), H = husbandOf("COUPLE", { t: s.t, rim: rimWarm(1, 0.6), ...s.husband }), w = act("wife", "COUPLE", s.t, { rim: rimWarm(1, 0.7), ...s.wife }), m = act("guard", "COUPLE", s.t, { rim: rimWarm(1), ...s.guard });
   return cam(s.cam, S.back + H.back + H.front + w.back + S.mid + m.back + m.front + H.hand + w.front + S.front + S.light);
 }
 function last(s) {
   const S = house("LAST", s.t, { wind: 0.3 }), H = husbandOf("LAST", { t: s.t, rim: rimWarm(1, 0.6), ...s.husband }), w = act("wife", "LAST", s.t, { rim: rimWarm(1, 0.7), ...s.wife }), m = act("guard", "LAST", s.t, { rim: rimWarm(1), ...s.guard }), c = TH.chime({ ...V.LAST.chime, t: s.t, lit: 0.8, ...TH.ringing(s.t, s.hits ?? [], 0.35) });
-  return cam(s.cam, S.back + w.back + w.front + H.back + H.front + S.mid + c.svg + H.hand + m.back + m.front + S.front + S.light + (c.light ?? ""));
+  return cam(s.cam, S.back + H.back + H.front + w.back + w.front + S.mid + c.svg + H.hand + m.back + m.front + S.front + S.light + (c.light ?? ""));
 }
 const prints = (s) => { const S = house("PRINTS", s.t, { wind: 0.5 }); return cam(s.cam, S.back + S.mid + S.front + S.light); };
 
@@ -66,24 +77,27 @@ function entry(s) {   // { door, bolt, watch, shiro, wife }
   const S = room("ENTRY", s.t, { door: s.door ?? 1, bolt: s.bolt ?? 0, watch: s.watch }), a = act("shiro", "ENTRY", s.t, { rim: rimWarm(1, 0.7), ...s.shiro }), b = act("wife", "ENTRY", s.t, { rim: rimWarm(1, 0.8), ...s.wife });
   return cam(s.cam, S.back + a.back + b.back + a.front + b.front + S.mid + S.front + S.light);
 }
-function tea(s) {   // { pour 0..2, level, tilt, shiro, wife }
-  const S = room("TEA", s.t, { steam: 1, cup: s.level ?? 0, pot: false }); let P = null;
-  const w = act("wife", "TEA", s.t, { rim: rimWarm(-1, 0.7), hold: { R: ([x, y]) => { P = CL.teapot({ x: x - 30, y: y + 130, s: 250, tilt: s.tilt ?? 20, dir: -1 }); return P.svg; } }, ...s.wife }), m = act("shiro", "TEA", s.t, { rim: rimWarm(1, 0.7), ...s.shiro });
-  const pr = P && s.pour > 0 && s.pour < 2 ? CL.pour(P.at.spout, [S.at.cup[0], S.at.cup[1] + 8], s.pour, s.t) : "";
-  return cam(s.cam, S.back + w.back + m.back + S.mid + pr + w.front + m.front + S.front + S.light);
+function tea(s) {   // { pour 0..2, level, tilt, shiro, wife }: the pot and both hands lie over the table, her white hand right beside his marks
+  const S = room("TEA", s.t, { steam: 1, cup: s.level ?? 0, pot: false }), g = [s.pot?.[0] ?? 742, s.pot?.[1] ?? 1062], w = act("wife", "TEA", s.t, { rim: rimWarm(-1, 0.7), front: ["R"], grips: { R: [g[0] + 2 * Math.sin(s.t * 2), g[1]] }, ...s.wife }), m = act("shiro", "TEA", s.t, { rim: rimWarm(1, 0.7), front: ["L"], grips: { L: [600, V.TEA.table - 12] }, ...s.shiro }), G = w.at.hands.R;
+  let P = CL.teapot({ x: 0, y: 0, s: 270, tilt: s.tilt ?? 20, dir: -1 }); P = CL.teapot({ x: G[0] - P.at.grip[0], y: G[1] - P.at.grip[1], s: 270, tilt: s.tilt ?? 20, dir: -1 });
+  const pr = s.pour > 0 && s.pour < 2 ? CL.pour(P.at.spout, [S.at.cup[0], S.at.cup[1] + 8], s.pour, s.t) : "";
+  return cam(s.cam, S.back + w.back + m.back + S.mid + m.front + pr + P.svg + w.front + S.front + S.light);
 }
 function her(s) { const S = room("HER", s.t, {}), w = act("wife", "HER", s.t, { rim: rimWarm(-1, 0.7), ...s.wife }); return cam(s.cam, S.back + w.back + w.front + S.mid + S.front + S.light); }
-function cloth(s) {   // { c: [x, y, ang] the cloth on his face, shiro, wife }
-  const S = room("CLOTH", s.t, { steam: 1 }), [x, y, ang] = s.c, m = act("shiro", "CLOTH", s.t, { rim: rimWarm(-1, 0.8), ...s.shiro }), w = act("wife", "CLOTH", s.t, { rim: rimWarm(-1, 0.6), grips: { R: [x + 40, y] }, ...s.wife }), c = CL.wetCloth({ form: "pad", x, y, w: 230, ang, t: s.t, drip: 0.5 });
-  return cam(s.cam, S.back + m.back + m.front + w.back + c.svg + w.front + S.mid + S.front + S.light);
+function cloth(s) {   // { c: [x, y, ang] the cloth on his face, on 0..1, shiro, wife }: she strokes, the cloth between her hand and his face
+  const S = room("CLOTH", s.t, { steam: 1 }), [x, y, ang] = s.c, m = act("shiro", "CLOTH", s.t, { rim: rimWarm(-1, 0.8), ...s.shiro }), w = act("wife", "CLOTH", s.t, { rim: rimWarm(-1, 0.6), grips: { R: [x + 46, y - 6] }, ...s.wife }), c = CL.wetCloth({ form: "pad", x, y: y + 12, w: 285, ang, t: s.t, drip: 0.7 });
+  return cam(s.cam, S.back + m.back + m.front + w.back + c.svg + w.front + CL.steam(x - 60, y - 60, 230, s.t, 0.7, 7) + S.mid + S.front + S.light);
 }
-function yes(s) {   // { shiro, gone 0..1 (his mouth on the cloth), c: wetCloth state, hand: whiteHand state, ink: { talk, a } }
-  const S = room("YES", s.t, { low: 1, big: 1 }), v = V.YES.heads.shiro, m = act("shiro", "YES", s.t, { rim: rimWarm(-1, 0.8), under: 0.5, ...s.shiro }), c = CL.wetCloth({ t: s.t, under: 0.5, ...s.c });
-  return cam(s.cam, S.back + m.back + m.front + S.mid + c.svg + (s.hand ? NG.whiteHand({ ...s.hand(c.at), t: s.t }).svg : "") + S.front + S.light + (v ? "" : ""));
+function yes(s) {   // 22, 23 = one take. { shiro, take 0..1 (0 his mouth is there, 1 it is on the cloth), c: wetCloth state, hand: (cloth.at) -> handIn state, ink: { talk, a } }
+  const S = room("YES", s.t, { low: 1, big: 1 }), c = CL.wetCloth({ t: s.t, under: 0.5, drip: 0.7, ...s.c }), H = s.hand ? handIn(s.t, { kind: "kim", ...s.hand(c.at) }) : null, u = s.take ?? 0; let T = null;
+  const take = (h) => { T = SK.takeMouth({ front: "", feat: h.feat, at: h.at, k: V.YES.heads.shiro.k, u, pull: [1, 0.2], pal: "skin" }); return u > 0.001 ? T.face : h.feat; }, m = act("shiro", "YES", s.t, { rim: rimWarm(-1, 0.8), under: 0.5, feat: take, ...s.shiro }), p = c.at.patch;
+  const ink = T && s.ink?.a > 0 ? T.onCloth(p.x + (s.ink.dx ?? 0), p.y + (s.ink.dy ?? 0), s.ink.k ?? 620, s.t, { talk: s.ink.talk, ang: s.ink.ang ?? -4, fade: s.ink.a }) : "";
+  const st = s.steam ? CL.steam(p.x, p.y - 60, 330, s.t, s.steam, 4) : "";
+  return cam(s.cam, S.back + m.back + m.front + S.mid + (H?.sleeve ?? "") + c.svg + ink + (H?.hand ?? "") + st + S.front + S.light);
 }
-function hands(s) {
-  const S = room("HANDS", s.t, {}), [a, b] = S.at.hands, c = CL.wetCloth({ form: "lay", x: S.at.cloth[0], y: S.at.cloth[1], w: 300, t: s.t }), h = (p, sd) => NG.whiteHand({ x: p[0], y: p[1], size: 380, ang: sd * 24, side: sd, pose: "lap", rim: false, t: s.t }).svg;
-  return cam(s.cam, S.back + S.mid + c.svg + h(a, 1) + h(b, -1) + S.front + S.light);
+function hands(s) {   // her two white hands on her lap, still; the wet cloth under them
+  const S = room("HANDS", s.t, {}), br = 3 * Math.sin(s.t * 1.7), c = CL.wetCloth({ form: "lay", x: 540, y: 1120, w: 760, ang: 3, t: s.t, drip: 0 }), a = handIn(s.t, { x: 408, y: 985 + br, size: 430, ang: 146, side: -1, pose: "lap", from: [-60, 420], w1: 210, hang: -1 }), b = handIn(s.t, { x: 672, y: 1000 + br, size: 430, ang: 214, side: 1, pose: "lap", from: [1140, 420], w1: 210 });
+  return cam(s.cam, S.back + S.mid + c.svg + a.sleeve + a.hand + b.sleeve + b.hand + S.front + S.light);
 }
 function overus(s) {   // { wife | husband, over 0..2, blot }
   const S = room("OVERUS", s.t, { low: 1 }); let p = "";
@@ -91,32 +105,57 @@ function overus(s) {   // { wife | husband, over 0..2, blot }
   if (s.husband) { const H = husbandOf("OVERUS", { t: s.t, under: 0.4, rim: rimWarm(-1, 0.7), ...s.husband }), c = s.chime ? TH.chime({ x: H.at.grip[0], y: H.at.grip[1], r: V.OVERUS.chime.r, t: s.t, lit: 0.8, ...s.chime }) : null; p = H.back + H.front + (c?.svg ?? "") + H.hand + (c?.light ?? ""); }
   return cam(s.cam, S.back + p + S.mid + S.front + S.light) + (s.over > 0 && s.over < 2 ? CL.clothOver(s.over, { t: s.ct ?? s.t, blot: s.blot }) : "");
 }
-const marksOf = (s) => cam(s.cam, `<rect x="-130" y="-130" width="1340" height="2180" fill="${M.wallID}"/>` + sleeveMarks(s.m).svg);
 
 // ---------------------------------------------------------------- the shots
+const near = (L, late = 0) => (t) => L.reduce((v, [a, b, to]) => lerp(v, to, seg(a + late, b + late, t)), L[0][2]);   // keyed value: [[_, _, start], [t0, t1, value] ..]
+const doorCam = (t, x) => ({ z: 1.2 + 0.07 * clamp((t - x.T["15"]) / (x.T["17"] - x.T["15"])), at: [420, 1000] });
 const D = {
-  15(t, x) { const L = t - x.t0; return door({ t: t, cam: doorCam(t, x), mt: L, knock: Math.max(...x.cues.knocks.map((k) => (t >= k ? 1 - clamp((t - k) / 0.16) : 0))), shiro: { T: { knocks: x.cues.knocks.map((k) => k - x.t0) }, talk: x.talk("L16", t) } }); },
-  16(t, x) { const L = t - x.t0; return door({ t: t, cam: doorCam(t, x), mt: L, wt: L, door: seg(x.cues.doorOpen, x.cues.doorOpen + 0.4, t), wife: { talk: x.talk("L17", t) }, shiro: { do: "relief", T: { at: 0.5 } } }); },
-  17(t, x) { const L = t - x.t0, c = x.cues, r = (k) => k - x.t0; return entry({ t: L, cam: { z: 1.02 + 0.04 * x.u, at: [540, 960] }, door: 1 - seg(c.doorShut - 0.35, c.doorShut + 0.02, t), bolt: clamp((t - c.bolt + 0.18) / 0.3), watch: t > c.watch[0] && t < c.watch[1] ? (t - c.watch[0]) / (c.watch[1] - c.watch[0]) : undefined, shiro: { T: { out: r(c.reach), caught: r(c.catch), free: r(c.doorShut) - 0.5 } }, wife: { T: { catch: r(c.catch), push: r(c.doorShut) - 0.4, bolt: r(c.bolt) } } }); },
-  18(t, x) { const c = x.cues, u = clamp((t - c.back) / (x.t1 - c.back)); return shadows({ t: t, talk: x.talk("L19", t), back: u, lift: seg(c.chime18 - 0.5, c.chime18, t), hits: [[c.chime18, 0.8]], cam: { z: lerp(1.45, 1, seg(c.back - 1.2, c.back + 0.7, t)), at: [640, 900] } }); },
-  19(t, x) { const c = x.cues, r = (k) => k - x.t0; return tea({ t: t - x.t0, cam: { z: 1 + 0.05 * x.u, at: [560, 1100] }, pour: seg(c.pour, c.pour + 0.2, t) + seg(c.pour + 0.95, c.pour + 1.15, t), level: 0.8 * clamp((t - c.pour - 0.1) / 0.9), tilt: 24 - 20 * seg(c.pour + 0.9, c.pour + 1.2, t), wife: { T: { out: r(c.seesHand) - 0.4 } }, shiro: { T: { see: r(c.seesHand), ask: r(x.word("L20", 1)) }, talk: x.talk("L20", t) } }); },
-  "20a"(t, x) { return her({ t: t - x.t0, cam: { z: 1 + 0.05 * x.u, at: [540, 900] }, wife: { talk: x.talk("L21", t), expr: { from: "blank", to: "smile", u: NG.smileLate(t, x.cues.smileLate, 0) }, blink: 0 } }); },
-  "20b"(t, x) { return marksOf({ cam: { z: 1 + 0.03 * x.u }, m: { t: t - x.t0, wet: 0.15, rub: t - x.cues.rub[0] > 0 ? t - x.cues.rub[0] : undefined, stop: x.cues.rub[1] - x.cues.rub[0] } }); },
-  21(t, x) { const v = V.CLOTH.heads.shiro, u = seg(x.cues.clothOn, x.cues.clothStops, t); return cloth({ t: t - x.t0, cam: { z: 1 + 0.05 * x.u, at: [520, 900] }, c: [v.x + lerp(20, 90, u), v.y + lerp(-130, 90, u), lerp(-6, 14, u)], wife: { talk: x.talk("L22", t) } }); },
-  22(t, x) { const v = V.YES.heads.shiro; return yes({ t: t - x.t0, c: { form: "lay", x: v.x, y: v.y - 210, w: 440, ang: -4 }, shiro: { talk: x.talk("L23", t) } }); },
-  23(t, x) { const v = V.YES.heads.shiro; return yes({ t: t - x.t0, c: { form: "hang", x: 830, y: 1330, w: 420, hold: [860, 1010] }, shiro: { expr: "shock", face: "noMouth" } }); },
-  "24a"(t, x) { return marksOf({ cam: { z: 1 + 0.03 * x.u }, m: { t: t - x.t0 } }); },
-  "24b"(t, x) { return hands({ t: t - x.t0, cam: { z: 1 + 0.03 * x.u, at: [540, 980] } }); },
-  "24c"(t, x) { return prints({ t: t, cam: { z: 1 + 0.03 * x.u, at: [540, 900] } }); },
-  26(t, x) { return overus({ t: t - x.t0, cam: { z: 1 }, wife: { talk: x.talk("L26", t) }, over: clamp((t - x.cues.clothDown) / (x.t1 - x.cues.clothDown)) }); },
-  27(t, x) { return overus({ t: t - x.t0, cam: { z: 1 }, husband: {}, over: 1 + clamp((t - x.cues.clothOff) / 0.7) }); },
-  "28a"(t, x) { return pushout({ t: t - x.t0, door: 1 - seg(x.cues.doorShut28 - 0.35, x.cues.doorShut28, t) }); },
-  "28b"(t, x) { return doorfar({ t: t - x.t0, cam: { z: 1.04 - 0.04 * x.u, at: [545, 900] } }); },
-  "30b"(t, x) { return clothlane({ t: t - x.t0, cam: { z: 1 + 0.05 * x.u, at: [560, 900] } }); },
-  31(t, x) { return couple({ t: t - x.t0, guard: { talk: x.talk("L29", t) } }); },
-  32(t, x) { return last({ t: t - x.t0, husband: { talk: x.talk("L30", t), brow: seg(x.cues.lastWipe, x.cues.black, t) } }); },
+  15(t, x) { const L = t - x.t0, K = x.cues.knocks; return door({ t, cam: doorCam(t, x), mt: L, knock: Math.max(...K.map((k) => (t >= k ? 1 - clamp((t - k) / 0.16) : 0))), shiro: { T: { knocks: K.map((k) => k - x.t0) }, talk: x.talk("L16", t) } }); },
+  16(t, x) { const L = t - x.t0; return door({ t, cam: doorCam(t, x), mt: L, wt: L, door: seg(x.cues.doorOpen, x.cues.doorOpen + 0.38, t), wife: { talk: x.talk("L17", t), blink: 0 }, shiro: { do: "relief", T: { at: 0.5 } } }); },
+  17(t, x) { const c = x.cues, r = (k) => k - x.t0; return entry({ t: t - x.t0, cam: { z: 1.04 + 0.05 * x.u, at: [540, 1000] }, door: 1 - seg(c.doorShut - 0.32, c.doorShut + 0.02, t), bolt: clamp((t - c.bolt + 0.18) / 0.3), watch: t > c.watch[0] && t < c.watch[1] ? (t - c.watch[0]) / (c.watch[1] - c.watch[0]) : undefined, shiro: { T: { out: r(c.reach), caught: r(c.catch), free: r(c.doorShut) - 0.55 } }, wife: { T: { catch: r(c.catch), push: r(c.doorShut) - 0.42, bolt: r(c.bolt) }, blink: 0 } }); },
+  // starts near on the two shadows (nose against egg in one look), then the picture opens and the back is in it
+  18(t, x) { const c = x.cues, u = clamp((t - c.back) / (c.chime18 + 0.25 - c.back)); return shadows({ t, talk: x.talk("L19", t), back: 0.82 * u + 0.18 * u * u, lift: seg(c.chime18 - 0.55, c.chime18, t), hits: [[c.chime18, 1], [c.chime18 + 0.35, 0.5]], cam: { z: lerp(1.45, 1.0, seg(c.back - 1.5, c.back + 0.5, t)) + 0.05 * seg(x.t0, c.back - 1, t), at: [655, 880] } }); },
+  19(t, x) { const c = x.cues, r = (k) => k - x.t0; return tea({ t: t - x.t0, cam: { z: lerp(1.08, 1.3, seg(c.seesHand - 0.3, c.seesHand + 0.9, t)), at: [540, 1080] }, pour: seg(c.pour, c.pour + 0.2, t) + seg(c.pour + 0.95, c.pour + 1.15, t), level: 0.8 * clamp((t - c.pour - 0.1) / 0.9), tilt: 22 - 20 * seg(c.pour + 0.9, c.pour + 1.25, t), wife: { T: { out: r(c.pour) + 0.1 }, blink: 0 }, shiro: { T: { see: r(c.seesHand), ask: r(x.word("L20", 1)) }, talk: x.talk("L20", t) } }); },
+  "20a"(t, x) { return her({ t: t - x.t0, cam: { z: 1.02 + 0.06 * x.u, at: [540, 900] }, wife: { talk: x.talk("L21", t), expr: { from: "blank", to: { name: "smile", mc: 0.95 }, u: seg(x.cues.smileLate, x.cues.smileLate + 0.3, t) }, look: [0, 0.05], blink: 0 } }); },
+  "20b"(t, x) { return marks({ t: t - x.t0, wet: 0.15, rub: t >= x.cues.rub[0] ? t - x.cues.rub[0] : undefined, stop: x.cues.rub[1] - x.cues.rub[0], z: 1.12 + 0.04 * x.u, px: [520, 940] }); },
+  21(t, x) {
+    const v = V.CLOTH.heads.shiro, c = x.cues, on = seg(x.t0, c.clothOn, t), u = clamp((t - c.clothOn) / (c.clothStops - c.clothOn)), e = lerp(u, ss(u), 0.6), P = [[720, 780, -20], [v.x + 6, v.y - 118, -8], [v.x + 40, v.y - 20, 4], [v.x + 74, v.y + 96, 16]], q = e * 2, i = Math.min(1, Math.floor(q)), at = P[1 + i].map((a, k) => lerp(a, P[2 + i][k], q - i)), C = at.map((a, k) => lerp(P[0][k], a, on)); C[0] += 7 * Math.sin(e * 9) * on; C[1] += 26 * seg(x.t0 + 0.4, x.t0 + 2.2, t);
+    const over = t > x.LINE.L22.voEnd - 0.05 ? 0.55 * bump(x.LINE.L22.voEnd - 0.05, x.LINE.L22.voEnd + 0.22, t) + 0.35 * bump(x.LINE.L22.voEnd + 0.25, x.LINE.L22.voEnd + 0.48, t) : 0;   // her lips go on for a moment after the last word
+    return cloth({ t: t - x.t0, cam: { z: 1.06 + 0.08 * x.u, at: [560, 860] }, c: C, wife: { talk: 0.62 * Math.max(x.talk("L22", t), over), blink: 0, expr: { from: "tender", to: "lookAt", u: seg(c.clothStops - 0.1, c.clothStops + 0.3, t) } } }); },
+  22(t, x) { return yes(yesAt(t, x)); }, 23(t, x) { return yes(yesAt(t, x)); },
+  "24a"(t, x) { return marks({ t: t - x.t0, z: 1.18 + 0.035 * x.u, px: [520, 940] }); },
+  "24b"(t, x) { return hands({ t: t - x.t0, cam: { z: 1.02 + 0.035 * x.u, at: [540, 980] } }); },
+  "24c"(t, x) { return prints({ t, cam: { z: 1.12 + 0.035 * x.u, at: [520, 900] } }); },
+  26(t, x) { return overus(overAt(t, x)); }, 27(t, x) { return overus(overAt(t, x)); },
+  "28a"(t, x) {   // four hands could push, two do: one of hers, one of his; they stay in the door, then draw back
+    const L = t - x.t0, c = x.cues, sh = c.doorShut28, p = seg(x.t0, x.t0 + 0.28, t), bk = seg(x.t0 + 0.5, x.t0 + 0.95, t), one = (sd, kind) => { const X = 540 + sd * lerp(lerp(165, 300, p), 150, bk), Y = lerp(lerp(930, 940, p), 980, bk), h = handIn(L, { x: X, y: Y, size: lerp(lerp(170, 250, p), 180, bk), ang: sd * lerp(8, 16, p), side: -sd, pose: "open", open: 0.85, from: [540 + sd * 100, Y + 420], w0: lerp(44, 58, p) * (1 - 0.2 * bk), w1: 84, kind, hang: sd }); return h.sleeve + h.hand; };
+    return pushout({ t: L, cam: { z: 1.03 + 0.04 * x.u, at: [540, 900] }, hands: bk < 1 ? one(1, "kim") + one(-1, "coat") : "", door: 1 - seg(sh - 0.36, sh, t), warm: 1 - 0.55 * seg(sh, sh + 0.4, t) }); },
+  "28b"(t, x) { const c = x.cues; return doorfar({ t: t - x.t0, warm: lerp(0.45, 0.25, x.u), cam: { z: 1.14 - 0.07 * x.u, at: [500, 1200] }, shiro: { x: 540, y: 925 - 4 * x.u, k: 132, yaw: lerp(12, -72, seg(c.sob28, c.sob28 + 0.35, t)) } }); },
+  "30b"(t, x) { return clothlane({ t: t - x.t0, cam: { z: 1.02 + 0.06 * x.u, at: [560, 900] }, guard: { x: lerp(500, 548, x.u), y: lerp(880, 905, x.u), k: lerp(235, 150, out3(x.u * 0.8) / out3(0.8)) } }); },
+  31(t, x) {
+    const L = t - x.t0, c = x.cues, r = (k) => k - x.t0, h0 = c.hands31[0], u = seg(h0 - 0.3, h0 + 0.12, t), sm = seg(x.t0 + 0.25, x.t0 + 0.7, t), lo = seg(c.lookOther, c.lookOther + 0.2, t) * (1 - seg(c.lookOther + 0.55, c.lookOther + 0.8, t)), to = [400, 1376 + 5 * Math.sin(L * 6.5)], G = [lerp(330, to[0], u), lerp(1760, to[1], u) - 120 * Math.sin(u * Math.PI)];
+    return couple({ t: L, cam: { z: 1.14 + 0.05 * x.u, at: [600, 1000] }, guard: { talk: x.talk("L29", t) }, husband: { expr: { from: "calm", to: { name: "kind", mc: 0.8 }, u: sm }, at: { yaw: 4 + 34 * lo }, look: [lerp(0.05, 0.9, lo), lerp(0.55, 0, lo)], hands: u > 0.01 ? [{ to: G, pose: "shoulder", ang: lerp(20, 128, u), side: -1, size: 190, arm: "L" }] : [] }, wife: { expr: { from: "soft", to: "smile", u: sm }, T: { lay: r(c.hands31[1]) }, yaw: -14 - 34 * lo, look: [lerp(-0.4, -0.9, lo), lerp(0.5, -0.1, lo)], blink: 0 } }); },
+  32(t, x) {
+    const c = x.cues, L = t - x.t0, up = seg(c.lastWipe - 0.62, c.lastWipe - 0.08, t), b = clamp((t - c.lastWipe) / (c.black - c.lastWipe)), v = V.LAST.heads.husband, hx = v.x + 24, y0 = v.y - 128, y1 = y0 + 0.2 * v.k * b;
+    return last({ t: L, cam: { z: 1.03 + 0.07 * x.u, at: [560, 860] }, hits: [[c.chime32 - x.t0, 1]], guard: { T: { breath: c.breathIn - x.t0 } }, wife: { blink: 0, expr: { from: "tooCalm", to: "smile", u: seg(c.breathIn, c.breathIn + 0.4, t) } }, husband: { talk: x.talk("L30", t), expr: { name: "kind", mc: 0.55 }, look: [-0.75, 0.35], brow: b, hands: up > 0.01 ? [{ to: [lerp(1010, hx, up), lerp(1500, y1, up)], pose: "wipe", ang: lerp(-20, -96, up), side: 1, size: 330, arm: "R" }] : [] } }); },
 };
-const doorCam = (t, x) => ({ z: 1.02 + 0.05 * clamp((t - x.T["15"]) / (x.T["17"] - x.T["15"])), at: [430, 960] });
+// 22 + 23, one take: the cloth lies on his brow under her white hand; he smiles, yes; it comes down on his mouth, presses, is drawn away to the right, and his mouth is on it
+function yesAt(t, x) {
+  const c = x.cues, s0 = x.T["22"], v = V.YES.heads.shiro, L = t - s0, dn = seg(c.take - 0.1, c.take + 0.3, t), of = seg(c.off, c.off + 0.55, t), big = seg(c.off + 0.05, c.off + 0.75, t), pr = dn * (1 - of), rub = 6 * Math.sin((t - c.take) * 9) * pr;
+  const cx = lerp(lerp(v.x + 6, v.x + 10 + rub, dn), 775, of), cy = lerp(lerp(v.y - 196, v.y + 206, dn), 1190, of) - 70 * Math.sin(of * Math.PI) * 0.6, hold = [lerp(v.x + 150, 806, of), lerp(v.y + 150, 812, of)], w = lerp(lerp(500, 440, dn), 600, of);
+  const said = x.LINE.L23.voEnd, ex = t < c.take ? { from: { name: "sleepy", lid: 0.8 }, to: "yes", u: seg(s0 + 0.12, s0 + 0.5, t) } : { from: { from: "yes", to: "sleepy", u: seg(c.take - 0.05, c.take + 0.2, t) }, to: "shock", u: seg(c.eyesOpen - 0.03, c.eyesOpen + 0.12, t) };
+  void said; const wk = seg(c.eyesOpen, c.eyesOpen + 0.2, t) * Math.sin((t - c.eyesOpen) * 11);   // his cheeks work, nothing comes
+  return { t: L, cam: { z: 1.02 + 0.03 * clamp(L / 1.6) + 0.17 * big + 0.02 * seg(c.off + 0.8, x.T["24a"], t), at: [lerp(500, 760, big), lerp(880, 1120, big)] }, take: t < c.take ? 0 : of, steam: 0.8 * (1 - 0.5 * of),
+    c: { form: dn <= 0 ? "lay" : dn < 1 ? ["lay", "pad", dn] : of <= 0 ? "pad" : ["pad", "hang", of], x: cx, y: cy, w, ang: lerp(-4, 6, dn) * (1 - of), hold, sag: 0.1 },
+    hand: (at) => ({ x: lerp(lerp(v.x + 176, v.x + 170 + rub, dn), at.hold[0], of), y: lerp(lerp(v.y - 212, v.y + 196, dn), at.hold[1] + 14, of), ang: lerp(lerp(-82, -76, dn), -118, of), size: 330, side: 1, pose: of > 0.35 ? "hold" : "wipe", from: [1190, lerp(lerp(760, 1290, dn), 560, of)], w1: 150, hang: 1 }),
+    ink: { a: seg(c.off + 0.02, c.off + 0.3, t), k: 760, talk: 0.5 + 0.5 * Math.sin(t * 10.5) * Math.sin(t * 3.7 + 1), ang: -4 }, shiro: { talk: x.talk("L23", t), expr: ex, blink: 0, dy: 5 * wk, roll: 1.5 * wk, look: t > c.eyesOpen ? [lerp(0, 0.75, seg(c.eyesOpen + 0.25, c.eyesOpen + 0.45, t)), lerp(-0.1, 0.6, seg(c.eyesOpen + 0.25, c.eyesOpen + 0.45, t))] : [0, 0.2] } };
+}
+// 26 + 27, one take: her face over us, the cloth falls over the picture, is drawn off to the other side, and it is he: he tries his smile in three steps, a stop after each
+function overAt(t, x) {
+  const c = x.cues, s0 = x.T["26"], L = t - s0, cut = x.T["27"], her_ = t < cut - 1e-6, ov = t < c.clothDown ? 0 : her_ ? clamp((t - c.clothDown) / (cut - c.clothDown - 0.02)) : 1 + clamp((t - cut - 0.03) / 0.72), a = c.tryOn, W = (p) => ({ name: "calm", lid: 0.1, ...p }), K = [W({ mc: 0 }), W({ mc: 0.32, crook: 0.8 }), W({ mc: 0.75, crook: 0 }), W({ mc: 1.25, mw: 1.35, lo: 0.4 }), W({ mc: 0.6, lo: 0.3, fold: 0.4, bi: 0.2 })], S = [a, a + 0.5, a + 1.0, c.chime27 - 0.35]; let i = 0; while (i < 3 && t >= S[i + 1]) i++;
+  const f = { t: L, ct: t, over: ov, blot: { x: 540, y: 880, k: 600, a: her_ ? seg(0.6, 1, ov) : 1 - seg(1, 1.25, ov) } };
+  if (her_) return { ...f, cam: { z: 1.05 + 0.1 * L / (cut - s0), at: [540, 830] }, wife: { talk: x.talk("L26", t), blink: bump(s0 + 1.55, s0 + 1.75, t), expr: "tender", look: [0, 0.35] } };
+  return { ...f, cam: { z: 1.03 + 0.06 * (t - cut) / (x.T["28a"] - cut), at: [530, 860] }, husband: { at: { roll: -3 }, crooked: 1, blink: bump(a + 0.72, a + 0.86, t), look: [0, 0.3], expr: { from: K[i], to: K[i + 1], u: t < S[0] ? 0 : seg(S[i], S[i] + 0.2, t) }, hands: [{ to: [lerp(900, 850, seg(c.chime27 - 0.7, c.chime27 - 0.1, t)), lerp(1500, 1210, seg(c.chime27 - 0.7, c.chime27 - 0.1, t))], pose: "hold", ang: 150, arm: "R", side: -1, size: 300 }] }, chime: TH.ringing(L, [[c.chime27 - s0, 1]], 0.25) };
+}
 export const SHOTS = ["15", "16", "17", "18", "19", "20a", "20b", "21", "22", "23", "24a", "24b", "24c", "26", "27", "28a", "28b", "30b", "31", "32"];
 export const draw = (shot, t, x) => D[shot](t, x);
-void head; void rimMoon; void out3; void bump;
