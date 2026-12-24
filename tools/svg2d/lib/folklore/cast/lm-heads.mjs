@@ -9,7 +9,7 @@
 //   talk 0..1 opens the mouth of every expression; blink 0..1; look [x, y] SCREEN directions -1..1 (added to the expression's own look)
 //   sweat 0..1 beads that run (needs t)     dust 0..1 earth on cheeks and brow     tear 0..1: .25 = it wells, 1 = it has run down to the jaw and stays; it washes the dust away.  tearSide "both" (default) | "L" | "R" (screen)
 //   lids 0..1 closes the eyes softly ("say", 28)      nose 0..1 sunburn (boy, 1)
-//   hat: true | false.  Boy: straw hat (default false), hatOff 0..1 = it lifts off along at.hat, 1 = gone (somebody else draws it). Farmer: black hat (default true); hatDown: true = the brim hides his eyes, from every side (5-7)
+//   hat: true | false.  Boy: straw hat (default false), hatOff 0..1 = it lifts off along at.hat, 1 = gone (somebody else draws it); hatGo [dx, dy] px more on its way. Farmer: black hat (default true); hatDown: true = the brim hides his eyes, from every side (5-7)
 //   eyeFigure: true (farmer) = a small white hooded figure stands in both eyes (17)
 //   light: 1 | -1 = the sun stands at screen right / left;   past(t) -> { x, y, roll } = the head earlier (locks lag)
 //   at = { crown, top, chin, chinTip, mouth, eyeL, eyeR (screen left / right), nose, neckTop, ear, throat, hat (where fingers hold it: rear edge of the crown), hatBrimL, hatBrimR } screen px.      Weight 20 to 30 KB, with straw hat + 24
@@ -118,7 +118,7 @@ function head(o, G) {
   };
   // ---- the hat (its place decides how the hair lies) ----
   const hatOff = clamp(o.hatOff ?? 0), straw = who === "boy" && o.hat && hatOff < 1, felt = who === "farmer" && o.hat !== false; let H = null, hatShade = "";
-  if (straw || felt) { const e = hatOff * hatOff * (3 - 2 * hatOff); H = felt ? hatOnHead({ x: o.x, y: o.y, k, yaw, pitch: pitch + (o.hatDown ? 25 * cy : 0), roll: roll + (o.hatDown ? 25 * sy : 0), kind: "felt", seat: o.hatDown ? -.2 : -.27, tip: o.hatDown ? 0 : -3 }) : hatOnHead({ x: o.x, y: o.y, k, yaw, pitch, roll, wear: o.wear, t, lift: [(.1 * e * cr + 1.05 * e * sr) * k, (-1.05 * e * cr + .1 * e * sr) * k], tip: -7 - 8 * e }); at.hat = H.at.crown; at.hatBrimL = H.at.brimL; at.hatBrimR = H.at.brimR; }
+  if (straw || felt) { const e = hatOff * hatOff * (3 - 2 * hatOff); H = felt ? hatOnHead({ x: o.x, y: o.y, k, yaw, pitch: pitch + (o.hatDown ? 25 * cy : 0), roll: roll + (o.hatDown ? 25 * sy : 0), kind: "felt", seat: o.hatDown ? -.2 : -.27, tip: o.hatDown ? 0 : -3 }) : hatOnHead({ x: o.x, y: o.y, k, yaw, pitch, roll, wear: o.wear, t, lift: [(.1 * e * cr + 1.05 * e * sr) * k + (o.hatGo?.[0] ?? 0), (-1.05 * e * cr + .1 * e * sr) * k + (o.hatGo?.[1] ?? 0)], tip: -7 - 8 * e }); at.hat = H.at.crown; at.hatBrimL = H.at.brimL; at.hatBrimR = H.at.brimR; }
   const pressed = H ? 1 - sm(.02, .4, hatOff) : 0;
   // ---- hair on the skull, in true 3-D so nothing jumps when he turns ----
   let hairB = "", hairF = "", frD = "";
