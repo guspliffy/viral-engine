@@ -43,7 +43,7 @@ export function deadHead(o = {}) {
   const S = (th, y, l, f) => on(ring, th, y, l, f), Q = (x, y, l = 0) => S(Math.asin(clamp(x / ring(y)[1], -1, 1)), y, l), N = (x, y, z) => P(x, y, z);
   const faceOn = Math.abs(yaw) < 118, seen = (x) => Q(x, 0)[3];
   // ---- outline: the widest of skull and profile line
-  const ys = [-0.505, -0.47, -0.42, -0.34, -0.24, -0.14, -0.09, -0.045, 0.02, 0.07, 0.115, 0.142, 0.172, 0.2, 0.235, 0.262, 0.295, 0.335, 0.4, 0.45, 0.485];
+  const ys = [-0.505, -0.47, -0.42, -0.34, -0.24, -0.14, -0.09, -0.045, 0.02, 0.07, 0.115, 0.142, 0.172, 0.2, 0.235, 0.262, 0.295, 0.335, 0.4, 0.45, 0.485].filter((_, i) => lod < 2 || i % 2 === 1 || i === 8);
   const side = (s) => ys.map((y) => { const r = ring(y), [a, b] = range(r), p = S(s > 0 ? b : a, y), q = N(0, y, zr(y)), out = y > -0.31 && s * sy > 0 && s * (zr(y) * sy) > s * ((r[1]) * Math.sin(s > 0 ? b : a) * cy + (r[4] + (Math.cos(s > 0 ? b : a) > 0 ? r[2] : r[3]) * Math.cos(s > 0 ? b : a)) * sy); return out ? q : p; });
   const Rt = side(1), Lt = side(-1), crown = P(0, -0.512, -0.05), chin = P(0, 0.505, 0.15), O = [crown, ...Rt, chin, ...Lt.reverse()], oD = curve(O);
   const tint = [M.shroudD, M.clothA][S0.sk[0]], sk = { f: mix(M.root, tint, S0.sk[1]), d: mix(M.rootD, tint, S0.sk[1] * 0.5), dd: M.rootDD, l: mix(M.rootL, tint, S0.sk[1] * 0.4) };
@@ -156,6 +156,6 @@ export function deadHead(o = {}) {
   if (cov) front = covB + (openD ? clipG(openD, face, "o") : "") + covF + brd + pf + hairF; else front = base + feat + topS + eyeS + (Math.abs(yaw) > 60 ? hairF + over : over + hairF) + brd + pf;
   front = slim(front + fall); back = slim(back);
   const at = { head: [x0, y0], crown: P(0, -0.5, 0).slice(0, 2), chin: P(0, 0.5, 0.2).slice(0, 2), mouth: P(0, my, 0.29).slice(0, 2), eyeL: (eyeAt[0] ?? P(-0.12, 0, 0.27)).slice(0, 2), eyeR: (eyeAt[1] ?? P(0.12, 0, 0.27)).slice(0, 2), brow: P(0, -0.1, 0.33).slice(0, 2), ear: P(-Math.sign(sy || 1) * 0.28, 0.03, 0).slice(0, 2), neck: P(0, 0.8, 0).slice(0, 2), beardTip: tip.slice(0, 2), ...plA };
-  if (o.log !== false) logHead({ owner: "dead" + who, c: [x0, y0], center: [x0, y0], neck: at.neck, h: k, k: 1, headH: k, roll: o.roll ?? 0, creature: true });
+  if (o.log !== false) logHead({ owner: "dead" + who, head: [x0, y0], rot: o.roll ?? 0, headH: k, headW: k * 0.6, jaw: at.chin, neckTop: at.neck, neckBase: at.neck, k: 1, hidden: true });
   return { back, front, all: back + front, at };
 }

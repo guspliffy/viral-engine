@@ -1,0 +1,3 @@
+# looked at in dead-motion.jpg and dead-poses.jpg (24 Dec 2026)
+intended * CROSS dead* the near arm reaches across his own chest to the edge of his lid: that is the grip
+intended * ARM_RATIO dead* two bones of fixed length turned in 3D, seen foreshortened at yaw 42-48

@@ -116,7 +116,7 @@ function board(o, S) {   // S = { h, w, th, col: { f, d, dd, l }, i, fresh }
   // grain that flows round a knot
   const kn = Array.from({ length: S.fresh ? 4 : 2 }, (_, q) => [S.fresh ? [-0.3, 0.05, 0.27, -0.06][q] : lerp(-0.36, 0.36, hash(s + q * 9 + 1)), S.fresh ? [0.62, 0.17, 0.87, 0.93][q] : lerp(0.12, 0.9, hash(s + q * 5 + 2)), (S.fresh ? 0.042 : 0.034) * (0.8 + 0.5 * hash(s + q))]);
   const flow = (u, v) => { for (const [a, b, r] of kn) { const dv = (v - b) * h / w, g = Math.exp(-dv * dv / (r * r * 9)), du = u - a; if (Math.abs(du) < r * 5) u += Math.sign(du || 1) * g * r * 1.25 * Math.exp(-Math.abs(du) / (r * 2.6)); } return u; };
-  const nl = tiny ? 6 : S.fresh ? 17 : m < 170 ? 11 : 20;
+  const nl = tiny ? 6 : S.fresh ? 17 : m < 205 ? 10 : 20;
   for (let j = 0; j < nl; j++) { const u0 = lerp(-0.47, 0.47, (j + 0.2 + 0.6 * hash(s + j)) / nl), n = tiny ? 1 : 1 + Math.round(hash(s + j * 3)); for (let q = 0; q < n; q++) {
     const v0 = clamp(q * 0.5 + 0.45 * hash(s + j * 5 + q), 0.01, 0.86), l = 0.16 + 0.34 * hash(s + j * 7 + q), v1 = Math.min(0.99, v0 + l), wob = jit(s + j * 2 + q, 0.02), a = G(flow(u0, v0), v0), b = G(flow(u0 + wob * 0.4, v1), v1), c = G(flow(u0 + wob, (v0 + v1) / 2) * 1, (v0 + v1) / 2), c2 = [2 * c[0] - (a[0] + b[0]) / 2, 2 * c[1] - (a[1] + b[1]) / 2], lt = j % 4 === 1;
     if (Math.abs(u0) > hexHalf(v0) - 0.01 && Math.abs(u0) > hexHalf(v1) - 0.01) continue; pen.l(a, c2, b, Math.max(0.7, (lt ? 0.007 : 0.0075) * m), lt ? C.l : dk, lt ? 0.75 : 0.8); } }
@@ -131,7 +131,7 @@ function board(o, S) {   // S = { h, w, th, col: { f, d, dd, l }, i, fresh }
   // seams between the boards, chamfer
   for (const u of [J[1], J[2]]) { const a = G(u, -0.01), b = G(u + jit(s + u * 9, 0.006), 1.01), c = G(u + 0.012, 0.5); pen.l(a, c, b, Math.max(1.4, W * (S.fresh ? 0.75 : 1.15)), S.fresh ? C.dd : E.ink); if (!tiny) pen.l(G(u + 0.02, 0.02), G(u + 0.03, 0.5), G(u + 0.02, 0.97), 0.006 * m, C.l, 0.8); }
   if (!tiny) { const ins = HEX.map(([u, v]) => G(u * 0.9, 0.5 + (v - 0.5) * 0.968)); pen.f("", C.d); edge.l(ins[1], mid(ins[1], ins[2]), ins[2], 0.008 * m, C.l, 0.9).l(ins[2], mid(ins[2], ins[3]), ins[3], 0.009 * m, C.l, 0.9).l(ins[0], mid(ins[0], ins[1]), ins[1], 0.008 * m, C.l, 0.8).l(ins[4], mid(ins[4], ins[5]), ins[5], 0.007 * m, C.dd, 0.8); }
-  if (!S.fresh && m >= 120) {   // years in the ground: cracks from the ends, nails with rust, worm holes, lichen, earth
+  if (!S.fresh && m >= 205) {   // years in the ground: cracks from the ends, nails with rust, worm holes, lichen, earth
     for (let j = 0; j < 3; j++) { const u = lerp(-0.28, 0.28, hash(s + j * 11)), up = j !== 1, v = up ? 1 : 0, l = (0.12 + 0.2 * hash(s + j * 13)) * (up ? -1 : 1), a = G(u, v), b = G(u + 0.02, v + l), c = G(u - 0.02, v + l * 0.5); edge.l(a, c, b, 0.016 * m, E.ink).l(G(u + 0.014, v), G(u - 0.004, v + l * 0.5), G(u + 0.03, v + l * 0.9), 0.006 * m, C.l, 0.7); }
     for (const [a, b] of [[-0.4, 0.74], [0.4, 0.74], [-0.25, 0.955], [0.25, 0.955], [-0.24, 0.05], [0.24, 0.05], [-0.34, 0.42], [0.34, 0.42]]) if (hash(s + a * 7 + b * 5) > 0.22) { const c = G(a, b); edge.l(G(a, b), G(a + 0.006, b - 0.03), G(a, b - 0.05 - 0.05 * hash(s + a)), 0.018 * m, M.rootD, 0.85).f(blob(c, 0.014 * m, 0.014 * m, 0, s + a, 5, 0.1), E.ink).f(blob([c[0] - 0.003 * m, c[1] - 0.004 * m], 0.006 * m, 0.006 * m, 0, s, 4, 0), C.l); }
     for (let j = 0; j < 5; j++) { const c = G(lerp(-0.4, 0.4, hash(s + j * 3 + 40)), lerp(0.1, 0.95, hash(s + j * 5 + 41))); edge.f(blob(c, 0.0075 * m, 0.0075 * m, 0, j, 4, 0.1), E.ink, 0.8); }
