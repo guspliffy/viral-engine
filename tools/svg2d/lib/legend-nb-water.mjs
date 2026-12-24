@@ -15,14 +15,14 @@
 //   The lantern itself is NOT drawn (legend-nb-things.mjs).
 import * as NB from "./legend-nb-look.mjs";
 import * as NP from "./legend-nb-plan.mjs";
-import { P, L, tap, fill, line, cut, hat, plank, tuft, noise, flick, jit, r0, r1, TAU } from "./legend-nb-things.mjs";
+import { P, L, tap, fill, line, cut, hat, plank, tuft, noise, flick, halo, jit, r0, r1, TAU } from "./legend-nb-things.mjs";
 const { M, E, hash, lerp, clamp, mix } = NB, K = 1.4286;                                                     // painting px -> screen px
 const area = (p) => p.reduce((a, q, i) => { const b = p[(i + 1) % p.length]; return a + (q.x ?? q[0]) * (b.y ?? b[1]) - (b.x ?? b[0]) * (q.y ?? q[1]); }, 0), same = (p) => area(p) < 0 ? [...p].reverse() : p;
 const grad = (stops, x = "0", y = "1") => { const id = NB.uid("g"); return [`<linearGradient id="${id}" x1="0" y1="0" x2="${x}" y2="${y}">${stops.map(([k, c, a = 1]) => `<stop offset="${k}" stop-color="${c}"${a < 1 ? ` stop-opacity="${a}"` : ""}/>`).join("")}</linearGradient>`, `url(#${id})`]; };
 const rect = (y0, y1, col, a) => fill(`M-130 ${r0(y0)}H1210V${r0(y1)}H-130z`, col, a);
 // ---------------------------------------------------------------- sky, far shore
 function sky(hy, t) {
-  const [d, g] = grad([[0, mix(M.night, E.ink, 0.35)], [0.3, M.night], [0.62, M.night2], [0.86, mix(M.night2, M.teal, 0.7)], [1, M.teal]]); let s = d + rect(-130, hy + 40, g), a = "", b = "";
+  const [d, g] = grad([[0, mix(M.night, E.ink, 0.72)], [0.3, mix(M.night, E.ink, 0.3)], [0.62, mix(M.night, M.night2, 0.7)], [0.86, mix(M.night2, M.teal, 0.55)], [1, M.teal]]); let s = d + rect(-130, hy + 40, g), a = "", b = "";
   for (let i = 0; i < 9; i++) { const w = 260 + 300 * hash(i + 2), x = -80 + 1240 * hash(i * 3.3) + Math.sin(t * 0.05 + i) * 20, y = hy * (0.06 + 0.8 * hash(i * 5.1)), h = 24 + 46 * hash(i * 2.7), p = [[x - w, y + h * 0.2], [x - w * 0.5, y - h * 0.5], [x - w * 0.1, y - h * (0.6 + 0.5 * hash(i))], [x + w * 0.4, y - h * 0.35], [x + w, y - h * 0.1], [x + w * 0.45, y + h * 0.4], [x, y + h * 0.7], [x - w * 0.5, y + h * 0.4]]; if (i % 2) a += P(p); else b += P(p); }
   return s + fill(a, mix(M.night, E.ink, 0.5), 0.3) + fill(b, M.cloud, 0.2);
 }
@@ -40,13 +40,21 @@ export function fogBank(t, y, h, seed, col, a, sp = 10, big = 150) {
     const [g, f] = grad([[0, col, 0.18], [0.3, col, 0.62], [0.55, col, 0.7], [1, col, 0]]); return g + fill((d + `V${r0(y + h * 1.7)}z`).replace(/ -/g, "-"), f, al); };
   return bump(1.25, a * 0.55, 0, big * 1.3) + bump(1, a * 0.75, 7, big) + bump(0.62, a * 0.8, 23, big * 0.66);
 }
+// heaps of ground fog, each its own hand-cut cloud: scalloped back, lighter crescents where the moon catches the lumps. list [x, y (foot), w, h, seed]
+export function billows(t, list, a = 1, c0 = null, c1 = null) {
+  if (a < 0.02) return ""; const col = c0 ?? mix(M.fog, M.teal, 0.35), top = c1 ?? M.fogL; let d = "", e = ""; for (const [x0, y, w, h, sd] of list) { const x = x0 + Math.sin(t * 0.17 + sd) * 26 + t * (3 + 3 * hash(sd)), N = 6, p = Array.from({ length: N + 1 }, (_, i) => { const an = Math.PI * (1 - i / N), q = 0.78 + 0.34 * hash(sd * 3 + i) + 0.03 * Math.sin(t * 0.6 + i * 1.7 + sd); return [r0(x + Math.cos(an) * w * 0.5 * (0.9 + 0.2 * hash(sd + i))), r0(y - Math.sin(an) * h * q)]; });
+    d += `M${p[0][0]} ${r0(y + h * 0.5)}V${p[0][1]}`; for (let i = 1; i <= N; i++) { const dx = p[i][0] - p[i - 1][0], dy = p[i][1] - p[i - 1][1], l = Math.hypot(dx, dy); d += `a${r0(l * 0.56)} ${r0(l * 0.5)} ${r0(jit(sd + i, 24))} 0 1 ${dx} ${dy}`;
+      if (i > 1 && i < N && hash(sd * 2 + i * 1.9) > 0.42) { const nx = dy / l, ny = -dx / l, m = (u, v) => [p[i - 1][0] + dx * u + nx * l * v, p[i - 1][1] + dy * u + ny * l * v]; e += P([m(0.02, 0.16), m(0.22, 0.42), m(0.55, 0.52), m(0.86, 0.34), m(0.97, 0.12), m(0.8, 0.2), m(0.52, 0.32), m(0.24, 0.24)]); if (hash(sd + i * 4) > 0.8) e += P([m(0.3, -0.5), m(0.52, -0.32), m(0.86, -0.4), m(0.98, -0.6), m(0.8, -0.52), m(0.54, -0.44)]); } } d += `V${r0(y + h * 0.5)}z`; }
+  const ys = list.map((q) => q[1] - q[3] * 1.2), y0 = Math.min(...ys), y1 = Math.max(...list.map((q) => q[1] + q[3] * 0.5)), id = NB.uid("b"), z = (q) => q.replace(/ -/g, "-");
+  return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${r0(y0)}" x2="0" y2="${r0(y1)}"><stop offset="0" stop-color="${col}" stop-opacity="0.5"/><stop offset="0.5" stop-color="${col}" stop-opacity="0.72"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient>` + fill(z(d), `url(#${id})`, a) + fill(z(e), top, 0.2 * a);
+}
 // long thin strips of mist lying on the water
 function wisps(t, y0, y1, nn, seed, col, a, sp = 14) {
   let d = ""; for (let i = 0; i < nn; i++) { const w = 220 + 330 * hash(seed + i), span = 1500 + w * 2, x = ((hash(seed + i * 7) * span + t * sp * (0.6 + 0.8 * hash(seed + i * 5))) % span + span) % span - w - 210, y = lerp(y0, y1, (i + hash(seed + i * 3)) / nn) + Math.sin(t * 0.5 + i) * 4, h = 12 + 20 * hash(seed + i * 9); d += P([[x - w, y], [x - w * 0.5, y - h * 0.7], [x - w * 0.1, y - h * 0.4], [x + w * 0.3, y - h], [x + w, y - h * 0.1], [x + w * 0.5, y + h * 0.5], [x, y + h * 0.35], [x - w * 0.4, y + h * 0.6]]); }
   return fill(d, col, a);
 }
 // ---------------------------------------------------------------- water marks: lens-shaped strokes that are born, slide and thin out (no loop, no pop)
-function marks(t, o) {
+export function marks(t, o) {
   let d = ""; const { y0, y1, x0 = -120, x1 = 1200, seed = 1, pow = 1.5, len = [26, 120], th = [2.4, 11], keep = null } = o;
   for (let i = 0; i < o.n; i++) { const s = seed * 31 + i * 1.7, q = t / (3.2 + 3 * hash(s + 1)) + hash(s + 2), cy = Math.floor(q), f = q - cy, a = Math.pow(Math.sin(Math.PI * f), 0.6), g = Math.pow(hash(s + 3 + cy * 0.37), pow), y = lerp(y0, y1, g), x = lerp(x0, x1, hash(s + 4 + cy * 0.53)) + (f - 0.5) * 44 * (0.3 + g); if (keep && !keep(x, y)) continue;
     const w = lerp(len[0], len[1], g) * (0.5 + 0.9 * hash(s + 5)) * a, h = lerp(th[0], th[1], g) * (0.6 + 0.7 * hash(s + 6)) * a; if (w < 5 || h < 0.8) continue; const b = w * (0.3 + 0.4 * hash(s + 7));
@@ -54,8 +62,8 @@ function marks(t, o) {
   return d.replace(/ -/g, "-");
 }
 function lake(t, hy, yb, o = {}) {
-  const [d, g] = grad([[0, mix(M.teal, M.water, 0.42)], [0.12, mix(M.water, M.teal, 0.28)], [0.4, M.water], [1, M.waterD]]), nn = o.n ?? 1, q = o.q ?? 1;
-  return d + rect(hy, yb, g) + fill(marks(t, { y0: hy + 10, y1: yb, n: r0(110 * nn), seed: 3, pow: 1.9, len: [46, 170 * q], th: [3, 13 * q] }), mix(M.waterD, E.ink, 0.55), 0.92) + fill(marks(t + 5, { y0: hy + 5, y1: yb, n: r0(60 * nn), seed: 11, pow: 1.8, len: [30, 110 * q], th: [1.6, 5 * q] }), M.waterL, 0.62) + fill(marks(t + 9, { y0: hy + 4, y1: hy + 150, n: r0(26 * nn), seed: 17, len: [30, 90], th: [1.4, 3.4] }), M.fogL, 0.5);
+  const [d, g] = grad([[0, mix(M.teal, M.water, 0.42)], [0.07, mix(M.water, M.teal, 0.2)], [0.24, mix(M.water, M.waterD, 0.45)], [0.55, M.waterD], [1, mix(M.waterD, E.ink, 0.45)]]), nn = o.n ?? 1, q = o.q ?? 1;
+  return d + rect(hy, yb, g) + fill(marks(t, { y0: hy + 10, y1: yb, n: r0(110 * nn), seed: 3, pow: 1.9, len: [46, 170 * q], th: [3, 13 * q] }), mix(M.waterD, E.ink, 0.55), 0.92) + fill(marks(t + 5, { y0: hy + 5, y1: yb, n: r0(84 * nn), seed: 11, pow: 1.5, len: [34, 130 * q], th: [1.8, 5 * q] }), M.waterL, 0.6) + fill(marks(t + 9, { y0: hy + 4, y1: hy + 150, n: r0(26 * nn), seed: 17, len: [30, 90], th: [1.4, 3.4] }), M.fogL, 0.5);
 }
 // rings: round standing feet (o.t undefined) or thrown (start second)
 export function rings(t, list) {
@@ -82,7 +90,7 @@ function willow(o = {}) {
   flow(TL.map(f), TR.map(f), soft ? 24 : 86, 5, 0.032, 0.1); if (!soft) w0.slice(0, 5).forEach(([A, B], i) => flow(A, B, 18, 40 + i * 9, 0.09, 0.12)); else w0.slice(0, 4).forEach(([A, B]) => flow(A, B, 4, 9, 0.09, 0.12));
   const id = NB.uid("w"), knot = P([[100 * K, 232 * K], [112 * K, 222 * K], [126 * K, 228 * K], [124 * K, 244 * K], [110 * K, 252 * K], [98 * K, 246 * K]]) , knot2 = P([[106 * K, 234 * K], [114 * K, 229 * K], [120 * K, 235 * K], [112 * K, 244 * K]]);
   const edge = P(TR.slice(1).map((p) => [p[0] * K - 7, p[1] * K]), false) + P(w0[0][1].slice(1, 8), false) + P(w0[1][0].slice(1, 5), false);
-  return `<path id="${id}" d="${d}" fill="${M.willow}"${soft ? "" : ` stroke="${E.ink}" stroke-width="10" stroke-linejoin="round" paint-order="stroke"`}/><clipPath id="${id}c"><use href="#${id}"/></clipPath><g clip-path="url(#${id}c)">${fill(sh, M.willowD, 0.8)}${fill(li, mix(M.willowL, M.willow, 0.25), 0.8)}${fill(da, M.willowD)}${soft ? "" : fill(knot, M.willowD) + line(knot, mix(M.willowL, M.willow, 0.3), 3) + fill(knot2, E.ink)}${line(edge, M.willowL, 5, 0.75)}</g>`;
+  return `<path id="${id}" d="${d}" fill="${mix(M.willow, E.ink, soft ? 0.2 : 0.46)}"${soft ? "" : ` stroke="${E.ink}" stroke-width="10" stroke-linejoin="round" paint-order="stroke"`}/><clipPath id="${id}c"><use href="#${id}"/></clipPath><g clip-path="url(#${id}c)">${fill(sh, M.willowD, 0.8)}${fill(li, mix(M.willowL, M.willow, 0.45), 0.8)}${fill(da, mix(M.willowD, E.ink, 0.6))}${soft ? "" : fill(knot, M.willowD) + line(knot, mix(M.willowL, M.willow, 0.3), 3) + fill(knot2, E.ink)}${line(edge, M.willowL, 4, 0.7)}</g>`;
 }
 // ---------------------------------------------------------------- hanging twigs. list: [x, y0, length, size, tone 0 near / 1 middle / 2 dark, seed]
 function twigs(t, list, wind = 0.3, soft = false) {
@@ -98,8 +106,8 @@ function twigs(t, list, wind = 0.3, soft = false) {
   return line(st[2], C[2], 3.4) + fill(z(bo[2]), C[2]) + line(st[1], C[1], 3) + fill(z(bo[1]), C[1]) + (soft ? "" : line(st[0], E.ink, 7)) + fill(z(bo[0]), C[0], 1, ink) + line(st[0], soft ? C[0] : mix(M.leaf, M.leafL, 0.4), 3.2) + fill(z(li), M.leafL, 0.78);
 }
 const q = (x, y0, y1, sz, tone, sd) => [x * K, y0 * K - 8, (y1 - y0) * K, sz, tone, sd];
-const TW_BACK = [q(30, 60, 265, 0.85, 2, 1), q(92, -20, 130, 0.8, 2, 2), q(60, -30, 100, 0.8, 2, 3), q(176, 100, 378, 0.9, 2, 4), q(226, 95, 312, 0.85, 2, 5), q(310, 106, 342, 0.9, 2, 6), q(192, -20, 140, 0.8, 2, 7), q(276, -20, 160, 0.8, 2, 8), q(560, -30, 120, 0.8, 2, 9), q(612, -30, 170, 0.85, 2, 10), q(740, -30, 260, 0.9, 2, 15), q(372, -30, 325, 0.95, 1, 11), q(655, -30, 190, 0.95, 1, 12), q(708, -30, 235, 0.95, 1, 13), q(410, 58, 190, 0.9, 1, 14)];
-const TW_NEAR = [q(250, -30, 378, 1.12, 0, 21), q(300, -30, 205, 1.05, 0, 22), q(336, 104, 438, 1.12, 0, 23), q(404, 48, 278, 1.08, 0, 24), q(636, -30, 150, 1.05, 0, 25), q(672, -30, 262, 1.1, 0, 26), q(722, -30, 205, 1.08, 0, 27)];
+const TW_BACK = [q(30, 60, 265, 0.85, 2, 1), q(92, -20, 130, 0.8, 2, 2), q(60, -30, 100, 0.8, 2, 3), q(176, 100, 378, 0.9, 2, 4), q(226, 95, 312, 0.85, 2, 5), q(310, 106, 342, 0.9, 2, 6), q(192, -20, 140, 0.8, 2, 7), q(276, -20, 160, 0.8, 2, 8), q(560, -30, 120, 0.8, 2, 9), q(612, -30, 170, 0.85, 2, 10), q(740, -30, 260, 0.9, 2, 15), q(372, -30, 325, 0.95, 1, 11), q(655, -30, 190, 0.95, 1, 12), q(708, -30, 235, 0.95, 1, 13), q(410, 58, 190, 0.9, 1, 14), q(148, 120, 300, 0.85, 2, 16), q(350, 110, 392, 0.9, 2, 17), q(446, 30, 172, 0.85, 2, 18), q(516, -30, 86, 0.8, 2, 19), q(690, -30, 300, 0.9, 2, 20), q(8, 60, 300, 0.85, 2, 28)];
+const TW_NEAR = [q(250, -30, 378, 1.12, 0, 21), q(300, -30, 205, 1.05, 0, 22), q(336, 104, 438, 1.12, 0, 23), q(404, 48, 278, 1.08, 0, 24), q(636, -30, 150, 1.05, 0, 25), q(672, -30, 262, 1.1, 0, 26), q(722, -30, 205, 1.08, 0, 27), q(752, -30, 318, 1.12, 0, 29)];
 // ---------------------------------------------------------------- bank, post
 function shoreLeft(t, hy, wind) {          // the willow stands on it
   const y = hy - 110; let a = "", b = ""; for (const [x, yy, w, h, k, s] of [[20, y + 6, 120, 100, 9, 1], [205, y + 22, 130, 130, 12, 2], [300, y + 62, 120, 70, 9, 3], [120, y + 50, 150, 66, 10, 4]]) { const [c, d] = tuft(x, yy, w, h, k, s, t, wind); a += c; b += d; }
@@ -114,7 +122,7 @@ const rings0 = (x, y, w, t) => P([[x - w * 1.1, y - 2], [x - w * 0.4, y + w * 0.
 // lantern light on the world: warm strokes on the water, a warm cut in the fog. Hand-cut, small; no veil
 function lampPool(t, L0, hy, yb, onWater = true) {
   if (!L0 || !(L0.a ?? 1)) return ""; const a = clamp(L0.a ?? 1) * flick(t, 4), { x, y, r } = L0, R = r * 3.1, yw = Math.max(hy + 40, y - r * 0.4);
-  return (onWater ? fill(marks(t * 1.2, { y0: yw, y1: Math.min(yb, y + r * 2.9), x0: x - R, x1: x + R, n: 62, seed: 23, pow: 1, len: [34, 110], th: [3, 11], keep: (mx, my) => Math.abs(mx - x) < R * (1 - 0.5 * Math.abs(my - y) / (r * 3)) }), M.waterW, 0.62 * a) : "") + NB.lightBlobs(x, y, [r * 2.1], E.coalRim, [0.1 * a], 5, 0.85);
+  return (onWater ? fill(marks(t * 1.2, { y0: yw, y1: Math.min(yb, y + r * 2.9), x0: x - R, x1: x + R, n: 62, seed: 23, pow: 1, len: [34, 110], th: [3, 11], keep: (mx, my) => Math.abs(mx - x) < R * (1 - 0.5 * Math.abs(my - y) / (r * 3)) }), M.waterW, 0.62 * a) : "") + halo(x, y, r * 3.6, r * 3.1, E.coalRim, 0.3 * a);
 }
 const veil = (col, a) => rect(-130, 2050, col, a);
 const wrap = (tr, s) => `<g transform="${tr}">${s}</g>`;
@@ -124,7 +132,7 @@ export function water(view = "WATER1", t = 0, o = {}) {
   const wind = o.wind ?? 0.3, fg = clamp(o.fog ?? 0.6), lamp = o.lamp, at = { lantern: V.lantern, horizon: V.horizon ?? 740, window: V.farWindow ? [V.farWindow.x, V.farWindow.y] : null, bankY: V.bank }; let back = "", mid = "", front = "", light = "";
   const F = (x, k = 1) => clamp(x * (0.35 + fg * 1.08) * k);
   // the one place: far -> near, up to the willow and its curtain
-  const place = (hy, win, p = {}) => { const oy = hy - 740; at.window = win; return sky(hy, t) + farShore(hy, win, t) + fogBank(t, hy - 20, 270, 3, M.fog, F(0.7), 7, 170) + fogBank(t, hy + 2, 120, 8, M.fogL, F(0.55), -9, 130) + lake(t, hy, 2050, p) + wisps(t, hy - 6, hy + 90, 6, 3, M.fogL, F(0.3), 12) +
+  const place = (hy, win, p = {}) => { const oy = hy - 740; at.window = win; return sky(hy, t) + farShore(hy, win, t) + fogBank(t, hy - 30, 300, 3, M.fog, F(0.5), 7, 180) + billows(t, [[300, hy - 24, 470, 176, 3], [690, hy - 14, 430, 128, 8], [90, hy - 6, 420, 120, 11], [1130, hy + 4, 380, 74, 14]], F(0.8)) + fogBank(t, hy - 4, 150, 8, M.fogL, F(0.5), -9, 140) + lake(t, hy, 2050, p) + wisps(t, hy - 6, hy + 90, 6, 3, M.fogL, F(0.3), 12) +
     wrap(`translate(0 ${oy})`, twigs(t, TW_BACK, wind * 0.8) + shoreLeft(t, 740, wind) + willow()) + fogBank(t, hy - 34, 74, 14, M.fog, F(0.5), 13, 110) + wisps(t, hy - 70, hy + 40, 5, 9, M.fogL, F(0.3), 17) + wrap(`translate(0 ${oy})`, twigs(t, [...TW_NEAR, ...(p.twigs ?? [])], wind)); };
   if (view === "WATER1") {
     back = place(740, [1010, 622], { n: 1.25 }) + post(74, 842, 232, 58, t) + lampPool(t, lamp, 740, 2050) + rings(t, o.rings); at.post = [74, 842];
