@@ -13,6 +13,7 @@ import * as HH from "./legend-hm-house.mjs";
 import * as HR from "./legend-hm-props.mjs";
 import * as DY from "./legend-hm-day.mjs";
 import * as RD from "./legend-hm-road.mjs";
+import { logHand } from "./limbs.mjs";
 import { holeNear, bridle, scar } from "./folklore/cast/hm-mule.mjs";
 const { E, M } = HM, V = HP.VIEWS, TAU = Math.PI * 2;
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, u) => a + (b - a) * u, ss = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, sm = (a, b, v) => ss((v - a) / (b - a));
@@ -40,6 +41,13 @@ export function moodOf(shot, x) {
 }
 const sweepOf = (x) => (x.t0 + x.s - x.f0 - .72) / .85;
 const moonAt = (x) => x.f0 - x.t0 + 2.5;
+
+// the big simple hand at the end of a person's own arm. p = the middle of its palm on the screen, ang = way of the fingers (deg), z = its length in hh -> { arm: for hands.L | R, w: wrist, draw(shape a, shape b, blend) }. side -1 = thumb on the upper side when the fingers point left
+const D2 = Math.PI / 180;
+function bigOn(who, k, p, ang, z = .5, side = -1) { const S = z * k, c = Math.cos(ang * D2), n = Math.sin(ang * D2), w = [p[0] - c * .56 * S, p[1] - n * .56 * S], hl = (who === "rosa" ? .48 : .54) * k; return { w, S, arm: { at: [w[0] + c * .55 * hl, w[1] + n * .55 * hl], pose: "relax", aim: [c, n, .1], art: "" }, draw: (a, b, u) => { const H = PP.bigHand(w, ang, side, S, { a, b, u, skin: PP.skinOf(who), lt: 1, lw: Math.max(4.5, .0205 * k) }); logHand({ owner: who + ".big", wrist: w, tip: H.tip, grip: H.grip, pose: "relax", big: true }); return H.svg; } }; }
+
+// his shirt cuff closes round the wrist of the big hand and covers the open end of the sleeve
+const cuffOn = (h, e, k) => { const dx = e[0] - h.w[0], dy = e[1] - h.w[1], l = Math.hypot(dx, dy) || 1, q = (d) => [h.w[0] + dx / l * d * k, h.w[1] + dy / l * d * k], o = { lw: Math.max(4.5, .0205 * k), plain: true, bow: 0 }, w = .195 * k / h.S; return PP.sleeveBig(q(-.03), q(.34), h.S, { f: M.shirt, d: M.shirtS }, { ...o, W0: w, W1: w * 1.1 }); };
 
 // ------------------------------------------------------------ the framings
 const F = {
@@ -79,9 +87,10 @@ const F = {
     const R = DY.day("WALL", { t: S.t, sun: S.sun, melt: S.melt }), P = PP.person("rosa", { ...at("WALL", "rosa"), t: S.t, burn: 1, light: { from: [-200, 700], col: E.sunLow, a: .4 }, ...S.she }), Y = PP.person("young", { ...at("WALL", "young"), t: S.t, light: { from: [-200, 700], col: E.sunLow, a: .4 }, ...S.he });
     return cam(S.z, S.p, R.back + P.svg + Y.svg + (R.front ?? "") + (R.light ?? ""), 0, 74);
   },
-  near(S) {
-    const R = DY.day("NEAR", { t: S.t, sun: S.sun }), Y = PP.person("young", { ...at("NEAR", "young"), t: S.t, ...S.he }), P = PP.person("rosa", { ...at("NEAR", "rosa"), t: S.t, burn: 1, ...S.she, hands: { ...(S.c > .01 ? { R: { at: mixV([560, 1420], Y.at.wristL, S.c), pose: S.c > .8 ? "grip" : "relax", aim: [.75, -.6, .3], z: .95 } } : {}) } });
-    return cam(S.z, [560, 940], R.back + P.back + P.front + Y.back + Y.front + Y.hands + P.hands + (R.front ?? "") + (R.light ?? ""));
+  near(S) {   // his open hand comes to her cheek; at "dead" her hand closes round his cuff: fingers over the sleeve, his hand open beyond it
+    const R = DY.day("NEAR", { t: S.t, sun: S.sun, shadow: S.shadow }), qy = at("NEAR", "young"), qr = at("NEAR", "rosa"), h1 = bigOn("young", qy.k, S.his.at, S.his.ang, .54), Y = PP.person("young", { ...qy, t: S.t, ...S.he, hands: { L: { ...h1.arm, z: S.his.z, swing: 30 } } });
+    const w = Y.at.wristL, e = Y.at.elbowL, fa = Math.atan2(e[1] - w[1], e[0] - w[0]) / D2, hold = [lerp(w[0], e[0], .2), lerp(w[1], e[1], .2)], c = S.c, h2 = bigOn("rosa", qr.k, [lerp(S.her.at[0], hold[0], c), lerp(S.her.at[1], hold[1], c)], lerp(S.her.ang, fa - 90 - 14, c), .5), P = PP.person("rosa", { ...qr, t: S.t, burn: 1, ...S.she, hands: { R: { ...h2.arm, z: .95, swing: 20 } } });
+    return cam(S.z, [560, 940], R.back + P.back + P.front + Y.back + Y.front + Y.hands + h1.draw("flat", "open", S.his.open) + cuffOn(h1, e, qy.k) + P.hands + h2.draw("flat", "flat", 0) + (R.front ?? "") + (R.light ?? ""));
   },
   hush(S) {
     const R = DY.day("HUSH", { t: S.t, sun: S.sun }), C = PP.coverMouth({ from: "rosa", on: "young", t: S.t, close: S.close, hold: S.hold, a: S.she, b: S.he });
@@ -173,10 +182,12 @@ const ON = {
       he: { ...(s < 1.1 ? { pose: "walk", step: .9 * s } : {}), x: lerp(-70, 36, sm(0, 1.1, s)), yaw: K(s, [[0, 150], [1, 146]]), headYaw: K(s, [[lo - .1, 104], [lo + .35, 122], [al, 126], [al + .3, 118]]), pitch: K(s, [[lo, 2], [al + .3, -12]]), lean: K(s, [[al, 0], [al + .3, -5]]), expr: "fear" } }];
   },
   12(t, x) {
-    const s = x.s, br = x.word("L13", 3) - x.t0, de = x.word("L13", 11) - x.t0, ev = x.word("L13", 7) - x.t0, r = K(s, [[ev - .8, 0], [ev + .35, .82], [de - .1, .95]]), c = spring(s, de - .22, .22, .08), away = sm(de + .02, de + .45, s), h = mixV(mixV([600, 1740], [505, 985], r), [590, 1170], away);
-    return ["near", { t, sun: .62 - .3 * s / 4.3, z: 1.03 + .06 * s / 4.3, c: clamp(c, 0, 1.05),
-      he: { yaw: -36, headYaw: -38, expr: { from: "sad", to: "fear", u: sm(de - .1, de + .3, s) }, look: K(s, [[br, [-.8, .05]], [br + .25, [-.8, .4]], [de, [-.8, .35]], [de + .25, [-.8, -.05]]]), lean: K(s, [[ev - .6, 0], [ev + .3, -4], [de + .4, -2]]), hands: { L: { at: h, pose: "relax", aim: mixV([-.12, 1, .15], [-.8, -.45, .3], sm(0, .6, r)), z: lerp(.35, .8, r) } } },
-      she: { yaw: 34, headYaw: K(s, [[0, 38], [1.6, 32], [de, 38]]), expr: { from: "sad", to: "decide", u: sm(de - .4, de, s) }, talk: x.talk("L13", t), ember: sm(br, br + .7, s) * (.86 + .14 * Math.sin(t * 9)), look: K(s, [[0, [.8, 0]], [br + .3, [.3, .5]], [ev, [.8, 0]]]), pitch: K(s, [[br, 0], [br + .4, 5], [ev, 0]]) } }];
+    const s = x.s, W = (n) => x.word("L13", n) - x.t0, br = W(3), ev = W(7), de = W(11), r = K(s, [[ev - .8, 0], [ev + .35, .86], [de - .1, 1]]), c = spring(s, de - .24, .22, .06), away = sm(de + .02, de + .4, s), em = sm(br - .1, br + .5, s) * (.84 + .16 * Math.sin(t * 5.2)), near = sm(1.15, 1.75, s);
+    return ["near", { t, sun: .62 - .3 * s / 4.3, z: 1.03 + .06 * s / 4.3, c: clamp(c, 0, 1.04), shadow: .7 * (1 - .8 * sm(.3, 2.6, s)),
+      his: { at: mixV(mixV([600, 1800], [540, 1010], r), [588, 1092], away), ang: lerp(lerp(112, 212, sm(0, .8, r)), 204, away), z: lerp(.35, .85, r), open: .35 + .55 * away },
+      her: { at: K(s, [[br - .5, [548, 1760]], [br + .08, [494, 1016]], [br + .62, [496, 1012]], [ev - .75, [548, 1700]]]), ang: K(s, [[br - .5, 262], [br + .08, 244], [br + .62, 246], [ev - .75, 268], [de - .5, 268], [de - .3, 300]]) },
+      he: { x: lerp(812, 772, near), y: 790 - 9 * Math.sin(Math.PI * near), yaw: -36, headYaw: K(s, [[0, -30], [.5, -38]]), light: { from: [424, 936], col: E.ember, a: .1 + .5 * em }, expr: { from: { name: "kind", open: .98, low: .12, bi: .095, bo: -.04, kn: .6, ms: .0, mw: .98 }, to: "fear", u: .8 * sm(de - .1, de + .3, s) }, look: K(s, [[0, [-.95, -.45]], [.35, [-.95, -.4]], [.6, [-.8, .05]], [br, [-.8, .05]], [br + .3, [-.8, .4]], [ev - .4, [-.8, .05]], [de, [-.8, .1]], [de + .25, [-.8, .3]]]), blink: pulse(s, 1.95, .16), roll: K(s, [[1.1, 0], [1.8, -6], [de, -5], [de + .3, 0]]), lean: K(s, [[1.1, 0], [1.75, -5], [ev + .3, -6], [de + .4, -2]]) },
+      she: { yaw: 34, headYaw: K(s, [[0, -30], [.3, -30], [br - .02, 38], [de, 38]]), roll: K(s, [[br, 0], [br + .5, 4], [ev, 0]]), expr: { from: "sad", to: "decide", u: sm(de - .4, de, s) }, talk: x.talk("L13", t), ember: em, look: K(s, [[0, [-.7, -.55]], [.3, [-.7, -.5]], [.55, [.2, -.2]], [br - .05, [.85, -.12]], [ev - .9, [.8, -.1]], [ev - .7, [.55, .5]], [ev - .2, [.8, -.05]], [de - .3, [.6, .5]], [de + .05, [.8, -.05]]]), blink: pulse(s, .36, .14), pitch: K(s, [[0, -6], [br - .1, -4], [ev, 0]]) } }];
   },
   13(t, x) {
     const s = x.s, hi = x.word("L14", 4) - x.t0;
