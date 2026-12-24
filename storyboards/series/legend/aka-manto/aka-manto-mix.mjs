@@ -49,6 +49,7 @@ const rate = (r) => `asetrate=${Math.round(44100 * r)},aresample=44100,`;
 const VOX = { N: [0.8, ""], M: [1.2, ""], K: [1.4, ""], S: [1.0, ""],
   L01: [1.6, "aecho=0.85:0.7:11|26:0.22|0.14,"], L09: [1.6, "aecho=0.85:0.75:9|17|31|47:0.28|0.22|0.16|0.12,"],
   L15: [1.4, "equalizer=f=170:t=q:w=1:g=2.5,equalizer=f=3000:t=q:w=1:g=1.5,"], L17: [1.2, "lowpass=f=3400,equalizer=f=240:t=q:w=1:g=3,aecho=0.9:0.7:19|37:0.2|0.12,"],
+  L12: [0.4, ""], L25: [4.8, "aecho=0.9:0.7:37|71:0.12|0.07,"],   // "I don't want it": the third time, too late, is the loudest, out in the street
   L28: [2.2, "equalizer=f=200:t=q:w=1:g=2,equalizer=f=3200:t=q:w=1:g=1.5,"] };
 for (const id of ORDER) {
   if (!LINE[id].have) continue;
