@@ -5,6 +5,7 @@
 //     -> { back, front, svg, at: { grip, hold2, tip, heel, end, drop, hook } }        every at = [x, y] in px
 //     svg = back + front.  In a hand: s.back · the hand / the fist · s.front (only the short peg that stands out before the palm).   hold2 = where the lower hand goes (2.1 hh below the grip).
 //     hook = the point that hangs on a wall hook (just under the blade). To hang one: SC.hang({ hook: [x, y], ...same keys }).      len = whole handle in hh (default 7.6, taller than a man)
+//     turn 0..1 = the blade stands off the wall towards us (foreshortened; the rows on the wall use 0.8).
 //     i 0..11 = whose scythe: his notches on the handle (1 to 12) and its own drop clock.      far: true = the small version (k < 60 or a row of twelve): one path per tone, about 0.6 KB instead of 5.
 //     wet: drops run along the blade to the tip and fall. fall = px they fall (default 7 hh); at.drop = the falling drop now, or null.      drop(t, i) -> { u 0..1 (its fall) | -1 (hangs), hit: seconds since the last one landed } the same clock for puddles.
 //     over the shoulder, blade over the head (WALK 22): ang about 24 with the grip at his chest.      flat in the sand (DUNE): ang 80.
@@ -26,7 +27,9 @@ export const ink = (d, w, a = 1, col = M.ink) => { if (!d) return ""; if (w < 3.
 export const curve = (p, closed = false, k = 0.17) => { const N = p.length, q = (i) => (closed ? p[((i % N) + N) % N] : p[clamp(i, 0, N - 1)]); let X = r1(p[0][0]), Y = r1(p[0][1]), d = `M${X} ${Y}c`; for (let i = 0; i < (closed ? N : N - 1); i++) { const a = q(i - 1), b = q(i), c = q(i + 1), e = q(i + 2), nx = r1(c[0] - X), ny = r1(c[1] - Y), s = num([b[0] + (c[0] - a[0]) * k - X, b[1] + (c[1] - a[1]) * k - Y, c[0] - (e[0] - b[0]) * k - X, c[1] - (e[1] - b[1]) * k - Y, nx, ny]); d += i && s[0] !== "-" ? ` ${s}` : s; X = r1(X + nx); Y = r1(Y + ny); } return d + (closed ? "Z" : ""); };
 export const poly = (p, closed = true) => `M${p.map((a) => `${r1(a[0])} ${r1(a[1])}`).join("L")}${closed ? "Z" : ""}`;
 export const disc = (x, y, rx, ry = rx) => `M${r1(x - rx)} ${r1(y)}a${r1(rx)} ${r1(ry)} 0 1 0 ${r1(2 * rx)} 0a${r1(rx)} ${r1(ry)} 0 1 0 ${r1(-2 * rx)} 0Z`;
-export const lens = (a, b, w) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, nx = (-dy / l) * w, ny = (dx / l) * w; return `M${r1(a[0])} ${r1(a[1])}q${r1(dx / 2 + nx)} ${r1(dy / 2 + ny)} ${r1(dx)} ${r1(dy)}q${r1(-dx / 2 - nx)} ${r1(-dy / 2 - ny)} ${r1(-dx)} ${r1(-dy)}`; };
+export const lens = (a, b, w) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = (-dy / l) * w, ny = (dx / l) * w; const R = Math.round, X = R(a[0]), Y = R(a[1]), ex = R(b[0]) - X, ey = R(b[1]) - Y; return `M${X} ${Y}q${num([dx / 2 + nx, dy / 2 + ny, ex, ey])}q${num([-dx / 2 - nx, -dy / 2 - ny, -ex, -ey])}`; };
+// the same mark as a bare line (stroke it): half the bytes, for grain on far things
+export const hair = (a, b, w = 0) => { const X = Math.round(a[0]), Y = Math.round(a[1]), dx = Math.round(b[0]) - X, dy = Math.round(b[1]) - Y; return Math.abs(dy) < 3 && !w ? `M${X} ${Y}l${num([dx, dy])}` : `M${X} ${Y}q${num([dx / 2 - w, dy / 2 + w, dx, dy])}`; };
 export const span = (a, b, n) => Array.from({ length: n + 1 }, (_, i) => lerp(a, b, i / n));
 export const ribbon = (A, B, k) => `${curve(A, false, k)}L${curve([...B].reverse(), false, k).slice(1)}Z`;
 // a stroke with a body: w = width or w(u)
@@ -46,16 +49,17 @@ export const KC = EG.palette({ ash: { all: "#b98f58", warm: "#c0924f", night: "#
 const TOP = -3.2, C0 = [[0.1, -3.14], [-0.3, -3.27], [-0.85, -3.27], [-1.4, -3.06], [-1.88, -2.68], [-2.26, -2.16], [-2.46, -1.72]];
 const samp = (p, st) => { const N = p.length, o = [], q = (i) => p[clamp(i, 0, N - 1)]; for (let i = 0; i < N - 1; i++) for (let j = 0; j < st; j++) { const u = j / st, a = q(i - 1), b = q(i), c = q(i + 1), d = q(i + 2); o.push([0, 1].map((m) => b[m] + 0.5 * u * (c[m] - a[m] + u * (2 * a[m] - 5 * b[m] + 4 * c[m] - d[m] + u * (3 * (b[m] - c[m]) + d[m] - a[m]))))); } o.push(p[N - 1]); return o; };
 const BACK = samp(C0, 3), NB = BACK.length - 1;
-const nrm = BACK.map((p, i) => { const a = BACK[Math.max(0, i - 1)], b = BACK[Math.min(NB, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); return [dy / l, -dx / l]; });       // to the hollow side = the cutting edge
+const normals = (B) => B.map((p, i) => { const a = B[Math.max(0, i - 1)], b = B[Math.min(NB, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); return [dy / l, -dx / l]; });
 const wid = (u) => 0.33 * (1 - u) ** 0.62 * (0.74 + 0.26 * sm(u / 0.16)) + 0.012;
-const off = (e) => BACK.map((p, i) => { const w = wid(i / NB) * e; return [p[0] + -nrm[i][0] * -w, p[1] + -nrm[i][1] * -w]; }).map((p, i) => [p[0], p[1]]);
-const EDGE = off(1), RIBE = off(0.2), HAM = off(0.7);
+const off = (B, N, e) => B.map((p, i) => { const w = wid(i / NB) * e; return [p[0] + N[i][0] * w, p[1] + N[i][1] * w]; });
+// turn 0..1: the blade stands off the wall towards us, so it is seen foreshortened (a row of twelve reads as twelve claws)
+const TURNS = new Map(), bladeOf = (turn = 0) => { const q = r2(turn); if (!TURNS.has(q)) { const b = BACK.map(([a, c]) => [a > 0 ? a : a * (1 - 0.56 * q), c + 0.24 * q * a * a * 0.3]), N = normals(b); TURNS.set(q, { BACK: b, nrm: N, EDGE: off(b, N, 1), RIBE: off(b, N, 0.2), HAM: off(b, N, 0.7) }); } return TURNS.get(q); };
 export const drop = (t, i = 0) => { const T = 1.35 + 1.5 * hash(i * 3.3 + 0.7), u = fr(t / T + hash(i * 7.1)) * T, g = 0.62; return { u: u < g ? u / g : -1, hit: u < g ? u + T - g : u - g, T }; };
 export function scythe(o = {}) {
   const { x = 540, y = 960, k = 100, ang = 0, side = -1, wet = 0, t = 0, far = false, i = 0, len = 7.6 } = o, m = side < 0 ? 1 : -1, c = Math.cos((ang * Math.PI) / 180), s = Math.sin((ang * Math.PI) / 180);
-  const g = (p) => { const a = p[0] * m * k, b = p[1] * k; return [x + a * c - b * s, y + a * s + b * c]; }, G = (l) => l.map(g), w = INKW(k), bot = TOP + len;
+  const thin = (A) => (far ? A.filter((_, i) => i % 3 === 0) : A), { nrm, ...BL } = bladeOf(o.turn), BACK = thin(BL.BACK), EDGE = thin(BL.EDGE), RIBE = thin(BL.RIBE), HAM = thin(BL.HAM), g = (p) => { const a = p[0] * m * k, b = p[1] * k; return [x + a * c - b * s, y + a * s + b * c]; }, G = (l) => l.map(g), w = INKW(k), bot = TOP + len;
   const blade = ribbon(G(BACK), G(EDGE)), shaft = poly(G([[-0.085, TOP - 0.02], [0.085, TOP - 0.02], [0.1, bot - 0.05], [0.05, bot], [-0.05, bot], [-0.1, bot - 0.05]]));
-  const pts = { grip: g([0, 0]), hold2: g([0, 2.1]), tip: g(EDGE[NB]), heel: g([0, TOP]), end: g([0, bot]), hook: g([-0.02, TOP + 0.34]) };
+  const pts = { grip: g([0, 0]), hold2: g([0, 2.1]), tip: g(BL.EDGE[NB]), heel: g([0, TOP]), end: g([0, bot]), hook: g([-0.02, TOP + 0.34]) };
   // the falling drop
   let falls = "", dr = null; const D = drop(t, i), fall = o.fall ?? 7 * k, R = Math.max(2.4, k * 0.055);
   if (wet > 0.05) { const [tx, ty] = pts.tip; if (D.u >= 0) { const yy = ty + R * 2 + fall * D.u * D.u; dr = [tx, yy]; falls = P(dropD(tx, yy, R, 1.25), KC.drop, 0.96) + (far ? "" : S(dropD(tx, yy, R, 1.25), KC.dropD, Math.max(1.4, R * 0.28))); } else { const e = sm(1 - (D.T - D.hit - 0.62) / 0.7); falls = P(dropD(tx, ty + R * 1.6 * e, R * (0.45 + 0.5 * e)), KC.drop, 0.96); } }
@@ -84,7 +88,7 @@ export function scythe(o = {}) {
   const back = wood + metal + collar + water; return { back, front, svg: back + front, at: { ...pts, drop: dr } };
 }
 // only the outline of a hanging scythe as one path d (its shadow, its pale ghost in the soot)
-export function shapeD(o) { const { hook: [hx, hy], k = 100, ang = 0, side = -1, len = 7.6 } = o, m = side < 0 ? 1 : -1, c = Math.cos((ang * Math.PI) / 180), s = Math.sin((ang * Math.PI) / 180), g = (p) => { const a = (p[0] + 0.02) * m * k, b = (p[1] - TOP - 0.34) * k; return [hx + a * c - b * s, hy + a * s + b * c]; }; return ribbon(BACK.map(g), EDGE.map(g)) + poly([[-0.1, TOP], [0.1, TOP], [0.1, TOP + len], [-0.1, TOP + len]].map(g)); }
+export function shapeD(o) { const { hook: [hx, hy], k = 100, ang = 0, side = -1, len = 7.6 } = o, BL = bladeOf(o.turn), [BACK, EDGE] = [BL.BACK, BL.EDGE].map((A) => A.filter((_, i) => i % 3 === 0)), m = side < 0 ? 1 : -1, c = Math.cos((ang * Math.PI) / 180), s = Math.sin((ang * Math.PI) / 180), g = (p) => { const a = (p[0] + 0.02) * m * k, b = (p[1] - TOP - 0.34) * k; return [hx + a * c - b * s, hy + a * s + b * c]; }; return ribbon(BACK.map(g), EDGE.map(g)) + poly([[-0.1, TOP], [0.1, TOP], [0.1, TOP + len], [-0.1, TOP + len]].map(g)); }
 export function hang(o) { const { hook: [hx, hy], k = 100, ang = 0, side = -1 } = o, p = [-0.02 * (side < 0 ? 1 : -1) * k, (TOP + 0.34) * k], c = Math.cos((ang * Math.PI) / 180), s = Math.sin((ang * Math.PI) / 180); return scythe({ ...o, x: hx - (p[0] * c - p[1] * s), y: hy - (p[0] * s + p[1] * c) }); }
 export function bladesUp(t, u, { k = 100 } = {}) {
   let far = "", near = ""; for (let i = 0; i < 12; i++) { const row = i % 2, q = Math.floor(i / 2), X = (row ? -1.3 : -1.62) + q * 0.7, e = sm(u * 1.55 - 0.05 * ((i * 5) % 12)), kk = k * (row ? 0.42 : 0.52), top = lerp(1.6, row ? -2.15 - 0.12 * (q % 2) : -1.55 - 0.14 * (q % 3), e), sway = 1.6 * Math.sin(t * 1.3 + i * 1.9) + (X < 0 ? -4 : 4) * e; if (e < 0.01) continue;
