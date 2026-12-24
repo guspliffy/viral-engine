@@ -81,7 +81,7 @@ function capBox(ph, y) {
 export const KEYS = Object.fromEntries(TIM.shots.map((q) => [q.shot, TIM.keys[q.shot] ?? []]));
 const clinkAt = (n, t) => { let a = null; for (const k of KEYS[n]) if (t >= k) a = t - k; return a; };
 // real cuts inside a shot (the checks and the farm count pictures with them)
-export const CUTS = TIM.shots.flatMap((q) => ([11, 14, 23].includes(q.shot) ? (q.framings ?? []).slice(1).map((f) => f[1]) : q.shot === 13 ? [TIM.lines.L13.voEnd] : []));
+export const CUTS = TIM.shots.flatMap((q) => ([11, 14, 23].includes(q.shot) ? (q.framings ?? []).slice(1).map((f) => f[1]) : q.shot === 13 ? [TIM.lines.L13.voEnd] : q.shot === 5 ? [+(TIM.lines.L05.words[4][1] - 0.1).toFixed(4)] : []));
 export const SUBS = { on: true };
 
 // ---------------------------------------------------------------- kit

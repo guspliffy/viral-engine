@@ -137,8 +137,8 @@ const S = {
       k: { x: 258 - 62 * sl, y: 960, k: 190, pose: "wall", yaw: tk(s, [[0, 18], [1, 30]]), headYaw: tk(s, [[0, 34], [1.2, 48], [2.4, 40]]), expr: "wary", look: [0.9, tk(s, [[0, -0.7], [2, 0.1]])], brush: "R", shiver: 0.4 }, cam: { z: 1.02 + 0.04 * ease(s / x.d), at: [560, 900], dy: 26 - 40 * ease(s / x.d) } }];
   },
   5(s, t, x) {
-    const p1 = w(x, "L05", 8) - 0.28, p2 = w(x, "L05", "blue.") + 0.2, pan = -0.3 + 0.3 * go(s, -0.4, 1.3, 0.01) + 0.02 * clamp((s - 1.2) / 1.6) + 0.98 * go(s, p1, p1 + 0.7, 0.015) + 1.28 * go(s, p2, p2 + 0.6, 0.012), sB = s - p1, sC = s - p2;
-    return ["row", { t: s + 3, pan, tip: 5 + 57 * go(s, 0.78, 0.98, 0.14), freeze: 0.35 + 0.65 * clamp((sB - 0.1) / 0.8), hem: sC < 0.2 ? 0 : seg(sC, 0.25, 1.1), shake: 1, cam: { z: 1.02 + 0.05 * ease(s / x.d), at: [560, 1350] } }];
+    const near = s < w(x, "L05", 4) - 0.1, p1 = w(x, "L05", 8) - 0.28, p2 = w(x, "L05", "blue.") + 0.2, pan = -0.3 + 0.3 * go(s, -0.4, 1.3, 0.01) + 0.02 * clamp((s - 1.2) / 1.6) + 0.98 * go(s, p1, p1 + 0.7, 0.015) + 1.28 * go(s, p2, p2 + 0.6, 0.012), sB = s - p1, sC = s - p2;
+    return ["row", { t: s + 3, pan: near ? 0.02 - 0.03 * s : pan, tip: 5 + 57 * go(s, 0.78, 0.98, 0.14), freeze: 0.35 + 0.65 * clamp((sB - 0.1) / 0.8), hem: sC < 0.2 ? 0 : seg(sC, 0.25, 1.1), shake: 1, cam: near ? { z: 2.05 + 0.1 * ease(s / 1.6), at: [545, 1700], dy: -300 } : { z: 1.02 + 0.05 * ease(s / x.d), at: [560, 1350] } }];   // first only the empty sandals, one falls over; the cut shows whose bucket it is
   },
   6(s, t, x) {
     const near = seg(s, 0.45, 2.45), mx = lerp(1300, 800, near);
