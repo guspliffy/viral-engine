@@ -13,5 +13,6 @@ const room = (v, o, mid) => { const R = AR.room(v, { t: 1.3, ...o }); return R.b
 const SHEETS = {
   big: async () => snap([key("red-cloak-v4.jpg"), frame("big", "bulb", () => room("ROOM", {}, kb("big", RC.cloak("big", { t: 1.2 }).svg)))], OUT + "cloak-vs-v4.jpg", { w: +(process.env.W ?? 590), cols: 2 }),
   frame0: async () => { const f = (sl, t) => frame("slide " + sl, "bulb", () => { PP.resetIds(); const V = AP.VIEWS.WALL.people, R = RC.cloak("over", { t, slide: sl }); kb("over", R.svg); return room("WALL", {}, R.back + PP.person("kiyo", { x: V.kiyo[0], y: V.kiyo[1], k: V.kiyo[2], pose: "wall", expr: "afraid", look: [0, -1], brush: "L", t }).svg + RC.breath({ x: 545, y: 1215, k: 250, t: 1.1, dir: [-.9, -.3] }) + R.front); }); await snap([key("key-i1-v2.jpg"), f(0, .1), f(1, 1)], OUT + "frame0.jpg", { w: +(process.env.W ?? 394), cols: 3 }); },
+  pour: async () => snap(Array.from({ length: 10 }, (_, i) => frame("u " + (i / 9).toFixed(2), "bulb", () => { PP.resetIds(); const R = RC.cloak("pour", { t: i * .27, u: i / 9 }); if (i % 3 === 0) kb("pour", R.svg); return room("ROOM", {}, R.back + R.front); })), OUT + "pour-strip.jpg", { w: +(process.env.W ?? 236), cols: 5 }),
 };
 for (const n of a[0] === "all" || !a[0] ? Object.keys(SHEETS) : a) { await SHEETS[n](); console.log("sheet", n); }
