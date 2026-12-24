@@ -1,12 +1,12 @@
 # HANDOFF: legend-clown (We don't have a clown; the clown statue, USA; recipe A, all code)
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
-**STATUS: STORY LOCKED 24 Dec 2026 10:47 Berlin. LOOK OK + BUILD ORDERED 24 Dec 11:05 Berlin (card "That's him, build it", cmsg_01YCKTvBCTSRKePBnonvhTQZRrByHHSShRe9d5JNBURKhJ).** Voices: still being recorded (see OPEN); design can start now.
+**STATUS: STORY LOCKED 24 Dec 2026 10:47 Berlin. LOOK OK + BUILD ORDERED 24 Dec 11:05 Berlin (card "That's him, build it", cmsg_01YCKTvBCTSRKePBnonvhTQZRrByHHSShRe9d5JNBURKhJ).** Voices: all 28 in vo/.
 ## Decisions (Jonny, cards, 24 Dec, Berlin time)
 - 10:13 the concept · 10:29 he moves only behind her back · 10:33 ending: the boy stayed awake to guard them · 10:35 the famous call in the first 5 seconds, then all new · 10:37 she watches him on her phone · 10:38 the boy looked when the phone went black, nobody notices · 10:38 clown sewn from children's blankets · 10:47 "Lock it" · 11:05 "That's him, build it". What was not picked: OPTIONS.md.
 - Promised with the picture: thinner and longer than painted, simpler gloves, and in close-ups the wet living eyes deep in the black holes.
 - He was told the last builds cost $50 to $120.
 ## Files (/mnt/project-files/videos/folklore-legend/clown/)
-STORY.md v2 (33 shots, ~99 s normal speed, times are estimates) · lines.json (28 lines, voice base names) · design/DESIGN.md (wins over every picture) · design/google/ (pictures; RESULTS.md = what to take and what not) · vo/ (follows). Reading copy: https://claude.ai/artifact/9CkgkPnMZhuusjMuMXM8Li. Not for the build: *-v1, SOURCE-NOTES, OPTIONS.
+STORY.md v2 (33 shots, ~99 s normal speed, times are estimates) · lines.json (28 lines, voice base names) · design/DESIGN.md (wins over every picture) · design/google/ (pictures; RESULTS.md = what to take and what not) · vo/ (28 wavs + words, VOICES.md, picks.json). Reading copy: https://claude.ai/artifact/9CkgkPnMZhuusjMuMXM8Li. Not for the build: *-v1, SOURCE-NOTES, OPTIONS.
 ## The test this video runs (ledger row)
 The legend's own ending (the phone call) as the first 5 seconds; one rule said -> tested -> turned; the first picture comes back changed; the viewer can solve the last question (shot 25: whose head is up?) before it is told. Goals: 90 % stay from 3 to 5 s, 45 % left at 10 s, 80 % stay 10-20 s, no drop in the last 10 s.
 ## Must hold
@@ -20,5 +20,5 @@ DESIGN 8: the phone on the stairs shows him, the stairs behind it are empty; tit
 ## Posting
 Tags #folklore #animation + one legend tag. Caption idea: "Would you have let him sleep?" Not next to The doll in the hut or The Black-Eyed Children (a child, a house, something at the door). The post text may say that the phone call is the old legend and the rest is our version. Never state a year of origin or a true case.
 ## OPEN
-- Voices: branches voices/clown-a to -d (temporary, 2-3 takes a line, ids L1xx / L2xx / L3xx). The story thread picks them, times the words and puts them into vo/; then this line changes.
-- The painted first scene (key-i1-v2) is missing: Google's server was full, then drive C: on his PC was full (11:00). Not needed for the build; key-i1-v1.jpg shows Jess and the room.
+- Nothing. Voices: all 28 in vo/ (24 Dec 11:57, VOICES.md). The painted first scene is design/google/key-i1-v2.jpg (RESULTS.md says what to take).
+- Temporary branches Jonny can delete: voices/clown-a to -e.

@@ -1,5 +1,5 @@
 # We don't have a clown: shot spec (director, 24 Dec 2026)
-Times in words = seconds inside the shot (x.s) or inside the framing (x.f0). Word times, steps and lengths come from the kit (`x.word`, `x.voEnd`, `x.squeaks`, `x.steps`, `x.stepU`): the voices are still being read, so every length will change. Lines and sounds: STORY.md. Numbers of the framings: legend-cl-plan.mjs. His poses: legend-cl-clown.mjs (CC). Working calls of nearly every picture: CLIP/tools/poses.mjs.
+Times in words = seconds inside the shot (x.s) or inside the framing (x.f0). Word times, steps and lengths come from the kit (`x.word`, `x.voEnd`, `x.squeaks`, `x.steps`, `x.stepU`): the voices are in (24 Dec 12:00); L01 may still be swapped, so lengths can move by some tenths. Lines and sounds: STORY.md. Numbers of the framings: legend-cl-plan.mjs. His poses: legend-cl-clown.mjs (CC). Working calls of nearly every picture: CLIP/tools/poses.mjs.
 
 ## The tone in one line
 1-7 the famous call goes on after its punch line; 8-16 a boy who knows the rule better than she does; 17-23 clever, brave, wrong; 24-26 the hand that doesn't come; 27-29 why; 30-33 warm, tender, and nobody looks.
