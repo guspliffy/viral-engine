@@ -46,8 +46,8 @@ const thin = (H, d) => { const o = []; for (const p of H) if (!o.length || Math.
 const poly = (P) => "M" + P.map((p) => `${R1(p[0])} ${R1(p[1])}`).join("L") + "Z";
 // any number of overlapping shapes = ONE soft form: ink, base, hard shadow on the side away from the lamp, what lies on it
 export function form(paths, c, k, o = {}) {
-  const id = uid("f"), lw = o.lw ?? LW(k), lt = o.lt ?? 1, sh = (o.sh ?? 0.055) * k, P = paths.filter(Boolean).map((d) => `<path d="${d}"/>`).join(""), dark = o.dark ?? mix(c.f, c.s, 0.85), rim = o.rim;
-  return `<defs><g id="${id}">${P}</g></defs><clipPath id="${id}c">${P}</clipPath>` + (o.ink === false ? "" : `<use href="#${id}" fill="${INK}" stroke="${INK}" stroke-width="${R1(lw * 2)}" stroke-linejoin="round"/><use href="#${id}" x="${R1(lw * 0.3)}" y="${R1(lw * 0.3)}" fill="${INK}" stroke="${INK}" stroke-width="${R1(lw * 1.9)}" stroke-linejoin="round"/>`)
+  const id = uid("f"), lw = o.lw ?? LW(k), lt = o.lt ?? 1, sh = (o.sh ?? 0.055) * k, L = paths.filter(Boolean), P = L.map((d, i) => `<path id="${id}p${i}" d="${d}"/>`).join(""), PC = L.map((d, i) => `<use href="#${id}p${i}"/>`).join(""), dark = o.dark ?? mix(c.f, c.s, 0.85), rim = o.rim;
+  return `<defs><g id="${id}">${P}</g></defs><clipPath id="${id}c">${PC}</clipPath>` + (o.ink === false ? "" : `<use href="#${id}" fill="${INK}" stroke="${INK}" stroke-width="${R1(lw * 2)}" stroke-linejoin="round"/><use href="#${id}" x="${R1(lw * 0.3)}" y="${R1(lw * 0.3)}" fill="${INK}" stroke="${INK}" stroke-width="${R1(lw * 1.9)}" stroke-linejoin="round"/>`)
     + `<use href="#${id}" fill="${rim ?? dark}"/><g clip-path="url(#${id}c)">${rim ? `<use href="#${id}" x="${R1(0.02 * k * lt)}" y="${R1(0.006 * k)}" fill="${dark}"/>` : ""}<use href="#${id}" x="${R1(sh * lt)}" y="${R1(-sh * 0.55)}" fill="${c.f}"/>${o.inside ?? ""}</g>`;
 }
 
@@ -345,7 +345,7 @@ export function kiyoHead(o = {}) {
   const back = bits.filter((l) => (l.L.g === "back" ? facing(l) < 0.12 : facing(l) < -0.25)), near = bits.filter((l) => l.L.g === "back" && facing(l) >= 0.12), fr = bits.filter((l) => l.L.g !== "back" && facing(l) >= -0.25);
   const ring = []; for (let p = -180; p < 180; p += 20) for (const v of [0.3, 0.55, 0.8]) { if (Math.abs(p) < 84 && v > 0.4) continue; const q = F.P3(hairPt(HR, p, v, 0.36, 0.1), 0, [g.sway[0] * k * v * v, 0]); if (q.d < 0.06 || a > 120) ring.push([q[0], q[1]]); }
   const massD = path(thin(hull(ring), 0.06 * k)), sc = scarfArt(F, o, g), ears = a < 122;
-  const back1 = sc.back + inkP(massD, F.lw * 1.1, M.hairKS) + fillP(massD, M.hairKS) + (a < 120 ? locksSvg(F, back, seed) : "");
+  const back1 = sc.back + `<path d="${massD}" fill="${M.hairKS}" stroke="${M.hairKS}" stroke-width="${R1(F.lw * 1.3)}" stroke-linejoin="round"/>` + (a < 120 ? locksSvg(F, back, seed) : "");
   const front = (a < 150 ? A.skin + A.fe : a < 168 ? A.skin : "") + locksSvg(F, near, seed) + (a < 40 ? A.ears.f : "") + (ears ? A.ears.n : "") + locksSvg(F, fr, seed + 2) + sc.front;
   return { back: back1, front, at: { ...A.at, top: sc.top, knot: sc.knot } };
 }

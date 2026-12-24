@@ -1,5 +1,30 @@
-// Red or blue? (Aka Manto): KIYO AND THE CARETAKER for the shot writer. You name the head's place on the screen (AP.VIEWS) and what they do; body, arms, clothes, breath, blinks, moving scarf and skirt follow. K1, 24 Dec 2026.
-//   const p = person("kiyo" | "man", { x, y, k (HEAD CENTRE in px, px per head height: AP.VIEWS), yaw, headYaw, pitch, roll, lean, bow, pose, step, u, expr, look, talk, hands: { L: { at, z, pose, aim }, R }, brush: "L" | "R", cut, coat, t, seed }) -> { back, body, head, hands, svg, at, miss }   (AM.resetIds(); resetIds(); AM.mood(..) first)
+// Red or blue? (Aka Manto): KIYO AND THE CARETAKER, all the shot writer needs. You name the head's place (AP.VIEWS) and what they do; body, arms, clothes, breath, blinks, moving scarf and skirt follow. K1 + K1b, 24 Dec 2026.
+// ============================== USAGE ==============================
+//   import * as PP from "./legend-am-people.mjs";      per frame: AM.resetIds(); PP.resetIds(); AM.mood(..); then the people. Everything is a pure function of its numbers.
+//   const p = PP.person("kiyo" | "man", o) -> { back, body, head, hands, svg, at, miss }       draw p.svg; or p.back, p.body, COAT, p.head, COAT FRONT, p.hands when something goes between
+//   PLACE   x, y, k = HEAD CENTRE in px + px per head height (AP.VIEWS).  Feet of Kiyo at y + 4.7 k, of the man at y + 6.1 k.
+//   TURN    yaw (body: 0 faces us, + = screen right, 180 = her back), headYaw (default yaw), pitch (+ looks down), roll, lean (deg, + = screen right), bow (deg, forward)
+//   POSE    "stand" | "wall" (back pressed to it, shoulders up) | "walk" / "run" (step = phase, 1 = two steps; about 2.6 a second when she runs) | "kneel" | "getUp" (u 0 = kneel .. 1 = stand: move y up 1.35 k meanwhile) | "sit" (floor, legs forward) | "reach" | "crouch"
+//           the head stays where you put it: when she kneels, sits, sinks, YOU lower y
+//   FACE    expr: name | { from, to, u }.  Kiyo: calm afraid pressed brave smirk shout puzzled realise resolve tempted relief wary thankful blissful horror fading.  Man: kind kindTalk still (he never blinks)
+//           look [x, y] -1..1 SCREEN; talk 0..1; blink (own blinks run by themselves; a number stops them); tear, wetFace, rainEyes 0..1
+//           porcelain 0..1 (Kiyo): climbs from the chin up; .5 = skin white to the eyes, eyes still hers; 1 = the mask with black holes and the one crack
+//   HANDS   hands: { L: { at: [x, y] px of the grip, pose, aim: [dx, dy] where the fingers point, z (hh toward us, default .62; her back to us: -.5 = hidden behind her), palm: "down" | "up" | "us" | "away", swing (deg, elbow out), over }, R }     L / R = SCREEN left / right
+//           pose: relax grip flat push spread point fist rest.  Blend: pose + to + u.  No target = the pose hangs them.  A target out of reach is clamped softly; p.miss.L / R = px still missing (keep under 12)
+//           brush: "L" | "R" = the scrubbing brush in both hands at the chest (the letter = upper hand). One hand with a target takes itself off it.
+//   COAT    coat: true = no hanging arms; a hand with a target shows only the bare forearm, its cut end 42 % from the elbow must lie under the coat's edge. p.head brings the neck.
+//   MORE    cut: y px (nothing of her below it); legs: false; shiver 0..1; t; seed; idle 0..1 (0 = no breath, no sway); wind -1..1; past(t) -> { x, y, yaw } (scarf ends lag); light: { from: [x, y], col, a }; rim: colour
+//   at      px points: crown chin mouth (breath starts here) eyeL eyeR neckTop chest waist hem shoulderL/R elbowL/R wristL/R handL/R (grips) kneeL/R ankleL/R footL/R
+//   scrubBrush(a, b, k)   the brush alone, from end a (bristles) to end b
+// CLOSE-UPS -> { svg, at }
+//   bigHand({ x, y (grip), k (px per hand, 380-450), ang (deg, where the fingers point; -35 = up right), pose: "reach" | "back" | "fist" | "point" | "pinch", to, u (blend), shiver, warm 0..1 (the blue goes out), side 1 | -1 (mirrored), cuff (.74 = bare forearm in hands), fore (deg, bend of the wrist), t })
+//       shot 8: reach at the cloth, then to: "fist", u in .2 s while x goes left. shot 22: point or pinch.  at: tips index thumb grip wrist cuff
+//   bigFeet({ x, y (between the soles), k (px per hh; 760 fills the width), sink 0..1 (.5 = to the shins), struggle, shiver, t })      at: ankleL ankleR footL footR sole hem.   The waterline is not in it.
+//   bigFeet({ empty: true, x, y, k (about 260 in ROW), tip: 0..1 })   only the two sandals; tip 1 = the right one lies on its side
+//   emptyMan({ x, y, k, u, t, floor, light, rim })   u 0 = person("man") standing; .02-.12 face and hands go out, then the knees, the shirt, last the cap; u 1 = the heap. at: keys cap heap
+//       floor = y px of the stones (default y + 6.1 k). In LAMP his own [800, 850, 250] would put the heap under the frame: use about k 150 (x 800, y 760 -> heap at y 1665).
+// WEIGHT  Kiyo up to 90 KB (from the back 60, with coat 75), the man 62, bigHand 18, bigFeet 45, emptyMan 25.
+// ===================================================================
 import * as AM from "./legend-am-look.mjs";
 import { camera, scene, solved, reach, within, resetIds as figIds } from "./folklore/base/figure.mjs";
 import { standing, hang, footAt } from "./folklore/base/stand.mjs";
@@ -108,7 +133,7 @@ function armArt(u, S, cam, coat, split) {
   const wool = (A, z = 1) => A.map(([p, r, m, n2, col]) => stroke([p, r, m], w * n2 * z, col, 0.9)).join("");
   let sleeve, disc = "";
   const el2 = (() => { const m = L2(sh, end, 0.5), v = [el[0] - m[0], el[1] - m[1]], l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l]; })();
-  const patchAt = (hw) => { if (!V.patch || !(bd > 16 || face[2] < -0.2)) return ""; const o2 = lerp(0, 0.5, clamp((bd - 10) / 30)), p = [el[0] + el2[0] * hw * o2, el[1] + el2[1] * hw * o2], a = Math.atan2(el2[1], el2[0]) + Math.PI / 2, C = Math.cos(a), Z = Math.sin(a), ring = (m, fr) => Array.from({ length: 18 }, (_, i) => { const t = TAU * i / 18, rr = m * (1 + fr * (i % 2 ? 1 : -1) * (0.6 + 0.4 * Math.sin(i * 3.1))), x = Math.cos(t) * hw * 0.82 * rr, y = Math.sin(t) * hw * 0.5 * rr; return `${R1(p[0] + x * C - y * Z)} ${R1(p[1] + x * Z + y * C)}`; }).join("L"); return `<path d="M${ring(1.12, 0.09)}Z" fill="${mix(V.dk, INK, 0.3)}"/><path d="M${ring(1, 0.05)}Z" fill="${mix(V.patch, c.d, 0.42)}"/>` + (k > 150 ? stroke([[-0.5, -0.2], [0, -0.32], [0.4, -0.15]].map(([x, y]) => [p[0] + (x * C - y * Z) * hw, p[1] + (x * Z + y * C) * hw]), w * 0.7, mix(V.patch, V.l, 0.4), 0.7) : ""); }, patch = "";
+  const patchAt = (hw) => { if (!V.patch || !(bd > 16 || face[2] < -0.2)) return ""; const o2 = lerp(0, 0.5, clamp((bd - 10) / 30)), p = [el[0] + el2[0] * hw * o2, el[1] + el2[1] * hw * o2], a = Math.atan2(el2[1], el2[0]) + Math.PI / 2, C = Math.cos(a), Z = Math.sin(a), ring = (m, fr) => Array.from({ length: 18 }, (_, i) => { const t = TAU * i / 18, rr = m * (1 + fr * (i % 2 ? 1 : -1) * (0.6 + 0.4 * Math.sin(i * 3.1))), x = Math.cos(t) * hw * 0.74 * rr, y = Math.sin(t) * hw * 0.44 * rr; return `${R1(p[0] + x * C - y * Z)} ${R1(p[1] + x * Z + y * C)}`; }).join("L"); return `<path d="M${ring(1.12, 0.09)}Z" fill="${mix(V.dk, INK, 0.3)}"/><path d="M${ring(1, 0.05)}Z" fill="${mix(mix(V.patch, c.d, 0.4), INK, 0.14)}"/>` + (k > 150 ? stroke([[-0.5, -0.2], [0, -0.32], [0.4, -0.15]].map(([x, y]) => [p[0] + (x * C - y * Z) * hw, p[1] + (x * Z + y * C) * hw]), w * 0.7, mix(V.patch, V.l, 0.4), 0.7) : ""); }, patch = "";
   if (!fold) {
     // ONE silhouette: shoulder part (open toward the body), then upper arm, elbow and forearm as one union, so no loop and no seam at any bend
     const W3 = (v) => lerp(V.w[0], V.w[2], sm(0, 1, v)) * k - w / 2, ud = Math.atan2(u2[1], u2[0]), uF = [Math.cos(ud), Math.sin(ud)], uN = [-uF[1], uF[0]], ulen = Math.hypot(...u2), L0 = [L2(sh, el, 0.34), L2(sh, el, 0.67), el], endC = [end[0] - F[0] * E1 * 0.8, end[1] - F[1] * E1 * 0.8], mid = L2(el, endC, 0.55), ds = [...capsule(L0, [W3(0.34), W3(0.67), E0]), ...capsule([el, mid, endC], [E0, lerp(E0, E1, 0.55) * 1.02, E1])];

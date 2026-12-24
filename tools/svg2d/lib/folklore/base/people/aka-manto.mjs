@@ -37,7 +37,7 @@ function petals(q, c, prop, w) {
   const A = mid - 90, B = mid + 90, z = []; for (const s of [-360, 0, 360]) { const a = Math.max(A, 3 + s), b = Math.min(B, 357 + s); if (b > a + 6) z.push(part(a, b)); } return z.join("");
 }
 export function makeKiyo(o = {}) {
-  const M = AM.M, pc = 0.75 * (o.porcelain ?? 0), SK = kiyoSkin(pc), prop = { ...KIYO_PROP }, ca = colour(M.cardi, M.cardiS, M.cardiL), bl = colour(M.blouse, M.blouseS), ap = colour(M.apron, M.apronS, M.apronL), sk = colour(M.skirt, M.skirtS, M.skirtL), so = colour(M.sock, M.sockS), wo = colour(M.sandal, M.sandalS), dk = mixc(M.cardiS, INK, 0.35), adk = mixc(M.apronS, INK, 0.28);
+  const M = AM.M, pc = 0.75 * (o.porcelain ?? 0), SK = kiyoSkin(pc), prop = { ...KIYO_PROP }, ca = colour(mixc(M.cardi, M.cardiS, 0.2), mixc(M.cardiS, INK, 0.12), mixc(M.cardiL, M.cardi, 0.25)), bl = colour(M.blouse, M.blouseS), ap = colour(M.apron, M.apronS, M.apronL), sk = colour(M.skirt, M.skirtS, M.skirtL), so = colour(M.sock, M.sockS), wo = colour(M.sandal, M.sandalS), dk = mixc(M.cardiS, INK, 0.35), adk = mixc(M.apronS, INK, 0.28);
   const S1 = (u) => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); }, e = (v) => 26 + 4 * S1((v - 0.05) / 0.4) + 12 * S1((v - 0.7) / 0.3);
   const P = person({
     id: o.id ?? "kiyo", kind: "child", prop, handLen: prop.hand, headSize: 1, skin: SK, colours: {}, hangOut: 0.24, neckR: 0.122, rings: ringsFor(prop, BODY.kiyo, { n: 17 }), waist: prop.hip + 0.4, skirtLen: 1.98,
