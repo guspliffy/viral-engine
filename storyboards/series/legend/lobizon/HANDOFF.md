@@ -27,4 +27,4 @@ design/DESIGN.md, "Cover". Title embroidered in red wool on the blanket.
 ## Posting
 #folklore #animation + one legend tag (#lobizon). Not next to White foam, red foam ("One of these four..."), Come tomorrow or The empty seat. The post text says "our version". Never say the president becomes godfather because of the werewolf.
 ## OPEN
-Nothing. The build is ordered.
+Nothing. DELIVERED 24 Dec 2026, see DELIVERY.md.
