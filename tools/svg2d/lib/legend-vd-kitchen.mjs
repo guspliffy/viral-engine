@@ -66,7 +66,7 @@ VIEWS.ROOM = (X) => {
   const G = { top: [[742, 1262], [1008, 1350]], bot: [[738, 1382], [1008, 1490]], depth: 640, run: [-0.72, 0.9], boots: V.boots, k: V.bootK, look: 25 }, jl = X.kn * 3; b += gapArt(X, G);
   const D = doorLeaf([[742 + jl, 380], [1008 + jl, 334], [1008 + jl, 1352], [742 + jl, 1264]], { seed: 21, w: 5.5, asp: 0.42, latch: [0.8, 0.375], latchK: 0.062, jerk: X.o.handle, straps: [0.13, 0.86], over: fill(P([[742, 380], [768, 380], [768, 1290], [742, 1290]]), INK, 0.25) }); b += D.svg;
   b += doorFrame([[742, 380], [1010, 334], [1010, 1492], [742, 1386]], { th: 40, thR: 48, head: 62, w: 5.5 });
-  if (X.o.lockK) { const a = X.gap.a; b += fill(P([[1004, 640], [1004, 1130], [812, 1012], [822, 742]]), mix(M.doorL, E.snowLight, 0.3), 0.75 * a) + fill(P([[1004, 760], [1004, 1016], [842, 962], [850, 800]]), mix(M.doorL, E.snowLight, 0.6), 0.8 * a) + line(seg([876, 790], [872, 974]) + seg([938, 775], [936, 994]), M.doorD, 5); }
+  if (X.o.lockK) { const a = X.gap.a; b += fill(P([[1004, 600], [1004, 1190], [900, 1066], [806, 990], [796, 900], [818, 800], [910, 706]]), mix(M.door, E.snowLight, 0.2), 0.8 * a) + fill(P([[1004, 716], [1004, 1062], [900, 1000], [838, 948], [832, 880], [856, 812], [920, 760]]), mix(M.doorL, E.snowLight, 0.55), 0.85 * a) + line(seg([876, 790], [872, 974]) + seg([938, 775], [936, 994]), M.doorD, 5); }
   const lit = X.o.lockK ? ["iron", "ironL", "ironD", "key", "keyL", "keyD", "rust"].map((c) => [c, M[c]]) : []; for (const [c, v] of lit) M[c] = mix(v, E.snowLightL, c.endsWith("D") ? 0.12 : c.endsWith("L") ? 0.6 : 0.42);
   const lk = lockAt(X, 0, 0, X.o.lockK ?? (X.o.key === "lock" ? 128 : 112)); for (const [c, v] of lit) M[c] = v; const lp = ([x, y]) => [0.86 * x + 952 + jl, 0.11 * x + y + 872]; b += `<g transform="matrix(.86 .11 0 1 ${952 + jl} 872)">${lk.svg}</g>`; b += keyOnHook(X, V.hook[0] - 10, V.hook[1] - 14, 134);
   if (X.chair !== "none") b += KF.chair(440, 1246, 0.95, {}); b += X.o.astridChair === false ? "" : contact({ x: 660, y: 1600, w: 260, h: 46, a: 0.4 }) + KF.chairSide(632, 1400, 1.12);
@@ -80,7 +80,7 @@ VIEWS.ROOM = (X) => {
 };
 VIEWS.REVEAL = (X) => {       // the room of frame 0 through V.cam (one step back). lockK = a bigger lock for the phone; the cold comes round the edge of the leaf on to lock and key
   const { z, dx, dy } = X.V.cam, p0 = prec(1), r = VIEWS.ROOM(X); prec(p0); const T = `translate(${dx} ${dy}) scale(${z})`, m = (v) => (Array.isArray(v) ? (typeof v[0] === "number" ? [v[0] * z + dx, v[1] * z + dy] : v.map(m)) : v), w = (q) => (q ? `<g transform="${T}">${q}</g>` : ""), a = X.gap.a;
-  const crack = fill(P([[1003, 420], [1008, 560], [1010, 900], [1009, 1180], [1003, 1346], [1002, 1180], [1001, 900], [1002, 560]]), E.snowLightL, 0.9 * a), wedge = fill(P([[1002, 690], [1002, 1150], [812, 1012], [822, 742]]), E.snowLight, 0.14 * a, "screen");
+  const crack = fill(P([[1003, 420], [1008, 560], [1010, 900], [1009, 1180], [1003, 1346], [1002, 1180], [1001, 900], [1002, 560]]), E.snowLightL, 0.9 * a), wedge = fill(P([[1004, 716], [1004, 1062], [900, 1000], [838, 948], [832, 880], [856, 812], [920, 760]]), E.snowLight, 0.16 * a, "screen");
   return { back: w(r.back + crack), table: w(r.table), things: w(r.things), light: w(r.light), lockLight: w(wedge), at: Object.fromEntries(Object.entries(r.at).map(([k, v]) => [k, m(v)])) };
 };
 // ================================================================ the door, low
