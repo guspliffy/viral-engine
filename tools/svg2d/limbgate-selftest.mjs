@@ -6,7 +6,9 @@ import { join, dirname, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { judge, pairJudge, popJudge } from "./legcheck.mjs";
-import { gate, parseWarns, triage, lookCells } from "./limbgate.mjs";
+import { execFileSync } from "node:child_process";
+import { mkdirSync } from "node:fs";
+import { gate, parseWarns, triage, lookCells, openList, fingerprint, codeTree, passKey, writePass, readPass, stampFile } from "./limbgate.mjs";
 import { lightTimeline } from "./lib/lighttime.mjs";
 import { cutTable } from "./lib/cutstate.mjs";
 
@@ -53,15 +55,20 @@ export function draw(t) {
   return "<svg/>";
 }
 `);
-const G = await gate(board);
+const keep = mkdtempSync(join(tmpdir(), "limbkeep-")), G = await gate(board, { keep });
 t("gate FAILs on an untriaged finding", () => { assert.equal(G.pass, false); assert.ok(G.untriaged.some((r) => r.kind === "KNEE_BACK" && r.id === "B")); });
 writeFileSync(join(dir, "board.limb-warns.txt"), "intended B KNEE_BACK m.L  a test pose, bent on purpose\n");
-const G2 = await gate(board);
+const G2 = await gate(board, { keep });
 t("gate PASSes once triaged intended", () => assert.equal(G2.pass, true, G2.text));
 writeFileSync(join(dir, "board.limb-warns.txt"), "real B KNEE_BACK m.L  fix it\n");
-const G3 = await gate(board);
+t("the same code is measured once: a new triage line reads the kept findings", () => { assert.equal(G.known, false); assert.equal(G2.known, true); assert.deepEqual(G2.rows, G.rows); assert.match(G2.text, /same code/); });
+const print = fingerprint(board); writeFileSync(join(dir, "part.mjs"), "export const a = 1;\n");
+t("one changed file beside the board = a new measurement", () => assert.notEqual(fingerprint(board), print));
+const G4 = await gate(board, { keep }), G5 = await gate(board, { keep, fresh: true });
+t("changed code and --fresh measure again", () => { assert.equal(G4.known, false); assert.equal(G5.known, false); assert.deepEqual(G4.rows, G.rows); });
+const G3 = await gate(board, { keep });
 t("a real line blocks", () => { assert.equal(G3.pass, false); assert.equal(G3.real.length, 1); });
-rmSync(dir, { recursive: true, force: true });
+rmSync(dir, { recursive: true, force: true }); rmSync(keep, { recursive: true, force: true });
 
 t("light timeline: windows, fade, keys, cues, flicker stays in range", () => {
   const L = lightTimeline({ lamp: { on: [[2, 5]], fade: 0.5 }, hearth: { keys: [[0, 1], [10, 1], [12, 0]] }, candle: { level: 0.8, flicker: { hz: 7, amt: 0.2 } } });
@@ -85,5 +92,35 @@ t("a bare shot id S5 matches the gates' S05 (and S05 still matches)", () => {
 t("--look: one cell per shot + limb, at the finding's middle, all kinds in the label, in film order", () => {
   const C = lookCells([{ id: "S2", kind: "ARM_POP", owner: "girl.R#0", t0: 4, t1: 5 }, { id: "S2", kind: "HAND_POP", owner: "girl.R#1", t0: 4.6, t1: 5 }, { id: "S1", kind: "LEG_POP", owner: "m.L", t0: 1, t1: 1 }, { id: "*", kind: "NO_LEGS", owner: "*", t0: 0, t1: 0 }]);
   assert.deepEqual(C, [{ t: 1, label: "S1 m.L", kinds: ["LEG_POP"] }, { t: 4.5, label: "S2 girl.R", kinds: ["ARM_POP", "HAND_POP"] }]);
+});
+t("--list: one look line per open shot + kind + owner; left as it is it decides nothing, turned into intended it does", () => {
+  const rows = [{ id: "S05", kind: "ARM_POP", owner: "kara.R#1", t0: 9, t1: 9, text: "wrist moves 80 px" }, { id: "S05", kind: "ARM_POP", owner: "kara.R#0", t0: 8, t1: 9, text: "wrist moves 90 px" }, { id: "S02", kind: "KNEE_BACK", owner: "kara.leg0#0", t0: 2, t1: 3, text: "knee" }];
+  const L = openList(rows), P = parseWarns(L); assert.equal(L.trim().split("\n").length, 2); assert.match(L, /^look S02 KNEE_BACK kara\.leg0 /);
+  assert.equal(P.rules.length, 0); assert.equal(P.bad.length, 0); assert.equal(triage(rows, P.rules).untriaged.length, 3);
+  const done = parseWarns(L.replace(/^look (.*?)  #.*$/gm, "intended $1 looked at, a fast leap")); assert.equal(done.bad.length, 0); assert.equal(triage(rows, done.rules).intended.length, 3);
+});
+t("--look: open findings come first and are marked", () => {
+  const C = lookCells([{ id: "S1", kind: "ARM_POP", owner: "a", t0: 1, t1: 1 }, { id: "S9", kind: "ARM_POP", owner: "a", t0: 9, t1: 9, open: true }]);
+  assert.deepEqual(C.map((c) => [c.label, !!c.open]), [["S9 a", true], ["S1 a", false]]);
+});
+t("codeTree: same files = same tree, committed or not; any change or new file = another; no git = null", () => {
+  const d = mkdtempSync(join(tmpdir(), "gate-t-")), git = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: d, stdio: "ignore" });
+  try {
+    assert.equal(codeTree(d), null);
+    git("init", "-q"); mkdirSync(join(d, "tools")); writeFileSync(join(d, "tools/a.mjs"), "1"); writeFileSync(join(d, ".gitignore"), "out/\n"); git("add", "-A"); git("commit", "-qm", "a");
+    const a = codeTree(d); assert.ok(a); assert.equal(codeTree(d), a);
+    writeFileSync(join(d, "tools/a.mjs"), "2"); const b = codeTree(d); assert.notEqual(b, a);
+    git("add", "-A"); git("commit", "-qm", "b"); assert.equal(codeTree(d), b);          // committing the checked state keeps the verdict
+    writeFileSync(join(d, "tools/new.mjs"), "3"); assert.notEqual(codeTree(d), b);       // a new file counts too
+    writeFileSync(join(d, "notes.md"), "x"); rmSync(join(d, "tools/new.mjs")); assert.equal(codeTree(d), b);   // text outside the code does not
+  } finally { rmSync(d, { recursive: true, force: true }); }
+});
+t("the stamp: only the same key reads it, and no key (--lib, --warns, no git) never does", () => {
+  const b = "gate-selftest-board.mjs", f = stampFile(b);
+  try {
+    assert.equal(passKey("T"), "T"); assert.equal(passKey("T", { libs: ["x"] }), null); assert.equal(passKey("T", { warns: "w" }), null); assert.equal(passKey(null), null);
+    writePass(b, null, "limbgate: PASS"); assert.equal(readPass(b, null), null);
+    writePass(b, "T", "limbgate: PASS  3\nmore"); assert.equal(readPass(b, "T"), "limbgate: PASS  3"); assert.equal(readPass(b, "U"), null); assert.equal(readPass(b, null), null);
+  } finally { rmSync(f, { force: true }); }
 });
 console.log(`limbgate-selftest: ${ok} ok`);
