@@ -44,7 +44,8 @@ const OUT = { snow: "#d8def2", snowS: "#9aa4d2", snowD: "#6872ac", snowL: "#f8fa
   chw: "#e6e4ec", chwS: "#a4a6c8", chwD: "#70749e", chwL: "#fcfaf8", roof: "#4e4660", roofD: "#322e46", roofL: "#807a98", spire: "#5c5270", winC: "#28284a", crossW: "#7c6456", crossD: "#483a3e", crossL: "#b09478", earth: "#5c4238", earthD: "#33262a", earthL: "#8c6a52", pit: "#0d0a14",
   bwood: "#8a8690", bwoodD: "#504e62", bwoodL: "#bcb8bc", net: "#8c7466", netD: "#54484a", rope: "#d0ae80", floatC: "#c08c54", floatD: "#7c5638", fish: "#b0a898", fishD: "#706a70", hull: "#a87a5a", hullD: "#6a4a46", hullL: "#dcb088", sail: "#b8664a", sailD: "#743e3a", sailL: "#e08c60", barrel: "#c07c48", barrelD: "#744a38", barrelL: "#ecb070", hoop: "#48485c", hoopL: "#9090ac", tar: "#2a2432" };
 const HOME = { log: "#8e5a38", logD: "#573628", logL: "#bc8250", chink: "#d0b48c", hearth: "#e8dcc8", hearthD: "#a8907c", hearthL: "#fff6e4", soot: "#3c2e30", blue: "#2f6690", blueD: "#1f4264", blueL: "#5c94b8", rose: "#c8584c", rose2: "#e8b45c", leafP: "#6c9464", cloth: "#f4ecdc", clothD: "#c0ac98", candleW: "#f8ecd0", bowl: "#a8703c", bowlD: "#683f28", bowlL: "#d49c5c", porr: "#f4e8d0", porrD: "#ccb08c", butter: "#fcd060",
-  straw: "#d4a44c", strawD: "#8c6230", strawL: "#f4d07c", floor: "#9c6a44", floorD: "#603f30", floorL: "#c4905c", frost: "#dcecfc", pane: "#2c3c74", paneD: "#1a2450" };
+  straw: "#d4a44c", strawD: "#8c6230", strawL: "#f4d07c", floor: "#9c6a44", floorD: "#603f30", floorL: "#c4905c" };
+const ICE = { frost: "#dcecfc", pane: "#2c3c74", paneD: "#1a2450" };   // S3: the window glass keeps its cold colour beside the warm room
 const PEOPLE = { hairO: "#dcb468", hairOS: "#a47838", hairOL: "#f8dc9c", hairV: "#f0dcac", hairVS: "#bc9c68", hairVL: "#fff4d4", hairG: "#c8c4cc", hairGS: "#8c889c", capO: "#84869a", capOD: "#54566e", capOL: "#b0b2c4", jump: "#2c4478", jumpD: "#1c2c54", jumpL: "#4c6ca4", dot: "#ecf0f8", vest: "#c8a47c", vestD: "#8a6848", vestL: "#ecd0a8", wool: "#f4e8d0", trou: "#6c4c38", trouD: "#443028", boot: "#4c3428", bootD: "#2c1f20", bootL: "#805c44",
   capL: "#eca420", capLD: "#b06c14", capLL: "#ffcc54", cord: "#f8dc94", coat: "#c42c40", coatD: "#80192e", coatL: "#e85860", mitt: "#e8dcc4", mittD: "#ac9880", scarf: "#28243a", scarfD: "#171424", shawl: "#2c5c48", shawlD: "#1a3a32", shawlL: "#4c8868", brooch: "#dce0ec", gown: "#4c4058", gownD: "#2f283c", sock: "#8e90a4", sockD: "#5c5e76", sockL: "#b8bacc", dress: "#8a7894", dressD: "#5c4e6c", dressL: "#c4b4c8" };
 const PSKIN = { skin: "#f0bc98", skinS: "#c48470", skinL: "#ffdcc0", blush: "#e47c68", lip: "#b4544c", white: "#fcf8f0", iris: "#3c6c94", pupil: "#141020", mouthIn: "#481824", tongue: "#c0605c" };
@@ -54,7 +55,8 @@ const DEAD = { root: "#7a5a44", rootD: "#4a3530", rootDD: "#2a1f22", rootL: "#ac
 const PINE = { pine: "#f0d488", pineD: "#c89c54", pineDD: "#8c6838", pineL: "#fff0b8", shav: "#f8e0a0" };
 //               home                     straw                    night                    sea                      won                      morn
 const T_OUT = [["#a8a4dc", "#1c2358", .12], ["#9c9cd8", "#1a2150", .16], ["#a8a8e4", "#262a6c", .12], ["#7c9cc8", "#10224c", .18], ["#bcb6dc", "#34346c", .08], ["#f4e4ee", "#f0b8c0", .10]];
-const T_HOM = [["#ffe8c4", "#ff9c3c", .07], ["#a898c0", "#2a2450", .18], ["#8c84b0", "#1c2050", .2], ["#7484a8", "#10224c", .2], ["#9c94b8", "#2a2a5c", .15], ["#f0dce0", "#e8b0b4", .08]];
+const T_HOM = [["#ffe8c4", "#ff9c3c", .07], ["#c4b0cc", "#2a2450", .13], ["#8c84b0", "#1c2050", .2], ["#7484a8", "#10224c", .2], ["#9c94b8", "#2a2a5c", .15], ["#f0dce0", "#e8b0b4", .08]];
+const T_ICE = [["#ffffff", "#ffffff", 0], ["#b8bcec", "#1a2150", .08], ["#a8a8e4", "#262a6c", .12], ["#7c9cc8", "#10224c", .18], ["#bcb6dc", "#34346c", .08], ["#ffeef4", "#f0b8c0", .12]];
 const T_PEO = [["#fff0d8", "#ff9c3c", .05], ["#c4b4d0", "#2a2450", .12], ["#c4c0ec", "#2c3070", .10], ["#a8c0dc", "#14305c", .14], ["#d4cce4", "#3c3868", .07], ["#fff0f0", "#f0b8c0", .05]];
 const T_SKN = [["#fff4e4", "#ff9c3c", .04], ["#dccce0", "#2a2450", .08], ["#dcd4f4", "#2c3070", .06], ["#c4d4e8", "#14305c", .08], ["#e8dcec", "#3c3868", .04], ["#fff4f2", "#f0b8c0", .04]];
 const T_DRA = [["#ffffff", "#1c2358", .04], ["#e0e4f8", "#1a2150", .08], ["#e4e8ff", "#262a6c", .06], ["#ffffff", "#10224c", .05], ["#dce0f0", "#34346c", .06], ["#fff0f0", "#f0b8c0", .06]];
@@ -62,7 +64,7 @@ const T_DEA = [["#ffffff", "#ffffff", 0], ["#d8d0e0", "#2a2450", .08], ["#e4dcf0
 const T_PIN = [["#ffffff", "#ffffff", 0], ["#e8e4f0", "#2a2450", .04], ["#f0ecf8", "#2c2c64", .03], ["#e4f0f4", "#14305c", .03], ["#fffaf0", "#ffffff", 0], ["#ffffff", "#ffffff", 0]];
 const TABLE = [];
 for (const [k, v] of Object.entries(SKY)) TABLE.push([k, ...v]);
-for (const [G, T] of [[OUT, T_OUT], [HOME, T_HOM], [PEOPLE, T_PEO], [PSKIN, T_SKN], [DRAUG, T_DRA], [DEAD, T_DEA], [PINE, T_PIN]]) for (const [k, v] of Object.entries(G)) TABLE.push([k, ...T.map(([m, to, a]) => mix(mul(v, m), to, a))]);
+for (const [G, T] of [[OUT, T_OUT], [HOME, T_HOM], [ICE, T_ICE], [PEOPLE, T_PEO], [PSKIN, T_SKN], [DRAUG, T_DRA], [DEAD, T_DEA], [PINE, T_PIN]]) for (const [k, v] of Object.entries(G)) TABLE.push([k, ...T.map(([m, to, a]) => mix(mul(v, m), to, a))]);
 { const seen = new Set(); for (const [k] of TABLE) { if (seen.has(k)) throw new Error(`draug look: colour "${k}" is in two groups`); seen.add(k); } }
 export const E = { ink: INK, sea: "#3ce8c4", seaM: "#1fa89c", seaD: "#0f5a64", seaCore: "#d4fff0", amber: "#c8963c", amberL: "#f4d890", flame: "#ffb43c", flameCore: "#fff3c0", halo: "#ff9a34", glint: "#fffdf4", tear: "#e8f4ff", vig: "#08081c" };
 const src = { ...BASE_SRC };
