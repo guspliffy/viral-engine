@@ -43,6 +43,7 @@ svg += scene(f.people, f.solids, cam).svg;
 ## Who is there
 | Person | File | Good for |
 |---|---|---|
+| `makeMio`, `makeTaro`, `makeMan` | `betobeto.mjs` | girl of 11 in a padded jacket and knitted scarf, boy of 6 with a tuft, thin man of 40 in a straw cape and hat (Japan, snow) |
 | `makeKate`, `makeLittleTom`, `makeGran` | `kate.mjs`, `dullahan.mjs` | girl of ten, boy of six in a nightshirt, grandmother (`wear: "coat"` or `"shawl"`) |
 | `makeDad` | `wendigo-dad.mjs` | father in a plaid shirt |
 | `makeTom`, `makeNell` | `grave.mjs` | young man in a waistcoat, girl with a shawl |
@@ -62,7 +63,10 @@ svg += scene(f.people, f.solids, cam).svg;
 | `makeTundaMama`, `makeTundaLuz`, `makeNilo`, `makeAbuela` | `la-tunda.mjs` | mother with a head wrap, girl of ten, boy of six in shorts, grandmother |
 | `makeMiser`, `makeWife` | `two-mouths.mjs` | poor man with a topknot, wife in a kimono |
 | `makeNami`, `makeGran` | `fy-nami.mjs`, `fy-gran.mjs` | girl of eleven in a patched jacket far too big, bald old fisherman in a straw cape. Not in `cases.mjs`: 111 of 131 base moves are clean; give them no `table`, `cold`, `dig`, `climb`, `hug`, `hugKneel`, `carry`, `pull`, him no `drink`, `write`, `sweep`, `pot`, `stir`, `cut`. Their own moves (swim, bail, row, plank, waist-deep, hug in a boat ...) are in `../cast/fy-moves.mjs`, clean from the views that file lists |
+| `makePeMum`, `makePeDad`, `makePeGramps`, `makePeBoy`, `makePeTot` | `pesta-home.mjs` | Norwegian farm family: rosy mother in a headcloth, bearded father (`hat: false` = indoors), bald grandfather, boy of five, girl of three |
+| `makeRypa` | `pesta-girl.mjs` | girl of nine, Norwegian: `state: "home"` mustard dress, bare feet, one plait; `"wild"` torn dress, sheepskin vest, feathers in loose hair; `"new"` blue dress, two plaits (`dust` 0..1) |
 | `makeNico` | `nico.mjs` | baby of ten months (`socks`); only the baby moves |
+| `makeEgle`, `makeKid(0..3)`, `makeBrother(0..11)`, `makeEldest` | `eg-egle.mjs`, `eg-kids.mjs`, `eg-brothers.mjs` | young mother in a white blouse, green checked skirt and headcloth (`night: true`, bare head), three boys and a girl of five, twelve farmer brothers with hats, beards and vests (`far: true` = light). Not in `cases.mjs`; their moves for kneeling with a hand in water, a long table, a bed for five, riding: `folklore/cast/eg-moves.mjs` |
 
 For another film change colours, clothes and head: the same person must not walk through two legends unchanged.
 
