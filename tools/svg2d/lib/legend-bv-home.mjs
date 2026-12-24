@@ -2,6 +2,7 @@
 // ============================== USAGE ==============================
 //   import { kitchen, hall, cupboard } from "./legend-bv-home.mjs";      BV.resetIds(); BV.mood("warm" | "cold" | "day" | "old") first; everything 1080x1920 screen px, wrap set + people in one BP.cam()
 //   kitchen(view, t, o) / hall(view, t, o) -> { back, mid, front, light, at }        all four strings, "" when empty; light goes over the people, under BV.grade()
+//   o.patch { x0, x1, y0, y1 } (KITCHEN, TELL) = the patch of headlight somewhere else than BP's place (it slides when the car moves)
 //   o for all: lamp 0..1 (default follows the mood: warm 1, cold 0.3) | wall [h, m, s] (default BP.TIME of the shot, running with t; a given time is shown exactly as given)
 //
 //   kitchen("KITCHEN", t, { beam 0..1, steam = 1 })  mood warm.   back, [father, Tomek, grandpa], front (table with soup, bread, tea; Lena's empty chair), [Lena], light.   at: table { x0, x1, y, front } (hands lie on y .. front), beam { d, x0, x1, y0, y1 }, lamp
@@ -76,7 +77,7 @@ function far(x0, x1, y0, y1) {
 export function kitchen(view = "KITCHEN", t = 0, o = {}) {
   const V = BP.VIEWS[view], on = lampOf(o), at = {}, u = clamp(o.beam || 0); let back = "", mid = "", front = "", light = "";
   if (view === "KITCHEN") {
-    const L = V.lamp, bm = beam(V.light, u), tb = V.table;
+    const L = V.lamp, bm = beam(o.patch ?? V.light, u), tb = V.table;
     back = wall({ x: L.x + 40, y: 740, s: 0.98, on, seed: 2, y1: 1580, cracks: [[640, 420, 120, 2.2], [985, 640, 90, 1.2]] }) + tiles({ x0: 150, x1: 1090, y0: 906, y1: 1560, c: 78, seed: 3, lit: [520, 1000, 430], crackAt: [5, 0], odd: [2, 0] }) + boards({ y0: 1560, vx: 480, spread: 1.7, n: 9, seed: 2, lit: [470, 1800, 420, 120] });
     // the side wall with the window: that is where his light comes in
     back += cut(P([[-60, -60], [138, -60], [150, 1560], [-60, 1760]], { r: 1, amp: 3 }), { f: mix(M.wallD, INK, 0.22), lw: 6, in: tone("M60,-60C130,300 130,700 120,1000L-60,1100V-60Z", M.wallD, 0.8) });
@@ -91,7 +92,7 @@ export function kitchen(view = "KITCHEN", t = 0, o = {}) {
     back += shelf(950, 1110, 664) + T.radio({ x: 1026, y: 662, s: 0.62, on: on }); light = scr("M362,592C420,604 540,604 598,592C670,800 780,1080 830,1420C600,1440 330,1440 110,1420C180,1080 280,800 362,592Z", M.lampSL, 0.05 * on) + corners(1.35);
     Object.assign(at, { table: { x0: tb.x0, x1: tb.x1, y: tb.y, front: tb.y + 104 }, beam: bm, lamp: L });
   } else if (view === "TELL") {
-    const bm = beam(V.light, u);
+    const bm = beam(o.patch ?? V.light, u);
     back = wall({ x: 540, y: 760, s: 1.02, on, seed: 5, cracks: [[880, 640, 150, 1.5]] }) + tiles({ x0: -20, x1: 1100, y0: 1196, y1: 1960, c: 124, seed: 6, lit: [560, 1240, 420], crackAt: [6, 0], odd: [3, 1] });
     back += T.mushrooms({ x: -30, y: 398, w: 330, s: 1.15, sag: 24, drop: -14, t, lw: 5 }) + T.calendar({ x: 118, y: 520, s: 1.36, lw: 5 }) + T.drawing({ x: 955, y: 590, s: 1.18, rot: 4, lw: 5 }) + bm.svg;
     back += stove({ x0: 380, x1: 740, y: 1420, y1: 1990, lw: 7 }) + T.kettle({ x: 545, y: 1414, s: 1.3, t, steam: (o.steam ?? 0.35) * (1 - 0.8 * u), lw: 7 }) + T.lamp({ x: 1030, y: 420, s: 1.38, on, lw: 7 });
