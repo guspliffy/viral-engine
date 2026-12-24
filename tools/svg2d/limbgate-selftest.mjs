@@ -6,7 +6,7 @@ import { join, dirname, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { judge, pairJudge, popJudge } from "./legcheck.mjs";
-import { gate, parseWarns, triage, lookCells } from "./limbgate.mjs";
+import { gate, parseWarns, triage, lookCells, fingerprint } from "./limbgate.mjs";
 import { lightTimeline } from "./lib/lighttime.mjs";
 import { cutTable } from "./lib/cutstate.mjs";
 
@@ -53,15 +53,20 @@ export function draw(t) {
   return "<svg/>";
 }
 `);
-const G = await gate(board);
+const keep = mkdtempSync(join(tmpdir(), "limbkeep-")), G = await gate(board, { keep });
 t("gate FAILs on an untriaged finding", () => { assert.equal(G.pass, false); assert.ok(G.untriaged.some((r) => r.kind === "KNEE_BACK" && r.id === "B")); });
 writeFileSync(join(dir, "board.limb-warns.txt"), "intended B KNEE_BACK m.L  a test pose, bent on purpose\n");
-const G2 = await gate(board);
+const G2 = await gate(board, { keep });
 t("gate PASSes once triaged intended", () => assert.equal(G2.pass, true, G2.text));
 writeFileSync(join(dir, "board.limb-warns.txt"), "real B KNEE_BACK m.L  fix it\n");
-const G3 = await gate(board);
+t("the same code is measured once: a new triage line reads the kept findings", () => { assert.equal(G.known, false); assert.equal(G2.known, true); assert.deepEqual(G2.rows, G.rows); assert.match(G2.text, /same code/); });
+const print = fingerprint(board); writeFileSync(join(dir, "part.mjs"), "export const a = 1;\n");
+t("one changed file beside the board = a new measurement", () => assert.notEqual(fingerprint(board), print));
+const G4 = await gate(board, { keep }), G5 = await gate(board, { keep, fresh: true });
+t("changed code and --fresh measure again", () => { assert.equal(G4.known, false); assert.equal(G5.known, false); assert.deepEqual(G4.rows, G.rows); });
+const G3 = await gate(board, { keep });
 t("a real line blocks", () => { assert.equal(G3.pass, false); assert.equal(G3.real.length, 1); });
-rmSync(dir, { recursive: true, force: true });
+rmSync(dir, { recursive: true, force: true }); rmSync(keep, { recursive: true, force: true });
 
 t("light timeline: windows, fade, keys, cues, flicker stays in range", () => {
   const L = lightTimeline({ lamp: { on: [[2, 5]], fade: 0.5 }, hearth: { keys: [[0, 1], [10, 1], [12, 0]] }, candle: { level: 0.8, flicker: { hz: 7, amt: 0.2 } } });

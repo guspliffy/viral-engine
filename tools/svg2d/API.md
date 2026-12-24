@@ -193,7 +193,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - hookcheck.mjs: node tools/svg2d/hookcheck.mjs <lines.json> [--shots SHOTS.md] [--wps 3.0] [--until 10] [--strict]
 - legcheck.mjs: node tools/svg2d/legcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.5] (run from the repo root, like the board)
 - lengthcheck.mjs: node tools/svg2d/lengthcheck.mjs <board.mjs> <video.mp4> [--from s --to s] [--speed 1]
-- limbgate.mjs: node tools/svg2d/limbgate.mjs <board.mjs> [--lib <lib.mjs> ...] [--warns <file>] [--look <out prefix>]
+- limbgate.mjs: node tools/svg2d/limbgate.mjs <board.mjs> [--lib <lib.mjs> ...] [--warns <file>] [--look <out prefix>] [--fresh]
 - moodcheck.mjs: node tools/svg2d/moodcheck.mjs <look.mjs> --keys hair,gown,skin,hide,stone [--moods lamp,moon,...]
 - motioncheck.mjs: node tools/svg2d/motioncheck.mjs <video.mp4> [--board <board.mjs>] [--speed 1.05] [--fps 30] [--hold 1.5] [--snap 4]
 - oldcel-finish.mjs: node tools/svg2d/oldcel-finish.mjs <in.mp4> <out.mp4>
