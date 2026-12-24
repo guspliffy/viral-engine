@@ -230,8 +230,8 @@ SHOTS[27] = (t, x, h) => {
   const s = x.s, g = h("grab"), u = s < g ? .5 * clamp((s - h("hand")) / (g - h("hand"))) : s < h("gone") ? lerp(.5, .64, (s - g) / (h("gone") - g)) : lerp(.64, 1, clamp((s - h("gone")) / .3));
   const H = s > h("hand") ? PP.grab({ u, t, y: V.SHEET.scarf[1] + 10 }) : null, R = RO.room("SHEET", { t, jump: s > g + .1 ? Math.exp(-(s - g - .1) * 7) * sm(g + .1, g + .16, s) : 0 });
   const [sx, sy, sk] = V.SHEET.scarf, held = s > g - .02, dx = held ? H.at.grip[0] - sx : 0, dy = held ? H.at.grip[1] - sy - 10 : 0, tight = held ? sm(g, h("gone") + .1, s) : 0;
-  const S = SC.cloth({ mode: "lie", x: sx, y: sy, k: sk * 1.12, col: "yellow", t, earth: 1 }).svg;
-  return cam(lerp(1.0, 1.14, sm(0, g, s)), [540, 1080], 0, 0, R.back + R.mid + `<g transform="translate(${(sx + dx).toFixed(1)} ${(sy + dy).toFixed(1)}) rotate(${(16 * tight).toFixed(2)}) scale(${(1 - .22 * tight).toFixed(3)} ${(1 - .1 * tight).toFixed(3)}) translate(${-sx} ${-sy})">${S}</g>` + (H ? H.front : "") + R.front + R.light);
+  const pinch = held ? sm(g - .02, g + .16, s) : 0, S0 = SC.cloth({ mode: "heap", x: sx, y: sy, k: sk * 1.06, col: "yellow", t, earth: 1, u: pinch, into: [.0, .03] }), S = S0.svg + S0.over;
+  return cam(lerp(1.0, 1.14, sm(0, g, s)), [540, 1080], 0, 0, R.back + R.mid + `<g transform="translate(${(sx + dx).toFixed(1)} ${(sy + dy).toFixed(1)}) rotate(${(14 * tight).toFixed(2)}) translate(${-sx} ${-sy})">${S}</g>` + (H ? H.front : "") + R.front + R.light);
 };
 HAS.push(27);
 
