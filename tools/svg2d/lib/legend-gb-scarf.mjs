@@ -57,14 +57,14 @@ export function bow(o = {}) {
   }
   // tails: side -1 = screen left
   const ends = {}, tail = (sd) => {
-    const op = sd < 0 ? oL : oR, q = sd < 0 ? 1 - slide : 1 + .25 * slide, L = (.66 + .34 * op) * (1 + .12 * (pull[sd < 0 ? 0 : 1] ?? 0)), sw = sway / k, sp = sd * (.2 - .06 * op - .1 * part), gx = lerp(sd * .03, sd * nw * 1.12, part), gy = lerp(.02, .1, part), dy = sd > 0 ? away : 0;
+    const op = sd < 0 ? oL : oR, q = sd < 0 ? 1 - slide : 1 + .25 * slide, L = (.66 + .34 * op) * (1 + .12 * (pull[sd < 0 ? 0 : 1] ?? 0)), sw = sway / k, sp = sd * (.2 - .06 * op - .1 * part), gx = lerp(sd * .03, sd * nw * 1.12, part), gy = lerp(.02, .1, part), dy = sd > 0 ? away : 0, thin = sm(0, .34, q);
     if (q < .02 || dy > 2.2) { ends[sd < 0 ? "endL" : "endR"] = S([sd * nw, -.2 + dy]); return ""; }
     let c = [[gx, gy], [gx + sp * .42 + sw * .1, gy + L * .3], [gx + sp * .8 + sw * .45, gy + L * .66], [gx + sp * (1.04) + sw, gy + L]], w = [.035, .075, .1, .118].map((v) => v * (1 - .12 * op));
-    if (o3 > 0) { const e = [sd * nw * 1.0, -.27]; c = [e, lp(e, c[0], .55), ...c].map((p) => [p[0] + (sd > 0 ? .1 * away : 0), lerp(-.24, p[1], q) + dy]); w = [.012, .046, .035 + .03 * part, ...w.slice(1)]; }
+    if (o3 > 0) { const e = [sd * nw * 1.0, -.27]; c = [e, lp(e, c[0], .55), ...c].map((p) => [p[0] + (sd > 0 ? .1 * away : 0), lerp(-.24, p[1], q) + dy]); w = [.012, .046, .035 + .03 * part, ...w.slice(1)].map((v) => v * thin); }
     const N = c.length - 1, E1 = c.map((p, i) => [p[0] - w[i], p[1] + (i === N ? (sd < 0 ? .03 : -.035) : -.01 * sd * Math.min(i, 2))]), E2 = c.map((p, i) => [p[0] + w[i], p[1] + (i === N ? (sd < 0 ? -.035 : .03) : .01 * sd * Math.min(i, 2))]), R = piece(Q(E1), Q(E2), 11), at = R.at;
     ends[sd < 0 ? "endL" : "endR"] = at(1, .5);
     const shade = curve([at(0, sd < 0 ? 1 : 0), at(.35, sd < 0 ? .52 : .48), at(.7, sd < 0 ? .72 : .28), at(1.0, sd < 0 ? .8 : .2), at(1, sd < 0 ? 1.1 : -.1), at(.5, sd < 0 ? 1.1 : -.1)], true);
-    let fr = ""; for (let i = 0; i <= 12; i++) { const a = at(1, i / 12), b = at(.96, i / 12), l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; fr += `M${f1(a[0])} ${f1(a[1])}L${f1(a[0] + (a[0] - b[0]) / l * k * (.028 + .01 * rnd(i, sd)))} ${f1(a[1] + (a[1] - b[1]) / l * k * (.028 + .01 * rnd(i, sd)))}`; }
+    let fr = ""; for (let i = 0; i <= 12; i++) { const a = at(1, i / 12), b = at(.96, i / 12), l = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1; fr += `M${f1(a[0])} ${f1(a[1])}L${f1(a[0] + (a[0] - b[0]) / l * k * thin * (.028 + .01 * rnd(i, sd)))} ${f1(a[1] + (a[1] - b[1]) / l * k * thin * (.028 + .01 * rnd(i, sd)))}`; }
     const crease = [[0, .3, .5, .42], [0, .6, .38, .62], [.02, .75, .62, .8], [.05, .2, .3, .14]].slice(0, 2 + Math.round(T * 2)).map(([a, b, c2, d]) => fill(fold(at, a, b, c2, d, k * .012, .03), C.s) + line(curve([at(a, b), at((a + c2) / 2, (b + d) / 2 + .03), at(c2, d)]), lw * .42, C.d)).join("");
     return line(fr, k * .013, INK) + line(fr, k * .006, C.b) + shape(R.d, { col: C.b, w: lw, seed: 11 + sd, rims, inner: fill(shade, C.s, .85) + pattern(at, [[.3, sd < 0 ? .36 : .62, .7], [.55, sd < 0 ? .34 : .66, 1.25, .8], [.83, sd < 0 ? .62 : .4, .85], [.92, sd < 0 ? .2 : .8, .7]], C, k * .031) + crease + seam(at, C, k * .006, .06) + line(curve([at(.955, .03), at(.955, .5), at(.955, .97)]), k * .006, C.l, .8) + (earth ? stain(at, [[.8, .3, 1], [.45, .7, .6]], k * .035 * earth) : "") });
   };

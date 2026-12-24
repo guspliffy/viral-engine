@@ -4,7 +4,7 @@
 //   const g = GR.grip({ x, y, k (the HEAD: centre px, px per head height, e.g. ...GP.HEAD), who: "husband" | "shirt" (his shirt sleeves) | "mother" (green) | "night" (mother in the nightgown) | "prisoner", from: "above" | "below",
 //        hold: 1 | [L, R]  (1 = touches the head, 0 = let go: open, a hand's width away, still near), shake 0..1 + t (s): the hands tremble, slip: [f0, f1, f2] or { L: [...], R: [...] } 0..1 per finger (f0 = the one next to the thumb; it lifts off and slides),
 //        tilt (deg, the hands turn with the head: same sign as Clara's tilt, + = crown to SCREEN LEFT), go: { L: { at: [x, y], u 0..1, ang, pose }, R: ... } (u 1 = that hand is somewhere else: the guest's hand, the bow), roots: { L: [x, y], R: [x, y] } (his shoulders, px), lights, only: "L" | "R" })
-//     -> { back, front, svg, at: { L, R (the palms), wristL, wristR } }    ORDER: g.back, the head (and its hair), g.front.   "above": the sleeves lie in back, the hands in front.  "below": all in front (he is nearer than she is), back = "".
+//     -> { back, front, svg, at: { L, R (the palms), wristL, wristR } }    ORDER: g.back, the head (and its hair), g.front.   "above": the sleeves lie in back, the hands in front (front re-uses what back draws: always put both in the frame).  "below": all in front (he is nearer than she is), back = "".
 //     Shot 1: from "above", hold [1, 0] ... Shot 33: from "below", shake 1, slip rises finger by finger, then hold -> 0. Both at GP.HEAD: same places, same size, same shape.
 //   GR.hand({ at: [x, y] (WRIST), ang (deg the fingers point: 0 right, 90 down, -90 up), k (px wrist to tip), pose, flip (-1 | 1: which side the thumb is; ang -90 + flip 1 = thumb at SCREEN RIGHT), slip, col: GR.skinOf("dead"), fore: [x, y] (the bare forearm comes from here: ONE silhouette with the hand), foreW, lights, owner, headH })
 //     -> { svg, at: { tip, palm, thumb } }   pose = "flat" | "hold" (round a head) | "open" | "hang" | "fist" | "two" (two fingers out) | "pinch" | [poseA, poseB, 0..1] (between two: always blend, never switch)
@@ -13,7 +13,7 @@
 //   GR.skinOf("dead" | "husband" | "mother")   GR.sleeveOf(who)
 // Logs every arm and hand for armcheck / handcheck (owner = who + ".L" / ".R").
 // ===================================================================
-import { M, INK, lerp, clamp, sm, mix, form, D2R, add, lp, curve, fill, line, clip, rim, shape, union, taper, taperPts, spl, f1, rnd, LW, poly, wid, wrap, turnOne } from "./folklore/cast/clara-ink.mjs";
+import { M, INK, lerp, clamp, sm, mix, form, D2R, add, lp, curve, fill, line, clip, rim, shape, union, taper, taperPts, spl, f1, rnd, LW, poly, wid, wrap, turnOne, twice } from "./folklore/cast/clara-ink.mjs";
 import { logArm, logHand } from "./limbs.mjs";
 // len[3], spread, bend (curve of the lobes to the thumb side), thumb [x, y, angle, length], w
 const POSE = {
@@ -94,7 +94,7 @@ export function grip(o = {}) {
     const H = hand({ at: w, ang: an, k: kh, pose, flip: (up > 0 ? -sd : sd), slip: sl, col: sk, fore: lp(el, w, .62), foreW: k * .1, lw: lw * 1.05, lights: o.lights, owner, headH: k, log: { touch: { id: o.touch ?? "clara", at: [x, y] } } });
     const A = arm({ root, elbow: el, wrist: w, w: [k * .24, k * .2, k * .145], end: .8, sleeve: C, cuff: C.cuff, lw, seed: 3 + i, shade: sd * up, lights: o.lights, owner, headH: k, log: { edge: !o.roots } });
     void cufP; at[S] = H.at.palm; at["wrist" + S] = w; at["tip" + S] = H.at.tip;
-    if (up > 0) out.front += H.svg + A; else { out.back += H.svg + A; out.front += H.svg + clip(poly([[w[0] - k * .5, w[1] - k * .42], [w[0] + k * .5, w[1] - k * .42], [w[0] + k * .5, w[1] + k], [w[0] - k * .5, w[1] + k]]), A); }
+    if (up > 0) out.front += H.svg + A; else { const [h1, h2] = twice(H.svg), [a1, a2] = twice(A); out.back += h1 + a1; out.front += h2 + clip(poly([[w[0] - k * .5, w[1] - k * .42], [w[0] + k * .5, w[1] - k * .42], [w[0] + k * .5, w[1] + k], [w[0] - k * .5, w[1] + k]]), a2); }
   }
   return { ...out, svg: out.back + out.front, at };
 }
