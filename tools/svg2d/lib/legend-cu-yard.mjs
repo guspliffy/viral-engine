@@ -1,4 +1,25 @@
-// USAGE-PLACEHOLDER
+// The footprints (Curupira): THE HOUSE AND ITS YARD from outside, four views, one plan (CP.YARD through CP.CAMS), evening, rain, morning. R2 (Opus 5.6), 24 Dec 2026. Look = design/ref/key-i7-v1. Inside: legend-cu-room.mjs.
+// ============================== USAGE ==============================
+//   import { yard } from "./legend-cu-yard.mjs";   per frame: CU.resetIds(); CU.mood("morn") FIRST; const R = yard("YARDTOP", { t });
+//   draw order: R.back -> R.ground -> prints (trail .svg) -> smoke of the prints, people, creature -> R.front -> R.light -> CU.grade() CU.vignette() CU.grain(). A push = one <g transform="${CP.push(...)}"> round all. Sets draw 120 px past every edge.
+//   PRINTS  trail("it", CP.TRAILS.it23, { cam: R.cam, t }).  R.cam = the camera of the view (= CP.cam(CP.CAMS[view])); FENCE has its own.  In YARDTOP and TREES give len: .34 (nina) and .84 (it): they read better on a phone.
+//   VIEWS   YARDTOP (19B, 23)  from high over the door: step and open blue door at the bottom, bean puddle, sky in the wet mud, the way into the trees at the top. Nothing else lies between door and forest.
+//           YARD (6A, 17)      from the edge of the trees to the house: blue door in the middle, Nina's window LEFT of it, black forest behind the roof. The house stands in R.ground, so prints under the window go on top.
+//           TREES (19A, 24)    from the yard to the ONE way in: arch inside arch, each darker. Fence left and right of it.
+//           FENCE (8)          evening: house far, his path to the forest at the lower left, the first big tree over the fence. Hunter, heap, Nina after R.back; R.front = the near fence (she stands behind it, rail y 1300) and the crown over her.
+//   o (all optional; defaults follow the MOOD, also in the middle of a blend)
+//     t seconds     rain 0..1 (default in "rain": YARD .3 = first big drops, else .7; rings on the puddle, splashes, far drops in R.front, near ones in R.light)
+//     wet 0..1      how much water stands on the mud with the sky in it (default eve .25, rain .8, morn 1)
+//     door 0..1     0 shut .. 1 wide open; it swings OUT, hinge on the side away from the window (default eve 1, rain 0, morn 1 in YARDTOP)
+//     win 0..1      candle light in the window + pale patch on the mud under it (default eve .55, rain 1, morn 0)
+//     smooth 0..1   19B: 0 = churned mud with old prints (his sandals, Nina's feet, the long ones from the window, no longer burning) -> 1 (default) smooth as fresh paper. Prints go one after the other. its: false = without the long ones (when the shot draws them itself with wash).
+//     smoke 0..1    FENCE: leaf tips over Nina curl, get an ember edge and smoke, one twig after the other
+//     hens, wash    true | false: YARD, three hens and the washing line with her yellow dress (default: on in "eve")
+//   MOODS  6A, 8: "eve".  17, 19: "rain".  23, 24: "morn".
+//   returns { back, ground, front, light, at, cam }; at (screen px): door doorFoot window eave ridge puddle (YARD, FENCE) | door step puddle mouth edgeY (YARDTOP) | mouth (middle of the way in) edgeY puddle fenceL fenceR (TREES) | rail heap path smoke [[x, y] ..] (FENCE)
+//   Kit (the room uses it): P C O oval quad seg fill line form pen clip g grad face planks lf garden (plants: fern palm banana crown bough tuft) trunk wt prec.
+//   Evening: clay, straw, wood and mud are pulled toward dusty rose inside yard(), so nothing at home is orange.
+//   Size of the set: 130-165 KB; YARDTOP / TREES with smooth 0 ~360 KB (the old prints), falling as they go. Pure function of (view, o, mood). Look: node storyboards/series/legend/curupira/proof/house.mjs [top | yard | room]
 import * as CU from "./legend-cu-look.mjs";
 import * as CP from "./legend-cu-plan.mjs";
 import { trail, smokeOf } from "./legend-cu-prints.mjs";
@@ -82,13 +103,13 @@ const dusty = (fn) => { const e = wt("eve"); if (e < .01) return fn(); const old
 // the mud. o { y0 (its far edge on the screen), wet, smooth, seed, lakes: [[X, Y, rx, ry, seed, trees] ..], banks: [[[X, Y] ..] ..] (a raised lip of mud: ink line on its crest, dark side below), n (dabs) }
 function mud(c, o) { const M = mudM(), s = o.seed ?? 1, y0 = o.y0, sr = 1 - .55 * sm(o.smooth), wet = clamp(o.wet), [dd, u] = grad("l", [0, y0, 0, 1920], [[0, mix(M.mud, M.mudD, .5)], [.12, M.mud], [.6, mix(M.mud, M.mudD, .14)], [1, mix(M.mud, M.mudD, .55)]]); let out = dd + fill(quad(-140, y0 - 6, 1220, 2060), u);
   const at = (i, a = 0) => inv(c, lerp(-60, 1140, hash(s + i * 3.1 + a)), lerp(y0 + 14, 1900, hash(s + i * 5.3 + a) ** .8));
-  let a = "", b = ""; for (let i = 0; i < 9; i++) { const [X, Y] = at(i), k = .8 + .1 * Math.hypot(X - c.C[0], Y - c.C[1]), z = C(gblob(c, X, Y, 1.25 * k, .3 * k, s + i * 11, 22, .3, .16), true, .45); if (i % 3 === 0) a += z; else b += z; }
+  let a = "", b = ""; for (let i = 0; i < 16; i++) { const [X, Y] = at(i), k = .8 + .1 * Math.hypot(X - c.C[0], Y - c.C[1]), z = C(gblob(c, X, Y, (i < 9 ? 1.25 : .7) * k, (i < 9 ? .3 : .11) * k, s + i * 11, 22, .3, .16), true, .45); if (i % 3 === 0) a += z; else b += z; }
   out += fill(b, mix(M.mud, M.mudD, .55), .55) + fill(a, mix(M.mud, M.mudL, .6), .5);
   // banks
   for (const [i, [X, Y, rx, ry, k]] of (o.banks ?? []).entries()) { const p = ragged(X, Y, rx, ry, s + i * 13, 34, .22, .035), top = L3(c, p), sh = L3(c, p.map(([x, y]) => [x + .03, y + (c.yaw ? .1 : -.1) * (.6 + hash(x * 7)), 0])); out += fill(C(sh, true, .4), M.mudD, .5) + fill(C(top, true, .4), mix(M.mud, M.mudD, .34 + (k ?? 0))); let a = [], q = ""; for (let j = 0; j < 34; j++) { if (hash(s + i * 5 + Math.floor(j / 6)) < .72) a.push(sh[j]); else { if (a.length > 2) q += O(a, .4); a = []; } } if (a.length > 2) q += O(a, .4); if (q) out += pen(q, 3, s + i, .7 * sr + .15); out += line(O(top.slice(3, 12).map(([x, y]) => [x, y + 7]), .4), M.mudL, 3, .5); }
   if (wet > .02) for (const [X, Y, rx, ry, sd, tr] of o.lakes ?? []) { const k = lerp(.45, 1, wet), p = gblob(c, X, Y, rx * k, ry * k, sd, 44, .3, .1); let sat = ""; for (let i = 0; i < 9; i++) { const an = hash(sd + i) * TAU, q = 1.12 + .3 * hash(sd + i * 3); sat += C(gblob(c, X + Math.cos(an) * rx * k * q, Y + Math.sin(an) * ry * k * q, rx * (.04 + .07 * hash(sd + i * 5)), ry * (.05 + .06 * hash(sd + i * 7)), sd + i, 9, .3, .1)); } const d = C(p, true, .42), rim = C(gblob(c, X, Y - (c.yaw ? -.02 : .03), rx * k * 1.05, ry * k * 1.09, sd, 44, .3, .1), true, .42); out += `<g${op(clamp(wet * 1.5))}>` + fill(rim, M.mudD, .35) + mirror(c, d + sat, bbox(p), { s: sd, trees: tr ?? 0 }) + `</g>`; }
   // strokes of the brush: long thin light and dark marks that lie on the ground
-  let d1 = "", d2 = "", d3 = ""; for (let i = 0; i < (o.n ?? 110); i++) { const [X, Y] = at(i, 40), D = Math.hypot(X - c.C[0], Y - c.C[1]), l = (.1 + .3 * hash(s + i)) * (.6 + D * .07), z = O(L3(c, [[X - l, Y], [X - l * .2, Y + jit(s + i * 3, .04)], [X + l, Y + jit(s + i * 7, .05)]])); if (i % 3 === 0) d1 += z; else if (i % 3 === 1) d2 += z; else d3 += z; }
+  let d1 = "", d2 = "", d3 = ""; for (let i = 0; i < (o.n ?? 110) * 1.4; i++) { const [X, Y] = at(i, 40), D = Math.hypot(X - c.C[0], Y - c.C[1]), l = (.1 + .3 * hash(s + i)) * (.6 + D * .07), z = O(L3(c, [[X - l, Y], [X - l * .2, Y + jit(s + i * 3, .04)], [X + l, Y + jit(s + i * 7, .05)]])); if (i % 3 === 0) d1 += z; else if (i % 3 === 1) d2 += z; else d3 += z; }
   out += line(d1, M.mudL, 4.2, .7 * sr) + line(d2, M.mudD, 4.4, .7 * sr) + line(d3, mix(M.mudL, M.mudW, .35 * wet), 2.6, .5 * sr);
   let pb = "", ps = "", pl = ""; for (let i = 0; i < 11; i++) { const [X, Y] = at(i, 90), r = .022 + .034 * hash(s + i * 13), q = c.project([X, Y, 0]), R = r * q.s; if (o.free?.(X, Y)) continue; pb += oval(q.x, q.y, R, R * .62); ps += oval(q.x + R * .2, q.y + R * .3, R * .95, R * .5); pl += O([[q.x - R * .5, q.y - R * .22], [q.x, q.y - R * .4], [q.x + R * .35, q.y - R * .28]]); }
   out += fill(ps, M.mudD, .8) + form(pb, mix(M.mud, M.step, .35), 2.6, "", s) + line(pl, M.mudL, 2.4, .8);
@@ -237,7 +258,7 @@ const VIEW = {
 // the churned yard before the rain is done with it: his sandals, her feet, and the long ones that came from the window
 function old(c, o) { const k = sm(o.smooth), a = (s) => (d, i) => clamp(k * 1.7 - .7 * hash(i * 7.1 + s)); const z = (s) => CU.compact(s, { dec: 0, id: CU.uid('z') }), A = trail("sandal", [[.1, 1.3], [-.3, 2.6], [-1.6, 3.6], [-3, 4.6], [-4.6, 7]], { cam: c, wash: a(1), seed: 5 }), B = trail("nina", [[-.4, 1.4], [-1.2, 2.2], [-2.8, 2.6], [-3.6, 4], [-2.6, 6.8], [-1.6, 9]], { cam: c, wash: a(4), seed: 8, step: .5 }), D = o.its === false ? { svg: "" } : trail("it", CP.TRAILS.toWindow, { cam: c, wash: a(9), glow: .25 * (1 - k), t: o.t }); return z(A.svg + B.svg + D.svg); }
 export function yard(view = "YARDTOP", o0 = {}) { const f = VIEW[view]; if (!f) throw new Error(`curupira yard: no view "${view}" (have ${Object.keys(VIEW).join(", ")})`);
-  const ev = wt("eve"), ra = wt("rain"), mo = wt("morn"), ov = Object.fromEntries(Object.entries(o0).filter(([, v]) => v !== undefined)), o = { t: 0, rain: view === "YARD" ? .3 * ra : .7 * ra, wet: clamp(.25 + .55 * ra + .75 * mo), door: view === "YARDTOP" ? mo : ev, win: clamp(.55 * ev + ra + .0 * mo), smooth: 1, smoke: 0, hens: ev > .5, wash: ev > .5, ...ov }, p0 = prec(1), r = dusty(() => f(o));
+  const ev = wt("eve"), ra = wt("rain"), mo = wt("morn"), ov = Object.fromEntries(Object.entries(o0).filter(([, v]) => v !== undefined)), o = { t: 0, rain: view === "YARD" ? .3 * ra : .7 * ra, wet: clamp(.25 + .55 * ra + .75 * mo), door: view === "YARDTOP" ? mo : ev, win: clamp(.55 * ev + ra), smooth: 1, smoke: 0, hens: ev > .5, wash: ev > .5, ...ov }, p0 = prec(1), r = dusty(() => f(o));
   const sc = { dark: M.dark, light: E.rainL }; let rb = "", rf = "", sp = ""; if (o.rain > .01) { rb = rainFx(o.t, { power: o.rain, wind: .12, scene: sc, layer: "back", seed: 3 }); rf = rainFx(o.t, { power: o.rain, wind: .12, scene: sc, layer: "front", seed: 3 }); sp = splashes(o.t, { ground: [Math.max(r.at.edgeY ?? 1130, 500) + 60, 1900], power: o.rain, scene: sc, seed: 5 }); }
   prec(p0); return { back: r.G.defs() + r.back, ground: r.ground + sp, front: r.front + rb, light: r.light + rf, at: r.at, cam: r.c }; }
 export const VIEW_NAMES = () => Object.keys(VIEW);
