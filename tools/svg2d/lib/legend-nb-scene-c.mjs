@@ -15,6 +15,7 @@ import * as NG from "./folklore/cast/nb-ghost.mjs";
 import * as SK from "./folklore/cast/nb-skin.mjs";
 import { shiroHead } from "./folklore/cast/nb-heads.mjs";
 import { marks } from "./legend-nb-scene-b.mjs";
+import { logArm, logHand } from "./limbs.mjs";
 import { act, shadowOf } from "./folklore/base/people/noppera.mjs";
 const { M, E, clamp, lerp, mix } = NB, V = NP.VIEWS;
 const ss = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, seg = (a, b, t) => ss((t - a) / (b - a)), out3 = (u) => 1 - (1 - clamp(u)) ** 3, bump = (a, b, t) => Math.sin(clamp((t - a) / (b - a)) * Math.PI);
@@ -62,10 +63,19 @@ function husbandOf(view, s) {
   const g = NG.ghost("husband", { head: hd, k: v.k, view, t: s.t, crooked: s.crooked ?? 0.7, hands: s.hands, noFace: !!w, neck: s.neck ?? (view === "OVERUS" ? undefined : "man"), size: s.size, under: s.under });
   return { ...g, h, wipe: w };
 }
-function couple(s) {
-  const S = house("COUPLE", s.t, { wind: 0.4, tub: null }), H = husbandOf("COUPLE", { t: s.t, rim: rimWarm(1, 0.6), ...s.husband }), w = act("wife", "COUPLE", s.t, { rim: rimWarm(1, 0.7), ...s.wife }), m = act("guard", "COUPLE", s.t, { rim: rimWarm(1), ...s.guard });
+// her right arm (COUPLE): from her own shoulder S in the long indigo sleeve to the wrist W, over his shoulder; the bag of the sleeve hangs behind him. The hand is a white one of the two, laid flat, lobes toward us
+function wifeArm(S, W, k, t, ang) {
+  const l = Math.hypot(W[0] - S[0], W[1] - S[1]) || 1, f = [(W[0] - S[0]) / l, (W[1] - S[1]) / l], n = [-f[1], f[0]], A = (u, v, d = 0) => [S[0] + f[0] * u * l + n[0] * (v + 0.05 * Math.sin(u * Math.PI)) * k + 0.012 * k * Math.sin(t * 2 + u * 3) * d, S[1] + f[1] * u * l + n[1] * v * k + d * k];
+  const L = [A(-0.12, 0.2), A(0.1, 0.275), A(0.4, 0.275), A(0.75, 0.3), A(0.97, 0.33)], R = [A(0.97, -0.26), A(0.7, -0.25), A(0.4, -0.24), A(0.12, -0.235), A(-0.12, -0.16)], bag = [A(0.55, 0.2), A(0.62, 0.4, 0.25), A(0.8, 0.42, 0.6), A(1.0, 0.3, 0.66), A(1.0, -0.2, 0.62), A(0.97, -0.24)], c = mix(M.kim, M.kimL, 0.22), D = NB.smoothPath([...L, ...R], true, 0.5), lw = Math.max(3.6, 0.0175 * k), B = NB.smoothPath(bag, true, 0.6), top = NB.smoothPath([A(-0.4, 0.02), A(-0.2, 0.2), A(0.1, 0.2), A(0.1, -0.2), A(-0.2, -0.16)], true, 0.5);
+  let w = ""; for (const [u, v] of [[0.2, -0.05], [0.46, 0.1], [0.72, -0.08]]) { const [x, y] = A(u, v), z = 0.11 * k; for (const q of [1, 0.64, 0.3]) w += NB.taper([0, 0.25, 0.5, 0.75, 1].map((e) => [x - z * q * Math.cos(e * Math.PI), y - z * 0.75 * q * Math.sin(e * Math.PI)]), 2, 2, 0.017 * k, u * 9); }
+  const size = 0.92 * k, r = ang * Math.PI / 180, H = NG.whiteHand({ x: W[0] + Math.sin(r) * 0.3 * size, y: W[1] - Math.cos(r) * 0.3 * size, size, ang, side: -1, pose: "shoulder", rim: false, t });
+  logArm({ owner: "wife.R", shoulder: S, elbow: null, wrist: W, k: 1, headH: k, headW: 0.8 * k, handLen: 0.5 * k, sleeveW: 0.55 * k, cuff: W, glove: W, side: true, fore: 0.9 }); logHand({ owner: "wife.R", wrist: W, tip: H.tip, grip: H.grip, pose: "rest", k: 1, headH: k, big: true });
+  return { sleeve: CL.fil(B, mix(c, M.kimD, 0.55)) + CL.line(B, lw, 3) + CL.fil(D, c) + CL.clipTo(D, CL.fil(NB.smoothPath([A(-0.2, -0.1), A(0.3, -0.12), A(0.8, -0.1), A(1.1, -0.12), A(1.1, -0.5), A(-0.2, -0.5)], true, 0.5), M.kimD, 0.55) + CL.fil(w, M.kimP, 0.9) + CL.brush([A(0.9, 0.1), A(0.68, 0.16), A(0.5, 0.08)], 3, 0.05 * k, M.kimD, 0.9, 0.05 * k)) + CL.brush(L, lw, lw, E.ink, 1) + CL.brush(R, lw, lw, E.ink, 1) + ((d) => CL.fil(d, mix(M.kimD, E.ink, 0.35)) + CL.line(d, lw, 3))(NB.smoothPath([A(0.975, 0.33), A(0.93, 0.05), A(0.965, -0.26), A(1.05, -0.12), A(1.07, 0.1)], true, 0.7)), hand: H.svg };
+}
+function couple(s) {   // s.lay: (her at) -> { W, ang, over } or undefined: her arm is on its way to his shoulder / lies on it
+  const S = house("COUPLE", s.t, { wind: 0.4, tub: null }), H = husbandOf("COUPLE", { t: s.t, rim: rimWarm(1, 0.6), ...s.husband }), w = act("wife", "COUPLE", s.t, { rim: rimWarm(1, 0.7), ...(s.lay ? { hideArm: "R" } : {}), ...s.wife }), m = act("guard", "COUPLE", s.t, { rim: rimWarm(1), ...s.guard }), y = s.lay?.(w.at), a = y ? wifeArm(w.at.shoulders.R, y.W, w.at.k, s.t, y.ang) : null;
   const c = TH.chime({ x: S.at.chimeHook[0], y: S.at.chimeHook[1], r: 24, t: s.t, lit: 0.8, ...TH.ringing(s.t, [], 0.4) });   // his hand comes up from behind the watchman's shoulder (s.behind), then lies on it
-  return cam(s.cam, S.back + H.back + H.front + w.back + S.mid + c.svg + (s.behind ? H.hand : "") + m.back + m.front + (s.behind ? "" : H.hand) + w.front + S.front + S.light);
+  return cam(s.cam, S.back + H.back + H.front + w.back + w.front + S.mid + (a ? a.sleeve + (y.over ? "" : a.hand) : "") + c.svg + (s.behind ? H.hand : "") + m.back + m.front + (s.behind ? "" : H.hand) + (a && y.over ? a.hand : "") + S.front + S.light);
 }
 function last(s) {
   const S = house("LAST", s.t, { wind: 0.3 }), H = husbandOf("LAST", { t: s.t, rim: rimWarm(1, 0.6), ...s.husband }), w = act("wife", "LAST", s.t, { rim: rimWarm(1, 0.7), ...s.wife }), m = act("guard", "LAST", s.t, { rim: rimWarm(1), ...s.guard }), c = TH.chime({ ...V.LAST.chime, t: s.t, lit: 0.8, ...TH.ringing(s.t, s.hits ?? [], 0.35) });
@@ -138,7 +148,9 @@ const D = {
   "30b"(t, x) { return clothlane({ t: t - x.t0, cam: { z: 1.02 + 0.06 * x.u, at: [560, 900] }, guard: { x: lerp(500, 548, x.u), y: lerp(880, 905, x.u), k: lerp(235, 150, out3(x.u * 0.8) / out3(0.8)) } }); },
   31(t, x) {
     const L = t - x.t0, c = x.cues, r = (k) => k - x.t0, h0 = c.hands31[0], u = seg(h0 - 0.3, h0 + 0.12, t), sm = seg(x.t0 + 0.25, x.t0 + 0.7, t), lo = seg(c.lookOther, c.lookOther + 0.2, t) * (1 - seg(c.lookOther + 0.55, c.lookOther + 0.8, t)), to = [402, 1374 + 5 * Math.sin(L * 6.5)], G = [lerp(452, to[0], ss(u * 1.6)), lerp(1470, to[1], u) - 190 * Math.sin(u * Math.PI)];
-    return couple({ t: L, behind: u < 0.4, cam: { z: 1.14 + 0.05 * x.u, at: [600, 1000] }, guard: { talk: x.talk("L29", t) }, husband: { expr: { from: "calm", to: { name: "kind", mc: 0.8 }, u: sm }, at: { yaw: 4 + 17 * lo }, look: [lerp(0.05, 0.9, lo), lerp(0.55, 0, lo)], hands: u > 0.01 ? [{ to: G, pose: "shoulder", ang: lerp(70, 128, u), side: -1, size: 190, arm: "L" }] : [] }, wife: { expr: { from: "soft", to: "smile", u: sm }, T: { lay: r(c.hands31[1]) }, yaw: -14 - 34 * lo, look: [lerp(-0.4, -0.9, lo), lerp(0.5, -0.1, lo)], blink: 0 } }); },
+    const l1 = r(c.hands31[1]), up = seg(l1 - 0.42, l1 - 0.13, t - x.t0), dw = clamp((L - l1 + 0.13) / 0.13) ** 1.6, br = 3 * Math.sin(L * 6.5) * dw;   // her arm: up from her side behind him, over the edge, down on the cloth at the cue
+    const lay = L < l1 - 0.42 ? undefined : (at) => ({ W: [lerp(lerp(at.wrists.R[0], 752, up), 762, dw), lerp(lerp(at.wrists.R[1], 1200, up), 1352 + br, dw)], ang: lerp(lerp(184, 176, up), 202, dw), over: up > 0.97 });
+    return couple({ t: L, lay, behind: u < 0.4, cam: { z: 1.14 + 0.05 * x.u, at: [600, 1000] }, guard: { talk: x.talk("L29", t) }, husband: { expr: { from: "calm", to: { name: "kind", mc: 0.8 }, u: sm }, at: { yaw: 4 + 17 * lo }, look: [lerp(0.05, 0.9, lo), lerp(0.55, 0, lo)], hands: u > 0.01 ? [{ to: G, pose: "shoulder", ang: lerp(70, 128, u), side: -1, size: 190, arm: "L" }] : [] }, wife: { expr: { from: "soft", to: "smile", u: sm }, T: { lay: 99 }, yaw: -14 - 34 * lo, look: [lerp(-0.4, -0.9, lo), lerp(0.5, -0.1, lo)], blink: 0 } }); },
   32(t, x) {
     const c = x.cues, L = t - x.t0, up = seg(c.lastWipe - 0.76, c.lastWipe - 0.08, t), b = clamp((t - c.lastWipe) / (c.black - c.lastWipe)), v = V.LAST.heads.husband, e = ss(b * 1.15) * 0.8 + 0.2 * b, hx = v.x - 122 - 6 * e, y0 = v.y - 66, y1 = y0 + 202 * e;   // his left hand on his own forehead: it slides down and leaves the smear behind it, the other eye goes on looking
     return last({ t: L, cam: { z: 1.03 + 0.07 * x.u, at: [560, 860] }, hits: [[c.chime32 - x.t0, 1]], guard: { T: { breath: c.breathIn - x.t0 }, ...(t > c.lastWipe - 0.4 ? { blink: 0 } : {}) }, wife: { blink: 0, expr: { from: "tooCalm", to: "smile", u: seg(c.breathIn, c.breathIn + 0.4, t) } }, husband: { talk: x.talk("L30", t), expr: { name: "kind", mc: 0.55 }, look: [-0.75, 0.35], brow: b, hands: up > 0.01 ? [{ to: [lerp(230, hx, ss(up * 1.7)), lerp(1620, y1, up)], pose: "wipe", ang: lerp(10, 48 + 12 * e, up), side: -1, size: 300, arm: "L", touch: { id: "husband" } }] : [] } }); },
