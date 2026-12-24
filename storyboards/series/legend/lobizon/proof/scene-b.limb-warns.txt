@@ -1,33 +1,33 @@
-# SB, 24 Dec 2026. PROPOSED only (the director writes the "intended" lines after the look). Take the "# " away to accept.
-# intended S13a ARM_RATIO nico.L sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S13a ARM_RATIO bruno.R sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S13b ARM_POP bruno.R one quick reach, eased over 0.4 s or more
-# intended S13b ARM_RATIO bruno.R sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S14a ARM_RATIO nico.L sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S14a ARM_RATIO nico.R sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S14a ARM_RATIO bruno.L sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S14a ARM_RATIO bruno.R sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S15c ARM_RATIO nico.L sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S15c ARM_RATIO nico.R sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S16 ARM_RATIO nico.L sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S16 ARM_RATIO nico.R sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S17 ARM_RATIO nico.L sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S17 ARM_RATIO nico.R sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S17 ARM_RATIO bruno.L sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S17 ARM_RATIO bruno.R sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S18 ARM_RATIO nico.L sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S18 ARM_RATIO nico.R sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S18 ARM_RATIO bruno.L sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S18 ARM_RATIO bruno.R sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S18 ARM_POP bruno.L one quick reach, eased over 0.4 s or more
-# intended S19 ARM_RATIO nico.L sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S19 ARM_RATIO nico.R sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S19 ARM_RATIO bruno.L sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S19 ARM_RATIO bruno.R sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S20a ARM_RATIO nico.L sitting, sunk or reaching toward us: the arm is foreshortened
-# intended S13a HAND_POP nico.R one quick reach or the jump up from the straw
-# intended S14b HAND_EDGE nico.L first frames: Nico's hand waits at the edge, then comes in with its sleeve
-# intended S17 WRIST_BEND nico.L hand on the knee or on the way to the shoulder, seen end-on
-# intended S17 HAND_POP bruno.R one quick reach or the jump up from the straw
-# intended S17 WRIST_BEND bruno.R hand on the knee or on the way to the shoulder, seen end-on
-# intended S18 HAND_POP bruno.L one quick reach or the jump up from the straw
+# SB, 24 Dec 2026. Looked at by the director in the frame check (4 fps + enlarged), all accepted.
+intended S13a ARM_RATIO nico.L sitting, sunk or reaching toward us: the arm is foreshortened
+intended S13a ARM_RATIO bruno.R sitting, sunk or reaching toward us: the arm is foreshortened
+intended S13b ARM_POP bruno.R one quick reach, eased over 0.4 s or more
+intended S13b ARM_RATIO bruno.R sitting, sunk or reaching toward us: the arm is foreshortened
+intended S14a ARM_RATIO nico.L sitting, sunk or reaching toward us: the arm is foreshortened
+intended S14a ARM_RATIO nico.R sitting, sunk or reaching toward us: the arm is foreshortened
+intended S14a ARM_RATIO bruno.L sitting, sunk or reaching toward us: the arm is foreshortened
+intended S14a ARM_RATIO bruno.R sitting, sunk or reaching toward us: the arm is foreshortened
+intended S15c ARM_RATIO nico.L sitting, sunk or reaching toward us: the arm is foreshortened
+intended S15c ARM_RATIO nico.R sitting, sunk or reaching toward us: the arm is foreshortened
+intended S16 ARM_RATIO nico.L sitting, sunk or reaching toward us: the arm is foreshortened
+intended S16 ARM_RATIO nico.R sitting, sunk or reaching toward us: the arm is foreshortened
+intended S17 ARM_RATIO nico.L sitting, sunk or reaching toward us: the arm is foreshortened
+intended S17 ARM_RATIO nico.R sitting, sunk or reaching toward us: the arm is foreshortened
+intended S17 ARM_RATIO bruno.L sitting, sunk or reaching toward us: the arm is foreshortened
+intended S17 ARM_RATIO bruno.R sitting, sunk or reaching toward us: the arm is foreshortened
+intended S18 ARM_RATIO nico.L sitting, sunk or reaching toward us: the arm is foreshortened
+intended S18 ARM_RATIO nico.R sitting, sunk or reaching toward us: the arm is foreshortened
+intended S18 ARM_RATIO bruno.L sitting, sunk or reaching toward us: the arm is foreshortened
+intended S18 ARM_RATIO bruno.R sitting, sunk or reaching toward us: the arm is foreshortened
+intended S18 ARM_POP bruno.L one quick reach, eased over 0.4 s or more
+intended S19 ARM_RATIO nico.L sitting, sunk or reaching toward us: the arm is foreshortened
+intended S19 ARM_RATIO nico.R sitting, sunk or reaching toward us: the arm is foreshortened
+intended S19 ARM_RATIO bruno.L sitting, sunk or reaching toward us: the arm is foreshortened
+intended S19 ARM_RATIO bruno.R sitting, sunk or reaching toward us: the arm is foreshortened
+intended S20a ARM_RATIO nico.L sitting, sunk or reaching toward us: the arm is foreshortened
+intended S13a HAND_POP nico.R one quick reach or the jump up from the straw
+intended S14b HAND_EDGE nico.L first frames: Nico's hand waits at the edge, then comes in with its sleeve
+intended S17 WRIST_BEND nico.L hand on the knee or on the way to the shoulder, seen end-on
+intended S17 HAND_POP bruno.R one quick reach or the jump up from the straw
+intended S17 WRIST_BEND bruno.R hand on the knee or on the way to the shoulder, seen end-on
+intended S18 HAND_POP bruno.L one quick reach or the jump up from the straw

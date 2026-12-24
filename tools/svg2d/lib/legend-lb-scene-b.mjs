@@ -72,7 +72,7 @@ function moonF(s) {
 // ================================================================ 20a
 function slit(s) {
   const S = barn("SLIT", s.t, { lamp: 0.45 + 0.03 * flick(s.t) });
-  return cam(s.cam, S.back + S.mid + BO.who("bruno", null, s.tp, "SLIT", { rim: moonR, ...s.B }).svg + BO.who("nico", null, s.tp, "SLIT", { rim: moonR, ...s.N }).svg + S.front + S.light);
+  return cam(s.cam, S.back + S.mid + S.light + BO.who("bruno", null, s.tp, "SLIT", { rim: moonR, ...s.B }).svg + BO.who("nico", null, s.tp, "SLIT", { rim: moonR, ...s.N }).svg + S.front + barn("SLIT", s.t, { lamp: 0.45, stripes: 0.3 }).light)   /* full beams BEHIND the boys, a breath of them on the boys: in full they made the beret look like glass */;
 }
 // ================================================================ 20b: the boards are near (they open faster), the house is far
 function peek(s) {
