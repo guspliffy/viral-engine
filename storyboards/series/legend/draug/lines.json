@@ -15,26 +15,30 @@
   }
  },
  "say": {
-  "L03": "Never call the dead, Oh-la. They'll help you. But never for free."
+  "L03": "Never call the dead, Oh-la. They'll help you. But never for free.",
+  "L12": "Oh-la... he's got my foot.",
+  "L21": "Oh-la! It's Christmas!",
+  "L10": "Oh-la ran. And behind him, the whole beach stood up.",
+  "L04": "It was Christmas Eve, and Leev had seen a man in the boathouse."
  },
  "lines": [
   [
    "L01",
    "N",
    "He woke the whole churchyard.",
-   ""
+   "low, close, plain"
   ],
   [
    "L02",
    "N",
-   "The drowned were after his little sister, and only the dead could stop them.",
-   ""
+   "Because the drowned wanted his little sister.",
+   "dark, clear"
   ],
   [
    "L03",
    "G",
    "Never call the dead, Ola. They'll help you. But never for free.",
-   ""
+   "serious, warm, a hundred times said"
   ],
   [
    "L04",
@@ -46,139 +50,121 @@
    "L05",
    "L",
    "He's all alone. On Christmas!",
-   ""
+   "sorry for him, bright"
   ],
   [
    "L06",
-   "N",
-   "So she brought him her porridge.",
-   ""
+   "L",
+   "Merry Christmas. Are you cold?",
+   "friendly, polite, small"
   ],
   [
    "L07",
-   "L",
-   "Merry Christmas. Are you cold?",
-   ""
-  ],
-  [
-   "L08",
    "N",
    "He turned around. And he had no face.",
    ""
   ],
   [
-   "L09",
+   "L08",
    "N",
-   "A draug, a drowned fisherman. And he never goes back alone.",
+   "A draug. A drowned man. And he never goes back alone.",
    ""
   ],
   [
-   "L10",
+   "L09",
    "O",
-   "Liv! Let go of her!",
+   "Let go of her!",
+   "shouts, furious and afraid"
+  ],
+  [
+   "L10",
+   "N",
+   "Ola ran. And behind him, the whole beach stood up.",
    ""
   ],
   [
    "L11",
    "N",
-   "Ola took her on his back and ran.",
-   ""
-  ],
-  [
-   "L12",
-   "N",
-   "Then the whole beach stood up.",
-   ""
-  ],
-  [
-   "L13",
-   "N",
    "They came the way waves come. And every wave came higher.",
    ""
   ],
   [
-   "L14",
+   "L12",
    "L",
-   "Ola... my feet are wet.",
-   ""
+   "Ola... he's got my foot.",
+   "quiet, frightened"
   ],
   [
-   "L15",
+   "L13",
    "N",
    "The only way home went through the churchyard.",
    ""
   ],
   [
-   "L16",
+   "L14",
    "N",
-   "He knew there would be a price. He didn't ask who would pay it.",
+   "He knew there was a price. He didn't ask who would pay it.",
    ""
   ],
   [
-   "L17",
+   "L15",
    "O",
    "Get up! All of you! Help us!",
-   ""
+   "shouts with all he has"
   ],
   [
-   "L18",
+   "L16",
    "N",
    "And all twelve got up.",
    ""
   ],
   [
-   "L19",
+   "L17",
    "N",
    "They set their coffin lids side by side, and the sea broke on them.",
    ""
   ],
   [
-   "L20",
+   "L18",
    "N",
    "Then the dead opened their eyes.",
    ""
   ],
   [
-   "L21",
+   "L19",
    "O",
    "Not her. Please. Not her.",
+   "begging, broken"
+  ],
+  [
+   "L20",
+   "N",
+   "All night, he held her hand. And all night, something hammered.",
    ""
+  ],
+  [
+   "L21",
+   "L",
+   "Ola! It's Christmas!",
+   "laughing, happy"
   ],
   [
    "L22",
    "N",
-   "All night Ola held her hand, so nobody could take her. And all night, somebody was hammering outside.",
+   "They hadn't taken her. So he said thank you, and gave the dead their lids back.",
    ""
   ],
   [
    "L23",
    "L",
-   "Ola! Wake up! It's Christmas!",
-   ""
+   "Ten. Eleven. Twelve... There's one left!",
+   "counting, then surprised"
   ],
   [
    "L24",
-   "N",
-   "The dead had kept their word. So they said thank you, and gave every grave its lid back.",
-   ""
-  ],
-  [
-   "L25",
-   "L",
-   "Ten. Eleven. Twelve.",
-   ""
-  ],
-  [
-   "L26",
-   "O",
-   "Then whose is this?",
-   ""
-  ],
-  [
-   "L27",
    "L",
    "That one's your size!",
-   ""
+   "laughing, innocent"
   ]
  ]
 }
