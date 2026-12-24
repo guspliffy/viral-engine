@@ -81,6 +81,15 @@ function armsAt(S, t) {
   return m;
 }
 
+// The second sample of a pop pair, 1/12 s after t (or before it at a shot's end), or null. A board with cuts INSIDE a shot (framings A / B of one
+// TIMELINE entry) exports CUTS = [seconds]: a pair never reaches over one. (24 Dec 2026, The footprints: when the final voices moved a framing cut,
+// one cut gave 10 false ARM / HAND / LEG_POP findings of up to 2,015 px.)
+export function popPartner(t, sh, cuts = [], dt = POP_DT) {
+  const cut = (a, b) => cuts.some((c) => c > a + 1e-6 && c <= b + 1e-6);
+  if (t + dt <= sh.end - 0.01 && !cut(t, t + dt)) return t + dt;
+  return t - dt > sh.at + 0.005 && !cut(t - dt, t) ? t - dt : null;
+}
+
 export async function armcheck(boardPath, { every = 0, libs = [] } = {}) {
   const S = await import(pathToFileURL(resolve(boardPath)).href);
   if (typeof S.draw !== "function" || !Array.isArray(S.TIMELINE)) throw new Error("board needs draw(time) and TIMELINE");
@@ -98,8 +107,8 @@ export async function armcheck(boardPath, { every = 0, libs = [] } = {}) {
       const A = armsAt(S, t); nSamples++;
       const keys = [...A.keys()], F = frontal([...A.values()]);
       for (const [i, a] of F.entries()) { const key = keys[i]; nArms++; if (a.elbow && !a.edge && (a.side || a.midX == null)) { const o = blind.get(figOf(a)) ?? { n: 0, why: a.side ? "side view" : "no midX" }; o.n++; blind.set(figOf(a), o); } for (const f of judge(a)) add(sh.id, t, f.kind, key, f.text, f.v); }
-      const tb = t + POP_DT <= sh.end - 0.01 ? t + POP_DT : t - POP_DT;
-      if (tb > sh.at + 0.005) { const B = armsAt(S, tb); for (const [key, a] of A) { const b = B.get(key); if (b) for (const f of popJudge(a, b)) add(sh.id, Math.min(t, tb), f.kind, key, f.text, f.v); } }
+      const tb = popPartner(t, sh, S.CUTS);
+      if (tb !== null) { const B = armsAt(S, tb); for (const [key, a] of A) { const b = B.get(key); if (b) for (const f of popJudge(a, b)) add(sh.id, Math.min(t, tb), f.kind, key, f.text, f.v); } }
     }
   }
   const rows = [...found.values()].sort((a, b) => a.t0 - b.t0 || a.kind.localeCompare(b.kind));
