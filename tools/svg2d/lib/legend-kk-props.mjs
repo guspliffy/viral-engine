@@ -139,6 +139,8 @@ export function lantern({ x = 540, y = 600, k = 260, swing = 0, a = 1, snow: sn 
   if (sn > 0.02) s += snowTop(q([[-20, 38], [-11, 30], [0, 24], [10, 29], [20, 38]]), 9 * u * (0.5 + 0.5 * sn), { w, sd: 4 }) + form(soft(q([[-20, 88], [-20, 88 - 34 * sn], [-12, 86 - 40 * sn], [-4, 88 - 22 * sn], [4, 88 - 30 * sn], [9, 88 - 14 * sn], [20, 88 - 18 * sn], [21, 88], [22, 92], [-22, 92]])), M.snow, w, fill(poly(q([[0, 40], [30, 40], [30, 99], [-6, 99]])), M.snowS, 0.8), 8);
   return rot(x, y, swing, s);
 }
+// points on the front edge of the lid (u 0 left .. 1 right) while it turns: a hand that shuts it
+export const lidEdge = ({ x, y, k, open: op = 0 }, us = [0.25, 0.65]) => { const u = k / 100, an = lerp(0, 1.78, sm(op)), P = [[-42, -24.5, -10, 10], [50, -25.2, -14.5, 8.2]].map(([a, b, c, d]) => [x + (a + c * Math.cos(an)) * u, y + (b + d * Math.cos(an) - 40 * Math.sin(an) - 12.5 * Math.max(0, Math.cos(an))) * u]); return us.map((v) => [lerp(P[0][0], P[1][0], v), lerp(P[0][1], P[1][1], v)]); };
 export function chest({ x = 800, y = 1500, k = 330, open: op = 0 } = {}) {
   const u = k / 100, w = Math.max(3.5, k * 0.014), q = (l) => l.map(([a, b]) => [x + a * u, y + b * u]), F = (a, b, c, d) => face(...q([a, b, c, d])), C = { c: M.chest, d: M.chestD, l: M.chestL }, br = M.iron, bl = M.ironL;
   // front face (-50..36, -17..30), its right end foreshortened to 50; the lid = a low box over it
