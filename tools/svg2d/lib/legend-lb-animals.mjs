@@ -11,7 +11,7 @@
 //        draw back behind Nico, front OVER him (front is empty while over = 0). over 1 = the long head hangs over his shoulder at the left of his face, muzzle at at.muzzle. snort: lips and nostrils open, head jerks up a hair; feed Nico's hair from the same curve
 //   hoof({ x, y (ground), k (hoof width px), shift (px), lift 0..1, dark }) -> svg      one hoof + fetlock for GAP, clip it with the gap (y 1330..1440)
 //   earShadow({ x, y, k, ears 0..1, tilt, tiltL, tiltR, sway, col, a }) -> svg      Nico's shadow on the planks (BP MOONF.shadow), two ears grow out of its head; tilt deg = both, tiltL / tiltR = one alone. THE SAME call in 16 and 17: up to ears 0.6 they read as a WOLF's (16: 0 -> 0.6), at 1 as the donkey's (17)
-//   dogs(t, { at: BP.VIEWS.DOGS.dogs, seed, only }) -> { back, front, svg, at: [{ mouth, head }] }      two farm dogs, ropes, stakes, dust; bark times: DOG_BARKS (s, from the start of the shot) for the sound
+//   dogs(t, { at: BP.VIEWS.DOGS.dogs, seed, only, barks: [[s..], [s..]] (default DOG_BARKS; the film passes the mix's own times) }) -> { back, front, svg, at: [{ mouth, head }] }      two farm dogs, ropes, stakes, dust; bark times: DOG_BARKS (s, from the start of the shot) for the sound
 //   moth({ x, y, k (wing span px), t, ang }) -> svg ; mothPath(t, { x, y, r }) -> { x, y, ang } round a flame ; fly({ x, y, k, t }) -> svg
 import * as LB from "./legend-lb-look.mjs";
 import * as BP from "./legend-lb-plan.mjs";
@@ -138,7 +138,7 @@ export function flock(view, t = 0, o = {}) {
     const go = o.go ?? t * 0.9, ph = o.phase ?? t * 2.1, F = 1681, men = 3.6, to = mix(M.violet, M.pathL, 0.35), hz = o.haze ?? 0.5, sx = [], N = 39;
     const j = o.jump ?? clamp((t - 0.9) / 0.6);
     for (let i = 0; i < N; i++) { const g = (k) => hash(i * 4.9 + k * 1.3 + 2), row = i < 14 ? 0 : i < 27 ? 1 : i < 34 ? 2 : 3, d0 = [lerp(11, 17, g(1)), lerp(6.2, 10.5, g(1)), lerp(4.3, 5.8, g(1)), lerp(3.9, 4.6, g(1))][row], n0 = [14, 13, 7, 5][row], i0 = [0, 14, 27, 34][row], u = (i - i0 + 0.5) / n0 + (g(2) - 0.5) * 0.4 / n0;
-      const d = d0 - go * (0.85 + 0.3 * g(3)); if (d < 2.2) continue; const s = F / d, wd = 540 + (u - 0.5) * lerp(1000, 1900, clamp((9 - d) / 6)); sx.push({ i, d, s, x: wd + (row === 3 ? Math.sign(u - 0.5) * 150 : 0), g }); }
+      const d = d0 - go * (0.85 + 0.3 * g(3)); if (d < 1.25) continue; const s = F / d, wd = 540 + (u - 0.5) * lerp(1000, 1900, clamp((9 - d) / 6)); sx.push({ i, d, s, x: wd + (row === 3 ? Math.sign(u - 0.5) * 150 : 0), g }); }
     sx.push({ i: 99, d: 3.05 - go * 0.55, s: F / (3.05 - go * 0.55), x: 700, lamb: true, g: () => 0.5 });
     sx.sort((a, b) => b.d - a.d);
     sx.forEach((e) => { if (skip.includes(e.i)) return; const ht = e.s * 0.75 * (0.9 + 0.2 * e.g(4)), y = 820 + 1.65 * e.s, layer = e.d > men + 0.6 ? "back" : e.d > men - 0.5 ? "mid" : "front", z = hz * clamp((e.d - 4.5) / 11), kd = e.i % 3, q0 = (e.i * 5) % 3, side = e.x < 540 ? 1 : -1, s = ht / 100, sp = Math.round((((ph + q0 / 3) % 1) + 1) % 1 * 60) / 60;
@@ -215,9 +215,9 @@ export function earShadow(o = {}) {
 // ------------------------------------------------------------ THE TWO DOGS on their ropes (stock dogs), bark at the house on the right
 export const DOG_BARKS = [[0.3, 0.72, 1.16, 1.5, 1.94, 2.3], [0.12, 0.5, 0.95, 1.36, 1.78, 2.12]];
 const LOOK = [{ look: "guard", seed: 3, size: 1 }, { look: "village", seed: 8, size: 1 }];
-export function dogs(t = 0, { at = BP.VIEWS.DOGS.dogs, seed = 1, only = null } = {}) {
+export function dogs(t = 0, { at = BP.VIEWS.DOGS.dogs, seed = 1, only = null, barks = DOG_BARKS } = {}) {
   let back = "", front = ""; const res = [];
-  at.forEach((d, i) => { if (only !== null && only !== i) return; const k = 4.9 * d.k, L = LOOK[i % 2], bk = DOG_BARKS[i % 2], x0 = d.x - 40 * k;
+  at.forEach((d, i) => { if (only !== null && only !== i) return; const k = 4.9 * d.k, L = LOOK[i % 2], bk = barks[i % 2], x0 = d.x - 40 * k;
     const A = animal("dog", { look: L.look, seed: L.seed + seed, x: x0, y: d.y, k, yaw: 80, script: [{ at: -0.75, do: "trot", dist: 40 }, { at: 0, do: "stand" }, ...bk.map((b) => ({ at: b, do: "bark", n: 1 }))] });
     // each bark throws him forward into the rope, which holds him: the whole dog jerks 3 cm and is pulled back
     const hit = bk.reduce((m, b) => { const u = (t - b) / 0.26; return u > 0 && u < 1 ? Math.max(m, Math.sin(Math.sqrt(u) * Math.PI)) : m; }, 0), svg = A.svg(t, { shadow: false }), P = A.at(t), nk = P.neck ?? P.head, st = [d.x - 50 * k, d.y - 5 * k];
