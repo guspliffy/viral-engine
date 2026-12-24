@@ -59,7 +59,7 @@ export function place(who, move, t, view, o = {}) {
 }
 // where the hands of the hug lie: on [partner, x, y] = hh from the partner's head (x screen right), who is nearer (z), which way the fingers point
 const PACK = {
-  CLOCKHUG: { K: 215, z: { father: -0.75, lena: 0, grandpa: 0.02, tomek: 0.62 }, grips: { father: { L: ["grandpa", 0.36, 1.35], R: ["lena", -0.34, 1.4] }, lena: { R: ["tomek", -0.02, 1.2] }, grandpa: { L: ["tomek", 0.3, 1.02] }, tomek: { L: ["grandpa", -0.52, 1.62], R: ["lena", 0.24, 1.72] } } },
+  CLOCKHUG: { K: 215, z: { father: -0.75, lena: 0, grandpa: 0.02, tomek: 0.62 }, grips: { father: { L: ["grandpa", 0.36, 1.35], R: ["lena", 0.02, 1.02] }, lena: { R: ["tomek", -0.02, 1.2] }, grandpa: { L: ["tomek", 0.3, 1.02] }, tomek: { L: ["grandpa", -0.52, 1.62], R: ["lena", 0.24, 1.72] } } },
   FLOOR: { K: 92, z: { father: -0.75, lena: 0.05, grandpa: 0.05, tomek: 0.62 }, grips: { father: { L: ["grandpa", 0.42, 1.35], R: ["lena", -0.4, 1.3] }, lena: { R: ["tomek", 0.02, 1.15] }, grandpa: { L: ["tomek", 0.5, 1.05] }, tomek: { L: ["grandpa", -0.3, 1.75], R: ["lena", -0.62, 2.0] } } },
 };
 export function group(view, t, o = {}) {

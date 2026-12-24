@@ -88,11 +88,11 @@ const S = {
   },
   // ------------------------------------------------ 18 FLOOR: they laugh; the camera goes back; the shoes are still there
   18(t, x) {
-    const C = x.cues, u = sm(seg(C.pullBack[0], C.pullBack[1], t)), z = Math.exp(lerp(Math.log(2.75), Math.log(1.06), u)), lead = lerp(1, 0, Math.pow(u, 0.75)), s = stairs("FLOOR", t, { shoes: u > 0.5 ? 1 : 0 }), lf = es(x.t0 + 0.06, x.t0 + 0.6, t);
+    const C = x.cues, u = sm(seg(C.pullBack[0], C.pullBack[1], t)), z = Math.exp(lerp(Math.log(2.75), Math.log(1.06), u)), lead = lerp(1, 0, Math.pow(u, 0.75)), s = stairs("FLOOR", t, { shoes: u > 0.2 ? 1 : 0 }), lf = es(x.t0 + 0.06, x.t0 + 0.6, t);
     const g = group("FLOOR", t - x.t0 + 0.4, { all: { shiver: 1 - lf, laugh: lf, expr: { from: "hug", to: "laugh", u: lf } }, tomek: { jump: es(49.45, 49.8, t) }, lena: { tears: 0.7 * lf }, father: { tears: 0.35 * lf } });
     const F = V.FLOOR.shoes, out = 460 * lead, sh = DR.shoes({ view: "back", L: F.L.x - out, R: F.R.x + out, y: F.y, w: F.w, top: -160 });
     const cq = clamp((t - (C.pullBack[1] + 0.15)) / 0.42), crumb = cq > 0 ? `<path d="M${r1(395 + 10 * cq)},${r1(1330 + 218 * cq * cq)}l13,-10l15,5l4,12l-17,9z" fill="${M.snowL}" stroke="${BV.INK}" stroke-width="3"/>` : "";
-    return G(z, [560, 1130], [lerp(-20, 0, u), lerp(-10, 0, u)], s.back + inWin(s.at, shade(590, 1400, 190, 26, 0.5, 8, M.woodD) + g.svg) + s.mid + sh + crumb + s.light);
+    return G(z, [560, 1130], [lerp(-20, 0, u), lerp(-10, 0, u)], s.back + inWin(s.at, shade(590, 1400, 190, 26, 0.5, 8, M.woodD) + g.svg) + s.mid + s.light + sh + crumb);
   },
   // ------------------------------------------------ 19 SLOW: "Lena... your watch is slow."
   19(t, x) {
@@ -110,8 +110,8 @@ const S = {
   // ------------------------------------------------ 22 HALL: the cupboard goes by itself, the door opens by itself, his fingers come round it
   22(t, x) {
     const C = x.cues, sl = 0.04 + 0.96 * sm(seg(C.slide[0], C.slide[1], t)) - 0.04 * (1 - es(x.t0, C.slide[0], t)), door = 0.06 + 0.7 * DR.step(seg(C.fingers - 0.22, C.fingers + 0.72, t), 8), dr = t < C.fingers - 0.22 ? 0 : door, fg = [0, 1, 2, 3].map((i) => DR.step(DR.each(seg(C.fingers, C.fingers + 0.62, t), i), 5));
-    const h = hall("HALL", t, { slide: clamp(sl), door: dr, shine: 0, lamp: 0.3 - 0.12 * dr, wall: own(22, x.t0, t, "wall") }), ex = h.at.edge ? h.at.edge[0][0] : 370, f = DR.hand({ pose: "edge", x: ex + 4, y: 985, dir: 1, L: 390, out: fg, gap: 50 }), back = es(C.fingers - 0.1, C.fingers + 0.5, t);
-    const arm = dr > 0.2 ? DR.arm({ from: [350, 720], elbow: null, wrist: [ex - 90, 990], w: 60, slip: 1, t, watches: true }) : { back: "", front: "" };
+    const h = hall("HALL", t, { slide: clamp(sl), door: dr, shine: 0, lamp: 0.3 - 0.12 * dr, wall: own(22, x.t0, t, "wall") }), ex = h.at.edge ? h.at.edge[0][0] : 370, f = DR.hand({ pose: "edge", x: ex + 4, y: 985, dir: 1, L: 400, out: fg, gap: 50, arm: true }), back = es(C.fingers - 0.1, C.fingers + 0.5, t);
+    const arm = dr > 0.2 ? DR.arm({ from: [330, 600], elbow: [395, 800], wrist: f.at.wrist, w: 62, slip: 1, t, dark: 0.55 }) : { back: "", front: "" };
     const g = group("HALL", t - x.t0 + 0.4, { father: { slide: clamp(sl), expr: "strain" }, all: { shiver: 0.8 }, grandpa: { x: 1000 - 20 * back, headPitch: -4 }, lena: { x: 885 + 18 * back, headPitch: -3, headRoll: 3 * back }, tomek: { x: 735 + 45 * back, y: 1330 + 6 * back, headYaw: 16 * back } });
     const hole = h.at.hole, inHole = (s) => clipTo(`M${hole.x0 + 4},${hole.y0 + 4}H${hole.x1}V${hole.y1}H${hole.x0 + 4}Z`, s);
     return G(1.03 + 0.06 * sm(x.u), [560, 940], [0, 0], h.back + inHole(arm.back + arm.front + f.back) + h.mid + f.front + shade(560 - 445 * sl, 1448, 280, 34, 0.55, 3) + h.front + g.back + shade(880, 1850, 330, 80, 0.45, 6) + g.front + h.light);
@@ -123,8 +123,8 @@ const S = {
   // ------------------------------------------------ 25 THROAT: his fingers stand still, feel the silent watch, go back
   25(t, x) {
     const C = x.cues, dn = DR.step(seg(C.feel, C.feel + 0.42, t), 9), bk = DR.step(seg(C.back, C.back + 0.9, t), 18), tap = C.taps2.map((c) => Math.max(0, 1 - Math.abs(t - c + 0.06) / 0.1)).reduce((a, b) => Math.max(a, b), 0), [jx, jy] = jit(t, 1.5 * (1 - es(C.back, C.back + 0.6, t))), out = es(C.back + 0.15, C.back + 0.6, t);
-    const h = hall("THROAT", t), W = V.THROAT.watch, p = place("lena", null, t - x.t0 + 1, "THROAT", { rim: { side: -1, col: E.ice, a: 0.9 }, shiver: 0.7 * (1 - out), expr: { from: "chinUp", to: "relief", u: 0.8 * es(C.back + 0.3, C.back + 0.62, t) }, look: [-0.75, lerp(0.35, lerp(0.95, 0.1, bk), dn)], headPitch: 3 * dn - 2 * bk, blink: t < C.feel ? 0 : undefined });
-    const feel = dn * (1 - bk), wr = [lerp(196, 330, feel) - 470 * bk, lerp(985, 1200, dn) - 260 * bk], a = DR.arm({ from: [-160, 700 + 60 * dn], elbow: null, wrist: wr, w: 78, slip: 1, t: 0, tick: 0, hand: { pose: "still", to: "feel", u: feel, L: 400, ang: lerp(2, 36, dn) - 20 * bk, tap: [tap, 0, 0, 0] } });
+    const h = hall("THROAT", t), W = V.THROAT.watch, p = place("lena", null, t - x.t0 + 1, "THROAT", { shiver: 0.7 * (1 - out), expr: { from: "chinUp", to: "relief", u: 0.8 * es(C.back + 0.3, C.back + 0.62, t) }, look: [-0.75, lerp(0.35, lerp(0.95, 0.1, bk), dn)], headPitch: 3 * dn - 2 * bk, blink: t < C.feel ? 0 : undefined });
+    const feel = dn * (1 - bk), wr = [lerp(172, 306, feel) - 470 * bk, lerp(985, 1200, dn) - 260 * bk], a = DR.arm({ from: [-160, 700 + 60 * dn], elbow: null, wrist: wr, w: 78, slip: 1, t: 0, tick: 0, hand: { pose: "still", to: "feel", u: feel, L: 430, ang: lerp(2, 36, dn) - 20 * bk, tap: [tap, 0, 0, 0] } });
     return G(1.0 + 0.05 * sm(x.u), [600, 1080], [0, 0], h.back + shade(790, 1460, 360, 560, 0.35, 12) + move(jx * 0.5, jy * 0.5, p.svg + watch(21, 9, 59, { x: W.x, y: W.y, r: 84, len: 62, crown: 1 })) + a.back + a.front + h.light);
   },
   // ------------------------------------------------ 26 TIN
@@ -145,9 +145,9 @@ const S = {
   "28b"(t, x) { const K = x.cues.tick, d = t - K; return palmShot(t, x, { tm: d < 0 ? [21, 9, 59] : [21, 10, d], shiver: d < 0 ? 1 : 0, away: 1, sleeve: "boyIn", z: 1.06 + 0.06 * x.u + (d >= 0 ? 0.02 * Math.exp(-d * 9) : 0), warm: true }); },
   // ------------------------------------------------ 29 OLD: she smiles so that he won't notice; his fingers come round the frame
   29(t, x) {
-    const C = x.cues, u = t - x.t0, tr = es(81.5, 83.6, t), up = es(81.72, 81.86, t), hd = es(81.78, 82.15, t), know = es(83.75, 84.15, t), fg = [0, 1, 2, 3].map((i) => DR.step(DR.each(seg(C.fingersDoor, C.fingersDoor + 1.5, t), i), 6)), dim = 0.62 * es(C.fingersDoor, C.fingersDoor + 1.6, t);
-    const k = kitchen("OLD", t, { dim, wall: own(29, x.t0, t, "wall") }), ex = k.at.frame.right ?? 245, f = DR.hand({ pose: "edge", x: k.at.frame.edge, y: 850, dir: 1, L: 345, out: fg, gap: 52 });
-    const p = place("old", null, u + 1, "OLD", { x: 640, tears: 0.25 + 0.75 * tr, talk: x.talk("L24", t), expr: { from: "warm", to: { name: "tears", ...(know > 0 ? { open: lerp(0.98, 1.16, know), iris: lerp(0.96, 0.8, know), bi: 0.062 } : {}) }, u: Math.max(0.35, tr) }, look: know > 0.02 ? [lerp(0.35, -0.85, know), lerp(0.3, 0.1, know)] : [0.35, lerp(0.95, 0.35, up)], headPitch: lerp(9, 0, hd), headRoll: 3 * hd, rim: { side: -1, col: E.ice, a: 1.2 * dim } });
+    const C = x.cues, u = t - x.t0, tr = es(81.5, 83.6, t), up = es(81.72, 81.86, t), hd = es(81.78, 82.15, t), know = es(83.75, 84.15, t), fg = [0, 1, 2, 3].map((i) => DR.step(DR.each(seg(C.fingersDoor, C.fingersDoor + 1.5, t), i), 6)), dim = 0.45 * es(C.fingersDoor, C.fingersDoor + 1.6, t);
+    const k = kitchen("OLD", t, { dim, wall: own(29, x.t0, t, "wall") }), ex = k.at.frame.right ?? 245, f = DR.hand({ pose: "edge", x: k.at.frame.edge, y: 800, dir: 1, L: 390, out: fg, gap: 58 });
+    const p = place("old", null, u + 1, "OLD", { x: 665, tears: 0.25 + 0.75 * tr, talk: x.talk("L24", t), expr: { from: "warm", to: { name: "tears", ...(know > 0 ? { open: lerp(0.98, 1.16, know), iris: lerp(0.96, 0.8, know), bi: 0.062 } : {}) }, u: Math.max(0.35, tr) }, look: know > 0.02 ? [lerp(0.35, -0.85, know), lerp(0.3, 0.1, know)] : [0.35, lerp(0.95, 0.35, up)], headPitch: lerp(9, 0, hd), headRoll: 3 * hd });
     void ex; return G(1.0 + 0.06 * sm(x.u), [470, 900], [0, 0], k.back + f.back + k.mid + f.front + shade(690, 1500, 440, 620, 0.26, 14) + p.svg + k.front + k.light);
   },
 };
