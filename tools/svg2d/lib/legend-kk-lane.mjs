@@ -6,7 +6,7 @@
 //   o  t seconds     dark 0..1: the windows go out one after the other, the shutters shut as each goes (0 = all lit: shots 1-5; 0 -> 1 in shot 6; 1 = all dark: 7-14). RUN and CORNER are dark by themselves.
 //      snowfall 0..1 (.22 = a few quiet flakes)     wind -1..1 (.12)     skip: [{ x, y, rx, ry }] faces that stay free of flakes
 //      From shot 10 on: lane(view, { snowfall: 0 }) and the weather from legend-kk-storm.mjs flakes(t, { power .15 -> 1, wind, layer }) instead.
-//   roofSnow({ a, b, u, h, k, sd })   snow that slides over a roof edge a -> b (left to right) and falls (shot 9: "snow slides from the roofs"). u 0 nothing, .24 it hangs over, 1 down and gone: about 1.1 s. h = px it falls, k = px thick.
+//   roofSnow({ a, b, u, h, k, sd, veil 0..1 (the powder behind it) })   snow that slides over a roof edge a -> b (left to right) and falls (shot 9: "snow slides from the roofs"). u 0 nothing, .24 it hangs over, 1 down and gone: about 1.1 s. h = px it falls, k = px thick.
 //      Take a, b from R.at.drips[i] and cut them at the frame: FRONT h 150 / 50 / 130, k 30 / 14 / 32; RUN h 200, k 52. Let the houses start .1 s after each other. After R.back.
 //   returns { back, front, light: "", at }
 //     at (screen px): win [[x, y] ..] the lit windows still on | eaves [[far, near, outer] ..] and drips [[a, b] ..] one per house, FRONT and POINT: [near left, far left, right]
@@ -104,7 +104,7 @@ const haloOf = (P, a = 0.5) => P.map(([x, y, l, k]) => glow(x, y, Math.min(130, 
 const shadeFlat = (a) => `<rect x="-160" y="-160" width="1400" height="2240" fill="${M.hillD}" opacity="${a}"/>`, hatch0 = (b, n, an, l, sd) => line(hatch(b, n, an, l, sd), INK, 3, 0.4);
 // ================================================================ snow in the air
 // SNOW THAT SLIDES OFF A ROOF (9): over the edge a -> b (screen points, left to right). u 0 nothing yet, .25 it hangs over the edge, 1 all down. h = px it falls, k = px thick
-export function roofSnow({ a = [0, 900], b = [260, 900], u = 0, h = 420, k = 46, sd = 1 } = {}) {
+export function roofSnow({ a = [0, 900], b = [260, 900], u = 0, h = 420, k = 46, sd = 1, veil: vl = 1 } = {}) {
   if (u <= 0.001 || u >= 0.999) return ""; const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, N = Math.max(2, Math.round(L / (k * 1.9))), cut = Array.from({ length: N + 1 }, (_, i) => (i === 0 || i === N ? i / N : (i + J(sd + i * 3, 0.26)) / N)), lip = sm(u / 0.24), ink = mix(INK, M.snowD, 0.6), P = (v) => [lerp(a[0], b[0], v), lerp(a[1], b[1], v)]; let veil = "", crumb = "", crumbS = "", lumps = "", puff = "", puffL = "";
   for (let i = 0; i < N; i++) { const c = P((cut[i] + cut[i + 1]) / 2), w = L * (cut[i + 1] - cut[i]) / 2, d = 0.22 + 0.24 * hash(sd + i * 7), f = clamp((u - d) / (0.92 - d)), g = f * f, y = c[1] + h * g, al = 1 - sm((f - 0.9) / 0.1), th = k * (0.8 + 0.4 * hash(sd + i * 5)) * lip, tilt = J(sd + i * 9, 0.5) * f, sh = 1 - 0.22 * f;
     // a slab with a broken edge, thick below, that tips as it falls
@@ -113,7 +113,7 @@ export function roofSnow({ a = [0, 900], b = [260, 900], u = 0, h = 420, k = 46,
     if (f > 0.02) { const top = c[1] + h * Math.max(0, g - 0.45) * 0.9, n = 6, U = [], D = []; for (let m = 0; m <= n; m++) { const x = c[0] + w * (m / n * 2 - 1) * (0.94 + 0.2 * f); U.push([x * 0.98 + c[0] * 0.02, top + J(sd + i + m, 8)]); D.push([x, lerp(top, y, 0.9 + 0.1 * hash(sd + i + m * 3))]); } veil += soft([...U, ...D.reverse()]);
       for (let m = 0; m < 12; m++) { const e = clamp(f * (0.55 + 0.6 * hash(sd + i * 13 + m))), z = k * (0.05 + 0.15 * hash(sd + i * 17 + m) ** 2), x = c[0] + w * J(sd + i * 19 + m, 1.1) + J(m + i, k) * e, q = poly(blobAt(x, c[1] + h * e * e, z, z * 0.85, m + i, 6, 0.25)); if (e < 1) { if (m % 3) crumb += q; else crumbS += q; } } }
     const pf = clamp((u - d - (0.92 - d) * 0.82) / (1 - d - (0.92 - d) * 0.82)); if (pf > 0) for (const e of [-0.7, 0.1, 0.8]) { const x = c[0] + e * w * (1 + 0.7 * pf), r = k * (0.5 + 0.9 * pf) * (0.8 + 0.5 * hash(sd + i + e * 7)); const q = soft(blobAt(x, c[1] + h + k * 0.3 - r * 0.7 * pf, r * 1.25, r * 0.8, sd + i + e * 9, 9, 0.2)); puff += q; puffL += soft(blobAt(x - r * 0.2, c[1] + h + k * 0.2 - r * pf, r * 0.7, r * 0.4, sd + i + e * 5, 8, 0.2)); } }
-  const out = 1 - sm((u - 0.82) / 0.18); return KT.pack(fill(veil, M.snowL, 0.24 * out) + lumps + fill(crumb, M.snowL, 0.95 * out) + fill(crumbS, M.snowS, 0.95 * out) + fill(puff, M.snow, 0.6 * out) + fill(puffL, M.snowL, 0.6 * out)); }
+  const out = 1 - sm((u - 0.82) / 0.18); return KT.pack(fill(veil, M.snowL, 0.24 * vl * out) + lumps + fill(crumb, M.snowL, 0.95 * out) + fill(crumbS, M.snowS, 0.95 * out) + fill(puff, M.snow, 0.6 * out) + fill(puffL, M.snowL, 0.6 * out)); }
 const SC = () => ({ dark: M.hillD, light: M.snowL, mid: M.snow, lamps: [] });
 const air_ = (o, layer) => (o.snowfall > 0.01 ? snow(o.t, { power: o.snowfall, wind: o.wind, layer, seed: 5, skip: o.skip, scene: SC() }) : "");
 // ================================================================ the views

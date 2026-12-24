@@ -128,7 +128,7 @@ const faces7 = (t, x) => {
 // 5B: her arm shoots up at the dark gate; its arm does the same, later, wider; the comb goes on up
 const point5 = (t, x) => {
   const q = t - x.f0, d = x.f1 - x.f0, on = x.word("L06", 0) - x.f0, g = (z) => ({ point: seg(z - x.f0, on - 0.05, on + 0.3) + 0.04 * Math.sin(clamp((z - x.f0 - on - 0.3) / 0.3) * Math.PI), roll: 5 * seg(z - x.f0, on, on + 0.4) }), a = g(t), R = lane("POINT", { t });
-  const C = kara(copy({ pose: "beside", t, x: 330, y: 640, reach: 160, combUp: seg(q, d - 0.75, d), look: tk(q, [[0, [-0.6, 0.5]], [0.75, [-0.6, 0.5]], [1.05, [0.7, 0.2]], [1.7, [0.7, 0.2]], [1.95, [-0.6, 0.6]]]), open: 0.1, yaw: 24 * seg(q, 0.8, 1.2) - 22 * seg(q, 1.65, 2.0), past: (z) => ({ x: 330, y: 640, roll: 1.3 * g(z - 0.5).roll, yaw: -10 }) }, g));
+  const C = kara(copy({ pose: "beside", t, x: 395, y: 640, reach: 110, combUp: seg(q, d - 0.75, d), look: tk(q, [[0, [-0.6, 0.5]], [0.75, [-0.6, 0.5]], [1.05, [0.7, 0.2]], [1.7, [0.7, 0.2]], [1.95, [-0.6, 0.6]]]), open: 0.1, yaw: 24 * seg(q, 0.8, 1.2) - 22 * seg(q, 1.65, 2.0), past: (z) => ({ x: 395, y: 640, roll: 1.3 * g(z - 0.5).roll, yaw: -10 }) }, g));
   const B = PP.pointFar({ x: 385, y: 1110, k: 215, t, u: Math.min(1, a.point), roll: a.roll, frost: 0.3, snow: 0.35, snowIn: 0.35, blink: 0, expr: ex(q, [[0, "stiff"], [on - 0.05, "shout", 0.12], [x.voEnd("L06") - x.f0 + 0.1, "afraid", 0.3]]), talk: x.talk("L06", t), look: tk(q, [[0, [0.8, 0]], [1.25, [0.8, 0]], [1.5, [0.75, -0.75]]]) });
   return wrap(1 + 0.05 * seg(q, 0, d + 0.4), [600, 900], 0, 0, R.back + C.back + B.svg + C.front + breath({ at: B.at.mouth, k: 230, t, per: 1.5, ph: x.f0 + 0.9, dir: [0.8, 0.1], a: 0.6 }) + R.front);
 };
@@ -230,9 +230,9 @@ const cross12 = (t, x) => {
 };
 const eave12 = (t, x) => {
   const q = t - x.f0, d = x.f1 - x.f0, go = d - 0.62, R = lane("RUN", { t, snowfall: 0 }), [rx, ry] = V.RUN.roofs[2], land = 0.42, on = q < go, k = 190;
-  const o = on ? { from: [1430, 520], to: [rx, ry], u: lerp(0.45, 1, lin(q, 0, land)), T: 1.0 } : { from: [rx, ry], to: [330, 560], u: lerp(0, 0.62, lin(q, go, d)), T: 1.0 }, bend = seg(q, 0.45, 1.0) * (1 - seg(q, go - 0.12, go + 0.1));
+  const o = on ? { from: [1430, 520], to: [rx, ry], u: lerp(0.45, 1, lin(q, 0, land)), T: 1.0 } : { from: [rx, ry], to: [330, 560], u: lerp(0, 0.46, lin(q, go, d)), T: 1.0 }, bend = seg(q, 0.45, 1.0) * (1 - seg(q, go - 0.12, go + 0.1));
   const C = kara({ pose: "leap", t, k, height: 150, open: 0.3 + 0.3 * bend, ...o, look: [-0.25, 0.8], yaw: -30 + 18 * bend, pitch: 12 + 12 * bend, throat: 0.5 + 0.5 * Math.sin(t * 9), swing: q > land ? 16 * Math.exp(-2.4 * (q - land)) * Math.sin((q - land) * 9) : 0, dark: 0.4 });
-  const E0 = R.at.drips?.[2], sn = (a0, sd, h = 260) => { const u = (q - a0) / 1.2; if (u <= 0 || u >= 1) return ""; const a = [Math.max(720, (E0?.[0]?.[0] ?? 760)), E0?.[0]?.[1] ?? 800], b = [Math.min(1180, E0?.[1]?.[0] ?? 1180), E0?.[1]?.[1] ?? 800]; return roofSnow({ a, b, u, h, k: 34, sd }); };
+  const E0 = R.at.drips?.[2], sn = (a0, sd, h = 260) => { const u = (q - a0) / 1.2; if (u <= 0 || u >= 1) return ""; const a = [Math.max(720, (E0?.[0]?.[0] ?? 760)), E0?.[0]?.[1] ?? 800], b = [Math.min(1180, E0?.[1]?.[0] ?? 1180), E0?.[1]?.[1] ?? 800]; return roofSnow({ a, b, u, h, k: 34, sd, veil: 0.2 }); };
   return wrap(2.05 + 0.08 * lin(q, 0, d), [850, 700], -240, 300, lift12(R, null, { t, p: 0.6, w: 0.6 }, C.svg + sn(land, 3) + sn(go + 0.05, 9)));
 };
 
@@ -253,7 +253,7 @@ SHOT[14] = (t, x) => {
   const u0 = 0.12, u = seg(q, u0, u0 + 1.4), gone = clamp((q - u0 - 1.55) / 0.55) ** 1.5, dr = clamp((q - u0 - 0.1) / 0.45), at0 = [OFFER[0] + 6, 1304], fl = [590, 1530], let_ = q > u0 + 0.1;
   const C = kara({ pose: "fold", u, gone, t, offer: OFFER, reveal: 1, open: 0.05 + 0.3 * u, look: tk(q, [[0, [-0.7, 0.6]], [0.6, [-0.8, 0.9]]]), held: let_ ? () => "" : mitts(t) }), m = let_ ? [lerp(at0[0], fl[0], dr), lerp(at0[1] , fl[1], dr * dr)] : null;
   const st = seg(q, 0.35, 0.75) * 0.5 + seg(q, 0.85, 1.25) * 0.5, up = seg(q, 0.3, 1.5), g = PP.person("gul", { x: 290 - 95 * st, y: 1130 + 14 * Math.sin(st * Math.PI * 2) ** 2, k: 260, t, pose: "walk", step: 0.3 - 0.5 * st, stride: 0.7, yaw: 38, headYaw: 40 - 8 * up, pitch: -24 * up, lean: -5 * Math.sin(Math.PI * clamp(q / 1.6)), expr: ex(q, [[0, "smile"], [0.12, "terror", 0.3]]), look: [0.6, lerp(0.3, -1, up)], blink: 0, frost: 0.4, snowIn: 0.55, snow: 0.55, wind: -0.15 });
-  const sn = (a0, sd) => { const v = (q - a0) / 1.2; return v <= 0 || v >= 1 ? "" : roofSnow({ a: [600, V.CORNER.eave + 10], b: [1160, V.CORNER.eave - 10], u: v, h: 330, k: 46, sd }); };
+  const sn = (a0, sd) => { const v = (q - a0) / 1.2; return v <= 0 || v >= 1 ? "" : roofSnow({ a: [600, V.CORNER.eave + 10], b: [1160, V.CORNER.eave - 10], u: v, h: 330, k: 46, sd, veil: 0.2 }); };
   return wrap(1.03 - 0.02 * lin(q, 0, d), [540, 1240], 0, 0, R.back + a("back") + C.back + (m ? `<g transform="translate(0 ${f1(m[1] * 0.42 * dr)}) scale(1 ${f2(1 - 0.42 * dr)})">${KT.mittensPair({ x: m[0], y: m[1], k: MK, swing: 62 * dr, spread: 0.42 + 0.2 * dr })}</g>` : "") + g.svg + C.front + breath({ at: g.at.mouth, k: 260, t, per: 0.9, life: 1, ph: x.f0 + 0.5, dir: [0.8, 0.1], a: 0.6 }) + sn(1.0, 4) + sn(u0 + 1.6, 8) + R.front + a("front"));
 };
 
