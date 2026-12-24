@@ -144,3 +144,109 @@ export function lock(o = {}) {
   const front = wrap(shackle + body + rim + plate + hole + kk), at = (a, b) => { const p = rot([x + a * r - piv[0], y + b * r - piv[1]], a2, piv); return [p[0], p[1] + up]; };
   return { back, front, svg: back + front, at: { hole: at(0, 0), grip: at(0, 0.95), top: at(0, -1.6), left: at(-1, 0), right: at(1, 0) } };
 }
+
+// ------------------------------------------------------------ iron ring on the house door
+export function ringHandle({ x = 540, y = 1000, r = 40, ang = 0 } = {}) {
+  const w = clamp(r * 0.09, 1.8, 7), S = (L) => L.map(([a, b]) => [a * r, b * r]), I = { f: M.iron, s: M.ironD, l: M.ironL };
+  const plate = form(S([[-0.5, -0.78], [0.02, -0.92], [0.54, -0.76], [0.66, -0.3], [0.5, 0.12], [0.0, 0.26], [-0.52, 0.1], [-0.66, -0.32]]), I.f, fil(S([[0.1, -1], [0.8, -1], [0.8, 0.3], [-0.2, 0.4], [0.3, -0.1]]), I.s) + fil(S([[-0.46, -0.66], [-0.05, -0.8], [-0.3, -0.6], [-0.52, -0.3]]), I.l), w, 3);
+  const R = S([[0.02, -0.36], [0.5, -0.2], [0.84, 0.22], [0.82, 0.72], [0.46, 1.12], [-0.04, 1.22], [-0.52, 1.08], [-0.84, 0.68], [-0.84, 0.18], [-0.48, -0.22], [-0.02, -0.36]]);
+  const ring = `<g transform="rotate(${r1(ang)} 0 ${r1(-0.36 * r)})">` + fil(tube(R, r * 0.115 + w * 0.7, 4), E.ink) + fil(tube(R, r * 0.115, 4), I.f) + fil(tube(R.map((p) => [p[0] + r * 0.035, p[1] + r * 0.04]), r * 0.06, 4), I.s) + line(R.slice(6, 10).map((p) => [p[0] - r * 0.03, p[1] - r * 0.03]), r * 0.07, I.l) + "</g>";
+  return G(x, y, 0, plate + ring + form(S([[-0.2, -0.5], [0.02, -0.6], [0.22, -0.48], [0.2, -0.24], [0.0, -0.16], [-0.2, -0.26]]), I.f, fil(S([[-0.12, -0.44], [0.0, -0.52], [0.06, -0.4], [-0.06, -0.34]]), I.l), w * 0.8, 5));
+}
+
+// ------------------------------------------------------------ seven clay bowls with milk soup, wooden spoons
+export function spoon({ x = 0, y = 0, len = 120, ang = 0 } = {}) {
+  const w = clamp(len * 0.022, 1.4, 5), S = (L) => L.map(([a, b]) => [a * len, b * len]), c = M.tableL;
+  return G(x, y, ang, form(S([[0.0, -0.022], [0.2, -0.03], [0.45, -0.02], [0.66, -0.026], [0.74, -0.075], [0.86, -0.1], [0.97, -0.06], [1.0, 0.0], [0.97, 0.062], [0.86, 0.1], [0.74, 0.078], [0.66, 0.028], [0.45, 0.024], [0.2, 0.034], [0.0, 0.026]]), c, fil(S([[0, 0.006], [0.5, 0.006], [0.7, 0.04], [0.86, 0.075], [1, 0.05], [1, 0.12], [0, 0.12]]), M.tableD) + fil(S([[0.77, -0.02], [0.86, -0.058], [0.94, -0.02], [0.93, 0.03], [0.84, 0.05], [0.77, 0.03]]), M.table), w, 3));
+}
+const BOWLS = [   // profile of the right side from the rim down (x, y in half widths), rim depth, clay, band colours, band kind
+  { p: [[1, 0.02], [0.97, 0.22], [0.82, 0.5], [0.56, 0.7], [0.5, 0.82]], ry: 0.37, c: 0, b: "b4", kind: "line" }, { p: [[1, 0.0], [0.88, 0.16], [0.86, 0.4], [0.7, 0.66], [0.52, 0.76]], ry: 0.35, c: 0.35, b: "b7", kind: "zig" },
+  { p: [[1, 0.04], [1.0, 0.3], [0.92, 0.56], [0.72, 0.74], [0.62, 0.8]], ry: 0.38, c: -0.3, b: "b3", kind: "dots" }, { p: [[1, 0.0], [0.9, 0.26], [0.7, 0.5], [0.44, 0.62], [0.42, 0.76]], ry: 0.36, c: 0.15, b: "b5", kind: "line2" },
+  { p: [[1, 0.03], [0.98, 0.34], [0.86, 0.64], [0.6, 0.84], [0.54, 0.88]], ry: 0.38, c: -0.15, b: "b7", kind: "wave" }, { p: [[1, 0.0], [0.93, 0.2], [0.78, 0.44], [0.6, 0.6], [0.56, 0.7]], ry: 0.34, c: 0.5, b: "b4", kind: "zig" },
+  { p: [[1, 0.02], [0.96, 0.28], [0.8, 0.54], [0.54, 0.68], [0.48, 0.76]], ry: 0.37, c: 0.1, b: "stripeT", kind: "line" },
+];
+export function bowl({ x = 540, y = 1200, w: W0 = 180, n: k = 1, spoon: sp = 200, soup = 0.8, tilt = 0 } = {}) {
+  const b = BOWLS[(k - 1) % 7], R = W0 / 2, w = clamp(R * 0.045, 1.8, 5.5), S = (L) => L.map(([a, c, z]) => [a * R, c * R, ...(z ? [z] : [])]), cl = b.c > 0 ? mix(M.bowl, M.b7, b.c * 0.6) : mix(M.bowl, M.bowlD, -b.c), D = mix(cl, M.bowlD, 0.75), Lt = mix(cl, M.milk, 0.35), ry = b.ry, bc = M[b.b];
+  const el = (a, c, dy = 0, s = 1) => [[-a, dy], [-a * 0.82, dy - c * 0.6], [-a * 0.42, dy - c * 0.93], [a * 0.06, dy - c * 1.0], [a * 0.5, dy - c * 0.88], [a * 0.86, dy - c * 0.52], [a, dy + 0.01], [a * 0.84, dy + c * 0.57], [a * 0.44, dy + c * 0.92], [-a * 0.03, dy + c * 1.02], [-a * 0.47, dy + c * 0.9], [-a * 0.85, dy + c * 0.55]].map(([p, q2]) => [p * s, q2 * s]);
+  const low = b.p[b.p.length - 1], bd = [[-1, 0.0], ...b.p.slice(1).map(([a, c]) => [-a, c]), [-low[0] * 0.5, low[1] + 0.12], [low[0] * 0.5, low[1] + 0.13], ...b.p.slice(1).reverse(), [1, 0]];
+  const arc = (h, amp = 0) => Array.from({ length: 13 }, (_, i) => { const u = -1 + i / 6; return [u, h + ry * 0.92 * Math.sqrt(Math.max(0, 1 - u * u)) + (amp ? (i % 2 ? amp : -amp) : 0)]; });
+  const bw = R * 0.075, band = { line: () => fil(tube(S(arc(0.16)), bw, 2), bc), line2: () => fil(tube(S(arc(0.12)), bw * 0.6, 2), bc) + fil(tube(S(arc(0.29)), bw * 0.6, 2), bc), zig: () => `<path d="M${S(arc(0.17, 0.05)).map((p) => p.map(r1).join(" ")).join("L")}" fill="none" stroke="${bc}" stroke-width="${r1(bw)}"/>`, wave: () => fil(tube(S(arc(0.18, 0.035)), bw * 0.8, 3), bc), dots: () => S(arc(0.18)).slice(1, 12).map(([a, c]) => fil([[a - bw * 0.8, c], [a, c - bw * 0.9], [a + bw * 0.9, c], [a, c + bw * 0.8]], bc)).join("") }[b.kind]();
+  const out = form(S(bd), cl, band + fil(S([[0.42, -0.1], [1.1, -0.1], [1.1, 1.2], [-0.4, 1.2], [-0.2, 0.8], [0.3, 0.72], [0.62, 0.42], [0.72, 0.1]]), D, 0.7) + fil(S([[-0.9, 0.2], [-0.82, 0.22], [-0.7, 0.48], [-0.6, 0.64], [-0.78, 0.5]]), Lt), w, k);
+  const lv = lerp(0.2, 0.05, clamp(soup)), sa = 0.88 - lv * 0.4, inner = form(S(el(0.9, ry * 0.87)), D, fil(S(el(sa, ry * sa * 0.92, lv)), M.milk) + fil(S([[0.1, lv + 0.32], [0.6, lv + 0.18], [0.8, lv - 0.06], [0.95, lv + 0.1], [0.6, lv + 0.4], [0, lv + 0.45]]), mix(M.milk, M.bowlD, 0.25)) + [[-0.34, -0.04, 1], [0.12, 0.09, 0.8], [0.34, -0.1, 0.9]].map(([a, c, z], i) => form(S([[a - 0.12 * z, c + lv], [a - 0.02, c - 0.07 * z + lv], [a + 0.12 * z, c - 0.03 + lv], [a + 0.1 * z, c + 0.05 * z + lv], [a - 0.05, c + 0.07 * z + lv]]), mix(M.scar, M.milk, 0.3), "", w * 0.45, i)).join(""), w * 0.6, k + 9);
+  const rim = form(S(el(1, ry)), Lt, "", w, k + 5), hs = sp === null ? "" : (() => { const a = sp * Math.PI / 180, e = [Math.cos(a) * 1.62 * R, Math.sin(a) * 0.7 * R - 0.16 * R], t = [0.18 * R, (lv + 0.05) * R], an = Math.atan2(t[1] - e[1], t[0] - e[0]) * 180 / Math.PI; return spoon({ x: e[0], y: e[1], len: Math.hypot(t[0] - e[0], t[1] - e[1]), ang: an }) + fil(S([[-0.02, lv + 0.02], [0.2, lv - 0.05], [0.42, lv + 0.04], [0.3, lv + 0.16], [0.04, lv + 0.15]]), M.milk); })();
+  const sh = fil(S([[-0.55, low[1] + 0.02], [0.4, low[1] - 0.04], [1.25, low[1] - 0.18], [1.3, low[1] + 0.02], [0.7, low[1] + 0.2], [-0.2, low[1] + 0.22]]), M.tableD, 0.6);
+  return G(x, y, tilt, sh + out + rim + inner + hs);
+}
+const NEAR = [[250, 1420], [470, 1440], [700, 1430], [300, 1290], [520, 1300], [740, 1290]], SPD = [150, 200, 20, 205, 335, 345];
+export function bowls({ push = 0, spoons = true, skip = [], near = NEAR, nico = [540, 1060], soup = 0.8 } = {}) {
+  const ord = near.map((p, i) => [p, i]).sort((a, b) => a[0][1] - b[0][1]), wd = (y) => lerp(150, 186, clamp((y - 1290) / 140)), u = clamp(push), e = u * u * (3 - 2 * u), N = [nico[0] - 14 * e, nico[1] - 31 * e];
+  const end = (p, i, wq) => { const a = SPD[i] * Math.PI / 180; return [p[0] + Math.cos(a) * 0.81 * wq, p[1] + (Math.sin(a) * 0.35 - 0.08) * wq]; };
+  return { near: ord.map(([p, i]) => bowl({ x: p[0], y: p[1], w: wd(p[1]), n: i + 1, soup: soup - (i % 3) * 0.2, spoon: spoons && !skip.includes(i + 1) ? SPD[i] : null })).join(""), far: bowl({ x: N[0], y: N[1], w: 96, n: 7, soup, spoon: spoons && !skip.includes(7) ? 25 : null }), at: { near, nico: N, spoons: near.map((p, i) => end(p, i, wd(p[1]))) } };
+}
+
+// ------------------------------------------------------------ hats on pegs: 1 Bruno's beret, 2-5 the brothers' felt and straw hats, 6 Mateo's cap, 7 the small one
+export function hat(k = 2, { x = 540, y = 600, w: W0, peg = true, shade = true } = {}) {
+  const Wd = W0 ?? [150, 180, 186, 176, 190, 140, 118][k - 1], R = Wd / 2, w = clamp(R * 0.045, 1.8, 6), S = (L) => L.map(([a, b, c]) => [a * R, b * R, ...(c ? [c] : [])]), P = (L, c, o) => fil(S(L), c, o);
+  const pg = peg ? form(S([[-0.07, -0.2], [0.02, -0.25], [0.09, -0.18], [0.08, 0.14], [-0.06, 0.14]].map(([a, b]) => [a, b - 0.09])), M.peg, "", w * 0.7) : "", sh = (L) => shade ? `<g opacity=".3">${P(L.map(([a, b]) => [a + 0.12, b + 0.14]), E.ink)}</g>` : "";
+  let O, s;
+  if (k === 1) { O = [[-0.98, 0.44], [-0.86, 0.12], [-0.42, -0.1], [0.06, -0.14], [0.6, 0.0], [0.96, 0.34], [0.9, 0.72], [0.4, 0.94], [-0.24, 0.98], [-0.8, 0.84]];
+    s = form(S(O), M.beret, P([[0.3, -0.2], [1.1, 0.0], [1.1, 1.1], [-0.8, 1.1], [-0.6, 0.86], [0.1, 0.84], [0.62, 0.6], [0.66, 0.26]], E.ink, 0.45) + P([[-0.8, 0.34], [-0.5, 0.06], [-0.05, 0.0], [-0.42, 0.18], [-0.68, 0.48]], M.beretL) + line(S([[-0.3, 0.7], [0.0, 0.62], [0.36, 0.66]]), w * 0.6, M.beretL), w, 3) + form(S([[-0.04, -0.12], [-0.06, -0.26], [0.03, -0.29], [0.06, -0.12]]), M.beret, "", w * 0.7); }
+  else if (k === 6) { O = [[-0.86, 0.5], [-0.78, 0.1], [-0.36, -0.16], [0.16, -0.18], [0.66, 0.04], [0.86, 0.46], [0.8, 0.66], [0.98, 0.92], [0.4, 1.06], [-0.4, 1.06], [-0.96, 0.9], [-0.8, 0.66]];
+    s = form(S(O), M.pBlue, P([[0.3, -0.3], [1, -0.1], [1, 1.1], [0.1, 1.1], [0.46, 0.6]], M.pBlueD) + line(S([[-0.02, -0.2], [-0.08, 0.2], [-0.04, 0.6]]), w * 0.6) + line(S([[-0.5, -0.06], [-0.56, 0.3], [-0.46, 0.62]]), w * 0.5) + P([[-1, 0.84], [-0.4, 0.68], [0.4, 0.68], [1, 0.84], [1, 1.2], [-1, 1.2]], M.pBlueD) + P([[-0.7, 0.88], [-0.3, 0.78], [0.2, 0.78], [-0.2, 0.86]], M.pBlue), w, 5) + line(S([[-0.8, 0.68], [-0.3, 0.6], [0.3, 0.6], [0.8, 0.68]]), w * 0.8); }
+  else { const V = { 2: { c: "hatA", ch: 0.62, cw: 0.5, by: 0.3, band: M.hatAD, dip: 0.08 }, 3: { c: "hatB", ch: 0.5, cw: 0.52, by: 0.27, band: M.pBrownD, dip: 0.02 }, 4: { c: "pBrown", ch: 0.42, cw: 0.56, by: 0.25, band: M.pOchre, dip: 0.0 }, 5: { c: "hatB", ch: 0.66, cw: 0.46, by: 0.32, band: M.pBlueD, dip: 0.13 }, 7: { c: "hatB", ch: 0.56, cw: 0.5, by: 0.3, band: M.stripeT, dip: 0.06 } }[k], c = M[V.c], d = M[V.c + "D"], l = mix(c, M.linenL, 0.28), cy = 0.42, t = cy - V.ch, b = V.by, straw = V.c === "hatB";
+    O = [[-1, cy + 0.03], [-0.84, cy - b * 0.55], [-0.4, cy - b * 0.86], [0.1, cy - b * 0.88], [0.6, cy - b * 0.72], [0.98, cy - 0.03], [0.9, cy + b * 0.62], [0.44, cy + b * 1.08], [-0.1, cy + b * 1.22], [-0.6, cy + b * 1.02], [-0.92, cy + b * 0.6]];
+    s = form(S(O), c, P([[0.2, cy + 0.02], [1.1, cy - 0.3], [1.1, 1.2], [-0.7, 1.2], [-0.5, cy + b * 0.9], [0.1, cy + b * 0.86], [0.6, cy + b * 0.44]], d) + P([[-0.9, cy + 0.05], [-0.72, cy - b * 0.34], [-0.52, cy - b * 0.4], [-0.66, cy + 0.02], [-0.7, cy + b * 0.4]], l) + (straw ? [0.5, 0.75].map((f) => line(S([[-0.98 * f - 0.1, cy + 0.12], [-0.5 * f, cy + b * 1.2 * f], [0.1, cy + b * 1.3 * f], [0.6 * f + 0.1, cy + b * f]]), w * 0.4, d)).join("") : ""), w, k)
+      + form(S([[-V.cw, cy + 0.02], [-V.cw * 0.94, t + 0.2], [-V.cw * 0.7, t + 0.03], [-V.cw * 0.25, t - 0.02], [0.02, t + V.dip], [V.cw * 0.35, t - 0.03], [V.cw * 0.78, t + 0.05], [V.cw * 0.98, t + 0.24], [V.cw * 1.02, cy + 0.03], [V.cw * 0.5, cy + 0.15], [-0.05, cy + 0.19], [-V.cw * 0.6, cy + 0.14]]), c, P([[V.cw * 0.2, t - 0.1], [1, t - 0.1], [1, 1], [0, 1], [V.cw * 0.42, cy - 0.1]], d) + P([[-V.cw * 0.84, cy - 0.1], [-V.cw * 0.8, t + 0.22], [-V.cw * 0.5, t + 0.08], [-V.cw * 0.56, cy - 0.12]], l) + fil(tube(S([[-0.7, cy - 0.08], [-V.cw * 0.6, cy + 0.02], [0, cy + 0.06], [V.cw * 0.6, cy + 0.02], [0.7, cy - 0.08]]), R * 0.075, 3), V.band) + (V.dip > 0.05 ? line(S([[0.01, t + V.dip - 0.02], [0.03, t + V.dip + 0.12], [0.0, t + V.dip + 0.2]]), w * 0.7) : ""), w * 0.9, k + 9); }
+  return G(x, y, 0, pg + sh(O) + s);
+}
+
+// ------------------------------------------------------------ the yellow flower
+export function flowerY({ x = 540, y = 1500, k = 120, ang = 0, laid = false } = {}) {
+  const w = clamp(k * 0.022, 1.6, 5), S = (L) => L.map(([a, b]) => [a * k, b * k]), g = mix(M.b5, M.flower, 0.12), gd = M.b5d;
+  const stem = fil(tube(S([[0, 0], [0.22, -0.035], [0.46, -0.03], [0.72, 0.0]]), k * 0.018 + w * 0.5, 4), E.ink) + fil(tube(S([[0, 0], [0.22, -0.035], [0.46, -0.03], [0.72, 0.0]]), k * 0.018, 4), g);
+  const leaf = (P, sd) => form(S(P), g, line(S([P[0], [(P[0][0] + P[3][0]) / 2, (P[0][1] + P[3][1]) / 2], P[3]]), w * 0.6, gd), w * 0.8, sd);
+  const pet = [-168, -118, -66, -18, 34, 84, 136].map((a, i) => { const L = 0.205 + 0.03 * hash(i + 3), f = 0.72 + 0.28 * Math.abs(Math.cos(a * Math.PI / 180)); return form(S([[0.02, 0], [0.08, -0.058], [L * 0.8, -0.072 + 0.02 * hash(i)], [L, -0.008], [L * 0.86, 0.062], [0.08, 0.05]].map((p) => { const r = rot(p, a); return [0.8 + r[0] * (laid ? f : 1), r[1] * (laid ? 0.7 : 1)]; })), i % 3 === 1 ? mix(M.flower, M.flowerD, 0.22) : M.flower, line(S([[0.05, 0], [L * 0.6, 0.004]].map((p) => { const r = rot(p, a); return [0.8 + r[0], r[1] * (laid ? 0.7 : 1)]; })), w * 0.6, M.flowerD), w * 0.8, i); }).join("");
+  const eye = form(S([[0.73, -0.02], [0.77, -0.065], [0.83, -0.06], [0.872, -0.01], [0.85, 0.05], [0.785, 0.058]]), M.flowerD, fil(S([[0.76, -0.03], [0.8, -0.05], [0.83, -0.02], [0.79, 0.0]]), M.flower), w * 0.8);
+  const sh = laid ? fil(S([[0.02, 0.05], [0.4, 0.04], [0.6, 0.1], [0.84, 0.2], [1.04, 0.12], [0.9, 0.24], [0.62, 0.2], [0.3, 0.09]]), M.earthDD, 0.55) : "";
+  return G(x, y, ang, sh + stem + leaf([[0.3, -0.03], [0.36, -0.12], [0.5, -0.17], [0.6, -0.13], [0.5, -0.07], [0.4, -0.02]], 3) + leaf([[0.18, -0.02], [0.26, 0.06], [0.4, 0.12], [0.5, 0.1], [0.4, 0.03], [0.28, -0.01]], 5) + pet + eye);
+}
+
+// ------------------------------------------------------------ straw
+// many stalks in one path per tone: each a sliver with a small bend
+function stalks(list, tones) {
+  const d = tones.map(() => ""); list.forEach(([x, y, a, len, w], i) => { const c = Math.cos(a), s = Math.sin(a), b = (hash(i * 3.1 + x) - 0.5) * len * 0.16, m = [x + c * len * 0.5 - s * b, y + s * len * 0.5 + c * b], e = [x + c * len, y + s * len], ox = -s * w / 2, oy = c * w / 2;
+    d[Math.floor(hash(i * 7.7 + y) * tones.length)] += `M${r1(x + ox)} ${r1(y + oy)}Q${r1(m[0] + ox)} ${r1(m[1] + oy)} ${r1(e[0])} ${r1(e[1])}Q${r1(m[0] - ox)} ${r1(m[1] - oy)} ${r1(x - ox)} ${r1(y - oy)}Z`; });
+  return d.map((v, i) => v ? `<path d="${v}" fill="${tones[i]}"/>` : "").join("");
+}
+export function strawBits(o = {}) {
+  if (typeof o === "number") o = { seed: o, x0: -150, x1: 150, y0: -30, y1: 30 };
+  const { x0 = 0, x1 = 1080, y0 = 1600, y1 = 1720, count = 60, seed = 1, len = 60 } = o;
+  const L = Array.from({ length: count }, (_, i) => { const h = (k) => hash(seed * 31 + i * 5.3 + k); return [lerp(x0, x1, h(1)), lerp(y0, y1, h(2)), (h(3) - 0.5) * 1.5 + (h(4) > 0.5 ? Math.PI : 0), len * (0.5 + 0.9 * h(5)), len * 0.075 * (0.7 + 0.7 * h(6))]; });
+  return stalks(L.map(([x, y, a, l, w]) => [x + w * 0.5, y + w * 0.9, a, l, w]), [M.strawDD]) + stalks(L, [M.straw, M.strawL, M.strawD, M.straw]);
+}
+export const strawIn = ({ pts = [], len = 40 } = {}) => pts.map(([x, y, a], i) => { const c = Math.cos(a * Math.PI / 180), s = Math.sin(a * Math.PI / 180), P = [[x - c * len * 0.4, y - s * len * 0.4], [x + (hash(i) - 0.5) * len * 0.16, y + (hash(i + 5) - 0.5) * len * 0.14], [x + c * len * 0.6, y + s * len * 0.6]]; return fil(tube(P, len * 0.055 + 1.6, 3), E.ink) + fil(tube(P, len * 0.055, 3), i % 2 ? M.strawL : M.straw); }).join("");
+export function strawHeap({ x = 540, y = 1640, w = 800, h = 200, seed = 1, tone = 1 } = {}) {
+  const f = tone < 1 ? (c) => mix(M.strawDD, c, tone) : (c) => c, T = [f(M.straw), f(M.strawL), f(M.strawD)], prof = (u) => Math.pow(Math.max(0, Math.sin(Math.PI * clamp(u))), 0.62) * (0.86 + 0.14 * Math.sin(u * 9 + seed));
+  const edge = (h0, sd, N) => { const P = []; for (let i = 0; i <= N; i++) { const u = i / N, a = hash(sd + i * 1.9); P.push([x - w / 2 + u * w + (a - 0.5) * w / N, y - h0 * prof(u) - (i % 2 ? h0 * 0.1 * a + 5 : 0), 1]); } return P; };
+  const mk = (h0, sd, base, cnt, up) => { const E0 = edge(h0, sd, 26), P = [...E0, [x + w * 0.44, y + h * 0.1, 1], [x + w * 0.18, y + h * 0.17], [x - w * 0.2, y + h * 0.16], [x - w * 0.45, y + h * 0.09, 1]];
+    const st = Array.from({ length: cnt }, (_, i) => { const g = (k) => hash(sd * 13 + i * 4.7 + k), u = g(1), top = h0 * prof(u), v = Math.pow(g(2), 0.8); const a = (u - 0.5) * 1.3 + (g(3) - 0.5) * 1.5 + (g(4) > 0.5 ? Math.PI : 0); return [x - w / 2 + u * w, y + h * 0.1 - top * v, a, h * (0.24 + 0.3 * g(5)), clamp(h * 0.024, 2.2, 7)]; });
+    const rim = Array.from({ length: 34 }, (_, i) => { const g = (k) => hash(sd * 17 + i * 3.3 + k), u = 0.03 + 0.94 * g(1); return [x - w / 2 + u * w, y - h0 * prof(u) * 0.95, -Math.PI / 2 + (u - 0.5) * 2 + (g(3) - 0.5) * 1.7, h * (0.12 + 0.2 * g(5)), clamp(h * 0.022, 2, 6)]; });
+    return stalks(rim.map(([a, b, c, l, z]) => [a, b, c, l + 4, z + 4]), [E.ink]) + form(P, base, fil([[x - w * 0.6, y - h0 * 0.35], [x - w * 0.2, y - h0 * 0.55], [x + w * 0.05, y - h0 * 0.25], [x + w * 0.36, y - h0 * 0.45], [x + w * 0.6, y - h0 * 0.1], [x + w * 0.6, y + h], [x - w * 0.6, y + h]], T[2], 0.7) + stalks(st, [T[0], T[1], T[2], T[1], f(M.strawDD)]), up, sd) + stalks(rim, [T[0], T[1]]); };
+  return { back: mk(h, seed + 1, T[0], 110, 3.5), front: mk(h * 0.42, seed + 40, T[0], 70, 3.5) + strawBits({ x0: x - w * 0.6, x1: x + w * 0.52, y0: y + h * 0.06, y1: y + h * 0.34, count: 40, seed: seed + 9, len: h * 0.3 }) };
+}
+
+// ------------------------------------------------------------ dust, blanket roll
+export function dust(t, { x = 540, y = 1500, w = 300, h = 90, dir = 0, dur = 0.9, count = 9, seed = 1, col = M.pathL } = {}) {
+  if (t <= 0 || t >= dur * 1.25) return ""; const d = ["", ""];   // the puffs of one tone are ONE shape, so where they overlap nothing shows; they shrink away, they don't blink out
+  for (let i = 0; i < count; i++) { const g = (k) => hash(seed * 19 + i * 6.1 + k), t0 = g(1) * 0.2 * dur, u = (t - t0) / (dur * (0.75 + 0.3 * g(2))); if (u <= 0 || u >= 1) continue; const e = 1 - (1 - u) * (1 - u), px = x + (g(3) - 0.5) * w + dir * e * w * (0.3 + 0.5 * g(4)) + (g(3) - 0.5) * w * 0.4 * e, R = h * (0.16 + 0.3 * g(5)) * Math.min(1, u * 5) * (0.5 + 0.7 * e) * Math.min(1, (1 - u) * 2.2), py = y - R * 0.5 - e * h * (0.3 + 0.75 * g(6));
+    d[i % 3 ? 0 : 1] += path(Array.from({ length: 9 }, (_, j) => { const a = j / 9 * 6.283, rr = R * (0.8 + 0.4 * hash(seed + i * 9 + j)); return [px + Math.cos(a) * rr * 1.35, py + Math.sin(a) * rr * 0.8]; })); }
+  const op = 0.6 * Math.min(1, (dur * 1.25 - t) / (dur * 0.6)); return d.map((v, i) => v ? `<path d="${v}" fill="${i ? mix(col, M.earthL, 0.5) : col}" opacity="${r1(op * 100) / 100}"/>` : "").join("");
+}
+export function blanketRoll({ x = 540, y = 1600, w: W0 = 260 } = {}) {
+  const R = W0 / 2, w = clamp(R * 0.03, 2, 5.5), S = (L) => L.map(([a, b]) => [a * R, b * R]), P = (L, c, o) => fil(S(L), c, o);
+  const st = (a, wd, c) => fil(tube(S([[a, -0.62], [a + 0.1, -0.3], [a + 0.07, 0.02]]), wd * R, 3), c);
+  return G(x, y, 0, P([[-1, -0.06], [0.2, -0.02], [1.2, -0.08], [1.2, 0.08], [0, 0.12], [-0.9, 0.06]], E.ink, 0.35)
+    + form(S([[-0.78, -0.54], [-0.3, -0.58], [0.3, -0.55], [0.86, -0.58], [1.02, -0.34], [0.98, -0.08], [0.84, 0.03], [0.2, 0.02], [-0.4, 0.04], [-0.8, 0.02]]), M.b4, st(-0.36, 0.05, M.stripe) + st(-0.2, 0.024, M.b3) + st(0.3, 0.05, M.stripe) + st(0.46, 0.024, M.b3) + st(0.8, 0.04, M.stripe) + P([[-1, -0.2], [0, -0.17], [1.1, -0.24], [1.1, 0.1], [-1, 0.1]], M.b4d, 0.65) + P([[-0.6, -0.5], [0, -0.53], [0.7, -0.52], [0.1, -0.47]], M.stripe, 0.35), w, 3)
+    + form(S([[-0.98, -0.3], [-0.92, -0.5], [-0.76, -0.56], [-0.6, -0.46], [-0.55, -0.24], [-0.62, -0.04], [-0.78, 0.04], [-0.93, -0.06]]), M.b4d, line(S([[-0.62, -0.1], [-0.6, -0.36], [-0.76, -0.48], [-0.9, -0.34], [-0.87, -0.1], [-0.74, -0.06], [-0.68, -0.22], [-0.76, -0.34], [-0.81, -0.2]]), w * 1.5, M.stripe), w, 5)
+    + [[-0.06, 1], [0.6, 2]].map(([a, sd]) => fil(tube(S([[a, -0.61], [a + 0.11, -0.3], [a + 0.07, 0.05]]), R * 0.035 + w * 0.6, 3), E.ink) + fil(tube(S([[a, -0.61], [a + 0.11, -0.3], [a + 0.07, 0.05]]), R * 0.035, 3), M.rope)).join(""));
+}
