@@ -24,5 +24,4 @@ intended S12b HAND_IN_FACE third.R#0  jumps, arms up beside the head, 60 px high
 intended S12a ARM_POP young.R#0  his hand goes up behind his ear; the elbow swings out once, clean at 12 fps
 intended S12a HAND_POP young.R#0  the same hand
 intended S12b ARM_POP *  he gets up, turns round and runs out past us in 1.4 s
-intended S12b HAND_POP *  the same run
 intended S12b LEG_POP *  the same run
