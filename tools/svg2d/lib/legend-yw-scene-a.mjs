@@ -113,12 +113,12 @@ S[3] = (s, x, t) => {
 };
 // ---------------------------------------------------------------- 4: he puts her mitten on
 S[4] = (s, x) => {   // m = how far the mitten is on her hand (0 only its rim .. 1 on); his hands hold it by the cuff
-  const R = HO.home("BED", { t: s }), m = tk(s, [[0.05, 0.12], [0.36, 0.6], [0.52, 0.55], [0.86, 1.04], [1.0, 1]]), tug = 10 * (pulse2(s, 0.1, 0.4) + pulse2(s, 0.52, 0.45)), c = W(x, "L04", "brother") + 0.75, co = seg(s, c, c + 0.1) * (1 - seg(s, c + 0.55, c + 0.85)), hack = co * Math.abs(Math.sin((s - c) * Math.PI * 4.2)), let0 = seg(s, 1.05, 1.32), pat = pulse2(s, 1.4, 0.3) + pulse2(s, 1.74, 0.3), beat = pulse2(s, 1.6, 0.16) + pulse2(s, 1.94, 0.16);
+  const R = HO.home("BED", { t: s }), m = tk(s, [[0.05, 0.12], [0.36, 0.6], [0.52, 0.55], [0.86, 1.04], [1.0, 1]]), tug = 10 * (pulse2(s, 0.1, 0.4) + pulse2(s, 0.52, 0.45)), c = Math.max(W(x, "L04", "brother") + 1.2, 2.2), co = seg(s, c, c + 0.1) * (1 - seg(s, c + 0.55, c + 0.85)), hack = co * Math.abs(Math.sin((s - c) * Math.PI * 4.2)), let0 = seg(s, 1.05, 1.32), pat = pulse2(s, 1.4, 0.3) + pulse2(s, 1.74, 0.3), beat = pulse2(s, 1.6, 0.16) + pulse2(s, 1.94, 0.16);
   const hx = 520 + tug, hy = 1186 + 6 * beat, mx = hx - 112 * (1 - m), cuff = mx + 44;
   const a = PP.person("axel", { ...P3(V.BED.people.axel), t: s, x: 330 + 10 * hack, y: 930 + 16 * co + 14 * hack, yaw: 38, headYaw: 46 - 14 * co, pitch: 12 + 16 * co, roll: 4 * hack, wet: 1, blink: s < 1 ? 0 : undefined, look: [0.6, 0.7], expr: ex(s, [[0, "sick"], [c - 0.05, "cough", 0.1], [c + 0.6, "sick", 0.25]]), legs: false, hands: { L: { at: [cuff - 6 - 34 * let0, hy + 72 + 6 * let0], pose: "hold", z: 0.95, aim: [1, -0.25] }, R: { at: [cuff + 2 - 30 * let0, hy - 64 - 8 * let0 + (8 * beat) - 64 * pat], pose: "rest", z: 0.8, aim: [1, 0.12] } } });
   const e = PP.person("elin", { ...P3(V.BED.people.elin), t: s, yaw: -38, headYaw: -52, wear: "open", pose: "sit", expr: "worried", pitch: 10 + 4 * co, look: [-0.5, 0.5 - 0.6 * co], bareR: true, hands: { L: { at: [hx, hy], pose: "relax", z: 0.85, aim: [-1, 0.02] }, R: { lap: true } } });
-  const mit = PP.mitten({ x: mx - 6, y: hy + 2, k: 158, state: "worn", ang: 178, side: -1, t: s }).svg;
-  return push(cam(lerp(1.16, 1.24, s / x.d), [588, 1080], [540, 1080]), R.back + HO.inBed(a.front) + R.mid + e.svg + mit + a.hands + (R.front ?? "") + R.light);
+  const mit = PP.mitten({ x: mx - 6, y: hy + 2, k: 158, state: "worn", ang: 178, side: -1, t: s }).svg, id = uid("m"), mitC = m < 0.99 ? `<clipPath id="${id}"><rect x="${f1(lerp(440, 370, m))}" y="900" width="500" height="600"/></clipPath><g clip-path="url(#${id})">${mit}</g>` : mit;
+  return push(cam(lerp(1.16, 1.24, s / x.d), [588, 1080], [540, 1080]), R.back + HO.inBed(a.front) + R.mid + e.svg + mitC + a.hands + (R.front ?? "") + R.light);
 };
 // a soft up and down: 0 at a, 1 in the middle, 0 at a + d
 function pulse2(t, a, d) { const u = (t - a) / d; return u <= 0 || u >= 1 ? 0 : Math.sin(Math.PI * u) ** 2; }
@@ -146,7 +146,7 @@ S[7] = (s, x, t) => {
   const { a, d } = loc(x, t);
   if (x.framing === "A") {
     const F0 = WO.sawFirAt("cross"), u = lerp(0.02, 1, lin(a, -0.12, 0.95)), at0 = -0.12 + 1.07 * (F0 - 0.02) / 0.98, fall = lin(a, at0, at0 + 1.12), stop = 0.42, hit = jolt(a, at0 + 0.68 * 1.12, 0.3, 7);
-    return pathFrame({ t: 5 + s, k: 238 + 6 * seg(a, 0, stop), step: 0.02 + 0.42 * Math.min(a, stop) / stop, way: "cross", saw: u, fall, ...(() => { const c = cam(1.16, [430, 1000], [540, 1000]); return { ...c, dx: c.dx + hit[0], dy: c.dy + hit[1] }; })(),
+    return pathFrame({ t: 5 + s, k: 238 + 6 * seg(a, 0, stop), step: 0.5 + 0.25 * ease(Math.min(a, stop) / stop), way: "cross", saw: u, fall, ...(() => { const c = cam(1.16, [430, 1000], [540, 1000]); return { ...c, dx: c.dx + hit[0], dy: c.dy + hit[1] }; })(),
       fin: u < 1 ? { up: 1 - seg(u, 0.9, 1), bulge: 1 } : null,
       elin: { blink: 0, expr: ex(a, [[0, "worried"], [0.5, "wideEyes", 0.2]]), look: tk(a, [[0, [0.1, 0]], [0.5, [0.1, 0]], [0.62, [-0.9, 0]], [1.1, [-0.9, 0]], [1.2, [0.9, 0]]]), shrug: 0.7 * go(a, 0.42, 0.62), hold: seg(a, 0.5, 0.7), headYaw: -8 } });
   }
@@ -166,7 +166,7 @@ S[8] = (s, x) => {
   return burstFrame({ t: s, heal: 1 - lin(s, 0.1, 0.32), throw: lin(s, 0.1, 1.45), ember: seg(s, 0.9, 1.5), ex: ex0, z: lerp(1.0, 1.05, seg(s, 0.9, x.d)), at: [560, 1000], dx: j[0] + land[0], dy: j[1] + land[1],
     sow: s > 0.16 ? { rise, open: tk(s, [[0, 0.1], [0.6, 0.15], [1.15, 0.62], [1.7, 0.48], [2.5, 0.42]]), embers: (i, u) => (i === 0 ? lin(s, 0.62, 0.72) : wave(em, 1)(i, u)), shake: 0.8 * pulse(s, 1.24, 0.6), tilt: tk(s, [[1.3, 0], [1.75, -3.5], [2.05, -3.5], [2.4, -7]]), steam: seg(s, 1.2, 1.5) } : null,
     elin: { x: V.BURST.people.elin[0] + ex0, expr: ex(s, [[0, "worried"], [0.12, "scared", 0.14]]), bow: lerp(0, -8, step), pitch: lerp(4, -14, step), shrug: 0.5 * step, headYaw: lerp(88, 72, step), wind: [-0.7 * pulse(s, 0.15, 0.7), -0.2 * pulse(s, 0.15, 0.7)],
-      hands: { L: { at: tk(s, [[0.1, [92, 1500]], [0.42, [50, 1390]]]), pose: "flat", z: -0.15, aim: tk(s, [[0.1, [-0.3, 1]], [0.42, [-0.75, 0.1]]]), palm: "down" }, R: { at: tk(s, [[0.1, [330, 1470]], [0.42, [395, 1300]]]), pose: "flat", z: -0.1, aim: tk(s, [[0.1, [0.3, 0.9]], [0.3, [0.9, 0]], [0.44, [0.45, -0.9]]]) } } } });
+      hands: { L: { at: tk(s, [[0.08, [165, 1600]], [0.44, [50, 1390]]]), pose: "flat", z: -0.15, aim: tk(s, [[0.08, [0.05, 1]], [0.44, [-0.75, 0.1]]]), palm: "down" }, R: { at: tk(s, [[0.08, [338, 1635]], [0.44, [395, 1300]]]), pose: "flat", z: -0.1, aim: tk(s, [[0.08, [0.1, 1]], [0.28, [0.9, 0.1]], [0.44, [0.45, -0.9]]]) } } } });
 };
 // ---------------------------------------------------------------- 9, 10A: one hand of clear air
 const SOW9 = [570, 950, 900];
@@ -203,7 +203,7 @@ S[11] = (s, x, t) => {
   const { a, d } = loc(x, t);
   if (x.framing === "A") {
     const em = lin(a, 0.02, 0.72), down = seg(a, 0.42, 1.02), rise = 1 - down;
-    return burstFrame({ t: 6 + s, heal: seg(a, 0.72, 1.08), ember: 1 - seg(a, 0.1, 0.7), sow: rise > 0.012 ? { rise, open: 0.1 * (1 - down), tilt: -4, embers: wave(em, -1), steam: 0 } : null, elin: { expr: "bite", tear: 0.85, bow: -8, hands: { L: { pose: "mouth" }, R: { at: [330, 1470], pose: "relax", z: -0.1, aim: [0.3, 0.9] } } } });
+    return burstFrame({ t: 6 + s, heal: seg(a, 0.72, 1.08), ember: 1 - seg(a, 0.1, 0.7), sow: rise > 0.012 ? { rise, open: 0.1 * (1 - down), tilt: -4, embers: wave(em, -1), steam: 0 } : null, elin: { expr: "bite", tear: 0.85, bow: -8, hands: { L: { pose: "mouth" }, R: null } } });
   }
   const b = x.bells[0] - (x.f0 ?? x.t0), out = go(a, 0.02, 0.42, 0.05), up = seg(a, b + 0.03, b + 0.16), R = WO.wood("EYES", { t: 9 + s, stir: 1 });
   const e = PP.person("elin", { ...P3(V.EYES.people.elin), y: 870, t: s, blink: 0, tear: 0.85, tearFrost: 0.6, expr: ex(a, [[0, "scared"], [0.12, "worried", 0.25], [b, "wideEyes", 0.15]]), look: [lerp(0.35, 0.1, up), lerp(0.9, -0.9, up)], pitch: lerp(lerp(4, 13, out), -4, up), wetR: 1, frostR: lerp(0.05, 1, seg(a, 0.2, d)), hands: { L: { at: [lerp(560, 640, out), lerp(1190, 1385, out)], pose: "flat", palm: "away", z: 0.9, aim: [0.12, -1] } } });
@@ -213,7 +213,7 @@ S[11] = (s, x, t) => {
 // ---------------------------------------------------------------- 12: every window green, and no footprints
 S[12] = (s, x) => {
   const b0 = x.bells[0] - x.t0, sw = clamp(WO.bellSwing(s - b0) + (s < b0 ? 1 : Math.max(0, 1 - (s - b0) / 0.2)) * WO.bellSwing(s + 0.35), -1, 1), R = WO.wood("FAR", { t: s, bell: sw, lit: 1 }), go1 = seg(s, -0.6, 1.75), stop = seg(s, 1.55, 1.85), q = [lerp(120, 262, go1), lerp(1320, 1220, go1), lerp(178, 154, go1)];
-  const e = PP.person("elin", { x: q[0], y: q[1], k: q[2], t: s, yaw: lerp(150, 164, stop), headYaw: lerp(140, 148, stop), pitch: -4 * stop, pose: stop < 1 ? "walk" : "stand", step: (0.05 + 0.92 * go1 * 1.55) % 1, frostR: 1, wetR: 1, light: { from: [640, 900], col: E.greenL, a: 0.3 } });
+  const e = PP.person("elin", { x: q[0], y: q[1], k: q[2], t: s, yaw: lerp(150, 164, stop), headYaw: lerp(140, 148, stop), pitch: -4 * stop, pose: stop < 1 ? "walk" : "stand", step: (3.25 - 1.45 * (1 - go1)) % 1, frostR: 1, wetR: 1, light: { from: [640, 900], col: E.greenL, a: 0.3 } });
   return push({ z: lerp(1.08, 1.15, s / x.d), at: [560, 1010] }, R.back + e.svg + (R.front ?? "") + (R.light ?? ""));
 };
 // ---------------------------------------------------------------- 13, 15: through the keyhole
