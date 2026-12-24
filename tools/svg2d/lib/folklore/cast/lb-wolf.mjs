@@ -17,7 +17,7 @@
 //   ribbon(o): lb-wolf-hand.mjs header
 import * as LB from "../../legend-lb-look.mjs"; import * as BP from "../../legend-lb-plan.mjs";
 import { path, sample, tube, solid, fill, line, l2, lerp, clamp, ease, span, D, mix, hash, pol, angOf, lw } from "./lb-wolf-ink.mjs";
-import { ribbon, hand } from "./lb-wolf-hand.mjs"; import { head, eyeBall, hairCol, strand } from "./lb-wolf-head.mjs"; import { pal, torso, limb, neck, strip, sling } from "./lb-wolf-body.mjs";
+import { ribbon, hand } from "./lb-wolf-hand.mjs"; import { head, eyeBall, hairCol, strand } from "./lb-wolf-head.mjs"; import { pal, torso, limb, neck, strip, sling } from "./lb-wolf-body.mjs"; import { postArm, clawsEdge } from "./lb-wolf-edge.mjs";
 export { ribbon, eyeBall };
 const { M, E } = LB, V = BP.VIEWS;
 export const unfoldU = (t, cues = []) => { let u = 0; cues.slice(0, 6).forEach((c, i) => { const d = [.16, .16, .16, .16, .3, .5][i], q = (t - c) / d, a = i < 4 ? .04 : .02; u += t < c ? 0 : q < 1 ? ease(q) * (1 + a) : 1 + a * Math.exp(-(t - c - d) * 14) * Math.cos((t - c - d) * 34); }); return u; };
@@ -33,7 +33,7 @@ const T01 = (t, s) => Math.sin(t * s);
 const UP = { sp: [[.12, .5], [.36, .3], [.68, .2], [1.02, .17], [1.36, .18], [1.68, .26], [1.93, .5], [2.06, .9]], be: [[.16, 1.2], [.38, 1.36], [.68, 1.44], [1, 1.42], [1.3, 1.3], [1.54, 1.12], [1.72, 1.1], [1.88, 1.22]] };
 const DOWN = { sp: [[-.2, -.5], [.02, -.82], [.28, -.99], [.56, -1.02], [.84, -.94], [1.08, -.76], [1.26, -.47], [1.34, -.12]], be: [[-.2, -.08], [0, .02], [.28, .04], [.54, .04], [.8, .04], [1, .04], [1.16, .04], [1.28, .04]] };
 function unfold(o) {
-  const v = V.RUN.heads.wolf, { t = 0, u = 6, beams = 528, floor = 1235, bed = [608, 914], k = v.k, x = v.x, y = v.y, howl = 0, dark = .4, warm = .9, rim = E.moonRim, sway = 0 } = o, j = [0, 1, 2, 3, 4, 5].map((i) => Math.max(0, Math.min(1.05, u - i))), r = j[4], c = j[5], br = .008 * T01(t, 1.8) * (r > .5 ? 1.6 : 1);
+  const v = V.RUN.heads.wolf, { t = 0, u = 6, beams = 528, floor = 1235, bed = [608, 914], k = v.k, x = v.x, y = v.y, howl = 0, dark = 0, warm = .9, rim = E.moonRim, sway = 0 } = o, j = [0, 1, 2, 3, 4, 5].map((i) => Math.max(0, Math.min(1.05, u - i))), r = j[4], c = j[5], br = .008 * T01(t, 1.8) * (r > .5 ? 1.6 : 1);
   const mixP = (a, b, i) => { const f = [bed[0] + a[0] * k * .92, bed[1] + .92 * (a[1] - (j[2] * .26 + j[3] * .34) * [0, 0, 0, .3, .8, 1.05, 1.1, 1.1][i] * (1 - Math.min(1, r))) * k], g = [x + b[0] * k, beams + (b[1] + br) * k], m = l2(f, g, r); return [m[0] + .22 * k * Math.sin(Math.PI * clamp(r)) * (i / 7), m[1]]; };
   const bod = torso({ spine: DOWN.sp.map((p, i) => mixP(p, UP.sp[i], i)), belly: DOWN.be.map((p, i) => mixP(p, UP.be[i], i)), k, dark: lerp(.72, dark, clamp(r)), warm: warm * lerp(.25, 1, clamp(r)), rim }), T = bod.at, dk = (a) => lerp(.72, dark, clamp(a));
   const hy = bed[1] - .42 * k, hx = bed[0] - .56 * k, H = { x: lerp(hx, x, c), y: lerp(hy, y, c) - .06 * k * howl, k: k * lerp(.93, 1, c) };
@@ -89,17 +89,11 @@ function over(o) {
   const HC = hairCol(), on = ease(span(s, .75, 1)), sy = o.shawlY ?? y + .72 * k; let d = "", shn = ""; if (on > .01) [[.255, .02, .95, .034, .1], [.27, -.05, 1.2, .026, .22], [.24, .1, .7, .02, .05], [.285, -.1, 1.36, .02, .34], [.262, .05, 1.05, .015, .28]].forEach(([a, b, L, w, r], i) => { const p = h.at.P(a, b, -.05), n = 9, C = [p]; let q = p; const ln = L * k * on;
     for (let g = 1; g <= n; g++) { const u = g / n, below = clamp((q[1] - (sy - .1 * k)) / (.2 * k)), an = lerp(90 - 10 * Math.sin(u * 4 + i), 22 + 13 * i % 30, ease(below)) + 1.5 * T01(t + i, 1.5); q = pol(q, an, ln / n); C.push(q); }
     const S2 = sample(C, 2); d += path(tube(S2, (u) => k * w / 2 * (1 - .93 * u ** 1.6), { tip: false })); if (i < 3) shn += line(C.slice(1, 8).map(([X, Y]) => [X - w * k * .16, Y]), lw(k) * .42, i % 2 ? HC.s : HC.l, { op: .8 }); });
-  return { back: ball + rag + nk + h.back, front: h.front, claws: d ? fill(d, HC.f) + shn : "", at: { ...h.at, x, y, roll } };
+  // its left arm: from the chest under the ceiling to the door post, three fingers round the wood (edge = after the house's mid, before Mama)
+  const tm = ((t + (o.tapAt ?? 1.1)) % 3.4 + 3.4) % 3.4, pa = postArm({ x: o.x ?? v.x + 62, y: o.y ?? v.y, k, off: -(1 - e) * 1.6 * k, s, grip: o.grip ?? span(s, .7, 1), tap: o.tap ?? Math.sin(Math.PI * span(tm, 0, .7)), lean: l, t, dark: Math.max(0, dark - .08), warm, rim, sway });
+  return { back: pa.chest + ball + rag + nk + h.back, edge: pa.arm, front: h.front, claws: d ? fill(d, HC.f) + shn : "", at: { ...h.at, x, y, roll, wristL: pa.at.wrist, elbowL: pa.at.elbow, tips: pa.at.tips } };
 }
 // ---- 24b, 26
-function clawsEdge(o) {
-  const { x = 960, y = 1180, k = 420, open = 0, t = 0, dark = .25, warm = .6 } = o, C = pal(dark), W = lw(k) * .9, F = [], N = [];
-  [[-.62, .0, 1.0], [-.27, -.09, 1.12], [.06, .02, .95]].forEach(([dy, dx, L], i) => { const m = i === 1 ? ease(open) : 0, tr_ = .6 * T01(t + i, 1.3), A = [176 - 10 * i, 168 + 8 * m, 118 + 44 * m, 92 + 58 * m], l = [.42, .3 * L, .26 * L, .1], P = [[x + (.62 + dx) * k, y + dy * k]]; l.forEach((q, g) => P.push(pol(P.at(-1), A[g] + tr_, q * k)));
-    const S = sample(P, 5), e = S.at(-1), a = angOf(S.at(-3), e), c = sample([pol(e, a + 180, .06 * k), e, pol(e, a - 6, .15 * k), pol(pol(e, a - 6, .15 * k), a + 20 + 10 * m, .16 * k)], 4);
-    F.push({ d: path(tube(S, (u) => k * (u < .5 ? lerp(.105, .078, u / .5) : u < .68 ? .078 + .008 * Math.sin((u - .5) / .18 * Math.PI) : lerp(.078, .05, (u - .68) / .32)))), f: C.f, in: line(S.slice(2).map((p) => [p[0] + .02 * k, p[1] + .04 * k]), .06 * k, C.d, { a: .1, b: .1 }) + line(S.slice(3, 18).map((p) => [p[0] - .01 * k, p[1] - .052 * k]), W * .8, C.l) + line(S.slice(4, 15).map((p, g) => [p[0], p[1] + .006 * k * Math.sin(g)]), W * .4, C.dd) + line(S.slice(6).map((p) => [p[0] + .012 * k, p[1] + .072 * k]), W * 1.1, C.w, { op: warm }) });
-    N.push({ d: path(tube(c, (u) => k * .05 * (1 - u) ** .7 + .4, { tip: false })), f: C.claw, in: line(c.map((p) => [p[0] - .014 * k, p[1] - .004 * k]), W * .7, C.clawL, { a: .2, b: .5 }) }); });
-  return { front: "", claws: solid(N, { w: W }) + F.slice().reverse().map((f) => solid([f], { w: W, rim: o.rim ?? E.moonRim, rx: -.2, ry: -.5, rw: .25 })).join(""), at: { tips: N.length } };
-}
 function feetShadow(o) {
   const { x = 550, y = 1462, w = 128, h = 13, u = 0, spill = 46 } = o, st = (i) => { const q = u * 2 - i; return ease(clamp(q - Math.floor(u) * 0, 0, 1)); }, a = [x - .85 * w + st(1) * 1.5 * w, x + .75 * w + st(0) * 1.5 * w];
   const foot = (c, s) => { const P = [[-.5, 0, 1], [-.46, .7], [-.4, 1, 1], [-.3, .72], [-.16, .78], [-.06, 1.12, 1], [.04, .76], [.2, .72], [.33, 1, 1], [.42, .66], [.5, 0, 1]]; return fill(P.map(([X, Y, z]) => [c + X * w * (1 + .12 * Y), y + h / 2 + Y * spill * s, z]), E.ink, .55) + fill([[c - .5 * w, y - h / 2 - 1, 1], [c + .47 * w, y - h / 2 - 1, 1], [c + .5 * w, y + h / 2 + 1, 1], [c - .53 * w, y + h / 2 + 1, 1]], "#050409"); };
