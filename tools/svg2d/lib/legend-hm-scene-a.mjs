@@ -205,7 +205,7 @@ const ON = {
   22(t, x) {
     const s = x.s, w = x.word("L19", 8) - x.t0, L = sm(w - .15, w + .4, s);
     return ["dawn", { t, z: 1.03 + .09 * sm(w - .6, 4, s), p: [560, 860], hot: .35 * (1 - sm(0, 2.5, s)), smoke: 1,
-      she: { blink: pulse(s, 1.62, .17), yaw: -15, headYaw: K(s, [[0, 2], [.7, -20], [4, -24]]), hands: rise(K(s, [[.4, 0], [1.05, .96], [1.35, 1], [2.05, 0]])), expr: L > 0 ? { from: "sees", to: "kind", u: L } : { from: "sad", to: "sees", u: sm(.4, .9, s) }, smile: 0, look: K(s, [[0, [.1, .5]], [.6, [-.8, -.05]], [1.2, [-.75, .1]], [1.6, [-.3, .5]], [w, [-.8, -.05]]]), pitch: K(s, [[0, 10], [.7, 0], [1.4, 4], [w, 0]]), tear: .3 * sm(w + .2, w + 1, s), smile: .8 * L },
+      she: { blink: pulse(s, 1.62, .17), yaw: -15, headYaw: K(s, [[0, 2], [.7, -20], [4, -24]]), hands: rise(K(s, [[.3, 0], [1.02, .985], [1.4, 1], [2.1, 0]]), pulse(s, 1.02, .42) > 0 ? Math.sin((s - 1.02) * 52) * Math.sin(Math.PI * (s - 1.02) / .42) : 0), expr: L > 0 ? { from: "sees", to: "kind", u: L } : { from: "sad", to: "sees", u: sm(.4, .9, s) }, smile: 0, look: K(s, [[0, [.1, .5]], [.6, [-.8, -.05]], [1.2, [-.75, .1]], [1.6, [-.3, .5]], [w, [-.8, -.05]]]), pitch: K(s, [[0, 10], [.7, 0], [1.4, 4], [w, 0]]), tear: .3 * sm(w + .2, w + 1, s), smile: .8 * L },
       he: { yaw: 120, headYaw: K(s, [[0, 84], [1, 78]]), expr: { from: "sees", to: "kind", u: L }, shake: .15 * (1 - sm(1, 2, s)), lean: K(s, [[w, 0], [w + .8, 4]]), roll: K(s, [[w, 0], [w + .7, 5]]) } }];
   },
   23(t, x) {
@@ -247,7 +247,7 @@ const ON = {
   },
 };
 // 22: Rosa's gesture that stops half way: her left hand from the lap towards the mouth, the back of the fingers first
-const rise = (u) => ({ R: { at: [lerp(640, 655, u) + 46 * Math.sin(Math.PI * u), lerp(1747, 1235, u)], pose: "rest", to: "relax", u: clamp(u * 1.6), aim: mixV([-.5, .12, .85], [-.8, -.42, .25], u), palm: mixV([0, -1, .1], [.1, .1, 1], u), z: lerp(.62, .72, u), swing: 26 } });
+const rise = (u, j = 0) => ({ R: { at: [lerp(640, 668, u) + 60 * Math.sin(Math.PI * u) + 3 * j, lerp(1747, 1030, u) + 5 * j], pose: "rest", to: "relax", u: clamp(u * 1.6), aim: mixV([-.5, .12, .85], [-.78, -.62, .2], u), palm: mixV([0, -1, .1], [.1, .1, 1], u), z: lerp(.62, .78, u), swing: 26 } });
 // the REAL seconds after the shot's start of every picture moment that has a sound
 // (with the lengths of timing.json of 24 Dec 2026: framing B of 2 = 1.4, of 24 = 1.8, C of 10 = 2.1, of 27 = 3.2)
 export const HITS = {
