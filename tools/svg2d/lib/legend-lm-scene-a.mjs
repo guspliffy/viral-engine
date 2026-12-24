@@ -97,10 +97,10 @@ function s5(t, x) {
 function s6(t, x) {
   const f = x.f, s = LF.field("SHIRT", { t, shimmer: 1 }), fr = LD.far({ t, at: V.SHIRT.people.lady }), b = at("SHIRT", "boy"), q = at("SHIRT", "farmer"), land = 0.92, dy = -190 * (1 - ease(lin(f, 0.25, land))), on = f >= land, sq = 9 * hump(f, land, land + 0.22);
   const st = (ph) => Math.sin(f * 4.1 + ph), pitch = 17 - 3 * hump(f, land, land + 0.3) - 9 * seg(f, 2.2, 2.6);
-  const bo = { ...b, y: b.y + sq, t, yaw: 8, headYaw: 6, pitch, expr: ex(f, [[0, "proud"], [0.75, "beam"]], 0.35), look: tk(f, [[0.72, [0, 0.9]], [0.86, [0, -0.7]], [1.15, [0, -0.6]], [1.35, [0, 0.9]], [2.3, [0, 0.9]], [2.5, [0.1, -0.1]]]), hat: on, legs: false, hands: { L: { at: [b.x - 72 + 5 * st(0), b.y + 452 + 46 * st(0)], z: 0.55, pose: "chest", aim: [0.75, 0.35, 0.1], palm: "away" }, R: { at: [b.x + 66 + 5 * st(1.9), b.y + 492 + 42 * st(1.9)], z: 0.55, pose: "chest", aim: [-0.75, 0.35, 0.1], palm: "away" } } };
+  const bo = { ...b, y: b.y + sq, t, yaw: 8, headYaw: 6, pitch, expr: ex(f, [[0, "proud"], [0.75, "beam"]], 0.35), look: tk(f, [[0.72, [0, 0.9]], [0.86, [0, -0.7]], [1.15, [0, -0.6]], [1.35, [0, 0.9]], [2.3, [0, 0.9]], [2.5, [0.1, -0.1]]]), hat: on, legs: false, hands: { L: { at: [b.x - 72 + 5 * st(0), b.y + 452 + 46 * st(0)], z: 0.55, pose: "chest", aim: [0.8, 0.16, 0.1], palm: "away" }, R: { at: [b.x + 66 + 5 * st(1.9), b.y + 492 + 42 * st(1.9)], z: 0.55, pose: "chest", aim: [-0.8, 0.16, 0.1], palm: "away" } } };
   const H = on ? null : hatOnHead({ x: bo.x, y: bo.y + dy, k: bo.k, yaw: 6, pitch: lerp(4, 17, lin(f, 0.25, land)), roll: 5 * (1 - lin(f, 0.25, land)), t }), p = LK.person("boy", bo), hold = [bo.x + 262, bo.y - 78 + (on ? 0 : dy)];
   // his hand lets go of the brim and he walks out of the picture, without one look: she is left standing over the boy's shoulder
-  const gx = 640 * ease(lin(f, land + 0.1, land + 1.35)), open = seg(f, land + 0.03, land + 0.2), fa = gx > 635 ? { svg: "" } : LK.person("farmer", { ...q, x: q.x + 100 + gx, y: q.y + 9 * Math.abs(Math.sin(gx * 0.02)), t, yaw: 118, headYaw: lerp(105, 124, seg(f, 0.9, 1.4)), hatDown: true, legs: false, hands: { L: { at: [hold[0] + gx + 26 * open, hold[1] - 14 * open + 170 * ease(gx / 420)], z: 0.5, pose: "grip", aim: [lerp(-0.6, -0.3, open), -0.7, 0.1], palm: "down", swing: 20 } } });
+  const gx = 640 * ease(lin(f, land + 0.1, land + 1.95)), open = seg(f, land + 0.03, land + 0.2), fa = gx > 635 ? { svg: "" } : LK.person("farmer", { ...q, x: q.x + 100 + gx, y: q.y + 9 * Math.abs(Math.sin(gx * 0.02)), t, yaw: 118, headYaw: lerp(105, 124, seg(f, 0.9, 1.4)), hatDown: true, legs: false, hands: { L: { at: [hold[0] + gx + 26 * open, hold[1] - 14 * open + 170 * ease(gx / 420)], z: 0.5, pose: "grip", aim: [lerp(-0.6, -0.3, open), -0.7, 0.1], palm: "down", swing: 20 } } });
   return s.back + PR.heat(fr.back, { x: 560, y: 560, w: 180, h: 420, t }) + s.mid + (H ? H.back : "") + p.svg + (H ? H.front : "") + fa.svg + s.front + s.light;
 }
 function s7(t, x) {
@@ -119,7 +119,7 @@ function cart(t, x, roll) {
   const fm = LK.person("farmer", { ...at("CART", "farmer"), t, y: at("CART", "farmer").y + jo * 0.8, pose: "sitCart", yaw: 172, headYaw: roll ? 176 : tk(f, [[0, 170], [0.12, 170], [0.4, 138], [2.05, 138], [2.4, 168]]), hatDown: true, talk: roll ? 0 : x.talk("L08", t), pitch: roll ? 4 : 2 * Math.sin(t * 6) * (x.talk("L08", t) > 0.06 ? 1 : 0) });
   const b0 = at("CART", "boy"), J = W([q.at.jug[0] - 0.52 * q.at.jugK * 150, q.at.jug[1]]); let b;
   if (roll) {
-    const step = tk(f, [[0, 0.05], [0.95, 0.98], [1.45, 1.24]]), bx = tk(f, [[0, 196], [0.95, 292], [1.35, 286]]), rch = tk(f, [[0, 0.35], [0.3, 0.8], [0.9, 1], [1.15, 1], [1.5, 0]]), wave = seg(f, 1.45, 1.8), gap = tk(f, [[0, 140], [0.9, 62], [1.1, 96]]), hx = Math.min(J[0] - gap, bx + 235), hand = [lerp(bx + 120, hx, rch), lerp(1230, J[1] + 6, rch)], wv = [bx + 128 + 26 * Math.sin((f - 1.5) * 13), 850];
+    const step = tk(f, [[0, 0.05], [0.95, 0.98], [1.45, 1.24]]), bx = tk(f, [[0, 196], [0.95, 292], [1.35, 286]]), rch = tk(f, [[0, 0.35], [0.3, 0.8], [0.9, 1], [1.15, 1], [1.5, 0]]), wave = seg(f, 1.45, 1.8), gap = tk(f, [[0, 140], [0.9, 62], [1.1, 96]]), hx = Math.min(J[0] - gap, bx + 235), hand = [lerp(bx + 120, hx, rch), lerp(1230, J[1] + 6, rch)], wv = [bx + 168 + 24 * Math.sin((f - 1.5) * 13), 1010];
     const hR = wave > 0 ? [lerp(hand[0], wv[0], wave) + 70 * Math.sin(Math.PI * wave), lerp(hand[1], wv[1], wave)] : hand;
     b = LK.person("boy", { ...b0, x: bx, y: b0.y + 4 * Math.sin(step * TAU * 2), t, pose: "walk", step, legs: true, yaw: 56, headYaw: 60, lean: tk(f, [[0, 5], [0.9, 13], [1.4, 1]]), expr: ex(f, [[0, "hope"], [1.15, "beam"]], 0.25), talk: 0.5 * hump(f, 1.2, 1.5) + 0.5 * hump(f, 1.6, 2), hat: true, look: [0.8, 0.05], hands: { R: { at: hR, z: 0.6, pose: wave > 0.35 ? "push" : "flat", aim: wave > 0 ? [lerp(1, 0.1, wave), lerp(-0.05, -1, wave), 0.15] : [1, -0.05, 0.1], palm: wave > 0.5 ? "away" : "up", swing: 24 } } });
   } else { const nod = hump(f, 1.15, 1.45) + hump(f, 1.5, 1.8); b = LK.person("boy", { ...b0, y: b0.y + 4 * nod, t, yaw: 52, headYaw: 58, pitch: 12 * nod - 3, expr: ex(f, [[0, "hope"], [0.95, "beam"]], 0.25), hat: true, look: [0.8, 0] }); }
@@ -127,7 +127,7 @@ function cart(t, x, roll) {
   let lady, gu = "";
   if (!roll) { const l = LD.far({ t, at: V.CART.people.lady7 }); lady = PR.heat(l.back, { x: 420, y: 660, w: 200, h: 360, t, a: 0.6 }); }
   else {   // the gust runs through the wheat from left to right; behind it she stands
-    const gx = lerp(-160, 1300, lin(f, 1.08, 1.62)), big = gx > -100 ? LD.tree({ t, hats: [0, 1] }).back : "", sm = gx < 700 ? LD.far({ t, at: V.CART.people.lady7 }).back : ""; const half = (d, inner) => (inner ? PR.clip(d, inner) : "");
+    const gx = lerp(-160, 1300, lin(f, 1.08, 1.62)), big = gx > -100 ? LD.tree({ t, hats: [0, 1], x: 670, hemY: 1120 }).back : "", sm = gx < 700 ? LD.far({ t, at: V.CART.people.lady7 }).back : ""; const half = (d, inner) => (inner ? PR.clip(d, inner) : "");
     lady = gx <= -100 ? sm : half(PR.P([[gx, -200], [1400, -200], [1400, 2100], [gx - 90, 2100]]), sm) + half(PR.P([[-300, -200], [gx, -200], [gx - 90, 2100], [-300, 2100]]), big);
     if (gx > -120 && gx < 1260) for (let i = 0; i < 26; i++) { const y = 640 + 560 * hash(i * 3.1), X = gx - 160 * hash(i * 1.7) + 60 * Math.sin(f * 9 + i), w = 34 + 60 * hash(i * 5); gu += PR.O([[X - w, y + 12 * Math.sin(i + f * 7)], [X, y - 9], [X + w * 0.7, y - 18 * hash(i)]]); }
     gu = gu ? ln(gu, 7, PR.WH.wheatL, 0.95) + puff(gx - 40, 900, 170, 0.35, 3) : "";
@@ -182,7 +182,7 @@ function s11(t, x) {
 }
 function s12(t, x) {
   if (x.framing === "B") { const e = x.ev.blade12, d = t - e; return collarShot(t, { near: 0.62 + 0.38 * slide(t, e), sx: -20 + 60 * slide(t, e), gulp: lin(t, e + 0.22, e + 0.66), sweat: 1, snap1: d < 0 ? 0 : 0.105 * (d < 0.1 ? d / 0.1 : Math.exp(-(d - 0.1) * 5) * (0.75 + 0.25 * Math.cos((d - 0.1) * 40))) }); }
-  const e = x.ev.stone12, so = x.word("L11", "soft."), rp = 0.16 + 0.6 * pulse(t, e + 0.1, 1.7) ** 1.3, s = LF.pond({ t, ripple: rp, stone: lin(t, e - 0.35, e + 0.75), sag: 14 * go(t, so, so + 0.35, 0.3) }), v = x.lead("L11", t), l = bright(() => LD.reflection({ t, k: 350, y: 800, near: 0.8 * ease(lin(x.f, 0, 2.87)), ripple: rp * 0.8, a: 0.62, mouth: herLips(v, t) }));
+  const e = x.ev.stone12, so = x.word("L11", "soft."), rp = 0.16 + 0.6 * pulse(t, e + 0.1, 1.7) ** 1.3, s = LF.pond({ t, ripple: rp, stone: lin(t, e - 0.35, e + 0.75), sag: 14 * go(t, so, so + 0.35, 0.3) }), v = x.lead("L11", t), l = bright(() => LD.reflection({ t, k: 350, y: 800, near: 0.8 * ease(lin(x.f, 0, 2.87)), ripple: rp * 0.8, a: 0.78, mouth: herLips(v, t) }));
   return push(1.05 + 0.05 * lin(x.f, 0, 2.87), [600, 860], s.bottom + l.back + l.front + l.top + s.surface + s.front);
 }
 // the reflection takes its light from the noon above the water
@@ -203,7 +203,8 @@ function s14(t, x) {
   return push(1.02 + 0.03 * lin(f, 0, 2.43), [560, 1150], s.back + s.mid + l.body + (L ? L.arm + L.sleeve + L.hand.back : "") + p.svg + (L ? L.hand.front : "") + l.head + s.front);
 }
 function s15(t, x) {
-  const f = x.f, c = x.ev.chin15, [g0, g1] = x.ev.gape15, v = x.talk("L15", t), g = lin(t, g0, g1), gape = 0.3 * ease(lin(g, 0, 0.5)) + 0.7 * ease(lin(g, 0.4, 0.94)), still = seg(t, c - 0.35, c - 0.1), lf = 1 - (1 - lin(t, c, c + 0.3)) ** 2, near = tk(t, [[55.9, 0.7], [56.5, 0.78], [57.0, 0.8], [c, 0.8]]) + 0.2 * lf;
+  const c = x.ev.chin15, [g0, g1] = x.ev.gape15; t = Math.min(t, g1);   // wide open, then nothing moves any more
+  const f = t - (x.f0 ?? x.t0), v = x.talk("L15", t), g = lin(t, g0, g1), q = lin(g, 0.35, 1), gape = g < 0.35 ? 0.12 * g / 0.35 : 0.12 * (1 + 2 * q) * (1 - q) ** 2 + 0.223 * q * (1 - q) ** 2 + q * q * (3 - 2 * q), still = seg(t, c - 0.35, c - 0.1), lf = 1 - (1 - lin(t, c, c + 0.3)) ** 2, near = tk(t, [[55.9, 0.7], [56.5, 0.78], [57.0, 0.8], [c, 0.8]]) + 0.2 * lf;
   const s = LF.sky("CHIN", { t, wind: 1 - still }), l = LD.chin({ gape, near, grip: [-90, 1290], elbow: [-260, 1000], t, calm: 1 - still, lookAt: eye("CHIN", 0, -40 * lf), mouth: herLips(x.lead("L15", t), t, 0.4) }), up = l.at.lift ?? 0;
   const p = boy("CHIN", { t, dy: -up + breath(t, 2 * (1 - still)), yaw: 20, headYaw: 38, pitch: -14 * lf, talk: v, expr: ex(t, [[0, "stammer"], [55.95, "think"], [56.55, "stammer"], [57.05, "nothing"]], 0.18), sweat: 1, blink: 0, idle: lerp(1, 0.25, still), look: tk(t, [[55.2, [0.85, -0.3]], [55.9, [0.85, -0.3]], [56.0, [-0.95, 0.05]], [56.22, [-0.95, 0.05]], [56.33, [0.5, 0.7]], [56.5, [0.5, 0.7]], [56.6, [0.85, -0.3]], [56.98, [-0.6, -0.5]], [c, [-0.2, 0.95]], [c + 0.16, [0.9, -0.35]]]) });
   return push(1 + 0.07 * ease(lin(f, 0.3, 3.2)), [700, 1010], s.back + l.back + p.svg + l.front + l.top);
