@@ -41,6 +41,7 @@ import { add, sub, mul, unit, mv, Ry } from "./kit/skeleton.mjs";
 const { M, E, INK, lerp, clamp, hash, mix, uid } = LL, D2R = Math.PI / 180, TAU = Math.PI * 2, R1 = (v) => Math.round(v * 10) / 10;
 const sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); };
 export const resetIds = figIds;
+const seat = (st, cam) => (st._cam = cam);   // the clothes of the farmer ask where his wrist is on the screen
 const TILT = 0.12, SEED = { boy: 1, farmer: 4, little: 7 };
 const PALM = { down: [0, -1, 0.1], up: [0, 1, 0.1], us: [0, 0, 1], away: [0, 0, -1] }, POSE = { relax: "relax", grip: "grip", flat: "palm", push: "palm", point: "pointUp", fist: "fist", rest: "rest", hold: "hold" };
 const LIT = ["bskin", "bskinL", "fskin", "fskinL", "lskin", "lskinL", "shirt", "shirtL", "lshirt", "sleeve", "old", "vest", "vestL", "bhair", "bhairL", "fhair", "fhairL", "lhair", "lhairL", "hatL", "trous", "patch", "shorts", "straw", "strawL"];
@@ -54,7 +55,7 @@ const rimmed = (svg, col, d) => svg.replace(/<use href="#([^"]+)" fill="([^"]+)"
 const short = (d) => { let cx = 0, cy = 0, o = "", first = true; for (const sub of d.slice(1).split("Z")) { if (!sub) continue; const P = thinOut(sub.replace(/^M/, "").split("L").map((q) => q.split(" ").map((v) => Math.round(+v * 10)))), num = (v) => { const a = Math.abs(v), t = (a % 10 ? (a < 10 ? "." + a : (a / 10).toFixed(1)) : String(a / 10)); return (v < 0 ? "-" : "") + t; }, pair = (x, y) => { const b = num(y); return num(x) + (b[0] === "-" ? b : " " + b); }; o += (first ? "M" : "m") + pair(P[0][0] - cx, P[0][1] - cy); [cx, cy] = P[0]; first = false; const sx = cx, sy = cy; let l = "l"; for (const [x, y] of P.slice(1)) { if (x === cx && y === cy) continue; const q = pair(x - cx, y - cy); o += l === "l" ? l + q : q[0] === "-" ? q : " " + q; l = ""; cx = x; cy = y; } o += "z"; cx = sx; cy = sy; } return o; };
 // points that lie on the line between their neighbours (less than .3 px off) are left out
 const thinOut = (P) => { const keep = new Uint8Array(P.length), go = [[0, P.length - 1]]; keep[0] = keep[P.length - 1] = 1; while (go.length) { const [a, b] = go.pop(), dx = P[b][0] - P[a][0], dy = P[b][1] - P[a][1], l = Math.hypot(dx, dy); let w = 0, n = -1; for (let i = a + 1; i < b; i++) { const ex = P[i][0] - P[a][0], ey = P[i][1] - P[a][1], d = l > 0.5 ? Math.abs(ex * dy - ey * dx) / l : Math.hypot(ex, ey); if (d > w) { w = d; n = i; } } if (w > 3) { keep[n] = 1; go.push([a, n], [n, b]); } } return P.filter((_, i) => keep[i]); };
-const slim = (svg) => svg.replace(/<clipPath id="([^"]+)c">((?:<path d="[^"]*"\/>)+)<\/clipPath><defs><g id="\1">\2<\/g><\/defs>/g, (m, id, p) => `<defs><path id="${id}" d="${p.replace(/<path d="|"\/>/g, "")}"/></defs><clipPath id="${id}c"><use href="#${id}"/></clipPath>`).replace(/ d="(M[-\d. MLZ]+Z)"/g, (m, d) => ` d="${short(d)}"`);
+const slim = (svg) => svg.replaceAll('stroke="#1a1226"', `stroke="${E.ink}"`).replace(new RegExp(`stroke="${E.ink}" stroke-width="([\\d.]+)"`, "g"), (m, v) => `stroke="${E.ink}" stroke-width="${R1(+v * 0.84)}"`).replaceAll("#1a1226", E.ink).replace(/<clipPath id="([^"]+)c">((?:<path d="[^"]*"\/>)+)<\/clipPath><defs><g id="\1">\2<\/g><\/defs>/g, (m, id, p) => `<defs><path id="${id}" d="${p.replace(/<path d="|"\/>/g, "")}"/></defs><clipPath id="${id}c"><use href="#${id}"/></clipPath>`).replace(/ d="(M[-\d. MLZ]+Z)"/g, (m, d) => ` d="${short(d)}"`);
 
 // a piece the depth sort draws a second time keeps its shape, but is defined only once: every id stays unique
 const once = (svg) => { const seen = new Set(), first = (m, id) => (seen.has(id) ? "" : (seen.add(id), m)); return svg.replace(/<defs><path id="([^"]+)" d="[^"]*"\/><\/defs>/g, first).replace(/<clipPath id="([^"]+)">.*?<\/clipPath>/g, first).replace(/<path id="([^"]+)" [^>]*\/>(?!<\/defs>)/g, (m, id) => (first(m, id) ? m : `<use href="#${id}"/>`)); };
@@ -70,7 +71,7 @@ function setUp(who, o, K, id, camY) {
   else if (pose === "kneel") { const sL = p.knee - p.ankle, one = (o.knee ?? (who === "farmer" ? "one" : "both")) === "one", f = (x) => ({ ball: [x, 0.02 * z, -sL * 0.98 - 0.1 * z], planted: false, pitch: 72 }), up = o.front === "R" ? "R" : "L", sit = clamp(o.sit ?? 0); kit = { root: [0, lerp((p.hip - p.knee) * 0.985 + 0.14 * z, p.knee * 0.55, sit), -0.3 * sit * z], feet: { L: f(p.hw * 1.45), R: f(-p.hw * 1.45) }, legPole: [0.1, -0.2, 1] }; if (one) { kit.feet[up] = { ball: [(up === "L" ? 1 : -1) * p.hw * 1.5, 0, (p.hip - p.knee) * 0.98 + 0.42 * p.foot], planted: true, yaw: up === "L" ? 12 : -12 }; kit.legPole = [0.12, 0.35, 1]; } }
   else if (pose === "pull") {   // one bundle = one turn of o.step: 0 bends down and grips, .35 rips, .6 swings it aside, 1 bends again
     const q = (((o.step ?? 0) % 1) + 1) % 1, w = 1 - sm(0.22, 0.46, q) + sm(0.72, 1, q); kit = { root: [0, p.hip * lerp(0.965, 0.87, w), -0.12 * z * w], feet: { L: footAt(p, p.hw * 1.9), R: { ...footAt(p, -p.hw * 1.9) } }, legPole: [0.55, 0, 1], pullW: w, pullQ: q }; S0.pitch += lerp(5, 40, w); S0.bend += lerp(6, 36, w); S0.side += 9 * Math.sin(Math.PI * sm(0.42, 0.95, q)); }
-  else kit = { root: [0.03 * wt * z, p.hip - 0.02 * z, 0], feet: { L: footAt(p, p.hw * 1.25), R: footAt(p, -p.hw * 1.25) } };
+  else kit = { root: [0.03 * wt * z, p.hip - 0.02 * z, 0], feet: { L: footAt(p, p.hw * 1.3, 0, 30), R: footAt(p, -p.hw * 1.3, 0, 30) } };
   const st = standing(P, { t, yaw, seed, pose: { ...kit, ...S0, hands: {}, head: { yaw: clamp(((hy - yaw + 540) % 360) - 180, -78, 78), tilt: clamp(((o.roll ?? 0) - lean * 0.6) * cy, -30, 30), nod: clamp((o.pitch ?? 0) * 0.5, -14, 14) } } });
   st.noLegs = o.legs === false; if (o.headArt) st.headArt = o.headArt; const lx = o.light?.from ? (Math.sign(o.light.from[0] - o.x) || 1) : typeof o.light === "number" ? o.light : 1;
   st.face = { expr: o.expr ?? "calm", look: o.look, talk: o.talk ?? 0, blink: Math.max(o.blink ?? 0, idle > 0 && o.blink === undefined ? blinkAt(t, seed) : 0), light: lx, yaw: hy, roll: (o.roll ?? 0) + lean * 0.35 + 0.8 * wt + sh * 1.6 * jig, pitch: (o.pitch ?? 0) + sh * 1.6 * Math.sin(t * TAU * 4.6 + seed + 1), k: o.k, x: o.x + wt * 0.004 * o.k, y: o.y - sh * 0.014 * jig * o.k, bodyYaw: yaw };
@@ -114,7 +115,7 @@ const armsOnly = (P) => ({ ...P, draw(st, cam) { const r = P.draw(st, cam); retu
 export function person(who, o = {}) {
   o = { ...o, who };
   return lit(o.light, () => {
-    const u = setUp(who, o, o.k), { st } = u, cam = camera({ x: 0, y: u.Y, k: o.k, tilt: TILT, lt: u.lx }); let head = {}; const draw = st.P.head; st.P.head = (a, b) => { const h = draw(a, b); head = h.at ?? {}; return h; };
+    const u = setUp(who, o, o.k), { st } = u, cam = camera({ x: 0, y: u.Y, k: o.k, tilt: TILT, lt: u.lx }); seat(st, cam); let head = {}; const draw = st.P.head; st.P.head = (a, b) => { const h = draw(a, b); head = h.at ?? {}; return h; };
     const fin = (s) => pack(slim(o.rim ? rimmed(s, o.rim, 0.02 * o.k * u.lx) : s)); st.hide = { L: !!u.over.L, R: !!u.over.R }; let front = fin(scene([st], [], cam).svg), hands = ""; const { at, miss } = points(u, cam, head);
     if (u.over.L || u.over.R) { const s2 = { ...st, P: armsOnly({ ...st.P, head: () => ({ back: "", front: "", at: {} }) }), hide: { L: !u.over.L, R: !u.over.R } }; hands = fin(scene([s2], [], cam).svg); }
     if (JUG(o)) { const J = drawJug(at, o); if (u.over.L || u.over.R) hands = J + hands; else front = J + front; }
@@ -124,7 +125,7 @@ export function person(who, o = {}) {
 }
 export function group(L) {
   const K = L[0].k; return lit(L[0].light, () => {
-    const name = (o, i) => (L.findIndex((q) => q.who === o.who) === i ? o.who : o.who + i), Y = Math.max(...L.map((o, i) => setUp(o.who, { ...o, hands: undefined }, K, name(o, i)).Y)), us = L.map((o, i) => setUp(o.who, o, K, name(o, i), Y)), cam = camera({ x: 0, y: Y, k: K, tilt: TILT, lt: us[0].lx }), heads = us.map(() => ({})); us.forEach((u, i) => { const d = u.st.P.head; u.st.P.head = (a, b) => { const h = d(a, b); heads[i] = h.at ?? {}; return h; }; });
+    const name = (o, i) => (L.findIndex((q) => q.who === o.who) === i ? o.who : o.who + i), Y = Math.max(...L.map((o, i) => setUp(o.who, { ...o, hands: undefined }, K, name(o, i)).Y)), us = L.map((o, i) => setUp(o.who, o, K, name(o, i), Y)), cam = camera({ x: 0, y: Y, k: K, tilt: TILT, lt: us[0].lx }), heads = us.map(() => ({})); us.forEach((u) => seat(u.st, cam)); us.forEach((u, i) => { const d = u.st.P.head; u.st.P.head = (a, b) => { const h = d(a, b); heads[i] = h.at ?? {}; return h; }; });
     let svg = scene(us.map((u) => u.st), [], cam).svg; svg = once(pack(slim(svg))); if (L[0].rim) svg = rimmed(svg, L[0].rim, 0.02 * K * us[0].lx); const people = us.map((u, i) => points(u, cam, heads[i])); return { back: "", front: svg, hands: "", svg, people };
   });
 }
