@@ -1,0 +1,82 @@
+intended S01 ARM_RATIO her.R#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S01 ARM_RATIO her.L#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S01 ELBOW_UP her.R#0 her design: elbows higher than her back
+intended S01 ELBOW_UP her.L#0 her design: elbows higher than her back
+intended S06 ARM_RATIO girl.L#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S06 ELBOW_UP her.L#0 her design: elbows higher than her back
+intended S09 ARM_RATIO girl.L#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S09 ARM_RATIO girl.R#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S12 ARM_RATIO girl.L#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S16 ARM_RATIO her.R#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S17 ARM_RATIO girl.L#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S17 ARM_SHORT girl.R#0 arm goes behind the body or out of the picture
+intended S18 ARM_RATIO girl.L#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S18 ARM_RATIO girl.R#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S19 ARM_RATIO girl.R#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S20 ARM_RATIO girl.L#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S20 ARM_RATIO girl.R#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S21 ARM_SHORT girl.R#0 arm goes behind the body or out of the picture
+intended S22 ARM_RATIO girl.L#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S22 CROSS girl.R#0 both hands on the turning broom
+intended S22 ARM_RATIO girl.R#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S24 ARM_SHORT girl.L#0 arm goes behind the body or out of the picture
+intended S24 ARM_SHORT girl.R#0 arm goes behind the body or out of the picture
+intended S25 ARM_RATIO girl.L#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S25 ARM_RATIO girl.R#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S26 ARM_RATIO dad.R#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S26 ARM_RATIO girl.L#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S26 ARM_RATIO girl.R#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S28 ARM_RATIO dad.R#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S28 ARM_RATIO tot.L#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S28 ARM_RATIO tot.R#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S28 ARM_RATIO mum.R#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S28 ARM_RATIO girl.L#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S28 ARM_RATIO girl.R#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S28 ARM_RATIO boy.R#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S28 ARM_RATIO gramps.L#1 foreshortened or folded arm in this pose, looked at enlarged
+intended S28 ARM_RATIO dad.R#1 foreshortened or folded arm in this pose, looked at enlarged
+intended S28 ARM_RATIO tot.L#1 foreshortened or folded arm in this pose, looked at enlarged
+intended S28 ARM_RATIO tot.R#1 foreshortened or folded arm in this pose, looked at enlarged
+intended S28 ARM_RATIO mum.R#1 foreshortened or folded arm in this pose, looked at enlarged
+intended S28 ARM_RATIO girl.L#1 foreshortened or folded arm in this pose, looked at enlarged
+intended S28 ARM_RATIO girl.R#1 foreshortened or folded arm in this pose, looked at enlarged
+intended S28 ARM_RATIO boy.R#1 foreshortened or folded arm in this pose, looked at enlarged
+intended S29 ARM_RATIO girl.L#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S29 ARM_RATIO mum.R#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S29 ARM_RATIO mum.L#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S30 ARM_RATIO girl.L#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S30 ARM_RATIO girl.R#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S32 ARM_RATIO boy.L#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S32 ARM_RATIO boy.R#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S32 ARM_RATIO tot.L#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S32 ARM_RATIO tot.R#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S32 ARM_RATIO mum.R#0 foreshortened or folded arm in this pose, looked at enlarged
+intended S33 ELBOW_UP her.R#0 her design: elbows higher than her back
+intended S01 HAND_IN_FACE girl.L#0 the touch is the acting (hands on the mouth, hand on the hair)
+intended S01 HAND_IN_FACE girl.R#0 the touch is the acting (hands on the mouth, hand on the hair)
+intended S09 HAND_POP girl.L#0 first frame of the grip / hand comes in
+intended S09 WRIST_BEND girl.L#0 hand closes round a pole, cloth or stone, looked at enlarged
+intended S09 WRIST_BEND girl.R#0 hand closes round a pole, cloth or stone, looked at enlarged
+intended S10 HAND_EDGE her.L#1 hand comes in from the picture's edge
+intended S13 HAND_EDGE her.R#0 hand comes in from the picture's edge
+intended S22 WRIST_BEND girl.L#0 hand closes round a pole, cloth or stone, looked at enlarged
+intended S22 WRIST_BEND girl.R#0 hand closes round a pole, cloth or stone, looked at enlarged
+intended S25 WRIST_BEND girl.L#0 hand closes round a pole, cloth or stone, looked at enlarged
+intended S28 HAND_IN_FACE mum.R#0 the touch is the acting (hands on the mouth, hand on the hair)
+intended S28 WRIST_BEND boy.R#0 hand closes round a pole, cloth or stone, looked at enlarged
+intended S28 HAND_EDGE dad.L#0 hand comes in from the picture's edge
+intended S29 HAND_IN_FACE mum.R#0 the touch is the acting (hands on the mouth, hand on the hair)
+intended S29 WRIST_BEND girl.L#0 hand closes round a pole, cloth or stone, looked at enlarged
+intended S30 WRIST_BEND girl.L#0 hand closes round a pole, cloth or stone, looked at enlarged
+intended S30 WRIST_BEND girl.R#0 hand closes round a pole, cloth or stone, looked at enlarged
+intended S30 HAND_POP girl.L#0 first frame of the grip / hand comes in
+intended S32 HAND_IN_FACE boy.R#0 the touch is the acting (hands on the mouth, hand on the hair)
+intended S32 WRIST_BEND mum.R#0 hand closes round a pole, cloth or stone, looked at enlarged
+intended S33 HAND_IN_FACE girl.L#0 the touch is the acting (hands on the mouth, hand on the hair)
+intended S33 HAND_IN_FACE girl.R#0 the touch is the acting (hands on the mouth, hand on the hair)
+intended S16 FOOT_UP her.R#0 walking away from us or kneeling, the sole is seen
+intended S16 FOOT_UP her.L#0 walking away from us or kneeling, the sole is seen
+intended S17 FOOT_UP girl.L#0 walking away from us or kneeling, the sole is seen
+intended S17 FOOT_UP girl.R#0 walking away from us or kneeling, the sole is seen
+intended S19 FOOT_UP girl.L#0 walking away from us or kneeling, the sole is seen
+intended S19 FOOT_UP girl.R#0 walking away from us or kneeling, the sole is seen
