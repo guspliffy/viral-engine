@@ -108,13 +108,13 @@ function s3(t, x) {
   const s = x.s, k = K3(x), low = seg(s, k.let + 0.1, x.d + 0.15), reach = seg(s, k.take - 0.5, k.take), u = s < k.let ? lin(s, 0.3, k.down) : 1 - 0.9 * seg(s, k.let + 0.05, x.d + 0.1);
   const P = [mixV([690, 900], [560, 1180], low), lerp(50, 62, low)], len = GL, on = gunMid(P[0][0], P[0][1], P[1], len, {}).on, rest = [[230, 1500], [500, 1480]];
   const hang = (S, to) => ({ at: mixV(rest[S], to, reach), z: 0.85, pose: reach > 0.55 ? "grip" : "relax", aim: reach > 0.55 ? [0.25, -1, 0] : [0, 1, 0.1], palm: "away" });
-  const gun = (a) => { const free = s >= k.let; if (free) return gunMid(P[0][0], P[0][1], P[1], len); const g = a.at.grip; return gunMid(g[0], g[1], lerp(24, 50, seg(s, 0.3, k.down)), len); };
-  return treeDay({ t, arm: { u, hand: [690, 900], x0: 755, y0: 350, bar: lerp(24, 50, seg(s, 0.3, k.down)), d: 40 }, gun, let: s >= k.let + 0.05, gunFree: reach > 0.5, points: seg(s, 2.2, 2.4), z: 1 + 0.05 * ease(x.u), at: [560, 820],
-    man: { yaw: 40, basket: true, pitch: tk(s, [[0, -9], [1.2, -15], [k.let, -15], [x.d, -6]]), expr: ex(s, [[0, "tired"], [k.gun - 0.25, "amazed", 0.3]]), look: tk(s, [[0, [0.6, -0.8]], [k.down, [0.6, -0.6]], [k.let, [0.6, -0.5]]]), hands: { L: hang(0, on(-0.24)), R: hang(1, on(0.07)) } } });
+  const own = s >= k.take, gun = (a) => { if (own) return null; const g = a.at.grip; return gunMid(g[0], g[1], lerp(24, 50, seg(s, 0.3, k.down)), len); };
+  return treeDay({ t, arm: { u, hand: [690, 900], x0: 755, y0: 350, bar: lerp(24, 50, seg(s, 0.3, k.down)), d: 40 }, gun, let: s >= k.let + 0.05, gunFree: own || reach > 0.5, points: seg(s, 2.2, 2.4), z: 1 + 0.05 * ease(x.u), at: [560, 820],
+    man: { yaw: 40, basket: true, ...(own ? { gun: "hand", gunHand: "L", gunAng: P[1] } : {}), blink: Math.max(0, 1 - Math.abs(s - 0.75) / 0.09), pitch: tk(s, [[0, -9], [1.2, -15], [k.let, -15], [x.d, -6]]), expr: ex(s, [[0, "tired"], [k.gun - 0.25, "amazed", 0.3]]), look: tk(s, [[0, [0.6, -0.8]], [k.down, [0.6, -0.6]], [k.let, [0.6, -0.5]]]), hands: { L: { ...hang(0, on(-0.195)), ...(own ? { aim: [0.75, -0.6, 0.1], palm: "us" } : {}) }, R: hang(1, on(0.05)) } } });
 }
 function s4a(t, x) {
-  const s = x.s, q = w8(x), hand = seg(s, 0.05, 0.55);
-  const m = { yaw: 34, gun: "hand", gunHand: "L", gunAng: 74, expr: "promise", talk: x.talk("L04", t), pitch: -8 + 2.5 * hz(s, 0.5) + 5 * seg(s, q.w("L04", 5), q.ve("L04")), look: [0.6, -0.75], bow: 1.5 * seg(s, q.w("L04", 5), q.ve("L04")), hands: { R: { at: mixV([478, 1340], [385, 1262], hand), z: 0.62, aim: mixV([0.2, 0.9, 0], [-0.8, -0.35, 0], hand), palm: "away", pose: "relax", swing: 30 } } };
+  const s = x.s, q = w8(x), hand = go(s, 0, 0.4);
+  const m = { yaw: 34, gun: "hand", gunHand: "L", gunAng: 74, expr: "promise", blink: Math.max(0, 1 - Math.abs(s - 1.25) / 0.09), talk: x.talk("L04", t), pitch: -8 + 2.5 * hz(s, 0.5) + 5 * seg(s, q.w("L04", 5), q.ve("L04")), look: [0.6, -0.75], bow: 1.5 * seg(s, q.w("L04", 5), q.ve("L04")), hands: { R: { at: mixV([412, 1284], [385, 1262], hand), z: 0.62, aim: [-0.8, -0.35, 0], palm: "away", pose: "relax", swing: 30 } } };
   return treeDay({ t, z: 1.45 + 0.05 * ease(lin(t, x.f0, x.f1)), at: [120, 1060], points: 1, man: m });
 }
 // 4B: up in the leaves. It doesn't move. The leaves sway against the wind.
@@ -273,7 +273,7 @@ const HITS = {
   1: (x) => { const k = K1(x); return [[k.ember, "ember-off"], [k.land, "ember-land"], [1.0, "breath-out"], [2.3, "claw-open"]]; },
   2: (x) => { const k = K2(x); return [[k.heel, "heel"], [k.sole, "sole"], [k.lift, "foot-lift"], [k.lift + 0.45, "mud-in"], [k.gone, "print"]]; },
   3: (x) => { const k = K3(x); return [[0.3, "leaves"], [k.down, "arm-stop"], [k.take, "grab"], [k.let + 0.05, "claw-open"], [2.3, "eyes"]]; },
-  4: (x) => { const f = T4(x); return [[0.55, "hand-heart"], [f, "leaves"], [f + 0.4, "mouth-open"]]; },
+  4: (x) => { const f = T4(x); return [[0.3, "hand-heart"], [f, "leaves"], [f + 0.4, "mouth-open"]]; },
   5: (x) => { const k = K5(x); return [[k.bang, "bang"], [k.bird, "bird-fall"], [k.land, "thump"], [k.land + 0.75, "laugh"]]; },
   7: (x) => { const k = K7(x); return [...k.bang.map((b) => [b, "bang"]), ...k.land.map((b) => [b, "thump"]), [(k.bang[5] ?? 3) + 0.35, "yawn"]]; },
   9: (x) => { const k = K9(x); return [...k.frogs.map((f, i) => [f, "frog-stop-" + "LMR"[i]]), ...falls(0.2, 0.2 + stepRate * k.stop, (p) => (p - 0.2) / stepRate, "step"), [k.foot + 0.35, "it-heel"], [k.foot + 0.75, "it-sole"], [k.whistle, "whistle"], [k.stop, "stop"]]; },
