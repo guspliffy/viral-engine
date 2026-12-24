@@ -1,0 +1,74 @@
+{
+ "_about": "Say black (Karakoncolos, Turkey), folklore recipe A, 24 Dec 2026, v3 (after swipe review + two stranger checks). N the usual storyteller, G Gul (10), K the creature in its own voice, C the creature with Gul's copied voice (same cast as G, flat), O the creature with Grandma's voice, M her mother's voice: the real mother in the storm (L19, L21, L28), the creature with her voice at home (L23, L24; same cast, calm). VoxCPM2, voice base names. L30 is cut off on purpose by the cut to black.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "G": {
+   "cast": "girl"
+  },
+  "C": {
+   "cast": "girl"
+  },
+  "K": {
+   "cast": "deep-monster"
+  },
+  "O": {
+   "cast": "grandma"
+  },
+  "M": {
+   "cast": "mother"
+  }
+ },
+ "say": {},
+ "lines": [
+  [
+   "L419",
+   "M",
+   "Gül? Where are you?",
+   "natural"
+  ],
+  [
+   "L418",
+   "C",
+   "Mama... Mama, help me.",
+   "natural"
+  ],
+  [
+   "L409",
+   "G",
+   "My name is Gül.",
+   "natural"
+  ],
+  [
+   "L428",
+   "M",
+   "Gül? Gül! Where are you?",
+   "natural"
+  ],
+  [
+   "L519",
+   "M",
+   "Gül! Gül, where are you?",
+   "natural"
+  ],
+  [
+   "L518",
+   "C",
+   "Mama, please! Mama, help me!",
+   "natural"
+  ],
+  [
+   "L509",
+   "G",
+   "I'm Gül. My name is Gül.",
+   "natural"
+  ],
+  [
+   "L528",
+   "M",
+   "Where are you, Gül? Gül! Where are you?",
+   "natural"
+  ]
+ ]
+}
