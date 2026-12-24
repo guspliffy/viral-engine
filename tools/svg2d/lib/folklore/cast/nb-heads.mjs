@@ -26,7 +26,7 @@ export const SHIRO_B0 = { bi: 0.15, bo: 0, bf: 0, by: 0, lid: 0.14, lo: 0.1, er:
 export const SHIRO_EXPR = {
   calm: {}, kind: { mc: 0.5, lid: 0.22, lo: 0.3, bi: 0.2, fold: 0.4 }, tender: { bi: 0.5, mc: 0.4, lid: 0.3, wet: 0.4 },
   frightened: { bi: 0.85, bo: 0.15, by: 0.6, er: 1.42, lid: 0, pu: 0.86, mo: 0.42, mw: 0.95, mc: -0.5, wr: 1, sweat: 0.8 },
-  search: { bi: 1, bo: -0.1, bf: 0.55, by: 0.15, er: 1.32, lid: 0.02, pu: 0.92, mo: 0.3, mw: 0.98, mc: -0.5, wr: 0.8, lx: -0.6, ly: 0.35, fold: 0.5 },
+  search: { bi: 1.1, bo: -0.1, bf: 0.45, by: 0.25, er: 1.4, lid: 0, pu: 0.86, mo: 0.42, mw: 1.12, mc: -0.55, wr: 0.7, lx: -0.6, ly: 0.35 },
   tornOff: { bi: 0.5, bf: 0.9, er: 1.3, lid: 0.05, lo: 0.4, mo: 0.6, mw: 1.15, mc: -0.75, wr: 0.7, fold: 1, sweat: 0.8 },
   runBack: { bi: 0.9, by: 0.4, er: 1.4, lid: 0, pu: 0.85, mo: 0.5, mw: 1, mc: -0.5, wr: 1, sweat: 1 },
   breathless: { bi: 0.8, er: 1.15, lid: 0.12, mo: 0.38, rd: 0.35, mc: -0.2, wr: 0.6, sweat: 1, fold: 0.5 },
@@ -58,7 +58,7 @@ function shiroCap(c) {
 }
 const S_JAW = { 5: 0.99, 6: 0.98, 7: 0.965, 8: 0.95, 9: 0.93, 10: 0.915, 11: 0.92, 13: 0.92, 14: 0.93, 15: 0.985 };      // a younger, leaner jaw
 const manWarp = ([u, v], i, yaw) => { const m = yaw < 100 ? lerp(0, 0.17, clamp(yaw / 88)) : 0.17, f = 1 - (1 - (S_JAW[i] ?? 1)) * (i > 12 || yaw < 50 ? 1 : 0.3); return [m + (u - m) * f, v]; };
-export const shiroHead = makeHead({ who: "shiro", skin: ["skin", "skinL", "skinS"], warp: manWarp, cap: shiroCap, B0: SHIRO_B0, EXPR: SHIRO_EXPR, eye: { x: 0.155, y: 0.02, w: 0.172, h: 0.088, iris: 0.037, tilt: 0.014 }, brow: { up: 0.1, w: 0.041, arch: 0.012, end: 0.004 }, nose: { w: 0.043, y: 0.2 }, mouth: { y: 0.325, w: 0.2, lipH: 0.018, lip: 0.3 }, bag: 0,
+export const shiroHead = makeHead({ who: "shiro", young: true, skin: ["skin", "skinL", "skinS"], warp: manWarp, cap: shiroCap, B0: SHIRO_B0, EXPR: SHIRO_EXPR, eye: { x: 0.155, y: 0.02, w: 0.172, h: 0.088, iris: 0.037, tilt: 0.014 }, brow: { up: 0.1, w: 0.041, arch: 0.012, end: 0.004 }, nose: { w: 0.043, y: 0.2 }, mouth: { y: 0.325, w: 0.2, lipH: 0.018, lip: 0.3 }, bag: 0,
   extra: { skin: (c) => cheekHatch(c) } });
 function cheekHatch(c) { if (c.k < 170 || c.yaw > 110) return ""; const { F, lw, sk } = c, col = mix(sk[2], E.ink, 0.15); let s = ""; for (let i = 0; i < 4; i++) s += stroke([F(-0.262 + i * 0.026, 0.135 + i * 0.006), F(-0.284 + i * 0.026, 0.185 + i * 0.008)], lw * 0.5, col, 0.85); for (let i = 0; i < 3; i++) s += stroke([F(-0.3 + i * 0.018, 0.29 + i * 0.03), F(-0.262 + i * 0.02, 0.33 + i * 0.03)], lw * 0.55, col, 0.8); return s; }
 
@@ -81,7 +81,7 @@ const wifeCap = (c) => {
   return { under: away ? "" : bun, front: H.P.length ? shapeP(H.P, M.hair, lw, { in: parting(c, H, W_LINE, (a) => W_LINE(a) - 0.01) }) : "", over: away ? bun : "", arc: H.arc, back: small ? "" : "" }; };
 const W_LINE = ss([[0, -0.37], [10, -0.355], [28, -0.29], [46, -0.2], [58, -0.06], [66, 0.07], [73, 0.09], [80, -0.02], [100, -0.05], [112, 0.06], [130, 0.18], [180, 0.24]]);
 const blushOf = (c) => (c.k < 130 || c.yaw > 100 ? "" : [-1, 1].map((g) => (g > 0 && c.yaw > 55 ? "" : fillP(path(blob(...c.F(g * 0.2, 0.17), 0.06 * c.k, 0.03 * c.k, 5 + g, 0.12)), M.blush, 0.28))).join(""));
-export const wifeHead = makeHead({ ...WOMAN, who: "wife", cap: wifeCap, B0: WIFE_B0, EXPR: WIFE_EXPR, extra: { skin: blushOf } });
+export const wifeHead = makeHead({ ...WOMAN, young: true, who: "wife", cap: wifeCap, B0: WIFE_B0, EXPR: WIFE_EXPR, extra: { skin: blushOf } });
 const haru0 = makeHead({ ...WOMAN, noGlow: true, who: "haru", cap: (c) => { const H = capShape(c, H_LINE, 0.075, { edge: 0.06 }); return hairLong(c, H, H.P.length ? shapeP(H.P, M.hair, c.lw, { in: parting(c, H, H_LINE, (a) => H_LINE(a) - 0.01) }) : ""); }, B0: WIFE_B0, EXPR: WIFE_EXPR, extra: { skin: wetSkin } });
 export function haruHead(o) { const u = clamp(o.real ?? 0), h = haru0({ expr: "soft", ...o, smooth: 1 - u }); return { ...h, feat: u > 0.01 && o.face !== "none" ? `<g opacity="${Math.round(u * 100) / 100}">${h.feat}</g>` : "" }; }
 function wetSkin(c) { if (c.k < 130 || c.yaw > 100) return ""; const { F, k, sk, t, o } = c, w = o.wet ?? 1; let s = ""; if (w > 0.05) for (const [u, v, l, sp] of [[0.17, -0.26, 0.07, 0.05], [-0.2, -0.05, 0.05, 0.035], [0.24, -0.08, 0.055, 0.045], [-0.1, 0.36, 0.05, 0.03]]) { const y = v + (((t * sp + hash(u * 9)) % 1) * 0.12), a = F(u, y), b = F(u + 0.004, y + l); s += stroke([a, [(a[0] + b[0]) / 2 + 0.004 * k, lerp(a[1], b[1], 0.6)], b], 0.026 * k, mix(sk[2], E.tear, 0.35), 0.9) + stroke([[a[0] - 0.004 * k, a[1]], [b[0] - 0.004 * k, b[1] - 0.006 * k]], 0.013 * k, E.white); } return s; }
@@ -103,7 +103,7 @@ function guardCap(c) {
   let loose = ""; if (!small) for (const [a, v, b] of [[8, -0.27, 0.1], [-14, -0.28, 0.08], [70, 0.05, 0.1], [-70, 0.05, 0.1], [160, 0.26, 0.08], [-165, 0.26, 0.08]]) { const q = S(a, v); if (q.f > 0) loose += taper([q.slice(0, 2), S(a + 3, v + b * 0.5, 0.05).slice(0, 2), S(a + 1, v + b, 0.05).slice(0, 2)].map((p, i) => [p[0] + lag[0] * 0.1 * i + Math.sin(t * 2 + a) * 0.004 * k * i, p[1]]), lw * 0.9); }
   return { under: away ? "" : tail, front: H.P.length ? shapeP(H.P, M.hair, lw, { in: inn }) : "", over: loose + (away ? tail : ""), arc: H.arc };
 }
-export const guardHead = makeHead({ who: "guard", skin: ["yskin", "yskinL", "yskinS"], warp: roundWarp, cap: guardCap, B0: { bi: 0.15, lid: 0.08, lo: 0.1, er: 1.05, mc: 0.2, mw: 1 }, EXPR: GUARD_EXPR, eye: { x: 0.155, y: 0.045, w: 0.17, h: 0.1, iris: 0.041, tilt: 0.004 }, brow: { up: 0.115, w: 0.03, arch: 0.014, end: 0.008 }, nose: { w: 0.052, y: 0.195 }, mouth: { y: 0.318, w: 0.185, lipH: 0.018, lip: 0.4 }, extra: { skin: blushOf } });
+export const guardHead = makeHead({ who: "guard", young: true, skin: ["yskin", "yskinL", "yskinS"], warp: roundWarp, cap: guardCap, B0: { bi: 0.15, lid: 0.08, lo: 0.1, er: 1.05, mc: 0.2, mw: 1 }, EXPR: GUARD_EXPR, eye: { x: 0.155, y: 0.045, w: 0.17, h: 0.1, iris: 0.041, tilt: 0.004 }, brow: { up: 0.115, w: 0.03, arch: 0.014, end: 0.008 }, nose: { w: 0.052, y: 0.195 }, mouth: { y: 0.318, w: 0.185, lipH: 0.018, lip: 0.4 }, extra: { skin: blushOf } });
 
 export const HEADS = { shiro: shiroHead, haru: haruHead, wife: wifeHead, old: oldHead, guard: guardHead }, EXPR = { shiro: SHIRO_EXPR, haru: WIFE_EXPR, wife: WIFE_EXPR, old: OLD_EXPR, guard: GUARD_EXPR };
 void LW; void lineP; void inkP; void clipped; void curve; void uid;

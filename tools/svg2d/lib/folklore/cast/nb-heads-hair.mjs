@@ -11,7 +11,7 @@ export function hairLong(c, H, cap) {
   // the curtains beside the face: near side starts behind the ear, far side falls along the cheek
   let locks = ""; const L = (Q, w, q) => lock(Q.map(([u, v]) => G(u, v)), w * k, lw * 0.85, c, q);
   if (!away) {
-    const f = sm(8, 50, yaw), nx = (u) => u * lerp(1, 0.78, f) - 0.05 * f, fx = (u) => u * lerp(1, 0.9, f) + 0.045 * f, far = 1 - sm(62, 85, yaw);
+    const f = sm(8, 50, yaw), nx = (u) => u * lerp(1, 0.78, f) - 0.05 * f, fx = (u) => u * lerp(1, 0.9, f) + 0.045 * f, far = 1 - sm(40, 52, yaw);
     if (far > 0.02) locks += L([[fx(0.33), -0.12], [fx(0.385), 0.1], [fx(0.385), 0.35], [fx(0.33), 0.6], [fx(0.3), 0.85], [fx(0.255), 1.08]], 0.12 * far) + L([[fx(0.31), -0.2], [fx(0.352), 0.0], [fx(0.35), 0.2], [fx(0.318), 0.42], [fx(0.33), 0.66]], 0.075 * far);
     locks += L([[nx(-0.4), 0.02], [nx(-0.455), 0.22], [nx(-0.45), 0.45], [nx(-0.4), 0.7], [nx(-0.385), 0.96]], 0.15) + L([[nx(-0.37), 0.12], [nx(-0.36), 0.32], [nx(-0.31), 0.55], [nx(-0.31), 0.8], [nx(-0.27), 1.05]], 0.095) + L([[nx(-0.47), 0.1], [nx(-0.53), 0.32], [nx(-0.52), 0.56], [nx(-0.56), 0.78]], 0.08);
   }
