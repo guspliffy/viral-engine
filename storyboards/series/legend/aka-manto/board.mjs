@@ -17,7 +17,9 @@ const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
-const capText = (text) => { const ws = text.split(/\s+/), tot = text.length, k = Math.ceil(tot / 36); if (k < 2) return text; const out = [[]]; let acc = 0; for (const w of ws) { if (out.length < k && acc + w.length / 2 > tot * out.length / k) out.push([]); out[out.length - 1].push(w); acc += w.length + 1; } return out.map((a) => a.join(" ")).join("|"); };
+const capPart = (text) => { const ws = text.split(/\s+/), tot = text.length, k = Math.ceil(tot / 36); if (k < 2) return text; const out = [[]]; let acc = 0; for (const w of ws) { if (out.length < k && acc + w.length / 2 > tot * out.length / k) out.push([]); out[out.length - 1].push(w); acc += w.length + 1; } return out.map((a) => a.join(" ")).join("|"); };
+// a caption never holds the end of one sentence and the start of the next ("..." is a pause, not an end)
+const capText = (text) => text.split(/(?<=[^.][.!?])\s+/).map(capPart).join("|");
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
 for (const [id, who, text] of rows) {
