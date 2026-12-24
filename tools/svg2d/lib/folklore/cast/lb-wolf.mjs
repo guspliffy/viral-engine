@@ -22,9 +22,12 @@ export { ribbon, eyeBall };
 const { M, E } = LB, V = BP.VIEWS;
 export const unfoldU = (t, cues = []) => { let u = 0; cues.slice(0, 6).forEach((c, i) => { const d = [.16, .16, .16, .16, .3, .5][i], q = (t - c) / d, a = i < 4 ? .04 : .02; u += t < c ? 0 : q < 1 ? ease(q) * (1 + a) : 1 + a * Math.exp(-(t - c - d) * 14) * Math.cos((t - c - d) * 34); }); return u; };
 export function eyesOpen({ L, R, rx = 14, ang = 0, open = 0, skin = M.tskin, lid = M.tskinS } = {}) {
-  return [L, R].filter(Boolean).map(([x, y]) => { const u = clamp(open), r = rx * lerp(1, 1.06, u), top = lerp(.35, -1.05, ease(u)); return `<g transform="rotate(${ang} ${x} ${y})">` + solid([{ d: path([[x - r, y + r * .2, 1], [x - r * .6, y + r * .72], [x, y + r * .9], [x + r * .6, y + r * .72], [x + r, y + r * .2, 1], [x + r * .6, y + r * Math.min(.7, top + .12)], [x, y + r * Math.min(.85, top)], [x - r * .6, y + r * Math.min(.7, top + .12)]]), f: E.wolfEye, in: `<circle cx="${x}" cy="${y}" r="${Math.max(1.5, r * .15)}" fill="${E.wolfRed}"/>` }], { w: Math.max(2, rx * .12) }) + "</g>"; }).join("");
+  const u = ease(open), r = rx, h = r * 1.14, w = Math.max(2, rx * .13);
+  return [L, R].filter(Boolean).map(([x, y]) => { const id = LB.uid("y"), e = lerp(.62, -1.25, u), b = lerp(.3, -.16, u), E_ = (v) => [x + v * r * 1.02, y + (e + b * (1 - v * v)) * h], edge = [-1, -.6, -.2, .2, .6, 1].map(E_);      // e = where the lid's edge stands: under the ball .. above it
+    return `<g transform="rotate(${ang} ${x} ${y})"><clipPath id="${id}"><path d="${path([...edge.map((p, i) => [...p, i % 5 ? 0 : 1]), [x + r * 1.3, y + h * 1.4, 1], [x - r * 1.3, y + h * 1.4, 1]])}"/></clipPath>` +
+      fill([[x - r * 1.08, y + h * .5, 1], [x - r * .9, y - h * .45], [x, y - h * .95], [x + r * .9, y - h * .45], [x + r * 1.08, y + h * .5, 1], [x, y + h * .95]], lid, .55) +
+      `<g clip-path="url(#${id})"><ellipse cx="${x}" cy="${y}" rx="${r}" ry="${h}" fill="${E.wolfEye}" stroke="${E.ink}" stroke-width="${w}"/><circle cx="${x}" cy="${y}" r="${Math.max(1.5, r * .14)}" fill="${E.wolfRed}"/></g>` + (e > -1 ? line(edge, w * 1.4 * Math.min(1, (e + 1) * 2), E.ink, { a: .15, b: .15 }) : "") + "</g>"; }).join("");
 }
-
 const T01 = (t, s) => Math.sin(t * s);
 // ---- 23: it unfolds. Everything in hh from the head's last place, y of the back from the beams
 const UP = { sp: [[.12, .5], [.36, .3], [.68, .2], [1.02, .17], [1.36, .18], [1.68, .26], [1.93, .5], [2.06, .9]], be: [[.16, 1.2], [.38, 1.36], [.68, 1.44], [1, 1.42], [1.3, 1.3], [1.54, 1.12], [1.72, 1.1], [1.88, 1.22]] };
