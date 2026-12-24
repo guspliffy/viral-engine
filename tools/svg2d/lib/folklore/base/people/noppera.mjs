@@ -25,17 +25,17 @@ import * as NB from "../../../legend-nb-look.mjs";
 import * as NP from "../../../legend-nb-plan.mjs";
 import { HEADS, SHIRO_EXPR, blinkAt } from "../../cast/nb-heads.mjs";
 import { sleeveMarks, grabHand, fistStrip, handFind, handPrint } from "../../cast/nb-people-close.mjs";
-import { person, ringsFor, skirtOf, onArm, taperLine, mixc, INK, f1, lerp, clamp, add, sub, mul, mv, unit, D2R } from "../wardrobe.mjs";
+import { person, ringsFor, skirtOf, onArm, taperLine, mixc, INK, f1, lerp, clamp, add, sub, mul, mv, unit } from "../wardrobe.mjs";
 import { trousers } from "../garments.mjs";
 import { path as soft } from "../../cast/kun-hands.mjs";
 import { stroke, taper, brush, fillP, lineP, clipped, shapeP } from "../../cast/nb-heads-kit.mjs";
 import { solved, reach, within, scene, camera } from "../figure.mjs";
 import { HANDS, hand as drawHand } from "../limbs.mjs";
 import { standing, hang, footAt } from "../stand.mjs";
-import { run as baseRun, crawl as baseCrawl } from "../moves-ground.mjs";
+import { MOVES } from "../moves.mjs";
 import { Ry } from "../../../kit/skeleton.mjs";
 export { sleeveMarks, grabHand, fistStrip, handFind };
-const { M, E, hash, mix } = NB, TAU = Math.PI * 2, sdOf = (S) => (S === "L" ? 1 : -1), ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, seg = (a, b, t) => ease((t - a) / ((b - a) || 1e-6)), hump = (u) => Math.sin(Math.PI * clamp(u));
+const { M, E, hash, mix } = NB, D2R = Math.PI / 180, TAU = Math.PI * 2, sdOf = (S) => (S === "L" ? 1 : -1), ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, seg = (a, b, t) => ease((t - a) / ((b - a) || 1e-6)), hump = (u) => Math.sin(Math.PI * clamp(u));
 const over = (a, b, t, z = 0.12) => { const u = (t - a) / ((b - a) || 1e-6); return u <= 0 ? 0 : seg(a, b, t) + z * Math.sin(Math.PI * clamp((u - 0.75) / 1.1)) * (u > 0.75 ? 1 : 0); };
 const live = (f, d = f + "D", l = f + "L") => ({ get f() { return M[f]; }, get d() { return M[d]; }, get s() { return M[d]; }, get l() { return M[l] ?? M[f]; } });
 const C = { skin: live("skin", "skinS"), wskin: live("wskin", "wskinS"), oskin: live("oskin", "oskinS"), yskin: live("yskin", "yskinS"), ochre: live("ochre"), trous: live("trous"), robe: live("robe"), kim: live("kim"), coat: live("coatG"), guard: live("guard"), leg: live("guardD", "ink"), white: live("hand"), straw: live("clap") };
@@ -184,7 +184,7 @@ function place(st, S, cam, h) {
 }
 const RUN = {}, CRAWL = {};
 function running(a, t, q) {   // on the spot, from the base's run
-  const R = (RUN[a.id] ??= baseRun({ a, dist: 40 })), s0 = R.steps[4].t, T2 = R.steps[6].t - s0, ph = t / (q.step ?? 0.29) + (q.phase ?? 0), tt = s0 + ((ph * T2 / 2) % T2 + T2) % T2, st = R.at(tt).people[0], p = st.pose, sh = sub([0, 0, 0], st.pos ?? [0, 0, 0]); st.pos = [0, 0, 0]; for (const S of ["L", "R"]) if (st.hands?.[S]?.target) st.hands[S] = { ...st.hands[S], target: add(st.hands[S].target, sh) };
+  const R = (RUN[a.id] ??= MOVES.run({ a, dist: 40 })), s0 = R.steps[4].t, T2 = R.steps[6].t - s0, ph = t / (q.step ?? 0.29) + (q.phase ?? 0), tt = s0 + ((ph * T2 / 2) % T2 + T2) % T2, st = R.at(tt).people[0], p = st.pose, sh = sub([0, 0, 0], st.pos ?? [0, 0, 0]); st.pos = [0, 0, 0]; for (const S of ["L", "R"]) if (st.hands?.[S]?.target) st.hands[S] = { ...st.hands[S], target: add(st.hands[S].target, sh) };
   st.t = t; st.pose = { ...p, pitch: (p.pitch ?? 0) + (q.lean ?? 0), side: (p.side ?? 0) + (q.side ?? 0), twist: (p.twist ?? 0) + (q.twist ?? 0), head: { ...(p.head ?? {}), yaw: 0 } }; st._s = null; st.sway = Math.sin(ph * Math.PI); return st;
 }
 
@@ -282,7 +282,7 @@ export function stateOf(who, view, t, s = {}) {
   const V = NP.VIEWS[view]; if (!V || !ACTS[who]) throw new Error(`noppera: no ${V ? "person " + who : "view " + view}`); const fn = ACTS[who][view], H = { pitch: 0, roll: 0, ...(V.heads[who] ?? {}) }; if (!fn) throw new Error(`noppera: ${who} has no act in ${view} (has ${Object.keys(ACTS[who]).join(", ")})`);
   const A = { t, s, V, H }, r = fn(A), opt = who === "shiro" ? { sleeve: s.sleeve ?? r.sleeve ?? (TORN.has(view) ? "torn" : "whole") } : who === "haru" ? { hands: s.hands ?? (LAMP.has(view) || s.do === "hold" ? "lamp" : "moon"), sleeves: s.sleeves ?? r.sleeves ?? "up" } : {}, a = figure(who, opt), P = a.prop;
   const h = { x: (s.x ?? r.x ?? H.x) + (r.dx ?? 0) + (s.dx ?? 0), y: (s.y ?? r.y ?? H.y) + (r.dy ?? 0) + (s.dy ?? 0), k: s.k ?? r.k ?? H.k, yaw: s.yaw ?? r.yaw ?? H.yaw, pitch: s.pitch ?? r.pitch ?? H.pitch, roll: s.roll ?? r.roll ?? H.roll };
-  let st; const q = r.q ?? {}; if (r.run) st = running(a, t, r.run); else if (r.crawl) { const R = (CRAWL[a.id + opt.sleeve] ??= baseCrawl({ a, steps: 8 })), Q = R.at(1.4 + r.crawl.t * 1.25); st = Q.people[0]; const sh = mul(st.pos ?? [0, 0, 0], -1); st.pos = [0, 0, 0]; for (const S of ["L", "R"]) if (st.hands?.[S]?.target) st.hands[S] = { ...st.hands[S], target: add(st.hands[S].target, sh) }; st._s = null; st.t = t; }
+  let st; const q = r.q ?? {}; if (r.run) st = running(a, t, r.run); else if (r.crawl) { const R = (CRAWL[a.id + opt.sleeve] ??= MOVES.crawl({ a, steps: 8 })), Q = R.at(1.4 + r.crawl.t * 1.25); st = Q.people[0]; const sh = mul(st.pos ?? [0, 0, 0], -1); st.pos = [0, 0, 0]; for (const S of ["L", "R"]) if (st.hands?.[S]?.target) st.hands[S] = { ...st.hands[S], target: add(st.hands[S].target, sh) }; st._s = null; st.t = t; }
   else if (r.sit) { const y = 1.72, f = 0.47 * P.foot; st = body(a, t, { ...q, y: y - P.hip, legPole: [0.35, 0.7, 1], feet: { L: { ball: [0.34, 0, 1.55 + f], yaw: 8, planted: true }, R: { ball: [-0.34, 0, 1.45 + f], yaw: -8, planted: true } } }); st.sit = true; } else st = body(a, t, q);
   const cam = camera({ x: 0, y: 0, k: h.k, yaw: s.by ?? r.by ?? h.yaw, tilt: r.tilt ?? 0.06, floorY: 1930 });
   // the head's joint lies a little below the middle of a head that is thrust forward; runs are anchored on the MEAN head so the body bobs
