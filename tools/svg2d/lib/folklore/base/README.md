@@ -62,6 +62,7 @@ svg += scene(f.people, f.solids, cam).svg;
 | `makeTundaMama`, `makeTundaLuz`, `makeNilo`, `makeAbuela` | `la-tunda.mjs` | mother with a head wrap, girl of ten, boy of six in shorts, grandmother |
 | `makeMiser`, `makeWife` | `two-mouths.mjs` | poor man with a topknot, wife in a kimono |
 | `makeNico` | `nico.mjs` | baby of ten months (`socks`); only the baby moves |
+| `makeEgle`, `makeKid(0..3)`, `makeBrother(0..11)`, `makeEldest` | `eg-egle.mjs`, `eg-kids.mjs`, `eg-brothers.mjs` | young mother in a white blouse, green checked skirt and headcloth (`night: true`, bare head), three boys and a girl of five, twelve farmer brothers with hats, beards and vests (`far: true` = light). Not in `cases.mjs`; their moves for kneeling with a hand in water, a long table, a bed for five, riding: `folklore/cast/eg-moves.mjs` |
 
 For another film change colours, clothes and head: the same person must not walk through two legends unchanged.
 
