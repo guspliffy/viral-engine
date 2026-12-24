@@ -42,31 +42,31 @@ export const F = {};
 // 1 = the end of 17 (o.price: no cap, no vest is the state in BOTH). MOVES: run t, claw closes by 40 px, hands u from 0.4 / 0.5 / 0.8 s, push 1.00 -> 1.06 on Liv.
 F["1"] = (t = 1.2, o = {}) => {
   begin("sea"); const cam = DP.cam("ROW"), S = Y.yard(cam, t, { waterOver: 0.35, seaGlow: 0.5, snow: 0.4 });   // cross 12 stays BEHIND Ola: S.front is drawn before the children
-  const kids = put(mk("pig1", () => N.piggyback({ a: ola(), b: livSock(), look: 0.75, fear: 1, faceB: { sea: 0.35, seaFrom: 1 } })), t, cam, -0.36, 17.5, 14), cap = kids.at.cap;
-  const d = B.draug("climb", { ...st(cam, 0.02, 19.4), t, u: 1, hand: [cap.x + 34, cap.y - 40], look: [cap.x, cap.y], part: 0.4, glow: 0.6 });
+  const kids = put(mk("pig1", () => N.piggyback({ a: ola(), b: livSock(), look: 0.5, fear: 1, faceB: { sea: 0.3, seaFrom: 1, look: [0.5, -0.6] } })), t, cam, -0.36, 17.5, -28), cap = kids.at.cap;
+  const d = B.draug("climb", { ...st(cam, -0.2, 19.4), t, u: 1, flip: true, hand: [cap.x + 30, cap.y - 30], look: [cap.x, cap.y], part: 0.4, glow: 0.6 });
   const hand = (x, y, v, side, a) => D.groundHand({ x, y, m: 1.15 * (y - 860) / 1.39, u: clamp((t - a) / 0.35), v, side, t, seed: x }).all;
-  return end(S.back + S.mid + d.back + S.front + Y.shadowUnder(cam, -0.36, 17.5, 0.6) + hand(200, 1500, 3, 1, 0.4) + hand(800, 1540, 1, -1, 0.5) + kids.svg + d.front + d.hands + hand(690, 1760, 0, -1, 0.8) + S.light + scr(d.light), o);
+  return end(S.back + S.mid + d.back + S.front + Y.shadowUnder(cam, -0.36, 17.5, 0.6) + S.light + hand(190, 1530, 1, 1, 0.4) + hand(850, 1500, 1, -1, 0.5) + kids.svg + d.front + d.hands + hand(640, 1790, 1, -1, 0.8) + scr(d.light), o);   // S.light BEHIND the children: it washes their colours out
 };
 // 2  MOVES: part .15 -> .4 on "drowned", one 0 -> 1 on "sister", her eyes jump to it, light on her cheek.
 F["2"] = (t = 1.6, o = {}) => {
   begin("sea"); const cam = DP.cam("ROW", { zoom: 1.5, dz: 1.2, dh: 0.3 }), S = Y.yard(cam, t, { snow: 0.3, seaGlow: 0.6 });
-  const kids = close(mk("pig2", () => N.piggyback({ a: ola(), b: livSock(), look: 0.72, fear: 1, side: "L", faceB: { sea: 0.45, seaFrom: 1, look: [0.8, 0], expr: "awe" } })), t, 1, [325, 1010, 540], -61);
+  const kids = close(mk("pig2", () => N.piggyback({ a: ola(), b: livSock(), look: 0.8, fear: 1, side: "L", faceB: { sea: 0.45, seaFrom: 1, look: [0.8, 0], expr: "awe" } })), t, 1, [335, 1010, 540], -64);
   const d = B.draugHead({ x: 985, y: 900, k: 900, yaw: -25, part: 0.42, one: 1, look: [380, 1000], t, glow: 0.4, hang: 1.2 });
-  return end(S.back + S.mid + d.back + kids.svg + d.front + S.light + scr(d.light), o);
+  return end(S.back + S.mid + S.light + d.back + kids.svg + d.front + scr(d.light), o);
 };
 // 3  MOVES: lid tilt 88 -> 58, hands u 0 -> 1 before it, his boots pass left to right behind.
 F["3"] = (t = 0.8, o = {}) => {
-  begin("sea"); const cam = DP.cam("GROUND", { dx: 0.15, dh: 0.12 }), S = Y.yard(cam, t, { graves: (i) => (i === 9 ? 0.75 : i === 10 ? 0.25 : 0), snow: 0.3 });
+  begin("sea"); const cam = { ...DP.cam("GROUND", { dx: 0.3, dh: 0.12 }), hy: 1010 }, S = Y.yard(cam, t, { graves: (i) => (i === 9 ? 0.75 : i === 10 ? 0.25 : 0), snow: 0.3 });
   const kids = put(mk("pig3", () => N.piggyback({ a: ola(), b: livSock(), look: 0.8, side: "R" })), t, cam, -0.35, 12.0, 84), L = D.lid({ cam, i: 9, wx: -0.62, wz: 12.8, wy: 0.02, heading: -90, tilt: 73, snow: 0.8, inside: true });
   const a = L.at.topL, b = L.at.topR, m = st(cam, 1.55, 12.8).m, h = (p, dx, side, v, s) => D.groundHand({ x: p[0] + dx * m, y: p[1] + 0.42 * m, m: m * 0.9, u: 1, v, side, t, seed: s, to: p }).all;
-  return end(S.back + S.mid + kids.svg + L.all + h([lerp(a[0], b[0], 0.12), a[1]], -0.12, 1, 0, 1) + h([lerp(a[0], b[0], 0.88), b[1]], 0.12, -1, 0, 2) + Y.lip(cam, 9, 0.75) + S.front + S.light, o);
+  return end(S.back + S.mid + kids.svg + L.all + h([Math.min(a[0], b[0]), a[1]], -0.2, 1, 0, 1) + h([Math.max(a[0], b[0]), b[1]], 0.2, -1, 0, 2) + Y.lip(cam, 9, 0.75) + S.front + S.light, o);
 };
 // 16  MOVES: climb u 0 -> 1 in 1.4 s, wave hits the wall at 1.9, claws 1, 2, 5 on the top.
 F["16"] = (t = 0.95, o = {}) => {
   begin("sea"); const cam = DP.cam("WALL", { dz: 3.6, dx: -0.35, zoom: 1.12, py: 200 }), S = Y.yard(cam, t, { seaGlow: 1, waterOver: 0.3, snow: 0.4 });
   const cr = B.crowd(t, { cam, line: [[-1.5, 23.6], [2.1, 23.2], [3.6, 25]], dir: [0, 0], wave: false, open: 1, part: 1 }), kids = put(mk("pig16", () => N.piggyback({ a: ola(), b: livSock(), mode: "climb", look: 0.8, side: "R", u: (q) => q / 1.4, wet: 0.6, faceB: { sea: 0.35, seaFrom: -1 } })), t, cam, 0.55, 20.5, 42);
   const claw = (x, side) => { const p = Y.wallTop(cam, x), h = B.draugHand({ x: p.x, y: p.y - 0.03 * p.m, ang: 78, k: 0.42 * p.m, side, pose: "lay", t, seed: x + 3 }); return h.back + h.front; };
-  return end(S.back + cr.back + S.mid + claw(-0.62, 1) + claw(-0.1, -1) + claw(1.6, 1) + kids.svg + S.front + S.light, o);
+  return end(S.back + cr.back + S.mid + claw(-0.62, 1) + claw(-0.1, -1) + claw(1.6, 1) + S.light + kids.svg + S.front, o);
 };
 // 17A  beside him, left to right along the crosses; the first bundle rises over the wall far behind.
 const CAM17A = { world: "yard", x: -3.4, z: 11.3, h: 1.2, head: 36, f: 1500, hy: 900 };   // from the church side, along the crosses to the wall
@@ -74,20 +74,20 @@ F["17A"] = (t = 1.0, o = {}) => {
   begin("sea"); const cam = CAM17A, S = Y.yard(cam, t, { seaGlow: 0.8, snow: 0.4, near: 1.2 });
   const d = B.draug("climb", { ...st(cam, 1.2, 20.3), t, u: 0.42, wall: Y.wallTop(cam, 1.2).y, part: 1, open: 0, glow: 0.9 });
   const kids = put(mk("pig17", () => N.piggyback({ a: ola(), b: livSock(), look: 0.85, side: "R", wet: 0.6, faceB: { sea: 0.25, seaFrom: -1 } })), t, cam, -2.15, 12.95, 68);
-  return end(S.back + d.back + d.front + d.hands + scr(d.light) + S.mid + Y.shadowUnder(cam, -2.15, 12.95, 0.6) + kids.svg + S.front + S.light, o);
+  return end(S.back + d.back + d.front + d.hands + scr(d.light) + S.mid + S.light + Y.shadowUnder(cam, -2.15, 12.95, 0.45) + kids.svg + S.front, o);
 };
 // 17B  "He didn't ask who would pay it": MOVES: blue-green climbs (sea .2 -> .7), he shuts his eyes a moment, opens them: decided.
 F["17B"] = (t = 1.6, o = {}) => {
   begin("sea"); const cam = DP.cam("ROW", { zoom: 1.25, dz: -1 }), S = Y.yard({ ...cam, cut: 5 }, t, { seaGlow: 1, snow: 0.4 });
   const kids = close(mk("pig17b", () => N.piggyback({ a: ola(), b: livSock(), look: 0.35, side: "L", face: { expr: "decided", sea: 0.45, seaFrom: -1 }, faceB: { expr: "back", sea: 0.45, seaFrom: -1 } })), t, 0, [470, 990, 480], 18);
-  return end(S.back + S.mid + kids.svg + S.light, o);
+  return end(S.back + S.mid + S.light + kids.svg, o);
 };
 // 17C  the shout: MOVES: shout 0 -> 1 on "Get", the draug's climb u .7 -> 1, everything holds 0.5 s after "us!". Then F["1"] for 0.6 s.
 F["17C"] = (t = 1.2, o = {}) => {
   begin("sea"); const cam = DP.cam("ROW", { dz: -0.5 }), S = Y.yard(cam, t, { waterOver: 0.3, seaGlow: 0.8, snow: 0.4 });
   const d = B.draug("climb", { ...st(cam, 0.55, 19.75), t, u: 0.82, wall: Y.wallTop(cam, 0.55).y, hand: [610, 560], look: [500, 900], part: 1, glow: 0.8 });
-  const kids = put(mk("pig17c", () => N.piggyback({ a: ola(), b: livSock(), look: 0.6, shout: 1, wet: 0.6, faceB: { sea: 0.35, seaFrom: 1 } })), t, cam, -0.42, 16.3, 12);
-  return end(S.back + S.mid + d.back + d.front + d.hands + scr(d.light) + S.front + Y.shadowUnder(cam, -0.42, 16.3, 0.6) + kids.svg + S.light, o);
+  const kids = put(mk("pig17c", () => N.piggyback({ a: ola(), b: livSock(), look: 0.5, shout: 1, wet: 0.6, faceB: { sea: 0.3, seaFrom: 1 } })), t, cam, -0.42, 16.3, -24);
+  return end(S.back + S.mid + d.back + d.front + d.hands + scr(d.light) + S.front + S.light + Y.shadowUnder(cam, -0.42, 16.3, 0.6) + kids.svg, o);
 };
 // 18  MOVES: row u = seconds / 3.2; graves follow it.
 F["18"] = (t = 2.9, o = {}) => {
@@ -171,9 +171,9 @@ F["11B"] = (t = 2.6, o = {}) => {
   return end(S.back + O.svg + d.back + V.svg + d.front + d.hands + S.mid + S.front + S.light + scr(d.light), o);
 };
 // 12A  the snatch and the throw
-F["12A"] = (t = 0.66, o = {}) => {
+F["12A"] = (t = 0.7, o = {}) => {
   begin("sea"); const cam = DP.cam("OUT", { zoom: 1.35, px: 250, py: 960, dhead: -6 }), S = SH.boat(cam, t, { wetFloor: 1, glow: 0.9, door: 1, him: 0, barrel: false }), q0 = st(cam, 0.6, 6.0), V = put(mk("st12", () => N.dragged({ a: liv(), bowl: false, hold: [-0.12, 2.35, 1.5] })), t, cam, -0.3, 5.6, 70), gp = V.at.grip, d = B.draug("take", { ...q0, t, u: 0.8, hand: [gp.x + 34, gp.y + 6], aim: 172, handScale: 0.85, part: 1, open: 1, glow: 0.6, look: [400, 900] });
-  const O = put(mk("rush12", () => N.rush({ a: ola(), target: [0, 7.6, 4], bowl: bowlArt() })), t, cam, -0.72, 4.25, 66), p = DX.porridge({ from: [O.at.rim.x, O.at.rim.y], to: [d.at.face[0], d.at.face[1]], u: 0.27, m: 560, t });
+  const O = put(mk("rush12", () => N.rush({ a: ola(), target: [0, 7.6, 4], bowl: bowlArt() })), t, cam, -0.72, 4.25, 66), p = DX.porridge({ from: [O.at.rim.x, O.at.rim.y], to: [d.at.face[0], d.at.face[1]], u: 0.14, m: 560, t });
   return end(S.back + d.back + V.svg + d.front + d.hands + O.svg + p.svg + p.steam + S.mid + S.front + S.light + scr(d.light), o);
 };
 // 12B  the hit: all shut from the hit outward. MOVES: porridge u .5 at 1.0 s, snap 0 -> 1, hot 0 -> 1, dark 0 -> 1.
@@ -186,7 +186,7 @@ F["12B"] = (t = 1.15, o = {}) => {
 F["13"] = (t = 2.6, o = {}) => {
   begin("sea"); const cam = DP.cam("LONG", { dh: 0.1 }), S = SH.shore(cam, t, { come: 1, glow: 1, tracks: 1 }), C = (line, rise, detail) => B.crowd(t, { cam, line, detail, rise, wave: false, dir: [0, 0] });
   const far = C([[-0.6, 6.2], [2.4, 6.6], [-3.6, 6.4], [5.2, 6.8], [-6.2, 7]], 0.55, 0), mid = C([[-1.9, 3.4], [1.0, 3.2], [3.6, 3.6], [-4.4, 3.8]], 0.7, 1), near = C([[0.2, 1.5], [-1.7, 1.4], [2.1, 1.6]], 0.85, 3);
-  const kids = put(mk("pig13", () => N.piggyback({ a: ola(), b: liv(), look: 0.8, wet: 0.2, faceB: { sea: 0.3, seaFrom: 1 } })), t, cam, -0.25, -4.05, 12, { y: 0.49, m: 760 });
+  const kids = put(mk("pig13", () => N.piggyback({ a: ola(), b: liv(), look: 0.5, wet: 0.2, faceB: { sea: 0.3, seaFrom: 1 } })), t, cam, -0.25, -4.05, -26, { y: 0.49, m: 760 });
   return end(S.back + far.back + mid.back + near.back + S.mid + SH.shadowUnder(cam, -0.25, -4.05, 0.7, { y: 0.49 }) + kids.svg + S.front + S.light, o);
 };
 F["14"] = (t = 3.95, o = {}) => {
@@ -196,32 +196,32 @@ F["14"] = (t = 3.95, o = {}) => {
 };
 // 15  MOVES: pull 0 -> 1, free 0 -> 1 from 2.4, the hand goes back with the boot (grabFoot pull).
 F["15"] = (t = 1.4, o = {}) => {
-  begin("sea"); const cam = DP.cam("LOW", { dh: 0.5 }), S = SH.shore(cam, t, { come: 0.6 }), kids = P.putAt(mk("grab", () => N.piggyback({ a: ola(), b: liv(), mode: "grab", look: 0.95, side: "R", wet: 0.9, pull: 1, free: 0, faceB: { expr: "wetFoot", sea: 0.3, seaFrom: -1 } })).at(t), { x: 690, y: 1720, k: 225, yaw: 62, tilt: 0.05 }), a = kids.at.ankle, b = kids.at.boot;
-  const h = B.draug("grabFoot", { m: 700, root: [-260, 1750], hand: [lerp(a.x, b.x, 0.35), lerp(a.y, b.y, 0.35)], u: 1, t }), W2 = SH.blackWater({ from: [[-60, 1490], [1140, 1480]], to: [[-60, 2050], [1140, 2050]], m: 600, reach: 1, phase: t, glow: 0.6, depth: 1 });
+  begin("sea"); const cam = DP.cam("LOW", { dh: 0.5 }), S = SH.shore(cam, t, { come: 0.6 }), kids = P.putAt(mk("grab", () => N.piggyback({ a: ola(), b: liv(), mode: "grab", look: 0.95, side: "R", wet: 0.9, pull: 1, free: 0, faceB: { expr: "wetFoot", sea: 0.3, seaFrom: -1 } })).at(t), { x: 690, y: 1640, k: 225, yaw: 62, tilt: 0.05 }), a = kids.at.ankle, b = kids.at.boot;
+  const h = B.draug("grabFoot", { m: 700, root: [-260, 1750], hand: [lerp(a.x, b.x, 0.35), lerp(a.y, b.y, 0.35)], u: 1, t }), W2 = SH.blackWater({ from: [[-60, 1500], [1140, 1490]], to: [[-60, 2050], [1140, 2050]], m: 600, reach: 1, phase: t, glow: 0.6, depth: 1 });
   return end(S.back + S.mid + h.back + kids.svg + h.front + (h.hands ?? "") + `<g opacity=".9">${W2.back}</g>` + W2.front + S.front + S.light + scr(h.light ?? ""), o);
 };
 // 19A  the carpenter's lid slams down between Liv and the claw
 F["19A"] = (t = 0.25, o = {}) => {
   begin("sea"); const cam = DP.cam("WALL", { dz: 1.4 }), S = Y.yard(cam, t, { seaGlow: 1, waterOver: 0.5, snow: 0.4 }), L = D.lid({ cam, i: 1, wx: 0.98, wz: 18.35, heading: 128, tilt: -4, snow: 0.2 });
   const d = B.draug("climb", { ...st(cam, 1.9, 19.9), t, u: 0.95, hand: [700, 960], look: [300, 1200], part: 1, open: 1, glow: 1 }), C = D.dead("carpenter", "turn", { ...st(cam, 0.36, 18.55), t, yaw: 62, u: 1 }), K = put(mk("cr19", () => N.crouch({ a: ola(), b: livSock(), u: 1, away: 0.6 })), t, cam, 0.42, 17.45, 25);
-  return end(S.back + S.mid + d.back + C.all + d.front + d.hands + scr(d.light) + L.all + D.puff(L.at.foot[0], L.at.foot[1], 480, 0.35, 3, 1.6) + Y.shadowUnder(cam, 0.42, 17.45, 0.9) + K.svg + S.front + S.light, o);
+  return end(S.back + S.mid + d.back + C.all + d.front + d.hands + scr(d.light) + S.light + L.all + D.puff(L.at.foot[0], L.at.foot[1], 480, 0.35, 3, 1.6) + Y.shadowUnder(cam, 0.42, 17.45, 0.9) + K.svg + S.front, o);
 };
 // 19  the whole wave breaks on the wall. MOVES: hit 0 -> 1 -> 0, splash 0 -> 1, brace u.
 F["19"] = (t = 2.6, o = {}) => {
   begin("sea"); const cam = DP.cam("WALL", { dz: -0.9, dh: 0.2, dx: -0.2 }), S = Y.yard(cam, t, { seaGlow: 1, waterOver: 0.4, snow: 0.4 }), cr = B.crowd(t, { cam, line: [[-1.5, 20.4], [0.2, 20.5], [1.9, 20.4]], dir: [0, 0], wave: false, open: 1, part: 1, detail: 3 });
   const L = D.lidWall(cam, t, { u: 1, hit: 0.8, splash: 0.5 }), R = D.wallRow(t, { cam, turn: 0, brace: 0.8, st: { lod: 2 } }), K = put(mk("cr19b", () => N.crouch({ a: ola(), b: livSock(), u: 1, away: 0.3, look: 0 })), t, cam, 0.62, 16.0, -15);
-  return end(S.back + S.mid + g("translate(0 -230)", cr.back) + L.all + R.all + Y.shadowUnder(cam, 0.62, 16.0, 0.9) + K.svg + S.front + S.light, o);   // the drowned stand ON the wall (-230 px): their faces look over the lids
+  return end(S.back + S.mid + g("translate(0 -230)", cr.back) + S.light + L.all + R.all + Y.shadowUnder(cam, 0.62, 16.0, 0.9) + K.svg + S.front, o);   // the drowned stand ON the wall (-230 px): their faces look over the lids
 };
 // 20A  through the gap. MOVES: gap hand u, lids gap 1 -> 0, broken 0 -> 1.
 F["20A"] = (t = 0.7, o = {}) => {
   begin("sea"); const cam = DP.cam("WALL", { dz: 1.2, dh: -0.1, dx: 0.1 }), S = Y.yard(cam, t, { seaGlow: 1, snow: 0.3 }), L = D.lidWall(cam, t, { u: 1, gap: 1 }), q = L.at.gap, K = put(mk("cr20", () => N.crouch({ a: ola(), b: livSock(), u: 1, away: 1, claw: [-1.6, 2.4, 0.4], look: -0.9 })), t, cam, 1.12, 16.9, -14), c = K.at.cap;
   const h = B.draug("gap", { m: 470, root: [q[0] + 30, q[1] - 30], hand: [c.x - 70, c.y - 50], u: 1, t });
-  return end(S.back + S.mid + L.back + h.back + h.front + (h.hands ?? "") + L.front + Y.shadowUnder(cam, 1.12, 16.9, 0.8) + K.svg + S.front + S.light + scr(h.light ?? ""), o);
+  return end(S.back + S.mid + S.light + L.back + h.back + h.front + (h.hands ?? "") + L.front + Y.shadowUnder(cam, 1.12, 16.9, 0.8) + K.svg + S.front + scr(h.light ?? ""), o);
 };
 // 20B  shadows on the church wall. MOVES: shadowDead u 0 -> 1 three strikes, shadow draug sways, sea light dies, mood sea -> won.
 F["20B"] = (t = 1.2, o = {}) => {
   begin("sea", "won", 0.3); const cam = DP.cam("CHURCH"), S = Y.yard(cam, t, { snow: 0.4 }), col = DR.mix(M.chwD, E.ink, 0.45), id = DR.uid("sh"), y0 = 1440;   // y0 = foot of the wall; the shadows lie over the windows too
-  const a = D.shadowDead({ x: 380, y: y0 + 20, m: 205, u: 0.45, dir: 1, who: "carpenter", col }), b = D.shadowDead({ x: 150, y: y0 + 24, m: 205, u: 0.2, dir: 1, who: "plaits", col }), dr = B.shadowOf("roll", { x: 800, y: y0 + 24, m: 225, lean: 0.4, wave: 0.55, stalk: true, flip: true, t }, col);
+  const a = D.shadowDead({ x: 215, y: y0 + 20, m: 200, u: 0.62, dir: 1, who: "carpenter", col }), b = D.shadowDead({ x: 40, y: y0 + 24, m: 185, u: 0.35, dir: 1, who: "plaits", col }), dr = B.shadowOf("break", { x: 870, y: y0 + 24, m: 205, u: 0.8, stalk: true, t }, col);
   return end(S.back + S.mid + `<clipPath id="${id}"><rect x="0" y="610" width="1080" height="830"/></clipPath><g clip-path="url(#${id})" opacity=".82">${b.all + a.all + dr}</g>` + S.front + S.light, o);
 };
 
@@ -231,6 +231,7 @@ F["21"] = (t = 2.2, o = {}) => {
   const O = put(mk("st21", () => MOVES.stand({ a: ola() })), t, cam, 0.4, 16.3, 172), V = put(mk("st21b", () => MOVES.stand({ a: livSock() })), t, cam, 0.92, 16.35, 186);
   return end(S.back + S.mid + L.all + R.all + Y.shadowUnder(cam, 0.4, 16.3, 0.5) + O.svg + Y.shadowUnder(cam, 0.92, 16.35, 0.4) + V.svg + S.front + S.light, o);
 };
+const CAM30 = { world: "yard", x: 4.3, z: 19.75, h: 2.2, head: -111, f: 1400, hy: 560 };   // END turned to the row (key-i7): crosses 12, 11 and their closed lids run off to the left
 const CAM22 = { world: "yard", x: 2.6, z: 18.5, h: 1.25, head: -128, f: 1500, hy: 900 };
 F["22"] = (t = 1.6, o = {}) => {
   begin("won"); const cam = CAM22, S = Y.yard(cam, t, { snow: 0.3, near: 2.2 }), K = put(mk("behind", () => N.behindMe({ a: ola(), b: livSock() })), t, cam, 0.45, 16.3, 10);
@@ -246,7 +247,7 @@ F["23"] = (t = 1.5, o = {}) => {
 const CAM27 = { world: "yard", x: 3.7, z: 19.7, h: 1.75, head: -135, f: 1300, hy: 760 };   // from the sea end back over the row: the church, eleven closed graves; the free place lies behind the camera
 F["27"] = (t = 2.4, o = {}) => {
   begin("morn"); const cam = CAM27, S = Y.yard(cam, t, { lids: (i) => i < 12, bare: (i) => i === 12, graves: (i) => (i === 12 ? 0.6 : 0), skipFree: true, kelpOn: 0.5 }), sl = DX.sledge({ cam, x: 2.0, z: 16.5, yaw: 80 }), L = D.lidOnGrave(cam, 12, { slide: 0.35 });
-  const O = put(mk("push27", () => N.pushLid({ a: olaV(), u: 0.85, way: 0.8 })), t, cam, 2.35, 17.6, 135), V = put(mk("spoon27", () => N.spoonGrave({ a: livShoe() })), t, cam, 0.25, 16.75, 45);
+  const O = put(mk("push27", () => N.pushLid({ a: olaV(), u: 0.85, way: 0.8, lid: [0, 1.35, 1.35] })), t, cam, 2.22, 17.6, 135), V = put(mk("spoon27", () => N.spoonGrave({ a: livShoe() })), t, cam, 0.25, 16.75, 45);
   return end(S.back + S.mid + sl.back + sl.front + Y.shadowUnder(cam, 0.25, 16.75, 0.5) + V.svg + L.all + Y.shadowUnder(cam, 2.2, 17.6, 0.6) + O.svg + S.front + S.light, o);
 };
 const CAM28 = { world: "yard", x: 1.2, z: 13.4, h: 1.35, head: 8, f: 1500, hy: 860 };
@@ -257,11 +258,11 @@ F["28"] = (t = 2.9, o = {}) => {
 };
 // 29 / 30  the lid's top = the top of his head. MOVES 29: u 0 -> 1 in 1.2 s; 30: pointUp from "That", smile 1 -> 0 in three steps.
 F["30"] = (t = 1.6, o = {}) => {
-  begin("morn"); const cam = DP.cam("END", { dhead: -4 }), S = Y.yard(cam, t, { lids: true, pit: 1 }), O = put(mk("lid30", () => N.standLid({ a: olaV(), u: 1, smile: 0, h: 1.45 / HH, w: 0.5 / HH, lid: lidArt() })), t, cam, 1.4, 18.85, 0), V = put(mk("point30", () => N.pointUp({ a: livShoe(), jump: false, target: [2.2, 5.2, 3] })), t, cam, 2.3, 18.2, 96);
-  return end(S.back + S.mid + Y.shadowUnder(cam, 1.4, 18.85, 0.6) + Y.shadowUnder(cam, 1.4, 18.35, 0.5) + O.svg + Y.shadowUnder(cam, 2.3, 18.2, 0.4) + V.svg + S.front + S.light, o);
+  begin("morn"); const cam = CAM30, S = Y.yard(cam, t, { lids: true, pit: 1 }), O = put(mk("lid30", () => N.standLid({ a: olaV(), u: 1, smile: 0, h: 1.45 / HH, w: 0.5 / HH, lid: lidArt() })), t, cam, 1.4, 18.85, 0, { tilt: 0.18 }), V = put(mk("point30", () => N.pointUp({ a: livShoe(), jump: false, target: [2.2, 5.2, 3] })), t, cam, 2.2, 18.1, 92, { tilt: 0.18 });
+  return end(S.back + S.mid + Y.shadowUnder(cam, 1.4, 18.85, 0.6) + Y.shadowUnder(cam, 1.4, 18.35, 0.5) + O.svg + Y.shadowUnder(cam, 2.2, 18.1, 0.4) + V.svg + S.front + S.light, o);
 };
 F["29"] = (t = 0.5, o = {}) => {
-  begin("morn"); const cam = DP.cam("END"), S = Y.yard(cam, t, { lids: true, pit: 1 }), O = put(mk("lid29", () => N.standLid({ a: olaV(), u: 0.35, face: { expr: "surprised", look: [-0.7, 0.25], blink: 0 }, h: 1.45 / HH, w: 0.5 / HH, lid: lidArt() })), t, cam, 1.4, 18.85, 0);
+  begin("morn"); const cam = CAM30, S = Y.yard(cam, t, { lids: true, pit: 1 }), O = put(mk("lid29", () => N.standLid({ a: olaV(), u: 0.35, face: { expr: "surprised", look: [-0.7, 0.25], blink: 0 }, h: 1.45 / HH, w: 0.5 / HH, lid: lidArt() })), t, cam, 1.4, 18.85, 0, { tilt: 0.18 });
   return end(S.back + S.mid + Y.shadowUnder(cam, 1.4, 18.85, 0.6) + O.svg + S.front + S.light, o);
 };
 // 31  MOVES: headTurn u 0 -> 1, camera END -> PIT over his shoulder.
@@ -271,7 +272,12 @@ F["31"] = (t = 1.7, o = {}) => {
 };
 
 export const NAMES = ["1", "2", "3", "4A", "4B", "5", "6", "7", "8", "9A", "9B", "10", "11A", "11B", "12A", "12B", "13", "14", "15", "16", "17A", "17B", "17C", "18", "18E", "19A", "19", "20A", "20B", "21", "22", "23", "24", "25", "26", "27", "28", "29", "30", "31"];
+// the frames as a board for the gates: node tools/svg2d/limbgate.mjs storyboards/series/legend/draug/proof/frames.mjs   (every frame runs 1 s round its worked moment)
+export const TIMELINE = NAMES.map((n, i) => ({ id: "S" + String(i + 1).padStart(2, "0"), name: n, at: i, end: i + 1 })), DUR = NAMES.length;
+export const T0 = { 1: 1.2, 2: 1.6, 3: 0.8, "4A": 1.1, "4B": 2.8, 5: 1.8, 6: 1.2, 7: 1.8, 8: 0.62, "9A": 1.2, "9B": 3.1, 10: 0.6, "11A": 1, "11B": 2.6, "12A": 0.7, "12B": 1.15, 13: 2.6, 14: 3.95, 15: 1.4, 16: 0.95, "17A": 1, "17B": 1.6, "17C": 1.2, 18: 2.9, "18E": 2.9, "19A": 0.25, 19: 2.6, "20A": 0.7, "20B": 1.2, 21: 2.2, 22: 1.6, 23: 1.5, 24: 1.2, 25: 2.1, 26: 1.7, 27: 2.4, 28: 2.9, 29: 0.5, 30: 1.6, 31: 1.7 };
+export const draw = (t) => { const i = Math.min(NAMES.length - 1, Math.max(0, Math.floor(t + 1e-6))), n = NAMES[i]; return frame(n, Math.max(0, T0[n] - 0.25 + (t - i) * 0.5)); };
 export const frame = (name, t, o) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">${F[name](t, o)}</svg>`;
+export default { TIMELINE, DUR, draw };
 if (process.argv[1]?.endsWith("frames.mjs")) {
   const [, , what = "all", dir = "out/K"] = process.argv; fs.mkdirSync(dir, { recursive: true });
   for (const n of what === "all" ? NAMES : what.split(",")) { try { const s = frame(n); fs.writeFileSync(`${dir}/${n}.svg`, s); console.log(n.padEnd(4), Math.round(s.length / 1024) + " KB" + (s.length > 700 * 1024 ? "  OVER 700" : "") + (/NaN|undefined/.test(s) ? "  NaN!" : "")); } catch (e) { console.log(n, "ERROR", e.stack.split("\n").slice(0, 4).join(" | ")); } }
