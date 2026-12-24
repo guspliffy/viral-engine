@@ -34,7 +34,7 @@ export function claraHead(o = {}) {
   };
   const R = rig(turn, tilt), { a, ca, sa, v3, scr } = R;
   // ---- the surface
-  const bump = (X0, Y) => { const n = nb(Y) * (1 - co), ax = Math.abs(X0); return n * g(X0, lerp(.03, .062, sm(.0, .16, Y))) + .022 * g(X0, .095) * (g(Y - .27, .022) + g(Y - .325, .024)) - .012 * g(X0, .1) * g(Y - .297, .01) + .028 * g(X0, .08) * g(Y - .435, .045) + .02 * g(Y + .07, .035) * g(ax - .13, .08) - .035 * g(ax - .142, .07) * g(Y, .05) + cheekLift * .04 * g(ax - .2, .07) * g(Y - .1, .06); };
+  const bump = (X0, Y) => { const n = nb(Y) * (1 - co), ax = Math.abs(X0); return n * g(X0, lerp(.03, .062, sm(.0, .16, Y))) + .022 * g(X0, .095) * (g(Y - .27, .022) + g(Y - .325, .024)) - .012 * g(X0, .1) * g(Y - .297, .01) + .028 * g(X0, .08) * g(Y - .435, .045) + .02 * g(Y + .07, .035) * g(ax - .13, .08) - .035 * g(ax - .142, .07) * g(Y, .05) + cheekLift * .066 * g(ax - .19, .09) * g(Y - .15, .095); };
   const surf = (th, Y, inf = 0) => { const c = Math.cos(th), s = Math.sin(th), w = tab("w", Y) + inf, zf = tab("f", Y) + inf, zb = tab("b", Y) + inf, X0 = w * s; return [X0, Y, tab("c", Y) + (c >= 0 ? zf * c ** .85 + bump(X0, Y) * sm(0, .5, c) : zb * c)]; };
   const limb = (Y) => { const w = tab("w", Y), f = tab("f", Y); let t = Math.atan2(ca * w, sa * f), b = Math.PI / 2 - a * D2R; while (t - b > Math.PI) t -= 2 * Math.PI; while (t - b < -Math.PI) t += 2 * Math.PI; return t; };
   const near = (th, Y) => { const t0 = limb(Y), mid = t0 - Math.PI / 2; let t = th; while (t - mid > Math.PI) t -= 2 * Math.PI; while (t - mid < -Math.PI) t += 2 * Math.PI; return [t, t0]; };
@@ -134,7 +134,7 @@ export function claraHead(o = {}) {
       feat += F3([[-.045, q(0) - op * .4], [.04, q(0) - op * .5], [.036, q(0) + op * .1], [-.04, q(0) + op * .15]], E.eyeWS, .85 * sm(.012, .022, op)) + F3([[-.035, q(0) + op + .012], [.02, q(0) + op + .012], [.03, q(0) + op + .021], [-.028, q(0) + op + .023]], mix(M.deadLip, M.deadL, .5), .8);
       feat += line(mD(upL), lw * .5 * mw) + line(mD(loL), lw * .6 * mw) + line(mD(midU), lw * .55 * mw) + [-.062, -.03, .012, .04, .068].map((u, i) => T3([[u, q(u) + op + .006], [u + .004, q(u) + op + .018], [u + (i % 2 ? .006 : -.003), q(u) + op + .028]], lw * .3, INK, .9)).join("") + T3([[-.112, .3], [-.125, .312], [-.127, .33]], lw * .5, INK, old) + T3([[.108, .288], [.122, .296], [.126, .315]], lw * .5, INK, old);
     }
-    if (cheekLift > .02) feat += [-1, 1].map((s) => T3([[s * .1, .17], [s * .16, .165 - .02 * cheekLift], [s * .235, .1], [s * .27, .05]], lw * .7 * cheekLift, D1) + F3([[s * .13, .13], [s * .2, .085], [s * .26, .05], [s * .25, .1], [s * .18, .145]], M.deadL, cheekLift)).join("");
+    if (cheekLift > .02) feat += [-1, 1].map((s) => T3([[s * .1, .17], [s * .16, .165 - .02 * cheekLift], [s * .235, .1], [s * .27, .05]], lw * 1.15 * cheekLift, D1) + T3([[s * .19, .175], [s * .235, .15], [s * .27, .1]], lw * .8 * cheekLift, D1) + T3([[s * .2, .0], [s * .24, .022], [s * .285, .02]], lw * .7 * cheekLift, D1) + F3([[s * .13, .13], [s * .2, .085], [s * .26, .05], [s * .25, .1], [s * .18, .145]], M.deadL, cheekLift)).join("");
     if (frost > .02) { const F0 = []; for (let i = 0; i < 46 * frost; i++) { const c = [(rnd(i, 41) - .5) * .6, -.32 + rnd(i, 42) * .76]; if (vis(...c) > .12) F0.push([...px(...c), k * (.0025 + .005 * rnd(i, 43))]); } feat += specks(F0, M.frost, .85); }
     // half of the face in the dark: one hard edge along the nose
     const dk = clamp(o.dark ?? 0); if (dk > .01) {
