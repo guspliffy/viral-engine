@@ -6,6 +6,7 @@
 //   cutFrame(st) -> svg.   ONE camera for 1 and 32. Without options it IS frame 0 of the film. st = {
 //     t, dead 1 | 0 (0: SEATS.day, warm), turn 0..1, crank (true = five jerks, YC.turnAll), bell 0..1, set: { ...CH.church("CUT") options, door 1 },
 //     who: { baker: { ...sitter options }, .. }, all: { ...for everybody },  row: { ...only the plain people }
+//     cold 0..1 (gold only): everybody on the benches goes that far to the colours of the night;  tPeople: their own clock (32: it runs down)
 //     axel: svg (drawn between Grandma and the teacher),   elin: { ...merged over the stooping frame-0 call; `plain: true` = replace it } | svg | null,   over: (q) => svg on top of everything, q = { R, elin (her { svg, at }) } }
 //   benchFrame(st) -> svg.   ONE camera for 3B 13 15 18 21 23 29A 30A 31. st = {
 //     t, dead 1 | 0, turn, crank, u 0 full bench .. 1 the gap is there (default 0 dead, 1 alive), us: { teacher: .4 } own u per person, set: { ...CH.church("BENCH") options but mask },
@@ -57,10 +58,12 @@ export function drops([x0, y0, x1, y1], t, n = 14, seed = 1, c = E.breath, fall 
 // ================================================================ the three shared pictures
 const ELIN_CUT = () => ({ ...P3(V.CUT.people.elin), x: 238, yaw: 84, headYaw: 90, pose: "stoop", lean: 14, ground: 1470, expr: "scared", light: { from: V.CUT.keyhole, col: E.greenL, a: 0.35 } });
 export function cutFrame(st = {}) {
-  const t = st.t ?? 0, dead = st.dead ?? 1, turn = st.turn ?? 0, L = YP.SEATS[dead ? "night" : "day"], R = CH.church("CUT", { t, bell: st.bell ?? 0, ...(st.set ?? {}) }), base = { view: "CUT", dead, turn, crank: st.crank, t, ...(st.all ?? {}) }, q = [];
+  const t = st.t ?? 0, dead = st.dead ?? 1, turn = st.turn ?? 0, L = YP.SEATS[dead ? "night" : "day"], R = CH.church("CUT", { t, bell: st.bell ?? 0, ...(st.set ?? {}) }), base = { view: "CUT", dead, turn, crank: st.crank, t: st.tPeople ?? t, ...(st.all ?? {}) }, q = [];
+  if (st.cold) YW.mood("gold", "night", st.cold);
   for (const w of WHO) { const [x, y, k] = YP.seat("CUT", L[w], w); q.push([L[w], YC.sitter(w, { x, y, k, ...base, seatY: CH.CUT.seat(0, L[w])[1], floorY: CH.CUT.floor(0, L[w])[1], ...(st.who?.[w] ?? {}) }).svg]); }
   if (st.axel) q.push([YP.SEATS.day.gap, call(st.axel, R)]);
   for (const i of [1, 2, 3]) YC.rowSeats("CUT", i).forEach((s, u) => s.x - 0.62 * s.k < 1060 && q.push([u, YC.sitter(s.who, { ...s, ...base, ...(st.row ?? {}), floorY: CH.CUT.floor(i, u)[1] }).svg]));
+  if (st.cold) YW.mood("gold", "gold", 0);
   let e = null; if (st.elin !== null) e = typeof st.elin === "string" ? { svg: st.elin, at: {} } : PP.person("elin", st.elin?.plain ? st.elin : { ...ELIN_CUT(), ...(st.elin ?? {}) });
   const beam = dead && e?.at?.crown ? eyePatch(e.at, 158, 0.8 * (st.set?.beam ?? 1)) : "";
   return push(st, R.back + q.sort((a, b) => a[0] - b[0]).map((s) => s[1]).join("") + R.mid + (e?.svg ?? "") + beam + R.front + R.light + call(st.over, { R, elin: e }));
