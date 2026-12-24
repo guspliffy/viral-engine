@@ -1,0 +1,183 @@
+{
+ "_about": "Come tomorrow (Nale Ba, India), folklore recipe A, 23 Dec 2026, v2 (after swipe review 1 + stranger check). N the usual storyteller, W the witch in Mom's voice, M the real mother (the SAME voice as W on purpose), A Asha (10), R Ravi (5). VoxCPM2, voice base names.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "W": {
+   "cast": "mother"
+  },
+  "M": {
+   "cast": "mother"
+  },
+  "A": {
+   "cast": "girl"
+  },
+  "R": {
+   "cast": "little-boy"
+  }
+ },
+ "say": {
+  "L03": "Ah-sha? Rah-vee? It's Mom. Open up, my loves.",
+  "L09": "Rah-vee? I brought your sweets.",
+  "L20": "Ah-sha! The road is flooded. They sent us home!"
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "She does whatever your door tells her.",
+   "low, close, matter of fact"
+  ],
+  [
+   "L02",
+   "N",
+   "So we tell her: come tomorrow.",
+   "dry, certain"
+  ],
+  [
+   "L03",
+   "W",
+   "Asha? Ravi? It's Mom. Open up, my loves.",
+   "warm, almost right"
+  ],
+  [
+   "L04",
+   "R",
+   "Mom? Did you bring sweets?",
+   "joy, clear small voice"
+  ],
+  [
+   "L05",
+   "N",
+   "Whoever lets the witch in is dead by morning.",
+   "dark, plain"
+  ],
+  [
+   "L06",
+   "N",
+   "But she has to read the door. And then she has to go.",
+   "quiet, certain"
+  ],
+  [
+   "L07",
+   "N",
+   "And every tomorrow, she comes back.",
+   "low"
+  ],
+  [
+   "L08",
+   "N",
+   "Whole streets in Bangalore wrote it on their doors.",
+   "telling, a little faster"
+  ],
+  [
+   "L09",
+   "W",
+   "Ravi? I brought your sweets.",
+   "warmer than last night"
+  ],
+  [
+   "L10",
+   "M",
+   "If you're not sure, make her read the door. She has to go. I don't.",
+   "loving, serious"
+  ],
+  [
+   "L11",
+   "M",
+   "Moon on the roof, mouse in the hall, I've kissed you both, and that is all.",
+   "a goodnight rhyme, warm, playful"
+  ],
+  [
+   "L12",
+   "N",
+   "Their mother worked at night.",
+   "plain, a little sad"
+  ],
+  [
+   "L13",
+   "W",
+   "Moon on the roof, mouse in the... I forgot it, my love. Help me.",
+   "soft, patient"
+  ],
+  [
+   "L14",
+   "R",
+   "Hall! I've kissed you both, and that is all.",
+   "proud, helpful"
+  ],
+  [
+   "L15",
+   "W",
+   "Good boy. Now open up.",
+   "still Mom, but too calm"
+  ],
+  [
+   "L16",
+   "A",
+   "Read the door!",
+   "loud, desperate"
+  ],
+  [
+   "L17",
+   "N",
+   "It worked. It worked every single night.",
+   "relief, slow"
+  ],
+  [
+   "L18",
+   "M",
+   "If the road floods, they'll send us home early.",
+   "in a hurry, kind"
+  ],
+  [
+   "L19",
+   "N",
+   "That night, the rain came.",
+   "short, dark"
+  ],
+  [
+   "L20",
+   "W",
+   "Asha! The road is flooded. They sent us home!",
+   "out of breath, real fear, clear voice"
+  ],
+  [
+   "L21",
+   "A",
+   "Then read the door.",
+   "firm, shaking a little"
+  ],
+  [
+   "L22",
+   "W",
+   "I'm still here, my love.",
+   "gentle, tired"
+  ],
+  [
+   "L23",
+   "N",
+   "The witch always has to go. This one stayed.",
+   "almost relieved"
+  ],
+  [
+   "L24",
+   "A",
+   "Mom!",
+   "crying with relief"
+  ],
+  [
+   "L25",
+   "W",
+   "I've kissed you both...",
+   "very tender, close"
+  ],
+  [
+   "L26",
+   "W",
+   "...and that is all.",
+   "the same tenderness, slower"
+  ]
+ ]
+}

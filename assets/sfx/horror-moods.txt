@@ -84,3 +84,14 @@ house | warm | lt-froth
 place | place | lt-mangrove-day
 music | uneasy closer | ltm-dread ltm-sandals ltm-body
 music | chase closer | ltm-chase ltm-climb ltm-hands
+# ---- Hoichi without ears, 23 Dec 2026
+metal | closer uneasy | ho-armor ho-glove
+steps | closer | ho-ironstep
+creature | body uneasy | ho-crab
+breath | closer body | ho-drownbreath
+blade | shock | ho-arrow
+cloth | closer warm | ho-brush
+voice | warm | ho-laugh ho-boylaugh
+wood | uneasy closer | ho-peg
+wood | shock | ho-snap
+fall | uneasy closer | ho-sitgrass

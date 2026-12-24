@@ -1,0 +1,11 @@
+# Nobody touches her neck: post pack
+- Title: Every time he lets go, her head turns
+- Caption line 1: Every time he lets go, her head turns. 🎀 In West Virginia, people still tell this as a true story.
+- Caption line 2: Which one are you: the one who asks her to turn around, or the one who shuts their eyes?
+- Hashtags: #folklore #animation #greenbrierghost
+- Poll: She sits on your bed, her back to you. / I ask her to turn around / I don't want to see it
+- Other titles: Nobody touches her neck / Don't ask me to turn around, Mama
+- Playlist: Folklore. Slot: 11:00-15:00 Berlin. Not next to The Unquiet Grave, Teke Teke or The doll in the hut.
+- First comment (optional): The scarf nobody knew, the head that turned all the way round and the opened grave are from the old case and its retellings. The names, the untied bow and the last night in his cell are ours.
+- YouTube Shorts and Instagram Reels: the same subtitled file, staggered.
+- Cover: painted whole by Google's tool, the title is the pattern of her yellow scarf.
