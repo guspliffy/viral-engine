@@ -1,5 +1,20 @@
 // White foam, red foam: THE FOAM, the clock and the verdict of the film. One foam for every beach shot. F (Opus), 24 Dec 2026. Look: legend-eg-look.mjs (EG), places: legend-eg-plan.mjs (EP).
-// (usage header is written at the end of the file's work, see below)
+// ============================== USAGE ==============================
+//   import * as F from "./legend-eg-foam.mjs";      after EG.resetIds() + EG.mood(...); t = shot seconds, one clock for set and foam
+//   const c = F.call("CALL", t, { w0: 0.4 });       the TWO counted waves of one call by EP.WAVES' clock: wave one breaks at w0, is at the hand ~0.5 s later, stands at w0 + 0.7; wave two the same + 2.15 s
+//   const S = SH.shore("CALL", t, { foam: c });     the shore puts it in at the right depth. That is all a shot needs. (alone: c.back before people, c.front after them)
+//   c.edge(x) = y of the foam's edge on screen, c.wet 0..1 = water stands round the bodies, c.waves[0 | 1] = each wave: { s (seconds since it broke, < 0 it comes), edge, wet, live, redOf(x, y) }
+//   F.wave(view, t, { w0, n: 1 | 2, ... }) = one wave alone.     VIEWS: CALL, HAND, FEET, LAST; also RISE, CHIN, SAYS, WALK, DUNE.
+// OPTIONS
+//   stay   seconds wave two stands at your feet before it slides back. 33: stay: 99 (the red wave never leaves; it breathes)
+//   red    F.redAt(t, t0): 0 .. 1 in 0.8 s = from `from` to both edges, on to 1.6 = the last white bubbles go under. Let it run on, do not clamp.   First the water under the lace goes dark (~0.1 s), then the foam from below.
+//          33: t0 = w0 + 2.15 + 0.7 + one breath (0.9 .. 1.2). Mood in the same time: EG.mood("flat", "red", min(1, (t - t0) / 0.8)).
+//   from   [[x, y] ...] where it starts. HAND: pass the gap from P's flatHand at.gaps; without it: between the two long fingers by EP. CALL + LAST: the hand
+//   bodies [[x, half width, y of the waterline] ...] what stands in the water; the foam parts round it and a thin collar lies in front of it. Default F.BODIES[view]; [] = nobody
+//   hold   true = the wave stands at its farthest and breathes (34, LAST): F.wave("LAST", t, { hold: true, red: 2 }); a cut from 33 to 34 needs no other state
+//   seed   another wave.     A cut inside one call (CALL -> HAND): same w0 on the same clock, the waves go on.
+// ALSO   F.idle(view, t) the small waves between (shore() draws them already), F.lightNet(view, t, {...}) light on the ground under thin water, F.churn(t, x, half width, y, { k }) boiling foam that hides the waterline of something huge
+// Weight: a wave 40-80 KB while it is there, LAST 85, HAND 45.     Proof: legend-eg-shore-proof.mjs white | red | full | pops
 import * as EG from "./legend-eg-look.mjs"; import * as EP from "./legend-eg-plan.mjs";
 const { M, E, RED, lerp, clamp, hash, mix } = EG, TAU = Math.PI * 2;
 export const sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, seg = (u, a, b) => sm((u - a) / (b - a)), jit = (s, a = 1) => (hash(s) * 2 - 1) * a;
@@ -96,6 +111,7 @@ export function clock(s, G) {
   return { D, a, out, str: lerp(0.3, 1, sm(a)) * (1 + 0.55 * out), w: s < 0 ? 0 : lerp(0.75, 1.12, sm(a)) * (1 - 0.72 * out) * (1 - seg(s, T3, T3 + 0.6)), size: lerp(2.7, 1, sm(s / 0.55)) * (1 - 0.35 * out), churn: 1 - sm(s / 0.75), high: 1 - sm(s / 0.7), rise: seg(s, -1.5, -0.12) * (1 - seg(s, 0, 0.3)), live: s > -1.6 && s < T3 + 0.7 };
 }
 const lobes = (u, n, sd) => (0.11 * Math.sin(u * 2.7 + n * 2.1 + sd) + 0.055 * Math.sin(u * 6.1 + n * 4.4) + 0.022 * Math.sin(u * 14 + n + sd));
+export const BODIES = (({ CALL: c, LAST: l }) => ({ CALL: [[c.hand.x, 78, c.hand.y], [470, 190, 1545]], LAST: [[l.hand.x, 110, l.hand.y], [470, 230, 1400], [800, 120, 1620]], FEET: [[420, 95, 1290], [650, 95, 1290]], HAND: [[500, 170, 1090], [640, 150, 860]] }))(EP.VIEWS);
 export const redAt = (t, t0) => Math.max(0, (t - t0) / 0.8);
 // q(x, y, seed) 0..1: how far the red has come up at this place. from = [[x, y] ...]; red 1 = both picture edges are red, 1 .. 1.6 the last white bubbles go under
 const redField = (G, red, from) => { const all = G.flat || G.view === "FEET", far = from.map(([x, y]) => (all ? Math.max(...[[0, 0], [1080, 0], [0, 1920], [1080, 1920]].map(([a, b]) => Math.hypot(a - x, b - y))) * 0.92 : Math.max(x, 1080 - x))); return (x, y, id = 0, late = 0) => { let a = 9; from.forEach(([fx, fy], i) => { a = Math.min(a, Math.hypot(x - fx, (y - fy) * (all ? 1 : 0.55)) / far[i]); }); return sm((red * 1.42 - a ** 0.9 - 0.2 * hash(id * 1.7 + 3) - late) / 0.22); }; };
@@ -175,7 +191,7 @@ export function idle(view, t, o = {}) {
 // between the two long fingers, if the caller does not say it better
 const HGAP = (({ x, y, k, ang }) => [x + Math.cos((ang * Math.PI) / 180) * k * 0.36, y + Math.sin((ang * Math.PI) / 180) * k * 0.36])(EP.VIEWS.HAND.hand);
 export function wave(view, t, o = {}) {
-  const G = ground(view), ps = G.ps ?? 1, n = o.n ?? 1, s0 = t - (o.w0 ?? 0) - (n - 1) * W.period, st = o.stay ?? 0, s = o.hold ? T1 + 0.1 : s0 < T1 + 0.1 ? s0 : Math.max(T1 + 0.1, s0 - st), stand = o.hold ? 1 : st ? seg(s0, T1 - 0.1, T1 + 0.5) * (1 - seg(s0, T1 + 0.1 + st, T1 + 0.5 + st)) : 0, c = clock(s, G), sd = (o.seed ?? 1) + n * 7, red = o.red ?? 0, bodies = o.bodies ?? [], from = o.from ?? [view === "HAND" ? HGAP : [EP.VIEWS[view]?.hand?.x ?? 540, EP.VIEWS[view]?.hand?.y ?? 1500]];
+  const G = ground(view), ps = G.ps ?? 1, n = o.n ?? 1, s0 = t - (o.w0 ?? 0) - (n - 1) * W.period, st = o.stay ?? 0, s = o.hold ? T1 + 0.1 : s0 < T1 + 0.1 ? s0 : Math.max(T1 + 0.1, s0 - st), stand = o.hold ? 1 : st ? seg(s0, T1 - 0.1, T1 + 0.5) * (1 - seg(s0, T1 + 0.1 + st, T1 + 0.5 + st)) : 0, c = clock(s, G), sd = (o.seed ?? 1) + n * 7, red = o.red ?? 0, bodies = o.bodies ?? BODIES[view] ?? [], from = o.from ?? [view === "HAND" ? HGAP : [EP.VIEWS[view]?.hand?.x ?? 540, EP.VIEWS[view]?.hand?.y ?? 1500]];
   const amp = lerp(0.3, 1, sm(c.a)) * ps, lob = G.lobe ?? 1, br = stand * (0.022 * Math.sin(t * 1.35) + 0.012 * Math.sin(t * 2.3 + 1)), front = (u) => { let d = c.D + br * ps + lobes(u / ps, n, sd) * amp * lob; if (stand) d += stand * 0.008 * ps * Math.sin(t * 1.9 + u * 9 / ps); return d; };
   const out = { back: "", front: "", edge: (x) => { let u = 0; for (let i = 0; i < 12; i++) { const p = G.map(u, front(u)); u += ((x - p[0]) / p[2]) * 0.8; } return G.map(u, front(u))[1]; }, s, live: c.live || !!o.hold, wet: 0, red, redOf: () => 0 };
   if (!out.live) return out;

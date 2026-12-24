@@ -1,4 +1,20 @@
 // White foam, red foam: THE BEACH and the sea (shots 7-12, 22-25, 30-34). F (Opus), 24 Dec 2026. Look: legend-eg-look.mjs (EG), places: legend-eg-plan.mjs (EP), foam: legend-eg-foam.mjs (F).
+// ============================== USAGE ==============================
+//   import * as SH from "./legend-eg-shore.mjs"; import * as F from "./legend-eg-foam.mjs";     per frame EG.resetIds(); EG.mood("gold" | "mist" | "flat" | "flat", "red", u) FIRST: the set reads the light from it. Pure function of (view, t, o); everything moves by itself
+//   const S = SH.shore("CALL", t, { foam: F.call("CALL", t, { w0 }) });    -> { back, mid, front, light, at(name) }
+//   EG.defs() + S.back + [the snake when he is out at sea or shoots up] + S.mid + [people; the snake when he lies on the sand] + S.front + S.light + EG.grade() + EG.vignette() + EG.grain(seed).   A camera (EP.cam) wraps all of it but grade, vignette, grain
+//   at(name): hand, horizon, sun, crown, edge, else the anchor of EP.VIEWS[view].     SH.rimFrom(view) -> { side, col, a } and SH.warmAt() 0..1 = the light on people in this mood
+// VIEWS   (fits the moods)
+//   CALL  gold mist flat red.  One fixed camera for 10, 11, 23, 24, 31-33.   o.hill { u 0..1 its way in, x 612, k 84 }: the smooth hill of water (11, 24: u over 1.5-2 s; it is gone at 1).   o.crown [x, y, k]: rings + foam where the crown goes under or stands (10: S.at("crown")).
+//         o.spray { t0 }: he shoots up at t0 (11), 1.9 s; place = EP.VIEWS.CALL.burst. The high crown of water is in back (behind him), the low one with the boiling foam in mid (in front of him), drops that fly at us in front.
+//   RISE  gold (7).  o.neck [x, half width, y] = where he leaves the water, default [520, 235, 1430]: its foam is in front and hides the end of the neck; neck: null = none.   o.hill as in CALL before he breaks through (use neck: null until then), o.spray { t0, x: 520, y: 1400, k: 420 } fits.
+//   CHIN  gold mist (8, 25): sand under the chin, the sea comes from the right.     SAYS  gold (9b): o.neck like RISE, default [540, 300, 1430]; o.word 0..1 = the rings run faster and stronger while he speaks.
+//   FEET  gold (9a): pass foam: F.call("FEET", ...).     DUNE  gold (9c, 12): mid = our own dune with the crest at y ~1190-1310 and the branch above; the young man and his scythe go after mid, the far snake + family after BACK.
+//   WALK  mist (22): o.steps = seconds of their walk (default t): twelve tracks that fill with water; one step 0.55 s, a foot lands at every multiple of it: SH.steps(t, { pace, path, men }).
+//   RUN   flat (30): the dune from the beach, no sea.     LAST  flat red (34): from the sea, the same posts on the left, the same pines; foam: F.wave("LAST", t, { hold: true, red: 2 }).
+//   HAND  mist flat red (24b, 33b): ribbed sand under clear water from above; the light layer lays a faint net of light over the hand too. o.water 0..1 its tint.
+//   o.posts false = without the groyne.
+// Weight (KB, without foam): CALL 145-160, RISE 160, SAYS 140, WALK 150, CHIN 135, DUNE 113, LAST 70, RUN 66, HAND 60, FEET 100.     Proof: legend-eg-shore-proof.mjs shore | white | red | full | pops | cells "VIEW|mood|t|{o}"
 import * as EG from "./legend-eg-look.mjs"; import * as EP from "./legend-eg-plan.mjs"; import * as F from "./legend-eg-foam.mjs";
 const { M, E, lerp, clamp, hash, mix } = EG, { sm, seg, jit, noise, h5, P, S, curve, disc, ground } = F, TAU = Math.PI * 2, r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
 // ---------------------------------------------------------------- colours that the look has no name for

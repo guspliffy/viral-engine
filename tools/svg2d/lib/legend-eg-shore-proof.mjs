@@ -1,5 +1,5 @@
 // Proof of the sea, the foam and the beach (F):  node tools/svg2d/lib/legend-eg-shore-proof.mjs <cmd> [--v tag] [--w tile width]
-//   grey | cells "VIEW|mood|t|{json o}" ... [--cols n]     writes out/eg-F/*.jpg       final sheets: shore | white | red  (--final = the project folder)       pops = mean change between neighbouring frames
+//   cells "VIEW|mood|t|{json o}" ... [--cols n]     writes out/eg-F/*.jpg       final sheets: shore | white | red  (--final = the project folder)       pops = mean change between neighbouring frames
 import * as EG from "./legend-eg-look.mjs"; import * as EP from "./legend-eg-plan.mjs"; import * as F from "./legend-eg-foam.mjs";
 import { sheet, tile, label } from "../../../storyboards/series/legend/egle/proof/shot.mjs";
 const { M, E } = EG, A = process.argv, cmd = A[2], arg = (k, d) => (A.indexOf(k) > 0 ? A[A.indexOf(k) + 1] : d), tag = arg("--v", ""), ROOT = new URL("../../../", import.meta.url).pathname, OUT = A.includes("--final") ? "/mnt/project-files/videos/folklore-legend/egle/sheets/" : `${ROOT}out/eg-F/`;
@@ -17,9 +17,9 @@ const V = EP.VIEWS, PPL = {
   WALK: () => { let s = ""; for (let i = 11; i >= 0; i--) { const k = 1 / EG.lerp(1 / 150, 1 / 90, i / 11), g = (1 / k - 1 / 150) / (1 / 90 - 1 / 150); s += oval({ x: 540 + (EG.lerp(-290 / 150, 540 / 90, g)) * k, y: 860 + k * EG.lerp(0.95, 1, g), k }, M.black, 6.6); } return s; },
   RUN: () => oval(V.RUN.heads.egle, M.skirt, 5.5), DUNE: () => { const h = V.DUNE.heads.young; return `<path d="M-40 1960C40 1600 180 1500 400 1480S800 1600 900 1960Z" fill="${M.shirt}" stroke="${E.ink}" stroke-width="7"/>` + oval(h, M.wool) + snake({ x: 640, y: 830, k: 26 }); },
 };
-export const BODIES = { CALL: [[V.CALL.hand.x, 78, V.CALL.hand.y], [470, 190, 1545]], LAST: [[V.LAST.hand.x, 110, V.LAST.hand.y], [470, 230, 1400], [800, 120, 1620]], FEET: [[420, 95, 1290], [650, 95, 1290]], HAND: [[500, 170, 1090], [640, 150, 860]] };
+const { BODIES } = F;
 let kb = 0; export function frame(view, mood, t, o = {}) {
-  EG.resetIds(); EG.mood(...[mood].flat()); const b = o.empty ? undefined : BODIES[view]; let c = { back: "", front: "" }; const w = { ...(o.wave ?? {}), bodies: b };
+  EG.resetIds(); EG.mood(...[mood].flat()); const b = o.empty ? [] : BODIES[view]; let c = { back: "", front: "" }; const w = { ...(o.wave ?? {}), bodies: b };
   if (o.wave) c = w.hold ? F.wave(view, t, w) : F.call(view, t, w); const who = o.empty ? "" : (PPL[view]?.() ?? "");
   const S = SH ? SH.shore(view, t, { ...o, foam: c, bodies: b }) : { back: `<rect width="1080" height="1920" fill="${M.sand}"/><rect width="1080" height="${Math.max(0, F.CAMS[view]?.hy ?? 0)}" fill="${M.sky}"/>` + F.idle(view, t) + c.back, mid: "", front: c.front, light: "" };
   const raw = S.back + S.mid + S.front + S.light; kb = Math.round(raw.length / 1024); return EG.defs() + S.back + S.mid + who + S.front + S.light + EG.grade() + EG.vignette() + EG.grain(1);
