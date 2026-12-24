@@ -11,6 +11,7 @@ import { house } from "./legend-lb-house.mjs";
 import { wolf, ribbon } from "./folklore/cast/lb-wolf.mjs";
 import { unfoldU } from "./folklore/cast/lb-wolf.mjs";
 import * as B from "./folklore/cast/lb-boys.mjs";
+import { waveUnder } from "./legend-lb-scene-a.mjs";
 import * as MA from "./folklore/cast/lb-mama.mjs";
 const { M, E, lerp, clamp, hash } = LB, V = BP.VIEWS;
 const ez = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, span = (t, a, b) => clamp((t - a) / (b - a)), go = (t, a, b) => ez(span(t, a, b));
@@ -75,7 +76,7 @@ const SH = {
   23(t, x) {
     const C = x.cues, J = C.unfold, u = unfoldU(t, J), st = J[4] + 0.12, run = go(t, x.t0 - 0.5, st + 0.1), stopB = go(t, st - 0.3, st + 0.06), stopN = go(t, st - 0.12, st + 0.2), arm = clamp(over(t, st - 0.26, st + 0.02, 0.05), 0, 1.06);
     const h = ez(span(t, C.howl, C.howl + 0.2)), hv = h * (1 - 0.12 * go(t, x.t1 - 0.25, x.t1)), bump = hit(t, st, 0.4), blow = go(t, C.howl + 0.04, C.howl + 0.24), fl = blow * (0.85 + 0.15 * Math.sin(t * 31)), back = go(t, C.howl + 0.1, C.howl + 0.5);
-    return runV({ t, u, howl: hv, c: { z: 1 + 0.075 * ez(x.u) + 0.045 * h, p: [600, 760], d: shakeAt(t, 4 * h) },
+    return runV({ t, u, howl: hv, c: { z: 1 + 0.075 * ez(x.u) + 0.085 * go(t, C.howl - 0.05, C.howl + 0.45), p: [590, 740], d: shakeAt(t, 4 * h) },
       mama: { wind: [0.34 * fl, 0], hairBlow: 0.8 * fl, look: [-0.15, 0.45], expr: { from: "calm", to: "calmTears", u: go(t, st, C.howl) } },
       bruno: { x: lerp(985, 905, run) + 10 * back, y: lerp(1470, 1210, run) + 8 * back, k: lerp(272, 200, run), stop: stopB, arm: arm, wind: [0.45 * fl, -0.12 * fl], lean: -3 * back, shake: 0 },
       nico: { x: lerp(215, 300, run) + 9 * bump - 12 * back, y: lerp(1560, 1290, run) + 12 * back, k: lerp(222, 165, run), stop: stopN, lean: 5 * bump - 5 * back, wind: [-0.5 * fl, -0.14 * fl], lag: [0.12 * bump, 0] } });
@@ -113,10 +114,10 @@ const SH = {
     return sitV({ t, sun: lerp(0.34, 0.78, ez(x.u)), c: { z: 1 + 0.04 * x.u, p: [540, 1180] }, nico: { look: [lerp(0.15, -0.75, q), lerp(0.05, 0.8, q)], pitch: 9 * go(t, x.t1 - 0.4, x.t1), blink: pulse(t, x.t0 + 0.3, x.t0 + 0.62) }, bruno: { look: [lerp(0.1, -0.7, go(t, x.t1 - 0.32, x.t1 - 0.12)), lerp(0.05, 0.5, q)], blink: pulse(t, x.t0 + 0.62, x.t0 + 0.88) } });
   },
   "31a"(t, x) {
-    const C = x.cues, f = C.fingersOut, L = x.LINE.L26, pat = L.voEnd + 0.22, out = go(t, f - 0.12, f + 0.28), w0 = t - f - 0.1, wave = t < f + 0.1 ? 0 : (w0 < 0.84 ? Math.sin(w0 / 0.42 * 2 * Math.PI) * 0.85 : 0.22 * Math.sin(t * 3.1) * (1 - go(t, pat, pat + 0.3)));
-    const come = go(t, L.at + 0.25, L.at + 0.95), land = go(t, pat - 0.24, pat), sees = go(t, L.at + 1.0, pat + 0.1);
+    const C = x.cues, f = C.fingersOut, L = x.LINE.L26, pat = L.voEnd + 0.22, out = go(t, f - 0.12, f + 0.28), w1 = f + 0.98, wave = waveUnder(t, f + 0.18, 0.4) + 0.24 * Math.sin((t - w1) * 3.4) * go(t, w1, w1 + 0.3) * (1 - go(t, pat, pat + 0.3));
+    const come = go(t, L.at + 0.1, L.at + 1.15), land = go(t, pat - 0.24, pat), sees = go(t, L.at + 1.05, pat + 0.1);
     return underV({ t, c: { z: 1 + 0.035 * ez(x.u), p: [520, 1300] }, hand: { out, wave, dy: 0.02 + 0.1 * go(t, f + 0.25, f + 0.9) }, come,
-      nico: { y: lerp(-420, 770, over(t, L.at + 0.25, L.at + 0.95, 0.03)), x: lerp(950, 880, come), expr: { from: "wide", to: "alone", u: sees }, look: [-0.6, 0.9], grips: { L: [lerp(735, 630, land), lerp(1150, 1000, land) + (come - 1) * 1190], R: [lerp(735, 630, land), lerp(1150, 1000, land) + (come - 1) * 1190] }, blink: pulse(t, L.voEnd - 0.05, L.voEnd + 0.2) } });
+      nico: { x: lerp(1500, 880, come), y: lerp(600, 770, come), expr: { from: "wide", to: "alone", u: sees }, look: [-0.6, 0.9], grips: { L: [lerp(735, 630, land) + 620 * (1 - come), lerp(1150, 1000, land) - 170 * (1 - come)], R: [lerp(735, 630, land) + 620 * (1 - come), lerp(1150, 1000, land) - 170 * (1 - come)] }, blink: pulse(t, L.voEnd - 0.05, L.voEnd + 0.2) } });
   },
   "31b"(t, x) {
     const a = x.t0, mo = go(t, a + 0.75, a + 1.0) * (1 - go(t, a + 1.35, a + 1.7)), gone = go(t, a + 1.45, a + 2.1);
