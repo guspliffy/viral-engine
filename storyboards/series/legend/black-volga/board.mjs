@@ -18,7 +18,7 @@ const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
-const capText = capGroups;
+const capText = (text) => text.split(/(?<=[.!?])\s+(?=[A-Z])/).map((q) => capGroups(q)).join("|");   // one sentence per caption
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
 for (const [id, who, text] of rows) {
