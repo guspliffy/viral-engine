@@ -159,15 +159,15 @@ export function inkRun(p, len, w, o = {}) {
   return P(d, M.inkS, a) + (w > 3 ? P(leaf([ex - bead * 0.4, ey - bead * 2], [ex - bead * 0.62, ey - bead * 1.1], [ex - bead * 0.25, ey - bead * 0.5], bead * 0.3) + leaf([x - w * 0.15, y + len * 0.12], [x + c * 0.6 - w * 0.1, y + len * 0.3], [lerp(x, ex, 0.55), y + len * 0.5], w * 0.14), M.dyeNL, 0.9 * a) + P(leaf([ex - bead * 0.42, ey - bead * 1.7], [ex - bead * 0.52, ey - bead * 1.3], [ex - bead * 0.36, ey - bead], bead * 0.16), E.white, a) : "");
 }
 export function dent(x, y, k, o = {}) {
-  const T = toneOf(o.pal ?? "wskin"), r = k * (o.r ?? 0.055), to = o.to ?? [x, y + k], g = Math.atan2(to[1] - y, to[0] - x), seed = o.seed ?? 1; let a = "", b = "";
-  for (let i = 0; i < 5; i++) { const q = g + (i - 2) * 0.5 + J(seed + i, 0.15), l = r * (1.6 + 2.2 * hash(seed + i * 2.1)), c = Math.cos(q), s = Math.sin(q); a += wedge([x + c * r * 0.7, y + s * r * 0.7], [x + c * l * 0.6, y + s * l * 0.6], [x + c * l, y + s * l], r * 0.26); b += wedge([x + c * r * 0.7 - r * 0.18, y + s * r * 0.7 - r * 0.14], [x + c * l * 0.6 - r * 0.12, y + s * l * 0.6 - r * 0.1], [x + c * l, y + s * l], r * 0.18); }
-  return P(smoothPath(Array.from({ length: 9 }, (_, i) => { const q = i / 9 * TAU, z = r * (1.15 + J(seed + i, 0.12)); return [x + Math.cos(q) * z, y + Math.sin(q) * z]; })), T.DD, 0.55) + P(a, T.D, 0.8) + P(b, T.LL, 0.9);
+  const T = toneOf(o.pal ?? "wskin"), r = k * (o.r ?? 0.05), to = o.to ?? [x, y + k], g = Math.atan2(to[1] - y, to[0] - x), seed = o.seed ?? 1, q = { k: r, ang: 0 }, f = (u, v) => [x + u * r, y + v * r], b = { dk: "", lt: "", hi: "", th: "" };
+  for (const s of [-1, 1]) pleats(b, (u) => { const a = g + s * lerp(0.5, 1.5, u), c = Math.cos(a), v = Math.sin(a), l = 2.6 + 1.2 * hash(seed + s); return [f(c * l, v * l), f(c * 1.5 - v * 0.2 * s, v * 1.5 + c * 0.2 * s), f(c * 0.75, v * 0.75)]; }, 2, seed + s, Math.max(0.9, k * 0.0016), { m: 3 });
+  return softly(q, f, 0, 0.1, 2.3, 2.1, T.D, 0.6) + P(b.dk, T.D, 0.5) + P(b.lt, T.LL, 0.45) + P(b.th, T.line, 0.4) + softly(q, f, 0, 0, 1.15, 1.1, T.DD, 0.5) + P(leaf(f(-0.8, 0.75), f(0.1, 1.55), f(0.95, 0.6), r * 0.24), T.LL, 0.85) + P(leaf(f(-0.95, 0.05), f(-0.55, -1.15), f(0.55, -0.85), r * 0.13), T.line, 0.5);
 }
 
 const defaultFace = (at, k, yaw = 0) => { const c = [X(at.crown), Y(at.crown)], h = [X(at.chin), Y(at.chin)], ux = (h[0] - c[0]) , uy = (h[1] - c[1]), l = Math.hypot(ux, uy) || 1, vx = -uy / l, vy = ux / l, y = Math.sin(yaw * Math.PI / 180); const m = (u, v) => [c[0] + ux * v - vx * (u + y * 0.05) * k, c[1] + uy * v - vy * (u + y * 0.05) * k]; return { m, d: smoothPath([m(0, 0.13), m(0.17, 0.17), m(0.27, 0.32), m(0.3, 0.52), m(0.27, 0.72), m(0.17, 0.9), m(0.06, 0.985), m(-0.06, 0.985), m(-0.17, 0.9), m(-0.27, 0.72), m(-0.3, 0.52), m(-0.27, 0.32), m(-0.17, 0.17)]) }; };
 
 export function haruSkin(o) {
-  const { at, k } = o, t = o.t ?? 0, yaw = o.yaw ?? 0, pal = o.pal ?? "wskin", T = toneOf(pal), un = o.under ?? 0, seed = o.seed ?? 3, F = defaultFace(at, k, yaw), m = F.m, real = clamp(o.real ?? 0), sk = 1 - seg(real, 0.3, 0.62), mo = clamp(o.mouth ?? 0), big = k > 600;
+  const { at, k } = o, t = o.t ?? 0, yaw = o.yaw ?? 0, pal = o.pal ?? "wskin", T = toneOf(pal), un = o.under ?? 0, seed = o.seed ?? 3, F = defaultFace(at, k, yaw), m = F.m, real = clamp(o.real ?? 0), sk = 1 - seg(real, 0.3, 0.62), mo = clamp(o.mouth ?? 0) * (1 - 0.85 * seg(real, 0, 0.26)), big = k > 600;
   const mp = [X(at.mouth), Y(at.mouth) - k * 0.03 * mo], talk = o.talk, eff = talk === undefined ? mo : mo * (0.35 + 0.65 * talk); let s = "";
   // light from below, then the wet plane of the forehead and the shadow side
   if (un) s += P(smoothPath([m(-0.32, 0.7), m(-0.14, 0.8), m(0.05, 0.755), m(0.2, 0.82), m(0.32, 0.7), m(0.3, 1.02), m(0, 1.06), m(-0.3, 1.02)]), T.hot, 0.34 * un) + P(smoothPath([m(-0.28, 0.86), m(0, 0.9), m(0.28, 0.85), m(0.2, 1.05), m(-0.2, 1.05)]), T.hot, 0.4 * un);
