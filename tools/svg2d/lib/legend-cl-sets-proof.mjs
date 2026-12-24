@@ -1,0 +1,32 @@
+// We don't have a clown: contact sheets of props, house, Toby's room, neighbour, snow. R1, 24 Dec 2026.
+// USAGE   node legend-cl-sets-proof.mjs sheets [sofa house room home props] | check | props photo phones | key:NAME.jpg | VIEW:mood:tv=.5:grey=1 ...  [--w 270] [--cols 4] [--out f.jpg] [--crop x,y,w,h] [--edge 1 (magenta = a hole at the border)]
+//   grey=1 puts head ovals of the plan (Jess mustard, Toby green, clown bone, police blue) between back / mid / front.
+import * as CL from "./legend-cl-look.mjs";
+import * as CP from "./legend-cl-plan.mjs";
+import * as CR from "./legend-cl-props.mjs";
+import { snap } from "../../../storyboards/series/legend/clown/tools/snap.mjs";
+import { readFileSync, existsSync } from "node:fs";
+const lib = new URL("./", import.meta.url).pathname, root = new URL("../../../", import.meta.url).pathname, SH = "/mnt/project-files/videos/folklore-legend/clown/sheets/", OUT = root + "out/cl-sets/";
+const opt3 = async (f) => (existsSync(lib + f) ? import("./" + f) : {}), HS = await opt3("legend-cl-house.mjs"), RM = await opt3("legend-cl-room.mjs"), HM = await opt3("legend-cl-home.mjs");
+const { M, E } = CL; let EDGE = false;
+const draw = (v, o) => (HS.VIEW_NAMES?.().includes(v) ? HS.house(v, o) : RM.VIEW_NAMES?.().includes(v) ? RM.room(v, o) : v === "SNOW" ? HM.snow(o) : HM.home(v, o));
+const frame = (mood, fn) => { CL.resetIds(); CL.mood(...[mood].flat()); const s = fn(); return `<svg viewBox="0 0 1080 1920">${CL.defs()}${EDGE ? `<rect x="-200" y="-200" width="1500" height="2400" fill="#ff00ff"/>${s}` : s + CL.grade() + CL.vignette() + CL.grain(1)}</svg>`; };
+const key = (n) => `<svg viewBox="0 0 1080 1920"><image href="data:image/jpeg;base64,${readFileSync(root + "storyboards/series/legend/clown/design/ref/" + n).toString("base64")}" width="1080" height="1920" preserveAspectRatio="none"/></svg>`;
+const S = (o) => o.svg;
+// a grey figure so that places read: head oval k high, neck, shoulders
+const dummy = (who, [x, y, k]) => { const c = /clown/.test(who) ? M.mask : /jess/.test(who) ? M.sweat : /toby/.test(who) ? M.pyj : M.coat, tall = /clown/.test(who); return CR.form(`M${x - k * (tall ? 0.8 : 0.95)} ${y + k * (tall ? 5 : 3.4)}C${x - k} ${y + k * 1.1} ${x - k * 0.5} ${y + k * 0.72} ${x} ${y + k * 0.7}C${x + k * 0.5} ${y + k * 0.72} ${x + k} ${y + k * 1.1} ${x + k * (tall ? 0.8 : 0.95)} ${y + k * (tall ? 5 : 3.4)}Z`, CL.mix(c, M.wallD, tall ? 0.45 : 0.1), 5) + CR.form(CR.oval(x, y, k * 0.39, k * 0.5), tall ? c : /toby/.test(who) ? M.tskin : /police/.test(who) ? M.pskin : M.skin, 5) + CR.line(`M${x - k * 0.18} ${y}h1M${x + k * 0.18} ${y}h1`, CL.INK, k * 0.08); };
+const people = (v, o, tall) => Object.entries(CP.VIEWS[v].people).filter(([w]) => /clown/.test(w) === tall && (!o.only || o.only.split("+").includes(w))).map(([w, p]) => dummy(w, p)).join("");
+const props = (mood, page) => frame(mood, () => { const bg = CR.fill(CR.quad(-120, -120, 1200, 2040), mood === "warm" ? M.nwall : M.wall);
+  if (page === "phones") return bg + S(CR.phone({ x: 180, y: 330, h: 560 })) + S(CR.phone({ x: 540, y: 330, h: 560, screen: "home" })) + S(CR.phone({ x: 900, y: 330, h: 560, screen: "camera", battery: 0.02, t: 1, pic: CR.fill("M0 0H540V1080H0Z", CL.mix(M.wall, E.screen, 0.2)) + dummy("clown", [270, 420, 130]) })) + S(CR.phone({ x: 260, y: 1000, h: 640, screen: "call", battery: 0.02, ring: 1, t: 0.21 })) + S(CR.phone({ x: 690, y: 960, h: 520, side: "edge", screen: "home", battery: 0.02 })) + S(CR.phone({ x: 900, y: 960, h: 520, side: "back", ang: 12 })) + S(CR.phone({ x: 180, y: 1610, h: 480, screen: "home", battery: 1 })) + S(CR.phone({ x: 480, y: 1610, h: 480, screen: "home", battery: 0.3 })) + S(CR.phone({ x: 780, y: 1610, h: 480, screen: "camera", battery: 0.01, ang: -10 }));
+  if (page === "photo") return bg + (() => { const p = CR.instantPhoto({ x: 540, y: 980, w: 820, big: true }); return p.back + dummy("clown", [...p.at.mask]) + p.fore; })();
+  return bg + S(CR.garland({ pts: [[-20, 60], [260, 170], [540, 70], [820, 180], [1100, 70]], t: 1 })) + S(CR.balloon({ x: 130, y: 380, r: 100, col: "R", full: 1 })) + S(CR.balloon({ x: 380, y: 400, r: 95, col: "Y", full: 0.4, ang: 30 })) + S(CR.balloon({ x: 640, y: 400, r: 95, col: "B", full: 0, ang: 160 })) + S(CR.moonLamp({ x: 900, y: 480, r: 110, on: 1 })) + S(CR.moonLamp({ x: 900, y: 800, r: 90, on: 0 }))
+    + S(CR.floorLamp({ x: 110, y: 1260, h: 640 })) + S(CR.tableLamp({ x: 330, y: 860, h: 300, on: 1 })) + S(CR.tableLamp({ x: 330, y: 1230, h: 260, on: 0 })) + S(CR.framedPhoto({ x: 560, y: 700, w: 170 })) + S(CR.framedPhoto({ x: 560, y: 990, w: 170, v: 1 })) + S(CR.instantPhoto({ x: 760, y: 980, w: 150, ang: 6, mask: true })) + S(CR.remote({ x: 950, y: 980, len: 180 }))
+    + [0, 0.4, 0.8, 1].map((u, i) => S(CR.chain({ x: 200 + 260 * i, y: 1400, k: 0.9, u }))).join("") + S(CR.print({ x: 250, y: 1620, w: 360, ang: 0 })) + S(CR.print({ x: 640, y: 1640, w: 260, ang: 30, left: true })) + S(CR.needleProp({ x: 800, y: 1560, len: 260, ang: 70, thread: [[770, 1500], [850, 1520], [960, 1600], [1020, 1580]] })) + CR.prints([[160, 1800, 150, 0], [330, 1840, 150, 0], [500, 1800, 150, 0], [670, 1840, 150, 0]], 0.9); });
+let a = process.argv.slice(2);
+const SHEETS = {}; if (existsSync(OUT + "../../never")) SHEETS.x = 1;
+const opt = (n, d) => { const i = a.indexOf(n); if (i < 0) return d; const v = a[i + 1]; a.splice(i, 2); return v; }, w = +opt("--w", 270), out = opt("--out", OUT + "x.jpg"), cols = +opt("--cols", 4), crop = opt("--crop", null); EDGE = opt("--edge", 0) === "1"; const list = [];
+const add = (svg, label) => list.push({ svg, label });
+for (const q of a) { if (/^(props|phones|photo)/.test(q)) { const [p, m = "tv"] = q.split(":"); add(props(m, p), q); } else if (q.startsWith("key:")) add(key(q.slice(4)), q);
+  else { const [v, m = "tv", ...r] = q.split(":"), o = Object.fromEntries(r.map((z) => { const [k, x] = z.split("="); return [k, isNaN(+x) ? x : +x]; })); let kb = 0;
+    const s = frame(m.split("+"), () => { const R = draw(v, { t: 1.3, ...o }), pic = R.back + (o.grey ? people(v, o, true) : "") + (R.mid ?? "") + (o.grey ? people(v, o, false) : "") + (R.front ?? "") + (R.light ?? ""); kb = Math.round((R.back + (R.mid ?? "") + (R.front ?? "") + (R.light ?? "")).length / 1024); return pic; }); add(s, `${v} ${m} set ${kb}KB |`); } }
+if (list.length) { await snap(list, out, { w, cols, ...(crop ? { crop: crop.split(",").map(Number) } : {}) }); console.log(out, list.map((l) => l.label + " " + Math.round(l.svg.length / 1024) + "KB").join(" ; ")); }
