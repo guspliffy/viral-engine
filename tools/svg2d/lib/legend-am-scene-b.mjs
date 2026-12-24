@@ -30,7 +30,10 @@ const push = (s, body) => `<g transform="${AP.push(s.z ?? 1, s.at ?? [540, 960],
 const kid = (o) => PP.person("kiyo", o), sv = (q) => (typeof q === "string" ? q : q?.svg ?? "");
 const cloud = (p, k, b) => (!b || b.a === 0 ? "" : RC.breath({ x: p.at.mouth[0] + (b.dir?.[0] ?? 1) * 0.16 * k, y: p.at.mouth[1] + 0.05 * k, k, dir: [1, 0.05], ...b }));   // starts beside the mouth: the cloud never lies on her eyes
 // a person (and what she wears) in the colours of another light, then back to the shot's own
-const inMood = (x, a, b, u, fn) => { AM.mood(a, b, u); const s = fn(); AM.mood(x.mood, x.moodB, x.moodU); return s; };
+const inMood = (x, a, b, u, fn) => { AM.mood(a, b, u); const s = fn(); AM.mood(x.mood, x.moodB, x.moodU); lift(LIFT(x)); return s; };
+// the night has to read on a phone: every colour of the mood goes up a curve (dark ones most), ink and the black coat stay: lighter, no veil
+const LIFT = (x) => (x.shot === 14 && x.framing === "A" ? 0.76 : x.shot >= 20 && x.shot <= 24 ? 0.8 : 1), HEX = /^#[0-9a-f]{6}$/i;
+function lift(g) { if (g === 1) return; for (const k of Object.keys(M)) if (k !== "ink" && k !== "vig" && !k.startsWith("coat") && typeof M[k] === "string" && HEX.test(M[k])) M[k] = "#" + [1, 3, 5].map((i) => Math.round(255 * (parseInt(M[k].slice(i, i + 2), 16) / 255) ** g).toString(16).padStart(2, "0")).join(""); }
 // her with the coat on. hold "edges": both fists on the front edges, "collar": both at the collar. arms: a hand's own targets { L, R } go along with it
 function dressed(st, x) {
   const k = st.kid.k, t = st.t, p0 = PP.person("kiyo", { coat: true, t, ...st.kid, hands: undefined }), C0 = st.hold ? coatOn({ at: p0.at, k, t, ...st.coat, light: st.coat?.light > 0.5 ? 1 : 0 }) : null;
@@ -57,7 +60,7 @@ const FRAMES = {
     return push(st, R.back + mid + R.front + R.light);
   },
   edge(st) { const R = OU.out("EDGE", { t: st.t, ...st.set }), p = kid({ t: st.t, legs: false, ...st.kid }), C = coatEdge({ t: st.t, ...st.coat }), tip = C.at.tip, h = st.finger; let hand = ""; if (h) { const h0 = PP.bigHand({ x: 0, y: 0, t: st.t, ...h }), a = h0.at.index ?? h0.at.tips?.[0]; hand = PP.bigHand({ t: st.t, ...h, x: tip[0] - a[0] + h.dx, y: tip[1] - a[1] + h.dy }).svg; } return push(st, R.back + p.svg + C.svg + hand + cloud(p, st.kid.k, st.breath) + R.front + R.light); },
-  street(st, x) { const R = OU.out("STREET", { t: st.t, ...st.set }), m = st.man ? PP.person("man", { t: st.t, ...st.man }).svg : ""; return push(st, R.back + m + dressed(st, x).svg + R.front + R.light); },
+  street(st, x) { const R = OU.out("STREET", { t: st.t, ...st.set }), mp = st.man ? PP.person("man", { t: st.t, ...st.man }) : null, m = mp ? mp.svg + inMood(x, "lamp", "lamp", 0, () => sv(AR.keys({ x: mp.at.handR[0], y: mp.at.handR[1] + 8, k: 0.0034 * st.man.k, swing: 3 * Math.sin(st.t * 2.1), t: st.t }))) : ""; return push(st, R.back + m + dressed(st, x).svg + R.front + R.light); },
   lamp(st, x) {
     const R = OU.out("LAMP", { t: st.t, lamp: 1, ...st.set }), light = { from: R.at.lamp, col: E.lampG, a: 0.35 }; st.kid = { light, ...st.kid }; let man = "";
     if (st.empty) { const e = PP.emptyMan({ t: st.t, light, ...st.empty }); man = e.svg + (st.keys ? st.keys(e.at) : ""); }
@@ -85,7 +88,7 @@ function stateOf(shot, t, x) {
           kid: { x: 540, y: 1050 + 14 * seg(s, 0.3, 1.6), k: 170, pose: "sit", yaw: 14, headYaw: tk(s, [[0, 10], [0.4, -30], [0.9, 26], [1.5, 0]]), pitch: -12, expr: ex(s, [[0, "puzzled"], [0.15, "afraid"]]), look: tk(s, [[0, [0, -0.4]], [0.4, [-0.8, -0.5]], [0.9, [0.8, -0.5]], [1.5, [0, -0.9]]]), shiver: 0.6 }, breath: { t: s + 0.35, dir: [1, 0.1] } };
       }
       const q = t - x.f0, one = x.word("L14", "one.") - x.f0;
-      return { f: "tent", t, z: 1 + 0.07 * ease(q / 2.5), at: [540, 760], cloak: { tight: tk(q, [[0, 0], [2.3, 0.5]]), red: tk(q, [[0, 0.6], [one - 0.75, 0.7], [one, 2.4]]), light: 1 },
+      return { f: "tent", t, z: 1 + 0.07 * ease(q / 2.5), at: [540, 760], cloak: { tight: tk(q, [[0, 0], [2.3, 0.5]]), red: tk(q, [[0, 0.6], [one - 0.75, 0.7], [one, 2.4]]), light: 1, faces: [{ x: 250, y: 830, k: 360, scarf: true, roll: -4, yaw: 28, sink: 0.86, open: 0.2 }, { x: 836, y: 985, k: 360, scarf: true, roll: 5, yaw: -28, sink: 0.88, open: 0.2 }] },
         kid: { x: 540, y: 1120, k: 310, pose: "kneel", yaw: tk(q, [[0, -14], [0.55, -14], [1.0, 14], [1.45, 0]]), headYaw: tk(q, [[0, -44], [0.4, -44], [0.95, 40], [1.4, 4]]), pitch: tk(q, [[0.9, 0], [1.4, -14]]), expr: ex(q, [[0, "afraid"], [one, "realise"]]), look: tk(q, [[0, [-1, 0]], [0.4, [-1, 0]], [0.85, [1, -0.1]], [1.2, [-0.15, -1]], [one - 0.02, [-0.15, -1]], [one + 0.22, [0.75, -0.75]]]), shiver: 0.4 }, breath: { t: q - 0.55, dir: [1, 0.05] } };
     }
     case 15: {   // the first presses out of the left wall, .8 s later the second out of the right one
@@ -97,7 +100,7 @@ function stateOf(shot, t, x) {
     case 16: {   // ankles, cloth, up on her feet; on "unless" it draws back
       const un = w("L16", "unless"), up = seg(s, 0.62, un - 0.05), K = { x: 540, y: lerp(1300, 990, up), k: 385 };
       return { f: "tent", t, z: 1.02 + 0.05 * u, at: [540, 980], cloak: { tight: tk(s, [[0, 0.94], [0.4, 1], [un, 1], [un + 0.32, 0.42], [un + 0.6, 0.5]]), faces: [{ x: 230, y: 700, k: 330, scarf: true, roll: -4, yaw: 28, sink: tk(s, [[0, 0.25], [un, 0.3], [un + 0.4, 0.8]]), open: 0.4 }, { x: 850, y: 800, k: 330, scarf: true, roll: 5, yaw: -28, sink: tk(s, [[0, 0.25], [un, 0.3], [un + 0.4, 0.8]]), open: 0.4 }] },
-        kid: { ...K, pose: "getUp", u: up, yaw: tk(s, [[0, 10], [0.5, -12], [1.6, 6]]), headYaw: tk(s, [[0, 8], [0.25, 8], [0.55, -30], [1.0, -30], [1.5, 6]]), pitch: tk(s, [[0, 24], [0.25, 24], [0.55, 4], [1.4, -7]]), look: tk(s, [[0, [0.1, 1]], [0.25, [0.1, 1]], [0.45, [-1, 0.45]], [1.05, [-1, 0.3]], [1.4, [0.1, -0.6]]]), expr: ex(s, [[0, "puzzled"], [0.4, "realise"], [1.2, "resolve", 0.3]]), talk: x.talk("L16", t) }, breath: { t: s - 0.75, dir: [1, 0.08] } };
+        kid: { ...K, pose: "getUp", u: up, yaw: tk(s, [[0, 10], [0.5, -12], [1.6, 6]]), headYaw: tk(s, [[0, 8], [0.25, 8], [0.55, -30], [1.0, -30], [1.5, 6]]), pitch: tk(s, [[0, 24], [0.25, 24], [0.55, 4], [1.4, -7]]), look: tk(s, [[0, [0.1, 1]], [0.25, [0.1, 1]], [0.45, [-1, 0.45]], [1.05, [-1, 0.3]], [1.4, [0.1, -0.6]]]), expr: ex(s, [[0, "puzzled"], [0.4, "realise"], [1.2, "resolve", 0.3]]), talk: x.talk("L16", t), blink: Math.sin(Math.PI * lin(s, 2.95, 3.15)) }, breath: { t: s - 0.75, dir: [1, 0.08] } };
     }
     case 17: case 18: {   // one picture: he offers, she nearly does it; then her fist
       const is17 = shot === 17, stop = is17 ? 9 : ve("L18"), q = Math.min(s, stop), T = is17 ? t : Math.min(t, x.t0 + stop), g = is17 ? seg(s, 0.95, d) : 1, off = is17 ? seg(s, 0.4, 1.7) : 1 - seg(q, 0, 0.35), K = { x: 510, y: 1100, k: 310 }, z = is17 ? 1 + 0.06 * u : 1.06 + 0.05 * (seg(q, 0.25, stop));
@@ -121,7 +124,7 @@ function stateOf(shot, t, x) {
         man: { x: lerp(752, MAN.x, b), y: MAN.y, k: MAN.k, yaw: tk(s, [[0, -46], [0.8, -46], [1.35, -8]]), headYaw: tk(s, [[0, -58], [0.75, -58], [1.2, -26], [ve("L20"), -24], [d - 0.3, 0]]), pitch: tk(s, [[0, 12], [0.7, 12], [1.2, 3]]), roll: tk(s, [[1.2, 0], [1.8, 4], [ve("L20"), 4], [d - 0.3, 0]]), look: tk(s, [[0, [-0.6, 0.8]], [0.7, [-0.6, 0.8]], [1.1, [-0.7, 0.3]], [ve("L20"), [-0.7, 0.3]], [d - 0.4, [0, 0]]]), expr: ex(s, [[0, "kind"], [x.at("L20") - x.t0, "kindTalk"], [ve("L20") + 0.05, "still", 0.25]]), talk: x.talk("L20", t), rainEyes: seg(s, 1.2, 2.2), wetFace: 0.7, light: { from: [884, 1170], col: E.lampG, a: 0.5 * (1 - seg(s, 1.18, 1.45)) },
           hands: { L: { at: Lh, z: lerp(0.5, 0.85, a), pose: "grip", aim: [lerp(-0.9, -0.25, a), lerp(lerp(0.1, -0.45, turn), -1, a)] }, R: { at: Rh, z: 0.85, pose: "grip", aim: [lerp(-0.35, 0.25, b), lerp(-0.6, -1, b)] } } },
         held: { hands: [mixV([Rh[0] - 122, Rh[1] + 4], Lh, b), Rh], h: lerp(720, 900, b), sway: -0.05 * Math.sin(b * Math.PI) }, keys: { hand: "L", k: 1, dy: 10, swing: 26 * turn * (1 - seg(s, 0.6, 1.0)) + 7 * Math.sin(s * 5) * Math.exp(-Math.max(0, s - 1.6)) },
-        kid: { x: K[0] - 108, y: K[1] + 6 * Math.sin(s * 1.3), k: K[2], yaw: 142, headYaw: 128, pitch: -6, expr: "wary", shiver: 0.9, bow: 5 }, breath: { t: s + 0.4, dir: [1, -0.1], a: 0.8 } };
+        kid: { x: K[0] - 108, y: K[1] + 6 * Math.sin(s * 1.3), k: K[2], yaw: 142, headYaw: 128, pitch: -6, expr: "wary", shiver: 0.9, bow: 5 }, breath: { t: s + 0.4, dir: [0.3, -1], a: 0.75 } };
     }
     case 22: {   // she looks inside. Black.
       const bl = w("L21", "Black."), lift = seg(s, 0.55, 1.6), c = seg(s, 0.05, 0.6);
@@ -131,8 +134,8 @@ function stateOf(shot, t, x) {
     case 23: {
       if (x.framing === "A") {   // she takes it out of his hands
         const c = seg(s, 0.05, 0.3), go = seg(s, 0.34, 0.98), K = { x: 268, y: 1050, k: 285 }, hers = [[208, 1370], [436, 1382]], a = mixV(GRIP[0], hers[0], go), b = mixV(GRIP[1], hers[1], go);
-        return { f: "gate", t, z: 1.03 + 0.03 * u, at: [540, 960], heldHers: true, man: { ...MAN, headYaw: -26, roll: 4, look: [-0.7, 0.4], expr: "still", rainEyes: 1, wetFace: 0.7, hands: offerHands(GRIP[0], GRIP[1], "grip") }, held: { hands: [a, b], h: lerp(900, 660, go), sway: 0.16 * Math.sin(Math.PI * go) },
-          kid: { ...K, yaw: 34, headYaw: 36, pitch: -5, look: [0.8, -0.5], expr: "thankful", talk: x.talk("L22", t), wetFace: 0.6, hands: { L: { at: mixV([240, 1430], mixV([a[0] + 16, a[1] + 60], [a[0], a[1] + 8], go), c), pose: "grip", aim: [lerp(1, 0.2, go), lerp(-0.4, -1, go)], z: 0.7 }, R: { at: mixV([330, 1450], mixV([lerp(a[0], b[0], 0.24), a[1] + 150], [b[0], b[1] + 8], seg(s, 0.45, 0.98)), c), pose: "grip", aim: [lerp(1, 0.2, go), lerp(-0.5, -1, go)], z: 0.75 } } }, breath: { t: s + 0.3, dir: [1, 0.12], a: 0.8 } };
+        return { f: "gate", t, z: 1.03 + 0.03 * u, at: [540, 960], heldHers: true, man: { ...MAN, headYaw: -26, roll: 4, look: [-0.7, 0.4], expr: "still", rainEyes: 1, wetFace: 0.7, hands: offerHands(GRIP[0], GRIP[1], "grip") }, keys: { hand: "L", k: 1, dy: 10, swing: 14 * Math.sin((s - 0.4) * 7) * Math.exp(-Math.max(0, s - 0.4) * 3) * seg(s, 0.3, 0.45) }, held: { hands: [a, b], h: lerp(900, 660, go), sway: 0.16 * Math.sin(Math.PI * go) },
+          kid: { ...K, yaw: 34, headYaw: 36, pitch: -5, look: [0.8, -0.5], expr: "thankful", talk: x.talk("L22", t), wetFace: 0.6, hands: { L: { at: mixV([240, 1430], mixV([a[0] + 16, a[1] + 60], [a[0], a[1] + 8], go), c), pose: "grip", aim: [lerp(1, 0.2, go), lerp(-0.4, -1, go)], z: 0.7 }, R: { at: mixV([330, 1450], mixV([lerp(a[0], b[0], 0.24), a[1] + 150], [b[0], b[1] + 8], seg(s, 0.45, 0.98)), c), pose: "grip", aim: [lerp(1, 0.2, go), lerp(-0.5, -1, go)], z: 0.75 } } }, breath: { t: s + 0.3, dir: [1, -0.2], a: 0.6 } };
       }
       const q = t - x.f0, pull = seg(q, 0.15, 0.75), K = { x: 520, y: 850 + 10 * pull, k: 400 };
       return { f: "gate", t, z: 1.02 + 0.05 * ease(q / 1.8), at: [540, 900], kid: { ...K, roll: -4 * pull, pitch: 5 * pull, expr: ex(q, [[0, "thankful"], [0.55, "blissful", 0.45]]), look: [0, 0.5], wetFace: 0.5 }, coat: { sway: 0.1 * Math.cos(q * 4) * Math.exp(-q * 2) }, hold: (C) => { const c = [C.collar[0], C.collar[1] + 0.52 * K.k]; return { L: { at: [c[0] - lerp(0.62, 0.17, pull) * K.k, c[1] + lerp(0.3, 0, pull) * K.k], z: 0.62, pose: "fist", aim: [0.75, -1] }, R: { at: [c[0] + lerp(0.62, 0.19, pull) * K.k, c[1] + lerp(0.36, 0.1, pull) * K.k], z: 0.66, pose: "fist", aim: [-0.75, -1] } }; }, breath: { t: q * 0.9 + 0.1, dir: [1, -0.05], every: 3 } };
@@ -170,4 +173,4 @@ function stateOf(shot, t, x) {
     }
   }
 }
-export function draw(shot, t, x) { PP.resetIds(); const st = stateOf(shot, t, x); return FRAMES[st.f](st, x); }
+export function draw(shot, t, x) { PP.resetIds(); lift(LIFT(x)); const st = stateOf(shot, t, x); return FRAMES[st.f](st, x); }
