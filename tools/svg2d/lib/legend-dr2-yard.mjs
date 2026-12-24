@@ -24,17 +24,19 @@ import { lidOnGrave } from "./folklore/cast/dr2-lids.mjs";
 import { snow as snowFx } from "./folklore/elements/weather.mjs";
 const { M, E, hash, mix, clamp, lerp, uid } = DR;
 const G = DP.YARD, PI = Math.PI, RAD = PI / 180;
-const r1 = (v) => Math.round(v * 10) / 10, r0 = Math.round, ss = (u, a = 0, b = 1) => { u = clamp((u - a) / (b - a)); return u * u * (3 - 2 * u); };
+let GR = 10;   // the grid the outlines are written on: 1/10 px, in soft() 1/2 px (snow, clouds, things farther than 6-9 m: nobody sees it, a fifth less to store)
+const soft = (f) => { const q = GR; GR = 2; try { return f(); } finally { GR = q; } };
+const rw = (v) => Math.round(v * 10) / 10, r1 = (v) => Math.round(v * GR) / GR, r0 = Math.round, ss = (u, a = 0, b = 1) => { u = clamp((u - a) / (b - a)); return u * u * (3 - 2 * u); };
 const jj = (s, a = 1) => (hash(s) * 2 - 1) * a;
 const lum = (h) => { const p = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)); return (0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2]) / 255; };
 const dayOf = () => clamp((lum(M.sky) - 0.25) / 0.38);
 // ---------------------------------------------------------------- marks
 const op = (a) => (a < 0.995 ? ` opacity="${Math.round(a * 100) / 100}"` : "");
 const F = (d, c, a = 1) => (d && d[0] === "M" && a > 0.01 ? `<path d="${d}" fill="${c}"${op(a)}/>` : "");
-const L = (d, c, w, a = 1) => (d && a > 0.01 ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${r1(w)}"${op(a)}/>` : "");
-const FS = (d, c, w, k = E.ink) => (d ? `<path d="${d}" fill="${c}" stroke="${k}" stroke-width="${r1(w)}"/>` : "");
+const L = (d, c, w, a = 1) => (d && a > 0.01 ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${rw(w)}"${op(a)}/>` : "");
+const FS = (d, c, w, k = E.ink) => (d ? `<path d="${d}" fill="${c}" stroke="${k}" stroke-width="${rw(w)}"/>` : "");
 const RND = (s) => (s ? `<g stroke-linejoin="round" stroke-linecap="round">${s}</g>` : "");   // every returned layer carries the round line ends once
-const nm = (v) => { const q = Math.round(v * 10) / 10, a = String(q === 0 ? 0 : q); return a.startsWith("0.") ? a.slice(1) : a.startsWith("-0.") ? "-" + a.slice(2) : a; };
+const nm = (v) => { const q = Math.round(v * GR) / GR, a = String(q === 0 ? 0 : q); return a.startsWith("0.") ? a.slice(1) : a.startsWith("-0.") ? "-" + a.slice(2) : a; };
 const jn = (a) => { let o = ""; for (const v of a) { const q = nm(v); o += o && q[0] !== "-" ? " " + q : q; } return o; };
 const poly = (p, close = true) => { if (p.length < 2) return ""; let x = r1(p[0][0]), y = r1(p[0][1]), d = `M${x} ${y}l`, f = true; for (let i = 1; i < p.length; i++) { const a = r1(p[i][0]), b = r1(p[i][1]); if (p.length > 4 && Math.abs(a - x) + Math.abs(b - y) < 1.3) continue; const v = jn([a - x, b - y]); d += f || v[0] === "-" ? v : " " + v; f = false; x = a; y = b; } return d + (close ? "z" : ""); };
 const cur = (p, close = true, ten = 0.5) => {
@@ -47,6 +49,8 @@ const cur = (p, close = true, ten = 0.5) => {
 // a second curve glued to the end of a first one (both open)
 const join = (a, b) => poly(a.concat(b));
 const oval = (x, y, rx, ry, seed = 0, N = 9, j = 0.12) => Array.from({ length: N }, (_, i) => { const a = (i / N) * PI * 2, k = 1 + jj(seed + i * 1.7, j); return [x + Math.cos(a) * rx * k, y + Math.sin(a) * ry * k]; });
+// absolute outlines of the snow fall -> steps from point to point (half the text, the same shape)
+const pack = (svg) => svg.replace(/ d="([MLCQZ0-9.,\s-]*)"/g, (_, d) => { let x = 0, y = 0, sx = 0, sy = 0, o = ""; for (const [, c, a] of d.matchAll(/([MLCQZ])([^MLCQZ]*)/g)) { if (c === "Z") { o += "z"; x = sx; y = sy; continue; } const v = (a.match(/-?\d*\.?\d+/g) ?? []).map(Number), n = c === "C" ? 6 : c === "Q" ? 4 : 2; for (let i = 0; i + n <= v.length; i += n) { const q = v.slice(i, i + n), first = c === "M" && i === 0; o += first ? "M" + jn(q) : (c === "M" ? "l" : c.toLowerCase()) + jn(q.map((z, j) => z - (j % 2 ? y : x))); x = r1(q[n - 2]); y = r1(q[n - 1]); if (first) { sx = x; sy = y; } } } return ` d="${o}"`; });
 const twice = (d, shade, col, dy) => { if (!d) return ""; const id = uid("tw"); return `<defs><path id="${id}" d="${d}"/></defs><use href="#${id}" y="${r1(dy)}" fill="${shade}"/><use href="#${id}" fill="${col}"/>`; };   // a shape and its lower edge in shade: written once
 const clipTo = (d, body) => { if (!d || !body) return ""; const id = uid("y"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${body}</g>`; };
 const tap = (p, w0, w1, sw = 0, seed = 1) => cur(DR.taperPts(p, w0, w1, sw, seed), true, 0.4);
@@ -93,19 +97,19 @@ function skyBand(e, t, o) {
   // stars
   if (day < 0.8) { let a = "", b = ""; for (let i = 0; i < 330; i++) { const az = -180 + 250 * hash(i * 2.7), el = 3 + 27 * hash(i * 3.9 + 4); if (!seen(az, 1)) continue; const [x, y] = pan(az, el), r = (1.1 + 2.4 * hash(i * 7.7) ** 3) * (0.75 + 0.25 * Math.sin(t * 1.7 + i)); const d = `M${r1(x - r)},${r1(y)}l${r1(r)},${r1(-r * 1.3)} ${r1(r)},${r1(r * 1.3)} ${r1(-r)},${r1(r * 1.3)}z`; if (i % 4) a += d; else b += d; } s += F(a, M.star, 0.5 * (1 - day)) + F(b, M.star, 0.95 * (1 - day)); }
   // the northern light: pale curtains of upright strokes that fade upwards
-  if (day < 0.95) for (const [az0, az1, el0, hh, sd] of [[-62, -24, 10, 9, 1], [-34, 9, 13.5, 9, 2], [-4, 40, 10.5, 8, 3], [-170, -90, 12, 10, 4]]) {
+  if (day < 0.95) soft(() => { for (const [az0, az1, el0, hh, sd] of [[-62, -24, 10, 9, 1], [-34, 9, 13.5, 9, 2], [-4, 40, 10.5, 8, 3], [-170, -90, 12, 10, 4]]) {
     if (az1 < c.head - half - 2 || az0 > c.head + half + 2) continue; const lo = [], hi = []; let rays = "", ra2 = "";
     for (let a = az0; a <= az1 + 0.01; a += 1) { const u = (a - az0) / (az1 - az0), fold = 1.8 * Math.sin(a * 0.19 + sd * 2 + t * 0.12) + 0.8 * Math.sin(a * 0.47 - t * 0.17), env = Math.sin(PI * u) ** 0.6, p = pan(a, el0 + fold), q = pan(a, el0 + fold + hh * env); if (!p || !seen(a, 2)) continue; lo.push(p); hi.unshift(q); const lowAt = (b) => pan(b, el0 + 1.8 * Math.sin(b * 0.19 + sd * 2 + t * 0.12) + 0.8 * Math.sin(b * 0.47 - t * 0.17)), k = 0.5 + 0.5 * Math.sin(a * 2.4 + sd + t * 0.2) * Math.sin(a * 0.9 + 1), da = 0.3 + 0.35 * k, pl0 = lowAt(a - da) ?? p, pr = lowAt(a + da) ?? p, tp = lerp(p[1], q[1], 0.55 + 0.45 * k), w = (pr[0] - pl0[0]) / 2, d = `M${r1(pl0[0])},${r1(pl0[1])}L${r1(q[0] - w * 0.6)},${r1(tp + w)}L${r1(q[0])},${r1(tp)}L${r1(q[0] + w * 0.6)},${r1(tp + w)}L${r1(pr[0])},${r1(pr[1])}z`; if (k > 0.55) ra2 += d; else rays += d; }
     if (lo.length > 2) { const id = uid("au"), ys = lo.map((q) => q[1]), yb = Math.max(...ys), yt = Math.min(...hi.map((q) => q[1])), cl = mix(M.aurora, M.sky2, 0.18); s += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${r0(yb)}" x2="0" y2="${r0(yt)}"><stop offset="0" stop-color="${cl}" stop-opacity=".75"/><stop offset=".45" stop-color="${cl}" stop-opacity=".4"/><stop offset="1" stop-color="${cl}" stop-opacity="0"/></linearGradient><g style="mix-blend-mode:screen"${op((1 - day) * 0.72)}>` + F(cur(lo, false) + "L" + poly(hi, false).slice(1) + "Z", `url(#${id})`, 0.5) + F(rays, `url(#${id})`, 0.35) + F(ra2, `url(#${id})`, 0.8) + L(cur(lo, false), mix(cl, "#ffffff", 0.3), c.f * 0.0016, 0.4) + "</g>"; }
-  }
+  } });
   // the moon behind the clouds
   if (day < 0.9 && seen(MOON.az, 6)) { const [x, y] = pan(MOON.az, MOON.el), R = c.f * Math.tan(MOON.r * RAD); s += `<g${op(1 - day)}>` + DR.lightBlobs(x, y, [R * 4.6, R * 3, R * 1.8], M.moonC, [0.05, 0.09, 0.16], 5) + F(cur(oval(x, y, R, R, 4, 14, 0.02)), M.moonC) + F(cur(oval(x + R * 0.25, y - R * 0.2, R * 0.28, R * 0.2, 8)) + cur(oval(x - R * 0.35, y + R * 0.3, R * 0.2, R * 0.15, 9)), M.cloudC, 0.28) + "</g>"; }
-  for (const k of CLOUDS) {
+  soft(() => { for (const k of CLOUDS) {
     const az = k.az + t * 0.03; if (!seen(az, k.w)) continue; const dM = Math.hypot(az - MOON.az, k.el - MOON.el), lit = clamp(1 - dM / 17), N = 9, top = [], bot = [];
     for (let i = 0; i <= N; i++) { const u = i / N, a = az + (u - 0.5) * 2 * k.w * 0.5 * 1.6, env = Math.sin(PI * clamp(u, 0.02, 0.98)) ** 0.7; const p = pan(a, k.el + k.h * env * (0.55 + 0.7 * hash(k.s + i))), q = pan(a, k.el - k.h * env * (0.22 + 0.22 * hash(k.s + i + 20))); if (!p) break; top.push(p); bot.unshift(q); }
     if (top.length <= N) continue; const base = k.dk ? M.cloudD : M.cloudC, up = top.map(([x, y], i) => [x, y + (bot[N - i][1] - y) * 0.42]);
     s += F(cur(top.concat(bot)), base, day > 0.5 ? 0.62 : 0.9) + F(cur(top.concat(up.slice().reverse())), mix(M.cloudC, day > 0.5 ? "#ffffff" : M.moonC, day > 0.5 ? 0.35 : 0.08 + 0.34 * lit), 0.55) + L(cur(top.slice(1, N), false), day > 0.5 ? mix(M.sky2, "#ffffff", 0.55) : M.moonC, c.f * 0.0016, 0.18 + 0.62 * lit);
-  }
+  } });
   return s;
 }
 function hills(e) {
@@ -163,19 +167,19 @@ function ground(e, t, o) {
   const base = mix(M.snow, M.snowS, 0.34 - 0.14 * day), sh = mix(M.snow, M.snowS, 0.72), dp = mix(M.snowS, M.snowD, 0.35), hi = mix(M.snow, M.snowL, 0.55);
   let A = "", B = "", C = "", D = "", R = "";
   // far away the land runs flat to the hills
-  for (let j = 0; j < 40; j++) { const x = -16 - 34 * hash(j * 2.7), z = -34 + 60 * hash(j * 4.1); A += fc(flat(x, Math.min(z, 19), 2 + 5 * hash(j), 0.9, j, 9)); }
-  for (const d of DRIFTS) {
+  for (let j = 0; j < 26; j++) { const x = -16 - 34 * hash(j * 2.7), z = -34 + 60 * hash(j * 4.1); A += fc(flat(x, Math.min(z, 19), 2 + 5 * hash(j), 0.9, j, 9)); }
+  soft(() => { for (const d of DRIFTS) {
     const m = c.f / Math.max(0.3, e.dist(d.x, d.z)); if (!inside(d.x, d.z, d.r * 1.5) || !offGraves(d.x, d.z, d.r * 0.55)) continue; const den = clamp((m * d.r / 125 - hash(d.s * 1.7) * 0.85 + 0.05) / 0.2); if (den < 0.08) continue;
     const rz = d.r * den * (0.34 + 0.22 * d.k), nP = m * d.r * den < 260 ? 7 : 9, body = flat(d.x, d.z, d.r * den, rz, d.s, nP, 0.16);
     if (d.k < 0.5) A += fc(body); else if (d.k < 0.66) B += fc(body); else { C += fc(body); D += fc(flat(d.x + 0.06, d.z - rz * 0.62, d.r * den * 0.92, rz * 0.42, d.s + 5, nP, 0.12)); }
-    if (d.k > 0.3 && den > 0.6) { const p = e.line(Array.from({ length: 7 }, (_, i) => { const u = i / 6 - 0.5; return [d.x + u * d.r * 1.7, 0.01, d.z + rz * (0.9 - 1.5 * u * u) + jj(d.s + i, 0.03)]; })); if (p.length > 2) R += tap(p, 0.5, 0.5, m * 0.014, d.s); }
-  }
+    if (d.k > 0.3 && den > 0.6 && m * d.r > 95) { const p = e.line(Array.from({ length: 5 }, (_, i) => { const u = i / 4 - 0.5; return [d.x + u * d.r * 1.7, 0.01, d.z + rz * (0.9 - 1.5 * u * u) + jj(d.s + i, 0.03)]; })); if (p.length > 2) R += tap(p, 0.5, 0.5, m * 0.014, d.s); }
+  } });
   s += F(yard, base) + clipTo(yard, F(A, sh, 0.55) + F(B, dp, 0.42) + F(C, hi, 0.85) + F(D, sh, 0.8) + F(R, M.snowL, 0.9));
   tally("g-drift", A + B + C + D + R);
   // ripples the wind has cut, and glitter
-  let w = "", g = ""; for (let i = 0; i < 900; i++) { const x = -8 + 16 * hash(i * 1.37 + 9), z = -5 + 25 * hash(i * 2.91 + 3), m = c.f / Math.max(0.3, e.dist(x, z)); const den = clamp(m / 330 - hash(i * 4.3) * 0.9 + 0.12, 0, 0.3) / 0.3; if (den < 0.05 || !inside(x, z, 0.4) || !offGraves(x, z, 0.12)) continue; if (i % 3) { const l = (0.16 + 0.3 * hash(i)) * den, p = e.line([[x - l, 0, z], [x - l * 0.3, 0, z + 0.03], [x + l * 0.4, 0, z + 0.015], [x + l, 0, z - 0.03]]); if (p.length > 2) w += cur(p, false); } else { const q = e.xy(x, 0, z); if (q) { const r = den * clamp(m * 0.006, 1.2, 4) * (0.5 + 0.7 * Math.abs(Math.sin(t * 1.1 + i))); g += `M${r1(q[0] - r)},${r1(q[1])}l${r1(r)},${r1(-r)} ${r1(r)},${r1(r)} ${r1(-r)},${r1(r)}z`; } } }
+  let w = "", g = ""; for (let i = 0; i < 820; i++) { const x = -8 + 16 * hash(i * 1.37 + 9), z = -5 + 25 * hash(i * 2.91 + 3), m = c.f / Math.max(0.3, e.dist(x, z)); const den = clamp(m / 330 - hash(i * 4.3) * 0.9 + 0.12, 0, 0.3) / 0.3; if (den < 0.05 || !inside(x, z, 0.4) || !offGraves(x, z, 0.12)) continue; if (i % 3) { const l = (0.16 + 0.3 * hash(i)) * den, p = e.line([[x - l, 0, z], [x - l * 0.3, 0, z + 0.03], [x + l * 0.4, 0, z + 0.015], [x + l, 0, z - 0.03]]); if (p.length > 2) w += cur(p, false); } else { const q = e.xy(x, 0, z); if (q) { const r = den * clamp(m * 0.006, 1.2, 4) * (0.5 + 0.7 * Math.abs(Math.sin(t * 1.1 + i))); g += `M${r1(q[0] - r)},${r1(q[1])}l${r1(r)},${r1(-r)} ${r1(r)},${r1(r)} ${r1(-r)},${r1(r)}z`; } } }
   s += L(w, dp, 2, 0.5) + F(g, "#ffffff", 0.8);
-  const [a, b] = printsD(e, PRINTS); tally("g-print", a + b); tally("g-rip", w + g); s += F(b, hi) + F(a, mix(M.print, M.snowD, 0.4));
+  const [a, b] = soft(() => printsD(e, PRINTS)); tally("g-print", a + b); tally("g-rip", w + g); s += F(b, hi) + F(a, mix(M.print, M.snowD, 0.4));
   // the wall's own shade and the drift at its foot
   s += F(fc([[-14, 0, 20.25], [14, 0, 20.25], [14, 0, 19.9], [6, 0, 19.72], [2, 0, 19.86], [-3, 0, 19.74], [-9, 0, 19.88], [-14, 0, 19.75]]), dp, 0.6);
   return s;
@@ -188,12 +192,12 @@ function mound(e, i, low = 0) {
   const m = e.c.f / Math.max(0.4, e.dist(0.2, z)), J = (p, a) => p.map((q, j) => [q[0] + jj(sd + j * 1.3, a), q[1], q[2] + jj(sd + j * 2.1, a)]);
   const foot = e.fc(J(rr(GX[0] - 0.08, GX[1] + 0.1, z - w - 0.08, z + w + 0.08, 0), 0.04)), side = e.fc(J(rr(GX[0] - 0.02, GX[1] + 0.03, z - w * 0.97, z + w * 0.97, h * 0.45), 0.03)), top = e.fc(J(rr(GX[0] + 0.1, GX[1] - 0.12, z - w * 0.68, z + w * 0.72, h), 0.03)), lit = e.fc(J(rr(GX[0] + 0.16, GX[1] - 0.3, z - w * 0.05, z + w * 0.7, h * 1.03), 0.04));
   // a few stones that hold the hump
-  let st = "", sl = ""; for (let j = 0; j < 9; j++) { if (hash(sd + j * 2.7) < 0.35) continue; const u = j / 8, q = e.xy(lerp(GX[0] + 0.05, GX[1], u), 0.02, z - w - 0.06 + jj(sd + j, 0.03)); if (!q) continue; const r = q[2] * (0.045 + 0.035 * hash(sd + j * 5)); st += cur(oval(q[0], q[1], r * 1.25, r * 0.85, sd + j, 7)); sl += cur(oval(q[0], q[1] - r * 0.6, r * 1.05, r * 0.5, sd + j + 3, 7)); }
+  let st = "", sl = ""; for (let j = 0; j < 9; j++) { if (hash(sd + j * 2.7) < 0.35) continue; const u = j / 8, q = e.xy(lerp(GX[0] + 0.05, GX[1], u), 0.02, z - w - 0.06 + jj(sd + j, 0.03)); if (!q) continue; const r = q[2] * (0.045 + 0.035 * hash(sd + j * 5)); st += cur(oval(q[0], q[1], r * 1.25, r * 0.85, sd + j, m < 170 ? 5 : 7)); sl += cur(oval(q[0], q[1] - r * 0.6, r * 1.05, r * 0.5, sd + j + 3, m < 170 ? 5 : 7)); }
   return F(foot, mix(M.snowS, M.snowD, 0.45)) + F(side, mix(M.snowS, M.snow, 0.2)) + F(top, mix(M.snow, M.snowL, 0.25)) + F(lit, M.snowL, 0.9) + FS(st, mix(M.stoneD, M.stone, 0.35), lw(m, 0.5)) + F(sl, mix(M.snow, M.snowL, 0.4));
 }
 const ringPts = (z, k, sd, j0, y = 0, N = 18) => Array.from({ length: N }, (_, i) => { const a = i / N * 2 * PI, cx = Math.cos(a), cz = Math.sin(a), sq = 1 / Math.max(Math.abs(cx) ** 1.0, Math.abs(cz) ** 1.0) ** 0.75, r = 1 + jj(sd + i * 2.3, j0); return [GMX + cx * sq * GL / 2 * k * r, y, z + cz * sq * G.graveW / 2 * (0.25 + 0.75 * k) * r]; });
 function broken(e, i, u, t) {
-  const z = G.graveZ(i), sd = i * 17, q0 = e.xy(GMX, 0, z); if (!e.inside(GMX, z, 1.6)) return ""; const m = q0 ? q0[2] : 300, w = lw(m, 0.8), g = ss(u, 0.22, 0.95), k = 0.16 + 0.8 * g; let s = mound(e, i, ss(u, 0.2, 0.7));
+  const z = G.graveZ(i), sd = i * 17, q0 = e.xy(GMX, 0, z); if (!e.inside(GMX, z, 1.6)) return ""; const m = q0 ? q0[2] : 300, w = lw(m, 0.8), g = ss(u, 0.22, 0.95), k = 0.16 + 0.8 * g; let s = soft(() => mound(e, i, ss(u, 0.2, 0.7)));
   // cracks
   let cr = ""; for (let j = 0; j < 9; j++) { const a = j / 9 * 2 * PI + jj(sd + j, 0.3), l = ss(u, 0, 0.3) * (0.55 + 0.6 * hash(sd + j * 3)), p = []; for (let n = 0; n <= 5; n++) { const v = n / 5 * l; p.push([GMX + Math.cos(a) * v * GL * 0.62 + (n ? jj(sd + j * 7 + n, 0.07) : 0), 0.12 * (1 - v * 0.8) * (1 - g), z + Math.sin(a) * v * G.graveW * 0.85 + (n ? jj(sd + j * 5 + n, 0.05) : 0)]); } const q = e.line(p); if (q.length > 2) cr += tap(q, m * 0.035, m * 0.004, 0, sd + j); }
   s += F(cr, M.pit, 0.95);
@@ -288,7 +292,7 @@ const YAWN = 50;   // they look towards the gate and the grave: seen three-quart
 const CR = Array.from({ length: 12 }, (_, j) => { const i = j + 1, h = (a) => hash(i * 7.7 + a * 3.1); return { i, x: G.rowX + (h(1) - 0.5) * 0.1, z: G.graveZ(i) + (h(2) - 0.5) * 0.08, h: G.cross.h * [1.02, 0.9, 1.1, 0.86, 1.0, 1.08, 0.82, 1.0, 1.12, 0.92, 0.96, 1.06][j], lean: [-3, 5, -1.5, -7, 2.5, 1, 8, -4, 1.5, -2.5, 5, -3.5][j], yaw: YAWN + jj(i * 3.3, 9), carve: j % 6, wreath: [3, 7, 11].includes(i), lamp: [2, 6, 12].includes(i), cap: 0.5 + 0.7 * h(4), arm: 0.36 + 0.06 * h(5), broken: i === 4 ? 1 : 0, patch: i === 8, bird: i === 9, end: j % 3, tone: h(8) }; });
 function cross(e, C, t) {
   const { c } = e; if (!e.inside(C.x, C.z, 1.1)) return ""; const q0 = e.xy(C.x, 0.8, C.z); if (!q0 || q0[3] < 0.55) return "";
-  const m = q0[2], w = lw(m, 1.05), n = [Math.sin(C.yaw * RAD), -Math.cos(C.yaw * RAD)], a = [-n[1], n[0]], le = C.lean * RAD, cl = Math.cos(le), sl = Math.sin(le), H0 = C.h, T = 0.05, far = q0[3] > 9, fine = far ? 0 : ss(m, 90, 200), sd = C.i * 31;   // farther than 9 m: no grain, no carving, half the snow points
+  const m = q0[2], w = lw(m, 1.05), n = [Math.sin(C.yaw * RAD), -Math.cos(C.yaw * RAD)], a = [-n[1], n[0]], le = C.lean * RAD, cl = Math.cos(le), sl = Math.sin(le), H0 = C.h, T = 0.05, far = q0[3] > 7.5, fine = far ? 0 : ss(m, 90, 200), sd = C.i * 31;   // farther than 7.5 m: no grain, no carving, half the snow points
   const W3 = (u, y, d) => { const uu = u * cl + y * sl, yy = y * cl - u * sl; return [C.x + a[0] * uu + n[0] * d, yy, C.z + a[1] * uu + n[1] * d]; }, Q = (u, y, d) => e.xy(...W3(u, y, d)) ?? q0;
   const rx = c.x - C.x, rz = c.z - C.z, cu0 = rx * a[0] + rz * a[1], cd = rx * n[0] + rz * n[1], sg = cd >= 0 ? 1 : -1, cu = cu0 * cl - (c.h) * sl, cy = c.h * cl + cu0 * sl;
   const wood = mix(mix(M.crossW, M.stone, 0.3 + 0.2 * C.tone), M.crossD, 0.12 * C.tone), dark = mix(M.crossD, E.ink, 0.1), rim = mix(M.crossL, M.moonC, 0.45 * (1 - dayOf()));
@@ -460,19 +464,19 @@ function wallKelp(e, u, t) { let s = ""; for (let i = 0; i < 7; i++) { const x =
 const tally = (k, v) => { const P = globalThis.__P; if (P) P[k] = (P[k] ?? 0) + v.length; return v; };   // size log of the proof tool only
 export function yard(cam, t = 0, o = {}) {
   const e = eye(cam), day = dayOf(), near = o.near ?? cam.near ?? 0, gr = (i) => clamp(typeof o.graves === "function" ? o.graves(i) : o.graves ?? 0), ld = (i) => (typeof o.lids === "function" ? !!o.lids(i) : !!o.lids), bare = (i) => (o.bare ? !!o.bare(i) : false), pu = clamp(o.pit ?? 0), ku = clamp(o.kelpOn ?? day), wu = clamp(o.waterOver ?? 0), gl = clamp(o.seaGlow ?? 0), sn = o.snow ?? 0.5 * (1 - day);
-  const back = tally("sky", skyBand(e, t, o)) + tally("hills", hills(e)) + (gl > 0.02 ? seaHalo(e, gl, 0.9) : "") + tally("water", water(e, t, o));
-  let mid = tally("ground", ground(e, t, o)) + tally("wall", wall(e, t, o)) + (ku > 0.05 ? tally("wallKelp", wallKelp(e, ku, t)) : "") + (o.skipFree || pu >= 0.98 ? "" : freePlace(e)) + tally("over", waterOver(e, t, wu, gl));
+  const back = tally("sky", skyBand(e, t, o)) + tally("hills", soft(() => hills(e))) + (gl > 0.02 ? seaHalo(e, gl, 0.9) : "") + tally("water", soft(() => water(e, t, o)));
+  let mid = tally("ground", ground(e, t, o)) + tally("wall", e.dist(0, WZ) > 7 ? soft(() => wall(e, t, o)) : wall(e, t, o)) + (ku > 0.05 ? tally("wallKelp", wallKelp(e, ku, t)) : "") + (o.skipFree || pu >= 0.98 ? "" : freePlace(e)) + tally("over", soft(() => waterOver(e, t, wu, gl)));
   if (pu > 0) mid += tally("pit", pit(e, pu, o));
-  mid += tally("church", church(e, t));
+  mid += tally("church", e.dist(CH.x, 8) > 7 ? soft(() => church(e, t)) : church(e, t));
   // graves, then everything that stands, from far to near
   const gi = CR.map((C) => C.i).sort((a, b) => e.dist(0.2, G.graveZ(b)) - e.dist(0.2, G.graveZ(a))), list = [], open = (i) => i >= 1 && gr(i) > 0.02;
-  for (const i of gi) mid += tally("graves", gr(i) > 0.02 ? broken(e, i, gr(i), t) : (bare(i) ? "" : mound(e, i, ld(i) ? 0.45 : 0)) + (ld(i) ? lyingLid(e, i, cam) : ""));
+  for (const i of gi) mid += tally("graves", gr(i) > 0.02 ? broken(e, i, gr(i), t) : (bare(i) ? "" : soft(() => mound(e, i, ld(i) ? 0.45 : 0))) + (ld(i) ? lyingLid(e, i, cam) : ""));
   mid += F(CR.filter((C) => !open(C.i) && !open(C.i - 1)).map((C) => crossShade(e, C)).join(""), mix(M.snowS, M.snowD, 0.5), 0.42 - 0.1 * day);
   if (ku > 0.05) for (const K of KELP) mid += tally("kelp", kelp(e, K, ku));
-  for (const C of CR) { const Z = e.dist(C.x, C.z), v = cam.cut ? ss(Z, cam.cut, cam.cut + 0.35) : 1; if (v > 0.02) list.push([Z, () => { const g = tally("crosses", cross(e, C, t)); return v < 0.99 && g ? `<g opacity="${r1(v * 10) / 10}">${g}</g>` : g; }]); } for (const B of BIRCH) list.push([e.dist(B.x, B.z), () => tally("birch", birch(e, B, t))]);
+  for (const C of CR) { const Z = e.dist(C.x, C.z), v = cam.cut ? ss(Z, cam.cut, cam.cut + 0.35) : 1; if (v > 0.02) list.push([Z, () => { const g = tally("crosses", Z > 6 ? soft(() => cross(e, C, t)) : cross(e, C, t)); return v < 0.99 && g ? `<g opacity="${r1(v * 10) / 10}">${g}</g>` : g; }]); } for (const B of BIRCH) list.push([e.dist(B.x, B.z), () => tally("birch", e.dist(B.x, B.z) > 9 ? soft(() => birch(e, B, t)) : birch(e, B, t))]);
   list.sort((a, b) => b[0] - a[0]); let front = ""; for (const [Z, f] of list) if (Z < near) front += f(); else mid += f();
   const sc = { dark: M.sky, light: M.snowL, mid: M.snowS };
-  if (sn > 0.02) { const so = { power: sn, seed: 5, wind: o.wind ?? 0.18, scene: sc, skip: o.skip, dens: 0.8 }; mid += tally("snow", snowFx(t, { ...so, layer: "back" })); front += snowFx(t, { ...so, layer: "front" }); }
+  if (sn > 0.02) { const so = { power: sn, seed: 5, wind: o.wind ?? 0.18, scene: sc, skip: o.skip, dens: 0.8 }; mid += tally("snow", pack(snowFx(t, { ...so, layer: "back" }))); front += pack(snowFx(t, { ...so, layer: "front" })); }
   return { back: RND(back), mid: RND(mid), front: RND(front), light: light(e, t, day, gl), at: (n) => spot(e, n) };
 }
 function seaHalo(e, g, a) { const p = e.pan(e.c.head > -60 ? clamp(e.c.head, -14, 14) : -30, -1); if (!p) return ""; const id = uid("gl"), r = e.c.f * 0.62; return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${r0(p[0])}" cy="${r0(p[1])}" r="${r0(r)}" gradientTransform="translate(0 ${r0(p[1] * 0.45)}) scale(1 .55)"><stop offset="0" stop-color="${E.sea}" stop-opacity="${r1(a * g * 0.85)}"/><stop offset=".45" stop-color="${E.seaM}" stop-opacity="${Math.round(a * g * 45) / 100}"/><stop offset="1" stop-color="${E.seaD}" stop-opacity="0"/></radialGradient><rect x="-140" y="-140" width="1360" height="2200" fill="url(#${id})" style="mix-blend-mode:screen"/>`; }
