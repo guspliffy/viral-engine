@@ -14,7 +14,7 @@
 //   o.hands         { L: {..}, R: {..} }  L / R = SCREEN left / right.  { at: [x, y] the grip, z: hh toward us (default .75, in front of the body), pose: "relax" | "grip" (paddle, rail) | "flat" | "fist" | "hold", aim: [dx, dy, dz] way of the fingers on the screen,
 //                   palm: "down" | "up" | "us" | "away" | [x, y, z], swing: elbow, 0 hangs .. 90 out, pole: [x, y, z] screen way of the elbow, over: false = sorted by depth into `front` }
 //                   A hand without at hangs, or lies on the table: o.table = the table's back edge, screen y. An arm too short stops softly: miss.L / miss.R = px it lacks (> 12 = move the target or the person).
-//   A PADDLE: at = the point on the shaft for each hand, pose "grip"; draw the paddle between p.front and p.hands.
+//   A PADDLE: at = the point on the shaft for each hand, pose "grip", z .9, no aim (the hands turn by themselves); draw the paddle between p.front and p.hands.
 //   o.light { from: [x, y], col, a 0..1 } side and colour of the light      o.rim colour = hard light edge on the side away from it      o.shake 0..1 laughing or freezing shoulders      o.idle 0..1 breath, blinks, weight (1)      o.t seconds, o.seed      o.sway: the sash and braid swing
 //   at (screen px)  crown top chin mouth eyeL eyeR nose neckTop throat | chest shoulderL R elbowL R handL R (grips) wristL R hipL R kneeL R footL R (L / R = SCREEN side)
 //                   pocket (his right hip; pocket.seen > 0 = on our side) sashEnd collar | Adele: shoulderTop.L / .R (on the shawl) neckChain (where the cross hangs)
@@ -26,7 +26,7 @@
 //     PP.pocket({ x, y (mouth), k 1000, t, open 0..1 }) at.mouth, at.inside (coat fills the frame; the cross goes between back and front from open > .5)      PP.fist({ x, y, k 850, t, u, chain, swing, glow }) at.cross (black sleeve; year: false = red dress)
 //     PP.crossPendant({ x, y, k, t, glow 0..1, swing deg, len px -> hangs from x, y | chain: [[x, y]..] -> x, y is its ring, ang }) -> { svg, at.ring, at.cross, at.tip }
 //   Ranges proven: yaw -90..90 and 130..180, all expressions at 0, 40, 85.   Colours follow FC.mood; never recolour a person.
-//   Weight, KB: louis 65 to 90, leon 75 to 105, pierre 57 to 85, tom 50 to 68, adele 55 to 75, without legs 16 less; grown + 18; a pair of dancers 100, the fiddler 58; a close-up 4 to 10.
+//   Weight, KB: louis 65 to 90, leon 75 to 105, pierre 57 to 85, tom 50 to 68, adele 55 to 75, without legs 16 less; grown + 15 to 40 (leon 100 to 125); a pair of dancers 100, the fiddler 58; a close-up 4 to 10.
 // ===================================================================
 import * as FC from "./legend-fc-look.mjs";
 import { camera, scene, solved, reach, within, surf, resetIds as figIds } from "./folklore/base/figure.mjs";
@@ -123,7 +123,7 @@ function points(u, cam, head) {
 // places the clothes know. seen > 0: it is on our side
 function marksOf(u, at) { const m = u.st.marks ?? {}; if (m.pocket) at.pocket = m.pocket; if (m.sashEnd) at.sashEnd = m.sashEnd; if (m.collar) at.collar = m.collar; if (m.chain) at.neckChain = m.chain; if (m.topL) { const f = u.mine("L") === "L"; at.shoulderTop = { L: f ? m.topL : m.topR, R: f ? m.topR : m.topL }; at.shoulderTopL = at.shoulderTop.L; at.shoulderTopR = at.shoulderTop.R; } }
 // the room round an arm from v (0 shoulder, 1 elbow, 2 wrist) to the finger tips
-function armShape(st, Q, cam, v0) { const J = solved(st).J, W = st.P.arm.widths, h = st.hands[Q], px = (p) => cam.px(p).slice(0, 2), k = cam.k, a = J["shoulder" + Q], e = J["elbow" + Q], w = J["wrist" + Q], tip = add(w, mul(h.aim, st.P.handLen)), R = [W[0] * 1.5, W[1] * 1.7, Math.max(W[3] * 2.6, W[2] * 1.5), st.P.handLen * 0.75], N = [[a, R[0]], [e, R[1]], [w, R[2]], [tip, R[3]]], i0 = Math.min(1, Math.floor(v0)), g = v0 - i0, L = [[px(N[i0][0].map((v, q) => lerp(v, N[i0 + 1][0][q], g))), lerp(N[i0][1], N[i0 + 1][1], g)], ...N.slice(i0 + 1).map(([p, r]) => [px(p), r])]; let o = "";
+function armShape(st, Q, cam, v0) { const J = solved(st).J, W = st.P.arm.widths, h = st.hands[Q], px = (p) => cam.px(p).slice(0, 2), k = cam.k, a = J["shoulder" + Q], e = J["elbow" + Q], w = J["wrist" + Q], tip = add(w, mul(h.aim, st.P.handLen)), R = [W[0] * 1.2, W[1] * 1.7, Math.max(Math.min(W[3] * 2.6, 0.52 * (st.P.headSize ?? 1)), W[2] * 1.35), st.P.handLen * 0.75], N = [[a, R[0]], [e, R[1]], [w, R[2]], [tip, R[3]]], i0 = Math.min(1, Math.floor(v0)), g = v0 - i0, L = [[px(N[i0][0].map((v, q) => lerp(v, N[i0 + 1][0][q], g))), lerp(N[i0][1], N[i0 + 1][1], g)], ...N.slice(i0 + 1).map(([p, r]) => [px(p), r])]; let o = "";
   L.slice(1).forEach(([q, s], i) => { const [p, r] = L[i], t = Math.atan2(q[1] - p[1], q[0] - p[0]), C = (c, rr, x0, x1, n) => Array.from({ length: n + 1 }, (_, j) => { const y = t + lerp(x0, x1, j / n); return `${Math.round(c[0] + Math.cos(y) * rr * k)} ${Math.round(c[1] + Math.sin(y) * rr * k)}`; }); o += `<path d="M${[...C(p, r, 1.5708, 4.7124, i ? 8 : 1), ...C(q, s, -1.5708, 1.5708, 8)].join("L")}Z"/>`; }); return o; }
 const armsOnly = (P) => ({ ...P, draw(st, cam) { const r = P.draw(st, cam); return { ...r, lower: "", torso: "", headBack: "", hairMid: "", headFront: "" }; } });
 export function person(who, o = {}) {
@@ -132,7 +132,7 @@ export function person(who, o = {}) {
     const u = setUp(who, o, o.k), { st } = u, cam = camera({ x: 0, y: u.Y, k: o.k, tilt: TILT, lt: u.lx }); let head = {}; const draw = st.P.head; st.P.head = (a, b) => { const h = draw(a, b); head = h.at ?? {}; return h; };
     const fin = (s0) => { const s = cuffsOut(s0); return slim(o.rim ? rimmed(s, o.rim, 0.02 * o.k * u.lx) : s, o.k); }; st.hide = { L: !!u.over.L, R: !!u.over.R }; let front = fin(scene([st], [], cam).svg), hands = ""; const { at, miss } = points(u, cam, head);
     // an arm that lies over the front is drawn once and used twice: whole under hood, shawl and head, and from the middle of the upper arm on over everything
-    let under = ""; for (const Q of ["L", "R"]) if (u.over[Q]) { const s2 = { ...st, P: armsOnly({ ...st.P, head: () => ({ back: "", front: "", at: {} }) }), hide: { L: Q !== "L", R: Q !== "R" } }, id = uid("a"), c = uid("a"); front = `<defs><g id="${id}">${once(fin(scene([s2], [], cam).svg))}</g></defs>` + front; under += `<use href="#${id}"/>`; hands += `<clipPath id="${c}">${armShape(st, Q, cam, u.over[Q] === true ? 0.45 : u.over[Q])}</clipPath><g clip-path="url(#${c})"><use href="#${id}"/></g>`; }
+    let under = ""; for (const Q of ["L", "R"]) if (u.over[Q]) { const s2 = { ...st, P: armsOnly({ ...st.P, head: () => ({ back: "", front: "", at: {} }) }), hide: { L: Q !== "L", R: Q !== "R" } }, id = uid("a"), c = uid("a"); front = `<defs><g id="${id}">${once(fin(scene([s2], [], cam).svg))}</g></defs>` + front; under += `<use href="#${id}"/>`; hands += `<clipPath id="${c}">${armShape(st, Q, cam, u.over[Q] === true ? 0.8 : u.over[Q])}</clipPath><g clip-path="url(#${c})"><use href="#${id}"/></g>`; }
     front = front.replace("<!--ARMS-->", under);
     front = once(front); return { back: "", front, hands, svg: front + hands, at, miss };
   });
