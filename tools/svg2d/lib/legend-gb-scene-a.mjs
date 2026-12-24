@@ -76,10 +76,10 @@ function s2(t, x) {
       go: { L: { at: [356, 888], u: 1 - u, ang: 176, pose: "fist", elbow: [262, 800] }, R: { at: [728, 764], u: 1 - u, ang: 30, pose: "flat", elbow: [596, 690] } }, guest: 1 - sm(0.05, 0.45, t), guestAt: [186, 906],
       hu: { ...HU1, headYaw: lerp(-40, -6, out(0, 0.22, t)), pitch: lerp(6, 18, out(0, 0.22, t)), look: [lerp(-0.9, 0.1, out(0, 0.12, t)), lerp(0.25, 0.9, out(0, 0.12, t))], expr: { from: "smile", to: "hard", u: out(0.02, 0.2, t) } } });
   }
-  const P = pulls(t, h("pull1"), h("pull2")), up = sm(h("smile") - 0.32, h("smile"), t), ey = sm(h("eyes") - 0.05, h("eyes") + 0.22, t), z = keys(t, [[0, 1.7], [h("pull2") + 0.12, 1.77], [h("smile") + 0.1, 1.03], [x.d, 1]]), fin = sm(h("smile") + 0.2, x.d, t), o = P.out * 44, j = P.jerk * 5;
-  return coffin({ t: t + 2.6, z, zp: [540, 1290], head: { tilt: 0.8 * P.jerk }, hold: 1, bow: { tight: P.tight }, elbows: { L: [270, 930], R: [806, 912] },
+  const P = pulls(t, h("pull1"), h("pull2")), up = sm(h("smile") - 0.32, h("smile"), t), ey = sm(h("eyes") - 0.05, h("eyes") + 0.22, t), near = keys(t, [[0, 0.94], [h("pull2") + 0.12, 1], [h("smile") + 0.2, 0.08], [x.d, 0]]), z = 1 + 0.3 * near, sly = Math.max(0.95 * sm(h("pull1") - 0.02, h("pull1") + 0.3, t), up), fin = sm(h("smile") + 0.2, x.d, t), o = P.out * 44, j = P.jerk * 5;
+  return coffin({ t: t + 2.6, z, zp: [540, 600], dx: 34 * near, dy: 6 * near, head: { tilt: 0.8 * P.jerk }, hold: 1, bow: { tight: P.tight }, elbows: { L: [270, 930], R: [806, 912] },
     go: { L: { at: [350 - o, 1170 - o * 0.25 + j], u: 1, ang: 60 + 0.12 * o, pose: "pinch" }, R: { at: [730 + o, 1170 - o * 0.25 + j], u: 1, ang: 120 - 0.12 * o, pose: "pinch" } }, moDrop: 0.8 * ey,
-    hu: { x: 452, y: 556 + 4 * P.out - 10 * up, yaw: 2, headYaw: lerp(4, -26, up), pitch: lerp(22, 0, up), bow: 18, look: [lerp(0.1, -0.6, up), lerp(0.9, 0, up)], expr: { from: "hard", to: "smile", u: up }, roll: -4 * fin },
+    hu: { x: 452, y: 556 + 4 * P.out - 10 * up, yaw: 2, headYaw: lerp(4, -26, up), pitch: lerp(16, 0, up), bow: 18, look: [lerp(0.1, -0.6, up), lerp(0.9, 0, up)], expr: { from: "hard", to: "smile", u: sly }, roll: -4 * fin },
     mo: { headYaw: -24, pitch: lerp(10, 3, ey), look: [-0.8, 0.45], expr: { from: "grief", to: "lateLook", u: ey } } });
 }
 
