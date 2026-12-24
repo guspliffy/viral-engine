@@ -33,8 +33,8 @@ const KARA = { fur: "#8f979c", furS: "#5c656c", furD: "#2c333c", furL: "#ccd6da"
 const COMB = { wood: "#8a5e3a", woodS: "#573822", woodL: "#bc8a58", steel: "#7e8892", steelD: "#3a424e", steelL: "#dce8f0" };
 //             snow                      storm                     day                      fire
 const T_LANE = [["#ffffff", "#ffffff", 0], ["#e4ecf4", "#b4c2d0", .52], ["#ffffff", "#ffffff", 0], ["#c8d4f0", "#0c1830", .18]];
-const T_ROOM = [["#8c9cc8", "#1c2c50", .3], ["#c4ccd8", "#a4b2c0", .45], ["#fff8ea", "#ffe8b8", .12], ["#f0b07c", "#4a1c10", .1]];
-const T_PEO = [["#d2dcf2", "#24406c", .05], ["#ccd6e4", "#a6b4c4", .3], ["#fffaf0", "#ffeac0", .05], ["#ffe0b8", "#c4581c", .07]];
+const T_ROOM = [["#8c9cc8", "#1c2c50", .3], ["#c4ccd8", "#a4b2c0", .45], ["#fff8ea", "#ffe8b8", .12], ["#ffd6a6", "#5a2412", .05]];
+const T_PEO = [["#d2dcf2", "#24406c", .05], ["#ccd6e4", "#a6b4c4", .3], ["#fffaf0", "#ffeac0", .05], ["#ffead4", "#d0581c", .035]];
 const T_KARA = [["#e0ecf8", "#1c3454", .05], ["#e4ecf4", "#aab8c6", .4], ["#ffffff", "#ffffff", 0], ["#ecdfd0", "#3a1c14", .04]];
 const T_COMB = [["#ccd8f0", "#1c3458", .08], ["#d4dce8", "#a4b2c2", .35], ["#ffffff", "#ffffff", 0], ["#ffdcb0", "#a04818", .06]];
 const TABLE = [];
