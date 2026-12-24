@@ -5,6 +5,7 @@
 //              expr: name | { from, to, u } | { name, ...own numbers of B0 }, look: [x, y] (-1..1 SCREEN), talk 0..1, blink 0..1, t, seed, lt: 1 | -1 (the lamp stands screen right / left),
 //              rim: colour | null (hard edge light on the side away from the lamp), past(t) -> { x, y, yaw } (hair and scarf ends lag), wind -1..1 }) -> { back, front, at }      draw back, the body, front
 //     tear 0..1   both cheeks, drops run      wetFace 0..1   rain drops run down the face      rainEyes 0..1   thin water runs over the OPEN eyes and down, no blink
+//     beads 0..1   rain that never looks like tears: single beads that swell and drop off the tip of the nose, the jaw and the brow's outer end (Kiyo) or the cap's brim (man); nothing in or under an eye. Use it INSTEAD of the three above
 //     porcelain 0..1 (Kiyo)   0 .. .55 skin turns to porcelain from the chin up, cheeks lose colour; .55 .. 1 the eyes empty, the mask's brows, smile and the ONE crack over her right cheek. At 1 she is the mask; talk still moves the lips
 //   Kiyo: calm afraid pressed brave smirk shout puzzled realise resolve tempted relief wary thankful blissful horror fading mask
 //   man:  kind kindTalk still      blink is ignored
@@ -125,6 +126,7 @@ export const MAN_EXPR = {
   still: { open: 1.1, low: -0.02, bi: 0, bo: -0.004, ba: 0.004, ms: 0.42, mw: 1.12, iris: 0.8, bl: 0.4 },
 };
 const KEYS = Object.keys(B0), blendE = (a, b, u) => { const o = {}; for (const f of KEYS) o[f] = lerp(a[f], b[f], clamp(u)); return o; };
+const dry = (X, o) => ((o.beads ?? 0) > 0 ? { ...X, wet: X.wet * (1 - clamp(o.beads)) } : X);   // no wet line on the lower lid either
 function expression(TB, e, who) {
   const one = (q) => { if (q == null) q = Object.keys(TB)[0]; if (typeof q === "string") { if (!TB[q]) throw new Error(`am-heads ${who}: no expr "${q}" (have ${Object.keys(TB).join(", ")})`); return { ...B0, ...TB[q] }; } if (q.from !== undefined) return blendE(one(q.from), one(q.to), q.u ?? 0); const { name, ...r } = q; return { ...one(name ?? Object.keys(TB)[0]), ...r }; };
   return one(e);
@@ -179,6 +181,7 @@ function faceArt(F, o, C) {
     if (a < 130) { if ((o.tear ?? 0) > 0.02) over += tears(g, F, o); if (rain > 0.02) over += eyeRain(g, F, o, rain, C); if ((o.wetFace ?? 0) > 0.02) over += wetArt(F, o, sk, C); }
     fe = clipped(path(S.map((p, i) => (i > 1 && i < 12 ? [p[0] + s * lw * 0.4, p[1]] : p))), fe + over);
   }
+  if ((o.beads ?? 0) > 0.02 && a < 100) { const eN = g("eyeN"), eF = g("eyeF"), n = g("nose")[2], far = a < 40; C.beads = [[Pf([n[0] + 0.012, n[1] - 0.012]), 0.017, 0.0], [L2(S[12], S[a < 60 ? 10 : 11], 0.45), 0.026, 0.41, 1], ...(C.child ? [far ? [Pf([eF[0] + 0.165, eF[1] - 0.115]), 0.018, 0.7] : [Pf([eN[0] - 0.15, eN[1] - 0.115]), 0.018, 0.7]] : [])]; }
   Object.assign(at, { chin: S[12], mouth: Pf(g("mouth")), nose: Pf(g("nose")[2]), crown: F.P3([0, -0.5, -0.03]).slice(0, 2), neckTop: P(g("neck"), -0.05) }); at.eyeL = (s > 0 ? ey.eyeN : ey.eyeF) ?? at.crown; at.eyeR = (s > 0 ? ey.eyeF : ey.eyeN) ?? at.crown;
   logHead({ owner: o.owner ?? C.id, head: [o.x, o.y], rot: F.roll, headH: k, headW: 0.8 * k, jaw: at.neckTop, neckTop: at.neckTop, neckBase: P([g("neck")[0], g("neck")[1] + 0.34], -0.05), k: 1, view: a < 60 ? "front" : a < 110 ? "side" : "back", hidden: true });
   return { skin: f, fe, ears, at, S };
@@ -254,6 +257,13 @@ function crack(g, F, C) {
 }
 const dropD = (p, r, k) => path([[0, -1.8, 1], [0.55, -0.55], [0.95, 0.25], [0.55, 1], [0, 1.12], [-0.55, 1], [-0.95, 0.25], [-0.55, -0.55]].map(([x, y, c]) => (c ? [p[0] + x * r * k, p[1] + y * r * k, 1] : [p[0] + x * r * k, p[1] + y * r * k])));
 const dropArt = (p, r, k, lw) => { const d = dropD(p, r, k); return fillP(d, E.drop) + oval(p[0] - r * 0.3 * k, p[1] + r * 0.2 * k, r * 0.28 * k, r * 0.4 * k, E.glint) + lineP(d, Math.max(1.2, lw * 0.3), mix(INK, E.drop, 0.35)); };
+// rain on a face that is not crying: [point, radius in hh, phase, 1 = falls free]. Each bead swells where it hangs, lets go and is gone; the next one starts small
+const L2 = (p, q, u) => [lerp(p[0], q[0], u), lerp(p[1], q[1], u)];
+function beadArt(F, o, list = []) {
+  const { k } = F, u = clamp(o.beads ?? 0), t = o.t ?? 0; let s = ""; if (u <= 0.02) return s;
+  for (const [p, r0, ph, free] of list) { const T = 2.3 + 0.9 * hash(ph * 17 + 2), c = (t / T + ph) % 1, off = clamp((c - 0.88) / 0.12), r = r0 * u * sm(0, 0.55, c) * (1 - sm(0.45, 1, off)); if (r > 0.004) s += dropArt([p[0], p[1] + r * 0.9 * k + off * off * (free ? 0.42 : 0.05) * k], r, k, F.lw * 0.8); }
+  return s;
+}
 // tears over both cheeks, a drop runs down each
 function tears(g, F, o) {
   const { Pf, k, a } = F, u = clamp(o.tear), t = o.t ?? 0; let s = "";
@@ -334,7 +344,7 @@ function scarfArt(F, o, g, hc) {
   void hc; void a; return { back: (behind ? "" : third) + far.map((q) => q.svg).join("") + (behind ? "" : knot) + flB.map((q) => q.svg).join(""), front: flF.map((q) => q.svg).join("") + shell + (behind ? third : "") + near.map((q) => q.svg).join("") + (behind ? knot : ""), pts: ring.concat(hem), top: P3(cloth(0, 0)).slice(0, 2), knot: K.slice(0, 2) };
 }
 export function kiyoHead(o = {}) {
-  const pc = clamp(o.porcelain ?? 0), t = o.t ?? 0, seed = o.seed ?? 3, X0 = expression(KIYO_EXPR, o.expr, "kiyo"), m = sm(0.5, 0.95, pc), X = blendE(X0, { ...expression(KIYO_EXPR, "mask"), mo: 0 }, m), tr = X.tr * (o.still ? 0 : 1);
+  const pc = clamp(o.porcelain ?? 0), t = o.t ?? 0, seed = o.seed ?? 3, X0 = expression(KIYO_EXPR, o.expr, "kiyo"), m = sm(0.5, 0.95, pc), X = blendE(dry(X0, o), { ...expression(KIYO_EXPR, "mask"), mo: 0 }, m), tr = X.tr * (o.still ? 0 : 1);
   const F = frameOf({ ...o, roll: (o.roll ?? 0) + 0.35 * tr * Math.sin(t * 41 + seed) }), { k, a } = F, col = kiyoSkin(0.55 * pc);
   const C = { id: "kiyo", X, face: KIYO_FACE, feat: KF, col: kiyoSkin(), child: true, lash: 0.3, lid: 0.95, lower: 0.85, by: 0.012, browW: 0.92, bl: 0.2, warm: 1 - sm(0, 0.5, pc), iris: 0.063, irisC: mix(M.hairK, M.patch, 0.3), glint: 1, porc: pc, hole: sm(0.55, 0.95, pc), crack: sm(0.62, 1, pc),
     shade: (F2, c) => { const q = [[-0.5, -0.5], [0.5, -0.5], [0.5, 0.06], [0.33, -0.05], [0.2, -0.075], [0.09, -0.115], [-0.03, -0.075], [-0.14, -0.125], [-0.26, -0.07], [-0.35, -0.02], [-0.5, 0.08]].map((p) => F2.P([p[0] + 0.12 * Math.sin(F2.a * D), p[1] + 0.012], 0.35)); return fillP(path(q), c.s, 0.7); } };
@@ -344,7 +354,7 @@ export function kiyoHead(o = {}) {
   const ring = []; for (let p = -180; p < 180; p += 20) for (const v of [0.3, 0.55, 0.8]) { if (Math.abs(p) < 84 && v > 0.4) continue; const q = F.P3(hairPt(HR, p, v, 0.36, 0.1), 0, [g.sway[0] * k * v * v, 0]); if (q.d < 0.06 || a > 120) ring.push([q[0], q[1]]); }
   const massD = path(thin(hull(ring), 0.06 * k)), sc = scarfArt(F, o, g), ears = a < 122;
   const back1 = sc.back + `<path d="${massD}" fill="${M.hairKS}" stroke="${M.hairKS}" stroke-width="${R1(F.lw * 1.3)}" stroke-linejoin="round"/>` + (a < 120 ? locksSvg(F, back, seed) : "");
-  const front = (a < 150 ? A.skin + A.fe : a < 168 ? A.skin : "") + locksSvg(F, near, seed) + (a < 40 ? A.ears.f : "") + (ears ? A.ears.n : "") + locksSvg(F, fr, seed + 2) + sc.front;
+  const front = (a < 150 ? A.skin + A.fe : a < 168 ? A.skin : "") + locksSvg(F, near, seed) + (a < 40 ? A.ears.f : "") + (ears ? A.ears.n : "") + locksSvg(F, fr, seed + 2) + beadArt(F, o, C.beads) + sc.front;
   return { back: back1, front, at: { ...A.at, top: sc.top, knot: sc.knot } };
 }
 
@@ -365,16 +375,16 @@ function capArt(F, g) {
   const BR = 15, brimPt = (f, u) => { const w = Math.cos(f / 76 * Math.PI / 2) ** 0.55; return P3([Math.sin(f * D) * (0.4 + 0.05 * u * w), -0.268 - 0.03 * Math.cos(f * D) + u * w * 0.085, -0.045 + Math.cos(f * D) * 0.465 + 0.2 * u * w], 0, [wob * 0.2, 0]); }, ar = (u) => Array.from({ length: BR }, (_, i) => brimPt(-72 + 144 * i / (BR - 1), u)), out = ar(1), inn = ar(0), under = F.pitch < -4;
   const brim = form([poly([...out, ...inn.reverse()])], under ? { f: mix(c.s, INK, 0.2), s: mix(c.s, INK, 0.5) } : { f: mix(c.f, c.s, 0.15), s: c.s }, k, { lt, sh: 0.03, lw: lw * 0.75, inside: stroke(Array.from({ length: 8 }, (_, i) => brimPt(-48 + 96 * i / 7, 0.8).slice(0, 2)), 0.011 * k, c.l, 0.8) });
   const bd = P3([0, -0.628, -0.075]), button = bd.d > -0.62 ? form([path(lump(bd[0], bd[1] + 0.01 * k, 0.035 * k, 0.02 * k, 2, 0.05, 8))], c, k, { lt, sh: 0.01, lw: lw * 0.5 }) : "", front = Math.cos(yaw * D) > -0.25;
-  return { back: front ? "" : brim, front: button + crown + band + (front ? brim : ""), top: bd.slice(0, 2), pts: R.flat() };
+  return { back: front ? "" : brim, front: button + crown + band + (front ? brim : ""), top: bd.slice(0, 2), pts: R.flat(), drip: [[-50, 0.02, 0.63, 1], [46, 0.022, 0.2, 1]].filter(([f]) => Math.abs(yaw + f) < 78).map(([f, ...q]) => [brimPt(f, 1).slice(0, 2), ...q]) };
 }
 export function manHead(o = {}) {
-  const F = frameOf(o), { k, a } = F, X = expression(MAN_EXPR, o.expr, "man"), col = kiyoSkin(0.12), g = lagOf(F, o);
+  const F = frameOf(o), { k, a } = F, X = dry(expression(MAN_EXPR, o.expr, "man"), o), col = kiyoSkin(0.12), g = lagOf(F, o);
   const C = { id: "man", X, face: MAN_FACE, feat: MF, col, lash: 0, lid: 0.78, lower: 0.75, by: -0.012, browW: 0.8, bl: 0.13, warm: 1, iris: 0.044, irisC: mix(M.patch, M.hairKS, 0.25), glint: X.iris < 0.9 ? 0 : 0.8, porc: 0, hole: 0, crack: 0, noBlink: true,
     shade: (F2, c) => fillP(path([[-0.5, -0.6], [0.5, -0.6], [0.5, -0.17], [0.26, -0.215], [0, -0.225], [-0.26, -0.215], [-0.5, -0.16]].map((p) => F2.P([p[0] + 0.12 * Math.sin(F2.a * D), p[1]], 0.35))), c.s, 0.78) };
   const A = faceArt(F, o, C), Q = []; for (let p = -180; p < 180; p += 15) for (const [y, v, dz] of [[-0.42, 1, 0], [-0.3, 1, 0], [-0.1, 1, 0], [0.05, a < 50 ? 0.9 : 0.98, 0], [0.17, a < 50 ? 0.7 : 0.88, 0.01], [0.27, 0.66, 0.04], [0.33, 0.42, 0.06]]) { const q = onSkull(SK, p, Math.min(y, 0.3)), xl = (q[0] * Math.cos(F.yaw * D) + q[2] * Math.sin(F.yaw * D)) * F.s; if (a < 118 && y > -0.35 && (xl > 0.27 || -xl > lerp(0.29, 0.6, sm(0, 40, a)))) continue; Q.push(F.P3([q[0] * v, y, (q[2] - SK.cz) * v + SK.cz + dz]).slice(0, 2)); }
   const sd = path(thin(hull(Q), 0.05 * k)), R2 = { ...SK, rx: 0.415, rz: 0.48 }, H = Array.from({ length: 31 }, (_, i) => F.P3(onSkull(R2, -F.yaw - 93 + 186 * i / 30, table(MAN_LINE, -F.yaw - 93 + 186 * i / 30) + (i % 2 ? 0.012 : -0.008), 0.004)).slice(0, 2)), hair = poly([...H, F.P3(onSkull(R2, -F.yaw + 93, -0.3)).slice(0, 2), F.P3(onSkull(R2, -F.yaw - 93, -0.3)).slice(0, 2)]);
   let st = ""; if (k > 130) for (let i = 0; i < 34; i++) { const f = -F.yaw - 88 + 176 * hash(i * 2.3), y1 = table(MAN_LINE, f), y0 = y1 - 0.07 - 0.1 * hash(i * 5.1); if (y1 < -0.2) continue; const L = [0, 0.5, 1].map((u) => F.P3(onSkull(R2, f + 3 * u * Math.sign(((f + 540) % 360) - 180), lerp(y0, y1 - 0.01, u), 0.006)).slice(0, 2)); st += stroke(L, 0.009 * k, i % 3 ? M.hairKS : M.hairKL, 0.8); }
   const hairS = inkP(hair, F.lw * 0.5) + fillP(hair, M.hairK) + clipped(hair, st), skull = form([sd], col, k, { lt: F.lt, sh: 0.04, lw: F.lw * 0.55 }), cap = capArt(F, g);
-  const front = skull + (a < 40 ? A.ears.f : "") + (a < 160 ? A.skin + A.fe : "") + hairS + (a < 135 ? A.ears.n : A.ears.n + A.ears.f) + cap.front; void rimOf;
+  const front = skull + (a < 40 ? A.ears.f : "") + (a < 160 ? A.skin + A.fe : "") + hairS + (a < 135 ? A.ears.n : A.ears.n + A.ears.f) + cap.front + beadArt(F, o, [...(C.beads ?? []), ...(a < 100 ? cap.drip : [])]); void rimOf;
   return { back: cap.back, front, at: { ...A.at, top: cap.top, knot: A.at.neckTop } };
 }
