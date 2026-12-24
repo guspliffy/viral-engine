@@ -1,0 +1,119 @@
+intended S01 ARM_RATIO guest1.L#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S01 ARM_RATIO guest2.L#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S01 ARM_RATIO guest4.R#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S01 ARM_RATIO husband.L#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S01 ARM_RATIO mother.L#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S01 ARM_RATIO mother.R#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S01 ARM_SHORT husband.L#0  foreshortened arm (he bends over the coffin or bends the elbow at us), looked at
+intended S01 ARM_SHORT husband.R#0  foreshortened arm (he bends over the coffin or bends the elbow at us), looked at
+intended S01 ELBOW_UP husband.R#0  his arm reaches over the coffin head end above her head
+intended S01 FOOT_UP guest1.L#0  feet are out of the picture or under the gown, never drawn
+intended S01 FOOT_UP guest2.L#0  feet are out of the picture or under the gown, never drawn
+intended S01 FOOT_UP guest4.R#0  feet are out of the picture or under the gown, never drawn
+intended S01 HAND_EDGE guest.R#0  arm comes from the frame edge with sleeve, hand lies on its thing
+intended S01 HAND_IN_FACE mother.L#0  handkerchief pressed to her own face, or the hidden hand of a guest behind the coffin
+intended S01 HAND_IN_FACE mother.R#0  handkerchief pressed to her own face, or the hidden hand of a guest behind the coffin
+intended S01 HAND_SIZE husband.L#0  closed fist, smaller by design
+intended S01 WRIST_BEND husband.L#0  hand grips a thing at an angle, sleeve covers the wrist, looked at
+intended S02 ARM_POP husband.L#0  planned snatch in the first 0.2 s of shot 2
+intended S02 ARM_POP husband.R#0  planned snatch in the first 0.2 s of shot 2
+intended S02 ARM_RATIO guest1.L#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S02 ARM_RATIO guest2.L#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S02 ARM_RATIO guest4.R#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S02 ARM_RATIO husband.L#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S02 ARM_RATIO mother.L#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S02 ARM_RATIO mother.R#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S02 ARM_SHORT husband.L#0  foreshortened arm (he bends over the coffin or bends the elbow at us), looked at
+intended S02 ARM_SHORT husband.R#0  foreshortened arm (he bends over the coffin or bends the elbow at us), looked at
+intended S02 FOOT_UP guest1.L#0  feet are out of the picture or under the gown, never drawn
+intended S02 FOOT_UP guest2.L#0  feet are out of the picture or under the gown, never drawn
+intended S02 FOOT_UP guest4.R#0  feet are out of the picture or under the gown, never drawn
+intended S02 HAND_IN_FACE mother.L#0  handkerchief pressed to her own face, or the hidden hand of a guest behind the coffin
+intended S02 HAND_IN_FACE mother.R#0  handkerchief pressed to her own face, or the hidden hand of a guest behind the coffin
+intended S02 HAND_POP husband.L#0  planned snatch in the first 0.2 s of shot 2
+intended S02 HAND_POP husband.R#0  planned snatch in the first 0.2 s of shot 2
+intended S02 HAND_SIZE husband.L#0  closed fist, smaller by design
+intended S02 WRIST_BEND husband.L#0  hand grips a thing at an angle, sleeve covers the wrist, looked at
+intended S03 ARM_RATIO guest1.L#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S03 ARM_RATIO guest2.L#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S03 ARM_RATIO guest4.R#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S03 ARM_RATIO guest5.L#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S03 ARM_RATIO guest5.R#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S03 ARM_RATIO husband.R#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S03 ARM_SHORT guest1.R#0  foreshortened arm (he bends over the coffin or bends the elbow at us), looked at
+intended S03 ARM_SHORT guest2.R#0  foreshortened arm (he bends over the coffin or bends the elbow at us), looked at
+intended S03 ARM_SHORT guest4.L#0  foreshortened arm (he bends over the coffin or bends the elbow at us), looked at
+intended S03 ARM_SHORT guest5.R#0  foreshortened arm (he bends over the coffin or bends the elbow at us), looked at
+intended S03 ARM_SHORT husband.L#0  foreshortened arm (he bends over the coffin or bends the elbow at us), looked at
+intended S03 ARM_SHORT husband.R#0  foreshortened arm (he bends over the coffin or bends the elbow at us), looked at
+intended S03 FOOT_UP guest1.L#0  feet are out of the picture or under the gown, never drawn
+intended S03 FOOT_UP guest2.L#0  feet are out of the picture or under the gown, never drawn
+intended S03 FOOT_UP guest4.R#0  feet are out of the picture or under the gown, never drawn
+intended S03 FOOT_UP guest5.R#0  feet are out of the picture or under the gown, never drawn
+intended S03 HAND_IN_FACE guest2.L#0  handkerchief pressed to her own face, or the hidden hand of a guest behind the coffin
+intended S03 HAND_IN_FACE guest2.R#0  handkerchief pressed to her own face, or the hidden hand of a guest behind the coffin
+intended S03 HAND_SIZE husband.R#0  closed fist, smaller by design
+intended S04 ARM_SHORT guest1.L#0  foreshortened arm (he bends over the coffin or bends the elbow at us), looked at
+intended S05 HAND_EDGE husband.R#0  arm comes from the frame edge with sleeve, hand lies on its thing
+intended S06 ARM_RATIO sheriff.R#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S06 HAND_EDGE mother.L#0  arm comes from the frame edge with sleeve, hand lies on its thing
+intended S06 WRIST_BEND sheriff.R#0  hand grips a thing at an angle, sleeve covers the wrist, looked at
+intended S07 ARM_POP husband.L#1  planned fast move, looked at in a 12 fps strip
+intended S07 ARM_RATIO husband.L#1  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S07 ARM_SHORT husband.R#0  foreshortened arm (he bends over the coffin or bends the elbow at us), looked at
+intended S07 ARM_SHORT husband.R#1  foreshortened arm (he bends over the coffin or bends the elbow at us), looked at
+intended S07 LEG_POP husband.L#0  swing foot of a quick walk, looked at in a 12 fps strip
+intended S07 LEG_POP husband.L#1  swing foot of a quick walk, looked at in a 12 fps strip
+intended S07 LEG_POP husband.L#2  swing foot of a quick walk, looked at in a 12 fps strip
+intended S08 ARM_POP clara.R#0  her arm swings up to catch the head, planned, 12 fps strip clean
+intended S08 HAND_POP clara.R#0  her arm swings up to catch the head, planned, 12 fps strip clean
+intended S08 WRIST_BEND clara.R#0  hand grips a thing at an angle, sleeve covers the wrist, looked at
+intended S11 ARM_POP sheriff.L#0  sheriff turns away and walks out of the picture, 12 fps strip clean
+intended S11 ARM_POP sheriff.R#0  sheriff turns away and walks out of the picture, 12 fps strip clean
+intended S11 ARM_RATIO sheriff.R#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S11 HAND_POP sheriff.L#0  sheriff turns away and walks out of the picture, 12 fps strip clean
+intended S11 HAND_POP sheriff.R#0  sheriff turns away and walks out of the picture, 12 fps strip clean
+intended S11 LEG_POP sheriff.R#0  sheriff turns away and walks out of the picture, 12 fps strip clean
+intended S11 LEG_POP sheriff.R#1  sheriff turns away and walks out of the picture, 12 fps strip clean
+intended S12 HAND_EDGE mother.L#0  arm comes from the frame edge with sleeve, hand lies on its thing
+intended S12 HAND_EDGE mother.R#0  arm comes from the frame edge with sleeve, hand lies on its thing
+intended S13 ARM_RATIO clara.L#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S13 ARM_RATIO mother.R#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S13 ARM_SHORT mother.L#0  foreshortened arm (he bends over the coffin or bends the elbow at us), looked at
+intended S13 FOOT_UP mother.L#0  feet are out of the picture or under the gown, never drawn
+intended S13 FOOT_UP mother.L#1  feet are out of the picture or under the gown, never drawn
+intended S13 FOOT_UP mother.R#0  feet are out of the picture or under the gown, never drawn
+intended S13 FOOT_UP mother.R#1  feet are out of the picture or under the gown, never drawn
+intended S14 ARM_RATIO clara.L#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S14 ARM_RATIO clara.R#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S14 ARM_RATIO mother.R#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S15 ARM_RATIO girl.L#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S15 ARM_RATIO girl.R#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S15 ARM_RATIO husband.R#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S15 WRIST_BEND husband.R#0  hand grips a thing at an angle, sleeve covers the wrist, looked at
+intended S16 ARM_RATIO girl.L#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S16 ARM_RATIO girl.R#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S16 ARM_RATIO husband.R#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S16 ARM_RATIO mother.L#0  arm foreshortened toward or away from us, silhouette looked at on the strips
+intended S16 WRIST_BEND husband.R#0  hand grips a thing at an angle, sleeve covers the wrist, looked at
+intended S16 WRIST_BEND mother.L#0  hand grips a thing at an angle, sleeve covers the wrist, looked at
+intended S17 ARM_RATIO clara.R  forearm comes toward us, hand under her chin
+intended S17 * mother.L  arm bent in front of her chest with the brush, small fist round the handle; quick way back up between two strokes
+intended S18 ARM_RATIO clara.*  both arms up, forearms toward us, hands hold the head
+intended S18 * mother.L  same brush arm as in 17
+intended S19 ARM_RATIO mother.R  hanging, seen from behind, foreshortened
+intended S19 * mother.L  reaches away from us, then sinks in an arc; hand turns with the fall
+intended S21 ARM_SHORT mother.L  reaches away from us to the stool
+intended S21 ARM_RATIO mother.R  hanging, seen from behind, foreshortened
+intended S21 WRIST_BEND mother.L  her hand is at her own collar
+intended S21 FOOT_UP mother.L  feet are below the frame
+intended S22 * mother.*  close-up arms come in from the frame edges
+intended S23 * mother.*  close-up arms, sleeves leave the frame; the hands let go and leave
+intended S24 ARM_RATIO mother.R  hanging, seen from behind, foreshortened
+intended S25 * mother.*  the planned catch: both hands shoot in from the edges
+intended S28 ARM_RATIO *  arms bent toward us, hands folded, hat held
+intended S28 ARM_SHORT *  raised arm seen from behind; mourner in the background
+intended S28 HAND_IN_FACE guest4.L  he stands far behind the mother, hidden by her head
+intended S30 * girl.*  both hands at her own throat, foreshortened
+intended S31 ARM_RATIO husband.L  arm lies under the blanket
+intended S32 * husband.L  comes out from under the blanket, planned lunge

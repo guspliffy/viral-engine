@@ -1,0 +1,17 @@
+# Frame check, the one round (director, 24 Dec 2026). Times = board seconds. SA = legend-gb-scene-a, SB = legend-gb-scene-b.
+Gates before the fix: limbgate 0 open (147 intended, looked at), framecheck 0, headcheck 18 (cuts, planned tilts), cutcheck 12.
+1. MUST 3.3-4.5 (2B): his face is cut off by the top edge and the caption lies over his moustache. Show his brow-to-chin below y 440 (less push, camera higher), his smile must be seen while the thumbs pull.
+2. MUST 22.0-22.4 (8B): Clara's arm shoots out sideways like a stiff bar. Path: hand goes up close in front of the body, elbow leads and stays bent, then over the head. No straight arm in any frame.
+3. MUST 28.3-30 (10): the big shadow still has a hole under a thin arch (duck head, handbag). One SOLID sitting shape: wide sloping back, head hanging to one side directly on it, hair to the mattress. No light gap inside.
+4. MUST 36.4-42.6 (13B, 14): the mother behind is a small doll: a flipper arm folded on her own chest, a tiny fist. Give her a real arm that comes from behind over Clara's right shoulder (screen right), hand on the shoulder, visible above and beside the bow. In 14 Clara's hand comes up and closes over exactly that hand ON the shoulder (both hands readable, nothing in the empty air beside the bow). The mother's body may stand closer and bigger (k about 300).
+5. SHOULD 13.2-14.4 (6): his hand hides hers. Her fingers lie over the edge (three lobes), he lifts them one, two, three: his hand smaller and beside hers, lobes rise one after the other, then her hand is gone.
+6. MUST 74-81 (24, 25, 26) `clara-neck.mjs`, back view only: folds + marks together read as a checked scarf. Fewer and softer folds behind the marks (drop the light stripes there), the marks clearly OVAL, separate, darker than anything round them, as in 23 (71.2, good, leave it).
+7. MUST 81.6-84.7 (27): the scarf looks like two crossed ribbons. A soft crumpled heap of the same wide cloth: one half-open bow loop still in it, two ends, deep folds, earth in them, about 620 px wide; the hand grabs INTO it and the cloth gathers in the fist.
+8. MUST 84.8-88 (28): too crowded. Husband fully visible beside the bride (higher on the steps, clear of the sheriff's hat), the child behind the scarf away, the sheriff's bent arm reads as a stump on his hip: arm down, then up to the hat in one clear move, hat to his chest.
+9. SHOULD 88.2-90.7 (29): the spade men are too small and sit under the caption. 1.5 times bigger, between and above the two heads but below y 440 (move him left, her right), one clear hit where the spade bounces.
+10. SHOULD 96.8-99.6 (31): he sits. He LIES: head sideways on the pillow, blanket to the chest, nearer to the lower left corner; then lifts only the head.
+11. SHOULD 99.0-99.8 (32A): his arms cover his face for .2 s. Arms lead below the chin, face free (terror must be seen).
+12. SHOULD 55.7-58.3 (19): the plait lies over her sinking hand: plait behind the shoulder. Her hand starts where it was in 18 (near Clara's head), in the air.
+13. MUST cut 75.77 (24 -> 25): the head tilt jumps from 62 to 26. 25 starts at about 55 and sinks to 70 before the hands come.
+14. Then your own look at the fast moves at 12 fps (1, 3, 8B, 13B, 18, 22-23, 25, 32, 34) and the lines of out/chk/qd.txt (pose jumps): list what you find here as 15 ff. and fix it.
+Leave alone: 1, 3, 4, 5, 7, 9, 12, 15, 16, 17, 20, 21, 23, 30, 33, 34 except for item 14 finds.
