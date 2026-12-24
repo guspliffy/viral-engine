@@ -12,7 +12,7 @@
 //   Mood for BURY + GIVE: PE.mood("day", "night", 0.3) is the blue dusk of 25-26.
 //   BURY    st: dug 0..1 (the hole in the frozen ground) · chips = seconds since the last blow (chips fly for 0.5 s; null = none).      at.hole [x, y].      Figures between back and front.
 //   GIVE    no st.      a clearing, close, evening blue at the trunks, one warm lantern light from the right: st.lantern 0..1
-//   ROCK    st: fire 0..1 (small embers inside).      Girl and birds between back and front (mid = the snow heaps the birds come out of: st.heaps [0..1 x 7] 1 = whole, 0 = shaken off; at.heaps).
+//   ROCK    st: fire 0..1 (small embers inside).      Order: back · girl, broom · birds · mid (the snow heaps the birds come out of, IN FRONT of the birds: st.heaps [0..1 x 7] 1 = the bird is hidden, 0 = gone; at.heaps [x, y, k], the plan's birds) · front.
 //   MOON    branch for the bird: at.branch [x, y] under its feet.      girl and bird between back and front
 //   SWEEP   st: wall 0..1 (1 stands, 0 has flown) · fan: null or u 0..1 (the stroke).      Order: back · girl + broom · mid (the snow wall) · birds · front (the fan, flying snow over the birds)
 //   STILL   st: settle 0..1 (0 = the air is full of dust, 1 = the last flakes sink).      Order: back · girl · mid · birds · front
