@@ -5,7 +5,7 @@ Settled for Jonny in the night: `SETTLED-TONIGHT.md`. The thing, painted and cod
 
 ## Gates
 - limbgate PASS (120 findings, all looked at large and intended), framecheck PASS (936 samples, 0 warnings), wordcheck: 11 of 24 lines had late word times, fixed; opening check PASS (no picture over 2.4 s in the first 10 s).
-- precheck on the finished film: no fails, 183 notes (arms that point at us, planned jumps such as doors, nail, knocks). 935 finished frames compared with fresh drawings: none off. The farm film has 2805 of 2806 frames (the last one is missing, 0.03 s of the held picture).
+- precheck on the finished film: no fails, 183 notes (arms that point at us, planned jumps such as doors, nail, knocks). Every third finished frame (935) compared with fresh drawings: none off. The 10 biggest jumps were looked at in strips: all planned moves. The 7 head notes (Mother at the door, Nils, Astrid in the hug, the thing's long neck) were not gone through one by one. The farm film has 2805 of 2806 frames (the last one is missing, 0.03 s of the held picture).
 - Mix: -14.1 LUFS, -1.9 dBTP at 1x; every line 8 dB or more over the rest; effects within 15 ms of their picture (the door in 9 is masked by the key ring). Posted file -14.3 LUFS, peak -1.2 dBFS, no tick.
 
 ## Changed in the check and fix passes
@@ -13,6 +13,7 @@ Settled for Jonny in the night: `SETTLED-TONIGHT.md`. The thing, painted and cod
 - Frame check: 11 points, all done (Mother's hand stays on the door, the man bars the door with straight arms, his soundless walk, Astrid is afraid and not angry ...).
 
 ## Left over (named, not hidden)
+- 7 Mother's hand beside the door leaf reads slightly loose. 18 the table hides the man's closed arms.
 - 24B her feet look a little off the floor while she reaches for the key. 25 his arm comes in late, on "Don't". 26 her elbow moves fast when the key turns.
 - 34 the body covers half of Nils for the last second. 28 the backward boot is small on a phone (on purpose, but maybe too well hidden).
 - Two pictures come close to the size limit (34: about 700 KB for a tenth of a second).
@@ -34,5 +35,5 @@ Settled for Jonny in the night: `SETTLED-TONIGHT.md`. The thing, painted and cod
 | Part | Target | Actual |
 |---|---|---|
 | Story, look, voices (own thread) | - | $7.68 |
-| Build thread | $56 (4 %) together | about $51 at delivery |
-Not measured per phase. Coding began 03:00 Berlin; a usage limit stopped it 04:43 to 09:13, so about 2.5 hours of work. One farm render.
+| Build thread | $56 (4 %) together | $48.62 at the last reading (08:41 Berlin, unchanged since); the last half hour comes on top, my guess $2-3 |
+Not measured per phase. Coding began about 02:05 Berlin; a usage limit stopped it 04:43 to 08:13; delivered about 09:10, so about 3.5 hours of work. One farm render.
