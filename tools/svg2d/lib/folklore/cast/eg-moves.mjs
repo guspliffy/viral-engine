@@ -22,7 +22,7 @@
 //   count     8      the smallest taps on her open hand at beats: [0.9, 1.9]                                                                          palm
 //   rider     7      sits astride at seat [x, y, z], w = half the width of the neck; b = the girl, held in front of her | free: "L" = waves | rock (t) -1..1 | drop 0..1 how far the legs hang       seat
 //   lieDune   9c 12  flat on his belly from behind (yaw 172), crawl: t (backwards), up: t (gets up, turns, runs away TOWARDS us)                      .running 0..1
-//   sit       12 13 17 18   on the bench at the table (table top at 2.76 hh, front edge 0.95 in front of him) lean 0..1 | up: t = stands up. standUp = sit with up 0.4. Children sit higher by themselves    table, plate
+//   sit       12 13 17 18   on the bench at the table (table top at 2.76 hh, front edge 0.95 in front of him) lean 0..1 | up: t = stands up (upFor: seconds it takes). standUp = sit with up 0.4. Children sit higher by themselves    table, plate
 //   eatSit    13 27 28   spoon from bowl to mouth every T s (3.1), phase, hold 0..1 (spoon stays there), rattle 0..1 (her spoon shakes); you draw the bowl at f.at.bowl                                        bowl, spoon
 //   tieCloth  29     both hands tie the headcloth under the chin: t0, stop (2.4: everything stands still, then she knows) | stand: true = not sitting   knot
 //   hugBrother 14 15 a = eldest, b = Egle, holding | walkIn: true = from the walk (the base's hugAdults) | smile: (t) => 1..0 = THE SMILE THAT STOPS
@@ -134,6 +134,7 @@ const fingerLips = M("fingerLips", false, (o) => ({ dur: 3, at(t) {
   const { yaw, C, X } = frame(o), A = o.a, P = A.prop, t0 = o.t0 ?? 0.4, his = o.to && o.to !== "own", u = soft(t0, t0 + 0.75, t), hs = A.headSize ?? 1; void yaw;
   const st = standing(A, { t, yaw: o.yaw ?? 0, pos: C([0, 0, 0]), pose: { root: [0.012 * Math.sin(t * 0.8), P.hip - 0.014, his ? 0.03 * u : 0], pitch: his ? 6 * u : 0, bend: his ? 4 * u : 1, head: headOf(o, t, { nod: 3 * u - (his ? 12 * u : 0), tilt: his ? 0 : -3 * u }), breath: Math.sin(t * 2.1 + P.H), breathAmp: 0.02 }, face: acting(o, t, { expr: mix2("calm", A.kid === 3 ? "proudSecret" : "secret", u) }, 11 + (A.kid ?? 0) * 3) });
   const s = solved(st), lip = his ? C(o.to) : add(s.J.head, mv(s.Rh, mul([-0.02, -0.33, 0.44], hs))), e = o.side ?? "R", sd = sdOf(e), r = within(st, e, his ? { p: lip, aim: X([0, 0.42, 0.9]), palm: X([-sd * 0.3, -0.75, 0.6]), pose: "pointUp", pole: [0.7, -0.75, 0] } : { p: lip, aim: mv(s.Rh, [-sd * 0.3, 0.93, 0.02]), palm: mv(s.Rh, [-sd * 0.75, 0, -0.6]), pose: "pointUp", pole: [0.8, -0.8, 0.15] }); go(st, e, { ...hanging(st, e), pole: [0.6, -0.5, -0.6] }, r, u, { arc: 0, via: X([sd * 0.06, 0, 0.14]) });
+  if (o.then && t > o.then.t) { const r2 = within(st, e, { p: C(o.then.to), aim: X([0, 0.42, 0.9]), palm: X([-sd * 0.3, -0.75, 0.6]), pose: "pointUp", pole: [0.7, -0.75, 0] }); go(st, e, r, r2, soft(o.then.t, o.then.t + 0.5, t), { arc: 0 }); }   // then: { t, to } = from her own lips to a point (his mouth)
   finish(o, t, st); return { people: [st], solids: [], at: { finger: lip } };
 } }));
 // 8   the smallest counts: one tap on the open hand, a second tap
@@ -175,7 +176,7 @@ const seatY = 1.72, tableY = 2.76;
 const sit = M("sit", true, (o) => {
   const A = o.a, P = A.prop, child = A.kind === "child", seat = o.seat ?? (child ? 1.95 - 0.25 * (A.kid === 3 ? -0.6 : 0.5) : seatY), ty = o.tableY ?? tableY, seed = o.seed ?? A.men?.seed ?? 3, hy = (q) => Math.sin(seed * 12.9 + q) * 0.5 + 0.5, zT = child ? 0.62 : 0.95;
   return { dur: 4, at(t) {
-    const { yaw, C, X } = frame(o), up = o.up === undefined ? 0 : soft(o.up, o.up + 0.7 + 0.12 * hy(1), t), ln = clamp(val(o.lean, t, 0.15)), br = Math.sin(t * (1.5 + 0.3 * hy(2)) + seed), sway = Math.sin(t * 0.5 + seed); void yaw;
+    const { yaw, C, X } = frame(o), up = o.up === undefined ? 0 : soft(o.up, o.up + (o.upFor ?? 0.7 + 0.12 * hy(1)), t), ln = clamp(val(o.lean, t, 0.15)), br = Math.sin(t * (1.5 + 0.3 * hy(2)) + seed), sway = Math.sin(t * 0.5 + seed); void yaw;
     const y0 = seat + (child ? 0.26 : 0.33), low = child && y0 - P.knee > 0.2, ank = low ? Math.max(0, y0 - (P.knee - P.ankle) * 0.93 - P.ankle) : 0, zK = P.hip - P.knee, ft = Object.fromEntries(SIDES.map((S) => [S, low ? { ball: [sdOf(S) * P.hw * 1.35, ank, zK * 0.98 + 0.22 * P.foot], planted: false, pitch: 16 } : { ball: [sdOf(S) * P.hw * 1.5, 0, 0.5 + 0.47 * P.foot], planted: true, yaw: sdOf(S) * 9 }]));
     const rise = Math.sin(Math.PI * up), root = [0.012 * sway, lerp(y0, P.hip - 0.03, up), lerp(0, 0.48, up) + 0.16 * rise], lean = 5 + 24 * ln;
     const st = standing(A, { t, yaw: o.yaw ?? 0, pos: C([0, 0, 0]), pose: { root, feet: ft, legPole: [0.25, 0.9, 0.6], pitch: lerp(lean * 0.45, 0, up) + 22 * rise, bend: lerp(lean * 0.6, 2, up) + 8 * rise, side: sway, breath: br, breathAmp: 0.022, head: headOf(o, t, { nod: lerp(-lean * 0.5, 0, up) - 14 * rise, tilt: 1.5 * sway, yaw: 0 }) }, face: acting(o, t, { expr: child ? "calm" : "still" }, seed) });
