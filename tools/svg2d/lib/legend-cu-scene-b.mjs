@@ -148,17 +148,17 @@ function coverlet(u, g) {   // her blanket over a small lump on the pillow; torn
 function shot19(t, x) {
   const K = KEYS[19](x), s = x.s;
   if (x.framing === "B") return yardtop19(t, x, t - x.f0);
-  const R = yard("TREES", { t, rain: 0.9 }), [, hy, k] = V.TREES.people.hunter19, hx = 250, a = lin(s, K.let, K.let + 0.8), ph = s < K.let ? tk(s, [[0.05, 0], [K.swing, 0.45], [K.let, 0.6]]) : 0.6 + 0.4 * lin(s, K.let, K.let + 0.5), sink = seg(s, K.let + 0.7, K.let + 1.3);
-  const m = PP.person("hunter", { x: hx, y: hy + 14 * sink, k, t, pose: "throwFar", phase: ph, thrown: "none", hat: false, wet: 1, drips: true, expr: "afraid", bow: 5 * sink, rim: E.rainL });
+  const R = yard("TREES", { t, rain: 0.9 }), [, hy, k] = V.TREES.people.hunter19, hx = 250, a = lin(s, K.let, K.let + 0.8), ph = s < K.let ? tk(s, [[0.05, 0], [K.swing, 0.45], [K.let, 0.6]]) : 0.6 + 0.4 * lin(s, K.let, K.let + 0.5), sink = seg(s, K.let + 0.62, K.let + 1.25), wait = seg(s, K.let + 1.05, K.let + 1.4);
+  const m = PP.person("hunter", { x: hx, y: hy + 44 * sink, k, t, pose: "throwFar", phase: ph, thrown: "none", hat: false, wet: 1, drips: true, expr: "afraid", bow: 11 * sink, roll: -11 * wait, headYaw: lerp(158, 172, wait), rim: E.rainL });   // his shoulders fall; he listens for the thud that does not come
   // the gun after it left his hand: a high arc into the black mouth, turning, smaller and smaller, at last only its ember lines like a spark; it never lands
   let fly = ""; if (a > 0 && a < 1) { const p0 = [hx + 1.24 * k, hy - 0.76 * k], p1 = [640, 330], p2 = [548, 742], q = (i) => (1 - a) ** 2 * p0[i] + 2 * a * (1 - a) * p1[i] + a * a * p2[i], len = 3.3 * k * (1 - a) ** 1.25 + 46; fly = `<g opacity="${r1(clamp((1 - a) * 5) * 10) / 10}">${CO.gun({ x: q(0), y: q(1), ang: 98 + 640 * a, len, glow: 0.55 + 0.45 * a }).svg}</g>` + (a > 0.6 ? line(P([[q(0) - 9, q(1) + 5], [q(0) + 9, q(1) - 5]], false), E.ember, 5 * seg(a, 0.6, 0.85)) : ""); }
   const near = a > 0 && a < 0.45;   // still in front of him, then over the fence and in
-  return push(1 + 0.05 * lin(s, 0, 1.4) + 0.3 * ease(lin(s, K.let + 0.3, x.f1 - x.t0 + 0.5)), [590, 780], R.back + R.ground + (near ? "" : fly) + shut19(s - K.let - 0.55, t) + contact(hx + 20, hy + 5.72 * k, 200, 0.4) + m.svg + (near ? fly : "") + R.front + R.light);
+  return push(1 + 0.05 * lin(s, 0, 1.4) + 0.3 * ease(lin(s, K.let + 0.3, x.f1 - x.t0 + 0.5)), [590, 780], R.back + R.ground + (near ? "" : fly) + edge19(s - K.let - 0.62, t) + contact(hx + 20, hy + 5.72 * k, 200, 0.4) + m.svg + (near ? fly : "") + R.front + R.light);
 }
-function shut19(a, t) {   // the leaves close over the way in, from both sides, and swing once
-  if (a <= 0) return ""; let dk = "", lt = ""; const e = go(a, 0, 0.7, 0.12);
-  for (let i = 0; i < 15; i++) { const g = i % 2 ? 1 : -1, y = 560 + 24 * i, l = 170 + 60 * hash(i), an = Math.PI / 2 - g * (Math.PI / 2 - 0.15) * (1 - 0.95 * e) + (hash(i + 3) - 0.5) * 0.5 + 0.03 * Math.sin(t * 1.3 + i), X = 540 + g * lerp(230, 40 + 90 * hash(i + 8), e), d = lf(X, y, an, l * clamp(a / 0.12), 38); if (i % 3) dk += d; else lt += d; }
-  return fill(dk, mix(M.leafD, M.dark, 0.25)) + line(dk, INK, 3, 0.8) + fill(lt, mix(M.leafD, M.leaf, 0.35)) + line(lt, INK, 3, 0.7);
+function edge19(a, t) {   // the plants at the edges of the way: they tremble once when the gun has gone in between them, and stand still again
+  let dk = "", lt = ""; const amp = a > 0 ? 0.34 * Math.exp(-a * 3.2) : 0;
+  for (let i = 0; i < 14; i++) { const g = i % 2 ? 1 : -1, j = i >> 1, X = 543 + g * (104 + 13 * hash(i)), Y = 838 + 6 * hash(i + 4), an = -Math.PI / 2 + g * (-0.5 + 0.22 * j) + amp * Math.sin(a * 17 + i * 1.7) + 0.02 * Math.sin(t * 2 + i), l = 92 + 52 * hash(i + 9), d = lf(X, Y, an, l, 11 + 3 * hash(i + 2)); if (j % 3) dk += d; else lt += d; }
+  return fill(dk, mix(M.leafD, M.dark, 0.2)) + line(dk, INK, 2, 0.8) + fill(lt, mix(M.leafD, M.leaf, 0.4)) + line(lt, INK, 2, 0.7);
 }
 function yardtop19(t, x, q) {
   const sm = lin(q, 0.05, 2.25), R = yard("YARDTOP", { t, rain: 0.8, smooth: sm, its: false }), c = R.cam;
@@ -235,7 +235,7 @@ export function hits(shot, x) {
   const K = KEYS[shot]?.(x); if (!K) return []; const h = (t, name) => ({ t: x.t0 + t, name }), H = { 6: () => [h(K.out, "door"), ...[0, 1, 2, 3, 4, 5].map((i) => h(K.out + 0.2 + i * 0.19, "bare foot")), h(K.out + 0.25, "hens"), h(K.jump, "jump"), h(K.caught, "caught"), h(K.B - x.t0, "warm music stops")],
     8: () => [h(0.05, "footfall"), h(1.2, "footfall"), h(2.4, "footfall"), h(0.7, "gun open"), h(2.75, "gun shut"), h(K.stop, "hands on fence"), h(K.me, "leaves smoke")],
     17: () => [h(0.12, "footfall"), h(0.44, "footfall"), h(0.76, "footfall stop"), ...[4.4, 5.4, 6.4, 7.4, 8.4, 9.4].map((d) => h(K.house - 0.32 + (13.2 - d) * 0.105 - 0.42, "hiss")).reverse()],
-    18: () => [h(K.pull, "blanket"), h(K.sit, "sits up"), h(K.hold + 0.4, "hug"), h(K.hold + 0.5, "laugh")], 19: () => [h(K.let, "throw"), h(K.let + 0.6, "leaves close, no thud"), ...[0, 1, 2, 3].map((i) => h(K.smooth + 0.4 + i * 0.4, "hiss"))],
+    18: () => [h(K.pull, "blanket"), h(K.sit, "sits up"), h(K.hold + 0.4, "hug"), h(K.hold + 0.5, "laugh")], 19: () => [h(K.let, "throw"), h(K.let + 0.6, "plants tremble, no thud"), ...[0, 1, 2, 3].map((i) => h(K.smooth + 0.4 + i * 0.4, "hiss"))],
     20: () => [h(K.come, "candle bends")], 21: () => [h(0.4, "feet on boards"), h(0.5, "rain stops"), h(K.light, "door"), h(K.go2, "bare foot"), h(K.go2 + 0.3, "bare foot"), h(x.f1 === undefined ? 3.55 : 3.55, "big hand down"), h(4.32, "hand in hand")],
     22: () => [h(K.up, "starts up"), h(K.turn, "looks to the door")], 23: () => [h(K.stand - 0.1, "step"), h(K.long, "embers")], 24: () => [h(K.leaves, "leaves"), h(K.foot + 0.24, "foot in mud")] };
   return H[shot]();
