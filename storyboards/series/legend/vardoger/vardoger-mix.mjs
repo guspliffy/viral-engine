@@ -221,6 +221,7 @@ const KN = SC.knocks34;
 KN.forEach((t, i) => one("wl-knock", t, -8 + (i % 3) - (i < 3 ? 3 : 0), 0.6, { take: i % 8, pre: rate(0.82 + 0.03 * (i % 4)) + "lowpass=f=3000,", fo: 0.15 }));
 one("lt-legs", S(34, 0.3), -13, 3.0, { fo: 1.2 }); one("hut-groan", S(34, 1.9), -16, 2.6, { take: 0, fo: 0.8 }); one("bus-creak", S(34, 2.7), -15, 1.6, { take: 1, fo: 0.6, pre: rate(0.9) });
 [[2.9, 1], [3.15, 2], [3.4, 3]].forEach(([s, k]) => one("s2-neck", S(34, s), -17, 0.5, { take: k }));
+boots1(S(34, 2.4), -3, DRY); one("thump-wood", S(34, 2.4), -7, 0.35, { take: 0, pre: "lowpass=f=420," });   // the boot plants itself
 three("key", EV.lockLast[0], -1, DRY); one("iron-slam", EV.lockLast[0], -5, 0.5, { take: 3, fo: 0.2 }); one("thump-wood", EV.lockLast[0], -6, 0.3, { take: 0, pre: "lowpass=f=500," });
 
 // ---- mix, master

@@ -21,7 +21,7 @@ B = round((W("L06", "see") - S(7)) / 8, 4)
 # shot 33 / 34 body clock (CAST/vd-thing.mjs STAGE, linear u over the shot): the boots leave the floor, the elbows bend
 U33 = lambda u: S(33) + u / 0.52 * (SH[33]["t1"] - SH[33]["t0"])
 LIFT, ELBOW = U33(0.07), U33(0.18)
-KNOCKS34 = [S(34) + (u - 0.31) / 0.69 * (EV["lockLast"][0] - S(34)) for u in [0.5925 + 0.011 * i for i in range(16)]]   # at.knocks of VT.thing REVEAL, u .5925-.7575
+KNOCKS34 = [S(34) + 1.33 + (u - 0.52) / 0.25 * 1.583 for u in [0.5925 + 0.011 * i for i in range(16)]]   # STATE[34] of legend-vd-scene-b.mjs: u .52 at 1.33 s, .77 at 2.913 s
 
 hc.INST.update({
     "fid": ("Strings/Solo Violin/Arco Vib", r"_([A-G]#?\d)_(p|f)\.wav", "p", "f", 0),                      # solo violin, names are real pitch
