@@ -1,5 +1,5 @@
 // Self-test for tools/svg2d/armcheck.mjs: synthetic arms with known faults.  node tools/svg2d/armcheck-selftest.mjs
-import { judge, popJudge, frontal } from "./armcheck.mjs";
+import { judge, popJudge, frontal, popPartner } from "./armcheck.mjs";
 const base = { k: 1, headH: 100, headW: 80, midX: 0, side: false, holding: false, shoulder: [40, 0], elbow: [50, 140], wrist: [60, 280], sleeveW: 50 };
 const kinds = (a) => judge({ ...base, ...a }).map((f) => f.kind).join(" ");
 const cases = [
@@ -15,6 +15,8 @@ const cases = [
   [{ cuff: [60, 280], glove: [60, 300] }, "CUFF_GAP"],                                            // the glove starts 20 px past the cuff
   [{ cuff: [60, 280], glove: [60, 270] }, ""],                                                    // the glove overlaps the cuff
   [{ fore: 0.5, elbow: [50, 70], wrist: [55, 140] }, ""],                                         // pointing at the camera: no length judged
+  [{ elbow: [50, 80], real: [1.0, 1.05] }, ""],                                                    // a 3-D skeleton: the upper arm only looks short
+  [{ real: [1.0, 1.6] }, "ARM_RATIO"],                                                             // a 3-D skeleton with a wrong forearm
   [{ edge: true, elbow: null }, ""],                                                              // shoulder off frame
 ];
 let bad = 0;
@@ -26,5 +28,8 @@ if (popJudge({ elbow: [0, 0], wrist: [0, 0], k: 0.5 }, { elbow: [100, 0], wrist:
 const pair = (dx) => frontal([{ ...base, owner: "ma.L", side: true, midX: undefined, shoulder: [dx, 0], elbow: [-40, 140], wrist: [-60, 270] }, { ...base, owner: "ma.R", side: true, midX: undefined, shoulder: [-dx, 0], elbow: [-dx - 10, 140], wrist: [-dx - 20, 280] }]).map((a) => judge(a).map((f) => f.kind).join(" ")).join("|");
 if (pair(40) !== "CROSS|") { bad++; console.error(`FAIL: frontal pair got "${pair(40)}"`); }
 if (pair(12) !== "|") { bad++; console.error(`FAIL: profile pair got "${pair(12)}"`); }
+// a pop pair never reaches over the shot's end or over a cut inside the shot (CUTS)
+const near = (a, b) => (a === null || b === null ? a === b : Math.abs(a - b) < 1e-9), sh = { at: 0, end: 2 }, d = 1 / 12;
+for (const [t, cuts, want] of [[0.5, [], 0.5 + d], [1.95, [], 1.95 - d], [1, [1.05], 1 - d], [1.05, [1.05], 1.05 + d], [1.95, [1.9], null], [1, undefined, 1 + d]]) { const got = popPartner(t, sh, cuts); if (!near(got, want)) { bad++; console.error(`FAIL: popPartner(${t}, cuts ${cuts}) got ${got}, want ${want}`); } }
 console.log(bad ? `armcheck selftest: ${bad} FAIL` : "armcheck selftest ok");
 process.exit(bad ? 1 : 0);

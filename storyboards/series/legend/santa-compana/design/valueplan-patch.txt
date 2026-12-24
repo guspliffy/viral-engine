@@ -1,0 +1,30 @@
+import re,subprocess
+B="/tmp/sc-c1/repo/tools/svg2d/lib/folklore/cast/"
+subprocess.run("cd /tmp/sc-c1/repo && git checkout -q -- tools/svg2d/lib",shell=True,check=True)
+def rep(f,a,b,n=1):
+    p=B+f if "/" not in f else "/tmp/sc-c1/repo/tools/svg2d/lib/"+f[2:]; s=open(p).read(); assert s.count(a)>=1,(f,a[:60]); s=s.replace(a,b,n); open(p,"w").write(s)
+# ---- 1 value plan
+rep("shroud-cloth.mjs","own = new Float32Array(N), ks","own = new Float32Array(N), fm = new Float32Array(N), hlo = new Float32Array(N), ks")
+rep("shroud-cloth.mjs","wet, own, ks, deco, box","wet, own, fm, hlo, ks, deco, box")
+rep("shroud-cloth.mjs","const { nx, ny, c, z, s, pit, wet, ks, x0, y0 } = C","const { nx, ny, c, z, s, pit, wet, fm, hlo, ks, x0, y0 } = C")
+rep("shroud-cloth.mjs","let L = (0.13 + 0.8 * Math.max(0, df) - 0.5 * Math.max(0, ao) - 0.12 * Math.min(0, ao) + (0.05 * ns + 0.025 * nf) * grit + 0.16 * wet[o]) * D;",
+"""const L0 = 0.13 + 0.8 * Math.max(0, df) - 0.5 * Math.max(0, ao) - 0.12 * Math.min(0, ao) + (0.05 * ns + 0.025 * nf) * grit + 0.16 * wet[o], fa = fm[o];
+    // THE VALUE PLAN: a face is the light thing, the cloth between is calm and one step darker, a dark fold lies behind every face on the side away from the light
+    let L = lerp((0.41 + 0.62 * (L0 - 0.42) - 0.4 * hlo[o]) * D, (0.2 + 0.86 * L0) * Math.max(D, 0.94), fa);""")
+rep("shroud-cloth.mjs","* Math.min(1.1, D) * shine;","* Math.min(1.1, D) * shine * (0.3 + 0.7 * fa);")
+rep("shroud-cloth.mjs","side[o] = s[o] < 3 ? 0 : (sd - 0.62) * clamp(0.55 - ao) * rr * (0.6 + 0.8 * vn(x / 40, y / 70, seed + 9));","side[o] = s[o] < 3 ? 0 : (sd - 0.62) * clamp(0.55 - ao) * rr * (0.6 + 0.8 * vn(x / 40, y / 70, seed + 9)) * (1 - 0.75 * fa) * clamp(1 - s[o] / 46);")
+rep("shroud-face.mjs","    const zf = z0 + v * k;","""    const zf = z0 + v * k;
+    if (zf > C.z[o] - 0.05 * k) { if (md === 0) { C.fm[o] = Math.max(C.fm[o] * 0.5, press); C.hlo[o] = 0; } else if (md < 0.3) { const e = press * (0.28 + 0.72 * Math.max(0, (ux * 0.45 + uy * 0.6) / (0.75 * Math.hypot(ux, uy) + 0.01))) * (1 - sm(0.03, 0.26, md)); C.hlo[o] = Math.max(C.hlo[o], e); C.fm[o] *= 1 - Math.min(1, 1.6 * e); } }""")
+# ---- 2 dents and mouth as drawn shapes
+rep("shroud-face.mjs","function marks(C, h, P) { if (h.k < 85) return tiny(C, h);","""// what the eye looks for first: two sad dents (never round, never black) and one torn-open mouth, drawn as clean shapes on every face up to k 700
+function dents(C, h) { const k = h.k, ux = h.unwarp ?? ((x) => x), A = (x, y) => { const p = on(C, h, x, y), q = scr(h, h.toV(x, y, 0.17)); return p && Math.hypot(p[0] - ux(q[0]), p[1] - q[1]) < 0.12 * k ? [p[0], p[1], p[2]] : [ux(q[0]), q[1], false]; }; let a = "", b = "", m = "";
+  for (const s of [-1, 1]) { const c = A(s * h.eyx + h.el * 1.4, h.eyy + 0.01); if (!c[2] || (s * Math.sin(h.yaw) < -0.8)) continue; const j = (i) => 1 + 0.22 * (h.hash(i + 400 + s) - 0.5), Q = (L) => L.map(([x, y], i) => A(s * (h.eyx + x * j(i)) + h.el * 1.4, h.eyy + h.ely + y * j(i + 9)).slice(0, 2));
+    a += SC.smoothPath(Q([[-0.072, -0.012], [-0.045, -0.046], [0.012, -0.052], [0.064, -0.026], [0.088, 0.022], [0.066, 0.058], [0.018, 0.06], [-0.036, 0.042]]), true); b += SC.smoothPath(Q([[-0.066, -0.012], [-0.04, -0.042], [0.014, -0.047], [0.06, -0.022], [0.08, 0.018], [0.046, 0.0], [0.006, -0.012], [-0.034, -0.004]]), true); }
+  if (k < 330 && Math.abs(h.yaw) < 1.15) { const w = h.mw * 1.08, t = h.mh * 1.12, c = A(0, h.my - t * 1.15); if (c[2]) m = SC.smoothPath(Array.from({ length: 14 }, (_, i) => { const g = (i / 14) * 6.283, q = 1 + 0.2 * (h.hash(i + 430) - 0.5), p = scr(h, h.toV(Math.cos(g) * w * q * (1 - 0.18 * Math.sin(g)), h.my + Math.sin(g) * t * q, 0.19)); return [ux(p[0]), p[1]]; }), true); }
+  return `<path d="${a}" fill="${M.shroudD}" opacity=".92"/><path d="${b}" fill="${M.shroudDD}"/>` + (m ? `<path d="${m}" fill="${M.pit}" stroke="${M.shroudDD}" stroke-width="${R1(k * 0.02)}"/>` : ""); }
+function marks(C, h, P) { if (h.k < 60) return tiny(C, h);""")
+rep("shroud-face.mjs","const quiet = (h) => h.press < 0.45 || h.k < 85;","const quiet = (h) => h.press < 0.45 || h.k < 60;")
+rep("shroud-face.mjs","let ink = \"\", soft = \"\", wet = \"\", g = \"\";\n","let ink = \"\", soft = \"\", wet = \"\", g = dents(C, h);\n")
+# seams on small faces: one in three
+rep("shroud-face.mjs","if (s1.length > 6) g += stitches","if (s1.length > 6 && (big || h.hash(94) < 0.35)) g += stitches")
+rep("shroud-face.mjs","if (h.hash(92) < 0.5) {","if (h.hash(92) < (big ? 0.5 : 0.15)) {")

@@ -72,7 +72,7 @@ export function makeFour(kind, o = {}) {
 // ================================================================ DRAW. s = { pose, feet: [{ p: [x, z], lift, u }] FL FR HL HR, root }, at = { x, y, k, yaw, tilt, light: { from: -1 | 1, col, a }, flat: "#hex" }
 export function drawFour(A, s, at) {
   const p = s.pose, B = A.B, L = A.legs, q = A.q, C = A.coat, V = camera({ ...at, k: (at.k ?? 6) * A.size }, { ...s.root, x: s.root.x / A.size, z: s.root.z / A.size }), k = V.k, w = inkOf(k, A.kind === "cat" ? 1.5 : 1), lx = at.light?.from ?? -1;
-  const F = shades(C.fur), W = shades(C.white), back = V.c < -0.25, facing = V.c > 0.45, sideOn = Math.abs(V.s);
+  const PT = C.paint, F = C.tones?.fur ?? shades(C.fur), W = C.tones?.white ?? shades(C.white), back = V.c < -0.25, facing = V.c > 0.45, sideOn = Math.abs(V.s);
   // ---- trunk
   const ax = [p.ch[0] - p.hip[0], p.ch[1] - p.hip[1]], al = Math.hypot(...ax), sa = Math.atan2(ax[1], ax[0]), ca = Math.cos(sa), sn = Math.sin(sa), T = (u, v) => [p.hip[0] + ax[0] * u - sn * v, p.hip[1] + ax[1] * u + ca * v];
   const br = 1 + 0.022 * (s.breath ?? 0), ruff = 1 + 0.1 * p.fluff, arch = (u) => p.arch * Math.sin(Math.PI * clamp(u));
@@ -111,7 +111,7 @@ export function drawFour(A, s, at) {
   const bodyP = outline(V, body), neckP = outline(V, neck), nearL = legs.filter((l) => l.near).sort((a, b) => a.d - b.d), farL = legs.filter((l) => !l.near).sort((a, b) => a.d - b.d);
   const shag = C.shag ?? 0, dk = (c) => mix(c, EVE, 0.3), off = (x, y, r) => ({ off: { x: x * lx, y, r } });
   const tuftsAt = (nodes, list, sc) => list.map(([v, ang, len, dx, dy], i) => { const j = clamp(v) * (nodes.length - 1), a = Math.floor(j), nd2 = nodes[a].map((e, m) => lerp(e, (nodes[a + 1] ?? nodes[a])[m], j - a)), c = V.P(nd2), [ea, eb] = V.ell(nd2[3], nd2[4] ?? nd2[3]), sgn = V.s >= 0 ? 1 : -1; return tuft([c[0] + dx * ea * sgn, c[1] + dy * eb], sgn > 0 ? ang : 180 - ang, len * sc * k * (0.8 + 0.4 * hash(i, A.seed)), 1.5 * k * sc, sgn * 0.25); });
-  const flatCol = at.flat;
+  const flatCol = at.flat, ctx = () => ({ V, T, arch, body, neck, k, w, lx, p, F, W, C, nb, H, G, HV, sideOn, back, seed: A.seed });   // what a coat's own painter gets (coat.paint, see the note at the end of this file)
   let o = "";
   const legSvg = (l, far) => { // paw first so the leg runs into it
     const c = far ? dk(F.c) : F.c, d = curve(l.poly, 0.55), pd = curve(l.paw, 0.6), ds = [d, pd]; let g = skin(ds, c, w), m = "";
@@ -119,6 +119,7 @@ export function drawFour(A, s, at) {
     m += fill(curve(outline(V, l.nodes, { m: 3, ...off(-0.62, 0.1, 0.72) }), 0.5), far ? dk(F.s) : F.s, 0.85);
     if (C.socks > 0) { const N = l.nodes, cut = 1 - C.socks * (l.f ? 0.42 : 0.4), sock = [...N.slice(Math.round(cut * (N.length - 1)))], cc = far ? dk(W.c) : W.c; if (sock.length < 2) sock.unshift(N.at(-2)); const big = sock.map((v) => [v[0], v[1], v[2], v[3] * 1.25, v[4] * 1.25]); m += fill(curve(outline(V, big), 0.4), cc) + fill(pd, cc) + fill(curve(outline(V, l.pw, off(-0.5, 0.4, 0.75)), 0.5), far ? dk(W.s) : W.s, 0.6); }
     if (C.stripes && !far) for (const v of l.f ? [0.42, 0.56, 0.7] : [0.42, 0.55, 0.68]) { const j = v * (l.nodes.length - 1), a = Math.floor(j), nd2 = l.nodes[a].map((e, x) => lerp(e, l.nodes[a + 1][x], j - a)), c0 = V.P(nd2), ea = V.ell(nd2[3])[0]; m += stroke([[c0[0] - ea * 1.1, c0[1] - 0.2 * k], [c0[0], c0[1] + 0.5 * k], [c0[0] + ea * 0.7, c0[1] + 0.1 * k]], C.stripes, 0.75 * k, 0.9); }
+    if (PT?.leg) m += PT.leg({ ...ctx(), l, far, top: false });
     g += clipTo(ds, m);
     // toes: two short lines on the paw, turned with it
     const t0 = V.P(l.toe), f2 = V.s, r = B.paw[1] * k; for (const z of [-0.42, 0.42]) { const x = t0[0] + (z * 1.05 * Math.abs(V.c) + (Math.abs(f2) > 0.3 ? Math.sign(f2) * (0.28 + z * 0.55) * Math.abs(f2) : 0)) * r; g += stroke([[x, t0[1] + 0.05 * r], [x + Math.sign(f2) * 0.1 * r * Math.abs(f2), t0[1] + 0.72 * r]], INK, w * 0.55, 0.8, false); }
@@ -129,6 +130,7 @@ export function drawFour(A, s, at) {
     const ds = [...hair, d]; if (flatCol) return skin(ds, flatCol, 0); let m = fill(curve(outline(V, tn, { m: 3, off: { x: 0.1, y: 0.55, r: 0.75 } }), 0.4), F.s, 0.85);
     if (C.tip) m += fill(curve(outline(V, tn.slice(-3).map((v) => [v[0], v[1], v[2], v[3] * 1.35])), 0.4), W.c);
     if (C.stripes) for (let i = 1; i < tn.length; i++) { const a = V.P(tn[i - 1]), b = V.P(tn[i]), l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, r = tn[i][3] * k * 1.3; m += stroke([[b[0] - (b[1] - a[1]) / l * r, b[1] + (b[0] - a[0]) / l * r], [b[0] + (b[1] - a[1]) / l * r, b[1] - (b[0] - a[0]) / l * r]], C.stripes, 0.95 * k, 0.9, false); }
+    if (PT?.tail) m += PT.tail({ ...ctx(), tn });
     return skin(ds, F.c, w) + clipTo(ds, m); };
   const headSvg = () => headOf(A, V, HV, G, turnV, gn, p, s, { k, w, F, W, C, lx, flat: flatCol, hs, headBack, neckP, nb: [nb[0], nb[1], 0] });
   const trunk = () => {
@@ -141,29 +143,32 @@ export function drawFour(A, s, at) {
     let m = fill(curve(outline(V, body, off(0.12, 0.62, 0.72)), 0.5), F.s, 0.85) + fill(curve(outline(V, body, off(0.2, -0.66, 0.5)), 0.5), F.l, 0.5);
     if (C.patch) m += fill(curve(outline(V, B.body.slice(1, 4).map(([u, v, r]) => [...T(u + 0.06, v + arch(u) + r * 0.62), 0, r * 0.72, r * 1.05])), 0.5), C.patch) + fill(curve(outline(V, B.body.slice(1, 4).map(([u, v, r]) => [...T(u + 0.06, v + arch(u) + r * 1.02), 0, r * 0.45, r * 0.7])), 0.5), mix(C.patch, "#fff1d8", 0.16), 0.7);
     if (C.patches) [[0.12, 0.35, 0.8, 0], [0.72, 0.3, 0.75, 1], [0.42, 0.7, 0.55, 1], [1, 0.5, 0.5, 0]].forEach(([u, h, r, c], i) => { for (const z of [1, -1]) { if ((i + (z > 0 ? 0 : 1)) % 2 && i < 2) continue; const j = B.body[Math.min(B.body.length - 1, Math.round(u * 4) + 1)], ctr = T(u, j[1] + arch(u) + j[2] * h * 0.7), N2 = V.N([0, h * 0.5, z * 0.9]); if (N2[2] < 0.05) continue; const c1 = V.P([...ctr, z * j[3] * 0.75]), a = j[2] * r * k; m += fill(curve(Array.from({ length: 9 }, (_, e) => { const an = e / 9 * 6.283, rr2 = a * (0.8 + 0.36 * hash(e, i * 5 + A.seed)); return [c1[0] + Math.cos(an) * rr2 * lerp(0.35, 1, Math.abs(V.s)), c1[1] + Math.sin(an) * rr2 * 0.9]; }), 0.6), C.patches[c % C.patches.length]); } });
+    if (PT?.trunk) m += PT.trunk(ctx());
     if (C.bib) { m += fill(curve(outline(V, [[...T(0.3, -B.body[2][2] * 0.85), 0, B.body[2][2] * 0.42 * C.bib], [...T(0.7, -B.body[3][2] * 1.02), 0, B.body[3][2] * 0.5 * C.bib], [...T(1.02, -B.body[4][2] * 0.8), 0, B.body[4][2] * 0.62 * C.bib]].map((v) => [...v, v[3] * 1.5])), 0.5), W.s, 0.9); }
     if (C.stripes) m += bands(V, B.body, T, arch, C.stripes, k, A.seed);
     g += fill(curve(bodyP, 0.5), F.c) + chest.map((d) => fill(d, C.bib ? W.c : F.c)).join("") + hairy.map((d) => fill(d, d === hairy[0] || p.fluff ? F.c : F.s)).join("") + (headFirst ? "" : fill(curve(neckP, 0.5), F.c));
     g += clipTo(parts, m);
     for (const l of nearL) { const top = l.nodes.slice(0, l.f ? 4 : 4), hid = curve(outline(V, top, { m: 4 }), 0.55); let lm = ""; lm += fill(curve(outline(V, l.nodes, { m: 3, ...off(-0.62, 0.1, 0.72) }), 0.5), F.s, 0.85); if (C.stripes) for (const v of l.f ? [0.42] : [0.2, 0.36]) { const j = v * (l.nodes.length - 1), a = Math.floor(j), nd2 = l.nodes[a].map((e, x) => lerp(e, l.nodes[a + 1][x], j - a)), c0 = V.P(nd2), ea = V.ell(nd2[3])[0]; lm += stroke([[c0[0] - ea * 0.85, c0[1] - 0.5 * k], [c0[0], c0[1] + 0.3 * k], [c0[0] + ea * 0.55, c0[1] - 0.1 * k]], C.stripes, 0.85 * k, 0.9); }
+      if (PT?.trunk) lm += PT.trunk(ctx()); if (PT?.leg) lm += PT.leg({ ...ctx(), l, far: false, top: true });
       const seen = l.f ? 0.5 : 0.62; g += fill(hid, F.c) + clipTo([hid], lm);
       // the haunch and shoulder contour: an open line that starts inside the body
       if (sideOn > 0.35) { const N = l.poly.length, m2 = 3, cnt = (l.nodes.length - 1) * m2 + 1, sd = l.f ? (V.s > 0 ? 0 : 1) : (V.s > 0 ? 1 : 0); const env2 = edge(V, l.nodes.slice(0, l.f ? 4 : 4), sd); const a = Math.floor(env2.length * (l.f ? 0.34 : 0.1)); let ln = env2.slice(a, Math.ceil(env2.length * (l.f ? 0.86 : 0.9))); for (let e = 0; e < 4; e++) ln = ln.map((v, j) => (j && j < ln.length - 1 ? [(ln[j - 1][0] + 2 * v[0] + ln[j + 1][0]) / 4, (ln[j - 1][1] + 2 * v[1] + ln[j + 1][1]) / 4] : v)); const lowF = l.f ? clamp(1 - Math.max(p.flatF, (A.poses.stand.ch[1] - p.ch[1]) / A.poses.stand.ch[1] * 2.2)) : 1; if (lowF > 0.05) g += stroke(ln, INK, w * 0.75, 0.62 * lowF); } }
     // the neck and chest: collar of white, tufts
     if (C.bib) { const low = clamp((38 - p.neckA) / 34), un = lerp(0.66, 1.02, low), sa2 = Math.sin(p.neckA * D2R), ca2 = Math.cos(p.neckA * D2R); // head down: the white keeps to the throat and the underside
       const bibN = [[...G([-1, -5.4, 0]), B.neckR[2] * lerp(0.72, 0.55, low) * C.bib], [...add(add(nb, [(H[0] - nb[0]) * 0.5 * low, (H[1] - nb[1]) * 0.5 * low]), [B.neckR[0] * un * sa2, -B.neckR[0] * lerp(0.5, 1.02, low) * ca2]), 0, B.neckR[0] * lerp(0.62, 0.46, low) * C.bib], [...T(lerp(1.08, 1.16, low), -B.body[4][2] * lerp(0.5, 0.74, low)), 0, B.body[4][2] * lerp(0.52, 0.4, low) * C.bib]].map((v) => [...v, v[3] * 1.05]), two = [bibN.slice(0, 2), bibN.slice(1)], inside = clipTo(parts, two.map((b) => fill(curve(outline(V, b), 0.5), W.c)).join("") + clipTo(two.map((b) => curve(outline(V, b, off(-0.3, 0.4, 0.7)), 0.5)), `<rect x="-9999" y="-9999" width="29999" height="29999" fill="${W.s}" opacity="0.55"/>`)); if (V.c > -0.5) g += inside; }
+    if (PT?.neck && !headFirst) g += clipTo([curve(neckP, 0.5), curve(bodyP, 0.5)], PT.neck(ctx())); if (PT?.over) g += PT.over(ctx(), all);
     if (at.light?.col) g += clipTo(all, stroke(edge(V, body, V.s > 0 ? 0 : 1), at.light.col, w * 2.6, at.light.a ?? 0.8));
     return g;
   };
-  const collar = () => { if (!C.collar) return ""; const c = V.P([lerp(nb[0], H[0], 0.55), lerp(nb[1], H[1], 0.55), H[2] * 0.5]), h0 = V.P(H), b0 = V.P([nb[0], nb[1], 0]), an = Math.atan2(h0[1] - b0[1], h0[0] - b0[0]) / D2R + 90, r = B.neckR[1] * k * 0.98; return `<g transform="translate(${n(c[0])} ${n(c[1])}) rotate(${n(an)})">${stroke([[-r, -r * 0.1], [0, r * 0.22], [r, -r * 0.1]], INK, 0.32 * r + w)}${stroke([[-r, -r * 0.1], [0, r * 0.22], [r, -r * 0.1]], C.collar, 0.32 * r - w * 0.4)}</g>`; };
+  const collar = () => { if (PT?.collar) return PT.collar(ctx()); if (!C.collar) return ""; const c = V.P([lerp(nb[0], H[0], 0.55), lerp(nb[1], H[1], 0.55), H[2] * 0.5]), h0 = V.P(H), b0 = V.P([nb[0], nb[1], 0]), an = Math.atan2(h0[1] - b0[1], h0[0] - b0[0]) / D2R + 90, r = B.neckR[1] * k * 0.98; return `<g transform="translate(${n(c[0])} ${n(c[1])}) rotate(${n(an)})">${stroke([[-r, -r * 0.1], [0, r * 0.22], [r, -r * 0.1]], INK, 0.32 * r + w)}${stroke([[-r, -r * 0.1], [0, r * 0.22], [r, -r * 0.1]], C.collar, 0.32 * r - w * 0.4)}</g>`; };
   o += farL.map((l) => legSvg(l, true)).join("");
   if (!back) o += tailSvg();
-  if (headFirst) o += (flatCol ? skin([curve(neckP, 0.5)], flatCol, 0) : skin([curve(neckP, 0.5)], F.c, w) + clipTo([curve(neckP, 0.5)], fill(curve(outline(V, neck, off(-0.5, 0.2, 0.7)), 0.5), F.s, 0.8))) + headSvg();
-  o += trunk();
+  if (headFirst) o += (flatCol ? skin([curve(neckP, 0.5)], flatCol, 0) : skin([curve(neckP, 0.5)], F.c, w) + clipTo([curve(neckP, 0.5)], fill(curve(outline(V, neck, off(-0.5, 0.2, 0.7)), 0.5), F.s, 0.8) + (PT?.neck ? PT.neck(ctx()) : ""))) + (PT?.collar && !flatCol ? collar() : "") + headSvg();
+  o += trunk(); const cutAt = headFirst ? 0 : o.length;
   if (!headFirst) o += collar() + headSvg();
   if (back) o += tailSvg();
   if (wrapT && bendAt < tn.length - 2) { const j = Math.max(1, bendAt); o += tailSvg(tn.slice(j)); if (!flatCol) o += clipTo([curve(outline(V, tn.slice(j - 1), { m: 3 }), 0.5)], fill(curve(outline(V, tn.slice(j - 1, j + 2).map((v, i) => [v[0], v[1], v[2], v[3] * 0.86])), 0.5), F.c)); }
-  return { svg: o, at: headPoints(V, G, p, nb), V };
+  return { svg: o, at: headPoints(V, G, p, nb), V, G, T, nb, H, p, body: o.slice(0, cutAt), front: o.slice(cutAt) };   // body / front: the drawing cut between trunk and head, for arms round the neck (front is all of it when the head is behind the body)
 }
 const headPoints = (V, G, p, nb) => { const q = (v) => V.P(G(v)).slice(0, 2); return { head: q([0, 0, 0]), nose: q([16, -1, 0]), mouth: q([13, -4, 0]), top: q([0, 7, 0]), neck: V.P([nb[0], nb[1], 0]).slice(0, 2) }; };
 // one long side of a chain's outline (0 = left of its direction on screen, 1 = right), as an open line
@@ -193,7 +198,7 @@ function headOf(A, V, HV, G, turnV, gn, p, s, X) {
     o += skin([jawD, hullD], [W.s, "#3a1524"], w * 0.95); o += fill(hullD, "#3a1524");
     const tg = gn([[h.hinge[0] + 3.4, h.hinge[1] - 0.4, 0], [h.jaw.at(-1)[0] * 0.86 + (p.pant ?? 0) * 1.4, h.jaw.at(-1)[1] + (cat ? 0.7 : 1.5) - (p.pant ?? 0) * 0.6, 0]].map(jr).map((v) => [...v, cat ? 0.55 : 1, cat ? 0.9 : 1.7])); o += fill(curve(outline(W2, tg), 0.5), "#c9566a") ;
     o += fill(jawD, C.muzzle ? shades(C.muzzle).s : W.s) + clipTo([jawD], fill(curve(outline(W2, jawN, { off: { x: 0, y: 0.5, r: 0.7 } }), 0.5), mix(C.muzzle ?? C.white, EVE, 0.45), 0.6));
-    if (p.snarl > 0.05 || jaw > 0.5) o += teeth(V, G, Nn, h, jr, cat, w, 1) + ((p.snarl ?? 0) > 0.15 ? "" : teeth(V, G, Nn, h, jr, cat, w, 0));
+    if (C.paint?.face) o += ""; else if (p.snarl > 0.05 || jaw > 0.5) o += teeth(V, G, Nn, h, jr, cat, w, 1) + ((p.snarl ?? 0) > 0.15 ? "" : teeth(V, G, Nn, h, jr, cat, w, 0));
   } else o += skin([jawD], C.muzzle ? shades(C.muzzle).s : F.s, w);
   if (C.beard && !headBack) { const bl = curve(outline(W2, gn([[7, -4.4, 0, 2.6, 3], [12.6, -4.2, 0, 2.6, 2.6]].map(jr))), 0.5), td = [[5.6, -4.6, 1.6], [8, -5.2, 2], [10.4, -5.6, -1.4], [12.4, -5.6, 1], [14, -5, -0.4]].map((v, i) => tuft(f1(jr(v)), 90 + (HV.s > 0 ? 16 : -16) * Math.abs(HV.s) - v[2] * 7 * HV.c, (3.4 + 1.4 * hash(i, 4)) * k * hs, 1.7 * k * hs, 0.12)), bc = C.muzzle ?? W.c; o += skin([bl, ...td], mix(bc, EVE, 0.12), w); }
   // the skull: ink everywhere except where the neck runs into it
@@ -209,6 +214,7 @@ function headOf(A, V, HV, G, turnV, gn, p, s, X) {
     if (C.blaze) m += fill(curve(outline(W2, gn([[10, 0.6, 0, 1.9, 2], [6, 3, 0, 1.6, 1.35], [2.6, 6, 0, 1.4, 0.9]])), 0.5), W.c);
     if (C.brow) for (const z of [1, -1]) { const b = [h.brow[0] + 0.5, h.brow[1] + 0.3, z * h.brow[2]], N = Nn([0.6, 0.5, z * 0.6]); if (N[2] > 0) { const c = f1(b); m += `<ellipse cx="${n(c[0])}" cy="${n(c[1])}" rx="${n(1.25 * k * hs * (0.5 + 0.5 * N[2]))}" ry="${n(0.95 * k * hs)}" fill="${W.c}"/>`; } }
   }
+  if (C.paint?.head) m += C.paint.head({ A, V, D, W2: { ...W2, s: HV.s, c: HV.c }, G, gn, Nn, outline, k, w, lx, hs, F, W, C, headBack, p, s, X });
   o += clipTo([D], m);
   if (cat ? headBack : false) o += farE.svg + nearE.svg; else if (cat) o += split ? nearE.svg : "";
   if (!headBack) o += faceOf(A, V, G, Nn, p, s, X, h, jaw);
@@ -230,6 +236,7 @@ function teeth(V, G, Nn, h, jr, cat, w, which) {
   if (which === 0) return L.slice(0, 2).map(([x, y, z, l]) => t([x - 0.4, y - (cat ? 1 : 1.3), z * 0.9, l * 1.1], -1)).join(""); return which < 0 ? L.map((b) => t(b, -1)).join("") : M.map((b) => t(b, 1)).join("");
 }
 function faceOf(A, V, G, Nn, p, s, X, h, jaw) {
+  if (X.C.paint?.face) return X.C.paint.face({ A, V, G, Nn, p, s, X, h, jaw, k: X.k, w: X.w, hs: X.hs, C: X.C });
   const { k, w, C, hs, F } = X, cat = A.kind === "cat", K = k * hs, f1 = (v) => V.P(G(v)); let o = "";
   const nz = Nn([1, 0, 0]), up = Nn([0, 1, 0]), roll = Math.atan2(up[0], -up[1]) / D2R;
   // lips
@@ -253,6 +260,7 @@ function faceOf(A, V, G, Nn, p, s, X, h, jaw) {
   return o;
 }
 function earOf(A, V, G, Nn, p, s, sd, X) {
+  if (X.C.paint?.ear && !X.flat) return X.C.paint.ear({ A, V, G, Nn, p, s, sd, X, k: X.k, w: X.w, C: X.C });
   const { k, w, C, F, hs } = X, cat = A.kind === "cat", e = clamp(p.ear + (s.earFlick?.[sd > 0 ? 0 : 1] ?? 0) * 0.6), P = (v) => V.P(G([v[0], v[1], v[2] * sd])), type = cat ? "cat" : C.ears ?? "half", col = C.earCol ?? (type === "drop" ? mix(C.fur, EVE, 0.16) : C.fur), sh = mix(col, EVE, 0.34);
   let pts, inner = null, fold = null; const L3 = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
   if (cat) { const b1 = [2.2, 3.1, 0.9], b2 = [-0.9, 2.3, 4.1], tip = L3([0.4, 8.3, 4.3], [-4.4, 4.4, 5.6], e); pts = [b1, L3(L3(b1, tip, 0.55), [0.8, 6.6, 1.9], 0.35), tip, L3(L3(b2, tip, 0.5), [-0.9, 5.4, 5.2], 0.3), b2]; inner = [L3(b1, b2, 0.24), L3(tip, L3(b1, b2, 0.5), 0.2), L3(b1, b2, 0.8)]; }
@@ -265,3 +273,6 @@ function earOf(A, V, G, Nn, p, s, sd, X) {
   if (fold) { const fd = curve(fold.map(P), 0.35); g += skin([fd], sh, w * 0.8); }
   return { d, svg: g };
 }
+// ================================================================ coat.paint (23 Dec 2026, optional): a film's own markings and close-up head on this skeleton. Nothing changes without it. Example: ../../cast/tp-dogs.mjs
+//   coat: { ..., tones: { fur: { c, s, l }, white: { c, s, l } } (exact colours instead of shades()), paint: { trunk(X), leg(X: + l, far, top), neck(X), tail(X: + tn), head(X)   -> svg, drawn clipped inside that part, under the ink;
+//     over(X, outlines) -> svg on the finished trunk;  collar(X);  face(X) instead of the stock face;  ear(X: + sd) -> { d, svg } instead of the stock ear } }.   X holds the camera V, T(u, v) = the trunk's frame, G([x, y, z]) = the head's frame -> cm, k, w, the pose p.
