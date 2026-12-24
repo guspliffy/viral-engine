@@ -12,9 +12,12 @@
 // heads and hands in this video"), so a rig that is silent to the checks can't slip through.
 // Result: PASS when every finding has an "intended" line and no "real" line matches; otherwise FAIL with the untriaged list and
 // the strips command to look at them. render.mjs (full render) and farm.mjs call gate() and stop on FAIL (--force "<why>" over it).
-import { resolve, dirname } from "node:path";
+import { resolve, dirname, basename, join } from "node:path";
+import { tmpdir } from "node:os";
+import { createHash } from "node:crypto";
+import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
-import { existsSync, mkdirSync, readFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { armcheck } from "./armcheck.mjs";
 import { handcheck } from "./handcheck.mjs";
@@ -72,6 +75,25 @@ export async function look(board, cells, out, { w = 236, cols = 5, rows = 2 } = 
   await b.close(); return files;
 }
 
+// One verdict per state of the code (Count the brothers, 24 Dec 2026): the gate had just passed (8 min 40 with its look sheets) and the
+// farm ran all of it once more on the same files. A PASS leaves a stamp in out/ with the git tree of tools/ + storyboards/ + assets/ as
+// they lie on the disk, committed or not; farm.mjs skips the second run only when that tree is still the same.
+export const stampFile = (board) => resolve("out", "gates", `limb-${basename(board, ".mjs")}-${createHash("sha1").update(resolve(board)).digest("hex").slice(0, 8)}.json`);
+export function codeTree(dir = process.cwd()) {   // null = git can't say: then nothing is skipped
+  const tmp = mkdtempSync(join(tmpdir(), "gate-")), env = { ...process.env, GIT_INDEX_FILE: join(tmp, "index") };
+  const git = (...args) => execFileSync("git", args, { cwd: dir, env, encoding: "utf8", stdio: ["ignore", "pipe", "ignore"] }).trim();
+  try {
+    const root = git("rev-parse", "--show-toplevel"), at = ["tools", "storyboards", "assets"].filter((d) => existsSync(join(root, d)));
+    if (!at.length) return null;
+    copyFileSync(resolve(dir, execFileSync("git", ["rev-parse", "--git-path", "index"], { cwd: dir, encoding: "utf8" }).trim()), env.GIT_INDEX_FILE);   // a copy of the real index: git then reads only files that changed
+    execFileSync("git", ["add", "-A", "--", ...at], { cwd: root, env, stdio: "ignore" });
+    return git("write-tree");
+  } catch { return null; } finally { rmSync(tmp, { recursive: true, force: true }); }
+}
+export const passKey = (tree, { libs = [], warns = null } = {}) => tree && !libs.length && !warns ? tree : null;   // only the plain run counts, the one the farm does
+export function writePass(board, key, text) { if (!key) return; const f = stampFile(board); mkdirSync(dirname(f), { recursive: true }); writeFileSync(f, JSON.stringify({ key, text: text.split("\n")[0] }) + "\n"); }
+export function readPass(board, key) { try { const s = JSON.parse(readFileSync(stampFile(board), "utf8")); return key && s.key === key ? s.text : null; } catch { return null; } }
+
 export async function gate(board, { libs = [], warns = null } = {}) {
   const [A, H, L, C] = [await armcheck(board, { libs }), await handcheck(board, { libs }), await legcheck(board, { libs }), await contactcheck(board, { libs })];
   const rows = [
@@ -101,8 +123,9 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const a = process.argv.slice(2), o = { lib: [], warns: null, look: null }, pos = [];
   for (let i = 0; i < a.length; i++) { if (a[i] === "--lib") o.lib.push(a[++i]); else if (a[i] === "--warns") o.warns = a[++i]; else if (a[i] === "--look") o.look = a[++i]; else pos.push(a[i]); }
   if (!pos[0]) { console.log("usage: limbgate.mjs <board.mjs> [--lib <lib.mjs> ...] [--warns <file>] [--look <out prefix>]"); process.exit(2); }
-  const r = await gate(pos[0], { libs: o.lib, warns: o.warns });
+  const key = passKey(codeTree(), { libs: o.lib, warns: o.warns }), r = await gate(pos[0], { libs: o.lib, warns: o.warns });
   console.log(r.text);
+  if (r.pass) writePass(pos[0], key, r.text);   // key read BEFORE the run: a file changed meanwhile makes it useless
   if (o.look) { const f = await look(pos[0], lookCells(r.intended), o.look); console.log(f.length ? `limbgate: ${f.length} sheet(s) to read: ${f.join(" ")}` : "limbgate: no intended finding to look at"); }
   process.exit(r.pass ? 0 : 1);
 }
