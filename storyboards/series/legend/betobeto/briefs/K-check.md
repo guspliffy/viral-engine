@@ -1,0 +1,7 @@
+# K: the one check of the combined design sheets (fresh creative-director)
+stage: design
+You have not seen any of this. Judge like a viewer first, then like a builder. READ: CLIP/STORY.md, CLIP/SHOT-SPEC.md, CLIP/design/DESIGN.md, docs/rules/design-brief.md (the check part), CLIP/design/ref/*.jpg (the keys Jonny said OK to). Then look at every sheet in /mnt/project-files/videos/folklore-legend/betobeto-san/sheets/.
+Jonny's wish for monsters: "more rich in detail and a bit scarier", dangerous, close to disturbing, never cute; hands simple; style = the keys.
+Judge: (1) each key beside our drawing (I1 hook, I7 roar, I8 the cut door): what loses the picture? (2) does shot 1 stop a thumb in half a second? (3) same girl everywhere, as ice still Mio; same scarf; Mio's rhyme 29 = 1; (4) limbs, hands, necks, floating or cut parts; (5) scale and light: people belong in their sets; (6) anything goofy.
+The director already suspects: the claw in HOOK hangs at the edge instead of curling round her cheek as in I1; in ROAR Mio's mask is cute and no claw reaches at us; the CHASE figure looks goofy; Mio of ice in CUT is stockier than I8 and cropped. Confirm or reject; don't stop there.
+WRITE CLIP/fix/DESIGN-CHECK.md: `DESIGN: PASS` or `DESIGN: FIX <n>`; max 15 items, worst first; each: BLOCKING / LATER, sheet + panel, what is wrong, the exact how (file, function, numbers), which owner file. BLOCKING only for a key image or a shared piece. No code changes. REPORT <= 120 words.

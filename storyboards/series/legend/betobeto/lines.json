@@ -1,0 +1,255 @@
+{
+ "_about": "After you (Betobeto-san, Japan), folklore recipe A, 23 Dec 2026, v2 (after swipe review 1 + stranger check). Speakers: N the usual storyteller, M Mio (11), T her brother Taro (6), G grandma (voice only), X the voice of the ice (L07, L09 = the man in it; L23, L34 = Mio), F the man inside it. VoxCPM2, voice base names.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "M": {
+   "cast": "girl"
+  },
+  "T": {
+   "cast": "little-boy"
+  },
+  "G": {
+   "cast": "grandma"
+  },
+  "X": {
+   "cast": "deep-monster"
+  },
+  "F": {
+   "cast": "father"
+  }
+ },
+ "say": {
+  "L02": "When Mee-oh walks, it walks. When she stops, it stops.",
+  "L04": "Grandma calls it Beh-toh Beh-toh sahn. She told Mee-oh how to get rid of it.",
+  "L08": "So Mee-oh lends it her lantern.",
+  "L13": "Never walk behind it, Grandma said. Mee-oh runs after it.",
+  "L32": "Mee-oh?",
+  "L37": "Mee-oh?"
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "As long as it's behind you, you're safe.",
+   "low, close, matter of fact"
+  ],
+  [
+   "L02",
+   "N",
+   "When Mio walks, it walks. When she stops, it stops.",
+   "tense, clear"
+  ],
+  [
+   "L03",
+   "N",
+   "You can only see it when it snows.",
+   "dark, plain"
+  ],
+  [
+   "L04",
+   "N",
+   "Grandma calls it Betobeto-san. She told Mio how to get rid of it.",
+   "a little warmer"
+  ],
+  [
+   "L05",
+   "G",
+   "Step aside and say: After you. But never walk behind it. If you do, you won't come home.",
+   "serious, close"
+  ],
+  [
+   "L06",
+   "M",
+   "After you.",
+   "very polite, small, scared"
+  ],
+  [
+   "L07",
+   "X",
+   "I can't. It's too dark.",
+   "polite, hollow, very close"
+  ],
+  [
+   "L08",
+   "N",
+   "So Mio lends it her lantern.",
+   "careful"
+  ],
+  [
+   "L09",
+   "X",
+   "Thank you.",
+   "polite, hollow"
+  ],
+  [
+   "L10",
+   "N",
+   "And it goes. With all her light.",
+   "relief, then not"
+  ],
+  [
+   "L11",
+   "N",
+   "But at the corner, the light turns left. Into her street.",
+   "tense"
+  ],
+  [
+   "L12",
+   "N",
+   "Her little brother is home alone. He's waiting for her light and her bell.",
+   "warm, worried"
+  ],
+  [
+   "L13",
+   "N",
+   "Never walk behind it, Grandma said. Mio runs after it.",
+   "fast"
+  ],
+  [
+   "L14",
+   "N",
+   "The snow is deep, so she steps in its footprints.",
+   "slow, uneasy"
+  ],
+  [
+   "L15",
+   "N",
+   "When she looks back, there's only one row.",
+   "quiet"
+  ],
+  [
+   "L16",
+   "N",
+   "The neighbour's dog loves her. Tonight, it barks at the snow.",
+   "puzzled"
+  ],
+  [
+   "L17",
+   "N",
+   "Then the light stops. At her door.",
+   "tense"
+  ],
+  [
+   "L18",
+   "M",
+   "Leave him alone!",
+   "shouting"
+  ],
+  [
+   "L19",
+   "N",
+   "It turns round. The ice breaks. Inside is a man.",
+   "astonished"
+  ],
+  [
+   "L20",
+   "F",
+   "Forgive me. I needed someone to follow me. I followed one too, long ago.",
+   "crying, relieved, ashamed"
+  ],
+  [
+   "L21",
+   "N",
+   "He hangs up her lantern, and runs.",
+   "plain"
+  ],
+  [
+   "L22",
+   "N",
+   "The door opens. Her brother looks right through her.",
+   "quiet"
+  ],
+  [
+   "L23",
+   "X",
+   "Taro. It's me.",
+   "the same hollow voice, but pleading"
+  ],
+  [
+   "L24",
+   "N",
+   "That isn't her voice any more. And her bell is frozen.",
+   "sad, close"
+  ],
+  [
+   "L25",
+   "T",
+   "Where is my sister?!",
+   "shouting, close to tears"
+  ],
+  [
+   "L26",
+   "N",
+   "He takes the lantern, and runs out to find her.",
+   "worried"
+  ],
+  [
+   "L27",
+   "N",
+   "The wind blows out the light. Now he's lost.",
+   "fast"
+  ],
+  [
+   "L28",
+   "N",
+   "Then he hears steps behind him. And he knows what Grandma said.",
+   "tense"
+  ],
+  [
+   "L29",
+   "T",
+   "After you.",
+   "very polite, crying"
+  ],
+  [
+   "L30",
+   "N",
+   "If she goes first, he'll follow her home. Then she is free. And he is the next one.",
+   "slow, close"
+  ],
+  [
+   "L31",
+   "N",
+   "So she stays behind him. And stamps.",
+   "firm"
+  ],
+  [
+   "L32",
+   "T",
+   "Mio?",
+   "hopeful"
+  ],
+  [
+   "L33",
+   "N",
+   "If he knows it's her, he'll come to her. So she holds the bell still.",
+   "fast, tender"
+  ],
+  [
+   "L34",
+   "X",
+   "Run!",
+   "the hollow voice, a roar"
+  ],
+  [
+   "L35",
+   "T",
+   "Go away! Go away!",
+   "screaming, crying"
+  ],
+  [
+   "L36",
+   "N",
+   "As long as she's behind him, he's safe.",
+   "soft, warm, sad"
+  ],
+  [
+   "L37",
+   "T",
+   "Mio?",
+   "quiet, but clear voice"
+  ]
+ ]
+}

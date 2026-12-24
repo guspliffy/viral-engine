@@ -1,0 +1,182 @@
+{
+ "_about": "Godfather Death (Germany, Grimm 44), folklore recipe A, v2 23 Dec 2026, locked 12:50 Berlin. Speakers: N the usual narrator, J Jakob the doctor (about 35), A Anna his wife (about 25), D Death his godfather. Voices from the voice base; feeling lives in words + punctuation, not in the tone text.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "J": {
+   "cast": "father"
+  },
+  "A": {
+   "cast": "young-woman"
+  },
+  "D": {
+   "cast": "deep-monster"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Never sleep with your feet to the door.",
+   "a warning, dark, steady, clear on 'feet'"
+  ],
+  [
+   "L02",
+   "J",
+   "Hold on, Anna!",
+   "urgent, afraid for her"
+  ],
+  [
+   "L03",
+   "N",
+   "At your feet, Death takes you. At your head, he can't.",
+   "plain, a rule, weight on feet and head"
+  ],
+  [
+   "L04",
+   "D",
+   "Godson.",
+   "slow, gentle, disappointed"
+  ],
+  [
+   "L05",
+   "N",
+   "Only Jakob can see him. Death is his godfather.",
+   "dark, dry"
+  ],
+  [
+   "L06",
+   "N",
+   "The night he was born, his father died. So his godfather came for the child.",
+   "soft, then dark on the second sentence"
+  ],
+  [
+   "L07",
+   "D",
+   "Never cheat me.",
+   "gentle, certain"
+  ],
+  [
+   "L08",
+   "D",
+   "I forgive you once. After that, you pay for her.",
+   "kind, which makes it worse"
+  ],
+  [
+   "L09",
+   "N",
+   "So the next night, the doctor left no room at her feet.",
+   "a little proud of him"
+  ],
+  [
+   "L10",
+   "N",
+   "But Death doesn't need a door.",
+   "low, dread"
+  ],
+  [
+   "L11",
+   "D",
+   "Next time, I take you.",
+   "still gentle"
+  ],
+  [
+   "L12",
+   "A",
+   "Is he here now?",
+   "afraid, clear"
+  ],
+  [
+   "L13",
+   "A",
+   "If you die, who takes him? He has no godfather yet.",
+   "serious, loving"
+  ],
+  [
+   "L14",
+   "N",
+   "The third night, Jakob lay down the wrong way round.",
+   "tense, curious"
+  ],
+  [
+   "L15",
+   "N",
+   "A head at both ends. Nowhere left for Death to stand.",
+   "almost triumphant"
+  ],
+  [
+   "L16",
+   "A",
+   "Jakob. Your feet.",
+   "she sees it, frightened"
+  ],
+  [
+   "L17",
+   "A",
+   "Jakob, don't.",
+   "begging"
+  ],
+  [
+   "L18",
+   "N",
+   "Every flame down here is a life.",
+   "awe, dark"
+  ],
+  [
+   "L19",
+   "J",
+   "Which one is Anna's?",
+   "out of breath"
+  ],
+  [
+   "L20",
+   "D",
+   "The tall one. Until tonight, it was yours. This was hers.",
+   "plain, no anger"
+  ],
+  [
+   "L21",
+   "D",
+   "Take it back. She'll never know.",
+   "tempting, warm"
+  ],
+  [
+   "L22",
+   "J",
+   "And the little one?",
+   "slowly understanding"
+  ],
+  [
+   "L23",
+   "D",
+   "Your son. Without her, he comes to me.",
+   "gentle"
+  ],
+  [
+   "L24",
+   "A",
+   "Jakob?",
+   "waking, happy, then not"
+  ],
+  [
+   "L25",
+   "N",
+   "Now the boy had no father.",
+   "very calm, final"
+  ],
+  [
+   "L26",
+   "D",
+   "Godson.",
+   "exactly as the first time, tender"
+  ]
+ ],
+ "say": {
+  "L05": "Only Yahkob can see him. Death is his godfather.",
+  "L14": "The third night, Yahkob lay down the wrong way round.",
+  "L16": "Yahkob. Your feet.",
+  "L17": "Yahkob, don't.",
+  "L24": "Yahkob?"
+ }
+}
