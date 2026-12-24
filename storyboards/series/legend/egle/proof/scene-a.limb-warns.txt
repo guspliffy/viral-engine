@@ -1,0 +1,28 @@
+# part A (SA, 24 Dec 2026): every frame below was looked at (crops 290-600 px, moves at 12 fps)
+intended S02 ARM_POP *  her arms fly up and round his snout in 0.4 s, the shot starts in the middle of the move
+intended S02 HAND_POP *  the same fast throw of the arms
+intended S02 ARM_RATIO *  arms reach towards and away from us round the snout: foreshortened, seen in profile
+intended S04 FOOT_UP second.R#0  seen from behind and a little from above, both feet flat on the floor
+intended S05 ARM_SHORT *  children's arms in Egle's measure, hanging or bent to the lips
+intended S05 ARM_RATIO second.R#0  the upper arm comes towards us, finger on his lips
+intended S06 ARM_RATIO egle.L#0  forearm stands up on the rib, bent towards us
+intended S07 ARM_POP *  the whole family shoots up out of the sea with him, no arm moves on its body
+intended S07 HAND_POP *  the same rise
+intended S07 LEG_POP *  the same rise
+intended S07 ARM_RATIO *  arms folded in front, foreshortened
+intended S07 ARM_SHORT *  children's arms, hands hold on in front of them
+intended S08 ARM_RATIO *  Egle's palms on the snout, the girl counts on her open hand: foreshortened
+intended S08 ARM_SHORT girl.R#0  a child's arm of five
+intended S08 FOOT_UP *  she kneels, the toes are under the hem and outside the picture
+intended S09c ARM_SHORT *  children 60 px high, far below on the beach
+intended S12a ARM_SHORT *  children 60 px high, far below on the beach
+intended S12b ARM_SHORT *  children 60 px high, far below on the beach
+intended S12a ARM_RATIO third.R#0  jumps, both arms up, 60 px high
+intended S12b ARM_RATIO *  jumps, both arms up, 60 px high; the young one pushes himself up from the sand
+intended S12a HAND_IN_FACE third.R#0  jumps, arms up beside the head, 60 px high
+intended S12b HAND_IN_FACE third.R#0  jumps, arms up beside the head, 60 px high
+intended S12a ARM_POP young.R#0  his hand goes up behind his ear; the elbow swings out once, clean at 12 fps
+intended S12a HAND_POP young.R#0  the same hand
+intended S12b ARM_POP *  he gets up, turns round and runs out past us in 1.4 s
+intended S12b HAND_POP *  the same run
+intended S12b LEG_POP *  the same run

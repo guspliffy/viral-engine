@@ -195,7 +195,7 @@ export function draw(shot, t, x) {
     case "9b": return saysF({ t, s, u, speak: says("L08", t) });
     case "9c": return duneF({ t, s, u, nod: (q) => 5 * soft(L.L08.voEnd + 0.3, L.L08.voEnd + 0.7, q + x.t0) });
     case "12a": return duneF({ t, s, u, z: 1.12, play: true, nod: (q) => -8 * soft(0.4, 0.9, q), ear: (q) => soft(0.5, 1.45, q), turn: (q) => -16 * soft(0.75, 1.3, q) });
-    case "12b": return duneF({ t, s, u, z: 1.12, play: true, crawl: 0.75, up: Math.max(1.2, D - 1.55), ear: (q) => 1 - soft(0, 0.8, q), nod: (q) => -8 * (1 - soft(0.1, 0.5, q)), turn: (q) => -16 * (1 - soft(0, 0.25, q)) + 14 * Math.sin((q - 0.2) * 9) * soft(0.2, 0.3, q) * (1 - soft(0.75, 0.9, q)) });
+    case "12b": return duneF({ t, s, u, z: 1.12, play: true, crawl: 0.75, up: Math.max(1.2, D - 1.42), ear: (q) => 1 - soft(0, 0.8, q), nod: (q) => -8 * (1 - soft(0.1, 0.5, q)), turn: (q) => -16 * (1 - soft(0, 0.25, q)) + 14 * Math.sin((q - 0.2) * 9) * soft(0.2, 0.3, q) * (1 - soft(0.75, 0.9, q)) });
     case "25b": return chinF({ t, s, u, people: false, down: clamp(0.35 + s / 2.4), thin: x.t0 + 0.6, eyeGhost: soft(D - 0.6, D - 0.25, s) });
     case "26": return eyeF({ t, u, mirror: mirrorMan(t, s), flinch: soft(1.4, 1.5, s) * (1 - 0.5 * soft(1.6, 1.8, s)), dark: soft(1.45, 1.65, s) });
   }
