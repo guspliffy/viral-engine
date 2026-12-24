@@ -1,0 +1,119 @@
+{
+ "_about": "White foam, red foam (Egle, Lithuania), folklore recipe A, 24 Dec 2026. N the usual storyteller, S the snake king Zhilvinas (speaks with a closed mouth), E Egle, B her eldest brother, K the boys counting. Voice base names.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "S": {
+   "cast": "deep-monster"
+  },
+  "E": {
+   "cast": "mother"
+  },
+  "B": {
+   "cast": "father"
+  },
+  "K": {
+   "cast": "boy"
+  }
+ },
+ "say": {},
+ "lines": [
+  [
+   "L41",
+   "K",
+   "Look, the first wave is coming! One! And now the second wave! Two!",
+   ""
+  ],
+  [
+   "L42",
+   "K",
+   "Look, the first wave is coming! One! And now the second wave! Two!",
+   ""
+  ],
+  [
+   "L43",
+   "K",
+   "Count with me, everybody! One! Here comes another wave! Two! Where is he?",
+   ""
+  ],
+  [
+   "L44",
+   "K",
+   "Count with me, everybody! One! Here comes another wave! Two! Where is he?",
+   ""
+  ],
+  [
+   "L45",
+   "N",
+   "Everyone on land was afraid of him. Egleh married him.",
+   ""
+  ],
+  [
+   "L46",
+   "N",
+   "Everyone on land was afraid of him. Egleh married him.",
+   ""
+  ],
+  [
+   "L47",
+   "N",
+   "After nine years, Egleh missed her brothers.",
+   ""
+  ],
+  [
+   "L48",
+   "N",
+   "After nine years, Egleh missed her brothers.",
+   ""
+  ],
+  [
+   "L49",
+   "S",
+   "Never tell anyone my name.",
+   ""
+  ],
+  [
+   "L50",
+   "S",
+   "Never tell anyone my name.",
+   ""
+  ],
+  [
+   "L51",
+   "S",
+   "Our little girl told them my name.",
+   ""
+  ],
+  [
+   "L52",
+   "S",
+   "Our little girl told them my name.",
+   ""
+  ],
+  [
+   "L53",
+   "B",
+   "Zhil-vee-nas. Come here. Zhil-vee-nas.",
+   ""
+  ],
+  [
+   "L54",
+   "B",
+   "I am going to count. One. And now again. Two.",
+   ""
+  ],
+  [
+   "L55",
+   "E",
+   "Zhil-vee-nas! Please, come back to me! Zhil-vee-nas!",
+   ""
+  ],
+  [
+   "L56",
+   "E",
+   "Zhil-vee-nas! Please, come back to me! Zhil-vee-nas!",
+   ""
+  ]
+ ]
+}
