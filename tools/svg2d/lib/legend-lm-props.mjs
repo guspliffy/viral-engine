@@ -29,11 +29,12 @@ export const seg = (a, b) => P([a, b], false);
 const op = (a) => (a != null && a < 0.996 ? ` opacity="${r2(a)}"` : "");
 export const fill = (d, f, a, blend) => (d && (a == null || a > 0.004) ? `<path d="${d}" fill="${f}"${op(a)}${blend ? ` style="mix-blend-mode:${blend}"` : ""}/>` : "");
 export const line = (d, c, w, a, blend) => (d && (a == null || a > 0.004) ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${r2(w)}" stroke-linecap="round" stroke-linejoin="round"${op(a)}${blend ? ` style="mix-blend-mode:${blend}"` : ""}/>` : "");
+let SWELL = 1.34; export const swell = (v) => { const o = SWELL; SWELL = v; return o; };      // how much the ink swells: 1.34 for things, 1.15 for long straight edges (tower)
 const dash = (w, s) => Array.from({ length: 4 }, (_, i) => rnd(w * (5 + 12 * hash(s * 7 + i)))).join(" ");
 export const form = (d, f, w = 4, inner = "", seed = 1) => { const p = LL.uid("p"), c = inner ? LL.uid("c") : "";
   const body = inner ? `<clipPath id="${c}"><path id="${p}" d="${d}"/></clipPath><use href="#${p}" fill="${f}"/><g clip-path="url(#${c})">${inner}</g>` : `<g fill="${f}"><path id="${p}" d="${d}"/></g>`;
-  return body + (w > 0 ? `<g fill="none" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><use href="#${p}" stroke-width="${r2(w)}"/><use href="#${p}" stroke-width="${r2(w * 1.34)}" stroke-dasharray="${dash(w, seed)}"/></g>` : ""); };
-export const pen = (d, w = 4, seed = 1, a) => { const p = LL.uid("p"); return `<g fill="none" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"${op(a)}><g stroke-width="${r2(w)}"><path id="${p}" d="${d}"/></g><use href="#${p}" stroke-width="${r2(w * 1.34)}" stroke-dasharray="${dash(w, seed)}"/></g>`; };
+  return body + (w > 0 ? `<g fill="none" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><use href="#${p}" stroke-width="${r2(w)}"/><use href="#${p}" stroke-width="${r2(w * SWELL)}" stroke-dasharray="${dash(w, seed)}"/></g>` : ""); };
+export const pen = (d, w = 4, seed = 1, a) => { const p = LL.uid("p"); return `<g fill="none" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"${op(a)}><g stroke-width="${r2(w)}"><path id="${p}" d="${d}"/></g><use href="#${p}" stroke-width="${r2(w * SWELL)}" stroke-dasharray="${dash(w, seed)}"/></g>`; };
 export const clip = (d, inner) => { if (!inner) return ""; const c = LL.uid("c"); return `<clipPath id="${c}"><path d="${d}"/></clipPath><g clip-path="url(#${c})">${inner}</g>`; };
 export const g = (inner, x = 0, y = 0, k = 1, rot = 0, flip = false) => (inner ? `<g transform="translate(${rnd(x)} ${rnd(y)})${rot ? ` rotate(${r2(rot)})` : ""} scale(${flip ? Math.round(-k * 1e3) / 1e3 + " " : ""}${Math.round(k * 1e3) / 1e3})">${inner}</g>` : "");
 export const grad = (kind, a, stops) => { const id = LL.uid("g"), S = stops.map(([o, c, q]) => `<stop offset="${r2(o)}" stop-color="${c}" stop-opacity="${r2(q ?? 1)}"/>`).join("");
