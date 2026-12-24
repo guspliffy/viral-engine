@@ -11,6 +11,7 @@ import { makeBrother } from "./folklore/base/people/eg-brothers.mjs";
 import { camera, reach, within, solved } from "./folklore/base/figure.mjs";
 import { cup } from "./folklore/base/things.mjs";
 import { mv, Ry, add, sub, mul, unit } from "./kit/skeleton.mjs";
+import { glow } from "./folklore/cast/eg-scythe.mjs";
 import { slim } from "./legend-eg-slim.mjs";
 const { M, E, lerp, clamp, mix, hash } = EG, V = EP.VIEWS, N12 = Array.from({ length: 12 }, (_, i) => i), TAU = Math.PI * 2;
 const G = (tr, s) => (tr && s ? `<g transform="${tr}">${s}</g>` : s), rim = (side, col = E.rimLamp, a = 0.9) => ({ side, col, a });
@@ -155,7 +156,7 @@ function s20b(t, x) {
 // ================================================================ HOOKS (21, 28a)
 function s21(t, x) {
   const lt = t - x.t0, D = x.t1 - x.t0, end = Math.min(x.word("L20", "empty.") - x.t0 + 0.4, 0.92 * D), u = clamp(lt / end), a = 0.5, e = (u - Math.max(0, u - a) ** 2 / (2 * (1 - a))) / ((1 + a) / 2), tr = lerp(2080, 4100, e) + 14 * soft(end, D + 0.4, lt), f = FA.farm("HOOKS", t, { travel: tr, state: "empty", lampAt: 6.4 });
-  return G(EP.cam(1.02, [540, 900]), f.back + f.front + f.light);
+  return G(EP.cam(1.02, [540, 900]), f.back + glow(lerp(430, 300, e), 900, 760, E.lamp, 0.3 * (1 - 0.45 * e)) + f.front + f.light); // the last light of the lamp runs along the hooks
 }
 function s28a(t, x) {
   const lt = t - x.t0, stop = Math.max(0.7, x.word("L26", "empty.") - x.t0 + 0.02), u = clamp(lt / stop), a = 0.18, e = u < a ? u * u / (2 * a) : u - a / 2, e1 = 1 - a / 2, tr = lerp(2100, 3500, e / e1) - (lt > stop ? 9 * Math.exp(-(lt - stop) * 9) * Math.sin((lt - stop) * 26) : 0), f = FA.farm("HOOKS", t, { travel: tr, state: "wet", gone: [11], end: false }), p = lt > stop ? 0.05 * soft(stop + 0.05, stop + 1.2, lt) : 0;
