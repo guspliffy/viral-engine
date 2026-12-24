@@ -72,7 +72,7 @@ PIC[22] = ({ t, s, talk, push, plead }) => {
   return S.back + S.mid + Y.shadowUnder(cam, 0.45, 16.3, 0.8) + K.svg + breath(h.x, h.y + h.k * 0.2, h.k, s, { a: 0.55, T: 1.1 }) + S.front + dk("plaits", 10 - 25 * push, 2650, 160) + dk(4, 1100 + 25 * push, 2650, -160) + S.light;
 };
 // ================================================================ 23A: the tall one comes down like a hinge
-STATE["23A"] = (t, x) => ({ t, s: x.s, bend: keys([[0, 0.3], [x.f1 - x.f0 + 0.12, 1]], x.s) });
+STATE["23A"] = (t, x) => ({ t, s: x.s, bend: keys([[0, 0.44], [x.f1 - x.f0 + 0.12, 1]], x.s) });
 PIC["23A"] = ({ t, s, bend }) => {
   const cam = { ...CAM22, x: 3.2, z: 17.6, head: -100 }, S = Y.yard(cam, t, { snow: 0.3 }), m = 760, C = D.dead("carpenter", "bend", { x: -500, y: 1900, m, yaw: 75, t, u: bend, nod: 0, eyes: 1, look: [0.8, 0.1], earth: 1 });
   V.fa = { expr: "beg", look: [-0.8, lerp(-0.9, -0.1, bend)], tear: 0.6 };
@@ -83,7 +83,7 @@ PIC["23A"] = ({ t, s, bend }) => {
 STATE["23B"] = (t, x) => { const b = t - x.f0; return { t, b, to: soft(0.42, 0.56, b), nod: keys([[0.92, 0], [1.14, 1], [1.24, 1], [1.5, 0]], b), push: b / (x.f1 - x.f0) }; };
 PIC["23B"] = ({ t, to, nod, push }) => {
   const cam = { ...CAM22, x: 2.4, z: 17.4, head: -112, f: 1900, hy: 1250 }, S = Y.yard(cam, t, { snow: 0.3 });
-  const C = deadAt("carpenter", "bend", 385, 760, 620, { t, yaw: 52, nod, eyes: 1, look: [lerp(1, 0.55, to), lerp(0.35, 0.95, to)], earth: 0.8 });
+  const C = deadAt("carpenter", "bend", 385, 760, 620, { t, yaw: 52, nod, eyes: 1, look: [lerp(0.95, 0.35, to), lerp(0.55, 1, to)], earth: 0.8 });
   V.fa = { expr: "beg", look: [-0.75, -0.85], tear: 0.6 + 0.4 * push }; V.fb = { expr: "awe", look: [-0.8, -0.8] };
   const mv = mk("st23", () => MOVES.stand({ a: ola(), face: fa })), K = P.putAt(mv.at(t), { cam: camOf(mv, 0, 0, [770, 1330, 350], -72, 0.05) }), mb = mk("st23b", () => MOVES.stand({ a: livSock(), face: fb })), W = P.putAt(mb.at(t), { cam: camOf(mb, 0, 0, [985, 1560, 280], -60, 0.05) });
   return S.back + S.mid + S.light + g(DP.push(1 + 0.05 * push, [420, 800]), C.all + W.svg + K.svg) + S.front;
@@ -110,17 +110,17 @@ const CAM28 = { world: "yard", x: 1.2, z: 13.4, h: 1.35, head: 8, f: 1500, hy: 8
 STATE["28B"] = (t, x) => ({ t, s: t - x.f0, push: soft(0, x.f1 - x.f0, t - x.f0), talk: x.talk("L23", t) });
 PIC["28B"] = ({ t, s, push, talk }) => {
   const cam = { ...CAM28, x: 1.6, z: lerp(16.35, 16.85, push), head: 0, hy: 830 }, S = Y.yard(cam, t, { lids: true, pit: 1 }), p = S.at("lean13"), L = D.lid13({ x: p.x, y: p.y, m: p.m, yaw: -10, roll: 4 });
-  V.fb = { talk, expr: "awe" }; const W = put(mk("pt28", () => N.pointUp({ a: livShoe(), go: 0.2, jump: false, hand: "L", target: [0.5, 3.6, 4], face: fb })), s, cam, 1.66, 18.75, 160), O = put(mk("st28", () => MOVES.stand({ a: olaV() })), t, cam, 1.12, 18.6, 48);
+  V.fb = { talk, expr: "awe" }; const W = put(mk("pt28", () => N.pointUp({ a: livShoe(), go: 0.2, jump: false, hand: "R", target: [-2.6, 5.2, 3], face: fb })), s, cam, 1.66, 18.75, 160), O = put(mk("st28", () => MOVES.stand({ a: olaV() })), t, cam, 1.12, 18.6, 48);
   return S.back + S.mid + L.all + O.svg + W.svg + S.front + S.light;
 };
 // ================================================================ 29 + 30: he stands it up beside himself; "That one's your size!"; his smile dies
 const CAM30 = { world: "yard", x: 4.12, z: 19.4, h: 2.0, head: -102, f: 1620, hy: 480, cx: 625 };
 STATE[29] = (t, x) => ({ t, s: x.s, u: keys([[0.15, 0.12], [1.05, 1]], x.s), smile: 1, liv: null, face: { expr: { from: "surprised", to: "proud", u: soft(0.95, 1.3, x.s) }, look: [-0.7 * (1 - soft(0.9, 1.2, x.s)), 0.1], blink: 0 } });
-STATE[30] = (t, x) => { const e = (x.voEnd("L24") ?? x.t0 + 1.5) - x.t0, z = say(x, "L24", "size", 1.2); return { t, s: x.s, u: 1, liv: x.s, talk: x.talk("L24", t), sweep: soft(z - 0.25, z + 0.1, x.s), smile: keys([[e + 0.1, 1], [e + 0.2, 0.66], [e + 0.4, 0.66], [e + 0.5, 0.33], [e + 0.72, 0.33], [e + 0.84, 0]], x.s) }; };
-PIC[30] = ({ t, s, u, smile, liv, talk = 0, sweep = 0, face }) => {
+STATE[30] = (t, x) => { const e = (x.voEnd("L24") ?? x.t0 + 1.5) - x.t0, z = say(x, "L24", "size", 1.2); return { t, s: x.s, u: 1, liv: x.s, talk: x.talk("L24", t), sweep: soft(z - 0.25, z + 0.1, x.s), beat: Math.max(0, Math.sin((x.s - 0.25) * 9)) * (1 - soft(e - 0.1, e + 0.1, x.s)), face: x.s < e + 0.08 ? {} : { look: [keys([[e + 0.1, 0], [e + 0.2, -0.75], [e + 0.42, -0.75], [e + 0.52, 0], [e + 0.7, 0], [e + 0.8, 0.9]], x.s), keys([[e + 0.1, 0], [e + 0.2, -0.45], [e + 0.42, -0.45], [e + 0.52, 0.2]], x.s)], blink: soft(e + 0.42, e + 0.47, x.s) * (1 - soft(e + 0.5, e + 0.57, x.s)) }, smile: keys([[e + 0.1, 1], [e + 0.2, 0.66], [e + 0.4, 0.66], [e + 0.5, 0.33], [e + 0.72, 0.33], [e + 0.84, 0]], x.s) }; };
+PIC[30] = ({ t, s, u, smile, liv, talk = 0, sweep = 0, beat = 0, face }) => {
   const cam = CAM30, S = Y.yard(cam, t, { lids: true, pit: 1 }); V.u = u; V.smile = smile; V.fa = face ?? {};
   const O = put(mk("lid30", () => N.standLid({ a: olaV(), u: () => V.u, smile: () => V.smile, face: fa, h: 1.45 / HH, w: 0.5 / HH, lid: lidArt() })), t, cam, 1.4, 18.85, 0, { tilt: 0.18 }); let W = "";
-  if (liv !== null) { V.fb = { talk }; V.target = [lerp(1.6, 4.4, sweep), 5.4, 3.0]; const o30 = { a: livShoe(), jump: false, go: 0.02, face: fb, get target() { return V.target; } }; W = Y.shadowUnder(cam, 2.05, 18.22, 0.4) + put(mk("point30", () => N.pointUp(o30)), liv + 0.1, cam, 2.05, 18.22, 92, { tilt: 0.18 }).svg; }
+  if (liv !== null) { V.fb = { talk }; V.target = [lerp(1.5, 1.1, sweep), lerp(5.4, 5.0, sweep) + 0.5 * beat, lerp(3, 4.4, sweep)]; const o30 = { a: livShoe(), jump: false, go: 0.02, face: fb, get target() { return V.target; } }; W = Y.shadowUnder(cam, 2.05, 18.3, 0.4) + put(mk("point30", () => N.pointUp(o30)), liv + 0.1, cam, 2.05, 18.3, 92, { tilt: 0.18 }).svg; }
   return S.back + S.mid + Y.shadowUnder(cam, 1.4, 18.85, 0.6) + Y.shadowUnder(cam, 1.4, 18.35, 0.5) + O.svg + W + S.front + S.light;
 };
 PIC[29] = PIC[30];
