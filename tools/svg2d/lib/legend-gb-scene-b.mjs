@@ -138,3 +138,37 @@ SHOTS[34] = (t, x, h) => {
 };
 SHOTS["32A"] = SHOTS[31] = () => "";
 HAS.push(32, 33, 34);
+
+// ---------------------------------------------------------------- 23: the bow opens, the scarf slides, the neck
+SHOTS[23] = (t, x, h) => {
+  const s = x.s, [bx, by, bk] = V.NECK.bow, P = (v) => [[-.16 * bk, .16 * bk], [.16 * bk, .2 * bk]][v];
+  const p1 = sm(h("loop1") - .06, h("loop1") + .56, s), p2 = sm(h("loop2") - .06, h("loop2") + .5, s), sl = in2(h("slide") - .04, h("scarfdown"), s) ** .8, open = .35 * p1 + .33 * p2 + .32 * sl, slack = 5 * Math.sin(s * 26) * (bump(h("loop1") - .1, h("loop1") + .2, s) + bump(h("loop2") - .1, h("loop2") + .2, s));
+  const R = RO.room("NECK", { t }), C = claraFront({ ...who("NECK", "clara"), hands: "none", expr: "shut", head: { tilt: 0 }, breath: 0, bow: open < .999 ? { x: bx, y: by, k: bk, tight: 1 - .5 * p1, open, sway: slack } : null, });
+  const K = C.at.knot ?? [bx, by], eL = C.at.endL ?? K, eR = C.at.endR ?? K, w = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)], off = sm(h("slide") - .05, h("slide") + .55, s);
+  const gL = [bx + P(0)[0] + 12 * p1, by + P(0)[1] + 330 * p1], gR = [bx + P(1)[0] - 6 * p2, by + P(1)[1] + 310 * p2]; void eL; void eR; void w; void slack;
+  const H = off < 1 ? PP.fromBehind({ u: 1, x: bx, y: by, k: bk, t, goal: { L: [gL[0] - 700 * off, gL[1] + 380 * off], R: [gR[0] + 700 * off, gR[1] + 380 * off] } }) : null;
+  const z = lerp(1.0, 1.62, sm(h("slide") - .1, h("marks") + .5, s));
+  return cam(z, V.NECK.marks, 0, -30 * sm(h("slide"), x.d, s), R.back + R.mid + C.back + C.front + (H ? H.front : "") + R.front + R.light);
+};
+HAS.push(23);
+
+// ---------------------------------------------------------------- 30: from inside the coffin, we are where she lay
+const blueBow = (o = {}) => (q) => SC.bow({ x: q.throat[0], y: q.throat[1] + .1 * q.k, k: 1.02 * q.k, col: "blue", tight: .9, rot: q.roll, neck: clamp(q.w * .5 / (1.02 * q.k), .1, .24), ...o }).svg;
+SHOTS[30] = (t, x, h) => {
+  const s = x.s, op = sm(h("lid"), h("off") + .1, s), n = [1, 2, 3].reduce((a, i) => a - sm(h("nail" + i) - .03, h("nail" + i) + .09, s), 3), shake = [1, 2, 3].reduce((a, i) => a + jerk(s, h("nail" + i), 5, 6, 12), 0);
+  const R = RO.room("INSIDE", { t, open: op, nails: n, snow: 1, sky: "grey", thread: 1.6 }); let ppl = "", front = "";
+  if (op > .01) {
+    const see = sm(h("off") - .1, h("off") + .3, s), tS = sm(h("turn1"), h("turn1") + .3, s), tM = sm(h("turn2"), h("turn2") + .28, s), tG = sm(h("turn3"), h("turn3") + .26, s), gone = sm(h("smile"), h("smile") + .5, s), b = h("bow"), hand = sm(b - .22, b + .02, s), fl = s - h("fall"), opn = sm(b + .02, h("fall") + .02, s), down = sm(h("fall"), h("fall") + .4, s);
+    const L = { from: [540, 200], col: M.snowL, a: .25 }, I = (w) => who("INSIDE", w);
+    ppl += PP.person("sheriff", { ...I("sheriff"), y: 610, t, hat: false, yaw: lerp(4, -14, tS), headYaw: lerp(6, -46, tS), pitch: lerp(22, 8, tS), expr: { from: "shaken", to: "hardTruth", u: tS }, look: [lerp(0, -.8, tS), lerp(.8, .35, tS)], talk: x.talk("L25", t), light: L }).svg;
+    ppl += PP.person("husband", { ...I("husband"), x: 318, y: 790, t: t + 2, wear: "wedding", yaw: lerp(10, 2, gone), headYaw: lerp(8, 20, gone), pitch: lerp(18, 6, gone), expr: { from: "amused", to: "gone", u: gone }, look: [lerp(.1, .75, sm(h("turn1") + .3, h("turn1") + .5, s)), lerp(.6, .1, gone)], light: L }).svg;
+    ppl += PP.person("mother", { ...I("mother"), x: 772, y: 770, t: t + 1, wear: "coat", yaw: lerp(-8, -20, tM), headYaw: lerp(-6, -58, tM), pitch: lerp(20, 4, tM), expr: { from: "grief", to: "iron", u: tM }, tear: .25, look: [lerp(-.1, -.85, tM), lerp(.8, .1, tM)], light: L }).svg;
+    const gx = 640, gy = 1090, thr = [gx - 4, gy + 160];
+    ppl += PP.person("girl", { ...I("girl"), x: gx, y: gy, t: t + 3, wear: "wedding", yaw: lerp(-4, -14, tG), headYaw: lerp(-6, -52, tG), pitch: lerp(20, -4, tG), expr: { from: "doubt", to: "horror", u: sm(h("turn1") - .4, h("turn1"), s) }, look: [lerp(-.1, -.8, tG), lerp(.8, -.4, tG)], light: L, scarf: down < .5 && opn < .999 ? blueBow({ open: opn }) : undefined,
+      hands: { L: { at: [lerp(gx - 60, thr[0] - 44, hand) - 30 * down, lerp(gy + 440, thr[1] + 40, hand) + 120 * down], z: .8, pose: "grip", aim: [.6, lerp(.6, -.7, hand), .1], palm: "down", pole: [-1, .9, 0] }, R: { at: [lerp(gx + 40, thr[0] + 52, hand) + 40 * down, lerp(gy + 436, thr[1] + 56, hand) + 150 * down], z: .8, pose: "grip", aim: [-.6, lerp(.6, -.7, hand), .1], palm: "down", pole: [1, .9, 0] } } }).svg;
+    if (fl > 0) { const u = clamp(fl / (h("land") - h("fall"))), v = u * u; front = SC.cloth({ mode: "fall", x: lerp(gx - 10, 470, u) + 60 * Math.sin(u * 5) * (1 - u), y: lerp(thr[1] + 40, 1490, v), k: lerp(260, 640, sm(0, 1, u)), col: "blue", u, t }).svg; }
+    ppl += veil(M.sky2, .55 * (1 - see));
+  }
+  return cam(lerp(1.02, 1.1, sm(.8, x.d, s)), [540, 1000], shake, shake * .6, R.back + ppl + R.mid + R.front + front + R.light);
+};
+HAS.push(30);
