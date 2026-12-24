@@ -6,13 +6,13 @@
 //   st: x, y = the point on the ground between his feet, m, t, seed 1.., turn (body yaw in deg, + = faces screen right, 180 from behind; every pose has its own), flip true (mirrors the whole pose), lean (m the shoulders are ahead of the feet, + = where he faces),
 //       u 0..1 (the pose's own way), hand: [x, y] (where the CLAW TIPS of the reaching hand go; in take / grabFoot the middle of the closed hand), pour 0..1 (water out of the sleeves; 1), well 0..1 (water over the boot tops), wave 0..1 (phase of the surf: surf(t).p),
 //       glow 0..1 (sea light along kelp, sleeves, boots WHERE SOMETHING MOVES; 0 when he stands), wall: y (screen y of the wall's top: everything of him that is still behind it is cut there), stalk true (weapon in the other hand), empty true (one sleeve empty),
-//       lod 0 | 1 | 2 (left out = by m), noHead, cull: false (parts far outside the 1080 x 1920 picture are left out; false = draw all, for a canvas of another size), + EVERY draugHead option (part, open, one, look, snap, hit, twitch, hot, dark, yaw, pitch, roll, sway, drip, hang)
+//       lod 0 | 1 | 2 (left out = by m), noHead, cull: false (parts far outside the 1080 x 1920 picture are left out; false = draw all, for a canvas of another size), aim (deg, direction of the reaching hand), handScale, stalkAng, dyaw (turns only the head), headLod, + EVERY draugHead option (part, open, one, look, snap, hit, twitch, hot, dark, yaw, pitch, roll, sway, drip, hang)
 //   at (screen px): face, collar, crown, handL, handR (SCREEN left / right), tip (claw tips of the reaching hand), palm, belt, bootL, bootR, head { x, y, k }, shoulderL, shoulderR, sparks [[x, y, open]..], lit 0..1
 //   POSES
 //     stand      quiet, front 3/4                                     roll      14, 19: the surf step (st.wave, st.lean from surf())
 //     seat       5, 7: from behind on the barrel (st.y = the floor under the barrel). He never moves.
 //     rise       9A: u 0..1 from the seat to standing, still from behind; give pour 1 -> 0 in the first 0.2 s
-//     turnBend   9B, 10: u 0..0.45 he turns round, 0.45..1 he bends down over her. face: [x, y] + k (final place and size of the bundle; default x, y - 1.75 m, k = 1.15 m). Child between back and front: the outer kelp falls in front of her shoulders.
+//     turnBend   9B, 10: u 0..0.45 he turns round, 0.45..1 he bends down over her. face: [x, y] + k (final place and size of the bundle; default x, y - 1.75 m, k = 1.15 m). Draw the child after d.back: his kelp hangs down behind her and left and right of her.
 //     take       11: u 0..1 the hand closes round st.hand (back = arm + palm | mitten + bowl | front = the lobes over it). wave / lean for the walk to the sea.
 //     flinch     12: u 0..1 from the bent pose: the face goes shut (snap = u unless given), he rears back, the hand at st.hand opens.
 //     climb      1, 16, 17: u 0 = only two hands on the wall's top (give wall: y) | .35 the bundle rises | .7 a boot on the wall | 1 = over it, leaning, one arm far forward to st.hand (frame 0)
@@ -24,10 +24,11 @@
 //       back = kelp behind + crust, front = curtain, roots, drops. at: face, crown, collar, one, sparks, lit
 //   draugHand(o) -> { back, front, at }    o = { x, y (wrist), ang (0 = points right, 90 down), k (wrist to end of the lobes, px), side 1 | -1 (thumb above / below), pose: open | reach | hang | lay | grip | fist, to + u (blend), broken 0..1, t, seed }.  back = palm + thumb, front = lobes + claws
 //   surf(t, { period: 2.4, seed }) -> { fwd (steps so far, every wave ends higher), lean, water 0..1, p (phase 0..1), step 0..1, glow, well, sway }     half a step back, hold, three steps in one go, break, back
-//   crowd(t, { cam, n, line: [[x, z], ...], detail: 5, rise 0..1, wave: false = stand, stride .55 m, dir: [0, -1] (they go towards -z), open, part, look }) -> { back, light, at: [{ x, y, m }] }
+//   crowd(t, { cam, n, line: [[x, z], ...], detail: 5, rise 0..1, wave: false = stand, stride .55 m, dir: [0, -1] (they go towards -z), from (steps subtracted), open, part, look, headLod }) -> { back, light, at: [{ x, y, m, face }] }   KIND by index: tall | broad + stalk | bent | one sleeve empty. Their light is already inside back (so a nearer man covers it); light is empty
 //   boots(cam, t, { line, n, dir }) -> { back, light, at }       the row of sea boots very close (14)
 //   stalk({ x, y, ang, len, w, seed }) -> svg       shadowOf(pose, st, colour) -> svg (one flat shape)      spill({ x, y, r, from, a }) -> svg (screen): the light of his face on somebody
-// Weight: see the proof. Close head up to 200 KB, whole figure up to 240 KB, crowd figure up to 25 KB.
+// Weight: close head open 203 KB, shut 154, curtain closed 89 | whole figure open 220-242 KB, climb in ROW 126 | lod 2 man 38 KB, far head 18 KB | crowd LONG (11 men) 323, WALL (4) 153, boots() 278.
+//   Too heavy beside a rich set? headLod: 1 or 2 first, then lod.   The spill of his face on the children: spill().   Order of a push-in: nothing is drawn more than about 60 px outside the picture, so scale up, not down.
 // Until shot 10: part 0 (1), part .4 + one (2), part 1 with open 0 (9). Only 10 opens them all.
 import * as DR from "../../legend-dr2-look.mjs";
 import { logArm, logHand, logLeg } from "../../limbs.mjs";
