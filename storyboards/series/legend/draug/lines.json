@@ -15,35 +15,144 @@
   }
  },
  "say": {
-  "L321": "Wake up, Oh-la! It's Christmas!",
-  "L421": "Wake up, Ohla! It's Christmas!",
-  "L521": "Wake up! Oh-la, wake up! It's Christmas!",
-  "L621": "Wake up, Oh-la! It's Christmas!"
+  "L710": "Oh-la ran. And behind him, the whole beach stood up.",
+  "L712": "Oh-la... he's got my foot.",
+  "L810": "Oh-la ran. And behind him, the whole beach stood up.",
+  "L812": "Oh-la... he's got my foot.",
+  "L910": "Oh-la ran. And behind him, the whole beach stood up."
  },
  "lines": [
   [
-   "L321",
-   "L",
-   "Wake up, Ola! It's Christmas!",
-   "laughing, happy"
+   "L702",
+   "N",
+   "Because the drowned wanted his little sister.",
+   "dark, clear"
   ],
   [
-   "L421",
+   "L706",
    "L",
-   "Wake up, Ola! It's Christmas!",
-   "laughing, happy"
+   "Merry Christmas. Are you cold?",
+   "friendly, polite, small"
   ],
   [
-   "L521",
-   "L",
-   "Wake up, Ola! It's Christmas!",
-   "laughing, happy"
+   "L710",
+   "N",
+   "Ola ran. And behind him, the whole beach stood up.",
+   ""
   ],
   [
-   "L621",
+   "L714",
+   "N",
+   "He knew there was a price. He didn't ask who would pay it.",
+   ""
+  ],
+  [
+   "L718",
+   "N",
+   "Then the dead opened their eyes.",
+   ""
+  ],
+  [
+   "L722",
+   "N",
+   "They hadn't taken her. So he said thank you, and gave the dead their lids back.",
+   ""
+  ],
+  [
+   "L724",
    "L",
-   "Wake up, Ola! It's Christmas!",
-   "laughing, happy"
+   "That one's your size!",
+   "laughing, innocent"
+  ],
+  [
+   "L712",
+   "L",
+   "Ola... he's got my foot.",
+   "quiet, frightened"
+  ],
+  [
+   "L802",
+   "N",
+   "Because the drowned wanted his little sister.",
+   "dark, clear"
+  ],
+  [
+   "L806",
+   "L",
+   "Merry Christmas. Are you cold?",
+   "friendly, polite, small"
+  ],
+  [
+   "L810",
+   "N",
+   "Ola ran. And behind him, the whole beach stood up.",
+   ""
+  ],
+  [
+   "L814",
+   "N",
+   "He knew there was a price. He didn't ask who would pay it.",
+   ""
+  ],
+  [
+   "L818",
+   "N",
+   "Then the dead opened their eyes.",
+   ""
+  ],
+  [
+   "L822",
+   "N",
+   "They hadn't taken her. So he said thank you, and gave the dead their lids back.",
+   ""
+  ],
+  [
+   "L824",
+   "L",
+   "That one's your size!",
+   "laughing, innocent"
+  ],
+  [
+   "L812",
+   "L",
+   "Ola... he's got my foot.",
+   "quiet, frightened"
+  ],
+  [
+   "L902",
+   "N",
+   "Because the drowned wanted his little sister.",
+   "dark, clear"
+  ],
+  [
+   "L906",
+   "L",
+   "Merry Christmas. Are you cold?",
+   "friendly, polite, small"
+  ],
+  [
+   "L910",
+   "N",
+   "Ola ran. And behind him, the whole beach stood up.",
+   ""
+  ],
+  [
+   "L914",
+   "N",
+   "He knew there was a price. He didn't ask who would pay it.",
+   ""
+  ],
+  [
+   "L918",
+   "N",
+   "Then the dead opened their eyes.",
+   ""
+  ],
+  [
+   "L922",
+   "N",
+   "They hadn't taken her. So he said thank you, and gave the dead their lids back.",
+   ""
   ]
  ]
 }
