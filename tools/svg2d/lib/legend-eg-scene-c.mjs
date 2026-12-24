@@ -105,18 +105,22 @@ export function walkPic(t, o = {}) {
 const veil = (t, m) => `<path d="M${r1(m.x - 230)} ${r1(m.y - m.k * 8.6)}Q${r1(m.x - 300 + 10 * Math.sin(t + m.i))} ${r1(m.y - m.k * 4)} ${r1(m.x - 210)} ${r1(m.y + 30)}H1400V${r1(m.y - m.k * 8.6)}Z" fill="${M.sky2}" opacity="${r1(100 * (0.07 + 0.012 * m.i)) / 100}"/>`;
 
 // ================================================================ THE RUN
-const runE = once(() => EMV.runDown({ a: EGLE(), b: GIRL(), yaw: 0, face: faceOf("face"), faceB: faceOf("faceB"), wind: opt("wind", null), rim: () => LIVE.rim, tremble: 1 })), runB = once(() => BOYS().map((a, i) => EMV.runDown({ a, yaw: 0, T: 0.56 + 0.03 * i, face: () => ({ expr: "afraid", ...(LIVE.boys?.[i] ?? {}) }), wind: opt("wind", null), rim: () => LIVE.rim })));
+const runE = once(() => EMV.runDown({ a: EGLE(), b: GIRL(), yaw: 0, lean: 21, leanB: 24, pump: 1.7, trail: -1.35, face: faceOf("face"), faceB: faceOf("faceB"), wind: opt("wind", null), rim: () => LIVE.rim, tremble: 1 })), runB = once(() => BOYS().map((a, i) => EMV.runDown({ a, yaw: 0, lean: 20, pump: 1.7, T: 0.56 + 0.03 * i, face: () => ({ expr: "afraid", ...(LIVE.boys?.[i] ?? {}) }), wind: opt("wind", null), rim: () => LIVE.rim })));
 const CREST = [[-60, 1090], [90, 1062], [250, 1096], [430, 1150], [620, 1172], [800, 1140], [960, 1092], [1140, 1078]], crestY = (x) => { let i = 0; while (i < CREST.length - 2 && CREST[i + 1][0] < x) i++; const [a, b] = [CREST[i], CREST[i + 1]]; return lerp(a[1], b[1], clamp((x - a[0]) / (b[0] - a[0]))); };
 const slopeK = (y) => 104 + (y - 1160) * 0.132;                              // px per hh of somebody whose feet stand at y on our side of the dune
 // w = way: < 0 behind the crest (it hides the feet), then down toward us
-const onDune = (w, x) => { const c = crestY(x) + 14; return w < 0 ? { x, y: c - w * 420, k: slopeK(c) * (1 + 0.2 * w), hide: true } : { x, y: c + w * 730, k: slopeK(c + w * 730) }; };
+const onDune = (w, x) => { const c = crestY(1080 - x) + 14; return w < 0 ? { x, y: c - w * 420, k: slopeK(c) * (1 + 0.2 * w), hide: true } : { x, y: c + w * 730, k: slopeK(c + w * 730) }; };
 const puffs = (s, T, x, y, k) => { let d = ""; for (let j = 0; j < 3; j++) { const n = Math.floor(s / (T / 2)) - j, e = s - n * T / 2; if (e > 0.5) continue; for (let i = 0; i < 9; i++) { const q = n * 13 + i * 3.7, a = -Math.PI * (0.1 + 0.8 * hash(q)), v = k * (0.7 + 1.5 * hash(q + 1)), r = k * (0.02 + 0.035 * hash(q + 2)) * (1 - e * 1.6), X = x + (n % 2 ? 0.2 : -0.2) * k + Math.cos(a) * v * e, Y = y - 6 + Math.sin(a) * v * e * 1.4 + k * 5 * e * e; if (r > 0.6) d += `M${r1(X - r)} ${r1(Y)}a${r1(r)} ${r1(r * 0.8)} 0 1 0 ${r1(2 * r)} 0a${r1(r)} ${r1(r * 0.8)} 0 1 0 ${r1(-2 * r)} 0`; } } return d ? `<path d="${d}" fill="${M.duneL}" stroke="${M.duneD}" stroke-width="2"/>` : ""; };
+// the skirts fly: the hem trails and billows with every step
+const fly = (f, s) => { f.people.forEach((st, i) => { const w = st.swing?.skirt; if (!w) return; const p = Math.abs(Math.sin(Math.PI * s / (i ? 0.23 : 0.33) + i)); st.swing = { ...st.swing, skirt: { ...w, o: [w.o[0] * 1.6, w.o[1] + 0.1 * p, w.o[2] * 1.6 - 0.32 - 0.14 * p], fl: Math.max(w.fl ?? 0, 0.25 + 0.35 * p), tw: (w.tw ?? 0) + 5 * Math.sin(Math.PI * s / 0.33) } }; }); return f; };
 export function runPic(t, o = {}) {
   for (const k in LIVE) delete LIVE[k]; Object.assign(LIVE, { rim: SH.rimFrom("RUN"), ...o });
   const S = SH.shore("RUN", t), id = EG.uid("cr"), clip = `<clipPath id="${id}"><path d="M-200 -200H1300V1078L${CREST.slice().reverse().map((p) => `${p[0]} ${p[1] - 3}`).join("L")}L-200 1090Z"/></clipPath>`; let hid = "", boys = "";
-  for (const i of [2, 1, 0]) { const b = o.boyAt(i), a = drawP(runB()[i].at(o.s + i * 0.23), footCam(runB()[i], b.x, b.y, b.k * BOYS()[i].headSize, b.yaw ?? 6, 0.08), { tol: 0.7 }).svg; if (b.hide) hid += a; else boys += puffs(o.s + i * 0.23, 0.56 + 0.03 * i, b.x, b.y, b.k) + a; }
-  const e = o.egleAt, g = drawP(runE().at(o.s), footCam(runE(), e.x, e.y, e.k, o.yaw ?? 10, 0.08));
-  return S.back + S.mid + clip + (hid ? `<g clip-path="url(#${id})">${hid}</g>` : "") + boys + puffs(o.s, 0.66, e.x, e.y, e.k) + g.svg + puffs(o.s + 0.17, 0.46, e.x + 1.5 * e.k, e.y, e.k * 0.7) + S.front + S.light;
+  for (const i of [2, 1, 0]) { const b = o.boyAt(i), a = drawP(runB()[i].at(o.s + i * 0.23), footCam(runB()[i], b.x, b.y, b.k * BOYS()[i].headSize, b.yaw ?? -34, 0.08), { tol: 0.7 }).svg; if (b.hide) hid += a; else boys += puffs(o.s + i * 0.23, 0.56 + 0.03 * i, b.x, b.y, b.k) + a; }
+  const e = o.egleAt, g = drawP(fly(runE().at(o.s), o.s), footCam(runE(), e.x, e.y, e.k, o.yaw ?? -36, 0.08));
+  // the people are mirrored: they run to the right, the child pulled along behind, as they kneel in the call
+  const flip = (svg) => (svg ? G("translate(1080 0) scale(-1 1)", svg) : "");
+  return S.back + S.mid + clip + (hid ? `<g clip-path="url(#${id})">${flip(hid)}</g>` : "") + flip(boys + puffs(o.s, 0.66, e.x, e.y, e.k) + g.svg + puffs(o.s + 0.17, 0.46, e.x + 1.5 * e.k, e.y, e.k * 0.7)) + S.front + S.light;
 }
 
 // ================================================================ THE LAST PICTURE
@@ -161,12 +165,12 @@ Q["24c"] = (t, x) => G(EP.cam(1.02), callPic(t, { key: "b", blade: BLADE(t), gli
 Q["25a"] = (t, x) => { const u = (t - x.t0) / (x.t1 - x.t0); return G(EP.cam(lerp(1, 1.5, u * u), [612, 1000]), callPic(t, { key: "b", blade: BLADE(t), foam: callB("CALL", t, x), far: K.crown(t, { near: 0.1 + 0.9 * u ** 1.6, rim: { side: 1, col: E.rimIce, a: 0.9 } }).svg })); };
 Q["30"] = (t, x) => {                                                        // over the crest and down to us; the camera breathes with her steps
   const s = t - x.t0, u = s / (x.t1 - x.t0), st = Math.abs(Math.sin(Math.PI * s / 0.33));
-  return G(EP.cam(lerp(1.02, 1.06, u), [500, 1000], [0, -9 * st], 0.35 * Math.sin(Math.PI * s / 0.33)), runPic(t, { s: s + 0.6, wind: [-0.3, 0.16], face: { expr: "runs", look: [-0.1, 0.1] }, faceB: { expr: "afraid" }, egleAt: onDune(lerp(0.07, 0.98, u), lerp(560, 455, u)),
-    boyAt: (i) => [onDune(lerp(-0.12, 0.5, u), lerp(290, 175, u)), onDune(lerp(-0.42, 0.36, u), lerp(790, 860, u)), onDune(lerp(-0.62, 0.2, u), lerp(400, 330, u))][i] }));
+  return G(EP.cam(lerp(1.02, 1.06, u), [500, 1000], [0, -9 * st], 0.35 * Math.sin(Math.PI * s / 0.33)), runPic(t, { s: s + 0.6, wind: [0.75, 0.2], face: { expr: { mix: ["runs", "afraid", 0.65] }, look: [0.1, 0.05], talk: 0.25 + 0.2 * Math.sin(s * 9) }, faceB: { expr: "afraid" }, egleAt: onDune(lerp(0.05, 0.95, u), lerp(640, 420, u)),
+    boyAt: (i) => [onDune(lerp(-0.12, 0.5, u), lerp(930, 860, u)), onDune(lerp(-0.42, 0.3, u), lerp(520, 300, u)), onDune(lerp(-0.62, 0.16, u), lerp(760, 660, u))][i] }));
 };
 Q["31"] = (t, x) => {                                                        // she falls on her knees in the water, the hand after
-  const s = t - x.t0, f = 1 - clamp(s / 0.3) ** 2; let sp = []; if (s > 0.28 && s < 1) for (let i = 0; i < 30; i++) { const e = s - 0.28, a = -Math.PI * (0.06 + 0.88 * hash(i * 3.1)), v = 260 + 620 * hash(i * 5.7), X = 330 + 460 * (hash(i * 7.3) - 0.5) + Math.cos(a) * v * e, Y = 1500 + Math.sin(a) * v * e + 1500 * e * e; if (Y < 1530) sp.push([X, Y, 3 + 9 * hash(i * 2.9)]); }
-  return G(drift(x, t, 1.0, 1.02), callPic(t, { key: "c", foam: callC("CALL", t, x), fall: s < 0.3 ? [-46 * f, -165 * f] : null, over: drops(sp) }));
+  const s = t - x.t0, f = 1 - clamp(s / 0.22) ** 2; let sp = []; if (s > 0.18 && s < 1) for (let i = 0; i < 46; i++) { const e = s - 0.18, a = -Math.PI * (0.06 + 0.88 * hash(i * 3.1)), v = 330 + 760 * hash(i * 5.7), X = 330 + 460 * (hash(i * 7.3) - 0.5) + Math.cos(a) * v * e, Y = 1500 + Math.sin(a) * v * e + 1500 * e * e; if (Y < 1530) sp.push([X, Y, 4 + 11 * hash(i * 2.9) ** 2]); }
+  return G(drift(x, t, 1.0, 1.02), callPic(t, { key: "c", foam: callC("CALL", t, x), fall: s < 0.22 ? [-40 * f, -92 * f] : null, over: drops(sp) }));
 };
 Q["32"] = (t, x) => G(drift(x, t, 1.02, 1.1, [560, 1150]), callPic(t, { key: "c", foam: callC("CALL", t, x) }));
 Q["33a"] = (t, x) => G(drift(x, t, 1.1, 1.12, [560, 1150]), callPic(t, { key: "c", foam: callC("CALL", t, x) }));
