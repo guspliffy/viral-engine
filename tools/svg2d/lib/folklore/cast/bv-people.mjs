@@ -19,7 +19,7 @@
 // ===================================================================
 import * as BV from "../../legend-bv-look.mjs";
 import * as BP from "../../legend-bv-plan.mjs";
-import { figureIn, figure, share, draw, heldBy, pointsOf } from "../base/people/black-volga.mjs";
+import { figureIn, figure, share, draw, heldBy, pointsOf, armsOnly } from "../base/people/black-volga.mjs";
 import { HANDS } from "../base/limbs.mjs";
 import { path } from "./kun-hands.mjs";
 import { logArm, logHand } from "../../limbs.mjs";
@@ -28,13 +28,13 @@ const w9 = (v) => BP.VIEWS[v].watch, pt = (v) => [w9(v).x, w9(v).y];
 // what each person does in each view, if nobody says otherwise
 export const VIEW = {
   HOOK: { lena: ["hook", () => ({ watch: pt("HOOK"), expr: "helpful" })], boy: ["hook", () => ({ watch: pt("HOOK"), expr: "polite" })] },
-  GAP: { lena: ["stand", () => ({ expr: "stopped" })] }, PASS: { lena: ["passTurn", () => ({ expr: "afraid", ground: BP.VIEWS.PASS.ground + 60 })] }, INCAR: { lena: ["stand", () => ({ wear: "jumper", cap: false, expr: "listen" })] },
+  GAP: { lena: ["stand", () => ({ expr: "stopped" })] }, PASS: { lena: ["passTurn", () => ({ expr: "afraid" })] }, INCAR: { lena: ["stand", () => ({ wear: "jumper", cap: false, expr: "listen" })] },
   SCHOOL: { lena: ["stand", () => ({ wear: "jumper", cap: false, expr: "listen", grips: { R: [400, 1360], L: [760, 1420] }, held: { R: pencil }, pose: { R: "fist", L: "rest" } })] },
   DOORWAY: { lena: ["runStop", () => ({ expr: "run" })] }, SQUEEZE: { lena: ["squeeze", () => ({ expr: "afraid" })] }, SLEEVE: { lena: ["armOut", () => ({ watch: pt("SLEEVE"), expr: "held", shiver: 0.6 })] },
   SHOUT: { lena: ["shoutOut", () => ({ wear: "open", cap: false, legs: false, expr: "shout", grips: { L: [700, 1022], R: [385, 1022] }, clip: 1012 })] },
-  KITCHEN: { father: ["table", () => ({ grips: { L: [330, 1352], R: [150, 1372] }, expr: "calm" })], tomek: ["table", () => ({ grips: { L: [545, 1338], R: [400, 1346] }, expr: "puzzled" })], grandpa: ["table", () => ({ grips: { L: [820, 1362], R: [640, 1352] }, expr: "know" })], lena: ["armOut", () => ({ wear: "open", cap: false, watch: pt("KITCHEN"), expr: "listen" })] },
+  KITCHEN: { father: ["table", () => ({ grips: { L: [345, 1392], R: [185, 1404] }, expr: "calm" })], tomek: ["table", () => ({ grips: { L: [535, 1366], R: [415, 1372] }, expr: "puzzled" })], grandpa: ["table", () => ({ grips: { L: [765, 1392], R: [630, 1384] }, expr: "know" })], lena: ["armOut", () => ({ wear: "open", cap: false, watch: pt("KITCHEN"), expr: "listen" })] },
   TELL: { lena: ["stand", () => ({ wear: "open", cap: false, expr: "listen" })], grandpa: ["hold2", () => ({ expr: "warn" })] },
-  HALL: { father: ["push", () => ({ grips: { L: [335, 1020], R: [340, 1100] }, expr: "strain" })], lena: ["stand", () => ({ wear: "jumper", cap: false, expr: "afraid", shiver: 0.5 })], tomek: ["stand", () => ({ expr: "scared", shiver: 0.5, seed: 2 })], grandpa: ["stand", () => ({ expr: "know", seed: 4 })] },
+  HALL: { father: ["push", (o) => ({ grips: { L: [335 - 445 * (o.slide ?? 0), 1020], R: [340 - 445 * (o.slide ?? 0), 1100] }, dist: 445 / (165 * Math.sin(75 * D)), expr: "strain" })], lena: ["stand", () => ({ wear: "jumper", cap: false, expr: "afraid", shiver: 0.5 })], tomek: ["stand", () => ({ expr: "scared", shiver: 0.5, seed: 2 })], grandpa: ["stand", () => ({ expr: "know", seed: 4 })] },
   SLOW: { lena: ["armOut", () => ({ wear: "jumper", cap: false, watch: pt("SLOW"), expr: "smile" })], tomek: ["hold", () => ({ thing: [pt("SLOW")[0] - 8, pt("SLOW")[1] + 30], span: 0.36, expr: "puzzled" })] },
   THROAT: { lena: ["hold", () => ({ wear: "jumper", cap: false, thing: pt("THROAT"), expr: "chinUp" })] }, FIXED: { boy: ["hold", () => ({ indoors: true, thing: [pt("FIXED")[0] - 10, pt("FIXED")[1] + 16], span: 0.3, expr: "beam" })] },
   OLD: { old: ["stand", () => ({ expr: "tears" })] }, YARDDAY: { old: ["stand", () => ({ expr: "warm", legs: false })], boy: ["run", () => ({ expr: "play" })], kid2: ["throw", () => ({ expr: "play" })], kid3: ["run", () => ({ expr: "play" })] },
@@ -42,13 +42,14 @@ export const VIEW = {
 };
 function pencil(g, a) { const c = Math.cos(-62 * D), s = Math.sin(-62 * D), P = (x, y) => [g[0] + x * c - y * s, g[1] + x * s + y * c, 1]; void a; return `<path d="${path([P(-60, -7), P(96, -8), P(96, 8), P(-60, 7), P(-84, 0)])}" fill="${M.yel}" stroke="${BV.INK}" stroke-width="5" stroke-linejoin="round"/><path d="M${P(-60, 0).slice(0, 2).map(R1).join(" ")}L${P(90, 0).slice(0, 2).map(R1).join(" ")}" stroke="${M.yelD}" stroke-width="4"/>`; }
 function prep(who, move, t, view, o) {
-  const V = typeof view === "string" ? BP.VIEWS[view] : view; if (!V) throw new Error(`bv-people: no view "${view}"`); const dv = typeof view === "string" ? VIEW[view]?.[who] : null, h0 = typeof view === "string" ? V.heads?.[who] : view, d = dv ? dv[1]() : {}; if (move && dv && move !== dv[0]) { delete d.watch; delete d.grips; delete d.thing; }
+  const V = typeof view === "string" ? BP.VIEWS[view] : view; if (!V) throw new Error(`bv-people: no view "${view}"`); const dv = typeof view === "string" ? VIEW[view]?.[who] : null, h0 = typeof view === "string" ? V.heads?.[who] : view, d = dv ? dv[1](o) : {}; if (move && dv && move !== dv[0]) { delete d.watch; delete d.grips; delete d.thing; }
   const O = { ...d, ...o }, h = { yaw: 0, pitch: 0, ...(h0 ?? {}) }; for (const n of ["x", "y", "k", "yaw", "pitch"]) if (O[n] !== undefined) h[n] = O[n]; if (h.k === undefined) throw new Error(`bv-people: view "${view}" has no head for ${who}: give o.x, o.y, o.k`); return { move: move ?? dv?.[0] ?? "stand", h, O };
 }
 export function place(who, move, t, view, o = {}) {
   const q = prep(who, move, t, view, o), { st, cam } = figureIn(who, q.move, t, q.h, q.O), held = Object.entries(q.O.held ?? {}).filter(([, f]) => f).map(([S, f]) => heldBy(st, S, cam, f)), f = draw([st], held, cam), at = pointsOf(st, cam); let svg = f.svg;
-  if (q.O.clip) { const id = uid("cl"), r = 0.42 * cam.k, y = q.O.clip; svg = `<clipPath id="${id}"><path d="M-500 -500H1600V${y}H-500Z${["L", "R"].map((S) => `M${R1(at.hands[S][0] - r)} ${R1(at.hands[S][1] - r)}h${R1(2 * r)}v${R1(1.5 * r)}h${R1(-2 * r)}Z`).join("")}"/></clipPath><g clip-path="url(#${id})">${svg}</g>`; }
-  return { back: "", front: svg, svg, at, notes: f.notes };
+  if (q.O.clip) { const id = uid("cl"), y = q.O.clip; svg = `<clipPath id="${id}"><path d="M-500 -500H1600V${y}H-500Z"/></clipPath><g clip-path="url(#${id})">${f.svg}</g><clipPath id="${id}h"><path d="M-500 ${y - 1}H1600V2600H-500Z"/></clipPath><g clip-path="url(#${id}h)">${armsOnly(st, cam)}</g>`; }
+  const over = (y) => { const id = uid("ov"); return `<clipPath id="${id}"><path d="M-500 ${y}H1600V2600H-500Z"/></clipPath><g clip-path="url(#${id})">${armsOnly(st, cam)}</g>`; };
+  return { back: "", front: svg, svg, at, notes: f.notes, armsOver: over };
 }
 // where the hands of the hug lie: on [partner, x, y] = hh from the partner's head (x screen right), who is nearer (z), which way the fingers point
 const PACK = {
@@ -57,7 +58,7 @@ const PACK = {
 };
 export function group(view, t, o = {}) {
   const V = BP.VIEWS[view], opt = (w) => ({ ...(o.all ?? {}), ...(o[w] ?? {}) }), solo = (w) => place(w, null, t, view, opt(w));
-  if (view === "KITCHEN") { const P = ["father", "grandpa", "tomek"].map((w) => [w, solo(w)]), l = solo("lena"), back = P.map(([, p]) => p.svg).join(""); return { back, front: l.svg, svg: back + l.svg, at: { ...Object.fromEntries(P.map(([w, p]) => [w, p.at])), lena: l.at } }; }
+  if (view === "KITCHEN") { const P = ["father", "grandpa", "tomek"].map((w) => [w, solo(w)]), l = solo("lena"), back = P.map(([, p]) => p.svg).join(""); const ty = V.table.y + 2, hands = P.map(([, p]) => p.armsOver(ty)).join(""); return { back, hands, front: l.svg, svg: back + hands + l.svg, at: { ...Object.fromEntries(P.map(([w, p]) => [w, p.at])), lena: l.at } }; }
   if (view === "HALL") { const f = solo("father"), P = ["grandpa", "lena", "tomek"].map((w) => [w, solo(w)]), front = P.map(([, p]) => p.svg).join(""); return { back: f.svg, front, svg: f.svg + front, at: { father: f.at, ...Object.fromEntries(P.map(([w, p]) => [w, p.at])) } }; }
   if (view === "SLOW") { const l = solo("lena"), k = solo("tomek"); return { back: l.svg, front: k.svg, svg: l.svg + k.svg, at: { lena: l.at, tomek: k.at } }; }
   const list = [], add = (w, move, extra, K, z) => { const q = prep(w, move, t, view, { ...opt(w), ...extra }), f = figureIn(w, q.move, t, q.h, { ...q.O, K }); list.push({ w, ...f, z }); return f; };
@@ -114,7 +115,7 @@ export function twoHands(mode, o = {}) {
   }
   const { x = 520, y = 1330, w: W = 420 } = o, z = W / 420, hw = 47 * z, s = 178 * z, P = (a, b) => [x + a * z, y + b * z], side = P(-222, 40 + br * 0.4), Lw = [side[0] - 48 * z, side[1] + 150 * z], L = bigHand({ x: Lw[0], y: Lw[1], ang: -72, side: 1, s, pose: "cover", wrist: 0.25, lw: w }), La = arm(Lw, [Lw[0] - 200 * z, Lw[1] + 560 * z], L, hw);
   const left = La.under + L.body + La.over; let back = "", front = "", at = {};
-  if (mode === "lay") { const e = ease(u), g = [lerp(P(150, -235)[0], P(28, -28)[0], e), lerp(P(150, -235)[1], P(28, -28)[1], e) + br * 0.4], wr = [g[0] + 118 * z, g[1] + 112 * z], R = bigHand({ x: wr[0], y: wr[1], ang: -138, side: 1, s, pose: "hold", wrist: 0.26, lw: w }), A = arm(wr, [wr[0] + 330 * z, wr[1] + 520 * z], R, hw), th = R.thumbOnly; back = A.under + R.body; front = th + A.over; at = { watch: [R.at.grip[0] - 34 * z, R.at.grip[1] - 6 * z], left: L.at.grip }; back += ""; front += left; }
+  if (mode === "lay") { const e = ease(u), aw = ease(o.away ?? 0), g = [lerp(P(150, -235)[0], P(0, 0)[0], e) + 210 * z * aw, lerp(P(150, -235)[1], P(0, 0)[1], e) + br * 0.4 * (1 - e) - 90 * z * Math.sin(Math.PI * Math.min(1, aw * 1.2)) + 60 * z * aw], wr = [g[0] + 118 * z, g[1] + 112 * z], R = bigHand({ x: wr[0], y: wr[1], ang: -138, side: 1, s, pose: "hold", wrist: 0.26, lw: w }), A = arm(wr, [wr[0] + 330 * z, wr[1] + 520 * z], R, hw), th = R.thumbOnly; back = A.under + R.body; front = th + A.over; { const q = [R.at.grip[0] - g[0], R.at.grip[1] - g[1]]; void q; } at = { watch: [g[0] - 210 * z * aw, lerp(g[1], P(0, -4)[1], e)], left: L.at.grip }; back += ""; front += left; }
   else if (mode === "close") { const e = ease(u), g = [P(70, 0)[0], lerp(P(0, -210)[1], P(0, -92)[1], e) + br * 0.3], wr = [g[0] + 128 * z, g[1] + 82 * z], R = bigHand({ x: wr[0], y: wr[1], ang: -152, side: 1, s, pose: "cover", wrist: 0.26, lw: w }), A = arm(wr, [wr[0] + 330 * z, wr[1] + 560 * z], R, hw); front = left + A.under + R.body + A.over; at = { lid: [x, g[1] + 34 * z], left: L.at.grip }; }
   else if (mode === "key") { const rt = 84 * ease(u), k = P(0, 150), g = [k[0] + 10 * z, k[1] + 34 * z], wr = [g[0] + (150 - 12 * u) * z, g[1] + (96 + 26 * u) * z], R = bigHand({ x: wr[0], y: wr[1], ang: -147 + 16 * u, side: 1, s: s * 1.02, pose: "button", wrist: 0.26, lw: w }), A = arm(wr, [wr[0] + 330 * z, wr[1] + 430 * z], R, hw); front = left + A.under + R.body + A.over; at = { key: k, keyRot: rt, grip: R.at.grip, left: L.at.grip }; }
   else throw new Error(`bv-people twoHands: no mode "${mode}" (have lay, close, key, wheel)`);

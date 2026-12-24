@@ -19,7 +19,7 @@ const kb = (s) => Math.round(s.length / 1024) + " KB";
 // ---------------------------------------------------------------- the shots
 export const hook = ({ open = 1, talk = 0.75, t = 1, arm31 = true, cog = 0 } = {}) => {
   const c = CAR.car({ win: V.HOOK.win, open, t, roof: V.HOOK.roof, dials: 0.7 }), a = arm31 ? DR.arm({ ...V.HOOK.arm31, w: 46, slip: 1, wear: "hers", t, hand: { pose: "hang", L: 250, side: -1, ang: 97 } }) : { back: "", front: "" };
-  const f = open > 0.03 && arm31 ? DR.face({ x: 392, top: 690, bottom: c.at.edge, open, full: 545, talk, cog, t }) : "";
+  const f = open > 0.03 && arm31 ? DR.face({ x: 388, top: 690, bottom: c.at.edge, open, full: 545, talk, cog, t }) : "";
   const h = arm31 ? { back: "", front: "" } : DR.hand({ pose: "over", x: 420, y: c.at.edge, w: 190, L: 280 });
   return { svg: c.inside + f + a.back + h.back + c.glass + c.body + a.front + h.front, parts: { face: f, car: c.inside + c.glass + c.body, arm: a.back + a.front } };
 };

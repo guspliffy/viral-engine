@@ -6,7 +6,7 @@ import { logArm } from "../../limbs.mjs";
 import { sp, fill, inkP, brush, tube, f1 } from "./bv-driver-kit.mjs";
 import { hand as drawHand, tone } from "./bv-driver-hand.mjs";
 const { mix, clamp, lerp, hash } = BV, DEG = 180 / Math.PI;
-export function arm({ from = [420, 1000], elbow = null, wrist = [860, 1560], w = 60, out = 1, slip = 1, wear = "free", push = 0, t = 0, tick = null, hand = null, light = [-0.6, -0.8], owner = "driver", watches = true } = {}) {
+export function arm({ from = [420, 1000], elbow = null, wrist = [860, 1560], w = 60, out = 1, slip = 1, wear = "free", push = 0, t = 0, tick = null, hand = null, light = [-0.6, -0.8], owner = "driver", watches = true, inside = 5 } = {}) {
   const M = BV.M, E = BV.E, T0 = tick ?? t, big = w > 150, ink = Math.max(3, Math.min(11, w * 0.055));
   // ---- two straight bones: they come out along the first one, then the forearm lets itself down
   const d1 = Math.atan2((elbow || wrist)[1] - from[1], (elbow || wrist)[0] - from[0]), l1 = elbow ? Math.hypot(elbow[0] - from[0], elbow[1] - from[1]) : 0, d2 = elbow ? Math.atan2(wrist[1] - elbow[1], wrist[0] - elbow[0]) : d1, fe = elbow ? Math.hypot(wrist[0] - elbow[0], wrist[1] - elbow[1]) : 14 * w, len = elbow ? l1 + fe : Math.hypot(wrist[0] - from[0], wrist[1] - from[1]), trav = Math.max(0, out) * len;
@@ -41,7 +41,7 @@ export function arm({ from = [420, 1000], elbow = null, wrist = [860, 1560], w =
     const list = WATCHES.map((v, i) => ({ ...v, i, d: v.at * full + push * 0.55 * w * (1 - v.at * 0.9) })).filter((v) => v.kind !== "free");
     if (wear === "hers") list.unshift({ at: 0, i: 0, d: fr, kind: "hers", strap: "B", size: 1.16, time: TIME[31].hers, phase: 0 });
     for (const v of list.reverse()) {
-      const r = w * (big ? 0.45 : 0.49) * v.size; if (v.d > trav - (big ? -w : 0.3 * w) || v.d > cuff + (sleeve ? 0.35 * w : 1e9)) continue;
+      const r = w * (big ? 0.4 : 0.41) * v.size; if (v.d > trav - (big ? -w : 0.3 * w) || v.d > cuff + (sleeve ? 0.35 * w : 1e9)) continue;
       const p = pos(v.d), h = H(v.d); if (p[0] < -r * 2.4 || p[0] > 1080 + r * 2.4 || p[1] < -r * 2.4 || p[1] > 1920 + r * 2.4) continue;
       let a = ang(v.d) * DEG; while (a > 90) a -= 180; while (a <= -90) a += 180; const j = (hash(v.i * 7 + 1) - 0.5) * (v.kind === "tiny" ? 26 : 15), off = v.kind === "tiny" ? (v.i % 2 ? 0.26 : -0.22) * w : (hash(v.i * 3 + 5) - 0.5) * 0.1 * w, q = [p[0] - Math.sin(ang(v.d)) * off, p[1] + Math.cos(ang(v.d)) * off];
       const S = v.time[2] + v.phase + T0, mm = v.time[1] + Math.floor(S / 60), sw = r * (v.kind === "tiny" ? 0.42 : 0.62);
@@ -65,7 +65,7 @@ export function arm({ from = [420, 1000], elbow = null, wrist = [860, 1560], w =
       if (end) for (const i of [1, 3]) { const p = hemP[i], aa = ang(a) + (i - 2) * 0.3; s += `<path d="M${f1(p[0])} ${f1(p[1])}l${f1(Math.cos(aa) * w * 0.17)} ${f1(Math.sin(aa) * w * 0.17)}" stroke="${BV.INK}" stroke-width="${f1(ink * 0.5)}" stroke-linecap="round"/>`; }
       return s;
     };
-    front += mk(cuff, trav + 0.02 * w, 0, true); back = mk(trav - 0.3 * w, trav + 2.4 * w, 0.45, false);
+    front += mk(cuff, trav + 0.02 * w, 0, true); back = mk(trav - 0.3 * w, trav + inside * w, 0.3, false);
   } else back = "";
   return { back, front, at: { wrist: Wr, elbow: El, cuff: pos(cuff), ang: a2 * DEG, free: pos(fr), hand: H2 && H2.at } };
 }
