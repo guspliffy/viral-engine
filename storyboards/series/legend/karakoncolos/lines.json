@@ -1,0 +1,216 @@
+{
+ "_about": "Say black (Karakoncolos, Turkey), folklore recipe A, 24 Dec 2026, v3 (after swipe review + two stranger checks). N the usual storyteller, G Gul (10), K the creature in its own voice, C the creature with Gul's copied voice (same cast as G, flat), O the creature with Grandma's voice, M her mother's voice: the real mother in the storm (L19, L21, L28), the creature with her voice at home (L23, L24; same cast, calm). VoxCPM2, voice base names. L30 is cut off on purpose by the cut to black.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "G": {
+   "cast": "girl"
+  },
+  "C": {
+   "cast": "girl"
+  },
+  "K": {
+   "cast": "deep-monster"
+  },
+  "O": {
+   "cast": "grandma"
+  },
+  "M": {
+   "cast": "mother"
+  }
+ },
+ "say": {
+  "L207": "In Turkey, they call it the Karakonjolos. When it walks, everyone hides their combs from it. Her mother, too.",
+  "L209": "Guel.",
+  "L210": "Guel means rose. No black.",
+  "L216": "Guel, sweetheart! You forgot your mittens!",
+  "L219": "Guel! Where are you?",
+  "L221": "Guel... answer me.",
+  "L228": "Guel! Guel! Where are you?",
+  "L229": "With Guel's voice, it had called her real mother out into the storm.",
+  "L230": "Black! Black!"
+ },
+ "lines": [
+  [
+   "L201",
+   "N",
+   "Say the word black, or it combs your hair.",
+   "low, close"
+  ],
+  [
+   "L202",
+   "K",
+   "Where are you coming from?",
+   "polite, slow, cold"
+  ],
+  [
+   "L203",
+   "G",
+   "From... the black well.",
+   "small, shaking"
+  ],
+  [
+   "L204",
+   "N",
+   "It asks three questions. One answer without black, and it combs you down to the bone.",
+   "low"
+  ],
+  [
+   "L205",
+   "K",
+   "Where are you going?",
+   "polite, closer"
+  ],
+  [
+   "L206",
+   "G",
+   "Through the black gate!",
+   "quick"
+  ],
+  [
+   "L207",
+   "N",
+   "In Turkey, they call it the Karakoncolos. When it walks, everyone hides their combs from it. Her mother, too.",
+   "telling"
+  ],
+  [
+   "L208",
+   "K",
+   "And what is your name?",
+   "almost kind"
+  ],
+  [
+   "L209",
+   "G",
+   "Gül.",
+   "without thinking"
+  ],
+  [
+   "L210",
+   "N",
+   "Gül means rose. No black.",
+   "low, short"
+  ],
+  [
+   "L211",
+   "G",
+   "Black Rose! My name is Black Rose!",
+   "screamed"
+  ],
+  [
+   "L212",
+   "N",
+   "Three answers. It had to let her go. This time.",
+   "breath out"
+  ],
+  [
+   "L213",
+   "C",
+   "My name is Black Rose.",
+   "her voice, flat, no fear in it"
+  ],
+  [
+   "L214",
+   "N",
+   "But now it had her voice.",
+   "low"
+  ],
+  [
+   "L215",
+   "N",
+   "It copies the people you love. If they call you in the storm, don't answer. Not even with black.",
+   "quick, under the run"
+  ],
+  [
+   "L216",
+   "O",
+   "Gül, sweetheart! You forgot your mittens!",
+   "warm old woman, a little out of breath"
+  ],
+  [
+   "L217",
+   "N",
+   "But Grandma doesn't wear bells.",
+   "low, dry"
+  ],
+  [
+   "L218",
+   "C",
+   "Mama! Mama, help me!",
+   "her voice, far ahead"
+  ],
+  [
+   "L219",
+   "M",
+   "Gül! Where are you?",
+   "calling, far"
+  ],
+  [
+   "L220",
+   "N",
+   "Her mother's voice. So she hid, and didn't make a sound.",
+   "low, close"
+  ],
+  [
+   "L221",
+   "M",
+   "Gül... answer me.",
+   "hoarse from the cold, slow, right beside us"
+  ],
+  [
+   "L222",
+   "G",
+   "Mama! I knew it! That wasn't you out there!",
+   "out of breath, laughing and crying"
+  ],
+  [
+   "L223",
+   "M",
+   "Sit down. Your hair is full of snow.",
+   "tender"
+  ],
+  [
+   "L224",
+   "M",
+   "Where have you been so long?",
+   "tender, slow"
+  ],
+  [
+   "L225",
+   "G",
+   "At Grandma's.",
+   "sleepy, happy"
+  ],
+  [
+   "L226",
+   "N",
+   "No black.",
+   "very low"
+  ],
+  [
+   "L227",
+   "N",
+   "And her mother had hidden the comb.",
+   "very low, slow"
+  ],
+  [
+   "L228",
+   "M",
+   "Gül! Where are you?",
+   "far outside, hoarse"
+  ],
+  [
+   "L229",
+   "N",
+   "With Gül's voice, it had called her real mother out into the storm.",
+   "low, last"
+  ],
+  [
+   "L230",
+   "G",
+   "Black!",
+   "screamed; only the first sound is used, the picture cuts to black on it"
+  ]
+ ]
+}
