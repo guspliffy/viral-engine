@@ -109,7 +109,7 @@ const CAP_LOOP = both([[0, -.215, .425], [.17, -.2, .39], [.32, -.15, .25], [.40
 function rig(o) {   // screen frame of a head: P3 = true 3-D, scr = flat
   const k = o.k ?? 200, yaw = ((((o.yaw ?? 0) + 540) % 360) + 360) % 360 - 180, pitch = clamp(o.pitch ?? 0, -30, 30), roll = o.roll ?? 0, cr = Math.cos(roll * D2R), sr = Math.sin(roll * D2R), sp = Math.sin(pitch * D2R) * .85, cy = Math.cos(yaw * D2R), sy = Math.sin(yaw * D2R);
   const scr = (x, y) => [o.x + (x * cr - y * sr) * k, o.y + (x * sr + y * cr) * k], P3 = ([X, Y, Z]) => { const x = X * cy + Z * sy, z = -X * sy + Z * cy, p = scr(x, Y + sp * z); p.push(z); return p; }, zOf = ([X, , Z]) => -X * sy + Z * cy;
-  const lt = o.light?.from ? (Math.sign(o.light.from[0] - o.x) || 1) : (typeof o.light === "number" ? o.light : 1) >= 0 ? 1 : -1, lw = Math.max(3, .023 * k);
+  const lt = o.light?.from ? (Math.sign(o.light.from[0] - o.x) || 1) : (typeof o.light === "number" ? o.light : 1) >= 0 ? 1 : -1, lw = k < 330 ? Math.max(3, .023 * k) : 7.6 + .0085 * (k - 330);
   return { k, yaw, a: Math.abs(yaw), s: yaw < 0 ? -1 : 1, pitch, roll, cr, sr, sp, cy, sy, scr, P3, zOf, lt, lw, li: Math.max(1.4, lw * .55), small: k < 120, t: o.t ?? 0, seed: o.seed ?? 1, wind: o.wind ?? [0, 0], rim: o.rim ?? null };
 }
 function shaded(g, d, f, sh, w = .055, inner = "", rule = "", ref = "") {   // a flat shape with one hard shadow on the side away from the lamp

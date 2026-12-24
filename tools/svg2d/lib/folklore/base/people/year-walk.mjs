@@ -8,7 +8,7 @@ import * as YW from "../../../legend-yw-look.mjs";
 import { elinHead, axelHead, YW_EXPR, B0, brush, curve, stroke, fillP, line, L2, along } from "../../cast/yw-kids.mjs";
 import { person, ringsFor, grow, roundCollar, sleeveArt, skirtOf, mixc, lerp, clamp, INK, f1, blob, ringPts, chainHulls, mul } from "../wardrobe.mjs";
 import { skinOfRings, solved } from "../figure.mjs";
-import { shade, shadeLow, folds, hline, vline, buttons, cape, jacket, pleats, colour, feelings, SHAPES } from "../garments.mjs";
+import { shade, shadeLow, folds, buttons, cape, colour, feelings, SHAPES } from "../garments.mjs";
 import { HANDS, uid } from "../limbs.mjs";
 import { unit, add, sub, mv } from "../../../kit/skeleton.mjs";
 import { KATE_PROP } from "./kate.mjs";
@@ -22,6 +22,11 @@ const faces = () => feelings(B0, YW_EXPR, "calm", {}, 1);
 let SIDE = "L";   // which arm is being drawn: the hand's skin asks for it (the base draws sleeve, then hand)
 const handSkin = (st) => (st.mitts?.[SIDE] ? RED(st.mitts[SIDE]) : st.cold?.[SIDE] ? COLD() : { f: YW.M.skin, s: YW.M.skinS, l: YW.M.skinL });
 const RED = (m) => { const w = 0.3 * clamp(m.wet ?? 0); return { f: mixc(YW.M.red, YW.M.redS, w), s: YW.M.redS, l: YW.M.redL }; }, COLD = () => ({ f: mixc(YW.M.skin, YW.M.blush, 0.55), s: mixc(YW.M.skinS, YW.M.lip, 0.4), l: mixc(YW.M.skinL, YW.M.blush, 0.3) });
+// light lines: the base's taperLine costs five times as much
+const vline = (X, f, i0, i1, c, w, o = {}) => { const g = typeof f === "function" ? f : () => f, L = [0, .25, .5, .75, 1].map((u) => [g(u), lerp(i0, i1, u)]).filter(([a, i]) => X.seen(a, i) > 0.06 && !X.folded?.(a, i)).map(([a, i]) => X.pt(a, i)); return L.length > 1 ? stroke(L, w, c, 1, o.a ?? 0, o.b ?? 0) : ""; };
+const hline = (X, i, c, w) => { const m = X.at(i).mid, L = Array.from({ length: 9 }, (_, j) => X.pt(m - 89 + j * 178 / 8, i)); return line(curve(L, [], false), w, c); };
+const pleats = (q, X, m, c, n = 16, i0 = 0.06) => { let d = ""; for (let j = 0; j < n; j++) { const f = -180 + 360 * (j + 0.5) / n, L = [0, .33, .66, 1].map((u) => [f, lerp(m * i0, m, u)]).filter(([a, i]) => X.seen(a, i) > 0.12 && !X.folded(a, i)).map(([a, i]) => X.pt(a, i)); if (L.length > 1) d += curve(L, [], false); } return d ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${f1(q.w * 0.42)}" stroke-linecap="round"/>` : ""; };
+function jacket(q, o) { const { S, n, w } = q, i0 = o.i0 ?? 0, e = o.e, d = S.patch((v) => -e(v), (v) => e(v), i0, n, 8); let s = d ? `<path d="${d}" fill="${o.inner.f}"/>` + (o.inner.d ? `<path d="${S.patch((v) => -e(v), (v) => -e(v) * 0.62, i0, n, 6)}" fill="${o.inner.d}" opacity=".5"/>` : "") : ""; s += o.marks?.(q) ?? ""; for (const g of [-1, 1]) s += vline(S, (v) => g * e(v), i0, n, INK, w * 0.95); return s; }
 // wool: small light and dark flecks; X = marks of a body part
 const flecks = (X, k, n, c, w, i0, i1, sd = 0) => { let d = ""; for (let i = 0; i < n; i++) { const f = -180 + 360 * hash(i * 1.7 + sd), y = lerp(i0, i1, hash(i * 2.9 + sd)); if (X.seen(f, y) < 0.2) continue; const p = X.pt(f, y); d += `M${f1(p[0])} ${f1(p[1])}l${f1((hash(i * 5.3) - 0.5) * 0.03 * k)} ${f1(0.014 * k)}`; } return d ? `<path d="${d}" stroke="${c}" stroke-width="${f1(w * k)}" stroke-linecap="round" fill="none"/>` : ""; };
 const sleeve = (c, more = () => "") => { const S = sleeveArt((A, q) => { const w = 0.014 * q.k; let s = ""; const st = (L, col, z, op = 1) => { const P = L.map(([a, v]) => A(a, v)); return P.every(Boolean) ? stroke(P.map((r) => r.p), w * z, col, op, 0.4, 0.5) : ""; }; const d = mixc(c.d, INK, 0.25); s += st([[0.2, -0.55], [0.42, -0.35], [0.64, -0.5]], c.l, 1.6, 0.85) + st([[0.3, 0.2], [0.5, 0.45], [0.74, 0.4]], d, 1.1, 0.8) + st([[1.14, 0.55], [1.34, 0.3], [1.55, 0.42]], d, 1.1, 0.8) + st([[1.25, -0.5], [1.45, -0.36], [1.62, -0.5]], c.l, 1.4, 0.85); return s + more(A, q); }), own = (fn) => (q) => { SIDE = q.S; return fn(q); }; return { inside: own(S.inside), foreInside: own(S.foreInside) }; };
