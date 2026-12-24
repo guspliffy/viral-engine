@@ -1,5 +1,5 @@
 {
-"scale": 0.567,
+"scale": 0.7201,
 "whistleScale": 1.0,
 "fallback": [],
 "segments": [
@@ -31,7 +31,7 @@
 "5 climb in 4 steps",
 10.05,
 12.5,
--15
+-16
 ],
 [
 "6 low plucks",
@@ -43,7 +43,7 @@
 "6 three nails",
 15.347,
 16.3,
--11
+-15
 ],
 [
 "7 HIS whistle",
@@ -73,13 +73,13 @@
 "9 backwards",
 24.4,
 26.62,
--13
+-16
 ],
 [
 "10 it sits down",
 28.1,
 30.0,
--13
+-15
 ],
 [
 "11 HIS whistle (glass)",
@@ -181,7 +181,7 @@
 "24 five low strokes",
 72.257,
 74.667,
--14
+-17
 ],
 [
 "25-27 HER TUNE WHOLE",
@@ -217,19 +217,19 @@
 "31 the low stroke again",
 97.133,
 99.283,
--19
+-21
 ],
 [
 "32 grab",
 99.073,
 100.087,
--12
+-14
 ],
 [
 "33 the slide, slower",
 101.933,
 104.193,
--17
+-18.5
 ]
 ]
 }

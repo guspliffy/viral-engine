@@ -66,24 +66,25 @@ const music = (file, scale, a, b, db, dip, pre = "") => { const sp = speech(a, b
 music("score.ogg", SC.scale, 0, S(23), -1.5, 9); music("score.ogg", SC.scale, S(23), S(24), -4, 0);   // 23: the cloth is in front, the line behind it
 music("score.ogg", SC.scale, S(24), S(25), -1.5, 0); music("score.ogg", SC.scale, S(25), H(27, "grab"), 0.5, 7); music("score.ogg", SC.scale, H(27, "grab"), DUR, -1.5, 9);
 const VIEW = H(11, "view", 1.95);
-music("whistle.ogg", SC.whistleScale, S(7), S(8, 0.03), 0, 8, "aecho=0.95:0.9:130:0.08,");                         // 7: outdoors
+music("whistle.ogg", SC.whistleScale, S(7), S(8, 0.03), -2, 8, "aecho=0.95:0.9:130:0.08,");                         // 7: outdoors
 music("whistle.ogg", SC.whistleScale, S(11), VIEW, -1, 6, "lowpass=f=1000,lowpass=f=1500,");                      // 11: behind the glass; when the window comes into view it opens
-music("whistle.ogg", SC.whistleScale, VIEW, S(12), 3, 5, "lowpass=f=1900,");
-music("whistle.ogg", SC.whistleScale, S(15), S(17), 0, 8); music("whistle.ogg", SC.whistleScale, S(28), S(29, 0.1), 1, 3);
+music("whistle.ogg", SC.whistleScale, VIEW, S(12), 1, 5, "lowpass=f=1900,");
+music("whistle.ogg", SC.whistleScale, S(15), S(17), -4, 7); music("whistle.ogg", SC.whistleScale, S(28), S(29, 0.1), 1, 3);
 
+const soft = (db) => (db > -9 ? -9 + (db + 9) * 0.45 : db);   // the loudest hits stay under the master limiter
 // ---- one sound: peak in dBFS, its loudest moment at t (through shelf: quiet lead-in skipped)
 const one = (id, t, db, len = 1.5, { take = 0, pre = "", fo = 0.25, stop = 0, on = false } = {}) => {
   const s = get(id, take), file = s.file, skip = s.skip, r = pre.match(/asetrate=(\d+)/), sp = r ? r[1] / 44100 : 1;
   const t0 = on ? t : t - (s.hit - skip) / sp; let L = Math.min(len, (s.sec - skip) / sp);
   if (stop) L = Math.min(L, stop - t0); if (L <= 0.02) return;
   const m = level(file, pre, skip, L * sp), fd = Math.min(fo, L);
-  add(file, t0, `atrim=start=${skip},asetpts=PTS-STARTPTS,${pre}atrim=0:${L.toFixed(3)},afade=t=out:st=${(L - fd).toFixed(3)}:d=${fd.toFixed(3)},volume=${(db - m.peak).toFixed(2)}dB`);
+  add(file, t0, `atrim=start=${skip},asetpts=PTS-STARTPTS,${pre}atrim=0:${L.toFixed(3)},afade=t=out:st=${(L - fd).toFixed(3)}:d=${fd.toFixed(3)},volume=${(soft(db) - m.peak).toFixed(2)}dB`);
   rows.push([id, t.toFixed(2), `${db}`]);
 };
 // one slice of a file (from `ss`, `len` long), its start at t
 const cut = (id, take, ss, t, db, len, pre = "", fo = 0.08) => {
   const file = get(id, take).file, m = level(file, pre, ss, len);
-  add(file, t, `atrim=start=${ss},asetpts=PTS-STARTPTS,${pre}atrim=0:${len.toFixed(3)},afade=t=in:d=0.004,afade=t=out:st=${Math.max(0, len - fo).toFixed(3)}:d=${fo},volume=${(db - m.peak).toFixed(2)}dB`);
+  add(file, t, `atrim=start=${ss},asetpts=PTS-STARTPTS,${pre}atrim=0:${len.toFixed(3)},afade=t=in:d=0.004,afade=t=out:st=${Math.max(0, len - fo).toFixed(3)}:d=${fo},volume=${(soft(db) - m.peak).toFixed(2)}dB`);
   rows.push([id, t.toFixed(2), `${db}`]);
 };
 // a bed with no loop: chunks of different takes / offsets, crossfaded; db = mean
@@ -110,7 +111,7 @@ trimOn(SIG, `atrim=start=4.150:end=4.400,asetpts=PTS-STARTPTS,${SQ}afade=t=out:s
 trimOn(SIG, `atrim=start=5.515:end=6.000,asetpts=PTS-STARTPTS,${SQ}afade=t=out:st=0.58:d=0.06`, B);
 const top = (p) => { const b = execFileSync("ffmpeg", ["-v", "error", "-i", p, "-ac", "1", "-ar", "44100", "-f", "f32le", "-"]), a = new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); let k = 0; a.forEach((v, i) => { if (Math.abs(v) > Math.abs(a[k])) k = i; }); return k / 44100; };
 const LAND = top(B), LA = dur(A), HALF = 0.15, pkA = level(A, "").peak, pkB = level(B, "").peak;
-const sig = (part, t, db, pre = "", a = 0, b = 9) => { add(part, t, `atrim=start=${a}:end=${b},asetpts=PTS-STARTPTS,${pre}volume=${(db - (part === A ? pkA : pkB)).toFixed(2)}dB`); rows.push(["SIGNATURE", t.toFixed(3), `${db}`]); };
+const sig = (part, t, db, pre = "", a = 0, b = 9) => { add(part, t, `atrim=start=${a}:end=${b},asetpts=PTS-STARTPTS,${pre}volume=${(db - 3.5 - (part === A ? pkA : pkB)).toFixed(2)}dB`); rows.push(["SIGNATURE", t.toFixed(3), `${db}`]); };
 sig(A, 0, -5, "", HALF);                                                                                 // frame 0: its second half (the first half is the film's last sound)
 sig(A, H(1, "roll", 0.6), -3); sig(B, H(1, "land", 1.7) - LAND, -2.5);
 for (let k = 0; k < 5; k++) sig(A, H(24, `turn${k + 1}`, 0.5 + 0.5 * k), -3 + 0.3 * k, k ? rate(1 - 0.035 * k) : "");   // each a little lower
@@ -119,7 +120,7 @@ const SIGT = [[1, H(1, "roll", 0.6)], ...[1, 2, 3, 4, 5].map((k) => [24, H(24, `
 
 // ==== own composites from real parts: the two pulls (2 = 15), a snow step, the glass knock, the spade
 const comp = (parts, out, post = "anull") => { const a = [], g = []; parts.forEach(([id, take, ss, len, at, db, pre = ""], i) => { const p = get(id, take).file, m = level(p, pre, ss, len); a.push("-i", p); g.push(`[${i}:a]aformat=channel_layouts=mono,aresample=44100,atrim=start=${ss}:end=${ss + len},asetpts=PTS-STARTPTS,${pre}afade=t=in:d=0.003,afade=t=out:st=${Math.max(0, len * 0.6).toFixed(3)}:d=${(len * 0.4).toFixed(3)},volume=${(db - m.peak).toFixed(2)}dB,adelay=${Math.round(at * 1000)}:all=1[p${i}]`); }); ff(...a, "-filter_complex", g.join(";") + ";" + parts.map((_, i) => `[p${i}]`).join("") + `amix=inputs=${parts.length}:normalize=0:duration=longest,${post}[o]`, "-map", "[o]", "-ar", "44100", "-ac", "1", out); };
-const file = (p, t, db, pre = "") => { add(p, t, `${pre}volume=${(db - level(p, pre).peak).toFixed(2)}dB`); rows.push([p.split("/").pop().replace(".wav", ""), t.toFixed(2), `${db}`]); };
+const file = (p, t, db, pre = "") => { add(p, t, `${pre}volume=${(soft(db) - level(p, pre).peak).toFixed(2)}dB`); rows.push([p.split("/").pop().replace(".wav", ""), t.toFixed(2), `${db}`]); };
 const PULL = `${TMP}/pull.wav`, GK = `${TMP}/glassknock.wav`, SPADE = `${TMP}/spade.wav`, NAIL = `${TMP}/nail.wav`;
 comp([["vl-sheet-slide", 0, 0.95, 0.42, 0, -9, "highpass=f=500,"], ["leather-rub", 0, 2.40, 0.14, 0.12, -3], ["leather-rub", 0, 1.45, 0.12, 0.27, -5], ["s2-string", 1, 0.2, 0.26, 0.05, -5]], PULL, "equalizer=f=350:t=q:w=1:g=4");
 comp([["wl-knock", 1, 0, 0.3, 0, -2], ["glass-tap-nail", 0, 0.385, 0.25, 0.002, -12]], GK, "lowpass=f=2400");
@@ -135,16 +136,16 @@ bed(FIRE, S(6), H(6, "nail3", 3.6) + 0.17, -48, { pre: "lowpass=f=900,highpass=f
 bed(WIND, S(7), S(8), -38, { pre: HP, fi: 0.02, fo: 0.02 });
 bed([["wind-chimney", 0]], F(8, "B"), S(10), -44, { pre: "highpass=f=180,", fi: 0.3, fo: 0.05 });
 bed([["horse-walk", 0]], S(11), S(12), -33, { fi: 0.01, fo: 0.01 }); bed(CROWD, S(11), S(12), -37, { pre: HP, fi: 0.01, fo: 0.01 });
-bed(WIND, S(12), S(15), -50, { pre: HP, fi: 0.05, fo: 0.02 });
+bed([["wind-chimney", 1], ["winter-wind", 1]], S(12), S(15), -42, { pre: HP, fi: 0.05, fo: 0.02 });
 bed([["coals", 0]], S(15), S(17), -46, { pre: HP, fi: 0.02, fo: 0.02 }); bed(CROWD, S(15), S(17), -45, { pre: "lowpass=f=700,", fi: 0.02, fo: 0.02 });
-bed(WIND, S(17), S(19), -48, { pre: HP, fi: 0.05, fo: 0.02 });
+bed(WIND, S(17), S(19), -43, { pre: HP, fi: 0.05, fo: 0.02 });
 bed([["wind-window", 0], ["winter-wind", 0]], S(20), S(21), -38, { pre: "highpass=f=180,", fi: 0.1, fo: 0.1 });
-bed(FIRE, H(21, "candle", 0.3) + 0.3, S(24), -47, { pre: HP, fi: 0.3, fo: 0.01 }); bed(FIRE, S(25), S(26), -48, { pre: HP, fi: 0.4, fo: 0.1 });
+bed(FIRE, H(21, "candle", 0.3) + 0.3, S(24), -47, { pre: HP, fi: 0.3, fo: 0.01 }); bed(FIRE, H(24, "land", 3.56) + 0.1, S(26), -43, { pre: HP, fi: 0.4, fo: 0.1 });
 bed(WIND, S(26), S(27), -36, { pre: HP, fi: 0.08, fo: 0.2 }); bed([["vl-m-morning", 1]], S(27), H(27, "grab", 2.6), -44, { pre: HP, fi: 0.3, fo: 0.1 });
 bed(CROWD, S(28), HEADS, -30, { pre: HP, fi: 0.02, fo: 0.01 }); bed(WIND, HEADS, S(29), -42, { pre: HP, fi: 0.2, fo: 0.02 });
 bed([["winter-wind", 1], ["wind-grass", 0]], S(29), S(30), -39, { pre: HP, fi: 0.02, fo: 0.02 });
 bed(WIND, S(30), H(30, "off", 1.2), -46, { pre: "lowpass=f=500,", fi: 0.02, fo: 0.05 }); bed([["wind-gust", 0], ["winter-wind", 0]], H(30, "off", 1.2), H(30, "land", 4.88) + 0.1, -33, { pre: "highpass=f=180,", fi: 0.1, fo: 0.08 });
-bed(HOWL, S(31, 0.5), H(34, "off", 0.04), -46, { pre: "highpass=f=200,lowpass=f=1800,", fi: 0.5, fo: 0.2 });
+bed(HOWL, S(31, 0.5), S(34), -43, { pre: "highpass=f=200,lowpass=f=1800,", fi: 0.5, fo: 0.3 }); bed(HOWL, S(34, -0.3), DUR, -48, { pre: "highpass=f=200,lowpass=f=1800,", fi: 0.3, fo: 0.003 });
 
 // ==== bells: one far stroke in 7, tried in 20, the wedding from 26, cut in the middle when the heads turn
 one("kr-church-bell", S(7, 0.55), -17, 3.2, { stop: S(8), fo: 0.05, pre: "lowpass=f=2200,aecho=0.9:0.8:210:0.25," });
@@ -185,7 +186,7 @@ one("hand-pat", H(8, "catch", 2.2), -12, 0.35, { take: 2, pre: "lowpass=f=1800,"
 cut("anvil", 0, 3.262, H(9, "rail", 2.2), -8, 0.5, rate(1.25) + "highpass=f=800,", 0.4); one("s2-neck", H(9, "jerk", 2.42), -10, 0.35, { take: 5 }); one("s2-scared", H(9, "jerk", 2.42) + 0.2, -19, 0.4, { take: 1 });
 // ==== 10: under the blanket: her breath, her heart; it sits down
 one("mp-rustle", S(10, 0.12), -9, 0.55, { take: 3, pre: "lowpass=f=3000," });
-["breath1", "breath2", "breath3"].forEach((n, k) => one(["bb-breath", "s2-scared", "bb-breath"][k], H(10, n, [0.1, 0.62, 2.0][k]) + 0.12, -8, 0.75, { take: [1, 2, 2][k], pre: "lowpass=f=2300,equalizer=f=300:t=q:w=1:g=4," }));
+["breath1", "breath2", "breath3"].forEach((n, k) => one(["bb-breath", "s2-scared", "bb-breath"][k], H(10, n, [0.1, 0.62, 2.0][k]) + 0.12, -14, 0.75, { take: [1, 2, 2][k], pre: "lowpass=f=2300,equalizer=f=300:t=q:w=1:g=4," }));
 [0.25, 0.85, 1.72, 2.12, 2.5].forEach((s, k) => one("heartbeat", S(10, s), -9 + Math.max(0, k - 1), 0.5, { take: k % 2, pre: "lowpass=f=900," }));
 one("dr-mattress-creak", H(10, "sink", 0.92) + 0.12, -7, 1.0, { take: 3 }); one("chair-moan", H(10, "sink", 0.92) + 0.25, -13, 0.6, { pre: rate(0.62) }); one("sack-thump", H(10, "down", 1.42), -7, 0.6, { pre: "lowpass=f=900," }); one("s2-spring", H(10, "down", 1.42) + 0.12, -14, 0.8, { take: 2, pre: rate(0.7) });
 // ==== 11: bright: shop bell, sleigh, his hand on her shoulder
@@ -199,7 +200,7 @@ one("hand-pat", H(13, "catch", 1.39), -5, 0.35, { take: 1, pre: "lowpass=f=3000,
 cut("iz-robe", 0, 1.95, H(14, "reach", 0.45) + 0.1, -21, 0.5, HP); one("iz-handlaid", H(14, "find", 1.3), -16, 0.8, { take: 1 }); one("iz-handrub", H(14, "close", 1.5) + 0.1, -22, 0.8); one("bb-breath", H(14, "forget", 2.76) + 0.5, -23, 0.7, { take: 3 });
 // ==== 15-16: the blue scarf: the SAME two pulls as in 2; three knocks on the glass
 one("vl-cloth-throw", H(15, "cloth", 0.05) + 0.05, -14, 0.4, { take: 1 }); cut("vl-sheet-slide", 0, 0.95, H(15, "cloth", 0.05) + 0.15, -16, 0.55, HP); one("s2-string", H(15, "tied", 0.74), -16, 0.3, { take: 0 });
-file(PULL, H(15, "pull1", 0.92) - 0.1, -4); file(PULL, H(15, "pull2", 1.47) - 0.1, -3);
+file(PULL, H(15, "pull1", 0.92) - 0.1, -6); file(PULL, H(15, "pull2", 1.47) - 0.1, -4);
 [1, 2, 3].forEach((k) => file(GK, H(16, `knock${k}`, 1.14 + 0.36 * k), -7 + (k === 3 ? 1 : 0)));
 // ==== 17: the brush, a calm terrible rhythm; 18: the knot
 [1, 2, 3, 4].forEach((k) => { const t = H(17, `stroke${k}`, 0.12 + 0.8 * (k - 1)); cut("lt-comb", 0, [0.02, 0.42, 1.62, 0.1][k - 1], t, -13, 0.5, "highpass=f=350,", 0.15); cut("dr-hair-hiss", 0, 0.93, t + 0.04, -10, 0.4, "", 0.1); });
@@ -223,7 +224,7 @@ one("iz-handlaid", H(25, "catch", 2.0), -13, 0.9, { take: 0 }); one("s2-neck", H
 one("iz-cloth", H(27, "hand", 2.3), -17, 0.4, { take: 2 }); one("vl-cloth-throw", G27, -3, 0.4, { take: 3 }); one("s2-sack", G27 + 0.01, -7, 0.35, { take: 0 }); one("cloth-flap", G27 + 0.25, -12, 0.45, { fo: 0.2 }); one("iz-dust", G27 + 0.1, -18, 0.6, { take: 0, fo: 0.3 }); [0.22, 0.39, 0.55].forEach((s, k) => one("step-wood", G27 + s, -11 - 2 * k, 0.3, { take: k + 1 }));
 // ==== 28: doors, bells, a whole village, and it all stops
 one("door-heavy", H(28, "door", 0.02) + 0.25, -14, 1.0, { take: 2 }); [0.1, 0.4].forEach((s) => snow(H(28, "stand", 0.85) + s, -13)); one("vl-cloth-throw", H(28, "stand", 0.85), -11, 0.35, { take: 5 });
-one("re-gasp", HEADS + 0.06, -14, 0.45, { take: 1 }); one("re-gasp", HEADS + 0.2, -18, 0.45, { take: 4, pre: rate(0.8) }); one("re-gasp", HEADS + 0.38, -21, 0.45, { take: 6, pre: rate(1.08) }); one("iz-cloth", H(28, "hat", 2.2), -19, 0.35, { take: 3 });
+one("re-gasp", HEADS + 0.22, -18, 0.45, { take: 1 }); one("re-gasp", HEADS + 0.36, -21, 0.45, { take: 4, pre: rate(0.8) }); one("re-gasp", HEADS + 0.52, -23, 0.45, { take: 6, pre: rate(1.08) }); one("iz-cloth", H(28, "hat", 2.2), -19, 0.35, { take: 3 });
 // ==== 29: he bends down; the spade bounces off the frozen ground
 one("iz-cloth", H(29, "bend", 0.05) + 0.12, -18, 0.4, { take: 2 }); snow(H(29, "bend", 0.05) + 0.1, -18); file(SPADE, H(29, "spade1", 0.25), -7); file(SPADE, H(29, "spade2", 1.5), -5); one("stone-crush", H(29, "spade2", 1.5) + 0.35, -26, 0.6, { fo: 0.3 });
 // ==== 30: the three nails come out again (iron screams, wood lets go), the lid, the wind; the bow falls into the snow
@@ -231,13 +232,13 @@ one("iz-cloth", H(29, "bend", 0.05) + 0.12, -18, 0.4, { take: 2 }); snow(H(29, "
 one("door-creak-real", H(30, "lid", 0.76), -8, 0.6, { on: true, take: 0, stop: H(30, "off", 1.2) + 0.1, fo: 0.1, pre: rate(0.8) }); one("plank-fall-hall", H(30, "off", 1.2), -7, 0.9, { fo: 0.4, pre: "lowpass=f=4000," }); one("bus-dust", H(30, "off", 1.2) + 0.1, -20, 1.2, { take: 1, fo: 0.6 });
 [1, 2, 3].forEach((k) => one("iz-cloth", H(30, `turn${k}`, 2.55 + 0.6 * (k - 1)) + 0.08, -19, 0.35, { take: 2 + (k % 2) })); cut("vl-sheet-slide", 0, 0.95, H(30, "bow", 3.98), -10, 0.38, HP, 0.12); one("vl-cloth-throw", H(30, "land", 4.88), -9, 0.16, { take: 4, pre: "lowpass=f=2200,", fo: 0.1 }); cut("steps-snow-real", 1, 0.45, H(30, "land", 4.88) - 0.02, -15, 0.12, "", 0.08);
 // ==== 31: the iron door, black, keys, a drip; the bed creaks: somebody sits there
-const SHUT = H(31, "doorshut", 0.26); one("door-slam-metal", SHUT, -2, 1.4, { take: 1, fo: 1.0 }); one("bb-cell", SHUT, -7, 0.9, { take: 0, fo: 0.5 }); one("golem-attic-thud", SHUT, -6, 0.4); one("keys-jingle", SHUT + 0.6, -16, 0.7, { take: 1, fo: 0.4 }); one("vl-key-lock", SHUT + 0.42, -15, 0.5, { take: 1 });
+const SHUT = H(31, "doorshut", 0.26); one("door-slam-metal", SHUT, -2, 1.4, { take: 1, fo: 1.0, pre: "equalizer=f=2000:t=o:w=2:g=-8," }); one("bb-cell", SHUT, -7, 0.9, { take: 0, fo: 0.5, pre: "equalizer=f=2000:t=o:w=2:g=-8," }); one("golem-attic-thud", SHUT, -6, 0.4); one("vl-key-lock", VE("L26", 0.14), -12, 0.5, { take: 1 }); one("keys-jingle", VE("L26", 0.5), -14, 0.7, { take: 1, fo: 0.4 });
 one("hr-drip-drain", S(31, 1.75), -17, 0.9, { take: 1 }); one("hr-drip-drain", S(32, 0.02), -20, 0.9, { take: 2, stop: H(32, "catch", 0.85) }); one("hr-drip-drain", S(33, 0.25), -23, 0.9, { take: 4 });
 one("sigh-man", S(31, 0.75), -23, 0.7, { take: 2 }); one("dr-mattress-creak", H(31, "creak", 1.6), -7, 0.9, { take: 3 }); one("chair-moan", H(31, "creak", 1.6) + 0.1, -14, 0.9, { pre: rate(0.7) });
 // ==== 32: he throws himself forward
 one("gasp", H(32, "lunge", 0.36), -8, 0.5, { take: 1 }); one("dr-mattress-creak", H(32, "lunge", 0.36) + 0.1, -10, 0.4, { take: 0 }); one("kr-chain-snap", H(32, "lunge", 0.36) + 0.12, -13, 0.4, { take: 1 }); one("hand-pat", H(32, "catch", 0.85), -3, 0.3, { take: 1 }); one("bus-creak", H(32, "catch", 0.85), -17, 0.6, { take: 1 });
 // ==== 33: his breath shakes, the fingers slip, one after the other
-one("breath-panic", S(33, 0.05), -15, 2.25, { take: 1, on: true, stop: H(34, "off", 0.04), fo: 0.1 }); [1, 2, 3, 4, 5, 6].forEach((k) => { const t = H(33, `slip${k}`, 0.2 + 0.32 * k); one("dr-cloth-rasp", t, -14 + k * 0.6, 0.3, { take: k % 4 }); if (k % 2) one("iz-knuckle", t, -15, 0.1, { take: k }); });
+one("breath-panic", S(33, 0.05), -17, 2.25, { take: 1, on: true, stop: H(34, "off", 0.04), fo: 0.1 }); [1, 2, 3, 4, 5, 6].forEach((k) => { const t = H(33, `slip${k}`, 0.2 + 0.32 * k); one("dr-cloth-rasp", t, -14 + k * 0.6, 0.3, { take: k % 4 }); if (k % 2) one("iz-knuckle", t, -15, 0.1, { take: k }); });
 [0.5, 1.05, 1.5, 1.88].forEach((s, k) => one("heartbeat", S(33, s), -13 + k, 0.45, { take: k % 2 }));
 // ==== 34: his hands come off. Only the wood
 one("iz-cloth", H(34, "off", 0.04) + 0.03, -17, 0.25, { take: 2 }); one("iz-gasp", H(34, "off", 0.04) + 0.12, -17, 0.35, { take: 0, fo: 0.1 });
@@ -246,8 +247,8 @@ one("iz-cloth", H(34, "off", 0.04) + 0.03, -17, 0.25, { take: 2 }); one("iz-gasp
 const k = ins.length / 2, pre = `${TMP}/pre.wav`, rest = `${TMP}/rest.wav`, full = `${TMP}/full.f32.wav`;
 const bus = (a, b, o) => Array.from({ length: b - a }, (_, i) => `[a${i + a}]`).join("") + `amix=inputs=${b - a}:normalize=0:dropout_transition=0,apad=whole_dur=${DUR.toFixed(3)}${o}`;
 // real silence where the story asks for it: before the voice of 1..34 nothing else sounds in these windows
-const SIL = [[H(6, "nail3", 3.6) + 0.18, S(7)], [S(19, -0.02), S(20)], [S(24), H(24, "turn1", 0.5) - 0.004], [H(24, "sink", 2.96) - 0.03, S(25)], [H(30, "land", 4.88) + 0.17, S(31)]];
-const EXTRA = [].map(([id, d]) => { const l = LINE[id]; return `(1-${(1 - lin(-d)).toFixed(4)}*min(clip((t-${(l.at - 0.14).toFixed(2)})/0.12,0,1),clip((${(l.end + 0.2).toFixed(2)}-t)/0.2,0,1)))`; });
+const SIL = [[H(6, "nail3", 3.6) + 0.18, S(7)], [S(19, -0.02), S(20)], [S(24), H(24, "turn1", 0.5) - 0.004], [H(24, "sink", 2.96) - 0.03, H(24, "land", 3.56) + 0.1], [H(30, "land", 4.88) + 0.17, S(31)]];
+const EXTRA = [["L13", 4.5], ["L26", 4], ["L07", 1.5], ["L09", 2], ["L14", 1.5], ["L25", 0.5]].map(([id, d]) => { const l = LINE[id]; return `(1-${(1 - lin(-d)).toFixed(4)}*min(clip((t-${(l.at - 0.14).toFixed(2)})/0.12,0,1),clip((${(l.end + 0.2).toFixed(2)}-t)/0.2,0,1)))`; });
 const GATE = `volume='(1-min(1,${SIL.map(([a, b]) => `between(t,${a.toFixed(3)},${b.toFixed(3)})`).join("+")}))${EXTRA.map((x) => "*" + x).join("")}':eval=frame`;
 const graph = f.join(";") + ";" + bus(0, NV, ",acompressor=threshold=-18dB:ratio=2.2:attack=5:release=120:makeup=1.2,asplit=2[v][sc]") + ";" + bus(NV, k, "[r0]") +
   `;[r0][sc]sidechaincompress=threshold=0.03:ratio=2:attack=20:release=240:makeup=1,asetnsamples=64,${GATE},afade=t=in:d=0.001,asplit=2[r][ro];[v][r]amix=inputs=2:normalize=0,highpass=f=55,atrim=0:${DUR.toFixed(3)},afade=t=out:st=${(DUR - 0.003).toFixed(3)}:d=0.003[out];[ro]highpass=f=55,atrim=0:${DUR.toFixed(3)}[rest]`;

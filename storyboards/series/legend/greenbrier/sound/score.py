@@ -181,7 +181,7 @@ s.end()
 s = Seg("4 viola", H(4, "soft", .1), 2.5, -24, stop=S(5), damp=.15); t = H(4, "soft", .1)
 s.tone("vlas", t, S(5) - t, [(0, midi("F4")), (.9, midi("F4")), (1.6, midi("E4")), (2.4, midi("E4") - .3)], [(0, 0), (.35, .8), (1.2, 1), (1.9, .7), (2.35, .3)], g=.7); s.end()
 # ---- 5: four steps up to the straight look
-s = Seg("5 climb in 4 steps", S(5, .05), 0, -15, stop=S(6), damp=.02)
+s = Seg("5 climb in 4 steps", S(5, .05), 0, -16, stop=S(6), damp=.02)
 T5 = [S(5, .1), H(5, "thumb", .6), H(5, "bow", 1.25), H(5, "us", 1.95)]; CH = [("D3", "Ab3", "D4"), ("Eb3", "A3", "Eb4"), ("F3", "B3", "F4"), ("F#3", "C4", "F#4", "G4", "C5", "C#5")]
 for k, t in enumerate(T5):
     e = T5[k + 1] if k < 3 else S(6)
@@ -194,7 +194,7 @@ for k, n in enumerate(["D2", "C#2", "C2", "B1"]):
     t = S(6, .2) + .72 * k
     if t < n1 - .2: s.note("cbp", n, t, 1.0, g=.9, att=.002, rel=.3, loud=True); s.note("cbp", midi(n) + 12, t, .8, g=.3, att=.002, rel=.3)
 s.end()
-s = Seg("6 three nails", n1 - .02, 0, -11, stop=S(7, -.2), damp=.03)
+s = Seg("6 three nails", n1 - .02, 0, -15, stop=S(7, -.2), damp=.03)
 for k, t in enumerate([n1, n2, n3]):
     s.drum(hc.GIANT % ("f_1" if k < 2 else "ff_1"), t, .6 + .2 * k, dur=.6); s.drum(hc.BD % "fff_1", t, .5 + .2 * k, dur=.6)
     for n in ("C2", "Db2", "F#2"): s.note("vc", midi(n) - 0, t, .3, g=.45 + .15 * k, swell=(1.3, .1), att=.003, rel=.06, loud=True, hum=False)
@@ -211,7 +211,7 @@ for n, g in (("D2", .9), ("D3", .5), ("Ab2", .5)): s.tone("vcs", sk, 1.1, [(0, m
 s.end()
 # ---- 9: each step a hit, growing; between them low bows creep; stop on the rail
 st, ld, rail = [H(9, "step1", .5), H(9, "step2", 1.42)], [H(9, "land1", .86), H(9, "land2", 2.12)], H(9, "rail", 2.2)
-s = Seg("9 backwards", S(9, .1), 0, -13, stop=rail + .12, damp=.05)
+s = Seg("9 backwards", S(9, .1), 0, -16, stop=rail + .12, damp=.05)
 for k in range(2):
     for n in (("D2", "Eb2") if k == 0 else ("D2", "Eb2", "A2", "Bb2")): s.note("vc", n, st[k], ld[k] - st[k] + .02, g=.4 + .3 * k, swell=(.12, .9), glide=1.0, att=.08, rel=.02, loud=k > 0, hum=False)
     for n in (("C2", "Db2", "G2") if k == 0 else ("C2", "Db2", "F#2", "D4", "Eb4", "Ab4", "A4")): s.note("vc" if n[-1] == "2" else "vla", n, ld[k], .5 if k == 0 else .3, g=.4 + .35 * k, swell=(1.35, .15), att=.004, rel=.08, loud=True, hum=False)
@@ -219,7 +219,7 @@ for k in range(2):
 s.end()
 # ---- 10: the mattress sinks: low strings go down with it, deep hit
 a, b = H(10, "sink", .92), H(10, "down", 1.42)
-s = Seg("10 it sits down", a - .02, 0, -13, stop=S(11), damp=.12)
+s = Seg("10 it sits down", a - .02, 0, -15, stop=S(11), damp=.12)
 for n, g in (("A2", .9), ("E3", .4)): s.tone("vcs", a, b - a + .3, [(0, midi(n)), (b - a, midi(n) - 7), (b - a + .3, midi(n) - 7)], [(0, .1), (b - a - .03, 1), (b - a + .3, 0)], g=g, loud=True, base=midi(n) - 3)
 s.drum(hc.GIANT % "ff_1", b, 1.0, rate=.85); s.drum(hc.BD % "fff_2", b, .8)
 for n in ("C2", "Db2", "F#2"): s.note("vc", n, b, .9, g=.6, swell=(1.3, .06), att=.005, rel=.3, loud=True, hum=False)
@@ -282,7 +282,7 @@ for k, (i, n) in enumerate(L23):
     t += w[k]
 s.end()
 # ---- 24: only one low stroke under each step, each stronger
-s = Seg("24 five low strokes", H(24, "turn1", .5) - .01, 0, -14, stop=H(24, "sink", 2.96) - .06, damp=.06)
+s = Seg("24 five low strokes", H(24, "turn1", .5) - .01, 0, -17, stop=H(24, "sink", 2.96) - .06, damp=.06)
 for k in range(5):
     a = H(24, f"turn{k + 1}", .5 + .5 * k); d = H(24, f"stop{k + 1}", .78 + .5 * k) - a + .1; g = .45 + .14 * k
     for n in ("D2", "D3") if k < 2 else ("D2", "D3", "Ab2", "Eb3"): s.tone("vcs", a, d, [(0, midi(n) + k), (d, midi(n) + k + .5)], [(0, 0), (.03, 1), (d - .08, .8), (d, 0)], g=g * (1 if n == "D2" else .5), loud=True, base=midi(n) + k)
@@ -321,14 +321,14 @@ for j, (i, n) in enumerate([("tuba", "D2"), ("cbs", "D2"), ("tbn", "A2"), ("vcs"
 for k in range(3): s.drum(hc.GIANT % "f_1", H(30, f"turn{k + 1}", 2.5 + .6 * k), .4 + .25 * k, dur=1.0)
 s.drum(hc.BD % "fff_1", b, .8, dur=1.0); s.end()
 # ---- 31: the low stroke of frame 0
-a = H(31, "head", 1.2); b = H(31, "creak", 1.6); s = cello_slide("31 the low stroke again", a, b, b + .8, E(31) + .05, -19); s.end()
+a = H(31, "head", 1.2); b = H(31, "creak", 1.6); s = cello_slide("31 the low stroke again", a, b, b + .8, E(31) + .05, -21); s.end()
 # ---- 32: up to the grab, hit, dead before he speaks
-a, b = H(32, "turn1", .14), H(32, "catch", .85); s = Seg("32 grab", a, 0, -12, stop=b + .3, damp=.22)
+a, b = H(32, "turn1", .14), H(32, "catch", .85); s = Seg("32 grab", a, 0, -14, stop=b + .3, damp=.22)
 for i, n, g in (("vc", "D2", .7), ("vc", "Eb2", .6), ("vla", "D4", .5), ("vln", "Ab4", .5), ("vln", "A4", .5)): s.note(i, n, a + .05, b - a - .06, g=g, swell=(.05, 1.0), glide=3, att=.1, rel=.01, loud=True, hum=False)
 for n in ("C2", "Db2", "G2", "D4", "Eb4", "Ab4", "A4"): s.note("vc" if n[-1] == "2" else "vla", n, b, .3, g=.8, swell=(1.4, .05), att=.003, rel=.08, loud=True, hum=False)
 s.drum(hc.BD % "fff_1", b, 1.0, dur=.5); s.drum(hc.GIANT % "ff_1", b, .6, dur=.4); s.end()
 # ---- 33: the slide of frame 0 once more, slower; it stops when his hands come off. 34: no music, only the wood
-a, b = S(33, .1), H(34, "off", .04); s = cello_slide("33 the slide, slower", a, H(33, "slip1", .55), b, b + .02, -17, stop=b + .02); s.end()
+a, b = S(33, .1), H(34, "off", .04); s = cello_slide("33 the slide, slower", a, H(33, "slip1", .55), b, b + .02, -18.5, stop=b + .02); s.end()
 
 for x, name in ((OUT, "score"), (WH, "whistle")):
     y = x[:int(END * SR)]; peak = np.abs(y).max(); sc = min(1.0, .89 / peak); tmp = f"/tmp/gb-{name}.wav"; wavfile.write(tmp, SR, (y * sc).astype(np.float32))
