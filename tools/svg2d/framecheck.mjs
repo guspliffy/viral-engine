@@ -14,7 +14,7 @@
 // CAPTION_TAIL: the last word is still spoken for less than CAPTION_TAIL_S after a cut, so the old caption flashes over the
 // new picture (The Wendigo, 22 Dec 2026: 3 of 33 lines, found by eye). Start the new shot when the word ends. Needs LINES.
 // CAPTION_TORN (warn): one caption shows the last words of a sentence and the start of the next ("key. And nobody there."), because the
-// board still splits its lines by length (He is already home, 24 Dec 2026: 9 of 24 lines, found by eye). Use capGroups() of
+// board still splits its lines by length (He is already home, 24 Dec 2026: 4 of 24 lines, found by eye). Use capGroups() of
 // lib/captions.mjs, or breaks by hand. Needs the export LINE = { id: { phrases: [{ ws: [[word, t0, t1], ..], at }], at } }.
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
