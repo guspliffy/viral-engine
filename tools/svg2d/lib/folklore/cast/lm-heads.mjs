@@ -70,7 +70,7 @@ const FARMER = {
   nw: [[0, .1, .7, 1, .8, 1, .8, .55, .1], [0, 0, .6, 1, .9, 1, 1, 1, .4], [0, 0, .5, .9, 1, 1, 1, 1, .8]],
   mouth: [[0, .312, .1, .1], [.25, .312, .1, .066], [.4, .3, .1, .016], [.4, .26, .03, .01], [.35, .26, .02, .01]], ear: [[-.4, .06, 1.15], [-.25, .08, 1.22], [-.045, .07, 1.2], [.15, .07, 1.12], [.395, .06, 1.0]], earF: [[.4, .06, 1.15], [.43, .06, .55], [.3, .04, .4], [-.3, .05, .6], [-.395, .06, 1.0]], earR: .108,
   browY: -.095, brow: { o: [-.108, .036], m: [-.02, -.012], i: [.08, .004], w: .056 }, irisR: .047, lash: .024, blushAt: [[-.235, .1, .078], [-.06, .1, .08], [.21, .1, .07]], neck: [[0, .42], [.01, .42], [-.04, .38], [-.02, .38], [0, .38]],
-  hair: { rx: .4, rz: .47, zc: -.03, yc: -.07, ry: .44, hem: [[-170, .15, .01], [-158, .11, 0], [-146, .16, .01], [-133, .11, 0], [-113, .14, .02], [-97, .0, .01], [-87, .02, .01], [-72, .12, .02], [-56, -.22, .0], [-36, -.3, .0], [-18, -.33, .01], [0, -.33, .0], [18, -.33, .01], [36, -.3, .0], [56, -.22, .0], [72, .12, .02], [87, .02, .01], [97, .0, .01], [113, .14, .02], [134, .11, 0], [148, .16, .01], [160, .11, 0], [172, .15, .01], [181, .11, 0]], tufts: [] },
+  hair: { rx: .4, rz: .47, zc: -.03, yc: -.07, ry: .44, hem: [[-170, .29, .01], [-158, .24, 0], [-146, .3, .01], [-133, .23, 0], [-113, .2, .02], [-97, .0, .01], [-87, .02, .01], [-72, .12, .02], [-56, -.22, .0], [-36, -.3, .0], [-18, -.33, .01], [0, -.33, .0], [18, -.33, .01], [36, -.3, .0], [56, -.22, .0], [72, .12, .02], [87, .02, .01], [97, .0, .01], [113, .2, .02], [134, .23, 0], [148, .3, .01], [160, .24, 0], [172, .29, .01], [181, .24, 0]], tufts: [] },
 };
 
 // ---------- expressions. open = upper lid, low = lower lid up, bi bo ba = brow inner / outer / arch up, kn = brows together, mo = mouth open, ms = smile, mw = width, mr = round, my = down, lau = laughing mouth hangs from its upper line, shut = lids closed,
@@ -80,13 +80,13 @@ const X0 = {
   calm: {}, talk: { open: 1.12, low: -.03, bi: .048, bo: -.014, kn: .25, mo: .07, ms: -.12, mw: 1.0, mr: .1, te: .9, lx: .55, iris: .92, tr: .25, bl: .8 },
   breathless: { open: .94, low: .12, bi: .056, bo: -.024, kn: .3, mo: .075, mr: .55, ms: -.25, mw: .8, te: .5, lx: .2, bl: 1, tr: .2, bag: .4 },
   beam: { open: .9, low: .2, bi: .012, ba: .03, mo: .085, ms: 1.05, mw: 1.42, lau: .95, te: 1, bl: 1, cheek: .8, wet: .25 }, proud: { open: .82, low: .16, ba: .02, ms: .85, mw: 1.12, bl: .95, cheek: .45 },
-  freeze: { open: 1.26, low: -.1, bi: .042, bo: .0, ba: .02, ms: -.12, mw: .66, press: .6, iris: .78, bl: .25, tr: .3 }, stammer: { open: 1.1, bi: .054, bo: -.022, kn: .35, mo: .036, ms: -.45, mw: .78, mr: .25, te: .6, lx: -.35, ly: .05, bl: .5, iris: .92, tr: .3 },
-  think: { open: 1.0, low: .06, bi: .032, bo: -.012, kn: .6, mo: .022, ms: -.35, mw: .74, hunt: 1, bl: .5, te: .3 }, squint: { open: .44, low: .36, bi: -.022, bo: -.004, kn: .9, mo: .05, ms: .1, mw: 1.12, te: 1, lx: .75, ly: -.1, bl: .85, cheek: .5 },
+  freeze: { open: 1.26, low: -.1, bi: .042, bo: .0, ba: .02, ms: -.12, mw: .66, press: .6, iris: .78, bl: .25, tr: .3 }, stammer: { open: 1.1, bi: .054, bo: -.022, kn: .35, mo: .04, ms: -.2, mw: .86, mr: .25, te: .6, lx: -.35, ly: .05, bl: .5, iris: .92, tr: .3 },
+  think: { open: 1.0, low: .06, bi: .032, bo: -.012, kn: .6, mo: .022, ms: -.12, mw: .8, hunt: 1, bl: .5, te: .3 }, squint: { open: .44, low: .36, bi: -.022, bo: -.004, kn: .9, mo: .05, ms: .1, mw: 1.12, te: 1, lx: .75, ly: -.1, bl: .85, cheek: .5 },
   nothing: { open: 1.2, low: -.08, bi: .06, bo: -.006, ba: .008, kn: .3, mo: .09, ms: -.2, mw: .74, mr: .55, iris: .76, bl: .1, te: .3, tr: .6 }, idea: { open: 1.2, low: -.06, bi: .012, ba: .045, bo: .012, mo: .11, ms: .35, mw: 1.12, te: .9, lau: .3, iris: .92, bl: .85 },
-  unsure: { open: .88, low: .1, bi: .05, bo: -.022, kn: .35, ms: -.4, mw: .74, mo: .022, te: .3, lx: -.3, ly: .3, bl: .6 }, realise: { open: 1.0, low: .12, bi: .076, bo: -.036, kn: .4, mo: .055, ms: -.3, mw: .98, te: .9, bl: .5, tr: .4, wet: 1, bag: .6 },
+  unsure: { open: .88, low: .1, bi: .05, bo: -.022, kn: .35, ms: -.2, mw: .78, mo: .022, te: .3, lx: -.3, ly: .3, bl: .6 }, realise: { open: 1.0, low: .12, bi: .076, bo: -.036, kn: .4, mo: .055, ms: -.3, mw: .98, te: .9, bl: .5, tr: .4, wet: 1, bag: .6 },
   hope: { open: 1.2, low: -.02, bi: .054, bo: -.004, ba: .026, mo: .036, ms: .22, mw: .84, te: .4, wet: .8, ly: -.3, bl: .7 }, joy: { shut: 1, hap: 1, low: .3, bi: .036, bo: -.008, ba: .02, mo: .15, ms: .95, mw: 1.45, lau: 1, te: 1, bl: 1, cheek: 1 },
-  empty: { open: .72, low: .06, bi: .04, bo: -.034, mo: .03, ms: -.4, mw: .76, te: .3, iris: .84, bl: .1, bag: .8, lx: 0, ly: .1 }, torn: { open: 1.1, low: .04, bi: .07, bo: -.026, kn: .6, mo: .034, ms: -.55, mw: .82, te: .5, wet: 1, tr: .5, bl: .4, bag: .5 },
-  say: { open: .66, low: .14, bi: .074, bo: -.044, kn: .35, mo: .03, ms: -.6, mw: .8, te: .5, wet: .8, ly: .3, bl: .6, bag: .4 },
+  empty: { open: .72, low: .06, bi: .04, bo: -.034, mo: .03, ms: -.18, mw: .84, te: .3, iris: .84, bl: .1, bag: .8, lx: 0, ly: .1 }, torn: { open: 1.1, low: .04, bi: .07, bo: -.026, kn: .6, mo: .042, ms: -.3, mw: .9, te: .5, wet: 1, tr: .5, bl: .4, bag: .5 },
+  say: { open: .66, low: .14, bi: .074, bo: -.044, kn: .35, mo: .036, ms: -.34, mw: .86, te: .5, wet: .8, ly: .3, bl: .6, bag: .4 },
   smile: { open: .98, low: .06, ba: .008, ms: .95, mw: 1.3, bl: 1, cheek: .25 }, call: { open: 1.04, ba: .026, bi: .014, mo: .14, ms: .5, mw: 1.05, mr: .15, te: 1, lau: .5, bl: 1 },
   careful: { open: .56, low: .04, bi: .0, ba: .012, ms: .2, mw: .72, tong: 1, ly: .9, bl: .9 }, puff: { open: .84, low: .1, bi: .034, bo: -.012, mo: .055, mr: .7, ms: .1, mw: .66, ly: .6, bl: 1.2 },
   kind: { open: .7, low: .1, bi: .026, bo: -.014, ms: .1, bag: .7 }, away: { open: .62, low: .08, bi: .044, bo: -.02, kn: .4, ms: -.4, lx: .8, ly: .25, bag: .9 },
@@ -103,7 +103,7 @@ const colours = (who) => { const p = who[0], g = (n) => M[p + n]; return { f: g(
 function head(o, G) {
   const who = G.id, k = o.k ?? 200, t = o.t ?? 0, seed = o.seed ?? 1, X = expression(o.expr, who), C = colours(who), talk = clamp(o.talk ?? 0), small = k < 110, lt = (typeof o.light === "number" ? o.light : 1) >= 0 ? 1 : -1; if (o.lids) X.shut = Math.max(X.shut, clamp(o.lids));
   const yaw = ((((o.yaw ?? 0) + 540) % 360) + 360) % 360 - 180, s = yaw < 0 ? -1 : 1, a = Math.abs(yaw), pitch = clamp(o.pitch ?? 0, -30, 30), trm = X.tr ? Math.sin(t * 43 + seed) * .3 * X.tr : 0, roll = (o.roll ?? 0) + trm, cr = Math.cos(roll * D2R), sr = Math.sin(roll * D2R), sp = Math.sin(pitch * D2R) * .85, front = Math.max(0, Math.cos(a * D2R)), cy = Math.cos(yaw * D2R), sy = Math.sin(yaw * D2R);
-  const scr = (x, y) => [o.x + (x * cr - y * sr) * k, o.y + (x * sr + y * cr) * k], P = ([x, y], z = 0) => scr(x * s, y + sp * z), P3 = (Xx, Y, Z) => { const x = Xx * cy + Z * sy, z = -Xx * sy + Z * cy, p = scr(x, Y + sp * z); p.push(z); return p; };
+  const wx = who === "farmer" ? 1.09 : 1, scr = (x, y) => [o.x + (x * wx * cr - y * sr) * k, o.y + (x * wx * sr + y * cr) * k], P = ([x, y], z = 0) => scr(x * s, y + sp * z), P3 = (Xx, Y, Z) => { const x = Xx * cy + Z * sy, z = -Xx * sy + Z * cy, p = scr(x, Y + sp * z); p.push(z); return p; };
   const zf = (x, y) => .38 * Math.sqrt(Math.max(.05, 1 - (y / .75) ** 2)) * (.35 + .65 * front) + .04, Pf = (p) => P(p, zf(p[0], p[1])), K = (q) => keyed(G[q], a), lw = k > 560 ? 12 + .01 * (k - 560) : Math.max(small ? 2 : 3, .0215 * k), li = k > 560 ? 7 + .004 * (k - 560) : Math.max(1.3, .0125 * k), at = {};
   const lag = o.past ? clamp((o.past(t - .1).x - o.past(t).x) / k * .8, -.12, .12) + clamp(((o.past(t - .1).roll ?? 0) - (o.past(t).roll ?? 0)) * .012, -.1, .1) : 0, sway = Math.sin(t * 1.7 + seed) * .007;
   // ---- the skin: the jaw drops with the mouth ----
@@ -172,7 +172,7 @@ function head(o, G) {
     }
   }
   function sweatOf() {   // beads that well up, hang, and run down a little way: each has its own clock
-    const L = [[-.33, -.03, .17], [.33, .06, .2], [-.05, -.15, .06], [.12, -.16, .05], [-.3, .2, .16], [.27, .25, .13], [-.17, .3, .12]]; let r = "";
+    const L = [[-.33, -.03, .17], [.33, .06, .2], [.2, .32, .09], [-.3, .2, .16], [.27, .25, .13], [-.17, .3, .12]]; let r = "";
     L.forEach(([x, y, run], i) => { if (i / L.length > clamp(o.sweat) + .02) return; const R = who === "boy" ? .4 : .44, lon = Math.asin(clamp(x / R, -.98, .98)) / D2R + a; if (lon > 68 || lon < -72) return; const X2 = R * Math.sin(lon * D2R), T = 1.7 + 1.1 * hash(i * 3.1), u = ((t / T + hash(i * 7.3) + .35) % 1 + 1) % 1, sz = .021 * sm(0, .3, u) * (1 - sm(.86, 1, u)) * (.8 + .4 * hash(i)), yy = y + run * sm(.35, 1, u) ** 1.5; if (sz < .003) return; r += drop([X2, yy], sz, { Pf, k, C }); }); return r;
   }
   function beardOf() {   // the fox beard, one mass, from ear to ear
@@ -219,7 +219,7 @@ function brow([cx, cy, w], side, G, X, q) {
   const { Pf, k, C, lw, who } = q, b = G.brow, f = w / G.eyeN[0][2], up = X.open > 1 ? (X.open - 1) * .06 : 0, sk = X.sk * (side < 0 ? .022 : -.006) + X.cheek * .004, p = ([x, y], l, kn = 0) => Pf([cx - side * (x + kn * .02 * X.kn) * f, cy + G.browY + y - l - sk - up + (X.shut - X.hap * X.shut) * .012]);
   const o = p(b.o, X.bo * 1.2), m = p(b.m, X.ba + (X.bi + X.bo) * .45), i = p(b.i, X.bi * 1.1, 1), om = p([(b.o[0] + b.m[0]) / 2, (b.o[1] + b.m[1]) / 2 - .01], X.bo * .75 + X.ba * .7), mi = p([(b.m[0] + b.i[0]) / 2, (b.m[1] + b.i[1]) / 2 - .004], X.bi * .75 + X.ba * .6, .5), L = [o, om, m, mi, i], ww = b.w * k;
   if (who === "little") return brush(L, [.15, .8, 1, .95, .4].map((v) => v * ww), mix(C.hairS, INK, .55));
-  const W = (who === "farmer" ? [.3, .85, 1.05, 1.05, .75] : [.15, .75, 1, .95, .55]).map((v) => v * ww), c = who === "farmer" ? mix(C.hair, C.hairS, .25) : mix(C.hair, C.hairS, .28); let s = brush(L, W.map((v) => v + lw * 1.25), INK) + brush(L, W, c);
+  const W = (who === "farmer" ? [.3, .85, 1.05, 1.05, .75] : [.15, .75, 1, .95, .55]).map((v) => v * ww), c = who === "farmer" ? mix(C.hair, C.hairS, .25) : mix(C.hair, C.hairS, .5); let s = brush(L, W.map((v) => v + lw * 1.25), INK) + brush(L, W, c);
   if (!q.small) s += brush(L.slice(1).map(([x, y]) => [x, y - W[2] * .14]), [.05, .3, .3, .05].map((v) => v * W[2]), who === "farmer" ? C.hairL : C.hairL, .8) + (who === "farmer" ? [1, 2, 3].map((j) => { const A = L[j], B2 = L[j + 1]; return brush([L2(A, B2, .1), [lerp(A[0], B2[0], .6), lerp(A[1], B2[1], .6) + W[2] * .24]], [.012 * k, .003 * k], C.hairD, .8); }).join("") : "");
   return s;
 }

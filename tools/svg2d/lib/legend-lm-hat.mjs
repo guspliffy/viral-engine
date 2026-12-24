@@ -22,7 +22,7 @@ export const pack = (svg) => svg.replace(/ d="([^"]*)"/g, (m, d) => ` d="${d.rep
 export const BRIM = 0.8;                        // half width in heads, size 1
 const N = 48;   // opening half width / depth, crown height
 export function strawHat(o = {}) {
-  const x = o.x ?? 540, y = o.y ?? 900, z = o.size ?? 1, k = (o.k ?? 200) * z, sd = (o.seed ?? 1) * 3.7, a = (o.yaw ?? 0) * D, p = (o.pitch ?? 0) * D, r = (o.roll ?? 0) * D, ca = Math.cos(a), sa = Math.sin(a), cp = Math.cos(p), sp = Math.sin(p), cr = Math.cos(r), sr = Math.sin(r), lw = Math.max(k > 90 ? 3.2 : 2, 0.022 * k), li = lw * 0.5, big = k > 110, t = o.t ?? 0;
+  const x = o.x ?? 540, y = o.y ?? 900, z = o.size ?? 1, k = (o.k ?? 200) * z, sd = (o.seed ?? 1) * 3.7, a = (o.yaw ?? 0) * D, p = (o.pitch ?? 0) * D, r = (o.roll ?? 0) * D, ca = Math.cos(a), sa = Math.sin(a), cp = Math.cos(p), sp = Math.sin(p), cr = Math.cos(r), sr = Math.sin(r), lw = Math.max(k > 90 ? 3.2 : 2, 0.022 * k), li = lw * 0.5, big = k > 200, t = o.t ?? 0;
   const F = o.kind === "felt", BR = F ? 0.72 : BRIM, RX = F ? 0.41 : 0.435, RZ = F ? 0.455 : 0.475, HI = F ? 0.42 : 0.44, C = F ? { f: M.hat, l: M.hatL, d: M.hatS, s: mix(M.hatS, INK, 0.3), ring: M.hatL } : { f: M.straw, l: M.strawL, d: M.strawD, s: M.strawS, ring: M.strawS }, wear = F ? 0 : clamp(o.wear ?? 0.55);
   const P = (X, Y, Z) => { const u = X * ca + Z * sa, w = -X * sa + Z * ca, v = Y * cp + w * sp, d = w * cp - Y * sp; return [x + (u * cr - v * sr) * k, y + (u * sr + v * cr) * k, d]; };
   // ---- the brim: rad 0 at the opening .. 1 at the edge, th from the hat's own front
