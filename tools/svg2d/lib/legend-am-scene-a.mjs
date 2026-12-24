@@ -47,8 +47,8 @@ export function floorRed({ t, u = 1 }) {
 const F = {
   // 1: frame 0
   wall(st) {
-    const { t, k } = st, R = RO.room("WALL", { t, bulb: st.bulb ?? 0.86 }), cl = RC.cloak("over", { t, slide: st.slide, mask: st.mask, clink: st.clink }), p = kiyo({ x: 545, y: 1130, k: 250, t, pose: "wall", expr: "afraid", look: [-0.15, -1], pitch: -9, brush: "L", light: BULB([355, 392]), ...k });
-    return pushed(st.cam, R.back + cl.back + R.partition + p.svg + cl.front + breath(p, 250, st.bt, { dir: [-0.9, -0.28] }) + R.front + R.light);
+    const { t, k } = st, R = RO.room("WALL", { t, bulb: st.bulb ?? 1 }), cl = RC.cloak("over", { t, slide: st.slide, mask: st.mask, clink: st.clink }), p = kiyo({ x: 545, y: 1130, k: 250, t, pose: "wall", expr: "afraid", look: [-0.15, -1], pitch: -9, brush: "L", light: BULB([355, 392], 0.45), ...k });
+    return pushed(st.cam, R.back + cl.back + R.partition + AR.warmth({ x: 520, y: 900, r: 760, a: 0.42 }) + p.svg + cl.front + breath(p, 250, st.bt, { dir: [-0.9, -0.28] }) + R.front + R.light);
   },
   // 2: the drop
   bucket(st) {
@@ -105,12 +105,12 @@ const F = {
   },
   // 9: he is the ceiling
   rim(st) {
-    const { t } = st, R = RO.room("RIM", { t, freeze: st.freeze, bulb: 0.62 }), cl = RC.cloak("big", { t, fill: "ceiling", mask: st.mask }), p = kiyo({ x: 330, y: 1075, k: 190, t, light: BULB([250, 330], 0.25), ...st.k });
+    const { t } = st, R = RO.room("RIM", { t, freeze: st.freeze, bulb: 0.9 }), cl = RC.cloak("big", { t, fill: "ceiling", mask: st.mask }), p = kiyo({ x: 330, y: 1075, k: 190, t, light: BULB([250, 330], 0.25), ...st.k });
     return pushed(st.cam, R.back + cl.svg + p.svg + breath(p, 190, st.bt, { dir: [0.75, -0.5] }) + R.front + R.light);
   },
   // 11 A: straight down at her ankles
   ankles(st) {
-    const { t } = st, R = RO.room("ANKLES", { t, soft: st.soft, at: [540, 1010], bulb: 0.62 }), f = PP.bigFeet({ x: 540, y: 1250, k: 760, t, sink: st.sink, struggle: st.struggle, shiver: st.shiver }), A = [f.at.ankleL, f.at.ankleR].map(([a, b]) => [a, b + 60]), Y = RC.yellowGloves({ ankles: A, k: 430, u: st.u, t, water: (lerp(1138, 1262, clamp(st.sink * 2)) - A[0][1]) / 430 });
+    const { t } = st, R = RO.room("ANKLES", { t, soft: st.soft, at: [540, 1010], bulb: 0.7 }), f = PP.bigFeet({ x: 540, y: 1250, k: 760, t, sink: st.sink, struggle: st.struggle, shiver: st.shiver }), A = [f.at.ankleL, f.at.ankleR].map(([a, b]) => [a, b + 60]), Y = RC.yellowGloves({ ankles: A, k: 430, u: st.u, t, water: (lerp(1138, 1262, clamp(st.sink * 2)) - A[0][1]) / 430 });
     return pushed(st.cam, R.back + Y.back + f.svg + Y.front + R.front + R.light);
   },
 };
@@ -137,7 +137,7 @@ const S = {
       k: { x: 258 - 62 * sl, y: 960, k: 190, pose: "wall", yaw: tk(s, [[0, 18], [1, 30]]), headYaw: tk(s, [[0, 34], [1.2, 48], [2.4, 40]]), expr: "wary", look: [0.9, tk(s, [[0, -0.7], [2, 0.1]])], brush: "R", shiver: 0.4 }, cam: { z: 1.02 + 0.04 * ease(s / x.d), at: [560, 900], dy: 26 - 40 * ease(s / x.d) } }];
   },
   5(s, t, x) {
-    const p1 = w(x, "L05", 8) - 0.28, p2 = w(x, "L05", "blue.") + 0.2, pan = -0.06 + 0.06 * ease(s / 1.6) + 0.02 * clamp((s - 1.2) / 1.6) + 0.98 * go(s, p1, p1 + 0.7, 0.015) + 1.28 * go(s, p2, p2 + 0.6, 0.012), sB = s - p1, sC = s - p2;
+    const p1 = w(x, "L05", 8) - 0.28, p2 = w(x, "L05", "blue.") + 0.2, pan = -0.3 + 0.3 * go(s, -0.4, 1.3, 0.01) + 0.02 * clamp((s - 1.2) / 1.6) + 0.98 * go(s, p1, p1 + 0.7, 0.015) + 1.28 * go(s, p2, p2 + 0.6, 0.012), sB = s - p1, sC = s - p2;
     return ["row", { t: s + 3, pan, tip: 5 + 57 * go(s, 0.78, 0.98, 0.14), freeze: 0.35 + 0.65 * clamp((sB - 0.1) / 0.8), hem: sC < 0.2 ? 0 : seg(sC, 0.25, 1.1), shake: 1, cam: { z: 1.02 + 0.05 * ease(s / x.d), at: [560, 1350] } }];
   },
   6(s, t, x) {
@@ -153,7 +153,7 @@ const S = {
   },
   8(s, t, x) {
     const end = x.voEnd("L08") - x.t0, pb = end - 0.5, wa = seg(s, 0.5, 2.6), nr = tk(s, [[0, 0], [1.1, 0.34], [2.2, 0.72], [pb, 1]]), bk = seg(s, pb, pb + 0.2);
-    return ["handle", { t: s + 21, open: 0.42 + 0.2 * wa + 0.16 * seg(s, 1.4, pb) - 0.05 * bk, warm: 0.25 + 0.75 * wa - 0.3 * bk, hand: { k: 520, x: lerp(lerp(70, 206, nr), -460, bk), y: lerp(lerp(1660, 1500, nr), 1800, bk), ang: -50, pose: "reach", to: "fist", u: bk, shiver: 0.9 * (1 - seg(s, 0.9, 2.2)) + 0.6 * bk, warm: wa * (1 - 0.4 * bk) }, cam: { z: 1.02 + 0.08 * ease(s / x.d), at: [400, 1100], dx: 90 } }];
+    return ["handle", { t: s + 21, open: 0.56 + 0.12 * wa + 0.12 * seg(s, 1.4, pb) - 0.17 * seg(s, pb + 0.1, pb + 0.95) + 0.012 * Math.sin(s * 2.2), warm: 0.25 + 0.75 * wa - 0.3 * bk, hand: { k: 520, x: lerp(lerp(118, 206, nr), -460, bk), y: lerp(lerp(1610, 1500, nr), 1800, bk), ang: -50, pose: "reach", to: "fist", u: bk, shiver: 0.9 * (1 - seg(s, 0.9, 2.2)) + 0.6 * bk, warm: wa * (1 - 0.4 * bk) }, cam: { z: 1.02 + 0.08 * ease(s / x.d), at: [400, 1100], dx: 90 } }];
   },
   9(s, t, x) {
     const rd = w(x, "L09", 0), tp = go(s, rd - 0.02, rd + 0.45, 0.08);
@@ -167,20 +167,20 @@ const S = {
   11(s, t, x) {
     if (x.framing !== "B") return ["ankles", { t: s + 30, u: clamp((s - 0.04) / 0.9), soft: 0.35 + 0.65 * seg(s, 0, 0.8), sink: 0.5 * ease((s - 0.95) / 0.62), struggle: seg(s, 0.8, 1.0), shiver: 0.8 * (1 - seg(s, 0.8, 1)), cam: { z: 1 + 0.07 * ease(s / 1.5), at: [540, 1050] } }];
     const b = t - x.f0, dn = tk(b, [[0, 0], [0.5, 0.35], [0.9, 0.5], [1.4, 0.86], [2.1, 1]]), pull = Math.max(0, Math.sin(b * 6)) * 10;
-    return ["room", { t: b + 31, bulb: 0.6, la: 0.22, soft: 1, softAt: [540, 1500], cloak: ["big", { t: b + 31, arms: "hang", y: -215, lean: 0.15, mask: { x: 812, y: 560 + 12 * seg(b, 0, 2), k: 300, yaw: -24, pitch: 20, roll: -8 } }], lip: { x: 540, y: 1470, w: 300, t: b },
-      front: RC.yellowHold({ x: 540, y: 1470, k: 300, t: b }).front, bt: b + 0.7, bo: { dir: [-0.8, 0.1] }, k: { x: 520 + 5 * Math.sin(b * 5), y: 850 + 120 * dn - pull, k: 300, expr: ex(b, [[0, "horror"]]), look: [-0.2, 0.75], roll: 3 * Math.sin(b * 4.4), shiver: 0.5, cut: 1470, cutHands: 1590, hands: { L: { at: [186 + 6 * Math.sin(b * 5), 1500], z: 0.55, pose: "flat", palm: "down", aim: [-1, 0.15] }, R: { at: [872 + 6 * Math.sin(b * 5 + 1), 1500], z: 0.55, pose: "flat", palm: "down", aim: [1, 0.15] } } }, cam: { z: 1.0 + 0.05 * ease(b / 2.1), at: [540, 1000] } }];
+    return ["room", { t: b + 31, bulb: 0.8, la: 0.3, soft: 1, softAt: [540, 1500], cloak: ["big", { t: b + 31, arms: "hang", y: -215, lean: 0.15, mask: { x: 812, y: 560 + 12 * seg(b, 0, 2), k: 300, yaw: -24, pitch: 20, roll: -8 } }], lip: { x: 540, y: 1470, w: 300, t: b },
+      front: RC.yellowHold({ x: 540, y: 1470, k: 300, t: b }).front, bt: b + 0.7, bo: { dir: [-0.8, 0.1] }, k: { x: 520 + 5 * Math.sin(b * 5), y: 850 + 120 * dn - pull, k: 300, expr: ex(b, [[0, "horror"]]), blink: 0, look: [-0.2, 0.75], roll: 3 * Math.sin(b * 4.4), shiver: 0.5, cut: 1470, cutHands: 1590, hands: { L: { at: [186 + 6 * Math.sin(b * 5), 1500], z: 0.55, pose: "flat", palm: "down", aim: [-1, 0.15] }, R: { at: [872 + 6 * Math.sin(b * 5 + 1), 1500], z: 0.55, pose: "flat", palm: "down", aim: [1, 0.15] } } }, cam: { z: 1.0 + 0.05 * ease(b / 2.1), at: [540, 1000] } }];
   },
   12(s, t, x) {
     const v0 = x.at("L12") - x.t0, sh = Math.exp(-s * 1.2), j = 8 * sh + 4, scr = (p) => { const c = (s * 1.35 + p) % 1; return c < 0.62 ? 60 * ease(c / 0.62) : 60 * (1 - ease((c - 0.62) / 0.38)); }, tl = x.talk("L12", t), a = scr(0), b = scr(0.5);
-    return ["room", { t: s + 33, bulb: 0.56, la: 0.22, soft: 1, softAt: [540, 1420], cloak: ["big", { t: s + 33, arms: "hang", y: -215 - 75 * seg(s, 0.2, 2.2), lean: 0.25 + 0.75 * seg(s, 0.2, 2.2), mask: { x: 838 - 18 * seg(s, 0, 2.2), y: 560 + 44 * seg(s, 0, 2.2), k: 300 + 34 * seg(s, 0, 2.2), yaw: -26, pitch: 20, roll: -8 } }], lip: { x: 540, y: 1400, w: 390, t: s },
-      front: RC.yellowHold({ x: 540, y: 1400, k: 380, t: s }).front, bt: Math.max(0, s - v0), bo: { every: 1.4, dir: [-0.9, -0.1] }, k: { x: 520 + 8 * Math.sin(s * 4.6), y: 905 + 40 * clamp(s / 2.3), k: 380, expr: "shout", talk: tl, pitch: -10 * seg(s, 0, 0.3) + 4 * seg(s, 1.5, 2.2), roll: 5 * Math.sin(s * 5), look: [0.1, -0.1], cut: 1400, cutHands: 1640, wetFace: 0.4,
+    return ["room", { t: s + 33, bulb: 0.8, la: 0.3, soft: 1, softAt: [540, 1420], cloak: ["big", { t: s + 33, arms: "hang", y: -215 - 75 * seg(s, 0.2, 2.2), lean: 0.25 + 0.75 * seg(s, 0.2, 2.2), mask: { x: 838 - 18 * seg(s, 0, 2.2), y: 560 + 44 * seg(s, 0, 2.2), k: 300 + 34 * seg(s, 0, 2.2), yaw: -26, pitch: 20, roll: -8 } }], lip: { x: 540, y: 1400, w: 390, t: s },
+      front: RC.yellowHold({ x: 540, y: 1400, k: 380, t: s }).front, bt: Math.max(0, s - v0), bo: { every: 1.4, dir: [-0.9, -0.1] }, k: { x: 520 + 8 * Math.sin(s * 4.6), y: 905 + 40 * clamp(s / 2.3), k: 380, expr: "shout", talk: tl, pitch: -10 * seg(s, 0, 0.3) + 4 * seg(s, 1.5, 2.2), roll: 5 * Math.sin(s * 5), blink: 0, look: [0.1, -0.1], cut: 1400, cutHands: 1640, wetFace: 0.4,
         hands: { L: { at: [176 + a * 0.5, 1446 - a * 0.55], z: 0.95, pose: "spread", palm: "down", aim: [-0.55, 0.7, 0.6] }, R: { at: [884 - b * 0.5, 1446 - b * 0.55], z: 0.95, pose: "spread", palm: "down", aim: [0.55, 0.7, 0.6] } } }, cam: { z: 1.03 + 0.04 * ease(s / x.d), at: [540, 1000], dx: j * Math.sin(s * 41), dy: j * Math.sin(s * 53 + 1) } }];
   },
   13(s, t, x) {
     const cut = x.voEnd("L13") - x.t0;
     if (s < cut - 1e-6) { const op = seg(s, 0.3, 0.62), dn = ease((s - 0.72) / 0.45), y = 1400, k = 470, L = k * 0.66; let g = ""; for (const sg of [-1, 1]) { const gx = RC.glove({ x: 540 + sg * (0.56 + 0.14 * op) * k, y: y + k * 0.1 + dn * L * 1.15, ang: -90 - sg * lerp(12, -14, op), k: L, pose: ["grab", "open", op], yellow: true, slack: 0.7, flip: sg < 0, t: 0.5, seed: 5 + sg, ink: 7 }), id = AM.uid("c"), wx = 540 + sg * (0.56 + 0.14 * op) * k; g += `<clipPath id="${id}"><path d="M-300 -300H1400V${y + 24}H-300Z"/></clipPath><g clip-path="url(#${id})">${gx.svg}</g>` + line(O([[wx - 74, y + 22], [wx, y + 34], [wx + 74, y + 22]]), M.wetL, 6, 0.85); }
-      return ["room", { t: 36, bulb: 0.6, la: 0.24, soft: 1 - 0.4 * dn, softAt: [540, 1440], cloak: ["big", { t: 35.4, arms: "hang", y: -290, lean: 1, mask: { x: 840, y: 560, k: 320, yaw: -26, pitch: 20, roll: -8 } }], lip: { x: 540, y, w: 460, t: 0.6 + 0.3 * s }, front: g, k: { x: 520, y: 880, k, expr: ex(s, [[0, "horror"], [0.42, "puzzled", 0.3]]), look: [tk(s, [[0, 0], [0.12, 0], [0.3, -0.5], [0.75, -0.5], [0.9, 0.5]]), 0.9], pitch: 14 * seg(s, 0.1, 0.4), idle: 0.4, cut: y }, cam: { z: 1.02, at: [540, 1300] } }]; }
-    const b = s - cut; return ["room", { t: 36 + 0.4 * b, bulb: 0.66, la: 0.26, soft: 0, under: floorRed({ t: b, u: seg(b, -0.6, 1.3) }), bt: b + 0.7, bo: { a: 0.8, dir: [-0.8, -0.3] }, k: { x: 470, y: 1040, k: 230, pose: "sit", yaw: 32, expr: "puzzled", pitch: 18, look: [0.4, 0.85] }, cam: { z: 1.03 + 0.02 * ease(b / 1.3), at: [540, 1250] } }];
+      return ["room", { t: 36, bulb: 0.8, la: 0.3, soft: 1 - 0.4 * dn, softAt: [540, 1440], cloak: ["big", { t: 35.4, arms: "hang", y: -290, lean: 1, mask: { x: 840, y: 560, k: 320, yaw: -26, pitch: 20, roll: -8 } }], lip: { x: 540, y, w: 460, t: 0.6 + 0.3 * s }, front: g, k: { x: 520, y: 880, k, expr: ex(s, [[0, "horror"], [0.42, "puzzled", 0.3]]), look: [tk(s, [[0, 0], [0.12, 0], [0.3, -0.5], [0.75, -0.5], [0.9, 0.5]]), 0.9], pitch: 14 * seg(s, 0.1, 0.4), idle: 0.4, cut: y }, cam: { z: 1.02, at: [540, 1300] } }]; }
+    const b = s - cut; return ["room", { t: 36 + 0.4 * b, bulb: 0.9, la: 0.32, soft: 0, under: floorRed({ t: b, u: seg(b, -0.6, 1.3) }), bt: b + 0.7, bo: { a: 0.8, dir: [-0.8, -0.3] }, k: { x: 470, y: 1040, k: 230, pose: "sit", yaw: 32, expr: "puzzled", pitch: 18, look: [0.4, 0.85] }, cam: { z: 1.03 + 0.02 * ease(b / 1.3), at: [540, 1250] } }];
   },
 };
 export const HAS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
