@@ -1,0 +1,49 @@
+# SC (composer) 23 Dec 2026, after looking at the 3 fps sheets of all shots and 12 fps sheets of 29, 32, 33, 36, 37, 39: looks intended, the director has the last word
+intended S28 ARM_POP taro.L fast on purpose: turns round and round in the gust, 2 turns in 1.6 s
+intended S28 ARM_POP taro.R fast on purpose: turns round and round in the gust, 2 turns in 1.6 s
+intended S28 ARM_RATIO taro.R forearm points at us or away (fists at the chest, hands on the knees, run, turn)
+intended S28 HAND_POP taro.L fast on purpose: turns round and round in the gust, 2 turns in 1.6 s
+intended S28 HAND_POP taro.R fast on purpose: turns round and round in the gust, 2 turns in 1.6 s
+intended S29 ARM_RATIO taro.L forearm points at us or away (fists at the chest, hands on the knees, run, turn)
+intended S29 ARM_RATIO taro.R forearm points at us or away (fists at the chest, hands on the knees, run, turn)
+intended S30 ARM_SHORT taro.R padded child arm, bent or foreshortened
+intended S30 CROSS taro.R bowed and seen from the side: the held-out arm starts behind the bent body
+intended S31c ARM_RATIO taro.L forearm points at us or away (fists at the chest, hands on the knees, run, turn)
+intended S31c ARM_RATIO taro.R forearm points at us or away (fists at the chest, hands on the knees, run, turn)
+intended S33 ARM_POP taro.L fast on purpose: runs for his life, .28 s a step; her ice legs come down as posts in under .5 s
+intended S33 ARM_POP taro.R fast on purpose: runs for his life, .28 s a step; her ice legs come down as posts in under .5 s
+intended S33 ARM_RATIO taro.L forearm points at us or away (fists at the chest, hands on the knees, run, turn)
+intended S33 ARM_RATIO taro.R forearm points at us or away (fists at the chest, hands on the knees, run, turn)
+intended S33 HAND_POP taro.L fast on purpose: runs for his life, .28 s a step; her ice legs come down as posts in under .5 s
+intended S33 HAND_POP taro.R fast on purpose: runs for his life, .28 s a step; her ice legs come down as posts in under .5 s
+intended S33 LEG_POP mio.L fast on purpose: runs for his life, .28 s a step; her ice legs come down as posts in under .5 s
+intended S33 LEG_POP taro.L fast on purpose: runs for his life, .28 s a step; her ice legs come down as posts in under .5 s
+intended S33 LEG_POP taro.R fast on purpose: runs for his life, .28 s a step; her ice legs come down as posts in under .5 s
+intended S34b ARM_RATIO taro.L forearm points at us or away (fists at the chest, hands on the knees, run, turn)
+intended S34b ARM_RATIO taro.R forearm points at us or away (fists at the chest, hands on the knees, run, turn)
+intended S35a HAND_POP mio.R fast on purpose: the hand of ice snaps shut round the bell in .2 s
+intended S35b ARM_SHORT mio.L figure of ice in a padded jacket, elbow folded or arm half behind the body
+intended S35b ARM_SHORT mio.R figure of ice in a padded jacket, elbow folded or arm half behind the body
+intended S36 ARM_SHORT mio.L figure of ice in a padded jacket, elbow folded or arm half behind the body
+intended S37 ARM_POP taro.L fast on purpose: falls in, spins to the door, bolts it, spins back, all in 1.4 s
+intended S37 ARM_POP taro.R fast on purpose: falls in, spins to the door, bolts it, spins back, all in 1.4 s
+intended S37 ARM_RATIO taro.L forearm points at us or away (fists at the chest, hands on the knees, run, turn)
+intended S37 ARM_RATIO taro.R forearm points at us or away (fists at the chest, hands on the knees, run, turn)
+intended S37 ARM_SHORT taro.L padded child arm, bent or foreshortened
+intended S37 ARM_SHORT taro.R padded child arm, bent or foreshortened
+intended S37 HAND_POP taro.L fast on purpose: falls in, spins to the door, bolts it, spins back, all in 1.4 s
+intended S37 HAND_POP taro.R fast on purpose: falls in, spins to the door, bolts it, spins back, all in 1.4 s
+intended S37 LEG_POP taro.L fast on purpose: falls in, spins to the door, bolts it, spins back, all in 1.4 s
+intended S38 ARM_RATIO taro.L forearm points at us or away (fists at the chest, hands on the knees, run, turn)
+intended S38 ARM_RATIO taro.R forearm points at us or away (fists at the chest, hands on the knees, run, turn)
+intended S38 ARM_SHORT mio.L figure of ice in a padded jacket, elbow folded or arm half behind the body
+intended S38 ARM_SHORT mio.R figure of ice in a padded jacket, elbow folded or arm half behind the body
+intended S38 ARM_SHORT taro.L padded child arm, bent or foreshortened
+intended S38 WRIST_BEND taro.L hand lies on the drawn-up knee, foreshortened toward us
+intended S39 ARM_SHORT mio.L figure of ice in a padded jacket, elbow folded or arm half behind the body
+intended S39 ARM_SHORT mio.R figure of ice in a padded jacket, elbow folded or arm half behind the body
+intended S40a ARM_SHORT taro.L padded child arm, bent or foreshortened
+intended S40a ARM_SHORT taro.R padded child arm, bent or foreshortened
+intended S40b ARM_SHORT mio.L figure of ice in a padded jacket, elbow folded or arm half behind the body
+intended S40b ARM_SHORT mio.R figure of ice in a padded jacket, elbow folded or arm half behind the body
+intended S40b ARM_SHORT taro.R padded child arm, bent or foreshortened

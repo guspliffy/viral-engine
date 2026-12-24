@@ -1,0 +1,8 @@
+PROMPT START
+Attached: image 1 = STYLE of line, colour and paper grain, match exactly. Image 2 = THE DROWNED MAN, keep him exactly. Image 3 = THE PEOPLE: take only the boy and his little sister.
+STYLE (match image 1 exactly): our own 2D folklore cartoon. Flat vector shapes with clean thin dark outlines of almost even weight; big readable silhouettes; flat colour with one or two hard-edged darker tone patches per shape, no airbrush, no soft rendering, no realistic texture, no photo. STRONG, DEEP, SATURATED night colours, never pale. PEOPLE have simple faces: almond eyes with clear whites, a thin lid line, a small nose line, a small mouth. ALL HANDS are simple clean shapes: a broad palm, a clear thumb, at most three lobes, no knuckles, no nails. A fine paper grain. Very rich in drawn detail and pattern. NO TEXT, NO LETTERING ANYWHERE.
+One single picture, no panels. A churchyard in the snow by the sea in northern Norway at night, violet-blue moonlight, one row of simple wooden crosses with little roofs, a low stone wall, black sea behind it.
+IN FRONT, big, coming towards us: the boy runs with his little sister on his back, fear in his face. She has the ochre-yellow cap and the berry-red coat, holds on round his neck and looks BACK over her shoulder.
+RIGHT BEHIND THEM, filling the upper half: the drowned man climbs over the stone wall and leans over them, no head, kelp parted, all the mussels open, their blue-green light on the girl's cheek, his huge hand with shell claws a finger's width from her yellow cap.
+AT THE BOY'S BOOTS: out of the snow of the graves come brown dry simple hands, one of them already pushes up a dark wooden coffin lid.
+The girl's face, the shells and the claws are the clearest things. It must feel really dangerous.

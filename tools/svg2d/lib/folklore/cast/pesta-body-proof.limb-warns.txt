@@ -1,0 +1,20 @@
+# Pesta (A2 proof board). She is folded double and walks on her tools: elbows high over the back, head hanging down on a long neck.
+# headcheck HEAD_TILT in every shot is intended too: her neck goes DOWN from the shoulders to an upright head.
+intended door ARM_RATIO her.L the upper arm points into the depth, the forearm hangs down to the broom
+intended door ELBOW_UP her.L the design: elbows stick up over the back
+intended door ELBOW_UP her.R the design: elbows stick up over the back
+intended stand3 ELBOW_UP her.R the design: elbow up beside the rake
+intended leave ELBOW_UP her.R the design: elbow up beside the rake
+intended leave ARM_RATIO her.L foreshortened for the last frame of the turn
+intended leave LEG_POP her.R one dragged step, half under the skirt
+intended walk3 ARM_RATIO her.R seen from behind, the forearm points away from us
+intended walk3 FOOT_UP her.R seen from behind: toes point away from us, so up on the screen
+intended walk3 FOOT_UP her.L seen from behind: toes point away from us, so up on the screen
+intended walk4 ELBOW_UP her.R the design: elbows over the back
+intended walk4 ELBOW_UP her.L the design: elbows over the back
+intended walk4 ARM_RATIO her.L foreshortened for the last frame of the stride
+intended walk4 LEG_POP her.L one dragged step, half under the skirt
+intended walk4q ELBOW_UP her.R the design: elbows over the back
+intended walk4q ELBOW_UP her.L the design: elbows over the back
+intended walk4q LEG_POP her.L one dragged step, half under the skirt
+intended door ARM_RATIO her.R spider arms: the forearm to the rake is longer than the upper arm, as in key-i1
