@@ -3,9 +3,11 @@
 //   import { mane, sparks, frame } from "./folklore/cast/curupira-fire.mjs";     CU.resetIds() + CU.mood() first, once per frame. head() of curupira-head.mjs already draws its mane: use mane() alone only without a face.
 //   const m = mane({ x, y, h, yaw, pitch, roll, t, ... })  -> { back, front, svg, tips: [[x, y] ...] }     x, y, h, yaw, pitch, roll exactly as in head(). back = behind the skull, front = beside the cheeks + the thin curtain over the brow.
 //      wind -1..1 (screen; + = the ends blow to the right)   calm 0..1 (1 = nearly still: 21, 22)   len 1 (length)   lick 1 (length of the licks)   lod 0..3 (left out = by h)   fire 0..1 (0 = burnt down to dark red; 1 = full)   curtain true | false   seed   flat: colour (one flat shape, no lines: a shadow)
+//      It falls BEHIND the ear line: brow, cheek and jaw stay free at every yaw. Red outside, orange, yellow next to the face; thin dark red edge, never black.
+//   flameBody(points, { w, h, t, seed, face, out, nl, ll })  -> { red, or, ye, ln }     one S-shaped body of flame along screen points (path data, no fill)
 //   sparks({ from: [x, y], to: [x, y], t, n = 12, spread = 160, r = 6, seed })  -> svg      embers that rise out of the ground (from, +- spread) and are pulled into the hair (to). Loop of t.
 //   LOOP = 2 s: every flame is a pure loop of t with this period (t and t + 2 give the same picture).
-// HOW IT BURNS: locks stream DOWN from the parting like wet hair; the licks along them travel UP, into the scalp, and die there. It never stands up like a camp fire.
+// HOW IT BURNS: locks stream DOWN from the parting like wet hair; the licks along them swing out, turn up at the tip like the crest of a wave, travel UP into the scalp and die there. It never stands up like a camp fire.
 // ===================================================================
 import * as CU from "../../legend-cu-look.mjs";
 const { M, E, INK, lerp, clamp, mix } = CU;
@@ -28,62 +30,50 @@ const area = (p) => { let a = 0; for (let i = 0; i < p.length; i++) { const q = 
 // closed shape out of two smooth sides that meet in points; always the same winding, so many of them add up to one union
 const leaf = (A, B) => { const all = [...A, ...B.slice().reverse()]; let a = A, b = B; if (area(all) < 0) { a = B; b = A; } return smooth(a) + "L" + smooth(b.slice().reverse()).slice(1) + "Z"; };
 
-// one lock: [azimuth, length, half width, kind, seed]   kind 0 = back, 1 = side, 2 = curtain
-function locks(lod, seed, curtain) {
-  const L = [], nb = [7, 9, 10, 12][lod];
-  for (let i = 0; i < nb; i++) { const a = lerp(94, 266, (i + 0.5 * rnd(i, seed)) / (nb - 0.5)); L.push([a, lerp(1.0, 1.42, rnd(i, seed + 1)), lerp(0.085, 0.125, rnd(i, seed + 2)) * 12 / nb, 0, i]); }
-  const side = [[90, 1.02, .07], [108, 1.3, .09], [80, .74, .036], [124, 1.12, .08]].slice(0, [2, 3, 4, 4][lod]);
-  side.forEach(([a, l, w], i) => { L.push([a, l * lerp(.92, 1.06, rnd(i, seed + 4)), w, 1, 40 + i]); L.push([-a - 3, l * lerp(.86, 1.1, rnd(i, seed + 5)), w * 1.06, 1, 50 + i]); });
-  if (curtain) { const cur = [[-58, .6, .036], [52, .52, .034], [36, .35, .026], [-38, .3, .022], [68, .74, .036], [-72, .8, .036], [-14, .17, .013], [20, .24, .014]].slice(0, [4, 5, 7, 8][lod]); cur.forEach(([a, l, w], i) => L.push([a, l, w, 2, 60 + i])); }
-  return L;
+// ---------------------------------------------------------------- the scalp (unit h, head space)
+const DOME = (th, a, k = 1.05) => { const s = Math.sin(th * D2R), c = Math.cos(a * D2R); return [Math.sin(a * D2R) * s * .235 * k, -.345 - Math.cos(th * D2R) * .245 * k, c * s * (c > 0 ? .215 : .245) * k]; };
+const ON = (x, y, k = 1.05) => { const q = clamp((y + .345) / .245, -1, 0), r2 = 1 - q * q - (x / .243) ** 2; return [x, y - (k - 1) * .2, Math.sqrt(Math.max(0, r2)) * .215 * k + .012]; };
+// a body of flame along a spine of screen points: big S, thick belly, pointed end that curls out. face = where the face is seen from it (-1 .. 1 along its normal): there it burns yellow. out = side of its licks
+export function flameBody(pts, o) {
+  const { w, h, t = 0, seed: id = 0, face = 1, out = -1, nl = 3, ll = .15, am = 1, lod = 2, thin = 0, tones = 3 } = o, w1 = TAU / LOOP, ph = rnd(id, 9) * TAU, N = pts.length;
+  const at = (u) => { const g = clamp(u) * (N - 1), i = Math.min(N - 2, Math.floor(g)), k = g - i, A = pts[i], B = pts[i + 1], a = pts[Math.max(0, i - 1)], c = pts[Math.min(N - 1, i + 2)]; const q = (z) => .5 * (2 * A[z] + (B[z] - a[z]) * k + (2 * a[z] - 5 * A[z] + 4 * B[z] - c[z]) * k * k + (3 * A[z] - a[z] - 3 * B[z] + c[z]) * k ** 3), d = (z) => .5 * (B[z] - a[z] + 2 * (2 * a[z] - 5 * A[z] + 4 * B[z] - c[z]) * k + 3 * (3 * A[z] - a[z] - 3 * B[z] + c[z]) * k * k), dx = d(0), dy = d(1), L = Math.hypot(dx, dy) || 1; return { p: [q(0), q(1)], d: [dx / L, dy / L], nn: [-dy / L, dx / L] }; };
+  const W = (u) => w * (thin ? Math.sin(Math.PI * clamp(u * .8 + .2)) ** .8 * (1 + .14 * Math.sin(u * 9 + w1 * t + ph)) : (.34 + .66 * sm(0, .4, u)) * (1 - sm(.5, 1, u) ** 1.7) * (1 + .13 * am * Math.sin(u * 8 + w1 * t + ph)));
+  const sway = (u) => h * am * (thin ? .008 : .024) * sm(.15, .7, u) * (Math.sin(u * 7.5 + w1 * t + ph) + .35 * Math.sin(u * 13 + 2 * w1 * t + ph * 2)), P = (u, c) => { const z = at(u), s = sway(u) + c; return [z.p[0] + z.nn[0] * s, z.p[1] + z.nn[1] * s]; };
+  const band = (ua, ub, k, e, q0, nt) => { const A = [], B = [], m = thin ? 6 : lod > 1 ? 9 : 6; for (let i = 0; i <= m; i++) { const v = i / m, u = lerp(ua, ub, v), wv = W(u) * k * (ua > 0 || ub < 1 ? Math.sin(Math.PI * clamp(v * .97 + .015)) ** .55 : 1), r = (thin ? .05 : .2) * am * Math.sin(u * 15 + 2 * w1 * t + ph + q0), c = e * W(u); A.push(P(u, c + wv * (1 + r))); B.push(P(u, c - wv * (1 - r))); }
+    let d = leaf(A, B);
+    // a lick leaves the body downward, swings out and turns up at its tip like the crest of a wave; it travels UP into the scalp and dies there
+    for (let j = 0; j < nt; j++) { const u = fr((j + .6 * rnd(id, j + 20)) / nt - t / LOOP), env = Math.sin(Math.PI * clamp(u * .94 + .03)) ** .75 * sm(o.u0 ?? .1, (o.u0 ?? .1) + .2, u) * (1 - .5 * (1 - am)); if (env < .05) continue;
+      const sg = rnd(id, j + 40) < .78 ? out : -out, big = lerp(.7, 1.45, rnd(id, j + 60)) * (sg === out ? 1 : .55), kk = q0 === 0 ? 1 : q0 === 1 ? .72 : .46, uu = .06 + .86 * u, L = ll * h * env * big, z = at(uu), KK = kk, f0 = Math.atan2(z.d[1], z.d[0]), M_ = lod > 2 ? 6 : lod > 1 ? 5 : 4, turn = 1.25 + .8 * rnd(id, j + 90) + .2 * Math.sin(w1 * t + j * 2 + ph), A2 = [], B2 = []; let q = P(uu, sg * W(uu) * (q0 ? .3 : .42)); q = [q[0] - z.d[0] * L * .4, q[1] - z.d[1] * L * .4];
+      for (let i = 0; i <= M_; i++) { const v = i / M_ * KK, an = f0 + sg * (.05 + turn * sm(.05, .8, v)) - sg * .75 * sm(.62, 1, v), wd = L * .17 * (kk < 1 ? kk * .86 : 1) * Math.sin(Math.PI * clamp(.04 + .96 * (i / M_) ** .8)) ** .8 * 1.1, n = [-Math.sin(an), Math.cos(an)]; A2.push([q[0] + n[0] * wd, q[1] + n[1] * wd]); B2.push([q[0] - n[0] * wd, q[1] - n[1] * wd]); q = [q[0] + Math.cos(an) * L * 1.35 * kk / M_, q[1] + Math.sin(an) * L * 1.35 * kk / M_]; }
+      d += leaf(A2, B2); }
+    return d; };
+  const nt = lod > 0 ? nl : Math.min(1, nl), red = band(0, 1, 1, 0, 0, nt), or = tones > 1 ? band(thin ? .03 : 0, thin ? .9 : .95, thin ? .62 : .64, face * (thin ? .1 : .24), 1, nt) : "", ye = tones > 2 ? band(thin ? .06 : .05, thin ? .72 : .84, (thin ? .3 : .3) * (o.yk ?? 1), face * (thin ? .22 : .42), 2, thin ? 0 : nt) : "";
+  let ln = ""; if (!thin && lod > 2) for (let j = 0; j < 2; j++) { const a = .16 + .3 * rnd(id, j + 70), b = a + .3 + .22 * rnd(id, j + 75), e = (rnd(id, j + 80) - .5) * 1.25, A = [], B = []; for (let i = 0; i <= 6; i++) { const u = lerp(a, b, i / 6), k = h * .0028 * Math.sin(Math.PI * clamp(i / 6 * .94 + .03)); A.push(P(u, e * W(u) + k)); B.push(P(u, e * W(u) - k)); } ln += leaf(A, B); }
+  return { red, or, ye, ln, tip: P(1, 0) };
 }
+// [azimuth, where it ends (y, .5 = jaw tip), how far it swings out, half width, start on the parting, licks]
+const FALL = [[104, .12, .1, .06, .06, 2], [112, .44, .19, .084, .02, 4], [128, .6, .2, .1, -.02, 4], [146, .42, .12, .1, -.08, 3], [164, .66, .08, .1, -.13, 3]];
 export function mane(o) {
-  const { h, t = 0, wind = 0, calm = 0, len = 1, fire = 1, curtain = true, seed = 3 } = o, lod = o.lod ?? lodOf(h), F = frame(o), G = frame({ ...o, soft: .45 });
-  const w1 = TAU / LOOP, am = 1 - .75 * calm, cR = mix("#3a0f10", E.flameR, fire), cO = mix("#5c1810", E.flameO, fire), cY = mix("#8a3014", E.flameY, fire), cD = mix(cR, INK, .5), lw = Math.max(1.8, h * .008), tips = [];
-  const items = locks(lod, seed, curtain).filter(([a, , , k]) => !o.flat || (k !== 2 && Math.cos((a + 0) * D2R) < -.12)).map(([a, l, w, kind, id]) => {
-    const s = Math.sin(a * D2R), c = Math.cos(a * D2R), ph = rnd(id, 9) * TAU, sd = s < 0 ? -1 : 1, back = 1 - (c + 1) / 2;
-    // over the skull (turns with the head)
-    const R = (q, y) => [s * .232 * q, y, c * (c > 0 ? .215 : .245) * q], top = kind === 2 ? 1.02 : 1.05;
-    const p = [[sd * .008, -.572 - .012 * (kind < 2), lerp(.12, -.16, back)], [...R(.5 * top, -.612 + (kind === 2 ? .03 : 0))], [...R(.92 * top, -.535 + (kind === 2 ? .03 : 0))], [...R(1.1 * top, -.4)]].map(F.rot);
-    // free fall: half of the head's tilt, half gravity
-    const fall = Math.max(.12, l * len - .3), seg = 7, cut = kind === 2 ? clamp((l * len + .12) / (fall + .42), .3, 1) : 1; let q = p[3], u0 = [...R(1.1 * top, -.4)];
-    if (fall > 0) for (let i = 1; i <= seg; i++) {
-      const u = i / seg, yy = -.4 + fall * u, fl = kind === 2 ? 1.08 + .16 * u * u + .04 * Math.sin(u * 6 + ph) : 1.07 + .06 * Math.sin(u * 3) + (kind ? .13 : .2) * u * (.6 + .8 * rnd(id, 4)) + .05 * Math.sin(u * 7 + ph), v = R(fl * top, yy), a3 = G.rot(v), b3 = G.rot(u0); u0 = v;
-      q = [q[0] + a3[0] - b3[0] + wind * .05 * u, q[1] + a3[1] - b3[1], q[2] + a3[2] - b3[2]]; p.push(q);
-    }
-    if (cut < 1) { const m = p.length - 1, o2 = p.slice(); for (let i = 1; i <= m; i++) { const g = i / m * cut * m, k = Math.min(m - 1, Math.floor(g)); p[i] = [0, 1, 2].map((q2) => lerp(o2[k][q2], o2[k + 1][q2], g - k)); } }
-    const n = p.length - 1, pts = p.map((v, i) => { const u = i / n, sway = am * (kind === 2 ? .011 : .032) * u * (Math.sin(u * 8 + w1 * t + ph) + .4 * Math.sin(u * 14 + 2 * w1 * t + ph * 2)); return F.out([v[0] + sway, v[1] + sway * .3, v[2]]); });
-    const N = pts.length, at = (u) => { const g = clamp(u) * (N - 1), i = Math.min(N - 2, Math.floor(g)), k = g - i, A = pts[i], B = pts[i + 1]; let dx = B[0] - A[0], dy = B[1] - A[1]; if (i < N - 2) { dx = lerp(dx, pts[i + 2][0] - A[0], k * .5); dy = lerp(dy, pts[i + 2][1] - A[1], k * .5); } const L = Math.hypot(dx, dy) || 1; return { p: [lerp(A[0], B[0], k), lerp(A[1], B[1], k)], d: [dx / L, dy / L], nn: [-dy / L, dx / L] }; };
-    const turned = (kind === 2 ? .45 : .62) * sm(.25, .95, Math.cos((a + (o.yaw ?? 0)) * D2R)), W = (u) => w * h * (1 - turned * sm(.2, .5, u)) * (kind === 2 ? sm(-.15, .3, u) * (1 - u) ** .75 * (1 + .25 * Math.sin(u * 11 + ph + w1 * t)) : (.3 + .7 * sm(0, .38, u)) * (1 - sm(.5, 1, u) ** 1.3));
-    const mz = pts.reduce((z, v) => z + v[2], 0) / N; tips.push(pts[N - 1].slice(0, 2));
-    // band of a tone: from u0 to u1, scale k, shifted by e; plus tongues that travel to the root
-    const band = (ua, ub, k, e, nt, ls, q0) => {
-      const A = [], B = [], m = lod > 2 ? 10 : lod > 1 ? 7 : 5; for (let i = 0; i <= m; i++) { const v = i / m, u = lerp(ua, ub, v), z = at(u), wv = W(u) * k * (ua > 0 || ub < 1 ? Math.pow(Math.sin(Math.PI * clamp(v * .98 + .01)), .6) : 1), r = .16 * am * Math.sin(u * 17 + 2 * w1 * t + ph + q0), c0 = e * W(u); A.push([z.p[0] + z.nn[0] * (c0 + wv * (1 + r)), z.p[1] + z.nn[1] * (c0 + wv * (1 + r))]); B.push([z.p[0] + z.nn[0] * (c0 - wv * (1 - r)), z.p[1] + z.nn[1] * (c0 - wv * (1 - r))]); }
-      let d = leaf(A, B);
-      for (let j = 0; j < nt; j++) {   // a lick: leaves the lock, its tip streams down and out; it travels up into the scalp and dies there
-        const u = fr((j + .8 * rnd(id, j + 20)) / nt - t / LOOP), env = Math.sin(Math.PI * u) ** .8 * sm(0, .12, u) * (1 - .55 * calm); if (env < .06) continue;
-        const uu = .05 + .85 * u, sg = rnd(id, j + 40) < (sd > 0 ? .28 : .72) ? 1 : -1, z = at(uu), wv = W(uu), L = ls * h * env * lerp(.8, 1.5, rnd(id, j + 60)), out = .5 + .14 * Math.sin(w1 * t + j * 2 + ph), cu = .1 * Math.sin(2 * w1 * t + j + ph), hk = .15 + .75 * rnd(id, j + 95), full = k > .8 ? 1 : k > .5 ? .8 : .56, fat = (.2 + .1 * rnd(id, j + 90)) * (k > .8 ? 1 : k > .5 ? .56 : .24);
-        const A = [], B = [], m = lod > 2 ? 5 : 4; for (let i = 0; i <= m; i++) { const v = i / m * full, al = -.42 + 1.75 * v - hk * v ** 3, ac = out * 1.3 * v ** 1.7 + cu * v * v - .04, wd = fat * Math.sin(Math.PI * Math.min(1, .3 + .7 * i / m)) ** .85, da = 1.75 - 3 * hk * v * v, dc = out * 2.2 * v ** .7 + cu * 2 * v, dl = Math.hypot(da, dc) || 1, ta = da / dl, tc = dc / dl, q = (g) => { const a = al - tc * g, c = ac + ta * g; return [z.p[0] + z.d[0] * a * L + z.nn[0] * sg * (wv * .5 + c * L), z.p[1] + z.d[1] * a * L + z.nn[1] * sg * (wv * .5 + c * L)]; }; A.push(q(wd)); B.push(q(-wd)); }
-        d += leaf(A, B);
-      }
-      return d;
-    };
-    const nl = [1, 2, kind ? 2 : 3, kind ? 3 : 4][lod], ll = (kind === 0 ? .2 : .16) * (o.lick ?? 1), red = band(0, 1, 1, 0, kind === 2 ? 0 : nl, ll, 0), or = band(0, kind === 2 ? 1 : .94, kind === 2 ? .66 : .62, 0, kind === 2 ? 0 : nl, ll, 1);
-    let ye = kind === 2 ? band(.03, .8, .3, .1, 0, 0, 2) : band(.1, .82, .26, (rnd(id, 7) - .5) * .4, [0, 1, 1, 3][lod], ll, 2), hair = "";
-    if (lod > 1 && kind !== 2) for (let j = 0; j < lod - 2; j++) hair += lod < 3 ? "" : band(.06 + .1 * rnd(id, j + 70), .7 + .25 * rnd(id, j + 75), .055, (rnd(id, j + 80) - .5) * 1.3, 0, 0, 3 + j);
-    let off = "", offO = "";
-    if (kind === 1 && lod > 0) for (let j = 0; j < 2; j++) {   // torn-off flames beside the hair: they fly UP and are pulled back in
-      const u = fr(rnd(id, j + 12) + j * .5 - t / LOOP), z = at(.05 + .85 * u), env = Math.sin(Math.PI * u) ** .7, L = h * .034 * env * lerp(.7, 1.3, rnd(id, j + 14)), sg = sd > 0 ? -1 : 1, g = (h * .05 + W(u) * 1.6) * (.25 + .75 * Math.sin(Math.PI * Math.min(1, u + .15))), c = [z.p[0] + z.nn[0] * sg * g, z.p[1] + z.nn[1] * sg * g], Q = (a2, b2) => [c[0] + z.d[0] * a2 * L + z.nn[0] * sg * b2 * L, c[1] + z.d[1] * a2 * L + z.nn[1] * sg * b2 * L]; if (L < h * .008) continue;
-      off += leaf([Q(-1.1, .15), Q(-.2, .5), Q(.6, .28), Q(1.5, .5)], [Q(-1.1, .15), Q(-.3, -.32), Q(.5, -.3), Q(1.5, .5)]); offO += leaf([Q(-.8, .12), Q(-.1, .26), Q(.9, .24)], [Q(-.8, .12), Q(-.1, -.14), Q(.9, .24)]);
-    }
-    return { off, offO, mz, kind, red, or, ye, hair, id };
-  });
-  if (o.flat) return { back: `<path d="${items.map((v) => v.red + v.off).join("")}" fill="${o.flat}"/>`, front: "", svg: `<path d="${items.map((v) => v.red + v.off).join("")}" fill="${o.flat}"/>`, tips };
-  const pt = (d, c, extra = "") => (d ? `<path d="${d}" fill="${c}"${extra}/>` : ""), st = (c, w) => ` stroke="${c}" stroke-width="${f1(w)}" stroke-linejoin="round" paint-order="stroke"`, J = (L, k) => L.map((v) => v[k]).join("");
-  const B = items.filter((v) => v.kind !== 2 && v.mz < 0).sort((a, b) => a.mz - b.mz), S = items.filter((v) => v.kind !== 2 && v.mz >= 0).sort((a, b) => a.mz - b.mz), C = items.filter((v) => v.kind === 2 && v.mz > -.03).sort((a, b) => a.mz - b.mz);
-  const back = (S.length ? pt(J(S, "red"), INK, st(INK, lw * 2)) : "") + pt(J(S.concat(B), "off"), cR, st(INK, lw * 1.4)) + pt(J(S.concat(B), "offO"), cO) + pt(J(B, "red"), cR, st(INK, lw * 2)) + pt(J(B, "or"), cO) + pt(J(B, "ye"), cY) + pt(J(B, "hair"), cR);
-  const each = (L, k) => L.map((v) => pt(v.red, cR, st(cD, lw * k)) + pt(v.or, cO) + pt(v.ye, cY) + pt(v.hair, cR)).join("");
-  const front = each(S, .7) + each(C, 1);
+  const { h, t = 0, wind = 0, calm = 0, len = 1, fire = 1, curtain = true, seed = 3 } = o, lod = o.lod ?? lodOf(h), F = frame(o), G = frame({ ...o, soft: .45 }), am = 1 - .75 * calm;
+  const cR = mix("#3a0f10", E.flameR, fire), cO = mix("#5c1810", E.flameO, fire), cY = mix("#8a3014", E.flameY, fire), cD = mix(mix(E.emberD, INK, .45), INK, .5 * (1 - fire)), lw = Math.max(1, h * .0042), tips = [], mid = F.P(0, 0, .1), items = [];
+  const add = (pts3, w, id, op) => { const pts = pts3.map(F.out), z = pts3.reduce((s, p) => s + p[2], 0) / pts3.length, m = pts[Math.floor(pts.length * .6)], a = pts[Math.floor(pts.length * .6) - 1], L = Math.hypot(m[0] - a[0], m[1] - a[1]) || 1, nn = [-(m[1] - a[1]) / L, (m[0] - a[0]) / L], face = clamp((nn[0] * (mid[0] - m[0]) + nn[1] * (mid[1] - m[1])) / (h * .12), -1, 1), b = flameBody(pts, { w: w * h, h, t, seed: id, face, out: op.out ?? -Math.sign(face || 1), nl: op.nl, ll: .235 * (op.lk ?? 1) * (o.lick ?? 1), am, lod, thin: op.thin, u0: op.u0, yk: clamp(1.35 - Math.hypot(mid[0] - m[0], mid[1] - m[1]) / (h * .42), .3, 1) }); tips.push(b.tip); items.push({ ...b, z, kind: op.kind }); };
+  // the falls: from the parting over the skull, down BEHIND the ear line, out and away at the jaw
+  for (const sd of [-1, 1]) (lod ? FALL : FALL.slice(1)).forEach(([a0, end, out, w, zs, nl], i) => {
+    const id = i * 2 + (sd > 0) + seed, a = sd * (a0 + 4 * (rnd(id, 4) - .5)), sa = Math.sin(a * D2R), ca = Math.cos(a * D2R), top = [[sd * .006, -.6, zs], DOME(38, a, 1.09), DOME(74, a, 1.1), [sa * .262, -.24, ca * .262]].map(F.rot), Y1 = lerp(-.24, end * lerp(.92, 1.08, rnd(id, 5)), len), p = top.slice(); let q = top[3], u0 = [sa * .262, -.24, ca * .262];
+    for (let k = 1; k <= 6; k++) { const u = k / 6, s = .262 + out * (.85 * u ** 1.6 + .35 * sm(.72, 1, u)) + .042 * Math.sin(u * 6.6 + 1 + id * 1.7) * sm(0, .3, u), v = [Math.sign(sa) * (Math.abs(sa) * .262 + (s - .262)), lerp(-.24, Y1, u) - .05 * sm(.8, 1, u), ca * .262 - .03 * u], g1 = G.rot(v), g0 = G.rot(u0); u0 = v; q = [q[0] + g1[0] - g0[0] + wind * .05 * u, q[1] + g1[1] - g0[1], q[2] + g1[2] - g0[2]]; p.push(q); }
+    add(p, w * (lod ? 1 : 1.2), id, { kind: 1, nl: lod > 1 ? nl : 2, u0: .16, out: -sd }); });
+  // the cap: from the middle parting over the edge of the forehead to the temple; it ends there
+  for (const sd of [-1, 1]) { const L = [[[[.0, -.535], [.05, -.6], [.125, -.588], [.195, -.51], [.24, -.4], [.252, -.28], [.268, -.18], [.31, -.12]], .05, 1], [[[.0, -.53], [.045, -.568], [.108, -.545], [.165, -.468], [.203, -.375], [.222, -.285], [.236, -.2]], .034, 1]];
+    L.unshift([sd < 0 ? [[0, -.55], [.07, -.605], [.16, -.575], [.225, -.48], [.262, -.38], [.31, -.3], [.375, -.29]] : [[0, -.55], [.075, -.61], [.165, -.565], [.222, -.45], [.25, -.33], [.29, -.22], [.355, -.19]], .046, 1]);
+    if (curtain) L.push([sd < 0 ? [[.004, -.525], [.04, -.545], [.078, -.505], [.088, -.43], [.078, -.36], [.082, -.315]] : [[.004, -.525], [.045, -.55], [.092, -.5], [.108, -.42], [.128, -.35], [.124, -.305]], .0145, 2]); if (curtain && lod > 0) L.push([sd < 0 ? [[.02, -.54], [.07, -.548], [.12, -.49], [.146, -.42], [.172, -.36]] : [[.02, -.54], [.066, -.54], [.115, -.48], [.15, -.43], [.182, -.35]], .012, 2]);
+    L.forEach(([P, w, kind], i) => add(P.map(([x, y]) => F.rot(ON(x * sd, y, i > 1 ? 1.05 : 1.09))), w, 40 + i * 2 + (sd > 0), { kind: kind + 1, nl: i > 1 ? 0 : 2, u0: .34, lk: .7, out: -sd, thin: i > 1 ? 1 : 0 })); }
+  // torn-off flames beside the hair: they fly up and are pulled back in
+  let off = "", offO = ""; if (lod > 0) for (let i = 0; i < 6; i++) { const u = fr(rnd(i, 12) + i / 6 - t / LOOP), sd = i % 2 ? 1 : -1, L = h * .036 * Math.sin(Math.PI * u) ** .7 * lerp(.7, 1.3, rnd(i, 14)), g = G.rot([sd * (.3 + .13 * Math.sin(Math.PI * u) + .06 * u), lerp(-.5, .4, u), -.12]), c = F.out(g), lean = sd * (.5 - .8 * u), Q = (a, b) => [c[0] + (Math.sin(lean) * a + Math.cos(lean) * b) * L, c[1] + (-Math.cos(lean) * a + Math.sin(lean) * b) * L]; if (L < h * .009) continue; off += leaf([Q(-1.2, .1), Q(-.3, .5), Q(.6, .22), Q(1.6, .35 * sd)], [Q(-1.2, .1), Q(-.4, -.42), Q(.5, -.3), Q(1.6, .35 * sd)]); offO += leaf([Q(-.8, .1), Q(-.2, .25), Q(.8, .1)], [Q(-.8, .1), Q(-.2, -.2), Q(.8, .1)]); }
+  const J = (L, k) => L.map((v) => v[k]).join("");
+  if (o.flat) { const d = `<path d="${J(items.filter((v) => v.kind < 3), "red") + off}" fill="${o.flat}"/>`; return { back: d, front: "", svg: d, tips }; }
+  const pt = (d, c, extra = "") => (d ? `<path d="${d}" fill="${c}"${extra}/>` : ""), st = (w) => ` stroke="${cD}" stroke-width="${f1(w)}" stroke-linejoin="round" paint-order="stroke"`, fl = (L, k = 2) => (L.length > 1 && lod > 0 && k === 2 ? L.sort((a, b) => a.z - b.z).map((v) => fl([v], 1.4)).join("") : L.length ? pt(J(L, "red"), cR, st(lw * k)) + pt(J(L, "or"), cO) + pt(J(L, "ye"), cY) + pt(J(L, "ln"), cD, ' opacity=".8"') : "");
+  const B = items.filter((v) => v.z < 0), S = items.filter((v) => v.z >= 0), S1 = S.filter((v) => v.kind === 1), S2 = S.filter((v) => v.kind === 2), S3 = S.filter((v) => v.kind === 3);
+  const back = pt(J(items.filter((v) => v.kind < 3), "red"), cR, st(lw * 2.4)) + pt(off, cR, st(lw * 1.6)) + pt(offO, cO) + fl(B), front = fl(S1) + fl(S2, 1.2) + S3.map((v) => fl([v], 2)).join("");
   return { back, front, svg: back + front, tips };
 }
 export function sparks({ from, to, t = 0, n = 12, spread = 160, r = 6, seed = 1 }) {
