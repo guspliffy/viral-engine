@@ -46,6 +46,8 @@ export function surf(t, o = {}) {
   const K = [[0, 0], [.2, -.5], [.4, -.55], [.5, .5], [.6, 1.55], [.7, top], [.8, top + .05], [1, 2.48 + .36 * i]]; let fwd = 0; for (let j = 1; j < K.length; j++) if (p <= K[j][0]) { fwd = lerp(K[j - 1][1], K[j][1], ease((p - K[j - 1][0]) / (K[j][0] - K[j - 1][0]))); break; }
   const run = sm(.38, .5, p) * (1 - sm(.7, .82, p)), lean = -.16 * sm(0, .22, p) * (1 - sm(.36, .46, p)) + .42 * sm(.38, .56, p) * (1 - sm(.76, 1, p)), water = p < .4 ? .25 * (1 - sm(0, .3, p)) : sm(.52, .72, p) * (1 - .75 * sm(.78, 1, p));
   return { fwd: base + fwd, lean, water, p, i, step: run > .05 ? ((p - .4) / .1) % 1 : 0, glow: clamp(run + .8 * sm(.66, .74, p) * (1 - sm(.76, 1, p))), well: clamp(run * 1.2), sway: (lag = 0) => { const v = clamp(p - lag * .35, 0, 1); return -(-.5 * sm(0, .15, v) * (1 - sm(.3, .42, v)) + 1.1 * sm(.38, .5, v) * (1 - sm(.64, .76, v)) - .9 * sm(.7, .78, v) * (1 - sm(.84, 1, v))); } };
+}
+
 // ================================================================ water that runs out of him: glassy strands, never a solid column
 export function pourFrom(a, b, y1, k, t, seed, u = 1, o = {}) {   // a, b = the two ends of the lip it runs over, y1 = where it lands
   if (u <= .03) return ""; const y9 = y1; y1 = Math.min(y1, Math.max(a[1], b[1]) + k * (o.fall ?? 1)); const cutS = y1 < y9 - 1, H = y1 - Math.max(a[1], b[1]); if (H < k * .05) return ""; const n = o.lod ? 2 : 4, lw = Math.max(1, k * .007), W = Math.max(dist(a, b), k * .1) * .8 * u, cx = (a[0] + b[0]) / 2; let d = "", q1 = "", q2 = "";
@@ -112,8 +114,6 @@ export function draugHand(o = {}) {
   return o.split ? { back: thC + mk([TH], true), front: clawS + mk(LB, false) + sh, at } : { back: clawS + thC + mk([...LB, TH], true) + sh, front: "", at };
 }
 
-}
-
 // ================================================================ the weapon: a stalk thick as an arm with a root knob
 export function stalk(o = {}) {
   const { x = 0, y = 0, ang = -70, len = 500, w = 40, seed = 3 } = o, N = 9, pts = []; for (let i = 0; i <= N; i++) { const u = i / N, p = pol([x, y], ang, (u - (o.grip ?? .3)) * len); pts.push(pol(p, ang + 90, w * .34 * Math.sin(u * 5 + seed))); }
@@ -123,6 +123,8 @@ export function stalk(o = {}) {
   s += both(d, M.stalk, lw) + fill(soft([...pts, ...t.R.slice().reverse()]), M.stalkD) + line(soft(t.L.map((p, i) => l2(p, pts[i], .42)), false), M.stalkL, lw * .8, .9); let r = ""; for (let i = 1; i < N; i++) r += "M" + P(l2(t.L[i], pts[i], .1)) + "Q" + P(add(pts[i], pol([0, 0], ang, w * .16))) + " " + P(l2(t.R[i], pts[i], .1)); s += line(r, E.ink, lw * .5, .8);
   const knob = []; for (let i = 0; i < 11; i++) knob.push(pol(e, i * 32.7, w * (.74 + .26 * hash(seed + i * 3)))); const kd = soft(knob); sil(kd); let roots = ""; for (let i = 0; i < 9; i++) { const a = ang - 118 + i * 29.5 + 10 * hash(i + seed), p0 = pol(e, a, w * .5), p1 = pol(p0, a + 16 * (hash(i) - .5), w * (.5 + .4 * hash(seed * 2 + i))), p2 = pol(p1, a + 60 * (hash(i * 5) - .5), w * .42), q = tube([p0, l2(p0, p1, .6), p1, p2], (u) => w * .17 * (1 - .7 * u)), dd = soft([...q.L, ...q.R.reverse()]); sil(dd); roots += both(dd, i % 2 ? M.stalkD : M.stalk, lw * .9); }
   s += roots + both(kd, M.stalk, lw) + fill(soft(knob.map((p, i) => i > 1 && i < 7 ? p : l2(p, pol(e, ang + 90, w * .2), .75))), M.stalkD) ; for (let i = 0; i < 4; i++) { const c = pol(e, i * 90 + 30, w * .34); s += `<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="${f1(w * .1)}" ry="${f1(w * .13)}" fill="${E.ink}"/>`; } return s;
+}
+
 // ================================================================ suit, boots, arms: a mountain, the shoulders over the head
 const FW = [[0, .74], [.1, .8], [.24, .88], [.4, .9], [.55, .92], [.68, .95], [.78, .94], [.86, .82], [.93, .62], [1, .36]], SW = [[0, .52], [.1, .6], [.24, .74], [.4, .78], [.55, .77], [.68, .75], [.78, .72], [.86, .62], [.93, .47], [1, .28]];
 const tab = (Q, v) => { for (let i = 1; i < Q.length; i++) if (v <= Q[i][0]) return lerp(Q[i - 1][1], Q[i][1], clamp((v - Q[i - 1][0]) / (Q[i][0] - Q[i - 1][0]))); return Q[Q.length - 1][1]; };
@@ -147,7 +149,7 @@ function boot(c, G, knee, dir, o = {}) {   // G = under the ankle on the ground,
   } else q += line(soft([T(-.17 * sh, H * .9), T(-.13 * sh, .34)], false), C("hideL"), lw, .9);
   // the folded top, full to the brim
   const top = [T(-.275, H + .01), T(-.14, H + .04), T(.12, H + .045), T(.27, H + .0), T(.285, H - .1), T(.2, H - .15), T(.1, H - .1), T(-.04, H - .17), T(-.17, H - .11), T(-.27, H - .14)], td = soft(top); sil(td); q += both(td, C("hide"), lw) + (c.lod < 2 ? line(soft([T(-.26, H - .02), T(-.05, H + .01), T(.2, H - .01)], false), C("hideL"), lw * 1.1) : "");
-  const w = clamp(o.well ?? 0); if (w > .02) { q += `<path d="${soft([T(-.27, H + .03), T(-.12, H + .05 * w + .03), T(.12, H + .06 * w + .03), T(.28, H + .03), T(.1, H - .02), T(-.12, H - .02)])}" fill="${c.wet}" stroke="${E.ink}" stroke-width="${f1(lw * .8)}"/>`; for (const g of c.lod === 2 ? [c.X > 540 ? 1 : -1] : [-1, 1]) { const p = [T(g * .3, H - .03), T(g * .13, H + .02)]; if (g > 0) p.reverse(); q += pourFrom(p[0], p[1], T(0, H * lerp(.75, .04, w))[1], c.m, c.t, (o.seed ?? 1) + g * 3, .5 + .5 * w, { lod: c.lod, splash: false }); } }
+  const w = clamp(o.well ?? 0); if (w > .02) { q += `<path d="${soft([T(-.27, H + .03), T(-.12, H + .05 * w + .03), T(.12, H + .06 * w + .03), T(.28, H + .03), T(.1, H - .02), T(-.12, H - .02)])}" fill="${mix(M.water, M.waterL, .45)}" stroke="${E.ink}" stroke-width="${f1(lw * .8)}"/>`; for (const g of c.lod === 2 ? [c.X > 540 ? 1 : -1] : [-1, 1]) { const p = [T(g * .3, H - .03), T(g * .13, H + .02)]; if (g > 0) p.reverse(); q += pourFrom(p[0], p[1], T(0, H * lerp(.75, .04, w))[1], c.m, c.t, (o.seed ?? 1) + g * 3, .5 + .5 * w, { lod: c.lod, splash: false }); } }
   if (c.lod < 2 || c.rimAll) q += line(soft(L.map((p) => T(p[0] + .012, p[1])).slice(1, 6), false), C("rimD"), lw * .7, .9);
   return q;
 }
@@ -176,7 +178,7 @@ function arm(c, sh, el, wr, o = {}) {
   up += line(run(LT, 0, 0, 5), C("rimD"), c.lw * .7, .95);
   // the forearm: over the elbow, thick, coming forward
   const back = mid[4], fa = soft([l2(t.L[4], back, .1), ...t.L.slice(5), l2(e[0], e[1], .5), ...t.R.slice(5).reverse(), l2(t.R[4], back, .1)]); let s = fill(fa, C("hide")) + shade(5, N) + line(ink(short ? 6 : 5, N), E.ink, c.lw * 1.3);
-  if (c.lod < 2) { s += fold([[5.2, .9], [6.1, .8], [8.2, .5]]) + line(run(LT, .2, 6, 9), C("hideL"), c.lw * 1.6, .95) + fill(stain(c, l2(mid[8], S[8], .2), m * .12 * sc, m * .09 * sc, 9 + pi), C("hideDD"), .55) + (short ? "" : wetPatch(c, l2(mid[7], LT[7], .5), m * .3 * sc, m * .24 * sc, 7 + pi + c.seed)) + seamAt(c, mid.slice(6, N).map((p, i) => l2(p, S[i + 6], .45)), .8); if (c.lod < 1) s += barnacles(c, l2(LT[8], mid[8], .55), 4, c.seed * 3 + pi); }
+  if (c.lod < 2) { s += (short ? "" : fold([[5.2, .9], [6.1, .8], [8.2, .5]])) + line(run(LT, .2, 6, 9), C("hideL"), c.lw * 1.6, .95) + fill(stain(c, l2(mid[8], S[8], .2), m * .12 * sc, m * .09 * sc, 9 + pi), C("hideDD"), .55) + (short ? "" : wetPatch(c, l2(mid[7], LT[7], .5), m * .3 * sc, m * .24 * sc, 7 + pi + c.seed)) + seamAt(c, mid.slice(6, N).map((p, i) => l2(p, S[i + 6], .45)), .8); if (c.lod < 1) s += barnacles(c, l2(LT[8], mid[8], .55), 4, c.seed * 3 + pi); }
   else s += line(run(LT, .3, 1, 9), C("hideL"), c.lw * 1.1, .8);
   if (c.lod < 2) s += line(run(LT, 0, 5, 9), C("rimD"), c.lw * .7, .95);
   // the cuff: a wide folded ring, black inside, torn; the hand fills it, water over its lower lip
@@ -303,7 +305,7 @@ export function draug(pose = "stand", st0 = {}) {
   return { back: wrap(back, big), front: wrap(front, big), hands: wrap(hands, big), light: defs + wrap(c.light, big) + hd.light, at: { face: hd.at.face, collar: hd.at.collar, crown: hd.at.crown, one: hd.at.one, sparks: hd.at.sparks, lit: hd.at.lit, handL: pz[0].r.at.palm, handR: pz[1].r.at.palm, tip: main.r.at.tip, palm: main.r.at.grip, belt: tor.belt, bootL: sb[0].G, bootR: sb[1].G, head: { x: hx, y: hy, k: hk }, shoulderL: tor.shL, shoulderR: tor.shR } };
 }
 function limb(pose, st) {   // 15 and 20: only a forearm and the hand
-  const { m } = st, u = clamp(st.u ?? 1), pull = ease(st.pull ?? 0), dark = st.dark ?? 0, c = { m, X: st.x, Y: st.y, f: 1, t: st.t, seed: st.seed, lod: st.lod ?? 0, dark, gid: DR.uid("dg"), lw: clamp(.0145 * m, 2, 9), k: HK * m, owner: "draug", pour: st.pour ?? 1, glow: st.glow ?? 0, light: "", C: (q) => mix(M[q], M.hideDD, dark * .72) };
+  const { m } = st, u = clamp(st.u ?? 1), pull = ease(st.pull ?? 0), dark = st.dark ?? 0, c = { m, X: st.x, Y: st.y, f: 1, t: st.t, seed: st.seed, lod: st.lod ?? 0, dark, gid: DR.uid("dg"), lw: clamp(.0145 * m, 2, 9), k: HK * m, owner: "draug", pour: st.pour ?? 1, glow: st.glow ?? 0, light: "", sway0: 0, sway: 0, belly: [0, 0], wet: mix(M.waterL, M.foam, .3), C: (q) => mix(M[q], M.hideDD, dark * .72) };
   const root0 = st.root ?? [1240, 1900], h0 = st.hand ?? [540, 1100], a0 = dirOf(h0, root0), h = pose === "grabFoot" ? pol(h0, a0, m * 1.2 * pull) : l2(root0, h0, ease(u)), root = pose === "grabFoot" ? pol(root0, a0, m * 1.2 * pull) : pol(root0, a0, 0), hk = m * .5 * (st.handScale ?? 1), hold = pose === "grabFoot", side = st.side ?? 1, ho = hold ? { pose: "open", to: "grip", u: ease(u), split: true, side } : { pose: "reach", side, broken: st.broken ?? 0 }, G = handGeo(ho), [gx, gy] = hold ? G.grip : G.tip, back = (g) => [h[0] - (Math.cos(g * D) * gx - Math.sin(g * D) * gy * side) * hk, h[1] - (Math.sin(g * D) * gx + Math.cos(g * D) * gy * side) * hk];
   let g = a0 + 180, w = back(g); const el = pol(l2(root, w, .45), g + 90, m * .16 * side); g = dirOf(l2(el, w, .42), w); w = back(g);
   const r = arm(c, root, el, w, { name: "R", hk, sc: 1, edge: true, land: st.land ?? h[1] + m * .5, hand: ho });
