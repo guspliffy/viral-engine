@@ -3,7 +3,7 @@ import * as BV from "./legend-bv-look.mjs";
 import * as BP from "./legend-bv-plan.mjs";
 import { r1, jit, F, L, D, S, Q, cut, rc, seg, flat, clip, wall, pillow, box, tight } from "./legend-bv-yard-kit.mjs";
 const { mix, hash, lerp, clamp } = BV, id = flat();
-const fin = (s) => { for (const k of ["back", "mid", "front", "light"]) if (s[k]) s[k] = tight(s[k]); s.at = { lamp: null, dial: null, win: null, clip: "", cam: "", ...s.at }; return s; };
+const fin = (s) => { for (const k of ["back", "mid", "front", "light"]) if (s[k]) s[k] = tight(s[k]); s.back = `<rect x="-60" y="-60" width="1200" height="2040" fill="#0e0f1c"/>` + s.back; s.at = { lamp: null, dial: null, win: null, clip: "", cam: "", ...s.at }; return s; };
 const N = 8, DX = 42, DY = 28; // one flight: 8 steps
 // a flight seen a little from above: dir -1 rises to the left, 1 to the right; (x, y) = its foot
 function flight(x, y, dir, { dark = 0, seed = 1 } = {}) {
