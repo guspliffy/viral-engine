@@ -20,7 +20,7 @@ const stand = (who, x, y, floor) => ({ x, y, k: PP.fitK(who, y, floor) });      
 const warm = (view, a = .3) => ({ from: V[view].candle ?? [300, 1500], col: E.candlePool, a });
 const cold = (x, y, a = .3) => ({ from: [x, y], col: E.snowLight, a });
 const pushed = (z, p, body) => (z && z !== 1 ? `<g transform="${VP.push(z, p)}">${body}</g>` : body);
-const P = PP.person;
+const P = PP.person, NH = { L: { at: [652, 1268], z: .7, pose: "rest", aim: [.6, .1, .5] }, R: { at: [748, 1268], z: .7, pose: "rest", aim: [-.6, .1, .5] } };       // Nils at TABLE: his hands beside the candle, not on it
 
 // ---- 1, 18: the thumbnail
 export function f1(s = {}) {
@@ -32,7 +32,7 @@ export function f1(s = {}) {
 // ---- 3, 13
 export function f3(s = {}) {
   const t = s.t ?? 1, R = VN.kitchen("PAIR", { t }), light = { from: [420, 1500], col: E.candlePool, a: .35 }, tb = V.PAIR.tableBack;
-  const d = P("dad", { ...at("PAIR", "dad"), t, yaw: 20, headYaw: 30, look: [.7, 0], table: tb, light, ...s.dad }), a = P("astrid", { ...at("PAIR", "astrid"), t, yaw: -30, headYaw: -52, look: [-.8, -.1], expr: "doubt", table: tb, light, ...s.astrid });
+  const d = P("dad", { ...at("PAIR", "dad"), t, yaw: 20, headYaw: 30, look: [.7, 0], table: tb, light, hands: { L: { at: [120, 1560], z: .8, pose: "rest", aim: [.8, .1, .4] }, R: { at: [470, 1640], z: .4, pose: "rest", aim: [-.3, 1, .2], pole: [.2, 1, -.3], over: false } }, ...s.dad }), a = P("astrid", { ...at("PAIR", "astrid"), t, yaw: -30, headYaw: -52, look: [-.8, -.1], expr: "doubt", table: tb, light, hands: { L: { at: [640, 1590], z: .8, pose: "rest", aim: [.7, .1, .4], pole: [-.2, 1, 0] }, R: { at: [850, 1590], z: .8, pose: "rest", aim: [-.8, .1, .4], pole: [.4, 1, 0] } }, ...s.astrid });
   return pushed(s.push, [500, 850], R.back + d.front + a.front + R.table + R.things + d.hands + a.hands + R.front + R.light);
 }
 // ---- 4, 14A
@@ -42,13 +42,13 @@ export function f4(s = {}) {
 }
 // ---- 5 (another night), 10A, 10C
 export function f5(s = {}) {
-  const t = s.t ?? 1, R = VN.kitchen("TABLE", { t, chair: "empty" }), light = warm("TABLE"), tb = V.TABLE.tableBack, O = { mother: { yaw: 14, headYaw: 40, expr: "smile", look: [.8, 0] }, nils: { yaw: 10, headYaw: 44, expr: "joy", look: [.8, 0] }, astrid: { yaw: -12, headYaw: 34, expr: "smile", look: [.8, 0] } };
+  const t = s.t ?? 1, R = VN.kitchen("TABLE", { t, chair: "empty" }), light = warm("TABLE"), tb = V.TABLE.tableBack, O = { mother: { yaw: 14, headYaw: 40, expr: "smile", look: [.8, 0] }, nils: { yaw: 10, headYaw: 44, expr: "joy", look: [.8, 0], hands: NH }, astrid: { yaw: -12, headYaw: 34, expr: "smile", look: [.8, 0] } };
   const L = ["mother", "nils", "astrid"].map((w) => P(w, { ...at("TABLE", w), t, table: tb, light, ...O[w], ...s[w] }));
   return pushed(s.push, [540, 900], R.back + L.map((q) => q.front).join("") + R.table + L.map((q) => q.hands).join("") + R.things + R.front + R.light);
 }
 export function f10C(s = {}) {
   const t = s.t ?? 1, R = VN.kitchen("TABLE", { t, chair: "empty" }), light = warm("TABLE"), tb = V.TABLE.tableBack;
-  const O = { dad: { yaw: 40, headYaw: 58, look: [.8, 0], light: { ...light, a: .5 } }, mother: { yaw: 14, headYaw: 46, expr: "stare", look: [.9, 0] }, nils: { yaw: 10, headYaw: 46, expr: "afraid", look: [.8, 0] }, astrid: { yaw: -24, headYaw: -50, expr: "stare", look: [-.9, 0] } };
+  const O = { dad: { yaw: 40, headYaw: 58, look: [.8, 0], light: { ...light, a: .5 } }, mother: { yaw: 14, headYaw: 46, expr: "stare", look: [.9, 0] }, nils: { yaw: 10, headYaw: 46, expr: "afraid", look: [.8, 0], hands: NH }, astrid: { yaw: -24, headYaw: -50, expr: "stare", look: [-.9, 0] } };
   const L = ["dad", "mother", "nils", "astrid"].map((w) => P(w, { ...at("TABLE", w), t, table: tb, light, ...O[w], ...s[w] }));
   return pushed(s.push, [540, 900], R.back + L.map((q) => q.front).join("") + R.table + L.map((q) => q.hands).join("") + R.things + R.front + R.light);
 }
@@ -59,7 +59,7 @@ export function f6B(s = {}) {
 }
 // ---- 7A
 export function f7A(s = {}) {
-  const t = s.t ?? 1, R = VN.kitchen("WALL", { t }), g = PP.buttoning({ t, u: s.u ?? .7, light: { from: [900, 1500], col: E.candlePool, a: .35 }, mother: s.mother, astrid: s.astrid });
+  const t = s.t ?? 1, R = VN.kitchen("WALL", { t }), g = PP.buttoning({ t, u: s.u ?? .7, light: { from: [900, 1500], col: E.candlePool, a: .35 }, mother: { legs: true, ...s.mother }, astrid: { legs: true, ...s.astrid } });
   return pushed(s.push, [520, 950], R.back + g.svg + R.table + R.things + R.front + R.light);
 }
 // ---- 9B: Dad is home (past)
@@ -69,10 +69,14 @@ export function f9B(s = {}) {
   const n = P("nils", { x: 470, y: 1330, k: 200, t, yaw: 170, headYaw: 165, pose: "run", step: s.run ?? .3, expr: "joy", ...s.nils });
   return pushed(s.push, [585, 900], R.back + R.table + R.things + d.svg + VS.snowAir({ t, a: .8, box: [330, 430, 1000, 1500], near: true }) + n.svg + R.front + R.light);
 }
+// ---- 11A: two wet prints where the old boots stood
+export function f11A(s = {}) {
+  const L = VS.stairs("LANDING", { t: s.t ?? 1, prints: 1, warm: 1, ...s.set }); return pushed(s.push, L.at.prints, L.back + L.front + L.light);
+}
 // ---- 12B: between the two
 export function f12B(s = {}) {
   const t = s.t ?? 1, R = VN.kitchen("BETWEEN", { t, gap: { a: 1, boots: 1, snow: .5, step: s.step ?? 1 } }), v = V.BETWEEN, d = P("dad", { ...at("BETWEEN", "dad"), t, yaw: 24, headYaw: 40, look: [.8, 0], table: v.tableBack, light: warm("ROOM"), ...s.dad });
-  const a = P("astrid", { ...at("BETWEEN", "astrid"), t, yaw: 0, headYaw: 0, expr: "afraid", look: [.9, 0], legs: false, light: { from: [250, 1500], col: E.candlePool, a: .35 }, ...s.astrid });
+  const a = P("astrid", { ...at("BETWEEN", "astrid"), t, yaw: 0, headYaw: 0, expr: "afraid", look: [.9, 0], light: { from: [250, 1500], col: E.candlePool, a: .35 }, ...s.astrid });
   return pushed(s.push, [560, 960], R.back + d.front + R.table + R.things + d.hands + a.svg + R.front + R.light);
 }
 // ---- 14C: under the cloth
@@ -93,7 +97,7 @@ export function f16(s = {}) {
 // ---- 19: her ear on the wood
 export function f19(s = {}) {
   const t = s.t ?? 1, q = at("LISTEN", "astrid"), R = VN.kitchen("LISTEN", { t, knock: s.knock ?? 0 });
-  const a = P("astrid", { ...q, t, yaw: 34, headYaw: 50, roll: 8, expr: "relief", look: [.5, .3], legs: false, light: cold(700, 1900, .3), hands: { R: { at: [860, 1230], z: .6, pose: "flat", palm: "away", aim: [.25, -1, 0], pole: [.4, 1, 0] } }, ...s.astrid });
+  const a = P("astrid", { ...q, t, x: 560, yaw: 62, headYaw: 84, roll: 9, expr: "relief", look: [.4, .4], light: cold(700, 1900, .3), hands: { R: { at: [842, 1010], z: .5, pose: "flat", palm: "away", aim: [.1, -1, 0], pole: [.6, 1, 0] }, L: { at: [800, 1340], z: .7, pose: "flat", palm: "away", aim: [.5, -.8, 0], pole: [-.2, 1, 0] } }, ...s.astrid });
   return pushed(s.push, [600, 900], R.back + a.svg + R.table + R.things + R.front + R.light);
 }
 // ---- 20: he goes to the door without a sound. u 0 (at the table's end) .. 1 (in front of the door)
@@ -104,15 +108,16 @@ export function f20(s = {}) {
   return pushed(s.push, [870, 1000], R.back + a.front + c.svg + R.table + R.things + a.hands + d.svg + R.front + R.light);
 }
 // ---- 21, 24B: the man before the door
-const guard = (s, t) => P("dad", { ...stand("dad", V.GUARD.people.dad[0], 715, 1490), t, pose: "guard", light: cold(595, 1470, .3), ...s.dad });
+const GB = { a: 1, boots: 1, step: 1, k: 136, at: [[548, 1470], [646, 1470]] };       // the boots outside stand between his
+const guard = (s, t) => P("dad", { ...stand("dad", 595, 715, 1490), t, stance: 3.3, pose: "guard", light: cold(595, 1470, .3), ...s.dad });
 export function f21(s = {}) {
-  const t = s.t ?? 1, R = VN.kitchen("GUARD", { t, gap: { a: 1, boots: 1, step: 1 }, sway: s.sway ?? 0, knock: s.knock ?? 0 });
+  const t = s.t ?? 1, R = VN.kitchen("GUARD", { t, gap: GB, sway: s.sway ?? 0, knock: s.knock ?? 0 });
   return pushed(s.push, [560, 900], R.back + guard(s, t).svg + R.table + R.things + R.front + R.light);
 }
 export function f24B(s = {}) {
-  const t = s.t ?? 1, [hx, hy] = V.GUARD.hook, R = VN.kitchen("GUARD", { t, gap: { a: 1, boots: 1, step: 1 }, key: s.key ?? "hook" }), k = 158;
-  const a = P("astrid", { x: 300, y: 1530 - 4.02 * k, k, t, pose: "tiptoe", yaw: -60, headYaw: -64, pitch: -18, look: [-.5, -.9], expr: "brave", light: cold(595, 1470, .3), hands: { L: { at: [hx + 14, hy + 60], z: .3, pose: "grip", aim: [-.35, -1, .1] } }, ...s.astrid });
-  return pushed(s.push, [400, 1000], R.back + guard({ dad: { headYaw: -40, look: [-.8, .4], ...s.dad } }, t).svg + a.svg + R.table + R.things + R.front + R.light);
+  const t = s.t ?? 1, [hx, hy] = V.GUARD.hook, R = VN.kitchen("GUARD", { t, gap: GB, key: s.key ?? "gone" }), k = 160, hand = [hx + 6, hy + 66], ky = (s.key ?? "gone") === "gone" ? VR.bigKey({ x: hand[0] - 4, y: hand[1] - 6, k: 215, ang: 90, anchor: "grip" }).svg : "";
+  const a = P("astrid", { x: 372, y: 1560 - 4.02 * k, k, t, pose: "tiptoe", yaw: -56, headYaw: -62, pitch: -10, look: [-.6, -.5], expr: "brave", light: cold(595, 1470, .3), hands: { L: { at: hand, z: .5, pose: "grip", aim: [-.9, -.5, .1], pole: [-.2, 1, 0] } }, ...s.astrid });
+  return pushed(s.push, [400, 1000], R.back + guard({ dad: { headYaw: -40, look: [-.8, .4], hands: { L: { at: [352, 690], z: 0, pose: "flat", palm: "away", aim: [-.7, -.7, 0], pole: [-.4, 1, 0], over: false }, R: { at: [850, 880], z: 0, pose: "flat", palm: "away", aim: [1, -.28, 0], pole: [.3, 1, 0], over: false } }, ...s.dad } }, t).svg + ky + a.svg + R.table + R.things + R.front + R.light);
 }
 // ---- 22: his face in the gap
 export function f22(s = {}) {
@@ -122,14 +127,14 @@ export function f22(s = {}) {
 }
 // ---- 23: the same man twice
 export function f23(s = {}) {
-  const t = s.t ?? 1, C = VS.cutOpen({ t }), k = 156, fl = 1556, y = fl - 4.92 * k;
+  const t = s.t ?? 1, C = VS.cutOpen({ t, skip: [{ x: 650, y: 810, rx: 95, ry: 130 }] }), k = 156, fl = 1556, y = fl - 4.92 * k;
   VD.mood("candle"); const a = P("dad", { x: 398, y, k, t, yaw: -58, headYaw: -40, light: { from: [120, 1200], col: E.candlePool, a: .35 }, hands: { R: { at: [470, y + 1.9 * k], z: -.2, pose: "flat", palm: "away", aim: [.2, 1, 0], over: false } }, ...s.dad });
-  VD.mood("stairs"); const b = P("dad", { x: 672, y, k, t, wear: "coat", yaw: -88, headYaw: -84, expr: "plead", look: [-.6, .4], lean: -7, light: cold(900, 700, .35), hands: { L: { at: [585, y + .9 * k], z: .3, pose: "flat", palm: [-1, 0, 0], aim: [0, -1, 0] } }, ...s.dadOut });
+  VD.mood("door"); const b = P("dad", { x: 672, y, k, t, wear: "coat", yaw: -88, headYaw: -84, expr: "plead", look: [-.6, .4], lean: -7, light: { from: [900, 700], col: E.candlePool, a: .7 }, hands: { L: { at: [585, y + .9 * k], z: .3, pose: "flat", palm: [-1, 0, 0], aim: [0, -1, 0] } }, ...s.dadOut });
   VD.mood("door"); return pushed(s.push, [540, 960], C.back + a.svg + b.svg + C.front + C.light);
 }
 // ---- 25: he cannot speak
 export function f25(s = {}) {
-  const t = s.t ?? 1.2, R = VN.kitchen("LISTEN", { t, key: "gone" }), d = P("dad", { ...at("DADSEAT", "dad"), t, expr: { name: "cannotSpeak" }, look: [.2, .3], yaw: -8, legs: false, light: cold(540, 1900, .35), hands: { R: { at: [660, 1330], z: 1.2, pose: "relax", palm: "down", aim: [-.35, .1, 1], pole: [1, .8, .1] } }, ...s.dad });
+  const t = s.t ?? 1.2, R = VN.kitchen("LISTEN", { t, key: "gone" }), d = P("dad", { ...at("DADSEAT", "dad"), t, expr: { name: "cannotSpeak" }, look: [.2, .3], yaw: -8, legs: false, light: cold(540, 1900, .35), hands: { R: { at: [610, 1500], z: 1.45, pose: "relax", palm: "down", aim: [-.55, .25, .8], pole: [1, .7, .1] } }, ...s.dad });
   return pushed(s.push, [540, 800], `<g transform="${VP.push(1.75, [1130, 700])}">${R.back}</g>` + d.svg + R.light);
 }
 // ---- 26A
@@ -139,29 +144,30 @@ export function f26A(s = {}) {
 }
 // ---- 27A, 27B
 export function f27A(s = {}) {
-  const t = s.t ?? 1, R = VN.kitchen("DOORWAY", { t, open: s.open ?? 1, oldBoots: false }), g = PP.hugTwo({ t, u: s.u ?? 1, x: 590, y: 760, k: 205, light: cold(600, 700, .35), dad: s.dad, astrid: { expr: "joy", ...s.astrid } });
+  const t = s.t ?? 1, R = VN.kitchen("DOORWAY", { t, open: s.open ?? 1, oldBoots: false }), g = PP.hugTwo({ t, u: s.u ?? 1, x: 590, y: 760, k: 205, light: { from: [500, 1900], col: E.candlePool, a: .55 }, dad: { pale: .15, ...s.dad }, astrid: { expr: "joy", ...s.astrid } });
   return pushed(s.push, [585, 900], R.back + g.svg + VS.snowAir({ t, a: 1, box: [200, 300, 1080, 1600], near: true }) + R.table + R.things + R.front + R.light);
 }
 export function f27B(s = {}) {
-  const t = s.t ?? 1, R = VN.kitchen("FROMDOOR", { t, open: s.open ?? .6, nailLeft: false }), g = PP.hugTwo({ t, u: s.u ?? 1, from: "back", x: 610, y: 780, k: 236, light: warm("ROOM", .35), dad: s.dad, astrid: { expr: "joy", ...s.astrid } });
+  const t = s.t ?? 1, R = VN.kitchen("FROMDOOR", { t, open: s.open ?? .6, nailLeft: false, stove: .15 }), g = PP.hugTwo({ t, u: s.u ?? 1, from: "back", x: 610, y: 780, k: 236, light: warm("ROOM", .35), dad: s.dad, astrid: { expr: "joy", ...s.astrid } });
   return pushed(s.push, [560, 900], R.back + R.table + R.things + g.svg + R.front + R.light);
 }
-// ---- 28, 29
+// ---- 28, 29. The boot that stands backwards is free, in the light, on the rug; Nils holds the leg from the right, Astrid stands left of it
+const arms = (q) => ({ L: { at: [q.x - .06 * q.k, q.y + 1.22 * q.k], z: -.6, pose: "chest", aim: [.2, -.9, -.2], pole: [-.15, 1, -.2] }, R: { at: [q.x + .06 * q.k, q.y + 1.22 * q.k], z: -.6, pose: "chest", aim: [-.2, -.9, -.2], pole: [.15, 1, -.2] } });      // her arms lie round him, in front of her: no elbows stand out
 export function f28(s = {}) {
-  const t = s.t ?? 1, R = VN.kitchen("FROMDOOR", { t, open: s.open ?? .15, nailLeft: false }), g = PP.hugAll({ t, x: 600, light: { from: [330, 1100], col: E.candlePool, a: .35 }, dad: s.dad ?? {}, astrid: s.astrid ?? {}, mother: s.mother ?? {}, nils: s.nils ?? {} });
+  const t = s.t ?? 1, R = VN.kitchen("FROMDOOR", { t, open: s.open ?? .15, nailLeft: false, stove: .15 }), as = { x: 505, y: 960, k: 162 }, g = PP.hugAll({ t, x: 600, light: { from: [330, 1100], col: E.candlePool, a: .35 }, dad: { expr: "smile", stance: 2.1, ...s.dad }, astrid: { ...as, hands: arms(as), ...s.astrid }, mother: s.mother ?? {}, nils: { x: 600 + 1.62 * 186, ...s.nils } });
   return pushed(s.push, [600, 1200], R.back + R.table + R.things + g.svg + R.front + R.light);
 }
 // ---- 30, 32: in his arms, near. slack 0..1 (32)
 export function f30(s = {}) {
-  const t = s.t ?? 1, R = VN.kitchen("WALL", { t }), k = 400, light = { from: [160, 1500], col: E.candlePool, a: .4 }, sl = s.slack;
-  const g = PP.hugAll({ t, x: 600, k, floor: 690 + 4.92 * k, light, mother: false, nils: false, dad: { legs: false, expr: "blank", headYaw: 4, look: [.2, 0], ...(sl == null ? {} : { headArt: (a) => VT.slackDad({ ...a, u: sl }) }), ...s.dad }, astrid: { legs: false, expr: "doubt", yaw: 150, headYaw: 40, look: [.2, -1], pitch: -14, ...s.astrid } });
+  const t = s.t ?? 1, R = VN.kitchen("WALL", { t }), k = 400, light = { from: [160, 1500], col: E.candlePool, a: .4 }, sl = s.slack, as = { x: 456, y: 1010, k: 348 };
+  const g = PP.hugAll({ t, x: 600, k, floor: 690 + 4.92 * k, light, mother: false, nils: false, dad: { expr: "blank", headYaw: 4, look: [.2, 0], ...(sl == null ? {} : { headArt: (a) => VT.slackDad({ ...a, u: sl }) }), ...s.dad }, astrid: { x: as.x, y: as.y, k: as.k, hands: arms(as), expr: "doubt", yaw: 150, headYaw: 40, look: [.2, -1], pitch: -14, ...s.astrid } });
   return pushed(s.push, [580, 850], R.back + g.svg + R.table + R.things + R.front + R.light);
 }
 export const f32 = (s = {}) => f30({ slack: .7, ...s, dad: { headYaw: -14, pitch: 10, look: [-.3, .9], ...s.dad }, astrid: { expr: "understand", ...s.astrid } });
 // ---- 33: u 0..1 of the shot
 export function f33(s = {}) {
   const t = s.t ?? 1.4, u = s.u ?? .5, R = VN.kitchen("LEGS", { t, nailLeft: false }), T = VT.thing({ view: "LEGS", u: VT.STAGE.swing[1] * u, t, light: { from: V.LEGS.candle } });
-  const n = P("nils", { ...at("LEGS", "nils"), t, yaw: -8, headYaw: -14, expr: "joy", legs: false, light: warm("LEGS", .45), ...s.nils });
+  const n = P("nils", { x: 250, y: 930, k: 300, t, yaw: 6, headYaw: -10, expr: "joy", light: warm("LEGS", .45), ...s.nils });
   return pushed(s.push, [540, 1100], R.back + T.svg + n.svg + R.table + R.things + R.front + R.light);
 }
 // ---- 34: u 0..1 of the shot (STAGE.open[0] .. 1). wall = Mother and Astrid down on the floor against the wall
@@ -173,7 +179,7 @@ export function f34(s = {}) {
   return pushed(s.push, v.lock, R.back + T.back + w.svg + T.mid + n.front + R.table + R.things + n.hands + R.front + T.front + R.light + R.lockLight);
 }
 const U = ["uneasy"], C = ["candle"], D = ["door"], G = ["glad"];
-export const F = { 1: { mood: U, draw: f1 }, 3: { mood: U, draw: f3 }, 4: { mood: U, draw: f4 }, 5: { mood: C, draw: f5 }, "6B": { mood: C, draw: f6B }, "7A": { mood: C, draw: f7A }, "9B": { mood: C, draw: f9B }, "10C": { mood: U, draw: f10C }, "12B": { mood: U, draw: f12B },
+export const F = { 1: { mood: U, draw: f1 }, 3: { mood: U, draw: f3 }, 4: { mood: U, draw: f4 }, 5: { mood: C, draw: f5 }, "6B": { mood: C, draw: f6B }, "7A": { mood: C, draw: f7A }, "9B": { mood: C, draw: f9B }, "10C": { mood: U, draw: f10C }, "11A": { mood: ["stairs"], draw: f11A }, "12B": { mood: U, draw: f12B },
   "14C": { mood: U, draw: f14C }, 15: { mood: U, draw: f15 }, 16: { mood: U, draw: f16 }, 19: { mood: D, draw: f19 }, 20: { mood: D, draw: f20 }, 21: { mood: D, draw: f21 }, 22: { mood: D, draw: f22 }, 23: { mood: D, draw: f23 }, "24B": { mood: D, draw: f24B },
   25: { mood: D, draw: f25 }, "26A": { mood: D, draw: f26A }, "27A": { mood: D, draw: f27A }, "27B": { mood: G, draw: f27B }, 28: { mood: G, draw: f28 }, 30: { mood: ["uneasy", "door", .4], draw: f30 }, 32: { mood: ["uneasy", "door", .8], draw: f32 }, 33: { mood: ["door", "black", .8], draw: f33 }, "34r": { mood: ["black"], draw: (s) => f34({ stage: ["rise", .6], ...s }) }, 34: { mood: ["black"], draw: f34 } };
 export function still(id, s = {}) { VD.resetIds(); PP.resetIds(); VD.mood(...F[id].mood); const b = F[id].draw(s); VD.mood(...F[id].mood); return `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${VD.defs()}${b}${VD.grade()}${VD.vignette()}${VD.grain(3)}</svg>`; }

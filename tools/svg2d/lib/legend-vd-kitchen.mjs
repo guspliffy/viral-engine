@@ -6,7 +6,7 @@
 //   MOODS  "candle" 5-9, "uneasy" 1-4 10-18, "door" 19-26, "glad" 27-28, "uneasy" -> "door" 29-32, "black" 33-34; blends of two moods never jump.
 //   o (all optional)
 //     t seconds     candle 0..1 (1; the flame and all its light, breathes by itself; 0 = out)     stove 0..1 (fire; default follows the mood)
-//     gap { a 0..1 light (1), boots 0..1 (0), step 0..1 (0 = the right boot stands a little back, 1 = it has stepped nearer), snow 0..1 on the boots, art: (G, X) => svg (your own light; G = { top, bot, depth, run, boots, k }) }     ROOM DOORLOW GAP DOORWAY(shut) GUARD BETWEEN FLOORFACE LOCK
+//     gap { a 0..1 light (1), boots 0..1 (0), step 0..1 (0 = the right boot stands a little back, 1 = it has stepped nearer), snow 0..1 on the boots, at [[x, y], [x, y]] + k (GUARD: where the boots stand), art: (G, X) => svg (your own light; G = { top, bot, depth, run, boots, k }) }     ROOM DOORLOW GAP DOORWAY(shut) GUARD BETWEEN FLOORFACE LOCK
 //     open 0..1     DOORWAY: the leaf swings into the room to the left; behind it the lantern-bright landing. FROMDOOR: only its light over floor and rug
 //     key "hook" (default) | "gone" | "lock" (it sticks in the lock)     turn 0..1 (the key in the lock)     handle 0..1 (the latch jerks down: 0 -> 1 -> 0 in 0.15 s)     knock 0..1 (door, bowls, herbs, key jump: sharp pulse 1 -> 0 in 0.2 s)
 //     nail 0 firm .. 1 about to fall     nailLeft false = no nail     wax 0..1 left     lean = the candle leans     candleArt false = draw your own (VR.candle / VR.nailFall) at R.at.candle, k = R.at.candleK
@@ -118,7 +118,7 @@ VIEWS.DOORWAY = (X) => {
 };
 VIEWS.GUARD = (X) => {
   const [x0, y0, x1, y1] = X.V.door, F = 1470, gy = X.V.gap[0], jl = X.kn * 5; let b = ceil(140) + wall(X, 140, F, 92, { seed: 27, over: warm(X, 200, 1000, 900, 1) }) + crossBeam(190, 90) + KF.cupboard(1096, 520, 1.24) + floorF(X, F) + fill(quad(930, 1466, 1240, 1492), INK, 0.35);
-  const G = { top: [[x0, gy], [x1, gy]], bot: [[x0, F], [x1, F]], depth: 460, run: [0, 1], boots: [[500, F], [680, F]], k: 150, look: 18 }; b += gapArt(X, G);
+  const G = { top: [[x0, gy], [x1, gy]], bot: [[x0, F], [x1, F]], depth: 460, run: [0, 1], boots: X.o.gap?.at ?? [[500, F], [680, F]], k: X.o.gap?.k ?? 150, look: 18 }; b += gapArt(X, G);
   const D = doorLeaf([[x0 + jl, y0], [x1 + jl, y0], [x1 + jl, gy], [x0 + jl, gy]], { latch: [0.875, 0.47], w: 6, gr: 12, jerk: X.o.handle, over: warm(X, 480, 900, 700, 0.9) }); b += D.svg + doorFrame([[x0, y0], [x1, y0], [x1, y1], [x0, y1]], { th: 52, head: 68, w: 6 }) + lockAt(X, X.V.lock[0] + jl, X.V.lock[1], 128).svg + keyOnHook(X, ...X.V.hook);
   if (X.armShadow > 0.01) b += clip(D.f.d, fill(C([[x0 - 40, 900], [450, 850], [700, 850], [x1 + 40, 900], [x1 + 40, 990], [700, 960], [450, 960], [x0 - 40, 990]]), E.shadow, 0.4 * X.armShadow)); return { back: b, light: light(X, [420, 1000, 960], { halo: 0, cold: [595, 1440, 640, 1, 420] }), at: { door: X.V.door, lock: X.V.lock, latch: D.at.latch, hook: X.V.hook, gap: [...G.top, ...G.bot], doorEdge: D.edge, floor: F } };
 };
