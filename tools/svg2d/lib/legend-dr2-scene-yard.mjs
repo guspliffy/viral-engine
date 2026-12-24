@@ -12,6 +12,8 @@ import * as D from "./folklore/cast/dr2-dead.mjs";
 import * as B from "./folklore/cast/dr2-draug.mjs";
 import * as P from "./folklore/base/people/draug.mjs";
 import { DR_MOVES as N } from "./folklore/base/moves-draug.mjs";
+import { reach, solved, within } from "./folklore/base/figure.mjs";
+import { add, mv } from "./kit/skeleton.mjs";
 const { M, E, clamp, lerp, hash } = DR, { HH } = P, TAU = Math.PI * 2;
 
 // ---- helpers
@@ -26,6 +28,8 @@ const thin = (s, tol = 0.6) => P.slim(s, tol), scr = (s) => `<g style="mix-blend
 const st = (cam, x, z, y = 0) => { const q = DP.at(cam, x, y, z); return { x: q.x, y: q.y, m: q.m }; };
 const place = (f, cam, x, z, yaw, o = {}) => { const q = DP.at(cam, x, o.y ?? 0, z); return P.putAt(f, { x: q.x, y: q.y, m: o.m ?? q.m, yaw, tilt: o.tilt ?? clamp((cam.h - 0.7) / q.Z, 0.02, 0.6) }); };
 const nod = (f, i, o) => { const s = f.people[i], h = s.pose.head ?? {}; s.pose.head = { ...h, nod: (h.nod ?? 0) + (o.nod ?? 0), yaw: (h.yaw ?? 0) + (o.yaw ?? 0), tilt: (h.tilt ?? 0) + (o.tilt ?? 0) }; s._s = null; return f; };   // head only, on top of the move
+// 16, 17A: her far arm goes round his neck from below (elbow down, the sleeve on his collar bone), his mouth stays free
+const lowArm = (f) => { const [A, B] = f.people, s = solved(A), U = (v) => mv(s.Ru, v), r = { p: add(s.J.chest, U([0.02, -0.1, 0.5])), aim: U([-0.82, -0.42, 0.06]), palm: U([0, 0, -1]), pose: "chest", pole: [0.5, -1.2, 0.35] }, q = within(B, "L", r, 0.98); reach(B, "L", q.p, q); B._s = null; return f; };
 const BEAT = 0.62;
 // the sea light stands behind him: his outline must read on a phone
 const halo = (x, y, r, a) => { const id = DR.uid("ha"); return `<radialGradient id="${id}"><stop offset="0" stop-color="${E.sea}" stop-opacity=".95"/><stop offset=".55" stop-color="${E.seaM}" stop-opacity=".5"/><stop offset="1" stop-color="${E.seaM}" stop-opacity="0"/></radialGradient><ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${r}" ry="${(r * 0.86).toFixed(0)}" fill="url(#${id})" opacity="${a.toFixed(3)}" style="mix-blend-mode:screen"/>`; };
@@ -78,10 +82,16 @@ export function P16(S) {
   const cr = { back: many([[60, 26], [-0.75, 24.6 - 1.6 * c], [2.6, 26 - 3 * c]], 2) + many([[1.1 - 0.15 * S.rise, 25 - 2.6 * c - 0.9 * S.rise]], 0) };   // only the one in the middle gets the full crust
   const a = W16.yaw * Math.PI / 180, dir = [Math.sin(a), -Math.cos(a)], climb = S.run <= 0, stum = pop(0.02, 0.45, S.run), go = 0.62 + 2.3 * S.run - 0.25 * (1 - Math.exp(-S.run * 5)), X = climb ? W16.x : W16.x + dir[0] * go, Z = climb ? W16.z : W16.z + dir[1] * go;
   const fb = { sea: 0.35, seaFrom: -1 }, mv = climb ? mk("cl16", () => N.piggyback({ a: ola(), b: liv(), mode: "climb", look: 0.8, side: "R", u: () => NOW.u, wet: 0.6, faceB: fb })) : mk("rn16", () => N.piggyback({ a: ola(), b: liv(), look: 0.8, side: "R", wet: 0.6, phase: 0.27 - W16.T / BEAT, lean: () => 16 * NOW.st, faceB: fb }));
-  const gone = DP.at(cam, X, 0, Z).Z < 0.6 || DP.at(cam, X, 0, Z).x > 1750, kids = gone ? { svg: "" } : place(at(mv, { ...S, st: stum }, t), cam, X, Z, W16.yaw), behind = climb && S.u < 0.56;
+  const gone = DP.at(cam, X, 0, Z).Z < 0.6 || DP.at(cam, X, 0, Z).x > 1750, kids = gone ? { svg: "" } : place(lowArm(at(mv, { ...S, st: stum }, t)), cam, X, Z, W16.yaw), behind = climb && S.u < 0.56;
   const claw = ([x, side, size, an], i) => { const u = S.claws[i]; if (u <= 0) return ""; const p = Y.wallTop(cam, x), dig = soft(0.1, 1.2, t - 2.9 - 0.06 * i), h = B.draugHand({ x: p.x, y: p.y + (lerp(0.12, -0.03, out(0, 0.5, u)) + 0.05 * dig + 0.012 * Math.sin(t * 9 + i * 2) * dig) * p.m, ang: lerp(-70, an, soft(0.3, 1, u)) + 5 * pop(1, 0.2, u), k: size * p.m, side, pose: "lay", t, seed: x + 3 }); return h.back + h.front; };
   const L = [[-0.35, 1, 0.42, 78], [1.05, -1, 0.36, 100], [0.2, -1, 0.34, 66], [1.5, 1, 0.4, 84], [0.66, 1, 0.31, 96]].map(claw).join(""), w = Y.wallTop(cam, 0.4), cid = DR.uid("bk");
-  return thin(Yd.back, 0.8) + thin(cr.back, 1.3) + `<clipPath id="${cid}"><path d="M-80 -200H1160V${(w.y + 0.03 * w.m).toFixed(0)}H-80Z"/></clipPath>` + (S.hit < 0.02 ? `<g clip-path="url(#${cid})">${breaker(w, S.hit)}</g>` + thin(Yd.mid, 0.9) : thin(Yd.mid, 0.9) + `<g clip-path="url(#${cid})">${breaker(w, S.hit)}</g>`) + burst(w, S.hit) + L + Yd.light + (behind ? overWall(cam, kids.svg, lerp(0.085, 0, soft(0.44, 0.55, S.u))) : kids.svg) + (climb || gone ? "" : kicks(cam, t, () => [X, Z], 0.27 - W16.T / BEAT)) + Yd.front;
+  return thin(Yd.back, 0.8) + thin(cr.back, 1.3) + `<clipPath id="${cid}"><path d="M-80 -200H1160V${(w.y + 0.03 * w.m).toFixed(0)}H-80Z"/></clipPath>` + (S.hit < 0.02 ? `<g clip-path="url(#${cid})">${breaker(w, S.hit)}</g>` + thin(Yd.mid, 0.9) : thin(Yd.mid, 0.9) + `<g clip-path="url(#${cid})">${breaker(w, S.hit)}</g>`) + burst(w, S.hit) + L + Yd.light + (behind ? overWall(cam, kids.svg, lerp(0.085, 0.03, soft(0.4, 0.5, S.u))) + heap(cam, S.u, 0) : heap(cam, S.u, soft(0.56, 1, S.u)) + kids.svg) + (climb || gone ? "" : kicks(cam, t, () => [X, Z], 0.27 - W16.T / BEAT)) + Yd.front;
+}
+// the snow on the wall that his knee pushes up into a heap: he kneels IN it (in front of him while he is still coming over, behind him when he drops)
+function heap(cam, u, h) {
+  const a = soft(0.24, 0.36, u); if (a < 0.02) return ""; const P = [[-0.27, -0.09], [-0.25, 0.0], [-0.2, 0.04], [-0.13, 0.066], [-0.07, 0.074], [0.0, 0.092], [0.05, 0.088], [0.11, 0.07], [0.17, 0.062], [0.23, 0.045], [0.29, 0.015], [0.34, -0.03], [0.36, -0.09]].map(([x, y], i) => { const w = Y.wallTop(cam, 0.55 + x * 1.2); return [w.x, w.y - (y * a + (y > 0 ? 0.012 * (hash(i * 3.3) - 0.5) : 0) - 0.02 * h) * w.m]; }), id = P.slice(2, 11), m = Y.wallTop(cam, 0.55).m;
+  let lumps = ""; for (let i = 0; i < 9; i++) { const x = 0.55 + (hash(i * 2.9) - 0.42) * 0.85, w = Y.wallTop(cam, x), q = clamp((u - 0.3 - 0.03 * i) / 0.35), r = m * (0.012 + 0.016 * hash(i * 5.3)), yy = w.y + (-0.03 + 0.9 * q * q - 0.25 * q) * m; if (q > 0 && q < 1) lumps += `M${(w.x - r).toFixed(0)} ${yy.toFixed(0)}q${(r * 0.4).toFixed(0)} ${(-r * 1.3).toFixed(0)} ${(r * 1.2).toFixed(0)} ${(-r * 0.9).toFixed(0)}t${(r * 0.7).toFixed(0)} ${(r * 1.1).toFixed(0)}t${(-r).toFixed(0)} ${(r * 0.8).toFixed(0)}z`; }
+  return `<path d="${WV.cur(P)}" fill="${DR.mix(DR.mix(M.snow, M.snowL, 0.6), E.sea, 0.12)}"/><path d="${WV.cur(id.map(([x, y], i) => [x, y + (0.04 + 0.012 * Math.sin(i * 2.1)) * m]).slice(1, 6), false)}" fill="none" stroke="${M.snowS}" stroke-width="${(0.02 * m).toFixed(0)}" stroke-linecap="round" opacity=".8"/><path d="${WV.cur(P.slice(1, 12), false)}" fill="none" stroke="${E.ink}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/><path d="${lumps}" fill="${M.snowL}" stroke="${E.ink}" stroke-width="3"/>`;
 }
 // somebody who is still behind the wall, but drawn after the light: only what looks over the snow on top of it
 function overWall(cam, s, up = 0) { const id = DR.uid("ow"), L = Array.from({ length: 15 }, (_, i) => Y.wallTop(cam, -1.4 + i * 0.28)); return `<clipPath id="${id}"><path d="M-400 -400L${L.map((p) => `${p.x.toFixed(0)} ${(p.y - up * p.m).toFixed(0)}`).join("L")}L1500 -400Z"/></clipPath><g clip-path="url(#${id})">${s}</g>`; }
@@ -98,7 +108,7 @@ export function P17A(S) {
   const { t } = S, kx = -2.55 + 0.19 * S.go, kz = 15.7 - 0.98 * S.go, cam = { world: "yard", x: kx - 1.52, z: kz - 1.4, h: 1.2 + 0.012 * Math.sin(t * 9), head: 45 - 5.5 * t, f: 1500, hy: 900 }, Yd = Y.yard(cam, t, { seaGlow: 0.8, snow: 0.4, near: 1.2 });
   const d = B.draug("climb", { ...st(cam, 1.5, 20.3), t, u: S.rise, wall: Y.wallTop(cam, 1.5).y, part: 1, open: 0, glow: 0.9 }), q = st(cam, 1.5, 21);
   const mv = mk("pig17", () => N.piggyback({ a: ola(), b: liv(), look: (q) => 0.8 + 0.08 * Math.sin(q * 2.2), side: "R", wet: 0.6, faceB: { sea: 0.25, seaFrom: -1 } }));
-  return Yd.back + halo(q.x, q.y - 1.7 * q.m, 2.4 * q.m, soft(0.15, 0.5, S.rise)) + d.back + d.front + d.hands + scr(d.light) + Yd.mid + Yd.light + Y.shadowUnder(cam, kx, kz, 0.36) + place(mv.at(t), cam, kx, kz, 56).svg + kicks(cam, t, (q) => [-2.55 + 0.19 * 2.45 * q, 15.7 - 0.98 * 2.45 * q]) + Yd.front;
+  return Yd.back + halo(q.x, q.y - 1.7 * q.m, 2.4 * q.m, soft(0.15, 0.5, S.rise)) + d.back + d.front + d.hands + scr(d.light) + Yd.mid + Yd.light + Y.shadowUnder(cam, kx, kz, 0.36) + place(lowArm(mv.at(t)), cam, kx, kz, 56).svg + kicks(cam, t, (q) => [-2.55 + 0.19 * 2.45 * q, 15.7 - 0.98 * 2.45 * q]) + Yd.front;
 }
 // B: w = seconds of "ask" and "pay" in this framing
 export const st17B = (s, d, w = { ask: 0.65, pay: 1.28 }) => ({ t: s, d, sea: 0.15 + 0.45 * soft(0, d, s), shut: soft(w.ask - 0.02, w.ask + 0.12, s) * (1 - soft(w.pay - 0.16, w.pay - 0.03, s)), dec: soft(w.pay - 0.2, w.pay + 0.02, s), down: soft(w.ask - 0.3, w.ask, s) * (1 - soft(w.pay - 0.2, w.pay + 0.1, s)), back: 1 - soft(w.ask - 0.4, w.ask - 0.25, s), her: soft(w.pay, w.pay + 0.12, s) });
