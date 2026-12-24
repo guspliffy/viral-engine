@@ -43,9 +43,9 @@ export function comb(o) {
   // ---- locks of her hair that close over the teeth
   let hr = ""; const sink = clamp(o.sink ?? 0);
   if (sink > 0.01) {
-    let d = "", li = "", dk = ""; for (let i = 0; i < 13; i++) { const u = (i + 0.5) / 13, x = lerp(C.t0 + 0.05, slotX(9) - 0.03, u) + (rnd(i, 31) - 0.5) * 0.02, top = lerp(C.bar + C.len * 1.05, C.bar + C.len * (0.3 + 0.32 * rnd(i, 30)), sink), h2 = rnd(i, 33), W = 0.02 + 0.018 * rnd(i, 32), q = PP([[x + 0.04, top], [x + 0.012, lerp(top, C.bar + C.len, 0.35)], [x - 0.012, lerp(top, C.bar + C.len, 0.75)], [x - 0.02 + 0.03 * h2, C.bar + C.len * 1.18], [x - 0.02 + 0.05 * h2, C.bar + C.len * 1.42]]);
-      const ws = [0.1, 0.75, 1, 0.8, 0.1].map((v) => v * W * k); d += tube(q, ws); if (i % 2) li += tube(q.slice(0, 4).map(([X, Y]) => [X - W * k * 0.2, Y]), [0.4, W * k * 0.18, W * k * 0.16, 0.4]); else dk += open(q.slice(0, 4)); }
-    hr = `<path d="${d}" fill="${M.hair}" stroke="${mix(INK, M.hairS, 0.4)}" stroke-width="${R(lw * 0.7)}"/>` + pen(dk, lw * 0.6, M.hairS) + fill(li, M.hairL, 0.8);
+    let d = "", li = "", dk = ""; for (let i = 0; i < 30; i++) { const u = (i + 0.5) / 30, x = lerp(C.t0 + 0.06, slotX(9) - 0.03, u) + (rnd(i, 31) - 0.5) * 0.03, top = lerp(C.bar + C.len * 1.02, C.bar + C.len * (0.34 + 0.4 * rnd(i, 30)), sink), W = 0.012 + 0.014 * rnd(i, 32), h2 = rnd(i, 33) - 0.3, L = C.bar + C.len * (1.12 + 0.35 * rnd(i, 34)), q = PP([[x + 0.03, top], [x + 0.006, lerp(top, L, 0.3)], [x - 0.012 - 0.02 * h2, lerp(top, L, 0.65)], [x - 0.02 - 0.05 * h2, L]]);
+      const g = tube(q, [0.02, 1, 1, 0.02].map((v) => v * W * k)); if (i % 5 === 1) li += tube(q, [0.3, W * k * 0.35, W * k * 0.35, 0.3]); else if (i % 3 === 0) dk += g; else d += g; }
+    hr = fill(dk, M.hairS) + fill(d, M.hair) + fill(li, M.hairL, 0.85);
   }
   // ---- the wood: thick, worn, a hand has held it for a very long time
   const top = [[C.end - 0.012, -0.05], [C.end - 0.05, -0.056], [0.3, -0.058], [0.05, -0.054], [-0.1, -0.05], [-0.28, -0.052], [C.butt + 0.03, -0.053], [C.butt + 0.004, -0.036]], bot = [[C.butt, -0.002], [C.butt + 0.008, 0.032], [C.butt + 0.04, 0.045], [-0.26, 0.042], [-0.1, 0.04], [-0.035, 0.05], [0.02, C.bar + 0.002], [0.3, C.bar + 0.003], [C.end - 0.03, C.bar], [C.end - 0.003, 0.04], [C.end + 0.004, 0]];

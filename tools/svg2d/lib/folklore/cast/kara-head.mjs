@@ -19,7 +19,7 @@
 import * as KK from "../../legend-kk-look.mjs";
 import { logHead } from "../../limbs.mjs";
 import { layer, R, rnd, sm, fill, pen, inked, clipTo, tube, open, curve, icicle, dab, D2R, spine, poly } from "./kara-ink.mjs";
-import { mane } from "./kara-mane.mjs";
+import { mane, lock } from "./kara-mane.mjs";
 const { M, E, INK, lerp, clamp, mix } = KK;
 const tab = (T, y) => { if (y <= T[0][0]) return T[0][1]; for (let i = 1; i < T.length; i++) if (y <= T[i][0]) { const u = (y - T[i - 1][0]) / (T[i][0] - T[i - 1][0]); return lerp(T[i - 1][1], T[i][1], u * u * (3 - 2 * u)); } return T[T.length - 1][1]; };
 // half widths and depths of the skull by height (0 = the eyes, -.5 = its top, .5 = the lip)
@@ -48,6 +48,7 @@ export function karaHead(o) {
   const nd = curve([NP(0, -0.26), NP(0.25, -0.24 - 0.22 * th), NP(0.5, -0.2 - 0.3 * th), NP(0.72, -0.2 - 0.14 * th), NP(1, -0.27), NP(1, 0.27), NP(0.72, 0.2 + 0.14 * th), NP(0.5, 0.2 + 0.3 * th), NP(0.25, 0.24 + 0.22 * th), NP(0, 0.26)], [0, 4, 5, 9]); void sw; void bl; void nm;
   let cords = "", cordL = ""; for (let i = 0; i < 9; i++) { const v = lerp(-0.9, 0.9, i / 8), q = [0.08, 0.3, 0.5, 0.72, 0.96].map((u, j) => NP(u, v * [0.23, 0.24 + 0.22 * th, 0.2 + 0.3 * th, 0.2 + 0.14 * th, 0.25][j])); cords += tube(q, [0.012, 0.024, 0.02 + 0.014 * (1 - th), 0.024, 0.01].map((w) => w * k)); if (i % 2) cordL += open(q.slice(1, 4).map(([x, y]) => [x + k * 0.018, y])); }
   const neck = inked(nd, mix(mix(col.d, INK, 0.45), col.s, 0.15 + 0.6 * th), lw * 0.9) + clipTo(nd, fill(cords, deep, 0.75) + pen(cordL, k * 0.01, mix(col.s, col.b, th), 0.55 + 0.4 * th) + (rim ? pen(open([0.2, 0.4, 0.6, 0.85].map((u, j) => NP(u, [0.24, 0.235 + 0.29 * th, 0.2 + 0.26 * th, 0.225][j] * (perp[0] * side > 0 ? -1 : 1)))), k * 0.03, rim, 0.55) : ""));
+  let collar = ""; for (let i = 0; i < 9; i++) { const v = lerp(-0.34, 0.34, ((i * 4) % 9) / 8), b2 = (rn(i, 330) - 0.5) * 0.12; collar += lock([NP(0.5 + 0.12 * rn(i, 331) + 0.25 * v * v, v * 0.9), NP(0.85, v * 1.25 + b2), NP(1.2, v * 1.3 - b2), NP(1.5 + 0.25 * rn(i, 332), v * 1.2 + b2 * 2)], k * 0.2, { c: mix(M.furD, M.furS, 0.25 + 0.3 * rn(i, 333)), d: mix(M.furD, INK, 0.3), l: M.furS, lw: lw * 0.5, k, sd: 340 + i, n: 4, lines: 3 }); }
   // ---------------------------------------------------------------- skin: flat tone, one hard shadow, planes, dry strokes
   const lit = side, sh = -side, PL = [];   // sh = the shadow side on the screen
   const sx = (l) => mir(l, sh), lx = (l) => mir(l, lit);
@@ -126,6 +127,6 @@ export function karaHead(o) {
   const ice = `<path d="${ic}" fill="${mix(M.ice, M.iceL, 0.4)}" stroke="${mix(INK, M.ice, 0.3)}" stroke-width="${R(k * 0.005)}"/>` + fill(dr, M.iceL, 0.85);
   const at = { eyeL: eA.p, eyeR: eB.p, eyeRad: 0.105 * k, lip: F(0, 0.5), chin: F(0, jawEnd), mouth: F(0, (0.5 + slot) / 2), nose: F(0, 0.29), crown: S.at([0, -0.66, 0]), neck: nLow, brow: F(0, -0.2), F };
   if (o.log !== false) logHead({ owner: o.owner ?? "kara", head: [o.x, o.y], rot: o.roll ?? 0, headH: (jawEnd + 0.62) * k, headW: k, jaw: at.chin, neckTop: nTop, neckBase: nLow, k: 1, hidden: true });
-  const back = layer(M2.back + neck), front = layer(M2.top + (o.strips === false ? "" : M2.strips)), fc = layer(ice + face);
+  const back = layer(neck + collar + M2.back), front = layer(M2.top + (o.strips === false ? "" : M2.strips)), fc = layer(ice + face);
   return { back, face: fc, front, svg: back + fc + front, at };
 }
