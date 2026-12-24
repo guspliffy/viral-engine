@@ -4,6 +4,8 @@
 //   env NOSCORE=1 keeps the score as it is (only the mix moved).
 // Every picture moment is in HITS below (seconds inside the shot); H(shot, name) = seconds on the board. The scene files
 // will later export their own times and replace the table. Sfx are set by PEAK (dBFS), beds by MEAN, voices by level.
+import * as SA from "../../../../tools/svg2d/lib/legend-hm-scene-a.mjs";
+import * as SB from "../../../../tools/svg2d/lib/legend-hm-scene-b.mjs";
 import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { dirname } from "node:path";
@@ -56,6 +58,8 @@ const HITS = {
   31: { hand: F(31, "B") + 0.45 },
   32: { stop: 0.9, hoof: 1.4 },
 };
+// the pictures win: every moment a scene file exports replaces the planned one
+for (const [k, v] of Object.entries({ ...SA.HITS, ...SB.HITS })) { const [n, name] = k.split("."); (HITS[n] ??= {})[name] = v; }
 const H = (n, name, s = 0) => { const v = HITS[n]?.[name]; if (v === undefined) throw new Error(`HITS ${n}.${name}`); return SH[n].t0 + v + s; };
 writeFileSync(D + "sound/hits.json", JSON.stringify(Object.fromEntries(Object.entries(HITS).flatMap(([n, o]) => Object.keys(o).map((k) => [`${n}.${k}`, +H(+n, k).toFixed(3)])))));
 const FINAL = dirname(mixPath) + "/score.ogg";
