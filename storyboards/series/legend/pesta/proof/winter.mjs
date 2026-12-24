@@ -6,7 +6,7 @@ import { execFileSync } from "node:child_process";
 import * as PE from "../../../../../tools/svg2d/lib/legend-pe-look.mjs";
 import * as PL from "../../../../../tools/svg2d/lib/legend-pe-plan.mjs";
 import * as WI from "../../../../../tools/svg2d/lib/legend-pe-winter.mjs";
-import { grouse } from "../../../../../tools/svg2d/lib/folklore/cast/pe-grouse.mjs";
+import { grouse, still } from "../../../../../tools/svg2d/lib/folklore/cast/pe-grouse.mjs";
 const require = createRequire("/home/user/viral-engine/x.js"), OUT = process.env.OUT ?? "/mnt/project-files/videos/folklore-legend/pesta/sheets";
 const lab = (s, x, y, z = 18) => `<text x="${x}" y="${y}" font-family="sans-serif" font-size="${z}" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">${s}</text>`;
 export async function sheet(name, w, h, cells, max = 1200) {   // cells = [{ x, y, w, h, svg, label, vb }]
@@ -18,17 +18,18 @@ export async function sheet(name, w, h, cells, max = 1200) {   // cells = [{ x, 
 }
 // a whole frame of one view with stand-ins for the figures
 const fig = (h, c = "#c8a040") => h ? `<g opacity=".75"><ellipse cx="${h.x}" cy="${h.y}" rx="${h.k * 0.4}" ry="${h.k * 0.5}" fill="${c}"/><path d="M${h.x - h.k * 0.4},${h.y + h.k * 0.55}h${h.k * 0.8}l${h.k * 0.2},${h.k * 2}h${-h.k * 1.2}z" fill="${c}"/></g>` : "";
-const birdsAt = (V, t, act = "sit", q = {}) => (V.birds ?? []).map(([x, y, k], i) => grouse({ x, y, k, yaw: [30, -40, 60, -20, 45, -65, 10][i % 7], act, t, seed: i + 1, ...q }).svg).join("");
+const birdsAt = (V, t, act = "sit", q = {}) => (V.birds ?? []).map(([x, y, k], i) => q.still ? still({ x, y, k, flip: i % 2 ? -1 : 1, pose: ["side", "breast", "side", "breast", "wing", "side", "breast"][i], t, seed: i + 1, roll: [3, -2, 0, 4, 0, -3, 2][i] }).svg : grouse({ x, y, k, yaw: [30, -40, 60, -20, 45, -65, 10][i % 7], act, t, seed: i + 1, ...q }).svg).join("");
 export const STATES = {
   VALLEY: ["valley", { variant: "dead", ash: 1 }], FALL: ["valley", { u: 0.25 }], AWAY: ["valley", { ash: 0.8 }], BIRCH: ["day", { path: 1 }], BURY: ["day", { dug: 0.7, chips: 0.15 }], GIVE: ["day", { lantern: 1 }], ROCK: ["day", { fire: 0.3 }], MOON: ["night", {}], SWEEP: ["day", { wall: 1 }], STILL: ["day", { settle: 0.6 }], TWIGS: ["night", {}] };
 export function frame(view, st = {}, o = {}) {
-  const [mood, s0] = STATES[view]; PE.mood(o.mood ?? mood); const V = PL.VIEWS[view], s = WI.place(view, { t: 1.3, ...s0, ...st }), t = st.t ?? 1.3; const size = ["back", "mid", "front", "glow", "light"].reduce((m, k) => m + s[k].length, 0) / 1024;
-  if (!o.quiet) console.log(view, Math.round(size) + " KB set"); const girl = o.figs === false ? "" : fig(view === "BIRCH" ? s.at.girl(0.6) : V.heads?.girl), birds = o.birds === false ? "" : birdsAt(V, t, "sit", o.bird);
+  const [mood, s0] = STATES[view]; PE.mood(...[].concat(o.mood ?? (view === "BURY" || view === "GIVE" ? ["day", "night", 0.3] : mood))); const V = PL.VIEWS[view], s = WI.place(view, { t: 1.3, ...s0, ...st }), t = st.t ?? 1.3; const size = ["back", "mid", "front", "glow", "light"].reduce((m, k) => m + s[k].length, 0) / 1024;
+  if (!o.quiet) console.log(view, Math.round(size) + " KB set"); const girl = o.figs === false ? "" : fig(view === "BIRCH" ? { x: s.at.girl(0.6).x, y: s.at.girl(0.6).y - 5 * s.at.girl(0.6).k, k: s.at.girl(0.6).k } : V.heads?.girl), birds = o.birds === false ? "" : birdsAt(V, t, "sit", o.bird ?? { still: view === "STILL" });
   return s.back + girl + s.mid + birds + s.front + s.glow + s.light + PE.grade() + PE.vignette() + PE.grain(3);
 }
 const fakeRoom = () => `<rect width="1080" height="1920" fill="${PE.M.earth}"/><circle cx="330" cy="760" r="120" fill="${PE.E.flame}"/><rect x="330" y="1010" width="650" height="320" fill="${PE.M.table}"/><circle cx="800" cy="700" r="300" fill="${PE.M.skirt}"/><ellipse cx="480" cy="1390" rx="40" ry="70" fill="${PE.M.skin}"/><ellipse cx="570" cy="1390" rx="40" ry="70" fill="${PE.M.skin}"/>`;
 const roomNow = () => { PE.mood("hearth"); const r = fakeRoom(); PE.mood("valley"); return r; };
 const JOBS = {
+  async last() { const w = 300, h = 533; await sheet("tmp-last", w * 4, h, [["ash .35", { ash: 0.35 }], ["last .3", { last: 0.3 }], ["last .75", { last: 0.75 }], ["BIRCH", null]].map(([label, st], i) => ({ x: i * w, y: 0, w, h, svg: st ? frame("VALLEY", st) : frame("BIRCH", {}), label }))); },
   async views() { const L = Object.keys(STATES), w = 270, h = 480; await sheet("winter-views", w * 4, h * 3, L.map((v, i) => ({ x: (i % 4) * w, y: Math.floor(i / 4) * h, w, h, svg: frame(v, v === "FALL" ? { room: roomNow() } : {}), label: v })), 1440); },
   async valleys() { await sheet("winter-VALLEYS", 1380, 1220, [["dead: shot 4", {}], ["alive: shot 27", { variant: "alive" }]].map(([label, st], i) => ({ x: i * 690, y: 0, w: 690, h: 1220, svg: frame("VALLEY", st), label })), 1380); },
   async fall() { const w = 300, h = 533; await sheet("winter-fall", w * 4, h * 2, Array.from({ length: 8 }, (_, i) => { const u = [0, 0.2, 0.36, 0.48, 0.55, 0.64, 0.8, 1][i]; return { x: (i % 4) * w, y: Math.floor(i / 4) * h, w, h, svg: frame("FALL", { u, room: roomNow(), t: 1 + u * 2 }), label: "u " + u }; }), 1200); },
