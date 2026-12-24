@@ -26,6 +26,7 @@ const hit = (t, a, rise = 0.05, fall = 0.35) => (t < a - rise ? 0 : t < a ? sm((
 const wob = (t, a, hz, damp) => (t < a ? 0 : Math.sin((t - a) * hz * 6.283) * Math.exp(-(t - a) * damp));
 const shake = (t, a, px, d = 0.22) => (t < a || t > a + d ? [0, 0] : [px * Math.sin((t - a) * 92) * (1 - (t - a) / d), px * 0.7 * Math.cos((t - a) * 77) * (1 - (t - a) / d)]);
 const flick = (t) => 0.42 * Math.sin(t * 7.3) + 0.24 * Math.sin(t * 13.7 + 1) + 0.3 * (hash(Math.floor(t * 6)) - 0.5);
+const L2 = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
 const cam = (c, svg) => `<g transform="${BP.cam(...c)}">${svg}</g>`;
 const lan = (o) => { const l = PR.lantern(o); return { light: l.light, svg: l.back + l.front, at: l.at }; };
 
@@ -33,7 +34,7 @@ const lan = (o) => { const l = PR.lantern(o); return { light: l.light, svg: l.ba
 function inshut(s) {
   const S = barn("INSHUT", s.t, { gap: s.gap, lamp: 1 + 0.05 * flick(s.t) }), k = S.at("lock"), ed = S.at("edge"), L = lan({ ...V.INSHUT.lantern, burn: 1, flicker: flick(s.t) });
   const l = PR.lock({ x: k.x + 6, y: k.y + 14, r: 50, ang: s.lockAng ?? 0, key: s.key, jump: s.jump });
-  const b = BO.who("bruno", null, s.t, "INSHUT", { pull: s.pull, key: s.key, rim: lampL, grips: { L: [lerp(ed.x + 52, k.x + 46, s.toLock), lerp(ed.y - 96, k.y + 24, s.toLock) ] }, ...s.B }), n = BO.who("nico", null, s.t, "INSHUT", { rise: s.rise, out: s.out, rim: lampL, ...s.N });
+  const b = BO.who("bruno", null, s.t, "INSHUT", { pull: s.pull, key: s.key, rim: lampL, grips: { L: [lerp(ed.x + 52, k.x + 46, s.toLock), lerp(ed.y - 96, k.y + 24, s.toLock)], R: L2([ed.x + 74, ed.y - 180], [V.INSHUT.heads.bruno.x + 0.7 * 205, 720 + 2.3 * 205], s.drop) }, hands: { R: { aim: key(s.drop, [[0, [-0.92, -0.15, 0]], [0.5, [-0.5, 0.75, 0.2]], [1, [0, 1, 0]]]) } }, ...s.B }), n = BO.who("nico", null, s.t, "INSHUT", { rise: s.rise, out: s.out, rim: lampL, ...s.N });
   return cam(s.cam, S.back + S.mid + L.light + l.svg + b.svg + n.svg + L.svg + S.front + S.light);
 }
 // ================================================================ 13b
@@ -84,7 +85,7 @@ const SHOT = {
   "13a": (t, x) => {
     const C = x.cues, t0 = x.t0, slam = C.klackA - 0.45, rise = slam - 0.38, sk = shake(t, slam, 4), u = ss(t, t0 - 0.12, slam);
     const pull = sp(t, t0 - 0.12, slam) ** 1.5, k1 = over(t, C.klackA - 0.07, 0.08, 0.1), k2 = ss(t, C.klackB - 0.09, C.klackB);
-    return inshut({ t, gap: 1 - sm(pull), pull: sm(pull), toLock: ss(t, slam + 0.05, C.klackA - 0.1), key: 0.5 * k1 + 0.5 * k2, jump: Math.max(hit(t, C.klackA, 0.03, 0.14), hit(t, C.klackB, 0.03, 0.14)) * 0.8, lockAng: 5 * wob(t, slam, 4, 9),
+    return inshut({ t, gap: 1 - sm(pull), pull: sm(pull), drop: ss(t, slam + 0.04, slam + 0.44), toLock: ss(t, slam + 0.05, C.klackA - 0.1), key: 0.5 * k1 + 0.5 * k2, jump: Math.max(hit(t, C.klackA, 0.03, 0.14), hit(t, C.klackB, 0.03, 0.14)) * 0.8, lockAng: 5 * wob(t, slam, 4, 9),
       rise: over(t, rise, 0.36, 0.05), out: over(t, rise + 0.12, 0.34, 0.07) * (1 - 0.25 * ss(t, C.klackA, C.klackB)),
       B: { talk: x.talk("L13", t), expr: face(t, [[0, "effort"], [slam - 0.12, "sure"]], 0.3), look: key(t, [[t0, [-0.6, 0.45]], [slam, [-0.6, 0.45]], [slam + 0.1, [-0.9, 0.6]], [C.klackB, [-0.9, 0.75]]]), pitch: key(t, [[slam, 0], [slam + 0.3, 9]]), lag: [0.12 * (1 - u) * u * 4, 0], dx: sk[0] + 150 * (1 - sm(pull)) },
       N: { ...(t > slam ? { blink: 0 } : {}), yaw: key(t, [[t0, 42], [rise, 55]]), look: key(t, [[t0, [0.9, -0.1]], [rise + 0.1, [0.9, -0.5]]]), lag: [-0.1 * hit(t, rise + 0.15, 0.15, 0.4), 0.12 * hit(t, rise + 0.15, 0.15, 0.4)] },
@@ -93,9 +94,9 @@ const SHOT = {
   "13b": (t, x) => {
     const t0 = x.t0, pat = t0 + 0.99, h = lerp(0.42, 1, sp(t, t0 - 0.05, t0 + 0.6)), hang = h > 0.998 ? 1 : h, H = V.NECK.heads.bruno, k = H.k, P = (a, d) => [H.x + a * k, H.y + d * k];
     // from the collar the hands part: one hangs down, the other goes to the key (the lib's own way starts lower, so the grips are led here)
-    const d0 = t0 + 0.6, dn = ss(t, d0, d0 + 0.3), pr = 0.05 * hit(t, pat, 0.06, 0.16) + 0.035 * hit(t, pat + 0.22, 0.05, 0.14), z = 0.62 - pr;
-    const o = hang < 1 ? {} : { grips: { L: key(t, [[d0, P(0.4, 0.86)], [d0 + 0.2, P(0.36, 1.16)], [pat, P(0.04, 1.32 + 0.0)]]).map((v, i) => v + (i ? -26 * Math.sin(Math.PI * sp(t, pat, pat + 0.22)) * 0.5 : 0)), R: key(t, [[d0, P(-0.4, 0.86)], [d0 + 0.42, P(-0.9, 2.3)]]) },
-      hands: { L: { z, aim: key(t, [[d0, [-0.35, -0.9, 0.15]], [pat - 0.05, [-0.88, -0.34, 0.1]]]) }, R: { z: lerp(0.4, 0.05, dn), aim: key(t, [[d0, [0.35, -0.9, 0.15]], [d0 + 0.14, [-0.5, -0.1, 0.5]], [d0 + 0.36, [0, 1, 0.1]]]) } } };
+    const d0 = t0 + 0.6, dn = ss(t, d0, d0 + 0.4), up = ss(t, d0, pat - 0.04), pr = 0.05 * hit(t, pat, 0.06, 0.16) + 0.035 * hit(t, pat + 0.22, 0.05, 0.14), z = lerp(0.4, 0.62, up) - pr;
+    const o = hang < 1 ? {} : { grips: { L: key(t, [[d0, P(0.4, 0.86)], [d0 + 0.2, P(0.36, 1.16)], [pat, P(0.04, 1.32 + 0.0)]]).map((v, i) => v + (i ? -26 * Math.sin(Math.PI * sp(t, pat, pat + 0.22)) * 0.5 : 0)), R: key(t, [[d0, P(-0.4, 0.86)], [d0 + 0.5, P(-0.9, 2.3)]]) },
+      hands: { L: { z, pose: "button", to: "cover", u: up, swing: lerp(48, 40, up), aim: key(t, [[d0, [-0.35, -0.9, 0.15]], [pat - 0.05, [-0.88, -0.34, 0.1]]]) }, R: { z: lerp(0.4, 0.05, dn), pose: "button", to: "relax", u: dn, swing: lerp(48, 28, dn), aim: key(t, [[d0, [0.35, -0.9, 0.15]], [d0 + 0.2, [-0.5, -0.1, 0.5]], [d0 + 0.44, [0, 1, 0.1]]]) } } };
     return neck({ t, hang, pat: hang < 1 ? 0 : 1, B: { ...o, talk: x.talk("L13", t), expr: face(t, [[0, "sure"], [t0 + 0.3, "warm"]], 0.5), look: key(t, [[t0, [-0.2, 0.5]], [t0 + 0.42, [-0.2, 0.5]], [t0 + 0.55, [-0.75, 0.35]]]), yaw: key(t, [[t0 + 0.4, -6], [t0 + 0.8, -20]]), roll: key(t, [[t0 + 0.6, 0], [t0 + 1.1, -4]]) }, cam: [lerp(1.0, 1.05, x.u), [540, 1100]] });
   },
   "14a": (t, x) => {
@@ -108,7 +109,7 @@ const SHOT = {
   "14b": (t, x) => {
     const C = x.cues, run = x.word("L15", "run."), come = ss(t, x.t0 - 0.1, x.t0 + 0.36);
     const beat = 0.05 * hit(t, run + 0.32, 0.06, 0.14);
-    return palmsF({ t, x: 560 + 250 * (1 - come), y: 1080 + 70 * (1 - come) + 7 * hit(t, C.handIn, 0.04, 0.2), in: sp(t, C.handIn - 0.44, C.handIn), shut: clamp(ss(t, run - 0.08, run + 0.2) - beat), cam: [lerp(1.17, 1.27, x.u), [540, 1200]] });
+    return palmsF({ t, x: 560 + 170 * (1 - come), y: 1080 + 70 * (1 - come) + 7 * hit(t, C.handIn, 0.04, 0.2), in: sp(t, C.handIn - 0.44, C.handIn), shut: clamp(ss(t, run - 0.08, run + 0.2) - beat), cam: [lerp(1.17, 1.27, x.u), [540, 1200]] });
   },
   "15a": (t, x) => {
     const j = x.t0 + 0.717, h = hit(t, j, 0.06, 0.24), g = hit(t, j + 0.2, 0.1, 0.4), burn = clamp(0.32 + 0.68 * h - 0.17 * g + 0.03 * flick(t), 0.12, 1);
@@ -124,11 +125,11 @@ const SHOT = {
   gag: (t, x) => {   // 17 + 18, one take
     const C = x.cues, a = x.T["17"], b = x.T["19"], z = C.wake, sn = hit(t, C.snort, 0.05, 0.3), phew = C.snort + 0.26, up = z + 0.22, all = x.word("L17", "That's"), la = ss(t, z - 0.16, z + 0.14);
     const jolt = t < z ? 0 : Math.sin((t - z) * 21) * ss(t, z, z + 0.08) * (1 - ss(t, z + 0.45, z + 0.75)), aw = ss(t, up, up + 0.4), drop = over(t, phew, 0.4, 0.16);
-    return straw({ t, brunoOver: t >= z - 0.1, cam: [lerp(1.13, 1.2, sp(t, a, b)), [430, 1230], shake(t, C.snort, 3, 0.16)],
-      N: { asleep: 1 - aw, jolt: jolt * 0.9 + 0.35 * sn, expr: face(t, [[0, "snore"], [up, "sleepy"], [all + 0.1, "ask"]], 0.42), talk: t < z ? 0.35 * Math.max(0, Math.sin((t - a) * 7)) : 0, blink: t < up + 0.3 ? 0 : Math.max(hit(t, up + 0.62, 0.07, 0.14), hit(t, up + 0.95, 0.06, 0.12), hit(t, all + 0.5, 0.05, 0.12)), lash: [0.55 * sn + 0.12 * aw, -0.45 * sn - 0.4 * hit(t, z + 0.1, 0.1, 1.2) - 0.16 * aw], straw: lerp(0.4, 0.9, aw), look: key(t, [[up + 0.3, [0.3, 0.4]], [up + 0.75, [0.3, 0.3]], [up + 0.9, [0.95, -0.3]]]), yaw: key(t, [[up, 30], [up + 0.85, 32], [up + 1.15, 46]]), pitch: key(t, [[up + 0.5, 3], [up + 1.15, -5]]) },
-      B: { wall: 1 - ss(t, phew, phew + 0.36), laugh: la, dy: 12 * drop * (1 - la), dx: 9 * sn, breath: t < phew ? 0.2 : 1.4, expr: face(t, [[0, "fear"], [phew, "relief", 0.34], [z - 0.16, "laughTears", 0.3]]), look: key(t, [[C.snort - 0.1, [-0.9, 0.15]], [C.snort + 0.08, [-1, -0.1]], [phew + 0.3, [-0.7, 0.3]]]), pitch: key(t, [[phew, 0], [phew + 0.3, -9], [z - 0.05, 2]]), shakeHim: ss(t, z - 0.16, z + 0.02) * (1 - ss(t, z + 0.62, z + 0.95)), wipe: ss(t, all - 0.1, all + 0.18) * (1 - ss(t, all + 0.85, all + 1.1)), talk: x.talk("L17", t) },
+    return straw({ t, brunoOver: t >= z - 0.34, cam: [lerp(1.05, 1.13, sp(t, a, b)), [40, 1250], shake(t, C.snort, 3, 0.16)],
+      N: { asleep: 1 - aw, jolt: jolt * 0.9 + 0.35 * sn, expr: face(t, [[0, "snore"], [up, "sleepy"], [all + 0.1, "ask"]], 0.42), talk: t < z ? 0.35 * Math.max(0, Math.sin((t - a) * 7)) : 0, blink: t < up + 0.3 ? 0 : Math.max(hit(t, up + 0.62, 0.07, 0.14), hit(t, up + 0.95, 0.06, 0.12), hit(t, all + 0.5, 0.05, 0.12)), lash: [1.0 * sn + 0.12 * aw, -0.75 * sn - 0.4 * hit(t, z + 0.1, 0.1, 1.2) - 0.16 * aw], straw: lerp(0.4, 0.9, aw), look: key(t, [[up + 0.3, [0.3, 0.4]], [up + 0.75, [0.3, 0.3]], [up + 0.9, [0.95, -0.3]]]), yaw: key(t, [[up, 30], [up + 0.85, 32], [up + 1.15, 46]]), pitch: key(t, [[up + 0.5, 3], [up + 1.15, -5]]) },
+      B: { wall: 1 - ss(t, phew, phew + 0.36), laugh: la, dy: 12 * drop * (1 - la), dx: 9 * sn, breath: t < phew ? 0.2 : 1.4, expr: face(t, [[0, "fear"], [phew, "relief", 0.34], [z - 0.16, "laughTears", 0.3]]), look: key(t, [[C.snort - 0.1, [-0.9, 0.15]], [C.snort + 0.08, [-1, -0.1]], [phew + 0.3, [-0.7, 0.3]]]), pitch: key(t, [[phew, 0], [phew + 0.3, -9], [z - 0.05, 2]]), shakeHim: ss(t, z - 0.34, z + 0.02) * (1 - ss(t, z + 0.62, z + 0.95)), wipe: ss(t, all - 0.3, all + 0.2) * (1 - ss(t, all + 0.66, all + 1.12)), talk: x.talk("L17", t) },
       D: { over: lerp(0.5, 1, ss(t, a - 0.05, a + 0.24)) * (1 - ss(t, z + 0.02, z + 0.5)), snort: sn, blink: Math.max(hit(t, C.snort + 0.12, 0.06, 0.2), hit(t, all, 0.05, 0.15)), earL: 26 * hit(t, a + 0.14, 0.07, 0.24) + 18 * hit(t, a + 0.86, 0.07, 0.3) - 8 * hit(t, z + 0.1, 0.1, 0.8), earR: 26 * hit(t, a + 0.3, 0.07, 0.24) - 8 * hit(t, z + 0.1, 0.1, 0.8) + 16 * hit(t, all + 0.4, 0.07, 0.3), look: [0.6, 0.2] },
-      fx: (D) => puff(t - C.snort, D.at.nostril ?? D.at.muzzle) });
+      fx: (D) => { const p = D.at.nostril ?? D.at.muzzle; return PR.dust(t - C.snort, { x: p[0] + 40, y: p[1] + 20, w: 120, h: 70, dir: 1, dur: 0.6, count: 5, seed: 4, col: M.strawL }) + puff(t - C.snort, p); } });
   },
   "19": (t, x) => {
     const C = x.cues, t0 = x.t0, L = C.laugh, w = x.word("L18", "wolf?"), la = ss(t, L - 0.05, L + 0.22), ear = over(t, L + 0.1, 0.12, 0.25);
@@ -141,7 +142,7 @@ const SHOT = {
     const C = x.cues, S = C.stop, Y = C.cry, die = S + 0.36, tp = t < S ? t : S + Math.max(0, t - die), br = Y + 0.5, fz = ss(t, die, die + 0.3), sk = shake(t, br, 3, 0.3), laugh0 = t < S ? 0.55 + 0.4 * Math.sin(t * 23) : lerp(0.55 + 0.4 * Math.sin(S * 23), 0, ss(t, die, die + 0.4));
     return slit({ t, tp, cam: [lerp(1.02, 1.1, x.u) + 0.015 * ss(t, br, br + 0.4), [560, 1010], [sk[0] - 14 * ss(t, Y + 0.15, Y + 0.9), sk[1]]],
       B: { breath: fz * 0.6, blink: t < die ? 0 : Math.max(hit(t, die + 0.42, 0.06, 0.14)), talk: laugh0 * 0.4, expr: face(t, [[0, "laughTears"], [die, "freeze", 0.5], [Y + 0.08, "dread", 0.3]]), look: key(t, [[S, [-0.7, 0.3]], [die, [-0.7, 0.3]], [die + 0.2, [0, 0]], [Y + 0.04, [0.05, 0]], [Y + 0.13, [1, 0]]]), yaw: key(t, [[S, -20], [die + 0.08, -20], [die + 0.46, 4], [Y + 0.16, 6], [Y + 0.46, 50], [br + 0.3, 54]]), pitch: key(t, [[S, -8], [die, -8], [die + 0.4, 0], [br, 0], [br + 0.12, -3], [br + 0.5, 2]]), roll: key(t, [[S, 4], [die, 4], [die + 0.4, 0]]), dx: -7 * hit(t, br, 0.08, 0.5) },
-      N: { breath: fz * 0.6, blink: t < die ? 0 : hit(t, die + 0.7, 0.06, 0.14), talk: laugh0 * 0.5, expr: face(t, [[0, "laughOut"], [die + 0.05, "freeze", 0.5], [Y + 0.12, "wide", 0.3]]), look: key(t, [[S, [0.6, -0.3]], [die, [0.6, -0.3]], [die + 0.22, [0.1, 0]], [Y + 0.1, [0.1, 0]], [Y + 0.2, [0.95, -0.1]]]), yaw: key(t, [[S, 34], [die + 0.1, 34], [die + 0.5, 18], [Y + 0.24, 18], [Y + 0.6, 42]]), pitch: key(t, [[S, -15], [die, -15], [die + 0.45, 0]]), roll: key(t, [[S, -6], [die, -6], [die + 0.45, 1]]), grip: over(t, Y + 0.24, 0.26, 0.06), dx: 16 * ss(t, Y + 0.3, Y + 0.7), dy: -8 * hit(t, br, 0.06, 0.4) } });
+      N: { breath: fz * 0.6, blink: t < die ? 0 : hit(t, die + 0.7, 0.06, 0.14), talk: laugh0 * 0.5, expr: face(t, [[0, "laughOut"], [die + 0.05, "freeze", 0.5], [Y + 0.12, "wide", 0.3]]), look: key(t, [[S, [0.6, -0.3]], [die, [0.6, -0.3]], [die + 0.22, [0.1, 0]], [Y + 0.1, [0.1, 0]], [Y + 0.2, [0.95, -0.1]]]), yaw: key(t, [[S, 34], [die + 0.1, 34], [die + 0.5, 18], [Y + 0.24, 18], [Y + 0.6, 42]]), pitch: key(t, [[S, -15], [die, -15], [die + 0.45, 0]]), roll: key(t, [[S, -6], [die, -6], [die + 0.45, 1]]), grip: ss(t, Y + 0.24, Y + 0.5), grips: { L: key(t, [[Y + 0.22, [505, 1690]], [Y + 0.52, [530, 1418]], [br + 0.05, [530, 1418]], [br + 0.15, [518, 1428]]]) }, hands: { L: { aim: key(t, [[Y + 0.22, [0.2, 0.9, 0.2]], [Y + 0.36, [0.8, 0.1, 0.4]], [Y + 0.52, [0.55, -0.75, 0.2]]]) } }, dx: 16 * ss(t, Y + 0.3, Y + 0.7), dy: -8 * hit(t, br, 0.06, 0.4) } });
   },
   "20b": (t, x) => {
     const a = x.cues.back, u = t < a - 0.09 ? 0 : 0.6 * sp(t, a - 0.09, x.t1 + 0.06), z = sm(x.u) * 0.5 + x.u * 0.5;
