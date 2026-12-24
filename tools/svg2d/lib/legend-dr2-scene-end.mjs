@@ -80,7 +80,7 @@ PIC["23A"] = ({ t, s, bend }) => {
   return S.back + S.mid + K.svg + C.all + S.front + S.light;
 };
 // ================================================================ 23B: his face; he looks at her, then at the boy; he nods, once
-STATE["23B"] = (t, x) => { const b = t - x.f0; return { t, b, to: soft(0.42, 0.56, b), nod: keys([[0.92, 0], [1.14, 1], [1.24, 1], [1.5, 0]], b), push: b / (x.f1 - x.f0) }; };
+STATE["23B"] = (t, x) => { const b = t - x.f0; return { t, b, to: soft(0.42, 0.56, b), nod: clamp((b - 0.88) / 0.62) % 1, push: b / (x.f1 - x.f0) }; };
 PIC["23B"] = ({ t, to, nod, push }) => {
   const cam = { ...CAM22, x: 2.4, z: 17.4, head: -112, f: 1900, hy: 1250 }, S = Y.yard(cam, t, { snow: 0.3 });
   const C = deadAt("carpenter", "bend", 385, 760, 620, { t, yaw: 52, nod, eyes: 1, look: [lerp(0.95, 0.35, to), lerp(0.55, 1, to)], earth: 0.8 });
