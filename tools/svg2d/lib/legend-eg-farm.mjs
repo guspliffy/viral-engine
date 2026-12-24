@@ -227,7 +227,7 @@ V.PASSAGE = (t, o) => {
 // ================================================================ THRESHOLD: from the dark through the open door, eye at a child's height (3.9 hh, horizon 865); the door plane at k 260
 V.THRESHOLD = (t, o) => {
   const du = clamp(o.door ?? 0), lit = o.lamp?.flame ?? 1, fl = flicker(t) * lit, H = 3.9, hz = 865, k = 260, x0 = 270, x1 = 850, y0 = 345, y1 = 1879, p = (X, Y, s) => [560 + X * s, hz + (H - Y) * s, s], hole = [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
-  let b = logs((u, v) => p(-4 + u, 9.2 - v * LG, 84), { U: 8, rows: 11, seed: 3, den: 1.6 });
+  let b = P("M200 300H920V600H200Z", F.gap) + boards((u, v) => { const q = 84 / (1 - u / 24); return p(-4 + v * 0.8, 9.2, q); }, { U: 13, rows: 10, seed: 5, tone: [F.ceil, F.beamD, F.beam, F.gap], den: 0.3, knots: 0.03, joints: false, see: (q) => inX(q[0]) && q[1] > 200 }) + logs((u, v) => p(-4 + u, 9.2 - v * LG, 84), { U: 8, rows: 11, seed: 3, den: 1.6 });
   const r = row12(300, 868, 610, 78, t, {}); b += P("M250 584H880V610H250Z", F.beam) + S("M250 584H880M250 610H880", M.ink, 4) + r.sh + r.hk + r.svg;
   b += boards((u, v) => { const s = 84 / (1 - u / 24); return p(-4 + v, 0, s); }, { U: 17, rows: 8, seed: 9, see: (q) => inX(q[0]) && q[1] < 1980, den: 0.9 }) + dusk(505, 915, 900, 0.5) + glow(505, 890, 560, E.lamp, 0.4 * fl);
   const T = (X, s) => p(X, 2.8, s), cx = 0.45, q0 = [T(cx - 1.1 + 0.25, 112), T(cx + 1.1 + 0.25, 112), T(cx + 1.1, 205), T(cx - 1.1, 205)], e = (X, Y) => p(cx + X, Y, 205), end = poly([e(-1.1, 2.8), e(1.1, 2.8), e(1.1, 2.55), e(-1.1, 2.55)]), leg = (s) => poly([e(s * 0.95, 2.55), e(s * 0.72, 2.55), e(s * 0.8, 0), e(s * 1.05, 0)]);
