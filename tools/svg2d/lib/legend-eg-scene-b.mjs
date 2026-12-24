@@ -69,7 +69,7 @@ const BOY = [{ x: 540, y: 1180, k: 190, yaw: 178 }, { x: 540, y: 1285, k: 186, y
 function s17(t, x) {
   const lt = t - x.t0, drop = x.LINE.L16.voEnd + 0.3 - x.t0, { m, cam } = stand("17b", KIDN(0), BOY[0], { small: (u) => 0.25 + 0.75 * soft(drop, drop + 0.12, u), shake: (u) => hump(drop, drop + 0.1, drop + 0.3, drop + 1.1, u), rim: rim(1, E.rimLamp, 1), head: (u) => ({ nod: -6 + 4 * hump(drop, drop + 0.1, drop + 0.25, drop + 0.9, u), yaw: 3 * Math.sin(u * 0.9) }) });
   const front = tint(people(m.at(lt), cam).svg, [0.72, 0.74, 0.76], RIMS), d0 = drop - 0.42, u = (lt - d0) / 0.42, dy = lerp(150, 1100, u * u), dp = u > 0 && u < 1 ? `<path d="M690 ${dy.toFixed(1)}q9 16 0 26q-9-10 0-26Z" fill="${E.tear}" stroke="${E.ink}" stroke-width="2"/>` : "", ri = lt > drop && lt < drop + 0.6 ? `<ellipse cx="690" cy="1118" rx="${(8 + 46 * Math.sqrt((lt - drop) / 0.6)).toFixed(1)}" ry="${(3 + 15 * Math.sqrt((lt - drop) / 0.6)).toFixed(1)}" fill="none" stroke="${E.tear}" stroke-width="3.5" opacity="${(1 - (lt - drop) / 0.6).toFixed(2)}"/>` : "";
-  const z = 1 + 0.17 * soft(0, 1, x.u);
+  const z = 1 + 0.24 * soft(0, 1, x.u);
   return table({ t, lt, key: "17", lean: (q, i) => (i === 0 ? 0.35 + 0.25 * soft(0.2, 0.9, q) : 0.16 + 0.1 * hash(i)), expr: (i) => (i === 0 ? "question" : KIND[i]), talk: x.talk("L16", t), front: front + dp + ri, z, c: [540, 760] });
 }
 function s18(t, x) {
@@ -84,22 +84,22 @@ function embrace(t, x) {
   const T14 = x.T["14"], lt = t - T14, he = x.word("L14", 2) - T14, sh = x.word("L14", 1) - T14, vo = x.LINE.L13.voEnd - T14, s15 = x.T["15a"] - T14;
   const m = make("14", () => after(EMV.hugBrother({ a: ELDEST(), b: EGLE(), yaw: 0, rim: (u) => rim(1, E.rimGold, 0.95),
     face: (u) => ({ expr: u < he - 0.1 ? mix2("moved", "smile", soft(vo + 0.1, vo + 0.6, u)) : mix2("smile", "gone", soft(he + 0.15, he + 1.2, u)), look: [lerp(0.15, -0.85, soft(he - 0.22, he, u)), lerp(0.05, 0.62, soft(he - 0.22, he, u))], tears0: 0.8, ...(u > he - 0.3 ? { blink: hump(he - 0.3, he - 0.22, he - 0.2, he - 0.1, u) } : {}) }),
-    head: (u) => ({ nod: 7 * soft(he + 0.02, he + 0.55, u), yaw: -9 * soft(he + 0.02, he + 0.55, u), tilt: 2 * Math.sin(u * 1.1) * (1 - soft(he, he + 0.6, u)) }),
+    head: (u) => ({ nod: 7 * soft(he + 0.02, he + 0.55, u), yaw: -24 - 9 * soft(he + 0.02, he + 0.55, u), tilt: 2 * Math.sin(u * 1.1) * (1 - soft(he, he + 0.6, u)) }),
     headB: (u) => ({ yaw: -66, nod: -9 - 4 * hump(0.2, 0.5, vo, vo + 0.5, u) + 2.2 * Math.sin(u * 31) * hump(sh - 0.05, sh + 0.08, sh + 0.55, sh + 0.9, u) }), faceB: () => ({ expr: "laughs" }) }),
     (f, u) => { const b = f.people[1], w = hump(sh - 0.05, sh + 0.08, sh + 0.55, sh + 0.95, u) + 0.5 * hump(0.3, 0.6, 1.2, 1.7, u); b.pose = { ...b.pose, breathSh: 0.05 * w * (0.5 + 0.5 * Math.sin(u * 31)) }; b._s = null; f.people[0].face.talk = X13(u); }));
-  const cam = make("14c", () => aimCam(m, 0, { ...V.EMBRACE.heads.eldest, yaw: -8 }, { tilt: 0.1 }));
+  const cam = make("14c", () => aimCam(m, 0, { ...V.EMBRACE.heads.eldest, yaw: -12 }, { tilt: 0.1 }));
   X13 = (u) => x.talk("L13", u + T14);
   const cool = soft(he + 0.15, he + 1.3, lt), f = FA.farm("EMBRACE", t, { cool }), g = people(m.at(lt), cam).svg, rock = 1.3 * Math.sin(TAU * clamp((lt - 0.35) / 1.7)) * (1 - soft(1.6, 2.1, lt));
   const p = soft(0, 1, (lt - s15) / Math.max(0.5, he + 0.9 - s15)), z = lt < s15 ? 1.1 + 0.04 * (lt / s15) : lerp(1.2, 1.6, p) + 0.02 * soft(he + 0.9, he + 2.4, lt);
-  return G(fit(z, [lerp(690, 610, p), lerp(960, 770, p)], [540, lerp(1030, 860, p)], [-55, 1135, -15, 1935]), f.back + G(`rotate(${rock.toFixed(2)} 540 1900)`, g) + f.light);
+  return G(fit(z, [lerp(712, 610, p), lerp(960, 770, p)], [540, lerp(1030, 860, p)], [-55, 1135, -15, 1935]), f.back + G(`rotate(${rock.toFixed(2)} 540 1900)`, g) + f.light);
 }
 let X13 = () => 0;
 // 15b: what he sees: four small heads from behind, the yellow half-moon behind every ear
-const EARS = [[196, 905, 236, 172], [442, 985, 232, -170], [672, 1068, 228, 168], [892, 1160, 220, -172]];
+const EARS = [[176, 850, 296, 150], [428, 950, 290, 148], [672, 1062, 284, 156], [900, 1180, 272, -150]];
 function s15b(t, x) {
   const lt = t - x.t0, f = FA.farm("EMBRACE", t, { cool: 0.85 }); let s = "";
-  EARS.forEach(([hx, y, k, yaw], i) => { const { m, cam } = stand("15b" + i, KID(i), { x: hx, y, k, yaw }, { rim: rim(1, E.rimGold, 0.95), head: (u) => ({ yaw: i === 2 ? -44 * soft(0.28, 0.72, u) : [3, -4, 0, 5][i] * Math.sin(u * 2 + i), tilt: [2, -3, 0, 4][i] }) }); s += people(m.at(lt), cam).svg; });
-  return G(EP.cam(1.22 + 0.05 * x.u, [548, 1010], [0, -40]), f.back + s + f.light);
+  EARS.forEach(([hx, y, k, yaw], i) => { const { m, cam } = stand("15b" + i, KID(i), { x: hx, y, k, yaw }, { rim: rim(1, E.rimGold, 0.95), head: (u) => ({ yaw: i === 2 ? -46 * soft(0.28, 0.72, u) : [3, -4, 0, 5][i] * Math.sin(u * 2 + i), tilt: [2, -3, 0, 4][i] }) }); s += people(m.at(lt), cam).svg; });
+  return G(EP.cam(1.02 + 0.05 * x.u, [540, 1010]), f.back + s + f.light);
 }
 
 // ================================================================ PASSAGE (16): one camera for the four, all on one floor
@@ -113,7 +113,9 @@ function s16(t, x) {
   { const st = F[3].people[0], o = F[2].people[0], J = solved(o).J, p = add(J["wristL"] ?? J.chest, [0, 0, 0]), h = [o.pos[0] - 0.36, KIDN(2).prop.hip * 0.98 + 0.012 * Math.sin(lt * 2), 0.16]; void p; arm(st, "R", { p: h, aim: unit([0.85, -0.25, -0.05]), palm: unit([-0.1, -0.35, -1]), pose: "grip", pole: [0.5, -1, 0.2] }); }
   const w = soft(go, go + 1.15, lt), walk = make("16w", () => cam), c0 = w > 0 ? camera({ x: lerp(540, 540 + 30, w), y: lerp(1792, 1640, w), k: lerp(174, 132, w), yaw: 0, tilt: 0.13 }) : walk;
   const cold = [0.72, 0.8, 0.94], lit = clamp(open / 0.3), old = tint(people(F[0], c0).svg, mix3(cold, [1, 0.94, 0.84], lit), RIMS), rest = tint(people({ people: [F[1].people[0], F[2].people[0], F[3].people[0]], solids: [] }, cam).svg, mix3(cold, [0.84, 0.82, 0.84], lit), RIMS);
-  return G(EP.cam(1 + 0.05 * clamp(lt / 4) + 0.02 * soft(one, one + 1.4, lt), [560, 1150]), f.back + old + rest + f.light);
+  const w1 = (lt - 0.5) / 1.5, w2 = (lt - (one - 0.95)) / 0.75, fx = [], step = (u, a, b) => { if (u > 0 && u < 1) for (const j of [0, 1]) { const q = lerp(a, b, u) + 34 * Math.sin(u * 9 + j * Math.PI) + j * 46; fx.push(`M${clamp(q - 26, 332, 788).toFixed(1)} 1541H${clamp(q + 26, 332, 788).toFixed(1)}V1563H${clamp(q - 26, 332, 788).toFixed(1)}Z`); } }; if (open < 0.01) { step(w1, 300, 800); step(Math.min(w2, 0.98), 420, 690); }
+  const feet = fx.length ? `<path d="${fx.join("")}" fill="${mix(M.woodDD ?? M.woodD, E.ink, 0.5)}" opacity=".85"/>` : "";
+  return G(EP.cam(1 + 0.05 * clamp(lt / 4) + 0.02 * soft(one, one + 1.4, lt), [560, 1150]), f.back + feet + old + rest + f.light);
 }
 
 // ================================================================ THRESHOLD (19)
@@ -123,10 +125,11 @@ function men19(t, lt, x, f) {
   return f.back + un + f.table + f.top + ov;
 }
 function s19(t, x) {
-  const T1 = x.T["19b"], lt = t - T1, wd = x.word("L18", 11) - T1, c0 = x.LINE.L18.voEnd + 0.15 - T1, close = clamp((lt - c0) / 0.7), door = close * close * (3 - 2 * close), f = FA.farm("THRESHOLD", t, { door });
-  const U = (d) => (u) => clamp(soft(0.12 + d, 0.66 + d, u) - soft(wd - 0.22 + d, wd + 0.16 + d, u) + soft(wd + 0.34 + d, wd + 0.8 + d, u));
+  const T1 = x.T["19b"], lt = t - T1, wd = x.word("L18", 11) - T1, c0 = x.LINE.L18.voEnd + 0.15 - T1, door = kf(lt, [[c0, 0], [c0 + 0.42, 0.62], [c0 + 0.72, 0.72], [c0 + 0.92, 1]]), f = FA.farm("THRESHOLD", t, { door });
+  const U = (d) => (u) => clamp(soft(0.12 + d, 0.66 + d, u) - soft(wd - 0.3 + d, wd + 0.04 + d, u) + soft(wd + 0.16 + d, wd + 0.52 + d, u));
   const m = make("19g", () => EMV.standKid({ a: KIDN(3), yaw: 0, small: 0.4, rim: rim(1, E.rimLamp, 1), twist: (u) => 36 * U(0.2)(u), head: (u) => ({ yaw: 84 * U(0.09)(u) + 4, nod: -9 * (1 - U(0.09)(u)) + 2 * U(0.09)(u), tilt: -4 * U(0.2)(u) }), face: (u) => ({ expr: "wideMute", look: [0.75 * (U(0)(u) - U(0.12)(u)) + 0.12 * U(0.2)(u), -0.12 * (1 - U(0)(u))], blink: 0 }) }));
-  const cam = make("19gc", () => aimCam(m, -1, { x: 432, y: 1010, k: 250, yaw: -166 }, { tilt: 0.1 })), g = tint(people(m.at(lt), cam).svg, [0.88, 0.9, 0.92], RIMS), body = men19(t, lt, x, f) + g + f.door + f.front + f.light;
+  const ex = f.at.strip[1], on = clamp(door * 2.2), strip = on > 0.01 && door < 0.99 ? `<path d="M270 345H${ex.toFixed(1)}V1879H270Z" fill="${E.lampL}" opacity="${(0.34 * on).toFixed(3)}" style="mix-blend-mode:soft-light"/>` : "";
+  const cam = make("19gc", () => aimCam(m, -1, { x: 432, y: 1010, k: 250, yaw: -166 }, { tilt: 0.1 })), g = tint(people(m.at(lt), cam).svg, [0.88, 0.9, 0.92], RIMS), body = men19(t, lt, x, f) + g + strip + f.door + f.front + f.light;
   if (x.shot === "19a") return G(EP.cam(1.7 + 0.08 * x.u, [668, 768], [-90, 110]), body);
   return G(EP.cam(1 + 0.05 * soft(0, 1, x.u), [500, 1010]), body);
 }
@@ -144,13 +147,14 @@ function bed(t, x) {
 }
 let X19 = () => 0;
 function s20b(t, x) {
-  const lt = t - x.t0, D = x.t1 - x.t0, cl = soft(0.16 * D, 0.72 * D, lt), f = FA.farm("BED", t, { part: "insert" }), h = held({ x: 500, y: 1120, k: 640, ang: -8, t, tremble: 1 - 0.55 * cl, close: cl, night: true });
+  Object.assign(M, { skin: mix(M.skin, "#ece4ee", 0.5), skinS: mix(M.skinS, "#b4b4dc", 0.35), skinL: mix(M.skinL, "#ffffff", 0.5) });
+  const lt = t - x.t0, D = x.t1 - x.t0, cl = lerp(0.36, 1, soft(0.14 * D, 0.7 * D, lt)), f = FA.farm("BED", t, { part: "insert" }), h = held({ x: 500, y: 1120, k: 640, ang: -8, t, tremble: 1.15 - 0.6 * soft(0.5, 1, cl), close: cl, night: true });
   return G(EP.cam(1.02 + 0.05 * x.u, [540, 1100]), f.back + h.svg + f.front + f.light);
 }
 
 // ================================================================ HOOKS (21, 28a)
 function s21(t, x) {
-  const lt = t - x.t0, D = x.t1 - x.t0, u = clamp(lt / (D * 0.86)), e = 1 - (1 - u) ** 2.2, tr = lerp(2600, 4100, e) + 10 * soft(0.86 * D, D, lt), f = FA.farm("HOOKS", t, { travel: tr, state: "empty", lampAt: 8 });
+  const lt = t - x.t0, D = x.t1 - x.t0, end = Math.min(x.word("L20", "empty.") - x.t0 + 0.4, 0.92 * D), u = clamp(lt / end), a = 0.5, e = (u - Math.max(0, u - a) ** 2 / (2 * (1 - a))) / ((1 + a) / 2), tr = lerp(2080, 4100, e) + 14 * soft(end, D + 0.4, lt), f = FA.farm("HOOKS", t, { travel: tr, state: "empty", lampAt: 6.4 });
   return G(EP.cam(1.02, [540, 900]), f.back + f.front + f.light);
 }
 function s28a(t, x) {
@@ -182,7 +186,7 @@ function s27(t, x) {
   return breakfast(t, { egle: { ...eg, lt }, girl: { ...girlB(), lt: lt + 0.4 }, young: { ...youngB(), lt: lt + 0.2 }, eldest: { ...el, lt, fix: lift, onTop: true }, noBowl: ["eldest"], z: 1 + 0.045 * x.u, c: [560, 900], d: [560, 900] });
 }
 function s28b(t, x) {
-  const lt = t - x.t0, hit = 0.5, eg = { key: "egle", m: make("28E", () => bare(EMV.sit({ a: EGLE(), yaw: 0, lean: 0.18, rim: DAY(), face: (u) => ({ expr: moods(u, [[0, "smile"], [hit + 0.2, "puzzled"]], 0.3), look: [lerp(0.2, 0.05, soft(hit, hit + 0.15, u)), kf(u, [[0, 0.35], [hit, 0.75], [hit + 0.2, 0.75], [hit + 0.42, -0.9]])] }), head: (u) => ({ nod: kf(u, [[0, 4], [hit + 0.02, 6], [hit + 0.16, 12], [hit + 0.4, 9], [hit + 0.85, -17]]), yaw: -8 * soft(hit + 0.4, hit + 0.85, u) }) }))) };
+  const lt = t - x.t0, hit = 0.5, eg = { key: "egle", m: make("28E", () => bare(EMV.sit({ a: EGLE(), yaw: 0, lean: 0.18, rim: DAY(), face: (u) => ({ expr: moods(u, [[0, "smile"], [hit + 0.2, "puzzled"]], 0.3), ...(u > hit - 0.3 ? { blink: hump(hit + 0.02, hit + 0.08, hit + 0.1, hit + 0.18, u) } : {}), look: [lerp(0.2, 0.05, soft(hit, hit + 0.15, u)), kf(u, [[0, 0.35], [hit, 0.75], [hit + 0.2, 0.75], [hit + 0.42, -0.9]])] }), head: (u) => ({ nod: kf(u, [[0, 4], [hit + 0.02, 6], [hit + 0.16, 12], [hit + 0.4, 9], [hit + 0.85, -17]]), yaw: -8 * soft(hit + 0.4, hit + 0.85, u) }) }))) };
   return breakfast(t, { egle: { ...eg, lt }, girl: { ...girlB(1), lt: lt + 0.4 }, young: { ...youngB(), lt: lt + 0.5 }, eldest: { ...eldestB("28", { lean: 0.18, face: () => ({ expr: "tooCalm", look: [-0.4, 0.1] }) }), lt }, drop: x.t0 + hit, z: 1.35 + 0.05 * x.u, c: [240, 1000], d: [450, 1040] });
 }
 function s29(t, x) {
