@@ -20,7 +20,7 @@ export function cutPeople({ dead = 1, turn = 1, t = 1, axel = "" , who = {} } = 
   const L = YP.SEATS[dead ? "night" : "day"], q = [];
   for (const w of WHO) { const [x, y, k] = YP.seat("CUT", L[w], w); q.push([L[w], YC.sitter(w, { x, y, k, view: "CUT", dead, turn, t, seatY: CH.CUT.seat(0, L[w])[1], floorY: CH.CUT.floor(0, L[w])[1], ...(who[w] ?? {}) }).svg]); }
   if (axel) q.push([YP.SEATS.day.gap, axel]);
-  for (const i of [1, 2, 3]) YC.rowSeats("CUT", i).forEach((s, u) => s.x - 0.62 * s.k < 1060 && q.push([u, YC.sitter(s.who, { ...s, view: "CUT", dead, turn, t, floorY: CH.CUT.floor(i, u)[1] }).svg]));
+  for (const i of [1, 2, 3]) YC.rowSeats("CUT", i).forEach((s, u) => s.x - 0.62 * s.k < 1008 && q.push([u, YC.sitter(s.who, { ...s, view: "CUT", dead, turn, t, floorY: CH.CUT.floor(i, u)[1] }).svg]));
   return q.sort((a, b) => a[0] - b[0]).map((s) => s[1]).join("");
 }
 export function benchFrame({ dead = 1, turn = 1, t = 1, u = dead ? 0 : 1, set = {}, who = {}, axel = null, over = "" } = {}) {   // u 0 full bench .. 1 the gap is there

@@ -58,7 +58,8 @@ const FACE = { BENCH: { baker: 13, teacher: 7, grandma: -9, ringer: -15 }, CUT: 
 const seedOf = (who) => ({ baker: 1, teacher: 2, grandma: 3, ringer: 4 }[who] ?? 5 + (+String(who).replace(/\D/g, "") || 0));
 
 // numbers without their idle zeros and blanks: the same picture, a tenth lighter
-const thin = (v) => v.replace(/ d="([^"]*)"/g, (m, d) => ` d="${d.replace(/(^|[^\d.])0\./g, "$1.").replace(/ -/g, "-")}"`);
+const thin = (v0) => { const v = v0.replace(/ stroke-line(?:join|cap)="round"/g, "").replace(/ x="0" y="0"/g, "").replace(/="0\./g, '=".'); return v ? `<g stroke-linejoin="round" stroke-linecap="round">${v}</g>` : ""; };
+const thinD = (v) => v.replace(/ d="([^"]*)"/g, (m, d) => ` d="${d.replace(/(^|[^\d.])0\./g, "$1.").replace(/ -/g, "-")}"`);
 export function sitter(who, o = {}) {
   const view = o.view ?? "BENCH", cut = view === "CUT", k = o.k, dead = o.dead ? 1 : 0, t = o.t ?? 0, seed = o.seed ?? seedOf(who), plain = !SIDE[who], n = plain ? +who.slice(5) : 0, lt = o.light ?? -1, u0 = clamp(o.turn ?? 0), tu = o.crank ? turnAll(u0) : u0, side = SIDE[who] ?? (n % 2 ? 1 : -1), lod = k < 170 || plain ? 0 : k < 380 ? 1 : 2;
   const br = dead ? 0 : Math.sin(t * 1.7 + seed * 1.9), lean = clamp(o.slide ?? 0, -1, 1) * 6.5, ls = clamp(o.listen ?? 0), H = o.seatY !== undefined ? (o.seatY - o.y) / k : (SEATH[cut ? "CUT" : "BENCH"][who] ?? (cut ? 1.86 : isMan(who) ? 2.68 : 2.66));
@@ -72,7 +73,7 @@ export function sitter(who, o = {}) {
   const at = { ...hd.at, head: hx, neck: body.neck, seat: T(0, H), shoulderL: body.shL, shoulderR: body.shR, ...(body.at ?? {}) };
   let cloud = ""; if (!dead && o.breath > 0 && o.breath < 1) { const q = o.breath, m = at.mouth, dx = Math.sin(yaw * D2R), a = Math.sin(Math.PI * Math.min(1, q * 1.15)) * 0.8; cloud = [0, 1, 2, 3, 4].map((i) => oval(m[0] + (dx * (0.12 + 0.45 * q) + (hash(i + seed) - 0.5) * 0.3 * (0.4 + q)) * k, m[1] + (0.06 - 0.22 * q + (hash(i * 3 + seed) - 0.5) * 0.16) * k, (0.06 + 0.13 * q) * k * (0.7 + 0.5 * hash(i * 7)), (0.045 + 0.1 * q) * k * (0.7 + 0.5 * hash(i * 5)), E.breath, a * 0.42)).join(""); }
   const hands = body.arm ?? "", front = body.under + hd.front + body.over + cloud;
-  const B0_ = thin(body.back), F0 = thin(front), H0 = thin(hands); return { back: B0_, front: F0, hands: H0, svg: B0_ + F0 + H0, at };
+  const B0_ = thin(thinD(body.back)), F0 = thin(thinD(front)), H0 = thin(thinD(hands)); return { back: B0_, front: F0, hands: H0, svg: B0_ + F0 + H0, at };
 }
 
 // ---------- a simple hand: palm, thumb, three soft lobes. Unit = its length, fingers to +x, thumb on the side -y

@@ -403,9 +403,12 @@ VIEWS.DOORWAY = (X, o) => {
 // ================================================================ the call
 const NAMES = () => Object.keys(VIEWS);
 export const VIEW_NAMES = NAMES;
+// file weight only: numbers without idle zeros and blanks, and the round line ends said once
+const slim = (v) => `<g stroke-linejoin="round">${v.replace(/ stroke-linejoin="round"/g, "").replace(/ d="([^"]*)"/g, (m, d) => ` d="${d.replace(/(^|[^\d.])0\./g, "$1.").replace(/ -/g, "-").replace(/([a-zA-Z]) /g, "$1")}"`)}</g>`;
 export function church(view, o = {}) {
   if (!VIEWS[view]) throw new Error(`church: no view "${view}" (have ${NAMES().join(", ")})`);
   const q = YW.moodNow(), dn = (m) => (m === "gold" || m === "morning" ? 1 : 0), day = o.day ?? lerp(dn(q.a), dn(q.b), q.u), t = o.t ?? 0, bell = clamp(o.bell ?? 0), sk = clamp(o.shake ?? 0);
   const X = { t, day, lit: clamp(o.lit ?? 1), bell, shake: sk, door: clamp(o.door ?? 0), frost: clamp(o.frost ?? 1 - day), beam: clamp(o.beam ?? 1) * clamp(o.lit ?? 1), swing: 6 * bell * Math.sin(t * 5.2) + 4 * sk * Math.sin(t * 23), gap: o.gap ?? null };
-  const pr = K.prec(1), R = VIEWS[view](X, o); K.prec(pr); return { back: "", mid: "", front: "", light: "", ...R };
+  const pr = K.prec(1), R = VIEWS[view](X, o); K.prec(pr); if (view === "CUT") for (const k of ["back", "mid", "front"]) if (typeof R[k] === "string") R[k] = slim(R[k]);
+  return { back: "", mid: "", front: "", light: "", ...R };
 }
