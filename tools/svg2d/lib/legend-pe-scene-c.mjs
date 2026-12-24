@@ -25,9 +25,9 @@ const keys = (t, K) => { if (t <= K[0][0]) return K[0][1]; for (let i = 1; i < K
 const cam = (st, at, amt, s, d = [0, 0]) => `<g transform="${PL.cam(1 + amt * (st.push ?? 0), at, d)}">${s}</g>`;
 const shadow = (x, y, w, a = 0.42) => `<path d="${PE.smoothPath([[x - w, y], [x - w * 0.3, y - w * 0.2], [x + w * 0.7, y - w * 0.14], [x + w * 1.2, y + w * 0.06], [x + w * 0.4, y + w * 0.26], [x - w * 0.6, y + w * 0.2]], true, 0.8)}" fill="${PE.E.vig}" opacity="${a}"/>`;
 const flatShadow = (x, y, w, h, a = 0.3, rot = 0) => `<g transform="translate(${PE.n(x)} ${PE.n(y)}) rotate(${rot})"><path d="${PE.smoothPath([[-w, 0], [-w * 0.5, -h], [w * 0.5, -h], [w, -h * 0.1], [w * 0.6, h], [-w * 0.55, h]], true, 0.8)}" fill="${PE.E.vig}" opacity="${PE.n(a)}"/></g>`;
-// lighter, for people far away: whole pixels, the rounding error is carried along the path, so no line drifts
+// lighter, for people far away: whole pixels, the rounding error is carried along the path, so no line drifts; shapes drawn 1 long and scaled later (toy horse, spoons on her hem) stay as they are
 const whole = (svg) => svg.replace(/ d="(M[^"]*)"/g, (m, d) => {
-  if (/[^MLCQZmlcqz\d\s.,-]/.test(d)) return m; let out = "", x = 0, y = 0, X = 0, Y = 0, sx = 0, sy = 0, SX = 0, SY = 0;      // x y = true pen, X Y = rounded pen
+  if (/[^MLCQZmlcqz\d\s.,-]/.test(d) || !(d.match(/-?\d*\.?\d+/g) ?? []).some((v) => Math.abs(+v) >= 8)) return m; let out = "", x = 0, y = 0, X = 0, Y = 0, sx = 0, sy = 0, SX = 0, SY = 0;      // x y = true pen, X Y = rounded pen
   for (const [, c, a] of d.matchAll(/([MLCQZmlcqz])([^MLCQZmlcqz]*)/g)) { const v = (a.match(/-?(?:\d+\.?\d*|\.\d+)/g) ?? []).map(Number), rel = c === c.toLowerCase(), n = { m: 2, l: 2, c: 6, q: 4, z: 0 }[c.toLowerCase()], o = []; if (!n) { out += c; x = sx; y = sy; X = SX; Y = SY; continue; } if (v.length % n) return m;
     for (let i = 0; i < v.length; i += n) { const px = x, py = y, PX = X, PY = Y; for (let j = 0; j < n; j += 2) { const ax = (rel ? px : 0) + v[i + j], ay = (rel ? py : 0) + v[i + j + 1], rx = Math.round(ax), ry = Math.round(ay); o.push(rel ? rx - PX : rx, rel ? ry - PY : ry); if (j === n - 2) { x = ax; y = ay; X = rx; Y = ry; } } if (c === "M" || c === "m") if (!i) { sx = x; sy = y; SX = X; SY = Y; } }
     out += c + o.join(" ").replace(/ -/g, "-"); } return ` d="${out}"`; });

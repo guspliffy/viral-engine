@@ -80,3 +80,9 @@ intended S17 FOOT_UP girl.L#0 walking away from us or kneeling, the sole is seen
 intended S17 FOOT_UP girl.R#0 walking away from us or kneeling, the sole is seen
 intended S19 FOOT_UP girl.L#0 walking away from us or kneeling, the sole is seen
 intended S19 FOOT_UP girl.R#0 walking away from us or kneeling, the sole is seen
+intended S26 ARM_RATIO dad.L#0 bent forearm on the bundle, looked at enlarged
+intended S28 ARM_POP mum.L#0 first frame of the comb stroke, looked at 12 fps
+intended S28 ARM_POP boy.R#0 the boy's quick reach, one arc in 0.4 s, looked at 12 fps
+intended S28 HAND_POP boy.R#0 the boy's quick reach, one arc in 0.4 s, looked at 12 fps
+intended S25 LEG_POP girl.L#0 cut inside the shot: kneeling to being lifted
+intended S25 LEG_POP girl.R#0 cut inside the shot: kneeling to being lifted

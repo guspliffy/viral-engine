@@ -218,7 +218,8 @@ const GIRL = {
     const u = st.u ?? 1, nw = V[st.view ?? "DOOR_A"] === V.DOOR_B, F = lay(st, "DOOR_A", { ...mergePose(crouched(26), {}), neckIn: 0.2, state: nw ? "new" : "home", yaw: 6, expr: "hush", breathAmp: 0.03 }), { x, y } = F.H, k = F.k, m = [x + 0.03 * k * Math.sign(F.H.yaw || 1), y + 0.36 * k + (1 - u) * 0.62 * k], A = F.scr(-1), B = F.scr(1);
     F.to(B, [m[0] + 0.1 * k, m[1] + 0.035 * k], { z: 0.62, aim: [-0.9, -0.42, 0.1], palm: [0, 0, -1], pose: "cover", swing: 30, elbow: [x + 0.62 * k, y + 1.24 * k, 0.95] }).to(A, [m[0] - 0.09 * k, m[1] - 0.01 * k], { z: 0.7, aim: [0.9, -0.44, 0.1], palm: [0, 0, -1], pose: "cover", swing: 30, elbow: [x - 0.64 * k, y + 1.22 * k, 0.95] });
     const r = done(F, { back: ["body", "head", B], front: [], hands: [B, A] }); if (st.knees === false) return r;
-    const kn = kneesUp(F, nw); return { ...r, hands: r.hands + kn, all: r.all + kn };
+    const kn = kneesUp(F, nw), gap = `<path d="${PE.smoothPath([[x - 0.4 * k, y + 0.62 * k], [x + 0.4 * k, y + 0.62 * k], [x + 0.46 * k, y + 1.2 * k], [x - 0.46 * k, y + 1.2 * k]], true, 0.3)}" fill="${nw ? PE.M.blueD : cloths(F.st.dust ?? 0).d}"/>`;      // gap: dress behind the arms, so that no ground shows between arm and body
+    return { ...r, back: gap + r.back, hands: r.hands + kn, all: gap + r.all + kn };
   },
   peek(st) { return done(lay(st, "TEETH", { yaw: 0, expr: "peek", covered: true, pose: { bend: 6 } }), ALL); },
   underTable(st) {
