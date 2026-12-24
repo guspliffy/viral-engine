@@ -37,7 +37,14 @@
   "L709": "I'm... I'm cold, Mama.",
   "L416": "Eleven... Half past... Midnight.",
   "L516": "Eleven... Half past... Midnight.",
-  "L616": "Eleven... Half past... Midnight."
+  "L616": "Eleven... Half past... Midnight.",
+  "L423": "There were... eight of you.",
+  "L523": "There were... eight... of you.",
+  "L623": "There were eight... of you.",
+  "L615": "Then... I'll run.",
+  "L715": "Then I'll... run.",
+  "L806": "How... did I get out?",
+  "L906": "How did I... get out?"
  },
  "lines": [
   [
@@ -609,6 +616,48 @@
    "N",
    "Eleven. Half past. Midnight.",
    "tense, three separate beats"
+  ],
+  [
+   "L423",
+   "M",
+   "There were eight of you.",
+   ""
+  ],
+  [
+   "L523",
+   "M",
+   "There were eight of you.",
+   ""
+  ],
+  [
+   "L623",
+   "M",
+   "There were eight of you.",
+   ""
+  ],
+  [
+   "L615",
+   "B",
+   "Then I'll run.",
+   ""
+  ],
+  [
+   "L715",
+   "B",
+   "Then I'll run.",
+   ""
+  ],
+  [
+   "L806",
+   "C",
+   "How did I get out?",
+   ""
+  ],
+  [
+   "L906",
+   "C",
+   "How did I get out?",
+   ""
   ]
  ]
 }
