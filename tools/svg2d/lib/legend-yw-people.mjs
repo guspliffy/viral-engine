@@ -1,5 +1,34 @@
 // The empty seat (year walk): ELIN and AXEL for the shot writer, the red mitten, the white breath, the close-ups. You name the head's place on the screen (YP.VIEWS) and what they do; body, arms, clothes, breath and blinks follow. K1, 24 Dec 2026.
-// USAGE follows
+// USAGE   import * as PP from "./legend-yw-people.mjs"   (ready recipes to copy, all looked at: RECIPES in legend-yw-people-proof.mjs)
+//   Every frame: YW.resetIds(); PP.resetIds(); YW.mood("church" | ..);  then draw. Pure functions of their options: t in seconds.
+//   const e = PP.person("elin" | "axel", o)  -> { svg } = all of it, or { front, hands } to put a thing between body and hands; at; miss
+//   PP.group([{ who, ...o }, ..])  -> { svg, people: [{ at, miss }] }   people who touch (hugs, BED, DOORWAY): one depth order, z = nearer (+) / farther (-) in hh; same k for all
+// PLACE   x, y = head centre, k = px per head height (YP.VIEWS / YP.seat). ground = screen y of the floor: stand, stoop: the knees give so she stands on it;
+//   walk, run, tiptoe, climb: y is worked out from ground (move x yourself, hh per cycle seen from the side: walk Elin 2.2, Axel 1.9, tiptoe 1.3, run 5). legs: false = bust only
+// TURN    yaw 0 = at us, 90 = to screen right, 180 = back; headYaw (within 78 of yaw), pitch + = down, roll + = to screen right, lean, bow (deg)
+// POSE    pose "stand" | "sit" | "walk" | "run" | "tiptoe" | "stoop" | "climb";  step = cycles (walk, run, tiptoe: 0..1 repeats, run about .6 s a cycle)
+//   climb: step 0 at the bench .. 1 he kneels up on it, use yaw 120..200, seatH = seat height in hh (px / k); then CUT to pose "sit" (swing 0..1 = his legs swing)
+// CLOTHES Elin wear "coat" (default) | "open" (coat unbuttoned) | "home" (no coat, no scarf); mitts "LR" | "L" | "R" | "" ; from shot 22 on: bareR: true (HER right hand
+//   bare and red with cold), wetR, frostR 0..1 the right mitten; scarf: false. Axel: nightshirt; cap: true, boots: true, blanket: true (cape, flies with wind)
+// FACE    expr calm smile laugh worried scared stare asleep holdBreath screamComing bite wideEyes light relief pleading mute sick sleepy cough hungry proud call
+//   or { from, to, u } to blend; look [x, y] -1..1; talk 0..1; blink 0..1 (left out = by itself); tear 0..1, tearFrost 0..1, tearSide "both"
+// LIFE    by itself: breath, weight, blinks (idle 0..1, seed). hold 0..1 = held breath, shake 0..1 = shiver or laughter, shrug, wind [x, y] -1..1 (plaits, scarf, tassel, cape)
+// LIGHT   light 1 | -1 (from the right / left) or { from: [x, y], col, a } ; rim = colour (green light behind), rimLit: true = rim on the lit side
+//   fair 0..1: takes back part of the blue of the dark moods on her skin and scarf, as painted (default 1 at night; 0 = the plain mood colours)
+// HANDS   hands: { L: {..}, R: {..} }, L / R = SCREEN sides. { at: [x, y], pose, aim: [x, y] where the fingers point, z depth in hh (.75 in front of the chest), palm "us" | "away", swing / pole = elbow }
+//   poses relax grip hold fist flat rest reach pull wave mouth. "mouth" without at finds her own mouth, u 0..1 = the way there; both hands = pressed on the lips. No hands = they hang, or do what the pose needs
+//   miss.L / miss.R = px between `at` and the hand: keep it under 12, else the thing is out of reach (bring it nearer, lean, or turn). Thing in a hand: draw it at at.handL / at.handR between front and hands
+//   at: crown chin mouth eyeL eyeR nose ear knot chest, shoulder- elbow- wrist- hand- hip- knee- foot- + L | R, aimL aimR (deg)
+// BREATH  PP.breath({ x, y, dir: 1 | -1 | [x, y], u: PP.breathU(t, seed), k, a, seed }) -> string, from at.mouth. breathU is null between two breaths: draw nothing. The living only
+//   PP.sighCloud({ u, path: [[x, y], ..], k: 90, t, a, squeeze 0..1 (through the keyhole) }) -> string
+// MITTEN  PP.mitten({ x, y, k: 260 px long, state "flat" lies | "hang" on a bar | "wave" held by the cuff (x, y = the hand) | "worn", ang, wet, frost, from: [x, y] where frost starts, t }) -> { svg, at }
+// CLOSE   all -> { svg, at } but keyEye and redThreads (string). ring = [x, y, r] of the set's iron ring, at = degrees on it (112 = low left)
+//   gripRing({ ring, frost, t })   14: her mitten round the ring, sleeve out of the picture        slipOut({ ring, u, frost, t })   22: u 0 in .. 1 the red hand is out, the mitten stays
+//   redThreads({ ring, t, wind })  28: what is left on the iron                                     keyEye({ x, y, k: 1300, look, open, blink, fear, tear, t })   2: her eye behind the hole
+//   mittensOnMouth({ x, y, k })    21: both mittens on her lips, held breath                        sighFace({ x, y, k, u })   20: relief .. the breath is out .. she understands
+//   biteFace({ x, y, k, u, t })    9: u 0 the scream comes .. .6 the mitten is there .. 1 teeth in the wool. The last three take every option of person()
+// PROVEN  yaw all round, k 118..620, all recipes. Weight: Axel 50..90 KB, Elin 90..125 KB, two people 140..240 KB. Small figures are lighter
+//   Do not: hands at z < .3 across her own chest, a headYaw past 78 from the body, climb without ground and seatH
 // ===================================================================
 import * as YW from "./legend-yw-look.mjs";
 import { camera, scene, solved, reach, within, resetIds as figIds } from "./folklore/base/figure.mjs";
@@ -72,7 +101,7 @@ function setUp(who, o, K, id, camY) {
     const Q = mine(S), sd = Q === "L" ? 1 : -1, J = solved(st).J, shd = J["shoulder" + Q]; let H = o.hands?.[S];
     if (H?.pose === "mouth" && !H.at) {   // to her own mouth: one mitten between the teeth, or both pressed on the lips
       const Hd = mv(Ry(hy), [0, 0, 1]), Sx = mv(Ry(hy), [1, 0, 0]), pt = Math.sin((o.pitch ?? 0) * D2R), m = add(add(J.head, mul([0, 1, 0], (-.315 - .3 * pt) * z)), add(mul(Hd, (both ? .5 : .47) * z), mul(Sx, sd * (both ? .1 : .02) * z))), hu = sm(0, 1, H.u ?? 1), m0 = add(J.chest, F([sd * .3 * z, -.55 * z, .5 * z])), aim = unit(L3(F([-sd * .5, .75, .3]), add(add([0, both ? .95 : .62, 0], mul(Sx, -sd * (both ? .5 : .45))), mul(Hd, both ? -.12 : -.42)), hu)), r = within(st, Q, { p: L3(m0, m, hu), aim, palm: mul(Hd, -1), pose: both ? "cover" : "rest", swing: H.swing ?? (both ? 38 : 26), pole: both ? [.75, -1, .3] : [.35, -1, .15], ...(H.over === false ? {} : {}) }); if (H.pole) r.pole = H.pole; reach(st, Q, r.p, r); if (hu > .99) st.wanted = { ...(st.wanted ?? {}), [Q]: m }; over[Q] = true; continue; }
-    if (!H?.at && kit.climb) { const { u, h: sH, z: sz } = kit.climb; if (u < .8) { const w = add(st.pos, F([sd * .34 * z, sH + .06 * z, sz + .32 * z])), r = within(st, Q, { p: w, aim: F([-sd * .15, -.12, 1]), palm: [0, -1, 0], pose: "rest", swing: 30 }); reach(st, Q, r.p, r); continue; } }
+    if (!H?.at && kit.climb) { const { u, h: sH, z: sz } = kit.climb; { const v = sm(.55, .95, u), w = L3(add(st.pos, F([sd * .34 * z, sH + .06 * z, sz + .32 * z])), add(shd, F([sd * .2 * z, -.9 * (p.ua + p.fa), .16 * z])), v), r = within(st, Q, { p: w, aim: unit(L3(F([-sd * .15, -.12, 1]), F([sd * .05, -1, .15]), v)), palm: [0, -1, 0], pose: "rest", swing: 30 }); reach(st, Q, r.p, r); continue; } }
     if (!H?.at) {
       const c = (kit.c ?? 0) * sd; if (kit.run) { const w = add(shd, F([sd * .14 * z, -(.98 - .34 * Math.max(0, -c)) * (p.ua + p.fa) * .72, (-.62 * c + .1) * z])), r = within(st, Q, { p: w, aim: F([-sd * .1, .45 * -c, 1]), palm: F([-sd, 0, 0]), pose: "fist", swing: 18 }); reach(st, Q, r.p, r); }
       else if (pose === "stoop") { const kn = J["knee" + Q], w = add(kn, F([sd * .06 * z, .12 * z, .16 * z])), r = within(st, Q, { p: w, aim: F([-sd * .25, -.75, .5]), palm: F([0, -.4, -1]), pose: "rest", swing: 40 }); reach(st, Q, r.p, r); }
