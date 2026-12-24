@@ -185,7 +185,7 @@ function shot21(t, x) {
   const h = PP.person("hunter", { x: 742, y: 1072, k: 128, t, pose: "sitSleep", hat: false, wet: 0.3, drips: false, expr: "asleep" });
   const A = lin(s, K.heel, K.go2), B = lin(s, K.go2 - 0.06, K.go2 + 0.3), hop = (u) => 46 * Math.sin(Math.PI * u), hl = (u) => clamp(Math.sin(Math.PI * clamp(u * 1.15)) * 1.1), b = ease(A), c = ease(B);
   const step = { L: { dx: -250 * b, dy: 60 * b, up: hop(A), heel: hl(A) }, R: { dx: -420 * c, dy: 60 * c, up: hop(B), heel: Math.max(hl(B), 0.8 * seg(s, K.heel - 0.1, K.go2 - 0.06) * (1 - c)) }, dx: -125 * b - 250 * c, dy: 30 * b + 30 * c - 10 * Math.sin(Math.PI * A) };
-  const f = PP.twoFeet({ t, u: lin(s, -0.3, K.down + 0.12), x: 400, floor: 1560, k: 1, light: -1, tall: 1300, step });
+  const f = PP.twoFeet({ t, u: lin(s, -0.3, K.down + 0.12), x: 372, floor: 1560, k: 1, light: -1, tall: 900, step });
   return push(1.5 + 0.04 * lin(s, 0, 1.9), [420, 1640], R.back + h.svg + R.bed + f.svg + R.front + R.light);
 }
 function shadows21(t, x, q) {
