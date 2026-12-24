@@ -120,11 +120,13 @@ function shaded(g, d, f, sh, w = .055, inner = "", rule = "", ref = "") {   // a
 // the part of the edge whose cloth looks at us cuts the shell; its two ends lie on the outline, from there the cut goes round outside on the side of the face
 function shell(g, pts, loop, c, ctr, inner = "", o = {}) {
   const { k, lw, P3, zOf } = g, H = hull([...pts, ...loop].map(P3)), D = soft(H, k, o.ang), n = loop.length, see = (p) => zOf([p[0] - ctr[0], 0, p[2] - ctr[2]]) + (o.see ?? 0), V = loop.map(see), C0 = P3(ctr), run = [];
-  const all = V.every((v) => v > 0), i0 = V.findIndex((v, i) => v > 0 && V[(i + n - 1) % n] <= 0), cross = (i, j) => { const u = V[i] / (V[i] - V[j]); return P3(L3(loop[i], loop[j], u)); };
+  const all = V.every((v) => v > 0), rear = !loop.some((p, i) => V[i] > .03 && p[2] > -.05), i0 = rear ? -1 : V.findIndex((v, i) => v > 0 && V[(i + n - 1) % n] <= 0), cross = (i, j) => { const u = V[i] / (V[i] - V[j]); return P3(L3(loop[i], loop[j], u)); };
   if (all) run.push(...loop.map(P3)); else if (i0 >= 0) { run.push(cross(i0, (i0 + n - 1) % n)); let j = i0; while (V[j] > 0) { run.push(P3(loop[j])); j = (j + 1) % n; } run.push(cross((j + n - 1) % n, j)); }
   let cut = "", e = ""; if (all) { cut = curve(run); e = line(cut, lw * .85); } else if (run.length > 2) {
     const Q = P3([0, .1, .42]), ang = (p) => Math.atan2(p[1] - Q[1], p[0] - Q[0]), T = Math.PI * 2, wrap = (v) => ((v + Math.PI) % T + T) % T - Math.PI, sum = run.slice(1).reduce((v, p, i) => v + wrap(ang(p) - ang(run[i])), 0), a0 = ang(run.at(-1)), sw = (sum < 0 ? -T : T) - sum, arc = Array.from({ length: 9 }, (_, i) => { const q = a0 + sw * i / 8; return `L${R1(Q[0] + Math.cos(q) * 3 * k)} ${R1(Q[1] + Math.sin(q) * 3 * k)}`; }).join("");
     cut = curve(run, [], false) + arc + "Z"; e = stroke(run, lw * .95, INK, 1, .06, .06); }
+  // turned well away: the opening lies below the hem line and on the face's side of it
+  if (!all && run.length > 2 && zOf([0, 0, 1]) < -.7) { const d = Math.sign(P3([0, .1, .42])[0] - C0[0]) || 1, r = (run[0][0] - run.at(-1)[0]) * d > 0 ? run : run.slice().reverse(), A = r[0], B = r.at(-1), pt = (x, y) => `L${R1(x)} ${R1(y)}`; cut = curve(r, [], false) + pt(B[0], B[1] + 3 * k) + pt(A[0] + d * 3 * k, B[1] + 3 * k) + pt(A[0] + d * 3 * k, A[1]) + "Z"; }
   const id = uid("m"), body = shaded(g, "", c.f, c.s, o.sh ?? .06, inner, "", id + "s"), F = 9 * k, box = `M${R1(C0[0] - F)} ${R1(C0[1] - F)}h${R1(2 * F)}v${R1(2 * F)}h${R1(-2 * F)}Z`;
   return { back: `<defs><path id="${id}s" d="${D}"/></defs><use href="#${id}s" fill="${c.in}" stroke="${INK}" stroke-width="${R1(lw * 2)}" stroke-linejoin="round"/>`, front: cut ? `<clipPath id="${id}"><path d="${box}${cut}" clip-rule="evenodd"/></clipPath><g clip-path="url(#${id})">${body.svg}</g>${e}` : body.svg, H, D, run, cut };
 }
@@ -242,7 +244,8 @@ function head(o, G) {
   const [mx, my] = K("mouth"), nk = K("neck"); Object.assign(at, { chin: skP[10], mouth: Pf([mx, my + X.mo * .1]), neckTop: P(nk, -.02), throat: P([nk[0] + .03, .62], .0) }); at.nose ??= at.mouth;
   at.eyeL = (s > 0 ? eyeAt.eyeN : eyeAt.eyeF) ?? P([0, 0]); at.eyeR = (s > 0 ? eyeAt.eyeF : eyeAt.eyeN) ?? P([0, 0]); at.puff = X.puff + X.jaw * 8;
   logHead({ owner: o.owner ?? who, head: [o.x, o.y], rot: g.roll, headH: k, headW: .95 * k, jaw: at.neckTop, neckTop: at.neckTop, neckBase: P([nk[0], nk[1] + .4], -.05), k: 1, view: a < 60 ? "front" : a < 110 ? "side" : "back", hidden: true });
-  const tr = teeth && !X.bite ? teeth : ""; return { back: plB, front: plF + below + (a > 112 ? f + ears + over + fringe : f + mid + ears + (elin ? over + fringe : capOn ? fringe + over : over + fringe)) + knot + tr, at, teeth: X.bite ? teeth : "" };
+  let nape = ""; if (a > 95 && !scarf) { const w = elin ? .125 : .115, q = (dx, y) => P([nk[0] + dx, y], -.06), Lf = [q(-w * 1.15, .1), q(-w, .3), q(-w * 1.02, .44)], e = .17 * (1 - sm(150, 176, a)), Rt = [q(w * 1.15 + e, .1), q(w + e * .9, .3), q(w + e * .25, .44)]; nape = fillP(curve([...Lf, ...Rt.slice().reverse()], [0, 2, 3, 5]), mix(C.f, C.s, .45)) + stroke(Lf, lw * .9, INK) + stroke(Rt, lw * .9, INK); }   // from behind the neck runs up into the hair
+  const tr = teeth && !X.bite ? teeth : ""; return { back: plB, front: plF + below + (a > 112 ? nape + f + ears + over + fringe : nape + f + mid + ears + (elin ? over + fringe : capOn ? fringe + over : over + fringe)) + knot + tr, at, teeth: X.bite ? teeth : "" };
 }
 // ---------- the eye ----------
 function eye([cx, cy, w, h, pr], side, G, X, q) {

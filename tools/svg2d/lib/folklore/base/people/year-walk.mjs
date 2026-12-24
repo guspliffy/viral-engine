@@ -1,5 +1,5 @@
 // Movement base: ELIN (11, grey wool coat over a dark blue skirt, brown boots, red mittens; at home blouse and blue bodice) and AXEL (6, white nightshirt, barefoot or in boots) of The empty seat. K1, 24 Dec 2026.
-//   makeElin({ id, size, wear: "coat" | "open" (coat unbuttoned, at home) | "home" (no coat) })      makeAxel({ id, size, boots })
+//   makeElin({ id, size, wear: "coat" | "open" (coat unbuttoned, at home) | "home" (no coat) })      makeAxel({ id, size, boots, hitch 0..1 = the shirt pulled up, climbing })
 //   Colours come from YW.M at the moment of the call: YW.mood(..) first, then a new person in every frame (cheap; legend-yw-people.mjs does it).
 //   st.face goes to the head as it is (cast/yw-kids.mjs); st.headArt(a) draws another head.      st.noLegs = no legs and no skirt.
 //   st.mitts = { L, R }: her own hands: null = bare | { wet 0..1, frost 0..1 } = the red mitten.      dressHands(st) AFTER the last reach() puts mitten or bare skin on both hands
@@ -66,12 +66,13 @@ export function makeElin(o = {}) {
 export function makeAxel(o = {}) {
   const { M } = YW, z = o.size ?? 1, prop = grow(AXEL_PROP, z), w = 0.93 * z, cl = colour(M.night, M.nightS, M.nightL), li = mixc(M.nightS, INK, 0.35), SK = { f: M.skin, s: M.skinS, l: M.skinL };
   const P = lean(person({
-    id: o.id ?? "axel", kind: "child", prop, handLen: 0.42 * z, headSize: z, skin: SK, hangOut: 0.26 * z, neckR: 0.112 * z, rings: ringsFor(prop, SHAPES.dress, { w, n: 15 }), waist: prop.hip + 0.46 * w, skirtLen: 1.42 * z, onePiece: true, faces: faces(),
+    id: o.id ?? "axel", kind: "child", prop, handLen: 0.42 * z, headSize: z, skin: SK, hangOut: 0.26 * z, neckR: 0.112 * z, rings: ringsFor(prop, SHAPES.dress, { w, n: 15 }), waist: prop.hip + 0.46 * w, skirtLen: 1.42 * z * (1 - 0.42 * clamp(o.hitch ?? 0)), onePiece: true, faces: faces(),
     top: { c: cl, marks: (q) => shade(q.S, q.n, M.nightS, 0.45) + vline(q.S, 0, q.n * 0.3, q.n, li, q.w * 0.6) + buttons(q, q.S, 6, [0.42, 0.6, 0.78].map((v) => v * q.n), M.blanket, 0.03 * z) + [-19, 24, -52, 58].map((f) => vline(q.S, (v) => f * (1 + 0.3 * v), q.n * 0.2, q.n * 0.72, li, q.w * 0.45, { a: 0.5, b: 0.5 })).join("") + [-30, 36].map((f) => vline(q.S, f, q.n * 0.35, q.n * 0.8, cl.l, q.w * 1.3, { a: 0.5, b: 0.5 })).join("") },
     skirt: { rings: skirtOf([[0, 0.42 * w, 0.34 * w], [0.2, 0.47 * w, 0.41 * w], [0.45, 0.53 * w, 0.47 * w], [0.72, 0.6 * w, 0.54 * w], [1, 0.68 * w, 0.62 * w]]), c: cl, marks: (q) => shadeLow(q.Q, q.m, M.nightS, 0.35) + folds(q.Q, q.m, M.nightS, [-150, 150, 74, -76, 34, -38], 0.6, 0.2) + folds(q.Q, q.m, cl.l, [14, -58, 58], 0.8, 0.3) + [-20, 22, 52, -56, 130, -130].map((f) => vline(q.Q, (v) => f * (1 + 0.1 * v), q.m * 0.5, q.m, li, q.w * 0.5, { a: 0.7, b: 0 })).join("") + hline(q.Q, q.m * 0.93, li, q.w * 0.45) },
     seamArt: (q, X) => shadeLow(X, X.n, M.nightS, 0.45),
     collar: (q) => ({ front: cape(q, colour(mixc(M.night, M.white, 0.5), M.nightS), { low: (a) => prop.shoulder + 0.07 * z - 0.07 * z * Math.cos(a / 57.3 * 2), out: 0.035 * z, top: 0.12 * z, gap: 6 }) }),
     arm: { widths: [0.165 * z, 0.17 * z, 0.165 * z, 0.15 * z], cloth: () => cl, cuff: 0.07 * z, ...sleeve(colour(cl.f, cl.d, cl.l)) },
+    ...(o.boots ? { leg: { top: { h: prop.hip, w: 0.32 * z, d: 0.25 * z }, r: [0.16, 0.105, 0.092].map((v) => v * z), hem: 1 }, legC: { f: SK.f, d: SK.s }, bareLegs: true, sock: true } : {}),
     foot: o.boots ? { w: 0.14 * z, h: 0.19 * z, ankle: 0.125 * z, shaft: 0.13 * z, up: 0.55, sole: mixc(M.bootS, INK, 0.45), col: () => ({ f: M.boot, d: M.bootS }) } : { w: 0.115 * z, h: 0.155 * z, ankle: 0.09 * z, shaft: 0.095 * z, up: 1, toes: true, col: () => ({ f: SK.f, d: SK.s }) }, head: headOf(axelHead, "axel"),
   })); P.skin = handSkin; return P;
 }
