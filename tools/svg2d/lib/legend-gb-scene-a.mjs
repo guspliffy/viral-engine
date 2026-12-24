@@ -121,17 +121,19 @@ function s6(t, x) {
   const h = (n) => hit(6, x, n), T = x.t0 + t, B = x.framing === "B", K = V.INSIDE.people, F = [h("finger1"), h("finger2"), h("finger3")], n = B ? [1, 2, 3].reduce((q, i) => q + clamp((t - h("nail" + i)) / 0.07), 0) : 0;
   const open = B ? 0 : keys(t, [[0, 1], [h("lid"), 1], [h("stop"), 0.42, (a, b, q) => clamp((q - a) / (b - a)) ** 1.25], [h("finger3") + 0.16, 0.42], [h("shut"), 0, (a, b, q) => clamp((q - a) / (b - a)) ** 1.6]]) + (t < h("finger3") ? jolt(t, h("stop"), 0.02, 5, 9) : 0);
   const kick = B ? [1, 2, 3].reduce((q, i) => q + jolt(t, h("nail" + i), 9, 9, 16), 0) : jolt(t, h("shut"), 8, 9, 16), R = RO.room("INSIDE", { t: T, open: clamp(open), nails: n, sky: "ceiling", thread: 1 }), lt = { from: [540, 1800], col: E.candlePool, a: 0.45 }, ex = 112 + 900 * open;
-  let ppl = "", hands = "";
+  let ppl = "", hands = "", hub = null;
   if (!B && open > 0.02) {
-    const gone = sm(h("finger3") + 0.1, h("finger3") + 0.3, t), lu = keys(t, [[0, 0], [h("stop") + 0.02, 0], [F[0], 0.3], [F[1], 0.6], [F[2], 0.9], [F[2] + 0.2, 1]], (a, b, q) => clamp((q - a) / (b - a)));
+    // her three fingers come over the lid's edge and stop it; his hand beside them lifts them off, one, two, three
+    const wrapT = [0, 1, 2].map((i) => sm(h("stop") - 0.17 + 0.03 * i, h("stop") - 0.02 + 0.03 * i, t)), lift = F.map((f) => sm(f - 0.15, f + 0.06, t)), yF = 1212, hers = PP.edgeFingers({ x: ex, y: yF, k: 0.7, turn: [0, 1, 2].map((i) => (t < h("stop") + 0.08 ? 1 - wrapT[i] : lift[i])), tuck: 1 - sm(h("stop") - 0.36, h("stop") - 0.14, t) + sm(h("finger3") + 0.1, h("finger3") + 0.28, t) });
+    const spot = (i) => [ex - 4, yF + (i - 1) * 62 - 4], ways = [0, 1, 2].reduce((L, i) => [...L, [F[i] - 0.15, spot(i)], [F[i] + 0.06, add(spot(i), [-46, -26])]], [[h("stop"), [212, 1560]]]), hp = keys(t, [...ways, [F[2] + 0.34, [212, 1560]]]), grab = sm(h("stop"), F[0] - 0.15, t) * (1 - sm(F[2] + 0.06, F[2] + 0.3, t));
     if (open > 0.05) ppl = PP.person("sheriff", { ...at(K.sheriff), x: 552, y: 760, k: 235, t: T, legs: false, light: lt, yaw: 4, pitch: 4, expr: "tired", look: [0.3, 0.8], hat: true, hands: { L: { at: [512, 1226], z: 0.8, pose: "grip", aim: [0.3, -0.9, 0.2], held: (q) => GT.hammer({ x: q.x, y: q.y, k: 1.05, ang: 14 }).svg }, R: false } }).svg
       + PP.person("mother", { ...at(K.mother), x: 798, y: 900, k: 262, t: T, legs: false, light: lt, yaw: -14, pitch: 16, expr: { from: "seeing", to: "scared", u: sm(0.1, 0.4, t) }, look: [-0.4, 0.8], hands: { L: false, R: false } }).svg
-      + PP.person("husband", { ...at(K.husband), x: 312, y: 868, k: 290, t: T, legs: false, light: lt, yaw: 16, headYaw: lerp(10, 34, sm(h("stop"), h("stop") + 0.2, t)), pitch: 14, look: [lerp(0.2, 0.8, sm(h("stop"), h("stop") + 0.15, t)), 0.7], expr: { from: "calm", to: "hard", u: sm(h("stop"), h("stop") + 0.2, t) }, hands: { L: false, R: false } }).svg;
-    if (t > h("lid") + 0.2) { const inn = 1 - sm(h("lid") + 0.2, h("stop") - 0.12, t), L = PP.liftOff({ u: t < h("stop") ? 0 : lu, hisIn: sm(h("stop"), F[0] - 0.04, t) - 1.6 * sm(h("finger3") + 0.04, h("finger3") + 0.3, t), t: T, x: Math.max(ex - 20, 112 + 900 * 0.42 - 20) + 420 * inn + 300 * gone, y: 1240 }); hands = L.front; }
+      + (hub = PP.person("husband", { ...at(K.husband), x: 312, y: 868, k: 290, t: T, legs: false, light: lt, yaw: 16, headYaw: lerp(10, 34, sm(h("stop"), h("stop") + 0.2, t)), pitch: 14, look: [lerp(0.2, 0.8, sm(h("stop"), h("stop") + 0.15, t)), 0.7], expr: { from: "calm", to: "hard", u: sm(h("stop"), h("stop") + 0.2, t) }, hands: { L: { at: hp, z: lerp(0.5, 0.95, grab), pose: "hold", aim: [0.95, lerp(0.5, -0.12, grab), 0.15], pole: [-0.8, 0.9, 0] }, R: false } })).front;
+    ppl += hers.back; hands = hers.front + (hub?.hands ?? "");
   }
   const bw = { x: 540, y: 1640, k: 640, tight: 1, wrap: false, col: "yellow" }, bow = SC.bow(bw), id = GB.uid("sl"), dk = B ? 0.5 + 0.09 * n : 0.6 * (1 - sm(0, 0.75, open)), edge = B ? 0 : lerp(150, 1010, clamp(open * 1.12)), lit = !B && dk > 0.04 ? SC.bow(bw) : null;
   const bows = `<g>${bow.back}${bow.front}</g>` + shade(1340, 1560, dk) + (lit ? `<clipPath id="${id}"><path d="M150 1300L${edge.toFixed(1)} 1300L${(edge * 1.04 - 10).toFixed(1)} 2060L${120} 2060Z"/></clipPath><g clip-path="url(#${id})">${lit.back}${lit.front}</g>` : "");
-  return cam(1.02 + 0.03 * sm(0, x.d, t), [540, 1000], R.back + ppl + hands + R.mid + R.front + bows + (B ? GT.fill(GT.quad(-140, -140, 1220, 2060), E.candlePool, 0.022) : "") + R.light, 0, kick);
+  return cam(1.02 + 0.03 * sm(0, x.d, t), [540, 1000], R.back + ppl + R.mid + R.front + hands + bows + (B ? GT.fill(GT.quad(-140, -140, 1220, 2060), E.candlePool, 0.022) : "") + R.light, 0, kick);
 }
 
 // ---------------------------------------------------------------- 7: THE HILL. He walks past the mother like a man who has somewhere nice to go
