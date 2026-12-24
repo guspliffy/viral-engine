@@ -33,6 +33,8 @@ Ten points (`fix/FRAME-CHECK.md`), all done: last picture (mouth stays open with
 | Part | Target | Actual |
 |---|---|---|
 | Story + look (own thread) | - | $7.83 |
-| Build thread | $56 | $19.91 at the last reading (before the fix pass); the counter only moves on when the thread rests, final number follows |
+| Build thread | $56 | $56.37 |
+
+Together $64.20, about 4.6 % of the weekly limit: slightly over the target of 4 %. Most of it: four design runs, two scene writers, one mix run and two fix runs on Opus. Not measured per phase.
 
 Time: 15:39 to about 20:00 Berlin, with one usage limit pause of about 2 h 10 min. One farm render + one part drawn again.
