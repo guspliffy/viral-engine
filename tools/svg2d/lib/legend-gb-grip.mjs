@@ -3,10 +3,10 @@
 //   import * as GR from "./legend-gb-grip.mjs";       GB.resetIds() + GB.mood() first, once per frame
 //   const g = GR.grip({ x, y, k (the HEAD: centre px, px per head height, e.g. ...GP.HEAD), who: "husband" | "shirt" (his shirt sleeves) | "mother" (green) | "night" (mother in the nightgown) | "prisoner", from: "above" | "below",
 //        hold: 1 | [L, R]  (1 = touches the head, 0 = let go: open, a hand's width away, still near), shake 0..1 + t (s): the hands tremble, slip: [f0, f1, f2] or { L: [...], R: [...] } 0..1 per finger (f0 = the one next to the thumb; it lifts off and slides),
-//        tilt (deg, the hands turn with the head: same sign as Clara's tilt, + = crown to SCREEN LEFT), go: { L: { at: [x, y], u 0..1, ang, pose }, R: ... } (u 1 = that hand is somewhere else: the guest's hand, the bow), roots: { L: [x, y], R: [x, y] } (his shoulders, px), lights, only: "L" | "R" })
+//        tilt (deg, the hands turn with the head: same sign as Clara's tilt, + = crown to SCREEN LEFT), go: { L: { at: [x, y], u 0..1, ang, pose }, R: ... } (u 1 = that hand is somewhere else: the guest's hand, the bow), roots: { L: [x, y], R: [x, y] } (his shoulders, px), elbows: { L, R } and go.L.elbow (px, when you want to place them yourself), rootW .24 (half width at the shoulder), lights, only: "L" | "R" })
 //     -> { back, front, svg, at: { L, R (the palms), wristL, wristR } }    ORDER: g.back, the head (and its hair), g.front.   back is always "": hands and whole sleeves lie in front, also over the coffin rim ("above": ALWAYS give roots, or the sleeves start in the air).
 //   GR.slips(u 0..1, { hands: "R" | "L" | "RL", n 3 }) -> slip for grip(): one finger lets go, then the next (33: u = (t - t0) / 1.6; "RL" = the right hand first, the left one follows)
-//   GR.guestHand({ at: [x, y] = GP guestHand (his palm), k (px per head, 205), u 0..1 comes in from the left frame edge, ang 0, pose "flat" | "open", lights }) -> { svg, at: { palm, tip, wrist } }      shot 1: the husband's hand goes to at.palm (grip go.L)
+//   GR.guestHand({ at: [x, y] = GP guestHand (his palm), k (px per head, 205), u 0..1 comes in from the left frame edge, ang 0, pose "flat" | "open", skin: { b, s, l }, cuff: colour, lights }) -> { svg, at: { palm, tip, wrist } }      shot 1: the husband's hand goes to at.palm (grip go.L)
 //     Shot 1: from "above", hold [1, 0] ... Shot 33: from "below", shake 1, slip rises finger by finger, then hold -> 0. Both at GP.HEAD: same places, same size, same shape.
 //   GR.hand({ at: [x, y] (WRIST), ang (deg the fingers point: 0 right, 90 down, -90 up), k (px wrist to tip), pose, flip (-1 | 1: which side the thumb is; ang -90 + flip 1 = thumb at SCREEN RIGHT), slip, col: GR.skinOf("dead"), fore: [x, y] (the bare forearm comes from here: ONE silhouette with the hand), foreW, lights, owner, headH })
 //     -> { svg, at: { tip, palm, thumb } }   pose = "flat" | "hold" (round a head) | "open" | "hang" | "fist" | "two" (two fingers out) | "pinch" | [poseA, poseB, 0..1] (between two: always blend, never switch)
@@ -89,7 +89,7 @@ export const slips = (u, { hands = "RL", n = 3 } = {}) => { const o = { L: [0, 0
 // a guest at the coffin: only a dark sleeve and a simple hand
 export function guestHand(o = {}) {
   const k = o.k ?? 205, [px, py] = o.at ?? [70, 860], u = sm(0, 1, o.u ?? 1), ang = o.ang ?? 0, kh = k * .68, x = px - (1 - u) * (px + kh * 1.2), a = ang * D2R, w = [x - Math.cos(a) * kh * .3, py - Math.sin(a) * kh * .3], root = [w[0] - k * 1.9, w[1] + k * .42], el = [w[0] - k * .95, w[1] + k * .3], C = { b: M.coat, s: M.coatS, l: M.coatL, d: M.ink }, sk = skinOf("husband"), lw = LW(k);
-  const H = hand({ at: w, ang, k: kh, pose: o.pose ?? "flat", flip: o.flip ?? -1, col: { ...sk, b: mix(sk.b, sk.s, .55), s: mix(sk.s, M.coat, .3) }, fore: lp(el, w, .6), foreW: k * .1, lw: lw * 1.05, lights: o.lights, owner: "guest.R", headH: k, log: { touch: undefined } }), A = arm({ root, elbow: el, wrist: w, w: [k * .22, k * .19, k * .15], end: .84, sleeve: C, lw, seed: 6, shade: 1, lights: o.lights, owner: "guest.R", headH: k, log: { edge: true } });
+  const H = hand({ at: w, ang, k: kh, pose: o.pose ?? "flat", flip: o.flip ?? -1, col: { ...sk, b: mix(sk.b, sk.s, .55), s: mix(sk.s, M.coat, .3), ...(o.skin ?? {}) }, fore: lp(el, w, .6), foreW: k * .1, lw: lw * 1.05, lights: o.lights, owner: "guest.R", headH: k, log: { touch: undefined } }), A = arm({ root, elbow: el, wrist: w, w: [k * .22, k * .19, k * .15], end: .84, sleeve: C, cuff: o.cuff, lw, seed: 6, shade: 1, lights: o.lights, owner: "guest.R", headH: k, log: { edge: true } });
   return { svg: H.svg + A, at: { palm: H.at.palm, tip: H.at.tip, wrist: w } };
 }
 
@@ -102,10 +102,10 @@ export function grip(o = {}) {
     const rot = (p) => [x + (p[0] * Math.cos(ta) - p[1] * Math.sin(ta)) * k + sx, y + (p[0] * Math.sin(ta) + p[1] * Math.cos(ta)) * k + sy];
     let w = rot([sd * (.63 + .2 * off), .06 + up * (.36 + .04 * off)]), an = (up > 0 ? -90 : 90) + sd * up * -1 * (15 - 10 * off) + ta / D2R, pose = ["open", "hold", h]; const G = o.go?.[S], gu = G ? sm(0, 1, G.u ?? 1) : 0;
     if (G) { w = lp(w, G.at, gu); an = lerp(an, G.ang ?? an, gu); pose = [pose, G.pose ?? "flat", gu]; }
-    const root = o.roots?.[S] ?? (up > 0 ? [x + sd * k * 1.12, y + k * 3.1] : [x + (sd < 0 ? -1.08 : -.12) * k, y - k * (sd < 0 ? .95 : 1.02)]), far = Math.hypot(w[0] - root[0], w[1] - root[1]), l2 = up > 0 ? k * 1.36 : k * .6, el = elbowOf(root, w, l2, l2, up > 0 ? sd : (sd < 0 ? 1 : -1)); void far;
+    const root = o.roots?.[S] ?? (up > 0 ? [x + sd * k * 1.12, y + k * 3.1] : [x + (sd < 0 ? -1.08 : -.12) * k, y - k * (sd < 0 ? .95 : 1.02)]), far = Math.hypot(w[0] - root[0], w[1] - root[1]), l2 = up > 0 ? k * 1.36 : k * .6, e0 = o.elbows?.[S] ?? elbowOf(root, w, l2, l2, up > 0 ? sd : (sd < 0 ? 1 : -1)), el = G?.elbow ? lp(e0, G.elbow, gu) : e0; void far;
     const owner = `${o.owner ?? who}.${S}`, kh = k * .68, cufP = lp(el, w, .8);
     const H = hand({ at: w, ang: an, k: kh, pose, flip: (up > 0 ? -sd : sd), slip: sl, col: sk, fore: lp(el, w, .62), foreW: k * .1, lw: lw * 1.05, lights: o.lights, owner, headH: k, log: { touch: { id: o.touch ?? "clara", at: [x, y] } } });
-    const A = arm({ root, elbow: el, wrist: w, w: [k * .24, k * .2, k * .145], end: .8, sleeve: C, cuff: C.cuff, open: !!o.roots, lw, seed: 3 + i, shade: sd * up, lights: o.lights, owner, headH: k, log: { edge: !o.roots } });
+    const A = arm({ root, elbow: el, wrist: w, w: [k * (o.rootW ?? .24), k * .2, k * .145], end: .8, sleeve: C, cuff: C.cuff, open: !!o.roots, lw, seed: 3 + i, shade: sd * up, lights: o.lights, owner, headH: k, log: { edge: !o.roots } });
     void cufP; at[S] = H.at.palm; at["wrist" + S] = w; at["tip" + S] = H.at.tip;
     if (up > 0) out.front += H.svg + A; else out.front += H.svg + A;
   }
