@@ -125,7 +125,7 @@ PIC["19B"] = ({ t, q, wall, rise, hit, brace, burst, u, from, to, grab }) => {
 };
 // the lids of the wall, held up high and slammed down one after another from the middle outward; w 0..1 (1 = the wall of D.lidWall, u 1)
 const ORD = [5, 6, 4, 7, 3, 8, 2, 9, 1, 10, 0, 11], jt = (s, a) => (hash(s) * 2 - 1) * a;
-const slamAt = (j) => (ORD.indexOf(j) === 0 ? -1 : 0.1 + 0.8 * (ORD.indexOf(j) - 1) / 8);
+const slamAt = (j) => (ORD.indexOf(j) === 0 ? -1 : Math.min(0.9, 0.08 + 0.82 * (ORD.indexOf(j) - 1) / 5.5));
 function lidsFall(cam, w) {
   const Q = []; for (let j = 0; j < 12; j++) { const x = 0.6 + (j - 5) * 0.6, z = 19.25 + (j % 2) * 0.05, q = DP.at(cam, x, 0, z); if (q.x < -0.6 * q.m || q.x > 1080 + 0.6 * q.m) continue; const d = clamp((w - slamAt(j)) / 0.09), up = clamp((w + 0.25 - slamAt(j) * 0.8) / 0.2), wy = d >= 1 ? 0 : (0.75 + 0.35 * sm(up)) * (1 - d * d), land = (w - slamAt(j) - 0.09) / 0.22, k = d >= 1 && land < 1 ? Math.sin(land * 9) * (1 - land) * 1.6 : 0, l = D.lid({ cam, i: j + 1, wx: x, wz: z, wy, heading: 180, tilt: -k, roll: jt(j * 3.3, 1.1) + k, h: DP.WHO.lid.h * (0.95 + 0.07 * hash(j * 4.4)), snow: 0.35 }); Q.push([j % 2, l.all + (d >= 1 ? D.puff(l.at.foot[0], l.at.foot[1], q.m, land, j + 3, 1.5) : "")]); }
   return { all: Q.sort((a, b) => b[0] - a[0]).map((q) => q[1]).join("") };
