@@ -7,7 +7,18 @@
 //          shaftTo: [x, y] (the soft shaft bends so that its opening goes there, at most 0.42 k), anchor: "sole" | "top" (x, y = the middle of the OPENING: put it on the end of an arm) })
 //        -> { svg, front, at: { top, topL, topR, toe, heel, sole, knot } }      ARM OR LEG IN IT: b.svg + arm + b.front  (read b.svg first; front = the near wall of the shaft again; the arm must be thinner than topL..topR).
 //        A real small solid: any mix of yaw / pitch / roll is clean, a turn never pops. Laces hang with the world, not with the boot. His good boots = laces: "black", old: 0.2.
-// @@MORE@@
+//   gapLight({ q: [TL, TR] of the slot + floorY, or 4 corners [TL, TR, BR, BL]; dir: [dx, dy] px (how far and where the light runs over the boards; default [0, depth]), depth = 420, spread = 0.35 (it widens), a 0..1, low: true (our cheek is on the floor),
+//        boots: null (EMPTY: same picture, nobody) | { a 0..1, at: [[x, y], [x, y]] (soles), k, yaw: [-8, 10], step 0..1 (the second one, mover: 1, comes nearer), come 0..1 (both walk up out of the light in four slow steps), look, snow, laces, swing, legs: true (dark trouser legs above) }, t })
+//        -> { svg, light (lies on the floor: before the furniture), slot, front (dust + boots), at: { boots: [at, at], mid } }     svg = light + slot + front. Draw it AFTER floor and door leaf. ROOM: dir [-430, 520], spread 0.45.
+//   candle({ x, y (foot), k = 200 (px of a FULL candle), h 0..1 (wax left), nail: 0 firm .. 1 about to fall | "gone", nailY = 0.52 (its height, of k; the wax top is 0.16 + 0.84 h), flame 0..1, t, lean, halo = 0 (3 = its own glow), fall: null | u })
+//        fall 0..1 = the nail drops (0.9 s feels right; continues nail: 1; hits the dish at u 0.46, 0.70, 0.84 = the ding).  at: flame wick nail (its head) hole foot top dish.   k > 450 = macro marks: wax beads, a running drop, rust. NAIL: k 1100, h 0.52, nailY 0.44.
+//   nailFall({ x, y, k, u, nailY }) the falling nail alone, at.hits      nail({ x, y (middle), k, ang }) loose in a hand: k as the candle's
+//   bigKey({ x, y, k = 200 (its length), ang = 90 (where the bit points; 90 hangs), turn (deg about its own axis), anchor: "bow" | "grip" | "mid" | "tip" })  at: bow grip mid tip
+//   hook({ x, y, k = 200 }) at.hang      hanging key = hook + bigKey({ x, y: at.hang }) + hook({ ..., front: true })
+//   lockPlate({ x, y, k = 300 (box 1.05 k wide, 0.7 k high; LOCK view: k 700-900), key 0..1 (pushed in), turn 0..1 (a quarter turn), bolt 0..1 (1 = locked), keep: true (the catch on the post) })  -> { svg, plate, key, at: { hole, bow, grip (a hand or a toe goes here), boltTip, box } }
+//   bowl({ x, y (middle of the rim), r = 100, fill 0..1 (1 = to the very rim; it never trembles), spoon: true (clean, beside it) | "in" })  at: rim rimL rimR soup front foot spoon     spoon({ x, y, len, ang, soup })
+//   oldBoots({ x, y, k = 120, look, snow, turn })  the empty pair     wetPrints({ x, y, k, a, look, yaw: [-22, 26] })  the same feet, wet: same x, y, k = same spot     contact({ x, y, w, h, a })
+//   Pens as in legend-vd-kit.mjs (use the kit's in sets).
 import * as VD from "./legend-vd-look.mjs";
 import { flame as fireFlame } from "./folklore/elements/fire.mjs";
 const { M, E, INK, mix, hash, lerp, clamp } = VD;

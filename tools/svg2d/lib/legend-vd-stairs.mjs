@@ -1,5 +1,17 @@
 // He is already home (vardøger): THE STAIRS behind the kitchen door, and THE HOUSE CUT OPEN. R2 (Opus 5.6), 24 Dec 2026. Wood = legend-vd-kit.mjs, things = legend-vd-props.mjs, framings = legend-vd-plan.mjs.
-// @@USAGE@@
+// ============================== USAGE ==============================
+//   import * as VT from "./legend-vd-stairs.mjs";     VD.resetIds(); VD.mood("stairs") first (mood "door" for a softer blue). Everything reaches 120 px past the frame. Pure functions of t.
+//   stairs("STAIRS" | "LANDING", { t, lantern = 1 (0..1 how bright), snow = 0.8, door = 1 (STAIRS: the street door below, 0 shut .. 1 open), skip (faceBoxes: no flakes there), gloom = 1,
+//        boots: { left, right } (STAIRS: the red-laced boots climb; number = step from the top 0..10, 3.4 = in the air between 3 and 4; null = not there), prints 0..1 (LANDING: two wet prints), oldBoots: true (LANDING: the empty pair on the same spot), warm 0..1 (LANDING: kitchen light round the door) })
+//     -> { back, front, light, at }     order: back, people, front, light, then VD.grade() + vignette() + grain().
+//        at STAIRS: step(i, u -1..1) -> [x, y] on step i, stepK(i) px per metre there, lantern (its flame), door (4 corners), bottom        at LANDING: door [[x0, y0], [x1, y1]], latch, gap [y0, y1], lantern, prints
+//   cutOpen({ t, lantern, snow, candle 0..1, nail: "gone" | 0..1, wax 0..1, skip })     SHOT 23 = VP.VIEWS.CUTOPEN -> { back, front, light, at: { plank [x0, x1], gap [y0, y1], candle, lantern }, moods }
+//        It mixes two moods in one frame and gives yours back. PEOPLE: VD.mood("candle") before the man INSIDE is drawn, VD.mood("stairs") before Dad OUTSIDE, then your own mood again before grade().
+//        front = the saw cut: plank (x 515-565), floor, roof. It lies over the men: let the back and the forehead go 3-6 px INTO the plank, feet at y 1545-1562 (floor 1560), nobody has to be cut exactly.
+//   snowAir({ t, a = 1, box: [x0, y0, x1, y1], wind = 0.55 (-1..1), seed, near: true (big round flakes close to us), dens, lamps: [{ x, y, r, col }], skip, layer: "back" | "front" })     driving snow for open door, window, stairs -> svg
+//   lantern({ x, y (its nail), k = 300 (px nail to foot), t, lit 0..1, swing (deg), nail: true }) -> { svg, at: { flame, foot, nail }, k (its light now) }
+//   tread({ q: [back left, back right, front right, front left], th: [dx, dy] px (thickness below the nosing; [0, 0] = only the top face), hollow 0..1 (worn in the middle), wear = 0.5 (where the hollow is), snow 0..1, seed, w = ink px, c, d, l (tone, dark, light), dim })
+//        -> svg. THE one step of this film: the thing's spine is built of the same (c: M.tar, d: M.tarD, l: M.tarL).
 import * as VD from "./legend-vd-look.mjs";
 import * as VP from "./legend-vd-plan.mjs";
 import * as VR from "./legend-vd-props.mjs";
@@ -141,7 +153,7 @@ export function cutOpen(o = {}) {
   const Cd = VR.candle({ x: C0[0], y: C0[1] + 4, k: Ck, h: o.wax ?? 0.35, nail: o.nail ?? "gone", flame: cl, t }), Bo = VR.bowl({ x: 28, y: ty - 34, r: 52, fill: 1, spoon: false }); K += Bo.svg + Cd.svg; at.candle = Cd.at.flame;
   b += clip(P(LW), K);
   // the jamb behind the plank: one half gold, one half blue
-  const jamb = (x0, x1) => boards([[x0, dy], [x1, dy], [x1, fy], [x0, fy]], { n: 1, seed: x0, c: M.frame, d: M.beamD, l: M.beamL, w: 5, gr: 10 }); b += jamb(wl - 4, VX); VD.mood("stairs"); b += jamb(VX, wr + 4) + line(seg([wr + 4, dy], [wr + 4, fy]), E.snowRim, 4, 0.7);
+  const jamb = (x0, x1) => boards([[x0, dy], [x1, dy], [x1, fy], [x0, fy]], { n: 1, seed: x0, c: M.frame, d: M.beamD, l: M.beamL, w: 5, gr: 10 }); b += jamb(wl - 4, VX); VD.mood("stairs"); b += jamb(VX, wr + 4) + line(seg([wr + 4, dy], [wr + 4, fy]), E.snowRim, 4, 0.7) + fill(quad(wl - 6, gy - 4, wr + 6, fy), mix(E.snowLightL, E.flameL, 0.25), 0.8);
   // ---------------- the saw cut itself (in front of the men)
   VD.mood("candle"); const pale = saw(0), under = fill(quad(-160, fy, S0, 2080), mix(M.dark, INK, 0.3)), blueR = (d, a = 0.75) => fill(d, "#8ea6ea", a, "multiply");
   // under the floors: store room, wall of stone, the dark place below the stairs
