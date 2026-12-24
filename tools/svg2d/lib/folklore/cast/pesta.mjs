@@ -2,7 +2,7 @@
 // ============================== USAGE ==============================
 //   import * as HER from "./pesta.mjs";      every frame: PE.resetIds(); PE.mood(...) FIRST. Screen px; k = px per hh of HER head. (also gives herHead, roll, breath, nod, dustIn, pourOut of pesta-face.mjs and book, bookShut)
 //   HER.herHand(o) -> { svg (= back + front), back (what lies BEHIND a held pole), front (what lies over it), at: { wrist, tip (longest finger), tips: [thumb, 1, 2, 3], grip (where a held thing sits), dir } }
-//      o = { x, y (WRIST) | at: [x, y] (instead: at.grip lands there, for grip / pinch; at.tip for point), ang (deg: where the hand reaches; 0 = screen right, 90 = down, 180 = left), k, side 1 | -1 (1 = thumb on the screen-UP side when ang = 0), pose, to, u (blend pose -> to), close 0..1 (poses open, feel, hook: the fingers close; on nothing: shot 10, 16, 33), spread 1, t (tiny life), owner ("her.L"), light: { cold: [dx, dy], warm: [dx, dy] } (where they come from), dark 0..1 }
+//      o = { x, y (WRIST) | at: [x, y] (instead: at.grip lands there, for grip / pinch; at.tip for point), ang (deg: where the hand reaches; 0 = screen right, 90 = down, 180 = left), k, side 1 | -1 (1 = thumb on the screen-UP side when ang = 0), pose, to, u (blend pose -> to), close 0..1 (poses open, feel, hook: the fingers close; on nothing: shot 10, 16, 33), spread 1, t (tiny life), owner ("her.L"), light: { cold: [dx, dy], warm: [dx, dy] } (where they come from), dark 0..1, split: true (a book or a cloth between: back = palm + fingers, front = the thumb) }
 //      poses: open (long, spread, slightly bent), flat (lies on something, seen from above), point (one long finger), pinch, feel (hanging, searching), hook (over an edge), hold (under a book, thumb on top), grip (a fist round a pole: give pole: deg = direction of the pole; the arm may come from any side: ang)
 //   HER.herArm(from, to, o) -> { svg, dir (deg at the wrist: give it to the hand), elbow, end }     bone-thin, straight like a stick, elbow barely bent. o = { k, bend .05 (elbow out, share of the length, sign = side), elbow .46 (where along the arm it sits), w 1, sleeve .3 (share of the arm in the shawl's rag; 0 = none), rag: [dx, dy] (wind in hh), owner "her.L", light, dark, seed }
 //   HER.armHand(from, to, o) -> { back, front, svg, at }     arm + hand in one (to = WRIST, or o.at): o = both option lists; hand options win; o.wristBend deg
@@ -11,12 +11,12 @@
 //   HER.her(pose, st, head) -> { back, front, hands, dust, at, svg = back + front + hands + dust }     draw: set back, back, front, table / book stand, hands, dust. head = extra herHead numbers (eyeL, eyeR, talk, spots, light ...); x, y, k, yaw, pitch default to PL.VIEWS; st.t always.
 //      POSE        VIEW      st (0..1 unless said)
 //      faceIn      FACE_IN   u (0 below the beam, small and dark .. 1 in place, huge), suck, talk
-//      read        BOOK      lean (0 the broom hand holds the pole at broomAt .. .5 it opens .. 1 it is gone from the pole), broomAt [x, y], pole (deg of the broom, -68), shut, turn, book: { x, y, w }          `hands` = book + holding hand + fist round the broom (fist: at.fist = { back, front }: draw back, your broom, front, when you need the broom between)
-//      finger      PAGE      u (down the page), lift (0 on the paper .. 1 off it), tip: [x, y] (instead of u), tap 0..1, from: [x, y] (where the arm enters)       only `hands`; the book is drawn by you: book({ ...PL.VIEWS.PAGE.book })
+//      read        BOOK      lean (0 the broom hand holds the pole at broomAt .. .5 it opens .. 1 it is gone from the pole), broomAt [x, y], pole (deg of the broom, -68), shut, turn, book: { x, y, w }          `hands` = book + holding hand + fist round the broom. With your broom between, don't draw hands: back, front, table, at.holdBook, at.fist.back, BROOM, at.fist.front
+//      finger      PAGE      u (down the page), lift (0 on the paper .. 1 off it), tip: [x, y] (instead of u), tap 0..1, from: [x, y] (where the arm enters), k (515)       only `hands`; the book is drawn by you: book({ ...PL.VIEWS.PAGE.book })
 //      eyeRoll     EYE_ROLL  away (0 both eyes read .. 1 the screen-left eye stands on the table's edge), scan (seconds of reading; default t)
 //      air         AIR       reach (0 off frame .. 1 where the handle was), close                        only `hands`
 //      bag         BAG       open, blow (default open)      `dust` = the pour, draw it over table and floor
-//      eye         EYE       down (0 above the frame .. 1 close), roll (0 looks straight at the girl .. 1 rolls away to the upper right, the head follows late), slit
+//      eye         EYE       down (0 above the frame .. 1 close), x, y (the eye, 500, 560), k (1900: bigger than the view's 1250, the EYE fills the upper half), roll (0 looks straight at the girl .. 1 rolls away to the upper right, the head follows late), slit
 import * as PE from "../../legend-pe-look.mjs";
 import * as PL from "../../legend-pe-plan.mjs";
 import { logArm, logHand } from "../../limbs.mjs";
@@ -68,12 +68,13 @@ export function herHand(o) {
   const ro = cl > 0.5 ? [2, 1, 0] : [2, 1, 0], body = line(pd, W * 2, E.ink) + fill(pd, T.b), thOver = cl > 0.45 || pose === "hold", ts = TH.ink + TH.paint;
   let s = (thOver ? "" : ts) + body + ro.map((i) => F[i].ink + F[i].paint).join("") + (cl > 0.6 ? "" : fill(path(inside, true), T.b)) + (cl > 0.6 ? "" : shade) + (thOver ? ts + tu : "");
   if (cl > 0.6) s = (thOver ? "" : ts) + body + shade + ro.map((i) => F[i].ink + F[i].paint).join("") + (thOver ? ts + tu : "");
+  let under = ""; if (o.split) { under = body + ro.map((i) => F[i].paint).join("") + shade; s = ts + tu; }   // a book between: fingers behind it, thumb on it
   // rim light on the outer edge
-  const E1 = [q(-0.03, -sh * 0.045), q(0.05, -sh * 0.056), q(0.13, -sh * pm[1] * 0.95), q(pm[0] * 0.85, -sh * pm[2] * 0.92)]; s += taper(E1, 0.013 * k, M.rimC, 0.8 * (1 - dark) * (1 - ramp(cl, 0.3, 0.6)) * (thOver && cl === 0 ? 0 : 1)) + taper([q(-0.03, sh * 0.04), q(0.05, sh * 0.049), q(0.13, sh * pm[1] * 0.88), q(pm[0] * 0.8, sh * pm[2] * 0.85)], 0.011 * k, M.rimW, 0.75);
-  if (o.joined) { const jn = (a, b) => path([q(-0.1, a * 0.038), q(-0.03, a * 0.039), q(0.05, a * 0.046), q(0.05, b * 0.046), q(-0.03, b * 0.039), q(-0.1, b * 0.038)], true); s += fill(jn(1, -1), T.b) + fill(jn(sh, sh * 0.1), T.s1) + fill(jn(sh, sh * 0.6), T.s2) + taper([q(-0.1, -sh * 0.018), q(0, -sh * 0.02), q(0.09, -sh * 0.032)], 0.02 * k, T.l, 0.85); }
+  if (!o.split) { const E1 = [q(-0.03, -sh * 0.045), q(0.05, -sh * 0.056), q(0.13, -sh * pm[1] * 0.95), q(pm[0] * 0.85, -sh * pm[2] * 0.92)]; s += taper(E1, 0.013 * k, M.rimC, 0.8 * (1 - dark) * (1 - ramp(cl, 0.3, 0.6)) * (thOver && cl === 0 ? 0 : 1)) + taper([q(-0.03, sh * 0.04), q(0.05, sh * 0.049), q(0.13, sh * pm[1] * 0.88), q(pm[0] * 0.8, sh * pm[2] * 0.85)], 0.011 * k, M.rimW, 0.75); }
+  if (o.joined && !o.split) { const jn = (a, b) => path([q(-0.1, a * 0.038), q(-0.03, a * 0.039), q(0.05, a * 0.046), q(0.05, b * 0.046), q(-0.03, b * 0.039), q(-0.1, b * 0.038)], true); s += fill(jn(1, -1), T.b) + fill(jn(sh, sh * 0.1), T.s1) + fill(jn(sh, sh * 0.6), T.s2) + taper([q(-0.1, -sh * 0.018), q(0, -sh * 0.02), q(0.09, -sh * 0.032)], 0.02 * k, T.l, 0.85); }
   const tips = [TH.tip, ...F.map((f) => f.tip)], tip = F[pose === "point" || o.to === "point" ? 0 : 1].tip, wr = q(0, 0), gr = q(...gripL);
   if (o.owner) logHand({ owner: o.owner, wrist: wr, tip, grip: gr, pose, headH: k, big: true, arm: true });
-  return { svg: s, back: "", front: s, at: { wrist: wr, tip, tips, grip: gr, dir: ang, k } };
+  return { svg: under + s, back: under, front: s, at: { wrist: wr, tip, tips, grip: gr, dir: ang, k } };
 }
 // a fist round a pole: the palm lies behind it, three short lobes and the thumb come round in front
 function fist(o, L, T, W) {
@@ -140,14 +141,14 @@ const POSES = {
   read(st, hd) {
     const v = V.BOOK.heads.her, b = { ...V.BOOK.book, ...st.book }, { t, lean = 0 } = st, k = st.k ?? v.k, x = st.x ?? v.x, y = (st.y ?? v.y) + 4 * Math.sin(t * 1.1), H = herHead({ yaw: v.yaw, pitch: v.pitch, x, y, k, t, eyeL: [-0.75, 0.75], eyeR: [-0.55, 0.8], hair: 0.55, light: { side: -1, dark: 0.85, warm: 0.9 }, ...hd });
     const hu = hunch({ x: x + 60, y: y - 40, k: k * 0.95, w: 1.05, t }), sh = [[x - 300, y + 120], [x + 400, y + 130]], bk = book({ x: b.x, y: b.y, w: b.w, tilt: 0.42, ang: -7, thick: 0.09, rows: 6, t, shut: st.shut, turn: st.turn }), hold = bk.at.hold, pole = st.pole ?? -68;
-    const lh = armHand(sh[0], null, { k: k * 0.92, at: [hold[0] + 6, hold[1] - 30], ang: -58, pose: "hold", side: -1, bend: 0.16, sleeve: 0.4, t, owner: "her.L", holding: "book" });
+    const lh = armHand(sh[0], null, { k: k * 0.92, at: bk.at.page(-1, 0.86, 0.6), ang: 50, pose: "hold", split: true, side: 1, bend: 0.42, elbow: 0.47, sleeve: 0.4, t, owner: "her.L", holding: "book" });
     const at = st.broomAt ?? [lerp(590, 880, 0.55), lerp(1660, 330, 0.55)], op = ramp(lean, 0.45, 0.62), aw = ramp(lean, 0.55, 1), from = sh[1]; let fs;
     if (op < 0.5) { fs = armHand(from, null, { k: k * 0.92, at, ang: 128, pose: "grip", pole, side: -1, bend: -0.12, sleeve: 0.42, t, owner: "her.R", holding: "broom" }); }
     else fs = armHand(from, [at[0] + 40 + 190 * aw, at[1] - 60 + 10 * aw], { k: k * 0.92, pose: "fist", to: "feel", u: ramp(lean, 0.5, 0.75), side: -1, bend: -0.12, sleeve: 0.42, t, owner: "her.R", wristBend: lerp(0, 14, aw) });
     return { back: hu.svg + H.back, front: H.front, hands: lh.back + bk.back + lh.front + bk.front + fs.svg, dust: H.dust, at: { ...H.at, fist: fs, book: bk.at, holdBook: lh.back + bk.back + lh.front + bk.front } };
   },
   finger(st) {
-    const f = V.PAGE.finger, { t, u = 0, lift = 0, tap = 0 } = st, k = st.k ?? 700, tp = st.tip ?? [lerp(f.from[0], f.to[0], clamp(u)), lerp(f.from[1], f.to[1], clamp(u))], up = lift * 0.16 * k + Math.abs(Math.sin(tap * Math.PI * 2)) * 0.05 * k, at = [tp[0] + up * 0.35, tp[1] - up], from = st.from ?? [1230, tp[1] * 0.45 + 1010], h = armHand(from, null, { k, at, pose: "point", side: 1, bend: 0.05, sleeve: 0.34, t, owner: "her.R", ang: st.ang ?? 180 + 24 + 6 * clamp(u), edge: true, light: { cold: [0, -1], warm: [-0.4, 0.9] } });
+    const f = V.PAGE.finger, { t, u = 0, lift = 0, tap = 0 } = st, k = st.k ?? 515, tp = st.tip ?? [lerp(f.from[0], f.to[0], clamp(u)), lerp(f.from[1], f.to[1], clamp(u))], up = lift * 0.16 * k + Math.abs(Math.sin(tap * Math.PI * 2)) * 0.05 * k, at = [tp[0] + up * 0.35, tp[1] - up], from = st.from ?? [1260, tp[1] * 0.45 + 1010], h = armHand(from, null, { k, at, pose: "point", side: 1, bend: 0.05, sleeve: 0.34, t, owner: "her.R", ang: st.ang ?? 180 + 24 + 6 * clamp(u), edge: true, light: { cold: [0, -1], warm: [-0.4, 0.9] } });
     const sh = fill(path([[tp[0] - 0.02 * k, tp[1] + 0.02 * k], [tp[0] + 0.2 * k, tp[1] + 0.05 * k + up * 0.4], [tp[0] + 0.5 * k, tp[1] + 0.24 * k + up * 0.4], [tp[0] + 0.62 * k, tp[1] + 0.42 * k], [tp[0] + 0.4 * k, tp[1] + 0.3 * k], [tp[0] + 0.15 * k, tp[1] + 0.1 * k]], true), E.ink, 0.35);
     return { back: "", front: "", hands: sh + h.svg, dust: "", at: { ...h.at, tip: at } };
   },
@@ -172,4 +173,5 @@ const POSES = {
   },
 };
 export const HER_POSES = Object.keys(POSES);
-export function her(pose, st = {}, head = {}) {  const f = POSES[pose]; if (!f) throw new Error(`her: no pose "${pose}" (have ${HER_POSES.join(", ")})`); let r = f({ t: 0, ...st }, head); const z = (q) => K.slim(q, 2); r = { ...r, back: z(r.back), front: z(r.front), hands: z(r.hands), dust: z(r.dust) }; return { ...r, svg: r.back + r.front + r.hands + r.dust }; }
+export function her(pose, st = {}, head = {}) { const hv = { faceIn: "FACE_IN", read: "BOOK", eyeRoll: "EYE_ROLL", bag: "BAG", eye: "EYE" }[pose]; if (hv && !head.neckBase) head = { ...head, owner: "her", neckAbove: 0.28 };
+  const f = POSES[pose]; if (!f) throw new Error(`her: no pose "${pose}" (have ${HER_POSES.join(", ")})`); let r = f({ t: 0, ...st }, head); const z = (q) => K.slim(q, 1); r = { ...r, back: z(r.back), front: z(r.front), hands: z(r.hands), dust: z(r.dust) }; return { ...r, svg: r.back + r.front + r.hands + r.dust }; }
