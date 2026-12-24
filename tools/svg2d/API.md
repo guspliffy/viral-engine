@@ -181,6 +181,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 
 - apiindex.mjs: node tools/svg2d/apiindex.mjs --write regenerate tools/svg2d/API.md (commit it; --check fails when it is stale)
 - armcheck.mjs: node tools/svg2d/armcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.5] (run from the repo root, like the board)
+- basecheck.mjs: node tools/svg2d/basecheck.mjs [move ...] [--step 0.1] [--views 12]
 - board-render.mjs: node tools/svg2d/board-render.mjs <board.mjs> <out-subs.mp4> [<out-nosubs.mp4>] [--from s --to s] [--cache <dir>] [--no-cache] [--snap <id> | --live]
 - boardscan.mjs: node tools/svg2d/boardscan.mjs <board.mjs> <t0> <t1> [--fps 30] [--out <dir>] [--snap 4] (run from the repo root)
 - contactcheck.mjs: node tools/svg2d/contactcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.25] (run from the repo root)
@@ -200,6 +201,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - patch-render.mjs: node tools/svg2d/patch-render.mjs <board.mjs> --run <farm run id> --out <final.mp4> [--jobs 4] [--repo owner/name] [--dry]
 - posted-speed.mjs: The posted speed of every new video, in ONE place (improvement loop after Lake Bodom, 3 Dec 2026).
 - precheck.mjs: node tools/svg2d/precheck.mjs --scene <scene.mjs> --video <draft.mp4> [--speed 1] [--lib <clip lib.mjs> ...] [--out <dir>]
+- purecheck.mjs: node tools/svg2d/purecheck.mjs <board.mjs> [--every 0.5] [--max 700] (run from the repo root, like the board)
 - quickdraft.mjs: node tools/svg2d/quickdraft.mjs <board.mjs> <out.mp4> [--w 270] [--parts 4] [--from 0] [--to DUR] [--check on|off]
 - render.mjs: node tools/svg2d/render.mjs <scene.mjs> <out.mp4> [--stills 0.5,2.5,4.8 --dir <dir>] [--from s --to s]
 - scalecheck.mjs: node tools/svg2d/scalecheck.mjs [file.mjs ...] (default: storyboards/series + tools/svg2d/lib)
