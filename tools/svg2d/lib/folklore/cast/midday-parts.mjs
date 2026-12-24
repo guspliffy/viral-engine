@@ -61,11 +61,16 @@ export function tube(pts, w, N = 40) {
   return { at, dir: (u) => pick(T, u), w: wf, len, side: (v, m = N, u0 = 0, u1 = 1) => Array.from({ length: m + 1 }, (_, i) => at(lerp(u0, u1, i / m), v)) };
 }
 // ---- cloth: base in shadow colour, the lit cloth cut out of it (moved toward the light), folds, dirt. ds = list of closed paths that make ONE shape
+// worn linen: one small tile of brush hairs, dust and pale rubs, laid over a cloth and fixed to it (at = a point that moves with it, ang = the way its threads run)
+export function weave(k, at = [0, 0], ang = 0, seed = 1) {
+  const id = uid("w"), z = clamp(k * 0.42, 60, 210), n = (v) => Math.round(v), A = (N, l, w, s0) => { let d = ""; for (let i = 0; i < N; i++) { const x = rnd(seed + i, s0) * z, y = rnd(seed + i, s0 + 1) * z, L = z * l * (0.4 + rnd(i, s0 + 2)), b = w * (0.5 + rnd(i, s0 + 3)), e = jit(i, s0 + 4) * L * 0.25; d += `M${n(x)} ${n(y)}q${f1(e + b)} ${n(L / 2)} ${f1(e)} ${n(L)}q${f1(-b)} ${n(-L / 2)} ${f1(-e)} ${n(-L)}Z`; } return d; };
+  const df = `<pattern id="${id}" width="${n(z)}" height="${n(z)}" patternUnits="userSpaceOnUse" patternTransform="translate(${f1(at[0])} ${f1(at[1])}) rotate(${n(ang)})">${fill(A(15, 0.16, 1.5, 3), M.linenD, 0.5)}${fill(A(9, 0.02, 3, 13), M.linenD, 0.55)}${fill(A(8, 0.2, 2.2, 23), M.linenL, 0.6)}</pattern>`; return { def: df, fill: `url(#${id})` };
+}
 // a shape used several times (outline, base, light, clip) is written once
 export const shape = (ds) => { const id = uid("s"), l = Array.isArray(ds) ? ds : [ds]; return { def: `<defs>${l.map((d, i) => `<path id="${id}_${i}" d="${d}"/>`).join("")}</defs>`, use: (attr) => `<g ${attr}>${l.map((_, i) => `<use href="#${id}_${i}"/>`).join("")}</g>`, clip: (inner) => `<clipPath id="${id}c">${l.map((_, i) => `<use href="#${id}_${i}"/>`).join("")}</clipPath><g clip-path="url(#${id}c)">${inner}</g>` }; };
 export function clothUnion(ds, o) {
-  const { k, lw = LW(k), light = [-0.1, -0.05], col = LB(), shade = M.linenS, inner = "" } = o, z = shape(ds);
-  return z.def + z.use(`fill="${INK}" stroke="${INK}" stroke-width="${f1(lw * 2)}" stroke-linejoin="round"`) + z.use(`fill="${shade}"`) + z.clip(z.use(`fill="${col}" transform="translate(${f1(light[0] * k)} ${f1(light[1] * k)})"`) + inner);
+  const { k, lw = LW(k), light = [-0.1, -0.05], col = LB(), shade = M.linenS, inner = "", at, ang } = o, z = shape(ds), wv = k > 90 ? weave(k, at, ang, 3) : null;
+  return z.def + (wv ? wv.def : "") + z.use(`fill="${INK}" stroke="${INK}" stroke-width="${f1(lw * 2)}" stroke-linejoin="round"`) + z.use(`fill="${shade}"`) + z.clip(z.use(`fill="${col}" transform="translate(${f1(light[0] * k)} ${f1(light[1] * k)})"`) + (wv ? z.use(`fill="${wv.fill}"`) : "") + inner);
 }
 export function specks(pt, N, r, seed, col, a) { let d = ""; for (let i = 0; i < N; i++) { const p = pt(rnd(seed, i), rnd(seed + 5, i)), q = r * (0.4 + rnd(seed + 9, i)); if (p) d += `M${P([p[0] - q, p[1]])}q${f1(q)} ${f1(-q)} ${f1(q * 2)} 0q${f1(-q)} ${f1(q)} ${f1(-q * 2)} 0Z`; } return fill(d, col, a); }
 // dry roots: each { at, ang (deg), len, w, n branches }. They creep a little with sway.
@@ -78,6 +83,6 @@ export function roots(list, o = {}) {
     const B = r.n ?? 3; for (let b = 0; b < B; b++) { const j = 1 + Math.floor(q(b) * 4), s = (b + i) % 2 ? 1 : -1, a = Math.atan2(pts[j + 1][1] - pts[j][1], pts[j + 1][0] - pts[j][0]) / D2R + s * (28 + 34 * q(b + 9)) + sway * 4, L = r.len * (0.22 + 0.25 * q(b + 4)), e = add(pts[j], [Math.cos(a * D2R), Math.sin(a * D2R)], L); d += spike(pts[j], e, s * L * 0.12, r.w * (0.6 - j * 0.07)); }
   });
   const lw = o.lw ?? 2;
-  return (ink ? `<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="${f1(lw)}" stroke-linejoin="round"/>` : "") + fill(d, col) + fill(hi, colL, 0.8);
+  return `<path d="${d}" fill="${col}"${ink ? ` stroke="${INK}" stroke-width="${f1(lw)}" stroke-linejoin="round" paint-order="stroke"` : ""}/>` + fill(hi, colL, 0.8);
 }
 export const curveRibbon = (pts, w) => { const p = ribbon(pts, w), n = p.length / 2; return curve(p.slice(0, n)) + curve(p.slice(n)).replace("M", "L") + "Z"; };
