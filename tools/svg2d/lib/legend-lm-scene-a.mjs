@@ -95,19 +95,19 @@ function s5(t, x) {
   return cam(1.1 + 0.03 * lin(f, 0, 1.93), [545, 1100], [540, 1090], s.back + PR.heat(fr.back, { x: 480, y: 560, w: 160, h: 260, t }) + s.mid + oldShirt(228, 1630, 165) + p.svg + s.front + s.light);
 }
 function s6(t, x) {
-  const f = x.f, s = LF.field("SHIRT", { t, shimmer: 1 }), fr = LD.far({ t, at: V.SHIRT.people.lady }), b = at("SHIRT", "boy"), q = at("SHIRT", "farmer"), land = 0.92, dy = -190 * (1 - ease(lin(f, 0.25, land)) ** 1.0), on = f >= land, sq = 9 * hump(f, land, land + 0.22);
+  const f = x.f, s = LF.field("SHIRT", { t, shimmer: 1 }), fr = LD.far({ t, at: V.SHIRT.people.lady }), b = at("SHIRT", "boy"), q = at("SHIRT", "farmer"), land = 0.92, dy = -190 * (1 - ease(lin(f, 0.25, land))), on = f >= land, sq = 9 * hump(f, land, land + 0.22);
   const st = (ph) => Math.sin(f * 4.1 + ph), pitch = 17 - 3 * hump(f, land, land + 0.3) - 9 * seg(f, 2.2, 2.6);
   const bo = { ...b, y: b.y + sq, t, yaw: 8, headYaw: 6, pitch, expr: ex(f, [[0, "proud"], [0.75, "beam"]], 0.35), look: tk(f, [[0.72, [0, 0.9]], [0.86, [0, -0.7]], [1.15, [0, -0.6]], [1.35, [0, 0.9]], [2.3, [0, 0.9]], [2.5, [0.1, -0.1]]]), hat: on, legs: false, hands: { L: { at: [b.x - 72 + 5 * st(0), b.y + 452 + 46 * st(0)], z: 0.55, pose: "chest", aim: [0.75, 0.35, 0.1], palm: "away" }, R: { at: [b.x + 66 + 5 * st(1.9), b.y + 492 + 42 * st(1.9)], z: 0.55, pose: "chest", aim: [-0.75, 0.35, 0.1], palm: "away" } } };
-  const H = on ? null : hatOnHead({ x: bo.x, y: bo.y + dy, k: bo.k, yaw: 6, pitch: lerp(4, 17, lin(f, 0.25, land)), roll: 5 * (1 - lin(f, 0.25, land)), t }), p = LK.person("boy", bo), hold = [bo.x + 262, bo.y - 78 + (on ? 0 : dy)], away = seg(f, land + 0.04, land + 0.78);
-  const fo = { ...q, x: q.x + 100 + 26 * seg(f, 1.2, 2.6), t, yaw: 118, headYaw: lerp(105, 122, seg(f, 0.9, 1.6)), hatDown: true, legs: false }, id = away > 0 && away < 1 ? LK.person("farmer", fo).at.handL : [0, 0];   // the arm goes home to where it hangs by itself
-  const fa = LK.person("farmer", { ...fo, ...(away < 1 ? { hands: { L: { at: [lerp(hold[0], id[0], away) + 150 * Math.sin(Math.PI * away), lerp(hold[1], id[1], away)], z: lerp(0.5, 0.12, away), pose: away > 0.15 ? "relax" : "grip", aim: [lerp(-0.6, -0.1, away), lerp(-0.7, 1, away), 0.1], palm: "down", swing: 20, over: away < 0.5 } } } : {}) });
+  const H = on ? null : hatOnHead({ x: bo.x, y: bo.y + dy, k: bo.k, yaw: 6, pitch: lerp(4, 17, lin(f, 0.25, land)), roll: 5 * (1 - lin(f, 0.25, land)), t }), p = LK.person("boy", bo), hold = [bo.x + 262, bo.y - 78 + (on ? 0 : dy)];
+  // his hand lets go of the brim and he walks out of the picture, without one look: she is left standing over the boy's shoulder
+  const gx = 640 * ease(lin(f, land + 0.1, land + 1.35)), open = seg(f, land + 0.03, land + 0.2), fa = gx > 635 ? { svg: "" } : LK.person("farmer", { ...q, x: q.x + 100 + gx, y: q.y + 9 * Math.abs(Math.sin(gx * 0.02)), t, yaw: 118, headYaw: lerp(105, 124, seg(f, 0.9, 1.4)), hatDown: true, legs: false, hands: { L: { at: [hold[0] + gx + 26 * open, hold[1] - 14 * open + 170 * ease(gx / 420)], z: 0.5, pose: "grip", aim: [lerp(-0.6, -0.3, open), -0.7, 0.1], palm: "down", swing: 20 } } });
   return s.back + PR.heat(fr.back, { x: 560, y: 560, w: 180, h: 420, t }) + s.mid + (H ? H.back : "") + p.svg + (H ? H.front : "") + fa.svg + s.front + s.light;
 }
 function s7(t, x) {
   if (x.framing === "B") return cart(t, x, false);
   const f = x.f, s = LF.field("RUN", { t, gust: 0.2 }), z = 1 - 0.1 * f, vp = [705, 800], R = V.RUN.runners.map(([a, b, k], i) => { const q = z * (1 - 0.02 * i); return [vp[0] + (a - vp[0]) * q, vp[1] + (b - vp[1]) * q, k * q]; });
   let d = ""; R.forEach(([a, b, k], i) => { for (let j = 0; j < 3; j++) { const T = 0.62, u = ((f + 0.2 * i + j * T / 3 + 1) / T) % 1; d += puff(a + (j - 1) * 0.5 * k, b + 5.0 * k, k * 0.62, u, i * 5 + j); } });
-  const w = f * TAU, sx = 4 * Math.sin(w * 3.1), sy = 4 * Math.sin(w * 4.3 + 1), bl = Math.max(...x.ev.bell7.map((e) => 0)) || LT.stroke(t - x.ev.bell7[0] + LT.HIT) + LT.stroke(t - x.ev.bell7[1] + LT.HIT);
+  const w = f * TAU, sx = 4 * Math.sin(w * 3.1), sy = 4 * Math.sin(w * 4.3 + 1), bl = LT.stroke(t - x.ev.bell7[0] + LT.HIT) + LT.stroke(t - x.ev.bell7[1] + LT.HIT);
   return push(1.04, [540, 960], s.back + farBell(706, 624, 11, bl) + s.mid + LK.runners(R, f + 0.35) + d + s.front + s.light, sx, sy);
 }
 const farBell = (x, y, k, sw) => { const a = sw * 0.7, c = Math.cos(a), d = Math.sin(a), q = ([u, v]) => [x + (u * c - v * d) * k, y + (u * d + v * c) * k]; return ink(PR.P([[-0.35, 0], [0.35, 0], [0.55, 0.9], [0.85, 1.25], [-0.85, 1.25], [-0.55, 0.9]].map(q)), M.bronze, 1.6); };
@@ -119,7 +119,7 @@ function cart(t, x, roll) {
   const fm = LK.person("farmer", { ...at("CART", "farmer"), t, y: at("CART", "farmer").y + jo * 0.8, pose: "sitCart", yaw: 172, headYaw: roll ? 176 : tk(f, [[0, 170], [0.12, 170], [0.4, 138], [2.05, 138], [2.4, 168]]), hatDown: true, talk: roll ? 0 : x.talk("L08", t), pitch: roll ? 4 : 2 * Math.sin(t * 6) * (x.talk("L08", t) > 0.06 ? 1 : 0) });
   const b0 = at("CART", "boy"), J = W([q.at.jug[0] - 0.52 * q.at.jugK * 150, q.at.jug[1]]); let b;
   if (roll) {
-    const step = tk(f, [[0, 0.05], [0.95, 0.98], [1.45, 1.24]]), bx = tk(f, [[0, 196], [0.95, 292], [1.35, 286]]), rch = tk(f, [[0, 0.35], [0.3, 0.8], [0.9, 1], [1.15, 1], [1.5, 0]]), wave = seg(f, 1.45, 1.8), gap = tk(f, [[0, 120], [0.9, 30], [1.1, 62]]), hx = Math.min(J[0] - gap, bx + 235), hand = [lerp(bx + 120, hx, rch), lerp(1230, J[1] + 6, rch)], wv = [bx + 128 + 26 * Math.sin((f - 1.5) * 13), 850];
+    const step = tk(f, [[0, 0.05], [0.95, 0.98], [1.45, 1.24]]), bx = tk(f, [[0, 196], [0.95, 292], [1.35, 286]]), rch = tk(f, [[0, 0.35], [0.3, 0.8], [0.9, 1], [1.15, 1], [1.5, 0]]), wave = seg(f, 1.45, 1.8), gap = tk(f, [[0, 140], [0.9, 62], [1.1, 96]]), hx = Math.min(J[0] - gap, bx + 235), hand = [lerp(bx + 120, hx, rch), lerp(1230, J[1] + 6, rch)], wv = [bx + 128 + 26 * Math.sin((f - 1.5) * 13), 850];
     const hR = wave > 0 ? [lerp(hand[0], wv[0], wave) + 70 * Math.sin(Math.PI * wave), lerp(hand[1], wv[1], wave)] : hand;
     b = LK.person("boy", { ...b0, x: bx, y: b0.y + 4 * Math.sin(step * TAU * 2), t, pose: "walk", step, legs: true, yaw: 56, headYaw: 60, lean: tk(f, [[0, 5], [0.9, 13], [1.4, 1]]), expr: ex(f, [[0, "hope"], [1.15, "beam"]], 0.25), talk: 0.5 * hump(f, 1.2, 1.5) + 0.5 * hump(f, 1.6, 2), hat: true, look: [0.8, 0.05], hands: { R: { at: hR, z: 0.6, pose: wave > 0.35 ? "push" : "flat", aim: wave > 0 ? [lerp(1, 0.1, wave), lerp(-0.05, -1, wave), 0.15] : [1, -0.05, 0.1], palm: wave > 0.5 ? "away" : "up", swing: 24 } } });
   } else { const nod = hump(f, 1.15, 1.45) + hump(f, 1.5, 1.8); b = LK.person("boy", { ...b0, y: b0.y + 4 * nod, t, yaw: 52, headYaw: 58, pitch: 12 * nod - 3, expr: ex(f, [[0, "hope"], [0.95, "beam"]], 0.25), hat: true, look: [0.8, 0] }); }
@@ -165,7 +165,7 @@ function s10(t, x) {
   }
   const a = x.at("L09"), b = x.word("L09", 5) + 0.5, u = lin(t, a, b), short = (L) => L.filter(([X, , len]) => X < 500 || len < 700).concat([[985, 2060, 560, 4], [1085, 2070, 640, -5]]).map((q) => (q[0] < 0 || q[0] > 90 ? q : [q[0] - 50, ...q.slice(1)])), s = LF.low("GROUND", { t, near: short, gust: 0.3 * LL.gust(lin(t, a, b)) }), v = x.talk("L09", t);
   const l = LD.ground({ u, t, lookAt: u > 0.3 ? eye("GROUND") : undefined, mouth: LD.say(v, t), crumbs: v > 0.06 && u > 0.3 ? 0.8 : 0 }), y1 = tk(f, [[1.75, 160], [2.4, 26]]), y2 = tk(f, [[1.6, 160], [2.15, 32]]);
-  const p = boy("GROUND", { t, yaw: y1, headYaw: y2, pitch: tk(f, [[0, -10], [0.5, -16], [1.6, -16], [2.2, -5]]), expr: ex(f, [[0, { name: "stammer", bi: 0.11, bo: -0.034, kn: 0 }], [2.3, { name: "nothing", bi: 0.12, bo: -0.034, kn: 0, mo: 0.13 }]], 0.4), hat: true, look: [0.95, -0.55], dy: breath(t, 1.5) });
+  const p = boy("GROUND", { t, yaw: y1, headYaw: y2, pitch: tk(f, [[0, -10], [0.5, -16], [1.6, -16], [2.2, -5]]), expr: ex(f, [[0, { name: "stammer", bi: 0.11, bo: -0.034, kn: 0 }], [2.3, { name: "nothing", bi: 0.12, bo: -0.034, kn: 0, mo: 0.13 }]], 0.4), hat: true, blink: 0, look: [0.95, -0.55], dy: breath(t, 1.5) });
   return push(1.02, [540, 960], stack(s, l, p), 0, lerp(-34, 26, ease(lin(f, 0, 4.3))));
 }
 
