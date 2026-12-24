@@ -3,14 +3,16 @@
 //   import { wolf, ribbon, eyesOpen } from "./folklore/cast/lb-wolf.mjs";   LB.mood() first; screen px everywhere
 //   wolf(pose, st) -> { back, front, claws (draw LAST, over the people), at: { ... } }.   st.t = seconds (breath, hair); every number below has a default from BP.VIEWS
 //   "head"       { x, y, k (90..620), yaw -45..45, pitch, roll, jaw 0..1 (.25 hangs, 1 howls), half -1 | 1 | 0 (screen side of the face that lies black) }
-//   "over"       24a, 25a: BP.VIEWS.OVER numbers. { slide 0..1 (comes in from the left), lean 0..1 (forehead goes to st.to = [x, y] px, her head), jaw, breath 0..1 }   claws = the hair that lies down on her shawl
-//   "unfold"     23: { u 0..6 (joints opened: 1 right arm, 2 left arm, 3 hip, 4 hip, 5 the back goes up to the beams, 6 the head comes round), beams (y of the ceiling beams), bed: [x, y] (middle of the mattress), floor (y), howl 0..1, x, y, k (head at u = 6) }
-//                u may be a plain number that jumps: use unfoldU(t, cues) = whole joints, each opening in 0.16 s with a tiny settle
-//   "far"        6: { x, y, k (head up, BP.VIEWS.HILL), ground, lift 0..1 }
-//   "passBack"   20b: { win: [x0, y0, x1, y1], u 0..1 (left -> right) }
-//   "under"      22a, c: { x, y (middle of the bed edge), w, h, rise 0..1 }
-//   "hand"       15b, 21: { x, y (wrist), k (length of the boy's hand), u 0..1, tight 0..1, tremble 0..1, close 0..1, around: [x, y] (her hand) }  -> back (behind her hands), front (over them), at { palm, wrist, knuckles, tips }
-//   "clawsEdge"  24b: { x, y, k, open 0..1 }          "feetShadow"  26: { x, y (line under the door), w, u 0..1 (one step along) }
+//   "over"       24a, 25a (BP OVER, but x 407: at 345 the house's door frame cuts its dark eye). { slide 0..1 (drive it LINEAR over 0.5 s, the ease and the small overshoot are inside), lean 0..1 (linear; the brow goes to st.to = [x, y] px, default beside her temple), jaw, breath 0..1 (one breath), sway (px), shawlY (where the hair meets her shawl) }
+//                back + front = the room (house("OVER", t, { inside })), then H.mid, Mama, then claws = its hair that lies down on her shawl
+//   "unfold"     23: { u 0..6 (joints opened: 1 right arm, 2 left arm, 3 hip, 4 hip, 5 the back goes up to the beams, 6 the head comes round), beams (y the spine leans on, default 528 = house RUN at("beams")), bed [x, y] (top of the 6th bed, default at("bed6")), floor (y), howl 0..1 (after u = 6), x, y, k (head at u = 6), dark }
+//                back + front go into house("RUN", t, { inside }); Mama stands before it. at.wristL = the ribbon. u = unfoldU(t, x.cues.unfold): joints 1-4 open in 0.16 s with a tiny settle, the back takes 0.3 s, the head 0.5 s: start howl >= 0.45 s after the LAST cue
+//   "far"        6: { x, y, k (head up, BP HILL), ground (1360, feet; sheep in front hide them), lift 0..1 (linear: 0 = head down behind a back) }
+//   "passBack"   20b: { win: [x0, y0, x1, y1] (default BP PEEK window; clipped to it, bars go over it), u 0..1 left -> right: 0 not there yet, .15 to .75 fills the window, 1 gone. MUST "not finished": run 0 -> .6 }
+//   "under"      22a, c: { x (middle), y (mattress), w, h, rise 0..1 (one knob after the other, six), dark }   draw it behind Mama
+//   "hand"       15b, 21: lb-wolf-hand.mjs header (layers with mamaHands, numbers for 21)
+//   "clawsEdge"  24b: { x, y (middle of the three finger bends), k, open 0..1 (the middle one stretches) }  -> claws
+//   "feetShadow" 26: { x, y (the gold line), w (a foot), h (height of the line), spill (px on the sill), u 0..1 (one step: first the one foot, then the other) }  -> front, drawn over the line
 //   eyesOpen({ L: [x, y], R: [x, y] (px, the boy's eyes), rx (half width of an eye), ang, open 0..1, skin, lid })  -> svg: 28b, the lids go up from white eyes with a red point
 //   ribbon(o): lb-wolf-hand.mjs header
 import * as LB from "../../legend-lb-look.mjs"; import * as BP from "../../legend-lb-plan.mjs";
@@ -29,7 +31,7 @@ const UP = { sp: [[.12, .5], [.36, .3], [.68, .2], [1.02, .17], [1.36, .18], [1.
 const DOWN = { sp: [[-.2, -.5], [.02, -.82], [.28, -.99], [.56, -1.02], [.84, -.94], [1.08, -.76], [1.26, -.47], [1.34, -.12]], be: [[-.2, -.08], [0, .02], [.28, .04], [.54, .04], [.8, .04], [1, .04], [1.16, .04], [1.28, .04]] };
 function unfold(o) {
   const v = V.RUN.heads.wolf, { t = 0, u = 6, beams = 528, floor = 1235, bed = [608, 914], k = v.k, x = v.x, y = v.y, howl = 0, dark = .4, warm = .9, rim = E.moonRim, sway = 0 } = o, j = [0, 1, 2, 3, 4, 5].map((i) => Math.max(0, Math.min(1.05, u - i))), r = j[4], c = j[5], br = .008 * T01(t, 1.8) * (r > .5 ? 1.6 : 1);
-  const mixP = (a, b, i) => { const f = [bed[0] + a[0] * k * .92, bed[1] + .92 * (a[1] - (i > 4 ? (j[2] * .28 + j[3] * .3) * [.6, 1, 1.05][i - 5] * (1 - Math.min(1, r)) : 0)) * k], g = [x + b[0] * k, beams + (b[1] + br) * k], m = l2(f, g, r); return [m[0] + .22 * k * Math.sin(Math.PI * clamp(r)) * (i / 7), m[1]]; };
+  const mixP = (a, b, i) => { const f = [bed[0] + a[0] * k * .92, bed[1] + .92 * (a[1] - (j[2] * .26 + j[3] * .34) * [0, 0, 0, .3, .8, 1.05, 1.1, 1.1][i] * (1 - Math.min(1, r))) * k], g = [x + b[0] * k, beams + (b[1] + br) * k], m = l2(f, g, r); return [m[0] + .22 * k * Math.sin(Math.PI * clamp(r)) * (i / 7), m[1]]; };
   const bod = torso({ spine: DOWN.sp.map((p, i) => mixP(p, UP.sp[i], i)), belly: DOWN.be.map((p, i) => mixP(p, UP.be[i], i)), k, dark: lerp(.72, dark, clamp(r)), warm: warm * lerp(.25, 1, clamp(r)), rim }), T = bod.at, dk = (a) => lerp(.72, dark, clamp(a));
   const hy = bed[1] - .42 * k, hx = bed[0] - .56 * k, H = { x: lerp(hx, x, c), y: lerp(hy, y, c) - .06 * k * howl, k: k * lerp(.93, 1, c) };
   const lim = (p) => limb({ k, t, rim, warm, ...p });

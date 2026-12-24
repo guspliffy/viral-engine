@@ -6,9 +6,10 @@
 //            t (soft sway by itself), sway (deg, extra: the arm moves, wind), len (length of the ends, x w, default 1.9), bow 0..1 (0 = only the band, not tied yet; 1 = tied), ends: [[x, y], [x, y]] (px: somebody holds the two ends: tying) })
 //      -> { svg (draw it OVER the wrist, UNDER fingers that lie on it), band (only the band), at: { knot: [x, y], ends: [[x, y], [x, y]] } }
 //   hand({ x, y (WRIST, px), k (length of the boy's hand; HOLD 420), u 0..1 (0 the boy's hand, .3 fingers longer and dark from the tips, .6 three long fingers, 1 three hooked claws), tight 0..1 (ribbon; default follows u), tremble 0..1,
-//          close 0..1 (the claws close one after the other round `around` = [x, y] px, the middle of her hand; use it with u = 1), t, sway, front: true (fingers on top also while close = 0) })
-//      -> { back (forearm from the left edge, cuff, ribbon, whole hand: draw it OVER her lower hand), front (the fingers once more: draw OVER her upper hand while they close), at: { palm, wrist, knuckles, around, tips [3], ribbon } }
-//      Her upper hand / thumb lies on wrist-side palm, left of at.knuckles[0], so the fingers' roots stay free. The hand points to screen right, back of the hand up, thumb toward us.
+//          close 0..1 (the claws close one after the other round `around` = [x, y] px, the middle of her UPPER hand (mamaHands().at.her): they come out from under it on the lower right and lay themselves over it; aroundAng = where her fingers point, deg, default 158,
+//          aroundW = half its breadth, px; use it with u = 1), t, sway })
+//      -> { back (forearm from the left edge, cuff, ribbon, whole hand: OVER her lower hand, UNDER her upper one), front (the finger ends once more while they close: OVER her upper hand), at: { palm, wrist, knuckles, around, tips [3], ribbon } }
+//      Order: mamaHands.under, hand.back, mamaHands.over, hand.front. The hand points to screen right, back of the hand up, thumb toward us. For 21 her hands stand further left and smaller, so that the growing fingers are seen: mamaHands({ x: 500, y: 1060, k: 350 }).
 //      The band goes round the wrist in a hand-cut bow; its ends hang by gravity whatever `ang` is. Colours M.rib ribL ribD, nobody else's.
 import * as LB from "../../legend-lb-look.mjs";
 import { path, sample, tube, line, fill, solid, l2, lerp, clamp, ease, span, jit, pol, angOf, f1, D, mix } from "./lb-wolf-ink.mjs";
@@ -50,12 +51,12 @@ export function hand(o = {}) {
   const g = ease(span(U, .2, .85)), bony = ease(span(U, .35, 1)), dk = (a) => ease(clamp((U * 1.75 - (1.12 - a) * .95) * 1.9));       // dk(a): how dark the skin is at a along the hand (tips first, wrist last)
   const H = { f: q(M.hide), d: q(M.hideD), l: q(M.hideL), dd: q(M.hideDD) }, vein = mix(M.shadowE, H.d, .55);
   // fingers in the order they go: middle first, then the one below, then the one above. pts open (boy -> wolf) and closed round her hand
-  const A = o.around ?? [x + .72 * k, y + .1 * k], ax = (A[0] - x) / k, ay = (A[1] - y) / k, FN = [{ b: [.4, -.115], w: .068, L: .94, i: 2 }, { b: [.45, .0], w: .072, L: 1, i: 0 }, { b: [.41, .115], w: .066, L: .9, i: 1 }];
+  const A = o.around ?? [x + .72 * k, y + .1 * k], ax = (A[0] - x) / k, ay = (A[1] - y) / k, aa = (o.aroundAng ?? 158) * D, dx = Math.sin(aa), dy = -Math.cos(aa), ex = -Math.cos(aa), ey = -Math.sin(aa), hw = (o.aroundW ?? .27 * k) / k, FN = [{ b: [.4, -.115], w: .068, L: .94, i: 2 }, { b: [.45, .0], w: .072, L: 1, i: 0 }, { b: [.41, .115], w: .066, L: .9, i: 1 }];
   const fing = FN.map(({ b, w, L, i }, n) => {
     const e = ease(span(U, .06 + i * .13, .52 + i * .13)), c = ease(span(U, .42 + i * .12, .74 + i * .12)), cl = ease(span(close, i * .27, i * .27 + .46)), s = n - 1;
-    const boy = [[b[0] - .14, b[1] * .8], b, [b[0] + .19 * L, b[1] * 1.12], [b[0] + .36 * L, b[1] * 1.16 + .012], [b[0] + .5 * L, b[1] * 1.12 + .034]];
-    const wolf = [[b[0] - .14, b[1] * .8], [b[0] + .01, b[1] * 1.08 - .012], [b[0] + .3 * L, b[1] * 1.75 - .095], [b[0] + .58 * L, b[1] * 2.2 - .065], [b[0] + .76 * L, b[1] * 2.3 + .075]];
-    const shut = [[b[0] - .14, b[1] * .8], [b[0] + .01, b[1] * 1.05 - .012], [ax + .1 + .03 * s, ay - .27 + s * .13], [ax + .31 + .015 * s, ay - .09 + s * .15], [ax + .235 - .01 * s, ay + .1 + s * .14]];
+    const boy = [[b[0] - .14, b[1] * .8], b, [b[0] + .15 * L, b[1] * 1.12], [b[0] + .28 * L, b[1] * 1.15 + .006], [b[0] + .4 * L, b[1] * 1.15 + .018], [b[0] + .5 * L, b[1] * 1.12 + .034]];
+    const wolf = [[b[0] - .14, b[1] * .8], [b[0] + .01, b[1] * 1.08 - .012], [b[0] + .24 * L, b[1] * 1.65 - .085], [b[0] + .45 * L, b[1] * 2.05 - .09], [b[0] + .63 * L, b[1] * 2.28 - .03], [b[0] + .76 * L, b[1] * 2.3 + .075]];
+    const Z = (d, e_) => [ax + dx * d + ex * e_, ay + dy * d + ey * e_], of = .16 - s * .165, shut = [[b[0] - .14, b[1] * .8], [b[0] + .01, b[1] * 1.05 - .012], Z(hw * .86, of - .09), Z(hw + .125, of - .05), Z(hw + .125, of + .13), Z(hw * .34, of + .19)];
     const P = boy.map((p, j) => l2(l2(p, wolf[j], e), shut[j], cl)), C = sample(P.map(([a, d]) => X(a, d)), 5), wd = (v) => k * lerp(w * (1 - .12 * v * v), v < .3 ? lerp(.074, .052, v / .3) : v < .52 ? lerp(.052, .059, (v - .3) / .22) : v < .74 ? lerp(.059, .047, (v - .52) / .22) : lerp(.047, .034, (v - .74) / .26), Math.max(e * .9, c));
     const N = C.length, M_ = (v0, v1, off, m = 7) => Array.from({ length: m }, (_, j) => { const v = lerp(v0, v1, j / (m - 1)), r = clamp(v) * (N - 1), h = Math.min(N - 2, Math.floor(r)), p = l2(C[h], C[h + 1], r - h), a = angOf(C[h], C[h + 1]) + 90; return pol(p, a, off * wd(v)); });
     // dark from the tip up: its front edge runs ahead in points along the veins
@@ -63,9 +64,9 @@ export function hand(o = {}) {
     let inn = fill(M_(0, 1.0, .95, 8).concat(M_(0, 1.0, .28, 8).reverse()), M.tskinS, .75) + line(M_(.12, .92, -.6), W * .75, M.tskinL, { a: .3, b: .3 });
     if (lead > 0) inn += fill([...front.map((p) => [...p, 1]), ...far, end, ...nr], H.f) + `<g opacity="${f1(clamp(lead * 1.4) * 10) / 10}">` + fill(M_(Math.max(v0 + .05, .02), 1, 1, 8).concat(M_(Math.max(v0 + .05, .02), 1, .22, 8).reverse()), H.d) + line(M_(Math.max(v0 + .08, .12), .94, -.55), W * .7, H.l) + "</g>";
     if (bony > 0) inn += `<g opacity="${f1(bony * 10) / 10}">` + (warm ? line(M_(.2, .97, .9), W * 1.1, M.hideW, { a: .3, b: .2, op: .75 * warm }) : "") + line(M_(.05, .33, .05), W * .5, H.dd) + "</g>";
-    const e0 = C[N - 1], a0 = angOf(C[N - 3], e0), hk = lerp(1, 1.5, cl), Lc = .29 * c, S1 = pol(e0, a0 + 16 * hk, Lc * .5 * k), S2 = pol(S1, a0 + 50 * hk, Lc * .56 * k), S0 = pol(e0, a0 + 180, .045 * k), cs = sample([S0, e0, S1, S2], 5);
+    const e0 = C[N - 1], a0 = angOf(C[N - 3], e0), hk = lerp(1, -1.3, cl), Lc = .29 * c, S1 = pol(e0, a0 + 16 * hk, Lc * .5 * k), S2 = pol(S1, a0 + 50 * hk, Lc * .56 * k), S0 = pol(e0, a0 + 180, .045 * k), cs = sample([S0, e0, S1, S2], 5);
     const claw = c > .01 ? { d: path(tube(cs, (v) => k * .041 * Math.min(1, .35 + c) * (1 - v) ** .7 + .3, { tip: false })), f: q(M.claw), in: line(cs.map((p) => [p[0] + .004 * k, p[1] - .012 * k]), W * .8, q(M.clawL), { a: .15, b: .5 }) } : null;
-    return { part: { d: path(tube(C, wd)), f: lead > .995 ? H.f : M.tskin, in: inn }, claw, tip: c > .01 ? S2 : e0, i };
+    return { C, wd, cs, cl, part: { d: path(tube(C, wd)), f: lead > .995 ? H.f : M.tskin, in: inn }, claw, tip: c > .01 ? S2 : e0, i };
   });
   // thumb: on the side turned to us; it shrinks back into the palm until only a hard edge is left
   const th = ease(span(U, .28, .82)), tC = sample([X(.06, .06), X(lerp(.2, .16, th), lerp(.17, .11, th)), X(lerp(.35, .22, th), lerp(.262, .125, th)), X(lerp(.5, .27, th), lerp(.285, .118, th))], 5), thumb = { d: path(tube(tC, (v) => k * lerp(lerp(.085, .062, v), .062, th))), f: M.tskin, in: fill([...tC.map((p) => [p[0], p[1] + .02 * k]), [tC.at(-1)[0] + 40, tC.at(-1)[1] + 80], [tC[0][0], tC[0][1] + 120]], M.tskinS, .75) };
@@ -84,9 +85,11 @@ export function hand(o = {}) {
   const R = ribbon({ x: X(.0, 0)[0], y: X(0, 0)[1], ang: 0, w: k * lerp(.208, .172, bony), tight, t, sway: o.sway ?? 0, len: 2.1 });
   const order = fing.slice().sort((a, b) => b.i - a.i), rimO = { w: W, rim, rx: .3, ry: -.45, rw: .22 };
   // the fingers are drawn twice: grown into the palm (one ink round all), then each on its own from the knuckles on, so neighbours stay apart and the same drawing can lie over her hand
-  const own = (cx) => { const id = LB.uid("k"), K0 = X(cx, -2), K1 = X(3, 2.4); return `<clipPath id="${id}"><path d="M${f1(K0[0])} ${f1(K0[1])}H${f1(K1[0])}V${f1(K1[1])}H${f1(K0[0])}Z"/></clipPath><g clip-path="url(#${id})">` + order.map((f) => (f.claw ? solid([f.claw], { w: W * .85 }) : "") + solid([f.part], rimO)).join("") + "</g>"; };
-  const back = solid([{ d: path(ar), f: ad > .995 ? H.f : M.tskin, in: inArm }, thumb, { d: path(palmP), f: pd > .995 ? H.f : M.tskin, in: inPalm }, ...fing.map((f) => f.part)], rimO) + own(.49) + cuff + R.svg;
-  const front = close > 0 || o.front ? own(.49) : "";
+  const own = () => { const box = (cx) => { const id = LB.uid("k"), K0 = X(cx, -2), K1 = X(3, 2.4); return [id, `<clipPath id="${id}"><path d="M${f1(K0[0])} ${f1(K0[1])}H${f1(K1[0])}V${f1(K1[1])}H${f1(K0[0])}Z"/></clipPath>`]; }, [a, da] = box(.49), [b, db] = box(.45);      // the line starts a little further out than the colour: no seam
+    return da + db + order.map((f) => { const id = LB.uid("f"); return (f.claw ? solid([f.claw], { w: W * .85 }) : "") + `<defs><path id="${id}" d="${f.part.d}"/></defs><g clip-path="url(#${a})">${rim ? `<use href="#${id}" fill="none" stroke="${rim}" stroke-width="${f1(W * 1.22)}" transform="translate(${f1(.3 * W)} ${f1(-.45 * W)})"/>` : ""}<use href="#${id}" fill="none" stroke="${E.ink}" stroke-width="${f1(W * 1.7)}" stroke-linejoin="round"/></g><clipPath id="${id}c"><use href="#${id}"/></clipPath><g clip-path="url(#${b})"><use href="#${id}" fill="${f.part.f}"/><g clip-path="url(#${id}c)">${f.part.in}</g></g>`; }).join(""); };
+  const top = () => fing.filter((f) => f.cl > 0).slice().sort((a, b) => b.i - a.i).map((f) => { const id = LB.uid("k"), nn = lerp(.97, .5, Math.min(1, f.cl * 1.25)) * (f.C.length - 1), n = Math.min(f.C.length - 2, Math.floor(nn)), L = [l2(f.C[n], f.C[n + 1], nn - n), ...f.C.slice(n + 1), pol(f.C.at(-1), angOf(f.C.at(-3), f.C.at(-1)), .001 * k)], r = f.claw ? [f.claw.d] : []; return `<clipPath id="${id}"><path d="${path(tube(L, () => k * .062 + W * 1.6))}"/>${r.map((d) => `<path d="${path(tube(f.cs, (v) => k * .05 + W))}"/>`).join("")}</clipPath><g clip-path="url(#${id})">` + (f.claw ? solid([f.claw], { w: W * .85 }) : "") + solid([f.part], rimO) + "</g>"; }).join("");
+  const back = solid([{ d: path(ar), f: ad > .995 ? H.f : M.tskin, in: inArm }, thumb, { d: path(palmP), f: pd > .995 ? H.f : M.tskin, in: inPalm }, ...fing.map((f) => f.part)], rimO) + own() + cuff + R.svg;
+  const front = top();
   if (o.log !== false) { logArm({ owner: "mateo.L", shoulder: X(-1.5, 0), elbow: null, wrist: X(0, 0), k: 1, headH: 1.15 * k, handLen: k, edge: true }); logHand({ owner: "mateo.L", wrist: X(0, 0), tip: fing[1].tip, k: 1, headH: 1.15 * k, big: true, pose: close > 0 ? "hold" : "open", arm: true }); }
   return { back, front, claws: "", at: { palm: X(.28, 0), wrist: X(0, 0), knuckles: X(.42, 0), around: A, tips: fing.map((f) => f.tip), ribbon: R.at } };
 }

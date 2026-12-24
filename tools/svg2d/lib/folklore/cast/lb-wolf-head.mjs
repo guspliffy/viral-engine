@@ -15,7 +15,7 @@ export const eyeBall = (x, y, rx, ry, a = 0) => `<ellipse cx="${f1(x)}" cy="${f1
 // a wet strand: root px, hangs by gravity whatever the head does; sway px at its end
 export function strand(p, L, w, { t = 0, seed = 1, sway = 0, curl = .06, lean = 0, st = 7 } = {}) {
   const C = [p]; for (let i = 1; i <= st; i++) { const u = i / st; C.push([p[0] + lean * L * u + sway * u * u + L * curl * Math.sin(u * (3.2 + 2 * hash(seed)) + seed * 2.1) * u + L * .012 * Math.sin(1.9 * t + seed - u * 2.6) * u, p[1] + L * u]); }
-  return { C, d: path(tube(C, (u) => w / 2 * (u < .12 ? .7 + 2.5 * u : 1 - .93 * ((u - .12) / .88) ** 1.5), { tip: false })) };
+  return { C, d: path(tube(C, (u) => w / 2 * (u < .15 ? .12 + 5.87 * u : 1 - .93 * ((u - .15) / .85) ** 1.5), { tip: false })) };
 }
 export function head(o = {}) {
   const { x = 540, y = 900, k = 400, yaw = 0, pitch = 0, roll = 0, half = -1, breath = 0, warm = .6, t = 0, seed = 1, past, black = 0, hang = 1 } = o, J = clamp(o.jaw ?? .25), rim = o.rim === undefined ? E.moonRim : o.rim;
