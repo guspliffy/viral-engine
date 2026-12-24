@@ -112,3 +112,10 @@ La Tunda (22 Dec 2026), each with several framings in `legend-tunda-world.mjs` V
 (clearing at noon, two paths from above, tree of hanging sandals, stilt roots), `legend-tunda-landing.mjs` `landing(...)` (house on stilts,
 river bank), `legend-tunda-kitchen.mjs` `kitchen(...)` (turquoise kitchen, river window, cups, broken whisk). Sounds: `ai/lt-*` (mud,
 roots, wood, water, comb), `ai/marimba-iowa` (17 real notes, C2-C5), horror beds `ltm-*`.
+
+## nale-ba (give-back 23 Dec 2026)
+- **nale-ba-house** | poor small house in a narrow lane, Bangalore around 1990: teal plank door with chalk words, tiled roof, barred window, cut-open view of lane and room; one lamp-lit room with bar, floor bed, shelves. Moods night / gold / moon / dusk / rain / warm / cold; `open`, `run` (chalk washes off), `rain`, `bolt`, `marks`. 10 views outside `legend-nb-lane.mjs`, 9 inside `legend-nb-room.mjs` (`whiteWater`: thin milky water on a floor), bank `bank/nale-ba.mjs`.
+
+Only in the mirror (23 Dec 2026), views and numbers in `legend-bd-plan.mjs`: `legend-bd-taxi.mjs` (small old taxi inside: front, face, profile, back seat with
+door, passenger seat, big mirror), `legend-bd-car.mjs` (the same taxi outside, dents by itself), `legend-bd-out.mjs` (road under balete trees, flooded street, overgrown
+wreck, shoe in the roots, giant tree), `legend-bd-props.mjs` (cake, towel, bag), `legend-bd-phone.mjs` (a video call in a holder with a small second picture).
