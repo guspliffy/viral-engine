@@ -78,7 +78,7 @@ PIC[14] = ({ t, u }) => {
   const yA = DP.at(cam, 0, 0, 0.3).y, W2 = !first && w.reach > 0.02 ? SH.blackWater({ from: [[-80, yA], [1160, yA]], to: [[-80, 2900], [1160, 2900]], m: 560, reach: w.reach, wet: w.reach, phase: t, depth: 0.7, glow: 1 }) : null;
   const line = Array.from({ length: 9 }, (_, i) => [-4.6 + i * 1.5, 2.1 + 0.35 * hash(i * 3.3)]), b = B.crowd(t, { cam, line, n: 9, detail: 4, headLod: 2, stride: 0.52, dir: [0, -1] });
   const m = DP.at(cam, xO, 0, zO).m, gy = SH.groundY(zO), foot = DP.at(cam, xO, gy, zO), wetAt = first ? 0.18 : clamp(0.2 + 0.5 * soft(T + brk, T + brk + 0.3, t));
-  NOW.wet14 = wetAt; const kids = put(mk("p14", () => N.piggyback({ a: ola(), b: liv(), look: 0.8, side: "R", wet: () => NOW.wet14, beat: 1.0, fear: 1, faceB: { sea: 0.3, seaFrom: -1 } })), t, cam, xO, zO, 56, { y: gy });
+  NOW.wet14 = wetAt; const kids = put(mk("p14", () => N.piggyback({ a: ola(), b: liv(), look: 0.8, side: "R", wet: () => NOW.wet14, beat: 1.0, fear: 1, faceB: { sea: 0.3, seaFrom: -1 } })), t, cam, xO, zO, 72, { y: gy });
   const wid = DR.uid("wt"), deep = W2 ? 0.35 * m * soft(0.35, 0.8, w.reach) : 0, wl = foot.y - deep;   // to his knees
   const fly = (t0, v, n, sd) => spray(-60, 1140, DP.at(cam, cx, SH.groundY(zO + 1.1), zO + 1.1).y, m * 0.75, (t - t0) / 0.75, { T: 0.75, v, n, seed: sd }), sp = fly(brk - 0.03, 3.4, 60, 3) + fly(brk + T - 0.03, 5, 110, 7);
   const kick = spray(foot.x - 60, foot.x + 60, foot.y - deep, m * 0.8, ((t % 0.5) / 0.5), { T: 0.5, v: 1.9, n: w.reach > 0.5 ? 26 : 0, seed: Math.floor(t / 0.5) + 11, side: 1.4 });
