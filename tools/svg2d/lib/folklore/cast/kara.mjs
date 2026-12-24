@@ -7,6 +7,7 @@
 //        and x, y, k (default = its place in KP.VIEWS), swing deg (extra swing of the bells: one kick = 25 -> 0), snow 0..1 on the fur
 //   POSES (the shots)
 //   "over"     KP FRONT (1 8 9 10). lift 0..1: 0 the teeth lie in her hair, .25 a hand's width above, 1 high at the right. hairIn 0..1 = one long hair hangs in the comb (10). sink 0..1 (hair over the teeth, by itself at lift < .1)
+//              armBend -1: the elbow stands outside the frame, only hand and wrist come in from the right as in key-i1 (default 1: the elbow is seen behind the hand)
 //              24 -> 25 s: lift 1 -> 0 in .5 s, ease in, STOP dead. The comb crosses its own cheek at lift .35 to .6: don't hold there
 //   "faces"    KP FACES (2 5 7 11). side 1 (default, right of her) | -1 mirrored (give x too). through 0..1 = the flat hand comes up in front of its eye, the eye looks through the hole at her
 //   "beside"   KP POINT (5B). point 0..1 the long arm rises and points right (reach px: the hand stands that much further out, the arm is straighter; 5B 150); combUp 0..1 the comb over her goes up a hand
@@ -49,7 +50,7 @@ function over(o) {
   const [hx, hy, hk] = KP.VIEWS.FRONT.kara, k = o.k ?? hk, x = o.x ?? hx, y = o.y ?? hy, z = k / hk, S = ([a, b]) => [x + (a - hx) * z, y + (b - hy) * z], t = o.t ?? 0, l = clamp(o.lift ?? 1), [gx, gy, ang, ha] = key3(LIFT, l), g = S([gx, gy]), wet = o.wet ?? 0;
   const F = figure({ k, spine: [[980, 1760], [990, 1300], [960, 860], [735, 520]].map(S), w: [300, 330, 330, 215].map((v) => v * z), t, seed: 4, wet, tone: 0.3, snow: o.snow, strip: k * 0.165, rows: 9, cols: 7, rope: 0.335, bellAt: [0.1, 0.34, 0.47, 0.6], swing: swingOf({ ...o, k }), lightFrom: o.light?.from, vis: ([X, Y]) => X < 1190 && Y < 1700 });
   const H = karaHead({ yaw: 14, pitch: 4, roll: -31, look: [0.12, 0.62], ...o, x, y, k, neck: S([800, 900]) });
-  const C = combArm({ x: g[0], y: g[1], ang, hand: ha, k, from: S([1130, 700]), len: [k * 0.95, k * 0.85], bend: 1, hairIn: o.hairIn, sink: o.sink ?? sm(0.1, 0, l) * 0.75, holeLight: o.holeLight, ray: o.ray, wet, t, lightFrom: o.light?.from, edge: true, frost: o.frost ?? lerp(0.55, 0.15, wet) });
+  const C = combArm({ x: g[0], y: g[1], ang, hand: ha, k, from: S([1130, 700]), len: [k * 0.95, k * 0.85], bend: o.armBend ?? 1, hairIn: o.hairIn, sink: o.sink ?? sm(0.1, 0, l) * 0.75, holeLight: o.holeLight, ray: o.ray, wet, t, lightFrom: o.light?.from, edge: true, frost: o.frost ?? lerp(0.55, 0.15, wet) });
   const back = F.svg + H.svg; return { back, front: C.svg, hands: C.comb + C.hand, head: H.svg, body: F.svg, svg: back + C.svg, at: { ...H.at, ...C.at, bells: F.bells, miss: C.miss } };
 }
 // ---------------------------------------------------------------- beside: next to her (KP POINT), it copies

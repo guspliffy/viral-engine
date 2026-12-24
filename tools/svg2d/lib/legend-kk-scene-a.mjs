@@ -50,7 +50,7 @@ export function breath({ t, per = 2.4, ph = 0, life = 1.7, ...o }) { let s = "";
 export function frontFrame(st = {}) {
   const t = st.t ?? 0, [hx, hy] = V.FRONT.kara, kx = st.kshift ?? [0, 0], cm = st.comb ?? [0, 0], g0 = G("FRONT"), g = st.gul ?? {};
   const R = st.fire ? room("FIRE", { t, ...st.set }) : lane("FRONT", { t, ...(st.flakes ? { snowfall: 0 } : {}), ...st.set }), wind = st.wind ?? 0.2;
-  const C = kara({ pose: st.fire ? "shawled" : "over", ...(st.fire ? { mode: "over" } : {}), t, lift: 0.08, open: 0.3, ...st.kara, x: (st.kara?.x ?? hx) + kx[0], y: (st.kara?.y ?? hy) + kx[1] });
+  const C = kara({ pose: st.fire ? "shawled" : "over", ...(st.fire ? { mode: "over" } : {}), t, lift: 0.08, open: 0.3, armBend: -1, ...st.kara, x: (st.kara?.x ?? hx) + kx[0], y: (st.kara?.y ?? hy) + kx[1] });
   const B = PP.bust({ t, expr: "afraid", look: [0.75, -0.45], ...(st.fire ? { scarf: "off", rim: E.fireRim } : { frost: 0.2, snow: 0.35, snowIn: 0.35 }), ...g, x: g0.x + (g.dx ?? 0), y: g0.y + (g.dy ?? 0), k: g.k ?? g0.k }), q = { R, C, G: B };
   const br = st.breath === null || st.fire ? "" : breath({ at: B.at.mouth, k: g0.k, t, per: st.bper ?? 2.4, ph: st.bph ?? -0.5, a: 0.62 * (st.breath ?? 1), dir: st.bdir });
   return wrap(st.z ?? 1, st.at ?? [540, 900], st.dx ?? 0, st.dy ?? 0, R.back + (st.after?.(q) ?? "") + (st.flakes ? flakes(t, { power: st.flakes, wind, layer: "back" }) : "") + C.back + (st.between?.(q) ?? "") + B.svg + shift(cm[0] - kx[0], cm[1] - kx[1], C.front) + br + (st.over?.(q) ?? "") + R.front + (R.light ?? "") + (st.flakes ? flakes(t, { power: st.flakes, wind, layer: "front", skip: [{ x: g0.x, y: g0.y, rx: 250, ry: 330 }] }) : ""));
