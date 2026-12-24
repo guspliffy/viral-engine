@@ -165,7 +165,7 @@ const MUM = {
     const A = mk(0), B = mk(1), w = clothWall(t, k, st); logBody();
     return { back: w, front: "", hands: A.svg + B.svg, all: w + A.svg + B.svg, at: { broom: { ...G.pose, end: [G.pose.end[0], G.pose.end[1] - li], tips: [G.pose.tips[0], G.pose.tips[1] - li] }, handL: A.at.grip, handR: B.at.grip, tipL: A.at.tip, tipR: B.at.tip, k } }; },
   takeBack(st) {
-    const t = st.t ?? 0, u = st.u ?? 0, tk = st.take ?? 0, H = headOf("mum", st, "SCREAM"), k = H.k, f = st.at ?? [548, 1330], h = st.hold ?? [532, 1010], d = [0.62 * k * tk, -0.2 * k * tk], n = u * 3, fr = n - Math.floor(n), tug = Math.sin(Math.PI * fr) * (u > 0 && u < 1 ? 1 : 0);
+    const t = st.t ?? 0, u = st.u ?? 0, tk = st.take ?? 0, H = headOf("mum", st, "SCREAM"), k = H.k, f = st.at ?? [548, 1330], h = st.hold ?? [532, 1010], d = [0.66 * k * tk, 0.62 * k * tk], n = u * 3, fr = n - Math.floor(n), tug = Math.sin(Math.PI * fr) * (u > 0 && u < 1 ? 1 : 0);
     const F = lay("mum", { ...st, dy: (st.dy ?? 0) - 24 * tk + Math.sin(t * 19) * 2.5 }, "SCREAM", { yaw: -20, expr: "loveLaugh", look: [-0.7, 0.75], pose: { bend: 16 - 8 * tk, side: -3, twist: -4 + 7 * tk } }), S = F.scr(-1), O = F.scr(1);
     F.to(S, [f[0] + (10 + 26 * tug) + d[0] * 0.8, f[1] - 16 * tug + d[1] * 0.7], { z: 0.84, aim: [-0.95, -0.12, 0.2], palm: [0, 0.2, -1], pose: "button", to: "peHold", u: sm(0.05, 0.5, tk), swing: 34, elbow: [H.x - 0.12 * k, H.y + 2.75 * k, 0.45] });
     F.to(O, [h[0] + d[0], h[1] + d[1]], { z: 0.8, aim: [-1, 0.12, 0.2], palm: [0, 0, -1], pose: "peHold", swing: 40, elbow: [H.x + 0.8 * k, H.y + 1.98 * k, 0.3] });
