@@ -2,10 +2,10 @@
 // ============================== USAGE ==============================
 //   HAS = shots done;  draw(shot, t, x) -> svg body (set, people, light). x = the board's kit (board.mjs header). The board does mood, grade, vignette, grain, captions.
 //   roomFrame(st)   ROOM (1, 18, 20, 34's set): the thumbnail. st = { t, push, pushAt, candle, step, boots 0..1, gapA, snow, swing, nail, set: { ..any kitchen("ROOM") option }, and per person { dad, mother, nils, astrid } = options over his own, or false = not there;
-//                   hold: number = Nils on Dad's lap, arms closed 0..1 (18); mid = svg between the table and Astrid; over = svg in front of everybody, under the light }
+//                   hold: number = Nils on Dad's lap, arms closed 0..1, .76 = both forearms seen (18); mid = svg between the table and Astrid; over = svg in front of everybody, under the light }
 //   gapFrame(st)    GAP (6A, 11B, 31): one camera. st = { t, push 1.., a (light), boots 0..1 (0 = EMPTY), come 0..1 (four steps up to the door: soles down at .20 .45 .70 .95), swing, snow, knock (the leaf shivers), dust 0..1 }. Pushes go to [540, 1010].
 //   gapArt(gain, o)  the light of a gap, stronger and bluer at both edges: kitchen(view, { gap: { a: 1, boots: 1, art: gapArt(1) } }); o = more options for the two boots (at, come, swing, pitch)
-//   hold({ t, u, dad, nils, light })   16, 18: Dad's forearms close crossed over Nils's chest, u 0..1
+//   hold({ t, u, dad, nils, light })   16, 18: Dad's forearms close crossed over Nils's chest, u 0 (his hands hold him at the sides) .. .76 (closed, both arms seen)
 //   tk(s, [[t, v], ...]) keyed value (number or array, eased); seg(s, a, b) 0..1 eased; pulse(s, a, d) 1 -> 0 linear; heads(s, keys) -> { headYaw, look, yaw }: the eyes go first, then the head, then the shoulders.
 // Pure functions of their numbers. No random, no clock.
 // ===================================================================
@@ -46,8 +46,8 @@ export function gapFrame(s = {}) {
 // ---------------------------------------------------------------- his arms close round Nils
 export function hold({ t = 0, u = 1, dad = {}, nils = {}, light } = {}) {
   const d = { who: "dad", ...at("LAP", "dad"), t, yaw: 6, headYaw: 38, look: [.8, 0], legs: false, light, ...dad }, n = { who: "nils", ...at("LAP", "nils"), t, yaw: 4, headYaw: 30, pose: "lap", legs: false, z: .4, expr: "afraid", look: [.8, -.2], light, ...nils }, k = d.k, x = n.x, c = n.y + .86 * n.k, e = ease(u);
-  d.hands = { L: { at: [lerp(x - .95 * k, x + .5 * k, e), lerp(c + .42 * k, c + .02 * k, e)], z: lerp(.7, 1.24, e), pose: "flat", palm: [.1, 0, -1], aim: [1, lerp(.3, -.12, e), .02], pole: [-.6, 1, .1], swing: 46 }, R: { at: [lerp(x + 1.1 * k, x - .42 * k, e), lerp(c + .42 * k, c + .2 * k, e)], z: lerp(.7, 1.36, e), pose: "flat", palm: [-.1, 0, -1], aim: [-1, lerp(.3, -.1, e), .02], pole: [.6, 1, .1], swing: 46 }, ...(dad.hands ?? {}) };
-  n.hands = { L: { at: [x - .2 * k, c - .1 * k], z: lerp(1.1, .72, e), pose: "chest", aim: [.4, -.7, .1], pole: [-.5, 1, 0] }, R: { at: [x + .2 * k, c - .12 * k], z: lerp(1.1, .72, e), pose: "chest", aim: [-.4, -.7, .1], pole: [.5, 1, 0] }, ...(nils.hands ?? {}) };
+  d.hands = { L: { at: [lerp(x - .46 * k, x + .5 * k, e), lerp(c - .06 * k, c - .02 * k, e)], z: lerp(.8, 1.3, e), pose: "flat", palm: [.1, 0, -1], aim: [1, lerp(-.3, -.06, e), .02], pole: [-.8, 1, .1], swing: 46 }, R: { at: [lerp(x + .46 * k, x - .4 * k, e), lerp(c - .06 * k, c + .34 * k, e)], z: lerp(.8, 1.4, e), pose: "flat", palm: [-.1, 0, -1], aim: [-1, lerp(-.3, -.04, e), .02], pole: [.8, 1, .1], swing: 46 }, ...(dad.hands ?? {}) };
+  n.hands = { L: { at: [x - .2 * k, c - .16 * k], z: lerp(1.1, .74, e), pose: "chest", aim: [.4, -.7, .1], pole: [-.1, 1, -.4] }, R: { at: [x + .2 * k, c - .18 * k], z: lerp(1.1, .74, e), pose: "chest", aim: [-.4, -.7, .1], pole: [.1, 1, -.4] }, ...(nils.hands ?? {}) };
   return PP.group([d, n]);
 }
 // ---------------------------------------------------------------- ROOM: the thumbnail
@@ -105,13 +105,12 @@ function table(s = {}) {
 }
 SHOT[5] = (t, x) => {
   const s = x.s, b = x.EV.boots[0][0] - x.t0, up = (d) => seg(s, b + d, b + d + .22), set = 1 - seg(s, 0, .62), beam = (d) => seg(s, b + d + .1, b + d + .5), boy = Math.abs(Math.sin((s - b - .3) * Math.PI * 2.6)) * seg(s, b + .3, b + .45);
-  const eat = s < b + .1 ? clamp(.5 - .5 * Math.cos((s + .28) * Math.PI * 2 / 1.12)) : clamp(.5 - .5 * Math.cos((b + .38) * Math.PI * 2 / 1.12)) * (1 - seg(s, b + .25, b + .5)), sp = [lerp(752, 742, eat), lerp(1296, 1088, eat)], ang = lerp(150, 214, eat), bw = [lerp(470, 474, set), 1290 - 86 * set];
-  return table({ t, set: { stove: 1 }, bowls: [{ ...TB.dad, fill: 0 }, TB.nils, TB.astrid], mid: () => VR.bowl({ x: bw[0], y: bw[1], r: 74, fill: .72, spoon: false }).svg, over: () => heldSpoon(sp, ang, 118, eat > .5 ? 1 : 0),
-    mother: { yaw: 14, ...pick(heads(s, [[0, 14, .3, .7], [.55, 16, .4, .7], [b + .02, 18, .5, .5], [b + .24, 52, .9, 0]], 14, .25)), pitch: 9 * (1 - up(0)), expr: { from: "calm", to: "smile", u: .5 + .5 * beam(0) }, hands: { L: { at: [bw[0] - 78, bw[1] + 6], z: .8, pose: "hold", aim: [.7, .3, .3], pole: [-.5, 1, 0] }, R: { at: [bw[0] + 78, bw[1] + 6], z: .8, pose: "hold", aim: [-.7, .3, .3], pole: [.5, 1, 0] } } },
-    astrid: { ...pick(heads(s, [[0, -30, -.4, .6], [b + .12, -26, -.4, .6], [b + .36, 46, .9, 0]], -12, .3)), pitch: 10 * (1 - up(.12)), expr: { from: "calm", to: "smile", u: .4 + .6 * beam(.14) } },
-    nils: { ...pick(heads(s, [[0, -6, 0, .6], [b + .26, -4, 0, .6], [b + .5, 50, .9, -.05]], 6, .3)), y: 890 - 20 * boy, expr: { from: "calm", to: "joy", u: beam(.3) }, hands: { L: NH.L, R: { at: sp, z: .8, pose: "grip", aim: [-.5, lerp(.2, -.7, eat), .3], pole: [.6, 1, 0] } } } });
+  const eat = s < b + .1 ? clamp(.5 - .5 * Math.cos((s + .28) * Math.PI * 2 / 1.12)) : clamp(.5 - .5 * Math.cos((b + .38) * Math.PI * 2 / 1.12)) * (1 - seg(s, b + .25, b + .5)), sp = [lerp(846, 852, eat), lerp(1300, 1022, eat)], ang = lerp(62, -48, eat), bw = [418 + 5 * Math.sin(s * 5) * set, 1196 - 12 * set];
+  return table({ t, set: { stove: 1 }, bowls: [{ ...TB.dad, fill: 0 }, TB.nils, TB.astrid], mid: () => VR.bowl({ x: bw[0], y: bw[1], r: 74, fill: .72, spoon: false }).svg + heldSpoon(sp, ang, 118, 0),
+    mother: { yaw: 14, ...(heads(s, [[0, 14, .3, .7], [.55, 16, .4, .7], [b + .02, 18, .5, .5], [b + .24, 52, .9, 0]], 14, .25)), pitch: 9 * (1 - up(0)), expr: { from: "calm", to: "smile", u: .5 + .5 * beam(0) }, hands: { L: { at: [bw[0] - 78, bw[1] + 6], z: .8, pose: "hold", aim: [.7, .3, .3], pole: [-.5, 1, 0] }, R: { at: [bw[0] + 78, bw[1] + 6], z: .8, pose: "hold", aim: [-.7, .3, .3], pole: [.5, 1, 0] } } },
+    astrid: { ...(heads(s, [[0, -30, -.4, .6], [b + .12, -26, -.4, .6], [b + .36, 46, .9, 0]], -12, .3)), pitch: 10 * (1 - up(.12)), expr: { from: "calm", to: "smile", u: .4 + .6 * beam(.14) }, hands: { L: { at: sp, z: .85, pose: "grip", aim: [.75, lerp(.3, -.7, eat), .2], pole: [-.8, 1, 0] } } },
+    nils: { ...(heads(s, [[0, -6, 0, .6], [b + .26, -4, 0, .6], [b + .5, 50, .9, -.05]], 6, .3)), y: 890 - 20 * boy, expr: { from: "calm", to: "joy", u: beam(.3) } } });
 };
-const pick = (h) => h;
 SHOT[10] = (t, x) => {
   const s = x.f, mid = [TB.mother, TB.nils, TB.astrid];
   if (x.fr === 1) { const L = VS.stairs("STAIRS", { t, snow: .8, door: 1 }); return L.back + L.front + L.light; }
@@ -121,25 +120,27 @@ SHOT[10] = (t, x) => {
 };
 // ---------------------------------------------------------------- 6, 7B, 9B DOORWAY
 const leafClip = (R, inner) => { const [[ex, ey], [ex2, ey2]] = R.at.doorEdge, id = VD.uid("lc"); return `<clipPath id="${id}"><path d="${quad([[ex - 2, ey], [ex2 - 2, ey2], [ex2 - 2, 2060], [ex > 838 ? ex : 1240, 2060], [ex > 838 ? ex : 1240, -160], [ex - 2, -160]])}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`; };
+// the light of the shut door's gap stays under the leaf while it begins to move: no pop between shut and open
+const crack = (R, o, t) => { if (o < .02 || o > .5) return ""; const [ex, ey] = R.at.doorEdge[1], id = VD.uid("ck"), g = VR.gapLight({ q: [[330, 1380], [840, 1380], [840, 1480], [330, 1480]], dir: [0, 420], depth: 420, t }); return `<clipPath id="${id}"><path d="${quad([[330, 1381], [ex, ey + 2], [ex, 1381], [1240, 1381], [1240, 2060], [-120, 2060], [-120, 1481], [330, 1481]])}"/></clipPath><g clip-path="url(#${id})" opacity="${r1(10 * (1 - seg(o, .08, .5))) / 10}">${g.light}${g.slot}</g>`; };
 SHOT[6] = (t, x) => {
   const s = x.f;
   if (x.fr === 0) return gapFrame({ t, push: lerp(1, 1.12, ease(x.f / x.fd)), knock: Math.max(.7 * pulse(t, x.EV.key[0], .16), .5 * pulse(t, x.EV.key[0] + .2, .14)) });
   const d = x.EV.doorOpen[0] - x.f0, o = seg(s, d - .06, d + .3), R = VN.kitchen("DOORWAY", { t, open: o, gap: { a: 1 }, oldBoots: true }), L = R.at.latch, free = seg(s, d + .3, d + .6), out = seg(s, d + .2, d + .5), drop = seg(s, d + .62, d + .95), nb = x.word("L05", "there.") - x.f0;
-  const q = stand("mother", lerp(330, 262, seg(s, d, d + .35)), 700, 1580), hand = [lerp(L[0] + 8, q.x + .62 * q.k, free), lerp(L[1] + 20, q.y + 1.9 * q.k, free)];
+  const q = stand("mother", lerp(330, 262, seg(s, d, d + .35)), 700, 1580), hand = [lerp(Math.max(L[0] + 8, q.x + .95 * q.k), q.x + .2 * q.k, free), lerp(L[1] + 20, q.y + 2.3 * q.k, free)];
   const m = P("mother", { ...q, y: q.y + 9 * drop, t, yaw: 60, headYaw: tk(s, [[d + .1, 62], [d + .5, 82], [nb - .1, 80], [nb + .3, 58]]), pitch: tk(s, [[d + .2, 0], [d + .55, 5], [nb + .1, 2]]), look: tk(s, [[d + .3, [.8, .3]], [nb, [.8, .3]], [nb + .2, [.7, 0]]]), expr: { from: "listen", to: "smile", u: drop }, light: cold(600, 900), hands: { ...(free < .99 ? { R: { at: hand, z: lerp(.5, .2, free), pose: free < .5 ? "grip" : "relax", aim: [lerp(.9, .1, free), lerp(.1, 1, free), .1], pole: [-.2, 1, 0] } } : { R: { at: hand, z: .2, pose: "relax", aim: [.1, 1, .1], pole: [-.2, 1, 0] } }) } });
-  return pushed(1, [600, 1000], R.back + R.table + R.things + m.svg + R.front + R.light);
+  return pushed(1, [600, 1000], R.back + crack(R, o, t) + R.table + R.things + m.svg + R.front + R.light);
 };
 SHOT[7] = (t, x) => {
   const s = x.f;
   if (x.fr === 0) {
-    const R = VN.kitchen("WALL", { t }), n = 3.2, uu = clamp(s / 2.2) * n, u = (Math.floor(uu) + ease((uu % 1) * 1.6)) / n, g = x.word("L06", "guards") - x.f0, st = seg(s, g - .12, g + .16), dn = seg(s, g + .2, g + .6), AK = V.WALL.people.astrid, k = AK[2] * .82, ax = AK[0] + 60, ay = AK[1] - 80, by = ay + lerp(1.42, 1.02, clamp(u)) * k, base = [ax - .13 * k + .1 * k, by - .02 * k], ck = [ax - .3 * k, ay + lerp(.12, .34, dn) * k];
-    const b = PP.buttoning({ t, u: clamp(u), light: { from: [900, 1500], col: E.candlePool, a: .35 }, mother: { legs: true, talk: x.talk("L06", t), expr: "smile", ...heads(s, [[0, 46, .6, .75], [.55, 44, .6, .75], [.8, 44, .75, .35], [1.6, 46, .75, .35], [1.8, 46, .6, .7], [g - .1, 46, .75, .3]], 40, .25) }, astrid: { legs: true, expr: { from: "listen", to: "smile", u: .8 * seg(s, g, g + .3) }, headYaw: -34 + 5 * st, look: [-.65, -.35], roll: 4 * st }, hands: st > .01 ? { R: { at: [lerp(base[0], ck[0], st), lerp(base[1], ck[1], st)], z: lerp(.4, .62, st), pose: "flat", palm: "away", aim: [.6, -.8, .05], pole: [.2, 1, .2] } } : undefined });
+    const R = VN.kitchen("WALL", { t }), n = 3.2, uu = clamp(s / 2.2) * n, u = (Math.floor(uu) + ease((uu % 1) * 1.6)) / n, g = x.word("L06", "guards") - x.f0, st = seg(s, g - .12, g + .16), dn = seg(s, g + .2, g + .6), AK = V.WALL.people.astrid, k = AK[2] * .82, ax = AK[0] + 60, ay = AK[1] - 80, by = ay + lerp(1.42, 1.02, clamp(u)) * k, base = [ax - .13 * k + .1 * k, by - .02 * k], ck = [ax - lerp(.5, .56, dn) * k, ay + lerp(.8, 1.02, dn) * k];
+    const b = PP.buttoning({ t, u: clamp(u), light: { from: [900, 1500], col: E.candlePool, a: .35 }, mother: { legs: true, talk: x.talk("L06", t), expr: "smile", ...heads(s, [[0, 46, .6, .75], [.55, 44, .6, .75], [.8, 44, .75, .35], [1.6, 46, .75, .35], [1.8, 46, .6, .7], [g - .1, 46, .75, .3]], 40, .25) }, astrid: { legs: true, expr: { from: "listen", to: "smile", u: .8 * seg(s, g, g + .3) }, headYaw: -34 + 5 * st, look: [-.65, -.35], roll: 4 * st }, hands: st > .01 ? { R: { at: [lerp(base[0], ck[0], st), lerp(base[1], ck[1], st)], z: lerp(.4, .6, st), pose: "flat", palm: "away", aim: [.8, lerp(-.4, -.35, st), .05], pole: [.2, 1, .2] } } : undefined });
     return pushed(1, [520, 950], R.back + b.svg + R.table + R.things + R.front + R.light);
   }
   const d = x.EV.doorShut[0] - x.f0, o = tk(s, [[0, .8], [d - .75, .62], [d, 0]]), kn = .6 * pulse(s, d, .16), R = VN.kitchen("DOORWAY", { t, open: o < .012 ? 0 : o, oldBoots: true, knock: kn, gap: { a: 1 } }), ex = (R.at.doorEdge[0][0] + R.at.doorEdge[1][0]) / 2, c = clamp((ex - 250) / 590), k = 318;
-  const q = { x: lerp(236, 372, ease(c)), y: 700, k }, hand = [Math.min(ex - 34, q.x + 1.36 * k), 1010 + 10 * c];
-  const m = P("mother", { ...q, t, yaw: 142, headYaw: tk(s, [[0, 118], [d, 112]]), look: [.7, .4], expr: "smile", lean: 3 * c, light: cold(700, 900, .3), hands: { R: { at: hand, z: -.75, pose: "flat", palm: "away", aim: [.5, -.8, -.1], pole: [.3, 1, 0], over: false } } });
-  return pushed(1, [600, 1000], R.back + R.table + R.things + m.svg + R.front + R.light);
+  const q = { x: lerp(236, 372, ease(c)), y: 700, k }, hand = [Math.min(ex - 34, q.x + 1.36 * k), 1070 + 10 * c];
+  const m = P("mother", { ...q, t, yaw: 142, headYaw: tk(s, [[0, 118], [d, 112]]), look: [.7, .4], expr: "smile", lean: 3 * c, light: cold(700, 900, .3), hands: { R: { at: hand, z: -.75, pose: "flat", palm: "away", aim: [1, -.25, -.1], pole: [.2, 1, 0], over: false } } });
+  return pushed(1, [600, 1000], R.back + crack(R, o, t) + R.table + R.things + m.svg + R.front + R.light);
 };
 // ---------------------------------------------------------------- 8, 9A, 12A TOP: Nils and the nail
 const NAIL_L = 20;
@@ -152,20 +153,20 @@ function top(s = {}) {
   const n = P("nils", { ...at("TOP", "nils"), t, table: V.TOP.tableBack, light: warm("TOP", .4), ...s.nils(nl.head) });
   return pushed(s.push, [540, 1000], R.back + n.front + R.table + R.things + cd + (loose ? nl.svg : "") + n.hands + R.front + R.light);
 }
-const press = (h, o = {}) => ({ at: [h[0] + 6, h[1] + 2], z: .8, pose: "pointUp", aim: [-1, .1, .25], pole: [-.5, 1, -.4], ...o });
+const press = (h, o = {}) => ({ at: [h[0] + 6, h[1] + 2], z: .95, pose: "pointUp", aim: [-1, .05, .2], pole: [.7, 1, .1], ...o }), LAPH = { at: [640, 1400], z: .3, pose: "relax", aim: [.3, 1, .2], over: false };      // one arm works, the other hand lies under the table: nothing covers the candle
 SHOT[8] = (t, x) => {
   const s = x.s, i = x.EV.nailIn[0] - x.t0, out = 150 * (1 - seg(s, 0, .16)) + 52 * (1 - seg(s, i - .16, i + .02)), away = seg(s, .72, .98), pt = seg(s, .88, 1.1), sh = damp(s, 1.08, 3, 6);
   const h = heads(s, [[0, -26, -.7, .8], [.5, -24, -.6, .7], [.85, -8, .1, -.1], [1.06, 40, .9, -.05], [1.6, 34, .8, -.05], [1.8, 22, .5, 0]], -10, .3);
-  return top({ t, wax: 1, out, nils: (hd) => ({ ...h, y: 830 - 14 * pt + 10 * sh, roll: tk(s, [[0, -4], [i, -5], [1.05, 5]]), expr: { from: "smile", to: "joy", u: seg(s, .5, .85) }, talk: x.talk("L07", t), hands: { L: away > .99 ? { at: [560, 1330], z: .8, pose: "rest", aim: [.6, .1, .5], pole: [-.5, 1, 0] } : press([lerp(hd[0], 556, away), lerp(hd[1], 1330, away)], { aim: [lerp(-1, -.3, away), .1, lerp(.25, .5, away)] }), R: pt < .01 ? { at: [850, 1290], z: .7, pose: "rest", aim: [-.6, .1, .5], pole: [.5, 1, 0] } : { at: [lerp(850, 962, pt) + 14 * sh, lerp(1290, 1010, pt)], z: lerp(.7, .85, pt), pose: "pointUp", aim: [lerp(-.6, 1, pt), lerp(.1, -.18, pt), .25], pole: [.4, 1, 0] } } }) });
+  return top({ t, wax: 1, out, nils: (hd) => { const g = tk(s, [[i + .06, [hd[0] + 6, hd[1] + 2]], [i + .3, [622, 1258]], [.76, [622, 1254]], [.9, [800, 1240]], [1.08, [985, 1000]], [3, [985, 1000]]]), ax = tk(s, [[.76, -1], [1.02, 1]]); return { ...h, x: 735, y: 830 - 14 * pt + 10 * sh, roll: tk(s, [[0, -4], [i, -5], [1.05, 5]]), expr: { from: "smile", to: "joy", u: seg(s, .5, .85) }, talk: x.talk("L07", t), hands: { L: LAPH, R: { at: [g[0] + 14 * sh, g[1]], z: .95, pose: "pointUp", aim: [ax, lerp(.05, -.3, pt), .2 + .7 * (1 - Math.abs(ax))], pole: [.7, 1, .1] } } }; } });
 };
 SHOT[9] = (t, x) => {
   const s = x.f;
-  if (x.fr === 0) { const d = x.EV.ding[0] - x.f0, u = clamp(.46 + (s - d) / .9, .001, 1); return top({ t, wax: .42, fall: u, jump: -4 * pulse(s, d, .1), nils: () => ({ yaw: -6, ...pick(heads(s, [[0, -26, -.6, .7], [d, -24, -.6, .9], [d + .3, 6, .3, 0]], -6, .3)), expr: { from: "smile", to: "laugh", u: seg(s, d - .1, d + .15) }, y: 830 - 12 * Math.abs(Math.sin((s - d) * 11)) * seg(s, d + .1, d + .25), hands: { L: { at: [596, 1330], z: .7, pose: "rest", aim: [.6, .1, .5], pole: [-.5, 1, 0] }, R: { at: [790, 1320], z: .7, pose: "rest", aim: [-.6, .1, .5], pole: [.5, 1, 0] } } }) }); }
+  if (x.fr === 0) { const d = x.EV.ding[0] - x.f0, u = clamp(.46 + (s - d) / .9, .001, 1); return top({ t, wax: .42, fall: u, jump: -4 * pulse(s, d, .1), nils: () => ({ yaw: -6, ...(heads(s, [[0, -26, -.6, .7], [d, -24, -.6, .9], [d + .3, 6, .3, 0]], -6, .3)), expr: { from: "smile", to: "laugh", u: seg(s, d - .1, d + .15) }, x: 735, y: 830 - 12 * Math.abs(Math.sin((s - d) * 11)) * seg(s, d + .1, d + .25), hands: { L: LAPH, R: { at: [760, 1290], z: .7, pose: "rest", aim: [-.6, .1, .5], pole: [.5, 1, 0] } } }) }); }
   const d = x.EV.doorOpen[1] - x.f0, o = seg(s, d - .05, d + .17), R = VN.kitchen("DOORWAY", { t, open: o, oldBoots: true, gap: { a: 1 } }), come = seg(s, d, d + .34), arms = seg(s, d + .06, d + .42), q = stand("dad", 585, lerp(660, 640, come), lerp(1462, 1492, come)), k = q.k, wv = 4 * Math.sin(s * 9) * arms, lit = { from: [585, 1500], col: E.candlePool, a: .75 };
   const hd = (g) => ({ at: [585 + g * lerp(.75, 1.75, arms) * k, 640 + lerp(1.9, .98, arms) * k + g * wv], z: .7, pose: "relax", palm: "us", aim: [g * lerp(.3, .8, arms), lerp(.8, -.35, arms), .4], swing: 40 }), was = Object.fromEntries(["coat", "coatS", "coatL"].map((c) => [c, M[c]])); M.coat = mix(M.coat, M.trous, .4); M.coat = mix(M.coat, E.candlePool, .14); M.coatS = mix(M.coatS, M.hairMS, .4); M.coatL = mix(M.coatL, E.candlePool, .3);
   const dd = o < .02 ? "" : P("dad", { ...q, t, wear: "past", snow: .45, pale: 0, expr: { from: "smile", to: "joy", u: come }, roll: 3 * Math.sin(s * 7) * arms, headYaw: 0, look: [-.15, .4], light: lit, hands: { L: hd(-1), R: hd(1) } }).svg; Object.assign(M, was);
   const run = seg(s, d + .2, d + 1.15), rr = clamp((s - d - .2) / .95), n = s < d + .2 ? "" : P("nils", { x: lerp(330, 452, run), y: lerp(1820, 1290, run), k: lerp(262, 196, run), t, yaw: 170, headYaw: 168, pose: "run", step: 1.7 * rr, expr: "joy", light: cold(585, 900, .2) }).svg;
-  return pushed(1, [585, 900], R.back + R.table + R.things + R.light + (o < .98 ? leafClip(R, dd) : dd) + VS.snowAir({ t, a: .7 * come, box: [330, 430, 1000, 1500], near: true, skip: [{ x: 585, y: 660, rx: 110, ry: 130 }] }) + n + R.front);
+  return pushed(1, [585, 900], R.back + crack(R, o, t) + R.table + R.things + R.light + (o < .98 ? leafClip(R, dd) : dd) + VS.snowAir({ t, a: .7 * come, box: [330, 430, 1000, 1500], near: true, skip: [{ x: 585, y: 660, rx: 110, ry: 130 }] }) + n + R.front);
 };
 // ---------------------------------------------------------------- 11 the wet prints; the boots come up
 SHOT[11] = (t, x) => {
@@ -177,7 +178,7 @@ SHOT[11] = (t, x) => {
 SHOT[12] = (t, x) => {
   const s = x.f;
   if (x.fr === 0) { const i = x.EV.nailIn[1] - x.f0, out = 90 * (1 - seg(s, 0, .3)) + 70 * (1 - seg(s, .3, i + .03)), j = 1 - seg(s, i, i + .3), sx = j * (5 * Math.sin(t * 41) + 3 * Math.sin(t * 27)), sy = j * 5 * Math.sin(t * 36 + 1), b = seg(s, i + .22, i + .55);
-    return top({ t, wax: .9, out: Math.max(0, out + sx * (out > 6 ? 1 : 0)), nils: (h) => ({ yaw: -12, ...pick(heads(s, [[0, -22, -.6, .75], [i, -22, -.6, .75], [i + .3, 14, .8, -.1]], -8, .3)), shake: .35, pitch: 4 * (1 - b), expr: { from: "afraid", to: "terror", u: .5 * seg(s, i, i + .3) }, hands: { L: press([lerp(h[0], h[0] + 44, b), lerp(h[1] + sy, h[1] + 40, b)], { aim: [-1, .1, .25] }), R: { at: [840, 1300], z: .7, pose: "rest", aim: [-.6, .1, .5], pole: [.5, 1, 0] } } }) }); }
+    return top({ t, wax: .9, out: Math.max(0, out + sx * (out > 6 ? 1 : 0)), nils: (h) => ({ yaw: -12, ...(heads(s, [[0, -20, -.7, .38], [i, -20, -.7, .38], [i + .3, 14, .8, -.1]], -8, .3)), shake: .35, pitch: 3 * (1 - b), expr: { from: "afraid", to: "terror", u: .45 + .3 * seg(s, i, i + .3) }, ...(s < i + .25 ? { blink: 0 } : {}), x: 735, hands: { L: LAPH, R: press([lerp(h[0], h[0] + 60, b), lerp(h[1] + sy, h[1] + 30, b)]) } }) }); }
   const w = (n) => x.word("L11", n) - x.f0, em = w("empty"), wr = w("wrong"), re = w("real"), h = heads(s, [[0, 0, 0, 0], [wr - .15, 0, 0, 0], [wr + .1, -22, -.95, .02], [re - .3, -22, -.95, .02], [re, 24, .95, .1], [em - .1, 24, .95, .1], [em + .15, 24, .95, .25], [em + .75, 0, 0, 0]], 0, .15), R = VN.kitchen("BETWEEN", { t, gap: { a: 1, boots: 1, snow: .7, step: seg(s, em, em + .26), art: gapArt(.8, { swing: 16 * damp(s, em + .26, 2, 3) }) } });
   const d = P("dad", { ...at("BETWEEN", "dad"), t, yaw: 24, headYaw: 40, look: [.8, 0], blink: 0, table: V.BETWEEN.tableBack, light: warm("ROOM") }), a = P("astrid", { ...at("BETWEEN", "astrid"), t, ...h, expr: { from: "afraid", to: "terror", u: .35 * seg(s, em, em + .3) }, light: { from: [250, 1500], col: E.candlePool, a: .35 } });
   return pushed(lerp(1, 1.07, ease(x.f / x.fd)), [600, 1010], R.back + d.front + R.table + R.things + d.hands + a.svg + R.front + R.light);
@@ -191,23 +192,23 @@ SHOT[14] = (t, x) => {
 };
 // ---------------------------------------------------------------- 15 up on to his lap; 16 the arms close
 SHOT[15] = (t, x) => {
-  const s = x.s, u = seg(s, -.15, 1.55), R = VN.kitchen("TOP", { t, nail: lerp(.55, .8, x.u), wax: .4 }), pos = [lerp(400, 650, u) , lerp(1110, 950, u) - 120 * Math.sin(Math.PI * u) * (1 - .3 * u)];
+  const s = x.s, u = seg(s, -.15, 1.55), R = VN.kitchen("TOP", { t, nail: lerp(.55, .8, x.u), wax: .4 }), pos = [lerp(400, 650, u) , lerp(1110, 950, u) - 150 * Math.sin(Math.PI * u) * (1 - .3 * u)];
   const g = hold({ t, u: .4 * seg(s, 1.35, 1.9), light: warm("TOP", .45), dad: { x: 600, y: 640, k: 320, blink: 0, headYaw: 36 }, nils: { x: pos[0], y: pos[1], k: 250, expr: { from: "stare", to: "afraid", u: seg(s, 1, 1.6) }, headYaw: tk(s, [[0, -20], [.7, -4], [1.5, 26]]), look: tk(s, [[0, [-.4, -.3]], [.6, [.1, -.8]], [1.4, [.8, 0]]]), roll: tk(s, [[0, -9], [.8, 6], [1.6, 0]]) } });
   return R.back + g.svg + R.table + R.things + R.front + R.light;
 };
 SHOT[16] = (t, x) => {
-  const s = x.s, u = lerp(.4, 1, seg(s, 0, .7)), rc = seg(s, .9, 1.7), pull = seg(s, 1.8, 2.05) - seg(s, 2.2, 2.5), R = VN.kitchen("LAP", { t, nail: .82, wax: .36 }), light = { from: [860, 1650], col: E.candlePool, a: .35 }, sq = seg(s, .3, .7), push2 = .5 + .5 * Math.sin(s * 8), k = 330;
+  const s = x.s, u = lerp(.4, .76, seg(s, 0, .7)), rc = seg(s, .9, 1.7), pull = seg(s, 1.8, 2.05) - seg(s, 2.2, 2.5), R = VN.kitchen("LAP", { t, nail: .82, wax: .36 }), light = { from: [860, 1650], col: E.candlePool, a: .35 }, sq = seg(s, .3, .7);
   const g = hold({ t, u, light, dad: { blink: 0, headYaw: 38 }, nils: { x: 470 + 4 * pull, y: 1010 - 8 * sq, headYaw: 40, look: [.95, -.35], roll: -7 * sq, expr: { from: "afraid", to: "plead", u: sq }, shake: .15 * sq } });
-  const m = P("mother", { x: lerp(960, 900, rc) + 12 * pull, y: 760, k: 280, t, yaw: -48, headYaw: -56, expr: "plead", look: tk(s, [[1.6, [-.8, .4]], [2.2, [-.8, .4]], [2.45, [-.8, -.4]]]), legs: false, lean: -6 * rc + 9 * pull, light, hands: { L: { at: [lerp(880, 676, rc) + 10 * pull, lerp(1230, 1186, rc)], z: 1.2, pose: "grip", aim: [-1, .2, .1], pole: [.2, 1, 0] }, R: { at: [lerp(960, 742, rc) + 10 * pull, lerp(1330, 1318, rc)], z: 1.3, pose: "grip", aim: [-1, -.1, .1], pole: [.3, 1, 0] } } }); void push2; void k;
+  const m = P("mother", { x: lerp(960, 900, rc) + 12 * pull, y: 760, k: 280, t, yaw: -48, headYaw: -56, expr: "plead", look: tk(s, [[1.6, [-.8, .4]], [2.2, [-.8, .4]], [2.45, [-.8, -.4]]]), legs: false, lean: -6 * rc + 9 * pull, light, hands: { L: { at: [lerp(880, 694, rc) + 7 * pull, lerp(1230, 1128, rc)], z: 1.2, pose: "grip", aim: [-1, .1, .1], pole: [.2, 1, 0] }, R: { at: [lerp(960, 712, rc) + 7 * pull, lerp(1330, 1262, rc)], z: 1.3, pose: "grip", aim: [-1, -.1, .1], pole: [.3, 1, 0] } } });
   return R.back + m.front + g.svg + m.hands + R.table + R.things + R.front + R.light;
 };
 // ---------------------------------------------------------------- 17 the nail
 SHOT[17] = (t, x) => {
   const s = x.s, d = x.EV.ding[1] - x.t0, f = d - .46 * .9, u = (s - f) / .9, R = VN.kitchen("NAIL", { t, candleArt: false, wax: .52 }), hit = pulse(s, d, .3), c = VR.candle({ x: 540, y: 1800 - 5 * pulse(s, d, .08), k: 1100, h: .52, nailY: .44, t, flame: 1 - .35 * hit * Math.abs(Math.sin(s * 34)), lean: 0, ...(u > 0 ? { fall: clamp(u, .001, 1) } : { nail: lerp(.85, 1, ease(s / f)) }) });
-  return R.back + R.table + c.svg + R.front + R.light;
+  return pushed(1, [540, 960], R.back + R.table + c.svg + R.front + R.light, -80 * seg(s, .5, 1.05));
 };
 // ---------------------------------------------------------------- 18 ROOM: nobody dares
-SHOT[18] = (t, x) => roomFrame({ t, push: lerp(1, 1.06, x.u), hold: 1, set: { nailLeft: false, wax: .34 }, step: 1, swing: 3 * Math.sin(t * 1.7), dad: { x: 436, y: 905, k: 190, headYaw: 40, blink: 0 }, nils: { x: 396, y: 1062, k: 142, headYaw: 44, look: [.9, -.1], expr: "terror" }, mother: { x: 236, y: 900, k: 184, yaw: 40, headYaw: 46, look: [.9, .1], expr: "terror", lean: 6, idle: .2, hands: { L: { at: [250, 1190], z: 1, pose: "relax", aim: [1, .1, .2], pole: [-.3, 1, 0] }, R: { at: [330, 1160], z: 1, pose: "relax", aim: [1, -.1, .2], pole: [.2, 1, 0] } } },
+SHOT[18] = (t, x) => roomFrame({ t, push: lerp(1, 1.06, x.u), hold: .76, mid: VR.nailFall({ x: V.ROOM.candle[0], y: V.ROOM.candle[1] + 34, k: 150, u: 1 }).svg, set: { nailLeft: false, wax: .34 }, step: 1, swing: 3 * Math.sin(t * 1.7), dad: { x: 436, y: 905, k: 190, headYaw: 40, blink: 0 }, nils: { x: 396, y: 1062, k: 142, headYaw: 44, look: [.9, -.1], expr: "terror" }, mother: { x: 236, y: 900, k: 184, yaw: 40, headYaw: 46, look: [.9, .1], expr: "terror", lean: 6, idle: .2, hands: { L: { at: [250, 1190], z: 1, pose: "relax", aim: [1, .1, .2], pole: [-.3, 1, 0] }, R: { at: [330, 1160], z: 1, pose: "relax", aim: [1, -.1, .2], pole: [.2, 1, 0] } } },
   astrid: { ...stand("astrid", 632, 985, 1770), pose: "stand", yaw: 40, headYaw: 48, look: [.9, .1], expr: "terror", idle: .2, hands: undefined }, });
 
 export const HAS = Object.keys(SHOT).map(Number);
