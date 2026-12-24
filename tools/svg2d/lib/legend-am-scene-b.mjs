@@ -31,9 +31,9 @@ const kid = (o) => PP.person("kiyo", o), sv = (q) => (typeof q === "string" ? q 
 const cloud = (p, k, b) => (!b || b.a === 0 ? "" : RC.breath({ x: p.at.mouth[0] + (b.dir?.[0] ?? 1) * 0.16 * k, y: p.at.mouth[1] + 0.05 * k, k, dir: [1, 0.05], ...b }));   // starts beside the mouth: the cloud never lies on her eyes
 // a person (and what she wears) in the colours of another light, then back to the shot's own
 const inMood = (x, a, b, u, fn) => { AM.mood(a, b, u); const s = fn(); AM.mood(x.mood, x.moodB, x.moodU); lift(LIFT(x)); return s; };
-// the night has to read on a phone: every colour of the mood goes up a curve (dark ones most), ink and the black coat stay: lighter, no veil
-const LIFT = (x) => (x.shot === 14 && x.framing === "A" ? 0.76 : x.shot >= 20 && x.shot <= 24 ? 0.8 : 1), HEX = /^#[0-9a-f]{6}$/i;
-function lift(g) { if (g === 1) return; for (const k of Object.keys(M)) if (k !== "ink" && k !== "vig" && !k.startsWith("coat") && typeof M[k] === "string" && HEX.test(M[k])) M[k] = "#" + [1, 3, 5].map((i) => Math.round(255 * (parseInt(M[k].slice(i, i + 2), 16) / 255) ** g).toString(16).padStart(2, "0")).join(""); }
+// the night has to read on a phone: every colour of the mood goes up a curve (dark ones most), ink and the black coat stay, the red and blue of the cloak hardly move: lighter, no veil
+const LIFT = (x) => (x.shot === 14 && x.framing === "A" ? 0.65 : x.shot >= 20 && x.shot <= 24 ? 0.74 : 1), HEX = /^#[0-9a-f]{6}$/i;
+function lift(g) { if (g === 1) return; for (const k of Object.keys(M)) if (k !== "ink" && k !== "vig" && !k.startsWith("coat") && typeof M[k] === "string" && HEX.test(M[k])) M[k] = "#" + [1, 3, 5].map((i) => Math.round(255 * (parseInt(M[k].slice(i, i + 2), 16) / 255) ** (/^(red|blue)/.test(k) ? 0.4 + 0.6 * g + 0.1 : g)).toString(16).padStart(2, "0")).join(""); }
 // her with the coat on. hold "edges": both fists on the front edges, "collar": both at the collar. arms: a hand's own targets { L, R } go along with it
 function dressed(st, x) {
   const k = st.kid.k, t = st.t, p0 = PP.person("kiyo", { coat: true, t, ...st.kid, hands: undefined }), C0 = st.hold ? coatOn({ at: p0.at, k, t, ...st.coat, light: st.coat?.light > 0.5 ? 1 : 0 }) : null;
