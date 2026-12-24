@@ -58,6 +58,7 @@ for (const [m, a, b] of [[SA, 1, 24], [SB, 1, 24]]) for (let n = a; n <= b; n++)
 const SH = Object.fromEntries(TIM.shots.map((s) => [s.shot, s]));
 const ALL = TIM.shots.map((s, i) => ({ id: "S" + String(s.shot).padStart(2, "0"), n: s.shot, at: s.t0, end: i === TIM.shots.length - 1 ? TIM.end : s.t1 }));
 export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
+export const CUTS = TIM.shots.flatMap((q) => (q.framings ?? []).slice(1).map((f) => f[1]));   // the cuts inside a shot (framings): no pop is measured over them
 function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.end + 1e-9) s = q; return s ?? ALL[ALL.length - 1]; }
 
 // ---------------------------------------------------------------- captions (band y 150-420; CAPY per shot, default 285)
