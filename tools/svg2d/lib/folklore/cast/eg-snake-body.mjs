@@ -29,7 +29,7 @@ export function body(o) {
   const A = edge(-1), B = edge(1), body2 = tip ? [...A, [C[n][0] + C[n][2] * C[n][4] * tip, C[n][1] + C[n][3] * C[n][4] * tip], ...B.slice().reverse()] : [...A, ...B.slice().reverse()], dB = rel(body2, 10);
   let s = "";
   if (o.shadow !== 0) { const sx = (o.shadowAt ?? [0, 0.12]); s += `<path d="${dB}" transform="translate(${R1(sx[0] * wm)} ${R1(sx[1] * wm)})" fill="#030708" stroke="#030708" stroke-width="${R1(wm * 0.09)}" stroke-linejoin="round" opacity="${o.shadow ?? 0.55}"/>`; }
-  s += `<clipPath id="${uid}"><path id="${uid}p" d="${dB}"/></clipPath><use href="#${uid}p" fill="${M.scD}" stroke="${EG.INK}" stroke-width="${R1(wI * 2.4)}" stroke-linejoin="round"/><g clip-path="url(#${uid})">`;
+  s += `<clipPath id="${uid}"><path id="${uid}p" d="${dB}"/></clipPath><path d="${rel(A, q, false)}${rel(B, q, false)}" fill="none" stroke="${EG.INK}" stroke-width="${R1(wI * 2.6)}" stroke-linejoin="round"/><use href="#${uid}p" fill="${M.scD}"/><g clip-path="url(#${uid})">`;
   // ---- scales in rows, small toward the edge
   const T = ["", "", "", ""]; let kD = "", kL = "", gl = "", scarS = ""; const j0 = Math.floor((-Ls - fl) / Ls), j1 = Math.ceil((len + Ls - fl) / Ls), rr = Math.ceil(180 / dA), back0 = belly + 180;
   const scar = o.scar ? { a: o.scar[0] * k, b: o.scar[1] * k, f: o.scar[2] ?? 0 } : null, wrap = (v) => ((v + 540) % 360) - 180;
@@ -38,8 +38,8 @@ export function body(o) {
     const f = wrap(back0 + (r + 0) * dA), rowA = Math.abs(r * dA); if (Math.abs(f) > 91 || rowA > 180 - BH + 4) continue;
     const s1 = (j + (Math.abs(r) % 2) / 2) * Ls, sc = s1 + fl; if (sc < -Ls || sc > len + Ls || inScar(s1, f)) continue;
     const hs = hash(j * 12.7 + r * 5.3 + seed), g = Math.abs(f) > 74 ? 0.8 : 1, a = 0.47 * g, V = [[0.64, 0], [0.16, a], [-0.2, a * 0.8], [-0.36, 0], [-0.2, -a * 0.8], [0.16, -a]].map(([u, v]) => P(sc + u * Ls * (1 + 0.08 * (hs - 0.5)), clamp(f + v * dA, -90, 90)));
-    const pn = 0.24 * Math.sin(s1 / k * 2.1 + r * 0.55 + seed) + 0.16 * Math.sin(s1 / k * 4.7 - r * 0.9), lm = lamAt(sc, f), v = lm + (hs - 0.5) * 0.34 + pn, i = v < 0.02 ? 0 : v < 0.45 ? 1 : v < 0.86 ? 2 : 3, d = rel(V, q);
-    T[i] += d; if (lod && Math.abs(f) < 82) { const m = rel([P(sc - 0.26 * Ls, f), P(sc + 0.46 * Ls, f)], q, false); if (v > 0.42) kL += m; else if (v > -0.1) kD += m; if (lm > 0.8 && hs > 0.62) gl += rel([P(sc - 0.1 * Ls, f - dA * 0.24), P(sc + 0.26 * Ls, f - dA * 0.2)], q, false); }
+    const bu = s1 / k / 1.55 + seed * 0.37, bar = rowA > 52 && rowA < 126 && bu - Math.floor(bu) < 0.34 + 0.12 * hash(Math.floor(bu) + r) ? 0.75 : 0, pn = 0.3 * Math.sin(s1 / k * 1.3 + r * 0.42 + seed) + 0.2 * Math.sin(s1 / k * 3.1 - r * 0.8), lm = lamAt(sc, f), v = lm + (hs - 0.5) * 0.3 + pn - bar, i = v < 0.02 ? 0 : v < 0.45 ? 1 : v < 0.86 ? 2 : 3, d = rel(V, q);
+    T[i] += d; if (lod && Math.abs(f) < 82) { const m = rel([P(sc - 0.26 * Ls, f), P(sc + 0.46 * Ls, f)], q, false); if (v > 0.42) kL += m; else if (v > -0.1 && !(dim > 0.2)) kD += m; if (lm > 0.8 && v > 0.5 && hs > 0.5) gl += rel([P(sc - 0.1 * Ls, f - dA * 0.24), P(sc + 0.26 * Ls, f - dA * 0.2)], q, false); }
   }
   const op = lod === 0;
   s += `<path d="${T[0]}" fill="${mix(M.scD, M.sc, 0.55)}"/><path d="${T[1]}" fill="${mix(M.sc, M.sc2, 0.55)}"/><path d="${T[2]}" fill="${mix(M.sc2, M.scL, 0.4)}"/><path d="${T[3]}" fill="${mix(M.scL, M.ridge, 0.22)}"/>`;
@@ -59,9 +59,9 @@ export function body(o) {
   const wv = (i, a, b) => a * Math.sin((C[i][5]) / k * 3.1 + seed) + b * Math.sin((C[i][5]) / k * 7.7 + seed * 2);
   const term = (i, lev) => { const c = C[i], m = -c[3] * L[0] + c[2] * L[1], a = Math.atan2(L[2], m) / D, amp = Math.hypot(m, L[2]); const x2 = clamp(lev / amp, -1, 1), hf = Math.acos(x2) / D, mid = 90 - a; return [mid - hf, mid + hf]; };   // lit between these angles
   const shadeD = (lev, ex) => strip((i) => { const [a, b] = term(i, lev), v = wv(i, 5, 3); return -ex > 0 ? (a + v < -90 ? -90 : -90) : clamp(b + v, -90, 90); }, (i) => { const [a, b] = term(i, lev), v = wv(i, 5, 3); return -ex > 0 ? clamp(a + v, -90, 90) : 90; });
-  if (o.lit !== 1) { const a = shadeD(0.3, 1), b = shadeD(0.3, -1), c = shadeD(-0.02, 1), d = shadeD(-0.02, -1); s += `<path d="${a}${b}" fill="${mix(M.scD, EG.INK, 0.5)}" opacity=".6"/><path d="${c}${d}" fill="#04080a" opacity=".62"/>`; }
+  if (o.lit !== 1) { const T1 = o.term ?? 0.42, T2 = T1 - 0.34, a = shadeD(T1, 1), b = shadeD(T1, -1), c = shadeD(T2, 1), d = shadeD(T2, -1); s += `<path d="${a}${b}" fill="${mix(M.scD, EG.INK, 0.5)}" opacity=".62"/><path d="${c}${d}" fill="#04080a" opacity=".72"/>`; }
   if (wet && lod) { s += `<path d="${gl}" fill="none" stroke="${mix(M.plateL, E.white, 0.6)}" stroke-width="${R1(Ls * 0.07)}" stroke-linecap="round" opacity=".9"/>`; }
-  if (rim.a !== 0) { let d = ""; for (const sd of [-1, 1]) d += strip((i) => { const c = C[i], m = (-c[3] * sd * RD[0] + c[2] * sd * RD[1]); return m < 0.12 ? null : sd * (84 - 15 * ss(0.1, 0.9, m) * (0.75 + 0.35 * Math.sin((c[5] - fl) / Ls * TAU))); }, (i) => { return sd * 84; }); s += `<path d="${d}" fill="${rim.col}" opacity="${rim.a ?? 0.9}"/>`; }
+  if (rim.a !== 0) { let d = ""; for (const sd of [-1, 1]) d += strip((i) => { const c = C[i], m = (-c[3] * sd * RD[0] + c[2] * sd * RD[1]); const p0 = C[Math.max(0, i - 2)], p1 = C[Math.min(n, i + 2)], kv = (p0[2] * p1[3] - p0[3] * p1[2]) / Math.max(1, p1[5] - p0[5]); return m < 0.12 || kv * sd * c[4] > 0.82 ? null : sd * (84 - 11 * ss(0.1, 0.9, m) * (0.75 + 0.35 * Math.sin((c[5] - fl) / Ls * TAU))); }, (i) => { return sd * 84; }); s += `<path d="${d}" fill="${rim.col}" opacity="${rim.a ?? 0.9}"/>`; }
   if (dim > 0) s += `<use href="#${uid}p" fill="${o.dimCol ?? M.deep}" opacity="${Math.round(dim * 100) / 100}"/>`;
   s += "</g>";
   // ---- barnacles, weed, water
