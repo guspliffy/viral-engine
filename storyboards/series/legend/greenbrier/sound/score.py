@@ -194,7 +194,7 @@ for k, n in enumerate(["D2", "C#2", "C2", "B1"]):
     t = S(6, .2) + .72 * k
     if t < n1 - .2: s.note("cbp", n, t, 1.0, g=.9, att=.002, rel=.3, loud=True); s.note("cbp", midi(n) + 12, t, .8, g=.3, att=.002, rel=.3)
 s.end()
-s = Seg("6 three nails", n1 - .02, 0, -15, stop=S(7, -.2), damp=.03)
+s = Seg("6 three nails", n1 - .02, 0, -18, stop=S(7, -.2), damp=.03)
 for k, t in enumerate([n1, n2, n3]):
     s.drum(hc.GIANT % ("f_1" if k < 2 else "ff_1"), t, .6 + .2 * k, dur=.6); s.drum(hc.BD % "fff_1", t, .5 + .2 * k, dur=.6)
     for n in ("C2", "Db2", "F#2"): s.note("vc", midi(n) - 0, t, .3, g=.45 + .15 * k, swell=(1.3, .1), att=.003, rel=.06, loud=True, hum=False)
@@ -211,7 +211,7 @@ for n, g in (("D2", .9), ("D3", .5), ("Ab2", .5)): s.tone("vcs", sk, 1.1, [(0, m
 s.end()
 # ---- 9: each step a hit, growing; between them low bows creep; stop on the rail
 st, ld, rail = [H(9, "step1", .5), H(9, "step2", 1.42)], [H(9, "land1", .86), H(9, "land2", 2.12)], H(9, "rail", 2.2)
-s = Seg("9 backwards", S(9, .1), 0, -16, stop=rail + .12, damp=.05)
+s = Seg("9 backwards", S(9, .1), 0, -18, stop=rail + .12, damp=.05)
 for k in range(2):
     for n in (("D2", "Eb2") if k == 0 else ("D2", "Eb2", "A2", "Bb2")): s.note("vc", n, st[k], ld[k] - st[k] + .02, g=.4 + .3 * k, swell=(.12, .9), glide=1.0, att=.08, rel=.02, loud=k > 0, hum=False)
     for n in (("C2", "Db2", "G2") if k == 0 else ("C2", "Db2", "F#2", "D4", "Eb4", "Ab4", "A4")): s.note("vc" if n[-1] == "2" else "vla", n, ld[k], .5 if k == 0 else .3, g=.4 + .35 * k, swell=(1.35, .15), att=.004, rel=.08, loud=True, hum=False)
@@ -219,7 +219,7 @@ for k in range(2):
 s.end()
 # ---- 10: the mattress sinks: low strings go down with it, deep hit
 a, b = H(10, "sink", .92), H(10, "down", 1.42)
-s = Seg("10 it sits down", a - .02, 0, -15, stop=S(11), damp=.12)
+s = Seg("10 it sits down", a - .02, 0, -17, stop=S(11), damp=.12)
 for n, g in (("A2", .9), ("E3", .4)): s.tone("vcs", a, b - a + .3, [(0, midi(n)), (b - a, midi(n) - 7), (b - a + .3, midi(n) - 7)], [(0, .1), (b - a - .03, 1), (b - a + .3, 0)], g=g, loud=True, base=midi(n) - 3)
 s.drum(hc.GIANT % "ff_1", b, 1.0, rate=.85); s.drum(hc.BD % "fff_2", b, .8)
 for n in ("C2", "Db2", "F#2"): s.note("vc", n, b, .9, g=.6, swell=(1.3, .06), att=.005, rel=.3, loud=True, hum=False)

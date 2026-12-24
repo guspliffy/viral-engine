@@ -51,7 +51,7 @@ const rate = (r) => `asetrate=${Math.round(44100 * r)},aresample=44100,`;
 
 // ---- voices: all full and close; Clara a little cooler and closer; the cell is a short stone room
 const COOL = "equalizer=f=240:t=q:w=1:g=-1.5,equalizer=f=3400:t=q:w=1:g=2,", CELL = "aecho=0.92:0.85:23|41|67:0.2|0.13|0.07,";
-const VOX = { N: [0.8, ""], M: [1.4, ""], C: [1.6, COOL], H: [1.2, ""], S: [1.2, ""], L03: [4.0, ""], L12: [2.0, COOL], L24: [2.2, "equalizer=f=200:t=q:w=1:g=2,"], L25: [2.2, ""], L27: [2.0, CELL] };
+const VOX = { N: [-0.5, ""], M: [0.7, ""], C: [1.6, COOL], H: [1.2, ""], S: [1.2, ""], L03: [10, "equalizer=f=2600:t=q:w=1:g=3,acompressor=threshold=-28dB:ratio=6:attack=1:release=50:makeup=8,alimiter=limit=0.22:attack=1:release=30:level=false,"], L09: [2.4, ""], L10: [3.0, COOL], L13: [3.0, ""], L20: [2.6, COOL], L12: [2.0, COOL], L24: [3.6, "equalizer=f=200:t=q:w=1:g=2,"], L25: [2.2, ""], L27: [2.0, CELL] };
 for (const id of ORDER) {
   const p = `${VO}/${id}.wav`, [db, ex] = VOX[id] ?? VOX[LINE[id].spk] ?? [0, ""];
   const m = level(p, `highpass=f=80,${ex}silenceremove=start_periods=1:start_threshold=-42dB:stop_periods=-1:stop_threshold=-42dB:stop_duration=0.08,`);
@@ -113,7 +113,7 @@ const top = (p) => { const b = execFileSync("ffmpeg", ["-v", "error", "-i", p, "
 const LAND = top(B), LA = dur(A), HALF = 0.15, pkA = level(A, "").peak, pkB = level(B, "").peak;
 const sig = (part, t, db, pre = "", a = 0, b = 9) => { add(part, t, `atrim=start=${a}:end=${b},asetpts=PTS-STARTPTS,${pre}volume=${(db - 3.5 - (part === A ? pkA : pkB)).toFixed(2)}dB`); rows.push(["SIGNATURE", t.toFixed(3), `${db}`]); };
 sig(A, 0, -5, "", HALF);                                                                                 // frame 0: its second half (the first half is the film's last sound)
-sig(A, H(1, "roll", 0.6), -3); sig(B, H(1, "land", 1.7) - LAND, -2.5);
+sig(A, H(1, "roll", 0.6), 0); sig(B, H(1, "land", 1.7) - LAND, 0);
 for (let k = 0; k < 5; k++) sig(A, H(24, `turn${k + 1}`, 0.5 + 0.5 * k), -3 + 0.3 * k, k ? rate(1 - 0.035 * k) : "");   // each a little lower
 sig(A, H(32, "turn1", 0.14), -3); sig(A, H(34, "turn1", 0.34), -3); sig(A, H(34, "turn2", 0.84), -2.5); sig(A, DUR - HALF, -5, "", 0, HALF);
 const SIGT = [[1, H(1, "roll", 0.6)], ...[1, 2, 3, 4, 5].map((k) => [24, H(24, `turn${k}`, 0.5 * k)]), [32, H(32, "turn1", 0.14)], [34, H(34, "turn1", 0.34)], [34, H(34, "turn2", 0.84)]];
