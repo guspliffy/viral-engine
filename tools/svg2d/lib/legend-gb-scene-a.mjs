@@ -199,8 +199,9 @@ function s12(t, x) {
 const MOON = { from: [-200, 500], col: E.moonRim, a: 0.4 };
 export function front(S) {
   const R = RO.room("FRONT", { t: S.t }), K = V.FRONT, c = claraFront({ ...at(K.people.clara), t: S.t, ...S.C, bow: { x: K.bow[0] + (S.dx ?? 0), y: K.bow[1], k: K.bow[2], tight: 0.7, ...(S.C?.bow ?? {}) }, x: K.people.clara[0] + (S.dx ?? 0) });
-  const m = PP.person("mother", { x: 862, y: 752, k: 270, armLong: 1.1, t: S.t, wear: "night", legs: false, yaw: -22, headYaw: -34, light: MOON, expr: "laughCry", ...S.m, hands: { L: { at: S.grip, z: 1.25, pose: "grip", aim: [-0.75, 0.6, 0.2], palm: "down", pole: [0.9, 0.8, 0.2] }, R: false } });
-  return cam(S.z ?? 1, S.zp ?? [500, 1050], R.back + R.mid + m.front + c.back + c.front + m.hands + R.front + R.light);
+  // her arm comes from behind, round the outside, and the hand lies on her daughter's shoulder beside the bow
+  const m = PP.person("mother", { x: 838, y: 716, k: 305, armLong: 1.2, t: S.t, wear: "night", legs: false, yaw: -14, headYaw: -34, light: MOON, expr: "laughCry", ...S.m, hands: { R: { at: S.grip, z: 1.45, pose: "flat", aim: [-0.85, 0.5, 0.2], palm: "down", pole: [0.9, 0.7, 0.1] } } });
+  return cam(S.z ?? 1, S.zp ?? [500, 1050], R.back + R.mid + m.front + c.back + c.under + m.hands + c.over + R.front + R.light);
 }
 function s13(t, x) {
   const h = (n) => hit(13, x, n), T = x.t0 + t;
@@ -212,12 +213,12 @@ function s13(t, x) {
   }
   const pu = sm(h("pull"), h("pull") + 0.12, t) - 0.6 * sm(h("pull") + 0.16, h("pull") + 0.6, t), dx = 34 * pu, fall = clamp((t - h("slip")) / 0.3), sl = fall * fall, got = sm(h("catch") - 0.02, h("catch") + 0.14, t);
   const tilt = 44 * sl - 9 * got + jolt(t, h("catch"), 5, 3, 7), ca = sm(h("slip") + 0.12, h("catch") + 0.02, t);
-  return front({ t: T, z: 1.0 + 0.05 * sm(h("catch"), x.d, t), dx, C: { head: { tilt: tilt - 5 * pu * (1 - fall), slip: [-66 * sl + 10 * got, 8 * sl] }, catch: ca, catchSide: "L", bow: { sway: 14 * jolt(t, h("pull"), 1, 1.6, 3) } }, m: { talk: x.talk("L11", T), tear: 0.8, shake: 0.4, roll: -4 }, grip: [792 + dx, 1312] });
+  return front({ t: T, z: 1.0 + 0.05 * sm(h("catch"), x.d, t), dx, C: { head: { tilt: tilt - 5 * pu * (1 - fall), slip: [-66 * sl + 10 * got, 8 * sl] }, catch: ca, catchSide: "L", bow: { sway: 14 * jolt(t, h("pull"), 1, 1.6, 3) } }, m: { talk: x.talk("L11", T), tear: 0.8, shake: 0.4, roll: -4 }, grip: [764 + dx, 1366] });
 }
 function s14(t, x) {
   const h = (n) => hit(14, x, n), T = x.t0 + t, re = sm(h("reach"), h("find"), t), cl = sm(h("close") - 0.1, h("close") + 0.2, t), tk = x.talk("L12", T), tr = 0.35 * sm(0, 0.4, t) + 0.65 * (sm(h("forget") - 0.15, h("forget") + 0.1, t));
-  const G = [792, 1312];
-  return front({ t: T, z: 1.05 + 0.13 * sm(0, x.d, t), zp: [500, 1000], C: { head: { tilt: 35 - 27 * sm(0.05, 0.75, t) + 3 * sm(h("forget") - 0.1, h("forget") + 0.4, t), slip: [-56 + 46 * sm(0.05, 0.75, t), 8 - 8 * sm(0.05, 0.75, t)], nod: 5 * sm(h("forget"), h("forget") + 0.5, t) }, catch: 1, catchSide: "L", talk: tk, tremble: tr, reachBack: re, reachSide: "R", at: { hand: [G[0] + 4, G[1] + 62 + 30 * (1 - cl)] } },
+  const G = [764, 1366];
+  return front({ t: T, z: 1.05 + 0.13 * sm(0, x.d, t), zp: [500, 1000], C: { head: { tilt: 35 - 27 * sm(0.05, 0.75, t) + 3 * sm(h("forget") - 0.1, h("forget") + 0.4, t), slip: [-56 + 46 * sm(0.05, 0.75, t), 8 - 8 * sm(0.05, 0.75, t)], nod: 5 * sm(h("forget"), h("forget") + 0.5, t) }, catch: 1, catchSide: "L", talk: tk, tremble: tr, reachBack: re, reachSide: "R", at: { hand: [G[0] + 72 + 24 * (1 - cl), G[1] + 60 + 30 * (1 - cl)] } },
     m: { headYaw: -34 + 6 * cl, roll: lerp(-4, -10, cl), pitch: 6 * cl, tear: 0.8, look: [-0.6, lerp(0, 0.6, sm(h("find"), h("find") + 0.2, t))], expr: { from: "laughCry", to: "hope", u: sm(h("find") - 0.2, h("find") + 0.4, t) } }, grip: G });
 }
 
