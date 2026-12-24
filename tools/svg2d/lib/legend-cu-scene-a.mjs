@@ -64,11 +64,11 @@ const ROW = [[-3.2, -0.12], [-1.2, -0.2], [0.2, -0.14], [0.95, 0.3], [1.35, 0.86
 const breathe = (t) => 0.5 + 0.5 * Math.sin(t * 2.2);
 function roots(s) {
   const t = s.t, cam = CP.cam(CP.CAMS.ROOTS), m = man({ ...hd("ROOTS", "hunter"), pose: "kneel", gun: "back", belt: true, t, lantern: { lit: 1, ...(s.lantern ?? {}) }, light: { from: [200, 1200], col: LAMP, a: 0.4 }, rim: s.fire > 0.05 ? mix(M.skin, E.flameO, clamp(s.fire * 1.1)) : null, ...s.man });
-  const g = s.it ? it("stoop", { t, ...s.it }) : null, dx = s.itX ?? 0, T = trail("it", ROW, { cam, t, step: 0.62, off: 0.12, ...(s.prints ?? {}) });
+  const g = s.it ? it("stoop", { t, ...s.it }) : null, dx = s.itX ?? 0, T = trail("it", ROW, { cam, t, step: 0.62, off: 0.12, from: 1.2, ...(s.prints ?? {}) });
   const face = g ? [g.at.face[0] + dx, g.at.face[1]] : [900, 700];
-  const R = F.forest("ROOTS", { t, wind: s.wind, lamp: { at: m.at.flame, a: s.lamp ?? 1, lampY: 1520 }, lampY: 1560, ...(s.fire > 0.01 ? { fire: { at: s.fireAt ?? [face[0] + 40, face[1] - 40], a: s.fire }, fireY: 1500 } : {}) });
+  const R = F.forest("ROOTS", { t, wind: s.wind, lamp: { at: m.at.flame, r: s.lampR ?? 760, a: s.lamp ?? 1 }, lampY: 1560, ...(s.fire > 0.01 ? { fire: { at: s.fireAt ?? [face[0] + 40, face[1] - 40], a: s.fire }, fireY: 1500 } : {}) });
   const body = R.back + R.ground + (g ? `<g transform="translate(${r1(dx)} 0)" opacity="${s.itA ?? 1}">${g.light}</g>` : "") + T.svg + shade(m.at.chest[0] + 70, m.at.ground - 6, 300, 40, 0.45)
-    + (g ? `<g transform="translate(${r1(dx)} 0)">${g.svg}</g>` : "") + (s.behind?.(g, m, dx) ?? "") + m.svg + T.smoke + (s.over?.(g, m, dx) ?? "") + halo(m.at.flame, 250, 0.42 * (s.lamp ?? 1)) + R.front + R.light;
+    + (g ? `<g transform="translate(${r1(dx)} 0)">${g.svg}</g>` : "") + (s.behind?.(g, m, dx) ?? "") + m.svg + T.smoke + (s.over?.(g, m, dx) ?? "") + halo(m.at.flame, 330, 0.46 * (s.lamp ?? 1)) + R.front + R.light;
   return push(s.z ?? 1, s.at ?? [540, 860], body, s.dx, s.dy);
 }
 const K1 = (x) => ({ ember: 0.4, land: 1.15, look: 1.6 });
@@ -78,21 +78,21 @@ function s1(t, x) {
     const mo = g.at.mouth, ear = m.at.ear ?? [m.at.crown[0] + 60, m.at.crown[1] + 120], br = 0.55 + 0.45 * hz(s, 0.55, -1);
     void br; return [0, 1].map((i) => smokeOf(ear[0] + 96 - i * 44, ear[1] - 34 + i * 26, 210 - i * 50, -t * 1.2, 2 + i, 0.55 + 0.35 * hz(s, 0.55, -1 - i))).join("")
       + (s > k.ember - 0.15 && H < 0 ? spark(px, py, 9) : "") + (H >= 0 ? spark(px, m.at.ground + 6, 7 * Math.exp(-H * 2.2), Math.exp(-H * 1.5)) + (H < 1.6 ? smokeOf(px, m.at.ground + 4, 60 + 90 * ease(H), t, 5, 0.9 * Math.sin(Math.PI * clamp(H / 1.6))) : "") : "") + sparks({ from: [860, 1520], to: [g.at.crown[0] + 60, g.at.crown[1] + 40], t, n: 8, spread: 150, r: 5, seed: 3 }); };
-  return roots({ t, fire: 0.85, z: 1 + 0.06 * ease(u), at: [470, 880], it: { bend: 0.8 + 0.2 * ease(lin(s, 0, x.d - 0.3)), open: 0.15 + 0.85 * seg(s, 0.5, 2.3), head: { lit: { from: [250, 1400], a: 0.35 } } },
+  return roots({ t, fire: 1, lampR: 900, z: 1 + 0.06 * ease(u), at: [470, 880], it: { bend: 0.8 + 0.2 * ease(lin(s, 0, x.d - 0.3)), open: 0.15 + 0.85 * seg(s, 0.5, 2.3), head: { lit: { from: [250, 1400], a: 0.35 } } },
     man: { expr: "relief", bow: 3.2 * seg(s, 0.3, 1.05), pitch: tk(s, [[0, 8], [0.3, 6], [1.05, 14]]), look: tk(s, [[0, [-0.35, 0.8]], [k.look, [-0.35, 0.8]], [k.look + 0.12, [0.85, 0.5]]]), blink: Math.max(0, 1 - Math.abs(s - 1.05) / 0.09), tilt: 0 }, over });
 }
 
 // ================================================================ PRINTLOW: 2
 const K2 = (x) => { const q = w8(x), on = q.w("L02", 5), b = q.w("L02", 6); return { heel: 0.5, sole: on + 0.12, lift: b, gone: Math.min(q.ve("L02") + 0.02, x.d - 0.42) }; };
 function printLow(s) {
-  const t = s.t, f = footDown({ t, u: s.u }), R = F.forest("PRINTLOW", { t, fire: { at: [820, 260], r: 900, a: s.fire }, lamp: { at: [60, 900], r: 760, a: 0.75 }, lampY: 1330 });
+  const t = s.t, f = footDown({ t, u: s.u }), R = F.forest("PRINTLOW", { t, fire: { at: [820, 260], r: 900, a: s.fire }, lamp: { at: [60, 900], r: 1000, a: 1 }, lampY: 1330 });
   const m = man({ x: -640, y: 300, k: 400, pose: "kneel", t, belt: true, lantern: { lit: 1 }, light: { from: [-900, 900], col: LAMP, a: 0.4 }, rim: mix(M.skin, E.flameO, 0.8 * s.fire), idle: 0.35 });
   return push(s.z, [560, 1180], R.back + R.ground + f.light + f.svg + f.smoke + shade(-50, 1506, 230, 34, 0.5) + m.svg + (s.over?.(f) ?? "") + R.front + R.light, s.dx, s.dy);
 }
 function s2(t, x) {
   const s = x.s, k = K2(x), u = tk(s, [[0, 0.02], [k.heel, 0.25], [k.sole - 0.62, 0.29], [k.sole, 0.45], [k.lift, 0.52], [k.lift + 0.2, 0.7], [k.gone, 1]], (v) => v * v * (3 - 2 * v) * 0.6 + v * 0.4);
   const over = (f) => { const p = f.at.print?.at?.mid ?? [560, 1180]; let o = ""; for (let i = 0; i < 9; i++) { const a = lin(s, k.lift + 0.05 + i * 0.05, k.lift + 0.42 + i * 0.05); if (a <= 0 || a >= 1) continue; const an = Math.PI * (0.06 + 0.88 * hash(i * 3.3)), D = 330 + 160 * hash(i), v = 1 - a * a; o += `<ellipse cx="${r1(p[0] + Math.cos(an) * D * v)}" cy="${r1(p[1] - Math.sin(an) * D * 0.8 * v + 30 * a)}" rx="${r1(13 - 4 * a)}" ry="${r1(11 - 4 * a)}" fill="${M.mudD}" stroke="${INK}" stroke-width="3.5"/>`; } return o; };   // the mud flies back INTO the print
-  return printLow({ t, u, fire: 0.85, z: 1.16 + 0.03 * ease(x.u), dx: lerp(14, -26, ease(x.u)), dy: 150, over });
+  return printLow({ t, u, fire: 1, z: 1.16 + 0.03 * ease(x.u), dx: lerp(14, -26, ease(x.u)), dy: 150, over });
 }
 
 // ================================================================ TREEDAY: 3, 4A
@@ -108,7 +108,7 @@ function s3(t, x) {
   const s = x.s, k = K3(x), low = seg(s, k.let + 0.1, x.d + 0.15), reach = seg(s, k.take - 0.5, k.take), u = s < k.let ? lin(s, 0.3, k.down) : 1 - 0.9 * seg(s, k.let + 0.05, x.d + 0.1);
   const P = [mixV([690, 900], [560, 1180], low), lerp(50, 62, low)], len = GL, on = gunMid(P[0][0], P[0][1], P[1], len, {}).on, rest = [[230, 1500], [500, 1480]];
   const hang = (S, to) => ({ at: mixV(rest[S], to, reach), z: 0.85, pose: reach > 0.55 ? "grip" : "relax", aim: reach > 0.55 ? [0.25, -1, 0] : [0, 1, 0.1], palm: "away" });
-  const own = s >= k.take, gun = (a) => { if (own) return null; const g = a.at.grip; return gunMid(g[0], g[1], lerp(24, 50, seg(s, 0.3, k.down)), len); };
+  const own = s >= k.take, gun = (a) => { if (own) return null; const g = a.at.grip; return gunMid(g[0], g[1] - 200 * (1 - ease(u)) ** 4, lerp(24, 50, seg(s, 0.3, k.down)), len); };
   return treeDay({ t, arm: { u, hand: [690, 900], x0: 755, y0: 350, bar: lerp(24, 50, seg(s, 0.3, k.down)), d: 40 }, gun, let: s >= k.let + 0.05, gunFree: own || reach > 0.5, points: seg(s, 2.2, 2.4), z: 1 + 0.05 * ease(x.u), at: [560, 820],
     man: { yaw: 40, basket: true, ...(own ? { gun: "hand", gunHand: "L", gunAng: P[1] } : {}), blink: Math.max(0, 1 - Math.abs(s - 0.75) / 0.09), pitch: tk(s, [[0, -9], [1.2, -15], [k.let, -15], [x.d, -6]]), expr: ex(s, [[0, "tired"], [k.gun - 0.25, "amazed", 0.3]]), look: tk(s, [[0, [0.6, -0.8]], [k.down, [0.6, -0.6]], [k.let, [0.6, -0.5]]]), hands: { L: { ...hang(0, on(-0.195)), ...(own ? { aim: [0.75, -0.6, 0.1], palm: "us" } : {}) }, R: hang(1, on(0.05)) } } });
 }
@@ -218,7 +218,7 @@ function s13(t, x) {
   const lamp = CO.lantern({ x: LX, y: LY, k: 175, lit, t, tilt }), fl = lamp.at.flame, fire = B ? 0 : lerp(0.35, 1, near) * seg(s, 0.1, 0.5), hx = lerp(860, 760, near), hy = lerp(690, 700, near), come = seg(s, 0.22, 0.5);
   const R = F.forest("FALL", { t, lamp: { at: fl, r: 480, a: 0.8 * lit }, lampY: 1640, ...(fire ? { fire: { at: [hx, hy], r: 820, a: fire }, fireY: 1500 } : {}) });
   const m = man({ ...hd("FALL", "hunter"), pose: "fallBack", phase: u, belt: true, t, hat: B || a > 0 ? false : undefined, expr: ex(s, [[0, "terror"], [k.bang + 0.5, "dread", 0.4]]), look: [0.8, -0.5], flash: flash ? 1 : 0, idle: 1, bow: a > 0 ? 3 * Math.exp(-a * 5) : 1.2 * hz(s, 1.3), light: { from: [900, 1600], col: LAMP, a: 0.25 }, rim: fire ? E.flameO : null, shake: B ? 0 : 0.12 });
-  const hush = B ? 0.72 : 0.38 * seg(s, 0.1, 0.8), hair = B || come <= 0 ? "" : `<g opacity="${come.toFixed(2)}">${hairOnly({ x: hx, y: hy, h: 430, t, near, yaw: -28, look: [-0.6, 0.6] })}</g>`;
+  const hush = B ? 0.72 : 0.22 * seg(s, 0.1, 0.8), hair = B || come <= 0 ? "" : `<g opacity="${come.toFixed(2)}">${hairOnly({ x: hx, y: hy, h: 430, t, near, yaw: -28, look: [-0.6, 0.6] })}</g>`;
   const mist = B ? [0, 1].map((i) => breathPuff(m.at.mouth[0] + 22, m.at.mouth[1] - 8, 130, -120, (a - 0.14 - i * 0.6) / 0.62, 44, 0.34)).join("") : "";
   const thread = B ? smokeOf(hx, hy + 260, 420 + 160 * ease(a), t, 4, 0.95 * (1 - 0.5 * clamp(a / 1.4))) : "", js = flash ? 10 : 0;
   if (flash) return push(1.03, [540, 960], `<rect x="-200" y="-200" width="1480" height="2320" fill="${E.flash}"/>` + `<g style="mix-blend-mode:multiply" opacity=".28">${R.back}</g>` + m.svg, js, -js);
