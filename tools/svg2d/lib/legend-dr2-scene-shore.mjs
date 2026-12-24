@@ -111,14 +111,17 @@ PIC["19A"] = ({ t, s, fall, hit, claw }) => {
 };
 
 // ================================================================ 19B: lid beside lid; the whole sea breaks on them; they give a hand's width and stand
-STATE["19B"] = (t, x) => { const s = x.s, br = W0(x, "L17", "broke", 3.1), q = s - br, f0 = x.f0 - x.t0, sb = W0(x, "L17", "side,", 1.95); return { t: s, q, wall: keys([[f0 - 0.12, 0.14], [sb + 0.35, 1, (u) => u]], s), rise: keys([[br - 0.85, 0], [br - 0.08, 1], [br + 0.04, 0.8, in2], [br + 0.7, 0]], s), hit: keys([[br - 0.02, 0], [br + 0.1, 1, out3], [br + 0.4, 0.72], [br + 0.62, 0.8], [br + 1.0, 0.12]], s), brace: soft(br - 0.7, br - 0.2, s), burst: q / 1.15, u: clamp((t - x.f0) / (x.f1 - x.f0)), thuds: [0] }; };
-PIC["19B"] = ({ t, q, wall, rise, hit, brace, burst, u }) => {
-  const cam = shake(DP.cam("WALL", { dz: -0.2 + 0.4 * u, dh: 0.15, dx: -0.2 }), jolt(q, 46, 18)), S = Y.yard(cam, t, { seaGlow: 1, waterOver: 0.3 + 0.12 * soft(0.05, 0.4, q) * (1 - soft(0.6, 1.1, q)), snow: 0.4 }), z = 18.75, m = DP.at(cam, 0.6, 0, z).m;
+STATE["19B"] = (t, x) => { const s = x.s, br = W0(x, "L17", "broke", 3.1), q = s - br, f0 = x.f0 - x.t0, sb = W0(x, "L17", "side,", 1.95); return { t: s, q, wall: keys([[f0 - 0.12, 0.14], [sb + 0.35, 1, (u) => u]], s), rise: keys([[br - 0.85, 0], [br - 0.08, 1], [br + 0.04, 0.8, in2], [br + 0.7, 0]], s), hit: keys([[br - 0.02, 0], [br + 0.1, 1, out3], [br + 0.4, 0.72], [br + 0.62, 0.8], [br + 1.0, 0.12]], s), brace: soft(br - 0.7, br - 0.2, s), burst: q / 1.15, u: clamp((t - x.f0) / (x.f1 - x.f0)), from: f0 - 0.12, to: sb + 0.35, grab: [0, 1, 2, 3, 4].map((i) => soft(br - 1.05 + 0.15 * i, br - 0.8 + 0.15 * i, s) * (1 - soft(br, br + 0.12, s))) }; };
+PIC["19B"] = ({ t, q, wall, rise, hit, brace, burst, u, from, to, grab }) => {
+  const land = [1, 2, 3, 4, 5, 6, 7, 8].map((k) => jolt(t - lerp(from, to, slamAt(ORD[k]) + 0.09), 9 + (k > 5 ? 6 : 0), 6));
+  const cam = shake(DP.cam("WALL", { dz: -0.2 + 0.4 * u, dh: 0.15, dx: -0.2 }), jolt(q, 46, 18), ...land), S = Y.yard(cam, t, { seaGlow: 1, waterOver: 0.3 + 0.12 * soft(0.05, 0.4, q) * (1 - soft(0.6, 1.1, q)), snow: 0.4 }), z = 18.75, m = DP.at(cam, 0.6, 0, z).m;
   const cr = B.crowd(Math.max(0, q + 1.62), { cam, line: [[-1.5, 21.3], [0.25, 21.4], [2.0, 21.3]], dir: [0, -1], stride: 0.3, open: 1, part: 1, detail: 3, headLod: 2 }), mc = DP.at(cam, 0, 0, 20.6).m;
+  // their claws come over the top of the wood before the sea does
+  let claws = ""; [[2.95, 1], [7.05, -1], [4.1, 1], [8.1, -1], [1.95, 1]].forEach(([j, side], i) => { if (grab[i] < 0.03) return; const p = DP.at(cam, 0.6 + (j - 5) * 0.6, 2.2, 19.15), h = B.draugHand({ x: p.x, y: p.y + p.m * (0.42 * (1 - grab[i]) - 0.05), ang: 82 - side * 8, k: 0.46 * p.m, side, pose: "lay", t, seed: i + 5 }), id = DR.uid("cl"), top = p.y + 0.02 * p.m; claws += `<clipPath id="${id}"><rect x="${f1(p.x - p.m)}" y="${f1(top - 2 * p.m)}" width="${f1(2 * p.m)}" height="${f1(2 * p.m + 0.45 * p.m * grab[i])}"/></clipPath><g clip-path="url(#${id})">${h.back}${h.front}</g>`; });
   const L = wall < 1 ? lidsFall(cam, wall) : D.lidWall(cam, t, { u: 1, hit, splash: clamp(burst * 0.95) }), R = D.wallRow(t, { cam, turn: 0, brace: Math.max(0.02, brace * 0.5 + 0.5 * hit), st: { lod: 2 } });
   const K = put(mk("c19b", () => N.crouch({ a: ola(), b: livSock(), u: 1, away: 0.3, look: 0, faceB: { expr: "fright" } })), t, cam, 0.62, 16.2, -15), top = DP.at(cam, 0, 2.2, z);
   const over = spray(-80, 1160, top.y, m, burst, { T: 1.15, v: 6.4, n: 110, side: 2.6, seed: 4 }) + spray(100, 980, top.y + 60, m * 1.5, burst * 1.15, { T: 1.0, v: 5, n: 60, side: 3, seed: 21 }) + kelpFly(540, top.y, m, burst, { T: 1.15, v: 6, n: 14, w: 3.4 }) + (q > 0 && q < 0.5 ? scr(halo(540, top.y + 60, 900, 0.5 * (1 - q / 0.5) ** 2)) + sparks(q, top.y, m) : "");
-  return thin(S.back + S.mid, 1.4) + thin(g(`translate(0 ${f1(-0.62 * mc)})`, cr.back), 1.2) + bigSea(t, cam, rise) + S.light + thin(g(`translate(0 ${f1(0.03 * hit * m)})`, L.all + R.all), 1.4) + crown(q, top.y, m) + over + Y.shadowUnder(cam, 0.62, 16.2, 0.62) + thin(K.svg, 0.9) + S.front;
+  return thin(S.back + S.mid, 1.4) + thin(g(`translate(0 ${f1(-0.62 * mc)})`, cr.back), 1.2) + bigSea(t, cam, rise) + S.light + thin(g(`translate(0 ${f1(0.03 * hit * m)})`, L.all + claws + R.all), 1.4) + crown(q, top.y, m) + over + Y.shadowUnder(cam, 0.62, 16.2, 0.62) + thin(K.svg, 0.9) + S.front;
 };
 // the lids of the wall, held up high and slammed down one after another from the middle outward; w 0..1 (1 = the wall of D.lidWall, u 1)
 const ORD = [5, 6, 4, 7, 3, 8, 2, 9, 1, 10, 0, 11], jt = (s, a) => (hash(s) * 2 - 1) * a;
@@ -158,7 +161,7 @@ PIC["20A"] = ({ t, s, reach, gap, crack, c }) => {
 };
 
 // ================================================================ 20B: only shadows on the church wall; three blows; one light after another goes out
-STATE["20B"] = (t, x) => { const s = t - x.f0, L = x.f1 - x.f0; return { t: s, u: s / L, hits: [0.3, 0.85, 1.4].map((h) => h * L / 2.25), L }; };
+STATE["20B"] = (t, x) => { const s = t - x.f0, L = x.f1 - x.f0; return { t: s, u: s / L, hits: [0.36, 0.98, 1.6].map((h) => h * L / 2.25), L }; };
 const PAIR = [{ who: "carpenter", dx: 95, wx: 505, m: 262, k: 0, c: 0.76 }, { who: "plaits", dx: 455, wx: 830, m: 262, k: 1, c: 0.56 }, { who: "carpenter", dx: 760, wx: 1120, m: 250, k: 2, c: 0.38 }];
 PIC["20B"] = ({ t, u, hits, L }) => {
   const cam = shake(DP.cam("CHURCH", { zoom: 1.26 + 0.05 * u, py: 1180 }), ...hits.map((h) => jolt(t - h, 18))), S = Y.yard(cam, t, { snow: 0.4 }), id = DR.uid("sh"), y0 = 1180 + 260 * 1.29, scrn = S.at("screen").q; let nearS = "", li = "", lamps = "";
