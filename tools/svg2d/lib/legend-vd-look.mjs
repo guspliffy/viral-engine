@@ -7,12 +7,12 @@
 //      room: wall wallL (lit) wallD (gap between logs) beam beamL beamD plank plankD floor floorL floorD table tableL tableD edge chair chairL chairD door doorL doorD iron ironL ironD frame stove stoveL stoveD brick brickD | cup1 cup1D cup1L (blue corner cupboard) rose roseD rosL leaf (its rose painting) | rug rugD rugL curtain curtainD | stair stairL stairD riser swall swallD (staircase) dark
 //      things: bowl bowlD bowlL band soup soupL spoon spoonD spoonL bread breadD crumb wax waxD tin tinD tinL (dish) nail nailL key keyD keyL | boot bootD bootL sole | lace laceD laceL (RED laces: the OLD boots) laceB (black laces: his good boots) | coat coatS coatL (his long winter coat) ice iceD
 //      outside: sky sky2 snow snowD hill hillD tree treeD moon
-//      people: skin skinS skinL blush lip white lash | hairD hairDS hairDL (Dad: reddish blond) hairM.. (Mother: brown) hairL.. (Liv: blond) hairN.. (Nils: white blond)
-//              knit knitS knitL dot (Dad's sweater) trous trousS trousL | dress dressS dressL apron apronS apronL (Mother) | card cardS cardL lskirt lskirtS lskirtL stock stockS bow (Liv) | nshirt nshirtS nshirtL npant npantS brace (Nils) brass
+//      people: skin skinS skinL blush lip white lash | hairD hairDS hairDL (Dad: reddish blond) hairM.. (Mother: brown) hairL.. (Astrid: blond) hairN.. (Nils: white blond)
+//              knit knitS knitL dot (Dad's sweater) trous trousS trousL | dress dressS dressL apron apronS apronL (Mother) | card cardS cardL lskirt lskirtS lskirtL stock stockS bow (Astrid) | nshirt nshirtS nshirtL npant npantS brace (Nils) brass
 //      the thing: tar tarS tarD tarL (wood skin) split (cracks) splint (pale fresh splinters) rust rustL (nails) web | face faceS faceD faceL beard beardS beardL (Dad's face, worn)
 //   E  constants: ink, mouth (the hole), pin (its eyes), flame flameL flameCore glow candlePool candleRim, snowLight snowLightL snowRim, shadow (boot shadows), tear, glint, vig
 //   ink, lightBlobs, wob, patches, dabs, blades, smoothPath, taperPts, taper, paint, compact, hash, mix, mul, lerp, clamp, n, uid(prefix)   the painter's marks (folklore/look.mjs headers)
-// COLOUR RULES: strong red belongs to LIV's cardigan and to THE LACES of the old boots, nothing else (roses on the cupboard are dusty pink); navy with white dots = DAD, whoever wears it; cold blue = everything that comes from the stairs. No blood anywhere.
+// COLOUR RULES: strong red belongs to ASTRID's cardigan and to THE LACES of the old boots, nothing else (roses on the cupboard are dusty pink); navy with white dots = DAD, whoever wears it; cold blue = everything that comes from the stairs. No blood anywhere.
 // LINE RULE: one dark warm ink round every shape, 0.022 of the head's height wide (6-9 px at k 300, min 3.5), swelling and thinning; inner lines half of that. Flat tones: base + one hard-edged shadow shape + few light strokes + fine grain. Gradients only for light.
 import { makeLook, BASE_SRC, W, H, n, lerp, hash, mix } from "./folklore/look.mjs";
 import { PAL } from "./legend.mjs";
