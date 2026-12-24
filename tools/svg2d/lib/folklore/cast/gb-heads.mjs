@@ -13,7 +13,7 @@
 //   sheriff  hat true (default) | false (28, 30), hatLift.   girl  wreath true (bride)
 //   guest    n 0..5 (0 old man with whiskers, 1 woman in a bonnet, 2 young man, 3 old woman with a black headscarf, 4 broad man with a beard, 5 young woman)
 //   light: 1 | -1 = the lamp stands at screen right / left; rim: a colour = a hard light edge on the side away from the lamp;  past(t) -> { x, y, roll } = the head earlier (loose hair lags)
-//   at = { crown, top (hat, knot), chin, mouth, eyeL, eyeR (screen left / right), nose, neckTop, ear, throat, brimL, brimR (hat) } screen px.      Weight 14 to 30 KB
+//   at = { crown, top (hat, knot), chin, mouth, eyeL, eyeR (screen left / right), nose, neckTop, ear, throat, brimL, brimR (hat) } screen px.      Weight 18 to 46 KB
 //   hatArt("husband" | "sheriff", { x, y, k, yaw, pitch, roll }) -> svg: the hat alone, x, y = the middle of its opening (in a hand, on a grave)
 // ===================================================================
 import * as GB from "../../legend-gb-look.mjs";

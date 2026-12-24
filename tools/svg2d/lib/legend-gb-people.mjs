@@ -9,9 +9,10 @@
 //   o.pitch (+ looks down, -26..26)  o.roll (+ tips clockwise)      o.lean deg sideways, + = toward screen right      o.bow deg forward
 //   o.pose          "stand" | "sit" | "walk" | "tiptoe" (o.step = phase, 1 = two steps; his walk: o.stride 1.1) | "kneel"      o.legs: false = nothing below the waist
 //   o.expr o.look [x, y] o.talk o.blink o.tear o.out: names in folklore/cast/gb-heads.mjs.  A change is ALWAYS { from, to, u }
-//   o.hands         { L: {..}, R: {..} }  L / R = SCREEN left / right.  { at: [x, y] the grip | "brim" (his hat), z: hh toward us (default .75, in front of the body), pose: "relax" | "grip" | "flat" | "push" | "point" | "fist" | "hold", aim: [dx, dy, dz] way of the fingers on the screen,
+//   o.hands         { L: {..}, R: {..} }  L / R = SCREEN left / right.  { at: [x, y] the grip | "brim" (his hat), z: hh toward us (default .8, in front of the body; 1.1 before the nightgown), pose: "relax" | "grip" | "flat" | "push" | "point" | "fist" | "hold", aim: [dx, dy, dz] way of the fingers on the screen,
 //                   palm: "down" | "up" | "us" | "away" | [x, y, z], swing: elbow, 0 hangs .. 90 out, pole: [x, y, z] screen way of the elbow, over: false = sorted by depth into `front`, e.g. a hand behind the own back,
 //                   held: "hanky" | "hat" | (q = { x, y, k, ang }) -> svg: lies between palm and thumb (candle, scarf, spade) }      A hand without at hangs; L: false = this arm is left out (K0's grip draws it, from at.shoulderL on). Arm too short: miss.L / miss.R px (> 12 = move something)
+//   o.armLong 1..1.2: longer arms for a raised hand that misses (28: 1.15), the same all through the shot
 //   o.grief: true   mother: both hands press the handkerchief to her face (1, 2); give no hands
 //   o.scarf(q = { throat, neckTop, w (width of the neck, px), k, yaw, roll }) -> svg: drawn over the dress and under the chin and the hands (K0's blue scarf). Or draw it yourself at at.throat
 //   o.light { from: [x, y], col, a 0..1 } side and colour of the light      o.rim colour = hard light edge on the side away from it      o.shake 0..1 laughing or sobbing shoulders      o.idle 0..1 breath, blinks, weight (1)      o.t seconds, o.seed
@@ -22,7 +23,7 @@
 //     liftOff({ u, x, y = the coffin edge })                              6: lobe by lobe, u .33 .66 1        fists({ open 0..1 })                            12: on the quilt
 //     brush({ u 0..1 down the stroke, stuck 0..1, from, to })             17, 18: at.tip = the bristles       fromBehind({ u, pull 0..1, x, y, k = the bow }) 22, 23: at.fingers = [end of the bow, the other hand]
 //     grab({ u, x, y = the scarf })  27: closes at .5, gone at 1 (at.grip)                                    underQuilt({ t, look, shut })                   10
-//   Ranges proven: yaw -90..90 and 130..180. Weight a person 60 to 90 KB. Good starting poses: legend-gb-people-proof.mjs
+//   Ranges proven: yaw -90..90 and 130..180. Weight a person 58 to 103 KB (mother in the nightgown and sheriff the most). Good starting poses: legend-gb-people-proof.mjs
 // ===================================================================
 import * as GB from "./legend-gb-look.mjs";
 import * as GP from "./legend-gb-plan.mjs";
@@ -31,7 +32,7 @@ import { standing, hang, footAt } from "./folklore/base/stand.mjs";
 import "./folklore/base/moves.mjs";   // first, or the base imports itself in a circle
 import { walkPose } from "./folklore/base/moves-ground.mjs";
 import { gripOf } from "./folklore/base/limbs.mjs";
-import { logArm, logHand } from "./limbs.mjs";
+import { logArm, logHand, logHead } from "./limbs.mjs";
 import { MAKE } from "./folklore/base/people/greenbrier.mjs";
 import { blinkAt, curve, brush as pen, hatArt, HEAD, motherHead, skinOf } from "./folklore/cast/gb-heads.mjs";
 import { add, sub, mul, unit, mv, Ry } from "./kit/skeleton.mjs";
@@ -59,7 +60,7 @@ const once = (svg) => { const seen = new Set(), first = (m, id) => (seen.has(id)
 
 // ---------- one person set up in the world. K = px per hh of the scene's camera
 function setUp(who, o, K, id, camY) {
-  const z = o.k / K, P = MAKE[who]({ id: id ?? (who === "guest" ? `guest${o.n ?? 0}` : who), size: z, wear: o.wear, n: o.n, shawl: o.shawl }), p = P.prop, t = o.t ?? 0, seed = o.seed ?? SEED[who] ?? 11 + (o.n ?? 0) * 1.7, idle = o.idle ?? 1, yaw = o.yaw ?? 0, hy = o.headYaw ?? yaw, sh = clamp(o.shake ?? 0), lean = o.lean ?? 0, bow = o.bow ?? 0, cy = Math.cos(yaw * D2R), sy = Math.sin(yaw * D2R), pose = o.pose ?? "stand";
+  const z = o.k / K, P = MAKE[who]({ id: id ?? (who === "guest" ? `guest${o.n ?? 0}` : who), size: z, wear: o.wear, n: o.n, shawl: o.shawl }), p = Object.assign(P.prop, o.armLong ? { ua: P.prop.ua * o.armLong, fa: P.prop.fa * o.armLong } : {}), t = o.t ?? 0, seed = o.seed ?? SEED[who] ?? 11 + (o.n ?? 0) * 1.7, idle = o.idle ?? 1, yaw = o.yaw ?? 0, hy = o.headYaw ?? yaw, sh = clamp(o.shake ?? 0), lean = o.lean ?? 0, bow = o.bow ?? 0, cy = Math.cos(yaw * D2R), sy = Math.sin(yaw * D2R), pose = o.pose ?? "stand";
   const jig = Math.sin(t * TAU * 4.6 + seed), wt = Math.sin(t * 0.83 + seed * 2.1) * idle, side = lean * cy + wt * 0.7, fw = lean * sy + bow, br = idle * 0.028 * Math.sin(t * 1.85 + seed) + sh * 0.055 * jig;
   const S0 = { side, pitch: fw * 0.4, bend: fw * 0.6 + sh * 2.2 * (1 + Math.sin(t * TAU * 1.15 + seed)), breath: 1, breathAmp: br * z, breathSh: (br + sh * 0.035 * jig) * z }; let kit;
   if (pose === "sit") { const f = (x) => ({ ball: [x, 0, (p.hip - p.knee) + 0.47 * p.foot], planted: true, yaw: Math.sign(x) * 8 }); kit = { root: [0, p.knee + 0.3 * z, 0], feet: { L: f(p.hw * 1.4), R: f(-p.hw * 1.4) }, legPole: [0.25, 0.9, 0.6] }; }
@@ -90,10 +91,10 @@ function setUp(who, o, K, id, camY) {
       { const c = (kit.c ?? 0) * sd; hang(st, Q, { fwd: (0.08 + 0.46 * c) * z + (pose === "tiptoe" ? 0.16 * z : 0), bend: pose === "tiptoe" ? 1.6 : 0.5 + Math.abs(c) * 0.4 }); }
       continue;
     }
-    const zh = zz + (H.z ?? 0.75) * z, p = [H.at[0] / K, -((H.at[1] - Y) / K) + zh * TILT, zh], ps = POSE[H.pose ?? "relax"] ?? H.pose, v = sub(p, shd), a = H.aim ? unit([H.aim[0], -H.aim[1], H.aim[2] ?? 0.12]) : unit(add(unit(v), [0, -0.05, 0.1])), r0 = { p, aim: a, pose: ps, to: H.to, u: H.u, swing: H.swing ?? 32, ...(H.palm ? { palm: unit(Array.isArray(H.palm) ? H.palm : PALM[H.palm]) } : {}), ...(H.side ? { side: H.side } : {}) };
+    const zh = zz + (H.z ?? (o.wear === "night" ? 1.1 : 0.8)) * z, p = [H.at[0] / K, -((H.at[1] - Y) / K) + zh * TILT, zh], ps = POSE[H.pose ?? "relax"] ?? H.pose, v = sub(p, shd), a = H.aim ? unit([H.aim[0], -H.aim[1], H.aim[2] ?? 0.12]) : unit(add(unit(v), [0, -0.05, 0.1])), r0 = { p, aim: a, pose: ps, to: H.to, u: H.u, swing: H.swing ?? 32, ...(H.palm ? { palm: unit(Array.isArray(H.palm) ? H.palm : PALM[H.palm]) } : {}), ...(H.side ? { side: H.side } : {}) };
     if (H.pole) { const w = mv(Ry(-yaw), [H.pole[0], -H.pole[1], H.pole[2] ?? 0]); r0.pole = [w[0] * sd, w[1], w[2]]; }
     const r = within(st, Q, r0); reach(st, Q, r.p, r); st.wanted = { ...(st.wanted ?? {}), [Q]: p }; over[Q] = H.over !== false;
-    if (H.held) { const hq = Q; st.hands[hq].held = (cam) => { const s2 = solved(st), h = st.hands[hq], g = gripOf(h.pose, h), w = s2.J["wrist" + hq], hl = P.handLen, q = cam.px(sub(add(w, mul(h.aim, g[0] * hl)), mul(h.thumb, g[1] * hl))), d = cam.dir(h.aim), a = { x: q[0], y: q[1], k: o.k, ang: Math.atan2(d[1], d[0]) / D2R, t, S }; return typeof H.held === "function" ? H.held(a) : H.held === "hanky" ? hankyHung(a) : H.held === "hat" ? hatArt(who, { x: a.x, y: a.y + 0.1 * o.k, k: o.k, yaw, pitch: 24, light: lx }) : ""; }; }
+    if (H.held) { const hq = Q; st.hands[hq].held = (cam) => { const s2 = solved(st), h = st.hands[hq], g = gripOf(h.pose, h), w = s2.J["wrist" + hq], hl = P.handLen, q = cam.px(sub(add(w, mul(h.aim, g[0] * hl)), mul(h.thumb, g[1] * hl))), d = cam.dir(h.aim), a = { x: q[0], y: q[1], k: o.k, ang: Math.atan2(d[1], d[0]) / D2R, t, S }; return typeof H.held === "function" ? H.held(a) : H.held === "hanky" ? hankyHung(a) : H.held === "hat" ? hatArt(who, { x: a.x, y: a.y + 0.3 * o.k, k: o.k, yaw, pitch: 24, light: lx }) : ""; }; }
   }
   st.hide = gone; return { who, o, st, mine, over, gone, z, lx, Y };
 }
@@ -106,7 +107,8 @@ const armsOnly = (P) => ({ ...P, draw(st, cam) { const r = P.draw(st, cam); retu
 // what every head brings along: the points of the head, the scarf round the neck, the true throat
 function tie(u, cam) {
   const { st, o } = u, got = {}, s = solved(st), z = o.k / cam.k, px = (v) => cam.px(add(s.J.neck, mv(s.Ru, mul(v, z)))).slice(0, 2), throat = px([0, 0.02, 0.17]), d = st.P.head; if (o.scarf) st.neckArt = (at) => o.scarf({ ...at, throat, w: 2 * st.P.neckR * cam.k, k: o.k, yaw: o.yaw ?? 0, roll: (o.lean ?? 0) * 0.6 });
-  st.P.head = (a, b) => { const h = d(a, b); Object.assign(got, h.at ?? {}, { throat }); return h; }; return got;
+  st.P.head = (a, b) => { const h = d(a, b); Object.assign(got, h.at ?? {}, { throat }); const f = st.face, nt = got.neckTop ?? throat, ay = Math.abs(((f.yaw + 540) % 360) - 180);
+    logHead({ owner: `${st.P.id}.head`, head: [f.x, f.y], rot: f.roll, headH: o.k, headW: 0.8 * o.k, jaw: nt, neckTop: nt, neckBase: px([0, 0, 0]), k: 1, view: ay < 45 ? "front" : ay < 125 ? "side" : "back", hidden: !!o.scarf || o.bonnet || o.who === "guest" }); return h; }; return got;
 }
 export function person(who, o = {}) {
   return lit(o.light, () => {
@@ -190,7 +192,7 @@ export function liftOff(o = {}) {   // 6: her hand hangs over the coffin's edge;
 export function fists(o = {}) {   // 12: her two hands in the quilt, seen by herself
   const op = clamp(o.open ?? 0), t = o.t ?? 0, C = o.at ?? GP.VIEWS.BED.fists, sk = skinOf("mother"); let back = "", front = ""; const at = { hands: [] };
   C.forEach(([x, y], i) => { const g = i ? 1 : -1, v = sm(i * .12, .88 + i * .12, op), S = 250, br = 2.2 * Math.sin(t * 1.9 + i) + (1 - v) * 1.3 * Math.sin(t * 27 + i * 2), ang = -90 - g * lerp(16, 8, v), a = ang * D2R, w = [x - Math.cos(a) * S * lerp(.42, .52, v), y - Math.sin(a) * S * lerp(.42, .52, v) + br], pull = 1 - v;
-    for (const [q0, len, wd] of [[-150, 1.25, .1], [-112, .95, .075], [-68, 1.05, .085], [-28, 1.2, .1]]) { const q = q0 * D2R, r1 = S * (.35 + len * (.35 + .65 * pull)), Q = (m, b) => [x + Math.cos(q + b) * r1 * m, y + Math.sin(q + b) * r1 * m * .7], op2 = .25 + .6 * pull, wv = wd * S * (.4 + .6 * pull); back += pen([Q(.3, 0), Q(.55, .1), Q(.8, .02), Q(1, -.08)], [wv * .7, wv, wv * .6, 2], M.quiltS, op2) + pen([Q(.32, -.12), Q(.56, -.03), Q(.8, -.08), Q(.96, -.14)], [wv * .2, wv * .42, wv * .25, 1], M.quiltB, op2 * .5); }
+    back += `<ellipse cx="${R1(x)}" cy="${R1(y + .16 * S)}" rx="${R1(S * lerp(.46, .62, pull))}" ry="${R1(S * lerp(.2, .3, pull))}" fill="${M.quiltS}" opacity="${R1(10 * lerp(.4, .8, pull)) / 10}"/>`;
     const A = bigArm(i ? "mother.R" : "mother.L", { p: w, ang, side: -g, S, curl: 1 - .92 * v, fan: .1 + .55 * v, thumb: { a: lerp(-6, -44, v), l: lerp(.42, .4, v), bend: lerp(38, 12, v) }, thumbFront: v < .6, skin: sk, lt: o.lt ?? 1 }, [[w[0] - g * -30, w[1] + 160], [w[0] + g * 70, w[1] + 420]], "night", { t, holding: v < .5 }); front += A.sleeve + A.hand; at.hands.push(A.grip); });
   return all(back, front, at);
 }
