@@ -114,3 +114,28 @@ intended S31 HAND_POP egle.* she falls on her knees, the hand drops into the wat
 intended S11c ARM_POP * the children jump for joy, arms fly up
 intended S11c LEG_POP * the children jump for joy
 intended S11c HAND_IN_FACE third.* he stands in front of the oldest: his raised hand passes before his brother's chest and chin
+# director, 24 Dec 2026: one frame of every group below looked at at 300 px (37.35, 38.78, 39.1, 45.92, 47.64, 49.42, 59.42, 65.9, 69.59, 96.15, 102.63, 106.98), the moves on the fixer's 12 fps strips
+intended S03 * egle.*  she walks in the mirror of the eye, legs outside the ball
+intended S09c * *  figures 60 px high on the far beach
+intended S11a * *  the boys throw their arms up at "Two!", hands beside their own heads
+intended S11b * *  the raised arms sink in half a second, punch-in 1.75
+intended S13 * *  men behind a table and behind each other, arms towards us; the guests step in, feet below the picture
+intended S14 * *  her hand is behind his back, his two hands on her back are clean
+intended S15a * *  the same hug, closer
+intended S15b * *  four backs, arms hang, feet outside the picture
+intended S16a * *  children from behind, arms hang, feet flat on the boards
+intended S16b * *  the same, the oldest walks in
+intended S17 * *  forearms point over the table, far men half hidden
+intended S18a * *  the same table
+intended S18b * *  the same table
+intended S18c * *  the same table
+intended S19a * *  men at the table behind her head
+intended S19b * *  men at the table behind her head
+intended S20a * *  all arms are under the blanket
+intended S20c * *  all arms are under the blanket
+intended S27 * *  bowl lifted towards us; spoon to mouth; a small child's arm
+intended S28b * *  bowl, spoon, a small child's arm
+intended S29a * *  bowl, spoon, a small child's arm, hands at the headcloth
+intended S29b * *  bowl, spoon, a small child's arm, hands at the headcloth
+intended S29c * *  hands at the headcloth
+intended S30 * *  a real run, the free arms pump beside the body
