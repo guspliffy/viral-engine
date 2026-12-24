@@ -76,7 +76,7 @@ STATE["23A"] = (t, x) => ({ t, s: x.s, bend: keys([[0, 0.44], [x.f1 - x.f0 + 0.1
 PIC["23A"] = ({ t, s, bend }) => {
   const cam = { ...CAM22, x: 3.2, z: 17.6, head: -100 }, S = Y.yard(cam, t, { snow: 0.3 }), m = 760, C = D.dead("carpenter", "bend", { x: -500, y: 1900, m, yaw: 75, t, u: bend, nod: 0, eyes: 1, look: [0.8, 0.1], earth: 1 });
   V.fa = { expr: "beg", look: [-0.8, lerp(-0.9, -0.1, bend)], tear: 0.6 };
-  const K = P.putAt(mk("behind23", () => N.behindMe({ a: ola(), b: livSock(), side: "R", face: fa })).at(1.4 + s), { x: 800, y: 1960, m, yaw: -50, tilt: 0.05 });
+  V.u = clamp((s - 0.1) / 0.42); const K = P.putAt(mk("behind23", () => N.behindMe({ a: ola(), b: livSock(), side: "R", face: fa, back: () => V.u })).at(1.4 + s), { x: 765, y: 1960, m, yaw: -50, tilt: 0.05 });
   return S.back + S.mid + K.svg + C.all + S.front + S.light;
 };
 // ================================================================ 23B: his face; he looks at her, then at the boy; he nods, once
