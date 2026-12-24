@@ -42,6 +42,8 @@ function light34(c, l, a, t) {
   const sh = mix("#ffffff", mix(M.dark, M.sky, .5), .8), md = mix("#ffffff", sh, .42), [d, u] = grad("r", [lerp(c[0], l[0], .45), 1120, 900, 1230], [[0, "#ffffff"], [.42, "#ffffff"], [.72, md], [1, sh]]);
   const fk = 1 + .05 * hz(t, 1.7) + .03 * hz(t, 4.1, 1); return d + fill(quad(-160, -160, 1240, 2080), u, 1, "multiply") + halo(c[0], c[1], 330, .6 * a * fk) + halo(...room(318, 1012), 220, .5);
 }
+// whole px for every number over 99 (this frame carries five bodies: it has to stay under 700 KB)
+const thin = (v) => v.replace(/([ "MLCQHV,-]\d{3,4})\.\d+(?=[ "a-zA-Z,-])/g, "$1");
 FRAME.REVEAL = (s) => {
   const t = s.t, v = V.REVEAL, R = VN.kitchen("REVEAL", { t, cam: CAM, key: "gone", astridChair: false, herbs: false, nailLeft: s.nailIn, candle: s.candle }), LK = room(946, 872), nh = [331.2, 1291.7];
   const lk = lock34({ x: LK[0], y: LK[1], turn: s.turn, bolt: s.bolt }), T = VT.thing({ view: "REVEAL", u: s.u, t, x: 588, stand: [735, 560, 185], lock: lk.at.toe, keyBoot: [.82, -16, -44, 8], bootCold: .15, light: { from: R.at.flame } }), light = { from: R.at.flame, col: E.candlePool, a: .5 };
@@ -50,7 +52,7 @@ FRAME.REVEAL = (s) => {
   const w = PP.group([{ who: "mother", lite: true, ...m, t, pose: "kneel", yaw: 24, light, ...s.mother, hands: { L: { at: [a.x - 26, a.y + 150], z: 1.3, pose: "chest", aim: [1, -.1, 0], pole: [-.6, 1, 0] } } }, { who: "astrid", z: .3, ...a, t, pose: "kneel", yaw: -20, light, ...s.astrid, hands: { R: { at: [a.x + 10, a.y + 116], z: .9, pose: "chest", aim: [-.6, -.7, 0], pole: [.8, 1, 0] } } }]);
   const h = [nh[0] + 6 + s.nail[0], nh[1] + 2 + s.nail[1]], n = P("nils", { lite: true, x: 372, y: 1128, k: 156, t, yaw: -14, table: 1262, light, ...s.nils, hands: { R: { at: h, z: .7, pose: "pointUp", aim: [-1, .12, .1], pole: [.8, 1, .1] }, L: { at: [262, 1300], z: .5, pose: "rest", aim: [.3, .3, .6], over: false } } });
   const nl = s.nailIn ? "" : VR.nail({ x: nh[0] + s.nail[0] - 21, y: nh[1] + s.nail[1] + 1, k: 138, ang: -4 }).svg;
-  return pushed(s.push, [LK[0] - 60, LK[1]], R.back + planks + lk.svg + T.back + T.mid + w.svg + n.front + R.table + R.things + nl + n.hands + R.front + T.front + light34(R.at.flame, LK, 1, t));
+  return pushed(s.push, [LK[0] - 60, LK[1]], thin(R.back) + planks + lk.svg + thin(T.back + T.mid + w.svg + n.front) + R.table + R.things + nl + n.hands + R.front + T.front + light34(R.at.flame, LK, 1, t));
 };
 STATE[34] = (s, t, x) => {
   const lk = x.EV.lockLast[0] - x.t0, ni = x.EV.nailIn[2] - x.t0, up = seg(s, .5, 2.7), tl = x.talk("L24", t);
@@ -120,7 +122,7 @@ STATE[19] = (s, t, x) => {
 FRAME.ROOM = (s) => {
   const t = s.t, R = VN.kitchen("ROOM", { t, gap: { a: 1, boots: 1, snow: .5, step: 1, art: gapArt(1) }, nail: "gone", nailLeft: false, astridChair: false }), light = warm("ROOM"), q = stand("dad", s.x, s.y, s.floor);
   const c = PP.carryNils({ t, light, mother: { x: 215, y: 925, k: 178, expr: "afraid", ...s.mother }, nils: { expr: "afraid", ...s.nils, x: 215 + .6 * 178 + s.slide[0], y: 925 + .42 * 178 + s.slide[1], k: .78 * 178 } }), a = P("astrid", { x: 430, y: 1010, k: 178, t, yaw: 30, table: V.ROOM.tableBack, light, ...s.astrid });
-  const d = P("dad", { ...q, t, yaw: 80, headYaw: 74, pose: "glide", look: [.7, 0], light: cold(870, 1450, .3), ...s.dad });
+  const d = P("dad", { ...q, t, yaw: 80, headYaw: 74, pose: "glide", blink: 0, look: [.7, 0], light: cold(870, 1450, .3), ...s.dad });
   return pushed(s.push, [870, 1000], R.back + a.front + c.svg + R.table + R.things + a.hands + contact({ x: s.x, y: s.floor - 2, w: 230, h: 34, a: .45 }) + d.svg + R.front + R.light);
 };
 STATE[20] = (s, t, x) => {
@@ -133,7 +135,7 @@ const GB = { a: 1, boots: 1, step: 1, k: 136, at: [[548, 1470], [646, 1470]], ar
 FRAME.GUARD = (s) => {
   const t = s.t, R = VN.kitchen("GUARD", { t, gap: { ...GB, art: gapArt(.8, { swing: 9 * s.knock }) }, sway: s.sway, knock: s.knock, key: s.key, handle: s.handle, armShadow: 0 }), q = stand("dad", 595, 715, 1490);
   const sh = s.dad && s.turned > .5 ? fill(`M330 770C420 800 480 830 596 838C710 830 770 800 862 770L862 836C770 880 720 900 712 960L700 1180L492 1180L480 960C470 900 420 880 330 836Z`, INK, .28) : "";
-  const d = s.dad ? P("dad", { ...q, t, stance: 3.3, pose: "guard", light: cold(595, 1470, .3), hands: s.hands ?? BAR, ...s.dad }).svg : "";
+  const d = s.dad ? P("dad", { ...q, t, stance: 3.3, pose: "guard", blink: 0, light: cold(595, 1470, .3), hands: s.hands ?? BAR, ...s.dad }).svg : "";
   let a = "", ky = "", hnd = ""; if (s.astrid) { const A = s.astrid, p = P("astrid", { t, light: cold(595, 1470, .3), ...A }); a = p.front; hnd = p.hands; const o = [M.key, M.keyD]; M.key = mix(M.key, M.keyL, .55); M.keyD = o[0]; if (s.inHand) ky = VR.bigKey({ x: p.at.handL[0] - 2, y: p.at.handL[1] - 8, k: 215, ang: s.keyAng, anchor: "grip" }).svg; [M.key, M.keyD] = o; }
   return pushed(s.push, s.pushAt ?? [560, 960], R.back + sh + d + a + ky + hnd + R.table + R.things + R.front + R.light);
 };
@@ -161,7 +163,7 @@ STATE[22] = (s, t, x) => {
 // ================================================================ 23 CUTOPEN: the same man twice
 FRAME.CUT = (s) => {
   const t = s.t, C = VS.cutOpen({ t, skip: [{ x: 650, y: 810, rx: 95, ry: 130 }] }), k = 156, y = 1556 - 4.92 * k;
-  VD.mood("candle"); const a = P("dad", { x: 398 - s.press, y, k, t, yaw: -58, headYaw: -40, light: { from: [120, 1200], col: E.candlePool, a: .35 }, hands: { R: { at: [470, y + 1.9 * k], z: -.2, pose: "flat", palm: "away", aim: [.2, 1, 0], over: false } }, ...s.dad });
+  VD.mood("candle"); const a = P("dad", { x: 398 - s.press, y, k, t, blink: 0, yaw: -58, headYaw: -40, light: { from: [120, 1200], col: E.candlePool, a: .35 }, hands: { R: { at: [470, y + 1.9 * k], z: -.2, pose: "flat", palm: "away", aim: [.2, 1, 0], over: false } }, ...s.dad });
   VD.mood("door"); const b = P("dad", { x: 672 + s.dx, y: y + s.dy, k, t, wear: "coat", yaw: -88, headYaw: -84, light: { from: [900, 700], col: E.candlePool, a: .7 }, ...s.dadOut });
   return pushed(s.push, [540, 960], C.back + a.svg + b.svg + C.front + C.light);
 };
