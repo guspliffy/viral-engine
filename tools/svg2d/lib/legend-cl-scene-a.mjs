@@ -104,7 +104,7 @@ function upF({ t, n = 0, wall = 0, z = 1, jerk = 0, near = 0 }) {
   const R = CH.house("STAIRSUP", { t, tv: 1, wall }), at = P("STAIRSUP", "jess"), c = climb(n), bob = Math.sin(Math.PI * clamp((n % 1 - 0.38) / 0.48));
   const j = PP.person("jess", { x: at.x + 6 * hz(c, 0.5), y: at.y - 14 * bob + 26 * near, k: at.k * lerp(0.9, 1.04, near), t, yaw: 176, headYaw: -150 + 34 * jerk, pitch: 14 - 8 * jerk, roll: 3 * hz(c, 0.5), lean: 2 * hz(c, 0.5), bow: -4, pose: "stairs", dir: "up", backwards: true, step: 0.05 + c / 2, light: { from: [330, 800], col: E.tv, a: 0.3 }, rim: E.tv,
     hands: { R: { at: [1150 + 14 * near + 16 * (c - n), 1205 - 10 * bob], z: -0.35, pose: "grip", aim: [0.6, 0.35, -0.4] } } });
-  return push(z, [385, 760], R.back + inside(R.at.doorClip, CC.sideTiny({ x: 398, y: 742, k: 58, t })) + R.mid + j.svg + R.front + R.light);
+  return push(z, [420, 800], R.back + inside(R.at.doorClip, CC.sideTiny({ x: 398, y: 742, k: 58, t })) + R.mid + j.svg + R.front + R.light);
 }
 // 7B: his shadow comes up out of the stairs, head first, the long arm before him. u 0..1, ph = steps
 function shadowUp({ x, y, k, ph = 0, reach = 0 }) {
@@ -113,10 +113,10 @@ function shadowUp({ x, y, k, ph = 0, reach = 0 }) {
   const id = CL.uid("saf"), h = [1, 3, 5].map((i) => (parseInt(CL.M.wallD.slice(i, i + 2), 16) / 255).toFixed(3)), q = k / 200;
   return `<filter id="${id}" color-interpolation-filters="sRGB"><feColorMatrix values="0 0 0 0 ${h[0]} 0 0 0 0 ${h[1]} 0 0 0 0 ${h[2]} 0 0 0 1 0"/></filter><g transform="translate(${f1(x)} ${f1(y)}) scale(${(q * 0.86).toFixed(4)} ${q.toFixed(4)}) skewX(-4)" filter="url(#${id})" opacity=".93">${c.svg}</g>`;
 }
-SHOT[6] = (t, x) => upF({ t, n: 4 * x.s / x.d * 0.98, near: 0.7 * x.s / x.d, z: lerp(1, 1.04, x.s / x.d) });
+SHOT[6] = (t, x) => upF({ t, n: 4 * x.s / x.d * 0.98, near: 0.7 * x.s / x.d, z: lerp(1.15, 1.2, x.s / x.d) });
 SHOT[7] = (t, x) => {
   const f = t - x.f0, L = x.f1 - x.f0;
-  if (x.framing !== "B") { const q = (x.squeaks[0] ?? x.f1 - 0.3) - x.f0; return upF({ t, n: Math.min(2, 2 * f / (q - 0.02)), near: 0.7 + 0.3 * f / L, wall: tk(f, [[Math.min(0.3, L * 0.25), 0], [Math.min(1.05, q - 0.02), 1]]), z: 1.04, jerk: snap(f, q + 0.03, q + 0.16) }); }
+  if (x.framing !== "B") { const q = (x.squeaks[0] ?? x.f1 - 0.3) - x.f0; return upF({ t, n: Math.min(2, 2 * f / (q - 0.02)), near: 0.7 + 0.3 * f / L, wall: tk(f, [[Math.min(0.3, L * 0.25), 0], [Math.min(1.05, q - 0.02), 1]]), z: 1.2, jerk: snap(f, q + 0.03, q + 0.16) }); }
   const sq = x.squeaks.filter((q) => q >= x.f0).map((q) => q - x.f0), N = sq.length, done = sq.filter((q) => q <= f).length, prev = done ? sq[done - 1] : 0, next = sq[done] ?? L, v = clamp((f - prev) / Math.max(0.05, next - prev)), hop = done >= N ? done + 0.6 * sm(v) : done + v ** 2.2, u = clamp(hop / N), go = clamp(f / 0.9);
   const R = CH.house("TURN", { t, tv: 1, ajar: lerp(0.3, 1, snap(f, 0.46, 0.66)) }), sh = inside(R.at.wall, shadowUp({ x: lerp(130, 372, u), y: lerp(1660, 560, u ** 0.8), k: lerp(150, 232, u), ph: hop, reach: u }));
   const jx = lerp(-190, 1270, go ** 0.92), j = go < 1 ? PP.person("jess", { x: jx, y: lerp(1010, 800, go) + 10 * hz(f, 5.4), k: lerp(330, 225, go), t, yaw: 82, headYaw: lerp(66, 88, go), lean: 14, bow: 10, pose: "run", step: f * 2.7, expr: "panic", look: [0.6, 0], light: { from: [0, 1600], col: E.tv, a: 0.3 }, rim: E.tvL }).svg : "";
