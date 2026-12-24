@@ -63,7 +63,10 @@ export function mood(a = "candle", b = a, u = 0) {
   return M;
 }
 mood();
-export const defs = L.defs, vignette = L.vignette, grain = L.grain, keys = L.keys;
+export const defs = L.defs, vignette = L.vignette, keys = L.keys;
+// the grain of folklore/look.mjs as two paths (its 900 rects cost 69 KB a frame and their opacity was rounded to 0)
+const GRAIN = {};
+export const grain = (seed = 1) => (GRAIN[seed] ??= (() => { const d = ["", ""]; let i = 0; for (const m of L.grain(seed).matchAll(/ x="([^"]+)" y="([^"]+)"/g)) d[i++ % 2] += `M${Math.round(m[1])} ${Math.round(m[2])}h2`; return `<g fill="none" stroke-width="2.4" opacity=".07"><path d="${d[0]}" stroke="#15152b"/><path d="${d[1]}" stroke="#fff"/></g>`; })());
 export const grade = () => { const c = mix(GRADE[A], GRADE[B], U); return c.toLowerCase() === "#ffffff" ? "" : `<rect width="${W}" height="${H}" fill="${c}" style="mix-blend-mode:multiply"/>`; };
 export const { ink, lightBlobs, wob, patches, dabs, blades, smoothPath, taperPts, taper, paint, compact } = L;
 export { W, H, n, lerp, clamp, hash, mix };

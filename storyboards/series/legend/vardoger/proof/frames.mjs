@@ -164,12 +164,13 @@ export function f33(s = {}) {
   const n = P("nils", { ...at("LEGS", "nils"), t, yaw: -8, headYaw: -14, expr: "joy", legs: false, light: warm("LEGS", .45), ...s.nils });
   return pushed(s.push, [540, 1100], R.back + T.svg + n.svg + R.table + R.things + R.front + R.light);
 }
-// ---- 34: u 0..1 of the shot (STAGE.open[0] .. 1)
+// ---- 34: u 0..1 of the shot (STAGE.open[0] .. 1). wall = Mother and Astrid down on the floor against the wall
 export function f34(s = {}) {
-  const t = s.t ?? 1, a0 = VT.STAGE.open[0], uu = s.stage ? VT.uOf(...s.stage) : a0 + (1 - a0) * (s.u ?? 1), T = VT.thing({ view: "REVEAL", u: uu, t, light: { from: V.REVEAL.candle } }), R = VN.kitchen("REVEAL", { t, key: "lock", turn: T.at.turn ?? 0, nailLeft: false }), light = warm("REVEAL", .45), v = V.REVEAL.people;
-  const m = P("mother", { x: v.mother[0], y: v.mother[1], k: v.mother[2], t, yaw: -12, headYaw: 10, pitch: -14, expr: "afraid", look: [.3, -1], light, ...s.mother }), a = P("astrid", { x: v.astrid[0], y: v.astrid[1], k: v.astrid[2], t, yaw: -14, headYaw: 6, pitch: -16, expr: "terror", look: [.3, -1], light, ...s.astrid });
-  const n = P("nils", { ...at("REVEAL", "nils"), t, yaw: 24, headYaw: 20, expr: "smile", look: [.3, .8], table: 1240, light, hands: { R: { at: [330, 1262], z: .8, pose: "pointUp", aim: [-.75, .75, .25], pole: [.8, .5, 0] } }, ...s.nils });
-  return pushed(s.push, V.REVEAL.lock, R.back + T.back + m.svg + a.svg + T.mid + n.front + R.table + R.things + n.hands + R.front + T.front + R.light);
+  const t = s.t ?? 1, a0 = VT.STAGE.open[0], uu = s.stage ? VT.uOf(...s.stage) : a0 + (1 - a0) * (s.u ?? 1), v = V.REVEAL, K = (turn) => VN.kitchen("REVEAL", { t, key: "lock", lockK: 170, turn, nailLeft: s.nailIn !== false }), R0 = K(0), nh = R0.at.nail ?? [v.candle[0] + 40, 1270];
+  const T = VT.thing({ view: "REVEAL", u: uu, t, lock: s.lock ?? [R0.at.keyBow[0] + 14, R0.at.keyBow[1] - 34], light: { from: v.candle } }), R = T.at.turn > 0 ? K(T.at.turn) : R0, light = warm("REVEAL", .5), q = v.people;
+  const w = PP.group([{ who: "mother", x: q.mother[0], y: q.mother[1], k: q.mother[2], t, pose: "kneel", yaw: 24, headYaw: 14, pitch: -20, expr: "afraid", look: [.1, -1], light, hands: { L: { at: [q.astrid[0] - 26, q.astrid[1] + 150], z: 1.3, pose: "chest", aim: [1, -.1, 0], pole: [-.6, 1, 0] } }, ...s.mother }, { who: "astrid", z: .3, x: q.astrid[0], y: q.astrid[1], k: q.astrid[2], t, pose: "kneel", yaw: -20, headYaw: -4, pitch: -20, expr: "terror", look: [-.1, -1], light, hands: { R: { at: [q.astrid[0] + 10, q.astrid[1] + 116], z: .9, pose: "chest", aim: [-.6, -.7, 0], pole: [.8, 1, 0] } }, ...s.astrid }]);
+  const n = P("nils", { x: q.nils[0], y: q.nils[1], k: q.nils[2], t, yaw: -14, headYaw: -18, expr: "joy", look: [-.4, .6], table: 1262, light, hands: { L: { at: [nh[0] + 6, nh[1] + 2], z: .8, pose: "pointUp", aim: [-1, .1, .2], pole: [-.4, 1, 0] }, R: { at: [425, 1330], z: .7, pose: "flat", palm: "down", aim: [-.6, .5, .3] } }, ...s.nils });
+  return pushed(s.push, v.lock, R.back + T.back + w.svg + T.mid + n.front + R.table + R.things + n.hands + R.front + T.front + R.light + R.lockLight);
 }
 const U = ["uneasy"], C = ["candle"], D = ["door"], G = ["glad"];
 export const F = { 1: { mood: U, draw: f1 }, 3: { mood: U, draw: f3 }, 4: { mood: U, draw: f4 }, 5: { mood: C, draw: f5 }, "6B": { mood: C, draw: f6B }, "7A": { mood: C, draw: f7A }, "9B": { mood: C, draw: f9B }, "10C": { mood: U, draw: f10C }, "12B": { mood: U, draw: f12B },

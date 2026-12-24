@@ -40,7 +40,7 @@ for i, tk in enumerate([1, 2, 6, 3]):
     t = 0.38 * i + 0.02
     s = load("heavy-stair", tk); s = s / np.abs(s).max()
     put(x, s, t, 1.0 + .06 * i)
-    th = load("golem-attic-thud", 0, lp=260); put(x, th / np.abs(th).max(), t, .9 + .05 * i)
+    th = load("golem-attic-thud", 0, 0.0, .13, lp=260); put(x, th / np.abs(th).max(), t, .9 + .05 * i, fade=.05)
     th2 = load("thump-wood", i % 2, lp=900); put(x, th2 / np.abs(th2).max(), t + .004, .5)
     cr = load("hs-knee-creak", i % 4, 0.0, .5, rate=.9, lp=3500); put(x, cr / np.abs(cr).max(), t + .05, .22, fade=.2)
 save("three-boots", x, 0.02)

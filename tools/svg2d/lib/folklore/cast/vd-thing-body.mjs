@@ -7,7 +7,7 @@ import { thingHead, slackDad } from "./vd-thing-head.mjs";
 
 // the move: [from, to] of every stage on the one clock u
 export const STAGE = { stand: [0, .05], lift: [.05, .15], arms: [.15, .31], open: [.31, .42], swing: [.42, .52], rise: [.52, .77], bend: [.77, .89], key: [.89, 1] };
-export const FRAMES = { LEGS: { stand: [760, -676, 340], x: 770, y: 640, k: 330 }, REVEAL: { stand: [700, 520, 185], x: VP.VIEWS.REVEAL.people.thing[0], y: VP.VIEWS.REVEAL.people.thing[1], k: VP.VIEWS.REVEAL.people.thing[2] } };
+export const FRAMES = { LEGS: { stand: [760, -676, 340], x: 770, y: 640, k: 330 }, REVEAL: { stand: [640, 560, 185], x: VP.VIEWS.REVEAL.people.thing[0], y: VP.VIEWS.REVEAL.people.thing[1], k: VP.VIEWS.REVEAL.people.thing[2] } };
 const HS = .86;                                // the head on this body: Dad's face is too small for it
 const p = (x, y) => [(x * VP.KS - 770) / 330, (y * VP.KS - 640) / 330];
 const mir = (P) => P.map(([x, y]) => [-x, y]);
@@ -16,11 +16,11 @@ const mir = (P) => P.map(([x, y]) => [-x, y]);
 const BACK = { s: [[-.24, .74], [-.5, .84], [-.64, 1.06], [-.645, 1.4], [-.62, 1.7], [-.6, 1.95], [-.58, 2.2], [-.57, 2.45], [-.56, 2.75], [-.3, 2.85], [-.24, 2.9], [-.2, 2.95]], f: [p(628, 270), p(596, 212), p(548, 160), p(490, 126), p(424, 108), p(354, 107), p(286, 126), p(226, 165), p(186, 228), p(158, 296), p(128, 372), p(110, 450)] };
 const BELLY = { s: mir(BACK.s), f: [p(622, 345), p(590, 372), p(545, 385), p(492, 392), p(438, 396), p(384, 402), p(330, 408), p(290, 408), p(262, 402), p(226, 424), p(206, 474), p(196, 530)] };
 const ARMS = {
-  L: { stand: [[-.32, 3.6], [-.31, 4.45], [-.294, 5.27]], lift: [[-.42, 3.42], [-.44, 4.1], [-.34, 4.86]], arms: [[-.98, 3.86], [-.3, 4.4], [-.8, 5.0]], open: [[-1.1, 3.62], [-.4, 4.2], [-.95, 4.74]], swing: [[-1.2, 2.55], [-1.32, 3.3], [-.92, 3.72]], rise: [p(248, 505), p(350, 765), p(372, 962)] },
-  R: { stand: [[.32, 3.6], [.31, 4.45], [.294, 5.27]], lift: [[.4, 3.4], [.42, 4.14], [.33, 4.9]], arms: [[.8, 3.76], [.22, 4.36], [.56, 5.04]], open: [[.86, 3.5], [.24, 4.12], [.58, 4.76]], swing: [[.84, 2.34], [.92, 3.2], [.5, 3.95]], rise: [p(706, 206), p(660, 318), p(664, 424)], bend: [p(706, 226), p(652, 340), p(676, 446)], key: [p(706, 256), p(656, 360), p(716, 456)] } };
+  L: { stand: [[-.32, 3.6], [-.31, 4.45], [-.294, 5.27]], lift: [[-.42, 3.42], [-.44, 4.1], [-.34, 4.86]], arms: [[-.98, 3.86], [-.3, 4.4], [-.8, 5.0]], open: [[-1.1, 3.62], [-.4, 4.2], [-.95, 4.74]], swing: [[-1.2, 2.55], [-1.32, 3.3], [-.92, 3.72]], rise: [p(262, 505), p(432, 752), p(462, 962)] },
+  R: { stand: [[.32, 3.6], [.31, 4.45], [.294, 5.27]], lift: [[.4, 3.4], [.42, 4.14], [.33, 4.9]], arms: [[.8, 3.76], [.22, 4.36], [.56, 5.04]], open: [[.86, 3.5], [.24, 4.12], [.58, 4.76]], swing: [[.84, 2.34], [.92, 3.2], [.5, 3.95]], rise: [[1.0, -1.16], [1.26, -.52], [.98, -.62]], bend: [[1.0, -1.18], [1.25, -.62], [.94, -.52]], key: [[.98, -1.14], [1.2, -.42], [.74, .16]] } };       // R: over the shoulder, down beside the head, on tiptoe on to the key
 const BOOTS = {       // k in units of the frame's hh, yaw, pitch, ang
   L: { stand: [.68, -10, 0, 0], lift: [.7, -8, 38, -5], arms: [.74, -14, 26, 10], open: [.78, -10, 44, 6], swing: [.98, 6, 84, -14], rise: [1.1, 38, 0, 0] },
-  R: { stand: [.68, 10, 0, 0], lift: [.7, 8, 34, 6], arms: [.74, 16, 30, -8], open: [.78, 12, 48, -8], swing: [.94, -8, 82, 12], rise: [.74, 20, 70, 10], bend: [.74, 40, 50, 16], key: [.6, 84, 0, 42] } };
+  R: { stand: [.68, 10, 0, 0], lift: [.7, 8, 34, 6], arms: [.74, 16, 30, -8], open: [.78, 12, 48, -8], swing: [.94, -8, 82, 12], rise: [.86, -14, 30, 6], bend: [.88, -26, -14, 4], key: [.9, -38, -44, 0] } };
 const ROOT = { L: { s: [8.6, .22], f: [5.15, .6] }, R: { s: [8.6, .78], f: [.75, .5] } };       // on the body: a along (0 .. 11), b across (0 back, 1 belly)
 const SLV = { L: { r: [[1.0, .02], [3.5, .9]], s: [[-.84, 2.05], [-.8, 3.36]], o: [[-1.2, 1.9], [-1.05, 3.2]], f: [p(398, 486), p(406, 640)] }, R: { r: [[1.0, .98], [.7, .86]], s: [[.84, 2.05], [.8, 3.36]], o: [[1.15, 1.95], [1.1, 3.25]], f: [p(634, 440), p(622, 540)] } };
 const LEGS = { L: { r: [10.6, .2], s: [[-.18, 1.7], [-.15, 2.75]], f: [p(56, 660), p(98, 930)], w: 1 }, R: { r: [10.7, .8], s: [[.18, 1.7], [.15, 2.75]], f: [p(398, 622), p(436, 830)], w: .92 } };
@@ -126,7 +126,8 @@ function draw(o) {
   const lock = o.lock ?? VP.VIEWS.REVEAL.lock, plant = o.plant ?? VP.VIEWS.REVEAL.plantedBoot, w = lw(kb), wR = .108, wL = .118;
   let back = "", mid = "", front = "";
   // ---- the boots: aim first, then bend the arm to them
-  const mk = (z, at, svg = true) => { const [bk, yaw, pitch, ang] = boots[z], v = [at[0] - q.prev[z][0], at[1] - q.prev[z][1]], tr = z === "R" ? turn : 0; void svg; const pr = VR.prec(bk > 240 && u > STAGE.rise[1] ? 1 : bk > 150 ? 2 : 10), bt = VR.boot({ x: at[0], y: at[1], anchor: "top", k: bk, yaw: yaw + jit(3, 0) + tr * 10, pitch, ang: ang + tr * 14, look: lerp(8, 20, g), side: z, laces: "red", old: 1, snow: o.snow ?? .55, swing: clamp(-v[0] * .5, -34, 34) + 5 * Math.sin(t * 2.6 + (z === "L" ? 0 : 1.7)) }); VR.prec(pr); return bt; };
+  const coldKey = part(u, "rise", .5, .5), BK = ["boot", "bootD", "bootL", "sole", "laceD"], mk = (z, at, svg = true) => { const old = z === "R" && coldKey > 0 ? BK.map((c) => [c, M[c]]) : []; for (const [c, v] of old) M[c] = mix(v, E.snowLight, (c === "bootL" ? .42 : c === "bootD" ? .08 : .2) * coldKey); try { return mk0(z, at, svg); } finally { for (const [c, v] of old) M[c] = v; } };
+  const mk0 = (z, at, svg = true) => { const [bk, yaw, pitch, ang] = boots[z], v = [at[0] - q.prev[z][0], at[1] - q.prev[z][1]], tr = z === "R" ? turn : 0; void svg; const pr = VR.prec(bk > 240 && u > STAGE.rise[1] ? 1 : bk > 150 ? 2 : 10), bt = VR.boot({ x: at[0], y: at[1], anchor: "top", k: bk, yaw: yaw + jit(3, 0) + tr * 10, pitch, ang: ang + tr * 14, look: lerp(8, 20, g), side: z, laces: "red", old: 1, snow: o.snow ?? .55, swing: clamp(-v[0] * .5, -34, 34) + 5 * Math.sin(t * 2.6 + (z === "L" ? 0 : 1.7)) }); VR.prec(pr); return bt; };
   const bend3 = (A, e, dv) => { if (dv <= 0) return A; const d = [e[0] - A[3][0], e[1] - A[3][1]]; return A.map((c, i) => [c[0] + d[0] * dv * [0, .18, .55, 1][i], c[1] + d[1] * dv * [0, .18, .55, 1][i]]); };
   let bL = mk("L", arms.L[3]), bR = mk("R", arms.R[3]); const pv = part(u, "rise", .35, .5), kv = part(u, "key", .05, .6);
   if (pv > 0) { const d = [plant[0] - bL.at.sole[0], plant[1] - bL.at.sole[1]]; arms.L = bend3(arms.L, [arms.L[3][0] + d[0], arms.L[3][1] + d[1]], pv); bL = mk("L", arms.L[3]); }
