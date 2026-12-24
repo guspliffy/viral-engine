@@ -1,5 +1,5 @@
 {
- "_about": "He is already home (vardøger, Norway), folklore recipe A, 24 Dec 2026, v2 (after swipe review 1 + stranger check 1). N the usual storyteller, D the man at the table, X the one at the door (the SAME voice as D on purpose), M mother, A Liv (10), B Nils (5). VoxCPM2, voice base names.",
+ "_about": "He is already home (vardøger, Norway), folklore recipe A, 24 Dec 2026, v2 (after swipe review 1 + stranger check 1). N the usual storyteller, D the man at the table, X the one at the door (the SAME voice as D on purpose), M mother, A Astrid (10), B Nils (5). VoxCPM2, voice base names.",
  "voices": {
   "N": {
    "cast": "narrator"
@@ -21,20 +21,7 @@
   }
  },
  "say": {
-  "L06": "That's his vardur-ger. It walks ahead of him and guards us. You hardly ever see it.",
-  "L14": "Neels. Come here.",
-  "L15": "Leev? It's me. The key is frozen.",
-  "L17": "Leev. Who is that in there with you?",
-  "L19": "Leev. Don't.",
-  "L106": "That's his vardur-ger. It walks ahead of him and guards us. You hardly ever see it.",
-  "L114": "Neels. Come here.",
-  "L115": "Leev? It's me. The key is frozen.",
-  "L117": "Leev. Who is that in there with you?",
-  "L119": "Leev. Don't.",
-  "L214": "Neels. Come here.",
-  "L215": "Leev? It's me. The key is frozen.",
-  "L217": "Leev. Who is that in there with you?",
-  "L219": "Leev. Don't."
+  "L06": "That's his vardur-ger. It walks ahead of him and guards us. You hardly ever see it."
  },
  "lines": [
   [
@@ -124,7 +111,7 @@
   [
    "L15",
    "X",
-   "Liv? It's me. The key is frozen.",
+   "Astrid? It's me. The key is frozen.",
    "freezing, tired, exactly Dad"
   ],
   [
@@ -136,7 +123,7 @@
   [
    "L17",
    "X",
-   "Liv. Who is that in there with you?",
+   "Astrid. Who is that in there with you?",
    "quiet, suddenly afraid for her"
   ],
   [
@@ -148,7 +135,7 @@
   [
    "L19",
    "D",
-   "Liv. Don't.",
+   "Astrid. Don't.",
    "hoarse, as if speaking hurts"
   ],
   [
@@ -182,214 +169,76 @@
    "exactly the same joy as L07"
   ],
   [
-   "L101",
-   "N",
-   "Dad is home. So who's on the stairs?",
-   "low, close, matter of fact"
-  ],
-  [
-   "L102",
-   "A",
-   "Dad... that's your cough.",
-   "quiet but full voice, scared"
-  ],
-  [
-   "L103",
-   "D",
-   "Don't open.",
-   "calm, very serious"
-  ],
-  [
-   "L104",
-   "N",
-   "Every night, they heard him before he came.",
-   "telling, warmer"
-  ],
-  [
-   "L105",
-   "N",
-   "Boots. A cough. The key. And nobody there.",
-   "counting, dry"
-  ],
-  [
-   "L106",
-   "M",
-   "That's his vardøger. It walks ahead of him and guards us. You hardly ever see it.",
-   "loving, a smile"
-  ],
-  [
-   "L107",
-   "B",
-   "Dad will be home in ten minutes!",
-   "joy, proud"
-  ],
-  [
-   "L108",
-   "N",
-   "And ten minutes later, he always was.",
-   "warm"
-  ],
-  [
-   "L109",
-   "N",
-   "But tonight, they heard nothing. And there he sat.",
-   "slower, the warmth goes"
-  ],
-  [
-   "L110",
-   "N",
-   "Then came the boots. And this time, somebody was in them.",
-   "low, dark"
-  ],
-  [
-   "L111",
-   "N",
-   "One of them wasn't Dad. Let the wrong one in, and the real one comes home to an empty house.",
-   "dark, plain"
-  ],
-  [
-   "L112",
-   "A",
-   "Dad? We didn't hear you come in.",
-   "careful"
-  ],
-  [
-   "L113",
-   "N",
-   "He didn't answer. His soup was full. And his boots were dry.",
-   "low, one step closer each time"
-  ],
-  [
-   "L114",
+   "L414",
    "A",
    "Nils. Come here.",
    "as calm as she can"
   ],
   [
-   "L115",
-   "X",
-   "Liv? It's me. The key is frozen.",
-   "freezing, tired, exactly Dad"
-  ],
-  [
-   "L116",
-   "D",
-   "Don't open.",
-   "the same two words, harder"
-  ],
-  [
-   "L117",
-   "X",
-   "Liv. Who is that in there with you?",
-   "quiet, suddenly afraid for her"
-  ],
-  [
-   "L118",
-   "N",
-   "First you hear him. Then he comes. And nobody had heard the man inside.",
-   "certain"
-  ],
-  [
-   "L119",
-   "D",
-   "Liv. Don't.",
-   "hoarse, as if speaking hurts"
-  ],
-  [
-   "L120",
-   "A",
-   "You're not my dad.",
-   "crying, brave"
-  ],
-  [
-   "L121",
-   "X",
-   "I'm home. I'm home.",
-   "warm, laughing and crying"
-  ],
-  [
-   "L122",
-   "M",
-   "Now we're all home.",
-   "relief, close to tears"
-  ],
-  [
-   "L123",
-   "A",
-   "He was guarding us.",
-   "very quiet, she understands"
-  ],
-  [
-   "L124",
-   "B",
-   "Dad will be home in ten minutes!",
-   "exactly the same joy as L07"
-  ],
-  [
-   "L201",
-   "N",
-   "Dad is home. So who's on the stairs?",
-   "low, close, matter of fact"
-  ],
-  [
-   "L203",
-   "D",
-   "Don't open.",
-   "calm, very serious"
-  ],
-  [
-   "L207",
-   "B",
-   "Dad will be home in ten minutes!",
-   "joy, proud"
-  ],
-  [
-   "L214",
+   "L514",
    "A",
    "Nils. Come here.",
    "as calm as she can"
   ],
   [
-   "L215",
+   "L614",
+   "A",
+   "Nils. Come here.",
+   "as calm as she can"
+  ],
+  [
+   "L415",
    "X",
-   "Liv? It's me. The key is frozen.",
+   "Astrid? It's me. The key is frozen.",
    "freezing, tired, exactly Dad"
   ],
   [
-   "L216",
-   "D",
-   "Don't open.",
-   "the same two words, harder"
+   "L515",
+   "X",
+   "Astrid? It's me. The key is frozen.",
+   "freezing, tired, exactly Dad"
   ],
   [
-   "L217",
+   "L615",
    "X",
-   "Liv. Who is that in there with you?",
+   "Astrid? It's me. The key is frozen.",
+   "freezing, tired, exactly Dad"
+  ],
+  [
+   "L417",
+   "X",
+   "Astrid. Who is that in there with you?",
    "quiet, suddenly afraid for her"
   ],
   [
-   "L219",
+   "L517",
+   "X",
+   "Astrid. Who is that in there with you?",
+   "quiet, suddenly afraid for her"
+  ],
+  [
+   "L617",
+   "X",
+   "Astrid. Who is that in there with you?",
+   "quiet, suddenly afraid for her"
+  ],
+  [
+   "L419",
    "D",
-   "Liv. Don't.",
+   "Astrid. Don't.",
    "hoarse, as if speaking hurts"
   ],
   [
-   "L220",
-   "A",
-   "You're not my dad.",
-   "crying, brave"
+   "L519",
+   "D",
+   "Astrid. Don't.",
+   "hoarse, as if speaking hurts"
   ],
   [
-   "L221",
-   "X",
-   "I'm home. I'm home.",
-   "warm, laughing and crying"
-  ],
-  [
-   "L224",
-   "B",
-   "Dad will be home in ten minutes!",
-   "exactly the same joy as L07"
+   "L619",
+   "D",
+   "Astrid. Don't.",
+   "hoarse, as if speaking hurts"
   ]
  ]
 }
