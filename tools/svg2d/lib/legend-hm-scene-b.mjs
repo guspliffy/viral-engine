@@ -46,23 +46,25 @@ const cryOn = (s, j) => s - j + 0.77 + 1.9 * 10;
 // q { who, t, breath, seen, fl 0..1 (the hoof beside the face lifted), bend, hole, swing, tip, k, y, hooves, person {..}, dust, near 0..1 (the closer picture), jolt }
 function low(q) {
   const girl = q.who === "girl", v = V.LOW, m = muleShot("LOW", { t: q.t, breath: q.breath, seen: q.seen ?? 0, cry: q.cry ?? 0, cryT: q.cryT, fl: q.fl ?? 0, bend: q.bend ?? null, hole: q.hole ?? v.hole, swing: q.swing ?? 0, tip: q.tip ?? 0, bar: q.bar ?? null, spark: q.spark, ...(q.mule ?? {}) }), a = m.light.a;
-  const r = RD.road("LOW", { t: q.t, fire: { at: [q.pool ?? 520, 1440], a: 0.25 + 0.75 * a }, bars: 0.55 + 0.45 * a });
+  const r = RD.road("LOW", { t: q.t, fire: { at: [q.pool ?? 520, 1440], a: 0.5 + 0.5 * a, r: 900 }, bars: 0.7 + 0.3 * a });
   const p = PP.person(q.who, { ...at("LOW", q.who), t: q.t, pose: "lieDown", light: { from: [480, 1000], col: E.flame, a: 0.5 * a }, rim: E.fireRim, rimSide: 1, ...(girl ? { cover: "both", expr: "terror", dust: 1 } : {}), ...q.person });
-  return r.back + r.ground + m.ground + (q.under ?? "") + m.back + (q.first ? m.front : "") + (q.throwT ? `<g transform="${q.throwT}">${p.svg}</g>` : p.svg) + (q.first ? "" : m.front) + (q.over ?? "") + r.front + r.light;
+  // red dust in the air behind her, lit by her own fire: hard brushy banks, so that her black shape stands clear
+  const hz = [[540, 900, 760, 520, E.flameD, 0.36], [560, 1010, 620, 330, E.flameR, 0.24], [540, 1120, 520, 170, E.ember, 0.34]].map(([hx, hy, rx, ry, col, al], i) => fill(brush(hx + 14 * Math.sin(q.t * 0.9 + i), hy, rx, ry * (0.9 + 0.1 * a), 21 + i, 0.34, 13), col, al * (0.55 + 0.45 * a))).join("");
+  return r.back + r.ground + hz + m.ground + (q.under ?? "") + m.back + (q.first ? m.front : "") + (q.throwT ? `<g transform="${q.throwT}">${p.svg}</g>` : p.svg) + (q.first ? "" : m.front) + (q.over ?? "") + r.front + r.light;
 }
 function shot3(s, x) {
   const c = CUE[3], land = c.hoof, fl = K(s, [[0, 1], [0.95, 1], [land - 0.12, 0.45], [land, 0]]), z = s >= c.cut, near = z ? 1.95 + 0.07 * (s - c.cut) : 1 + 0.045 * (s / c.cut), br = K(s, [[0, 0], [0.5, -1], [0.62, -1], [0.95, 0.5], [1.7, -0.45], [2.4, -0.75], [3.0, -0.35], [3.5, -0.6]]), j = shake(s, 9 * hit(s, land, 0.09) + 5 * hit(s, c.roar, 0.12));
   const hx = K(s, [[0, 520], [0.9, 525], [1.8, 540], [2.7, 505], [3.4, 520]]), press = Math.max(P(s, land - 0.02, land + 0.12), 0);
-  return G(low({ who: "young", t: x.t, breath: br, fl, hole: [hx, K(s, [[0, 900], [0.5, 870], [1.1, 900], [2.4, 985], [3.4, 1010]])], bend: [lerp(560, 470, P(s, 1.4, 2.6)), 1420], swing: 9 * Math.sin(s * 3.1) * P(s, 0.6, 1.4), tip: 5 * Math.sin(s * 5), spark: s > land ? { fl: life(s, land, 0.25) } : undefined,
+  return G(low({ who: "young", t: x.t, breath: br, fl, hole: [hx, K(s, [[0, 900], [0.5, 870], [1.1, 900], [2.4, 985], [3.4, 1010]])], bend: [lerp(560, 470, P(s, 1.4, 2.6)), 1420], swing: 9 * Math.sin(s * 3.1) * P(s, 0.6, 1.4), tip: 5 * Math.sin(s * 5), mule: { hooves: { fl: { x: 92, y: 1640 - 40 * fl, lift: 0.55 * fl, show: 0.9 * P(fl, 0.1, 0.8) }, fr: { x: 940, y: 1615 }, hl: { x: 310, y: 1215 }, hr: { x: 800, y: 1210 } } }, spark: s > land ? { fl: life(s, land, 0.25) } : undefined,
     person: { expr: "pressed", shut: 0.6 + 0.4 * press, fist: 1, shake: 0.35 }, over: RD.dustPuff({ x: 110, y: 1640, k: 1.7, u: life(s, land, 0.85), seed: 4 }) }), near, z ? [250, 1500] : [500, 1250], j[0] + (z ? 110 : 0), j[1] + (z ? -210 : 0));
 }
 function shot28(s, x) {
   const c = CUE[28], z = s >= c.cut, near = z ? 1.95 + 0.06 * (s - c.cut) : 1, u = IN(s, 0, c.drum), g = P(s, 0, c.hoof2), k = lerp(100, 170, g), my = lerp(1300, 1500, g), hk = (h, a, b, x0, y0, x1, y1) => ({ x: K(s, [[a, x0], [b, x1]]), y: K(s, [[a, y0], [b, y1]]), lift: s > a && s < b ? h * Math.sin(Math.PI * (s - a) / (b - a)) : 0, show: 0 });
   const hl = [K(s, [[0, 560], [c.hoof2, 545], [1.7, 540], [3.2, 525]]), K(s, [[0, 900], [c.hoof2, 925], [1.8, 1020], [3.2, 1030]])], j = shake(s, 8 * hit(s, c.drum, 0.08) + 8 * hit(s, c.hoof1, 0.08) + 9 * hit(s, c.hoof2, 0.1)), ring = 15 * Math.sin((s - c.ring1) * Math.PI / 0.7 + Math.PI / 2) * P(s, 0.9, 1.5);
   return G(low({ who: "girl", t: x.t, breath: K(s, [[0, 0.3], [1.0, -0.9], [1.6, -0.45], [2.4, -0.8], [3.2, -0.45]]), hole: hl, bend: [600, 1450], bar: s > 0.9 ? [hl[0] - 14 + 2.6 * ring, hl[1] + 176 + 0.5 * Math.abs(ring)] : null, swing: ring, tip: 6 * Math.sin(s * 4.4),
-    mule: { k, y: my, hooves: { fl: hk(1, 0.12, c.hoof1, 300, 1330, 92, 1640), fr: hk(1.1, 0.5, c.hoof2, 790, 1320, 905, 1530), hl: { x: lerp(400, 310, g), y: lerp(1130, 1215, g) }, hr: { x: lerp(700, 800, g), y: lerp(1130, 1210, g) } }, spark: { fl: life(s, c.hoof1, 0.25), fr: life(s, c.hoof2, 0.25) } },
+    mule: { k, y: my, hooves: { fl: hk(1, 0.12, c.hoof1, 300, 1330, 92, 1640), fr: hk(1.1, 0.5, c.hoof2, 790, 1320, 935, 1600), hl: { x: lerp(400, 310, g), y: lerp(1130, 1215, g) }, hr: { x: lerp(700, 800, g), y: lerp(1130, 1210, g) } }, spark: { fl: life(s, c.hoof1, 0.25), fr: life(s, c.hoof2, 0.25) } },
     person: { shake: 0.6, shut: 0, look: z ? [0.3 + 0.35 * Math.sin((s - c.ring1) * Math.PI / 0.7 + Math.PI / 2), -0.8] : [0.2, -0.8], blink: 0 }, first: s < 0.62, throwT: u < 1 ? `translate(${R1(-60 * (1 - u))} ${R1(-150 * (1 - u))}) rotate(${R1(62 * (1 - u))} 880 1560)` : null,
-    over: RD.dustPuff({ x: 420, y: 1600, k: 2.6, u: life(s, c.drum, 0.9), seed: 7 }) + RD.dustPuff({ x: 100, y: 1640, k: 1.5, u: life(s, c.hoof1, 0.8), seed: 4 }) + RD.dustPuff({ x: 905, y: 1540, k: 1.3, u: life(s, c.hoof2, 0.8), seed: 5 }) }), near, z ? [290, 1490] : [500, 1250], j[0] + (z ? 170 : 0), j[1] + (z ? -210 : 0));
+    over: RD.dustPuff({ x: 420, y: 1600, k: 2.6, u: life(s, c.drum, 0.9), seed: 7 }) + RD.dustPuff({ x: 100, y: 1640, k: 1.5, u: life(s, c.hoof1, 0.8), seed: 4 }) + RD.dustPuff({ x: 935, y: 1608, k: 1.3, u: life(s, c.hoof2, 0.8), seed: 5 }) }), near, z ? [290, 1490] : [500, 1250], j[0] + (z ? 170 : 0), j[1] + (z ? -210 : 0));
 }
 
 // ---------------------------------------------------------------- 4: the coin
