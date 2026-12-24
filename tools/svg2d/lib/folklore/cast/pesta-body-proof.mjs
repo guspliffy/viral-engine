@@ -7,6 +7,7 @@ import * as PE from "../../legend-pe-look.mjs";
 import * as PL from "../../legend-pe-plan.mjs";
 import * as TL from "./pesta-tools.mjs";
 import * as CL from "./pesta-cloth.mjs";
+import * as BO from "./pesta-body.mjs";
 const require = createRequire("/home/user/viral-engine/x.js"), REF = "/home/user/viral-engine/storyboards/series/legend/pesta/design/ref/", V = PL.VIEWS;
 const arg = process.argv.slice(2), oi = arg.indexOf("--out"), OUT = oi >= 0 ? arg.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/pesta/sheets";
 const lab = (s, x, y, z = 18) => `<text x="${x}" y="${y}" font-family="sans-serif" font-size="${z}" fill="#fff">${s}</text>`;
@@ -33,4 +34,7 @@ const SHEETS = {
 };
 SHEETS.zoom = async () => { PE.mood(process.env.MOOD ?? "hearth"); const J = eval(`(${process.env.Z})`); let s = ""; J.forEach(([name, inner, vb, bg], i) => { s += cell(i * 600, 0, 600, 1066, inner, name + " " + kb(inner), vb ?? [0, 0, 1080, 1920], bg ?? PE.M.wall); }); await sheet("zoom", 600 * J.length, 1066, s, +(process.env.MAX ?? 1200)); };
 export { SHEETS, cell, img, sheet, lab };
+// a stand-in for the room and the girl, only to judge the staging
+const doorSet = () => { const D = V.DOOR_A.door; return `<rect width="1080" height="1920" fill="${PE.M.wallD}"/><rect y="1222" width="1080" height="700" fill="${PE.M.earthD}"/><rect x="${D.x0}" y="${D.y0}" width="${D.x1 - D.x0}" height="${D.y1 - D.y0}" fill="${PE.M.night2}"/><rect x="${D.x0 - 60}" y="190" width="${D.x1 - D.x0 + 120}" height="72" fill="${PE.M.beam}"/><rect x="${D.x0 - 60}" y="262" width="60" height="960" fill="${PE.M.beam}"/><rect x="${D.x1}" y="262" width="60" height="960" fill="${PE.M.beam}"/><rect x="${D.x0}" y="1165" width="${D.x1 - D.x0}" height="57" fill="${PE.M.beam}"/>`; };
+const doorFront = (girl = 1) => `<rect width="1080" height="150" fill="${PE.M.tableD}"/><rect x="26" width="86" height="1920" fill="${PE.M.tableD}"/><rect x="968" width="86" height="1920" fill="${PE.M.tableD}"/>` + (girl ? `<ellipse cx="330" cy="1330" rx="185" ry="215" fill="${PE.M.hair}"/><path d="M90,1920Q110,1530 330,1520Q560,1530 580,1920Z" fill="${PE.M.dress}"/>` : "");
 if (process.argv[1]?.endsWith("pesta-body-proof.mjs")) for (const n of arg[0] === "all" ? Object.keys(SHEETS) : arg) await SHEETS[n]();
