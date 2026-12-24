@@ -2,7 +2,7 @@
 // ============================== USAGE ==============================
 //   HAS = shot numbers; draw(shot, t, x) -> svg body without grade / vignette / grain (the board does mood, grade, captions).
 //   One function per framing: P1 P2 P3 P16 P17A P17B P17C P18A P18E (S) -> svg, S = plain numbers from st1 .. st18 (seconds of the shot, words of the kit). 17D IS shot 1: P1(st1(seconds since the cut)).
-//   Beats for the mix (seconds of the shot): 1 fingers .42 .52 .78 | 2 the shell on "sister" | 3 hands .2 .32, lid .55 (first push) .85 (open) | 16 over the wall 1.05, wave 1.9, claws 2.15 2.35 2.6 | 17D as shot 1 | 18 thuds = THUDS.
+//   Beats for the mix (seconds of the shot): 1 fingers through the snow .40 .50 .75 | 2 the shell on "sister." | 3 hands .20 .32, lid first push .40, open .80 to .96 | 16 down from the wall 1.2, wave 1.9, claws slap down 2.35 2.55 2.8 2.85 2.95 | 17D as shot 1 | 18 thuds = THUDS (.32 .78 1.24, nine 1.68 to 1.77).
 // ===================================================================
 import * as DR from "./legend-dr2-look.mjs";
 import * as DP from "./legend-dr2-plan.mjs";
