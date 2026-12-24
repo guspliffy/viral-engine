@@ -1,0 +1,13 @@
+# R2: THE WOOD, THE CHURCH FROM OUTSIDE, THE KITCHEN
+stage: design
+You design AND code it yourself, once and properly. Read whole: CLIP/briefs/COMMON.md, DESIGN.md "Sets" + "Light", RESULTS.md, STORY.md, CLIP/SHOT-SPEC.md (wood and home shots), header of LIB/legend-yw-plan.mjs. Look at key-I1 (church outside, night blue) and key-I2 (snow, firs). Examples: `git show ref-doll:tools/svg2d/lib/legend-tu-yard.mjs`, `git show ref-tail:` cottage libs only for structure; snow, stove, candle: LIB/folklore/elements/README.md.
+WHY: the wood is silence: smooth snow that must stay smooth so we see it move. The kitchen is the only warm place in the night, and in the morning the loveliest picture of the film.
+OWN: LIB/legend-yw-wood.mjs, LIB/legend-yw-home.mjs, LIB/legend-yw-wood-proof.mjs.
+BUILD
+1. `wood(view, { t, wind -1..1, stir 0..1 (snow shaken off the trees at once: 10), snowfall 0..1, ... }) -> { back, mid, front, light, at }` for PATH, CIRCLE, BURST, SNOUT (only a dark blue background with firs, very near), EYES, FAR, FRONT.
+   PATH: moon, tall black firs with snow loads, a white path towards us, an untouched field left; `at.sawAt(u)` = the way of the saw (YP saw points); `youngFir({ fall 0..1 })` in PATH: cut through low, tips over, clean pale cut. `furrow({ pts, u, close })`: the line in the snow, also as the ring in CIRCLE (u 0..1 runs round, then `sink` 0..1 smooths it away). BURST: broken snow edge with a front lip (`front` covers the sow's foot; o.heal 0..1 closes it). footprints(o) behind Elin only.
+   FAR: the whole church from the wood's edge: small, red-brown boards, snow roof, every window green, smooth snow before the door WITHOUT one footprint, a small bell in a wooden frame that swings (o.bell). FRONT: the same church near in the morning: sun on snow, door with ring, a kick sledge, lit gold windows, icicles; o.door 0..1.
+2. `home(view, { t, day 0|1, fire 0..1, door 0..1 }) -> { back, mid, front, light, at }` for BED, STOVE, HOMEDOOR: painted Swedish bench bed (blue, flowers), carved post with the BLUE CAP with tassel on it (o.cap false = gone; the cap in 28 is K1's), whitewashed corner stove with an open fire hole, Grandma's armchair (back, front parts so she sits in it), a wall clock with a pendulum and no numbers, a window: deep blue night / gold sun with frost flowers. mid = quilt and bed edge that lie over Axel's legs. HOMEDOOR: open door in the back wall, snow glitter and sun outside.
+Snow always moves a little (elements snow, few big flakes), firs sway 2-3 px.
+PROOFS: wood-1.jpg (PATH, CIRCLE, BURST beside key-I2, EYES), wood-2.jpg (FAR, FRONT, youngFir steps), home.jpg (BED night + day, STOVE, HOMEDOOR).
+BUDGET: view <= 180 KB. OUT OF SCOPE: people, the sow and her saw, church inside, shots.
