@@ -7,9 +7,9 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); SRC, OUT = sys.argv[1:3]; os.makedirs(OUT, exist_ok=True)
 SR = 44100
 # (key, gap): a marker "m:x" stands at the clock and the clock goes on by gap; a line starts gap s after the clock
-SEQ = [("L01",.15),("L02",.5),("L03",.65),("L04",.5),("L05",.45),("L06",.5),("L07",.95),("L08",.75),("m:hold",1.0),("m:page",.75),("L09",.3),("m:snap",.55),("m:air",2.0),("m:bag",1.95),("L10",.5),("L11",.95),("m:eye",2.4),
-("L12",.35),("L13",.75),("L14",1.05),("L15",1.05),("m:thread",1.0),("L16",.35),("L17",.75),("L18",.65),("L19",.65),("m:breath",.6),("m:sweep22",.8),("m:still",2.9),("L20",.55),
-("L21",.55),("L22",.75),("m:valley2",1.9),("L23",.75),("m:cluck28",1.15),("L24",.4),("m:knot",.55),("m:empty",1.9),("L25",.4),("m:stop31",.6),("m:scream",1.6),("L26",0),("m:take",1.0),("L27",.45),("m:last",1.4),("m:black",1.3),("m:end",0)]
+SEQ = [("L01",.15),("L02",.5),("L03",.65),("L04",.5),("L05",.45),("L06",1.1),("L07",.95),("L08",.75),("m:hold",1.0),("m:page",.75),("L09",.3),("m:snap",.95),("m:air",2.0),("m:bag",1.95),("L10",.5),("L11",.95),("m:eye",2.4),
+("L12",.35),("L13",.75),("L14",1.6),("L15",1.6),("m:burn",.4),("m:thread",1.0),("L16",.35),("L17",.75),("L18",.65),("L19",.65),("m:breath",.6),("m:sweep22",.8),("m:still",2.9),("L20",.55),
+("L21",.55),("L22",1.3),("m:valley2",1.9),("L23",.75),("m:cluck28",1.15),("L24",.4),("m:knot",.55),("m:empty",1.9),("L25",.4),("m:stop31",.9),("m:scream",1.6),("L26",0),("m:take",1.0),("L27",.45),("m:last",2.0),("m:black",1.3),("m:end",0)]
 rows = {r[0]: r for r in json.load(open(HERE + "/lines.json"))["lines"]}
 h = int(.02 * SR); en = lambda y: np.sqrt((y[:len(y) // h * h].reshape(-1, h) ** 2).mean(1))
 def take(k):
