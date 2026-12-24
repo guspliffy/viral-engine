@@ -126,7 +126,7 @@ const D = {
   },
   // three soft strokes, then into her arms; she looks at it, at him, at it
   26(t, x) {
-    PE.mood("day", "night", 0.3); const k = clock(x)[26], gi = ease(t, k.give, k.given), i = Math.floor((t - k.brush[0]) / k.len), br = i < 3 ? clamp((t - k.brush[0]) / k.len - i) : 0, sn = 0.75 - [0, 1, 2].reduce((s, j) => s + 0.23 * ease(t, k.brush[j] + 0.12, k.brush[j] + 0.5), 0), e = V.GIVE.bundle, dust = k.brush.map((b, j) => [lerp(e.end[0], e.tips[0], 0.86 - 0.13 * j) + 150, lerp(e.end[1], e.tips[1], 0.86 - 0.13 * j) + 10, t - b - 0.2, j + 1]);
+    PE.mood("day", "night", 0.3); const k = clock(x)[26], gi = ease(t, k.give, k.given), i = Math.floor((t - k.brush[0]) / k.len), br = i < 3 ? clamp((t - k.brush[0]) / k.len - i) : 0, sn = 0.75 - [0, 1, 2].reduce((s, j) => s + 0.23 * ease(t, k.brush[j] + 0.06, k.brush[j] + 0.4), 0), e = V.GIVE.bundle, dust = k.brush.map((b, j) => [lerp(e.end[0], e.tips[0], 0.86 - 0.13 * j) + 150, lerp(e.end[1], e.tips[1], 0.86 - 0.13 * j) + 10, t - b - 0.2, j + 1]);
     const him = bump(t, x.t0 + 1.0, x.t0 + 1.1, x.t0 + 1.72, x.t0 + 1.84), dn = ease(t, k.give + 0.1, k.given);
     return give({ t, push: (t - x.t0) / (x.t1 - x.t0), give: gi, brush: br, snow: sn, dust, dad: { look: [lerp(-0.3, -0.85, Math.max(him, gi)), lerp(0.85, 0.55, gi)] }, girl: { look: [lerp(0.55, 0.85, him), lerp(0.75, -0.75, him) + 0.15 * dn], head: { pitch: lerp(4, -12, him) + 10 * dn, yaw: lerp(34, 42, him) } } });
   },
@@ -136,7 +136,7 @@ const D = {
     const k = clock(x)[28], cb = t < k.comb + 0.75 ? ease(t, k.comb, k.comb + 0.75) : 1 - ease(t, k.comb + 0.85, k.comb + 1.2) + 0.3 * ease(t, k.comb + 1.5, k.comb + 2.1) * (1 - ease(t, k.laugh, k.laugh + 0.4)), cl = [0, 0.17].reduce((s, d) => s + Math.sin(Math.PI * clamp((t - k.cluck - d) / 0.15)), 0), la = ease(t, k.laugh, k.laugh + 0.22), pl = over(t, k.pull, k.away, 0.06), ask = bump(t, x.LINE.L23.at - 0.1, x.LINE.L23.at + 0.25, k.laugh - 0.05, k.laugh + 0.2), q = V.FULL.heads.girl, fe = ease(t, k.pluck, k.up);
     if (!D.twig) { full({ t: k.touch, pull: 0 }); D.twig = full.at.twig; }
     return full({ t, push: (t - x.t0) / (x.t1 - x.t0), comb: cb, feather: fe, bow: 0.9 * ask, laugh: Math.max(0.45 * (1 - ease(t, k.pluck, x.LINE.L23.at)), la), talk: x.talk("L23", t), table: la, totSpoon: 0.35 * (1 - la) + 0.35 * Math.sin((t - x.t0) * 2.2) ** 2 * (1 - la), dadSpoon: 0.1 + 0.6 * ease(t, x.t0 + 0.3, x.t0 + 1) * (1 - ease(t, x.t0 + 1.3, x.t0 + 1.9)),
-      cluck: clamp(cl), pull: 0.8 * pl, reach: ease(t, k.reach, k.touch), miss: ease(t, k.pull + 0.05, k.away + 0.05), twigAt: D.twig, girl: { look: [lerp(lerp(0, 0.75, ask), 0.85, ease(t, k.touch - 0.35, k.touch - 0.25)), lerp(lerp(0.2, -0.8, ask), 0.1, ease(t, k.touch - 0.35, k.touch - 0.25))], head: { x: q.x - 36 * pl, yaw: q.yaw + 12 * ask * (1 - la) - 6 * pl, pitch: -9 * ask * (1 - la) - 10 * clamp(cl), roll: 5 * ask * (1 - la) - 5 * pl } } });
+      cluck: clamp(cl), pull: 0.8 * pl, reach: 0.6 * ease(t, k.reach, k.touch) + 0.4 * clamp((t - k.reach) / (k.touch - k.reach)), miss: ease(t, k.pull + 0.05, k.away + 0.05), twigAt: D.twig, girl: { look: [lerp(lerp(0, 0.75, ask), 0.85, ease(t, k.touch - 0.35, k.touch - 0.25)), lerp(lerp(0.2, -0.8, ask), 0.1, ease(t, k.touch - 0.35, k.touch - 0.25))], head: { x: q.x - 36 * pl, yaw: q.yaw + 12 * ask * (1 - la) - 6 * pl, pitch: -9 * ask * (1 - la) - 10 * clamp(cl), roll: 5 * ask * (1 - la) - 5 * pl } } });
   },
   // the hand strokes her hair; the other one finds the knot; it opens
   29(t, x) {
