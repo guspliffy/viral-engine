@@ -6,7 +6,7 @@
 //        -> { svg = back + front, back (the cloth behind the neck: draw BEFORE the neck), front, at: { knot, endL, endR, loopL, loopR } }    endL / endR = the middle of the lower edge of a tail: a pulling hand sits there.
 //        tight   0 = soft, just laid; 1 = pulled hard: small knot, long creases, loops stand up. Two pulls (shots 2, 15) = tight 0 -> .6 -> 1 with a little back between.
 //        open    0 -> .36 the loop at SCREEN LEFT is drawn into the knot (its tail gets longer: at.endL moves down), .32 -> .68 the other one, .66 -> 1 the knot is gone, the two ends slide apart, the cloth runs round the neck to SCREEN RIGHT and falls (1 = out of the picture, returns "").
-//   SC.band({ at: (s, v) => [x, y], s0, s1, k (px per head height), col, lights })      the scarf round a tube seen FROM BEHIND: at(s, v) = the neck's own frame (s 0 base .. 1 head, v -1..1 across). clara-back does this for you.
+//   SC.band({ at: (s, v) => [x, y], s0, s1, k (px per head height), col, wide 1, lights })      the scarf round a tube seen FROM BEHIND: at(s, v) = the neck's own frame (s 0 base .. 1 head, v -1..1 across). clara-back does this for you.
 //   SC.collar({ x, y, k, w, h, col })  the same band as a plain ring, no tube needed (x, y middle, w half width px, h height px): people seen from behind
 //   SC.cloth({ mode: "lie" | "hang" | "fall", x, y, k, col, u 0..1, t, earth 0..1, lights })   -> { svg, at: { mid, fist, endL, endR } }
 //        "lie"   on a sheet, crumpled, earth in the folds (27; x, y = middle, k = width px)      "hang"  out of a fist (x, y = the fist, k = length px; sway by t) (28-30)
@@ -91,7 +91,7 @@ export function bow(o = {}) {
 
 export function band(o) {
   const { at, s0 = .1, s1 = .72, k } = o, C = cols(o.col ?? "yellow"), lw = Math.max(3.5, k * .019), rims = (o.lights ?? []).map((l) => ({ d: [-l.from[0] * k * .018, -l.from[1] * k * .018], col: l.col, a: (l.a ?? .8) * .85 }));
-  const G = (u, v) => { const w = v * 2 - 1, bl = 1.17 + .16 * Math.sin(Math.PI * u) + .1 * (1 - u) + .025 * Math.sin(u * 11); return at(lerp(s0, s1, u) - .06 * (1 - w * w) - (w > 0 ? .03 : 0) * w, w * bl); };
+  const G = (u, v) => { const w = v * 2 - 1, bl = (o.wide ?? 1) * (1.17 + .16 * Math.sin(Math.PI * u) + .1 * (1 - u) + .025 * Math.sin(u * 11)); return at(lerp(s0, s1, u) - .06 * (1 - w * w) - (w > 0 ? .03 : 0) * w, w * bl); };
   const n = 7, pts = [...Array.from({ length: n }, (_, i) => G(i / (n - 1), 0)), ...[.2, .5, .8].map((v) => G(1, v)), ...Array.from({ length: n }, (_, i) => G(1 - i / (n - 1), 1)), ...[.8, .5, .2].map((v) => G(0, v))], d = curve(pts, true);
   const F = [[.2, 0, .5, 1], [.44, 0, .3, .8], [.62, .02, .82, 1], [.84, 0, .72, .7], [.05, .1, .22, .95]].map(([a, b, c, e]) => { const p = Array.from({ length: 7 }, (_, i) => G(lerp(a, c, i / 6) - .07 * Math.sin(Math.PI * i / 6), lerp(b, e, i / 6))); return fill(taper(p, [k * .008, k * .034, k * .022, k * .003]), C.s) + line(curve(p), lw * .5, C.d); }).join("");
   const shade = curve([G(0, .62), G(.5, .7), G(1, .74), G(1, 1.1), G(.5, 1.15), G(0, 1.1)], true);
