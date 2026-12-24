@@ -38,9 +38,11 @@ const PIC = {}, STATE = {};
 // ================================================================ 6: from above, tiny, in his tracks
 STATE[6] = (t, x) => ({ t, s: x.s, i: 5.0 + x.s / 0.66, u: x.u });
 PIC[6] = ({ t, s, i, u }) => {
-  const cam = DP.cam("PATH", { dz: 1.0 * u, zoom: 1.1 + 0.08 * u, px: 420, py: 760 }), S = SH.path(t, { cam, glow: 0.35, back: 1, lights: 0.4 }), q = S.at("step", i);
+  const cam = DP.cam("PATH", { dz: 1.0 * u, zoom: 1.1 + 0.08 * u, px: 420, py: 760 }), S = SH.path(t, { cam, glow: 0.35, back: 0, lights: 0.4 }), q = S.at("step", i);
+  // the real man on his barrel, seen through the land door (the stand-in of the set hangs in the air)
+  const c = [[-1.08, 0], [1.08, 0], [1.08, 2.86], [-1.08, 2.86]].map(([X, Y]) => DP.at(cam, X, Y, 0)), id = DR.uid("ld"), w = st(cam, 0.1, 3.4), D = B.draug("seat", { ...w, m: w.m * 0.98, t, dark: 0.35, lod: 1, glow: 0.5 }), man = `<clipPath id="${id}"><path d="M${c.map((p) => f1(p.x) + "," + f1(p.y)).join("L")}Z"/></clipPath><g clip-path="url(#${id})">${SH.shadowUnder(cam, 0.1, 3.4, 1.5)}${D.back}${D.front}${D.hands}${scr(D.light)}</g>`;
   const V = P.putAt(mk("w6", () => N.holdBowl({ a: liv(), walk: true, T: 0.66, bowl: bowlArt({ seen: "above" }), face: { expr: "curious" } })).at(s), { x: q.x, y: q.y, m: q.m, yaw: 172, tilt: 0.5 });
-  return S.back + V.svg + steamAt(V.at.steam, q.m, t, { h: 0.7 }) + S.mid + S.front + S.light + flakes(t, 90);
+  return S.back + man + V.svg + steamAt(V.at.steam, q.m, t, { h: 0.7 }) + S.mid + S.front + S.light + flakes(t, 90);
 };
 // ================================================================ 7: he fills the door; she asks
 STATE[7] = (t, x) => { const c = (x.word("L06", "cold?") ?? x.t0 + 2.2) - x.t0; return { t, s: x.s, lift: soft(c - 0.35, c + 0.2, x.s), up: soft(0.1, 0.9, x.s), push: x.u, talk: x.talk("L06", t) }; };
