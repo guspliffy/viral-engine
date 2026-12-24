@@ -252,7 +252,7 @@ V.BED = (t, o) => {
   // the blanket: a cloth f(u, v) that rises over every body and breathes
   const N = 22, breath = (i) => 1 + 0.07 * Math.sin((t * TAU) / (3.3 + i * 0.25) + i * 1.7), top0 = (x) => { const T = [[-40, 1150], [160, 1120], [300, 1096], [440, 1072], [560, 1040], [690, 1010], [800, 960], [960, 944], [1120, 950]]; let i = 0; while (i < T.length - 2 && x > T[i + 1][0]) i++; const u = sm((x - T[i][0]) / (T[i + 1][0] - T[i][0])); return lerp(T[i][1], T[i + 1][1], u); };
   const bump = (x, v) => { let h = 0; BODIES.forEach(([cx, w, H], i) => { const d = (x - cx - (i - 1.6) * 26 * v) / w; h = Math.max(h, H * breath(i) * Math.exp(-d * d * 1.6) * (0.62 + 0.38 * Math.sin(Math.PI * clamp(0.25 + v * 0.8)))); }); return h; }, sh = o.shake ? 5 * o.shake * Math.sin(t * 9) * Math.exp(-(((0) / 1) ** 2)) : 0;
-  const c = (x, v) => { const ox = o.shake && x > 780 ? o.shake * 5 * Math.sin(t * 11 + v * 2) * sm((x - 780) / 120) : 0; return [x + ox, top0(x) + v * 1010 - bump(x, v) + 6 * Math.sin(x * 0.02 + v * 9)]; }, line = (v) => span(-40, 1120, N).map((x) => c(x, v)), strip = (v0, v1) => ribbon(line(v0), line(v1));
+  const c = (x, v) => { const ox = o.shake && x > 780 ? o.shake * 5 * Math.sin(t * 11 + v * 2) * sm((x - 780) / 120) : 0; return [x + ox, top0(x) + v * 1190 - bump(x, v) + 6 * Math.sin(x * 0.02 + v * 9)]; }, line = (v) => span(-40, 1120, N).map((x) => c(x, v)), strip = (v0, v1) => ribbon(line(v0), line(v1));
   const all = strip(0, 1); let s = ink(all, 11) + P(all, M.stripeA), z1 = "", z2 = "";
   for (const [v, h, k2] of [[0.1, 0.035, "stripeB"], [0.15, 0.012, "stripeC"], [0.2, 0.08, "stripeB"], [0.31, 0.012, "stripeC"], [0.345, 0.035, "stripeB"], [0.47, 0.03, "stripeC"], [0.53, 0.035, "stripeB"], [0.6, 0.012, "stripeC"], [0.65, 0.08, "stripeB"], [0.76, 0.012, "stripeC"], [0.8, 0.035, "stripeB"]]) s += P(strip(v, v + h), M[k2]);
   for (const v0 of [0.2, 0.65]) for (let i = 0; i < 29; i++) { const x = -30 + i * 40, m = c(x, v0 + 0.04), u1 = c(x, v0 + 0.012), d1 = c(x, v0 + 0.068), L0 = c(x - 16, v0 + 0.04), R0 = c(x + 16, v0 + 0.04); (i % 2 ? (z1 += poly([u1, R0, d1, L0])) : (z2 += poly([u1, R0, d1, L0]))); } s += P(z1, M.stripeA) + P(z2, M.stripeC);
@@ -268,7 +268,7 @@ const marksDots = () => "";
 // ================================================================ HOOKS: along the wall, k 128. travel px; state "empty" | "wet"; the open door with the mist stands after the twelfth hook
 V.HOOKS = (t, o) => {
   const tr = o.travel ?? 0, k = 128, hy = 760, step = 330, fy = 1722, X = (i) => 540 + step * i - tr, wet = o.state === "wet", gone = wet ? (o.gone ?? [11]) : Array.from({ length: 12 }, (_, i) => i), dx = X(11) + 330, dw = 520, see = (p) => inX(p[0], 80) && p[1] < 1990, vis = (x, m = 420) => x > -m && x < 1080 + m, nt = !wet, op = !wet;
-  const U = 46, x0 = X(0) - 1500; let b = logs((u, v) => [x0 + u * k, -34 + v * 105, k], { U, rows: 17, seed: 51, see, den: 1.7, knots: 0.12 });
+  const U = 56, x0 = X(0) - 1500; let b = logs((u, v) => [x0 + u * k, -34 + v * 105, k], { U, rows: 17, seed: 51, see, den: 1.7, knots: 0.12 });
   // floor
   b += P(`M-20 ${fy}H1100V1940H-20Z`, F.floor) + boards((u, v) => [x0 + u * k + v * 0, fy + 8 + v * 62, k], { U, rows: 4, seed: 53, see, den: 1.5 }) + P(`M-20 ${fy - 4}H1100V${fy + 26}H-20Z`, F.shade, 0.55) + S(`M-20 ${fy}H1100`, M.ink, 8);
   // the soot of many winters round the hooks; the board, the marks of the twelve
@@ -277,9 +277,9 @@ V.HOOKS = (t, o) => {
   for (let i = 0; i < 12; i++) { const hx = X(i); at0.push([hx, hy]); if (!vis(hx)) continue; const off = gone.includes(i), oS = { hook: [hx, hy + 6], k, i, ang: 1.3 * Math.sin(i * 2.1), turn: 0.62 };
     hk += `M${r1(hx + 2)} ${hy - 48}L${r1(hx + 2)} ${hy + 4}q-2 20-26 7`; dn += disc(hx + 2, hy - 48, 11); mk += mark(hx - 92, hy - 49, 19, i);
     if (off) { gh += SC.shapeD(oS); continue; } sh += SC.shapeD({ ...oS, hook: [hx + 24, hy + 34] }); const s = SC.hang({ ...oS, t, wet: 1, fall: fy + 74 - (hy + 196) }), tip = s.at.tip; sy += s.svg; const D = SC.drop(t, i), py = fy + 88;
-    pd += P(cut(tip[0], py, 74, 17, i * 3, 12, 0.1), KC2.wet, 0.95) + P(lens([tip[0] - 50, py - 3], [tip[0] + 26, py - 6], 4), "#ffffff", 0.75) + (D.hit < 0.9 ? S(disc(tip[0], py, 60 * Math.sqrt(D.hit / 0.9), 14 * Math.sqrt(D.hit / 0.9)), "#ffffff", 3.4 * (1 - D.hit / 0.9), 1 - D.hit / 0.9) : "") + (D.hit < 0.24 ? P([-1, 0, 1].map((d) => disc(tip[0] + d * 90 * D.hit, py - 8 - 150 * D.hit * (1 - D.hit / 0.24), 3.6)).join(""), KC2.drop) : ""); if (vis(hx, 160)) bt += boots({ x: hx + 70, y: fy + 34, k: 96, wet: 1, seed: i }); }
+    pd += P(cut(tip[0], py + 2, 104, 26, i * 3, 13, 0.12), mix(F.floorD, F.shade, 0.25), 0.8) + P(cut(tip[0], py, 96, 21, i * 3, 13, 0.12), KC2.wet) + P(brush([[tip[0] + 30, py], [tip[0] + 70, py + 26], [tip[0] + 64, py + 62]], 20), KC2.wet) + P(lens([tip[0] - 50, py - 3], [tip[0] + 30, py - 8], 7), "#ffffff", 0.75) + (D.hit < 0.9 ? S(disc(tip[0], py, 60 * Math.sqrt(D.hit / 0.9), 14 * Math.sqrt(D.hit / 0.9)), "#ffffff", 3.4 * (1 - D.hit / 0.9), 1 - D.hit / 0.9) : "") + (D.hit < 0.24 ? P([-1, 0, 1].map((d) => disc(tip[0] + d * 90 * D.hit, py - 8 - 150 * D.hit * (1 - D.hit / 0.24), 3.6)).join(""), KC2.drop) : ""); if (vis(hx, 160)) bt += boots({ x: hx + 70, y: fy + 34, k: 96, wet: 1, seed: i }); }
   // where the scythes always hung, the wood stayed pale; dust rings where the boots stood
-  b += (gh ? P(gh, F.logL, wet ? 0.4 : 0.36) + P(gh, F.chink, wet ? 0.1 : 0.14) : "") + P(sh, F.shade, 0.4) + P(dn, F.beamD) + S(mk, F.gap, 4.6, 0.85) + S(hk, M.ink, 25) + S(hk, F.log, 14) + S(hk, F.logL, 5, 0.8, ` transform="translate(-3 -2)"`) + sy + pd + bt;
+  b += (gh ? P(gh, F.logL, wet ? 0.4 : 0.36) + P(gh, F.chink, wet ? 0.1 : 0.14) : "") + P(sh, F.shade, 0.4) + P(dn, F.beamD) + S(mk, F.gap, 4.6, 0.85) + S(hk, M.ink, 28) + S(hk, mix(F.log, F.logL, 0.45), 17) + S(hk, F.topL, 5, 0.9, ` transform="translate(-3 -2)"`) + sy + pd + bt;
   if (!wet) for (const i of gone) if (vis(X(i))) b += P(cut(X(i) + 74, fy + 36, 62, 12, i, 10, 0.12) + cut(X(i) + 98, fy + 48, 60, 11, i + 4, 10, 0.12), F.floorL, 0.4);
   // above: the big beam, herbs, a shelf with the twelve wooden plates
   const bx = (i) => X(i) - 165; b += P("M-20-20H1100V96H-20Z", F.beam) + marks((u, v) => [x0 + u * k, -10 + v * 104, k], 57, 0, U, 80, [F.beam, F.beamD, F.logL, F.gap], { see, knots: 8 }) + P("M-20 96H1100V128H-20Z", F.beamD) + S("M-20 96H1100M-20 128H1100", M.ink, 7); for (let i = 0; i < 13; i++) if (vis(bx(i), 200)) b += i % 3 === 1 ? onions(t, { x: bx(i), y: 112, k: 120, n: 6, seed: i }) : i % 3 === 2 ? towelRod(t, bx(i)) : herbs(t, { x: bx(i), y: 110, k: 138, seed: i, col: i % 2 });
@@ -297,7 +297,7 @@ V.HOOKS = (t, o) => {
   } else { for (let i = -1; i < 13; i += 3) { const x = X(i) - 60; if (!vis(x, 900)) continue; b += P([0, 1].map((c2) => [0, 1].map((r3) => poly([[x + c2 * 190, 300 + r3 * 330 + c2 * 40], [x + 170 + c2 * 190, 336 + r3 * 330 + c2 * 40], [x + 90 + c2 * 190, 640 + r3 * 330 + c2 * 40], [x - 80 + c2 * 190, 604 + r3 * 330 + c2 * 40]])).join("")).join(""), "#fff0b8", 0.4, ` style="mix-blend-mode:soft-light"`); } light += SC2.dust(t, [0, 300, 1080, 1700], "#fff2c4", 0.5); }
   return { back: b, front, light, at: { hooks: at0, door, travelEnd: Math.round(X(11) + 330 + 260 - 540 + tr), step } };
 };
-const KC2 = SC.KC && { get wet() { return mix(F.floorD, "#dff2f6", 0.42); }, get drop() { return SC.KC.drop; } };
+const KC2 = SC.KC && { get wet() { return mix(F.floorD, "#d6eef6", 0.62); }, get drop() { return SC.KC.drop; } };
 const towelRod = (t, x) => S(`M${r1(x - 78)} 170H${r1(x + 78)}`, M.ink, 15) + S(`M${r1(x - 78)} 170H${r1(x + 78)}`, F.logL, 7) + towel(t, { x, y: 172, k: 118, h: 2.0, w: 0.86 });
 // ================================================================ BREAKFAST: the long table from its side, eye 5.4 hh, horizon 584; the wall at k 72, the table's edges at k 252 and 314
 V.BREAKFAST = (t, o) => {
@@ -310,7 +310,7 @@ V.BREAKFAST = (t, o) => {
   // the sun lies on the wall in one hard patch: on the empty hook
   b += P(poly([[660, 392], [812, 404], [792, 640], [636, 610]]), "#fff3c0", 0.42, ` style="mix-blend-mode:soft-light"`);
   // the bench behind the table
-  const be = ink("M-20 1080H1100V1122H-20Z", 6) + P("M-20 1080H1100V1122H-20Z", F.topD) + P("M-20 1080H1100V1092H-20Z", F.top);
+  const be = P("M-20 1072H1100V1260H-20Z", mix(F.floorD, F.shade, 0.35)) + P("M-20 1190H1100V1260H-20Z", F.floorD) + ink("M-20 1080H1100V1122H-20Z", 6) + P("M-20 1080H1100V1122H-20Z", F.topD) + P("M-20 1080H1100V1092H-20Z", F.top);
   const yF = 1240, yN = 1400, TQ = poly([[-20, yF], [1100, yF], [1100, yN], [-20, yN]]), f = (u, v) => { const y = lerp(yF, yN, (v / 3) ** 1.08); return [lerp(-60, 1140, u / 4.6), y, 280]; };
   // a runner of linen: green waves and small suns, it hangs over the near edge
   const cl = poly([[-20, 1330], [1100, 1330], [1100, 1536], [-20, 1536]]); let dm = "", sn = "", fg = "", wv = "M"; for (let i = 0; i < 14; i++) { const x = 6 + i * 82, y = 1470; dm += `M${x} ${y - 30}l30 30l-30 30l-30-30Z`; sn += `M${x} ${y - 14}l14 14l-14 14l-14-14Z`; for (const d of [-1, 1]) sn += disc(x + 41, y + d * 17, 5); } for (let i = 0; i < 48; i++) fg += `M${-10 + i * 23} 1536l${r1(2.5 * Math.sin(t * 0.9 + i * 0.5))} 26`; for (let i = 0; i <= 56; i++) wv += `${i ? "L" : ""}${-20 + i * 20} ${i % 2 ? 1424 : 1412}`;
