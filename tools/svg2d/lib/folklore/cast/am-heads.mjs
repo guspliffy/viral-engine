@@ -102,7 +102,7 @@ for (const n of ["ear", "earF"]) MF[n].forEach((e) => { e[2] *= 0.8; e[0] *= 0.9
 export const B0 = { open: 1, low: 0, shut: 0, arc: 0, bi: 0, bo: 0, ba: 0, kn: 0, ms: 0.08, mo: 0, mr: 0, mw: 0.78, my: 0, press: 0, bl: 1, iris: 1, lx: 0, ly: 0, wet: 0, sk: 0, teeth: 0, sq: 0, tr: 0 };
 export const KIYO_EXPR = {
   calm: {},
-  afraid: { open: 1.2, low: -0.06, bi: 0.062, bo: -0.014, kn: 0.004, ms: -0.14, mo: 0.04, mr: 0, mw: 0.74, teeth: 0.6, iris: 0.96, ly: -0.62, wet: 0.35, tr: 0.4 },
+  afraid: { open: 1.2, low: -0.06, bi: 0.062, bo: -0.014, kn: 0.004, ms: -0.14, mo: 0.056, mr: 0, mw: 0.74, teeth: 0.6, iris: 0.96, ly: -0.62, wet: 0.35, tr: 0.4 },
   pressed: { open: 1.28, low: -0.1, bi: 0.054, bo: -0.004, kn: 0.012, ms: -0.16, mw: 0.6, press: 1, iris: 0.84, wet: 0.3, bl: 1.15, tr: 0.5 },
   brave: { open: 0.96, low: 0.12, bi: -0.032, bo: 0.022, kn: 0.018, ms: 0.02, mw: 0.74, press: 0.35, bl: 1.2 },
   smirk: { open: 0.84, low: 0.18, bi: -0.012, bo: 0.022, ba: 0.008, ms: 0.5, mw: 0.92, sk: 1, bl: 1.25 },
@@ -229,7 +229,7 @@ function nose(p, F, C) {
   return s;
 }
 function mouth(m, X, talk, F, C) {
-  const { Pf, k, lw } = F, [cx, cy, wn, wf] = m, h = C.hole, rd = clamp(X.mr + sm(0.55, 0.95, talk) * 0.5 * (1 - sm(0, 0.12, X.mo))), mo = X.mo * (1 - 0.35 * talk) + talk * lerp(0.062, 0.03, h) + 0.4 * X.mo * talk, wide = X.mw * (1 - talk * 0.2 * (1 - Math.min(1, X.mo * 3))), N = 9, up = [], lo = [], bow = X.ms * 0.036 * (1 + 0.4 * sm(0.06, 0.2, mo)), smile = clamp(X.ms - 0.4), share = lerp(0.36 + 0.14 * rd, 0.08, smile), dark = mix(INK, M.lip, C.child ? 0.38 : 0.22), pw = lerp(lerp(0.62, 0.5, rd), 0.36, X.sq), skS = mix(C.col.s, M.porcS, h);
+  const { Pf, k, lw } = F, [cx, cy, wn, wf] = m, h = C.hole, rd = clamp(X.mr + sm(0.55, 0.95, talk) * 0.5 * (1 - sm(0, 0.12, X.mo))), mo = X.mo * (1 - 0.35 * talk) + talk * lerp(0.062, 0.03, h) + 0.4 * X.mo * talk, wide = X.mw * (1 - talk * 0.2 * (1 - Math.min(1, X.mo * 3))), N = 9, up = [], lo = [], bow = X.ms * 0.036 * (1 + 0.4 * sm(0.06, 0.2, mo)), smile = clamp(X.ms - 0.4), share = lerp(0.36 + 0.14 * rd, 0.08, smile), dark = mix(INK, M.lip, C.child ? 0.5 : 0.22), pw = lerp(lerp(0.62, 0.5, rd), 0.36, X.sq), skS = mix(C.col.s, M.porcS, h);
   for (let i = 0; i < N; i++) { const u = i / (N - 1) * 2 - 1, x = cx + (u < 0 ? u * wn : u * wf) * wide, ac = 1 - u * u, y = cy + X.my + bow * (ac * 2 - 1) - X.sk * (u > 0 ? 0.036 * u * u : -0.008 * u) * (F.s > 0 ? 1 : 1); up.push([x, y - Math.pow(Math.max(0, ac), pw) * mo * share - (mo > 0.01 && smile < 0.1 ? 0.005 * Math.exp(-((Math.abs(u) - 0.28) ** 2) * 30) : 0)]); lo.push([x, y + Math.pow(Math.max(0, ac), lerp(pw, 0.42, smile * 0.6)) * mo * (1 - share)]); }
   let s = ""; const lipC = mix(mix(M.lip, C.col.f, C.child ? 0.45 * (1 - h) : 0.25), M.porc, 0.18 * h), lips = Math.max(h, C.child ? 0 : 1);
   if (lips > 0.05) { // the mask's mouth: two soft closed lips

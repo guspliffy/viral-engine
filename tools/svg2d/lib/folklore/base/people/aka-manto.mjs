@@ -9,6 +9,7 @@ import { person, ringsFor, skirtOf, standCollar, sleeveArt, mixc, lerp, INK, f1 
 import { shade, jacket, trousers, colour, feelings } from "../garments.mjs";
 import { solved, ellipsoid, chainHulls } from "../figure.mjs";
 import { blob } from "../figure.mjs";
+import { skirtRings } from "../skirt.mjs";
 import { add, sub, mul, unit, len } from "../../../kit/skeleton.mjs";
 
 export const KIYO_PROP = { H: 5.21, hip: 2.5, knee: 1.37, ankle: 0.21, shoulder: 3.86, neck: 4.06, head: 4.71, sw: 0.4, hw: 0.18, ua: 0.86, fa: 0.78, hand: 0.45, foot: 0.52, hunch: 0 };
@@ -24,7 +25,7 @@ const run = (f, i0, i1, n = 6) => Array.from({ length: n }, (_, j) => [typeof f 
 const solid = (X, L, w, c) => { const d = L.filter(([a, b]) => X.seen(a, b) > 0.04).map(([a, b]) => X.pt(a, b)); return d.length > 1 ? `<path d="M${d.map(P2).join("L")}" stroke="${c}" stroke-width="${f1(w)}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>` : ""; };
 const dot = (X, f, i, r, c, w, k) => { if (X.seen(f, i) < 0.15) return ""; const p = X.pt(f, i), s = Math.max(0.45, X.seen(f, i)); return `<ellipse cx="${f1(p[0])}" cy="${f1(p[1])}" rx="${f1(r * k * s)}" ry="${f1(r * k)}" fill="${c}" stroke="${INK}" stroke-width="${f1(w)}"/>`; };
 const headOf = (fn) => (st, a) => { const f = st.face ?? {}; return fn({ ...a, ...f, t: st.t ?? 0, owner: st.P.id, blink: f.blink ?? 0 }); };
-const lean = (P, own = {}) => { const d = P.draw; return Object.assign(P, own, { draw(st, cam) { const r = d(st, cam); if (st.noLegs) return { ...r, lower: "" }; return P.soles ? { ...r, lower: P.soles(st, cam) + r.lower } : r; } }); };
+const lean = (P, own = {}) => { const d = P.draw; return Object.assign(P, own, { draw(st, cam) { const r = d(st, cam); if (st.noLegs) return { ...r, lower: "" }; if (!P.soles) return r; const [legs, skirt] = (P.soles(st, cam) + r.lower).split("@@"); if (!st.hemClip) return { ...r, lower: legs + (skirt ?? "") }; const K = skirtRings(st, P.skirt), y = cam.px(K[K.length - 1].c)[1] - 0.14 * cam.k, x = cam.px(K[0].c)[0], id = AM.uid("hc"); return { ...r, lower: `<clipPath id="${id}"><rect x="${f1(x - 4 * cam.k)}" y="${f1(y)}" width="${f1(8 * cam.k)}" height="${f1(5 * cam.k)}"/></clipPath><g clip-path="url(#${id})">${legs}</g>${skirt ?? ""}` }; } }); };
 // the generic sleeve of the base (for its own moves); the wrapper draws its own
 const baseSleeve = (skin, c, to) => sleeveArt((A, q) => { if (to >= 1) return ""; const w = Math.max(2, 0.014 * q.k), L = [2, 1.85, 1 + to].flatMap((a) => { const r = A(a, 1.3), s = A(a, -1.3); return r && s ? [[r.p, s.p]] : []; }); if (L.length < 2) return ""; const poly = [...L.map((v) => v[0]), ...L.map((v) => v[1]).reverse()]; return `<path d="M${poly.map(P2).join("L")}Z" fill="${skin.f}" stroke="${INK}" stroke-width="${f1(w * 1.2)}"/>`; });
 
@@ -65,7 +66,7 @@ export function makeKiyo(o = {}) {
       // the ribbed hem
       let rb = ""; const i1 = n * 0.075; for (let j = 0; j < 52; j++) { const f = -180 + 360 * j / 52; if (Math.abs(f) < e(0) + 8 || S.seen(f, 0.4) < 0.1) continue; rb += `M${P2(S.pt(f, 0))}L${P2(S.pt(f, i1))}`; }
       return s + solid(S, run((v) => lerp(e(0) + 8, 359 - e(0) - 8, v), i1, i1, 40), w * 0.55, dk) + `<path d="${rb}" stroke="${dk}" stroke-width="${f1(w * 0.42)}" fill="none"/>`; } },
-    skirt: { rings: skirtOf([[0, 0.42, 0.34], [0.18, 0.5, 0.42], [0.42, 0.56, 0.485], [0.7, 0.6, 0.53], [1, 0.64, 0.57]], 15), c: sk,
+    skirt: { back: () => "@@", rings: skirtOf([[0, 0.42, 0.34], [0.18, 0.5, 0.42], [0.42, 0.56, 0.485], [0.7, 0.6, 0.53], [1, 0.64, 0.57]], 15), c: sk,
       marks: (q) => { const { Q, m, w } = q, d2 = mixc(M.skirtS, INK, 0.3); let s = `<path d="${Q.strip(60, 122, 0, m, 6)}${Q.strip(-122, -60, 0, m, 6)}" fill="${M.skirtS}" opacity=".5"/>`; for (let j = 0; j < 14; j++) { const f = -180 + 360 * (j + 0.5) / 14, L = run((u) => f + 3 * u, m * 0.3, m, 6).filter(([a, i]) => !Q.folded(a, i)); s += mark(Q, L, w * 0.9, d2, 0.9); if (j % 2) s += mark(Q, run(f + 7, m * 0.6, m * 0.94, 4).filter(([a, i]) => !Q.folded(a, i)), w * 0.9, M.skirtL, 0.8); } return s; },
       over: (q) => { const { Q, m, w, k } = q; const W = (v) => 47 + 7 * v, lt = q.cam.lt ?? 1, d = Q.strip((v) => -W(v), (v) => W(v), 0, m * 0.94, 9); if (!d) return ""; const id = AM.uid("ap"), ok = ([a, i]) => !Q.folded(a, i), rust = mixc(M.patch, M.apron, 0.25);
         let s = `<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="${f1(w * 1.7)}" stroke-linejoin="round"/><clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${M.apron}"/><g clip-path="url(#${id})">`;
