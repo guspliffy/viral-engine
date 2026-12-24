@@ -1,0 +1,12 @@
+# Every finding was looked at large by the director, 23 Dec 2026 (121 findings, 73 cells), after the fix pass (shots 1, 9, 10, 16, 18, 19, 22, 24, 29 changed).
+intended * ARM_RATIO * forearm or upper arm points toward or away from us (hands on the table, a spoon held up, arms seen from behind): real 3D arms, shorter on the screen; each traced shoulder to finger tip, no stump, no wrong elbow
+intended * WRIST_BEND * the grip round a spoon, pot, bread or straw arm: the simple hand turns with the thing it holds
+intended * FOOT_UP * feet outside the picture, or seen from behind (17, 25, 28, 29) and on tiptoe; 30: a walking step
+intended S15 ARM_SHORT boy.* his arm hangs down in front of him, cut by the frame edge
+intended S16 ARM_SHORT boy.* his arm rests behind the table
+intended S24 ARM_SHORT boy.* tiptoe in side view: the far arm hangs behind the body
+intended S15 HAND_EDGE * the men push in from both picture edges in the first tenth
+intended S18 HAND_EDGE * his hand lies at the table edge, at the picture edge
+intended S22 ARM_POP * the two hands snatch the bread: fast on purpose
+intended S22 HAND_POP * the two hands snatch the bread: fast on purpose
+intended S27 HAND_IN_FACE * key I5: the four hands push the boy, beside his head, never over his face
