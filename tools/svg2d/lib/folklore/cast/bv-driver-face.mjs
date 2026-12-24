@@ -19,10 +19,10 @@ const pal = () => { const M = BV.M; return { b: mix(M.wax, M.waxD, 0.46), l: mix
 // the mouth: line at y; width from xa to xb (wider than the jaw); open 0..1. Thin lips without colour, two rows of small worn wheels instead of teeth
 function mouth(xa, xb, y, open, notch, seed = 1) {
   const M = BV.M, C = pal(), W = xb - xa, up = 2 + 44 * open, dn = 2 + 62 * open, X = (u) => xa + W * u, sag = 10 - 5 * open;
-  const U = [[X(0), y + 24], [X(0.1), y + sag + 4 - up * 0.36], [X(0.28), y - up * 0.84], [X(0.45), y - up * 0.95], [X(0.54), y - up * 0.86], [X(0.7), y - up * 1.0], [X(0.89), y + 4 - up * 0.46], [X(1), y + 19]];
+  const U = [[X(0), y + 20], [X(0.07), y + sag * 0.5 - up * 0.5], [X(0.22), y - up * 0.86], [X(0.42), y - up * 0.92], [X(0.56), y - up * 0.9], [X(0.78), y - up * 0.88], [X(0.93), y + 1 - up * 0.52], [X(1), y + 16]];
   const D = [[X(0.92), y + dn * 0.46 + 16], [X(0.74), y + dn * 0.9 + 4], [X(0.5), y + dn + 3], [X(0.27), y + dn * 0.94 + 5], [X(0.09), y + dn * 0.5 + 18]];
-  const hole = U.concat(D), id = BV.uid("m"), lu = 12, ld = 19; let s = "";
-  const O = [[X(-0.025), y + 27], [X(0.08), y + sag + 2 - up * 0.44 - lu * 0.6], [X(0.27), y - up * 0.88 - lu], [X(0.44), y - up * 0.98 - lu - 2], [X(0.54), y - up * 0.9 - lu + 3], [X(0.69), y - up - lu - 3], [X(0.88), y - up * 0.6 - lu * 0.7], [X(1.025), y + 21], [X(0.94), y + dn * 0.52 + 15 + ld * 0.7], [X(0.75), y + dn * 0.94 + ld + 4], [X(0.49), y + dn + ld + 7], [X(0.25), y + dn * 0.97 + ld + 5], [X(0.06), y + dn * 0.55 + 18 + ld * 0.6]];
+  const hole = U.concat(D), id = BV.uid("m"), lu = 7, ld = 17; let s = "";
+  const O = [[X(-0.025), y + 27], [X(0.05), y + sag * 0.4 - up * 0.56 - lu * 0.5], [X(0.21), y - up * 0.92 - lu], [X(0.42), y - up * 0.97 - lu], [X(0.56), y - up * 0.95 - lu], [X(0.79), y - up * 0.94 - lu], [X(0.95), y - up * 0.6 - lu * 0.6], [X(1.025), y + 21], [X(0.94), y + dn * 0.52 + 15 + ld * 0.7], [X(0.75), y + dn * 0.94 + ld + 4], [X(0.49), y + dn + ld + 7], [X(0.25), y + dn * 0.97 + ld + 5], [X(0.06), y + dn * 0.55 + 18 + ld * 0.6]];
   // the skin is gathered round it like a sack that is tied
   for (let i = 0; i < 13; i++) { const u = 0.04 + i * 0.077, b = Math.sin(Math.PI * clamp(u, 0.05, 0.95)), h = 22 + 26 * hash(seed + i); s += brush([[X(u) + (u - 0.5) * 16, y - up * b - lu - h], [X(u) + (u - 0.5) * 7, y - up * b - lu - h * 0.4], [X(u), y - up * b * 0.95 - 4]], 0.4, 4, C.dd, 0.75, 3); if (i % 2) s += brush([[X(u), y + dn * b + ld], [X(u) + (u - 0.5) * 9, y + dn * b + ld + h * 0.5], [X(u) + (u - 0.5) * 14, y + dn * b + ld + h]], 5, 0.4, C.dd, 0.75, 2); }
   s += fill(O, C.lip) + fill([[X(0.0), y + 27], ...D.slice().reverse(), [X(0.97), y + 23], [X(0.9), y + dn * 0.55 + 15 + ld * 0.4], [X(0.73), y + dn * 0.94 + ld * 0.7], [X(0.48), y + dn + ld * 0.75], [X(0.24), y + dn * 0.97 + ld * 0.7]], mix(C.lip, C.b, 0.38));
@@ -50,7 +50,7 @@ function eye(x, y, rx, ry, tilt, look, lid, seed, lit = 1) {
   s += fill(Q([[-1.1, 0.14], [-0.88, -0.66], [-0.3, -1.04], [0.4, -1.08], [0.96, -0.7], [1.14, 0.0], [0.98, 0.66], [0.5, 1.08], [-0.04, 1.18], [-0.58, 1.0], [-0.96, 0.64]]), M.sock, 1, 1);
   // the ball
   const ox = look[0] * 0.2, oy = look[1] * 0.1, ball = Q([[-0.78, 0.18], [-0.52, -0.4], [0.06, -0.58], [0.62, -0.36], [0.82, 0.2], [0.58, 0.72], [0.04, 0.94], [-0.52, 0.74]]);
-  s += `<clipPath id="${id}"><path d="${sp(ball, true, 1)}"/></clipPath><g clip-path="url(#${id})">` + fill(ball, mix(M.wet, M.sock, lit ? 0.88 : 0.92)) + fill(Q([[-0.6, 0.42], [-0.3, 0.7], [0.1, 0.78], [0.5, 0.62], [0.7, 0.36], [0.66, 0.9], [0, 1.1], [-0.6, 0.9]]), mix(M.wet, M.sock, lit ? 0.76 : 0.84));
+  s += `<clipPath id="${id}"><path d="${sp(ball, true, 1)}"/></clipPath><g clip-path="url(#${id})">` + fill(ball, mix(M.wet, M.sock, lit ? 0.94 : 0.96)) + fill(Q([[-0.6, 0.42], [-0.3, 0.7], [0.1, 0.78], [0.5, 0.62], [0.7, 0.36], [0.66, 0.9], [0, 1.1], [-0.6, 0.9]]), mix(M.wet, M.sock, lit ? 0.87 : 0.91));
   for (let i = 0; i < 4; i++) { const g = i % 2 ? 1 : -1; s += brush(Q([[g * 0.76, 0.2 + 0.14 * i], [g * 0.5, 0.26 + 0.1 * i], [g * 0.3 + ox, 0.14 + 0.13 * i]]), 2.4, 0.3, mix(M.lipD, "#5a2c30", 0.5), 0.6); }
   s += fill(Q([[-1.2, -1.2], [1.2, -1.2], [1.1, 0.16], [0.5 + ox, 0.2 + lid + oy], [-0.05 + ox, 0.3 + lid + oy], [-0.5 + ox, 0.32 + lid + oy], [-1.1, 0.44]]), M.sock, 0.94, 0.8) + fill(Q([[-0.3, 0.06], [-0.1, -0.2], [0.14, -0.2], [0.3, 0.06], [0.14, 0.34], [-0.1, 0.34]].map(([a, b]) => [a + ox * 1.6, b + oy * 2])), M.sock) + `</g>`;
   s += brush(Q([[-0.62, 0.66], [-0.3, 0.88], [0.08, 0.94], [0.46, 0.8]]), 0.6, 0.6, mix(M.wet, BV.E.iceL, 0.5), lit ? 0.62 : 0.34, 3.4);
@@ -59,7 +59,7 @@ function eye(x, y, rx, ry, tilt, look, lid, seed, lit = 1) {
   return s + brush(Q([[-1.24, 0.24], [-0.94, -0.56], [-0.34, -0.96], [0.4, -1.0], [0.98, -0.64], [1.24, 0.1]]), 1, 1, C.dd, 1, 9) + brush(Q([[-1.3, 0.0], [-1.02, -0.76], [-0.38, -1.16], [0.36, -1.2]]), 1, 1, lit ? C.l : C.m, 0.8, 4);
 }
 // the hanging skin: 26 strands from the cheekbones to the mouth, each with its own start, end, weight. [x at the top, x at the mouth, thickness, tone, from, to, belly]
-const FOLD = (() => { const o = [], T = ["dd", "l", "m", "l", "d", "hl", "m", "l", "dd", "l", "m", "b"]; for (let i = 0; i < 26; i++) { const u = i / 25, a = lerp(-104, 134, u), b = lerp(-62, 138, u) + 5 * (hash(i + 2) - 0.5); let c = T[i % 12]; const dark = c === "dd" || c === "d" || c === "m"; if (u > 0.62 && !dark) c = u > 0.78 ? "d" : "m"; if (u > 0.78 && dark) c = "k"; o.push([a, b, (dark ? 5 : 7) + 7 * hash(i * 3 + 1), c, dark ? -0.1 + 0.24 * hash(i + 8) : 0.04 + 0.2 * hash(i + 8), dark ? 0.86 + 0.2 * hash(i + 4) : 0.74 + 0.3 * hash(i + 4), 9 * (hash(i + 21) - 0.5)]); } return o; })();
+const FOLD = (() => { const o = [], T = ["dd", "l", "m", "l", "d", "hl", "m", "l", "dd", "l", "m", "b"]; for (let i = 0; i < 26; i++) { const u = i / 25, a = lerp(-104, 134, u), b = lerp(-62, 138, u) + 5 * (hash(i + 2) - 0.5); let c = T[i % 12]; const dark = c === "dd" || c === "d" || c === "m"; if (u > 0.62 && !dark) c = u > 0.78 ? "d" : "m"; if (u > 0.78 && dark) c = "k"; o.push([a, b, (dark ? 5 : 7) + 7 * hash(i * 3 + 1), c, dark ? -0.1 + 0.24 * hash(i + 8) : 0.04 + 0.2 * hash(i + 8), dark ? 0.98 + 0.12 * hash(i + 4) : 0.9 + 0.2 * hash(i + 4), 9 * (hash(i + 21) - 0.5)]); } return o; })();
 function strands(list, w, col, t, amp) { return list.map((p, i) => { const sw = amp * Math.sin(t * 0.9 + i * 1.9); return brush(p.map(([x, y], j) => [x + sw * j * j * 0.5, y]), w * (0.7 + 0.6 * hash(i * 3 + 1)), 0.5, col, 1, w * 0.4); }).join(""); }
 export function face({ x = 380, top = 690, bottom = 1235, w = 240, open = 1, talk = 0, cog = 0, look = [0.5, 0.6], t = 0, flip = 1, full = null, dials = 0.6, owner = "driver", bare = false } = {}) {
   const M = BV.M, E = BV.E, C = pal(), s = w / 390, H = (bottom - top) / s + UP, F = (full ?? (bottom - top) / Math.max(0.05, open)) / s, D = smax(H - 980, -425, 24), Z = clamp((D + 425) / 425), ks = (S1 - S0 + D) / (S1 - S0), br = Math.sin(t * 1.75) * 2.2;
@@ -108,7 +108,7 @@ export function face({ x = 380, top = 690, bottom = 1235, w = 240, open = 1, tal
   for (const [q, c, wd] of [[[[-134, 356], [-114, 420], [-98, 540], [-86, 680], [-78, 800]], C.b, 8], [[[-98, 362], [-84, 440], [-76, 560], [-70, 690], [-62, 790]], C.l, 7], [[[-66, 366], [-58, 450], [-56, 570], [-50, 700]], C.m, 6], [[[82, 356], [86, 440], [84, 560], [80, 700], [92, 800]], C.d, 7], [[[42, 366], [54, 450], [54, 580], [50, 720]], C.b, 6], [[[126, 336], [116, 440], [112, 580], [110, 720]], C.d, 5]]) o += brush(P(q), 5, 1, c, 1, wd);
   // the jaw and the roots of the teeth press through from inside
   o += brush(P([[-84, 668], [-66, 730], [-58, 786], [-66, 846]]), 1, 1, C.dd, 0.9, 12) + brush(P([[-74, 690], [-72, 760], [-72, 830]]), 1, 1, C.l, 1, 9) + brush(P([[104, 690], [116, 750], [122, 830]]), 1, 1, C.k, 1, 14) + brush(P([[92, 700], [102, 760], [106, 810]]), 1, 1, C.m, 0.8, 5);
-  for (let i = 0; i < 6; i++) { const a = -44 + i * 25, b = 748 + 6 * hash(i) - (i === 2 || i === 3 ? 8 : 0); o += brush(P([[a, b - 46], [a + 3, b - 16], [a - 1, b + 22]]), 1, 1, i > 3 ? C.k : C.dd, 0.7, 8) + brush(P([[a + 12, b - 30], [a + 14, b - 6], [a + 11, b + 18]]), 1, 1, i > 3 ? C.d : i > 2 ? C.m : C.l, 0.95, 8); }
+  for (let i = 0; i < 6; i++) { const a = -44 + i * 25, b = 748 + 6 * hash(i) - (i === 2 || i === 3 ? 8 : 0); o += brush(P([[a, b - 84], [a + 3, b - 22], [a - 1, b + 46]]), 0.4, 0.4, i > 3 ? C.k : C.dd, 0.4, 7) + brush(P([[a + 12, b - 76], [a + 14, b - 12], [a + 11, b + 44]]), 0.4, 0.4, i > 3 ? C.d : i > 2 ? C.m : C.l, 0.7, 7); }
   for (let i = 0; i < 18; i++) { const a = -60 + 130 * hash(i + 60), b = 410 + 360 * hash(i + 81); o += brush(P([[a, b], [a + 2, b + 14], [a + 1, b + 40 + 40 * hash(i)]]), 0.5, 0.5, i % 3 ? C.dd : C.k, 0.5, 3); }
   // blotches of old skin, brow, frown, wrinkles
   for (let i = 0; i < 9; i++) { const a = -130 + 190 * hash(i + 5), b = 40 + 70 * hash(i + 14), r = 3 + 4 * hash(i); o += fill([[a - r, b], [a, b - r * 0.7], [a + r * 1.2, b], [a, b + r * 0.8]], C.m, 0.7); }
@@ -129,7 +129,7 @@ export function face({ x = 380, top = 690, bottom = 1235, w = 240, open = 1, tal
   // ice-blue rim down the snow side
   o += brush(P([[-184, 214], [-189, 284], [-175, 330], [-138, 356]]), 1.5, 2, E.ice, 0.75, 4) + brush(P([[-124, 372], [-106, 440], [-92, 540], [-80, 660], [-71, 780], [-68, 850], [-64, 925], [-44, 988]]).map(([a, b]) => [a + 5, b]), 2, 3, E.ice, 0.95, 7);
   o += `</g>` + inkP(sp(P(L), false, 0.95), 6.2, 8) + inkP(sp(P(RR), false, 0.95), 5, 9);
-  o += mouth(-92, 178, my, talk, cog, 4);
+  o += mouth(-76, 162, my, talk, cog, 4);
   // wet hair flat on the skull
   o += fill([[-130, -50], [-152, 40], [-184, 140], [-196, 190], [-168, 110], [-132, 40], [-96, -4], [-40, -26], [40, -20], [104, 14], [140, 70], [160, 150], [178, 250], [186, 180], [222, 210], [236, 120], [200, 20], [150, -50]], M.hairW, 1, 0.8);
   o += strands([[[-96, -10], [-98, 60], [-122, 120], [-134, 168]], [[-60, -20], [-72, 50], [-100, 100], [-104, 150], [-116, 178]], [[12, -20], [18, 50], [12, 90], [26, 134], [20, 172]], [[24, -20], [34, 40], [52, 78], [60, 96]], [[92, 0], [110, 70], [134, 120], [138, 176], [152, 216]], [[112, 10], [146, 100], [152, 190], [172, 260], [168, 330]]], 5.4, M.hairW, t, 0.8);
@@ -151,6 +151,6 @@ export function chin({ x = 360, y = 860, k = 700, talk = 0, flip = 1, t = 0, cog
   // it sinks into the black in hand-cut steps
   o += fill([[-240, -380], [240, -380], [240, 30], [120, -20], [60, -70], [0, -56], [-60, -92], [-110, -60], [-240, -80]], C.dd, 0.7, 0.7) + fill([[-240, -380], [240, -380], [240, -70], [110, -130], [40, -176], [-30, -160], [-110, -200], [-240, -170]], C.k, 0.95, 0.7) + fill([[-240, -380], [240, -380], [240, -200], [90, -238], [10, -270], [-60, -252], [-240, -290]], M.hole, 1, 0.7);
   o += brush([[-101, -120], [-98, -40], [-104, 80], [-117, 168], [-109, 236], [-81, 300], [-34, 342]].map(([a, b]) => [a + 6, b]), 1, 2, E.ice, 0.95, 7) + `</g>` + fill([[-210, -420], [210, -420], [196, -214], [90, -246], [10, -276], [-60, -258], [-190, -226]], M.hole, 1, 0.6) + inkP(sp([[-100, -190], ...L.slice(2), ...R.slice(0, 6)], false, 0.95), 6, 4);
-  o += mouth(-124, 160, my, talk, cog, 6);
+  o += mouth(-107, 143, my, talk, cog, 6);
   return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${Math.round(s * flip * 1e4) / 1e4} ${Math.round(s * 1e4) / 1e4})">${o}</g>`;
 }
