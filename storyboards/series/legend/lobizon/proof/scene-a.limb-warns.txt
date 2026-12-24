@@ -1,7 +1,7 @@
 # Lobizón, scenes A (SA), looked at on scene-a-1/2.jpg and on 12 fps strips of 1, 2, 3, 8, 12a, 30a. Arms have fixed bone lengths in 3-D; the gate measures them flat on the screen.
 intended * ARM_RATIO * bones keep their length in 3-D; the forearm points at or away from us, poncho or sleeve hides the elbow
-intended S01 HAND_POP bruno.L the hand comes up to the key and turns; path looked at, no flip of the elbow
 intended S03 HAND_POP nico.R the small hand slips back under the door, quick on purpose
 intended S07b FOOT_UP bruno.L he stands with his back to us, the foot is seen from behind, sheep lie before it
 intended S12a FOOT_UP men.* walking away from us, feet seen from behind (the base's walk)
 intended S30a FOOT_UP men.* walking toward us, feet seen from the front (the base's walk)
+intended S30a WRIST_BEND men.papa.L counting finger up before the shoulder: the forearm is folded up toward us under the poncho, enlarged and looked at
