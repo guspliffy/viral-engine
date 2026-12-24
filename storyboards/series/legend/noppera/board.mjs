@@ -1,17 +1,18 @@
-// After you (Betobeto-san), board core (23 Dec 2026), the Lechuza core with this film's kit.
+// Was it like this? (Noppera-bo), board core (24 Dec 2026), the Lechuza core with this film's kit.
 // Times are 1x board seconds (timing.json; posted = 1x / 1.08). Slices s1..s3 = the composers' scene libs, each exports shots = [{ shot: "5b", draw: (t, x) => svg }].
-// Kit x = { shot, t0, t1, u (0..1 through the shot), view, cues, T, LINE, talk(id, t) (0..1, 0 after voEnd; 0 for the narrator), word(id, n) (board time of word n: a number or the exact word), BT, mood }.
-// The board does BT.resetIds() (and the stock's resetIds), BT.mood(...), slice draw, BT.grade / vignette / grain, captions. From cues.black a full black frame.
+// Kit x = { shot, t0, t1, u (0..1 through the shot), view, cues, T, LINE, talk(id, t) (0..1, 0 after voEnd; 0 for the narrator), word(id, n) (board time of word n: a number or the exact word), NB, mood }.
+// The board does NB.resetIds() (and the stock's resetIds), NB.mood(...), slice draw, NB.grade / vignette / grain, captions. From cues.black a full black frame.
 import { readFileSync, existsSync } from "node:fs";
-import * as BT from "../../../../tools/svg2d/lib/legend-bt-look.mjs";
+import * as NB from "../../../../tools/svg2d/lib/legend-nb-look.mjs";
 import { resetIds as stockIds } from "../../../../tools/svg2d/lib/folklore/stock/draw.mjs";
 import { resetIds as baseIds } from "../../../../tools/svg2d/lib/folklore/base/figure.mjs";
+import { resetIds as peopleIds } from "../../../../tools/svg2d/lib/folklore/base/people/noppera.mjs";
 import { align, phrases, captionSvg, capGroups } from "../../../../tools/svg2d/lib/captions.mjs";
 
 export const W = 1080, H = 1920, FPS = 30;
 // The farm has no Inter: without this the captions fall back to a serif face and the page gets a black line on top.
 export const HEAD = `<style>@font-face { font-family: Inter; font-weight: 900; src: url(data:font/otf;base64,${readFileSync("assets/fonts/Inter-Black.otf").toString("base64")}); }</style>`;
-const DIR = "storyboards/series/legend/betobeto";
+const DIR = "storyboards/series/legend/noppera";
 const TIM = JSON.parse(readFileSync(`${DIR}/timing.json`, "utf8")), SPEC = JSON.parse(readFileSync(`${DIR}/lines.json`, "utf8"));
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
@@ -36,7 +37,7 @@ export const LINES = ORDER.map((id) => ({ id, t0: LINE[id].at, t1: LINE[id].end 
 // mouth driver: word runs (gap >= 0.12 s closes), cosine flutter 0.55..1.0, 0.06 s ramp, 0 after voEnd (word times from timing.json win)
 const RAMP = 0.06;
 function talkAt(id, t) {
-  const ln = LINE[id]; if (!ln || ln.who === "N" || t > ln.voEnd) return 0;   // the narrator moves nobody's mouth; X lines drive only the snow in the hole; L05 (Grandma) = Mio's silent lips
+  const ln = LINE[id]; if (!ln || ln.who === "N" || t > ln.voEnd) return 0;   // the narrator moves nobody's mouth
   const w = ln.abs, runs = [];
   for (const q of w) { const r = runs[runs.length - 1]; if (r && q[1] - r.e < 0.12) { r.e = q[2]; r.w.push(q); } else runs.push({ s: q[1], e: q[2], w: [q] }); }
   for (const r of runs) {
@@ -62,7 +63,7 @@ const BLACK_AT = [].concat(TIM.cues.black)[0];
 
 // ---------------------------------------------------------------- captions (upper band y 200-640; capY per shot, default 420)
 const CAPY = Object.fromEntries(TIM.shots.map((s) => [s.shot, s.capY]));   // the caption centre per shot, from make-timing.py
-const KEY = /behind|betobeto|snows|safe|after|home|dark|lantern|thank|light|left|street|brother|bell|never|footprints|one|barks|door|alone|ice|man|forgive|through|voice|frozen|sister|lost|steps|follow|free|next|stamps|mio|run|away/i;
+const KEY = /face|crying|water|sleeve|light|noodle|seller|blue|wife|dyes|cloth|noppera-bo|own|taller|yes|nothing|mouth|follow|door|noticed|white|tired|shiro|husband|smile|laughed|this\?|knocks|watchman|three|like/i;
 const OPT = { key: KEY, keyColor: "#ffd564", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 260 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
 const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, ...TIM.shots.filter((q) => q.t0 >= LINE[ORDER[i]].end - 0.06).map((q) => q.t0));
@@ -80,24 +81,24 @@ export const SUBS = { on: true };
 // ---------------------------------------------------------------- kit
 const moodFor = (s, t) => {
   const C = TIM.cues, m = SH[s.n].mood, L = (id) => LINE[id];
-  if (s.n === "10") return ["lantern", "night", ease((t - s.at) / 1.6)];
-  if (s.n === "9a") return ["lantern", "night", 0.4 * ease((t - s.at) / 0.8)];
-  if (s.n === "27") return ["door", "storm", 0.45 * ease((t - C.through) / 0.9)];
-  if (s.n === "40b") return ["home", "door", 0.45 * ease((t - s.at) / 1.6)];
+  if (s.n === "10") return ["stall", "dark", ease((t - C.lampOut) / 0.28)];   // the lamp dies
+  if (s.n === "19") return ["home", "pale", 0.55 * ease((t - C.seesHand) / 1.4)];   // the warmth leaves the room
+  if (s.n === "22") return ["pale", "low", ease((t - s.at) / 0.9)];
+  if (s.n === "28a") return ["home", "door", 0.6 + 0.4 * ease((t - C.doorShut28) / 0.4)];
   return [m, m, 0];
 };
 export function kitAt(time) {
   const t = Math.min(time, DUR - 1e-6), s = shotAt(t), sh = SH[s.n], [ma, mb, mu] = moodFor(s, t);
-  return { shot: s.n, t0: s.at, t1: s.end, u: clamp((t - s.at) / (s.end - s.at)), view: sh.view, cues: TIM.cues, T, LINE, talk, word, BT, mood: ma, moodB: mb, moodU: mu };
+  return { shot: s.n, t0: s.at, t1: s.end, u: clamp((t - s.at) / (s.end - s.at)), view: sh.view, cues: TIM.cues, T, LINE, talk, word, NB, mood: ma, moodB: mb, moodU: mu };
 }
 function body(time) {
   const t = Math.min(time, DUR - 1e-6), s = shotAt(t), x = kitAt(time), head = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
   if (time >= BLACK_AT) return { pic: `${head}<rect width="${W}" height="${H}" fill="#000"/>`, shot: s.id };
-  BT.resetIds(); stockIds(); baseIds(); BT.mood(x.mood, x.moodB, x.moodU);
+  NB.resetIds(); stockIds(); baseIds(); peopleIds(); NB.mood(x.mood, x.moodB, x.moodU);
   const f = DRAW[s.n];
-  const inner = f ? f(t, x) + BT.grade() + BT.vignette() + BT.grain(parseInt(s.n, 10))
-    : `<rect width="${W}" height="${H}" fill="${BT.M.wall}"/><text x="540" y="1000" fill="${BT.M.wallD}" font-size="140" text-anchor="middle" font-family="sans-serif">shot ${s.n}</text>` + BT.vignette();
-  return { pic: `${head}${BT.defs()}${inner}`, shot: s.id, n: s.n };
+  const inner = f ? f(t, x) + NB.grade() + NB.vignette() + NB.grain(parseInt(s.n, 10))
+    : `<rect width="${W}" height="${H}" fill="${NB.M.wall}"/><text x="540" y="1000" fill="${NB.M.wallD}" font-size="140" text-anchor="middle" font-family="sans-serif">shot ${s.n}</text>` + NB.vignette();
+  return { pic: `${head}${NB.defs()}${inner}`, shot: s.id, n: s.n };
 }
 export function parts(time) { const b = body(time), p = phraseAt(time); return { pic: b.pic, cap: p ? captionSvg(p.ln.phrases, p.u, optAt(shotAt(time).n)) : "", shot: b.shot, faces: [] }; }
 export function probe(time) {
