@@ -22,7 +22,7 @@
 //   R.at(name) -> [x, y] | null:  "window" (middle of the glass) "hole" "hook" "door" "sill" "far" (the lantern) "blink" (TABLE: the one place in the glass that no head hides: the light that answers belongs there) "fire" "candle" (its flame) "bowl0".. (Ola's, then Grandma's) "stool" "strawOla" "strawLiv" (place on the floor) "livFeet" "beam"; or [x, d, h] metres (x from the left, d into the room from the window wall, h up)
 //   R.box(name) -> [x0, y0, x1, y1]:  "window" (glass) "hole" "door"       R.holeD, R.glassD, R.doorD = path strings (for a clip of your own)       R.m(x, d) px per metre there       R.cam = camera for DP.at (world: x, z = -d)
 //   R.rim = { x, y, col } the main light for the people's rim.     R.foot(x, d, w) contact shadow on the floor -> svg
-// THE ROOM (metres): x 0.35..4.3 along the window wall, d 0..4 into the room, h 0..2.3. Corner fireplace x 0.35-1.2 | window x 1.37-2.21, h 0.8-1.74 | blue cupboard 2.32-2.88 | pegs 3.05-3.4 | door 3.45-4.13 | table x 1.6-3.3, d 2.3-3.02 | log chair 1.79, 0.32 | cradle full of wood 0.8, 0.98 | spinning wheel 2.0, 0.78 (drawn in DOOR only).
+// THE ROOM (metres): x 0.35..4.3 along the window wall, d 0..4 into the room, h 0..2.3. Corner fireplace x 0.35-1.2 | window x 1.37-2.21, h 0.8-1.74 | blue cupboard 2.32-2.88 | pegs at 3.17 | door 3.45-4.13 | table x 1.6-3.3, d 2.3-3.02 | log chair 1.79, 0.32 | cradle full of wood 0.8, 0.98 | spinning wheel 2.0, 0.78 (drawn in DOOR only).
 // Pure function of (view, t, o). No random, no clock.
 import * as DR from "./legend-dr2-look.mjs";
 import * as DP from "./legend-dr2-plan.mjs";
