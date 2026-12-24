@@ -1,0 +1,14 @@
+# proof board of part C (SC). Looked at every one of these frames at 290 px, 24 Dec 2026
+intended S15 ARM_POP shiro.*  he hammers with both fists: 61 px on the blow, the limit is 60
+intended S16 ARM_POP shiro.*  the fists drop when the door opens, 62 px in one step, no jump over the cut 15/16
+intended S21 ARM_POP wife.*  the cloth comes out of the basin to his brow in 0.3 s: "before he can stand up"
+intended S21 WRIST_BEND wife.*  her hand lies flat on the cloth, the forearm hangs hidden in the long sleeve
+intended S21 HAND_IN_FACE wife.*  she wipes his face: the cloth lies between her hand and his skin
+intended S28a WRIST_BEND shiro.*  hands flung out while he stumbles, palms down
+intended S28a HAND_POP shiro.*  both hands fly up to his smooth face in 0.6 s
+intended S30b ARM_POP guard.*  a full run, near to the camera
+intended S30b HAND_POP guard.*  a full run, near to the camera
+intended S30b LEG_POP guard.*  a full run, near to the camera
+intended S30b FOOT_UP guard.*  a full run from behind: the sole shows as the foot leaves the ground
+intended S31 FOOT_UP guard.*  his feet are far below the frame
+# headcheck: HEAD_TILT + NECK_LONG S18 ghost = the design (heron neck). HEAD_TILT S19 shiro: he leans over the table, head upright; collar and neck close, looked at.
