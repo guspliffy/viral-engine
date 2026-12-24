@@ -118,7 +118,7 @@ const shake = (u, a) => (u < 0 || u > 0.4 ? [0, 0] : [a * Math.exp(-u * 9) * Mat
 const cryOf = (x, t0) => (now) => { const u = now - t0; return u < 0 || u > 1.35 ? 0 : x.talk("L25", x.LINE.L25.at + u); };
 const beat = (x, t0, now) => { const u = now - t0; return Math.max(hump(-0.05, 0.55, u), hump(0.72, 1.32, u)); };
 const SHOTS = {
-  1: (t, x) => water1({ t, w: t + 1, z: 1 + 0.05 * ease(t / 2.4), at: [385, 880], shiro: { T: { back: 1.55 } } }),
+  1: (t, x) => water1({ t, w: t + 1, z: 1 + 0.05 * ease(t / 2.4), at: [385, 880], shiro: { T: { back: 1.5 }, blink: 0, expr: { from: "search", to: "frightened", u: seg(1.42, 1.75, t) } } }),
   2: (t, x) => { const g = x.cues.grab - x.t0, P = [0.72, 1.08]; return sleeve({ t, w: t + 4, z: 1.02 + 0.03 * x.u, d: shake(t - g, 13), swing: 7 * Math.sin(t * 6) * Math.exp(-t * 0.6) - 9 * P.reduce((m, p) => m + hump(p, p + 0.36, t), 0), shiro: { T: { stumble: 0, grab: g, pull: P }, talk: x.talk("L02", x.now) }, haru: { T: { out: g - 0.2, close: g }, mouth: 0.62 + 0.16 * Math.sin(t * 5) } }); },
   "3a": (t, x) => { const c = Math.max(cryOf(x, x.cues.cry[0])(x.now), 0), b = beat(x, x.cues.cry[0], x.now); return mouth({ t, w: t + 7, z: 1 + 0.045 * ease(x.u), at: [540, 1240], open: 0.35 + 0.65 * seg(0, 0.18, t) * (0.72 + 0.28 * b), cry: 0.2 + 0.8 * Math.max(c, 0.75 * b), roll: 2.2 * Math.sin(t * 2.3), yaw: 3 * Math.sin(t * 1.7), dy: -26 * b + 6 * Math.sin(t * 9) * b, under: 0.85 }); },
   "3b": (t, x) => { const c = cryOf(x, x.cues.cry[1])(x.now), b = beat(x, x.cues.cry[1], x.now), pre = seg(0, 0.8, t) * (1 - seg(x.cues.cry[1] - x.t0 - 0.12, x.cues.cry[1] - x.t0, t)); return mouth({ t: t + 1.7, w: t + 8.7, z: 1.35 + 0.08 * ease(x.u), at: [540, 1330], open: 0.62 - 0.18 * pre + 0.38 * b, cry: 0.18 + 0.1 * Math.sin(t * 7) * (1 - b) + 0.82 * Math.max(c, 0.75 * b), roll: -1.5 + 2 * Math.sin((t + 1.7) * 2.3), yaw: 3 * Math.sin((t + 1.7) * 1.7), dy: -30 * b + 7 * Math.sin(t * 9) * b, under: 0.95 }); },
@@ -130,7 +130,7 @@ const SHOTS = {
     const cry = cl + 0.15 < t ? 0.35 + 0.65 * Math.abs(Math.sin((t - cl - 0.15) * 5.2)) : 0, after = seg(cl + 0.05, cl + 0.3, t);
     return water1({ t, w: t + 1, z: 1 + 0.05 * seg(rf - 0.5, cl, t), at: [420, 850], dye: 0.72 + 0.28 * seg(0, 0.6, t) - 0.5 * seg(tear + 0.3, tear + 0.75, t), lamp: 1,
       shiro: { do: "held", T, ...(t > rf - 0.4 && t < tear + 0.5 ? { blink: 0 } : {}) }, haru: { do: "hold", T, mouth: lerp(0.72 * (1 - 0.8 * seg(0.5, 1, t)), 1, after), talk: Math.max(x.talk("L25", x.now) * (1 - after), cry), real, look: [0.35, -0.1] } }); },
-  "29a": (t, x) => { const c = (n) => x.cues[n] - x.t0, a = c("touch"); return handfind({ t, w: t + 3, z: 1.2 + 0.05 * x.u, T: { come: a - 0.42, there: a + 0.1, slide: c("slide"), held: c("slide") + 0.42 } }); },
+  "29a": (t, x) => { const c = (n) => x.cues[n] - x.t0, a = c("touch"); return handfind({ t, w: t + 3, z: 1.3 + 0.06 * x.u, at: [640, 1010], T: { come: a - 0.42, there: a + 0.1, slide: c("slide"), held: c("slide") + 0.42 } }); },
   "29b": (t, x) => bench({ t, w: t + 6, z: 1 + 0.045 * ease(x.u), turn: t * 9, rings: [{ x: 860, y: 1700, t: 6.7 }], shiro: { T: { close: 0.25, sink: 0.75 } }, haru: { T: { sink: 0.75 } } }),
   "30a": (t, x) => { const f = x.cues.clapFall - x.t0, st = (tt, extra = {}) => ({ t: tt, w: tt + 12, guard: { T: { fall: f } }, ...extra }); return clappers(st(t, { from: [530, 1336], fall: t - f, z: 1 + 0.03 * x.u, swing: 9 * Math.sin(t * 3.4 + 1) * Math.exp(-t * 0.7) + 12 * Math.sin((t - f) * 9) * (t > f ? Math.exp(-(t - f) * 3) : 0) })).svg; },
 };
