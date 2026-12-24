@@ -336,11 +336,12 @@ function front(view, t, o) {
   mid += frame(D, 42, 5.5);
   const jx = jolt * 3.2, jy = -jolt * 1.4, Q = swing(D, open * 1.92, w * 3, G.vx, G.vy), pxH = D.y1 - D.y0;
   let wg = wing(Q, pxH, { thick: open > 0.01 ? 16 * clamp(open * 6) : 0, warm: clamp(open * 3) });
-  if (shut > 0.999) wg += ring(D.x0 + w * 0.885, lerp(D.y0, D.y1, 0.52), w / 500, jolt);
+  const rg = shut > 0.999 ? ring(D.x0 + w * 0.885, lerp(D.y0, D.y1, 0.52), w / 500, jolt) : "", sunny = o.sun !== undefined;      // in the sun the ring comes after the pink light: iron stays iron, no red beside the ribbon
+  if (rg) wg += sunny ? "" : rg;
   else if (Q[1][0] > D.x0 + 60) { const f = quadMap(Q), p = f(0.885, 0.52); wg += ring(p[0], p[1], w / 500 * clamp((Q[1][0] - D.x0) / w, 0.3, 1)); }
   if (shut > 0.999) wg = fill(dOf([[D.x0, D.y0], [D.x1, D.y0], [D.x1, D.y0 + 24], [D.x0, D.y0 + 18]]), M.doorDD, 0) + wg + fill(cut([[D.x0, D.y0], [D.x1, D.y0], [D.x1, D.y0 + 30], [D.x0 + 26, D.y0 + 26], [D.x0 + 18, D.y1], [D.x0, D.y1]], 12, 3, 90), M.doorDD, 0.6);
   if (o.onDoor) wg += `<g${MULT}>${clipTo(dOf(Q), o.onDoor)}</g>`;
-  if (o.sun !== undefined) { const u = clamp(o.sun), y = lerp(D.y1, D.y0 - 60, u); wg += lightOn(dOf(Q), [[cut([[D.x0 - 20, y + 70], [D.x0 + w * 0.3, y + 20], [D.x0 + w * 0.66, y + 34], [D.x1 + 20, y - 40], [D.x1 + 20, D.y1 + 20], [D.x0 - 20, D.y1 + 20]], 41, 9, 70), E.morn, 0.75 * clamp(u * 5), OVERL], [cut([[D.x0 + w * 0.2, y + 190], [D.x1 + 20, y + 60], [D.x1 + 20, D.y1 + 20], [D.x0 + w * 0.1, D.y1 + 20]], 42, 9, 70), E.morn, 0.45 * clamp(u * 5 - 0.6), OVERL]]); }
+  if (o.sun !== undefined) { const u = clamp(o.sun), y = lerp(D.y1, D.y0 - 60, u); wg += lightOn(dOf(Q), [[cut([[D.x0 - 20, y + 70], [D.x0 + w * 0.3, y + 20], [D.x0 + w * 0.66, y + 34], [D.x1 + 20, y - 40], [D.x1 + 20, D.y1 + 20], [D.x0 - 20, D.y1 + 20]], 41, 9, 70), E.morn, 0.75 * clamp(u * 5), OVERL], [cut([[D.x0 + w * 0.2, y + 190], [D.x1 + 20, y + 60], [D.x1 + 20, D.y1 + 20], [D.x0 + w * 0.1, D.y1 + 20]], 42, 9, 70), E.morn, 0.45 * clamp(u * 5 - 0.6), OVERL]]) + rg; }
   mid += jolt ? `<g transform="translate(${r1(jx)} ${r1(jy)})">${wg}</g>` : wg;
   if (jolt) for (let i = 0; i < 12; i++) { const x = lerp(D.x0, D.x1, hash(i * 3.1)); mid += line(`M${r1(x)},${r1(D.y0 + 6 + (1 - jolt) * 60 * hash(i))}l${r1(jt(i, 6))},${r1(14 + 16 * hash(i * 7))}`, M.wallL, 3, jolt * 0.8); }
   let fr = pebbles([[120, yg + 110, 18], [930, yg + 190, 22], [560, 1880, 15]]) + tuft(70, yg + 30, 90, 5, 11) + tuft(1000, yg + 26, 110, 35, 12);
