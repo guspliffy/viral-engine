@@ -88,8 +88,8 @@ function nightArm(root, w, ang, pose, k, side, o = {}) {
 SHOTS[19] = (t, x, h) => {
   const s = x.s, d = sm(h("sink"), h("rest"), s);
   return backView(t, { z: 1.12, p: [560, 1000], rx: -60, clara: { scarf: "yellow", expr: "shut", hold: "two", holdU: 1, head: { tilt: 7, nod: -8 } },
-    mother: { wear: "night", idle: .3, y: V.BACK.people.mother[1] + 14 * d, headYaw: -142, pitch: lerp(-4, 8, d), hands: { L: false } },
-    arm: (m) => { const w = [lerp(722, 690, d) - 74 * Math.sin(Math.PI * d), lerp(1215, 1600, d) + 2 * Math.sin(t * 2.1) * (1 - d)]; return nightArm(m.at.shoulderL, w, lerp(-112, -264, d), ["open", "hang", d], 330, -1); } });
+    mother: { wear: "night", plait: "back", idle: .3, y: V.BACK.people.mother[1] + 14 * d, headYaw: -142, pitch: lerp(-4, 8, d), hands: { L: false } },
+    arm: (m) => { const e = sm(.3, 1, d), w = [lerp(742, 690, e) - 70 * Math.sin(Math.PI * e), lerp(1112, 1600, d) + 2.4 * Math.sin(t * 2.1) * (1 - d)]; return nightArm(m.at.shoulderL, w, lerp(-96, -264, e), ["open", "hang", d], 330, -1); } });
 };
 HAS.push(19);
 // 17B: the brush in the hair, a dead leaf falls out
@@ -105,10 +105,10 @@ HAS.push(17);
 
 // ---------------------------------------------------------------- 25: her face, the kindest eyes in the film
 SHOTS[25] = (t, x, h) => {
-  const s = x.s, c = h("catch"), up = h("upright"), Q = who("LOVE", "clara"), R = RO.room("LOVE", { t, warm: sm(.1, 1.6, s) });
-  const tilt = keys(s, [[0, 26], [h("sink"), 33], [c + .06, 58], [c + .16, 55], [up, 5], [x.d, 4]]) + jerk(s, c + .06, 3, 3, 8), kind = sm(.1, .75, s), shut = Math.max(bump(h("close") - .05, h("close") + 1.05, s) > .5 ? 1 : 0, 0), lid = sm(h("close"), h("close") + .22, s) * (1 - sm(h("close") + .82, h("close") + 1.05, s));
-  const C = claraBack({ ...Q, seat: null, head: { turn: 180, tilt }, late: { turn: 180, tilt: keys(s - .14, [[0, 26], [h("sink"), 33], [c + .06, 58], [c + .16, 55], [up, 5], [x.d, 4]]) }, expr: lid > .01 ? ["kind", "shut", lid] : ["stare", "kind", kind], look: [lerp(-.7, .12, sm(.05, .3, s)), lerp(.25, .02, sm(.05, .3, s))], talk: x.talk("L21", t), dark: 1 - sm(0, 1.2, s) });
-  void shut; const u = clamp((s - c + .62) / .66), [hx, hy] = C.at.head, g = u > 0 ? GR.grip({ x: hx + .13 * Q.k * Math.sin(tilt * D2R), y: hy + 10 + .13 * Q.k * Math.sin(Math.abs(tilt) * D2R), k: Q.k, who: "mother", from: "below", tilt: tilt * lerp(.35, 1, u), hold: 1, shake: .18 * u, t, lights: [{ from: [-.8, .6], col: E.candlePool, a: .5 }], roots: { L: [-150, 2100], R: [1230, 2100] }, go: { L: { at: [-420, 1500], u: 1 - u, ang: -40, pose: "open" }, R: { at: [1500, 1420], u: 1 - u, ang: -140, pose: "open" } } }) : null;
+  const s = x.s, c = h("catch"), up = h("upright"), TILT25 = [[0, 56], [h("sink") - .3, 60], [c + .06, 73], [c + .16, 70], [up, 5], [x.d, 4]], Q = who("LOVE", "clara"), R = RO.room("LOVE", { t, warm: sm(.1, 1.6, s) });
+  const tilt = keys(s, TILT25) + jerk(s, c + .06, 3, 3, 8), kind = sm(.1, .75, s), shut = Math.max(bump(h("close") - .05, h("close") + 1.05, s) > .5 ? 1 : 0, 0), lid = sm(h("close"), h("close") + .22, s) * (1 - sm(h("close") + .82, h("close") + 1.05, s));
+  const C = claraBack({ ...Q, seat: null, head: { turn: 180, tilt }, late: { turn: 180, tilt: keys(s - .14, TILT25) }, expr: lid > .01 ? ["kind", "shut", lid] : ["stare", "kind", kind], look: [lerp(-.7, .12, sm(.05, .3, s)), lerp(.25, .02, sm(.05, .3, s))], talk: x.talk("L21", t), dark: 1 - sm(0, 1.2, s) });
+  void shut; const u = clamp((s - c + .62) / .66), [hx, hy] = C.at.head, g = u > 0 ? GR.grip({ x: hx + .21 * Q.k * Math.sin(tilt * D2R), y: hy + 10 + .13 * Q.k * Math.sin(Math.abs(tilt) * D2R), k: Q.k, who: "mother", from: "below", tilt: tilt * lerp(.35, 1, u), hold: 1, shake: .18 * u, t, lights: [{ from: [-.8, .6], col: E.candlePool, a: .5 }], roots: { L: [-150, 2100], R: [1230, 2100] }, go: { L: { at: [-420, 1500], u: 1 - u, ang: -40, pose: "open" }, R: { at: [1500, 1420], u: 1 - u, ang: -140, pose: "open" } } }) : null;
   return cam(lerp(1.02, 1.1, sm(0, x.d, s)), [540, 900], 0, 0, R.back + R.mid + (g?.back ?? "") + C.svg + (g?.front ?? "") + R.front + R.light);
 };
 HAS.push(25);
@@ -266,9 +266,9 @@ HAS.push(29);
 // ---------------------------------------------------------------- 31, 32A: she sits at the foot of his bed
 // his grey prison blanket: he lies under it, from the chest to the right; low 0..1 = it slides off him
 function blanket(low, t) {
-  const br = 5 * Math.sin(t * 1.6) * (1 - low), Q = (L) => L.map(([a, b]) => [a + 130 * low, b + 400 * low + (b < 1560 ? br : 0)]), J = (p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`, P = Q([[400, 2200], [480, 1960], [410, 1720], [468, 1500], [540, 1318], [650, 1336], [790, 1400], [890, 1452], [1010, 1480], [1110, 1480], [1290, 1510], [1290, 2200]]);
+  const br = 5 * Math.sin(t * 1.6) * (1 - low), Q = (L) => L.map(([a, b]) => [a + 130 * low, b + 400 * low + (b < 1560 ? br : 0)]), J = (p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`, P = Q([[400, 2200], [480, 1960], [410, 1720], [468, 1500], [540, 1318], [650, 1336], [790, 1376], [890, 1418], [1010, 1440], [1110, 1450], [1290, 1480], [1290, 2200]]);
   const c = `M${J(P[0])}C${J(P[1])} ${J(P[2])} ${J(P[3])}S${J(P[4])} ${J(P[5])}S${J(P[6])} ${J(P[7])}S${J(P[8])} ${J(P[9])}L${J(P[10])}L${J(P[11])}Z`, cur = (L, col, w, o) => { const q = Q(L); return `<path d="M${J(q[0])}C${J(q[1])} ${J(q[2])} ${J(q[3])}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" opacity="${o}"/>`; };
-  return `<path d="${c}" fill="${M.prisonS}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>` + cur([[540, 1420], [590, 1362], [660, 1366], [790, 1440]], M.prisonL, 15, .5) + cur([[482, 1900], [458, 1760], [470, 1640], [506, 1520]], M.prisonL, 13, .4) + [[[560, 1520], [600, 1640], [570, 1780], [600, 1950]], [[700, 1500], [670, 1620], [730, 1760], [700, 1930]], [[860, 1570], [830, 1680], [890, 1790], [870, 1930]], [[1000, 1550], [990, 1660], [1040, 1760], [1020, 1900]]].map((a) => cur(a, INK, 6, .55)).join("");
+  return `<path d="${c}" fill="${M.prisonS}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>` + cur([[540, 1420], [590, 1362], [660, 1366], [790, 1416]], M.prisonL, 15, .5) + cur([[482, 1900], [458, 1760], [470, 1640], [506, 1520]], M.prisonL, 13, .4) + [[[560, 1520], [600, 1640], [570, 1780], [600, 1950]], [[700, 1500], [670, 1620], [730, 1760], [700, 1930]], [[860, 1570], [830, 1680], [890, 1790], [870, 1930]], [[1000, 1550], [990, 1660], [1040, 1760], [1020, 1900]]].map((a) => cur(a, INK, 6, .55)).join("");
 }
 function cellView(t, q) {
   const mn = q.man ?? {}, R = RO.room("CELL", { t, door: q.door ?? 0 }), C = q.clara ? claraBack({ ...who("CELL", "clara"), seat: V.CELL.seat, ...CELLC, ...q.clara }).svg : "", p = PP.person("husband", { ...who("CELL", "prisoner"), t, wear: "prison", yaw: 30, headYaw: 60, expr: "terror", look: [.8, -.3], legs: false, rim: E.moonRim, ...mn }), [px, py] = V.CELL.people.prisoner, lying = (svg) => G(`rotate(${(mn.rot ?? -86).toFixed(2)} ${(mn.x ?? px).toFixed(1)} ${(mn.y ?? py).toFixed(1)})`, svg);
