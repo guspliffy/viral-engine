@@ -20,7 +20,7 @@ export const CAMS = {
   WALK: { hy: 860, f: 1600, h: 1.8, e: [1500, 30], run: 5, out: 1.6, calm: 0.7, lip: 1.8 },
   DUNE: { hy: 560, f: 1500, h: 6.2, e: [925, -6], run: 18, out: 6, calm: 2.5, lip: 7, ps: 6 },
   FEET: { hy: -500, f: 2600, h: 1.34, e: [1560, -4], run: 1.7, out: 0.95, calm: 1.05, lip: 1.05 },
-  HAND: { flat: 1500, e: [1500, -7], run: 1.5, out: 0.98, calm: 1.6, lip: 0.92 },
+  HAND: { flat: 1500, e: [1500, -7], run: 1.5, out: 0.98, calm: 1.6, lip: 0.92, ps: 1.2 },
   LAST: { hy: 690, f: 1500, h: 0.577, e: [1338, 1.5], sea: -1, run: 0.62, out: 0.3, calm: 0.7, lip: 0.85, ps: 0.74, fat: 1.35, pat: "close", ridges: [[0.16, 0.8, 0.25], [0.36, 0.95, 0.4], [0.56, 0.8, 0.3], [0.78, 0.72, 0.28], [1.0, 0.6, 0.25]] },
 };
 const GR = {};
@@ -159,9 +159,9 @@ export const lineAt = (g, d, st = 75) => { const f = typeof d === "function" ? d
 // the torn, boiling foam where something very big stands in the water: covers its waterline.   k = heap size
 export function churn(t, x, hw, y, o = {}) {
   const k = o.k ?? hw * 0.16, H = [], sq = o.sq ?? 0.3, on = o.on ?? 1; let w = ""; const n = Math.round((hw / k) * 7);
-  for (let j = 0; j < 3; j++) for (let i = 0; i <= n; i++) { const q = i * 5.9 + j * 311 + (o.seed ?? 2), a = lerp(-0.18, Math.PI + 0.18, (i + jit(q, 0.6)) / n), e = noise((i / n) * 7 + j * 3 + t * 0.35, 6), R = k * (0.35 + 1.05 * e) * (0.55 + 0.75 * hash(q + 1)) * (1 - 0.2 * j) * on * (1 + 0.1 * Math.sin(t * 3.1 + i * 1.7)); if (R < 1.5 || (j && e < 0.35)) continue; const ex = 1 + j * 0.13 * (0.6 + e) + 0.02 * Math.sin(t * 1.4 + i); H.push([x + Math.cos(a) * hw * ex, y + Math.sin(a) * hw * sq * ex - R * 0.4 + j * k * 0.35, R, q, j]); }
+  for (let j = 0; j < 3; j++) for (let i = 0; i <= n; i++) { const q = i * 5.9 + j * 311 + (o.seed ?? 2), v = clamp((i + jit(q, 0.6)) / n), a = lerp(-0.02, Math.PI + 0.02, v), e = noise((i / n) * 7 + j * 3 + t * 0.35, 6), R = k * (0.35 + 1.05 * e) * (0.55 + 0.75 * hash(q + 1)) * (1 - 0.2 * j) * on * (0.4 + 0.6 * Math.sin(Math.PI * v) ** 0.5) * (1 + 0.1 * Math.sin(t * 3.1 + i * 1.7)); if (R < 1.5 || (j && e < 0.35)) continue; const ex = 1 + j * 0.13 * (0.6 + e) + 0.02 * Math.sin(t * 1.4 + i); H.push([x + Math.cos(a) * hw * ex, y + Math.sin(a) * hw * sq * ex - R * 0.4 + j * k * 0.35, R, q, j]); }
   for (let i = 0; i < 16; i++) { const c = t / 1.9 + hash(i * 3.1), u = c - Math.floor(c), a = Math.PI * hash(i * 7.7 + Math.floor(c)), R = hw * (1.1 + 0.75 * u), L = hw * 0.34 * Math.sin(Math.PI * u); w += `M${h5(x + Math.cos(a) * R - L / 2)} ${h5(y + Math.sin(a) * R * sq + k * 0.6)}q${h5(L / 2)} ${h5(k * 0.3)} ${h5(L)} 0q${h5(-L / 2)} ${h5(k * 0.62)} ${h5(-L)} 0`; }
-  H.sort((a, b) => a[1] - b[1]); return P(w, M.foam, 0.85 * on) + heapSvg(H, whiteC(), { ink: clamp(k * 0.13, 2, 5), drop: k * 0.18 });
+  H.sort((a, b) => a[1] - b[1]); return P(`M${h5(x - hw)} ${h5(y)}A${h5(hw)} ${h5(hw * sq)} 0 0 0 ${h5(x + hw)} ${h5(y)}Z`, mix(M.foamD, M.sea, 0.35), on) + P(w, M.foam, 0.85 * on) + heapSvg(H, whiteC(), { ink: clamp(k * 0.13, 2, 5), drop: k * 0.18 });
 }
 // ---------------------------------------------------------------- PUBLIC
 export const _pat = pattern;
