@@ -1,0 +1,12 @@
+// Proof sheets of designer P: node tools/svg2d/lib/folklore/cast/eg-people-proof.mjs <what> [args]   -> out/eg-P/
+import * as EG from "../../legend-eg-look.mjs";
+import * as HD from "./eg-heads.mjs";
+import { sheet, label } from "../../../../../storyboards/series/legend/egle/proof/shot.mjs";
+const O = new URL("../../../../../out/eg-P/", import.meta.url).pathname, [, , what, ver = "a", ...A] = process.argv;
+const bg = (W, H, c = "#7d8f92") => `<rect width="${W}" height="${H}" fill="${c}"/>`;
+const J = {
+  // turn <who> : one head from many sides
+  async turn() { const who = A[0], f = HD[who], x = A[1] ? JSON.parse(A[1]) : {}; EG.resetIds(); EG.mood(x.mood ?? "gold"); let s = ""; const L = [[0, 0], [30, 0], [60, 0], [90, 0], [130, 0], [180, 0], [-40, 0], [-90, 0], [-130, 0], [0, -28], [0, 28], [45, 25]]; L.forEach(([yaw, pitch], i) => { const h = f({ x: 150 + (i % 6) * 290, y: 170 + Math.floor(i / 6) * 330, k: 235, yaw, pitch, t: 0.3, blink: 0, ...x }); s += h.back + h.front; }); await sheet(O + `turn-${who}-${ver}`, 1740, 660, bg(1740, 660) + s, 0.68); },
+  async faces() { const who = A[0], T = HD[A[1]], f = HD[who], x = A[2] ? JSON.parse(A[2]) : {}; EG.resetIds(); EG.mood(x.mood ?? "gold"); let s = ""; const N = Object.keys(T).filter((n) => !["fear", "cry", "scream", "lie", "relief0"].includes(n) || 1), cols = 6, H = Math.ceil(N.length / cols) * 320 + 20; N.forEach((n, i) => { const X = 150 + (i % cols) * 290, Y = 175 + Math.floor(i / cols) * 320, h = f({ x: X, y: Y, k: 230, yaw: [0, 22, -30][i % 3], t: 0.3, blink: 0, expr: n, ...x }); s += h.back + h.front + label(X - 130, Y - 138, n); }); await sheet(O + `faces-${who}-${ver}`, 1740, H, bg(1740, H) + s, 0.68); },
+};
+await J[what]();
