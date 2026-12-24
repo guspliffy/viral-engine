@@ -119,13 +119,13 @@ export function head(o = {}) {
   // the worn lit edge: lit sides of the face are pulled in, so the pale edge under it shows there only
   const inset = (P, e) => { const sg = area(P) > 0 ? 1 : -1, n = P.length; return P.map((p, i) => { const a = P[(i + n - 1) % n], b = P[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = dy / l * sg, ny = -dx / l * sg, w = e * (0.18 + Math.max(0, nx * L2[0] + ny * L2[1]) * 1.25); return [p[0] - nx * w, p[1] - ny * w]; }); };
   const TONES = [mix(M.scD, M.plateD, 0.5), M.plateD, mix(M.plateD, M.plate, 0.65), M.plate, mix(M.plate, M.plateL, 0.3), mix(M.plate, M.plateL, 0.58)];
-  const tone = (v) => TONES[Math.max(0, Math.min(5, Math.round(v)))];
+  const tone = (v) => { const u = clamp(v, 0, 4.999), i = Math.floor(u); return mix(TONES[i], TONES[i + 1], Math.round(ss(0.15, 0.85, u - i) * 16) / 16); };   // glides from tone to tone: no plate blinks while he turns
   let cracks = "", rings = "", glints = "", chips = "", dark = "";
   function plate(P2, sd, tn = 0, h = 0.045, opt = {}) {
     const S = opt.raw ? P2 : sub(P2, sd, opt.amp), lo = clipF(S.map(([z, a]) => onS(z, a, 0))); if (lo.length < 3) return "";
     const hi3 = S.map(([z, a]) => onS(z, a, h)), hi = clipF(hi3); if (hi.length < 3 || Math.abs(area(hi)) < 6) return "";
     const zc = opt.xy ? 1.41 : S.reduce((s, p) => s + p[0], 0) / S.length, ac = opt.xy ? 0 : S.reduce((s, p) => s + p[1], 0) / S.length, c = onS(zc, ac, h), l = lam(c[3].n), v = 1.9 + l * 2.7 + tn * 1.4;
-    dark += rel(lo, q); let s = strk(rel(lo, q), E.ink, wI * 0.9, ` fill-opacity="1"`).replace('fill="none"', `fill="${E.ink}"`);
+    dark += rel(lo, q); let s = strk(rel(lo, q), E.ink, wI * 0.9, ` `).replace('fill="none"', `fill="${E.ink}"`);
     s += pth(rel(hi, q), opt.edge ?? mix(M.plate, M.plateL, clamp(0.4 + l * 0.75))) + pth(rel(inset(hi, k * 0.03), q), opt.fill ?? tone(v));
     if (lod > 0 && c[2] > 0.08 && !opt.xy) {
       const shr = (f, dz = 0, da = 0) => S.map(([z, a]) => onS(zc + (z - zc) * f + dz, ac + (a - ac) * f + da, h));
@@ -223,7 +223,7 @@ export function head(o = {}) {
     const upF = fac(B[4], nB);
     const low = strk(rel(un.map(pr), q), E.ink, wI).replace('fill="none"', `fill="${mix(M.scD, "#05090b", 0.5)}"`), up = strk(rel(T2, q), E.ink, wI * 1.3).replace('fill="none"', `fill="${mix(M.plate, M.plateL, clamp(0.4 + l * 0.5))}"`) + pth(rel(inset(T2, k * 0.034), q), tone(v));
     g += upF > -0.05 ? low + up : up + low;
-    if (upF > 0.12 && lod > 0) { const c = B.reduce((a, p) => add(a, p, 1 / B.length), [0, 0, 0]), sc = (f2) => top.map((p) => pr(mid3(c, p, f2))); g += pth(rel(sc(0.6), q), tone(v - 1), ` opacity=".7"`); if (lod > 1) { let r = rel(sc(0.8).slice(3, 15), q, false) + rel([1, 0.7, 0.55, 0.3].map((u, i) => pr(add(mid3(c, B[5], u), [0.03 * (i % 2), 0, 0.05 * (i % 2)]))), q, false) + rel([1, 0.75, 0.5].map((u, i) => pr(add(mid3(c, B[2], u), [0, 0, -0.06 * (i % 2)]))), q, false); g += strk(r, E.ink, k * 0.012); } }
+    const fd = Math.round(clamp((upF - 0.05) * 5) * 20) / 20; if (fd > 0 && lod > 0) { g += `<g opacity="${fd}">`; const c = B.reduce((a, p) => add(a, p, 1 / B.length), [0, 0, 0]), sc = (f2) => top.map((p) => pr(mid3(c, p, f2))); g += pth(rel(sc(0.6), q), tone(v - 1), ` opacity=".7"`); if (lod > 1) { let r = rel(sc(0.8).slice(3, 15), q, false) + rel([1, 0.7, 0.55, 0.3].map((u, i) => pr(add(mid3(c, B[5], u), [0.03 * (i % 2), 0, 0.05 * (i % 2)]))), q, false) + rel([1, 0.75, 0.5].map((u, i) => pr(add(mid3(c, B[2], u), [0, 0, -0.06 * (i % 2)]))), q, false); g += strk(r, E.ink, k * 0.012); } g += "</g>"; }
     const shade = clamp(0.35 - l) * 1.4; if (shade > 0.05) g += pth(rel(T2, q), "#05090b", ` opacity="${Math.round(Math.min(0.72, shade) * 100) / 100}"`);
     const o3 = B.slice(2, 6).map(pr), rd = rot([s, 0, 0]); if (rim.a !== 0 && rd[0] * rim.side > 0.35 && lod > 0) g += taperLine(o3.map((p) => [p[0] - rim.side * k * 0.012, p[1] + k * 0.012]), k * 0.03, { col: rim.col, a: 0.3, b: 0.3, op: 0.9 });
     return g;
@@ -232,6 +232,7 @@ export function head(o = {}) {
   for (const [e, s] of [[eL, -1], [eR, 1]]) { const g = e.g + browOf(s); if (e.f < 0) back += g; else face += g; }
   if (eL.f >= 0 && eR.f >= 0 && eL.f > eR.f) face = eR.g + browOf(1) + eL.g + browOf(-1);
 
+  const AM = [[-0.35, mix(M.amberDD, M.amberD, 0.35)], [-0.05, M.amberD], [0.2, M.amberD], [0.4, M.amber], [0.66, M.amber], [0.82, mix(M.amber, M.amberL, 0.75)]], amb = (v) => { if (v <= AM[0][0]) return AM[0][1]; for (let i = 1; i < AM.length; i++) if (v < AM[i][0]) return mix(AM[i - 1][1], AM[i][1], (v - AM[i - 1][0]) / (AM[i][0] - AM[i - 1][0])); return AM[5][1]; };
   // ---- the crown: raw amber grown out through the plates
   const spikes = CROWN.map(([an, len, r0, br, bug], i) => {
     const A = an * D, z = -0.98 + 0.52 * Math.cos(A), a = 43 * Math.sin(A), b = at3(z, a, -0.03), out = norm([Math.sin(A) * 0.5, -1, Math.cos(A) * 0.25 - 0.42]), dir = norm(add(out, [hash(i * 3) - 0.5, 0, hash(i * 7) - 0.5], 0.5)), f = fac(b.p, b.n);
@@ -245,7 +246,7 @@ export function head(o = {}) {
     for (let q2 = 0; q2 < rings3.length - 1; q2++) for (let j = 0; j < n; j++) face3([rings3[q2][j], rings3[q2][(j + 1) % n], rings3[q2 + 1][(j + 1) % n], rings3[q2 + 1][j]]);
     if (tip) for (let j = 0; j < n; j++) face3([rings3[2][j], rings3[2][(j + 1) % n], tip]);
     g += strk(rel(hullP, q), E.ink, wI * 1.5).replace('fill="none"', `fill="${M.amberDD}"`);
-    F.forEach(([P, l], j) => { const v = l + (hash(i * 13 + j) - 0.5) * 0.5; g += pth(rel(P, q), v > 0.72 ? mix(M.amber, M.amberL, 0.75) : v > 0.3 ? M.amber : v > -0.15 ? M.amberD : mix(M.amberDD, M.amberD, 0.35)); });
+    F.forEach(([P, l], j) => { const v = l + (hash(i * 13 + j) - 0.5) * 0.5; g += pth(rel(P, q), amb(v)); });
     if (br) g += pth(rel(rings3[2].map(pr), q), M.amberL);
     if (lod > 0) { // the light inside, low in the stone; bubbles; the insect
       const c0 = add(b.p, dir, len * 0.14), c1 = add(b.p, dir, len * top * 0.52), w = r0 * k * 0.36, p0 = pr(c0), p1 = pr(c1), dx = p1[0] - p0[0], dy = p1[1] - p0[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l * w, ny = dx / l * w; g += pth(rel([[p0[0] - nx, p0[1] - ny], [p0[0] + nx, p0[1] + ny], [lerp(p0[0], p1[0], 0.6) + nx * 0.7, lerp(p0[1], p1[1], 0.6) + ny * 0.7], p1, [lerp(p0[0], p1[0], 0.45) - nx * 0.9, lerp(p0[1], p1[1], 0.45) - ny * 0.9]], q), M.amberL, ` opacity=".6"`);

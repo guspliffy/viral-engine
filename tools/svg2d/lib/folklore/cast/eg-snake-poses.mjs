@@ -7,8 +7,7 @@ const R1 = (v) => Math.round(v * 10) / 10, V = EP.VIEWS, l2 = (a, b, u) => a.map
 const lpP = (A, B, u) => A.map((p, i) => l2(p, B[i], u));
 const pth = (d, f, x = "") => `<path d="${d}" fill="${f}"${x}/>`, strk = (d, c, w, x = "") => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${R1(w)}" stroke-linecap="round" stroke-linejoin="round"${x}/>`;
 const sm = (P, closed = false) => EG.smoothPath(P, closed, 0.5).replace(/-?\d+\.\d+/g, (m) => String(Math.round(+m)));
-export const glide = (u) => { u = clamp(u); return u < 0.72 ? 1 - (1 - u / 0.72 * 0.94) ** 1.0 * 1 : 1 - (1 - ss(0.72, 1, u)) * 0.06; };   // his head: one straight line, stops dead (no overshoot)
-export const stopDead = (u) => { u = clamp(u); const a = 0.22; return u < a ? u * u / (2 * a) / (1 - a / 2) : (u - a / 2) / (1 - a / 2); };   // short start, even speed, dead stop
+export const stopDead = (u) => { u = clamp(u); const a = 0.22; return u < a ? u * u / (2 * a) / (1 - a / 2) : (u - a / 2) / (1 - a / 2); };   // his head: one straight line, short start, even speed, dead stop, no overshoot
 
 // ============================================================ water that belongs to him
 // rings on a water surface at every word
@@ -55,26 +54,26 @@ const R_AMB = (a = 0.9) => ({ side: 1, col: E.rimAmber, a }), R_ICE = (side = 1,
 // NEST (1)
 export function nest(t, o = {}) {
   const tight = clamp(o.tight ?? 0), down = stopDead(o.down ?? 0), H = V.NEST.heads.snake, amb = o.rim ?? R_AMB(0.85), fl = 1.7 * tight + 0.12 * t, br = 1 + 0.008 * Math.sin(t * 1.7);
-  const coil = (A, B, k, w, belly, seed, dim, dir = 1, x = {}) => body({ pts: lpP(A, B, tight), k: k * br, w, scale: 1.2, belly, seed, dim, flow: fl * dir * (x.sp ?? 1), t, rim: x.rim ?? amb, shade: x.shade ?? 1, ...x }).svg;
+  const coil = (A, B, k, w, belly, seed, dim, dir = 1, x = {}) => body({ pts: lpP(A, B, tight), k: k * br, w, scale: 1.2, belly, seed, dim, flow: fl * dir * (x.sp ?? 1), t, rim: x.rim ?? amb, shade: x.shade ?? 1, ...x }), ids = [], put = (...a) => { const b = coil(...a); ids.push(b.id); return b.svg; };
   // the floor of the hollow, in his shadow
   let back = "", front = ""; const hol = [540, 1330];
-  back += coil([[-160, 700], [180, 520], [560, 470], [900, 560], [1260, 640]], [[-160, 720], [180, 548], [560, 500], [900, 590], [1260, 664]], 118, [2.6, 2.8, 2.6], 150, 3, 0.45, 1, { weed: 0 });
-  back += coil([[1260, 780], [940, 700], [560, 690], [170, 760], [-170, 960]], [[1260, 800], [940, 730], [560, 722], [170, 790], [-170, 985]], 132, [2.5, 2.8, 2.7], 232, 5, 0.26, 1, {});
-  back += coil([[-170, 1130], [90, 940], [430, 845], [800, 880], [1060, 1030], [1270, 1260]], [[-170, 1150], [100, 968], [430, 880], [800, 914], [1050, 1056], [1270, 1270]], 145, [2.5, 2.7, 2.6], 118, 8, 0.1, 1, { drip: 0.4 });
-  back += coil([[1130, 1660], [1075, 1330], [900, 1090], [560, 1005], [220, 1080], [20, 1320], [-60, 1660]], [[1085, 1660], [1015, 1340], [858, 1130], [560, 1050], [255, 1120], [75, 1330], [-10, 1660]], 140, [2.3, 2.4, 2.3], 236, 11, 0, 1, { drip: 0.5 });
+  back += put([[-160, 700], [180, 520], [560, 470], [900, 560], [1260, 640]], [[-160, 720], [180, 548], [560, 500], [900, 590], [1260, 664]], 118, [2.6, 2.8, 2.6], 150, 3, 0.45, 1, { weed: 0 });
+  back += put([[1260, 780], [940, 700], [560, 690], [170, 760], [-170, 960]], [[1260, 800], [940, 730], [560, 722], [170, 790], [-170, 985]], 132, [2.5, 2.8, 2.7], 232, 5, 0.26, 1, {});
+  back += put([[-170, 1130], [90, 940], [430, 845], [800, 880], [1060, 1030], [1270, 1260]], [[-170, 1150], [100, 968], [430, 880], [800, 914], [1050, 1056], [1270, 1270]], 145, [2.5, 2.7, 2.6], 118, 8, 0.1, 1, { drip: 0.4 });
+  back += put([[1130, 1660], [1075, 1330], [900, 1090], [560, 1005], [220, 1080], [20, 1320], [-60, 1660]], [[1085, 1660], [1015, 1340], [858, 1130], [560, 1050], [255, 1120], [75, 1330], [-10, 1660]], 140, [2.3, 2.4, 2.3], 236, 11, 0, 1, { drip: 0.5 });
   back += pth(sm(Array.from({ length: 16 }, (_, i) => [hol[0] + Math.cos(i / 16 * TAU) * lerp(430, 375, tight) * (1 + 0.03 * Math.sin(i * 2.7)), hol[1] + Math.sin(i / 16 * TAU) * 215]), true), mix(M.sandD, EG.INK, 0.62)) + pth(sm(Array.from({ length: 12 }, (_, i) => [hol[0] + 10 + Math.cos(i / 12 * TAU) * lerp(330, 290, tight) * (1 + 0.05 * Math.sin(i * 3.1)), hol[1] + 20 + Math.sin(i / 12 * TAU) * 140]), true), mix(M.sandD, EG.INK, 0.3));
-  front += coil([[-190, 1390], [60, 1590], [380, 1690], [720, 1680], [1010, 1560], [1270, 1330]], [[-170, 1350], [85, 1540], [385, 1640], [720, 1628], [1000, 1515], [1270, 1300]], 158, [2.4, 2.6, 2.5], 116, 14, 0, 1, { drip: 0.4, scar: [2.6, 6.4, -14] });
-  front += coil([[1290, 1560], [1010, 1760], [660, 1890], [290, 1900], [-180, 1790]], [[1290, 1530], [1000, 1728], [650, 1858], [290, 1868], [-180, 1760]], 190, [2.6, 2.8, 2.7], 246, 17, 0, 1, {});
-  front += coil([[-60, 2080], [70, 1850], [20, 1590], [-190, 1400]], [[-40, 2080], [96, 1840], [50, 1575], [-180, 1370]], 186, [2.5, 2.5, 2.4], 100, 21, 0, 1, {});
+  front += coil([[-190, 1390], [60, 1590], [380, 1690], [720, 1680], [1010, 1560], [1270, 1330]], [[-170, 1350], [85, 1540], [385, 1640], [720, 1628], [1000, 1515], [1270, 1300]], 158, [2.4, 2.6, 2.5], 116, 14, 0, 1, { drip: 0.4, scar: [2.6, 6.4, -14] }).svg;
+  front += coil([[1290, 1560], [1010, 1760], [660, 1890], [290, 1900], [-180, 1790]], [[1290, 1530], [1000, 1728], [650, 1858], [290, 1868], [-180, 1760]], 190, [2.6, 2.8, 2.7], 246, 17, 0, 1, {}).svg;
+  front += coil([[-60, 2080], [70, 1850], [20, 1590], [-190, 1400]], [[-40, 2080], [96, 1840], [50, 1575], [-180, 1370]], 186, [2.5, 2.5, 2.4], 100, 21, 0, 1, {}).svg;
   // the head comes from above, one straight line, and stops dead; the neck pours after it out of the dark
-  const hx = lerp(H.from[0], H.x, down), hy = lerp(H.from[1], H.y, down) + (o.breath ?? 1) * 2 * Math.sin(t * 1.5), h = head({ x: hx, y: hy, k: o.k ?? H.k, yaw: H.yaw, pitch: H.pitch, roll: H.roll ?? 0, t, close: true, drip: 1, shade: 1, rim: o.headRim ?? R_ICE(1), look: o.look ?? [0, 0.6], tongue: o.tongue ?? 0, speak: 0 });
-  const nk = body({ pts: [h.at.neck, [h.at.neck[0] + 150, h.at.neck[1] - 130], [h.at.neck[0] + 290, h.at.neck[1] - 380], [h.at.neck[0] + 330, h.at.neck[1] - 760]], k: H.k, w: [2.05, 2.3, 2.6, 2.8], belly: 150, seed: 2, t, flow: -(hy - H.from[1]) / H.k, rim: R_ICE(1), scar: [0.4, 3.5, 24], dim: 0.12, shadow: 0.4 });
-  back += `<path d="${rel(h.outline.map(([a, b]) => [a - 40, b + 130]), 1)}" fill="#030708" opacity=".5"/>`;
+  const hx = lerp(H.from[0], H.x, down), hy = lerp(H.from[1], H.y, down), h = head({ x: hx, y: hy, k: o.k ?? H.k, yaw: H.yaw, pitch: H.pitch, roll: H.roll ?? 0, t, close: true, drip: 1, shade: 1, rim: o.headRim ?? R_ICE(1), look: o.look ?? [0, 0.6], tongue: o.tongue ?? 0, speak: 0 });
+  const nk = body({ pts: [h.at.neck, [h.at.neck[0] + 150, h.at.neck[1] - 130], [h.at.neck[0] + 290, h.at.neck[1] - 380], [h.at.neck[0] + 330, h.at.neck[1] - 760]], k: H.k, w: [2.05, 2.3, 2.6, 2.8], belly: 150, seed: 2, t, flow: -(hy - H.from[1]) / H.k, rim: R_ICE(1), scar: [0.4, 3.5, 24], dim: 0.12, shadow: 0 });
+  const sc = EG.uid("sc"); back += `<clipPath id="${sc}">${ids.map((i) => `<use href="#${i}"/>`).join("")}</clipPath><path d="${rel(h.outline.map(([a, b]) => [a - 40, b + 130]), 1)}" clip-path="url(#${sc})" fill="#030708" opacity=".5"/>`;
   return { back, front, head: h.back + nk.svg + h.front, svg: back + front + h.back + nk.svg + h.front, at: { ...h.at, hollow: { x: 540, y: 1270, rx: lerp(372, 320, tight), ry: lerp(255, 215, tight) } } };
 }
 // HUG (2): exact profile to the left; she hugs the snout; he lays the chin down
 export function snout(t, o = {}) {
-  const lay = ss(0, 1, o.lay ?? 0), H = V.HUG.heads.snake, y = lerp(H.y - 130, H.y, lay) + 2.5 * Math.sin(t * 1.4) * (1 - lay * 0.6), k = o.k ?? H.k, h = head({ x: o.x ?? H.x, y, k, yaw: -90, pitch: lerp(5, -1.5, lay), t, close: true, shade: o.shade ?? 1, light: [-0.35, -0.8, 0.5], rim: o.rim ?? { side: -1, col: E.rimAmber, a: 0.85 }, look: o.look ?? [-0.6, 0.3], tongue: o.tongue ?? 0, drip: 0.8, speak: o.speak ?? 0 });
+  const lay = ss(0, 1, o.lay ?? 0), H = V.HUG.heads.snake, y = lerp(H.y - 130, H.y, lay), k = o.k ?? H.k, h = head({ x: o.x ?? H.x, y, k, yaw: -90, pitch: lerp(5, -1.5, lay), t, close: true, shade: o.shade ?? 1, light: [-0.35, -0.8, 0.5], rim: o.rim ?? { side: -1, col: E.rimAmber, a: 0.85 }, look: o.look ?? [-0.6, 0.3], tongue: o.tongue ?? 0, drip: 0.8, speak: o.speak ?? 0 });
   const n = h.at.neck, b = body({ pts: [[n[0] - k * 0.1, n[1]], [n[0] + k * 0.9, n[1] + k * 0.15], [n[0] + k * 2, n[1] + k * 0.9], [n[0] + k * 3, n[1] + k * 2]], k, w: [2.05, 2.3, 2.6], belly: 122, t, seed: 2, flow: lay * 0.3, rim: { side: -1, col: E.rimAmber, a: 0.8 } });
   return { back: b.svg + h.back + h.front, front: "", at: h.at, svg: b.svg + h.back + h.front };
 }
@@ -84,10 +83,10 @@ export function between(t, o = {}) {
   const n = h.at.neck, b = body({ pts: [[n[0] - k * 0.05, n[1] - k * 0.75], [n[0], n[1] - k * 0.1], [lerp(n[0], 640, 0.35), n[1] + k * 0.9], [lerp(n[0], 700, 0.7), lerp(n[1], 1700, 0.5) + 60], [760, 1700], [900, 2050]], k: k * 1.1, w: [1.9, 2.05, 2.25, 2.5, 2.8, 3], belly: 180, t, seed: 2, flow: -(H.y - y) / k, rim: o.rim ?? R_ICE(-1), scar: [0.8, 5, 26], drip: 0.8, shadow: 0 });
   const s = h.back + h.base + b.svg + h.top; return { back: s, front: "", at: h.at, svg: s };
 }
-const rear = (h, k, t, o = {}) => { const x0 = h.at.neck[0], y0 = lerp(h.at.neck[1], h.at.chin[1], 0.55), Y = o.to ?? 2050, dx = o.dx ?? 0; return body({ pts: [[x0, y0], [x0 + dx * 0.15, y0 + k * 0.9], [x0 + dx * 0.6, lerp(y0 + k * 0.9, Y, 0.5)], [x0 + dx, Y]], k, w: o.w ?? [1.95, 2.15, 2.45, 2.7], belly: o.belly ?? 6, t, term: 0.62, light: [-0.8, -0.3, 0.5], seed: o.seed ?? 2, flow: o.flow ?? 0, shade: o.shade ?? 1, rim: o.rim ?? R_ICE(1), speak: o.speak ?? 0, dim: o.dim ?? 0, shadow: 0, drip: o.drip ?? 0.4, weed: 0, cut: o.cut }); };
+const rear = (h, k, t, o = {}) => { const x0 = h.at.neck[0], y0 = lerp(h.at.neck[1], h.at.chin[1], 0.55), Y = o.to ?? 2050, dx = o.dx ?? 0; const br = 1 + 0.008 * Math.sin(t * 1.7); return body({ pts: [[x0, y0], [x0 + dx * 0.15, y0 + k * 0.9], [x0 + dx * 0.6, lerp(y0 + k * 0.9, Y, 0.5)], [x0 + dx, Y]], k, w: (o.w ?? [1.95, 2.15, 2.45, 2.7]).map((v, i) => i ? v * br : v), belly: o.belly ?? 6, t, term: 0.62, light: [-0.8, -0.3, 0.5], seed: o.seed ?? 2, flow: o.flow ?? 0, shade: o.shade ?? 1, rim: o.rim ?? R_ICE(1), speak: o.speak ?? 0, dim: o.dim ?? 0, shadow: 0, drip: o.drip ?? 0.4, weed: 0, cut: o.cut }); };
 // ORDERS (5): over the children, front, reared up; the pale throat trembles
 export function orders(t, o = {}) {
-  const H = V.ORDERS.heads.snake, sp = o.speak ?? 0, k = o.k ?? H.k, y = H.y + 2.5 * Math.sin(t * 1.5), rm = o.rim ?? R_ICE(1);
+  const H = V.ORDERS.heads.snake, sp = o.speak ?? 0, k = o.k ?? H.k, y = H.y, rm = o.rim ?? R_ICE(1);
   const h = head({ x: H.x, y, k, yaw: o.yaw ?? H.yaw, pitch: o.pitch ?? H.pitch, t, speak: sp, close: true, shade: 1, rim: rm, look: o.look ?? [0, 0.7] }), n = rear(h, k, t, { speak: sp, dx: 40, rim: rm, flow: o.flow ?? 0 });
   const c1 = body({ pts: [[-180, 1500], [200, 1330], [620, 1370], [1000, 1250], [1270, 1330]], k: 190, w: [2.6, 2.8], belly: 120, t, seed: 9, flow: 0.1 * t, dim: 0.3, rim: R_AMB(0.6) }), c2 = body({ pts: [[1270, 1720], [900, 1610], [500, 1700], [120, 1640], [-180, 1780]], k: 210, w: [2.7, 2.9], belly: 235, t, seed: 12, flow: 0.1 * t, dim: 0.12, rim: R_AMB(0.6) });
   const s = c1.svg + n.svg + c2.svg + h.back + h.front; return { back: s, front: "", at: h.at, svg: s };
@@ -119,8 +118,8 @@ function leap(t, o) {      // CALL: he shoots up out of the sea, straight at us
 }
 // CHIN (8, 25): the whole weight of the chin on the sand
 export function chinDown(t, o = {}) {
-  const u = ss(0, 1, o.u ?? 1), sp = o.speak ?? 0, H = V.CHIN.heads.snake, k = o.k ?? H.k, gy = H.chinY ?? 1560, y0 = gy - 0.945 * k, press = ss(0.86, 1, o.u ?? 1), y = lerp(y0 - 330, y0, u) + 2 * press, br = Math.sin(t * 1.5) * 0.35, rm = o.rim ?? { side: -1, col: E.rimGold, a: 0.95 };
-  const h = head({ x: H.x, y, k, yaw: H.yaw, pitch: lerp(14, 0.5, u) + br * (1 - press), t, speak: sp, close: true, light: [-0.4, -0.8, 0.46], shade: 1, rim: rm, look: o.look ?? [-0.7, 0.1], drip: lerp(1, 0.55, u), tongue: o.tongue ?? 0 }), n = h.at.neck;
+  const u = ss(0, 1, o.u ?? 1), sp = o.speak ?? 0, H = V.CHIN.heads.snake, k = o.k ?? H.k, gy = H.chinY ?? 1560, y0 = gy - 0.945 * k, press = ss(0.86, 1, o.u ?? 1), y = lerp(y0 - 330, y0, u) + 2 * press, rm = o.rim ?? { side: -1, col: E.rimGold, a: 0.95 };
+  const h = head({ x: H.x, y, k, yaw: H.yaw, pitch: lerp(14, 0.5, u), t, speak: sp, close: true, light: [-0.4, -0.8, 0.46], shade: 1, rim: rm, look: o.look ?? [-0.7, 0.1], drip: lerp(1, 0.55, u), tongue: o.tongue ?? 0 }), n = h.at.neck;
   const b = body({ pts: [[n[0] - k * 0.1, n[1]], [n[0] + k * 0.8, lerp(n[1] - k * 0.5, n[1] + k * 0.1, u)], [n[0] + k * 1.8, gy - k * 1.05], [n[0] + k * 3, gy - k * 1.3]], k, w: [2.05, 2.15, 2.3, 2.4], belly: 124, t, seed: 2, flow: 0.8 * u, rim: rm, scar: [0.7, 4, -12], shadow: 0 });
   // more of him behind: two humps that go back into the surf
   const hb = body({ pts: [[1240, 1290], [1000, 1130], [760, 1120], [560, 1220], [420, 1330]], k: k * 0.6, w: [2.6, 2.6, 2.3], belly: 210, t, seed: 6, flow: -0.7 * u - 0.05 * t, rim: rm, dim: 0.12, dimCol: M.sea, shadow: 0, cut: 1262 });
@@ -131,7 +130,7 @@ export function chinDown(t, o = {}) {
 }
 // SAYS (9b): his face low over the water
 export function says(t, o = {}) {
-  const H = V.SAYS.heads.snake, sp = o.speak ?? 0, wy = V.SAYS.waterY, k = o.k ?? H.k, y = H.y + 3 * Math.sin(t * 1.4), rm = o.rim ?? { side: 1, col: E.rimGold, a: 0.95 };
+  const H = V.SAYS.heads.snake, sp = o.speak ?? 0, wy = V.SAYS.waterY, k = o.k ?? H.k, y = H.y, rm = o.rim ?? { side: 1, col: E.rimGold, a: 0.95 };
   const h = head({ x: H.x, y, k, yaw: H.yaw, pitch: H.pitch, t, speak: sp, close: true, shade: 1, night: 0.74, rim: rm, look: o.look ?? [0, 0.1] }), n = rear(h, k, t, { speak: sp, dx: 70, to: wy + 260, rim: rm, cut: wy });
   const hump = body({ pts: [[1300, 1460], [1080, 1250], [860, 1190], [640, 1330], [560, 1500]], k: 200, w: [2.4, 2.4], belly: 215, t, seed: 6, dim: 0.16, dimCol: M.sea, rim: rm, shadow: 0, cut: wy - 60 });
   const w = rings(t, { x: H.x + 20, y: wy + 14, rx: 620, squash: 0.17, speak: sp, n: 6, w: 8 }) + froth(t, { x: H.x + 20, y: wy, w: k * 2.7, h: 34, seed: 3 });
