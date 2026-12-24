@@ -7,7 +7,7 @@
 //     hunter: calm tired amazed promise laugh easy listen afraid relief terror horror search dread hug asleep startled        nina: calm joy call wait sleepy laughSmall
 //     terror = mouth open; horror = he understands: eyes wider still, mouth SHUT; dread: lift the eyes with look [0, .6] -> [-.5, -.8]; easy looks past us by itself; asleep: mouth really shut (pass no talk)
 //   talk 0..1 opens the mouth of every expression; blink 0..1; look [x, y] SCREEN directions -1..1; wet 0..1 (rain: strands on the forehead, drops that run); tear 0..1 (.3 wells, 1 has run down)
-//   hat: false = off, the hair is pressed flat where it sat.      light: 1 | -1 = the lamp stands at screen right / left; rim: a colour = a hard light edge on the side away from it
+//   hat: false = off, the hair is pressed flat where it sat; 0..1 = pushed back off the forehead, so the brows show.      light: 1 | -1 = the lamp stands at screen right / left; rim: a colour = a hard light edge on the side away from it
 //   at = { crown, top (hat), chin, mouth, eyeL, eyeR (screen left / right), nose, neckTop, ear, throat } screen px.        Weight: hunter 25 to 32 KB, nina 20
 // ===================================================================
 import * as CU from "../../legend-cu-look.mjs";
@@ -149,7 +149,7 @@ function head(o, G) {
   // ---- the straw hat: worn, bent, a piece of the brim broken out over his left temple ----
   let hatB = "", hatF = "", brimSh = "", headClip = "";
   if (hatOn) {
-    const tl = .13, Y0 = -.338, u0 = sp + tl, NR = 48, polyD = (L) => { let x = 0, y = 0; return "M" + L.map((p, i) => { const A = R1(p[0] - x), B = R1(p[1] - y); x = R1(x + A); y = R1(y + B); return `${A} ${B}${i ? "" : "l"}`; }).join(" ") + "z"; };
+    const hb = typeof o.hat === "number" ? clamp(o.hat) : 0, tl = .13 - .2 * hb, Y0 = -.338 - .042 * hb, u0 = sp + tl, NR = 48, polyD = (L) => { let x = 0, y = 0; return "M" + L.map((p, i) => { const A = R1(p[0] - x), B = R1(p[1] - y); x = R1(x + A); y = R1(y + B); return `${A} ${B}${i ? "" : "l"}`; }).join(" ") + "z"; };
     const gap = (d) => (d > 38 && d < 74 ? [.86, .75, .84, .72, .8][Math.floor((d - 38) / 7.3)] ?? 1 : d > 196 && d < 212 ? .9 : 1), wave = (th) => -.05 * Math.sin(th) ** 2 + .004 * Math.cos(th) + .014 * Math.sin(th * 3 + 1) + .012 * Math.sin(th * 5);
     const ring = (rx, rz, Y, w = 0, brk = 0) => Array.from({ length: NR }, (_, i) => { const th = i / NR * Math.PI * 2, g = brk ? lerp(1, gap(i / NR * 360), brk) : 1; return P3(rx * g * Math.sin(th), Y + w * wave(th), -.02 + rz * g * Math.cos(th), tl); });
     const outer = ring(.77, .79, Y0, 1, 1), cont = ring(.425, .485, Y0 - .015), hull = (R2) => { const A = R2.flat().map((p) => [p[0], p[1]]).sort((p, q) => p[0] - q[0] || p[1] - q[1]), hh = (L) => { const u = []; for (const p of L) { while (u.length > 1 && (u.at(-1)[0] - u.at(-2)[0]) * (p[1] - u.at(-2)[1]) - (u.at(-1)[1] - u.at(-2)[1]) * (p[0] - u.at(-2)[0]) <= 0) u.pop(); u.push(p); } u.pop(); return u; }; return [...hh(A), ...hh(A.slice().reverse())]; };

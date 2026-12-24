@@ -61,14 +61,15 @@ const halo = (p, r, a = 0.5) => (p ? F.puff(p[0], p[1], r, r, E.lamp, a, "screen
 // ================================================================ ROOTS: 1, 11, 12A
 // its walk to the place behind him: from the left past his knee to under its feet. Heels lead, so every toe points LEFT, away from him.
 const ROW = [[-3.2, -0.2], [-1.2, -0.24], [0.2, -0.2], [0.95, 0.12], [1.35, 0.76]];
+const RELIEF = { name: "relief", open: 0.1, low: 0.12, bi: 0.06, bo: -0.002, ba: 0.022, mo: 0.06, mr: 0.5, mw: 0.86, ms: 0.4, ly: 0.35 };   // big enough for a phone: brows up, eyes half shut on the prints, mouth open, breathing out
 const breathe = (t) => 0.5 + 0.5 * Math.sin(t * 2.2);
 function roots(s) {
-  const t = s.t, cam = CP.cam(CP.CAMS.ROOTS), m = man({ ...hd("ROOTS", "hunter"), pose: "kneel", gun: "back", belt: true, t, lantern: { lit: 1, ...(s.lantern ?? {}) }, light: { from: [200, 1200], col: LAMP, a: 0.62 }, rim: s.fire > 0.05 ? mix(M.skin, E.flameO, clamp(s.fire * 1.1)) : null, ...s.man });
+  const t = s.t, dk = s.duck ?? 0, cam = CP.cam(CP.CAMS.ROOTS), m = man({ ...hd("ROOTS", "hunter"), pose: "kneel", hat: 0.7, gun: "back", belt: true, t, lantern: { lit: 1 - 0.9 * dk, ...(s.lantern ?? {}) }, light: { from: [200, 1200], col: LAMP, a: 0.62 }, rim: s.fire > 0.05 ? mix(M.skin, E.flameO, clamp(s.fire * 1.1)) : null, ...s.man });
   const g = s.it ? it("stoop", { t, ...s.it }) : null, dx = s.itX ?? 0, T = trail("it", ROW, { cam, t, step: 0.78, off: 0.17, from: 1.2, wide: 1.45, len: 0.88, ...(s.prints ?? {}) });
   const face = g ? [g.at.face[0] + dx, g.at.face[1]] : [900, 700];
-  const R = F.forest("ROOTS", { t, wind: s.wind, lamp: { at: m.at.flame, r: s.lampR ?? 760, a: s.lamp ?? 1 }, lampY: 1560, ...(s.fire > 0.01 ? { fire: { at: s.fireAt ?? [face[0] + 40, face[1] - 40], a: s.fire }, fireY: 1500 } : {}) });
+  const R = F.forest("ROOTS", { t, wind: s.wind, lamp: { at: m.at.flame, r: s.lampR ?? 760, a: (s.lamp ?? 1) * (1 - dk) }, lampY: 1560, ...(s.fire > 0.01 ? { fire: { at: s.fireAt ?? [face[0] + 40, face[1] - 40], a: s.fire }, fireY: 1500 } : {}) });
   const body = R.back + R.ground + (g ? `<g transform="translate(${r1(dx)} 0)" opacity="${s.itA ?? 1}">${g.light}</g>` : "") + T.svg + shade(m.at.chest[0] + 70, m.at.ground - 6, 300, 40, 0.45)
-    + (g ? `<g transform="translate(${r1(dx)} 0)">${g.svg}</g>` : "") + (s.behind?.(g, m, dx) ?? "") + m.svg + T.smoke + (s.over?.(g, m, dx) ?? "") + halo(m.at.flame, 330, 0.46 * (s.lamp ?? 1)) + R.front + R.light;
+    + (g ? `<g transform="translate(${r1(dx)} 0)">${g.svg}</g>` : "") + (s.behind?.(g, m, dx) ?? "") + m.svg + T.smoke + (s.over?.(g, m, dx) ?? "") + halo(m.at.flame, 330, 0.46 * (s.lamp ?? 1) * (1 - dk)) + R.front + R.light + (dk > 0.01 ? dark(0.95 * dk) + T.svg + T.smoke + spark(m.at.flame[0], m.at.flame[1] + 14, 5, 0.8) : "");   // duck: his flame sinks to a point, only the prints are left
   return push(s.z ?? 1, s.at ?? [540, 860], body, s.dx, s.dy);
 }
 const K1 = (x) => ({ ember: 0.4, land: 1.15, look: 1.6 });
@@ -79,7 +80,7 @@ function s1(t, x) {
     void br; return [0, 1].map((i) => smokeOf(ear[0] + 96 - i * 44, ear[1] - 34 + i * 26, 210 - i * 50, -t * 1.2, 2 + i, 0.55 + 0.35 * hz(s, 0.55, -1 - i))).join("")
       + (s > k.ember - 0.15 && H < 0 ? spark(px, py, 9) : "") + (H >= 0 ? spark(px, m.at.ground + 6, 7 * Math.exp(-H * 2.2), Math.exp(-H * 1.5)) + (H < 1.6 ? smokeOf(px, m.at.ground + 4, 60 + 90 * ease(H), t, 5, 0.9 * Math.sin(Math.PI * clamp(H / 1.6))) : "") : "") + sparks({ from: [860, 1520], to: [g.at.crown[0] + 60, g.at.crown[1] + 40], t, n: 4, spread: 150, r: 5, seed: 3 }); };
   return roots({ t, fire: 1, lampR: 900, z: 1.03 + 0.05 * ease(u), at: [620, 880], dy: 36, prints: { upto: 4.5 }, it: { bend: 0.8 + 0.2 * ease(lin(s, 0, x.d - 0.3)), open: 0.15 + 0.85 * seg(s, 0.5, 2.3), head: { lit: { from: [250, 1400], a: 0.35 } } },
-    man: { expr: "relief", bow: 3.2 * seg(s, 0.3, 1.05), pitch: tk(s, [[0, 8], [0.3, 6], [1.05, 14]]), look: tk(s, [[0, [-0.35, 0.8]], [k.look, [-0.35, 0.8]], [k.look + 0.12, [0.85, 0.5]]]), blink: Math.max(0, 1 - Math.abs(s - 1.05) / 0.09), tilt: 0 }, over });
+    man: { expr: RELIEF, bow: 3.2 * seg(s, 0.3, 1.05), headYaw: -42, pitch: tk(s, [[0, 13], [0.3, 11], [1.05, 18]]), look: tk(s, [[0, [-0.3, 1]], [k.look, [-0.3, 1]], [k.look + 0.12, [0.85, 0.5]]]), blink: Math.max(0, 1 - Math.abs(s - 1.05) / 0.09), tilt: 0 }, over });
 }
 
 // ================================================================ PRINTLOW: 2
@@ -184,19 +185,22 @@ function s10(t, x) {
 }
 
 // ================================================================ 11, 12A
-const K11 = (x) => { const q = w8(x); return { ones: q.w("L13", 1), lead: q.w("L13", 2), him: q.ve("L13") - 1.2, safe: q.w("L13", 8), hand: q.ve("L13") - 0.35, end: x.d }; };
-const itIn = (e) => ({ itX: lerp(560, 235, ease(e)), it: { bend: 0.35 + 0.4 * ease(e), open: 0.2 + 0.5 * e, head: { lit: { from: [250, 1400], a: 0.35 } } } });
+const K11 = (x) => { const q = w8(x), duck = q.ve("L13") - 0.05; return { ones: q.w("L13", 1), lead: q.w("L13", 2), him: q.w("L13", 5), safe: q.w("L13", 8), duck, there: Math.min(duck + 4 / 30, x.d - 0.3), wide: x.d - 0.3 }; };
+const IT11 = { itX: 0, it: { bend: 0.75, open: 0.4, head: { lit: { from: [250, 1400], a: 0.35 } } } };                                            // as in frame 0. Nobody saw it walk
 function s11(t, x) {
-  const s = x.s, k = K11(x), glow = tk(s, [[k.lead, 0], [k.him, 0.55], [k.safe + 0.2, 1]]), e = lin(s, k.hand, x.d), n = seg(s, 0, 0.45);
-  const over = (g, m) => (glow > 0.2 ? sparks({ from: [860, 1540], to: [1040, 900], t, n: Math.round(4 + 6 * glow), spread: 220, r: 5, seed: 5 }) : "");
-  return roots({ t, fire: glow * 0.95 + 0.001, fireAt: [lerp(1190, 900, e), lerp(980, 720, e)], ...(e > 0 ? itIn(e) : {}), z: 1.03 + 0.05 * ease(x.u), at: [620, 880], dy: 36, prints: { seed: 9, upto: 4.5 }, over,
-    man: { bow: lerp(11, 0, n) + 3.2 * seg(s, k.safe - 0.5, k.safe + 0.1), lean: lerp(5, 0, n), pitch: tk(s, [[0, -4], [0.35, 12], [k.lead, 12], [k.him, 4], [k.safe, 12]]), lantern: { lit: 1, tilt: 20 * Math.exp(-s * 1.6) * Math.sin(s * 6 + 1.2) }, headYaw: tk(s, [[0, -30], [0.35, -48], [k.lead, -48], [k.lead + 0.4, -72], [k.him, -72], [k.safe, -48]]),
-      look: tk(s, [[0, [-0.4, 0.4]], [k.ones, [-0.35, 0.85]], [k.lead + 0.1, [-0.35, 0.85]], [k.lead + 0.5, [-0.95, 0.35]], [k.safe - 0.2, [-0.5, 0.6]], [x.d - 0.3, [-0.5, 0.6]], [x.d - 0.18, [0.9, 0.2]]]), expr: ex(s, [[0, "listen"], [k.him + 0.35, "relief", 0.35], [x.d - 0.3, "dread", 0.12]]), hands: {} } });
+  const s = x.s, k = K11(x), here = s >= k.there, duck = here ? 0.5 * Math.exp(-(s - k.there) * 22) : lin(s, k.duck - 0.034, k.duck + 0.034), n = seg(s, 0, 0.4), sink = seg(s, k.ones + 0.35, k.lead + 0.35) * 0.45 + 0.55 * seg(s, k.safe - 0.35, k.safe + 0.2), low = go(s, k.ones - 0.12, k.ones + 0.42, 0.1);
+  const fresh = s - k.ones - 0.3, flare = fresh < 0 ? 0 : Math.min(1, fresh * 9) * Math.exp(-fresh * 0.75), glow = (d, i) => lerp(i === 3 ? 0.5 + 0.5 * flare : 0.62, 1, here ? 1 : seg(s, k.him, k.safe) * 0.6);   // one of them burns up as if it were just made
+  const fire = here ? 1 : 0.3 * seg(s, k.him, k.duck), after = Math.max(0, s - k.ones);
+  const over = (g, m) => { const o = flare > 0.05 && !here ? sparks({ from: [690, 1560], to: [720, 1240], t, n: 7, spread: 120, r: 5.5 * Math.min(1, flare * 1.4), seed: 5 }) : ""; return o + (g ? sparks({ from: [860, 1520], to: [g.at.crown[0] + 60, g.at.crown[1] + 40], t, n: 5, spread: 170, r: 5, seed: 3 }) : ""); };
+  return roots({ t, duck, fire: fire + 0.001, ...(here ? { ...IT11, lampR: 900 } : { fireAt: [900, 760] }), z: 1.03 * (1 + 0.08 * ease(x.u)), at: [560, 960], dy: 36, prints: { seed: 9, upto: 4.5, glow }, over,
+    man: { bow: lerp(9, -3, n) + 6.5 * sink, lean: lerp(4, 0, n), pitch: tk(s, [[0, 0], [0.35, 7], [k.ones, 10], [k.ones + 0.4, 17], [k.lead + 0.2, 17], [k.him, 9], [k.safe - 0.2, 14], [k.safe + 0.25, 19]]), headYaw: tk(s, [[0, -34], [0.35, -44], [k.lead, -44], [k.lead + 0.4, -66], [k.him, -66], [k.safe, -42]]),
+      lantern: { lit: 1 - 0.92 * duck, tilt: 15 * Math.exp(-s * 1.6) * Math.sin(s * 6 + 1.2) + 13 * Math.exp(-after * 1.5) * Math.sin(after * 5.4) * (after > 0 ? 1 : 0) }, hands: { L: { at: mixV([196, 1186], [226, 1250], low), z: 0.5, aim: [-0.75, 0.5, 0.2], palm: "down", pose: "grip", swing: 20, over: false } },
+      look: tk(s, [[0, [-0.5, 0.2]], [k.ones - 0.1, [-0.4, 0.5]], [k.ones + 0.1, [-0.3, 1]], [k.lead + 0.1, [-0.3, 1]], [k.lead + 0.5, [-0.95, 0.45]], [k.safe - 0.2, [-0.3, 1]], [k.wide, [-0.3, 1]], [k.wide + 0.1, [0.9, 0.1]]]), expr: ex(s, [[0, "listen"], [k.lead, "calm", 0.3], [k.him + 0.3, RELIEF, 0.4], [k.wide, "horror", 0.1]]), blink: Math.max(0, 1 - Math.abs(s - k.safe - 0.12) / 0.1) } });
 }
 function s12a(t, x) {
   const f = t - x.f0, L = x.f1 - x.f0, u = seg(f, 0.02, 0.26);
-  return roots({ t, fire: 0.95, fireAt: [900, 720], ...itIn(1), z: 1.08 + 0.04 * ease(f / L), at: [620, 880], dy: 36, prints: { seed: 9, upto: 4.5 },
-    man: { yaw: lerp(-48, -34, u), headYaw: lerp(-48, 42, u), pitch: lerp(12, -14, u), roll: 6 * Math.sin(Math.PI * u), bow: 3 - 8 * u, look: [0.9, lerp(0.2, -0.7, u)], blink: Math.sin(Math.PI * clamp(f / 0.16)) * 0.9, expr: ex(f, [[-1, "dread"], [0.1, "terror", 0.14]]), lantern: { lit: 1, tilt: -16 * u * Math.exp(-f * 2) } } });
+  return roots({ t, fire: 0.95, fireAt: [900, 720], ...IT11, lampR: 900, z: 1.112 + 0.03 * ease(f / L), at: [560, 960], dy: 36, prints: { seed: 9, upto: 4.5 },
+    man: { yaw: lerp(-48, -34, u), headYaw: lerp(-48, 42, u), pitch: lerp(12, -14, u), roll: 6 * Math.sin(Math.PI * u), bow: 3 - 8 * u, look: [0.9, lerp(0.2, -0.7, u)], blink: Math.sin(Math.PI * clamp(f / 0.16)) * 0.9, expr: ex(f, [[-1, "dread"], [0.1, "terror", 0.14]]), lantern: { lit: 1, tilt: -16 * u * Math.exp(-f * 2) }, hands: { L: { at: mixV([226, 1250], [206, 1196], u), z: 0.5, aim: [-0.75, 0.5, 0.2], palm: "down", pose: "grip", swing: 20, over: false } } } });
 }
 // ================================================================ 12B BIG, 12C FACE
 function s12b(t, x) {
@@ -278,7 +282,7 @@ const HITS = {
   7: (x) => { const k = K7(x); return [...k.bang.map((b) => [b, "bang"]), ...k.land.map((b) => [b, "thump"]), [(k.bang[5] ?? 3) + 0.35, "yawn"]]; },
   9: (x) => { const k = K9(x); return [...k.frogs.map((f, i) => [f, "frog-stop-" + "LMR"[i]]), ...falls(0.2, 0.2 + stepRate * k.stop, (p) => (p - 0.2) / stepRate, "step"), [k.foot + 0.35, "it-heel"], [k.foot + 0.75, "it-sole"], [k.whistle, "whistle"], [k.stop, "stop"]]; },
   10: (x) => { const k = K10(x), L = [[k.so, "turn"]]; for (let s = k.so, n = 0; s < x.d; s += 1 / 120) { const q = Math.floor(R10(x, s) / (95 * 1.65)); if (q > n) { n = q; L.push([s, "run"]); } } return [...L, [k.straight + 0.52, "it-step"], [k.it + 0.16, "it-heel"]]; },
-  11: (x) => { const k = K11(x); return [[0, "stop"], [0.35, "kneel"], [k.lead, "ember-glow"], [k.safe, "breath-out"], [k.hand, "it-near"], [x.d - 0.3, "eyes-wide"]]; },
+  11: (x) => { const k = K11(x); return [[0, "stop"], [0.35, "kneel"], [k.ones, "lantern-swing"], [k.ones + 0.3, "print-flare"], [k.safe, "breath-out"], [k.duck, "duck"], [k.there, "there"], [k.wide, "eyes-wide"]]; },
   12: (x) => { const [b, c] = F12(x); return [[0.02, "whip"], [b, "reveal"], [b + (c - b) * K12.land, "hand-land"], [c, "face"], [c + 0.28, "jaw"]]; },
   13: (x) => { const k = K13(x); return [[0.05, "lantern-off"], [k.fall * 0.9, "body-land"], [k.lampLand, "lantern-land"], [0.95, "lantern-roll"], [k.bang, "bang"], [k.bang + 0.14, "breath"], [k.bang + 0.74, "breath"]]; },
   14: (x) => { const k = K14(x); return [[k.papa + 0.06, "eyes-stop"], [k.wait, "eyes-wide"]]; },
