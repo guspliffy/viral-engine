@@ -93,7 +93,7 @@ PIC["11A"] = ({ t, s, L }) => {
 STATE["11B"] = (t, x) => { const s = t - x.f0, al = x.word("L08", "alone.") ?? x.f1 - 0.9; return { t, s, L: x.f1 - x.f0, ola: t - al }; };
 const D11 = { sl: 0 }, drag = (bowl = true) => mk("dr" + bowl, () => N.dragged({ a: liv(), bowl: bowl ? bowlArt() : false, slide: () => D11.sl, hold: [-0.12, 2.35, 1.5] }));
 PIC["11B"] = ({ t, s, L, ola: o }) => {
-  const sf = B.surf(s * 1.15), go = 0.2 * sf.fwd, dx = 0.3, dz = 5.15, cam = { ...DP.cam("OUT"), x: 1.75, z: 2.7, h: 1.3, head: lerp(-36.5, -34, soft(0, 1.2, s)), f: 1300, hy: 960, cx: 540 }, S = SH.boat(cam, t, { wetFloor: 1, glow: 0.45, door: 1, glowAt: [0.9, 2, 5.6], him: 0, barrel: false });
+  const sf = B.surf(s * 1.15), go = 0.25 * Math.max(-0.15, sf.fwd), dx = 0.3, dz = 5.15, cam = { ...DP.cam("OUT"), x: 1.75, z: 2.7, h: 1.3, head: lerp(-38.5, -34.5, soft(0.3, 1.5, s)), f: 1300, hy: 960, cx: 540 }, S = SH.boat(cam, t, { wetFloor: 1, glow: 0.45, door: 1, glowAt: [0.9, 2, 5.6], him: 0, barrel: false });
   const dq = st(cam, dx + go * 0.3, dz + go), lx = dx - 0.62 + go * 0.3, lz = dz - 0.8 + go; D11.sl = s / L;
   const V = put(drag(), s, cam, lx, lz, 62), gp = V.at.grip, d = B.draug("take", { ...dq, t, u: 1, hand: [gp.x + 34, gp.y + 6], aim: 172, handScale: 0.85, turn: 35, wave: sf.p, sway: sf.sway, lean: 0.25 + 0.3 * sf.lean, part: 1, open: 1, glow: 0.35, look: [gp.x, gp.y - 100] });
   const O = o < -0.45 ? { svg: "" } : put(mk("r11", () => N.rush({ a: ola(), t0: 5, t1: 6, bowl: false })), 1.2 + o, cam, lerp(-2.75, -1.85, out3((o + 0.45) / 0.75)), 5.9, 60);
