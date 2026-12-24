@@ -4,3 +4,9 @@
 - `farm("KEYF", t, { glow })`: glow 0..1 (default 1) = the lantern low at the left behind him. Keep it constant within a shot, or ease it.
 - `flock("DEAD", t)`: lying sheep redrawn, same places, same call.
 - `room("FORE")`: the turned-down sheet is now part of the blanket's edge, same call. `house("SIT", t, { sun })`: the door ring stays iron at any sun, same call.
+
+## MAMA (X3)
+- `who("mama", "over", t, "OVER", { reach })`: default `wing` is now [150, 1300]; leave it out. Reach is smooth 0..1 (elbow leads outward first); give it 20 frames or more.
+- `who("mama", "forehead", t, "FORE", { u, brow })`: the elbow stays near [580, 1050] from u 0 to 1, the shawl end is drawn in `hands`: always lay `mama.hands` over Mateo's arm, or her elbow is bare.
+- `foot(...)`: `skirt` now fills the picture from the top edge to behind the mattress by itself: `room("FOOT", t, { behind: f.skirt })`, no clip, no scale.
+- The shawl ends at mid upper arm with a curved double hem and the elbows lie closer in every move (RUN, BARS, CROSS, LOOKS too); no call changes.
