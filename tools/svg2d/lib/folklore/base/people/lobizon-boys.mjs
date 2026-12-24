@@ -51,7 +51,7 @@ export function wing(st, S, cam, P) {
 // ---------- NICO'S PONCHO, one whole cloth (key-barn-v2, cast-sheet): neck hole with a V, over both shoulders and elbows, the forearms come out at the two slits; the back half falls beside them as a wide triangle with the stripe along its edge, the front half hangs between the slits
 // o = { lap: { L, R (knees, px), floor (y px) } : he sits, the cloth lies over both knees and ends below them; back: "" } -> { svg, behind (the cloth he sits on, under the legs), x: { L, R } (where each forearm comes out) }
 export function mantle(st, cam, P, o = {}) {
-  const N = P.poncho, { J, Ru } = solved(st), k = cam.k, px = (p) => cam.px(p).slice(0, 2), t = st.t ?? 0, wi = st.wind ?? [0, 0], lag = st.lag ?? [0, 0], w = Math.max(3.5, 0.024 * k), c = N.c, lt = cam.lt ?? 1, sw = (wi[0] + lag[0] + 0.012 * Math.sin(t * 1.6)) * k, sv = (wi[1] + lag[1]) * k, n = px(J.neck), pe = px(J.pelvis), ch = px(J.chest), li = mixc(c.d, INK, 0.35), sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, L2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
+  const N = P.poncho, { J, Ru } = solved(st), k = cam.k, px = (p) => cam.px(p).slice(0, 2), t = st.t ?? 0, wi = st.wind ?? [0, 0], lag = st.lag ?? [0, 0], w = k > 300 ? Math.max(8, 0.0155 * k) : Math.max(3.5, 0.024 * k), c = N.c, lt = cam.lt ?? 1, sw = (wi[0] + lag[0] + 0.012 * Math.sin(t * 1.6)) * k, sv = (wi[1] + lag[1]) * k, n = px(J.neck), pe = px(J.pelvis), ch = px(J.chest), li = mixc(c.d, INK, 0.35), sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, L2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
   const fw = cam.dir(mv(Ru, [0, 0, 1])), away = cam.z(mv(Ru, [0, 0, 1])) < 0, tw = fw[0], hemY = (st.hemY ?? px(add(J.pelvis, mv(solved(st).Rl, [0, N.hem - P.prop.hip, 0])))[1]) + sv * 0.5, lap = o.lap;
   const Q = ["L", "R"].map((S) => ({ S, s: px(J["shoulder" + S]), e: px(J["elbow" + S]), w: px(J["wrist" + S]) })).sort((a, b) => a.s[0] - b.s[0]), bodyX = lerp(pe[0], (Q[0].s[0] + Q[1].s[0]) / 2, 0.35) + sw * 0.35;
   const sides = Q.map((q, i) => {
@@ -59,7 +59,7 @@ export function mantle(st, cam, P, o = {}) {
     const top = [q.s[0] + g * 0.15 * k, q.s[1] + 0.06 * k], el = [q.e[0] + g * lerp(0.17, 0.05, Math.max(raise, out * 0.6)) * k, q.e[1] - lerp(0.0, 0.14, Math.max(raise, out)) * k], ex = L2([el[0] + g * 0.07 * k, q.e[1] + 0.26 * k], [x[0] + g * 0.03 * k, x[1] - 0.12 * k], out), kn = lap?.[q.S];
     const cx = Math.max(g * (ex[0] + g * lerp(0.1, 0.05, out) * k), g * (bodyX + g * N.half * k)) * g + sw * 0.9, cy = Math.min(hemY - 0.07 * k, ex[1] + N.hang * k) + sv * 0.4, slitT = [x[0], x[1] + 0.03 * k];
     if (lap) { const kx = Math.max(g * (kn[0] + g * 0.25 * k), g * (q.e[0] + g * 0.06 * k)) * g; return { ...q, g, x, slitT, top: [sh, top, [el[0] - g * 0.06 * k, el[1]], L2([ex[0] - g * 0.12 * k, ex[1]], [kx, kn[1] - 0.2 * k], 0.55)], cr: [kx + sw * 0.2, kn[1] + 0.06 * k], kn, corner: [kn[0] + g * 0.2 * k, kn[1] + 0.27 * k] }; }
-    return { ...q, g, x, slitT, out, top: [sh, top, el, ex], mid: [lerp(ex[0], cx, 0.6) + g * 0.03 * k, lerp(ex[1], cy, 0.5)], cr: [cx, cy], corner: [bodyX + g * 0.34 * k + sw * 0.4, hemY] };
+    const wd = (p, v) => [Math.max(g * p[0], g * lerp(top[0], cx, v)) * g, p[1]]; el[0] = wd(el, 0.3)[0]; ex[0] = wd(ex, 0.52)[0]; return { ...q, g, x, slitT, out, top: [sh, top, el, ex], mid: [lerp(ex[0], cx, 0.6) + g * 0.03 * k, lerp(ex[1], cy, 0.5)], cr: [cx, cy], corner: [bodyX + g * 0.34 * k + sw * 0.4, hemY] };
   }), [A, B] = sides, nl = (g) => [n[0] + g * 0.17 * k + tw * 0.02 * k, n[1] - 0.12 * k], nb = [n[0] + tw * 0.03 * k, n[1] + (away ? -0.15 : -0.02) * k];
   let hem, all, id = LB.uid("m"), ins = "", behind = ""; const F = (a, b, bend, ww = 0.8, x = 0.5) => taperLine([a, [lerp(a[0], b[0], x) + bend * k, lerp(a[1], b[1], x)], b], w * ww, { a: 0.4, b: 0.6, col: li }), fill = (Z, col, op = 1) => `<path d="${path(Z)}" fill="${col}"${op < 1 ? ` opacity="${op}"` : ""}/>`;
   const nk = [[...nl(-1), 1], nb, [...nl(1), 1]], T = (q, x, y) => [q[0] + x * k, q[1] + y * k];
@@ -113,7 +113,7 @@ export function makeNico(o = {}) {
     foot: { w: 0.105, h: 0.125, ankle: 0.082, shaft: 0.085, up: 0.4, toes: true, col: () => ({ f: SK.f, d: SK.s }) },
     head: (st, a) => nicoHead({ ...headOpts(st, a), owner: o.id ?? "nico" }),
   });
-  P.poncho = { whole: true, slit: 0.36, out: 0.84, hang: 1.2, hem: 0.6, up: 0.15, half: 0.78, c, stripes: [[0.13, 0.235, M.stripeT]] }; return P;
+  P.poncho = { whole: true, slit: 0.26, out: 0.84, hang: 1.2, hem: 0.6, up: 0.15, half: 0.78, c, stripes: [[0.13, 0.235, M.stripeT]] }; return P;
 }
 
 // ---------- BRUNO
