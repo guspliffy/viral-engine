@@ -240,7 +240,7 @@ const K15 = (x) => { const q = w8(x); return { left: q.w("L16", 0), right: q.w("
 function s15a(t, x) {
   const s = x.s, k = K15(x), L = x.f1 - x.f0, sweep = tk(s, [[0, 0.1], [k.left + 0.1, -1], [k.right - 0.12, -0.9], [k.right + 0.2, 0.95], [k.nobody + 0.5, 0.8], [k.nobody + 1.3, -0.7], [L, 0.1]]);
   const [hx, hy, kk] = V.SEARCH.people.hunter, lampAt = [hx - 285 + 75 * sweep, 1135 + 105 * Math.max(0, sweep)], zoom = 1.12 + 0.05 * ease(s / L);
-  const m = man({ x: hx + 26 * sweep, y: hy, k: kk, pose: "allFours", step: 0.55 * s, t, hat: false, bow: -14, gun: "back", belt: true, headYaw: -24 + 58 * sweep, pitch: 8, look: [sweep, 0.5], expr: "search", talk: x.talk("L16", t), lantern: { lit: 1 }, hands: { L: { at: lampAt, z: 1.1, pose: "grip", aim: [-0.4, 0.4, 0.6], palm: "down", pole: [0.2, 1, -0.2] } }, light: { from: [200, 1200], col: LAMP, a: 0.42 } });
+  const m = man({ x: hx + 26 * sweep, y: hy, k: kk, pose: "allFours", step: 0.55 * s, t, hat: false, yaw: -52, bow: -16, gun: "back", belt: true, headYaw: -24 + 58 * sweep, pitch: 8, look: [sweep, 0.5], expr: "search", talk: x.talk("L16", t), lantern: { lit: 1 }, hands: { L: { at: lampAt, z: 1.1, pose: "grip", aim: [-0.4, 0.4, 0.6], palm: "down", pole: [0.2, 1, -0.2] } }, light: { from: [200, 1200], col: LAMP, a: 0.42 } });
   const R = F.forest("SEARCH", { t, lamp: { at: m.at.flame, r: 900, a: 1 }, lampY: 1500 });
   return push(zoom, [560, 1130], R.back + R.ground + shade(hx + 130, m.at.ground - 4, 330, 44, 0.5) + m.svg + halo(m.at.flame, 380, 0.5) + R.front + R.light);
 }
