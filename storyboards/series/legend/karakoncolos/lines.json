@@ -1,0 +1,208 @@
+{
+ "_about": "Say black (Karakoncolos, Turkey), folklore recipe A, 24 Dec 2026, v3 (after swipe review + two stranger checks). N the usual storyteller, G Gul (10), K the creature in its own voice, C the creature with Gul's copied voice (same cast as G, flat), O the creature with Grandma's voice, M her mother's voice: the real mother in the storm (L19, L21, L28), the creature with her voice at home (L23, L24; same cast, calm). VoxCPM2, voice base names. L30 is cut off on purpose by the cut to black.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "G": {
+   "cast": "girl"
+  },
+  "C": {
+   "cast": "girl"
+  },
+  "K": {
+   "cast": "deep-monster"
+  },
+  "O": {
+   "cast": "grandma"
+  },
+  "M": {
+   "cast": "mother"
+  }
+ },
+ "say": {
+  "L107": "In Turkey, they call it the Kara-kon-jolos. When it walks, everyone hides their combs from it. Her mother, too."
+ },
+ "lines": [
+  [
+   "L101",
+   "N",
+   "Say the word black, or it combs your hair.",
+   "low, close"
+  ],
+  [
+   "L102",
+   "K",
+   "Where are you coming from?",
+   "polite, slow, cold"
+  ],
+  [
+   "L103",
+   "G",
+   "From... the black well.",
+   "small, shaking"
+  ],
+  [
+   "L104",
+   "N",
+   "It asks three questions. One answer without black, and it combs you down to the bone.",
+   "low"
+  ],
+  [
+   "L105",
+   "K",
+   "Where are you going?",
+   "polite, closer"
+  ],
+  [
+   "L106",
+   "G",
+   "Through the black gate!",
+   "quick"
+  ],
+  [
+   "L107",
+   "N",
+   "In Turkey, they call it the Karakoncolos. When it walks, everyone hides their combs from it. Her mother, too.",
+   "telling"
+  ],
+  [
+   "L108",
+   "K",
+   "And what is your name?",
+   "almost kind"
+  ],
+  [
+   "L109",
+   "G",
+   "Gül.",
+   "without thinking"
+  ],
+  [
+   "L110",
+   "N",
+   "Gül means rose. No black.",
+   "low, short"
+  ],
+  [
+   "L111",
+   "G",
+   "Black Rose! My name is Black Rose!",
+   "screamed"
+  ],
+  [
+   "L112",
+   "N",
+   "Three answers. It had to let her go. This time.",
+   "breath out"
+  ],
+  [
+   "L113",
+   "C",
+   "My name is Black Rose.",
+   "her voice, flat, no fear in it"
+  ],
+  [
+   "L114",
+   "N",
+   "But now it had her voice.",
+   "low"
+  ],
+  [
+   "L115",
+   "N",
+   "It copies the people you love. If they call you in the storm, don't answer. Not even with black.",
+   "quick, under the run"
+  ],
+  [
+   "L116",
+   "O",
+   "Gül, sweetheart! You forgot your mittens!",
+   "warm old woman, a little out of breath"
+  ],
+  [
+   "L117",
+   "N",
+   "But Grandma doesn't wear bells.",
+   "low, dry"
+  ],
+  [
+   "L118",
+   "C",
+   "Mama! Mama, help me!",
+   "her voice, far ahead"
+  ],
+  [
+   "L119",
+   "M",
+   "Gül! Where are you?",
+   "calling, far"
+  ],
+  [
+   "L120",
+   "N",
+   "Her mother's voice. So she hid, and didn't make a sound.",
+   "low, close"
+  ],
+  [
+   "L121",
+   "M",
+   "Gül... answer me.",
+   "hoarse from the cold, slow, right beside us"
+  ],
+  [
+   "L122",
+   "G",
+   "Mama! I knew it! That wasn't you out there!",
+   "out of breath, laughing and crying"
+  ],
+  [
+   "L123",
+   "M",
+   "Sit down. Your hair is full of snow.",
+   "tender"
+  ],
+  [
+   "L124",
+   "M",
+   "Where have you been so long?",
+   "tender, slow"
+  ],
+  [
+   "L125",
+   "G",
+   "At Grandma's.",
+   "sleepy, happy"
+  ],
+  [
+   "L126",
+   "N",
+   "No black.",
+   "very low"
+  ],
+  [
+   "L127",
+   "N",
+   "And her mother had hidden the comb.",
+   "very low, slow"
+  ],
+  [
+   "L128",
+   "M",
+   "Gül! Where are you?",
+   "far outside, hoarse"
+  ],
+  [
+   "L129",
+   "N",
+   "With Gül's voice, it had called her real mother out into the storm.",
+   "low, last"
+  ],
+  [
+   "L130",
+   "G",
+   "Black!",
+   "screamed; only the first sound is used, the picture cuts to black on it"
+  ]
+ ]
+}
