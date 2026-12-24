@@ -9,7 +9,7 @@ let DEC = 1; export const prec = (d) => { const o = DEC; DEC = d; return o; };  
 export const rnd = (v) => Math.round(v * DEC) / DEC, r2 = (v) => Math.round(v * 100) / 100, jit = (s, a = 1) => (hash(s) * 2 - 1) * a, sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 // colours the mood gives, tuned to the painted key: moonlit snow is whiter, the wood of the dead church is brown under the green, not green
 export const nightly = () => clamp((YW.threat() - 0.1) / 0.6), snow = () => mix(M.snow, E.glint, 0.36 * nightly()), snowS = () => mix(M.snowS, M.snow, 0.12), snowL = () => mix(M.snowL, E.glint, 0.6 * nightly());
-export const wd = (c, a = 0.5) => mix(c, mix(mix(M.door, M.trunk, 0.3), c, 0.12), a * nightly()), wl = (c, a = 0.3) => mix(c, mix(M.doorS, M.ceilS, 0.4), a * nightly());
+export const wd = (c, a = 0.5) => mix(c, mix(mix(M.door, M.trunk, 0.3), c, 0.12), a * nightly()), wl = (c, a = 0.48) => mix(c, mix(M.doorS, M.ceilS, 0.4), a * nightly());
 export const ir = (k) => mix(M[k], M.wallS, 0.42 * nightly());
 // dry brush: hundreds of tiny strokes in one path (paint on every big surface). ang radians, len px
 export function brush([x0, y0, x1, y1], n, sd, c, a = 0.2, o = {}) { let d = ""; for (let i = 0; i < n; i++) { const l = (o.len ?? 16) * (0.3 + hash(sd + i * 7)), q = (o.ang ?? 0) + jit(sd + i * 3, o.spread ?? 0.25); d += `M${Math.round(lerp(x0, x1, hash(sd + i * 1.7)))} ${Math.round(lerp(y0, y1, hash(sd + i * 2.3)))}l${Math.round(Math.cos(q) * l)} ${Math.round(Math.sin(q) * l)}`; } return line(d, c, o.w ?? 2.4, a); }
@@ -47,7 +47,7 @@ export function boards(q, o = {}) {
   for (let i = 0; i < n; i++) { const a = cut[i], b = cut[i + 1], h = b - a, s = sd * 17 + i * 23; T[Math.floor(hash(s) * 4)] += P([at(a, 0), at(b, 0), at(b, 1), at(a, 1)]);
     if (i) { gaps += O([0, 0.25, 0.5, 0.75, 1].map((u, j) => at(a + (j % 4 ? jit(s + j, 0.035) * h : 0), u))); edge += seg(at(a + h * 0.08, 0.01), at(a + h * 0.08, 0.99)); }
     if (o.lap) sh += C([at(b, 0), at(b, 1), at(b - h * o.lap * 0.9, 1), at(b - h * o.lap * (0.8 + 0.5 * hash(s + 2)), 0.66), at(b - h * o.lap, 0.33), at(b - h * o.lap * 0.8, 0)], true, 0.3);
-    const J = []; if (o.joints) { let u = 0.1 + 0.5 * hash(s + 1); while (u < 0.97) { J.push(u); u += 0.35 + 0.5 * hash(s + u * 9); } }
+    const J = []; if (o.joints && hash(s + 5) < o.joints) { let u = 0.1 + 0.5 * hash(s + 1); while (u < 0.97) { J.push(u); u += 0.35 + 0.5 * hash(s + u * 9); } }
     for (const u of J) { gaps += seg(at(a, u), at(b, u)); if (o.nails !== 0) for (const e of [-0.016, 0.016]) for (const z of [0.25, 0.75]) { const p = at(a + h * z, u + e); nl += oval(p[0], p[1], w * 0.5); } }
     for (let j = 0; j < (o.gr ?? 5); j++) { const v = a + h * (0.12 + 0.76 * hash(s + j * 5)), u0 = hash(s + j * 7) * 0.9, L = (0.05 + 0.2 * hash(s + j * 9)) * (o.gl ?? 1), z = O([at(v, u0), at(v + jit(s + j, 0.06) * h, Math.min(1, u0 + L * 0.4)), at(v + jit(s + j * 3, 0.05) * h, Math.min(1, u0 + L))]); if (j % 4 === 3) hi += z; else gr += z; }
     if (hash(s + 21) < (o.knots ?? 0.35)) { const u = 0.08 + 0.84 * hash(s + 22), v = a + h * (0.35 + 0.3 * hash(s + 23)), p = at(v, u), e = at(v + h * 0.12, u), e2 = at(v, u + (o.kr ?? 0.01)), rx = clamp(Math.hypot(e2[0] - p[0], e[0] - p[0]), 2.5, 60), ry = clamp(Math.hypot(e[1] - p[1], e2[1] - p[1]), 2, 60); kn += oval(p[0], p[1], rx * 0.62, ry * 0.62); kl += oval(p[0], p[1], rx * 1.15, ry * 1.1); const y = (o.kr ?? 0.01) * 4;
