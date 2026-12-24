@@ -15,6 +15,8 @@ const cases = [
   [{ cuff: [60, 280], glove: [60, 300] }, "CUFF_GAP"],                                            // the glove starts 20 px past the cuff
   [{ cuff: [60, 280], glove: [60, 270] }, ""],                                                    // the glove overlaps the cuff
   [{ fore: 0.5, elbow: [50, 70], wrist: [55, 140] }, ""],                                         // pointing at the camera: no length judged
+  [{ elbow: [50, 80], real: [1.0, 1.05] }, ""],                                                    // a 3-D skeleton: the upper arm only looks short
+  [{ real: [1.0, 1.6] }, "ARM_RATIO"],                                                             // a 3-D skeleton with a wrong forearm
   [{ edge: true, elbow: null }, ""],                                                              // shoulder off frame
 ];
 let bad = 0;
