@@ -1,0 +1,541 @@
+{
+ "_about": "Count the brothers (Lobizon, Argentina), folklore recipe A, v2 24 Dec 2026, LOCKED 24 Dec 10:25 Berlin. N the usual storyteller, C Nico (8), T Mateo (13), B Bruno (20), M Mama.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "C": {
+   "cast": "boy"
+  },
+  "T": {
+   "cast": "teen-boy",
+   "style": "a thirteen year old boy, just woken up, weak and sleepy, natural clear full voice"
+  },
+  "B": {
+   "cast": "father",
+   "pitch": 1.5
+  },
+  "M": {
+   "cast": "mother"
+  },
+  "E": {
+   "cast": "teen-boy",
+   "style": "a friendly young man of twenty, deep warm natural clear full voice",
+   "pitch": -1.5
+  }
+ },
+ "say": {
+  "L108": "Sick again, Mah-tay-oh? Every Saturday.",
+  "L208": "Sick again, Mah-tay-oh? Every Saturday.",
+  "L308": "Sick again, Mah-tay-oh? Every Saturday.",
+  "L124": "One. Two. Three, four, five, six... seven. Mah-tay-oh.",
+  "L224": "One. Two. Three, four, five, six... seven. Mah-tay-oh.",
+  "L324": "One. Two. Three, four, five, six... seven. Mah-tay-oh."
+ },
+ "lines": [
+  [
+   "L101",
+   "N",
+   "Every Friday, they lock him in.",
+   "low, close, plain"
+  ],
+  [
+   "L201",
+   "N",
+   "Every Friday, they lock him in.",
+   "low, close, plain"
+  ],
+  [
+   "L301",
+   "N",
+   "Every Friday, they lock him in.",
+   "low, close, plain"
+  ],
+  [
+   "L102",
+   "C",
+   "Lock it twice.",
+   ""
+  ],
+  [
+   "L202",
+   "C",
+   "Lock it twice.",
+   ""
+  ],
+  [
+   "L302",
+   "C",
+   "Lock it twice.",
+   ""
+  ],
+  [
+   "L103",
+   "N",
+   "Because he's the seventh son. And the seventh son becomes the wolf.",
+   "serious, clear"
+  ],
+  [
+   "L203",
+   "N",
+   "Because he's the seventh son. And the seventh son becomes the wolf.",
+   "serious, clear"
+  ],
+  [
+   "L303",
+   "N",
+   "Because he's the seventh son. And the seventh son becomes the wolf.",
+   "serious, clear"
+  ],
+  [
+   "L104",
+   "N",
+   "In the morning, the lock is still shut.",
+   "quiet, puzzled"
+  ],
+  [
+   "L204",
+   "N",
+   "In the morning, the lock is still shut.",
+   "quiet, puzzled"
+  ],
+  [
+   "L304",
+   "N",
+   "In the morning, the lock is still shut.",
+   "quiet, puzzled"
+  ],
+  [
+   "L105",
+   "N",
+   "And the sheep are dead.",
+   "dark, plain"
+  ],
+  [
+   "L205",
+   "N",
+   "And the sheep are dead.",
+   "dark, plain"
+  ],
+  [
+   "L305",
+   "N",
+   "And the sheep are dead.",
+   "dark, plain"
+  ],
+  [
+   "L106",
+   "C",
+   "How did I get out?",
+   ""
+  ],
+  [
+   "L206",
+   "C",
+   "How did I get out?",
+   ""
+  ],
+  [
+   "L306",
+   "C",
+   "How did I get out?",
+   ""
+  ],
+  [
+   "L107",
+   "N",
+   "The wolf knows no one. And in the morning, it remembers nothing.",
+   "dark, slow"
+  ],
+  [
+   "L207",
+   "N",
+   "The wolf knows no one. And in the morning, it remembers nothing.",
+   "dark, slow"
+  ],
+  [
+   "L307",
+   "N",
+   "The wolf knows no one. And in the morning, it remembers nothing.",
+   "dark, slow"
+  ],
+  [
+   "L108",
+   "M",
+   "Sick again, Mateo? Every Saturday.",
+   ""
+  ],
+  [
+   "L208",
+   "M",
+   "Sick again, Mateo? Every Saturday.",
+   ""
+  ],
+  [
+   "L308",
+   "M",
+   "Sick again, Mateo? Every Saturday.",
+   ""
+  ],
+  [
+   "L109",
+   "T",
+   "I'm cold, Mama.",
+   ""
+  ],
+  [
+   "L209",
+   "T",
+   "I'm cold, Mama.",
+   ""
+  ],
+  [
+   "L309",
+   "T",
+   "I'm cold, Mama.",
+   ""
+  ],
+  [
+   "L110",
+   "C",
+   "Mama, who is that for?",
+   ""
+  ],
+  [
+   "L210",
+   "C",
+   "Mama, who is that for?",
+   ""
+  ],
+  [
+   "L310",
+   "C",
+   "Mama, who is that for?",
+   ""
+  ],
+  [
+   "L111",
+   "M",
+   "He came before all of you.",
+   ""
+  ],
+  [
+   "L211",
+   "M",
+   "He came before all of you.",
+   ""
+  ],
+  [
+   "L311",
+   "M",
+   "He came before all of you.",
+   ""
+  ],
+  [
+   "L112",
+   "N",
+   "Next Friday, the men went out to guard the sheep.",
+   "calm"
+  ],
+  [
+   "L212",
+   "N",
+   "Next Friday, the men went out to guard the sheep.",
+   "calm"
+  ],
+  [
+   "L312",
+   "N",
+   "Next Friday, the men went out to guard the sheep.",
+   "calm"
+  ],
+  [
+   "L113",
+   "B",
+   "I don't believe in wolves. I'm staying with you.",
+   ""
+  ],
+  [
+   "L213",
+   "B",
+   "I don't believe in wolves. I'm staying with you.",
+   ""
+  ],
+  [
+   "L313",
+   "B",
+   "I don't believe in wolves. I'm staying with you.",
+   ""
+  ],
+  [
+   "L413",
+   "E",
+   "I don't believe in wolves. I'm staying with you.",
+   ""
+  ],
+  [
+   "L513",
+   "E",
+   "I don't believe in wolves. I'm staying with you.",
+   ""
+  ],
+  [
+   "L114",
+   "C",
+   "If I change, you have to run.",
+   ""
+  ],
+  [
+   "L214",
+   "C",
+   "If I change, you have to run.",
+   ""
+  ],
+  [
+   "L314",
+   "C",
+   "If I change, you have to run.",
+   ""
+  ],
+  [
+   "L115",
+   "B",
+   "Then I'll run.",
+   ""
+  ],
+  [
+   "L215",
+   "B",
+   "Then I'll run.",
+   ""
+  ],
+  [
+   "L315",
+   "B",
+   "Then I'll run.",
+   ""
+  ],
+  [
+   "L415",
+   "E",
+   "Then I'll run.",
+   ""
+  ],
+  [
+   "L515",
+   "E",
+   "Then I'll run.",
+   ""
+  ],
+  [
+   "L116",
+   "N",
+   "Eleven. Half past. Midnight.",
+   "tense, three separate beats"
+  ],
+  [
+   "L216",
+   "N",
+   "Eleven. Half past. Midnight.",
+   "tense, three separate beats"
+  ],
+  [
+   "L316",
+   "N",
+   "Eleven. Half past. Midnight.",
+   "tense, three separate beats"
+  ],
+  [
+   "L117",
+   "B",
+   "You snore. That's all you do.",
+   ""
+  ],
+  [
+   "L217",
+   "B",
+   "You snore. That's all you do.",
+   ""
+  ],
+  [
+   "L317",
+   "B",
+   "You snore. That's all you do.",
+   ""
+  ],
+  [
+   "L417",
+   "E",
+   "You snore. That's all you do.",
+   ""
+  ],
+  [
+   "L517",
+   "E",
+   "You snore. That's all you do.",
+   ""
+  ],
+  [
+   "L118",
+   "C",
+   "I'm not the wolf?",
+   ""
+  ],
+  [
+   "L218",
+   "C",
+   "I'm not the wolf?",
+   ""
+  ],
+  [
+   "L318",
+   "C",
+   "I'm not the wolf?",
+   ""
+  ],
+  [
+   "L119",
+   "N",
+   "Then they heard it. It came from the house.",
+   "sudden, tense"
+  ],
+  [
+   "L219",
+   "N",
+   "Then they heard it. It came from the house.",
+   "sudden, tense"
+  ],
+  [
+   "L319",
+   "N",
+   "Then they heard it. It came from the house.",
+   "sudden, tense"
+  ],
+  [
+   "L120",
+   "N",
+   "That door only locks from the inside.",
+   "dark, heavy"
+  ],
+  [
+   "L220",
+   "N",
+   "That door only locks from the inside.",
+   "dark, heavy"
+  ],
+  [
+   "L320",
+   "N",
+   "That door only locks from the inside.",
+   "dark, heavy"
+  ],
+  [
+   "L121",
+   "M",
+   "Stay outside, my loves.",
+   ""
+  ],
+  [
+   "L221",
+   "M",
+   "Stay outside, my loves.",
+   ""
+  ],
+  [
+   "L321",
+   "M",
+   "Stay outside, my loves.",
+   ""
+  ],
+  [
+   "L122",
+   "C",
+   "Mama! But I'm the seventh!",
+   ""
+  ],
+  [
+   "L222",
+   "C",
+   "Mama! But I'm the seventh!",
+   ""
+  ],
+  [
+   "L322",
+   "C",
+   "Mama! But I'm the seventh!",
+   ""
+  ],
+  [
+   "L123",
+   "M",
+   "There were eight of you.",
+   ""
+  ],
+  [
+   "L223",
+   "M",
+   "There were eight of you.",
+   ""
+  ],
+  [
+   "L323",
+   "M",
+   "There were eight of you.",
+   ""
+  ],
+  [
+   "L124",
+   "C",
+   "One. Two. Three, four, five, six... seven. Mateo.",
+   ""
+  ],
+  [
+   "L224",
+   "C",
+   "One. Two. Three, four, five, six... seven. Mateo.",
+   ""
+  ],
+  [
+   "L324",
+   "C",
+   "One. Two. Three, four, five, six... seven. Mateo.",
+   ""
+  ],
+  [
+   "L125",
+   "N",
+   "That night, not one sheep died.",
+   "very calm, dark"
+  ],
+  [
+   "L225",
+   "N",
+   "That night, not one sheep died.",
+   "very calm, dark"
+  ],
+  [
+   "L325",
+   "N",
+   "That night, not one sheep died.",
+   "very calm, dark"
+  ],
+  [
+   "L126",
+   "T",
+   "Mama? Why is the door locked?",
+   ""
+  ],
+  [
+   "L226",
+   "T",
+   "Mama? Why is the door locked?",
+   ""
+  ],
+  [
+   "L326",
+   "T",
+   "Mama? Why is the door locked?",
+   ""
+  ]
+ ]
+}
