@@ -59,10 +59,13 @@ const F = {
   },
   wellnear(S) {
     const R = DY.day("WELLNEAR", { t: S.t, slip: S.slip, pull: S.pull }), Y = PP.person("young", { ...at("WELLNEAR", "young"), t: S.t, legs: false, ...S.he }), rp = R.at.rope;
-    const g = S.grab, home = [612, 1372], ry = 1120, hd = { L: { at: [lerp(home[0], rp[0], g), lerp(home[1], ry - 40, g)], pose: g > .3 ? "grip" : "rest", aim: mixV([-.75, .45, .4], [-.85, -.4, .3], clamp(g)), z: .7 }, ...(S.both ? { R: { at: mixV(S.from, [rp[0] + 6, ry + 50], g), pose: "grip", aim: [-.9, -.2, .3], z: .95 } } : {}) };
-    const P = PP.person("rosa", { ...at("WELLNEAR", "rosa"), t: S.t, legs: false, gesture: S.both ? 0 : S.gesture, ...S.she, hands: hd });
+    // both fists close round the rope, one above the other: the near arm above, the far arm below, elbows down and apart, never crossed. The rope runs through them.
+    const g = clamp(S.grab, 0, 1.04), k = 330, SZ = .5 * k, rpx = (y) => lerp(rp[0], 560 + 14 * (S.pull ?? 0), clamp((y - 860) / 480)), yU = 1006 + S.drop, yL = 1172 + S.drop, hold = (y, from, a0, a1) => { const an = lerp(a0, a1, clamp(g)), c = Math.cos(an * Math.PI / 180), n = Math.sin(an * Math.PI / 180), gp = [lerp(from[0], rpx(y) + 4, g), lerp(from[1], y, g)], w = [gp[0] - c * .5 * SZ, gp[1] - n * .5 * SZ]; return { an, w, c, n }; }, U = hold(yU, S.from, 196, 194), L = hold(yL, [590, 1400], 215, 226), hl = .5 * k, arm = (h, z, pole, sw) => ({ at: [h.w[0] + h.c * .55 * hl, h.w[1] + h.n * .55 * hl], z, pose: "relax", aim: [h.c, h.n, .1], art: "", pole, swing: sw });
+    const hd = S.both ? { L: arm(L, .6, [.55, 1, .1], 10), R: arm(U, 1.0, [.45, 1, .1], 30) } : { L: { at: [612, 1372], pose: "rest", aim: [-.75, .45, .4], z: .7 } };
+    const P = PP.person("rosa", { ...at("WELLNEAR", "rosa"), t: S.t, legs: false, gesture: S.both ? 0 : S.gesture, ...S.she, y: 830 + .3 * S.drop, hands: hd });
+    const fists = S.both ? [["rosa.L", L], ["rosa.R", U]].map(([n, h]) => { const H = PP.bigHand(h.w, h.an, -1, SZ, { a: "flat", b: "shut", u: clamp(g * 1.15 - .15), skin: PP.skinOf("rosa"), lt: 1, lw: 6.8 }); PP.logBig(n, h.w, n === "rosa.L" ? P.at.elbowL : P.at.elbowR, H, SZ, "grip"); return H.svg; }).join("") : "";
     const peel = HR.peelGrin({ x: Y.at.mouth[0] + 4, y: Y.at.mouth[1] - 6, k: 1.02 * S.peelK, ang: S.he.roll ?? 0, bend: .35 });
-    return cam(S.z, [545, 900], R.back + Y.svg + peel.svg + P.back + P.front + R.front + P.hands + R.light, 0, S.jolt);
+    return cam(S.z, [545, 900], R.back + Y.svg + peel.svg + P.back + P.front + R.front + P.hands + fists + (R.light ?? ""), 0, S.jolt);
   },
   face10(S) {
     const R = DY.day("FACE10", { t: S.t }), P = PP.person("rosa", { ...at("FACE10", "rosa"), t: S.t, legs: false, burn: 1, ...S.she });
@@ -152,9 +155,9 @@ const ON = {
   },
   9(t, x) {
     const s = x.s, SL = 2.55, G = SL + .22, g = spring(s, SL + .04, .24, .06), sh = pulse(s, G, .35) * Math.sin((s - G) * 50);
-    return ["wellnear", { t, z: 1.02 + .05 * s / 3.5, slip: s < G ? clamp((s - SL) / .3) * .75 : lerp(.75, .55, sm(G, G + .25, s)), pull: s > G ? .8 * Math.exp(-(s - G) * 5) * Math.cos((s - G) * 22) : 0, jolt: sh * 7, grab: clamp(g, 0, 1.02), both: g > 0, from: [720, 941], gesture: 1, peelK: Math.max(.05, spring(s, -.1, .25, .15)),
+    return ["wellnear", { t, z: 1.02 + .05 * s / 3.5, slip: s < G ? clamp((s - SL) / .3) * .75 : lerp(.75, .55, sm(G, G + .25, s)), pull: s > G ? .8 * Math.exp(-(s - G) * 5) * Math.cos((s - G) * 22) : 0, jolt: sh * 7, grab: clamp(g, 0, 1.02), both: g > 0, from: [700, 960], drop: 64 * sm(G + .05, G + .15, s) - 34 * sm(G + .17, G + .5, s) + 5 * sm(G + .3, G + .5, s) * Math.sin((s - G) * 5), gesture: 1, peelK: Math.max(.05, spring(s, -.1, .25, .15)),
       he: { yaw: K(s, [[0, 100], [.42, 34]]), headYaw: K(s, [[0, 112], [.38, 24], [2.6, 22], [2.9, 40]]), expr: { name: "kind", open: 1.16, low: .1, bi: .05, bo: .056, iris: 1, cheek: 1 }, roll: K(s, [[.3, 0], [.6, -9], [1.1, 7], [1.6, -7], [2.2, 4], [2.7, 0]]), look: K(s, [[.4, [.6, 0]], [G, [.5, .1]], [G + .2, [.4, .7]]]), y: 860 - 10 * Math.abs(Math.sin(s * 5.2)) * (1 - sm(2.2, 2.6, s)) },
-      she: { yaw: K(s, [[G - .1, -30], [G + .3, -44]]), headYaw: K(s, [[.3, -30], [SL, -28], [G + .35, 48]]), expr: s < SL ? { from: "calm", to: "laugh", u: sm(.35, .7, s) } : { from: "laugh", to: "sees", u: sm(SL, SL + .14, s) }, laughing: sm(.35, .7, s) * (1 - sm(SL - .1, SL + .1, s)), look: K(s, [[SL, [-.6, 0]], [SL + .1, [-.8, .6]], [G + .3, [.5, .8]]]), pitch: K(s, [[SL, 0], [G, 10], [G + .4, 15]]), burn: 0 } }];
+      she: { yaw: K(s, [[G - .1, -30], [G + .3, -44]]), headYaw: K(s, [[.3, -30], [SL, -28], [G + .22, -26], [G + .62, 46]]), expr: s < SL ? { from: "calm", to: "laugh", u: sm(.35, .7, s) } : s < G + .16 ? { from: "laugh", to: "sees", u: sm(SL, SL + .14, s) } : { from: "sees", to: "fear", u: .7 * sm(G + .16, G + .3, s) }, laughing: sm(.35, .7, s) * (1 - sm(SL - .1, SL + .1, s)), look: K(s, [[SL, [-.6, 0]], [SL + .1, [-.8, .6]], [G + .02, [-.8, .5]], [G + .16, [-.85, -.05]], [G + .3, [-.8, .1]], [G + .6, [.5, .8]]]), pitch: K(s, [[SL, 0], [G, 10], [G + .4, 15]]), burn: 0 } }];
   },
   10(t, x) {
     const s = x.s, z = 1.16 + .05 * s / 3.3;
