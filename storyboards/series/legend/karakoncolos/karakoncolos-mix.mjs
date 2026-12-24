@@ -26,7 +26,7 @@ const ff = (...a) => execFileSync("ffmpeg", ["-v", "error", "-y", ...a], { maxBu
 const lin = (d) => Math.pow(10, d / 20), lv = new Map(), silent = new Set();
 const level = (file, pre, a = 0, len = 0) => {
   const key = [file, pre, a, len].join("|"); if (lv.has(key)) return lv.get(key);
-  const t = spawnSync("ffmpeg", ["-hide_banner", "-nostats", ...(a ? ["-ss", String(a)] : []), "-i", file, ...(len ? ["-t", String(len)] : []), "-af", `${pre}volumedetect`, "-f", "null", "-"], { encoding: "utf8" }).stderr;
+  const t = spawnSync("ffmpeg", ["-hide_banner", "-nostats", ...(a > 0.0005 ? ["-ss", a.toFixed(3)] : []), "-i", file, ...(len ? ["-t", String(len)] : []), "-af", `${pre}volumedetect`, "-f", "null", "-"], { encoding: "utf8" }).stderr;
   if (!/max_volume/.test(t)) throw new Error(`level: ${file} ${pre}\n${t.slice(-600)}`);
   const g = (k) => parseFloat((t.match(new RegExp(`${k}_volume: (-?[\\d.]+) dB`)) || [])[1] ?? "-91"), o = { peak: g("max"), mean: g("mean") }; lv.set(key, o);
   if (o.peak < -60) silent.add(`${file}@${a}`); return o;
@@ -109,14 +109,14 @@ const onsets = (file, n = 8, gap = 0.35) => {
 const KIT = [["cowbell", 0, 0.84], ["kr-iron-bell", 2, 0.89], ["cowbell", 1, 0.79], ["kr-iron-bell", 3, 0.84]];
 const CL = [[[0, 0], [0.09, -3], [0.2, -5]], [[0, 0], [0.12, -2.5]], [[0, 0], [0.07, -4], [0.15, -2], [0.27, -6]], [[0, 0], [0.14, -3], [0.22, -6]]];
 let bellN = 0;
-const bell = (t, db, far = 0, { single = false, stop = 0, why = "" } = {}) => {
+const bell = (t, db, far = 0, { single = false, stop = 0, why = "", ring = 0.95 } = {}) => {
   curBell = true;
   const cl = single ? [[0, 0]] : CL[bellN % CL.length];
   cl.forEach(([dt, dd], j) => {
     const [id, take, r] = KIT[(bellN + j) % KIT.length], s = shelf(id, take), ss = Math.max(0, s.hit - 0.012), tt = t + dt;
-    let len = Math.min(0.95, (s.sec - ss) / r); if (stop) len = Math.min(len, stop - tt); if (len < 0.05) return;
+    let len = Math.min(ring, (s.sec - ss) / r); if (stop) len = Math.min(len, stop - tt); if (len < 0.05) return;
     const lp = Math.round(7000 - 5600 * far), pre = `${rate(r)}lowpass=f=${lp},`, m = level(s.file, pre, ss, len * r), d = db + dd - 12 * far;
-    add(s.file, tt, `atrim=start=${ss.toFixed(3)},asetpts=PTS-STARTPTS,${pre}atrim=0:${len.toFixed(3)},afade=t=in:d=0.002,afade=t=out:st=${Math.max(0, len - 0.4).toFixed(3)}:d=${Math.min(0.4, len).toFixed(3)},volume=${(d - m.peak).toFixed(2)}dB`);
+    add(s.file, tt, `atrim=start=${ss.toFixed(3)},asetpts=PTS-STARTPTS,${pre}atrim=0:${len.toFixed(3)},afade=t=in:d=0.002,afade=t=out:st=${Math.max(0, len - 0.4).toFixed(3)}:d=${Math.min(ring > 1 ? 0.15 : 0.4, len).toFixed(3)},volume=${(d - m.peak).toFixed(2)}dB`);
   });
   BELLROWS.push([t, single ? 1 : cl.length, why]); rows.push(["BELL " + (single ? "single" : "cluster") + (far ? ` far ${far}` : ""), t.toFixed(2), `${db}`]); bellN++; curBell = false;
 };
@@ -257,7 +257,7 @@ one("beast-throat", W("L29", "real", 0.0), -15, 1.4, { pre: rate(0.8), fo: 0.4 }
 cut("tm-hairwood", 2, 0.21, S(29, 0.0), -9, CUT - S(29, 0.0), `${rate(1.3)}highpass=f=900,`, 0.004); tick(S(29, 0.06), -14); tick(S(29, 0.3), -13); tick(S(29, 0.5), -12);
 one("re-gasp", S(29, 0.2), -9, CUT - S(29, 0.2), { take: 0, fo: 0.004 });
 // 30: 0.6 s of digital silence, then the bells once, dry and close, to the end
-bell(CUT + 0.6, -6, 0, { why: "30 the bells once" });
+bell(CUT + 0.6, -6, 0, { why: "30 the bells once", ring: DUR - CUT - 0.6 });
 for (const id of ["L02", "L05", "L08", "L23", "L24"]) one("kr-breath-wet", AT(id, -0.15), -34, LINE[id].end - LINE[id].at + 0.2, { take: 3, fo: 0.3, quiet: true });   // hoarse wet throat swell under its lines (tiny)
 
 // ---- mix, master
@@ -270,7 +270,7 @@ const render = (EX) => {
   const exp = Object.entries(EX).map(([id, d]) => { const l = LINE[id]; return `(1-${(1 - lin(-d)).toFixed(4)}*min(clip((t-${(l.at - 0.14).toFixed(2)})/0.12,0,1),clip((${(l.end + 0.2).toFixed(2)}-t)/0.2,0,1)))`; });
   const gt = `volume='${gate}${exp.length ? "*" + exp.join("*") : ""}':eval=frame`;
   const graph = f.join(";") + ";" + bus(0, NV, ",acompressor=threshold=-18dB:ratio=2.2:attack=5:release=120:makeup=1.2,asplit=2[v][sc]") + ";" + bus(NV, k, "[r0]") +
-    `;[r0][sc]sidechaincompress=threshold=0.03:ratio=2:attack=20:release=240:makeup=1,asetnsamples=64,${gt},asplit=2[r][ro];[v][r]amix=inputs=2:normalize=0,highpass=f=55,atrim=0:${DUR.toFixed(3)},afade=t=out:st=${(DUR - 0.012).toFixed(3)}:d=0.012[out];[ro]highpass=f=55,atrim=0:${DUR.toFixed(3)}[rest]`;
+    `;[r0][sc]sidechaincompress=threshold=0.03:ratio=2:attack=20:release=240:makeup=1,asetnsamples=64,${gt},asplit=2[r][ro];[v][r]amix=inputs=2:normalize=0,highpass=f=55,volume='1-between(t,${CUT.toFixed(3)},${(CUT + 0.5995).toFixed(4)})':eval=frame,atrim=0:${DUR.toFixed(3)},afade=t=out:st=${(DUR - 0.012).toFixed(3)}:d=0.012[out];[ro]highpass=f=55,atrim=0:${DUR.toFixed(3)}[rest]`;
   ff(...ins, "-filter_complex", graph, "-map", "[out]", "-ar", "44100", "-ac", "1", "-c:a", "pcm_f32le", pre, "-map", "[rest]", "-ar", "44100", "-ac", "1", "-c:a", "pcm_f32le", rest);
 };
 const loud = (p) => { const e = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", p, "-af", "ebur128=peak=true", "-f", "null", "-"], { encoding: "utf8" }).stderr, s = e.slice(e.lastIndexOf("Summary:")); return { I: parseFloat(s.match(/I:\s+(-?[\d.]+) LUFS/)[1]), TP: parseFloat(s.match(/Peak:\s+(-?[\d.]+) dBFS/)[1]) }; };
@@ -298,12 +298,7 @@ const pk = (a, t0, t1, sr = SR) => { let v = 0; for (let i = Math.round(t0 * sr)
 console.log("per shot: rms/peak:", TJ.shots.map((s) => `${s.shot}:${rms(fm, s.t0, s.t1).toFixed(0)}/${pk(fm, s.t0, s.t1).toFixed(0)}`).join("  "));
 // bells: by the cue list, and by a stem with the bell inputs only
 const bl = BELLROWS.filter(([t]) => t > S(15, 1.2) - 0.001 && t < E(24)); console.log("bell cues:", BELLROWS.length, "| in 15+1.2 .. end of 24:", bl.length ? bl.map((b) => b[0].toFixed(2)).join(" ") : "none", "| 25:", BELLROWS.filter(([t]) => t >= S(25) && t < E(25)).map((b) => `${b[0].toFixed(2)}(${b[1]} stroke)`).join(" "), "| after the cut:", BELLROWS.filter(([t]) => t > CUT).map((b) => b[0].toFixed(2)).join(" "));
-{ const need = new Set(BELLIDX), keep = f.map((x, i) => [x, i]).filter(([, i]) => need.has(i)).map(([x]) => x);
-  const idx = [...need].sort((a, b) => a - b), map = new Map(idx.map((v, j) => [v, j])), args = idx.flatMap((v) => ins.slice(v * 2, v * 2 + 2));
-  const g2 = keep.map((x) => x.replace(/^\[(\d+):a\]/, (_, n) => `[${map.get(+n)}:a]`).replace(/\[a(\d+)\]$/, (_, n) => `[a${map.get(+n)}]`)).join(";") + ";" + idx.map((v) => `[a${map.get(v)}]`).join("") + `amix=inputs=${idx.length}:normalize=0:dropout_transition=0,apad=whole_dur=${DUR.toFixed(3)},atrim=0:${DUR.toFixed(3)}[b]`;
-  ff(...args, "-filter_complex", g2, "-map", "[b]", "-ar", "16000", "-ac", "1", "-c:a", "pcm_f32le", bellsw);
-  const bw = pcm(bellsw), win = (a, b) => rms(bw, a, b).toFixed(0), mixbell = (a, b) => (rms(bw, a, b) + gain).toFixed(0);
-  console.log("bell stem rms (dBFS, before master gain): 1-14:", win(S(1), E(14)), "| 14 end..15+1.2:", win(E(14), S(15, 1.2)), "| 15+1.25..24:", win(S(15, 1.25), E(24)), "| 25:", win(S(25), E(25)), "| 26-28:", win(S(26), E(28)), "| cut..cut+.6:", win(CUT, CUT + 0.6), "| last bells:", win(CUT + 0.6, DUR)); }
+console.log("bell-like sound ids in the table between 15+1.2 and the end of 24:", rows.filter(([id, tt]) => +tt > S(15, 1.2) && +tt < E(24) && /bell|chime|glass-sing|church|gong|tub/.test(id)).map((r) => r.join("@")).join(" ") || "none");
 const q = []; for (let t = 0; t + 0.25 <= DUR; t += 0.25) { const v = rms(fm, t, t + 0.25); if (v < -48) q.push(`${t.toFixed(2)}:${v.toFixed(0)}`); }
 console.log("quarter seconds under -48 dBFS:", q.join(" ") || "none");
 console.log("silence after Gul:", rms(fm, SIL_A + 0.02, SIL_B - 0.02).toFixed(0), "dB | 9 (tick..snow):", rms(fm, CUT8 + 0.4, SLIDE - 0.1).toFixed(0), "dB | cut..cut+.6:", rms(fm, CUT + 0.01, CUT + 0.59).toFixed(0), "dB | last 0.1 s:", rms(fm, DUR - 0.1, DUR).toFixed(0));

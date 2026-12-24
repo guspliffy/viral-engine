@@ -260,7 +260,7 @@ s.end()
 OUT = OUT[:int(END * SR)]
 peak = np.abs(OUT).max(); SCALE = min(1.0, .89 / peak); OUT *= SCALE
 tmp = "/tmp/karakoncolos-score.wav"; wavfile.write(tmp, SR, OUT.astype(np.float32))
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-c:a", "libvorbis", "-q:a", "5", HERE + "/score.ogg"], check=True)
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", tmp, "-c:a", "libvorbis", "-q:a", "3", HERE + "/score.ogg"], check=True)
 json.dump({"scale": round(float(SCALE), 4), "lullaby": {"beat": round(LULL_BEAT, 4), "wrongNote": LULL_WRONG, "stop": round(stopL, 3)},
            "segments": [[n, round(a, 3), round(b, 3), db] for n, a, b, db in ROWS]}, open(HERE + "/score.json", "w"))
 for r in ROWS: print(f"{r[0]:30s} {r[1]:7.2f}-{r[2]:7.2f}  {r[3]} dB")
