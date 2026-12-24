@@ -1,7 +1,7 @@
 // The driver's hand. Usage: bv-driver.mjs header. Four very long, thin, smooth fingers + thumb, one soft bend too many, blunt bluish tips; no nails, no knuckles.
 import * as BV from "../../legend-bv-look.mjs";
 import { logHand, logArm } from "../../limbs.mjs";
-import { sp, fill, inkP, brush, tube, list, f1 } from "./bv-driver-kit.mjs";
+import { sp, fill, inkP, brush, tube, list, between, f1 } from "./bv-driver-kit.mjs";
 const { mix, clamp, lerp, hash } = BV, RAD = Math.PI / 180;
 // ---- the skeleton: everything in hand lengths (wrist -> middle fingertip = 1); +x = where the fingers point, +y = the thumb's side.
 // (REACH: the palm is short, the fingers get the rest.)   a finger: [base x, base y, base angle, length, three bends (deg)]   order: index, middle, ring, little, thumb.   cs = which way it rolls in
@@ -31,7 +31,7 @@ function aim(c, to) { const [bx, by] = c[0], e = c[c.length - 1], a = Math.atan2
 const tone = (dark) => { const M = BV.M, D = (c) => dark > 0 ? mix(c, M.hole, dark) : c; return { b: D(M.wax), l: D(M.waxL), d: D(M.waxD), dd: D(M.waxDD), tip: D(mix(M.wax, M.waxB, 0.6)), tipD: D(mix(M.waxD, M.waxB, 0.42)), rim: D(BV.E.ice) }; };
 // ---- one finger, one piece: thick root, long, thinner and thinner, blunt. The ink is a slightly fatter shape under it that starts as nothing at the root, the shadow grows out of the hand's tone: no line where it begins.
 // open: it grows out of a hand; full = the edge (-1 | 1) that carries the hand's outer line on; night = 0..1 how far (part of its length) the root is still in the black
-export function finger(c, h, { light = [-0.6, -0.8], ink = 4, dark = 0, seed = 1, open = true, tip = true, lod = 0, full = 0, night = 0, nightW = 2.4, hump = false } = {}) {
+export function finger(c, h, { light = [-0.6, -0.8], ink = 4, dark = 0, seed = 1, open = true, tip = true, lod = 0, full = 0, night = 0, nightW = 2.4, hump = false, plain = false } = {}) {
   const T = tube(c, h, light), N = T.N, C = tone(dark), e = c[N - 1], p = c[N - 2], dl = Math.hypot(e[0] - p[0], e[1] - p[1]) || 1, ux = (e[0] - p[0]) / dl, uy = (e[1] - p[1]) / dl, he = h[N - 1];
   const capOf = (g) => (tip ? [-66, -34, 0, 34, 66] : [-50, 50]).map((d) => { const a = d * RAD, v = Math.sin(a), q = T.at(N - 1, v * (1 + g / he)); return [q[0] + ux * (he * (tip ? 1.12 : 0.4) + g) * Math.cos(a), q[1] + uy * (he * (tip ? 1.12 : 0.4) + g) * Math.cos(a)]; }), capP = capOf(0), nc = capP.length >> 1;
   const rp = (i, a = 0, b = 0.3) => open ? sm(a, b, i / (N - 1)) : 1, rc = (g) => hump ? [66, 30, -30, -66].map((q) => { const a = q * RAD, z = T.at(0, Math.sin(a) * (1 + g / h[0])), z1 = T.at(1, Math.sin(a)), z0 = T.at(0, Math.sin(a)), l = Math.hypot(z1[0] - z0[0], z1[1] - z0[1]) || 1, f = (h[0] * 0.8 + g) * Math.cos(a) / l; return [z[0] - (z1[0] - z0[0]) * f, z[1] - (z1[1] - z0[1]) * f]; }) : [], O = [...T.edge(-1), ...capP, ...T.edge(1).reverse(), ...rc(0)], d = sp(O, true, 0.95);
@@ -46,7 +46,7 @@ export function finger(c, h, { light = [-0.6, -0.8], ink = 4, dark = 0, seed = 1
   // light runs down the lit side in two long strokes and breaks at the bends
   const lv = (i) => -0.42 * clamp(T.q[i] * 1.6, -1, 1); for (const [a, b, w] of [[0.02, 0.4, 0.5], [0.46, 0.7, 0.46], [0.76, 0.97, 0.4]]) { const i0 = Math.round(a * (N - 1)), i1 = Math.max(i0 + 2, Math.round(b * (N - 1))); if (i1 < N) s += brush(T.edge(lv, i0, i1), 0.5, 0.5, C.l, 1, h[i0] * w); }
   // loose skin at the two bends: a hair line, no joint
-  for (const q of [0.37, 0.67]) { const i = Math.round(q * (N - 1)); if (N > 8 && ink > 3) s += brush([T.at(i, -0.55), T.at(i, 0), T.at(i, 0.6)], 0.4, 0.4, C.d, 0.8, ink * 0.55); }
+  if (!plain) for (const q of [0.37, 0.67]) { const i = Math.round(q * (N - 1)); if (N > 8 && ink > 3) s += brush([T.at(i, -0.55), T.at(i, 0), T.at(i, 0.6)], 0.4, 0.4, C.d, 0.8, ink * 0.55); }
   const r = (i) => (T.q[i] > 0 ? -1 : 1) * 0.9; const rm = T.edge(r, 1); if (T.q.slice(1).every((q) => q > 0.05) || T.q.slice(1).every((q) => q < -0.05)) s += brush(rm, 0.3, 1.2, C.rim, 0.85, h[0] * 0.15);
   // it comes up from behind an edge: the bend itself lies in the hand's shadow
   if (hump) s += fill([...rc(0), T.at(0, -1), T.at(1, -0.9), T.at(1, 0), T.at(2, 0.9), T.at(1, 1), T.at(0, 1)], C.d, 1, 0.8) + fill([...rc(0), T.at(0, -0.9), T.at(0, 0), T.at(1, 0.9), T.at(0, 1)], C.dd, 1, 0.8);
@@ -54,20 +54,20 @@ export function finger(c, h, { light = [-0.6, -0.8], ink = 4, dark = 0, seed = 1
   return s;
 }
 // the back of the hand; K = the four knuckle points (screen), w = wrist, wh = half width of the wrist, tb = thumb root
-function palm(w, ax, ay, K, L, { side, wh, light, ink, dark, seed = 3, lod, hb = HB, br = 1, join = false }) {
-  const C = tone(dark), P = (x, y) => [w[0] + (ax[0] * x + ay[0] * y * br * side) * L, w[1] + (ax[1] * x + ay[1] * y * br * side) * L], e = hb * 0.9 * L;
+function palm(w, ax, ay, K, L, { side, wh, light, ink, dark, seed = 3, lod, hb = HB, br = 1, join = false, plain = false }) {
+  const C = tone(dark), P = (x, y) => [w[0] + (ax[0] * x + ay[0] * y * br * side) * L, w[1] + (ax[1] * x + ay[1] * y * br * side) * L], e = hb * (plain ? 0.8 : 0.9) * L;
   const I = K[0], Q = K[3], out = (p, sg) => [p[0] + ay[0] * side * sg * e, p[1] + ay[1] * side * sg * e];
   const top = [P(-0.05, wh), P(0.06, wh * 1.04), P(0.16, 0.086), out(I, 1.13)], bot = [out(Q, -1.13), P(0.16, -0.088), P(0.07, -wh * 1.02), P(-0.05, -wh)];
-  const O = [P(-0.085, wh * 0.55), ...top, K[1], K[2], ...bot, P(-0.085, -wh * 0.55)], d = sp(O, true, 0.8), id = BV.uid("p"), lt = (ay[0] * side * light[0] + ay[1] * side * light[1]) > 0 ? 1 : -1;   // which side is lit
+  const O = [P(-0.085, wh * 0.55), ...top, K[1], K[2], ...bot, P(-0.085, -wh * 0.55)], sm0 = join && plain, tI = join ? [P(0.0, wh), ...top.slice(1)] : top, bI = join ? [...bot.slice(0, -1), P(0.0, -wh)] : bot, d = sm0 ? sp(tI, false, 0.8) + "L" + [K[1], K[2]].map((q) => q.map(f1).join(" ")).join("L") + "L" + sp(bI, false, 0.8).slice(1) + "Z" : sp(O, true, 0.8), id = BV.uid("p"), lt = (ay[0] * side * light[0] + ay[1] * side * light[1]) > 0 ? 1 : -1;   // which side is lit
   // join: the palm melts into the forearm that lies under it (no seam across the wrist)
-  const g0 = P(-0.085, 0), g1 = P(0.0, 0), mk = join ? BV.uid("j") : null, Y = (x, v) => P(x, v * lt); let s = (join ? `<linearGradient id="${mk}g" gradientUnits="userSpaceOnUse" x1="${f1(g0[0])}" y1="${f1(g0[1])}" x2="${f1(g1[0])}" y2="${f1(g1[1])}"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${mk}" maskUnits="userSpaceOnUse" x="${f1(w[0] - L * 1.2)}" y="${f1(w[1] - L * 1.2)}" width="${f1(L * 2.4)}" height="${f1(L * 2.4)}"><rect x="${f1(w[0] - L * 1.2)}" y="${f1(w[1] - L * 1.2)}" width="${f1(L * 2.4)}" height="${f1(L * 2.4)}" fill="url(#${mk}g)"/></mask><g mask="url(#${mk})">` : "<g>") + `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${C.b}"/><g clip-path="url(#${id})">`;
-  s += fill([Y(-0.1, -0.008), Y(0.06, -0.018), Y(0.16, -0.05), Y(0.25, -0.088), Y(0.33, -0.12), Y(0.33, -0.3), Y(-0.1, -0.3)], C.d) + fill([Y(-0.1, -0.03), Y(0.06, -0.044), Y(0.16, -0.076), Y(0.24, -0.108), Y(0.24, -0.3), Y(-0.1, -0.3)], C.dd, 0.8);
+  const g0 = P(sm0 ? 0.002 : -0.085, 0), g1 = P(sm0 ? 0.012 : 0.0, 0), mk = join ? BV.uid("j") : null, Y = (x, v) => P(x, v * lt); let s = (mk ? `<linearGradient id="${mk}g" gradientUnits="userSpaceOnUse" x1="${f1(g0[0])}" y1="${f1(g0[1])}" x2="${f1(g1[0])}" y2="${f1(g1[1])}"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${mk}" maskUnits="userSpaceOnUse" x="${f1(w[0] - L * 1.2)}" y="${f1(w[1] - L * 1.2)}" width="${f1(L * 2.4)}" height="${f1(L * 2.4)}"><rect x="${f1(w[0] - L * 1.2)}" y="${f1(w[1] - L * 1.2)}" width="${f1(L * 2.4)}" height="${f1(L * 2.4)}" fill="url(#${mk}g)"/></mask><g mask="url(#${mk})">` : "<g>") + `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${C.b}"/><g clip-path="url(#${id})">`;
+  const pre = (v) => sm0 ? [Y(-0.4, -0.3), Y(-0.3, v), Y(-0.2, v)] : [];   // sm0: the shades go on straight from the arm's (at the seam 0.26 and 0.7 of its half width)
+  s += fill([...pre(-0.012), Y(-0.1, sm0 ? -0.012 : -0.008), Y(0.06, -0.018), Y(0.16, -0.05), Y(0.25, -0.088), Y(0.33, -0.12), Y(0.33, -0.3), Y(-0.1, -0.3)], C.d) + fill([...pre(-0.036), Y(-0.1, sm0 ? -0.036 : -0.03), Y(0.06, -0.044), Y(0.16, -0.076), Y(0.24, -0.108), Y(0.24, -0.3), Y(-0.1, -0.3)], C.dd, 0.8);
   // three valleys run from the wrist into the gaps between the fingers, a sinew runs on into every finger
   if (!lod) { for (let i = 0; i < 3; i++) { const g = [(K[i][0] + K[i + 1][0]) / 2 + ax[0] * 0.03 * L, (K[i][1] + K[i + 1][1]) / 2 + ax[1] * 0.03 * L]; s += brush([P(0.05, (1 - i) * 0.02), P(0.15, (1 - i) * 0.036), g], 0.4, 0.02 * L, C.d, 1, 0.008 * L) + brush([P(0.17, (1 - i) * 0.042), g], 0.3, 0.011 * L, C.dd, 0.9); }
     for (const [i, k] of K.entries()) s += brush([P(0.04, (1.5 - i) * 0.018), P(0.15, (1.5 - i) * 0.038), [k[0] + ax[0] * 0.02 * L, k[1] + ax[1] * 0.02 * L]], 0.4, 0.013 * L, C.l, 1, 0.006 * L); }
   s += `</g></g>`;
-  const tI = join ? [P(0.0, wh), ...top.slice(1)] : top, bI = join ? [...bot.slice(0, -1), P(0.0, -wh)] : bot;
-  return { svg: s + inkP(sp(tI, false, 0.8), ink, seed, BV.INK, 0.8) + inkP(sp(bI, false, 0.8), ink, seed + 1, BV.INK, 0.8), P, d };
+  return { edge: [[P(0.0, wh), P(0.05, wh * 1.03)], [P(0.0, -wh), P(0.05, -wh * 1.02)]], svg: s + inkP(sp(tI, false, 0.8), ink, seed, BV.INK, 0.8) + inkP(sp(bI, false, 0.8), ink, seed + 1, BV.INK, 0.8), P, d };
 }
 // a bare forearm that sinks into the black
 function stub(from, w, L, wh, { light, ink, dark = 0.9, near = 0 }) {
@@ -92,14 +92,15 @@ const root = (f, h, q, m) => [[[lerp(f[0][0], q[0], m), lerp(f[0][1], q[1], m)],
 export function hand(o = {}) {
   const { pose = "hang", L = 250, ang = 90, side = 1, light = [-0.6, -0.8], lod = 0, from = null, dark = 0.9, owner = "driver", broad = 1, grow = 1 } = o, fat = 1 + (broad - 1) * 0.45, ink = o.ink ?? Math.max(lod ? 2 : 3.2, L * 0.0165);
   if (pose === "over") return over({ ...o, light, ink, owner }); if (pose === "ring") return ring({ ...o, light, owner }); if (pose === "edge") return edge({ ...o, light, owner }); if (pose === "lay") return lay({ ...o, light, owner });
-  const gr = (v, i) => v * L * fat * lerp(1, grow, i / NP), G = build(o), H = halfs(NP).map(gr), HT2 = halfs(NP, 0.042, 0.026).map(gr), wh = 0.054, opt = { light, ink, lod };
-  log(owner, G.w, G.F[1][NP], L, pose);
-  const Pm = palm(G.w, G.ax, G.ay, G.K, L, { side, wh, light, ink, dark: 0, lod, br: broad, hb: HB * fat, join: o.join });
-  const sil = [Pm.d, ...G.F.map((f, i) => { const T = tube(f, i === 4 ? HT2 : H); return sp([...T.edge(-1), ...T.edge(1).reverse()], true, 0.9); })];
-  let front = Pm.svg; for (const i of [3, 2, 1, 0]) front += finger(...root(G.F[i], H, G.w, 0.4), { ...opt, seed: i + 2, full: i === 0 ? side : i === 3 ? -side : 0 });
+  const gr = (v, i) => v * L * fat * lerp(1, grow, i / NP), G = build(o), H = halfs(NP).map(gr), HT2 = halfs(NP, 0.042, 0.026).map(gr), wh = 0.054, opt = { light, ink, lod, plain: o.plain };
+  const tips = G.F.map((f) => f[NP]), few = (l) => o.plain && L < 340 ? l.filter((_, i) => i % 2 === 0) : l; G.F = G.F.map(few);   // a small plain hand needs only half the points
+  const Hs = few(H), Ht = few(HT2); log(owner, G.w, tips[1], L, pose);
+  const Pm = palm(G.w, G.ax, G.ay, G.K, L, { side, wh, light, ink, dark: 0, lod, br: broad, hb: HB * fat, join: o.join, plain: o.plain });
+  const sil = [Pm.d, ...G.F.map((f, i) => { const T = tube(f, i === 4 ? Ht : Hs); return sp([...T.edge(-1), ...T.edge(1).reverse()], true, 0.9); })];
+  let front = Pm.svg; for (const i of [3, 2, 1, 0]) front += finger(...root(G.F[i], Hs, G.w, 0.4), { ...opt, seed: i + 2, full: i === 0 ? side : i === 3 ? -side : 0 });
   // the thumb grows out of the hand's side: its root is covered with the hand's own tone
-  front += finger(...root(G.F[4], HT2, G.w, 0.8), { ...opt, seed: 9, full: side });
-  return { back: from ? stub(from, G.w, L, wh, { light, ink, dark, side }) : "", front: `<g>${front}</g>`, at: { wrist: G.w, palm: G.K[1], tips: G.F.map((f) => f[NP]), pinch: G.pin, ang }, sil };
+  front += finger(...root(G.F[4], Ht, G.w, 0.8), { ...opt, seed: 9, full: side });
+  return { back: from ? stub(from, G.w, L, wh, { light, ink, dark, side }) : "", front: `<g>${front}</g>`, at: { wrist: G.w, palm: G.K[1], tips, pinch: G.pin, ang, wristEdge: Pm.edge }, sil };
 }
 // ---- over a glass edge: four fingers out of the black, nothing else
 function over({ x = 400, y = 777, w = 150, L = 300, curl = 0, tap = 0, ang = 90, side = -1, rise = null, light, ink, owner, lod = 0, black = true }) {
@@ -113,30 +114,35 @@ function over({ x = 400, y = 777, w = 150, L = 300, curl = 0, tap = 0, ang = 90,
   let f = ""; for (const i of sg > 0 ? [0, 1, 2, 3] : [3, 2, 1, 0]) { const k = F[i].findIndex(([, q]) => q >= y), q = F[i][Math.max(0, k)]; f += brush([[q[0] - e * 1.7, y + 6], [q[0] + e * 0.3, y + 12], [q[0] + e * 2, y + 6]], 1, 1, BV.INK, 0.45, 9 * L / 280) + finger(F[i], H, { light, ink, seed: i + 2, lod, night: black ? 0.24 : 0, open: black, hump: !black }); }
   return { back: b, front: f, at: { wrist: w0, palm: [x, y - R], tips: F.map((p) => p[n]), ang } };
 }
-// ---- round a wrist: every finger is a straight line that winds itself round a cylinder
-function ring({ x = 560, y = 1080, rot = 12, R = 95, L = null, close = 1, off = null, thumb = null, light, owner, from = undefined, dark = 0.75 }) {
-  L = L ?? R * 7.6; const cl = list(close, 4), th = thumb ?? cl.reduce((a, b) => a + b, 0) / 4, of = off || [-2.05, -1.42, 1.42, 2.02].map((v) => v * R * 1.18), c = Math.cos(rot * RAD), s = Math.sin(rot * RAD), Q = (u, v) => [x + c * u - s * v, y + s * u + c * v], ink = Math.max(3.4, L * 0.0088), n = 26, hb = 0.036 * L, R2 = R + hb * 0.72, f0 = 48 * RAD, len = [0.56, 0.62, 0.62, 0.55].map((v) => v * L), lead = 1.35 * R;
-  let bk = "", fr = ""; const tips = [], K = [];
-  of.forEach((u0, i) => { const total = len[i] + lead * 0.62, wrapL = total - lead, fw = f0 + clamp(cl[i]) * wrapL / R2, v0 = -R2 * Math.cos(f0), p = [], z = [], kx = [-0.74, -0.25, 0.25, 0.74][i] * R, dr = (i - 1.5) * 5; K.push(Q(kx, v0 - lead));
-    for (let j = 0; j <= n; j++) { const d = total * j / n; let u, v, zz; if (d < lead) { const q = d / lead; u = lerp(kx, u0, Math.sin(q * Math.PI / 2)); v = v0 - lead * (1 - q); zz = 0.7; } else { const a = f0 + (d - lead) / R2, m = Math.min(a, fw), rest = Math.max(0, d - lead - (m - f0) * R2); u = u0 + dr * (m - f0) * 1.4 + rest * 0.05 * (i - 1.5) + Math.sin(rest / R * 1.6 + i) * rest * 0.045; v = -R2 * Math.cos(m) + rest * Math.sin(m) * 0.96; zz = Math.sin(m) * R2 + rest * Math.cos(m) * 0.9; } p.push(Q(u, v)); z.push(zz); }
-    const H = halfs(n).map((q) => q * L * 0.98); let cut = z.findIndex((q, j) => j > 3 && q < -hb * 0.3); if (cut < 0) cut = n + 1; tips.push(p[n]);
-    if (cut <= n && n - cut >= 2) bk += finger(p.slice(cut - 2), H.slice(cut - 2), { light, ink, seed: i + 2, dark: 0.28, open: false });
-    const pf = p.slice(0, Math.min(n + 1, cut)), hf = H.slice(0, pf.length);
-    // the shadow it throws on the wrist, only where it lies on it
-    const on = p.filter((q, j) => j < pf.length && Math.abs((q[1] - y) * c - (q[0] - x) * s) < R * 0.92); if (on.length > 2) fr += brush(on.map(([a, b]) => [a + hb * 0.55, b + hb * 0.18]), hb * 1.7, hb * 1.7, BV.INK, 0.3);
-    fr += finger(...root(pf, hf, Q((i - 1.5) * 0.12 * R, -R2 - lead - 0.25 * L), 0.55), { light, ink, seed: i + 2, tip: cut > n, full: i === 0 ? 1 : i === 3 ? -1 : 0 }); });
-  // palm and thumb: the hand stands over the wrist, its thumb goes behind
-  const PH = 0.25 * L, wr = Q(-0.1 * R, -R2 - lead - PH), kn = K, ax = [-s * -1 * 0 + s * -1, c], ay = [-c, -s], wh = 0.056, C = tone(0);
-  const tb = chain(0, 0, 0, 1, [0, 0, 0], 0, 1), tp = tb.map((_, j) => { const q = j / NP, a = f0 + q * clamp(th) * 2.7; return Q(lerp(-0.42 * R, -0.3 * R, q), lerp(-R2 - lead * 1.25, th > 0.02 ? -R2 * Math.cos(Math.min(a, 2.9)) + (1 - th) * q * 0.2 * L : -R2, Math.min(1, q * 1.25))); });
-  bk += finger(tp, halfs(NP, 0.042, 0.027).map((v) => v * L), { light, ink, seed: 9, dark: 0.12 });
-  const e = hb * 1.08, top = -R2 - lead, wl = Q(-0.54 * R, top - PH), O = [wl, Q(-0.72 * R, top - 0.55 * PH), [kn[0][0] - c * e, kn[0][1] - s * e], kn[1], kn[2], [kn[3][0] + c * e, kn[3][1] + s * e], Q(0.78 * R, top - 0.55 * PH), Q(0.6 * R, top - PH)], d = sp(O, true, 0.8), id = BV.uid("p"), V = (u, v) => Q(u * R, top - v * PH);
-  let pm = stub(from || Q(-0.9 * R, top - 1.0 * L), V(0.03, 0.94), L, 0.075, { light, ink, dark });
-  pm += `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${C.b}"/><g clip-path="url(#${id})">` + fill([V(0.2, 1.2), V(0.34, 0.6), V(0.8, 0.12), V(1.1, -0.2), V(3, 0), V(2, 1.3)], C.d) + fill([V(0.42, 1.2), V(0.56, 0.6), V(0.95, 0.2), V(3, 0), V(2, 1.3)], C.dd, 0.75);
-  for (let i = 0; i < 3; i++) { const g = [(kn[i][0] + kn[i + 1][0]) / 2 + s * -0.02 * L, (kn[i][1] + kn[i + 1][1]) / 2 + c * 0.03 * L]; pm += brush([V(-0.2 + i * 0.2, 0.9), V(-0.36 + i * 0.36, 0.45), g], 0.5, 0.022 * L, C.d, 1, 0.006 * L) + brush([V(-0.4 + i * 0.4, 0.4), g], 0.4, 0.012 * L, C.dd, 0.9); }
-  kn.forEach((k, i) => { pm += brush([V(-0.3 + i * 0.18, 0.95), V(-0.52 + i * 0.34, 0.45), [k[0] - hb * 0.1, k[1]]], 0.6, 0.012 * L, C.l, i > 2 ? 0.4 : 1, 0.006 * L); });
-  pm += `</g>` + inkP(sp([wl, O[1], O[2]], false, 0.8), ink, 4) + inkP(sp([O[5], O[6], O[7]], false, 0.8), ink, 5);
-  log(owner, wr, tips[1], L, "ring", { holds: "her wrist" });
-  return { back: bk, front: pm + fr, at: { wrist: wr, palm: K[1], tips, ang: 90 + rot } };
+// ---- round a wrist: he stands over it; every finger arches over the far side and lies down on the near side, the thumb lies beside them and presses. u along her wrist, v across it, both in R.
+// [closed, open]: six points from inside the palm over the knuckle to the tip; index, middle, ring, little, thumb
+const RING = [
+  [[[-0.2, -3.6], [-0.78, -2.6], [-1.24, -2.02], [-1.56, -1.25], [-1.52, -0.35], [-1.38, 0.62]], [[-0.2, -3.6], [-0.78, -2.6], [-1.34, -1.9], [-1.86, -1.02], [-2.16, -0.02], [-2.2, 1.1]]],
+  [[[0.1, -3.7], [0.2, -2.8], [0.7, -2.12], [1.22, -1.36], [1.5, -0.42], [1.4, 0.74]], [[0.1, -3.7], [0.2, -2.8], [0.62, -2.0], [1.12, -1.1], [1.6, 0.0], [1.72, 1.36]]],
+  [[[0.34, -3.6], [0.7, -2.72], [1.28, -2.12], [1.88, -1.34], [2.12, -0.38], [2.0, 0.68]], [[0.34, -3.6], [0.7, -2.72], [1.32, -1.98], [1.96, -1.08], [2.4, 0.0], [2.56, 1.22]]],
+  [[[0.6, -3.5], [1.16, -2.62], [1.84, -1.94], [2.42, -1.18], [2.66, -0.34], [2.52, 0.44]], [[0.6, -3.5], [1.16, -2.62], [1.92, -1.84], [2.64, -1.0], [3.08, -0.05], [3.26, 0.9]]],
+  [[[0.0, -4.35], [-0.78, -3.42], [-1.62, -2.72], [-2.28, -1.72], [-2.42, -0.66], [-2.06, 0.16]], [[0.0, -4.35], [-0.78, -3.42], [-1.78, -2.7], [-2.62, -1.82], [-3.06, -0.9], [-3.12, 0.05]]],
+];
+function ring({ x = 560, y = 1080, rot = 12, R = 95, L = null, close = 1, thumb = null, creep = 0, light, owner }) {
+  L = L ?? R * 7.6; const cl = list(close, 4), th = thumb ?? cl.reduce((a, b) => a + b, 0) / 4, c = Math.cos(rot * RAD), s = Math.sin(rot * RAD), Q = ([u, v]) => [x + (c * u - s * v) * R, y + (s * u + c * v) * R], ink = Math.max(3.4, L * 0.0078), n = 24, prof = (a, b, k) => Array.from({ length: n + 1 }, (_, j) => { const f = j / n, g = Math.max(0, (f - 0.2) / 0.8); return L * (lerp(a, b, Math.pow(g, 0.8)) * lerp(k, 1, sm(0, 0.2, f)) + 0.003 * Math.exp(-(((g - 0.42) / 0.1) ** 2))); }), H = prof(0.0365, 0.02, 0.08), HT2 = prof(0.043, 0.029, 0.1);
+  // creep: px every finger has crept on towards the watch, along her wrist and round it
+  const line = (i, k) => { const [A, B] = RING[i], z = clamp(k), arc = Math.sin(Math.PI * z) * 0.16, d = creep / R * z, P = A.map((q, j) => [lerp(B[j][0], q[0], z) + (i === 0 || i === 4 ? -arc : arc) * j / 5 + (i === 0 || i === 4 ? 1 : -1) * d * j / 5 * 0.5, lerp(B[j][1], q[1], z) + d * j / 5]);
+    return Array.from({ length: n + 1 }, (_, j) => { const f = j / n * 5, a = Math.min(4, Math.floor(f)), w = f - a, g = (b) => P[Math.max(0, Math.min(5, b))]; return Q([0, 1].map((o) => { const [p0, p1, p2, p3] = [g(a - 1)[o], g(a)[o], g(a + 1)[o], g(a + 2)[o]]; return 0.5 * (2 * p1 + (p2 - p0) * w + (2 * p0 - 5 * p1 + 4 * p2 - p3) * w * w + (3 * p1 - p0 - 3 * p2 + p3) * w ** 3); })); }); };
+  const F = [0, 1, 2, 3].map((i) => line(i, cl[i])), T5 = line(4, th), K = RING.slice(0, 4).map((q) => Q(q[0][1])), w = Q([0.12, -2.55 - 0.29 * L / R]), ax = [-s, c], ay = [-c, -s], opt = { light, ink, plain: true }, wh = 0.0675;
+  // the forearm comes in from the top: one long piece
+  const G = (d, o) => [w[0] - ax[0] * d * L + c * o * L, w[1] - ax[1] * d * L + s * o * L], A = tube([G(1.3, 0.16), G(0.8, 0.09), G(0.4, 0.03), G(0.16, 0), G(0, 0), G(-0.05, 0)], [0.07, 0.069, 0.064, 0.062, wh, wh * 1.02].map((v) => v * L), light), C = tone(0), sg = A.q[2] > 0 ? 1 : -1, dn = (a, b) => (i) => sg * lerp(a, b, i / 5), E1 = A.edge(sg);
+  let fr = fill(between(A.edge(-1), A.edge(1)), C.b) + fill(between(E1, A.edge(dn(0.12, 0.22))), C.d) + fill(between(E1, A.edge(dn(0.56, 0.62))), C.dd, 0.8) + brush(A.edge(-sg * 0.46), 1, 1, C.l, 1, 0.022 * L) + brush(A.edge(-sg * 0.92), 1, 1, C.rim, 0.9, 0.009 * L) + inkP(sp(A.edge(-1), false, 0.8), ink, 2) + inkP(sp(A.edge(1), false, 0.8), ink, 5);
+  fr += palm(w, ax, ay, K, L, { side: 1, wh: wh / 1.35, light, ink, dark: 0, br: 1.35, join: true, plain: true }).svg;
+  { const e = [K[0], K[1]], m = [(e[0][0] + e[1][0]) / 2 + ax[0] * 0.003 * L, (e[0][1] + e[1][1]) / 2 + ax[1] * 0.003 * L]; fr += inkP(sp([e[0], m, e[1]], false, 1), ink * 0.9, 8); }   // the web between index and middle finger
+  // the shadow on what lies under it: close when the finger lies, far when it is lifted
+  const shade = (f, h, k) => brush(f.slice(10).map(([a, b]) => [a + (0.12 + 0.3 * (1 - k)) * R, b + (0.07 + 0.34 * (1 - k)) * R]), h[10] * 2, h[n] * 2.2, BV.INK, lerp(0.16, 0.34, clamp(k)));
+  for (const i of [0, 1, 2, 3]) fr += shade(F[i], H, cl[i]); fr += shade(T5, HT2, th);
+  // her skin gives way under the thumb
+  if (th > 0.6) { const e = Q([-1.86, 0.3]), k = (th - 0.6) / 0.4; for (const [r, a] of [[0.34, 0.5], [0.5, 0.3]]) fr += brush([-10, 35, 80].map((g) => [e[0] - 0.2 * R + Math.cos((g + rot) * RAD) * r * R, e[1] - 0.14 * R + Math.sin((g + rot) * RAD) * r * R]), 0.5, 0.5, BV.INK, a * k, 0.05 * R); }
+  for (const i of [3, 2, 1, 0]) fr += finger(F[i], H, { ...opt, seed: i + 2, full: i === 0 ? 1 : i === 3 ? -1 : 0 });
+  fr += finger(T5, HT2, { ...opt, seed: 9, full: 1 });
+  log(owner, w, F[1][n], L, "ring", { holds: "her wrist" });
+  return { back: "", front: fr, at: { wrist: w, palm: K[1], tips: [...F.map((f) => f[n]), T5[n]], ang: 90 + rot } };
 }
 // ---- round a door edge
 function edge({ x = 230, y = 830, dir = 1, L = 300, out = 1, arm = false, gap = null, light, owner, tap = 0 }) {

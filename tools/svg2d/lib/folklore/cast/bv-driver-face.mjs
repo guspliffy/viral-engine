@@ -138,19 +138,39 @@ export function face({ x = 380, top = 690, bottom = 1235, w = 240, open = 1, tal
   o += strands(LONG, 8.5, M.hairW, t, 0.9) + strands(LONG.filter((_, i) => i % 2 === 0).map((l) => l.slice(0, 4).map(([a, b]) => [a - 1.5, b])), 1.8, M.hairWL, t, 0.9);
   return `<g transform="translate(${f1(x)} ${f1(top - UP * s)}) scale(${Math.round(s * flip * 1e4) / 1e4} ${Math.round(s * 1e4) / 1e4})">${o}</g>`;
 }
-// SLEEVE: only the long chin and the shut mouth come down out of the black
-export function chin({ x = 360, y = 860, k = 700, talk = 0, flip = 1, t = 0, cog = 0, owner = "driver" } = {}) {
-  const M = BV.M, E = BV.E, C = pal(), s = k / 700, br = Math.sin(t * 1.75) * 2, my = 150 + br, id = BV.uid("c"); let o = "";
+// SLEEVE: the stretched skin comes down from over the window's upper edge, at its end the mouth and the chin. The mouth lies at y + 0.21 k, the chin's tip at y + 0.45 k.
+// up = px of skin over y (it must reach the window's upper edge at every height); talk 0..1 opens the lips up to 26 px (k 700), a glint of brass in the gap
+export function chin({ x = 360, y = 860, k = 700, up = 1100, talk = 0, flip = 1, t = 0, cog = 0, owner = "driver" } = {}) {
+  const M = BV.M, E = BV.E, C = pal(), s = k / 700, br = Math.sin(t * 1.75) * 2, my = 150 + br, T = -up / s, id = BV.uid("c"), W = (q) => lerp(0, 58, clamp(-q / 560)); let o = "";   // W: it gets wider upwards
   logHead({ owner, head: [x, y - k * 0.3], jaw: [x, y], neckBase: [x, y - k * 0.2], neckTop: [x, y - k * 0.05], headH: k, rot: 0, hidden: true, creature: true });
-  const L = [[-118, -352], [-104, -200], [-98, -40], [-104, 80], [-118, 168], [-110, 236], [-82, 300], [-34, 344], [16, 352]], R = [[70, 340], [118, 292], [146, 220], [152, 150], [138, 50], [136, -80], [150, -220], [164, -352]], d = sp(L.concat(R), true, 0.95);
+  const ys = [T, -760, -520, -330, -160, -20].filter((q) => q >= T), dr = 13 * talk;
+  const L = [...ys.map((q) => [-104 - W(q) + 5 * Math.sin(q / 90), q]), [-112, 70], [-138, 128], [-140, 168], [-112, 206], [-104, 244 + dr], [-78, 288 + dr], [-34, 313 + dr], [14, 318 + dr]], R = [[62, 308 + dr], [102, 280 + dr], [126, 238 + dr], [134, 204], [164, 168], [160, 128], [136, 66], ...ys.slice().reverse().map((q) => [128 + W(q) + 5 * Math.sin(q / 80 + 1), q])];
+  const d = sp(L, false, 0.9) + sp(R, false, 0.9).replace("M", "L") + "Z";
   o += `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${C.b}"/><g clip-path="url(#${id})">`;
-  o += fill([[-54, -352], [24, -352], [34, 40], [10, 92], [-44, 84], [-60, -60]], C.l, 1, 0.8) + fill([[-70, 232], [-30, 214], [24, 222], [44, 262], [10, 306], [-44, 290]], C.l, 1, 1);
-  o += fill([[56, -360], [62, -60], [54, 60], [96, 120], [104, 190], [70, 250], [66, 310], [20, 360], [240, 360], [240, -360]], C.m, 1, 0.8) + fill([[92, -360], [98, -60], [92, 70], [124, 140], [126, 220], [96, 280], [80, 360], [240, 360], [240, -360]], C.d, 1, 0.8) + fill([[124, -360], [122, -60], [116, 60], [142, 150], [138, 230], [110, 300], [120, 360], [240, 360], [240, -360]], C.k, 1, 0.8);
-  for (const [i, [a, b, w, c]] of [[-98, -86, 12, "dd"], [-76, -66, 6, "d"], [-58, -44, 8, "d"], [-36, -30, 4, "dd"], [-14, -12, 7, "d"], [10, 4, 5, "d"], [30, 24, 4, "dd"], [50, 48, 9, "d"], [72, 70, 6, "dd"], [96, 92, 10, "dd"], [116, 116, 8, "dd"]].entries()) o += brush([[a, -352], [lerp(a, b, 0.4) + 5, -180], [lerp(a, b, 0.7) - 3, -20], [b, 70 + 26 * hash(i)]], 2, 0.6, C[c], 0.95, w + 3);
-  o += brush([[-84, 200], [-70, 236], [-78, 282]], 1, 1, C.dd, 0.8, 6) + brush([[-34, 240], [0, 256], [36, 244]], 1, 1, C.d, 1, 7) + brush([[-52, 316], [-6, 328], [44, 314]], 1, 1, C.dd, 0.8, 8) + brush([[8, 268], [2, 292], [10, 318]], 1, 1, C.d, 1, 7);
-  // it sinks into the black in hand-cut steps
-  o += fill([[-240, -380], [240, -380], [240, 30], [120, -20], [60, -70], [0, -56], [-60, -92], [-110, -60], [-240, -80]], C.dd, 0.7, 0.7) + fill([[-240, -380], [240, -380], [240, -70], [110, -130], [40, -176], [-30, -160], [-110, -200], [-240, -170]], C.k, 0.95, 0.7) + fill([[-240, -380], [240, -380], [240, -200], [90, -238], [10, -270], [-60, -252], [-240, -290]], M.hole, 1, 0.7);
-  o += brush([[-101, -120], [-98, -40], [-104, 80], [-117, 168], [-109, 236], [-81, 300], [-34, 342]].map(([a, b]) => [a + 6, b]), 1, 2, E.ice, 0.95, 7) + `</g>` + fill([[-210, -420], [210, -420], [196, -214], [90, -246], [10, -276], [-60, -258], [-190, -226]], M.hole, 1, 0.6) + inkP(sp([[-100, -190], ...L.slice(2), ...R.slice(0, 6)], false, 0.95), 6, 4);
-  o += mouth(-107, 143, my, talk, cog, 6);
+  // three broad tones; the side away from the snow is lost in the black
+  const V = (f, f1a = f) => [...ys, 60, 120].map((q) => [lerp(12, f > 0 ? 128 + W(q) : -104 - W(q), Math.abs(lerp(f1a, f, clamp(-q / 500)))), q]), side = (f, g, col, a) => fill([...V(f, g), [lerp(12, 160, g), 210], [lerp(12, 120, g), 300], [lerp(12, 80, g), 350], [280, 350], [280, T]], col, a, 0.7);
+  o += fill([...ys.map((q) => [-62 - W(q) * 0.5, q]), [-66, 40], [-58, 92], [-48, 30], [-40, -40], [-26, 40], [-16, 104], [-4, 30], [4, -70], ...ys.slice(0, -1).reverse().map((q) => [16 + W(q) * 0.1, q])], C.l, 1, 0.7) + side(0.34, 0.42, C.m) + side(0.6, 0.66, C.d) + side(0.84, 0.9, C.k);
+  // the stretched skin: long folds that run together over the lip, no two alike
+  for (const [i, [a, b, w, c]] of [[-0.93, -96, 9, "dd"], [-0.8, -84, 5, "l"], [-0.7, -70, 8, "d"], [-0.52, -58, 5, "dd"], [-0.4, -38, 9, "hl"], [-0.26, -26, 5, "d"], [-0.1, -10, 6, "l"], [0.02, 6, 6, "d"], [0.16, 22, 5, "dd"], [0.3, 40, 7, "m"], [0.42, 52, 5, "dd"], [0.56, 72, 8, "k"], [0.72, 92, 6, "dd"], [0.84, 108, 9, "k"]].entries()) {
+    const X = (q) => lerp(12, a > 0 ? 128 + W(q) : -104 - W(q), Math.abs(a)), e = 62 + 34 * hash(i * 3 + 1), m = -260 - 200 * hash(i + 9);
+    o += brush([[X(T), T], [X(-520) + 5, -520], [X(m) - 4, m], [lerp(X(-60), b, 0.6) + 3, -60], [b, e]], 3, 0.5, C[c], 0.95, w); }
+  // hollows where there is no flesh between the folds
+  for (const [a, y0, y1, w] of [[-86, -330, 40, 17], [-30, -500, -210, 10], [62, -420, 20, 20], [98, -260, 60, 18]]) o += brush([[a, y0], [a - 3, lerp(y0, y1, 0.4)], [a + 3, lerp(y0, y1, 0.75)], [a + 1, y1]], 0.6, 0.6, a > 0 ? M.sock : C.dd, a > 0 ? 0.85 : 0.9, w);
+  // the chin itself: a small bony knob, light from the snow on its left, dark under the lip
+  o += fill([[-96, 196 + dr], [-30, 204 + dr], [40, 206 + dr], [120, 196 + dr], [92, 222 + dr], [40, 236 + dr], [0, 230 + dr], [-44, 234 + dr]], C.d, 1, 0.9) + fill([[-72, 262 + dr], [-36, 252 + dr], [8, 260 + dr], [16, 288 + dr], [-18, 303 + dr], [-56, 290 + dr]], C.l, 1, 1) + brush([[14, 262 + dr], [8, 282 + dr], [16, 304 + dr]], 1, 1, C.d, 1, 8);
+  o += brush([...ys.map((q) => [-104 - W(q) + 5 * Math.sin(q / 90) + 5, q]), [-107, 70], [-133, 128], [-134, 168], [-107, 206], [-98, 244 + dr], [-73, 288 + dr], [-32, 312 + dr]], 5, 3, E.ice, 0.95, 5) + `</g>`;
+  o += inkP(sp(L, false, 0.9), 6, 4) + inkP(sp([L[L.length - 1], ...R], false, 0.9), 6, 7) + lips(-132, 156, my, talk, cog);
   return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${Math.round(s * flip * 1e4) / 1e4} ${Math.round(s * 1e4) / 1e4})">${o}</g>`;
+}
+// a thin wide mouth in skin that is far too long: two lips, a black slit between them, the corners hang. open 0..1 = 6 .. 32 px
+function lips(xa, xb, y, open, notch) {
+  const M = BV.M, C = pal(), W = xb - xa, X = (u) => xa + W * u, id = BV.uid("m"), up = 3 + 9 * open, dn = 3 + 17 * open, lp = mix(C.lip, "#6b4348", 0.35), lpL = mix(lp, C.l, 0.42), lpD = mix(lp, M.hole, 0.45);
+  const top = [[X(0), y + 12], [X(0.12), y + 1 - up * 0.5], [X(0.3), y - 3 - up], [X(0.48), y + 1 - up], [X(0.66), y - 3 - up], [X(0.86), y + 1 - up * 0.5], [X(1), y + 10]], bot = [[X(0.88), y + 8 + dn * 0.6], [X(0.68), y + 5 + dn], [X(0.48), y + 7 + dn], [X(0.28), y + 5 + dn], [X(0.1), y + 9 + dn * 0.6]];
+  const U = [[X(0.01), y + 9], [X(0.12), y - 10 - up], [X(0.29), y - 19 - up], [X(0.4), y - 20 - up], [X(0.48), y - 17 - up], [X(0.57), y - 20 - up], [X(0.69), y - 18 - up], [X(0.87), y - 9 - up], [X(0.99), y + 7]], Lo = [[X(0.9), y + 19 + dn], [X(0.7), y + 29 + dn], [X(0.48), y + 33 + dn], [X(0.27), y + 29 + dn], [X(0.09), y + 20 + dn]];
+  let s = brush([[X(0.02), y + 8], [X(-0.02), y + 26], [X(0.0), y + 58]], 8, 0.6, BV.INK, 0.95) + brush([[X(0.98), y + 6], [X(1.02), y + 24], [X(1.0), y + 56]], 8, 0.6, BV.INK, 0.95);
+  s += fill(U.concat(Lo), lp, 1, 0.9) + fill([...U.slice(1, 8), [X(0.8), y - 3 - up], [X(0.48), y - 5 - up], [X(0.16), y - 2 - up]], lpD, 0.75, 0.8) + fill([[X(0.16), y + 15 + dn], [X(0.3), y + 12 + dn], [X(0.46), y + 15 + dn], [X(0.52), y + 20 + dn], [X(0.38), y + 24 + dn], [X(0.22), y + 21 + dn]], lpL, 1, 1) + fill([[X(0.7), y + 8 + dn], [X(0.96), y + 10], [X(0.9), y + 20 + dn], [X(0.7), y + 30 + dn], [X(0.5), y + 34 + dn], [X(0.66), y + 22 + dn]], lpD, 0.8, 0.9);
+  for (let i = 0; i < 10; i++) { const u = 0.13 + i * 0.082 + 0.02 * hash(i), b = Math.sin(Math.PI * u); s += brush([[X(u), y - 5 - up], [X(u) + (u - 0.5) * 6, y - 7 - up - 9 * b]], 3, 0.5, C.k, 0.7) + brush([[X(u + 0.03), y + 9 + dn], [X(u + 0.03) + (u - 0.5) * 8, y + 9 + dn + 12 * b]], 3, 0.5, C.k, 0.6); }
+  const h = top.concat(bot); s += `<clipPath id="${id}"><path d="${sp(h, true, 0.9)}"/></clipPath>` + fill(h, M.hole, 1, 0.9);
+  if (open > 0.04) s += `<g clip-path="url(#${id})">` + cogWheel(X(0.36), y + 16, 25, 9, notch, 1.2, 0.5) + cogWheel(X(0.53), y + 14, 24, 8, -notch, 0.4, 0.1) + cogWheel(X(0.69), y + 17, 23, 9, notch, 2.1, 0.62) + brush([[X(0.49), y + 3], [X(0.53), y + 1], [X(0.57), y + 4]], 0.6, 0.6, M.brassL ?? M.cogL, 1, 5) + `</g>`;
+  return s + inkP(sp(h, true, 0.9), 4.4, 6) + inkP(sp(U.concat(Lo), true, 0.9), 2.6, 3);
 }

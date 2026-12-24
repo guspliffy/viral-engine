@@ -9,6 +9,8 @@ export function sp(p, closed = true, ten = 0.5) {
     d += `C${f1(b[0] + (c[0] - a[0]) * q)} ${f1(b[1] + (c[1] - a[1]) * q)} ${f1(c[0] - (e[0] - b[0]) * q)} ${f1(c[1] - (e[1] - b[1]) * q)} ${f1(c[0])} ${f1(c[1])}`; }
   return d + (closed ? "Z" : "");
 }
+// the strip between two open lines: its edges are exactly the lines sp(a) and sp(b), so ink on them never misses the paint
+export const between = (a, b, ten = 0.8) => sp(a, false, ten) + "L" + sp(b.slice().reverse(), false, ten).slice(1) + "Z";
 export const fill = (p, col, a = 1, ten = 1) => `<path d="${typeof p === "string" ? p : sp(p, true, ten)}" fill="${col}"${a < 1 ? ` opacity="${f1(a * 10) / 10}"` : ""}/>`;
 // ink that swells and thins: one path, used twice
 export function inkP(d, w, seed = 1, col = BV.INK, k = 1) {

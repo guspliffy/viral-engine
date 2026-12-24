@@ -33,7 +33,7 @@ export function breath(t, { x, y, t0, dur = 1.3, size = 150, dir = -1, up = 0.35
 }
 // snow dust that breaks off a ledge at t0: x, y = the ledge's middle, w its width, k its size
 function dust(t, { x, y, w, t0, k = 1, n = 34 }) {
-  const u = t - t0; if (u <= 0 || u > 1.6) return ""; let a = "", b = "";
+  const u = t - t0; if (u <= 0 || u > 1.6) return ""; let a = "", b = ""; const hash = (i, k) => BV.hash(i * 3.17 + k * 41.3);
   for (let i = 0; i < n; i++) { const q = u - 0.22 * hash(i, 3); if (q <= 0) continue; const px = x + (hash(i, 1) - 0.5) * w + 10 * k * Math.sin(q * 5 + i), py = y + (26 * q + 150 * q * q) * k * (0.7 + 0.6 * hash(i, 2)), r = k * (1.6 + 4.6 * hash(i, 4) ** 2) * clamp(2.6 - 1.7 * q), d = `M${f1(px)},${f1(py)}h.1`; if (r < 0.4) continue; if (r > 3 * k) a += d; else b += d; }
   const fade = clamp(3 - 2 * u).toFixed(2); return `<g fill="none" stroke-linecap="round" stroke="${M.snowL}" opacity="${fade}"><path d="${a}" stroke-width="${f1(9 * k)}"/><path d="${b}" stroke-width="${f1(4.4 * k)}"/></g>`;
 }
@@ -73,19 +73,23 @@ function shot1(t, x) {
   return cam(z, [px, py], [sx - px, sy - py], all) + `<g transform="translate(0 ${f1(620 * u)})">${air(q, { box: [0, -700, 1080, 1920], seed: 5 })}</g>`;
 }
 const face = (p, k = 1) => [{ x: p.at.head[0], y: p.at.head[1], rx: p.at.k * 0.36 * k, ry: p.at.k * 0.46 * k }];
+// his arm lies over the sill at the right of the mouth and hangs down to the left before the door: seven watches between the sill and the hand, Lena's brown strap last
+const ARM31 = { from: [578, 1150], elbow: [545, 1252], wrist: [256, 1398], shoulder: [592, 900], inside: 4.4, w: 62, w1: 66, dial: 0.43, hers: 0.5, bridge: true };
 function shot31(t, x) {
-  const C = x.cues, l = t - x.t0, d = st(C.down[0], C.down[1], t, 12), open = d, talk = x.talk("L26", t), w0 = x.LINE.L26.at;
+  const C = x.cues, l = t - x.t0, d = st(C.down[0], C.down[1], t, 12), open = d, w0 = x.LINE.L26.at, v1 = x.LINE.L26.voEnd, hold = ss(v1 - 0.16, v1 + 0.06, t), talk = Math.max(x.talk("L26", t), 0.74 * hold);   // after "is it?" the mouth stays open: he waits. One notch of the wheels every 0.55 s
   const { s, c } = hookSet(l, x, { open, dials: lerp(0.35, 1, d), church: time(BP.TIME[31].church, 0) });
-  const f = open > 0.03 ? DR.face({ x: 388, top: HK.win.y0, bottom: c.at.edge, open, full: 545, talk, cog: Math.floor((t - C.down[0]) * 2.5) + (t > w0 ? 1 : 0), t: l, look: [keys(t, [[C.down[1], 0.1], [C.down[1] + 0.2, 0.75]]), 0.25], dials: d }) : "";
-  const a0 = C.down[1] - 0.14, ao = 0.1 + 0.9 * st(a0 + 0.42, a0 + 1.1, t, 8), sl = st(a0, a0 + 0.42, t, 8), a = sl > 0 ? DR.arm({ ...HK.arm31, out: ao, slip: 1, wear: "hers", t: l, ...(sl >= 1 ? { shade: { dx: 74, dy: 34, y1: 1700, a: 0.85 * ss(a0 + 0.4, a0 + 0.8, t) } } : {}), hand: { pose: "hang", to: "reach", u: 0.5 * st(C.down[1] + 0.5, C.down[1] + 1.1, t, 4), L: 330, side: -1, ang: 82, broad: 1.5 } }) : { back: "", front: "" };
+  const f = open > 0.03 ? DR.face({ x: 388, top: HK.win.y0, bottom: c.at.edge, open, full: 545, talk, cog: Math.floor((Math.min(t, v1) - C.down[0]) * 2.5) + (t > w0 ? 1 : 0) + st(v1 + 0.1, v1 + 0.1 + 0.55 * 6, t, 6) * 6, t: l, look: [keys(t, [[C.down[1], 0.1], [C.down[1] + 0.2, 0.75]]), 0.25], dials: d }) : "";
+  const a0 = C.down[1] - 0.14, ao = 0.1 + 0.9 * st(a0 + 0.42, a0 + 1.1, t, 8), sl = st(a0, a0 + 0.42, t, 8), a = sl > 0 ? DR.arm({ ...ARM31, out: ao, slip: 1, wear: "hers", t: l, ...(sl >= 1 ? { shade: { dx: 62, dy: 40, y0: 1246, y1: 1700, a: 0.9 * ss(a0 + 0.4, a0 + 0.8, t) } } : {}), hand: { plain: true, pose: "hang", to: "reach", u: 0.5 * st(C.down[1] + 0.5, C.down[1] + 1.1, t, 4), L: 268, side: -1, ang: 92, spread: 0.85, broad: 1.5 } }) : { back: "", front: "" };
   // the hand comes over the sill finger tips first: the whole arm slides down out of the car, then it grows
-  if (sl > 0 && sl < 1) { const id = BV.uid("sl"), g = (q) => `<g mask="url(#${id})"><g transform="translate(0 ${f1(-470 * (1 - sl))})">${q}</g></g>`; a.back = g(a.back); a.front = `<linearGradient id="${id}g" x1="0" y1="960" x2="0" y2="1170" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="400" width="1080" height="1600"><rect y="400" width="1080" height="1600" fill="url(#${id}g)"/></mask>` + g(a.front); }
-  const lk = C.looks, p = place("boy", null, 3 + l, "HOOK", { watch: at2(t, [[lk - 0.25, [742, 1540]], [lk + 0.2, [690, 1395]]]), look: at2(t, [[0, [-0.95, -0.35]], [C.down[0] + 0.5, [-0.95, -0.35]], [C.down[1], [-0.95, 0.35]], [lk - 0.12, [-0.95, 0.3]], [lk + 0.08, [-0.45, 0.95]]]), expr: { from: "wonder", to: "polite", u: ss(lk - 0.1, lk + 0.35, t) }, headPitch: keys(t, [[lk, -7], [lk + 0.5, 6]]), headYaw: keys(t, [[lk, -4], [lk + 0.5, 6]]), bare: true, reachU: ss(lk - 0.35, lk + 0.25, t), rim: { side: -1, col: E.ice, a: 0.8 } });
+  if (sl > 0 && sl < 1) { const id = BV.uid("sl"), g = (q) => `<g mask="url(#${id})"><g transform="translate(0 ${f1(-470 * (1 - sl))})">${q}</g></g>`; a.back = g(a.back); a.front = `<linearGradient id="${id}g" x1="0" y1="1070" x2="0" y2="1200" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="400" width="1080" height="1600"><rect y="400" width="1080" height="1600" fill="url(#${id}g)"/></mask>` + g(a.front); }
+  const lk = C.looks, p = place("boy", null, 3 + l, "HOOK", { watch: at2(t, [[lk - 0.25, [742, 1540]], [lk + 0.2, [690, 1395]]]), look: at2(t, [[0, [-0.95, -0.35]], [C.down[0] + 0.5, [-0.95, -0.35]], [C.down[1], [-0.95, 0.35]], [lk - 0.12, [-0.95, 0.3]], [lk + 0.08, [-0.45, 0.95]]]), expr: { from: "wonder", to: "polite", u: ss(lk - 0.1, lk + 0.35, t) }, headPitch: keys(t, [[lk, -7], [lk + 0.5, 6]]), headYaw: keys(t, [[lk, -4], [lk + 0.5, 6]]), bare: true, reachU: 0.972 * ss(lk - 0.35, lk + 0.25, t), ...(t < lk - 0.1 ? { rim: { side: -1, col: E.ice, a: 0.8 * (1 - lin(lk - 0.35, lk - 0.1, t)) } } : {}) });   // no rim on the bent head: it would run across the cap
   // his own little watch comes out from under the sleeve
   const on = along(p), up = ss(lk + 0.12, lk + 0.5, t), own = up <= 0 ? "" : worn([15, 45, 4 + l], p.at, 48, { kind: "steel", strap: "K", len: p.at.armW * 0.53 }) + (up < 0.98 ? sleevePiece(on, lerp(-26, 88, up), 135, p.at.armW * 0.54, [M.jack, M.jackD, M.jackD]) : "");
-  const z = lerp(1.0, 1.28, ss(x.t0, C.looks - 0.4, t));
-  const all = s.back + s.mid + air(l, { layer: "far", lamps: s.at.lamp ? [{ ...s.at.lamp, r: 230, col: M.lampL }] : [] }) + c.inside + f + a.back + c.glass + c.body + a.front + p.svg + own + breath(l, { x: p.at.mouth[0] - 6, y: p.at.mouth[1], t0: 0.5, size: 110, up: 0.9 }) + s.front + s.light;
-  return cam(z, [440, 955], [0, 0], all) + air(l, { layer: "mid", seed: 5, skip: face(p) }) + air(l, { layer: "near", seed: 5, skip: [...face(p), { x: 420, y: 960, rx: 170, ry: 330 }] });
+  // the snow throws a little light on the door: his hand and its shadow stand out against it
+  const gl = BV.uid("gl"), glow = `<radialGradient id="${gl}"><stop offset="0" stop-color="${mix(M.carL, E.ice, 0.3)}" stop-opacity=".62"/><stop offset=".55" stop-color="${M.carL}" stop-opacity=".4"/><stop offset="1" stop-color="${M.carL}" stop-opacity="0"/></radialGradient><ellipse cx="290" cy="1530" rx="300" ry="190" fill="url(#${gl})"/>`;
+  const z = lerp(1.0, 1.27, ss(x.t0, C.looks - 0.4, t));
+  const all = s.back + s.mid + air(l, { layer: "far", lamps: s.at.lamp ? [{ ...s.at.lamp, r: 230, col: M.lampL }] : [] }) + c.inside + f + a.back + c.glass + c.body + glow + a.front + p.svg + own + breath(l, { x: p.at.mouth[0] - 6, y: p.at.mouth[1], t0: 0.5, size: 110, up: 0.9 }) + s.front + s.light;
+  return cam(z, [440, 1000], [0, 0], all) + air(l, { layer: "mid", seed: 5, skip: face(p) }) + air(l, { layer: "near", seed: 5, skip: [...face(p), { x: 420, y: 960, rx: 170, ry: 330 }] });
 }
 
 // ---------------------------------------------------------------- 2 the watch
@@ -121,8 +125,10 @@ function frost(e, k, u) {
 function shot3b(t, x) {
   const l = t - x.t0, R = x.cues.ring, off = x.cues.letgo, die = x.word("L03", "die"), v = V.WRIST.watch, tight = ss(die - 0.08, die + 0.05, t), tr = tight * 3.2 * Math.sin(t * 61) * (0.6 + 0.4 * Math.sin(t * 17));
   const cl = (i) => Math.min(st(R[i] - 0.02, R[i] + 0.24, t, 3), 1 - 0.9 * st(off - 0.11, off + 0.07, t, 4)), q = { ...v, y: v.y + tr * 0.4, rot: v.rot + tr * 0.25 }, a = wristArm({ ...q, t: l, pull: 0.75 }), d = door(l, 330);
-  const h = DR.hand({ pose: "ring", x: q.x, y: q.y, rot: q.rot, R: (a.at.strap ?? 125) * 0.86 - 3 * tight, L: 900, close: [0, 1, 2, 3].map(cl), thumb: cl(4) });
-  return cam(1.3 + 0.1 * ss(0, 2.7, l), [570, 1060], [-30, -60], d.back + d.front + h.back + a.back + watch(...time(BP.TIME[3].watch, l + 1.4), { ...q, len: a.at.strap, curl: 1 }) + icePrint({ ...q, u: 1 }) + a.front + h.front) + air(l + 5, { layer: "front", seed: 5, dens: 0.5 }) + air(l + 5, { layer: "mid", seed: 6, dens: 0.3 });
+  // it goes on closing, a little every half second, and her pulse beats under it
+  const creep = 2.6 * st(R[4] + 0.42, R[4] + 0.42 + 0.5 * 6, t, 6) * 6 + 3 * tight, pulse = (q2) => Math.max(0, Math.sin((l + q2) * 2 * Math.PI * 2.1)) ** 6, bt = 1.6 * (pulse(0) + 0.5 * pulse(-0.12)) * (t < off ? 1 : 0);
+  const h = DR.hand({ pose: "ring", x: q.x, y: q.y - bt, rot: q.rot, R: (a.at.strap ?? 125) * 0.86 - 1.5 * tight, L: 880, close: [0, 1, 2, 3].map(cl), thumb: cl(4), creep });
+  return cam(1.5 + 0.09 * ss(0, 2.7, l), [560, 1080], [-52, 96], d.back + d.front + h.back + a.back + watch(...time(BP.TIME[3].watch, l + 1.4), { ...q, len: a.at.strap, curl: 1 }) + icePrint({ ...q, u: 1 }) + a.front + h.front) + air(l + 5, { layer: "front", seed: 5, dens: 0.8 }) + air(l + 5, { layer: "mid", seed: 6, dens: 0.6 });
 }
 // ---------------------------------------------------------------- 4 he drives off
 function shot4(t, x) {
@@ -130,7 +136,7 @@ function shot4(t, x) {
   const H = { y: 850, k: 122 }, p = place("lena", null, l + 0.05, "PASS", { ...H, x: 700, T: { turn: 0.75, over: 1.15 }, snow: 0.6, look: [-1, 0.1], wind: -0.7 * Math.max(0, 1 - Math.abs(l - 0.7) * 1.2), rim: { side: 1, col: M.lampL, a: 0.4 } });
   const hx = lerp(w.x0, w.x1, 0.62), hy = 1235 + 14 * Math.sin(l * 9), h = l < 1.5 ? DR.hand({ pose: "trail", x: hx, y: hy, ang: 24, L: 215, side: 1, from: [hx - 120, K.at.edge + 6], dark: 0.4 }) : { back: "", front: "" };
   const foot = p.at.ground ?? 1640, sh = fill([[520, foot - 14], [700, foot - 26], [880, foot - 10], [820, foot + 22], [600, foot + 24]], M.snowDD, 0.75);
-  return cam(1.0 + 0.05 * ss(0, 2.4, l), [640, 1000], [0, 0], s.back + s.mid + air(l, { layer: "far", lamps: s.at.lamp ? [{ ...s.at.lamp, r: 220, col: M.lampL }] : [] }) + K.svg + sh + p.svg + h.back + h.front + breath(l, { x: p.at.mouth[0], y: p.at.mouth[1], t0: 1.55, dur: 1.2, size: 80 }) + s.front + s.light) + air(l + 2, { layer: "front", seed: 5 }) + air(l + 2, { layer: "mid", seed: 6, dens: 0.6, skip: face(p, 1.2) });
+  return cam(1.0 + 0.05 * ss(0, 2.4, l), [640, 1000], [0, 0], s.back + s.mid + air(l, { layer: "far", lamps: s.at.lamp ? [{ ...s.at.lamp, r: 220, col: M.lampL }] : [] }) + K.svg + sh + p.svg + h.back + h.front + breath(l, { x: p.at.mouth[0], y: p.at.mouth[1], t0: 1.55, dur: 1.2, size: 80 }) + dust(t, { x: 268, y: 516, w: 215, t0: x.cues.bell, k: 1, n: 110 }) + s.front + s.light) + air(l + 2, { layer: "front", seed: 5 }) + air(l + 2, { layer: "mid", seed: 6, dens: 0.6, skip: face(p, 1.2) });
 }
 // ---------------------------------------------------------------- 5 the school
 const tapsAt = (C, t) => { const T = C.taps, o = [0, 0, 0, 0]; T.forEach((q, i) => { const f = i % 4; o[f] = Math.max(o[f], t < q ? st(q - 0.14, q - 0.05, t, 2) : 1 - lin(q, q + 0.034, t)); }); return o; };
@@ -150,12 +156,13 @@ function shot5b(t, x) {
 // ---------------------------------------------------------------- 6, 7 the arm
 function shot6(t, x) {
   const l = t - x.t0, C = x.cues, s = yard("ARM", l), c = car({ win: V.ARM.win, open: 0.5, t: l, dials: 0.6 }), out = st(C.armOut, C.armOut + 2.55, t, 12), sl = st(C.slip, C.slip + 0.9, t, 6);
-  const v = st(C.armOut + 1.1, C.armOut + 2.45, t, 8), a = DR.arm({ ...V.ARM.arm, out: 0.08 + 0.92 * out, slip: sl, t: l, hand: { pose: "hang", to: "reach", u: v, L: 600, broad: 1.6, grow: 1.35, ang: lerp(112, 50, v) } });
+  // over the upper edge of the glass (y 720): the sleeve hangs over it, the arm comes down in front of the pane and of the door
+  const v = st(C.armOut + 1.1, C.armOut + 2.45, t, 8), a = DR.arm({ ...V.ARM.arm, from: [452, c.at.edge - 6], shoulder: [470, 420], inside: 1.5, elbow: [262, 1290], bridge: true, out: 0.08 + 0.92 * out, slip: sl, t: l, hand: { plain: true, pose: "hang", to: "reach", u: v, L: 600, broad: 1.6, grow: 1.35, ang: lerp(112, 50, v) } });
   return cam(1.0 + 0.15 * ss(0.3, 2.9, l), [540, 1520], [0, 0], s.back + s.mid + air(l, { layer: "far", power: 0.5 }) + c.inside + a.back + c.glass + c.body + a.front + s.front + s.light) + air(l + 1, { layer: "front", seed: 5, power: 0.5 });
 }
 function shot7(t, x) {
   const l = t - x.t0, C = x.cues, A = V.ARMBIG.arm, pu = st(C.push, C.push + 0.5, t, 3), g = door(l, -200);
-  const a = DR.arm({ ...A, push: pu, t: l + 2.9, hand: { pose: "hang", ang: 122, L: 1350, broad: 1.6 } }), q = a.at.dials[0], far = 1 - st(C.push - 0.3, C.push - 0.02, t, 6), h = DR.hand({ pose: "push", L: 1150, ang: 214, side: 1, spread: 0.3, tipAt: { f: 1, x: q.x - q.r * 0.1 + 150 * far, y: q.y + q.r * 0.98 + 110 * far } });
+  const a = DR.arm({ ...A, push: pu, t: l + 2.9, bridge: true, hand: { plain: true, pose: "hang", ang: 122, L: 1350, broad: 1.6 } }), q = a.at.dials[0], far = 1 - st(C.push - 0.3, C.push - 0.02, t, 6), h = DR.hand({ plain: true, pose: "push", L: 1150, ang: 214, side: 1, spread: 0.3, tipAt: { f: 1, x: q.x - q.r * 0.1 + 150 * far, y: q.y + q.r * 0.98 + 110 * far } });
   return cam(1.03, [540, 960], [lerp(26, -26, lin(x.t0, x.t1, t)), lerp(-20, 20, lin(x.t0, x.t1, t))], g.back + g.front + a.back + a.front + h.front) + air(l + 1, { layer: "front", seed: 5, power: 0.5, dens: 0.5 });
 }
 // ---------------------------------------------------------------- 8 her front door
@@ -173,16 +180,16 @@ function shot8b(t, x) {
 // ---------------------------------------------------------------- 9 he checks
 function shot9(t, x) {
   const l = t - x.t0, C = x.cues, s = facade("SLEEVE", l), c = car({ win: V.SLEEVE.win, open: 0.75, t: l, roof: null, dials: 0.7, curtains: 0.2 }), talk = x.talk("L09", t);
-  const down = st(C.sleeveUp + 0.1, C.sleeveUp + 0.85, t, 6) - st(C.release + 0.12, C.release + 0.6, t, 3), ch = fromBlack(V.SLEEVE.win, DR.chin({ x: 350, y: 640 - 640 * (1 - down) + 5 * talk, k: 700, talk: 0, flip: 1, t: l }), 380, 790);
+  const down = st(C.sleeveUp + 0.1, C.sleeveUp + 0.85, t, 6) - st(C.release + 0.12, C.release + 0.6, t, 3), ch = fromBlack(V.SLEEVE.win, DR.chin({ x: 340, y: 628 - 700 * (1 - down), k: 700, up: 380, talk: 0.9 * talk, cog: Math.floor((t - C.sleeveUp) * 3), flip: 1, t: l }));
   const up = st(C.sleeveUp, C.sleeveUp + 0.6, t, 4), rel = st(C.release, C.release + 0.12, t, 2), tr = 1.6 * Math.sin(t * 47) * (1 - rel);
   const p = place("lena", null, l, "SLEEVE", { watch: [610, 1330 + tr], snow: 0.4, look: at2(t, [[C.sleeveUp + 0.2, [-0.6, 0.9]], [C.sleeveUp + 0.6, [-1, -0.1]]]), blink: 0, rim: { side: -1, col: E.ice, a: 0.8 } });
   const aw = p.at.armW * 0.62, on = along(p);
   const cf = lerp(-20, 172, up), cuff = up < 0.98 ? sleevePiece(on, cf, 250, aw) : "", pin = on(cf + 16, -aw * 0.9);
-  const g = st(C.grip - 0.25, C.grip, t, 5), h = DR.hand({ pose: "pinch", L: 430, ang: 58, side: 1, from: [220, 960], tipAt: { f: "pinch", x: lerp(pin[0] - 120, pin[0], g) - 150 * rel, y: lerp(pin[1] - 190, pin[1], g) - 190 * rel } });
+  const g = st(C.grip - 0.25, C.grip, t, 5), h = DR.hand({ plain: true, pose: "pinch", L: 430, ang: 58, side: 1, from: [220, 960], tipAt: { f: "pinch", x: lerp(pin[0] - 120, pin[0], g) - 150 * rel, y: lerp(pin[1] - 190, pin[1], g) - 190 * rel } });
   return cam(1.0 + 0.05 * lin(x.t0, x.t1, t), [560, 1120], [0, 0], s.back + s.mid + c.inside + ch + h.back + c.glass + c.body + p.svg + worn(time(BP.TIME[9].watch, l), p.at, 100) + icePrint({ x: p.at.watch[0], y: p.at.watch[1], r: 100, rot: p.at.watchRot, u: 1 }) + cuff + h.front + s.front + s.light) + air(l + 2, { layer: "front", seed: 5, dens: 0.7, skip: face(p) });
 }
-// something that comes out of the black of a window: clipped to the opening, its upper end sinks into the dark between y0 and y1
-function fromBlack(w, svg, y0, y1) { const a = BV.uid("fb"), b = BV.uid("fg"); return `<clipPath id="${a}"><rect x="${w.x0}" y="${w.y0}" width="${w.x1 - w.x0}" height="${w.y1 - w.y0}"/></clipPath><linearGradient id="${b}" x1="0" y1="${y0}" x2="0" y2="${y1}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${M.hole}"/><stop offset=".3" stop-color="${M.hole}" stop-opacity=".93"/><stop offset=".65" stop-color="${M.hole}" stop-opacity=".45"/><stop offset="1" stop-color="${M.hole}" stop-opacity="0"/></linearGradient><g clip-path="url(#${a})">${svg}<path d="M130 ${w.y0}H580V${y1}H130Z" fill="url(#${b})"/></g>`; }
+// something that hangs down into the black of a window: clipped to the opening, at the upper edge a quarter of it is left, a third of the way down it is all there
+function fromBlack(w, svg) { const a = BV.uid("fb"), b = BV.uid("fg"), y1 = w.y0 + (w.y1 - w.y0) * 0.42; return `<clipPath id="${a}"><rect x="${w.x0}" y="${w.y0}" width="${w.x1 - w.x0}" height="${w.y1 - w.y0}"/></clipPath><linearGradient id="${b}" x1="0" y1="${w.y0}" x2="0" y2="${f1(y1)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${M.hole}" stop-opacity=".78"/><stop offset=".5" stop-color="${M.hole}" stop-opacity=".46"/><stop offset="1" stop-color="${M.hole}" stop-opacity="0"/></linearGradient><g clip-path="url(#${a})">${svg}<path d="M110 ${w.y0}H590V${f1(y1)}H110Z" fill="url(#${b})"/></g>`; }
 // a piece of her green sleeve that still lies over the watch: from v0 (cuff) to v1 along the arm
 const along = (p) => { const W0 = p.at.wrists.L, El = p.at.elbows.L, d = Math.hypot(El[0] - W0[0], El[1] - W0[1]), ux = [(El[0] - W0[0]) / d, (El[1] - W0[1]) / d], nx = [-ux[1], ux[0]]; return (v, q) => [W0[0] + ux[0] * v + nx[0] * q, W0[1] + ux[1] * v + nx[1] * q]; };   // (px from the left wrist towards the elbow, px across) -> screen
 function sleevePiece(on, v0, v1, w, [cf, cd, cb] = [M.green, M.greenD, M.red]) { const e = 6, pts = [on(v0, -w), on((v0 + v1) / 2, -w * 1.06), on(v1, -w), on(v1, w), on((v0 + v1) / 2, w * 1.07), on(v0, w)], d = `M${pts.slice(0, 3).map((q) => q.map(f1).join(" ")).join("L")}L${pts.slice(3).map((q) => q.map(f1).join(" ")).join("L")}Z`; return `<path d="${d}" fill="${cf}" stroke="${INK}" stroke-width="${e}" stroke-linejoin="round"/>` + fill([on(v0 + 8, w * 0.35), on((v0 + v1) / 2, w * 0.5), on(v1, w * 0.4), on(v1, w * 0.95), on(v0 + 8, w * 0.95)], cd, 0.9) + `<path d="M${on(v0 + 34, -w * 0.95).map(f1).join(" ")}L${on(v0 + 34, w * 0.95).map(f1).join(" ")}" stroke="${INK}" stroke-width="3.5" fill="none"/>` + fill([on(v0 - 12, -w * 0.92), on(v0 + 8, -w * 0.96), on(v0 + 8, w * 0.96), on(v0 - 12, w * 0.92)], cb); }

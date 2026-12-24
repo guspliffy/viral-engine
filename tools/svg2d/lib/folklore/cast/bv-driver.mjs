@@ -21,8 +21,9 @@
 //             ang = where they point (90 down, 62 = towards somebody at the right); side -1 = the hand comes from the left, 1 = from the right; curl 0.95 = rolled up at the edge.
 //             black true: they come out of the black gap (back = a patch of black, draw it between car.inside and car.glass). black: false = a round bend over the edge, for the times when something is to be seen behind them: his FACE (HOOK), INCAR, a bright sky.
 //             UNROLL (1, HOOK): curl: [0, 1, 2, 3].map((i) => 0.95 * (1 - DR.step(DR.each(u, 3 - i), 5))), ang: lerp(90, 62, DR.step(u, 6)).
-//   hand({ pose: "ring", x, y, rot, R, L, close: 0..1 | [4 numbers], off: [4 numbers], thumb: 0..1 }) : closes round a wrist. x, y = centre of HER wrist, rot = its axis (deg), R = half its thickness, off = where along it the fingers lie (px; default leaves the watch free: 2 left, 2 right).
-//             Order: back, HER WRIST + WATCH, front. One by one: close: [0, 1, 2, 3].map((i) => DR.step(DR.each(u, i), 6)), thumb: DR.step(u, 6). His forearm comes in from the top.
+//   hand({ pose: "ring", x, y, rot, R, L, close: 0..1 | [4 numbers], thumb: 0..1, creep = 0 }) : closes on a wrist from above. x, y = centre of HER wrist, rot = its axis (deg), R = half its thickness; thumb + index lie left of the watch, three fingers right of it, all on the near side.
+//             Draw it after HER WRIST + WATCH (`back` is empty). One by one: close: [0, 1, 2, 3].map((i) => DR.step(DR.each(u, i), 6)), thumb: DR.step(u, 6). creep = px the closed fingers have crept on. His forearm comes in from the top.
+//   plain: true (free poses): no skin lines at the finger bends (close pictures).
 //   hand({ pose: "edge", x, y, dir: 1 | -1, L, out: 0..1 | [4 numbers], gap }) : round a door edge at x; y = the middle finger; dir = where the fingers point; gap = px between fingers. back = palm + forearm in the dark behind the door, front = the fingers on the wood.
 //             HALL, with his watches: h = hand({ pose: "edge", x, y, L: 430, dir, out, arm: true }), a = arm({ from: [-120, 640], elbow: [70, 720], wrist: h.at.wrist, w: 78, t, dark: .75 }); order a.back, a.front, h.back, DOOR, h.front.
 //   hand({ pose: "lay", x, y, w = 280, ang = 38, press: 0..1 }) : ONE huge fingertip; x, y = where the pad touches the glass; press 0 = lifted 0.5 w off, 1 = lies flat.
@@ -34,7 +35,7 @@
 //     out 0..1 (up to 1.3): it slides out along that one bent path, a steady growth; slip 0..1 the sleeve from the wrist to above the elbow; wear "free" | "hers"; push 0..1 the watches pushed up from the free place
 //     t, tick (seconds the watches run on, default t); hand: { ...hand options } = his hand on the wrist in the same call (x, y come from the arm; ang from the arm if you give none; L = its length at out 1)
 //     shade { dx, dy, a = .85, y1 (lower edge of the car) } = shadow of arm + hand on the door; shoulder [x, y] = where the sleeve comes from inside, inside = 5 how far (in w); dark 0..1 the far end sinks into the black; watches: false = the bare arm
-//     full = 11 (arm widths over which the 14 watches lie), bare = .5 (the free place, in widths from the wrist), dial = .4, hers = .48 (dial radius in widths)
+//     bridge: true = one clean line from the arm into the hand (close pictures; give the hand plain: true too); shade.y0 = the shadow starts there; full = 11 (arm widths over which the 14 watches lie), bare = .5 (the free place, in widths from the wrist), dial = .4, hers = .48 (dial radius in widths)
 //     ARM 6:     { ...ARM.arm, out: DR.step(u, 12), slip: DR.step(u * 1.6 - .6, 6), t, hand: { pose: "hang", to: "reach", u: v, L: 600, broad: 1.6, grow: 1.35, ang: lerp(112, 50, v) } }, v = DR.step(u * 2 - 1, 8)
 //     ARMBIG 7:  { ...ARMBIG.arm, push: 0..1, t, hand: { pose: "hang", ang: 122, L: 1350, broad: 1.6 } }; d = at.dials[0]; the two pushing fingers after it: hand({ pose: "push", L: 1150, ang: 214, side: 1, spread: .3, tipAt: { f: 1, x: d.x - d.r * .1, y: d.y + d.r * .98 } })
 //     THROAT 25: { ...THROAT.arm, t, hand: { pose: "still", to: "feel", u, L: 430, ang: 16 } }
@@ -45,7 +46,7 @@
 //     HOOK: { x: 388, top: 690, bottom: car.at.edge, open, full: 545, talk, cog, t }. ALWAYS give full, else the coat moves with the window. Under open 0.45 the mouth is still behind the glass: only eyes, brow and nose are free.
 //     Growth is even from open 0.5 to 1 (no jump). Feed open through DR.step(u, 10-14) for his way of moving. flip mirrors him.
 //     coat, knee, shoulder, hair, face. top = upper chrome edge, bottom = the glass edge (= sill at open 1). Draw it between car.inside and car.glass.
-//   chin(o) -> svg     { x, y, k, talk = 0, flip = 1, t }  only the long chin and the shut mouth out of the black: y - k / 2 .. y + k / 2; the mouth lies at y + 0.21 k. SLEEVE with open .75 (glass edge 967): y 640, k 700, else (BP's y 860) the mouth is behind the glass. Between car.inside and car.glass; it needs black behind it.
+//   chin(o) -> svg     { x, y, k, up = 1100, talk = 0, cog, flip = 1, t }  the stretched skin from over the window's upper edge, at its end two lips and the chin: mouth at y + 0.21 k, tip at y + 0.45 k, up = px of skin above y (it must pass the window's upper edge). SLEEVE with open .75 (glass edge 967): y 628, k 700, up 380. Between car.inside and car.glass; clip it to the window and darken its upper third.
 //   shoes(o) -> svg    { view: "front" | "back", L: x, R: x, y (floor line), w, step: [l, r] 0..1 (stepped in), snow = 1, top = y where the trousers are cut, len = px of the front shoe from the gap to its tip (2.05 w) }
 //                      front (16): y = the gap's lower edge, two long tongues come out from under the door towards us; step slides them out. Draw the DOOR after them, the cupboard legs last.
 //   print(o) -> svg    { x, y, len, ang = 90, side 1 | -1, squash = .5, a = 1 }   one long narrow footprint in snow
