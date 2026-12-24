@@ -6,7 +6,7 @@
 //        -> { svg = back + front, back (the cloth behind the neck: draw BEFORE the neck), front, at: { knot, endL, endR, loopL, loopR } }    endL / endR = the middle of the lower edge of a tail: a pulling hand sits there.
 //        tight   0 = soft, just laid; 1 = pulled hard: small knot, long creases, loops stand up. Two pulls (shots 2, 15) = tight 0 -> .6 -> 1 with a little back between.
 //        open    0 -> .36 the loop at SCREEN LEFT is drawn into the knot (its tail gets longer: at.endL moves down), .32 -> .68 the other one, .66 -> 1 the knot is gone, the two ends slide apart, the cloth runs round the neck to SCREEN RIGHT and falls (1 = out of the picture, returns "").
-//   SC.band({ at: (s, v) => [x, y], s0, s1, k (px per head height), col, wide 1, bent: true (a neck that is bent: rounded outline), lights })      the scarf round a tube seen FROM BEHIND: at(s, v) = the neck's own frame (s 0 base .. 1 head, v -1..1 across). clara-back does this for you.
+//   SC.band({ at: (s, v) => [x, y], s0, s1, k (px per head height), col, wide 1, bend 0..1 + side 1 | -1 + base [x, y] (px, foot of the neck): the neck hangs over to one side, lights })      the scarf round a tube seen FROM BEHIND: at(s, v) = the neck's own frame (s 0 base .. 1 head, v -1..1 across). clara-back does this for you.
 //   SC.collar({ x, y, k, w, h, col })  the same band as a plain ring, no tube needed (x, y middle, w half width px, h height px): people seen from behind
 //   SC.cloth({ mode: "lie" | "hang" | "fall", x, y, k, col, u 0..1, t, earth 0..1, lights })   -> { svg, at: { mid, fist, endL, endR } }
 //        "lie"   on a sheet, crumpled, earth in the folds (27; x, y = middle, k = width px)      "hang"  out of a fist (x, y = the fist, k = length px; sway by t) (28-30)
@@ -14,7 +14,7 @@
 // at(s, v), rims and the flowers work on every piece, so nothing is stuck on: the pattern bends with the cloth.
 // ===================================================================
 import * as GB from "./legend-gb-look.mjs";
-import { M, INK, lerp, clamp, uid, rnd, sm, D2R, add, lp, curve, poly, fill, line, clip, shape, ink, spl, taper, f1, hull, even, wrap } from "./folklore/cast/clara-ink.mjs";
+import { M, INK, lerp, clamp, uid, rnd, sm, D2R, add, lp, curve, poly, fill, line, clip, shape, ink, spl, taper, f1, wrap } from "./folklore/cast/clara-ink.mjs";
 export const cols = (c) => (c === "blue" ? { b: M.blu, s: M.bluS, l: M.bluL, d: M.bluD, f: M.bluF } : { b: M.yel, s: M.yelS, l: M.yelL, d: M.yelD, f: M.yelF });
 const LWb = (k) => Math.max(3.5, k * 0.0105);
 // a piece of cloth between two edges (point lists of equal meaning): at(u 0..1 along, v 0..1 across)
@@ -91,11 +91,17 @@ export function bow(o = {}) {
 
 export function band(o) {
   const { at, s0 = .1, s1 = .72, k } = o, C = cols(o.col ?? "yellow"), lw = Math.max(3.5, k * .019), rims = (o.lights ?? []).map((l) => ({ d: [-l.from[0] * k * .018, -l.from[1] * k * .018], col: l.col, a: (l.a ?? .8) * .85 }));
-  const G = (u, v) => { const w = v * 2 - 1, bl = (o.wide ?? 1) * (1.17 + .16 * Math.sin(Math.PI * u) + .1 * (1 - u) + .025 * Math.sin(u * 11)); return at(lerp(s0, s1, u) - .06 * (1 - w * w) - (w > 0 ? .03 : 0) * w, w * bl); };
-  const n = 7, pts = [...Array.from({ length: n }, (_, i) => G(i / (n - 1), 0)), ...[.2, .5, .8].map((v) => G(1, v)), ...Array.from({ length: n }, (_, i) => G(1 - i / (n - 1), 1)), ...[.8, .5, .2].map((v) => G(0, v))], d = curve(o.bent ? even(hull(pts), 22) : pts, true);
-  const F = [[.2, 0, .5, 1], [.44, 0, .3, .8], [.62, .02, .82, 1], [.84, 0, .72, .7], [.05, .1, .22, .95]].map(([a, b, c, e]) => { const p = Array.from({ length: 7 }, (_, i) => G(lerp(a, c, i / 6) - .07 * Math.sin(Math.PI * i / 6), lerp(b, e, i / 6))); return fill(taper(p, [k * .008, k * .034, k * .022, k * .003]), C.s) + line(curve(p), lw * .5, C.d); }).join("");
+  // bend 0..1: from a ring round a straight neck to a cloth that lies round a bent one: high on the outer side of the bend (side 1 = screen right), low and gathered on the inner side
+  const bd = clamp(o.bend ?? 0), sd = o.side ?? 1, b0 = o.base ?? at(0, 0), ed = (l) => spl(l.map(([a, b]) => [b0[0] + a * sd * k, b0[1] + b * k])), LO = ed([[.3, -.02], [.23, .13], [.02, .27], [-.25, .39], [-.47, .38]]), HI = ed([[.25, -.24], [.12, -.44], [-.08, -.52], [-.3, -.34], [-.47, -.02]]);
+  const G = (u, v) => {
+    const w = v * 2 - 1, bl = (o.wide ?? 1) * (1.17 + .16 * Math.sin(Math.PI * u) + .1 * (1 - u) + .025 * Math.sin(u * 11)) * (1 - .14 * (2 * u - 1) ** 4), p = at(lerp(s0, s1, u) - lerp(.17, .05, u) * (1 - w * w) - (w > 0 ? .03 : 0) * w, w * bl); if (bd < .01) return p;
+    const c = 1 - (w * sd + 1) / 2; return lp(p, lp(LO(c), HI(c), u), bd);
+  };
+  const n = 9, pts = [...Array.from({ length: n }, (_, i) => G(i / (n - 1), 0)), ...[.2, .4, .6, .8].map((v) => G(1, v)), ...Array.from({ length: n }, (_, i) => G(1 - i / (n - 1), 1)), ...[.8, .6, .4, .2].map((v) => G(0, v))], d = curve(pts, true);
+  const FB = [[.93, .82, .62], [.7, .55, .5], [.46, .3, .4], [.22, .1, .3], [.82, .7, .56]], F = [[.2, 0, .5, 1], [.44, 0, .3, .8], [.62, .02, .82, 1], [.84, 0, .72, .7], [.05, .1, .22, .95]].map(([a, b, c, e], i) => { const [u0, um, u1] = FB[i], p = Array.from({ length: 7 }, (_, j) => { const z = j / 6, A = [lerp(a, c, z) - .07 * Math.sin(Math.PI * z), lerp(b, e, z)], v = lerp(.99, i === 4 ? .5 : .06, z), uB = (1 - z) ** 2 * u0 + 2 * z * (1 - z) * um + z * z * u1, B = [uB, sd > 0 ? v : 1 - v]; return G(lerp(A[0], B[0], bd), lerp(A[1], B[1], bd)); }); return fill(taper(p, [k * .008, k * .034, k * .022, k * .003].map((v) => v * lerp(1, i === 4 ? .1 : .7, bd))), C.s) + line(curve(p), lw * .5, C.d, i === 4 ? 1 - bd : 1); }).join("");
+  const PB = [[.32, .62], [.6, .72], [.8, .6], [.16, .84], [.44, .86], [.72, .9], [.9, .82], [.1, .55]];
   const shade = curve([G(0, .62), G(.5, .7), G(1, .74), G(1, 1.1), G(.5, 1.15), G(0, 1.1)], true);
-  return wrap(shape(d, { col: C.b, w: lw, seed: 7, rims, inner: fill(shade, C.s, .8) + pattern(G, [[.2, .22, .9], [.34, .6, 1], [.62, .3, 1.05], [.75, .74, .85], [.9, .32, .7], [.1, .74, .75], [.52, .9, .7], [.86, .06, .6]], C, k * .052) + F + line(curve(Array.from({ length: 7 }, (_, i) => G(.93, i / 6))), k * .012, C.l, .9) + line(curve(Array.from({ length: 7 }, (_, i) => G(.06, i / 6))), k * .01, C.l, .8) }));
+  return wrap(shape(d, { col: C.b, w: lw, seed: 7, rims, inner: fill(shade, C.s, .8) + pattern(G, [[.2, .22, .9], [.34, .6, 1], [.62, .3, 1.05], [.75, .74, .85], [.9, .32, .7], [.1, .74, .75], [.52, .9, .7], [.86, .06, .6]].map(([u, v, z], i) => [lerp(u, PB[i][0], bd), lerp(v, sd > 0 ? PB[i][1] : 1 - PB[i][1], bd), z]), C, k * .052) + F + line(curve(Array.from({ length: 7 }, (_, i) => G(.93, i / 6))), k * .012, C.l, .9) + line(curve(Array.from({ length: 7 }, (_, i) => G(.06, i / 6))), k * .01, C.l, .8) }));
 }
 export const collar = ({ x, y, k, w, h, ...o }) => band({ k, s0: 0, s1: 1, at: (s, v) => [x + v * w / 1.2, y + h / 2 - s * h - h * .1 * v * v], ...o });
 
