@@ -27,15 +27,16 @@ if (what === "turn") {
 }
 // pig : 8 sides of the run | pigrun : the run at 12 fps | pigclimb | pigfall | piggrab      env K, YAW
 import { DR_MOVES as N } from "../moves-draug.mjs";
-const cell = (f, x, y, k, yaw, id, X0 = 0, tilt = 0.06) => { resetIds(); const r = scene(f.people, f.solids, camera({ x: x - X0, y, k, yaw, tilt })); if (r.notes.length) console.log(id, r.notes.map((z) => `${z.kind} ${z.who} ${z.text}`).join(" | ")); return own(r.svg, id); };
+const NOTES = {}; process.on("exit", () => { for (const [q, v] of Object.entries(NOTES)) console.log(q, [...v].join(" ")); });
+const cell = (f, x, y, k, yaw, id, X0 = 0, tilt = 0.06) => { resetIds(); const r = scene(f.people, f.solids, camera({ x: x - X0, y, k, yaw, tilt })); for (const z of r.notes) { const q = `${id.split('_')[0]} ${z.kind} ${z.who} ${z.text.replace(/at [\d.]+ /, '').replace(/[\d.]+ hh/, '')}`; (NOTES[q] ??= new Set()).add(id.split('_')[1] + (z.v < 1 ? ':' + z.v.toFixed(2) : '')); } return own(r.svg, id); };
 export const pair = (o = {}) => ({ a: P.makeOla({ cap: false, vest: false, ...o.a }), b: P.makeLiv({ feet: "sock", ...o.b }) });
 if (what.startsWith("pig")) {
-  const k = +(env.K ?? 110), ab = pair({ a: env.VEST ? { cap: true, vest: true } : {} }), rows = [], W = k * 3.7, HH1 = k * 6.7;
+  const k = +(env.K ?? 110), ab = pair({ a: env.VEST ? { cap: true, vest: true } : {} }), rows = [], W = k * (what === "pigclimb" ? 5 : 3.7), HH1 = k * (what === "pigclimb" ? 9.6 : 6.7);
   if (what === "pig") { const m = N.piggyback({ ...ab, look: 1 }); rows.push(Array.from({ length: 8 }, (_, i) => [m.at(0.3), i * 45])); rows.push(Array.from({ length: 8 }, (_, i) => [m.at(0.3 + 0.155), i * 45])); }
   if (what === "pigrun") { const m = N.piggyback({ ...ab, look: 1 }); for (const y of [20, -75, 160]) rows.push(Array.from({ length: 8 }, (_, i) => [m.at(1 + i / 12), y])); }
   if (what === "pigclimb") { const m = N.piggyback({ ...ab, mode: "climb", look: 0.8 }); for (const y of (env.YAW ?? "35,80").split(",")) rows.push(Array.from({ length: 8 }, (_, i) => [m.at(1.4 * i / 7), +y])); }
   if (what === "pigfall") { const m = N.piggyback({ ...ab, mode: "fall", look: 0.6 }); for (const y of [30, -70]) rows.push(Array.from({ length: 8 }, (_, i) => [m.at(i * 0.12), y])); }
   if (what === "piggrab") { const m = N.piggyback({ ...ab, mode: "grab", look: 0.9, pull: 1, free: (t) => (t - 1) / 0.35 }); for (const y of [60, -60, 20]) rows.push(Array.from({ length: 8 }, (_, i) => [m.at(i * 0.2), y])); }
-  let s = ""; rows.forEach((L, r) => L.forEach(([f, yw], c) => { const x = W * (c + 0.5), y = HH1 * (r + 1) - 0.35 * k; if (what === "pigclimb") { const a = yw * Math.PI / 180; s += `<path d="M${x - 1.15 * k * Math.sin(a) - k * 0.9 * Math.cos(a)} ${y}v${-3.86 * k * 0.94}h${2 * (1.15 * k * Math.sin(a) + k * 0.9 * Math.cos(a))}V${y}Z" fill="#55557a"/>`; } s += cell(f, x, y, k, yw, `${what}${r}_${c}`); }));
+  let s = ""; rows.forEach((L, r) => L.forEach(([f, yw], c) => { const x = W * (c + 0.5), y = HH1 * (r + 1) - 0.35 * k; if (what === "pigclimb") { const c = camera({ x, y, k, yaw: yw, tilt: 0.06 }), q = (X, Y, Z) => c.px([X, Y, Z]).slice(0, 2).map((v) => v.toFixed(0)).join(" "), T = 1.15, h = 3.86; s += `<path d="M${q(-1.2, 0, -T)}L${q(-1.2, h, -T)}L${q(1.2, h, -T)}L${q(1.2, h, T)}L${q(1.2, 0, T)}Z" fill="#55557a"/><path d="M${q(-1.2, 0, T)}L${q(-1.2, h, T)}L${q(1.2, h, T)}L${q(1.2, 0, T)}Z" fill="#66668c"/><path d="M${q(-1.2, h, -T)}L${q(-1.2, h, T)}L${q(1.2, h, T)}L${q(1.2, h, -T)}Z" fill="#9a9ab8"/>`; } s += cell(f, x, y, k, yw, `${what}${r}_${c}`); }));
   save(what, Math.round(W * 8), Math.round(HH1 * rows.length), s);
 }
