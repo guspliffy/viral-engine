@@ -31,7 +31,7 @@ Rule for her: **nightmare body, tender gestures.** She is never softened until s
 5. **The cell**: brick, iron bed, bars, moon stripes on the floor.
 
 ## THE ONE PICTURE (I1 = I7)
-Two hands around a head, seen from the side, same size, same height in the frame, same hands. Shot 1 horizontal in candle light, shot 33 upright in moonlight. A viewer must recognise it in half a second. Same wooden creak.
+Two hands around a head, same place, same size, same hands (GP.HEAD). Shot 1 from the foot end of the coffin in candle light, shot 33 her back in moonlight. A viewer must recognise it in half a second. Same wooden creak.
 
 ## PROPS
 Two scarves (cloth that really slides, 23 is a cloth close-up), candles, handkerchief, hammer and nails, wooden hairbrush, hand bell sound only, spade, hat.
