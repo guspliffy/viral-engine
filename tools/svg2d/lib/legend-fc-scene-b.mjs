@@ -124,7 +124,7 @@ function s11(x) {
 function s12(x) {
   if (x.framing === "B") {
     const u = x.t - x.f0, t = x.t, S = FK.kitchen("STOVE", { t, flare: 0.9 * bump(u, 0.32, 0.75) }), f = clamp(u / 0.34), y = 300 + 760 * f * f, sq = kf(u, [0.34, 0], [0.46, 1], [0.95, 1]), sh = kf(u, [0.55, 1], [1.08, 0]), ch = kf(u, [0.4, 0], [1, 0.85]);
-    const c = sh < 0.03 ? "" : CH.scrap({ x: 540 + 9 * sq * Math.sin(u * 70), y, k: 460 * lerp(0.35, 1, sh), ang: -50 + 130 * f + 30 * sq * u, open: 0.45 * bump(u, 0.4, 0.3), look: [0, -1], t, squeal: sq }).svg;
+    const c = sh < 0.03 ? "" : CH.scrap({ x: 540 + 9 * sq * Math.sin(u * 70), y, k: 460 * lerp(0.35, 1, sh), ang: -50 + 130 * f + 30 * sq * u, open: 0.85 * bump(u, 0.38, 0.42), look: [0, -1], t, squeal: sq }).svg;
     let sp = ""; for (let i = 0; i < 26; i++) { const q = clamp((u - 0.34 - 0.5 * hash(i * 9)) / 0.6); if (q > 0 && q < 1) sp += oval(540 + (hash(i * 3) - 0.5) * 560 * q, 1060 - 620 * q * (0.4 + hash(i * 5)), 8 * (1 - q) + 2); }
     return cam(kf(u, [0, 1], [1.27, 1.07]), [540, 1050], 0, 0, S.back + `<g style="filter:brightness(${(1 - 0.7 * ch).toFixed(3)})">${c}</g>` + S.front + fill(sp, E.smoulderL) + S.light);
   }
@@ -139,40 +139,40 @@ function s12(x) {
 // 13: she hides her cross in his coat. One picture: her face over his shoulder, her hand and the cross at his pocket; the camera goes there
 const ptr = (cx, y, w, h, k) => FR.C([[cx - w / 2, y], [cx, y + 5], [cx + w / 2, y - 4], [cx + w * 0.52, y + h * 0.8], [cx + w * 0.38, y + h], [cx - w * 0.38, y + h + 4], [cx - w * 0.52, y + h * 0.8]], true, k ?? 0.32);
 function s13(x) {
-  const { s, t } = x, S = FK.kitchen("ROOM", { t, fire: 1 }), coat = at(x, "L13", 7), safe = at(x, "L13", 11), PX = 738, PY = 1392, down = kf(s, [0.35, 0], [coat - 0.25, 1]), rel = kf(s, [coat - 0.05, 0], [coat + 0.12, 1]), fall = clamp((s - coat) / 0.34), pat = kf(s, [coat + 0.4, 0], [coat + 0.75, 1]), tap = bump(s, safe, 0.2) + 0.8 * bump(s, safe + 0.3, 0.2);
-  const h = [lerp(lerp(700, 742, down), 742, pat), lerp(lerp(1130, PY - 192, down), PY + 48, pat) - 34 * tap - 30 * bump(s, coat + 0.35, 0.35)], sway = 4 * Math.sin(s * 1.5);
-  const g = PP.group([{ who: "louis", x: 640 + sway, y: 600, k: 330, t, yaw: 155, headYaw: 140, expr: "love", ...home, legs: false, hands: { L: { at: [402 + sway, 1128], z: -0.55 }, R: { at: [574 + sway, 1062], z: -0.75 } } }, { who: "adele", x: 383 + sway, y: 719, k: 330, t, z: -0.72, yaw: 28, headYaw: 35, pitch: kf(s, [0.3, 0], [1, 7], [2.2, 5], [2.9, -2]), look: kf(s, [0.3, [0.2, 0]], [0.6, [0.6, 0.8]], [coat + 0.5, [0.6, 0.8]], [safe, [0.1, -0.2]]), expr: expr(s, [0, "sad"], [safe + 0.05, "love", 0.5]), tear: 0.8, cross: false, legs: false, hands: { L: { at: [520 + sway, 1150], z: 1.25, pose: "relax", aim: [1, -0.1, 0] }, R: { at: h, z: 1.25, pose: pat > 0.5 ? "flat" : rel > 0.5 ? "relax" : "hold", aim: [lerp(0.25, -0.2, pat), 1, 0.05] } } }]);
-  const op = 1 - pat, bulge = kf(s, [coat + 0.2, 0], [coat + 0.4, 1]), W = 214, ph = 236, back = FR.form(FR.C([[PX - W / 2, PY - 2], [PX - W * 0.2, PY - 30 * op - 4], [PX + W * 0.25, PY - 32 * op - 4], [PX + W / 2, PY - 6], [PX + W * 0.3, PY + 26], [PX - W * 0.3, PY + 28]]), mix(M.coatLS, INK, 0.55), 6);
-  const front = FR.form(ptr(PX, PY + 6 * op, W, ph), M.coatL, 7, fill(FR.C([[PX + W * 0.18, PY - 20], [PX + W * 0.7, PY - 20], [PX + W * 0.7, PY + ph + 30], [PX - W * 0.3, PY + ph + 30], [PX + W * 0.24, PY + ph * 0.7]]), M.coatLS, 0.7) + line(FR.O([[PX - W * 0.4, PY + 30], [PX - W * 0.41, PY + ph * 0.6]]), M.coatLL, 7, 0.8) + line(FR.O([[PX - W * 0.5, PY + 24], [PX, PY + 32], [PX + W * 0.5, PY + 22]]), M.coatLS, 5) + (bulge > 0 ? cloth(PX - 6, PY + 128, 1.05, bulge) : ""), 4);
-  const cy = h[1] + 24, cr = fall >= 1 ? "" : PP.crossPendant({ x: 740, y: lerp(cy, PY + 60, fall * fall), k: 800, t, len: lerp(150, 60, fall), swing: 7 * Math.sin(s * 5) * (1 - fall) * (1 - down * 0.7), glow: 0.9 * kf(s, [0.1, 0], [0.5, 1]) }).svg;
+  const { s, t } = x, S = FK.kitchen("ROOM", { t, fire: 1 }), coat = at(x, "L13", 7), safe = at(x, "L13", 11), PX = 712, PY = 1424, down = kf(s, [0.35, 0], [coat - 0.25, 1]), rel = kf(s, [coat - 0.05, 0], [coat + 0.12, 1]), fall = clamp((s - coat) / 0.4), pat = kf(s, [coat + 0.4, 0], [coat + 0.75, 1]), tap = bump(s, safe, 0.2) + 0.8 * bump(s, safe + 0.3, 0.2);
+  const h = [lerp(lerp(590, 690, down), 690, pat), lerp(lerp(1052, PY - 272, down), PY + 44, pat) - 34 * tap - 30 * bump(s, coat + 0.35, 0.35)], sway = 4 * Math.sin(s * 1.5);
+  const lo = PP.person("louis", { x: 640 + sway, y: 600, k: 330, t, yaw: 155, headYaw: 140, expr: "love", ...home, legs: false, hands: { L: { at: [505 + sway, 1100], z: -0.75, over: false }, R: { at: [620 + sway, 1062], z: -0.75, over: false } } });
+  const ad = PP.person("adele", { x: 383 + sway, y: 719, k: 330, t, yaw: 28, headYaw: 35, pitch: kf(s, [0.3, 0], [1, 5], [2.2, 4], [2.9, -2]), look: kf(s, [0.3, [0.2, 0]], [0.6, [0.7, 0.45]], [coat + 0.5, [0.7, 0.45]], [safe, [0.1, -0.2]]), expr: expr(s, [0, "sad"], [safe + 0.05, "love", 0.5]), tear: 0.8, cross: false, legs: false, hands: { L: { at: h, z: 1.25, over: true, pose: pat > 0.5 ? "flat" : rel > 0.5 ? "relax" : "hold", aim: [lerp(0.7, 0.55, pat), lerp(0.7, 0.8, pat), 0.05] }, R: { at: [600 + sway, 1100], z: 0.2, over: false } } });
+  const op = 1 - pat, bulge = kf(s, [coat + 0.2, 0], [coat + 0.4, 1]), W = 184, ph = 214, back = FR.form(FR.C([[PX - W / 2, PY - 2], [PX - W * 0.2, PY - 30 * op - 4], [PX + W * 0.25, PY - 32 * op - 4], [PX + W / 2, PY - 6], [PX + W * 0.3, PY + 26], [PX - W * 0.3, PY + 28]]), mix(M.coatLS, INK, 0.55), 6);
+  const front = FR.form(ptr(PX, PY + 6 * op, W, ph), M.coatL, 7, fill(FR.C([[PX + W * 0.18, PY - 20], [PX + W * 0.7, PY - 20], [PX + W * 0.7, PY + ph + 30], [PX - W * 0.3, PY + ph + 30], [PX + W * 0.24, PY + ph * 0.7]]), M.coatLS, 0.7) + line(FR.O([[PX - W * 0.4, PY + 30], [PX - W * 0.41, PY + ph * 0.6]]), M.coatLL, 7, 0.8) + line(FR.O([[PX - W * 0.5, PY + 24], [PX, PY + 32], [PX + W * 0.5, PY + 22]]), M.coatLS, 5) + (bulge > 0 ? cloth(PX - 6, PY + 122, 0.92, bulge) : ""), 4);
+  const cy = h[1] + 24, cr = fall >= 1 ? "" : PP.crossPendant({ x: h[0] + 22, y: lerp(cy, PY + 60, fall * fall), k: 800, t, len: lerp(105, 60, fall), swing: 7 * Math.sin(s * 5) * (1 - fall) * (1 - down * 0.7), glow: 0.9 * kf(s, [0.1, 0], [0.5, 1]) }).svg;
   const clipD = FR.quad(-200, -200, 1300, PY + 14);
-  return cam(kf(s, [0.1, 1], [coat - 0.1, 1.34], [3.8, 1.4]), [690, 1230], 0, 0, S.back + S.table + S.things + g.svg + back + (s > coat - 0.4 ? FR.clip(clipD, cr) : cr) + front + (pat > 0 ? handOver(g, h, pat, sway, t) : "") + S.light);
+  return cam(kf(s, [0.1, 1], [coat - 0.1, 1.34], [3.8, 1.4]), [690, 1230], 0, 0, S.back + S.table + S.things + ad.front + lo.svg + back + (s > coat - 0.4 ? FR.clip(clipD, cr) : cr) + front + ad.hands + S.light);
 }
-// the pat: the same hand once more over the pocket's front
-const handOver = (g) => g.over ?? "";
 // a small cross that shows through the cloth
 function cloth(x, y, k, a) { const d = FR.P([[x - 9 * k, y - 62 * k], [x + 9 * k, y - 62 * k], [x + 9 * k, y - 30 * k], [x + 36 * k, y - 30 * k], [x + 36 * k, y - 11 * k], [x + 9 * k, y - 11 * k], [x + 9 * k, y + 52 * k], [x - 9 * k, y + 52 * k], [x - 9 * k, y - 11 * k], [x - 36 * k, y - 11 * k], [x - 36 * k, y - 30 * k], [x - 9 * k, y - 30 * k]]); return `<g opacity="${a.toFixed(2)}"><g transform="translate(${6 * k} ${7 * k})">${line(d, M.coatLS, 11 * k)}${fill(d, M.coatLS)}</g>${line(d, M.coatLL, 9 * k)}${fill(d, mix(M.coatL, M.coatLL, 0.45))}</g>`; }
 
 // ================================================================ field
 function strip(a, b, w, sag) { const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2 + sag, d = FR.O([a, [mx, my], b]); return line(d, INK, w + 12) + line(d, M.scarf, w) + line(FR.O([[a[0], a[1] + w * 0.26], [mx, my + w * 0.26], [b[0], b[1] + w * 0.26]]), M.scarfS, w * 0.34); }
+const bank = (YY) => fill(FR.C([[-140, YY], [120, YY - 26], [330, YY + 4], [560, YY - 20], [800, YY + 6], [1010, YY - 22], [1220, YY], [1220, 2100], [-140, 2100]], true, 0.3), M.snow) + fill(FR.C([[-140, YY + 6], [120, YY - 22], [330, YY + 8], [560, YY - 16], [640, YY + 14], [300, YY + 40], [-140, YY + 44]]), M.snowL, 0.8) + fill(FR.C([[500, YY + 190], [800, YY + 150], [1220, YY + 180], [1220, YY + 250], [760, YY + 230]]), M.snowS, 0.5);
 // 14 A: the scarf, twice.  B: his hand brushes over the pocket
 function s14(x) {
   const S = FL.field("EDGE", { t: x.t, snow: 0.2 }), t = x.t;
   if (x.framing === "A") {
     const { s } = x, j = bump(s, 0.35, 0.3) + bump(s, 0.95, 0.3), j2 = kf(s, [0.35, 0], [0.5, 1], [0.75, 0.3], [0.95, 0.3], [1.08, 1], [1.5, 0.6]), LX = 545 + 10 * Math.sin(s * 3.4), LY = 720 + 9 * j, gig = 0.5 + 0.5 * Math.sin(s * 15);
-    const c = CH.canoe({ t, ...SLEEP, yaw: 72, pitch: 7, D: 40, fit: { seat: "mid", x: 560, y: 1385, k: 74 } }), watch = kf(s, [1.5, 0], [1.85, 1]);
+    const c = CH.canoe({ t, ...SLEEP, yaw: 72, pitch: 7, D: 40, fit: { seat: "mid", x: 560, y: 1395, k: 86 } }), watch = kf(s, [1.5, 0], [1.85, 1]);
     const le = PP.person("leon", { x: LX, y: LY, k: 238, t, gag: 1, yaw: 4 * Math.sin(s * 3.4), headYaw: 8 * Math.sin(s * 3.4 + 0.6), roll: 5 * Math.sin(s * 3.4) , expr: "drunk", shake: 0.9, talk: 0.4 * gig, legs: false, hands: { L: { at: [LX - 215, 1235], z: 0.3, pose: "relax" }, R: { at: [LX + 215, 1235], z: 0.3, pose: "relax" } } });
     const kn = le.at.knot, hT = [lerp(kn[0] - 170, kn[0] - 235, j2), 900 - 26 * j2], hP = [lerp(kn[0] + 110, kn[0] + 168, j2), 862 - 26 * j2];
     const to = PP.person("tom", { x: 262 - 12 * j, y: 850, k: 205, t, yaw: 36, headYaw: 52, look: [0.9, -0.3], roll: -4 * j, expr: expr(s, [0, "effort"], [1.5, "suspicious"]), legs: false, hands: { R: { at: hT, z: 0.9, pose: "hold" }, L: { at: [170, 1240], z: 0.4, pose: "relax" } } });
     const pi = PP.person("pierre", { x: 890 + 12 * j, y: 800, k: 212, t, yaw: -38, headYaw: -54, look: [-0.9, -0.1], roll: 4 * j, expr: "stern", legs: false, hands: { L: { at: hP, z: 0.9, pose: "hold" }, R: { at: [975, 1230], z: 0.4, pose: "relax" } } });
     const lo = PP.person("louis", { x: 92, y: 745, k: 200, t, yaw: lerp(10, 50, watch), headYaw: lerp(-6, 66, watch), look: [lerp(-0.4, 0.9, kf(s, [1.4, 0], [1.55, 1])), 0], expr: expr(s, [0, "sad"], [1.5, "suspicious"]), legs: false });
-    return cam(kf(s, [0, 1], [2.5, 1.09]), [545, 800], 0, 0, S.back + lo.svg + le.svg + to.front + pi.front + strip([kn[0] - 24, kn[1] + 4], hT, 34, 16 * (1 - j2)) + strip([kn[0], kn[1]], hP, 34, 14 * (1 - j2)) + to.hands + pi.hands + c.back + c.front + S.front + S.light);
+    return cam(kf(s, [0, 1], [2.5, 1.09]), [545, 800], 0, 0, S.back + lo.svg + le.svg + to.front + pi.front + strip([kn[0] - 24, kn[1] + 4], hT, 34, 16 * (1 - j2)) + strip([kn[0], kn[1]], hP, 34, 14 * (1 - j2)) + to.hands + pi.hands + c.back + c.front + bank(1592) + S.front + S.light);
   }
   const u = t - x.f0, step = kf(u, [0, 0], [1.9, 1]), br = kf(u, [0.25, 0], [0.62, 1], [1.02, 1], [1.4, 0]), stop = kf(u, [0.6, 0], [0.7, 1], [0.98, 1], [1.1, 0]);
-  const c = CH.canoe({ t, ...SLEEP, yaw: 62, pitch: 14, D: 22, fit: { seat: 1, x: 560, y: 760, k: 150 } }), X = lerp(430, 500, step), Y = 700 - 24 * Math.sin(Math.PI * step), k = 285;
+  const c = CH.canoe({ t, ...SLEEP, yaw: 72, pitch: 6, D: 44, fit: { seat: "mid", x: 620, y: 1625, k: 150 } }), X = lerp(430, 500, step), Y = 645 - 24 * Math.sin(Math.PI * step), k = 285;
   const mk = (h) => PP.person("louis", { x: X, y: Y, k, t, yaw: 22, headYaw: lerp(40, 20, stop), pitch: 6 * stop, look: [lerp(0.8, -0.2, stop), lerp(0.1, 0.5, stop)], expr: "calm", legs: false, bow: 4, hands: h });
-  const R = { at: [840, 1240], z: 0.9, pose: "grip" }, pk = mk({ R }).at.pocket, H = [lerp(X - 240, pk[0] - 6 + 30 * stop, br), lerp(1330, pk[1] + 6 + 26 * kf(u, [0.6, 0], [1.3, 1]), br)], p = mk({ R, L: { at: H, z: 0.75, pose: "flat", aim: [0.5, 0.8, 0], palm: "away" } });
-  return cam(kf(u, [0, 1.02], [2, 1.12]), [430, 1150], 0, 0, S.back + c.back + p.front + cloth(pk[0] - 2, pk[1] + 44, 0.92, 1) + p.hands + S.front + S.light);
+  const R = { at: [800, 1475], z: 0.9, pose: "grip" }, pk = mk({ R }).at.pocket, H = [lerp(X - 240, pk[0] - 6 + 30 * stop, br), lerp(1200, pk[1] - 30 + 26 * kf(u, [0.6, 0], [1.3, 1]), br)], p = mk({ R, L: { at: H, z: 0.75, pose: "flat", aim: [0.5, 0.8, 0], palm: "away" } });
+  return cam(kf(u, [0, 1.02], [2, 1.12]), [430, 1150], 0, 0, S.back + p.front + cloth(pk[0] - 2, pk[1] + 44, 0.92, 1) + c.back + c.front + p.hands + S.front + S.light);
 }
 
 // 15: her light follows the prints; they stop
@@ -180,8 +180,7 @@ function s15(x) {
   const { s, t } = x, stop = at(x, "L15", 5), w = kf(s, [-0.4, 0], [stop - 0.25, 1]), X = lerp(120, 330, w), k = 205, Y = lerp(860, 800, w) - 9 * Math.abs(Math.sin(s * 5.2)) * (w < 1 ? 1 : 0), up = kf(s, [stop + 0.15, 0], [stop + 0.65, 1]), tr = kf(s, [stop - 0.1, 0], [stop + 0.3, 1]);
   const hx = X + 185, hy = 1130 - 40 * up, S = FL.field("TRACKS", { t, snow: 0.1, trickle: tr, trickleX: X + 10, steps: 0, lantern: { x: hx, y: hy + 110, r: 520, a: 0.75, pool: 1420 } });
   const p = PP.person("adele", { x: X, y: Y, k, t, pose: "walk", step: s * 0.85 * (w < 1 ? 1 : 0) + (w < 1 ? 0 : (stop - 0.25) * 0.85), yaw: 38, headYaw: kf(s, [0, 48], [stop, 52], [stop + 0.6, 22]), pitch: kf(s, [0, 17], [stop, 20], [stop + 0.15, 18], [stop + 0.6, -24]), look: kf(s, [stop, [0.6, 0.8]], [stop + 0.12, [0.3, 0]], [stop + 0.3, [0.1, -1]]), expr: expr(s, [0, "calm"], [stop - 0.4, "suspicious"], [stop + 0.25, "afraid", 0.3]), cross: false, light: { from: [hx, hy + 100], col: E.lantern, a: 0.35 }, hands: { R: { at: [hx, hy], z: 0.7, pose: "grip" } } });
-  const st = p.at.shoulderTop, sn = clamp((s - stop) / 1), cap = p.at.top;
-  const lie = sn <= 0 ? "" : fill(oval(st.L[0] + 8, st.L[1] + 2, 44 * sn, 11 * sn) + oval(st.R[0] - 6, st.R[1] + 2, 40 * sn, 10 * sn) + oval(cap[0], cap[1] + 8, 52 * sn, 13 * sn), M.snowL);
+  const lie = lying(p, 1, 0.8 * clamp((s - stop) / 1));
   return cam(kf(s, [0, 1.04], [3.7, 1.12]), [440, 1000], 0, 0, S.back + p.svg + lie + lantern(hx, hy + 20, 0.95, t).svg + glow(hx, hy + 130, 330, E.lantern, 0.45) + S.front + S.light);
 }
 
@@ -228,26 +227,26 @@ function s30(x) {
 function morning(o) {
   const { t } = o, S = FK.kitchen("TABLE", { t, cup: false, knock: o.knock ?? 0 }), sit = o.cup ?? 1;
   const p = PP.person("adele", { k: 330, t, year: true, cross: false, thin: 0.7, legs: false, table: S.at.table, ...o.p }), R = p.at.shoulderTopR, pk = p.at, sc = CH.scrap({ x: R[0] + (o.sx ?? 26), y: R[1] + (o.sy ?? 34), k: o.sk ?? 190, ang: o.sang ?? 58, open: o.open ?? 0, look: o.look ?? [0, -1], t: o.st ?? 0, squeal: 0 }).svg;
-  const cup = FR.cup({ x: 540 + (o.cx ?? 0), y: 1470 - 10 * (o.knock ?? 0), r: 58, steam: 0.25 * sit, t }).svg; void pk;
-  return cam(o.z ?? 1, o.zp ?? [540, 900], o.dx ?? 0, o.dy ?? 0, S.back + p.front + (o.scrapOver ? "" : sc) + S.table + S.things + cup + p.hands + (o.scrapOver ? sc : "") + S.front + S.light);
+  const back = (q) => (q ? `<g transform="translate(116 0)">${q}</g>` : ""), cup = FR.cup({ x: 490 + (o.cx ?? 0), y: 1458 - 10 * (o.knock ?? 0), r: 64, steam: 0.25 * sit, t }).svg; void pk;
+  return cam(o.z ?? 1, o.zp ?? [540, 900], o.dx ?? 0, o.dy ?? 0, back(S.back) + p.front + sc + back(S.table + S.things) + cup + p.hands + back(S.front + S.light));
 }
 function s32(x) {
   const { s, t } = x, bk = at(x, "L26", "bark.") + 0.2, c = kf(s, [0, 0], [bk + 0.15, 1]);
-  return morning({ t, z: lerp(1, 1.12, c) + 0.03 * kf(s, [bk, 0], [3.3, 1]), zp: [760, 1080], p: { x: 540, y: 770 + 3 * Math.sin(s * 1.4), yaw: -4, headYaw: -10, pitch: 15, look: [-0.1, 0.9], expr: "sad", blink: bump(s, 1.9, 0.22), hands: { L: { at: [462, 1502], z: 0.95, pose: "hold", aim: [0.8, 0.2, 0.3] }, R: { at: [618, 1502], z: 0.95, pose: "hold", aim: [-0.8, 0.2, 0.3] } } } });
+  return morning({ t, z: lerp(1, 1.12, c) + 0.03 * kf(s, [bk, 0], [3.3, 1]), zp: [760, 1080], p: { x: 490, y: 770 + 3 * Math.sin(s * 1.4), yaw: -4, headYaw: -10, pitch: 15, look: [-0.1, 0.9], expr: "sad", blink: bump(s, 1.9, 0.22), hands: { L: { at: [400, 1505], z: 0.95, pose: "hold", aim: [0.8, 0.1, 0.3] }, R: { at: [580, 1505], z: 0.95, pose: "hold", aim: [-0.8, 0.1, 0.3] } } } });
 }
 function s33(x) {
   const { s, t } = x, [k1, , k3] = x.knocks.map((k) => k - x.t0), th = at(x, "L27", 0), ju = spring(s, k3 + 0.1, 0.4, 1.1), e = kf(s, [k1 + 0.04, 0], [k1 + 0.16, 1]), h = kf(s, [k1 + 0.12, 0], [k1 + 0.45, 1]), dr = kf(s, [k3 + 0.05, 0], [k3 + 0.45, 1]), let_ = kf(s, [k3 + 0.02, 0], [k3 + 0.3, 1]);
-  const X = 540 - 24 * ju, Y = 770 - 128 * ju - 6 * bump(s, k1 + 0.1, 0.3), sob = ju > 0.9 ? 5 * Math.sin(s * 17) : 0;
-  return morning({ t, knock: x.knock, z: lerp(1.03, 1.08, clamp(s / 2.4)), zp: [560, 760], sy: 34, p: { x: X, y: Y + sob, yaw: lerp(-4, -14, dr), headYaw: lerp(-10, -36, dr), pitch: lerp(15 * (1 - h), -3, dr), look: [lerp(-0.1 * (1 - e) - 0.4 * e, -0.95, dr), lerp(0.9, 0, e)], talk: x.talk("L27", t), tear: kf(s, [k3 + 0.2, 0], [th, 1]), shake: 0.5 * ju * (ju > 0.95 ? 1 : 0), expr: expr(s, [0, "sad"], [k1 + 0.1, "gasp", 0.25], [k3 + 0.08, "cryLaugh", 0.25]), hands: { L: { at: [lerp(462, 330, let_), lerp(1502, 1530, let_) - 80 * Math.sin(Math.PI * let_)], z: 0.95, pose: "relax", aim: [0.5, 0.6, 0.3] }, R: { at: [lerp(618, 720, let_), lerp(1502, 1530, let_) - 80 * Math.sin(Math.PI * let_)], z: 0.95, pose: "relax", aim: [-0.5, 0.6, 0.3] } } } });
+  const X = 490 - 24 * ju, Y = 770 - 128 * ju - 6 * bump(s, k1 + 0.1, 0.3), sob = ju > 0.9 ? 5 * Math.sin(s * 17) : 0;
+  return morning({ t, knock: x.knock, z: lerp(1.03, 1.08, clamp(s / 2.4)), zp: [560, 760], sy: 34, p: { x: X, y: Y + sob, yaw: lerp(-4, -14, dr), headYaw: lerp(-10, -36, dr), pitch: lerp(15 * (1 - h), -3, dr), look: [lerp(-0.1 * (1 - e) - 0.4 * e, -0.95, dr), lerp(0.9, 0, e)], talk: x.talk("L27", t), tear: kf(s, [k3 + 0.2, 0], [th, 1]), shake: 0.5 * ju * (ju > 0.95 ? 1 : 0), expr: expr(s, [0, "sad"], [k1 + 0.1, "gasp", 0.25], [k3 + 0.08, "cryLaugh", 0.25]), hands: { L: { at: [lerp(400, 280, let_), lerp(1505, 1530, let_) - 80 * Math.sin(Math.PI * let_)], z: 0.95, pose: "relax", aim: [0.5, 0.6, 0.3] }, R: { at: [lerp(580, 690, let_), lerp(1505, 1530, let_) - 80 * Math.sin(Math.PI * let_)], z: 0.95, pose: "relax", aim: [-0.5, 0.6, 0.3] } } } });
 }
 function s34(x) {
-  const t = x.t, H = { L: { at: [330, 1530], z: 0.95, pose: "relax", aim: [0.5, 0.6, 0.3] }, R: { at: [720, 1530], z: 0.95, pose: "relax", aim: [-0.5, 0.6, 0.3] } };
+  const t = x.t, H = { L: { at: [280, 1530], z: 0.95, pose: "relax", aim: [0.5, 0.6, 0.3] }, R: { at: [690, 1530], z: 0.95, pose: "relax", aim: [-0.5, 0.6, 0.3] } };
   if (x.framing === "A") {
     const u = t - x.f0, tr = kf(u, [0.18, 0], [0.3, 1], [0.42, 0.4], [0.5, 1]), op = kf(u, [0.2, 0], [0.3, 0.1], [0.4, 0.05], [0.62, 1.12], [0.72, 1]), lk = kf(u, [0.7, 0], [0.86, 1]), z = 2.25 + 0.08 * u;
-    return morning({ t, z, zp: [0, 0], dx: 400 - 540 * 2.25, dy: 150 - 642 * 2.25 - 20 * u, sang: 58 - 26 * kf(u, [0.15, 0], [0.6, 1]) + 2.5 * tr * Math.sin(u * 60) * (u < 0.55 ? 1 : 0), sk: 190 + 26 * kf(u, [0.15, 0], [0.6, 1]), open: op, look: [-0.75 * lk + 0.1, -0.85 * lk], st: 0, p: { x: 516, y: 642, yaw: -14, headYaw: -36, look: [-0.95, 0], tear: 1, expr: "cryLaugh", idle: 0.3, hands: H } });
+    return morning({ t, z, zp: [0, 0], dx: 400 - 490 * 2.25, dy: 150 - 642 * 2.25 - 20 * u, sang: 58 - 26 * kf(u, [0.15, 0], [0.6, 1]) + 2.5 * tr * Math.sin(u * 60) * (u < 0.55 ? 1 : 0), sk: 190 + 26 * kf(u, [0.15, 0], [0.6, 1]), open: op, look: [-0.75 * lk + 0.1, -0.85 * lk], st: 0, p: { x: 466, y: 642, yaw: -14, headYaw: -36, look: [-0.95, 0], tear: 1, expr: "cryLaugh", idle: 0.3, hands: H } });
   }
   const u = t - x.f0, m = kf(u, [0.02, 0], [0.17, 1]), kn = x.knocks.map((k) => k - x.f0), ey = kf(u, [kn[0] + 0.02, 0], [kn[0] + 0.14, 1]), z = 1, hold = clamp(1 - u / 0.4);
-  return morning({ t: x.f0 + 0.3 * (1 - hold), knock: x.knock * 0.6, z, sang: 32, sk: 226, open: 1, look: [lerp(-0.7, -0.15, kf(u, [0.6, 0], [0.75, 1])), lerp(-0.8, 0, kf(u, [0.6, 0], [0.75, 1]))], cx: 60, p: { x: 470, y: 650, k: 300, yaw: 2, headYaw: lerp(-20, 4, m), look: [lerp(0.1, -1, ey), 0], tear: 0.5 + 0.5 * kf(u, [kn[0] + 0.1, 0], [3.4, 1]), expr: "terror", idle: 0, mouthHand: "L", mouthU: m, hands: { R: { at: [690, 1520], z: 0.95, pose: "relax", aim: [-0.5, 0.6, 0.3] } } } });
+  return morning({ t: x.f0 + 0.3 * (1 - hold), knock: x.knock * 0.6, z, sang: 32, sk: 226, open: 1, look: [lerp(-0.7, -0.15, kf(u, [0.6, 0], [0.75, 1])), lerp(-0.8, 0, kf(u, [0.6, 0], [0.75, 1]))], cx: 40, p: { x: 470, y: 650, k: 300, yaw: 2, headYaw: lerp(-20, 4, m), look: [lerp(0.1, -1, ey), 0], tear: 0.5 + 0.5 * kf(u, [kn[0] + 0.1, 0], [3.4, 1]), expr: "terror", idle: 0, mouthHand: "L", mouthU: m, hands: { R: { at: [690, 1520], z: 0.95, pose: "relax", aim: [-0.5, 0.6, 0.3] } } } });
 }
 
 const SHOTS = { 4: s4, 5: s5, 6: s6, 7: s7, 8: s8, 10: s10, 11: s11, 12: s12, 13: s13, 14: s14, 15: s15, 16: s16, 28: s28, 30: s30, 32: s32, 33: s33, 34: s34 };
