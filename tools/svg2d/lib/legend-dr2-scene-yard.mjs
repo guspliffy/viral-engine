@@ -65,7 +65,7 @@ export function P3(S) {
   const { t } = S, cam = { ...DP.cam("GROUND", { dx: 0.3 - 0.08 * t, dz: -0.13, dh: 0.12, zoom: 1.22 }), hy: 930 + 7 * S.shake * Math.sin(t * 70) }, Yd = Y.yard(cam, t, { graves: (i) => (i === 9 ? S.grave : i === 10 ? 0.2 + 0.1 * t : 0), snow: 0.35 });
   const kids = place(mk("pig3", () => N.piggyback({ a: ola(), b: liv(), look: 0.8, side: "L" })).at(t), cam, -1.75, 13.75 - 2.5 * (S.run - 0.1), -84), L = D.lid({ cam, i: 9, wx: -0.62, wz: 12.8, wy: 0.02, heading: -90, tilt: S.tilt, snow: S.snow, inside: true });
   const [a, b] = [L.at.topL, L.at.topR].sort((p, q) => p[0] - q[0]), h = (wx, wz, to, side, seed, u) => { const p = st(cam, wx, wz); return u > 0.01 ? D.groundHand({ ...p, u, v: 0, side, t, seed, size: 1.12, to }).all : ""; };   // rooted in the snow left and right of the grave, the lobes on the corners of the lid
-  return Yd.back + Yd.mid + kids.svg + L.all + Y.lip(cam, 9, S.grave) + h(1.28, 12.18, [a[0] + 14, a[1] + 6], 1, 1, S.hands[0]) + h(1.36, 13.42, [b[0] - 14, b[1] + 6], -1, 2, S.hands[1]) + Yd.front + Yd.light;
+  return Yd.back + Yd.mid + kids.svg + L.all + Y.lip(cam, 9, S.grave) + h(1.28, 12.27, [a[0] + 66, a[1] + 34], 1, 1, S.hands[0]) + h(1.36, 13.33, [b[0] - 66, b[1] + 30], -1, 2, S.hands[1]) + Yd.front + Yd.light;
 }
 
 // ================================================================ 16: over the wall
@@ -73,13 +73,13 @@ const W16 = { x: 0.55, z: 20.5, yaw: 42, T: 1.4 };
 export const st16 = (s) => ({ t: s, u: clamp(0.24 + 0.76 * s / W16.T), run: Math.max(0, s - W16.T), hit: s - 1.9, claws: [2.12, 2.32, 2.55, 2.62, 2.72].map((a) => clamp((s - a) / 0.28)), glow: 0.55 + 0.45 * soft(0.6, 2.2, s), come: soft(0.2, 2.1, s), rise: soft(2.2, 3.4, s) });
 export function P16(S) {
   const { t } = S, sh = pop(0, 0.35, S.hit), cam = DP.cam("WALL", { dz: 3.6, dx: -0.35 + 0.1 * soft(0, 2, t), zoom: 1.42, py: 300 + 14 * sh * Math.sin(t * 60) }), Yd = Y.yard(cam, t, { seaGlow: S.glow, waterOver: 0.6 * out(0, 0.5, S.hit) * (1 - 0.35 * soft(0.7, 1.4, S.hit)), snow: 0.4 });
-  const c = S.come, cr = B.crowd(t, { cam, line: [[1.1 - 0.15 * S.rise, 25 - 2.6 * c - 0.9 * S.rise], [-0.75, 24.6 - 1.6 * c], [2.6, 26 - 3 * c]], dir: [0, 0], wave: false, open: 1, part: 1, rise: lerp(0.75, 1, c) });
+  const c = S.come, cr = B.crowd(t, { cam, line: [[1.1 - 0.15 * S.rise, 25 - 2.6 * c - 0.9 * S.rise], [-0.75, 24.6 - 1.6 * c], [2.6, 26 - 3 * c]], dir: [0, 0], wave: false, open: 1, part: 1, headLod: t > 1.6 ? 1 : 2, rise: lerp(0.75, 1, c) });
   const a = W16.yaw * Math.PI / 180, dir = [Math.sin(a), -Math.cos(a)], climb = S.run <= 0, stum = pop(0.02, 0.45, S.run), go = 0.62 + 2.3 * S.run - 0.25 * (1 - Math.exp(-S.run * 5)), X = climb ? W16.x : W16.x + dir[0] * go, Z = climb ? W16.z : W16.z + dir[1] * go;
   const fb = { sea: 0.35, seaFrom: -1 }, mv = climb ? mk("cl16", () => N.piggyback({ a: ola(), b: liv(), mode: "climb", look: 0.8, side: "R", u: () => NOW.u, wet: 0.6, faceB: fb })) : mk("rn16", () => N.piggyback({ a: ola(), b: liv(), look: 0.8, side: "R", wet: 0.6, phase: 0.27 - W16.T / BEAT, lean: () => 16 * NOW.st, faceB: fb }));
   const kids = place(at(mv, { ...S, st: stum }, t), cam, X, Z, W16.yaw), behind = climb && S.u < 0.42;
   const claw = ([x, side, size, an], i) => { const u = S.claws[i]; if (u <= 0) return ""; const p = Y.wallTop(cam, x), dig = soft(0.1, 1.2, t - 2.9 - 0.06 * i), h = B.draugHand({ x: p.x, y: p.y + (lerp(0.12, -0.03, out(0, 0.5, u)) + 0.05 * dig + 0.012 * Math.sin(t * 9 + i * 2) * dig) * p.m, ang: lerp(-70, an, soft(0.3, 1, u)) + 5 * pop(1, 0.2, u), k: size * p.m, side, pose: "lay", t, seed: x + 3 }); return h.back + h.front; };
   const L = [[-0.35, 1, 0.42, 78], [1.05, -1, 0.36, 100], [0.2, -1, 0.34, 66], [1.5, 1, 0.4, 84], [0.66, 1, 0.31, 96]].map(claw).join(""), w = Y.wallTop(cam, 0.4);
-  return Yd.back + cr.back + (behind ? kids.svg : "") + Yd.mid + spray(w, S.hit, 1080) + L + Yd.light + (behind ? "" : kids.svg) + (climb ? "" : kicks(cam, t, () => [X, Z], 0.27 - W16.T / BEAT)) + Yd.front;
+  return thin(Yd.back, 0.8) + thin(cr.back, 0.9) + (behind ? kids.svg : "") + thin(Yd.mid, 0.9) + spray(w, S.hit, 1080) + L + Yd.light + (behind ? "" : kids.svg) + (climb ? "" : kicks(cam, t, () => [X, Z], 0.27 - W16.T / BEAT)) + Yd.front;
 }
 // the wave hits the stones: one breaking body of water jumps up behind the wall, a torn white crest on it, then it falls over the top
 function spray(w, h, wide) {
@@ -119,7 +119,7 @@ export function P17B(S) {
 export const st17C = (s, d, end = 1.55) => { const t = s < end ? s : end + 0.07 * (s - end) + 0.93 * (1 - Math.exp(-(s - end) * 12)) / 12; return { t, s, shout: soft(0, 0.12, s) * (1 - soft(end, end + 0.14, s)), seek: soft(end + 0.08, end + 0.18, s), over: 0.66 + 0.18 * soft(0.1, end, s), reach: soft(0.3, end, s) }; };
 export function P17C(S) {
   const { t } = S, z = 16.95 - 0.35 * t, cam = DP.cam("ROW", { dx: 0.1, dz: 0.45 - 0.35 * t, dh: 0.15 }), Yd = Y.yard(cam, S.t, { waterOver: 0.3, seaGlow: 0.8, snow: 0.4 });
-  const mv = mk("pig17c", () => N.piggyback({ a: ola(), b: liv(), look: 0.42, shout: () => NOW.shout, wet: 0.6, face: () => ({ talk: NOW.talk ?? 0, look: [0.35 * Math.sin(NOW.seek * 5), 0.3 + 0.5 * NOW.seek] }), faceB: { expr: "fright", blink: 0, sea: 0.3, seaFrom: 1 } }));
+  const mv = mk("pig17c", () => N.piggyback({ a: ola(), b: liv(), look: 0.42, shout: () => NOW.shout, wet: 0.6, face: () => ({ talk: NOW.talk ?? 0, blink: NOW.shout > 0.5 ? 0 : undefined, look: [0.35 * Math.sin(NOW.seek * 5), 0.3 + 0.5 * NOW.seek] }), faceB: { expr: "fright", blink: 0, sea: 0.3, seaFrom: 1 } }));
   const kids = place(nod(at(mv, S, t), 0, { nod: 12 * S.seek - 15 * S.shout }), cam, -0.42, z, -14), cap = kids.at.cap;
   const d = B.draug("climb", { ...st(cam, -0.15, 19.75), t, u: S.over, wall: Y.wallTop(cam, 0).y, flip: true, hand: [lerp(860, cap.x + 90, S.reach), lerp(330, cap.y - 90, S.reach)], look: [cap.x, cap.y], part: 1, glow: 0.8, sway: 0.5 * Math.sin(t * 2.6) });
   return Yd.back + halo(d.at.face[0], d.at.face[1] + 60, 760, 0.6) + Yd.mid + d.back + d.front + d.hands + scr(d.light) + Yd.front + Yd.light + Y.shadowUnder(cam, -0.42, z, 0.4) + kids.svg + kicks(cam, t, (q, sd) => [-0.42 + 0.05 * sd, 16.95 - 0.35 * q]);
@@ -132,7 +132,7 @@ export const st18 = (s, d) => ({ t: s, d, u: rowAt(s), jolt: THUDS.reduce((v, T,
 export function P18A(S) {
   const { t } = S, cam = DP.cam("LONGROW", { dx: 0.12 * soft(0, 2, t), py: 960 + 9 * S.jolt * Math.sin(t * 75), zoom: 1 + 0.03 * soft(0, 2, t) }), Yd = Y.yard(cam, t, { snow: 0.4, seaGlow: 0.4 }), R = D.row(t, { cam, u: S.u });
   const kids = place(mk("stand18", () => N.piggyback({ a: ola(), b: liv(), mode: "stand", look: (q) => 0.55 + 0.35 * Math.sin(q * 2.4), side: "R" })).at(t), cam, -2.3, 5.2, 40);
-  return thin(Yd.back + Yd.mid + R.back, 0.8) + Y.shadowUnder(cam, -2.3, 5.2, 0.6) + thin(kids.svg, 0.8) + R.mid.map((q) => thin(q.svg, q.i > 3 ? 0.8 : 0.5)).join("") + Yd.front + Yd.light;
+  return thin(Yd.back + Yd.mid + R.back, 1) + Y.shadowUnder(cam, -2.3, 5.2, 0.6) + thin(kids.svg, 0.8) + R.mid.map((q) => thin(q.svg, q.i > 3 ? 1 : 0.6)).join("") + Yd.front + Yd.light;
 }
 export function P18E(S) {
   const { t } = S, u = soft(1.7, 3.7, t), cam = { world: "yard", x: 3.5 - 0.12 * u, z: 9.3 + 0.5 * u, h: 2.9, head: -23 + 1.5 * u, f: 1650, hy: 640 + 9 * S.jolt * Math.sin(t * 75) }, Yd = Y.yard(cam, t, { snow: 0.4, seaGlow: 0.6 }), R = D.row(t, { cam, u: S.u, stand: [0, 0, 0, 0, 0, 0, 0, 0.1, 0.1, 0.1, 0.1, 0.1] });
