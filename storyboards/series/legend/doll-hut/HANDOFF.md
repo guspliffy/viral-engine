@@ -1,7 +1,7 @@
 # HANDOFF: legend-doll-hut (The doll in the hut / the Tuntschi; the Alps; recipe A, all code)
 
 A new thread reads this file + its card `docs/rules/cards/build.md`, nothing else; `docs/series/folklore-paper.md` by section when a step needs it.
-**STATUS: DELIVERED, 23 Dec 2026. Film, cover, post pack and costs: `/mnt/project-files/videos/folklore-legend/doll-in-the-hut/DELIVERY.md`. The clip PR waits for "merge it".**
+**STATUS: DELIVERED, 23 Dec 2026. Version 2 (scarier doll) 24 Dec. Film, cover, post pack and costs: `/mnt/project-files/videos/folklore-legend/doll-in-the-hut/DELIVERY.md`. The clip PR waits for "merge it".**
 
 ## Where
 - Thread: T1 "Write the doll in the hut story", 23 Dec 2026. Build branch: none yet; start `doll-hut-video` from the latest `origin/main`. `voices/doll-hut` + `voices/doll-hut-b` are throwaway branches, never merge them (Jonny can delete them).
