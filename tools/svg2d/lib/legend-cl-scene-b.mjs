@@ -86,13 +86,13 @@ export const FRAME = {
     return push(s, R.back + `<g id="${id}">${j.svg}</g>` + ph + clipTo(`M${f1(h[0] - 74)} ${f1(h[1])}a74 58 0 1 0 148 0a74 58 0 1 0 -148 0Z`, `<use href="#${id}"/>`) + R.light);
   },
   snow(s) {
-    const R = HM.snow({ t: s.t, police: s.police, open: s.open, tracks: s.tracks }), j = s.k ? miss("26", PP.carry({ view: "front", jess: { x: s.x, y: s.y, k: s.k, pose: "run", step: s.step, expr: "panic", talk: s.puffTalk }, toby: { x: s.x - 0.62 * s.k, y: s.y + 0.22 * s.k, k: 0.82 * s.k, u: 1, expr: "watch" }, t: s.t, rim: E.police })) : null;
+    const R = HM.snow({ t: s.fall, police: s.police, open: s.open, tracks: s.tracks }), j = s.k ? miss("26", PP.carry({ view: "front", jess: { x: s.x, y: s.y, k: s.k, pose: "run", step: s.step, expr: "panic", talk: s.puffTalk }, toby: { x: s.x - 0.62 * s.k, y: s.y + 0.22 * s.k, k: 0.82 * s.k, u: 1, expr: "watch" }, t: s.t, rim: E.police })) : null;
     return push(s, R.back + (j ? j.svg + s.puffs.map(([a, i]) => puff(j.at.mouth, s.k, a, i)).join("") : "") + R.front + R.light);
   },
   lap(s) {
     const R = HM.home("ARMNEAR", { t: s.t }), l = miss("27", PP.lap({ jess: { ...P("ARMNEAR", "jess"), ...s.jess }, toby: { ...P("ARMNEAR", "toby"), ...s.toby }, t: s.t, light: WARM }));
     const p = s.police ? miss("27p", PP.person("police", { ...P("ARMNEAR", "police", s.poff), t: s.t, light: WARM, ...s.police })) : null, nd = s.needle && p ? threadNeedle(p.at.handL, s.needle, s.t) : "";
-    return push(s, R.back + R.mid + (p ? p.front : "") + l.front + (s.phone ? phoneAt(l.at.phone, { t: s.t }) : "") + l.hands + R.front + (p ? nd + p.hands + (nd ? clipTo(`M-200 -200H1700V${f1(p.at.handL[1] - 44)}H-200Z`, nd) : "") : "") + R.light);
+    return push(s, R.back + R.mid + (p ? p.front : "") + l.front + (s.phone ? phoneAt(l.at.phone, { t: s.t }) : "") + l.hands + R.front + (p ? nd + p.hands + (nd ? clipTo(`M-200 -200H${f1(p.at.handL[0] - 58)}V2100H-200Z`, nd) : "") : "") + R.light);
   },
   collar(s) { const R = HM.home("NEIWALL", { t: s.t }); return push(s, R.back + R.mid + PP.collarNeedle({ x: 430, y: 1150, k: 900, u: s.u, t: s.t }).svg + R.light); },
   wide(s) {
@@ -129,7 +129,7 @@ function shut(at, u) { const a = clamp(u / 0.6), b = clamp((u - 0.6) / 0.4), h =
 // a breath in the cold: a = its age 0..1
 const puff = (m, k, a, i) => { if (a <= 0 || a >= 1) return ""; const r = k * lerp(0.08, 0.3, Math.sqrt(a)), x = m[0] + k * (0.24 + 0.75 * a), y = m[1] + k * (0.04 - 0.22 * a); let d = ""; for (let j = 0; j < 4; j++) { const q = j / 4 * 6.283 + i, z = r * (0.52 + 0.2 * rnd(i, j)), X = x + Math.cos(q) * r * 0.55, Y = y + Math.sin(q) * r * 0.36; d += `M${f1(X - z)} ${f1(Y)}a${f1(z)} ${f1(z * 0.8)} 0 1 0 ${f1(2 * z)} 0a${f1(z)} ${f1(z * 0.8)} 0 1 0 ${f1(-2 * z)} 0Z`; } return pth(d, M.snowL, 0.55 * (1 - a) * Math.min(1, a * 8)); };
 // the long needle in the policeman's fingers, the black thread hangs from it
-const threadNeedle = (g, o, t) => CR.needleProp({ x: g[0] - 22, y: g[1] + 34, len: o.len, w: 17, ang: o.ang, thread: [[g[0] - 30, g[1] + 120], [g[0] - 14 + 5 * hz(t, 0.6), g[1] + 220], [g[0] - 34 + 9 * hz(t, 0.6, -0.6), g[1] + 330]] }).svg;
+const threadNeedle = (g, o, t) => CR.needleProp({ x: g[0] + 20, y: g[1] - 6, len: o.len, w: 17, ang: o.ang, thread: [[g[0] - 10, g[1] + 110], [g[0] - 14 + 5 * hz(t, 0.6), g[1] + 220], [g[0] - 34 + 9 * hz(t, 0.6, -0.6), g[1] + 330]] }).svg;
 
 // one bead of light runs along the needle
 const needleLine = (g, ang, len) => { const a = ang * Math.PI / 180, l = len * 0.72, e = [g[0] - Math.cos(a) * l * 0.28, g[1] - Math.sin(a) * l * 0.28]; return (u) => [e[0] + Math.cos(a) * l * u, e[1] + Math.sin(a) * l * u]; };
@@ -137,13 +137,13 @@ const bead = (at, u) => { if (u == null || u <= 0 || u >= 1) return ""; const [x
 
 // 22: both arms wide, a hand on each wall in turn; the right glove (screen left) carries the needle, point toward her
 function arms22(u, ph) { const e = u * u * (1.6 - 0.6 * u), a = V.STAIRSDOWN.people.clown20, b = V.STAIRSDOWN.people.clown22, k = lerp(a[2], b[2], e), x = lerp(a[0], b[0], e), y = lerp(a[1], b[1], e), w = Math.sin(ph * Math.PI);
-  return { L: { at: [x - k * (1.5 + 0.12 * w), y + k * (0.25 + 0.4 * w)], ang: -20, pose: "pinch", bend: -1, needleAng: 62, needleLen: 0.8 }, R: { at: [x + k * (1.62 - 0.12 * w), y + k * (0.55 - 0.45 * w)], ang: -50, pose: "reach", bend: 1 } }; }
+  return { L: { at: [x - k * (1.5 + 0.12 * w), y + k * (0.25 + 0.4 * w)], ang: -20, pose: "pinch", bend: -1, needleAng: 62, needleLen: 0.8 }, R: { at: [x + k * (1.62 - 0.12 * w), y + k * (0.2 - 0.38 * w)], ang: -50, pose: "reach", bend: 1 } }; }
 
 // ================================================================ STATES
 export function stateOf(n, t, x) {
   const s = x.s, b = { t }; switch (n) {
     case 19: {
-      const wl = x.word("L19", "phone"), wk = wl - x.t0, up = seg(s, 0.15, 0.85), cam = t >= wl, settle = 10 * hump(s, 0.8, 1.15);
+      const wl = x.word("L19", "phone"), wk = wl - x.t0, up = seg(s, 0.22, 0.68), cam = t >= wl, settle = 10 * hump(s, 0.62, 0.98);
       return { f: "phoneUp", ...b, ph: [lerp(740, 800, up), lerp(1690, 960, up) - settle + 2.5 * hz(t, 0.9)], phH: lerp(620, 760, up), glow: cam ? 1 : 0.4 + 0.25 * up, screen: cam ? "camera" : "home", pic: cam ? camPic({ k: 118, y: 400 }, x.mood) : "", z: 1 + 0.03 * lin(s, 0, x.d), at: [700, 980],
         jess: { expr: ex(s, [[0, "stare"], [0.55, "ask"], [wk + 0.08, "focus"]], 0.22), look: tk(s, [[0, [0, 0.4]], [0.3, [0.5, 0.7]], [0.8, [0.9, 0.05]]]), headYaw: tk(s, [[0, -4], [0.25, -4], [0.75, 18]]), roll: tk(s, [[0.2, 0], [0.8, -3]]), talk: 0.32 * hump(s, wk + 0.55, wk + 1.15), dy: 0 } };
     }
@@ -165,20 +165,20 @@ export function stateOf(n, t, x) {
     }
     case 26: {
       const u = lin(s, 0.1, x.d), e = Math.pow(u, 0.78), k = 88 * Math.pow(4.7, e), v = (k - 88) / (414 - 88), stp = s * 1.75, lift = Math.abs(hz(stp, 1)) * 0.1 * k;
-      return { f: "snow", ...b, open: seg(s, 0, 0.18), police: 0.05 + s * 0.72, tracks: Math.min(1, v * 1.1), k: s < 0.06 ? 0 : k, x: 540 + 22 * v + 0.05 * k * hz(stp, 1), y: lerp(712, 985, Math.pow(v, 0.55)) - lift, step: stp, puffTalk: 0.3, puffs: [0, 1, 2, 3].map((i) => [(s - 0.35 - i * 0.4) / 0.62, i]), dx: 4 * hz(stp, 1) * v, dy: 5 * hz(stp, 2) * v };
+      return { f: "snow", ...b, fall: s + 4.4, open: seg(s, 0, 0.18), police: 0.05 + s * 0.72, tracks: Math.min(1, v * 1.1), k: s < 0.06 ? 0 : k, x: 540 + 22 * v + 0.05 * k * hz(stp, 1), y: lerp(712, 985, Math.pow(v, 0.55)) - lift, step: stp, puffTalk: 0.3, puffs: [0, 1, 2, 3].map((i) => [(s - 0.35 - i * 0.4) / 0.62, i]), dx: 4 * hz(stp, 1) * v, dy: 5 * hz(stp, 2) * v };
     }
     case 27: {
       const w = (i) => x.word("L22", i), but = w(5), cut = w(8), end = x.voEnd("L22");
       if (t >= cut) return { f: "collar", ...b, u: 0.12 + 0.88 * lin(t, cut + 0.05, x.t1 - 0.3), z: 1 + 0.03 * lin(t, cut, x.t1), at: [560, 1100] };
       const r = seg(t, but - 0.2, cut + 0.05);
-      return { f: "lap", ...b, z: 1 + 0.02 * lin(s, 0, 2), jess: { expr: ex(t, [[x.t0, "relief"], [but - 0.1, "puzzled"]]), look: tk(t, [[x.t0, [0.8, -0.5]], [but, [0.8, -0.4]], [cut, [0.75, 0.5]]]), headYaw: tk(t, [[x.t0, 20], [but, 20], [cut, 10]]), roll: -3 }, toby: { expr: "tired" }, poff: { dy: 6 * hz(t, 0.5) },
+      return { f: "lap", ...b, z: 1 + 0.02 * lin(s, 0, 2), jess: { blink: t > but - 0.25 ? 0 : undefined, expr: ex(t, [[x.t0, "relief"], [but - 0.1, "puzzled"]]), look: tk(t, [[x.t0, [0.8, -0.5]], [but, [0.8, -0.4]], [cut, [0.75, 0.5]]]), headYaw: tk(t, [[x.t0, 20], [but, 20], [cut, 10]]), roll: -3 }, toby: { expr: "tired" }, poff: { dy: 6 * hz(t, 0.5) },
         police: { yaw: -48, headYaw: -52, pitch: lerp(10, 15, r), bow: lerp(9, 13, r), lean: -8, expr: ex(t, [[x.t0, "kind"], [but, "puzzled"]]), talk: x.talk("L22", t), look: tk(t, [[x.t0, [-0.8, 0.3]], [but, [-0.8, 0.3]], [but + 0.2, [-0.5, 0.75]]]), hands: { L: { at: [lerp(690, 610, r), lerp(1470, 1240, r)], z: 0.9, pose: "rest", palm: "down", aim: [-1, lerp(0.35, 0.05, r), 0.1] }, R: { at: [930, 1500], z: 0.7, pose: "grip", aim: [-0.8, 0.4, 0.2], cap: true } } } };
     }
     case 28: {
       const q = t - x.f0;
-      if (x.framing === "A") { const go = ease(lin(q, 0.35, 1.25)), w = x.word("L23", "phone"); return { f: "lap", ...b, phone: true, z: 1.02 + 0.02 * lin(s, 0, 2), needle: { len: 270, ang: -97 },
+      if (x.framing === "A") { const go = ease(lin(q, 0.35, 1.25)), w = x.word("L23", "phone"); return { f: "lap", ...b, phone: true, z: 1.02 + 0.02 * lin(s, 0, 2), needle: { len: 330, ang: 171 },
         jess: { expr: "puzzled", talk: x.talk("L23", t), look: tk(t, [[x.t0, [0.95, 0.1]], [x.t0 + 0.25, [0.95, 0.1]], [w, [0.45, 0.95]], [w + 0.5, [0.45, 0.95]], [w + 0.7, [0.9, 0]]]), headYaw: 14, pitch: tk(t, [[x.t0 + 0.2, 3], [w, 12], [w + 0.5, 12], [w + 0.75, 3]]), hands: { R: { pose: "phoneFront", at: [640, 1420], h: 290, ang: -8 } } }, toby: { expr: "watch", look: [0.7, -0.6] },
-        poff: { dx: 640 * go, dy: -90 * ease(lin(q, 0.1, 0.8)) }, police: { yaw: lerp(-48, 30, seg(q, 0.3, 0.8)), headYaw: lerp(-46, 34, seg(q, 0.25, 0.7)), pitch: lerp(14, 4, seg(q, 0.1, 0.6)), bow: lerp(12, 0, seg(q, 0.1, 0.7)), lean: lerp(-8, 0, seg(q, 0.1, 0.7)), expr: "puzzled", look: [-0.6, 0.75], hands: { L: { at: [745 + 640 * go, 1300 - 40 * seg(q, 0, 0.5)], z: 0.9, pose: "hold", aim: [-0.75, -0.45, 0.2] }, R: { at: [950 + 640 * go, 1500 - 60 * go], z: 0.6, pose: "grip", aim: [-0.8, 0.4, 0.2], cap: true } } } }; }
+        poff: { dx: 640 * go, dy: -90 * ease(lin(q, 0.1, 0.8)) }, police: { yaw: lerp(-48, 30, seg(q, 0.3, 0.8)), headYaw: lerp(-46, 34, seg(q, 0.25, 0.7)), pitch: lerp(14, 4, seg(q, 0.1, 0.6)), bow: lerp(12, 0, seg(q, 0.1, 0.7)), lean: lerp(-8, 0, seg(q, 0.1, 0.7)), expr: "puzzled", look: [-0.6, 0.75], hands: { L: { at: [745 + 640 * go, 1300 - 40 * seg(q, 0, 0.5)], z: 0.9, pose: "rest", palm: "down", aim: [-1, -0.12, 0.1] }, R: { at: [950 + 640 * go, 1500 - 60 * go], z: 0.6, pose: "grip", aim: [-0.8, 0.4, 0.2], cap: true } } } }; }
       const out = lin(q, 0, 0.95), dr = lin(t, x.f0, x.f1);
       return { f: "wide", ...b, door: lerp(0.8, 0.12, seg(q, 0.7, 1.15)), edge: 820 + 200 * seg(q, 0.62, 0.95), phone: true, police: q > 0.96 ? null : { x: lerp(872, 912, out), y: lerp(600, 508, out), k: lerp(110, 54, out), yaw: 172, step: q * 1.15 }, dx: 50 * ease(dr), z: 1.05, at: [540, 960],
         jess: { expr: "puzzled", talk: x.talk("L23", t), look: tk(q, [[0.3, [0.7, 0]], [0.8, [0.3, 0.9]]]), pitch: tk(q, [[0.3, 2], [0.8, 11]]), headYaw: tk(q, [[0.3, 20], [0.8, 8]]), hands: { R: { pose: "phoneFront", at: [662, 1335], h: 135, ang: -8 } } }, toby: { expr: "watch", look: [0.7, -0.8] } };
