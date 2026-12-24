@@ -40,15 +40,16 @@ const crumbs = (x, y, a, n = 9, k = 1, seed = 1) => { if (a < 0 || a > 0.8) retu
 const spoonIn = (at, k) => TH.spoon({ x: at.grip?.[0] ?? at.grip?.x, y: at.grip?.[1] ?? at.grip?.y, len: at.l ?? 0.7 * k, ang: at.rot ?? 120, soup: 0.5 }).svg;
 
 // ================================================================ the framings
+const LAID = { end: [330, 1650], tips: [1035, 1575] };      // where the bundle lies in both halves of 25: its handle end behind her knee
 // 25a  u 0 stone up .. 1 stone in the hole | dug 0..1 | chips s since the last blow | girl { ... }
 export function bury(st = {}) {
-  const t = st.t ?? 0, q = V.BURY, S = WI.place("BURY", { t, dug: st.dug ?? 0.5, chips: st.chips ?? null }), g = PG.girl("dig", { t, u: st.u ?? 0, light: 1, ...(st.girl ?? {}) }), b = TL.bundle(q.bundle, { t, snow: 0.25, rim: 1, rimCol: PE.M.rimC });
-  return cam(st, [560, 1200], 0.05, S.back + flatShadow(330, 1880, 330, 50, 0.3) + g.back + g.hands + flatShadow(590, 1640, 420, 26, 0.34, -4) + b.svg + S.mid + S.front + S.glow + S.light, [0, st.shake ?? 0]);
+  const t = st.t ?? 0, q = V.BURY, S = WI.place("BURY", { t, dug: st.dug ?? 0.5, chips: st.chips ?? null }), g = PG.girl("dig", { t, u: st.u ?? 0, light: 1, ...(st.girl ?? {}) }), b = TL.bundle(LAID, { t, snow: 0.25, rim: 1, rimCol: PE.M.rimC });
+  return cam(st, [560, 1200], 0.05, S.back + flatShadow(690, 1650, 350, 26, 0.34, -5) + b.svg + g.back + g.hands + S.mid + S.front + S.glow + S.light, [0, st.shake ?? 0]);
 }
 // 25b  dy px (she hangs dy lower) | kick 0..1
 export function lift(st = {}) {
-  const t = st.t ?? 0, S = WI.place("BURY", { t, dug: 0.85 }), dy = st.dy ?? 0, g = PG.girl("lifted", { t, kick: st.kick ?? 1, dy, light: 1, ...(st.girl ?? {}) }), d = PH.dad("liftHands", { t, pits: g.at.pits.map(([x, y], i) => [x + (i ? 58 : -58), y]), light: 1 }), b = TL.bundle(V.BURY.bundle, { t, snow: 0.25, rim: 1, rimCol: PE.M.rimC });
-  return cam(st, [540, 900], 0.04, S.back + flatShadow(540, 1800, 260, 40, 0.3) + flatShadow(590, 1640, 420, 26, 0.34, -4) + b.svg + d.back + g.back + d.front + S.mid + S.front + S.glow + S.light);
+  const t = st.t ?? 0, S = WI.place("BURY", { t, dug: 0.85 }), dy = st.dy ?? 0, g = PG.girl("lifted", { t, kick: st.kick ?? 1, dy, light: 1, ...(st.girl ?? {}) }), d = PH.dad("liftHands", { t, pits: g.at.pits, light: 1 }), b = TL.bundle(LAID, { t, snow: 0.25, rim: 1, rimCol: PE.M.rimC });
+  return cam(st, [540, 900], 0.04, S.back + flatShadow(540, 1800, 260, 40, 0.3) + flatShadow(690, 1650, 350, 26, 0.34, -5) + b.svg + g.back + d.front + g.hands + S.mid + S.front + S.glow + S.light);
 }
 // 26   give 0..1 | brush 0..1 one stroke | snow 0..1 on the bundle | dust [[x, y, a, seed]] falling snow | dad { }, girl { }
 export function give(st = {}) {
@@ -116,7 +117,7 @@ const D = {
   25(t, x) {
     PE.mood("day", "night", 0.3); const k = clock(x)[25], u0 = (t - x.t0) / (x.t1 - x.t0);
     if (t < k.cut) {
-      let u = 0, chips = null, dug = 0.35, sh = 0; k.dig.forEach((d, i) => { const up = i + 1 < k.dig.length ? 1 : 0.72; u = Math.max(u, clamp((t - d + 0.13) / 0.13) ** 2 * (1 - up * ease(t, d + 0.07, d + 0.3))); if (t >= d) { chips = t - d; dug = 0.35 + 0.17 * (i + ease(t, d, d + 0.12)); } sh += 5 * pulse(t, d, 0.18) * Math.cos((t - d) * 70); });
+      let u = 0, chips = null, dug = 0.35, sh = 0; k.dig.forEach((d, i) => { const up = i + 1 < k.dig.length ? 1 : 0.72; u = Math.max(u, clamp((t - d + 0.13) / 0.13) ** 2 * (1 - up * ease(t, d + 0.07, d + 0.3))); if (t >= d) { chips = t - d > 0.03 ? t - d : null; dug = 0.35 + 0.17 * (i + ease(t, d, d + 0.12)); } sh += 5 * pulse(t, d, 0.18) * Math.cos((t - d) * 70); });
       const a = ease(t, k.dog + 0.06, k.dog + 0.18), q = V.BURY.heads.girl;
       return bury({ t, push: u0, u, chips, dug, shake: sh, girl: a > 0 ? { head: { yaw: lerp(q.yaw, 58, a), pitch: lerp(q.pitch, -8, a), roll: -5 * a }, look: [lerp(0.4, 1, a), lerp(0.9, 0, a)], expr: { from: "dig", to: "exposed", u: a }, jerk: 0 } : {} });
     }
