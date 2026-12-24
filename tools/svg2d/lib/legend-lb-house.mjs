@@ -17,7 +17,7 @@
 //   at(name) -> [x, y]   RUN, OVER: beams (the wolf's back touches here) bed6 (top of the 6th bed) sill (Mama's feet) lamp bolt1 bolt2 edge (where her hand takes the wing)
 //            SHUT, SIT: ring sill lineL lineR fistL fistR shoulder | BOLTS: bolt1 bolt2 | EAR, WAIT: wood | UNDER: gap | BARS: bed pillow
 //   Also: planks / bolt / quadMap / KIT for legend-lb-room.mjs.
-// NOTES: no keyhole, no lock, no writing. Deterministic (hash seeds, t).
+// NOTES: light on wood = overlay paths: never wrap mid / light in a group with opacity, filter or clip-path (they would turn grey). SHUT: the room stays gold while the mood turns cold. No keyhole, no lock, no writing. Deterministic (hash seeds, t).
 import * as LB from "./legend-lb-look.mjs";
 import * as BP from "./legend-lb-plan.mjs";
 const { M, E, wob, hash, mix, lerp, clamp, uid } = LB;
