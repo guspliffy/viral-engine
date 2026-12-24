@@ -5,7 +5,7 @@
 //   COMMON o:  t (seconds) | calm 0..1 (1 = moves in the wave of the field, 0 = the wind has stopped, she stands still) | sway (-1..1 instead of the wind) | x, y, k (centre and height of her FACE)
 //     yaw (- = her face turns to screen left), roll (180 = upside down), pitch | lookAt: [px, py] (both pupils to that point: his eyes, nearly always) or look: [-1..1, -1..1]
 //     mouth: { shape: "rest" | "wait" (open, waiting) | "a" | "o" | "m", open 0..1 }   or  mouth: LD.say(v, t)  with any talk value v 0..1 (for the lips BEFORE him: v of t + 0.15)
-//     gape 0..1 (15: the tall black hole) | crumbs 0..1 (clay falls while she speaks) | dim 0..1 (face dark in the hood; > .8 = only the eyes) | dark 1 | -1 (which half is in shadow)
+//     gape 0..1 (15: the tall black hole) | crumbs 0..1 (clay falls while she speaks) | dim 0..1 (face dark in the hood; .86 = only the eyes) | dark 1 | -1 (which half is in shadow)
 //   at: eyeL, eyeR, mouth, chin, tip, crown (px); poses with the blade round his neck also: edge(u) (0 = left, .5 = under his chin, 1 = right: for a tear, a thread, a glint), blade [x, y], lift (px to raise HIS head), grip
 //   THE BLADE: near 0..1 = LP.BLADE[shot] (ramp it from [0] to [1]; 0 far left, .3 a hand away, .6 on the cloth, .9 at the skin, 1 = lifts the chin by at.lift). shine 0..1 moves the light along the edge.
 //
@@ -43,10 +43,10 @@ const V = LP.VIEWS, ez = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const swayOf = (o, x) => (o.sway ?? LL.wind(o.t ?? 0, x ?? 540)) * (o.calm ?? 1);
 const out = (r) => ({ back: "", front: "", top: "", at: {}, ...r });
 // ---- the sickle round a neck
-const GAP = knots([[0, 2.6], [0.3, 1.05], [0.6, 0.42], [0.9, 0.06], [1, -0.02]]);
+const GAP = knots([[0, 1.9], [0.3, 1.05], [0.6, 0.42], [0.9, 0.06], [1, -0.02]]);
 export function ring(neckX, neckY, neckW, near = 0.6, o = {}) {
-  const k = o.k ?? neckW * 3.2, lift = (o.lift ?? neckW * 0.3) * sm(0.9, 1, near), w = neckW * (o.wide ?? 0.62), rx = o.r ?? neckW * 2.75, ry = rx * (o.flat ?? 0.6), yE = neckY + neckW * GAP(near) - lift, cx = neckX + neckW * 0.12 - neckW * 1.3 * sm(0.3, 0, near), cy = yE - ry + w * 0.5;
-  const a0 = o.a0 ?? 188, a1 = lerp(o.a1 ?? -14, 48, sm(0.3, 0, near)), s0 = [cx + rx * Math.cos(a0 * D2R), cy + ry * Math.sin(a0 * D2R)], grip = o.grip ?? [s0[0] - k * 0.1, s0[1] - k * 0.42], dg = dist(grip, s0) || 1, tang = lp(s0, grip, Math.min(0.5, (k * 0.15) / dg));
+  const k = o.k ?? neckW * 3.2, lift = (o.lift ?? neckW * 0.3) * sm(0.9, 1, near), w = neckW * (o.wide ?? 0.62), rx = o.r ?? neckW * 2.75, ry = rx * (o.flat ?? 0.6), yE = neckY + neckW * GAP(near) - lift, away = sm(0.34, 0, near) * neckW, cx = neckX + neckW * 0.12 - 3.4 * away, cy = yE - ry + w * 0.5;
+  const a0 = o.a0 ?? 188, a1 = o.a1 ?? -14, s0 = [cx + rx * Math.cos(a0 * D2R), cy + ry * Math.sin(a0 * D2R)], grip = o.grip ? add(o.grip, [-3.4 * away, 1.2 * away]) : [s0[0] - k * 0.1, s0[1] - k * 0.42], dg = dist(grip, s0) || 1, tang = lp(s0, grip, Math.min(0.5, (k * 0.15) / dg));
   const s = B.sickle({ cx, cy, rx, ry, a0, a1, w, tang, grip, k, split: false, flat: 0.5, shine: o.shine ?? 0.5 });
   return { back: "", front: s.front, handle: s.handle, edge: (u) => s.edge(clamp((a0 - lerp(170, 0, u)) / (a0 - a1))), at: { lift, y: yE, grip, end: s.at.end, dir: s.at.dir, tip: s.at.tip, touch: [neckX, yE] } };
 }
@@ -83,7 +83,7 @@ function bowed(o, D) {
 }
 function withSickle(o, W, D) { // her left-screen arm with the sickle round his neck
   const { neck, nw, handle } = D, near = o.near ?? D.near ?? 0.6, r = ring(neck[0], neck[1], nw, near, { grip: o.grip ?? handle, k: D.sk ?? W.k * 0.8, lift: o.lift, shine: o.shine ?? 0.5 + 0.35 * W.sw, r: D.r, a0: D.a0, a1: D.a1 }), dir = r.at.dir;
-  const sh = W.Bd ? W.Bd.at.l : D.sh, el = o.elbow ?? D.el ?? add(lp(sh, r.at.grip, 0.52), [-0.16 * W.kb, 0]), hk = D.hk ?? W.kb * 0.3, L = limb({ sh, el, grip: r.at.grip, ang: D.ha ?? (dir + 180) * 0 + 78, hk, pose: "grip", flip: D.flip ?? -1, k: W.kb, sw: W.sw, holding: "sickle", edge: D.edge ?? !W.Bd, sleeve: !!W.Bd, seed: 1 });
+  const sh = W.Bd ? W.Bd.at.l : D.sh, el = o.elbow ?? (D.el && add(D.el, [(r.at.grip[0] - handle[0]) * 0.55, 0])) ?? add(lp(sh, r.at.grip, 0.52), [-0.16 * W.kb, 0]), hk = D.hk ?? W.kb * 0.3, L = limb({ sh, el, grip: r.at.grip, ang: D.ha ?? (dir + 180) * 0 + 78, hk, pose: "grip", flip: D.flip ?? -1, k: W.kb, sw: W.sw, holding: "sickle", edge: D.edge ?? !W.Bd, sleeve: !!W.Bd, seed: 1 });
   return { r, L };
 }
 export function ear(o = {}) {
@@ -174,7 +174,7 @@ export function belt(o = {}) {
   const u = has ? clamp(h8) : 0, inn = ez(u / 0.38), tie = ez((u - 0.4) / 0.32), go = ez((u - 0.8) / 0.2), top = [lx, yR(lx) + 6], q = (1 - 0.72 * (has ? tie : 0)), sg = sw * 9, L0 = [[-4, 0], [-46 * q, 70], [-58 * q, 140], [-26 * q, 196], [4, 204], [34 * q, 190], [58 * q, 132], [40 * q, 60], [5, 0]].map(([a, b]) => add(top, rot([a, b * (has ? lerp(1, 0.8, tie) : 1)], sg * (dr ? 1.6 : 0.7)))), loop = B.cord(L0, 13, k * 0.9), knot = `<path d="${blob([[-20, -6], [4, -18], [22, -4], [20, 20], [0, 30], [-22, 18]].map((p) => add(top, p)))}" fill="${M.cord}" stroke="${INK}" stroke-width="4"/>` + fill(swell(add(top, [-14, 14]), add(top, [0, -2]), add(top, [16, 4]), 6), M.cordD);
   let his = "", hands = "", at = {};
   if (has) {
-    const fall = dr * dr * 1500, c = add([lerp(lx + 210, lx + 6, inn), lerp(ly + 760, ly + 236, inn) + fall], [sg * 2 * (1 - dr), 0]), roll = lerp(24, 3, inn) + sg * 0.5 + 46 * dr * dr, H = strawHat({ x: c[0], y: c[1], k: hk, size: 1, seed: 1, wear: 0.55, pitch: lerp(52, 70, inn) - 30 * dr, roll });
+    const fall = dr * dr * 1500, c = add([lerp(lx + 210, lx + 6, inn), lerp(ly + 1230, ly + 236, inn) + fall], [sg * 2 * (1 - dr), 0]), roll = lerp(24, 3, inn) + sg * 0.5 + 46 * dr * dr, H = strawHat({ x: c[0], y: c[1], k: hk, size: 1, seed: 1, wear: 0.55, pitch: lerp(52, 70, inn) - 30 * dr, roll });
     his = (u > 0.02 ? (dr < 0.05 ? `<ellipse cx="${f1(c[0] + 34)}" cy="${f1(c[1] + 34)}" rx="${f1(hk * 0.8)}" ry="${f1(hk * 0.75)}" fill="${M.linenD}" opacity=".6"/>` : "") + H.svg : ""); at.hat = c;
     if (u > 0.001 && u < 0.999 && !dr) { const pl = 58 * Math.sin(Math.PI * clamp((u - 0.42) / 0.36)), gl = [lerp(lx - 60, lx - 36, inn) - pl - go * 900, lerp(ly + 60, ly - 10, tie) - go * 60], gr = [lerp(c[0] + 150, lx + 44, ez((u - 0.36) / 0.1)) + pl + go * 700, lerp(c[1] - 40, lerp(ly + 60, ly - 10, tie), ez((u - 0.36) / 0.1)) - go * 40], off = (1 - ez(u / 0.14)), Gl = add(gl, [-760 * off, 120 * off]), hq = 200;
       const La = limb({ sh: [-560, 420], el: [lerp(-210, -190, inn) - go * 500, 1230], grip: Gl, ang: -22, hk: hq, pose: "tie", flip: -1, k: 430, sw, owner: "lady.L", sleeve: false, edge: true, seed: 1 }), Ra = limb({ sh: [1640, 460], el: [1330 + go * 500, 1290], grip: gr, ang: 202, hk: hq, pose: "tie", flip: 1, k: 430, sw, owner: "lady.R", sleeve: false, edge: true, seed: 2 }); hands = La.arm + La.hand.front + Ra.arm + Ra.hand.front; at.hands = [Gl, gr]; }

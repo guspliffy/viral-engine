@@ -93,7 +93,7 @@ export function face(o = {}) {
     const rows = 34, L = [], R = []; for (let i = 0; i <= rows; i++) { const b = lerp(-0.5, 0.5, i / rows); let mn = Infinity, mx = -Infinity, pm, px; for (let a = -100; a <= 100; a += 8) { const s = surf(a * D2R, b), X = s[0] * cy + s[2] * sy; if (X < mn) (mn = X), (pm = s); if (X > mx) (mx = X), (px = s); } L.push(proj(pm)); R.push(proj(px)); }
     const sil = curve([...R, ...L.slice().reverse()], true); F += inked(sil, M.crackD, lw);
     const CB = mix(mix(M.clay, M.clayL, 0.62), M.rootL, 0.14), CE = mix(M.clayS, M.clay, 0.35); let under = "", plates = "", hole = "", inner = "", cr1 = "", dust = [], hi = "";
-    const tones = [], black = (o.dim ?? 0) > 0.8, cells = (black ? [] : CELLS).map((c) => ({ ...c, p: c.pts.map(([s, b]) => C(s, b)), z: C(...c.c)[2] })).sort((a, b) => a.z - b.z);
+    const tones = [], black = (o.dim ?? 0) >= 0.86, cells = (black ? [] : CELLS).map((c) => ({ ...c, p: c.pts.map(([s, b]) => C(s, b)), z: C(...c.c)[2] })).sort((a, b) => a.z - b.z);
     coarse(() => { for (const c of cells) {
       let ar = 0; c.p.forEach((a, i) => { const b = c.p[(i + 1) % c.p.length]; ar += a[0] * b[1] - a[1] * b[0]; }); if (ar < k * k * 0.0002 || !box(c.p)) continue;
       if (GONE.has(c.i)) { hole += blob(c.p); continue; }
@@ -142,7 +142,7 @@ export function face(o = {}) {
     // roots grow out of the holes, crumbs fall
     const rt = []; HOLES.forEach((h, i) => { const c = C(...h.c); if (Math.cos(h.c[0] / 0.37 + yaw * D2R) < 0.12) return; const s = h.c[0] < 0 ? -1 : 1; for (let j = 0; j < (i === 3 ? 0 : i === 2 ? 2 : 4); j++) { const a0 = (s < 0 ? 180 : 0) + s * (i === 2 ? -30 : 1) * (-26 + j * 24) + roll, L2 = k * (0.17 + 0.13 * rnd(i, j)) * (i === 2 ? 0.7 : 1); rt.push({ at: add(c, [jit(i, j) * 0.022 * k, jit(j, i) * 0.03 * k]), ang: a0, len: L2, w: k * 0.019 * (1 - j * 0.16), n: 4 }); } });
     if (o.veil) { const F0 = F; F = ""; const e = [-0.62, -0.5, -0.36, -0.22, -0.1, 0, 0.12, 0.24, 0.38, 0.5, 0.62].map((q, i) => { const v = proj([q, 0.1 + 0.025 * jit(i, 88) + 0.04 * q * q, 0.34]); return v; }); F += `<path d="${curve(e)}L${P(proj([0.8, -0.9, 0]))}L${P(proj([-0.8, -0.9, 0]))}Z" fill="${E.hole}" opacity="${Math.round(o.veil * 86) / 100}"/>`; F = F0 + clip(sil, F); }
-    if (o.dim) F += `<path d="${sil}" fill="${E.hole}" opacity="${Math.round(o.dim * 100) / 100}"/>` + balls;
+    if (o.dim) F += `<path d="${sil}" fill="${E.hole}" opacity="${Math.round(Math.max(o.dim, sm(0.6, 0.86, o.dim)) * 1000) / 1000}"/>` + balls;
     F += roots(rt, { sway: wind + 0.25 * Math.sin(t * 1.3), seed: 4, lw: lw * 0.5 });
     if (crumbs > 0) { let c1 = ""; for (let i = 0; i < 14; i++) { const T = 0.7 + 0.5 * rnd(i, 91), n0 = t / T + rnd(i, 92), u = n0 - Math.floor(n0), id = Math.floor(n0) * 17 + i, src = S(jit(id, 1) * 0.16, 0.12 + 0.3 * rnd(id, 2)), r = k * (0.004 + 0.008 * rnd(id, 3)) * sm(0, 0.08, u) * sm(1, 0.8, u) * crumbs, q = [src[0] + jit(id, 4) * 0.08 * k * u + wind * 0.05 * k * u, src[1] + 0.62 * k * u * u]; if (r > 0.4) c1 += poly([0, 1, 2, 3, 4].map((j) => { const f = j * 1.257 + id + u * 4; return add(q, [Math.cos(f), Math.sin(f)], r * (0.7 + 0.5 * rnd(id, j + 9))); })); } F += `<path d="${c1}" fill="${M.clay}" stroke="${INK}" stroke-width="${f1(lw * 0.35)}"/>`; }
   }
