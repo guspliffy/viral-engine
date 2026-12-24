@@ -1,0 +1,105 @@
+{
+ "_about": "Hide your teeth (Headless Mule, Brazil), folklore recipe A, 24 Dec 2026. N the usual storyteller, G Grandpa, R Rosa young, K the granddaughter (12). The Mule's crying = sound work with Rosa's voice, not a line.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "G": {
+   "cast": "grandpa"
+  },
+  "R": {
+   "cast": "young-woman"
+  },
+  "K": {
+   "cast": "girl"
+  }
+ },
+ "lines": [
+  [
+   "L306",
+   "N",
+   "Eyes. Nails. Teeth.",
+   "the usual storyteller"
+  ],
+  [
+   "L406",
+   "N",
+   "Eyes. Nails. Teeth.",
+   "the usual storyteller"
+  ],
+  [
+   "L309",
+   "N",
+   "He had never seen her smile. She always covered her mouth.",
+   "the usual storyteller"
+  ],
+  [
+   "L409",
+   "N",
+   "He had never seen her smile. She always covered her mouth.",
+   "the usual storyteller"
+  ],
+  [
+   "L310",
+   "N",
+   "Two burns, where a bridle sits.",
+   "the usual storyteller"
+  ],
+  [
+   "L410",
+   "N",
+   "Two burns, where a bridle sits.",
+   "the usual storyteller"
+  ],
+  [
+   "L316",
+   "N",
+   "He didn't.",
+   "the usual storyteller"
+  ],
+  [
+   "L416",
+   "N",
+   "He didn't.",
+   "the usual storyteller"
+  ],
+  [
+   "L320",
+   "K",
+   "Grandpa, how did you get Grandma?",
+   "cheeky"
+  ],
+  [
+   "L420",
+   "K",
+   "Grandpa, how did you get Grandma?",
+   "cheeky"
+  ],
+  [
+   "L326",
+   "K",
+   "Grandma?",
+   "unsure"
+  ],
+  [
+   "L426",
+   "K",
+   "Grandma?",
+   "unsure"
+  ]
+ ],
+ "say": {
+  "L306": "Eyes. Nails. Teeth.",
+  "L406": "Eyes, nails, teeth.",
+  "L309": "He had never seen her smile. She always covered her mouth.",
+  "L409": "He had never seen her smile; she always covered her mouth.",
+  "L310": "Two burns, where a bridle sits.",
+  "L410": "Two burns. Where a bridle sits.",
+  "L316": "Everyone was hiding. He didn't.",
+  "L416": "They all lay down. He didn't.",
+  "L320": "Grandpa, how did you get Grandma?",
+  "L420": "Grandpa, how did you get Grandma to marry you?",
+  "L326": "It is so dark out here. Grandma? Where are you?",
+  "L426": "Who is crying out there? Grandma? Is it you?"
+ }
+}
