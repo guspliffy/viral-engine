@@ -40,3 +40,58 @@ function f0(x, shot, name) { const s = TIM.shots.find((q) => q.shot === shot), f
 export const hit = (shot, x, name) => { const v = HITS[shot][name]; return typeof v === "function" ? v(x) : v; };
 const SHOTS = {};
 export function draw(shot, t, x) { PP.resetIds(); return (SHOTS[shot + (x.framing ?? "")] ?? SHOTS[shot])(t, x, (n) => hit(shot, x, n)); }
+
+// ---------------------------------------------------------------- pens of time
+const V = GP.VIEWS, { M, E, INK } = GB, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a, b, u) => a + (b - a) * u, D2R = Math.PI / 180;
+const sm = (a, b, v) => { const u = clamp((v - a) / (b - a || 1e-6)); return u * u * (3 - 2 * u); };
+const out3 = (a, b, v) => 1 - (1 - clamp((v - a) / (b - a || 1e-6))) ** 3, in2 = (a, b, v) => clamp((v - a) / (b - a || 1e-6)) ** 2;
+const bump = (a, b, v) => { const u = clamp((v - a) / (b - a)); return Math.sin(Math.PI * u) ** 2; };                 // 0 -> 1 -> 0
+const jerk = (s, t0, amp = 1, hz = 3.4, d = 7) => (s < t0 ? 0 : amp * Math.sin((s - t0) * hz * 2 * Math.PI) * Math.exp(-(s - t0) * d));   // the small stop of a heavy thing
+const keys = (s, L) => { if (s <= L[0][0]) return L[0][1]; for (let i = 1; i < L.length; i++) if (s < L[i][0]) { const u = sm(L[i - 1][0], L[i][0], s), a = L[i - 1][1], b = L[i][1]; return Array.isArray(a) ? a.map((v, j) => lerp(v, b[j], u)) : lerp(a, b, u); } return L.at(-1)[1]; };
+const at3 = ([x, y, k]) => ({ x, y, k }), who = (view, w) => at3(V[view].people[w]), G = (tr, body) => `<g transform="${tr}">${body}</g>`, cam = (z, p, dx, dy, body) => G(GP.push(z, p, dx, dy), body);
+const veil = (c, a) => (a > .004 ? `<rect x="-200" y="-200" width="1480" height="2320" fill="${c}" opacity="${a.toFixed(3)}"/>` : "");
+
+// ---------------------------------------------------------------- over the mother's shoulder at Clara's back: 17B 19 21 24
+const CANDLE = { from: [130, 1560], a: .5 };
+const BK = who("BACK", "clara");
+function backView(t, q) {   // q: { z, p, dx, dy, clara, mother (person opts | null), under (svg on Clara), over }
+  const R = RO.room("BACK", { t, ...(q.room ?? {}) }), C = claraBack({ ...BK, seat: V.BACK.seat, expr: "stare", ...q.clara });
+  const m = q.mother ? PP.person("mother", { ...who("BACK", "mother"), t, yaw: -148, headYaw: -138, expr: "knowing", legs: false, ...q.mother }) : null;
+  return cam(q.z ?? 1, q.p ?? [540, 900], q.dx ?? 0, q.dy ?? 0, G(`translate(${q.rx ?? -100} 0)`, R.back + R.mid) + C.svg + (q.on ? q.on(C) : "") + (m ? m.front + m.hands : "") + (q.over ?? "") + R.front + G(`translate(${q.rx ?? -100} 0)`, R.light));
+}
+SHOTS[24] = (t, x, h) => {
+  const s = x.s, turn = (v) => turnSteps(v - h("turn1"), { n: 5, deg: 36, move: h("stop1") - h("turn1"), stop: h("turn2") - h("stop1") });
+  const tilt = (v) => 62 * in2(h("sink"), h("land") - .12, v) ** .9 + (v > h("land") - .12 ? jerk(v, h("land") - .12, 7, 2.6, 6) : 0), b = bump(3.0, 4.0, s) * .5 + sm(3.05, 3.5, s) * .5;
+  return backView(t, { z: lerp(1.03, 1.42, sm(.1, 3.7, s)), p: [480, 880], dx: lerp(0, 20, sm(.1, 3.7, s)), dy: lerp(0, -30, sm(.1, 3.7, s)),
+    clara: { head: { turn: turn(s), tilt: tilt(s) }, late: { turn: turn(s - .13), tilt: tilt(s - .15) }, scarf: null, dark: sm(100, 178, turn(s)) },
+    mother: { wear: "green", idle: .25, light: { ...CANDLE, col: E.candlePool }, rim: E.fireRim, x: 930, y: V.BACK.people.mother[1] - 16 * b } });
+};
+HAS.push(24);
+// 21: her back in front of the camera, she puts the candle on the stool, goes to the right and sits down behind her daughter
+SHOTS[21] = (t, x, h) => {
+  const s = x.s, c = h("candle"), go = sm(c + .12, h("sit"), s), sit = sm(h("sit") - .3, h("sit") + .18, s), col = keys(s, [[h("collar") - .28, 0], [h("collar"), 1], [h("collar") + .62, 1], [h("fold"), 0]]), fold = sm(h("collar") + .62, h("fold") + .1, s), lit = sm(c - .12, c + .5, s);
+  const mx = lerp(470, 905, go), my = lerp(960, V.BACK.people.mother[1], sit) + 26 * jerk(s, h("sit") + .1, .5, 1.6, 5) - 22 * bump(c + .15, h("sit") - .1, s), k = lerp(390, 330, go), down = 1 - sm(c, c + .3, s);
+  const tug = 7 * Math.sin((s - h("collar")) * 11) * sm(h("collar"), h("collar") + .1, s) * (1 - sm(h("collar") + .5, h("collar") + .62, s)), back = sm(c + .06, c + .5, s);
+  return backView(t, { z: lerp(1.03, 1.12, sm(0, x.d, s)), p: [520, 1000], room: { candle: lit },
+    clara: { scarf: "yellow", expr: "shut", head: { tilt: 9 }, breath: 0 },
+    mother: { wear: "green", x: mx, y: my, k, yaw: lerp(-196, -148, go), headYaw: lerp(-205, -138, go), pitch: lerp(10, 0, go), expr: "love", talk: x.talk("L19", t), light: { ...CANDLE, col: E.candlePool }, rim: E.fireRim,
+      hands: back < 1 ? { L: { at: [lerp(168, mx - 200, back), lerp(1490, my + 640, back)], z: lerp(-.1, .1, back), pose: "grip", aim: [lerp(-.7, -.1, back), lerp(.5, 1, back), 0], pole: [-.6, 1, 0] } } : col > .001 ? { L: { at: [lerp(mx - 190, mx - 72, col) + tug, lerp(my + 640, my + 232, col) - Math.abs(tug)], z: lerp(.1, .3, col), pose: "grip", aim: [lerp(-.1, .7, col), lerp(1, -.7, col), 0], pole: [-1, .8, 0] } } : undefined } });
+};
+HAS.push(21);
+// 19: nobody moves. Only the mother's hand sinks
+SHOTS[19] = (t, x, h) => {
+  const s = x.s, d = sm(h("sink"), h("rest"), s);
+  return backView(t, { z: 1.12, p: [560, 1000], rx: -60, clara: { scarf: "yellow", expr: "shut", hold: "two", holdU: 1, head: { tilt: 7, nod: -8 } },
+    mother: { wear: "night", idle: .3, y: V.BACK.people.mother[1] + 14 * d, headYaw: -142, pitch: lerp(-4, 8, d), hands: { L: { at: [lerp(742, 716, d), lerp(1190, 1640, d)], z: lerp(-.1, .05, d), pose: "flat", aim: [lerp(-.45, -.15, d), lerp(-1, 1, d), 0], pole: [-1, 1, 0] } } } });
+};
+HAS.push(19);
+// 17B: the brush in the hair, a dead leaf falls out
+const leafArt = (x, y, k, a, flip) => { const P = (u, v) => `${(u * k).toFixed(1)} ${(v * k * flip).toFixed(1)}`; return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${a.toFixed(1)})"><path d="M${P(-1, 0)}C${P(-.6, -.7)} ${P(.1, -.75)} ${P(.3, -.45)}L${P(.45, -.62)}C${P(.8, -.4)} ${P(.9, -.1)} ${P(1, .05)}C${P(.7, .5)} ${P(.3, .6)} ${P(.05, .42)}L${P(-.15, .6)}C${P(-.6, .5)} ${P(-.85, .25)} ${P(-1, 0)}Z" fill="${M.leaf}" stroke="${INK}" stroke-width="6" stroke-linejoin="round"/><path d="M${P(-1.35, .1)}L${P(-1, 0)}L${P(.8, .05)}M${P(-.4, .02)}L${P(-.1, -.4)}M${P(.1, .03)}L${P(.4, .32)}" fill="none" stroke="${M.leafD}" stroke-width="4.5" stroke-linecap="round"/></g>`; };
+SHOTS["17A"] = () => "";
+SHOTS["17B"] = (t, x, h) => {
+  const s = x.s, a = h("stroke4"), u = sm(a, a + 1.05, s), l = h("leaf"), v = s - l, pull = sm(a, a + .3, s) * (1 - sm(a + .8, a + 1.2, s)), fall = v > 0 ? 260 * v * v + 170 * v : 0, sway = Math.sin(v * 7) * sm(0, .3, v);
+  const B = PP.brush({ u, from: [560, 850], to: [628, 1290], t, size: 380 }), stuck = s < l;
+  const shake = 5 * Math.sin(s * 40) * sm(l - .4, l, s) * (stuck ? 1 : 0), lx = 520 + shake + 90 * sway, ly = 905 + fall;
+  return backView(t, { z: 1.16, p: [560, 900], rx: -60, clara: { scarf: "yellow", expr: "shut", breath: breathAt(t), head: { tilt: 5 + 3 * pull, nod: -5 * pull }, sway: 12 * pull }, over: B.back + B.front + leafArt(lx, ly, 46, stuck ? 62 : 62 + 95 * sway + 60 * v, Math.cos(Math.max(0, v) * 6)) });
+};
+HAS.push(17);
