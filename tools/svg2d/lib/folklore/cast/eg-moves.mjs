@@ -1,4 +1,38 @@
-//@@HEADER@@
+// White foam, red foam: EVERYTHING THE PEOPLE DO (designer P). Built on the movement base (reach / solids): pure functions of t, nobody is drawn by hand here.
+// ============================== USAGE ==============================
+//   import { EMV, draw, aimCam, headPx, spot, waterline, moods, mix2, kf, soft } from "./folklore/cast/eg-moves.mjs";
+//   import { makeEgle } from "./folklore/base/people/eg-egle.mjs"; makeKid from ".../eg-kids.mjs"; makeBrother, makeEldest ... from ".../eg-brothers.mjs"
+//   EG.resetIds(); resetBase(); EG.mood("gold");                      once a frame, before anything is drawn
+//   const egle = makeEgle(), girl = makeKid(3);                       once a scene, outside the frame function. makeEgle({ night: true, plait: "front" }), makeKid(i, { night: true })
+//   const m = EMV.call({ a: egle, b: girl, yaw: 0, ...options });     once a scene
+//   const cam = aimCam(m, t0, { x, y, k, yaw }, { who: 0, tilt: 0.12 });    puts the HEAD of person `who` at t0 on x, y with k px per head, turned by yaw: { ...EP.VIEWS.CALL.heads.egle }. ONE cam per shot: take it at a fixed t0
+//   const f = m.at(t), g = draw(f, cam);                              -> g.svg (all) | g.under + YOUR SNOUT, NECK OR TABLE + g.over (sitHug, forehead, sit, eatSit, tieCloth) | g.notes = [] when nobody touches anything wrongly
+//   headPx(f.people[i], cam) -> { x, y, k }      spot(cam, f.at.xxx) -> [px, px]      waterline(st, "knees" | "shins" | "ankles" | "waist") -> height in hh: spot(cam, [x, that, z]) is where your water cuts the person
+// OPTIONS every move knows (number, or function of t):
+//   a, b (persons) | x, y, z, yaw (place in the set, hh and deg; + = turned to screen right) | face, faceB: { expr, look: [x, y], talk, blink, tears } or (t) => ({...}), only what you name is changed
+//   head, headB: { yaw, nod, tilt } deg ON TOP of the move | wet 0..1, wetSleeves 0..1, wetFace, band 0 | 1 (his bandage) | wind (as in the base) | rim { side, col, a } | tremble 0..1 = the girl's right hand, in every move | swing: false = cloth and hair without lag
+//   expr along the time: moods(t, [[0, "smile"], [2.1, "puzzled"], [2.9, "heKnows"]], 0.35)
+// THE MOVES (shot)                                                                                                   people          f.at
+//   call      10 11 23 24 31-34  a kneels, RIGHT hand flat on the water, LEFT holds b's right hand behind her           [a, b]          water (that hand), held | back
+//             front: true = LAST (b stands at screen right) | from: t0 = the hand goes down then (0.9 s; left out = it is down) | press 0..1 | cloth 0..1 | sit 0..1 (how deep on the heels) | girlAt [x, z], girlYaw
+//             the eldest: call({ a: eldest }) = left hand behind his back; f.at.back = the grip for a scythe behind him: draw it BEFORE g.svg.  back: false = hand on the knee
+//   forehead  8 25   kneels, both hands and forehead on a wall of snout in front of her: wall (hh, 1.15), from t0, sink 0..1 (his weight comes down, her hands sink)      wall, forehead, handL, handR
+//   sitHug    2      girl sits up from lying, arms go up and round a ball of radius r (1.15) in front of her: up, hug = times; start: "up"          snout (centre), r: put his snout there
+//   fingerLips 5 8   finger on her own lips from t0 | to: [x, y, z] = on HIS mouth (local hh) | side "R" | "L"                                       finger
+//   count     8      the smallest taps on her open hand at beats: [0.9, 1.9]                                                                          palm
+//   rider     7      sits astride at seat [x, y, z], w = half the width of the neck; b = the girl, held in front of her | free: "L" = waves | rock (t) -1..1 | drop 0..1 how far the legs hang       seat
+//   lieDune   9c 12  flat on his belly from behind (yaw 172), crawl: t (backwards), up: t (gets up, turns, runs away TOWARDS us)                      .running 0..1
+//   sit       12 13 17 18   on the bench at the table (table top at 2.76 hh, front edge 0.95 in front of him) lean 0..1 | up: t = stands up. standUp = sit with up 0.4. Children sit higher by themselves    table, plate
+//   eatSit    13 27 28   spoon from bowl to mouth every T s (3.1), phase, hold 0..1 (spoon stays there), rattle 0..1 (her spoon shakes); you draw the bowl at f.at.bowl                                        bowl, spoon
+//   tieCloth  29     both hands tie the headcloth under the chin: t0, stop (2.4: everything stands still, then she knows) | stand: true = not sitting   knot
+//   hugBrother 14 15 a = eldest, b = Egle, holding | walkIn: true = from the walk (the base's hugAdults) | smile: (t) => 1..0 = THE SMILE THAT STOPS
+//   standKid  16-19  a child stands (yaw 165-180 = from behind) | step: [t0, hh] walks | small 0..1 (shrinks) | shake 0..1 (sobs)
+//   lookBack  19     the same, looks back over her shoulder at t0: to "R" | "L", deg 118, end: t (turns away again). Eyes first, head, shoulders last
+//   lieBed    20     { egle, kids: [0, 1, 2, girl] } all night persons | shake 0..1 (the oldest) | face, faceG, face2, face1, face0.  Draw f.art(cam): people, pillows, ONE blanket.  cam: aimCam(m, 1, {...}, { tilt: 1.05, fixed: true })
+//   walkScythe 22    walks on the spot, scythe over the right shoulder: i (own small differences), ph 0..1 (the SAME for all = in step), T 1.12, far: true. Move him m.speed hh a second (x = m.speed * t along yaw)      grip, axis
+//   runDown   30     a runs, b by her left hand; on the spot, m.speed hh a second                                                                      held
+//   jump      11     a child jumps for joy from t0, own beat
+// COST at k 200: one person 55-90 KB, at k 60 35-60 KB. Many men: makeBrother(i, { far: true }) and st.covered (legs left out behind a table) by o.covered: true
 import * as EG from "../../legend-eg-look.mjs";
 import { add, sub, mul, unit, len, mv, Ry, lerp, clamp, dot } from "../../kit/skeleton.mjs";
 import { camera, reach, solved, surf, within, scene, cross } from "../base/figure.mjs";
@@ -39,7 +73,7 @@ export const moods = (t, L, d = 0.3) => { let i = 0; while (i < L.length - 1 && 
 const easeWrist = (st, max = 75) => { const J = solved(st).J; for (const S of SIDES) { const h = st.hands?.[S]; if (!h?.aim || h.free) continue; const f = unit(sub(J["wrist" + S], J["elbow" + S])), a = unit(h.aim), c = dot(f, a), g = Math.acos(clamp(c, -1, 1)) / D; if (g <= max) continue; const n = sub(a, mul(f, c)), q = len(n) > 0.02 ? unit(n) : unit(sub([0, 1, 0], mul(f, f[1]))); h.aim = add(mul(f, Math.cos(max * D)), mul(q, Math.sin(max * D))); } };
 // THE tremble: only the hand turns in the wrist, never the arm
 const shaky = (st, S, a) => { if (!(a > 0.01)) return; const h = st.hands?.[S]; if (!h?.aim) return; const q = tremble(st.t ?? 0, a), ax = unit(h.aim), n = unit(h.palm ?? [0, 0, 1]), side = cross(n, ax), r = q.r * D; h.aim = unit(add(add(mul(ax, Math.cos(r)), mul(side, Math.sin(r))), mul(n, q.n * D))); };
-const finish = (o, t, ...L) => { L.forEach((st, i) => { easeWrist(st); st.t = t; const w = val(o.wind, t, null); if (w) st.wind = w; if (o.rim) st.rim = val(o.rim, t); for (const q of ["wet", "wetSleeves", "wetFace", "band"]) if (o[q] !== undefined && (i === 0 || !["band", "wetSleeves"].includes(q))) st[q] = val(o[q], t, 0); if (st.P.kid === 3) shaky(st, "R", val(o.tremble, t, 0)); }); return L; };
+const finish = (o, t, ...L) => { L.forEach((st, i) => { easeWrist(st); st.t = t; if (o.covered) st.covered = true; const w = val(o.wind, t, null); if (w) st.wind = w; if (o.rim) st.rim = val(o.rim, t); for (const q of ["wet", "wetSleeves", "wetFace", "band"]) if (o[q] !== undefined && (i === 0 || !["band", "wetSleeves"].includes(q))) st[q] = val(o[q], t, 0); if (st.P.kid === 3) shaky(st, "R", val(o.tremble, t, 0)); }); return L; };
 const go = (st, S, A, B, u, o) => (u <= 0 ? reach(st, S, A.p, { ...A, touching: false }) : u >= 1 ? reach(st, S, B.p, B) : blendReach(st, S, A, B, u, o));
 const put = (st, S, r) => { const q = within(st, S, r); reach(st, S, q.p, q); return q; };
 // on both knees, u 0 = tall, 1 = sits on the heels. The knees stand at z = 0
