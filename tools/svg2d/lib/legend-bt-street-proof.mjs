@@ -1,0 +1,28 @@
+// After you: D's PROOF of the street. node tools/svg2d/lib/legend-bt-street-proof.mjs grey | hook | views | motion | one VIEW[,VIEW] ['{o}'] [t]   [--out dir]
+import { createRequire } from "node:module";
+import { mkdirSync, readFileSync } from "node:fs";
+import * as BT from "./legend-bt-look.mjs";
+import * as BP from "./legend-bt-plan.mjs";
+import * as ST from "./legend-bt-street.mjs";
+import * as FP from "./legend-bt-prints.mjs";
+import * as WX from "./legend-bt-storm.mjs";
+const ix = process.argv.indexOf("--out"), OUT = ix > 0 ? process.argv[ix + 1] : "/tmp/D", REF = new URL("../../../storyboards/series/legend/betobeto/design/ref/", import.meta.url).pathname;
+const KEY = (f) => ({ label: f, img: `data:image/jpeg;base64,${readFileSync(REF + f).toString("base64")}` });
+const LAMP = { HOOK: { x: 590, y: 1790, r: 135 }, FEET: { x: 760, y: 1000, r: 100 }, STEP: { x: 420, y: 900, r: 110 }, ROAD: { x: 420, y: 1250, r: 70, gy: 1500 }, RISE: { x: 700, y: 560, r: 105, gy: 1700 }, LONG: { x: 700, y: 800, r: 26, gy: 1150 } };
+function ovals(v) { const m = { thing: "#8fb6d4", mio: "#a5404a", taro: "#247a70", man: "#6d5648" }; return Object.entries(BP.VIEWS[v].heads).map(([w, h]) => `<ellipse cx="${h.x}" cy="${h.y}" rx="${h.k * 0.42}" ry="${h.k * 0.5}" fill="${m[w]}" opacity=".62" stroke="#12122a" stroke-width="5"/>` + (w === "mio" && h.k < 700 ? `<path d="M${h.x - h.k * 0.75},${h.y + h.k * 2.6}L${h.x - h.k * 0.55},${h.y + h.k * 0.62}Q${h.x},${h.y + h.k * 0.4} ${h.x + h.k * 0.55},${h.y + h.k * 0.62}L${h.x + h.k * 0.75},${h.y + h.k * 2.6}Z" fill="${m[w]}" opacity=".62"/>` : "")).join(""); }
+export function frame(v, o = {}, t = 1.3, q = {}) { BT.resetIds(); BT.mood(...(q.mood ?? [ST.MOOD[v]])); const l = LAMP[v], S = ST.street(v, t, { lamp: l && { ...l, a: 1 }, ...(q.prints ? { prints: FP.row(v, q.prints) } : {}), ...o }), kb = Math.round((S.back + S.mid + S.front + S.light).length / 1024); let sn = ["", ""]; if (q.snow !== false) try { sn = [WX.fall(t, v, "back"), WX.fall(t, v, "front")]; } catch { /* F's view is not there yet */ } return { kb, svg: BT.defs() + S.back + sn[0] + S.mid + (q.ovals === false ? "" : ovals(v)) + S.front + sn[1] + S.light + BT.grade() + BT.vignette() + BT.grain(3) }; }
+export async function sheet(T, file, { cols = 4, tw = 280 } = {}) {
+  const { chromium } = createRequire(import.meta.url)("playwright"), br = await chromium.launch(); mkdirSync(OUT, { recursive: true }); const th = Math.round(tw * 16 / 9), W = cols * (tw + 6) + 6, H = Math.ceil(T.length / cols) * (th + 22); let html = "";
+  const pg = await br.newPage({ viewport: { width: W, height: H } }); T.forEach((q, i) => { let body, kb = ""; if (q.img) body = `<img src="${q.img}" style="width:${tw}px;height:${th}px;object-fit:cover;display:block">`; else { const f = q.draw(); kb = f.kb + " KB"; body = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="${tw}" height="${th}" style="display:block">${f.svg.replace(/\bbt([a-z]*\d+)\b/g, `z${i}_$1`)}</svg>`; } html += `<div class="c" style="position:absolute;left:${6 + (i % cols) * (tw + 6)}px;top:${Math.floor(i / cols) * (th + 22)}px">${body}<div style="font:12px sans-serif;color:#ddd">${q.label} ${kb}</div></div>`; });
+  await pg.setContent(`<body style="margin:0;background:#222">${html}</body>`); const buf = await pg.screenshot({ path: `${OUT}/${file}`, type: "jpeg", quality: 88 }), b64 = buf.toString("base64");
+  const lum = await pg.evaluate(async ([b, n, cols, tw, th]) => { const im = new Image(); im.src = "data:image/jpeg;base64," + b; await im.decode(); const c = document.createElement("canvas"); c.width = im.width; c.height = im.height; const x = c.getContext("2d"); x.drawImage(im, 0, 0); return Array.from({ length: n }, (_, i) => { const d = x.getImageData(6 + (i % cols) * (tw + 6), Math.floor(i / cols) * (th + 22), tw, th).data; let s = 0; for (let k = 0; k < d.length; k += 4) s += 0.2126 * d[k] + 0.7152 * d[k + 1] + 0.0722 * d[k + 2]; return Math.round(s / (d.length / 4) / 2.55); }); }, [b64, T.length, cols, tw, th]);
+  await br.close(); console.log(`${OUT}/${file} ${W}x${H}  luminance %: ` + T.map((q, i) => `${q.label}=${lum[i]}`).join(" "));
+}
+const V = (v, o, t, q = {}) => ({ label: q.label ?? v, draw: () => frame(v, o, t, q) });
+const J = {
+  grey: () => sheet([KEY("key-I1-v1.jpg"), KEY("key-I1-v2.jpg"), ...["HOOK", "LONG", "CORNER", "ROW", "FENCE", "FEET"].map((v) => V(v, { lod: 0 }, 1.3, { snow: false }))], "street-grey.jpg", { cols: 4, tw: 290 }),
+  hook: () => sheet([KEY("key-I1-v1.jpg"), V("HOOK"), KEY("key-I1-v2.jpg")], "street-hook.jpg", { cols: 3, tw: 390 }),
+  views: () => sheet(Object.keys(ST.MOOD).map((v) => V(v, v === "LONG" ? { dark: 0.3 } : {}, 1.3, { ovals: v !== "ROW" || true, prints: { LONG: 8, AFTER: 10, ROW: 16 }[v] })), "street-views.jpg", { cols: 5, tw: 230 }),
+  motion: () => sheet([...Array.from({ length: 6 }, (_, i) => V("LONG", { slide: 0.05 + i / 6, wind: 0.6 }, 1 + i / 12, { ovals: false, label: `slide ${(0.05 + i / 6).toFixed(2)}` })), ...Array.from({ length: 6 }, (_, i) => V("LONG", { dark: i / 5 }, 2 + i / 3, { mood: ["lantern", "night", i / 5], label: `dark ${(i / 5).toFixed(1)}` })), ...Array.from({ length: 6 }, (_, i) => V("BACK", { run: 275 * i }, 1 + i / 12, { label: `run ${275 * i}` }))], "street-motion.jpg", { cols: 6, tw: 190 }),
+};
+if (process.argv[1]?.endsWith("legend-bt-street-proof.mjs")) { const [, , a, b, c, d] = process.argv; if (a === "one") { const L = b.split(","); await sheet(L.map((v) => V(v, c && !c.startsWith("--") ? JSON.parse(c) : {}, +(d ?? 1.3) || 1.3)), "one.jpg", { cols: Math.min(4, L.length), tw: L.length === 1 ? 640 : L.length === 2 ? 560 : 390 }); } else await J[a](); }
