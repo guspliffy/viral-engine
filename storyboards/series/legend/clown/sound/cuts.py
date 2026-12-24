@@ -31,7 +31,7 @@ def cut(name, i, a, ln, hp=60, lp=0, fi=.01, fo=.1, onset=False):
     n, m = int(fi * SR), int(fo * SR); y[:n] *= np.linspace(0, 1, n); y[-m:] *= np.linspace(1, 0, m) ** 1.5; write(name, y)
     print(f"{name:12s} {i} {len(y) / SR:.3f} s")
 # his squeak: one shoe, six takes; tone 1.2 to 2.4 kHz, no body of the step in it
-for k, (a, ln) in enumerate([(4.040, .235), (18.145, .165), (17.080, .175), (18.990, .180), (12.655, .11), (14.335, .11)]):
+for k, (a, ln) in enumerate([(4.040, .235), (18.145, .165), (17.128, .125), (19.030, .135), (12.655, .11), (14.335, .11)]):
     cut(f"squeak-{k + 1}", 218537, a, ln, hp=950, fi=.0012, fo=.05, onset=.28)
 for k, a in enumerate([.80, 1.37, 1.98, 2.61, 3.86, 4.515, 5.81, 7.12]): cut(f"sock-{k + 1}", 369834, a, .27, hp=45, fi=.002, fo=.12, onset=.15)
 for k, a in enumerate([2.574, 3.118, 4.056]): cut(f"button-{k + 1}", 97437, a, .11, hp=250, fi=.001, fo=.03, onset=.2)
