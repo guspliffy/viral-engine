@@ -164,8 +164,12 @@ function s20b(t, x) {
 
 // ================================================================ HOOKS (21, 28a)
 function s21(t, x) {
-  const lt = t - x.t0, D = x.t1 - x.t0, end = Math.min(x.word("L20", "empty.") - x.t0 + 0.4, 0.92 * D), u = clamp(lt / end), a = 0.5, e = (u - Math.max(0, u - a) ** 2 / (2 * (1 - a))) / ((1 + a) / 2), tr = lerp(2080, 4100, e) + 14 * soft(end, D + 0.4, lt), f = FA.farm("HOOKS", t, { travel: tr, state: "empty", lampAt: 6.4 });
-  return G(EP.cam(1.02, [540, 900]), f.back + glow(lerp(430, 300, e), 900, 760, E.lamp, 0.3 * (1 - 0.45 * e)) + f.front + f.light); // the last light of the lamp runs along the hooks
+  const lt = t - x.t0, D = x.t1 - x.t0, end = Math.min(x.word("L20", "empty.") - x.t0 + 0.4, 0.92 * D), u = clamp(lt / end), a = 0.5, e = (u - Math.max(0, u - a) ** 2 / (2 * (1 - a))) / ((1 + a) / 2), tr = lerp(2130, 4100, e) + 14 * soft(end, D + 0.4, lt), f = FA.farm("HOOKS", t, { travel: tr, state: "empty", lampAt: 6.4 });
+  // the last light of the lamp runs along the wall and stays on the third hook; one drop falls beside it from the roof and rings on the boards
+  const X = (i) => 540 + 330 * i - tr, h3 = X(8), gx = lerp(430, h3, soft(0, 0.32, e)), hit = 1.2, d0 = hit - 0.46, q = (lt - d0) / 0.46, dx = X(10.6), dy = lerp(120, 1800, q * q), rg = (lt - hit) / 0.75; let dr = "";
+  if (q > 0 && q < 1) dr = `<path d="M${dx.toFixed(1)} ${(dy - 34).toFixed(1)}q19 32 0 47q-19-15 0-47Z" fill="${E.tear}" stroke="${E.ink}" stroke-width="4"/>`;
+  if (rg > 0 && rg < 1) for (const [z, w] of [[1, 6], [0.55, 4]]) dr += `<ellipse cx="${dx.toFixed(1)}" cy="1806" rx="${(12 + 96 * z * Math.sqrt(rg)).toFixed(1)}" ry="${(3 + 24 * z * Math.sqrt(rg)).toFixed(1)}" fill="none" stroke="${E.tear}" stroke-width="${w}" opacity="${(1 - rg).toFixed(2)}"/>`;
+  return G(EP.cam(1.02, [540, 900]), f.back + glow(gx, 860, lerp(760, 430, soft(0, 0.4, e)), E.lamp, 0.36 * (1 - soft(0.35, 0.85, e))) + dr + f.front + f.light);
 }
 function s28a(t, x) {
   const lt = t - x.t0, stop = Math.max(0.7, x.word("L26", "empty.") - x.t0 + 0.02), u = clamp(lt / stop), a = 0.18, e = u < a ? u * u / (2 * a) : u - a / 2, e1 = 1 - a / 2, tr = lerp(2100, 3500, e / e1) - (lt > stop ? 9 * Math.exp(-(lt - stop) * 9) * Math.sin((lt - stop) * 26) : 0), f = FA.farm("HOOKS", t, { travel: tr, state: "wet", gone: [11], end: false }), p = lt > stop ? 0.05 * soft(stop + 0.05, stop + 1.2, lt) : 0;
