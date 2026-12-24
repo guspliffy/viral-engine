@@ -16,8 +16,8 @@ intended 5b ARM_POP shiro.L  running arm swing seen from behind
 intended 5b ARM_POP shiro.R  running arm swing with the lantern
 intended 5b HAND_POP shiro.L  running arm swing
 intended 5b HAND_POP shiro.R  running arm swing with the lantern
-intended 5b LEG_POP shiro.L  running step
-intended 5b LEG_POP shiro.R  running step
+intended 5b LEG_POP shiro.L  a fast running step toward the stall, seen from behind
+intended 5b LEG_POP shiro.R  a fast running step toward the stall, seen from behind
 intended 5b FOOT_UP shiro.L  running, the foot rolls off
 intended 5b FOOT_UP shiro.R  running, the foot rolls off
 intended 2 LEG_POP shiro.R  stumbling back, the feet are below the frame edge
