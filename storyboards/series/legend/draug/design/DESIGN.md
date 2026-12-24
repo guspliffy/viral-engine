@@ -37,3 +37,12 @@ Look: usual folklore look (paper 4). COLOUR RULE OF THE FILM: the sea = cold blu
 
 ## Light
 Home: warm candle gold. Outside at night: deep violet-blue, moon behind clouds, faint pale northern light; blue-green only from the drowned. When the twelve win, the blue-green goes out: only snow light and brown. Christmas morning in the far north: the sun doesn't come up, a pink and pale blue half light on the snow; the new lid is the brightest thing in the picture.
+
+## The four painted pictures (Google's tool, 24 Dec ~02:06 Berlin): on Jonny's PC, D:\viral engine\draug\google\, NOT copied yet
+They come here as soon as he allows the folder (card in the story thread). Build from this text; the pictures only confirm it. What is wrong in them (described from the PC, the story thread has not seen them itself):
+| picture | good | NOT |
+|---|---|---|
+| draug-sheet.jpg | no head, no eyes, menace | hand with four claws (three lobes + thumb), only ~20 mussels laid out like a flower with one bright spark in the middle that reads as an eye (40-60, irregular, no centre, every spark the same), clearly brown (almost black), bottom row with empty black holes and walking in a line (mussels, surf movement), black-haired girl |
+| cast-sheet.jpg | Ola, Liv, Grandma are right | pale lid only half his height (exactly his height), carpenter not tall enough (2 x Ola), the dead in front of their lids (behind them), plaits only to the chest (knees), separate fingers (simple hands) |
+| key-i1.jpg = shot 1 | hands from the graves, the lid that is pushed up | Ola with black hair (straw-blond, dotted jumper), the draug standing behind the wall (he climbs over it and leans over them), Liv looking sideways (back at him), no light on her cheek |
+| key-i7.jpg = shots 29-31 | clothes, church, kelp, light | the lid ends at his chin (top of his head), a calm smile (dying), the grave beside the row (IN the free place at its end), the hammer flat in the snow (beside the edge) |
