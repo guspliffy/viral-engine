@@ -8,7 +8,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { judge, pairJudge, popJudge } from "./legcheck.mjs";
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
-import { gate, parseWarns, triage, lookCells, fingerprint, codeTree, passKey, writePass, readPass, stampFile } from "./limbgate.mjs";
+import { gate, parseWarns, triage, lookCells, openList, fingerprint, codeTree, passKey, writePass, readPass, stampFile } from "./limbgate.mjs";
 import { lightTimeline } from "./lib/lighttime.mjs";
 import { cutTable } from "./lib/cutstate.mjs";
 
@@ -92,6 +92,16 @@ t("a bare shot id S5 matches the gates' S05 (and S05 still matches)", () => {
 t("--look: one cell per shot + limb, at the finding's middle, all kinds in the label, in film order", () => {
   const C = lookCells([{ id: "S2", kind: "ARM_POP", owner: "girl.R#0", t0: 4, t1: 5 }, { id: "S2", kind: "HAND_POP", owner: "girl.R#1", t0: 4.6, t1: 5 }, { id: "S1", kind: "LEG_POP", owner: "m.L", t0: 1, t1: 1 }, { id: "*", kind: "NO_LEGS", owner: "*", t0: 0, t1: 0 }]);
   assert.deepEqual(C, [{ t: 1, label: "S1 m.L", kinds: ["LEG_POP"] }, { t: 4.5, label: "S2 girl.R", kinds: ["ARM_POP", "HAND_POP"] }]);
+});
+t("--list: one look line per open shot + kind + owner; left as it is it decides nothing, turned into intended it does", () => {
+  const rows = [{ id: "S05", kind: "ARM_POP", owner: "kara.R#1", t0: 9, t1: 9, text: "wrist moves 80 px" }, { id: "S05", kind: "ARM_POP", owner: "kara.R#0", t0: 8, t1: 9, text: "wrist moves 90 px" }, { id: "S02", kind: "KNEE_BACK", owner: "kara.leg0#0", t0: 2, t1: 3, text: "knee" }];
+  const L = openList(rows), P = parseWarns(L); assert.equal(L.trim().split("\n").length, 2); assert.match(L, /^look S02 KNEE_BACK kara\.leg0 /);
+  assert.equal(P.rules.length, 0); assert.equal(P.bad.length, 0); assert.equal(triage(rows, P.rules).untriaged.length, 3);
+  const done = parseWarns(L.replace(/^look (.*?)  #.*$/gm, "intended $1 looked at, a fast leap")); assert.equal(done.bad.length, 0); assert.equal(triage(rows, done.rules).intended.length, 3);
+});
+t("--look: open findings come first and are marked", () => {
+  const C = lookCells([{ id: "S1", kind: "ARM_POP", owner: "a", t0: 1, t1: 1 }, { id: "S9", kind: "ARM_POP", owner: "a", t0: 9, t1: 9, open: true }]);
+  assert.deepEqual(C.map((c) => [c.label, !!c.open]), [["S9 a", true], ["S1 a", false]]);
 });
 t("codeTree: same files = same tree, committed or not; any change or new file = another; no git = null", () => {
   const d = mkdtempSync(join(tmpdir(), "gate-t-")), git = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...a], { cwd: d, stdio: "ignore" });
