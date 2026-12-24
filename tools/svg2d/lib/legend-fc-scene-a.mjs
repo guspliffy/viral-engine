@@ -46,9 +46,9 @@ function s1(s, t, x) {
 // ================================================================ 2: one dash of the bark is an eye
 function s2(s, t, x) {
   const tr = on(s, .5, .6) * (1 - on(s, .8, .9)), open = .0 + .1 * tr * (0.5 + .5 * wave(s, 11)) + on(s, .8, 1.15, out), lk = keys(s, [[1.1, [0, 0]], [1.22, [-.75, .1]], [1.36, [-.7, .2]], [1.52, [.85, -.8]], [2, [.85, -.8]]]);
-  const br = 1 + .006 * wave(s, .3), mit = PP.openMitten({ x: 800, y: 590 + 5 * wave(s, .3), k: 470, ang: 172, t: s, u: 0, side: 1 });
+  const br = 1 + .006 * wave(s, .3);
   const kn = FR.form(FR.C([[1240, 1130], [1010, 1190], [890, 1330], [900, 1480], [1010, 1700], [1040, 2060], [1240, 2060]]), M.coatL, 13, FR.fill(FR.C([[1240, 1330], [1060, 1420], [1040, 1620], [1090, 2060], [1240, 2060]]), M.coatLS) + FR.line(FR.O([[1010, 1270], [950, 1370], [970, 1500]]), M.coatLL, 9), 3);
-  return G(FP.push((1.02 + .05 * ez(s / 2)) * br, [470, 1000]), CH.barkWall({ t: s, k: 300, eye: { x: 470, y: 1000 + 5 * tr * wave(s, 13), r: 210, open, look: lk }, dark: .12 }) + kn + mit.svg);
+  return G(FP.push((1.02 + .05 * ez(s / 2)) * br, [470, 1000]), CH.barkWall({ t: s, k: 300, eye: { x: 470, y: 1000 + 5 * tr * wave(s, 13), r: 210, open, look: lk }, dark: .12 }) + kn);
 }
 // ================================================================ 3A: the eye stays on him.  3B: far ahead one window
 function s3a(s, t, x) {
@@ -135,7 +135,7 @@ function s19(s, t, x) {
     leon: { yaw: 12, headYaw: 4 + 14 * wave(s, .9), expr: "afraid", hands: { L: { at: H(1, -.75, 1.75 - .12 * pull), pose: "hold", z: .7 }, R: { at: H(1, .75, 1.7 - .12 * pull), pose: "hold", z: .7 } } }, tom: { yaw: 6, headYaw: -16, expr: "afraid", look: [.4, .3], hands: { L: { at: H(2, -.7, 1.45), pose: "hold", z: .7 }, R: { at: H(2, .7, 1.45), pose: "hold", z: .7 } } },
     pierre: { headYaw: 24 - 44 * on(s, .15, .7), expr: "stern", talk: x.talk("L18", t), hands: { R: { at: H(3, lerp(.9, .45, on(s, .15, .7)), 1.0), pose: "fist", z: 1 } } } } });
   const at = (i, h) => c.men[i].at[h];
-  const lo = c.men[0].at.handL, flap = FR.form(FR.C([[lo[0] - 62, lo[1] - 6], [lo[0] + 78, lo[1] - 26], [lo[0] + 92, lo[1] + 96], [lo[0] - 48, lo[1] + 110]], true, .3), M.coatL, 6, FR.line(FR.O([[lo[0] - 50, lo[1] + 16], [lo[0] + 74, lo[1] - 4]]), M.coatLS, 5), 5);
+  const lo = c.men[0].at.handL, flap = FR.form(FR.C([[lo[0] - 62, lo[1] - 6], [lo[0] + 78, lo[1] - 26], [lo[0] + 92, lo[1] + 96], [lo[0] - 48, lo[1] + 110]], true, .3), mix(M.coatL, E.smoulderL, .22), 6, FR.line(FR.O([[lo[0] - 50, lo[1] + 16], [lo[0] + 74, lo[1] - 4]]), M.coatLS, 5), 5);
   return stage(S, c.back + lining(at(1, "handL"), 215, s, 1) + lining(at(2, "handL"), 190, s, 2) + c.front + `<g opacity="${on(s, .75, .95).toFixed(2)}">${flap}</g>`, FP.push(1 + .08 * on(s, .7, 1.9), [600, 1000]));
 }
 // ================================================================ 20: her cross in his mitten
@@ -196,7 +196,7 @@ function s25(s, t, x) {
 function s26(s, t, x) {
   const a = x.at("L23") - x.t0, tk = x.talk("L23", t), op = s < a ? .3 * on(s, 0, a) : Math.max(.3 + .3 * on(s, a, a + .1), .45 + .55 * tk) * (1 - .25 * on(s, a + .85, a + 1.1)), S = FS.sky("AHEAD", { t: 82, moon: false }), up = on(s, .1, .8);
   const m = CH.maw({ t: s + 1, look: [370, 1330], rise: lerp(.5, 1, out(s / .55)), open: op, quiver: tk, eyes: 1, lift: .4 + .6 * on(s, 0, 1) });
-  const lo = PP.person("louis", { x: 345, y: 1385, k: 140, yaw: 140, headYaw: 78, pitch: -10 * up, pose: "sit", legs: false, t: s + 1, expr: "terror", look: [.7, -.8], bow: -8 * up, hands: { R: { at: [lerp(520, 575, up), lerp(1610, 1385, up)], pose: "flat", aim: [.3, -1, 0] } } }), le = PP.person("leon", { x: 760, y: 1530, k: 190, yaw: -150, headYaw: -92, pitch: -8 * up, pose: "sit", legs: false, t: s + 1, gag: 1, expr: "terror", look: [-.3, -.8] });
+  const lo = PP.person("louis", { x: 345, y: 1385, k: 140, yaw: 140, headYaw: 78, pitch: -10 * up, pose: "sit", legs: false, t: s + 1, expr: "terror", look: [.7, -.8], bow: -8 * up, hands: { R: { at: [lerp(520, 575, up), lerp(1610, 1385, up)], pose: "flat", aim: [.3, -1, 0] } } }), le = PP.person("leon", { x: 760, y: 1530, k: 190, yaw: -142, headYaw: -76, pitch: -8 * up, pose: "sit", legs: false, t: s + 1, gag: 1, expr: "terror", look: [-.3, -.8] });
   return stage(S, m.back + lo.svg + le.svg + m.front, FP.push(1 + .06 * ez(s / 2.2), [540, 1000]));
 }
 // ================================================================ 27: it rolls over, it closes, a mitten

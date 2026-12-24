@@ -43,7 +43,7 @@ function s4(x) {
 const SLEEP = { yaw: 66, pitch: 9, D: 34, nose: 0, eyes: 0, breath: 1.4 };
 function s5(x) {
   const { s, t } = x, no1 = at(x, "L05", 5), no2 = at(x, "L05", 7), lx = kf(s, [0, 150], [1.5, 372], [4, 400]), ly = 1040 + 10 * Math.sin(s * 1.7), S = FL.camp("GLADE", { t, branch: false, snow: 0.2, lantern: { x: lx + 40, y: ly + 110, r: 640, a: 1, pool: 1240 } });
-  const c = CH.canoe({ t, ...SLEEP, yaw: 58, D: 27, fit: { seat: "mid", x: 560, y: 1062, k: 53 } }), li = { from: [lx, ly], col: E.lantern, a: 0.35 }, B = (w, X, Y, k, o = {}) => PP.person(w, { x: X, y: Y, k, t, yaw: 180, headYaw: 180, legs: false, light: li, ...o });
+  const c = CH.canoe({ t, ...SLEEP, yaw: 58, D: 27, fit: { seat: "mid", x: 590, y: 1046, k: 66 } }), li = { from: [lx, ly], col: E.lantern, a: 0.35 }, B = (w, X, Y, k, o = {}) => PP.person(w, { x: X, y: Y, k, t, yaw: 180, headYaw: 180, legs: false, light: li, ...o });
   const hl = kf(s, [no1 - 0.05, 0], [no1 + 0.4, 1], [no2 + 0.1, 1], [no2 + 0.6, 0.35]), hr = kf(s, [no2 - 0.05, 0], [no2 + 0.4, 1]), hand = [lx, ly + 6];
   const P = [B("pierre", 100, 1450, 215, { yaw: 160, headYaw: 160 - 14 * hr, hands: { R: { at: hand, z: 0.2, pose: "grip" } } }), B("tom", 630, 1590, 190, { yaw: -178, headYaw: -178 + 58 * hl }), B("leon", 905, 1545, 232, { headYaw: 180 }), B("louis", 375, 1605, 212, { headYaw: 180 - 58 * hr })];
   const L = lantern(lx, ly + 22, 1, t), bow = c.at.bow, ex = (s - 2.35) / 1.1;
@@ -55,7 +55,7 @@ function s5(x) {
 function s6(x) {
   const { s, t } = x, any = at(x, "L06", "anywhere"), lx = kf(s, [0, 480], [0.4, 520], [2.4, 800], [4.2, 770]), ly = kf(s, [0, 960], [2.4, 880], [4.2, 900]) + 8 * Math.sin(s * 2), fl = [lx, ly + 170];
   const EY = [[560, 700, 84], [650, 1180, 96], [890, 1130, 92], [830, 700, 100], [980, 900, 80], [900, 1400, 90], [640, 1480, 84]];
-  const tw = (X, Y, i) => { const d = Math.hypot(X - fl[0], Y - fl[1]), q = clamp(1 - d / 300); return 0.02 + 0.2 * sm(q) * (0.7 + 0.3 * Math.sin(s * 17 + i * 2)); };
+  const tw = (X, Y, i) => { const d = Math.hypot(X - fl[0], Y - fl[1]), q = clamp(1 - d / 300); return 0.02 + 0.32 * sm(q) * (0.7 + 0.3 * Math.sin(s * 17 + i * 2)); };
   const wall = CH.barkWall({ t, k: 260, dark: 0.45, more: EY.map(([X, Y, r], i) => ({ x: X, y: Y, r, open: tw(X, Y, i), look: [0, 0], seed: i + 2 })) });
   const tch = kf(s, [any - 0.55, 0], [any - 0.02, 1], [any + 0.28, 1], [any + 0.42, -0.1], [any + 0.8, 0.12]), hl = [lerp(330, 520, tch), lerp(1420, 1290, tch)];
   const p = PP.person("pierre", { x: 235 - 10 * bump(s, any + 0.28, 0.6), y: 800, k: 330, t, yaw: 48, headYaw: kf(s, [0, 62], [1.6, 52], [any, 66], [any + 0.35, 48]), pitch: 4 * Math.sin(s * 1.3), look: kf(s, [0, [0.9, 0.3]], [1.5, [0.9, 0.2]], [1.9, [0.4, 0]], [any - 0.3, [0.8, 0.8]], [any + 0.5, [0.9, 0.5]]), expr: expr(s, [0, "stern"], [any + 0.25, "afraid", 0.2]), talk: x.talk("L06", t), legs: false, light: { from: fl, col: E.lantern, a: 0.4 }, hands: { R: { at: [lx, ly], z: 0.75, pose: "grip" }, L: { at: hl, z: 1, pose: "flat", aim: [0.9, -0.5, 0.2], palm: "away" } } });
@@ -115,7 +115,7 @@ function s11(x) {
   const { s, t } = x, S = FK.kitchen("DOOR", { t, open: 1, blow: 0.6, gap: true }), near = kf(s, [0, 0.35], [0.55, 1]), sway = 5 * Math.sin(s * 1.6);
   const g = PP.group([{ who: "louis", x: lerp(480, 437, near) + sway, y: 780, k: 230, t, yaw: -62, headYaw: -80, pitch: 6, bow: 5, expr: "kiss", ...home, light: { from: [200, 700], col: E.lamp, a: 0.3 }, hands: { L: { at: [232 + sway, 1230], z: 0.2, pose: "relax", aim: [-1, 0, 0] } } }, { who: "adele", x: 226 + sway, y: 835, k: 230, t, yaw: 60, headYaw: 80, pitch: -10, expr: "kiss", light: { from: [200, 700], col: E.lamp, a: 0.3 }, hands: { R: { at: [lerp(410, 384, near) + sway, 1118], z: 0.5, pose: "flat", aim: [0.5, -0.8, 0], palm: "away" } } }]);
   const c = CH.canoe({ t, ...SLEEP, eyes: 0, breath: 1, yaw: -52, pitch: 5, D: 22, fit: { seat: "bow", x: 590, y: 930, k: 44 } });
-  const spots = [[738, 1052, 17], [700, 1040, 12], [768, 1064, 11], [664, 1062, 12], [716, 1086, 13], [634, 1048, 9], [752, 1100, 9], [680, 1098, 10], [608, 1066, 8]];
+  const spots = [[736, 1052, 17], [668, 1034, 10], [800, 1068, 9], [688, 1088, 10], [622, 1050, 8], [756, 1104, 8]];
   const eyes = spots.map(([ex, ey, r], i) => { const o = kf(s, [1.4 + 0.12 * i, 0], [1.62 + 0.12 * i, 1]); return o < 0.02 ? "" : CH.eyeAt(ex, ey, r * 1.5, o, [-1, 0.5], { seed: i + 3 }); }).join("");
   return cam(kf(s, [0.3, 1], [3.6, 1.5]), [790, 1010], 0, 0, S.outside + c.back + c.front + eyes + S.back + g.svg + S.front + S.light);
 }
@@ -193,7 +193,7 @@ function s16(x) {
 }
 
 // ================================================================ a year later
-const lying = (p, a, k = 1) => { const L = p.at.shoulderTopL, R = p.at.shoulderTopR, c = p.at.crown, q = (x, y, w, h) => FR.C([[x - w, y + h * 0.5], [x - w * 0.6, y - h * 0.5], [x - w * 0.1, y - h * 0.75], [x + w * 0.45, y - h * 0.55], [x + w, y + h * 0.5], [x + w * 0.3, y + h * 0.35], [x - w * 0.4, y + h * 0.6]]), d = q(L[0] - 8 * k, L[1] + 6 * k, 50 * k, 24 * k) + q(R[0] + 8 * k, R[1] + 6 * k, 50 * k, 24 * k) + q(c[0], c[1] + 6 * k, 66 * k, 22 * k); return fill(d, M.snowL, a); };
+const lying = (p, a, k = 1) => { const L = p.at.shoulderTopL, R = p.at.shoulderTopR, c = p.at.crown, q = (x, y, w, h) => FR.C([[x - w, y + h * 0.5], [x - w * 0.6, y - h * 0.5], [x - w * 0.1, y - h * 0.75], [x + w * 0.45, y - h * 0.55], [x + w, y + h * 0.5], [x + w * 0.3, y + h * 0.35], [x - w * 0.4, y + h * 0.6]]), d = q(L[0] - 8 * k, L[1] + 6 * k, 50 * k, 24 * k) + q(R[0] + 8 * k, R[1] + 6 * k, 50 * k, 24 * k); return fill(d, mix(M.snowL, "#ffffff", 0.45), a); };
 const wound = (h, k, t) => { let s = ""; for (const [i, dy] of [[0, -0.05], [1, 0.02], [2, 0.09]]) s += FR.O([[h[0] - k * 0.17, h[1] + k * (dy + 0.03)], [h[0], h[1] + k * (dy + 0.055 + 0.01 * i)], [h[0] + k * 0.17, h[1] + k * dy]]); void t; return line(s, INK, k * 0.05) + line(s, M.silver, k * 0.028) + `<g stroke-dasharray="3 5">${line(s, M.silverL, k * 0.018)}</g>`; };
 // 28: she has waited
 function s28(x) {

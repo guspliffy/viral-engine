@@ -18,13 +18,14 @@ export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
 const capText = (text) => { const ws = text.split(/\s+/), tot = text.length, k = Math.ceil(tot / 36); if (k < 2) return text; const out = [[]]; let acc = 0; for (const w of ws) { if (out.length < k && acc + w.length / 2 > tot * out.length / k) out.push([]); out[out.length - 1].push(w); acc += w.length + 1; } return out.map((a) => a.join(" ")).join("|"); };
+const CAPS = { L04: "An hour ago he was snowed in,|far away from her.", L05: "Then a canoe lay outside.|No river. No tracks.", L06: "The devil's canoe.|It takes you anywhere,|for one night.", L07: "But no cross.|And nobody says God's name.", L08: "Leon curses all day.|With church words.", L09: "Three knocks.|Only Louis knocks like that.", L10: "New Year's Eve, midnight.|He gets his kiss.", L13: "So she hides her cross in his coat.|To keep him safe.", L14: "Before sunrise they must be back.|And everybody watches Leon.", L15: "She follows his tracks.|They just stop.", L16: "Every child here knows that canoe.|And he has her cross.", L19: "He knows at once who put it there.|And why.", L24: "A year later, on New Year's Eve,|she hears paddles." };   // breaks where the sentence breaks
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
 for (const [id, who, text] of rows) {
   const tl = TIM.lines[id]; if (!tl) continue;
   const at = tl.at, words = align(text.split(/\s+/), tl.words.map((q) => [q[0], q[1] - at, q[2] - at]));
   const ln = { id, who, text, at, dur: tl.dur, voEnd: tl.voEnd, words, abs: tl.words.map((q) => [q[0], q[1], q[2]]) };
-  ln.phrases = phrases(words, text, capText(text));
+  ln.phrases = phrases(words, text, CAPS[id] ?? capText(text));
   for (let i = 1; i < ln.phrases.length; i++) { const pv = ln.phrases[i - 1], lw = pv.ws[pv.ws.length - 1]; ln.phrases[i].at = Math.max(ln.phrases[i].at, Math.min(ln.phrases[i].at + 0.55, lw[1] + 0.35)); }
   ln.end = tl.voEnd;
   LINE[id] = ln;
@@ -61,7 +62,7 @@ export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
 function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.end + 1e-9) s = q; return s ?? ALL[ALL.length - 1]; }
 
 // ---------------------------------------------------------------- captions (band y 150-420; CAPY per shot, default 285)
-const CAPY = {};   // { shot: y } where a face sits in the default band
+const CAPY = { 34: 1470 };   // { shot: y } where a face sits in the default band
 const KEY = /^(wrong|fall|listening|kiss|canoe|river|tracks|devil's|cross|god's|name|curses|church|knocks|louis|midnight|hides|safe|leon|stop|her|who|why|away|calmly|god|say|paddles|back|bark|thank)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
