@@ -51,27 +51,28 @@ export function door(st = {}) {
   return cam(st.push ?? 0, C.at, C.amt, s + (X.top ?? "") + R.light);
 }
 
-// ================================================================ dust that comes at us (11, 12): hand-cut lobes in three greys, amt 0..1 = how much of the picture they cover
+// ================================================================ dust that comes at us (11, 12): a grey wash that leaves the hole free + long curling plumes that shoot out of it. amt 0..1 how thick, out 0..1 = the plumes have left the hole and fly past us
 function dustVeil(t, amt, o = {}) {
-  if (amt <= 0.01) return ""; const [hx, hy] = o.from ?? [540, 800], M = PE.M, L = [];
-  for (let i = 0; i < 22; i++) {
-    const h = (j) => PE.hash(i * 5.7 + j * 3.1 + 2), late = 0.45 * h(1), u = clamp((amt - late * 0.7) / (1 - late * 0.7)); if (u <= 0) continue;
-    const a = i * 2.39996 + 0.12 * Math.sin(t * 1.1 + i), d = lerp(60, 300 + 820 * h(2), Math.pow(u, 0.8)), cx = hx + Math.cos(a) * d * 0.72, cy = hy + Math.sin(a) * d * 1.15 + 60 * u, r = lerp(40, 260 + 190 * h(3), u), n = 9;
-    const P = Array.from({ length: n }, (_, j) => { const b = j / n * 6.2832 + a, q = r * (0.8 + 0.3 * PE.hash(i * 9 + j * 2.3) + 0.05 * Math.sin(t * 2.2 + j * 1.9 + i)); return [cx + Math.cos(b) * q * 1.12, cy + Math.sin(b) * q * 0.86]; });
-    L.push([PE.smoothPath(P, true, 0.9), i % 3, u, PE.smoothPath(P.map(([x, y]) => [cx + (x - cx) * 0.72 - r * 0.12, cy + (y - cy) * 0.66 - r * 0.17]), true, 0.9)]);
+  if (amt <= 0.01) return ""; const [hx, hy] = o.from ?? [540, 800], r0 = o.r ?? 0, M = PE.M, out = o.out ?? 0, id = PE.uid("dv"), mx = PE.mix, dark = mx(M.ash, PE.E.vig, 0.34), q0 = r0 / 1400; let s = `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="1400"><stop offset="${q0.toFixed(3)}" stop-color="${dark}" stop-opacity="${r0 ? 0 : 0.75}"/><stop offset="${(q0 + 0.09).toFixed(3)}" stop-color="${dark}" stop-opacity=".8"/><stop offset=".6" stop-color="${M.ash}" stop-opacity=".95"/><stop offset="1" stop-color="${M.ash}" stop-opacity="1"/></radialGradient><rect x="-120" y="-120" width="1320" height="2160" fill="url(#${id})" opacity="${(0.84 * amt).toFixed(3)}"/>`;
+  const C = [mx(M.ash, PE.E.vig, 0.3), M.ash, mx(M.ash, M.ashL, 0.6)], N = 24;
+  for (let i = 0; i < N; i++) {
+    const h = (j) => PE.hash(i * 5.7 + j * 3.1 + 2), a = (i + 0.7 * h(1)) / N * 6.2832, late = 0.4 * h(2), u = clamp((amt - late * (1 - out)) / (1 - late * (1 - out))); if (u <= 0.02) continue;
+    const s0 = r0 * 1.02 + out * (500 + 900 * h(5)), len = (500 + 900 * h(3)) * Math.pow(u, 0.7), curl = (h(4) - 0.5) * 1.5, W = (60 + 95 * h(6)) * (0.5 + 0.5 * u) * (o.w ?? 1), A = [], B = [], L = [], n = 8;
+    for (let j = 0; j <= n; j++) { const q = j / n, an = a + curl * q ** 1.6 + 0.1 * Math.sin(t * 2.1 + i * 1.7 - q * 4), d = s0 + len * q, x = hx + Math.cos(an) * d * 0.9, y = hy + Math.sin(an) * d * 1.12, tn = an + curl * 0.7, w = W * (0.1 + 1.0 * Math.pow(q, 0.8)) * Math.sqrt(Math.max(0, 1 - Math.pow(q, 7))) * (1 + 0.16 * Math.sin(j * 2.6 + i * 2 - t * 3)); A.push([x - Math.sin(tn) * w, y + Math.cos(tn) * w]); B.push([x + Math.sin(tn) * w, y - Math.cos(tn) * w]); if (j > 1 && j < n) L.push([x - Math.sin(tn) * w * 0.35, y + Math.cos(tn) * w * 0.35, w * 0.34]); }
+    const op = Math.min(1, u * 1.6) * (o.a ?? 0.62) * (0.65 + 0.35 * h(7)); s += `<path d="${PE.smoothPath([...A, ...B.reverse()], true, 0.95)}" fill="${C[i % 3]}" opacity="${op.toFixed(2)}"/>`;
+    if (L.length > 2) s += `<path d="${PE.smoothPath([...L.map(([x, y, w]) => [x - w * 0.5, y - w * 0.5]), ...L.slice().reverse().map(([x, y, w]) => [x + w * 0.5, y + w * 0.5])], true, 0.95)}" fill="${mx(C[i % 3], M.ashL, 0.55)}" opacity="${(op * 0.6).toFixed(2)}"/>`;
   }
-  const C = [PE.mix(M.ash, PE.E.vig, 0.42), PE.mix(M.ash, PE.E.vig, 0.22), M.ash], C2 = [PE.mix(M.ash, PE.E.vig, 0.26), PE.mix(M.ash, PE.E.vig, 0.08), M.ashL], a = o.a ?? 0.8;
-  return L.map(([d, c, u, d2]) => `<path d="${d}" fill="${C[c]}" opacity="${(a * Math.min(1, u * 2.2)).toFixed(2)}"/><path d="${d2}" fill="${C2[c]}" opacity="${(a * 0.45 * Math.min(1, u * 2)).toFixed(2)}"/>`).join("");
+  return s;
 }
 // small dust and crumbs that jump where wood hits the ground: s = seconds since the hit
 const crumbs = (pts, s, k = 1, seed = 1) => { if (s < 0 || s > 0.6) return ""; const u = s / 0.6; let a = "", b = ""; pts.forEach(([x, y], q) => { for (let i = 0; i < 6; i++) { const h = (j) => PE.hash(q * 7 + i * 3.3 + j * 1.7 + seed), g = (h(1) - 0.5) * 2, px = x + g * 95 * k * Math.sqrt(u) + g * 14, py = y - (60 + 90 * h(2)) * k * 4 * u * (1 - u) * 0.8, r = (2.4 + 4 * h(3)) * k; a += `M${(px - r).toFixed(1)} ${py.toFixed(1)}l${r.toFixed(1)} ${(-r * 0.8).toFixed(1)}l${r.toFixed(1)} ${(r * 0.7).toFixed(1)}l${(-r * 0.9).toFixed(1)} ${(r * 0.7).toFixed(1)}Z`; } for (const g of [-1, 1]) { const w = (26 + 80 * Math.sqrt(u)) * k; b += PE.smoothPath([[x + g * 6, y + 4], [x + g * w * 0.6, y - 34 * k * (1 - u * 0.4)], [x + g * w, y - 14 * k], [x + g * w * 1.1, y + 6], [x + g * w * 0.4, y + 9]], true, 0.9); } }); return `<path d="${b}" fill="${PE.M.ashL}" opacity="${(0.5 * (1 - u)).toFixed(2)}"/><path d="${a}" fill="${PE.M.earthD}" stroke="${PE.E.ink}" stroke-width="1.5" opacity="${(1 - u * u).toFixed(2)}"/>`; };
 
 // ================================================================ 2  TEETH: beamY = the rake's beam now, twigs 0 (still down at the right) .. 1 (up and out), light 0..1 the line of fire on her eye
 export function teeth(st = {}) {
-  const t = st.t ?? 0, q = V.TEETH, R = HO.room("TEETH", { t, ...(st.room ?? {}) }), g = PG.girl("peek", { t, light: -1, ...(st.girl ?? {}) }), y = st.beamY ?? q.beam.y, li = st.light ?? 0, tw = st.twigs ?? 1, id = PE.uid("ray");
+  const t = st.t ?? 0, q = V.TEETH, R = HO.room("TEETH", { t, ...(st.room ?? {}) }), g = PG.girl("peek", { t, light: -1, ...(st.girl ?? {}), head: { x: 648, y: 1090, k: 770, ...(st.girl?.head ?? {}) } }), y = st.beamY ?? q.beam.y, li = st.light ?? 0, tw = st.twigs ?? 1, id = PE.uid("ray");
   const r = TL.rake({ ...q, y }, { view: "beam", light: li, t }), [ex, ey] = g.at.eyeL && Math.abs(g.at.eyeL[0] - 540) < Math.abs((g.at.eyeR?.[0] ?? 9e3) - 540) ? g.at.eyeL : g.at.eyeR ?? [560, 1060];
-  const ray = li > 0 ? `<clipPath id="${id}"><path d="M395 -60H720V1980H395Z"/></clipPath><g clip-path="url(#${id})" style="mix-blend-mode:screen"><path d="M250 ${ey + 330}L${ex - 105} ${ey - 80}L${ex + 175} ${ey - 118}L${ex + 200} ${ey + 34}L330 ${ey + 520}Z" fill="${PE.M.lit}" opacity="${(0.34 * li).toFixed(2)}"/><path d="M270 ${ey + 360}L${ex - 80} ${ey - 44}L${ex + 140} ${ey - 74}L${ex + 156} ${ey + 8}L320 ${ey + 470}Z" fill="${PE.M.rimW}" opacity="${(0.26 * li).toFixed(2)}"/></g>` : "";
-  const b = tw < 1 ? TL.broom({ mid: [1010 + 620 * tw * tw, 760 - 330 * tw], l: 1650, rot: 180 - 150 * tw }, { t, big: true, sway: 16 * tw, rim: -1, rimCol: PE.M.rimW }).svg : "";
+  const ray = li > 0 ? `<clipPath id="${id}"><path d="M395 -60H720V1980H395Z"/></clipPath><g clip-path="url(#${id})" style="mix-blend-mode:screen"><path d="M250 ${ey + 330}L${ex - 105} ${ey - 80}L${ex + 175} ${ey - 118}L${ex + 200} ${ey + 34}L330 ${ey + 520}Z" fill="${PE.M.lit}" opacity="${(0.2 * li).toFixed(2)}"/><path d="M270 ${ey + 360}L${ex - 80} ${ey - 44}L${ex + 140} ${ey - 74}L${ex + 156} ${ey + 8}L320 ${ey + 470}Z" fill="${PE.M.rimW}" opacity="${(0.15 * li).toFixed(2)}"/></g>` : "";
+  const b = tw < 1 ? TL.broom({ mid: [900 + 1150 * tw, 700 - 260 * tw], l: 1650, rot: 180 - 78 * tw }, { t, big: true, sway: 16 * tw, rim: -1, rimCol: PE.M.rimW }).svg : "";
   const foot = q.beam.h / 2 + q.teeth.l + y, S = q.teeth.x.map((x) => shadow(x, Math.min(1500, 1330 + 10), 90, 0.4 * clamp((y + 300) / 800))).join("");
   return cam(st.push ?? 0, [560, 1050], 0.055, R.out + R.back + R.glow + S + g.all + ray + r.svg + crumbs(q.teeth.x.map((x) => [x, Math.min(foot, 1420)]), st.hit ?? -1, 1.5, 3) + b + R.mid + R.front + R.light, st.d ?? [0, 0]);
 }
@@ -90,7 +91,7 @@ export function fall(st = {}) {
   const t = st.t ?? 0; PE.mood("hearth"); let room = "";
   if ((st.u ?? 1) > 0.42) { const r = HO.roomAbove({ t, fire: 0.45 }), s = BO.body("skirtAbove", { t, rot: st.spin ?? 0, clack: st.clack, swing: 6 }), f = PG.girl("feetTable", { t, u: st.feet ?? 0 }); room = r.svg + s.back + s.front + f.all + r.at.tableTop + s.tools + r.light; }
   PE.mood("valley"); const S = WI.place("FALL", { t, u: st.u ?? 1, room });
-  return cam(st.push ?? 0, [520, 1300], 0.07, S.back + S.mid + S.front + S.glow + S.light);
+  return cam(st.push ?? 0, [650, 1290], 0.13, S.back + S.mid + S.front + S.glow + S.light);
 }
 // ================================================================ 6  BOOK: broom in her fist is set down (set 0..1), lean 0..1 her hand lets go
 const BK = { end: [628, 1660], tips: [1002, 338] };
@@ -108,16 +109,18 @@ export function page(st = {}) {
   return cam(st.push ?? 0, st.at ?? [500, 900], 0.055, R.out + R.back + R.glow + R.mid + bk.back + (bk.front ?? "") + f.hands + R.front + R.light);
 }
 // ================================================================ 8  EYE_ROLL: away 0..1 the one eye on the table's edge, turn 0..1 the page
+// both eyes run along the lines of the book (screen right, down) in small stops; `away` takes only the screen-left one off, down and left, and it swells a little
+const eyes8 = (st) => { const sc = (st.scan ?? 0) * 0.62 % 1, ln = sc < 0.82 ? Math.floor(sc / 0.82 * 5) / 4 : 1 - ease(sc, 0.82, 1), rd = [0.2 + 0.55 * ln, 0.72], a = st.away ?? 0; return { eyeR: rd, eyeL: [lerp(rd[0], -0.92, a), lerp(rd[1], 0.86, a) + 0.22 * Math.sin(Math.PI * a)], eyeScale: [1.18 + 0.2 * a, 1.18] }; };
 export function eyeRoll(st = {}) {
-  const t = st.t ?? 0, R = HO.room("EYE_ROLL", { t, ...(st.room ?? {}) }), h = HER.her("eyeRoll", { t, away: st.away ?? 0, scan: st.scan }, st.head ?? {}), bk = HER.book({ x: 610, y: 1800, w: 980, tilt: 0.42, thick: 0.05, t, rows: 7, turn: st.turn ?? 0, struck: 0.6 });
+  const t = st.t ?? 0, R = HO.room("EYE_ROLL", { t, ...(st.room ?? {}) }), h = HER.her("eyeRoll", { t, away: st.away ?? 0, scan: st.scan }, { ...eyes8(st), ...(st.head ?? {}) }), bk = HER.book({ x: 735, y: 1810, w: 900, tilt: 0.42, thick: 0.05, t, rows: 7, turn: st.turn ?? 0, struck: 0.6 });
   return cam(st.push ?? 0, [400, 900], 0.08, R.out + R.back + R.glow + h.back + h.front + R.mid + R.front + bk.svg + h.dust + R.light);
 }
 // ================================================================ 9  THEFT: reach, u (the broom sinks), catch, snap = seconds since the twig broke
-const TH0 = { end: [560, 1500], tips: [800, 60] }, TH1 = { end: [-300, 1395], tips: [992, 1560] };
+const TH0 = { end: [560, 1500], tips: [800, 60] }, TH1 = { end: [-300, 1395], tips: [990, 1425] };
 export function theft(st = {}) {
-  const t = st.t ?? 0, u = st.u ?? 0, c = st.catch ?? 0, R = HO.room("THEFT", { t, ...(st.room ?? {}) }), L = 1430, a = lerp(-80.5, 7.3, u), dir = [Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)], tips = [lerp(TH0.tips[0], TH1.tips[0], u) + 90 * Math.sin(Math.PI * u), lerp(TH0.tips[1], TH1.tips[1], u) - 60 * Math.sin(Math.PI * u) * (1 - u)], pose = { end: [tips[0] - dir[0] * L, tips[1] - dir[1] * L], tips }, on = (v) => [lerp(pose.end[0], tips[0], v), lerp(pose.end[1], tips[1], v)];
-  const g = PG.girl("steal", { t, light: 1, reach: st.reach ?? 1, u, catch: c, broom: pose, a: on(lerp(0.22, 0.37, u)), b: on(lerp(0.42, 0.55, u)), under: on(0.8), ...(st.girl ?? {}) }), b = TL.broom(g.at.broom, { t, big: true, sway: st.sway ?? 0, rim: 1, rimCol: PE.M.rimW });
-  const hem = BO.body("hemBack", { t, x: 640, y: 1040, w: 1080, swing: 4, only: "shoe", ...(st.hem ?? {}) }), s = st.snap ?? -1, sx = 930 + 150 * s, sy = 1520 - 260 * s + 760 * s * s;
+  const t = st.t ?? 0, u = st.u ?? 0, c = st.catch ?? 0, R = HO.room("THEFT", { t, ...(st.room ?? {}) }), L = 1430, a = lerp(-80.5, 4.5, u), dir = [Math.cos(a * Math.PI / 180), Math.sin(a * Math.PI / 180)], tips = [lerp(TH0.tips[0], TH1.tips[0], u) + 90 * Math.sin(Math.PI * u), lerp(TH0.tips[1], TH1.tips[1], u) - 60 * Math.sin(Math.PI * u) * (1 - u)], pose = { end: [tips[0] - dir[0] * L, tips[1] - dir[1] * L], tips }, on = (v) => [lerp(pose.end[0], tips[0], v), lerp(pose.end[1], tips[1], v)];
+  const g = PG.girl("steal", { t, light: 1, reach: st.reach ?? 1, u, catch: c, broom: pose, a: on(lerp(0.22, 0.37, u)), b: on(lerp(0.42, 0.55, u)), under: [on(0.9)[0], on(0.9)[1] + 58], ...(st.girl ?? {}) }), b = TL.broom(g.at.broom, { t, big: true, sway: st.sway ?? 0, rim: 1, rimCol: PE.M.rimW });
+  const hem = BO.body("hemBack", { t, x: 640, y: 1040, w: 1080, swing: 4, only: "shoe", ...(st.hem ?? {}) }), s = st.snap ?? -1, sx = 930 + 150 * s, sy = 1500 - 260 * s + 760 * s * s;
   const bit = s >= 0 && s < 0.5 ? `<path d="M-34 5L4 -6L36 -3L6 5Z" transform="translate(${sx.toFixed(1)} ${sy.toFixed(1)}) rotate(${(-30 + 420 * s).toFixed(1)})" fill="${PE.M.twig}" stroke="${PE.E.ink}" stroke-width="3"/>` : "";
   return cam(st.push ?? 0, [480, 1000], 0.05, R.out + R.back + R.glow + hem.svg + R.mid + shadow(360, 1660, 330, 0.34) + shadow(850, 1650, 170, 0.36 * u) + g.back + b.svg + bit + g.front + g.hands + R.front + R.light);
 }
@@ -130,15 +133,15 @@ const AIRD = [170, 40];
 // ================================================================ 11  BAG: open 0..1, veil 0..1 the dust before us
 export function bag(st = {}) {
   const t = st.t ?? 0, R = HO.room("BAG", { t, ...(st.room ?? {}) }), h = HER.her("bag", { t, open: st.open ?? 0, blow: st.blow }, { ...(st.head ?? {}) });
-  return cam(st.push ?? 0, [540, 800], 0.13, R.out + R.back + R.glow + h.back + h.front + R.mid + R.front + h.dust + dustVeil(t, st.veil ?? 0) + holeOver(h, st) + R.light, st.d);
+  return cam(st.push ?? 0, [540, 800], 0.13, R.out + R.back + R.glow + h.back + h.front + R.mid + R.front + h.dust + dustVeil(t, st.veil ?? 0, { from: h.at.hole, r: (h.at.holeR ?? 160) * 0.95 }) + holeOver(h, st) + R.light, st.d);
 }
 // the black hole stays readable through her own dust
-const holeOver = (h, st) => { const o = st.open ?? 0, v = clamp(((st.veil ?? 0) - 0.15) / 0.4); if (v <= 0 || o < 0.6) return ""; const [x, y] = h.at.hole, r = (h.at.holeR ?? 160) * 0.94, P = Array.from({ length: 13 }, (_, i) => { const a = i / 13 * 6.2832, q = r * (0.95 + 0.09 * PE.hash(i * 3.3) + 0.02 * Math.sin((st.t ?? 0) * 14 + i * 2)); return [x + Math.cos(a) * q, y + Math.sin(a) * q]; }); return `<path d="${PE.smoothPath(P, true, 0.9)}" fill="${PE.M.mouthIn}" opacity="${v.toFixed(2)}"/>`; };
+const holeOver = (h, st) => { const o = st.open ?? 0, v = clamp(((st.veil ?? 0) - 0.15) / 0.4); if (v <= 0 || o < 0.6) return ""; const [x, y] = h.at.hole, r = (h.at.holeR ?? 160) * 0.97, P = Array.from({ length: 30 }, (_, i) => { const a = i / 30 * 6.2832, q = r * (0.97 + 0.05 * PE.hash(i * 3.3) + 0.015 * Math.sin((st.t ?? 0) * 14 + i * 2)); return [x + Math.cos(a) * q, y + Math.sin(a) * q]; }); return `<path d="${PE.smoothPath(P, true, 0.9)}" fill="${PE.M.mouthIn}" opacity="${v.toFixed(2)}"/>`; };
 // ================================================================ 12  DRAG: table 0..1, pull (skirt), hook 0 (above) .. 1 (the teeth hold the edge), bend 0..1 the girl over the broom
 export function drag(st = {}) {
-  const t = st.t ?? 0, tb = st.table ?? 0, R = HO.room("DRAG", { t, table: tb, ...(st.room ?? {}) }), hk = R.at.hook, up = 1 - (st.hook ?? 1), H = [hk[0] + 90 * up, hk[1] - 520 * up], w = BO.body("skirtWall", { t, pull: st.pull ?? tb, hook: H, clack: st.clack }), g = PG.girl("uncovered", { t, u: st.bend ?? 0, light: -1, ...(st.girl ?? {}) }), b = TL.broom(g.at.broom, { t, dust: 0.6, rim: -1, rimCol: PE.M.rimW }), id = PE.uid("tb"), dk = 0.62 * (1 - clamp(st.lit ?? tb));
+  const t = st.t ?? 0, tb = st.table ?? 0, R = HO.room("DRAG", { t, table: tb, ...(st.room ?? {}) }), hk = R.at.hook, up = 1 - (st.hook ?? 1), H = [hk[0] + 90 * up, hk[1] - 520 * up], w = BO.body("skirtWall", { t, pull: st.pull ?? tb, hook: H, clack: st.clack }), g = PG.girl("uncovered", { t, u: st.bend ?? 0, light: -1, ...(st.girl ?? {}) }), b = TL.broom(g.at.broom, { t, dust: 0.6, rim: -1, rimCol: PE.M.rimW }), id = PE.uid("tb"), dk = 0.42 * (1 - clamp(st.lit ?? tb));
   const cx = lerp(V.DRAG.table.from[0], V.DRAG.table.to[0], tb), shade = dk > 0.01 ? `<linearGradient id="${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${PE.E.vig}" stop-opacity="0"/><stop offset=".12" stop-color="${PE.E.vig}" stop-opacity="${dk}"/><stop offset="1" stop-color="${PE.E.vig}" stop-opacity="${dk}"/></linearGradient><path d="M${cx - 760} 985H1200V1990H${cx - 820}Z" fill="url(#${id})"/>` : "";
-  return cam(st.push ?? 0, [430, 1200], 0.05, R.out + R.back + R.glow + w.back + R.mid + w.tools + shadow(390, 1700, 330, 0.4) + g.back + b.svg + g.hands + shade + R.front + dustVeil(t, st.veil ?? 0, { a: 0.85 }) + R.light, st.d);
+  return cam(st.push ?? 0, [430, 1200], 0.05, R.out + R.back + R.glow + w.back + R.mid + w.tools + shadow(390, 1700, 330, 0.4) + g.back + b.svg + g.hands + shade + R.front + dustVeil(t, st.veil ?? 0, { from: [540, 820], out: st.out ?? 0, a: 0.7 }) + R.light, st.d);
 }
 
 // ================================================================ THE ACTING. s = seconds inside the shot; every number that sounds comes from hits()
@@ -161,8 +164,8 @@ const D = {
   },
   2(s, t, x, H) {
     const k = H.tock2 - x.t0, hit = s - k, thr = word(x, "L02", "slip", 4.84) - x.t0, fallU = clamp((s - (k - 0.42)) / 0.42), y = lerp(-1010, V.TEETH.beam.y, fallU * fallU) - (hit > 0 ? 16 * Math.sin(Math.min(1, hit / 0.16) * Math.PI) * (hit < 0.16 ? 1 : 0) : 0), sh = pulse(s, k, 0.34);
-    return teeth({ t: t, push: s / 2.67, twigs: clamp(s / 0.36), beamY: y, hit, d: [2 * sh * Math.sin(s * 71), 7 * sh * Math.sin(s * 88)], light: ease(s, thr - 0.05, thr + 0.4) * (0.88 + 0.12 * Math.sin(s * 23) * Math.sin(s * 9)), room: { shake: 6 * sh },
-      girl: { look: keys(s, [[0, [0.8, 0.4]], [0.3, [0.5, -0.7]], [k - 0.12, [0.3, -0.8]], [k + 0.1, [0, 0]], [k + 0.8, [0, 0]], [k + 0.9, [-0.7, 0.1]], [k + 1.35, [-0.7, 0.1]], [k + 1.45, [0.05, 0]]]), blink: hit > -0.02 && hit < 0.13 ? 1 : pulse(s, k + 0.86, 0.15) > 0.25 ? 1 : 0, shake: 2.2, dy: 16 * pulse(s, k, 0.45) } });
+    return teeth({ t: t, push: s / 2.67, twigs: Math.pow(clamp((s + 0.06) / 0.5), 1.7), beamY: y, hit, d: [2 * sh * Math.sin(s * 71), 7 * sh * Math.sin(s * 88)], light: ease(s, thr - 0.05, thr + 0.4) * (0.88 + 0.12 * Math.sin(s * 23) * Math.sin(s * 9)), room: { shake: 6 * sh },
+      girl: { look: keys(s, [[0, [0.8, 0.4]], [0.3, [0.5, -0.7]], [k - 0.12, [0.3, -0.8]], [k + 0.1, [0, 0]], [k + 0.8, [0, 0]], [k + 0.9, [-0.7, 0.1]], [k + 1.35, [-0.7, 0.1]], [k + 1.45, [0.05, 0]]]), blink: hit > -0.02 && hit < 0.13 ? 1 : pulse(s, k + 0.42, 0.15) > 0.25 ? 1 : 0, shake: 2.2, dy: 16 * pulse(s, k, 0.45) } });
   },
   3(s, t, x, H) {
     const pe = word(x, "L03", "Pesta.", 6.95) - x.t0, pl = word(x, "L03", "plague.", 7.81) - x.t0;
@@ -172,7 +175,7 @@ const D = {
   4(s, t) { return valley({ t, push: s / 2.4, ash: lerp(0, 1, clamp((s - 0.15) / 1.75)) }); },
   5(s, t, x) {
     const u = s < 1.2 ? 0.55 * s / 1.2 : 0.55 + 0.45 * clamp((s - 1.2) / 0.8), a = x.t0;
-    return fall({ t, u, spin: lerp(-26, 14, inOut(s, 1.1, 2.6)), feet: keys(s, [[0, 0], [1.9, 0], [2.08, 0.35], [2.16, 0.35], [2.38, 1]]), push: ease(s, 1.9, 2.6), clack: [a + 1.62, a + 2.0] });
+    return fall({ t, u, spin: lerp(-26, 14, inOut(s, 1.1, 2.6)), feet: keys(s, [[0, 0], [1.9, 0], [2.08, 0.35], [2.16, 0.35], [2.38, 1]]), push: ease(s, 1.5, 2.75), clack: [a + 1.62, a + 2.0] });
   },
   6(s, t, x, H) {
     const k = H.knock6 - x.t0, g = H.letgo6 - x.t0, kn = s > k ? Math.exp(-(s - k) * 13) * Math.cos((s - k) * 44) : 0;
@@ -201,14 +204,14 @@ const D = {
       head: { eyeL: keys(s, [[0, [-0.75, 0.75]], [b + 0.12, [-0.75, 0.75]], [b + 0.24, [0.95, 0.75]]]), eyeR: [-0.55, 0.8], lid: [s > b + 0.12 ? 0 : 0.25, 0.25] } });
   },
   11(s, t, x, H) {
-    const k = H.string11 - x.t0, o = out3(s, k, k + 0.42), v = 0.95 * ease(s, k + 0.3, 1.97), sh = s > k ? Math.exp(-(s - k) * 1.6) : 0;
+    const k = H.string11 - x.t0, o = out3(s, k, k + 0.42), v = 0.95 * ease(s, k + 0.55, 1.97), sh = s > k ? Math.exp(-(s - k) * 1.6) : 0;
     return bag({ t, push: 0.12 * ease(s, 0, k) + 0.88 * Math.pow(clamp((s - k) / (1.967 - k)), 1.25), open: s < k ? 0.05 + 0.04 * Math.sin(s * 62) * ease(s, 0.02, 0.2) : Math.max(0.07, o), veil: v, d: [10 * sh * Math.sin(s * 67), 10 * sh * Math.cos(s * 81)], room: { fire: 0.35 - 0.28 * ease(s, k, k + 0.3), dust: ease(s, k + 0.2, 1.6), shake: 5 * sh },
-      head: { pourAmt: ease(s, k, k + 0.3), ...(s < k ? { eyeL: [0, 0.05], eyeR: [0, 0.05], suck: 0.5 + 0.5 * Math.sin(s * 48) } : {}) } });
+      head: { pourAmt: 0.3 * ease(s, k, k + 0.25) + 0.7 * ease(s, k + 0.36, k + 1.1), ...(s < k ? { eyeL: [0, 0.05], eyeR: [0, 0.05], suck: 0.5 + 0.5 * Math.sin(s * 48) } : {}) } });
   },
   12(s, t, x, H) {
     const k = H.hook12 - x.t0, hit = pulse(s, k, 0.3), tb = inOut(s, k + 0.1, k + 1.4), be = ease(s, k + 0.95, k + 1.6);
-    return drag({ t, push: s / 2.17, veil: 0.95 * (1 - out3(s, -0.12, 0.62)), hook: Math.pow(clamp((s - k + 0.25) / 0.25), 2), table: tb, pull: tb, lit: ease(s, k + 0.35, k + 0.95), bend: be, d: [5 * hit * Math.sin(s * 70), 6 * hit * Math.sin(s * 85)], room: { shake: 5 * hit }, clack: [x.t0 + k + 0.5, x.t0 + k + 1.1],
-      girl: { look: keys(s, [[0, [0.2, -0.9]], [k, [0.7, -0.8]], [k + 0.6, [0.95, -0.4]], [k + 0.95, [0.5, -0.9]], [k + 1.5, [0.2, -0.8]]]), blink: pulse(s, k, 0.15) > 0.25 ? 1 : 0, shake: 2 } });
+    return drag({ t, push: s / 2.17, veil: 0.95 * (1 - ease(s, -0.1, 0.7)), out: 0.25 + 0.75 * out3(s, 0, 0.6), hook: Math.pow(clamp((s - k + 0.25) / 0.25), 2), table: tb, pull: tb, lit: ease(s, k + 0.35, k + 0.95), bend: be, d: [5 * hit * Math.sin(s * 70), 6 * hit * Math.sin(s * 85)], room: { shake: 5 * hit }, clack: [x.t0 + k + 0.5, x.t0 + k + 1.1],
+      girl: { look: keys(s, [[0, [0.2, -0.9]], [k, [0.7, -0.8]], [k + 0.6, [0.95, -0.4]], [k + 0.95, [0.5, -0.9]], [k + 1.5, [0.2, -0.8]]]), blink: 0, shake: 2 } });
   },
 };
 export function draw(shot, t, x) { const f = D[shot]; if (!f) throw new Error(`scene a: no shot ${shot}`); return f(t - x.t0, t, x, hits(x)); }
