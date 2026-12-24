@@ -11,7 +11,7 @@
 //      power .15 (10, first flakes) .25 (11) .35 -> .75 (12, she runs) .8 (13 14) 1 (15: the lane is gone, cut to WHITE). wind .2 + .7 * power. The far houses sink into the white by themselves from .45 on. skip = faces ({ x, y, rx, ry }, about 1.3 x the head).
 //   farLight({ x, y, r, a, swing, t })     the little lantern alone (legend-kk-props.mjs)
 //   woodPile({ x0, x1, top, bottom, r (px of a log), sd, cap (px of snow), dark 0..1 })     cut faces, two long logs with bark under a thick cap of snow
-//   returns { back, mid, front, light: "", at: { light, pileTop } }.  Size: WHITE 19 KB (with the pile 175), OVER 167, TEARS 14; flakes about 15. Everything drives on its own: pure function of (t, o, mood). Test: node legend-kk-sets-proof.mjs check
+//   returns { back, mid, front, light: "", at: { light, pileTop } }.  Size: WHITE 19 KB (with the pile 181), OVER 167, TEARS 14; flakes both layers 9 (power .15) .. 42 (1). Everything drives on its own: pure function of (t, o, mood). Test: node legend-kk-sets-proof.mjs check
 // ===================================================================
 import * as KK from "./legend-kk-look.mjs";
 import * as KP from "./legend-kk-plan.mjs";
