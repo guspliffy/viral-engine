@@ -31,7 +31,7 @@ import { walkPose } from "./folklore/base/moves-ground.mjs";
 import { gripOf, arm as sleeveArm } from "./folklore/base/limbs.mjs";
 import { logArm, logHand, logLeg } from "./limbs.mjs";
 import { MAKE } from "./folklore/base/people/hide-teeth.mjs";
-import { blinkAt, curve, cv, brush, brushD, fillP, form, line, oval, HEADS, faceAt } from "./folklore/cast/hm-heads.mjs";
+import { blinkAt, curve, cv, brush, brushD, fillP, form, line, oval, HEADS, faceAt, warmSkin, lineW } from "./folklore/cast/hm-heads.mjs";
 import { add, sub, mul, unit, mv, Ry } from "./kit/skeleton.mjs";
 const { M, E, INK, lerp, clamp, mix, uid } = HM, D2R = Math.PI / 180, TAU = Math.PI * 2, R1 = (v) => Math.round(v * 10) / 10;
 const sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); }, L3 = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
@@ -107,20 +107,24 @@ function points(u, cam, head) {
 }
 const armsOnly = (P) => ({ ...P, draw(st, cam) { const r = P.draw(st, cam); return { ...r, lower: "", torso: "", headBack: "", hairMid: "", headFront: "" }; } });
 export function person(who, o = {}) {
-  if (!MAKE[who]) throw new Error(`hm-people: nobody called "${who}" (have ${Object.keys(MAKE).join(", ")})`);
+  if (!MAKE[who]) throw new Error(`hm-people: nobody called "${who}" (have ${Object.keys(MAKE).join(", ")})`); warmSkin();
   if (GROUND[o.pose]) return lit(o.light, () => darkened(o.dark, () => GROUND[o.pose](who, { t: 0, ...o })));
   return lit(o.light, () => darkened(o.dark, () => {
     const u = setUp(who, o, o.k), { st } = u, cam = camera({ x: 0, y: u.Y, k: o.k, tilt: TILT, lt: u.lx }); let head = {}; const draw = st.P.head; st.P.head = (a, b) => { const h = draw(a, b); head = h.at ?? {}; return h; };
     const rs = o.rimSide ?? -u.lx, fin = (s) => slim(o.rim ? rimmed(s, o.rim, -0.02 * o.k * rs, o.x + rs * .3 * o.k) : s); if (o.pose === "kneelSit" && SKIRT[who]) { u.over.L = u.over.R = true; st.noLegs = true; } st.hide = { L: !!u.over.L, R: !!u.over.R }; let front = fin(scene([st], [], cam).svg), hands = ""; const { at, miss } = points(u, cam, head);
     if (o.pose === "kneelSit" && SKIRT[who]) { const m = lap(who, o, at); front = m.under + `<clipPath id="${m.id}"><rect x="-2000" y="-2000" width="6000" height="${R1(2000 + m.gy - .09 * o.k)}"/></clipPath><g clip-path="url(#${m.id})">${front}</g>` + m.over; at.ground = [o.x, m.gy]; }
     if (u.over.L || u.over.R) { const s2 = { ...st, P: armsOnly({ ...st.P, head: () => ({ back: "", front: "", at: {} }) }), hide: { L: !u.over.L, R: !u.over.R } }; hands = fin(scene([s2], [], cam).svg); }
-    if ((o.ember ?? 0) > .02 && (o.gesture ?? 0) > .8 && at.mouth) hands += slits(o, at, sm(.8, 1, o.gesture) * o.ember);
+    if ((o.ember ?? 0) > .02 && (o.gesture ?? 0) > .8 && at.mouth) { const a = sm(.8, 1, o.gesture) * o.ember; front += glowSkin(o, at, a); hands += slits(o, at, a); }
     if (o.pose === "monsterPlay") front += hood(o, u, at);
     front = once(front); hands = once(hands); return { back: "", front, hands, svg: front + hands, at, miss };
   }));
 }
-// 26: the embers shine out between her fingers: two thin hard slits of light on the edge of the hand
-function slits(o, at, a) { const k = o.k, [x, y] = at.mouth, s = Math.cos((o.headYaw ?? o.yaw ?? 0) * D2R) >= 0 ? 1 : -1, P = [[[-.19, -.075], [-.08, -.05], [.03, -.045]], [[-.2, .02], [-.09, .035], [.0, .03]]]; return P.map((L, i) => { const Q = L.map(([u, v]) => [x + u * s * k, y + (v + .06) * k]), g = a * (.88 + .12 * Math.sin((o.t ?? 0) * 11 + i * 2)); return brush(Q, [.012, .05, .01].map((w) => w * k), E.ember, .45 * g) + brush(Q, [.004, .026, .004].map((w) => w * k), E.emberL, g) + brush(Q, [.002, .011, .002].map((w) => w * k), E.core, g); }).join(""); }
+// 26: her fingers cover the mouth; the embers light the skin round it from below the hand, and burn through the gaps between the fingers
+function glowSkin(o, at, a) { const k = o.k, [x, y] = at.mouth, id = uid("g"), g = a * (.9 + .1 * Math.sin((o.t ?? 0) * 9)); return `<radialGradient id="${id}"><stop offset=".3" stop-color="${E.flame}" stop-opacity=".85"/><stop offset=".65" stop-color="${E.ember}" stop-opacity=".45"/><stop offset="1" stop-color="${E.ember}" stop-opacity="0"/></radialGradient><ellipse cx="${R1(x)}" cy="${R1(y - .01 * k)}" rx="${R1(.31 * k)}" ry="${R1(.17 * k)}" fill="url(#${id})" opacity="${Math.round(g * 100) / 100}"/>`; }
+function slits(o, at, a) {
+  const k = o.k, [x, y] = at.mouth, s = Math.cos((o.headYaw ?? o.yaw ?? 0) * D2R) >= 0 ? 1 : -1, P = [[[-.145, .008], [-.1, .016], [-.05, .018], [.0, .01]], [[-.122, .09], [-.08, .102], [-.035, .106], [.01, .102]]], W = [.75, 1, .7, .06], B = (L, w, c, op) => brush(L, W.map((v) => v * w * k), c, op);
+  return P.map((L, i) => { const Q = L.map(([u, v]) => [x + u * s * k, y + v * k]), g = a * (.88 + .12 * Math.sin((o.t ?? 0) * 11 + i * 2)); return B(Q, .062, E.ember, .35 * g) + B(Q, .034, E.flameR, .9 * g) + B(Q, .023, E.emberL, g) + B(Q.slice(0, 4), .01, E.core, g); }).join("");
+}
 // she sits back on her heels: the skirt lies round her on the ground, one bare foot looks out behind (22, 32)
 const SKIRT = { girl: [.4, .92], rosa: [.42, 1.0], rosaOld: [.42, .95] };
 function lap(who, o, at) {
@@ -131,7 +135,7 @@ function lap(who, o, at) {
   return { id: uid("k"), gy, under: "", over: foot + form(D, c.f, c.d, { k, w: 0, off: .055, lt, ins }) + line(curve(side.map(T), [0, 14], false), lw) };
 }
 export function group(L) {
-  const K = L[0].k; return lit(L[0].light, () => {
+  const K = L[0].k; warmSkin(); return lit(L[0].light, () => {
     const name = (o, i) => (L.findIndex((q) => q.who === o.who) === i ? o.who : o.who + i), Y = Math.max(...L.map((o, i) => setUp(o.who, { ...o, hands: undefined }, K, name(o, i)).Y)), us = L.map((o, i) => setUp(o.who, o, K, name(o, i), Y)), cam = camera({ x: 0, y: Y, k: K, tilt: TILT, lt: us[0].lx }), heads = us.map(() => ({})); us.forEach((u, i) => { const d = u.st.P.head; u.st.P.head = (a, b) => { const h = d(a, b); heads[i] = h.at ?? {}; return h; }; });
     let svg = scene(us.map((u) => u.st), [], cam).svg; if (L[0].rim) svg = rimmed(svg, L[0].rim, 0.02 * K * us[0].lx); svg = once(slim(svg)); return { back: "", front: svg, hands: "", svg, people: us.map((u, i) => points(u, cam, heads[i])) };
   });
@@ -163,22 +167,28 @@ export function sleeveBig(w, s, S, c, o = {}) {
   const L = Math.hypot(s[0] - w[0], s[1] - w[1]) || 1, ux = (s[0] - w[0]) / L, uy = (s[1] - w[1]) / L, T = ([x, y]) => [w[0] + ux * x * S - uy * y * S, w[1] + uy * x * S + ux * y * S], e = L / S, a = o.W0 ?? .17, b = o.W1 ?? .3, bow = o.bow ?? .04, lt = o.lt ?? 1, lw = o.lw ?? Math.max(5, .026 * S), P = [[-.02, -a], [e * .3, -lerp(a, b, .45) - bow], [e * .7, -lerp(a, b, .8) - bow], [e, -b], [e, b], [e * .7, lerp(a, b, .8)], [e * .3, lerp(a, b, .4)], [-.02, a]].map(T);
   return form(cv(P, [0, 3, 4, 7]), c.f, c.d ?? c.s, { k: S, lt, off: .06, dn: .7, w: lw, ins: (o.ins?.(T, e) ?? "") + (o.plain ? "" : brush([[e * .12, -a * .45], [e * .4, -a * .62], [e * .72, -b * .5]].map(T), [.004, .03, .004].map((v) => v * S), c.l ?? c.f, .85)) });
 }
-export const skinOf = (who) => ({ f: M[SKIN[who]], s: M[SKIN[who] + "S"], d: M[SKIN[who] + "S"], l: M[SKIN[who] + "L"] });
+export const skinOf = (who) => (warmSkin(), { f: M[SKIN[who]], s: M[SKIN[who] + "S"], d: M[SKIN[who] + "S"], l: M[SKIN[who] + "L"] });
 export const logBig = (owner, w, s, H, S, pose) => { logArm({ owner, shoulder: s, elbow: [(w[0] + s[0]) / 2, (w[1] + s[1]) / 2], wrist: w, handLen: S, sleeveW: 0.6 * S, cuff: w, glove: w, side: true, edge: true }); logHand({ owner, wrist: w, tip: H.T([1, 0]), grip: H.grip, pose, big: true }); };
 
 // ================================ HAND OVER ANOTHER MOUTH (0 and 13: one picture) ================================
 export function coverMouth(o = {}) {
+  warmSkin();
   const from = o.from ?? "old", on = o.on ?? "girl", v = HP.VIEWS[from === "old" ? "BED" : "HUSH"].people, t = o.t ?? 0, cl = sm(0, 1, o.close ?? 1), ho = sm(0, 1, o.hold ?? 1), pl = (who) => { const [x, y, k] = v[who]; return { x, y, k }; }, sh = o.shake ?? (from === "old" ? 1 : .35);
-  const a = { ...pl(from), t, ...(from === "old" ? { yaw: 34, headYaw: 38, pose: "halfOut", expr: "dying", look: [.8, .35], bow: 2, lean: 2, shake: sh } : { yaw: 36, headYaw: 40, expr: "sad", look: [.8, .1], burn: 1, lean: 4 }), ...(o.a ?? {}) };
-  const b = { ...pl(on), t, ...(on === "girl" ? { yaw: -16, headYaw: -20, pose: "sit", expr: "terror", look: [-.75, -.25] } : { yaw: -22, headYaw: -24, expr: "fear", look: [-.8, -.12] }), ...(o.b ?? {}) };
-  const open = 1 - cl, face = { expr: { from: "pressed", to: b.expr, u: .35 + .65 * open }, ...(open > .03 ? { smile: .55 * open, spark: open } : {}) }, tr = sh * (Math.sin(t * 46) * .6 + Math.sin(t * 75 + 1) * .4) * .008;
-  const m = faceAt(on, { ...b, yaw: b.headYaw ?? b.yaw }), k = a.k, S = .66 * k, ang = lerp(-26, -7, cl), g = [m[0] + (-.0 - .3 * open) * b.k, m[1] + (.055 + .28 * open + tr) * b.k], A = ang * D2R, wrist = [g[0] - Math.cos(A) * .56 * S - Math.sin(A) * .02 * S, g[1] - Math.sin(A) * .56 * S + Math.cos(A) * .02 * S];
+  const a = { ...pl(from), t, ...(from === "old" ? { yaw: 34, headYaw: 38, pose: "halfOut", expr: { name: "dying", open: 1.14, bi: .075, bo: -.034, mo: .12, mw: 1.12, mr: .1 }, look: [.8, .3], bow: 2, lean: 2, shake: sh } : { yaw: 36, headYaw: 40, expr: { name: "sad", open: .96, low: .06, bi: .062, bo: -.034, ms: -.12, mo: .008, mw: .9, kn: .25 }, look: [.8, .05], burn: 1, lean: 4 }), ...(o.a ?? {}) };
+  const b = { ...pl(on), t, ...(on === "girl" ? { yaw: -16, headYaw: -20, pose: "sit", expr: "terror", look: [-.72, -.12] } : { yaw: -22, headYaw: -24, expr: { name: "fear", open: 1.26, low: -.12, bi: .058, iris: 1.06 }, look: [-.7, -.1] }), ...(o.b ?? {}) };
+  const open = 1 - cl, face = { expr: { from: "pressed", to: b.expr, u: .7 + .3 * open }, ...(open > .03 ? { smile: .55 * open, spark: open } : {}) }, tr = sh * (Math.sin(t * 46) * .6 + Math.sin(t * 75 + 1) * .4) * .008;
+  const m = faceAt(on, { ...b, yaw: b.headYaw ?? b.yaw }), k = a.k, S = .66 * k, ang = lerp(-26, -7, cl), g = [m[0] + (-.0 - .3 * open) * b.k, m[1] + (.075 + .28 * open + tr) * b.k], A = ang * D2R, wrist = [g[0] - Math.cos(A) * .56 * S - Math.sin(A) * .02 * S, g[1] - Math.sin(A) * .56 * S + Math.cos(A) * .02 * S];
   // his arm ends in the wrist of the big hand; the base's own hand is not drawn
-  const hl = .56 * a.k * (from === "old" ? 1 : .86), gr = gripOf("relax"), aim = [Math.cos(A), Math.sin(A), .1], H = lit(o.light ?? a.light, () => bigHand(wrist, ang, 1, S, { a: "open", b: "flat", u: cl, skin: skinOf(from), lt: 1, lw: Math.max(5, .0225 * a.k) })), P1 = person(from, { ...a, light: o.light ?? a.light, rim: o.rim ?? a.rim, hands: { ...(a.hands ?? {}), L: { at: [wrist[0] + aim[0] * gr[0] * hl, wrist[1] + aim[1] * gr[0] * hl], z: .82, pose: "relax", aim, art: "", swing: 26, ...(a.hands?.L ?? {}) } } });
+  const hl = .56 * a.k * (from === "old" ? 1 : .86), gr = gripOf("relax"), aim = [Math.cos(A), Math.sin(A), .1], H = lit(o.light ?? a.light, () => bigHand(wrist, ang, 1, S, { a: "open", b: "flat", u: cl, skin: skinOf(from), lt: 1, lw: Math.max(5, .0225 * a.k) })), P1 = person(from, { ...a, light: o.light ?? a.light, rim: o.rim ?? a.rim, hands: { ...(a.hands ?? {}), L: { at: [wrist[0] + aim[0] * gr[0] * hl, wrist[1] + aim[1] * gr[0] * hl], z: .82, pose: "relax", aim, art: "", swing: 26, ...(a.hands?.L ?? {}) }, ...(from === "old" && !a.hands?.R ? { R: { at: [a.x + .3 * a.k, a.y + 1.68 * a.k], z: .5, pose: "rest", palm: "down", aim: [.45, .85, .3], swing: 14, over: false } } : {}) } });   // the other arm props on the mattress
   // the other one's hand comes up and holds the wrist
-  const fore = [lerp(wrist[0], P1.at.elbowL[0], .3), lerp(wrist[1], P1.at.elbowL[1], .3)], rest = [b.x - .55 * b.k, b.y + 1.75 * b.k], hp = [lerp(rest[0], fore[0], ho), lerp(rest[1], fore[1], ho) + .04 * b.k], P2 = person(on, { ...b, ...face, blink: b.blink ?? 0, light: o.light ?? b.light, rim: o.rim ?? b.rim, hands: { L: { at: hp, z: lerp(.6, 1.05, ho), pose: "relax", to: "grip", u: ho, aim: [lerp(-.2, -.35, ho), lerp(.9, -.92, ho), .15], swing: 40 }, ...(b.hands ?? {}) } });
+  // (the girl: both hands): the back of a simple hand, the fingers lie round his forearm
+  const two = on === "girl", fd = [P1.at.elbowL[0] - wrist[0], P1.at.elbowL[1] - wrist[1]], fa = Math.atan2(fd[1], fd[0]) / D2R, S2 = (two ? .5 : .56) * b.k, hl2 = (MAKE[on]({ id: "q", size: 1 }).prop.handLen ?? .5) * b.k, holdOn = (r0, u, ra, lean) => {
+    const g0 = [lerp(wrist[0], P1.at.elbowL[0], u), lerp(wrist[1], P1.at.elbowL[1], u)], a1 = fa + 90 + lean, an = lerp(ra, a1 < ra ? a1 + 360 : a1, ho), A2 = [Math.cos(an * D2R), Math.sin(an * D2R)], g1 = [lerp(r0[0], g0[0], ho), lerp(r0[1], g0[1], ho)], w = [g1[0] - A2[0] * .62 * S2, g1[1] - A2[1] * .62 * S2]; return { an, w, at: [w[0] + A2[0] * gr[0] * hl2, w[1] + A2[1] * gr[0] * hl2], aim: [...A2, .1] }; };
+  const h1 = holdOn([b.x - .55 * b.k, b.y + 1.75 * b.k], two ? .62 : .3, 110, 4), h2 = two ? holdOn([b.x + .3 * b.k, b.y + 1.9 * b.k], .16, 120, -12) : null, opt = (h, z1, sw) => ({ at: h.at, z: lerp(.6, z1, ho), pose: "relax", aim: h.aim, art: "", swing: sw });
+  const P2 = person(on, { ...b, ...face, blink: b.blink ?? 0, light: o.light ?? b.light, rim: o.rim ?? b.rim, hands: { L: opt(h1, 1.05, 40), ...(two ? { R: opt(h2, 1.15, 34) } : {}), ...(b.hands ?? {}) } });
+  const grips = lit(o.light ?? b.light, () => [b.hands?.L ? null : h1, b.hands?.R ? null : h2].filter(Boolean).map((h) => bigHand(h.w, h.an, -1, S2, { a: "flat", skin: skinOf(on), lt: 1, lw: Math.max(4.5, .0205 * b.k) })).map((h, i) => { logHand({ owner: on + (i ? ".holdR" : ".holdL"), wrist: h.wrist, tip: h.tip, grip: h.grip, pose: "grip", big: true }); const el = P2.at[i ? "elbowR" : "elbowL"], dx = el[0] - h.wrist[0], dy = el[1] - h.wrist[1], l = Math.hypot(dx, dy) || 1, q = (d) => [h.wrist[0] + dx / l * d * b.k, h.wrist[1] + dy / l * d * b.k], c = two ? { f: b.wear === "check" ? M.check : mix(M.yel, M.yelL, .35), d: b.wear === "check" ? M.checkS : M.yelS } : { f: M.shirt, d: M.shirtS }, cw = (two ? .15 : .195) * b.k / S2; return h.svg + sleeveBig(q(-.03), q(two ? .11 : .2), S2, c, { W0: cw, W1: cw * 1.06, lw: Math.max(4.5, .0205 * b.k), plain: true, bow: 0 }); }));   // her own cuff closes the sleeve round the wrist
   logHand({ owner: from + ".hand", wrist, tip: H.tip, grip: H.grip, pose: "cover", big: true });
-  const front = P2.front + P1.hands + H.svg + P2.hands; return { back: P1.front, front, svg: P1.front + front, at: { from: P1.at, on: P2.at, hand: H.grip, wrist }, miss: { from: P1.miss, on: P2.miss } };
+  const front = P2.front + P1.hands + H.svg + P2.hands + grips.join(""); return { back: P1.front, front, svg: P1.front + front, at: { from: P1.at, on: P2.at, hand: H.grip, wrist }, miss: { from: P1.miss, on: P2.miss } };
 }
 
 // ================================ THE JACKET OVER HIS HEAD (8) ================================
