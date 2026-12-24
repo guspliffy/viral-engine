@@ -216,18 +216,19 @@ function s12c(t, x) {
 }
 
 // ================================================================ FALL: 13
-const K13 = (x) => ({ fall: 0.7, lampLand: 0.62, bang: beat(x, "bang")[0] ?? x.d - 1.2 });
+const K13 = (x) => ({ fall: 0.45, lampLand: 0.62, bang: beat(x, "bang")[0] ?? x.d - 1.2 });
 function s13(t, x) {
-  const s = x.s, k = K13(x), B = x.framing === "B" || s > k.bang + 0.07, a = Math.max(0, s - k.bang), u = lerp(0.3, 1, lin(s, 0, k.fall)), near = lerp(0.3, 1, lin(s, 0.25, k.bang)), flash = s >= k.bang && s < k.bang + 0.07;
+  const s = x.s, k = K13(x), B = x.framing === "B" || s >= k.bang + 0.062, a = Math.max(0, s - k.bang), u = lerp(0.2, 1, lin(s, 0, k.fall) ** 1.25), hit = Math.max(0, s - k.fall), jolt = hit > 0 ? 15 * Math.exp(-hit * 9) * Math.cos(hit * 38) : 0, near = lerp(0.3, 1, lin(s, 0.25, k.bang)), flash = s >= k.bang - 0.002 && s < k.bang + 0.062;
   const lu = lin(s, 0.06, k.lampLand), roll = seg(s, k.lampLand, 1.25), LX = lerp(700, 560, lu) + 90 * roll, LY = lerp(1230, 1670, lu * lu) - 240 * Math.sin(Math.PI * lu) * (1 - lu), tilt = lerp(-20, 82, lu) + 16 * Math.sin(roll * 3.1), lit = lerp(1, 0.32, seg(s, 0.3, 1.5)) * (B ? 0.75 * (1 + 0.12 * hz(t, 3.1)) : 1);
   const lamp = CO.lantern({ x: LX, y: LY, k: 175, lit, t, tilt }), fl = lamp.at.flame, fire = B ? 0 : lerp(0.35, 1, near) * seg(s, 0.1, 0.5), hx = lerp(860, 760, near), hy = lerp(690, 700, near), come = seg(s, 0.22, 0.5);
   const R = F.forest("FALL", { t, lamp: { at: fl, r: 480, a: 0.8 * lit }, lampY: 1640, ...(fire ? { fire: { at: [hx, hy], r: 820, a: fire }, fireY: 1500 } : {}) });
-  const m = man({ ...hd("FALL", "hunter"), pose: "fallBack", phase: u, belt: true, t, hat: B || a > 0 ? false : undefined, expr: ex(s, [[0, "terror"], [k.bang + 0.5, "dread", 0.4]]), look: [0.8, -0.5], flash: flash ? 1 : 0, idle: 1, bow: a > 0 ? 3 * Math.exp(-a * 5) : 1.2 * hz(s, 1.3), light: { from: [900, 1600], col: LAMP, a: 0.25 }, rim: fire ? E.flameO : null, shake: B ? 0 : 0.12 });
+  const m = man({ ...hd("FALL", "hunter"), pose: "fallBack", phase: u, belt: true, t, hat: B || flash ? false : undefined, expr: ex(s, [[0, "terror"], [k.bang + 0.5, "dread", 0.4]]), look: [0.8, -0.5], flash: flash ? 1 : 0, idle: 1, bow: a > 0 ? 3 * Math.exp(-a * 5) : 1.2 * hz(s, 1.3) * seg(s, 0.6, 1) - 7 * Math.exp(-hit * 7) * Math.sin(hit * 16) * (hit > 0 ? 1 : 0), light: { from: [900, 1600], col: LAMP, a: 0.25 }, rim: fire ? E.flameO : null, shake: B ? 0 : 0.12 });
   const hush = B ? 0.72 : 0.22 * seg(s, 0.1, 0.8), hair = B || come <= 0 ? "" : `<g opacity="${come.toFixed(2)}">${hairOnly({ x: hx, y: hy, h: 500, t, near, yaw: -28, look: [-0.6, 0.6] })}</g>`;
   const mist = B ? [0, 1].map((i) => breathPuff(m.at.mouth[0] + 22, m.at.mouth[1] - 8, 130, -120, (a - 0.14 - i * 0.6) / 0.62, 44, 0.34)).join("") : "";
   const thread = B ? smokeOf(hx, hy + 260, 420 + 160 * ease(a), t, 4, 0.95 * (1 - 0.5 * clamp(a / 1.4))) : "", js = flash ? 10 : 0;
+  let mudUp = ""; if (hit > 0 && hit < 0.75) for (let i = 0; i < 15; i++) { const v = 0.5 + 0.5 * hash(i * 3.7), an = Math.PI * (0.1 + 0.8 * hash(i * 1.9)), px = 400 + 190 * (hash(i * 5.3) - 0.5) * 2 + Math.cos(an) * 520 * v * hit, py = 1580 - Math.sin(an) * 900 * v * hit + 1500 * hit * hit, r = 8 + 12 * hash(i * 2.3); if (py < 1600) mudUp += `<ellipse cx="${r1(px)}" cy="${r1(py)}" rx="${r1(r)}" ry="${r1(r * 1.25)}" fill="${M.mudL}" stroke="${INK}" stroke-width="3.5"/>`; }   // he lands: mud flies
   if (flash) return push(1.03, [540, 960], `<rect x="-200" y="-200" width="1480" height="2320" fill="${E.flash}"/>` + `<g style="mix-blend-mode:multiply" opacity=".28">${R.back}</g>` + m.svg, js, -js);
-  return push(1 + 0.05 * ease(lin(s, 0, k.bang)), [500, 1000], R.back + R.ground + dark(hush) + hair + (fire ? sparks({ from: [hx, 1540], to: [hx, hy - 120], t, n: 10, spread: 260, r: 6, seed: 8 }) : "") + thread + shade(430, 1586, 420, 40, 0.5) + m.svg + (B ? dark(0.34) : "") + lamp.svg + halo(fl, 330 * lit + 60, 0.55) + mist + R.light);
+  return push(1 + 0.05 * ease(lin(s, 0, k.bang)), [500, 1000], R.back + R.ground + dark(hush) + hair + (fire ? sparks({ from: [hx, 1540], to: [hx, hy - 120], t, n: 10, spread: 260, r: 6, seed: 8 }) : "") + thread + shade(430, 1586, 420, 40, 0.5) + m.svg + mudUp + (B ? dark(0.34) : "") + lamp.svg + halo(fl, 330 * lit + 60, 0.55) + mist + R.light, 0, jolt);
 }
 
 // ================================================================ EYES: 14
@@ -285,7 +286,7 @@ const HITS = {
   10: (x) => { const k = K10(x), L = [[k.so, "turn"]]; for (let s = k.so, n = 0; s < x.d; s += 1 / 120) { const q = Math.floor(R10(x, s) / (112 * 1.65)); if (q > n) { n = q; L.push([s, "run"]); } } return [...L, [k.straight + 0.2, "it-step"], [(k.straight + k.it) / 2 + 0.25, "it-heel"], [k.it + 0.3, "it-gone"]]; },
   11: (x) => { const k = K11(x); return [[0, "stop"], [0.35, "kneel"], [k.ones, "lantern-swing"], [k.ones + 0.3, "print-flare"], [k.safe, "breath-out"], [k.duck, "duck"], [k.there, "there"], [k.wide, "eyes-wide"]]; },
   12: (x) => { const [b, c] = F12(x); return [[0.02, "whip"], [b, "reveal"], [b + (c - b) * K12.land, "hand-land"], [c, "face"], [c + 0.28, "jaw"]]; },
-  13: (x) => { const k = K13(x); return [[0.05, "lantern-off"], [k.fall * 0.9, "body-land"], [k.lampLand, "lantern-land"], [0.95, "lantern-roll"], [k.bang, "bang"], [k.bang + 0.14, "breath"], [k.bang + 0.74, "breath"]]; },
+  13: (x) => { const k = K13(x); return [[0.05, "lantern-off"], [k.fall, "body-land"], [k.lampLand, "lantern-land"], [0.95, "lantern-roll"], [k.bang, "bang"], [k.bang + 0.14, "breath"], [k.bang + 0.74, "breath"]]; },
   14: (x) => { const k = K14(x); return [[k.papa + 0.06, "eyes-stop"], [k.wait, "eyes-wide"]]; },
   15: (x) => { const k = K15(x), f = F15(x); return [[k.left, "turn"], [k.right - 0.05, "turn"], ...falls(0, 0.55 * f, (p) => p / 0.55, "crawl"), [f, "print"], [f + 0.3, "bullet"], [f + 1.45, "hand-stop"]]; },
   16: (x) => { const k = K16(x); return [[k.toes, "eyes-move"], [k.came, "head-up"]]; },
