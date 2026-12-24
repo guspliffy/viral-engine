@@ -21,7 +21,7 @@ const T = (v, m, o = {}, t = 1) => ({ v, m, o, t, name: `${v} ${m ?? ""} ${JSON.
 const JOBS = {
   key: ["farm-barn.jpg", 2, [{ img: "key-barn-v2.jpg" }, T("BARN")]],
   farm: ["farm-views.jpg", 6, VF.map((v) => T(v, null, { ovals: false }))],
-  barn: ["barn-views.jpg", 4, VB.map((v) => T(v, null, { ovals: false }))],
+  barn: ["barn-views.jpg", 4, VB.map((v) => T(v, null, v === "MOONF" ? { moon: 1 } : {}))],
   motion: ["farm-motion.jpg", 6, [0, 0.3, 0.6, 0.85, 1].map((shut, i) => T("GAP", null, { shut, lit: 1, ovals: false }, i * 0.1)).concat([T("GAP", null, { shut: 1, dust: 0.3, lit: 1, ovals: false })], [1, 0.6, 0.25, 0].map((gap) => T("INSHUT", null, { gap })), [0, 0.5, 1].map((moon) => T("MOONF", null, { moon })), [T("PEEK", null, { behindBars: null, ovals: false }), T("CROSSN", null, { breath: 0 }), T("CROSSN", "cold", { breath: 1 }), T("SLIT")]).slice(0, 18)],
 };
 const run = process.argv[1]?.endsWith("legend-lb-farm-proof.mjs");
