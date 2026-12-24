@@ -31,7 +31,7 @@ Cover: `cover/headless-mule-cover-9x16.jpg` in the same project folder, painted 
 ## Improvement loop
 - Fix on test (#577, the mix reads effect times from the picture): used here by hand before its merge, works: both scene files export their times and no effect was moved by hand.
 - Test of this film: the answer is in the first line, its reason comes after 90 s. Verdict only after posting: 90 % at 3-5 s, 45 % left at 10 s, no drop in the last 10 s, and in 24 (the quietest stretch).
-- Next fix: precheck runs its checks side by side; waits for "add them".
+- Next fix: precheck runs its checks side by side (#607): 5 min 11 before, 2 min 17 after, same 140 findings; waits for "add them".
 
 ## Cost
 | Part | Target | Actual |
