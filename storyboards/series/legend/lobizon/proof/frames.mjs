@@ -13,10 +13,8 @@ const wrap = (S, mid, over = "") => S.back + S.mid + mid + S.front + over + S.li
 const flowerN = (S) => { const f = xy(S.at("flower")); return PR.flowerY({ x: f.x - 70, y: f.y, k: 150, laid: true }); };
 
 // ---- shared pictures, u = the state
-// the key as THE brightest metal of the picture (colours wait for a row in legend-lb-look.mjs: DESIGN-CHECK; then this helper goes)
-const keyB = (o) => { const M = LB.M, s = [M.key, M.keyL, M.keyD]; M.key = "#b9b4c8"; M.keyL = "#fbf6e6"; M.keyD = "#6a6480"; const k = PR.key(o).svg; [M.key, M.keyL, M.keyD] = s; return k; };
 // Bruno's elbow must be sent forward (hands.L.elbow), else a bare ball sticks out of the sleeve; the key 250 px long lies over everybody
-const barnF = (push, t = 0) => { const S = farm("BARN", t), n = B.who("nico", null, t, "BARN", { push, x: 545, key: false, expr: "calm", rim: moonR }), b = B.who("bruno", null, t, "BARN", { x: 945, reach: push, rim: moonR, ...(push > 0 ? { grips: { L: [LB.lerp(845, 760, push), LB.lerp(1420, 1080, push)] }, hands: { L: { elbow: [0.2, 1.2, 1.4], z: 0.6 } } } : {}) }), q = n.at.key; return wrap(S, b.svg + n.svg + keyB({ x: q.x + 23, y: q.y, ang: q.ang, len: 250 })); };
+const barnF = (push, t = 0) => { const S = farm("BARN", t), n = B.who("nico", null, t, "BARN", { push, x: 545, key: false, expr: "calm", rim: moonR }), b = B.who("bruno", null, t, "BARN", { x: 945, reach: push, rim: moonR, ...(push > 0 ? { grips: { L: [LB.lerp(845, 760, push), LB.lerp(1420, 1080, push)] }, hands: { L: { elbow: [0.2, 1.2, 1.4], z: 0.6 } } } : {}) }), q = n.at.key; return wrap(S, b.svg + n.svg + PR.key({ x: q.x + 23, y: q.y, ang: q.ang, len: 250 }).svg); };
 const strawF = (t, n, b, d, o = {}) => { const S = barn("STRAW", t, { lamp: 1 }), L = lan({ ...V.STRAW.lantern, burn: 1, pool: 0.8 }), D = AN.donkey({ view: "STRAW", t, ...d }), N = B.who("nico", null, t, "STRAW", { rim: lampR, ...n }), U = B.who("bruno", null, t, "STRAW", { rim: lampL, ...b });
   return S.back + S.mid + L.light + D.back + (o.brunoOver ? N.svg + D.front + U.svg : U.svg + N.svg + D.front) + S.front + L.svg + S.light; };
 const moonF = (ears, letGo) => { const t = 1, S = barn("MOONF", t, { moon: 1 }), n = B.who("nico", null, t, "MOONF", { rim: moonL }); return S.back + S.mid + AN.earShadow({ ears }) + n.svg + B.moonHand({ letGo, t }, n.at.hand).svg + S.front + S.light; };
