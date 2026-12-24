@@ -33,7 +33,7 @@
 //   getBundle    26     GIVE       u 0 (arms hang stiff) .. 1 (the bundle lies in her arms).  at.bundle                                                                back, bundle, hands
 //   tableSit     28     FULL       on a stool, the bundle upright in her SCREEN right arm; pull 0..1 pulls it away from the boy, both arms round it.  at.bundle at.seat   back, bundle, hands
 //   asleep       29     KNOT       in bed, arms slipped off the bundle; slip 0..1.  at.fold (y).                                                                       back, bundle, the quilt, hands (one arm lies on it)
-//   wakeEmpty    30     EMPTY      u 0..1 eyes open and the arms feel the empty place (feel -1..1 = by hand).                                                       after the bed.  back, hands
+//   wakeEmpty    30     EMPTY      u 0..1 eyes open and the arms feel the empty place (feel -1..1 = by hand).  at.fold (y): the quilt or bed covers her from there down.   back, the quilt, hands (they lie on it)
 //   bigScream    32     SCREAM     both arms round the broom, twigs up; u 0..1 the cry goes through the whole body; loosen 0..1 her fingers are opened (0 .. 0.6), then the broom is gone (0.6 .. 1: arms reach after it; draw it in the mother's hands then).  at.broom (leans to the screen right of the plan's numbers, so her whole face is free)   back, broom, hands
 //   stand        any    any        stands, arms hang; hold 0..1 folds both hands before the chest.                                                                      back
 //   jerk(t, seed, amp), blinkAt(t, seed), GIRL_EXPR are passed on from pe-girl-head.mjs.      The broom is 3.2 hh long where the plan gives no numbers.
@@ -64,8 +64,31 @@ const ids = (svg) => { const u = uid("p") + "_"; return svg.replace(/(id="|#)mb/
 // smaller picture: a shape that is written more than once is written once; the straight-sided cloth marks lose their tenths
 const thin = (P, e) => { if (P.length < 4) return P; const a = P[0], b = P[P.length - 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); let m = 0, j = 0; for (let i = 1; i < P.length - 1; i++) { const d = l < 1e-6 ? Math.hypot(P[i][0] - a[0], P[i][1] - a[1]) : Math.abs((P[i][0] - a[0]) * dy - (P[i][1] - a[1]) * dx) / l; if (d > m) { m = d; j = i; } } return m <= e ? [a, b] : [...thin(P.slice(0, j + 1), e).slice(0, -1), ...thin(P.slice(j), e)]; };
 const polyLine = (d, e) => d.replace(/M([^MZ]*)(Z?)/g, (m, q, z) => { const P = q.split("L").map((p) => p.trim().split(/[ ,]+/).map(Number)); if (P.some((p) => p.length !== 2 || p.some(Number.isNaN))) return m; let S = P; if (z && P.length > 6) { const h = P.length >> 1; S = [...thin(P.slice(0, h + 1), e).slice(0, -1), ...thin([...P.slice(h), P[0]], e).slice(0, -1)]; } else S = thin(P, e); let o = "", px, py; S.forEach(([x, y], i) => { x = Math.round(x * 2); y = Math.round(y * 2); o += i ? `${(x - px) / 2} ${(y - py) / 2} ` : `M${x / 2} ${y / 2}l`; px = x; py = y; }); return o.trim().replace(/ -/g, "-").replace(/(^|[ l-])0\./g, "$1.") + z; });
+// a curve of many short pieces gets fewer, longer ones where the line stays the same within e px; numbers to half a pixel
+const PATHS = new Map(); function curvy(d, e) {
+  const had = PATHS.get(d); if (had) return had; if (/[^MLHVQCZmlhvqcz\d\s.,-]/.test(d)) return d;
+  const S = []; let x = 0, y = 0, x0 = 0, y0 = 0; const N = { M: 2, L: 2, H: 1, V: 1, Q: 4, C: 6 };
+  for (const [, c, q] of d.matchAll(/([a-zA-Z])([^a-zA-Z]*)/g)) {
+    const U = c.toUpperCase(), rel = c !== U; if (U === "Z") { S.push(["Z"]); x = x0; y = y0; continue; } const v = (q.match(/-?(?:\d+\.?\d*|\.\d+)/g) ?? []).map(Number), n = N[U]; if (!v.length || v.length % n) return d;
+    for (let i = 0; i < v.length; i += n) { let a = v.slice(i, i + n); if (U === "H") a = [a[0] + (rel ? x : 0), y]; else if (U === "V") a = [x, a[0] + (rel ? y : 0)]; else if (rel) a = a.map((w, j) => w + (j % 2 ? y : x)); const o = U === "M" ? (i ? "L" : "M") : U === "H" || U === "V" ? "L" : U; if (o === "M") [x0, y0] = a; S.push([o, a, [x, y]]); x = a[a.length - 2]; y = a[a.length - 1]; }
+  }
+  const at = (p, a, t) => { const m = 1 - t; return [0, 1].map((i) => m * m * m * p[i] + 3 * m * m * t * a[i] + 3 * m * t * t * a[2 + i] + t * t * t * a[4 + i]); }, O = [];
+  for (let i = 0; i < S.length; i++) {
+    if (S[i][0] !== "C") { O.push(S[i]); continue; } let [, a, p] = S[i], keep = [];   // keep = points the longer piece must still pass
+    while (S[i + 1]?.[0] === "C") {
+      const b = S[i + 1][1], j = [a[4], a[5]], u = [j[0] - a[2], j[1] - a[3]], w = [b[0] - j[0], b[1] - j[1]], lu = Math.hypot(...u), lw = Math.hypot(...w); if (lu > 0.3 && lw > 0.3 && (u[0] * w[0] + u[1] * w[1]) / (lu * lw) < 0.93) break;
+      const la = Math.hypot(a[4] - p[0], a[5] - p[1]), lb = Math.hypot(b[4] - j[0], b[5] - j[1]), r = la / (la + lb || 1); if (r < 0.02 || r > 0.98) break;
+      const g = [p[0] + (a[0] - p[0]) / r, p[1] + (a[1] - p[1]) / r, b[4] + (b[2] - b[4]) / (1 - r), b[5] + (b[3] - b[5]) / (1 - r), b[4], b[5]], ks = [...keep, at(p, a, 0.5), j, at(j, b, 0.5)], L = Array.from({ length: 11 }, (_, q) => at(p, g, q / 10));
+      const far = ks.some((k) => { let m = 1e9; for (let q = 0; q < 10; q++) { const A = L[q], B = L[q + 1], dx = B[0] - A[0], dy = B[1] - A[1], t = clamp(((k[0] - A[0]) * dx + (k[1] - A[1]) * dy) / (dx * dx + dy * dy || 1)); m = Math.min(m, Math.hypot(A[0] + dx * t - k[0], A[1] + dy * t - k[1])); } return m > e; }); if (far) break; a = g; keep = ks; i++;
+    }
+    O.push(["C", a, p]);
+  }
+  let o = "", px = 0, py = 0, sx = 0, sy = 0, was = ""; const num = (v, first) => { const t = String(v / 2).replace(/^(-?)0\./, "$1."); return first || t[0] === "-" ? t : " " + t; };
+  for (const [c, a] of O) { if (c === "Z") { o += "Z"; px = sx; py = sy; was = ""; continue; } const r = a.map((v) => Math.round(v * 2)), l = c === "M" ? "M" : c.toLowerCase(); if (l === "l" && r[0] === px && r[1] === py) continue; o += (l === was && l !== "M" ? "" : l) + r.map((v, i) => num(l === "M" ? v : v - (i % 2 ? py : px), i === 0 && l !== was)).join(""); was = l; px = r[r.length - 2]; py = r[r.length - 1]; if (l === "M") { sx = px; sy = py; } }
+  if (PATHS.size > 6000) PATHS.clear(); PATHS.set(d, o); return o;
+}
 function slim(out, e) {   // { back, front, hands }: the shared shapes are kept in back, which is always drawn
-  const K = Object.keys(out), n = new Map(); for (const q of K) { out[q] = out[q].replace(/ d="(M[^"a-zA-KN-Y]*)"/g, (m, d) => ` d="${polyLine(d, e)}"`); for (const m of out[q].matchAll(/<path d="([^"]{70,})"/g)) n.set(m[1], (n.get(m[1]) ?? 0) + 1); }
+  const K = Object.keys(out), n = new Map(); for (const q of K) { out[q] = out[q].replace(/ d="(M[^"a-zA-KN-Y]*)"/g, (m, d) => ` d="${polyLine(d, e)}"`); out[q] = out[q].replace(/ d="([^"]{24,})"/g, (m, d) => ` d="${curvy(d, e * 0.7)}"`); for (const m of out[q].matchAll(/<path d="([^"]{70,})"/g)) n.set(m[1], (n.get(m[1]) ?? 0) + 1); }
   const id = uid("q"), name = new Map(); let i = 0, defs = ""; for (const [d, c] of n) if (c > 1) { name.set(d, `${id}_${i++}`); defs += `<path id="${name.get(d)}" d="${d}"/>`; }
   if (defs) for (const q of K) out[q] = (q === "back" ? `<defs>${defs}</defs>` : "") + out[q].replace(/<path d="([^"]{70,})"/g, (m, d) => (name.has(d) ? `<use href="#${name.get(d)}"` : m)); return out;
 }
@@ -195,7 +218,7 @@ const GIRL = {
     F.q.hands[B].back = true; const r = done(F, ALL), sy = foot[1], sx = foot[0], id = uid("tr"), cp = uid("tc"), w = 1.0 * k, edge = Array.from({ length: 9 }, (_, i) => `L${R1(sx + w * (1 - i / 4))} ${R1(sy + (i % 2 ? 0.05 : -0.03) * k - 0.06 * k * Math.sin(i / 8 * Math.PI))}`).join("");
     r.back = `<clipPath id="${cp}"><path d="M${R1(sx - 6 * k)} ${R1(sy - 9 * k)}H${R1(sx + 6 * k)}V${R1(sy)}${edge}L${R1(sx - 6 * k)} ${R1(sy)}Z"/></clipPath><g clip-path="url(#${cp})"><g id="${id}">${r.back}</g></g>`;
     // the lower half of the handle lies before her chest: seen from behind, her back covers it again
-    const cf = uid("tf"), S0 = [c[0] - 0.2 * k, c[1] - 0.02 * k]; r.front = `<clipPath id="${cf}"><path d="M${R1(S0[0] - 3 * k)} ${R1(S0[1] + 0.02 * k)}L${R1(S0[0])} ${R1(S0[1])}L${R1(c[0] + 0.12 * k)} ${R1(c[1] + 0.05 * k)}L${R1(c[0] + 0.9 * k)} ${R1(c[1] + 0.5 * k)}V${R1(sy)}H${R1(S0[0] - 3 * k)}Z"/></clipPath><g clip-path="url(#${cf})"><use href="#${id}"/></g>`;
+    const cf = uid("tf"), S0 = [c[0] - 0.2 * k, c[1] - 0.02 * k]; r.front = `<clipPath id="${cf}"><path d="M${R1(S0[0] - 3 * k)} ${R1(S0[1] + 0.02 * k)}L${R1(S0[0])} ${R1(S0[1])}L${R1(c[0] + 0.12 * k)} ${R1(c[1] + 0.05 * k)}L${R1(c[0] + 0.9 * k)} ${R1(c[1] + 0.5 * k)}V${R1(sy)}H${R1(S0[0] - 3 * k)}Z"/></clipPath><g clip-path="url(#${cf})"><g opacity=".999"><use href="#${id}"/></g></g>`;   /* .999 = one flat layer first, then the cut: no hairline */
     r.all = r.back + r.front; Object.assign(r.at, { broom: rnd(b), snow: { x: R1(sx), y: R1(sy), w: R1(0.9 * k) }, step: ph }); return r;
   },
   sitBirds(st) {
@@ -204,12 +227,12 @@ const GIRL = {
     return done(F, HANDS);
   },
   profileCluck(st) {
-    const F = lay(st, "MOON", { state: "wild", yaw: 58, expr: "cluck", look: [0.6, 0.25], jerk: 1, covered: true, pose: { bend: 5 + 3 * (st.cluck ?? 0) } }), k = F.k, { x, y } = F.H, A = F.scr(-1), B = F.scr(1); F.to(B, [x + 0.34 * k, y + 1.55 * k], { z: 0.15, aim: [0.3, -0.9, 0], pose: "relax", swing: 24 }).to(A, [x + 0.24 * k, y + 1.72 * k], { z: 0.62, aim: [0.75, -0.6, 0.1], palm: [0, 0, -1], pose: "chest", swing: 26 }); return done(F, HANDS);
+    const F = lay(st, "MOON", { state: "wild", yaw: 58, expr: "cluck", look: [0.6, 0.25], jerk: 1, covered: true, pose: { bend: 5 + 3 * (st.cluck ?? 0) } }), k = F.k, { x, y } = F.H, A = F.scr(-1), B = F.scr(1); F.to(B, [x + 0.3 * k, y + 2.5 * k], { z: 0.1, aim: [0.1, 1, 0], pose: "relax", swing: 24 }).to(A, [x - 0.06 * k, y + 2.55 * k], { z: 0.5, aim: [0.1, 1, 0.1], pose: "relax", swing: 24 });   /* the arms hang: her hands are under the frame, nothing pulls the eye from the beak */ return done(F, HANDS);
   },
   sweepOut(st) {
     const q = V.SWEEP.broom, tu = st.turn ?? 1, s = clamp(st.sweep ?? 0), l = q.l, floor = q.floorY, back = sm(0, 0.18, s), go = clamp((s - 0.18) / 0.52), hit = go * go * (3 - 2 * go), out = sm(0.7, 1, s);
     let b, gr; const T = turnBroom(tu, { ...q, hold: [0.42, 0.62] });
-    if (s <= 0) { b = { ...T.pose }; gr = T.grips.map(xy); } else { const tx = q.mid[0] + 0.12 * l * back - 0.86 * l * hit - 0.06 * l * out, ty = floor - 0.012 * l - 0.05 * l * back * (1 - hit) + 0.0 - 0.3 * l * out, ex = q.mid[0] + 0.02 * l * hit, ey = ty - Math.sqrt(Math.max(0, l * l - (tx - ex) ** 2)); b = { end: [ex, ey], tips: [tx, ty], l }; gr = [on(b, 0.42), on(b, 0.62)]; }
+    if (s <= 0) { b = { ...T.pose }; gr = T.grips.map(xy); } else { const tx = q.mid[0] + 0.12 * l * back - 0.86 * l * hit - 0.06 * l * out, ty = floor - 0.012 * l - 0.05 * l * back * (1 - hit) + 0.0 - 0.07 * l * out, ex = q.mid[0] + 0.02 * l * hit, ey = ty - Math.sqrt(Math.max(0, l * l - (tx - ex) ** 2)); b = { end: [ex, ey], tips: [tx, ty], l }; gr = [on(b, 0.42), on(b, 0.62)]; }
     const F = lay({ ...st, dx: (st.dx ?? 0) - 40 * hit * (1 - 0.4 * out) }, "SWEEP", { state: "wild", yaw: lerp(12, -16, hit), expr: "happySweep", look: [lerp(0.7, -0.6, hit), 0.7], stance: 0.3, pose: { pitch: 4 + 4 * hit, bend: 7 + 6 * hit, side: lerp(4, -7, hit), twist: lerp(8, -14, hit) } }), A = F.scr(-1), B = F.scr(1), [g0, g1] = st.a ? [xy(st.a), xy(st.b)] : gr;
     const top = g0[1] < g1[1] ? g0 : g1, low = g0[1] < g1[1] ? g1 : g0, left = g0[0] < g1[0] - 60 ? g0 : g1[0] < g0[0] - 60 ? g1 : top; const other = left === g0 ? g1 : g0; void low;
     fist(F, A, left, b, -1, { z: 0.85, swing: 34 }); fist(F, B, other, b, 1, { z: 0.8, swing: 30 });
