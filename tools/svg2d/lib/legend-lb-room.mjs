@@ -12,7 +12,7 @@
 //   FOOT    behind: svg (Mama's skirt, between wall and bed)   back (wall, sheet, far rail) -> foot, blanket (B2's) -> front (the near post)     earth 0..1 (1) red earth on the sheet
 //   HOLD    lamp (1)   back -> his arm -> mid (the blanket's edge at the left, over his arm) -> hands
 //   LOOKS   lamp (1) moon (1)   behind: svg (the blanket with the spine knobs, left, out of the light; also possible: draw it between back and her)
-//   TABLE   stop 0..1 (0) all arms stop   back -> Nico -> mid (the table, he sits behind it) -> bowls (C) -> front (elbows, hands of the brothers). Also alone: RM.elbows(t, { stop })
+//   TABLE   stop 0..1 (0) all arms stop   back -> Nico -> mid (the table, he sits behind it) -> bowls({ view: "TABLE", spoons: false }) of legend-lb-props.mjs (the hands bring their spoons) -> front (elbows, hands of the brothers). Also alone: RM.elbows(t, { stop })
 //   at(name) -> [x, y]   GLIDE: head1..head7 wrist6 | EMPTY: pillow hat | FORE: pillow wrist cup | FOOT: foot | HOLD: hands wrist | LOOKS: window behind | TABLE: bowlN bowl1..bowl6 door
 // NOTES: no writing anywhere. Deterministic (hash seeds, t).
 import * as LB from "./legend-lb-look.mjs";
@@ -46,7 +46,7 @@ const WEAVE = (n) => { const s = M.stripe, d = M["b" + n + "d"]; return [
   [[0.06, 0.1, M.b4, 0], [0.13, 0.145, s, 0], [0.24, 0.3, M.b4, 3], [0.4, 0.44, M.b4, 0], [0.47, 0.485, s, 0], [0.6, 0.66, M.b4, 3], [0.76, 0.8, M.b4, 0], [0.83, 0.845, s, 0]],
 ][n - 1]; };
 // iron rod with its moon or lamp edge
-const rod = (pts, w, c = 1) => line(soft(pts, false), E.ink, w + 5 * c) + line(soft(pts, false), M.bedI, w) + line(soft(pts.map(([x, y]) => [x - w * 0.24, y - w * 0.12]), false), M.bedIL, w * 0.28);
+const rod = (pts, w, c = 1) => { const xs = pts.map((p) => p[0]), d = Math.max(...xs) - Math.min(...xs) < 4 ? dOf(pts, false) : soft(pts, false), id = uid("o"); return `<g fill="none" stroke-linecap="round" stroke-linejoin="round" stroke="${E.ink}" stroke-width="${r1(w + 5 * c)}"><path id="${id}" d="${d}" /></g><use href="#${id}" fill="none" stroke-linecap="round" stroke="${M.bedI}" stroke-width="${r1(w)}"/><use href="#${id}" x="${r1(-w * 0.24)}" y="${r1(-w * 0.12)}" fill="none" stroke-linecap="round" stroke="${M.bedIL}" stroke-width="${r1(w * 0.28)}"/>`; };
 const knob = (x, y, r) => form(ell(x, y, r, r * 0.96, x, 9, 0.05), M.bedI, { w: r * 0.2, inn: fill(ell(x - r * 0.35, y - r * 0.35, r * 0.4, r * 0.32, 3, 8), M.bedIL) });
 
 // ---------------------------------------------------------------- one bed from above at a slant. B { n, cx, yH, yF, w, k, t, sleep, lit, dent }
@@ -74,7 +74,7 @@ function bedTop(B) {
   s += B.sleep?.under ? B.sleep.under(api) : "";
   // the blanket: v 0.27 .. 1.1, cloth over the hill, hanging at both sides, a turned-down hem of the sheet
   const v0 = 0.275, U = [-0.085, -0.04, 0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1, 1.04, 1.085], row = (v) => U.map((u) => S(u, v)), vs = [0.4, 0.55, 0.7, 0.85, 0.97], edge = [...row(v0), ...vs.map((v, i) => S(1.085 + wob1(i, 0.008), v)), S(1.06, 1.05), ...[0.95, 0.78, 0.6, 0.42, 0.24, 0.06].map((u, i) => S(u, 1.105 + wob1(i + 9, 0.008))), S(-0.06, 1.05), ...vs.slice().reverse().map((v, i) => S(-0.085 + wob1(i + 20, 0.008), v))];
-  const band = (a, b) => soft([...row(a), ...row(b).reverse()], true, 0.45);
+  const band = (a, b) => { const A = row(a), B = row(b).reverse(); return qs([A[0], A[0], ...A, A[A.length - 1], B[0], B[0], ...B, B[B.length - 1]]); };
   let g = "";
   for (const [a, b, c, kind] of WEAVE(n)) {
     const va = lerp(v0 + 0.05, 1.09, a), vb = lerp(v0 + 0.05, 1.09, b), vm = (va + vb) / 2;
@@ -123,8 +123,10 @@ const HAT = (n, x, y, k, o) => o.hats?.[n] ? o.hats[n](x, y, k) : PROPS.hat ? PR
 // moonlight through the bars: a slanted patch cut by four shadows, over everything it falls on
 function moonPatch(x, y0, y1, w, slant, a, seed, cols = 5) { if (a <= 0.004) return ""; let s = ""; const g = 0.2; for (let i = 0; i < cols; i++) { const u0 = (i + g * 0.5) / cols, u1 = (i + 1 - g * 0.5) / cols, xa = (u, v) => x - w / 2 + u * w + slant * v; for (const [v0, v1] of [[0, 0.47], [0.5, 1]]) s += cut([[xa(u0, v0), lerp(y0, y1, v0)], [xa(u1, v0), lerp(y0, y1, v0)], [xa(u1, v1), lerp(y0, y1, v1)], [xa(u0, v1), lerp(y0, y1, v1)]], seed + i * 3 + v0 * 9, 4, 70); } return fill(s, M.moonDisc, Math.min(1, a * 1.9), OVERL); }
 function wallTop(x0, x1, seed, o = {}) {      // the whitewashed wall down to the floor line, with its age
-  const y1 = o.y1 ?? 905; let s = fill(dOf([[x0, -60], [x1, -60], [x1, y1 + 4], [x0, y1 + 4]]), M.rwall); return s + LB.patches([x0, 0, x1, y1], [M.rwallL, M.rwallD, M.rwallL], seed, 5, 0.12) + dabs([x0, 40, x1, y1], Math.round((x1 - x0) / 16), seed + 3, [M.rwallL, M.rwallD, M.rwallL], 60, 7, 0.28);
+  const y1 = o.y1 ?? 905; let s = fill(dOf([[x0, -60], [x1, -60], [x1, y1 + 4], [x0, y1 + 4]]), M.rwall); return s + LB.patches([x0, 0, x1, y1], [M.rwallL, M.rwallD, M.rwallL], seed, 4, 0.07) + dabs([x0, 40, x1, y1], Math.round((x1 - x0) / 24), seed + 3, [M.rwallL, M.rwallD, M.rwallL], 60, 7, 0.28);
 }
+const qs = (pts) => { let d = ""; pts.forEach((p, i) => { const q = pts[(i + 1) % pts.length], m = `${Math.round((p[0] + q[0]) / 2)},${Math.round((p[1] + q[1]) / 2)}`; d += i ? `Q${Math.round(p[0])},${Math.round(p[1])} ${m}` : `M${m}`; }); return d + "Z"; };
+const lerpP = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
 const pts = (o) => (n) => { if (!o[n]) throw new Error(`lb room: no point "${n}" (have ${Object.keys(o).join(", ")})`); return o[n]; };
 const VW = {
   GLIDE(t, o) {
@@ -170,7 +172,7 @@ const VW = {
     let fr = ""; for (let i = 0; i < 44; i++) { const x = 446 + i * 13.4; fr += `M${r1(x)},${r1(1642 + 8 * Math.sin(i * 0.6))}q${r1(jt(i, 6))},16 ${r1(jt(i + 9, 5))},${r1(34 + 10 * hash(i))}`; }
     let mid = fill(cut([[430, 1660], [1040, 1650], [1060, 1740], [420, 1760]], 14, 6), E.vig, 0.5) + line(fr, E.ink, 8) + line(fr, M.stripe, 4.4) + form(soft(bl, true, 0.42), C, { w: 6.5, seed: 6, inn: g });
     mid += form(soft([[448, 1400], [446, 1322], [470, 1236], [520, 1176], [566, 1152], [592, 1172], [548, 1216], [516, 1284], [508, 1350], [512, 1410], [480, 1424]], true, 0.45), M.sheet, { w: 6, inn: fill(soft([[500, 1420], [492, 1330], [520, 1240], [570, 1176], [610, 1170], [560, 1430]]), M.sheetD) });
-    mid += rod([[1052, 960], [1052, 1300], [1050, 1720]], 22, 1.2) + rod([[1052, 978], [1096, 960], [1150, 960]], 17, 1.2) + knob(1052, 942, 22) + rod([[74, A[1] + 30], [66, 1100], [64, 1740]], 24, 1.2) + knob(64, A[1] - 4, 23) + rod([[70, 1440], [600, 1700], [1050, 1700]].map(([x]) => [x, 1452]), 0.1, 0);
+    mid += rod([[1052, 960], [1052, 1300], [1050, 1720]], 22, 1.2) + rod([[1052, 978], [1096, 960], [1150, 960]], 17, 1.2) + knob(1052, 942, 22) + rod([[74, A[1] + 30], [66, 1100], [64, 1740]], 24, 1.2) + knob(64, A[1] - 4, 23) + "";
     // front: the night table, tin cup, the medicine
     let f = form(cut([[-70, 1470], [196, 1462], [250, 1520], [-70, 1532]], 15, 3, 60), M.tableL, { w: 6.5, inn: dabs([-60, 1466, 240, 1526], 10, 3, [M.table, M.tableD], 70, 5, 0.7) }) + form(cut([[-70, 1530], [250, 1519], [248, 1572], [-70, 1584]], 16, 3, 60), M.table, { w: 6 }) + form(cut([[-70, 1580], [224, 1572], [214, 1990], [-70, 1990]], 17, 3, 80), M.tableD, { w: 6.5, inn: fill(cut([[-70, 1640], [190, 1632], [186, 1820], [-70, 1826]], 18, 3), M.table) + nail([70, 1728], 13) });
     f += fill(ell(122, 1502, 60, 13, 3), M.tableD, 0.8) + form(soft([[66, 1494], [60, 1400], [68, 1388], [150, 1386], [160, 1398], [154, 1494], [110, 1504]], true, 0.35), M.ironL, { w: 6, inn: fill(soft([[120, 1380], [170, 1380], [170, 1510], [128, 1510]]), M.iron, 0.8) }) + form(ell(110, 1392, 47, 13, 5), M.ironD, { w: 5, inn: fill(ell(112, 1397, 38, 8, 6), M.milk, 0.9) }) + line(soft([[156, 1412], [192, 1410], [194, 1456], [158, 1466]], false), E.ink, 17) + line(soft([[156, 1412], [192, 1410], [194, 1456], [158, 1466]], false), M.ironL, 8);
@@ -207,7 +209,9 @@ const VW = {
     s += fill(cut([[-60, -60], [1140, -60], [1140, 120], [-60, 170]], 5, 5), M.beamD) + form(cut([[-60, 96], [1140, 62], [1140, 168], [-60, 226]], 6, 5, 90), mix(M.beam, E.vig, 0.3), { w: 7, inn: fill(cut([[-60, 176], [1140, 128], [1140, 172], [-60, 230]], 7, 5), M.beamD) });
     // out of the light at the left: the iron head ends of the row, the sixth bed
     const ir = mix(M.bedI, E.vig, 0.35), il = mix(M.bedIL, dk, 0.55); for (const [x, y, q] of [[330, 700, 0.62], [230, 660, 0.8]]) s += line(`M${x - 190 * q},${y + 40 * q}Q${x - 60},${y - 30 * q} ${x + 110 * q},${y + 26 * q}` + [0, 1, 2, 3, 4].map((i) => `M${x + (-190 + i * 75) * q},${y + 30 * q}V1300`).join(""), ir, 15 * q) + line(`M${x - 190 * q},${y + 34 * q}Q${x - 60},${y - 36 * q} ${x + 110 * q},${y + 20 * q}`, il, 4 * q);
-    s += fill(cut([[-60, 1290], [420, 1260], [560, 1300], [600, 1990], [-60, 1990]], 8, 10, 90), mix(M.b6d, E.vig, 0.45)) + (o.behind ?? "");
+    { const B = mix(M.b6, E.vig, 0.52), Bd = mix(M.b6d, E.vig, 0.55), sL = mix(M.stripe, E.vig, 0.6); let g = fill(soft([[-90, 1520], [200, 1490], [470, 1520], [640, 1500], [660, 2100], [-90, 2100]]), Bd);      // the sixth bed: pillow, blanket, all in the shade
+      for (const [x, w, c] of [[-20, 40, sL], [70, 90, Bd], [214, 26, sL], [290, 76, mix(M.b3, E.vig, 0.6)], [420, 28, sL]]) g += fill(soft([[x + 60, 1260], [x + 60 + w, 1260], [x + 24 + w, 1510], [x + 10 + w, 2060], [x + 10, 2060], [x + 24, 1510]], true, 0.4), c, 0.85);
+      s += fill(soft([[330, 1300], [350, 1190], [440, 1150], [540, 1180], [590, 1260], [560, 1340], [420, 1360]]), mix(M.pillowD, E.vig, 0.4)) + form(soft([[-90, 1300], [60, 1262], [240, 1268], [380, 1290], [480, 1330], [530, 1420], [540, 1600], [524, 2090], [-90, 2090]], true, 0.4), B, { w: 7, seed: 8, inn: g }) + (o.behind ?? ""); }
     // the window: thick wall, bars, the moon behind them
     const W = [[x0, y0], [1140, y0 - 26], [1140, y1 + 6], [x0, y1]];
     let n = fill(cut(W, 1, 1), M.night) + fill(soft([[x0 - 20, y0 + 380], [900, y0 + 340], [1160, y0 + 400], [1160, y1 + 40], [x0 - 20, y1 + 40]]), M.night2) + fill(soft([[x0 - 20, y1 - 90], [860, y1 - 130], [980, y1 - 100], [1160, y1 - 140], [1160, y1 + 40], [x0 - 20, y1 + 40]]), M.hillD);
@@ -249,13 +253,15 @@ export function elbows(t = 0, o = {}) {
   // shoulder / elbow / wrist: the back pair first
   const A = [[3, -150, 1330, 96, 1392, -1], [5, 1230, 1330, 984, 1392, 1], [4, 1190, 1560, 838, 1478, 1], [0, -160, 1660, 60, 1560, -1], [2, 1250, 1800, 1010, 1610, 1], [1, 250, 2050, 372, 1700, -1]]; let s = "";
   A.forEach(([b, sx, sy, ex, ey, sd], i) => {
-    const [c, cd] = C[b], ph = t * (3.1 + 0.35 * hash(b + 3)) + b * 1.7, up = Math.max(0, Math.sin(ph)) * go, dip = Math.sin(ph * 2) * 6 * go, tx = B[b][0] + sd * 54, ty = B[b][1] - 34, wx = tx + sd * 10 * up, wy = ty - 58 * up + dip, EX = ex, EY = ey - 14 * up, w = 1 + (ey - 1390) / 900, dx = wx - EX, dy = wy - EY, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, sg = ny < 0 ? 1 : -1, N = (u, q) => [EX + dx * u + nx * q * sg, EY + dy * u + ny * q * sg];
-    // spoon first, then the hand round it, then the sleeve over the wrist
-    const hx = wx, hy = wy, sp = [[hx - sd * 6, hy - 12], [B[b][0] + sd * 12, B[b][1] - 10 - 62 * up + dip]]; s += line(dOf(sp, false), E.ink, 14) + line(dOf(sp, false), M.woodL, 7) + form(ell(sp[1][0], sp[1][1], 17, 10, b, 9), M.woodL, { w: 4 });
-    s += form(soft([N(0.8, 24 * w), N(0.94, 30 * w), N(1.08, 27 * w), N(1.17, 14 * w), N(1.18, -6 * w), N(1.1, -20 * w), N(0.95, -24 * w), N(0.8, -20 * w)]), M.skin, { w: 6, inn: fill(soft([N(0.7, -4 * w), N(1, -6 * w), N(1.25, -4 * w), N(1.25, -40 * w), N(0.7, -40 * w)]), M.skinS) }) + form(soft([N(0.98, 18 * w), N(1.08, 36 * w), N(1.2, 34 * w), N(1.2, 22 * w), N(1.08, 12 * w)]), M.skin, { w: 5 });
-    const ux = EX - sx, uy = EY - sy, ul = Math.hypot(ux, uy) || 1, mx = -uy / ul, my = ux / ul, U = (u, q) => [sx + ux * u + mx * q, sy + uy * u + my * q], R = 78 * w, e2 = [EX - (dx / l - ux / ul) * -44 * w, EY + 50 * w];
-    const up1 = my < 0 ? 1 : -1;
-    s += form(soft([U(-0.2, 128 * up1 * w), U(0.35, 108 * up1 * w), U(0.8, 74 * up1 * w), N(0.25, 52 * w), N(0.6, 40 * w), N(0.86, 34 * w), N(0.9, 2), N(0.86, -34 * w), N(0.5, -48 * w), N(0.08, -62 * w), [EX - dx / l * 58 * w, EY + 46 * w], U(0.72, -92 * up1 * w), U(0.3, -128 * up1 * w), U(-0.2, -150 * up1 * w)], true, 0.5), mix(M[c], M[cd], 0.35), { w: 7, seed: i, inn: fill(soft([U(-0.3, -10), U(0.5, -16 * up1), [EX, EY + 12 * w], N(0.5, -12 * w), N(1, -8 * w), N(1, -80 * w), [EX, EY + 140 * w], U(0.4, -190 * up1 * w), U(-0.3, -190 * up1 * w)]), M[cd]) + [0.12, 0.3, 0.55].map((u, j) => sliver([N(u, 44 * w), N(u + 0.05, 10 * w), N(u - 0.02, -28 * w)], 10 * w, M[cd], 0.9, j)).join("") + fill(soft([N(0.8, 60 * w), N(0.88, 60 * w), N(0.88, -60 * w), N(0.8, -60 * w)]), c === "linen" ? M.linenL : M.stripe, 0.75) });
+    const [c, cd] = C[b], ph = t * (3.1 + 0.35 * hash(b + 3)) + b * 1.7, up = Math.max(0, Math.sin(ph)) * go, dip = Math.sin(ph * 2) * 6 * go, tx = B[b][0] + sd * 122, ty = B[b][1] - (b === 1 ? -60 : 46), wx = tx + sd * 10 * up, wy = ty - 58 * up + dip, EX = ex, EY = ey - 14 * up, w = 1 + (ey - 1390) / 900, dx = wx - EX, dy = wy - EY, l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, sg = ny < 0 ? 1 : -1, N = (u, q) => [EX + dx * u + nx * q * sg, EY + dy * u + ny * q * sg];
+    // spoon first, then the hand round it (one silhouette with its thumb), then the sleeve over the wrist
+    const q = 1.18 * w, H = (u, v) => [wx + dx / l * u * q + nx * v * sg * q, wy + dy / l * u * q + ny * v * sg * q], hc = H(34, -4), sp = [H(20, -4), [B[b][0] + sd * 10, B[b][1] - 12 - 62 * up + dip]];
+    s += line(dOf(sp, false), E.ink, 15) + line(dOf(sp, false), M.woodL, 8) + form(ell(sp[1][0], sp[1][1], 19, 11, b, 9), M.woodL, { w: 4 });
+    s += form(soft([H(-26, -24), H(6, -31), H(36, -33), H(58, -22), H(64, -2), H(60, 14), H(51, 19), H(54, 29), H(45, 38), H(27, 39), H(6, 33), H(-26, 25)]), M.skin, { w: 6, inn: fill(soft([H(-30, -14), H(20, -15), H(46, -10), H(56, 2), H(80, 0), H(70, -50), H(-30, -50)]), M.skinS) + sliver([H(52, 19), H(36, 15), H(20, 19)], 6 * w, M.skinS, 1, 2) });
+    // the sleeve: one bent form, shoulder -> elbow -> wrist
+    const C0 = [], NN = 12, wd = (u) => (u < 0.5 ? lerp(132, 74, u * 2) : lerp(74, 37, u * 2 - 1)) * w; for (let j = 0; j <= NN; j++) { const u = j / NN, a = (1 - u) ** 2, c1 = 2 * u * (1 - u), e = u * u, cx = EX + (EX - (sx + wx) / 2) * 0.7, cy = EY + (EY - (sy + wy) / 2) * 0.7; C0.push([a * sx + c1 * cx + e * wx, a * sy + c1 * cy + e * wy]); }
+    const off = (k0, k1 = k0) => C0.map((p, j) => { const n0 = C0[Math.max(0, j - 1)], n1 = C0[Math.min(NN, j + 1)], tx = n1[0] - n0[0], ty = n1[1] - n0[1], tl = Math.hypot(tx, ty) || 1, m = lerp(k0, k1, j / NN) * wd(j / NN) * (1 + (k0 ? jt(b * 7 + j, 0.05) : 0)); return [p[0] - ty / tl * m, p[1] + tx / tl * m]; }), L1 = off(1), R1 = off(-1), low = L1[7][1] > R1[7][1] ? 1 : -1;
+    s += form(soft([...L1, ...R1.slice().reverse()], true, 0.5), mix(M[c], M[cd], 0.25), { w: 7, seed: i, inn: fill(soft([...off(0.1 * low, -0.1 * low), ...off(1.5 * low).reverse()], true, 0.5), M[cd]) + [5, 6, 8, 9].map((j, g) => sliver([lerpP(L1[j], R1[j], 0.12 + 0.1 * (g % 2)), lerpP(L1[j + 1], R1[j + 1], 0.4), lerpP(L1[j], R1[j], 0.7)], 9 * w, M[cd], 0.9, j)).join("") + (c === "linen" ? "" : fill(dOf([L1[10], R1[10], lerpP(R1[10], R1[11], 0.7), lerpP(L1[10], L1[11], 0.7)]), M.stripe, 0.8)) + fill(dOf([L1[11], R1[11], R1[12], L1[12]]), M[cd], 0.7) });
   });
   return s;
 }

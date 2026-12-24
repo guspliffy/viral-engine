@@ -20,9 +20,13 @@
 // NOTES: no keyhole, no lock, no writing. Deterministic (hash seeds, t).
 import * as LB from "./legend-lb-look.mjs";
 import * as BP from "./legend-lb-plan.mjs";
-const { M, E, ink, wob, hash, mix, lerp, clamp, uid } = LB;
+const { M, E, wob, hash, mix, lerp, clamp, uid } = LB;
 const V = BP.VIEWS;
 // ---------------------------------------------------------------- the kit: hand-cut shapes
+LB.mood("night"); const GOLD = { ...M };      // the colours of the lamplit room: they stay while the yard outside turns cold (25b)
+const lamplit = (draw) => { const keep = { ...M }; Object.assign(M, GOLD); const s = draw(); Object.assign(M, keep); return s; };
+// the inked line: LB.ink with a finer swell, so that long straight edges don't look stitched
+export const ink = (d, w, seed = 1, k = 6, col = E.ink) => LB.ink(d, w, seed, k, col).replace(/stroke-width="[^"]*" stroke-dasharray/, `stroke-width="${r1(w * 1.45)}" stroke-dasharray`);
 const r1 = (v) => Math.round(v * 10) / 10;
 const jt = (s, a = 1) => (hash(s) * 2 - 1) * a;
 export const dOf = (pts, close = true) => "M" + pts.map((p) => `${r1(p.x ?? p[0])},${r1(p.y ?? p[1])}`).join("L") + (close ? "Z" : "");
@@ -34,9 +38,11 @@ export const SCREEN = ` style="mix-blend-mode:screen"`, MULT = ` style="mix-blen
 // a filled form with things painted inside it and the swelling ink round it
 export function form(d, c, o = {}) {
   const id = o.inn ? uid("c") : null;
-  return `${id ? `<clipPath id="${id}"><path d="${d}"/></clipPath>` : ""}<path d="${d}" fill="${c}"/>${id ? `<g clip-path="url(#${id})">${o.inn}</g>` : ""}${o.w === 0 ? "" : ink(d, o.w ?? 4.5, o.seed ?? 1, o.kd ?? 6)}`;
+  return `${id ? `<clipPath id="${id}"><path d="${d}"/></clipPath>` : ""}<path d="${d}" fill="${c}"/>${id ? `<g clip-path="url(#${id})">${o.inn}</g>` : ""}${o.w === 0 ? "" : ink(d, o.w ?? 4.5, o.seed ?? 1, o.kd ?? 9)}`;
 }
 export const clipTo = (d, inn) => { const id = uid("k"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${inn}</g>`; };
+// light that lies only on one shape: the clip sits on each path itself (a clipped GROUP would cut the blend off from what is under it)
+export const lightOn = (d, list) => { const id = uid("l"); return `<clipPath id="${id}"><path d="${d}"/></clipPath>` + list.map(([q, c, a, st]) => fill(q, c, a, ` clip-path="url(#${id})"${st ?? OVERL}`)).join(""); };
 // projective map of the unit square (u right, v down) onto [tl, tr, br, bl]
 export function quadMap([a, b, c, d]) {
   const dx1 = b[0] - c[0], dx2 = d[0] - c[0], sx = a[0] - b[0] + c[0] - d[0], dy1 = b[1] - c[1], dy2 = d[1] - c[1], sy = a[1] - b[1] + c[1] - d[1], den = dx1 * dy2 - dx2 * dy1 || 1e-6;
@@ -77,15 +83,15 @@ export function planks(f, px, o = {}) {
     if (hash(k + 8) > 0.35) { const u = a + w * 0.45, v = lerp(v0, v1, 0.15 + 0.7 * hash(k + 9)), ru = w * 0.13, rv = ru * 1.15; for (const q of [1, 0.5]) { const p = Array.from({ length: 8 }, (_, j) => { const an = j / 8 * 6.283, rr = q * (1 + jt(k + j, 0.16)); return f(u + Math.cos(an) * ru * rr, v + Math.sin(an) * rv * rr); }); g += q === 1 ? line(soft(p), M.doorDD, lw * 0.4, 0.8) : fill(soft(p), M.doorDD, 0.85); } }
     for (let j = 0; j < Math.round(3 * det); j++) {      // old paint: long lighter scuffs along the grain, and flakes gone down to the bare wood
       const u = a + w * (0.22 + 0.56 * hash(k + 50 + j)), v = lerp(v0, v1, j ? hash(k + 60 + j) : 0.86 + 0.1 * hash(k + 60)), bare = j === 1 && hash(k + 41) > 0.4, ru = w * (bare ? 0.09 : 0.05 + 0.07 * hash(k + 70 + j)), rv = ru * (bare ? 1.5 : 2.4), P = [];
-      for (let q = 0; q < 14; q++) { const an = q / 14 * 6.283, rr = (q % 2 ? 0.62 : 1) * (1 + jt(k + j * 5 + q, 0.3)); P.push([u + Math.cos(an) * ru * rr, v + Math.sin(an) * rv * rr]); }
-      if (bare) g += fill(dOf(P.map(([x, y]) => f(u + (x - u) * 1.22, v + (y - v) * 1.16))), M.doorL, 0.8) + fill(dOf(P.map(([x, y]) => f(x, y))), M.woodD) + fill(dOf(P.map(([x, y]) => f(lerp(u, x, 0.8) + ru * 0.12, lerp(v, y, 0.8) + rv * 0.1))), mix(M.wood, M.doorD, 0.25));
+      for (let q = 0; q < 14; q++) { const an = q / 14 * 6.283, rr = (q % 2 ? 0.8 : 1) * (1 + jt(k + j * 5 + q, 0.3)); P.push([u + Math.cos(an) * ru * rr, v + Math.sin(an) * rv * rr]); }
+      if (bare) g += fill(dOf(P.map(([x, y]) => f(u + (x - u) * 1.22, v + (y - v) * 1.16))), M.doorL, 0.8) + fill(dOf(P.map(([x, y]) => f(x, y))), mix(M.beamD, M.doorDD, 0.3)) + fill(dOf(P.map(([x, y]) => f(lerp(u, x, 0.8) + ru * 0.12, lerp(v, y, 0.8) + rv * 0.1))), mix(M.beam, M.strawD, 0.4));
       else g += fill(dOf(P.map(([x, y]) => f(x, y))), M.doorL, 0.5);
     }
     s += form(d, tone, { inn: g, w: lw * 0.62, seed: k });
   }
   if (o.mud !== 0) {      // red earth that rain has thrown up
-    const e = P[P.length - 1]; s += fill(soft([...Array.from({ length: 15 }, (_, i) => f(lerp(P[0], e, i / 14), 1 - (0.018 + 0.016 * hash(seed + i * 2.3)))), f(e, 1.01), f(P[0], 1.01)], true, 0.4), M.earthD, 0.7); let q = "";
-    for (let i = 0; i < 26; i++) { const u = lerp(P[0], e, hash(seed + i * 3.1)), h = 0.02 + 0.07 * hash(seed + i * 1.7) ** 2, r = 0.003 + 0.004 * hash(seed + i); q += dOf([f(u - r, 1 - h), f(u, 1 - h - r * 0.9), f(u + r * 1.2, 1 - h), f(u, 1 - h + r)]); } s += fill(q, M.earthD, 0.75);
+    const e = P[P.length - 1]; s += fill(soft([...Array.from({ length: 15 }, (_, i) => f(lerp(P[0], e, i / 14), 1 - (0.018 + 0.016 * hash(seed + i * 2.3)))), f(e, 1.01), f(P[0], 1.01)], true, 0.4), mix(M.earthDD, M.doorD, 0.4), 0.75); let q = "";
+    for (let i = 0; i < 18; i++) { const u = lerp(P[0], e, hash(seed + i * 3.1)), h = 0.02 + 0.07 * hash(seed + i * 1.7) ** 2, r = 0.002 + 0.0025 * hash(seed + i); q += dOf([f(u - r, 1 - h), f(u, 1 - h - r * 0.9), f(u + r * 1.2, 1 - h), f(u, 1 - h + r)]); } s += fill(q, mix(M.earthDD, M.doorD, 0.4), 0.75);
   }
   for (const [b0, b1] of o.bars ?? [[0.115, 0.185], [0.815, 0.885]]) {
     if (b0 > v1 || b1 < v0) continue;
@@ -129,7 +135,7 @@ function ring(x, y, k, swing = 0) {
 // ---------------------------------------------------------------- wall, roof, ground, sky
 export function plaster(x0, y0, x1, y1, seed, o = {}) {      // inside a clip: tones and trowel marks
   const c = o.c ?? [M.wallL, M.wallD, M.wallL];
-  return LB.patches([x0, y0, x1, y1], c, seed, o.n ?? 6, o.a ?? 0.1) + dabs([x0, y0, x1, y1], o.m ?? 46, seed + 3, c, 46, 7, 0.32);
+  return LB.patches([x0, y0, x1, y1], c, seed, o.n ?? 6, o.a ?? 0.1) + dabs([x0, y0, x1, y1], o.m ?? 34, seed + 3, c, 46, 7, 0.32);
 }
 function bricks(x, y, w, h, seed) {      // a place where the plaster has come off: mud bricks
   const p = Array.from({ length: 13 }, (_, i) => { const a = i / 13 * 6.283, q = 1 + jt(seed + i, 0.24); return [x + Math.cos(a) * w * q, y + Math.sin(a) * h * q]; }), d = dOf(p); let g = "";
@@ -141,9 +147,9 @@ function thatch(x0, x1, yT, yB, seed, k = 1) {
   const N = Math.round((x1 - x0) / (15 * k)), row = (yb, amp, s) => { const p = [[x1, yT], [x0, yT]]; for (let i = 0; i <= N; i++) { const x = lerp(x0, x1, i / N); p.push([x + jt(s + i, 4 * k), yb + jt(s + i * 1.7, amp) + (i % 2 ? amp * 0.8 : -amp * 0.5) + 6 * k * Math.sin(x / 130 + s)]); } return p; };
   const H = yB - yT; let s = "";
   const straws = (ya, yb, cnt, sd, cols) => { const q = []; for (let i = 0; i < cnt; i++) { const x = lerp(x0, x1, hash(sd + i * 1.9)), y = lerp(ya, yb, hash(sd + i * 2.7)), L = (26 + 46 * hash(sd + i)) * k; q.push([`M${Math.round(x)},${Math.round(y)}q${r1(jt(sd + i, 5) * k)},${r1(L / 2)} ${r1(jt(sd + i * 3, 9) * k)},${r1(L)}`, cols[i % cols.length], (2 + (i % 3) * 1.2) * k]); } return strokes(q, 0.9); };
-  s += form(dOf(row(yB, 11 * k, seed)), M.thatchD, { w: 4.5 * k, seed, inn: straws(yB - 74 * k, yB - 14 * k, 80, seed + 1, [M.thatch, M.thatchD, M.ink]) });
-  s += form(dOf(row(yB - 34 * k, 9 * k, seed + 5)), M.thatch, { w: 2.4 * k, seed, inn: straws(yT, yB - 60 * k, 130, seed + 2, [M.thatchL, M.thatchD, M.thatch, M.thatchL, M.thatchD]) });
-  if (H > 130 * k) s += fill(dOf(row(yB - 118 * k, 8 * k, seed + 9)), M.thatchD, 0.45) + fill(dOf(row(yB - 130 * k, 8 * k, seed + 9)), M.thatch) + straws(yT, yB - 160 * k, 90, seed + 3, [M.thatchL, M.thatchD, M.thatchL]);
+  s += form(dOf(row(yB, 11 * k, seed)), M.thatchD, { w: 4.5 * k, seed, inn: straws(yB - 74 * k, yB - 14 * k, 56, seed + 1, [M.thatch, M.thatchD, M.ink]) });
+  s += form(dOf(row(yB - 34 * k, 9 * k, seed + 5)), M.thatch, { w: 2.4 * k, seed, inn: straws(yT, yB - 60 * k, 84, seed + 2, [M.thatchL, M.thatchD, M.thatch, M.thatchL, M.thatchD]) });
+  if (H > 130 * k) s += fill(dOf(row(yB - 118 * k, 8 * k, seed + 9)), M.thatchD, 0.45) + fill(dOf(row(yB - 130 * k, 8 * k, seed + 9)), M.thatch) + straws(yT, yB - 160 * k, 50, seed + 3, [M.thatchL, M.thatchD, M.thatchL]);
   return s;
 }
 const beamEnd = (x, y, w, h, seed, dx = 0) => {      // a round-cornered beam end under the straw, seen a little from below
@@ -160,7 +166,7 @@ function wallFace(x0, x1, y0, y1, seed, o = {}) {
 function ground(y, seed, o = {}) {
   const L = (yy, a, s) => Array.from({ length: 13 }, (_, i) => [-60 + i * 100, yy + jt(s + i, a)]);
   let s = fill(cut([[-60, y], [1140, y], [1140, 1990], [-60, 1990]], seed, 3, 120), M.earth) + fill(soft([...L(y + 60, 16, seed), [1200, 1990], [-120, 1990]]), mix(M.earth, M.earthD, 0.35)) + fill(soft([...L(y + 230, 26, seed + 9), [1200, 2100], [-120, 2100]]), M.earthD, 0.75);
-  s += dabs([-40, y + 14, 1120, 1960], o.n ?? 54, seed + 1, [M.earthL, M.earthD, M.earthDD, M.earthL], 60, 6, 0.6);
+  s += dabs([-40, y + 14, 1120, 1960], o.n ?? 44, seed + 1, [M.earthL, M.earthD, M.earthDD, M.earthL], 60, 6, 0.6);
   for (let i = 0; i < 9; i++) { const x = hash(seed + i * 3) * 1080, yy = y + 50 + (1880 - y) * hash(seed + i * 5); s += sliver([[x, yy], [x + 50, yy + jt(i, 7)], [x + 110 + 60 * hash(i), yy + jt(i + 5, 9)]], 4, M.earthDD, 0.8, i); }
   return s;
 }
@@ -175,13 +181,13 @@ function sky(yh, seed, o = {}) {
 
 // ---------------------------------------------------------------- the room behind the door: G { vx, vy, xL, xR, yC, yF, D, m, L } in px of the door plane, z in metres
 const pr = (G, X, Y, z) => { const s = G.D / (G.D + z); return [G.vx + (X - G.vx) * s, G.vy + (Y - G.vy) * s]; };
-const BZ = (n) => 0.95 + (n - 1) * 0.92, BD = 0.7;
+const FE = 0.68, BZ = (n) => 0.95 + (n - 1) * 0.92, BD = 0.7;
 function farBed(G, n, lw) {
   const z0 = BZ(n), z1 = z0 + BD, p = (X, Y, z) => pr(G, X, Y, z), s = G.D / (G.D + z0), m = G.m, x0 = G.xL + 14, x1 = G.xL + G.L, yT = G.yF - 0.52 * m, B = M["b" + n], Bd = M["b" + n + "d"], w = Math.max(1.6, lw * s);
-  const post = (X, h, z, k = 1) => line(dOf([p(X, G.yF, z), p(X, G.yF - h * m, z)], false), M.bedI, 0.062 * m * s * k) + line(dOf([p(X - 5, G.yF - 0.05 * m, z), p(X - 5, G.yF - h * m, z)], false), M.bedIL, 0.016 * m * s);
+  const post = (X, h, z, k = 1) => line(dOf([p(X, G.yF, z), p(X, G.yF - h * m, z)], false), mix(M.bedI, M.bedIL, 0.18), 0.056 * m * s * k) + line(dOf([p(X - 5, G.yF - 0.05 * m, z), p(X - 5, G.yF - h * m, z)], false), M.bedIL, 0.016 * m * s);
   const grid = (X, h, u0) => { let q = ""; for (let i = 1; i < 4; i++) { const z = lerp(z0, z1, i / 4); q += line(dOf([p(X, G.yF - u0 * m, z), p(X, G.yF - (h - 0.03) * m, z)], false), M.bedI, 0.024 * m * s); } q += line(soft([p(X, G.yF - h * m, z0), p(X, G.yF - (h + 0.05) * m, (z0 + z1) / 2), p(X, G.yF - h * m, z1)], false), M.bedI, 0.05 * m * s) + line(dOf([p(X, G.yF - u0 * m, z0), p(X, G.yF - u0 * m, z1)], false), M.bedI, 0.034 * m * s); return q; };
   let q = fill(cut([p(x0, G.yF, z0 - 0.05), p(x1 + 30, G.yF, z0 - 0.05), p(x1 + 44, G.yF, z1), p(x0, G.yF, z1)], n, 2), M.floorD, 0.85);
-  q += post(x0, 1.05, z1) + grid(x0, 1.05, 0.5) + post(x1, 0.86, z1, 0.8);
+  q += post(x0, 1.05, z1) + grid(x0, 1.05, 0.5) + post(x1, FE, z1, 0.8);
   const bx = lerp(x0, x1, 0.3), hang = 0.27 * m;
   q += form(cut([p(x0, yT, z0), p(x1 - 8, yT, z0), p(x1 - 8, yT + 0.16 * m, z0), p(x0, yT + 0.16 * m, z0)], n + 1, 1.5), M.sheetD, { w, seed: n });
   const top = [p(x0, yT, z1), p(x1 - 8, yT, z1), p(x1 - 8, yT, z0), p(x0, yT, z0)];
@@ -191,7 +197,7 @@ function farBed(G, n, lw) {
   let st = fill(cut([p(bx - 20, yT, z0), p(x1 + 20, yT, z0), p(x1 + 20, yT + hang * 1.2, z0), p(bx - 20, yT + hang * 1.2, z0)], n + 5, 1.5), Bd);
   for (let i = 0; i < 6; i++) { const a = lerp(bx, x1, 0.06 + i * 0.16), b = a + G.L * (i % 2 ? 0.02 : 0.05); st += fill(dOf([p(a, yT, z1), p(b, yT, z1), p(b, yT, z0), p(a, yT, z0)]), i % 3 === 1 ? Bd : M.stripe, 0.85) + fill(dOf([p(a, yT, z0), p(b, yT, z0), p(b, yT + hang * 1.2, z0), p(a, yT + hang * 1.2, z0)]), i % 3 === 1 ? M.bedI : mix(M.stripe, Bd, 0.55), 0.85); }
   q += form(cut(bl, n + 6, 1.5), B, { w, seed: n + 4, inn: st });
-  q += post(x0, 1.05, z0) + post(x1, 0.86, z0) + grid(x1, 0.86, 0.34);
+  q += post(x0, 1.05, z0) + post(x1, FE, z0, 0.85) + grid(x1, FE, 0.34);
   return q;
 }
 function room(G, t, o = {}) {
@@ -207,7 +213,7 @@ function room(G, t, o = {}) {
   s += fill(cut([p(xL, lerp(yC, yF, 0.12), 1.4), p(xL, lerp(yC, yF, 0.05), 3.6), p(xL, lerp(yC, yF, 0.1), 7.2), p(xL, lerp(yC, yF, 0.62), 7.4), p(xL, lerp(yC, yF, 0.72), 3.2), p(xL, lerp(yC, yF, 0.55), 1.5)], 7, 9, 50), M.rwall) + fill(cut([p(xL, lerp(yC, yF, 0.2), 2.6), p(xL, lerp(yC, yF, 0.16), 6.8), p(xL, lerp(yC, yF, 0.52), 7), p(xL, lerp(yC, yF, 0.56), 2.9)], 8, 8, 40), M.rwallL);
   // the end window: night behind its bars
   const wx0 = lerp(xL, xR, 0.52), wx1 = lerp(xL, xR, 0.8), wy0 = lerp(yC, yF, 0.2), wy1 = lerp(yC, yF, 0.55), a = p(wx0, wy0, zB), b = p(wx1, wy1, zB);
-  s += form(cut([a, [b[0], a[1]], b, [a[0], b[1]]], 9, 1), E.vig, { w: lw * 0.8, inn: fill(dOf([[a[0], a[1]], [b[0], a[1]], b]), M.night2, 0.9) }) + [0.25, 0.5, 0.75].map((u) => line(dOf([[lerp(a[0], b[0], u), a[1]], [lerp(a[0], b[0], u), b[1]]], false), M.ironD, lw * 0.7)).join("");
+  s += form(cut([a, [b[0], a[1]], b, [a[0], b[1]]], 9, 1), E.vig, { w: lw * 0.8, inn: fill(cut([[a[0], a[1]], [b[0], a[1]], [b[0], lerp(a[1], b[1], 0.72)], [a[0], lerp(a[1], b[1], 0.66)]], 8, 1), M.night2) }) + [0.25, 0.5, 0.75].map((u) => line(dOf([[lerp(a[0], b[0], u), a[1]], [lerp(a[0], b[0], u), b[1]]], false), M.ironD, lw * 0.7)).join("");
   // hats over the beds are too small to read here: pegs only as marks. Ceiling: laid cane between heavy beams that step down into the room
   s += fill(dOf([p(xL, yC, -0.4), p(xR, yC, -0.4), p(xR, yC, zB), p(xL, yC, zB)]), mix(M.beamD, M.lampG, 0.3));
   for (let i = 0; i < 16; i++) { const X = lerp(xL, xR, (i + 0.5) / 16); s += line(dOf([p(X, yC, -0.3), p(X, yC, zB)], false), mix(M.beam, M.lampG, 0.55), lw * 1.3, 0.8); }
@@ -256,7 +262,7 @@ function wing(Q, px, o = {}) {
   if (th) { const [a, b] = [Q[1], Q[2]], d = inn ? -th : th; s += form(cut([a, [a[0] + d, a[1] + 7], [b[0] + d, b[1] - 9], b], 3, 1.5), inn ? M.doorDD : M.doorD, { w: lw, inn: fill(cut([[a[0] + d, a[1]], [a[0] + d * 0.6, a[1]], [b[0] + d * 0.7, b[1]], [b[0] + d, b[1]]], 4, 2, 80), M.moonD, 0.25) }); }
   s += planks(f, px, { side: inn ? "in" : "out", det: wd < 120 ? 0.5 : 1 });
   if (inn) {
-    if (o.warm !== 0) s += clipTo(dOf(Q), fill(cut([f(0, 0.02), f(0.34, 0.12), f(0.62, 0.42), f(0.5, 0.74), f(0.3, 1), f(0, 1)], 31, 9, 70), M.lampGL, 0.62 * (o.warm ?? 1), OVERL) + fill(cut([f(0, 0.1), f(0.13, 0.2), f(0.2, 0.55), f(0.1, 0.9), f(0, 0.95)], 32, 7, 70), M.lampGL, 0.5 * (o.warm ?? 1), OVERL));
+    if (o.warm !== 0) s += lightOn(dOf(Q), [[cut([f(0, 0.02), f(0.34, 0.12), f(0.62, 0.42), f(0.5, 0.74), f(0.3, 1), f(0, 1)], 31, 9, 70), mix(M.lampGL, M.doorL, 0.5), 0.5 * (o.warm ?? 1), OVERL], [cut([f(0, 0.1), f(0.13, 0.2), f(0.2, 0.55), f(0.1, 0.9), f(0, 0.95)], 32, 7, 70), mix(M.lampGL, M.doorL, 0.3), 0.5 * (o.warm ?? 1), OVERL]]);
     for (const v of [0.4, 0.575]) s += bolt((x, y) => f((o.bu ?? 0.63) + x / 420 * 0.6, v + y / 420 * 0.285), { w: lw * 0.6, k: px / 1500, seed: v * 10 });
   }
   return s + ink(dOf(Q), lw, 3, 2);
@@ -289,7 +295,7 @@ const VW = {
   BOLTS(t, o) {
     const B = V.BOLTS.bolts, sl = o.slide ?? [0, 0], f = quadMap([[1010, -240], [-250, -290], [-250, 2380], [1010, 2320]]);
     let back = fill("M-60,-60H1140V1990H-60Z", mix(M.rwall, M.rwallD, 0.4)) + fill(cut([[1010, -60], [1140, -60], [1140, 1990], [1030, 1990]], 4, 4), M.rwall) + planks(f, 2400, { side: "in", bars: [[0.13, 0.2], [0.79, 0.86]], det: 1.6, mud: 0 });
-    back += clipTo(cut([[-60, -60], [1012, -60], [1012, 1990], [-60, 1990]], 1, 0), fill(cut([[1020, -60], [760, 120], [600, 640], [560, 1130], [690, 1640], [900, 1990], [1020, 1990]], 33, 16, 110), M.lampGL, 0.6, OVERL) + fill(cut([[1020, 300], [880, 520], [810, 1000], [880, 1420], [1020, 1660]], 34, 14, 90), M.lampGL, 0.45, OVERL) + fill(cut([[-60, -60], [170, -60], [90, 700], [150, 1400], [60, 1990], [-60, 1990]], 35, 14, 110), M.doorDD, 0.45));
+    back += lightOn(cut([[-60, -60], [1012, -60], [1012, 1990], [-60, 1990]], 1, 0), [[cut([[1020, -60], [760, 120], [600, 640], [560, 1130], [690, 1640], [900, 1990], [1020, 1990]], 33, 16, 110), mix(M.lampGL, M.doorL, 0.5), 0.55, OVERL], [cut([[1020, 300], [880, 520], [810, 1000], [880, 1420], [1020, 1660]], 34, 14, 90), mix(M.lampGL, M.doorL, 0.3), 0.45, OVERL], [cut([[-60, -60], [170, -60], [90, 700], [150, 1400], [60, 1990], [-60, 1990]], 35, 14, 110), M.doorDD, 0.45]]);
     back += form(cut([[1008, -60], [1036, -60], [1038, 1990], [1010, 1990]], 7, 2), M.doorDD, { w: 7 });
     back += B.map((b, i) => bolt((x, y) => [b.x - x * 1.08, b.y + y * 1.42], { slide: sl[i], seed: 3 + i * 7, w: 7, fine: 1 })).join("");
     return { back, mid: "", front: "", light: "", pt: { bolt1: [B[0].x - 8 - sl[0] * 95, B[0].y + 128], bolt2: [B[1].x - 8 - sl[1] * 95, B[1].y + 128] } };
@@ -300,7 +306,7 @@ const VW = {
   WAIT(t, o) { return along("WAIT", t, { sun: 0.7, ...o }); },
   UNDER(t, o) {
     const v = V.UNDER, y1 = v.door.y1, g1 = v.gap.y1, glow = o.glow ?? 1, f = quadMap([[-420, -1480], [1500, -1480], [1500, y1], [-420, y1]]);
-    let back = fill("M-60,1200H1140V1990H-60Z", E.vig) + fill(cut([[-60, 1392], [1140, 1388], [1140, 1460], [-60, 1460]], 2, 4, 60), M.floorD) + ((o.line ?? 0) > 0 ? fill("M-60,1330H1140V1450H-60Z", M.lampGL, 0.8 * o.line) : "") + ground(g1 - 6, 11, { n: 40 });
+    let back = fill("M-60,1200H1140V1990H-60Z", E.vig) + fill(cut([[-60, 1392], [1140, 1388], [1140, 1460], [-60, 1460]], 2, 4, 60), mix(M.floorD, E.vig, 0.62)) + ((o.line ?? 0) > 0 ? fill("M-60,1330H1140V1450H-60Z", M.lampGL, 0.8 * o.line) : "") + ground(g1 - 6, 11, { n: 40 });
     back += fill(cut([[-60, g1 - 6], [1140, g1 - 8], [1140, g1 + 22], ...Array.from({ length: 12 }, (_, i) => [1080 - i * 104, g1 + 26 + 18 * hash(i * 3)]), [-60, g1 + 26]], 3, 4, 50), M.earthDD, 0.85) + fill(cut([[-60, g1 + 90], [320, g1 + 60], [760, g1 + 74], [1140, g1 + 50], [1140, 1800], [600, 1700], [-60, 1790]], 5, 14, 90), M.earthL, 0.55 * glow) + fill(cut([[80, g1 + 130], [520, g1 + 100], [960, g1 + 118], [860, g1 + 240], [300, g1 + 260]], 6, 12, 80), E.morn, 0.3 * glow);
     back += pebbles([[180, 1560, 26], [860, 1520, 18], [930, 1690, 34], [330, 1760, 20], [640, 1500, 12]]);
     let mid = fill("M-60,-60H1140V1300H-60Z", M.doorD) + planks(f, 2810, { edges: [0.04, 0.205, 0.365, 0.51, 0.655, 0.81, 0.97], v0: 0.49, bars: [[0.655, 0.725]], b0: -0.1, b1: 1.1, det: 1.6 });
@@ -317,7 +323,7 @@ function front(view, t, o) {
   let back = ground(yg - 24, 17) + wallFace(-80, 1160, 100, yg - 4, 6, { eave: 104, base: 110, inn: crack(D.x0 - 140, 520, 330, 1.35, 4, 4) + crack(D.x1 + 130, 900, 300, 1.8, 14, 4) + bricks(big ? 70 : 110, 1290, 92, 66, 8) + crack(D.x1 + 160, 330, 130, 1, 34, 3) });
   back += [40, 235, 430, 625, 820, 1010].map((x, i) => beamEnd(x, big ? 116 : 146, 62, 50, i + 2, (540 - x) * 0.05)).join("") + thatch(-90, 1170, -70, big ? 122 : 152, 18);
   const goldA = Math.max(open > 0.001 ? 1 : 0, 0);
-  if (goldA) back += clipTo(inner(G, D), room(G, t, o) + (o.inside ?? "")) + reveal(G, D); else back += fill(dOf([[D.x0, D.y0], [D.x1, D.y0], [D.x1, D.y1 + 30], [D.x0, D.y1 + 30]]), E.vig);
+  if (goldA) back += lamplit(() => clipTo(inner(G, D), room(G, t, o) + (o.inside ?? "")) + reveal(G, D)); else back += fill(dOf([[D.x0, D.y0], [D.x1, D.y0], [D.x1, D.y1 + 30], [D.x0, D.y1 + 30]]), E.vig);
   // the stone, the line of light under the door (and who walks through it)
   let mid = step(D.x0 - 74, D.x1 + 70, D.y1, ys + 20, yg + 12);
   if (goldA) { const Q = swing(D, open * 1.92, w * 3, G.vx, G.vy), fx = Math.min(D.x1 - 6, Math.max(D.x0, Q[1][0] < D.x0 ? D.x0 : Q[1][0])); if (fx < D.x1 - 8) mid += carpet(fx, D.x1, ys + 14, { a: clamp(open * 5) }); }
@@ -334,11 +340,11 @@ function front(view, t, o) {
   else if (Q[1][0] > D.x0 + 60) { const f = quadMap(Q), p = f(0.885, 0.52); wg += ring(p[0], p[1], w / 500 * clamp((Q[1][0] - D.x0) / w, 0.3, 1)); }
   if (shut > 0.999) wg = fill(dOf([[D.x0, D.y0], [D.x1, D.y0], [D.x1, D.y0 + 24], [D.x0, D.y0 + 18]]), M.doorDD, 0) + wg + fill(cut([[D.x0, D.y0], [D.x1, D.y0], [D.x1, D.y0 + 30], [D.x0 + 26, D.y0 + 26], [D.x0 + 18, D.y1], [D.x0, D.y1]], 12, 3, 90), M.doorDD, 0.6);
   if (o.onDoor) wg += `<g${MULT}>${clipTo(dOf(Q), o.onDoor)}</g>`;
-  if (o.sun !== undefined) { const u = clamp(o.sun), y = lerp(D.y1, D.y0 - 60, u); wg += clipTo(dOf(Q), fill(cut([[D.x0 - 20, y + 70], [D.x0 + w * 0.3, y + 20], [D.x0 + w * 0.66, y + 34], [D.x1 + 20, y - 40], [D.x1 + 20, D.y1 + 20], [D.x0 - 20, D.y1 + 20]], 41, 9, 70), E.morn, 0.75 * clamp(u * 5), OVERL) + fill(cut([[D.x0 + w * 0.2, y + 190], [D.x1 + 20, y + 60], [D.x1 + 20, D.y1 + 20], [D.x0 + w * 0.1, D.y1 + 20]], 42, 9, 70), E.morn, 0.45 * clamp(u * 5 - 0.6), OVERL)); }
+  if (o.sun !== undefined) { const u = clamp(o.sun), y = lerp(D.y1, D.y0 - 60, u); wg += lightOn(dOf(Q), [[cut([[D.x0 - 20, y + 70], [D.x0 + w * 0.3, y + 20], [D.x0 + w * 0.66, y + 34], [D.x1 + 20, y - 40], [D.x1 + 20, D.y1 + 20], [D.x0 - 20, D.y1 + 20]], 41, 9, 70), E.morn, 0.75 * clamp(u * 5), OVERL], [cut([[D.x0 + w * 0.2, y + 190], [D.x1 + 20, y + 60], [D.x1 + 20, D.y1 + 20], [D.x0 + w * 0.1, D.y1 + 20]], 42, 9, 70), E.morn, 0.45 * clamp(u * 5 - 0.6), OVERL]]); }
   mid += jolt ? `<g transform="translate(${r1(jx)} ${r1(jy)})">${wg}</g>` : wg;
   if (jolt) for (let i = 0; i < 12; i++) { const x = lerp(D.x0, D.x1, hash(i * 3.1)); mid += line(`M${r1(x)},${r1(D.y0 + 6 + (1 - jolt) * 60 * hash(i))}l${r1(jt(i, 6))},${r1(14 + 16 * hash(i * 7))}`, M.wallL, 3, jolt * 0.8); }
   let fr = pebbles([[120, yg + 110, 18], [930, yg + 190, 22], [560, 1880, 15]]) + tuft(70, yg + 30, 90, 5, 11) + tuft(1000, yg + 26, 110, 35, 12);
-  if (o.sun !== undefined) back += clipTo("M-60,200H1140V1990H-60Z", fill(cut([[-60, 1990], [1140, 1990], [1140, lerp(1500, 420, o.sun)], [700, lerp(1560, 760, o.sun)], [-60, lerp(1620, 1010, o.sun)]], 43, 16, 100), E.morn, 0.4, OVERL));
+  if (o.sun !== undefined) back += lightOn("M-60,200H1140V1990H-60Z", [[cut([[-60, 1990], [1140, 1990], [1140, lerp(1500, 420, o.sun)], [700, lerp(1560, 760, o.sun)], [-60, lerp(1620, 1010, o.sun)]], 43, 16, 100), E.morn, 0.4, OVERL]]);
   const du = o.dust ?? 0; if (du > 0 && du < 1) for (let i = 0; i < 22; i++) { const x = lerp(D.x0 - 30, D.x1 + 40, hash(i * 2.3)), h = 26 + 90 * hash(i * 5), y = ys + 14 - h * Math.sin(Math.PI * Math.min(1, du * (0.8 + 0.5 * hash(i)))), r = (5 + 10 * hash(i * 7)) * (0.6 + du); fr += fill(soft(Array.from({ length: 6 }, (_, j) => [x + jt(i, 60) * du + Math.cos(j * 1.047) * r * (1 + jt(i + j, 0.25)), y + Math.sin(j * 1.047) * r * 0.75])), i % 3 ? M.earthL : M.earth, 0.75 * (1 - du)); }
   return { back, mid, front: fr, light: "", pt: { ring: [D.x0 + w * 0.885, lerp(D.y0, D.y1, 0.52) + 30], sill: [540, ys + 6], lineL: [D.x0, D.y1 + 13], lineR: [D.x1, D.y1 + 13], fistL: [D.x0 + w * 0.2, D.y0 + pxH * 0.5], fistR: [D.x0 + w * 0.42, D.y0 + pxH * 0.47], shoulder: [D.x0 + w * 0.78, D.y0 + pxH * 0.5] } };
 }
@@ -351,7 +357,7 @@ function along(view, t, o) {
   // the frame's post at the far side, then the planks, growing toward us
   back += form(cut([[x0 - 62, -60], [x0 + (wait ? 64 : 4), -60], [x0 - (wait ? 14 : 6), 1990], [x0 - (wait ? 104 : 70), 1990]], 6, 3, 110), M.doorD, { w: 7, seed: 4, inn: fill(cut([[x0 - 70, -60], [x0 - 34, -60], [x0 - 70, 1990], [x0 - 110, 1990]], 7, 4, 90), M.door) + dabs([x0 - 100, 0, x0 + 40, 1920], 16, 7, [M.doorDD, M.doorL], 12, 7, 0.6) });
   back += planks(f, 2500, { edges: [0, 0.1, 0.215, 0.345, 0.5, 0.67, 0.86, 1], bars: [], det: 1.9, mud: 0, seed: wait ? 70 : 0 });
-  if (o.sun !== undefined) back += clipTo(dOf([f(0, 0), f(1, 0), f(1, 1), f(0, 1)]), fill(cut([[x0 - 60, lerp(1700, 500, o.sun)], [1140, lerp(1500, 120, o.sun)], [1140, 1990], [x0 - 60, 1990]], 44, 14, 90), E.morn, 0.75, OVERL) + fill(cut([[x0 + 60, lerp(1800, 860, o.sun)], [1140, lerp(1600, 480, o.sun)], [1140, 1990], [x0 + 40, 1990]], 45, 14, 90), E.morn, 0.4, OVERL));
+  if (o.sun !== undefined) back += lightOn(dOf([f(0, 0), f(1, 0), f(1, 1), f(0, 1)]), [[cut([[x0 - 60, lerp(1700, 500, o.sun)], [1140, lerp(1500, 120, o.sun)], [1140, 1990], [x0 - 60, 1990]], 44, 14, 90), E.morn, 0.75, OVERL], [cut([[x0 + 60, lerp(1800, 860, o.sun)], [1140, lerp(1600, 480, o.sun)], [1140, 1990], [x0 + 40, 1990]], 45, 14, 90), E.morn, 0.4, OVERL]]);
   else back += clipTo(dOf([f(0, 0), f(1, 0), f(1, 1), f(0, 1)]), fill(cut([[x0 - 40, -60], [820, -60], [760, 700], [830, 1300], [780, 1990], [x0 - 40, 1990]], 46, 16, 110), M.doorDD, 0.42));
   return { back, mid: "", front: "", light: "", pt: { wood: [x0 + 30, V[view].heads.nico.y] } };
 }

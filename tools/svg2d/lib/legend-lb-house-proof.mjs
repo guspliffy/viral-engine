@@ -10,7 +10,7 @@ const wolfish = (h, y) => `<path d="M${h.x - 40},${h.y} C${h.x - 60},${y + 60} $
 function still(view, t, mood, o = {}, own = {}) {
   LB.resetIds(); LB.mood(...[].concat(mood)); const set = BP.VIEWS[view].set === "room" ? room : house, h = BP.VIEWS[view].heads;
   const names = own.names ?? [], ins = names.includes("wolf") ? wolfish(h.wolf, view === "RUN" ? 545 : 380) + ov(view, ["wolf"]) : "";
-  const S = set(view, t, ins ? { ...o, inside: ins } : o), body = S.back + (own.under ? ov(view, own.under) : "") + S.mid + (view === "TABLE" && PR.bowls ? ((b) => b.far + b.near)(PR.bowls({ view: "TABLE" })) : "") + ov(view, names.filter((n) => n !== "wolf")) + S.front + S.light;
+  const S = set(view, t, ins ? { ...o, inside: ins } : o), body = S.back + (own.under ? ov(view, own.under) : "") + S.mid + (view === "TABLE" && PR.bowls ? ((b) => b.far + b.near)(PR.bowls({ view: "TABLE", spoons: false })) : "") + ov(view, names.filter((n) => n !== "wolf")) + S.front + S.light;
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="100%" height="100%">${LB.defs()}${body}${LB.grade()}${LB.vignette()}${LB.grain(3)}</svg>`;
   console.log(view, Math.round((S.back + S.mid + S.front + S.light).length / 1024) + " KB"); if (/NaN|undefined/.test(svg)) console.log("  !! NaN / undefined in", view); return svg;
 }
