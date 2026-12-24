@@ -34,7 +34,7 @@ export const VIEWS = {
   SHEET: V("rooms", "27", "near on the white sheet at sunrise, long shadows, dust in the light", {}, { scarf: [540, 1080, 620] }),
   STEPS: V("outside", "28", "morning: church door with flowers, five steps, village people left and right; the mother in front, half from behind, her fist with the yellow scarf up", { mother: [300, 1060, 290], girl: [650, 700, 175], husband: [815, 650, 180], sheriff: [960, 900, 220] }, { fist: [470, 640], steps: [420, 1010, 1010, 1500] }),
   EAR: V("outside", "29", "near: he bends down to her ear; between and behind them, small, two men with spades at the grave", { husband: [345, 840, 400], mother: [790, 1115, 380] }, { grave: [762, 712, 110] }),
-  CELL: V("rooms", "31 32A", "brick, iron bed, moon stripes from a barred window; he lies in front at the left, she sits at the foot of the bed, back to us", { prisoner: [270, 1240, 330], clara: [690, 780, 270] }, { seat: 1390, bars: [560, 480, 900, 760] }),
+  CELL: V("rooms", "31 32A", "brick, iron bed, moon stripes from a barred window; he lies in front (head sideways on the pillow at the lower left, body to the right under the blanket), she sits at the foot of the bed, back to us", { prisoner: [258, 1545, 292], clara: [690, 780, 270] }, { seat: 1390, bars: [560, 480, 900, 760] }),
   HANDS: V("rooms", "32B 33 34", "GP.HEAD again: dark cell, moon stripes on the wall, her back, his two arms from below", { clara: HEAD }, { shoulders: 1290 }),
 };
 export const push = (z = 1, [px, py] = [540, 960], dx = 0, dy = 0) => `translate(${(px * (1 - z) + dx).toFixed(2)} ${(py * (1 - z) + dy).toFixed(2)}) scale(${z.toFixed(4)})`;

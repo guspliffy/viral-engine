@@ -264,27 +264,30 @@ SHOTS[29] = (t, x, h) => {
 HAS.push(29);
 
 // ---------------------------------------------------------------- 31, 32A: she sits at the foot of his bed
-// his grey prison blanket: he lies under it; low 0..1 = it slides off him
+// his grey prison blanket: he lies under it, from the chest to the right; low 0..1 = it slides off him
 function blanket(low, t) {
-  const d = 330 * low, P = [[-140, 1560], [60, 1530], [250, 1500], [420, 1540], [560, 1640], [640, 1800], [690, 2060], [-140, 2060]].map(([a, b]) => [a - 60 * low, b + d + 5 * Math.sin(t * 1.6) * (b < 1700 ? 1 : 0)]);
-  const c = `M${P[0]}C${P[1]} ${P[1]} ${P[2]}S${P[3]} ${P[4]}S${P[5]} ${P[6]}L${P[7]}Z`;
-  return `<path d="${c}" fill="${M.prisonS}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/><path d="M${P[1][0]} ${P[1][1] + 34}C${P[2][0]} ${P[2][1] + 20} ${P[3][0]} ${P[3][1] + 30} ${P[4][0] - 26} ${P[4][1] + 26}" fill="none" stroke="${M.prisonL}" stroke-width="16" opacity=".55"/>` + [[[120, 1600], [150, 1720], [90, 1900]], [[330, 1590], [300, 1740], [380, 1920]], [[470, 1680], [500, 1780], [500, 1920]]].map((a) => `<path d="M${a[0][0] - 60 * low} ${a[0][1] + d}Q${a[1][0] - 60 * low} ${a[1][1] + d} ${a[2][0] - 60 * low} ${a[2][1] + d}" fill="none" stroke="${M.ink}" stroke-width="6" stroke-linecap="round" opacity=".6"/>`).join("");
+  const br = 5 * Math.sin(t * 1.6) * (1 - low), Q = (L) => L.map(([a, b]) => [a + 130 * low, b + 400 * low + (b < 1560 ? br : 0)]), J = (p) => `${p[0].toFixed(1)} ${p[1].toFixed(1)}`, P = Q([[400, 2200], [480, 1960], [410, 1720], [468, 1500], [540, 1318], [650, 1336], [790, 1400], [890, 1452], [1010, 1480], [1110, 1480], [1290, 1510], [1290, 2200]]);
+  const c = `M${J(P[0])}C${J(P[1])} ${J(P[2])} ${J(P[3])}S${J(P[4])} ${J(P[5])}S${J(P[6])} ${J(P[7])}S${J(P[8])} ${J(P[9])}L${J(P[10])}L${J(P[11])}Z`, cur = (L, col, w, o) => { const q = Q(L); return `<path d="M${J(q[0])}C${J(q[1])} ${J(q[2])} ${J(q[3])}" fill="none" stroke="${col}" stroke-width="${w}" stroke-linecap="round" opacity="${o}"/>`; };
+  return `<path d="${c}" fill="${M.prisonS}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/>` + cur([[540, 1420], [590, 1362], [660, 1366], [790, 1440]], M.prisonL, 15, .5) + cur([[482, 1900], [458, 1760], [470, 1640], [506, 1520]], M.prisonL, 13, .4) + [[[560, 1520], [600, 1640], [570, 1780], [600, 1950]], [[700, 1500], [670, 1620], [730, 1760], [700, 1930]], [[860, 1570], [830, 1680], [890, 1790], [870, 1930]], [[1000, 1550], [990, 1660], [1040, 1760], [1020, 1900]]].map((a) => cur(a, INK, 6, .55)).join("");
 }
 function cellView(t, q) {
-  const R = RO.room("CELL", { t, door: q.door ?? 0 }), C = q.clara ? claraBack({ ...who("CELL", "clara"), seat: V.CELL.seat, ...CELLC, ...q.clara }).svg : "", p = PP.person("husband", { ...who("CELL", "prisoner"), t, wear: "prison", yaw: 30, headYaw: 60, expr: "terror", look: [.8, -.3], legs: false, rim: E.moonRim, ...q.man });
-  return cam(q.z ?? 1, q.p ?? [600, 960], q.dx ?? 0, q.dy ?? 0, R.back + R.mid + veil(E.moonRay, .075) + R.light + G(q.sink ? `translate(0 ${q.sink.toFixed(2)})` : "translate(0 0)", `<g opacity="${(q.seen ?? 1).toFixed(3)}">${C}</g>`) + p.svg + blanket(q.low ?? 0, t) + R.front) + (q.over ?? "");
+  const mn = q.man ?? {}, R = RO.room("CELL", { t, door: q.door ?? 0 }), C = q.clara ? claraBack({ ...who("CELL", "clara"), seat: V.CELL.seat, ...CELLC, ...q.clara }).svg : "", p = PP.person("husband", { ...who("CELL", "prisoner"), t, wear: "prison", yaw: 30, headYaw: 60, expr: "terror", look: [.8, -.3], legs: false, rim: E.moonRim, ...mn }), [px, py] = V.CELL.people.prisoner, lying = (svg) => G(`rotate(${(mn.rot ?? -86).toFixed(2)} ${(mn.x ?? px).toFixed(1)} ${(mn.y ?? py).toFixed(1)})`, svg);
+  return cam(q.z ?? 1, q.p ?? [600, 960], q.dx ?? 0, q.dy ?? 0, R.back + R.mid + veil(E.moonRay, .075) + R.light + G(q.sink ? `translate(0 ${q.sink.toFixed(2)})` : "translate(0 0)", `<g opacity="${(q.seen ?? 1).toFixed(3)}">${C}</g>`) + lying(p.svg) + blanket(q.low ?? 0, t) + R.front) + (q.over ?? "");
 }
-const REST = { L: { at: [360, 1700], z: .7, pose: "flat", aim: [.5, -.2, 0], pole: [-.6, 1, 0] }, R: { at: [430, 1720], z: .8, pose: "flat", aim: [-.4, -.2, 0], pole: [1, 1, 0] } };
+const PZ = V.CELL.people.prisoner, restAt = (x, y) => ({ L: { at: [x - 30, y + 470], z: .7, pose: "flat", aim: [.5, -.2, 0], pole: [-.6, 1, 0] }, R: { at: [x + 60, y + 480], z: .8, pose: "flat", aim: [-.4, -.2, 0], pole: [-.5, 1, 0] } });
 SHOTS[31] = (t, x, h) => {
-  const s = x.s, sh = h("doorshut"), mo = h("moon"), a = h("head"), c = h("creak");
-  if (s < sh + .3) return cellView(t, { door: in2(0, sh, s), man: { expr: "hollow", headYaw: 20, look: [0, 0], roll: -16, x: 250, y: 1270 }, dx: jerk(s, sh, 10, 9, 14), over: veil(E.mouth, sm(sh - .1, sh, s)) });
+  const s = x.s, sh = h("doorshut"), mo = h("moon"), a = h("head"), c = h("creak"), [mx, my] = PZ;
+  if (s < sh + .3) return cellView(t, { door: in2(0, sh, s), man: { expr: "hollow", yaw: 6, headYaw: 8, look: [0, 0], roll: -4, rot: -88, hands: restAt(mx, my) }, dx: jerk(s, sh, 10, 9, 14), over: veil(E.mouth, sm(sh - .1, sh, s)) });
+  // he lies; only the head comes up from the pillow and turns to the foot of the bed
   const turn = sm(a, a + .55, s), see = sm(a + .5, a + .75, s), dip = 7 * jerk(s, c, 1, 1.8, 5);
-  return cellView(t, { z: lerp(1.0, 1.1, sm(mo, x.d, s)), p: [640, 900], clara: { head: { turn: 0, tilt: 9 } }, seen: sm(c - .04, c + .12, s), sink: dip,
-    man: { hands: REST, x: 250, y: 1270 + dip * .6, roll: lerp(-20, -8, turn), yaw: lerp(14, 30, turn), headYaw: lerp(4, 64, turn), expr: { from: "hollow", to: "terror", u: see }, look: [lerp(0, .9, turn), lerp(.2, -.4, turn)], blink: Math.max(1 - sm(mo + .2, mo + .4, s), bump(c - .14, c + .16, s)) }, over: veil(E.mouth, 1 - sm(mo - .06, mo + .45, s)) });
+  return cellView(t, { z: lerp(1.0, 1.1, sm(mo, x.d, s)), p: [640, 1000], clara: { head: { turn: 0, tilt: 9 } }, seen: sm(c - .04, c + .12, s), sink: dip,
+    man: { hands: restAt(mx, my), y: my + dip * .6, rot: lerp(-88, -78, turn), roll: lerp(-4, 26, turn), yaw: lerp(6, 16, turn), headYaw: lerp(8, 56, turn), expr: { from: "hollow", to: "terror", u: see }, look: [lerp(0, .9, turn), lerp(.2, -.1, turn)], blink: Math.max(1 - sm(mo + .2, mo + .4, s), bump(c - .14, c + .16, s)) }, over: veil(E.mouth, 1 - sm(mo - .06, mo + .45, s)) });
 };
 SHOTS["32A"] = (t, x, h) => {
-  const s = x.s, T = (v) => turnSteps(v - h("turn1"), { n: 1, deg: 36, move: h("stop1") - h("turn1"), stop: .2 }), L = in2(h("lunge"), .84, s) ** .8, up = sm(h("turn1") + .1, h("lunge") + .1, s);
-  return cellView(t, { z: lerp(1.1, 1.24, L), p: [640, 900], clara: { head: { turn: T(s), tilt: 9 * (1 - L) }, late: { turn: T(s - .1) } }, sink: 4 * L, low: sm(h("lunge") - .1, .7, s),
-    man: { x: lerp(250, 470, L), y: lerp(1270, 1130, L) - 14 * up, roll: lerp(-8, 8, L), yaw: lerp(30, 62, L), headYaw: lerp(64, 78, L), lean: 14 * L, look: [.9, -.5], hands: { L: { at: [lerp(360, 610, L), lerp(1700, 830, L)], z: .7, pose: "flat", aim: [.5, -.8, 0], pole: [-.6, 1, 0] }, R: { at: [lerp(430, 800, L), lerp(1720, 850, L)], z: .8, pose: "flat", aim: [.4, -.8, 0], pole: [1, 1, 0] } } } });
+  const s = x.s, T = (v) => turnSteps(v - h("turn1"), { n: 1, deg: 36, move: h("stop1") - h("turn1"), stop: .2 }), L = in2(h("lunge"), .84, s) ** .8, up = sm(h("lunge") - .06, .66, s), [mx, my] = PZ, X = lerp(mx, 300, up) + 46 * L, Y = lerp(my, 1170, up) - 20 * L;
+  // he shoots up out of the blanket, the hands lead under his chin, the face stays free: we must see the terror
+  const go = (a, b, c) => [0, 1].map((i) => (1 - up) ** 2 * a[i] + 2 * up * (1 - up) * b[i] + up * up * c[i]);
+  return cellView(t, { z: lerp(1.1, 1.2, L), p: [640, 1000], clara: { head: { turn: T(s), tilt: 9 * (1 - L) }, late: { turn: T(s - .1) } }, sink: 4 * L, low: up,
+    man: { x: X, y: Y, rot: lerp(-78, 6, up), roll: lerp(26, 2, up), yaw: lerp(16, 58, up), headYaw: lerp(56, 66, up), lean: 8 * L, blink: 0, look: [.9, lerp(-.1, -.5, up)], armLong: 1.1, hands: { L: { at: go([X - 30, Y + 470], [X + 170, Y + 520], [X + 250 + 40 * L, Y + 40 - 70 * L]), z: .7, pose: "flat", aim: [.5, -.8, 0], pole: [-.2, 1, 0] }, R: { at: go([X + 60, Y + 480], [X + 280, Y + 500], [X + 330 + 60 * L, Y + 80 - 70 * L]), z: .8, pose: "flat", aim: [.4, -.8, 0], pole: [lerp(-.5, .4, up), 1, 0] } } } });
 };
 HAS.push(31);
