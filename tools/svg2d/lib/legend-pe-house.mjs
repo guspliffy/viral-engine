@@ -45,7 +45,7 @@ const { M, E, clamp, lerp, mix } = PE, { range, fill, line, poly, rib, box, clip
 
 // ================================================================ the light of each mood: hearth cold valley day night home eve dread
 const MN = Object.keys(PE.MOODS), byMood = (T) => { const [a, b, u] = PE.moodNow(); return lerp(T[MN.indexOf(a)], T[MN.indexOf(b)], u); };
-const AMB = [0.18, 0.42, 0.25, 0.5, 0.25, 0.54, 0.34, 0.64], KEY = [1, 0.55, 0.8, 0.7, 0.7, 0.9, 1, 0.95], COLD = [0, 1, 1, 1, 1, 1, 0, 0.1], WARM = [0.34, 0.03, 0.2, 0, 0.1, 0.12, 0.3, 0.2], BLUE = [0.28, 0.24, 0.24, 0.2, 0.2, 0.3, 0.12, 0.42], CORN = [0.6, 0.46, 0.5, 0.2, 0.5, 0.26, 0.46, 0.62];
+const AMB = [0.18, 0.42, 0.25, 0.5, 0.25, 0.54, 0.34, 0.64], KEY = [1, 0.55, 0.8, 0.7, 0.7, 0.9, 1, 0.95], COLD = [0, 1, 1, 1, 1, 1, 0, 0.1], WARM = [0.34, 0.03, 0.2, 0, 0.1, 0.12, 0.3, 0.2], BLUE = [0.28, 0.24, 0.24, 0.2, 0.2, 0.3, 0.12, 0.42], CORN = [0.6, 0.46, 0.5, 0.2, 0.5, 0.26, 0.46, 0.44];
 const B_VIEWS = new Set(["DOOR_B", "FULL", "KNOT", "EMPTY", "HANDS", "SCREAM"]);
 const G = (T, s) => (s ? `<g transform="${T}">${s}</g>` : "");
 

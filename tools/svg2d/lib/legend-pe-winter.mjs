@@ -11,12 +11,12 @@
 //   BIRCH   st: path 0..1 (the girl's own footprints, from us to her) · track 0..1 (the old woman's: two feet, one round hole, a little ash; default 1).      at.girl(u) -> { x, y, k } on the path
 //   Mood for BURY + GIVE: PE.mood("day", "night", 0.3) is the blue dusk of 25-26.
 //   BURY    st: dug 0..1 (the hole in the frozen ground) · chips = seconds since the last blow (chips fly for 0.5 s; null = none).      at.hole [x, y].      Figures between back and front.
-//   GIVE    no st.      a clearing, close, evening blue at the trunks, one warm lantern light from the right: st.lantern 0..1
+//   GIVE    no st.      a clearing, close, evening blue at the trunks, a horn lantern hangs in the birch at the upper LEFT, the one warm light: st.lantern 0..1 (people: light: -1; bundle rim: -1, rimCol M.rimW). at.lantern
 //   ROCK    st: fire 0..1 (small embers inside).      Order: back · girl, broom · birds · mid (the snow heaps the birds come out of, IN FRONT of the birds: st.heaps [0..1 x 7] 1 = the bird is hidden, 0 = gone; at.heaps [x, y, k], the plan's birds) · front.
 //   MOON    branch for the bird: at.branch [x, y] under its feet.      girl and bird between back and front
-//   SWEEP   st: wall 0..1 (1 stands, 0 has flown) · fan: null or u 0..1 (the stroke).      Order: back · girl + broom · mid (the snow wall) · birds · front (the fan, flying snow over the birds)
-//   STILL   st: settle 0..1 (0 = the air is full of dust, 1 = the last flakes sink).      Order: back · girl · mid · birds · front
-//   TWIGS   soft night / day background only
+//   SWEEP   st: wall 0..1 (1 stands, 0 has flown) · fan: null or u 0..1 (the stroke).      Order: back · girl.back (cut at the wall's foot) · mid (the snow wall) · BROOM · girl.hands (the broom comes over the wall, its black twigs stand against the white snow) · birds · front (the fan, flying snow over the birds)
+//   STILL   st: settle 0..1 (0 = the air is full of dust, 1 = the last flakes sink).      Order: back · mid (what is left of the wall) · the birds with y < 1500 · girl, broom, hands (she has stepped out before it) · the nearer birds · front
+//   TWIGS   the big black twigs of the broom, the red cord at the lower edge, one feather, falling grey dust: st.eyes [[x, y], [x, y]] (g.at.eyeL, eyeR: the twigs stand apart there), st.fall 0..1 (dust).      Order: back · s.under (the far twigs) · girl · front. Nothing of TL.broom is needed.
 //   fan(u, { x, y, dir, k })   the stroke alone.      faller(t, o)   = elements snow in this film's colours: { power 0.4, wind, layer, seed, skip }
 // Ground rule: nothing of these sets ever stands in front of a face; front holds only flying snow.
 import * as PE from "./legend-pe-look.mjs";
