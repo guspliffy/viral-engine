@@ -154,7 +154,7 @@ export function head(o) {
   let k = fill(DARK.map((d) => S.shape(d)).join(""), cS) + fill(S.shape([[60, 250], [62, 380], [70, 440], [76, 500], [84, 560], [110, 560], [130, 400], [120, 250]].map((q) => Object.assign([...q], { az: 1 }))), cS);
   k += fill(BLACK.map((d) => S.shape(d)).join(""), LN);
   LIGHT.forEach(([P, nx, ny]) => { k += fill(S.shape(P), lamp(cL0, nx, ny, .32)); });
-  k += fill((lod > 0 ? LINES : LINES.filter(([, w]) => w >= 5)).map(([P, w]) => S.stroke(P, w)).join("") + SIDE.map(([P, w]) => S.stroke(P.map((q) => Object.assign([...q], { az: 1 })), w)).join(""), LN);
+  k += fill(LINES.filter(([, w]) => w >= [5, 4, 3.2, 0][lod]).map(([P, w]) => S.stroke(P, w)).join("") + SIDE.map(([P, w]) => S.stroke(P.map((q) => Object.assign([...q], { az: 1 })), w)).join(""), LN);
   if (lod > 1) k += fill([[[270, 420], [300, 407], [336, 404]], [[492, 432], [462, 416], [430, 411]], [[214, 588], [244, 606], [284, 611]], [[542, 596], [512, 614], [474, 622]], [[371, 500], [373, 530], [368, 562]], [[340, 384], [378, 389], [410, 385]]].map((P) => S.stroke(P, 3.4)).join(""), lamp(mix(cL0, M.barkR, .4)), .9);
   if (lod > 2) k += fill(HATCH.map(([x, y, dx, dy]) => S.stroke([[x, y], [x + dx * .5 + 1.5, y + dy * .5], [x + dx, y + dy]], 2.7)).join(""), LN);
   // its own fire along the edge of the bone
