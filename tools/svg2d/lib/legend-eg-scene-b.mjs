@@ -118,7 +118,7 @@ function s16(t, x) {
   const F = [0, 1, 2, 3].map((i) => kid(i).at(lt)); for (const f0 of F) f0.people[0]._s ??= null;
   // the third boy looks down at the smallest; she comes half a step closer and takes his sleeve
   { const st = F[3].people[0], o = F[2].people[0], cl = soft(2.35, 2.95, lt), tk = soft(2.7, 3.3, lt); st.pos = add(st.pos, [0.09 * cl, 0.03 * Math.sin(Math.PI * cl), 0]); st._s = null; const h0 = st.hands.R, sl = [o.pos[0] - 0.08, KIDN(2).prop.hip * 0.9, 0.24], mx = (a, b) => a.map((v, q) => lerp(v, b[q], tk));
-    const w0 = add(h0.target ?? h0.p ?? solved(st).J.wristR, [0.09 * cl, 0, 0]); arm(st, "R", { p: mx(w0, sl), aim: unit(mx(h0.aim ?? [0, -1, 0.1], [0.85, -0.2, -0.05])), palm: unit(mx(h0.palm ?? [0.9, 0, 0.2], [0.1, -0.35, -1])), pose: tk > 0.7 ? "grip" : "relax", pole: [0.5, -1, 0.2] }); }
+    const w0 = add(h0.target ?? h0.p ?? solved(st).J.wristR, [0.09 * cl, 0, 0]); arm(st, "R", { p: mx(w0, sl), aim: unit(mx(h0.aim ?? [0, -1, 0.1], [0.62, -0.7, -0.05])), palm: unit(mx(h0.palm ?? [0.9, 0, 0.2], [0.1, -0.35, -1])), pose: tk > 0.7 ? "grip" : "relax", pole: [0.5, -1, 0.2] }); }
   const w = soft(go, go + 1.0, lt), walk = make("16w", () => cam), c0 = w > 0 ? camera({ x: lerp(540, 540 + 30, w), y: lerp(1792, 1640, w), k: lerp(174, 132, w), yaw: 0, tilt: 0.13 }) : walk;
   const cold = [0.72, 0.8, 0.94], lit = clamp(open / 0.3), old = tint(people(F[0], c0).svg, mix3(cold, [1, 0.94, 0.84], lit), RIMS), rest = tint(people({ people: [F[1].people[0], F[2].people[0], F[3].people[0]], solids: [] }, cam).svg, mix3(cold, [0.84, 0.82, 0.84], lit), RIMS);
   // two men go to and fro behind the door: the shadows of their feet pass through the strip of light and over the boards
