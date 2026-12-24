@@ -24,7 +24,7 @@
 //   pushLid   (27)      { a: ola, lid: [X, Y, Z] = the middle of the edge he pushes, way: hh it slides, u~ 0..1 }   at: edge (it moves), handL, handR
 //   spoonGrave (27)     { a: liv, spot: [X, Y, Z], lay: 0.9, spoon: art }   goes down, lays the spoon, looks at it.  at: spoon, tip
 //   count     (28)      { a: liv, beats: [t, ..], target: (i) => [X, Y, Z], up: t }   walks sideways past the crosses, one point per beat; at `up` she looks up and stops.  at: tip
-//   standLid  (29, 30)  { a: ola, u~: 0 it leans at the wall / lies .. 1 upright beside him, side: "R", w: hh, h: 5.6, smile~: 1 proud .. 0 the smile is dead, lid: art }   at: lidFoot, lidTop, lidTilt (deg), hand
+//   standLid  (29, 30)  { a: ola, u~: 0 it leans at the wall / lies .. 1 upright beside him, side: "R", w: hh, h: 5.6, gap: hh between shoulder and lid (0.8 = the arm hangs out to it), grip: hh height of the hand (3.35), smile~: 1 proud .. 0 the smile is dead, lid: art }   at: lidFoot, lidTop, lidTilt (deg), hand
 //   pointUp   (30)      { a: liv, target: [X, Y, Z], go: 0.15, jump: true }   points, laughs, hops.  at: tip
 //   headTurn  (31)      { a: ola, u~: 0..1, side: "L" | "R" }   the eyes go first, then the head, then the shoulder.  at: shoulder
 //   warn      (4)       { a: grandma, up: 0.35 (the finger rises), beats: [t, ..] }   sits or stands at the table.  at: tip
@@ -257,12 +257,12 @@ function count(o) {
   }, { dur: up + 0.9 });
 }
 function standLid(o) {
-  const { a } = o, P = a.prop, S = o.side ?? "R", sd = sdOf(S), Q = OTHER[S], w = o.w ?? 1.55, h = o.h ?? 5.6, gx = P.sw + 0.34, H0 = 3.35, wide = P.hw * 1.35;
+  const { a } = o, P = a.prop, S = o.side ?? "R", sd = sdOf(S), Q = OTHER[S], w = o.w ?? 1.55, h = o.h ?? 5.6, gx = P.sw + (o.gap ?? 0.34), H0 = o.grip ?? 3.35, wide = P.hw * 1.35;
   return move("standLid", 0, (t) => {
     const { yaw, X, C } = place(o), u = clamp(val(o.u, t, t / 1.2)), e = soft(0, 1, u), ov = hump((u - 0.72) / 0.28) * (u > 0.72 ? 1 : 0), sm = clamp(val(o.smile, t, 1)), tilt = 27 * (1 - e) - 2.2 * ov, a0 = tilt * D2R, light = hump((u - 0.05) / 0.5) * (u < 0.55 ? 1 : 0), pr = soft(0.8, 1, u), br = Math.sin(t * 2.1);
     const foot = C([sd * gx, 0, 0.05]), along = X([sd * Math.sin(a0), Math.cos(a0), 0]), out = X([sd * Math.cos(a0), -Math.sin(a0), 0]), pt = (x, y) => add(add(foot, mul(out, x)), mul(along, y));
     const st = standing(a, { t, yaw, pos: C([0, 0, 0]), stance: wide, face: faceOf(o, "face", t, 2, { expr: sm < 1 ? { from: { name: "smileDies", lx: 0 }, to: "proud", u: sm } : { from: "decided", to: "proud", u: pr }, look: [sm < 1 ? sd * 0.75 * soft(0.25, 0.85, 1 - sm) : sd * 0.7 * (1 - pr), 0.1 * (1 - pr)] }), pose: { root: [sd * 0.16 * (1 - e) - sd * 0.02 * ov, P.hip - 0.02 - 0.12 * (1 - e) + 0.02 * pr, 0], pitch: 3 * (1 - e) - 2 * pr, bend: 5 * (1 - e) - 4 * pr + 4 * light * 0, side: sd * (9 * (1 - e)), twist: -sd * 10 * (1 - e) * 0, head: { yaw: sd * 20 * (1 - e) + sd * 4 * (1 - sm), nod: 4 * (1 - e) - 5 * pr * sm + 3 * (1 - sm), tilt: sd * 4 * (1 - e) }, breath: br, breathAmp: 0.02 + 0.012 * pr } });
-    const p1 = pt(0.02, H0), r = { p: add(p1, X([-sd * 0.03, 0, 0.06])), aim: unit(add(mul(out, 0.75), X([0, 0.18, -0.35]))), palm: unit(add(mul(out, 0.4), X([0, 0, -1]))), pose: "hold", pole: [0.75, -1, -0.15] }; const G1 = hold(st, S, r), h0 = hanging(st, Q, { out: 0.03 + 0.42 * light + 0.12 * (1 - e), fwd: 0.06 + 0.25 * light, bend: 1.4 * light }), low = { p: add(pt(0.02, 2.55), X([-sd * 0.05, 0, 0.1])), aim: unit(add(mul(out, 0.9), X([0, -0.15, 0.1]))), palm: unit(add(mul(out, 0.2), X([0, 0, -1]))), pose: "hold", pole: [0.5, -1, 0.35] };
+    const p1 = pt(o.gap ? 0.16 : 0.02, H0), r = { p: add(p1, X([-sd * 0.03, 0, 0.06])), aim: unit(add(mul(out, 0.75), X([0, 0.18, -0.35]))), palm: unit(add(mul(out, 0.4), X([0, 0, -1]))), pose: "hold", pole: o.gap ? [0.35, -1, -0.5] : [0.75, -1, -0.15] }; if (o.gap) r.aim = unit(add(mul(out, 0.8), X([0, -0.45, 0.1]))); const G1 = hold(st, S, r), h0 = hanging(st, Q, { out: 0.03 + 0.42 * light + 0.12 * (1 - e), fwd: 0.06 + 0.25 * light, bend: 1.4 * light }), low = { p: add(pt(0.02, 2.55), X([-sd * 0.05, 0, 0.1])), aim: unit(add(mul(out, 0.9), X([0, -0.15, 0.1]))), palm: unit(add(mul(out, 0.2), X([0, 0, -1]))), pose: "hold", pole: [0.5, -1, 0.35] };
     const off = soft(0.5, 0.95, u); if (o.two && off < 1) go(st, Q, low, h0, off, { via: X([-sd * 0.2, 0, 0.3]) });
     const mid = pt(w / 2, 0), top = pt(w / 2, h); return { people: [st], solids: o.lid === false ? [] : [lidStand(o, { pt, w, h, mid, top, tilt: tilt * sd, a0 })], at: { lidFoot: mid, lidTop: top, lidTilt: tilt * sd, hand: G1.p, headA: J(st).head, headTop: Hp(st, [0, 0.62, 0]) } };
   }, { dur: 1.6 });
