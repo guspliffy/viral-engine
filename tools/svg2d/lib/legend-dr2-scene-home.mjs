@@ -9,7 +9,7 @@ import * as P from "./folklore/base/people/draug.mjs";
 import { DR_MOVES as N } from "./folklore/base/moves-draug.mjs";
 import { MOVES } from "./folklore/base/moves.mjs";
 import { standing } from "./folklore/base/stand.mjs";
-import { reach, within, surf } from "./folklore/base/figure.mjs";
+import { reach, within, surf, resetIds } from "./folklore/base/figure.mjs";
 import { mv, Ry } from "./kit/skeleton.mjs";
 import { swinging } from "./folklore/base/swing.mjs";
 const { M, E, clamp, lerp, hash, mix, INK } = DR, { poly, fill, line, clip, ink } = DX;
@@ -123,4 +123,4 @@ export function stateOf(shot, t, x) {
   return { s, t: s };
 }
 const DRAW = { 4: table4, 5: window5, 8: door8, 24: straw24, 25: night25, 26: morn26 };
-export function draw(shot, t, x) { return DRAW[shot](stateOf(shot, t, x)); }
+export function draw(shot, t, x) { resetIds(); return DRAW[shot](stateOf(shot, t, x)); }
