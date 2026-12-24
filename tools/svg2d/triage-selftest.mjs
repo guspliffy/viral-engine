@@ -57,6 +57,14 @@ const P = pick(limb, [R("S04", "NECK_POP"), R("S04", "HEAD_TILT", "silbon#0"), R
 ok("slicecheck keeps only its shots", P.real.length === 1 && P.untriaged.length === 1 && P.untriaged[0].id === "S04");
 ok("slicecheck leaves intended head lines out", P.head.length === 1 && P.head[0].kind === "NECK_POP" && P.intended === 2);
 ok("slicecheck reads a slice's shots", shotsOfSlice("{ shot: 3, a }, { shot: 4 }, { shot: 3 }").join() === "3,4");
+// withShots: the checkers get a board with only these shots, the same draw, and nothing is left behind
+const { withShots } = await import("./slicecheck.mjs"), { mkdtempSync, writeFileSync: wf, readdirSync, rmSync: rm } = await import("node:fs"), { tmpdir } = await import("node:os"), { join: jn } = await import("node:path"), { pathToFileURL: url } = await import("node:url");
+const sd = mkdtempSync(jn(tmpdir(), "slice-")), sb = jn(sd, "board.mjs");
+wf(sb, `export const TIMELINE = [{ id: "S01", at: 0, end: 1 }, { id: "S02A", at: 1, end: 2 }, { id: "S02B", at: 2, end: 3 }, { id: "S12", at: 3, end: 4 }];\nexport const draw = (t) => "t" + t;\n`);
+const part = await withShots(sb, [2], async (f) => { const m = await import(url(f).href); return { ids: m.TIMELINE.map((x) => x.id).join(), d: m.draw(1.5) }; });
+ok("slicecheck draws only its shots, framings too", part.ids === "S02A,S02B" && part.d === "t1.5");
+ok("slicecheck leaves no file behind", readdirSync(sd).join() === "board.mjs");
+rm(sd, { recursive: true, force: true });
 
 console.log(bad ? `${bad} FAIL` : "all ok");
 process.exit(bad ? 1 : 0);

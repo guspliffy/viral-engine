@@ -100,7 +100,8 @@ export async function gate(board, { libs = [], warns = null } = {}) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const a = process.argv.slice(2), o = { lib: [], warns: null, look: null }, pos = [];
-  for (let i = 0; i < a.length; i++) { if (a[i] === "--lib") o.lib.push(a[++i]); else if (a[i] === "--warns") o.warns = a[++i]; else if (a[i] === "--look") o.look = a[++i]; else pos.push(a[i]); }
+  for (let i = 0; i < a.length; i++) { if (a[i] === "--lib") o.lib.push(a[++i]); else if (a[i] === "--warns") o.warns = a[++i]; else if (a[i] === "--look") o.look = a[++i];
+    else if (a[i].startsWith("--")) { console.error(`limbgate: unknown option ${a[i]} (this gate always checks the whole film; for a few shots: node tools/svg2d/slicecheck.mjs <board.mjs> --shots 3,4)`); process.exit(2); } else pos.push(a[i]); }
   if (!pos[0]) { console.log("usage: limbgate.mjs <board.mjs> [--lib <lib.mjs> ...] [--warns <file>] [--look <out prefix>]"); process.exit(2); }
   const r = await gate(pos[0], { libs: o.lib, warns: o.warns });
   console.log(r.text);
