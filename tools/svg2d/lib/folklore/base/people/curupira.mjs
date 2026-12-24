@@ -1,12 +1,12 @@
 // Movement base: THE HUNTER (~35, thin, faded blue shirt with the sleeves rolled to the elbow, light trousers rolled to the calf, sandals) and NINA (6, yellow dress with small white flowers, always barefoot) of The footprints (Curupira). 24 Dec 2026.
-//   makeHunter({ id, size, belt: 0..1 (cartridges), strap: true (the gun's strap over the chest), basket: true (its two straps) })      makeNina({ id, size })
+//   makeHunter({ id, size, belt: 0..1 (cartridges), strap: true (the gun's strap over the chest), basket: true (its two straps), bare: true (no sandals) })      makeNina({ id, size })
 //   Colours come from CU.M at the moment of the call: CU.mood(..) first, then make a new person in every frame (cheap; legend-cu-people.mjs does it).
 //   size = world size (1 = one head is one hh of the camera).      st.face goes to the head as it is (cu-heads.mjs); st.headArt(a) draws another head instead; st.noLegs = the legs are left out
 //   Nina's braids hang from st.swing.braid (world points; legend-cu-people.mjs lays them), her skirt follows st.swing.skirt
 import * as CU from "../../../legend-cu-look.mjs";
 import { hunterHead, ninaHead, CU_EXPR, B0, brush, plait } from "../../cast/cu-heads.mjs";
 import { person, ringsFor, grow, skirtOf, shirtCollar, vNeck, roundCollar, onArm, sleeveArt, mixc, lerp, INK, f1 } from "../wardrobe.mjs";
-import { shade, shadeLow, hline, scatter, strap, trousers, colour, feelings, straps } from "../garments.mjs";
+import { shade, shadeLow, hline, scatter, strap, trousers, colour, feelings } from "../garments.mjs";
 import { solved, skinOfRings, chainHulls, blob } from "../figure.mjs";
 import { ringPts } from "./kate.mjs";
 import { KATE_PROP } from "./kate.mjs";
@@ -37,6 +37,9 @@ function beltArt(q, prop, z) {
   return `<path d="${band}" fill="${M.belt}" stroke="${M.belt}" stroke-width="1.5"/>` + st(edge, INK, w * 0.8) + st(a, INK, W + w * 1.1) + st(a, M.brass, W) + st(c, mixc(M.brass, M.strawL, 0.55), W * 0.85) + st(b, INK, 0.17 * k * z * sf, "butt") + st(b, M.ironL, 0.1 * k * z * sf, "butt");
 }
 
+// his sandals: two dark leather bands over the foot, round and flat, and one behind the heel; always darker than his skin, so both feet wear the same ones under every lamp
+const sandal = (c, z) => ({ sole, cam, k }) => { const Q = (P) => { const [a, b, d, e] = P; return `M${a.join(" ")}C${b.join(" ")} ${d.join(" ")} ${e.join(" ")}`; }, at = (u, v, up) => { const p = sole(u, v); return cam.px([p[0], p[1] + up * z, p[2]]).slice(0, 2).map(f1); };
+  const D = [[0.36, 0.08], [0.7, 0.06]].map(([u, h]) => Q([at(u, -1.3, -0.12), at(u + 0.03, -0.75, h), at(u + 0.03, 0.75, h), at(u, 1.3, -0.12)])).join(""), S = (col, w) => `<path d="${D}" stroke="${col}" stroke-width="${f1(w * k * z)}" fill="none"/>`; return S(INK, 0.115) + S(c, 0.082); };
 export function makeHunter(o = {}) {
   const M = CU.M, z = o.size ?? 1, SK = { f: M.skin, s: M.skinS, l: M.skinL }, prop = grow(HUNTER_PROP, z), sh = colour(M.shirt, M.shirtS, M.shirtL), tr = colour(M.trous, M.trousS), dk = mixc(M.shirtS, INK, 0.4), arm = { f: SK.f, d: SK.s, l: SK.l };
   const strapOn = (q, X, n, lo) => strap(q, X, -40, 74, n * 0.98, lo, M.strap, 5.5) + strap(q, X, 180 + 34, 180 - 74, n * 0.98, lo, M.strap, 5.5);   // over his right shoulder, down to the left hip
@@ -51,7 +54,7 @@ export function makeHunter(o = {}) {
     leg: trousers(prop, { up: 0.1 * z, w: 0.38 * z, d: 0.28 * z, r: sc([0.225, 0.185, 0.17], z), hem: 0.6 }), legC: tr,
     legMarks: ({ G, k, w }) => { const c = mixc(M.trousS, INK, 0.15), n = G.n; return [[24, 0.5, -14, 0.56], [-30, 0.6, 10, 0.64], [150, 0.5, 170, 0.6], [-16, 0.2, -30, 0.4]].map(([a, i, b, j]) => vline(G, (u) => lerp(a, b, u), n * i, n * j, c, w * 0.8, 1, 1)).join("") + vline(G, (u) => -40 + 8 * u, n * 0.62, n * 0.9, M.trousL, 0.03 * k * z, 1, 1); },
     legOver: ({ cam, G, w, st, a }) => { void st; void a; const n = G.n, R = [0, 0.5, 1].map((u, j) => { const r = G.at(n - 3.4 * (1 - u)), q = j !== 1 ? 1.12 : 1.22; return { c: r.c, a: r.a.map((v) => v * q), b: r.b.map((v) => v * q) }; }), H = R.map((r) => ringPts(r, cam)); return blob(chainHulls(H), { f: M.trousL, d: M.trousS }, cam, "", { w: w * 0.9, sh: 0.04 }); },
-    foot: { w: 0.148 * z, h: 0.2 * z, ankle: 0.102 * z, shaft: 0.108 * z, up: 0.52, toes: true, sole: M.sandS, marks: straps(M.sand), col: () => ({ f: SK.f, d: SK.s }) },
+    foot: { w: 0.148 * z, h: 0.2 * z, ankle: 0.102 * z, shaft: 0.108 * z, up: 0.52, toes: true, ...(o.bare ? {} : { sole: M.sandS, marks: sandal(mixc(M.sandS, M.sand, 0.35), z) }), col: () => ({ f: SK.f, d: SK.s }) },
     head: headOf("hunter"),
   }));
 }

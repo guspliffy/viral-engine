@@ -60,11 +60,11 @@ const halo = (p, r, a = 0.5) => (p ? F.puff(p[0], p[1], r, r, E.lamp, a, "screen
 
 // ================================================================ ROOTS: 1, 11, 12A
 // its walk to the place behind him: from the left past his knee to under its feet. Heels lead, so every toe points LEFT, away from him.
-const ROW = [[-3.2, -0.12], [-1.2, -0.2], [0.2, -0.14], [0.95, 0.3], [1.35, 0.86]];
+const ROW = [[-3.2, -0.2], [-1.2, -0.24], [0.2, -0.2], [0.95, 0.12], [1.35, 0.76]];
 const breathe = (t) => 0.5 + 0.5 * Math.sin(t * 2.2);
 function roots(s) {
   const t = s.t, cam = CP.cam(CP.CAMS.ROOTS), m = man({ ...hd("ROOTS", "hunter"), pose: "kneel", gun: "back", belt: true, t, lantern: { lit: 1, ...(s.lantern ?? {}) }, light: { from: [200, 1200], col: LAMP, a: 0.62 }, rim: s.fire > 0.05 ? mix(M.skin, E.flameO, clamp(s.fire * 1.1)) : null, ...s.man });
-  const g = s.it ? it("stoop", { t, ...s.it }) : null, dx = s.itX ?? 0, T = trail("it", ROW, { cam, t, step: 0.62, off: 0.12, from: 1.2, ...(s.prints ?? {}) });
+  const g = s.it ? it("stoop", { t, ...s.it }) : null, dx = s.itX ?? 0, T = trail("it", ROW, { cam, t, step: 0.78, off: 0.17, from: 1.2, wide: 1.45, len: 0.88, ...(s.prints ?? {}) });
   const face = g ? [g.at.face[0] + dx, g.at.face[1]] : [900, 700];
   const R = F.forest("ROOTS", { t, wind: s.wind, lamp: { at: m.at.flame, r: s.lampR ?? 760, a: s.lamp ?? 1 }, lampY: 1560, ...(s.fire > 0.01 ? { fire: { at: s.fireAt ?? [face[0] + 40, face[1] - 40], a: s.fire }, fireY: 1500 } : {}) });
   const body = R.back + R.ground + (g ? `<g transform="translate(${r1(dx)} 0)" opacity="${s.itA ?? 1}">${g.light}</g>` : "") + T.svg + shade(m.at.chest[0] + 70, m.at.ground - 6, 300, 40, 0.45)
@@ -85,7 +85,7 @@ function s1(t, x) {
 // ================================================================ PRINTLOW: 2
 const K2 = (x) => { const q = w8(x), on = q.w("L02", 5), b = q.w("L02", 6); return { heel: 0.5, sole: on + 0.12, lift: b, gone: Math.min(q.ve("L02") + 0.02, x.d - 0.42) }; };
 function printLow(s) {
-  const t = s.t, f = footDown({ t, u: s.u }), R = F.forest("PRINTLOW", { t, fire: { at: [820, 260], r: 900, a: s.fire }, lamp: { at: [60, 900], r: 1000, a: 1 }, lampY: 1330 });
+  const t = s.t, f = footDown({ t, u: s.u, wide: 1.6 }), R = F.forest("PRINTLOW", { t, fire: { at: [820, 260], r: 900, a: s.fire }, lamp: { at: [60, 900], r: 1000, a: 1 }, lampY: 1330 });
   const m = man({ x: -640, y: 300, k: 400, pose: "kneel", t, belt: true, lantern: { lit: 1 }, light: { from: [-900, 900], col: LAMP, a: 0.4 }, rim: mix(M.skin, E.flameO, 0.8 * s.fire), idle: 0.35 });
   return push(s.z, [560, 1180], R.back + R.ground + f.light + f.svg + f.smoke + shade(-50, 1506, 230, 34, 0.5) + m.svg + (s.over?.(f) ?? "") + R.front + R.light, s.dx, s.dy);
 }
@@ -189,13 +189,13 @@ const itIn = (e) => ({ itX: lerp(560, 235, ease(e)), it: { bend: 0.35 + 0.4 * ea
 function s11(t, x) {
   const s = x.s, k = K11(x), glow = tk(s, [[k.lead, 0], [k.him, 0.55], [k.safe + 0.2, 1]]), e = lin(s, k.hand, x.d), n = seg(s, 0, 0.45);
   const over = (g, m) => (glow > 0.2 ? sparks({ from: [860, 1540], to: [1040, 900], t, n: Math.round(4 + 6 * glow), spread: 220, r: 5, seed: 5 }) : "");
-  return roots({ t, fire: glow * 0.95 + 0.001, fireAt: [lerp(1190, 900, e), lerp(980, 720, e)], ...(e > 0 ? itIn(e) : {}), z: 1.03 + 0.05 * ease(x.u), at: [620, 880], dy: 36, prints: { seed: 9 }, over,
+  return roots({ t, fire: glow * 0.95 + 0.001, fireAt: [lerp(1190, 900, e), lerp(980, 720, e)], ...(e > 0 ? itIn(e) : {}), z: 1.03 + 0.05 * ease(x.u), at: [620, 880], dy: 36, prints: { seed: 9, upto: 4.5 }, over,
     man: { bow: lerp(11, 0, n) + 3.2 * seg(s, k.safe - 0.5, k.safe + 0.1), lean: lerp(5, 0, n), pitch: tk(s, [[0, -4], [0.35, 12], [k.lead, 12], [k.him, 4], [k.safe, 12]]), lantern: { lit: 1, tilt: 20 * Math.exp(-s * 1.6) * Math.sin(s * 6 + 1.2) }, headYaw: tk(s, [[0, -30], [0.35, -48], [k.lead, -48], [k.lead + 0.4, -72], [k.him, -72], [k.safe, -48]]),
       look: tk(s, [[0, [-0.4, 0.4]], [k.ones, [-0.35, 0.85]], [k.lead + 0.1, [-0.35, 0.85]], [k.lead + 0.5, [-0.95, 0.35]], [k.safe - 0.2, [-0.5, 0.6]], [x.d - 0.3, [-0.5, 0.6]], [x.d - 0.18, [0.9, 0.2]]]), expr: ex(s, [[0, "listen"], [k.him + 0.35, "relief", 0.35], [x.d - 0.3, "dread", 0.12]]), hands: {} } });
 }
 function s12a(t, x) {
   const f = t - x.f0, L = x.f1 - x.f0, u = seg(f, 0.02, 0.26);
-  return roots({ t, fire: 0.95, fireAt: [900, 720], ...itIn(1), z: 1.08 + 0.04 * ease(f / L), at: [620, 880], dy: 36, prints: { seed: 9 },
+  return roots({ t, fire: 0.95, fireAt: [900, 720], ...itIn(1), z: 1.08 + 0.04 * ease(f / L), at: [620, 880], dy: 36, prints: { seed: 9, upto: 4.5 },
     man: { yaw: lerp(-48, -34, u), headYaw: lerp(-48, 42, u), pitch: lerp(12, -14, u), roll: 6 * Math.sin(Math.PI * u), bow: 3 - 8 * u, look: [0.9, lerp(0.2, -0.7, u)], blink: Math.sin(Math.PI * clamp(f / 0.16)) * 0.9, expr: ex(f, [[-1, "dread"], [0.1, "terror", 0.14]]), lantern: { lit: 1, tilt: -16 * u * Math.exp(-f * 2) } } });
 }
 // ================================================================ 12B BIG, 12C FACE

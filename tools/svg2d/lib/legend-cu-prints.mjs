@@ -5,7 +5,7 @@
 //      path = [[X, Y] ...] metres in WALKING order. "it": HEELS LEAD, so the toes point back along the path; "nina" / "sandal": toes point ahead. Nobody can get it wrong.
 //      step = metres between two steps (default it 0.8, nina 0.8 beside it, sandal 0.6); from / upto = metres walked: only steps between them exist (upto grows = a trail being walked, the newest print grows in over 0.12 m)
 //      glow = 0..1 or (dist, i) => 0..1 (1 fresh fire edge, .4 going out, 0 only the dark shape); wash = 0..1 or (dist, i) => .. (rain: the print fills up and is gone at 1); off = metres sideways of each foot (default .13 it, .08 nina)
-//   print(kind, { pos: [X, Y], toes: deg (0 = +X, 90 = +Y: where the TOES point), foot: "L" | "R", cam, glow, wash, t, seed, len, level (0..1 pressed in), water: 0..1, deep: true (big close-ups: more marks inside) }) -> { svg, smoke, at: { heel, toe, mid, ball } screen px }
+//   print(kind, { pos: [X, Y], toes: deg (0 = +X, 90 = +Y: where the TOES point), foot: "L" | "R", cam, glow, wash, t, seed, len, level (0..1 pressed in), water: 0..1, wide: 1 (sideways factor for low cameras: 1.5 = half as wide again, toes stay five; trail() takes it too), deep: true (big close-ups: more marks inside) }) -> { svg, smoke, at: { heel, toe, mid, ball } screen px }
 //      For flat pictures without a camera give map: ([u, w]) => [x, y] instead of cam + pos (u 0 heel .. 1 toe tip, w sideways, both in lengths of the foot), or flat: { x, y (middle, screen), len (px), toes (deg ON THE SCREEN: 0 right, 90 UP), squash (1 from above, .35 low camera) }.
 //   smokeOf(x, y, h, t, seed, a) one thin thread of smoke.
 //   SIZES (m): it 0.78, nina 0.28, sandal 0.36. Long, narrow, five long toes, burning edge = it. Round, short, five dots, never glows = Nina. Never mix them up.
@@ -31,26 +31,26 @@ export function print(kind, o) {
   let map = o.map;
   if (!map && o.flat) { const f = o.flat, a = f.toes * RAD, q = f.squash ?? 1; map = ([u, w]) => { const p = (u - .5) * f.len, r = w * f.len; return [f.x + Math.cos(a) * p - Math.sin(a) * r, f.y - (Math.sin(a) * p + Math.cos(a) * r) * q]; }; }
   if (!map) { const a = o.toes * RAD, c = Math.cos(a), s = Math.sin(a); map = ([u, w]) => { const p = (u - .5) * len, r = w * len, q = o.cam.project([o.pos[0] + c * p - s * r, o.pos[1] + s * p + c * r, 0]); return [q.x, q.y]; }; }
-  const m = ([u, w]) => map([u, w * side]), at = { heel: m([.08, 0]), toe: m([.95, .06]), mid: m([.5, 0]), ball: m([.7, 0]) };
+  const wd = side * (o.wide ?? 1), m = ([u, w]) => map([u, w * wd]), at = { heel: m([.08, 0]), toe: m([.95, .06]), mid: m([.5, 0]), ball: m([.7, 0]) };
   const a = m([0, 0]), b = m([1, 0]), c1 = m([.6, .13]), c2 = m([.6, -.13]), px = Math.max(Math.hypot(b[0] - a[0], b[1] - a[1]), 3.2 * Math.hypot(c1[0] - c2[0], c1[1] - c2[1]));
   if (wash >= 0.995 || lv <= 0.01 || px < 5) return { svg: "", smoke: "", at, px };
   const grow = (P, k, cu, cw) => P.map(([u, w]) => [cu + (u - cu) * k, cw + (w - cw) * k]);
   const wo = (P, amt) => P.map(([u, w], i) => [u + (hash(seed * 7 + i, 3) - .5) * amt, w + (hash(seed * 5 + i, 9) - .5) * amt]);
   const oval = ([u, w, ru, rw], k = 1) => Array.from({ length: 8 }, (_, i) => { const q = i / 8 * 2 * Math.PI; return [u + Math.cos(q) * ru * k, w + Math.sin(q) * rw * k]; });
   const shapes = (k = 1, amt = .012) => [closed(grow(wo(SOLE[kind], amt), k, .42, 0).map(m)), ...TOE[kind].map((q, i) => closed(wo(oval(q, 1 + (k - 1) * 3.2), amt * .6).map(m)))].join("");
-  const op = lv * (1 - sm(wash)), S = shapes(1), W = (v, lo = 0) => n(Math.max(lo, v * px));
+  const op = lv * (1 - sm(wash)), S = shapes(1), wk = o.wide > 1.2 ? 0.58 : 1, W = (v, lo = 0) => n(Math.max(lo, v * px)), Wg = (v, lo) => W(v * wk, lo);   // wide = seen from low: thin edges, or the five toes run together
   const deepC = CU.mix(M.mudD, E.hole, kind === "it" ? .62 : .42), rim = CU.mix(M.mudL, M.mudW, .35), id = CU.uid("p");
   const U = (a) => `<use href="#${id}s" ${a}/>`;
   let g = `<g opacity="${n(op)}">`;
   g += `<path d="${shapes(px > 90 ? 1.09 : 1.07)}" fill="${rim}" opacity=".75"/><path id="${id}s" d="${S}" stroke-linejoin="round"/>` + U(`fill="${M.mudD}" stroke="${M.mudD}" stroke-width="${W(.045)}"`);                                     // pushed-up mud round it
-  if (glow > .02) g += `<use href="#${id}s" fill="none" stroke="${E.ember}" stroke-width="${W(.12)}" opacity="${n(.2 * glow)}"/><use href="#${id}s" fill="none" stroke="${E.ember}" stroke-width="${W(.062)}" opacity="${n(.38 * glow)}"/>`;
+  if (glow > .02) g += `<use href="#${id}s" fill="none" stroke="${E.ember}" stroke-width="${Wg(.12)}" opacity="${n(.2 * glow)}"/><use href="#${id}s" fill="none" stroke="${E.ember}" stroke-width="${Wg(.062)}" opacity="${n(.38 * glow)}"/>`;
   g += `<clipPath id="${id}"><use href="#${id}s"/></clipPath><use href="#${id}s" fill="${deepC}"/><g clip-path="url(#${id})">`;
   g += `<path d="${closed(grow(SOLE[kind], .7, .1, 0).map(([u, w]) => m([u * .34 + .02, w * .9])))}" fill="${E.hole}" opacity=".5"/>`;                       // the heel pressed deepest
   if (o.water) g += `<path d="${closed([[.05, -.1], [.3, -.05], [.7, -.1], [.76, .06], [.4, .03], [.1, .08]].map(m))}" fill="${M.mudW}" opacity="${n(.5 * o.water)}"/>`;
   const marks = o.deep ? 26 : px > 90 ? 9 : 0; for (let i = 0; i < marks; i++) { const u = .06 + .68 * hash(seed * 3.1 + i * 17.3, 21), w = (hash(seed * 5.7 + i * 29.9, 61) - .5) * .22, l = .025 + .035 * hash(seed + i * 7.7, 23), p = m([u, w]), q = m([u + l, w + .012]); g += `<path d="M${n(p[0])},${n(p[1])}L${n(q[0])},${n(q[1])}" stroke="${i % 3 ? M.mudD : M.mud}" stroke-width="${W(.011, 1.2)}" stroke-linecap="round" opacity=".8"/>`; }
   if (glow > .02 && px > 60) for (let i = 0; i < (o.deep ? 12 : 5); i++) { const p = m([.05 + .7 * hash(seed * 2.3 + i * 13.7, 31), (hash(seed * 4.1 + i * 23.1, 77) - .5) * .19]), r = px * (.006 + .008 * hash(seed + i, 33)); g += `<circle cx="${n(p[0])}" cy="${n(p[1])}" r="${n(r)}" fill="${E.emberL}" opacity="${n(glow * (.45 + .4 * Math.sin((o.t ?? 0) * 3 + i * 2.1)))}"/>`; }
   g += `</g>`;
-  if (glow > .02) { const br = .82 + .18 * Math.sin((o.t ?? 0) * 2.3 + seed * 1.7); g += `<use href="#${id}s" fill="none" stroke="${E.ember}" stroke-width="${W(.027, 1.8)}" opacity="${n(clamp(glow * 1.25) * br)}"/><use href="#${id}s" fill="none" stroke="${E.emberCore}" stroke-width="${W(.0095, .9)}" stroke-dasharray="${W(.2)} ${W(.05)} ${W(.09)} ${W(.07)}" opacity="${n(glow * br)}"/>`; }
+  if (glow > .02) { const br = .82 + .18 * Math.sin((o.t ?? 0) * 2.3 + seed * 1.7); g += `<use href="#${id}s" fill="none" stroke="${E.ember}" stroke-width="${Wg(.027, 1.8)}" opacity="${n(clamp(glow * 1.25) * br)}"/><use href="#${id}s" fill="none" stroke="${E.emberCore}" stroke-width="${Wg(.0095, .9)}" stroke-dasharray="${W(.2)} ${W(.05)} ${W(.09)} ${W(.07)}" opacity="${n(glow * br)}"/>`; }
   else g += `<use href="#${id}s" fill="none" stroke="${CU.INK}" stroke-width="${W(.02, 1.2)}" opacity=".8"/>`;
   g += `</g>`;
   const h = px * (.75 + .3 * hash(seed, 41)), sx = lerp(at.mid[0], at.ball[0], hash(seed, 42)), sy = lerp(at.mid[1], at.ball[1], .5);
