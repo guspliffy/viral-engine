@@ -2,7 +2,7 @@
 // ============================== USAGE ==============================
 //   import * as SK from "./nb-skin.mjs";    every function returns an svg string (screen px) unless said; colours from NB.M: call NB.mood() first. Deterministic in (numbers, seed, t).
 //   Sizes rx, ry, s are in hh of the owner; k = px per hh; x, y, points = screen px ([x, y] or { x, y }). light = direction TO the light, default [-0.5, -0.85].
-//   press({ x, y, k, rx = .15, ry = .2, open 0..1, talk (leave out = open alone; 0..1 = speaks: small / open / round), ang, depth 0..1 (how far it comes out), light, pal: "wax" | "wskin" | "skin" | "oskin", seed, t, folds (count), reach (fold length x), under 0..1 (coal / lantern from below), smile 0..1 (corners up) })
+//   press({ x, y, k, rx = .15, ry = .2, open 0..1, talk (leave out = open alone; 0..1 = speaks: small / open / round), ang, depth 0..1 (how far it comes out), light, pal: "wax" | "wskin" | "skin" | "oskin", seed, t, folds (count), reach (fold length x), under 0..1 (coal / lantern from below), smile 0..1 (corners up), pale 0..1 (a shallow, faint dent) })
 //   pressFace({ x, y (between the eyes), k, s = .55 (its face height, hh), ang, side -1 | 1 (where its nose points), mouth 0..1, eyes 0..1 (lids tremble), depth, light, pal, seed, t, under })
 //   pressHand({ x, y (palm), k, s = .3, ang (fingers point: 0 = up), side (thumb: -1 | 1), depth, light, pal, seed, t, under })
 //   wander(t, seed, [x0, y0, x1, y1]) -> { x, y, depth, open, ang }: a small mouth always on its way: spread it into press({ ...w, k, rx: .07, ry: .06 })
@@ -12,6 +12,7 @@
 //        -> { face: svg (front + what is left of the features + streaks), line: y of the hand's middle, hand: [x, y] where the hand's palm lies }     Draw: back, body, face, then whiteHand at .hand.
 //   takeMouth({ front, feat, at, k, u 0..1 (0 mouth there, 1 gone), pull: [dx, dy] (the way the cloth goes, default [1, .15]), seed }) -> { face, onCloth(x, y, k, t, { talk, ang, fade }) -> his mouth as wet ink on the cloth, still calling }
 //   drop(x, y, s px, o { trail, pal }) one water drop on skin      inkRun([x, y], len px, w px, o { seed, bend, bead, a }) one black wet streak      dent(x, y, k, o) a fingertip pressed into the skin
+//   haruSkin on P's head: head.withSkin(haruSkin({ at: head.at, clip: head.faceD, ... })) = under her hair strands.      pleats(b, geo, n, seed, hair) the skin as wet cloth folds (own strokes)
 //   toneOf(pal) -> { LL, L, B, D, DD, line }     tools for own strokes: leaf(p, c, q, w), wedge(p, c, q, w0) -> path d
 // Everything that runs out into the face is meant to be CLIPPED by the owner's face shape (haruSkin and wipeFace do it by themselves).
 import * as NB from "../../legend-nb-look.mjs";
@@ -75,15 +76,15 @@ export function press(o) {
     // under it the skin is dragged round the chin
     if (px > 20) pleats(b, (q) => { const a = D1(lerp(26, 72, q)), S0 = [sd * (w + tl * 0.7) * Math.cos(a), Math.sin(a) * (dn + tl * 0.9)], l = rx * R * 0.9; return [f(S0[0] + sd * l * 0.42, S0[1] + l * (0.6 + 0.4 * q)), f(S0[0] + sd * l * 0.42, S0[1] + l * 0.25), f(...S0)]; }, big ? 3 : 2, seed + 70 + sd, hair, { m: 3 });
   }
-  const mv = (dn - up) / 2, hv = (up + dn) / 2, FR = rx * R * 3.0, stopsF = [[0, 1], [0.5, 0.95], [0.78, 0.5], [1, 0]], [gd, dd] = fade(o, f, 0, -rx * 0.4, w + FR, hv + FR * 1.05, mix(T.F, T.D, 0.35), stopsF), [gl, dl] = fade(o, f, 0, -rx * 0.4, w + FR, hv + FR * 1.05, T.LL, stopsF);
-  let s = dd + dl + softly(o, f, 0, mv - rx * 0.1, w + FR * 0.5, hv + FR * 0.45, T.F, 0.5) + softly(o, f, -side * rx * 0.5, -up - rx * 0.7, rx * 1.5, rx * 0.95, T.L, 0.65) + softly(o, f, side * rx * 0.3, dn + rx * 0.35, w + rx * 1.0, rx * 0.95, T.D, 0.5) + P(b.dk, `url(#${gd})`, 0.78) + P(b.lt, `url(#${gl})`, 0.42) + P(b.hi, `url(#${gl})`, 0.75) + P(b.th, T.line, 0.42);
+  const mv = (dn - up) / 2, hv = (up + dn) / 2, FR = rx * R * 2.35, stopsF = [[0, 1], [0.45, 0.95], [0.72, 0.42], [1, 0]], [gd, dd] = fade(o, f, 0, -rx * 0.4, w + FR, hv + FR * 1.05, mix(mix(T.F, T.D, 0.35), T.HD, 0.2), stopsF), [gl, dl] = fade(o, f, 0, -rx * 0.4, w + FR, hv + FR * 1.05, T.LL, stopsF);
+  let s = dd + dl + softly(o, f, 0, mv - rx * 0.1, w + FR * 0.5, hv + FR * 0.45, T.F, 0.5) + softly(o, f, -side * rx * 0.5, -up - rx * 0.7, rx * 1.5, rx * 0.95, T.L, 0.65) + softly(o, f, side * rx * 0.3, dn + rx * 0.35, w + rx * 1.0, rx * 0.95, T.D, 0.5) + P(b.dk, `url(#${gd})`, 0.85) + P(b.lt, `url(#${gl})`, 0.38) + P(b.hi, `url(#${gl})`, 0.7) + P(b.th, T.line, 0.6);
   // the lips: a thin tight upper one, two pale cords beside the mouth, one full wet lower lip with a cut shadow under it
   const inner = ringPts(f, w, up, dn, seed + 2), id = smoothPath(inner, true, 0.5), cord = (sd, a) => leaf(f(sd * w * 0.62, -up - tu * 0.5), f(sd * (w * 1.32 + tu * 1.0), lerp(-up, dn, 0.36)), f(sd * w * 0.6, dn + tl * 0.42), tu * k * a), low = smoothPath([[-w * 0.98, dn * 0.5], [-w * 0.86, dn * 0.86 + tl * 0.5], [-w * 0.42, dn + tl * 0.98], [w * 0.05, dn + tl * 1.12], [w * 0.5, dn + tl * 0.94], [w * 0.9, dn * 0.84 + tl * 0.46], [w * 0.98, dn * 0.48], [w * 0.5, dn * 0.7], [0, dn * 0.8], [-w * 0.5, dn * 0.7]].map((q) => f(...q)), true, 0.5);
   const [gr, dr] = fade(o, f, 0, mv, w + tu * 1.9, hv + tu * 2.1, mix(T.B, T.L, 0.6), [[0, 1], [0.66, 1], [0.84, 0.6], [1, 0]]);
   s += dr + P(smoothPath(ringPts(f, w + tu * 1.9, up + tu * 1.7, dn + tl * 1.4, seed), true, 0.5), `url(#${gr})`) + P(cord(side, 0.95), mix(T.F, T.D, 0.5), 0.75) + P(cord(-side, 0.42), T.LL, 0.6) + P(leaf(f(-w * 1.0, dn * 0.86 + tl * 0.5), f(side * w * 0.12, dn + tl * 3.0), f(w * 1.05, dn * 0.8 + tl * 0.4), tl * k * 0.8), mix(T.F, T.D, 0.4), 0.8) + P(low, mix(T.L, T.LL, 0.3)) + P(leaf(f(-w * 0.8, dn * 0.8 + tl * 0.34), f(side * w * 0.2, dn + tl * 1.62), f(w * 0.92, dn * 0.76 + tl * 0.3), tl * k * 0.26), T.F, 0.7)
     + (un ? P(leaf(f(-w * 0.9, dn * 0.8 + tl * 0.6), f(0, dn + tl * 2.0), f(w * 0.9, dn * 0.8 + tl * 0.6), tl * k * 0.36), T.hot, 0.5 * un) : "");
   // behind the lips the SAME skin goes on: a dent, not a hole. Dark under the upper lip, paler and wet below; folds of the face run over the edge into it
-  const hg = uid("g"), h0 = f(0, -up), h1 = f(0, dn), wax = (o.pal ?? "wax") === "wax", pl = o.pale ?? 0, hue = (wax ? [mix(T.HD, T.line, 0.35), mix(T.HD, T.F, 0.2), mix(T.F, T.HD, 0.3), mix(mix(T.F, T.B, 0.55), T.hot, 0.25 * un)] : [mix(T.HD, T.D, 0.45), mix(T.D, T.HD, 0.25), mix(T.B, T.D, 0.72), mix(mix(T.B, T.D, 0.25), T.hot, 0.25 * un)]).map((c, i) => mix(c, mix(T.F, T.D, 0.5 - i * 0.16), pl));
+  const hg = uid("g"), h0 = f(0, -up), h1 = f(0, dn), wax = (o.pal ?? "wax") === "wax", pl = o.pale ?? 0, hue = (wax ? [mix(T.HD, T.line, 0.55), mix(T.HD, T.line, 0.1), mix(T.F, T.HD, 0.45), mix(mix(T.F, T.B, 0.55), T.hot, 0.25 * un)] : [mix(T.HD, T.D, 0.45), mix(T.D, T.HD, 0.25), mix(T.B, T.D, 0.72), mix(mix(T.B, T.D, 0.25), T.hot, 0.25 * un)]).map((c, i) => mix(c, mix(T.F, T.D, 0.5 - i * 0.16), pl));
   let hat = "", hal = ""; const m = Math.round(clamp(px / 3.6, 6, 40));
   if (op > 0.08) for (let i = 0; i < m; i++) { const h = hash(seed + i * 6.7), u = ((i + 0.5 + J(seed + i, 0.45)) / m * 2 - 1) * 0.97, ed = Math.sqrt(1 - u * u), top = -up * ed ** 0.7, l = hv * 2 * (0.12 + 0.22 * h + 0.26 * Math.abs(u) ** 2); hat += wedge(f(u * w * 1.02, top - tu * 0.1), f(u * w * 0.97, top + l * 0.5), f(u * w * 0.88, top + l), hair * (1.5 + 1.1 * h)); }
   // the wet film over the dent hangs in shallow bows, side to side
@@ -191,8 +192,8 @@ export function haruSkin(o) {
   s = sk < 0.99 ? `<g opacity="${r1(sk * 100) / 100}">${s}</g>` : s;
   // her real face: a relief in the skin, then herself
   if (real > 0.01 && o.feat) {
-    const g = uid("f"), a = uid("m"), b = uid("m"), e = k * 0.007, up = seg(real, 0, 0.3), co = seg(real, 0.35, 0.7), rgb = (h) => [1, 3, 5].map((i) => r1(parseInt(h.slice(i, i + 2), 16) / 2.55) / 100), mat = (id, h) => { const q = rgb(h); return `<filter id="${id}" x="-0.2" y="-0.2" width="1.4" height="1.4"><feColorMatrix values="0 0 0 0 ${q[0]} 0 0 0 0 ${q[1]} 0 0 0 0 ${q[2]} 0 0 0 .8 0"/></filter>`; };
-    s += `<defs>${mat(a, T.LL)}${mat(b, T.D)}<g id="${g}">${o.feat}</g></defs>` + (co < 0.99 ? `<g opacity="${r1(up * (1 - co) * 100) / 100}"><use href="#${g}" transform="translate(${r1(-e)} ${r1(-e)})" filter="url(#${a})"/><use href="#${g}" transform="translate(${r1(e)} ${r1(e)})" filter="url(#${b})"/><use href="#${g}" filter="url(#${b})" opacity="0.35"/></g>` : "") + (co > 0.01 ? `<use href="#${g}"${co < 0.99 ? ` opacity="${r1(co * 100) / 100}"` : ""}/>` : "");
+    const g = uid("f"), a = uid("m"), b = uid("m"), e = k * 0.0095, up = seg(real, 0, 0.3), co = seg(real, 0.35, 0.7), rgb = (h) => [1, 3, 5].map((i) => r1(parseInt(h.slice(i, i + 2), 16) / 2.55) / 100), mat = (id, h) => { const q = rgb(h); return `<filter id="${id}" x="-0.2" y="-0.2" width="1.4" height="1.4"><feColorMatrix values="0 0 0 0 ${q[0]} 0 0 0 0 ${q[1]} 0 0 0 0 ${q[2]} 0 0 0 .8 0"/></filter>`; };
+    s += `<defs>${mat(a, T.LL)}${mat(b, T.D)}<g id="${g}">${o.feat}</g></defs>` + (co < 0.99 ? `<g opacity="${r1(up * (1 - co) * 100) / 100}"><use href="#${g}" transform="translate(${r1(-e)} ${r1(-e)})" filter="url(#${a})"/><use href="#${g}" transform="translate(${r1(e)} ${r1(e)})" filter="url(#${b})"/><use href="#${g}" filter="url(#${b})" opacity="0.6"/></g>` : "") + (co > 0.01 ? `<use href="#${g}"${co < 0.99 ? ` opacity="${r1(co * 100) / 100}"` : ""}/>` : "");
   }
   return inside(o.clip ?? F.d, s);
 }
@@ -200,33 +201,45 @@ export function haruSkin(o) {
 // slices of a feature group, pulled down in uneven bristle columns: dest [y0, y1] shows source [s0, s1]
 const pulled = (g, cols, body) => cols.map((c) => { const id = uid("w"), sc = (c.y1 - c.y0) / (c.s1 - c.s0); return `<clipPath id="${id}"><path d="M${r1(c.x0)},${r1(c.y0)}H${r1(c.x1)}V${r1(c.y1)}H${r1(c.x0)}Z"/></clipPath><g clip-path="url(#${id})"><use href="#${g}" transform="matrix(1 0 0 ${Math.round(sc * 1000) / 1000} 0 ${r1(c.y0 - c.s0 * sc)})"${c.a !== undefined ? ` opacity="${r1(c.a * 100) / 100}"` : ""}/></g>`; }).join("");
 
+// wet ink dragged by a hand: a bundle of bristle marks. from(q) -> [x, y] along the feature, len(q, h) px, drop = how far the top edge has followed. Three layers: a thin film, half-dry streaks, black wet cores
+function bristles(from, n, seed, k, len, drop, a = 1) {
+  const g = ["", "", ""], sway = (v) => k * 0.016 * Math.sin(v * 5 + seed);
+  for (let i = 0; i < n; i++) {
+    const h = (j) => hash(seed + i * 4.7 + j), q = (i + 0.5 + J(seed + i, 0.6)) / n, [x, y] = from(q), l = len(q, h(1)); if (l < k * 0.008) continue;
+    const y0 = y + drop * (0.55 + 0.45 * h(2)), y1 = Math.max(y0 + k * 0.01, y + l), x1 = x + sway(q) + J(seed + i * 3, k * 0.01), L = h(3) < 0.5 ? 0 : h(3) < 0.84 ? 1 : 2, w = k * [0.03, 0.013, 0.0085][L] * (0.6 + 0.8 * h(4));
+    g[L] += leaf([x, y0], [lerp(x, x1, 0.3) + sway(q + 0.4) * 0.7, lerp(y0, y1, 0.45)], [x1, y1], w);
+  }
+  return P(g[0], M.inkS, 0.13 * a) + P(g[1], M.inkS, 0.36 * a) + P(g[2], M.inkS, 0.82 * a);
+}
 export function wipeFace(o) {
   const { at, k, front, feat } = o, u = clamp(o.u), run = clamp(o.run ?? 0), t = o.t ?? 0, seed = o.seed ?? 5, T = toneOf(o.pal ?? "wax"), cx = (X(at.crown) + X(at.chin)) / 2, top = Y(at.crown), bot = Y(at.chin), H = bot - top, ia = o.ink ?? 1, g = uid("f"), F = defaultFace(at, k, o.yaw ?? 0);
   if (u <= 0.001) return { face: front + feat, line: top + H * 0.2, hand: [cx, top + H * 0.2] };
   if (o.only === "brow") {
-    const b = at[o.side === "R" ? "browR" : "browL"], bx = X(b), by = Y(b), w = k * 0.17, line = by - k * 0.05 + k * 0.17 * u, id = uid("w"), n = 11, cols = Array.from({ length: n }, (_, i) => { const x0 = bx - w + 2 * w * i / n, ln = k * (0.05 + 0.15 * hash(seed + i * 3)) * u; return { x0, x1: x0 + 2 * w / n + 0.6, y0: by - k * 0.03 + k * 0.03 * u, y1: by + k * 0.035 + ln, s0: by - k * 0.05, s1: by + k * 0.035, a: 0.9 }; });
-    let st = ""; for (let i = 0; i < 7; i++) st += inkRun([bx - w * 0.7 + i * w * 0.23, by + k * 0.02], k * (0.05 + 0.16 * hash(seed + i * 5)) * u, k * (0.004 + 0.006 * hash(seed + i)), { seed: seed + i });
-    return { face: `${front}<defs><g id="${g}">${feat}</g></defs><clipPath id="${id}"><path clip-rule="evenodd" d="M-300,-300H1500V2300H-300Z M${r1(bx - w)},${r1(by - k * 0.07)}H${r1(bx + w)}V${r1(by + k * 0.036)}H${r1(bx - w)}Z"/></clipPath><use href="#${g}" clip-path="url(#${id})"/>${pulled(g, cols)}${st}`, line, hand: [bx + k * 0.03, line - k * 0.03] };
+    const b = at[o.side === "R" ? "browR" : "browL"], bx = X(b), by = Y(b), w = k * 0.105, line = by - k * 0.05 + k * 0.2 * u, id = uid("w"), arc = (q) => [bx + (q * 2 - 1) * w, by - k * 0.012 * (1 - (q * 2 - 1) ** 2) + k * 0.006], gone = 1 - seg(u, 0.02, 0.3), e = ss(u);
+    const st = bristles(arc, 26, seed, k, (q, h) => k * (0.02 + e * (0.05 + 0.22 * h * (0.5 + 0.5 * Math.sin(Math.PI * q)))), k * 0.05 * e, seg(u, 0, 0.12)) + bristles(arc, 11, seed + 60, k, (q, h) => k * (0.02 + e * (0.08 + 0.1 * h)), k * 0.02 * e, seg(u, 0, 0.12) * 1.2) + inkRun([bx - w * 0.35, by + k * 0.03], k * 0.24 * e, k * 0.0065, { seed }) + inkRun([bx + w * 0.42, by + k * 0.03], k * 0.17 * e, k * 0.005, { seed: seed + 2 });
+    return { face: `${front}<defs><g id="${g}">${feat}</g><clipPath id="${id}"><path clip-rule="evenodd" d="M-300,-300H1500V2300H-300Z M${r1(bx - w * 1.5)},${r1(by - k * 0.07)}H${r1(bx + w * 1.5)}V${r1(by + k * 0.036)}H${r1(bx - w * 1.5)}Z"/></clipPath><clipPath id="${id}b"><path d="M${r1(bx - w * 1.5)},${r1(by - k * 0.07)}H${r1(bx + w * 1.5)}V${r1(by + k * 0.036)}H${r1(bx - w * 1.5)}Z"/></clipPath></defs><use href="#${g}" clip-path="url(#${id})"/>${gone > 0.01 ? `<g opacity="${r1(gone * 100) / 100}"><use href="#${g}" clip-path="url(#${id}b)"/></g>` : ""}${st}`, line, hand: [bx + k * 0.03, line - k * 0.03] };
   }
-  const e = ss(u), line = top + H * lerp(0.16, 1.02, e), Z = k * 0.34, n = 22, W0 = k * 0.36; let s = "";
+  const e = ss(u), line = top + H * lerp(0.16, 1.02, e), Z = k * 0.44, n = 44, W0 = k * 0.36; let s = "";
   // what the hand has not reached yet
   if (u < 0.97) {
     const cols = [], live = uid("w"), dn = Y(at.chin) - line; let edge = `M-300,2300`;
-    for (let i = 0; i < n; i++) { const x0 = cx - W0 + 2 * W0 * i / n, x1 = x0 + 2 * W0 / n + 0.7, z = Math.min(Z, Math.max(2, dn * 0.9)) * (0.8 + 0.14 * Math.sin(i * 0.9 + seed) + 0.1 * Math.sin(i * 2.3)); cols.push({ x0, x1, y0: line - k * 0.02, y1: line + z * 0.66, s0: line - k * 0.1, s1: line + z * 0.3 }, { x0, x1, y0: line + z * 0.66 - 0.5, y1: line + z, s0: line + z * 0.3, s1: line + z }); edge += `V${r1(line + z)}H${r1(x1)}`; if (i === 0) edge = `M-300,2300V${r1(line + z)}H${r1(x1)}`; }
+    for (let i = 0; i < n; i++) { const x0 = cx - W0 + 2 * W0 * i / n, x1 = x0 + 2 * W0 / n + 0.7, z = Math.min(Z, Math.max(2, dn * 0.94)) * (0.84 + 0.09 * Math.sin(i * 0.42 + seed) + 0.04 * Math.sin(i * 1.1) + 0.03 * J(seed + i)); cols.push({ x0, x1, y0: line - k * 0.04, y1: line + z * 0.62, s0: line - k * 0.09, s1: line + z * 0.2 }, { x0, x1, y0: line + z * 0.62 - 0.5, y1: line + z, s0: line + z * 0.2, s1: line + z }); edge += `V${r1(line + z)}H${r1(x1)}`; if (i === 0) edge = `M-300,2300V${r1(line + z)}H${r1(x1)}`; }
     s += `<defs><g id="${g}">${feat}</g></defs><clipPath id="${live}"><path d="${edge}H1500V2300Z"/></clipPath><use href="#${g}" clip-path="url(#${live})"/>${pulled(g, cols)}`;
   }
-  // streaks: from where a feature was, thin on the wiped skin, black and wet at the hand
-  const src = [["browL", 0.09, 4], ["browR", 0.09, 4], ["eyeL", 0.07, 4], ["eyeR", 0.07, 4], ["mouth", 0.1, 5]]; let film = "", wet = "";
-  for (const [q, [key, w, m]] of src.entries()) for (let i = 0; i < m; i++) {
-    const p = at[key], x = X(p) + ((i + 0.5) / m * 2 - 1) * w * k + J(seed + q * 9 + i, k * 0.012), y = Y(p), got = line - y; if (got < k * 0.02) continue;
-    const h = hash(seed + q * 13 + i * 3), reach = Math.min(got + k * 0.05, k * (0.3 + 0.5 * h)), z = J(seed + i * 4 + q, k * 0.02);
-    film += wedge([x + z * 0.4, y + got * 0.0 + (got - Math.min(got, reach)) * 0.7], [x + z, y + got * 0.6], [x + z * 0.5, y + (got - reach) * 0.7 + reach], k * (0.006 + 0.012 * h));
-    if ((i + q) % 2 === 0) { const st = Math.max(y, line - k * 0.42), len = (line - st) * 0.9 + k * (0.07 + 0.16 * h) * (u < 1 ? 1 : 1) + run * k * (0.12 + 0.55 * hash(seed + q * 7 + i * 5)); wet += inkRun([x, st], Math.min(len, bot + k * (0.02 + 0.1 * h + run * 0.35 * h) - st), k * (0.0055 + 0.009 * h), { seed: seed + q * 3 + i, a: ia, bead: 1.25 }); }
+  // the trail: every feature hangs on the hand as a long bundle of wet bristle marks; the skin behind it is almost clean again
+  const jaw = (x) => top + H * (0.975 - 3 * ((x - cx) / k) ** 2), src = [["browL", 0.1, 20, 0.012], ["browR", 0.1, 20, 0.012], ["eyeL", 0.075, 18, 0.006], ["eyeR", 0.075, 18, 0.006], ["nose", 0.035, 8, 0], ["mouth", 0.12, 20, -0.012]], dry = 1 - 0.45 * seg(run, 0, 0.8); let ink_ = "", wet = "";
+  for (const [q, [key, w, m, bow]] of src.entries()) {
+    const p = at[key] ?? [cx, lerp(Y(at.eyeL), Y(at.mouth), 0.55)], px = X(p), py = Y(p), got = line - py; if (got < k * 0.01) continue; const g_ = Math.min(1, got / (k * 0.12));
+    ink_ += bristles((v) => [px + (v * 2 - 1) * w * k, py - bow * k * (1 - (v * 2 - 1) ** 2)], m, seed + q * 19, k, (v, h) => Math.min(got + k * 0.07, k * (0.2 + 0.5 * h)), Math.min(got * 0.6, k * 0.12) * g_, ia * dry * g_);
   }
-  s += inside(F.d, P(film, M.inkS, 0.2 * ia));
-  // wiped skin: wet, dragged down
-  let wl = "", wd = ""; for (let i = 0; i < 13; i++) { const x = cx + ((i + 0.5) / 13 * 2 - 1) * k * 0.27, a = top + H * (0.17 + 0.1 * hash(seed + i)), b = lerp(a, line, 0.55 + 0.42 * hash(seed + i * 2)); if (b - a < k * 0.05) continue; (i % 2 ? (wd += leaf([x, a], [x + J(i, k * 0.012), (a + b) / 2], [x + J(i + 3, k * 0.01), b], k * 0.008)) : (wl += leaf([x, a], [x + J(i, k * 0.012), (a + b) / 2], [x + J(i + 3, k * 0.01), b], k * 0.007))); }
-  s += inside(F.d, P(wd, T.D, 0.28) + P(wl, E.white, 0.55)) + wet;
+  // what goes on running: a few black drops of ink, all different, they follow the jaw and only the middle ones fall on the neck
+  for (const [i, [key, du, l0, l1, w]] of [["eyeL", -0.045, 0.1, 0.36, 0.0085], ["eyeL", 0.03, 0.2, 0.62, 0.012], ["browL", -0.05, 0.05, 0.2, 0.005], ["eyeR", 0.012, 0.13, 0.52, 0.0095], ["eyeR", 0.058, 0.06, 0.24, 0.006], ["browR", 0.02, 0.22, 0.34, 0.0055], ["mouth", -0.075, 0.03, 0.17, 0.007], ["mouth", 0.022, 0.07, 0.36, 0.0125], ["mouth", 0.09, 0.02, 0.1, 0.005]].entries()) {
+    const p = at[key], x = X(p) + du * k, y = Y(p) + k * 0.05, got = line - y; if (got < k * 0.05) continue; const mid_ = Math.abs(x - cx) < k * 0.13, st = y + Math.min(got * 0.4, k * 0.12), end = Math.min(st + k * (l0 + (l1 - l0) * (1 - (1 - run) ** 1.6)) * Math.min(1, got / (k * 0.2)), jaw(x) + (mid_ ? k * 0.2 * run : -k * 0.012));
+    wet += inkRun([x, st], end - st, k * w, { seed: seed + i * 3, a: ia, bead: 1.35, bend: J(seed + i, 0.05) });
+  }
+  // wiped skin: wet, dragged down, one long light
+  let wl = "", wd = ""; for (let i = 0; i < 11; i++) { const h = hash(seed + i * 2), x = cx + J(seed + i * 1.7, k * 0.25), a = top + H * (0.2 + 0.2 * hash(seed + i)), b = lerp(a, line, 0.5 + 0.45 * h); if (b - a < k * 0.05) continue; const d = leaf([x, a], [x + J(i, k * 0.02), (a + b) / 2], [x + J(i + 3, k * 0.014), b], k * (i % 3 ? 0.004 : 0.012)); if (i % 2) wd += d; else wl += d; }
+  const b0 = top + H * 0.24, b1 = Math.min(line, top + H * 0.86); s += inside(F.d, (b1 - b0 > k * 0.08 ? P(leaf([cx - k * 0.15, b0], [cx - k * 0.2, (b0 + b1) / 2], [cx - k * 0.13, b1], k * 0.05), T.LL, 0.28) : "") + P(wd, T.D, 0.22) + P(wl, E.white, 0.34) + ink_) + wet;
   return { face: front + s, line, hand: [cx, line] };
 }
 
@@ -237,7 +250,7 @@ export function takeMouth(o) {
     const e = ss(u), n = 9; let c = "", st = "", wt = "";
     if (e < 0.98) for (let i = 0; i < n; i++) { const y0 = my - ry + 2 * ry * i / n, id = uid("w"), d = e * k * (0.1 + 0.16 * hash(seed + i * 3)); c += `<clipPath id="${id}"><path d="M${r1(mx - rx)},${r1(y0)}H${r1(mx + rx * 1.7)}V${r1(y0 + 2 * ry / n + 0.6)}H${r1(mx - rx)}Z"/></clipPath><g clip-path="url(#${id})"><g clip-path="url(#${hole}b)" transform="matrix(${r1((1 + e * 0.6) * 100) / 100} 0 0 1 ${r1(mx - mx * (1 + e * 0.6) + pull[0] * d)} ${r1(pull[1] * d)})"><use href="#${g}"/></g></g>`; }
     for (let i = 0; i < 9; i++) { const y = my - k * 0.05 + i * k * 0.013, l = k * (0.1 + 0.16 * hash(seed + i * 2)) * e; st += leaf([mx - k * 0.1 + i * 3, y], [mx + l * 0.4, y + J(i, 3)], [mx - k * 0.04 + l * 1.4 * Math.sign(pull[0] || 1), y + pull[1] * l], k * 0.0045); wt += i % 3 ? "" : leaf([mx - k * 0.13, y], [mx, y + k * 0.012], [mx + k * 0.12, y - 2], k * 0.007); }
-    face = `${front}<defs><g id="${g}">${feat}</g></defs><clipPath id="${hole}"><path clip-rule="evenodd" d="M-300,-300H1500V2300H-300Z ${blob}"/></clipPath><clipPath id="${hole}b"><path d="${blob}"/></clipPath><use href="#${g}" clip-path="url(#${hole})"/>${e < 0.98 ? `<g opacity="${r1((1 - e) * 100) / 100}">${c}</g>` : ""}${P(st, M.inkS, 0.32 * (1 - 0.65 * e))}${P(leaf([mx - k * 0.1, my + k * 0.05], [mx, my + k * 0.085], [mx + k * 0.1, my + k * 0.045], k * 0.012), T.D, 0.3 * e)}${P(wt, E.white, 0.7 * e)}`;
+    face = `${front}<defs><g id="${g}">${feat}</g></defs><clipPath id="${hole}"><path clip-rule="evenodd" d="M-300,-300H1500V2300H-300Z ${blob}"/></clipPath><clipPath id="${hole}b"><path d="${blob}"/></clipPath><use href="#${g}" clip-path="url(#${hole})"/>${e < 0.98 ? `<g opacity="${r1((1 - e) * 100) / 100}">${c}</g>` : ""}${P(st, M.inkS, 0.32 * (1 - 0.65 * e))}${P(leaf([mx - k * 0.1, my + k * 0.05], [mx, my + k * 0.085], [mx + k * 0.1, my + k * 0.045], k * 0.012), T.D, 0.3 * e)}${P(wt, E.white, 0.3 * e)}`;
   }
   const onCloth = (x, y, K, t = 0, q = {}) => {
     const tk = clamp(q.talk ?? 0.5 + 0.5 * Math.sin(t * 8.5) * Math.sin(t * 3.1 + 1)), op = 0.12 + 0.88 * tk, w = 0.15 * (tk < 0.6 ? lerp(0.85, 1.1, tk / 0.6) : lerp(1.1, 0.76, (tk - 0.6) / 0.4)), f = frame({ x, y, k: K, ang: (q.ang ?? -8) + 3 * Math.sin(t * 5) }), h = 0.075 * op, lip = mix(M.lip, M.inkS, 0.5); let s = "";

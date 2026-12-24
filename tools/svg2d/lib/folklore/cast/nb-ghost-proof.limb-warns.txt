@@ -1,0 +1,8 @@
+# proof board of G (nb-ghost); looked at in poses.jpg + motion.jpg
+intended rise WRIST_BEND ghost.*  both hands hang over the front edge of the counter, the arms come up from behind it
+intended rise HAND_EDGE ghost.R#0  the arm goes down behind the counter, the hand holds its edge
+intended neck ARM_RATIO old.*  P's figure, only a stand-in behind the neck in this proof
+intended neck WRIST_BEND old.*  P's figure, only a stand-in behind the neck in this proof
+# headcheck on this board (it has no file of its own), all ghost, all intended, it is the design:
+#   NECK_LONG (rise, back, first frames of reach): the neck is three times too long.  HEAD_TILT (reach, speak, chime, back): the neck bends like a heron's, the head hangs under its own neck
+#   HEAD_POP (reach 0-0.9 s, rise stop 3): the head comes down / up a whole frame height in the 0.9 s and 0.8 s of the shot spec, eased in and out

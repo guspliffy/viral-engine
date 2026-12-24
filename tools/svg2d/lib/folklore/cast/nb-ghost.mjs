@@ -9,7 +9,7 @@
 //   "chime"   { u 0..1 (lift - let go .42 - hand away), yaw (default 20 -> -70 from u .55), smile 0..1, grip: [x, y] }  hang the chime at at.grip while at.holds, then on its hook
 //   "back"    { u 0..1 (moves in from the left, slow), lift 0..1 (raises the chime), grip }  SHADOWS: the dark back; hang the chime at at.grip
 //   "husband" { head: headOut of P's shiroHead({ x, y, k, ... }) (already placed), k, view: "OVERUS" | "COUPLE" | "LAST", hands: [{ to: [x, y], pose, ang, side, size, arm: "L" | "R" }], crooked 0..1, noFace } -> back = body + neck, front = the borrowed head, hand = hands with arms
-//   NG.neckGrow({ u 0..1, from: [x, y], to: [x, y] (his head's centre at the start / the end), root: [x, y] (in the collar), top: [x, y], k, t }) -> { svg (behind the head, over the body), head: [x, y], roll } : put oldHead at .head (same k, same face)
+//   NG.neckGrow({ u 0..1, t, k (290 -> 300) }) (leave from, to, root, top out: they are P's body in NECK: act("old", "NECK", t, { head: false }), then st.mid, then this) -> { svg (behind the head, over the body), head: [x, y], roll } : put oldHead at .head (same k, same face)
 //   NG.borrowed(headOut, { k, crooked 0..1, t }) -> svg: a face like ink on the skin: no nose, slightly slipped.      NG.smileLate(t, t0) -> 0..1: its smile, one beat late.
 //   NG.whiteHand(o)   nb-ghost-hands.mjs (header there)
 import * as NB from "../../legend-nb-look.mjs";
@@ -86,7 +86,7 @@ function reachPress(st, t) {
     pf(-0.165, -0.235, { s: 0.43, side: -1, ang: -7, mouth: 0.5 + 0.2 * Math.sin(t * 1.1 + 1) + 0.3 * wh[1], eyes: 1, seed: 4, t, under: 0.12 }),
     wd(t, 7, [0.0, -0.22, 0.16, -0.05]),
     pr(0.165, -0.245, { rx: 0.05, ry: 0.055, open: 0.75 * wh[2], depth: 0.35 + 0.65 * wh[2], folds: 9, seed: 12, t, ang: 12 }),
-    pr(0.01, 0.262, { rx: 0.122, ry: 0.142, open: clamp(big + 0.3 * wh[0]), seed: 3, t, under: st.under ?? 1, folds: 15, reach: 0.95 }),
+    pr(0.01, 0.262, { rx: 0.128, ry: 0.168, open: clamp(big + 0.3 * wh[0]), seed: 3, t, under: st.under ?? 1, folds: 15, reach: 0.95 }),
   ];
 }
 function headReach(x, y, k, st, t, more = {}) {
@@ -97,13 +97,13 @@ function headReach(x, y, k, st, t, more = {}) {
 // the neck comes out from BEHIND the right collar band: once under the coat, once over it without its root
 function collared(neck, R) { const id = NB.uid("n"), c = NB.uid("c"), q = (a) => a.map(([x, y]) => R(x, y).map((v) => Math.round(v)).join(",")).join("L"); return [`<g id="${id}">${neck.svg}</g>`, `<clipPath id="${c}"><path clip-rule="evenodd" d="M-600,-900H1700V2600H-600Z M${q([[402, 74], [418, 112], [430, 172], [413, 250], [390, 306], [386, 430], [560, 430], [600, 20], [420, 20]])}Z"/></clipPath><g clip-path="url(#${c})"><use href="#${id}"/></g>`]; }
 function reach(st) {
-  const t = st.t ?? 0, v = { ...hv("REACH", "ghost"), ...pick(st) }, z = v.k / 460, R = viewR(v.x + (st.dx ?? 0) + (350 - 321) * z, v.y + (st.dy ?? 0) - 400 * z, z), u = clamp(st.u ?? 1), e = u >= 1 ? 1 : 1 - (1 - u) ** 3 + 0.05 * Math.sin(Math.PI * clamp((u - 0.6) / 0.4)), swing = st.swing ?? 7 * Math.sin(t * 0.9), un = st.under ?? 1;
+  const t = st.t ?? 0, v = { ...hv("REACH", "ghost"), ...pick(st) }, z = v.k / 460, R = viewR(v.x + (st.dx ?? 0) + (350 - 321) * z, v.y + (st.dy ?? 0) - 400 * z, z), u = clamp(st.u ?? 1), e = u >= 1 ? 1 : ss(u) + 0.035 * Math.sin(Math.PI * clamp((u - 0.62) / 0.38)) ** 2, swing = st.swing ?? 7 * Math.sin(t * 0.9), un = st.under ?? 1;
   const A = [[404, 235], [402, 150], [394, 60], [380, -30], [364, -120], [350, -200], [342, -270], [338, -330], [334, -380]], B = [[404, 235], [418, 150], [398, 92], [335, 72], [268, 104], [254, 176], [292, 250], [330, 318], [330, 404]];
   const pts = B.map((p, i) => { const q = mid(A[i], p, clamp(e, 0, 1.06)), lag = i / 8; return add(R(...q), [swing * z * lag ** 2 * 1.2, 0]); }), hp = add(pts[8], [(321 - 330) * z, (600 - 404) * z]), roll = swing * 0.22;
   const neck = tube(pts, (q) => (45 + 20 * q ** 5 + 5 * Math.sin(q * 7)) * z, { bones: 13, boneSide: 1, tendons: 3, N: 34, seed: 5, night: 0.5, warmAt: un ? [[0.98, 0.3 * un]] : null }), [neckIn, neckOver] = collared(neck, R), b = bodyFront({ R, z, t, under: un, chest: true, bottom: 720, neck: neckIn });
   const h = headReach(hp[0], hp[1], v.k, st, t, { roll });
   const a = ss(st.arm ?? 1), pal = R(lerp(700, 512, a), lerp(770, 832, a)), hd = whiteHand({ x: pal[0], y: pal[1] + 3 * Math.sin(t * 1.9), size: 268 * z, ang: 176, side: -1, pose: "open", open: st.open ?? 1, ink: 1, under: 0.7 * un }), w = hd.wrist;
-  const arm = boneArm([R(612, 440), R(628, 520), R(lerp(660, 604, a), 600), R(lerp(700, 556, a), lerp(640, 672, a)), w], 36 * z, hd.w * 0.42, { tendons: 3, elbow: 0.34, night: 0.12, pale: 1, seed: 8, owner: "ghost.R", headH: v.k });
+  const arm = boneArm([R(612, 440), R(628, 520), R(lerp(660, 604, a), 600), R(lerp(700, 556, a), lerp(640, 672, a)), w], 36 * z, hd.w * 0.5, { tendons: 3, elbow: 0.34, night: 0.12, pale: 1, seed: 8, owner: "ghost.R", headH: v.k });
   const armL = boneArm([R(116, 400), R(84, 480), R(70, 610)], 27 * z, 20 * z, { tendons: 3, seed: 3 });
   logH(hp, v.k, roll, h.crown, pts[0]); logHand({ owner: "ghost.R", wrist: w, tip: hd.tip, grip: hd.grip, pose: "open", headH: v.k, big: true });
   return { back: b.svg + armL.svg + b.cuffL() + b.slL(), front: arm.svg + b.cuffR() + b.slR() + neckOver + h.svg, hand: hd.svg, at: { head: hp, crown: h.crown, chin: h.chin, mouth: h.m(0.01, 0.262), palm: hd.grip, wrist: w, tip: hd.tip } };
@@ -120,7 +120,7 @@ function speak(st) {
 }
 
 function rise(st) {
-  const t = st.t ?? 0, v = { ...hv("RISE", "ghost"), ...pick(st) }, k = v.k, z = k / 460 * 1.12, u = clamp(st.u ?? 1), s1 = seg(u, 0, 0.22), s2 = seg(u, 0.34, 0.5), s3 = seg(u, 0.62, 0.8), s4 = seg(u, 0.78, 0.98), over = Math.sin(Math.PI * clamp((u - 0.9) / 0.1)) * 10, x = v.x + (st.dx ?? 0), dy = st.dy ?? 0, ct = NP.VIEWS.RISE.counter;
+  const t = st.t ?? 0, v = { ...hv("RISE", "ghost"), ...pick(st) }, k = v.k, z = k / 460 * 1.12, u = clamp(st.u ?? 1), s1 = seg(u, 0, 0.22), s2 = seg(u, 0.34, 0.5), s3 = seg(u, 0.62, 0.8), s4 = seg(u, 0.75, 0.98), over = Math.sin(Math.PI * clamp((u - 0.9) / 0.1)) * 10, x = v.x + (st.dx ?? 0), dy = st.dy ?? 0, ct = NP.VIEWS.RISE.counter;
   const ry = lerp(1560, 1345, s1) - 90 * s2 - 105 * s3 + dy, sway = 5 * Math.sin(t * 1.1), hy = lerp(1130, 960, s1) - 118 * s2 + 34 * s3 - (st.y !== undefined ? 0 : 0) + (v.y - 876 + 34 * 0) * s4 + dy - over, hx = x + sway - 26 * s1 * (1 - s4) + 40 * Math.sin(Math.PI * s4);
   const R = viewR(x, ry, z, 350, 160), b = bodyFront({ R, z, t, chest: true, bottom: 900, under: 0.25 });
   const root = R(404, 260), nb = [hx + 0.04 * k, hy + 0.3 * k], fold_ = 1 - s4, side = 0.52 * k * (0.35 + 0.65 * fold_), top = Math.min(root[1], nb[1]) - 0.1 * k * fold_, L = root[1] - nb[1];
@@ -195,25 +195,33 @@ function husband(st) {
   const R = viewR(hx + 0.06 * k + (st.dx ?? 0), hy - 0.02 * k + (st.dy ?? 0), z, 350, 196), b = bodyFront({ R, z, t, under: st.under ?? 0, bottom: 900, chest: true });
   const nt = at.neckTop ? [X(at.neckTop), Y(at.neckTop)] : ch, root = R(404, 262), skT = SK.toneOf("skin"), wxT = SK.toneOf("wax"), tone = Object.fromEntries(Object.keys(wxT).map((q) => [q, mix(wxT[q], skT[q], 0.3)]));
   // out of the collar, up over the head and down behind it: the head hangs on it like a lamp
-  const neck = tube([root, R(436, 205), R(446, 140), [lerp(R(420, 80)[0], hx, 0.3), Math.min(R(420, 88)[1], cr[1] - 0.2 * k)], [hx + 0.12 * k, cr[1] - 0.12 * k], [hx, hy - 0.12 * k]], () => 0.17 * k * (st.size ?? 1), { bones: 9, boneSide: 1, tendons: 5, tone, N: 32, seed: 5 });
+  const neck = tube([root, R(436, 205), R(446, 140), [lerp(R(420, 80)[0], hx, 0.3), Math.min(R(420, 88)[1], cr[1] - 0.36 * k)], [hx + 0.06 * k, cr[1] - 0.2 * k], [hx, hy - 0.12 * k]], () => 0.135 * k * (st.size ?? 1), { bones: 9, boneSide: 1, tendons: 5, tone, N: 32, seed: 5 });
   let hands = ""; const atH = [];
   for (const [i, q] of (st.hands ?? []).entries()) { const right = (q.arm ?? "R") === "R", hd = whiteHand({ x: q.to[0], y: q.to[1], size: q.size ?? k * 0.98, ang: q.ang ?? 0, side: q.side ?? (right ? -1 : 1), pose: q.pose ?? "wipe", open: q.open, ink: q.ink ?? 0 }), a = armTo(right ? b.inR : b.inL, hd.wrist, z, (q.bend ?? (right ? -1 : 1)) * 48 * z, { owner: right ? "husband.R" : "husband.L", headH: k, w1: hd.w * 0.44, w0: 25 }); hands += a.svg + (right ? b.cuffR() + b.slR() : b.cuffL() + b.slL()) + hd.svg; atH.push(hd); logHand({ owner: right ? "husband.R" : "husband.L", wrist: hd.wrist, tip: hd.tip, grip: hd.grip, pose: "open", headH: k, big: true, ...(q.touch ? { touch: q.touch } : {}) }); }
-  const used = new Set((st.hands ?? []).map((q) => q.arm ?? "R")); let rest = ""; for (const sd of ["L", "R"]) if (!used.has(sd)) { const a = sd === "L" ? b.inL : b.inR, g = sd === "L" ? -1 : 1, w = add(a, [g * 26 * z, 330 * z]); rest += boneArm([a, add(a, [g * 34 * z, 130 * z]), add(a, [g * 34 * z, 210 * z]), w], 25 * z, 18 * z, { tendons: 4 }).svg + whiteHand({ x: w[0] - g * 4 * z, y: w[1] + 62 * z, size: k * 0.98, ang: 180 + g * 4, side: g, pose: "lap" }).svg + (sd === "L" ? b.cuffL() + b.slL() : b.cuffR() + b.slR()); }
+  const used = new Set((st.hands ?? []).map((q) => q.arm ?? "R")); let rest = ""; for (const sd of ["L", "R"]) if (!used.has(sd)) { const a = sd === "L" ? b.inL : b.inR, g = sd === "L" ? -1 : 1, w = add(a, [g * 26 * z, 330 * z]); rest += boneArm([a, add(a, [g * 34 * z, 130 * z]), add(a, [g * 34 * z, 210 * z]), w], 25 * z, 18 * z, { tendons: 3, pale: 1 }).svg + whiteHand({ x: w[0] - g * 4 * z, y: w[1] + 62 * z, size: k * 0.98, ang: 180 + g * 4, side: g, pose: "lap" }).svg + (sd === "L" ? b.cuffL() + b.slL() : b.cuffR() + b.slR()); }
   logH([hx, hy], k, 0, nt, [hx, hy + 0.7 * k], "husband", true);
   return { back: b.svg + rest + neck.svg, front: (h.back ?? "") + (st.noFace ? h.front : borrowed(h, { k, crooked: st.crooked ?? 0.4, t })), hand: hands, at: { head: [hx, hy], grip: atH[0]?.grip, grips: atH.map((q) => q.grip) } };
 }
 
 // ---------------------------------------------------------------- shot 7: the old man's neck grows
 export function neckGrow(o = {}) {
-  const V = NP.VIEWS.NECK, k = o.k ?? 300, t = o.t ?? 0, u = clamp(o.u ?? 1), from = o.from ?? [V.oldFrom.x, V.oldFrom.y], to = o.to ?? [V.oldTo.x, V.oldTo.y], root = o.root ?? V.arch.root, top = o.top ?? V.arch.top;
+  const V = NP.VIEWS.NECK, k = o.k ?? 300, t = o.t ?? 0, u = clamp(o.u ?? 1), from = o.from ?? [V.oldFrom.x, V.oldFrom.y], to = o.to ?? [V.oldTo.x, V.oldTo.y], root = o.root ?? [V.oldFrom.x - 0.066 * k, V.oldFrom.y + 0.84 * k], cl = (o.collar ?? [[-0.25, 0.55], [-0.066, 0.86], [0.145, 0.52]]).map(([a, b]) => `${Math.round(V.oldFrom.x + a * k)},${Math.round(V.oldFrom.y + b * k)}`), cid = NB.uid("c"),   // it stands IN his collar: cut along the V of his coat
+    top = o.top ?? V.arch.top;
   // the way of the head: up out of the collar, under the roof, over, down beside his ear
   const way = [from, [lerp(from[0], top[0], 0.3), lerp(from[1], top[1], 0.45)], [top[0] - 0.12 * k, top[1] + 0.02 * k], [lerp(top[0], to[0], 0.92), lerp(top[1], to[1], 0.24)], [to[0] - 0.03 * k, lerp(top[1], to[1], 0.62)], to], sp = GB.spine(way, 60), e = u * 60, i = Math.min(59, Math.floor(e)), head = u >= 1 ? to : u <= 0 ? from : mid(sp[i], sp[i + 1], e - i);
   const ov = seg(u, 0.3, 0.8), back_ = [head[0] + 0.02 * k, head[1] + 0.18 * k * (1 - ov) - 0.1 * k * ov], ax = lerp(back_[0], top[0], ov), ay = lerp(back_[1], top[1] - 0.12 * k, ov), sw = 3 * Math.sin(t * 1.6);
-  const straight = [root, mid(root, back_, 0.25), mid(root, back_, 0.5), mid(root, back_, 0.75), mid(root, back_, 0.9), back_], arch = [root, [root[0] + 0.1 * k, lerp(root[1], ay, 0.42)], [root[0] - 0.02 * k + sw, lerp(root[1], ay, 0.84)], [ax, ay], [lerp(ax, back_[0], 0.8), lerp(ay, back_[1], 0.32)], back_], pts = straight.map((p, j) => add(mid(p, arch[j], ov), [Math.sin(j * 1.25) * 0.05 * k * seg(u, 0.05, 0.3) * (1 - ov), 0]));
+  const straight = [root, mid(root, back_, 0.25), mid(root, back_, 0.5), mid(root, back_, 0.75), mid(root, back_, 0.9), back_], arch = [root, [root[0] + 0.08 * k, root[1] - 0.44 * k], [root[0] + 0.5 * k + sw, lerp(root[1], ay, 0.62)], [ax, ay], [lerp(ax, back_[0], 0.8), lerp(ay, back_[1], 0.32)], back_], pts = straight.map((p, j) => add(mid(p, arch[j], ov), [Math.sin(j * 1.25) * 0.05 * k * seg(u, 0.05, 0.3) * (1 - ov), 0]));
   const st = seg(u, 0.1, 0.9), a = SK.toneOf("oskin"), b = SK.toneOf("wax"), tone = Object.fromEntries(Object.keys(a).map((q) => [q, mix(a[q], b[q], 0.55 * st)])), nk = tube(pts, (q) => k * lerp(0.185, 0.125 + 0.03 * Math.abs(q - 0.5) * 2, st), { bones: Math.round(lerp(3, 11, st)), boneSide: 1, tendons: 4, wrinkle: 1 - 0.7 * st, tone, N: 34, seed: 7, rim: 0.25 + 0.75 * st, wet: 0.4 + 0.6 * st });
   logH(head, k, 0, back_, root, "old", true);
-  return { svg: nk.svg, head, roll: -3 * Math.sin(u * Math.PI), at: { top: [ax, ay], neck: nk.at } };
+  return { svg: `<clipPath id="${cid}"><path d="M-600,-600H1700V${cl[2].split(",")[1]}L${cl[2]}L${cl[1]}L${cl[0]}L-600,${cl[0].split(",")[1]}Z"/></clipPath><g clip-path="url(#${cid})">${nk.svg}</g>`, head, roll: -3 * Math.sin(u * Math.PI), at: { top: [ax, ay], neck: nk.at } };
 }
 
 const POSES = { rise, reach, speak, legs, chime, back, husband };
-export function ghost(pose, st = {}) { const f = POSES[pose]; if (!f) throw new Error(`nb-ghost: no pose "${pose}" (have ${Object.keys(POSES).join(", ")})`); return f(st); }
+// weight only, the picture stays the same: one decimal, and an outline that is used three times (rim, ink, fill, clip) is written once
+function slim(s) {
+  if (!s) return s; s = s.replace(/ d="([^"]*)"/g, (m, d) => ` d="${d.replace(/-?\d*\.\d+/g, (v) => String(Math.round(+v * 10) / 10))}"`);
+  const c = new Map(); for (const m of s.matchAll(/<path d="([^"]{160,})"/g)) c.set(m[1], (c.get(m[1]) ?? 0) + 1);
+  let defs = ""; for (const [d, k] of c) if (k > 1) { const id = NB.uid("p"); defs += `<path id="${id}" d="${d}"/>`; c.set(d, id); } else c.delete(d);
+  return (defs ? `<defs>${defs}</defs>` : "") + s.replace(/<path d="([^"]{160,})"/g, (m, d) => (c.has(d) ? `<use href="#${c.get(d)}"` : m));
+}
+export function ghost(pose, st = {}) { const f = POSES[pose]; if (!f) throw new Error(`nb-ghost: no pose "${pose}" (have ${Object.keys(POSES).join(", ")})`); const g = f(st); return { ...g, back: slim(g.back), front: slim(g.front), hand: slim(g.hand) }; }
