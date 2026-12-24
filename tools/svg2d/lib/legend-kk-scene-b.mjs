@@ -16,7 +16,7 @@ import { shawlCloth } from "./folklore/cast/kk-shawl.mjs";
 import { frontFrame } from "./legend-kk-scene-a.mjs";
 import { curve } from "./folklore/cast/kk-heads.mjs";
 import { palmHand, sleeve } from "./folklore/cast/kk-bust.mjs";
-const { M, E, INK, clamp, lerp, mix, hash, uid } = KK, V = KP.VIEWS, f1 = (v) => Math.round(v * 10) / 10, D2R = Math.PI / 180;
+const { M, E, INK, clamp, lerp, mix, hash, uid } = KK, V = KP.VIEWS, f1 = (v) => Math.round(v * 10) / 10, D2R = Math.PI / 180, TAU = Math.PI * 2;
 
 // ---------------------------------------------------------------- time
 export const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
@@ -46,24 +46,34 @@ const face = (q, m = 1.25) => [{ x: q.x, y: q.y, rx: q.k * 0.42 * m, ry: q.k * 0
 // =====================================================================================================================================
 // THE WHITE-OUT
 // =====================================================================================================================================
-function run15(s, t, x) {
-  const run = outq(s / 0.72), stop = seg(s, 0.42, 0.95), jolt = Math.sin(Math.PI * lin(s, 0.55, 1.0)) * (1 - lin(s, 0.55, 1.0)), k = 415, gx = lerp(-190, 445, run), gy = lerp(1115, 1045, stop);
-  const v0 = x.at("L18") - x.t0, touch = seg(s, 1.35, 1.95), hear = seg(s, v0 + 0.15, v0 + 0.45), hx = gx + 0.24 * k, hy = gy + 0.6 * k;
-  const g = PP.person("gul", { ...COLD, x: gx, y: gy, k, t, legs: false, pose: "run", step: 0.05 + run * 1.45, to: "stand", toU: stop, yaw: lerp(58, 30, seg(s, 0.6, 1.1)), headYaw: tk(s, [[0, 52], [0.6, 48], [v0 + 0.5, 30], [1.9, 26]]), roll: tk(s, [[0, 4], [0.6, 7], [0.95, -3], [1.4, 2], [2.4, 4]]), bow: 9 * (1 - stop) - 9 * jolt, pitch: tk(s, [[0, 3], [0.7, -5], [2.6, -2]]), look: tk(s, [[0, [0.7, -0.1]], [v0 + 0.3, [0.8, -0.15]], [1.0, [-0.5, -0.1]], [1.3, [-0.5, 0]], [1.7, [0.75, -0.1]]]), wind: -0.6 - 0.12 * Math.sin(t * 2.3),
-    expr: ex(s, [[0, "afraid"], [0.45, "lipsShut", 0.15], [v0 + 0.55, "lipsShut"]]), hands: { L: { at: [lerp(gx - 0.75 * k, gx - 0.86 * k, stop), gy + lerp(1.35, 1.75, stop) * k + 40 * jolt], z: 0.5, pose: "relax", swing: 38 }, R: { at: [lerp(gx + 0.95 * k, hx, touch) + 0.25 * k * Math.sin(Math.PI * touch), lerp(gy + 1.6 * k - 60 * jolt, hy, touch)], z: lerp(0.5, 0.95, touch), pose: "relax", palm: touch > 0.5 ? undefined : undefined, swing: 34, aim: [lerp(0.4, -0.5, touch), lerp(0.7, -0.75, touch), 0.1] } } });
-  void hear; const R = storm("WHITE", { t, skip: face({ x: gx, y: gy, k }, 1.15) }), br = breath(g.at.mouth ?? [gx + 60, gy + 90], k, s, { per: 0.95, life: 1.0, ph: 0.62, dir: [0.12, 0.1], a: 0.4, size: 0.6 });
-  return push(1.02 + 0.05 * ease(s / x.d), [500, 900], R.back + g.svg + br + R.front, lerp(50, 0, seg(s, 0, 1)));
+// her two arms for 15: from the shoulders of a bust without arms, whole sleeves. hold = how firmly the far hand holds the scarf at her chest, touch 0..1 = the near hand comes up to her own lips
+function arms15(at, k, t, { touch, pump, hold = 1 }) {
+  const A = (p, x, y) => [p[0] + x * k, p[1] + y * k], S = 0.45 * k, dir = (w, a, d) => [w[0] + Math.cos(a * D2R) * d, w[1] + Math.sin(a * D2R) * d], one = (from, elbow, w, ang, side, curl, seed, holding) => { const sv = sleeve({ from, elbow, to: dir(w, ang, 0.03 * k), k, light: 1, w: [0.215, 0.2, 0.17, 0.135], seed, snow: 0.7, owner: "gul", midX: (at.shoulderL[0] + at.shoulderR[0]) / 2, holding }), h = palmHand({ x: w[0], y: w[1], ang, side, S, curl, light: 1, owner: "gul", pose: holding ? "grip" : "palm" }); return sv.svg + h.svg; };
+  const N = [(at.shoulderL[0] + at.shoulderR[0]) / 2, (at.shoulderL[1] + at.shoulderR[1]) / 2], g = A(N, 0.13, 0.33 + 0.012 * Math.sin(t * 5)), aR = 214, wR = dir(g, aR, -0.5 * S), R = one(A(at.shoulderR, 0.0, 0.18), A(at.shoulderR, 0.17, 0.95 + 0.05 * pump), wR, aR, -1, lerp(0.7, 0.95, hold), 6, true);
+  const m = at.mouth, aL = lerp(38, -58, ease(touch)), rest = A(at.shoulderL, 0.42 + 0.12 * pump, 1.62 - 0.1 * pump), lip = dir([m[0] - 0.01 * k, m[1] + 0.035 * k], -58, -0.86 * S), w = [lerp(rest[0], lip[0], ease(touch)) - 0.1 * k * Math.sin(Math.PI * touch), lerp(rest[1], lip[1], ease(touch))], L = one(A(at.shoulderL, -0.03, 0.2), A(at.shoulderL, lerp(-0.12, -0.05, touch), 0.98 - 0.04 * pump), w, aL, 1, 0.42, 4, false);
+  return R + L;
 }
+function run15(s, t, x) {
+  const run = outq(s / 0.72), stop = seg(s, 0.42, 0.95), jolt = Math.sin(Math.PI * lin(s, 0.55, 1.0)) * (1 - lin(s, 0.55, 1.0)), k = 415, v0 = x.at("L18") - x.t0, h0 = (x.word("L18", "help") ?? x.t0 + 1.4) - x.t0, touch = lin(s, h0 - 0.1, h0 + 0.42), step = (0.05 + run * 1.45) * (1 - 0.25 * stop), bob = Math.abs(Math.sin(step * TAU * 0.5 * 2)) * (1 - stop);
+  const px = (q) => lerp(-230, 455, outq(q / 0.72)), gx = px(s), gy = lerp(1105, 1050, stop) - 20 * bob + 16 * jolt, blow = Math.sin(t * 2.3), lean = lerp(13, 6, stop) - 9 * jolt + 1.2 * blow;
+  const g = PP.bust({ ...COLD, x: gx + 0.12 * k * (1 - stop), y: gy, k, t, arms: "none", bodyAt: [gx - 0.02 * k, gy + 0.64 * k], bodyYaw: lerp(38, 24, seg(s, 0.6, 1.1)), lean, yaw: tk(s, [[0, 44], [0.6, 40], [v0 + 0.5, 28], [1.9, 24]]), roll: tk(s, [[0, 5], [0.6, 6], [0.95, -4], [1.4, 1], [2.4, 3]]), pitch: tk(s, [[0, 6], [0.7, -4], [2.6, -3]]), look: tk(s, [[0, [0.7, -0.1]], [v0 + 0.3, [0.8, -0.15]], [1.0, [-0.5, -0.1]], [1.3, [-0.5, 0]], [1.7, [0.75, -0.1]]]), wind: -0.6 - 0.12 * blow, past: (q) => ({ x: px(q - x.t0), y: gy, roll: 0 }),
+    expr: ex(s, [[0, "afraid"], [0.45, "lipsShut", 0.15], [v0 + 0.55, "lipsShut"]]), blink: s > 1.2 && s < 1.36 ? 1 : 0 });
+  const arms = arms15(g.at, k, t, { touch, pump: Math.sin(step * TAU) * (1 - stop), hold: 1 });
+  const R = storm("WHITE", { t, skip: face({ x: gx, y: gy, k }, 1.15) }), br = breath(g.at.mouth ?? [gx + 60, gy + 90], k, s, { per: 0.95, life: 1.0, ph: 0.62, dir: [0.12, 0.1], a: 0.4, size: 0.6 });
+  return push(1.02 + 0.05 * ease(s / x.d), [500, 900], R.back + g.svg + arms + br + R.front, lerp(50, 0, seg(s, 0, 1)));
+}
+// hope: the eyes stay wide and shine, the brows go up in the middle, the mouth just opens (it was a half shut, sly joy)
+const HOPE = { name: "listening", open: 1.24, low: 0.02, bi: 0.034, bo: 0.008, ba: 0.034, ms: 0.66, mw: 0.98, mo: 0.03, te: 0.7, bl: 0.9, cheek: 0.12, iris: 1.1, tear: 0.3 }, HOPE1 = { ...HOPE, open: 1.3, mo: 0.075, ms: 0.82, mw: 1.04, bi: 0.04, cheek: 0.25 };
 function near16(s, t, x) {
   const li = seg(s, 0.05, 0.55), see = seg(s, 0.2, 0.55), L = [835 + 14 * Math.sin(t * 2.4), 640], k = 520, g0 = { x: 470, y: 1075, k };
-  const joy = ex(s, [[0, "lipsShut"], [0.18, "listening", 0.3], [0.85, "joy", 0.45], [x.d - 0.42, { name: "joy", mo: 0.17, open: 0.95 }, 0.34]]), up = seg(s, x.d - 0.5, x.d - 0.05);
+  const joy = ex(s, [[0, "lipsShut"], [0.18, "listening", 0.3], [0.8, HOPE, 0.5], [x.d - 0.42, HOPE1, 0.34]]), up = seg(s, x.d - 0.5, x.d - 0.05);
   const g = PP.bust({ ...COLD, ...g0, y: g0.y - 14 * up, t, yaw: tk(s, [[0, 8], [0.15, 8], [0.7, 27], [2.2, 30]]), bodyYaw: 14, pitch: tk(s, [[0, 2], [0.6, -5], [2.2, -9]]), roll: tk(s, [[0, 2], [0.7, -3], [2.2, 2]]), look: tk(s, [[0, [0, 0]], [0.14, [0, 0]], [0.3, [0.8, -0.55]], [2.2, [0.7, -0.5]]]), expr: joy, wind: -0.5 - 0.1 * Math.sin(t * 2.1), light: 1, past: (q) => ({ x: g0.x, y: g0.y, roll: 0 }) });
   const R = storm("WHITE", { t, light: { at: L, a: li, swing: 12 * Math.sin(t * 2.4), r: lerp(150, 215, ease(s / x.d)) }, skip: face(g0, 1.2) }), e = g.at.eyeR ?? [600, 1050];
   return push(1 + 0.06 * ease(s / x.d), [620, 980], R.back + g.svg + warmth(e[0] + 40, e[1] + 90, 300, 330, 0.85 * see) + breath(g.at.mouth, k, s, { per: 1.05, ph: 0.5, life: 1.0, dir: [0.15, -0.1], a: 0.34, size: 0.6, t1: x.d - 0.5 }) + R.front);
 }
 function hide17(s, t, x) {
   const c0 = x.word("L20", "voice.") - x.t0, h0 = x.word("L20", "hid,") - x.t0 - 0.12, cover = lin(s, c0, c0 + 0.25), dr = lin(s, h0, h0 + 0.42), drop = 330 * dr ** 1.7 + 16 * Math.sin(Math.PI * lin(s, h0 + 0.4, h0 + 0.65)), k = 470, g0 = { x: 520, y: 1000, k }, L = [885, 560];
-  const g = PP.coverMouth({ ...COLD, ...g0, t, cover, drop, yaw: tk(s, [[0, 24], [0.45, 22], [0.75, 6], [h0 + 0.5, 0], [2.9, 0], [3.3, 14]]), pitch: tk(s, [[0, -6], [0.8, 2], [h0 + 0.4, -3]]), roll: tk(s, [[0, 2], [c0 + 0.2, -3], [h0 + 0.3, 4], [2.6, 0]]), look: tk(s, [[0, [0.7, -0.4]], [c0, [0.7, -0.4]], [c0 + 0.12, [0, 0]], [h0 - 0.1, [0.1, 0.1]], [h0 + 0.7, [0, 0]], [h0 + 0.95, [-0.8, -0.2]], [2.95, [-0.8, -0.2]], [3.12, [0.85, -0.35]]]), expr: ex(s, [[0, { name: "joy", mo: 0.17, open: 0.95 }], [c0 - 0.28, "frozen", 0.2], [c0 + 0.02, "lipsShut", 0.12]]), tremble: 0.3 + 0.7 * seg(s, h0, h0 + 0.8), blink: s < h0 + 0.5 ? 0 : undefined });
+  const g = PP.coverMouth({ ...COLD, ...g0, t, cover, drop, yaw: tk(s, [[0, 24], [0.45, 22], [0.75, 6], [h0 + 0.5, 0], [2.9, 0], [3.3, 14]]), pitch: tk(s, [[0, -6], [0.8, 2], [h0 + 0.4, -3]]), roll: tk(s, [[0, 2], [c0 + 0.2, -3], [h0 + 0.3, 4], [2.6, 0]]), look: tk(s, [[0, [0.7, -0.4]], [c0, [0.7, -0.4]], [c0 + 0.12, [0, 0]], [h0 - 0.1, [0.1, 0.1]], [h0 + 0.7, [0, 0]], [h0 + 0.95, [-0.8, -0.2]], [2.95, [-0.8, -0.2]], [3.12, [0.85, -0.35]]]), expr: ex(s, [[0, HOPE1], [c0 - 0.28, "frozen", 0.2], [c0 + 0.02, "lipsShut", 0.12]]), tremble: 0.3 + 0.7 * seg(s, h0, h0 + 0.8), blink: s < h0 + 0.5 ? 0 : undefined });
   const bump = lin(s, h0 + 0.36, h0 + 0.4) , caps = [0, 1, 2, 3, 4, 5, 6].map((i) => [h0 + 0.36 + 0.16 * hash(i), 300 + i * 78 + 60 * hash(i + 9), 868, 6 + 15 * hash(i + 4) ** 2]);
   const R = storm("WHITE", { t, pile: true, light: { at: L, a: 0.8 * (1 - 0.5 * ease(s / x.d)), swing: 12 * Math.sin(t * 2.4), r: 120 }, skip: face({ ...g0, y: g0.y + drop }, 1.15) }); void bump;
   return push(1 + 0.08 * ease(s / x.d), [520, 1250], R.back + clumps(s, caps.slice(0, 3), { floor: () => 2100 }) + g.svg + clumps(s, caps.slice(3), { floor: () => 1130 + 0 * drop }) + R.front);
