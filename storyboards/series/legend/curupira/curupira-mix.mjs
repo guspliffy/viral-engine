@@ -198,7 +198,7 @@ mud(S(6, 0.1), -20); mud(S(6, 0.55), -21); one("door-heavy", C.door6, -23, 0.6, 
 one("giggle-child", C.jump6 + 0.1, -18, 0.6, { take: 0 }); one("bb-cloth", C.catch6, -13, 0.5, { take: 1 }); one("hand-pat", C.catch6 + 0.03, -19, 0.3, { take: 2, pre: rate(0.8) }); mud(C.catch6 + 0.12, -18); one("kr-basket-creak", C.catch6 + 0.1, -26, 0.5, { take: 1 });
 const M6 = F(6, "B"); cloth(M6 + 0.08, -15, 3); cloth(C.open6 + 0.25, -18, 4); tick(C.open6, -14); tick(C.open6 + 0.12, -16); cloth(V("L08") + 0.25, -18, 0); one("re-skin-crackle", V("L08") + 0.15, -20, 0.5, { take: 0, pre: rate(0.7) }); tick(V("L08") + 0.2, -14); tick(E(6) - 0.06, -16);
 // ==== 7: bang. bang bang. bang bang bang
-const GDB = [-5, -6, -5.5, -5, -4.5, -3.5]; B7.forEach((t, i) => bang(t, i + 1, GDB[i]));
+const GDB = [-9, -10, -10, -10, -8, -5];   // under the words: every word of L09 must stay clear B7.forEach((t, i) => bang(t, i + 1, GDB[i]));
 C.thumps7.forEach((t, i) => { one(i % 2 ? "body-fall" : "sack-thump", t, -13 + i * 0.6, 0.4, { take: i % 4, pre: rate(i % 2 ? 1.1 : 1.2) }); leaf(t + 0.03, -19); }); [B7[0], B7[2]].forEach((t, i) => one("wing-flap", t + 0.2, -25, 0.12, { take: i }));
 B7.forEach((t, i) => i !== 5 && one("seatbelt-click", t + 0.14, -26, 0.2, { take: i })); one("snore", C.idle7 + 0.15, -31, 0.5, { take: 0, pre: rate(1.3) }); one("nails-table", C.idle7 + 0.3, -31, 0.35, { pre: HP(1200) });
 // ==== 8: he loads, she waits
