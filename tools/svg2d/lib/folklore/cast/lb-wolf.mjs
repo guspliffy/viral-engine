@@ -4,14 +4,15 @@
 //   wolf(pose, st) -> { back, front, claws (draw LAST, over the people), at: { ... } }.   st.t = seconds (breath, hair); every number below has a default from BP.VIEWS
 //   "head"       { x, y, k (90..620), yaw -45..45, pitch, roll, jaw 0..1 (.25 hangs, 1 howls), half -1 | 1 | 0 (screen side of the face that lies black) }
 //   "over"       24a, 25a (BP OVER, but x 407: at 345 the house's door frame cuts its dark eye). { slide 0..1 (drive it LINEAR over 0.5 s, the ease and the small overshoot are inside), lean 0..1 (linear; the brow goes to st.to = [x, y] px, default beside her temple), jaw, breath 0..1 (one breath), sway (px), shawlY (where the hair meets her shawl) }
-//                back + front = the room (house("OVER", t, { inside })), then H.mid, Mama, then claws = its hair that lies down on her shawl
-//   "unfold"     23: { u 0..6 (joints opened: 1 right arm, 2 left arm, 3 hip, 4 hip, 5 the back goes up to the beams, 6 the head comes round), beams (y the spine leans on, default 528 = house RUN at("beams")), bed [x, y] (top of the 6th bed, default at("bed6")), floor (y), howl 0..1 (after u = 6), x, y, k (head at u = 6), dark }
+//                back + front = the room (house("OVER", t, { inside })), then H.mid, then EDGE = its left arm with the ribbon and the three fingers round the right door post, then Mama, then claws = its hair that lies down on her shawl
+//                the arm follows slide by itself (it comes first, the face after it); extra: grip 0..1 (default from slide .7 .. 1: the fingers close on the wood one after the other), tap 0..1 (default by itself: the middle finger lifts once every 3.4 s; tap: 0 = dead still; tapAt shifts it in s)
+//   "unfold"     23: { u 0..6 (joints opened: 1 right arm, 2 left arm, 3 hip, 4 hip, 5 the back goes up to the beams, 6 the head comes round), beams (y the spine leans on, default 528 = house RUN at("beams")), bed [x, y] (top of the 6th bed, default at("bed6")), floor (y), howl 0..1 (after u = 6), x, y, k (head at u = 6), dark (default 0) }
 //                back + front go into house("RUN", t, { inside }); Mama stands before it. at.wristL = the ribbon. u = unfoldU(t, x.cues.unfold): joints 1-4 open in 0.16 s with a tiny settle, the back takes 0.3 s, the head 0.5 s: start howl >= 0.45 s after the LAST cue
 //   "far"        6: { x, y, k (head up, BP HILL), ground (1360, feet; sheep in front hide them), lift 0..1 (linear: 0 = head down behind a back) }
 //   "passBack"   20b: { win: [x0, y0, x1, y1] (default BP PEEK window; clipped to it, bars go over it), u 0..1 left -> right: 0 not there yet, .15 to .75 fills the window, 1 gone. MUST "not finished": run 0 -> .6 }
 //   "under"      22a, c: { x (middle), y (mattress), w, h, rise 0..1 (one knob after the other, six), dark }   draw it behind Mama
 //   "hand"       15b, 21: lb-wolf-hand.mjs header (layers with mamaHands, numbers for 21)
-//   "clawsEdge"  24b: { x, y (middle of the three finger bends), k, open 0..1 (the middle one stretches) }  -> claws
+//   "clawsEdge"  24b: { x, y (middle of the three finger bends), k, open 0..1 (the middle one stretches) }  -> claws (bony fingers: lb-wolf-edge.mjs)
 //   "feetShadow" 26: { x, y (the gold line), w (a foot), h (height of the line), spill (px on the sill), u 0..1 (one step: first the one foot, then the other) }  -> front, drawn over the line
 //   eyesOpen({ L: [x, y], R: [x, y] (px, the boy's eyes), rx (half width of an eye), ang, open 0..1, skin, lid })  -> svg: 28b, the lids go up from white eyes with a red point
 //   ribbon(o): lb-wolf-hand.mjs header
@@ -77,7 +78,7 @@ function under(o) {
 }
 // ---- 24, 25a: THE FACE OVER HER SHOULDER
 function over(o) {
-  const v = V.OVER.heads.wolf, { t = 0, k = v.k, slide = 1, lean = 0, dark = .28, warm = .75, rim = E.moonRim, breath = 0, sway = 0 } = o, s = clamp(slide), e = ease(s), ovs = .035 * Math.sin(Math.PI * span(s, .7, 1)), l = ease(lean);
+  const v = V.OVER.heads.wolf, { t = 0, k = v.k, slide = 1, lean = 0, dark = .28, warm = .75, rim = E.moonRim, breath = 0, sway = 0 } = o, s = clamp(slide), e = ease(s), ovs = .04 * Math.sin(Math.PI * span(s, .7, 1)) ** 2, l = ease(lean);
   let x = (o.x ?? v.x + 62) - (1 - e - ovs) * 1.0 * k, y = (o.y ?? v.y) + (1 - e) * .12 * k + .006 * k * T01(t, 1.7), roll = lerp(-7, 0, e) + 22 * l + .5 * T01(t, 1.1); const hO = { t, k, yaw: (o.yaw ?? v.yaw) + 10 * l - 14 * (1 - e), pitch: (o.pitch ?? v.pitch) + 3 * l, jaw: (o.jaw ?? .25) + .07 * Math.sin(Math.PI * breath) - .08 * l, half: o.half ?? -1, warm, rim, breath, sway: sway - 60 * Math.sin(Math.PI * s) * (s < 1 ? 1 : 0), hang: 1 };
   if (l > 0) { const f = head({ ...hO, x, y, roll, log: false }).at.forehead, to = o.to ?? [V.OVER.heads.mama.x - 118, V.OVER.heads.mama.y - 108]; x += (to[0] - f[0]) * l; y += (to[1] - f[1]) * l; }
   // it stands behind the door post with its back at the ceiling and lets the head hang down to her: neck and shoulder come from the upper left
