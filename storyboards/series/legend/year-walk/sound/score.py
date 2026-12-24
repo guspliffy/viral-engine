@@ -128,7 +128,7 @@ s = Seg("7A string stab, the fir falls", fall, 1.6, -15, stop=FR(7, "B", .0), da
 for n in ["D2", "Eb2", "A2"]: s.note("vc", n, fall, 1.0, g=.7, swell=(1.3, .1), att=.004, rel=.2, loud=True, hum=False)
 s.note("sv", "A5", fall, .9, g=.5, swell=(1.3, .1), att=.004, rel=.2, loud=True, hum=False)
 s.drum(hc.BD % "f_1", fall, .6); s.end()
-rs, re_ = FR(7, "B"), E(7) - .25
+rs, re_ = FR(7, "B"), E(7) - .3
 s = Seg("7B plucks run round, stop dead at the sink", rs, 0, -19, stop=re_, damp=.01)
 t, i = rs, 0
 while t < re_ - .03:
