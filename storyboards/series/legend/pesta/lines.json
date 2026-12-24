@@ -1,0 +1,506 @@
+{
+ "_about": "The rake or the broom (Pesta, Norway), folklore recipe A, 24 Dec 2026, v2 LOCKED. N the usual storyteller, P the old woman (only reads names), G the girl, M the new mother. Voice base names. Bird calls are sounds, not lines. L27 = the same words as L01 on purpose.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "P": {
+   "cast": "hag"
+  },
+  "G": {
+   "cast": "girl"
+  },
+  "M": {
+   "cast": "mother-2"
+  }
+ },
+ "say": {},
+ "lines": [
+  [
+   "L01",
+   "N",
+   "If she sweeps, everyone here dies.",
+   "low, close, plain"
+  ],
+  [
+   "L02",
+   "N",
+   "If she rakes, some slip through.",
+   "a little hope"
+  ],
+  [
+   "L03",
+   "N",
+   "In Norway, they call her Pesta. The plague.",
+   "dark, clear on the name"
+  ],
+  [
+   "L04",
+   "N",
+   "She has been to every house in this valley.",
+   "telling"
+  ],
+  [
+   "L05",
+   "N",
+   "This is the last one with smoke.",
+   "quiet"
+  ],
+  [
+   "L06",
+   "N",
+   "To read the names, she needs a free hand.",
+   "tense"
+  ],
+  [
+   "L07",
+   "P",
+   "Father. Mother. The little one.",
+   "reading, slow, pleased"
+  ],
+  [
+   "L08",
+   "P",
+   "And one more.",
+   "very quiet, close"
+  ],
+  [
+   "L09",
+   "N",
+   "So the girl took the broom.",
+   "breathless"
+  ],
+  [
+   "L10",
+   "N",
+   "Now she only had the rake.",
+   "tense"
+  ],
+  [
+   "L11",
+   "N",
+   "One tooth to the left. One tooth to the right.",
+   "very slow"
+  ],
+  [
+   "L12",
+   "N",
+   "In the bed, nobody slipped through.",
+   "quiet, flat"
+  ],
+  [
+   "L13",
+   "N",
+   "And the old woman moved on.",
+   "empty relief"
+  ],
+  [
+   "L14",
+   "G",
+   "Mama?",
+   "small, hopeful"
+  ],
+  [
+   "L15",
+   "N",
+   "The broom wouldn't burn.",
+   "short"
+  ],
+  [
+   "L16",
+   "N",
+   "So she hid it where the old woman would never look.",
+   "firm"
+  ],
+  [
+   "L17",
+   "N",
+   "All winter, she had only the birds.",
+   "warm"
+  ],
+  [
+   "L18",
+   "N",
+   "And she forgot every word but theirs.",
+   "warm, a little strange"
+  ],
+  [
+   "L19",
+   "N",
+   "She thought it only killed in the old woman's hands.",
+   "light, then slower"
+  ],
+  [
+   "L20",
+   "N",
+   "It doesn't matter who sweeps. Everyone else dies.",
+   "dark, certain"
+  ],
+  [
+   "L21",
+   "N",
+   "She was burying it when they found her.",
+   "faster"
+  ],
+  [
+   "L22",
+   "N",
+   "They thought it was all she owned. So they took it along.",
+   "gentle, terrible"
+  ],
+  [
+   "L23",
+   "M",
+   "And what's your name, little bird?",
+   "warm, laughing"
+  ],
+  [
+   "L24",
+   "N",
+   "That night, for the first time, she let go of it.",
+   "very warm"
+  ],
+  [
+   "L25",
+   "M",
+   "What a good broom you brought us!",
+   "happy, kind"
+  ],
+  [
+   "L26",
+   "M",
+   "Sing, little bird! Let me do this for you.",
+   "loving"
+  ],
+  [
+   "L27",
+   "N",
+   "If she sweeps, everyone here dies.",
+   "exactly like the first line"
+  ],
+  [
+   "L101",
+   "N",
+   "If she sweeps, everyone here dies.",
+   "low, close, plain"
+  ],
+  [
+   "L102",
+   "N",
+   "If she rakes, some slip through.",
+   "a little hope"
+  ],
+  [
+   "L103",
+   "N",
+   "In Norway, they call her Pesta. The plague.",
+   "dark, clear on the name"
+  ],
+  [
+   "L104",
+   "N",
+   "She has been to every house in this valley.",
+   "telling"
+  ],
+  [
+   "L105",
+   "N",
+   "This is the last one with smoke.",
+   "quiet"
+  ],
+  [
+   "L106",
+   "N",
+   "To read the names, she needs a free hand.",
+   "tense"
+  ],
+  [
+   "L107",
+   "P",
+   "Father. Mother. The little one.",
+   "reading, slow, pleased"
+  ],
+  [
+   "L108",
+   "P",
+   "And one more.",
+   "very quiet, close"
+  ],
+  [
+   "L109",
+   "N",
+   "So the girl took the broom.",
+   "breathless"
+  ],
+  [
+   "L110",
+   "N",
+   "Now she only had the rake.",
+   "tense"
+  ],
+  [
+   "L111",
+   "N",
+   "One tooth to the left. One tooth to the right.",
+   "very slow"
+  ],
+  [
+   "L112",
+   "N",
+   "In the bed, nobody slipped through.",
+   "quiet, flat"
+  ],
+  [
+   "L113",
+   "N",
+   "And the old woman moved on.",
+   "empty relief"
+  ],
+  [
+   "L114",
+   "G",
+   "Mama?",
+   "small, hopeful"
+  ],
+  [
+   "L115",
+   "N",
+   "The broom wouldn't burn.",
+   "short"
+  ],
+  [
+   "L116",
+   "N",
+   "So she hid it where the old woman would never look.",
+   "firm"
+  ],
+  [
+   "L117",
+   "N",
+   "All winter, she had only the birds.",
+   "warm"
+  ],
+  [
+   "L118",
+   "N",
+   "And she forgot every word but theirs.",
+   "warm, a little strange"
+  ],
+  [
+   "L119",
+   "N",
+   "She thought it only killed in the old woman's hands.",
+   "light, then slower"
+  ],
+  [
+   "L120",
+   "N",
+   "It doesn't matter who sweeps. Everyone else dies.",
+   "dark, certain"
+  ],
+  [
+   "L121",
+   "N",
+   "She was burying it when they found her.",
+   "faster"
+  ],
+  [
+   "L122",
+   "N",
+   "They thought it was all she owned. So they took it along.",
+   "gentle, terrible"
+  ],
+  [
+   "L123",
+   "M",
+   "And what's your name, little bird?",
+   "warm, laughing"
+  ],
+  [
+   "L124",
+   "N",
+   "That night, for the first time, she let go of it.",
+   "very warm"
+  ],
+  [
+   "L125",
+   "M",
+   "What a good broom you brought us!",
+   "happy, kind"
+  ],
+  [
+   "L126",
+   "M",
+   "Sing, little bird! Let me do this for you.",
+   "loving"
+  ],
+  [
+   "L127",
+   "N",
+   "If she sweeps, everyone here dies.",
+   "exactly like the first line"
+  ],
+  [
+   "L201",
+   "N",
+   "If she sweeps, everyone here dies.",
+   "low, close, plain"
+  ],
+  [
+   "L202",
+   "N",
+   "If she rakes, some slip through.",
+   "a little hope"
+  ],
+  [
+   "L203",
+   "N",
+   "In Norway, they call her Pesta. The plague.",
+   "dark, clear on the name"
+  ],
+  [
+   "L204",
+   "N",
+   "She has been to every house in this valley.",
+   "telling"
+  ],
+  [
+   "L205",
+   "N",
+   "This is the last one with smoke.",
+   "quiet"
+  ],
+  [
+   "L206",
+   "N",
+   "To read the names, she needs a free hand.",
+   "tense"
+  ],
+  [
+   "L207",
+   "P",
+   "Father. Mother. The little one.",
+   "reading, slow, pleased"
+  ],
+  [
+   "L208",
+   "P",
+   "And one more.",
+   "very quiet, close"
+  ],
+  [
+   "L209",
+   "N",
+   "So the girl took the broom.",
+   "breathless"
+  ],
+  [
+   "L210",
+   "N",
+   "Now she only had the rake.",
+   "tense"
+  ],
+  [
+   "L211",
+   "N",
+   "One tooth to the left. One tooth to the right.",
+   "very slow"
+  ],
+  [
+   "L212",
+   "N",
+   "In the bed, nobody slipped through.",
+   "quiet, flat"
+  ],
+  [
+   "L213",
+   "N",
+   "And the old woman moved on.",
+   "empty relief"
+  ],
+  [
+   "L214",
+   "G",
+   "Mama?",
+   "small, hopeful"
+  ],
+  [
+   "L215",
+   "N",
+   "The broom wouldn't burn.",
+   "short"
+  ],
+  [
+   "L216",
+   "N",
+   "So she hid it where the old woman would never look.",
+   "firm"
+  ],
+  [
+   "L217",
+   "N",
+   "All winter, she had only the birds.",
+   "warm"
+  ],
+  [
+   "L218",
+   "N",
+   "And she forgot every word but theirs.",
+   "warm, a little strange"
+  ],
+  [
+   "L219",
+   "N",
+   "She thought it only killed in the old woman's hands.",
+   "light, then slower"
+  ],
+  [
+   "L220",
+   "N",
+   "It doesn't matter who sweeps. Everyone else dies.",
+   "dark, certain"
+  ],
+  [
+   "L221",
+   "N",
+   "She was burying it when they found her.",
+   "faster"
+  ],
+  [
+   "L222",
+   "N",
+   "They thought it was all she owned. So they took it along.",
+   "gentle, terrible"
+  ],
+  [
+   "L223",
+   "M",
+   "And what's your name, little bird?",
+   "warm, laughing"
+  ],
+  [
+   "L224",
+   "N",
+   "That night, for the first time, she let go of it.",
+   "very warm"
+  ],
+  [
+   "L225",
+   "M",
+   "What a good broom you brought us!",
+   "happy, kind"
+  ],
+  [
+   "L226",
+   "M",
+   "Sing, little bird! Let me do this for you.",
+   "loving"
+  ],
+  [
+   "L227",
+   "N",
+   "If she sweeps, everyone here dies.",
+   "exactly like the first line"
+  ]
+ ]
+}
