@@ -239,15 +239,16 @@ HAS.push(27);
 SHOTS[28] = (t, x, h) => {
   const s = x.s, v = V.STEPS, o = { t }, R = GO.outside("STEPS", { t, door: sm(h("door"), h("door") + .4, s) }), come = sm(h("door") + .15, h("stand"), s), st = h("stand"), hd = (i) => sm(h("heads") + i * .16, h("heads") + i * .16 + .24, s), stop = sm(st - .1, st + .15, s), hat = h("hat");
   const at = (w, a, b = [0, 0]) => { const [X, Y, K] = v.people[w], sc = lerp(.72, 1, come); return { x: lerp(a[0], X + b[0], come), y: lerp(a[1], Y + b[1], come) - 6 * Math.abs(Math.sin(come * 9)) * (1 - stop), k: K * sc }; };
-  const hu = PP.person("husband", { ...at("husband", [765, 660]), ...o, t: t + 1, wear: "wedding", yaw: -14, headYaw: lerp(-6, -34, stop), expr: { from: "smile", to: "gone", u: sm(st + .15, st + .7, s) }, look: [-.8, .5], pose: come < 1 && come > 0 ? "walk" : "stand", step: come * 1.5, stride: .5 });
-  const b = at("girl", [690, 700]), bk = b.k / 175, br = PP.person("girl", { ...b, ...o, wear: "wedding", yaw: -10, headYaw: lerp(-26, -30, stop), pitch: 14 * hd(5), expr: { from: "bride", to: "doubt", u: sm(st, st + .5, s) }, look: [-.6, lerp(.3, 1, hd(5))], scarf: blueBow(), hands: { L: { at: [b.x - 20 * bk, b.y + 362 * bk], z: .72, pose: "cover", aim: [1, .5, .1], palm: "down", pole: [-1, .8, 0] }, R: { at: [b.x + 12 * bk, b.y + 356 * bk], z: .8, pose: "cover", aim: [-1, .5, .1], palm: "down", pole: [1, .8, 0] } } });
+  const hu = PP.person("husband", { ...at("husband", [772, 662]), ...o, t: t + 1, wear: "wedding", yaw: -14, headYaw: lerp(-6, -34, stop), expr: { from: "smile", to: "gone", u: sm(st + .15, st + .7, s) }, look: [-.8, .5], pose: come < 1 && come > 0 ? "walk" : "stand", step: come * 1.5, stride: .5 });
+  const b = at("girl", [712, 706]), bk = b.k / 175, br = PP.person("girl", { ...b, ...o, wear: "wedding", yaw: -10, headYaw: lerp(-26, -30, stop), pitch: 14 * hd(5), expr: { from: "bride", to: "doubt", u: sm(st, st + .5, s) }, look: [-.6, lerp(.3, 1, hd(5))], scarf: blueBow(), hands: { L: { at: [b.x - 20 * bk, b.y + 362 * bk], z: .72, pose: "cover", aim: [1, .5, .1], palm: "down", pole: [-1, .8, 0] }, R: { at: [b.x + 12 * bk, b.y + 356 * bk], z: .8, pose: "cover", aim: [-1, .5, .1], palm: "down", pole: [1, .8, 0] } } });
+  const dr = sm(h("door") - .1, h("door") + .4, s), cid = GB.uid("d"), out = dr < 1 ? `<clipPath id="${cid}"><rect x="${733 - 150 * dr}" y="300" width="${300 * dr}" height="1500"/></clipPath><g clip-path="url(#${cid})">${hu.svg + br.svg}</g>` : hu.svg + br.svg;
   // the sheriff: hand to the brim, hat off, down before his chest. He speaks all the while
   const [sx, sy, sk] = v.people.sheriff, S0 = { ...o, x: sx - 26, y: sy, k: sk, yaw: -40, headYaw: lerp(-58, -66, stop), expr: { from: "tired", to: "shaken", u: sm(hat - .4, hat + .3, s) }, look: [-.8, -.1], talk: x.talk("L23", t) }, up = sm(hat - .42, hat - .06, s), dn = sm(hat, hat + .55, s), hx = lerp(sx - 34, 790, dn), hy = lerp(sy - .3 * sk, 1300, dn) - 60 * Math.sin(Math.PI * dn) * (1 - dn), off = s >= hat;
   const lh = off ? [hx - lerp(.44, .1, dn) * sk, hy + lerp(.0, .08, dn) * sk] : [lerp(790, sx - 34 - .44 * sk, up), lerp(1360, sy - .3 * sk, up)];
   const sh = PP.person("sheriff", { ...S0, hat: !off, hands: { L: { at: lh, z: lerp(.62, .5, dn), pose: "grip", aim: off ? [lerp(.6, -.35, dn), lerp(-.5, .9, dn), .15] : [lerp(-.35, .6, up), lerp(.9, -.5, up), .15], pole: [-1, .6, 0], ...(off ? { held: () => hatArt("sheriff", { x: hx, y: hy, k: sk, yaw: lerp(-60, -30, dn), pitch: 20 * dn, roll: -10 * Math.sin(Math.PI * dn) }) } : {}) } } });
-  const m = PP.person("mother", { ...who("STEPS", "mother"), ...o, wear: "coat", armLong: 1.2, yaw: 138, headYaw: 112, expr: "iron", hands: { R: { at: [470, 775 + 5 * Math.sin(t * 1.7)], z: .05, pose: "fist", aim: [.12, -1, 0], pole: [1, .6, .3], held: (q) => SC.cloth({ mode: "hang", x: q.x, y: q.y, k: 300, col: "yellow", t, earth: 1 }).svg } } });
+  const m = PP.person("mother", { ...who("STEPS", "mother"), ...o, wear: "coat", armLong: 1.2, yaw: 138, headYaw: 112, expr: "iron", hands: { R: { at: [470, 775 + 5 * Math.sin(t * 1.7)], z: .05, pose: "fist", aim: [.12, -1, 0], pole: [1, .6, .3], held: (q) => `<g transform="rotate(${(58 + 4 * Math.sin(t * 2.3)).toFixed(2)} ${q.x.toFixed(1)} ${q.y.toFixed(1)})">${SC.cloth({ mode: "hang", x: q.x, y: q.y, k: 330, col: "yellow", t, earth: 1 }).svg}</g>` } } });
   const gs = [[90, 760, 118, 1, 44], [215, 720, 112, 4, 36], [520, 700, 108, 5, -24]].map(([X, Y, K, n, yaw], i) => { const w = hd(i + .4), toY = i < 2 ? 62 : -34, toB = i < 2 ? 46 : 58; return PP.person("guest", { x: X, y: Y, k: K, n, yaw: i < 2 ? yaw : 10, headYaw: lerp(toY, toB, w), pitch: lerp(4, -3, w), expr: w > .5 ? "stare" : "calm", look: [i < 2 ? .7 : lerp(-.7, .8, w), lerp(.3, -.1, w)], t: t + i }).svg; });
-  return cam(lerp(1, 1.09, sm(0, x.d, s)), [540, 800], 0, 0, R.back + hu.svg + br.svg + R.mid + gs.join("") + sh.svg + m.svg + R.front + R.light);
+  return cam(lerp(1, 1.09, sm(0, x.d, s)), [540, 800], 0, 0, R.back + out + R.mid + gs.join("") + sh.svg + m.svg + R.front + R.light);
 };
 HAS.push(28);
 
@@ -261,20 +262,27 @@ SHOTS[29] = (t, x, h) => {
 HAS.push(29);
 
 // ---------------------------------------------------------------- 31, 32A: she sits at the foot of his bed
+// his grey prison blanket: he lies under it; low 0..1 = it slides off him
+function blanket(low, t) {
+  const d = 330 * low, P = [[-140, 1560], [60, 1530], [250, 1500], [420, 1540], [560, 1640], [640, 1800], [690, 2060], [-140, 2060]].map(([a, b]) => [a - 60 * low, b + d + 5 * Math.sin(t * 1.6) * (b < 1700 ? 1 : 0)]);
+  const c = `M${P[0]}C${P[1]} ${P[1]} ${P[2]}S${P[3]} ${P[4]}S${P[5]} ${P[6]}L${P[7]}Z`;
+  return `<path d="${c}" fill="${M.prisonS}" stroke="${INK}" stroke-width="8" stroke-linejoin="round"/><path d="M${P[1][0]} ${P[1][1] + 34}C${P[2][0]} ${P[2][1] + 20} ${P[3][0]} ${P[3][1] + 30} ${P[4][0] - 26} ${P[4][1] + 26}" fill="none" stroke="${M.prisonL}" stroke-width="16" opacity=".55"/>` + [[[120, 1600], [150, 1720], [90, 1900]], [[330, 1590], [300, 1740], [380, 1920]], [[470, 1680], [500, 1780], [500, 1920]]].map((a) => `<path d="M${a[0][0] - 60 * low} ${a[0][1] + d}Q${a[1][0] - 60 * low} ${a[1][1] + d} ${a[2][0] - 60 * low} ${a[2][1] + d}" fill="none" stroke="${M.ink}" stroke-width="6" stroke-linecap="round" opacity=".6"/>`).join("");
+}
 function cellView(t, q) {
   const R = RO.room("CELL", { t, door: q.door ?? 0 }), C = q.clara ? claraBack({ ...who("CELL", "clara"), seat: V.CELL.seat, ...CELLC, ...q.clara }).svg : "", p = PP.person("husband", { ...who("CELL", "prisoner"), t, wear: "prison", yaw: 30, headYaw: 60, expr: "terror", look: [.8, -.3], legs: false, rim: E.moonRim, ...q.man });
-  return cam(q.z ?? 1, q.p ?? [600, 960], q.dx ?? 0, q.dy ?? 0, R.back + R.mid + G(q.sink ? `translate(0 ${q.sink})` : "translate(0 0)", C) + (q.dark ?? "") + p.svg + R.front + R.light) + (q.over ?? "");
+  return cam(q.z ?? 1, q.p ?? [600, 960], q.dx ?? 0, q.dy ?? 0, R.back + R.mid + G(q.sink ? `translate(0 ${q.sink.toFixed(2)})` : "translate(0 0)", `<g opacity="${(q.seen ?? 1).toFixed(3)}">${C}</g>`) + p.svg + blanket(q.low ?? 0, t) + R.front + R.light) + (q.over ?? "");
 }
+const REST = { L: { at: [360, 1700], z: .7, pose: "flat", aim: [.5, -.2, 0], pole: [-.6, 1, 0] }, R: { at: [430, 1720], z: .8, pose: "flat", aim: [-.4, -.2, 0], pole: [1, 1, 0] } };
 SHOTS[31] = (t, x, h) => {
   const s = x.s, sh = h("doorshut"), mo = h("moon"), a = h("head"), c = h("creak");
   if (s < sh + .3) return cellView(t, { door: in2(0, sh, s), man: { expr: "hollow", headYaw: 20, look: [0, 0], roll: -16, x: 250, y: 1270 }, dx: jerk(s, sh, 10, 9, 14), over: veil(E.mouth, sm(sh - .1, sh, s)) });
-  const turn = sm(a, a + .55, s), see = sm(a + .5, a + .75, s), light = sm(c - .1, c + .35, s), dip = 7 * jerk(s, c, 1, 1.8, 5) + 0;
-  return cellView(t, { z: lerp(1.0, 1.1, sm(mo, x.d, s)), p: [640, 900], clara: { head: { turn: 0, tilt: 9 } }, dark: "", sink: dip,
-    man: { x: 250, y: 1270 + dip * .6, roll: lerp(-20, -8, turn), yaw: lerp(14, 30, turn), headYaw: lerp(4, 64, turn), expr: { from: "hollow", to: "terror", u: see }, look: [lerp(0, .9, turn), lerp(.2, -.4, turn)], blink: 1 - sm(mo + .2, mo + .4, s) }, over: veil(E.mouth, 1 - sm(mo - .06, mo + .45, s)) + (light < 1 ? "" : "") });
+  const turn = sm(a, a + .55, s), see = sm(a + .5, a + .75, s), dip = 7 * jerk(s, c, 1, 1.8, 5);
+  return cellView(t, { z: lerp(1.0, 1.1, sm(mo, x.d, s)), p: [640, 900], clara: { head: { turn: 0, tilt: 9 } }, seen: sm(c - .04, c + .12, s), sink: dip,
+    man: { hands: REST, x: 250, y: 1270 + dip * .6, roll: lerp(-20, -8, turn), yaw: lerp(14, 30, turn), headYaw: lerp(4, 64, turn), expr: { from: "hollow", to: "terror", u: see }, look: [lerp(0, .9, turn), lerp(.2, -.4, turn)], blink: Math.max(1 - sm(mo + .2, mo + .4, s), bump(c - .14, c + .16, s)) }, over: veil(E.mouth, 1 - sm(mo - .06, mo + .45, s)) });
 };
 SHOTS["32A"] = (t, x, h) => {
   const s = x.s, T = (v) => turnSteps(v - h("turn1"), { n: 1, deg: 36, move: h("stop1") - h("turn1"), stop: .2 }), L = in2(h("lunge"), .84, s) ** .8, up = sm(h("turn1") + .1, h("lunge") + .1, s);
-  return cellView(t, { z: lerp(1.1, 1.24, L), p: [640, 900], clara: { head: { turn: T(s), tilt: 9 * (1 - L) }, late: { turn: T(s - .1) } }, sink: 4 * L,
-    man: { x: lerp(250, 470, L), y: lerp(1270, 1130, L) - 14 * up, roll: lerp(-8, 8, L), yaw: lerp(30, 62, L), headYaw: lerp(64, 78, L), lean: 14 * L, look: [.9, -.5], hands: { L: { at: [lerp(360, 610, L), lerp(1640, 830, L)], z: .7, pose: "flat", aim: [.5, -.8, 0], pole: [-.6, 1, 0] }, R: { at: [lerp(470, 800, L), lerp(1640, 850, L)], z: .8, pose: "flat", aim: [.4, -.8, 0], pole: [1, 1, 0] } } } });
+  return cellView(t, { z: lerp(1.1, 1.24, L), p: [640, 900], clara: { head: { turn: T(s), tilt: 9 * (1 - L) }, late: { turn: T(s - .1) } }, sink: 4 * L, low: sm(h("lunge") - .1, .7, s),
+    man: { x: lerp(250, 470, L), y: lerp(1270, 1130, L) - 14 * up, roll: lerp(-8, 8, L), yaw: lerp(30, 62, L), headYaw: lerp(64, 78, L), lean: 14 * L, look: [.9, -.5], hands: { L: { at: [lerp(360, 610, L), lerp(1700, 830, L)], z: .7, pose: "flat", aim: [.5, -.8, 0], pole: [-.6, 1, 0] }, R: { at: [lerp(430, 800, L), lerp(1720, 850, L)], z: .8, pose: "flat", aim: [.4, -.8, 0], pole: [1, 1, 0] } } } });
 };
 HAS.push(31);
