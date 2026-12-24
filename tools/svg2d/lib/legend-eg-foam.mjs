@@ -21,7 +21,7 @@ export const CAMS = {
   DUNE: { hy: 560, f: 1500, h: 6.2, e: [925, -6], run: 18, out: 6, calm: 2.5, lip: 7, ps: 6 },
   FEET: { hy: -500, f: 2600, h: 1.34, e: [1560, -4], run: 1.7, out: 0.95, calm: 1.05, lip: 1.05 },
   HAND: { flat: 1500, e: [1500, -7], run: 1.5, out: 0.98, calm: 1.6, lip: 0.92, ps: 1.2 },
-  LAST: { hy: 690, f: 1500, h: 0.577, e: [1338, 1.5], sea: -1, run: 0.62, out: 0.3, calm: 0.7, lip: 0.85, ps: 0.74, fat: 1.35, pat: "close", ridges: [[0.16, 0.8, 0.25], [0.36, 0.95, 0.4], [0.56, 0.8, 0.3], [0.78, 0.72, 0.28], [1.0, 0.6, 0.25]] },
+  LAST: { hy: 690, f: 1500, h: 0.577, e: [1338, 1.5], sea: -1, run: 0.62, out: 0.3, calm: 0.7, lip: 0.85, ps: 0.95, fat: 1.15, pat: "close", ridges: [[0.16, 0.8, 0.25], [0.36, 0.9, 0.36], [0.55, 0.75, 0.42]] },
 };
 const GR = {};
 export function ground(view) {
@@ -36,7 +36,7 @@ const span = (G, d, x0 = -70, x1 = 1150) => { const f = (X) => { let u = (X - 54
 // ---------------------------------------------------------------- THE LACE: a net of real cells (Voronoi), small and dense at the edge, wide and thin toward the sea. Built once; every frame only moves its corners.
 const PER = 4.2; const PATS = {};
 function pattern(kind) {
-  if (PATS[kind]) return PATS[kind]; const [D, a0, a1, sd] = { fine: [1.15, 0.05, 0.17, 3], wide: [0.36, 0.12, 0.2, 9], close: [1.15, 0.05, 0.1, 5], net: [1.6, 0.12, 0.12, 21] }[kind], pts = []; let d = -a0 * 1.5, j = 0, even = kind === "net";
+  if (PATS[kind]) return PATS[kind]; const [D, a0, a1, sd] = { fine: [1.15, 0.05, 0.17, 3], wide: [0.36, 0.12, 0.2, 9], close: [1.15, 0.042, 0.078, 5], net: [1.6, 0.12, 0.12, 21] }[kind], pts = []; let d = -a0 * 1.5, j = 0, even = kind === "net";
   while (d < D + a1 * 1.5) { const c = lerp(a0, a1, clamp(d / D) ** 0.8), m = Math.round(PER / (c * 1.12)); for (let i = 0; i < m; i++) { const q = sd * 57 + j * 131 + i * 3.7, z = Math.abs(d) < a0 && !even ? 0.12 : even ? 0.36 : 0.5; if (!even && d > a0 && d < D && hash(q + 7) < 0.17) continue; pts.push([((i + (j % 2) * 0.5 + jit(q, even ? 0.36 : 0.5)) / m) * PER, d + jit(q + 1, z * c), c]); } d += c; j++; }
   const V = [], grid = new Map(), idOf = (u, v) => { const w = ((u % PER) + PER) % PER, gx = Math.round(w * 2000), gy = Math.round(v * 2000), mm = PER * 2000; for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const k = grid.get(`${(gx + a + mm) % mm},${gy + b}`); if (k !== undefined) return k; } V.push([w, v]); grid.set(`${gx % mm},${gy}`, V.length - 1); return V.length - 1; };
   const all = pts.map(([u, v, c], i) => { if (v < -a0 * 1.2) return null; let poly = [[-3 * c, -3 * c, -1], [3 * c, -3 * c, -1], [3 * c, 3 * c, -1], [-3 * c, 3 * c, -1]];
@@ -88,7 +88,7 @@ function heapSvg(L, C, o = {}) {
   const w = o.ink ?? 5, ys = [0, ...(o.drop ? [o.drop] : [])], ids = [["", m, 0], ...dots.map((d, i) => ["d", d, i]).filter(Boolean)].filter((v) => v[1]).map(([k, d, i]) => [EG.uid("h"), k, d, i]), use = (id, y, a) => `<use href="#${id}"${y ? ` y="${r1(y)}"` : ""} ${a}/>`; return `<g stroke-linecap="round"><defs>${ids.map(([id, , d]) => `<path id="${id}" d="${d}"/>`).join("")}</defs>${ids.map(([id, k, , i]) => ys.map((y) => use(id, y, k ? `stroke="${C.ink}" stroke-width="${r1(i * 1.9 + w * 2)}"` : `fill="${C.ink}" stroke="${C.ink}" stroke-width="${r1(w * 2)}"`)).join("")).join("")}${ids.map(([id, k, , i]) => use(id, 0, k ? `stroke="${C.foam}" stroke-width="${r1(i * 1.9)}"` : `fill="${C.foam}"`)).join("")}</g>` + P(c, C.foamD) + S(h, C.foamL, Math.max(2, w * 0.62), 0.95) + (b ? `<path d="${b}" fill="${C.foamL}" stroke="${C.foamD}" stroke-width="${r1(w * 0.36)}"/>` : "");
 }
 export const whiteC = () => ({ foam: M.foam, foamD: mix(M.foamD, M.sea, 0.12), foamL: M.foamL, ink: mix(E.ink, M.deep, 0.45) });
-export const redC = () => ({ foam: RED.foam, foamD: RED.foamD, foamL: RED.foamL, ink: mix(E.ink, RED.foamD, 0.35) });
+export const redC = () => ({ foam: RED.foam, foamD: RED.foamD, foamL: mix(RED.foamL, M.foamL, 0.3), ink: mix(E.ink, RED.foamD, 0.35) });
 // ---------------------------------------------------------------- THE CLOCK. s = seconds since this wave broke (EP.WAVES): < 0 it comes as a swell, 0 .. in runs up, turn, out, then dead
 const W = EP.WAVES, T1 = W.in, T2 = W.in + W.turn, T3 = T2 + W.out;
 export function clock(s, G) {
@@ -120,7 +120,7 @@ function sheet(G, t, o) {
     f += P(d, mix(RED.foamD, M.shal, 0.16), 0.8 * seg(red, 0, 0.16)); }
   const net = (d, c, cd, hair, lit) => { if (!d) return ""; const id = EG.uid("l"); return `<defs><path id="${id}" d="${d}" fill-rule="evenodd"/></defs><use href="#${id}" x="${r1(drop * 0.3)}" y="${r1(drop)}" fill="${cd}"/>${lit ? `<use href="#${id}" x="${r1(-drop * 0.3)}" y="${r1(-drop * 0.45)}" fill="${lit}"/>` : ""}<use href="#${id}" fill="${c}"${hair ? ` stroke="${c}" stroke-width=".5"` : ""}/>`; };
   if (o.streaks) { let a = "", b = ""; const [e0, e1] = span(G, front(0) + 0.2 * ps), m = Math.ceil((e1 - e0) / (0.055 * ps)); for (let i = 0; i < m; i++) { const q2 = sd * 7 + i * 5.1, v = hash(q2 + 1) ** 1.6, u = lerp(e0, e1, (i + hash(q2)) / m), p = G.map(u, front(u) + (0.035 + 0.36 * v) * ps * (o.str ?? 1)), L2 = p[2] * ps * (0.05 + 0.16 * hash(q2 + 2)) * (1 - 0.5 * v), h = p[2] * ps * 0.013 * (1 - 0.55 * v) * (0.6 + 0.8 * hash(q2 + 3)) * o.w; if (h < 0.5) continue; const w2 = L2 * 0.5, k2 = jit(q2 + 4, h * 1.5); a += `M${h5(p[0] - w2)} ${h5(p[1])}q${h5(w2 * 0.5)} ${h5(-h + k2)} ${h5(w2)} ${h5(-h * 0.3)}t${h5(w2)} ${h5(h * 0.4)}q${h5(-w2 * 0.6)} ${h5(h * 1.6 + k2 * 0.4)} ${h5(-w2)} ${h5(h)}t${h5(-w2)} ${h5(-h * 1.1)}`; } f += P(a, C.foam, 0.95); }
-  if (L.d) f += q ? net(L.red, R.foam, R.foamD, 1, R.foamL) + net(L.white, C.foam, C.foamD) : net(L.d, C.foam, C.foamD);
+  if (L.d) f += q ? net(L.red, R.foam, R.foamD, 1, RED.foamL) + net(L.white, C.foam, C.foamD, 1) : net(L.d, C.foam, C.foamD);
   const bubs = (d, K) => (d ? `<path d="${d}" fill="${K.foamL}" stroke="${K.foamD}" stroke-width="1.8"/>` : ""); f += bubs(L.bw, C) + bubs(L.br, R);
   f += "<!--r-->";
   if (q) { const A = [], B = []; for (const h of H) { const v = q(h[0], h[1], h[3], h[4] === 0 && hash(h[3] + 5) < 0.18 ? 0.3 : 0); if (v > 0.02) A.push([h[0], h[1] + h[2] * 0.12 * (1 - v), h[2] * (0.45 + 0.55 * v), h[3], h[4]]); if (v < 0.96) B.push([h[0], h[1] + v * h[2] * 0.45, h[2] * (1 - v) ** 0.7, h[3], h[4]]); } f += heapSvg(A, R, { ink, drop }) + heapSvg(B, C, { ink: ink * 0.8 }); }
@@ -177,13 +177,13 @@ const HGAP = (({ x, y, k, ang }) => [x + Math.cos((ang * Math.PI) / 180) * k * 0
 export function wave(view, t, o = {}) {
   const G = ground(view), ps = G.ps ?? 1, n = o.n ?? 1, s0 = t - (o.w0 ?? 0) - (n - 1) * W.period, st = o.stay ?? 0, s = o.hold ? T1 + 0.1 : s0 < T1 + 0.1 ? s0 : Math.max(T1 + 0.1, s0 - st), stand = o.hold ? 1 : st ? seg(s0, T1 - 0.1, T1 + 0.5) * (1 - seg(s0, T1 + 0.1 + st, T1 + 0.5 + st)) : 0, c = clock(s, G), sd = (o.seed ?? 1) + n * 7, red = o.red ?? 0, bodies = o.bodies ?? [], from = o.from ?? [view === "HAND" ? HGAP : [EP.VIEWS[view]?.hand?.x ?? 540, EP.VIEWS[view]?.hand?.y ?? 1500]];
   const amp = lerp(0.3, 1, sm(c.a)) * ps, lob = G.lobe ?? 1, br = stand * (0.022 * Math.sin(t * 1.35) + 0.012 * Math.sin(t * 2.3 + 1)), front = (u) => { let d = c.D + br * ps + lobes(u / ps, n, sd) * amp * lob; if (stand) d += stand * 0.008 * ps * Math.sin(t * 1.9 + u * 9 / ps); return d; };
-  const out = { back: "", front: "", edge: (x) => { let u = 0; for (let i = 0; i < 12; i++) { const p = G.map(u, front(u)); u += ((x - p[0]) / p[2]) * 0.8; } return G.map(u, front(u))[1]; }, s, live: c.live || !!o.hold, wet: 0, red, swell: "" };
+  const out = { back: "", front: "", edge: (x) => { let u = 0; for (let i = 0; i < 12; i++) { const p = G.map(u, front(u)); u += ((x - p[0]) / p[2]) * 0.8; } return G.map(u, front(u))[1]; }, s, live: c.live || !!o.hold, wet: 0, red, redOf: () => 0 };
   if (!out.live) return out;
   out.back += swell(G, t, c.D, c.rise, sd); if (s > -0.02) { const q = sheet(G, t, { front, seed: sd, str: c.str * (1 + stand * 0.04 * Math.sin(t * 0.8)), w: c.w, size: c.size, lw: 1 - 0.75 * c.out - 0.25 * seg(s, T3, T3 + 0.5), churn: o.hold ? 0.03 : c.churn, high: c.high, bodies, red, from, ridges: G.ridges ?? [[0.17, 0.62, 0.5], [0.4, 0.5, 0.56]], a: seg(s, -0.02, 0.1) * (1 - seg(s, T3, T3 + 0.55)), to: Math.max(0.5 * ps, G.calm + 0.35 * ps - Math.max(0, c.D)) + (o.hold ? 0.6 : 0) }), id = EG.uid("w");
     out.back += q.sheet + (o.hold ? "" : left(G, t, s, n, sd, front)); const alive = s < T3 + 0.55 ? 1 : 0; out.back += `<g id="${id}"${s > T3 ? ` opacity="${r2(1 - seg(s, T3 + 0.05, T3 + 0.6))}"` : ""}>${q.foam}</g>`;
     // in front of the people: the same foam once more, only where it has run past them
     const pass = bodies.filter(([x, , by]) => out.edge(x) > by + 4), fade = s > T3 ? ` opacity="${r2(1 - seg(s, T3 + 0.05, T3 + 0.6))}"` : ""; if (alive && !G.flat && G.sea > 0) out.front += fade ? `<g${fade}>${q.front}</g>` : q.front;
-    const on0 = pass.length || o.hold ? (1 - 0.8 * c.out) * (1 - seg(s, T3, T3 + 0.4)) : 0; out.wet = on0; const rf = red > 0 ? redField(G, red, from) : null, list = o.hold ? bodies : pass; if (list.length && !G.flat) { const wC = whiteC(), rC = redC(); for (const b of list) { const on = (o.hold ? 1 : seg(out.edge(b[0]) - b[2], 4, 55)) * on0; const v = rf ? rf(b[0], b[2]) : 0; if (v < 0.99) out.front += collars(t, [b], on * (1 - v), wC, { sq: G.flat ? 0.9 : G.sq(b[2]) }); if (v > 0.01) out.front += collars(t, [b], on * v, rC, { sq: G.flat ? 0.9 : G.sq(b[2]) }); } } }
+    const on0 = pass.length || o.hold ? (1 - 0.8 * c.out) * (1 - seg(s, T3, T3 + 0.4)) : 0; out.wet = on0; const rf = red > 0 ? redField(G, red, from) : null; if (rf) out.redOf = (x, y) => (y > out.edge(x) - 330 * (G.hy > 0 ? (out.edge(x) - G.hy) / 895 : 1) ? rf(x, y) : 0); const list = o.hold ? bodies : pass; if (list.length && !G.flat) { const wC = whiteC(), rC = redC(); for (const b of list) { const on = (o.hold ? 1 : seg(out.edge(b[0]) - b[2], 4, 55)) * on0; const v = rf ? rf(b[0], b[2]) : 0; if (v < 0.99) out.front += collars(t, [b], on * (1 - v), wC, { sq: G.flat ? 0.9 : G.sq(b[2]) }); if (v > 0.01) out.front += collars(t, [b], on * v, rC, { sq: G.flat ? 0.9 : G.sq(b[2]) }); } } }
   return out;
 }
 // the two counted waves of one call, already in the right order
