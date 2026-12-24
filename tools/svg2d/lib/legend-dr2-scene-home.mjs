@@ -74,7 +74,7 @@ const cover24 = (S) => { const br = 6 * Math.sin(S.t * 1.3), top = [[262, 1372],
 function straw24(S) {
   const R = DO.home("STRAW", S.t, { hits: S.hits }), m = mk("watch", () => N.watch({ a: ola(), b: liv("sock"), window: 1, y: 0.25, start: S.hits })), W = show(m, S.t, camOf("24", m, 0.3, 0, [410, 940, 195], 4), (f) => { f.people[0].face = { ...f.people[0].face, ...S.face }; return f; });
   const s = R.at("stool"), c = DO.nightCandle(S.t, { x: s[0], y: s[1], h: 95, shake: 0.4 + 2 * S.hit, power: 1 - 0.35 * S.hit });
-  return g(pushTo(S.z, S.from, S.to), R.back + c.svg + R.mid + W.svg + cover24(S) + g("translate(0 78)", R.mid) + R.front + R.light + c.light);   // the woven cover over the front, the straw heaped once more against it
+  return g(pushTo(S.z, S.from, S.to), R.back + c.svg + R.mid + W.svg + cover24(S) + g("translate(0 104)", R.mid) + R.front + R.light + c.light);   // the woven cover over the front, the straw heaped once more against it
 }
 
 // ================================================================ 25  Grandma at the dark window; after the second blow she looks round
@@ -117,7 +117,7 @@ export function stateOf(shot, t, x) {
     return { s, t: s, haze: Math.min(1, 0.45 + soft(0, 0.3, s)) * (1 - soft(1.1, 1.9, s) * 0.9), wipe: act5(s).wipe, z: 1.1 + 0.08 * clamp(s / bh) + 0.55 * ease((s - bh + 0.75) / (d - bh + 0.75)), pan: 0.35 * clamp(s / d) + 0.65 * ease((s - bh + 0.75) / (d - bh + 0.75)) };
   }
   if (shot === 8) return { s, t: s, face: { blink: 0 }, z: 1.3 + 0.07 * clamp(s / d), pan: 14 * soft(0.1, 0.6, s) };
-  if (shot === 24) { const H = [0.9, 1.9, 2.9], hit = blow(H), u = ease((s - 0.5) / (d - 0.5)); return { s, t: s, hits: H, hit, face: { light: 1 }, z: lerp(1.05, 1.4, u), from: [lerp(540, 380, u), lerp(980, 1090, u)], to: [540, lerp(980, 1010, u) + 6 * hit] }; }
+  if (shot === 24) { const H = [0.9, 1.9, 2.9], hit = blow(H), u = ease((s - 0.9) / (d - 0.9)); return { s, t: s, hits: H, hit, face: { light: 1, ...(s < 0.9 ? { blink: 0 } : {}) }, z: lerp(1.02, 1.4, u), from: [lerp(562, 380, u), lerp(980, 1090, u)], to: [540, lerp(980, 1010, u) + 6 * hit] }; }
   if (shot === 25) { const H = [0.3, 1.3], hit = blow(H), turn = 1.32; return { s, t: s, hits: H, hit, turn, gt: s < turn ? s : turn + (s - turn) * 1.35, olaLook: [lerp(0.9, 0.7, soft(1.5, 1.7, s)), -0.1], jolt: 5 * hit, z: 1.0 + 0.05 * clamp(s / d) + 0.03 * soft(1.4, 1.9, s) }; }
   if (shot === 26) { const u = soft(0.5, 1.15, s); return { s, t: s, talk: x.talk("L21", t), phew: soft(1.0, 1.45, s), z: lerp(1.45, 1.24, u) + 0.05 * clamp((s - 1.1) / (d - 1.1)), from: [lerp(250, 738, u), lerp(1290, 900, u)], to: [540, lerp(1010, 900, u)] }; }
   return { s, t: s };
