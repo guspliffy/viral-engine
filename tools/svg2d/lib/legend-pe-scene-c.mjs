@@ -59,10 +59,10 @@ export function valley(st = {}) { const S = WI.place("VALLEY", { t: st.t ?? 0, v
 // 28   comb 0..1 one stroke | feather, bow, laugh, talk (mother) | cluck, pull (girl) | reach, miss (boy) | gramps, tot, dad: laugh 0..1 at the table
 export function full(st = {}) {
   const t = st.t ?? 0, R = HO.room("FULL", { t }), la = st.table ?? 0, gp = far(PH.gramps("tableLaugh", { t, laugh: lerp(0.25, 1, la) })), da = far(PH.dad("tableSit", { t, spoon: st.dadSpoon ?? 0.1, ...(la > 0.4 ? { expr: "laugh" } : {}) })), to = far(PH.tot("tableEat", { t, spoon: st.totSpoon ?? 0.3, ...(la > 0.4 ? { expr: "clap" } : {}) }));
-  const m = far(PH.mum("combBehind", { t, u: st.comb ?? 0, feather: st.feather ?? 0, bow: st.bow ?? 0, laugh: st.laugh ?? 0, talk: st.talk ?? 0, light: -1 })), g = PG.girl("tableSit", { t, pull: st.pull ?? 0, cluck: st.cluck ?? 0, light: -1, ...(st.girl ?? {}) }), b = TL.bundle(g.at.bundle, { t, rim: -1, rimCol: PE.M.rimW });
+  const m = far(PH.mum("combBehind", { t, comb: { x: V.FULL.comb.x + 48 }, u: st.comb ?? 0, feather: st.feather ?? 0, bow: st.bow ?? 0, laugh: st.laugh ?? 0, talk: st.talk ?? 0, light: -1 })), g = PG.girl("tableSit", { t, pull: st.pull ?? 0, cluck: st.cluck ?? 0, light: -1, ...(st.girl ?? {}) }), b = TL.bundle(g.at.bundle, { t, rim: -1, rimCol: PE.M.rimW });
   const boy = far(PH.boy("reachTwig", { t, twig: st.twigAt ?? b.at.twig, u: st.reach ?? 0, miss: st.miss ?? 0, light: -1 })), c = m.at.comb, f = m.at.feather, seat = g.at.seat;
   full.at = { twig: b.at.twig };
-  return cam(st, [480, 900], 0.05, R.out + whole(R.back) + R.glow + gp.back + to.back + da.back + whole(R.mid) + gp.hands + spoonIn(to.at.spoon, to.at.k) + to.hands + spoonIn(da.at.spoon, da.at.k) + da.hands + m.back + TH.stool({ x: seat[0], y: seat[1], w: 330, h: 300 }).svg + g.back + b.svg + g.hands + TH.comb({ x: c.x, y: c.y, ang: c.rot, len: 110 }).svg + ((st.feather ?? 0) > 0.12 ? feather(f.x, f.y, f.rot, 130) : "") + m.hands + boy.back + boy.hands + R.front + R.light);
+  return cam(st, [480, 900], 0.05, R.out + whole(R.back) + R.glow + gp.back + to.back + da.back + whole(R.mid) + gp.hands + spoonIn(to.at.spoon, to.at.k) + to.hands + spoonIn(da.at.spoon, da.at.k) + da.hands + m.back + TH.stool({ x: seat[0], y: seat[1], w: 330, h: 300 }).svg + g.back + b.svg + g.hands + TH.comb({ x: c.x - 50, y: c.y + 6, ang: c.rot + 90, len: 125 }).svg + ((st.feather ?? 0) > 0.12 ? feather(f.x, f.y, f.rot, 130) : "") + m.hands + boy.back + boy.hands + R.front + R.light);
 }
 // 29   stroke 0..1 (her hand on the hair) | u 0 .. 0.35 (on the knot) .. 1 (it opens) | slip 0..1 the girl's arms
 export function knot(st = {}) {
@@ -130,10 +130,10 @@ const D = {
   27(t, x) { return valley({ t, push: (t - x.t0) / (x.t1 - x.t0) }); },
   // comb, a feather, "little bird?", the cluck, everybody laughs, the boy wants the twig, she pulls it away
   28(t, x) {
-    const k = clock(x)[28], cb = t < k.comb + 0.75 ? ease(t, k.comb, k.comb + 0.75) : 1 - ease(t, k.comb + 0.85, k.comb + 1.2) + ease(t, k.comb + 1.5, k.comb + 2.4), cl = [0, 0.17].reduce((s, d) => s + Math.sin(Math.PI * clamp((t - k.cluck - d) / 0.15)), 0), la = ease(t, k.laugh, k.laugh + 0.22), pl = over(t, k.pull, k.away, 0.06), ask = bump(t, x.LINE.L23.at - 0.1, x.LINE.L23.at + 0.25, k.laugh - 0.05, k.laugh + 0.2), q = V.FULL.heads.girl, fe = ease(t, k.pluck, k.up);
+    const k = clock(x)[28], cb = t < k.comb + 0.75 ? ease(t, k.comb, k.comb + 0.75) : 1 - ease(t, k.comb + 0.85, k.comb + 1.2) + 0.3 * ease(t, k.comb + 1.5, k.comb + 2.1) * (1 - ease(t, k.laugh, k.laugh + 0.4)), cl = [0, 0.17].reduce((s, d) => s + Math.sin(Math.PI * clamp((t - k.cluck - d) / 0.15)), 0), la = ease(t, k.laugh, k.laugh + 0.22), pl = over(t, k.pull, k.away, 0.06), ask = bump(t, x.LINE.L23.at - 0.1, x.LINE.L23.at + 0.25, k.laugh - 0.05, k.laugh + 0.2), q = V.FULL.heads.girl, fe = ease(t, k.pluck, k.up);
     if (!D.twig) { full({ t: k.touch, pull: 0 }); D.twig = full.at.twig; }
     return full({ t, push: (t - x.t0) / (x.t1 - x.t0), comb: cb, feather: fe, bow: 0.9 * ask, laugh: Math.max(0.45 * (1 - ease(t, k.pluck, x.LINE.L23.at)), la), talk: x.talk("L23", t), table: la, totSpoon: 0.35 * (1 - la) + 0.35 * Math.sin((t - x.t0) * 2.2) ** 2 * (1 - la), dadSpoon: 0.1 + 0.6 * ease(t, x.t0 + 0.3, x.t0 + 1) * (1 - ease(t, x.t0 + 1.3, x.t0 + 1.9)),
-      cluck: clamp(cl), pull: pl, reach: ease(t, k.reach, k.touch), miss: ease(t, k.pull + 0.05, k.away + 0.05), twigAt: D.twig, girl: { look: [lerp(lerp(0, 0.75, ask), 0.85, ease(t, k.touch - 0.35, k.touch - 0.25)), lerp(lerp(0.2, -0.8, ask), 0.1, ease(t, k.touch - 0.35, k.touch - 0.25))], head: { yaw: q.yaw + 12 * ask * (1 - la) - 6 * pl, pitch: -9 * ask * (1 - la) - 10 * clamp(cl), roll: 5 * ask * (1 - la) } } });
+      cluck: clamp(cl), pull: 0.8 * pl, reach: ease(t, k.reach, k.touch), miss: ease(t, k.pull + 0.05, k.away + 0.05), twigAt: D.twig, girl: { look: [lerp(lerp(0, 0.75, ask), 0.85, ease(t, k.touch - 0.35, k.touch - 0.25)), lerp(lerp(0.2, -0.8, ask), 0.1, ease(t, k.touch - 0.35, k.touch - 0.25))], head: { x: q.x - 36 * pl, yaw: q.yaw + 12 * ask * (1 - la) - 6 * pl, pitch: -9 * ask * (1 - la) - 10 * clamp(cl), roll: 5 * ask * (1 - la) - 5 * pl } } });
   },
   // the hand strokes her hair; the other one finds the knot; it opens
   29(t, x) {
@@ -156,7 +156,8 @@ const D = {
   33(t, x) {
     const k = clock(x)[33], close = inOut(t, k.hand + 0.15, k.closed + 0.1) * (1 - inOut(t, k.closed + 0.35, k.closed + 0.95)), lv = clamp((t - k.leave) / 1.42);
     const back = ease(t, x.t0 + 0.35, x.t0 + 0.5), us = ease(t, k.stop + 0.15, k.stop + 0.27);
-    return door({ house: "B", t, push: (t - x.t0) / (k.black - x.t0), turn: (t - k.stop + TL.TURN) / TL.TURN, her: { x: V.DOOR_B.heads.her.x - 22, close, nod: (t - k.nod) / 0.6, leave: lv, dark: 0.55, warm: 0, cold: 1 }, mum: { lift: ease(t, k.black - 0.42, k.black - 0.04), light: -1, ...(t > k.stop - 0.1 ? { blink: 0 } : {}) },
+    const tu = clamp((t - k.stop + TL.TURN) / TL.TURN), li = ease(t, k.black - 0.42, k.black - 0.04), q = V.DOOR_B.broom;
+    return door({ house: "B", t, extra: { between: flatShadow(792, 1432, 120, 16, 0.34) + flatShadow(q.mid[0], q.floorY + 18, lerp(46, 128, tu), 11, lerp(0.4, 0.26, li)) }, push: (t - x.t0) / (k.black - x.t0), turn: (t - k.stop + TL.TURN) / TL.TURN, her: { x: V.DOOR_B.heads.her.x - 22, close, nod: (t - k.nod) / 0.6, leave: lv, dark: 0.55, warm: 0, cold: 1 }, mum: { lift: ease(t, k.black - 0.42, k.black - 0.04), light: -1, ...(t > k.stop - 0.1 ? { blink: 0 } : {}) },
       girl: { look: [lerp(lerp(0, 0.95, back), 0, us), lerp(lerp(0, 0.2, back), 0, us)], tear: ease(t, k.stop - 0.4, k.black), shake: 2 + us, light: -1, ...(t > k.stop - 0.5 ? { blink: 0 } : {}) } });
   },
 };
