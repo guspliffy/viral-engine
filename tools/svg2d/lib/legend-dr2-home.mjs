@@ -27,8 +27,11 @@
 import * as DR from "./legend-dr2-look.mjs";
 import * as DP from "./legend-dr2-plan.mjs";
 import * as DX from "./legend-dr2-props.mjs";
-import { fire as fireEl, candle as candleEl, flicker } from "./folklore/elements/fire.mjs";
+import { fire as fire0, candle as candle0, flicker } from "./folklore/elements/fire.mjs";
 const { M, E, hash, mix, clamp, lerp, INK } = DR, { r1, poly, smooth, fill, line, clip, ink, oval, cut } = DX;
+// the shared elements count their ids over the whole run: give them ids of this frame, so that the same second is the same picture
+const own = (e) => { const map = {}, f = (q) => (map[q] ??= DR.uid("e")); return { ...e, svg: e.svg.replace(/id="([^"]+)"/g, (_, q) => `id="${f(q)}"`).replace(/url\(#([^)]+)\)/g, (_, q) => `url(#${f(q)})`) }; };
+const fireEl = (t, o) => own(fire0(t, o)), candleEl = (t, o) => own(candle0(t, o));
 const D2 = Math.PI / 180, j = (s, a = 1) => (hash(s) * 2 - 1) * a, NEAR = 0.14;
 export const ROOM = { x: [0.35, 4.3], d: 4, h: 2.3, win: { x: [1.37, 2.21], y: [0.8, 1.74] }, cup: { x: [2.32, 2.88], d: 0.24, h: 1.95 }, hook: { x: 3.17, y: 1.24 }, door: { x: [3.45, 4.13], h: 1.76 }, table: { x: [1.6, 3.3], d: [2.3, 3.02], h: 0.72 }, stool: { x: 1.79, d: 0.32, h: 0.42, r: 0.19 }, fire: { leg: 0.85, mouth: [0.42, 1.18] }, cradle: { x: 0.8, d: 0.98 }, wheel: { x: 2.0, d: 0.78 } };
 const { win: WN, table: TB, door: DO, cup: CU, fire: FI, stool: ST, hook: HK } = ROOM, [XL, XR] = ROOM.x, RH = ROOM.h;
@@ -322,7 +325,7 @@ function moonPatch(X, col = "#8fa8f0", a = 0.3) {   // the window's four panes a
   const sx = X.hit * 0.02, q = (u, v) => [lerp(1.45, 2.05, u) - 0.5 * v + sx, 0.62 + 0.72 * v, 0.03]; let d = ""; for (const [u, v] of [[0, 0], [0.53, 0], [0, 0.53], [0.53, 0.53]]) d += X.pd([q(u, v), q(u + 0.47, v), q(u + 0.47, v + 0.47), q(u, v + 0.47)]); return d ? `<path d="${d}" fill="${col}" opacity="${a}" style="mix-blend-mode:screen"/>` : "";
 }
 function dust(X, n, col, a, box0 = [60, 420, 1020, 1700]) { let d = ""; for (let i = 0; i < n; i++) { const x = lerp(box0[0], box0[2], hash(i * 3.7)) + 26 * Math.sin(X.t * 0.4 + i), y = lerp(box0[1], box0[3], (hash(i * 5.9) + X.t * 0.012 * (0.5 + hash(i))) % 1), r = 1.4 + 2.4 * hash(i * 9); d += oval(x, y, r); } return `<path d="${d}" fill="${col}" opacity="${a}"/>`; }
-function beamDust(X) { if (X.hit < 0.02) return ""; let d = ""; const q = X.p([1.5, 1.5, RH - 0.19]); for (let i = 0; i < 14; i++) { const x = 180 + 760 * hash(i * 3.3), y = Math.max(60, Math.min(q[1], 400)) + (1 - X.hit) * (200 + 300 * hash(i)); d += oval(x, y, 1.6 + 2.6 * hash(i * 7)); } return fill(d, M.strawL, 0.6 * X.hit); }
+function beamDust(X) { if (X.hit < 0.02) return ""; let d = ""; const q = X.p([1.5, 1.5, RH - 0.19]); for (let i = 0; i < 14; i++) { const x = 180 + 760 * hash(i * 3.3), y = Math.max(60, Math.min(q[1], 400)) + 70 * hash(i * 5.1) + (1 - X.hit) * (200 + 300 * hash(i)); d += oval(x, y, 1.6 + 2.6 * hash(i * 7)); } return fill(d, M.strawL, 0.6 * X.hit); }
 // ---------------------------------------------------------------- the room
 export const sizes = {};
 export function home(view, t = 0, o = {}) {
