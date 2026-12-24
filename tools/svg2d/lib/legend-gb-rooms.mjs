@@ -29,7 +29,7 @@ VIEWS.COFFIN = (X) => {
   const L = [[-160, -260], [388, 60], [388, 980], [-160, 1340]];
   let b = fill(BOX, mix(M.wallD, INK, 0.55)) + boards([[388, 1080], [1220, 1080], [1500, 2100], [-500, 2100]], { n: 12, seed: 6, c: M.floorD, d: M.dark, l: M.floor, w: 5, gr: 4, dim: 0.3 });
   b += boards([[380, -140], [1220, -140], [1220, 1100], [380, 1100]], { dir: "h", n: 12, seed: 13, c: mix(M.wallD, M.dark, 0.35), d: M.dark, l: mix(M.wall, M.wallD, 0.4), w: 5, gr: 8, round: true });
-  b += windowBox([[600, 170], [826, 170], [826, 470], [600, 470]], { nu: 2, nv: 2, fw: 0.14, fh: 0.09, w: 5.5, t: X.t, bar: 0.07 });
+  b += windowBox([[600, 170], [826, 170], [826, 470], [600, 470]], { nu: 2, nv: 2, fw: 0.14, fh: 0.09, w: 5.5, t: X.t, bar: 0.07, bright: 0.42 });
   b += boards(L, { dir: "h", n: 9, seed: 5, c: M.wall, d: M.wallD, l: M.wallL, w: 6, gr: 12, round: true, over: pool(60, 1080, 760, 0.8 * X.candle) }) + fill(P([[330, 30], [388, 60], [388, 980], [330, 1020]]), INK, 0.35) + line(seg([388, -140], [388, 1000]), INK, 8);
   b += GR.coveredMirror({ x: 118, y: 236, w: 250, h: 560, t: X.t }).svg + GR.clock({ x: 480, y: 300, k: 0.72 }).svg + gloom(500, 1060, 1100, 0.86);
   const st = (x, y, r, h) => GR.stool({ x, y, r, h }).svg, Q = [[14, 1096, 136, 36, 1], [112, 836, 112, 29, 2], [286, 754, 96, 25, 3], [794, 754, 90, 24, 4], [968, 836, 112, 29, 5], [1066, 1096, 130, 36, 6]].map(([x, y, h, r, seed]) => GR.candle({ x, y, h, r, seed, t: X.t, burn: X.candle }));
@@ -56,7 +56,7 @@ VIEWS.BED = (X) => {
   b += ray([WQ[0], WQ[3], [250, 1540], [430, 470]], 0.2 * mo) + ray([WQ[0], WQ[3], [120, 1640], [330, 560]], 0.4 * dawn, E.sunRay);
   const qf = (u, v) => { const w = 1200 + 460 * v, x = 540 + (u - 0.5) * w, xb = 540 + (u - 0.5) * 1080; return [x + 10 * Math.sin(v * 5 + u * 9), quiltTop(xb) + 372 * v ** 1.12 + 12 * Math.sin(u * 13 + v * 4) * v]; };
   const edge = C([...Array.from({ length: 25 }, (_, i) => qf(-0.08 + i * 1.16 / 24, 0)), [1500, 2100], [-400, 2100]], true, 0.5);
-  const q = form(edge, M.quiltD, 7, quilt((u, v) => qf(-0.1 + u * 1.2, v), { nu: 10, nv: 3, seed: 5, w: 5 }) + fill([150, 420, 690, 930].map((x, i) => C([[x, quiltTop(x) - 10], [x + 60, quiltTop(x) + 90], [x + 30, 1960], [x - 50, 1960], [x - 20, quiltTop(x) + 120]], true, 0.6)).join(""), M.quiltS, 0.32) + line(O(Array.from({ length: 15 }, (_, i) => { const p = qf(i / 14, 0); return [p[0], p[1] + 9]; })), mix(M.quiltB, E.moonRim, 0.5), 6, 0.5 * mo) + fill(P([[-200, 1850], [1300, 1850], [1300, 2100], [-200, 2100]]), INK, 0.3), 3);
+  const q = form(edge, M.quiltD, 7, quilt((u, v) => qf(-0.1 + u * 1.2, v), { nu: 10, nv: 3, seed: 5, w: 5, dim: 0.2 * mo * (1 - dawn) }) + fill([150, 420, 690, 930].map((x, i) => C([[x, quiltTop(x) - 10], [x + 60, quiltTop(x) + 90], [x + 30, 1960], [x - 50, 1960], [x - 20, quiltTop(x) + 120]], true, 0.6)).join(""), M.quiltS, 0.32) + line(O(Array.from({ length: 15 }, (_, i) => { const p = qf(i / 14, 0); return [p[0], p[1] + 9]; })), mix(M.quiltB, E.moonRim, 0.5), 6, 0.5 * mo) + fill(P([[-200, 1850], [1300, 1850], [1300, 2100], [-200, 2100]]), INK, 0.3), 3);
   const cd = warm > 0.01 ? [GR.candle({ x: 212, y: 1062, h: 70, r: 17, burn: warm, t: X.t, seed: 3 })] : [];
   return { back: b, mid: cands(cd), front: ironRail(71, 1011, 1590, 1960) + q, light: glows(cd) + (dawn > 0.02 ? dust(X.t, [150, 500, 950, 1600], 46, 0.8 * dawn) : ""), at: { door: [404, 1190], clock: [112, 579], window: [1090, 690], rail: 1590, chair: [150, 1060], candle: cd[0]?.at.flame } };
 };
