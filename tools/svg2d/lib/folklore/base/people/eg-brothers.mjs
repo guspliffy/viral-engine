@@ -32,7 +32,7 @@ export function makeBrother(i, o = {}) {
       over: (q) => (far || leather ? "" : sashArt(q, { at: i === 0 ? 34 : i % 2 ? -40 : 48, low: 0.12, high: 0.32, wide: 1.035, n: i % 2 ? 18 : 22, tail: 0.6, tw: 0.8 })) },
     ...(leather ? { belt: { c: live(() => mixc(M.vbrownD, M.felt, 0.35), () => mixc(M.vbrownD, INK, 0.45)), low: 0.12, high: 0.27, wide: 1.035 } } : far ? { belt: { c: live(() => M.sash, () => M.sashD), low: 0.12, high: 0.3, wide: 1.04 } } : {}),
     collar: (q) => ({ front: throat(q, { w: 30, skin: SK }) + roundCollar(q, sh, { y: -0.05, h: 0.05 }) }),
-    arm: { widths: [0.245, 0.285, 0.3, 0.165].map((v) => v * (0.75 + 0.25 * X.w)), cloth: () => sh, cuff: 0.13, ...sleeves(sleeve) },
+    arm: { widths: [0.232, 0.24, 0.236, 0.162].map((v) => Math.min(0.235, v * (0.75 + 0.25 * X.w))), cloth: () => sh, cuff: 0.13, ...sleeves(sleeve) },
     leg: trousers(prop, { up: 0.2, w: 0.5 * X.w, d: 0.37 * X.w + b * 0.3, r: [0.29, 0.225, 0.18], hem: 0.8 }), legC: tr,
     foot: { w: 0.185, h: 0.27, ankle: 0.17, shaft: 0.18, up: 0.62, sole: "#14181a", col: () => ({ f: bo.f, d: bo.d }) },
     head: (st, a) => manHead({ i, far, hat: o.hat ?? st.hat, ...headIn(st, a), owner: o.id ?? sp.name, expr: st.face?.expr ?? "calm", look: st.face?.look, talk: st.face?.talk, blink: st.face?.blink, tears: st.face?.tears0 ?? 0, wet: st.wetFace, wind: st.wind, rim: st.rim, light: st._cam?.lt, t: st.t ?? 0 }),
