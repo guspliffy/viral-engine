@@ -1,0 +1,214 @@
+{
+ "_about": "White foam, red foam (Egle, Lithuania), folklore recipe A, 24 Dec 2026. N the usual storyteller, S the snake king Zhilvinas (speaks with a closed mouth), E Egle, B her eldest brother, K the boys counting. Voice base names.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "S": {
+   "cast": "deep-monster"
+  },
+  "E": {
+   "cast": "mother"
+  },
+  "B": {
+   "cast": "father"
+  },
+  "K": {
+   "cast": "boy"
+  }
+ },
+ "say": {
+  "L03b": "Everyone on land was afraid of him. Egg-leh married him.",
+  "L06b": "After nine years, Egg-leh missed her brothers.",
+  "L21b": "Zhil-vee-nas.",
+  "L29b": "Zhil-vee-nas!"
+ },
+ "lines": [
+  [
+   "L01b",
+   "N",
+   "One of these four will betray him.",
+   "low, close, plain"
+  ],
+  [
+   "L02b",
+   "N",
+   "The snake is their father.",
+   "dry, very sure"
+  ],
+  [
+   "L03b",
+   "N",
+   "Everyone on land was afraid of him. Egle married him.",
+   "dark, then almost amused"
+  ],
+  [
+   "L04b",
+   "N",
+   "But anyone who knew his name could call him out of the sea.",
+   "warning"
+  ],
+  [
+   "L05b",
+   "S",
+   "Never tell anyone my name.",
+   "deep, gentle, serious"
+  ],
+  [
+   "L06b",
+   "N",
+   "After nine years, Egle missed her brothers.",
+   "warmer"
+  ],
+  [
+   "L07b",
+   "S",
+   "Three days. Then say my name, and count two waves.",
+   "deep, tender"
+  ],
+  [
+   "L08b",
+   "S",
+   "The second one is mine. White foam, I'm alive. Red foam, I'm dead.",
+   "calm, plain, a pause after each sentence"
+  ],
+  [
+   "L09b",
+   "K",
+   "One!",
+   "counting, excited"
+  ],
+  [
+   "L10b",
+   "K",
+   "Two!",
+   "counting, excited"
+  ],
+  [
+   "L11b",
+   "N",
+   "One of her brothers saw everything. But he was too far away to hear the name.",
+   "dark, plain"
+  ],
+  [
+   "L12b",
+   "N",
+   "Her twelve brothers thought a monster had stolen her.",
+   "plain"
+  ],
+  [
+   "L13b",
+   "B",
+   "You're never leaving us again.",
+   "moved, warm"
+  ],
+  [
+   "L14b",
+   "N",
+   "She laughed. He didn't.",
+   "dry, cold"
+  ],
+  [
+   "L15b",
+   "N",
+   "On the third night, while she slept, they called the children in. One by one.",
+   "dark, slow"
+  ],
+  [
+   "L16b",
+   "B",
+   "What is your father's name?",
+   "friendly, quiet but full"
+  ],
+  [
+   "L17b",
+   "N",
+   "They asked the first one. The second. The third.",
+   "counting, tense"
+  ],
+  [
+   "L18b",
+   "B",
+   "And you, little one? You don't want to lose your mama, do you?",
+   "very kind"
+  ],
+  [
+   "L19b",
+   "E",
+   "Your hand is shaking. Are you cold?",
+   "sleepy, tender"
+  ],
+  [
+   "L20b",
+   "N",
+   "In the kitchen, twelve hooks were empty.",
+   "cold, plain"
+  ],
+  [
+   "L21b",
+   "B",
+   "Zhilvinas.",
+   "gentle, as she would say it"
+  ],
+  [
+   "L22b",
+   "B",
+   "One.",
+   "quiet, full voice"
+  ],
+  [
+   "L23b",
+   "B",
+   "Two.",
+   "quiet, full voice"
+  ],
+  [
+   "L24b",
+   "N",
+   "He thought it was her.",
+   "very simple"
+  ],
+  [
+   "L25b",
+   "B",
+   "Good morning, sister. Did you sleep well?",
+   "cheerful"
+  ],
+  [
+   "L26b",
+   "N",
+   "One hook was still empty.",
+   "low, almost hopeful"
+  ],
+  [
+   "L27b",
+   "E",
+   "We're going home today.",
+   "happy"
+  ],
+  [
+   "L28b",
+   "B",
+   "Go on, then. Call him.",
+   "friendly, a little too calm"
+  ],
+  [
+   "L29b",
+   "E",
+   "Zhilvinas!",
+   "afraid, calling far"
+  ],
+  [
+   "L30b",
+   "K",
+   "One!",
+   "counting, hopeful"
+  ],
+  [
+   "L31b",
+   "S",
+   "Our little girl told them my name.",
+   "from far below, sad, no anger"
+  ]
+ ]
+}
