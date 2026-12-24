@@ -72,7 +72,7 @@ function shot6(t, x) {
   let people = "", hang;
   const bird = (h, a) => CO.bird({ x: h[0] + 2, y: h[1] + 62, k: 170, ang: 88 + a, side: 1, tone: 0 }).svg;
   if (came) {
-    const hands = { R: { at: both(both(pt(0.9, 2.5), pt(0.98, -0.3), show), pt(1.35, 1.7), near), z: lerp(0.4, 0.75, near), aim: [lerp(0.3, 0.8, near), lerp(lerp(0.9, -0.6, show), -0.09, near), 0.35], palm: near > 0.5 ? "up" : "us", pose: "grip", swing: 30, over: false }, L: { at: both(pt(-0.62, 2.55), pt(0.43, 1.83), near), z: lerp(0.45, 0.9, near), aim: [lerp(0.15, 0.78, near), lerp(0.95, 0.18, near), lerp(0.3, 0.15, near)], pose: "relax", swing: 40, over: false } };
+    const hands = { R: { at: both(both(pt(0.9, 2.5), pt(0.98, -0.3), show), pt(1.35, 2.38), near), z: lerp(0.4, 0.75, near), aim: [lerp(0.3, 0.8, near), lerp(lerp(0.9, -0.6, show), -0.09, near), 0.35], palm: near > 0.5 ? "up" : "us", pose: "grip", swing: 30, over: false }, L: { at: both(pt(-0.62, 2.55), pt(0.43, 2.5), near), z: lerp(0.45, 0.9, near), aim: [lerp(0.15, 0.78, near), lerp(0.95, 0.18, near), lerp(0.3, 0.15, near)], pose: "relax", swing: 40, over: false } };
     const h = PP.person("hunter", { x: hx, y: hy, k, t, yaw, headYaw: lerp(104, 62, near), pitch: lerp(0, 9, near), bow: 4.4 * near, gun: "back", expr: ex(s, [[0, "laugh"]]), talk: call, light, rim, hands });
     hang = h.at.handR; people = h.svg + bird(hang, 6 * Math.sin(s * 5));
     if (s > K.out) {
@@ -81,15 +81,17 @@ function shot6(t, x) {
       people = contact(g.x, g.y, 1.05 * kk, 0.3) + n.svg + people;
     }
   } else {
-    const g = PP.catchHer({ hunter: [H[0] + sway * u, H[1], k], nina: N, t, jump, u, step: stepN + 0.3 * lin(s, K.jump, K.jump + 0.3), from: 1.5, yaw: u > 0 ? lerp(42, 14, ease(u)) : undefined, light, rim, more: { gun: "back" } });
-    const f = s - K.jump, b0 = [H[0] + 1.35 * k, H[1] + 1.7 * k]; people = contact(N[0] + lerp(100, -40, u), 1822, 160 * (1 - 0.45 * lin(jump, P0, 1)) * (1 - 0.5 * u), 0.26 * (1 - 0.7 * u)) + (f < 0.5 ? bird([b0[0] - 30 * f, b0[1] + 60 * f + 2600 * f * f], 60 * f) : "") + `<g transform="rotate(${r1(26 * Math.sin(Math.max(0, s - K.caught) * 5) * u * Math.exp(-1.2 * Math.max(0, s - K.caught))) / 10} ${H[0]} 1950)">${g.svg}</g>`;
+    const g = PP.catchHer({ hunter: [H[0] + sway * u, H[1], k], nina: N, t, jump, u, step: stepN + 0.3 * lin(s, K.jump, K.jump + 0.3), from: 1.5, dip: 0.75 * (1 - seg(jump, 0.78, 1)), yaw: u > 0 ? lerp(42, 14, ease(u)) : undefined, light, rim, more: { gun: "back" } });
+    const f = s - K.jump, b0 = [H[0] + 1.35 * k, H[1] + 2.38 * k]; people = contact(N[0] + lerp(100, -40, u), 1822, 160 * (1 - 0.45 * lin(jump, P0, 1)) * (1 - 0.5 * u), 0.26 * (1 - 0.7 * u)) + (f < 0.5 ? bird([b0[0] - 30 * f, b0[1] + 60 * f + 2600 * f * f], 60 * f) : "") + `<g transform="rotate(${r1(26 * Math.sin(Math.max(0, s - K.caught) * 5) * u * Math.exp(-1.2 * Math.max(0, s - K.caught))) / 10} ${H[0]} 1950)">${g.svg}</g>`;
   }
   const pr = trail("nina", RUN6, { cam: c, step: 0.8, len: 0.34, upto: Math.max(0, d - 0.25), off: 0.09 });
   return yard6({ t, scatter: s - K.out - 0.22, prints: s > K.out ? pr.svg : "", people, z: 1 + 0.035 * lin(s, 0, 2.9) });
 }
 function leaves6(st) {
+  CU.mood("eve", "day", 0.72);   // the last sun still lies on the crown: lighter than the yard
   const R = forest("LEAVES", { t: -st.t, wind: 0.35, smoke: 0.5 }), [ix, iy, k] = V.LEAVES.people.it;
-  return push(st.z, [540, 900], R.back + R.ground + inLeaves({ x: ix, y: iy, k, open: st.open, throat: st.throat, t: st.t, look: [-0.1, 0.55] }) + R.front + R.light);
+  const mouth = inLeaves({ x: ix, y: iy, k, open: st.open, throat: st.throat, t: st.t, look: [-0.1, 0.55] }); CU.mood("eve");
+  return push(st.z, [540, 900], R.back + R.ground + mouth + R.front + R.light);
 }
 // ================================================================ 8 the fence
 function shot8(t, x) {
