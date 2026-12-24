@@ -143,7 +143,7 @@ fx("thump-three",UPB+.05,.7,dur=.45,o=.2,af=rate("thump-three",.8)); drum(UPB+.3
 amb("cl-room",UPB+.6,S["14"],.05,i_=.3,o=.2)
 fx("cg-fiddle-hope",S["14"]-.02,.72,dur=S["15a"]-S["14"]+.25,o=.25,i_=.05,af=ROOM); warm(S["14"],S["15a"]+.4,.36,i_=.3); fx("bb-cloth",S["14"]+.3,.35,dur=.7,o=.3,take=1); fx("fire-crackle",S["14"],.12,dur=S["15b"]-S["14"],o=.6,i_=.2); fx("sigh-man",S["14"]+.05,.16,dur=.8,o=.4,take=2)
 T5=S["15a"]-.12; DN=w("L14",3); n=int((S["15b"]-T5)*SR); q=np.arange(n)/SR+T5; so=np.clip((q-DN+.05)/(S["15b"]-DN),0,1); x=held("cg-m02-fiddle",0,5.0,7.6,5); env=.8+.35*so
-put(orch,fade(bend(x,2**(-(1.15*so**.8+.10*np.sin(2*np.pi*5.2*q)*(1-so))/12))*env,.15,.02),T5,.62); put(orch,fade(bend(x[4000:],2**((.35*so)/12)*np.ones(n))*so,.15,.02),T5,.45); LOG.append((round(T5,2),"cg-m02-fiddle goes sour",.62))
+put(orch,fade(bend(x,2**(-(1.15*so**.8+.10*np.sin(2*np.pi*5.2*q)*(1-so))/12))*env,.15,.02),T5,.90); put(orch,fade(bend(x[4000:],2**((.35*so)/12)*np.ones(n))*so,.15,.02),T5,.65); LOG.append((round(T5,2),"cg-m02-fiddle goes sour",.90))
 fx("hit-deep",S["15b"]+.02,.55,dur=1.6,o=1.1,af="lowpass=f=600"); drum(S["15b"]+.02,.6,.55)
 # ================================================= the third night (16-19)
 CL=e("L18")+.15; LT=CL+.92; ONE=w("L15",12)                                        # 19b: the door runs .92 s, the latch; then silence
@@ -171,7 +171,7 @@ while G+.55*k<S["23"]-.12:                                                      
     q=G+.55*k
     for n in range(9): d=.004*((n*7+k*5)%9); fx("step-grass",q+d,.30-.015*n,take=n+k,p=(n-4)/6,af=rate("step-grass",.62+.03*((n*5+k)%6),n+k))
     fx("golem-clay-squelch",q-.01,.40,dur=.3,o=.15,af=rate("golem-clay-squelch",.8)); fx("swim-splash",q,.34,take=k%4,dur=.35,o=.2,p=(-.3,.3)[k%2],af=rate("swim-splash",.8,k%4)); fx("metal-clank",q+.03,.07,skip=.6+.4*k,dur=.18,o=.1,p=.3)
-    if k%2==0: drum(q,1.25,.62,1.0)
+    if k%2==0: drum(q,1.1,.8,1.0)
     k+=1
 fx("sd-brass",G+.02,.62,dur=S["23"]-G-.02,i_=.05,o=.10); fx("wood-clatter",G+.56,.06,dur=.3)
 fx("splash-small",S["23"]+.75,.10,take=1,p=-.2)
