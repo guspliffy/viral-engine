@@ -59,6 +59,7 @@ def stroke(name, t0, stop, db):
     s.note("cbs", "E2", t0 + .05, d, g=.5, swell=(.1, 1.1), att=.5, rel=.02)
     s.end()
 stroke("1 stroke", H("1.string"), H("1.stringStop"), -23)
+stroke("25 stroke", H("25.string"), H("25.stringStop"), -28)      # the same string, softer
 # ---- 3: THE HIT, then short low strokes that move
 s = Seg("3 orchestra hit", H("3.hit"), 0, -10, stop=H("3.hit", 2.1), damp=.7)
 t = H("3.hit")

@@ -34,7 +34,7 @@ const HITS = {
   9: { slip: 2.1, squeak: 2.18, grab: 2.35 },
   10: { choke: F(10, "B"), bar: F(10, "B"), barCut: F(10, "C"), drip1: F(10, "C") + 0.35, drip2: F(10, "C") + 0.95 },
   11: { string: 0.1, loved: WI(11, "L12", "loved"), allowed: WI(11, "L12", "allowed"), melt: WI(11, "L12", "allowed") + 0.25, stringStop: LEN(11) },
-  12: { dead: WI(12, "L13", "dead") },
+  12: { bridle: WI(12, "L13", "bridle"), dead: WI(12, "L13", "dead") },
   14: { push: 0.15, cane: 0.3, rise: 0.15, burst: 1.1, scream: 1.12, caneBreak: 1.2, caneEnd: 2.0, cut: LEN(14) },
   15: { dog: 0.5, lamp: WI(15, "L15", "lay"), quiet: LEN(15) - 1.0 },
   16: { jacket: 0.6, hooves: 1.35, end: LEN(16) },
@@ -218,6 +218,9 @@ one("vl-drip", H(10, "drip1"), -17, 0.8, { take: 2 }); one("vl-drip", H(10, "dri
 one("sizzle", H(11, "melt"), -21, 0.75, { pre: "lowpass=f=5000,highpass=f=900,", fo: 0.35 });
 // ==== 12: cloth, a caught wrist
 one("bb-cloth", H(12, "dead", -0.2), -18, 0.6, { take: 1 }); one("hand-pat", H(12, "dead"), -12, 0.34, { take: 1 }); one("leather-rub", H(12, "dead", 0.06), -24, 0.3);
+// ==== 12: the fire's breath inside her voice, very quiet; the ring, very faint, as the embers light
+[[0.35, -27], [2.0, -28], [3.4, -28]].forEach(([s, db]) => slice(REV, 0, S(12, s), db, 0.6, { fo: 0.05, label: "fire in" }));
+ring(H(12, "bridle"), -26);
 // ==== 14: into the cane; red; the scream that turns into a neigh; the cane goes down
 one("vl-cloth-throw", H(14, "push"), -12, 0.34, { take: 0 });
 one("steps-leaves", H(14, "cane"), -12, 0.9, { take: 1, on: true, pan: [0, 0.4, 0.9] }); one("steps-dry-grass", H(14, "cane", 0.1), -15, 0.8, { on: true, pan: 0.25 });
@@ -264,19 +267,20 @@ one("s2-floor", H(23, "porch"), -18, 0.4, { take: 0 }); one("chair-moan", H(23, 
 one("horse-walk", H(24, "cart"), -17, 1.75, { on: true, pan: [0, 0.8, 1.7], stop: H(24, "B"), fo: 0.25 });
 one("men-laugh", H(24, "cart", 0.3), -27, 1.2, { take: 1, on: true, pre: "lowpass=f=1400,highpass=f=300,", stop: H(24, "B"), fo: 0.3, pan: 0.6 });
 const TW = H(24, "twitch");
-slice(shelf("iron-slam", 1).file, shelf("iron-slam", 1).skip, TW - 0.005, -5, 0.28, { pre: rate(0.9), fo: 0.06, label: "TWITCH iron" });
-one("thump-wood", TW, -4, 0.3, { take: 1 }); one("knock-three", TW, -10, 0.15, { fo: 0.05 });
+slice(shelf("iron-slam", 1).file, shelf("iron-slam", 1).skip, TW - 0.005, 0, 0.28, { pre: rate(0.9), fo: 0.06, label: "TWITCH iron" });
+one("thump-wood", TW, 1, 0.3, { take: 1 }); one("knock-three", TW, -5, 0.15, { fo: 0.05 });
+ring(TW + 0.03, -9);
 one("chest-lid", H(24, "lid"), -9, 0.55, { fo: 0.15 }); one("vl-key-lock", H(24, "key"), -13, 0.7, { take: 0 }); one("chair-moan", H(24, "sit"), -15, 1.1, { pre: rate(0.75) }); one("dr-mattress-creak", H(24, "sit", 0.05), -21, 0.9, { take: 3 });
 // ==== 25: the same creak, softer
 one("dr-mattress-creak", H(25, "creak"), -14, 1.9, { take: 1, on: true }); one("ax-creak", H(25, "creak", 0.05), -19, 0.9, { take: 1, on: true });
 one("wheeze", H(25, "creak", 0.02), -26, 0.9, { on: true, fo: 0.3 });
 // ==== 26: a clock; it stops; embers; the chest bursts
 const CK = H(26, "stop");
-[0, 1, 2].forEach((i) => cut("clock-tick", 0, shelf("clock-tick", 0).skip, H(26, "tick", 0.02), -18, CK - H(26, "tick", 0.02) - 0.01, { fo: 0.01 }) ?? 0);
+cut("clock-tick", 0, shelf("clock-tick", 0).skip, H(26, "tick", 0.02), -16, CK - H(26, "tick", 0.02) - 0.01, { fo: 0.01 });
 one("sizzle", H(26, "ember"), -26, 3.4, { on: true, pre: rate(0.65) + "highpass=f=1500,", fi: 0.5, fo: 0.4 });
 bed([["coals", 0]], H(26, "ember"), H(26, "burst"), -40, { pre: "highpass=f=250,", fi: 0.6, fo: 0.02 });
 const BU = H(26, "burst");
-one("wood-crack", BU, -4, 1.0, { fo: 0.4 }); one("golem-cart-crash", BU + 0.03, -12, 1.2, { fo: 0.5 }); one("iron-slam", BU + 0.01, -7, 0.9, { take: 0 }); ring(BU + 0.08, -12);
+one("wood-crack", BU, -4, 1.0, { fo: 0.4 }); one("golem-cart-crash", BU + 0.03, -12, 1.2, { fo: 0.5 }); one("iron-slam", BU + 0.01, -7, 0.9, { take: 0 });
 one("oven-roar", BU, -7, 2.0, { take: 0, on: true, stop: S(27, 0.7), fo: 0.9 });
 // ==== 27: her old crying, far; wind in the cane; bare feet; the ground thuds where the print changes
 sob(true, 0.0, 3.4, H(27, "cry"), -20, { pre: "lowpass=f=2000,aecho=0.9:0.85:90|170:0.25|0.15,", pan: 0.55, fi: 0.6 });
@@ -307,7 +311,6 @@ bed([["fire-crackle", 0], ["fire-crackle", 1]], S(3), S(5), -36, { pre: HP, fi: 
 bed([["fire-crackle", 1], ["fire-crackle", 0]], S(5), S(7), -43, { pre: HP });
 bed([["crickets", 0]], S(7), E(7), -46, { pre: HP });
 bed([["vl-m-morning", 0]], S(8), H(10, "bar"), -38, { fi: 0.15, fo: 0.02 });
-bed([["vl-m-morning", 2]], H(10, "barCut"), E(10), -46, { fi: 0.2 });
 bed([["crickets", 0]], S(11), H(11, "loved"), -36, { pre: HP, fi: 0.3, fo: 0.03 });
 bed([["coals", 0]], S(12), E(12), -47, { pre: HP });
 bed([["wind-grass", 0]], S(14), H(14, "burst"), -38, { pre: HP, fi: 0.1, fo: 0.05 });
@@ -324,12 +327,12 @@ const k = ins.length / 2, pre = `${TMP}/pre.wav`, rest = `${TMP}/rest.wav`;
 const bus = (a, b, o) => Array.from({ length: b - a }, (_, i) => `[a${i + a}]`).join("") + `amix=inputs=${b - a}:normalize=0:dropout_transition=0,apad=whole_dur=${DUR.toFixed(3)}${o}`;
 // real silence: nothing but the voices and the named sounds
 const QUIET = [[H(15, "quiet", 0.0), S(16)], [H(21, "dead"), H(21, "breath1", -0.03)], [H(18, "smile"), H(19, "hoof1", -0.04)], [H(24, "twitch", -0.3), H(24, "twitch", -0.012)], [H(26, "stop"), H(26, "ember")]];
-const EXTRA = []; // [line, dB]: everything but the voices steps back further under these lines
+const EXTRA = [["L18", 6]]; // [line, dB]: everything but the voices steps back further under these lines
 const GATE = `volume='${QUIET.map(([a, b]) => `(1-min(clip((t-${a.toFixed(3)})/0.012,0,1),clip((${b.toFixed(3)}-t)/0.008,0,1)))`).join("*")}${EXTRA.map(([id, d]) => { const l = LINE[id]; return `*(1-${(1 - lin(-d)).toFixed(4)}*min(clip((t-${(l.at - 0.14).toFixed(2)})/0.12,0,1),clip((${(l.end + 0.2).toFixed(2)}-t)/0.2,0,1)))`; }).join("")}':eval=frame`;
 const graph = f.join(";") + ";" + bus(0, NV, ",acompressor=threshold=-18dB:ratio=2.2:attack=5:release=120:makeup=1.2,asplit=2[v][sc]") + ";" + bus(NV, k, "[r0]") +
   `;[r0][sc]sidechaincompress=threshold=0.03:ratio=2:attack=20:release=240:makeup=1,asetnsamples=64,${GATE},asplit=2[r][ro];[v][r]amix=inputs=2:normalize=0,highpass=f=45,atrim=0:${DUR.toFixed(3)},afade=t=out:st=${(DUR - 0.008).toFixed(3)}:d=0.008[out];[ro]highpass=f=45,atrim=0:${DUR.toFixed(3)}[rest]`;
 writeFileSync(`${TMP}/graph.txt`, graph);
-ff(...ins, "-/filter_complex", `${TMP}/graph.txt`, "-map", "[out]", "-ar", "44100", "-ac", "2", "-c:a", "pcm_f32le", pre, "-map", "[rest]", "-ar", "44100", "-ac", "2", "-c:a", "pcm_f32le", rest);
+ff(...ins, "-filter_complex_script", `${TMP}/graph.txt`, "-map", "[out]", "-ar", "44100", "-ac", "2", "-c:a", "pcm_f32le", pre, "-map", "[rest]", "-ar", "44100", "-ac", "2", "-c:a", "pcm_f32le", rest);
 const loud = (p) => { const e = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", p, "-af", "ebur128=peak=true", "-f", "null", "-"], { encoding: "utf8" }).stderr, s = e.slice(e.lastIndexOf("Summary:")); return { I: parseFloat(s.match(/I:\s+(-?[\d.]+) LUFS/)[1]), TP: parseFloat(s.match(/Peak:\s+(-?[\d.]+) dBFS/)[1]) }; };
 let gain = -14 - loud(pre).I, m = null;
 for (let p = 0; p < 6; p++) { ff("-i", pre, "-af", `volume=${gain.toFixed(2)}dB,aresample=176400,alimiter=limit=0.79:attack=2:release=60:level=false,aresample=44100`, "-ar", "44100", "-ac", "2", "-c:a", "pcm_s16le", mixPath); m = loud(mixPath); if (Math.abs(m.I + 14) < 0.2) break; gain += -14 - m.I; }
@@ -338,16 +341,17 @@ console.log("silent inputs:", [...silent].join(" ") || "none", "| loops: none (n
 
 // ---- checks
 const SR = 16000, dB = (v) => 20 * Math.log10(Math.max(v, 1e-9));
-const pcm = (p, extra = []) => { const b = execFileSync("ffmpeg", ["-v", "error", "-i", p, ...extra, "-ac", "1", "-ar", String(SR), "-f", "f32le", "-"], { maxBuffer: 1 << 28 }); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+const pcm = (p, extra = []) => { const b = execFileSync("ffmpeg", ["-v", "error", "-i", p, ...extra, "-af", `pan=mono|c0=0.5*c0+0.5*c1${extra.length ? "," + extra[1] : ""}`, "-ar", String(SR), "-f", "f32le", "-"], { maxBuffer: 1 << 28 }); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const sq = (a, spans) => { let s = 0, n = 0; for (const [t0, t1] of spans) for (let i = Math.round(t0 * SR); i < Math.min(a.length, Math.round(t1 * SR)); i++) { s += a[i] * a[i]; n++; } return dB(Math.sqrt(s / Math.max(1, n))); };
 const rms = (a, t0, t1) => sq(a, [[t0, t1]]);
 const pk = (a, t0, t1) => { let v = 0; for (let i = Math.round(t0 * SR); i < Math.min(a.length, Math.round(t1 * SR)); i++) v = Math.max(v, Math.abs(a[i])); return dB(v); };
-const bp = ["-af", "highpass=f=1000,lowpass=f=4000"], xm = pcm(mixPath, bp), xr = pcm(rest, bp), fm = pcm(mixPath), out = [];
+const bp = ["-af", "highpass=f=1000,lowpass=f=4000"], xm = pcm(mixPath, bp), xr = pcm(rest, bp), fm = pcm(mixPath), rf = pcm(rest), out = [];
 for (const id of ORDER) { const l = LINE[id], v = TJ.lines[id].voiced ?? [[l.at, l.end]]; out.push([id, (sq(xm, v) - sq(xr, v) - gain).toFixed(1), sq(fm, v).toFixed(1)]); }
 console.log("line: dB over music+sounds (1-4 kHz) / level:", out.map((o) => `${o[0]} ${o[1]}/${o[2]}`).join("  "));
 console.log("under 6 dB:", out.filter((o) => +o[1] < 6).map((o) => `${o[0]}(${o[1]})`).join(" ") || "none");
 console.log("per shot rms/peak:", TJ.shots.map((s) => `${s.shot}:${rms(fm, s.t0, s.t1).toFixed(0)}/${pk(fm, s.t0, s.t1).toFixed(0)}`).join("  "));
-console.log("real silences (peak dBFS):", [["15 end", S(16, -0.6), S(16, -0.02)], ["18 smile", H(18, "smile", 0.45), H(19, "hoof1", -0.1)], ["21", H(21, "dead", 0.03), H(21, "breath1", -0.12)], ["24 before twitch", H(24, "twitch", -0.28), H(24, "twitch", -0.03)], ["26 clock stopped", H(26, "stop", 0.03), H(26, "ember", -0.05)]].map(([n, a, b]) => `${n} ${a.toFixed(2)}-${b.toFixed(2)}: ${pk(fm, a, b).toFixed(0)}`).join(" | "));
+console.log("real silences (peak dBFS):", [["15 end", S(16, -0.6), S(16, -0.02)], ["18 smile (after L17 ends)", LINE.L17.at + TJ.lines.L17.voEnd - TJ.lines.L17.at + 0.3, H(19, "hoof1", -0.1)], ["21", H(21, "dead", 0.03), H(21, "breath1", -0.12)], ["24 before twitch", H(24, "twitch", -0.28), H(24, "twitch", -0.03)], ["26 clock stopped", H(26, "stop", 0.03), H(26, "ember", -0.05)]].map(([n, a, b]) => `${n} ${a.toFixed(2)}-${b.toFixed(2)}: ${pk(fm, a, b).toFixed(0)}`).join(" | "));
+console.log("same windows without the voices (before master):", [["24 before twitch", H(24, "twitch", -0.28), H(24, "twitch", -0.03)], ["18 smile", H(18, "smile", 0.02), H(19, "hoof1", -0.05)]].map(([n, a, b]) => `${n}: ${pk(rf, a, b).toFixed(0)}`).join(" | "));
 console.log("last 5 ms peak:", pk(fm, DUR - 0.001, DUR).toFixed(0), "| last 0.1 s rms:", rms(fm, DUR - 0.1, DUR).toFixed(0));
 copyFileSync(D + "sound/score.json", dirname(mixPath) + "/score.json");
 writeFileSync(`${TMP}/rows.txt`, rows.map((r) => r.join(" ")).join("\n"));
