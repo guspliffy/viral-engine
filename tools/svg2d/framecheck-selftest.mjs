@@ -54,7 +54,20 @@ const E = {
   }),
 };
 
+// F: "key. And" tears two sentences (CAPTION_TORN); the same words split at the full stops, an ellipsis inside a sentence and two whole sentences are clean
+const ws = (at, s) => ({ at, ws: s.split(" ").map((w, i) => [w, at + i * 0.2, at + i * 0.2 + 0.2]) });
+const F = {
+  DUR: 4, LINES: [], probe: () => ({ shot: "a", faces: [], props: [], caption: null, captionLine: null }),
+  LINE: {
+    L1: { at: 0, phrases: [ws(0, "Boots. A cough. The"), ws(1, "key. And nobody there.")] },
+    L2: { at: 1, phrases: [ws(0, "Boots. A cough."), ws(1, "The key."), ws(1.5, "And nobody there.")] },
+    L3: { at: 2, phrases: [ws(0, "He never came"), ws(1, "back... far away.")] },
+    L4: { at: 3, phrases: [ws(0, "First you hear him. Then he comes.")] },
+  },
+};
+
 const want = {
+  F: ["CAPTION_TORN L1"],
   A: ["CAPTION_FACE pal", "HOLDER_SWITCH paw", "FACE_EDGE hero", "COUNT_BACK paw"],
   B: [],
   C: ["PROP_JUMP cap", "CAPTION_CARRY L1", "PROP_JUMP envelope"],
@@ -62,11 +75,11 @@ const want = {
   E: ["CAPTION_TAIL L1"],
 };
 let bad = 0;
-for (const [name, S] of Object.entries({ A, B, C, D, E })) {
+for (const [name, S] of Object.entries({ A, B, C, D, E, F })) {
   const r = checkScene(S, { fps: 10 }), got = r.findings.map((f) => `${f.kind} ${f.id}`);
   const ok = got.length === want[name].length && got.every((g, i) => g === want[name][i]);
   console.log(`--- scene ${name}: ${ok ? "ok" : "MISMATCH"}\n${report(r, name).text}`);
   if (!ok) { bad++; console.log(`  wanted: ${want[name].join(", ") || "(none)"}\n  got:    ${got.join(", ") || "(none)"}`); }
 }
-console.log(bad ? `framecheck selftest: ${bad} scene(s) differ` : "framecheck selftest: all 5 scenes as expected");
+console.log(bad ? `framecheck selftest: ${bad} scene(s) differ` : "framecheck selftest: all 6 scenes as expected");
 process.exit(bad ? 1 : 0);
