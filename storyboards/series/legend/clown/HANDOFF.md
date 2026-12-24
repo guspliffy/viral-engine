@@ -1,6 +1,6 @@
 # HANDOFF: legend-clown (We don't have a clown; the clown statue, USA; recipe A, all code)
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
-**STATUS: STORY LOCKED 24 Dec 2026 10:47 Berlin. LOOK OK + BUILD ORDERED 24 Dec 11:05 Berlin (card "That's him, build it", cmsg_01YCKTvBCTSRKePBnonvhTQZRrByHHSShRe9d5JNBURKhJ).** Voices: all 28 in vo/.
+**STATUS: DELIVERED 24 Dec 2026, see DELIVERY.md (project files). Before: STORY LOCKED 24 Dec 2026 10:47 Berlin. LOOK OK + BUILD ORDERED 24 Dec 11:05 Berlin (card "That's him, build it", cmsg_01YCKTvBCTSRKePBnonvhTQZRrByHHSShRe9d5JNBURKhJ).** Voices: all 28 in vo/.
 ## Decisions (Jonny, cards, 24 Dec, Berlin time)
 - 10:13 the concept · 10:29 he moves only behind her back · 10:33 ending: the boy stayed awake to guard them · 10:35 the famous call in the first 5 seconds, then all new · 10:37 she watches him on her phone · 10:38 the boy looked when the phone went black, nobody notices · 10:38 clown sewn from children's blankets · 10:47 "Lock it" · 11:05 "That's him, build it". What was not picked: OPTIONS.md.
 - Promised with the picture: thinner and longer than painted, simpler gloves, and in close-ups the wet living eyes deep in the black holes.
