@@ -188,7 +188,8 @@ function head(o, G) {
   const [mx, my] = K("mouth"); Object.assign(at, { chin: skP[10], mouth: Pf([mx, my]), neckTop: P(K("neck"), -.02), neckL: P([K("neck")[0] * s - G.neckW, .56], -.02), neckR: P([K("neck")[0] * s + G.neckW, .56], -.02) }); if (s < 0) { at.neckL = scr(K("neck")[0] * s - G.neckW, .56); at.neckR = scr(K("neck")[0] * s + G.neckW, .56); } at.ear ??= P(K("ear").slice(0, 2)); at.nose ??= at.mouth;
   at.eyeL = (s > 0 ? eyeAt.eyeN : eyeAt.eyeF) ?? P([0, 0]); at.eyeR = (s > 0 ? eyeAt.eyeF : eyeAt.eyeN) ?? P([0, 0]);
   logHead({ owner: o.owner ?? who, head: [o.x, o.y], rot: roll, headH: k, headW: .86 * k, jaw: at.neckTop, neckTop: at.neckTop, neckBase: P([K("neck")[0], K("neck")[1] + .4], -.05), k: 1, view: a < 60 ? "front" : a < 110 ? "side" : "back", hidden: true });
-  const body = a > 112 ? hairB + f + (who === "jess" ? ears + hairF : hairF + ears) : hairB + f + (who === "toby" ? hairF + ears : ears + hairF); void must;
+  let nape = ""; if (a > 100) { const [nx] = K("neck"), q = sm(100, 125, a), w = G.neckW * 1.12 * q, D = curve([[nx - w, -.05], [nx - w, .2], [nx - w * .96, .34], [nx - w * .9, .44], [nx + w * .9, .44], [nx + w * .96, .34], [nx + w, .2], [nx + w, -.05]].map((p) => P(p, -.05)), [0, 3, 4, 7]); nape = shaded(D, mix(C.f, C.s, .4), C.s, .05, fillP(curve([[nx - .3, h.hem.at(-1)[1] - .1], [nx + .3, h.hem.at(-1)[1] - .1], [nx + .3, h.hem.at(-1)[1] + .06], [nx, h.hem.at(-1)[1] + .1], [nx - .3, h.hem.at(-1)[1] + .06]].map((p) => P(p, -.05)), [0, 1]), C.s, .9)) + [-1, 1].map((g) => line(curve([[nx + g * w, .1], [nx + g * w * .97, .3], [nx + g * w * .9, .45]].map((p) => P(p, -.05)), [], false), lw * .9)).join(""); }   // the nape between the hair and the collar
+  const body = a > 112 ? hairB + nape + f + (who === "jess" ? ears + hairF : hairF + ears) : hairB + f + (who === "toby" ? hairF + ears : ears + hairF); void must;
   return { back: "", front: body, at };
 }
 // ---------- the eye ----------

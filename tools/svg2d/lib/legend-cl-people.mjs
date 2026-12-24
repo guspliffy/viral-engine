@@ -27,7 +27,7 @@
 //   Weight a person: jess 75 to 88 KB, toby 65 to 80, police 45 to 60.      Copy hands from legend-cl-people-proof.mjs: every shot of the plan stands there.
 // ===================================================================
 import * as CL from "./legend-cl-look.mjs";
-import { camera, scene, solved, reach, within, surf, inLower, resetIds as figIds } from "./folklore/base/figure.mjs";
+import { camera, scene, layersOf, solved, reach, within, surf, inLower, resetIds as figIds } from "./folklore/base/figure.mjs";
 import { standing, hang, footAt } from "./folklore/base/stand.mjs";
 import "./folklore/base/moves.mjs";   // first, or the base imports itself in a circle
 import { walkPose, onThigh } from "./folklore/base/moves-ground.mjs";
@@ -53,7 +53,9 @@ const rimmed = (svg, col, d) => svg.replace(/<use href="#([^"]+)" fill="([^"]+)"
 const short = (d) => { let cx = 0, cy = 0, o = "", first = true; for (const sub of d.slice(1).split("Z")) { if (!sub) continue; const P = thinOut(sub.replace(/^M/, "").split("L").map((q) => q.split(" ").map((v) => Math.round(+v * 10)))), num = (v) => { const a = Math.abs(v), t = (a % 10 ? (a < 10 ? "." + a : (a / 10).toFixed(1)) : String(a / 10)); return (v < 0 ? "-" : "") + t; }, pair = (x, y) => { const b = num(y); return num(x) + (b[0] === "-" ? b : " " + b); }; o += (first ? "M" : "m") + pair(P[0][0] - cx, P[0][1] - cy); [cx, cy] = P[0]; first = false; const sx = cx, sy = cy; let l = "l"; for (const [x, y] of P.slice(1)) { if (x === cx && y === cy) continue; const q = pair(x - cx, y - cy); o += l === "l" ? l + q : q[0] === "-" ? q : " " + q; l = ""; cx = x; cy = y; } o += "z"; cx = sx; cy = sy; } return o; };
 // points that lie on the line between their neighbours (less than .5 px off) are left out
 const thinOut = (P) => { const keep = new Uint8Array(P.length), go = [[0, P.length - 1]]; keep[0] = keep[P.length - 1] = 1; while (go.length) { const [a, b] = go.pop(), dx = P[b][0] - P[a][0], dy = P[b][1] - P[a][1], l = Math.hypot(dx, dy); let w = 0, n = -1; for (let i = a + 1; i < b; i++) { const ex = P[i][0] - P[a][0], ey = P[i][1] - P[a][1], d = l > 0.5 ? Math.abs(ex * dy - ey * dx) / l : Math.hypot(ex, ey); if (d > w) { w = d; n = i; } } if (w > 5) { keep[n] = 1; go.push([a, n], [n, b]); } } return P.filter((_, i) => keep[i]); };
-const slim = (svg) => svg.replace(/<clipPath id="([^"]+)c">((?:<path d="[^"]*"\/>)+)<\/clipPath><defs><g id="\1">\2<\/g><\/defs>/g, (m, id, p) => `<defs><path id="${id}" d="${p.replace(/<path d="|"\/>/g, "")}"/></defs><clipPath id="${id}c"><use href="#${id}"/></clipPath>`).replace(/ d="(M[-\d. MLZ]+Z)"/g, (m, d) => ` d="${short(d)}"`);
+// the base's two fold marks at a bent elbow make a small loop on thick knit: our sleeves have their own folds
+const noLoops = (svg) => svg.replace(/(<path id="mbi\d+" [^>]*\/><use [^>]*\/>)(?:<path d="[^"]*" fill="#[0-9a-f]{6}"\/>){1,2}/g, "$1");
+const slim = (svg) => noLoops(svg).replace(/<clipPath id="([^"]+)c">((?:<path d="[^"]*"\/>)+)<\/clipPath><defs><g id="\1">\2<\/g><\/defs>/g, (m, id, p) => `<defs><path id="${id}" d="${p.replace(/<path d="|"\/>/g, "")}"/></defs><clipPath id="${id}c"><use href="#${id}"/></clipPath>`).replace(/ d="(M[-\d. MLZ]+Z)"/g, (m, d) => ` d="${short(d)}"`);
 
 // a piece the depth sort draws a second time keeps its shape, but is defined only once: every id stays unique
 const once = (svg) => { const seen = new Set(), first = (m, id) => (seen.has(id) ? "" : (seen.add(id), m)); return svg.replace(/<defs><path id="([^"]+)" d="[^"]*"\/><\/defs>/g, first).replace(/<clipPath id="([^"]+)">.*?<\/clipPath>/g, first).replace(/<path id="([^"]+)" [^>]*\/>(?!<\/defs>)/g, (m, id) => (first(m, id) ? m : `<use href="#${id}"/>`)); };
@@ -70,14 +72,15 @@ function setUp(who, o, K, id, camY) {
   else if (pose === "tiptoe") { const w = walkPose(P, o.step ?? 0, { stride: 0.7 }), up = (f) => ({ ...f, pitch: Math.max(34, f.pitch), planted: f.planted }); kit = { root: [w.root[0], w.root[1] - 0.05 * p.hip, 0], feet: { L: up(w.feet.L), R: up(w.feet.R) }, roll: w.roll * 0.5, legPole: [0.12, 0, 1], c: w.c * 0.4 }; S0.bend += 6; S0.pitch += 3; }
   else if (pose === "stairs") { const up = (o.dir ?? "up") === "up", rev = !!o.backwards, d = up !== rev ? "up" : "down", q = 2 * (((o.step ?? 0) % 1 + 1) % 1), T = 1, w = climbStairs(2 + (rev ? 2 - q : q), { t0: 0, steps: 8, dir: d, T, rise: 0.42 * z, run: 0.72 * z }, p); kit = { ...w, hands: undefined, head: undefined, c: Math.cos(TAU * (o.step ?? 0)) * 0.5 }; S0.pitch += (w.pitch ?? 0) * 0.6; S0.bend += (w.bend ?? 0) * 0.6; }
   else if (pose === "kneel") { const sL = p.knee - p.ankle, f = (x) => ({ ball: [x, 0.02 * z, -sL * 0.98 - 0.1 * z], planted: false, pitch: 72 }); kit = { root: [0, (p.hip - p.knee) * 0.985 + 0.14 * z, 0], feet: { L: f(p.hw * 1.2), R: f(-p.hw * 1.2) }, legPole: [0.1, -0.2, 1] }; }
-  else if (pose === "wrap") { const v = p.hip - p.ankle, f = (g) => ({ ball: [g * 0.62 * z, -0.5 * v + 0.03 * g * z, 0.52 * z], planted: false, pitch: 40, yaw: g * -10 }); kit = { root: [0, 0, 0], feet: { L: f(1), R: f(-1) }, legPole: [1, 0.15, 0.35] }; }
+  else if (pose === "wrap") { const v = p.hip - p.ankle, f = (g) => ({ ball: [g * 0.46 * z, -0.56 * v + 0.03 * g * z, 0.5 * z], planted: false, pitch: 40, yaw: g * -10 }); kit = { root: [0, 0, 0], feet: { L: f(1), R: f(-1) }, legPole: [0.75, 0.3, 0.6] }; }
   else if (pose === "onLap") { const f = (x) => ({ ball: [x, -(p.knee - p.ankle) * 0.72, (p.hip - p.knee) * 1.12 + 0.3 * p.foot], planted: false, pitch: 26, yaw: Math.sign(x) * 10 }); kit = { root: [0, 0, 0], feet: { L: f(p.hw * 1.3), R: f(-p.hw * 1.1) }, legPole: [0.2, 0.9, 0.6] }; }
   else kit = { root: [0.03 * wt * z, p.hip - 0.02 * z, 0], feet: { L: footAt(p, p.hw * 1.25), R: footAt(p, -p.hw * 1.25) } };
   const st = standing(P, { t, yaw, seed, pose: { ...kit, ...S0, hands: {}, head: { yaw: clamp(((hy - yaw + 540) % 360) - 180, -78, 78), tilt: clamp(((o.roll ?? 0) - lean * 0.6) * cy, -30, 30), nod: clamp((o.pitch ?? 0) * 0.5, -14, 14) } } });
   st.noLegs = o.legs === false || pose === "bed"; st.hemOver = pose === "sitChair" && who === "jess" && Math.abs(yaw) < 60; const lx = o.light?.from ? (Math.sign(o.light.from[0] - o.x) || 1) : typeof o.light === "number" ? o.light : 1, hold = headNote(who, o.expr);
   st.face = { expr: o.expr ?? "calm", look: o.look ?? [0, 0], talk: o.talk ?? 0, blink: Math.max(o.blink ?? 0, idle > 0 && o.blink === undefined ? blinkAt(t, seed) * (1 - hold) : 0), lids: o.lids, tear: o.tear, red: o.red, light: lx, rim: o.rim ?? null, yaw: hy, roll: (o.roll ?? 0) + lean * 0.35 + 0.8 * wt, pitch: o.pitch ?? 0, k: o.k, x: o.x + wt * 0.004 * o.k + sh * 0.006 * jig * o.k, y: o.y, bodyYaw: yaw }; if (o.past) st.face.past = o.past;
   // put the head where the shot wants it
-  const c0 = camera({ x: 0, y: 0, k: K, tilt: TILT }), zz = o.z ?? 0; st.pos = [0, 0, zz]; st._s = null; const h = c0.px(solved(st).J.head), Y = camY ?? o.y - h[1]; st.pos = [(o.x - h[0]) / K, (Y - (o.y - h[1])) / K, zz]; st._s = null;   // feet stay near world y 0: the cloth of the base knows the floor there
+  const c0 = camera({ x: 0, y: 0, k: K, tilt: TILT }), zz = o.z ?? 0; st.pos = [0, 0, zz]; st._s = null; const zb = zz + zz - solved(st).J.chest[2]; st.pos = [0, 0, zb]; st._s = null;   // the chest is what stands at depth z, whatever the legs do
+  const h = c0.px(solved(st).J.head), Y = camY ?? o.y - h[1]; st.pos = [(o.x - h[0]) / K, (Y - (o.y - h[1])) / K, zb]; st._s = null;   // feet stay near world y 0: the cloth of the base knows the floor there
   if (pose === "sitChair" && o.seat !== undefined) {   // the knees bend over the seat's edge
     const J = solved(st).J, now = c0.px(J.kneeL)[1] - c0.px([0, 0, 0])[1] + Y, d = clamp((o.seat + 0.2 * o.k - now) / K, -0.5 * z, 0.5 * z); st.pose = { ...st.pose, feet: { L: { ...st.pose.feet.L, ball: add(st.pose.feet.L.ball, [0, -d, 0]) }, R: { ...st.pose.feet.R, ball: add(st.pose.feet.R.ball, [0, -d, 0]) } } }; st._s = null; }
   // the arms. his own side of a screen side
@@ -87,7 +90,7 @@ function setUp(who, o, K, id, camY) {
     if (H && PHONE.has(H.pose)) { phone[S] = phoneArm(st, S, Q, H, o, { K, Y, zz, z, g, shd, hy, W3 }); over[Q] = phone[S].layer; continue; }
     if (H?.free) continue;
     if (!H?.at) {
-      if (pose === "sitChair") { const r = onThigh(st, Q, H?.v ?? (S === "L" ? 0.62 : 0.78), { side: 0.1, swing: 34 }); if (cy > 0.5) { r.aim = unit([-g * 0.25, -0.85, 0.4]); r.palm = unit([0, -0.35, -1]); r.p = add(r.p, [0, 0.04 * z, 0.06 * z]); } const q = within(st, Q, r); reach(st, Q, q.p, q); over[Q] = false; }
+      if (pose === "sitChair") { const r = onThigh(st, Q, H?.v ?? (S === "L" ? 0.62 : 0.78), { side: 0.1, swing: 34 }); if (cy > 0.5) { const a = J["hip" + Q], b = J["knee" + Q]; r.aim = unit([-g * 0.3, -0.85, 0.3]); r.palm = unit([0, -0.35, -1]); r.p = add(b, [g * 0.02 * z, 0.1 * z, 0.12 * z]); r.pole = [0.7, -0.35, 0.1]; } const q = within(st, Q, r); reach(st, Q, q.p, q); over[Q] = false; }
       else if (pose === "bed" && o.lap !== undefined) { const zt = 0.5 * z + zz, w = W3([o.x + g * 0.34 * o.k, o.lap], zt), r = within(st, Q, { p: w, aim: unit([-g * 0.8, -0.1, 0.5]), palm: [0, -1, 0.1], pose: "rest", swing: 30 }); reach(st, Q, r.p, r); over[Q] = true; }
       else { const c = (kit.c ?? 0) * sd, fast = pose === "run"; hang(st, Q, { fwd: (0.08 + 0.42 * c) * z * (who === "toby" ? 0.7 : 1) + (pose === "tiptoe" ? 0.16 * z : 0), bend: pose === "tiptoe" ? 1.6 : fast ? 1.9 : 0.5 + Math.abs(c) * 0.4 }); }
       continue;
@@ -107,7 +110,8 @@ const lobe = (P, r0, r1) => { const [a, b, c] = P, d0 = Math.atan2(b[1] - a[1], 
 function phoneHand(kind, c, ang, h, out, sk, lt, lw) {
   const a = ang * D2R, C = Math.cos(a), N = Math.sin(a), T = ([x, y]) => [c[0] + (x * out * C - y * N) * h, c[1] + (x * out * N + y * C) * h], sh = 0.028 * h, ear = kind === "phoneEar", mid = mix(sk.f, sk.s, 0.75), fin = (L, r0, r1) => L.map((P) => formD(lobe(P.map(T), r0 * h, r1 * h), sk.f, mid, lw, sh * 0.7 * lt, -sh * 0.8, brush([L2(P[0], P[2], 0.35), L2(P[0], P[2], 0.6), L2(P[0], P[2], 0.9)].map(([x, y]) => T([x, y - r0 * 0.42])), [0.1, 1, 0.1].map((v) => v * 0.022 * h), sk.l, 0.8))).join("");
   if (ear) { const palm = formD(curve(PALM_EAR.map(T), [0, 10]), sk.f, mix(sk.f, sk.s, 0.9), lw, sh * lt, -sh * 0.6, brush([[-0.3, 0.5], [-0.27, 0.2], [-0.2, 0.0]].map(T), [0.1, 1, 0.1].map((v) => v * 0.024 * h), sk.l, 0.8)); return { palm: fin([[[-0.1, 0.52], [0.06, 0.44], [0.185, 0.3]]], 0.075, 0.062) + palm, fingers: fin([[[-0.24, 0.27], [-0.05, 0.27], [0.1, 0.315]], [[-0.28, 0.125], [-0.05, 0.11], [0.145, 0.165]], [[-0.27, -0.02], [-0.05, -0.05], [0.14, 0.005]]], 0.076, 0.062), wrist: T([-0.19, 0.9]), dir: ang - 90 }; }
-  return { palm: formD(curve(PALM_UP.map(T), [0, 12]), sk.f, mix(sk.f, sk.s, 0.9), lw, sh * lt, -sh * 0.6), fingers: fin([[[0.35, 0.33], [0.3, 0.315], [0.225, 0.3]], [[0.36, 0.195], [0.29, 0.175], [0.195, 0.155]], [[0.35, 0.055], [0.29, 0.03], [0.195, 0.01]]], 0.066, 0.058) + fin([[[-0.33, 0.42], [-0.3, 0.27], [-0.225, 0.13]]], 0.078, 0.064), wrist: T([0, 0.8]), dir: ang - 90 };
+  const up = -0.17, T0 = T, U = ([x, y]) => T0([x, y + up]); void U;
+  return { palm: formD(curve(PALM_UP.map(U), [0, 12]), sk.f, mix(sk.f, sk.s, 0.9), lw, sh * lt, -sh * 0.6), fingers: fin([[[0.33, 0.16], [0.29, 0.145], [0.225, 0.13]], [[0.34, 0.025], [0.28, 0.005], [0.195, -0.015]], [[0.33, -0.115], [0.28, -0.14], [0.2, -0.16]]], 0.066, 0.058) + fin([[[-0.3, 0.3], [-0.29, 0.14], [-0.235, 0.0]]], 0.072, 0.06), wrist: T([0, 0.66]), dir: ang - 90 };
 }
 const L2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
 function phoneArm(st, S, Q, H, o, { Y, zz, z, g, shd, hy, W3, K }) {
@@ -125,7 +129,7 @@ function phoneArm(st, S, Q, H, o, { Y, zz, z, g, shd, hy, W3, K }) {
 }
 // the arm of a phone that comes toward us: drawn here, its forearm grows with the hand
 function ownArm(u, S, at) {
-  const { o, st } = u, k = o.k, ph = u.phone[S], [cx, cy, ang, h] = ph.at, g = ph.out, big = Math.max(1, h / (0.62 * k)), lw = Math.max(3.5, 0.024 * lerp(k, h / 0.62, 0.4)), P = phoneHand(ph.kind, [cx, cy], ang, h, g, skinOf(u.who), u.lx, lw), s = at["shoulder" + S], w = P.wrist, p = st.P.prop, ua = p.ua * k / u.z * 1, fa = p.fa * k / u.z * lerp(1, big, 0.55);
+  const { o, st } = u, k = o.k, ph = u.phone[S], [cx, cy, ang, h] = ph.at, g = ph.out, big = Math.max(1, h / (0.62 * k)), lw = Math.max(3.5, 0.015 * lerp(k, h / 0.62, 0.4)), P = phoneHand(ph.kind, [cx, cy], ang, h, g, skinOf(u.who), u.lx, lw), s = at["shoulder" + S], w = P.wrist, p = st.P.prop, ua = p.ua * k / u.z * 1, fa = p.fa * k / u.z * lerp(1, big, 0.55);
   let el = [lerp(s[0] + g * 0.34 * k, w[0] + g * 0.1 * k, 0.45), Math.max(s[1] + 0.62 * k, w[1] + 0.62 * fa)]; { const d = Math.hypot(el[0] - s[0], el[1] - s[1]), m = Math.min(d, ua * 1.02); el = [s[0] + (el[0] - s[0]) / d * m, s[1] + (el[1] - s[1]) / d * m]; const e = Math.hypot(el[0] - w[0], el[1] - w[1]); if (e > fa * 1.12) el = [w[0] + (el[0] - w[0]) / e * fa * 1.12, w[1] + (el[1] - w[1]) / e * fa * 1.12]; }
   const A = st.P.arm, d = [el[0] - w[0], el[1] - w[1]], l = Math.hypot(...d) || 1, cuff = [w[0] + d[0] / l * 0.02 * h, w[1] + d[1] / l * 0.02 * h], wd = A.widths, bw = 0.175 * h / k, ks = k, sl = sleeve({ from: s, to: cuff, elbow: el, k: ks, widths: [wd[0] / u.z, wd[1] / u.z, lerp(wd[2] / u.z, bw * 1.25, 0.6), Math.max(wd[3] / u.z, bw)], cloth: A.cloth(st), root: [-g * 0.13 * k, -0.02 * k], face: 0, inside: (q) => A.inside({ ...q, S: u.mine(S), st, k: ks }), lt: u.lx, cuff: 0, lw });
   const own = `${u.who}.${u.mine(S)}`; logArm({ owner: own, shoulder: s, elbow: el, wrist: w, headH: k, headW: 0.8 * k, handLen: 0.8 * h, sleeveW: 2 * wd[0] * k, cuff, glove: cuff, fore: 0.8, holding: true, edge: true }); logHand({ owner: own, wrist: w, tip: [cx + g * 0.2 * h, cy], grip: [cx, cy + 0.2 * h], pose: "grip", headH: k, big: true });
@@ -141,12 +145,12 @@ const finish = (o, u) => (s) => slim(o.rim ? rimmed(s, o.rim, 0.02 * o.k * u.lx)
 // the arms that lie over things, and the hands with a phone. sts = everybody of the scene; whose = the person
 function overArms(u, cam, at, fin) {
   const { st } = u, no = { ...st.P, head: () => ({ back: "", front: "", at: {} }) }; let front = "", hands = ""; const arm1 = (Q, P) => fin(scene([{ ...st, P: armsOnly(P), hide: { L: Q !== "L", R: Q !== "R" } }], [], cam).svg);
-  for (const S of ["L", "R"]) { const Q = u.mine(S), v = u.over[Q]; if (v === true) hands += arm1(Q, no); else if (v === "own") { const r = ownArm(u, S, at); front += fin(r.front); hands += r.hands; } else if (v === "phone") { const ph = u.phone[S], P = phoneHand("phoneEar", ph.at.slice(0, 2), ph.at[2], ph.at[3], ph.out, skinOf(u.who), u.lx, Math.max(3, 0.0145 * u.o.k)); front += P.palm + arm1(Q, { ...no, handLen: 0.02 }); hands += P.fingers; at["hand" + S] = ph.at.slice(0, 2); }
+  for (const S of ["L", "R"]) { const Q = u.mine(S), v = u.over[Q]; if (v === true) hands += arm1(Q, no); else if (v === "own") { const r = ownArm(u, S, at); front += fin(r.front); hands += r.hands; } else if (v === "phone") { const ph = u.phone[S], P = phoneHand("phoneEar", ph.at.slice(0, 2), ph.at[2], ph.at[3], ph.out, skinOf(u.who), u.lx, Math.max(3, 0.0145 * u.o.k)); front += arm1(Q, { ...no, handLen: 0.02 }) + P.palm; hands += P.fingers; at["hand" + S] = ph.at.slice(0, 2); }
     if (u.phone[S]) { at.phone = u.phone[S].at; at.phoneHidden = u.phone[S].hidden; at.flip = u.phone[S].out < 0; } }
   return { front, hands };
 }
 // the policeman's winter cap, held by its peak (give that hand a target and cap: true)
-function policeCap([x, y], k, g) { const T = ([a, b]) => [x + g * a * k, y + b * k], w = 0.024 * k; return formD(curve([[-0.12, -0.06], [0.1, -0.16], [0.5, -0.13], [0.62, 0.06], [0.52, 0.27], [0.22, 0.34], [0.0, 0.24]].map(T)), M.coat, M.coatS, w, 0.04 * k, -0.03 * k, brush([[0.02, 0.18], [0.12, 0.0], [0.1, -0.12]].map(T), [0.1, 1, 0.1].map((v) => v * 0.05 * k), mix(M.coatS, INK, 0.4))) + formD(curve([[0.04, -0.13], [-0.12, -0.14], [-0.24, 0.02], [-0.16, 0.22], [0.02, 0.26], [0.0, 0.05]].map(T)), mix(M.coatS, INK, 0.3), INK, w, 0.02 * k, -0.02 * k); }
+function policeCap([x, y], k, g) { const T = ([a, b]) => [x + g * a * k, y + b * k], w = 0.024 * k; return formD(curve([[-0.12, -0.06], [0.1, -0.16], [0.5, -0.13], [0.62, 0.06], [0.52, 0.27], [0.22, 0.34], [0.0, 0.24]].map(T)), mix(M.coat, M.coatL, 0.35), M.cap, w, 0.05 * k, -0.05 * k, brush([[0.03, 0.2], [0.14, 0.0], [0.11, -0.12]].map(T), [0.1, 1, 0.1].map((v) => v * 0.06 * k), mix(M.coatS, INK, 0.5)) + brush([[0.25, -0.09], [0.42, -0.07], [0.53, 0.04]].map(T), [0.1, 1, 0.1].map((v) => v * 0.03 * k), M.coatL)) + formD(curve([[0.04, -0.13], [-0.12, -0.14], [-0.24, 0.02], [-0.16, 0.22], [0.02, 0.26], [0.0, 0.05]].map(T)), mix(M.coatS, INK, 0.3), INK, w, 0.02 * k, -0.02 * k); }
 export function person(who, o = {}) {
   return lit(o.light, () => {
     const u = setUp(who, { ...o, who }, o.k), { st } = u, cam = camera({ x: 0, y: u.Y, k: o.k, tilt: TILT, lt: u.lx }); let head = {}; const draw = st.P.head; st.P.head = (a, b) => { const h = draw(a, b); head = h.at ?? {}; return h; };
@@ -154,11 +158,23 @@ export function person(who, o = {}) {
     front = once(front + x.front); const hands = once(x.hands); return { back: "", front, hands, svg: front + hands, at, miss };
   });
 }
-function together(L, extra) {   // people in one scene
+function gather(L) {   // people set up in one world
   const K = L[0].k, name = (o, i) => (L.findIndex((q) => q.who === o.who) === i ? o.who : o.who + i), Y = Math.max(...L.map((o, i) => setUp(o.who, { ...o, hands: undefined }, K, name(o, i)).Y)), us = L.map((o, i) => setUp(o.who, o, K, name(o, i), Y)), cam = camera({ x: 0, y: Y, k: K, tilt: TILT, lt: us[0].lx }), heads = us.map(() => ({})); us.forEach((u, i) => { const d = u.st.P.head; u.st.P.head = (a, b) => { const h = d(a, b); heads[i] = h.at ?? {}; return h; }; });
-  extra?.(us, cam); const fin = finish(L[0], us[0]); us.forEach((u) => { u.st.hide = extra ? { L: !!u.over.L || !!u.st.gone?.L, R: !!u.over.R || !!u.st.gone?.R } : { L: u.over.L === "own" || u.over.L === "phone", R: u.over.R === "own" || u.over.R === "phone" }; });
-  let front = fin(scene(us.map((u) => u.st), [], cam).svg), hands = ""; const people = us.map((u, i) => points(u, cam, heads[i])); us.forEach((u, i) => { if (!extra) for (const Q of ["L", "R"]) if (u.over[Q] === true) u.over[Q] = false; const x = overArms(u, cam, people[i].at, fin); front += x.front; hands += x.hands; });
-  front = once(front); hands = once(hands); return { back: "", front, hands, svg: front + hands, at: people[0].at, miss: people[0].miss, people, us, cam };
+  return { us, cam, heads, fin: finish(L[0], us[0]) };
+}
+function together(L) {   // one scene, sorted by depth
+  const { us, cam, heads, fin } = gather(L); us.forEach((u) => { u.st.hide = { L: ["own", "phone"].includes(u.over.L), R: ["own", "phone"].includes(u.over.R) }; });
+  let front = fin(scene(us.map((u) => u.st), [], cam).svg), hands = ""; const people = us.map((u, i) => points(u, cam, heads[i])); us.forEach((u, i) => { for (const Q of ["L", "R"]) if (u.over[Q] === true) u.over[Q] = false; const x = overArms(u, cam, people[i].at, fin); front += x.front; hands += x.hands; });
+  front = once(front); hands = once(hands); return { back: "", front, hands, svg: front + hands, at: people[0].at, miss: people[0].miss, people };
+}
+// two people who hold each other: the pile is written down by hand, so every arm stays one whole arm. order(part) -> svg; part.body / head / arm(i, S) / fore(i, S) = the same arm again, only from the elbow on
+function pile(L, extra, order) {
+  const { us, cam, heads, fin } = gather(L); extra(us, cam); const lay = us.map((u) => layersOf(u.st, cam)), get = (i, re) => fin(lay[i].filter((l) => re.test(l.id)).map((l) => l.svg).join("")), people = us.map((u, i) => points(u, cam, heads[i])), K = us[0].K, seen = {};
+  const no = (u) => ({ ...u.st.P, head: () => ({ back: "", front: "", at: {} }) }), whole = (i, S) => { const u = us[i], Q = u.mine(S), id = `${i}${S}`; if (seen[id]) return `<use href="#${seen[id]}"/>`; const n = (seen[id] = uid("w")); return `<g id="${n}">${fin(scene([{ ...u.st, P: armsOnly(no(u)), hide: { L: Q !== "L", R: Q !== "R" } }], [], cam).svg)}</g>`; };
+  const fore = (i, S) => { const a = people[i].at, e = a["elbow" + S], w = a["wrist" + S], h = a["hand" + S], R = 0.3 * K, id = uid("w"), d = Math.hypot(w[0] - e[0], w[1] - e[1]) || 1, n = [-(w[1] - e[1]) / d * R, (w[0] - e[0]) / d * R], x = [w[0] + (w[0] - e[0]) / d * 0.02 * K, w[1] + (w[1] - e[1]) / d * 0.02 * K], p = (q) => `${R1(q[0])} ${R1(q[1])}`, c = (q, r) => `M${R1(q[0] - r)} ${R1(q[1])}a${R1(r)} ${R1(r)} 0 1 1 ${R1(2 * r)} 0a${R1(r)} ${R1(r)} 0 1 1 ${R1(-2 * r)} 0z`; return `<clipPath id="${id}"><path d="M${p([e[0] + n[0], e[1] + n[1]])}L${p([x[0] + n[0], x[1] + n[1]])}L${p([x[0] - n[0], x[1] - n[1]])}L${p([e[0] - n[0], e[1] - n[1]])}Z"/><path d="${c(e, 0.27 * K)}"/><path d="${c(h, 0.5 * K)}"/></clipPath><g clip-path="url(#${id})">${whole(i, S)}</g>`; };
+  let front = order({ body: (i) => get(i, /\.(lower|torso)$/), legs: (i) => get(i, /\.lower$/), torso: (i) => get(i, /\.torso$/), head: (i) => get(i, /\.(hairBack|hairMid|head)$/), arm: whole, fore, us }), hands = "";
+  us.forEach((u, i) => { for (const S of ["L", "R"]) { const Q = u.mine(S); if (u.over[Q] === true || u.over[Q] === "own" || u.over[Q] === "phone") { const keep = { ...u.over }; u.over = { [Q]: keep[Q] }; const x = overArms(u, cam, people[i].at, fin); front += x.front; hands += x.hands; u.over = keep; } } });
+  front = once(front); hands = once(hands); return { back: "", front, hands, svg: front + hands, at: people[0].at, miss: people[0].miss, people };
 }
 export const group = (L) => lit(L[0].light, () => { const r = together(L); return { ...r, front: r.svg, hands: "" }; });
 export function shadowMan(who, o = {}) {
@@ -173,28 +189,29 @@ const CARRY = {   //  she     head  he     his head down / up      depth hh  her
 };
 const outOf = (st, c, dir, gap = 0.1) => { const n = unit(dir); let q = 0; while (q < 1.6 && inLower(st, add(c, mul(n, q))) > 0) q += 0.03; return { p: add(c, mul(n, q + gap)), n }; };
 export function carry(o = {}) {
-  const view = o.view ?? "front", V = CARRY[view]; if (!V) throw new Error(`carry: no view "${view}" (have ${Object.keys(CARRY).join(", ")})`); const J0 = o.jess, B0 = o.toby, t = o.t ?? J0.t ?? 0, g = B0.x <= J0.x ? 1 : -1, m = (v) => wrap(g * v), u = sm(0, 1, B0.u ?? (B0.head === "up" ? 1 : 0)), z = B0.k / J0.k, turn = (a, b) => wrap(a + wrap(b - a) * u);
+  const view = o.view ?? "front", V = CARRY[view]; if (!V) throw new Error(`carry: no view "${view}" (have ${Object.keys(CARRY).join(", ")})`); const J0 = o.jess, B0 = { ...o.toby }, t = o.t ?? J0.t ?? 0, g = B0.x <= J0.x ? 1 : -1, m = (v) => wrap(g * v), u = sm(0, 1, B0.u ?? (B0.head === "up" ? 1 : 0)), z = B0.k / J0.k, turn = (a, b) => wrap(a + wrap(b - a) * u);
   const bob = J0.pose && J0.pose !== "stand" ? Math.sin(TAU * 2 * (J0.step ?? 0)) : 0, side = g > 0 ? "L" : "R", free = g > 0 ? "R" : "L";   // Toby's screen side, her free screen side
+  if (view !== "behind") { const q = 1 - u; B0.x = lerp(B0.x, J0.x - g * Math.max(g * (J0.x - B0.x), 0.55 * J0.k), q); B0.y = lerp(B0.y, Math.max(B0.y, J0.y + 0.4 * J0.k), q); }   // pressed into her neck he never hides her eyes
   const jess = { who: "jess", yaw: m(V.yaw), headYaw: J0.headYaw ?? m(J0.yaw === undefined ? V.head : wrap(g * J0.yaw)), lean: g * V.lean, ...J0, t, light: o.light ?? J0.light, rim: o.rim ?? J0.rim, z: 0, hands: { [side]: { free: true }, [free]: J0.hands?.[free] } };
   const toby = { who: "toby", yaw: m(V.body), roll: g * lerp(17, -3, u), pitch: lerp(6, -2, u), look: [0, 0], ...B0, headYaw: B0.headYaw ?? turn(m(V.down), m(V.up)), x: B0.x + g * lerp(0.05, -0.03, u) * B0.k, y: B0.y + lerp(0.05, -0.09, u) * B0.k + 0.012 * bob * B0.k, pose: "wrap", t, z: V.z, light: o.light ?? J0.light, rim: o.rim ?? J0.rim, lean: B0.lean ?? 0, hands: { L: { free: true }, R: { free: true } }, blink: B0.blink };
-  return lit(o.light ?? J0.light, () => together([jess, toby], ([a, b]) => {
+  return lit(o.light ?? J0.light, () => pile([jess, toby], ([a, b]) => {
     const A = a.st, B = b.st, pa = A.P.prop, F = (st, v) => mv(Ry(st.yaw), v), U = a.mine(side), us = U === "L" ? 1 : -1, J = solved(B).J, back = V.z < 0;
     // her arm under his seat: the forearm lies across below him, the hand comes out on the far side of him
-    const c = add(J.pelvis, [0, -0.2 * z, 0]), out = F(A, [0, 0, 1]), seat = outOf(B, c, back ? mul(out, -1) : out, 0.1 * z), way = back ? [g * 1, 0, 0] : [g * 1, 0, 0]; const p = add(add(seat.p, [g * -0.02, -0.06 * z, 0]), mul(way, 0.12)), r = within(A, U, { p, aim: unit([way[0], 0.12, back ? -0.2 : 0.25]), palm: [0, 1, back ? 0.4 : -0.4], pose: "chest", pole: [1, -0.5, back ? 0.2 : -0.25] }); reach(A, U, r.p, r);
+    const c = add(J.pelvis, [0, -0.2 * z, 0]), out = F(A, [0, 0, 1]), seat = outOf(B, c, out, 0.1 * z), way = back ? [g * 1, 0, 0] : [g * 1, 0, 0]; const p = add(add(seat.p, [g * -0.02, -0.06 * z, 0]), mul(way, 0.12)), r = within(A, U, { p, aim: unit([way[0], 0.12, back ? -0.2 : 0.25]), palm: [0, 1, back ? 0.4 : -0.4], pose: "chest", pole: [1, -0.5, back ? 0.2 : -0.25] }); reach(A, U, r.p, r);
     // his arms round her neck: over both shoulders, the hands meet behind it
     for (const S of ["L", "R"]) { const sd = S === "L" ? 1 : -1, s2 = surf(A, pa.shoulder + 0.2, -sd * 128, 0.14), q = within(B, S, { p: add(s2.p, [0, 0.03 * sd, 0]), aim: unit(F(B, [-sd * 0.75, -0.12, 0.6])), palm: mul(s2.n, -1), pose: "chest", pole: [0.95, 0.25, 0] }, 0.99); reach(B, S, q.p, q); }
     void us;
-  }));
+  }, ({ body, head, arm, fore, us }) => { const rest = us[0].over[us[0].mine(free)] === undefined || us[0].over[us[0].mine(free)] === false ? arm(0, free) : "", hold = arm(0, side); if (view === "behind") return hold + body(1) + head(1) + body(0) + rest + arm(1, side) + arm(1, free) + head(0); return body(0) + rest + hold + arm(1, side) + arm(1, free) + head(0) + body(1) + head(1) + fore(0, side); }));
 }
 // ---------- Toby on her lap, his head against her chest
 export function lap(o = {}) {
   const J0 = o.jess, B0 = o.toby, t = o.t ?? J0.t ?? 0, g = B0.x <= J0.x ? 1 : -1, z = B0.k / J0.k, side = g > 0 ? "L" : "R", free = g > 0 ? "R" : "L", br = Math.sin(t * 1.85 + 1);
   const jess = { who: "jess", yaw: 0, pose: "sitChair", ...J0, t, light: o.light ?? J0.light, rim: o.rim ?? J0.rim, z: 0, hands: { [side]: { free: true }, [free]: J0.hands?.[free] ?? { free: true } } }, own = !!J0.hands?.[free];
   const toby = { who: "toby", yaw: g * 34, headYaw: g * 16, roll: g * 13, pitch: 4, lean: g * 9, short: 1, ...B0, y: B0.y - 0.008 * br * B0.k, pose: "onLap", t, z: 0.62, light: o.light ?? J0.light, rim: o.rim ?? J0.rim, hands: { L: { free: true }, R: { free: true }, ...(B0.hands ?? {}) } };
-  return lit(o.light ?? J0.light, () => together([jess, toby], ([a, b]) => {
+  return lit(o.light ?? J0.light, () => pile([jess, toby], ([a, b]) => {
     const A = a.st, B = b.st, U = a.mine(side), W = a.mine(free), J = solved(B).J, pb = B.P.prop, F = (st, v) => mv(Ry(st.yaw), v);
     const s1 = surf(B, lerp(pb.hip, pb.shoulder, 0.42), (g > 0 ? -1 : 1) * 62, 0.11 * z), r = within(A, U, { p: s1.p, aim: unit([g * 0.8, -0.35, 0.45]), palm: mul(s1.n, -1), pose: "chest", pole: [1, -0.4, 0.3] }); reach(A, U, r.p, r);   // round his back, the hand on his arm
     if (!own) { const s2 = surf(B, lerp(pb.hip, pb.shoulder, 0.12), (g > 0 ? 1 : -1) * 34, 0.11 * z), q = within(A, W, { p: s2.p, aim: unit([-g * 0.9, -0.1, 0.35]), palm: mul(s2.n, -1), pose: "chest", pole: [0.8, -0.6, 0.35] }); reach(A, W, q.p, q); }
     for (const S of ["L", "R"]) { if (toby.hands[S]?.at) continue; const Q = b.mine(S), sd = Q === "L" ? 1 : -1, w = add(J.pelvis, F(B, [sd * 0.13 * z, 0.3 * z, 0.52 * z])), q = within(B, Q, { p: w, aim: unit(F(B, [-sd * 0.7, -0.35, 0.5])), palm: F(B, [0, -0.6, -0.8]), pose: "rest", pole: [0.7, -0.7, 0.1] }); reach(B, Q, q.p, q); }
-  }));
+  }, ({ body, head, arm, fore, us }) => { const w = us[0].over[us[0].mine(free)], q = !w ? arm(0, free) : "", low = J0.hands?.[free] && !w; return body(0) + arm(0, side) + (low ? q : "") + head(0) + body(1) + fore(0, side) + (low ? "" : q) + arm(1, "L") + arm(1, "R") + head(1); }));
 }
