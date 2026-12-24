@@ -300,9 +300,9 @@ const table = (T, f) => { const x = Math.abs(((f + 540) % 360) - 180); let i = 0
 
 // ================================================================== KIYO
 const LOCKS = (() => { const L = [], lock = (g, phi, w, hem, o) => L.push({ g, phi, w, hem, cut: 0, ...o });
-  for (const [phi, w, hem, c] of [[-58, 17, 0.0, -5], [-46, 18, -0.14, 5], [-34, 19, -0.2, -9], [-20, 19, -0.17, -9], [-7, 18, -0.21, -10], [5, 17, -0.11, 9], [18, 19, -0.2, 10], [32, 19, -0.17, 8], [46, 18, -0.17, -5], [58, 17, 0.02, 5]]) lock("fringe", phi, w, hem, { tip: 0.02, tp: 0.5, n: 8, flare: 0, curl: c });
+  for (const [phi, w, hem, c] of [[-58, 17, 0.0, -5], [-46, 18, -0.14, 5], [-34, 19, -0.2, -9], [-20, 19, -0.17, -9], [-7, 18, -0.21, -10], [5, 17, -0.11, 9], [18, 19, -0.2, 10], [32, 19, -0.17, 8], [46, 18, -0.17, -5], [58, 17, 0.02, 5]]) lock("fringe", phi, w, hem, { tip: 0.02, tp: 0.5, n: 6, flare: 0, curl: c });
   for (const [phi, w, hem, c] of [[-63, 6, 0.2, 3], [-69, 6, 0.33, 5], [62, 6, 0.24, -3], [69, 6, 0.31, -5]]) lock("side", phi, w, hem, { tip: 0.03, tp: 0.42, flare: 0.03, curl: c * 1.5, n: 9 });
-  for (let i = 0; i < 13; i++) { const phi = 87 + i * 15.5, h = hash(i * 3.7), e = Math.abs(phi - 180) / 90; lock("back", phi > 180 ? phi - 360 : phi, 17, 0.27 + 0.13 * h, { tip: 0.02, tp: 0.45, flare: 0.05 + 0.12 * e * e, curl: 30 * (hash(i * 5.3) - 0.5) - 14 * Math.sign(180 - phi) * e, n: 8 }); }
+  for (let i = 0; i < 13; i++) { const phi = 87 + i * 15.5, h = hash(i * 3.7), e = Math.abs(phi - 180) / 90; lock("back", phi > 180 ? phi - 360 : phi, 17, 0.27 + 0.13 * h, { tip: 0.02, tp: 0.45, flare: 0.05 + 0.12 * e * e, curl: 30 * (hash(i * 5.3) - 0.5) - 14 * Math.sign(180 - phi) * e, n: 6 }); }
   return L; })();
 // the headscarf: a triangle of cotton over the crown. Its front edge lies over the forehead, runs down before the ears, stands off in a corner there and goes round to the knot at the nape
 const SR = { rx: 0.445, ry: 0.482, rz: 0.487, cy: -0.055, cz: -0.052 };
