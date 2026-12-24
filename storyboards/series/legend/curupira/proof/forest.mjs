@@ -1,4 +1,4 @@
-// proof of the forest: node proof/forest.mjs [roots | night | day | frogs] [out]     (stand-ins only: grey people, no finished figures)
+// proof of the forest: node proof/forest.mjs [roots | night | day | frogs | look | all (the four sheets for the director)] [out] [w]     (stand-ins only: grey people, no finished figures)
 import * as CU from "../../../../../tools/svg2d/lib/legend-cu-look.mjs"; import * as CP from "../../../../../tools/svg2d/lib/legend-cu-plan.mjs"; import * as F from "../../../../../tools/svg2d/lib/legend-cu-forest.mjs"; import { trail, print } from "../../../../../tools/svg2d/lib/legend-cu-prints.mjs"; import { snap } from "../tools/snap.mjs";
 const [what = "roots", out = `out/forest/${what}.jpg`] = process.argv.slice(2);
 const doll = ([x, y, k], col = "#5f7fa8") => `<g opacity=".85"><circle cx="${x}" cy="${y}" r="${k * .5}" fill="#a87850"/><path d="M${x - k * .8} ${y + k * .6}h${k * 1.6}l${k * .2} ${k * 2}h${-k * 2}z" fill="${col}"/></g>`;
@@ -25,4 +25,11 @@ const V = CP.VIEWS, S = {
     shot("night", "ROOTS", { lamp: lamp(255, 1500), fire: lamp(610, 700, 900, .8) }, (c) => trail("it", [[-3, .3], [3, .22]], { cam: c, t: 1.3, step: .62 }))]; },
   frogs: () => { CU.resetIds(); CU.mood("night"); const L = [[{ sing: 1 }, .1], [{ sing: 1 }, .45], [{ sing: .5, look: 1 }, .45], [{ still: 1, look: -1 }, .45]].map(([o, t], i) => F.frog({ x: 290 + (i % 2) * 500, y: 700 + Math.floor(i / 2) * 560, k: 420, t, seed: 1 + i, ...o })).join(""); return [{ label: "frogs", svg: `<rect width="1080" height="1920" fill="${CU.M.far}"/>` + L }]; },
 };
-const list = S[what](); await snap(list, out, { w: +(process.argv[4] ?? (what === 'roots' ? 480 : 232)), cols: 5 });
+S.look = () => { const a = S.night(), b = S.day(); return [a[0], a[2], b[0], b[6]]; };
+const SHEETS = "/mnt/project-files/videos/folklore-legend/curupira/sheets/";
+if (what === "all") {
+  const { readFileSync } = await import("node:fs"), key = readFileSync(new URL("../design/ref/key-i1-v3.jpg", import.meta.url)).toString("base64"), r = S.roots(), n = S.night(), d = S.day();
+  r[0].label = "ROOTS with stand-ins, both lights"; r[1].label = "ROOTS bare"; n[1].label = "PRINTLOW near (15B)"; d[1].label = "LEAVES 4B"; d[2].label = "LEAVES 6B, smoke"; d[4].label = "CLEAR late 1 (7C)"; [0, 760, 1520].forEach((c, i) => { d[5 + i].label = "ABOVE camX " + c; });
+  await snap([{ label: "key-i1-v3", svg: `<image href="data:image/jpeg;base64,${key}" width="1080" height="1920"/>` }, ...r], SHEETS + "forest-1.jpg", { w: 390, cols: 3 }); await snap(n, SHEETS + "forest-2.jpg", { w: 232, cols: 5 }); await snap(d.slice(0, 8), SHEETS + "forest-3.jpg", { w: 290, cols: 4 }); await snap(S.frogs(), SHEETS + "forest-frogs.jpg", { w: 760, cols: 1, crop: [0, 330, 1080, 1000] }); process.exit(0);
+}
+const list = S[what](); await snap(list, out, { w: +(process.argv[4] ?? (what === 'roots' ? 480 : what === 'look' ? 590 : 232)), cols: what === 'look' ? 2 : 5 });
