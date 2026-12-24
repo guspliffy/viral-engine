@@ -1,7 +1,4 @@
-# limbgate, inside shots (SB). Shot ids as in the board's TIMELINE. Looked at in crops of 10, 17, 18, 19, 22, 29 and the 3 fps sheet.
-intended S10 WRIST_BEND lena.L  her hand points away from us at the table's edge, the arm is foreshortened; the watch covers the wrist
-intended S14 HAND_EDGE father.L  he pushes the cupboard into the picture from the left edge
-intended S14 HAND_EDGE father.R  he pushes the cupboard into the picture from the left edge
+# limbgate, inside shots (SB). Shot ids as in the board's TIMELINE. After the fix pass: 10, 14, 19, 22 have no arm or hand finding left.
 intended S14 FOOT_UP father.L  his soles brace against the floor while he pushes; the feet are under the picture
 intended S14 FOOT_UP father.R  his soles brace against the floor while he pushes; the feet are under the picture
 intended S14 FOOT_UP tomek.L  his feet are below the picture's edge

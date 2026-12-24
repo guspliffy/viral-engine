@@ -22,7 +22,8 @@ const clipTo = (d, s) => { const id = BV.uid("sb"); return `<clipPath id="${id}"
 const shade = (x, y, rx, ry, a = 0.4, seed = 1, col = M.wallD) => path(BV.smoothPath(Array.from({ length: 12 }, (_, i) => { const b = i / 12 * Math.PI * 2, q = 1 + (hash(seed * 9.1 + i * 2.3) - 0.5) * 0.16; return [x + Math.cos(b) * rx * q, y + Math.sin(b) * ry * q]; })), col, a, MUL);
 const jit = (t, a, s = 0) => [a * (Math.sin(t * 61 + s) * 0.6 + Math.sin(t * 43 + s * 2) * 0.4), a * (Math.sin(t * 53 + 1 + s) * 0.6 + Math.sin(t * 71 + s) * 0.4)];   // trembling hands
 const clk = ([h, m, s], dt = 0) => { let q = s + dt; const c = Math.floor(q / 60); return [h, m + c, q - 60 * c]; };
-const own = (shot, t0, t, k = "watch") => clk(BP.TIME[shot][k], t - t0);
+const LAG = 0.45;   // the wall clock ticks this much after her watch (the mix does the same: wallOffset); 17 has its own beat, 29 only this one clock
+const own = (shot, t0, t, k = "watch") => clk(BP.TIME[shot][k], t - t0 - (k === "wall" && shot < 23 ? LAG : 0));
 // her watch on somebody's drawn arm
 const onArm = (at, tm, r, o = {}) => watch(tm[0], tm[1], tm[2], { x: at.watch[0], y: at.watch[1], r, rot: at.watchRot, len: at.armW * 0.62, curl: 1, ...o });
 // the print his fingertip left in the ice (upper left of the glass), 2 .. 20
@@ -43,11 +44,11 @@ const S = {
     const g = group("KITCHEN", u + 1, {
       father: { look: [lerp(0.1, 0.95, es(24.5, 24.62, t)) - 0.0 * fl, lerp(0.7, lerp(-0.5, 0.1, fl), es(24.5, 24.62, t))], headYaw: lerp(0, 14, es(24.6, 24.95, t)), headPitch: lerp(12, 0, es(24.55, 24.9, t)), grips: { L: [345, 1392], R: [185, 1404 - sp(0)] } },
       tomek: { look: [lerp(0, lerp(0.8, 1, fl), es(24.45, 24.55, t)), lerp(0.7, lerp(-0.7, -0.1, fl), es(24.45, 24.55, t))], headPitch: lerp(10, lerp(-6, 0, fl), es(24.5, 24.85, t)), headYaw: 14 * es(24.5, 24.9, t), grips: { L: [535, 1366], R: [415, 1372 - sp(2.4)] } },
-      grandpa: { look: [lerp(0.75, 0.95, up), lerp(0.95, -0.75, up)], headPitch: lerp(12, -5, hd), headYaw: lerp(0, 16, hd), headRoll: lerp(4, 0, hd), talk: x.talk("L10", t), expr: { from: "calm", to: "know", u: es(24.55, 24.85, t) } },
-      lena: { headYaw: 8 * Math.sin(u * 0.9) },
+      grandpa: { grips: { L: [852, 1392], R: [630, 1384] }, look: [lerp(0.75, 0.95, up), lerp(0.95, -0.75, up)], headPitch: lerp(12, -5, hd), headYaw: lerp(0, 16, hd), headRoll: lerp(4, 0, hd), talk: x.talk("L10", t), expr: { from: "calm", to: "know", u: es(24.55, 24.85, t) } },
+      lena: { headYaw: 8 * Math.sin(u * 0.9), flat: { L: (p) => ({ elbow: [p.shoulders.L[0] - 8, 1330], wrist: [744, 1440], bare: 1.36, watch: 0.3, dir: 118, side: 1, pose: "relax" }) } },
     }), a = g.at.lena, w = a.watch;
     const spoon = (h, tip) => `<path d="M${h.map(r1)}L${tip.map(r1)}" stroke="${BV.INK}" stroke-width="15" stroke-linecap="round"/><path d="M${h.map(r1)}L${tip.map(r1)}" stroke="${M.steelL}" stroke-width="7" stroke-linecap="round"/>`, hf = g.at.father.hands.R, ht = g.at.tomek.hands.R;
-    return G(1.1 + 0.07 * sm(x.u), [760, 1230], [-34, 0], k.back + shade(470, 1190, 470, 190, 0.3, 2) + g.back + k.front + spoon(hf, [hf[0] + 44, hf[1] - 30]) + spoon(ht, [ht[0] - 40, ht[1] - 34]) + g.hands + g.front + onArm(a, own(10, x.t0, t), 50) + icePrint(w[0], w[1], 50, a.watchRot) + k.light);
+    return G(1.1 + 0.07 * sm(x.u), [760, 1230], [-34, 0], k.back + shade(470, 1190, 470, 190, 0.3, 2) + g.back + k.front + spoon(hf, [hf[0] + 44, hf[1] - 30]) + spoon(ht, [ht[0] - 40, ht[1] - 34]) + g.hands + shade(712, 1520, 58, 62, 0.3, 21) + g.front + onArm(a, own(10, x.t0, t), 40) + icePrint(w[0], w[1], 40, a.watchRot) + k.light);
   },
   // ------------------------------------------------ 11 TELL: the shadow hand opens over them and closes
   11(t, x) {
@@ -68,10 +69,13 @@ const S = {
   },
   // ------------------------------------------------ 15 STAIRS: the light climbs
   15(t, x) {
-    const u = seg(x.t0 - 0.12, x.t1 + 0.06, t), lift = 0.04 + 0.96 * (u + 0.012 * Math.sin(u * Math.PI * 14)), s = stairs("STAIRS", t, { lift }), y = s.at.lift.y + 236, nod = 5 * DR.step((t * 0.9) % 1, 3);
-    // what stands in it: too tall, bent under the roof; four fingers out of the window
-    const win = `M448,${r1(y - 272)}h76v152h-76ZM556,${r1(y - 272)}h76v152h-76Z`, man = clipTo(win, `<path d="M452,${r1(y - 110)}C450,${r1(y - 178)} 470,${r1(y - 214)} 506,${r1(y - 226)}C516,${r1(y - 262)} 540,${r1(y - 282)} 574,${r1(y - 282)}C606,${r1(y - 280)} 624,${r1(y - 250 + nod)} 622,${r1(y - 196 + nod)}C620,${r1(y - 166 + nod)} 600,${r1(y - 160 + nod)} 592,${r1(y - 186 + nod)}C588,${r1(y - 220)} 574,${r1(y - 226)} 566,${r1(y - 210)}C592,${r1(y - 190)} 600,${r1(y - 150)} 600,${r1(y - 110)}Z" fill="${M.hole}"/>`), f = DR.hand({ pose: "over", x: 486, y: y - 121, w: 56, L: 142, ang: 90, side: -1, black: false, curl: [0, 1, 2, 3].map((i) => 0.5 * DR.step(clamp(Math.sin(t * 2.1 + i * 0.9)), 4)) });
-    return G(1.2, [540, 960], [6 * Math.sin(t * 9) * 0.25, lerp(-190, 185, sm(u) * 0.4 + u * 0.6)], s.back + man + f.front + s.mid + s.front + s.light);
+    const u = seg(x.t0 - 0.12, x.t1 + 0.06, t), lift = 0.04 + 0.96 * (u + 0.012 * Math.sin(u * Math.PI * 14)), s = stairs("STAIRS", t, { lift, wide: true }), y = s.at.lift.y + 236, br = 2.2 * DR.step(0.5 + 0.5 * Math.sin(t * 2.2), 4);
+    // what stands in it: a man far too long for the cabin. Shoulders from wall to wall, the head laid on its side against the roof, the jaw one long straight line down to the chest
+    const P = (px, py) => `${r1(540 + px)},${r1(y + py)}`, hx = 73 - br * 0.6, hy = -314, ha = 25 * Math.PI / 180, Q = (px, py) => P(hx + px * Math.cos(ha) - py * Math.sin(ha), hy + px * Math.sin(ha) + py * Math.cos(ha));   // Q: down the long head from the crown
+    const pts = (L) => L.map(([px, py]) => Q(px, py).split(",").map(Number)), head = BV.smoothPath([[0, -3], [-26, 4], [-42, 24], [-46, 50], [-42, 78], [-36, 112], [-31, 150], [-27, 230], [27, 230], [31, 150], [36, 112], [42, 78], [46, 50], [42, 24], [26, 4]].map(([a, b]) => pts([[a, b]])[0])), ear = [-1, 1].map((g) => BV.smoothPath(pts([[40 * g, 50], [53 * g, 45], [58 * g, 56], [53 * g, 74], [38 * g, 84]]))).join("");
+    const coat = `M${P(-140, -60)}V${r1(y - 150 - br)}C${P(-134, -176 - br)} ${P(-116, -190 - br)} ${P(-94, -187 - br)}C${P(-72, -184 - br)} ${P(-62, -170)} ${P(-48, -156)}L${P(6, -148)}C${P(34, -152)} ${P(52, -172 - br)} ${P(80, -178 - br)}C${P(108, -182 - br)} ${P(130, -166 - br)} ${P(140, -142 - br)}V${r1(y - 60)}Z`;
+    const man = clipTo(s.at.panes, `<path d="${coat}" fill="${M.hole}"/><path d="${head}" fill="${M.hole}"/><path d="${ear}" fill="${M.hole}"/>`), f = DR.hand({ pose: "over", x: 482, y: y - 78, w: 56, L: 128, ang: 90, side: -1, black: false, curl: [0, 1, 2, 3].map((i) => 0.12 * DR.step(clamp(Math.sin(t * 2.1 + i * 0.9)), 4)) });
+    return G(1.6, [540, 960], [6 * Math.sin(t * 9) * 0.25, lerp(-650, 400, sm(u) * 0.4 + u * 0.6)], s.back + man + f.front + s.mid + s.front + s.light);
   },
   // ------------------------------------------------ 16 SHOES
   16(t, x) {
@@ -97,9 +101,11 @@ const S = {
   // ------------------------------------------------ 19 SLOW: "Lena... your watch is slow."
   19(t, x) {
     const C = x.cues, up = es(C.looksUp - 0.25, C.looksUp - 0.12, t) * (1 - es(55.08, 55.18, t)), hd = es(C.looksUp - 0.2, C.looksUp + 0.12, t) * (1 - es(55.12, 55.4, t)), gone = es(C.smileGoes, C.smileGoes + 0.32, t), k = hall("SLOW", t, { lamp: 1 - 0.55 * es(C.smileGoes, C.smileGoes + 0.4, t) });
-    const l = place("lena", null, t - x.t0 + 1, "SLOW", { x: 800, y: 770, watch: [600, 1385], expr: { from: "smile", to: "notSmile", u: gone }, headPitch: 5 * gone, look: [lerp(-0.6, -0.5, gone), lerp(0.55, 0.85, gone)] }), a = l.at, W = a.watch, r = 88, rt = a.watchRot * Math.PI / 180, ux = Math.abs(Math.cos(rt)), uy = Math.sin(rt) * Math.sign(Math.cos(rt)), gp = (q, n) => [W[0] + ux * q - uy * n, W[1] + uy * q + ux * n];
-    const k2 = place("tomek", "stand", t - x.t0 + 1, "SLOW", { x: 318, y: 1075, talk: x.talk("L18", t), expr: "puzzled", look: [lerp(0.7, -0.15, up), lerp(0.85, -0.95, up)], headPitch: lerp(11, -15, hd), headYaw: -10 * hd, headRoll: lerp(4, 0, hd), grips: { R: gp(-172, 22), L: gp(196, 44) }, pose: { L: "hold", R: "hold" } }), round = (P) => { const [cx, cy] = P; return `M${r1(cx - 88)},${r1(cy)}a88,88 0 1 0 176,0a88,88 0 1 0 -176,0Z`; };
-    return G(1.04 + 0.08 * sm(x.u), [560, 1200], [0, 0], k.back + shade(600, 1500, 470, 520, 0.3, 9) + l.svg + k2.svg + clipTo(`M${r1(W[0] - 230)},${r1(W[1] - 260)}H1140V${r1(W[1] + 260)}H${r1(W[0] - 230)}Z`, l.armsOver(1100)) + onArm(a, own(19, x.t0, t), r) + icePrint(W[0], W[1], r, a.watchRot) + clipTo(round(k2.at.hands.L) + round(k2.at.hands.R), k2.armsOver(1100)) + k.light);
+    // her sleeve is pushed up; the bare wrist lies between Tomek's two hands, the watch between them, her own hand hangs open and loose beyond
+    const br = 2.5 * Math.sin(t * 1.8), WR = [586, 1398 + br], r = 80;
+    const l = place("lena", null, t - x.t0 + 1, "SLOW", { x: 762, y: 770, watch: undefined, expr: { from: "smile", to: "notSmile", u: gone }, headPitch: 5 * gone, look: [lerp(-0.6, -0.5, gone), lerp(0.55, 0.85, gone)], flat: { L: () => ({ elbow: [908, 1352], wrist: WR, bare: 1.21, watch: 0.38, dir: 174 - 3 * Math.sin(t * 1.3), side: 1, pose: "relax", elbowW: 32, apart: true }) } }), a = l.at, W = a.watch;
+    const k2 = place("tomek", "stand", t - x.t0 + 1, "SLOW", { x: 318, y: 1075, talk: x.talk("L18", t), expr: "puzzled", look: [lerp(0.7, -0.15, up), lerp(0.85, -0.95, up)], headPitch: lerp(11, -15, hd), headYaw: -10 * hd, headRoll: lerp(4, 0, hd), flat: { R: () => ({ elbow: [388, 1612], wrist: [592, 1490 + br], dir: -78, side: -1, pose: "grip", seam: true, rollCol: mix(M.stripeA, M.stripeD, 0.35), apart: true }), L: () => ({ elbow: [618, 1590], wrist: [822, 1482 + br], dir: -94, side: -1, pose: "grip", seam: true, rollCol: mix(M.stripeA, M.stripeD, 0.35), apart: true }) } });
+    return G(1.04 + 0.08 * sm(x.u), [560, 1200], [0, 0], k.back + shade(600, 1500, 470, 520, 0.3, 9) + l.svg + k2.svg + l.flat.L + onArm(a, own(19, x.t0, t), r) + icePrint(W[0], W[1], r, a.watchRot) + k2.flat.L + k2.flat.R + k.light);
   },
   // ------------------------------------------------ 20 TWO: one picture, two times
   20(t, x) {
