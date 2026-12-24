@@ -9,7 +9,7 @@
 //   chestPush(o)   the mother (6B): o.chest [x, y] = the hole of the chest (chest().at.in), o.held (grip, ang) => svg the comb; u 0 .. .55 pushes it down, .7 .. 1 shuts the lid -> { ..., lid 1..0 = chest({ open: lid }) }      draw back, front, chest.back, hands, chest.front
 //   bigBoots(o)    (20B) from above: o.at = the prints from the bottom up, o.step 0..n = how many steps are done (.5 = in the air), k px a boot (150)      -> svg
 //   stormShape(o)  (18) x y k = KP.VIEWS.OVER.people.shape; o.handY the cap of the wood, o.scrape 0..1 left to right, o.lantern 0..1, swing deg -> { back, front, hand, svg, at }: back + front, the wood, hand. No face, no shawl: it must not show who it is
-//   shadowOf(who | "bust" | "leanBack", o + { col, a }) -> svg      the same call as a flat shadow on a wall (23)
+//   shadowOf(who | "bust" | "leanBack", o + { col, a }) -> svg      the same call as a flat shadow on a wall (23). bust / leanBack: in profile (o.yaw 82, or -82 = faces screen left) so that the yawn is seen, the open mouth is cut out
 //   person("gul" | "mother", o)      everything else
 //   o.yaw           body, deg: 0 faces us, + = faces screen right, 90 profile, 180 from behind.   o.headYaw: the HEAD's own screen yaw (not added), default = yaw.  o.pitch (+ looks down) o.roll (+ clockwise) o.lean deg sideways, + = screen right  o.bow deg forward
 //   o.pose          "stand" | "sit" | "walk" | "run" (o.step, 1 = two steps) | "kneel" | "crouch" | "sitFloor"      o.legs: false = none
@@ -194,6 +194,9 @@ export function stormShape(o = {}) {
 
 // ---------- any of them as a flat shadow on a wall
 export function shadowOf(who, o = {}) {
-  const q = { ...o, light: undefined, rim: null, snow: 0, wet: 0, snowIn: 0, frost: 0 }, p = who === "bust" ? bust(q) : who === "leanBack" ? leanBack(q) : person(who, q), c = o.col ?? mix(M.wallD, INK, 0.45);
-  return `<g opacity="${o.a ?? 0.62}">${p.svg.replace(/<path [^>]*opacity="[^"]*"[^>]*\/>/g, "").replace(/<ellipse[^>]*\/>/g, "").replace(/(fill|stroke)="#[0-9a-fA-F]{3,6}"/g, `$1="${c}"`)}</g>`;
+  const near = who === "bust" || who === "leanBack", yw = clamp(o.yawn ?? 0), sd = Math.sign(o.yaw ?? 1) || 1, open = !near ? 0 : who === "leanBack" ? sm(0, 0.35, yw) * (1 - sm(0.68, 1, yw)) : clamp(expression(o.expr).mo / 0.32 + 0.35 * (o.talk ?? 0));
+  const q = { ...(near ? { yaw: 82, bodyYaw: 45 * sd, roll: -5 * sd, wind: -0.3 * sd } : {}), ...o, light: undefined, rim: null, snow: 0, wet: 0, snowIn: 0, frost: 0 }, c = o.col ?? mix(M.wallD, INK, 0.45); if (who === "leanBack") q.roll -= (4 + 14 * (sd > 0 ? 1 : 0)) * open + (sd > 0 ? 5 : 0); if (sd < 0 && who === "leanBack") q.roll += 22 * open; if (near) q.bodyAt = [q.x - 0.12 * sd * q.k, q.y + 0.74 * q.k];
+  const p = who === "bust" ? bust(q) : who === "leanBack" ? leanBack(q) : person(who, q); let mask = "", use = "";
+  if (open > 0.03) { const [a, b] = [p.at.crown, p.at.chin], r = Math.atan2(b[1] - a[1], b[0] - a[0]) - Math.PI / 2 + 0.24 * sd, m = p.at.mouth, T = ([x, y]) => [m[0] + (x * sd * Math.cos(r) - y * Math.sin(r)) * o.k, m[1] + (x * sd * Math.sin(r) + y * Math.cos(r)) * o.k], id = uid("w"), box = `x="-400" y="-400" width="2000" height="2800"`; use = ` mask="url(#${id})"`; mask = `<mask id="${id}" maskUnits="userSpaceOnUse" ${box}><rect ${box} fill="white"/><path d="${curve([[-0.18, 0.06 * open], [0, -0.06 * open], [0.3, -0.05 * open], [0.3, 0.2 * open], [0, 0.13 * open], [-0.14, 0.12 * open]].map(T), [2, 3])}" fill="black"/></mask>`; }
+  return `${mask}<g opacity="${o.a ?? 0.62}"${use}>${p.svg.replace(/<path [^>]*opacity="[^"]*"[^>]*\/>/g, "").replace(/<ellipse[^>]*\/>/g, "").replace(/(fill|stroke)="#[0-9a-fA-F]{3,6}"/g, `$1="${c}"`)}</g>`;
 }
