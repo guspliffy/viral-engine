@@ -1,0 +1,38 @@
+intended S23 ARM_RATIO mama.L forearm lies across her belly toward us (foreshortened), base bones
+intended S23 ARM_RATIO bruno.L running arm swings away from us, base bones
+intended S23 ARM_RATIO nico.R arms out under the poncho, foreshortened from behind
+intended S23 ARM_RATIO nico.L arms out under the poncho, foreshortened from behind
+intended S23 WRIST_BEND bruno.L fist of the run points away from us, one sample
+intended S23 WRIST_BEND bruno.R fist of the run points away from us, one sample while he brakes
+intended S23 LEG_POP bruno.L running, below the picture's edge
+intended S23 FOOT_UP bruno.R standing feet seen from behind and above: the toes lie further away, so higher on screen
+intended S23 FOOT_UP nico.L standing feet seen from behind and above: the toes lie further away, so higher on screen
+intended S24a ARM_POP wolf.L the arm shoots across to the door post in the one slide, then holds still
+intended S24a HAND_POP wolf.L the same reach
+intended S24a HAND_IN_FACE wolf.L the hand passes BEHIND her head on its way to the post
+intended S24a ARM_RATIO wolf.L upper arm points away into the room
+intended S24a ELBOW_UP wolf.L spider elbow under the ceiling, wrong on purpose
+intended S24a ARM_RATIO mama.L hands folded before her, forearms toward us
+intended S24a ARM_RATIO mama.R hands folded before her, forearms toward us
+intended S24b ARM_POP mama.R her hand comes in from the right edge onto the bolt
+intended S24b HAND_POP mama.R her hand comes in from the right edge onto the bolt
+intended S24b HAND_EDGE mama.R first frames only, the sleeve follows it in
+intended S25a ARM_RATIO wolf.L upper arm points away into the room
+intended S25a ELBOW_UP wolf.L spider elbow under the ceiling, wrong on purpose
+intended S25a ARM_RATIO mama.L hands folded before her, forearms toward us
+intended S25a ARM_RATIO mama.R hands folded before her until she reaches
+intended S25b ARM_RATIO mama.L forearm lies across her belly, 5 frames
+intended S26 ARM_RATIO bruno.L pressed on the door, forearm away from us
+intended S26 ARM_RATIO bruno.R pressed on the door, forearm away from us
+intended S26 ARM_RATIO nico.L raised fists, forearm toward the wood
+intended S26 ARM_POP nico.L a fist's blow plus the 3 px shake
+intended S26 HAND_POP nico.L a fist's blow plus the 3 px shake
+intended S27 ARM_RATIO nico.L upper arm under the poncho, palm on the wood
+intended S30b ARM_RATIO bruno.L forearm rests on his knee toward us
+intended S30b ARM_RATIO nico.L hand on his knee toward us
+intended S31a ARM_POP nico.R he leans in from the right, arms travel with the body
+intended S31a ARM_POP nico.L he leans in from the right, arms travel with the body
+intended S31a HAND_POP nico.L he leans in from the right
+intended S31a LEG_POP nico.R off the picture, travels with the body
+intended S31a LEG_POP nico.L off the picture, travels with the body
+intended S31b ARM_RATIO nico.L upper arm under the poncho, palm on the wood

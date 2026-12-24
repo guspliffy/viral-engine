@@ -1,0 +1,15 @@
+# limb findings in SA's shots (slicecheck, 24 Dec 2026, after the fix pass), all looked at on 12 fps strips; ready for the board's .limb-warns.txt
+intended S04 HAND_POP driver.R  the hand hangs out of the moving car: it travels with the car at 1330 px/s
+intended S06 HAND_EDGE driver.R  first frames: the hand has only just come over the edge of the glass, the arm follows from 0.2 s on
+intended S06 HAND_POP driver.R  his first step out over the glass (12 even steps, the arm is 1040 px long)
+intended S08a ARM_POP lena  she comes round the corner running, close to the camera
+intended S27a ARM_POP *  the camera goes from the old woman's window back to the yard while the children run
+intended S27a HAND_POP *  the same camera move, running children
+intended S27a LEG_POP *  the same camera move, running children
+intended S27a ARM_SHORT *  running child, bent arms, child's proportions
+intended S27b ARM_POP boy.mitten  the mitten is pulled away by the snowball (last 0.25 s)
+intended S27b HAND_POP boy.mitten  the same pull
+intended S27b HAND_EDGE boy.mitten  the mitten reaches in from the lower right, sleeve cut by the frame on purpose
+intended S31 ARM_SHORT boy.R  child's arm, hanging and bent, mostly out of the frame
+intended S09 HEAD_TILT driver  only his mouth and chin on a long strip of skin, they hang down from over the window: there is no neck under them
+intended S09 NECK_POP driver  the same chin comes down in six steps and goes up in three (cues sleeveUp, release)

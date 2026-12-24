@@ -1,0 +1,37 @@
+# Written by the director after looking at every one of these shots enlarged (380-470 px), before and after the fix pass, 24 Dec 2026
+intended S01 ARM_RATIO kiyo*  both hands clutch the brush at her chest, forearms point at us; hands and cuffs read whole
+intended S03 ARM_RATIO kiyo*  her hand covers her mouth in the close-up, forearm foreshortened
+intended S04 ARM_RATIO kiyo*  same brush clutch as S01, seen from the side
+intended S05 ARM_RATIO kiyo*  same brush clutch, only the chest is in frame
+intended S07 ARM_POP kiyo*  she runs into the frame and recoils from the cloth with both hands up, fast on purpose
+intended S07 HAND_POP kiyo*  same run-in and recoil
+intended S07 LEG_POP kiyo*  same run-in, the legs are below the frame
+intended S07 ARM_RATIO kiyo*  seen from behind, forearms point into the picture
+intended S07 ARM_SHORT kiyo*  far arm folds in front of her, mostly hidden by her back
+intended S09 ARM_RATIO kiyo*  1.33 at a limit of 1.33, small figure from behind
+intended S09 FOOT_UP kiyo*  feet are behind the bucket
+intended S11 ARM_RATIO kiyo*  she braces on the floor edge, forearms come towards us
+intended S11 LEG_RATIO kiyo.big*  close-up of her shins from straight above
+intended S11 LEG_SHORT kiyo.big*  close-up of her shins from straight above
+intended S12 ARM_RATIO kiyo*  she clings to the rim, forearms come towards us
+intended S12 ELBOW_UP kiyo*  she is being pulled down and braces, so the elbows stand above the shoulders
+intended S13 ARM_RATIO kiyo*  she sits, one hand on the floor, one on her knee
+intended S14 ARM_RATIO kiyo*  same seat, hand on her knee points at us; later hands folded low
+intended S15 ARM_SHORT kiyo*  fists pressed together under her chin
+intended S16 ARM_RATIO kiyo*  hands still coming down from her chin
+intended S17 ARM_RATIO kiyo*  her hand reaches towards the warmth, towards us
+intended S17 WRIST_BEND kiyo*  open palm held to the warmth, one moment
+intended S18 ARM_RATIO kiyo*  she pulls the hand back into a fist
+intended S19 ARM_RATIO kiyo*  arms swing while she turns and walks away
+intended S19 FOOT_UP kiyo*  toe roll of a step
+intended S20 ARM_RATIO kiyo*  run towards us, bent arms foreshortened
+intended S20 WRIST_BEND kiyo*  run fist, forearm points at us
+intended S20 LEG_POP kiyo*  one quick run step
+intended S21 ARM_RATIO man*  he holds the coat up in front of him, forearms towards us
+intended S21 WRIST_BEND man*  hand hanging with the key ring at the start
+intended S22 ARM_RATIO kiyo*  her arm reaches across to the coat
+intended S23 ARM_RATIO man*  last moment of holding the coat up
+intended S24 FOOT_UP kiyo*  walk step, feet hidden by the coat
+intended S25 FOOT_UP kiyo*  walk step, feet hidden by the coat
+intended S26 ARM_POP kiyo*  she grabs the buttons, fast on purpose
+intended S26 HAND_POP kiyo*  the same quick grab at the buttons

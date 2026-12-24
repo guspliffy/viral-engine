@@ -1,0 +1,14 @@
+# K1b proof board (Kiyo, the caretaker). Every pose was looked at as a picture, every move as a strip, 24 Dec 2026.
+# The bones are 3-D with fixed lengths; the gate measures their flat projection.
+intended * ARM_RATIO *  arm points toward or away from us: fixed 3-D bone lengths, only the projection is short
+intended * WRIST_BEND *  forearm comes at us and is short on the screen, so its flat angle says nothing; looked at in the sheet
+intended 7_run ARM_POP kiyo.*  she runs at 1.7 steps a second at k 330, the arms swing that fast
+intended 7_run HAND_POP kiyo.*  the same swing of a running arm
+intended 7_run LEG_POP kiyo.*  a running leg, one stride is 1.5 leg lengths
+intended 7_run HAND_EDGE kiyo.*  she runs in over the left edge of the picture
+intended 20_run ARM_POP kiyo.*  the swing of a running arm
+intended 20_run HAND_POP kiyo.*  the swing of a running arm
+intended 20_run LEG_POP kiyo.*  a running leg toward us
+intended 21_gate ARM_SHORT kiyo.*  from behind, both arms round herself, the forearms are hidden by her back
+intended 13_sit FOOT_UP kiyo.*  she sits with legs forward, heels on the boards, toes up
+intended 24_street FOOT_UP kiyo.*  heel strike of a walk toward us seen from the front
