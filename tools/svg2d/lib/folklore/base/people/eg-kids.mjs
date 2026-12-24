@@ -9,11 +9,11 @@ import * as EG from "../../../legend-eg-look.mjs";
 import { KID } from "../../../legend-eg-plan.mjs";
 import { kidHead, KID_EXPR, B0 } from "../../cast/eg-heads.mjs";
 import { person, ringsFor, skirtOf, roundCollar, throat, mixc, INK, blob, chainHulls, ringPts, mul, lerp, f1 } from "../wardrobe.mjs";
-import { shade, shadeLow, folds, hline, vline, scatter, buttons, feelings, jacket, SHAPES } from "../garments.mjs";
-import { live, skinLive, headIn, dressed, sashArt, gathers } from "./eg-egle.mjs";
+import { shade, shadeLow, folds, scatter, buttons, feelings, jacket, SHAPES } from "../garments.mjs";
+import { live, skinLive, headIn, dressed, sashArt, gathers, hline, vline } from "./eg-egle.mjs";
 const { M } = EG;
 // the proportions of a child of height H with a head hs tall
-export const kidProp = (H, hs, x = {}) => { const sh = H - 1.47 * hs, hip = sh * (0.585 + 0.012 * (H - 3.8)); return { H, hip, knee: hip * 0.54, ankle: 0.18 * hs, shoulder: sh, neck: sh + 0.235 * hs, head: H - 0.5 * hs, sw: 0.31 * hs + 0.012 * H, hw: 0.155 * hs + 0.004 * H, ua: sh * 0.208, fa: sh * 0.186, hand: 0.43 * hs, foot: 0.46 * hs, hunch: 0, ...x }; };
+export const kidProp = (H, hs, x = {}) => { const sh = H - 1.38 * hs, hip = sh * (0.585 + 0.012 * (H - 3.8)); return { H, hip, knee: hip * 0.54, ankle: 0.18 * hs, shoulder: sh, neck: sh + 0.2 * hs, head: H - 0.5 * hs, sw: 0.31 * hs + 0.012 * H, hw: 0.155 * hs + 0.004 * H, ua: sh * 0.208, fa: sh * 0.186, hand: 0.43 * hs, foot: 0.46 * hs, hunch: 0, ...x }; };
 const VEST = [["vgreen", "vgreenD"], ["vbrown", "vbrownD"], ["vgrey", "vgreyD"]];
 export function makeKid(i, o = {}) {
   const G = i === 3, NI = !!o.night, hs = KID[i].hh, prop = kidProp(6.3 * KID[i].size, hs), li = live("linen", "linenD", "linenL"), dr = live("dress", "dressD", "dressL"), ve = NI ? li : G ? dr : live(...VEST[i]), sk = G && !NI ? dr : li, SK = skinLive("skin", "skinS", "skinL"), z = prop.sw / 0.35 * (i === 1 ? 1.08 : i === 0 ? 0.95 : 1), dk = (c) => mixc(c.d, INK, 0.25), waist = prop.hip + 0.4 * hs, big = i === 2;
