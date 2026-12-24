@@ -27,11 +27,12 @@ const own = (shot, t0, t, k = "watch") => clk(BP.TIME[shot][k], t - t0);
 const onArm = (at, tm, r, o = {}) => watch(tm[0], tm[1], tm[2], { x: at.watch[0], y: at.watch[1], r, rot: at.watchRot, len: at.armW * 0.62, curl: 1, ...o });
 // the print his fingertip left in the ice (upper left of the glass), 2 .. 20
 function icePrint(x, y, r, rot = 0) {
-  const a0 = (rot - 128) * Math.PI / 180, cx = x + Math.cos(a0) * r * 0.42, cy = y + Math.sin(a0) * r * 0.42, w = Math.max(1.6, r * 0.03); let d = "", b = "";
-  for (let i = 0; i < 11; i++) { const a = i / 11 * Math.PI * 2 + hash(i) * 0.4, l = r * (0.26 + 0.2 * hash(i * 3 + 1)), p = [cx + Math.cos(a) * r * 0.1, cy + Math.sin(a) * r * 0.12], q = [cx + Math.cos(a) * l, cy + Math.sin(a) * l], m = [lerp(p[0], q[0], 0.6), lerp(p[1], q[1], 0.6)]; d += `M${p.map(r1)}L${q.map(r1)}`; for (const s of [-0.7, 0.7]) b += `M${m.map(r1)}L${r1(m[0] + Math.cos(a + s) * l * 0.28)},${r1(m[1] + Math.sin(a + s) * l * 0.28)}`; }
-  const pad = BV.smoothPath(Array.from({ length: 10 }, (_, i) => { const a = i / 10 * Math.PI * 2, q = 1 + (hash(i * 5) - 0.5) * 0.14, u = Math.cos(a) * r * 0.27 * q, v = Math.sin(a) * r * 0.19 * q, c = Math.cos(0.7), s = Math.sin(0.7); return [cx + u * c - v * s, cy + u * s + v * c]; }));
+  const a0 = (rot - 132) * Math.PI / 180, cx = x + Math.cos(a0) * r * 0.5, cy = y + Math.sin(a0) * r * 0.5, w = Math.max(1.6, r * 0.03); let d = "", b = "";
+  for (let i = 0; i < 11; i++) { const a = i / 11 * Math.PI * 2 + hash(i) * 0.4, l = r * (0.22 + 0.17 * hash(i * 3 + 1)), p = [cx + Math.cos(a) * r * 0.1, cy + Math.sin(a) * r * 0.12], q = [cx + Math.cos(a) * l, cy + Math.sin(a) * l], m = [lerp(p[0], q[0], 0.6), lerp(p[1], q[1], 0.6)]; d += `M${p.map(r1)}L${q.map(r1)}`; for (const s of [-0.7, 0.7]) b += `M${m.map(r1)}L${r1(m[0] + Math.cos(a + s) * l * 0.28)},${r1(m[1] + Math.sin(a + s) * l * 0.28)}`; }
+  const pad = BV.smoothPath(Array.from({ length: 10 }, (_, i) => { const a = i / 10 * Math.PI * 2, q = 1 + (hash(i * 5) - 0.5) * 0.14, u = Math.cos(a) * r * 0.23 * q, v = Math.sin(a) * r * 0.16 * q, c = Math.cos(0.7), s = Math.sin(0.7); return [cx + u * c - v * s, cy + u * s + v * c]; }));
   return clipTo(`M${r1(x - r * 0.8)},${r1(y)}a${r1(r * 0.8)},${r1(r * 0.8)} 0 1 0 ${r1(r * 1.6)},0a${r1(r * 0.8)},${r1(r * 0.8)} 0 1 0 ${r1(-r * 1.6)},0Z`, path(pad, E.iceL, 0.85) + `<path d="${d}" fill="none" stroke="${E.iceD}" stroke-width="${r1(w * 1.7)}" stroke-linecap="round"/><path d="${d}${b}" fill="none" stroke="${E.iceL}" stroke-width="${r1(w)}" stroke-linecap="round"/>`);
 }
+const SHC = () => mix(M.wallD, BV.INK, 0.5);
 const dark = (a, c = M.hole) => (a > 0.005 ? `<rect x="-200" y="-200" width="1480" height="2320" fill="${c}" opacity="${r1(a * 100) / 100}"/>` : "");
 
 const S = {
@@ -50,14 +51,14 @@ const S = {
   },
   // ------------------------------------------------ 11 TELL: the shadow hand opens over them and closes
   11(t, x) {
-    const C = x.cues, on = C.shadowOpens, a = seg(on - 0.35, on + 1.25, t), cl = DR.step(seg(29.95, 31.25, t), 9), fall = lerp(-300, 0, DR.step(seg(on - 0.45, on + 0.2, t), 6));
-    const patch = { x0: 190, x1: 900, y0: 395, y1: 1000 }, k = kitchen("TELL", t, { beam: 1, patch });
-    const open = [3, 2, 1, 0, 4].map((o) => lerp(0.12, 1, DR.step(DR.each(clamp((t - on) / 1.2), o, 5, 0.4), 5))).map((v) => v * (1 - 0.42 * cl)), H = { x: 540 + 6 * Math.sin(t * 0.8), y: 300 + fall + 60 * cl, L: 560 + 150 * cl, ang: 90 + 2 * Math.sin(t * 0.7), side: -1, open };
-    const sh = t > on - 0.45 ? DR.shadowHand({ ...H, col: mix(M.wallD, BV.INK, 0.45), a: 1 }) : "", g = group("TELL", t - x.t0 + 1, {
+    const C = x.cues, on = C.shadowOpens, cl = DR.step(seg(29.95, 31.25, t), 9), fall = lerp(-300, 0, DR.step(seg(on - 0.45, on + 0.2, t), 6));
+    const patch = { x0: 150, x1: 940, y0: 390, y1: 1010 }, k = kitchen("TELL", t, { beam: 1, patch });
+    const open = [3, 2, 1, 0, 4].map((o) => lerp(0.1, 1, DR.step(DR.each(clamp((t - on) / 1.2), o, 5, 0.4), 5))).map((v) => v * (1 - 0.36 * cl)), H = { x: 0, y: 0, L: 640 + 90 * cl, ang: 90 + 2 * Math.sin(t * 0.7), side: -1, open }, hx = 545 + 6 * Math.sin(t * 0.8), hy = 372 + fall + 70 * cl;
+    const sh = t > on - 0.45 ? `<g transform="translate(${r1(hx)} ${r1(hy)}) scale(${r1(100 * lerp(1.5, 1.3, cl)) / 100} 1)" stroke="${SHC()}" stroke-width="${r1(26 + 10 * cl)}" stroke-linejoin="round">${DR.shadowHand({ ...H, col: SHC() })}</g>` : "", g = group("TELL", t - x.t0 + 1, {
       grandpa: { talk: x.talk("L11", t), shake: es(26.5, 26.7, t) * (1 - es(27.9, 28.2, t)) * 0.8 + 0.7 * es(28.7, 28.9, t) * (1 - es(29.5, 29.8, t)), headPitch: 5 * es(28.35, 28.65, t) - 4 * es(30.1, 30.4, t), look: [0.8, 0.05] },
       lena: { look: [-0.8, -0.05 - 0.15 * es(28.3, 28.6, t)], expr: { from: "listen", to: "stare", u: 0.6 * es(28.7, 29.2, t) }, headPitch: 5 * Math.sin(Math.PI * seg(29.45, 29.95, t)) } });
     const grow = es(on - 0.2, on + 1.2, t);
-    return G(1.0 + 0.085 * sm(x.u), [540, 800], [0, 12 * x.u], k.back + path(k.at.beam.d, M.wall, 0) + `<g opacity="${r1(30 * (0.4 + 0.6 * cl)) / 100}">${sh}</g>` + clipTo(k.at.beam.d, `<g opacity=".86">${sh}</g>`) + shade(540, 1560, 560, 470, 0.3, 4) + g.svg + dark(0.1 * grow * (0.4 + 0.6 * cl)) + k.front + k.light) + (void a, "");
+    return G(1.0 + 0.085 * sm(x.u), [540, 800], [0, 12 * x.u], k.back + path(k.at.beam.d, M.wall, 0) + `<g opacity="${r1(100 * (0.3 + 0.22 * cl)) / 100}">${sh}</g>` + clipTo(k.at.beam.d, `<g opacity=".86">${sh}</g>`) + shade(540, 1560, 560, 470, 0.3, 4) + g.svg + dark(0.1 * grow * (0.4 + 0.6 * cl)) + k.front + k.light) ;
   },
   // ------------------------------------------------ 14 HALL: father drives the cupboard before the door; the car's light goes out
   14(t, x) {
@@ -67,15 +68,17 @@ const S = {
   },
   // ------------------------------------------------ 15 STAIRS: the light climbs
   15(t, x) {
-    const u = seg(x.t0 - 0.12, x.t1 + 0.06, t), lift = 0.04 + 0.96 * (u + 0.012 * Math.sin(u * Math.PI * 14)), s = stairs("STAIRS", t, { lift });
-    return G(1.2, [540, 960], [6 * Math.sin(t * 9) * 0.25, lerp(-190, 185, sm(u) * 0.4 + u * 0.6)], s.back + s.mid + s.front + s.light);
+    const u = seg(x.t0 - 0.12, x.t1 + 0.06, t), lift = 0.04 + 0.96 * (u + 0.012 * Math.sin(u * Math.PI * 14)), s = stairs("STAIRS", t, { lift }), y = s.at.lift.y + 236, nod = 5 * DR.step((t * 0.9) % 1, 3);
+    // what stands in it: too tall, bent under the roof; four fingers out of the window
+    const win = `M448,${r1(y - 272)}h76v152h-76ZM556,${r1(y - 272)}h76v152h-76Z`, man = clipTo(win, `<path d="M452,${r1(y - 110)}C450,${r1(y - 178)} 470,${r1(y - 214)} 506,${r1(y - 226)}C516,${r1(y - 262)} 540,${r1(y - 282)} 574,${r1(y - 282)}C606,${r1(y - 280)} 624,${r1(y - 250 + nod)} 622,${r1(y - 196 + nod)}C620,${r1(y - 166 + nod)} 600,${r1(y - 160 + nod)} 592,${r1(y - 186 + nod)}C588,${r1(y - 220)} 574,${r1(y - 226)} 566,${r1(y - 210)}C592,${r1(y - 190)} 600,${r1(y - 150)} 600,${r1(y - 110)}Z" fill="${M.hole}"/>`), f = DR.hand({ pose: "over", x: 486, y: y - 121, w: 56, L: 142, ang: 90, side: -1, black: false, curl: [0, 1, 2, 3].map((i) => 0.5 * DR.step(clamp(Math.sin(t * 2.1 + i * 0.9)), 4)) });
+    return G(1.2, [540, 960], [6 * Math.sin(t * 9) * 0.25, lerp(-190, 185, sm(u) * 0.4 + u * 0.6)], s.back + man + f.front + s.mid + s.front + s.light);
   },
   // ------------------------------------------------ 16 SHOES
   16(t, x) {
     const C = x.cues, h1 = DR.step(seg(C.shoe1 - 0.24, C.shoe1, t), 4), h2 = DR.step(seg(C.shoe2 - 0.24, C.shoe2, t), 4), sh = es(x.t0 - 0.1, C.shoe1, t), nudge = Math.exp(-Math.max(0, t - 46.02) * 10) * (t > 46.02 ? 1 : 0);
     const s = hall("SHOES", t, { gapLight: 0.55 + 0.45 * es(x.t0, x.t0 + 0.4, t), shadow: 0.12 + 0.88 * sh });
     let cr = ""; for (let i = 0; i < 7; i++) { const s0 = (i % 2 ? C.shoe2 : C.shoe1) + 0.03 * i, q = clamp((t - s0) / 0.28), X = (i % 2 ? V.SHOES.shoes.R : V.SHOES.shoes.L) + (hash(i * 3) - 0.5) * 190; if (q > 0) cr += `<path d="M${r1(X)},${r1(1330 + 130 * hash(i + 9) - 70 * (1 - q * q))}l9,-7l10,4l3,8l-12,6z" fill="${M.snowL}" stroke="${E.iceD}" stroke-width="2"/>`; }
-    return G(1.0 + 0.06 * sm(x.u), [540, 1250], [0, 0], s.back + DR.shoes({ view: "front", ...V.SHOES.shoes, top: 1000, step: [h1, h2] }) + cr + move(0, 5 * nudge, s.mid) + s.front + s.light);
+    return G(1.2 + 0.08 * sm(x.u), [540, 1290], [0, -170], s.back + DR.shoes({ view: "front", ...V.SHOES.shoes, top: 1000, step: [h1, h2] }) + cr + move(0, 5 * nudge, s.mid) + s.front + s.light);
   },
   // ------------------------------------------------ 17 CLOCKHUG: ten past nine on the wall
   17(t, x) {
@@ -85,17 +88,18 @@ const S = {
   },
   // ------------------------------------------------ 18 FLOOR: they laugh; the camera goes back; the shoes are still there
   18(t, x) {
-    const C = x.cues, u = sm(seg(C.pullBack[0], C.pullBack[1], t)), z = Math.exp(lerp(Math.log(2.75), 0, u)), lead = lerp(1, 0, Math.pow(u, 0.75)), s = stairs("FLOOR", t, { shoes: u > 0.5 ? 1 : 0 }), lf = es(x.t0 + 0.06, x.t0 + 0.6, t);
+    const C = x.cues, u = sm(seg(C.pullBack[0], C.pullBack[1], t)), z = Math.exp(lerp(Math.log(2.75), Math.log(1.06), u)), lead = lerp(1, 0, Math.pow(u, 0.75)), s = stairs("FLOOR", t, { shoes: u > 0.5 ? 1 : 0 }), lf = es(x.t0 + 0.06, x.t0 + 0.6, t);
     const g = group("FLOOR", t - x.t0 + 0.4, { all: { shiver: 1 - lf, laugh: lf, expr: { from: "hug", to: "laugh", u: lf } }, tomek: { jump: es(49.45, 49.8, t) }, lena: { tears: 0.7 * lf }, father: { tears: 0.35 * lf } });
-    const F = V.FLOOR.shoes, out = 420 * lead, sh = DR.shoes({ view: "back", L: F.L.x - out, R: F.R.x + out, y: F.y, w: F.w, top: 760 });
+    const F = V.FLOOR.shoes, out = 460 * lead, sh = DR.shoes({ view: "back", L: F.L.x - out, R: F.R.x + out, y: F.y, w: F.w, top: -160 });
     const cq = clamp((t - (C.pullBack[1] + 0.15)) / 0.42), crumb = cq > 0 ? `<path d="M${r1(395 + 10 * cq)},${r1(1330 + 218 * cq * cq)}l13,-10l15,5l4,12l-17,9z" fill="${M.snowL}" stroke="${BV.INK}" stroke-width="3"/>` : "";
     return G(z, [560, 1130], [lerp(-20, 0, u), lerp(-10, 0, u)], s.back + inWin(s.at, shade(590, 1400, 190, 26, 0.5, 8, M.woodD) + g.svg) + s.mid + sh + crumb + s.light);
   },
   // ------------------------------------------------ 19 SLOW: "Lena... your watch is slow."
   19(t, x) {
     const C = x.cues, up = es(C.looksUp - 0.25, C.looksUp - 0.12, t) * (1 - es(55.08, 55.18, t)), hd = es(C.looksUp - 0.2, C.looksUp + 0.12, t) * (1 - es(55.12, 55.4, t)), gone = es(C.smileGoes, C.smileGoes + 0.32, t), k = hall("SLOW", t, { lamp: 1 - 0.55 * es(C.smileGoes, C.smileGoes + 0.4, t) });
-    const g = group("SLOW", t - x.t0 + 1, { lena: { expr: { from: "smile", to: "notSmile", u: gone }, headPitch: 5 * gone, look: [lerp(-0.6, -0.5, gone), lerp(0.55, 0.85, gone)] }, tomek: { talk: x.talk("L18", t), look: [lerp(0.55, -0.15, up), lerp(0.85, -0.95, up)], headPitch: lerp(9, -15, hd), headYaw: -10 * hd, span: 0.42, thing: [553, 1392] } }), a = g.at.lena;
-    return G(1.02 + 0.07 * sm(x.u), [560, 1250], [0, 0], k.back + shade(600, 1500, 470, 520, 0.3, 9) + g.back + onArm(a, own(19, x.t0, t), 82) + icePrint(a.watch[0], a.watch[1], 82, a.watchRot) + g.front + k.light);
+    const l = place("lena", null, t - x.t0 + 1, "SLOW", { x: 800, y: 770, watch: [600, 1385], expr: { from: "smile", to: "notSmile", u: gone }, headPitch: 5 * gone, look: [lerp(-0.6, -0.5, gone), lerp(0.55, 0.85, gone)] }), a = l.at, W = a.watch, r = 88, rt = a.watchRot * Math.PI / 180, ux = Math.abs(Math.cos(rt)), uy = Math.sin(rt) * Math.sign(Math.cos(rt)), gp = (q, n) => [W[0] + ux * q - uy * n, W[1] + uy * q + ux * n];
+    const k2 = place("tomek", "stand", t - x.t0 + 1, "SLOW", { x: 318, y: 1075, talk: x.talk("L18", t), expr: "puzzled", look: [lerp(0.7, -0.15, up), lerp(0.85, -0.95, up)], headPitch: lerp(11, -15, hd), headYaw: -10 * hd, headRoll: lerp(4, 0, hd), grips: { R: gp(-172, 22), L: gp(196, 44) }, pose: { L: "hold", R: "hold" } }), round = (P) => { const [cx, cy] = P; return `M${r1(cx - 88)},${r1(cy)}a88,88 0 1 0 176,0a88,88 0 1 0 -176,0Z`; };
+    return G(1.04 + 0.08 * sm(x.u), [560, 1200], [0, 0], k.back + shade(600, 1500, 470, 520, 0.3, 9) + l.svg + k2.svg + clipTo(`M${r1(W[0] - 230)},${r1(W[1] - 260)}H1140V${r1(W[1] + 260)}H${r1(W[0] - 230)}Z`, l.armsOver(1100)) + onArm(a, own(19, x.t0, t), r) + icePrint(W[0], W[1], r, a.watchRot) + clipTo(round(k2.at.hands.L) + round(k2.at.hands.R), k2.armsOver(1100)) + k.light);
   },
   // ------------------------------------------------ 20 TWO: one picture, two times
   20(t, x) {
@@ -106,8 +110,8 @@ const S = {
   // ------------------------------------------------ 22 HALL: the cupboard goes by itself, the door opens by itself, his fingers come round it
   22(t, x) {
     const C = x.cues, sl = 0.04 + 0.96 * sm(seg(C.slide[0], C.slide[1], t)) - 0.04 * (1 - es(x.t0, C.slide[0], t)), door = 0.06 + 0.7 * DR.step(seg(C.fingers - 0.22, C.fingers + 0.72, t), 8), dr = t < C.fingers - 0.22 ? 0 : door, fg = [0, 1, 2, 3].map((i) => DR.step(DR.each(seg(C.fingers, C.fingers + 0.62, t), i), 5));
-    const h = hall("HALL", t, { slide: clamp(sl), door: dr, shine: 0, lamp: 0.3 - 0.12 * dr, wall: own(22, x.t0, t, "wall") }), ex = h.at.edge ? h.at.edge[0][0] : 370, f = DR.hand({ pose: "edge", x: ex + 4, y: 985, dir: 1, L: 330, out: fg, gap: 44 }), back = es(C.fingers - 0.1, C.fingers + 0.5, t);
-    const arm = dr > 0.2 ? DR.arm({ from: [350, 720], elbow: null, wrist: [ex - 70, 990], w: 46, slip: 1, t, watches: true }) : { back: "", front: "" };
+    const h = hall("HALL", t, { slide: clamp(sl), door: dr, shine: 0, lamp: 0.3 - 0.12 * dr, wall: own(22, x.t0, t, "wall") }), ex = h.at.edge ? h.at.edge[0][0] : 370, f = DR.hand({ pose: "edge", x: ex + 4, y: 985, dir: 1, L: 390, out: fg, gap: 50 }), back = es(C.fingers - 0.1, C.fingers + 0.5, t);
+    const arm = dr > 0.2 ? DR.arm({ from: [350, 720], elbow: null, wrist: [ex - 90, 990], w: 60, slip: 1, t, watches: true }) : { back: "", front: "" };
     const g = group("HALL", t - x.t0 + 0.4, { father: { slide: clamp(sl), expr: "strain" }, all: { shiver: 0.8 }, grandpa: { x: 1000 - 20 * back, headPitch: -4 }, lena: { x: 885 + 18 * back, headPitch: -3, headRoll: 3 * back }, tomek: { x: 735 + 45 * back, y: 1330 + 6 * back, headYaw: 16 * back } });
     const hole = h.at.hole, inHole = (s) => clipTo(`M${hole.x0 + 4},${hole.y0 + 4}H${hole.x1}V${hole.y1}H${hole.x0 + 4}Z`, s);
     return G(1.03 + 0.06 * sm(x.u), [560, 940], [0, 0], h.back + inHole(arm.back + arm.front + f.back) + h.mid + f.front + shade(560 - 445 * sl, 1448, 280, 34, 0.55, 3) + h.front + g.back + shade(880, 1850, 330, 80, 0.45, 6) + g.front + h.light);
@@ -115,12 +119,12 @@ const S = {
   // ------------------------------------------------ 23 WATCH: fifty, fifty-five, fifty-eight. Each tick is nearer; in the glass his arm grows
   23(t, x) { const i = [...T23].reverse().find((q) => t >= q.at - 1e-6) ?? T23[0], z = [1, 1.2, 1.42][i.i] + 0.05 * (t - i.at); return palmShot(t, x, { s: Math.min(i.s + 0.5, i.s + (t - i.at)), z, away: 1, refl: 0.3 + 0.34 * i.i + 0.2 * (t - i.at) }); },
   // ------------------------------------------------ 24 she rips the little wheel out; everything stands
-  24(t, x) { const W = x.cues.wheel, k = t >= W ? Math.exp(-(t - W) * 11) : 0; return palmShot(t, x, { s: Math.min(59.5, 59 + (t - x.t0)), z: 1 + 0.02 * k, d: [16 * k * Math.sin((t - W) * 75), -9 * k * Math.sin((t - W) * 62)], away: 1 - pop(x.t0 + 0.06, 0.5, t), crown: t < W ? 0.1 * es(W - 0.3, W, t) : pop(W, 0.1, t), refl: 1.15 }); },
+  24(t, x) { const W = x.cues.wheel, k = t >= W ? Math.exp(-(t - W) * 11) : 0; return palmShot(t, x, { s: Math.min(59.5, 59 + (t - x.t0)), z: 1 + 0.02 * k, d: [16 * k * Math.sin((t - W) * 75), -9 * k * Math.sin((t - W) * 62)], away: 1 - es(x.t0 - 0.05, x.t0 + 0.62, t), crown: t < W ? 0.1 * es(W - 0.3, W, t) : pop(W, 0.1, t), refl: 1.15 }); },
   // ------------------------------------------------ 25 THROAT: his fingers stand still, feel the silent watch, go back
   25(t, x) {
-    const C = x.cues, dn = DR.step(seg(C.feel, C.feel + 0.42, t), 9), bk = DR.step(seg(C.back, C.back + 0.85, t), 12), tap = C.taps2.map((c) => Math.max(0, 1 - Math.abs(t - c + 0.06) / 0.1)).reduce((a, b) => Math.max(a, b), 0), [jx, jy] = jit(t, 1.5 * (1 - es(C.back, C.back + 0.6, t))), out = es(C.back + 0.15, C.back + 0.6, t);
+    const C = x.cues, dn = DR.step(seg(C.feel, C.feel + 0.42, t), 9), bk = DR.step(seg(C.back, C.back + 0.9, t), 18), tap = C.taps2.map((c) => Math.max(0, 1 - Math.abs(t - c + 0.06) / 0.1)).reduce((a, b) => Math.max(a, b), 0), [jx, jy] = jit(t, 1.5 * (1 - es(C.back, C.back + 0.6, t))), out = es(C.back + 0.15, C.back + 0.6, t);
     const h = hall("THROAT", t), W = V.THROAT.watch, p = place("lena", null, t - x.t0 + 1, "THROAT", { rim: { side: -1, col: E.ice, a: 0.9 }, shiver: 0.7 * (1 - out), expr: { from: "chinUp", to: "relief", u: 0.8 * es(C.back + 0.3, C.back + 0.62, t) }, look: [-0.75, lerp(0.35, lerp(0.95, 0.1, bk), dn)], headPitch: 3 * dn - 2 * bk, blink: t < C.feel ? 0 : undefined });
-    const feel = dn * (1 - bk), wr = [lerp(330, 372, feel) - 420 * bk, lerp(920, 1190, dn) - 330 * bk], a = DR.arm({ from: [-120, 560 + 120 * dn], elbow: null, wrist: wr, w: 78, slip: 1, t: 0, tick: 0, hand: { pose: "still", to: "feel", u: feel, L: 400, ang: lerp(6, 34, dn) - 20 * bk, tap: [tap, 0, 0, 0] } });
+    const feel = dn * (1 - bk), wr = [lerp(196, 330, feel) - 470 * bk, lerp(985, 1200, dn) - 260 * bk], a = DR.arm({ from: [-160, 700 + 60 * dn], elbow: null, wrist: wr, w: 78, slip: 1, t: 0, tick: 0, hand: { pose: "still", to: "feel", u: feel, L: 400, ang: lerp(2, 36, dn) - 20 * bk, tap: [tap, 0, 0, 0] } });
     return G(1.0 + 0.05 * sm(x.u), [600, 1080], [0, 0], h.back + shade(790, 1460, 360, 560, 0.35, 12) + move(jx * 0.5, jy * 0.5, p.svg + watch(21, 9, 59, { x: W.x, y: W.y, r: 84, len: 62, crown: 1 })) + a.back + a.front + h.light);
   },
   // ------------------------------------------------ 26 TIN
@@ -128,22 +132,22 @@ const S = {
     const C = x.cues, lay = es(C.layIn - 0.15, C.layIn + 0.5, t), aw = es(C.layIn + 0.55, C.layIn + 0.85, t), cl = es(C.layIn + 0.85, C.lidShut, t), m = t < C.layIn + 0.85 ? "lay" : t < C.lidShut + 0.2 ? "close" : "key", ku = es(C.keyTurn - 0.05, C.keyTurn + 0.4, t), kIn = es(C.lidShut + 0.2, C.lidShut + 0.45, t);
     const k = kitchen("TIN", t, { lid: m === "lay" ? 1 : m === "close" ? 1 - cl : 0, key: m === "key" ? ku : null }), T = V.TIN.tin, h = twoHands(m, { ...T, t, u: m === "lay" ? lay : m === "close" ? cl : ku, away: aw }), F = V.TIN.carFar, w = V.TIN.window;
     const c = carSide({ x: F.x - 15, y: F.y + 34, w: F.w * 1.25, t, snow: 0.35 + 0.25 * x.u, curtains: 0.3, beam: false }), flakes = clipTo(`M${w.x0},${w.y0}H${w.x1}V${w.y1}H${w.x0}Z`, c.svg + snow(t, { box: [w.x0, w.y0, w.x1, w.y1], power: 0.75, dens: 1.5 }));
-    const wt = m === "lay" ? watch(21, 9, 59, { x: h.at.watch[0], y: h.at.watch[1], r: 62, len: 48, crown: 1, rot: lerp(0, 8, lay) }) : m === "close" && cl < 0.75 ? watch(21, 9, 59, { x: k.at.tin.in[0], y: k.at.tin.in[1], r: 62, len: 48, crown: 1, rot: 8 }) : "";
-    void kIn; return G(1.03 + 0.05 * sm(x.u), [520, 1150], [0, 0], k.back + flakes + k.mid + (m === "lay" ? h.back + wt + k.front : wt + k.front + h.back) + h.front + k.light);
+    const wt = m === "lay" ? watch(21, 9, 59, { x: h.at.watch[0], y: h.at.watch[1], r: 62, len: 40, crown: 1, rot: lerp(0, 8, lay) }) : m === "close" && cl < 0.75 ? watch(21, 9, 59, { x: k.at.tin.in[0], y: k.at.tin.in[1], r: 62, len: 40, crown: 1, rot: 8 }) : "";
+    void kIn; return G(1.03 + 0.05 * sm(x.u), [520, 1150], [0, 0], k.back + flakes + k.mid + (m === "lay" && aw < 0.02 ? k.front + h.back + wt : wt + k.front + h.back) + h.front + k.light);
   },
   // ------------------------------------------------ 28 FIXED: "Grandma! I fixed your watch!"
   28(t, x) {
     const up = pop(x.t0 - 0.1, 0.5, t), push = es(79.3, 79.48, t), W = V.FIXED.watch, bob = 5 * Math.sin(t * 3.1), c = [W.x - 40 * (1 - up), W.y + 150 * (1 - up) + bob - 6 * Math.sin(Math.PI * seg(79.24, 79.6, t))], k = kitchen("FIXED", t);
     const p = place("boy", null, t - x.t0 + 1, "FIXED", { thing: [c[0] - 10, c[1] + 20], talk: x.talk("L23", t), headRoll: 4 * Math.sin(t * 2.2), headPitch: -3 + 6 * push * (1 - es(79.6, 79.75, t)), headYaw: 4 * Math.sin(t * 1.4), look: push > 0.02 && t < 79.62 ? [0.7, 0.8] : undefined });
-    return G(1.02 + 0.06 * sm(x.u), [540, 1080], [0, 0], k.back + shade(440, 1330, 330, 420, 0.3, 13) + p.svg + k.front + p.armsOver(1450) + watch(21, 9, 59, { x: c[0], y: c[1], r: W.r, len: 82, crown: 1 - push }) + k.light);
+    return G(1.02 + 0.06 * sm(x.u), [540, 1080], [0, 0], k.back + shade(440, 1330, 330, 420, 0.3, 13) + p.svg + k.front + p.armsOver(1390) + watch(21, 9, 59, { x: c[0], y: c[1], r: W.r, len: 82, crown: 1 - push }) + k.light);
   },
   // ------------------------------------------------ 28b it runs again
   "28b"(t, x) { const K = x.cues.tick, d = t - K; return palmShot(t, x, { tm: d < 0 ? [21, 9, 59] : [21, 10, d], shiver: d < 0 ? 1 : 0, away: 1, sleeve: "boyIn", z: 1.06 + 0.06 * x.u + (d >= 0 ? 0.02 * Math.exp(-d * 9) : 0), warm: true }); },
   // ------------------------------------------------ 29 OLD: she smiles so that he won't notice; his fingers come round the frame
   29(t, x) {
-    const C = x.cues, u = t - x.t0, tr = es(81.5, 83.6, t), up = es(81.72, 81.86, t), hd = es(81.78, 82.15, t), know = es(83.75, 84.15, t), fg = [0, 1, 2, 3].map((i) => DR.step(DR.each(seg(C.fingersDoor, C.fingersDoor + 1.5, t), i), 6)), dim = es(C.fingersDoor, C.fingersDoor + 1.6, t);
-    const k = kitchen("OLD", t, { dim, wall: own(29, x.t0, t, "wall") }), ex = k.at.frame.right ?? 245, f = DR.hand({ pose: "edge", x: k.at.frame.edge, y: 850, dir: 1, L: 420, out: fg, gap: 56 });
-    const p = place("old", null, u + 1, "OLD", { x: 640, tears: 0.25 + 0.75 * tr, talk: x.talk("L24", t), expr: { from: "warm", to: { name: "tears", ...(know > 0 ? { open: lerp(0.98, 1.16, know), iris: lerp(0.96, 0.8, know), bi: 0.062 } : {}) }, u: Math.max(0.35, tr) }, look: know > 0.02 ? [lerp(0.35, -0.85, know), lerp(0.3, 0.1, know)] : [0.35, lerp(0.95, 0.35, up)], headPitch: lerp(9, 0, hd), headRoll: 3 * hd, rim: { side: -1, col: E.ice, a: 0.8 * dim } });
+    const C = x.cues, u = t - x.t0, tr = es(81.5, 83.6, t), up = es(81.72, 81.86, t), hd = es(81.78, 82.15, t), know = es(83.75, 84.15, t), fg = [0, 1, 2, 3].map((i) => DR.step(DR.each(seg(C.fingersDoor, C.fingersDoor + 1.5, t), i), 6)), dim = 0.62 * es(C.fingersDoor, C.fingersDoor + 1.6, t);
+    const k = kitchen("OLD", t, { dim, wall: own(29, x.t0, t, "wall") }), ex = k.at.frame.right ?? 245, f = DR.hand({ pose: "edge", x: k.at.frame.edge, y: 850, dir: 1, L: 345, out: fg, gap: 52 });
+    const p = place("old", null, u + 1, "OLD", { x: 640, tears: 0.25 + 0.75 * tr, talk: x.talk("L24", t), expr: { from: "warm", to: { name: "tears", ...(know > 0 ? { open: lerp(0.98, 1.16, know), iris: lerp(0.96, 0.8, know), bi: 0.062 } : {}) }, u: Math.max(0.35, tr) }, look: know > 0.02 ? [lerp(0.35, -0.85, know), lerp(0.3, 0.1, know)] : [0.35, lerp(0.95, 0.35, up)], headPitch: lerp(9, 0, hd), headRoll: 3 * hd, rim: { side: -1, col: E.ice, a: 1.2 * dim } });
     void ex; return G(1.0 + 0.06 * sm(x.u), [470, 900], [0, 0], k.back + f.back + k.mid + f.front + shade(690, 1500, 440, 620, 0.26, 14) + p.svg + k.front + k.light);
   },
 };
