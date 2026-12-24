@@ -8,9 +8,9 @@
 //            rim: 1 (1 = light edge at the screen right, -1 = left, 0 = none), rimCol: M.rimC (ice blue; M.rimW = fire), big: false (close-ups from l 1300 up: THEFT, HANDS, TWIGS: real bark, single twigs), frost: 0..1, feather: 0 | 1 (one white grouse feather in the twigs), seed: 1 }
 //   back = the handle, front = twigs + cord. A hand goes OVER the handle: svg, then the hand. TWIGS (24): twigsBack, then the girl's head, then twigsFront + cord (o.mass: 0 = no black mass between the twigs, you can look through).
 //   at     { end, mid, cord, tips, grip(u) -> { x, y, ang, w } }   u 0 = handle end .. 0.62 = just under the cord; ang = deg of the axis from handle to twigs (0 = right, -90 = up); w = thickness of the handle there in px
-// THE GESTURE   TL.turnBroom(u, { mid, l, floorY, side: 1, lean: 0, hold: [0.28, 0.6] }) -> { pose, grips, pivot, gap }        const g = TL.turnBroom((t - t0) / TL.TURN, PL.VIEWS.DOOR_A.broom), b = TL.broom(g.pose, { t });
+// THE GESTURE   TL.turnBroom(u, { mid, l, floorY, side: 1, lean: 0, lean0: 0, hold: [0.28, 0.6] }) -> { pose, grips, pivot, gap }        const g = TL.turnBroom((t - t0) / TL.TURN, PL.VIEWS.DOOR_A.broom), b = TL.broom(g.pose, { t });
 //   u      (t - t0) / TL.TURN (0.75 s). DO NOT clamp it: below 0 it stands on its handle, twigs up; from 1 on it stands dead still a hair (PL.BROOM.stop x l) above floorY and only the twigs swing on and come to rest.
-//   side   1 = the twigs come round by the screen right, -1 = by the left (always towards the camera, bigger as they pass). lean = deg it leans at the end (the twigs still stop at the same height).
+//   side   1 = the twigs come round by the screen right, -1 = by the left (always towards the camera, bigger as they pass). lean = deg it leans at the end (the twigs still stop at the same height), lean0 = deg it leans while it is carried.
 //   grips  two hands that hold it all the way: [{ x, y, ang, w }, ...] at hold[0], hold[1] (the hands turn with it). pivot = the point it turns round: ONE hand (Pesta's) holds there. To turn it back up: run u from 1 to 0.
 // THE BUNDLE   TL.bundle({ end, tips } | { mid, l, rot }, { t, open: 0..1 (the first knot comes loose, a corner of the cloth falls back: red cord and black twigs under it), snow: 0..1, twig: 1 (the one black twig), rim, rimCol, seed }) -> { svg, at: { end, mid, tips, knot (the FIRST knot), twig (tip of the black twig), grip(u) } }
 // THE CLOTH    TL.clothOpen({ x, y, w, sun: 0..1 }) -> { svg, at: { knot } }     the empty cloth on the floor, seen from slightly above, every rope undone; w = its width, x, y = its middle
@@ -58,7 +58,7 @@ export function broom(pose, o = {}) {
   // handle
   const NH = big ? 26 : 15, UE = 0.70, side = (sgn, k = 1, u0 = 0, u1 = UE) => Array.from({ length: NH + 1 }, (_, i) => { const u = lerp(u0, u1, i / NH); return H(u, sgn * hw(u, l) * k); });
   const cap = [0.35, 0.7, 1].map((v) => H(-0.004 * Math.sin(v * Math.PI * 0.5), lerp(-1, 1, v) * hw(0, l) * 0.8)), HD = smoothPath([...side(-1), ...side(1).reverse(), ...cap.reverse()], true, 0.5), cid = uid("bh");
-  let h = `<clipPath id="${cid}"><path d="${HD}"/></clipPath>` + OUT(HD, sw * 2.1, M.bark) + `<g clip-path="url(#${cid})">`;
+  let h = OUT(HD, sw * 2.1, M.bark, ` id="${cid}p"`) + `<clipPath id="${cid}"><use href="#${cid}p"/></clipPath><g clip-path="url(#${cid})">`;
   h += F(smoothPath([...side(-sg, 1.4), ...side(-sg, 1 - 0.72 * ad).map((p, i) => [p[0] + N[0] * sw * 0.5 * (hash(seed + i * 3) - 0.5), p[1] + N[1] * sw * 0.5 * (hash(seed + i * 5) - 0.5)]).reverse()], true, 0.5), M.barkD);
   if (rim) h += F(smoothPath([...side(sg, 1.4), ...side(sg, 1 - 0.2 * ad).reverse()], true, 0.5), rc, ` opacity=".7"`);
   // the black marks: lens cuts across the bark, some only from one side, wedge scars where twigs were
@@ -76,21 +76,21 @@ export function broom(pose, o = {}) {
   const wT = l * BROOM.wTips / 2 * (1 + 0.55 * spread), wC = l * BROOM.wCord / 2, ROOT = 0.715, tl = 1 - 0.018 * spread;
   const cone = (v, k) => lerp(wC * 0.72, wT, Math.pow(v, 0.72 - 0.2 * spread)) * k, off = (u) => (u - ROOT) * l * Math.tan(clamp(sway, -55, 55) * R) * (0.45 + 0.55 * (u - ROOT) / (1 - ROOT));
   const T = (v, phi, k, uT = tl, j = 0) => { const u = lerp(ROOT, uT, v), r = cone(v, k); return P(u, r * Math.cos(phi) + j + off(u) + crook(0.7, l), r * Math.sin(phi)); };
-  const NT = o.twigs ?? (big ? 88 : 46), g = [[], [], []], hi = [], rm = []; 
+  const NT = o.twigs ?? (big ? 88 : 46), g = [[], [], []], hi = [], rm = [], r2 = []; 
   for (let i = 0; i < NT; i++) {
     const phi = TAU * ((i * 0.618034 + 0.13 * hash(seed + i)) % 1), k = Math.sqrt((i + 0.5) / NT) * (0.94 + 0.12 * hash(seed + i * 3.1)), uT = i % 11 === 4 ? tl : tl - 0.012 - 0.085 * hash(seed + i * 2.3) - 0.03 * k * k, z = Math.sin(phi), j = l * 0.012 * (hash(seed + i * 4.7) - 0.5), w = l * (big ? 0.0062 : 0.0085) * (0.75 + 0.5 * hash(seed + i * 5.9)) * s(0.85);
     const a = T(0, phi, k), b = T(0.55, phi, k, uT, j * 1.6), c = T(1, phi, k, uT, j), G = g[z < -0.3 ? 0 : z < 0.35 ? 1 : 2];
     G.push(blade(a, [2 * b[0] - (a[0] + c[0]) / 2, 2 * b[1] - (a[1] + c[1]) / 2], c, w));
     for (let q = 0; q < (big ? 3 : 2); q++) { const v = 0.42 + 0.2 * q + 0.14 * hash(seed + i * 6.1 + q), u2 = lerp(ROOT, uT, Math.min(1, v + 0.3 + 0.1 * hash(seed + i + q))), e = (hash(seed + i * 8.3 + q * 5) - 0.5) * l * 0.075, p0 = T(v, phi, k, uT, j * 1.5 * Math.sin(v * Math.PI)), vv = (u2 - ROOT) / (1 - ROOT), p1 = P(Math.min(u2, tl - 0.03 * hash(seed + i * 9 + q)), cone(vv, k) * Math.cos(phi) + e + off(u2) + crook(0.7, l), cone(vv, k) * z); G.push(blade(p0, [(p0[0] + p1[0]) / 2 + N[0] * e * 0.22, (p0[1] + p1[1]) / 2 + N[1] * e * 0.22], p1, w * 0.62)); }
     if (z > 0.1 && i % (big ? 1 : 2) === 0) hi.push(blade(T(0.03, phi, k), T(0.4, phi, k * 1.02, uT, j * 1.3), T(0.62 + 0.3 * hash(i + seed), phi, k, uT, j * 1.5), w * 0.5));
-    if (rim && Math.cos(phi) * sg > 0.62 && k > 0.62 && ad > 0.2 && i % 3) rm.push(blade(T(0.28 + 0.2 * hash(i), phi, k), T(0.6, phi, k * 1.03, uT, j * 1.6), T(0.95, phi, k, uT, j), w * 0.42 * ad));
+    if (rim && Math.cos(phi) * sg > 0.62 && k > 0.62 && ad > 0.2 && i % 3) rm.push(blade(T(0.28 + 0.2 * hash(i), phi, k), T(0.6, phi, k * 1.03, uT, j * 1.6), T(0.95, phi, k, uT, j), w * 0.42 * ad)); if (rim && z > -0.2 && Math.cos(phi) * sg < -0.45 && k > 0.55 && ad > 0.2 && i % 2) r2.push(blade(T(0.4 + 0.2 * hash(i), phi, k), T(0.7, phi, k * 1.02, uT, j * 1.5), T(0.97, phi, k, uT, j), w * 0.34 * ad));
   }
   const NB = 13, mass = [];
   for (let i = 0; i <= 6; i++) mass.push(T(i / 6 * 0.8, Math.PI, 0.9, 0.965));
   for (let i = 1; i < NB; i++) { const p = Math.PI * (1 + i / NB); mass.push(T(0.8 + (i % 2 ? 0.1 : -0.03) + 0.05 * hash(seed + i), p, 0.9 * (A.f >= 0 ? 1 : -1) * (A.f >= 0 ? 1 : 1), 0.965)); }
   for (let i = 6; i >= 0; i--) mass.push(T(i / 6 * 0.8, 0, 0.9, 0.965));
   const ms = o.mass ?? 1, tw2 = l * 0.0022, back = (ms ? OUT(smoothPath(mass, true, 0.35), sw * 1.2, M.twigD, ms < 1 ? ` opacity="${ms}"` : "") : "") + F(g[0].join(""), M.twigD, ` stroke="${M.twigD}" stroke-width="${r1(tw2)}"`) + F(g[1].join(""), M.twig, ` stroke="${E.ink}" stroke-width="${r1(tw2)}"`);
-  let front = F(g[2].join(""), M.twig, ` stroke="${E.ink}" stroke-width="${r1(tw2 * 0.8)}"`) + F(hi.join(""), M.twigL) + (rm.length ? F(rm.join(""), rc, ` opacity=".8"`) : "");
+  let front = F(g[2].join(""), M.twig, ` stroke="${E.ink}" stroke-width="${r1(tw2 * 0.8)}"`) + F(hi.join(""), M.twigL) + (rm.length ? F(rm.join(""), rc, ` opacity=".8"`) : "") + (r2.length ? F(r2.join(""), rc, ` opacity=".4"`) : "");
   // the short ends that stick out over the binding, round the handle
   let st = ""; for (let i = 0; i < 15; i++) { const q = (i / 14 - 0.5) * 2, u = U0 - 0.012 - 0.03 * hash(seed + i * 3.7), p = q * wC * 0.9; st += blade(P(U0 + 0.02, p * 0.92, 0), P((u + U0) / 2, p * 1.04, 0), P(u, p * 1.16 + l * 0.006 * (hash(seed + i) - 0.5), 0), l * 0.0085); }
   // the cord: six wound turns, each its own band, one crosses, the knot and two ends in front
@@ -115,7 +115,7 @@ const LIFT = 0.05, turnAt = (u) => { const v = clamp((u - 0.12) / 0.7); return 1
 export function turnBroom(u, o) {
   const l = o.l, side = o.side ?? 1, lean = o.lean ?? 0, th = turnAt(u) * R, near = 1.08, x = Math.sin(th) * Math.cos(near) * side, y = -Math.cos(th), z = Math.sin(th) * Math.sin(near);
   const up = u <= 0 ? 0 : u < 0.2 ? ease(u / 0.2) : u < 0.74 ? 1 : 1 - Math.pow(clamp((u - 0.74) / 0.26), 1.5), my = o.floorY - l / 2 - l * BROOM.stop * clamp((u - 0.2) / 0.5) - l * LIFT * up, mx = (o.mid?.[0] ?? o.x);
-  const e = lean * R * clamp(u) , dx = x * Math.cos(e) - y * Math.sin(e), dy = x * Math.sin(e) + y * Math.cos(e), D = 1.4, sT = D / (D - z * 0.5), sE = D / (D + z * 0.5), pose = { end: [mx - dx * l / 2 * sE, my - dy * l / 2 * sE], tips: [mx + dx * l / 2 * sT, my + dy * l / 2 * sT], l, sEnd: sE, sTips: sT, f: z };
+  const e = (lean * clamp(u) + (o.lean0 ?? 0) * (1 - ease(u / 0.55))) * R, dx = x * Math.cos(e) - y * Math.sin(e), dy = x * Math.sin(e) + y * Math.cos(e), D = 1.4, sT = D / (D - z * 0.5), sE = D / (D + z * 0.5), pose = { end: [mx - dx * l / 2 * sE, my - dy * l / 2 * sE], tips: [mx + dx * l / 2 * sT, my + dy * l / 2 * sT], l, sEnd: sE, sTips: sT, f: z };
   const lag = follow((q) => turnAt(q / TURN), u * TURN, { hz: 2.3, damp: 0.2 }) - turnAt(u);   // the twigs are late, swing past and come to rest
   pose.sway = clamp(lag * 0.42, -26, 26) * side;
   const A = axis(pose), g = (v) => { const p = A.P(v, crook(v, l)), w = 2 * hw(v, l) * A.s(v); return { x: p[0], y: p[1], ang: A.ang, w }; };
@@ -170,7 +170,7 @@ export function rake(place, o = {}) {
   const neck = headUp ? HP(0, w * 0.42) : [hc[0] + D0[0] * w * 0.36, hc[1] + D0[1] * w * 0.36], tail = headUp ? foot : top, flat = v === "shadow", col = o.col ?? E.ink;
   const stick = (a, b, wa, wb, sd, bend = 0) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, N = [-dy / l, dx / l], K = Math.max(4, Math.round(l / 90)), e = (g, k) => Array.from({ length: K + 1 }, (_, i) => { const u = i / K, ww = lerp(wa, wb, u) / 2 * (1 + 0.14 * (hash(sd + i * 3) - 0.5)), c = bend * Math.sin(u * Math.PI) + wa * 0.1 * Math.sin(u * 9 + sd); return [a[0] + dx * u + N[0] * (c + g * ww * k), a[1] + dy * u + N[1] * (c + g * ww * k)]; }); return { d: smoothPath([...e(-1, 1), ...e(1, 1).reverse()], true, 0.5), e, N, l }; };
   const wood = (a, b, wa, wb, sd, bend = 0) => { const z = stick(a, b, wa, wb, sd, bend); if (flat) return F(z.d, col); const g = z.N[0] * (rim || 1) >= 0 ? 1 : -1, id = uid("rk"); let gr = ""; for (let i = 0; i < Math.min(9, 2 + z.l / 130); i++) { const u = hash(sd + i * 5) * 0.8, u2 = u + 0.08 + 0.12 * hash(sd + i), c = (hash(sd + i * 7) - 0.5) * wa * 0.6, p = (q, k) => [lerp(a[0], b[0], q) + z.N[0] * (c + k), lerp(a[1], b[1], q) + z.N[1] * (c + k)]; gr += `M${pt(p(u, 0))}Q${pt(p((u + u2) / 2, wa * 0.1))} ${pt(p(u2, 0))}`; }
-    return `<clipPath id="${id}"><path d="${z.d}"/></clipPath>` + OUT(z.d, sw * 2, M.rake) + `<g clip-path="url(#${id})">` + F(smoothPath([...z.e(-g, 1.5), ...z.e(-g, 0.1).reverse()], true, 0.5), M.rakeD) + S(gr, M.rakeD, sw * 0.55) + F(smoothPath([...z.e(g, 0.75), ...z.e(g, 0.42).reverse()], true, 0.5), M.rakeL, ` opacity=".8"`) + (rim ? F(smoothPath([...z.e(g, 1.5), ...z.e(g, 0.76).reverse()], true, 0.5), rc, ` opacity=".7"`) : "") + `</g>`; };
+    return OUT(z.d, sw * 2, M.rake, ` id="${id}p"`) + `<clipPath id="${id}"><use href="#${id}p"/></clipPath><g clip-path="url(#${id})">` + F(smoothPath([...z.e(-g, 1.5), ...z.e(-g, 0.1).reverse()], true, 0.5), M.rakeD) + S(gr, M.rakeD, sw * 0.55) + F(smoothPath([...z.e(g, 0.75), ...z.e(g, 0.42).reverse()], true, 0.5), M.rakeL, ` opacity=".8"`) + (rim ? F(smoothPath([...z.e(g, 1.5), ...z.e(g, 0.76).reverse()], true, 0.5), rc, ` opacity=".7"`) : "") + `</g>`; };
   let s = ""; const wS = w * 0.058, teeth = [];
   let tt = ""; for (let i = 0; i < 6; i++) { const x = (i / 5 - 0.5) * w * 0.9, j = (hash(seed + i * 3) - 0.5) * w * 0.012, lean = pull * w * 0.05, tp = HP(x + j + lean, bar * 0.4 + tooth * (0.97 + 0.03 * hash(seed + i))), a = HP(x - w * 0.021, 0), b = HP(x + w * 0.021, 0), m1 = HP(x - w * 0.02 + lean * 0.4, tooth * 0.6), m2 = HP(x + w * 0.017 + lean * 0.4, tooth * 0.62); teeth.push(tp); const d = `M${pt(a)}Q${pt(m1)} ${pt(tp)}Q${pt(m2)} ${pt(b)}Z`; tt += flat ? F(d, col) : OUT(d, sw * 1.5, M.rakeL) + F(`M${pt(HP(x - 0.021 * w * 0.9 * (rim || 1), 0))}Q${pt(HP(x - 0.016 * w * (rim || 1) + lean * 0.4, tooth * 0.6))} ${pt(tp)}L${pt(HP(x, 0))}Z`, M.rakeD); }
   const fork = (g) => { const a = neck, b = HP(g * w * 0.2, 0), z = wood(a, b, wS * 0.95, wS * 0.75, seed + 5 + g, g * w * 0.055 * (headUp ? -1 : 1) * (headUp ? 1 : 1)); return z; };
