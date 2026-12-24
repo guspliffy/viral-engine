@@ -13,6 +13,7 @@ import * as VS from "./legend-vd-stairs.mjs";
 import * as VR from "./legend-vd-props.mjs";
 import * as PP from "./legend-vd-people.mjs";
 import * as VT from "./folklore/cast/vd-thing.mjs";
+import { gapArt, gapFrame } from "./legend-vd-scene-a.mjs";
 import { halo, pool, line, O, P as P0, grad, quad, oval, fill, contact } from "./legend-vd-kit.mjs";
 const { M, E, INK, clamp, lerp, mix } = VD, V = VP.VIEWS, P = PP.person, D2R = Math.PI / 180, f1 = (v) => Math.round(v * 10) / 10;
 // ---- time: seg = smooth 0..1 from a to b; tk = keys [[s, value | [values]], ...] smooth between them; ex = the same for faces; hit = a short pulse 1 -> 0
@@ -105,8 +106,108 @@ FRAME.HUGBACK = (s) => {
 };
 STATE["27B"] = (s, t) => ({ t, push: 1 + .06 * seg(s, 0, 1.7), open: .6, sway: 5 * hz(s, .45), u: lerp(.8, 1, seg(s, 0, .7)), dad: {}, astrid: { roll: 4 * hz(s, .45), tear: seg(s, .1, .9), blink: tk(s, [[.35, 0], [.5, 1], [1.05, 1], [1.2, 0]]), expr: ex(s, [[0, "relief"], [.5, "joy"]], .3) } });
 
-const VIEW = { 27: (x) => (x.fr ? "HUGBACK" : "OPEN"), 28: () => "HUG", 29: () => "HUG", 33: () => "LEGS", 34: () => "REVEAL" }, KEYOF = { 27: (x) => (x.fr ? "27B" : "27A") };
+// ================================================================ 19 LISTEN: three knocks at her ear
+FRAME.LISTEN = (s) => {
+  const t = s.t, R = VN.kitchen("LISTEN", { t, knock: s.knock }), k = 480, X = s.x, Y = 880 + s.y;
+  const a = P("astrid", { x: X, y: Y, k, t, yaw: 58, light: cold(700, 1900, .3), ...s.astrid, hands: { R: { at: [X + 262, 1240], z: .35, pose: "flat", palm: "away", aim: [.25, -1, 0], pole: [.5, 1, .2] }, L: { at: [X + 60, 1700], z: .5, pose: "relax", aim: [.3, 1, .2] } } });
+  return pushed(s.push, [640, 900], R.back + fill(oval(X + 46, Y + 20, 236, 262), INK, .3) + a.svg + R.table + R.things + R.front + R.light);
+};
+STATE[19] = (s, t, x) => {
+  const K = x.EV.knocks.map((v) => v - x.t0), w = (n) => x.word("L15", n) - x.t0, st = Math.max(...K.map((k) => hit(s, k + .02, .3))), back = seg(s, K[0], K[0] + .1) * (1 - seg(s, w(0) + .05, w(0) + .55));
+  return { t, knock: x.knock, push: 1 + .05 * seg(s, .8, 4), x: 566 - 34 * back - 10 * st + 12 * seg(s, w(1), w(1) + .5), y: 8 * hz(s, .3) * .5 - 6 * st, astrid: { headYaw: 84 - 18 * back, roll: tk(s, [[w(0), 0], [w(0) + .5, 9], [w(3), 9], [w(6), 12]]), pitch: tk(s, [[w(3), 0], [w(6) + .2, 5]]), shake: .3 * st, blink: Math.max(hit(s, 1.45, .16), hit(s, 2.7, .16)) > .3 ? 1 : 0, look: tk(s, [[.5, [.8, 0]], [w(0) + .4, [.3, .1]], [w(1), [.4, .3]], [w(3), [.2, .5]], [w(6), [.6, .5]]]), expr: ex(s, [[0, "afraid"], [w(0) + .2, "listen"], [w(1) + .15, "relief"], [w(4), "doubt"], [w(6) - .05, "plead"]], .22) } };
+};
+// ================================================================ 20 ROOM: he stands up and goes to the door without a sound
+FRAME.ROOM = (s) => {
+  const t = s.t, R = VN.kitchen("ROOM", { t, gap: { a: 1, boots: 1, snow: .5, step: 1, art: gapArt(1) }, nail: "gone", nailLeft: false, astridChair: false }), light = warm("ROOM"), q = stand("dad", s.x, s.y, s.floor);
+  const c = PP.carryNils({ t, light, mother: { x: 215, y: 925, k: 178, expr: "afraid", ...s.mother }, nils: { expr: "afraid", ...s.nils, x: 215 + .6 * 178 + s.slide[0], y: 925 + .42 * 178 + s.slide[1], k: .78 * 178 } }), a = P("astrid", { x: 430, y: 1010, k: 178, t, yaw: 30, table: V.ROOM.tableBack, light, ...s.astrid });
+  const d = P("dad", { ...q, t, yaw: 80, headYaw: 74, pose: "glide", look: [.7, 0], light: cold(870, 1450, .3), ...s.dad });
+  return pushed(s.push, [870, 1000], R.back + a.front + c.svg + R.table + R.things + a.hands + contact({ x: s.x, y: s.floor - 2, w: 230, h: 34, a: .45 }) + d.svg + R.front + R.light);
+};
+STATE[20] = (s, t, x) => {
+  const u = seg(s, .08, 1.62), X = lerp(545, 806, u), up = 1 - seg(s, 0, .42), k = PP.fitK("dad", 600, 1600);
+  return { t, push: 1 + .04 * seg(s, 0, 1.9), x: X, y: lerp(600, 592, u) + 150 * up, floor: lerp(1612, 1590, u) + 150 * up * .12, slide: [26 * up, 34 * up], dad: { step: .1 + (X - 545) / (PP.stepX("dad", k, "glide") * .98), bow: 0, lean: 10 * up },
+    mother: { headYaw: lerp(20, 34, u), look: [lerp(.5, .9, u), -.1] }, nils: { headYaw: lerp(-20, 32, seg(s, .3, .7)), look: [lerp(-.2, .8, seg(s, .22, .5)), -.1] }, astrid: { headYaw: lerp(24, 50, u), look: [.9, -.3], expr: "stare" } };
+};
+// ================================================================ 21, 24B, 26B GUARD: the man before the door; she takes the key; she alone
+const GB = { a: 1, boots: 1, step: 1, k: 136, at: [[548, 1470], [646, 1470]], art: gapArt(.8) }, BAR = { L: { at: [300, 726], z: -.1, pose: "flat", palm: "away", aim: [-.62, -.78, 0], pole: [-.25, 1, 0], over: false }, R: { at: [890, 726], z: -.1, pose: "flat", palm: "away", aim: [.62, -.78, 0], pole: [.25, 1, 0], over: false } };
+FRAME.GUARD = (s) => {
+  const t = s.t, R = VN.kitchen("GUARD", { t, gap: { ...GB, art: gapArt(.8, { swing: 9 * s.knock }) }, sway: s.sway, knock: s.knock, key: s.key, handle: s.handle, armShadow: 0 }), [hx, hy] = V.GUARD.hook, q = stand("dad", 595, 715, 1490);
+  const sh = s.dad && s.turned > .5 ? fill(`M330 770C420 800 480 830 596 838C710 830 770 800 862 770L862 836C770 880 720 900 712 960L700 1180L492 1180L480 960C470 900 420 880 330 836Z`, INK, .28) : "";
+  const d = s.dad ? P("dad", { ...q, t, stance: 3.3, pose: "guard", light: cold(595, 1470, .3), hands: s.hands ?? BAR, ...s.dad }).svg : "";
+  let a = "", ky = ""; if (s.astrid) { const A = s.astrid, p = P("astrid", { t, light: cold(595, 1470, .3), ...A }); a = p.svg; if (s.inHand) ky = VR.bigKey({ x: p.at.handL[0] - 2, y: p.at.handL[1] - 8, k: 215, ang: s.keyAng, anchor: "grip" }).svg; } void hx; void hy;
+  return pushed(s.push, s.pushAt ?? [560, 960], R.back + sh + d + (s.keyFront ? a + ky : ky + a) + R.table + R.things + R.front + R.light);
+};
+STATE[21] = (s, t, x) => {
+  const B = .35, k = hit(s, B, .22), u = clamp(s / .33), open = seg(s, .12, B), tl = x.talk("L16", t), W = (S) => { const z = S === "L" ? -1 : 1, b = BAR[S]; return { ...b, at: [lerp(595 + z * 96, b.at[0], open), lerp(1010, b.at[1], open ** 1.6)], z: lerp(.5, -.1, open), aim: L_([z * .1, 1, .2], b.aim, open) }; };
+  return { t, push: 1.09 + .03 * seg(s, B, 1.8), knock: k, sway: 9 * Math.exp(-(Math.max(0, s - B)) * 1.6) * (s > B ? 1 : 0), key: "hook", handle: 0, turned: open, hands: { L: W("L"), R: W("R") }, dad: { yaw: lerp(118, 0, sm(u)), headYaw: lerp(104, 0, sm(clamp(s / .28))), stance: lerp(1.4, 3.3, sm(u)), look: [0, .05], talk: tl, pitch: 3 * seg(s, .55, .8), expr: "blank" } };
+};
+STATE["24B"] = (s, t, x) => {
+  const h = x.word("L18", "heard") - x.f0, on = s >= h, [hx, hy] = V.GUARD.hook, g = [hx + 6, hy + 66], k = 172, A = [388, 1560 - 4.02 * k + 26 * seg(s, h + .15, h + .5)], chest = [A[0] - 26, A[1] + 1.28 * k];
+  const p = on ? L_(g, chest, seg(s, h + .06, h + .75)) : L_([A[0] - 60, A[1] + 1.4 * k], g, seg(s, .1, h - .1)), dn = seg(s, h + .1, h + .7);
+  return { t, push: 1.1, pushAt: [330, 1000], knock: 0, sway: on ? 0 : 2 * seg(s, h - .2, h), key: on ? "gone" : "hook", handle: 0, turned: 1, inHand: on, keyFront: false, keyAng: lerp(90, 118, dn), hands: { ...BAR, L: { ...BAR.L, at: [300, 640], aim: [-.4, -.95, 0] } },
+    dad: { headYaw: -44 * seg(s, h - .1, h + .9), look: [-.8 * seg(s, h - .25, h + .2), .4 * seg(s, h - .25, h + .2)], expr: ex(s, [[0, "blank"], [h + .5, "plead"]], .5) }, astrid: { x: A[0], y: A[1], k, pose: "tiptoe", yaw: lerp(-60, -30, dn), headYaw: tk(s, [[h, -64], [h + .55, 30]]), pitch: lerp(-12, -6, dn), look: tk(s, [[h - .05, [-.6, -.4]], [h + .3, [.7, -.7]]]), expr: ex(s, [[0, "brave"], [h + .4, "afraid"]], .3), hands: { L: { at: p, z: lerp(.5, .55, dn), pose: "grip", aim: L_([-.7, -.7, .1], [.5, -.75, .2], dn), pole: [-.3, 1, 0] }, R: { at: L_([A[0] + 66, A[1] + 2.1 * k], [chest[0] + 34, chest[1] + 20], dn), z: .5, pose: dn > .5 ? "chest" : "relax", aim: L_([.2, 1, .1], [-.5, -.8, .1], dn), pole: [.5, 1, 0] } } } };
+};
+STATE["26B"] = (s, t) => ({ t, push: 1.02 + .05 * seg(s, 0, .7), pushAt: [620, 1080], knock: 0, sway: 0, key: "lock", handle: hit(s, .4, .28) > 0 ? Math.sin(Math.PI * clamp((s - .4) / .3)) ** .6 : 0, dad: null, turned: 0, astrid: { x: 600 - 10 * seg(s, .1, .5) + 5 * hit(s, .4, .3), y: 1540 - 4.02 * 150, k: 150, pose: "stand", yaw: 172, headYaw: 160, look: [.4, 0], expr: "brave", hands: { L: { at: [560, 1190], z: -.3, pose: "chest", aim: [.3, -.8, -.2], pole: [-.2, 1, 0] }, R: { at: [630, 1190], z: -.3, pose: "chest", aim: [-.3, -.8, -.2], pole: [.2, 1, 0] } } } });
+// ================================================================ 22 FLOORFACE: his face in the gap
+FRAME.FLOOR = (s) => {
+  const t = s.t, R = VN.kitchen("FLOORFACE", { t, gap: { a: 1 } }), v = V.FLOORFACE, d = PP.floorDad({ ...at("FLOORFACE", "dadOut"), t, ...s.dadOut }), a = PP.floorAstrid({ ...at("FLOORFACE", "astrid"), t, ...s.astrid }), id = VD.uid("ff"), b = R.at.boots ?? v.boots;
+  const bt = [["L", -14], ["R", 14]].map(([side, yaw], i) => VR.boot({ x: b[i][0], y: b[i][1], k: v.bootK, yaw, side, look: 10, laces: "black", old: .2 }).svg).join("");
+  return pushed(s.push, [620, 1080], R.back + `<clipPath id="${id}"><rect x="-120" y="${v.gap[0]}" width="1320" height="${v.gap[1] - v.gap[0] + 20}"/></clipPath><g clip-path="url(#${id})">${d.svg}</g>` + (R.door ?? "") + bt + a.svg + R.table + R.things + R.front + R.light);
+};
+STATE[22] = (s, t, x) => {
+  const w = (n) => x.word("L17", n) - x.t0, you = w(7);
+  return { t, push: 1 + .06 * seg(s, .2, 2.9), dadOut: { talk: x.talk("L17", t), look: tk(s, [[.16, [.4, .0]], [.3, [-.7, .5]], [you - .05, [-.7, .45]], [you + .2, [-.1, -1]], [you + .6, [-.1, -1]]]), expr: ex(s, [[0, "frozen"], [.32, "relief"], [w(1), "frozen"], [you, "afraid"]], .22), roll: 3 * seg(s, .3, .7) + 1.5 * hz(s, 6) * .4, blink: hit(s, 1.05, .14) > .2 ? 1 : 0, pale: .45 }, astrid: { expr: ex(s, [[0, "stare"], [.42, "relief"], [you - .1, "stare"], [you + .3, "terror"]], .25), look: tk(s, [[.3, [.8, -.1]], [you + .25, [.8, -.2]], [you + .5, [.6, -1]]]), yaw: tk(s, [[0, 54], [.4, 64]]), pitch: tk(s, [[you + .25, 4], [you + .6, -6]]) } };
+};
+// ================================================================ 23 CUTOPEN: the same man twice
+FRAME.CUT = (s) => {
+  const t = s.t, C = VS.cutOpen({ t, skip: [{ x: 650, y: 810, rx: 95, ry: 130 }] }), k = 156, y = 1556 - 4.92 * k;
+  VD.mood("candle"); const a = P("dad", { x: 398 - s.press, y, k, t, yaw: -58, headYaw: -40, light: { from: [120, 1200], col: E.candlePool, a: .35 }, hands: { R: { at: [470, y + 1.9 * k], z: -.2, pose: "flat", palm: "away", aim: [.2, 1, 0], over: false } }, ...s.dad });
+  VD.mood("door"); const b = P("dad", { x: 672 + s.dx, y: y + s.dy, k, t, wear: "coat", yaw: -88, headYaw: -84, light: { from: [900, 700], col: E.candlePool, a: .7 }, ...s.dadOut });
+  return pushed(s.push, [540, 960], C.back + a.svg + b.svg + C.front + C.light);
+};
+STATE[23] = (s, t) => { const k = 156, y = 1556 - 4.92 * k, u = seg(s, .75, 1.2); return { t, push: 1.02 + .06 * (s / 2.2), press: -3 * hit(s, 1.2, .35), dx: 2.2 * hz(s, 7) * (1 - .6 * u) + 2 * hz(s, .5), dy: 3 * hz(s, .55), dad: { headYaw: -40 + 8 * seg(s, 1.3, 1.9), look: [lerp(-.3, .5, seg(s, 1.25, 1.5)), 0] }, dadOut: { expr: "plead", look: [-.6, .4], lean: -7, blink: s > .5 && s < .62 ? 1 : 0, hands: { L: { at: L_([640, y + 1.7 * k], [585, y + .9 * k], u), z: .3, pose: "flat", palm: [-1, 0, 0], aim: L_([-.3, .9, 0], [0, -1, 0], u) } } } }; };
+// ================================================================ 24 A CORNER: Mother with Nils; she nods
+FRAME.CORNER = (s) => {
+  const t = s.t, R = VN.kitchen("CORNER", { t }), c = PP.carryNils({ t, light: { from: [884, 1330], col: E.candlePool, a: .45 }, mother: s.mother, nils: s.nils });
+  return pushed(s.push, [560, 900], R.back + c.svg + R.table + R.things + R.front + R.light);
+};
+STATE["24A"] = (s, t, x) => { const n = x.word("L18", "comes.") - x.t0, nod = Math.sin(Math.PI * clamp((s - n) / .42)); return { t, push: 1.05 + .05 * (s / 2.2), mother: { headYaw: tk(s, [[.55, 38], [1.0, -20]]), look: tk(s, [[.45, [.8, 0]], [.75, [-.6, .3]], [2, [-.55, .4]]]), pitch: 15 * nod, blink: nod > .5 && nod < .8 && s < n + .2 ? 1 : 0, expr: ex(s, [[0, "stare"], [.85, "plead"], [n, "brave"]], .25) }, nils: { headYaw: tk(s, [[0, 24], [1.2, 24], [1.6, -20]]), look: [.6, 0], shake: .15, roll: -6 + 2 * hz(s, .4) } }; };
+// ================================================================ 25 he cannot speak
+FRAME.NEAR = (s) => {
+  const t = s.t, R = VN.kitchen("LISTEN", { t, key: "gone" }), d = P("dad", { ...at("DADSEAT", "dad"), t, legs: false, still: false, light: cold(540, 1900, .35), ...s.dad });
+  return pushed(s.push, [540, 800], `<g transform="${VP.push(1.75, [1130, 700])}">${R.back}</g>` + d.svg + R.light);
+};
+STATE[25] = (s, t, x) => {
+  const tl = x.talk("L19", t), a = x.word("L19", 0) - x.t0, b = x.word("L19", 1) - x.t0, mute = Math.max(Math.sin(Math.PI * clamp(s / .15)) * .7, .75 * Math.sin(Math.PI * clamp((s - a - .5) / .32)), .5 * Math.sin(Math.PI * clamp((s - 1.65) / .4))), r = seg(s, .75, 1.7), tr = 5 * hz(s, 6.3) * seg(s, 1.3, 1.7);
+  return { t, push: 1 + .05 * seg(s, 0, 2.2), dad: { y: 800 + 4 * hz(s, .5) + 14 * r, roll: -4 * r, headYaw: -10 * r, yaw: -14 * r, look: tk(s, [[.3, [-.1, .1]], [.9, [-.35, .5]], [1.7, [-.2, .25]]]), expr: ex(s, [[0, "cannotSpeak"], [1.0, { name: "cannotSpeak", kn: 1 }]]), talk: Math.max(tl, mute), blink: hit(s, .62, .14) > .2 ? 1 : 0, tear: .3 * seg(s, 1, 2),
+    hands: { L: { at: [lerp(200, 330, r) + tr, lerp(1900, 1470, r) + tr * .6], z: lerp(.6, 1.7, r), pose: "relax", palm: "down", aim: L_([.1, .9, .4], [-.1, .35, .9], r), pole: [-1, .6, .1] } } } };
+};
+// ================================================================ 26 A LOCK: her hand, the key; his shadow goes out
+FRAME.LOCK = (s) => {
+  const t = s.t, R = VN.kitchen("LOCK", { t, key: "gone", armShadow: s.arm }), [x, y] = R.at.lock ?? V.LOCK.lock, h = PP.keyHand({ x: x + s.dx, y, turn: s.turn, t });
+  return pushed(s.push, [540, 1000], R.back + R.table + R.things + h.svg + R.front + R.light);
+};
+STATE["26A"] = (s, t, x) => { const u = x.EV.unlock[0] - x.f0; return { t, push: 1 + .07 * seg(s, 0, 1.4), arm: 1 - seg(s, u, u + .25), dx: 2.6 * hz(s, 8) * (1 - seg(s, u - .3, u)), turn: tk(s, [[0, 0], [u - .42, .1], [u - .3, .1], [u, 1]]) }; };
+// ================================================================ 30, 32 WALL: in his arms, near
+FRAME.ARMS = (s) => {
+  const t = s.t, R = VN.kitchen("WALL", { t }), k = 400, light = { from: [160, 1500], col: E.candlePool, a: .4 }, as = { x: 456, y: 1010, k: 348 }, sl = s.slack;
+  const g = PP.hugAll({ t, x: 600, k, floor: 690 + 4.92 * k + s.dy, light, mother: false, nils: false, dad: { expr: "blank", blink: 0, ...(sl == null ? {} : { headArt: (a) => VT.slackDad({ ...a, u: sl }) }), ...s.dad }, astrid: { ...as, hands: armsNear(as), yaw: 150, ...s.astrid } });
+  return pushed(s.push, [580, 850], R.back + g.svg + R.table + R.things + R.front + R.light);
+};
+const armsNear = (q) => ({ L: { at: [q.x - .06 * q.k, q.y + 1.22 * q.k], z: -.6, pose: "chest", aim: [.2, -.9, -.2], pole: [-.15, 1, -.2] }, R: { at: [q.x + .06 * q.k, q.y + 1.22 * q.k], z: -.6, pose: "chest", aim: [-.2, -.9, -.2], pole: [.15, 1, -.2] } });
+STATE[30] = (s, t, x) => {
+  const c = x.EV.cough[2] - x.t0; return { t, push: 1 + .05 * seg(s, 0, 1.5), dy: 9 * VT.cough(clamp((s - c) / .5)).dy, dad: { headYaw: 4, look: [.2, 0] },
+    astrid: { headYaw: tk(s, [[c + .06, 46], [c + .2, 58], [c + .55, 58], [c + .8, 40]]), roll: 0, pitch: tk(s, [[c + .5, -2], [c + .85, -14]]), look: tk(s, [[c, [.1, .2]], [c + .12, [1, 0]], [c + .42, [1, 0]], [c + .6, [.25, -1]]]), blink: 0, expr: ex(s, [[0, "listen"], [c + .12, "stare"], [c + .75, "doubt"]], .18) } };
+};
+STATE[32] = (s, t, x) => {
+  const e = x.voEnd("L23") - x.t0; return { t, push: 1.05 + .06 * seg(s, .3, 2.8), dy: 0, slack: .75 * seg(s, e - .1, e + 1.0), dad: { headYaw: lerp(4, -14, seg(s, e - .3, e + .5)), pitch: lerp(0, 10, seg(s, e - .3, e + .5)), look: [lerp(.2, -.3, seg(s, e - .4, e)), lerp(0, .9, seg(s, e - .4, e))] },
+    astrid: { talk: x.talk("L23", t), headYaw: tk(s, [[.05, 40], [.35, -46], [e + .06, -46], [e + .75, 40]]), pitch: tk(s, [[e + .05, 0], [e + .8, -14]]), look: tk(s, [[0, [-.2, 0]], [.16, [-1, .2]], [e - .12, [-1, .2]], [e + .15, [.1, -.9]], [e + .5, [.2, -1]]]), blink: s > .75 && s < .87 ? 1 : 0, tear: .3 * seg(s, .4, 1.2), expr: ex(s, [[0, "doubt"], [.3, "understand"], [e + .45, "afraid"], [e + .9, "terror"]], .3) } };
+};
+// ================================================================ 31 GAP: the third sound, and nobody
+FRAME.GAP = gapFrame;
+STATE[31] = (s, t, x) => { const k = x.EV.key[2] - x.t0; return { t, push: 1 + .06 * seg(s, 0, x.d), a: 1, boots: 0, dust: 1, knock: Math.max(hit(s, k, .18), .6 * hit(s, k + .28, .16), .35 * hit(s, k + .52, .14)) }; };
+
+const VIEW = { 19: () => "LISTEN", 20: () => "ROOM", 21: () => "GUARD", 22: () => "FLOOR", 23: () => "CUT", 24: (x) => (x.fr ? "GUARD" : "CORNER"), 25: () => "NEAR", 26: (x) => (x.fr ? "GUARD" : "LOCK"), 27: (x) => (x.fr ? "HUGBACK" : "OPEN"), 28: () => "HUG", 29: () => "HUG", 30: () => "ARMS", 31: () => "GAP", 32: () => "ARMS", 33: () => "LEGS", 34: () => "REVEAL" }, TWO = [24, 26, 27];
 export const HAS = Object.keys(VIEW).map(Number);
-export const stateOf = (shot, t, x) => { const k = KEYOF[shot]; return STATE[k ? k(x) : shot](k ? x.f : x.s, t, x); };
+export const stateOf = (shot, t, x) => (TWO.includes(shot) ? STATE[shot + (x.fr ? "B" : "A")](x.f, t, x) : STATE[shot](x.s, t, x));
 export function draw(shot, t, x) { PP.resetIds(); if (shot === 34) VD.mood("black", "uneasy", .3); if (shot === 27 && !x.fr) VD.mood("door", "glad", .25 + .3 * seg(x.f, .2, 1)); return FRAME[VIEW[shot](x)](stateOf(shot, t, x)); }
-void [cold, al, at, stand];
