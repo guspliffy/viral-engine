@@ -282,7 +282,7 @@ const wrinkle = (F, L, w, op = 0.75) => multi(L.map((P) => sample(P, 3).map(F.Pf
 
 // snow like powder: small uneven flakes in clusters, no ink; L = [[x, y, r px, seed]] -> two paths (shade below, lit on top)
 export function powder(L, a = M.snowL, b = M.snow) {
-  let s1 = "", s2 = ""; for (const [x, y, r, sd] of L) { if (r < 0.7) continue; const n = r > 4 ? 8 : 5, P = (dx, dy, q) => path(Array.from({ length: n }, (_, j) => { const g = j / n * TAU, z = q * (1 + (hash(sd * 3.3 + j * 5.7) - 0.5) * 0.62); return [x + dx + Math.cos(g) * z * 1.25, y + dy + Math.sin(g) * z * 0.72]; })); s2 += P(0.1 * r, 0.32 * r, r); s1 += P(0, 0, r * 0.94); }
+  let s1 = "", s2 = ""; for (const [x, y, r, sd] of L) { if (r < 0.7) continue; const n = r > 7 ? 7 : 4, P = (dx, dy, q) => path(Array.from({ length: n }, (_, j) => { const g = j / n * TAU, z = q * (1 + (hash(sd * 3.3 + j * 5.7) - 0.5) * 0.62); return [x + dx + Math.cos(g) * z * 1.25, y + dy + Math.sin(g) * z * 0.72]; })); s2 += P(0.1 * r, 0.32 * r, r); s1 += P(0, 0, r * 0.94); }
   return s1 ? fillP(s2, b) + fillP(s1, a) : "";
 }
 // ---------- knitted caps: a real dome on the head with a ribbed brim; cables or fine ribs, all in a few paths
@@ -309,7 +309,7 @@ function capArt(F, o, g, c, kind) {
     pom = inkP(d, lw) + fillP(d, c.f) + clipped(d, fillP(path(blob(p[0] + 0.06 * k * lt, p[1] + 0.055 * k, r * 0.95, r * 0.75, 4, 0.12, 11)), c.d, 0.75) + (k > 60 ? multi(w.slice(0, 13), 0.012 * k, ink, 0.7) + multi(w.slice(13).map((q) => q.map(([x, y]) => [x - 0.03 * k * lt, y - 0.035 * k])), 0.014 * k, c.l, 0.9) : "")); }
   // its shadow on forehead and hair
   const shade = fillP(path([...lo.map(([x, y]) => [x, y + 0.055 * k]), ...lo.slice().reverse().map(([x, y]) => [x, y - 0.05 * k])]), M.skinS, 0.7);
-  const rim = rimOf(F, [...dH, ...lo], o.rim, 0.1, 1.2), snow = o.snow ? powder(Array.from({ length: 54 }, (_, i) => { const f = hash(i * 7.31 + 2) * 360 - 180, up = hash(i * 3.17 + 5), br = i % 6 === 5, v = 0.12 + 0.62 * up ** 0.8, q = br ? brim(f, 0.82 + 0.16 * up) : dome(f, v), e = clamp((q.d - 0.02) * 7) * sm(i / 54 * 0.8, i / 54 * 0.8 + 0.2, clamp(o.snow)), big = i % 6 === 0 ? 0.056 : i % 3 === 0 ? 0.027 : 0.012; return [q[0], q[1], big * (1.15 - 0.6 * v) * e * k, i]; })) : "";
+  const rim = rimOf(F, [...dH, ...lo], o.rim, 0.1, 1.2), snow = o.snow ? powder(Array.from({ length: 38 }, (_, i) => { const f = hash(i * 7.31 + 2) * 360 - 180, up = hash(i * 3.17 + 5), br = i % 6 === 5, v = 0.12 + 0.62 * up ** 0.8, q = br ? brim(f, 0.82 + 0.16 * up) : dome(f, v), e = clamp((q.d - 0.02) * 7) * sm(i / 38 * 0.8, i / 38 * 0.8 + 0.2, clamp(o.snow)), big = i % 6 === 0 ? 0.056 : i % 3 === 0 ? 0.027 : 0.012; return [q[0], q[1], big * (1.15 - 0.6 * v) * e * k, i]; })) : "";
   return { svg: pom + s + rim + snow, shade, top: [top[0], top[1]] };
 }
 
