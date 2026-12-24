@@ -26,7 +26,7 @@ export function leaf(p, c, q, w) { const [nx, ny] = perp(p, q), h = w; return `M
 export function wedge(p, c, q, w0) { const [nx, ny] = perp(p, c), h = w0 / 2, g = w0 * 0.36; return `M${r1(X(p) + nx * h)},${r1(Y(p) + ny * h)}Q${r1(X(c) + nx * g)},${r1(Y(c) + ny * g)} ${r1(X(q))},${r1(Y(q))}Q${r1(X(c) - nx * g)},${r1(Y(c) - ny * g)} ${r1(X(p) - nx * h)},${r1(Y(p) - ny * h)}Z`; }
 export function toneOf(pal = "wax", under = 0) {
   const T = pal === "wax" ? [M.waxLL, M.waxL, M.wax, M.waxD, M.waxDD] : pal === "skin" ? [mix(M.skinL, "#ffffff", 0.45), M.skinL, M.skin, M.skinS, mix(M.skinS, "#3a1c26", 0.5)] : pal === "oskin" ? [mix(M.oskinL, "#ffffff", 0.45), M.oskinL, M.oskin, M.oskinS, mix(M.oskinS, "#3a1c26", 0.5)] : [mix(M.wskinL, "#ffffff", 0.5), M.wskinL, M.wskin, M.wskinS, mix(M.wskinS, "#40202a", 0.5)];
-  return { LL: T[0], L: T[1], B: T[2], D: T[3], DD: T[4], line: mix(T[4], M.ink, 0.62), hot: pal === "wax" ? M.waxR : mix(M.lit, T[2], 0.35) };
+  return { LL: T[0], L: T[1], B: T[2], D: T[3], DD: T[4], line: mix(T[4], M.ink, 0.62), F: pal === "wax" ? M.waxM : mix(T[2], T[3], 0.8), HD: pal === "wax" ? M.waxMD : mix(T[3], T[4], 0.5), hot: pal === "wax" ? M.waxR : mix(M.lit, T[2], 0.35) };
 }
 export const frame = (o) => { const a = (o.ang ?? 0) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), k = o.k; return (u, v) => [o.x + (u * c - v * s) * k, o.y + (u * s + v * c) * k]; };
 // a mouth-shaped ring: flat-arched above, round below; half width w, up / down heights
@@ -45,43 +45,59 @@ export function fold(b, A, C, B, w, L, seed, fine = 1, hair = 1) {
   for (let j = 0; j < fine; j++) { const u0 = 0.06 + 0.16 * hash(seed + j * 3.3), u1 = u0 + 0.24 + 0.34 * hash(seed + j * 7.1), d = -w * (0.1 + 0.85 * (j + 0.3) / fine), m = at((u0 + u1) / 2, d * 1.25); b.th += leaf(at(u0, d * 0.7), m, at(u1, d * 0.8), hair * (0.8 + 0.6 * hash(seed + j))); }
 }
 
+// PLEATS: the skin as wet cloth. geo(q) -> [start, control, end] (screen px), q 0..1 across the bundle; every pleat = one soft valley, one pale ridge beside it, a dark core line where it is tightest. All shapes taper into the skin.
+export function pleats(b, geo, n, seed, hair = 1.4, o = {}) {
+  const bz = (q, u) => { const [S0, C0, E0] = geo(q), v = 1 - u; return [v * v * S0[0] + 2 * u * v * C0[0] + u * u * E0[0], v * v * S0[1] + 2 * u * v * C0[1] + u * u * E0[1]]; }, m = o.m ?? 5;
+  const band = (q, d, a, z) => { const l = [], r = []; for (let j = 0; j <= m; j++) { const x = j / m, u = lerp(a, z, x), e = d * Math.sin(Math.PI * Math.min(1, x ** 1.3 * 0.88 + 0.01)); l.push(bz(q - e * 0.4, u)); r.push(bz(q + e * 0.6, u)); } return smoothPath([...l, ...r.reverse()], true, 0.5); };
+  const line_ = (q, a, z, w) => { const A = bz(q, a), B = bz(q, z), Q = bz(q, (a + z) / 2); return leaf(A, [2 * Q[0] - (A[0] + B[0]) / 2, 2 * Q[1] - (A[1] + B[1]) / 2], B, w); };
+  for (let i = 0; i < n; i++) {
+    const h = (j) => hash(seed + i * 7.3 + j), q = (i + 0.2 + 0.4 * h(1)) / n, d = (0.34 + 0.36 * h(2)) / n, a = 0.42 * h(3) ** 1.4, z = 0.9 + 0.1 * h(4);
+    b.dk += band(q, d, a, z); b.lt += band(q + d * 0.95, d * 0.62, a + 0.08, z - 0.06);
+    b.th += line_(q + d * 0.1, Math.max(a, 0.3 + 0.25 * h(5)), z, hair * (1.6 + 1.6 * h(6)));
+    if (h(7) > 0.42) b.hi += line_(q + d * 1.0, a + 0.22, z - 0.12 * h(8) - 0.08, hair * (2.2 + 2.4 * h(9)));
+    if (o.fine && h(10) > 0.35) b.th += line_(q + d * 0.45, 0.45 + 0.2 * h(11), z - 0.02, hair) + line_(q - d * 0.3, 0.55 + 0.2 * h(12), z, hair);
+  }
+}
+
 export function press(o) {
   const T = toneOf(o.pal, o.under), k = o.k, seed = o.seed ?? 1, dep = clamp(o.depth ?? 1), t = o.t ?? 0, L = o.light ?? [-0.5, -0.85], un = o.under ?? 0;
   if (dep < 0.02) return "";
   let op = clamp(o.open ?? 0.6), wide = 1;
   if (o.talk !== undefined) { const q = clamp(o.talk); wide = q < 0.6 ? lerp(0.72, 1.12, ss(q / 0.6)) : lerp(1.12, 0.78, ss((q - 0.6) / 0.4)); op = op * (0.16 + 0.84 * Math.min(1, q * 1.15)); }
   op = clamp(op + 0.02 * Math.sin(t * 9 + seed)) * (0.35 + 0.65 * dep);
-  const rx = (o.rx ?? 0.15) * (0.75 + 0.25 * dep), ry = (o.ry ?? 0.2), fr0 = frame(o), sm = o.smile ?? 0, f = sm ? (u, v) => fr0(u, v - sm * rx * 0.55 * Math.min(2.2, (u / rx) ** 2)) : fr0, w = rx * wide * (1 - 0.2 * op), up = ry * op * 0.86 + 0.004, dn = ry * op * 1.1 + 0.005, tu = rx * lerp(0.34, 0.2, op), tl = rx * lerp(0.5, 0.34, op), px = rx * k;
-  const N = o.folds ?? Math.round(clamp(px / 6.5, 8, 19)), R = (o.reach ?? 1) * (0.5 + 0.5 * dep), big = px > 60, side = L[0] < 0 ? 1 : -1, hair = Math.max(0.9, px * 0.011), b = { dk: "", lt: "", hi: "", th: "" };
-  for (let i = 0; i < N; i++) {
-    const a = (i + 0.5 + J(seed + i * 2.7, 0.42)) / N * TAU, c = Math.cos(a), v = Math.sin(a), low = v > 0.6 ? 0.42 : 1, long = i % 3 === 0 ? 1.35 : 0.85, len = rx * R * long * (1.25 + 1.2 * hash(seed + i * 5.3)) * low * (0.62 + 0.38 * op + 0.25 * Math.abs(c)) * (1 + 0.05 * Math.sin(t * 6 + i * 2));
-    const sx = c * (w + (v > 0 ? tl : tu) * 0.55), sy = v < 0 ? v * (up + tu * 0.6) : v * (dn + tl * 0.7), ex = sx + (c * 1.15 + J(seed + i * 9.1, 0.18)) * len, ey = sy + (v * 0.95 - (v < 0.45 ? 0.3 : 0)) * len, bow = (v < 0.45 ? 0.2 : -0.08) * Math.abs(c) + J(seed + i * 1.3, 0.09);
-    fold(b, f(sx, sy), f(lerp(sx, ex, 0.42), lerp(sy, ey, 0.42) + bow * len), f(ex, ey), px * (0.14 + 0.2 * hash(seed + i * 4.1)) * (0.7 + 0.3 * op), L, seed + i * 11, big ? 4 : px > 28 ? 2 : 1, hair);
+  const rx = (o.rx ?? 0.15) * (0.75 + 0.25 * dep), ry = (o.ry ?? 0.2), fr0 = frame(o), sm = o.smile ?? 0, f = sm ? (u, v) => fr0(u, v - sm * rx * 0.55 * Math.min(2.2, (u / rx) ** 2)) : fr0, w = rx * wide * (1 - 0.2 * op), up = ry * op * 0.86 + 0.004, dn = ry * op * 1.1 + 0.005, tu = rx * lerp(0.36, 0.24, op), tl = rx * lerp(0.5, 0.4, op), px = rx * k;
+  const R = (o.reach ?? 1) * (0.5 + 0.5 * dep), big = px > 60, side = L[0] < 0 ? 1 : -1, hair = Math.max(0.9, px * 0.0085), N = o.folds ?? Math.round(clamp(px / 8, 6, 19)), n = Math.max(2, Math.round(N * 0.42)), D = Math.PI / 180, b = { dk: "", lt: "", hi: "", th: "" };
+  // the skin hangs over the mouth like wet cloth: it comes from the temples and the cheeks, sweeps in and runs down past both corners (never a star of rays)
+  const D1 = (v) => v * D;
+  for (const sd of [-1, 1]) {
+    const h0 = hash(seed + sd * 3), geo = (q) => { const a0 = D1(lerp(-58, 30, q)), a1 = D1(lerp(-56, 58, q)), l = rx * R * (1.9 + 1.1 * h0 + 0.7 * Math.sin(q * 7 + seed)) * (0.66 + 0.34 * op) * (1 + 0.03 * Math.sin(t * 6 + q * 9 + sd)), E0 = [sd * (w + tu * 0.45) * Math.cos(a1), Math.sin(a1) * (a1 < 0 ? up + tu * 0.4 : dn + tl * 0.5)], S0 = [E0[0] + sd * Math.cos(a0) * l, E0[1] + Math.sin(a0) * l * 1.1 - rx * 0.3]; return [f(...S0), f(lerp(S0[0], E0[0], 0.72), lerp(S0[1], E0[1], 0.4)), f(...E0)]; };
+    pleats(b, geo, n, seed + sd * 31, hair, { m: big ? 5 : 3, fine: big });
+    // under it the skin is dragged round the chin
+    if (px > 20) pleats(b, (q) => { const a = D1(lerp(26, 72, q)), S0 = [sd * (w + tl * 0.7) * Math.cos(a), Math.sin(a) * (dn + tl * 0.9)], l = rx * R * 0.9; return [f(S0[0] + sd * l * 0.42, S0[1] + l * (0.6 + 0.4 * q)), f(S0[0] + sd * l * 0.42, S0[1] + l * 0.25), f(...S0)]; }, big ? 3 : 2, seed + 70 + sd, hair, { m: 3 });
   }
-  const mv = (dn - up) / 2, hv = (up + dn) / 2, FR = rx * R * 3.1, stopsF = [[0, 1], [0.42, 0.95], [0.72, 0.5], [1, 0]], [gd, dd] = fade(o, f, 0, 0, w + FR, dn + FR * 0.95, T.D, stopsF), [gl, dl] = fade(o, f, 0, 0, w + FR, dn + FR * 0.95, T.LL, stopsF);
-  let s = dd + dl + softly(o, f, 0, mv - rx * 0.2, w + FR * 0.62, hv + FR * 0.6, T.L, 0.75) + softly(o, f, side * rx * 0.1, dn * 0.35 + rx * 0.2, w + rx * 1.25, (up + dn) / 2 + rx * 1.25, T.D, 0.55) + P(b.dk, `url(#${gd})`, 0.8) + P(b.lt, `url(#${gl})`, 0.55) + P(b.hi, `url(#${gl})`, 0.95);
-  // the lips' ridge: skin stretched thin and pale over it, melting into the face; below it a cut shadow
-  const [gr, dr] = fade(o, f, 0, mv, w + tl * 1.9, hv + tl * 1.75, mix(T.L, T.LL, 0.42), [[0, 1], [0.6, 1], [0.78, 0.7], [1, 0]]);
-  const inner = ringPts(f, w, up, dn, seed + 2), id = smoothPath(inner, true, 0.5), lipD = smoothPath(ringPts(f, w + tl * 2, up + tl * 2, dn + tl * 1.9, seed), true, 0.5);
-  s += dr + P(leaf(f(-w * 1.0, dn * 0.86 + tl * 0.5), f(side * w * 0.12, dn + tl * 3.1), f(w * 1.05, dn * 0.8 + tl * 0.4), tl * k * 0.95), T.D, 0.62) + P(lipD, `url(#${gr})`)
-    + P(leaf(f(side * w * 0.55, -up - tu * 0.55), f(side * (w + tu * 2.5), -up * 0.1), f(side * w * 0.72, dn + tl * 0.5), tu * k * 0.62) + leaf(f(-w * 0.7, dn + tl * 0.15), f(0, dn + tl * 0.72), f(w * 0.74, dn + tl * 0.1), tl * k * 0.26), T.D, 0.5) + (un ? P(leaf(f(-w * 1.0, dn * 0.7 + tl * 0.4), f(0, dn + tl * 1.9), f(w * 1.0, dn * 0.7 + tl * 0.4), tl * k * 0.7), T.hot, 0.55 * un) : "");
-  // the hollow behind the skin: dark above, paler below, the skin runs down over it and is wet
-  const hg = uid("g"), h0 = f(0, -up), h1 = f(0, dn), hue = [mix(T.DD, T.line, 0.15), mix(T.D, T.DD, 0.62), mix(T.B, T.D, 0.85), mix(mix(T.B, T.D, 0.35), T.hot, 0.4 * un)];
-  let across = "", web = "", wl = ""; const m = Math.round(clamp(px / 5, 5, 22));
-  if (op > 0.08) for (let i = 0; i < m; i++) {
-    const u = ((i + 0.5) / m * 2 - 1) * 0.95, ed = Math.sqrt(1 - u * u), top = -up * ed ** 0.7, bot = lerp(top, dn * ed, 0.38 + 0.5 * hash(seed + i * 6.7));
-    across += leaf(f(u * w, top), f(u * w * 0.9, (top + bot) / 2), f(u * w * 0.8, bot), hair * 1.1);
-    if (i % 4 === 1 && op > 0.34) web += leaf(f(u * w * 1.02, top - tu * 0.1), f(u * w * 0.78, 0), f(u * w * 0.96, dn * ed + tl * 0.1), px * (0.05 + 0.06 * hash(seed + i)));
-    if (i % 5 === 2 && op > 0.34) wl += leaf(f(u * w * 0.95, lerp(top, dn, 0.12)), f(u * w * 0.8, lerp(top, dn, 0.3)), f(u * w * 0.82, lerp(top, dn, 0.5)), px * 0.022);
-  }
-  const cave = (q, j) => smoothPath(ringPts((u, v) => f(u - side * w * 0.06 * j, v), w * q, up * (q + 0.06), dn * (q - 0.34), seed + 20 + j, 0.07), true, 0.5);
-  s += `<linearGradient id="${hg}" gradientUnits="userSpaceOnUse" x1="${r1(h0[0])}" y1="${r1(h0[1])}" x2="${r1(h1[0])}" y2="${r1(h1[1])}">${[0, 0.42, 0.8, 1].map((q, i) => `<stop offset="${q}" stop-color="${hue[i]}"/>`).join("")}</linearGradient>` + inside(id, P(id, `url(#${hg})`) + (big && op > 0.2 ? P(cave(0.93, 1), T.DD, 0.32) + P(cave(0.72, 2), T.line, 0.3) : "") + P(across, T.line, 0.6) + P(web, T.L, 0.3)
-    + P(leaf(f(side * w * 0.98, -up * 0.4), f(side * w * 0.7, dn * 0.4), f(side * w * 0.3, dn * 1.05), w * k * 0.3), T.L, 0.22) + P(wl + leaf(f(-w * 0.55, dn * 0.62), f(0, dn * 1.0), f(w * 0.5, dn * 0.6), px * 0.045), T.LL, 0.7));
-  // edges: a thin swelling line above, the double line under the lower lip, wet light
-  const iw = Math.max(1.1, px * 0.036);
-  s += P(leaf(f(-w * 1.0, -up * 0.1), f(-w * 0.62, -up * 1.62), f(w * 0.16, -up * 1.02), iw) + leaf(f(-w * 0.12, -up * 1.02), f(w * 0.76, -up * 1.5), f(w * 1.0, up * 0.2), iw * 0.85) + (op > 0.1 ? leaf(f(-w * 0.8, dn * 0.56), f(0, dn * 1.5), f(w * 0.82, dn * 0.52), iw * 0.55) : leaf(f(-w * 1.05, 0), f(0, rx * 0.06), f(w * 1.05, 0), iw * 1.4)), T.line, 0.86)
-    + P(leaf(f(-w * 0.62, dn + tl * 1.02), f(0.02 * rx, dn + tl * 1.6), f(w * 0.7, dn + tl * 0.94), iw * 0.7) + leaf(f(-w * 0.34, dn + tl * 1.5), f(0.01 * rx, dn + tl * 1.9), f(w * 0.36, dn + tl * 1.46), iw * 0.5) + b.th, T.line, 0.66)
-    + P(leaf(f(-w * 0.46, dn + tl * 0.46), f(-w * 0.05, dn + tl * 0.86), f(w * 0.36, dn + tl * 0.46), tl * k * 0.2) + leaf(f(-side * w * 1.05, -up * 0.5), f(-side * (w + tu * 0.7), 0), f(-side * w * 1.0, dn * 0.45), tu * k * 0.24) + leaf(f(-side * w * 0.72, -up * 0.9 - tu * 0.35), f(-side * w * 0.2, -up - tu * 0.8), f(side * w * 0.3, -up - tu * 0.4), tu * k * 0.2), E.white, 0.95);
+  const mv = (dn - up) / 2, hv = (up + dn) / 2, FR = rx * R * 3.0, stopsF = [[0, 1], [0.5, 0.95], [0.78, 0.5], [1, 0]], [gd, dd] = fade(o, f, 0, -rx * 0.4, w + FR, hv + FR * 1.05, mix(T.F, T.D, 0.35), stopsF), [gl, dl] = fade(o, f, 0, -rx * 0.4, w + FR, hv + FR * 1.05, T.LL, stopsF);
+  let s = dd + dl + softly(o, f, 0, mv - rx * 0.1, w + FR * 0.5, hv + FR * 0.45, T.F, 0.5) + softly(o, f, -side * rx * 0.5, -up - rx * 0.7, rx * 1.5, rx * 0.95, T.L, 0.65) + softly(o, f, side * rx * 0.3, dn + rx * 0.35, w + rx * 1.0, rx * 0.95, T.D, 0.5) + P(b.dk, `url(#${gd})`, 0.78) + P(b.lt, `url(#${gl})`, 0.42) + P(b.hi, `url(#${gl})`, 0.75) + P(b.th, T.line, 0.42);
+  // the lips: a thin tight upper one, two pale cords beside the mouth, one full wet lower lip with a cut shadow under it
+  const inner = ringPts(f, w, up, dn, seed + 2), id = smoothPath(inner, true, 0.5), cord = (sd, a) => leaf(f(sd * w * 0.62, -up - tu * 0.5), f(sd * (w * 1.32 + tu * 1.0), lerp(-up, dn, 0.36)), f(sd * w * 0.6, dn + tl * 0.42), tu * k * a), low = smoothPath([[-w * 0.98, dn * 0.5], [-w * 0.86, dn * 0.86 + tl * 0.5], [-w * 0.42, dn + tl * 0.98], [w * 0.05, dn + tl * 1.12], [w * 0.5, dn + tl * 0.94], [w * 0.9, dn * 0.84 + tl * 0.46], [w * 0.98, dn * 0.48], [w * 0.5, dn * 0.7], [0, dn * 0.8], [-w * 0.5, dn * 0.7]].map((q) => f(...q)), true, 0.5);
+  const [gr, dr] = fade(o, f, 0, mv, w + tu * 1.9, hv + tu * 2.1, mix(T.B, T.L, 0.6), [[0, 1], [0.66, 1], [0.84, 0.6], [1, 0]]);
+  s += dr + P(smoothPath(ringPts(f, w + tu * 1.9, up + tu * 1.7, dn + tl * 1.4, seed), true, 0.5), `url(#${gr})`) + P(cord(side, 0.95), mix(T.F, T.D, 0.5), 0.75) + P(cord(-side, 0.42), T.LL, 0.6) + P(leaf(f(-w * 1.0, dn * 0.86 + tl * 0.5), f(side * w * 0.12, dn + tl * 3.0), f(w * 1.05, dn * 0.8 + tl * 0.4), tl * k * 0.8), mix(T.F, T.D, 0.4), 0.8) + P(low, mix(T.L, T.LL, 0.3)) + P(leaf(f(-w * 0.8, dn * 0.8 + tl * 0.34), f(side * w * 0.2, dn + tl * 1.62), f(w * 0.92, dn * 0.76 + tl * 0.3), tl * k * 0.26), T.F, 0.7)
+    + (un ? P(leaf(f(-w * 0.9, dn * 0.8 + tl * 0.6), f(0, dn + tl * 2.0), f(w * 0.9, dn * 0.8 + tl * 0.6), tl * k * 0.36), T.hot, 0.5 * un) : "");
+  // behind the lips the SAME skin goes on: a dent, not a hole. Dark under the upper lip, paler and wet below; folds of the face run over the edge into it
+  const hg = uid("g"), h0 = f(0, -up), h1 = f(0, dn), wax = (o.pal ?? "wax") === "wax", pl = o.pale ?? 0, hue = (wax ? [mix(T.HD, T.line, 0.35), mix(T.HD, T.F, 0.2), mix(T.F, T.HD, 0.3), mix(mix(T.F, T.B, 0.55), T.hot, 0.25 * un)] : [mix(T.HD, T.D, 0.45), mix(T.D, T.HD, 0.25), mix(T.B, T.D, 0.72), mix(mix(T.B, T.D, 0.25), T.hot, 0.25 * un)]).map((c, i) => mix(c, mix(T.F, T.D, 0.5 - i * 0.16), pl));
+  let hat = "", hal = ""; const m = Math.round(clamp(px / 3.6, 6, 40));
+  if (op > 0.08) for (let i = 0; i < m; i++) { const h = hash(seed + i * 6.7), u = ((i + 0.5 + J(seed + i, 0.45)) / m * 2 - 1) * 0.97, ed = Math.sqrt(1 - u * u), top = -up * ed ** 0.7, l = hv * 2 * (0.12 + 0.22 * h + 0.26 * Math.abs(u) ** 2); hat += wedge(f(u * w * 1.02, top - tu * 0.1), f(u * w * 0.97, top + l * 0.5), f(u * w * 0.88, top + l), hair * (1.5 + 1.1 * h)); }
+  // the wet film over the dent hangs in shallow bows, side to side
+  if (op > 0.25) for (let i = 0; i < 4; i++) { const v = lerp(0.1, 0.78, i / 3), y = lerp(-up, dn, 0.42 + v * 0.5), e = Math.sqrt(Math.max(0, 1 - (y / (y < 0 ? up : dn)) ** 2)) * w * 0.94; hal += leaf(f(-e, y - rx * 0.05), f(J(seed + i, 0.2) * w, y + rx * (0.24 + 0.1 * i)), f(e * (0.5 + 0.4 * hash(seed + i)), y), hair * (1.6 + i * 0.5)); }
+  s += `<linearGradient id="${hg}" gradientUnits="userSpaceOnUse" x1="${r1(h0[0])}" y1="${r1(h0[1])}" x2="${r1(h1[0])}" y2="${r1(h1[1])}">${[0, 0.36, 0.74, 1].map((q, i) => `<stop offset="${q}" stop-color="${hue[i]}"/>`).join("")}</linearGradient>` + inside(id, P(id, `url(#${hg})`) + (big && op > 0.2 ? softly(o, f, side * w * 0.1, -up * 0.62, w * 0.9, hv * 0.72, wax ? mix(T.HD, T.line, 0.5) : T.HD, 0.55) : "") + P(hat, T.line, 0.42) + softly(o, f, -side * w * 0.1, dn * 0.56, w * 0.7, hv * 0.66, T.L, wax ? 0.32 : 0.42) + P(hal, mix(T.L, T.LL, 0.3), 0.34)
+    + P(leaf(f(side * w * 1.0, -up * 0.5), f(side * w * 0.78, dn * 0.3), f(side * w * 0.3, dn * 1.0), w * k * 0.2), T.L, 0.26));
+  // edges: broken, swelling lines (a line all round would make a hole of it), wet light on the lip and on the skin over the dent
+  const iw = Math.max(1.1, px * 0.032);
+  s += P(leaf(f(-w * 0.99, up * 0.1), f(-w * 0.72, -up * 1.62), f(w * 0.1, -up * 1.02), iw) + leaf(f(-w * 0.06, -up * 1.03), f(w * 0.74, -up * 1.52), f(w * 1.0, up * 0.05), iw * 0.8) + (op > 0.1 ? leaf(f(-w * 0.6, dn * 0.86), f(0, dn * 1.16), f(w * 0.6, dn * 0.84), iw * 0.5) + leaf(f(side * w * 1.02, 0), f(side * w * 1.0, dn * 0.6), f(side * w * 0.6, dn * 0.98), iw * 0.55) : leaf(f(-w * 1.05, 0), f(0, rx * 0.06), f(w * 1.05, 0), iw * 1.5)), T.line, 0.8)
+    + P(leaf(f(-w * 0.72, dn + tl * 0.96), f(0.02 * rx, dn + tl * 1.72), f(w * 0.8, dn + tl * 0.88), iw * 0.8) + leaf(f(-w * 0.36, dn + tl * 1.62), f(0.01 * rx, dn + tl * 2.0), f(w * 0.4, dn + tl * 1.56), iw * 0.5) + leaf(f(side * (w + tu * 1.0), -up * 0.6), f(side * (w + tu * 1.7), mv), f(side * (w + tu * 0.8), dn * 0.8), iw * 0.6), T.line, 0.68)
+    + P(leaf(f(-w * 0.5, dn + tl * 0.42), f(-w * 0.08, dn + tl * 0.78), f(w * 0.3, dn + tl * 0.44), tl * k * 0.15) + leaf(f(-side * w * 0.95, -up * 0.78 - tu * 0.2), f(-side * w * 0.3, -up - tu * 1.1), f(side * w * 0.24, -up - tu * 0.5), tu * k * 0.17) + (op > 0.2 ? leaf(f(-side * w * 0.36, dn * 0.7), f(-side * w * 0.16, dn * 0.84), f(side * w * 0.06, dn * 0.82), px * 0.03) : ""), E.white, 0.88)
+    + (op > 0.22 ? P(smoothPath([[0.98, -0.95, 1], [0.74, -0.5, 1], [0.62, 0.1], [0.66, 0.62], [0.62, 1.02], [0.44, 1.16], [0.4, 0.62], [0.3, 0.12], [0.44, -0.5, 1], [0.7, -1.02, 1]].map(([u, v, q]) => f(-side * w * u, v * (q ? up + tu * 0.5 : dn))), true, 0.5), T.LL, 0.3 * clamp((op - 0.22) * 3)) : "");
+  // a drop runs down over the dent: there is a surface
+  if (big && op > 0.35) { const p = (t * 0.32 + hash(seed)) % 1, y = lerp(-up * 0.5, dn * 0.9, p), q = f(side * w * (0.3 - 0.06 * p), y); s += `<g opacity="${r1(Math.sin(Math.PI * p) * 10) / 10}">${drop(q[0], q[1], px * 0.045, { pal: o.pal, trail: 6 })}</g>`; }
   return dep < 0.98 ? `<g opacity="${r1(Math.min(1, dep * 1.6) * 100) / 100}">${s}</g>` : s;
 }
 
@@ -91,8 +107,9 @@ export function pressFace(o) {
   if (dep < 0.02) return "";
   const q = { ...o, k: z }, f0 = frame(q), f = (u, v) => f0(u * sd, v), big = z > 200, lw = Math.max(1, z * 0.0115), sq = (a) => smoothPath(a.map(([u, v]) => f(u, v)), true, 0.55), lf = (a, b, c, w) => leaf(f(...a), f(...b), f(...c), w), so = (u, v, a, b, c, p) => softly(q, f0, u * sd, v, a, b, c, p);
   // folds first: the skin hangs from the ridge of brow, cheek and jaw
-  const b = { dk: "", lt: "", hi: "", th: "" }; for (let i = 0; i < 9; i++) { const g = -0.9 + i * 0.52 + J(seed + i, 0.12), c = Math.cos(g), v = Math.sin(g), l = 0.22 + 0.3 * hash(seed + i * 3.3); fold(b, f(c * 0.26, 0.08 + v * 0.34), f(c * (0.36 + l * 0.5), 0.12 + v * (0.42 + l * 0.4)), f(c * (0.34 + l) - 0.04, 0.16 + v * (0.4 + l * 0.7)), z * (0.035 + 0.03 * hash(seed + i * 2)), L, seed + i * 5, big ? 3 : 1, Math.max(0.8, lw * 0.45)); }
-  let s = P(b.dk, T.D, 0.3) + P(b.lt, T.LL, 0.3) + P(b.hi, T.LL, 0.55) + P(b.th, T.line, 0.32);
+  const b = { dk: "", lt: "", hi: "", th: "" };
+  pleats(b, (q) => [f(0.24 + 0.05 * q, 0.02 + 0.2 * q), f(0.34, 0.24 + 0.16 * q), f(0.5 + 0.12 * q - 0.2 * q * q, 0.58 - 0.02 * q)], big ? 4 : 3, seed, lw * 0.4, { m: 3 }); pleats(b, (q) => [f(-0.27 + 0.03 * q, 0.1 + 0.16 * q), f(-0.32 + 0.06 * q, 0.34 + 0.1 * q), f(-0.4 + 0.2 * q, 0.62 + 0.06 * q)], big ? 4 : 3, seed + 40, lw * 0.4, { m: 3 });
+  let s = so(0.0, 0.3, 0.4, 0.44, T.F, 0.42) + P(b.dk, mix(T.D, T.F, 0.6), 0.45) + P(b.lt, T.L, 0.5) + P(b.hi, T.LL, 0.5) + P(b.th, T.line, 0.36);
   s += so(0.02, 0.1, 0.42, 0.52, T.L, 0.75) + so(-0.2, 0.02, 0.17, 0.13, T.D, 0.8) + so(0.2, -0.02, 0.2, 0.12, T.D, 0.75) + so(0.3, 0.24, 0.13, 0.26, T.D, 0.6) + so(-0.24, 0.22, 0.1, 0.2, T.D, 0.6) + so(0.05, 0.02, 0.07, 0.2, T.D, 0.65);
   // hard cel shadows: under the brows, the side of the nose, under its tip, beside the mouth
   s += P(sq([[-0.27, -0.03], [-0.17, -0.085], [-0.07, -0.075], [-0.04, 0.0], [-0.1, -0.015], [-0.18, -0.02]]) + sq([[0.05, -0.07], [0.14, -0.1], [0.27, -0.08], [0.33, -0.02], [0.24, -0.045], [0.12, -0.035], [0.075, 0.03]]) + sq([[0.02, -0.06], [0.045, 0.03], [0.05, 0.12], [0.085, 0.17], [0.07, 0.215], [0.0, 0.225], [-0.07, 0.215], [-0.03, 0.195], [0.015, 0.18], [0.02, 0.1], [0.005, 0.0]]) + lf([0.11, 0.17], [0.2, 0.26], [0.17, 0.42], z * 0.04), T.D, 0.72);
@@ -101,11 +118,11 @@ export function pressFace(o) {
     + P(lf([-0.24, 0.0], [-0.15, -0.055], [-0.05, 0.0], lw * 0.7) + lf([0.09, -0.035], [0.18, -0.09], [0.27, -0.04], lw * 0.7), T.line, 0.4) + P(lf([-0.265, 0.052], [-0.16, 0.135 + sh], [-0.03, 0.05], lw * 2.4) + lf([0.07, 0.016], [0.18, 0.1 + sh], [0.3, -0.006], lw * 2.4) + lf([-0.2, 0.125], [-0.13, 0.15], [-0.06, 0.105], lw * 0.7) + lf([0.12, 0.09], [0.2, 0.11], [0.27, 0.065], lw * 0.7), T.line, 0.9)
     + P(lf([-0.2, 0.022], [-0.15, -0.008], [-0.1, 0.02], z * 0.018) + lf([0.14, -0.018], [0.19, -0.045], [0.235, -0.015], z * 0.02) + lf([-0.2, 0.112], [-0.14, 0.13], [-0.08, 0.1], z * 0.009) + lf([0.14, 0.074], [0.2, 0.09], [0.25, 0.058], z * 0.009), T.LL, 0.8);
   // brows: ridges under the skin, drawn up in the middle; two pain lines; nose; the line from nose to mouth
-  s += P(lf([-0.29, -0.05], [-0.18, -0.13], [-0.045, -0.13], z * 0.042) + lf([0.045, -0.14], [0.18, -0.16], [0.33, -0.07], z * 0.046) + lf([-0.012, -0.08], [-0.03, 0.06], [-0.045, 0.16], z * 0.036) + sq([[-0.075, 0.165], [-0.045, 0.135], [0.0, 0.15], [0.005, 0.185], [-0.03, 0.2], [-0.065, 0.195]]), T.LL, 0.95)
+  s += P(lf([-0.27, -0.07], [-0.17, -0.135], [-0.06, -0.145], z * 0.02) + lf([0.055, -0.155], [0.17, -0.17], [0.29, -0.1], z * 0.022) + lf([-0.012, -0.08], [-0.03, 0.06], [-0.045, 0.16], z * 0.032) + sq([[-0.075, 0.165], [-0.045, 0.135], [0.0, 0.15], [0.005, 0.185], [-0.03, 0.2], [-0.065, 0.195]]), T.LL, 0.95)
     + P(lf([-0.29, -0.035], [-0.17, -0.115], [-0.05, -0.1], lw * 1.9) + lf([0.05, -0.115], [0.18, -0.135], [0.34, -0.05], lw * 1.9) + lf([-0.035, -0.1], [-0.02, -0.15], [-0.035, -0.19], lw) + lf([0.02, -0.11], [0.035, -0.155], [0.025, -0.2], lw) + lf([-0.03, -0.06], [-0.05, 0.05], [-0.085, 0.155], lw) + lf([-0.09, 0.16], [-0.11, 0.2], [-0.07, 0.215], lw * 1.4) + lf([-0.06, 0.21], [-0.03, 0.232], [0.0, 0.212], lw * 2.1) + lf([0.03, 0.22], [0.07, 0.235], [0.088, 0.175], lw * 1.7) + lf([0.1, 0.18], [0.19, 0.24], [0.185, 0.38], lw * 1.2), T.line, 0.88)
     + P(lf([-0.058, 0.155], [-0.045, 0.145], [-0.025, 0.16], z * 0.02) + lf([0.12, -0.15], [0.19, -0.155], [0.26, -0.12], z * 0.012), E.white, 1);
   if (big) { let ha = ""; for (let i = 0; i < 9; i++) ha += lf([-0.3 + i * 0.012, 0.12 + i * 0.012], [-0.28 + i * 0.012, 0.16 + i * 0.012], [-0.25 + i * 0.012, 0.2 + i * 0.01], lw * 0.32) + lf([0.3 - i * 0.012, 0.1 + i * 0.016], [0.29 - i * 0.012, 0.14 + i * 0.016], [0.26 - i * 0.012, 0.18 + i * 0.016], lw * 0.32) + (i < 6 ? lf([0.055 + i * 0.008, 0.0 + i * 0.018], [0.07 + i * 0.008, 0.02 + i * 0.018], [0.095 + i * 0.006, 0.03 + i * 0.018], lw * 0.32) : ""); s += P(ha, T.line, 0.7); }
-  if ((o.mouth ?? 0) > 0.02) { const c = f(0.035, 0.36 + 0.06 * o.mouth); s += press({ ...o, x: c[0], y: c[1], ang: (o.ang ?? 0) + sd * 6, rx: h * 0.135, ry: h * 0.2, open: o.mouth, depth: 1, folds: 9, reach: 0.9, seed: seed + 7 }); }
+  if ((o.mouth ?? 0) > 0.02) { const c = f(0.035, 0.36 + 0.06 * o.mouth); s += press({ ...o, x: c[0], y: c[1], ang: (o.ang ?? 0) + sd * 6, rx: h * 0.15, ry: h * 0.2, open: o.mouth, depth: 1, folds: 7, reach: 0.7, pale: 0.72, seed: seed + 7 }); }
   else s += P(lf([-0.1, 0.33], [0.02, 0.355], [0.13, 0.32], lw * 1.5) + lf([-0.05, 0.4], [0.02, 0.425], [0.085, 0.395], lw), T.line, 0.7) + P(lf([-0.08, 0.298], [0.02, 0.3], [0.1, 0.292], z * 0.02) + lf([-0.06, 0.37], [0.02, 0.39], [0.08, 0.362], z * 0.026), T.LL, 0.9);
   return dep < 0.98 ? `<g opacity="${Math.round(dep * 100) / 100}">${s}</g>` : s;
 }
@@ -122,7 +139,7 @@ export function pressHand(o) {
     hi += leaf(f(a - ux * 0.2 - uy * 0.02, v - uy * 0.2 + ux * 0.02), f(a - uy * r * 0.35, v + ux * r * 0.35), f(a + ux * r * 0.6, v + uy * r * 0.6), z * 0.045); ln += leaf(qv[2], f(a - uy * r * 0.55 + ux * r * 1.5, v + ux * r * 0.55 + uy * r * 1.5), qv[4], lw * 0.9) + leaf(qv[5], f(lerp(c, a, 0.55) + uy * r * 1.05, lerp(d, v, 0.55) - ux * r * 1.05), qv[7], lw * 0.7);
     for (let j = -1; j < 2; j++) { const e = 0.3 + 0.42 * hash(seed + i * 5 + j), n = j * 0.62, ax = ux * Math.cos(n) - uy * Math.sin(n), ay = ux * Math.sin(n) + uy * Math.cos(n); fold(b, f(a + ax * r * 0.7, v + ay * r * 0.7), f(a + ax * (r + e * 0.45) + 0.03, v + ay * (r + e * 0.45)), f(a + ax * (r + e) + 0.05, v + ay * (r + e) + 0.05), z * 0.075, L, seed + i * 9 + j, z > 90 ? 2 : 1, lw * 0.35); }
   }
-  const s = softly(q0, f0, 0.04 * sd, 0, 0.75, 0.78, T.D, 0.6) + P(b.dk, T.D, 0.42) + P(b.lt, T.LL, 0.45) + P(b.hi, T.LL, 0.7) + P(b.th, T.line, 0.45) + P(sh, T.D, 0.55) + softly(q0, f0, 0, 0.12, 0.36, 0.4, T.L, 0.9) + P(fin, mix(T.B, T.L, 0.75)) + P(ln + leaf(f(0.3, 0.12), f(0.28, 0.34), f(0.08, 0.44), lw * 0.8), T.line, 0.72) + P(hi + leaf(f(-0.22, 0.05), f(-0.18, 0.2), f(-0.04, 0.3), z * 0.05), T.LL, 0.95);
+  const s = softly(q0, f0, 0.04 * sd, 0, 0.75, 0.78, T.D, 0.6) + P(b.dk, T.D, 0.42) + P(b.lt, T.LL, 0.45) + P(b.hi, T.LL, 0.7) + P(b.th, T.line, 0.45) + P(sh, T.D, 0.55) + softly(q0, f0, 0, 0.12, 0.42, 0.46, T.L, 0.95) + P(fin + smoothPath([[-0.3, -0.06], [-0.1, -0.12], [0.12, -0.12], [0.3, -0.04], [0.36, 0.2], [0.2, 0.42], [-0.02, 0.48], [-0.24, 0.38], [-0.34, 0.16]].map((p) => f(...p)), true, 0.5), mix(T.B, T.L, 0.75)) + P(ln + leaf(f(0.3, 0.12), f(0.28, 0.34), f(0.08, 0.44), lw * 0.8), T.line, 0.72) + P(hi + leaf(f(-0.22, 0.05), f(-0.18, 0.2), f(-0.04, 0.3), z * 0.05), T.LL, 0.95);
   return dep < 0.98 ? `<g opacity="${Math.round(dep * 100) / 100}">${s}</g>` : s;
 }
 
@@ -154,21 +171,18 @@ export function haruSkin(o) {
   const mp = [X(at.mouth), Y(at.mouth) - k * 0.03 * mo], talk = o.talk, eff = talk === undefined ? mo : mo * (0.35 + 0.65 * talk); let s = "";
   // light from below, then the wet plane of the forehead and the shadow side
   if (un) s += P(smoothPath([m(-0.32, 0.7), m(-0.14, 0.8), m(0.05, 0.755), m(0.2, 0.82), m(0.32, 0.7), m(0.3, 1.02), m(0, 1.06), m(-0.3, 1.02)]), T.hot, 0.34 * un) + P(smoothPath([m(-0.28, 0.86), m(0, 0.9), m(0.28, 0.85), m(0.2, 1.05), m(-0.2, 1.05)]), T.hot, 0.4 * un);
-  s += P(smoothPath([m(0.31, 0.2), m(0.2, 0.3), m(0.235, 0.5), m(0.2, 0.68), m(0.24, 0.86), m(0.34, 0.9)]), T.D, 0.24);
+  if (0) s += P(smoothPath([m(0.31, 0.2), m(0.2, 0.3), m(0.235, 0.5), m(0.2, 0.68), m(0.24, 0.86), m(0.34, 0.9)]), T.D, 0.24);
   // where eyes and a nose were: two faint hollows, one small shadow
   const hol = (p, sd) => { const x = X(p), y = Y(p) + k * 0.012, q = (u, v) => [x + u * k * sd, y + v * k]; let h = ""; const c = big ? 9 : 5; for (let i = 0; i < c; i++) h += leaf(q(-0.055 + i * 0.013, -0.022 + 0.004 * i), q(-0.044 + i * 0.013, 0.005), q(-0.05 + i * 0.013, 0.036 - i * 0.002), Math.max(0.8, k * 0.0022)); return softly({ k }, q, 0, 0, 0.12, 0.085, T.D, 0.75) + P(smoothPath([q(-0.09, 0), q(-0.05, -0.04), q(0.02, -0.045), q(0.075, -0.01), q(0.05, 0.035), q(-0.02, 0.05), q(-0.07, 0.035)]), T.D, 0.0) + P(smoothPath([q(-0.065, 0.002), q(-0.03, -0.028), q(0.025, -0.026), q(0.045, 0.004), q(0.0, 0.028), q(-0.045, 0.026)]), T.D, 0.3) + P(h, T.line, 0.36) + P(leaf(q(-0.075, 0.058), q(0, 0.09), q(0.07, 0.042), k * 0.008), T.LL, 0.8); };
   s += hol(at.eyeL, X(at.eyeL) < X(at.eyeR) ? 1 : -1) + hol(at.eyeR, X(at.eyeL) < X(at.eyeR) ? -1 : 1);
   const nx = m(0.02 + yaw * 0.0008, 0.655); s += P(smoothPath([[nx[0] - k * 0.03, nx[1] + k * 0.012], [nx[0] + k * 0.004, nx[1] - k * 0.018], [nx[0] + k * 0.034, nx[1] - k * 0.004], [nx[0] + k * 0.012, nx[1] + k * 0.02]]), T.D, 0.4) + P(leaf(m(0.0, 0.5), m(-0.012, 0.58), m(-0.006, 0.63), k * 0.01), T.LL, 0.85);
   // the whole skin pulled over the face like wet cloth: long folds from the rim of the face to the mouth
-  const b = { dk: "", lt: "", hi: "", th: "" }, c = big ? 7 : 5, L = o.light ?? [-0.4, -0.9];
-  for (const sd of [-1, 1]) for (let i = 0; i < c; i++) {
-    const v = 0.42 + 0.46 * (i + 0.7 * hash(seed + i + sd * 9)) / c, A = m(sd * (0.305 - 0.12 * clamp((v - 0.72) / 0.2)), v), q = (i + 0.5) / c - 0.45, w0 = k * (0.014 + 0.022 * hash(seed + i * 2.2 + sd)), pull = 0.62 + 0.24 * hash(seed + i * 7 + sd), wob = Math.sin(t * 5 + i + sd) * k * 0.002 * eff, B = [lerp(A[0], mp[0] + sd * k * 0.09, pull), lerp(A[1], mp[1] + q * k * 0.28, pull) + wob], C = [lerp(A[0], B[0], 0.5) - sd * k * 0.012, lerp(A[1], B[1], 0.5) + k * (0.03 - 0.02 * i / c)];
-    fold(b, A, [C[0], C[1] + k * 0.012], B, w0 * 2.3, L, seed + i * 7 + sd, big ? 5 : 2, Math.max(0.9, k * 0.0021));
-  }
+  const b = { dk: "", lt: "", hi: "", th: "" }, L = o.light ?? [-0.4, -0.9];
+  for (const sd of [-1, 1]) pleats(b, (q) => { const v = lerp(0.36, 0.84, q) + 0.015 * Math.sin(q * 11 + seed), A = m(sd * (0.3 - 0.13 * clamp((v - 0.72) / 0.2)), v), a = lerp(-62, 60, q) * Math.PI / 180, E0 = [mp[0] + sd * k * 0.118 * Math.cos(a), mp[1] + k * (0.13 + 0.03 * eff) * Math.sin(a) + Math.sin(t * 5 + q * 6 + sd) * k * 0.002 * eff]; return [A, [lerp(A[0], E0[0], 0.62), lerp(A[1], E0[1], 0.38)], E0]; }, big ? 9 : 6, seed + sd * 17, Math.max(0.9, k * 0.0017), { m: big ? 5 : 4, fine: big });
   const fa = 0.4 + 0.6 * clamp(eff * 1.3), fo = { k, ang: 0 }, ff = (u, v) => [mp[0] + u * k, mp[1] + v * k], [g1, d1] = fade(fo, ff, 0, 0, 0.42, 0.5, T.D, [[0, 1], [0.5, 1], [0.8, 0.55], [1, 0.15]]), [g2, d2] = fade(fo, ff, 0, 0, 0.42, 0.5, T.LL, [[0, 1], [0.5, 1], [0.8, 0.6], [1, 0.2]]);
   s += d1 + d2 + P(b.dk, `url(#${g1})`, 0.62 * fa) + P(b.lt, `url(#${g2})`, 0.6 * fa) + P(b.hi, `url(#${g2})`, 0.95 * fa) + P(b.th, T.line, 0.5 * fa);
   // her one own mouth. Even at rest it is there: two closed lips under the skin
-  s += press({ x: mp[0], y: mp[1] + k * 0.01 * eff, k, rx: 0.12, ry: 0.15, open: mo, talk, depth: 0.5 + 0.5 * clamp(mo * 1.6), pal, seed, t, under: un, folds: big ? 11 : 9, reach: 0.8, ang: yaw * 0.08 });
+  s += press({ x: mp[0], y: mp[1] + k * 0.01 * eff, k, rx: 0.12, ry: 0.15, open: mo, talk, depth: 0.5 + 0.5 * clamp(mo * 1.6), pal, seed, t, under: un, folds: 5, reach: 0.55, ang: yaw * 0.08 });
   for (const [i, p] of (o.search ?? []).entries()) s += dent(X(p), Y(p), k, { pal, to: mp, seed: seed + i * 11 });
   // wet: one hard light on the brow, small lights, drops, pores of light
   s += P(leaf(m(-0.17, 0.27), m(-0.13, 0.185), m(0.02, 0.185), k * 0.022) + leaf(m(0.06, 0.19), m(0.1, 0.2), m(0.135, 0.225), k * 0.012) + leaf(m(-0.235, 0.42), m(-0.25, 0.5), m(-0.235, 0.6), k * 0.009) + leaf(m(-0.05, 0.955), m(-0.01, 0.972), m(0.05, 0.955), k * 0.008), E.white, 0.9);

@@ -28,12 +28,19 @@ const pf = (u, v, q) => (m, c) => { const a = c.seen(u) * (q.depth ?? 1); if (a 
 const ph = (u, v, q) => (m, c) => { const a = c.seen(u) * (q.depth ?? 1); if (a < 0.05) return ""; const [x, y] = m(u, v); return pressHand({ x, y, k: c.k, ...q, depth: a }); };
 const wd = (t, seed, box, q = {}) => (m, c) => { const w = wander(t, seed, box); return pr(w.x, w.y, { rx: 0.055, ry: 0.06, folds: 8, seed, t, ...q, depth: w.depth * 0.9, open: w.open, ang: w.ang })(m, c); };
 // fingers of somebody who holds on from inside at the edge of the head: they push the outline out (drawn in the head's own clip + over its ink)
+const GRIP = [[[0.215, -0.022], [0.268, -0.04], [0.298, 0.022], 0.021], [[0.19, 0.056], [0.262, 0.052], [0.306, 0.1], 0.026], [[0.178, 0.15], [0.232, 0.142], [0.29, 0.176], 0.026], [[0.165, 0.248], [0.206, 0.232], [0.254, 0.244], 0.022]];
 function edgeFingers(f0, k, list, t) {
-  const T = SK.toneOf("wax"), lw = clamp(k * 0.0115, 4, 11); let o = "", fl = "", hi = "", sh = "", b = { dk: "", lt: "", hi: "", th: "" };
-  for (const [i, [u, v, a, l, r]] of list.entries()) { const w = 0.004 * Math.sin(t * 2.4 + i * 1.7), c = Math.cos(a), s = Math.sin(a), q = (x, y) => f0(u + w + c * x - s * y, v + s * x + c * y); const d = smoothPath([q(-l * 0.5, -r * 0.7), q(l * 0.2, -r * 1.02), q(l * 0.7, -r), q(l + r * 0.1, -r * 0.45), q(l + r * 0.1, r * 0.5), q(l * 0.7, r), q(l * 0.2, r * 1.0), q(-l * 0.5, r * 0.7)], true, 0.6);
-    o += d; fl += d; hi += leaf(q(l * 0.15, -r * 0.45), q(l * 0.6, -r * 0.72), q(l * 0.98, -r * 0.3), k * r * 0.4); sh += leaf(q(-l * 0.3, r * 0.75), q(l * 0.5, r * 1.15), q(l * 1.0, r * 0.55), k * r * 0.55);
-    for (let j = -1; j < 2; j++) SK.fold(b, q(-l * 0.1, j * r * 0.7), q(-l * 0.9, j * r * 1.6 + 0.012), q(-l * (1.7 + 0.8 * hash(i * 3 + j)), j * r * 2.6 + 0.03), k * 0.02, [-0.5, -0.85], i * 7 + j, 3, Math.max(1, k * 0.0018)); }
-  return { under: `<g transform="translate(-1 -2.5)">${S(o, E.rim, lw * 1.7 + 6)}</g>` + S(o, M.ink, lw * 1.7), over: P(b.dk, T.D, 0.6) + P(b.lt, T.LL, 0.45) + P(b.hi, T.LL, 0.85) + P(b.th, T.line, 0.55) + P(fl, mix(T.B, T.L, 0.5)) + P(sh, T.D, 0.8) + P(hi, "#ffffff", 0.9) };
+  const T = SK.toneOf("wax"), lw = clamp(k * 0.0115, 4, 11); let o = "", g = "";
+  for (const [i, [a, b, c, r]] of list.entries()) {
+    const w = 0.004 * Math.sin(t * 2.4 + i * 1.7), g3 = [a, b, [c[0] + w, c[1] + w]], dir = (p, q) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[0] - p[0]) / l, (q[1] - p[1]) / l]; }, d1 = dir(g3[0], g3[1]), d2 = dir(g3[1], g3[2]), q = (p, d, s, e) => f0(p[0] - d[1] * s + d[0] * e, p[1] + d[0] * s + d[1] * e), dm = dir([0, 0], [d1[0] + d2[0], d1[1] + d2[1]]);
+    const d = smoothPath([q(a, d1, 0, -r * 0.8), q(a, d1, -r * 0.62, 0), q(b, dm, -r * 1.12, 0), q(g3[2], d2, -r * 0.92, 0), q(g3[2], d2, -r * 0.5, r * 0.82), q(g3[2], d2, r * 0.45, r * 0.85), q(g3[2], d2, r * 0.92, 0), q(b, dm, r * 0.86, 0), q(a, d1, r * 0.62, 0)], true, 0.55);
+    // skin over it: flesh tone, pale back, deep under it, folds that start at its root
+    const pl = { dk: "", lt: "", hi: "", th: "" }; for (const s of [-1, 1]) SK.pleats(pl, (u) => [q(a, d1, s * r * (0.9 + 2.6 * u), -r * (2.8 - 1.2 * u)), q(a, d1, s * r * (0.7 + 1.1 * u), -r * 0.6), q(b, dm, s * r * (0.95 + 0.15 * u), -r * (0.2 + 0.6 * u))], 2, i * 9 + s, Math.max(1, k * 0.0014), { m: 3 });
+    const low = smoothPath([q(a, d1, r * 0.75, 0), q(b, dm, r * 0.15, 0), q(g3[2], d2, r * 0.1, 0), q(g3[2], d2, r * 0.1, r), q(g3[2], d2, r * 1.3, r * 0.6), q(b, dm, r * 1.4, 0), q(a, d1, r * 1.2, 0)], true, 0.5);
+    o += d; g += P(pl.dk, mix(T.F, T.D, 0.5), 0.6) + P(pl.th, T.line, 0.5) + P(leaf(q(a, d1, r * 1.0, 0), q(b, dm, r * 1.9, 0), q(g3[2], d2, r * 1.35, 0), k * r * 0.7), T.DD, 0.6) + P(d, mix(T.B, T.F, 0.35)) + SK.inside(d, P(low, mix(T.F, T.D, 0.6), 0.85)) + P(leaf(q(a, d1, -r * 0.3, 0), q(b, dm, -r * 0.95, 0), q(g3[2], d2, -r * 0.5, 0), k * r * 0.46), T.L, 0.9)
+      + P(leaf(q(a, d1, r * 0.66, 0), q(b, dm, r * 0.95, 0), q(g3[2], d2, r * 0.98, 0), lw * 0.55) + leaf(q(a, d1, -r * 0.1, r * 0.2), q(b, dm, -r * 1.35, -r * 0.4), q(b, dm, -r * 1.15, r * 0.5), lw * 0.35), T.line, 0.9) + P(leaf(q(b, dm, -r * 0.7, -r * 0.5), q(b, dm, -r * 0.85, 0), q(b, dm, -r * 0.6, r * 0.6), k * r * 0.16) + leaf(q(g3[2], d2, -r * 0.4, 0), q(g3[2], d2, -r * 0.45, r * 0.4), q(g3[2], d2, 0, r * 0.62), k * r * 0.12), "#ffffff", 0.9);
+  }
+  return { under: GB.rimOf(o, lw * 0.85) + S(o, M.ink, lw * 1.7), over: g };
 }
 const logH = (h, k, roll, neck, base, owner = "ghost", hidden = false) => logHead({ owner, head: h, rot: roll, headH: k, headW: k * 0.62, jaw: neck, neckTop: neck, neckBase: base, hidden });
 
@@ -49,6 +56,7 @@ export function bodyFront(o) {
     for (let i = 0; i < 6; i++) { const y = 232 + i * 27; for (const sd of [-1, 1]) { const x = 350; rb += leaf(R(x + sd * 8, y + 6), R(x + sd * 48, y - 12 + i * 2), R(x + sd * (88 - i * 9), y + 20), 9 * z); rl += leaf(R(x + sd * 10, y - 4), R(x + sd * 48, y - 23 + i * 2), R(x + sd * (84 - i * 9), y + 8), 5 * z); } }
     s += P(cd, C(T.B)) + SK.inside(cd, softly({ k: z }, (u, v) => R(u, v), 350, 330, 60, 160, C(T.DD), 0.6) + P(rb, C(T.DD), 0.72) + P(rl, C(T.LL), 0.6) + P(leaf(R(350, 215), R(343, 300), R(352, 420), 7 * z), C(T.DD), 0.8) + P(leaf(R(270, 212), R(310, 192), R(346, 214), 9 * z) + leaf(R(354, 214), R(392, 192), R(430, 212), 9 * z), C(T.LL), 0.8) + P(leaf(R(270, 222), R(312, 206), R(346, 226), 6 * z) + leaf(R(354, 226), R(392, 206), R(430, 222), 6 * z), C(T.line), 0.7));
   }
+  s += o.neck ?? "";   // the neck's root lies behind the collar
   // torso: two halves, crossed
   const hemB = ragged(R(350, bot), R(196, bot), 8, z * 12, 3), hemC = ragged(R(520, bot), R(330, bot), 10, z * 12, 7);
   s += cloth(q([[196, bot], [184, 560], [186, 420], [176, 270], [190, 170], [240, 118], [246, 200], [268, 280], [306, 360], [352, 428], [352, bot]]), hemB, { ...base, seed: 2, stripes: 9, gL: q([[176, 200], [184, 450], [196, bot]]), gR: q([[262, 160], [350, 440], [352, bot]]), folds: [[...q([[200, 300], [226, 430], [214, 560]]), 9 * z], [...q([[260, 330], [280, 440], [262, 600]]), 7 * z]], hatch: [[R(192, 200), R(200, 420), 9, 22 * z]], holes: [[...R(236, 470), 12 * z]] })
@@ -82,29 +90,30 @@ function reachPress(st, t) {
   ];
 }
 function headReach(x, y, k, st, t, more = {}) {
-  const roll = more.roll ?? 0, f0 = SK.frame({ x, y, k, ang: roll }), g = edgeFingers(f0, k, [[0.262, -0.085, -0.5, 0.052, 0.026], [0.25, 0.01, -0.12, 0.058, 0.029], [0.236, 0.092, 0.12, 0.066, 0.03], [0.222, 0.172, 0.3, 0.05, 0.026]], t);
-  const e = egg({ x, y, k, roll, yaw: more.yaw ?? 0, t, under: st.under ?? 1, run: st.run ?? 1, press: more.press ?? reachPress(st, t), bumps: [[-0.27, 0.2, 0.12, 0.022]] });
+  const roll = more.roll ?? 0, f0 = SK.frame({ x, y, k, ang: roll }), g = edgeFingers(f0, k, GRIP, t);
+  const e = egg({ x, y, k, roll, yaw: more.yaw ?? 0, t, under: st.under ?? 1, run: st.run ?? 1, press: more.press ?? reachPress(st, t) });
   return { ...e, svg: g.under + e.svg + g.over };
 }
+// the neck comes out from BEHIND the right collar band: once under the coat, once over it without its root
+function collared(neck, R) { const id = NB.uid("n"), c = NB.uid("c"), q = (a) => a.map(([x, y]) => R(x, y).map((v) => Math.round(v)).join(",")).join("L"); return [`<g id="${id}">${neck.svg}</g>`, `<clipPath id="${c}"><path clip-rule="evenodd" d="M-600,-900H1700V2600H-600Z M${q([[366, 122], [560, 122], [560, 330], [404, 330], [380, 262], [366, 215]])}Z"/></clipPath><g clip-path="url(#${c})"><use href="#${id}"/></g>`]; }
 function reach(st) {
   const t = st.t ?? 0, v = { ...hv("REACH", "ghost"), ...pick(st) }, z = v.k / 460, R = viewR(v.x + (st.dx ?? 0) + (350 - 321) * z, v.y + (st.dy ?? 0) - 400 * z, z), u = clamp(st.u ?? 1), e = u >= 1 ? 1 : 1 - (1 - u) ** 3 + 0.05 * Math.sin(Math.PI * clamp((u - 0.6) / 0.4)), swing = st.swing ?? 7 * Math.sin(t * 0.9), un = st.under ?? 1;
-  const b = bodyFront({ R, z, t, under: un, chest: true, bottom: 720 });
   const A = [[404, 235], [402, 150], [394, 60], [380, -30], [364, -120], [350, -200], [342, -270], [338, -330], [334, -380]], B = [[404, 235], [418, 150], [398, 92], [335, 72], [268, 104], [254, 176], [292, 250], [330, 318], [330, 404]];
   const pts = B.map((p, i) => { const q = mid(A[i], p, clamp(e, 0, 1.06)), lag = i / 8; return add(R(...q), [swing * z * lag ** 2 * 1.2, 0]); }), hp = add(pts[8], [(321 - 330) * z, (600 - 404) * z]), roll = swing * 0.22;
-  const neck = tube(pts, (q) => (45 + 20 * q ** 5 + 5 * Math.sin(q * 7)) * z, { bones: 11, boneSide: -1, tendons: 4, N: 34, seed: 5, warmAt: un ? [[0.98, 0.5 * un]] : null });
+  const neck = tube(pts, (q) => (45 + 20 * q ** 5 + 5 * Math.sin(q * 7)) * z, { bones: 13, boneSide: 1, tendons: 3, N: 34, seed: 5, night: 0.5, warmAt: un ? [[0.98, 0.3 * un]] : null }), [neckIn, neckOver] = collared(neck, R), b = bodyFront({ R, z, t, under: un, chest: true, bottom: 720, neck: neckIn });
   const h = headReach(hp[0], hp[1], v.k, st, t, { roll });
   const a = ss(st.arm ?? 1), pal = R(lerp(700, 512, a), lerp(770, 832, a)), hd = whiteHand({ x: pal[0], y: pal[1] + 3 * Math.sin(t * 1.9), size: 268 * z, ang: 176, side: -1, pose: "open", open: st.open ?? 1, ink: 1, under: 0.7 * un }), w = hd.wrist;
-  const arm = boneArm([R(590, 452), R(632, 530), R(632, 592), R(lerp(700, 582, a), lerp(630, 676, a)), w], 40 * z, hd.w * 0.46, { tendons: 5, elbow: 0.42, seed: 8, owner: "ghost.R", headH: v.k });
-  const armL = boneArm([R(116, 400), R(92, 470), R(66, 600)], 34 * z, 24 * z, { tendons: 3, seed: 3 });
+  const arm = boneArm([R(612, 440), R(628, 520), R(lerp(660, 604, a), 600), R(lerp(700, 556, a), lerp(640, 672, a)), w], 36 * z, hd.w * 0.42, { tendons: 3, elbow: 0.34, night: 0.12, pale: 1, seed: 8, owner: "ghost.R", headH: v.k });
+  const armL = boneArm([R(116, 400), R(84, 480), R(70, 610)], 27 * z, 20 * z, { tendons: 3, seed: 3 });
   logH(hp, v.k, roll, h.crown, pts[0]); logHand({ owner: "ghost.R", wrist: w, tip: hd.tip, grip: hd.grip, pose: "open", headH: v.k, big: true });
-  return { back: b.svg + armL.svg + b.cuffL() + b.slL(), front: arm.svg + b.cuffR() + b.slR() + neck.svg + h.svg, hand: hd.svg, at: { head: hp, crown: h.crown, chin: h.chin, mouth: h.m(0.01, 0.262), palm: hd.grip, wrist: w, tip: hd.tip } };
+  return { back: b.svg + armL.svg + b.cuffL() + b.slL(), front: arm.svg + b.cuffR() + b.slR() + neckOver + h.svg, hand: hd.svg, at: { head: hp, crown: h.crown, chin: h.chin, mouth: h.m(0.01, 0.262), palm: hd.grip, wrist: w, tip: hd.tip } };
 }
 const pick = (st) => Object.fromEntries(["x", "y", "k"].filter((q) => st[q] !== undefined).map((q) => [q, st[q]]));
 
 function speak(st) {
   const t = st.t ?? 0, v = { ...hv("SPEAK", "ghost"), ...pick(st) }, k = v.k, x = v.x + (st.dx ?? 0), y = v.y + (st.dy ?? 0) + 4 * Math.sin(t * 1.4), un = st.under ?? 1, tk = st.talk ?? 0;
-  const f0 = SK.frame({ x, y, k, ang: 0 }), g = edgeFingers(f0, k, [[0.262, -0.085, -0.5, 0.052, 0.026], [0.25, 0.01, -0.12, 0.058, 0.029], [0.236, 0.092, 0.12, 0.066, 0.03], [0.222, 0.172, 0.3, 0.05, 0.026]], t);
-  const e = egg({ x, y, k, t, under: un, run: 1, bumps: [[-0.27, 0.2, 0.12, 0.022]], press: [pf(-0.17, -0.235, { s: 0.42, side: -1, ang: -8, mouth: 0.3 + 0.2 * Math.sin(t * 1.3), eyes: 1, seed: 4, t }), wd(t, 7, [-0.02, -0.24, 0.18, -0.08]), ph(-0.17, 0.12, { s: 0.13, ang: 62, side: 1, depth: 0.75, seed: 6, t }), pr(0.01, 0.2, { rx: 0.15, ry: 0.15, open: 1, talk: 0.12 + 0.88 * tk, seed: 3, t, under: un, folds: 19, reach: 1.05 })] });
+  const f0 = SK.frame({ x, y, k, ang: 0 }), g = edgeFingers(f0, k, GRIP, t);
+  const e = egg({ x, y, k, t, under: un, run: 1, press: [pf(-0.17, -0.235, { s: 0.42, side: -1, ang: -8, mouth: 0.3 + 0.2 * Math.sin(t * 1.3), eyes: 1, seed: 4, t }), wd(t, 7, [-0.02, -0.24, 0.18, -0.08]), ph(-0.17, 0.12, { s: 0.13, ang: 62, side: 1, depth: 0.75, seed: 6, t }), pr(0.01, 0.2, { rx: 0.15, ry: 0.15, open: 1, talk: 0.12 + 0.88 * tk, seed: 3, t, under: un, folds: 19, reach: 1.05 })] });
   const neck = tube([[x + 0.12 * k, y - 0.95 * k], [x + 0.06 * k, y - 0.62 * k], [x + 0.02 * k, y - 0.36 * k]], () => 0.13 * k, { bones: 4, boneSide: -1, tendons: 5 });
   logH([x, y], k, 0, e.crown, [x + 0.1 * k, y - 0.9 * k]);
   return { back: neck.svg, front: g.under + e.svg + g.over, hand: "", at: { head: [x, y], crown: e.crown, chin: e.chin, mouth: e.m(0.01, 0.2) } };
@@ -143,13 +152,13 @@ function legs(st) {
 
 function chime(st) {
   const t = st.t ?? 0, u = clamp(st.u ?? 0), V = NP.VIEWS.CHIME, v = { ...hv("CHIME", "ghost"), ...pick(st) }, z = v.k / 460, turn = seg(u, 0.55, 0.78), yaw = st.yaw ?? lerp(v.yaw, v.toYaw, turn), sm = st.smile ?? seg(u, 0.78, 0.96), hx = v.x + (st.dx ?? 0) + 4 * Math.sin(t * 0.9), hy = v.y + (st.dy ?? 0) + 5 * Math.sin(t * 0.7);
-  const R = viewR(hx + 29 * z, hy - 400 * z, z), b = bodyFront({ R, z, t, dark: 0.25, under: 0.35 }), pts = [[404, 235], [418, 150], [398, 92], [335, 72], [268, 104], [254, 176], [292, 250], [328, 318], [334, 410]].map((p) => R(...p)), neck = tube(pts, (q) => (45 + 14 * q ** 5) * z, { bones: 11, boneSide: -1, tendons: 4, N: 34, seed: 5 });
+  const R = viewR(hx + 29 * z, hy - 400 * z, z), pts = [[404, 235], [418, 150], [398, 92], [335, 72], [268, 104], [254, 176], [292, 250], [328, 318], [334, 410]].map((p) => R(...p)), neck = tube(pts, (q) => (45 + 14 * q ** 5) * z, { bones: 13, boneSide: 1, tendons: 3, N: 34, seed: 5, night: 0.5 }), [neckIn, neckOver] = collared(neck, R), b = bodyFront({ R, z, t, dark: 0.25, under: 0.35, neck: neckIn });
   // the smile lies where the face will look: it turns with the head, so it is typed at the far left of the skin
   const h = egg({ x: hx, y: hy, k: v.k, yaw, t, under: 0.5, roll: -3 * turn, press: [wd(t, 5, [-0.16, -0.24, 0.12, -0.02], { depth: 1 }), pf(0.16, -0.18, { s: 0.36, side: 1, depth: 0.8 * (1 - turn), seed: 4, t }), pr(0.03, 0.18, { rx: 0.09, ry: 0.1, open: 0.5 * (1 - turn), depth: 1 - turn * 0.999, seed: 8, t, folds: 10 }), pr(0.17 * turn, 0.2, { rx: 0.15, ry: 0.05, open: 0.05, smile: 0.9 * sm, depth: Math.max(0.06, sm), seed: 3, t, folds: 13, under: 0.4 })] });
   const up = seg(u, 0.04, 0.32), go = seg(u, 0.42, 0.62), hook = st.grip ?? [V.chime.x, V.chime.y - 205], grip = [hook[0] - 26 * (1 - up) + 150 * go, hook[1] + 120 * (1 - up) - 90 * go], hd = whiteHand({ x: grip[0], y: grip[1], size: V.hand.w * 1.08, ang: 222 - 10 * up, side: -1, pose: go > 0.12 ? "open" : "hold", open: 0.3 + 0.6 * go, ink: go > 0.12 ? 1 : 0 });
   const arm = boneArm([[1170, 150], [1120, 330], mid([1120, 330], hd.wrist, 0.5), hd.wrist], 58, hd.w * 0.44, { owner: "ghost.R", headH: v.k, tendons: 5, elbow: 0.4 }); logHand({ owner: "ghost.R", wrist: hd.wrist, tip: hd.tip, grip: hd.grip, pose: "pinch", headH: v.k, big: true }); logH([hx, hy], v.k, -3 * turn, h.crown, pts[0]);
   const T0 = R(592, 465);
-  return { back: b.svg + b.cuffL() + b.slL() + b.slR() + neck.svg + h.svg, front: "", hand: arm.svg + hd.svg, at: { head: [hx, hy], crown: h.crown, chin: h.chin, grip, holds: go < 0.02, hook, wrist: hd.wrist, sleeve: T0 } };
+  return { back: b.svg + b.cuffL() + b.slL() + b.slR() + neckOver + h.svg, front: "", hand: arm.svg + hd.svg, at: { head: [hx, hy], crown: h.crown, chin: h.chin, grip, holds: go < 0.02, hook, wrist: hd.wrist, sleeve: T0 } };
 }
 
 // typed off key-i4-v2 (painting px, 667 wide): the tall back from behind, bent neck, egg in profile; everything nearly black, ice-blue on the night side, a warm edge from the paper
