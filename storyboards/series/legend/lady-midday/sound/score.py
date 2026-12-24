@@ -227,19 +227,19 @@ s.end()
 a, b = S(19), EV["snap19"] - .05; s = Seg("19 one bow", a, 0, -19, stop=b, damp=.1)
 s.note("vcs", "D2", a, b - a, g=.9, swell=(1.0, .04), att=.35, rel=.1, hum=False); s.note("vcs", "Eb2", a + .5, b - a - .5, g=.6, swell=(.9, .03), att=.5, rel=.1, hum=False); s.end()
 # 22: FULL ORCHESTRA, warm, the tune in brass and strings, bells; bars 5-8; cut dead at 23 .0
-t0 = S(22); stop = S(23); qa = .2; qs = [qa, qa, qa, (stop - t0 - 9 * qa) / 3]; s = Seg("22 FULL ORCHESTRA", t0, 0, -14.5, stop=stop, damp=.012); BT = bar_times(t0, qs)
+t0 = S(22); stop = S(23); qa = .2; qs = [0, 0, 0, 0, qa, qa, qa, (stop - t0 - 9 * qa) / 3]; s = Seg("22 FULL ORCHESTRA", t0, 0, -14.5, stop=stop, damp=.012); BT = bar_times(t0, qs)
 def play(m, t, d, b, k, ln):
     bb = b - 4 if b >= 4 else b
     s.note("vns", m, t, d + .1, g=.8, att=.02, rel=.08, loud=True, hum=False, swell=(.9, 1.1)); s.note("trp", m - 12, t, d, g=.55, att=.02, rel=.06, loud=True, hum=False); s.note("horn", m - 12, t, d + .1, g=.7, att=.03, rel=.08, loud=True, hum=False)
     s.note("tub", m + 12 if m < 84 else m, t, 1.4, g=.6, att=.002, rel=.5, hum=False)
 tune(play, t0, qs, bars=[4, 5, 6, 7])
 for k, b in enumerate([4, 5, 6, 7]):
-    ta, d = BT[k], 3 * qs[k]; d = d + (.2 if k == 3 else .05)
+    ta, d = BT[b], 3 * qs[b]; d = d + (.2 if k == 3 else .05)
     for n in CHORD[b]: s.note("horn" if midi(n) > 55 else "vcs", n, ta, d, g=.5, att=.03, rel=.08, loud=True, hum=False, swell=(.9, 1.05))
     s.note("tuba", up(ROOTS[b][0], 0), ta, d, g=.8, att=.02, rel=.08, loud=True, hum=False); s.note("cbs", up(ROOTS[b][0], -12), ta, d, g=.7, att=.02, rel=.08, hum=False); s.note("vcs", ROOTS[b][0], ta, d, g=.8, att=.02, rel=.08, loud=True, hum=False)
     s.drum(hc.TIMP % (2, "v4"), ta, .8, dur=1.0); s.drum(hc.BD % "ff_1", ta, .4, dur=.8)
     if k < 3:
-        for j in (1, 2): s.drum(hc.TIMP % (2, "v3"), ta + j * qs[k], .35, dur=.5)
+        for j in (1, 2): s.drum(hc.TIMP % (2, "v3"), ta + j * qs[b], .35, dur=.5)
 s.end()
 # 24: very low strings enter at "half past twelve" with one step down; stop at the cut
 a = W("L23", "half"); s = Seg("24 low strings, one step down", a, 0, -21, stop=S(25) - .1, damp=.35)
