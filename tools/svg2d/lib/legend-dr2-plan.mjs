@@ -32,7 +32,7 @@ export const CAM = {
   WALL:   { world: "yard", x: 0.85, z: 13.4, h: 1.3, head: 2, f: 1700, hy: 860, near: 4.6 },           // the wall across the whole picture, no cross in the way
   LONGROW:{ world: "yard", x: 1.6, z: -6, h: 4.2, head: -12, f: 2150, hy: 600 },          // all twelve crosses from the land end, church left, sea behind; the free place at (860, 950)
   CHURCH: { world: "yard", x: 6.2, z: 9.35, h: 1.3, head: -90, f: 2300, hy: 1180 },         // 2-3 crosses in front, the white board wall fills the picture (y 600-1440)
-  END:    { world: "yard", x: 4.2, z: 19.25, h: 1.5, head: -95, f: 1350, hy: 900 },         // the free place / the grave seen along its length, cross 12 and the tower left, wall and sea right
+  END:    { world: "yard", x: 4.2, z: 19.25, h: 1.5, head: -98, f: 1350, hy: 900 },         // the free place / the grave seen along its length, cross 12 and the tower left, wall and sea right
   PIT:    { world: "yard", x: 2.45, z: 18.9, h: 1.55, head: -84, f: 1300, hy: 430 },        // shot 31: down over Ola's shoulder onto the open grave
   GROUND: { world: "yard", x: 2.6, z: 13.0, h: 0.5, head: -92, f: 1300, hy: 860 },        // shot 3: low at the foot of grave 9, its cross and the church behind
   BACK:   { world: "boat", x: 0.45, z: 0.45, h: 1.0, head: -7, f: 1300, hy: 1000 },        // he covers the open sea doors, side door on the left
