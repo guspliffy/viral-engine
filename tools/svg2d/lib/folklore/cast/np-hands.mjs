@@ -1,8 +1,8 @@
-// Was it like this?: THE SIMPLE HANDS of the film (P): the base's hand poses with four short round fingers and a clear thumb, our line, a wet light on dyed hands. Used by noppera.mjs and nb-people-close.mjs.
+// Was it like this?: THE SIMPLE HANDS of the film (P): the base's hand poses with four short round fingers and a clear thumb, our line, a wet light on dyed hands. Used by noppera.mjs and np-people-close.mjs.
 //   simpleHands(fn): swaps the base's outlines while fn runs, puts them back.   handSvg({ pose, x, y (wrist px), ang (deg, where the fingers point), side (thumb: 1 = up when it points right, -1 = down), k, len = .55, skin { f, s, l, wet }, to, u (pose -> to), held (svg under the thumb), fdir (deg of the forearm), noStub }) -> { svg, T([u, v]) -> px, at }
-import * as NB from "../../legend-nb-look.mjs";
+import * as NB from "../../legend-np-look.mjs";
 import { HANDS, hand as drawHand } from "../base/limbs.mjs";
-import { stroke } from "./nb-heads-kit.mjs";
+import { stroke } from "./np-heads-kit.mjs";
 const { E, lerp } = NB, D2R = Math.PI / 180;
 const LOBES = { fist: 0.07, hold: 0.075, grip: 0.08, chin: 0.05, button: 0.05, pointUp: 0.03 }, OPEN = { palm: [23, 0.37, 7.2, 1], relax: [17.5, 0.47, 6.2, 0.97], rest: [17, 0.5, 6, 0.93], cover: [18.5, 0.45, 6.4, 0.99], chest: [21, 0.44, 6.6, 0.98] };
 // open hands: four short round fingers fan out from the middle of the palm; closed ones: four soft bumps. All have the same 20 points, so one pose melts into the next

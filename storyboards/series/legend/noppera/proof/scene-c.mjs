@@ -1,7 +1,7 @@
 // Proof board of part C: the film's own frames of 15-24, 26-28, 30b-32 one after the other (for limbgate, headcheck, film.mjs).
 //   node tools/svg2d/limbgate.mjs storyboards/series/legend/noppera/proof/scene-c.mjs      CLI: node .../scene-c.mjs kb = the biggest frame per shot
 import * as B from "../board.mjs";
-import { SHOTS } from "../../../../../tools/svg2d/lib/legend-nb-scene-c.mjs";
+import { SHOTS } from "../../../../../tools/svg2d/lib/legend-np-scene-c.mjs";
 export const W = B.W, H = B.H, FPS = B.FPS, HEAD = B.HEAD;
 const id = (s) => "S" + (/^\d\D|^\d$/.test(s) ? "0" : "") + s, F = Object.fromEntries(B.TIMELINE.map((s) => [s.id, s]));
 let T = 0; const MAP = SHOTS.map((s) => { const f = F[id(s)], d = Math.round((f.end - f.at) * 30) / 30, r = { id: id(s), at: T, t0: T, t1: T + d, end: T + d, src: f.at }; T += d; return r; });

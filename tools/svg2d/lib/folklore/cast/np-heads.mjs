@@ -1,6 +1,6 @@
 // Was it like this?: THE FIVE HEADS (P, 24 Dec 2026). Truth: key-i1-v2 (Shiro, Haru), key-i7-v1 (both without a face), DESIGN.md 2.
 // ============================== USAGE ==============================
-//   import { shiroHead, haruHead, wifeHead, oldHead, guardHead, HEADS, EXPR, blinkAt } from "./folklore/cast/nb-heads.mjs";      colours come from NB.M: call NB.mood() first
+//   import { shiroHead, haruHead, wifeHead, oldHead, guardHead, HEADS, EXPR, blinkAt } from "./folklore/cast/np-heads.mjs";      colours come from NB.M: call NB.mood() first
 //   head(o) -> { back, front, feat, at }      o = { x, y (HEAD CENTRE, px, without topknot), k (px crown to chin), yaw (+ faces screen right, 0 front, 180 from behind), pitch (+ down), roll (+ clockwise),
 //             expr: name | { name, ...own numbers } | { from, to, u } (from / to may be such objects), look: [lx, ly] -1..1 on the SCREEN (left out = the expression's own look), talk 0..1 (small, open, round mouth), blink 0..1 (blinkAt(t, seed)), t, seed,
 //             past: (t) => ({ x, y }) of this head (loose hair lags), wind -1..1, rim: { side: -1 | 1, col, a }, under 0..1 (lantern or coals from below), face: undefined | "none" (feat = "", smooth profile) | "noMouth" (brows, eyes, nose stay) }
@@ -13,9 +13,9 @@
 //   guardHead   k 100..440  exprs: friendly horror gasp breathIn run
 //   Expression numbers (all heads): bi bo = inner / outer brow up, bf = brows together, by = both up, lid 0 open .. 1 shut, lo = lower lid up, er = eye size, pu = iris, lx ly = look, mo = mouth open, rd = round, mw = width, mc = corners up (- down), press, tremble, crook, fold = cheek line, wr = forehead lines, bag, wet, tear, sweat
 // ===================================================================
-import { makeHead, capShape, strand, blinkAt, sm, LW, fillP, lineP, inkP, shapeP, brush, stroke, taper, clipped, curve, blob, M, E, lerp, clamp, hash, mix, uid, path, D } from "./nb-heads-kit.mjs";
-import { hairLong } from "./nb-heads-hair.mjs";
-import { oldFace, oldCap, OLD_WARP } from "./nb-heads-old.mjs";
+import { makeHead, capShape, strand, blinkAt, sm, LW, fillP, lineP, inkP, shapeP, brush, stroke, taper, clipped, curve, blob, M, E, lerp, clamp, hash, mix, uid, path, D } from "./np-heads-kit.mjs";
+import { hairLong } from "./np-heads-hair.mjs";
+import { oldFace, oldCap, OLD_WARP } from "./np-heads-old.mjs";
 export { blinkAt, sm };
 const ss = (P) => (a) => { let i = 0; while (i < P.length - 2 && a > P[i + 1][0]) i++; const u = clamp((a - P[i][0]) / (P[i + 1][0] - P[i][0])), v = u * u * (3 - 2 * u); return lerp(P[i][1], P[i + 1][1], v); };
 const pt3 = (c, x, v, z) => c.T(x * c.cy + z * c.sy, v, z * c.cy - x * c.sy);

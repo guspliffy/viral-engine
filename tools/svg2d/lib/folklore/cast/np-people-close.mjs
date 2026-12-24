@@ -1,6 +1,6 @@
 // Was it like this?: CLOSE-UPS of sleeve and hands (P, 24 Dec 2026). Truth: key-i7-v1 (print on the sleeve), DESIGN.md 2.
 // ============================== USAGE ==============================
-//   import { sleeveMarks, grabHand, fistStrip, handFind, handPrint, stripOf } from "./folklore/cast/nb-people-close.mjs";      NB.mood() first. Every number may be left out: the default is NP.VIEWS[...]. t = seconds of the shot.
+//   import { sleeveMarks, grabHand, fistStrip, handFind, handPrint, stripOf } from "./folklore/cast/np-people-close.mjs";      NB.mood() first. Every number may be left out: the default is NP.VIEWS[...]. t = seconds of the shot.
 //   sleeveMarks({ x, y, w, tearY, t, wet 0..1 (6b 1, 20b 0.15, 24a 0), lit 0..1 (how far the lamp's light has travelled over the cloth, from the right; 1 = all lit, default), rub: seconds since his hand began to rub, may be negative: it comes in from -.17, five strokes, comes away at 1.01 (undefined = no hand) })
 //        -> { svg, at: { marks, tear, thumb } }      MARKS 6b 20b 24a: the sleeve fills the picture, torn edge with threads, bare arm below
 //   grabHand({ x, y (the grip), k (px per hh, 440), ang (where the fingers point, 6), from: [x, y], u 0..1 (0 out of the picture, .75 there, 1 closed), pull 0..1, t, lamp: true = blue }) -> { back, front, at: { grip } }      only when act("haru", "SLEEVE") is not enough: back = folds of his cloth that run to the fist, front = arm + hand
@@ -8,11 +8,11 @@
 //   handFind({ t, T: { come .1, there .8, slide 1.5, held 2.0 } }) -> { svg, at: { hand, strip } }      HANDFIND 29a: blue hand, strip against the tear, then down his arm into his hand
 //   handPrint({ x, y, k (length of the print), ang (0 = fingers up), side, a 0..1, col, wet 0..1, t }) -> svg: a hand printed on cloth      stripOf(P (its middle line, px), w, o { t, lw }) -> svg: a torn strip of his sleeve
 // ===================================================================
-import { dyedArm } from "./nb-people-arm.mjs";
-import * as NB from "../../legend-nb-look.mjs";
-import { path, fillP, lineP, shapeP, stroke, taper, clipped, sm } from "./nb-heads-kit.mjs";
-import { simpleHands, handSvg } from "./nb-hands.mjs";
-import { whiteHand } from "./nb-ghost-hands.mjs";
+import { dyedArm } from "./np-people-arm.mjs";
+import * as NB from "../../legend-np-look.mjs";
+import { path, fillP, lineP, shapeP, stroke, taper, clipped, sm } from "./np-heads-kit.mjs";
+import { simpleHands, handSvg } from "./np-hands.mjs";
+import { whiteHand } from "./np-ghost-hands.mjs";
 const { M, E, hash, mix, clamp, lerp, uid } = NB, INK = E.ink, D = Math.PI / 180, r1 = (v) => Math.round(v * 10) / 10;
 function withM(c, f) { const old = {}; for (const k in c) { old[k] = M[k]; M[k] = c[k]; } try { return f(); } finally { Object.assign(M, old); } }   // a few colours swapped while f draws
 const frame = (x, y, k, ang = 0, sx = 1) => { const c = Math.cos(ang * D), s = Math.sin(ang * D); return ([a, b, q]) => { const X = a * sx * k, Y = b * k, p = [x + X * c - Y * s, y + X * s + Y * c]; if (q) p.push(1); return p; }; };

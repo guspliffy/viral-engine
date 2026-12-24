@@ -1,5 +1,5 @@
 # Was it like this?: the shot spec (director, 24 Dec 2026). Times come from timing.json (x.t0, x.t1, x.cues, x.word(id, n), LINE voEnd): write moves relative to THEM, never as bare film times. Lengths in ( ) = plan.
-Story and lines: STORY.md (LOCKED v3). Views and head numbers: LIB/legend-nb-plan.mjs (NP). "MUST" = what the shot is for: the clearest thing in the picture.
+Story and lines: STORY.md (LOCKED v3). Views and head numbers: LIB/legend-np-plan.mjs (NP). "MUST" = what the shot is for: the clearest thing in the picture.
 **Rules for every shot:** one slow camera move (push or drift 3-6 %, NP.cam round set + people together) unless HOLD. Eyes lead, head 3-4 f later, shoulders, arm, hand; one small overshoot. Nobody is ever still: breath, blinks, hair, cloth; a listener reacts within 6 f. Water, fog, willow twigs, steam, cloths always move a little.
 **THE CREATURE: slow, polite, never a run, never a jump.** The skin NEVER opens: no hole, no teeth, no tongue. Something always moves under the skin. It wipes always the same way: forehead to chin, 1.1 s. A borrowed face: flat, blinks too rarely, smile one beat late.
 **HARU BY THE WATER is not a monster:** she FEELS for her mouth (fingertips search, stop, press), she never wipes. **Sleeve and hands: the state table NP.STATE wins.**

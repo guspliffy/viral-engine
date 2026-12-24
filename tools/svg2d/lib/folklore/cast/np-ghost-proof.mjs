@@ -1,12 +1,12 @@
-// Was it like this?: PROOF of nb-skin, nb-ghost, nb-ghost-hands (G).   node tools/svg2d/lib/folklore/cast/nb-ghost-proof.mjs [reach | skin | poses | motion | speak | haru | wipe | one:<name>] [--out dir] [--w px]
-// Also a board for the gates (draw(t), TIMELINE):   node tools/svg2d/limbgate.mjs tools/svg2d/lib/folklore/cast/nb-ghost-proof.mjs      node tools/svg2d/headcheck.mjs <same>
+// Was it like this?: PROOF of np-skin, np-ghost, np-ghost-hands (G).   node tools/svg2d/lib/folklore/cast/np-ghost-proof.mjs [reach | skin | poses | motion | speak | haru | wipe | one:<name>] [--out dir] [--w px]
+// Also a board for the gates (draw(t), TIMELINE):   node tools/svg2d/limbgate.mjs tools/svg2d/lib/folklore/cast/np-ghost-proof.mjs      node tools/svg2d/headcheck.mjs <same>
 import { readFileSync } from "node:fs";
-import * as NB from "../../legend-nb-look.mjs";
-import * as NP from "../../legend-nb-plan.mjs";
-import * as ST from "../../legend-nb-stall.mjs";
-import * as SK from "./nb-skin.mjs";
-import * as NG from "./nb-ghost.mjs";
-import { shiroHead, haruHead, oldHead } from "./nb-heads.mjs";
+import * as NB from "../../legend-np-look.mjs";
+import * as NP from "../../legend-np-plan.mjs";
+import * as ST from "../../legend-np-stall.mjs";
+import * as SK from "./np-skin.mjs";
+import * as NG from "./np-ghost.mjs";
+import { shiroHead, haruHead, oldHead } from "./np-heads.mjs";
 import { act } from "../base/people/noppera.mjs";
 import { snap } from "../../../../../storyboards/series/legend/noppera/tools/snap.mjs";
 const { clamp, lerp } = NB, REF = "storyboards/series/legend/noppera/design/ref/", ss = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
@@ -48,4 +48,4 @@ let at_ = 0; export const TIMELINE = SH.map(([id, d]) => ({ id, at: at_, end: (a
 export const draw = (time) => { const i = Math.max(0, TIMELINE.findIndex((s) => time < s.end)), s = TIMELINE[i], t = time - s.at; return SH[i][2](clamp(t / (s.end - s.at)), t); };
 export const DUR = at_;
 const args = process.argv.slice(2), opt = (k, d) => { const i = args.indexOf(k); return i >= 0 ? args.splice(i, 2)[1] : d; };
-if (process.argv[1]?.endsWith("nb-ghost-proof.mjs")) { const OUT = opt("--out", "out/nb-ghost"), W = opt("--w"); for (const n of args) { const [o, f] = SHEETS[n]; const l = f(); await snap(l, `${OUT}/${n}.jpg`, { ...o, ...(W ? { w: +W } : {}) }); console.log(n, l.map((q) => `${q.label} ${Math.round(q.svg.length / 1024)}KB`).join(" | ")); } }
+if (process.argv[1]?.endsWith("np-ghost-proof.mjs")) { const OUT = opt("--out", "out/np-ghost"), W = opt("--w"); for (const n of args) { const [o, f] = SHEETS[n]; const l = f(); await snap(l, `${OUT}/${n}.jpg`, { ...o, ...(W ? { w: +W } : {}) }); console.log(n, l.map((q) => `${q.label} ${Math.round(q.svg.length / 1024)}KB`).join(" | ")); } }

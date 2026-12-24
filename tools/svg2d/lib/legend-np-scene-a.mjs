@@ -1,17 +1,17 @@
 // Was it like this? (Noppera-bo): SCENES, part A (composer SA): the water and the lane: 1-5, 25, 29, 30a. 24 Dec 2026.
 // ============================== USAGE ==============================
-//   import * as A from "./legend-nb-scene-a.mjs";      A.draw(shot, t, x) -> svg of the whole picture (t = BOARD seconds, x = the kit of CLIP/board.mjs)
+//   import * as A from "./legend-np-scene-a.mjs";      A.draw(shot, t, x) -> svg of the whole picture (t = BOARD seconds, x = the kit of CLIP/board.mjs)
 //   One function per framing takes a plain STATE and returns the layers in order: water1(s), sleeve(s), mouth(s), fist(s), laneBack(s), laneFwd(s), handFind(s), bench(s), clappers(s). All numbers in s are seconds since the shot began or 0..1.
 //   lit(svg, marks) = light and shadow ON a finished figure only: marks are drawn through the figure's own shape (alpha mask, no blur).
 //   Shot 25 = shot 1: water1() with the same camera; frame 0 of both has the same numbers.
 // ===================================================================
-import * as NB from "./legend-nb-look.mjs";
-import * as NP from "./legend-nb-plan.mjs";
-import * as WA from "./legend-nb-water.mjs";
-import * as ST from "./legend-nb-stall.mjs";
-import * as TH from "./legend-nb-things.mjs";
-import * as SK from "./folklore/cast/nb-skin.mjs";
-import { haruHead } from "./folklore/cast/nb-heads.mjs";
+import * as NB from "./legend-np-look.mjs";
+import * as NP from "./legend-np-plan.mjs";
+import * as WA from "./legend-np-water.mjs";
+import * as ST from "./legend-np-stall.mjs";
+import * as TH from "./legend-np-things.mjs";
+import * as SK from "./folklore/cast/np-skin.mjs";
+import { haruHead } from "./folklore/cast/np-heads.mjs";
 import { act, fistStrip, handFind } from "./folklore/base/people/noppera.mjs";
 const { M, E, clamp, lerp, mix, uid } = NB, V = NP.VIEWS, r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100;
 const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, seg = (a, b, t) => ease((t - a) / (b - a)), hump = (a, b, t) => Math.sin(Math.PI * clamp((t - a) / (b - a)));

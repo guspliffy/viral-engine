@@ -1,4 +1,4 @@
-# proof board of G (nb-ghost); looked at in poses.jpg + motion.jpg
+# proof board of G (np-ghost); looked at in poses.jpg + motion.jpg
 intended rise WRIST_BEND ghost.*  both hands hang over the front edge of the counter, the arms come up from behind it
 intended rise HAND_EDGE ghost.R#0  the arm goes down behind the counter, the hand holds its edge
 intended neck ARM_RATIO old.*  P's figure, only a stand-in behind the neck in this proof

@@ -21,8 +21,8 @@ Frame check 0 FAIL, 0 WARN. 61 arm, hand and foot findings, looked at enlarged, 
 
 ## Stock
 - Used: movement base bodies for Shiro, Haru and the watchman, horror sound shelf, natural voices, VSCO 2 orchestra.
-- Added: people/noppera.mjs + cast/nb-heads*, nb-hands, nb-people-*; willow bank, lane and noodle stall (legend-nb-water, -stall), the dyer's house outside and inside (legend-nb-house, -room), wet cloth, tea, dyed cloths (legend-nb-cloth), glass wind chime and lanterns (legend-nb-things), 50 cut recordings, all CC0.
-- Video-only: the faceless creature and its skin (nb-ghost*, nb-skin), scenes, board, score, mix.
+- Added: people/noppera.mjs + cast/np-heads*, np-hands, np-people-*; willow bank, lane and noodle stall (legend-np-water, -stall), the dyer's house outside and inside (legend-np-house, -room), wet cloth, tea, dyed cloths (legend-np-cloth), glass wind chime and lanterns (legend-np-things), 50 cut recordings, all CC0.
+- Video-only: the faceless creature and its skin (np-ghost*, np-skin), scenes, board, score, mix.
 
 ## Improvement loop
 - Fix on test (the farm stops on a long picture in the first 10 s; every finished picture compared with the drawing): both worked, no picture over 2.5 s, 0 broken pictures. The opening check still found two shots that look alike only after the render.

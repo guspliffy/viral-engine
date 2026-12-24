@@ -1,17 +1,17 @@
 // Was it like this? (Noppera-bo): SCENE B, the stall: 6a 6b 7 8a 8b 9 10 11 12a 12b 13 14. Composer SB, 24 Dec 2026.
 // ============================== USAGE ==============================
-//   import * as B from "./legend-nb-scene-b.mjs";      B.draw(shot, t, x) -> the frame body (t = BOARD seconds, x = the board's kit)
+//   import * as B from "./legend-np-scene-b.mjs";      B.draw(shot, t, x) -> the frame body (t = BOARD seconds, x = the board's kit)
 //   One function per framing, a plain STATE in, the body out (set + people + things, right layer order): counter marks neck handface wipe rise reach speak lips legs chime
 //   SHARED with scene C (20b, 24a): marks({ t (seconds that run on: folds + threads live), wet 0..1 (6b 1, 20b .15, 24a 0), lit 0..1 (1 = all lit; 6b: how far the lamp light has come), rub: seconds since his thumb began (undefined = no thumb), stop: second of rub where it stops,
 //        bg: svg behind the sleeve (default: a dark wall with one soft light; it shows only in two narrow strips), z, px, d, rot (camera: NP.cam numbers), lamp 0..1 (amber light on the cloth from the right, 6b 1) }) -> svg
-import * as NB from "./legend-nb-look.mjs";
-import * as NP from "./legend-nb-plan.mjs";
-import * as ST from "./legend-nb-stall.mjs";
-import * as TH from "./legend-nb-things.mjs";
-import * as NG from "./folklore/cast/nb-ghost.mjs";
-import * as SK from "./folklore/cast/nb-skin.mjs";
-import * as GB from "./folklore/cast/nb-ghost-body.mjs";
-import { oldHead } from "./folklore/cast/nb-heads.mjs";
+import * as NB from "./legend-np-look.mjs";
+import * as NP from "./legend-np-plan.mjs";
+import * as ST from "./legend-np-stall.mjs";
+import * as TH from "./legend-np-things.mjs";
+import * as NG from "./folklore/cast/np-ghost.mjs";
+import * as SK from "./folklore/cast/np-skin.mjs";
+import * as GB from "./folklore/cast/np-ghost-body.mjs";
+import { oldHead } from "./folklore/cast/np-heads.mjs";
 import { act, sleeveMarks } from "./folklore/base/people/noppera.mjs";
 const { clamp, lerp, mix, E } = NB, M = NB.M;
 const ss = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, seg = (a, b, t) => ss((t - a) / (b - a)), out = (u) => 1 - (1 - clamp(u)) ** 3;

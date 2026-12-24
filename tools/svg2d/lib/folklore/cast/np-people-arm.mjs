@@ -6,8 +6,8 @@
 //   dyedArm({ E, W, k, ang, th (thumb side: 1 = clockwise of the fingers, -1), grip, dye, seed, t, dry, edge (0 elbow .. 1 wrist: where the dye ends), skin { f, s, l } (left out = Haru's; give his + dye = the same for a clean bare arm of his) }) -> svg: forearm + hand, ONE outline, no cuff
 //   handPts({ W, ang, th, k, grip, s }) -> outline points of the long simple hand (four lobes, a thumb), from the wrist round to the wrist      wetRun(p, k, lw, skin) -> svg one drop
 // ===================================================================
-import * as NB from "../../legend-nb-look.mjs";
-import { path as soft, fillP, lineP, shapeP, stroke, taper, clipped } from "./nb-heads-kit.mjs";
+import * as NB from "../../legend-np-look.mjs";
+import { path as soft, fillP, lineP, shapeP, stroke, taper, clipped } from "./np-heads-kit.mjs";
 const { M, E, hash, mix, clamp, lerp } = NB, INK = E.ink, D2R = Math.PI / 180;
 // a run of water: a slim drop that hangs, one white light
 export const wetRun = (p, k, lw, skin) => { const l = 0.1 * k, w = 0.017 * k, c = skin ? mix(M.wskinL, E.tear, 0.6) : mix(M.robeL, E.tear, 0.55); return shapeP([[p[0] - w * 0.3, p[1], 1], [p[0] - w * 0.55, p[1] + l * 0.5], [p[0] - w, p[1] + l * 0.85], [p[0], p[1] + l * 1.05], [p[0] + w, p[1] + l * 0.85], [p[0] + w * 0.5, p[1] + l * 0.5], [p[0] + w * 0.3, p[1], 1]], c, Math.max(1.4, lw * 0.32), { swell: false, ink: mix(skin ? M.wskinS : M.robeD, INK, 0.45) }) + stroke([[p[0] - w * 0.25, p[1] + l * 0.4], [p[0] - w * 0.35, p[1] + l * 0.9]], w * 0.55, E.white); };

@@ -1,6 +1,6 @@
 // Was it like this? (Noppera-bo): THE WATER. One place, typed off key-i1-v2 and key-i7-v1: old knotted willow, hanging twigs, black water with moon lines, drifting fog, landing post, one tiny warm window far away. W, 24 Dec 2026.
 // ============================== USAGE ==============================
-//   import * as WA from "./legend-nb-water.mjs";   NB.resetIds(); NB.mood("water") first.
+//   import * as WA from "./legend-np-water.mjs";   NB.resetIds(); NB.mood("water") first.
 //   const s = WA.water(view, t, o)   view = "WATER1" | "SLEEVE" | "MOUTH" | "FIST" | "HANDFIND" | "BENCH" | "CLAPPERS" (numbers: NP.VIEWS)
 //     -> { back, mid, front, light, at }   order: s.back, people behind, s.mid, people, props (lantern, clappers), s.front, all .light, s.light. Everything goes 120 px past the frame: wrap set + people in ONE <g transform={NP.cam(...)}>.
 //   o = { wind 0..1 (0.3; the twigs lean to the right, 0.8 = a gust), fog 0..1 (0.6), lamp: { x, y, r, a 0..1 } | null (his lit lantern: warm marks on water, grass and fog round it; same x, y, r as the lantern), rings: [{ x, y, t, k }] (t = the second the ring starts, k = size, 1 = 90 px a second) }
@@ -13,10 +13,10 @@
 //     CLAPPERS  seen from the water to the bank: grass, path, fog, willow at the right. lamp: his lantern (250, 900). front: dark reeds at both lower corners.
 //   at = { horizon, lantern: { x, y, r } (NP), window: [x, y], post: [x, y] (its top), feet: [[x, y], ...], bankY }
 //   Also: WA.fogBank(t, y, h, seed, col, a, speed, lump), WA.billows(t, [[x, y, w, h, seed]], a) = heaps of ground fog, WA.marks(t, {...}) = strokes of light on water or wet ground, WA.rings(t, list).
-//   The lantern itself is NOT drawn (legend-nb-things.mjs).
-import * as NB from "./legend-nb-look.mjs";
-import * as NP from "./legend-nb-plan.mjs";
-import { P, L, tap, fill, line, cut, hat, plank, tuft, noise, flick, halo, jit, r0, r1, TAU } from "./legend-nb-things.mjs";
+//   The lantern itself is NOT drawn (legend-np-things.mjs).
+import * as NB from "./legend-np-look.mjs";
+import * as NP from "./legend-np-plan.mjs";
+import { P, L, tap, fill, line, cut, hat, plank, tuft, noise, flick, halo, jit, r0, r1, TAU } from "./legend-np-things.mjs";
 const { M, E, hash, lerp, clamp, mix } = NB, K = 1.4286;                                                     // painting px -> screen px
 const area = (p) => p.reduce((a, q, i) => { const b = p[(i + 1) % p.length]; return a + (q.x ?? q[0]) * (b.y ?? b[1]) - (b.x ?? b[0]) * (q.y ?? q[1]); }, 0), same = (p) => area(p) < 0 ? [...p].reverse() : p;
 const grad = (stops, x = "0", y = "1") => { const id = NB.uid("g"); return [`<linearGradient id="${id}" x1="0" y1="0" x2="${x}" y2="${y}">${stops.map(([k, c, a = 1]) => `<stop offset="${k}" stop-color="${c}"${a < 1 ? ` stop-opacity="${a}"` : ""}/>`).join("")}</linearGradient>`, `url(#${id})`]; };

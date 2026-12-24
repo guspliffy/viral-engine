@@ -1,6 +1,6 @@
 // Was it like this? (Noppera-bo): THE LANE AND THE STALL: a carried noodle stall (two wooden boxes, a paper roof on poles, short red cloth strips, a stove with coals and a steaming pot) in a black lane between plaster walls. W, 24 Dec 2026.
 // ============================== USAGE ==============================
-//   import * as ST from "./legend-nb-stall.mjs";   NB.resetIds(); NB.mood(...) first: "lane" for LANEBACK / LANEFWD, "stall" for COUNTER, NECK, HANDFACE, WIPE, "dark" for RISE, REACH, SPEAK, LIPS, LEGS, CHIME (10: mood("stall", "dark", u) while the lamp dies; give o.lamp = 1 - u).
+//   import * as ST from "./legend-np-stall.mjs";   NB.resetIds(); NB.mood(...) first: "lane" for LANEBACK / LANEFWD, "stall" for COUNTER, NECK, HANDFACE, WIPE, "dark" for RISE, REACH, SPEAK, LIPS, LEGS, CHIME (10: mood("stall", "dark", u) while the lamp dies; give o.lamp = 1 - u).
 //   const s = ST.stall(view, t, o)   -> { back, mid, front, light, at }.  Order: s.back, who stands BEHIND the counter, s.mid, who stands before it + props, s.front, all .light, s.light. 120 px past every edge.
 //   o = { lamp 0..1 (the old man's lamp lights wall, roof and wood; 0 = moon + coals), roof 0..1 (torn open by the head: the two halves tip apart, paper edges, broken laths), t0 (the second the roof breaks: scraps rain down from then on), steam 0..1 (0.7), broken 0..1 (14: bowls in pieces, cloth strips gone), brush: [x, y, k] | null (something touches the cloth strips there: they bend away; k 1), wind 0..1 (0.3), coal 0..1 (1 burning .. 0.4 dying) }
 //   What is in the layers
@@ -14,11 +14,11 @@
 //     CHIME     back: lane to the left, fog, wreck | head | mid: the broken beam with the hook | chime, white hand | front: wreck, coals, pieces.
 //   at = { chime: { x, y, r } (hang point: spread it into TH.chime), lamp, counter (y of its top), coal: [x, y], hook: [x, y], ground, vanish, stall }
 //   ST.scraps(t, t0, x, y, n, spread)   the paper rain alone.   ST.bowl(x, y, w, seed, broken)   one bowl (foot at y).   ST.steam(t, x, y, h, a, seed)   ST.coals(t, x, y, w, k)
-//   Chime and lamp are NOT drawn here (legend-nb-things.mjs).
-import * as NB from "./legend-nb-look.mjs";
-import * as NP from "./legend-nb-plan.mjs";
-import { P, L, tap, fill, line, cut, hat, plank, boards, tuft, noise, flick, halo, jit, r0, r1, TAU } from "./legend-nb-things.mjs";
-import { fogBank, marks } from "./legend-nb-water.mjs";
+//   Chime and lamp are NOT drawn here (legend-np-things.mjs).
+import * as NB from "./legend-np-look.mjs";
+import * as NP from "./legend-np-plan.mjs";
+import { P, L, tap, fill, line, cut, hat, plank, boards, tuft, noise, flick, halo, jit, r0, r1, TAU } from "./legend-np-things.mjs";
+import { fogBank, marks } from "./legend-np-water.mjs";
 const { M, E, hash, lerp, clamp, mix } = NB, z0 = (d) => d.replace(/ -/g, "-");
 const grad = (stops) => { const id = NB.uid("sg"); return [`<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${stops.map(([k, c, a = 1]) => `<stop offset="${k}" stop-color="${c}"${a < 1 ? ` stop-opacity="${a}"` : ""}/>`).join("")}</linearGradient>`, `url(#${id})`]; };
 const rect = (y0, y1, col, a) => fill(`M-130 ${r0(y0)}H1210V${r0(y1)}H-130z`, col, a), wrap = (tr, s) => `<g transform="${tr}">${s}</g>`;

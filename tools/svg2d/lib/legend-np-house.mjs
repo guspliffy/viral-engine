@@ -1,6 +1,6 @@
-// Was it like this? (Noppera-bo): THE DYER'S HOUSE FROM OUTSIDE. Task D, 24 Dec 2026. Truth: design/ref/key-i4-v2.jpg. Views and numbers: legend-nb-plan.mjs.
+// Was it like this? (Noppera-bo): THE DYER'S HOUSE FROM OUTSIDE. Task D, 24 Dec 2026. Truth: design/ref/key-i4-v2.jpg. Views and numbers: legend-np-plan.mjs.
 // ============================== USAGE ==============================
-//   import { house } from "./legend-nb-house.mjs";     NB.resetIds(); NB.mood("door"); const S = house("DOOR", t, { door: 0.4 });
+//   import { house } from "./legend-np-house.mjs";     NB.resetIds(); NB.mood("door"); const S = house("DOOR", t, { door: 0.4 });
 //   ORDER: S.back -> whoever stands IN the door (wife, husband: they are cut by the door frame) -> S.mid (the whole wall with the hole of the door, the sliding leaf, posts, prints, cloths) -> people outside -> S.front (tub, near cloth, fog) -> S.light (screen) -> grade etc.
 //          Hands that reach OUT of the door (COUPLE, PUSHOUT) come after S.mid. Everything is in NP screen px; wrap all of it in NP.cam together with the people. Drawn 120 px past every edge.
 //   VIEWS
@@ -12,8 +12,8 @@
 //   o = { door 0..1 (0 shut, 1 open; the leaf slides to the left behind the wall), warm 0..1 (light behind the paper and in the door; default 1), wind 0..1 (cloths; default .35), shadows: svg string in screen px (drawn INTO the paper, behind the bars, clipped to it: SHADOWS; in DOOR / DOORFAR onto the paper of the door),
 //         knock 0..1 (the leaf and the hanging cloths shiver), dim 0..1 (something big stands before the light), fog 0..1 (default .6), prints: false = without them }
 //   S.at = { door: { x0, x1, y0, y1 } (the hole, screen), gap: { x0, x1 } (what is open now), leaf: x of the leaf's free edge, prints: [[x, y, h] ..], knock: [x, y] (where fists hit), tub: { x, y, rx }, eave, ground, chimeHook: [x, y] (under the eave / lintel), paper: { x0, x1, y0, y1 } }
-import * as NB from "./legend-nb-look.mjs";
-import * as CL from "./legend-nb-cloth.mjs";
+import * as NB from "./legend-np-look.mjs";
+import * as CL from "./legend-np-cloth.mjs";
 const { M, E, taper, smoothPath, lerp, clamp, hash, mix, patches } = NB;
 const { poly, fil, brush, clipTo, line, wood, plaster, hatch, crack, fogBand, paper, indigo, pole, rope, handprint, ellP, ease } = CL;
 import { slim } from "./legend-eg-slim.mjs";

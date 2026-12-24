@@ -1,8 +1,8 @@
-// Was it like this? (Noppera-bo): the parts of THE CREATURE: neck, starved arms, torn seller's coat, animal hair, the egg head. Used by nb-ghost.mjs only; scenes use nb-ghost.mjs.
+// Was it like this? (Noppera-bo): the parts of THE CREATURE: neck, starved arms, torn seller's coat, animal hair, the egg head. Used by np-ghost.mjs only; scenes use np-ghost.mjs.
 //   tube(pts, w(u), o) -> { svg, at(u, s), ang(u) }  a neck or a limb along a spine (screen px): o { bones, tendons, wet, tone (toneOf or own), lw, rim 0..1, seed, wrinkle 0..1, dark 0..1, capless, warm }
 //   fur(pts, len, o) coarse hair along an edge      cloth(f, pts, o) a striped torn coat piece      ragged(pts, seed, amp) a torn hem      egg(o) the head -> { svg, m(u, v), d }
-import * as NB from "../../legend-nb-look.mjs";
-import * as SK from "./nb-skin.mjs";
+import * as NB from "../../legend-np-look.mjs";
+import * as SK from "./np-skin.mjs";
 import { logArm } from "../../limbs.mjs";
 const { M, E, mix, hash, clamp, lerp, smoothPath, uid } = NB, { leaf, wedge, P, S, softly, inside, frame, fold, TAU } = SK;
 export const ss = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, seg = (u, a, b) => ss((u - a) / (b - a)), J = (s, a = 1) => (hash(s) * 2 - 1) * a, r1 = (v) => Math.round(v * 10) / 10;

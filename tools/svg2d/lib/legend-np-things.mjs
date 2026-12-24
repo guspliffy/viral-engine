@@ -1,6 +1,6 @@
-// Was it like this? (Noppera-bo): THE THINGS that move through the film: round paper lantern, the glass wind chime (THE sign of the creatures), the old man's lamp; + the set painter's marks (used by legend-nb-water / -stall). W, 24 Dec 2026.
+// Was it like this? (Noppera-bo): THE THINGS that move through the film: round paper lantern, the glass wind chime (THE sign of the creatures), the old man's lamp; + the set painter's marks (used by legend-np-water / -stall). W, 24 Dec 2026.
 // ============================== USAGE ==============================
-//   import * as TH from "./legend-nb-things.mjs";   NB.mood(...) first; every colour comes from M. All return { svg, light, at }: svg in the picture order you need, light (screen blend) on top of the set's light. No wall clock: pass t.
+//   import * as TH from "./legend-np-things.mjs";   NB.mood(...) first; every colour comes from M. All return { svg, light, at }: svg in the picture order you need, light (screen blend) on top of the set's light. No wall clock: pass t.
 //   TH.lantern({ x, y, r, hold, swing, lit, float, turn, t })   his round paper lantern.
 //        x, y = CENTRE of the ball at rest, r = half its width (NP.VIEWS[..].lantern goes straight in); or hold: [x, y] = the closed hand (top of the handle): then x, y are not needed.
 //        swing degrees about the hand (+ = the ball goes to screen left, like svg rotate). lit 0..1 (0 = dead, grey paper). float: true = lies tilted in the water with its waterline and shards of its own reflection; turn = degrees it has turned (ribs walk round it).
@@ -15,7 +15,7 @@
 //   Rule: lanterns, lamps and chimes are NEVER drawn inside a set. The set gives at.lantern / at.lamp / at.chime, the shot draws them.
 //   TH.halo(x, y, rx, ry, colour, a)   a light that melts to nothing (screen).
 // SET PAINTER: P(pts, closed, ten, f) smooth integer path | L(pts, closed) straight | tap(pts, w0, w1, swell) tapered stroke outline | cut(d, fill, w, { in, seed, col }) shape + clipped inside + uneven ink | plank(x0, y0, x1, y1, w, o) | boards(x0, y0, x1, y1, n, cols, seed) | hat(...) hatching d | line(d, col, w, a) | fill(d, col, a) | tuft(...) | noise(x, s)
-import * as NB from "./legend-nb-look.mjs";
+import * as NB from "./legend-np-look.mjs";
 const { M, E, hash, lerp, clamp, mix } = NB;
 export const TAU = Math.PI * 2, r0 = Math.round, r1 = (v) => Math.round(v * 10) / 10, sm = (a, b, x) => { const u = clamp((x - a) / (b - a)); return u * u * (3 - 2 * u); };
 export const jit = (s, a = 1) => (hash(s) * 2 - 1) * a;

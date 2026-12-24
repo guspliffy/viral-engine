@@ -1,10 +1,10 @@
-// Was it like this?: proof sheets of water, stall and things. USAGE: NODE_PATH=/opt/node-tools/node_modules node tools/svg2d/lib/legend-nb-ws-proof.mjs <sheet> [outdir]   sheet = grey | water | views | things | motion | one:<VIEW>[:t] ; code: stand(view, t, o) -> svg string with ovals at NP's numbers
-import * as NB from "./legend-nb-look.mjs";
-import * as NP from "./legend-nb-plan.mjs";
-import * as TH from "./legend-nb-things.mjs";
-import { water } from "./legend-nb-water.mjs";
+// Was it like this?: proof sheets of water, stall and things. USAGE: NODE_PATH=/opt/node-tools/node_modules node tools/svg2d/lib/legend-np-ws-proof.mjs <sheet> [outdir]   sheet = grey | water | views | things | motion | one:<VIEW>[:t] ; code: stand(view, t, o) -> svg string with ovals at NP's numbers
+import * as NB from "./legend-np-look.mjs";
+import * as NP from "./legend-np-plan.mjs";
+import * as TH from "./legend-np-things.mjs";
+import { water } from "./legend-np-water.mjs";
 import { existsSync, readFileSync, mkdirSync } from "node:fs";
-const stallMod = existsSync(new URL("./legend-nb-stall.mjs", import.meta.url)) ? await import("./legend-nb-stall.mjs") : null;
+const stallMod = existsSync(new URL("./legend-np-stall.mjs", import.meta.url)) ? await import("./legend-np-stall.mjs") : null;
 const { M, E } = NB, COL = { shiro: ["skin", "ochre"], haru: ["wskin", "robe"], old: ["oskin", "coatG"], ghost: ["wax", "coatG"], guard: ["yskin", "guard"] };
 const MOOD = { LANEBACK: "lane", LANEFWD: "lane", COUNTER: "stall", NECK: "stall", HANDFACE: "stall", WIPE: "stall", RISE: "dark", REACH: "dark", SPEAK: "dark", LIPS: "dark", LEGS: "dark", CHIME: "dark" };
 export const DEF = { WATER1: { lamp: { ...NP.VIEWS.WATER1.lantern, a: 1 } }, SLEEVE: { lamp: { ...NP.VIEWS.SLEEVE.lantern, a: 1 } }, FIST: { lamp: { x: 850, y: 1160, r: 26, a: 0.9 } }, CLAPPERS: { lamp: { ...NP.VIEWS.CLAPPERS.lantern, a: 1 } }, BENCH: { rings: [{ x: 860, y: 1700, t: -0.6 }] }, NECK: { brush: [880, 560] }, RISE: { roof: 1, lamp: 0, steam: 0.4, t0: -0.35 }, REACH: { roof: 1, lamp: 0, broken: 0.5 }, SPEAK: { lamp: 0 }, LIPS: { lamp: 0 }, LEGS: { lamp: 0, broken: 0.6, roof: 1 }, CHIME: { lamp: 0, broken: 1, roof: 1 } };
@@ -23,8 +23,8 @@ export function things(t = 0.5) {
   for (const [x, y, r, h, l, w] of [[640, 20, 40, [], 0, 0.3], [800, 20, 56, [[0.1, 1]], 1, 1], [980, 20, 80, [], 0, 0.6], [1110, 380, 46, [[0.3, 1]], 0.5, 0.5], [800, 440, 110, [[0, 0.7]], 0, 0.2]]) a.push(TH.chime({ x, y, r, t, lit: l, ...TH.ringing(t, h, w) })); a.push(TH.chime({ x: 1010, y: 860, r: 60, t, tilt: -50 }));
   return `<svg viewBox="0 0 1200 1200">${NB.defs()}<rect width="1200" height="1200" fill="${M.night2}"/><rect y="900" width="1200" height="400" fill="${M.water}"/>${a.map((q) => q.svg).join("")}${a.map((q) => q.light).join("")}</svg>`;
 }
-if (process.argv[1]?.endsWith("legend-nb-ws-proof.mjs")) {
-  const { snap } = await import("../../../storyboards/series/legend/noppera/tools/snap.mjs"), [what, dir = "out/nb-ws"] = process.argv.slice(2), O = (f) => `${dir}/${f}`; mkdirSync(dir, { recursive: true });
+if (process.argv[1]?.endsWith("legend-np-ws-proof.mjs")) {
+  const { snap } = await import("../../../storyboards/series/legend/noppera/tools/snap.mjs"), [what, dir = "out/np-ws"] = process.argv.slice(2), O = (f) => `${dir}/${f}`; mkdirSync(dir, { recursive: true });
   if (what === "grey") await snap([{ svg: pic("key-i1-v2.jpg"), label: "key-i1" }, { svg: stand("WATER1"), label: "WATER1" }, { svg: pic("key-i7-v1.jpg"), label: "key-i7" }, { svg: stand("BENCH"), label: "BENCH" }, { svg: pic("ghost-big-v3.jpg"), label: "ghost-big-v3" }, { svg: stand("REACH"), label: "REACH" }, { svg: pic("ghost-big-v1.jpg"), label: "ghost-big-v1" }, { svg: stand("COUNTER"), label: "COUNTER" }], O("ws-grey.jpg"), { w: 290, cols: 4 });
   if (what === "water") await snap([{ svg: pic("key-i1-v2.jpg"), label: "key-i1" }, { svg: stand("WATER1"), label: "WATER1" }, { svg: pic("key-i7-v1.jpg"), label: "key-i7" }, { svg: stand("BENCH"), label: "BENCH" }], O("ws-water.jpg"), { w: 296, cols: 4 });
   if (what === "views") await snap([...WV, ...(stallMod ? LV : [])].map((v) => ({ svg: stand(v), label: v })), O("ws-views.jpg"), { w: 166, cols: 7 });

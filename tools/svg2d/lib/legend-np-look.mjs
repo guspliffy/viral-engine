@@ -1,6 +1,6 @@
 // Was it like this? (the faceless ghost, Noppera-bo, Japan): THE LOOK. Director, 24 Dec 2026. Truth = design/ref/*.jpg (LOOK OK by Jonny, 24 Dec); on folklore/look.mjs makeLook, the way of legend-bt-look.mjs.
 // ============================== USAGE ==============================
-//   import * as NB from "./legend-nb-look.mjs";   per frame: NB.resetIds(); NB.mood("water") FIRST; ... set back, people, creature, props, set front ...; one <svg viewBox="0 0 1080 1920"> with NB.defs();
+//   import * as NB from "./legend-np-look.mjs";   per frame: NB.resetIds(); NB.mood("water") FIRST; ... set back, people, creature, props, set front ...; one <svg viewBox="0 0 1080 1920"> with NB.defs();
 //   order: set back -> far mist -> creature / people -> set front -> near mist -> light (screen) -> NB.grade() -> NB.vignette() -> NB.grain(seed)   (the BOARD does grade, vignette, grain, captions)
 //   mood(a, b = a, u = 0)   "water" (blue-green moon night, his lantern the only warm thing: 1-4, 25, 29, 30a) | "lane" (black-blue lane, one far warm light: 5) | "stall" (warm lamp + steam, night behind: 6-9) |
 //        "dark" (the lamp is out: moon + dying red stove: 10-14) | "door" (night outside, warm door and paper wall: 15, 16, 18, 28, 30b, 31, 32) | "home" (warm room: 17, 19) | "pale" (the same room, the warmth draining: 20-22) |

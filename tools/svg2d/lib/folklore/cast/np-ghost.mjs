@@ -1,6 +1,6 @@
 // Was it like this? (Noppera-bo): THE CREATURE. Truth = design/ref/ghost-big-v3.jpg. Its smooth face is not empty: other people press against it from inside. The skin never opens.
 // ============================== USAGE ==============================
-//   import * as NG from "./folklore/cast/nb-ghost.mjs";      NB.resetIds(); NB.mood(...) first. Everything is a pure function of its numbers. Head place + size come from NP.VIEWS (override: x, y, k).
+//   import * as NG from "./folklore/cast/np-ghost.mjs";      NB.resetIds(); NB.mood(...) first. Everything is a pure function of its numbers. Head place + size come from NP.VIEWS (override: x, y, k).
 //   NG.ghost(pose, st) -> { back, front, hand, at }     draw: set back, g.back, (stall roof / counter / wall), g.front, (people), g.hand      at = { head, crown, chin, mouth, palm, grip, wrist ... } screen px. st always takes t (the skin and the drops live), dx, dy.
 //   "rise"    { u 0..1 }  RISE. Give u linear in the time of the shot: stops at .22-.34 (over the counter), .5-.62 (crown against the roof, at.roof = true), .8 body up, .8-1 the neck unfolds through the roof. back = all of it; hand = both hands over the counter edge (front of the counter). press 0..1 = the people inside (on "no face of their own")
 //   "reach"   { u 0..1 (head comes down; 1 = the painting), swing px (default a slow swing), arm 0..1 (the hand comes from the right), near 0..1 (.. on, up to his face), open 0..1 (hand), whisper [a, b, c] 0..1 (three different mouths say yes), mouth 0..1 (the big one, default a slow breath), under 0..1 (coal) }
@@ -11,12 +11,12 @@
 //   "husband" { head: headOut of P's shiroHead({ x, y, k, ... }) (already placed), k, view: "OVERUS" | "COUPLE" | "LAST", hands: [{ to: [x, y], pose, ang, side, size, arm: "L" | "R" }], crooked 0..1, noFace, neck: "man" (no loop: COUPLE, LAST) } -> back = body + neck, front = the borrowed head, hand = hands with arms
 //   NG.neckGrow({ u 0..1, t, k (290 -> 300) }) (leave from, to, root, top out: they are P's body in NECK: act("old", "NECK", t, { head: false }), then st.mid, then this) -> { svg (behind the head, over the body), head: [x, y], roll } : put oldHead at .head (same k, same face)
 //   NG.borrowed(headOut, { k, crooked 0..1, t }) -> svg: a face like ink on the skin: no nose, slightly slipped.      NG.smileLate(t, t0) -> 0..1: its smile, one beat late.
-//   NG.whiteHand(o)   nb-ghost-hands.mjs (header there)
-import * as NB from "../../legend-nb-look.mjs";
-import * as NP from "../../legend-nb-plan.mjs";
-import * as SK from "./nb-skin.mjs";
-import * as GB from "./nb-ghost-body.mjs";
-import { whiteHand } from "./nb-ghost-hands.mjs";
+//   NG.whiteHand(o)   np-ghost-hands.mjs (header there)
+import * as NB from "../../legend-np-look.mjs";
+import * as NP from "../../legend-np-plan.mjs";
+import * as SK from "./np-skin.mjs";
+import * as GB from "./np-ghost-body.mjs";
+import { whiteHand } from "./np-ghost-hands.mjs";
 import { logHead, logHand, logArm, logLeg } from "../../limbs.mjs";
 export { whiteHand };
 const { M, E, mix, hash, clamp, lerp, smoothPath } = NB, { leaf, wedge, P, S, softly, press, pressFace, pressHand, wander } = SK, { tube, boneArm, fur, cloth, ragged, egg, seg, ss, J, line } = GB;
@@ -240,4 +240,4 @@ function slim(s) {
   let defs = ""; for (const [d, k] of c) if (k > 1) { const id = NB.uid("p"); defs += `<path id="${id}" d="${d}"/>`; c.set(d, id); } else c.delete(d);
   return (defs ? `<defs>${defs}</defs>` : "") + s.replace(/<path d="([^"]{160,})"/g, (m, d) => (c.has(d) ? `<use href="#${c.get(d)}"` : m));
 }
-export function ghost(pose, st = {}) { const f = POSES[pose]; if (!f) throw new Error(`nb-ghost: no pose "${pose}" (have ${Object.keys(POSES).join(", ")})`); const g = f(st); return { ...g, back: slim(g.back), front: slim(g.front), hand: slim(g.hand) }; }
+export function ghost(pose, st = {}) { const f = POSES[pose]; if (!f) throw new Error(`np-ghost: no pose "${pose}" (have ${Object.keys(POSES).join(", ")})`); const g = f(st); return { ...g, back: slim(g.back), front: slim(g.front), hand: slim(g.hand) }; }

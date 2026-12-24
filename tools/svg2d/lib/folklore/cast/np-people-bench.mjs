@@ -1,10 +1,10 @@
 // Was it like this?: THE TWO ON THE BANK, from the waist down, and Haru's two arms (P). Traced off key-i7-v1 (756 x 1344, x 1.4286). Used by base/people/noppera.mjs for BENCH only.
 //   lapOf("shiro" | "haru", { t, dx, dy }) -> svg: thighs forward, knees over the bank, shins into the water; lies over the body, under the arms
 //   haruArms({ t, dx, dy, dye, u 0..1 (her left hand has reached his) }) -> { back: right sleeve, fist, his torn strip, left sleeve + blue hand, at: { R, L } }
-import * as NB from "../../legend-nb-look.mjs";
-import { path as soft, fillP, lineP, shapeP, stroke, taper, clipped } from "./nb-heads-kit.mjs";
-import { dyedArm } from "./nb-people-arm.mjs";
-import { stripOf } from "./nb-people-close.mjs";
+import * as NB from "../../legend-np-look.mjs";
+import { path as soft, fillP, lineP, shapeP, stroke, taper, clipped } from "./np-heads-kit.mjs";
+import { dyedArm } from "./np-people-arm.mjs";
+import { stripOf } from "./np-people-close.mjs";
 const { M, E, mix, lerp } = NB, INK = E.ink, Z = 1080 / 756, LW = 4.7, P = (L, dx = 0, dy = 0) => L.map(([x, y, c]) => (c ? [x * Z + dx, y * Z + dy, 1] : [x * Z + dx, y * Z + dy]));
 export function lapOf(who, { t = 0, dx = 0, dy = 0 } = {}) {
   const br = Math.sin(t * 1.85) * 1.2, fold = (L, w, c) => stroke(P(L), w, c) + stroke(P(L).map(([x, y]) => [x + 3, y + 2]), LW * 0.7, mix(c, INK, 0.55));

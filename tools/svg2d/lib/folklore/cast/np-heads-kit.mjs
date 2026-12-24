@@ -1,7 +1,7 @@
-// Was it like this?: THE TURNING HEAD the five people share (P, 24 Dec 2026). Use the heads through nb-heads.mjs (USAGE there); this file is the pen and the engine.
+// Was it like this?: THE TURNING HEAD the five people share (P, 24 Dec 2026). Use the heads through np-heads.mjs (USAGE there); this file is the pen and the engine.
 //   makeHead(D) -> head(o)     D = { who, skin: ["skin", "skinL", "skinS"] (NB.M names), warp(p, i, yaw) face shape, line(a deg) hairline height, cap: art of the hair, B0, EXPR, eye: {...}, brow, nose, mouth, extra: { feat(c), skin(c), under(c), over(c), back(c) } }
 //   c = everything a design needs to draw: { k, lw, F(u, v, dz) a point ON THE FACE (u own right - left +, hh) -> px, S(a, v, out) a point ON THE SKULL (azimuth, height) -> [px, py, facing 0..1], T(u, v, z) flat, yaw (0..180), sg (+1 looks right), e expression numbers, o, lag [dx, dy] px of loose hair, faceD path }
-import * as NB from "../../legend-nb-look.mjs";
+import * as NB from "../../legend-np-look.mjs";
 import { logHead } from "../../limbs.mjs";
 import { path } from "./kun-hands.mjs";
 const { M, E, lerp, clamp, hash, mix, uid } = NB, D = Math.PI / 180, TAU = Math.PI * 2;

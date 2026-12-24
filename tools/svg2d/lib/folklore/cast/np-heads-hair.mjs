@@ -1,5 +1,5 @@
-// Was it like this?: HARU'S LONG WET HAIR (P). Used by nb-heads.mjs only. hairLong(c, H, cap) -> { back, under, front, over, arc }: the mass behind neck and shoulders, two curtains beside the face down to the chest, wet strands, all with lag.
-import { M, E, lerp, clamp, mix, path, fillP, shapeP, stroke, taper, brush, sm } from "./nb-heads-kit.mjs";
+// Was it like this?: HARU'S LONG WET HAIR (P). Used by np-heads.mjs only. hairLong(c, H, cap) -> { back, under, front, over, arc }: the mass behind neck and shoulders, two curtains beside the face down to the chest, wet strands, all with lag.
+import { M, E, lerp, clamp, mix, path, fillP, shapeP, stroke, taper, brush, sm } from "./np-heads-kit.mjs";
 // one wet lock: P = its middle line, w = widest place (px)
 export function lock(P, w, lw, c, o = {}) { const N = P.length, ws = P.map((_, i) => { const u = i / (N - 1); return w * (o.root ?? 0.55) * (1 - u) + w * Math.sin(Math.PI * clamp(0.15 + u * 0.8)) * 0.75 + w * 0.06; }); ws[N - 1] = w * 0.05; if (!o.blunt) { ws[0] = w * 0.04; ws[1] *= 0.82; } return brush(P, ws.map((v, i) => v + lw * (i === 0 || i === N - 1 ? 0.7 : 1.7)), E.ink) + brush(P, ws, M.hair) + (c.tiny ? "" : stroke(P.slice(1, N - 1).map((p, i) => [p[0] - w * 0.16 + (i % 2) * w * 0.05, p[1]]), Math.max(1.5, w * 0.16), M.sheen, 0.8) + stroke(P.map((p, i) => [p[0] + w * 0.18 * (1 - i / N), p[1]]), lw * 0.6, M.hairS)); }
 export function hairLong(c, H, cap) {

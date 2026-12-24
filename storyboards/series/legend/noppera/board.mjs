@@ -3,7 +3,7 @@
 // Kit x = { shot, t0, t1, u (0..1 through the shot), view, cues, T, LINE, talk(id, t) (0..1, 0 after voEnd; 0 for the narrator), word(id, n) (board time of word n: a number or the exact word), NB, mood }.
 // The board does NB.resetIds() (and the stock's resetIds), NB.mood(...), slice draw, NB.grade / vignette / grain, captions. From cues.black a full black frame.
 import { readFileSync, existsSync } from "node:fs";
-import * as NB from "../../../../tools/svg2d/lib/legend-nb-look.mjs";
+import * as NB from "../../../../tools/svg2d/lib/legend-np-look.mjs";
 import { resetIds as stockIds } from "../../../../tools/svg2d/lib/folklore/stock/draw.mjs";
 import { resetIds as baseIds } from "../../../../tools/svg2d/lib/folklore/base/figure.mjs";
 import { resetIds as peopleIds } from "../../../../tools/svg2d/lib/folklore/base/people/noppera.mjs";

@@ -3,9 +3,9 @@
 //   import { act, shadowOf, makeShiro, makeHaru, makeWife, makeOld, makeGuard, sleeveMarks, grabHand, fistStrip, handFind } from "./folklore/base/people/noppera.mjs";      per frame: NB.resetIds(); resetIds() (exported here too); NB.mood(..) first
 //   act(who, view, t, s) -> { back, front, at }      one person in one shot, the HEAD exactly at NP.VIEWS[view].heads[who]. who shiro | haru | wife | old | guard. t = seconds since the shot began.
 //     draw back; then the other people / things that lie between; then front ("" unless the shot has a hand that lies on somebody else: his hand on her shoulder, hers on his wrists ...)
-//     at = { handL, handR (screen px of THEIR left / right grip), head: at of nb-heads, hands { L, R: grip px }, wrists, elbows, shoulders { L, R }, collar [x, y], belt [x, y], tear [x, y] (end of the torn sleeve), marks [x, y], k }      L / R = THEIR left / right
+//     at = { handL, handR (screen px of THEIR left / right grip), head: at of np-heads, hands { L, R: grip px }, wrists, elbows, shoulders { L, R }, collar [x, y], belt [x, y], tear [x, y] (end of the torn sleeve), marks [x, y], k }      L / R = THEIR left / right
 //   s (all optional):
-//     PLACE   x y k yaw pitch roll (win over the view), dx dy (px added), by (body yaw on the screen)      FACE    expr look talk blink real wet rim under face past (as in nb-heads); feat: (head) => svg replaces the features (wipe, borrowed); skin: (head) => svg drawn over the smooth face, under hair and hands (G's haruSkin)
+//     PLACE   x y k yaw pitch roll (win over the view), dx dy (px added), by (body yaw on the screen)      FACE    expr look talk blink real wet rim under face past (as in np-heads); feat: (head) => svg replaces the features (wipe, borrowed); skin: (head) => svg drawn over the smooth face, under hair and hands (G's haruSkin)
 //     HANDS   grips { L: [x, y], R: [x, y] } px: that hand closes there (angs { L, R } deg: where its fingers point). hold { L: (grip [x, y], ang) => svg } a thing drawn directly UNDER that hand (lantern bow, cloth)
 //             front: ["L", "R"] these hands go into .front (they lie on a table that is drawn after the body)
 //     CLOTH   sleeve "whole" | "torn", marks 0..1 (Shiro; defaults follow NP.STATE), hands "moon" | "lamp" (Haru), handsOut 0..1 (wife), hideArm "L" | "R" (the scene draws that arm), body: false (head only), head: false (body only; the creature's neck starts at at.collar)
@@ -22,21 +22,21 @@
 //   CLOTH     shiro T { sink .4 }      wife strokes: give grips.R = the cloth's hand point      OVERUS wife leans over us      PUSHOUT shiro stumbles at us, feels T { feel .7 }
 //   BENCH     shiro haru T { slide 0, close .2, sink .7 }, water: y of the waterline (default 1500)      CLAPPERS guard T { fall .8 } haru shiro from behind T { turn .2 }      COUPLE guard gasps, points      wife      LAST guard T { breath .9 } wife
 //   shadowOf(who "shiro" | "wife", t, talk, o { x, y, k, gone }) -> path d in px: a flat kneeling shadow for the paper wall (NP SHADOWS by itself); fill it with the wall's shadow colour
-//   makeShiro({ sleeve, marks }), makeHaru({ hands, sleeves: "up" | "down" }), makeWife(), makeOld(), makeGuard(): work with every move of MOVES and scene().      Close-ups: cast/nb-people-close.mjs (header there)
+//   makeShiro({ sleeve, marks }), makeHaru({ hands, sleeves: "up" | "down" }), makeWife(), makeOld(), makeGuard(): work with every move of MOVES and scene().      Close-ups: cast/np-people-close.mjs (header there)
 // ===================================================================
-import * as NB from "../../../legend-nb-look.mjs";
-import * as NP from "../../../legend-nb-plan.mjs";
-import { HEADS, SHIRO_EXPR, blinkAt } from "../../cast/nb-heads.mjs";
-import { sleeveMarks, grabHand, fistStrip, handFind, handPrint, stripOf } from "../../cast/nb-people-close.mjs";
+import * as NB from "../../../legend-np-look.mjs";
+import * as NP from "../../../legend-np-plan.mjs";
+import { HEADS, SHIRO_EXPR, blinkAt } from "../../cast/np-heads.mjs";
+import { sleeveMarks, grabHand, fistStrip, handFind, handPrint, stripOf } from "../../cast/np-people-close.mjs";
 import { person, ringsFor, skirtOf, onArm, taperLine, mixc, INK, f1, lerp, clamp, add, sub, mul, mv, unit } from "../wardrobe.mjs";
-import { haruSkin } from "../../cast/nb-skin.mjs";
-import { frontArms, lampArm, clothPinch, reachArm } from "../../cast/nb-people-arm.mjs";
+import { haruSkin } from "../../cast/np-skin.mjs";
+import { frontArms, lampArm, clothPinch, reachArm } from "../../cast/np-people-arm.mjs";
 import { logArm, logHand } from "../../../limbs.mjs";
-import { lapOf, haruArms } from "../../cast/nb-people-bench.mjs";
-import { simpleHands, handSvg } from "../../cast/nb-hands.mjs";
+import { lapOf, haruArms } from "../../cast/np-people-bench.mjs";
+import { simpleHands, handSvg } from "../../cast/np-hands.mjs";
 import { trousers } from "../garments.mjs";
 import { path as soft } from "../../cast/kun-hands.mjs";
-import { stroke, taper, brush, fillP, lineP, clipped, shapeP } from "../../cast/nb-heads-kit.mjs";
+import { stroke, taper, brush, fillP, lineP, clipped, shapeP } from "../../cast/np-heads-kit.mjs";
 import { solved, reach, within, scene, camera } from "../figure.mjs";
 import { lineW } from "../limbs.mjs";
 import { standing, hang, footAt } from "../stand.mjs";
@@ -180,7 +180,7 @@ export function makeGuard(o = {}) {
   const P = made({ id: o.id ?? "guard", kind: "man", prop, handLen: 0.56, headSize: 1, skin: C.yskin, hangOut: 0.2, neckR: 0.15, rings: ringsFor(prop, GCOAT, { n: 14 }), top: { c: C.guard, marks: top }, collar: throatOf({ skin: C.yskin }), leg: trousers(prop, { w: 0.5, d: 0.4, r: [0.3, 0.26, 0.15], hem: 0.88, up: 0.2 }), legC: { get f() { return mix(M.guardD, M.trous, 0.5); }, get d() { return mix(M.guardD, INK, 0.5); } }, legMarks: ({ G, k }) => legFolds(G, k, mix(M.guardD, INK, 0.5)), foot: { w: 0.15, h: 0.2, ankle: 0.1, shaft: 0.11, up: 0.4, sole: "#8a6a3c", toes: true, col: () => C.yskin }, faces: FEEL("friendly") }, { L: arm, R: arm }, "guard"); P.calm = "friendly"; P.seed = 13; return P;
 }
 
-// ================================================================== hands: shapes and pen in cast/nb-hands.mjs
+// ================================================================== hands: shapes and pen in cast/np-hands.mjs
 // one hand of this film: the base's silhouette with our line, a wet light on dyed or damp hands
 function handArt(st, S, cam, skin = st.P.skin(st)) {
   const J = solved(st).J, H = st.hands[S], w = cam.px(J["wrist" + S]), d = cam.dir(H.aim), f = cam.dir(sub(J["wrist" + S], J["elbow" + S])), al = Math.hypot(d[0], d[1]), fd = Math.atan2(f[1], f[0]) / D2R, ang = al > 0.12 ? Math.atan2(d[1], d[0]) / D2R : fd, side = H.side ?? sdOf(S), curl = clamp((0.62 - al) / 0.5), len = st.P.handLen * lerp(0.84, 1, clamp(al)) * (st.handZ ?? 1), k = cam.k, L = len * k;

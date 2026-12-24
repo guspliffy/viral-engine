@@ -1,6 +1,6 @@
 // Was it like this? (Noppera-bo): THE LIVING SKIN. Other people press against it from inside. It NEVER opens: no hole, no teeth, no tongue.
 // ============================== USAGE ==============================
-//   import * as SK from "./nb-skin.mjs";    every function returns an svg string (screen px) unless said; colours from NB.M: call NB.mood() first. Deterministic in (numbers, seed, t).
+//   import * as SK from "./np-skin.mjs";    every function returns an svg string (screen px) unless said; colours from NB.M: call NB.mood() first. Deterministic in (numbers, seed, t).
 //   Sizes rx, ry, s are in hh of the owner; k = px per hh; x, y, points = screen px ([x, y] or { x, y }). light = direction TO the light, default [-0.5, -0.85].
 //   press({ x, y, k, rx = .15, ry = .2, open 0..1, talk (leave out = open alone; 0..1 = speaks: small / open / round), ang, depth 0..1 (how far it comes out), light, pal: "wax" | "wskin" | "skin" | "oskin", seed, t, folds (count), reach (fold length x), under 0..1 (coal / lantern from below), smile 0..1 (corners up), pale 0..1 (a shallow, faint dent) })
 //   pressFace({ x, y (between the eyes), k, s = .55 (its face height, hh), ang, side -1 | 1 (where its nose points), mouth 0..1, eyes 0..1 (lids tremble), depth, light, pal, seed, t, under })
@@ -15,7 +15,7 @@
 //   haruSkin on P's head: head.withSkin(haruSkin({ at: head.at, clip: head.faceD, ... })) = under her hair strands.      pleats(b, geo, n, seed, hair) the skin as wet cloth folds (own strokes)
 //   toneOf(pal) -> { LL, L, B, D, DD, line }     tools for own strokes: leaf(p, c, q, w), wedge(p, c, q, w0) -> path d
 // Everything that runs out into the face is meant to be CLIPPED by the owner's face shape (haruSkin and wipeFace do it by themselves).
-import * as NB from "../../legend-nb-look.mjs";
+import * as NB from "../../legend-np-look.mjs";
 const { M, E, mix, hash, clamp, lerp, smoothPath, uid } = NB;
 export const TAU = Math.PI * 2, r1 = (v) => Math.round(v * 10) / 10, X = (p) => p.x ?? p[0], Y = (p) => p.y ?? p[1], ss = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const seg = (u, a, b) => ss((u - a) / (b - a)), J = (s, a = 1) => (hash(s) * 2 - 1) * a;

@@ -1,12 +1,12 @@
 // Was it like this? (Noppera-bo): THE WHITE HAND of both creatures. One clean silhouette, a clear thumb, four short rounded lobes; no knuckles, nails or lines.
 // ============================== USAGE ==============================
-//   import { whiteHand } from "./nb-ghost-hands.mjs"      (also re-exported by nb-ghost.mjs)
+//   import { whiteHand } from "./np-ghost-hands.mjs"      (also re-exported by np-ghost.mjs)
 //   whiteHand({ x, y (the middle of the palm; pose "hold" / "pour": the GRIP point), ang (where the fingers point: 0 = up, 90 = right, 180 = down), size (px, wrist to fingertip) or k (px per hh: size = .8 k),
 //               pose: "wipe" (back of a flat hand, fingers together) | "open" (the palm, fingers apart, `open` 0..1: 0 = closed on nothing) | "hold" (closed round a string, a handle) | "lap" (lies, relaxed) | "push" (flat, fingers a little apart) | "shoulder" (hangs over an edge) | "pour" (round a pot handle),
 //               side: 1 | -1 (thumb: 1 = at the right when the fingers point up), ink 0..1 (black smear on the palm / fingertips; inkY moves it along the hand), rim (false = no ice rim), under 0..1 (coal light from below), press 0..1 (fingertips flatten), t })
 //     -> { svg, grip, wrist, tip, w } (screen px; w = width of the wrist: put an arm or a sleeve there). String(result) = svg.
-import * as NB from "../../legend-nb-look.mjs";
-import { leaf, P, S, softly, frame, inside } from "./nb-skin.mjs";
+import * as NB from "../../legend-np-look.mjs";
+import { leaf, P, S, softly, frame, inside } from "./np-skin.mjs";
 const { M, E, mix, hash, clamp, lerp, smoothPath } = NB;
 // one finger = a rounded lobe from (bx, by) to (tx, ty), r at the root and at the tip, bow sideways
 const lobe = (f, [bx, by, tx, ty, r0, r1, bow = 0]) => { const l = Math.hypot(tx - bx, ty - by) || 1, ux = (tx - bx) / l, uy = (ty - by) / l, nx = -uy, ny = ux, q = (u, s, r) => f(lerp(bx, tx, u) + nx * (s * r + bow * Math.sin(u * Math.PI)), lerp(by, ty, u) + ny * (s * r + bow * Math.sin(u * Math.PI))); return smoothPath([q(0, -1, r0), q(0.5, -1, lerp(r0, r1, 0.5)), q(1 - r1 * 0.7 / l, -0.98, r1), q(1 + r1 * 0.12 / l, -0.55, r1), q(1 + r1 * 0.12 / l, 0.55, r1), q(1 - r1 * 0.7 / l, 0.98, r1), q(0.5, 1, lerp(r0, r1, 0.5)), q(0, 1, r0)], true, 0.62); };

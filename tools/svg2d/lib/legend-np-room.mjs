@@ -1,6 +1,6 @@
-// Was it like this? (Noppera-bo): INSIDE THE DYER'S HOUSE, one room. Task D, 24 Dec 2026. Views and numbers: legend-nb-plan.mjs.
+// Was it like this? (Noppera-bo): INSIDE THE DYER'S HOUSE, one room. Task D, 24 Dec 2026. Views and numbers: legend-np-plan.mjs.
 // ============================== USAGE ==============================
-//   import { room } from "./legend-nb-room.mjs";     NB.resetIds(); NB.mood("home" | "pale" | "low", ..) first; const S = room("TEA", t, { steam: 1 });
+//   import { room } from "./legend-np-room.mjs";     NB.resetIds(); NB.mood("home" | "pale" | "low", ..) first; const S = room("TEA", t, { steam: 1 });
 //   ORDER: S.back -> people -> S.mid (what stands between them and us: the table with tray and cup, the basin) -> hands and things that lie ON it or in front -> S.front -> S.light (screen) -> CL.clothOver last. All NP screen px, inside NP.cam together with the people, 120 px past every edge.
 //   VIEWS   ENTRY 17 | TEA 19 | HER 20a | CLOTH 21 | YES 22, 23 | HANDS 24b | OVERUS 26, 27 (we lie on the floor: ceiling, beams, cloths hang towards us)
 //   o = { lampY (the lamp's height on the screen: the light centre follows), low 0..1 (light only from below, the big shadow climbs the wall; default 1 in YES and OVERUS, else 0), steam 0..1 (cup in TEA, basin in CLOTH), wind 0..1 (cloths on the beam, default .1),
@@ -8,8 +8,8 @@
 //         TEA: cup 0..1 (tea level, default 0), cup2 (false = without the second cup), pot: true (the pot stands on the tray; false = her hand has it: CL.teapot)      CLOTH: rag (true: a wet cloth hangs over the rim of the basin)      HANDS: lap (true: her indigo lap with the white waves; false: only the mats)
 //         big (0..1, the shadow of the one who sits before the lamp, on the wall: YES) }
 //   S.at = ENTRY { door, gap: { x0, x1 }, leaf: [x, y] (free edge: her palm), bolt: [x, y] (its lifted end: her hand), lantern: [x, y] (outside) }   TEA { table: y of the far edge, near: y, cup: [x, y] (rim), cup2, tray, pot: [x, y] (where it stands) }   CLOTH { basin: { x, y, w }, water: [x, y], rag: [x, y] }   HANDS { hands: [[x, y], [x, y]], cloth: [x, y] }   all: lamp: [x, y]
-import * as NB from "./legend-nb-look.mjs";
-import * as CL from "./legend-nb-cloth.mjs";
+import * as NB from "./legend-np-look.mjs";
+import * as CL from "./legend-np-cloth.mjs";
 import { slim } from "./legend-eg-slim.mjs";
 const { M, E, taper, smoothPath, lerp, clamp, hash, mix, patches } = NB;
 const { poly, fil, brush, clipTo, line, wood, plaster, hatch, crack, fogBand, indigo, pole, rope, ellP, rectQ, ease } = CL;

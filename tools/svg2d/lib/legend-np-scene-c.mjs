@@ -1,20 +1,20 @@
-// Was it like this? (Noppera-bo): THE SCENES, part C: the house, 15-24, 26-28, 30b-32 (SC, 24 Dec 2026). Sets = legend-nb-house / -room, cloths and tea things = -cloth, people = base/people/noppera, the creature = cast/nb-ghost, wiped skin = cast/nb-skin.
+// Was it like this? (Noppera-bo): THE SCENES, part C: the house, 15-24, 26-28, 30b-32 (SC, 24 Dec 2026). Sets = legend-np-house / -room, cloths and tea things = -cloth, people = base/people/noppera, the creature = cast/np-ghost, wiped skin = cast/np-skin.
 // ============================== USAGE ==============================
-//   import * as C from "./legend-nb-scene-c.mjs";      C.draw(shot, t, x) -> the frame body (the board has done resetIds + NB.mood and adds grade, vignette, grain)
+//   import * as C from "./legend-np-scene-c.mjs";      C.draw(shot, t, x) -> the frame body (the board has done resetIds + NB.mood and adds grade, vignette, grain)
 //   Framings, each a plain state -> whole frame body, right layer order inside:
 //     door 15 16 | doorfar 28b | entry 17 | shadows 18 | tea 19 | her 20a | cloth 21 | yes 22 23 (one take) | hands 24b | prints 24c | overus 26 27 (one take under the cloth) | pushout 28a | clothlane 30b | couple 31 | last 32;   20b, 24a = the marks (SB's marks, else the piece itself)
 //   Every state has { t (seconds of the shot), cam: { z, at, d, rot } }. Pure functions: no state, no random, no clock. Times come from the kit x (cues, words, LINE), never bare.
 // ===================================================================
-import * as NB from "./legend-nb-look.mjs";
-import * as NP from "./legend-nb-plan.mjs";
-import * as CL from "./legend-nb-cloth.mjs";
-import * as TH from "./legend-nb-things.mjs";
-import { house } from "./legend-nb-house.mjs";
-import { room } from "./legend-nb-room.mjs";
-import * as NG from "./folklore/cast/nb-ghost.mjs";
-import * as SK from "./folklore/cast/nb-skin.mjs";
-import { shiroHead } from "./folklore/cast/nb-heads.mjs";
-import { marks } from "./legend-nb-scene-b.mjs";
+import * as NB from "./legend-np-look.mjs";
+import * as NP from "./legend-np-plan.mjs";
+import * as CL from "./legend-np-cloth.mjs";
+import * as TH from "./legend-np-things.mjs";
+import { house } from "./legend-np-house.mjs";
+import { room } from "./legend-np-room.mjs";
+import * as NG from "./folklore/cast/np-ghost.mjs";
+import * as SK from "./folklore/cast/np-skin.mjs";
+import { shiroHead } from "./folklore/cast/np-heads.mjs";
+import { marks } from "./legend-np-scene-b.mjs";
 import { logArm, logHand } from "./limbs.mjs";
 import { act, shadowOf } from "./folklore/base/people/noppera.mjs";
 const { M, E, clamp, lerp, mix } = NB, V = NP.VIEWS;

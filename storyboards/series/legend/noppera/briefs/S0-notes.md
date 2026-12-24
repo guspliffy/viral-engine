@@ -9,7 +9,7 @@ Then in your own scenes:
 - The creature's feet are blocky: keep them in shadow, fog or outside the frame (LEGS: he crawls in front of them).
 - Two people in one picture: no arm through a body, no hand floating beside what it holds. Rim light on shoulders and arms too, not only heads.
 - Haru by the water (1, 3, 25, 29) = sad and strange, she searches. The wife in the house = still, pretty, late. A viewer must be able to tell them apart by movement alone: Haru trembles always, the wife never moves without a reason (she breathes hardly, blinks once in 5 s).
-- 25 is the emotional heart: same camera as frame 0 to the pixel; Haru's face as a relief under the skin (nb-skin haruSkin real face) must be recognisable for 0.8 s+: eyes open, tears, calling. Then closed over within 0.25 s.
+- 25 is the emotional heart: same camera as frame 0 to the pixel; Haru's face as a relief under the skin (np-skin haruSkin real face) must be recognisable for 0.8 s+: eyes open, tears, calling. Then closed over within 0.25 s.
 - 18: his shadow and hers differ in ONE look in the first half second (nose, chin, lips against egg). The big back comes so slowly that one notices it late; it never covers the difference before x.cues.back + 0.8.
 - 21-23: the cloth is wet, heavy, warm (a wisp of steam). His mouth on the cloth goes on moving: the strangest picture of the film, give it 1.2 s clear, biggest in the frame, nothing else beside it.
 - 27: smile tries in three steps, with a stop after each. The face hangs slightly wrong on the head (3 deg roll, 4 px low on one side).

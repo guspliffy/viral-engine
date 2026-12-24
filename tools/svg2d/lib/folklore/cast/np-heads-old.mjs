@@ -1,5 +1,5 @@
-// Was it like this?: THE OLD MAN'S FACE AND HEADCLOTH (P). Used by nb-heads.mjs only. Every wrinkle is typed by hand (the wipe goes over them at k 700).
-import { capShape, M, E, lerp, clamp, mix, path, D, fillP, shapeP, stroke, taper, curve, blob, sm, brush } from "./nb-heads-kit.mjs";
+// Was it like this?: THE OLD MAN'S FACE AND HEADCLOTH (P). Used by np-heads.mjs only. Every wrinkle is typed by hand (the wipe goes over them at k 700).
+import { capShape, M, E, lerp, clamp, mix, path, D, fillP, shapeP, stroke, taper, curve, blob, sm, brush } from "./np-heads-kit.mjs";
 export const OLD_WARP = ([u, v], i, yaw) => { const m = yaw < 100 ? lerp(0, 0.17, clamp(yaw / 88)) : 0.17, F = [1, 1, 0.97, 0.98, 0.985, 1.045, 1.05, 1.04, 1.03, 1.045, 1.05, 0.98, 1, 0.98, 1.05, 1.05, 0.99, 0.97, 1], z = yaw > 50 && i < 12 ? 1 + (F[i] - 1) * 0.2 : F[i]; return [m + (u - m) * z, v * (i > 9 && i < 15 ? 0.985 : 1)]; };
 // [points on the face (u for the right half, mirrored where g = 2), width, opacity]
 const LINES = [

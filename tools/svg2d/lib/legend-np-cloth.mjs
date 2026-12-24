@@ -1,6 +1,6 @@
 // Was it like this? (Noppera-bo): the CLOTHS (long indigo cloths, THE white wet cloth), the tea things, clappers, bolt, handprint, + the painter's kit house and room share. Task D, 24 Dec 2026.
 // ============================== USAGE ==============================
-//   import * as CL from "./legend-nb-cloth.mjs";      NB.resetIds(); NB.mood(..) first, as always. Screen px, t in seconds, every call is a pure function.
+//   import * as CL from "./legend-np-cloth.mjs";      NB.resetIds(); NB.mood(..) first, as always. Screen px, t in seconds, every call is a pure function.
 //   wetCloth(o) -> { svg, at: { patch: { x, y, w, h, ang }, hold: [x, y], tip: [x, y], corners } }        THE white damp cloth
 //        o = { form: "hang" (held by one point, falls open beside a face: 23) | "pad" (laid round a hand, strokes a face: 21, presses the mouth: 23) | "lay" (on a brow: 21 end, 22) | ["pad", "hang", u] (morph, nothing pops),
 //              x, y (centre of the calm plain patch, for "lay" / "pad" the middle of the cloth), w (width px), hold: [x, y] (hang: the hand's pinch; the cloth hangs from there, x / y then only say where the patch goes), ang (deg), sag 0..1 (hangs through),
@@ -17,7 +17,7 @@
 //   bolt({ x, y, w, h, u }) -> svg     wooden bar: u 0 = lifted, stands nearly upright on its peg at the left, 1 = fallen into both brackets (small bounce at the end); end: true -> [x, y] of its free end instead
 //   handprint(x, y, h, { rot, seed, side: 1 | -1 (thumb), run: px of the running drop, dry 0..1, a }) -> svg     bright blue, small, a woman's: palm, four short fingers, thumb
 //   The kit (house + room): poly rough fil brush clipTo bil wood plaster hatch crack fogBand paper tones
-import * as NB from "./legend-nb-look.mjs";
+import * as NB from "./legend-np-look.mjs";
 const { M, E, taper, smoothPath, wob, lerp, clamp, hash, mix, uid, patches } = NB;
 const r1 = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100, S = Math.sin, PI = Math.PI;
 export const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
