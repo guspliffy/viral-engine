@@ -21,7 +21,9 @@ export function frame({ x, y, h, yaw = 0, pitch = 0, roll = 0, soft = 1 }) {
   return { rot, out, P: (a, b, d) => out(rot([a, b, d])), h, yaw, pitch, roll };
 }
 export const lodOf = (h) => (h >= 800 ? 3 : h >= 330 ? 2 : h >= 170 ? 1 : 0);
-export function smooth(p, ten = 1 / 6) { let d = "M" + P2(p[0]); const g = (i) => p[clamp(i, 0, p.length - 1)]; for (let i = 0; i < p.length - 1; i++) { const a = g(i - 1), b = g(i), c = g(i + 1), e = g(i + 2); d += `C${P2([b[0] + (c[0] - a[0]) * ten, b[1] + (c[1] - a[1]) * ten])} ${P2([c[0] - (e[0] - b[0]) * ten, c[1] - (e[1] - b[1]) * ten])} ${P2(c)}`; } return d; }
+const rel = (a, b) => `${f1(b[0] - a[0])} ${f1(b[1] - a[1])}`, rd = (p) => [f1(p[0]), f1(p[1])];
+export function smooth(p, ten = 1 / 6) { let c0 = rd(p[0]), d = "M" + P2(c0); const N = p.length - 1; for (let i = 0; i < N; i++) { const a = p[Math.max(0, i - 1)], b = p[i], c = p[i + 1], e = p[Math.min(N, i + 2)], c1 = rd(c), q = rel(c0, [c[0] - (e[0] - b[0]) * ten, c[1] - (e[1] - b[1]) * ten]) + " " + rel(c0, c1); d += i ? "s" + q : `c${rel(c0, [b[0] + (c[0] - a[0]) * ten, b[1] + (c[1] - a[1]) * ten])} ${q}`; c0 = c1; } return d.replace(/ -/g, "-"); }
+export function line(p, close) { let c0 = rd(p[0]), d = "M" + P2(c0) + "l"; for (let i = 1; i < p.length; i++) { const c = rd(p[i]); d += (i > 1 ? " " : "") + rel(c0, c); c0 = c; } return d.replace(/ -/g, "-") + (close ? "z" : ""); }
 const area = (p) => { let a = 0; for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; } return a; };
 // closed shape out of two smooth sides that meet in points; always the same winding, so many of them add up to one union
 const leaf = (A, B) => { const all = [...A, ...B.slice().reverse()]; let a = A, b = B; if (area(all) < 0) { a = B; b = A; } return smooth(a) + "L" + smooth(b.slice().reverse()).slice(1) + "Z"; };
@@ -30,52 +32,52 @@ const leaf = (A, B) => { const all = [...A, ...B.slice().reverse()]; let a = A, 
 function locks(lod, seed, curtain) {
   const L = [], nb = [9, 11, 14, 16][lod];
   for (let i = 0; i < nb; i++) { const a = lerp(82, 278, (i + 0.5 * rnd(i, seed)) / (nb - 0.5)); L.push([a, lerp(0.95, 1.3, rnd(i, seed + 1)) * (1 - 0.12 * Math.abs(a - 180) / 90), lerp(0.07, 0.1, rnd(i, seed + 2)) * 14 / nb, 0, i]); }
-  const side = [[70, 1.02, .062], [84, 1.2, .07], [58, .74, .042], [97, 1.08, .06]].slice(0, [2, 3, 4, 4][lod]);
+  const side = [[80, 1.0, .056], [96, 1.18, .07], [68, .8, .034], [110, 1.06, .066]].slice(0, [2, 3, 4, 4][lod]);
   side.forEach(([a, l, w], i) => { L.push([a, l * lerp(.92, 1.06, rnd(i, seed + 4)), w, 1, 40 + i]); L.push([-a - 3, l * lerp(.86, 1.1, rnd(i, seed + 5)), w * 1.06, 1, 50 + i]); });
-  if (curtain) { const cur = [[-40, .5, .024], [31, .46, .024], [47, .62, .026], [-22, .33, .017], [14, .27, .015], [-52, .66, .024], [-9, .2, .012], [23, .36, .013], [-31, .4, .012], [38, .5, .012]].slice(0, [3, 5, 8, 10][lod]); cur.forEach(([a, l, w], i) => L.push([a, l, w, 2, 60 + i])); }
+  if (curtain) { const cur = [[-56, .56, .026], [50, .5, .024], [38, .37, .02], [-40, .33, .018], [66, .66, .026], [-70, .7, .026], [-18, .2, .012], [22, .27, .013], [-49, .46, .011], [58, .42, .011]].slice(0, [4, 6, 8, 10][lod]); cur.forEach(([a, l, w], i) => L.push([a, l, w, 2, 60 + i])); }
   return L;
 }
 export function mane(o) {
   const { h, t = 0, wind = 0, calm = 0, len = 1, fire = 1, curtain = true, seed = 3 } = o, lod = o.lod ?? lodOf(h), F = frame(o), G = frame({ ...o, soft: .45 });
-  const w1 = TAU / LOOP, am = 1 - .75 * calm, cR = mix("#3a0f10", E.flameR, fire), cO = mix("#5c1810", E.flameO, fire), cY = mix("#8a3014", E.flameY, fire), cD = mix(cR, INK, .62), lw = Math.max(2.2, h * .0125), tips = [];
+  const w1 = TAU / LOOP, am = 1 - .75 * calm, cR = mix("#3a0f10", E.flameR, fire), cO = mix("#5c1810", E.flameO, fire), cY = mix("#8a3014", E.flameY, fire), cD = mix(cR, INK, .5), lw = Math.max(1.8, h * .008), tips = [];
   const items = locks(lod, seed, curtain).map(([a, l, w, kind, id]) => {
     const s = Math.sin(a * D2R), c = Math.cos(a * D2R), ph = rnd(id, 9) * TAU, sd = s < 0 ? -1 : 1, back = 1 - (c + 1) / 2;
     // over the skull (turns with the head)
     const R = (q, y) => [s * .232 * q, y, c * (c > 0 ? .215 : .245) * q], top = kind === 2 ? 1.02 : 1.05;
     const p = [[sd * .008, -.572 - .012 * (kind < 2), lerp(.12, -.16, back)], [...R(.5 * top, -.612 + (kind === 2 ? .03 : 0))], [...R(.92 * top, -.535 + (kind === 2 ? .03 : 0))], [...R(1.1 * top, -.4)]].map(F.rot);
     // free fall: half of the head's tilt, half gravity
-    const fall = l * len - .3, seg = 7; let q = p[3], u0 = [...R(1.1 * top, -.4)];
+    const fall = Math.max(.12, l * len - .3), seg = 7, cut = kind === 2 ? clamp((l * len + .12) / (fall + .42), .3, 1) : 1; let q = p[3], u0 = [...R(1.1 * top, -.4)];
     if (fall > 0) for (let i = 1; i <= seg; i++) {
-      const u = i / seg, yy = -.4 + fall * u, fl = kind === 2 ? 1.1 + .1 * Math.sin(u * 3) : 1.12 + .3 * Math.sin(u * 2.5) + .16 * u * u * (rnd(id, 4) - .1), v = R(fl * top, yy), a3 = G.rot(v), b3 = G.rot(u0); u0 = v;
+      const u = i / seg, yy = -.4 + fall * u, fl = kind === 2 ? 1.1 + .1 * Math.sin(u * 3) : 1.1 + .07 * Math.sin(u * 3) + (.12 + .1 * rnd(id, 4)) * u, v = R(fl * top, yy), a3 = G.rot(v), b3 = G.rot(u0); u0 = v;
       q = [q[0] + a3[0] - b3[0] + wind * .05 * u, q[1] + a3[1] - b3[1], q[2] + a3[2] - b3[2]]; p.push(q);
     }
-    const n = p.length - 1, pts = p.map((v, i) => { const u = i / n, sway = am * (kind === 2 ? .009 : .02) * u * (Math.sin(u * 8 + w1 * t + ph) + .5 * Math.sin(u * 15 + 2 * w1 * t + ph * 2)); return F.out([v[0] + sway, v[1] + sway * .3, v[2]]); });
+    if (cut < 1) { const m = p.length - 1, o2 = p.slice(); for (let i = 1; i <= m; i++) { const g = i / m * cut * m, k = Math.min(m - 1, Math.floor(g)); p[i] = [0, 1, 2].map((q2) => lerp(o2[k][q2], o2[k + 1][q2], g - k)); } }
+    const n = p.length - 1, pts = p.map((v, i) => { const u = i / n, sway = am * (kind === 2 ? .011 : .026) * u * (Math.sin(u * 8 + w1 * t + ph) + .4 * Math.sin(u * 14 + 2 * w1 * t + ph * 2)); return F.out([v[0] + sway, v[1] + sway * .3, v[2]]); });
     const N = pts.length, at = (u) => { const g = clamp(u) * (N - 1), i = Math.min(N - 2, Math.floor(g)), k = g - i, A = pts[i], B = pts[i + 1]; let dx = B[0] - A[0], dy = B[1] - A[1]; if (i < N - 2) { dx = lerp(dx, pts[i + 2][0] - A[0], k * .5); dy = lerp(dy, pts[i + 2][1] - A[1], k * .5); } const L = Math.hypot(dx, dy) || 1; return { p: [lerp(A[0], B[0], k), lerp(A[1], B[1], k)], d: [dx / L, dy / L], nn: [-dy / L, dx / L] }; };
-    const W = (u) => w * h * (kind === 2 ? Math.pow(Math.sin(Math.PI * Math.min(1, .16 + u * .84)), .7) * (1 - .25 * u) : (.3 + .7 * sm(0, .38, u)) * (1 - sm(.5, 1, u) ** 1.3));
+    const W = (u) => w * h * (kind === 2 ? sm(-.15, .3, u) * (1 - u) ** .75 * (1 + .25 * Math.sin(u * 11 + ph + w1 * t)) : (.3 + .7 * sm(0, .38, u)) * (1 - sm(.5, 1, u) ** 1.3));
     const mz = pts.reduce((z, v) => z + v[2], 0) / N; tips.push(pts[N - 1].slice(0, 2));
     // band of a tone: from u0 to u1, scale k, shifted by e; plus tongues that travel to the root
     const band = (ua, ub, k, e, nt, ls, q0) => {
-      const A = [], B = [], m = lod > 1 ? 11 : 8; for (let i = 0; i <= m; i++) { const v = i / m, u = lerp(ua, ub, v), z = at(u), wv = W(u) * k * (ua > 0 || ub < 1 ? Math.pow(Math.sin(Math.PI * clamp(v * .98 + .01)), .6) : 1), r = .16 * am * Math.sin(u * 17 + 2 * w1 * t + ph + q0), c0 = e * W(u); A.push([z.p[0] + z.nn[0] * (c0 + wv * (1 + r)), z.p[1] + z.nn[1] * (c0 + wv * (1 + r))]); B.push([z.p[0] + z.nn[0] * (c0 - wv * (1 - r)), z.p[1] + z.nn[1] * (c0 - wv * (1 - r))]); }
+      const A = [], B = [], m = lod > 2 ? 10 : lod > 1 ? 8 : 6; for (let i = 0; i <= m; i++) { const v = i / m, u = lerp(ua, ub, v), z = at(u), wv = W(u) * k * (ua > 0 || ub < 1 ? Math.pow(Math.sin(Math.PI * clamp(v * .98 + .01)), .6) : 1), r = .16 * am * Math.sin(u * 17 + 2 * w1 * t + ph + q0), c0 = e * W(u); A.push([z.p[0] + z.nn[0] * (c0 + wv * (1 + r)), z.p[1] + z.nn[1] * (c0 + wv * (1 + r))]); B.push([z.p[0] + z.nn[0] * (c0 - wv * (1 - r)), z.p[1] + z.nn[1] * (c0 - wv * (1 - r))]); }
       let d = leaf(A, B);
-      for (let j = 0; j < nt; j++) {
-        const u = fr((j + rnd(id, j + 20 + q0)) / nt - (t / LOOP) * (nt > 3 ? 1 : 1)), env = Math.sin(Math.PI * u) ** .8 * sm(.12, .3, u) * (1 - .55 * calm); if (env < .05) continue;
-        const uu = lerp(ua, ub, .1 + .85 * u), sg = rnd(id, j + 40 + q0) < (kind === 1 || kind === 0 ? (sd > 0 ? .3 : .7) : .5) ? 1 : -1, z = at(uu), wv = W(uu) * k, L = ls * h * env * lerp(.7, 1.3, rnd(id, j + 60)), bs = L * .42, lean = .5 + .18 * Math.sin(w1 * t + j * 2 + ph);
-        const E0 = [z.p[0] + z.nn[0] * sg * wv * .72 + e * W(uu) * z.nn[0], z.p[1] + z.nn[1] * sg * wv * .72 + e * W(uu) * z.nn[1]], dir = [z.d[0] * (1 - lean * .4) + z.nn[0] * sg * lean, z.d[1] * (1 - lean * .4) + z.nn[1] * sg * lean];
-        const tip = [E0[0] + dir[0] * L + z.d[0] * L * .35, E0[1] + dir[1] * L + z.d[1] * L * .35], a0 = [E0[0] - z.d[0] * bs, E0[1] - z.d[1] * bs], b0 = [E0[0] + z.d[0] * bs * .9, E0[1] + z.d[1] * bs * .9], ma = [lerp(a0[0], tip[0], .5) + z.nn[0] * sg * L * .16, lerp(a0[1], tip[1], .5) + z.nn[1] * sg * L * .16], mb = [lerp(b0[0], tip[0], .5) - z.nn[0] * sg * L * .02 + z.d[0] * L * .02, lerp(b0[1], tip[1], .5) - z.nn[1] * sg * L * .02];
-        d += leaf([a0, ma, tip], [b0, mb, tip]);
+      for (let j = 0; j < nt; j++) {   // a lick: leaves the lock, its tip streams down and out; it travels up into the scalp and dies there
+        const u = fr((j + .8 * rnd(id, j + 20)) / nt - t / LOOP), env = Math.sin(Math.PI * u) ** .8 * sm(.03, .2, u) * (1 - .55 * calm); if (env < .06) continue;
+        const uu = .05 + .85 * u, sg = rnd(id, j + 40) < (sd > 0 ? .28 : .72) ? 1 : -1, z = at(uu), wv = W(uu), L = ls * h * env * lerp(.8, 1.5, rnd(id, j + 60)), out = .5 + .14 * Math.sin(w1 * t + j * 2 + ph), cu = .1 * Math.sin(2 * w1 * t + j + ph), full = k > .8 ? 1 : k > .5 ? .8 : .56, fat = (.2 + .1 * rnd(id, j + 90)) * (k > .8 ? 1 : k > .5 ? .56 : .24);
+        const A = [], B = [], m = lod > 1 ? 5 : 4; for (let i = 0; i <= m; i++) { const v = i / m * full, al = -.42 + 1.55 * v, ac = out * v * v * 1.25 - .55 * Math.max(0, v - .62) ** 1.5 + cu * v * v - .04, wd = fat * Math.sin(Math.PI * Math.min(1, .3 + .7 * i / m)) ** .85, dl = Math.hypot(1.55, out * 2.5 * v), ta = 1.55 / dl, tc = out * 2.5 * v / dl, q = (g) => { const a = al - tc * g, c = ac + ta * g; return [z.p[0] + z.d[0] * a * L + z.nn[0] * sg * (wv * .5 + c * L), z.p[1] + z.d[1] * a * L + z.nn[1] * sg * (wv * .5 + c * L)]; }; A.push(q(wd)); B.push(q(-wd)); }
+        d += leaf(A, B);
       }
       return d;
     };
-    const red = band(0, 1, 1, 0, kind === 2 ? 0 : [2, 3, 4, 5][lod], kind === 0 ? .13 : .1, 0), or = band(0, kind === 2 ? 1 : .93, kind === 2 ? .66 : .64, 0, kind === 2 ? 0 : [1, 2, 3, 4][lod], .07, 1);
-    let ye = kind === 2 ? band(.03, .8, .3, .1, 0, 0, 2) : band(.12, .8, .27, (rnd(id, 7) - .5) * .5, [0, 1, 2, 2][lod], .05, 2), hair = "";
-    if (lod > 1 && kind !== 2) for (let j = 0; j < lod; j++) hair += band(.06 + .1 * rnd(id, j + 70), .7 + .25 * rnd(id, j + 75), .045, (rnd(id, j + 80) - .5) * 1.3, 0, 0, 3 + j);
+    const nl = [1, 2, 3, 4][lod], ll = kind === 0 ? .17 : .13, red = band(0, 1, 1, 0, kind === 2 ? 0 : nl, ll, 0), or = band(0, kind === 2 ? 1 : .94, kind === 2 ? .66 : .62, 0, kind === 2 ? 0 : nl, ll, 1);
+    let ye = kind === 2 ? band(.03, .8, .3, .1, 0, 0, 2) : band(.1, .82, .26, (rnd(id, 7) - .5) * .4, lod < 1 ? 0 : nl, ll, 2), hair = "";
+    if (lod > 1 && kind !== 2) for (let j = 0; j < lod - 1; j++) hair += band(.06 + .1 * rnd(id, j + 70), .7 + .25 * rnd(id, j + 75), .045, (rnd(id, j + 80) - .5) * 1.3, 0, 0, 3 + j);
     return { mz, kind, red, or, ye, hair, id };
   });
   const pt = (d, c, extra = "") => (d ? `<path d="${d}" fill="${c}"${extra}/>` : ""), st = (c, w) => ` stroke="${c}" stroke-width="${f1(w)}" stroke-linejoin="round" paint-order="stroke"`, J = (L, k) => L.map((v) => v[k]).join("");
   const B = items.filter((v) => v.kind !== 2 && v.mz < 0).sort((a, b) => a.mz - b.mz), S = items.filter((v) => v.kind !== 2 && v.mz >= 0).sort((a, b) => a.mz - b.mz), C = items.filter((v) => v.kind === 2 && v.mz > -.03).sort((a, b) => a.mz - b.mz);
   const back = pt(J(B, "red"), cR, st(INK, lw * 2)) + pt(J(B, "or"), cO) + pt(J(B, "ye"), cY) + pt(J(B, "hair"), mix(cR, INK, .15));
   const each = (L, k) => L.map((v) => pt(v.red, cR, st(cD, lw * k)) + pt(v.or, cO) + pt(v.ye, cY) + pt(v.hair, mix(cR, INK, .1))).join("");
-  const front = S.length || C.length ? pt(J(S, "red"), INK, st(INK, lw * 2)) + each(S, .8) + each(C, 1) : "";
+  const front = S.length || C.length ? pt(J(S, "red"), INK, st(INK, lw * 2)) + each(S, .55) + each(C, .8) : "";
   return { back, front, svg: back + front, tips };
 }
 export function sparks({ from, to, t = 0, n = 12, spread = 160, r = 6, seed = 1 }) {

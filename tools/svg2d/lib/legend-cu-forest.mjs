@@ -1,15 +1,17 @@
 // The footprints (Curupira): THE FOREST. R1. USAGE header follows when the views stand.
 import * as CU from "./legend-cu-look.mjs";
 import * as CP from "./legend-cu-plan.mjs";
+import { V2, frog } from "./legend-cu-forest2.mjs";
+export { frog };
 const { M, E, INK, mix, hash, lerp, clamp } = CU;
 // ================================================================ pens
 let DEC = 1; export const prec = (d) => { const o = DEC; DEC = d; return o; };      // coordinates to 1 / DEC px: whole px for what stands still, prec(10) for what moves
-const rnd = (v) => Math.round(v * DEC) / DEC, r2 = (v) => Math.round(v * 100) / 100, TAU = Math.PI * 2, RAD = Math.PI / 180;
+const rnd = (v) => Math.round(v * DEC) / DEC, TAU = Math.PI * 2; export const r2 = (v) => Math.round(v * 100) / 100; const RAD = Math.PI / 180;
 export const jit = (s, a = 1) => (hash(s) * 2 - 1) * a;
 const num = (v) => { const s = "" + rnd(v); return s.replace(/^(-?)0\./, "$1."); }, rel = (dx, dy) => { const a = num(dx), b = num(dy); return (a[0] === "-" ? "" : " ") + a + (b[0] === "-" ? "" : " ") + b; };
 export const P = (p, close = true) => { let x = rnd(p[0][0]), y = rnd(p[0][1]), d = `M${num(x)} ${num(y)}l`; for (let i = 1; i < p.length; i++) { const X = rnd(p[i][0]), Y = rnd(p[i][1]); d += rel(X - x, Y - y); x = X; y = Y; } return d + (close ? "Z" : ""); };
 export const C = (p, close = true, ten = 0.5) => { const N = p.length, at = (i) => (close ? p[(i + N) % N] : p[clamp(i, 0, N - 1)]); let x = rnd(p[0][0]), y = rnd(p[0][1]), d = `M${num(x)} ${num(y)}c`;
-  for (let i = 0; i < (close ? N : N - 1); i++) { const a = at(i - 1), b = at(i), c = at(i + 1), e = at(i + 2), q = ten / 3, X = rnd(c[0]), Y = rnd(c[1]); d += rel(b[0] + (c[0] - a[0]) * q - x, b[1] + (c[1] - a[1]) * q - y) + rel(c[0] - (e[0] - b[0]) * q - x, c[1] - (e[1] - b[1]) * q - y) + rel(X - x, Y - y); x = X; y = Y; } return d + (close ? "Z" : ""); };
+  for (let i = 0; i < (close ? N : N - 1); i++) { const a = at(i - 1), b = at(i), c = at(i + 1), e = at(i + 2), q = ten / 3, X = rnd(c[0]), Y = rnd(c[1]); d += (i ? "" : rel(b[0] + (c[0] - a[0]) * q - x, b[1] + (c[1] - a[1]) * q - y)) + rel(c[0] - (e[0] - b[0]) * q - x, c[1] - (e[1] - b[1]) * q - y) + rel(X - x, Y - y); x = X; y = Y; if (!i) d += "s"; } return d.replace(/s$/, "") + (close ? "Z" : ""); };
 export const O = (p, ten = 0.5) => C(p, false, ten);
 export const oval = (x, y, rx, ry = rx) => `M${num(x - rx)} ${num(y)}a${num(rx)} ${num(ry)} 0 1 0 ${num(2 * rx)} 0a${num(rx)} ${num(ry)} 0 1 0 ${num(-2 * rx)} 0Z`;
 const op = (a) => (a != null && a < 0.996 ? ` opacity="${r2(a)}"` : ""), bl = (b) => (b ? ` style="mix-blend-mode:${b}"` : "");
@@ -32,7 +34,7 @@ export function limb(p) {
   return Object.assign(f, { N, p, len: p.slice(1).reduce((s, q, i) => s + Math.hypot(q[0] - p[i][0], q[1] - p[i][1]), 0) });
 }
 // a hand-cut band along it, pinched at both ends
-const band = (f, u0, u1, v0, v1, seed = 1, amp = 0.05, S = 0) => { S = S || Math.max(3, Math.round((u1 - u0) * f.N * 1.6)); const a = [], b = []; for (let i = 0; i <= S; i++) { const s = i / S, u = lerp(u0, u1, s), k = Math.sin(Math.PI * clamp(s * 0.94 + 0.03)) ** 0.45; a.push(f(u, v0)); b.unshift(f(u, lerp(v0, v1, k) + jit(seed + i * 3.1, amp) * k)); } return C([...a, ...b], true, 0.45); };
+export const band = (f, u0, u1, v0, v1, seed = 1, amp = 0.05, S = 0) => { S = S || Math.max(3, Math.round((u1 - u0) * f.N * 1.6)); const a = [], b = []; for (let i = 0; i <= S; i++) { const s = i / S, u = lerp(u0, u1, s), k = Math.sin(Math.PI * clamp(s * 0.94 + 0.03)) ** 0.45; a.push(f(u, v0)); b.unshift(f(u, lerp(v0, v1, k) + jit(seed + i * 3.1, amp) * k)); } return C([...a, ...b], true, 0.45); };
 const strip = (f, u0, u1, v, seed, amp = 0.03) => { const S = Math.max(2, Math.round((u1 - u0) * f.N * 1.1)); return O(Array.from({ length: S + 1 }, (_, i) => f(lerp(u0, u1, i / S), v + jit(seed + i * 2.3, amp)))); };
 // light of a lamp or a fire on a limb: a hard rim on the side that faces it, as wide as the light is strong
 function rim(f, L, col, core, k = 1) {
@@ -59,7 +61,7 @@ export function bark(p, o = {}) {
   return out + rim(f, o.lamp, o.lampC, o.lampK) + rim(f, o.fire, o.fireC, o.fireK);
 }
 // ================================================================ green things
-const leafD = (x, y, l, a, w) => { const c = Math.cos(a), s = Math.sin(a), q = (u, v) => [rnd(u * c - v * s), rnd(u * s + v * c)], [ax, ay] = q(l * 0.45, w), [bx, by] = q(l, 0), [dx, dy] = q(-l * 0.55, -w); return `M${num(x)} ${num(y)}q${rel(ax, ay)}${rel(bx, by)}${rel(dx, dy)}${rel(-bx, -by)}`; };
+export const leafD = (x, y, l, a, w) => { const c = Math.cos(a), s = Math.sin(a), q = (u, v) => [rnd(u * c - v * s), rnd(u * s + v * c)], [ax, ay] = q(l * 0.45, w), [bx, by] = q(l, 0), [dx, dy] = q(-l * 0.55, -w); return `M${num(x)} ${num(y)}q${rel(ax, ay)}${rel(bx, by)}${rel(dx, dy)}${rel(-bx, -by)}`; };
 // sprays of leaves: list [[x, y, rx, ry] ...] flat cushions with leaves that hang down over the lower edge; o { n (density), l (leaf length), d (dark), t, wind, seed, lit [dx, dy] = where the light comes from, hi 0..1 }
 export function leaves(list, o = {}) {
   const l = o.l ?? 44, sd = o.seed ?? 1, dep = o.d ?? 0, to = o.to ?? M.dark, dk = (c) => (dep ? mix(c, to, dep) : c), lx = o.lit?.[0] ?? 0.2, ly = o.lit?.[1] ?? 0.9; let out = "";
@@ -117,7 +119,7 @@ export const TREES = { L: TL, R: TR };
 export const tree = (T, o = {}, m = (p) => p, sd = 1) => T.map(([p, k, d], i) => bark(p.map(m), { ...o, d: clamp((o.d ?? 0) + d), root: k === "r", moss: k === "r" ? o.moss ?? 0.5 : 0, seed: sd * 100 + i * 13 })).join("");
 // far trunks: silhouettes that go up out of the picture, forked; one flat tone
 export function farTrees(list, col, sd = 1) { let d = ""; for (const [i, [x, y, w, l = 0]] of list.entries()) { const s = sd * 31 + i * 7; d += C(outline([[x - w * 0.1, y, w * 2.1], [x, y - 110, w * 1.15], [x + l * 0.4 + jit(s, 14), y - 520, w * 0.92], [x + l * 0.8, y - 900, w * 0.85], [x + l, -160, w * 0.8]])); for (let j = 0; j < 2; j++) { const q = j ? 1 : -1, Y = y - 560 - 170 * hash(s + j), X = x + l * 0.45; const b = 1 + hash(s + j * 5); d += C(outline([[X, Y + 90, w * 0.3], [X + q * (12 + w * 0.5), Y - 20, w * 0.42], [X + q * (50 * b + w * 0.7), Y - 100, w * 0.32], [X + q * (76 * b + w), Y - 230, w * 0.24], [X + q * (130 * b + w), Y - 330, w * 0.1]])); } } return fill(d, col); }
-const outline = (p) => { const f = limb(p), S = f.N * 2, a = [], b = []; for (let i = 0; i <= S; i++) { a.push(f(i / S, 0.5)); b.unshift(f(i / S, -0.5)); } return [...a, ...b]; };
+export const outline = (p) => { const f = limb(p), S = f.N * 2, a = [], b = []; for (let i = 0; i <= S; i++) { a.push(f(i / S, 0.5)); b.unshift(f(i / S, -0.5)); } return [...a, ...b]; };
 // a dark bush silhouette along y: leafy upper edge
 export const scrub = (x0, x1, y, h, col, sd = 1, l = 60) => { const n = Math.round((x1 - x0) / 34); let d = ""; const top = []; for (let i = 0; i <= n; i++) { const x = lerp(x0, x1, i / n), Y = y - h * (0.45 + 0.55 * hash(sd + i * 1.7)); top.push([x, Y]); d += leafD(x, Y + 14, l * (0.7 + 0.6 * hash(sd + i)), -Math.PI / 2 + jit(sd + i * 3, 0.9), l * 0.22) + leafD(x + 10, Y + 20, l * 0.9, -Math.PI / 2 + jit(sd + i * 5, 1.3), l * 0.2); } return fill(C([...top, [x1, y + 60], [x0, y + 60]], true, 0.3) + d, col); };
 // ================================================================ the mud, drawn through a camera c of CP.CAMS. o { far, near (metres Y), wide (metres X to each side), seed, pools [[X, Y, rx, ry] ...], n (marks), lamp, fire, t, col [near, far], lampY, fireY (screen y where their light lies on the mud) }
@@ -131,9 +133,10 @@ export function mud(c, o = {}) {
   for (let i = 0; i < N * 0.4; i++) { const [X, Y] = pick(i + 200); lt += worldBlob(c, X, Y, 0.12 + 0.42 * hash(sd + i * 1.1), 0.025 + 0.06 * hash(sd + i * 2.1), sd + i * 13, 9, 0.3); }
   for (let i = 0; i < N * 0.3; i++) { const [X, Y] = pick(i + 400); wet += worldBlob(c, X, Y, 0.1 + 0.26 * hash(sd + i * 1.9), 0.008 + 0.018 * hash(sd + i * 2.3), sd + i * 11, 8, 0.3); }
   for (let i = 0; i < N * 0.45; i++) { const [X, Y] = pick(i + 600), L = 0.1 + 0.34 * hash(sd + i * 1.4), b = 0.02 + 0.05 * hash(sd + i); cr += O(c.poly([[X - L, Y, 0], [X - L * 0.4, Y + b, 0], [X + L * 0.3, Y + b * 0.7, 0], [X + L, Y - b * 0.3, 0]])); }
-  for (let i = 0; i < N * 0.22; i++) { const [X, Y] = pick(i + 800), q = c.project([X, Y, 0]), r = q.s * (0.012 + 0.022 * hash(sd + i * 3.3)); st += oval(q.x, q.y, r * 1.5, r); stl += oval(q.x - r * 0.3, q.y - r * 0.35, r * 0.8, r * 0.35); }
-  for (let i = 0; i < N * 0.3; i++) { const [X, Y] = pick(i + 950), q = c.project([X, Y, 0]), l = q.s * (0.05 + 0.05 * hash(sd + i * 2.7)), e = leafD(q.x, q.y, l, hash(sd + i) * TAU, l * 0.2); if (i % 3) bits += e; else bitl += e; }
-  const base = g0 + fill(box(-140, top, 1220, bot), u0), marks = fill(dk, mix(S.D, M.dark, 0.2), 0.6) + fill(lt, mix(S.c, S.L, 0.6), 0.5) + line(cr, mix(S.D, INK, 0.5), 3, 0.7) + fill(wet, M.mudW, 0.5) + cut(st, mix(M.rockD, S.D, 0.4), 2.5) + fill(stl, M.rock, 0.7) + cut(bits, mix(S.D, M.leafD, 0.35), 2) + cut(bitl, mix(S.c, M.leaf, 0.35), 2);
+  for (let i = 0; i < N * 0.22; i++) { const [X, Y] = pick(i + 800), q = c.project([X, Y, 0]), r = q.s * (o.stone ?? 1) * (0.012 + 0.022 * hash(sd + i * 3.3)); st += oval(q.x, q.y, r * 1.5, r); stl += oval(q.x - r * 0.3, q.y - r * 0.35, r * 0.8, r * 0.35); }
+  for (let i = 0; i < N * 0.3; i++) { const [X, Y] = pick(i + 950), q = c.project([X, Y, 0]), l = q.s * (o.stone ?? 1) * (0.05 + 0.05 * hash(sd + i * 2.7)), e = leafD(q.x, q.y, l, hash(sd + i) * TAU, l * 0.2); if (i % 3) bits += e; else bitl += e; }
+  let sp = "", sl = ""; for (let i = 0; i < N * 1.1; i++) { const [X, Y] = pick(i + 1500, 1.3), q = c.project([X, Y, 0]), w = q.s * (o.stone ?? 1) * (0.012 + 0.05 * hash(sd + i * 2.9)), e = `M${num(q.x)} ${num(q.y)}q${rel(rnd(w), rnd(-w * 0.3))}${rel(rnd(w * 2), rnd(jit(sd + i, w * 0.2)))}`; if (i % 2) sp += e; else sl += e; }
+  const base = g0 + fill(box(-140, top, 1220, bot), u0), marks = fill(dk, mix(S.D, M.dark, 0.2), 0.6) + fill(lt, mix(S.c, S.L, 0.6), 0.5) + line(sp, mix(S.D, INK, 0.25), 3.4, 0.7) + line(sl, S.L, 2.6, 0.55) + line(cr, mix(S.D, INK, 0.5), 3, 0.7) + fill(wet, M.mudW, 0.5) + cut(st, mix(M.rockD, S.D, 0.4), 2.5) + fill(stl, M.rock, 0.7) + cut(bits, mix(S.D, M.leafD, 0.35), 2) + cut(bitl, mix(S.c, M.leaf, 0.35), 2);
   const pools = (o.pools ?? []).map(([X, Y, rx, ry], i) => pool(c, X, Y, rx, ry, { ...o, seed: sd + i * 9 })).join("");
   prec(pr);
   let rt = "", rl = ""; for (let i = 0; i < N * 0.1; i++) { const [X, Y] = pick(i + 1200, 1.2), L = 0.3 + 0.5 * hash(sd + i * 1.6), p = [[X - L, Y], [X - L * 0.3, Y + jit(sd + i, 0.09)], [X + L * 0.4, Y + jit(sd + i * 2, 0.09)], [X + L, Y + jit(sd + i * 3, 0.12)]].map(([a, b], j) => { const q = c.project([a, b, 0]); return [q.x, q.y, q.s * [0.012, 0.05, 0.04, 0.006][j]]; }), f = limb(p); rt += C(outline(p)); rl += band(f, 0.1, 0.85, f(0.5, 0.5)[1] < f(0.5, -0.5)[1] ? 0.42 : -0.42, 0.05, i, 0.03); }
@@ -147,7 +150,7 @@ export function pool(c, X, Y, rx, ry, o = {}) {
   let ri = ""; if (o.ring != null) { const v = o.ring; if (v > 0 && v < 1) ri = line(oval(q.x, q.y, W2 * 0.85 * v, H2 * 0.85 * v), M.mudW, 3 * (1.2 - v), 0.9 * (1 - v)); }
   return fill(rim0, M.mudL, 0.75) + g + cut(d, u, clamp(s * 0.012, 3, 7), mix(M.mudD, INK, 0.6)) + clip(d, fill(dr, M.dark, 0.35) + fill(hi, mix(M.mudW, "#ffffff", 0.35), 0.75) + fill(fr, E.ember, 0.85 * (o.fire?.a ?? 0)) + ri);
 }
-const lens = (x, y, w, h) => { const o = DEC; DEC = 10; const d = `M${num(x - w)} ${num(y)}q${rel(w * 0.5, -h)}${rel(w, -h * 0.25)}t${rel(w, h * 0.25)}q${rel(-w * 0.6, h * 0.8)}${rel(-w, h * 0.35)}t${rel(-w, -h * 0.35)}Z`; DEC = o; return d; };
+export const lens = (x, y, w, h) => { const o = DEC; DEC = 10; const d = `M${num(x - w)} ${num(y)}q${rel(w * 0.5, -h)}${rel(w, -h * 0.25)}t${rel(w, h * 0.25)}q${rel(-w * 0.6, h * 0.8)}${rel(-w, h * 0.35)}t${rel(-w, -h * 0.35)}Z`; DEC = o; return d; };
 // what lamp and fire do to the mud: a pool of light with hand-cut streaks in it
 export function mudLight(c, o = {}) {
   const t = o.t ?? 0, sd = o.seed ?? 1, L = o.lamp, F = o.fire; let s = "";
@@ -163,11 +166,11 @@ export const fireflies = (list, o = {}) => { const t = o.t ?? 0, col = mix(M.mos
 export const smokes = (list, k, t) => (k > 0.02 ? list.map(([x, y, h], i) => { const a = clamp(k * 1.5 - i * 0.5 / list.length); if (a < 0.02) return ""; const p = []; for (let j = 0; j <= 7; j++) { const u = j / 7; p.push([x + Math.sin(u * 5 - t * 1.6 + i * 2.1) * h * 0.09 * u, y - h * a ** 0.4 * u, 3 + h * 0.07 * Math.sin(Math.PI * Math.min(1, u * 1.02 + 0.02))]); } const pr = prec(10), d = C(outline(p)); prec(pr); return fill(d, E.smoke, 0.34 * a); }).join("") : "");
 // the night behind the trees: deep blue-green, a pale mist opening round [x, y], three depths of trunks, the black river
 export function nightBack(o = {}) {
-  const [x, y] = o.open ?? [545, 820], rx = o.rx ?? 470, ry = o.ry ?? 800, t = o.t ?? 0, br = o.bright ?? 1, ho = o.hor ?? 1200, fog = mix(M.sky2, M.riverL, 0.34 * br), s0 = mix(M.sky, M.far, 0.55);
-  const [g, u] = grad("r", [x, y, rx, ry], [[0, fog], [0.35, mix(fog, M.sky2, 0.45)], [0.72, mix(M.sky2, M.far, 0.6)], [1, s0]]);
-  let s = g + fill(box(-140, -140, 1220, 2060), u) + farTrees(o.t3 ?? [[330, ho, 26, 10], [470, ho - 10, 20, -8], [610, ho - 6, 24, 14], [735, ho, 28, -12]], mix(fog, M.trunkF, 0.42), 3) + mist(ho - 170, 110, { t, seed: 5, a: 0.34 * br, col: fog });
-  if (o.river !== false) { const yy = ho - 38; s += fill(C([[-140, yy], [200, yy - 8], [560, yy - 4], [900, yy - 10], [1220, yy], [1220, yy + 46], [560, yy + 42], [-140, yy + 46]]), mix(M.river, M.dark, 0.7)); let d = ""; for (let i = 0; i < 14; i++) d += lens(x + jit(i * 3.7, 330) + Math.sin(t * 0.8 + i) * 9, yy + 5 + 34 * hash(i * 1.9), 22 + 50 * hash(i * 2.3), 2.6); s += fill(d, M.riverL, 0.75 * br); }
-  s += scrub(-140, 1220, ho + 26, 44, mix(M.far, M.trunkF, 0.35), 7, 40) + farTrees(o.t2 ?? [[262, ho + 40, 60, -26], [838, ho + 40, 64, 20]], mix(M.trunkF, M.far, 0.35), 5) + mist(ho - 60, 70, { t, seed: 9, a: 0.26 * br, col: fog });
+  const [x, y] = o.open ?? [545, 820], rx = o.rx ?? 470, ry = o.ry ?? 800, t = o.t ?? 0, br = o.bright ?? 1, ho = o.hor ?? 1200, dim = (c) => (br < 1 ? mix(M.dark, c, 0.3 + 0.7 * br) : c), fog = dim(mix(M.sky2, M.riverL, 0.34 * br)), s0 = dim(mix(M.sky, M.far, 0.55));
+  const [g, u] = grad("r", [x, y, rx, ry], [[0, fog], [0.35, mix(fog, dim(M.sky2), 0.45)], [0.72, dim(mix(M.sky2, M.far, 0.6))], [1, s0]]);
+  let s = g + fill(box(-140, -140, 1220, 2060), u) + farTrees(o.t3 ?? [[330, ho, 26, 10], [470, ho - 10, 20, -8], [610, ho - 6, 24, 14], [735, ho, 28, -12]], mix(fog, dim(M.trunkF), 0.42), 3) + mist(ho - 170, 110, { t, seed: 5, a: 0.34 * br, col: fog });
+  if (o.river !== false) { const yy = ho - 38; s += fill(C([[-140, yy], [200, yy - 8], [560, yy - 4], [900, yy - 10], [1220, yy], [1220, yy + 46], [560, yy + 42], [-140, yy + 46]]), mix(M.river, M.dark, 0.7)); let d = ""; for (let i = 0; i < 14; i++) d += lens(x + jit(i * 3.7, 330) + Math.sin(t * 0.8 + i) * 9, yy + 5 + 34 * hash(i * 1.9), 22 + 50 * hash(i * 2.3), 2.6); s += fill(d, dim(M.riverL), 0.75 * br); }
+  s += scrub(-140, 1220, ho + 26, 44, dim(mix(M.far, M.trunkF, 0.35)), 7, 40) + farTrees(o.t2 ?? [[262, ho + 40, 60, -26], [838, ho + 40, 64, 20]], dim(mix(M.trunkF, M.far, 0.35)), 5) + mist(ho - 60, 70, { t, seed: 9, a: 0.26 * br, col: fog });
   return s;
 }
 // ================================================================ VIEWS
@@ -189,8 +192,45 @@ V.ROOTS = (o) => {
   const front = fern(-50, 1950, 270, { ...G, seed: 12, d: 0.3, a0: -100, a1: -20, n: 5 }) + fern(1130, 1950, 260, { ...G, seed: 13, d: 0.3, a0: -160, a1: -80, n: 5 });
   return { back, ground: f.marks, front, light: mist(1190, 60, { t, seed: 2, a: 0.1 }) + fireflies([[210, 960], [470, 420], [900, 1180], [660, 1130], [90, 1250]], { t }), at: { opening: [330, 440, 760, 1230] } };
 };
-export const VIEW_NAMES = () => Object.keys(V);
+// the same two trees for the other night pictures: moved and scaled about a point; only = which limbs (index list)
+export const mv = (k, px, py, dx = 0, dy = 0, kw = k) => ([x, y, w]) => [px + (x - px) * k + dx, py + (y - py) * k + dy, w * kw];
+export const some = (T, ix) => ix.map((i) => T[i]);
+const wallGap = (m, col) => fill(C([[-300, 500], [40, 500], [90, 900], [190, 1150], [330, 1290], [250, 1390], [90, 1440], [-300, 1460]].map(([x, y]) => m([x, y, 1]))), col) + fill(C([[1380, 500], [960, 480], [900, 900], [830, 1100], [690, 1260], [800, 1370], [960, 1440], [1380, 1460]].map(([x, y]) => m([x, y, 1]))), col);
+// cfg: { hor, bright, open, rx, ry, d (trees darker), mL, mR (moves), L, R (limbs), mud: [cam, cfg], crown, ferns }
+function night(o, q) {
+  const { t, wind } = o, G = { t, wind }, lg = litOf(o), gap = mix(M.dark, INK, 0.3), mL = q.mL ?? mv(1, 0, 0), mR = q.mR ?? mL, all = [...Array(TR.length).keys()], f = q.mud && mud(q.mud[0], { seed: 4, n: 80, t, lamp: o.lamp, fire: o.fire, ...q.mud[1] }), ho = q.hor, bush = mix(M.dark, mix(M.trunkF, M.far, 0.5), 0.3 + 0.7 * Math.min(1, q.bright ?? 1));
+  const back = nightBack({ t, hor: ho, bright: q.bright, open: q.open, rx: q.rx, ry: q.ry, t2: q.t2, t3: q.t3, river: q.river }) + (q.scrub === false ? "" : scrub(40, 420, ho + 80, 330, bush, 33, 110) + scrub(680, 1060, ho + 80, 330, bush, 35, 110)) + (f ? f.base : "") + (q.mid ?? "")
+    + (q.gap === false ? "" : wallGap(q.mL ? mL : (p) => p, gap)) + tree(some(TL, q.L ?? all.slice(0, 10)), { ...lg, d: q.d ?? 0, moss: q.moss }, mL, 1) + tree(some(TR, q.R ?? all), { ...lg, d: q.d ?? 0, moss: q.moss }, mR, 2) + (q.over ?? "");
+  return { back, ground: f ? f.marks : "" };
+}
+// PRINTLOW near (15B), CLEAR ...: cameras that the plan does not have; prints on them go through R.at.cam
+const CAM_NEAR = { C: [0, -0.42, 1.15], pitch: 68, F: 1250, cy: 980 };
+V.PRINTLOW = (o) => {
+  const { t, wind } = o, G = { t, wind };
+  if (o.near) { const c = CP.cam(CAM_NEAR), f = mud(c, { far: 0.95, near: -0.9, wide: 0.62, farWide: 1.1, top: -140, seed: 12, n: 120, dark: 0, roots: false, stone: 0.45, pools: [[0.33, 0.36, 0.13, 0.08], [-0.36, -0.34, 0.12, 0.09]], t, lamp: o.lamp, fire: o.fire, lampY: o.lamp && o.lamp.at[1] + 60 }); return { back: f.base, ground: f.marks, front: "", light: "", at: { cam: c } }; }
+  const c = CP.cam(CP.CAMS.PRINTLOW), m = mv(1.12, 540, 1400, 0, -742), n = night(o, { hor: 560, open: [540, 330], rx: 480, ry: 420, mL: m, L: [0, 3, 5, 6, 7, 8, 9], R: [0, 4, 6, 7, 8, 9, 10], scrub: false, t2: [[230, 620, 80, -26], [860, 620, 84, 20]], t3: [[360, 580, 30, 10], [480, 580, 24, -8], [620, 580, 28, 14], [740, 580, 32, -12]], mud: [c, { far: 4.2, near: -1.02, wide: 1.25, farWide: 1.7, top: 612, seed: 6, n: 100, stone: 0.7, pools: [[-0.62, 0.42, 0.3, 0.14], [0.8, 1.25, 0.42, 0.18], [0.42, -0.62, 0.17, 0.05]] }], moss: 0.6 });
+  return { ...n, front: "", light: mist(610, 70, { t, seed: 2, a: 0.24 }) + fireflies([[180, 420], [700, 300], [930, 560]], { t }), at: { cam: c } };
+};
+V.GIANT = (o) => {
+  const { t, wind } = o, G = { t, wind }, c = CP.cam({ ...CP.CAMS.ROOTS, cy: 1090 }), m2 = ([x, y, w]) => [540 + (x - 540) * 0.8, y * 0.8 + 230 - Math.max(0, 420 - y) * 0.9, w * 0.8], mL = mv(1.3, 0, 1400, -130, 40, 1.25), mR = mv(1.3, 1080, 1400, 130, 40, 1.25), far = tree(some(TL, [3, 6, 8, 5]), { ...litOf(o), d: 0.34, to: M.far, lines: 3 }, m2, 5) + tree(some(TR, [4, 6, 7, 9]), { ...litOf(o), d: 0.34, to: M.far, lines: 3 }, m2, 6);
+  const n = night(o, { hor: 1150, open: [545, 780], ry: 720, mL, mR, L: [0, 3, 6, 7, 8], R: [0, 4, 7, 8, 9], gap: true, scrub: false, mid: wallGap(m2, mix(M.dark, M.far, 0.3)) + far, moss: 0.95, mud: [c, { far: 2.6, near: -2, wide: 2.5, farWide: 0.4, top: 1190, seed: 8, n: 60, pools: [[-0.35, -0.2, 0.4, 0.13]] }], over: leaves([[90, -10, 220, 70], [420, -30, 200, 60], [760, -20, 220, 64], [1010, 0, 190, 70]], { ...G, seed: 5, d: 0.2, l: 42 }) + vine([-20, 40], [330, -40], 190, { ...G, seed: 2, w: 9 }) + vine([900, -40], null, 620, { ...G, seed: 4, w: 8, leaves: 13, l: 40, swing: 0.6 }) });
+  const F0 = CP.VIEWS.GIANT.frogs, y = 26, r = [[-150, 1610, 150], [70, 1520 + y * 2, 118], [230, 1500 + y * 2.4, 104], [390, 1558 + y * 2, 108], [560, 1590 + y * 2.2, 112], [720, 1560 + y * 2, 104], [850, 1490 + y * 2.5, 112], [1000, 1480 + y * 2, 130], [1230, 1420, 170]];
+  const S = o.frogs === false ? "" : F0.map(([x, Y, k], i) => frog({ x, y: Y, k, t, seed: i + 1, sing: 1, ...(o.frogs?.[i] ?? {}) })).join("");
+  const front = fern(40, 1700, 260, { ...G, seed: 4, a0: -110, a1: -10, n: 5 }) + fern(1060, 1650, 250, { ...G, seed: 6, a0: -170, a1: -80, n: 5 }) + bark(r, { ...litOf(o), root: true, moss: 0.9, seed: 77, lit: [540, 0], lines: 6 }) + S;
+  return { ...n, front, light: mist(1180, 80, { t, seed: 2, a: 0.16 }) + smokes([[225, 930, 260], [300, 1100, 230], [860, 980, 270], [800, 1130, 220], [120, 760, 240], [960, 800, 250]], o.smoke, t) + (o.smoke > 0.9 ? "" : fireflies([[330, 700], [760, 620], [450, 1080], [690, 1000]], { t, a: 1 - o.smoke })), at: { cam: c, frogs: F0, moss: [[225, 930], [300, 1100], [860, 980], [800, 1130]] } };
+};
+V.BIG = (o) => {
+  const { t, wind } = o, G = { t, wind }, c = CP.cam({ ...CP.CAMS.ROOTS, cy: 1040 }), n = night(o, { hor: 1130, open: [540, 720], rx: 500, ry: 760, mL: mv(1.08, 0, 1400, -70, -70), mR: mv(1.08, 1080, 1400, 70, -70), L: [0, 1, 3, 4, 5, 6, 7, 8, 9], R: [0, 1, 3, 4, 5, 6, 7, 8, 9], moss: 0.4, mud: [c, { far: 2.7, near: -2.2, wide: 2.5, farWide: 0.36, top: 1146, seed: 9, n: 80, pools: [[-0.55, 0.12, 0.34, 0.12], [0.62, -0.75, 0.36, 0.11], [-0.7, -1.1, 0.34, 0.09]] }],
+    over: leaves([[110, -10, 220, 64], [420, 10, 150, 46], [660, 0, 150, 50], [960, -10, 210, 66]], { ...G, seed: 8, d: 0.14, l: 40 }) + vine([-30, 60], [170, -30], 150, { ...G, seed: 1, w: 8 }) + vine([860, 40], [1120, 160], 190, { ...G, seed: 5, w: 9, leaves: 5, l: 34 }) + fern(20, 1330, 220, { ...G, seed: 5, a0: -110, a1: 10 }) + fern(1070, 1330, 230, { ...G, seed: 6, a0: -190, a1: -70 }) });
+  return { ...n, front: "", light: mist(1110, 60, { t, seed: 2, a: 0.12 }), at: { cam: c } };
+};
+V.FACE = (o) => { const { t } = o, n = night(o, { hor: 1700, open: [540, 900], rx: 640, ry: 980, bright: 0.45, d: 0.34, mL: mv(1.5, 0, 700, -230, 60), mR: mv(1.5, 1080, 700, 230, 60), L: [0, 3, 6, 8], R: [0, 4, 8, 9], gap: false, scrub: false, river: false, t3: [[250, 1900, 40, 10], [420, 1900, 34, -8], [700, 1900, 40, 14], [850, 1900, 44, -12]], t2: [[150, 1950, 90, -20], [940, 1950, 96, 20]] }); return { ...n, front: "", light: mist(1500, 160, { t, seed: 4, a: 0.12 }), at: {} }; };
+V.FALL = (o) => { const { t } = o, c = CP.cam({ ...CP.CAMS.ROOTS, cy: 1130 }), n = night(o, { hor: 1290, open: [560, 900], rx: 620, ry: 820, bright: 0.25, d: 0.46, mL: mv(1.12, 0, 1400, -60, 60), mR: mv(1.12, 1080, 1400, 60, 60), L: [0, 1, 3, 6, 8], R: [0, 4, 5, 7, 9], moss: 0, mud: [c, { far: 2, near: -2, wide: 2.5, farWide: 0.6, top: 1310, seed: 14, n: 52, dark: 0.55, pools: [[0.72, -0.9, 0.36, 0.11]] }] }); return { ...n, front: "", light: mist(1300, 60, { t, seed: 2, a: 0.1 }), at: { cam: c } }; };
+V.EYES = (o0) => { const o = { ...o0, lamp: o0.lamp && { ...o0.lamp, a: 0.35 * (o0.lamp.a ?? 1) } }, d = mix(M.dark, INK, 0.55), [g, u] = grad("r", [540, 1300, 900, 1200], [[0, mix(M.dark, M.trunkD, 0.35)], [0.5, d], [1, INK]]); return { back: g + fill(box(-140, -140, 1220, 2060), u) + tree(some(TL, [0, 3, 8]), { ...litOf(o), d: 0.86, to: INK, moss: 0, lines: 2 }, mv(1.4, 0, 800, -230, 0), 1) + tree(some(TR, [0, 4, 9]), { ...litOf(o), d: 0.86, to: INK, moss: 0, lines: 2 }, mv(1.4, 1080, 800, 230, 0), 2), ground: "", front: "", light: "", at: { flame: CP.VIEWS.EYES.flame } }; };
+V.SEARCH = (o) => { const { t, wind } = o, G = { t, wind }, c = CP.cam({ C: [0, -2.6, 1.05], pitch: 11, F: 1350, cy: 1080 }), n = night(o, { hor: 1070, open: [540, 640], rx: 460, ry: 640, bright: 0.62, d: 0.4, mL: mv(1.2, 0, 1400, -110, -190), mR: mv(1.2, 1080, 1400, 110, -190), L: [0, 1, 3, 5, 6, 7, 8, 9], R: [0, 1, 4, 6, 7, 8, 9, 10], moss: 0.4, mud: [c, { far: 3.4, near: -1.35, wide: 1.5, farWide: 0.9, top: 1096, seed: 16, n: 84, stone: 0.8, pools: [[0.7, 0.1, 0.34, 0.12], [-0.75, -0.55, 0.26, 0.07]] }], over: leaves([[90, -10, 220, 70], [480, -30, 220, 50], [960, -10, 220, 70]], { ...G, seed: 8, d: 0.4, l: 42, hi: 0 }) + vine([880, -20], null, 520, { ...G, seed: 4, w: 8, d: 0.3, leaves: 9, l: 38 }) }); return { ...n, front: "", light: mist(1090, 60, { t, seed: 2, a: 0.16 }) + fireflies([[170, 620], [880, 560], [700, 380]], { t }), at: { cam: c } }; };
+V.TOES = (o) => { const { t } = o, c = CP.cam(CP.CAMS.TOES), n = night(o, { hor: 540, open: [540, 300], rx: 520, ry: 420, bright: 0.45, d: 0.4, mL: mv(1.3, 0, 1400, -120, -790), mR: mv(1.3, 1080, 1400, 120, -790), L: [0, 3, 6, 8], R: [0, 4, 7, 9], scrub: false, moss: 0, t2: [[260, 640, 80, -26], [840, 640, 84, 20]], mud: [c, { far: 2.6, near: -1, wide: 0.62, farWide: 1.6, top: 590, seed: 18, n: 70, dark: 0.45, stone: 0.5, pools: [[0.36, 0.55, 0.16, 0.12]] }] }); return { ...n, front: "", light: mist(600, 70, { t, seed: 2, a: 0.14 }), at: { cam: c } }; };
+export const VIEW_NAMES = () => [...Object.keys(V), ...Object.keys(V2)];
 export function forest(view, o = {}) {
-  if (!V[view]) throw new Error(`curupira forest: no view "${view}" (have ${Object.keys(V).join(", ")})`);
-  return V[view]({ t: 0, wind: 0.3, smoke: 0, late: 0, seed: 1, ...o });
+  const f = V[view] ?? V2[view]; if (!f) throw new Error(`curupira forest: no view "${view}" (have ${VIEW_NAMES().join(", ")})`);
+  return f({ t: 0, wind: 0.3, smoke: 0, late: 0, seed: 1, ...o });
 }

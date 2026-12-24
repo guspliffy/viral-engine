@@ -52,7 +52,7 @@ export const CAMS = {
   PRINTLOW: { C: [0, -1.5, 0.62], pitch: 14, F: 1250, cy: 940 },
   TOES: { C: [0, -1.55, 0.95], pitch: 30, F: 2300, cy: 1330 },
   YARD: { C: [0.5, 13.2, 2.4], pitch: 6, yaw: 180, F: 1560, cy: 1000 },
-  YARDTOP: { C: [0.45, -2.3, 5.0], pitch: 36, F: 1230, cy: 930 },
+  YARDTOP: { C: [0.36, -2.0, 7.0], pitch: 43, F: 1400, cy: 930 },             // higher and steeper: far prints stay readable, both trails clear
   TREES: { C: [1.0, 3.9, 1.7], pitch: 14, F: 1250, cy: 960 },
 };
 // ---- the yard (metres)

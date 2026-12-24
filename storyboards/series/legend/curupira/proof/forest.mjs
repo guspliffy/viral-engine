@@ -8,5 +8,15 @@ const V = CP.VIEWS, S = {
   roots: () => [
     shot("night", "ROOTS", { lamp: { at: [255, 1500], r: 700, a: 1 }, fire: { at: [610, 700], a: .8 } }, (c) => trail("it", [[-3, .3], [3, .22]], { cam: c, t: 1.3, step: .62 }), beast(V.ROOTS.people.it) + doll(V.ROOTS.people.hunter)),
     shot("night", "ROOTS", {}, (c) => trail("it", [[-3, .3], [3, .22]], { cam: c, t: 1.3, step: .62 }))],
+  night: () => { const lamp = (x, y, r = 700, a = 1) => ({ at: [x, y], r, a }), P = V; return [
+    shot("night", "PRINTLOW", { fire: lamp(760, 300, 900, .8) }, (c) => trail("it", [[-3, .3], [3, .12]], { cam: c, t: 1.3, step: .62 })),
+    shot("night", "PRINTLOW", { near: true, lamp: lamp(300, 500, 900) }, (c, R) => print("it", { cam: R.at.cam, pos: [0, 0], toes: 150, foot: "R", glow: 1, t: 1, deep: true })),
+    shot("night", "GIANT", { lamp: lamp(690, 1180, 620), smoke: .7, frogs: [{ sing: 1 }, { sing: .6, look: .5 }, { sing: 0, still: 1, look: -1 }] }, () => "", doll(P.GIANT.people.hunter)),
+    shot("night", "BIG", { fire: lamp(540, 760, 1000, 1) }, () => "", beast(P.BIG.people.it)),
+    shot("night", "FACE", { fire: lamp(540, 900, 900, 1) }, () => "", beast(P.FACE.people.it)),
+    shot("night", "FALL", { lamp: lamp(430, 1560, 420, .7), fire: lamp(760, 720, 800, .8) }, () => "", doll(P.FALL.people.hunter)),
+    shot("night", "EYES", { lamp: lamp(540, 1480, 900, .5) }, () => "", doll(P.EYES.people.hunter)),
+    shot("night", "SEARCH", { lamp: lamp(330, 1230, 720) }, () => "", doll(P.SEARCH.people.hunter)),
+    shot("night", "TOES", { lamp: lamp(860, 1100, 760), fire: lamp(430, 1400, 500, .3) }, (c) => print("it", { cam: c, pos: [-.12, .1], toes: 120, foot: "R", glow: 1, t: 1, deep: true }), doll(P.TOES.people.hunter))]; },
 };
-const list = S[what](); await snap(list, out, { w: +(process.argv[4] ?? 480), cols: 3 });
+const list = S[what](); await snap(list, out, { w: +(process.argv[4] ?? (what === 'roots' ? 480 : 232)), cols: 5 });

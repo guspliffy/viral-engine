@@ -16,12 +16,12 @@
 // ===================================================================
 import * as CU from "../../legend-cu-look.mjs";
 import * as CP from "../../legend-cu-plan.mjs";
-import { mane, sparks, frame, lodOf, smooth } from "./curupira-fire.mjs";
+import { mane, sparks, frame, lodOf, smooth, line } from "./curupira-fire.mjs";
 const { M, E, INK, lerp, clamp, mix, uid } = CU;
 const D2R = Math.PI / 180, TAU = Math.PI * 2, f1 = (v) => Math.round(v * 10) / 10, P2 = (p) => `${f1(p[0])} ${f1(p[1])}`;
 const rnd = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + 7.3) * 43758.5453; return s - Math.floor(s); };
 const sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); };
-const poly = (p) => "M" + p.map(P2).join("L") + "Z", open = (p) => "M" + p.map(P2).join("L");
+const poly = (p) => line(p, true);
 const fill = (d, c, a = 1) => (d ? `<path d="${d}" fill="${c}"${a < 1 ? ` opacity="${Math.round(a * 100) / 100}"` : ""}/>` : "");
 const inked = (d, c, w, col = INK) => `<path d="${d}" fill="${c}" stroke="${col}" stroke-width="${f1(w)}" stroke-linejoin="round" paint-order="stroke"/>`;
 const clip = (d, inner) => { if (!inner) return ""; const id = uid("h"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${inner}</g>`; };
@@ -34,10 +34,10 @@ function stroke(p, w, mode = 0) {
 }
 
 // ---------------------------------------------------------------- the skull as a surface: half width, front, back at every height (unit = h)
-const ROW = [[-.6, .03, .02, .03], [-.57, .1, .09, .12], [-.52, .15, .145, .18], [-.42, .195, .19, .225], [-.32, .21, .212, .235], [-.27, .214, .222, .235], [-.2, .222, .195, .22], [-.13, .232, .2, .19], [-.06, .205, .222, .15], [-.01, .165, .236, .12], [.04, .14, .232, .1]];
+const ROW = [[-.6, .03, .02, .03], [-.57, .1, .09, .12], [-.52, .15, .145, .18], [-.42, .195, .19, .225], [-.32, .21, .212, .235], [-.27, .214, .222, .235], [-.2, .222, .195, .22], [-.13, .232, .2, .19], [-.06, .205, .222, .12], [-.015, .165, .236, .06], [.04, .138, .232, .0]];
 const row = (y) => { let i = 0; while (i < ROW.length - 2 && ROW[i + 1][0] < y) i++; const A = ROW[i], B = ROW[i + 1], u = clamp((y - A[0]) / (B[0] - A[0])); return [1, 2, 3].map((k) => lerp(A[k], B[k], u)); };
 const EX = 2 / 2.35, sp = (v) => Math.sign(v) * Math.abs(v) ** EX;
-const azOf = (x, y) => { const q = clamp(x / row(y)[0], -1, 1); return Math.sign(q) * Math.asin(Math.abs(q) ** (1 / EX)) / D2R; };
+const azOf = (x, y) => { const q = clamp(x / row(Math.max(y, -.5))[0], -1, 1); return Math.sign(q) * Math.asin(Math.abs(q) ** (1 / EX)) / D2R; };
 const skull = (a, y, r = 1) => { const [w, f, b] = row(y), s = sp(Math.sin(a * D2R)), c = sp(Math.cos(a * D2R)); return [w * s * r, y, (c > 0 ? f : b) * c * r]; };
 
 export function head(o) {
@@ -47,7 +47,7 @@ export function head(o) {
   let LV = [-.42, -.6, .68], la = 0; const mid = F.P(0, 0, .1);
   if (lit) { const dx = lit.from[0] - mid[0], dy = lit.from[1] - mid[1], l = Math.hypot(dx, dy) || 1; la = clamp(lit.a ?? 1); LV = [lerp(LV[0], dx / l * .85, la), lerp(LV[1], dy / l * .85, la), lerp(LV[2], .5, la)]; }
   const dk = (c) => mix(c, "#07070b", dim * .94), ash = mix(M.barkL, M.ash, .5), lamp = (c, k) => mix(c, E.lampPool, la * k);
-  const RAMP = [M.barkD, M.barkS, M.bark, mix(M.bark, M.barkL, .55), mix(M.barkL, M.ash, .22), mix(M.barkL, M.ash, .6)].map((c, i) => dk(lamp(c, [0, .02, .06, .12, .2, .3][i]))), HI = dk(lamp(mix(M.ash, "#b0a398", .35), .5)), RIM = dk(mix(M.barkR, E.flameO, .35)), GAP = dk(M.barkD);
+  const RAMP = [M.barkD, M.barkS, mix(M.bark, M.ash, .06), mix(mix(M.bark, M.barkL, .6), M.ash, .12), mix(M.barkL, M.ash, .4), mix(M.barkL, M.ash, .85)].map((c, i) => dk(lamp(c, [0, .02, .06, .12, .2, .3][i]))), HI = dk(lamp(mix(M.ash, "#b0a398", .35), .5)), RIM = dk(mix(M.barkR, E.flameO, .35)), GAP = dk(M.barkD);
   // what of the surface can be seen: azimuth range per height
   const seen = new Map(), range = (y) => { const k = Math.round(y * 100); if (seen.has(k)) return seen.get(k); let A = 0, B = 0, a0 = 9, b0 = -9; for (let i = -92; i <= 92; i += 4) { const a = -yaw + i, p = skull(a, k / 100), X = p[0] * cy + p[2] * sy; if (X > b0) { b0 = X; B = a; } if (X < a0) { a0 = X; A = a; } } const r = [A, B]; seen.set(k, r); return r; };
   const vis = (a, y) => { const [A, B] = range(y); return clamp(a, A, B); };
@@ -70,11 +70,10 @@ export function head(o) {
     }
     if (op.grain) inn += op.grain(base, low, hi);
     if (lod > 0) { // light on the edges that look to the light, its own fire on the outer edges
-      let L = "", R = "";
-      const N = scr.length, sg = area(scr) > 0 ? 1 : -1;
-      for (let j = 0; j < N; j++) { const p = scr[j], e = scr[(j + 1) % N], l = Math.hypot(e[0] - p[0], e[1] - p[1]); if (l < 2.5 * S) continue; const nx = (e[1] - p[1]) / l * sg, ny = -(e[0] - p[0]) / l * sg, g = nx * -sx + ny * -sy2, w = lwi * (lod > 1 ? 1 : 1.3), I = (u, k) => [lerp(p[0], e[0], u) - nx * k, lerp(p[1], e[1], u) - ny * k];
-        if (g > .35 && rnd(seed, j + 30) > .25) L += stroke([I(.06, w * 1.3), I(.5, w * 1.6), I(.7 + .26 * rnd(seed, j), w * 1.3)], w * (1 + g * .5));
-        const far = clamp(Math.abs(p[0] - mid[0]) / (h * .2)); if (rim > 0 && nx * Math.sign(p[0] - mid[0]) > .25 && far > .45 && rnd(seed, j + 50) > .15) R += stroke([I(.02, w * 1.2), I(.5, w * 1.5), I(.98, w * 1.2)], w * 1.7 * rim * far); }
+      let L = "", R = ""; const N = scr.length, sg = area(scr) > 0 ? 1 : -1, w = lwi * (lod > 1 ? 1 : 1.3), nr = scr.map((p, k) => { const e = scr[(k + 1) % N], l = Math.hypot(e[0] - p[0], e[1] - p[1]) || 1; return [(e[1] - p[1]) / l * sg, -(e[0] - p[0]) / l * sg]; });
+      const runs = (ok, max, k0, wd) => { let D = "", run = []; const st = Math.max(0, nr.findIndex((n, k) => !ok(n, k))); const end = () => { if (run.length > 1) { const len = run.reduce((a, p, k) => a + (k ? Math.hypot(p[0] - run[k - 1][0], p[1] - run[k - 1][1]) : 0), 0); if (len > h * .02) D += stroke(run, wd); } run = []; }; for (let q = 0; q <= N; q++) { const k = (st + q) % N, n = nr[k]; if (q < N && ok(n, k) && run.length <= max) { const e = scr[(k + 1) % N], p = scr[k]; if (!run.length) run.push([p[0] - n[0] * k0, p[1] - n[1] * k0]); run.push([e[0] - n[0] * k0, e[1] - n[1] * k0]); } else end(); } return D; };
+      L = runs((n, k) => n[0] * -sx + n[1] * -sy2 > .3 && rnd(seed, k + 30) > .12, 5, w * 1.5, w * 1.7);
+      if (rim > 0) R = runs((n, k) => { const s2 = Math.sign(scr[k][0] - mid[0]); return n[0] * s2 > .2 && Math.abs(scr[k][0] - mid[0]) > h * .1; }, 8, w * 1.5, w * 2.3 * rim);
       inn += fill(L, HI, .8) + fill(R, RIM);
     }
     return inked(d, inn ? low : base, op.lw ?? lw) + (inn ? clip(d, inn) : "");
@@ -85,7 +84,7 @@ export function head(o) {
     for (let j = 0; j < n; j++) { const v = ((j + .2 + .6 * rnd(seed, j)) / n - .5) * span, u0 = -.55 + .5 * rnd(seed, j + 7), u1 = u0 + .35 + .5 * rnd(seed, j + 8), m = lod > 2 ? 6 : 4, pts = []; for (let i = 0; i <= m; i++) { const u = lerp(u0, u1, i / m) * leng, w = v + (op.bow ?? 0) * (u / leng) ** 2 * span + .005 * Math.sin(u * 38 + seed + v * 12); pts.push(onA((a0 + a1) / 2 + (u * dx - w * dy) / .0036, (y0 + y1) / 2 + u * dy + w * dx, op.r ?? 1)); } if (j % 3 === 1) G += stroke(pts, lwi * .75); else D += stroke(pts, lwi * (j % 3 ? 1 : 1.7)); }
     return fill(D, mix(low, GAP, .6)) + fill(G, hi);
   };
-  const plate = (P, seed, op = {}) => { const Q = rough(P, seed, op.amp ?? .006), L = sides(P), r = op.r ?? 1.02, scr = Q.map((q) => onA(q.a, q.y, r)), ca = L.reduce((s, p) => s + p.a, 0) / L.length, cY = L.reduce((s, p) => s + p.y, 0) / L.length, [A, B] = range(cY); if (ca < A - 16 || ca > B + 16) { if (L.every((p) => p.a < A) || L.every((p) => p.a > B)) return ""; } return slab(scr, 1.35 + 2.3 * shade(vis(ca, cY), cY) + (op.t ?? 0) + (rnd(seed, 77) - .5) * .5, seed, { grain: grainOf(P, seed, op) }); };
+  const plate = (P, seed, op = {}) => { const Q = rough(P, seed, op.amp ?? .006), L = sides(P), r = op.r ?? 1.02, scr = Q.map((q) => onA(q.a, q.y, r)), ca = L.reduce((s, p) => s + p.a, 0) / L.length, cY = L.reduce((s, p) => s + p.y, 0) / L.length, [A, B] = range(cY); if (ca < A - 16 || ca > B + 16) { if (L.every((p) => p.a < A) || L.every((p) => p.a > B)) return ""; } return slab(scr, 1.55 + 2.4 * shade(vis(ca, cY), cY) + (op.t ?? 0) + (rnd(seed, 77) - .5) * .5, seed, { grain: grainOf(P, seed, op) }); };
   // a crack with ember in it: it breathes, never all of them together
   const crack = (P, seed, w = 1, op = {}) => { const L = sides(P), Q = []; for (let i = 0; i < L.length - 1; i++) { const n = 2; for (let j = 0; j < n; j++) { const u = j / n; Q.push(onA(lerp(L[i].a, L[i + 1].a, u) + (j ? (rnd(seed, i) - .5) * 4 : 0), lerp(L[i].y, L[i + 1].y, u), op.r ?? 1.02)); } } Q.push(onA(L[L.length - 1].a, L[L.length - 1].y, op.r ?? 1.02)); return ember(Q, seed, w); };
   const ember = (Q, seed, w = 1) => { const span = Math.max(...Q.map((p) => p[0])) - Math.min(...Q.map((p) => p[0])) + Math.max(...Q.map((p) => p[1])) - Math.min(...Q.map((p) => p[1])); if (span < h * .012) return ""; const g = cracks * (.55 + .45 * Math.sin(TAU * t / 4 + seed * 1.7)), k = lw * w; return fill(stroke(Q, k * 2.3, 0), INK) + fill(stroke(Q, k * 1.35, 0), mix(E.emberD, E.ember, .35 + .65 * g)) + (lod > 0 && g > .12 ? fill(stroke(Q.slice(0, Math.max(3, Math.ceil(Q.length * .8))), k * .62 * (.4 + .6 * g), 0), mix(E.ember, E.emberCore, g)) : ""); };
@@ -99,7 +98,7 @@ export function head(o) {
   const base = rad.map((r, i) => { const a = (i + .5) / rays * TAU, q = r * (1 + (rnd(i, 5) - .6) * .02); return [C0[0] + Math.cos(a) * q, C0[1] + Math.sin(a) * q]; });
 
   // ---------------- jaw: hangs, sways, a little crooked
-  const sway = 1 + .014 * Math.sin(TAU * t / 4 + 1), jy = (lerp(.02, .435, jaw / .85) - .385) * 1 * sway, tilt = .05 + .012 * Math.sin(TAU * t / 4), JP = (b, y, r = 1) => { const s = Math.sin(b * D2R), c = Math.cos(b * D2R), w = lerp(.128, .07, clamp((y - .3) / .2)) * r, X = w * s, Y = y + jy + X * tilt, Z = .005 + (.17 - .05 * clamp(jaw)) * c * r; return F.P(X, Y, Z); };
+  const sway = 1 + .014 * Math.sin(TAU * t / 4 + 1), jy = (lerp(.02, .435, jaw / .85) - .385) * 1 * sway, tilt = .05 + .012 * Math.sin(TAU * t / 4), JP = (b, y, r = 1) => { const s = Math.sin(b * D2R), c = Math.cos(b * D2R), w = lerp(.142, .078, clamp((y - .3) / .2)) * r, X = w * s, Y = y + jy + X * tilt, Z = .005 + (.17 - .05 * clamp(jaw)) * c * r; return F.P(X, Y, Z); };
   const jawVis = (b) => { const v = -yaw; return clamp(b, v - 95, v + 95); };
   // ---------------- mouth: a black sock between the boards
   const sockRow = (v) => { const y = lerp(-.02, .43 + jy, v), w = lerp(.135, .098, v), R = []; for (let a = -90; a <= 90; a += 30) R.push(F.P(w * Math.sin(a * D2R), y + w * Math.sin(a * D2R) * tilt * v, lerp(.075, .08, v) - Math.cos(a * D2R) * .13)); return R; };
@@ -117,7 +116,7 @@ export function head(o) {
 
   // ---------------- teeth: wet green glass
   const tooth = (b0, b1, tip, seed, broke = 0) => {
-    const w = Math.hypot(b1[0] - b0[0], b1[1] - b0[1]), c = [(b0[0] + b1[0]) / 2, (b0[1] + b1[1]) / 2], len = Math.hypot(tip[0] - c[0], tip[1] - c[1]) || 1, ax = [(tip[0] - c[0]) / len, (tip[1] - c[1]) / len], nx = [-ax[1], ax[0]], hw = Math.max(w / 2, len * .1), bow = (rnd(seed, 1) - .5) * len * .16, Q = (u, v) => [c[0] + ax[0] * len * u + nx[0] * (v * hw + bow * Math.sin(u * 2.6)), c[1] + ax[1] * len * u + nx[1] * (v * hw + bow * Math.sin(u * 2.6))];
+    const w = Math.hypot(b1[0] - b0[0], b1[1] - b0[1]), c = [(b0[0] + b1[0]) / 2, (b0[1] + b1[1]) / 2], len = Math.hypot(tip[0] - c[0], tip[1] - c[1]) || 1, ax = [(tip[0] - c[0]) / len, (tip[1] - c[1]) / len], nx = [-ax[1], ax[0]], hw = Math.max(w * .56, len * .13), bow = (rnd(seed, 1) - .5) * len * .16, Q = (u, v) => [c[0] + ax[0] * len * u + nx[0] * (v * hw + bow * Math.sin(u * 2.6)), c[1] + ax[1] * len * u + nx[1] * (v * hw + bow * Math.sin(u * 2.6))];
     const A = broke ? [Q(-.08, -1), Q(.3, -1.02), Q(.62, -.66), Q(.7, -.2), Q(.55, .1), Q(.78, .5), Q(.3, .98), Q(-.08, 1)] : [Q(-.08, -1), Q(.2, -1.08), Q(.55, -.68), Q(.85, -.24), Q(1, 0), Q(.85, .22), Q(.55, .7), Q(.2, 1.06), Q(-.08, 1)];
     const d = broke ? poly(A) : smooth(A.slice(0, 5)) + smooth(A.slice(4)).replace("M", "L") + "Z", dT = mix(E.toothD, E.hole, .25 + dim * .3), dB = mix(E.tooth, E.hole, dim * .35);
     let inn = fill(poly([Q(-.1, -.15), Q(.45, -.12), Q(.95, -.05), Q(1, -1), Q(-.1, -1.4)]), dT);
@@ -179,26 +178,29 @@ export function head(o) {
   sk += plate([[.13, -.56], [.19, -.5], [.205, -.4], [.198, -.345], [.15, -.35], [.115, -.375]], 11);
   sk += plate([[-.222, -.25], [-.185, -.2], [-.16, -.165], [-.11, -.15], [-.06, -.165], [-.042, -.12], [-.06, -.065], [-.1, -.04], [-.15, -.045], [-.205, -.085], [-.23, -.14]], 12, { dir: 25, bow: .3, r: 1.02 });
   sk += plate([[.05, -.115], [.09, -.095], [.15, -.1], [.19, -.14], [.222, -.22], [.232, -.13], [.21, -.075], [.17, -.045], [.12, -.065], [.06, -.06]], 13, { dir: -25, bow: .3, r: 1.03 });
-  sk += plate([[-.022, -.28], [.018, -.285], [.03, -.23], [.036, -.13], [.045, -.075], [.02, -.045], [-.02, -.042], [-.045, -.075], [-.034, -.14], [-.038, -.22]], 14, { r: 1.03, t: .35 });
-  const max = plate([[-.145, -.05], [-.1, -.038], [-.055, -.06], [-.012, -.045], [-.008, .008], [-.035, .026], [-.06, .01], [-.09, .03], [-.12, .012], [-.14, .024]], 15, { r: 1.03, amp: .01 }) + plate([[0, -.045], [.045, -.058], [.1, -.058], [.125, -.04], [.138, 0], [.105, .022], [.078, .006], [.05, .03], [.02, .012], [0, .024]], 16, { r: 1.045, amp: .01, t: .2 });
+  sk += plate([[-.022, -.28], [.018, -.285], [.03, -.23], [.028, -.15], [.02, -.09], [.008, -.055], [-.002, -.078], [-.014, -.042], [-.026, -.09], [-.034, -.15], [-.038, -.22]], 14, { r: 1.03, t: .35 });
+  const ST = [[-.152, -.113, -.06, .02, .3], [-.109, -.072, -.05, .05, .7], [-.068, -.034, -.068, .012, .4], [-.03, .008, -.048, .04, .25], [.012, .05, -.062, .008, .6], [.054, .1, -.07, .056, .35], [.104, .143, -.052, .014, .6]];
+  const max = ST.map(([a, b, c, d, k], i) => plate([[a, c + .008], [lerp(a, b, .5), c - .006], [b, c + .004], [b - .002, lerp(c, d, .6)], [lerp(a, b, k) + .008, d - .006], [lerp(a, b, k), d], [lerp(a, b, k) - .01, d - .014], [a + .002, lerp(c, d, .55)]], 100 + i, { r: 1.02 + .025 * rnd(i, 3), amp: .003, t: rnd(i, 8) * .8 - .75 })).join("") + plate([A(58, -.07), A(82, -.085), A(112, -.09), A(104, -.045), A(80, -.02), A(62, .012), A(48, .0)], 110, { dir: 20 }) + plate([A(-58, -.065), A(-82, -.085), A(-112, -.09), A(-106, -.04), A(-84, -.03), A(-66, .005), A(-50, -.01)], 111, { dir: -20 });
   // nose: two thin slits
   const slit = (P, w) => fill(stroke(P.map((q) => on(q, 1.035)), w * h, 0), INK);
-  const nose = slit([[-.014, -.135], [-.021, -.105], [-.019, -.072]], .013) + slit([[.015, -.125], [.024, -.1], [.026, -.076]], .01);
+  const nose = slit([[-.034, -.13], [-.036, -.1], [-.028, -.068]], .015) + slit([[.03, -.125], [.031, -.1], [.022, -.075]], .011);
+  // the big eye has torn on, down through the cheek
+  const rift = (() => { const P = [[.098, -.12], [.112, -.085], [.106, -.055], [.12, -.03], [.112, .005], [.135, .02], [.142, -.02], [.134, -.05], [.146, -.08], [.136, -.13]], s2 = P.map((q) => on(q, 1.045)); if (Math.abs(area(s2)) < 4) return ""; const w = lwi * 2; let f = ""; [[-.09, .3], [-.045, .8], [-.012, .4]].forEach(([y, k], i) => { f += fill(stroke([on([.098, y], 1.045), on([.122, y + .012 * (i % 2 ? -1 : 1)], 1.02), on([.148, y + .01], 1.045)], w * 1.5), RAMP[3]); }); return inked(poly(s2), E.hole, lw) + fill(stroke([on([.12, -.06], 1.0), on([.122, -.03], 1.0), on([.126, .0], 1.0)], w * 2.2), mix(E.emberD, E.ember, .4 * cracks * (.5 + .5 * breath))) + f; })();
   const brows = plate([[-.228, -.3], [-.18, -.345], [-.1, -.34], [-.045, -.315], [-.02, -.275], [-.032, -.252], [-.07, -.272], [-.12, -.285], [-.17, -.262], [-.214, -.215]], 17, { dir: 8, bow: .5, r: 1.075, t: .45, amp: .008 }) + plate([[.02, -.285], [.045, -.328], [.1, -.35], [.14, -.338], [.13, -.288], [.085, -.277], [.036, -.248]], 18, { dir: -8, r: 1.07, t: .5, amp: .008 }) + plate([[.145, -.35], [.2, -.33], [.232, -.265], [.226, -.2], [.198, -.245], [.152, -.285]], 19, { dir: 35, r: 1.085, t: .2, amp: .008 });
-  const spl = splinter([-.2, -.33], -.9, -.35, .07, .03, 3, 1) + splinter([.2, -.36], .7, -.7, .09, .03, 4) + splinter([-.225, -.13], -.8, .5, .06, .028, 5) + splinter([.225, -.12], .9, .3, .085, .03, 6, 1) + splinter([-.05, -.33], -.2, -.6, .05, .02, 7);
-  let ck = crack([[-.13, -.52], [-.12, -.43], [-.128, -.36], [-.112, -.32], [-.118, -.288]], 1, 1.1, { r: 1.05 }) + crack([[.115, -.49], [.108, -.42], [.13, -.37], [.142, -.33], [.137, -.29]], 2, 1.2, { r: 1.07 }) + crack([[.13, -.112], [.146, -.08], [.138, -.055], [.15, -.03]], 3, 1.1) + crack([[-.18, -.15], [-.165, -.115], [-.175, -.085], [-.16, -.055]], 4, .9);
-  if (lod > 0) ck += crack([[.146, -.08], [.17, -.075], [.185, -.09]], 5, .7) + crack([[-.04, -.4], [-.05, -.37], [-.045, -.34]], 6, .6) + crack([A(-96, -.44), A(-90, -.38), A(-95, -.33), A(-88, -.28)], 7, 1) + crack([A(98, -.46), A(92, -.4), A(97, -.34), A(90, -.27)], 8, 1) + crack([A(-100, -.2), A(-96, -.15), A(-102, -.1)], 9, .8) + crack([A(100, -.2), A(95, -.14), A(101, -.1)], 10, .8);
+  const spl = splinter([-.21, -.33], -.8, -.6, .08, .05, 3, 1) + splinter([.2, -.36], .7, -.8, .1, .055, 4) + splinter([-.228, -.12], -.7, .8, .07, .05, 5) + splinter([.225, -.1], .8, .6, .1, .055, 6, 1);
+  let ck = crack([[-.13, -.52], [-.12, -.43], [-.128, -.36], [-.112, -.32], [-.118, -.288]], 1, 1.1, { r: 1.05 }) + crack([[.115, -.49], [.108, -.42], [.13, -.37], [.142, -.33], [.137, -.29]], 2, 1.2, { r: 1.07 }) + crack([[.16, -.105], [.176, -.08], [.168, -.055], [.18, -.03]], 3, 1) + crack([[-.18, -.15], [-.165, -.115], [-.175, -.085], [-.16, -.055]], 4, .9);
+  if (lod > 0) ck += crack([[.176, -.08], [.195, -.085], [.205, -.1]], 5, .7) + crack([[-.04, -.4], [-.05, -.37], [-.045, -.34]], 6, .6) + crack([A(-96, -.44), A(-90, -.38), A(-95, -.33), A(-88, -.28)], 7, 1) + crack([A(98, -.46), A(92, -.4), A(97, -.34), A(90, -.27)], 8, 1) + crack([A(-100, -.2), A(-96, -.15), A(-102, -.1)], 9, .8) + crack([A(100, -.2), A(95, -.14), A(101, -.1)], 10, .8);
   const jc = (B, seed, w) => ember(B.map(([b, y]) => JP(jawVis(b), y, 1.05)), seed, w);
   const jck = jc([[-2, .4], [-7, .425], [3, .45], [-3, .48]], 11, 1) + (lod > 0 ? jc([[-60, .37], [-54, .4], [-58, .44]], 12, .8) + jc([[56, .38], [50, .41], [56, .45]], 13, .8) : "");
   // ---------------- order
-  const N0 = [F.P(-.1, -.12, -.12), F.P(.1, -.12, -.12), F.P(.085, .2, -.13), F.P(.1, .5, -.13), F.P(-.1, .5, -.13), F.P(-.085, .2, -.13)], stump = inked(poly(N0), RAMP[1], lw);
+  const stump = [[-.075, -.08], [.075, -.08], [-.03, -.13], [.045, -.12], [0, -.07], [-.05, -.05], [.055, -.045]].slice(0, [3, 5, 7, 7][lod]).map(([X, Z], i) => ({ z: F.P(X, 0, Z)[2], s: board([[X * 1.25, -.1, Z], [X, .1, Z], [X * .85 + .01 * (i % 2), .26, Z], [X * 1.05, .34 + .04 * rnd(i, 2), Z - .01]], .032, .034, 90 + i, 1.1 + .7 * rnd(i, 4), 1).s })).sort((a, b) => a.z - b.z).map((v) => v.s).join("");
   const mn = o.hair === false ? { back: "", front: "" } : mane({ ...o, lod, fire: fire * (1 - dim * .0), yaw });
-  const smoke = lod > 0 && dim < .9 ? (() => { const a = F.P(.15, -.02, .2), Q = []; for (let i = 0; i <= 9; i++) { const u = i / 9; Q.push([a[0] + Math.sin(u * 6 + TAU * t / 4) * h * .02 * u + u * h * .02, a[1] - u * h * .2]); } return fill(stroke(Q, h * .006), E.smoke, .28); })() : "";
-  const front = farB + mouth + jawBack + byZ(upper.filter((v) => v.z < .02)) + byZ(lower) + byZ(jawP) + jck + nearB + byZ(upper.filter((v) => v.z >= .02)) + sk + max + (eL.rings ?? "") + (eR.rings ?? "") + eL.s + eR.s + nose + spl + brows + ck + smoke + mn.front;
+  const smoke = lod > 0 && dim < .9 ? (() => { const Q = []; for (let i = 0; i <= 10; i++) { const u = i / 10; Q.push([TH[0] + (Math.sin(u * 7 + TAU * t / 4) * .02 + Math.sin(u * 13 + TAU * t / 2) * .006 - .03 * u) * h * u, TH[1] - h * (.02 + .24 * u)]); } return clip(sockD, fill(stroke(Q, h * .008, 1), E.smoke, .3)); })() : "";
+  const front = farB + mouth + smoke + jawBack + byZ(upper.filter((v) => v.z < .02)) + byZ(lower) + byZ(jawP) + jck + nearB + byZ(upper.filter((v) => v.z >= .02)) + sk + max + (eL.rings ?? "") + (eR.rings ?? "") + eL.s + rift + eR.s + nose + spl + brows + ck + mn.front;
   const back = mn.back + stump, xy = (p) => p.slice(0, 2);
   return { back, front, svg: back + front, at: { eyeL: eL.at, eyeR: eR.at, mouth: xy(F.P(0, .2 + jy * .5, .1)), jawTip: xy(JP(0, .5)), crown: xy(F.P(0, -.6, 0)), neck: xy(F.P(0, .02, -.13)), brow: xy(F.P(0, -.3, .22)) } };
 }
-export function faceFull(o = {}) { const [x, y, h] = CP.VIEWS.FACE.it, u = o.u ?? 0; return head({ x, y, h, ...o, jaw: lerp(.85, 1, sm(0, 1, u)) }).svg; }
+export function faceFull(o = {}) { const [x, y, h] = CP.VIEWS.FACE.it, u = o.u ?? 0; return head({ x, y, h, ...o, jaw: o.jaw ?? lerp(.85, 1, sm(0, 1, u)) }).svg; }
 export function inLeaves(o) { return head({ ...o, h: o.k, hair: false, dim: 1 }).front; }
 export function hairOnly(o) { return head({ ...o, dim: 1 }).svg; }
 export function hairShadow(o) { return mane(o).svg; }
