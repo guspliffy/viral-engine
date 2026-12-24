@@ -172,11 +172,23 @@ const rnd = (b) => ({ end: b.end.map(R1), tips: b.tips.map(R1) }), xy = (p) => (
 // a fist round the stick: the fingers point across it (from = the side the arm comes from, -1 | 1)
 const fist = (F, S, p, b, from, o = {}) => { const d = dirOf(b), n = [-d[1], d[0]], g = n[0] * -from >= 0 ? 1 : -1; return F.to(S, p, { z: 0.72, aim: [n[0] * g, n[1] * g - 0.12, 0.22], pose: "peHold", swing: 32, ...o }); };
 
+// two knees drawn up under the dress, seen from the front: one cloth over both, stretched between them. In the same screen numbers as the head (F.H)
+function kneesUp(F, nw) {
+  const M = PE.M, { x, y } = F.H, k = F.k, t = F.t, C = nw ? { f: M.blue, d: M.blueD, l: M.blueL } : (() => { const c = cloths(F.st.dust ?? 0); return { f: c.f, d: c.d, l: c.l }; })(), br = Math.sin(t * 1.9) * 0.006, w = Math.max(3.4, 0.024 * k), P = ([u, v]) => [x + u * k, y + (v + br) * k], lt = F.st.light ?? 1;
+  const O = [[-1.02, 2.1], [-0.96, 1.62], [-0.88, 1.22], [-0.74, 0.985], [-0.52, 0.9], [-0.32, 0.955], [-0.17, 1.12], [-0.02, 1.2], [0.13, 1.1], [0.28, 0.93], [0.5, 0.865], [0.72, 0.95], [0.87, 1.2], [0.94, 1.6], [1.0, 2.1]], sh = curve(O.map(P), [0, 14]);
+  const half = (c, g) => F0(curve([[c + g * 0.02, 0.86], [c + g * 0.16, 1.02], [c + g * 0.17, 1.3], [c + g * 0.1, 1.7], [c + g * 0.12, 2.1], [c + g * 0.5, 2.1], [c + g * 0.46, 1.4], [c + g * 0.36, 1.0], [c + g * 0.2, 0.82]].map(P), [4, 5]), C.d, 0.72), lit = (c, g) => F0(curve([[c + g * 0.3, 1.12], [c + g * 0.18, 0.97], [c - g * 0.02, 0.925], [c + g * 0.02, 1.04], [c + g * 0.16, 1.2], [c + g * 0.24, 1.46]].map(P)), C.l, 0.8);
+  let s = F0(curve([[-0.9, 1.06], [-0.6, 0.8], [-0.3, 0.86], [0, 1.1], [0.3, 0.8], [0.6, 0.76], [0.9, 1.04], [0.9, 1.4], [-0.9, 1.4]].map(P)), PE.E.vig, 0.3) + P2S(sh, C.f, w) + inside(sh, half(-0.52, -lt) + half(0.5, -lt) + lit(-0.52, lt) + lit(0.5, lt)
+    + [[[-0.19, 1.1], [-0.1, 1.36], [-0.12, 1.7], [-0.2, 2.1]], [[0.15, 1.08], [0.08, 1.34], [0.1, 1.66], [0.18, 2.1]], [[-0.28, 1.02], [-0.02, 1.27], [0.24, 1.0]], [[-0.36, 1.2], [-0.02, 1.47], [0.34, 1.16]]].map((l, i) => brush(l.map(P), i < 2 ? [0.4, 0.07 * k, 0.05 * k, 0.03 * k] : [0.4, 0.045 * k, 0.4], C.d, 0.95)).join("")
+    + [[[-0.8, 1.2], [-0.84, 1.5], [-0.8, 1.9]], [[0.79, 1.18], [0.82, 1.5], [0.78, 1.9]]].map((l) => brush(l.map(P), [0.4, w * 0.6, 0.4], INKC, 0.7)).join(""));
+  const R = F.q.rim; if (R) { const L = R.side > 0 ? [[0.52, 0.885], [0.71, 0.97], [0.85, 1.21], [0.92, 1.6]] : [[-0.54, 0.92], [-0.725, 1.0], [-0.86, 1.23], [-0.94, 1.62]]; s += brush(L.map(P), [0.5, 0.03 * k, 0.026 * k, 0.5], R.col, 0.9); }
+  return s;
+}
 const GIRL = {
-  crouchHush(st) {
-    const u = st.u ?? 1, F = lay(st, "DOOR_A", { ...mergePose(crouched(26), {}), state: V[st.view ?? "DOOR_A"] === V.DOOR_B ? "new" : "home", yaw: 6, expr: "hush", breathAmp: 0.03 }), { x, y } = F.H, k = F.k, m = [x + 0.03 * k * Math.sign(F.H.yaw || 1), y + 0.36 * k + (1 - u) * 0.62 * k], A = F.scr(-1), B = F.scr(1);
-    F.to(B, [m[0] + 0.1 * k, m[1] + 0.035 * k], { z: 0.62, aim: [-0.9, -0.42, 0.1], palm: [0, 0, -1], pose: "cover", swing: 30, elbow: [x + 0.74 * k, y + 1.5 * k, 0.45] }).to(A, [m[0] - 0.09 * k, m[1] - 0.01 * k], { z: 0.7, aim: [0.9, -0.44, 0.1], palm: [0, 0, -1], pose: "cover", swing: 30, elbow: [x - 0.76 * k, y + 1.48 * k, 0.45] });
-    return done(F, { back: ["body", "head", B], front: [], hands: [B, A] });
+  crouchHush(st) {   // she CROUCHES: head deep between the shoulders, both knees drawn up under the dress before her, elbows behind the knees (st.knees false = without)
+    const u = st.u ?? 1, nw = V[st.view ?? "DOOR_A"] === V.DOOR_B, F = lay(st, "DOOR_A", { ...mergePose(crouched(26), {}), neckIn: 0.2, state: nw ? "new" : "home", yaw: 6, expr: "hush", breathAmp: 0.03 }), { x, y } = F.H, k = F.k, m = [x + 0.03 * k * Math.sign(F.H.yaw || 1), y + 0.36 * k + (1 - u) * 0.62 * k], A = F.scr(-1), B = F.scr(1);
+    F.to(B, [m[0] + 0.1 * k, m[1] + 0.035 * k], { z: 0.62, aim: [-0.9, -0.42, 0.1], palm: [0, 0, -1], pose: "cover", swing: 30, elbow: [x + 0.62 * k, y + 1.24 * k, 0.95] }).to(A, [m[0] - 0.09 * k, m[1] - 0.01 * k], { z: 0.7, aim: [0.9, -0.44, 0.1], palm: [0, 0, -1], pose: "cover", swing: 30, elbow: [x - 0.64 * k, y + 1.22 * k, 0.95] });
+    const r = done(F, { back: ["body", "head", B], front: [], hands: [B, A] }); if (st.knees === false) return r;
+    const kn = kneesUp(F, nw); return { ...r, hands: r.hands + kn, all: r.all + kn };
   },
   peek(st) { return done(lay(st, "TEETH", { yaw: 0, expr: "peek", covered: true, pose: { bend: 6 } }), ALL); },
   underTable(st) {
