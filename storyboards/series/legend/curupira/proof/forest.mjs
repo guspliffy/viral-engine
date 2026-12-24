@@ -18,5 +18,11 @@ const V = CP.VIEWS, S = {
     shot("night", "EYES", { lamp: lamp(540, 1480, 900, .5) }, () => "", doll(P.EYES.people.hunter)),
     shot("night", "SEARCH", { lamp: lamp(330, 1230, 720) }, () => "", doll(P.SEARCH.people.hunter)),
     shot("night", "TOES", { lamp: lamp(860, 1100, 760), fire: lamp(430, 1400, 500, .3) }, (c) => print("it", { cam: c, pos: [-.12, .1], toes: 120, foot: "R", glow: 1, t: 1, deep: true }), doll(P.TOES.people.hunter))]; },
+  day: () => { const P = V, lamp = (x, y, r = 700, a = 1) => ({ at: [x, y], r, a }), ab = (camX, o = {}) => shot("night", "ABOVE", { camX, ...o }, (c, R) => trail("it", [[-1, 0], [9.7, 0]], { cam: R.at.cam, t: 1.3 })); return [
+    shot("day", "TREEDAY", {}, () => "", doll(P.TREEDAY.people.hunter)), shot("day", "LEAVES", {}, () => "", beast(P.LEAVES.people.it)), shot("eve", "LEAVES", { smoke: 1 }, () => "", beast(P.LEAVES.people.it)),
+    shot("day", "CLEAR", {}, () => "", doll(P.CLEAR.people.hunter)), shot("day", "CLEAR", { late: 1 }, () => "", doll(P.CLEAR.people.hunter)),
+    ab(0, { lamp: lamp(300, 960, 420) }), ab(760, { lamp: lamp(540, 960, 420) }), ab(1520, { lamp: lamp(400, 960, 420), fire: lamp(720, 960, 560) }),
+    shot("night", "ROOTS", { lamp: lamp(255, 1500), fire: lamp(610, 700, 900, .8) }, (c) => trail("it", [[-3, .3], [3, .22]], { cam: c, t: 1.3, step: .62 }))]; },
+  frogs: () => { CU.resetIds(); CU.mood("night"); const L = [[{ sing: 1 }, .1], [{ sing: 1 }, .45], [{ sing: .5, look: 1 }, .45], [{ still: 1, look: -1 }, .45]].map(([o, t], i) => F.frog({ x: 290 + (i % 2) * 500, y: 700 + Math.floor(i / 2) * 560, k: 420, t, seed: 1 + i, ...o })).join(""); return [{ label: "frogs", svg: `<rect width="1080" height="1920" fill="${CU.M.far}"/>` + L }]; },
 };
 const list = S[what](); await snap(list, out, { w: +(process.argv[4] ?? (what === 'roots' ? 480 : 232)), cols: 5 });
