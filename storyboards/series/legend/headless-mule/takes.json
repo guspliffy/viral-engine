@@ -1,0 +1,327 @@
+{
+ "_about": "Hide your teeth (Headless Mule, Brazil), folklore recipe A, 24 Dec 2026. N the usual storyteller, G Grandpa, R Rosa young, K the granddaughter (12). The Mule's crying = sound work with Rosa's voice, not a line.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "G": {
+   "cast": "grandpa"
+  },
+  "R": {
+   "cast": "young-woman"
+  },
+  "K": {
+   "cast": "girl"
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "N",
+   "His last words were:",
+   "low, plain"
+  ],
+  [
+   "L201",
+   "N",
+   "His last words were:",
+   "low, plain"
+  ],
+  [
+   "L102",
+   "G",
+   "Hide your teeth.",
+   "urgent, hoarse but full and clear"
+  ],
+  [
+   "L202",
+   "G",
+   "Hide your teeth.",
+   "urgent, hoarse but full and clear"
+  ],
+  [
+   "L103",
+   "N",
+   "He died on a Monday. On Thursday, his granddaughter found out why.",
+   "the usual storyteller"
+  ],
+  [
+   "L203",
+   "N",
+   "He died on a Monday. On Thursday, his granddaughter found out why.",
+   "the usual storyteller"
+  ],
+  [
+   "L104",
+   "N",
+   "This is why. It stood over him once, when he was young.",
+   "the usual storyteller"
+  ],
+  [
+   "L204",
+   "N",
+   "This is why. It stood over him once, when he was young.",
+   "the usual storyteller"
+  ],
+  [
+   "L105",
+   "N",
+   "It has no head. But it sees what shines, and it tramples it.",
+   "the usual storyteller"
+  ],
+  [
+   "L205",
+   "N",
+   "It has no head. But it sees what shines, and it tramples it.",
+   "the usual storyteller"
+  ],
+  [
+   "L106",
+   "N",
+   "Eyes. Nails. Teeth.",
+   "the usual storyteller"
+  ],
+  [
+   "L206",
+   "N",
+   "Eyes. Nails. Teeth.",
+   "the usual storyteller"
+  ],
+  [
+   "L107",
+   "N",
+   "Then it was gone. And it was crying. Like a woman.",
+   "the usual storyteller"
+  ],
+  [
+   "L207",
+   "N",
+   "Then it was gone. And it was crying. Like a woman.",
+   "the usual storyteller"
+  ],
+  [
+   "L108",
+   "N",
+   "In the morning, he told Rosa. The girl he loved.",
+   "the usual storyteller"
+  ],
+  [
+   "L208",
+   "N",
+   "In the morning, he told Rosa. The girl he loved.",
+   "the usual storyteller"
+  ],
+  [
+   "L109",
+   "N",
+   "He had never seen her smile. She always covered her mouth.",
+   "the usual storyteller"
+  ],
+  [
+   "L209",
+   "N",
+   "He had never seen her smile. She always covered her mouth.",
+   "the usual storyteller"
+  ],
+  [
+   "L110",
+   "N",
+   "Two burns, where a bridle sits.",
+   "the usual storyteller"
+  ],
+  [
+   "L210",
+   "N",
+   "Two burns, where a bridle sits.",
+   "the usual storyteller"
+  ],
+  [
+   "L111",
+   "N",
+   "Thursday, at sunset, he asked her.",
+   "the usual storyteller"
+  ],
+  [
+   "L211",
+   "N",
+   "Thursday, at sunset, he asked her.",
+   "the usual storyteller"
+  ],
+  [
+   "L112",
+   "R",
+   "I loved someone I wasn't allowed to love.",
+   "close, clear, full voice"
+  ],
+  [
+   "L212",
+   "R",
+   "I loved someone I wasn't allowed to love.",
+   "close, clear, full voice"
+  ],
+  [
+   "L113",
+   "R",
+   "Take off the bridle, and I'm free. Everyone who tried is dead.",
+   "close, clear, full voice"
+  ],
+  [
+   "L213",
+   "R",
+   "Take off the bridle, and I'm free. Everyone who tried is dead.",
+   "close, clear, full voice"
+  ],
+  [
+   "L114",
+   "R",
+   "I won't know you. Hide your teeth.",
+   "close, clear, full voice"
+  ],
+  [
+   "L214",
+   "R",
+   "I won't know you. Hide your teeth.",
+   "close, clear, full voice"
+  ],
+  [
+   "L115",
+   "N",
+   "That night, the whole village lay face down.",
+   "the usual storyteller"
+  ],
+  [
+   "L215",
+   "N",
+   "That night, the whole village lay face down.",
+   "the usual storyteller"
+  ],
+  [
+   "L116",
+   "N",
+   "He didn't.",
+   "the usual storyteller"
+  ],
+  [
+   "L216",
+   "N",
+   "He didn't.",
+   "the usual storyteller"
+  ],
+  [
+   "L117",
+   "N",
+   "She had told him what to hide. So he showed it.",
+   "the usual storyteller"
+  ],
+  [
+   "L217",
+   "N",
+   "She had told him what to hide. So he showed it.",
+   "the usual storyteller"
+  ],
+  [
+   "L118",
+   "N",
+   "The iron was red hot. He held on.",
+   "the usual storyteller"
+  ],
+  [
+   "L218",
+   "N",
+   "The iron was red hot. He held on.",
+   "the usual storyteller"
+  ],
+  [
+   "L119",
+   "N",
+   "And for the first time, he saw her smile.",
+   "the usual storyteller"
+  ],
+  [
+   "L219",
+   "N",
+   "And for the first time, he saw her smile.",
+   "the usual storyteller"
+  ],
+  [
+   "L120",
+   "K",
+   "Grandpa, how did you get Grandma?",
+   "cheeky"
+  ],
+  [
+   "L220",
+   "K",
+   "Grandpa, how did you get Grandma?",
+   "cheeky"
+  ],
+  [
+   "L121",
+   "G",
+   "I smiled at her. And then I held on.",
+   "warm, amused"
+  ],
+  [
+   "L221",
+   "G",
+   "I smiled at her. And then I held on.",
+   "warm, amused"
+  ],
+  [
+   "L122",
+   "N",
+   "But he never left the village again. And he never told Rosa why.",
+   "the usual storyteller"
+  ],
+  [
+   "L222",
+   "N",
+   "But he never left the village again. And he never told Rosa why.",
+   "the usual storyteller"
+  ],
+  [
+   "L123",
+   "N",
+   "Not even on his last night. He only warned the girl.",
+   "the usual storyteller"
+  ],
+  [
+   "L223",
+   "N",
+   "Not even on his last night. He only warned the girl.",
+   "the usual storyteller"
+  ],
+  [
+   "L125",
+   "N",
+   "She was only free while he was near. And alive.",
+   "the usual storyteller"
+  ],
+  [
+   "L225",
+   "N",
+   "She was only free while he was near. And alive.",
+   "the usual storyteller"
+  ],
+  [
+   "L126",
+   "K",
+   "Grandma?",
+   "unsure"
+  ],
+  [
+   "L226",
+   "K",
+   "Grandma?",
+   "unsure"
+  ]
+ ],
+ "say": {
+  "L202": "Hide your teeth!",
+  "L106": "Eyes... Nails... Teeth.",
+  "L206": "Eyes. ... Nails. ... Teeth.",
+  "L220": "Grandpa! How did you get Grandma?",
+  "L126": "Is somebody out there? Grandma? Is that you?",
+  "L226": "Is somebody out there? Grandma? Is that you?"
+ }
+}
