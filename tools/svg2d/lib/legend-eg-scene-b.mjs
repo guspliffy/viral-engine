@@ -35,6 +35,11 @@ const tint = (svg, [r, g, b], keep = []) => { const K = new Set([E.ink, ...keep]
 const RIMS = [E.rimLamp, E.rimGold, E.rimMoon, E.sunL], mix3 = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
 
 // ================================================================ TABLE (13, 17, 18): twelve men, one long table
+// the two nearest men on each side: both forearms come over the edge, both hands lie flat on the boards (screen points, measured from the table's edge)
+const EDGE = (y, left) => (left ? 230 + 200 * (1500 - y) / 570 : 850 - 200 * (1500 - y) / 570);
+function onBoards(st, cam, [x, y, k], left, t) {
+  for (const near of [0, 1]) { const S = near === (left ? 1 : 0) ? "R" : "L", sd = S === "L" ? 1 : -1, Y = y + (near ? 1.62 : 1.3) * k + 1.5 * Math.sin(t * 1.1 + near), X = EDGE(Y, left) + (left ? 1 : -1) * (near ? 0.2 : 0.42) * k; arm(st, S, { p: onTop(cam, [X, Y], 2.9), aim: unit([-sd * 0.5, 0, 1]), palm: [0, -1, 0], pose: "relax", pole: [0.75, -0.7, -0.3] }); }
+}
 // who sits where (at.seats: 0 the far end, then left / right, nearer and nearer): the young one and the heavy one sit near, where we see them
 const WHO = [0, 3, 4, 5, 6, 7, 8, 9, 10, 1, 2, 11], KIND = ["gentle", "calm", "gentle", "waits", "calm", "gentle", "waits", "calm", "gentle", "waits", "calm", "gentle"];
 const SEAT = (i) => make("seat" + i, () => { EG.resetIds(); const s = EG.mood && FA.farm("TABLE", 0, {}).at; return s; });
@@ -44,6 +49,7 @@ function table(s) {
   seats.forEach(([x, y, k, yaw], i) => {
     const b = WHO[i], left = x < 540, m = make(`${s.key}:${i}`, () => EMV.sit({ a: FAR(b), covered: true, handZ: 0.1, seed: 3 + b * 1.7, lean: (t) => s.lean?.(t, i) ?? 0.12, ...(s.up !== undefined ? { up: s.up + 0.05 * hash(b * 3.1), upFor: 0.36 + 0.06 * hash(b) } : {}), rim: rim(i === 0 ? 1 : left ? 1 : -1, s.day ? E.rimGold : E.rimLamp, i === 0 ? 0.5 : 0.85) }));
     const cam = make(`${s.key}c:${i}`, () => aimCam(m, 0, { x, y, k, yaw }, { tilt: 0.24 })), g0 = m.at(s.lt), st = g0.people[0]; st.face = { ...st.face, expr: s.expr?.(i, s.lt) ?? KIND[i], look: s.look?.(i, s.lt) ?? [0, 0.12], talk: i === 0 ? s.talk ?? 0 : 0 };
+    if (i > 6 && s.up === undefined) { onBoards(st, cam, [x, y, k], left, s.lt + i); g0.solids = g0.solids.map((q) => cutTop(2.2, 0.62, q, 3.18)); }
     const g = people(g0, cam); un += g.under; if (i === 0 || i > 6) ov += g.over; // the ones in the middle keep their hands in their laps
   });
   const body = f.back + f.benchBack + un + f.table + G(s.top ? `translate(0 ${s.top.toFixed(1)})` : "", f.top) + ov + (s.front ?? "");
@@ -167,7 +173,7 @@ function s28a(t, x) {
 const B27 = { egle: { x: 312, y: 800, k: 262, yaw: 34 }, girl: { x: 98, y: 1016, k: 204, yaw: 30 }, eldest: { x: 838, y: 780, k: 276, yaw: -34 }, young: { x: 566, y: 835, k: 208, yaw: -10 } }, DAY = () => rim(1, E.sunL, 0.9);
 const WOOD = { get f() { return M.wood; }, get d() { return M.woodD; }, get l() { return M.woodL; } };
 // the edge of a table that the set has drawn: what lies on it (over ty, beyond zt) comes after the set's table, the rest before it
-const cutTop = (ty, zt, q) => ({ id: "table", z: q.z, inside: () => 0, sign: (p) => (p[2] > zt && p[1] > ty - 0.06 ? 1 : p[1] < ty + 0.1 ? -1 : 0), svg: () => "<!--CUT-->" });
+const cutTop = (ty, zt, q, yMax = 99) => ({ id: "table", z: q.z, inside: () => 0, sign: (p) => (p[2] > zt && p[1] > ty - 0.06 && p[1] < yMax ? 1 : p[1] < ty + 0.1 ? -1 : 0), svg: () => "<!--CUT-->" });
 function breakfast(t, s) { // s { egle, girl, eldest, young: { m, lt }, drop, bread, noBowl, z, c, d }
   const f = FA.farm("BREAKFAST", t, { drop: s.drop, bread: s.bread, noBowl: s.noBowl }); let un = "", ov = "", top2 = "";
   for (const n of ["young", "eldest", "egle", "girl"]) { const { m, lt, key } = s[n], cam = make("27c" + key, () => aimCam(m, s[n].t0 ?? 0, B27[n], { tilt: 0.2 })), g0 = m.at(lt); s[n].fix?.(g0, cam, f); if (s[n].ty) g0.solids = g0.solids.map((q) => (q.id === "table" ? cutTop(s[n].ty, s[n].zt, q) : q)); let g;
