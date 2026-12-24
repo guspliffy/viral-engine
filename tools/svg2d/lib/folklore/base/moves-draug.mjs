@@ -32,14 +32,15 @@
 // ===================================================================
 import { add, sub, mul, unit, len, dot, mv, Ry, lerp, clamp } from "../../kit/skeleton.mjs";
 import { reach, solved, surf, within, blob, chainHulls, ellipsoid, hull } from "./figure.mjs";
-import { standing } from "./stand.mjs";
-import { blinkAt, soft, hanging, blendReach } from "./moves.mjs";
+import { standing, seatOf } from "./stand.mjs";
+import { blinkAt, soft, hanging, blendReach, steps } from "./moves.mjs";
 import { walker, kneelTall } from "./moves-pair.mjs";
 import { walkPose, run as baseRun } from "./moves-ground.mjs";
-import { place, hump, mouthOf } from "./moves-things.mjs";
+import { place, hump, mouthOf, seated, restArm, inHand, blanket as baseBlanket } from "./moves-things.mjs";
+import { wake as baseWake } from "./moves-work.mjs";
 import { swinging } from "./swing.mjs";
-import { bowl as bowlSolid, table as tableSolid, stool } from "./solids.mjs";
-import { spoon as spoonThing, candleIn, WOOD } from "./things.mjs";
+import { stool } from "./solids.mjs";
+import { spoon as spoonThing, cup as cupThing, candleIn, WOOD } from "./things.mjs";
 import * as DR from "../../legend-dr2-look.mjs";
 import { taperLine, lineW, INK, f1 } from "./limbs.mjs";
 const { M } = DR, TAU = Math.PI * 2, D2R = Math.PI / 180, sdOf = (S) => (S === "L" ? 1 : -1), OTHER = { L: "R", R: "L" }, SIDES = ["L", "R"], L3 = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
@@ -116,5 +117,180 @@ function piggyback(o) {
     return { people: [A, B], solids: b.ride ? B.P.legParts(B) : [], at, track: A.pos, speed: Q.speed ?? 0 };
   }, { dur: mode === "climb" ? 1.4 : mode === "fall" ? 1.4 : mode === "run" ? 1.24 : 2.4 });
 }
-const RAW = { piggyback };
+
+// ================================================================= the other moves.  L = the move's own floor frame, C = point, X = direction; S side, sd its sign
+const shMid = (st) => { const j = J(st); return L3(j.shoulderL, j.shoulderR, 0.5); }, toward = (st, S, p, l) => { const s = J(st)["shoulder" + S], d = sub(p, s); return { p: add(s, mul(unit(d), Math.min(l, len(d)))), aim: unit(d) }; };
+const beatsIn = (B, t) => { let i = -1; while (i + 1 < B.length && t >= B[i + 1]) i++; return i; }, bump = (B, t, l = 0.3) => B.reduce((m, b) => (t >= b && t < b + l ? Math.max(m, (1 - (t - b) / l) ** 2 * Math.min(1, (t - b) / 0.04)) : m), 0);
+// the wooden bowl: at = the middle of its bottom, axis = where its mouth looks
+function bowlIn(o, id, at, axis, full = true) { const r = 0.34, h = 0.28, c = cupThing({ id, at, axis, r, h, colours: WOOD, fill: full ? M.porr ?? "#ecdcb4" : WOOD.d }), n = unit(axis); return { r, h, mouth: add(at, mul(n, h)), solid: o.bowl === false ? null : art(o.bowl, { ...c, gap: 0.08 }, (cam) => { const [x, y] = cam.px(at), a = cam.dir(n); return { x, y, k: cam.k, tilt: Math.atan2(a[0], -a[1]) / D2R, full }; }) }; }
+const spoonIn = (o, q) => { const s = spoonThing({ food: M.porr ?? "#ecdcb4", ...q }); return o.spoon === false ? null : typeof o.spoon === "function" ? { ...s, svg: (cam) => { const [x, y] = cam.px(q.grip), a = cam.dir(unit(q.axis)); return o.spoon({ x, y, k: cam.k, cam, tilt: Math.atan2(a[1], a[0]) / D2R, tip: cam.px(s.tip) }); }, tip: s.tip } : s; };
+const solidsOf = (...q) => q.filter(Boolean);
+
+function crouch(o) {
+  const { a, b } = o, pa = a.prop, pb = b.prop;
+  return move("crouch", 20, (t) => {
+    const { yaw, X, C } = place(o), u = soft(0, 1, clamp(val(o.u, t, (t - 0.1) / 0.55))), aw = clamp(val(o.away, t, 0)), lk = val(o.look, t, 0.5 * drift(t, 3)), cl = o.claw ?? [1.6, 1.6, 0.9], dx = -Math.sign(cl[0]) * aw, br = Math.sin(t * 4.6), tr = 0.006 * Math.sin(t * 27), L = pa.thigh + pa.shin;
+    const A = standing(a, { t, yaw, pos: C([0, 0, 0]), face: faceOf(o, "face", t, 2, { expr: { from: "runFear", to: "willI", u: 0.4 }, look: [clamp(lk), -0.1] }), pose: { root: [0.22 * dx + tr, lerp(pa.hip - 0.02, pa.ankle + L * 0.4, u), lerp(0, -0.42, u)], feet: feetAt(pa, pa.hw * 2.6, -0.1, { pitch: 14 * u, yaw: 24, step: 0 }), legPole: [0.75, 0.2, 1], pitch: 14 * u, bend: 17 * u, side: 7 * dx, head: { nod: -9 * u + 6 * aw, yaw: 22 * lk, tilt: 5 * dx }, breath: br, breathAmp: 0.02, breathSh: 0.05 * u } });
+    const zb = 0.52, B = standing(b, { t, yaw, pos: C([0, 0, 0]), face: faceOf(o, "faceB", t, 5, { expr: "fright", look: [clamp(lk * 1.1), 0.05] }), pose: { root: [0.3 * dx + tr, lerp(pb.hip - 0.02, 0.5, u), lerp(0.62, zb, u)], feet: Object.fromEntries(SIDES.map((S) => [S, { ball: [sdOf(S) * pb.hw * 1.5, 0, lerp(0.62, zb + 0.62, u) + 0.47 * pb.foot], yaw: sdOf(S) * 8, planted: u > 0.98 || u < 0.02, pitch: 0 }])), legPole: [0.12, 1, 0.5], pitch: 5 * u, bend: 12 * u, side: 9 * dx, head: { nod: 2 * u, yaw: 26 * lk, tilt: 8 * dx }, breath: Math.sin(t * 5.2), breathAmp: 0.02, breathSh: 0.07 * u } });
+    const jb = J(B), v = soft(0.25, 0.95, u); for (const S of SIDES) { const sd = sdOf(S), top = S === "R", g = add(jb.chest, W(B, [-sd * 0.1, top ? 0.06 : -0.26, b.rings.at(-3).d + 0.2])); const r = { p: g, aim: X([-sd * 0.95, top ? 0.1 : -0.05, 0.12]), palm: X([0, 0, -1]), pose: "chest", pole: [1, -0.55, 0.25] }; go(A, S, hanging(A, S, { fwd: 0.4, out: 0.2 }), r, v, { via: X([sd * 0.55, 0, 0.3]) }); }
+    for (const S of SIDES) { const sd = sdOf(S), k = jb["knee" + S], r = { p: add(k, X([-sd * 0.02, 0.17, 0.02])), aim: X([-sd * 0.25, -0.3, 0.9]), palm: X([0, -1, -0.15]), pose: "rest", pole: [0.35, -1, -0.3] }; go(B, S, hanging(B, S), r, v, { via: X([sd * 0.1, 0, 0.35]) }); }
+    return { people: [A, B], solids: [], at: { headA: J(A).head, headB: jb.head, cap: Hp(B, [0, 0.56, 0]), claw: C(cl) } };
+  }, { dur: 3 });
+}
+function holdBowl(o) {
+  const { a } = o, P = a.prop, T = o.T ?? 0.96, S0 = 0.95 * (P.hip - P.ankle), rest = o.at0 ?? [0, P.shoulder - 0.78, 0.86];
+  return move("holdBowl", 30, (t) => {
+    const { yaw, X, C } = place(o), v = S0 / T, l = soft(0, 1, clamp(val(o.lift, t, o.walk ? 0 : soft(0.5, 1.2, t)))), lk = val(o.look, t, l), br = Math.sin(t * 2.3), wk = !!o.walk, z = wk && o.travel ? v * t : 0, face = faceOf(o, "face", t, 5, { expr: { from: wk ? "curious" : "polite", to: "polite", u: l }, look: [0.1 * drift(t, 2), wk ? 0.35 : -0.35 * lk] }), nod = wk ? 7 : -15 * lk - 3 * l + 0.8 * drift(t, 4);
+    const st = wk ? walker(a, t / T, { S: S0, t, yaw, pos: C([0, 0, z]), face, nod, tw: 0.35, pitch: 1, bend: 2 }) : standing(a, { t, yaw, pos: C([0, 0, 0]), stance: P.hw * 1.35, face, pose: { root: rootOf(P, -0.01 + 0.11 * l, 0.01 * drift(t, 1), 0.03 * l), feet: feetAt(P, P.hw * 1.35, 0, { pitch: 17 * l }), pitch: -1 - 3 * l, bend: 2 - 5 * l, head: { nod, yaw: 3 * drift(t, 7), tilt: 3 * drift(t, 5) }, breath: br, breathAmp: 0.02 } });
+    const c0 = C([rest[0], rest[1] + (wk ? 0.018 * Math.cos(TAU * 2 * t / T) : 0.008 * br) + (wk ? 0 : 0), rest[2] + z]), to = C(o.to ?? [0, 7, 2.6]), m = shMid(st), c1 = add(m, add(mul(unit(sub(to, m)), 0.62), X([0, 0.1, 0.32]))), c = add(L3(c0, c1, l), X([0, 0, 0.12 * hump(l)])), B = bowlIn(o, "bowl", c, add([0, 1, 0], X([0.02 * drift(t, 9), 0, 0.03 * br])));
+    const at = { bowl: c, rim: B.mouth, steam: add(B.mouth, [0, 0.05, 0]) }; for (const S of SIDES) { const sd = sdOf(S), r = { p: add(c, X([sd * 0.33, 0.12, -0.04])), aim: X([-sd * 0.42, 0.1, 0.9]), palm: X([-sd * 0.9, 0.35, 0.2]), pose: "hold", pole: [0.75, -1, -0.1] }; at["hand" + S] = hold(st, S, r).p; }
+    return { people: [st], solids: solidsOf(B.solid), at, track: C([0, 0, z]), speed: wk ? v : 0 };
+  }, { dur: 2.88 });
+}
+function dragged(o) {
+  const { a } = o, P = a.prop, S = o.S ?? "R", sd = sdOf(S), Q = OTHER[S];
+  return move("dragged", 60, (t) => {
+    const { yaw, X, C } = place(o), sl = val(o.slide, t, t / 2), step = Math.abs(Math.sin(sl * Math.PI * 3)), jr = 0.05 * step, h = o.hold ?? [sd * 0.12, P.shoulder + 0.35, 1.12], p = C(h), wob = drift(t * 2, 3);
+    const st = standing(a, { t, yaw, pos: C([0, 0, 0]), face: faceOf(o, "face", t, 5, { expr: "fright", look: [0, -0.35] }), pose: { root: [0.02 * wob, P.hip - 0.2 + 0.03 * step, -0.22 + jr], feet: Object.fromEntries(SIDES.map((s) => [s, { ball: [sdOf(s) * P.hw * 1.5, 0.13 + 0.03 * Math.max(0, Math.sin(sl * 19 + sdOf(s) * 1.6)), 0.24 + (s === S ? 0.2 : 0) + 0.47 * P.foot], pitch: -17, planted: false, yaw: sdOf(s) * 9 }])), legPole: [0.1, 0, 1], pitch: -13 + 7 * step, bend: -5 + 6 * step, side: 3 * wob, head: { nod: -13 - 4 * step, yaw: -sd * 5 + 4 * wob, tilt: sd * 5 }, breath: Math.sin(t * 5), breathAmp: 0.02, breathSh: 0.05 } });
+    const g = toward(st, S, p, P.ua + P.fa + 0.5 * a.handLen), r = hold(st, S, { p, aim: unit(add(g.aim, X([-sd * 0.12, 0, 0]))), palm: X([-sd * 0.7, 0, -0.4]), pose: "fist", pole: [0.6, -1, 0] }), w = J(st)["wrist" + S], c = add(r.p, X([-sd * 0.27, -0.12, 0.08])), B = bowlIn(o, "bowl", c, X([-sd * 0.22, 1, 0.05]));
+    const f = add(J(st)["shoulder" + Q], X([-sd * (0.42 + 0.06 * wob), -0.5 + 0.12 * step, 0.55])); hold(st, Q, { p: f, aim: X([-sd * 0.55, 0.1, 0.8]), palm: X([0, -1, 0.2]), pose: "palm", pole: [0.7, -0.8, -0.2] });
+    const j = J(st); return { people: [st], solids: solidsOf(B.solid), at: { grip: r.p, wrist: w, bowl: c, rim: B.mouth, steam: B.mouth, bootL: L3(j.heelL, j.toeL, 0.5), bootR: L3(j.heelR, j.toeR, 0.5), heelL: j.heelL, heelR: j.heelR } };
+  }, { dur: 2 });
+}
+function rush(o) {
+  const { a } = o, P = a.prop, t0 = o.t0 ?? 0.35, t1 = o.t1 ?? 0.62, from = o.from ?? 3.4, b0 = o.bowl0 ?? [0.05, 2.5, 1.05], tg = o.target ?? [0, 5.4, 3.4];
+  return move("rush", 40, (t) => {
+    const { yaw, X, C } = place(o), u = clamp((t + 0.12) / (t0 + 0.12)), f = steps(P, -from, 0, 4, lerp(0.12, 1, u ** 0.9)), stop = soft(t0 - 0.1, t0 + 0.12, t), wind = soft(t0, t1 - 0.06, t) * (1 - soft(t1 - 0.06, t1 + 0.05, t)), fl = soft(t1 - 0.06, t1 + 0.1, t), back = soft(t1 + 0.25, t1 + 0.7, t), over = hump((t - t1 - 0.03) / 0.3), hop = 0.06 * Math.abs(Math.sin(u * Math.PI * 4)) * (1 - stop);
+    const st = standing(a, { t, yaw, pos: C([0, 0, 0]), face: faceOf(o, "face", t, 2, { expr: { from: "runFear", to: "shout", u: soft(t1 - 0.15, t1 + 0.03, t) }, look: [0, -0.3 * fl] }), pose: { root: [0, P.hip - 0.1 + hop - 0.13 * stop * (1 - 0.4 * back), f.z + 0.1 * fl - 0.12 * wind], feet: Object.fromEntries(SIDES.map((S) => { const q = f.feet[S], z = S === "L" ? 0.62 : -0.45; return [S, { ...q, ball: [q.ball[0] * lerp(1, 1.45, stop), q.ball[1], q.ball[2] + z * stop], pitch: lerp(q.pitch, S === "L" ? 0 : 30, stop) }]; })), legPole: [0.12, 0, 1], pitch: lerp(13, 5, stop) - 8 * wind + 9 * fl + 3 * over, bend: lerp(11, 4, stop) - 8 * wind + 9 * fl + 3 * over, twist: -13 * wind + 6 * fl, head: { nod: -10 * (1 - stop) - 9 * fl + 5 * wind, yaw: 10 * wind - 5 * fl }, breath: Math.sin(t * 6), breathAmp: 0.025 } });
+    const T1 = C(tg), m = shMid(st), dir = unit(sub(T1, m)), hor = unit([dir[0], 0, dir[2]]), p1 = C([-0.12, b0[1] + 0.02, 0.72]), p2 = add(m, add(mul(dir, 1.12), X([0, -0.12, 0]))), c = add(L3(L3(C(b0), p1, soft(t0, t1 - 0.06, t)), p2, fl), [0, -0.3 * back, 0]), an = (-16 * wind + 96 * fl + 12 * over - 62 * back) * D2R, ax = unit(add(mul([0, 1, 0], Math.cos(an)), mul(hor, Math.sin(an)))), B = bowlIn(o, "bowl", c, ax, t < t1), side = unit([hor[2], 0, -hor[0]]), dn = mul(unit(sub(hor, mul(ax, dot(hor, ax)))), -1);
+    const at = { bowl: c, rim: B.mouth, tilt: an / D2R, target: T1, headA: J(st).head }; for (const S of SIDES) { const sd = sdOf(S), r = { p: add(add(c, mul(ax, 0.13)), add(mul(side, sd * 0.33), mul(dn, 0.04))), aim: unit(add(mul(side, -sd * 0.38), add(mul(dir, 0.9), [0, 0.05, 0]))), palm: unit(add(mul(side, -sd), mul(ax, 0.3))), pose: "hold", pole: [0.8, -1, -0.15] }, s = sdOf(S) * Math.sin(u * Math.PI * 4); go(st, S, hanging(st, S, { fwd: 0.5 + 0.35 * s, out: 0.12, bend: 1.6 }), r, soft(t0 - 0.2, t0, t), { via: X([sd * 0.12, 0, 0.1]) }); at["hand" + S] = st.hands[S].target; }
+    return { people: [st], solids: solidsOf(B.solid), at, flies: t - t1 };
+  }, { dur: 1.5 });
+}
+function spoonFalls(o) {
+  const { a } = o, P = a.prop, S = o.hand ?? "R", sd = sdOf(S), Q = OTHER[S], d0 = o.drop ?? 0.5, up0 = o.up ?? 0.8, G = 37.9;
+  return move("spoonFalls", 26, (t) => {
+    const { X, C } = place(o), sees = soft(d0 - 0.4, d0 - 0.2, t), u = soft(up0 - 0.12, up0 + 0.28, t), q = seated({ ...o, face: undefined }, t, { lean: 11 - 3 * sees + 8 * hump(u), nod: 5 - 9 * sees, turn: (o.turn ?? 24) * soft(d0 - 0.3, d0 - 0.05, t), seed: 2 }), st = q.st, ty = q.ty, r0 = st.pose.root;
+    st.face = faceOf(o, "face", t, 2, { expr: { from: "listen", to: "runFear", u: soft(d0 - 0.15, d0 + 0.1, t) }, look: [soft(d0 - 0.4, d0 - 0.3, t) * 0.8 * (1 - 0.5 * u), 0.3 * (1 - sees)], chew: t < d0 - 0.4 ? 1 : 0 });
+    if (u > 0) { const z1 = 0.05, F = feetAt(P, P.hw * 1.35, 0.12); for (const s of SIDES) { const f0 = st.pose.feet[s], v = soft(s === S ? 0 : 0.15, s === S ? 0.7 : 0.9, u); st.pose.feet[s] = { ...f0, ball: add(L3(f0.ball, F[s].ball, v), [0, 0.12 * hump(v), 0]), planted: v <= 0 || v >= 1 }; } st.pose.root = [0, lerp(r0[1], P.hip - 0.03, u), lerp(0, z1, u) - 0.1 * hump(u)]; st.pose.legPole = L3([0.25, 0.9, 0.6], [0.15, 0.2, 1], u); st._s = null; }
+    const mo0 = (() => { const z = seated({ ...o, face: undefined }, d0, { lean: 8, nod: -4, turn: (o.turn ?? 24) * 0.9, seed: 2 }).st; return mouthOf(z, 0.06); })(), tip0 = t < d0 ? L3(mouthOf(st, 0.06), mo0, sees) : mo0, a0 = unit([-sd * 0.8, 0.02, -0.6]), l = 0.45, g0 = sub(tip0, X(mul(a0, l))), land = Math.sqrt(Math.max(0.05, 2 * (g0[1] - 0.05 - ty) / G)), w = t - d0, b = w - land, y = w <= 0 ? g0[1] : b < 0 ? g0[1] - 0.5 * G * w * w : ty + 0.05 + 0.22 * Math.max(0, Math.sin(Math.PI * clamp(b / 0.2))) + 0.05 * Math.max(0, Math.sin(Math.PI * clamp((b - 0.2) / 0.1))), spin = w <= 0 ? 0 : clamp(w / (land + 0.2)), dr = Math.max(0, Math.min(w, land + 0.35)), an = spin * 1.6 * Math.PI, ax = w <= 0 ? X(a0) : unit(add(X([-sd * 0.8 * Math.cos(an * 0.6), 0, -0.6 + 1.4 * spin]), [0, b < 0.3 ? 0.7 * Math.sin(spin * Math.PI * 2) * (b > 0 ? 1 - b / 0.3 : 1) : 0, 0])), g = add([g0[0], y, g0[2]], X([sd * 0.25 * dr, 0, 0.7 * dr]));
+    const K = spoonIn(o, { id: "spoon", grip: g, axis: ax, l, full: w < 0.05, up: [0, 1, 0] }), G1 = { p: g0, aim: X([-sd * 0.8, 0.07, -0.48]), palm: X([sd * 0.2, 0.1, -1]), pose: "button", swing: 44, pole: [0.9, -0.8, -0.1] }, open = { p: add(g0, X([sd * 0.14, 0.02, 0.12])), aim: X([-sd * 0.3, 0.6, 0.45]), palm: X([-sd * 0.4, 0.2, -0.9]), pose: "palm", pole: [0.9, -0.8, -0.1] };
+    const edge = (s) => ({ p: C([sdOf(s) * (P.sw + 0.14), ty + 0.07, q.zT + 0.14]), aim: X([-sdOf(s) * 0.15, -0.06, 1]), palm: [0, -1, 0], pose: "palm", pole: [0.8, 0.1, -0.7] }); if (t < d0) reach(st, S, G1.p, G1); else go(st, S, t < d0 + 0.18 ? G1 : open, t < d0 + 0.18 ? open : edge(S), t < d0 + 0.18 ? soft(d0, d0 + 0.14, t) : soft(d0 + 0.18, d0 + 0.5, t), { via: X([sd * 0.15, 0, 0.1]) });
+    if (u <= 0) { restArm(st, Q, ty, false); } else { restArm(st, Q, ty, false); const h = st.hands[Q]; go(st, Q, { p: h.target, aim: h.aim, palm: h.palm, pose: "rest", swing: 40 }, edge(Q), soft(0, 0.6, u), {}); }
+    const seat = stool({ at: [C([0, 0, -0.75 * soft(0.1, 0.8, u)])[0], C([0, 0, -0.75 * soft(0.1, 0.8, u)])[2]], y: o.seat ?? seatOf(a), r: 0.66, yaw: st.yaw });
+    return { people: [st], solids: solidsOf(o.table === false ? null : q.T, o.stool === false ? null : seat, K && (w < 0 ? inHand(K, st, S) : { ...K, above: "table" })), at: { spoon: g, spoonTip: K?.tip ?? g, seat: C([0, q.Q.top, 0]), headA: J(st).head }, falls: w };
+  }, { dur: 1.8 });
+}
+function behindMe(o) {
+  const { a, b } = o, pa = a.prop, pb = b.prop, side = o.side ?? "L", g = sdOf(side), T = o.push ?? 0.45;
+  return move("behindMe", 18, (t) => {
+    const { yaw, X, C } = place(o), u = soft(0, T, t), ov = hump((t - T * 0.8) / 0.35), br = Math.sin(t * 4.4), pk = soft(T + 0.25, T + 0.8, t), f = steps(pa, -0.55, 0, 2, clamp(t / T)), A = standing(a, { t, yaw, pos: C([-g * 0.5 * (1 - u), 0, 0]), face: faceOf(o, "face", t, 2, { expr: { from: "runFear", to: "beg", u: soft(T + 0.2, T + 0.8, t) }, look: [0, -0.35] }), pose: { root: [0, pa.hip - 0.13 - 0.03 * ov, f.z], feet: Object.fromEntries(SIDES.map((S) => [S, { ...f.feet[S], ball: [f.feet[S].ball[0] * lerp(1, 1.9, u), f.feet[S].ball[1], f.feet[S].ball[2]] }])), legPole: [0.35, 0, 1], pitch: 4 + 3 * ov, bend: 5, head: { nod: -9, yaw: 2 * drift(t, 3) }, breath: br, breathAmp: 0.028, breathSh: 0.04 } });
+    const bx = lerp(0.62, 0.5, u), bz = lerp(0.05, -0.92, u), B = standing(b, { t, yaw: yaw - g * 5 * pk, pos: C([g * bx, 0, bz]), stance: pb.hw * 1.3, face: faceOf(o, "faceB", t, 5, { expr: { from: "awe", to: "curious", u: pk * 0.5 }, look: [0, -0.3] }), pose: { root: rootOf(pb, -0.03 + 0.05 * hump(u), g * 0.12 * pk, 0), side: g * (6 * pk - 6 * hump(u)), pitch: 3 - 6 * hump(u), bend: 3, head: { nod: -8 * pk, tilt: g * 7 * pk, yaw: -g * 6 * pk }, breath: Math.sin(t * 5), breathAmp: 0.02 } });
+    const at = {}; for (const S of SIDES) { const sd = sdOf(S), sh = J(A)["shoulder" + S], r = { p: add(sh, X([sd * 1.52, -0.62 + 0.02 * br, 0.1])), aim: X([sd * 0.9, -0.12, 0.18]), palm: X([0, 0.05, 1]), pose: "palm", pole: [0.15, -1, -0.5] }; go(A, S, hanging(A, S, { fwd: 0.3, out: 0.15 }), r, soft(0.04, T * 1.05, t), { via: X([0, 0, S === side ? 0.35 : 0.25]) }); at["hand" + S] = A.hands[S].target; }
+    for (const S of SIDES) { const sd = sdOf(S), q = surf(A, S === side ? pb.shoulder - 0.32 : pb.shoulder - 0.5, S === side ? g * 128 : 180, 0.17), r = { p: q.p, aim: X([-sd * 0.25, 0.5, 0.8]), palm: mul(q.n, -1), pose: "fist", pole: [0.7, -1, -0.2] }; go(B, S, hanging(B, S), r, soft(T * 0.6, T + 0.15, t), { via: X([sd * 0.15, 0, 0.05]) }); }
+    return { people: [A, B], solids: [], at: { ...at, headA: J(A).head, headB: J(B).head } };
+  }, { dur: 2.4 });
+}
+// somebody lies on the straw (its top y) under a blanket along x, head at the side `head`
+const STRAWY = 0.52, COVER = () => ({ f: M.cover ?? "#6a5a78", d: M.coverD ?? "#453a56", l: M.coverL ?? "#c9b48e" }), noBed = (S) => S.filter((q) => q.id === "blanket");
+function watch(o) {
+  const { a, b } = o, pa = a.prop, pb = b.prop, hd = o.head ?? "R", q = hd === "R" ? -1 : 1, y = o.y ?? STRAWY, blows = o.start ?? [0.9, 1.9, 2.9], lie = baseBlanket({ a: b, head: hd, y, depth: 1.9, colours: COVER() }), hipX = q * ((pb.H + 0.75) / 2 - 0.3 - (pb.H - pb.hip) + 0.1);
+  return move("watch", 8, (t) => {
+    const { yaw, X, C } = place(o), F = lie.at(5.35), B = F.people[0], K = noBed(F.solids)[0], kb = bump(blows, t, 0.35), i = beatsIn(blows, t), w = i < 0 ? 0 : soft(blows[i] + 0.12, blows[i] + 0.24, t) * (1 - soft(blows[i] + 0.55, blows[i] + 0.7, t)), br = Math.sin(t * 1.3), wx = o.window ?? 1;
+    B.pos = C(B.pos); B.yaw += yaw; B.t = t; B.face = faceOf(o, "faceB", t, 5, { expr: "asleep", blink: 1 }); B.pose = { ...B.pose, breath: br, head: { ...B.pose.head, yaw: q * 30, tilt: 0 } }; B._s = null; const Kb = { ...K, z: (cam) => cam.z(C([hipX, y, 0.3])) };
+    const ax = hipX + q * 0.55, sit = [0, pa.shin * 0.2 + 0.42, 0], A = standing(a, { t, yaw, pos: C([ax, 0, -1.12]), face: faceOf(o, "face", t, 2, { expr: "sleepless", look: [wx * w, lerp(0.55, -0.2, w)] }), pose: { root: sit, feet: Object.fromEntries(SIDES.map((S) => [S, { ball: [sdOf(S) * 0.24, 0.1, -0.75], pitch: 74, planted: false, yaw: -sdOf(S) * 14 }])), legPoles: Object.fromEntries(SIDES.map((S) => [S, [sdOf(S) * 0.45, 0.1, 1]])), pitch: 9, bend: 15 + 0.6 * kb, head: { nod: 11 - 9 * w - 3 * kb, yaw: wx * 20 * w - q * 4 * (1 - w), tilt: -q * 4 }, breath: Math.sin(t * 2.1), breathAmp: 0.022, breathSh: 0.05 * kb } });
+    const h = add(K.top(hipX + q * 0.42, 0), [0, 0.24, 0]), p = C([h[0], h[1] + 0.012 * br, -0.3]), S = q > 0 ? "R" : "L", N = OTHER[S], at = { hands: p, headA: J(A).head, headB: J(B).head };
+    hold(B, S, { p: add(p, [0, 0.02, 0]), aim: X([-q * 0.75, 0.05, -0.5]), palm: [0, -1, 0], pose: "relax", pole: [0.8, 0.8, 0] }); B.hands[S].top = true; B.hands[S].ignore = ["blanket"]; B.hands[N].top = true; B.hands[N].ignore = ["blanket"];
+    for (const s of SIDES) { const sd = sdOf(s), up = s === "R"; const r = { p: add(p, X([sd * 0.1, up ? 0.12 : -0.05, up ? -0.02 : 0.03])), aim: X([-sd * 0.75, -0.12, 0.62]), palm: X([0, up ? -1 : 1, 0]), pose: "hold", pole: [0.9, -0.9, 0] }; hold(A, s, r); A.hands[s].ignore = ["blanket"]; }
+    const fx = -q * ((pb.H + 0.75) / 2 - 0.12), s0 = C([fx + q * 0.12, y + 0.24, 0.12]), s1 = C([fx - q * 0.42, y + 0.2, 0.2]), s2 = C([fx - q * 0.52, y + 0.5, 0.24]), foot = { id: "sockFoot", z: (cam) => Kb.z(cam) - 1e-3, sign: () => 0, inside: () => 0, blocks: [], svg: (cam) => sockLie(cam, s0, s1, s2, t) }; at.sock = s1;
+    return { people: [A, B], solids: [Kb, foot], at };
+  }, { dur: 3.8 });
+}
+// a stockinged foot that looks out of the blanket: shin, heel, toes that wriggle once in a while
+function sockLie(cam, a, b, c, t) { const C1 = { f: M.sock, d: M.sockD, l: M.sockL }, wr = 0.04 * hump(((t + 0.4) % 2.3) / 0.35) * ((t + 0.4) % 2.3 < 0.35 ? 1 : 0), e = (p, r) => ellipsoid(p, [r, 0, 0], [0, 0, r], [0, r, 0], cam), top = add(c, [0, 0, 0]), k = cam.k, w = lineW(k), s = chainHulls([e(a, 0.13), e(b, 0.125), e(add(L3(b, top, 0.65), [wr, 0, 0]), 0.115), e(add(top, [wr * 2, 0, 0]), 0.085)]), q = [0.25, 0.5, 0.75].map((u) => { const p = cam.px(L3(a, b, u)); return taperLine([[p[0], p[1] - 0.1 * k], [p[0] + 0.015 * k, p[1]], [p[0], p[1] + 0.1 * k]], w * 0.5, { col: C1.d }); }).join(""); return blob(s, C1, cam, q, { sh: 0.03, w: w * 0.9 }); }
+function wakeHim(o) {
+  const { a, b } = o, pb = b.prop, hd = o.head ?? "R", q = hd === "R" ? -1 : 1, y = o.y ?? STRAWY, T = o.at ?? 0.45, W0 = baseWake({ a, head: hd, y, depth: 2, at: T, colours: COVER() }), hipX = q * ((a.prop.H + 0.75) / 2 - 0.3 - (a.prop.H - a.prop.hip) + 0.1);
+  return move("wakeHim", 6, (t) => {
+    const { yaw, X, C } = place(o), F = W0.at(t), A = F.people[0], K = noBed(F.solids)[0], up = soft(T, T + 0.6, t), see = soft(T + 0.55, T + 0.8, t); A.pos = C(A.pos); A.yaw += yaw; A.pose = { ...A.pose, head: { yaw: q * lerp(14, 58, see) * (1 - 0) * lerp(1, 1, up), nod: lerp(14, 2, up) - 14 * see, tilt: 0 } }; A._s = null; A.face = faceOf(o, "face", t, 2, { expr: { from: { name: "runFear" }, to: "relief", u: soft(T + 0.8, T + 1.15, t) }, look: [lerp(-q * 0.6 * up, 0, see), -0.25 * see], blink: 1 - soft(T - 0.05, T + 0.1, t) });
+    const lx = hipX + q * 0.1, lz = -1.15, hop = 0.05 * Math.abs(Math.sin(t * 7)) * soft(T + 0.4, T + 0.6, t), laugh = Math.sin(t * 19) * 0.012, B = standing(b, { t, yaw, pos: C([lx + (o.bx ?? 0), 0, lz]), stance: pb.hw * 1.4, face: faceOf(o, "faceB", t, 5, { expr: "laugh", porridge: 1, look: [q * 0.2, 0.45] }), pose: { root: rootOf(pb, -0.03 + hop + laugh, 0, 0.05), pitch: 9, bend: 13 + 60 * laugh, head: { nod: 9 + 50 * laugh, tilt: 5, yaw: q * 6 }, breath: Math.sin(t * 6), breathAmp: 0.02 } });
+    for (const S of SIDES) { const sd = sdOf(S), k = J(B)["knee" + S], r = { p: add(J(B)["shoulder" + S], X([sd * 0.12, -0.72 + laugh, 0.52])), aim: X([-sd * 0.5, 0.35, 0.7]), palm: X([-sd * 0.8, 0, -0.4]), pose: "relax", pole: [0.9, -0.9, -0.3] }; void k; hold(B, S, r); }
+    const Kb = { ...K, z: (cam) => cam.z(C([hipX, y, 0.3])) }; for (const S of SIDES) A.hands[S].ignore = ["blanket"];
+    return { people: [A, B], solids: [Kb], at: { empty: C([hipX + q * 0.3, y, 1.5]), headA: J(A).head, headB: J(B).head } };
+  }, { dur: 2.2 });
+}
+function pushLid(o) {
+  const { a } = o, P = a.prop, l0 = o.lid ?? [0, 2.35, 1.3], way = o.way ?? 1.8, n = o.steps ?? 3;
+  return move("pushLid", 62, (t) => {
+    const { yaw, X, C } = place(o), u = clamp(val(o.u, t, (t - 0.4) / 2.2)), e = soft(0, 1, u), z = way * e, f = steps(P, 0, way, n, clamp(0.12 + 0.76 * u)), eff = soft(0, 0.12, u) * (1 - soft(0.85, 1, u)), jr = 0.4 * Math.sin(t * 5.5) * eff, st = standing(a, { t, yaw, pos: C([0, 0, 0]), face: faceOf(o, "face", t, 2, { expr: { from: "decided", to: "relief", u: soft(0.92, 1, u) * 0.6 }, look: [0, 0.3] }), pose: { root: [0, P.hip - 0.2 - 0.06 * eff, z - 0.12 * eff], feet: Object.fromEntries(SIDES.map((S) => { const q = f.feet[S], k = S === "L" ? 0.05 : -0.95; return [S, { ...q, ball: [q.ball[0] * 1.15, q.ball[1], clamp(q.ball[2], 0, way + 1) + k * 0.8], pitch: Math.max(q.pitch, S === "R" ? 26 : 0) }]; })), legPole: [0.12, 0, 1], pitch: 15 + 7 * eff, bend: 14 + 5 * eff + jr, head: { nod: -12 - 5 * eff }, breath: Math.sin(t * 4), breathAmp: 0.025 } });
+    const c = C([l0[0], l0[1], l0[2] + z]), at = { edge: c, headA: J(st).head }; for (const S of SIDES) { const sd = sdOf(S), r = { p: add(c, X([sd * 0.42, 0, -0.04])), aim: X([-sd * 0.15, 0.55, 0.75]), palm: X([0, -0.1, 1]), pose: "palm", pole: [0.9, -0.6, -0.4] }; at["hand" + S] = hold(st, S, r).p; }
+    return { people: [st], solids: [], at, track: C([0, 0, z]) };
+  }, { dur: 3 });
+}
+function spoonGrave(o) {
+  const { a } = o, P = a.prop, S = o.hand ?? "R", sd = sdOf(S), Q = OTHER[S], T = o.lay ?? 0.9, sp = o.spot ?? [sd * 0.12, 0.62, 1.28], KN = kneelTall(P, 8, 1.5);
+  return move("spoonGrave", 40, (t) => {
+    const { yaw, X, C } = place(o), u = soft(0, T * 0.8, t), l = soft(T * 0.35, T, t), aft = soft(T + 0.1, T + 0.6, t), S0 = feetAt(P, P.hw * 1.3), feet = {}, legPoles = {}; for (const s of SIDES) { const v = soft(s === S ? 0 : 0.12, s === S ? 0.85 : 1, u), k = KN.feet[s]; feet[s] = { ball: [lerp(S0[s].ball[0], k.ball[0], v), 0.1 * hump(v), lerp(S0[s].ball[2], k.ball[2] + 0.3, v)], pitch: k.pitch * v, planted: v <= 0 || v >= 1, yaw: 0 }; legPoles[s] = L3([sdOf(s) * 0.2, -0.3, 1], add(KN.legPoles[s], [0, 0, 0.3]), v); }
+    const ln = 24 * u + 20 * l * (1 - 0.6 * aft), st = standing(a, { t, yaw, pos: C([0, 0, 0]), face: faceOf(o, "face", t, 5, { expr: { from: "count", to: "polite", u: aft }, look: [0, 0.55] }), pose: { root: [0, lerp(P.hip - 0.02, KN.root[1] - 0.3, u), lerp(0, KN.root[2] + 0.12, u)], feet, legPoles, pitch: ln * 0.45, bend: ln * 0.55, twist: sd * -4 * l * (1 - aft), head: { nod: 7 * l + 3 * aft, tilt: -sd * 5 * aft, yaw: 0 }, breath: Math.sin(t * 2.4), breathAmp: 0.02 } });
+    const spot = C(sp), carry = add(shMid(st), X([sd * 0.2, -0.45, 0.72])), g = add(L3(carry, add(spot, X([sd * 0.1, 0.09, -0.36])), l), [0, 0.12 * hump(l), 0]), ax = X(unit([-sd * 0.25, -0.12 * l, 1])), K = spoonIn(o, { id: "spoon", grip: g, axis: ax, l: 0.42, full: true, up: [0, 1, 0] }), G1 = { p: g, aim: X([-sd * 0.35, -0.1, 0.9]), palm: X([-sd * 0.6, -0.7, 0]), pose: "hold", pole: [0.8, -1, -0.2] }, lap = { p: add(J(st)["knee" + S], X([-sd * 0.12, 0.3, -0.25])), aim: X([-sd * 0.5, -0.2, 0.75]), palm: [0, -1, 0], pose: "rest", pole: [0.7, -0.8, -0.4] };
+    go(st, S, G1, lap, aft, { via: X([sd * 0.1, 0.1, 0]) }); const rq = { ...lap, p: add(J(st)["knee" + Q], X([sd * 0.12, 0.3, -0.25])), aim: X([sd * 0.5, -0.2, 0.75]) }; go(st, Q, hanging(st, Q, { fwd: 0.15 }), rq, soft(0.35, 1, u), { via: X([-sd * 0.12, 0, 0.1]) });
+    return { people: [st], solids: solidsOf(K && (t < T + 0.1 ? inHand(K, st, S) : K)), at: { spoon: g, tip: K?.tip ?? add(g, mul(ax, 0.42)), spot, headA: J(st).head } };
+  }, { dur: 2.2 });
+}
+function count(o) {
+  const { a } = o, P = a.prop, B = o.beats ?? [0.25, 0.75, 1.25, 1.75], dir = o.dir ?? 1, D = o.step ?? 1.15, S = dir > 0 ? "L" : "R", sd = sdOf(S), Q = OTHER[S], up = o.up ?? B.at(-1) + 0.55;
+  return move("count", 150, (t) => {
+    const { yaw, X, C } = place(o), i = beatsIn(B, t), n = B.length, t0 = i < 0 ? B[0] - 0.5 : B[i], t1 = i + 1 < n ? B[i + 1] : t0 + 1e6, v = clamp((t - t0) / Math.min(0.62, t1 - t0)), go1 = i + 1 < n ? 1 : 0, m = soft(0.12, 1, v) * go1, wx = (Math.max(i, -1) + 1 + m) * D * dir, T0 = o.target ?? (() => [dir * 0.35, 3.1, 3.2]), lookUp = soft(up, up + 0.35, t), hop = 0.05 * hump(m);
+    const footX = (s) => { const lead = s === S, w = lead ? soft(0.1, 0.6, v) : soft(0.5, 1, v); return { x: sdOf(s) * P.hw * 1.35 + dir * D * (w * go1 - m), y: 0.13 * hump(w) * go1, still: w <= 0 || w >= 1 }; }, feet = Object.fromEntries(SIDES.map((s) => { const q = footX(s); return [s, { ball: [q.x, q.y, 0.47 * P.foot], planted: q.still, yaw: sdOf(s) * 8 + dir * 16, pitch: 10 * (q.y / 0.13) }]; }));
+    const k = Math.max(0, i), pulse = bump(B, t, 0.42), sw = i + 1 < n ? soft(0.45, 1, v) : 0, tg = L3(C(T0(k)), i + 1 < n && i >= 0 ? add(C(T0(k + 1)), X([D * dir * (o.rel === false ? 0 : 0), 0, 0])) : C(T0(k)), sw), st = standing(a, { t, yaw, pos: C([o.travel ? wx : 0, 0, 0]), face: faceOf(o, "face", t, 5, { expr: { from: "count", to: "awe", u: lookUp }, look: [dir * 0.2 * (1 - lookUp), -0.15 - 0.4 * lookUp], talk: pulse > 0.2 && t < up ? 1 : 0 }), pose: { root: [0, P.hip - 0.03 + hop, 0], feet, legPole: [0.2, 0, 1], side: -dir * 4 * hump(m), pitch: 2 + 3 * pulse, bend: 2 - 4 * lookUp, twist: dir * 7, head: { yaw: dir * (8 + 8 * sw) * (1 - lookUp), nod: 4 * pulse - 4 - 13 * lookUp, tilt: -dir * 4 * pulse }, breath: Math.sin(t * 3), breathAmp: 0.02 } });
+    const off = o.travel ? C([wx, 0, 0]) : C([0, 0, 0]), q = toward(st, S, add(tg, sub(off, C([0, 0, 0]))), 0.9 + 0.32 * pulse), r = { p: q.p, aim: q.aim, palm: X([0, -1, 0]), pose: "relax", pole: [0.5, -1, -0.1] }, dn = hanging(st, S, { fwd: 0.2 }); go(st, S, dn, r, soft(B[0] - 0.3, B[0] - 0.02, t) * (1 - soft(up + 0.05, up + 0.5, t)), { via: X([sd * 0.15, 0, 0.3]) }); const hh = hanging(st, Q, { fwd: 0.12 - 0.12 * dir * hump(m), out: 0.05 + 0.1 * hump(m), bend: 0.6 }); void hh;
+    return { people: [st], solids: [], at: { tip: J(st)["wrist" + S], hand: st.hands[S].target, headA: J(st).head, target: tg }, track: C([o.travel ? wx : 0, 0, 0]), n: i + 1 };
+  }, { dur: up + 0.9 });
+}
+function standLid(o) {
+  const { a } = o, P = a.prop, S = o.side ?? "R", sd = sdOf(S), Q = OTHER[S], w = o.w ?? 1.55, h = o.h ?? 5.6, gx = P.sw + 0.34, H0 = 3.35, wide = P.hw * 1.35;
+  return move("standLid", 0, (t) => {
+    const { yaw, X, C } = place(o), u = clamp(val(o.u, t, t / 1.2)), e = soft(0, 1, u), ov = hump((u - 0.72) / 0.28) * (u > 0.72 ? 1 : 0), sm = clamp(val(o.smile, t, 1)), tilt = 27 * (1 - e) - 2.2 * ov, a0 = tilt * D2R, light = hump((u - 0.05) / 0.5) * (u < 0.55 ? 1 : 0), pr = soft(0.8, 1, u), br = Math.sin(t * 2.1);
+    const foot = C([sd * gx, 0, 0.05]), along = X([sd * Math.sin(a0), Math.cos(a0), 0]), out = X([sd * Math.cos(a0), -Math.sin(a0), 0]), pt = (x, y) => add(add(foot, mul(out, x)), mul(along, y));
+    const st = standing(a, { t, yaw, pos: C([0, 0, 0]), stance: wide, face: faceOf(o, "face", t, 2, { expr: sm < 1 ? { from: "smileDies", to: "proud", u: sm } : { from: "decided", to: "proud", u: pr }, look: [sm < 1 ? sd * 0.85 * soft(0.25, 0.85, 1 - sm) : sd * 0.7 * (1 - pr), 0.1 * (1 - pr)] }), pose: { root: [sd * 0.16 * (1 - e) - sd * 0.02 * ov, P.hip - 0.02 - 0.12 * (1 - e) + 0.02 * pr, 0], pitch: 3 * (1 - e) - 2 * pr, bend: 5 * (1 - e) - 4 * pr + 4 * light * 0, side: sd * (9 * (1 - e)), twist: -sd * 10 * (1 - e) * 0, head: { yaw: sd * 20 * (1 - e) + sd * 4 * (1 - sm), nod: 4 * (1 - e) - 5 * pr * sm + 3 * (1 - sm), tilt: sd * 4 * (1 - e) }, breath: br, breathAmp: 0.02 + 0.012 * pr } });
+    const p1 = pt(0.02, H0), r = { p: add(p1, X([-sd * 0.03, 0, 0.06])), aim: unit(add(mul(out, 0.75), X([0, 0.18, -0.35]))), palm: unit(add(mul(out, 0.4), X([0, 0, -1]))), pose: "hold", pole: [0.75, -1, -0.15] }; const G1 = hold(st, S, r), h0 = hanging(st, Q, { out: 0.03 }), low = { p: add(pt(0.02, 2.55), X([-sd * 0.05, 0, 0.1])), aim: unit(add(mul(out, 0.9), X([0, -0.15, 0.1]))), palm: unit(add(mul(out, 0.2), X([0, 0, -1]))), pose: "hold", pole: [0.5, -1, 0.35] };
+    const off = soft(0.5, 0.95, u); if (o.two !== false && off < 1) go(st, Q, low, h0, off, { via: X([-sd * 0.2, 0, 0.3]) });
+    const mid = pt(w / 2, 0), top = pt(w / 2, h); return { people: [st], solids: o.lid === false ? [] : [lidStand(o, { pt, w, h, mid, top, tilt: tilt * sd, a0 })], at: { lidFoot: mid, lidTop: top, lidTilt: tilt * sd, hand: G1.p, headA: J(st).head, headTop: Hp(st, [0, 0.62, 0]) } };
+  }, { dur: 1.6 });
+}
+function lidStand(o, L) {   // a plain board with a head end and a narrower foot, until the real lid comes as art
+  const P2 = [[0.16, 0], [0, L.h * 0.72], [L.w * 0.22, L.h], [L.w * 0.78, L.h], [L.w, L.h * 0.72], [L.w - 0.16, 0]].map(([x, y]) => L.pt(x, y)); return { id: "lid", z: (cam) => cam.z(L.pt(L.w / 2, L.h / 2)) - 0.4, sign: (p, cam) => { const q = cam.px(p), A = P2.map((v) => cam.px(v)), x0 = Math.min(...A.map((v) => v[0])), x1 = Math.max(...A.map((v) => v[0])); return q[0] > x0 && q[0] < x1 ? 1 : 0; }, inside: () => 0, blocks: [], svg: (cam) => { const f = cam.px(L.mid), t = cam.px(L.top), fn = typeof o.lid === "function" ? o.lid : null; if (fn) return fn({ x: f[0], y: f[1], k: cam.k, cam, top: t, tilt: Math.atan2(t[0] - f[0], f[1] - t[1]) / D2R, h: L.h * cam.k, w: L.w * cam.k }); const D = P2.map((v) => cam.px(v)); return `<path d="${poly(D)}" fill="${M.yel ?? "#d8a840"}" stroke="${INK}" stroke-width="${f1(lineW(cam.k) * 1.6)}" stroke-linejoin="round"/>`; } };
+}
+function pointUp(o) {
+  const { a } = o, P = a.prop, S = o.hand ?? "R", sd = sdOf(S), Q = OTHER[S], g = o.go ?? 0.15;
+  return move("pointUp", 145, (t) => {
+    const { yaw, X, C } = place(o), u = soft(g, g + 0.32, t), ov = 0.06 * hump((t - g - 0.26) / 0.3), h = o.jump === false ? 0 : soft(g + 0.35, g + 0.5, t), v = ((t - g - 0.35) / 0.42 % 1 + 1) % 1, air = h * hump(v) ** 0.8, sq = h * Math.max(0, Math.cos(v * TAU)) * 0.5, lau = Math.sin(t * 21) * 0.01 * u, st = standing(a, { t, yaw, pos: C([0, 0, 0]), face: faceOf(o, "face", t, 5, { expr: { from: "awe", to: "laugh", u: soft(g + 0.1, g + 0.45, t) }, look: [0, -0.5] }), pose: { root: rootOf(P, -0.02 + 0.2 * air - 0.09 * sq + lau, 0, 0), feet: Object.fromEntries(SIDES.map((s) => [s, { ball: [sdOf(s) * P.hw * 1.3, 0.2 * air, 0.47 * P.foot - 0.05 * air], pitch: 22 * air, planted: air < 0.02, yaw: sdOf(s) * 10 }])), legPole: [0.2, 0, 1], pitch: -2, bend: -3 - 3 * u, side: -sd * 3 * u, head: { nod: -14 * u, yaw: sd * 5 * u, tilt: -sd * 4 * u }, breath: Math.sin(t * 5), breathAmp: 0.02 } });
+    const tg = add(C(o.target ?? [sd * 0.5, 6.4, 3]), [0, 0, 0]), q = toward(st, S, tg, 1.2 + ov), r = { p: q.p, aim: q.aim, palm: X([-sd * 0.3, -1, 0.2]), pose: "relax", pole: [0.8, -1, -0.1] }; go(st, S, hanging(st, S), r, u, { via: X([sd * 0.2, 0, 0.45]), aimVia: X([0, 0, 0.5]) }); const l = { p: add(J(st)["shoulder" + Q], X([-sd * (0.5 + 0.1 * air), -0.62 + 0.3 * air, 0.25])), aim: X([-sd * 0.7, -0.3 + 0.5 * air, 0.45]), palm: X([0, -1, 0]), pose: "palm", pole: [0.4, -1, -0.5] }; go(st, Q, hanging(st, Q), within(st, Q, l), soft(g + 0.1, g + 0.5, t), { via: X([-sd * 0.05, 0, 0.1]) });
+    return { people: [st], solids: [], at: { tip: st.hands[S].target, headA: J(st).head, cap: Hp(st, [0, 0.56, 0]) } };
+  }, { dur: 2.4 });
+}
+function headTurn(o) {
+  const { a } = o, P = a.prop, sd = sdOf(o.side ?? "L");
+  return move("headTurn", 60, (t) => {
+    const { yaw, C } = place(o), u = clamp(val(o.u, t, (t - 0.3) / 1.3)), ey = soft(0, 0.22, u), hd = soft(0.12, 0.8, u), sh = soft(0.35, 1, u), br = Math.sin(t * 1.9) * (1 - 0.7 * hd), st = standing(a, { t, yaw, pos: C([0, 0, 0]), stance: P.hw * 1.3, face: faceOf(o, "face", t, 2, { expr: "smileDies", look: [sd * (0.95 * ey - 0.35 * soft(0.6, 1, u)), 0.25 * hd] }), pose: { root: rootOf(P, -0.015, 0, 0), twist: sd * 24 * sh, side: -sd * 1.5 * sh, bend: 1 + 2 * sh, head: { yaw: sd * 62 * hd, nod: 2 + 5 * hd, tilt: -sd * 4 * hd }, breath: br, breathAmp: 0.022, breathSh: 0.03 * sh } });
+    return { people: [st], solids: [], at: { shoulder: J(st)["shoulder" + (o.side ?? "L")], headA: J(st).head } };
+  }, { dur: 2.2 });
+}
+function warn(o) {
+  const { a } = o, P = a.prop, S = o.hand ?? "R", sd = sdOf(S), Q = OTHER[S], T = o.up ?? 0.35, B = o.beats ?? [0.5, 1.3, 2.1], sit = o.sit !== false;
+  return move("warn", 24, (t) => {
+    const { yaw, X, C } = place(o), u = soft(T - 0.3, T + 0.05, t), b = bump(B, t, 0.38), sw = drift(t, 2), q = seated({ ...o, face: undefined }, t, { lean: 10 + 5 * u + 2 * b, nod: -3 + 4 * b, turn: 3 * sw + (o.turn ?? 0), tilt: sd * 3 * u, seed: 7 }), st = sit ? q.st : standing(a, { t, yaw, pos: C([0, 0, 0]), pose: { pitch: 4 + 2 * b, bend: 4 + 2 * b, head: { nod: 2 + 4 * b, yaw: 3 * sw + (o.turn ?? 0), tilt: sd * 3 * u }, breath: Math.sin(t * 1.9), breathAmp: 0.02 } }); st.face = faceOf(o, "face", t, 7, { expr: { from: "calm", to: "warn", u }, look: [0.1 * sw, 0] });
+    const sh = J(st)["shoulder" + S], r = { p: add(sh, X([sd * 0.12 + 0.03 * sw, 0.12 - 0.08 * b, 0.98 + 0.06 * b])), aim: X([-sd * 0.05, 0.96, 0.18 + 0.4 * b]), palm: X([-sd * 0.55, 0.1, 0.8]), pose: "pointUp", pole: [0.65, -1, 0] }, ty = q.ty, lay = { p: C([sd * (P.sw + 0.12), ty + 0.11, q.zT + 0.2]), aim: X([-sd * 0.5, -0.05, 0.85]), palm: [0, -1, 0], pose: "rest", swing: 34 };
+    go(st, S, sit ? lay : hanging(st, S), r, u, { via: X([sd * 0.12, 0, 0.1]) }); if (sit) restArm(st, Q, ty, false); return { people: [st], solids: sit ? solidsOf(o.table === false ? null : q.T, o.stool === false ? null : q.Q) : [], at: { tip: st.hands[S].target, headA: J(st).head } };
+  }, { dur: 3 });
+}
+function atWindow(o) {
+  const { a } = o, P = a.prop, S = o.hand ?? "R", sd = sdOf(S), Q = OTHER[S], T = o.turn ?? 1.35, g = sdOf(o.side ?? Q);
+  return move("atWindow", 150, (t) => {
+    const { yaw, X, C } = place(o), sk = clamp(val(o.shake, t, 1)), e = soft(T, T + 0.15, t), u = soft(T + 0.08, T + 0.62, t), tr = [Math.sin(t * 31) * 0.012, Math.sin(t * 37 + 1) * 0.012, 0].map((v) => v * sk), st = standing(a, { t, yaw, pos: C([0, 0, 0]), stance: P.hw * 1.25, face: faceOf(o, "face", t, 7, { expr: { from: "worried", to: "knows", u: soft(T + 0.2, T + 0.7, t) }, look: [g * 0.9 * e * (1 - 0.5 * u), -0.1 * (1 - u)] }), pose: { root: rootOf(P, -0.02, 0, 0), pitch: 3, bend: 4, twist: g * 26 * u, head: { yaw: g * 58 * u, nod: -3 + 4 * u, tilt: -g * 3 * u }, breath: Math.sin(t * 2.4), breathAmp: 0.022, breathSh: 0.03 } });
+    const grip = add(C([sd * 0.24, P.shoulder - 0.72, 1.02]), X(tr)), K = candleIn({ grip, axis: X([tr[0] * 2, 1, 0.02]), t, lit: 1, wind: 0.1 * Math.sin(t * 7) * sk }), r = hold(st, S, { p: grip, aim: X([-sd * 0.45, 0.05, 1]), palm: X([-sd, 0, 0.35]), pose: "fist", pole: [0.7, -1, -0.1] }), k2 = add(r.p, sub([0, 0, 0], [0, 0, 0])), w = add(J(st).chest, W(st, [g * -0.02, 0.1, P.shoulder * 0]));
+    const cl = surf(st, P.shoulder - 0.42, 0, 0.12), rq = { p: cl.p, aim: X([sd * 0.85, 0.42, 0.1]), palm: mul(cl.n, -1), pose: "chest", pole: [0.9, -1, 0] }; hold(st, Q, rq); void k2; void w;
+    return { people: [st], solids: [inHand(K, st, S)], at: { flame: K.flame, candle: grip, headA: J(st).head } };
+  }, { dur: 2.2 });
+}
+const RAW = { piggyback, crouch, holdBowl, dragged, rush, spoonFalls, behindMe, watch, wakeHim, pushLid, spoonGrave, count, standLid, pointUp, headTurn, warn, atWindow };
 export const DR_MOVES = Object.fromEntries(Object.entries(RAW).map(([id, f]) => [id, (o) => swinging(f(o), o)]));
