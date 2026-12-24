@@ -48,7 +48,7 @@ function low(q) {
   const girl = q.who === "girl", v = V.LOW, m = muleShot("LOW", { t: q.t, breath: q.breath, seen: q.seen ?? 0, cry: q.cry ?? 0, cryT: q.cryT, fl: q.fl ?? 0, bend: q.bend ?? null, hole: q.hole ?? v.hole, swing: q.swing ?? 0, tip: q.tip ?? 0, bar: q.bar ?? null, spark: q.spark, ...(q.mule ?? {}) }), a = m.light.a;
   const r = RD.road("LOW", { t: q.t, fire: { at: [q.pool ?? 520, 1440], a: 0.25 + 0.75 * a }, bars: 0.55 + 0.45 * a });
   const p = PP.person(q.who, { ...at("LOW", q.who), t: q.t, pose: "lieDown", light: { from: [480, 1000], col: E.flame, a: 0.5 * a }, rim: E.fireRim, rimSide: 1, ...(girl ? { cover: "both", expr: "terror", dust: 1 } : {}), ...q.person });
-  return r.back + r.ground + m.ground + (q.under ?? "") + m.back + (q.throwT ? `<g transform="${q.throwT}">${p.svg}</g>` : p.svg) + m.front + (q.over ?? "") + r.front + r.light;
+  return r.back + r.ground + m.ground + (q.under ?? "") + m.back + (q.first ? m.front : "") + (q.throwT ? `<g transform="${q.throwT}">${p.svg}</g>` : p.svg) + (q.first ? "" : m.front) + (q.over ?? "") + r.front + r.light;
 }
 function shot3(s, x) {
   const c = CUE[3], land = c.hoof, fl = K(s, [[0, 1], [0.95, 1], [land - 0.12, 0.45], [land, 0]]), z = s >= c.cut, near = z ? 1.95 + 0.07 * (s - c.cut) : 1 + 0.045 * (s / c.cut), br = K(s, [[0, 0], [0.5, -1], [0.62, -1], [0.95, 0.5], [1.7, -0.45], [2.4, -0.75], [3.0, -0.35], [3.5, -0.6]]), j = shake(s, 9 * hit(s, land, 0.09) + 5 * hit(s, c.roar, 0.12));
@@ -57,11 +57,11 @@ function shot3(s, x) {
     person: { expr: "pressed", shut: 0.6 + 0.4 * press, fist: 1, shake: 0.35 }, over: RD.dustPuff({ x: 110, y: 1640, k: 1.7, u: life(s, land, 0.85), seed: 4 }) }), near, z ? [250, 1500] : [500, 1250], j[0] + (z ? 110 : 0), j[1] + (z ? -210 : 0));
 }
 function shot28(s, x) {
-  const c = CUE[28], z = s >= c.cut, near = z ? 1.95 + 0.06 * (s - c.cut) : 1, u = IN(s, 0, c.drum), g = P(s, 0, c.hoof2), k = lerp(118, 170, g), my = lerp(1360, 1500, g), hk = (h, a, b, x0, y0, x1, y1) => ({ x: K(s, [[a, x0], [b, x1]]), y: K(s, [[a, y0], [b, y1]]), lift: s > a && s < b ? h * Math.sin(Math.PI * (s - a) / (b - a)) : 0, show: 0 });
-  const hl = [K(s, [[0, 560], [c.hoof2, 545], [1.7, 540], [3.2, 525]]), K(s, [[0, 860], [c.hoof2, 925], [1.8, 1020], [3.2, 1030]])], j = shake(s, 8 * hit(s, c.drum, 0.08) + 8 * hit(s, c.hoof1, 0.08) + 9 * hit(s, c.hoof2, 0.1)), ring = 15 * Math.sin((s - c.ring1) * Math.PI / 0.7 + Math.PI / 2) * P(s, 0.9, 1.5);
+  const c = CUE[28], z = s >= c.cut, near = z ? 1.95 + 0.06 * (s - c.cut) : 1, u = IN(s, 0, c.drum), g = P(s, 0, c.hoof2), k = lerp(100, 170, g), my = lerp(1300, 1500, g), hk = (h, a, b, x0, y0, x1, y1) => ({ x: K(s, [[a, x0], [b, x1]]), y: K(s, [[a, y0], [b, y1]]), lift: s > a && s < b ? h * Math.sin(Math.PI * (s - a) / (b - a)) : 0, show: 0 });
+  const hl = [K(s, [[0, 560], [c.hoof2, 545], [1.7, 540], [3.2, 525]]), K(s, [[0, 900], [c.hoof2, 925], [1.8, 1020], [3.2, 1030]])], j = shake(s, 8 * hit(s, c.drum, 0.08) + 8 * hit(s, c.hoof1, 0.08) + 9 * hit(s, c.hoof2, 0.1)), ring = 15 * Math.sin((s - c.ring1) * Math.PI / 0.7 + Math.PI / 2) * P(s, 0.9, 1.5);
   return G(low({ who: "girl", t: x.t, breath: K(s, [[0, 0.3], [1.0, -0.9], [1.6, -0.45], [2.4, -0.8], [3.2, -0.45]]), hole: hl, bend: [600, 1450], bar: s > 0.9 ? [hl[0] - 14 + 2.6 * ring, hl[1] + 176 + 0.5 * Math.abs(ring)] : null, swing: ring, tip: 6 * Math.sin(s * 4.4),
-    mule: { k, y: my, hooves: { fl: hk(1, 0.12, c.hoof1, 250, 1500, 92, 1640), fr: hk(0.8, 0.5, c.hoof2, 760, 1440, 905, 1530), hl: { x: 310, y: 1215 }, hr: { x: 800, y: 1210 } }, spark: { fl: life(s, c.hoof1, 0.25), fr: life(s, c.hoof2, 0.25) } },
-    person: { shake: 0.6, shut: 0, look: z ? [0.3 + 0.35 * Math.sin((s - c.ring1) * Math.PI / 0.7 + Math.PI / 2), -0.8] : [0.2, -0.8], blink: 0 }, throwT: u < 1 ? `translate(${R1(-60 * (1 - u))} ${R1(-150 * (1 - u))}) rotate(${R1(62 * (1 - u))} 880 1560)` : null,
+    mule: { k, y: my, hooves: { fl: hk(1, 0.12, c.hoof1, 300, 1330, 92, 1640), fr: hk(1.1, 0.5, c.hoof2, 790, 1320, 905, 1530), hl: { x: lerp(400, 310, g), y: lerp(1130, 1215, g) }, hr: { x: lerp(700, 800, g), y: lerp(1130, 1210, g) } }, spark: { fl: life(s, c.hoof1, 0.25), fr: life(s, c.hoof2, 0.25) } },
+    person: { shake: 0.6, shut: 0, look: z ? [0.3 + 0.35 * Math.sin((s - c.ring1) * Math.PI / 0.7 + Math.PI / 2), -0.8] : [0.2, -0.8], blink: 0 }, first: s < 0.62, throwT: u < 1 ? `translate(${R1(-60 * (1 - u))} ${R1(-150 * (1 - u))}) rotate(${R1(62 * (1 - u))} 880 1560)` : null,
     over: RD.dustPuff({ x: 420, y: 1600, k: 2.6, u: life(s, c.drum, 0.9), seed: 7 }) + RD.dustPuff({ x: 100, y: 1640, k: 1.5, u: life(s, c.hoof1, 0.8), seed: 4 }) + RD.dustPuff({ x: 905, y: 1540, k: 1.3, u: life(s, c.hoof2, 0.8), seed: 5 }) }), near, z ? [290, 1490] : [500, 1250], j[0] + (z ? 170 : 0), j[1] + (z ? -210 : 0));
 }
 
@@ -153,10 +153,13 @@ function shot15(s) {
 const x15 = SH[15].t1 - SH[15].t0;
 
 // ---------------------------------------------------------------- 16: he stays
-// the jacket off his shoulders: u 0 = it still hangs on him, 1 = it lies on the road. (x, y) = his neck, k = px per head
-function jacketFall(x, y, k, u, gy) {
-  const sl = P(u, 0, 0.45), fa = IN(u, 0.35, 1), top = lerp(y, y + 1.3 * k, sl), T = (a, b) => [x + a * k * lerp(1, 1.12, fa), lerp(top + b * k * lerp(1, 0.72, sl), gy + (b - 1.1) * 0.24 * k, fa)], L = [[-0.5, -0.02], [-0.85, 0.12], [-1.02, 0.8], [-1.1, 1.5], [-0.84, 1.62], [-0.74, 1.95], [0, 2.02], [0.74, 1.95], [0.84, 1.62], [1.1, 1.5], [1.02, 0.8], [0.85, 0.12], [0.5, -0.02], [0, 0.16]].map(([a, b]) => T(a, b)), lw = 0.03 * k;
-  return form(blob(L, 0.9), M.jack, Math.max(4, lw), fill(blob([T(-0.2, 1.1), T(1.3, 0.9), T(1.3, 2.2), T(-0.6, 2.2)]), M.jackS, 0.9) + [[-0.6, 0.4, -0.66, 1.7], [0.62, 0.4, 0.56, 1.7], [0.1, 0.5, 0.02, 1.9]].map(([a, b, c, d]) => line("M" + T(a, b).map(R1).join(" ") + "L" + T(c, d).map(R1).join(" "), mix(M.jackS, INK, 0.3), 4)).join("") + fill(brush(...T(-0.55, 0.4), 0.3 * k, 0.2 * k * (1 - 0.7 * fa), 4), M.jackL, 0.8), 5);
+// the jacket off his shoulders: u 0 = it still hangs on him, 1 = it lies behind his heels. a = the points of his body, k = px per head, gy = the ground. -> { back, front }: the back of it slides down behind him, the two sleeves over his arms
+function jacketFall(a, k, u, gy) {
+  const L = a.shoulderL[0] < a.shoulderR[0] ? ["L", "R"] : ["R", "L"], top = Math.min(a.shoulderL[1], a.shoulderR[1]) - 0.12 * k, len = 2.2 * k, dy = (gy - top - 0.3 * k) * (0.1 * P(u, 0, 0.28) + 0.9 * IN(u, 0.14, 0.86)), sq = lerp(1, 0.17, IN(u, 0.42, 0.95)), out = OUT(u, 0.5, 1), lw = 0.03 * k, xm = (a.shoulderL[0] + a.shoulderR[0]) / 2, Q = (g, x, y) => { const v = y / len, Y = top + dy + y * sq; return [xm + g * k * x * (1 + 0.55 * out) + g * 0.05 * k * Math.sin(v * 5 + u * 9) * Math.min(1, 4 * u), Math.min(gy + 0.1 * k * v, Y)]; };
+  const soft = (p) => cur([...p, p[0]].flatMap((q, n, A) => (n ? [L2(A[n - 1], q, 0.12), L2(A[n - 1], q, 0.5), L2(A[n - 1], q, 0.88)] : [])), 1) + "Z", f = mix(M.jack, M.jackL, 0.25);
+  const side = (g) => { const T = (l) => l.map(([x, y]) => Q(g, x, y * k)), body = soft(T([[0.16, -0.02], [0.44, 0.02], [0.6, 0.5], [0.62, 1.4], [0.6, 2.12], [0.26, 2.18], [0.24, 1.0]])), arm = soft(T([[0.4, 0], [0.62, 0.1], [0.78, 0.55], [0.9, 1.3], [0.92, 1.95], [0.62, 1.98], [0.6, 1.1], [0.5, 0.6]])); return form(body, f, lw, fill(soft(T([[0.4, 0.3], [0.7, 0.3], [0.7, 2.3], [0.42, 2.3]])), M.jackS, 0.85), 3) + form(arm, f, lw, fill(soft(T([[0.42, 0.4], [0.62, 0.6], [0.74, 1.3], [0.74, 2.1], [0.5, 2.1], [0.5, 1]])), M.jackS, 0.8) + fill(brush(...Q(g, 0.6, 0.3 * k), 0.12 * k, 0.16 * k * sq, 4), M.jackL, 0.85), 5); };
+  const B = [[-0.4, 0], [0.4, 0], [0.62, 0.5], [0.62, 2.15], [-0.62, 2.15], [-0.62, 0.5]].map(([x, y]) => Q(Math.sign(x), Math.abs(x), y * k));
+  return { back: form(soft(B), M.jackS, lw, fill(soft(B.map(([x, y]) => [xm + (x - xm) * 0.86, y + 0.12 * k * sq])), mix(M.jackS, INK, 0.3), 0.8), 5) + (u > 0.8 ? side(-1) + side(1) : ""), front: u > 0.8 ? "" : side(-1) + side(1) };
 }
 // the jacket where it fell: spread on the road like somebody lying there, sleeves out, the open front dark
 function heap(x, y, k) {
@@ -167,13 +170,13 @@ function heap(x, y, k) {
 function shot16(s, x) {
   const c = CUE[16], t = x.t;
   if (s < c.cut) {
-    const p0 = { ...at("FRONT", "young"), k: 172, y: 575 }, u = clamp((s - c.jacket) / 0.52), on = s < c.jacket + 0.03, li = P(s, 0.95, c.cut), base = { ...p0, t, expr: { from: "breath", to: "fear", u: P(s, 0.8, 1.2) }, look: [0, 0], shake: 0.12 + 0.25 * li, rim: mix(E.moonRim, E.fireRim, li), rimSide: -1, idle: 1, bow: -4 * P(s, 0.35, c.jacket), light: { from: [540, 1700], col: E.flame, a: 0.5 * li } };
-    const p = PP.person("young", { ...base, jacket: on }), gy = Math.max(...["footL", "footR"].map((q) => p.at[q]?.[1] ?? 1560)), r = RD.road("FRONT", { t, prints: false, fire: li > 0.02 ? { at: [540, 1880], a: 0.55 * li, r: 900 } : undefined }), nk = p.at.neckTop;
-    return G(r.back + r.ground + fill(oval(540, gy + 12, 1.5 * p0.k, 0.22 * p0.k), INK, 0.4) + (on ? "" : jacketFall(nk[0], nk[1] + 0.3 * p0.k, p0.k, u, gy - 8)) + p.svg + RD.dustPuff({ x: 540, y: gy + 6, k: 2, u: life(s, c.jacket + 0.5, 0.8), seed: 6 }) + r.front + r.light, 1.02 + 0.06 * s / c.cut, [540, 760]);
+    const p0 = { ...at("FRONT", "young"), k: 172, y: 575 }, u = clamp((s - c.jacket) / 0.62), on = s < c.jacket + 0.03, li = P(s, 0.95, c.cut), base = { ...p0, t, expr: { from: "breath", to: "fear", u: P(s, 0.8, 1.2) }, look: [0, 0], shake: 0.12 + 0.25 * li, rim: mix(E.moonRim, E.fireRim, li), rimSide: -1, idle: 1, bow: -4 * P(s, 0.35, c.jacket), light: { from: [540, 1700], col: E.flame, a: 0.5 * li } };
+    const p = PP.person("young", { ...base, jacket: on }), gy = Math.max(...["footL", "footR"].map((q) => p.at[q]?.[1] ?? 1560)), r = RD.road("FRONT", { t, prints: false, fire: li > 0.02 ? { at: [540, 1880], a: 0.55 * li, r: 900 } : undefined }), jk = on ? null : jacketFall(p.at, p0.k, u, gy - 6);
+    return G(r.back + r.ground + fill(oval(540, gy + 12, 1.5 * p0.k, 0.22 * p0.k), INK, 0.4) + (jk?.back ?? "") + p.svg + (jk?.front ?? "") + RD.dustPuff({ x: 540, y: gy + 6, k: 2, u: life(s, c.jacket + 0.56, 0.8), seed: 6 }) + r.front + r.light, 1.02 + 0.06 * s / c.cut, [540, 760]);
   }
   const q = s - c.cut, d = SH[16].t1 - SH[16].t0 - c.cut, g = IN(q, 0, d), k = lerp(7, 21, g), hy = lerp(752, 770, g), m = mule({ view: "front", x: 575, y: hy, k, t, gait: "gallop", phase: 2.2 * q, breath: 0.6, seen: 0.2 }), r = RD.road("FRONT", { b: true, t, fire: { at: [575, hy], a: 0.35 + 0.65 * g, r: lerp(70, 330, g) } }), sun = [0.9, 0.62, 0.36].map((v, i) => fill(oval(575, hy - 30, lerp(120, 520, g) * v, lerp(80, 420, g) * v), [E.flameD, E.flameR, E.ember][i], 0.2 + 0.12 * g)).join("");
   const p = PP.person("young", { x: 330, y: 830, k: 235, t, yaw: 180, headYaw: 172, jacket: false, rim: E.fireRim, rimSide: 1, shake: 0.15 + 0.3 * g, idle: 1, wind: 0.3 * g }), J = shake(s, 3.5 * g);
-  return G(r.back + sun + r.ground + m.svg + heap(735, 1520, 185) + p.svg + r.front + r.light, 1.02 + 0.05 * g, [575, 760], J[0], J[1]);
+  return G(r.back + sun + r.ground + m.svg + heap(775, 1500, 165) + p.svg + r.front + r.light, 1.02 + 0.05 * g, [575, 760], J[0], J[1]);
 }
 
 // ---------------------------------------------------------------- 17: she runs past him
@@ -233,7 +236,7 @@ function shot21(s, x) {
     [[430, 1330, 0.0], [600, 1130, 0.3], [330, 1470, 0.7]].forEach(([a, b, dl], i) => { const l = clamp((s - c.dead) / (0.9 + dl)), y = b - 170 * OUT(l, 0, 1) + 60 * l * l, r = 13 * (1 - l) * (0.8 + 0.2 * Math.sin(t * 31 + i)); if (r > 0.5) sp += fill(oval(a + 40 * Math.sin(l * 4 + i), y, r * 1.9), E.ember, 0.5) + fill(oval(a + 40 * Math.sin(l * 4 + i), y, r), E.emberL); }); }
   const breath = (at0, px, py, dir) => { const u = life(s, at0, 0.9); if (u <= 0 || u >= 1) return ""; const o = OUT(u, 0, 1), al = (1 - u) * P(u, 0, 0.1), f = (m, dy) => { let z = ""; for (let i = 0; i < 8; i++) { const v = i / 7; z += oval(px + dir * (30 + 470 * v * o), py - (70 * v + 34 * u) * o + 16 * Math.sin(i * 2.4) * o + dy, (30 + 74 * v * o) * m, (18 + 58 * v * o * (1 - 0.35 * v)) * m); } return z; }; return fill(f(1, 0), mix(M.sky2, E.moonRim, 0.35), 0.5 * al) + fill(f(0.62, -12), mix(M.sky2, E.moonRim, 0.75), 0.45 * al); };
   const dark = dk > 0.01 ? `<g opacity="${R1(dk * 100) / 100}">` + fill(RD.box(-140, -140, 1220, 2060), mix(M.sky, INK, 0.32)) + fill(brush(540, 1640, 900, 260, 5, 0.3), mix(M.earthD, INK, 0.55), 0.8) + "</g>" : "";
-  return pic + dark + smoke + sp + breath(c.b1, -30, 1120, 1) + breath(c.b2, 1110, 1330, -1) + (fl ? fill(RD.box(-140, -140, 1220, 2060), E.core, fl) : "");
+  return pic + dark + smoke + sp + breath(c.b1, 120, 1440, 1) + breath(c.b2, 1010, 1330, -1) + (fl ? fill(RD.box(-140, -140, 1220, 2060), E.core, fl) : "");
 }
 
 // ---------------------------------------------------------------- 31: her face, her hand (the palm is the picture of 2A)
