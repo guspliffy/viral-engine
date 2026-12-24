@@ -2,7 +2,7 @@
 // ============================== USAGE ==============================
 //   import { mane, sparks, frame } from "./folklore/cast/curupira-fire.mjs";     CU.resetIds() + CU.mood() first, once per frame. head() of curupira-head.mjs already draws its mane: use mane() alone only without a face.
 //   const m = mane({ x, y, h, yaw, pitch, roll, t, ... })  -> { back, front, svg, tips: [[x, y] ...] }     x, y, h, yaw, pitch, roll exactly as in head(). back = behind the skull, front = beside the cheeks + the thin curtain over the brow.
-//      wind -1..1 (screen; + = the ends blow to the right)   calm 0..1 (1 = nearly still: 21, 22)   len 1 (length)   lod 0..3 (left out = by h)   fire 0..1 (0 = burnt down to dark red; 1 = full)   curtain true | false   seed   flat: colour (one flat shape, no lines: a shadow)
+//      wind -1..1 (screen; + = the ends blow to the right)   calm 0..1 (1 = nearly still: 21, 22)   len 1 (length)   lick 1 (length of the licks)   lod 0..3 (left out = by h)   fire 0..1 (0 = burnt down to dark red; 1 = full)   curtain true | false   seed   flat: colour (one flat shape, no lines: a shadow)
 //   sparks({ from: [x, y], to: [x, y], t, n = 12, spread = 160, r = 6, seed })  -> svg      embers that rise out of the ground (from, +- spread) and are pulled into the hair (to). Loop of t.
 //   LOOP = 2 s: every flame is a pure loop of t with this period (t and t + 2 give the same picture).
 // HOW IT BURNS: locks stream DOWN from the parting like wet hair; the licks along them travel UP, into the scalp, and die there. It never stands up like a camp fire.
@@ -40,7 +40,7 @@ function locks(lod, seed, curtain) {
 export function mane(o) {
   const { h, t = 0, wind = 0, calm = 0, len = 1, fire = 1, curtain = true, seed = 3 } = o, lod = o.lod ?? lodOf(h), F = frame(o), G = frame({ ...o, soft: .45 });
   const w1 = TAU / LOOP, am = 1 - .75 * calm, cR = mix("#3a0f10", E.flameR, fire), cO = mix("#5c1810", E.flameO, fire), cY = mix("#8a3014", E.flameY, fire), cD = mix(cR, INK, .5), lw = Math.max(1.8, h * .008), tips = [];
-  const items = locks(lod, seed, curtain).map(([a, l, w, kind, id]) => {
+  const items = locks(lod, seed, curtain).filter(([a, , , k]) => !o.flat || (k !== 2 && Math.cos((a + 0) * D2R) < -.12)).map(([a, l, w, kind, id]) => {
     const s = Math.sin(a * D2R), c = Math.cos(a * D2R), ph = rnd(id, 9) * TAU, sd = s < 0 ? -1 : 1, back = 1 - (c + 1) / 2;
     // over the skull (turns with the head)
     const R = (q, y) => [s * .232 * q, y, c * (c > 0 ? .215 : .245) * q], top = kind === 2 ? 1.02 : 1.05;
@@ -48,7 +48,7 @@ export function mane(o) {
     // free fall: half of the head's tilt, half gravity
     const fall = Math.max(.12, l * len - .3), seg = 7, cut = kind === 2 ? clamp((l * len + .12) / (fall + .42), .3, 1) : 1; let q = p[3], u0 = [...R(1.1 * top, -.4)];
     if (fall > 0) for (let i = 1; i <= seg; i++) {
-      const u = i / seg, yy = -.4 + fall * u, fl = kind === 2 ? 1.08 + .16 * u * u + .04 * Math.sin(u * 6 + ph) : 1.1 + .07 * Math.sin(u * 3) + (kind ? .13 : .2) * u * (.6 + .8 * rnd(id, 4)) + .05 * Math.sin(u * 7 + ph), v = R(fl * top, yy), a3 = G.rot(v), b3 = G.rot(u0); u0 = v;
+      const u = i / seg, yy = -.4 + fall * u, fl = kind === 2 ? 1.08 + .16 * u * u + .04 * Math.sin(u * 6 + ph) : 1.07 + .06 * Math.sin(u * 3) + (kind ? .13 : .2) * u * (.6 + .8 * rnd(id, 4)) + .05 * Math.sin(u * 7 + ph), v = R(fl * top, yy), a3 = G.rot(v), b3 = G.rot(u0); u0 = v;
       q = [q[0] + a3[0] - b3[0] + wind * .05 * u, q[1] + a3[1] - b3[1], q[2] + a3[2] - b3[2]]; p.push(q);
     }
     if (cut < 1) { const m = p.length - 1, o2 = p.slice(); for (let i = 1; i <= m; i++) { const g = i / m * cut * m, k = Math.min(m - 1, Math.floor(g)); p[i] = [0, 1, 2].map((q2) => lerp(o2[k][q2], o2[k + 1][q2], g - k)); } }
@@ -68,9 +68,9 @@ export function mane(o) {
       }
       return d;
     };
-    const nl = [1, 2, kind ? 2 : 3, kind ? 3 : 4][lod], ll = kind === 0 ? .2 : .16, red = band(0, 1, 1, 0, kind === 2 ? 0 : nl, ll, 0), or = band(0, kind === 2 ? 1 : .94, kind === 2 ? .66 : .62, 0, kind === 2 ? 0 : nl, ll, 1);
-    let ye = kind === 2 ? band(.03, .8, .3, .1, 0, 0, 2) : band(.1, .82, .26, (rnd(id, 7) - .5) * .4, lod < 1 ? 0 : nl, ll, 2), hair = "";
-    if (lod > 1 && kind !== 2) for (let j = 0; j < lod - 1; j++) hair += lod < 3 ? "" : band(.06 + .1 * rnd(id, j + 70), .7 + .25 * rnd(id, j + 75), .045, (rnd(id, j + 80) - .5) * 1.3, 0, 0, 3 + j);
+    const nl = [1, 2, kind ? 2 : 3, kind ? 3 : 4][lod], ll = (kind === 0 ? .2 : .16) * (o.lick ?? 1), red = band(0, 1, 1, 0, kind === 2 ? 0 : nl, ll, 0), or = band(0, kind === 2 ? 1 : .94, kind === 2 ? .66 : .62, 0, kind === 2 ? 0 : nl, ll, 1);
+    let ye = kind === 2 ? band(.03, .8, .3, .1, 0, 0, 2) : band(.1, .82, .26, (rnd(id, 7) - .5) * .4, [0, 1, 1, 3][lod], ll, 2), hair = "";
+    if (lod > 1 && kind !== 2) for (let j = 0; j < lod - 2; j++) hair += lod < 3 ? "" : band(.06 + .1 * rnd(id, j + 70), .7 + .25 * rnd(id, j + 75), .055, (rnd(id, j + 80) - .5) * 1.3, 0, 0, 3 + j);
     let off = "", offO = "";
     if (kind === 1 && lod > 0) for (let j = 0; j < 2; j++) {   // torn-off flames beside the hair: they fly UP and are pulled back in
       const u = fr(rnd(id, j + 12) + j * .5 - t / LOOP), z = at(.05 + .85 * u), env = Math.sin(Math.PI * u) ** .7, L = h * .034 * env * lerp(.7, 1.3, rnd(id, j + 14)), sg = sd > 0 ? -1 : 1, g = (h * .05 + W(u) * 1.6) * (.25 + .75 * Math.sin(Math.PI * Math.min(1, u + .15))), c = [z.p[0] + z.nn[0] * sg * g, z.p[1] + z.nn[1] * sg * g], Q = (a2, b2) => [c[0] + z.d[0] * a2 * L + z.nn[0] * sg * b2 * L, c[1] + z.d[1] * a2 * L + z.nn[1] * sg * b2 * L]; if (L < h * .008) continue;
@@ -81,8 +81,8 @@ export function mane(o) {
   if (o.flat) return { back: `<path d="${items.map((v) => v.red + v.off).join("")}" fill="${o.flat}"/>`, front: "", svg: `<path d="${items.map((v) => v.red + v.off).join("")}" fill="${o.flat}"/>`, tips };
   const pt = (d, c, extra = "") => (d ? `<path d="${d}" fill="${c}"${extra}/>` : ""), st = (c, w) => ` stroke="${c}" stroke-width="${f1(w)}" stroke-linejoin="round" paint-order="stroke"`, J = (L, k) => L.map((v) => v[k]).join("");
   const B = items.filter((v) => v.kind !== 2 && v.mz < 0).sort((a, b) => a.mz - b.mz), S = items.filter((v) => v.kind !== 2 && v.mz >= 0).sort((a, b) => a.mz - b.mz), C = items.filter((v) => v.kind === 2 && v.mz > -.03).sort((a, b) => a.mz - b.mz);
-  const back = (S.length ? pt(J(S, "red"), INK, st(INK, lw * 2)) : "") + pt(J(S.concat(B), "off"), cR, st(INK, lw * 1.4)) + pt(J(S.concat(B), "offO"), cO) + pt(J(B, "red"), cR, st(INK, lw * 2)) + pt(J(B, "or"), cO) + pt(J(B, "ye"), cY) + pt(J(B, "hair"), mix(cR, INK, .15));
-  const each = (L, k) => L.map((v) => pt(v.red, cR, st(cD, lw * k)) + pt(v.or, cO) + pt(v.ye, cY) + pt(v.hair, mix(cR, INK, .1))).join("");
+  const back = (S.length ? pt(J(S, "red"), INK, st(INK, lw * 2)) : "") + pt(J(S.concat(B), "off"), cR, st(INK, lw * 1.4)) + pt(J(S.concat(B), "offO"), cO) + pt(J(B, "red"), cR, st(INK, lw * 2)) + pt(J(B, "or"), cO) + pt(J(B, "ye"), cY) + pt(J(B, "hair"), cR);
+  const each = (L, k) => L.map((v) => pt(v.red, cR, st(cD, lw * k)) + pt(v.or, cO) + pt(v.ye, cY) + pt(v.hair, cR)).join("");
   const front = each(S, .7) + each(C, 1);
   return { back, front, svg: back + front, tips };
 }
