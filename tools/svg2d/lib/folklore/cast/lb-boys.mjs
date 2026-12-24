@@ -41,7 +41,8 @@ import { walkPose } from "../base/moves-ground.mjs";
 import { scene, camera, reach, within, solved, resetIds, hull } from "../base/figure.mjs";
 import { hand as handArt, arm as armArt, gripOf, path, taperLine, INK, HANDS as SHAPE } from "../base/limbs.mjs";
 import { standing } from "../base/stand.mjs";
-import { makeNico, makeBruno, makeMan, wing, drape } from "../base/people/lobizon-boys.mjs";
+import { neck } from "../base/people/kate.mjs";
+import { makeNico, makeBruno, makeMan, wing, drape, mantle } from "../base/people/lobizon-boys.mjs";
 import { blinkNow, laughBeat } from "./lb-boys-heads.mjs";
 import { lighten } from "./eg-headkit.mjs";
 import { logArm, logHand } from "../../limbs.mjs";
@@ -95,7 +96,7 @@ function blanket(F) { const J = F.J(), k = F.k, w = Math.max(3.5, 0.024 * k), n 
 const coarse = (svg, n) => svg.replace(/(?:<path d="M[-\d. L]+Z"\/>){3,}/g, (m) => { const Q = [...m.matchAll(/d="M([^"]+)Z"/g)].map((q) => q[1].split("L").map((p) => p.trim().split(" ").map(Number))), o = []; for (let i = 0; i < Q.length; i += n) o.push("M" + hull(Q.slice(i, i + n).flat()).map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L") + "Z"); return `<path d="${o.join("")}"/>`; });
 // ---------- all of him, in one order that never flickers: what lies behind, body, near arms with their cloth, head, hands before the face
 function compose(F, more) {
-  const { q, cam, P } = F, J = F.J(), zc = cam.z(J.chest), S2 = ["L", "R"]; resetIds(); const sk0 = P.skirt; if (F.hem) P.skirt = sk0.map((v) => ({ ...v, s: v.s * F.hem })); const d = P.draw(q, cam); P.skirt = sk0; const B = { headBack: ids(d.headBack ?? ""), lower: ids(d.lower ?? ""), torso: ids(d.torso ?? ""), head: ids(d.headFront ?? "") }; { const n = F.k < 125 && P.poncho && P.id !== "nico" ? 3 : 1; B.lower = coarse(B.lower, n); B.torso = coarse(B.torso, n); } const A = {}, W = {}, lay_ = {};
+  const { q, cam, P } = F, J = F.J(), zc = cam.z(J.chest), S2 = ["L", "R"]; resetIds(); const sk0 = P.skirt, one0 = P.onePiece, MA = P.poncho?.whole && !F.noWhole; if (MA) { P.skirt = undefined; P.onePiece = false; } else if (F.hem) P.skirt = sk0.map((v) => ({ ...v, s: v.s * F.hem })); const d = P.draw(q, cam); P.skirt = sk0; P.onePiece = one0; const B = { headBack: ids(d.headBack ?? ""), lower: ids(d.lower ?? ""), torso: ids(d.torso ?? ""), head: ids(d.headFront ?? "") }; { const n = F.k < 125 && P.poncho && P.id !== "nico" ? 3 : 1; B.lower = coarse(B.lower, n); B.torso = coarse(B.torso, n); } const A = {}, W = {}, lay_ = {};
   for (const S of S2) { resetIds(); if (P.poncho && !F.noWing?.[S]) A[S] = ""; else A[S] = ids(scene([{ ...q, hands: { ...q.hands, [S]: { ...q.hands[S], held: undefined } }, P: { ...P, draw: () => EMPTY }, hide: { L: S !== "L", R: S !== "R" } }], [], cam).svg); const zw = (cam.z(J["wrist" + S]) + cam.z(J["elbow" + S])) / 2 - zc, zs = cam.z(J["shoulder" + S]) - zc; lay_[S] = F.layer?.[S] ?? (zw < -0.08 ? "back" : "front"); W[S] = P.poncho && !F.noWing?.[S] ? { ...wing(q, S, cam, P), back: zs < -0.24 * (P.prop.sw / 0.34) } : { svg: "", back: false }; }
   const po = (L) => "M" + L.map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L") + "Z", held = {}; for (const S of S2) { const h = q.hands[S]; if (h?.held) { held[S] = h.held(); h.held = undefined; } }
   const own = (S) => { const h = q.hands[S] ?? {}, k = F.k, e3 = J["elbow" + S], w3 = J["wrist" + S], e = F.px(e3), w = F.px(w3), ad = cam.dir(h.aim ?? unit(add(mul(unit(sub(w3, e3)), 0.8), [0, -0.2, 0]))), al = Math.hypot(...ad), fd = Math.atan2(w[1] - e[1], w[0] - e[0]), an = al > 0.12 ? Math.atan2(ad[1], ad[0]) : fd, th = cam.dir(h.thumb ?? mv(solved(q).Ru, [-sdOf(S) * 0.35, 0, 1])), v = th[0] * Math.sin(an) - th[1] * Math.cos(an), side = h.side ?? (Math.abs(v) > 0.06 ? Math.sign(v) : sdOf(S)), curl = clamp((0.62 - al) / 0.5); return { h, k, e, w, an, fd, side, L: P.handLen * lerp(0.84, 1, clamp(al)), to: h.to ?? (curl > 0 ? "fist" : undefined), u: h.to ? h.u : curl, top: cam.z(w3) - cam.z(e3) > 0.5 * P.prop.fa }; };
@@ -112,6 +113,7 @@ function compose(F, more) {
     A[S] += bare ? wristSkin(S) : ""; return A[S] + lip + hold(S); };
   const far = S2.slice().sort((a, b) => cam.z(J["shoulder" + a]) - cam.z(J["shoulder" + b])), pick = (l) => far.filter((S) => lay_[S] === l).map((S) => A[S] + (l === "front" || W[S].back ? "" : "")).join("");
   if (P.poncho?.drape) { const up = (S) => F.px(J["wrist" + S])[1] < F.px(J["elbow" + S])[1], u2 = S2.filter((S) => !up(S)).map((S) => { lay_[S] = "done"; return cut(S); }).join(""), D = drape(q, cam, P); W.L.svg = u2 + D; W.R.svg = " "; W.L.back = W.R.back = false; }
+  if (MA) { const J2 = J, C = mantle(q, cam, P, F.lap ? { lap: { L: F.px(J2.kneeL), R: F.px(J2.kneeR), floor: F.lap } } : {}); for (const S of S2) W[S] = { x: C.x[S], svg: " ", back: false }; B.torso = ids(neck(q, cam, P.skin(), P.neckR)) + C.svg; if (F.lap) { B.lower = C.behind + B.lower; d.lowerOver = false; } }
   // the cloth of an arm lies over that arm; a far arm's cloth behind the body
   let back = B.headBack, front = ""; for (const S of far) if (lay_[S] === "back") { back += cut(S); if (W[S].svg) lay_[S] = "back"; } for (const S of far) if (W[S].back) { back += W[S].svg; if (lay_[S] === "front") { back += cut(S); lay_[S] = "done"; } } void pick;
   back += d.lowerOver ? B.torso + B.lower : B.lower + B.torso; back += F.onBody?.(F) ?? "";
@@ -123,6 +125,9 @@ const feet = (P, L) => Object.fromEntries(["L", "R"].map((S, i) => [S, { ball: [
 const seat = (P, o = {}) => ({ root: [0, o.y ?? 0.42, 0], pitch: o.pitch ?? 6, bend: o.bend ?? 8, legPoles: o.poles ?? { L: [1, 0.55, 0.55], R: [-1, 0.55, 0.55] } });
 const crossed = (P, z = 1) => { const L = (P.prop.hip - P.prop.ankle) * z; return feet(P, [[-0.06 * L - 0.1, 0.05, 0.62 * L, -58], [0.1 * L + 0.12, 0.02, 0.8 * L, 62]]); };
 
+// he sits with his knees up and apart, the poncho over them like a tent: F.lap = the floor (px); knee() = where a hand lies on that side's knee
+const KNEES = { L: [0.75, 1, 0.5], R: [-0.75, 1, 0.5] }, lapOf = (F) => { F.lap = F.px([0, 0, 0.3])[1]; }, knee = (F, S) => { const p = F.px(F.J()["knee" + S]); return [p[0], p[1] - 0.1 * F.k]; };
+
 // ============================== NICO ==============================
 const NICO = {
   stand: (o, t, V) => { const up = o.up ?? 0; return lay("nico", o, t, V, { nod: -18 * up, look: [0, -0.5 * up], yaw: undefined, keepHands: true }); },
@@ -131,7 +136,7 @@ const NICO = {
     if (K) { const F = lay("nico", o, t, V, { yaw: 8, nod: 9 * Math.sin(Math.PI * nod), look: [0.45, -0.55], expr: "calm", pose: { bend: 2 } }), k = F.k, kx = BP.VIEWS.KEYF.key, x = kx.x - 0.11 * k * sst(0.4, 1, ta), y = kx.y + 0.14 * k * sst(0.45, 1, ta), S = F.scr(-1), O = F.scr(1); F.q.wrap = o.blanket !== false; const key = { x: kx.x + 14, y: kx.y - 14, ang: -14, len: kx.len }; F.extra.key = key;
       F.to(S, [x - 0.27 * k, y + 0.06 * k], { z: 0.75, aim: [0.94, -0.18, 0.25], palm: [0, -0.8, 0.6], pose: "button", to: "palm", u: 0.6 * sst(0.3, 0.7, ta), swing: 34, elbow: F.up(-0.62, 1.62), side: 1 }).to(O, [x + 0.05 * k, y + 0.09 * k], { z: 0.75, aim: [-0.8, -0.35, 0.3], palm: [0, -0.8, 0.6], pose: "button", to: "palm", u: 0.6 * sst(0.3, 0.7, ta), swing: 30, elbow: F.up(0.66, 1.62) });
       if (o.key !== false && ta < 0.42) F.q.hands[S].held = () => PR.key(key).svg; return F; }
-    const F = lay("nico", o, t, V, { yaw: 46, dx: 0.13 * u, dy: -0.1 * u + 0.02, pose: { root: [0, NP.hip - 0.014 + 0.1 * u, 0.0], pitch: 7 * u, bend: 3 + 5 * u }, feet: feet(person("nico"), [[0.2, 0, 0.16, 12, 34 * u], [-0.19, 0, 0.02, -8, 38 * u]]), look: [0.6, -0.3], expr: "calm", nod: -5 }), k = F.k, kx = BP.VIEWS.BARN.key, z = k / 178, m = [F.H.x + (0.74 + 0.1 * u) * k, F.H.y + (1.08 - 0.12 * u) * k], S = F.scr(-1), O = F.scr(1), key = { x: m[0] + 0.12 * k, y: m[1] - 0.05 * k, ang: -7, len: (kx.len + 0) * z }; F.extra.key = key;
+    const F = lay("nico", o, t, V, { yaw: 26, dx: 0.13 * u, dy: -0.1 * u + 0.02, pose: { root: [0, NP.hip - 0.014 + 0.1 * u, 0.0], pitch: 7 * u, bend: 3 + 5 * u }, feet: feet(person("nico"), [[0.2, 0, 0.16, 12, 34 * u], [-0.19, 0, 0.02, -8, 38 * u]]), look: [0.6, -0.3], expr: "calm", nod: -5 }), k = F.k, kx = BP.VIEWS.BARN.key, z = k / 178, m = [F.H.x + (0.74 + 0.1 * u) * k, F.H.y + (1.08 - 0.12 * u) * k], S = F.scr(-1), O = F.scr(1), key = { x: m[0] + 0.12 * k, y: m[1] - 0.05 * k, ang: -7, len: (kx.len + 0) * z }; F.extra.key = key;
     F.to(S, [m[0] - 0.13 * k, m[1] + 0.04 * k], { z: 0.42, aim: [0.96, -0.1, 0.25], palm: [0.1, -0.9, 0.35], pose: "hold", swing: 12 }).to(O, [m[0] + 0.24 * k, m[1] + 0.0 * k], { z: 0.05, aim: [0.96, -0.12, -0.1], palm: [0.1, -0.9, 0.35], pose: "hold", swing: 12 });
     if (o.key !== false) F.q.hands[S].held = () => PR.key(key).svg; return F;
   },
@@ -142,14 +147,15 @@ const NICO = {
   },
   kneelUp(o, t, V) {
     const u = o.rise ?? 1, out = o.out ?? u, P = person("nico"), y = lerp(0.62, 0.86, u), F = lay("nico", o, t, V, { yaw: 50, dy: lerp(0.24, 0, u), dx: 0.12 * u, tilt: 0.1, look: [0.8, -0.35], expr: { from: "ask", to: "stare", u }, pose: { root: [0, y, 0], pitch: 8 * u, bend: lerp(8, 4, u), legPoles: { L: [0.15, -1, 0.5], R: [-0.15, -1, 0.5] } }, feet: feet(P, [[0.2, 0.05, -0.72, 0, 74], [-0.2, 0.05, -0.72, 0, 74]]) }), k = F.k, S = F.scr(1), O = F.scr(-1);
-    F.to(O, L2(F.up(0.2, 1.5), F.up(0.95, 0.95), out), { z: 0.5, aim: L2([0.4, 0.9, 0.2], [0.9, -0.35, 0.2], out), palm: [0.5, 0, 0.8], pose: "relax", to: "palm", u: out, swing: 20 }).to(S, F.up(0.42, 1.55), { z: 0.0, aim: [0.4, 0.9, 0.2], pose: "relax" }); return F;
+    F.noWhole = true; F.to(O, L2(F.up(0.2, 1.5), F.up(0.95, 0.95), out), { z: 0.5, aim: L2([0.4, 0.9, 0.2], [0.9, -0.35, 0.2], out), palm: [0.5, 0, 0.8], pose: "relax", to: "palm", u: out, swing: 20 }).to(S, F.up(0.42, 1.55), { z: 0.0, aim: [0.4, 0.9, 0.2], pose: "relax" }); return F;
   },
   sit(o, t, V) {
-    const a = o.asleep ?? 0, j = o.jolt ?? 0, la = o.laugh ?? 0, lb = la * laughBeat(t), P = person("nico"), F = lay("nico", o, t, V, { yaw: lerp(26, 34, a), dx: 0.1 * a + 0.05 * j, dy: 0.1 * a - 0.02 * lb * 2, nod: 14 * a - 15 * la + 4 * lb, tilt3: 13 * a + 5 * j - 5 * la, tilt: 0.3, shut: a > 0.5, look: [0.5, 0.2], expr: la > 0 ? { from: "understand", to: "laughOut", u: Math.min(1, la * 1.2) } : a > 0.5 ? "sleep" : "calm", talk: lb * 0.5, straw: 0.4, floor: 0.62, pose: { ...seat(P, { y: 0.36, pitch: 4 - 8 * la, bend: 8 + 6 * a - 6 * la }), side: 7 * a + 3 * j }, feet: feet(P, [[0.4, 0, 1.12, 20], [-0.22, 0, 1.06, -14]]) }), k = F.k, S = F.scr(1), O = F.scr(-1);
-    F.to(O, F.up(-0.14 - 0.03 * j, 1.62 - 0.05 * lb), { z: 0.62, aim: [0.5, 0.8, 0.3], palm: [0, 0.6, -0.7], pose: "relax", swing: 30 }).to(S, F.up(0.56, 1.58 - 0.05 * lb), { z: 0.5, aim: [0.35, 0.85, 0.3], palm: [0, 0.6, -0.7], pose: "relax", swing: 26 }); return F;
+    const a = o.asleep ?? 0, j = o.jolt ?? 0, la = o.laugh ?? 0, lb = la * laughBeat(t), P = person("nico"), F = lay("nico", o, t, V, { yaw: lerp(26, 34, a), dx: 0.1 * a + 0.05 * j, dy: 0.1 * a - 0.02 * lb * 2, nod: 14 * a - 15 * la + 4 * lb, tilt3: 13 * a + 5 * j - 5 * la, tilt: 0.3, shut: a > 0.5, look: [0.5, 0.2], expr: la > 0 ? { from: "understand", to: "laughOut", u: Math.min(1, la * 1.2) } : a > 0.5 ? "sleep" : "calm", talk: lb * 0.5, straw: 0.4, floor: 0.62, pose: { ...seat(P, { y: 0.36, pitch: 4 - 8 * la, bend: 8 + 6 * a - 6 * la, poles: KNEES }), side: 7 * a + 3 * j }, feet: feet(P, [[0.36, 0, 0.92, 16], [-0.3, 0, 0.86, -14]]) }), k = F.k, S = F.scr(1), O = F.scr(-1);
+    lapOf(F); const [KO, KS] = [knee(F, O), knee(F, S)];
+    F.to(O, [KO[0] - 0.03 * k * j, KO[1] - 0.05 * lb * k], { z: 0.62, aim: [0.4, 0.85, 0.3], palm: [0, 0.6, -0.7], pose: "relax", swing: 26, layer: "front" }).to(S, [KS[0], KS[1] - 0.05 * lb * k], { z: 0.6, aim: [0.05, 0.95, 0.3], palm: [0, 0.6, -0.7], pose: "relax", swing: 26, layer: "front" }); return F;
   },
   sunk(o, t, V) {
-    const P = person("nico"), F = lay("nico", o, t, V, { yaw: 26, tilt3: 11, tilt: 0.2, shut: true, expr: "sleep", straw: 0.4, breathAmp: 0.03, floor: 0.62, pose: { ...seat(P, { y: 0.36, pitch: -6, bend: 14 }), side: -5 }, feet: feet(P, [[0.36, 0, 1.12, 14], [-0.24, 0, 1.08, -16]]) }), S = F.scr(1), O = F.scr(-1); void O;
+    const P = person("nico"), F = lay("nico", o, t, V, { yaw: 26, tilt3: 11, tilt: 0.2, shut: true, expr: "sleep", straw: 0.4, breathAmp: 0.03, floor: 0.62, pose: { ...seat(P, { y: 0.36, pitch: -6, bend: 14, poles: KNEES }), side: -5 }, feet: feet(P, [[0.36, 0, 0.92, 14], [-0.3, 0, 0.88, -16]]) }), S = F.scr(1), O = F.scr(-1); lapOf(F); { const p = knee(F, O); F.to(O, p, { z: 0.6, aim: [0.3, 0.9, 0.3], palm: [0, 0.6, -0.7], pose: "relax", swing: 26, layer: "front" }); }
     F.to(S, F.up(0.92, 1.3), { z: 0.55, aim: [0.86, 0.42, 0.25], palm: [0, 0.8, -0.5], pose: "relax", swing: 24, layer: "front" }); F.extra.hand = null; return F;
   },
   sleeve(o, t, V) {
@@ -165,7 +171,7 @@ const NICO = {
     const u = o.press ?? 1, F = lay("nico", o, t, V, { yaw: 34, dx: -0.04 * (1 - u), tilt3: 7 * u, expr: "listen", look: [-0.3, 0.1], pose: { bend: 3, side: 5 * u } }), S = F.scr(1); F.to(S, [BP.VIEWS.EAR.wood.x0 + 190, F.H.y + 0.72 * F.k], { z: 0.5, aim: [0.2, -0.96, 0.05], palm: [0.4, 0, -0.9], pose: "palm", swing: 34, layer: "top" }); return F;
   },
   sitDoor(o, t, V) {
-    const u = o.leanTo ?? 1, P = person("nico"), F = lay("nico", o, t, V, { yaw: 6, tilt3: 13 * u, dx: 0.12 * u, tilt: 0.26, tired: 0.9, floor: 0.6, expr: "alone", look: [0.1, 0.1], pose: { ...seat(P, { y: 0.34, pitch: -2, bend: 5, poles: { L: [0.3, 1, 0.6], R: [-0.3, 1, 0.6] } }), side: 6 * u }, feet: feet(P, [[0.24, 0, 1.0, 8], [-0.2, 0, 0.94, -10]]) }), S = F.scr(-1), O = F.scr(1); F.to(S, F.up(-0.72, 1.98), { z: 0.2, aim: [-0.7, 0.55, 0.4], palm: [0, 0.95, 0.2], pose: "cover", swing: 20 }).to(O, F.up(0.22, 1.42), { z: 0.75, aim: [-0.5, 0.75, 0.3], palm: [0, 0.6, -0.7], pose: "relax", swing: 24 }); return F;
+    const u = o.leanTo ?? 1, P = person("nico"), F = lay("nico", o, t, V, { yaw: 6, tilt3: 13 * u, dx: 0.12 * u, tilt: 0.26, tired: 0.9, floor: 0.6, expr: "alone", look: [0.1, 0.1], pose: { ...seat(P, { y: 0.34, pitch: -2, bend: 5, poles: KNEES }), side: 6 * u }, feet: feet(P, [[0.32, 0, 0.9, 10], [-0.3, 0, 0.86, -12]]) }), S = F.scr(-1), O = F.scr(1), KO = knee(F, O); lapOf(F); F.to(S, F.up(-0.72, 1.98), { z: 0.2, aim: [-0.7, 0.55, 0.4], palm: [0, 0.95, 0.2], pose: "cover", swing: 20 }).to(O, KO, { z: 0.6, aim: [-0.15, 0.95, 0.3], palm: [0, 0.6, -0.7], pose: "relax", swing: 24, layer: "front" }); return F;
   },
   down(o, t, V) {
     const u = o.u ?? 1, p = BP.VIEWS.UNDER.palm, F = lay("nico", o, t, V, { yaw: -30, dy: -1.5 * (1 - u), tilt3: -10, expr: "ask", look: [-0.55, 0.9], pose: { pitch: 24, bend: 30 }, neck: { nod: 24 } }), S = F.scr(1); F.to(S, [p.x - 20, p.y + 70 + (F.H.y - 700)], { z: 0.55, aim: [-0.2, -0.95, 0.05], palm: [0, 0, -1], pose: "palm", swing: 48, layer: "top" }); return F;

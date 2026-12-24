@@ -48,6 +48,42 @@ export function wing(st, S, cam, P) {
   return { d, x, n: n2, dir: (() => { const a = px(J["wrist" + S]), l = Math.hypot(a[0] - x[0], a[1] - x[1]); return l < 0.06 * k ? null : [(a[0] - x[0]) / l, (a[1] - x[1]) / l]; })(), svg: `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${path(line, false)}" fill="none" stroke="${INK}" stroke-width="${f1(w * 2)}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="${mixc(c.f, c.d, 0.7)}"/><g clip-path="url(#${id})">${ins}</g>` };
 }
 
+// ---------- NICO'S PONCHO, one whole cloth (key-barn-v2, cast-sheet): neck hole with a V, over both shoulders and elbows, the forearms come out at the two slits; the back half falls beside them as a wide triangle with the stripe along its edge, the front half hangs between the slits
+// o = { lap: { L, R (knees, px), floor (y px) } : he sits, the cloth lies over both knees and ends below them; back: "" } -> { svg, behind (the cloth he sits on, under the legs), x: { L, R } (where each forearm comes out) }
+export function mantle(st, cam, P, o = {}) {
+  const N = P.poncho, { J, Ru } = solved(st), k = cam.k, px = (p) => cam.px(p).slice(0, 2), t = st.t ?? 0, wi = st.wind ?? [0, 0], lag = st.lag ?? [0, 0], w = Math.max(3.5, 0.024 * k), c = N.c, lt = cam.lt ?? 1, sw = (wi[0] + lag[0] + 0.012 * Math.sin(t * 1.6)) * k, sv = (wi[1] + lag[1]) * k, n = px(J.neck), pe = px(J.pelvis), ch = px(J.chest), li = mixc(c.d, INK, 0.35), sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, L2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
+  const fw = cam.dir(mv(Ru, [0, 0, 1])), away = cam.z(mv(Ru, [0, 0, 1])) < 0, tw = fw[0], hemY = (st.hemY ?? px(add(J.pelvis, mv(solved(st).Rl, [0, N.hem - P.prop.hip, 0])))[1]) + sv * 0.5, lap = o.lap;
+  const Q = ["L", "R"].map((S) => ({ S, s: px(J["shoulder" + S]), e: px(J["elbow" + S]), w: px(J["wrist" + S]) })).sort((a, b) => a.s[0] - b.s[0]), bodyX = lerp(pe[0], (Q[0].s[0] + Q[1].s[0]) / 2, 0.35) + sw * 0.35;
+  const sides = Q.map((q, i) => {
+    const g = i ? 1 : -1, x = L2(q.e, q.w, N.slit), out = sm(((x[0] - q.e[0]) * g / k - 0.02) / 0.2), raise = sm(((q.s[1] + 0.25 * k - q.e[1]) / k) / 0.4), sh = [q.s[0] + g * 0.03 * k, q.s[1] - 0.12 * k];
+    const top = [q.s[0] + g * 0.15 * k, q.s[1] + 0.06 * k], el = [q.e[0] + g * lerp(0.17, 0.05, Math.max(raise, out * 0.6)) * k, q.e[1] - lerp(0.0, 0.14, Math.max(raise, out)) * k], ex = L2([el[0] + g * 0.07 * k, q.e[1] + 0.26 * k], [x[0] + g * 0.03 * k, x[1] - 0.12 * k], out), kn = lap?.[q.S];
+    const cx = Math.max(g * (ex[0] + g * lerp(0.1, 0.05, out) * k), g * (bodyX + g * N.half * k)) * g + sw * 0.9, cy = Math.min(hemY - 0.07 * k, ex[1] + N.hang * k) + sv * 0.4, slitT = [x[0], x[1] + 0.03 * k];
+    if (lap) { const kx = Math.max(g * (kn[0] + g * 0.25 * k), g * (q.e[0] + g * 0.06 * k)) * g; return { ...q, g, x, slitT, top: [sh, top, el, L2(ex, [kx, kn[1] - 0.2 * k], 0.55)], cr: [kx + sw * 0.2, kn[1] + 0.06 * k], kn, corner: [kn[0] + g * 0.2 * k, kn[1] + 0.27 * k] }; }
+    return { ...q, g, x, slitT, out, top: [sh, top, el, ex], mid: [lerp(ex[0], cx, 0.6) + g * 0.03 * k, lerp(ex[1], cy, 0.5)], cr: [cx, cy], corner: [bodyX + g * 0.34 * k + sw * 0.4, hemY] };
+  }), [A, B] = sides, nl = (g) => [n[0] + g * 0.17 * k + tw * 0.02 * k, n[1] - 0.04 * k], nb = [n[0] + tw * 0.03 * k, n[1] + (away ? -0.07 : 0.06) * k];
+  let hem, all, id = LB.uid("m"), ins = "", behind = ""; const F = (a, b, bend, ww = 0.8, x = 0.5) => taperLine([a, [lerp(a[0], b[0], x) + bend * k, lerp(a[1], b[1], x)], b], w * ww, { a: 0.4, b: 0.6, col: li }), fill = (Z, col, op = 1) => `<path d="${path(Z)}" fill="${col}"${op < 1 ? ` opacity="${op}"` : ""}/>`;
+  const nk = [[...nl(-1), 1], nb, [...nl(1), 1]], T = (q, x, y) => [q[0] + x * k, q[1] + y * k];
+  // a band that keeps its distance from a line of points: from a to b hh inside it (g = which side is inside)
+  const band = (L, a, b, g, col) => { const P2 = sample(L, 4), off = (d) => P2.map((p, i) => { const u = P2[Math.max(0, i - 1)], v = P2[Math.min(P2.length - 1, i + 1)], l = Math.hypot(v[0] - u[0], v[1] - u[1]) || 1; return [p[0] - (v[1] - u[1]) / l * d * g * k, p[1] + (v[0] - u[0]) / l * d * g * k]; }); return `<path d="M${[...off(a), ...off(b).reverse()].map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L")}Z" fill="${col}"/>`; };
+  if (lap) {
+    const m = [(A.kn[0] + B.kn[0]) / 2, Math.max(A.kn[1], B.kn[1])], fl = lap.floor; hem = [[...A.cr], [...A.corner], T(A.kn, 0.02, 0.32), T(m, -0.1, 0.4), T(m, 0.1, 0.4), T(B.kn, -0.02, 0.32), [...B.corner], [...B.cr]]; all = [...nk.slice(), ...B.top, ...hem.slice().reverse(), ...A.top.slice().reverse()];
+    const bk = [T(A.top[2], 0.05, 0), T(A.cr, -0.03, 0.05), [A.cr[0] - 0.1 * k, fl - 0.14 * k], [A.cr[0] - 0.02 * k, fl + 0.02 * k, 1], [m[0], fl - 0.02 * k], [B.cr[0] + 0.02 * k, fl + 0.02 * k, 1], [B.cr[0] + 0.1 * k, fl - 0.14 * k], T(B.cr, 0.03, 0.05), T(B.top[2], -0.05, 0)], d2 = path(bk), i2 = LB.uid("m"); behind = `<clipPath id="${i2}"><path d="${d2}"/></clipPath><path d="${d2}" fill="${mixc(c.d, INK, 0.12)}" stroke="${INK}" stroke-width="${f1(w * 2)}" stroke-linejoin="round" paint-order="stroke"/><g clip-path="url(#${i2})">${band(bk.slice(2, 7), 0.06, 0.15, -1, mixc(M.stripeT, INK, 0.25))}${fill([T(A.kn, -0.1, 0.1), T(B.kn, 0.1, 0.1), T(B.kn, 0.05, 1), T(A.kn, -0.05, 1)], INK, 0.35)}</g>`;
+    // the lap: a valley between the knees, each knee a lit round top
+    ins += fill([T(ch, -0.3, 0.32), T(m, 0, -0.42), T(ch, 0.34, 0.3), T(m, 0.17, -0.12), T(m, 0.13, 0.46), T(m, -0.13, 0.46), T(m, -0.15, -0.1)], c.d, 0.75) + sides.map(({ kn, g }) => fill([T(kn, -0.19, 0.02), T(kn, -0.13, -0.17), T(kn, 0.03, -0.21), T(kn, 0.17, -0.12), T(kn, 0.2, 0.05), T(kn, 0.05, -0.06)], c.l, g === lt ? 0.8 : 0.5)).join("") + band(hem.slice(1, 7), 0.07, 0.165, -1, M.stripeT);
+    ins += F(T(m, 0.01, -0.28), T(m, 0.0, 0.16), 0.03, 1) + F(T(A.kn, 0.13, -0.17), T(m, -0.07, 0.2), 0.05) + F(T(B.kn, -0.13, -0.17), T(m, 0.09, 0.18), -0.05) + F(T(A.top[2], 0.1, 0.12), T(A.kn, -0.02, -0.2), 0.04, 0.7) + F(T(B.top[2], -0.1, 0.12), T(B.kn, 0.02, -0.2), -0.04, 0.7);
+  } else {
+    const mid = [bodyX + sw * 0.4, hemY + 0.035 * k]; hem = [[...A.corner, 1], mid, [...B.corner, 1]]; const edge = (q) => [q.mid, [...q.cr, 1], [lerp(q.cr[0], q.corner[0], 0.5), lerp(q.cr[1], q.corner[1], 0.5) + 0.035 * k]]; all = [...nk, ...B.top, ...edge(B), ...hem.slice().reverse(), ...edge(A).reverse(), ...A.top.slice().reverse()];
+    for (const q of sides) { const g = q.g, sl = [q.slitT, [lerp(q.slitT[0], q.corner[0], 0.45) + g * 0.03 * k, lerp(q.slitT[1], q.corner[1], 0.5)], q.corner];   // beside the slit we look at the back half: shaded toward the slit, the stripe along its outer edge
+      ins += fill([[...q.slitT, 1], sl[1], [...q.corner, 1], [lerp(q.cr[0], q.corner[0], 0.45), q.cr[1] + 0.12 * k], [lerp(q.cr[0], q.corner[0], 0.4), lerp(q.slitT[1], q.cr[1], 0.6)], [lerp(q.top[3][0], q.slitT[0], 0.45), lerp(q.top[3][1], q.slitT[1], 0.5) + 0.1 * k]], c.d, 0.85) + band([q.top[3], q.mid, q.cr], 0.07, 0.155, g, M.stripeT) + F([lerp(q.top[3][0], q.slitT[0], 0.5), q.top[3][1] + 0.22 * k], [lerp(q.cr[0], q.corner[0], 0.42), q.cr[1] - 0.12 * k], g * 0.04, 0.7) + taperLine(sl, w * 1.5, { a: 0.12, b: 0.02 }); }
+    const y = hemY - 0.2 * k, sx = (q, v) => lerp(q.corner[0], q.slitT[0], v) + q.g * 0.02 * k; ins += fill([[sx(A, 0.16), y - 0.05 * k, 1], [mid[0], y - 0.01 * k], [sx(B, 0.16), y - 0.05 * k, 1], [sx(B, 0.06), y + 0.05 * k, 1], [mid[0], y + 0.09 * k], [sx(A, 0.06), y + 0.05 * k, 1]], M.stripeT);
+    const s = lt > 0 ? A : B, g = s.g; ins = fill([T(s.s, g * 0.4, -0.3), T(s.s, -g * 0.02, 0.05), [lerp(s.slitT[0], mid[0], 0.35), lerp(s.slitT[1], hemY, 0.3)], [lerp(s.corner[0], mid[0], 0.4), hemY + 0.1 * k], [s.cr[0] + g * 0.3 * k, hemY + 0.1 * k]], c.d, 0.55) + ins + F(T(ch, -0.12, 0.45), [mid[0] - 0.16 * k, hemY - 0.3 * k], -0.03) + F(T(ch, 0.16, 0.32), [mid[0] + 0.13 * k, hemY - 0.36 * k], 0.04, 0.7) + F([mid[0] - 0.02 * k, hemY - 0.6 * k], [mid[0] + 0.02 * k, hemY - 0.02 * k], 0.02, 0.7);
+  }
+  ins += F(T(A.s, 0.04, 0.0), T(A.slitT, 0.08, -0.1), 0.05, 0.7) + F(T(B.s, -0.04, 0.0), T(B.slitT, -0.08, -0.1), -0.05, 0.7);
+  if (!away) { const v = [n[0] + tw * 0.16 * k, n[1] + 0.33 * k], b = 0.05; ins += fill([[...T(nl(-1), -b, -0.05), 1], [...T(v, 0, 0.085), 1], [...T(nl(1), b, -0.05), 1]], mixc(c.f, c.l, 0.45)) + taperLine([T(nl(-1), -b, -0.05), T(v, 0, 0.085)], w * 0.8, { a: 0, b: 0 }) + taperLine([T(nl(1), b, -0.05), T(v, 0, 0.085)], w * 0.8, { a: 0, b: 0 }) + `<path d="${path([[...T(nl(-1), 0.01, -0.06), 1], [...v, 1], [...T(nl(1), -0.01, -0.06), 1]])}" fill="${mixc(M.shirtN, INK, 0.2)}" stroke="${INK}" stroke-width="${f1(w)}" stroke-linejoin="round"/>`; }
+  const d = path(all); if (st.rim?.a > 0) { const r = st.rim; ins += `<path d="${d}M-9000 -9000H9000V9000H-9000Z" fill-rule="evenodd" transform="translate(${f1(-r.side * 0.034 * k)} ${f1(0.02 * k)})" fill="${r.col}" opacity="${f1(r.a * 8) / 10}"/>`; }
+  return { behind, x: { [A.S]: A.x, [B.S]: B.x }, svg: `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${c.f}" stroke="${INK}" stroke-width="${f1(w * 2)}" stroke-linejoin="round" paint-order="stroke"/><g clip-path="url(#${id})">${ins}</g>` };
+}
+
 // ---------- A MAN'S PONCHO, seen from the front or the back: one whole cloth over both shoulders, its corners beside the forearms, the hem comes to a point in the middle
 export function drape(st, cam, P) {
   const N = P.poncho, { J } = solved(st), k = cam.k, px = (p) => cam.px(p).slice(0, 2), t = st.t ?? 0, wi = st.wind ?? [0, 0], lag = st.lag ?? [0, 0], w = Math.max(3.5, 0.024 * k), c = N.c, lt = cam.lt ?? 1, sw = (wi[0] + lag[0] + 0.012 * Math.sin(t * 1.6)) * k, ch = px(J.chest), pe = px(J.pelvis), nk = px(J.neck);
@@ -77,7 +113,7 @@ export function makeNico(o = {}) {
     foot: { w: 0.105, h: 0.125, ankle: 0.082, shaft: 0.085, up: 0.4, toes: true, col: () => ({ f: SK.f, d: SK.s }) },
     head: (st, a) => nicoHead({ ...headOpts(st, a), owner: o.id ?? "nico" }),
   });
-  P.poncho = { out: 0.84, hang: 0.98, hem: 0.5, up: 0.15, half: 0.62, c, stripes: [[0.13, 0.235, M.stripeT]] }; return P;
+  P.poncho = { whole: true, slit: 0.36, out: 0.84, hang: 1.2, hem: 0.6, up: 0.15, half: 0.78, c, stripes: [[0.13, 0.235, M.stripeT]] }; return P;
 }
 
 // ---------- BRUNO
