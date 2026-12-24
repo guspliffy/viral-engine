@@ -36,14 +36,18 @@ def save(name, x, hit_anchor):
 
 # BOOTS
 x = np.zeros(int(2.2 * SR))
-for i, tk in enumerate([1, 2, 6, 3]):
+for i, (tk, on) in enumerate(zip([1, 2, 6, 3], [0.62, 2.17, 2.78, 3.86])):    # real steps on wooden stairs (steps-stairs onsets) + the heavy-stair takes and a thud for weight
     t = 0.38 * i + 0.02
+    r = load("steps-stairs", 0, on - .012, on + .42, lp=7000); r = r / np.abs(r).max(); put(x, r, t, 1.0 + .05 * i, fade=.15)
     s = load("heavy-stair", tk); s = s / np.abs(s).max()
-    put(x, s, t, 1.0 + .06 * i)
+    put(x, s, t, .55 + .04 * i)
     th = load("golem-attic-thud", 0, 0.0, .13, lp=260); put(x, th / np.abs(th).max(), t, .9 + .05 * i, fade=.05)
     th2 = load("thump-wood", i % 2, lp=900); put(x, th2 / np.abs(th2).max(), t + .004, .5)
-    cr = load("hs-knee-creak", i % 4, 0.0, .5, rate=.9, lp=3500); put(x, cr / np.abs(cr).max(), t + .05, .22, fade=.2)
+    cr = load("hs-knee-creak", i % 4, 0.0, .5, rate=.9, lp=3500); put(x, cr / np.abs(cr).max(), t + .05, .18, fade=.2)
 save("three-boots", x, 0.02)
+STEPS = []
+_y, _ = None, None
+
 # COUGH: a short dry man's cough
 x = np.zeros(int(.6 * SR))
 c = load("cough-sick", 0, 0.0, .24, rate=.92, hp=90); c = c / np.abs(c).max(); put(x, c, 0.0, 1.0, fade=.07)
@@ -57,4 +61,10 @@ put(x, m, T, 1.0)
 ir = load("iron-slam", 1, 0.0, .7, rate=.8, lp=2600); put(x, ir / np.abs(ir).max(), .55, .7, fade=.3)
 rg = load("ax-hook", 0, .8, 1.41, lp=4500); put(x, rg / np.abs(rg).max(), .55, .35, fade=.3)
 save("three-key", x, .55)
+_b = subprocess.run(["ffmpeg", "-v", "error", "-i", HERE + "/three-boots.ogg", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True).stdout
+_x = np.frombuffer(_b, np.float32).astype(float); _pk = np.abs(_x[:int(.2 * SR)]).max()
+OUT["three-boots"]["steps"] = []
+for i in range(4):
+    a = int((0.38 * i - .02) * SR) if i else 0; seg = np.abs(_x[a:a + int(.14 * SR)]); OUT["three-boots"]["steps"].append(round(a / SR + int(np.argmax(seg > .3 * seg.max())) / SR, 4))
+print("steps", OUT["three-boots"]["steps"])
 json.dump(OUT, open(HERE + "/three.json", "w"), indent=1)
