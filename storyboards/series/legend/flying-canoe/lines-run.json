@@ -1,0 +1,400 @@
+{
+ "_about": "The flying canoe (La Chasse-galerie, Quebec), 24 Dec 2026, v2, LOCKED 10:42 Berlin. N the usual storyteller, L Louis, A Adele, P old Pierre, T Tom (18), C the canoe. Leon never speaks.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "L": {
+   "cast": "father"
+  },
+  "A": {
+   "cast": "young-woman"
+  },
+  "P": {
+   "cast": "grandpa"
+  },
+  "T": {
+   "cast": "teen-boy"
+  },
+  "C": {
+   "cast": "deep-monster"
+  }
+ },
+ "say": {
+  "L03": "Loo-ee only wants to kiss his girl at midnight.",
+  "L09": "Three knocks. Only Loo-ee knocks like that.",
+  "L17": "Loo-ee! Come back!",
+  "L103": "Loo-ee only wants to kiss his girl at midnight.",
+  "L109": "Three knocks. Only Loo-ee knocks like that.",
+  "L117": "Loo-ee! Come back!",
+  "L217": "Loo-ee! Come back!",
+  "L22": "Thank God.",
+  "L122": "Thank God.",
+  "L222": "Thank God.",
+  "L27": "Thank God, you came back!",
+  "L127": "Thank God, you came back!",
+  "L227": "Thank God, you came back!"
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Say one wrong word, and they all fall.",
+   "low, close, a warning"
+  ],
+  [
+   "L101",
+   "N",
+   "Say one wrong word, and they all fall.",
+   "low, close, a warning"
+  ],
+  [
+   "L201",
+   "N",
+   "Say one wrong word, and they all fall.",
+   "low, close, a warning"
+  ],
+  [
+   "L02",
+   "N",
+   "The canoe is listening.",
+   "very close, plain"
+  ],
+  [
+   "L102",
+   "N",
+   "The canoe is listening.",
+   "very close, plain"
+  ],
+  [
+   "L03",
+   "N",
+   "Louis only wants to kiss his girl at midnight.",
+   ""
+  ],
+  [
+   "L103",
+   "N",
+   "Louis only wants to kiss his girl at midnight.",
+   ""
+  ],
+  [
+   "L04",
+   "N",
+   "An hour ago he was snowed in, far away from her.",
+   ""
+  ],
+  [
+   "L104",
+   "N",
+   "An hour ago he was snowed in, far away from her.",
+   ""
+  ],
+  [
+   "L05",
+   "N",
+   "Then a canoe lay outside. No river. No tracks.",
+   ""
+  ],
+  [
+   "L105",
+   "N",
+   "Then a canoe lay outside. No river. No tracks.",
+   ""
+  ],
+  [
+   "L06",
+   "P",
+   "The devil's canoe. It takes you anywhere, for one night.",
+   ""
+  ],
+  [
+   "L106",
+   "P",
+   "The devil's canoe. It takes you anywhere, for one night.",
+   ""
+  ],
+  [
+   "L07",
+   "P",
+   "But no cross. And nobody says God's name.",
+   ""
+  ],
+  [
+   "L107",
+   "P",
+   "But no cross. And nobody says God's name.",
+   ""
+  ],
+  [
+   "L08",
+   "N",
+   "Leon curses all day. With church words.",
+   ""
+  ],
+  [
+   "L108",
+   "N",
+   "Leon curses all day. With church words.",
+   ""
+  ],
+  [
+   "L09",
+   "N",
+   "Three knocks. Only Louis knocks like that.",
+   ""
+  ],
+  [
+   "L109",
+   "N",
+   "Three knocks. Only Louis knocks like that.",
+   ""
+  ],
+  [
+   "L10",
+   "N",
+   "New Year's Eve, midnight. He gets his kiss.",
+   ""
+  ],
+  [
+   "L110",
+   "N",
+   "New Year's Eve, midnight. He gets his kiss.",
+   ""
+  ],
+  [
+   "L11",
+   "A",
+   "How did you get here?",
+   ""
+  ],
+  [
+   "L111",
+   "A",
+   "How did you get here?",
+   ""
+  ],
+  [
+   "L12",
+   "L",
+   "Don't ask.",
+   ""
+  ],
+  [
+   "L112",
+   "L",
+   "Don't ask.",
+   ""
+  ],
+  [
+   "L13",
+   "N",
+   "So she hides her cross in his coat. To keep him safe.",
+   ""
+  ],
+  [
+   "L113",
+   "N",
+   "So she hides her cross in his coat. To keep him safe.",
+   ""
+  ],
+  [
+   "L14",
+   "N",
+   "Before sunrise they must be back. And everybody watches Leon.",
+   ""
+  ],
+  [
+   "L114",
+   "N",
+   "Before sunrise they must be back. And everybody watches Leon.",
+   ""
+  ],
+  [
+   "L15",
+   "N",
+   "She follows his tracks. They just stop.",
+   ""
+  ],
+  [
+   "L115",
+   "N",
+   "She follows his tracks. They just stop.",
+   ""
+  ],
+  [
+   "L16",
+   "N",
+   "Every child here knows that canoe. And he has her cross.",
+   ""
+  ],
+  [
+   "L116",
+   "N",
+   "Every child here knows that canoe. And he has her cross.",
+   ""
+  ],
+  [
+   "L17",
+   "A",
+   "Louis! Come back!",
+   "shouting across a field, full voice"
+  ],
+  [
+   "L117",
+   "A",
+   "Louis! Come back!",
+   "shouting across a field, full voice"
+  ],
+  [
+   "L217",
+   "A",
+   "Louis! Come back!",
+   "shouting across a field, full voice"
+  ],
+  [
+   "L18",
+   "P",
+   "Then who?",
+   ""
+  ],
+  [
+   "L118",
+   "P",
+   "Then who?",
+   ""
+  ],
+  [
+   "L19",
+   "N",
+   "He knows at once who put it there. And why.",
+   ""
+  ],
+  [
+   "L119",
+   "N",
+   "He knows at once who put it there. And why.",
+   ""
+  ],
+  [
+   "L20",
+   "T",
+   "Throw it away!",
+   ""
+  ],
+  [
+   "L120",
+   "T",
+   "Throw it away!",
+   ""
+  ],
+  [
+   "L21",
+   "N",
+   "And the canoe flies calmly again.",
+   ""
+  ],
+  [
+   "L121",
+   "N",
+   "And the canoe flies calmly again.",
+   ""
+  ],
+  [
+   "L22",
+   "L",
+   "Thank God.",
+   "soft, warm, relieved, smiling"
+  ],
+  [
+   "L122",
+   "L",
+   "Thank God.",
+   "soft, warm, relieved, smiling"
+  ],
+  [
+   "L222",
+   "L",
+   "Thank God.",
+   "soft, warm, relieved, smiling"
+  ],
+  [
+   "L23",
+   "C",
+   "What did you say?",
+   "slow, deep, creaking, no anger"
+  ],
+  [
+   "L123",
+   "C",
+   "What did you say?",
+   "slow, deep, creaking, no anger"
+  ],
+  [
+   "L223",
+   "C",
+   "What did you say?",
+   "slow, deep, creaking, no anger"
+  ],
+  [
+   "L24",
+   "N",
+   "A year later, on New Year's Eve, she hears paddles.",
+   ""
+  ],
+  [
+   "L124",
+   "N",
+   "A year later, on New Year's Eve, she hears paddles.",
+   ""
+  ],
+  [
+   "L25",
+   "A",
+   "Give him back.",
+   "firm, loud, not crying"
+  ],
+  [
+   "L125",
+   "A",
+   "Give him back.",
+   "firm, loud, not crying"
+  ],
+  [
+   "L225",
+   "A",
+   "Give him back.",
+   "firm, loud, not crying"
+  ],
+  [
+   "L26",
+   "N",
+   "She finds only bark.",
+   ""
+  ],
+  [
+   "L126",
+   "N",
+   "She finds only bark.",
+   ""
+  ],
+  [
+   "L27",
+   "A",
+   "Thank...",
+   "crying and laughing; record \"Thank God, you came back!\" and cut after \"Thank\""
+  ],
+  [
+   "L127",
+   "A",
+   "Thank...",
+   "crying and laughing; record \"Thank God, you came back!\" and cut after \"Thank\""
+  ],
+  [
+   "L227",
+   "A",
+   "Thank...",
+   "crying and laughing; record \"Thank God, you came back!\" and cut after \"Thank\""
+  ]
+ ]
+}
