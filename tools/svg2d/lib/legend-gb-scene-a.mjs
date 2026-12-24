@@ -28,7 +28,7 @@ import * as SC from "./legend-gb-scarf.mjs";
 import * as GR from "./legend-gb-grip.mjs";
 import * as PP from "./legend-gb-people.mjs";
 import { claraBack, claraFront, lag, breathAt } from "./folklore/cast/clara.mjs";
-export const HAS = [1];
+export const HAS = [1, 2, 3];
 const TIM = JSON.parse(readFileSync("storyboards/series/legend/greenbrier/timing.json", "utf8"));
 // second in the shot at which a framing starts
 function f0(x, shot, name) { const s = TIM.shots.find((q) => q.shot === shot), f = s?.framings?.find((q) => q[0] === name); return f ? f[1] - s.t0 : 0; }
@@ -45,16 +45,17 @@ const cam = (z, p, svg, dx = 0, dy = 0) => `<g transform="${GP.push(z, p, dx, dy
 const person = (view, who, o) => PP.person(who, { ...at(V[view].people[who]), ...o });
 
 // ---------------------------------------------------------------- 1, 2: THE COFFIN. S = { t, z, zp, head, hold [L, R], go, bow {tight, pull}, hu {husband}, mo {mother}, guest 0..1, arms(svg roots) }
+const griefHands = ([mx, my, mk], hy, drop) => Object.fromEntries([["L", -1], ["R", 1]].map(([q, g]) => [q, { at: [mx + Math.sin(hy * Math.PI / 180) * 0.36 * mk + g * 0.13 * mk, my + (0.24 + 0.24 * drop) * mk], z: 0.62 * Math.cos(hy * Math.PI / 180) + 0.12, pose: "cover", aim: [-g * 0.3, -1, 0.05], palm: [g * 0.35, 0, -1], pole: [g * 0.75, 0.9, 0.2] }]));
 export function coffin(S) {
   const t = S.t, R = RO.room("COFFIN", { t }), lt = { from: [540, 1500], col: E.candlePool, a: 0.4 };
-  const gs = [[472, 566, 92, 2, 170], [586, 540, 100, 1, 158], [1030, 520, 108, 4, -158]].map(([x, y, k, n, yaw]) => PP.person("guest", { x, y, k, n, yaw, t: t * 0.5, legs: false }).svg).join("");
+  const gt = S.turn ?? 0, gs = [[472, 566, 92, 2, 170, 14], [586, 540, 100, 1, 158, -6], ...(S.more ? [[704, 548, 98, 5, 194, -14]] : []), [1030, 520, 108, 4, -158, -24]].map(([x, y, k, n, a, b]) => PP.person("guest", { x, y: y + (S.more ? 24 : 0), k: k * (S.more ? 1.12 : 1), n, headYaw: lerp(a, b, gt), yaw: lerp(a, a + (b - a) * 0.6, gt), t: t * 0.5, legs: false, expr: "stare" }).svg).join("");
   const hu = person("COFFIN", "husband", { t, legs: false, light: lt, yaw: 6, bow: 14, ...S.hu, hands: { L: false, R: false } });
-  const mo = person("COFFIN", "mother", { t, legs: false, light: lt, yaw: -26, headYaw: -24, pitch: 10, expr: "grief", grief: true, shake: 0.5, ...S.mo });
+  const mo = person("COFFIN", "mother", { t, legs: false, light: lt, yaw: -26, headYaw: -24, pitch: 10, expr: "grief", grief: true, shake: 0.5, ...S.mo, ...(S.moDrop === undefined ? {} : { hands: griefHands(V.COFFIN.people.mother, S.mo?.headYaw ?? -24, S.moDrop) }) });
   const c = claraFront({ ...at(GP.HEAD), mask: 0, lie: 1, hands: "none", expr: "dead", head: S.head, bow: { x: 540, y: 1300, k: 620, tight: 0.8, ...S.bow } });
-  const roots = { L: add(hu.at.shoulderL, [22, 16]), R: add(hu.at.shoulderR, [-18, 16]) }, g = GR.grip({ ...at(GP.HEAD), who: "husband", from: "above", hold: S.hold ?? 1, go: S.go, roots, elbows: S.elbows, rootW: 0.17, t, tilt: S.gripTilt ?? 0 });
+  const her = S.her ? herReach(S.her, add(mo.at.shoulderL, [34, 34])) : "", roots = { L: add(hu.at.shoulderL, [22, 16]), R: add(hu.at.shoulderR, [-18, 16]) }, g = GR.grip({ ...at(GP.HEAD), who: "husband", from: "above", hold: S.hold ?? 1, go: S.go, roots, elbows: S.elbows, rootW: 0.17, t, tilt: S.gripTilt ?? 0 });
   const gu = S.guest > 0 ? GR.guestHand({ u: S.guest, at: S.guestAt, k: 285, ang: -4, pose: "flat", cuff: mix(M.white, M.linenS, 0.4), skin: { b: mix(M.brownL, M.skinS, 0.6), s: M.brown, l: M.skin } }).svg : "";
-  const dim = GT.fill(GT.quad(-140, 300, 1220, 900), INK, 0.42);                                          // the guests stay in the dark, the three who matter in the light
-  return cam(S.z ?? 1, S.zp ?? [540, 1000], R.back + gs + `<g opacity=".9">${dim}</g>` + mo.svg + hu.svg + R.mid + c.back + c.front + R.front + R.light + gu + g.front + (S.over ?? ""));
+  const dim = GT.fill(GT.quad(-140, 300, 1220, 900), INK, S.dim ?? 0.42);                                          // the guests stay in the dark, the three who matter in the light
+  return cam(S.z ?? 1, S.zp ?? [540, 1000], R.back + gs + `<g opacity=".9">${dim}</g>` + mo.svg + hu.svg + R.mid + c.back + c.front + R.front + R.light + gu + her + g.front + (S.over ?? ""), S.dx, S.dy);
 }
 const HU1 = { yaw: -4, headYaw: -40, lean: -3, expr: "smile", look: [-0.9, 0.25], pitch: 6 };
 function s1(t, x) {
@@ -65,5 +66,37 @@ function s1(t, x) {
     elbows: { L: [142, 812], R: [640, 706] }, go: { L: { at: [356, 888 + sh], u: go, ang: 176, pose: "fist", elbow: [262, 800] }, R: { at: [728, 764], u: off, ang: 30, pose: "flat", elbow: [596, 690] } }, guest: lerp(0.74, 1, sm(0, 0.42, t)), guestAt: [186, 906 + sh], hu: HU1 });
 }
 
-const SHOT = { 1: s1 };
+// two pulls on a bow, the same in 2 (his wife) and 15 (the girl): how tight it is, how far the hands go out
+const pulls = (t, a, b) => { const p1 = sm(a - 0.1, a + 0.12, t), p2 = sm(b - 0.12, b + 0.12, t); return { tight: 0.12 + 0.5 * p1 - 0.12 * sm(a + 0.16, a + 0.4, t) + 0.5 * p2 + jolt(t, b + 0.1, 0.03, 5, 9), out: p1 * (1 - sm(a + 0.16, a + 0.42, t)) + p2 * (1 - 0.45 * sm(b + 0.2, b + 0.5, t)), jerk: jolt(t, a + 0.1, 1, 5, 10) + jolt(t, b + 0.1, 1.2, 5, 9) }; };
+function s2(t, x) {
+  const h = (n) => hit(2, x, n), B = x.framing === "B";
+  if (!B) {
+    const u = out(h("snatch"), 0.2, t), head = sm(h("head"), h("straight"), t), turn = 117 * (1 - head) - jolt(t, h("straight"), 5, 4, 9), grab = sm(0.06, 0.2, t);
+    return coffin({ t: t + 2.6, z: 1.06, zp: GP.HEAD.slice(0, 2), head: { turn, tilt: -0.085 * turn, nod: -0.06 * Math.min(100, turn) }, hold: [grab, grab], elbows: { L: [142, 812], R: [640, 706] },
+      go: { L: { at: [356, 888], u: 1 - u, ang: 176, pose: "fist", elbow: [262, 800] }, R: { at: [728, 764], u: 1 - u, ang: 30, pose: "flat", elbow: [596, 690] } }, guest: 1 - sm(0.05, 0.45, t), guestAt: [186, 906],
+      hu: { ...HU1, headYaw: lerp(-40, -6, out(0, 0.22, t)), pitch: lerp(6, 18, out(0, 0.22, t)), look: [lerp(-0.9, 0.1, out(0, 0.12, t)), lerp(0.25, 0.9, out(0, 0.12, t))], expr: { from: "smile", to: "hard", u: out(0.02, 0.2, t) } } });
+  }
+  const P = pulls(t, h("pull1"), h("pull2")), up = sm(h("smile") - 0.32, h("smile"), t), ey = sm(h("eyes") - 0.05, h("eyes") + 0.22, t), z = keys(t, [[0, 1.7], [h("pull2") + 0.12, 1.77], [h("smile") + 0.1, 1.03], [x.d, 1]]), fin = sm(h("smile") + 0.2, x.d, t), o = P.out * 44, j = P.jerk * 5;
+  return coffin({ t: t + 2.6, z, zp: [540, 1290], head: { tilt: 0.8 * P.jerk }, hold: 1, bow: { tight: P.tight }, elbows: { L: [270, 930], R: [806, 912] },
+    go: { L: { at: [350 - o, 1170 - o * 0.25 + j], u: 1, ang: 60 + 0.12 * o, pose: "pinch" }, R: { at: [730 + o, 1170 - o * 0.25 + j], u: 1, ang: 120 - 0.12 * o, pose: "pinch" } }, moDrop: 0.8 * ey,
+    hu: { x: 452, y: 556 + 4 * P.out - 10 * up, yaw: 2, headYaw: lerp(4, -26, up), pitch: lerp(22, 0, up), bow: 18, look: [lerp(0.1, -0.6, up), lerp(0.9, 0, up)], expr: { from: "hard", to: "smile", u: up }, roll: -4 * fin },
+    mo: { headYaw: -24, pitch: lerp(10, 3, ey), look: [-0.8, 0.45], expr: { from: "grief", to: "lateLook", u: ey } } });
+}
+
+// ---------------------------------------------------------------- 3: HE CATCHES HER WRIST. Same room, nearer to the two of them: her old hand goes for the bow, his is faster; then all heads turn in one move
+function herReach({ wrist, ang, elbow, spread }, root) {
+  const k = 330, C = { b: M.black, s: M.blackS, l: M.blackL, d: INK }, H = GR.hand({ at: wrist, ang, k: 196, pose: ["flat", "open", spread], flip: 1, col: GR.skinOf("mother"), fore: [lerp(elbow[0], wrist[0], 0.62), lerp(elbow[1], wrist[1], 0.62)], foreW: k * 0.085, lw: 8.5, owner: "mother.L", headH: k, log: {} });
+  return H.svg + GR.arm({ root, elbow, wrist, w: [58, 58, 46], end: 0.82, sleeve: C, lw: 8, seed: 9, shade: 1, owner: "mother.L", headH: k, log: { edge: true } });
+}
+function s3(t, x) {
+  const h = (n) => hit(3, x, n), c = h("catch"), re = sm(h("reach"), c, t), got = sm(c - 0.16, c, t), hold = t > c ? 1 : 0, tr = hold * 2.2 * Math.sin(t * 34), j = jolt(t, c, 15, 5, 11), tu = sm(h("turn"), h("turn") + 0.3, t);
+  const W = [lerp(1010, 838, re) + tr + j, lerp(1010, 1118, re) + tr * 0.5 - j * 0.6];
+  return coffin({ t: x.t0 + t, z: 1.2 + 0.03 * sm(0, x.d, t), zp: [640, 1000], dx: -44, dy: 70, more: 1, turn: tu, dim: lerp(0.42, 0.12, tu), head: {}, hold: 1, bow: { tight: 1 }, elbows: { L: [270, 930], R: [806, 912] },
+    her: { wrist: W, ang: lerp(150, 164, re) + j * 0.4, elbow: [lerp(1010, 986, re), lerp(860, 962, re)], spread: got },
+    go: { L: { at: [366, 1172], u: 1, ang: 58, pose: "pinch" }, R: { at: [lerp(730, 742, got) + (tr + j) * hold, lerp(1170, 1034, got) - 60 * Math.sin(Math.PI * got) + (tr - j) * 0.5 * hold], u: 1, ang: lerp(120, 44, got), pose: ["pinch", "fist", got], elbow: [lerp(806, 742, got), lerp(912, 826, got)] } },
+    hu: { x: 440, y: 550, yaw: 14, headYaw: lerp(4, 38, sm(c - 0.2, c - 0.02, t)), pitch: lerp(4, 10, got), bow: 18, look: [lerp(0, 0.9, sm(c - 0.26, c - 0.12, t)), 0.35], expr: { from: "smile", to: "hard", u: sm(c - 0.16, c + 0.04, t) }, talk: x.talk("L03", x.t0 + t) },
+    mo: { grief: false, shake: 0, yaw: -30, headYaw: lerp(-26, -52, sm(c + 0.04, c + 0.3, t)), pitch: lerp(12, 0, sm(c, c + 0.25, t)), look: [-0.8, lerp(0.8, -0.1, sm(c + 0.02, c + 0.14, t))], expr: { from: "lateLook", to: "startled", u: sm(c - 0.02, c + 0.14, t) }, hands: { L: false } } });
+}
+
+const SHOT = { 1: s1, 2: s2, 3: s3 };
 export function draw(shot, t, x) { PP.resetIds(); return SHOT[shot]?.(x.s, x) ?? ""; }
