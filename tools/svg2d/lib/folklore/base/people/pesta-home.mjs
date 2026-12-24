@@ -1,5 +1,5 @@
 // Movement base: THE NEW HOME of Pesta (Norway, Middle Ages): MOTHER (35, cream shirt with rolled sleeves, apron, wide red wool skirt), FATHER (40, green-grey wool coat with fur, boots), GRANDFATHER (70, brown tunic, cream shirt), BOY (5, oat tunic) and LITTLE GIRL (3, green smock).
-//   makePeMum({ id, colours })      makePeDad({ id, colours, hat: false (indoors, no fur hat) })      makePeGramps({ id })      makePeBoy({ id })      makePeTot({ id })
+//   makePeMum({ id, colours })      makePeDad({ id, colours, hat: false (indoors: no fur hat, no fur collar) })      makePeGramps({ id })      makePeBoy({ id })      makePeTot({ id })
 // The colours are those of PE.mood() at the moment of making (a new mood = a new person: cast/pe-home.mjs keeps one per mood). st.rim = { side: 1 | -1, col, a } draws the thin line of light on cloth and head, st.hd = { x, y, k, yaw, pitch, roll } lays the head exactly.
 import * as PE from "../../../legend-pe-look.mjs";
 import { mumHead, dadHead, grampsHead, boyHead, totHead, HOME_EXPR, HOME_B0 } from "../../cast/pe-home-heads.mjs";
@@ -20,7 +20,7 @@ const deepFolds = (q, L, d, l, op = 0.7) => { const { Q, m } = q; let a = "", b 
 
 export const PEMUM_PROP = { H: 6.4, hip: 3.2, knee: 1.7, ankle: 0.25, shoulder: 4.84, neck: 5.06, head: 5.86, sw: 0.5, hw: 0.23, ua: 1.04, fa: 0.96, hand: 0.54, foot: 0.62, hunch: 0 };
 export function makePeMum(o = {}) {
-  const M = PE.M, c = { shirt: M.linen, shirtD: M.linenD, shirtL: M.linenL, apron: mixc(M.linen, M.linenL, 0.45), apronD: M.linenD, red: M.red, redD: M.redD, redL: M.redL, redB: M.redB, shoe: M.boot, shoeD: M.bootD, lace: M.mhairS, ...(o.colours ?? {}) }, SK = skinOfP(M.mskin, M.mskinS, M.mskinL), sh = colour(c.shirt, c.shirtD, c.shirtL), prop = { ...PEMUM_PROP }, li = mixc(c.shirtD, INK, 0.42), w = 1.17, V = { h0: prop.shoulder - 0.16, w: 26, skin: SK };
+  const M = PE.M, c = { shirt: M.linen, shirtD: M.linenD, shirtL: M.linenL, apron: mixc(M.linen, M.linenL, 0.45), apronD: M.linenD, red: M.red, redD: M.redD, redL: M.redL, redB: M.redB, shoe: M.boot, shoeD: M.bootD, lace: M.mhairS, ...(o.colours ?? {}) }, SK = skinOfP(M.mskin, M.mskinS, M.mskinL), sh = colour(c.shirt, c.shirtD, c.shirtL), prop = { ...PEMUM_PROP }, li = mixc(c.shirtD, INK, 0.42), w = 1.17, V = { h0: prop.shoulder - 0.22, w: 32, skin: SK };
   const roll = ({ k, P, dir }) => { const n = [Math.cos(dir), Math.sin(dir)], q = (v, d) => P(v, d), D = path([[...q(-1.0, -0.12), 1], q(-1.13, -0.03), q(-1.05, 0.055), q(0, 0.075), q(1.05, 0.055), q(1.13, -0.03), [...q(1.0, -0.12), 1]]); void n; return `<path d="${D}" fill="${c.shirtD}" stroke="${INK}" stroke-width="${f1(0.045 * k)}" stroke-linejoin="round"/>`; };
   return person({
     id: o.id ?? "mum", kind: "woman", prop, handLen: 0.56, headSize: 1, skin: SK, colours: c, hangOut: 0.26, neckR: 0.165, rings: ringsFor(prop, SHAPE.woman, { w, d: 1.14 }), waist: prop.hip + 0.42, skirtLen: 2.98,
@@ -30,7 +30,7 @@ export function makePeMum(o = {}) {
     skirt: { rings: skirtOf([[0, 0.46, 0.4], [0.1, 0.6, 0.53], [0.34, 0.75, 0.68], [0.68, 0.91, 0.83], [1, 1.04, 0.96]]), c: colour(c.red, c.redD, c.redL),
       marks: (q) => deepFolds(q, [[-172, 5, 0.03], [-142, 6, 0.02], [-112, 5, 0.04], [-82, 5, 0.03], [-60, 4, 0.12], [56, 4, 0.1], [80, 5, 0.03], [108, 6, 0.04], [140, 5, 0.02]], c.redD, c.redL) + shadeLow(q.Q, q.m, c.redD, 0.3) + band(q, q.Q, q.m * 0.8, q.m * 0.855, c.redB, { ink: false }) + band(q, q.Q, q.m * 0.885, q.m * 0.965, c.redB, { ink: false }) + hline(q.Q, q.m * 0.8, mixc(c.redB, INK, 0.5), q.w * 0.45) + hline(q.Q, q.m * 0.885, mixc(c.redB, INK, 0.5), q.w * 0.45) + rimBody(q, q.Q, q.m),
       over: (q) => { const e = (v) => 40 - 3 * v + 1.5 * Math.sin(v * 7), y1 = q.m * 0.76, d = q.Q.strip((v) => -e(v), (v) => e(v), 0, y1, 12); if (!d || q.Q.seen(0, q.m * 0.4) < -0.6) return ""; const li2 = mixc(c.apronD, INK, 0.3), id = PE.uid("ap"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="${f1(q.w * 1.7)}" stroke-linejoin="round"/><path d="${d}" fill="${c.apron}"/><g clip-path="url(#${id})"><path d="${q.Q.strip((v) => 22 + 4 * v, (v) => 26 + 12 * v, 0, y1, 8) || ""}${q.Q.strip((v) => -14 - 2 * v, (v) => -12 + 1 * v, q.m * 0.05, y1, 8) || ""}${q.Q.strip((v) => -33 - 2 * v, (v) => -30 + 1 * v, q.m * 0.03, y1, 8) || ""}${q.Q.strip((v) => 7, (v) => 8 + 4 * v, q.m * 0.12, y1, 8) || ""}" fill="${c.apronD}" opacity=".62"/>` + [-24, 3, 17].map((f, i) => vline(q.Q, (v) => f * (1 + 0.1 * v), 0, q.m * (0.24 + 0.1 * i), li2, q.w * 0.7, { a: 0, b: 0.9 })).join("") + `</g>`; } },
-    collar: (q) => ({ front: throat(q, V), open: true }),
+    collar: (q) => ({ front: throat(q, V) }),
     // her forearms are bare: the wide sleeves are rolled up over the elbow
     arm: { widths: [0.19, 0.166, 0.152, 0.112], cloth: () => ({ f: SK.f, d: SK.s, l: SK.l }), cuff: 0, inside: rimArm, foreInside: rimArm, over: { to: 1, widths: [0.235, 0.27, 0.262, 0.236], cloth: () => sh, cuff: 0.13, hem: roll, inside: (q) => { const A = onArm({ ...q, upper: true }), L = [[0.3, -0.5, 0.62, -0.2], [0.42, 0.55, 0.8, 0.3], [0.62, -0.05, 0.86, 0.02]].map(([a, v, b, u]) => [A(a, v), A(b, u)]); return L.map(([a, b]) => (a && b ? taperLine([a.p, [(a.p[0] + b.p[0]) / 2 + 0.02 * q.k, (a.p[1] + b.p[1]) / 2 + 0.015 * q.k], b.p], 0.018 * q.k, { a: 0.4, b: 0.9, col: li }) : "")).join("") + rimArm(q); } } },
     foot: { w: 0.15, h: 0.21, ankle: 0.115, shaft: 0.12, up: 0.3, sole: mixc(c.shoeD, INK, 0.5), col: () => ({ f: c.shoe, d: c.shoeD }) },
@@ -53,10 +53,10 @@ export function makePeDad(o = {}) {
     skirt: { rings: skirtOf([[0, 0.56, 0.44], [0.3, 0.6, 0.48], [0.7, 0.68, 0.56], [1, 0.74, 0.62]], 11), c: co, marks: (q) => shadeLow(q.Q, q.m, c.coatD, 0.34) + deepFolds(q, [[-150, 4, 0.1], [-112, 4, 0.2], [-62, 3, 0.2], [58, 3, 0.2], [110, 4, 0.18], [150, 4, 0.1]], c.coatD, c.coatL, 0.6) + vline(q.Q, 4, 0, q.m, INK, q.w * 0.8) + stitches(q.Q, q.m * 0.92, li, q) + rimBody(q, q.Q, q.m) },
     seamArt: (q, X) => shadeLow(X, X.n, c.coatD, 0.36) + vline(X, 4, 0, X.n, INK, q.w * 0.8),
     belt: { c: colour(c.belt, c.beltD), low: -0.1, high: 0.07, wide: 1.09, art: ({ S, k }) => { if (S.seen(-3, 0) < 0.2) return ""; const [x, y] = S.pt(-3, 0.0), T = (a, b, ...r) => [x + a * k, y + b * k - 0.02 * k, ...r], d = path([T(-0.09, -0.11), T(0.09, -0.115), T(0.1, 0.09), T(-0.095, 0.095)]), e = path([T(0.05, 0.02, 1), T(0.13, 0.2), T(0.12, 0.44, 1), T(0.23, 0.4, 1), T(0.22, 0.16), T(0.12, -0.02, 1)]); return `<path d="${e}" fill="${c.belt}" stroke="${INK}" stroke-width="${f1(0.024 * k)}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${INK}" stroke-width="${f1(0.066 * k)}"/><path d="${d}" fill="none" stroke="${PE.M.ironL}" stroke-width="${f1(0.032 * k)}"/>`; } },
-    collar: (q) => ({ front: cape(q, fur, { low: (a) => prop.shoulder - 0.02 - 0.36 * Math.max(0, 1 - a / 40) ** 1.4 - 0.06 * Math.max(0, (a - 120) / 60), out: 0.09, top: 0.2, gap: 7, bumps: 0.066, fur: true, sh: 0.05 }) + furMarks(q, prop, tufts) }),
+    collar: (q) => (o.hat === false ? shirtCollar(q, colour(M.linen, M.linenD), SK) : { front: cape(q, fur, { low: (a) => prop.shoulder - 0.02 - 0.36 * Math.max(0, 1 - a / 40) ** 1.4 - 0.06 * Math.max(0, (a - 120) / 60), out: 0.09, top: 0.2, gap: 7, bumps: 0.066, fur: true, sh: 0.05 }) + furMarks(q, prop, tufts) }),
     arm: { widths: [0.232, 0.228, 0.212, 0.222], cloth: () => co, cuff: 0, inside: (q) => inA(q) + rimArm(q) + cuff(q), foreInside: (q) => rimArm(q) + cuff({ ...q, fore: true }) },
-    leg: trousers(prop, { up: 0.4, w: 0.54, r: [0.32, 0.26, 0.23], hem: 0.86 }), legC: { f: c.trousers, d: c.trousersD },
-    foot: { w: 0.19, h: 0.28, ankle: 0.185, shaft: 0.215, up: 0.5, sole: mixc(c.bootD, INK, 0.5), col: () => ({ f: c.boot, d: c.bootD }), marks: ({ at, cam, k }) => [0.3, 0.55, 0.8].map((u) => taperLine([cam.px(at(u, -0.9)), cam.px(at(u - 0.05, 0)), cam.px(at(u, 0.9))].map((p) => p.slice(0, 2)), 0.02 * k, { a: 0.2, b: 0.2, col: mixc(c.bootD, INK, 0.4) })).join("") },
+    leg: trousers(prop, { up: 0.4, w: 0.54, r: [0.32, 0.26, 0.23], hem: 0.86 }), legC: { f: c.trousers, d: c.trousersD }, sock: true,
+    foot: { w: 0.19, h: 0.28, ankle: 0.185, shaft: 0.25, up: 0.62, sole: mixc(c.bootD, INK, 0.5), col: () => ({ f: c.boot, d: c.bootD }), marks: ({ at, cam, k }) => [0.3, 0.5, 0.93].map((u) => taperLine([cam.px(at(u, -0.9)), cam.px(at(u - 0.05, 0)), cam.px(at(u, 0.9))].map((p) => p.slice(0, 2)), 0.02 * k, { a: 0.2, b: 0.2, col: mixc(c.bootD, INK, 0.4) })).join("") },
     head: (st, a) => dadHead(headOpts(st, { ...a, owner: o.id ?? "dad", seed: 5 }, { hat: o.hat !== false })),
   });
 }
@@ -92,8 +92,8 @@ export function makePeBoy(o = {}) {
     skirt: { rings: skirtOf([[0, 0.41, 0.33], [0.5, 0.47, 0.39], [1, 0.55, 0.47]], 9), c: tu, marks: (q) => shadeLow(q.Q, q.m, c.tunicD, 0.34) + folds(q.Q, q.m, c.tunicD, [-150, 150, 70, -72, 30, -34], 0.55, 0.2) + band(q, q.Q, q.m * 0.82, q.m * 0.93, c.trim, { ink: false }) },
     seamArt: (q, X) => shadeLow(X, X.n, c.tunicD, 0.36),
     belt: { c: colour(M.belt, mixc(M.belt, INK, 0.45)), low: -0.045, high: 0.05, wide: 1.07 },
-    collar: (q) => ({ front: throat(q, V), open: true }),
-    arm: { widths: [0.17, 0.178, 0.168, 0.15], cloth: () => tu, cuff: 0.09, inside: (q) => rimArm(q) + sleevePatch(q, 0.96, c.trim), foreInside: rimArm },
+    collar: (q) => ({ front: throat(q, V) }),
+    arm: { widths: [0.17, 0.178, 0.168, 0.15], cloth: () => tu, cuff: 0.09, inside: (q) => rimArm(q) + (q.S === "L" ? sleevePatch(q, 0.96, c.trim) : ""), foreInside: rimArm },
     leg: trousers(prop, { up: 0.34, w: 0.4, d: 0.3, r: [0.215, 0.17, 0.15], hem: 0.8 }), legC: { f: c.trousers, d: c.trousersD },
     foot: { w: 0.13, h: 0.18, ankle: 0.125, shaft: 0.13, up: 0.5, col: () => ({ f: c.sock, d: c.sockD }), marks: sockMarks(c.sockD) },
     head: (st, a) => boyHead(headOpts(st, { ...a, owner: o.id ?? "boy", seed: 11 })),

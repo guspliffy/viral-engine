@@ -19,14 +19,14 @@
 //   takeBack    32           SCREAM  at [x, y] (the small fingers she opens), u 0..1 (opens them, one little pull after the other), hold [x, y] (her other hand on the handle above), take 0..1 (carries the broom away: at.take = [dx, dy] for the broom).    back, GIRL + BROOM, hands
 //   sweepDoor   33           DOOR_B  turn as twoHands, lift 0..1 (after the stop: twigs a hand up for the stroke), sway -1..1 (weight).     back, BROOM = TL.broom(at.broom, { t }), hands
 //   stand       -            SCREAM  stands free, hands before her apron.                                                                       back
-//   DAD
+//   DAD                      (behind the table: back ends at y = cut, default 880; hands and forearms end at y = edge, default 842, the table top's far edge: bowls stand ON it)
 //   liftHands   25b          BURY    pits [[x, y], [x, y]] (under the girl's arms, screen left, right), dy.                                        back (arms and hands), GIRL, front (the finger tips that come round in front)
 //   giveBundle  26           GIVE    brush 0..1 (one soft stroke over the bundle; run it three times), give 0 (still at him) .. 1 (in her arms).  at.bundle { end, tips } for TL.bundle.   back, GIRL, BUNDLE, hands
 //   tableSit    28           FULL    bowl { x, y, w }, spoon 0 (in the bowl) .. 1 (mouth) (left out = by itself).  at.bowl, at.spoon { grip, bowl, rot, l }.   back, TABLE, bowl, spoon, hands
 //   GRAMPS
 //   tableLaugh  28           FULL    laugh 0..1, bowl { x, y, w }: shoulders shake, one hand slaps the table (slap 0..1).                            back, TABLE, bowl, hands
 //   BOY
-//   reachTwig   28           FULL    twig [x, y] (tip of the black twig), u 0..1 the arm goes there, miss 0..1 (it is pulled away: the empty hand closes, he looks after it).   back, hands
+//   reachTwig   28           FULL    twig [x, y] (tip of the black twig), u 0..1 the arm goes there, miss 0..1 (it is pulled away: the empty hand closes, he looks after it).   BUNDLE, hands (all of him)
 //   clap        32           SCREAM  claps by itself; beat (claps a second, 3.1), jump 0..1.                                                       back
 //   danglingFeet 33          DOOR_B  two legs hang from the bench, brown wool; swing 0..2.                                                         back
 //   TOT
@@ -45,8 +45,8 @@ import { hand as handArt, arm as armArt, gripOf, taperLine, HANDS as SHAPE } fro
 import { standing } from "../base/stand.mjs";
 import { blinkAt } from "./pe-home-heads.mjs";
 import { logArm, logHand } from "../../limbs.mjs";
-import { add, sub, mul, dot, len, unit } from "../../kit/skeleton.mjs";
-import { path } from "../base/wardrobe.mjs";
+import { add, sub, mul, dot, len, unit, mv } from "../../kit/skeleton.mjs";
+import { path, mixc as mixW } from "../base/wardrobe.mjs";
 const { lerp, clamp, uid, mix: mixC } = PE, D = Math.PI / 180, sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); }, L2 = (a, b, u) => a.map((v, i) => lerp(v, b[i], u)), sdOf = (S) => (S === "L" ? 1 : -1), R1 = (v) => Math.round(v * 10) / 10;
 
 // a fist round a stick or a hem: the mitten of the base's fist, a short thumb across it (no curl), two soft lines = three lobes
@@ -59,8 +59,14 @@ const ids = (svg) => { const u = uid("p") + "_"; return svg.replace(/(id="|#)mb/
 // smaller picture: a shape that is written more than once is written once; the straight-sided cloth marks lose their tenths
 const thin = (P, e) => { if (P.length < 4) return P; const a = P[0], b = P[P.length - 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); let m = 0, j = 0; for (let i = 1; i < P.length - 1; i++) { const d = l < 1e-6 ? Math.hypot(P[i][0] - a[0], P[i][1] - a[1]) : Math.abs((P[i][0] - a[0]) * dy - (P[i][1] - a[1]) * dx) / l; if (d > m) { m = d; j = i; } } return m <= e ? [a, b] : [...thin(P.slice(0, j + 1), e).slice(0, -1), ...thin(P.slice(j), e)]; };
 const polyLine = (d, e) => d.replace(/M([^MZ]*)(Z?)/g, (m, q, z) => { const P = q.split("L").map((p) => p.trim().split(/[ ,]+/).map(Number)); if (P.some((p) => p.length !== 2 || p.some(Number.isNaN))) return m; let S = P; if (z && P.length > 6) { const h = P.length >> 1; S = [...thin(P.slice(0, h + 1), e).slice(0, -1), ...thin([...P.slice(h), P[0]], e).slice(0, -1)]; } else S = thin(P, e); let o = "", px, py; S.forEach(([x, y], i) => { x = Math.round(x * 2); y = Math.round(y * 2); o += i ? `${(x - px) / 2} ${(y - py) / 2} ` : `M${x / 2} ${y / 2}l`; px = x; py = y; }); return o.trim().replace(/ -/g, "-").replace(/(^|[ l-])0\./g, "$1.") + z; });
-function slim(out, e) {   // { back, front, hands }: the shared shapes are kept in back, which is always drawn
-  const K = Object.keys(out), n = new Map(); for (const q of K) { out[q] = out[q].replace(/ d="(M[^"a-zA-KN-Y]*)"/g, (m, d) => ` d="${polyLine(d, e)}"`); for (const m of out[q].matchAll(/<path d="([^"]{70,})"/g)) n.set(m[1], (n.get(m[1]) ?? 0) + 1); }
+// smoother and lighter: runs of short bows that hardly turn become one bow (error far under half a pixel)
+const bow = (d, k) => d.replace(/M(-?[\d.]+)[ ,]?(-?[\d.]+)c([^A-Zabd-z]*)(Z?)/g, (m, x, y, q, z) => {
+  const v = q.match(/-?(?:\d+\.?\d*|\.\d+)/g)?.map(Number); if (!v || v.length % 6 || v.length < 18) return m; const S = []; for (let i = 0; i < v.length; i += 6) S.push(v.slice(i, i + 6)); const T0 = (s) => { for (const [a, b] of [[s[0], s[1]], [s[2], s[3]], [s[4], s[5]]]) if (Math.hypot(a, b) > 0.15) return Math.atan2(b, a); return null; }, T1 = (s) => { for (const [a, b] of [[s[4] - s[2], s[5] - s[3]], [s[4] - s[0], s[5] - s[1]], [s[4], s[5]]]) if (Math.hypot(a, b) > 0.15) return Math.atan2(b, a); return null; }, turn = (a, b) => Math.abs(((b - a) / D + 900) % 360 - 180), flat = (s, a) => Math.hypot(s[4], s[5]) < 1.2 || turn(a, Math.atan2(s[5], s[4])) < 4, out = [];
+  for (let i = 0; i < S.length;) { let j = i + 1, ex = S[i][4], ey = S[i][5], a0 = T0(S[i]), a1 = T1(S[i]), sum = a0 == null || a1 == null ? 0 : turn(a0, a1); while (j < S.length) { const b0 = T0(S[j]), b1 = T1(S[j]), nx = ex + S[j][4], ny = ey + S[j][5]; if (a0 == null || b0 == null || a1 == null || b1 == null) break; const t = turn(a1, b0) + turn(b0, b1); if (!flat(S[j], b0) || !flat(S[i], a0) || sum + t > 14 || turn(a1, b0) > 6 || Math.hypot(nx, ny) > 0.4 * k) break; sum += t; ex = nx; ey = ny; a1 = b1; j++; }
+    if (j === i + 1) out.push(S[i]); else { const L = Math.hypot(ex, ey) / 3; out.push([Math.cos(a0) * L, Math.sin(a0) * L, ex - Math.cos(a1) * L, ey - Math.sin(a1) * L, ex, ey]); } i = j; }
+  if (out.length === S.length) return m; const n = (w) => { const r = Math.round(w * 10) / 10; return (Object.is(r, -0) ? "0" : String(r)).replace(/^(-?)0\./, "$1."); }; return `M${x} ${y}c${out.map((s) => s.map(n).join(" ")).join(" ").replace(/ -/g, "-")}${z}`; });
+function slim(out, e, k) {   // { back, front, hands }: the shared shapes are kept in back, which is always drawn
+  const K = Object.keys(out), n = new Map(); for (const q of K) { out[q] = out[q].replace(/ d="(M[^"]*c[^"]*)"/g, (m, d) => ` d="${bow(d, k)}"`).replace(/ d="(M[^"a-zA-KN-Y]*)"/g, (m, d) => ` d="${polyLine(d, e)}"`); for (const m of out[q].matchAll(/<path d="([^"]{70,})"/g)) n.set(m[1], (n.get(m[1]) ?? 0) + 1); }
   const id = uid("q"), name = new Map(); let i = 0, defs = ""; for (const [d, c] of n) if (c > 1) { name.set(d, `${id}_${i++}`); defs += `<path id="${name.get(d)}" d="${d}"/>`; }
   if (defs) for (const q of K) out[q] = (q === "back" ? `<defs>${defs}</defs>` : "") + out[q].replace(/<path d="([^"]{70,})"/g, (m, d) => (name.has(d) ? `<use href="#${name.get(d)}"` : m)); return out;
 }
@@ -89,6 +95,8 @@ function lay(who, st, view, b = {}) {
   F.scr = (sx) => { const J = F.J(); return (cam.px(J.shoulderL)[0] < cam.px(J.shoulderR)[0]) === (sx < 0) ? "L" : "R"; };   // which of their arms is the SCREEN left (-1) / right (1) one
   return F;
 }
+// which side of the hand the thumb is on (the rule of base/figure.mjs armArt)
+const sideOfHand = (q, S, cam, u) => { const h = q.hands[S] ?? {}, sd = sdOf(S), th = cam.dir(h.thumb ?? mv(solved(q).Ru, [-sd * 0.35, 0, 1])), v = th[0] * u[1] - th[1] * u[0]; return h.side ?? (Math.abs(v) > 0.06 ? Math.sign(v) : sd); };
 // the layers: any of "body", "head", "L", "R" in one picture, sorted by the base
 function paint(F, sets) {
   // an arm of a later layer is drawn whole with the body (under collar and plaits) and once more, from the elbow on, in its own layer over the thing: the same line on the same place, so no seam
@@ -100,11 +108,11 @@ function paint(F, sets) {
     let s = ids(scene([{ ...q, P: proxy, hide }], [], cam).svg); resetIds(); if (again) [G.__ARMLOG, G.__HANDLOG] = logs;
     if (!body && !head && !whole) { const J = solved(q).J, id = uid("f"), r = 0.3 * F.k, cap = (a, b, ra, rb) => { const an = Math.atan2(b[1] - a[1], b[0] - a[0]), A = (c, z, f) => Array.from({ length: 9 }, (_, i) => { const w = f + Math.PI * i / 8; return `${Math.round(c[0] + Math.cos(w) * z)} ${Math.round(c[1] + Math.sin(w) * z)}`; }); return "M" + [...A(b, rb, an - Math.PI / 2), ...A(a, ra, an + Math.PI / 2)].join("L") + "Z"; }; s = `<clipPath id="${id}">${set.map((S) => {
       const e = F.px(J["elbow" + S]), w = F.px(J["wrist" + S]), h = q.hands[S] ?? {}, t = F.px(add(J["wrist" + S], mul(h.aim ?? [0, -1, 0], P.handLen))), L = P.handLen * F.k, ink = 0.03 * F.k, fr = (P.arm.widths[2] + 0.012) * F.k + ink, an = Math.atan2(t[1] - w[1], t[0] - w[0]), T = ([x, y], g) => [w[0] + (Math.cos(an) * x - Math.sin(an) * y * g) * L, w[1] + (Math.sin(an) * x + Math.cos(an) * y * g) * L];
-      const A = SHAPE[h.pose ?? "relax"], Z = h.to ? SHAPE[h.to] : A, th = [A.t, Z.t].flatMap((c) => [1, -1].map((g) => cap(T(c[1], g), T(c[3], g), 0.14 * L + ink, 0.12 * L + ink))), mw = (c) => Math.max(...c.m.map((v) => Math.abs(v[1]))), ml = (c) => Math.max(...c.m.map((v) => v[0])), m = Math.max(mw(A), mw(Z)) * L + ink, l = Math.max(ml(A), ml(Z)); void t;
+      const A = SHAPE[h.pose ?? "relax"], Z = h.to ? SHAPE[h.to] : A, g0 = sideOfHand(q, S, cam, [Math.cos(an), Math.sin(an)]), th = [A.t, Z.t].map((c) => cap(T(c[1], g0), T(c[3], g0), 0.14 * L + ink, 0.12 * L + ink)), mw = (c) => Math.max(...c.m.map((v) => Math.abs(v[1]))), ml = (c) => Math.max(...c.m.map((v) => v[0])), m = Math.max(mw(A), mw(Z)) * L + ink, l = Math.max(ml(A), ml(Z)); void t;
       return [cap(L2(e, w, F.cuffOnly?.[S] ? clamp(1 - F.cuffOnly[S] / (Math.hypot(e[0] - w[0], e[1] - w[1]) || 1)) : 0.08), w, F.cuffOnly?.[S] ? fr * 0.9 : fr, fr), cap(T([0.12, 0], 1), T([Math.max(0.2, l - m / L + 0.06), 0], 1), m, m), ...th].map((d) => `<path d="${d}"/>`).join(""); }).join("")}</clipPath><g clip-path="url(#${id})">${s}</g>`; }
     out[name] = s;
   }
-  slim(out, clamp(0.003 * F.k, 0.45, 1.2)); if (!kept) draw(); const J = solved(q).J, px = (p) => cam.px(p).slice(0, 2), sl = px(J.shoulderL)[0] < px(J.shoulderR)[0] ? ["L", "R"] : ["R", "L"], hd = kept.at, grip = (S) => px(q.hands[S]?.target ?? J["wrist" + S]), tip = (S) => px(add(J["wrist" + S], mul(q.hands[S]?.aim ?? [0, -1, 0], P.handLen)));
+  slim(out, clamp(0.003 * F.k, 0.45, 1.2), F.k); if (!kept) draw(); const J = solved(q).J, px = (p) => cam.px(p).slice(0, 2), sl = px(J.shoulderL)[0] < px(J.shoulderR)[0] ? ["L", "R"] : ["R", "L"], hd = kept.at, grip = (S) => px(q.hands[S]?.target ?? J["wrist" + S]), tip = (S) => px(add(J["wrist" + S], mul(q.hands[S]?.aim ?? [0, -1, 0], P.handLen)));
   const at = { ...hd, handL: grip(sl[0]), handR: grip(sl[1]), tipL: tip(sl[0]), tipR: tip(sl[1]), shL: px(J.shoulderL)[0] < px(J.shoulderR)[0] ? px(J.shoulderL) : px(J.shoulderR), shR: px(J.shoulderL)[0] < px(J.shoulderR)[0] ? px(J.shoulderR) : px(J.shoulderL), elL: px(J["elbow" + sl[0]]), elR: px(J["elbow" + sl[1]]), hip: px(J.pelvis), chest: px(J.chest), k: F.k };
   return { out, at };
 }
@@ -130,6 +138,7 @@ const spoonOf = (F, S, b, mouth, sp, z = 0.75) => {   // a spoon from the bowl t
   const k = F.k, l = 0.66 * k, s = S === F.scr(-1) ? -1 : 1, in0 = [b.x + s * 0.06 * k, b.y + 0.0 * k], tip = L2(in0, mouth, sp), rot = lerp(52, 12, sp), dir = [s * Math.cos(rot * D), Math.sin(rot * D) * (sp > 0.5 ? lerp(-1, 1, sm(0.5, 0.8, sp)) : -1)], g = [tip[0] + dir[0] * l * 0.8, tip[1] + dir[1] * l * 0.8];
   F.to(S, g, { z, aim: [-s * 0.86, -0.42, 0.25], pose: "button", swing: lerp(30, 52, sp) }); return (at) => { const a = s < 0 ? at.handL : at.handR; return { bowl: b, spoon: { grip: a, bowl: tip.map(R1), rot: R1(Math.atan2(a[1] - tip[1], a[0] - tip[0]) / D), l: R1(Math.hypot(a[0] - tip[0], a[1] - tip[1]) * 1.18), u: sp } }; };
 };
+const atTable = (r, st) => { const id = PE.uid("tc"), c = (s) => `<clipPath id="${id}"><path d="M-400 -400H1480V${st.cut ?? 880}H-400Z"/></clipPath><g clip-path="url(#${id})">${s}</g>`; r.back = c(r.back); const i2 = PE.uid("tc"); r.hands = `<clipPath id="${i2}"><path d="M-400 -400H1480V${st.edge ?? 842}H-400Z"/></clipPath><g clip-path="url(#${i2})">${r.hands}</g>`; r.all = r.back + r.front + r.hands; return r; };   // what sits behind the table ends under its top
 const eatClock = (t, T, ph = 0) => { const v = (((t + ph) % T) + T) % T / T; return sm(0.1, 0.32, v) * (1 - sm(0.46, 0.72, v)); };
 const seated = (hip) => ({ pose: { root: [0, hip, 0] } });
 
@@ -147,7 +156,7 @@ const MUM = {
   untie(st) {
     const t = st.t ?? 0, V = PL.VIEWS.KNOT, u = st.u ?? 1, s = st.stroke ?? 0.5 - 0.5 * Math.cos(t * 1.7), H = headOf("mum", st, "KNOT"), k = H.k, kn = st.knot ?? [V.knot.x, V.knot.y], h = st.hair ?? [V.heads.girl.x + 40, V.heads.girl.y - 150], on = sm(0, 0.35, u), pull = sm(0.55, 1, u);
     const F = lay("mum", st, "KNOT", { yaw: -14, expr: { from: "tender", to: "curious", u: sm(0.1, 0.5, u) }, look: [lerp(-0.85, 0.1, sm(0, 0.28, u)), 0.85], pose: { bend: 17, side: -4, twist: -4 } }), S = F.scr(-1), O = F.scr(1);
-    F.to(S, [h[0] + 70 * s, h[1] + 62 * s], { z: 0.8, aim: [-0.8, 0.45 + 0.2 * s, 0.25], palm: [0, 0.8, -0.6], pose: "cover", swing: 40, elbow: [H.x - 1.0 * k, H.y + 1.55 * k, 0.35] });
+    F.to(S, [h[0] + 58 * s, h[1] + 46 * s], { z: 0.72, aim: [0.72, 0.42 + 0.3 * s, 0.1], palm: [0, 0.5, -1], pose: "cover", swing: 60, elbow: [H.x - (1.3 - 0.08 * s) * k, H.y + (0.72 + 0.05 * s) * k, 0.2] });
     const p = L2([kn[0] + 0.42 * k, kn[1] + 0.34 * k], [kn[0] + 10, kn[1] + 4], on); p[0] += 0.2 * k * pull; p[1] += 0.12 * k * pull; F.to(O, p, { z: 0.8, aim: [-0.94, lerp(-0.1, -0.22, on), 0.2], palm: [0, 0.3, -1], pose: "relax", to: "button", u: on, swing: 42, elbow: [H.x + 0.95 * k, H.y + 1.95 * k, 0.3] });
     return done(F, HANDS, () => ({ open: sm(0.5, 1, u) })); },
   twoHands(st) {
@@ -158,11 +167,11 @@ const MUM = {
   takeBack(st) {
     const t = st.t ?? 0, u = st.u ?? 0, tk = st.take ?? 0, H = headOf("mum", st, "SCREAM"), k = H.k, f = st.at ?? [548, 1330], h = st.hold ?? [532, 1010], d = [0.62 * k * tk, -0.2 * k * tk], n = u * 3, fr = n - Math.floor(n), tug = Math.sin(Math.PI * fr) * (u > 0 && u < 1 ? 1 : 0);
     const F = lay("mum", { ...st, dy: (st.dy ?? 0) - 24 * tk + Math.sin(t * 19) * 2.5 }, "SCREAM", { yaw: -20, expr: "loveLaugh", look: [-0.7, 0.75], pose: { bend: 16 - 8 * tk, side: -3, twist: -4 + 7 * tk } }), S = F.scr(-1), O = F.scr(1);
-    F.to(S, [f[0] + (10 + 26 * tug) + d[0] * 0.8, f[1] - 16 * tug + d[1] * 0.7], { z: 0.84, aim: [-0.75, 0.62, 0.2], palm: [0, 0.2, -1], pose: "button", to: "peHold", u: sm(0.05, 0.5, tk), swing: 34, elbow: [H.x - 0.72 * k, H.y + 2.05 * k, 0.4] });
+    F.to(S, [f[0] + (10 + 26 * tug) + d[0] * 0.8, f[1] - 16 * tug + d[1] * 0.7], { z: 0.84, aim: [-0.95, -0.12, 0.2], palm: [0, 0.2, -1], pose: "button", to: "peHold", u: sm(0.05, 0.5, tk), swing: 34, elbow: [H.x - 0.12 * k, H.y + 2.75 * k, 0.45] });
     F.to(O, [h[0] + d[0], h[1] + d[1]], { z: 0.8, aim: [-1, 0.12, 0.2], palm: [0, 0, -1], pose: "peHold", swing: 40, elbow: [H.x + 0.8 * k, H.y + 1.98 * k, 0.3] });
     return headTop(F, { back: ["body", "head"], front: [S], hands: [O] }, () => ({ take: d })); },
   sweepDoor(st) {
-    const t = st.t ?? 0, V = PL.VIEWS.DOOR_B, f = st.turn ?? -0.2, G = TL.turnBroom(f, { ...V.broom, hold: st.hold ?? [0.44, 0.64] }), li = 40 * (st.lift ?? 0), sw = st.sway ?? 0.5 * Math.sin(t * 0.9), dn = sm(0.1, 0.9, f), H = headOf("mum", st, "DOOR_B"), P = personOf("mum").prop, k = H.k; G.grips = G.grips.map((g) => ({ ...g, y: g.y - li }));
+    const t = st.t ?? 0, V = PL.VIEWS.DOOR_B, f = st.turn ?? -0.2, G = TL.turnBroom(f, { ...V.broom, hold: st.hold ?? [0.4, 0.58] }), li = 40 * (st.lift ?? 0), sw = st.sway ?? 0.5 * Math.sin(t * 0.9), dn = sm(0.1, 0.9, f), H = headOf("mum", st, "DOOR_B"), P = personOf("mum").prop, k = H.k; G.grips = G.grips.map((g) => ({ ...g, y: g.y - li }));
     const hy = (V.mumFeet - H.y) / k, root = clamp(P.hip - 0.16, 0, 9), F = lay("mum", { ...st, dx: (st.dx ?? 0) + 8 * sw, head: { ...(st.head ?? {}), roll: (st.head?.roll ?? H.roll) + 3 * sw - 3 * dn, pitch: (st.head?.pitch ?? H.pitch) + 5 * dn } }, "DOOR_B", { yaw: 6, expr: "sweepHappy", look: [0.35, 0.9], stance: 0.3, tilt: 0.1, pose: { root: [0, root, 0], pitch: 20 + 3 * dn, bend: 22 + 4 * dn, side: -2.5 * sw, twist: 5 * dn } }); void hy;
     onBroom(F, G, { z: 0.62, swing: 44 }); return done(F, HANDS, () => ({ broom: { ...G.pose, end: [G.pose.end[0], G.pose.end[1] - li], tips: [G.pose.tips[0], G.pose.tips[1] - li] } })); },
   stand(st) { const F = lay("mum", st, "SCREAM", { yaw: -16, expr: "calm", stance: 0.24, pose: { bend: 4 } }), k = F.k, h = F.px(F.J().pelvis); for (const s of [-1, 1]) F.to(F.scr(s), [h[0] + s * 0.12 * k, h[1] - 0.34 * k], { z: 0.62, aim: [-s, 0.25, 0.15], palm: [0, 0, -1], pose: "relax", swing: 34 }); return done(F, ALL); },
@@ -187,21 +196,22 @@ function clothWall(t, k, st) {
 // ============================== THE FATHER ==============================
 const DAD = {
   liftHands(st) {
-    const V = PL.VIEWS.BURY.lift.girl, k = V.k * PL.SIZE.dad / PL.SIZE.girl, p = st.pits ?? [[V.x - 118, V.y + 372], [V.x + 118, V.y + 372]], dy = st.dy ?? 0; let back = "", front = ""; const at = { k };
-    [0, 1].forEach((i) => { const s = i ? -1 : 1, H = bigHand("dad", { t: st.t, light: st.light, rim: st.rim, S: i ? "L" : "R" }, { x: p[i][0], y: p[i][1] + dy, k, ang: i ? 180 + 14 : -14, side: s, hand: "relax", from: [p[i][0] - s * 1.55 * k, p[i][1] + dy - 0.55 * k], size: 1.08 }); back += H.svg; const id = PE.uid("lf"), x = p[i][0] - s * 0.02 * k, X = x + s * 0.9 * k; front += `<clipPath id="${id}"><path d="M${R1(x)} ${R1(p[i][1] + dy - 0.5 * k)}L${R1(X)} ${R1(p[i][1] + dy - 0.5 * k)}V${R1(p[i][1] + dy + 0.6 * k)}H${R1(x)}Z"/></clipPath><g clip-path="url(#${id})">${H.svg.replace(/(id="|#)(pe\w+)/g, "$1$2f")}</g>`; at[i ? "handR" : "handL"] = H.at.grip; });
+    const V = PL.VIEWS.BURY.lift.girl, k = V.k * PL.SIZE.dad / PL.SIZE.girl, p = st.pits ?? [[V.x - 172, V.y + 392], [V.x + 172, V.y + 392]], dy = st.dy ?? 0; let back = "", front = ""; const at = { k };
+    [0, 1].forEach((i) => { const s = i ? -1 : 1, H = bigHand("dad", { t: st.t, light: st.light, rim: st.rim, S: i ? "L" : "R" }, { x: p[i][0], y: p[i][1] + dy, k, ang: i ? 180 + 22 : -22, side: s, hand: "relax", from: [p[i][0] - s * 1.35 * k, p[i][1] + dy + 0.95 * k], size: 1.04 }); back += H.svg; const id = PE.uid("lf"), x = p[i][0] - s * 0.02 * k, X = x + s * 0.9 * k; front += `<clipPath id="${id}"><path d="M${R1(x)} ${R1(p[i][1] + dy - 0.5 * k)}L${R1(X)} ${R1(p[i][1] + dy - 0.5 * k)}V${R1(p[i][1] + dy + 0.6 * k)}H${R1(x)}Z"/></clipPath><g clip-path="url(#${id})">${H.svg.replace(/(id="|#)(pe\w+)/g, "$1$2f")}</g>`; at[i ? "handR" : "handL"] = H.at.grip; });
     return { back, front, hands: "", all: back + front, at }; },
   giveBundle(st) {
     const t = st.t ?? 0, V = PL.VIEWS.GIVE, g = st.give ?? 1, br = st.brush ?? 0, H = headOf("dad", st, "GIVE"), k = H.k, off = [lerp(0.34, 0, g) * k, lerp(-0.12, 0, g) * k], e = [V.bundle.end[0] + off[0], V.bundle.end[1] + off[1]], tp = [V.bundle.tips[0] + off[0], V.bundle.tips[1] + off[1]], on = (v) => L2(e, tp, v), way = sm(0, 0.12, br) * (1 - sm(0.88, 1, br));
-    const F = lay("dad", { ...st, dx: (st.dx ?? 0) - 26 * g }, "GIVE", { yaw: -24, expr: "kind", look: [-0.75, 0.6], pose: { bend: 13 + 5 * g, side: -3, twist: 4 * way } }), S = F.scr(-1), O = F.scr(1), b0 = on(0.42), b1 = on(lerp(0.88, 0.5, sm(0.1, 0.9, br))), rest = on(0.66);
-    F.to(S, [b0[0] + 0.02 * k, b0[1] + 0.12 * k], { z: 0.9, aim: [-0.75, 0.5, 0.35], palm: [0, -1, 0], pose: "relax", to: "peHold", u: 0.5, swing: 30, elbow: [H.x - 0.72 * k, H.y + 2.35 * k, 0.35] });
+    const F = lay("dad", { ...st, dx: (st.dx ?? 0) - 26 * g }, "GIVE", { yaw: -24, expr: "kind", look: [-0.75, 0.6], pose: { bend: 13 + 5 * g, side: -3, twist: 4 * way } }), S = F.scr(-1), O = F.scr(1), b0 = on(0.27), b1 = on(lerp(0.88, 0.5, sm(0.1, 0.9, br))), rest = on(0.66);
+    F.to(S, [b0[0] + 0.02 * k, b0[1] + 0.12 * k], { z: 0.9, aim: [-0.75, 0.5, 0.35], palm: [0, -1, 0], pose: "relax", to: "peHold", u: 0.5, swing: 30, elbow: [H.x + 0.1 * k, H.y + 2.2 * k, 0.3] });
     const q = L2([rest[0] + 0.1 * k, rest[1]], [b1[0] + 0.05 * k, b1[1] - 0.05 * k - 0.05 * k * Math.sin(Math.PI * br)], way); F.to(O, q, { z: 0.98, aim: [-0.88, lerp(0.25, 0.5, way), 0.2], palm: [0, 0.5, -1], pose: "cover", swing: 38, elbow: [H.x + 0.9 * k, H.y + 2.2 * k, 0.35] });
-    return headTop(F, { back: ["body", "head"], front: [S], hands: [O] }, () => ({ bundle: { end: e.map(R1), tips: tp.map(R1) }, brushAt: q.map(R1), t })); },
-  tableSit(st) { const t = st.t ?? 0, H = headOf("dad", st, "FULL"), k = H.k, b = { x: H.x - 0.42 * k, y: 818, w: 0.62 * k, ...(st.bowl ?? {}) }, sp = st.spoon ?? eatClock(t, 2.6), F = lay("dad", { ...st, dy: (st.dy ?? 0) + 6 * sp }, "FULL", { yaw: -12, hat: false, expr: { from: "kind", to: "eat", u: sm(0.7, 1, sp) }, look: [-0.7, 0.4], pose: { bend: 10 + 3 * sp } }), S = F.scr(-1), O = F.scr(1); F.to(S, [b.x - b.w * 0.5, b.y - 0.01 * k], { z: 0.8, aim: [0.5, -0.3, 0.7], palm: [1, 0, 0], pose: "hold", swing: 30 }); const m = spoonOf(F, O, b, [H.x + 0.02 * k, H.y + 0.34 * k], sp); return done(F, HANDS, m); },
+    const M = PE.M, dk = mixW(M.coatD, "#1a1226", 0.45), fu = mixW(M.hatL, "#f0dcc0", 0.35), fur = (r) => { for (const q of ["back", "hands", "all"]) r[q] = r[q].replaceAll(dk, fu); return r; };   // the mouth of his sleeve is fur
+    return fur(headTop(F, { back: ["body", "head"], front: [S], hands: [O] }, () => ({ bundle: { end: e.map(R1), tips: tp.map(R1) }, brushAt: q.map(R1), t }))); },
+  tableSit(st) { const t = st.t ?? 0, H = headOf("dad", st, "FULL"), k = H.k, b = { x: H.x - 0.42 * k, y: 794, w: 0.62 * k, ...(st.bowl ?? {}) }, sp = st.spoon ?? eatClock(t, 2.6), F = lay("dad", { ...st, dy: (st.dy ?? 0) + 6 * sp }, "FULL", { yaw: -12, hat: false, expr: { from: "kind", to: "eat", u: sm(0.7, 1, sp) }, look: [-0.7, 0.4], pose: { bend: 10 + 3 * sp } }), S = F.scr(-1), O = F.scr(1); F.to(S, [b.x - b.w * 0.5, b.y - 0.01 * k], { z: 0.8, aim: [0.5, -0.3, 0.7], palm: [1, 0, 0], pose: "hold", swing: 30 }); const m = spoonOf(F, O, b, [H.x + 0.02 * k, H.y + 0.34 * k], sp); return atTable(done(F, HANDS, m), st); },
 };
 // ============================== THE GRANDFATHER ==============================
 const GRAMPS = {
-  tableLaugh(st) { const t = st.t ?? 0, la = st.laugh ?? 1, H = headOf("gramps", st, "FULL"), k = H.k, sl = st.slap ?? (0.5 - 0.5 * Math.cos(t * 6.4)) * la, b = { x: H.x + 0.75 * k, y: 818, w: 0.6 * k, ...(st.bowl ?? {}) }, F = lay("gramps", { ...st, dy: (st.dy ?? 0) + Math.sin(t * 17) * 2.6 * la, head: { ...(st.head ?? {}), pitch: (st.head?.pitch ?? H.pitch) - 9 * la, roll: (st.head?.roll ?? H.roll) - 5 * la } }, "FULL", { yaw: 14, expr: { from: "kind", to: "laugh", u: la }, look: [0.7, 0.3], pose: { bend: 8 - 6 * la, side: -2 * la } }), S = F.scr(-1), O = F.scr(1);
-    F.to(O, [b.x - 0.06 * k - 0.24 * k, b.y - (0.06 + 0.3 * sl) * k], { z: 0.75, aim: [0.75, 0.15 - 0.5 * sl, 0.5], palm: [0, 1, 0], pose: "cover", swing: 32 }).to(S, [H.x - 0.2 * k, b.y - 0.05 * k], { z: 0.7, aim: [0.75, 0.1, 0.4], palm: [0, 1, 0], pose: "cover", swing: 30 }); return done(F, HANDS, () => ({ bowl: b })); },
+  tableLaugh(st) { const t = st.t ?? 0, la = st.laugh ?? 1, H = headOf("gramps", st, "FULL"), k = H.k, sl = st.slap ?? (0.5 - 0.5 * Math.cos(t * 6.4)) * la, b = { x: H.x + 0.75 * k, y: 796, w: 0.6 * k, ...(st.bowl ?? {}) }, F = lay("gramps", { ...st, dy: (st.dy ?? 0) + Math.sin(t * 17) * 2.6 * la, head: { ...(st.head ?? {}), pitch: (st.head?.pitch ?? H.pitch) - 9 * la, roll: (st.head?.roll ?? H.roll) - 5 * la } }, "FULL", { yaw: 14, expr: { from: "kind", to: "laugh", u: la }, look: [0.7, 0.3], pose: { bend: 8 - 6 * la, side: -2 * la } }), S = F.scr(-1), O = F.scr(1);
+    F.to(O, [b.x - 0.06 * k - 0.24 * k, b.y - (0.06 + 0.3 * sl) * k], { z: 0.75, aim: [0.75, 0.15 - 0.5 * sl, 0.5], palm: [0, 1, 0], pose: "cover", swing: 32 }).to(S, [H.x - 0.2 * k, b.y - 0.05 * k], { z: 0.7, aim: [0.75, 0.1, 0.4], palm: [0, 1, 0], pose: "cover", swing: 30 }); return atTable(done(F, HANDS, () => ({ bowl: b })), st); },
 };
 // ============================== THE CHILDREN ==============================
 // two small hands that meet before the chest, a little up and away again; the whole child bounces
@@ -222,15 +232,15 @@ function dangling(who, st) {
   void P; return { back: s + top, front: "", hands: "", all: s + top, at };
 }
 const BOY = {
-  reachTwig(st) { const t = st.t ?? 0, u = st.u ?? 1, mi = st.miss ?? 0, V = PL.VIEWS.FULL, H = headOf("boy", st, "FULL"), k = H.k, tw = st.twig ?? [V.bundle.tips[0] + 20, V.bundle.tips[1] + 6], F = lay("boy", { ...st, dx: (st.dx ?? 0) - 40 * u + 16 * mi, head: { ...(st.head ?? {}), pitch: (st.head?.pitch ?? H.pitch) - 4 * u + 8 * mi } }, "FULL", { yaw: -34, expr: { from: { from: "calm", to: "reach", u }, to: "puzzled", u: mi }, look: [-0.85, lerp(-0.4, 0.1, mi)], pose: { bend: 4 + 7 * u - 4 * mi, side: 3 * u, root: [0, personOf("boy").prop.hip + 0.03 * u, 0] } }), S = F.scr(-1), O = F.scr(1), h = F.px(F.J().pelvis);
-    F.to(O, [h[0] + 0.24 * k, h[1] - 0.1 * k], { z: 0.3, aim: [-0.5, 0.75, 0.2], pose: "relax", swing: 24 }); const p = L2([H.x - 0.34 * k, H.y + 1.5 * k], [tw[0] + 0.03 * k, tw[1] + 0.02 * k], u); p[0] += 0.12 * k * mi; p[1] += 0.14 * k * mi + Math.sin(t * 7) * 0.008 * k * u; F.to(S, p, { z: lerp(0.4, 0.5, u), aim: [lerp(-0.4, -0.72, u), lerp(-0.4, -0.66, u), 0.15], palm: [-0.3, -0.3, -1], pose: "palm", to: "peHold", u: mi, swing: 26 }); return headTop(F, { back: ["body", "head", O], hands: [S + "*"] }, (at) => ({ hand: at.handL })); },
+  reachTwig(st) { const t = st.t ?? 0, u = st.u ?? 1, mi = st.miss ?? 0, V = PL.VIEWS.FULL, H = headOf("boy", st, "FULL"), k = H.k, tw = st.twig ?? [V.bundle.tips[0] + 20, V.bundle.tips[1] + 6], F = lay("boy", { ...st, dx: (st.dx ?? 0) + (64 - 10 * mi) * u, dy: (st.dy ?? 0) - (84 - 40 * mi) * u, head: { ...(st.head ?? {}), pitch: (st.head?.pitch ?? H.pitch) - 8 * u + 8 * mi, roll: -7 * u } }, "FULL", { yaw: -34, expr: { from: { from: "calm", to: "reach", u }, to: "puzzled", u: mi }, look: [-0.85, lerp(-0.4, 0.1, mi)], pose: { bend: 4 + 7 * u - 4 * mi, side: 3 * u, root: [0, personOf("boy").prop.hip + 0.03 * u, 0] } }), S = F.scr(-1), O = F.scr(1), h = F.px(F.J().pelvis);
+    F.to(O, [h[0] + 0.24 * k, h[1] - 0.1 * k], { z: 0.3, aim: [-0.5, 0.75, 0.2], pose: "relax", swing: 24 }); const p = L2([H.x - 0.34 * k, H.y + 1.5 * k], [tw[0] + 0.03 * k, tw[1] + 0.02 * k], u); p[0] -= 0.02 * k * mi; p[1] += 0.5 * k * mi + Math.sin(t * 7) * 0.008 * k * u; F.to(S, p, { z: lerp(0.35, -0.12, sm(0, 0.5, u)), aim: [lerp(-0.4, -0.62, u), lerp(-0.4, -0.76, u), 0.1], palm: [-0.3, -0.3, -1], pose: "palm", to: "peHold", u: mi, swing: 26 }); return done(F, FAR, (at) => ({ hand: at.handL })); },
   clap: (st) => clapping("boy", st, 3.1), danglingFeet: (st) => dangling("boy", st),
 };
 const TOT = {
-  tableEat(st) { const t = st.t ?? 0, H = headOf("tot", st, "FULL"), k = H.k, b = { x: H.x + 0.04 * k, y: 822, w: 0.62 * k, ...(st.bowl ?? {}) }, sp = st.spoon ?? eatClock(t, 2.1, 0.5), F = lay("tot", { ...st, dy: (st.dy ?? 0) + 5 * sp }, "FULL", { yaw: 6, expr: { from: "calm", to: "eat", u: sm(0.6, 0.95, sp) }, look: [0.5, lerp(0.1, 0.4, sp)], pose: { bend: 8 + 4 * sp } }), S = F.scr(-1), O = F.scr(1); F.to(O, [b.x + b.w * 0.5, b.y - 0.02 * k], { z: 0.6, aim: [-0.5, -0.3, 0.7], palm: [-1, 0, 0], pose: "hold", swing: 32 }); const m = spoonOf(F, S, b, [H.x - 0.02 * k, H.y + 0.38 * k], sp, 0.66); return done(F, HANDS, m); },
+  tableEat(st) { const t = st.t ?? 0, H = headOf("tot", st, "FULL"), k = H.k, b = { x: H.x + 0.04 * k, y: 800, w: 0.62 * k, ...(st.bowl ?? {}) }, sp = st.spoon ?? eatClock(t, 2.1, 0.5), F = lay("tot", { ...st, dy: (st.dy ?? 0) + 5 * sp }, "FULL", { yaw: 6, expr: { from: "calm", to: "eat", u: sm(0.6, 0.95, sp) }, look: [0.5, lerp(0.1, 0.4, sp)], pose: { bend: 8 + 4 * sp } }), S = F.scr(-1), O = F.scr(1); F.to(O, [b.x + b.w * 0.5, b.y - 0.02 * k], { z: 0.6, aim: [-0.5, -0.3, 0.7], palm: [-1, 0, 0], pose: "hold", swing: 32 }); const m = spoonOf(F, S, b, [H.x - 0.02 * k, H.y + 0.38 * k], sp, 0.66); return atTable(done(F, HANDS, m), st); },
   clap: (st) => clapping("tot", st, 3.6), danglingFeet: (st) => dangling("tot", st),
 };
 const call = (who, T) => (pose, st = {}) => { if (!T[pose]) throw new Error(`pe-home: ${who} has no pose "${pose}" (have ${Object.keys(T).join(", ")})`); return T[pose](st); };
 export const mum = call("mum", MUM), dad = call("dad", DAD), gramps = call("gramps", GRAMPS), boy = call("boy", BOY), tot = call("tot", TOT);
 export const POSES = { mum: Object.keys(MUM), dad: Object.keys(DAD), gramps: Object.keys(GRAMPS), boy: Object.keys(BOY), tot: Object.keys(TOT) };
-void seated; void alone; void FAR; void add;
+void seated; void alone; 
