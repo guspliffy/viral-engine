@@ -40,8 +40,14 @@ export const PIC = {
 };
 const cell = (x, y, w, inner, name, vb = [0, 240, 1080, 1680]) => `<svg x="${x}" y="${y}" width="${w - 6}" height="${(w - 6) * vb[3] / vb[2]}" viewBox="${vb.join(" ")}"><rect x="-999" y="-999" width="4000" height="4000" fill="#6a5a6c"/>${inner}</svg>` + lab(`${name} ${kb(inner)}`, x + 8, y + 24, 18);
 const zoom = async (name, L, w = 640, n = 3) => { let s = "", y = 0, h = 0; L.forEach(([p, mood, t, u, vb, a], i) => { if (i % n === 0) { y += h; } LB.mood(mood); h = (w - 6) * vb[3] / vb[2] + 6; s += cell((i % n) * w, y, w, PIC[p](t, u, a), `${p} ${u}`, vb); }); await sheet(name, n * w, Math.round(y + h), s); };
+// ---------- the gate board: every move over its whole range, 2 s each
+const LIST = [...Object.keys(PIC).filter((p) => !["sleep", "standMama", "standMateo"].includes(p)).map((p) => [p, p, 0]), ["standMama", "standMama", 0], ["standMateo", "standMateo", 0], ...[1, 2, 3, 4, 5, 6].map((n) => ["sleep" + n, "sleep", n])];
+export const TIMELINE = LIST.map(([id], i) => ({ id, at: i * 2, end: i * 2 + 2 })), DUR = LIST.length * 2;
+export function draw(t) { const i = Math.min(LIST.length - 1, Math.max(0, Math.floor(t / 2))), [, p, a] = LIST[i], u = Math.min(1, (t - i * 2) / 1.9); LB.resetIds(); LB.mood(["looks", "bars", "hold"].includes(p) ? "room" : p === "sleep" ? "moon" : ["run", "over", "bolt"].includes(p) ? "night" : "day"); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">${PIC[p](t, u, a)}</svg>`; }
 const SH = {
   async z1() { LB.resetIds(); await zoom("z1", [["fore", "day", 1, 0.6, [0, 560, 1080, 1000]], ["tie", "day", 1, 0.6, [0, 560, 1080, 1000]], ["over", "night", 1, 1, [0, 720, 1080, 1000]], ["looks", "room", 1, 0.2, [0, 640, 1080, 1000]], ["bars", "room", 1, 1, [150, 700, 756, 700]], ["hold", "room", 1, 0, [0, 520, 1080, 1000]]]); },
+  async z3() { LB.resetIds(); await zoom("z3", [1, 2, 3, 4, 5, 6].map((n) => ["sleep", "moon", 1, 0, [200, 640, 760, 520], n]).concat([["foot", "day", 1, 1, [200, 800, 760, 520]], ["sleep", "moon", 1, 1, [200, 640, 760, 520], 6], ["looks", "room", 1, 0.99, [140, 640, 760, 520]]])); },
+  async z4() { LB.resetIds(); await zoom("z4", [0.02, 0.3, 0.45, 0.6, 0.75, 0.95].map((u) => ["tie", "day", 1, u, [0, 560, 1080, 1000]])); },
   async z2() { LB.resetIds(); await zoom("z2", [["standMama", "day", 1, 1, [150, 350, 780, 1330], 0], ["standMama", "day", 1, 1, [150, 350, 780, 1330], 180], ["standMateo", "day", 1, 1, [150, 350, 780, 1330], 0], ["cross", "day", 1, 1, [380, 820, 700, 1194], 0]], 480, 4); },
   async "mama-poses"() { LB.resetIds(); LB.mood("day"); let s = "", w = 330, h = 516; [["fore", 1, 0.6], ["tie", 1, 0.02], ["tie", 1, 0.45], ["tie", 1, 0.6], ["tie", 1, 0.9], ["cross", 1, 1], ["bars", 1, 0.2], ["bars", 1, 1], ["run", 1, 1], ["over", 1, 0.2], ["over", 1, 1], ["looks", 1, 0.2]].forEach(([p, t, u], i) => { LB.mood(p === "bars" || p === "looks" ? "room" : p === "run" || p === "over" ? "night" : "day"); s += cell((i % 6) * w, Math.floor(i / 6) * h, w, PIC[p](t, u), `${p} ${u}`); });
     LB.mood("day"); [0, 40, 90, 180, -40].forEach((y, i) => { s += cell(i * 198, 2 * h, 198, PIC.standMama(1, 0, y), "yaw " + y) + cell((i + 5) * 198, 2 * h, 198, PIC.standMateo(1, 0, y), "yaw " + y); }); await sheet("mama-poses", 6 * w, 2 * h + 312, s); },
@@ -55,7 +61,7 @@ const SH = {
     s += all(H.mamaHead({ x: 310, y: 760, k: 520, yaw: -6, pitch: 8, expr: "smile" })); [1, 3, 5, 6.7].forEach((n, i) => { const [x, y] = c(i, 1040); s += all(H.mamaHead({ x, y, k: 230, yaw: 30, count: n })) + lab("count " + n, x - 40, y + 145, 16); });
     s += all(H.mamaHead({ x: 1810, y: 1040, k: 105, yaw: 0, expr: "calmTears" })) + all(H.mamaHead({ x: 1960, y: 1040, k: 105, yaw: 120 }));
     [["asleep", 0, 0, 0], ["sick", 50, -25, -30], ["cold", 50, -20, -30], ["asleep", -75, -20, 60], ["asleep", 85, 0, 0], ["asleep", 180, 0, 0], ["asleep", 10, -8, 12]].forEach(([e, yaw, pitch, roll], i) => { const x = 440 + i * 245, y = 1400; s += all(H.mateoHead({ x, y, k: 225, yaw, pitch, roll, expr: e, eyes: i === 6 ? 1 : 0 })) + lab(i === 6 ? "eyes 1" : `${e} ${yaw}`, x - 40, y + 190, 16); });
-    await sheet("mama-heads", 2110, 1630, s);
+    await sheet("mama-heads", 2210, 1630, s);
   },
 };
 if (CLI) { const L = args.filter((a, i) => !a.startsWith("--") && i !== oi + 1); for (const n of L[0] === "all" || !L.length ? Object.keys(SH) : L) await SH[n](); await BR?.close(); }

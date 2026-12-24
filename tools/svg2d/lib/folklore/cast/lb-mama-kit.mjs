@@ -85,7 +85,7 @@ export function lockLine(S, l, o = {}) {
   return C;
 }
 export function lock(S, V, l, o = {}) {
-  const C3 = lockLine(S, l, V.k < 135 ? { n: 4, ...o } : o), C = C3.map(V.P), k = V.k, n = C.length - 1, cut = l.cut ?? 0.12, thick = l.thick ?? 0.03;
+  const C3 = lockLine(S, l, V.k < 230 ? { n: 4, ...o } : o), C = C3.map(V.P), k = V.k, n = C.length - 1, cut = l.cut ?? 0.12, thick = l.thick ?? 0.03;
   const side = C3.map((p, i) => { const phi = Math.atan2(p[0], p[2]), t = V.rot([Math.cos(phi), 0, -Math.sin(phi)]); return Math.hypot(t[0], t[1]); });
   const h = (u) => { const i = Math.min(n - 1, Math.floor(u * n)), e = u * n - i, f = lerp(side[i], side[i + 1], e), pr = (0.62 + 0.38 * ss(0, 0.3, u)) * (1 - (1 - cut) * clamp((u - (l.pt ?? 0.55)) / (1 - (l.pt ?? 0.55))) ** 1.6); return k * pr * Math.hypot((l.w ?? 0.09) * f, thick); };
   const c2 = C.map((p) => p.slice(0, 2)), pts = tubePts(c2, h, { tip: false }); return { d: path(pts.map((p, i) => (i === n || i === n + 1 ? [...p, 1] : p))), C: c2, h, z: C.reduce((a, p) => a + p[2], 0) / C.length, zTip: C[Math.round(n * 0.7)][2], l };
@@ -166,7 +166,7 @@ export function drops(S, V, o) {
 }
 export function stream(S, V, o) {   // a tear track: from under the eye over the cheek to the jaw
   if (o.a <= 0.02 || V.rot([o.side, 0, 0])[2] < -0.72) return ""; const s = o.side, F = DOWN(S, V), a = clamp(o.a), P = [[s * (o.x + 0.012), o.y + 0.07], [s * (o.x + 0.034), o.y + 0.15], [s * (o.x + 0.012), o.y + 0.23], [s * (o.x - 0.022), o.y + 0.31], [s * (o.x - 0.05), o.y + 0.375]], n = 1 + Math.ceil(a * 3), L = sample(P, 4).slice(0, Math.round(a * 16) + 1); if (L.length < 3) return ""; const p3 = S.on(P[1][0], P[1][1]), nz = V.rot([Math.sin(Math.atan2(p3[0], p3[2])), 0, Math.cos(Math.atan2(p3[0], p3[2]))])[2]; if (nz < 0.3) return ""; void n;
-  const q = F(L), k = V.k; let r = taperLine(q, k * 0.03, { col: E.tear, a: 0.3, b: 0.15, op: 0.6, st: 1 }) + taperLine(q.map((p) => [p[0] + 0.006 * k, p[1]]), k * 0.008, { col: "#ffffff", a: 0.4, b: 0.4, op: 0.9, st: 1 }); if (o.run !== false) { const u = ((o.t ?? 0) * 0.6 + (o.seed ?? 0)) % 1, j = Math.min(q.length - 1, Math.floor(u * q.length)); r += bead(q[j][0], q[j][1], k * 0.016 * Math.sin(Math.PI * u)); } return r;
+  const q = F(L), k = V.k; let r = taperLine(q, k * 0.019, { col: E.tear, a: 0.3, b: 0.15, op: 0.62, st: 1 }) + taperLine(q.map((p) => [p[0] + 0.006 * k, p[1]]), k * 0.006, { col: "#ffffff", a: 0.4, b: 0.4, op: 0.9, st: 1 }); if (o.run !== false) { const u = ((o.t ?? 0) * 0.6 + (o.seed ?? 0)) % 1, j = Math.min(q.length - 1, Math.floor(u * q.length)); r += bead(q[j][0], q[j][1], k * 0.016 * Math.sin(Math.PI * u)); } return r;
 }
 
 // ---------- a region of the surface as one closed outline (marching squares on the grid, exact at the border and at the silhouette)
