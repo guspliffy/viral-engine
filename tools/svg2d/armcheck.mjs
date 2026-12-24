@@ -7,7 +7,7 @@
 // (shoulder -> elbow -> wrist, like crime-setagaya.mjs ARM()) calls logArm() once per arm (fields in limbs.mjs). A lib that draws
 // arms and never calls logArm is listed in the summary: that lib is NOT judged. Sizes are the arm's own units times its k = screen px.
 // Findings (one line per shot + kind + arm; the sample times are the range; thresholds are the constants below):
-//   ARM_RATIO  upper arm / forearm outside 0.75-1.33
+//   ARM_RATIO  upper arm / forearm outside 0.75-1.33 (true lengths when the figure logs them as real: [upper, fore], as the movement base does)
 //   ARM_LONG / ARM_SHORT  upper + forearm over 3.1 or under 1.9 head heights (only when the head height is known, arm not foreshortened)
 //   ELBOW_UP   the elbow above the shoulder while the wrist is below it
 //   CROSS      the forearm or sleeve over the torso midline by more than 0.35 head widths, the hand not holding a prop at the chest
@@ -30,7 +30,9 @@ export function judge(a) {
   const out = [], { shoulder: S, elbow: E, wrist: W, headH, k = 1 } = a;
   if (E && !a.edge) {
     const ua = dist(S, E), fa = dist(E, W);
-    if (!a.deep && fa > 1e-6 && (ua / fa < RATIO_MIN || ua / fa > RATIO_MAX)) out.push({ kind: "ARM_RATIO", text: `upper/forearm ${f2(ua / fa)} (limit ${RATIO_MIN}-${RATIO_MAX})`, v: Math.abs(Math.log(ua / fa)) });
+    // an arm of a 3-D skeleton (movement base) logs its true lengths: a forearm that points at us is short on the screen, not wrong
+    const [ur, fr] = a.real ?? [ua, fa];
+    if (!a.deep && fr > 1e-6 && (ur / fr < RATIO_MIN || ur / fr > RATIO_MAX)) out.push({ kind: "ARM_RATIO", text: `upper/forearm ${f2(ur / fr)} (limit ${RATIO_MIN}-${RATIO_MAX})`, v: Math.abs(Math.log(ur / fr)) });
     if (headH && (a.fore ?? 1) >= 0.999 && !a.creature) {   // creature: a measured creature arm (folklimbs.mjs), no human length limits
       const h = (ua + fa) / headH;
       if (h > LONG_HEADS) out.push({ kind: "ARM_LONG", text: `${f2(h)} head heights (limit ${LONG_HEADS})`, v: h });
@@ -81,6 +83,15 @@ function armsAt(S, t) {
   return m;
 }
 
+// The second sample of a pop pair, 1/12 s after t (or before it at a shot's end), or null. A board with cuts INSIDE a shot (framings A / B of one
+// TIMELINE entry) exports CUTS = [seconds]: a pair never reaches over one. (24 Dec 2026, The footprints: when the final voices moved a framing cut,
+// one cut gave 10 false ARM / HAND / LEG_POP findings of up to 2,015 px.)
+export function popPartner(t, sh, cuts = [], dt = POP_DT) {
+  const cut = (a, b) => cuts.some((c) => c > a + 1e-6 && c <= b + 1e-6);
+  if (t + dt <= sh.end - 0.01 && !cut(t, t + dt)) return t + dt;
+  return t - dt > sh.at + 0.005 && !cut(t - dt, t) ? t - dt : null;
+}
+
 export async function armcheck(boardPath, { every = 0, libs = [] } = {}) {
   const S = await import(pathToFileURL(resolve(boardPath)).href);
   if (typeof S.draw !== "function" || !Array.isArray(S.TIMELINE)) throw new Error("board needs draw(time) and TIMELINE");
@@ -98,8 +109,8 @@ export async function armcheck(boardPath, { every = 0, libs = [] } = {}) {
       const A = armsAt(S, t); nSamples++;
       const keys = [...A.keys()], F = frontal([...A.values()]);
       for (const [i, a] of F.entries()) { const key = keys[i]; nArms++; if (a.elbow && !a.edge && (a.side || a.midX == null)) { const o = blind.get(figOf(a)) ?? { n: 0, why: a.side ? "side view" : "no midX" }; o.n++; blind.set(figOf(a), o); } for (const f of judge(a)) add(sh.id, t, f.kind, key, f.text, f.v); }
-      const tb = t + POP_DT <= sh.end - 0.01 ? t + POP_DT : t - POP_DT;
-      if (tb > sh.at + 0.005) { const B = armsAt(S, tb); for (const [key, a] of A) { const b = B.get(key); if (b) for (const f of popJudge(a, b)) add(sh.id, Math.min(t, tb), f.kind, key, f.text, f.v); } }
+      const tb = popPartner(t, sh, S.CUTS);
+      if (tb !== null) { const B = armsAt(S, tb); for (const [key, a] of A) { const b = B.get(key); if (b) for (const f of popJudge(a, b)) add(sh.id, Math.min(t, tb), f.kind, key, f.text, f.v); } }
     }
   }
   const rows = [...found.values()].sort((a, b) => a.t0 - b.t0 || a.kind.localeCompare(b.kind));

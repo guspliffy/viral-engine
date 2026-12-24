@@ -25,6 +25,7 @@
 import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
+import { popPartner } from "./armcheck.mjs";
 
 export const JOIN_PX = 12, JOIN_HANDS = 0.2, EDGE_ARM = 0.5, SIZE_MIN = 0.45, SIZE_MAX = 1.2, BEND_DEG = 80, FACE_IN = 0.85;
 export const POP_PX = 70, TURN_DEG = 70, SNAP_PX = 35, POP_DT = 1 / 12;
@@ -136,8 +137,8 @@ export async function handcheck(boardPath, { every = 0, libs = [] } = {}) {
     for (const t of ts) {
       const A = logsAt(S, t); nSamples++;
       for (const [key, hd] of A.hands) { nHands++; for (const f of judge(hd, A.arms, A.heads, w, h)) add(sh.id, t, f.kind, key, f.text, f.v); }
-      const tb = t + POP_DT <= sh.end - 0.01 ? t + POP_DT : t - POP_DT;
-      if (tb > sh.at + 0.005) {
+      const tb = popPartner(t, sh, S.CUTS);
+      if (tb !== null) {
         const B = logsAt(S, tb);
         for (const [key, a] of A.hands) { const o = key.replace(/#\d+$/, ""), b = B.count[o] === A.count[o] ? B.hands.get(key) : null; if (b && (inFrame(a.T, w, h) || inFrame(b.T, w, h))) for (const f of popJudge(tb > t ? a : b, tb > t ? b : a)) add(sh.id, Math.min(t, tb), f.kind, key, f.text, f.v); }
       }
