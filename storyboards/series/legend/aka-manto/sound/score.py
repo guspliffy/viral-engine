@@ -156,7 +156,7 @@ s = Seg("17 warm wrong chord", S(17, .2), 0, -19, stop=warm_end, damp=.28)
 warm(s, S(17, .2), warm_end + .3, wrong_at=W("L17", "freezing", -.05), g=1.1, att=.7, brass=True); s.end()
 # 18: silence under the line, HIT at voEnd, silence
 hit = VE("L18")
-s = Seg("18 HIT", hit, 0, -11, stop=S(19, -.01), damp=.08)
+s = Seg("18 HIT", hit, 0, -11, stop=hit + .3, damp=.1)
 s.drum(BD % "fff_1", hit, 1.0); s.drum(GIANT % "ff_1", hit, .8)
 for n, inst in [("G1", "cbs"), ("G2", "vcs"), ("D3", "vcs")]: s.note(inst, n, hit, .6, g=.8, swell=(1.3, .5), att=.004, rel=.05, loud=True, hum=False)
 s.end()
