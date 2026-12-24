@@ -251,8 +251,8 @@ made(INH, DUR - 0.25, -16, "", "fx", INHDUR - 0.25, 0.25);
 // ---- mix, master
 const k = ins.length / 2, pre = `${TMP}/pre.wav`, rest = `${TMP}/rest.wav`, keysOnly = `${TMP}/keys.wav`;
 const idx = (b) => bus.map((x, i) => [x, i]).filter(([x]) => x === b).map(([, i]) => i), mix = (b, o) => { const l = idx(b); return l.length ? l.map((i) => `[a${i}]`).join("") + `amix=inputs=${l.length}:normalize=0:dropout_transition=0,apad=whole_dur=${DUR.toFixed(3)}${o}` : `anullsrc=r=44100:cl=mono,atrim=0:${DUR.toFixed(3)}${o}`; };
-// every line steps everything else back a further 3 dB (the score dips 7 dB itself); L01, L09, L17, L28: the question's lines and the warm voice get 2 dB more
-const EXTRA = ORDER.map((id) => [id, ["L01", "L09", "L17", "L28"].includes(id) ? 5 : 3]).map(([id, d]) => { const l = LINE[id]; return `(1-${(1 - lin(-d)).toFixed(4)}*min(clip((t-${(l.at - 0.14).toFixed(2)})/0.12,0,1),clip((${(l.end + 0.2).toFixed(2)}-t)/0.2,0,1)))`; });
+// every line steps everything else back a further 3 dB (the score dips 7 dB itself); the question lines, the warm voice and the two lines that sat low (L22, L26) get 2 dB more
+const EXTRA = ORDER.map((id) => [id, ["L01", "L09", "L17", "L22", "L26", "L28"].includes(id) ? 5 : 3]).map(([id, d]) => { const l = LINE[id]; return `(1-${(1 - lin(-d)).toFixed(4)}*min(clip((t-${(l.at - 0.14).toFixed(2)})/0.12,0,1),clip((${(l.end + 0.2).toFixed(2)}-t)/0.2,0,1)))`; });
 const DUCK = `volume='${EXTRA.join("*")}':eval=frame`;
 const graph = f.join(";") + ";" + mix("v", ",acompressor=threshold=-18dB:ratio=2.2:attack=5:release=120:makeup=1.2,asplit=2[v][sc]") + ";" +
   mix("bd", `,volume='${GATEX}':eval=frame[bdg]`) + ";" + mix("fx", "[fxg]") + ";" + mix("sc", "[scg]") + ";" +
