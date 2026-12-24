@@ -1,0 +1,14 @@
+{
+ "three-boots": {
+  "hit": 0.0278,
+  "sec": 1.81
+ },
+ "three-cough": {
+  "hit": 0.0121,
+  "sec": 0.311
+ },
+ "three-key": {
+  "hit": 0.5514,
+  "sec": 1.46
+ }
+}
