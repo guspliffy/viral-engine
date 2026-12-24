@@ -1,0 +1,24 @@
+# Lobizón, the boys and the men (B1). Every kind was looked at on boys-motion.jpg (12 fps) and boys-poses.jpg. Arms are solved in 3-D with fixed bone lengths;
+# the gate measures them flat on the screen.
+intended * ARM_RATIO * bones keep their length in 3-D; a forearm or upper arm that points at or away from us is seen short, the poncho or sleeve hides the elbow
+intended 13b ARM_SHORT bruno.* Bruno is 5.3 of his own heads tall, arms lie lifted beside the head; the limit is a 7-head adult's
+intended 1 ARM_POP bruno.L the hand comes up to the key in 0.5 s; path checked on "push the key", elbow does not flip
+intended 1 HAND_POP bruno.L same move, fast on purpose
+intended 2 ARM_POP bruno.R close-up: the big hand comes in from the edge to take the key
+intended 2 HAND_POP bruno.R same move as the line above
+intended 2 HAND_EDGE bruno.R same: it enters the frame hand first
+intended 14b HAND_EDGE nico.L close-up of the palms: his hand comes in from the edge, the sleeve follows
+intended 13b ARM_POP bruno.* cord goes over his head in 0.8 s on the proof board; both hands on one path
+intended 13b HAND_POP bruno.* same move as the line above
+intended 19 ARM_POP bruno.R the hand goes up to Nico's hair in 0.5 s on the proof board; path checked on "laugh"
+intended 19 HAND_POP bruno.R same move as the line above
+intended 19 WRIST_BEND nico.L hand lies on his knee, forearm points at us (0.6 deg over)
+intended 23 ARM_POP bruno.L running, then the arm shoots out in front of Nico (0.3 s, meant)
+intended 23 HAND_POP bruno.* running arms, 0.5 s a stride
+intended 23 HAND_SNAP bruno.L fist opens while the arm shoots out: open hand = stop
+intended 23 WRIST_BEND bruno.* seen from behind, the forearms point away from us: 52 deg at most in 3-D
+intended 23 LEG_POP bruno.* he runs, legs swing fast
+intended 26 ARM_POP nico.L fists beat on the door
+intended 26 HAND_POP nico.L same move as the line above
+intended 30b WRIST_BEND nico.L hand rests on his lap, forearm points at us: 52 deg at most in 3-D
+intended * FOOT_UP * seen from behind or walking at us: the shoe points away from / at the camera, so toe and heel lie above each other on the screen
