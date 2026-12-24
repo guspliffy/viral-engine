@@ -42,10 +42,11 @@ const HAND = {
 const waxT = (dark) => { const q = (c) => mix(c, "#0f0c16", dark * 0.75); return { b: q(M.wax), l: q(mix(M.wax, M.waxL, 0.6)), s1: q(mix(M.wax, M.waxD, 0.5)), s2: q(mix(M.waxD, M.fold, 0.15)), tip: q(mix(M.spot, M.fold, 0.25)), tip2: q(mix(M.wax, M.spot, 0.5)) }; };
 // one long soft lobe: tube + shade on the side away from the cold light + blue-black end
 function lobe(P, w0, w1, W, T, L, rimSide, s0 = 0.3) {
-  const wf = (u) => u > 0.9 ? w1 * Math.sqrt(Math.max(0.02, 1 - ((u - 0.9) / 0.1) ** 2)) : lerp(w0, w1, u) * (1 + 0.07 * Math.sin(u * 7)), S = sample(P, 6), z = band(S, wf), n = S.length, d = path(z.all.filter((_, i) => i < n ? i % 2 === 0 || i > n - 4 : (2 * n - 1 - i) % 2 === 0 || i < n + 3), true);
-  const cut = (q0, a, b) => { const A = [], B = []; for (let i = Math.floor(q0 * (n - 1)); i < n; i++) { const u = i / (n - 1), q = wf(u), dx = S[Math.min(n - 1, i + 1)][0] - S[Math.max(0, i - 1)][0], dy = S[Math.min(n - 1, i + 1)][1] - S[Math.max(0, i - 1)][1], l = Math.hypot(dx, dy) || 1, N = [-dy / l, dx / l]; A.push([S[i][0] + N[0] * q * a, S[i][1] + N[1] * q * a]); B.push([S[i][0] + N[0] * q * b, S[i][1] + N[1] * q * b]); } return poly([...A, ...B.reverse()]); };
+  const wf = (u) => lerp(w0, w1, Math.pow(u, 0.85)) * (1 + 0.06 * Math.sin(u * 7)), S = sample(P, 5), n = S.length;
+  const nrm = (i) => { const a = S[Math.max(0, i - 1)], b = S[Math.min(n - 1, i + 1)], X = b[0] - a[0], Y = b[1] - a[1], l = Math.hypot(X, Y) || 1; return [-Y / l, X / l]; }, cap = (a, b) => { const [nx, ny] = nrm(n - 1), q = wf(1), E1 = S[n - 1]; return [0.2, 0.4, 0.6, 0.8].map((u) => { const c = lerp(a, b, u), f = Math.sqrt(Math.max(0, 1 - c * c)) * 1.15; return [E1[0] + (nx * c + ny * f) * q, E1[1] + (ny * c - nx * f) * q]; }); };
+  const cut = (q0, a, b, cp = 0, sk = 0) => { const A = [], B = []; for (let i = Math.floor(q0 * (n - 1)); i < n; i++) { const q = wf(i / (n - 1)), N = nrm(i); if (i >= Math.floor(q0 * (n - 1)) + sk) A.push([S[i][0] + N[0] * q * a, S[i][1] + N[1] * q * a]); B.push([S[i][0] + N[0] * q * b, S[i][1] + N[1] * q * b]); } return path([...A, ...(cp ? cap(a, b) : []), ...B.reverse()], true, 0.9); }, d = cut(0, 1, -1, 1);
   const mid = S[Math.floor(n / 2)], nx = S[Math.min(n - 1, Math.floor(n / 2) + 1)], N = [-(nx[1] - mid[1]), nx[0] - mid[0]], sh = N[0] * L.cold[0] + N[1] * L.cold[1] > 0 ? -1 : 1;
-  const paint = fill(d, T.b) + fill(cut(s0 * 0.5, sh * 1, sh * 0.18), T.s1) + fill(cut(s0, sh * 1, sh * 0.58), T.s2) + fill(cut(0.62, 1, -1), T.tip2, 0.75) + fill(cut(0.76, 1, -1), T.tip) + fill(cut(0.3, -sh * 0.62, -sh * 0.36), T.l, 0.8) + fill(cut(0.8, -sh * 0.62, -sh * 0.4), mix(T.tip, M.rimC, 0.35), 0.8);
+  const paint = fill(d, T.b) + fill(cut(s0 * 0.5, sh * 1, sh * 0.18), T.s1) + fill(cut(s0, sh * 1, sh * 0.58), T.s2) + fill(cut(0.25, -sh * 0.66, -sh * 0.34), T.l, 0.85) + fill(cut(0.58, 1, -1, 1, 2), T.tip2, 0.8) + fill(cut(0.74, 1, -1, 1, 1), T.tip) + fill(cut(0.8, -sh * 0.6, -sh * 0.3), mix(T.tip, M.rimC, 0.4), 0.85);
   return { ink: line(d, W * 2, E.ink), paint, d, tip: S[n - 1], S, w: wf };
 }
 export function herHand(o) {
@@ -53,37 +54,36 @@ export function herHand(o) {
   if (pose === "grip" && !(o.to && o.u > 0.5)) return fist(o, L, T, W);
   const po = pose === "grip" ? "fist" : pose; let H = HAND[po]; if (!H) throw new Error(`herHand: no pose "${pose}" (have ${Object.keys(HAND).join(", ")}, grip)`);
   H = [H.p, H.f, H.th]; if (o.to && HAND[o.to]) { const G = HAND[o.to]; H = lerpT(H, [G.p, G.f, G.th], ease(o.u ?? 0)); } const cl = clamp(o.close ?? 0); if (cl > 0) { const G = HAND.fist; H = lerpT(H, [G.p, G.f, G.th], cl); }
-  const [pm, ff, th] = H, sd = side, pt = (x0, y0) => (u, v) => [x0 + (u * ca - v * sd * sa) * k, y0 + (u * sa + v * sd * ca) * k];
-  const bones = ([u, v, a1, l1, a2, l2], i) => { const life = i < 0 ? 0 : 2.2 * Math.sin(t * 1.9 + i * 1.4), A = (a1 * (i < 0 ? 1 : spread) + life) * D, B = (a2 * (Math.abs(a2) < 90 && i >= 0 ? spread : 1) + life * 1.8) * D, m = [u + Math.cos(A) * l1, v + Math.sin(A) * l1], e = [m[0] + Math.cos(B) * l2, m[1] + Math.sin(B) * l2]; return [[u - Math.cos(A) * 0.05, v - Math.sin(A) * 0.05], [u + Math.cos(A) * l1 * 0.5, v + Math.sin(A) * l1 * 0.5], [lerp(m[0], (u + e[0]) / 2, 0.12), lerp(m[1], (v + e[1]) / 2, 0.12)], [lerp(m[0], e[0], 0.55), lerp(m[1], e[1], 0.55)], e]; };
+  const Lg = o.long ?? (pose === "hook" || pose === "hold" ? 1 : lerp(1.2, 1, cl)), [pm, ff, th] = H, sd = side, pt = (x0, y0) => (u, v) => [x0 + (u * ca - v * sd * sa) * k, y0 + (u * sa + v * sd * ca) * k];
+  const bones = ([u, v, a1, m1, a2, m2], i) => { const l1 = m1 * (i < 0 ? 1 : Lg), l2 = m2 * (i < 0 ? 1.05 : Lg), life = i < 0 ? 0 : 2.2 * Math.sin(t * 1.9 + i * 1.4), A = (a1 * (i < 0 ? 1 : spread) + life) * D, B = (a2 * (Math.abs(a2) < 90 && i >= 0 ? spread : 1) + life * 1.8) * D, m = [u + Math.cos(A) * l1, v + Math.sin(A) * l1], e = [m[0] + Math.cos(B) * l2, m[1] + Math.sin(B) * l2]; return [[u - Math.cos(A) * 0.05, v - Math.sin(A) * 0.05], [u + Math.cos(A) * l1 * 0.5, v + Math.sin(A) * l1 * 0.5], [lerp(m[0], (u + e[0]) / 2, 0.12), lerp(m[1], (v + e[1]) / 2, 0.12)], [lerp(m[0], e[0], 0.55), lerp(m[1], e[1], 0.55)], e]; };
   const FB = ff.map((q, i) => bones(q, i)), TB = bones(th, -1), gripL = pose === "pinch" ? [lerp(FB[0][4][0], TB[4][0], 0.5), lerp(FB[0][4][1], TB[4][1], 0.5)] : pose === "hold" ? [0.3, 0] : [0.33, -0.06];
   let x = o.x, y = o.y; if (o.at) { const g = pose === "point" ? FB[0][4] : gripL, q = pt(0, 0)(...g); x = o.at[0] - q[0]; y = o.at[1] - q[1]; }
   const q = pt(x, y), pl = [q(-0.05, -0.043), q(0.04, -0.056), q(0.12, -pm[1]), q(pm[0] * 0.8, -pm[2] * 0.98), q(pm[0], -pm[2] * 0.6), q(pm[0] * 1.04, 0.02), q(pm[0] * 0.92, pm[2] * 0.86), q(0.12, pm[1] * 0.95), q(0.03, 0.054), q(-0.05, 0.043)], pd = path(pl, true);
-  const lob = (P, w0, w1, r) => lobe(P.map((p) => q(...p)), w0 * k, w1 * k, W, T, L, r), F = FB.map((P, i) => lob(P, ff[i][6], ff[i][7])), TH = lob(TB, th[6], th[7]);
+  const lob = (P, w0, w1, r) => lobe(P.map((p) => q(...p)), w0 * k, w1 * k, W, T, L, r), F = FB.map((P, i) => lob(P, ff[i][6], ff[i][7] * 0.9)), TH = lob(TB, th[6], th[7]);
   // which side of the palm is in shadow
   const vv = [-sa * sd, ca * sd], sh = vv[0] * L.cold[0] + vv[1] * L.cold[1] > 0 ? -1 : 1;
   const inside = [q(-0.06, -0.034), q(0.05, -0.045), q(0.13, -pm[1] * 0.86), q(pm[0] * 0.86, -pm[2] * 0.84), q(pm[0] * 0.98, 0.0), q(pm[0] * 0.86, pm[2] * 0.76), q(0.12, pm[1] * 0.8), q(0.03, 0.042), q(-0.06, 0.034)];
   const shade = fill(path([q(-0.05, sh * 0.042), q(0.04, sh * 0.05), q(0.12, sh * pm[1] * 0.93), q(pm[0] * 0.86, sh * pm[2] * 0.82), q(pm[0] * 0.8, sh * pm[2] * 0.25), q(0.13, sh * 0.022), q(-0.05, sh * 0.012)], true), T.s1) + fill(path([q(-0.05, sh * 0.042), q(0.04, sh * 0.05), q(0.12, sh * pm[1] * 0.9), q(pm[0] * 0.78, sh * pm[2] * 0.8), q(0.12, sh * pm[1] * 0.55), q(0, sh * 0.026)], true), T.s2, 0.85) + taper([q(0.05, -sh * 0.022), q(0.13, -sh * 0.045), q(pm[0] * 0.85, -sh * 0.05)], 0.022 * k, T.l, 0.85);
+  const tr = [th[0], th[1]], tu = fill(path([q(tr[0] - 0.035, tr[1] + 0.075), q(tr[0] - 0.055, tr[1] + 0.008), q(tr[0] - 0.02, tr[1] - 0.022), q(tr[0] + 0.055, tr[1] - 0.05), q(tr[0] + 0.095, tr[1] - 0.02), q(tr[0] + 0.075, tr[1] + 0.045), q(tr[0] + 0.03, tr[1] + 0.09)], true), T.b);
   const ro = cl > 0.5 ? [2, 1, 0] : [2, 1, 0], body = line(pd, W * 2, E.ink) + fill(pd, T.b), thOver = cl > 0.45 || pose === "hold", ts = TH.ink + TH.paint;
-  let s = (thOver ? "" : ts) + body + ro.map((i) => F[i].ink + F[i].paint).join("") + (cl > 0.6 ? "" : fill(path(inside, true), T.b)) + (cl > 0.6 ? "" : shade) + (thOver ? ts : "");
-  if (cl > 0.6) s = (thOver ? "" : ts) + body + shade + ro.map((i) => F[i].ink + F[i].paint).join("") + (thOver ? ts : "");
+  let s = (thOver ? "" : ts) + body + ro.map((i) => F[i].ink + F[i].paint).join("") + (cl > 0.6 ? "" : fill(path(inside, true), T.b)) + (cl > 0.6 ? "" : shade) + (thOver ? ts + tu : "");
+  if (cl > 0.6) s = (thOver ? "" : ts) + body + shade + ro.map((i) => F[i].ink + F[i].paint).join("") + (thOver ? ts + tu : "");
   // rim light on the outer edge
   const E1 = [q(-0.03, -sh * 0.045), q(0.05, -sh * 0.056), q(0.13, -sh * pm[1] * 0.95), q(pm[0] * 0.85, -sh * pm[2] * 0.92)]; s += taper(E1, 0.013 * k, M.rimC, 0.8 * (1 - dark)) + taper([q(-0.03, sh * 0.04), q(0.05, sh * 0.049), q(0.13, sh * pm[1] * 0.88), q(pm[0] * 0.8, sh * pm[2] * 0.85)], 0.011 * k, M.rimW, 0.75);
+  if (o.joined) { const jn = (a, b) => path([q(-0.1, a * 0.038), q(-0.03, a * 0.039), q(0.05, a * 0.046), q(0.05, b * 0.046), q(-0.03, b * 0.039), q(-0.1, b * 0.038)], true); s += fill(jn(1, -1), T.b) + fill(jn(sh, sh * 0.1), T.s1) + fill(jn(sh, sh * 0.6), T.s2) + taper([q(-0.1, -sh * 0.018), q(0, -sh * 0.02), q(0.09, -sh * 0.032)], 0.02 * k, T.l, 0.85); }
   const tips = [TH.tip, ...F.map((f) => f.tip)], tip = F[pose === "point" || o.to === "point" ? 0 : 1].tip, wr = q(0, 0), gr = q(...gripL);
   if (o.owner) logHand({ owner: o.owner, wrist: wr, tip, grip: gr, pose, headH: k, big: true, arm: true });
   return { svg: s, back: "", front: s, at: { wrist: wr, tip, tips, grip: gr, dir: ang, k } };
 }
 // a fist round a pole: the palm lies behind it, three short lobes and the thumb come round in front
 function fist(o, L, T, W) {
-  const { k, side = 1, ang = 90 } = o, pole = o.pole ?? ang, near = Math.cos((ang - pole) * D) >= 0 ? pole : pole + 180;   // near = direction along the pole, the way the arm reaches
-  let c = o.at; const r0 = 0.15; if (!c) c = [o.x + Math.cos(ang * D) * r0 * k, o.y + Math.sin(ang * D) * r0 * k];
-  const wr = [c[0] - Math.cos(ang * D) * r0 * k, c[1] - Math.sin(ang * D) * r0 * k], a = near * D, U = [Math.cos(a), Math.sin(a)], V = [-Math.sin(a) * side, Math.cos(a) * side], q = (u, v) => [c[0] + (U[0] * u + V[0] * v) * k, c[1] + (U[1] * u + V[1] * v) * k];
-  const n = [-Math.sin(ang * D), Math.cos(ang * D)], ws = 0.045 * k, w1 = [wr[0] + n[0] * ws, wr[1] + n[1] * ws], w2 = [wr[0] - n[0] * ws, wr[1] - n[1] * ws], s1 = (w1[0] - c[0]) * V[0] + (w1[1] - c[1]) * V[1] > (w2[0] - c[0]) * V[0] + (w2[1] - c[1]) * V[1], [wa, wb] = s1 ? [w1, w2] : [w2, w1];
-  const ext = (p, m) => [p[0] - Math.cos(ang * D) * m * k, p[1] - Math.sin(ang * D) * m * k], pd = path([ext(wa, 0.05), wa, q(-0.09, 0.105), q(0.02, 0.125), q(0.12, 0.1), q(0.145, 0.02), q(0.11, -0.07), q(0, -0.095), q(-0.1, -0.075), wb, ext(wb, 0.05)], true);
-  const back = line(pd, W * 2, E.ink) + fill(pd, T.b) + fill(path([ext(wb, 0.05), wb, q(-0.09, -0.06), q(0, -0.075), q(0.1, -0.05), q(0.05, 0), q(-0.08, 0), ext(wr, 0.05)], true), T.s1);
-  const F = [[-0.062, 0.112, -0.088], [0.018, 0.12, -0.1], [0.095, 0.105, -0.082]].map(([u, v0, v1], i) => lobe([q(u - 0.008, v0), q(u, 0.05), q(u + 0.004, -0.02), q(u - 0.004, v1)], 0.047 * k, 0.04 * k, W, T, L, 1, 0.1));
-  const TH = lobe([q(-0.135, 0.085), q(-0.125, 0.02), q(-0.1, -0.05), q(-0.045, -0.095)], 0.044 * k, 0.034 * k, W, T, L, 1, 0.1);
-  const cov = path([ext(wa, 0.05), wa, q(-0.095, 0.103), q(0.02, 0.123), q(0.1, 0.108), q(0.09, 0.075), q(0, 0.07), q(-0.09, 0.055), q(-0.13, 0.03)], true);
-  const front = [2, 1, 0].map((i) => F[i].ink + F[i].paint).join("") + TH.ink + TH.paint + fill(cov, T.b) + fill(path([wa, q(-0.09, 0.103), q(0.02, 0.123), q(0.1, 0.106), q(0.02, 0.1), q(-0.08, 0.08)], true), T.s1) + taper([q(-0.08, 0.108), q(0.02, 0.126), q(0.11, 0.106)], 0.012 * k, M.rimW, 0.6);
+  const { k, ang = 90 } = o, pole = o.pole ?? ang, A = [Math.cos(ang * D), Math.sin(ang * D)], a = (Math.cos((ang - pole) * D) >= 0 ? pole : pole + 180) * D, U = [Math.cos(a), Math.sin(a)], cr = -(A[0] * -U[1] + A[1] * U[0]), sd = Math.abs(cr) > 0.35 ? Math.sign(cr) : (o.side ?? 1), V = [-U[1] * sd, U[0] * sd];   // V = from the fingertips to the knuckles; the arm always comes from there
+  const hx = 0.17 * k, ox = 0.075 * (1 - Math.min(1, Math.abs(cr))) * k, rel = [-A[0] * hx + V[0] * ox, -A[1] * hx + V[1] * ox]; let c = o.at ?? [o.x - rel[0], o.y - rel[1]]; const wr = [c[0] + rel[0], c[1] + rel[1]], q = (u, v) => [c[0] + (U[0] * u + V[0] * v) * k, c[1] + (U[1] * u + V[1] * v) * k];
+  const pd = path([q(-0.13, 0.02), q(-0.12, 0.095), q(-0.05, 0.128), q(0.05, 0.13), q(0.13, 0.1), q(0.15, 0.02), q(0.12, -0.06), q(0, -0.085), q(-0.1, -0.06)], true), kn = q(-0.02, 0.055), wp = (o1, w0, w1) => { const n = [-(kn[1] - wr[1]), kn[0] - wr[0]], l = Math.hypot(...n) || 1, m = [n[0] / l, n[1] / l], N0 = [-A[1], A[0]], sg = N0[0] * m[0] + N0[1] * m[1] < 0 ? -1 : 1, b0 = [wr[0] - A[0] * 0.09 * k, wr[1] - A[1] * 0.09 * k]; return path([[b0[0] + N0[0] * sg * w0[0] * k, b0[1] + N0[1] * sg * w0[0] * k], [wr[0] + N0[0] * sg * w0[0] * k, wr[1] + N0[1] * sg * w0[0] * k], [kn[0] + m[0] * w1[0] * k, kn[1] + m[1] * w1[0] * k], [kn[0] + m[0] * w1[1] * k, kn[1] + m[1] * w1[1] * k], [wr[0] + N0[0] * sg * w0[1] * k, wr[1] + N0[1] * sg * w0[1] * k], [b0[0] + N0[0] * sg * w0[1] * k, b0[1] + N0[1] * sg * w0[1] * k]], true); }, tube = wp(0, [0.043, -0.043], [0.062, -0.062]);
+  const back = line(pd, W * 2, E.ink) + line(tube, W * 2, E.ink) + fill(pd, T.b) + fill(tube, T.b) + fill(path([q(-0.1, -0.06), q(0, -0.08), q(0.12, -0.055), q(0.1, 0), q(-0.1, 0)], true), T.s1);
+  const F = [[-0.062, 0.112, -0.09], [0.018, 0.12, -0.104], [0.095, 0.105, -0.084]].map(([u, v0, v1]) => lobe([q(u - 0.008, v0), q(u, 0.05), q(u + 0.004, -0.02), q(u - 0.004, v1)], 0.047 * k, 0.041 * k, W, T, L, 1, 0.1)), TH = lobe([q(-0.125, 0.085), q(-0.12, 0.02), q(-0.098, -0.05), q(-0.045, -0.1)], 0.044 * k, 0.034 * k, W, T, L, 1, 0.1);
+  const cov = path([q(-0.128, 0.05), q(-0.115, 0.095), q(-0.05, 0.126), q(0.05, 0.128), q(0.122, 0.1), q(0.1, 0.074), q(0, 0.066), q(-0.09, 0.05)], true);
+  const front = [2, 1, 0].map((i) => F[i].ink + F[i].paint).join("") + TH.ink + TH.paint + `<g>` + fill(cov, T.b) + fill(tube, T.b) + fill(wp(0, [0.043, 0.012], [0.055, 0.02]), T.s1) + fill(wp(0, [-0.02, -0.032], [-0.02, -0.036]), T.l, 0.8) + fill(path([q(-0.06, 0.124), q(0.05, 0.127), q(0.12, 0.1), q(0.05, 0.098), q(-0.05, 0.095)], true), T.s1) + `</g>` + taper([q(-0.1, 0.106), q(-0.05, 0.127), q(0.05, 0.13), q(0.125, 0.102)], 0.012 * k, M.rimW, 0.6);
   const tip = q(0.13, 0); if (o.owner) logHand({ owner: o.owner, wrist: wr, tip, grip: c, pose: "hold", headH: k, big: true, arm: true, holds: "pole" });
   return { svg: back + front, back, front, at: { wrist: wr, tip, tips: [TH.tip, ...F.map((f) => f.tip)], grip: c, dir: ang, k } };
 }
@@ -107,7 +107,7 @@ export function herArm(from, to, o = {}) {
 export function armHand(from, to, o = {}) {
   const k = o.k, dummy = (ang) => o.at ? herHand({ ...o, owner: undefined, ang }).at.wrist : to; let ang = o.ang, wr = to;
   if (ang === undefined) { ang = dirOf(from, o.at ?? to) + (o.wristBend ?? 0); for (let i = 0; i < 2; i++) { wr = dummy(ang); ang = herArm(from, wr, { ...o, owner: undefined }).dir + (o.wristBend ?? 0); } } wr = dummy(ang);
-  const a = herArm(from, wr, o), h = herHand({ ...o, ...(o.at ? {} : { x: wr[0], y: wr[1] }), ang });
+  const a = herArm(from, wr, o), h = herHand({ joined: true, ...o, ...(o.at ? {} : { x: wr[0], y: wr[1] }), ang });
   return { back: a.svg + h.back, front: h.front, svg: a.svg + h.svg, at: { ...h.at, elbow: a.elbow, armDir: a.dir } };
 }
 
@@ -118,7 +118,8 @@ export function hunch(o) {
   const d = path([...T, ...fr], true), id = PE.uid("u"); let s = `<clipPath id="${id}"><path d="${d}"/></clipPath>` + line(d, W * 2, E.ink) + fill(d, M.shawl) + `<g clip-path="url(#${id})">`;
   for (let i = 0; i < 9; i++) { const a = -0.78 + i * 0.195, b = jj(i, 12, 0.03); s += fill(path([q(a * 0.75, -0.42), q(a * 0.92 + b, -0.1), q(a + b, 0.3), q(a * 0.96, 0.8), q(a * 0.96 + 0.07, 0.8), q(a + 0.09 + b, 0.3), q(a * 0.92 + 0.06, -0.1)], true), i % 2 ? M.shawlL : M.shawlD, i % 2 ? 0.55 : 0.9) + taper([q(a * 0.75, -0.4), q(a * 0.92 + b, -0.1), q(a + b, 0.3), q(a * 0.96, 0.75)], W * 0.8, M.shawlD); }
   // the spine pushes through the cloth
-  s += `</g>`; for (let i = 0; i < 6; i++) { const u = i / 5, a = 0.012 * Math.sin(i * 2), b = -0.5 + br + u * 0.42, r = 0.045 + 0.018 * u; const bp = path([q(a - r / w, b + r * 0.7), q(a - r * 0.7 / w, b - r * 0.4), q(a, b - r * 0.85), q(a + r * 0.75 / w, b - r * 0.35), q(a + r / w, b + r * 0.7), q(a, b + r * 0.95)], true); s += fill(bp, M.shawlL) + fill(path([q(a, b - r * 0.6), q(a + r * 0.75 / w, b - r * 0.3), q(a + r / w, b + r * 0.7), q(a, b + r * 0.9), q(a + 0.01, b)], true), M.shawlD) + line(bp, W * 0.75, E.ink) + taper([q(a - r * 0.7 / w, b - r * 0.2), q(a - 0.004, b - r * 0.68), q(a + r * 0.6 / w, b - r * 0.3)], 0.013 * k, M.rimC, 0.9); }
+  for (let i = 0; i < 5; i++) { const u = i / 4, a = 0.016 * Math.sin(i * 2), b0 = -0.4 + br + u * 0.44, r = 0.07 + 0.02 * u, B = [[-r * 1.25 / w, b0 + r * 0.55], [-r * 0.75 / w, b0 - r * 0.35], [0, b0 - r * 0.72], [r * 0.8 / w, b0 - r * 0.32], [r * 1.25 / w, b0 + r * 0.55]].map(([p, z]) => q(p + a, z)); s += fill(path([...B, q(a, b0 + r * 0.35)], true), M.shawlL) + fill(path([q(a, b0 - r * 0.45), B[3], B[4], q(a + 0.02, b0 + r * 0.42)], true), M.shawlD, 0.8) + taper(B, W * 1.1, E.ink) + taper(B.slice(0, 4).map((p) => [p[0], p[1] + W * 0.9]), 0.011 * k, M.rimC, 0.85) + taper([B[0], q(a - r * 2.4 / w, b0 + r * 1.3), q(a - r * 3.6 / w, b0 + r * 2.6)], W * 0.8, M.shawlD) + taper([B[4], q(a + r * 2.4 / w, b0 + r * 1.3), q(a + r * 3.6 / w, b0 + r * 2.6)], W * 0.8, M.shawlD); }
+  s += `</g>`;
   s += taper(T.slice(1, 5).map((p) => [p[0], p[1] + W]), 0.022 * k, M.rimC, 0.95) + taper(T.slice(6, 10).map((p) => [p[0], p[1] + W]), 0.022 * k, M.rimC, 0.95);
   return { svg: s, at: { shoulders: [q(-0.76, 0.12), q(0.77, 0.14)], neck: [x, y] } };
 }
@@ -171,4 +172,4 @@ const POSES = {
   },
 };
 export const HER_POSES = Object.keys(POSES);
-export function her(pose, st = {}, head = {}) { const f = POSES[pose]; if (!f) throw new Error(`her: no pose "${pose}" (have ${HER_POSES.join(", ")})`); const r = f({ t: 0, ...st }, head); return { ...r, svg: r.back + r.front + r.hands + r.dust }; }
+export function her(pose, st = {}, head = {}) { const f = POSES[pose]; if (!f) throw new Error(`her: no pose "${pose}" (have ${HER_POSES.join(", ")})`); let r = f({ t: 0, ...st }, head); const z = (q) => K.slim(q, 2); r = { ...r, back: z(r.back), front: z(r.front), hands: z(r.hands), dust: z(r.dust) }; return { ...r, svg: r.back + r.front + r.hands + r.dust }; }
