@@ -28,13 +28,13 @@ export const BOAT = { x: [-2.2, 2.2], z: [0, 7], eaves: 2.7, ridge: 4.5, seaDoor
 export const SHORE = { surf: 0, wall: { z: -6, h: 1.3 }, slope: 0.12, halfBoats: [[-6, 3], [-3.4, 4.6], [-0.6, 3.4], [2.2, 5.2], [5, 3.6], [8, 6]] };
 export const CAM = {
   // the five + two of the churchyard tuned by S1 on the grey boxes (24 Dec 2026)
-  ROW:    { world: "yard", x: -0.08, z: 13.65, h: 1.39, head: 0, f: 2000, hy: 860, near: 3.2 },         // frame 0: cross 12 left, 11 cut by the edge, grave 12 under Ola's boots, wall + sea behind
+  ROW:    { world: "yard", x: -0.13, z: 14.0, h: 1.39, head: 0, f: 2000, hy: 860, near: 3.0 },         // frame 0: cross 12 clear on the left, 11 only a dark edge, grave 12 under Ola's boots, wall + sea behind
   WALL:   { world: "yard", x: 0.35, z: 13.4, h: 1.3, head: 2, f: 1700, hy: 860, near: 4.6 },           // the wall across the picture, cross 12 on the left edge
   LONGROW:{ world: "yard", x: 1.6, z: -6, h: 4.2, head: -12, f: 2150, hy: 600 },          // all twelve crosses from the land end, church left, sea behind; the free place at (860, 950)
   CHURCH: { world: "yard", x: 6.2, z: 9.35, h: 1.3, head: -90, f: 2300, hy: 1180 },         // 2-3 crosses in front, the white board wall fills the picture (y 600-1440)
   END:    { world: "yard", x: 4.2, z: 19.25, h: 1.5, head: -95, f: 1350, hy: 900 },         // the free place / the grave seen along its length, cross 12 and the tower left, wall and sea right
   PIT:    { world: "yard", x: 2.45, z: 18.9, h: 1.55, head: -84, f: 1300, hy: 430 },        // shot 31: down over Ola's shoulder onto the open grave
-  GROUND: { world: "yard", x: 2.55, z: 13.1, h: 0.42, head: -80, f: 1300, hy: 900 },        // shot 3: low at the foot of grave 9, its cross and the church behind
+  GROUND: { world: "yard", x: 2.6, z: 13.0, h: 0.5, head: -92, f: 1300, hy: 860 },        // shot 3: low at the foot of grave 9, its cross and the church behind
   BACK:   { world: "boat", x: 0.45, z: 0.45, h: 1.0, head: -7, f: 1300, hy: 1000 },        // he covers the open sea doors, side door on the left
   FACE:   { world: "boat", x: -0.55, z: 1.75, h: 1.0, head: 14, f: 1250, hy: 1060 },
   OUT:    { world: "boat", x: 1.75, z: 1.7, h: 1.45, head: -24, f: 1150, hy: 860 },         // 11B: the side door left, the sea doors, last board and black water right
@@ -45,7 +45,7 @@ export const CAM = {
 };
 export function cam(name, o = {}) { const c = CAM[name], z = o.zoom ?? 1; return { ...c, x: c.x + (o.dx ?? 0), z: c.z + (o.dz ?? 0), h: c.h + (o.dh ?? 0), head: c.head + (o.dhead ?? 0), f: c.f * z, hy: (o.py ?? 960) + (c.hy - (o.py ?? 960)) * z, cx: (o.px ?? 540) + ((c.cx ?? 540) - (o.px ?? 540)) * z }; }
 export const VIEWS = {   // stand-in positions for the grey boxes: [x, z] in the world; the shots will vary them
-  ROW: { what: "frame 0 and the end of 17: Ola runs at us with Liv on his back, she looks back over her shoulder; the draug has come over the wall right behind them and leans over them, a claw a finger's width from her cap; brown hands and one lid come out of the snow at Ola's boots. The free place lies far behind them between the draug's legs and the wall: just smooth snow in frame 0.", ola: [-0.27, 17.1], liv: "on his back", draug: [0.2, 18.45] },
+  ROW: { what: "frame 0 and the end of 17: Ola runs at us with Liv on his back, she looks back over her shoulder; the draug has come over the wall right behind them and leans over them, a claw a finger's width from her cap; brown hands and one lid come out of the snow at Ola's boots. The free place lies far behind them between the draug's legs and the wall: just smooth snow in frame 0.", ola: [-0.32, 17.45], liv: "on his back", draug: [0.15, 18.8] },
   WALL: { what: "the wall across the whole picture, up to five drowned rolling over it like a wave; later the twelve lids side by side in front of it, a wall of wood", draug: [[-1.4, 20], [-0.1, 19.9], [1.3, 20], [2.8, 20.2]] },
   LONGROW: { what: "the row of twelve crosses in the snow running to the wall, the church left, black sea behind; the free place seen clearly at the far end; Ola kneels / calls in the middle", ola: [0.0, 5] },
   CHURCH: { what: "crosses small in front, the white wall behind them fills the picture: giant shadows of lids against kelp stalks", shadows: true },
