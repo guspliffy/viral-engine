@@ -6,7 +6,7 @@ Cameras = DP.CAM names. Every shot has a slow push or drift (1.00 -> 1.04 to 1.1
 | mood | sea | home | home + night outside | night | home | night -> sea at 10 | sea, dark after the snap | sea | sea | sea; 20 ends won | won | straw | morn | morn |
 | Liv's feet | right foot GREY SOCK, left boot | boots | (not seen) | boots | - | boots | boots | boots | right boot comes off -> sock | sock right | sock right | sock right | big black shoe right | big black shoe right |
 | Liv's cap | yellow, on | off, plaits | off, plaits | on | - | on | on | on | on | on | on | off, plaits | off, plaits | on |
-| Ola's cap / vest | on / on | off / no vest | - | - | off / no vest | - | off / no vest (he ran out as he sat) | same: no cap, no vest | same | same | same | same | same | cap + vest on |
+| Ola's cap / vest | OFF / OFF | off / no vest | - | - | off / no vest | - | off / no vest (he ran out as he sat) | same: no cap, no vest | same | same | same | same | same | cap + vest on |
 | bowl | - | on the table | - | full, steam white | table | full, steam white, BLUE from 10 | empty, falls | - | - | - | - | - | - | small bowl + spoon |
 | shells | shut; 2: ONE opens | - | - | not seen (back) | - | 9 shut, one twitches; 10 ALL OPEN; 11 open | snap shut | crowd: open lights | - | 17 shut (frame 0); 19 open; 20 lights go out | - | - | - | - |
 | dead's eyes | shut | | | | | | | | | shut | 21: ALL OPEN at once | | | |
