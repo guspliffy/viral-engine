@@ -10,6 +10,7 @@
 //     view "LEGS" (33: u 0 .. STAGE.swing[1], about 2.8 s; no head is drawn, it is above the frame) | "REVEAL" (34: u STAGE.open[0] .. 1, about 4 s; hold the last picture: only t moves the laces). Every joint waits, creeps, snaps: run u linear in time, never eased.
 //     Placement comes from VP.VIEWS. Other camera: stand: [x, y, k] (Dad's head centre while he stands; floor = y + 5.9 k), x, y, k (head and px per hh of the unfolded body), plant: [x, y] (sole of the planted boot), lock: [x, y] (the toe ends there)
 //     light: { from: [x, y] the candle, a 0..1 its strength, ice 0..1 the blue edge }      gain (1.38 in REVEAL, 1.3 LEGS) = its colours start brighter because R.light darkens the room over it; 1 = the pure palette
+//     keyBoot: [k in hh, yaw, pitch, ang] of the boot at the lock (SB: [.8, -22, -50, 6] = tiptoe from above), bootCold 0..1 (1; 0 = that boot keeps its own dark leather)
 //     by hand (left out = the move's own): yaw pitch roll jaw eyes slack look [x, y] of the head · snow 0..1 on the boots · headSnow
 //     DRAW 34:  R.back, T.back, Mother + Astrid at the wall, T.mid (head, jaw, wood dust), Nils, R.table, R.things, R.front, T.front (the near arm and the planted boot), R.light, R.lockLight (from u .7 on). lock: R.at.keyBow + [14, -34] = the toe on the key. Whole picture: CLIP/proof/frames.mjs f34
 //     DRAW 33:  R.back, T.svg, R.table, R.things, Nils, R.front, R.light
