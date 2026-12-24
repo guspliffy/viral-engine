@@ -44,7 +44,7 @@ export const F = {};
 F["1"] = (t = 1.2, o = {}) => {
   begin("sea"); const cam = DP.cam("ROW", { dx: 0.22 }), S = Y.yard(cam, t, { waterOver: 0.35, seaGlow: 0.5, snow: 0.4 });   // cross 12 stays BEHIND Ola: S.front is drawn before the children
   const kids = put(mk("pig1", () => N.piggyback({ a: ola(), b: livSock(), look: 0.42, fear: 1, faceB: { expr: "fright", blink: 0, sea: 0.3, seaFrom: 1, look: [0.6, -0.2] } })), t, cam, -0.1, 17.5, -14), cap = kids.at.cap;
-  const d = B.draug("climb", { ...st(cam, -0.1, 19.7), t, u: 0.8, wall: Y.wallTop(cam, 0).y, flip: true, hand: [cap.x + 30, cap.y - 30], look: [cap.x, cap.y], part: 0.4, glow: 0.6 });
+  const d = B.draug("climb", { ...st(cam, -0.32, 19.7), t, u: 0.8, wall: Y.wallTop(cam, 0).y, flip: true, hand: [cap.x + 30, cap.y - 30], look: [cap.x, cap.y], part: 0.4, glow: 0.6 });
   const hand = (x, y, v, side, a) => D.groundHand({ x, y, m: 1.15 * (y - 860) / 1.39, u: clamp((t - a) / 0.35), v, side, t, seed: x }).all;
   return end(S.back + S.mid + d.back + S.front + Y.shadowUnder(cam, -0.1, 17.5, 0.6) + S.light + hand(190, 1530, 1, 1, 0.4) + hand(850, 1500, 1, -1, 0.5) + kids.svg + d.front + d.hands + hand(730, 1800, 1, -1, 0.8) + scr(d.light), o);   // S.light BEHIND the children: it washes their colours out
 };
@@ -123,8 +123,8 @@ F["8"] = (t = 0.62, o = {}) => {
   return end(R.back + O.svg + R.front + R.light, o);
 };
 F["24"] = (t = 1.2, o = {}) => {
-  begin("straw"); const R = DO.home("STRAW", t, { hits: [0.9, 1.9, 2.9] }), W = close(mk("watch", () => N.watch({ a: ola(), b: livHome("sock"), window: 1 })), t, 0, [410, 940, 195], 4), id = DR.uid("hp");
-  return end(R.back + R.mid + W.svg + `<clipPath id="${id}"><rect x="-200" y="1440" width="1500" height="700"/></clipPath><g clip-path="url(#${id})">${R.mid}</g>` + R.front + R.light, o);   // the straw heap once more over the front face of the blanket
+  begin("straw"); const R = DO.home("STRAW", t, { hits: [0.9, 1.9, 2.9] }), W = close(mk("watch", () => N.watch({ a: ola(), b: livHome("sock"), window: 1, y: 0.25 })), t, 0, [410, 940, 195], 4), id = DR.uid("hp");
+  return end(R.back + R.mid + W.svg + `<clipPath id="${id}"><rect x="-200" y="1475" width="1500" height="700"/></clipPath><g clip-path="url(#${id})">${R.mid}</g>` + R.front + R.light, o);   // the straw heap once more over the front face of the blanket
 };
 F["25"] = (t = 2.1, o = {}) => {
   begin("straw"); const R = DO.home("NIGHTWIN", t, { hits: [0.3, 1.3] }), O = close(mk("sit25", () => N.watch({ a: ola(), b: livHome("sock") })), 0.4, 0, R.people.ola, 6), G = close(mk("win", () => N.atWindow({ a: gran(), hand: "R", side: "R" })), t, 0, R.people.gran, 112), f = G.at.flame;
@@ -132,7 +132,7 @@ F["25"] = (t = 2.1, o = {}) => {
   return end(R.back + O.svg + R.mid + G.svg + R.front + R.light + c.light, o);
 };
 F["26"] = (t = 1.7, o = {}) => {
-  begin("morn"); const R = DO.home("STRAWM", t, {}), W = close(mk("wake", () => N.wakeHim({ a: ola(), b: livHome("shoe") })), t, 1, R.people.liv, 0), id = DR.uid("hp");
+  begin("morn"); const R = DO.home("STRAWM", t, {}), W = close(mk("wake", () => N.wakeHim({ a: ola(), b: livHome("shoe"), y: 0.2 })), t, 1, R.people.liv, 0), id = DR.uid("hp");
   return end(R.back + R.mid + W.svg + `<clipPath id="${id}"><rect x="-200" y="1300" width="1500" height="800"/></clipPath><g clip-path="url(#${id})">${g("translate(0 -130)", R.mid)}</g>` + g("translate(0 -95)", R.front) + R.front + R.light, o);
 };
 
