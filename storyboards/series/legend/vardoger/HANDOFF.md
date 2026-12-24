@@ -1,6 +1,6 @@
 # HANDOFF: legend-vardoger (He is already home; Norway; recipe A, all code)
 A new thread reads this file + `docs/rules/cards/build.md` + `design/DESIGN.md`; the folklore paper by section when a step needs it.
-**STATUS 24 Dec 2026: STORY LOCKED in the night on Jonny's word "Settle them for me tonight" (02:01 Berlin, coordinator's card). Coding ordered 02:00 Berlin ("start the coding when you can"). Voices final in vo/.** STORY.md v2 (34 shots, ~92 s at normal speed, ~85 s posted) + lines.json (24 lines) + SETTLED-TONIGHT.md (what he sees in the morning). Not for the build: OPTIONS, SOURCE-NOTES, *-v1.
+**DELIVERED 24 Dec 2026, see DELIVERY.md.** **STATUS 24 Dec 2026: STORY LOCKED in the night on Jonny's word "Settle them for me tonight" (02:01 Berlin, coordinator's card). Coding ordered 02:00 Berlin ("start the coding when you can"). Voices final in vo/.** STORY.md v2 (34 shots, ~92 s at normal speed, ~85 s posted) + lines.json (24 lines) + SETTLED-TONIGHT.md (what he sees in the morning). Not for the build: OPTIONS, SOURCE-NOTES, *-v1.
 ## Decided by Jonny (cards, 24 Dec, Berlin time; what was not picked is in OPTIONS.md)
 - 01:55 The father at the table is a good spirit who guards them (Dad's vardøger). He says "Don't open." The girl opens, Dad comes in, all is well. Then on the stairs: boots, a cough, the key. "Dad will be home in ten minutes."
 - 01:57 The thing outside looks like Dad the whole time. We see it for real only at the very end: long and thin, it wore Dad's boots on its hands.
