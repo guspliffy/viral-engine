@@ -267,9 +267,9 @@ one("s2-floor", H(23, "porch"), -18, 0.4, { take: 0 }); one("chair-moan", H(23, 
 one("horse-walk", H(24, "cart"), -17, 1.75, { on: true, pan: [0, 0.8, 1.7], stop: H(24, "B"), fo: 0.25 });
 one("men-laugh", H(24, "cart", 0.3), -27, 1.2, { take: 1, on: true, pre: "lowpass=f=1400,highpass=f=300,", stop: H(24, "B"), fo: 0.3, pan: 0.6 });
 const TW = H(24, "twitch");
-slice(shelf("iron-slam", 1).file, shelf("iron-slam", 1).skip, TW - 0.005, 0, 0.28, { pre: rate(0.9), fo: 0.06, label: "TWITCH iron" });
-one("thump-wood", TW, 1, 0.3, { take: 1 }); one("knock-three", TW, -5, 0.15, { fo: 0.05 });
-ring(TW + 0.03, -9);
+slice(shelf("iron-slam", 1).file, shelf("iron-slam", 1).skip, TW - 0.005, -3, 0.28, { pre: rate(0.9), fo: 0.06, label: "TWITCH iron" });
+one("thump-wood", TW, -2, 0.3, { take: 1 }); one("knock-three", TW, -8, 0.15, { fo: 0.05 });
+ring(TW + 0.03, -11);
 one("chest-lid", H(24, "lid"), -9, 0.55, { fo: 0.15 }); one("vl-key-lock", H(24, "key"), -13, 0.7, { take: 0 }); one("chair-moan", H(24, "sit"), -15, 1.1, { pre: rate(0.75) }); one("dr-mattress-creak", H(24, "sit", 0.05), -21, 0.9, { take: 3 });
 // ==== 25: the same creak, softer
 one("dr-mattress-creak", H(25, "creak"), -14, 1.9, { take: 1, on: true }); one("ax-creak", H(25, "creak", 0.05), -19, 0.9, { take: 1, on: true });
