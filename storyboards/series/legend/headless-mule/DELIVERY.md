@@ -8,7 +8,7 @@ Cover: `cover/headless-mule-cover-9x16.jpg` in the same project folder, painted 
 - headcheck: 5 neck jumps, all meant (a turn, two cuts inside a shot, the swing in 20, the bridle torn off). handcheck 28 and cutcheck 12 notes: the largest looked at on the finished film, all planned moves or cuts to a new picture. motioncheck: 41 fast moves, no dead hold.
 - contactcheck judged nothing: this film doesn't write its contacts into that list. Contacts were looked at by eye in the frame check.
 - openingcheck FAIL on one point, left on purpose: at 5.1 s it sees two alike pictures. It is one shot, the girl awake in bed, and the firelight that races over her is the event.
-- precheck as one command was stopped after 4 min 40 (it runs its checks one after the other); its checks were run one by one instead, except legcheck and scalecheck. Next fix below.
+- precheck in full on the finished film (with the next fix below, 2 min 17): 140 notes, no fault besides the opening note above; 9 of them are feet that point up a little in 5 shots (19, 22 the clearest).
 - Render: 3500 of 3500 frames. Mix: -14.1 LUFS, -2 dBTP at 1x (posted file -14.3 LUFS, peak -1.7 dBFS); every line 6 dB or more over the rest; effects take their times from the picture.
 
 ## Changed in the one check and fix pass
@@ -39,5 +39,5 @@ Cover: `cover/headless-mule-cover-9x16.jpg` in the same project folder, painted 
 | Story (own thread, get_session) | - | $4.68 |
 | Build thread | $88 card target, 4 % = $56 | not measurable this time: get_session shows only $9.28 for the last part, the earlier parts and the helpers are gone from the machine. My estimate from the helpers' sizes: about $70 |
 
-Together about $75 (estimate), roughly 5 % of the weekly limit: over the target of 4 %. Why: 13 Opus helper runs; the faces and the flames were built once from the text and again beside the paintings.
+Together about $75 (estimate), roughly 5 % of the weekly limit: over the target of 4 %. Why: at least 11 Opus helper runs; the faces and the flames were built once from the text and again beside the paintings.
 Time: 10:49 to about 15:30 Berlin, with a pause for the usage limit and 1.5 h until the look was approved (voices and timing ran meanwhile). One farm render.
