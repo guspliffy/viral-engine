@@ -3,11 +3,16 @@ import * as KK from "../../legend-kk-look.mjs";
 import * as KP from "../../legend-kk-plan.mjs";
 import { snap } from "../../../../../storyboards/series/legend/karakoncolos/tools/snap.mjs";
 import { comb, combNear } from "./kara-comb.mjs";
+import { karaHead } from "./kara-head.mjs";
+import { readFileSync } from "node:fs";
 import { resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "../../../../.."), OUT = process.argv[3] ?? resolve(ROOT, "out/kk/m1"), { M, E } = KK;
 const frame = (md, f, bg) => { KK.resetIds(); KK.mood(md); const inner = f(); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">${KK.defs()}<rect width="1080" height="1920" fill="${bg ?? KK.mix(M.sky, M.sky2, 0.4)}"/>${inner}</svg>`; };
+const REF = resolve(ROOT, "storyboards/series/legend/karakoncolos/design/ref"), pic = (f) => ({ label: f, svg: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"><image href="data:image/jpeg;base64,${readFileSync(`${REF}/${f}.jpg`).toString("base64")}" width="1080" height="1920"/></svg>` });
+const big = { x: 559, y: 843, k: 614, yaw: 0, pitch: 0, open: 1, look: [0, 0] }, i1 = { x: 470, y: 515, k: 370, yaw: 14, pitch: 4, roll: -31, open: 1, look: [0.1, 0.35] };
 const JOB = {
+  async head() { const H = (md, o, bg) => frame(md, () => karaHead(o).svg, bg ?? "#0a1020"); await snap([pic("kara-big-v3"), { label: "big", svg: H("snow", big) }, pic("key-i1-v2"), { label: "i1", svg: H("snow", i1) }], `${OUT}/head.jpg`, { w: 540, cols: 2 }); },
   async comb() {
     const eye = () => `<ellipse cx="560" cy="960" rx="150" ry="96" fill="${M.white}"/><circle cx="560" cy="960" r="70" fill="${M.iris}"/>`;
     await snap([
