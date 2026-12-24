@@ -134,9 +134,9 @@ export const THUDS = [0.32, 0.78, 1.24, 1.68];   // carpenter, plaits, old man, 
 const rowAt = (s) => D.ORDER.map((_, i) => { const T = i < 3 ? THUDS[i] : THUDS[3] + 0.09 * hash(i * 3.3), a = T - 0.52; return s < T ? 0.6 * clamp((s - a) / 0.52) ** 1.25 : 0.6 + 0.4 * clamp((s - T) / 0.75); });
 export const st18 = (s, d) => ({ t: s, d, u: rowAt(s), jolt: THUDS.reduce((v, T, i) => v + (i === 3 ? 2 : 1) * pop(T, 0.25, s), 0) });
 export function P18A(S) {
-  const { t } = S, cam = DP.cam("LONGROW", { dx: 0.12 * soft(0, 2, t), py: 960 + 9 * S.jolt * Math.sin(t * 75), zoom: 1 + 0.03 * soft(0, 2, t) }), Yd = Y.yard(cam, t, { snow: 0.4, seaGlow: 0.4 }), R = D.row(t, { cam, u: S.u });
-  const kids = place(mk("stand18", () => N.piggyback({ a: ola(), b: liv(), mode: "stand", look: (q) => 0.55 + 0.35 * Math.sin(q * 2.4), side: "R" })).at(t), cam, -2.3, 5.2, 40);
-  return thin(Yd.back + Yd.mid + R.back, 1.3) + Y.shadowUnder(cam, -2.3, 5.2, 0.6) + thin(kids.svg, 0.8) + R.mid.map((q) => thin(q.svg, q.i > 3 ? 1.3 : 0.7)).join("") + Yd.front + Yd.light;
+  const { t } = S, cam = DP.cam("LONGROW", { dx: 0.74 + 0.12 * soft(0, 2, t), dz: 1.3, dh: -0.4, dhead: -4, py: 850 + 9 * S.jolt * Math.sin(t * 75), zoom: 1 + 0.03 * soft(0, 2, t) }), Yd = (cam.hy -= 40, Y.yard(cam, t, { snow: 0.4, seaGlow: 0.4 })), R = D.row(t, { cam, u: S.u, stand: [0.1, 0.62, 0.95, 1.28, 1.15, 0.98, 0.8, 0.62, 0.45, 0.28, 0.12, -0.05] });   // the far ones stand further left: all twelve heads and lids stay in the picture
+  const kids = place(mk("stand18", () => N.piggyback({ a: ola(), b: liv(), mode: "stand", look: (q) => 0.55 + 0.35 * Math.sin(q * 2.4), side: "R" })).at(t), cam, -2.35, 8.6, 40);
+  return thin(Yd.back + Yd.mid + R.back, 1.3) + Y.shadowUnder(cam, -2.35, 8.6, 0.6) + thin(kids.svg, 0.8) + R.mid.map((q) => thin(q.svg, q.i > 3 ? 1.3 : 0.7)).join("") + Yd.front + Yd.light;
 }
 export function P18E(S) {
   const { t } = S, u = soft(1.7, 3.7, t), cam = { world: "yard", x: 3.5 - 0.2 * u, z: 9.3 + 1.7 * u, h: 2.9 - 0.15 * u, head: -23 + 3 * u, f: 1650, hy: 640 + 9 * S.jolt * Math.sin(t * 75) }, Yd = Y.yard(cam, t, { snow: 0.4, seaGlow: 0.6 }), R = D.row(t, { cam, u: S.u, stand: [0, 0, 0, 0, 0, 0, 0, 0.1, 0.1, 0.1, 0.1, 0.1] });
