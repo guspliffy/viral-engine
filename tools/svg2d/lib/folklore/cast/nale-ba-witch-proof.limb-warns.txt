@@ -1,0 +1,7 @@
+# W3, 23 Dec 2026: findings left for the director (crops looked at on the proof; intended lines are the director's)
+# S07 ARM_SHORT witch.R, witch.L: seen steeply from above, both arms foreshortened
+# S10 ARM_SHORT witch.L: 1.89 of 1.9 | S10 ELBOW_UP witch.R: she creeps over the ridge, elbow high like an insect
+# S17 ARM_POP witch.R: last sample only, the arm is already out of the picture at the top
+# S26 ARM_SHORT witch.L (umbrella, forearm folded up) and witch.R (reaches toward us, sash over the hand)
+# S05 HAND_EDGE witch.R: the finger rises from the lower edge, wrist below the frame
+# S28 HAND_POP witch.R: one sample at 71 px (limit 70), the hand slips away behind the edge
