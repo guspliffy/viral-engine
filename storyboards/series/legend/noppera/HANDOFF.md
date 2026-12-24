@@ -1,6 +1,6 @@
 # HANDOFF: legend-noppera-bo (Was it like this?; the faceless ghost, Japan; recipe A, all code)
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
-**STATUS: STORY v3 LOCKED, LOOK OK, BUILD ORDERED by Jonny 24 Dec 2026 15:38 Berlin (card "Lock it and build it", cmsg_01YCKTvBCTSRKePBnonvhTQZJFU2bMpCq9M9ATpy7mJ31h).** He was told the last builds cost about $50 to $120.
+**STATUS: DELIVERED 24 Dec 2026 (DELIVERY.md), clip PR waits for "merge it". Before: STORY v3 LOCKED, LOOK OK, BUILD ORDERED by Jonny 24 Dec 2026 15:38 Berlin (card "Lock it and build it", cmsg_01YCKTvBCTSRKePBnonvhTQZJFU2bMpCq9M9ATpy7mJ31h).** He was told the last builds cost about $50 to $120.
 ## Decisions
 - Jonny 24 Dec 13:38 Berlin picked the concept; 14:06 "feel free to choose the stories"; 14:07 "choose what you think is best the stories need to be really good" (project chat). The thread chose the rest, OPTIONS.md says what and why.
 ## Files (/mnt/project-files/videos/folklore-legend/noppera-bo/)
