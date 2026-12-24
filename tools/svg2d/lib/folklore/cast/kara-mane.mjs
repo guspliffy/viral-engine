@@ -16,7 +16,7 @@ export function lock(pts, w, o) {
   if (o.rim) s += pen(open([0.45, 0.65, 0.82, 0.98].map((u) => off(u, -lo * 0.75))), Math.max(1.6, k * 0.008), o.rim, 0.85);
   if (o.ice > 0) { let ic = ""; const N = o.nIce ?? 3; for (let j = 0; j < N; j++) { const p = off(lerp(0.5, 0.95, (j + rnd(sd, j + 50) * 0.7) / N), lo * 0.7); ic += icicle(p, k * (0.05 + 0.15 * rnd(sd, j + 60)) * o.ice, k * 0.0085 * (0.6 + 0.6 * rnd(sd, j + 61))); } s += `<path d="${ic}" fill="${mix(M.ice, M.iceL, 0.35)}" stroke="${mix(INK, M.ice, 0.3)}" stroke-width="${R(Math.max(0.8, k * 0.0034))}"/>`; }
   if (o.snow > 0) { let d = "", sh = "", sp = ""; const u0 = o.s0 ?? 0.36, N = 2; for (let j = 0; j < N; j++) { const a0 = u0 + j * 0.27 + 0.05 * rnd(sd, j + 70), a1 = a0 + 0.2 + 0.1 * rnd(sd, j + 72), e = (z, v) => off(lerp(a0, a1, z), -lo * v), T = [e(0, 0.8), e(0.2, 1.12 + 0.25 * o.snow), e(0.55, 1.2 + 0.4 * o.snow), e(0.85, 1.25)], bt = (v) => [e(1, v ? 0.8 : 0.9), e(0.8, 0.45 - 0.2 * v), e(0.62, 0.62 - 0.2 * v), e(0.42, 0.22 - 0.3 * v), e(0.2, 0.55 - 0.2 * v)]; d += curve([...T, ...bt(0)], [0, 4]); sh += curve([...T, ...bt(1)], [0, 4]); for (let z = 0; z < 4; z++) { const p = off(a0 + (a1 - a0) * rnd(sd, z + j * 9 + 80), -lo * (0.5 - 1 * rnd(sd, z + j * 9 + 90))); sp += `M${R(p[0])} ${R(p[1])}h0`; } }
-    s += fill(sh, mix(M.snowS, M.furS, 0.25)) + fill(d, mix(M.snowL, M.iceL, 0.5)) + pen(sp, k * 0.011, M.snowL, 0.85); }
+    const sa = clamp(o.snow * 5); s += fill(sh, mix(M.snowS, M.furS, 0.25), sa) + fill(d, mix(M.snowL, M.iceL, 0.5), sa) + pen(sp, k * 0.011, M.snowL, 0.85 * sa); }
   return s;
 }
 const UP = -90;
