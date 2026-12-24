@@ -6,6 +6,7 @@ import { execFileSync } from "node:child_process";
 import * as PE from "../../legend-pe-look.mjs";
 import * as PL from "../../legend-pe-plan.mjs";
 import * as TL from "./pesta-tools.mjs";
+import * as CL from "./pesta-cloth.mjs";
 const require = createRequire("/home/user/viral-engine/x.js"), REF = "/home/user/viral-engine/storyboards/series/legend/pesta/design/ref/", V = PL.VIEWS;
 const arg = process.argv.slice(2), oi = arg.indexOf("--out"), OUT = oi >= 0 ? arg.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/pesta/sheets";
 const lab = (s, x, y, z = 18) => `<text x="${x}" y="${y}" font-family="sans-serif" font-size="${z}" fill="#fff">${s}</text>`;
