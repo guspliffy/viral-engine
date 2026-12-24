@@ -1,0 +1,311 @@
+// Pesta: THE GIRL IN EVERY SHOT (P1, 24 Dec 2026). makeRypa of base/people/pesta-girl.mjs, posed and laid into the views of legend-pe-plan.mjs, with the face of pe-girl-head.mjs.
+// ============================== USAGE ==============================
+//   import * as PG from "./folklore/cast/pe-girl.mjs";      per frame: PE.resetIds(); PE.mood(...) FIRST
+//   const g = PG.girl("steal", { t, u: 0.4 }), b = TL.broom(g.at.broom, { t });      svg += g.back + b.svg + g.front + g.hands
+//   girl(pose, st) -> { back, front, hands, all, at }       all = back + front + hands (nothing in between)
+//      ORDER:  back -> the THING (broom, bundle; written behind every pose) -> front -> hands.      front / hands may be "".      A thing that is not named lies behind all of her.
+//   st, for every pose (all optional):
+//     t (s: breath, blinks, braids, tears) | state "home" | "wild" | "new" (default behind the pose) | dust 0..1 (default behind the pose) | view (name in PL.VIEWS) | head { x, y, k, yaw, pitch, roll }: laid over the view's numbers, so { yaw: 40 } turns only the head | dx, dy px: the whole girl moves
+//     expr (pe-girl-head.mjs; a name, { from, to, u } or { name, ...}) | look [-1..1, -1..1] | talk 0..1 | cluck 0..1 | blink (left out = by itself; 0 = never) | tear 0..1
+//     jerk 0..1 (how much the head moves like a bird's; default 1 in "wild" where the list says J, else 0) | jseed
+//     rim { side: 1 | -1, col, a } (left out = by the mood: fire or snow light from st.light; false = none) | light 1 | -1 (from the right / left) | shake px (trembles) | drag [x, y] hh (braids and loose hair fly) | breath 0..2 | lean deg (more to us +), side deg, turn deg (body)
+//     u 0..1 = the way through the pose (easing is YOURS: pass eased numbers)      broom / bundle { end: [x, y], tips: [x, y] } = where the thing is (left out = the view's numbers of the plan)      a, b [x, y] = the two grips by hand (e.g. TL.turnBroom(..).grips as { x, y })
+//   at (screen px): crown chin mouth nose eyeL eyeR ear top (where a bird sits) | handL handR (grip of the SCREEN left / right hand) | tipL tipR | shL shR elL elR | hip chest k | broom / bundle { end, tips } = the thing as she holds it NOW: feed it to TL.broom / TL.bundle | + what the pose names
+//
+//   crouchHush   1, 33  DOOR_A DOOR_B   crouched, both hands over the mouth. u 1 = hands on the mouth, 0 = under the chin.  state home (33: "new").                     all lies IN FRONT of the broom
+//   peek         2      TEETH      half a face, no hands.                                                                                                          back, then the rake's teeth
+//   underTable   6      BOOK       hand 0..1: her SCREEN right hand reaches for the handle (a [x, y]), closes at 1.                                                    back, broom, hands
+//   steal        9      THEFT      reach 0..1 (hands come and close round the handle), u 0..1 (the broom sinks from .from to .to), catch 0..1 (her arm shoots under the twigs).  at.broom at.catch   back, broom, front, hands
+//   uncovered    12     DRAG       u 0..1 bends over the broom and presses it under her.  dust 0.8.  at.broom                                                         back, broom, hands
+//   flatAbove    13     ABOVE      straight from above, flat on her belly. The broom UNDER her: at.broom.  strand [x, y] = one strand of hair pulled to this point.  breath 0 = dead still.   broom, back
+//   cheekFloor   14, 15 EYE SHADOW view: "EYE" (default) | "SHADOW"; big face on the ground, one hand before the chin.  at.floor (y of the ground).                       back
+//   feetTable    5      FALL       u 0..1 the two bare feet pull themselves in under the table's edge (edge = y of it: she is cut off above).                         back
+//   bedSide      17     DAWN       u 0..1 the hand strokes along the sheepskin (from, to [x, y]).  wait 0..1 head sinks.                                             after the bed.  back, hands
+//   throwFire    18     FIRE       u 0 (holds the broom over the pit: at.broom) .. 0.35 (lets go) .. 1 (arms sunk).  Draw the broom only while u < 0.35.            back, broom, hands, then the pit
+//   trudge       19     BIRCH      from behind through deep snow. u 0..1 along PL.VIEWS.BIRCH.path (feet), steps by themselves (steps: 5); stop 0..1 stands still, headTurn deg (+ = to the screen right).  at.broom at.snow { x, y, w }   back, broom, front
+//   sitBirds     20  J  ROCK       u 0..1 looks up to the bird on her head and laughs.  bird: at.top.                                                                  back
+//   profileCluck 21  J  MOON       cluck.                                                                                                                             back
+//   sweepOut     22     SWEEP      turn = u of TL.turnBroom (not clamped), sweep 0..1 = the ONE stroke (0 .. 0.18 swings back, 0.18 .. 0.7 the stroke to the screen left, then runs out).  at.broom at.fan [x, y] (the twigs)   back, broom, hands, then the snow wall
+//   stepWait     23  J  STILL      whole figure; u 0..1 one step towards us; the broom stands in her SCREEN right hand, twigs up: at.broom.                          back, broom, hands
+//   eyesTwigs    24     TWIGS      face and shoulders only.                                                                                                           back, then the twigs
+//   dig          25a J  BURY       u 0 (stone up) .. 1 (stone in the hole), hole [x, y].  at.stone.  The stone is drawn here.                                          back, hands
+//   lifted       25b    BURY       held under the arms, legs kick by themselves (kick 0..1).  at.pits [[x, y], [x, y]] = where his thumbs lie; his hands go OVER hers.     back
+//   getBundle    26     GIVE       u 0 (arms hang stiff) .. 1 (the bundle lies in her arms).  at.bundle                                                                back, bundle, hands
+//   tableSit     28     FULL       on a stool, the bundle upright in her SCREEN right arm; pull 0..1 pulls it away from the boy, both arms round it.  at.bundle at.seat   back, bundle, hands
+//   asleep       29     KNOT       in bed, arms slipped off the bundle; slip 0..1.  at.fold (y).                                                                       back, bundle, hands, then the quilt
+//   wakeEmpty    30     EMPTY      u 0..1 eyes open and the arms feel the empty place (feel -1..1 = by hand).                                                       after the bed.  back, hands
+//   bigScream    32     SCREAM     both arms round the broom, twigs up; u 0..1 the cry goes through the whole body; loosen 0..1 her fingers are opened (0 .. 0.6), then the broom is gone (0.6 .. 1: arms reach after it; draw it in the mother's hands then).  at.broom   back, broom, hands
+//   stand        any    any        stands, arms hang; hold 0..1 folds both hands before the chest.                                                                      back
+//   jerk(t, seed, amp), blinkAt(t, seed), GIRL_EXPR are passed on from pe-girl-head.mjs.      The broom is 3.2 hh long where the plan gives no numbers.
+// ===================================================================
+import * as PE from "../../legend-pe-look.mjs";
+import * as PL from "../../legend-pe-plan.mjs";
+import { makeRypa } from "../base/people/pesta-girl.mjs";
+import "../base/moves.mjs";   // first: the base files import each other in a ring
+import { scene, camera, reach, within, solved, surf, resetIds } from "../base/figure.mjs";
+import { hand as handArt, arm as armArt, HANDS as SHAPE, taperLine } from "../base/limbs.mjs";
+import { standing } from "../base/stand.mjs";
+import { kneelTall } from "../base/moves-pair.mjs";
+import { girlHead, GIRL_EXPR, blinkAt, jerk } from "./pe-girl-head.mjs";
+import { curve, brush } from "./sk-inga-head.mjs";
+import { turnBroom, TURN } from "./pesta-tools.mjs";
+import { logArm, logHand } from "../../limbs.mjs";
+import { add, sub, mul, dot, len, unit } from "../../kit/skeleton.mjs";
+import { mv } from "../../kit/skeleton.mjs";
+export { jerk, blinkAt, GIRL_EXPR };
+const { lerp, clamp, uid, mix: mixC } = PE, D = Math.PI / 180, sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); }, L2 = (a, b, u) => a.map((v, i) => lerp(v, b[i], u)), sdOf = (S) => (S === "L" ? 1 : -1), R1 = (v) => Math.round(v * 10) / 10;
+
+// her fist round a handle: the mitten of the base's fist, a short thumb across it, two soft lines = three lobes
+SHAPE.peHold ??= { ...SHAPE.fist, t: [[0.3, -0.27], [0.38, -0.255], [0.46, -0.225], [0.53, -0.175]], tw: [0.1, 0.09], n: [[[0.73, -0.01], [0.63, 0.005], [0.52, 0.0]], [[0.715, 0.145], [0.62, 0.14], [0.52, 0.125]]] };
+
+// ---------- one person per mood
+const KEPT = new Map(), personOf = (state, dust = 0) => { const q = Math.round(dust * 10) / 10, key = [state, q, ...PE.moodNow().map((v) => (typeof v === "number" ? v.toFixed(2) : v))].join("|"); if (!KEPT.has(key)) { if (KEPT.size > 40) KEPT.clear(); KEPT.set(key, makeRypa({ state, dust: q })); } return KEPT.get(key); };
+const ids = (svg) => { const u = uid("p") + "_"; return svg.replace(/(id="|#)mb/g, `$1${u}`); };   // the base counts its ids by itself: here they get the frame's own prefix
+// smaller picture: a shape that is written more than once is written once; the straight-sided cloth marks lose their tenths
+const thin = (P, e) => { if (P.length < 4) return P; const a = P[0], b = P[P.length - 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); let m = 0, j = 0; for (let i = 1; i < P.length - 1; i++) { const d = l < 1e-6 ? Math.hypot(P[i][0] - a[0], P[i][1] - a[1]) : Math.abs((P[i][0] - a[0]) * dy - (P[i][1] - a[1]) * dx) / l; if (d > m) { m = d; j = i; } } return m <= e ? [a, b] : [...thin(P.slice(0, j + 1), e).slice(0, -1), ...thin(P.slice(j), e)]; };
+const polyLine = (d, e) => d.replace(/M([^MZ]*)(Z?)/g, (m, q, z) => { const P = q.split("L").map((p) => p.trim().split(/[ ,]+/).map(Number)); if (P.some((p) => p.length !== 2 || p.some(Number.isNaN))) return m; let S = P; if (z && P.length > 6) { const h = P.length >> 1; S = [...thin(P.slice(0, h + 1), e).slice(0, -1), ...thin([...P.slice(h), P[0]], e).slice(0, -1)]; } else S = thin(P, e); let o = "", px, py; S.forEach(([x, y], i) => { x = Math.round(x * 2); y = Math.round(y * 2); o += i ? `${(x - px) / 2} ${(y - py) / 2} ` : `M${x / 2} ${y / 2}l`; px = x; py = y; }); return o.trim().replace(/ -/g, "-").replace(/(^|[ l-])0\./g, "$1.") + z; });
+function slim(out, e) {   // { back, front, hands }: the shared shapes are kept in back, which is always drawn
+  const K = Object.keys(out), n = new Map(); for (const q of K) { out[q] = out[q].replace(/ d="(M[^"a-zA-KN-Y]*)"/g, (m, d) => ` d="${polyLine(d, e)}"`); for (const m of out[q].matchAll(/<path d="([^"]{70,})"/g)) n.set(m[1], (n.get(m[1]) ?? 0) + 1); }
+  const id = uid("q"), name = new Map(); let i = 0, defs = ""; for (const [d, c] of n) if (c > 1) { name.set(d, `${id}_${i++}`); defs += `<path id="${name.get(d)}" d="${d}"/>`; }
+  if (defs) for (const q of K) out[q] = (q === "back" ? `<defs>${defs}</defs>` : "") + out[q].replace(/<path d="([^"]{70,})"/g, (m, d) => (name.has(d) ? `<use href="#${name.get(d)}"` : m)); return out;
+}
+const RIM = { hearth: 0.85, cold: 0.45, valley: 0.7, day: 0.35, night: 0.75, home: 0.55, eve: 0.7, dread: 0.7 };
+const rimOf = (st) => { if (st.rim === false) return null; if (st.rim) return st.rim; const [m] = PE.moodNow(), side = st.light ?? 1, warm = ["hearth", "home", "eve"].includes(m); return { side, col: warm ? (m === "home" ? PE.M.strawL : PE.M.rimW) : PE.M.rimC, a: RIM[m] * 0.8 }; };
+
+// the plaits lie where they would lie on her standing still; they sway a little and lag behind drag
+const N = 9; function plaits(st, cam) {
+  const P = st.P, s = solved(st), t = st.t ?? 0; if (!P.hang) return null; const d = st.drag ?? [0, 0];
+  return P.hang.map((H, h) => { const sg = Math.sign(H.root[0]), W = (v) => add(s.J.head, mv(s.Rh, mul(v, P.headSize))), nI = st.neckIn ?? 0, root = add(W(H.root), [0, -nI, 0]), y0 = P.prop.head + H.root[1] - nI, sh = P.prop.shoulder + 0.16;
+    return Array.from({ length: N }, (_, i) => { const u = i / (N - 1), y = y0 - u * H.len * 0.97, phi = sg * lerp(H.phi[0], H.phi[1], clamp((sh - y) / 0.8)), at = surf(st, Math.min(y, sh), phi, H.r * 0.9).p, p = y > sh ? L2(root, at, sm(0, 1, (y0 - y) / (y0 - sh))) : at, w = Math.sin(t * 1.7 - u * 1.4 + h * 0.8) * 0.018 * u;
+      return add(p, [(w + d[0] * u * u) * 1, -d[1] * u * u, 0.02 * u]); }); });
+}
+// ---------- a person laid into the picture: body numbers in, joints and camera out
+const headOf = (st, view) => ({ yaw: 0, pitch: 0, roll: 0, ...(PL.VIEWS[st.view ?? view]?.heads?.girl ?? {}), ...(st.head ?? {}) });
+function lay(st, view, b = {}) {
+  const state = st.state ?? b.state ?? "home", P = personOf(state, st.dust ?? b.dust ?? 0), H = headOf(st, view), t = st.t ?? 0, sk = (st.shake ?? 0) * Math.sin(t * 58), yaw = b.yaw ?? H.yaw * 0.6, br = Math.sin(t * 1.9 + 0) * (st.breath ?? 1); H.x += (st.dx ?? 0) + sk; H.y += (st.dy ?? 0) + 0.004 * H.k * br;
+  const jk = (st.jerk ?? b.jerk ?? 0) * (state === "wild" || st.jerk ? 1 : 0); let jl = [0, 0]; if (jk) { const J = jerk(t, st.jseed ?? 1, jk), J0 = jerk(t - 0.07, st.jseed ?? 1, jk); H.yaw += J.yaw; H.pitch = (H.pitch ?? 0) + J.pitch; H.roll = (H.roll ?? 0) + J.roll; jl = [clamp((J0.yaw - J.yaw) * 0.008, -0.14, 0.14), 0]; }
+  const turn = ((H.yaw - yaw + 540) % 360) - 180, pose = { pitch: 0, bend: 0, side: 0, ...(b.pose ?? {}) };
+  pose.bend += st.lean ?? 0; pose.side += st.side ?? 0; pose.breath = br; pose.breathAmp = b.breathAmp ?? 0.022; pose.head = { yaw: clamp(turn, -78, 78), nod: clamp((H.pitch ?? 0) * 0.9, -30, 30), tilt: H.roll * (Math.abs(yaw) > 90 ? -1 : 1), ...(b.head ?? {}) };
+  const q = standing(P, { t, yaw: yaw + (st.turn ?? 0), pos: [0, 0, 0], stance: b.stance, pose, ...(b.L ? { L: b.L } : {}), ...(b.R ? { R: b.R } : {}) });
+  if (b.feet) q.pose.feet = b.feet; q._s = null;
+  const c0 = camera({ x: 0, y: 0, k: H.k, yaw: 0, tilt: b.tilt ?? 0.06 }), p = c0.px(solved(q).J.head), cam = { ...camera({ x: H.x - p[0], y: H.y - p[1] - (b.neckIn ?? 0) * H.k, k: H.k, yaw: 0, tilt: b.tilt ?? 0.06 }), lt: st.light ?? 1 }; q.neckIn = b.neckIn ?? 0;
+  q.hd = { x: H.x, y: H.y, k: H.k, yaw: H.yaw, pitch: H.pitch, roll: H.roll }; q.rim = rimOf(st); q.light = st.light ?? 1; q.drag = st.drag; q.hdPast = st.past;
+  q.face = { expr: st.expr ?? b.expr, look: st.look ?? b.look ?? [0, 0], talk: st.talk ?? 0, blink: st.blink ?? blinkAt(t, 3), ...(st.tear != null ? { tear: st.tear } : {}), ...(st.cluck != null ? { cluck: st.cluck } : {}), jerkLag: jl };
+  if (b.covered) q.covered = true; q.swing = { braid: null, skirt: { o: [0, 0, 0], tw: 0, fl: 0 } };
+  const k = H.k, F = { q, cam, H, k, t, st, P, state };
+  F.w = ([sx, sy], z = 0) => [(sx - cam.x) / k, (cam.y - sy + z * k * cam.tilt) / k, z];                   // a screen point at depth z (hh toward us, 0 = the feet's line)
+  F.px = (p3) => cam.px(p3).slice(0, 2); F.J = () => solved(q).J; F.zc = solved(q).J.chest[2];
+  // a hand to a screen point; aim, palm = screen directions [right, down, toward us]; z = depth beyond the chest (hh)
+  F.to = (S, p, o = {}) => { const v = ([x, y, z = 0]) => [x, -y, z], g = { p: F.w(p, F.zc + (o.z ?? 0.45)), aim: v(o.aim ?? [0, -1, 0.2]), palm: o.palm ? v(o.palm) : undefined, pose: o.pose ?? "relax", to: o.to, u: o.u, swing: o.swing ?? 28, ...(o.pole ? { pole: o.pole } : {}), side: o.side }, lay1 = () => { const w = within(q, S, g, 0.99); reach(q, S, w.p, w); if (o.elbow) { const sh = solved(q).J["shoulder" + S], E = F.w(o.elbow, sh[2] + (o.elbow[2] ?? 0)), m = L2(sh, w.p, 0.5), m3 = m.length === 3 ? m : [...m, (sh[2] + w.p[2]) / 2]; q.pose.hands[S].elbow = add(m3, mul(unit(sub(E, m3)), 3)); q._s = null; } }; lay1();   /* o.elbow = [sx, sy, dz]: the elbow is pulled to this screen point (dz hh from the shoulder toward us) */
+    for (let i = 0; i < 5; i++) { const J = solved(q).J, f = unit(sub(J["wrist" + S], J["elbow" + S])), a = unit(g.aim), c = clamp(dot(a, f), -1, 1), w = Math.acos(c) / D, max = o.bend ?? 48; if (w <= max + 1) break; let side = sub(a, mul(f, c)); if (len(side) < 1e-3) side = [0, 0, 1]; g.aim = add(mul(f, Math.cos(max * D)), mul(unit(side), Math.sin(max * D))); lay1(); }   // a wrist bends, it does not break: the hand follows the forearm as far as it must
+    return F; };
+  F.scr = (sx) => { const J = F.J(); return (cam.px(J.shoulderL)[0] < cam.px(J.shoulderR)[0]) === (sx < 0) ? "L" : "R"; };   // which of their arms is the SCREEN left (-1) / right (1) one
+  return F;
+}
+// the layers: any of "body", "head", "L", "R" in one picture, sorted by the base
+function paint(F, sets) {
+  // an arm of a later layer is drawn whole with the body (under collar and plaits) and once more, from the elbow on, in its own layer over the thing: the same line on the same place, so no seam
+  const { q, cam, P } = F, late = Object.entries(sets).slice(1).flatMap(([, s]) => (s.includes("body") ? [] : s.filter((v) => v === "L" || v === "R")));/* "L*" = the whole arm, only there */ sets = { ...sets, back: [...new Set([...sets.back, ...late])] }; q.swing.braid = plaits(q, cam); resetIds(); let kept = null; const draw = () => (kept ??= P.draw(q, cam)), out = {}; 
+  for (const [name, set] of Object.entries(sets)) {
+    if (!set.length) { out[name] = ""; continue; } const body = set.includes("body"), head = set.includes("head"), whole = set.some((v) => v[1] === "*"), has = (S) => set.includes(S) || set.includes(S + "*"), hide = { L: !has("L"), R: !has("R") };
+    const proxy = { ...P, ...(F.bare && P.arm.over && !body && !head && !whole ? { arm: { ...P.arm, over: null } } : {}), draw: () => { if (!body && !head) return { lower: "", torso: "", headBack: "", headFront: "" }; const d = draw(); return { ...d, ...(body ? (F.lap ? { lower: "", lowerRings: undefined, lowerSets: undefined } : {}) : { lower: "", torso: "", headBack: "", hairMid: "", lowerRings: d.lowerRings, lowerSets: d.lowerSets }), ...(head ? {} : { headFront: "", headBack: body ? d.headBack : "" }) }; } };
+    const again = !body && !head && !whole, G = globalThis, logs = [G.__ARMLOG, G.__HANDLOG]; if (again) { G.__ARMLOG = G.__HANDLOG = null; }   // the second drawing of an arm is not a second arm
+    let s = ids(scene([{ ...q, P: proxy, hide }], [], cam).svg); resetIds(); if (again) [G.__ARMLOG, G.__HANDLOG] = logs;
+    if (!body && !head && !whole) { const J = solved(q).J, id = uid("f"), r = 0.3 * F.k, cap = (a, b, ra, rb) => { const an = Math.atan2(b[1] - a[1], b[0] - a[0]), A = (c, z, f) => Array.from({ length: 9 }, (_, i) => { const w = f + Math.PI * i / 8; return `${Math.round(c[0] + Math.cos(w) * z)} ${Math.round(c[1] + Math.sin(w) * z)}`; }); return "M" + [...A(b, rb, an - Math.PI / 2), ...A(a, ra, an + Math.PI / 2)].join("L") + "Z"; }; s = `<clipPath id="${id}">${set.map((S) => {
+      const e = F.px(J["elbow" + S]), w = F.px(J["wrist" + S]), h = q.hands[S] ?? {}, t = F.px(add(J["wrist" + S], mul(h.aim ?? [0, -1, 0], P.handLen))), L = P.handLen * F.k, ink = 0.03 * F.k, fr = (P.arm.widths[2] + 0.012) * F.k + ink, an = Math.atan2(t[1] - w[1], t[0] - w[0]), T = ([x, y], g) => [w[0] + (Math.cos(an) * x - Math.sin(an) * y * g) * L, w[1] + (Math.sin(an) * x + Math.cos(an) * y * g) * L];
+      const A = SHAPE[h.pose ?? "relax"], Z = h.to ? SHAPE[h.to] : A, th = [A.t, Z.t].flatMap((c) => [1, -1].map((g) => cap(T(c[1], g), T(c[3], g), 0.14 * L + ink, 0.12 * L + ink))), mw = (c) => Math.max(...c.m.map((v) => Math.abs(v[1]))), ml = (c) => Math.max(...c.m.map((v) => v[0])), m = Math.max(mw(A), mw(Z)) * L + ink, l = Math.max(ml(A), ml(Z)); void t;
+      return [cap(L2(e, w, F.cuffOnly?.[S] ? clamp(1 - F.cuffOnly[S] / (Math.hypot(e[0] - w[0], e[1] - w[1]) || 1)) : 0.08), w, F.cuffOnly?.[S] ? fr * 0.9 : fr, fr), cap(T([0.12, 0], 1), T([Math.max(0.2, l - m / L + 0.06), 0], 1), m, m), ...th].map((d) => `<path d="${d}"/>`).join(""); }).join("")}</clipPath><g clip-path="url(#${id})">${s}</g>`; }
+    out[name] = s;
+  }
+  slim(out, clamp(0.003 * F.k, 0.45, 1.2)); if (!kept) draw(); const J = solved(q).J, px = (p) => cam.px(p).slice(0, 2), sl = px(J.shoulderL)[0] < px(J.shoulderR)[0] ? ["L", "R"] : ["R", "L"], hd = kept.at, grip = (S) => px(q.hands[S]?.target ?? J["wrist" + S]), tip = (S) => px(add(J["wrist" + S], mul(q.hands[S]?.aim ?? [0, -1, 0], P.handLen)));
+  const at = { ...hd, handL: grip(sl[0]), handR: grip(sl[1]), tipL: tip(sl[0]), tipR: tip(sl[1]), shL: px(J.shoulderL)[0] < px(J.shoulderR)[0] ? px(J.shoulderL) : px(J.shoulderR), shR: px(J.shoulderL)[0] < px(J.shoulderR)[0] ? px(J.shoulderR) : px(J.shoulderL), elL: px(J["elbow" + sl[0]]), elR: px(J["elbow" + sl[1]]), hip: px(J.pelvis), chest: px(J.chest), k: F.k };
+  return { out, at };
+}
+const done = (F, sets, more) => { const { out, at } = paint(F, sets), r = { back: "", front: "", hands: "", ...out }; Object.assign(at, more?.(at) ?? {}); return { ...r, all: r.back + r.front + r.hands, at }; };
+// a whole arm lies in front: her head and plaits are drawn after it; two arms that cross get a layer each; everything lands in hands
+const headTop = (F, sets, more) => { const { out, at } = paint(F, sets.back.includes("head") ? sets : { ...sets, top: ["head"] }), r = { back: "", front: "", ...out, hands: (out.front ?? "") + out.hands + (F.between?.(at) ?? "") + (out.top ?? "") }; r.front = ""; delete r.top; Object.assign(at, more?.(at) ?? {}); return { ...r, all: r.back + r.hands, at }; };
+const FAR = { back: [], hands: ["body", "head", "L", "R"] };   // seen from behind: what he holds in front of him lies under all of him
+const ALL = { back: ["body", "head", "L", "R"] }, HANDS = { back: ["body", "head"], hands: ["L", "R"] };
+// where the quilt lies over somebody in bed: y = its edge below the head centre (hh), wide = how far it runs to the sides
+const quiltOn = (F, y = 1.42, wide = 1.7) => { const { x, y: hy, k, roll = 0 } = F.H, r = roll * D * 0.5, P = [[-wide, 0.16], [-0.95, 0.03], [-0.5, -0.06], [0, -0.02], [0.5, -0.07], [0.95, 0.02], [wide, 0.13]]; return P.map(([u, v]) => { const a = u * k, b = (y + v) * k; return [R1(x + a * Math.cos(r) - b * Math.sin(r)), R1(hy + a * Math.sin(r) + b * Math.cos(r))]; }); };
+const inBed = (F, y) => ({ quilt: quiltOn(F, y), bulge: [[R1(F.H.x), R1(F.H.y + 2.6 * F.k), R1(0.8 * F.k), R1(1.3 * F.k), 0.3]] });
+
+// ---------- a hand alone, very big: mitten, thumb, the end of the sleeve
+// ---------- bodies
+const mergePose = (b, more) => ({ ...b, ...more, pose: { ...(b.pose ?? {}), ...(more.pose ?? {}) } });
+const PROP = () => personOf("home").prop;
+const flat = (P, x, z, pitch = 0, yaw = 12) => Object.fromEntries(["L", "R"].map((S) => [S, { ball: [sdOf(S) * x, 0, z + 0.47 * P.foot], planted: true, yaw: sdOf(S) * yaw, pitch }]));
+const kneelOn = (th = 8, wide = 1.5) => { const K = kneelTall(PROP(), th, wide); return { pose: { root: K.root, legPoles: K.legPoles }, feet: K.feet }; };
+const crouched = (lean = 34, h = 0.36) => { const P = PROP(), l = P.thigh + P.shin; return { pose: { root: [0, P.ankle + l * h, -0.13 * l], pitch: lean * 0.5, bend: lean * 0.5, legPole: [0.35, 0, 1] }, feet: flat(P, P.hw * 1.5, 0, 24) }; };
+const floorSit = (lean = 12, reach_ = 0.62, sp = 1.5) => { const P = PROP(), l = P.thigh + P.shin; return { pose: { root: [0, 0.36, -reach_ * l], pitch: lean * 0.4, bend: lean * 0.6, legPole: [0.12, 0.6, 1] }, feet: flat(P, P.hw * sp, 0, 0, 8) }; };
+const stoolSit = (hipY = 1.5, sp = 1.5) => { const P = PROP(); return { pose: { root: [0, hipY, 0], legPole: [0.25, 0.9, 0.7] }, feet: Object.fromEntries(["L", "R"].map((S) => [S, { ball: [sdOf(S) * P.hw * sp, 0, P.hip - P.knee + 0.4 * P.foot], planted: true, yaw: sdOf(S) * 8 }])) }; };
+// ---------- the thing in her hands: a stick by its two ends
+const V = PL.VIEWS, stick = (st, view, key = "broom") => { const q = st[key] ?? V[st.view ?? view]?.[key] ?? {}; return q.end ? { end: q.end, tips: q.tips } : null; };
+const on = (b, u) => L2(b.end, b.tips, u), dirOf = (b) => { const d = [b.tips[0] - b.end[0], b.tips[1] - b.end[1]], l = Math.hypot(...d) || 1; return [d[0] / l, d[1] / l]; };
+const shift = (b, dx, dy) => ({ end: [b.end[0] + dx, b.end[1] + dy], tips: [b.tips[0] + dx, b.tips[1] + dy] });
+const rnd = (b) => ({ end: b.end.map(R1), tips: b.tips.map(R1) }), xy = (p) => (Array.isArray(p) ? p : [p.x, p.y]);
+// a fist round the stick: the fingers point across it (from = the side the arm comes from, -1 | 1)
+const fist = (F, S, p, b, from, o = {}) => { const d = dirOf(b), n = [-d[1], d[0]], g = n[0] * -from >= 0 ? 1 : -1; return F.to(S, p, { z: 0.72, aim: [n[0] * g, n[1] * g - 0.12, 0.22], pose: "peHold", swing: 32, ...o }); };
+
+const GIRL = {
+  crouchHush(st) {
+    const u = st.u ?? 1, F = lay(st, "DOOR_A", { ...mergePose(crouched(26), {}), state: V[st.view ?? "DOOR_A"] === V.DOOR_B ? "new" : "home", yaw: 6, expr: "hush", breathAmp: 0.03 }), { x, y } = F.H, k = F.k, m = [x + 0.03 * k * Math.sign(F.H.yaw || 1), y + 0.36 * k + (1 - u) * 0.62 * k], A = F.scr(-1), B = F.scr(1);
+    F.to(B, [m[0] + 0.1 * k, m[1] + 0.035 * k], { z: 0.62, aim: [-0.9, -0.42, 0.1], palm: [0, 0, -1], pose: "cover", swing: 30, elbow: [x + 0.74 * k, y + 1.5 * k, 0.45] }).to(A, [m[0] - 0.09 * k, m[1] - 0.01 * k], { z: 0.7, aim: [0.9, -0.44, 0.1], palm: [0, 0, -1], pose: "cover", swing: 30, elbow: [x - 0.76 * k, y + 1.48 * k, 0.45] });
+    return done(F, { back: ["body", "head", B], front: [], hands: [B, A] });
+  },
+  peek(st) { return done(lay(st, "TEETH", { yaw: 0, expr: "peek", covered: true, pose: { bend: 6 } }), ALL); },
+  underTable(st) {
+    const h = st.hand ?? 0, F = lay(st, "BOOK", { ...crouched(26), yaw: 14, expr: "peek", look: [0.6, -0.1] }), { x, y } = F.H, k = F.k, b = stick(st, "BOOK"), a = xy(st.a ?? on(b, 0.24)), A = F.scr(-1), B = F.scr(1), r = sm(0, 0.85, h), c = sm(0.72, 1, h), p0 = [x + 0.42 * k, y + 1.12 * k];
+    F.to(A, [x - 0.02 * k, y + 1.12 * k], { z: 0.6, aim: [0.85, -0.45, 0.2], palm: [0, 0, -1], pose: "chest", swing: 30, elbow: [x - 0.62 * k, y + 1.62 * k, 0.4] });
+    F.to(B, L2(p0, a, r), { z: lerp(0.6, 0.85, r), aim: L2([-0.6, -0.65, 0.2], [0.94, -0.3, 0.1], sm(0, 0.5, h)), palm: L2([0, 0, -1], [0.2, 0.2, -1], r), pose: "palm", to: "peHold", u: Math.max(c, 1 - sm(0, 0.35, h)), swing: 34 });
+    return done(F, { back: ["body", "head"], hands: [A, B] }, () => ({ broom: rnd(b) }));
+  },
+  steal(st) {
+    const u = clamp(st.u ?? 0), r = clamp(st.reach ?? 1), c = clamp(st.catch ?? 0), Vb = V.THEFT.broom, b = st.broom ? stick(st) : { end: L2(Vb.from.end, Vb.to.end, u), tips: [0, 1].map((i) => lerp(Vb.from.tips[i], Vb.to.tips[i], u) + (i ? -1 : 1) * 130 * Math.sin(Math.PI * u) * (i ? 0.25 : 1)) }, F = lay(st, "THEFT", { ...kneelOn(44, 1.7), yaw: 18, expr: c > 0.3 ? "frozen" : "strain", look: [0.6, lerp(-0.2, 0.6, u)] }), k = F.k, A = F.scr(-1), B = F.scr(1), { x, y } = F.H;
+    const pa = xy(st.a ?? on(b, lerp(0.22, 0.26, u))), pb = xy(st.b ?? on(b, lerp(0.42, 0.46, u))), g = sm(0.55, 1, r), rest = [[x - 0.05 * k, y + 1.35 * k], [x + 0.55 * k, y + 1.3 * k]], q = sm(0, 0.8, r);
+    fist(F, A, L2(rest[0], pa, q), b, -1, { z: 0.8, pose: "palm", to: "peHold", u: g, swing: 30 });
+    const d = dirOf(b), under = xy(st.under ?? on(b, 0.79)), n = [-d[1], d[0]], dn = n[1] > 0 ? n : [-n[0], -n[1]], cp = [under[0] + dn[0] * 0.27 * k * 0.9, under[1] + dn[1] * 0.27 * k * 0.9];
+    if (c <= 0) fist(F, B, L2(rest[1], pb, q), b, 1, { z: 0.86, aim: [-0.3 - 0.4 * (1 - u), -0.62, 0.45], pose: "palm", to: "peHold", u: g, swing: 40 });
+    else F.to(B, [lerp(pb[0], cp[0], c), lerp(pb[1], cp[1], c) + 0.12 * k * Math.sin(Math.PI * c)], { z: 0.7, aim: [0.96, lerp(-0.4, 0.12, c), 0.15], palm: [0, -1, 0.35], pose: "peHold", to: "palm", u: sm(0, 0.5, c), swing: 18, bend: 60 });
+    return done(F, c > 0.12 ? { back: ["body", "head", B], hands: [A] } : { back: ["body", "head"], hands: [B, A] }, () => ({ broom: rnd(b), catch: cp.map(R1) }));
+  },
+  uncovered(st) {
+    const u = clamp(st.u ?? 1), k0 = headOf(st, "DRAG"), F = lay({ ...st, dy: (st.dy ?? 0) + 0.3 * u * k0.k }, "DRAG", { ...crouched(26 + 26 * u, 0.33), yaw: 18, expr: "exposed", look: [0.35, -0.85], dust: 0.8 }), k = F.k, { x, y } = F.H, b = stick(st, "") ?? { end: [x - 1.2 * k, y + lerp(1.0, 1.3, u) * k], tips: [x + 1.75 * k, y + lerp(0.72, 1.16, u) * k] }, A = F.scr(-1), B = F.scr(1);
+    fist(F, A, xy(st.a ?? on(b, 0.3)), b, -1, { z: 0.85, aim: [0.35, 0.75, 0.3], swing: 44, elbow: [x - 0.95 * k, y + 1.0 * k, 0.2] }); fist(F, B, xy(st.b ?? on(b, 0.56)), b, 1, { z: 0.85, aim: [-0.35, 0.75, 0.3], swing: 44, elbow: [x + 0.95 * k, y + 0.95 * k, 0.2] });
+    return done(F, { back: ["body", "head"], hands: [A, B] }, () => ({ broom: rnd(b) }));
+  },
+  bedSide(st) {
+    const u = clamp(st.u ?? 0), w = clamp(st.wait ?? 0), F = lay({ ...st, head: { ...(st.head ?? {}), pitch: (st.head?.pitch ?? 6) + 10 * w }, dy: (st.dy ?? 0) + 14 * w }, "DAWN", { ...kneelOn(6, 1.4), yaw: 68, expr: { from: "mama", to: "empty", u: w }, look: [0.7, 0.55], dust: 0.6, pose: { ...kneelOn(6, 1.4).pose, pitch: 5 + 3 * w, bend: 7 + 6 * w } }), k = F.k, { x, y } = F.H, A = F.scr(-1), B = F.scr(1), p = L2(xy(st.from ?? [x + 0.72 * k, y + 0.94 * k]), xy(st.to ?? [x + 1.12 * k, y + 0.86 * k]), u);
+    F.to(B, [x + 0.5 * k, y + 1.12 * k], { z: -0.05, aim: [1, 0.1, 0.1], palm: [0, 1, 0], pose: "rest", swing: 20 }).to(A, [p[0], p[1] - 0.05 * k * Math.sin(Math.PI * u)], { z: 0.5, aim: [1, 0.14, 0.1], palm: [0, 1, 0.3], pose: "rest", swing: 26 });
+    return done(F, { back: ["body", "head"], hands: [B, A] });
+  },
+  throwFire(st) {
+    const u = clamp(st.u ?? 0), F = lay(st, "FIRE", { ...kneelOn(8, 1.5), yaw: 0, expr: u < 0.35 ? "dare" : { from: "dare", to: "hollow", u: sm(0.5, 0.9, u) }, look: [0, 0.8], dust: 0.5, pose: { ...kneelOn(8, 1.5).pose, pitch: 4, bend: 8 - 4 * u } }), k = F.k, { x, y } = F.H, b = stick({ broom: st.broom }, "") ?? { end: [x - 1.05 * k, y + 1.5 * k], tips: [x + 1.6 * k, y + 1.0 * k] }, go = sm(0.3, 0.42, u), dn = sm(0.55, 1, u), A = F.scr(-1), B = F.scr(1);
+    for (const [S, s, g] of [[A, -1, 0.26], [B, 1, 0.5]]) { const p = xy(st[s < 0 ? "a" : "b"] ?? on(b, g)), o = [p[0] + s * 0.16 * k * go, p[1] + 0.12 * k * go]; F.to(S, L2(o, [x + s * 0.62 * k, y + 2.0 * k], dn), { z: lerp(0.9, 0.45, dn), aim: [-s * lerp(0.2, 0.15, dn), lerp(-0.55, 0.9, Math.max(go * 0.75, dn)), 0.6], palm: [0, 0.8, 0.5], pose: "peHold", to: "palm", u: go * (1 - 0.6 * dn), swing: 34 }); }
+    return done(F, { back: ["body", "head"], hands: [A, B] }, () => ({ broom: rnd(b) }));
+  },
+  trudge(st) {
+    const P = V.BIRCH.path, u = clamp(st.u ?? 0), n = st.steps ?? 5, stop = clamp(st.stop ?? 0), ph = u * n, k = st.head?.k ?? lerp(P.k0, P.k1, u), foot = L2(P.from, P.to, u), deep = st.deep ?? 0.62, wv = Math.cos(ph * Math.PI * 2), sd2 = Math.sin(ph * Math.PI), live = 1 - stop, pr = personOf("wild").prop;
+    const bob = 0.05 * wv * live, legs = Object.fromEntries(["L", "R"].map((S) => { const q = (((ph / 2 + (S === "L" ? 0 : 0.5)) % 1) + 1) % 1, sw = q > 0.55 ? (q - 0.55) / 0.45 : 0, z = q > 0.55 ? lerp(-0.42, 0.42, sm(0, 1, sw)) : lerp(0.42, -0.42, q / 0.55); return [S, { ball: [sdOf(S) * pr.hw * 1.25, (0.5 * Math.sin(Math.PI * sw)) * live, z * live + 0.1], pitch: 26 * Math.sin(Math.PI * sw) * live, planted: sw <= 0, yaw: sdOf(S) * 6 }]; }));
+    const hy = foot[1] + (deep - pr.head - 0.0 + bob) * k, hd = { ...(st.head ?? {}), x: st.head?.x ?? foot[0] + 0.07 * sd2 * live * k, y: st.head?.y ?? hy, k, yaw: 180 - (st.headTurn ?? 0) + (st.head?.yaw ?? 0), pitch: 0, roll: 3 * sd2 * live };
+    const F = lay({ ...st, head: hd }, "BIRCH", { state: "wild", yaw: 180, expr: "walk", stance: 0.2, tilt: 0.1, pose: { pitch: 9, bend: 9, side: 5 * sd2 * live, twist: 5 * sd2 * live, roll: 4 * sd2 * live, root: [0, pr.hip - 0.09 + bob, 0] }, feet: legs, jerk: 0 }), A = F.scr(-1), B = F.scr(1), j = F.px(F.J()["shoulder" + B]), Aj = F.px(F.J()["shoulder" + A]);
+    const sway = 2.5 * sd2 * live * D, a0 = -62 * D + sway, l = (st.l ?? 3.3) * k, c = [j[0] - 0.02 * k, j[1] - 0.12 * k], b = { end: [c[0] - Math.cos(a0) * l * 0.42, c[1] - Math.sin(a0) * l * 0.42], tips: [c[0] + Math.cos(a0) * l * 0.58, c[1] + Math.sin(a0) * l * 0.58] };
+    F.to(B, [j[0] + 0.02 * k, j[1] + 0.5 * k], { z: -1.0, aim: [-0.5, -0.8, -0.3], pose: "peHold", swing: 30 }).to(A, [Aj[0] - 0.3 * k, Aj[1] + (1.36 + 0.05 * sd2) * k], { z: 0.1 - 0.35 * sd2 * live, aim: [-0.2, 1, 0], pose: "relax", pole: [0.7, 0, -0.7] });
+    F.q.hands[B].back = true; const r = done(F, ALL), sy = foot[1], sx = foot[0], id = uid("tr"), cp = uid("tc"), w = 1.0 * k, edge = Array.from({ length: 9 }, (_, i) => `L${R1(sx + w * (1 - i / 4))} ${R1(sy + (i % 2 ? 0.05 : -0.03) * k - 0.06 * k * Math.sin(i / 8 * Math.PI))}`).join("");
+    r.back = `<clipPath id="${cp}"><path d="M${R1(sx - 6 * k)} ${R1(sy - 9 * k)}H${R1(sx + 6 * k)}V${R1(sy)}${edge}L${R1(sx - 6 * k)} ${R1(sy)}Z"/></clipPath><g clip-path="url(#${cp})"><g id="${id}">${r.back}</g></g>`;
+    // the lower half of the handle lies before her chest: seen from behind, her back covers it again
+    const cf = uid("tf"), S0 = [c[0] - 0.2 * k, c[1] - 0.02 * k]; r.front = `<clipPath id="${cf}"><path d="M${R1(S0[0] - 3 * k)} ${R1(S0[1] + 0.02 * k)}L${R1(S0[0])} ${R1(S0[1])}L${R1(c[0] + 0.12 * k)} ${R1(c[1] + 0.05 * k)}L${R1(c[0] + 0.9 * k)} ${R1(c[1] + 0.5 * k)}V${R1(sy)}H${R1(S0[0] - 3 * k)}Z"/></clipPath><g clip-path="url(#${cf})"><use href="#${id}"/></g>`;
+    r.all = r.back + r.front; Object.assign(r.at, { broom: rnd(b), snow: { x: R1(sx), y: R1(sy), w: R1(0.9 * k) }, step: ph }); return r;
+  },
+  sitBirds(st) {
+    const u = clamp(st.u ?? 1), F = lay({ ...st, head: { ...(st.head ?? {}), pitch: (st.head?.pitch ?? 0) + lerp(8, -16, u), roll: (st.head?.roll ?? 0) + 5 * u } }, "ROCK", { ...floorSit(14 - 10 * u), state: "wild", yaw: 16, expr: { from: "walk", to: "laugh", u }, look: [0.25, lerp(0.7, -1, u)], jerk: 1 - 0.6 * u, tilt: 0.2 }), k = F.k, { x, y } = F.H, J = F.J(), lift = sm(0.2, 1, u);
+    for (const s of [-1, 1]) { const S = F.scr(s), kn = F.px(J["knee" + S]); if (s < 0) F.to(S, [kn[0] - 0.02 * k, kn[1] - 0.06 * k], { z: 0.8, aim: [0.3, 0.75, 0.5], palm: [0, 1, 0], pose: "rest", swing: 40 }); else F.to(S, L2([kn[0] + 0.02 * k, kn[1] - 0.06 * k], [x + 0.95 * k, y + 0.55 * k], lift), { z: 0.7, aim: L2([-0.3, 0.75, 0.5], [0.45, -0.9, 0.1], lift), palm: L2([0, 1, 0], [-0.7, 0, 0.6], lift), pose: "rest", to: "palm", u: lift, swing: 40 }); }
+    return done(F, HANDS);
+  },
+  profileCluck(st) {
+    const F = lay(st, "MOON", { state: "wild", yaw: 58, expr: "cluck", look: [0.6, 0.25], jerk: 1, covered: true, pose: { bend: 5 + 3 * (st.cluck ?? 0) } }), k = F.k, { x, y } = F.H, A = F.scr(-1), B = F.scr(1); F.to(B, [x + 0.34 * k, y + 1.55 * k], { z: 0.15, aim: [0.3, -0.9, 0], pose: "relax", swing: 24 }).to(A, [x + 0.24 * k, y + 1.72 * k], { z: 0.62, aim: [0.75, -0.6, 0.1], palm: [0, 0, -1], pose: "chest", swing: 26 }); return done(F, HANDS);
+  },
+  sweepOut(st) {
+    const q = V.SWEEP.broom, tu = st.turn ?? 1, s = clamp(st.sweep ?? 0), l = q.l, floor = q.floorY, back = sm(0, 0.18, s), go = clamp((s - 0.18) / 0.52), hit = go * go * (3 - 2 * go), out = sm(0.7, 1, s);
+    let b, gr; const T = turnBroom(tu, { ...q, hold: [0.3, 0.6] });
+    if (s <= 0) { b = { ...T.pose }; gr = T.grips.map(xy); } else { const tx = q.mid[0] + 0.12 * l * back - 0.86 * l * hit - 0.06 * l * out, ty = floor - 0.012 * l - 0.05 * l * back * (1 - hit) + 0.0 - 0.3 * l * out, ex = q.mid[0] + 0.02 * l * back - 0.36 * l * hit, ey = floor - l * (0.985 - 0.05 * Math.abs(hit - 0.5)) - 0.03 * l * out, d = Math.hypot(tx - ex, ty - ey) / l; b = { end: [tx + (ex - tx) / d, ty + (ey - ty) / d], tips: [tx, ty], l }; gr = [on(b, 0.3), on(b, 0.6)]; }
+    const F = lay({ ...st, dx: (st.dx ?? 0) - 40 * hit * (1 - 0.4 * out) }, "SWEEP", { state: "wild", yaw: lerp(12, -16, hit), expr: "happySweep", look: [lerp(0.7, -0.6, hit), 0.7], stance: 0.3, pose: { pitch: 4 + 4 * hit, bend: 7 + 6 * hit, side: lerp(4, -7, hit), twist: lerp(8, -14, hit) } }), A = F.scr(-1), B = F.scr(1), [g0, g1] = st.a ? [xy(st.a), xy(st.b)] : gr;
+    const top = g0[1] < g1[1] ? g0 : g1, low = g0[1] < g1[1] ? g1 : g0, left = g0[0] < g1[0] - 60 ? g0 : g1[0] < g0[0] - 60 ? g1 : top; const other = left === g0 ? g1 : g0; void low;
+    fist(F, A, left, b, -1, { z: 0.85, swing: 34 }); fist(F, B, other, b, 1, { z: 0.8, swing: 30 });
+    return done(F, { back: ["body", "head"], hands: [B, A] }, () => ({ broom: { ...b, end: b.end.map(R1), tips: b.tips.map(R1) }, fan: b.tips.map(R1) }));
+  },
+  stepWait(st) {
+    const u = clamp(st.u ?? 0), H = headOf(st, "STILL"), pr = PROP(), k = H.k, F = lay({ ...st, dx: (st.dx ?? 0) - 0.06 * k * Math.sin(Math.PI * u), dy: (st.dy ?? 0) + 0.03 * k * Math.sin(Math.PI * u * 2) }, "STILL", { state: "wild", yaw: 8, expr: "wait", look: [0, 0.75], jerk: 0.6, pose: { bend: 5, pitch: 3 }, feet: { L: { ball: [pr.hw * 1.2, 0.2 * Math.sin(Math.PI * u), lerp(0, 0.55, sm(0, 1, u)) + 0.24], planted: u <= 0 || u >= 1, yaw: 9 }, R: { ball: [-pr.hw * 1.2, 0, 0.1], planted: true, yaw: -9 } } }), { x, y } = F.H, S = F.scr(1), O = F.scr(-1), l = (st.l ?? 3.3) * k, b = stick(st, "") ?? { end: [x + 0.92 * k, y + 4.42 * k], tips: [x + 1.05 * k, y + 4.42 * k - l] };
+    fist(F, S, xy(st.a ?? on(b, clamp((b.end[1] - (y + 1.75 * k)) / (b.end[1] - b.tips[1]), 0.2, 0.62))), b, -1, { z: 0.5, aim: [0.75, -0.3, 0.45], swing: 30 }); F.to(O, [x - 0.78 * k, y + 2.12 * k], { z: 0.1, aim: [-0.25, 1, 0.1], pose: "relax", pole: [0.8, 0, -0.6] });
+    return done(F, { back: ["body", "head", O], hands: [S] }, () => ({ broom: rnd(b) }));
+  },
+  eyesTwigs(st) { return done(lay(st, "TWIGS", { state: "wild", yaw: 0, expr: "understand", look: [0, 0.4], covered: true, pose: { bend: 5 } }), ALL); },
+  dig(st) {
+    const u = clamp(st.u ?? 1), h = xy(st.hole ?? V.BURY.hole), F = lay({ ...st, dy: (st.dy ?? 0) + 0.16 * u * 330 }, "BURY", { ...kneelOn(24, 1.6), state: "wild", yaw: 34, expr: "dig", look: [0.4, 0.9], jerk: 0.5, pose: { ...kneelOn(24, 1.6).pose, pitch: 12 + 9 * u, bend: 15 + 13 * u } }), k = F.k, { x, y } = F.H, r = 0.24 * k, up = [x + 0.62 * k, y + 0.95 * k], p = L2(up, [lerp(up[0], h[0], 0.86), h[1] - 0.24 * k], u), A = F.scr(-1), B = F.scr(1), M = PE.M;
+    F.to(B, [p[0] + 0.72 * r, p[1] - 0.12 * r], { z: 0.7, aim: [-0.35, 0.85, 0.3], palm: [-1, 0, 0], pose: "hold", swing: 40 }).to(A, [p[0] - 0.72 * r, p[1] - 0.05 * r], { z: 0.82, aim: [0.35, 0.85, 0.3], palm: [1, 0, 0], pose: "hold", swing: 40 });
+    const R = done(F, { back: ["body", "head"], hands: [B, A] }, () => ({ stone: { x: R1(p[0]), y: R1(p[1] + 0.35 * r), r: R1(r) } })); if (st.stone !== false) { const c = [p[0], p[1] + 0.2 * r], P = [[-0.92, -0.35], [-0.35, -0.95], [0.5, -0.88], [1, -0.2], [0.72, 0.62], [0.16, 1.22], [-0.42, 0.86], [-0.98, 0.3]].map(([a, q]) => [c[0] + a * r, c[1] + q * r]), d = curve(P, [2, 5]); R.back += `<path d="${d}" fill="${M.stone}" stroke="${PE.INK}" stroke-width="${R1(0.03 * k)}" stroke-linejoin="round"/><path d="${curve([[-0.8, -0.32], [-0.3, -0.84], [0.45, -0.78], [0.3, -0.2], [-0.3, 0.05]].map(([a, q]) => [c[0] + a * r, c[1] + q * r]), [0, 3])}" fill="${M.stoneL}"/><path d="${curve([[0.6, 0.55], [0.14, 1.1], [-0.36, 0.78], [0.1, 0.5]].map(([a, q]) => [c[0] + a * r, c[1] + q * r]), [1])}" fill="${M.stoneD}"/>`; }
+    R.all = R.back + R.front + R.hands; return R;
+  },
+  lifted(st) {
+    const t = st.t ?? 0, kk = clamp(st.kick ?? 1), pr = PROP(), H = { ...V.BURY.lift.girl, ...(st.head ?? {}) }, w = t * 7.5, leg = (S, f) => ({ ball: [sdOf(S) * pr.hw * 1.7, 0.42 + 0.3 * kk * (1 + Math.sin(w + f)), 0.35 + 0.5 * kk * Math.sin(w + f)], pitch: 30, planted: false, yaw: sdOf(S) * 14 }), F = lay({ ...st, head: H }, "BURY", { state: "wild", yaw: 6 + 5 * Math.sin(w * 0.5) * kk, expr: { name: "exposed", mo: 0.09 }, look: [-0.2, 0.9], jerk: 0.4, pose: { side: 4 * Math.sin(w * 0.5) * kk, pitch: -3, bend: 4 }, feet: { L: leg("L", 0), R: leg("R", 2.6) } }), k = F.k, { x, y } = F.H;
+    for (const s of [-1, 1]) { const S = F.scr(s), a = 0.12 * Math.sin(w + s * 1.4) * kk; F.to(S, [x + s * (1.2 + 0.06 * a) * k, y + (1.35 + a) * k], { z: 0.55, aim: [s * 0.6, 0.75 + a, 0.35], palm: [0, 0.9, 0.2], pose: "palm", swing: 76 }); }
+    return done(F, ALL, (at) => ({ pits: [[R1(at.shL[0] + 0.05 * k), R1(at.shL[1] + 0.3 * k)], [R1(at.shR[0] - 0.05 * k), R1(at.shR[1] + 0.3 * k)]] }));
+  },
+  getBundle(st) {
+    const u = clamp(st.u ?? 1), F = lay(st, "GIVE", { state: "wild", yaw: 24, expr: "stiff", look: [0.35, 0.85], jerk: 0.35, pose: { bend: 3 - 3 * u, pitch: -2 * u } }), k = F.k, { x, y } = F.H, b = stick(st, "GIVE", "bundle"), A = F.scr(-1), B = F.scr(1), g = sm(0.45, 1, u);
+    F.to(B, L2([x + 0.62 * k, y + 1.95 * k], xy(st.b ?? on(b, 0.56)), g), { z: lerp(0.3, 0.9, g), aim: L2([0.1, 1, 0.1], [-0.75, -0.35, 0.3], g), palm: L2([-1, 0, 0], [0, 0, -1], g), pose: "relax", to: "chest", u: g, swing: 34 }).to(A, L2([x - 0.62 * k, y + 2.0 * k], xy(st.a ?? on(b, 0.36)), g), { z: lerp(0.3, 0.95, g), aim: L2([-0.1, 1, 0.1], [0.92, -0.2, 0.15], g), palm: L2([1, 0, 0], [0, 0, -1], g), pose: "relax", to: "chest", u: g, swing: 30 });
+    return done(F, { back: ["body", "head"], hands: [B, A] }, () => ({ bundle: rnd(b) }));
+  },
+  tableSit(st) {
+    const p = clamp(st.pull ?? 0), F = lay({ ...st, side: (st.side ?? 0) - 4 * p }, "FULL", { ...stoolSit(1.5), state: "new", yaw: 10 - 14 * p, expr: { from: "shy", to: "stiff", u: p }, look: [0.4 * p, 0.2], tilt: 0.16 }), k = F.k, { x, y } = F.H, b0 = stick(st, "FULL", "bundle"), b = { end: [b0.end[0] - 0.14 * k * p, b0.end[1]], tips: [b0.tips[0] - 0.52 * k * p, b0.tips[1] + 0.02 * k * p] }, A = F.scr(-1), B = F.scr(1);
+    F.to(B, xy(st.b ?? on(b, lerp(0.5, 0.56, p))), { z: 0.95, aim: [lerp(-0.8, -0.95, p), -0.35, 0.2], palm: [0, 0, -1], pose: "chest", swing: 40, elbow: [x + 0.98 * k, y + 1.75 * k, 0.4] }); const lap = [x - 0.1 * k, y + 1.86 * k]; F.to(A, L2(lap, xy(st.a ?? on(b, 0.34)), sm(0.1, 1, p)), { z: 0.85, aim: L2([0.75, 0.35, 0.4], [0.95, -0.2, 0.2], p), palm: L2([0, 0.9, -0.4], [0, 0, -1], p), pose: "rest", to: "chest", u: p, swing: 28 });
+    return done(F, { back: ["body", "head"], hands: [A, B] }, (at) => ({ bundle: rnd(b), seat: [at.hip[0], R1(at.hip[1] + 0.32 * k)] }));
+  },
+  asleep(st) {
+    const s = clamp(st.slip ?? 1), F = lay(st, "KNOT", { state: "new", yaw: 12, expr: "sleep", covered: true, neckIn: 0.12, pose: { side: 6, bend: 2 } }), k = F.k, { x, y } = F.H, b = stick(st, "KNOT", "bundle"), A = F.scr(-1), B = F.scr(1), g = xy(st.b ?? on(b, 0.5));
+    F.to(A, [x + 0.12 * k, y + 1.32 * k], { z: 0.5, aim: [0.95, 0.12, 0.1], palm: [0, 0.4, -1], pose: "rest", swing: 24, elbow: [x - 0.72 * k, y + 1.55 * k, 0.3] }).to(B, L2(g, [Math.min(x + 0.62 * k, g[0] - 0.2 * k), y + 1.42 * k], s), { z: 0.7, aim: [0.72, lerp(-0.1, 0.62, s), 0.2], palm: [0, 0.6, -0.6], pose: "chest", to: "relax", u: s, swing: 40 });
+    return done(F, { back: ["body", "head"], hands: [B, A] }, () => ({ bundle: rnd(b), fold: V.KNOT.foldY }));
+  },
+  wakeEmpty(st) {
+    const u = clamp(st.u ?? 1), t = st.t ?? 0, f = st.feel ?? Math.sin(t * 5.2), up = sm(0.35, 1, u), F = lay({ ...st, dy: (st.dy ?? 0) + (1 - up) * 26 }, "EMPTY", { state: "new", yaw: 6, expr: { from: { from: "sleep", to: "wake", u: sm(0, 0.45, u) }, to: "search", u: sm(0.4, 0.9, u) }, look: [lerp(0, 0.4 * f, up), 0.8 * up], covered: true, neckIn: 0.12, pose: { bend: 3 + 5 * up } }), k = F.k, { x, y } = F.H, A = F.scr(-1), B = F.scr(1);
+    F.to(A, [x - lerp(0.05, 0.42 - 0.12 * f, up) * k, y + lerp(1.2, 1.24, up) * k], { z: 0.62, aim: [lerp(0.9, 0.35, up), lerp(0.1, 0.75, up), 0.4], palm: [0, 0.9, -0.4], pose: "rest", to: "palm", u: up, swing: 34 }).to(B, [x + lerp(0.3, 0.66 + 0.16 * f, up) * k, y + (1.24 + 0.03 * f * up) * k], { z: 0.62, aim: [lerp(-0.8, 0.3, up), lerp(0.2, 0.8, up), 0.4], palm: [0, 0.9, -0.4], pose: "rest", to: "palm", u: up, swing: 36 });
+    return done(F, HANDS, () => ({ fold: V.EMPTY.bedEdge }));
+  },
+  bigScream(st) {
+    const u = clamp(st.u ?? 1), t = st.t ?? 0, L = clamp(st.loosen ?? 0), op = sm(0, 0.6, L), off = sm(0.6, 1, L), tr = Math.sin(t * 46) * 0.012 * u * (1 - off), F = lay({ ...st, dx: (st.dx ?? 0) + tr * 420, dy: (st.dy ?? 0) - 0.05 * u * 420 }, "SCREAM", { state: "new", yaw: 10, expr: { from: "search", to: "birdScream", u }, look: [0.7, -0.5], tilt: 0.1, breathAmp: 0.04, pose: { pitch: -3 * u + 8 * off, bend: 5 - 7 * u + 6 * off, side: -3 * u } }), k = F.k, { x, y } = F.H, b0 = stick(st, "SCREAM"), b = shift(b0, tr * 380, -0.03 * k * u), A = F.scr(-1), B = F.scr(1), pa = xy(st.a ?? on(b, 0.4)), pb = xy(st.b ?? on(b, 0.56));
+    F.to(B, [pb[0] + (0.1 * op + 0.62 * off) * k, pb[1] - (0.02 * op + 0.14 * off) * k], { z: 1.0, aim: L2([-0.9, -0.32, 0.25], [0.55, -0.75, 0.3], sm(0.2, 1, L)), palm: [0, 0, -1], pose: "peHold", to: "palm", u: op, swing: 40, bend: 70, elbow: [x + 1.05 * k, y + 1.7 * k, 0.4] }).to(A, [pa[0] + (0.04 * op + 0.52 * off) * k, pa[1] - 0.1 * off * k], { z: 0.95, aim: L2([0.95, -0.2, 0.2], [0.85, -0.5, 0.2], L), palm: [0, 0, -1], pose: "peHold", to: "palm", u: sm(0.15, 0.6, L), swing: 34, elbow: [x - 0.62 * k, y + 1.95 * k, 0.4] });
+    return done(F, { back: ["body", "head"], hands: [B, A] }, () => ({ broom: rnd(b) }));
+  },
+  stand(st) { const h = clamp(st.hold ?? 0), F = lay({ view: "STILL", ...st }, "STILL", { expr: "calm", pose: { bend: 2 } }), k = F.k, { x, y } = F.H; if (h > 0) for (const s of [1, -1]) F.to(F.scr(s), L2([x + s * 0.66 * k, y + 2.1 * k], [x + s * 0.12 * k, y + (s > 0 ? 1.36 : 1.2) * k], h), { z: 0.6, aim: L2([0, 1, 0.1], [-s * 0.7, -0.6, 0.2], h), palm: [0, 0, -1], pose: "relax", to: "fist", u: h, swing: 28 }); return done(F, h > 0 ? HANDS : ALL); },
+};
+
+// ============================== drawn by hand: what the base camera cannot see ==============================
+const INKC = PE.INK, P2S = (d, f, w, x = "") => `<path d="${d}" fill="${f}" stroke="${INKC}" stroke-width="${R1(w)}" stroke-linejoin="round"${x}/>`, F0 = (d, f, op = 1) => `<path d="${d}" fill="${f}"${op < 1 ? ` opacity="${op}"` : ""}/>`, inside = (d, s) => { const id = uid("g"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${s}</g>`; };
+const cloths = (dust) => { const M = PE.M, z = (c, a = 0.42) => mixC(c, M.ash, dust * a); return { f: z(M.dress), d: z(M.dressD), l: z(M.dressL), belt: z(M.belt), skin: { f: z(M.skin, 0.3), s: z(M.skinS, 0.3), l: z(M.skinL, 0.3) }, hair: z(M.hair, 0.56), hairS: z(M.hairS, 0.5), hairL: z(M.hairL, 0.5), li: mixC(z(M.dressD), INKC, 0.4) }; };
+// her short braid along a line of points that lies on the ground
+function flatBraid(L, w, k, C, n = 5) { const at = (u) => { const x = clamp(u) * (L.length - 1), i = Math.min(L.length - 2, Math.floor(x)); return L2(L[i], L[i + 1], x - i); }, lw = Math.max(3, 0.022 * k); let s = ""; const e = at(0.8), t = at(1), an = Math.atan2(t[1] - e[1], t[0] - e[0]), Q = (a, b, o, g) => [o[0] + Math.cos(g) * a - Math.sin(g) * b, o[1] + Math.sin(g) * a + Math.cos(g) * b], l = Math.hypot(t[0] - e[0], t[1] - e[1]);
+  s += P2S(curve([Q(0, -w * 0.4, e, an), Q(l * 0.45, -w * 0.7, e, an), Q(l * 1.1, 0.1 * w, e, an), Q(l * 0.5, w * 0.66, e, an), Q(0, w * 0.4, e, an)], [0, 2, 4]), C.hair, lw);
+  for (let j = n - 1; j >= 0; j--) { const u = (j + 0.5) / n * 0.78, o = at(u), a = at(u - 0.05), b = at(u + 0.05), g = Math.atan2(b[1] - a[1], b[0] - a[0]), z = j % 2 ? 1 : -1, h = w * (1 - 0.15 * u); s += P2S(curve([[-0.8, -0.5], [0.05, -0.95], [0.85, -0.3], [0.95, 0.5], [0.2, 0.92], [-0.5, 0.4]].map(([p, q]) => Q(p * h, q * z * h, o, g))), C.hair, lw) + F0(curve([[0.8, -0.1], [0.85, 0.42], [0.2, 0.8], [-0.35, 0.36], [0.25, 0.3]].map(([p, q]) => Q(p * h, q * z * h, o, g))), C.hairS, 0.55); }
+  return s + P2S(curve([Q(-w * 0.28, -w * 0.62, e, an), Q(w * 0.3, -w * 0.6, e, an), Q(w * 0.3, w * 0.6, e, an), Q(-w * 0.28, w * 0.62, e, an)]), C.belt, lw); }
+const limb = (from, elbow, to, k, C, o = {}) => { const fdir = Math.atan2(to[1] - elbow[1], to[0] - elbow[0]) / D, s = o.side ?? 1, a = o.ang ?? fdir, len_ = (o.len ?? 0.44), H = handArt(o.hand ?? "rest", { x: to[0], y: to[1], ang: s > 0 ? a : a - 180, side: s, k, len: len_, skin: C.skin, fdir, to: o.to, u: o.u }), A = armArt({ from, elbow, to, k, widths: o.widths ?? [0.19, 0.19, 0.18, 0.168], cloth: { f: C.f, d: C.d, l: C.l }, cuff: 0.07, root: o.root ?? null }), own = `girl.${o.S ?? "R"}`;
+  logArm({ owner: own, shoulder: from, elbow, wrist: to, k: 1, headH: k, headW: 0.8 * k, handLen: len_ * k, sleeveW: 0.38 * k, cuff: to, glove: to, side: true, midX: from[0], fore: 0.9, holding: true }); logHand({ owner: own, wrist: H.at.wrist, tip: H.at.tip, grip: H.at.grip, pose: o.hand ?? "rest", headH: k, big: true }); return { svg: H.svg + A.svg, at: H.at }; };
+// a bare foot seen from above or from its sole: heel, ball, five short toes as ONE scalloped edge
+const footFlat = ([x, y], ang, L, side, C, k, sole = false) => { const c = Math.cos(ang * D), s = Math.sin(ang * D), Q = ([u, v]) => [x + (c * u - s * v * side) * L, y + (s * u + c * v * side) * L], O = [[-0.02, -0.16], [0.24, -0.15], [0.52, -0.2], [0.76, -0.25], [0.9, -0.25], [1.03, -0.17], [1.0, -0.08], [1.0, 0.0], [0.955, 0.05], [0.94, 0.11], [0.89, 0.15], [0.86, 0.2], [0.74, 0.24], [0.5, 0.2], [0.26, 0.15], [0.0, 0.17], [-0.12, 0]], d = curve(O.map(Q), [6, 8, 10]), w = Math.max(3.4, 0.026 * k);
+  return P2S(d, C.skin.f, w) + inside(d, F0(curve([[0.05, 0.3], [0.1, 0.06], [0.5, 0.08], [0.8, 0.13], [1.1, 0.3], [0.5, 0.5]].map(Q), [0, 4]), C.skin.s, 0.55) + (sole ? F0(curve([[0.0, -0.1], [0.16, 0], [0.02, 0.1], [-0.08, 0]].map(Q)), C.skin.l, 0.8) + F0(curve([[0.62, -0.16], [0.82, -0.12], [0.76, 0.12], [0.6, 0.1]].map(Q)), C.skin.l, 0.8) : "")) + [[1.0, -0.08], [0.955, 0.05], [0.89, 0.15]].map(([u, v]) => brush([Q([u, v]), Q([u - 0.1, v * 0.9])], [w * 0.75, 0.4], INKC)).join(""); };
+const HAND = {
+  flatAbove(st) {
+    const G = V.ABOVE.girl, dust = st.dust ?? 0.8, C = cloths(dust), M = PE.M, dx = st.dx ?? 0, dy = st.dy ?? 0, [hx, hy] = [(st.head?.x ?? G.head[0]) + dx, (st.head?.y ?? G.head[1]) + dy], [fx, fy] = [G.feet[0] + dx, G.feet[1] + dy], L = Math.hypot(fx - hx, fy - hy), k = st.head?.k ?? L / 4.15, ax = [(fx - hx) / L, (fy - hy) / L], nx = [ax[1], -ax[0]], br = Math.sin((st.t ?? 0) * 1.9) * (st.breath ?? 0) * 0.012, sk = (st.shake ?? 0) * Math.sin((st.t ?? 0) * 58), P = ([u, v]) => [hx + sk + ax[0] * u * k + nx[0] * v * k * (1 + br), hy + ax[1] * u * k + nx[1] * v * k * (1 + br)], w = Math.max(3.4, 0.026 * k), ang = Math.atan2(ax[1], ax[0]) / D, face = st.face === 1 ? 1 : -1;   // u down her body, v to the screen right
+    let s = ""; for (const [v, sd, a] of [[-0.24, 1, 7], [0.2, -1, -9]]) s += P2S(curve([[3.1, v - 0.13], [3.7, v - 0.115], [3.78, v + 0.1], [3.1, v + 0.13]].map(P)), C.skin.f, w) + footFlat(P([3.66, v]), ang + a, 0.6 * k, sd, C, k, true);
+    // the skirt lies in soft folds, the hem wavy on the ground
+    const sk1 = curve([[1.72, -0.4], [2.2, -0.54], [2.8, -0.72], [3.3, -0.78], [3.4, -0.6], [3.3, -0.42], [3.44, -0.2], [3.34, 0.02], [3.47, 0.24], [3.34, 0.44], [3.4, 0.64], [3.22, 0.76], [2.7, 0.66], [2.2, 0.5], [1.72, 0.38]].map(P), [3, 11]);
+    s += P2S(sk1, C.f, w) + inside(sk1, F0(curve([[1.7, 0.1], [2.4, 0.26], [3.5, 0.3], [3.6, 1], [1.7, 0.7]].map(P), [0, 2, 3, 4]), C.d, 0.55) + [[-0.3, -0.52], [-0.12, -0.2], [0.1, 0.22], [0.26, 0.5]].map(([a, b], i) => brush([[1.8, a], [2.4, (a + b) / 2], [3.2 - 0.1 * (i % 2), b]].map(P), [0.4, 0.05 * k, 0.02 * k], C.d, 0.75)).join("") + [[-0.42, 0.2], [0.02, 0.18], [0.36, 0.12]].map(([v, q]) => brush([[2.5, v * 0.8], [2.9, v], [3.2, v + 0.03]].map(P), [0.4, q * 0.3 * k, 0.4], M.ashL, 0.55 * dust)).join(""));
+    const arm1 = (g, S) => limb(P([0.98, 0.4 * g]), P([1.36, 0.84 * g]), P([0.62, 0.66 * g]), k, C, { S, side: g, ang: ang + 180 + g * 14, hand: "rest", len: 0.42 });
+    s += arm1(1, "R").svg + arm1(-1, "L").svg;
+    const bd = curve([[0.6, -0.14], [0.68, -0.34], [0.86, -0.5], [1.12, -0.47], [1.5, -0.42], [1.78, -0.41], [1.8, 0.4], [1.5, 0.42], [1.12, 0.47], [0.86, 0.5], [0.68, 0.34], [0.6, 0.14]].map(P), [5, 6]);
+    s += P2S(bd, C.f, w) + inside(bd, F0(curve([[0.6, 0.16], [1.1, 0.24], [1.9, 0.18], [1.9, 0.8], [0.6, 0.8]].map(P), [0, 2, 3, 4]), C.d, 0.55) + brush([[0.95, 0.02], [1.25, -0.02], [1.6, 0.01]].map(P), [0.4, 0.05 * k, 0.4], C.d, 0.8) + F0(curve([[0.86, -0.3], [1.0, -0.36], [1.24, -0.28], [1.1, -0.1], [0.92, -0.12]].map(P)), M.ashL, 0.5 * dust)) + P2S(curve([[1.68, -0.44], [1.72, 0], [1.68, 0.44], [1.8, 0.45], [1.85, 0], [1.8, -0.45]].map(P), [0, 2, 3, 5]), C.belt, w * 0.9);
+    const nk = curve([[0.3, -0.15], [0.72, -0.17], [0.78, 0], [0.72, 0.17], [0.3, 0.15]].map(P)); s += P2S(nk, C.skin.s, w);
+    const h = girlHead({ x: hx + sk, y: hy, k, yaw: face * 82, roll: ang - 90 + (st.head?.roll ?? 0) + 3 * face, pitch: 0, state: "home", dust, expr: st.expr ?? "playDead", look: st.look ?? [face * 0.2, -0.3], blink: st.blink ?? blinkAt(st.t ?? 0, 3), talk: st.talk ?? 0, tear: st.tear, t: st.t ?? 0, seed: 3, rim: st.rim === false ? null : st.rim });
+    s += flatBraid([[0.28, -face * 0.3], [0.55, -face * 0.52], [0.86, -face * 0.6], [1.12, -face * 0.7]].map(P), 0.11 * k, k, C) + h.front;
+    if (st.strand) { const r = P([0.0, -face * 0.44]), q = xy(st.strand), m = [(r[0] + q[0]) / 2, (r[1] + q[1]) / 2 + 0.12 * k]; s += brush([r, m, q], [0.07 * k + w, 0.045 * k + w, 1.5], INKC) + brush([r, m, q], [0.07 * k, 0.045 * k, 0.4], C.hair); }
+    const e = P([-0.95, 0.44]), t2 = P([-0.95 + 2.6, 0.2]); return { back: s, front: "", hands: "", all: s, at: { ...h.at, k, handle: V.ABOVE.handle, broom: { end: V.ABOVE.handle.end, tips: [R1(V.ABOVE.handle.end[0] + (fx - hx) * 0.8 - 90), R1(V.ABOVE.handle.end[1] + 3.2 * k)] }, sleeveL: P([1.36, -1.05]).map(R1), sleeveR: P([1.36, 1.05]).map(R1), e, t2 } };
+  },
+  cheekFloor(st) {
+    const vw = st.view === "SHADOW" ? "SHADOW" : "EYE", H = headOf(st, vw), dust = st.dust ?? 0.8, C = cloths(dust), M = PE.M, t = st.t ?? 0, k = H.k, x = H.x + (st.dx ?? 0) + (st.shake ?? 0) * Math.sin(t * 58), y = H.y + (st.dy ?? 0), br = Math.sin(t * 1.9) * (st.breath ?? 0.5) * 0.02, w = Math.max(3.6, 0.021 * k), P = ([u, v]) => [x + u * k, y + v * k], fl = 0.47;
+    // she lies on her side: neck and shoulder rise behind the chin, the back runs away to the screen right
+    const hill = curve([[0.2, 0.52], [0.36, 0.12], [0.56, -0.2 - br], [0.86, -0.46 - br], [1.2, -0.56 - br], [1.7, -0.5 - br * 0.6], [2.4, -0.32], [3.2, -0.26], [3.3, 0.56], [1.6, 0.54]].map(P), [0, 7, 8]), nk = curve([[0.16, -0.06], [0.5, -0.24], [0.8, -0.1], [0.78, 0.36], [0.3, 0.42]].map(P));
+    let s = P2S(hill, C.f, w * 1.3) + inside(hill, F0(curve([[0.2, 0.5], [0.5, 0.1], [0.9, -0.08], [1.5, -0.12], [2.4, 0.02], [3.4, 0.08], [3.4, 0.7], [0.2, 0.7]].map(P), [0, 5, 6, 7]), C.d, 0.62) + [[[1.15, -0.5], [1.22, -0.2], [1.12, 0.12]], [[1.75, -0.44], [1.9, -0.15], [1.86, 0.2]], [[2.3, -0.3], [2.5, -0.05], [2.45, 0.24]]].map((l) => brush(l.map(P), [0.5, 0.045 * k, 0.5], C.d, 0.85)).join("") + F0(curve([[0.86, -0.42], [1.2, -0.54], [1.62, -0.47], [1.4, -0.34], [1.05, -0.32]].map(P)), M.ashL, 0.5 * dust)) + P2S(nk, C.skin.s, w) + brush([[0.52, -0.2], [0.62, -0.02], [0.6, 0.2]].map(P), [w, w * 1.4, w], C.li);
+    s += flatBraid([[-0.06, 0.4], [-0.3, 0.5], [-0.62, 0.52], [-0.92, 0.48]].map(P), 0.1 * k, k, C);
+    const h = girlHead({ x, y, k, yaw: H.yaw, pitch: H.pitch ?? 0, roll: H.roll, state: "home", dust, expr: st.expr ?? (vw === "EYE" ? "playDead" : "empty"), look: st.look ?? (vw === "EYE" ? [0.45, -0.85] : [-0.7, -0.15]), blink: st.blink ?? (vw === "EYE" ? 0 : blinkAt(t, 3)), talk: st.talk ?? 0, tear: st.tear, t, seed: 3, drag: st.drag, light: st.light ?? 1, rim: rimOf(st) }); s += h.front;
+    const A = limb(P([1.02, 0.12]), P([1.34, 0.4]), P([0.86, 0.38]), k, C, { S: "R", side: -1, ang: 184, hand: "rest", len: 0.42 }); s += A.svg;
+    return { back: s, front: "", hands: "", all: s, at: { ...h.at, k, floor: R1(y + fl * k), handL: A.at.grip, handR: A.at.grip } };
+  },
+  feetTable(st) {
+    const q = V.FALL.room, F = q.feet, u = clamp(st.u ?? 0), k = F.k, dust = st.dust ?? 0, C = cloths(dust), edge = st.edge ?? q.table.y1, x = F.x + (st.dx ?? 0), y = F.y + (st.dy ?? 0) - 0.62 * k * u, w = Math.max(3.4, 0.026 * k), t = st.t ?? 0, tw = Math.sin(t * 9) * 3 * (1 - u) * Math.exp(-((t % 1.7) * 4)), id = uid("ft"), P = ([a, b]) => [x + a * k, y + b * k];
+    let s = ""; for (const g of [-1, 1]) { const a = 90 - g * 9 + g * tw - g * 7 * u; s += P2S(curve([[g * 0.24 - 0.13, -0.95], [g * 0.24 - 0.12, -0.16], [g * 0.24 + 0.12, -0.16], [g * 0.24 + 0.13, -0.95]].map(P)), C.skin.f, w) + footFlat(P([g * 0.24, -0.18 - (g > 0 ? 0.04 : 0)]), a, 0.58 * k, -g, C, k); }
+    const hem = curve([[-0.86, -1.6], [-0.74, -0.62], [-0.5, -0.44], [-0.24, -0.52], [0.02, -0.4], [0.3, -0.52], [0.52, -0.43], [0.76, -0.62], [0.86, -1.6]].map(P), [0, 1, 7, 8]); s += P2S(hem, C.f, w) + inside(hem, F0(curve([[0.1, -1.6], [0.2, -0.3], [1, -0.3], [1, -1.6]].map(P), [0, 1, 2, 3]), C.d, 0.55) + brush([[-0.3, -1.4], [-0.38, -0.9], [-0.42, -0.5]].map(P), [0.4, 0.05 * k, 0.03 * k], C.d, 0.8));
+    s = `<clipPath id="${id}"><rect x="${R1(x - 3 * k)}" y="${R1(edge)}" width="${R1(6 * k)}" height="${R1(4 * k)}"/></clipPath><g clip-path="url(#${id})">${s}</g>`; return { back: s, front: "", hands: "", all: s, at: { k, footL: P([-0.24, 0.1]).map(R1), footR: P([0.24, 0.1]).map(R1), edge } };
+  },
+};
+export const GIRL_POSES = [...Object.keys(GIRL), ...Object.keys(HAND)];
+export function girl(pose, st = {}) { const f = GIRL[pose] ?? HAND[pose]; if (!f) throw new Error(`pe-girl: no pose "${pose}" (have ${GIRL_POSES.join(", ")})`); return f(st); }
+void surf; void mul; void TURN; void taperLine;
