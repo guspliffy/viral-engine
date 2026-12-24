@@ -257,7 +257,7 @@ one("beast-throat", W("L29", "real", 0.0), -15, 1.4, { pre: rate(0.8), fo: 0.4 }
 cut("tm-hairwood", 2, 0.21, S(29, 0.0), -9, CUT - S(29, 0.0), `${rate(1.3)}highpass=f=900,`, 0.004); tick(S(29, 0.06), -14); tick(S(29, 0.3), -13); tick(S(29, 0.5), -12);
 one("re-gasp", S(29, 0.2), -9, CUT - S(29, 0.2), { take: 0, fo: 0.004 });
 // 30: 0.6 s of digital silence, then the bells once, dry and close, to the end
-bell(CUT + 0.6, -6, 0, { why: "30 the bells once", ring: DUR - CUT - 0.6 });
+bellN = 2; bell(CUT + 0.6, -6, 0, { why: "30 the bells once", ring: DUR - CUT - 0.6 });   // the cluster whose long cow bells carry to the end
 for (const id of ["L02", "L05", "L08", "L23", "L24"]) one("kr-breath-wet", AT(id, -0.15), -34, LINE[id].end - LINE[id].at + 0.2, { take: 3, fo: 0.3, quiet: true });   // hoarse wet throat swell under its lines (tiny)
 
 // ---- mix, master
