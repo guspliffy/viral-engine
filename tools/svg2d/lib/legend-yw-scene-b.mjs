@@ -77,8 +77,8 @@ S[26] = (t, s, x) => {
   const w = (n) => x.word("L19", n) - x.t0, hu = w(2) + 0.16, H = seg(s, hu, hu + 0.36), rock = H * hz(s - hu, 0.95), R = HO.home("BED", { t }), st = bump(s, -0.6, w(1) + 0.1);
   const a = who("26", "axel", { x: lerp(330, 425, H) + 13 * rock, y: lerp(930, 905, H) - 40 * st + 14 * (1 - seg(s, 0, 0.3)), k: 288, t, yaw: lerp(30, 62, H), headYaw: lerp(44, 34, H), roll: lerp(-8 * st, 8, H) + 4 * rock, pitch: -6 * st, legs: false, expr: ex(s, [[0, "sleepy"], [w(1) - 0.1, "hungry", 0.15], [hu + 0.05, "laugh", 0.2]]), talk: x.talk("L19", t), shake: 0.5 * H,
     hands: H > 0 ? { R: { at: mixV([520, 1130], [650, 1215], H), pose: "rest", z: lerp(0.6, 0.55, H), aim: [1, lerp(0.3, 0.05, H)] }, L: { at: mixV([250, 1150], [620, 1262], H), pose: "rest", z: 0.6, aim: [1, 0.05] } } : { L: { at: mixV([250, 1150], [118, 720], st), pose: "fist", z: 0.4, aim: [-0.2, -1] }, R: { at: mixV([520, 1130], [560, 690], st), pose: "fist", z: 0.4, aim: [0.2, -1] } } });
-  const e = who("26", "elin", { x: lerp(745, 640, H) + 16 * rock, y: lerp(800, 800, H), k: 288, t, yaw: lerp(-38, -62, H), headYaw: lerp(-52, -30, H), roll: -10 * H + 4 * rock, wear: "home", pose: "sit", bareR: true, expr: ex(s, [[0, "worried"], [w(0) + 0.2, "relief", 0.3], [w(2) + 0.05, "laugh", 0.2]]), shake: 0.5 * H + 0.3 * bump(s, w(2), hu + 0.3),
-    hands: { L: { at: mixV([600, 1180], [445 + 13 * rock, 1205], H), pose: "rest", z: lerp(0.8, 0.5, H), aim: [-1, 0] }, R: { at: mixV([690, 1230], [405 + 13 * rock, 1167], H), pose: "rest", z: lerp(0.8, 0.74, H), aim: [-1, 0.12] } } });
+  const e = who("26", "elin", { x: lerp(745, 640, H) + 16 * rock, y: lerp(800, 800, H), k: 288, t, yaw: -36, headYaw: lerp(-52, -30, H), roll: -10 * H + 4 * rock, wear: "home", pose: "sit", bareR: true, expr: ex(s, [[0, "worried"], [w(0) + 0.2, "relief", 0.3], [w(2) + 0.05, "laugh", 0.2]]), shake: 0.5 * H + 0.3 * bump(s, w(2), hu + 0.3),
+    hands: { L: { at: mixV([548, 1172], [445 + 13 * rock, 1205], H), pose: "rest", z: lerp(0.35, 0.5, H), swing: 60, aim: [-1, 0] }, R: { at: mixV([690, 1230], [405 + 13 * rock, 1167], H), pose: "rest", z: lerp(0.8, 0.74, H), aim: [-1, 0.12] } } });
   return push({ z: 1 + 0.05 * ease(x.u), at: [520, 960] }, R.back + HO.inBed(a.front) + R.mid + (H > 0.3 ? a.hands : "") + e.front + (H > 0.3 ? "" : a.hands) + e.hands + (R.front ?? "") + R.light);
 };
 // ================================================================ 27: SHE GOES AHEAD
@@ -92,7 +92,7 @@ S[27] = (t, s, x) => {
 };
 // ================================================================ 18: THE SMALL ONE TURNS, alone and last
 S[18] = (t, s, x) => {
-  const J = [[0.38, 0.17], [0.78, 0.33], [1.32, 0.47], [1.84, 0.54]]; let u = 0, sw = 0, p0 = 0; for (const [a, v] of J) { if (s >= a) u = p0 + (v - p0) * go(s, a, a + 0.13, 0.14); sw += Math.sin(Math.max(0, s - a) * 11) * Math.exp(-Math.max(0, s - a) * 3.6) * (s > a ? 0.9 : 0); p0 = v; }
+  const J = [[0.38, 0.15], [0.78, 0.28], [1.32, 0.4], [1.84, 0.5]]; let u = 0, sw = 0, p0 = 0; for (const [a, v] of J) { if (s >= a) u = p0 + (v - p0) * go(s, a, a + 0.13, 0.14); sw += Math.sin(Math.max(0, s - a) * 11) * Math.exp(-Math.max(0, s - a) * 3.6) * (s > a ? 0.9 : 0); p0 = v; }
   const z = 1.75 + 0.2 * ease(x.u), hx = 860, hy = 975;   // he sits a hand nearer to us than in 15: the cap must be seen whole
   return benchFrame({ t, dead: 1, turn: 1, who: { ringer: { x: hx, turn: u, swing: clamp(sw, -1, 1) } }, z, at: [hx, hy], dx: 575 - hx, dy: 900 - hy, mask: { m: 0.8, shift: [2 * hz(s, 0.9), 0] } });
 };
@@ -104,7 +104,7 @@ S[19] = (t, s, x) => {
   return doorFrame({ t, z: 1.1 + 0.07 * q, at: [500, 940], patch: 1 - g, elin: { yaw: 80, headYaw: lerp(82, 78, g), hold: 1, expr: ex(a, e), look: [0.6, 0], blink: a < 0.05 ? 0 : 0, shrug: 0.7 * (1 - g), roll: -3 * g, pitch: -4 * g, frostR: 0.8, light: { from: V.DOOR.keyhole, col: mix(E.greenL, E.goldL, g), a: 0.3 + 0.35 * g } } });
 };
 // ================================================================ 21: THE CLOUD OVER THE BENCHES, every eye follows it
-const CLOUD = [[262, 1500], [296, 1180], [318, 860], [430, 610], [600, 560], [745, 600]];
+const CLOUD = [[262, 1500], [296, 1180], [318, 860], [420, 590], [590, 505], [742, 560]];
 S[21] = (t, s, x) => {
   const u = clamp((s + 0.12) / 1.38) ** 0.82, pos = along(CLOUD, u), door = s > 1.52, k = lerp(150, 92, u);
   return benchFrame({ t, dead: 1, turn: 1, ...(door ? {} : { lookAt: pos }), z: 1.05 + 0.04 * ease(x.u), at: [480, 900], light: PP.sighCloud({ u, t, k, path: CLOUD, a: 1 - 0.95 * seg(s, 0.95, 1.36) }) });
