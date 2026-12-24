@@ -6,7 +6,9 @@
 import * as HM from "../../legend-hm-look.mjs";
 const { E, lerp, clamp, mix, uid } = HM;
 export const INK = E.ink, TAU = Math.PI * 2;
-export const f1 = (v) => Math.round(v * 10) / 10, P2 = (p) => `${f1(p[0])} ${f1(p[1])}`;
+// path precision: 10 = a tenth of a unit, 1 = whole units (the far drawing is scaled down to a quarter)
+let PR = 10; export const precision = (p) => { const o = PR; PR = p; return o; };
+export const f1 = (v) => Math.round(v * PR) / PR, P2 = (p) => `${f1(p[0])} ${f1(p[1])}`;
 export const rnd = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7 + 7.3) * 43758.5453; return s - Math.floor(s); };
 export const sm = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); };
 export const add = (a, b, k = 1) => [a[0] + b[0] * k, a[1] + b[1] * k], sub = (a, b) => [a[0] - b[0], a[1] - b[1]], len = (v) => Math.hypot(v[0], v[1]), unit = (v) => { const l = len(v) || 1; return [v[0] / l, v[1] / l]; }, lerp2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
@@ -15,7 +17,7 @@ export const breathAt = (t) => Math.sin(TAU * (t / 2.4 - 0.25));
 // a sob: two short jerks and a long one, then a held breath (1.9 s)
 export const sobAt = (t) => { const p = frac(t / 1.9) * 1.9; let j = 0; for (const [a, h, d] of [[0.05, 0.75, 0.2], [0.36, 0.8, 0.2], [0.7, 1, 0.5]]) { const q = p - a; if (q > 0) j = Math.max(j, h * sm(0, 0.07, q) * (1 - sm(0.07, 0.07 + d, q))); } return j; };
 
-const rel = (v) => { const r = Math.round(v * 10); if (r === 0) return "0"; const a = Math.abs(r), w = Math.floor(a / 10), d = a % 10; return (r < 0 ? "-" : "") + (w || !d ? w : "") + (d ? "." + d : ""); };
+const rel = (v) => { const r = Math.round(v * PR); if (r === 0) return "0"; const a = Math.abs(r), w = Math.floor(a / PR), d = a % PR; return (r < 0 ? "-" : "") + (w || !d ? w : "") + (d ? "." + d : ""); };
 const cat = (a) => { let s = ""; for (const v of a) { const q = rel(v); s += s && q[0] !== "-" ? " " + q : q; } return s; };
 export function path(p, closed = true) {
   const N = p.length, g = (i) => (closed ? p[(i + N * 2) % N] : p[clamp(i, 0, N - 1)]); let x = f1(p[0][0]), y = f1(p[0][1]), d = `M${x} ${y}c`;
@@ -144,11 +146,13 @@ export function mouth(o) {
     s += inked(d, tin, lw) + clipTo(d, fill(path([q(0.62, -1), q(0.56, -0.5), q(0.7, -0.2), q(0.6, 0.1), q(0.44, 0.7), q(1.5, 0.9), q(1.5, -0.9)]), edge) + (g > 0.05 ? fill(path([q(-0.2, -0.6), q(0.16, -0.5), q(0.12, 0), q(0.18, 0.5), q(-0.2, 0.6)]), mix(tin, E.flameR, 0.55 * g)) + fill(h2, mix(tin, E.fireRim, 0.8 * g)) + fill(h3, mix(tin, E.emberL, 0.75 * g)) : "") + fill(h, tinD) + (det > 0.5 ? tape([q(0.5, -0.5), q(0.78, -0.62), q(0.95, -0.82)], w * 0.03, mix(edge, E.moonRim, 0.4), 0.1, 0.1) : ""));
     if (det > 0.6 && kd === 2) { const c = q(0.42, 0.1), e = q(0.58, 0.06); s += inked(path([c, add(lerp2(c, e, 0.5), n, w * 0.045), e, add(lerp2(c, e, 0.5), n, -w * 0.045)]), INK, lw * 0.4); }
   }
+  if (o.rich) { let c1 = "", c2 = ""; for (let i = 0; i < 16; i++) { const a = TAU * (i + 0.6 * rnd(i, 8)) / 16, r = 1.12 + 0.3 * rnd(i, 9), p = [el(a, 1.02), el(a + 0.05, (1 + r) / 2), el(a - 0.03, r)].map((v) => loc(v[0], v[1])); (i % 2 ? (c1 += tapeD(p, w * 0.03, 0.6, 0.05)) : (c2 += tapeD(p, w * 0.022, 0.6, 0.05))); } s += fill(c1, mix(tin, E.crack, clamp(g))) + fill(c2, mix(tin, E.emberL, clamp(g))); }
   // the hot rim (outer, uneven) and the throat behind a torn inner edge
   const K = 26, out = [], inn = []; for (let i = 0; i < K; i++) { const a = TAU * i / K, r = 1 + 0.035 * Math.sin(i * 2.7 + seed), p = el(a, r); out.push(loc(p[0], p[1])); const top = clamp(-Math.sin(a) * 1.2 + 0.25), r2 = 0.92 - 0.07 * top - (i % 2 ? 0.05 + 0.07 * rnd(i, seed) * (0.4 + top) : 0), q = el(a, r2); inn.push([...loc(q[0], q[1]), 1]);  }
   const dO = path(out), dI = path(inn), rim = mix(E.char, mix(E.flameD, E.flameR, 0.45 * g), clamp(g * 1.2)), thr = mix(E.hideD, mix(E.flameR, E.flame, 0.45 + 0.2 * g), clamp(g)); let w1 = "", w2 = "";
   if (det > 0.35) for (let i = 0; i < 22; i++) { const a = TAU * (i + 0.4 * rnd(i, 2)) / 22, r0 = 0.9, r1 = 0.6 - 0.15 * rnd(i, 3), a2 = a + 0.12; const d = tapeD([el(a, r0), el(a + 0.05, (r0 + r1) / 2), el(a2, r1)].map((p) => loc(p[0], p[1])), w * 0.035, 0.5, 0.05, 0.3); if (i % 3) w1 += d; else w2 += d; }
   s += inked(dO, rim, lw * 1.1) + inked(dI, thr, lw * 0.7) + clipTo(dI, fill(path(Array.from({ length: 12 }, (_, i) => { const p = el(TAU * i / 12, 0.7 + 0.04 * Math.sin(i * 3)); return loc(p[0], p[1] + 0.1); })), mix(thr, E.cream, 0.55 * clamp(g))) + fill(w1, mix(E.flameD, INK, 0.3)) + fill(w2, mix(thr, E.cream, 0.6 * g)));
+  if (o.rich) { const J = Array.from({ length: 22 }, (_, i) => { const a = TAU * i / 22, p = el(a, (i % 2 ? 0.66 : 0.8) + 0.04 * Math.sin(i * 2.3)); return [...loc(p[0], p[1] + 0.05), 1]; }); let fl = ""; for (let i = 0; i < 18; i++) { const a = TAU * rnd(i, 14), r = 0.72 + 0.2 * rnd(i, 15), p = el(a, r), c = loc(p[0], p[1]), e = w * (0.02 + 0.03 * rnd(i, 16)); fl += path([add(c, [-e, 0]), add(c, [0, -e * 0.7]), add(c, [e, 0.2 * e]), add(c, [0.1 * e, e * 0.8])]); } s += clipTo(dI, inked(path(J), mix(thr, E.emberL, 0.5 * clamp(g)), lw * 0.45, mix(E.flameD, INK, 0.45)) + fill(fl, mix(E.flameD, INK, 0.6))); }
   if (det > 0.35 && g > 0.05) { let r = ""; for (let i = 0; i < 9; i++) { const a = -Math.PI * (0.08 + 0.84 * (i + 0.3 * rnd(i, 4)) / 8.5); r += tapeD([el(a - 0.09, 0.965), el(a, 0.95), el(a + 0.1, 0.965)].map((p) => loc(p[0], p[1])), w * 0.04, 0.1, 0.1); } s += fill(r, mix(rim, E.fireRim, g)); }
   // the lip: the torn upper edge hangs over the fire
   const lp = [], lq = []; for (let i = 0; i <= 12; i++) { const a = -Math.PI * (0.06 + 0.88 * i / 12), e = Math.sin((i / 12) * Math.PI), p = el(a, 0.985), r = el(a, 0.95 - e * (i % 2 ? 0.2 + 0.1 * rnd(i, seed + 2) : 0.05)); lp.push(loc(p[0], p[1])); lq.push([...loc(r[0], r[1]), i % 2]); }
