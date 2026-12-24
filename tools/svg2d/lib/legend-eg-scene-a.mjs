@@ -116,9 +116,9 @@ export function roofF({ t, s, keelX, up, lookUp, duck, u }) {
 }
 
 // ================================================================ 5  ORDERS
-const ordM = make("ordM", () => [[0, -2.15, 0, 20, 0], [1, -1.05, 0.3, 12, 0.02], [2, 1.98, 0.5, -16, 0.35], [3, 0.98, 0.9, -66, 0.03]].map(([i, x, z, yaw, d]) => EMV.fingerLips({ a: kids[i], x, z, y: i === 3 ? 0.95 : 0, yaw, get t0() { return X.lips + d; }, side: i === 3 ? "R" : "R", ...(i === 3 ? { then: { get t() { return X.his; }, to: [0.05, 3.95, 0.95] } } : {}), face: (t) => ({ look: i === 3 ? [0.6 * (1 - soft(X.his - 0.2, X.his, t)), 0] : [0.35 * Math.sign(-x) * (1 - soft(X.lips - 0.3, X.lips, t)), -0.5 * (1 - soft(X.lips - 0.3, X.lips, t))] }), head: (t) => ({ yaw: i === 3 ? 50 * (1 - soft(X.his - 0.12, X.his + 0.2, t)) : 0, nod: i === 3 ? 0 : -8 * (1 - soft(X.lips - 0.2, X.lips + 0.2, t)) }), rim: ICE(1, 0.7) })));
+const ordM = make("ordM", () => [[0, -2.15, 0, 20, 0], [1, -1.05, 0.3, 12, 0.02], [2, 1.98, 0.5, -16, 0.35], [3, 0.98, 0.9, -66, 0.03]].map(([i, x, z, yaw, d]) => EMV.fingerLips({ a: kids[i], x, z, y: i === 3 ? 0.95 : 0, yaw, get t0() { return X.lips + d; }, side: i === 3 ? "R" : "R", ...(i === 3 ? { then: { get t() { return X.his; }, to: [-0.04, 4.25, 0.95] } } : {}), face: (t) => ({ look: i === 3 ? [0.6 * (1 - soft(X.his - 0.2, X.his, t)), 0] : [0.35 * Math.sign(-x) * (1 - soft(X.lips - 0.3, X.lips, t)), -0.5 * (1 - soft(X.lips - 0.3, X.lips, t))] }), head: (t) => ({ yaw: i === 3 ? 50 * (1 - soft(X.his - 0.12, X.his + 0.2, t)) : 0, nod: i === 3 ? 0 : -8 * (1 - soft(X.lips - 0.2, X.lips + 0.2, t)) }), rim: ICE(1, 0.7) })));
 export function ordersF({ t, s, speak, dip, lips, his, u }) {
-  Object.assign(X, { lips, his }); const h = HA.hall("ORDERS", t, { shiver: speak }), p = K.orders(t, { speak, dy: 190 * dip }), cam = camera({ x: 540, y: 2036, k: 183, yaw: 0, tilt: 0.08 }), g = ordM.map((m) => figs(m.at(s), cam).svg);
+  Object.assign(X, { lips, his }); const h = HA.hall("ORDERS", t, { shiver: speak }), p = K.orders(t, { speak, dy: 230 * dip }), cam = camera({ x: 540, y: 2036, k: 183, yaw: 0, tilt: 0.08 }), g = ordM.map((m) => figs(m.at(s), cam).svg);
   return G(drift(u, 1.0, 1.04, [560, 1050]), h.back + p.back + K.shiver(t, { speak, n: 16, seed: 3 }) + g[0] + g[1] + g[2] + g[3] + HA.nets(t, { a: 0.1 }));
 }
 
