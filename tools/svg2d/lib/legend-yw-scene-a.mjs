@@ -102,7 +102,7 @@ S[2] = (s, x) => {
   const look = tk(s, [[0, [-0.55, 0]], [0.28, [-0.55, 0.05]], [0.38, [0.6, 0]], [0.72, [0.6, 0.05]], [0.82, [-0.35, 0.25]], [e - 0.15, [-0.35, 0.25]], [e + 0.1, [0.75, 0]], [stop + 0.05, [0.75, 0]]]), blink = Math.max(0, 1 - Math.abs(s - 0.98) / 0.09);
   const fear = lerp(0.35, 1, seg(s, e, stop)), eye = PP.keyEye({ x: hx, y: hy + 10, look, open: lerp(1, 1.18, seg(s, e, stop)), blink, fear, tear: 0.12, t: s });
   const ear = u > 0 ? YC.greyEar({ x: 818, y: 940, k: 1000, u, t: 0 }) : null, z = lerp(1.04, 1.13, seg(s, 0, x.d));
-  return push({ z, at: [470, 930] }, R.back + eye + R.mid + (R.front ?? "") + (ear?.svg ?? "") + drops([600, 560, 960, 760], s - stop, 16, 5) + drops([330, 700, 560, 790], s - stop - 0.06, 7, 9) + R.light);
+  return push(x.framing === "B" ? { z: 1.42 * z, at: [610, 930] } : { z, at: [470, 930] }, R.back + eye + R.mid + (R.front ?? "") + (ear?.svg ?? "") + drops([600, 560, 960, 760], s - stop, 16, 5) + drops([330, 700, 560, 790], s - stop - 0.06, 7, 9) + R.light);
 };
 // ---------------------------------------------------------------- 3: not one sound / a hand that looks for room
 const DOOR_E = (o) => ({ ...P3(V.DOOR.people.elin), ...o });
@@ -133,7 +133,7 @@ S[5] = (s, x, t) => {
   const g = YC.granny({ x: gx, y: gy, k, t: s, pose: "sit", yaw: -12, headYaw: lerp(-20, -14, z1), pitch: 14 * z1 - 3 * seg(s, n - 0.3, n) * (1 - z1), roll: -7 * z1, sink: 22 * z1, expr: ex(s, [[0, "whisper"], [end + 0.05, "asleep", 0.4]]), talk: x.talk("L05", t), blink: s > end ? 0 : undefined, hands: { L: { pose: "hush", at: m, aim, point: seg(up, 0.15, 0.7) } } });
   const w = end + 0.34, hd = tk(s, [[0, 118], [w, 118], [w + 0.17, 212]]), sh = seg(s, w, w + 0.12) * (1 - seg(s, x.d - 0.34, x.d - 0.05));
   const e = PP.person("elin", { ...P3(V.STOVE.people.elin), t: s, yaw: lerp(145, 160, seg(s, w, w + 0.25)), headYaw: hd, wear: "open", legs: false, expr: "worried", shrug: 0.9 * sh, hold: sh });
-  return push({ z: lerp(1.0, 1.05, s / x.d), at: [640, 900] }, R.back + g.front + R.mid + g.hands + e.svg + (R.front ?? "") + R.light);
+  return push(x.framing === "B" ? { z: 1.42 + 0.05 * s / x.d, at: [640, 930] } : { z: lerp(1.0, 1.05, s / x.d), at: [640, 900] }, R.back + g.front + R.mid + g.hands + e.svg + (R.front ?? "") + R.light);
 };
 
 // ---------------------------------------------------------------- 6 + 7A: the white path. She comes towards us, something swims behind her
