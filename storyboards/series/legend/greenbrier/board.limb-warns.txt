@@ -56,7 +56,6 @@ intended S03 HAND_SIZE husband.R#0  closed fist, smaller by design
 intended S04 ARM_SHORT guest1.L#0  foreshortened arm (he bends over the coffin or bends the elbow at us), looked at
 intended S05 HAND_EDGE husband.R#0  arm comes from the frame edge with sleeve, hand lies on its thing
 intended S06 ARM_RATIO sheriff.R#0  arm foreshortened toward or away from us, silhouette looked at on the strips
-intended S06 HAND_EDGE mother.L#0  arm comes from the frame edge with sleeve, hand lies on its thing
 intended S06 WRIST_BEND sheriff.R#0  hand grips a thing at an angle, sleeve covers the wrist, looked at
 intended S07 ARM_POP husband.L#1  planned fast move, looked at in a 12 fps strip
 intended S07 ARM_RATIO husband.L#1  arm foreshortened toward or away from us, silhouette looked at on the strips
@@ -65,9 +64,6 @@ intended S07 ARM_SHORT husband.R#1  foreshortened arm (he bends over the coffin 
 intended S07 LEG_POP husband.L#0  swing foot of a quick walk, looked at in a 12 fps strip
 intended S07 LEG_POP husband.L#1  swing foot of a quick walk, looked at in a 12 fps strip
 intended S07 LEG_POP husband.L#2  swing foot of a quick walk, looked at in a 12 fps strip
-intended S08 ARM_POP clara.R#0  her arm swings up to catch the head, planned, 12 fps strip clean
-intended S08 HAND_POP clara.R#0  her arm swings up to catch the head, planned, 12 fps strip clean
-intended S08 WRIST_BEND clara.R#0  hand grips a thing at an angle, sleeve covers the wrist, looked at
 intended S11 ARM_POP sheriff.L#0  sheriff turns away and walks out of the picture, 12 fps strip clean
 intended S11 ARM_POP sheriff.R#0  sheriff turns away and walks out of the picture, 12 fps strip clean
 intended S11 ARM_RATIO sheriff.R#0  arm foreshortened toward or away from us, silhouette looked at on the strips
@@ -86,7 +82,6 @@ intended S13 FOOT_UP mother.R#0  feet are out of the picture or under the gown, 
 intended S13 FOOT_UP mother.R#1  feet are out of the picture or under the gown, never drawn
 intended S14 ARM_RATIO clara.L#0  arm foreshortened toward or away from us, silhouette looked at on the strips
 intended S14 ARM_RATIO clara.R#0  arm foreshortened toward or away from us, silhouette looked at on the strips
-intended S14 ARM_RATIO mother.R#0  arm foreshortened toward or away from us, silhouette looked at on the strips
 intended S15 ARM_RATIO girl.L#0  arm foreshortened toward or away from us, silhouette looked at on the strips
 intended S15 ARM_RATIO girl.R#0  arm foreshortened toward or away from us, silhouette looked at on the strips
 intended S15 ARM_RATIO husband.R#0  arm foreshortened toward or away from us, silhouette looked at on the strips
@@ -117,3 +112,7 @@ intended S28 HAND_IN_FACE guest4.L  he stands far behind the mother, hidden by h
 intended S30 * girl.*  both hands at her own throat, foreshortened
 intended S31 ARM_RATIO husband.L  arm lies under the blanket
 intended S32 * husband.L  comes out from under the blanket, planned lunge
+intended S06 ARM_SHORT husband.R#0  his arm lies bent in front of his own body, seen from below, looked at after the fix
+intended S31 ARM_RATIO husband.R#0  he lies, the arm is under the blanket, never seen
+intended S32 ARM_RATIO husband.R#0  first frame: the arm is still under the blanket, never seen
+intended S28 HAND_IN_FACE husband.L#0  his hand hangs far behind the sheriff's head, hidden by it, nobody touches a face
