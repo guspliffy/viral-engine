@@ -1,6 +1,7 @@
 // He is already home: THE HEAD OF THE THING: a square split block of tarred wood with Dad's face nailed on it. A1, 24 Dec 2026. USAGE: vd-thing.mjs. Truth: CLIP/design/ref/monster-v1.jpg.
 import { logHead } from "../../limbs.mjs";
-import { M, E, D, lerp, clamp, hash, mix, jit, sm, L2, R1, curve, brush, fillP, line, inkO, clip, hull, nail, lw, woodTone, LIGHT, along } from "./vd-thing-ink.mjs";
+import { dadHead } from "./vd-heads.mjs";
+import { M, E, D, lerp, clamp, hash, mix, jit, sm, L2, R1, curve, brush, fillP, line, solid, inkO, clip, hull, nail, lw, woodTone, LIGHT, along } from "./vd-thing-ink.mjs";
 
 // the skin's edge, right half (screen right at yaw 0): [x, y] as Dad (slip 0), [x, y] nailed on the block (slip 1), how much it goes down with the jaw, nail
 const EDGE = [[[0, -.45], [.02, -.455], 0], [[.13, -.44], [.13, -.475], 0], [[.25, -.4], [.24, -.51], 0, 1], [[.31, -.32], [.3, -.4], 0], [[.345, -.25], [.4, -.29], 0, 1], [[.364, -.08], [.352, -.13], 0], [[.386, .06], [.405, .05], 0, 1], [[.392, .16], [.34, .2], .02], [[.386, .26], [.325, .3], .16], [[.352, .37], [.335, .37], .34, 1], [[.28, .455], [.255, .4], .62], [[.21, .495], [.22, .45], .86], [[.11, .528], [.13, .49], .98], [[0, .538], [0, .51], 1]];
@@ -24,14 +25,14 @@ export function thingHead(o) {
   // ears: Dad's, then two stumps of wood
   for (const q of [-1, 1]) { const vis = q * yaw < .9; if (!vis) continue; const x0 = lerp(.375, wm, s) * q, X = (a, b2) => P(x0 + q * a, b2, lerp(-.02, .05, s)), E1 = s < .02 ? [[-.03, -.1], [.035, -.125], [.075, -.06], [.06, .04], [.025, .11], [-.03, .1]] : [[-.03, -.13], [.04, -.14], [.075, -.04], [.065, .1], [.03, .17], [-.03, .15]], d = curve(E1.map(([a, y]) => X(a, y + .03)), s > .5 ? [1, 2, 4] : []); b += fillP(d, mix(C.s, T.b, sm(.1, .6, s))) + clip(d, brush([X(.045, -.06), X(.02, .02), X(.03, .1)], w * .8, mix(C.d, T.d, s))) + inkO(d, w * .8, 4 + q); }
   // side planes, top plane
-  b += fillP(dH, T.s) + clip(dH, (() => { let g = ""; for (let i = 0; i < 7; i++) { const z = lerp(zF, zB, (i + .7) / 7.4), q = yaw > 0 ? -1 : 1, y0 = yt + .1 + .2 * hash(i), y1 = y0 + .5 + 1.0 * hash(i + 9); g += brush([P(q * wt, y0, z), P(q * wm, lerp(y0, y1, .5), z + jit(i, .03)), P(q * lerp(wm, wb, .4), y1, z)], w * .6, i % 3 ? T.d : T.l, i % 3 ? 1 : .6); } return g; })()) + inkO(dH, w * 1.15, 2) + fillP(topP, mix(T.l, E.snowRim, .4 * lt.ice)) + line(topP, w * .7);
+  b += solid(dH, T.s, (() => { let g = ""; for (let i = 0; i < 7; i++) { const z = lerp(zF, zB, (i + .7) / 7.4), q = yaw > 0 ? -1 : 1, y0 = yt + .1 + .2 * hash(i), y1 = y0 + .5 + 1.0 * hash(i + 9); g += brush([P(q * wt, y0, z), P(q * wm, lerp(y0, y1, .5), z + jit(i, .03)), P(q * lerp(wm, wb, .4), y1, z)], w * .6, i % 3 ? T.d : T.l, i % 3 ? 1 : .6); } return g; })(), w * 1.15, 2) + fillP(topP, mix(T.l, E.snowRim, .4 * lt.ice)) + line(topP, w * .7);
   // the front: base, one hard shadow, long grain, cracks from the notches, light strokes
   let g = fillP(curve([P(side * -.02, yt - .1, zF), P(side * -.05, -.1, zF), P(side * -.1, .6, zF), P(side * -.02, yb + .1, zF), P(-side * .7, yb + .1, zF), P(-side * .7, yt - .1, zF)]), T.s, .8);
   for (let i = 0; i < 19; i++) { const x = -1 + 2 * (i + .5) / 19 + jit(i * 3.1, .03), xa = (y) => x * (y < .2 ? lerp(wt, wm, clamp((y - yt) / .5)) : lerp(wm, wb, clamp((y - .2) / (yb - .2)))), y0 = yt + .02 + .12 * hash(i * 5), y1 = i % 3 ? y0 + .3 + .7 * hash(i + 3) : yb - .05, Q = [0, .33, .66, 1].map((v, n) => { const y = lerp(y0, y1, v); return P(xa(y) + jit(i * 7 + n, .012), y, zF); }); g += brush(Q, w * (.35 + .5 * hash(i + 60)), T.d); if (i % 2) g += brush(Q.map((p) => [p[0] + w * .6, p[1]]), w * .4, T.l, .7); }
   for (const [x, y, l] of [[wt * .28, yt + .14 * s, .2], [-wt * .66, yt + .08 * s, .14], [wt * .79, yt + .05, .3]]) g += brush([P(x, y, zF), P(x + .012, y + l * .5, zF), P(x - .008, y + l, zF)], [w * 2.6 * s, w * 1.5 * s, .4], M.split);
   g += fillP(curve([P(-side * -.0 + side * .5, yt, zF), P(side * .5, yb + .1, zF), P(side * wb * .55, yb + .1, zF), P(side * wb * .8, yb - .2, zF), P(side * wm * .84, .3, zF), P(side * wm * .92, -.2, zF)]), T.o, .55 * lt.a) + brush([P(side * wm * .97, .22, zF), P(side * .35 * 1.0, .5 + dn * .2, zF), P(side * wb * .95, yb - .04, zF)], w * 1.1, T.oo, .9 * lt.a) + fillP(curve([P(-.5, yb + .1, zF), P(-.5, yb - .02, zF), P(-.12, yb - .045, zF), P(-.03, yb - .005, zF), P(.08, yb - .05, zF), P(.5, yb - .0, zF), P(.5, yb + .1, zF)], [2, 3, 4]), T.oo, .7 * lt.a * s);
   g += brush([P(-side * wt * .97, yt + .06, zF), P(-side * wm * .97, -.3, zF), P(-side * wm * .97, .05, zF), P(-side * wm * .92, .3, zF)], w * 1.7, T.i, .85 * lt.ice);
-  b += fillP(dF, T.b) + clip(dF, g) + inkO(dF, w, 1);
+  b += solid(dF, T.b, g, w, 1);
   if (s > .3) { for (const [x, y, a, l] of [[-wt * .82, yt + .03, -80, .03], [wb * .78, yb - .03, 82, .05], [-wb * .7, yb - .01, 97, .06]]) { const p = P(x, y, zF), q = (r, n) => [p[0] + (Math.cos(a * D) * r - Math.sin(a * D) * n) * k * s, p[1] + (Math.sin(a * D) * r + Math.cos(a * D) * n) * k * s], dd = curve([q(-.05, -.012), q(l * .5, -.008), q(l, .002), q(l * .4, .009), q(-.05, .013)], [0, 2, 4]); b += line(dd, w * .9) + fillP(dd, mix(M.splint, M.tarL, .45)); } }
   // ---- the skin
   const ed = EDGE.map(([a, c, d, n], i) => ({ p: [lerp(a[0], c[0], s) * lerp(1, .97, j * d), lerp(a[1], c[1], s) + d * dn], n })), half = (q) => ed.map((v, i) => [q * v.p[0] * (1 + (q < 0 ? jit(i * 3 + 2, .05) * s : 0)), v.p[1] + (q < 0 && i && i < 13 ? jit(i * 5 + 1, .02) * s + sl * .012 : 0)]);
@@ -123,4 +124,18 @@ export function thingHead(o) {
   const at = { crown: P(0, yt, 0), skullTop: P(0, yt + .1, -.1), top: [P(-wt, yt + .03, zF), P(wt, yt + .045, zF)], chin: P(0, chin, .2), mouth: F(0, (mt + mb) / 2), hole: [F(0, mt), F(0, mb)], eyeL: eyes[0], eyeR: eyes[1], templeL: F(-.4, -.2), templeR: F(.4, -.2), bottom: P(0, yb, 0) };
   logHead({ owner: o.owner ?? "thing", head: [o.x, o.y], jaw: P(0, .5, 0), rot: o.roll ?? 0, headH: k, neckTop: o.neckTop ?? at.skullTop, neckBase: o.neckBase, creature: true });
   return { back, front: b + f, at };
+}
+
+// ---- shot 32: Dad's own head (K1) and the first thing that is wrong with it
+export function slackDad(o) {
+  const u = clamp(o.u ?? 0), yaw = o.yaw ?? 0, h = dadHead({ expr: "calm", ...o, slack: o.slack === undefined ? u : clamp(o.slack) * u, yaw }), { P, F, k } = headGeo(o), w = lw(k), z = yaw > 0 ? -1 : 1, W = woodTone(); let s = "";
+  if (u > .02) {
+    // the eyes lie deeper: a dark crescent under the brow, one below the lid
+    for (const e of [h.at.eyeL, h.at.eyeR]) if (e) { const c = Math.cos(yaw * D), r = (o.roll ?? 0) * D, q = (a, b) => [e[0] + (a * c * Math.cos(r) - b * Math.sin(r)) * k, e[1] + (a * c * Math.sin(r) + b * Math.cos(r)) * k]; s += brush([q(-.085, -.028), q(-.045, -.062), q(.03, -.066), q(.085, -.03)], [w * .6, w * 2.4, w * 2.4, w * .6], M.faceD, .5 * u) + brush([q(-.08, .045), q(-.02, .078), q(.045, .076), q(.09, .04)], [1, w * 1.7, w * 1.7, 1], M.faceD, .42 * u) + brush([q(-.07, .082), q(0, .108), q(.075, .08)], w * .8, M.faceD, .55 * u); }
+    // the edge of the skin along the hair, and at the temple a thin gap: old wood
+    const E0 = [[.29, -.292], [.322, -.235], [.342, -.16], [.352, -.08], [.356, .0], [.352, .05]].map(([a, b]) => F(z * a, b, -.01)), g = sm(.15, 1, u);
+    s += brush(E0, [.4, w * 1.6 * g, w * 3.4 * g, w * 3.6 * g, w * 2.0 * g, .4], M.split) + brush(E0.map((q) => [q[0] + z * w * .5, q[1]]), [.3, w * .5 * g, w * 1.5 * g, w * 1.6 * g, w * .7 * g, .3], W.b) + brush(E0.slice(1, 5).map((q) => [q[0] - z * w * 1.6 * g, q[1] + w * .3]), [.3, w * .9, w * .9, .3], M.skinL, .8 * g) + brush([F(z * .33, -.13, 0), F(z * .275, -.105, 0), F(z * .235, -.115, 0)], [w * .8, w * .6, .3], M.faceD, .7 * g) + brush([F(z * .338, -.02, 0), F(z * .29, .005, 0), F(z * .262, .04, 0)], [w * .8, w * .6, .3], M.faceD, .6 * g);
+    if (u > .6) { const n = F(z * .338, -.128, .01), a = sm(.6, .9, u), r = .016 * k; s += `<g opacity="${R1(a * 10) / 10}">${line(`M${R1(n[0] - r)} ${R1(n[1] - r * .4)}l${R1(r * 1.1)} ${R1(-r * .7)}l${R1(r)} ${R1(r * .9)}l${R1(-r * .9)} ${R1(r)}Z`, w * .9)}${fillP(`M${R1(n[0] - r)} ${R1(n[1] - r * .4)}l${R1(r * 1.1)} ${R1(-r * .7)}l${R1(r)} ${R1(r * .9)}l${R1(-r * .9)} ${R1(r)}Z`, M.rust)}</g>`; }
+  }
+  void P; return { back: h.back, front: h.front + s, at: h.at };
 }
