@@ -10,7 +10,7 @@
 //     SHADOWS   18, key-i4-v2: S.back = everything (o.shadows inside), S.mid = "", S.front = low fog.     PUSHOUT  28a.     LAST  32 (near, warm room behind).
 //     CLOTHLANE 30b: S.back = lane, far cloths, warm door; the running watchman; S.front = the nearest cloths left and right.     PRINTS  24c: everything in S.back.
 //   o = { door 0..1 (0 shut, 1 open; the leaf slides to the left behind the wall), warm 0..1 (light behind the paper and in the door; default 1), wind 0..1 (cloths; default .35), shadows: svg string in screen px (drawn INTO the paper, behind the bars, clipped to it: SHADOWS; in DOOR / DOORFAR onto the paper of the door),
-//         knock 0..1 (the leaf shivers), dim 0..1 (something big stands before the light), fog 0..1 (default .6), prints: false = without them }
+//         knock 0..1 (the leaf and the hanging cloths shiver), dim 0..1 (something big stands before the light), fog 0..1 (default .6), prints: false = without them }
 //   S.at = { door: { x0, x1, y0, y1 } (the hole, screen), gap: { x0, x1 } (what is open now), leaf: x of the leaf's free edge, prints: [[x, y, h] ..], knock: [x, y] (where fists hit), tub: { x, y, rx }, eave, ground, chimeHook: [x, y] (under the eave / lintel), paper: { x0, x1, y0, y1 } }
 import * as NB from "./legend-nb-look.mjs";
 import * as CL from "./legend-nb-cloth.mjs";
@@ -101,7 +101,7 @@ function front(P, m, t, o, far) {
   s += K.W(xw, 418, xe, 466, 19, { c: M.woodD, cl: M.wood, cd: M.woodDD, w: 4 * m }) + fil(poly(box(P, xw, 396, xe, 424)), M.woodDD) + rafters(P, xw + 30, xe, 420, 148, 46, 46, wr * 0.9, 3) + roof({ x0: xw, x1: xe, y: 402, rows: far ? 3 : 5, w: far ? 150 : 112, h: far ? 112 : 84, P, iw: clamp(5.5 * m, 3.2, 9), sky: far, lo: far });
   // the blue cloths on their poles
   s = slim(s, 1, NB.uid("q") + "_");
-  const cloth = (x, w, len, y, sd, pat, k = {}) => { const [a, b] = P(x, y), [c] = P(x + w, y), e = P(x, y + len)[1]; return c < -130 || a > 1210 ? "" : indigo({ x: a, y: b, w: c - a, len: e - b, seed: sd, t, wind: wd, pat, dark: 0.4, ...k }).svg; };
+  const cloth = (x, w, len, y, sd, pat, k = {}) => { const [a, b] = P(x, y), [c] = P(x + w, y), e = P(x, y + len)[1]; return c < -130 || a > 1210 ? "" : indigo({ x: a + kn * 0.7, y: b, w: c - a, len: e - b + kn * 1.2, seed: sd, t, wind: wd, pat, dark: 0.4, ...k }).svg; };
   const pl = (x0, x1, y, sd) => pole(...P(x0, y), ...P(x1, y - 6), 20 * m, sd), rp = (x, y0, y1) => { const a = P(x, y0), b = P(x, y1); return a[0] < -60 || a[0] > 1140 ? "" : rope(a[0], a[1], b[1], 9 * m, 3); };
   s += rp(34, 460, 618) + rp(206, 460, 616) + pl(far ? -700 : -150, 246, 622, 3) + cloth(far ? -110 : -96, 124, 700, 622, 3, "waves", { dark: 0.65 }) + cloth(52, 148, 850, 622, 7, "rings");
   if (far) s += rp(-300, 460, 618) + cloth(-660, 150, 800, 624, 21, "rings") + cloth(-430, 150, 900, 624, 25, "waves");
