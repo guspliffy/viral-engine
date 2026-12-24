@@ -22,4 +22,4 @@
 - NICO's poncho is now one whole cloth (`mantle` in base/people/lobizon-boys.mjs), in every move, same calls. All his `sit`, `sunk`, `sitDoor` poses have knees up under the cloth, hands on the knees.
 - `who("bruno", null, t, "BARN", { reach })` and `"INSHUT"`: elbow and z are right by default; `hands: { L: { elbow, z } }` is no longer needed. `grips` stay as they were. Running, his elbows no longer flip.
 - `fingersUnder`: w 300 in UNDER, 250 in GAP (pass `w`, BP says 230); `wave` -1..1 lifts finger after finger; new `dy` (0.02, in w) = how far out on the earth. Ribbon there: `W.ribbon({ x: w.x, y: w.y, w: w.w, ang: w.ang, len: 1, t })`.
-- Keep `straw` >= 0.4 for Nico in the barn. Bruno's beret hangs to his left; nothing to pass.
+- Bruno's beret hangs to his left; nothing to pass.
