@@ -14,11 +14,11 @@ export function crowd(t, o = {}) {
   const near = new Set(L.slice().sort((a, b) => a.q.Z - b.q.Z).slice(0, det).map((a) => a.i)); L.sort((a, b) => b.q.Z - a.q.Z);
   for (const { i, q, sf, u, h } of L) {
     const K = KIND[i % 4], m = q.m * K.s, op = o.open ?? 1, turn = o.turn ?? (h - .5) * 36;
-    if (near.has(i)) { const d = draug(u < 1 ? "rear" : "roll", { x: q.x, y: q.y, m, t: t + i * .37, seed: i + 2, u, turn, lean: sf.lean + (K.bent ?? 0), wave: sf.p, sway: sf.sway, glow: Math.max(.12, sf.glow * .8), well: sf.well, stalk: K.stalk, empty: K.empty, lod: o.lod ?? (m < 330 ? 2 : 1), part: o.part ?? 1, open: op, look: o.look, dark: o.dark ?? 0, owner: `draug${i}` }); back += d.back + d.front + d.hands; back += scr(d.light); at.push({ x: q.x, y: q.y, m, face: d.at.face }); }
+    if (near.has(i)) { const d = draug(u < 1 ? "rear" : "roll", { x: q.x, y: q.y, m, t: t + i * .37, seed: i + 2, u, turn, lean: sf.lean + (K.bent ?? 0), wave: sf.p, sway: sf.sway, glow: Math.max(.12, sf.glow * .8), well: sf.well, stalk: K.stalk, empty: K.empty, lod: o.lod ?? (m < 330 ? 2 : 1), headLod: o.headLod, part: o.part ?? 1, open: op, look: o.look, dark: o.dark ?? 0, owner: `draug${i}` }); back += d.back + d.front + d.hands; back += scr(d.light); at.push({ x: q.x, y: q.y, m, face: d.at.face }); }
     else { const k = .7 * m, y = q.y - (lerp(-.1, 1.72, u) + .3) * m, w = m * .8; const sh = soft([[q.x - w, q.y], [q.x - w * 1.02, y + k * 1.1], [q.x - w * .72, y + k * .62], [q.x, y + k * .4], [q.x + w * .72, y + k * .62], [q.x + w * 1.02, y + k * 1.1], [q.x + w, q.y]]), hd = draugHead({ x: q.x, y, k, yaw: turn, seed: i + 2, t: t + i, lod: 2, part: 1, open: op, look: o.look, sway: sf.sway, glow: 0, drip: 0, dark: .25, owner: `draug${i}` }); if (y < q.y) { const id = DR.uid("cw"); back += `<clipPath id="${id}"><rect x="-2000" y="-2000" width="6000" height="${f1(2000 + q.y)}"/></clipPath><g clip-path="url(#${id})">` + wrap(both(sh, M.hideD, Math.max(1.2, m * .012)) + line(soft([[q.x - w * 1.0, y + k * 1.1], [q.x - w * .7, y + k * .64], [q.x - w * .4, y + k * .52]], false), M.rimD, Math.max(1, m * .012))) + hd.back + hd.front + `</g>`; back += scr(hd.light); } at.push({ x: q.x, y: q.y, m, face: [q.x, y] }); }
   }
   return { back, light, at };
 }
 export function boots(cam = DP.CAM.LOW, t = 0, o = {}) {
-  const ln = o.line ?? [[-1.25, -1.2], [.15, -1.35], [1.5, -1.15], [-2.4, -.2], [-.6, -.3], [.95, -.2], [2.5, -.3]]; return crowd(t, { cam, line: ln, n: ln.length, detail: o.detail ?? 7, lod: o.lod ?? 1, ...o });
+  const ln = o.line ?? [...DP.VIEWS.LOW.draug, [-2.3, .9], [-.6, 1], [.75, 1.1], [2.2, .9]]; return crowd(t, { cam, line: ln, n: ln.length, detail: 7, headLod: 2, stride: .3, ...o });
 }

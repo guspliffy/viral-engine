@@ -71,11 +71,7 @@ const LIP = [[-1, -.12], [-.55, -.4], [0, -.53], [.52, -.48], [1.01, -.04]], GAP
 export function mussel(c, A, B, q, o = {}) {
   const T = (a, b) => [c[0] + A[0] * a + B[0] * b, c[1] + A[1] * a + B[1] * b], C = o.C ?? ((k) => M[k]), g = o.lit ?? 0, w = o.w ?? 2, lod = o.lod ?? 0, sz = Math.hypot(...A);
   const base = mix(mix(C("shell"), C("shellD"), .15 + .6 * (o.tone ?? .4)), C("shellDD"), o.deep ?? 0), dk = mix(base, C("shellDD"), .6), hi = mix(base, C("shellL"), .62);
-  if (lod === 2) {   // far away: outline, wet flesh, spark
-    let z = `<path d="${soft([T(-1.2, -.1), T(-.5, .9 + .3 * q), T(.6, 1.15 + .3 * q), T(1.25, 0), T(.5, -.95), T(-.5, -.8)])}" fill="${q > .3 ? mix(base, C("shell"), .4) : base}" stroke="${E.ink}" stroke-width="${f1(w)}"/>`;
-    if (q > .15) { const c0 = T(.15, -.1), r = sz * .2 * q; z += `<path d="${poly([T(-.8, -.1), T(0, .62 * q), T(.85, .1), T(.1, -.55 * q)])}" fill="${mix(C("flesh"), C("shellDD"), .5 * (o.deep ?? 0))}"/><circle cx="${f1(c0[0])}" cy="${f1(c0[1])}" r="${f1(Math.max(.9, r))}" fill="${E.seaCore}" stroke="${E.sea}" stroke-width="${f1(Math.max(.8, r * .9))}"/>`; }
-    else z += line("M" + P(T(-.5, .45)) + "Q" + P(T(.2, .75)) + " " + P(T(.7, .4)), hi, w);
-    return { svg: z, light: "" }; }
+  if (lod === 2) { const F = o.far, c0 = T(.15, -.1); F.sh.push(soft([T(-1.2, -.1), T(-.5, .9 + .3 * q), T(.6, 1.15 + .3 * q), T(1.25, 0), T(.5, -.95), T(-.5, -.8)])); F.w = w; if (q > .15) { F.fl.push(poly([T(-.8, -.1), T(0, .62 * q), T(.85, .1), T(.1, -.55 * q)])); F.sp.push("M" + P(c0) + "L" + P([c0[0] + .2, c0[1]])); F.r = Math.max(2, sz * .56 * q); } else F.hi.push("M" + P(T(-.5, .45)) + "Q" + P(T(.2, .75)) + " " + P(T(.7, .4))); return { svg: "", light: "" }; }   // far away: everything of one colour goes into one path
   const lift = (a) => clamp((a + 1) / 2) ** .7, upO = UP.map(([a, b]) => T(a - q * .07 * lift(a), b * (1 - .12 * q) + q * .42 * lift(a))), loO = LO.map(([a, b]) => T(a, b - q * .16 * lift(a)));
   const lu = LIP.map(([a, b], i) => T(a - (i === 4 ? .07 * q : 0), b + q * GAPE[i])), ll = LIP.map(([a, b], i) => T(a, b - q * .1 * GAPE[i]));
   const loD = cat([...upO.slice(0, -1), ...loO.slice(0, -1)], true, .5), upD = cat(upO, false) + "L" + [...lu].reverse().map(P).join("L") + "Z";
@@ -102,14 +98,14 @@ export function mussel(c, A, B, q, o = {}) {
   s += `<path d="${upD}" fill="${base}" stroke="${E.ink}" stroke-width="${f1(w)}"/>`;
   const h = upO[0], sc = (p, f) => l2(h, p, f), rim = [upO[1], upO[2], upO[3], upO[4], upO[5], l2(upO[6], lu[4], .5), lu[3], lu[2]];
   if (lod < 2) {
-    if (lod < 1 && !(q > .5 && sz < 60)) s += fill(soft([sc(upO[2], .6), sc(upO[3], .62), sc(upO[4], .78), sc(upO[5], .9), sc(lu[3], .9), sc(lu[3], .6)]), C("shellV"), .12 + .42 * (1 - (o.tone ?? .5)) ** 2);
+    if (lod < 1 && q < .5) s += fill(soft([sc(upO[2], .6), sc(upO[3], .62), sc(upO[4], .78), sc(upO[5], .9), sc(lu[3], .9), sc(lu[3], .6)]), C("shellV"), .12 + .42 * (1 - (o.tone ?? .5)) ** 2);
     let rg = ""; for (const f of lod ? [.7] : sz < 40 ? [.55, .8] : [.4, .6, .77, .9]) rg += soft(rim.slice(1).map((p) => sc(p, f)), false); s += line(rg, dk, w * .85, .95);
     s += fill(soft([sc(upO[2], .62), sc(upO[3], .78), sc(upO[4], .82), sc(upO[4], .66), sc(l2(upO[3], lu[2], .22), .62), sc(l2(upO[2], lu[1], .2), .55)]), hi, .75);   // wet light
-    if (lod < 1 && sz > 40) s += line(cat([sc(upO[2], .84), sc(upO[3], .9)], false), C("lipS"), w * 1.1, .95);
+    if (lod < 1 && sz > 40 && q < .5) s += line(cat([sc(upO[2], .84), sc(upO[3], .9)], false), C("lipS"), w * 1.1, .95);
   } else s += line(cat([sc(upO[2], .7), sc(upO[3], .8), sc(upO[4], .74)], false), hi, w * 1.4, .9);
   const lip = mix(C("lipS"), E.sea, .5 * g);
   s += line(cat(lu, false) + (q > .02 ? cat(ll, false) : ""), q > .02 ? lip : mix(lip, base, .3), w * 1.05);
-  if (g > .05 && sz > 34) s += line(soft(rim.slice(0, 5), false), E.seaM, w * 1.1, .8 * g);
+  if (g > .05 && sz > 44) s += line(soft(rim.slice(0, 5), false), E.seaM, w * 1.1, .8 * g);
   return { svg: s, light };
 }
 
@@ -172,7 +168,7 @@ export function kelpLeaf(S, w, o) {
 function rootKnot(R, X, k, C, lw, lod) {
   const T = (th, lo, g) => { const a = th * D, q = R.f([EX * g * Math.sin(a) * Math.sin(lo * D), -EY * g * Math.cos(a), EZ * g * Math.sin(a) * Math.cos(lo * D) + CZ]); return [X[0] + q[0] * k, X[1] + q[1] * k, q[2]]; }; let s = ""; const items = [], n = lod === 2 ? 5 : lod ? 9 : 17;
   for (let i = 0; i < n; i++) { const lo = i * 137.5 + 20 * hash(i), L = 24 + 26 * hash(i + 4), b = (hash(i * 3 + 2) - .5) * 46, pts = []; for (let j = 0; j <= 6; j++) { const u = j / 6; pts.push(T(2 + L * u, lo + b * u * u + 13 * Math.sin(u * 6 + i * 2) * u, 1.09 + .035 * Math.sin(u * 5 + i) - .06 * u)); } items.push({ z: pts[4][2], pts, i }); }
-  items.sort((a, b) => a.z - b.z); const c = T(0, 0, 1.08), one = ({ pts, i }) => { const w0 = (.044 + .026 * hash(i + 8)) * k, t = tube(pts, (u) => w0 * .5 * (1.25 - .8 * u + .2 * Math.sin(u * 11 + i))), d = soft([...t.L, [pts[6][0] * 1.4 - pts[5][0] * .4, pts[6][1] * 1.4 - pts[5][1] * .4], ...t.R.reverse()]); sil(d); return both(d, i % 3 ? mix(C("stalkD"), C("kelpD"), .35) : C("stalk"), lw) + (lod < 2 ? line(soft(t.L.map((p, j) => l2(p, pts[j], .5)).slice(0, 6), false), i % 3 ? C("stalk") : C("stalkL"), lw * .7, .85) : ""); };
+  items.sort((a, b) => a.z - b.z); const c = T(0, 0, 1.08), one = ({ pts, i }) => { const w0 = (.05 + .03 * hash(i + 8)) * k * (lod ? 1.25 : 1), t = tube(pts, (u) => w0 * .5 * (1.25 - .8 * u + .2 * Math.sin(u * 11 + i))), d = soft([...t.L, [pts[6][0] * 1.4 - pts[5][0] * .4, pts[6][1] * 1.4 - pts[5][1] * .4], ...t.R.reverse()]); sil(d); return both(d, i % 3 ? mix(C("stalkD"), C("kelpD"), .35) : C("stalk"), lw) + (lod < 2 ? line(soft(t.L.map((p, j) => l2(p, pts[j], .5)).slice(0, 6), false), i % 3 ? C("stalk") : C("stalkL"), lw * .7, .85) : ""); };
   const lump = []; for (let i = 0; i < 9; i++) { const a = i / 9 * 2 * Math.PI, r = k * (.07 + .025 * hash(i + 60)); lump.push([c[0] + Math.cos(a) * r * 1.2, c[1] + Math.sin(a) * r * .8]); } const ld = soft(lump); sil(ld);
   const bk = items.filter((q) => q.z < 0), fr = items.filter((q) => q.z >= 0);
   return { back: bk.map(one).join(""), front: both(ld, C("stalkD"), lw) + fr.map(one).join(""), z: c[2] };
@@ -186,12 +182,12 @@ export function draugHead(o = {}) {
   const facing = R.f([0, 0, 1])[2];
   // ---- leaves
   const N = lod === 2 ? 8 : lod === 1 ? 14 : 19, all = [];
-  for (const l0 of LEAVES) { if (lod === 2 && l0.lod === 1 && !l0.stalk) continue; if (lod === 2 && (l0.str || l0.stalk || l0.beard && l0.seed % 3 || l0.brow && l0.seed % 2)) continue; const l = { ...l0, lon: l0.lon + (hash(l0.seed + seed * 31) - .5) * 9, len: l0.len * lerp(.88, 1.14, hash(l0.seed * 3 + seed * 17)) }; const a = Math.abs(l.lon), sg = l.lon < 0 ? -1 : 1, e = part * part * (3 - 2 * part);
+  for (const l0 of LEAVES) { if (lod === 2 && l0.lod === 1 && !l0.stalk || lod === 1 && (l0.str && l0.seed % 2 || !l0.cur && l0.seed < 20 && l0.seed % 4 === 3)) continue; if (lod === 2 && (l0.str || l0.stalk || l0.beard && l0.seed % 3 || l0.brow && l0.seed % 2)) continue; const l = { ...l0, lon: l0.lon + (hash(l0.seed + seed * 31) - .5) * 9, len: l0.len * lerp(.88, 1.14, hash(l0.seed * 3 + seed * 17)) }; const a = Math.abs(l.lon), sg = l.lon < 0 ? -1 : 1, e = part * part * (3 - 2 * part);
     l.lon2 = l.cur ? sg * lerp(a, Math.max(a, 57 + a * .45), clamp(e * 1.15 - .0025 * a * (1 - e))) : l.lon; if (l.stalk && l.cur) l.len *= lerp(1, .8, e);
     const pts = drape(l, R, { ...o, t, len: (o.hang ?? 1) }, N).map((p) => [x + p[0] * k, y + p[1] * k, p[2], p[3], p[4]]), z = (pts[Math.floor(N * .45)][2] + pts[Math.floor(N * .7)][2]) / 2 + (l.str ? .03 : 0) + (l.stalk ? .05 : 0) + (l.brow ? .12 : 0); all.push({ l, pts, z }); }
   all.sort((a, b) => a.z - b.z);
   let xl = 0, xr = 0; all.forEach((a, i) => { if (a.l.stalk || a.l.str || a.l.beard || a.l.brow || a.z < -.25) return; const q = a.pts[Math.floor(N * .6)][0]; if (!xl || q < xl[0]) xl = [q, i]; if (!xr || q > xr[0]) xr = [q, i]; }); if (xl) all[xl[1]].rim = -1; if (xr) all[xr[1]].rim = 1;
-  const one = ({ l, pts, z, rim }) => { const ex = (pts[N][0] - x) / k; return kelpLeaf(pts, l.w * (lod === 2 ? 1.6 : 1), { C, seed: l.seed + seed * 100, k, lw, lod: z < -.12 && lod < 2 ? (Math.abs(ex) < .3 && part > .5 && facing > .6 ? 2 : 1) : lod, lift: clamp(.42 + z * .9 + .62 * (hash(l.seed * 9) - .5)), side: ex > 0 ? 1 : -1, str: l.str, stalk: l.stalk, bl: l.bl && lod < 2, rim: rim ?? 0 }); };
+  const one = ({ l, pts, z, rim }) => { const ex = (pts[N][0] - x) / k; return kelpLeaf(pts, l.w * (lod === 2 ? 1.6 : lod === 1 && !l.str && !l.stalk ? 1.3 : 1), { C, seed: l.seed + seed * 100, k, lw, lod: z < -.12 && lod < 2 ? (Math.abs(ex) < .3 && part > .5 && facing > .6 ? 2 : 1) : lod, lift: clamp(.42 + z * .9 + .62 * (hash(l.seed * 9) - .5)), side: ex > 0 ? 1 : -1, str: l.str, stalk: l.stalk, bl: l.bl && lod < 2, rim: rim ?? 0 }); };
   const knot = rootKnot(R, X, k, C, lw, lod);
   // ---- the dark inside
   const core = []; for (let i = 0; i < 16; i++) { const a = i / 16 * 2 * Math.PI, s = Math.sin(a), c = Math.cos(a); core.push([x + c * k * .44 + R.f([0, 0, CZ])[0] * k, y + (s > 0 ? s * .47 : s * .5) * k + R.f([0, 0, CZ])[1] * k]); }
@@ -205,18 +201,20 @@ export function draugHead(o = {}) {
     if (q > .6 && !o.still) q -= .1 * Math.max(0, Math.sin(t * (1.3 + s.j) + s.j * 40)) ** 6 + .035 * (1 + Math.sin(t * 2.3 + s.i * 1.9)); if (snap > 0) { const d = near ? near[n] : s.d; q *= 1 - sm(0, .3, snap * 1.3 - d * .55); } sum += q; return q; });
   lit = sum / SHELLS.length;
   const lookAt = o.look ? (p) => { const a = o.look[0] - p[0], b = o.look[1] - p[1], l = Math.hypot(a, b) || 1, f = Math.min(1, l / (k * .5)); return [a / l * f, b / l * f]; } : () => [0, .3];
-  if (facing > -.35 && (part > .02 || facing < .98 || o.forceCrust) || lit > 0) {
+  if (facing > -.35 && (part > .02 || o.forceCrust) || lit > 0) {
     const bed = []; for (let i = 0; i < 22; i++) { const a = i / 22 * 2 * Math.PI; const lo = Math.cos(a) * (FLO + 4), la = Math.sin(a) * (FLA + 3); bed.push(S3(crustAt({ lo, la }, .93))); }
     let c = fill(soft(bed), mix(C("shellDD"), E.seaD, .45 * lit));
     if (lod < 2) { let th = ""; for (let i = 0; i < (lod ? 14 : 34); i++) { const a = (hash(i * 3.3) * 2 - 1) * 50, b = (hash(i * 5.9) * 2 - 1) * 46, p = S3(crustAt({ lo: a, la: b }, 1.0)), q = S3(crustAt({ lo: a + (hash(i) - .5) * 26, la: b + 9 + 9 * hash(i + 2) }, 1.02)); th += "M" + P(p) + "Q" + P([p[0], q[1]]) + " " + P(q); } c += line(th, C("stalkD"), lw * .5, .9); }
+    const far = { sh: [], fl: [], sp: [], hi: [], w: 1, r: 2 }, flush = () => { if (!far.sh.length) return ""; const z = both(far.sh.join(""), mix(C("shell"), C("shellD"), .35), far.w) + line(far.hi.join(""), C("shellL"), far.w, .8) + fill(far.fl.join(""), C("flesh")) + line(far.sp.join(""), E.seaM, far.r * 1.9, .9) + line(far.sp.join(""), E.seaCore, far.r); for (const q of ["sh", "fl", "sp", "hi"]) far[q] = []; return z; };
     let deep = false; SHELLS.map((s, n) => [s, n]).sort((a, b) => (a[1] === TICK && one1 ? 1 : 0) - (b[1] === TICK && one1 ? 1 : 0)).forEach(([s, n]) => {
-      if (!deep && s.hol < .3) { deep = true; for (const [lo, la, a, b] of [[-23, -9, 15, 13], [23, -9, 15, 13], [0, 30, 27, 8]]) { const e = []; for (let i = 0; i < 11; i++) { const g = i / 11 * 2 * Math.PI, r = 1 + .16 * (hash(i * 3 + lo) - .5); e.push(S3(crustAt({ lo: lo + Math.cos(g) * a * r, la: la + Math.sin(g) * b * r }, 1.02))); } if (R.f([Math.sin(lo * D), 0, Math.cos(lo * D)])[2] > .15) c += fill(soft(e), C("shellDD"), .72 - .2 * lit); } }
+      if (!deep && s.hol < .3) { deep = true; c += flush(); for (const [lo, la, a, b] of [[-23, -9, 15, 13], [23, -9, 15, 13], [0, 30, 27, 8]]) { const e = []; for (let i = 0; i < 11; i++) { const g = i / 11 * 2 * Math.PI, r = 1 + .16 * (hash(i * 3 + lo) - .5); e.push(S3(crustAt({ lo: lo + Math.cos(g) * a * r, la: la + Math.sin(g) * b * r }, 1.02))); } if (R.f([Math.sin(lo * D), 0, Math.cos(lo * D)])[2] > .15) c += fill(soft(e), C("shellDD"), .72 - .2 * lit); } }
       if (lod === 2 && s.L < .145) return; const p = crustAt(s), q = R.f(p), nr = N3([p[0] / RX ** 2, p[1] / RY ** 2, p[2] / RZ ** 2]), nz = R.f(nr)[2]; if (nz < -.08) return;
       const eL = N3(cross([0, 1, 0], nr)), eA = cross(nr, eL), lk = lookAt([x + q[0] * k, y + q[1] * k]), tilt = (lk[0] * Math.cos(s.a * D) * 0 + lk[0] * 9 - lk[1] * 5) * qs[n], a = (s.a + tilt + (n === TICK ? (o.twitch ?? 0) * 14 : 0)) * D, u3 = [0, 1, 2].map((i) => eL[i] * Math.cos(a) + eA[i] * Math.sin(a)); let v3 = cross(nr, u3); if (n % 2 ? false : Math.sin(a) * 0 + Math.cos(a) > 0) v3 = v3.map((v) => -v);
       const A3 = R.f([0, 1, 2].map((i) => u3[i] * .97 + nr[i] * .24)), B3 = R.f(v3), Ls = s.L * .56; let A = [A3[0] * Ls * k, A3[1] * Ls * k], B = [B3[0], B3[1]]; const al = Math.hypot(...A), bl = Math.hypot(...B), W = s.L * .32 * k, perp = al > 1 ? [-A[1] / al, A[0] / al] : [1, 0], sg = perp[0] * B[0] + perp[1] * B[1] < 0 ? -1 : 1; if (al < Ls * k * .55) A = A.map((v) => v / (al || 1) * Ls * k * .55); const m = clamp(bl, .5, 1); B = [lerp(perp[0] * sg, B[0] / (bl || 1), .75) * W * m, lerp(perp[1] * sg, B[1] / (bl || 1), .75) * W * m];
-      const g = clamp(lit * .8 + (one1 && n !== TICK ? one1 * .9 * Math.exp(-((s.lo - SHELLS[TICK].lo) ** 2 + (s.la - SHELLS[TICK].la) ** 2) / 260) : 0)), r = mussel([x + q[0] * k, y + q[1] * k], A, B, qs[n], { C, tone: s.tone, deep: clamp(s.hol * .55 + (1 - nz) * .35), w: clamp(lw * (.42 + s.L * 1.6), .7, 5), lod: lod === 0 && s.L < .11 ? 1 : lod, lit: g, look: lk, gid: lod < 2 ? gid : null, spark: sparks });
+      const g = clamp(lit * .8 + (one1 && n !== TICK ? one1 * .9 * Math.exp(-((s.lo - SHELLS[TICK].lo) ** 2 + (s.la - SHELLS[TICK].la) ** 2) / 260) : 0)), r = mussel([x + q[0] * k, y + q[1] * k], A, B, qs[n], { C, tone: s.tone, deep: clamp(s.hol * .55 + (1 - nz) * .35), w: clamp(lw * (.42 + s.L * 1.6), .7, 5), far, lod: lod === 0 && s.L < .11 ? 1 : lod, lit: g, look: lk, gid: lod < 2 ? gid : null, spark: sparks });
       c += r.svg; light += r.light; if (n === TICK) twSh.push(x + q[0] * k, y + q[1] * k);
     });
+    c += flush();
     if (lod < 1) for (let i = 0; i < 6; i++) { const p = crustAt({ lo: (hash(i * 7.7) * 2 - 1) * 48, la: (hash(i * 4.1 + 3) * 2 - 1) * 50 }, 1.06), q = R.f(p); if (q[2] < .16) continue; const r = (.012 + .008 * hash(i)) * k, c0 = [x + q[0] * k, y + q[1] * k]; c += `<path d="${poly([[c0[0] - r * 1.2, c0[1] + r], [c0[0] - r * .5, c0[1] - r * .8], [c0[0] + r * .5, c0[1] - r * .8], [c0[0] + r * 1.2, c0[1] + r]])}" fill="${C("dskin")}" stroke="${E.ink}" stroke-width="${f1(lw * .4)}"/><circle cx="${f1(c0[0])}" cy="${f1(c0[1] - r * .55)}" r="${f1(r * .3)}" fill="${E.ink}"/>`; }
     if (o.hot) c += porridge(o.hot, S3, k, lw, seed);
     back += c;
