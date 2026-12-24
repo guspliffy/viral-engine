@@ -30,5 +30,6 @@ const SHEETS = {
     await sheet("her-tools", 8 * w, 3 * h, s, +(process.env.MAX ?? 1200));
   },
 };
+SHEETS.zoom = async () => { PE.mood(process.env.MOOD ?? "hearth"); const J = eval(`(${process.env.Z})`); let s = ""; J.forEach(([name, inner, vb, bg], i) => { s += cell(i * 600, 0, 600, 1066, inner, name + " " + kb(inner), vb ?? [0, 0, 1080, 1920], bg ?? PE.M.wall); }); await sheet("zoom", 600 * J.length, 1066, s, +(process.env.MAX ?? 1200)); };
 export { SHEETS, cell, img, sheet, lab };
 if (process.argv[1]?.endsWith("pesta-body-proof.mjs")) for (const n of arg[0] === "all" ? Object.keys(SHEETS) : arg) await SHEETS[n]();

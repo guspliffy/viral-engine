@@ -59,8 +59,8 @@ export function broom(pose, o = {}) {
   const NH = big ? 26 : 15, UE = 0.70, side = (sgn, k = 1, u0 = 0, u1 = UE) => Array.from({ length: NH + 1 }, (_, i) => { const u = lerp(u0, u1, i / NH); return H(u, sgn * hw(u, l) * k); });
   const cap = [0.35, 0.7, 1].map((v) => H(-0.004 * Math.sin(v * Math.PI * 0.5), lerp(-1, 1, v) * hw(0, l) * 0.8)), HD = smoothPath([...side(-1), ...side(1).reverse(), ...cap.reverse()], true, 0.5), cid = uid("bh");
   let h = `<clipPath id="${cid}"><path d="${HD}"/></clipPath>` + OUT(HD, sw * 2.1, M.bark) + `<g clip-path="url(#${cid})">`;
-  h += F(smoothPath([...side(-sg, 1.4), ...side(-sg, 1 - 1.05 * ad).map((p, i) => [p[0] + N[0] * sw * 0.5 * (hash(seed + i * 3) - 0.5), p[1] + N[1] * sw * 0.5 * (hash(seed + i * 5) - 0.5)]).reverse()], true, 0.5), M.barkD);
-  if (rim) h += F(smoothPath([...side(sg, 1.4), ...side(sg, 1 - 0.3 * ad).reverse()], true, 0.5), rc, ` opacity=".75"`);
+  h += F(smoothPath([...side(-sg, 1.4), ...side(-sg, 1 - 0.72 * ad).map((p, i) => [p[0] + N[0] * sw * 0.5 * (hash(seed + i * 3) - 0.5), p[1] + N[1] * sw * 0.5 * (hash(seed + i * 5) - 0.5)]).reverse()], true, 0.5), M.barkD);
+  if (rim) h += F(smoothPath([...side(sg, 1.4), ...side(sg, 1 - 0.2 * ad).reverse()], true, 0.5), rc, ` opacity=".7"`);
   // the black marks: lens cuts across the bark, some only from one side, wedge scars where twigs were
   const NM = big ? 46 : 21; let mk = "", fine = "", pink = "";
   for (let i = 0; i < NM; i++) { const u = (i + 0.2 + 0.6 * hash(seed + i * 1.7)) / NM * 0.66, w = hw(u, l), c = (hash(seed + i * 2.9) - 0.5) * 1.6 * w, hl = w * (0.3 + 0.75 * hash(seed + i * 4.1)), th = w * (0.07 + 0.13 * hash(seed + i * 5.3)) / (l * Math.max(0.3, 1 - Math.abs(A.f)));
@@ -71,26 +71,26 @@ export function broom(pose, o = {}) {
   h += (pink ? F(pink, M.rope, ` opacity=".4"`) : "") + (fine ? S(fine, M.barkD, Math.max(1.2, l * 0.0011)) : "") + F(mk, M.twig);
   h += F(poly([H(0.6, -hw(0.6, l) * 1.5), H(0.625, 0), H(0.6, hw(0.6, l) * 1.5), H(0.72, hw(0.7, l) * 1.5), H(0.72, -hw(0.7, l) * 1.5)]), M.barkD, ` opacity=".8"`) + `</g>`;
   // paper curls of the bark at the edge, and the cut end
-  for (const [u, q, c] of [[0.135, 1, 1], [0.375, -1, 0.8], [0.5, 1, 0.65]]) { const w = hw(u, l), a = H(u, q * w * 0.9), b = H(u + 0.022 * c, q * w * 0.95), m = H(u + 0.002, q * w * (1.75 + 0.3 * c)), k = H(u - 0.008 * c, q * w * 1.35); h += OUT(`M${pt(b)}Q${pt(H(u + 0.014, q * w * 1.7))} ${pt(m)}Q${pt(k)} ${pt(H(u + 0.002, q * w * 1.2))}Q${pt(H(u + 0.006, q * w * 1.1))} ${pt(a)}Z`, sw * 0.55, M.barkL); }
+  for (const [u, q, c] of [[0.135, 1, 1], [0.375, -1, 0.8], [0.5, 1, 0.65]]) { const w = hw(u, l), e = 0.03 * c; h += OUT(`M${pt(H(u, q * w * 0.72))}Q${pt(H(u + e * 0.5, q * w * 1.12))} ${pt(H(u + e, q * w * 1.42))}Q${pt(H(u + e * 1.12, q * w * 1.62))} ${pt(H(u + e * 0.86, q * w * 1.6))}Q${pt(H(u + e * 0.4, q * w * 1.3))} ${pt(H(u - e * 0.25, q * w * 0.98))}Z`, sw * 0.5, q === sg ? M.barkL : M.bark); }
   // twigs: each one lies on a cone round the axis (phi = where on it), so the bundle turns in space
   const wT = l * BROOM.wTips / 2 * (1 + 0.55 * spread), wC = l * BROOM.wCord / 2, ROOT = 0.715, tl = 1 - 0.018 * spread;
   const cone = (v, k) => lerp(wC * 0.72, wT, Math.pow(v, 0.72 - 0.2 * spread)) * k, off = (u) => (u - ROOT) * l * Math.tan(clamp(sway, -55, 55) * R) * (0.45 + 0.55 * (u - ROOT) / (1 - ROOT));
-  const T = (v, phi, k, uT, j = 0) => { const u = lerp(ROOT, uT, v), r = cone(v, k); return P(u, r * Math.cos(phi) + j + off(u) + crook(0.7, l), r * Math.sin(phi)); };
-  const NT = o.twigs ?? (big ? 88 : 46), g = [[], [], []], hi = [], rm = []; let nodes = "";
+  const T = (v, phi, k, uT = tl, j = 0) => { const u = lerp(ROOT, uT, v), r = cone(v, k); return P(u, r * Math.cos(phi) + j + off(u) + crook(0.7, l), r * Math.sin(phi)); };
+  const NT = o.twigs ?? (big ? 88 : 46), g = [[], [], []], hi = [], rm = []; 
   for (let i = 0; i < NT; i++) {
     const phi = TAU * ((i * 0.618034 + 0.13 * hash(seed + i)) % 1), k = Math.sqrt((i + 0.5) / NT) * (0.94 + 0.12 * hash(seed + i * 3.1)), uT = i % 11 === 4 ? tl : tl - 0.012 - 0.085 * hash(seed + i * 2.3) - 0.03 * k * k, z = Math.sin(phi), j = l * 0.012 * (hash(seed + i * 4.7) - 0.5), w = l * (big ? 0.0062 : 0.0085) * (0.75 + 0.5 * hash(seed + i * 5.9)) * s(0.85);
     const a = T(0, phi, k), b = T(0.55, phi, k, uT, j * 1.6), c = T(1, phi, k, uT, j), G = g[z < -0.3 ? 0 : z < 0.35 ? 1 : 2];
     G.push(blade(a, [2 * b[0] - (a[0] + c[0]) / 2, 2 * b[1] - (a[1] + c[1]) / 2], c, w));
-    for (let q = 0; q < (big ? 3 : 2); q++) { const v = 0.42 + 0.2 * q + 0.14 * hash(seed + i * 6.1 + q), u2 = lerp(ROOT, uT, Math.min(1, v + 0.3 + 0.1 * hash(seed + i + q))), e = (hash(seed + i * 8.3 + q * 5) - 0.5) * l * 0.075, p0 = T(v, phi, k, uT, j * 1.5 * Math.sin(v * Math.PI)), vv = (u2 - ROOT) / (1 - ROOT), p1 = P(Math.min(u2, tl), cone(vv, k) * Math.cos(phi) + e + off(u2) + crook(0.7, l), cone(vv, k) * z); G.push(blade(p0, [(p0[0] + p1[0]) / 2 + N[0] * e * 0.22, (p0[1] + p1[1]) / 2 + N[1] * e * 0.22], p1, w * 0.62)); if (big && q === 0) nodes += `M${pt(p0)}l0.1,0`; }
+    for (let q = 0; q < (big ? 3 : 2); q++) { const v = 0.42 + 0.2 * q + 0.14 * hash(seed + i * 6.1 + q), u2 = lerp(ROOT, uT, Math.min(1, v + 0.3 + 0.1 * hash(seed + i + q))), e = (hash(seed + i * 8.3 + q * 5) - 0.5) * l * 0.075, p0 = T(v, phi, k, uT, j * 1.5 * Math.sin(v * Math.PI)), vv = (u2 - ROOT) / (1 - ROOT), p1 = P(Math.min(u2, tl - 0.03 * hash(seed + i * 9 + q)), cone(vv, k) * Math.cos(phi) + e + off(u2) + crook(0.7, l), cone(vv, k) * z); G.push(blade(p0, [(p0[0] + p1[0]) / 2 + N[0] * e * 0.22, (p0[1] + p1[1]) / 2 + N[1] * e * 0.22], p1, w * 0.62)); }
     if (z > 0.1 && i % (big ? 1 : 2) === 0) hi.push(blade(T(0.03, phi, k), T(0.4, phi, k * 1.02, uT, j * 1.3), T(0.62 + 0.3 * hash(i + seed), phi, k, uT, j * 1.5), w * 0.5));
-    if (rim && Math.cos(phi) * sg > 0.62 && k > 0.6 && ad > 0.2) rm.push(blade(T(0.1, phi, k), T(0.5, phi, k * 1.03, uT, j * 1.6), T(0.95, phi, k, uT, j), w * 0.6 * ad));
+    if (rim && Math.cos(phi) * sg > 0.62 && k > 0.62 && ad > 0.2 && i % 3) rm.push(blade(T(0.28 + 0.2 * hash(i), phi, k), T(0.6, phi, k * 1.03, uT, j * 1.6), T(0.95, phi, k, uT, j), w * 0.42 * ad));
   }
   const NB = 13, mass = [];
   for (let i = 0; i <= 6; i++) mass.push(T(i / 6 * 0.8, Math.PI, 0.9, 0.965));
   for (let i = 1; i < NB; i++) { const p = Math.PI * (1 + i / NB); mass.push(T(0.8 + (i % 2 ? 0.1 : -0.03) + 0.05 * hash(seed + i), p, 0.9 * (A.f >= 0 ? 1 : -1) * (A.f >= 0 ? 1 : 1), 0.965)); }
   for (let i = 6; i >= 0; i--) mass.push(T(i / 6 * 0.8, 0, 0.9, 0.965));
   const ms = o.mass ?? 1, tw2 = l * 0.0022, back = (ms ? OUT(smoothPath(mass, true, 0.35), sw * 1.2, M.twigD, ms < 1 ? ` opacity="${ms}"` : "") : "") + F(g[0].join(""), M.twigD, ` stroke="${M.twigD}" stroke-width="${r1(tw2)}"`) + F(g[1].join(""), M.twig, ` stroke="${E.ink}" stroke-width="${r1(tw2)}"`);
-  let front = F(g[2].join(""), M.twig, ` stroke="${E.ink}" stroke-width="${r1(tw2 * 0.8)}"`) + F(hi.join(""), M.twigL) + (nodes ? S(nodes, M.twigL, l * 0.0065) : "") + (rm.length ? F(rm.join(""), rc, ` opacity=".8"`) : "");
+  let front = F(g[2].join(""), M.twig, ` stroke="${E.ink}" stroke-width="${r1(tw2 * 0.8)}"`) + F(hi.join(""), M.twigL) + (rm.length ? F(rm.join(""), rc, ` opacity=".8"`) : "");
   // the short ends that stick out over the binding, round the handle
   let st = ""; for (let i = 0; i < 15; i++) { const q = (i / 14 - 0.5) * 2, u = U0 - 0.012 - 0.03 * hash(seed + i * 3.7), p = q * wC * 0.9; st += blade(P(U0 + 0.02, p * 0.92, 0), P((u + U0) / 2, p * 1.04, 0), P(u, p * 1.16 + l * 0.006 * (hash(seed + i) - 0.5), 0), l * 0.0085); }
   // the cord: six wound turns, each its own band, one crosses, the knot and two ends in front
@@ -113,9 +113,9 @@ function feather(p, z, ang, sw) { const Q = (u, v) => { const a = ang * R; retur
 // ---------------------------------------------------------------- THE GESTURE
 const LIFT = 0.05, turnAt = (u) => { const v = clamp((u - 0.12) / 0.7); return 180 * (v * v * (3 - 2 * v) * 0.6 + 0.4 * (1 - Math.pow(1 - v, 2.2))); };
 export function turnBroom(u, o) {
-  const l = o.l, side = o.side ?? 1, lean = o.lean ?? 0, th = turnAt(u) * R, near = 0.8, x = Math.sin(th) * Math.cos(near) * side, y = -Math.cos(th), z = Math.sin(th) * Math.sin(near);
+  const l = o.l, side = o.side ?? 1, lean = o.lean ?? 0, th = turnAt(u) * R, near = 1.08, x = Math.sin(th) * Math.cos(near) * side, y = -Math.cos(th), z = Math.sin(th) * Math.sin(near);
   const up = u <= 0 ? 0 : u < 0.2 ? ease(u / 0.2) : u < 0.74 ? 1 : 1 - Math.pow(clamp((u - 0.74) / 0.26), 1.5), my = o.floorY - l / 2 - l * BROOM.stop * clamp((u - 0.2) / 0.5) - l * LIFT * up, mx = (o.mid?.[0] ?? o.x);
-  const e = lean * R * clamp(u) , dx = x * Math.cos(e) - y * Math.sin(e), dy = x * Math.sin(e) + y * Math.cos(e), D = 1.75, sT = D / (D - z * 0.5), sE = D / (D + z * 0.5), pose = { end: [mx - dx * l / 2 * sE, my - dy * l / 2 * sE], tips: [mx + dx * l / 2 * sT, my + dy * l / 2 * sT], l, sEnd: sE, sTips: sT, f: z };
+  const e = lean * R * clamp(u) , dx = x * Math.cos(e) - y * Math.sin(e), dy = x * Math.sin(e) + y * Math.cos(e), D = 1.4, sT = D / (D - z * 0.5), sE = D / (D + z * 0.5), pose = { end: [mx - dx * l / 2 * sE, my - dy * l / 2 * sE], tips: [mx + dx * l / 2 * sT, my + dy * l / 2 * sT], l, sEnd: sE, sTips: sT, f: z };
   const lag = follow((q) => turnAt(q / TURN), u * TURN, { hz: 2.3, damp: 0.2 }) - turnAt(u);   // the twigs are late, swing past and come to rest
   pose.sway = clamp(lag * 0.42, -26, 26) * side;
   const A = axis(pose), g = (v) => { const p = A.P(v, crook(v, l)), w = 2 * hw(v, l) * A.s(v); return { x: p[0], y: p[1], ang: A.ang, w }; };
@@ -154,7 +154,7 @@ export function clothOpen(o) {
   s += F(poly([q(-0.72, -0.02), q(0.2, -0.24), q(0.86, -0.48), q(0.9, 0.02), q(0.2, 0.06), q(-0.7, 0.18)]), M.clothD, ` opacity=".55"`) + `</g>`;   // the long hollow where it lay
   s += OUT(smoothPath([q(0.98, -0.62), q(0.75, -0.55), q(0.62, -0.34), q(0.8, -0.28), q(0.93, -0.36)]), sw * 0.9, M.clothL) + OUT(smoothPath([q(-0.98, 0.9), q(-0.72, 0.72), q(-0.66, 0.42), q(-0.86, 0.5)]), sw * 0.9, M.clothL);
   // every rope undone: loose, with a kink where the knot was, not one of them closed
-  let r = ""; const z = w * 0.017; for (let i = 0; i < 6; i++) { const u = -0.8 + i * 0.31, k = hash(seed + i), a = q(u - 0.05 + 0.1 * k, -0.95 + 0.35 * k), b = q(u + 0.16, -0.35), c = q(u - 0.05, -0.02 + 0.1 * k), e = q(u + 0.2 * (k - 0.2), 0.42), f = q(u + 0.02 + 0.22 * (k - 0.5), 0.95 + 0.2 * k), L = smoothPath([a, b, c, [c[0] + z * 1.6, c[1] + z * 1.2], e, f], false, 0.6); r += S(L, E.ink, z * 1.5) + S(L, M.ropeD, z * 0.95) + S(L, M.rope, z * 0.6, ` stroke-dasharray="${r1(z * 0.9)} ${r1(z * 0.35)}"`); for (const p of [a, f]) r += S(`M${pt(p)}l${r1(z)},${r1((p === a ? -1 : 1) * z)}M${pt(p)}l${r1(-z * 0.8)},${r1((p === a ? -1 : 1) * z * 1.1)}`, M.rope, z * 0.35); }
+  let r = ""; const z = w * 0.017; for (let i = 0; i < 6; i++) { const u = -0.8 + i * 0.31 + 0.07 * (hash(seed + i * 9) - 0.5), k = hash(seed + i * 4.3), m = (hash(seed + i * 6.1) - 0.5) * 0.36, a = q(u - 0.05 + 0.1 * k, -0.95 + 0.35 * k), b = q(u + m, -0.42 + 0.2 * k), c = q(u - 0.05 - m * 0.3, 0.1 - 0.25 * k), e = q(u - m * 0.8, 0.45), f = q(u + 0.02 + 0.22 * (k - 0.5), 0.95 + 0.2 * k), L = smoothPath([a, b, c, [c[0] + z * 1.6, c[1] + z * 1.2], e, f], false, 0.6); r += S(L, E.ink, z * 1.5) + S(L, M.ropeD, z * 0.95) + S(L, M.rope, z * 0.6, ` stroke-dasharray="${r1(z * 0.9)} ${r1(z * 0.35)}"`); for (const p of [a, f]) r += S(`M${pt(p)}l${r1(z)},${r1((p === a ? -1 : 1) * z)}M${pt(p)}l${r1(-z * 0.8)},${r1((p === a ? -1 : 1) * z * 1.1)}`, M.rope, z * 0.35); }
   const b0 = q(0.42, 0.2), b1 = q(0.63, 0.1); s += r + OUT(blade(b0, q(0.52, 0.22), b1, w * 0.012), sw * 0.4, M.twig);
   if (o.sun) s += F(poly([q(-0.3, -0.9), q(0.35, -0.9), q(0.75, 0.9), q(-0.1, 0.9)]), M.lit, ` opacity="${r1(0.22 * o.sun)}" clip-path="url(#${id})"`);
   return { svg: `<g>${s}</g>`, at: { knot: q(0.4, -0.02) } };
@@ -196,7 +196,7 @@ function rakeBeam(p, o) {
 }
 function rakeAbove(p, o) {
   const { x: X, y, w } = p, seed = o.seed ?? 2, bh = w * 1.15, g0 = o.grooves; let fl = "", s = "";
-  if (g0 !== undefined && y - g0 > 4) X.forEach((x, i) => { const K = Math.max(3, Math.round((y - g0) / 70)), e = (g, k) => Array.from({ length: K + 1 }, (_, j) => { const yy = lerp(g0, y + bh * 0.6, j / K); return [x + g * w * k * (1 + 0.1 * Math.sin(yy * 0.03 + i)) + 5 * Math.sin(yy * 0.011 + i * 2), yy]; }); fl += F(smoothPath([...e(-1, 0.78), ...e(1, 0.8).reverse()], true, 0.5), M.ashL, ` opacity=".55"`) + F(smoothPath([...e(-1, 0.44), ...e(1, 0.46).reverse()], true, 0.5), M.earthD) + F(smoothPath([...e(-1, 0.44), ...e(-1, 0.16).reverse()], true, 0.5), E.ink, ` opacity=".6"`); });
+  if (g0 !== undefined && y - g0 > 4) X.forEach((x, i) => { const K = Math.max(3, Math.round((y - g0) / 70)), e = (g, k) => Array.from({ length: K + 1 }, (_, j) => { const yy = lerp(g0, y + bh * 0.6, j / K); return [x + g * w * k * (1 + 0.12 * (hash(i * 7 + Math.round(yy / 70)) - 0.5)) + 3 * Math.sin(yy * 0.006 + i * 2), yy]; }); fl += F(smoothPath([...e(-1, 0.78), ...e(1, 0.8).reverse()], true, 0.5), M.ashL, ` opacity=".55"`) + F(smoothPath([...e(-1, 0.44), ...e(1, 0.46).reverse()], true, 0.5), M.earthD) + F(smoothPath([...e(-1, 0.44), ...e(-1, 0.16).reverse()], true, 0.5), E.ink, ` opacity=".6"`); });
   X.forEach((x, i) => { const Z = [w * 0.62, w * 0.5], c = (dx, dy, k) => smoothPath(Array.from({ length: 11 }, (_, j) => { const a = j / 11 * TAU, r = 1 + 0.08 * (hash(seed + i * 7 + j) - 0.5); return [x + dx + Math.cos(a) * Z[0] * k * r, y + bh * 0.62 + dy + Math.sin(a) * Z[1] * k * r]; }));
     fl += F(c(w * 0.5, w * 0.55, 1.35), E.ink, ` opacity=".34"`) + F(c(0, w * 0.82, 1.15), M.ashL, ` opacity=".9"`) + F(c(w * 0.1, w * 0.62, 0.95), E.ink, ` opacity=".7"`);
     const tl = [x - w * 0.42, y], tr = [x + w * 0.42, y], bl = [x - w * 0.3, y + bh * 1.12], br = [x + w * 0.3, y + bh * 1.12]; s += OUT(smoothPath([tl, [x - w * 0.38, y + bh * 0.6], bl, [x, y + bh * 1.27], br, [x + w * 0.38, y + bh * 0.6], tr], true, 0.5), 9, M.rake) + F(smoothPath([tl, [x - w * 0.38, y + bh * 0.6], bl, [x - w * 0.02, y + bh * 1.2], [x - w * 0.06, y + bh * 0.6], [x - w * 0.05, y]], true, 0.4), M.rakeD); });
