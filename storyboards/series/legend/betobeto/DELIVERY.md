@@ -13,9 +13,10 @@ Clock: build ordered 13:59 Berlin 23 Dec, delivered ~01:00 Berlin 24 Dec; about 
 
 ## Gate report
 framecheck PASS (1226 samples). limbgate PASS: 140 findings let through, written down with a reason, looked at enlarged or in 12 fps strips. motioncheck: 0 frozen pictures. framematch (from #571): all 3,678 frames of the full render compared with fresh small drawings, none broken.
+Opening check: shots 2 and 4 stood 3.4 and 3.2 s, so each got one closer cut on a word; that part was rendered again (0-19 s) and every second frame of the new film compared: none broken. Opening check now PASS. headcheck ran on the three scene parts, not in one run over the whole film (too slow, stopped); its few findings were fast turns.
 Shot 3 at 8.45 s is 790 KB svg (rule 700), rendered clean.
 ## Sound
--14.2 LUFS, peak -1.5 dBFS. Quietest line against the rest: L02, 6.6 dB (1-4 kHz). The speed step left a peak at 0.0 dBFS; the sound was put in again from the mix at 256k with a limiter (same fault as #582). Nobody has listened to it.
+-14.2 LUFS, peak -1.9 dBFS. Quietest line against the rest: L02, 6.6 dB (1-4 kHz). The speed step left a peak at 0.0 dBFS; the sound was put in again from the mix at 256k with a limiter (same fault as #582). Nobody has listened to it.
 ## Changed against the locked story
 - 12: the window comes first, the bell last (the narrator says brother, light, bell).
 - 26: "Where is my sister?!" (a longer line, the short one read badly).
