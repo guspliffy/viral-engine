@@ -1,6 +1,6 @@
 # HANDOFF: legend-empty-seat (The empty seat; year walk, Sweden; recipe A, all code)
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
-**STATUS 24 Dec ~03:20 Berlin: STORY LOCKED (v2, 32 shots, ~86 s posted) by the story thread on Jonny's "Settle them for me tonight". Voices: running, see `vo/` when VOICES.md is there.**
+**STATUS 24 Dec 2026: DELIVERED (82.2 s at 1.08x), waits for Jonny. Everything about the finished film: DELIVERY.md in the project files.**
 ## Decisions
 - Jonny (cards, 24 Dec Berlin): she finds out in church the next morning 01:55 · her brother sits down first 01:58 · first line "Everyone in there dies this year." 01:58 · her sigh of relief costs her the seat 02:01.
 - Jonny 02:00 "start the coding when you can"; 02:01 "Settle them for me tonight" (cmsg_01YCKTvBCTSRKePBnonvhTQZBoZ7eRhqVtSJRRCzRAd9Jh): the thread takes its starred options, locks; every choice is in CHOICES-TONIGHT.md for the morning.
