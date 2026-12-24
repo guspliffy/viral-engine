@@ -1,3 +1,20 @@
+// Say "black" (the Karakoncolos): THE LANE of the mountain village, the coldest night. R1 (Opus 5.6), 24 Dec 2026. FRONT typed from key-i1; framings = legend-kk-plan.mjs, colours = legend-kk-look.mjs.
+// ============================== USAGE ==============================
+//   import { lane, roofSnow } from "./legend-kk-lane.mjs";   per frame: KK.resetIds(); KK.mood("snow") FIRST; const R = lane("FRONT", { t, dark: 1 });
+//   draw order: R.back -> flakes(back) -> people + creature -> R.front -> flakes(front) -> KK.grade() KK.vignette() KK.grain(seed).   A push = one <g transform="${KP.push(...)}"> round all of it. 120 px past every edge.
+//   VIEWS (shots)  FRONT 1 8 9 10 | FACES 2 5 7 11 | EYES 3 | POINT 5B (dark gate far right) | LANE6 6A 6C | RUN 12 | CORNER 13 14
+//   o  t seconds     dark 0..1: the windows go out one after the other, the shutters shut as each goes (0 = all lit: shots 1-5; 0 -> 1 in shot 6; 1 = all dark: 7-14). RUN and CORNER are dark by themselves.
+//      snowfall 0..1 (.22 = a few quiet flakes)     wind -1..1 (.12)     skip: [{ x, y, rx, ry }] faces that stay free of flakes
+//      From shot 10 on: lane(view, { snowfall: 0 }) and the weather from legend-kk-storm.mjs flakes(t, { power .15 -> 1, wind, layer }) instead.
+//   roofSnow({ a, b, u, h, k, sd })   snow that slides over a roof edge a -> b (left to right) and falls (shot 9: "snow slides from the roofs"). u 0 nothing, .24 it hangs over, 1 down and gone: about 1.1 s. h = px it falls, k = px thick.
+//      Take a, b from R.at.drips[i] and cut them at the frame: FRONT h 150 / 50 / 130, k 30 / 14 / 32; RUN h 200, k 52. Let the houses start .1 s after each other. After R.back.
+//   returns { back, front, light: "", at }
+//     at (screen px): win [[x, y] ..] the lit windows still on | eaves [[far, near, outer] ..] and drips [[a, b] ..] one per house, FRONT and POINT: [near left, far left, right]
+//        FRONT ground (y)   POINT gate [x, y] (its middle: both point at it)   LANE6 end [x, y] (vanishing point)   RUN roofs [[x, y] ..] left, middle, right: where the creature lands, on the ridges (its feet on y + 10)
+//        CORNER eave (y) corner (x) floor (y) dark [x, y] (the dark place under the roof for the bent shape; when it unfolds it goes over the edge: draw it after R.back)
+//   KIT for a scene of your own: cam house sky clouds hills ground bank fieldWall fence haze tree (see the comment over each).
+//   Size of the set alone: 13 (EYES) .. 218 KB (LANE6). Pure function of (view, o, mood). Test: node legend-kk-sets-proof.mjs check
+// ===================================================================
 import * as KK from "./legend-kk-look.mjs";
 import * as KP from "./legend-kk-plan.mjs";
 import * as KT from "./legend-kk-props.mjs";

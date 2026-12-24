@@ -3,7 +3,7 @@
 //   import * as KT from "./legend-kk-props.mjs";     KK.mood(...) first; colours follow the mood. Everything is a pure function of its numbers.
 //   THINGS (each returns svg, except chest)
 //   lantern({ x, y (the ring it hangs from), k (px ring to foot), swing deg, a 0..1 (its light), snow 0..1 (snow caked over the glass) })
-//   chest({ x, y (middle of its front), k (px wide), open 0..1 }) -> { back, front, at: { rim, in, lock } }     hand with the comb goes BETWEEN back (inside, lid) and front.  shut: back is empty.
+//   chest({ x, y (middle of its front), k (px wide), open 0..1 }) -> { back, front, at: { rim, in, lock } }     hand with the comb goes BETWEEN back (inside, lid) and front. One lid that turns in one piece, no jump; while it is low (open < about .4) it is in front, over the hand.
 //   mittensPair({ x, y (middle of the string = where it is held), k (px length of one mitten), swing deg, spread px })     two little red mittens; the hand goes over y.
 //   windowPane({ box: [x0, y0, x1, y1] (the glass), t, frame px, snowOut 0..1, dayIn 0..1, light: { x, y, a, swing, r } | null, sill, bars: [nx, ny], seed })
 //   farLight({ x, y, r, a, swing, t })     the tiny yellow lantern far out in the snow (16 18 19 27 28): r = px of its halo
@@ -202,6 +202,6 @@ export function windowPane({ box = [0, 440, 175, 930], t = 0, frame = 26, snowOu
   let s = form(d, c0, w, g, seed); const T = (a, b, c, e, k, q) => timber(a, b, c, e, k, k, { c: M.frame2 ?? M.beam, w, gr: Math.max(3, Math.round(Math.hypot(c - a, e - b) / 60)), knots: 0, ...q });
   for (let i = 1; i < nx; i++) { const x = lerp(x0, x1, i / nx); s += T(x, y0, x, y1, bw, { lit: 1, sd: 31 + i }); } for (let j = 1; j < ny; j++) { const y = lerp(y0, y1, j / ny); s += T(x0, y, x1, y, bw, { lit: 1, sd: 41 + j }); }
   s += T(x0 - frame / 2, y0 - frame, x0 - frame / 2, y1 + frame * 0.4, frame, { sd: 11 }) + T(x1 + frame / 2, y0 - frame, x1 + frame / 2, y1 + frame * 0.4, frame, { sd: 12, lit: -1 }) + T(x0 - frame * 1.5, y0 - frame * 0.75, x1 + frame * 1.5, y0 - frame * 0.75, frame * 1.5, { sd: 13 });
-  if (sill) s += T(x0 - frame * 2.4, y1 + frame * 0.9, x1 + frame * 2.4, y1 + frame * 0.9, frame * 1.7, { sd: 14 }) + snowTop([[x0 + W * 0.05, y1 + frame * 0.12], [x0 + W * 0.25, y1 + frame * 0.1], [x0 + W * 0.45, y1 + frame * 0.14], [x0 + W * 0.62, y1 + frame * 0.1], [x0 + W * 0.8, y1 + frame * 0.14]], frame * 0.5, { w: w * 0.8, sd: seed });
+  if (sill) s += T(x0 - frame * 2.4, y1 + frame * 0.9, x1 + frame * 2.4, y1 + frame * 0.9, frame * 1.7, { sd: 14 }) + snowTop([0.03, 0.2, 0.42, 0.62, 0.8, 0.93].map((v, i) => [x0 + W * v, y1 + frame * (0.2 + 0.05 * (i % 2))]), frame * lerp(0.95, 0.6, day), { w: w * 0.8, sd: seed });
   return s;
 }

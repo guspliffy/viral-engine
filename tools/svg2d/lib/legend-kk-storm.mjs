@@ -1,3 +1,18 @@
+// Say "black" (the Karakoncolos): THE WHITE-OUT, the pile of firewood, and the weather that thickens. R1 (Opus 5.6), 24 Dec 2026. Framings = legend-kk-plan.mjs, colours = legend-kk-look.mjs.
+// ============================== USAGE ==============================
+//   import { storm, flakes, farLight, woodPile } from "./legend-kk-storm.mjs";   per frame: KK.resetIds(); KK.mood("storm") FIRST; const R = storm("WHITE", { t, light: { at: [620, 700], a: 1, swing } });
+//   draw order: R.back -> the tall shape (18) -> R.mid -> Gul -> R.front (the near snow, over everybody) -> KK.grade() KK.vignette() KK.grain(seed).   A push = one <g transform="${KP.push(...)}"> round all of it.
+//   VIEWS (shots)  WHITE 15 16 17 | OVER 18 | TEARS 19
+//   o  t seconds     power 0..1 (how thick the driving snow is, 1)     skip: [{ x, y, rx, ry }] faces the big flakes go round
+//      light: { at: [x, y], a 0..1, swing deg, r px (130; smaller = further away) } | null      the dim lantern, IN the snow. 16: a 0 -> 1 in .5 s; swing 12 * sin(t * 2.4). 19 (TEARS, at = KP): r 150 -> 40 and a 1 -> 0, it drifts away and goes out
+//      pile: true    WHITE only (17): the wood pile stands behind her, its snow cap at y 860. Gul in front of it, her back against the logs
+//   OVER  back = the storm, mid = the pile across the picture (cap at y 1010) + the snow at its foot. The shape stands between back and mid (its hand reaches over the cap: draw hand + sleeve again after mid), Gul after mid.
+//   flakes(t, { power 0..1, wind 0..1, layer: "back" | "front", skip })     THE WEATHER FOR THE LANE from shot 10 on, on top of lane(view, { snowfall: 0 }): back before the people, front after them.
+//      power .15 (10, first flakes) .25 (11) .35 -> .75 (12, she runs) .8 (13 14) 1 (15: the lane is gone, cut to WHITE). wind .2 + .7 * power. The far houses sink into the white by themselves from .45 on. skip = faces ({ x, y, rx, ry }, about 1.3 x the head).
+//   farLight({ x, y, r, a, swing, t })     the little lantern alone (legend-kk-props.mjs)
+//   woodPile({ x0, x1, top, bottom, r (px of a log), sd, cap (px of snow), dark 0..1 })     cut faces, two long logs with bark under a thick cap of snow
+//   returns { back, mid, front, light: "", at: { light, pileTop } }.  Size: WHITE 19 KB (with the pile 175), OVER 167, TEARS 14; flakes about 15. Everything drives on its own: pure function of (t, o, mood). Test: node legend-kk-sets-proof.mjs check
+// ===================================================================
 import * as KK from "./legend-kk-look.mjs";
 import * as KP from "./legend-kk-plan.mjs";
 import * as KT from "./legend-kk-props.mjs";

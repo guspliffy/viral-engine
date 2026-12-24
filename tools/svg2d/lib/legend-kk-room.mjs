@@ -1,3 +1,18 @@
+// Say "black" (the Karakoncolos): THE ROOM, every view of it, and its firelight. R1 (Opus 5.6), 24 Dec 2026. FIRE typed from key-i6; framings = legend-kk-plan.mjs, colours = legend-kk-look.mjs.
+// ============================== USAGE ==============================
+//   import { room } from "./legend-kk-room.mjs";   per frame: KK.resetIds(); KK.mood("fire") FIRST (DAY: KK.mood("day")); const R = room("FIRE", { t });
+//   draw order: R.back -> people + creature -> R.front -> R.light (gloom + warm light: lies over people too, keep it) -> KK.grade() KK.vignette() KK.grain(seed).   A push = one <g transform="${KP.push(...)}"> round all of it. 120 px past every edge.
+//   VIEWS (shots)  DAY 6B | GAP 21 | FIRESIDE 22 | WALL 23 25 | NEAR 24 25 | RISE 26 | WINDOW 27 | FIRE 28 29
+//   o  t seconds     fire 0..1 (how strong the firelight is; default 1)     light 0..1 (the tiny far lantern outside the window, default 1; 0 = none; DAY and views without a window: nothing)     lightAt [x, y]     swing deg (its swing: give it 10 * sin(t * 2.2))
+//      snowOut 0..1 (snow that drives past the window, .75)     chestOpen 0..1 (DAY, FIRESIDE, RISE, FIRE; default shut)     dayIn 0..1 (sun; DAY has 1 by itself)
+//   DAY   back = room + inside of the chest, front = the front of the chest (and its lid while it is low): the mother and her hand with the comb go BETWEEN. Kneel her left of or behind the chest. chestOpen 1 -> 0 shuts it in one piece (0.3 s).
+//   GAP   front = the two dark door boards, the ring, the snow on the sill: the shawl before the fire goes between. The door that swings open: slide R.front's group yourself or cut to FIRESIDE.
+//   WALL  the calm plaster at the right is empty on purpose: draw the two shadows after R.back, inside R.at.shadowWall [x0, y0, x1, y1] (flat shape, KK.M.ceilD, opacity about .5, multiply), then the shawl, then Gul.
+//   NEAR  only the red cloth in slanting folds, still, flowers all over. 145 KB (over the 90 of the brief): keep the rest of the frame light.     RISE  the shut chest at the right, dark wall for the comb.
+//   returns { back, front, light, at }.  at.k = the breath of the fire this frame (.6 .. 1.15): multiply rims, the light through the palm, the eyes' glint with it.
+//     at (screen px, by view): fire [x, y] | floor (y of the wall line or the feet) | win [x0, y0, x1, y1] | lantern | chest { rim, in, lock } (where the comb goes in) | chestBox | pan | rug | stool (its seat) | pillow | shadowWall | hearth | gap | comb | sill
+//   Size of the set alone: 93 .. 194 KB. Pure function of (view, o, mood). Test: node legend-kk-sets-proof.mjs check
+// ===================================================================
 import * as KK from "./legend-kk-look.mjs";
 import * as KP from "./legend-kk-plan.mjs";
 import * as KT from "./legend-kk-props.mjs";

@@ -1,3 +1,17 @@
+// Say "black" (the Karakoncolos): HER HOUSE from outside: the gate, the front, the footprints. R1 (Opus 5.6), 24 Dec 2026. Framings = legend-kk-plan.mjs, colours = legend-kk-look.mjs.
+// ============================== USAGE ==============================
+//   import { home, print, gate } from "./legend-kk-home.mjs";   per frame: KK.resetIds(); KK.mood("snow") FIRST; const R = home("HOUSE", { t });
+//   draw order: R.back -> Gul -> R.front -> R.light -> weather (flakes, thin: power .3) -> KK.grade() KK.vignette() KK.grain(seed).   A push = one <g transform="${KP.push(...)}"> round all of it. 120 px past every edge.
+//   VIEWS (shots)  HOUSE 20A | PRINTS 20B
+//   o  t seconds     lit 0..1 (window, line of light at the door, its light on the snow; default 1)     open 0..1 (HOUSE: how far the door stands open, 0 = a finger)     fill 0..1 (how much new snow lies in the prints, .5)     prints: false (PRINTS: only the snow; put your own)
+//   HOUSE   front = the open leaf and the post of the gate at the left, near us: she runs in from behind it. The same big prints already come out of the door (toes toward us).
+//   PRINTS  from above, the step at the top. Six prints of a grown-up's boot, toes DOWN (away from the door), 236 px long, at R.at.prints [[x, y] ..]. Her small boots run the other way, UP, and step into them: her boot is drawn after R.back.
+//   print({ x, y (middle), k (px heel to toe), ang deg (0 = toes down the picture, + = clockwise), fill 0..1, side -1 | 1 (which foot), warm 0..1 (light of the door on its edge), sd, squash 0..1 (seen flat over the ground: .62 in HOUSE) })
+//      her own fresh print: print({ x, y, k: 130, ang: 180, fill: 0, side, warm: .4 })
+//   gate({ x, y (middle of its foot), k (px high), open 0..1, wall: [x0, x1] | false, inside })     the dark gate of her yard, also small at the end of the lane (POINT)
+//   returns { back, front, light, at }.  at (screen px): HOUSE win door [x, y] (the line of light) gate floor step | PRINTS step (y) prints
+//   Size of the set alone: HOUSE 158, PRINTS 46 KB. Pure function of (view, o, mood). Test: node legend-kk-sets-proof.mjs check
+// ===================================================================
 import * as KK from "./legend-kk-look.mjs";
 import * as KP from "./legend-kk-plan.mjs";
 import * as KT from "./legend-kk-props.mjs";
