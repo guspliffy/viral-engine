@@ -15,7 +15,7 @@ export const disc = (x, y, rx, ry = rx) => `M${h5(x - rx)} ${h5(y)}a${h5(rx)} ${
 export const CAMS = {
   CALL: { hy: 690, f: 1500, h: 1.13, e: [1585, 2], run: 3.2, out: 1.05, calm: 0.95, lip: 1 },
   RISE: { hy: 760, f: 1500, h: 1.0, e: [1640, -3], run: 3, out: 1, calm: 0.62, lip: 1.1 },
-  CHIN: { hy: 800, f: 1500, h: 0.777, e: [1500, 24], run: 2.4, out: 0.7, calm: 0.35, lip: 0.8 },
+  CHIN: { hy: 800, f: 1500, h: 0.777, e: [1500, -24], run: 2.4, out: 0.7, calm: 0.35, lip: 0.8 },
   SAYS: { hy: 700, f: 1500, h: 1.0, e: [1800, 0], run: 3, out: 0.7, calm: 0.4, lip: 1 },
   WALK: { hy: 860, f: 1600, h: 1.8, e: [1500, 30], run: 5, out: 1.6, calm: 0.7, lip: 1.8 },
   DUNE: { hy: 560, f: 1500, h: 6.2, e: [925, -6], run: 18, out: 6, calm: 2.5, lip: 7, ps: 6 },
@@ -148,6 +148,15 @@ function collars(t, list, on, C, o = {}) {
   let H = [], r = ""; list.forEach(([x, hw, y], b) => { const sq = o.sq ?? 0.4; for (let i = 0; i < 3; i++) { const c = t / 2.1 + i / 3 + b * 0.37, u = c - Math.floor(c), R = hw * (1.05 + 0.55 * u), a = 0.12 + 0.5 * u; r += `M${h5(x - R * Math.cos(a))} ${h5(y + R * sq * Math.sin(a) * 0.9)}Q${h5(x)} ${h5(y + R * sq * 1.55)} ${h5(x + R * Math.cos(a))} ${h5(y + R * sq * Math.sin(a) * 0.9)}`; }
     if (on > 0.03) for (let j = 0; j < 2; j++) { const m = Math.max(10, Math.round(hw / 4.2)); for (let i = 0; i <= m; i++) { const q = b * 31 + i * 5.7 + j * 211, a = lerp(0.02, Math.PI - 0.02, (i + jit(q, 0.45)) / m), e = noise((i / m) * 5.5 + b * 9 + t * 0.12, 5), R = Math.min(17, hw * 0.13) * (0.35 + 0.75 * e) * (0.6 + 0.7 * hash(q + 1)) * on * Math.sin(a) ** 0.35 * (j ? 0.7 : 1); if (e < 0.2 || R < 1.2) continue; H.push([x + Math.cos(a) * (hw * 1.02 + j * R * 1.3), y + Math.sin(a) * (hw * sq + j * R * 1.1), R, q, 0]); } } });
   H.sort((a, b) => a[1] - b[1]); return S(r, mix(M.foamL, M.seaL, 0.35), o.lw ?? 2.6, 0.55) + heapSvg(H, C, { ink: o.ink ?? 3.5 });
+}
+// a line on the ground d(u) metres out, as screen points from edge to edge
+export const lineAt = (g, d, st = 75) => { const f = typeof d === "function" ? d : () => d, L = []; let u = -1; for (let x = -90; x <= 1180; x += st) { for (let i = 0; i < 16; i++) { const p = g.map(u, f(u)); u += clamp((x - p[0]) / p[2], -4, 4) * 0.7; } const p = g.map(u, f(u)); L.push([clamp(p[0], -400, 1500), clamp(p[1], -300, 2400)]); } return L; };
+// the torn, boiling foam where something very big stands in the water: covers its waterline.   k = heap size
+export function churn(t, x, hw, y, o = {}) {
+  const k = o.k ?? hw * 0.16, H = [], sq = o.sq ?? 0.3, on = o.on ?? 1; let w = ""; const n = Math.round((hw / k) * 7);
+  for (let j = 0; j < 3; j++) for (let i = 0; i <= n; i++) { const q = i * 5.9 + j * 311 + (o.seed ?? 2), a = lerp(-0.18, Math.PI + 0.18, (i + jit(q, 0.6)) / n), e = noise((i / n) * 7 + j * 3 + t * 0.35, 6), R = k * (0.35 + 1.05 * e) * (0.55 + 0.75 * hash(q + 1)) * (1 - 0.2 * j) * on * (1 + 0.1 * Math.sin(t * 3.1 + i * 1.7)); if (R < 1.5 || (j && e < 0.35)) continue; const ex = 1 + j * 0.13 * (0.6 + e) + 0.02 * Math.sin(t * 1.4 + i); H.push([x + Math.cos(a) * hw * ex, y + Math.sin(a) * hw * sq * ex - R * 0.4 + j * k * 0.35, R, q, j]); }
+  for (let i = 0; i < 16; i++) { const c = t / 1.9 + hash(i * 3.1), u = c - Math.floor(c), a = Math.PI * hash(i * 7.7 + Math.floor(c)), R = hw * (1.1 + 0.75 * u), L = hw * 0.34 * Math.sin(Math.PI * u); w += `M${h5(x + Math.cos(a) * R - L / 2)} ${h5(y + Math.sin(a) * R * sq + k * 0.6)}q${h5(L / 2)} ${h5(k * 0.3)} ${h5(L)} 0q${h5(-L / 2)} ${h5(k * 0.62)} ${h5(-L)} 0`; }
+  H.sort((a, b) => a[1] - b[1]); return P(w, M.foam, 0.85 * on) + heapSvg(H, whiteC(), { ink: clamp(k * 0.13, 2, 5), drop: k * 0.18 });
 }
 // ---------------------------------------------------------------- PUBLIC
 export const calmEdge = (view, t) => { const G = ground(view), ps = G.ps ?? 1; return (u) => G.calm + (0.05 * Math.sin(u * 3.1 / ps + t * 0.5) + 0.03 * Math.sin(u * 7.3 / ps - t * 0.8) + 0.05 * Math.sin(t * 0.9)) * ps; };
