@@ -131,7 +131,7 @@ export const floorCandle = (X, x, y, h, k, sd = 1) => { const w = Math.max(3, 4.
 // the room sinks into the dark away from (x, y): on R.back only. col = the dark
 export const gloom = (list, a, col, box = [-160, -160, 1240, 2080]) => { if (a < 0.01) return ""; return list.map(([x, y, rx, ry, s0 = 0.25]) => { const [d, u] = grad("r", [x, y, rx, ry], [[0, "#ffffff"], [s0, "#ffffff"], [lerp(s0, 1, 0.5), mix("#ffffff", col, 0.5)], [1, col]]); return d + fill(quad(...box), u, a, "multiply"); }).join(""); };
 // a hand-cut shaft of light: polygon q, strength a, fades towards its end [x0 y0 -> x1 y1]
-export const ray = (q, col, a, ax) => { if (a < 0.01) return ""; const [d, u] = grad("l", ax, [[0, col, 1], [0.6, col, 0.55], [1, col, 0]]); return d + fill(P(q), u, a, "screen"); };
+export const ray = (q, col, a, ax, far = 0.55) => { if (a < 0.01) return ""; const [d, u] = grad("l", ax, [[0, col, 1], [0.6, col, far], [1, col, 0]]); return d + fill(P(q), u, a, "screen"); };
 // dust: grains that sink through a box all the time (day: slow, golden) + a shower at a bell stroke or a creak (fall 0..1 = how far it has come)
 export function dust(X, [x0, y0, x1, y1], n, sd = 1, o = {}) { const p = prec(10); let d = "", e = ""; for (let i = 0; i < n; i++) { const s = sd + i * 7.3, sp = 9 + 16 * hash(s), H = y1 - y0, v = ((hash(s + 1) * H + X.t * sp) % H) / H, x = lerp(x0, x1, hash(s + 2)) + 14 * Math.sin(X.t * 0.7 * (0.6 + hash(s + 4)) + s), r = (o.r ?? 2.2) * (0.5 + hash(s + 3)) * Math.sin(Math.PI * v); if (r > 0.3) d += oval(x, y0 + v * H, r, r); }
   prec(p); return fill(d, o.c ?? mix(M.frostL, E.goldL, X.day), o.a ?? 0.7) + e; }
