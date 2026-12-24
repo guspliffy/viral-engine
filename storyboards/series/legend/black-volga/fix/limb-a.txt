@@ -1,0 +1,15 @@
+# limb findings in SA's shots (slicecheck, 24 Dec 2026), all looked at on 12 fps strips; ready for the board's .limb-warns.txt
+intended S03b HAND_POP driver.R  the four fingers and the thumb let go together in the last 0.2 s before the cut (cue letgo)
+intended S04 HAND_POP driver.R  the hand hangs out of the moving car: it travels with the car at 1330 px/s
+intended S06 HAND_EDGE driver.R  first frames: the hand has only just come out over the door, the arm follows from 0.2 s on
+intended S07 HAND_POP driver.R  the two pushing fingers come in from the edge in small steps in 0.28 s
+intended S08a ARM_POP lena  she comes round the corner running, close to the camera
+intended S09 HAND_POP driver.R  the hand reaches for her cuff in five steps in 0.25 s
+intended S27a ARM_POP *  the camera goes from the old woman's window back to the yard while the children run
+intended S27a HAND_POP *  the same camera move, running children
+intended S27a LEG_POP *  the same camera move, running children
+intended S27a ARM_SHORT *  running child, bent arms, child's proportions
+intended S27b ARM_POP boy.mitten  the mitten is pulled away by the snowball (last 0.25 s)
+intended S27b HAND_POP boy.mitten  the same pull
+intended S27b HAND_EDGE boy.mitten  the mitten reaches in from the lower right, sleeve cut by the frame on purpose
+intended S31 ARM_SHORT boy.R  child's arm, hanging and bent, mostly out of the frame

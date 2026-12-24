@@ -77,10 +77,12 @@ function shot31(t, x) {
   const C = x.cues, l = t - x.t0, d = st(C.down[0], C.down[1], t, 12), open = d, talk = x.talk("L26", t), w0 = x.LINE.L26.at;
   const { s, c } = hookSet(l, x, { open, dials: lerp(0.35, 1, d), church: time(BP.TIME[31].church, 0) });
   const f = open > 0.03 ? DR.face({ x: 388, top: HK.win.y0, bottom: c.at.edge, open, full: 545, talk, cog: Math.floor((t - C.down[0]) * 2.5) + (t > w0 ? 1 : 0), t: l, look: [keys(t, [[C.down[1], 0.1], [C.down[1] + 0.2, 0.75]]), 0.25], dials: d }) : "";
-  const ao = st(C.down[1] - 0.08, C.down[1] + 0.8, t, 8), a = ao > 0 ? DR.arm({ ...HK.arm31, out: ao, slip: 1, wear: "hers", t: l, shade: { dx: 74, dy: 34, y1: 1700 }, hand: { pose: "hang", to: "reach", u: 0.5 * st(C.down[1] + 0.5, C.down[1] + 1.1, t, 4), L: 330, side: -1, ang: 82, broad: 1.5 } }) : { back: "", front: "" };
+  const a0 = C.down[1] - 0.14, ao = 0.1 + 0.9 * st(a0 + 0.42, a0 + 1.1, t, 8), sl = st(a0, a0 + 0.42, t, 8), a = sl > 0 ? DR.arm({ ...HK.arm31, out: ao, slip: 1, wear: "hers", t: l, ...(sl >= 1 ? { shade: { dx: 74, dy: 34, y1: 1700, a: 0.85 * ss(a0 + 0.4, a0 + 0.8, t) } } : {}), hand: { pose: "hang", to: "reach", u: 0.5 * st(C.down[1] + 0.5, C.down[1] + 1.1, t, 4), L: 330, side: -1, ang: 82, broad: 1.5 } }) : { back: "", front: "" };
+  // the hand comes over the sill finger tips first: the whole arm slides down out of the car, then it grows
+  if (sl > 0 && sl < 1) { const id = BV.uid("sl"), g = (q) => `<g mask="url(#${id})"><g transform="translate(0 ${f1(-470 * (1 - sl))})">${q}</g></g>`; a.back = g(a.back); a.front = `<linearGradient id="${id}g" x1="0" y1="960" x2="0" y2="1170" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="400" width="1080" height="1600"><rect y="400" width="1080" height="1600" fill="url(#${id}g)"/></mask>` + g(a.front); }
   const lk = C.looks, p = place("boy", null, 3 + l, "HOOK", { watch: at2(t, [[lk - 0.25, [742, 1540]], [lk + 0.2, [690, 1395]]]), look: at2(t, [[0, [-0.95, -0.35]], [C.down[0] + 0.5, [-0.95, -0.35]], [C.down[1], [-0.95, 0.35]], [lk - 0.12, [-0.95, 0.3]], [lk + 0.08, [-0.45, 0.95]]]), expr: { from: "wonder", to: "polite", u: ss(lk - 0.1, lk + 0.35, t) }, headPitch: keys(t, [[lk, -7], [lk + 0.5, 6]]), headYaw: keys(t, [[lk, -4], [lk + 0.5, 6]]), bare: true, reachU: ss(lk - 0.35, lk + 0.25, t), rim: { side: -1, col: E.ice, a: 0.8 } });
   // his own little watch comes out from under the sleeve
-  const on = along(p), up = ss(lk + 0.12, lk + 0.5, t), own = worn([15, 45, 4 + l], p.at, 48, { kind: "steel", strap: "K" }) + (up < 0.98 ? sleevePiece(on, lerp(-40, 88, up), 135, p.at.armW * 0.56, [M.jack, M.jackD, M.jackD]) : "");
+  const on = along(p), up = ss(lk + 0.12, lk + 0.5, t), own = up <= 0 ? "" : worn([15, 45, 4 + l], p.at, 48, { kind: "steel", strap: "K", len: p.at.armW * 0.53 }) + (up < 0.98 ? sleevePiece(on, lerp(-26, 88, up), 135, p.at.armW * 0.54, [M.jack, M.jackD, M.jackD]) : "");
   const z = lerp(1.0, 1.28, ss(x.t0, C.looks - 0.4, t));
   const all = s.back + s.mid + air(l, { layer: "far", lamps: s.at.lamp ? [{ ...s.at.lamp, r: 230, col: M.lampL }] : [] }) + c.inside + f + a.back + c.glass + c.body + a.front + p.svg + own + breath(l, { x: p.at.mouth[0] - 6, y: p.at.mouth[1], t0: 0.5, size: 110, up: 0.9 }) + s.front + s.light;
   return cam(z, [440, 955], [0, 0], all) + air(l, { layer: "mid", seed: 5, skip: face(p) }) + air(l, { layer: "near", seed: 5, skip: [...face(p), { x: 420, y: 960, rx: 170, ry: 330 }] });
@@ -118,7 +120,7 @@ function frost(e, k, u) {
 // ---------------------------------------------------------------- 3b the ring
 function shot3b(t, x) {
   const l = t - x.t0, R = x.cues.ring, off = x.cues.letgo, die = x.word("L03", "die"), v = V.WRIST.watch, tight = ss(die - 0.08, die + 0.05, t), tr = tight * 3.2 * Math.sin(t * 61) * (0.6 + 0.4 * Math.sin(t * 17));
-  const cl = (i) => Math.min(st(R[i] - 0.02, R[i] + 0.24, t, 3), 1 - 0.75 * st(off, off + 0.12, t, 2)), q = { ...v, y: v.y + tr * 0.4, rot: v.rot + tr * 0.25 }, a = wristArm({ ...q, t: l, pull: 0.75 }), d = door(l, 330);
+  const cl = (i) => Math.min(st(R[i] - 0.02, R[i] + 0.24, t, 3), 1 - 0.9 * st(off - 0.11, off + 0.07, t, 4)), q = { ...v, y: v.y + tr * 0.4, rot: v.rot + tr * 0.25 }, a = wristArm({ ...q, t: l, pull: 0.75 }), d = door(l, 330);
   const h = DR.hand({ pose: "ring", x: q.x, y: q.y, rot: q.rot, R: (a.at.strap ?? 125) * 0.86 - 3 * tight, L: 900, close: [0, 1, 2, 3].map(cl), thumb: cl(4) });
   return cam(1.3 + 0.1 * ss(0, 2.7, l), [570, 1060], [-30, -60], d.back + d.front + h.back + a.back + watch(...time(BP.TIME[3].watch, l + 1.4), { ...q, len: a.at.strap, curl: 1 }) + icePrint({ ...q, u: 1 }) + a.front + h.front) + air(l + 5, { layer: "front", seed: 5, dens: 0.5 }) + air(l + 5, { layer: "mid", seed: 6, dens: 0.3 });
 }
@@ -153,7 +155,7 @@ function shot6(t, x) {
 }
 function shot7(t, x) {
   const l = t - x.t0, C = x.cues, A = V.ARMBIG.arm, pu = st(C.push, C.push + 0.5, t, 3), g = door(l, -200);
-  const a = DR.arm({ ...A, push: pu, t: l + 2.9, hand: { pose: "hang", ang: 122, L: 1350, broad: 1.6 } }), q = a.at.dials[0], far = 1 - st(C.push - 0.3, C.push - 0.02, t, 3), h = DR.hand({ pose: "push", L: 1150, ang: 214, side: 1, spread: 0.3, tipAt: { f: 1, x: q.x - q.r * 0.1 + 260 * far, y: q.y + q.r * 0.98 + 190 * far } });
+  const a = DR.arm({ ...A, push: pu, t: l + 2.9, hand: { pose: "hang", ang: 122, L: 1350, broad: 1.6 } }), q = a.at.dials[0], far = 1 - st(C.push - 0.3, C.push - 0.02, t, 6), h = DR.hand({ pose: "push", L: 1150, ang: 214, side: 1, spread: 0.3, tipAt: { f: 1, x: q.x - q.r * 0.1 + 150 * far, y: q.y + q.r * 0.98 + 110 * far } });
   return cam(1.03, [540, 960], [lerp(26, -26, lin(x.t0, x.t1, t)), lerp(-20, 20, lin(x.t0, x.t1, t))], g.back + g.front + a.back + a.front + h.front) + air(l + 1, { layer: "front", seed: 5, power: 0.5, dens: 0.5 });
 }
 // ---------------------------------------------------------------- 8 her front door
@@ -176,7 +178,7 @@ function shot9(t, x) {
   const p = place("lena", null, l, "SLEEVE", { watch: [610, 1330 + tr], snow: 0.4, look: at2(t, [[C.sleeveUp + 0.2, [-0.6, 0.9]], [C.sleeveUp + 0.6, [-1, -0.1]]]), blink: 0, rim: { side: -1, col: E.ice, a: 0.8 } });
   const aw = p.at.armW * 0.62, on = along(p);
   const cf = lerp(-20, 172, up), cuff = up < 0.98 ? sleevePiece(on, cf, 250, aw) : "", pin = on(cf + 16, -aw * 0.9);
-  const g = st(C.grip - 0.18, C.grip, t, 3), h = DR.hand({ pose: "pinch", L: 430, ang: 58, side: 1, from: [220, 960], tipAt: { f: "pinch", x: lerp(pin[0] - 120, pin[0], g) - 150 * rel, y: lerp(pin[1] - 190, pin[1], g) - 190 * rel } });
+  const g = st(C.grip - 0.25, C.grip, t, 5), h = DR.hand({ pose: "pinch", L: 430, ang: 58, side: 1, from: [220, 960], tipAt: { f: "pinch", x: lerp(pin[0] - 120, pin[0], g) - 150 * rel, y: lerp(pin[1] - 190, pin[1], g) - 190 * rel } });
   return cam(1.0 + 0.05 * lin(x.t0, x.t1, t), [560, 1120], [0, 0], s.back + s.mid + c.inside + ch + h.back + c.glass + c.body + p.svg + worn(time(BP.TIME[9].watch, l), p.at, 100) + icePrint({ x: p.at.watch[0], y: p.at.watch[1], r: 100, rot: p.at.watchRot, u: 1 }) + cuff + h.front + s.front + s.light) + air(l + 2, { layer: "front", seed: 5, dens: 0.7, skip: face(p) });
 }
 // something that comes out of the black of a window: clipped to the opening, its upper end sinks into the dark between y0 and y1
@@ -223,11 +225,11 @@ export const hits = (x) => {
   const C = x.cues, T = x.T, at = (a, b, n) => Array.from({ length: n }, (_, i) => +(a + (b - a) * (i + 0.5) / n).toFixed(3));   // DR.step(u, n): the moments of the n small steps
   return {
     unroll: [3, 2, 1, 0].map((i) => +(C.unroll + 0.95 * (0.1 * (3 - i) + 0.3)).toFixed(3)), fingerDown: C.lay, ice2: [C.lay + 0.06, C.lay + 0.75], breathStops: x.word("L03", 1),
-    ring: C.ring.map((q) => q + 0.2), tighten: x.word("L03", "die") - 0.02, letgo: C.letgo, carPass: [T["4"], T["4"] + 1.6], carNear: T["4"] + 0.42, trail: [T["4"] + 0.25, T["4"] + 0.75],
+    ring: C.ring.map((q) => q + 0.2), tighten: x.word("L03", "die") - 0.02, letgo: C.letgo - 0.04, carPass: [T["4"], T["4"] + 1.6], carNear: T["4"] + 0.42, trail: [T["4"] + 0.25, T["4"] + 0.75],
     taps: C.taps, turnHead: C.turnHead, pencilStops: T["5b"] + 0.27, armSteps: at(C.armOut, C.armOut + 2.55, 12), sleeveSlip: at(C.slip, C.slip + 0.9, 6), push: at(C.push, C.push + 0.5, 3),
     run8: [T["8a"], C.stop - 0.14], stop8: C.stop - 0.14, squeezeSteps: at(T["8b"], T["8b"] + 1.86, 3), grip: C.grip, sleeveUp: at(C.sleeveUp, C.sleeveUp + 0.6, 4), chinDown: [C.sleeveUp + 0.1, C.sleeveUp + 0.85], release: C.release,
     casements: [C.tear, C.tear + 0.2], panDown: [C.silence + 0.06, C.silence + 0.62], sink: at(C.sink[0] + 0.35, C.sink[1] - 0.02, 3), frost: [T["13b"] + 0.1, T["13b"] + 1.9], up: C.up, ledgeSnow: C.bell2,
     snowballThrow: T["27a"] + 0.98, snowballHit: T["27a"] + 1.4, fingerBend: T["27b"] + 1.28, snowballHit2: x.T["28"] - 0.27, stamps: [0.3, 0.72, 1.15].map((q) => T["30"] + q), hop: T["30"] + 2.1, kitchenOut: C.kitchenOut,
-    windowSteps: at(C.down[0], C.down[1], 12), boySleeve: C.looks, black: C.black,
+    windowSteps: at(C.down[0], C.down[1], 12), armOut31: at(C.down[1] - 0.14, C.down[1] + 0.96, 15), boySleeve: C.looks, black: C.black,
   };
 };

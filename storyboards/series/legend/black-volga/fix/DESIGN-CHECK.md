@@ -13,3 +13,13 @@
 | 26 | watch popped behind the tin's lip | drawn over the lip until the hand opens |
 | 28 | table edge ran over his arms | arms drawn on top from y 1390 |
 | 29 | too grey | dim 0.45, fingers bigger, she stands at x 665 |
+
+# Design check of the parts together, outside shots (SA, 24 Dec 2026)
+- 1, 21, 3a, 27b: four loose fingers over the edge read as noodles; now the whole hand hangs out of the gap over the glass, as in the painting. 1 starts at zoom 1.07.
+- All worn watches: the strap ran along the arm (`watchRot`, people lib); now across it, 9:10 reads upright.
+- 2, 3b, 9: ice print on her watch (`icePrint`, exported). 3b closer (zoom 1.3), his hand bigger so that the fingers go round.
+- 4: Lena smaller, car larger (true size to each other). 5a: glass lower, Lena stands free above his fingers. 5b: pencil added.
+- 8a: car larger, right before the door. 9: chin sinks into the black at the top; a sleeve piece covers the watch until he pushes it up; no cogs yet.
+- 13b: black behind her ear, frost feathers from the ear over the hair.
+- 27a: starts close on the old woman in the window, pulls back to car and children. 30: car further left, footprints free, he comes from the door.
+- 31: arm comes over the sill only when the window is all the way down, then grows with Lena's watch at the wrist; the boy's own small watch comes out from under his sleeve.
