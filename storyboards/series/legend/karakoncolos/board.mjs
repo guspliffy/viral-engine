@@ -99,11 +99,11 @@ function body(time) {
     : `<rect width="${W}" height="${H}" fill="${KK.M.wall}"/><text x="540" y="1000" fill="${KK.M.wallD}" font-size="140" text-anchor="middle" font-family="sans-serif">shot ${s.n}</text>` + KK.vignette();
   return { pic: `${head}${KK.defs()}${inner}`, shot: s.id, n: s.n };
 }
-export function parts(time) { const b = body(time), p = phraseAt(time); return { pic: b.pic, cap: p ? captionSvg(p.ln.phrases, p.u, optAt(shotAt(time).n)) : "", shot: b.shot, faces: [] }; }
+export function parts(time) { const b = body(time), p = phraseAt(time); return { n30: b.n === 30 /* the black end is not a new picture: "Bl–" may stand right before it */, pic: b.pic, cap: p ? captionSvg(p.ln.phrases, p.u, optAt(shotAt(time).n)) : "", shot: b.shot, faces: [] }; }
 export function probe(time) {
   const p = parts(time), q = phraseAt(time); let caption = null, captionLine = null;
   if (SUBS.on && q && p.cap) { caption = capBox(q.ln.phrases[q.pi], optAt(shotAt(time).n).y); captionLine = q.ln.id; }
   const talks = Object.fromEntries(ORDER.map((id) => [id, talk(id, time)]));
-  return { shot: p.shot, faces: [], props: [], caption, captionLine, talks };
+  return { shot: p.n30 ? "S29" : p.shot, faces: [], props: [], caption, captionLine, talks };
 }
 export function draw(time) { const p = parts(time); return p.pic + (SUBS.on ? p.cap : "") + "</svg>"; }

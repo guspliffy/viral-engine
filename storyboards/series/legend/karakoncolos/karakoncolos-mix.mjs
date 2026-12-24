@@ -204,7 +204,7 @@ icy(S(12, 0.14), -18, true); icy(F(12, "B", 0.4), -19); icy(LAND[2], -18, true);
 // 13: she looks at her hands and takes a step; Grandma's sleeve and mittens; NO bells
 one("bb-cloth", S(13, 0.3), -26, 1.2, { take: 0 }); step(S(13, 2.0), -17); step(S(13, 2.55), -18); one("yo-breath", S(13, 1.0), -25, 1.3, { take: 0, fo: 0.4 });
 // 14: the mittens swing aside (one bell), the hole; it unfolds joint by joint (deep hit in the score), all bells go away over us
-bell(S(14, 0.28), -12, 0.1, { single: true, why: "14 one bell" }); one("bb-cloth", S(14, 0.1), -25, 0.6, { take: 2 });
+bell(S(14, 0.28), -12, 0.1, { single: true, why: "14 one bell" }); one("bb-cloth", S(14, 0.72), -20, 0.8, { take: 2 });
 const U = F(14, "B"); [[0.1, 0], [0.45, 1], [0.8, 2], [1.2, 3], [1.65, 4], [2.1, 5]].forEach(([d, k]) => icy(U + d, -14 - 2 * (k > 3 ? 1 : 0), true)); icy(U + 0.3, -21); icy(U + 1.0, -21); one("bone-crack", U + 0.62, -19, 0.4, { take: 1, pre: "lowpass=f=2500," });
 thump(U + 0.04, -11, 450); one("kr-breath-wet", U + 0.7, -21, 1.5, { take: 0, fo: 0.4 });
 { let t = U + 0.25, g = 0.28; for (let k = 0; k < 9; k++) { const far = Math.min(1, 0.05 + k * 0.11), tt = Math.min(t, S(15, 1.0)); bell(tt, -9 - k * 0.5, far, { stop: S(15, 1.2), why: "14B away" }); t += g; g *= 1.17; if (t > S(15, 1.0)) break; } }
