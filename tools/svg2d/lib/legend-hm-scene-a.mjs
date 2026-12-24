@@ -164,7 +164,7 @@ const ON = {
   },
   11(t, x) {
     const s = x.s, lo = x.word("L12", 1) - x.t0, al = x.word("L12", 5) - x.t0;
-    const melt = s < lo - .1 ? 0 : s < al ? lerp(.04, .66, sm(lo - .1, al, s)) : lerp(.66, 1, sm(al, al + .75, s));
+    const mu = clamp((s - lo + .03) / 1.1), melt = lerp(mu, ss(mu), .45);   // from "loved" to "allowed": 1.1 s, no stop on the way
     return ["wall", { t, sun: 1 - .15 * s / 5, melt, z: 1 + .045 * s / 5, p: [480, 900],
       she: { yaw: K(s, [[0, 12], [.9, -14], [2.0, -14], [2.7, 6]]), headYaw: K(s, [[0, 24], [.35, 24], [.85, -24], [1.9, -22], [2.6, 4], [4.4, 2]]), expr: { from: "sad", to: "decide", u: .35 }, talk: x.talk("L12", t), look: K(s, [[2, [-.7, -.2]], [2.6, [-.1, .35]], [4.6, [0, .5]]]), gesture: K(s, [[1.9, .62], [2.7, .3]]), pitch: K(s, [[1.9, 0], [2.9, 6]]) },
       he: { ...(s < 1.1 ? { pose: "walk", step: .9 * s } : {}), x: lerp(-70, 36, sm(0, 1.1, s)), yaw: K(s, [[0, 150], [1, 146]]), headYaw: K(s, [[lo - .1, 104], [lo + .35, 122], [al, 126], [al + .3, 118]]), pitch: K(s, [[lo, 2], [al + .3, -12]]), lean: K(s, [[al, 0], [al + .3, -5]]), expr: "fear" } }];
