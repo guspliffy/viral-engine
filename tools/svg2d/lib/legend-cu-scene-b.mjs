@@ -43,7 +43,7 @@ export const KEYS = {
   20: (x) => ({ come: W(x, "L22", 1) }),
   21: () => ({ down: 0.62, light: 0.72, heel: 1.32, go2: 1.6 }),
   22: (x) => ({ up: 0.5, turn: END(x, "L23") }),
-  23: (x) => ({ stand: 0.62, long: W(x, "L24", 8), end: END(x, "L24") }),
+  23: (x) => ({ stand: 0.62, beside: W(x, "L24", 5), long: W(x, "L24", 8), end: END(x, "L24") }),
   24: (x) => ({ leaves: W(x, "L26", 0), foot: END(x, "L26") - 0.1 }),
 };
 
@@ -204,29 +204,42 @@ function shot22(t, x) {
 // ================================================================ 23 THE LAST PICTURE
 function shot23(t, x) {
   const K = KEYS[23](x), s = x.s, R = yard("YARDTOP", { t }), c = R.cam, D = 14.4;
-  const it23 = trail("it", IT23, { cam: c, t, len: 0.84, glow: (d) => { const w = K.long + (1 - d / D) * (K.end - K.long - 0.2); return lerp(0.35, 1, seg(s, w - 0.15, w + 0.2)); } }), dark = trail("nina", NINA23, { cam: c, len: LN });
+  const it23 = trail("it", IT23, { cam: c, t, len: LI, ...S23, glow: (d) => { const w = K.long + (1 - d / D) * (K.end - K.long - 0.2); return lerp(0.35, 1, seg(s, w - 0.15, w + 0.2)); } }), dark = trail("nina", NINA23, { cam: c, len: LN, ...S23 });
   // light runs along hers, from the door to the trees; the wet edges stay a little brighter
-  let n23 = ""; for (const q of dark.list) { const w = 0.15 + q.dist / D * 1.7, a = Math.max(Math.exp(-(((s - w) / 0.22) ** 2)), 0.62 * seg(s, w, w + 0.3)); n23 = shineOn(trail("nina", NINA23, { cam: c, len: LN, from: q.dist - 0.1, upto: q.dist + 0.2 }).svg, a) + n23; }
+  let n23 = ""; for (const q of dark.list) { const w = 0.15 + q.dist / D * 1.7, a = Math.max(Math.exp(-(((s - w) / 0.22) ** 2)), 0.72 * seg(s, w, w + 0.3)); n23 = shineOn(trail("nina", NINA23, { cam: c, len: LN, ...S23, from: q.dist - 0.1, upto: q.dist + 0.2 }).svg, a) + n23; }
   const e = lin(s, -0.12, K.stand), k = 55, up = 1 - ease(e), h = PP.person("hunter", { x: 526, y: 1492 + 330 * up - 5 * Math.abs(Math.sin(e * Math.PI * 2)), k, t, pose: "back", hat: false });
   const sh = fill(C([[504, 1796], [556, 1796], [564, 1866], [560, 1966], [488, 1966], [496, 1866]]), INK, 0.24 * (1 - up));
-  return push(1 + 0.03 * lin(s, 0.6, K.end), [540, 1000], R.back + R.ground + n23 + it23.svg + it23.smoke + sh + (up < 0.02 ? contact(527, 1807, 42, 0.45) : "") + h.svg + R.front + R.light);
+  return push(1 + 0.22 * ease(lin(s, K.beside - 0.1, K.end + 0.2)), [640, 1010], R.back + R.ground + n23 + it23.svg + it23.smoke + (s > K.long ? `<g opacity="${r1(9 * seg(s, K.long + 0.3, K.end)) / 10}">${it23.smoke}</g>` : "") + sh + (up < 0.02 ? contact(527, 1807, 42, 0.45) : "") + h.svg + R.front + R.light);
 }
 // both trails, the same steps; they start in front of the step
-const LN = 0.46, from = (p) => [[p[0][0] + 0.03, 1.62], ...p.slice(1)], IT23 = from(CP.TRAILS.it23), NINA23 = from(CP.TRAILS.nina23);
+const LN = 0.54, LI = 1.0, S23 = { step: 1.12, wide: 1.16 }, from = (p) => [[p[0][0] + 0.12, 2.05], ...p.slice(1)], IT23 = from(CP.TRAILS.it23).map(([X, Y]) => [X + 0.2, Y]), NINA23 = from(CP.TRAILS.nina23);
 const shineOn = (svg, a) => { const rim = mix(M.mudL, M.mudW, 0.35); return a < 0.02 ? svg : svg.replace(`fill="${rim}" opacity=".75"`, `fill="${mix(rim, E.glint, 0.85 * a)}" stroke="${mix(rim, E.glint, 0.85 * a)}" stroke-width="${r1(5 * a)}" opacity="${r1(7.5 + 2 * a) / 10}"`); };
 // ================================================================ 24 into the trees
 function shot24(t, x) {
-  const K = KEYS[24](x), s = x.s, R = yard("TREES", { t }), c = R.cam;
-  const i = trail("it", IT23, { cam: c, t, len: 0.84 }), n = trail("nina", NINA23, { cam: c, len: LN });
+  const K = KEYS[24](x), s = x.s, R = yard("TREES", { t, puddle: false }), c = R.cam;
+  const i = trail("it", IT23, { cam: c, t, len: LI, ...S23, from: 4 }), n = trail("nina", NINA23, { cam: c, len: LN, ...S23, from: 4 });   // what is nearer would be cut by the frame
   // deep inside two leaves move once, and hang still again
   const w = s - K.leaves - 0.15, sw = (d) => (w < d ? 0 : 0.5 * Math.sin((w - d) * 9) * Math.exp(-2.2 * (w - d))), deep = fill(lf(428, 600, 0.95 + sw(0), 104, 24) + lf(656, 566, 1.95 - sw(0.22), 112, 25), mix(M.leafD, M.dark, 0.6)) + line(P([[428, 600], [428 + 96 * Math.cos(0.95 + sw(0)), 600 + 96 * Math.sin(0.95 + sw(0))]], false) + P([[656, 566], [656 + 104 * Math.cos(1.95 - sw(0.22)), 566 + 104 * Math.sin(1.95 - sw(0.22))]], false), mix(M.leafD, M.dark, 0.3), 3);
-  return push(1 + 0.1 * lin(s, 0, x.d), [540, 760], R.back + R.ground + deep + n.svg + i.svg + i.smoke + R.front + R.light) + foot24(s - K.foot, t);
+  return push(1 + 0.08 * lin(s, 0, x.d), [540, 760], R.back + R.ground + deep + n.svg + i.svg + i.smoke + R.front + R.light, -64, 0) + foot24(s - K.foot, t);
 }
-function foot24(a, t) {   // his leg comes in from the left edge, the heel comes down, the foot rolls flat and stands
-  if (a < 0) return ""; const k = 600, gy = 1745, X = 250, step = tk(a, [[0, 0.33], [0.24, 0.5], [0.46, 0.655]]), OFF = [[0.33, 0.45], [0.375, 0.589], [0.5, 0.783], [0.625, 0.554], [0.75, 0.31]]; let i = 0; while (i < 3 && step > OFF[i + 1][0]) i++;
-  const off = lerp(OFF[i][1], OFF[i + 1][1], (step - OFF[i][0]) / (OFF[i + 1][0] - OFF[i][0])), m = PP.person("hunter", { x: X - off * k - 260 * (1 - ease(a / 0.24)), y: gy + 24 - 5.7 * k, k, t, pose: "walk", step, yaw: 150, hat: false, hands: { L: { at: [-300, -500] }, R: { at: [120, -380], z: 0.3 } } }), on = seg(a, 0.2, 0.3); let dr = "";
-  if (a > 0.22 && a < 0.7) for (let j = 0; j < 9; j++) { const q = (a - 0.22) / 0.42, v = hash(j * 3), an = -0.3 - 2.5 * (j / 8), px = X + 20 + Math.cos(an) * (120 + 190 * v) * q + 60 * Math.cos(an), py = gy + 10 + Math.sin(an) * (60 + 140 * v) * q * 1.6 + 330 * q * q * 0.8; if (q < 1 && py < gy + 60) dr += `<circle cx="${r1(px)}" cy="${r1(py)}" r="${r1(5 + 6 * hash(j))}"/>`; }
-  return contact(X + 50, gy + 4, 250 * on, 0.42 * on) + m.svg + `<g fill="${M.mudD}">${dr}</g>`;
+function foot24(a, t) {   // his bare foot comes in from the left, the heel sinks in, the foot rolls flat and stands; seen from behind, toes to the trees
+  if (a < 0) return ""; const X = 112, Y = 1672, fallIn = ease(a / 0.22), roll = seg(a, 0.2, 0.42), press = seg(a, 0.2, 0.46), ox = -330 * (1 - fallIn), oy = -170 * (1 - fallIn) ** 1.4 + 12 * press, up = 58 * (1 - roll), lw = 9, sd = mix(M.skinS, INK, 0.3);
+  // foot points: u along the foot (0 heel .. 1 toes, up and to the right on the screen), v across it (+ = the inner side, his big toe, right)
+  const F = (u, v) => [X + ox + 20 + 158 * u + 72 * v, Y + oy - 26 - 122 * u + 50 * v - up * Math.max(0, u) ** 1.4], L = (h, v) => [X + ox + 20 - 0.1 * h + v, Y + oy - h];   // L: the leg above the heel, h px up
+  const sole = C([F(-0.2, -0.5), F(-0.3, 0.05), F(-0.14, 0.6), F(0.2, 0.62), F(0.5, 0.6), F(0.82, 0.78), F(0.98, 0.5), F(0.96, -0.3), F(0.8, -0.86), F(0.5, -0.84), F(0.15, -0.66)]);
+  const toes = [[1.06, 0.5, 28], [1.1, 0.02, 22], [1.05, -0.36, 20], [0.96, -0.68, 18], [0.85, -0.96, 16]].map(([u, v, r]) => [...F(u, v), r]);
+  const leg = C([L(690, -92), L(540, -88), L(420, -86), L(300, -66), L(190, -45), L(110, -42), L(52, -54), L(12, -52), L(-14, -18), L(-14, 30), L(14, 60), L(58, 56), L(112, 48), L(190, 50), L(300, 74), L(420, 92), L(540, 90), L(690, 92)]);
+  const circ = (f, st) => toes.map(([x, y, r]) => `<ellipse cx="${r1(x)}" cy="${r1(y)}" rx="${r1(r * 1.06)}" ry="${r1(r * 0.9)}" fill="${f}"${st ? ` stroke="${INK}" stroke-width="${st}"` : ""}/>`).join("");
+  const mudRing = (k, f, al) => fill(C([F(-0.36, -0.66), F(-0.46, 0.06), F(-0.26, 0.86), F(0.3, 0.9), F(0.82, 1.08), F(1.24, 0.72), F(1.3, 0), F(1.12, -0.92), F(0.8, -1.26), F(0.3, -1.06)].map(([x, y]) => [lerp(X + 110, x, k), lerp(Y - 60, y, k) + 8])), f, al);
+  const ground = press > 0.02 ? contact(X + 70, Y - 20, 250, 0.3 * press) + mudRing(0.86 + 0.2 * press, mix(M.mudL, M.mudW, 0.25), 0.85 * press) + mudRing(0.8 + 0.19 * press, mix(M.mudD, INK, 0.25), 0.95 * press) : "";
+  const shin = clip(leg, fill(C([L(720, 24), L(420, 30), L(240, 12), L(110, 10), L(40, 26), L(-30, 40), L(-30, 140), L(720, 160)]), M.skinS) + line(O([L(560, -52), L(420, -52), L(300, -40), L(190, -26)]), M.skinL, 12, 0.7) + line(O([L(150, -6), L(108, -2), L(66, -8)]), sd, 4.5, 0.8));   // the sinew over the heel
+  const inFoot = clip(sole, fill(C([F(-0.3, 0.3), F(0.3, 0.2), F(0.8, 0.36), F(1.1, 0.7), F(0.8, 1.1), F(-0.3, 1.1)]), M.skinS) + line(O([F(0.36, -0.4), F(0.62, -0.42), F(0.84, -0.32)]), M.skinL, 11, 0.7));
+  const legInk = `<path d="${leg}" fill="${M.skin}" stroke="${INK}" stroke-width="${lw * 2}" stroke-linejoin="round"/>`;
+  // rolled trousers above
+  const tr = C([L(1900, -190), L(1500, -170), L(1000, -136), L(640, -116), L(640, 118), L(1000, 150), L(1500, 190), L(1900, 230)]), cuff = C([L(664, -132), L(566, -124), L(548, -60), L(544, 40), L(560, 124), L(656, 134), L(676, 30), L(678, -60)]);
+  const cloth = form(tr, M.trous, 9, fill(C([L(1900, 90), L(1400, 80), L(1000, 40), L(600, 30), L(600, 300), L(1900, 300)]), M.trousS) + line(O([L(1180, -70), L(1000, -40), L(860, -56)]), M.trousS, 7, 0.8) + line(O([L(900, 70), L(780, 30), L(700, 44)]), mix(M.trousS, INK, 0.2), 7, 0.7), 6) + form(cuff, M.trousL, 9, fill(C([L(690, 40), L(540, 50), L(530, 160), L(690, 160)]), M.trousS), 6);
+  let dr = ""; if (a > 0.21 && a < 0.72) for (let j = 0; j < 11; j++) { const q = (a - 0.21) / 0.46, v = hash(j * 3), an = -0.2 - 2.7 * (j / 10), px = X + 70 + Math.cos(an) * (150 + 210 * v * q), py = Y - 30 + Math.sin(an) * (40 + 230 * v * q) + 330 * q * q; if (q < 1 && py < Y + 90) dr += `<circle cx="${r1(px)}" cy="${r1(py)}" r="${r1(6 + 8 * hash(j))}"/>`; }
+  void t; return ground + circ(INK, lw * 2) + `<path d="${sole}" fill="${M.skin}" stroke="${INK}" stroke-width="${lw * 2}" stroke-linejoin="round"/>` + circ(M.skin) + fill(sole, M.skin) + inFoot + legInk + shin + cloth + `<g fill="${M.mudL}" stroke="${INK}" stroke-width="3">${dr}</g>`;
 }
 
 // ================================================================ the contract

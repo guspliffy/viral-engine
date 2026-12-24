@@ -14,6 +14,7 @@
 //     win 0..1      candle light in the window + pale patch on the mud under it (default eve .55, rain 1, morn 0)
 //     smooth 0..1   19B: 0 = churned mud with old prints (his sandals, Nina's feet, the long ones from the window, no longer burning) -> 1 (default) smooth as fresh paper. Prints go one after the other. its: false = without the long ones (when the shot draws them itself with wash).
 //     smoke 0..1    FENCE: leaf tips over Nina curl, get an ember edge and smoke, one twig after the other
+//     puddle false  TREES: without the bean puddle at the lower left (24: his foot lands there)
 //     hens, wash    true | false: YARD, three hens and the washing line with her yellow dress (default: on in "eve")
 //   MOODS  6A, 8: "eve".  17, 19: "rain".  23, 24: "morn".
 //   returns { back, ground, front, light, at, cam }; at (screen px): door doorFoot window eave ridge puddle (YARD, FENCE) | door step puddle mouth edgeY (YARDTOP) | mouth (middle of the way in) edgeY puddle fenceL fenceR (TREES) | rail heap path smoke [[x, y] ..] (FENCE)
@@ -236,7 +237,7 @@ const VIEW = {
     const [ld, lu] = grad("l", [0, 500, 1080, 1300], [[0, M.sky2, .3], [.6, M.sky2, .06], [1, M.sky2, 0]]), lt = wt("eve") > .02 ? ld + `<rect x="-140" y="-140" width="1360" height="2200" fill="${lu}" opacity="${r2(wt("eve"))}" style="mix-blend-mode:screen"/>` : ""; const p = c.project([-.8, 5.2, 0]);
     return { back: s, ground: gr, front: f, light: lt + (o.win > .4 && wt("rain") > .3 ? halo(H0.at.window, 300, .3 * o.win) : ""), G, c, at: { ...H0.at, puddle: [p.x, p.y] } }; },
   TREES(o) { const c = eye("TREES"), G = garden(), y0 = c.project([0, 12.6, 0]).y, T = treesMouth(G, c, y0, o); let gr = mud(c, { y0, wet: o.wet, smooth: o.smooth, seed: 14, n: 110, free: (X) => X > -.2 && X < 2.6, banks: [[-3.0, 9.8, 1.9, .55], [5.4, 9.0, 2.0, .6], [3.9, 5.9, 1.0, .4, .1]], lakes: [[1.6, 9.2, 2.1, .5, 12, 2], [4.2, 7.0, 1.0, .5, 5, 0], [-1.7, 7.9, .9, .32, 8, 1]] });
-    gr += verge(G, c, -6, -.9, 12.2, 3, .8) + verge(G, c, 3.1, 8, 12.2, 7, .8) + T.pl + fence(c, { w: 3.6, dim: .12 }) + puddle(c, o) + (o.smooth < .995 ? old(c, o) : ""); const p = c.project([-.8, 5.2, 0]);
+    gr += verge(G, c, -6, -.9, 12.2, 3, .8) + verge(G, c, 3.1, 8, 12.2, 7, .8) + T.pl + fence(c, { w: 3.6, dim: .12 }) + (o.puddle === false ? "" : puddle(c, o)) + (o.smooth < .995 ? old(c, o) : ""); const p = c.project([-.8, 5.2, 0]);
     return { back: T.s, ground: gr, front: "", light: "", G, c, at: { mouth: T.mouth, edgeY: y0, puddle: [p.x, p.y], fenceL: [c.project([-.4, 11.4, .5]).x, c.project([-.4, 11.4, .5]).y], fenceR: [c.project([2.6, 11.4, .5]).x, c.project([2.6, 11.4, .5]).y] } }; },
   FENCE(o) { const c = eye({ C: [.4, 17.5, 1.5], pitch: 5, yaw: 186, F: 1450, cy: 960 }), G = garden(), y0 = c.project([0, 0, 0]).y, n = nearC(), t = o.t; let s = skyBox(760);
     const F1 = mix(M.far, M.sky2, .12); s += row(G, -80, 1160, (x) => 640 + 30 * Math.sin(x * .013), 1.1, 10, 3, F1, mix(F1, M.sky2, .28)) + fill(quad(-140, 660, 1220, y0 + 4), F1) + row(G, -80, 1160, (x) => 720 + 20 * Math.sin(x * .021), 1.2, 10, 13, n, mix(n, M.leafD, .6)) + fill(quad(-140, 740, 1220, y0 + 4), n);
