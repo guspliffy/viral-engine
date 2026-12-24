@@ -1,7 +1,7 @@
 # Every arm was looked at enlarged by the director in the frame check (34 frames, 24 Dec 2026); the shots of the fix pass (5, 6B, 7B, 9B, 20, 21, 24B, 25, 26A, 28, 29, 30, 33) were looked at again enlarged and at 8-30 fps after the fix.
 intended * ARM_RATIO * forearm or upper arm points toward or away from us (hands on the table, round a child, on the coat, on the door posts with the elbows toward us): real 3D arms, shorter on the screen; traced shoulder to finger tip, no stump, no wrong elbow
 intended * WRIST_BEND * hands that lie on a table, a bowl, a coat or a chest, or reach toward us: the simple hand turns with the thing it touches
-intended S06 ARM_SHORT mother.R#0 her far arm hangs behind the body in side view, seen from the last frames of the shot
+intended S06 ARM_SHORT mother.R#0 after the latch her arm hangs in front of the apron in side view, elbow bent toward us
 intended S07 ARM_SHORT mother.R#0 she does up the cardigan close in front of her: the forearm points toward us
 intended S24 ARM_SHORT astrid.L#0 she starts to reach for the key: the forearm points toward us for a moment
 intended S27 ARM_SHORT astrid.L#0 her arms lie between the two bodies in the hug, seen from behind him
