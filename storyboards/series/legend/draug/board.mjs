@@ -45,11 +45,12 @@ const DRAW = {};   // HAS holds shot numbers (4) or shot + framing ("13B")
 for (const m of [SA, SB, SC, SD, SE]) for (const k of m.HAS) DRAW[k] = (t, x) => m.draw(x.shot, t, x);
 const SH = Object.fromEntries(TIM.shots.map((s) => [s.shot, s]));
 const ALL = TIM.shots.map((s, i) => ({ id: "S" + String(s.shot).padStart(2, "0"), n: s.shot, at: s.t0, end: i === TIM.shots.length - 1 ? TIM.end : s.t1 }));
-export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
+// one entry per picture: a cut between two framings of one shot is a cut for the gates too ("S11A", "S11B")
+export const TIMELINE = ALL.flatMap((s) => { const F = SH[s.n].framings ?? []; return F.length ? F.map(([k, a, b], i) => ({ id: s.id + k, at: i ? a : s.at, end: i < F.length - 1 ? b : s.end })) : [{ id: s.id, at: s.at, end: s.end }]; });
 function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.end + 1e-9) s = q; return s ?? ALL[ALL.length - 1]; }
 
 // ---------------------------------------------------------------- captions (band y 150-420; CAPY per shot, default 285)
-const CAPY = {};   // { shot: y } where a face sits in the default band
+const CAPY = { 1: 205 };   // { shot: y } where a face sits in the default band
 const KEY = /^(dead|drowned|churchyard|free|christmas|boathouse|alone|cold|face|draug|her|ran|beach|waves|higher|foot|home|price|pay|up|help|twelve|sea|eyes|please|night|hammered|taken|lids|left|size)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
@@ -85,7 +86,7 @@ function body(time) {
   const f = DRAW[`${s.n}${x.framing ?? ""}`] ?? DRAW[s.n];
   const inner = f ? f(t, x) + DR.grade() + DR.vignette() + DR.grain(s.n)
     : `<rect width="${W}" height="${H}" fill="${DR.M.snow}"/><text x="540" y="1000" fill="${DR.M.snowD}" font-size="140" text-anchor="middle" font-family="sans-serif">shot ${s.n}</text>` + DR.vignette();
-  return { pic: `${head}${DR.defs()}${inner}`, shot: s.id, n: s.n };
+  return { pic: `${head}${DR.defs()}${inner}`, shot: s.id + (x.framing ?? ""), n: s.n };
 }
 export function parts(time) { const b = body(time), p = phraseAt(time); return { pic: b.pic, cap: p ? captionSvg(p.ln.phrases, p.u, optAt(shotAt(time).n)) : "", shot: b.shot, faces: [] }; }
 export function probe(time) {
