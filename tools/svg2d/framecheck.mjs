@@ -8,11 +8,14 @@
 // the frame is a character out of shot, not a framing fault, so it is not reported.
 // Optional export LINES = [{ id, t0, t1 }] (when each line is spoken) turns on CAPTION_CARRY.
 // Prints one line per finding (time range, FAIL/WARN, kind, detail), then a summary; exit 1 on any FAIL.
-// Checks: FACE_EDGE, CAPTION_FACE, PROP_JUMP, COUNT_BACK, CAPTION_CARRY, CAPTION_EARLY, CAPTION_TAIL (fail); HOLDER_SWITCH (warn). Thresholds below.
+// Checks: FACE_EDGE, CAPTION_FACE, PROP_JUMP, COUNT_BACK, CAPTION_CARRY, CAPTION_EARLY, CAPTION_TAIL (fail); HOLDER_SWITCH, CAPTION_TORN (warn). Thresholds below.
 // CAPTION_EARLY: a line's first caption appears less than CAPTION_EARLY_S before a cut, so it flashes over the outgoing
 // shot (Drude, 29 Nov: Sol listed it in both rounds, 8 cuts). Start that shot a little earlier, or the line later.
 // CAPTION_TAIL: the last word is still spoken for less than CAPTION_TAIL_S after a cut, so the old caption flashes over the
 // new picture (The Wendigo, 22 Dec 2026: 3 of 33 lines, found by eye). Start the new shot when the word ends. Needs LINES.
+// CAPTION_TORN (warn): one caption shows the last words of a sentence and the start of the next ("key. And nobody there."), because the
+// board still splits its lines by length (He is already home, 24 Dec 2026: 9 of 24 lines, found by eye). Use capGroups() of
+// lib/captions.mjs, or breaks by hand. Needs the export LINE = { id: { phrases: [{ ws: [[word, t0, t1], ..], at }], at } }.
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 
@@ -40,6 +43,18 @@ function outsideFrac(f, w, h) {
 function boxIntoCircle(b, f) {
   const cx = Math.max(b.x0, Math.min(f.x, b.x1)), cy = Math.max(b.y0, Math.min(f.y, b.y1));
   return f.r - Math.hypot(f.x - cx, f.y - cy);
+}
+
+const ENDS = /[.!?\u2026]["\u201d\u2019']?$/;
+// phrases = [{ ws: [[word, ..], ..], at }] in order -> the torn ones [{ at, text }]
+export function tornCaptions(phrases) {
+  const out = []; let open = false;                                           // open: the sentence of the phrase before is not finished
+  for (const p of phrases ?? []) {
+    const w = p.ws.map((q) => q[0]), k = w.findIndex((x, i) => ENDS.test(x) && !/^[a-z]/.test(w[i + 1] ?? ""));   // "back... far away" is one sentence
+    if (open && k >= 0 && k < w.length - 1) out.push({ at: p.at, text: w.join(" ") });
+    open = !ENDS.test(w[w.length - 1] ?? ".");
+  }
+  return out;
 }
 
 // S = the scene module (needs DUR and probe). Returns { findings: [{ t0, t1, level, kind, id, msg }], samples, skipped: [] }
@@ -117,6 +132,11 @@ export function checkScene(S, { fps = 10 } = {}) {
     if (!s.captionLine || (prev && prev.captionLine === s.captionLine)) continue;
     const cut = smp.find((q) => q.i > s.i && q.shot !== s.shot);
     if (cut && cut.t - s.t < CAPTION_EARLY_S) found.push({ t0: tt(s.t), t1: tt(cut.t), level: "FAIL", kind: "CAPTION_EARLY", id: s.captionLine, shot: s.shot, msg: `first caption of ${s.captionLine} shows ${tt(cut.t - s.t)} s before the cut to shot ${cut.shot}` });
+  }
+  // a caption that begins in the middle of a sentence and runs over its end into the next one
+  if (!S.LINE) skipped.push("CAPTION_TORN (the scene exports no LINE)");
+  else for (const [id, l] of Object.entries(S.LINE)) for (const m of tornCaptions(l.phrases)) {
+    const t = (l.at ?? 0) + m.at; found.push({ t0: tt(t), t1: tt(t), level: "WARN", kind: "CAPTION_TORN", id, shot: smp.findLast((q) => q.t <= t + 1e-9)?.shot ?? "?", msg: `${id} "${m.text}" holds the end of one sentence and the start of the next: split at the full stop` });
   }
   found.sort((a, b) => a.t0 - b.t0 || a.kind.localeCompare(b.kind));
   return { findings: found.map(({ worst, ...f }) => f), samples: smp.length, skipped };
