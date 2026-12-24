@@ -1,0 +1,71 @@
+{
+ "_about": "White foam, red foam (Egle, Lithuania), folklore recipe A, 24 Dec 2026. N the usual storyteller, S the snake king Zhilvinas (speaks with a closed mouth), E Egle, B her eldest brother, K the boys counting. Voice base names.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "S": {
+   "cast": "deep-monster"
+  },
+  "E": {
+   "cast": "mother"
+  },
+  "B": {
+   "cast": "father"
+  },
+  "K": {
+   "cast": "boy"
+  }
+ },
+ "say": {},
+ "lines": [
+  [
+   "L204",
+   "N",
+   "But anyone who knew his name could call him out of the sea.",
+   "warning"
+  ],
+  [
+   "L208",
+   "S",
+   "The second one is mine. White foam, I'm alive. Red foam, I'm dead.",
+   "calm, plain, a pause after each sentence"
+  ],
+  [
+   "L212",
+   "N",
+   "Her twelve brothers thought a monster had stolen her.",
+   "plain"
+  ],
+  [
+   "L215",
+   "N",
+   "On the third night, while she slept, they called the children in. One by one.",
+   "dark, slow"
+  ],
+  [
+   "L216",
+   "B",
+   "What is your father's name?",
+   "friendly, quiet but full"
+  ],
+  [
+   "L220",
+   "N",
+   "In the kitchen, twelve hooks were empty.",
+   "cold, plain"
+  ],
+  [
+   "L224",
+   "N",
+   "He thought it was her.",
+   "very simple"
+  ],
+  [
+   "L228",
+   "B",
+   "Go on, then. Call him.",
+   "friendly, a little too calm"
+  ]
+ ]
+}
