@@ -36,7 +36,7 @@ function table4(S) {
   let near = "";
   if (S.go < 1.4) {
     const eat = mk("eat", () => N.spoonFalls({ a: ola(), table: false, drop: 9, up: 10, turn: -30 })), warn = mk("warn", () => N.warn({ a: gran(), table: false, stool: false, up: 0.42, beats: S.beats }));
-    const co = camOf("4o", eat, 1, 0, pe.ola, -16), cg = camOf("4g", warn, 1, 0, pe.gran, 26); const O = show(eat, S.s, co, (f) => { f.people[0].face = { ...f.people[0].face, ...S.olaFace }; return f; });
+    const co = camOf("4o", eat, 1, 0, pe.ola, -16), cg = camOf("4g", warn, 1, 0, pe.gran, 26); const O = show(eat, S.s, co, (f) => { f.people[0].face = { ...f.people[0].face, ...S.olaFace }; f.people[0].hide = { R: true }; f.solids = f.solids.filter((q) => q.id !== "spoon"); return f; });   // his right arm is behind Grandma: only its hand looked out, loose
     const G = show(warn, S.s, cg, (f) => { f.people[0].face = { ...f.people[0].face, talk: S.talk, look: S.granLook }; return f; });
     for (const [d, s] of [[D4.ola, O.svg], [D4.gran, G.svg], [D4.table, R.front]]) { const tr = T(d); if (tr) near += g(tr, s); }
   }
