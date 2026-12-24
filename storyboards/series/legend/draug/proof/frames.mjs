@@ -42,11 +42,11 @@ export const F = {};
 // ================================================================ PART A: the churchyard, night
 // 1 = the end of 17 (o.price: no cap, no vest is the state in BOTH). MOVES: run t, claw closes by 40 px, hands u from 0.4 / 0.5 / 0.8 s, push 1.00 -> 1.06 on Liv.
 F["1"] = (t = 1.2, o = {}) => {
-  begin("sea"); const cam = DP.cam("ROW"), S = Y.yard(cam, t, { waterOver: 0.35, seaGlow: 0.5, snow: 0.4 });   // cross 12 stays BEHIND Ola: S.front is drawn before the children
-  const kids = put(mk("pig1", () => N.piggyback({ a: ola(), b: livSock(), look: 0.42, fear: 1, faceB: { expr: "fright", sea: 0.3, seaFrom: 1, look: [0.5, -0.6] } })), t, cam, -0.36, 17.5, -14), cap = kids.at.cap;
-  const d = B.draug("climb", { ...st(cam, -0.2, 19.4), t, u: 1, flip: true, hand: [cap.x + 30, cap.y - 30], look: [cap.x, cap.y], part: 0.4, glow: 0.6 });
+  begin("sea"); const cam = DP.cam("ROW", { dx: 0.22 }), S = Y.yard(cam, t, { waterOver: 0.35, seaGlow: 0.5, snow: 0.4 });   // cross 12 stays BEHIND Ola: S.front is drawn before the children
+  const kids = put(mk("pig1", () => N.piggyback({ a: ola(), b: livSock(), look: 0.42, fear: 1, faceB: { expr: "fright", sea: 0.3, seaFrom: 1, look: [0.6, -0.2] } })), t, cam, -0.1, 17.5, -14), cap = kids.at.cap;
+  const d = B.draug("climb", { ...st(cam, -0.1, 19.7), t, u: 0.8, wall: Y.wallTop(cam, 0).y, flip: true, hand: [cap.x + 30, cap.y - 30], look: [cap.x, cap.y], part: 0.4, glow: 0.6 });
   const hand = (x, y, v, side, a) => D.groundHand({ x, y, m: 1.15 * (y - 860) / 1.39, u: clamp((t - a) / 0.35), v, side, t, seed: x }).all;
-  return end(S.back + S.mid + d.back + S.front + Y.shadowUnder(cam, -0.36, 17.5, 0.6) + S.light + hand(190, 1530, 1, 1, 0.4) + hand(850, 1500, 1, -1, 0.5) + kids.svg + d.front + d.hands + hand(730, 1800, 1, -1, 0.8) + scr(d.light), o);   // S.light BEHIND the children: it washes their colours out
+  return end(S.back + S.mid + d.back + S.front + Y.shadowUnder(cam, -0.1, 17.5, 0.6) + S.light + hand(190, 1530, 1, 1, 0.4) + hand(850, 1500, 1, -1, 0.5) + kids.svg + d.front + d.hands + hand(730, 1800, 1, -1, 0.8) + scr(d.light), o);   // S.light BEHIND the children: it washes their colours out
 };
 // 2  MOVES: part .15 -> .4 on "drowned", one 0 -> 1 on "sister", her eyes jump to it, light on her cheek.
 F["2"] = (t = 1.6, o = {}) => {
@@ -232,7 +232,7 @@ F["21"] = (t = 2.2, o = {}) => {
   const O = put(mk("st21", () => MOVES.stand({ a: ola() })), t, cam, 0.4, 16.3, 172), V = put(mk("st21b", () => MOVES.stand({ a: livSock() })), t, cam, 0.92, 16.35, 186);
   return end(thin(S.back + S.mid + L.all, 0.9) + thin(R.all, 0.5) + Y.shadowUnder(cam, 0.4, 16.3, 0.5) + thin(O.svg) + Y.shadowUnder(cam, 0.92, 16.35, 0.4) + thin(V.svg) + S.front + S.light, o);
 };
-const CAM30 = { world: "yard", x: 4.3, z: 19.75, h: 2.2, head: -111, f: 1400, hy: 560 };   // END turned to the row (key-i7): crosses 12, 11 and their closed lids run off to the left
+const CAM30 = { world: "yard", x: 4.3, z: 19.75, h: 2.2, head: -110, f: 1580, hy: 500 };   // END turned to the row (key-i7): crosses 12, 11 and their closed lids run off to the left
 const CAM22 = { world: "yard", x: 2.6, z: 18.5, h: 1.25, head: -128, f: 1500, hy: 900 };
 F["22"] = (t = 1.6, o = {}) => {
   begin("won"); const cam = CAM22, S = Y.yard(cam, t, { snow: 0.3, near: 2.2 }), K = put(mk("behind", () => N.behindMe({ a: ola(), b: livSock() })), t, cam, 0.45, 16.3, 10);
@@ -259,8 +259,8 @@ F["28"] = (t = 2.9, o = {}) => {
 };
 // 29 / 30  the lid's top = the top of his head. MOVES 29: u 0 -> 1 in 1.2 s; 30: pointUp from "That", smile 1 -> 0 in three steps.
 F["30"] = (t = 1.6, o = {}) => {
-  begin("morn"); const cam = CAM30, S = Y.yard(cam, t, { lids: true, pit: 1 }), O = put(mk("lid30", () => N.standLid({ a: olaV(), u: 1, smile: 0, h: 1.45 / HH, w: 0.5 / HH, lid: lidArt() })), t, cam, 1.4, 18.85, 0, { tilt: 0.18 }), V = put(mk("point30", () => N.pointUp({ a: livShoe(), jump: false, target: [2.2, 5.2, 3] })), t, cam, 2.2, 18.1, 92, { tilt: 0.18 });
-  return end(S.back + S.mid + Y.shadowUnder(cam, 1.4, 18.85, 0.6) + Y.shadowUnder(cam, 1.4, 18.35, 0.5) + O.svg + Y.shadowUnder(cam, 2.2, 18.1, 0.4) + V.svg + S.front + S.light, o);
+  begin("morn"); const cam = CAM30, S = Y.yard(cam, t, { lids: true, pit: 1 }), O = put(mk("lid30", () => N.standLid({ a: olaV(), u: 1, smile: 0, h: 1.45 / HH, w: 0.5 / HH, lid: lidArt() })), t, cam, 1.4, 18.85, 0, { tilt: 0.18 }), V = put(mk("point30", () => N.pointUp({ a: livShoe(), jump: false, target: [2.2, 5.2, 3] })), t, cam, 2.05, 18.13, 92, { tilt: 0.18 });
+  return end(S.back + S.mid + Y.shadowUnder(cam, 1.4, 18.85, 0.6) + Y.shadowUnder(cam, 1.4, 18.35, 0.5) + O.svg + Y.shadowUnder(cam, 2.05, 18.13, 0.4) + V.svg + S.front + S.light, o);
 };
 F["29"] = (t = 0.5, o = {}) => {
   begin("morn"); const cam = CAM30, S = Y.yard(cam, t, { lids: true, pit: 1 }), O = put(mk("lid29", () => N.standLid({ a: olaV(), u: 0.35, face: { expr: "surprised", look: [-0.7, 0.25], blink: 0 }, h: 1.45 / HH, w: 0.5 / HH, lid: lidArt() })), t, cam, 1.4, 18.85, 0, { tilt: 0.18 });
