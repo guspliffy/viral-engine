@@ -96,9 +96,9 @@ function leaves6(st) {
 }
 // ================================================================ 8 the fence
 function shot8(t, x) {
-  const K = KEYS[8](x), s = x.s, R = yard("FENCE", { t, smoke: lin(s, K.me, x.d) }), F = V.FENCE, N = F.people.nina, H = F.people.hunter, k = H[2], light = { from: [300, 600], col: "#ffd8c0", a: 0.16 }, rim = M.sky2;
+  const K = KEYS[8](x), s = x.s, R = yard("FENCE", { t, smoke: lin(s, K.me, x.d) }), F = V.FENCE, N = [F.people.nina[0] + 60, F.people.nina[1], F.people.nina[2]], H = F.people.hunter, k = H[2], light = { from: [300, 600], col: "#ffd8c0", a: 0.16 }, rim = M.sky2;
   const heap = CO.heap({ x: 455, y: 1600, w: 560, h: 780, seed: 5, n: 34 }), top = heap.at.top;
-  const hx = lerp(490, 20, s / x.d), st = 0.1 + s * 0.42, hy = H[1] + 9 * Math.sin(st * 4 * Math.PI), m = PP.person("hunter", { x: hx, y: hy, k, t, pose: "loading", step: st, phase: tk(s, [[0.2, 0], [0.7, 1], [2.3, 1], [2.75, 0]]), belt: true, expr: "easy", pitch: 14, light, rim });
+  const hx = lerp(400, -60, s / x.d), st = 0.1 + s * 0.42, hy = H[1] + 9 * Math.sin(st * 4 * Math.PI), m = PP.person("hunter", { x: hx, y: hy, k, t, pose: "loading", step: st, phase: tk(s, [[0.2, 0], [0.7, 1], [2.3, 1], [2.75, 0]]), belt: true, expr: "easy", pitch: 14, light, rim });
   const ph = lerp(0.2, 1, lin(s, -0.1, K.stop)), base = { x: N[0], y: N[1], k: N[2], t, pose: "runStop", phase: ph, fenceY: F.fenceY + 6, light, rim };
   const up = tk(s, [[K.wait - 0.12, 0], [K.wait + 0.16, 1], [K.sad - 0.1, 1], [K.sad + 0.5, 0]]), e = ex(s, [[0, "call"], [K.sad, "wait", 0.45]]);
   let n = PP.person("nina", { ...base, expr: e, talk: x.talk("L10", t), look: [-0.7, -0.35] });
