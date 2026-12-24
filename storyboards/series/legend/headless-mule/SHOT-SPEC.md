@@ -1,4 +1,4 @@
-# Hide your teeth: shot spec (director, 24 Dec 2026; draft, waits for the look OK)
+# Hide your teeth: shot spec (director, 24 Dec 2026; the lengths in timing.json win over the lengths written here; waits for the look OK)
 Times = seconds inside the shot (x.s); "word" = the spoken word's start from the kit. Story lines and sounds: STORY.md. SCREEN LEFT / RIGHT are meant everywhere. MULE states: listen / seen / cry (DESIGN.md).
 
 ## The tone in one line

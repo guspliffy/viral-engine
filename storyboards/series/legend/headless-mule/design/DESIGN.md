@@ -5,6 +5,14 @@ STORY.md wins over every picture. Nothing here is coded before Jonny has said ye
 Everything warm in this film is either the lamp of people who love each other or the FIRE of the thing that wants to kill them. Same orange. So warm light is never safe: it runs across a ceiling (2), rises like a sun that is too fast (16), glows between an old woman's fingers (26), grows behind the girl (27).
 Night = deep blue-violet, cane blue-green black, red earth. Day (8-10) = lemon morning, white walls, blue shutters. Sunset (11-14) = orange, rose, violet. Dawn (22) = pearl grey with one strip of peach.
 
+## THE MULE AS JONNY SAW IT: design/ref/mule-big-v3.jpg (24 Dec; where the lines below differ, this wins)
+- HOLLOW: the fire burns INSIDE the rib cage and shines out between 5-6 broad flat ribs, throwing moving bars of light and shadow over the road (a second signature: the light bars arrive before she does). Every breath goes from the ribs up the neck.
+- CROUCH like a spider: shoulder blades stand up higher than the back as two long pointed blades with a cold blue rim, forelegs far apart, knees OUTWARD and higher than the belly, hind legs folded small behind. No belly, a tucked black waist.
+- NECK twice as long as a horse's, bends down in an S to the ground, a row of spine knobs along it; ends in a ragged black tin-like rim, torn outward in 7-9 points. The mane is long human hair, wet black, over one side; ROSA'S YELLOW RIBBON tied in it (every shot).
+- FIRE out of the neck: hard-edged tongues, three tones (cream, orange, red), never a blob. The BRIDLE hangs across it: one bar, a ring at each end, a torn strap from each ring.
+- HOOVES: worn silver shoes with ragged edges, sparks when they touch; one hoof always lifted, turned so the shoe shows.
+- PROPORTION to a man lying under her: her hoof = his head, her knee = 5 heads over him.
+
 ## The Mule (unique, coded by Opus; no stock animal, not the Dullahan's or Dark River's horse)
 - 1.5 x a real horse. Coal black (#0b0a12), shape only by its own fire (orange-red, from the neck end) and a thin ice-blue moon rim on spine and hips. Burnt leather over bone: too many ribs, spine bumps, hip bones, dry cracks.
 - Almost a woman, and that is the horror: two shoulder blades that stand up like those of a person on hands and knees; front legs that bend a little like arms; instead of a mane LONG BLACK HUMAN HAIR down to the ground, with one singed YELLOW RIBBON. Rosa wears that ribbon at the well (8), old Rosa in her braid (23, 26). Nobody says a word about it: a gift for people who watch twice.
