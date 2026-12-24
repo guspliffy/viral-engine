@@ -36,11 +36,11 @@ export const seg = (a, b) => P([a, b], false);
 const op = (a) => (a != null && a < 0.996 ? ` opacity="${r2(a)}"` : "");
 export const fill = (d, f, a, blend) => (d && (a == null || a > 0.004) ? `<path d="${d}" fill="${f}"${op(a)}${blend ? ` style="mix-blend-mode:${blend}"` : ""}/>` : "");
 export const line = (d, c, w, a, blend) => (d && (a == null || a > 0.004) ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${r2(w)}" stroke-linecap="round" stroke-linejoin="round"${op(a)}${blend ? ` style="mix-blend-mode:${blend}"` : ""}/>` : "");
-const dash = (w, s) => Array.from({ length: 4 }, (_, i) => rnd(w * (5 + 12 * hash(s * 7 + i)))).join(" ");
+const dash = (w, s) => Array.from({ length: 4 }, (_, i) => rnd(w * (i % 2 ? 4 + 6 * hash(s * 7 + i) : 9 + 22 * hash(s * 7 + i)))).join(" ");
 export const form = (d, f, w = 4, inner = "", seed = 1) => { const p = HM.uid("p"), c = inner ? HM.uid("c") : "";
   const body = inner ? `<clipPath id="${c}"><path id="${p}" d="${d}"/></clipPath><use href="#${p}" fill="${f}"/><g clip-path="url(#${c})">${inner}</g>` : `<g fill="${f}"><path id="${p}" d="${d}"/></g>`;
-  return body + (w > 0 ? `<g fill="none" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><use href="#${p}" stroke-width="${r2(w)}"/><use href="#${p}" stroke-width="${r2(w * 1.45)}" stroke-dasharray="${dash(w, seed)}"/></g>` : ""); };
-export const pen = (d, w = 4, seed = 1, a) => { const p = HM.uid("p"); return `<g fill="none" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"${op(a)}><g stroke-width="${r2(w)}"><path id="${p}" d="${d}"/></g><use href="#${p}" stroke-width="${r2(w * 1.45)}" stroke-dasharray="${dash(w, seed)}"/></g>`; };
+  return body + (w > 0 ? `<g fill="none" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"><use href="#${p}" stroke-width="${r2(w)}"/><use href="#${p}" stroke-width="${r2(w * 1.3)}" stroke-dasharray="${dash(w, seed)}"/></g>` : ""); };
+export const pen = (d, w = 4, seed = 1, a) => { const p = HM.uid("p"); return `<g fill="none" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round"${op(a)}><g stroke-width="${r2(w)}"><path id="${p}" d="${d}"/></g><use href="#${p}" stroke-width="${r2(w * 1.3)}" stroke-dasharray="${dash(w, seed)}"/></g>`; };
 export const clip = (d, inner) => { if (!inner) return ""; const c = HM.uid("c"); return `<clipPath id="${c}"><path d="${d}"/></clipPath><g clip-path="url(#${c})">${inner}</g>`; };
 export const g = (inner, x = 0, y = 0, k = 1, rot = 0, flip = false) => (inner ? `<g transform="translate(${rnd(x)} ${rnd(y)})${rot ? ` rotate(${r2(rot)})` : ""} scale(${flip ? Math.round(-k * 1e3) / 1e3 + " " : ""}${Math.round(k * 1e3) / 1e3})">${inner}</g>` : "");
 export const grad = (kind, a, stops) => { const id = HM.uid("g"), S = stops.map(([o, c, q]) => `<stop offset="${r2(o)}" stop-color="${c}" stop-opacity="${r2(q ?? 1)}"/>`).join("");
@@ -153,7 +153,7 @@ export function coin({ x = 540, y = 1400, r = 50, ang = 0, turn = 1, flat = 0, g
   const body = (id) => { void id; return form(oval(0, 0, 50), S, w, fill("M-60 20C-20 44 40 30 60-20V70H-60Z", D, 0.75) + `<g transform="rotate(${r2(ang)})">${line(oval(0, 0, 34), D, 3) + line(den, D, 3) + fill(st + "Z", mix(S, D, 0.65)) + line(st + "Z", D, 2)}</g>` + fill("M-34-34C-10-50 20-46 34-34L-30 30C-46 10-46-16-34-34Z", L, 0.42) + line("M-40-14C-34-32-18-42 2-42", L, 5, 0.95), 3); };
   let s; if (f < 0.04) { const th = 9 * (1 - tr * tr); s = `${th > 0.5 ? g(`<g transform="scale(${r2(tr)} 1)">${form(oval(0, 0, 50), D, w)}</g>`, th, 0) : ""}<g transform="scale(${r2(tr)} 1)">${body()}</g>`; }
   else { const gp = 7 * f, cr = [[-9, -60], [6, -30], [-7, -10], [9, 12], [-4, 34], [7, 60]], half = (q) => clip(P([...cr, [q * 90, 60], [q * 90, -60]]), body()) + pen(P(cr, false), w * 0.8, 2); s = fill(oval(4, 16, 62 * wide, 26), INK, 0.4 * f) + `<g transform="scale(${r2(wide * lerp(tr, 1, f))} ${r2(sq)})">${g(half(-1), -gp, 2 * f, 1, -7 * f) + g(half(1), gp, -3 * f, 1, 6 * f)}${line("M-30 6L-14 2L-20-12M22 20L34 12", INK, w * 0.6, f)}</g>`; }
-  return { svg: g(s, x, y, k) + sparkStar(x - 16 * k * tr, y - 20 * k * sq, 62 * k * glint, glint), at: { mid: [x, y] } };
+  return { svg: g(s, x, y, k) + sparkStar(x - 16 * k * tr, y - 20 * k * sq, 40 * k * glint, glint), at: { mid: [x, y] } };
 }
 // ---------------------------------------------------------------- bucket, key
 export function bucket({ x = 540, y = 1000, k = 1, swing = 0, wet = true } = {}) {
