@@ -100,7 +100,7 @@ function shot8(t, x) {
   const up = tk(s, [[K.wait - 0.12, 0], [K.wait + 0.16, 1], [K.sad - 0.1, 1], [K.sad + 0.5, 0]]), e = ex(s, [[0, "call"], [K.sad, "wait", 0.45]]);
   let n = PP.person("nina", { ...base, expr: e, talk: x.talk("L10", t), look: [-0.7, -0.35] });
   if (up > 0.002) { const wv = 16 * Math.sin((s - K.wait) * 13) * up, to = [N[0] + 150 + wv, N[1] - 160], a = n.at.handR; n = PP.person("nina", { ...base, expr: e, talk: x.talk("L10", t), look: [-0.7, -0.35], hands: { R: { at: both(a, to, up), z: 0.6, aim: [0.1 + wv / 60, lerp(0.2, -1, up), 0.2], palm: "away", pose: "relax", swing: 40 } } }); }
-  return push(1 + 0.12 * ease(lin(s, 0.6, x.d + 0.4)), [860, 1060], R.back + R.ground + heap.svg + CO.flies({ x: top[0], y: top[1] + 120, w: 460, h: 420, t, n: 9, seed: 3, k: 1.2 }) + contact(N[0] + 10, 1770, 130, 0.35) + n.svg + R.front + m.svg + R.light);
+  return push(1 + 0.2 * ease(lin(s, 0.6, x.d + 0.4)), [880, 1060], R.back + R.ground + heap.svg + CO.flies({ x: top[0], y: top[1] + 120, w: 460, h: 420, t, n: 9, seed: 3, k: 1.2 }) + contact(N[0] + 10, 1770, 130, 0.35) + n.svg + R.front + m.svg + R.light);
 }
 // ================================================================ 17 the trail to the house
 function shot17(t, x) {
@@ -133,7 +133,7 @@ function shot18(t, x) {
       { who: "nina", x: N[0] + 0.1 * kn, y: N[1], k: kn, t, pose: "wake", phase: rise, yaw: lerp(-20, -46, rise), headYaw: lerp(-26, -50, rise), expr: ex(s, [[0, "sleepy"], [2.4, "wait", 0.3]]), blink: s < K.sit + 0.35 ? 0.5 + 0.5 * Math.cos((s - K.off) * 13) : undefined, talk: x.talk("L20", t), z: 0.55 }]);
     people = people2.svg + (pull < 1 ? coverlet(pe, grab) : "");
   }
-  return push(1 + 0.06 * lin(s, K.hold - 0.3, x.d), [560, 900], R.back + people + R.bed + R.front + R.light);
+  return push(1.1 + 0.07 * lin(s, K.hold - 0.3, x.d), [620, 760], R.back + people + R.bed + R.front + R.light);
 }
 function coverlet(u, g) {   // her blanket over a small lump on the pillow; torn away to the left by the corner he holds
   const a = [[380, 1330], [420, 1180], [560, 1090], [700, 1000], [860, 990], [960, 1080], [1010, 1200], [1060, 1330]], b = [[-260, 1420], [-150, 1250], [g[0] - 40, g[1] - 60], [g[0] + 20, g[1] - 20], [g[0] + 130, g[1] - 150], [g[0] + 240, g[1] - 60], [g[0] + 210, g[1] + 100], [g[0] + 60, g[1] + 220]];
@@ -150,7 +150,7 @@ function shot19(t, x) {
   // the gun after it left his hand: a high arc into the black mouth, turning, smaller and smaller, at last only its ember lines like a spark; it never lands
   let fly = ""; if (a > 0 && a < 1) { const p0 = [hx + 1.24 * k, hy - 0.76 * k], p1 = [640, 330], p2 = [548, 742], q = (i) => (1 - a) ** 2 * p0[i] + 2 * a * (1 - a) * p1[i] + a * a * p2[i], len = 3.3 * k * (1 - a) ** 1.25 + 46; fly = `<g opacity="${r1(clamp((1 - a) * 5) * 10) / 10}">${CO.gun({ x: q(0), y: q(1), ang: 98 + 640 * a, len, glow: 0.55 + 0.45 * a }).svg}</g>` + (a > 0.6 ? line(P([[q(0) - 9, q(1) + 5], [q(0) + 9, q(1) - 5]], false), E.ember, 5 * seg(a, 0.6, 0.85)) : ""); }
   const near = a > 0 && a < 0.45;   // still in front of him, then over the fence and in
-  return push(1 + 0.05 * lin(s, 0, 1.4) + 0.3 * ease(lin(s, K.let + 0.3, x.f1 - x.t0 + 0.5)), [590, 780], R.back + R.ground + (near ? "" : fly) + shut19(s - K.let - 0.78, t) + contact(hx + 20, hy + 5.72 * k, 200, 0.4) + m.svg + (near ? fly : "") + R.front + R.light);
+  return push(1 + 0.05 * lin(s, 0, 1.4) + 0.3 * ease(lin(s, K.let + 0.3, x.f1 - x.t0 + 0.5)), [590, 780], R.back + R.ground + (near ? "" : fly) + shut19(s - K.let - 0.55, t) + contact(hx + 20, hy + 5.72 * k, 200, 0.4) + m.svg + (near ? fly : "") + R.front + R.light);
 }
 function shut19(a, t) {   // the leaves close over the way in, from both sides, and swing once
   if (a <= 0) return ""; let dk = "", lt = ""; const e = go(a, 0, 0.7, 0.12);
@@ -179,20 +179,20 @@ function shot21(t, x) {
   const door = tk(s, [[K.light, 0], [K.heel + 0.1, 0.72], [x.f1 - x.t0, 1]]), glow = seg(s, K.light, K.light + 0.12), R = room("FEET", { t, candle: 0.3 * (1 - lin(s, 0, 0.6)), rain: 0.4 * (1 - lin(s, 0, 0.5)), door, glow });
   const h = PP.person("hunter", { x: 742, y: 1072, k: 128, t, pose: "sitSleep", hat: false, wet: 0.3, drips: false, expr: "asleep" });
   const A = lin(s, K.heel, K.go2), B = lin(s, K.go2 - 0.06, K.go2 + 0.3), hop = (u) => 46 * Math.sin(Math.PI * u), hl = (u) => clamp(Math.sin(Math.PI * clamp(u * 1.15)) * 1.1), b = ease(A), c = ease(B);
-  const step = { L: { dx: -270 * b, dy: 60 * b, up: hop(A), heel: hl(A) }, R: { dx: -420 * c, dy: 60 * c, up: hop(B), heel: Math.max(hl(B), 0.8 * seg(s, K.heel - 0.1, K.go2 - 0.06) * (1 - c)) }, dx: -120 * b - 260 * c, dy: 30 * b + 30 * c - 10 * Math.sin(Math.PI * A) };
+  const step = { L: { dx: -250 * b, dy: 60 * b, up: hop(A), heel: hl(A) }, R: { dx: -420 * c, dy: 60 * c, up: hop(B), heel: Math.max(hl(B), 0.8 * seg(s, K.heel - 0.1, K.go2 - 0.06) * (1 - c)) }, dx: -125 * b - 250 * c, dy: 30 * b + 30 * c - 10 * Math.sin(Math.PI * A) };
   const f = PP.twoFeet({ t, u: lin(s, -0.3, K.down + 0.12), x: 400, floor: 1560, k: 1, light: -1, tall: 1300, step });
   return push(1.5 + 0.04 * lin(s, 0, 1.9), [420, 1640], R.back + h.svg + R.bed + f.svg + R.front + R.light);
 }
 function shadows21(t, x, q) {
   const door = lin(q, -0.05, 1.15), glow = 1, R = room("SHADOWS", { t, candle: 0, rain: 0, door, glow }), v = V.SHADOWS, up = seg(q, 2.0, 2.42), meet = [548, 1000];
-  const big = it("shadow", { t, x: v.tall[0] + 40, y: v.tall[1] + 8, k: 0.98, reach: lin(q, 1.65, 2.3), to: [meet[0] + 26, meet[1] - 6] }), small = PP.childShadow({ x: v.small[0] - 26, y: v.small[1] + 8, h: 470, hand: meet, t, u: up });
+  const big = it("shadow", { t, x: v.tall[0] + 40, y: v.tall[1] + 8, k: 0.98, reach: lin(q, 1.65, 2.3), to: [meet[0] + 26, meet[1] - 6] }), small = PP.childShadow({ x: v.small[0] - 26, y: v.small[1] + 8, h: 470, hand: meet, t, u: up, col: mix(E.hole, E.emberD, 0.14), a: 0.88 });
   const h = PP.person("hunter", { ...P3("SHADOWS", "hunter"), t, pose: "sitSleep", hat: false, wet: 0.3, drips: false, expr: "asleep", light: { from: [700, 900], col: "#ff9440", a: 0.2 * door } });
   return push(1 + 0.05 * lin(q, 0, 3), [560, 960], R.back + (R.at.lightD ? clip(R.at.lightD, small.svg + big.svg) : "") + h.svg + R.bed + R.front + R.light);
 }
 // ================================================================ 22 the empty bed
 function shot22(t, x) {
   const K = KEYS[22](x), s = x.s, R = room("MORNING", { t, empty: true, door: 1 });
-  const h = PP.person("hunter", { ...P3("MORNING", "hunter"), t, pose: "startUp", phase: lin(s, K.up, K.up + 0.75), hat: false, wet: 0, expr: ex(s, [[0, "asleep"], [K.up - 0.05, "startled", 0.14]]), look: tk(s, [[K.up + 0.4, [0, 0]], [K.up + 0.8, [0.6, 0.7]], [K.turn - 0.1, [0.6, 0.7]], [K.turn + 0.12, [0.9, -0.1]]]) });
+  const h = PP.person("hunter", { ...P3("MORNING", "hunter"), t, pose: "startUp", phase: lin(s, K.up, K.up + 0.75), headYaw: tk(s, [[K.up + 0.2, 22], [K.up + 0.8, 46], [K.turn - 0.1, 46], [K.turn + 0.22, 74]]), hat: false, wet: 0, expr: ex(s, [[0, "asleep"], [K.up - 0.05, "startled", 0.14]]), look: tk(s, [[K.up + 0.4, [0, 0]], [K.up + 0.8, [0.6, 0.7]], [K.turn - 0.1, [0.6, 0.7]], [K.turn + 0.12, [0.9, -0.1]]]) });
   let dust = ""; for (let i = 0; i < 26; i++) { const u = (hash(i * 3.1) + t * (0.02 + 0.03 * hash(i))) % 1, X = 560 + 420 * hash(i * 7.7) + 26 * Math.sin(t * 0.7 + i) - 220 * u, Y = 640 + 1000 * u; dust += `<circle cx="${r1(X)}" cy="${r1(Y)}" r="${r1(2 + 3 * hash(i * 1.9))}" fill="${E.glint}" opacity="${r1(8 * Math.sin(Math.PI * u) * (0.4 + 0.6 * hash(i + 5))) / 10}"/>`; }
   return push(1 + 0.05 * lin(s, 0, x.d), [640, 900], R.back + R.bed + contact(330, 1838, 190, 0.3) + h.svg + dust + R.front + R.light);
 }
@@ -213,7 +213,9 @@ const shineOn = (svg, a) => { const rim = mix(M.mudL, M.mudW, 0.35); return a < 
 function shot24(t, x) {
   const K = KEYS[24](x), s = x.s, R = yard("TREES", { t }), c = R.cam;
   const i = trail("it", IT23, { cam: c, t, len: 0.84 }), n = trail("nina", NINA23, { cam: c, len: LN });
-  return push(1 + 0.1 * lin(s, 0, x.d), [540, 760], R.back + R.ground + n.svg + i.svg + i.smoke + R.front + R.light) + foot24(s - K.foot, t);
+  // deep inside two leaves move once, and hang still again
+  const w = s - K.leaves - 0.15, sw = (d) => (w < d ? 0 : 0.5 * Math.sin((w - d) * 9) * Math.exp(-2.2 * (w - d))), deep = fill(lf(486, 640, 1.2 + sw(0), 104, 24) + lf(604, 628, 2.0 - sw(0.22), 112, 25), mix(M.leafD, M.dark, 0.35)) + line(P([[486, 640], [486 + 96 * Math.cos(1.2 + sw(0)), 640 + 96 * Math.sin(1.2 + sw(0))]], false) + P([[604, 628], [604 + 104 * Math.cos(2.0 - sw(0.22)), 628 + 104 * Math.sin(2.0 - sw(0.22))]], false), mix(M.leaf, M.dark, 0.3), 3);
+  return push(1 + 0.1 * lin(s, 0, x.d), [540, 760], R.back + R.ground + deep + n.svg + i.svg + i.smoke + R.front + R.light) + foot24(s - K.foot, t);
 }
 function foot24(a, t) {   // his leg comes in from the left edge, the heel comes down, the foot rolls flat and stands
   if (a < 0) return ""; const k = 600, gy = 1745, X = 250, step = tk(a, [[0, 0.33], [0.24, 0.5], [0.46, 0.655]]), OFF = [[0.33, 0.45], [0.375, 0.589], [0.5, 0.783], [0.625, 0.554], [0.75, 0.31]]; let i = 0; while (i < 3 && step > OFF[i + 1][0]) i++;
@@ -230,7 +232,7 @@ export function hits(shot, x) {
   const K = KEYS[shot]?.(x); if (!K) return []; const h = (t, name) => ({ t: x.t0 + t, name }), H = { 6: () => [h(K.out, "door"), ...[0, 1, 2, 3, 4, 5].map((i) => h(K.out + 0.2 + i * 0.19, "bare foot")), h(K.out + 0.25, "hens"), h(K.jump, "jump"), h(K.caught, "caught"), h(K.B - x.t0, "warm music stops")],
     8: () => [h(0.05, "footfall"), h(1.2, "footfall"), h(2.4, "footfall"), h(0.7, "gun open"), h(2.75, "gun shut"), h(K.stop, "hands on fence"), h(K.me, "leaves smoke")],
     17: () => [h(0.12, "footfall"), h(0.44, "footfall"), h(0.76, "footfall stop"), ...[4.4, 5.4, 6.4, 7.4, 8.4, 9.4].map((d) => h(K.house - 0.32 + (13.2 - d) * 0.105 - 0.42, "hiss")).reverse()],
-    18: () => [h(K.pull, "blanket"), h(K.sit, "sits up"), h(K.hold + 0.4, "hug"), h(K.hold + 0.5, "laugh")], 19: () => [h(K.let, "throw"), h(K.let + 0.8, "leaves close, no thud"), ...[0, 1, 2, 3].map((i) => h(K.smooth + 0.4 + i * 0.4, "hiss"))],
+    18: () => [h(K.pull, "blanket"), h(K.sit, "sits up"), h(K.hold + 0.4, "hug"), h(K.hold + 0.5, "laugh")], 19: () => [h(K.let, "throw"), h(K.let + 0.6, "leaves close, no thud"), ...[0, 1, 2, 3].map((i) => h(K.smooth + 0.4 + i * 0.4, "hiss"))],
     20: () => [h(K.come, "candle bends")], 21: () => [h(0.4, "feet on boards"), h(0.5, "rain stops"), h(K.light, "door"), h(K.go2, "bare foot"), h(K.go2 + 0.3, "bare foot"), h(x.f1 === undefined ? 3.55 : 3.55, "big hand down"), h(4.32, "hand in hand")],
     22: () => [h(K.up, "starts up"), h(K.turn, "looks to the door")], 23: () => [h(K.stand - 0.1, "step"), h(K.long, "embers")], 24: () => [h(K.leaves, "leaves"), h(K.foot + 0.24, "foot in mud")] };
   return H[shot]();
