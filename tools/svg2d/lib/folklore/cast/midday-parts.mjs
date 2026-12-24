@@ -11,6 +11,7 @@ export const add = (a, b, s = 1) => [a[0] + b[0] * s, a[1] + b[1] * s];
 export const lp = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
 export const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 export const rot = (p, deg, c = [0, 0]) => { const s = Math.sin(deg * D2R), k = Math.cos(deg * D2R), x = p[0] - c[0], y = p[1] - c[1]; return [c[0] + x * k - y * s, c[1] + x * s + y * k]; };
+export const LB = () => mix(M.linen, M.linenS, 0.24); // the linen as it hangs: the sun side is M.linenL, the cut shadows M.linenS / linenD
 export const LW = (k) => clamp(k * 0.0185, 2, 7.5);
 // short path writing: relative numbers off the last rounded point, so nothing drifts and the frame stays small
 const N1 = (i) => { let s = (i / 10).toString(); if (s.startsWith("0.")) s = s.slice(1); else if (s.startsWith("-0.")) s = "-" + s.slice(2); return s; };
@@ -63,7 +64,7 @@ export function tube(pts, w, N = 40) {
 // a shape used several times (outline, base, light, clip) is written once
 export const shape = (ds) => { const id = uid("s"), l = Array.isArray(ds) ? ds : [ds]; return { def: `<defs>${l.map((d, i) => `<path id="${id}_${i}" d="${d}"/>`).join("")}</defs>`, use: (attr) => `<g ${attr}>${l.map((_, i) => `<use href="#${id}_${i}"/>`).join("")}</g>`, clip: (inner) => `<clipPath id="${id}c">${l.map((_, i) => `<use href="#${id}_${i}"/>`).join("")}</clipPath><g clip-path="url(#${id}c)">${inner}</g>` }; };
 export function clothUnion(ds, o) {
-  const { k, lw = LW(k), light = [-0.1, -0.05], col = M.linen, shade = M.linenS, inner = "" } = o, z = shape(ds);
+  const { k, lw = LW(k), light = [-0.1, -0.05], col = LB(), shade = M.linenS, inner = "" } = o, z = shape(ds);
   return z.def + z.use(`fill="${INK}" stroke="${INK}" stroke-width="${f1(lw * 2)}" stroke-linejoin="round"`) + z.use(`fill="${shade}"`) + z.clip(z.use(`fill="${col}" transform="translate(${f1(light[0] * k)} ${f1(light[1] * k)})"`) + inner);
 }
 export function specks(pt, N, r, seed, col, a) { let d = ""; for (let i = 0; i < N; i++) { const p = pt(rnd(seed, i), rnd(seed + 5, i)), q = r * (0.4 + rnd(seed + 9, i)); if (p) d += `M${P([p[0] - q, p[1]])}q${f1(q)} ${f1(-q)} ${f1(q * 2)} 0q${f1(-q)} ${f1(q)} ${f1(-q * 2)} 0Z`; } return fill(d, col, a); }

@@ -3,7 +3,7 @@
 //          mouth: { open 0..1, shape }, gape 0..1, crumbs 0..1, hood true, tip: [dx, dy] (hood tip pushed by the wind, in k), dark 1 | -1 (the dark half on the screen), wind -1..1, t, only: "face" | "hood" })
 //   -> { svg, at: { eyeL, eyeR, mouth, chin, tip, crown, neck } (screen px) , back, front }
 //   say(u, t) -> a mouth for any talk value u 0..1
-import { coarse, shape, curveRibbon, ribbon, M, E, INK, D2R, LW, P, add, blob, clamp, clip, curve, dist, f1, fill, hull, inked, jit, knots, lerp, line, lp, mix, poly, rnd, roots, rot, sm, spike, specks, swell, uid } from "./midday-parts.mjs";
+import { LB, coarse, shape, curveRibbon, ribbon, M, E, INK, D2R, LW, P, add, blob, clamp, clip, curve, dist, f1, fill, hull, inked, jit, knots, lerp, line, lp, mix, poly, rnd, roots, rot, sm, spike, specks, swell, uid } from "./midday-parts.mjs";
 // ---- the surface: x right, y down, z to us; the face is 1 high (-.5 .. .5)
 const WID = knots([[-0.5, 0.02], [-0.485, 0.13], [-0.45, 0.205], [-0.38, 0.305], [-0.27, 0.37], [-0.14, 0.39], [0, 0.385], [0.12, 0.362], [0.22, 0.338], [0.31, 0.29], [0.39, 0.225], [0.45, 0.155], [0.485, 0.088], [0.5, 0.012]]);
 const DEP = knots([[-0.5, 0.02], [-0.44, 0.19], [-0.33, 0.29], [-0.15, 0.32], [0, 0.32], [0.2, 0.31], [0.35, 0.27], [0.44, 0.2], [0.5, 0.06]]);
@@ -71,7 +71,7 @@ export function face(o = {}) {
       if (cy < 0.35) for (let i = 0; i < 14; i++) { const c = rnd(i, 26) * 30; mid += run(c, 3.05, c + jit(i, 28) * 1.5, 3.94, k * (0.03 + 0.03 * rnd(i, 29)), 0.03); fo += run(c + 0.3, 3 + 0.3 * rnd(i, 30), c + jit(i, 28) * 1.5, 3.9, lw * (0.5 + 0.6 * rnd(i, 31)), 0.05, COM); }
       if (!small) for (let i = 0; i < 46; i++) { const c = rnd(i, 21) * 30, s = 3.4 * rnd(i, 22) ** 1.3; if (!front(c, s)) continue; const a = H(c, s), b = H(c + 0.5 + rnd(i, 23), s + 0.12 * jit(i, 24)); tx += swell(a, lp(a, b, 0.5), b, k * 0.0026); } }, k > 200 ? 5 : 2);
     const z = shape(hulls), Ls = [-0.11 * dk0, -0.06];
-    hoodSvg = z.def + z.use(`fill="${INK}" stroke="${INK}" stroke-width="${f1(lw * 2)}" stroke-linejoin="round"`) + z.use(`fill="${M.linenS}"`) + z.clip(z.use(`fill="${M.linen}" transform="translate(${f1(Ls[0] * k)} ${f1(Ls[1] * k)})"`) + fill(mid, mix(M.linen, M.linenS, 0.7), 0.85) + fill(deep, M.linenS, 0.85) + fill(sh, mix(M.linenS, M.linenD, 0.5), 0.8) + fill(fl, M.linenL, 0.85) + fill(tx, M.linenD, 0.6) + fill(fo, INK, 0.88) + specks((a, b) => add([x, y], [(a - 0.5) * 1.6 * k, (b - 0.6) * 1.7 * k]), big ? 50 : 24, k * 0.005, 12, M.linenD, 0.5));
+    hoodSvg = z.def + z.use(`fill="${INK}" stroke="${INK}" stroke-width="${f1(lw * 2)}" stroke-linejoin="round"`) + z.use(`fill="${M.linenS}"`) + z.clip(z.use(`fill="${LB()}" transform="translate(${f1(Ls[0] * k)} ${f1(Ls[1] * k)})"`) + fill(mid, mix(M.linen, M.linenS, 0.7), 0.85) + fill(deep, M.linenS, 0.85) + fill(sh, mix(M.linenS, M.linenD, 0.5), 0.8) + fill(fl, M.linenL, 0.85) + fill(tx, M.linenD, 0.6) + fill(fo, INK, 0.88) + specks((a, b) => add([x, y], [(a - 0.5) * 1.6 * k, (b - 0.6) * 1.7 * k]), big ? 50 : 24, k * 0.005, 12, M.linenD, 0.5));
     if (open) {
       const N0 = small ? 30 : 90, fine = Array.from({ length: N0 }, (_, j) => { const v = (j * 30) / N0, i = Math.floor(v), q = v - i, a = L0[i], b = L0[(i + 1) % 30], c = L1[i], tear = 0.16 * Math.sin(j * 0.55) * jit(j >> 3, 90) + 0.09 * jit(j, 91) + (rnd(j, 92) > 0.95 ? 0.4 : 0); return proj(lp(lp(a, b, q), c, tear * (cy > 0.3 ? 1 : 0.4))); }), O = curve(fine, true, 0.12); inside = inked(O, E.hole, lw);
       let ln = "", ht = ""; const inn = p0.map((p, i) => lp(p, proj([L0[i][0] * 0.86, L0[i][1] * 0.88, L0[i][2] - 0.2]), 1));
@@ -79,14 +79,14 @@ export function face(o = {}) {
       inside += clip(O, fill(ht, M.linenD, 0.5)); void ln;
       // the edge: a lit lip of cloth, torn threads
       let th = "", lip = "", rag = ""; for (let i = 0; i < 30; i++) { const a = p0[i], b = p0[(i + 1) % 30], c = p1[i], d = p1[(i + 1) % 30], up = i > 23 || i < 7; if (rnd(i, 94) > 0.25) lip += swell(lp(a, c, 0.2), lp(lp(a, b, 0.5), lp(c, d, 0.5), 0.36), lp(b, d, 0.16), k * (0.01 + 0.016 * rnd(i, 95))); for (let q = 0; q < (up ? 4 : 2); q++) { const m = lp(lp(a, b, rnd(i, q)), c, 0.12), l = k * (0.012 + 0.055 * rnd(i, q + 5) ** 2) * (up ? 1 : 0.5), e = add(m, [(jit(i, q) * 0.7 + sr) * l + wind * l * 0.5, cr * l * (up || i > 10 ? 1 : 0.4)]); (q ? (th += spike(m, e, l * 0.2 * jit(q, i), k * 0.0075)) : (rag += spike(m, e, l * 0.15 * jit(q, i), k * 0.014))); } }
-      const ed = clamp(cy * 5 - 0.6); lipS = ed < 0.02 ? "" : fill(lip, M.linenL, 0.95); rim = ed < 0.02 ? "" : fill(th + rag, M.linen);
+      const ed = clamp(cy * 5 - 0.6); lipS = ed < 0.02 ? "" : fill(lip, M.linenL, 0.95); rim = ed < 0.02 ? "" : fill(th + rag, mix(M.linen, M.linenL, 0.5));
       
     }
   }
   // ---- the face
   let F = "", ragS = "";
   if (hood && cy > -0.2 && cr > 0) { // torn strips hang from the lower edge, they swing with the field
-    let d = "", dl = ""; [[10.4, 0.05, 0.012], [11.3, 0.13, 0.02], [12.6, 0.06, 0.05], [13.6, 0.17, 0.016], [15.4, 0.09, 0.06], [16.3, 0.2, 0.014], [17.9, 0.07, 0.035], [19.1, 0.12, 0.014]].forEach(([i, l, w], j) => { const a = lp(p1[Math.floor(i)], p1[Math.ceil(i)], i % 1), up2 = add(a, [x - a[0], y - a[1]], 0.08), b = add(a, [(wind * (0.1 + 0.05 * rnd(j, 3)) + 0.03 * jit(j, 5)) * k, l * k * 0.5]), c = add(b, [(wind * 0.14 + 0.05 * jit(j, 6)) * k, l * k * 0.6]); const rb = ribbon([up2, a, lp(a, b, 0.5), b, lp(b, c, 0.5), c], (u) => w * k * (1.3 - u * 1.12) * (1 + 0.3 * jit(j, Math.round(u * 5)))); d += poly(rb); if (w > 0.04) dl += swell(a, b, lp(b, c, 0.8), lw * 0.4); });
+    let d = "", dl = ""; [[12.6, 0.06, 0.05], [15.4, 0.09, 0.06], [17.9, 0.07, 0.035]].forEach(([i, l, w], j) => { const a = lp(p1[Math.floor(i)], p1[Math.ceil(i)], i % 1), up2 = add(a, [x - a[0], y - a[1]], 0.08), b = add(a, [(wind * (0.1 + 0.05 * rnd(j, 3)) + 0.03 * jit(j, 5)) * k, l * k * 0.5]), c = add(b, [(wind * 0.14 + 0.05 * jit(j, 6)) * k, l * k * 0.6]); const rb = ribbon([up2, a, lp(a, b, 0.5), b, lp(b, c, 0.5), c], (u) => w * k * (1.3 - u * 1.12) * (1 + 0.3 * jit(j, Math.round(u * 5)))); d += poly(rb); if (w > 0.04) dl += swell(a, b, lp(b, c, 0.8), lw * 0.4); });
     ragS = inked(d, mix(M.linen, M.linenS, 0.35), lw * 0.8) + fill(dl, INK, 0.8);
   }
   const vis = Math.abs(yaw) < 118;
@@ -94,19 +94,19 @@ export function face(o = {}) {
     const rows = 34, L = [], R = []; for (let i = 0; i <= rows; i++) { const b = lerp(-0.5, 0.5, i / rows); let mn = Infinity, mx = -Infinity, pm, px; for (let a = -100; a <= 100; a += 8) { const s = surf(a * D2R, b), X = s[0] * cy + s[2] * sy; if (X < mn) (mn = X), (pm = s); if (X > mx) (mx = X), (px = s); } L.push(proj(pm)); R.push(proj(px)); }
     const sil = curve([...R, ...L.slice().reverse()], true); F += inked(sil, M.crackD, lw);
     const CB = mix(mix(M.clay, M.clayL, 0.62), M.rootL, 0.14), CE = mix(M.clayS, M.clay, 0.35); let under = "", plates = "", hole = "", inner = "", cr1 = "", dust = [], hi = "";
-    const cells = CELLS.map((c) => ({ ...c, p: c.pts.map(([s, b]) => C(s, b)), z: C(...c.c)[2] })).sort((a, b) => a.z - b.z);
+    const tones = [], black = (o.dim ?? 0) > 0.8, cells = (black ? [] : CELLS).map((c) => ({ ...c, p: c.pts.map(([s, b]) => C(s, b)), z: C(...c.c)[2] })).sort((a, b) => a.z - b.z);
     coarse(() => { for (const c of cells) {
       let ar = 0; c.p.forEach((a, i) => { const b = c.p[(i + 1) % c.p.length]; ar += a[0] * b[1] - a[1] * b[0]; }); if (ar < k * k * 0.0002 || !box(c.p)) continue;
       if (GONE.has(c.i)) { hole += blob(c.p); continue; }
-      const a = clamp(c.c[0] / 0.37, -1.9, 1.9), lit = clamp(0.5 + 0.42 * (Math.sin(a) * Lc[0] * 1.1 + c.c[1] * 1.6 * Lc[1]) + (c.tone - 0.5) * 0.5), col = lit > 0.5 ? mix(CB, M.clayL, (lit - 0.5) * 1.3) : mix(CB, M.clay, (0.5 - lit) * 1.5), m = c.p.reduce((s, q) => [s[0] + q[0] / c.p.length, s[1] + q[1] / c.p.length], [0, 0]), e = Math.min(0.0042 * k, 6), cut = c.p.map((q) => { const l = dist(q, m) || 1; return add(lp(q, m, Math.min(0.2, e * 0.8 / l)), [-0.35 * e, -0.5 * e]); });
-      coarse(() => { under += poly(c.p); plates += fill(blob(cut), col); });
+      const a = clamp(c.c[0] / 0.37, -1.9, 1.9), lit = Math.round(7 * clamp(0.5 + 0.42 * (Math.sin(a) * Lc[0] * 1.1 + c.c[1] * 1.6 * Lc[1]) + (c.tone - 0.5) * 0.5)) / 7, col = lit > 0.5 ? mix(CB, M.clayL, (lit - 0.5) * 1.3) : mix(CB, M.clay, (0.5 - lit) * 1.5), m = c.p.reduce((s, q) => [s[0] + q[0] / c.p.length, s[1] + q[1] / c.p.length], [0, 0]), e = Math.min(0.0042 * k, 6), cut = c.p.map((q) => { const l = dist(q, m) || 1; return add(lp(q, m, Math.min(0.2, e * 0.8 / l)), [-0.35 * e, -0.5 * e]); });
+      coarse(() => { under += poly(c.p); (tones[Math.round(lit * 7)] ??= [col, ""])[1] += blob(cut); }, k > 200 ? 5 : 2);
       if (small || o.dim > 0.8) continue; const h = rnd(c.i, 31); if (h > 0.35 && c.p.length > 4) { const j = Math.floor(h * 97) % c.p.length, v = lp(c.p[j], m, 0.05), w2 = lp(m, c.p[(j + 3) % c.p.length], 0.2 + 0.5 * rnd(c.i, 32)); cr1 += swell(v, add(lp(v, w2, 0.5), [jit(c.i, 1) * 0.02 * k, jit(c.i, 2) * 0.02 * k]), w2, k * 0.0032); if (big || h > 0.75) cr1 += swell(lp(v, w2, 0.5), add(lp(v, w2, 0.6), [jit(c.i, 6) * 0.015 * k, jit(c.i, 7) * 0.02 * k]), add(m, [jit(c.i, 4) * 0.03 * k, jit(c.i, 5) * 0.03 * k]), k * 0.0024); }
       const lc = c.p.map((q, i) => [q, (q[0] - m[0]) * -0.55 + (q[1] - m[1]) * -0.83, i]).sort((u, v) => v[1] - u[1])[0]; { const i = lc[2], N = c.p.length, u = lp(cut[(i + N - 1) % N], m, 0.08), v = lp(cut[(i + 1) % N], m, 0.08); hi += swell(u, lp(cut[i], m, 0.04), v, k * 0.0045); }
       if (big) for (let q = 0; q < 5; q++) dust.push(lp(m, c.p[Math.floor(rnd(c.i, q + 40) * c.p.length)], rnd(c.i, q + 50) * 0.85)); else if (h < 0.6) dust.push(lp(m, c.p[Math.floor(h * 50) % c.p.length], 0.5));
       if (big) for (let q = 0; q < 3; q++) { const i = Math.floor(rnd(c.i, q + 60) * c.p.length), v = c.p[i], w2 = lp(v, m, 0.25 + 0.4 * rnd(c.i, q + 63)); cr1 += swell(v, add(lp(v, w2, 0.5), [jit(c.i, q + 66) * 0.012 * k, jit(c.i, q + 69) * 0.012 * k]), w2, k * 0.002); }
     }
-    }, k > 250 ? 3 : 1); let dd = ""; dust.forEach((p, i) => { const q = k * (0.0018 + 0.0028 * rnd(i, 71)); dd += `M${P(p)}q${f1(q)} ${f1(-q)} ${f1(q * 2)} 0q${f1(-q)} ${f1(q * 1.2)} ${f1(-q * 2)} 0Z`; });
-    F += fill(under, CE) + plates + fill(hi, M.clayL, 0.75) + fill(cr1, M.crackD, 0.85) + fill(dd, M.clayD, 0.55);
+    }, k > 200 ? 5 : 2); let dd = ""; dust.forEach((p, i) => { const q = k * (0.0018 + 0.0028 * rnd(i, 71)); dd += `M${P(p)}q${f1(q)} ${f1(-q)} ${f1(q * 2)} 0q${f1(-q)} ${f1(q * 1.2)} ${f1(-q * 2)} 0Z`; });
+    plates = tones.map((q) => q ? fill(q[1], q[0]) : "").join(""); F += fill(under, CE) + plates + fill(hi, M.clayL, 0.75) + fill(cr1, M.crackD, 0.85) + fill(dd, M.clayD, 0.55);
     // the hard shadow: the half turned away from the sun, cut along brow, nose and mouth
     const ed = [[-0.5, 6], [-0.4, 14], [-0.3, 8], [-0.2, 16], [-0.13, 4], [-0.02, 3], [0.09, 9], [0.125, -4], [0.18, 10], [0.24, 16], [0.31, 6], [0.38, 18], [0.5, 8]].map(([b, a]) => [clamp((a * dark - yaw), -98, 98), b]);
     const shp = [...ed.map(([a, b]) => proj(surf(a * D2R, b))), ...(dark > 0 ? R : L).slice().reverse()], shade = clip(sil, fill(blob(shp), mix(M.clayD, M.root, 0.2), 0.5) + fill(blob([...p0.slice(23), ...p0.slice(0, 8)].map((p, i) => lp(p, [x, y], 0.0)).concat([...p0.slice(23), ...p0.slice(0, 8)].reverse().map((p, i) => lp(p, [x, y], 0.13 + 0.05 * jit(i, 9))))), M.crackD, hood ? 0.5 : 0));
@@ -139,7 +139,7 @@ export function face(o = {}) {
       let sp1 = "", hl = "", fine = ""; const Ns = big ? 34 : 15; for (let i = 0; i < Ns; i++) { const q = -0.86 + (1.72 * (i + 0.5 * rnd(i, 81))) / Ns, h = rnd(i, 82), h2 = rnd(i, 83); sp1 += swell(Q(q, uo(q)), Q(q * 0.99, lerp(uo(q), up(q), 0.5)), Q(q * 0.97, lerp(uo(q), up(q), 0.45 + 0.5 * h)), k * (0.0022 + 0.0035 * h2 ** 3)) + swell(Q(q, li(q)), Q(q * 1.01, lerp(li(q), lo(q), 0.5)), Q(q * 0.98, lerp(li(q), lo(q), 0.4 + 0.55 * h2)), k * (0.0022 + 0.004 * h ** 3)); if (h > 0.4) hl += swell(Q(q + 0.02, lerp(li(q), lo(q), 0.25)), Q(q + 0.05, lerp(li(q), lo(q), 0.38)), Q(q + 0.09, lerp(li(q), lo(q), 0.3)), k * 0.006); if (big) fine += swell(Q(q, lerp(li(q), lo(q), 0.7)), Q(q + 0.02, lerp(li(q), lo(q), 0.8)), Q(q + 0.05, lerp(li(q), lo(q), 0.72)), k * 0.003) ; }
       mouth += fill(hl, mix(M.clayL, M.lipL, 0.4), 0.8) + fill(sp1 + fine, INK, 0.85) + fill(swell(Q(-1.02, MY + mo.c - 0.004), Q(-1.1, MY + mo.c + 0.004), Q(-1.2, MY + mo.c + 0.022), k * 0.004) + swell(Q(1.02, MY + mo.c - 0.004), Q(1.1, MY + mo.c + 0.004), Q(1.2, MY + mo.c + 0.022), k * 0.004), INK, 0.9);
     }
-    F += shade + inner + eyes + nose + mouth;
+    if (!black) F += shade + inner + eyes + nose + mouth;
     // roots grow out of the holes, crumbs fall
     const rt = []; HOLES.forEach((h, i) => { const c = C(...h.c); if (Math.cos(h.c[0] / 0.37 + yaw * D2R) < 0.12) return; const s = h.c[0] < 0 ? -1 : 1; for (let j = 0; j < (i === 3 ? 0 : i === 2 ? 2 : 4); j++) { const a0 = (s < 0 ? 180 : 0) + s * (i === 2 ? -30 : 1) * (-26 + j * 24) + roll, L2 = k * (0.17 + 0.13 * rnd(i, j)) * (i === 2 ? 0.7 : 1); rt.push({ at: add(c, [jit(i, j) * 0.022 * k, jit(j, i) * 0.03 * k]), ang: a0, len: L2, w: k * 0.019 * (1 - j * 0.16), n: 4 }); } });
     if (o.veil) { const e = [-0.62, -0.5, -0.36, -0.22, -0.1, 0, 0.12, 0.24, 0.38, 0.5, 0.62].map((q, i) => { const v = proj([q, 0.02 + 0.03 * jit(i, 88) + 0.07 * q * q, 0.34]); return v; }); F += `<path d="${curve(e)}L${P(proj([0.8, -0.9, 0]))}L${P(proj([-0.8, -0.9, 0]))}Z" fill="${E.hole}" opacity="${Math.round(o.veil * 94) / 100}"/>`; }
