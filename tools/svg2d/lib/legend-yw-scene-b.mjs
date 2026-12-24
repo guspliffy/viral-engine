@@ -62,15 +62,15 @@ const DR = [800, 1210, 100];   // the ring of DOOR: an oval, .6 as wide as high
 const onRing = (o) => PP.mitten({ x: DR[0] - 12, y: DR[1] + 92, k: 176, state: "hang", ang: -84, wet: 1, frost: 1, ...o }).svg;
 S[22] = (t, s, x) => {
   const n = x.word("L16", 2) - x.t0, sm = n + 0.2, slip = Math.max(sm + 0.28, 1.75), off = slip + 0.36, creak = Math.min(off + 1.02, x.d - 0.5), dark = bump(s, creak - 0.02, creak + 0.36);
-  const u = seg(s, slip, slip + 0.36), tu = seg(s, slip + 0.2, off + 0.24), go1 = clamp((s - off) / 0.95), X = 400 - 1050 * go1 * go1 * (1.5 - 0.5 * go1), walk = s > off, hand = mixV([DR[0] - 14, DR[1] + 94], [560, 1330], u);
+  const u = seg(s, slip, slip + 0.36), tu = seg(s, slip + 0.2, off + 0.24), go1 = clamp((s - off) / 0.95), X = 400 - 1050 * go1 * go1 * (1.5 - 0.5 * go1), walk = s > off, dn = seg(s, slip + 0.26, off + 0.3), hand = mixV(mixV([DR[0] - 14, DR[1] + 94], [610, 1340], u), [X - 215, 1545], dn);
   const elin = X > -330 ? { x: X, yaw: lerp(66, -78, tu), headYaw: lerp(tk(s, [[0, 80], [0.5, 74], [n, 74]]), -80, seg(s, slip + 0.05, off + 0.1)), ...(walk ? { pose: "tiptoe", step: 0.12 + (400 - X) / 520, ground: 2390 } : {}), bareR: s > slip, ...(s > n - 0.1 ? { blink: 0 } : {}), hold: 1 - seg(s, n, sm), shrug: 0.6 * (1 - seg(s, n, sm + 0.2)), look: tk(s, [[0, [0.6, 0]], [0.5, [0.2, -0.3]], [0.95, [0.8, 0]], [sm, [0.5, 0.1]]]),
-    expr: ex(s, [[0, "holdBreath"], [sm, "smile", 0.25]]), hands: { L: s < off - 0.02 ? { at: hand, pose: s > slip ? "relax" : "grip", z: 0.3, aim: mixV([1, -0.1], [0.6, 0.7], u) } : undefined, R: { pose: "mouth", u: 1 - 0.55 * seg(s, sm, sm + 0.3) } } } : null;
+    expr: ex(s, [[0, "holdBreath"], [sm, "smile", 0.25]]), hands: { L: { at: hand, pose: s > slip ? "relax" : "grip", z: lerp(0.3, 0.45, bump(dn, 0, 1)), aim: mixV(mixV([1, -0.1], [0.6, 0.7], u), [-0.5, 0.8], dn) }, R: { pose: "mouth", u: 1 - 0.55 * seg(s, sm, sm + 0.3) } } } : null;
   return doorFrame({ t, z: 1 + 0.16 * seg(s, off + 0.2, x.d), at: [860, 1230], set: { beam: 1 - 0.95 * dark, shake: Math.max(kick(s, creak, 0.5), 0) }, elin, patch: 1, after: s > slip ? onRing({ t }) : "" });
 };
 // ================================================================ 25: THE MITTEN IS PULLED IN
 S[25] = (t, s, x) => {
   const ang = 25 * go(s, 0.2, 0.42, 0.12) * (1 - 0.3 * seg(s, 1.25, 1.42)), crack = seg(s, 0.5, 0.72) * (1 - seg(s, 1.32, 1.4)), pull = 0.16 * seg(s, 0.7, 0.82) + 0.34 * seg(s, 0.86, 1.05) + 0.5 * lin(s, 1.05, 1.28) ** 1.5;
-  return ringFrame({ t, ang, crack, z: 1 + 0.04 * ease(x.u), at: [700, 1100], set: { shake: kick(s, 1.38, 0.3) + 0.4 * kick(s, 0.2, 0.25) }, mid: (q) => { const [rx, ry, rr] = q.R.at.ring, F = PP.mitten({ x: 0, y: 0, k: 359, state: "hang", ang: -62, lt: -1, wet: 1, frost: 1, t }).svg, a = lerp(ang * 0.7, 74, seg(pull, 0, 0.55)), p = [lerp(rx - 77, 1190, pull), lerp(ry + 190, 1090, seg(pull, 0, 0.6))]; void rr; return (s > 0.7 ? PP.redThreads({ ring: q.R.at.ring, t, at: 112 + ang }) : "") + `<g transform="translate(${f1(p[0])} ${f1(p[1])}) rotate(${f1(a)}) scale(1 ${f1(100 - 24 * seg(pull, 0.3, 0.7)) / 100})">${F}</g>`; } });
+  return ringFrame({ t, ang, crack, z: 1 + 0.04 * ease(x.u), at: [700, 1100], set: { shake: kick(s, 1.38, 0.3) + 0.4 * kick(s, 0.2, 0.25) }, mid: (q) => { const [rx, ry] = q.R.at.ring, F = PP.mitten({ x: 0, y: 0, k: 359, state: "hang", ang: -62, lt: -1, wet: 1, frost: 1, t }).svg, a = lerp(ang * 0.7, 74, seg(pull, 0, 0.55)), p = [lerp(rx - 77, 1190, pull), lerp(ry + 190, 1090, seg(pull, 0, 0.6))]; return (s > 0.7 ? PP.redThreads({ ring: q.R.at.ring, t, at: 112 + ang }) : "") + `<g transform="translate(${f1(p[0])} ${f1(p[1])}) rotate(${f1(a)}) scale(1 ${f1(100 - 24 * seg(pull, 0.3, 0.7)) / 100})">${F}</g>`; } });
 };
 // ================================================================ 26: MORNING. He is well
 S[26] = (t, s, x) => {
@@ -83,12 +83,12 @@ S[26] = (t, s, x) => {
 };
 // ================================================================ 27: SHE GOES AHEAD
 S[27] = (t, s, x) => {
-  const ahead = x.word("L20", 2) - x.t0, end = x.voEnd("L20") - x.t0, R = HO.home("HOMEDOOR", { t }), [x0, y0, x1, y1] = V.HOMEDOOR.door, [gx, gy, k] = V.HOMEDOOR.people.grandma, tu = seg(s, end - 0.02, end + 0.3), wk = clamp((s - end - 0.12) / 1.15), dx = 300 * wk ** 1.35, id = uid("s");
+  const ahead = x.word("L20", 2) - x.t0, end = x.voEnd("L20") - x.t0, R = HO.home("HOMEDOOR", { t }), [x0, y0, x1] = V.HOMEDOOR.door, [gx, gy, k] = V.HOMEDOOR.people.grandma, tu = seg(s, end - 0.02, end + 0.3), wk = clamp((s - end - 0.12) / 1.15), dx = 300 * wk ** 1.35, id = uid("s");
   const base = { x: gx + dx, y: gy, k, t }, c = YC.granny({ ...base, x: gx, pose: "stand", yaw: -8 }).at.clasp, cl = seg(s, ahead - 0.32, ahead) * (1 - seg(s, ahead + 0.34, ahead + 0.62)), h = (S1) => ({ at: mixV([c[0] + S1 * 0.3 * k, c[1] + 0.95 * k], [c[0] + S1 * 0.32 * k, c[1] + 0.24 * k], cl), aim: S1 < 0 ? -32 : 212 });
   const gr = YC.granny({ ...base, pose: wk > 0 ? "walk" : "stand", step: dx / 62, yaw: lerp(-8, 58, tu), headYaw: lerp(-10, 62, seg(s, end + 0.02, end + 0.26)), expr: "kind", talk: x.talk("L20", t), glint: bump(s, ahead - 0.04, ahead + 0.5), ...(tu < 0.5 ? { hands: { L: h(-1), R: h(1) } } : {}) }).svg;
   const r = hz(s, 0.85, 0.6), gig = 0.55 + 0.25 * hz(s, 0.6), D = 9 * r;
   const kids = PP.group([{ who: "axel", x: 375 + D, y: 1190, k: 295, yaw: 62, headYaw: 34, roll: 8 + 4 * r, expr: "laugh", z: 0.14, shake: gig, t, hands: { R: { at: [560 + D, 1480], pose: "rest", z: -0.3, aim: [1, 0] }, L: { at: [590 + D, 1535], pose: "rest", z: 0.55, aim: [1, 0.05] } } }, { who: "elin", x: 580 + D * 1.3, y: 1085, k: 295, yaw: -62, headYaw: -30, roll: -10 + 4 * r, wear: "home", bareR: true, expr: "laugh", z: -0.12, shake: gig, t, hands: { L: { at: [395 + D, 1490], pose: "rest", z: -0.35, aim: [-1, 0] }, R: { at: [355 + D, 1452], pose: "rest", z: 0.74, aim: [-1, 0.12] } } }]).svg;
-  return push({ z: 1 + 0.07 * ease(x.u), at: [800, 860] }, R.back + `<clipPath id="${id}"><path d="M${x0} ${y0}H${x1}V${R.at.threshold[1] + 60}H${x0}Z"/></clipPath><g clip-path="url(#${id})">${gr}</g>` + (R.mid ?? "") + kids + (R.front ?? "") + R.light); void y1;
+  return push({ z: 1 + 0.07 * ease(x.u), at: [800, 860] }, R.back + `<clipPath id="${id}"><path d="M${x0} ${y0}H${x1}V${R.at.threshold[1] + 60}H${x0}Z"/></clipPath><g clip-path="url(#${id})">${gr}</g>` + (R.mid ?? "") + kids + (R.front ?? "") + R.light)
 };
 // ================================================================ 18: THE SMALL ONE TURNS, alone and last
 S[18] = (t, s, x) => {
@@ -101,7 +101,7 @@ S[19] = (t, s, x) => {
   const a = t - x.f0, d = x.f1 - x.f0, q = ease(a / d);
   if (x.framing === "A") { const R = CH.church("FACE", { t }), [cx, cy, k] = V.FACE.people.who; return push({ z: 1 + 0.03 * q, at: [540, 930] }, R.back + YC.sitter("ringer", { x: cx, y: cy + 60, k: 0.82 * k, view: "FACE", dead: 1, turn: 1, t, roll: 8, pitch: -4, look: [-0.25, -0.35] }).svg + R.light); }
   const w = x.word("L14", 5) - x.f0, g = seg(a, w, w + 0.7), e = [[0, "pleading"], [w, "light", 0.45], [w + 0.95, { name: "relief", open: 1.05 }, 0.6]];
-  return doorFrame({ t, z: 1.1 + 0.07 * q, at: [500, 940], patch: 1 - g, elin: { yaw: 80, headYaw: lerp(82, 78, g), hold: 1, expr: ex(a, e), look: [0.6, 0], blink: a < 0.05 ? 0 : 0, shrug: 0.7 * (1 - g), roll: -3 * g, pitch: -4 * g, frostR: 0.8, light: { from: V.DOOR.keyhole, col: mix(E.greenL, E.goldL, g), a: 0.3 + 0.35 * g } } });
+  return doorFrame({ t, z: 1.1 + 0.07 * q, at: [500, 940], patch: 1 - g, elin: { yaw: 80, headYaw: lerp(82, 78, g), hold: 1, expr: ex(a, e), look: [0.6, 0], blink: 0, shrug: 0.7 * (1 - g), roll: -3 * g, pitch: -4 * g, frostR: 0.8, light: { from: V.DOOR.keyhole, col: mix(E.greenL, E.goldL, g), a: 0.3 + 0.35 * g } } });
 };
 // ================================================================ 21: THE CLOUD OVER THE BENCHES, every eye follows it
 const CLOUD = [[262, 1500], [296, 1180], [318, 860], [420, 590], [590, 505], [742, 560]];
@@ -119,7 +119,7 @@ S[23] = (t, s, x) => {
 S[28] = (t, s, x) => {
   const a = t - x.f0; if (x.framing === "B") return ringFrame({ t, crack: 1, ang: 5 * Math.sin(a * 9) * Math.exp(-a * 2), z: 1.12 + 0.05 * ease(a / (x.f1 - x.f0)), at: [500, 1200], over: (q) => PP.redThreads({ ring: q.R.at.ring, t, wind: -0.7 + 0.5 * hz(a, 1.6) }) });
   const run = 0.92, dr = 0.62 * seg(a, 1.42, 2.35), R = WO.wood("FRONT", { t, door: dr }), [gx, gy] = R.at.grab, tug = bump(a, run + 0.24, run + 0.5) + 0.5 * bump(a, run + 0.02, run + 0.2), au = clamp(a / run), ax = lerp(-60, 455, au * (1.15 - 0.15 * au)), up = seg(a, run - 0.02, run + 0.16);
-  const talk = x.talk("L21", t), ox = gx - 660, ax2 = 452 + ox * 0.95 - 26 * tug - 60 * (1 - up) * 0;
+  const talk = x.talk("L21", t), ox = gx - 660, ax2 = 452 + ox * 0.95 - 26 * tug;
   const axel = a < run ? who("28 run", "axel", { x: ax, k: 235, t, yaw: 80, headYaw: 58, pose: "run", ground: 1800, step: 1.1 + (ax - 455) / 720, cap: true, blanket: true, expr: "call", talk, wind: [-0.75, 0.15] })
     : who("28 pull", "axel", { x: ax2, y: 1015 + 14 * dr + 34 * (1 - up), k: 235, t, yaw: 98, headYaw: tk(a, [[run, 70], [1.7, 70], [1.95, 42]]), lean: -12 * up - 9 * tug, roll: -5 * seg(a, 1.75, 2), cap: true, blanket: true, expr: ex(a, [[0, "proud"], [1.25, "call", 0.15]]), blink: a > 1.6 ? 0 : undefined, talk, wind: [-0.75 + 0.35 * up, 0.12], hands: { L: { at: mixV([ax2 + 120, 1130], [gx - 10, gy + 6], up), pose: "pull", z: 0.14, aim: [1, -0.1] }, R: { at: mixV([ax2 + 140, 1090], [gx + 12, gy - 20], up), pose: "pull", z: -0.14, aim: [1, -0.1] } } });
   const eu = clamp((a - 0.42) / 1.35), ex0 = lerp(-190, 128, eu * (1.3 - 0.3 * eu)), rch = seg(a, 1.15, 1.7), stop = a > 1.77;
@@ -127,13 +127,12 @@ S[28] = (t, s, x) => {
   return push({ z: 1 + 0.05 * ease(a / (x.f1 - x.f0)), at: [640, 1080] }, R.back + axel.svg + (elin?.svg ?? "") + (R.front ?? "") + R.light);
 };
 // ================================================================ 29 .. 31: THE SAME PEOPLE
-const CLOTHS = {};
 const mittenOnSeat = (o) => PP.mitten({ x: 478, y: 1462, k: 150, state: "flat", ang: -12, ...o }).svg;
 const TURN = { teacher: 0.12, baker: 0.3, grandma: 0.02, ringer: 0.5 };
 S[29] = (t, s, x) => {
   const a = t - x.f0, d = x.f1 - x.f0;
   if (x.framing === "A") { const w = {}; for (const [n, q] of Object.entries(TURN)) w[n] = { turn: lerp(0.1, n === "teacher" ? 0.6 : 0.55, seg(a, q, q + 0.42)), breath: clamp((a - q - 0.25) / 1.1), expr: a > q + 0.2 ? (n === "grandma" ? "kind" : "smile") : "calm" }; w.grandma.hand = { at: [531, 1432], pose: "flat" }; return benchFrame({ t, dead: 0, turn: 0.55, on: gapDark(0.4), who: w, row: { turn: lerp(0.1, 0.55, seg(a, 0.2, 0.75)) }, z: 1.03 + 0.03 * ease(a / d), at: [500, 950] }); }
-  const R = CH.church("DOORWAY", { t }), f = seg(a, 0.62, 1.15), p = PP.group([{ who: "elin", ...P(V.DOORWAY.people.elin), t, yaw: -4, headYaw: lerp(8, 2, f), expr: { from: "smile", to: "stare", u: seg(a, 0.55, 1.1) }, look: [-0.1, 0.15], bareR: true, hold: f, hands: { L: { at: [448, 1500], pose: "relax", z: 0.2, aim: [-0.25, 1] } } }, { who: "axel", x: 318, y: 1090 - 10 * Math.abs(hz(a, 1.1)) * seg(a, 0.4, 0.9), k: 285, t, yaw: 10, headYaw: 20, cap: true, blanket: true, expr: { from: "smile", to: "laugh", u: seg(a, 0.45, 0.95) }, z: 0.05, hands: { R: { at: [452, 1512], pose: "hold", z: 0.3, aim: [0.5, 0.75] }, L: { at: mixV([190, 1330], [160 + 22 * hz(a, 1.7), 1085], seg(a, 0.35, 0.75)), pose: "wave", z: 0.35 } } }]);
+  const R = CH.church("DOORWAY", { t }), f = seg(a, 0.62, 1.15), p = PP.group([{ who: "elin", ...P(V.DOORWAY.people.elin), t, yaw: -4, headYaw: lerp(8, 2, f), expr: { from: "smile", to: "stare", u: seg(a, 0.55, 1.1) }, look: [-0.1, 0.15], blink: 0, bareR: true, hold: f, hands: { L: { at: [440, 1470], pose: "rest", z: 0.5, aim: [-0.8, 0.6] } } }, { who: "axel", x: 318, y: 1090 - 10 * Math.abs(hz(a, 1.1)) * seg(a, 0.4, 0.9), k: 285, t, yaw: 10, headYaw: 20, cap: true, blanket: true, expr: { from: "smile", to: "laugh", u: seg(a, 0.45, 0.95) }, z: 0.05, hands: { R: { at: [420, 1490], pose: "relax", z: 0.35, aim: [0.9, -0.1] }, L: { at: mixV([190, 1330], [160 + 22 * hz(a, 1.7), 1085], seg(a, 0.35, 0.75)), pose: "wave", z: 0.35 } } }]);
   return push({ z: 1 + 0.07 * ease(a / d), at: [540, 860] }, all(R, p.svg));
 };
 S[30] = (t, s, x) => {
@@ -142,11 +141,11 @@ S[30] = (t, s, x) => {
   const [p1, p2] = x.pats.map((q) => q - x.f0); return seatFrame({ t, day: 1, wiped: 1, z: 1 + 0.035 * ease(a / d), hand: { x: 715, y: 1168, u: YC.patU(a, p1, p2) }, things: PP.mitten({ x: 330, y: 1240 - 5 * (kick(a, p1, 0.12) + kick(a, p2, 0.12)), k: 280, state: "flat", ang: -14 }).svg, over: hop([690, 1250], 240, a - p1, 12, 3, E.sunRay, 0.7) + hop([690, 1250], 240, a - p2, 12, 9, E.sunRay, 0.7) });
 };
 S[31] = (t, s, x) => {
-  const [gx, gy, gk] = YP.seat("BENCH", YP.SEATS.day.gap, "axel"), k = gk * 1.14, r = 0.5, c = 1.08, sit = 1.24, wv = x.word("L24", 1) - x.t0; let front = "", hands = "", back = "";
+  const [gx, gy, gk] = YP.seat("BENCH", YP.SEATS.day.gap, "axel"), k = gk * 1.14, r = 0.5, c = 1.08, sit = 1.24; let front = "", hands = "";
   if (s < r) { const u = s / r; front = who("31", "axel", { x: lerp(40, gx + 8, u), k: lerp(300, k, u), t, yaw: 150, headYaw: 140, pose: "run", ground: lerp(2060, 1790, u), step: 0.1 + u * 0.95, cap: true, boots: true, expr: "laugh", wind: [-0.3, 0] }).svg; }
   else if (s < c) front = who("31", "axel", { x: gx + 8, k, t, ground: 1790 - 95 * (1 - seg(s, r, r + 0.13)), yaw: 150, headYaw: lerp(135, 110, seg(s, r, c)), pose: "climb", step: lerp(0.02, 1, ease((s - r) / (c - r))), seatH: 340 / k, cap: true, boots: true, expr: "laugh" }).svg;
   else { const tu = seg(s, c, sit + 0.1), up = seg(s, sit, sit + 0.25), h = [gx - 60 + 22 * hz(s - sit, 2.1) * up, gy - 214 + 8 * hz(s, 4.2)], at = mixV([gx - 150, gy + 120], h, up), a = who("31 sit", "axel", { x: lerp(gx + 6, gx, tu), y: gy - 150 * (1 - seg(s, c - 0.02, c + 0.16)), k, t, yaw: lerp(112, 6, tu), headYaw: lerp(90, 4, tu), pose: "sit", swing: 0.9 * tu, cap: true, boots: true, expr: ex(s, [[c, "laugh"], [sit, "proud", 0.15]]), talk: x.talk("L24", t), roll: 5 * hz(s, 1.05) * up, hands: { L: { at, pose: "grip", z: 0.3, aim: mixV([-0.8, -0.3], [-0.3 + 0.25 * hz(s - sit, 2.1), -1], up) } } }); const m = PP.mitten({ x: a.at.handL[0], y: a.at.handL[1], k: 122, state: "wave", t, ang: -106 + 16 * hz(s - sit, 2.1, -0.6) * up - 40 * (1 - up) }); front = a.front + m.svg; hands = a.hands; }
-  const hug = seg(s, sit + 0.2, sit + 0.6); void wv; void back;
+  const hug = seg(s, sit + 0.2, sit + 0.6);
   return benchFrame({ t, dead: 0, turn: 0.58, on: gapDark(0.4) + (s < 0.68 ? mittenOnSeat() : ""), axel: { front, hands }, who: { teacher: { expr: ex(s, [[0, "smile"], [0.6, "laugh", 0.25]]), turn: 0.6 }, baker: { turn: 0.55, expr: "smile" }, grandma: { expr: "kind", turn: 0.55, ...(hug > 0 ? { hand: { at: mixV([gx + 130, gy + 330], [gx + 112, gy + 208], hug), pose: "flat", aim: 196, bend: -1 } } : {}) } }, z: 1.05 + 0.08 * ease(x.u), at: [560, 1150] });
 };
 // ================================================================ 32: THE SAME CUT-OPEN CHURCH, in gold
