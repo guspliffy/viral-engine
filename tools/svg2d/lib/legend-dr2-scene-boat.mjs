@@ -91,19 +91,20 @@ PIC["11A"] = ({ t, s, L }) => {
 STATE["11B"] = (t, x) => { const s = t - x.f0, al = x.word("L08", "alone.") ?? x.f1 - 0.9; return { t, s, L: x.f1 - x.f0, ola: t - al }; };
 const D11 = { sl: 0 }, drag = (bowl = true) => mk("dr" + bowl, () => N.dragged({ a: liv(), bowl: bowl ? bowlArt() : false, slide: () => D11.sl, hold: [-0.12, 2.35, 1.5] }));
 PIC["11B"] = ({ t, s, L, ola: o }) => {
-  const cam = DP.cam("OUT", { zoom: 1.32, px: 330, py: 860 }), S = SH.boat(cam, t, { wetFloor: 1, glow: 0.8, door: 1, glowAt: [0.6, 2, 6.2], him: 0, barrel: false }), dq = st(cam, 0.55, 6.2); void L;
-  D11.sl = s / 2; const V = put(drag(), s, cam, -0.62, 5.3, 70), gp = V.at.grip, d = B.draug("take", { ...dq, t, u: 1, hand: [gp.x + 34, gp.y + 6], aim: 172, handScale: 0.85, turn: 35, wave: B.surf(s).p, lean: 0.25, part: 1, open: 1, glow: 0.6, look: [gp.x, gp.y - 100] });
-  const O = put(mk("r11", () => N.rush({ a: ola(), t0: 5, t1: 6, bowl: false })), 1.2 + o, cam, -2.1, 6.1, 60);
-  return S.back + O.svg + d.back + V.svg + d.front + d.hands + S.mid + S.front + S.light + scr(d.light);
+  const sf = B.surf(s * 1.15), go = 0.2 * sf.fwd, dx = 0.3, dz = 5.15, cam = { ...DP.cam("OUT"), x: 1.75, z: 2.7, h: 1.3, head: lerp(-36.5, -34, soft(0, 1.2, s)), f: 1300, hy: 960, cx: 540 }, S = SH.boat(cam, t, { wetFloor: 1, glow: 0.45, door: 1, glowAt: [0.9, 2, 5.6], him: 0, barrel: false });
+  const dq = st(cam, dx + go * 0.3, dz + go), lx = dx - 0.62 + go * 0.3, lz = dz - 0.8 + go; D11.sl = s / L;
+  const V = put(drag(), s, cam, lx, lz, 62), gp = V.at.grip, d = B.draug("take", { ...dq, t, u: 1, hand: [gp.x + 34, gp.y + 6], aim: 172, handScale: 0.85, turn: 35, wave: sf.p, sway: sf.sway, lean: 0.25 + 0.3 * sf.lean, part: 1, open: 1, glow: 0.35, look: [gp.x, gp.y - 100] });
+  const O = o < -0.45 ? { svg: "" } : put(mk("r11", () => N.rush({ a: ola(), t0: 5, t1: 6, bowl: false })), 1.2 + o, cam, lerp(-2.75, -1.85, out3((o + 0.45) / 0.75)), 5.9, 60);
+  return S.back + S.light + O.svg + SH.shadowUnder(cam, dx + go * 0.3, dz + go, 1.1) + d.back + SH.shadowUnder(cam, lx, lz, 0.45) + V.svg + d.front + d.hands + S.mid + S.front + scr(d.light);
 };
 // ================================================================ 12A: the snatch and the throw
 STATE["12A"] = (t, x) => ({ t, s: x.s, L: x.f1 - x.f0, talk: x.talk("L09", t) });
-const F12 = { talk: 0 };
+const F12 = { talk: 0, has: true }, bowl12 = (p) => (F12.has ? bowlArt()(p) : "");
 PIC["12A"] = ({ t, s, L, talk }) => {
-  const cam = DP.cam("OUT", { zoom: 1.35, px: 250, py: 960, dhead: -6 }), S = SH.boat(cam, t, { wetFloor: 1, glow: 0.9, door: 1, him: 0, barrel: false }), q0 = st(cam, 0.6, 6.0); D11.sl = s / 2; F12.talk = talk;
-  const V = put(drag(false), s, cam, -0.3, 5.6, 70), gp = V.at.grip, d = B.draug("take", { ...q0, t, u: 0.8, hand: [gp.x + 34, gp.y + 6], aim: 172, handScale: 0.85, part: 1, open: 1, glow: 0.4, look: [400, 900] });
-  const O = put(mk("r12", () => N.rush({ a: ola(), target: [0, 7.6, 4], bowl: bowlArt(), face: () => ({ talk: F12.talk }) })), s, cam, -0.72, 4.25, 66), p = DX.porridge({ from: [O.at.rim.x, O.at.rim.y], to: [d.at.face[0], d.at.face[1]], u: clamp((s - 0.62) / (L - 0.6)) * 0.45, m: 560, t });
-  return S.back + d.back + V.svg + d.front + d.hands + O.svg + p.svg + p.steam + S.mid + S.front + S.light + scr(d.light);
+  const cam = { ...DP.cam("OUT"), x: 1.75, z: 2.3, h: 1.05, head: -38, f: 1620 + 60 * s / L, hy: 1080, cx: 540 }, S = SH.boat(cam, t, { wetFloor: 1, glow: 0.45, door: 1, him: 0, barrel: false }); D11.sl = s / 2; F12.talk = talk;
+  F12.has = s > 0.3; const V = put(drag(!F12.has), s, cam, -0.02, 4.75, 66), gp = V.at.grip, d = B.draug("take", { ...st(cam, 0.62, 5.5), t, u: 0.8, hand: [gp.x + 34, gp.y + 6], aim: 172, handScale: 0.85, part: 1, open: 1, glow: 0.35, look: [380, 1000] });
+  const O = put(mk("r12", () => N.rush({ a: ola(), target: [0, 7.6, 4], bowl0: [0.05, 2.55, 1.75], bowl: bowl12, face: () => ({ talk: F12.talk }) })), s, cam, -0.6, 4.25, 66), p = DX.porridge({ from: [O.at.rim.x, O.at.rim.y], to: [d.at.face[0], d.at.face[1]], u: clamp((s - 0.62) / (L - 0.6)) * 0.45, m: 620, t });
+  return S.back + S.light + d.back + SH.shadowUnder(cam, -0.02, 4.75, 0.45) + V.svg + d.front + d.hands + SH.shadowUnder(cam, -0.6, 4.25, 0.5) + O.svg + p.svg + p.steam + S.mid + S.front + scr(d.light);
 };
 // ================================================================ 12B: the hit; all shut from the hit outward; the dark
 STATE["12B"] = (t, x) => { const s = t - x.f0 - 0.1; return { t, s, L: x.f1 - x.f0 }; };   // s = seconds since the hit
