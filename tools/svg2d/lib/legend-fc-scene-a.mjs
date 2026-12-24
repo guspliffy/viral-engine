@@ -46,7 +46,7 @@ function s1(s, t, x) {
 // ================================================================ 2: one dash of the bark is an eye
 function s2(s, t, x) {
   const tr = on(s, .5, .6) * (1 - on(s, .8, .9)), open = .0 + .1 * tr * (0.5 + .5 * wave(s, 11)) + on(s, .8, 1.15, out), lk = keys(s, [[1.1, [0, 0]], [1.22, [-.75, .1]], [1.36, [-.7, .2]], [1.52, [.85, -.8]], [2, [.85, -.8]]]);
-  const br = 1 + .006 * wave(s, .3), mit = PP.openMitten({ x: 800, y: 560 + 5 * wave(s, .3), k: 620, ang: 168, t: s, u: 0, side: 1 });
+  const br = 1 + .006 * wave(s, .3), mit = PP.openMitten({ x: 800, y: 590 + 5 * wave(s, .3), k: 470, ang: 172, t: s, u: 0, side: 1 });
   const kn = FR.form(FR.C([[1240, 1130], [1010, 1190], [890, 1330], [900, 1480], [1010, 1700], [1040, 2060], [1240, 2060]]), M.coatL, 13, FR.fill(FR.C([[1240, 1330], [1060, 1420], [1040, 1620], [1090, 2060], [1240, 2060]]), M.coatLS) + FR.line(FR.O([[1010, 1270], [950, 1370], [970, 1500]]), M.coatLL, 9), 3);
   return G(FP.push((1.02 + .05 * ez(s / 2)) * br, [470, 1000]), CH.barkWall({ t: s, k: 300, eye: { x: 470, y: 1000 + 5 * tr * wave(s, 13), r: 210, open, look: lk }, dark: .12 }) + kn + mit.svg);
 }
@@ -63,10 +63,16 @@ function s3b(s, t, x) {
   return stage(S, c.svg, FP.push(1 + .05 * ez(s / 1.7), [560, 1090]));
 }
 // ================================================================ 9A: the ribs close round their boots.  9B: up through the tree tops into the moon
+// a rib that bends in like a finger: B its foot on the rail, T its tip when closed, u 0 it lies along the rail .. 1 closed
+function rib(B, T, u, sd, w = 40) {
+  const K = [lerp(B[0] + sd * 6, B[0] + sd * 92, u), lerp(B[1] - 150, B[1] - 118, u)], t0 = [B[0] + sd * 22, B[1] - 262], bow = Math.sin(u * Math.PI) * 60, tip = [lerp(t0[0], T[0], u), lerp(t0[1], T[1], u) - bow], q = (a, b, r0, r1) => { const an = Math.atan2(b[1] - a[1], b[0] - a[0]), nx = -Math.sin(an), ny = Math.cos(an); return FR.C([[a[0] + nx * r0, a[1] + ny * r0], [b[0] + nx * r1, b[1] + ny * r1], [b[0] + Math.cos(an) * r1, b[1] + Math.sin(an) * r1], [b[0] - nx * r1, b[1] - ny * r1], [a[0] - nx * r0, a[1] - ny * r0]], true, .25); };
+  const li = (a, b, r) => FR.line(FR.O([[a[0] - r * .3, a[1] - r * .3], [b[0] - r * .3, b[1] - r * .3]]), M.woodL, 6);
+  return FR.form(q(K, tip, w * .42, w * .16), M.wood, 9, li(K, tip, w * .4), 3) + FR.form(q(B, K, w * .5, w * .46), M.wood, 9, li(B, K, w * .5), 5) + FR.form(FR.oval(K[0], K[1], w * .6, w * .56), M.woodL, 9, "", 7);
+}
 function s9a(s, t, x) {
-  const cl = (i) => .5 * on(s, .15 + .045 * i, .6 + .045 * i), hg = (at) => ({ at, pose: "relax" });
-  const c = CR.crew({ t: s + 2, canoe: { fit: { seat: 1, x: 610, y: 330, k: 235 }, yaw: 20, pitch: 50, D: 12, eyes: 0, clench: cl }, men: { all: { legs: true, expr: "afraid", pitch: 22, look: [0, 1] }, louis: { hide: true }, pierre: { hide: true } } });
-  return stage(FS.sky("CLOSE", { t: s }), c.svg, FP.push(1 + .05 * ez(s / 1.13), [540, 1200]));
+  const cl = (i) => .8 * on(s, .1 + .04 * i, .6 + .04 * i), hg = (at) => ({ at, pose: "relax" });
+  const c = CR.crew({ t: s + 2, canoe: { fit: { seat: 0, x: 540, y: 330, k: 205 }, yaw: 10, pitch: 50, D: 12, eyes: 0, clench: cl }, men: { all: { legs: true, expr: "afraid", pitch: 22, look: [0, 1] }, louis: { yaw: 6, pitch: 24 }, pierre: { hide: true } } });
+  return stage(FS.sky("CLOSE", { t: s }), c.svg + [[[232, 1050], [545, 1175], 1, .3], [[938, 1010], [600, 1190], -1, .36], [[322, 1262], [548, 1290], 1, .42], [[955, 1240], [605, 1300], -1, .48]].map(([B, T, sd, a]) => rib(B, T, on(s, a, a + .42), sd)).join(""), FP.push(1 + .05 * ez(s / 1.13), [540, 1200]));
 }
 function burstSnow(s, x, y, k, seed, n = 34) {      // clods and dust that fly up and fall back: s = seconds since the burst
   if (s <= 0 || s > 1.5) return ""; let a = "", b = ""; for (let i = 0; i < n; i++) { const g = -Math.PI / 2 + (hash(seed + i) - .5) * 2.7, v = k * (.6 + 1.5 * hash(seed * 2 + i)), X = x + Math.cos(g) * v * out(s / 1.1), Y = y + Math.sin(g) * v * out(s / 1.1) + k * .75 * s * s, r = k * (.02 + .055 * hash(seed * 5 + i)) * (1 - s / 1.6); (i % 3 ? (a += FR.oval(X, Y, r, r * .85)) : (b += FR.oval(X, Y, r * 1.9, r * 1.4))); }
@@ -82,7 +88,7 @@ const rail = (o, fit) => fit;
 function s17a(s, t, x) {
   const S = FS.sky("SIDE", { t: t, light: true, wave: 1 }), lean = over(s, 0, .5), wv = wave(s, 2.3), bob = 5 * wave(s, .5), X = 520 + 26 * lean, Y = 840 + bob;
   const c = CR.crew({ t: s + 3, canoe: { fit: { seat: 0, x: 510, y: 860 + bob, k: 150 }, yaw: 62, pitch: 9, D: 24, nose: 6 - 2 * lean, roll: 3 * lean, eyes: 0, clench: .5 }, paddle: { phase: .2, up: .5, a: .3, who: BEHIND }, men: { all: { expr: "smile", look: [.7, 0] },
-    louis: { yaw: 22, headYaw: 12, dx: .18 * lean, dy: .06 * lean, bow: 16 * lean, lean: 10 * lean, expr: "laugh", look: [-.5, .8], hands: { R: { at: [X + 235 + 75 * wv, Y - 190 + 22 * Math.abs(wv)], pose: "flat", palm: "us", aim: [.35 * wv, -1, 0], z: .5 }, L: { at: [X - 150, Y + 330], pose: "grip" } } }, pierre: { expr: "stern" } } });
+    louis: { yaw: 22, headYaw: 12, dx: .18 * lean, dy: .06 * lean, bow: 16 * lean, lean: 10 * lean, expr: "laugh", look: [-.5, .8], hands: { R: { at: [X + 235 + 75 * wv, Y - 150 + 22 * Math.abs(wv)], pose: "flat", palm: "us", aim: [.35 * wv, -1, 0], z: .5 }, L: { at: [X - 150, Y + 330], pose: "grip" } } }, pierre: { expr: "stern" } } });
   return stage(S, c.svg, FP.push(1 + .03 * s, [540, 960]));
 }
 const HEM = (dy) => [[-160, -400], [1240, -400], [1240, 1290 + dy], [1010, 1352 + dy], [760, 1385 + dy], [520, 1370 + dy], [300, 1392 + dy], [120, 1340 + dy], [-160, 1300 + dy]];
@@ -135,7 +141,7 @@ function s19(s, t, x) {
 // ================================================================ 20: her cross in his mitten
 function s20(s, t, x) {
   const why = x.word("L19", "why.") - x.t0, u = 1 - on(s, .2, .9) + .16 * on(s, why, why + .5), S = FS.sky("CLOSE", { t: t + 9, smoulder: { x: 560, y: 1850, r: 980 + 60 * wave(s, 3.1), a: .62 + .14 * wave(s, 2.3) * wave(s, 5.1) } }), bob = 6 * wave(s, .5);
-  const m = PP.openMitten({ x: 530, y: 1000 + bob, k: 1000, ang: -80, t: s, u: clamp(u) }), p = m.at.palm, sw = 16 * wave(s, .55);
+  const m = PP.openMitten({ x: 590, y: 1010 + bob, k: 960, ang: -80, t: s, u: clamp(u) }), q0 = m.at.palm, p = [q0[0], q0[1] + 130 * on(u, .45, .95)], sw = 16 * wave(s, .55);
   const cr = PP.crossPendant({ x: p[0] + 6, y: p[1] - 130, k: 1180, ang: 6, t: s, glow: .55 * on(s, .7, 1.1) * (1 - .4 * on(s, 1.6, 2.4)), chain: [[p[0] - 236 + sw, p[1] + 400], [p[0] - 244 + sw * .6, p[1] + 230], [p[0] - 222, p[1] + 60], [p[0] - 150, p[1] - 90], [p[0] - 60, p[1] - 160], [p[0] + 6, p[1] - 130]] });
   return stage(S, m.back + cr.svg + m.front, FP.push(1 + .07 * ez(s / x.d), [530, 960]));
 }
@@ -162,7 +168,7 @@ function s22a(s, t, x) {
 }
 function s22b(s, t, x) {
   const hit = .24, S = FL.field("SNOWFEET", { t, feet: true, hole: on(s, hit, hit + .08), warm: 1 }), d = [540, 1080], y = lerp(-260, d[1] - 40, inn(s / hit)), sink = on(s, hit, hit + .12, out);
-  const cr = PP.crossPendant({ x: d[0] - 6, y: y + 34 * sink, k: 560, ang: lerp(-30, 24, clamp(s / hit)), t: s, glow: .5 * on(s, hit, hit + .1), chain: s < hit ? [[d[0] + 20, y - 190], [d[0] - 20, y - 90], [d[0] - 6, y]] : [[d[0] + 96, d[1] - 12], [d[0] + 62, d[1] - 40], [d[0] + 20, d[1] - 26], [d[0] - 6, d[1] - 6]] });
+  const cr = PP.crossPendant({ x: d[0] - 6, y: y + 34 * sink, k: 820, ang: lerp(-30, 24, clamp(s / hit)), t: s, glow: .5 * on(s, hit, hit + .1), chain: s < hit ? [[d[0] + 20, y - 190], [d[0] - 20, y - 90], [d[0] - 6, y]] : [[d[0] + 96, d[1] - 12], [d[0] + 62, d[1] - 40], [d[0] + 20, d[1] - 26], [d[0] - 6, d[1] - 6]] });
   return stage(S, cr.svg + burstSnow(s - hit, d[0], d[1] + 10, 130, 5, 22), FP.push(1 + .04 * ez(s / .77), d));
 }
 // ================================================================ 23: calm
@@ -171,7 +177,7 @@ function s23(s, t, x) {
   const bob = 0;
   return hero({ t: s + 9, z: lerp(1.02, 1.07, s / x.d), speed: .55, wind: [.25, -.1], breath: .7, paddle: { phase: ph, who: BEHIND, a: on(s, 1.4, 1.9), up: .15 * (1 - on(s, 1.4, 1.9)) },
     men: { all: { dy: .05 * sink, expr: { from: "afraid", to: "relief", u: on(s, .1, .6) } }, leon: { dy: .05 * sink, expr: { from: "afraid", to: "laugh", u: on(s, .4, .8) }, shake: .9 * on(s, .6, .9), headYaw: -14, pitch: -6 * on(s, .6, 1) }, tom: { dy: .05 * sink - .22, dx: .12, expr: { from: "afraid", to: "cryLaugh", u: on(s, .4, .9) }, tear: on(s, .8, 1.3) }, pierre: { dy: .05 * sink, blink: on(s, .7, 1), pitch: 8 * on(s, .7, 1), expr: "relief" },
-      louis: { dy: .04 * sink, expr: { from: "relief", to: "smile", u: on(s, .6, 1.1) }, look: [-.1, lerp(.2, .5, on(s, 1.6, 2.2))], pitch: lerp(-4, 5, on(s, .5, 1.2)), mouthU: 0, hands: { ...(wipe > .01 ? { L: { at: [lerp(230, 380 + 130 * sl, wipe), lerp(1080, 560, wipe)], pose: "flat", aim: [.9, -.35 * wipe - .1, 0], palm: "away", z: 1.0, swing: 60 } } : {}), R: { at: [712, 1262], pose: "grip", aim: [-.6, .8, .2] } } } },
+      louis: { dy: .04 * sink, expr: { from: "relief", to: "smile", u: on(s, .6, 1.1) }, look: [-.1, lerp(.2, .5, on(s, 1.6, 2.2))], pitch: lerp(-4, 5, on(s, .5, 1.2)), mouthU: 0, hands: { ...(wipe > .01 ? { L: { at: [lerp(230, 380 + 130 * sl, wipe), lerp(1080, 520, wipe)], pose: "flat", aim: [.9, -.35 * wipe - .1, 0], palm: "away", z: 1.0, swing: 60 } } : {}), R: { at: [712, 1262], pose: "grip", aim: [-.6, .8, .2] } } } },
     after: (c) => breath(s - .3, ...c.men[0].at.mouth, 300, -.7, 4) + breath(s - .45, c.men[3].at.mouth[0], c.men[3].at.mouth[1], 120, 1, 9) });
 }
 // ================================================================ 24: he says it.  25: nobody breathes
@@ -194,41 +200,53 @@ function s26(s, t, x) {
   return stage(S, m.back + lo.svg + le.svg + m.front, FP.push(1 + .06 * ez(s / 2.2), [540, 1000]));
 }
 // ================================================================ 27: it rolls over, it closes, a mitten
-const FALLERS = { louis: { a: [650, 640], b: [585, 1420], k: 128, r: [10, 24], yaw: 10, hands: [[-1.55, -.55], [1.5, -.9]] }, leon: { a: [560, 620], b: [250, 1010], k: 116, r: [-20, -64], yaw: 18, hands: [[-1.7, -.2], [1.7, -.5]] }, tom: { a: [460, 610], b: [850, 1070], k: 108, r: [20, 58], yaw: -16, hands: [[-1.5, -.8], [1.6, .1]] }, pierre: { a: [380, 600], b: [530, 900], k: 98, r: [0, 150], yaw: 0, hands: [[-1.5, -.4], [1.5, -.8]] } };
+const FALLERS = { louis: { a: [650, 640], b: [600, 1270], k: 98, r: [10, 22], yaw: 10, hands: [[-1.55, -.55], [1.5, -.9]] }, leon: { a: [560, 620], b: [215, 930], k: 92, r: [-20, -38], yaw: 18, hands: [[-1.7, -.2], [1.7, -.5]] }, tom: { a: [460, 610], b: [905, 960], k: 84, r: [20, 40], yaw: -16, hands: [[-1.5, -.8], [1.6, .1]] }, pierre: { a: [380, 600], b: [560, 690], k: 78, r: [0, 118], yaw: 0, hands: [[-1.5, -.4], [1.5, -.8]] } };
 const turn = (o, a, [vx, vy], k) => { const r = a * Math.PI / 180; return [o[0] + k * (vx * Math.cos(r) - vy * Math.sin(r)), o[1] + k * (vx * Math.sin(r) + vy * Math.cos(r))]; };
 // one man who falls: drawn upright round his own head, the whole man turned
 function faller(who, X, Y, k, ang, q, s, o = {}) { const kick = wave(s, 1.9, k / 50), at = (i, sg) => [X + k * (q.hands[i][0] + .16 * kick * sg), Y + k * (q.hands[i][1] - .18 * kick)]; return rot(PP.person(who, { x: X, y: Y, k, yaw: q.yaw, headYaw: q.yaw * .4, pose: "walk", step: .2 + s * 1.3, t: s, gag: who === "leon" ? 1 : undefined, expr: "terror", look: [0, .6], sway: 1, hands: { L: { at: at(0, 1), pose: "flat", palm: "us", aim: [-.5, -1, 0], z: .3 }, R: { at: at(1, -1), pose: "flat", palm: "us", aim: [.5, -1, 0], z: .3 } }, ...o }).svg, ang, X, Y + k * 1.6); }
 function s27a(s, t, x) {
-  const S = FS.sky("UP", { t: 84, open: true }), r = on(s, 0, .9), c = CH.canoe({ t: s + 1, fit: { seat: "mid", x: 540, y: 660 - 60 * r, k: 40 }, yaw: 70, pitch: -10, D: 34, nose: 4 - 8 * r, roll: 180 * r, eyes: 1, look: [580, 1300], lift: .5 * r });
+  const S = FS.sky("UP", { t: 84, open: true }), r = on(s, 0, .9), c = CH.canoe({ t: s + 1, fit: { seat: "mid", x: 540, y: 640 - 60 * r, k: 40 }, yaw: 70, pitch: -10, D: 34, nose: 4 - 8 * r, roll: 180 * r, eyes: 1, look: [580, 1300], lift: .5 * r });
   let men = ""; for (const w of ["pierre", "tom", "leon", "louis"]) { const q = FALLERS[w], f = clamp((s - .38) / 1.12), g = f * (.45 + .55 * f); if (f <= 0) continue; men += faller(w, lerp(q.a[0], q.b[0], out(f)), lerp(q.a[1], q.b[1], g), q.k * lerp(.45, 1, out(f * 1.3)), lerp(q.r[0], q.r[1], f), q, s); }
   const seated = s < .38 ? c.at.seats.map((q, i) => PP.person(["louis", "leon", "tom", "pierre"][i], { x: q.x, y: q.y, k: q.k, yaw: q.yaw, roll: 180 * r, pose: "sit", legs: false, t: s, gag: i === 1 ? 1 : undefined, expr: "terror" }).front).reverse().join("") : "";
   return stage(S, c.back + seated + c.front + men, FP.push(1 + .03 * s, [540, 900]));
 }
-const DROP = { louis: [450, 700, 150, 14], leon: [650, 860, 146, -28], tom: [430, 1080, 126, 34], pierre: [640, 1260, 118, -18] };
+const DROP = { louis: [380, 760, 84, 14], leon: [690, 900, 82, -30], tom: [400, 1130, 70, 36], pierre: [665, 1290, 66, -20] };
+function jaw(side, u, t) {      // one half of the shut mouth: bark with its rail and its needles, u 0 = out of the picture, 1 = the two halves have met
+  const X = (y) => 540 - side * lerp(760, 0, u) - side * 330 * (1 - u) * Math.sin(Math.PI * clamp((y + 100) / 2100)) * -1 + 13 * Math.sin(y / 170), id = FC.uid("jaw"), Y = [-160, 60, 300, 560, 820, 1080, 1340, 1600, 1840, 2080], ed = Y.map((y) => [X(y), y]), out_ = side > 0 ? -500 : 1580, d = FR.C([...ed, [out_, 2080], [out_, -160]], true, .3), ln = FR.O(ed), sh = (q) => FR.O(ed.map(([a, b]) => [a - side * q, b]));
+  let th = ""; for (let i = 0; i < 17; i++) { const y = -70 + i * 122 + (side > 0 ? 0 : 61), x0 = X(y) - side * 14, l = 92 + 46 * hash(i * 3 + side + 5); th += FR.P([[x0, y - 17], [x0 + side * l, y + 12 * (hash(i + 2) - .5)], [x0, y + 17]]); }
+  const eyes = [[300, 420, 105], [180, 830, 88], [330, 1130, 76], [170, 1440, 98], [330, 1640, 60]].map(([a, b, r], i) => ({ x: side > 0 ? a : 1080 - a + 20 * (i % 2), y: b + side * 40, r, open: 1, look: [side * .9, 0] }));
+  return `<path d="${th}" fill="${M.needle}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${G(`translate(${(-side * 760 * (1 - u)).toFixed(1)} 0)`, CH.barkWall({ t, k: 230, dark: .3, seed: side > 0 ? 2 : 6, more: eyes }))}</g>` + FR.line(ln, INK, 62) + FR.line(ln, M.wood, 44) + FR.line(sh(8), M.woodL, 9) + FR.line(sh(-13), M.woodS, 9);
+}
 function s27b(s, t, x) {
-  const S = FS.sky("JAWS", { t: 86 }), come = on(s, 0, .6, out), grab = on(s, 1.05, 1.5), shut = on(s, 1.4, 1.6), jx = s > 1.6 ? 16 * Math.exp(-(s - 1.6) * 14) * Math.cos((s - 1.6) * 60) : 0;
-  const c = CH.canoe({ t: s + 1, fit: { seat: "mid", x: 540, y: lerp(1500, 1120, come), k: lerp(40, 58, come) }, yaw: 180, pitch: 58, D: 30, open: 1 - shut, gape: 1 - .8 * shut, lift: 1 - shut, grab: (i) => clamp(grab * 1.35 - .03 * i), fingers: "front", eyes: 1, look: [540, 960] });
-  let men = ""; if (shut < 1) for (const [w, [X, Y, k, a]] of Object.entries(DROP).reverse()) { const f = s / 1.6, q = FALLERS[w]; men += faller(w, lerp(X, 540, .35 * inn(f)), lerp(Y - 330, Y + 60, out(f * 1.1) * .75 + f * .25), k * lerp(1.18, .8, f), a * (.4 + f), q, s + 1); }
-  return stage(S, G(FP.push(1, [540, 960], jx, 0), c.back + men + c.front), FP.push(1 + .03 * ez(s / 1.8), [540, 1000]));
+  const S = FS.sky("JAWS", { t: 86 }), come = on(s, 0, .6, out), grab = on(s, .8, 1.35), shut = on(s, 1.22, 1.55, inn), jx = s > 1.55 ? 20 * Math.exp(-(s - 1.55) * 13) * Math.cos((s - 1.55) * 62) : 0;
+  const c = shut >= 1 ? { back: "", front: "" } : CH.canoe({ t: s + 1, fit: { seat: "mid", x: 540, y: lerp(1500, 1130, come), k: lerp(42, 62, come) }, yaw: 180, pitch: 58, D: 30, open: 1, gape: 1, lift: 1, grab: (i) => clamp(grab * 1.35 - .03 * i), fingers: "front", eyes: 1, look: [540, 960] });
+  let men = ""; if (shut < 1) for (const [w, [X, Y, k, a]] of Object.entries(DROP).reverse()) { const f = s / 1.55, q = FALLERS[w]; men += faller(w, lerp(X, 540, .3 * inn(f)), lerp(Y - 300, Y + 70, out(f * 1.1) * .7 + f * .3), k * lerp(1.25, .85, f), a * (.4 + f), q, s + 1); }
+  return stage(S, G(FP.push(1, [540, 960], jx, 0), c.back + men + c.front + (shut > 0 ? jaw(1, shut, s) + jaw(-1, shut, s) : "")), FP.push(1 + .03 * ez(s / 1.8), [540, 1000]));
 }
 function s27c(s, t, x) {
   const hit = .25, S = FL.field("SNOWFEET", { t: 87, feet: false, warm: .2, hole: .55 * on(s, hit, hit + .06), snow: 0 }), y = lerp(-240, 1066, inn(s / hit)), fl = [[330, 300, 0], [780, 60, 1]].map(([X, Y, i]) => FR.oval(X + 26 * wave(s, .5, i / 2), Y + 520 * s, 9, 8)).join("");
   return stage(S, FR.mittenDrop({ x: 540, y, k: 2.1, ang: lerp(-130, -62, clamp(s / hit)) }).svg + burstSnow(s - hit, 540, 1130, 150, 8, 18) + `<path d="${fl}" fill="${M.snowL}"/>`);
 }
 // ================================================================ 29: a year later, frame 0 again
+const T29 = 4.6;      // a stretch of its clock in which neither of the big eyes blinks
 function s29(s, t, x) {
-  const S = FS.sky("ATUS", { t: t, speed: 1 }), z = lerp(1, 1.07, s / x.d), us = on(s, 1.2, 1.34), gp = keys(s, [[.5, 0], [1.1, .18], [1.9, .08]]);
-  const c = CR.crew({ ...V.grown, t: s + 2, canoe: { ...V.grown.canoe, look: [540, 1100], gape: gp, wind: [.4, -.3] }, paddle: { phase: s * .62 }, men: { all: { grown: 1, expr: "stern", idle: 0, look: [0, 0] }, louis: { mouthHand: "L", mouthU: 1, expr: "terror", idle: .4, look: [lerp(-.9, 0, us), lerp(-.3, .05, us)], tear: .6 * on(s, 1.5, 2) } } });
-  return S.back + G(FP.push(z, [540, 1000], 0, 8 * wave(s, .62)), c.svg) + S.front + S.light;
+  const S = FS.sky("ATUS", { t: t, speed: 1, clouds: false }), dr = 9 * s, z = lerp(1, 1.07, s / x.d), us = on(s, 1.2, 1.34), gp = keys(s, [[.5, 0], [1.1, .18], [1.9, .08]]);
+  const c = CR.crew({ ...V.grown, t: s + T29, canoe: { ...V.grown.canoe, look: [540, 1100], gape: gp, wind: [.4, -.3] }, paddle: { phase: s * .62 }, men: { all: { grown: 1, expr: "stern", idle: 0, look: [0, 0] }, louis: { mouthHand: "L", mouthU: 1, expr: "terror", idle: .4, look: [lerp(-.9, 0, us), lerp(-.3, .05, us)], tear: .6 * on(s, 1.5, 2) } } });
+  const bk = (X, Y, w, h, sd) => FS.bank(X, Y, w, h, { seed: sd });      // three banks instead of the nine of the set: a frame stays under 700 KB
+  return S.back + bk(60 - dr, 520 - dr, 460, 120, 31) + bk(1010 + dr, 640 - dr * .8, 420, 120, 44) + bk(1000 + dr, 1210, 380, 100, 52) + G(FP.push(z, [540, 1000], 0, 8 * wave(s, .62)), c.svg) + S.front + S.light;
 }
 // ================================================================ 31: it tears
 function s31a(s, t, x) {
-  const S = FS.sky("UP", { t: 98, open: true }), sp = on(s, 0, .85, out), f = inn((s - .25) / .95), X = 540 - 300 * f, Y = 800 + 1000 * f;
-  const c = CR.crew({ t: s + 2, canoe: { fit: { seat: "mid", x: X, y: Y, k: 50 }, yaw: 60 - 20 * f, pitch: -24, D: 30, nose: 4 - 34 * f, roll: 22 * f, split: sp, gape: .5, wounds: 1, eyes: (e) => 1 - on(s, .15 + .7 * e.u, .22 + .7 * e.u), look: [540, 1600], wind: [.7, -1] }, men: { all: { grown: 1, expr: "stern", idle: 0 } } }), k = c.c.at.px([0, 0, 0]);
-  let spl = ""; for (let i = 0; i < 22; i++) { const a = hash(i + 40) * 6.283, v = 260 + 620 * hash(i + 9), px = X + Math.cos(a) * v * out(s), py = Y - 200 * f + Math.sin(a) * v * out(s) * .8 + 420 * s * s, r = a + s * 7 * (hash(i) - .5), l = 16 + 46 * hash(i * 3); spl += FR.P([[px - Math.cos(r) * l, py - Math.sin(r) * l], [px + Math.sin(r) * 7, py - Math.cos(r) * 7], [px + Math.cos(r) * l, py + Math.sin(r) * l], [px - Math.sin(r) * 6, py + Math.cos(r) * 6]]); }
-  const li = on(s, 0, .12) * (1 - on(s, .55, 1.1)), ray = Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 6.283 + .3, r0 = 60, r1 = 330 + 190 * hash(i + 3), w = .045; return FR.P([[k[0] + Math.cos(a) * r0, k[1] + Math.sin(a) * r0], [k[0] + Math.cos(a - w) * r1, k[1] + Math.sin(a - w) * r1], [k[0] + Math.cos(a + w) * r1, k[1] + Math.sin(a + w) * r1]]); }).join("");
-  return stage(S, FR.glow(k[0], k[1], 620, M.silverL, .75 * li) + FR.fill(ray, M.silverL, .4 * li) + c.svg + FR.glow(k[0], k[1], 230, M.silverL, .9 * li) + `<path d="${spl}" fill="${M.bark}" stroke="${INK}" stroke-width="4"/>`, FP.push(1, [540, 960], 14 * wave(s, 10) * Math.exp(-s * 4), 0));
+  const S = FS.sky("UP", { t: 98, open: true }), sp = on(s, 0, .7, out), f = inn((s - .3) / .9), X = 520 + 170 * f, Y = 800 + 1050 * f, ap = on(s, .32, .95, inn);
+  const c = CR.crew({ t: s + 2, canoe: { fit: { seat: "mid", x: X, y: Y, k: 46 }, yaw: 60, pitch: -24, D: 30, nose: 4 - 16 * f, split: sp, gape: .5, wounds: 1, eyes: (e) => 1 - on(s, .15 + .6 * e.u, .22 + .6 * e.u), look: [540, 1600], wind: [.7, -1] }, men: { all: { grown: 1, expr: "stern", idle: 0 } } }), k = c.c.at.px([0, 0, 0]);
+  const cut = [[-30, -900], [26, -300], [-34, -190], [30, -110], [-26, -30], [34, 50], [-22, 130], [24, 260], [-20, 900]].map(([a, b]) => [k[0] + a, k[1] + b]), id = FC.uid("tear"), half = (sd) => { const e = sd > 0 ? 3000 : -2000, cl = FC.uid("half"); return `<clipPath id="${cl}"><path d="${FR.P([...cut, [e, k[1] + 900], [e, k[1] - 900]])}"/></clipPath><g transform="translate(${(sd * 120 * ap).toFixed(1)} ${(30 * ap).toFixed(1)}) rotate(${(sd * 34 * ap).toFixed(2)} ${k[0].toFixed(1)} ${k[1].toFixed(1)})"><g clip-path="url(#${cl})"><use href="#${id}"/></g></g>`; };
+  const boat = ap <= 0 ? c.svg : `<defs><g id="${id}">${c.svg}</g></defs>` + half(-1) + half(1);
+  let spl = ""; for (let i = 0; i < 26; i++) { const a = hash(i + 40) * 6.283, go = clamp(s - .3 * hash(i + 70), 0, 2), v = 260 + 620 * hash(i + 9), px = k[0] + Math.cos(a) * v * out(go), py = 800 + 300 * f + Math.sin(a) * v * out(go) * .8 + 420 * go * go, r = a + s * 7 * (hash(i) - .5), l = (16 + 46 * hash(i * 3)) * clamp(go * 9); if (l < 2) continue; spl += FR.P([[px - Math.cos(r) * l, py - Math.sin(r) * l], [px + Math.sin(r) * 7, py - Math.cos(r) * 7], [px + Math.cos(r) * l, py + Math.sin(r) * l], [px - Math.sin(r) * 6, py + Math.cos(r) * 6]]); }
+  const li = on(s, 0, .1) * (1 - on(s, .5, 1)), ray = Array.from({ length: 13 }, (_, i) => { const a = i / 13 * 6.283 + .3, r1 = (200 + 330 * hash(i + 3)) * (.6 + .4 * on(s, 0, .3)), w = 9 + 8 * hash(i + 8); return FR.P([[k[0] - Math.sin(a) * w, k[1] + Math.cos(a) * w], [k[0] + Math.cos(a) * r1, k[1] + Math.sin(a) * r1], [k[0] + Math.sin(a) * w, k[1] - Math.cos(a) * w]]); }).join("");
+  return stage(S, FR.glow(k[0], k[1], 620, M.silverL, .75 * li) + boat + FR.fill(ray, M.silverL, .85 * li) + FR.glow(k[0], k[1], 230, M.silverL, .9 * li) + `<path d="${spl}" fill="${M.bark}" stroke="${INK}" stroke-width="4"/>` + treeLine(), FP.push(1, [540, 960], 14 * wave(s, 10) * Math.exp(-s * 4), 0));
 }
+// the wood it falls behind (in front of the canoe)
+const treeLine = () => { let o = ""; for (const [X, Y, h, sd] of [[60, 1990, 520, 3], [215, 2010, 420, 5], [360, 2030, 340, 8], [500, 2040, 300, 4], [640, 2035, 350, 9], [775, 2020, 430, 2], [905, 2000, 520, 7], [1040, 1990, 600, 6]]) o += FR.fir({ x: X, y: Y, h, seed: sd, snow: .5 }); return o; };
 function s31b(s, t, x) {
   const cr = on(s, 0, 1.0, (u) => u), S = FL.field("BELOW", { t: 99 + s, crash: cr, settle: on(s, .7, 1.25), snow: .3 * (1 - on(s, .8, 1.2)) }), j = s < .5 ? 12 * Math.exp(-s * 7) * Math.cos(s * 55) : 0;
   return stage(S, PP.person("adele", { x: 540, y: 1405, k: 62, yaw: 172, headYaw: 150, year: true, cross: false, pose: "stand", t: Math.min(s, 1.2), idle: 0 }).svg, FP.push(1.01, [540, 960], 0, j));
