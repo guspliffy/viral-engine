@@ -291,4 +291,5 @@ console.log("per shot: rms/peak:", TJ.shots.map((s) => `${s.shot}:${rms(fm, s.t0
   console.log("clinks over 15 ms:", out.filter((o) => Math.abs(o[2]) > 15).map((o) => o[1]).join(" ") || "none", `| ${KEYITEMS.length} clinks of one recording (${KEYDUR.toFixed(3)} s)`); }
 const q = []; for (let t = 0; t + 0.25 <= DUR; t += 0.25) { const v = rms(fm, t, t + 0.25); if (v < -48) q.push(`${t.toFixed(2)}:${v.toFixed(0)}`); }
 console.log("quarter seconds under -48 dBFS (the silences are asked for: 10, 13, 18):", q.join(" ") || "none");
-console.log("silence 10:", rms(fm, W("L10", "Yellow", 0.6), S(11) - 0.02).toFixed(0), "dB | 13:", rms(fm, S(13, 1.6), VE("L13", -0.1)).toFixed(0), "dB | 18 under the line:", rms(fm, S(18, 0.5), VE("L18", -0.05)).toFixed(0), "dB, after the HIT:", rms(fm, VE("L18", 0.4), S(19) - 0.02).toFixed(0), "dB | last 0.1 s:", rms(fm, DUR - 0.1, DUR).toFixed(0));
+const fr = pcm(rest);   // the silences are asked of everything but the voices
+console.log("silence 10:", rms(fr, W("L10", "Yellow", 0.6), S(11) - 0.02).toFixed(0), "dB | 13:", rms(fr, S(13, 1.6), VE("L13", -0.1)).toFixed(0), "dB | 18 under the line:", rms(fr, S(18, 0.5), VE("L18", -0.05)).toFixed(0), "dB, after the HIT:", rms(fr, VE("L18", 0.4), S(19) - 0.02).toFixed(0), "dB | last 0.1 s of the mix:", rms(fm, DUR - 0.1, DUR).toFixed(0));
