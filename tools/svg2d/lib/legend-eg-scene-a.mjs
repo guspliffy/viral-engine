@@ -133,10 +133,12 @@ export function longingF({ t, s, miss, sink, u }) {
 }
 
 // ================================================================ 7  RISE
-const ride = make("ride", () => [EMV.rider({ a: egle, b: kids[3], yaw: 6, w: 0.2, drop: 0.93, wet: 0.12, rim: GOLD(1), wind: (t) => [0.25 * Math.sin(t * 3), 0.05] }), ...[0, 1, 2].map((i) => EMV.rider({ a: kids[i], yaw: 14 + 5 * i, w: 0.2, drop: 0.93, wet: 0.12, ...(i === 1 ? { free: "L" } : {}), rim: GOLD(1), wind: (t) => [0.25 * Math.sin(t * 3 + i), 0.05] }))]);
+// riders show their whole shins: the bare leg goes up under the hem, no gap
+const bareLeg = (P) => ({ ...P, foot: { ...P.foot, up: 1.12 } });
+const ride = make("ride", () => [EMV.rider({ a: bareLeg(egle), b: bareLeg(kids[3]), yaw: 6, w: 0.2, lap: 0.42, wet: 0.12, rim: GOLD(1), wind: (t) => [0.25 * Math.sin(t * 3), 0.05] }), ...[0, 1, 2].map((i) => EMV.rider({ a: bareLeg(kids[i]), yaw: 14 + 5 * i, w: 0.2, lap: 0.42, wet: 0.12, ...(i === 1 ? { free: "L" } : {}), rim: GOLD(1), wind: (t) => [0.25 * Math.sin(t * 3 + i), 0.05] }))]);
 export function riseF({ t, s, rise, u }) {
   const N = [-96, 0], out = soft(0.5, 0.78, rise), S = SH.shore("RISE", t, { neck: rise > 0.46 ? [892, lerp(120, 225, out), 1392] : null, spray: { t0: X.burst, x: 380, y: 1425, k: 430, near: 0.25 } }), p = K.rise(t, { u: rise });
-  const seat = p.at.riders, late = 330 * (1 - soft(0.52, 0.8, rise)), men = rise < 0.4 ? "" : ride.map((m, i) => { const [x, y, k] = seat[i]; return figs(m.at(s), camera({ x, y: y + 0.12 * k + late, k: k * 1.0, yaw: 0, tilt: 0.1 })).svg; }).reverse().join("");
+  const seat = p.at.riders, late = 330 * (1 - soft(0.52, 0.8, rise)), men = rise < 0.4 ? "" : ride.map((m, i) => { const [x, y, k] = seat[i]; const Y = y + late, sh = `<path d="${sp([[x - 0.62 * k, Y + 0.62 * k], [x - 0.1 * k, Y + 0.72 * k], [x + 0.5 * k, Y + 0.7 * k], [x + 0.5 * k, Y + 1.02 * k], [x + 0.42 * k, Y + 1.75 * k], [x + 0.1 * k, Y + 1.86 * k], [x - 0.3 * k, Y + 1.72 * k], [x - 0.58 * k, Y + 1.02 * k]], true)}" fill="${E.ink}" opacity=".34"/>`; return (i ? sh : "") + figs(m.at(s), camera({ x, y: Y + 0.12 * k, k: k * 1.0, yaw: 0, tilt: 0.1 })).svg; }).reverse().join("");
   const hh = 640 * soft(-0.05, 0.36, rise) * (1 - 0.94 * soft(0.5, 0.82, rise)), hump = K.hill(t, { x: 670, base: 1452, y: 0, w: 1120, h: hh, foam: 0, run: 1, seed: 3, open: 0.12 * soft(0.38, 0.5, rise) }), on = 0.75 + 0.25 * soft(0.02, 0.4, rise), thin = 1 - soft(0.86, 1, rise);
   return G(drift(u, 1.05, 1.0, [500, 1150]), S.back + S.mid + G(`translate(${N[0]} ${N[1]})`, p.back + p.clip(men) + p.front) + hump + op(thin, thin > 0.005 ? F.churn(t, 600, 590, 1440, { k: 62, sq: 0.07, on }) : "") + S.front + S.light);
 }
