@@ -28,6 +28,7 @@ const once = new Map(), mk = (key, f) => { if (!once.has(key)) once.set(key, f()
 // ---- helpers
 const begin = (...mood) => { DR.resetIds(); resetIds(); DR.mood(...mood); };
 const end = (s, o = {}, seed = 3) => DR.defs() + s + (o.bare ? "" : DR.grade() + DR.vignette() + DR.grain(seed));
+const thin = (s, tol = 0.6) => P.slim(s, tol);          // rounds the paths of a heavy layer (not seen at 1080): the frame stays under 700 KB
 const scr = (s) => `<g style="mix-blend-mode:screen">${s}</g>`, g = (tr, s) => `<g transform="${tr}">${s}</g>`;
 export function put(move, t, cam, x, z, yaw, o = {}) { const q = DP.at(cam, x, o.y ?? 0, z); return P.putAt(move.at(t), { x: q.x, y: q.y, m: o.m ?? q.m, yaw, tilt: o.tilt ?? clamp((cam.h - 0.7) / q.Z, 0.02, 0.6) }); }
 export function close(move, t, i, xyk, yaw, tilt = 0.08) { const f = move.at(t); return P.putAt(f, { cam: P.camAt(f.people[i], xyk, { yaw, tilt }) }); }
@@ -42,10 +43,10 @@ export const F = {};
 // 1 = the end of 17 (o.price: no cap, no vest is the state in BOTH). MOVES: run t, claw closes by 40 px, hands u from 0.4 / 0.5 / 0.8 s, push 1.00 -> 1.06 on Liv.
 F["1"] = (t = 1.2, o = {}) => {
   begin("sea"); const cam = DP.cam("ROW"), S = Y.yard(cam, t, { waterOver: 0.35, seaGlow: 0.5, snow: 0.4 });   // cross 12 stays BEHIND Ola: S.front is drawn before the children
-  const kids = put(mk("pig1", () => N.piggyback({ a: ola(), b: livSock(), look: 0.5, fear: 1, faceB: { sea: 0.3, seaFrom: 1, look: [0.5, -0.6] } })), t, cam, -0.36, 17.5, -28), cap = kids.at.cap;
+  const kids = put(mk("pig1", () => N.piggyback({ a: ola(), b: livSock(), look: 0.42, fear: 1, faceB: { expr: "fright", sea: 0.3, seaFrom: 1, look: [0.5, -0.6] } })), t, cam, -0.36, 17.5, -14), cap = kids.at.cap;
   const d = B.draug("climb", { ...st(cam, -0.2, 19.4), t, u: 1, flip: true, hand: [cap.x + 30, cap.y - 30], look: [cap.x, cap.y], part: 0.4, glow: 0.6 });
   const hand = (x, y, v, side, a) => D.groundHand({ x, y, m: 1.15 * (y - 860) / 1.39, u: clamp((t - a) / 0.35), v, side, t, seed: x }).all;
-  return end(S.back + S.mid + d.back + S.front + Y.shadowUnder(cam, -0.36, 17.5, 0.6) + S.light + hand(190, 1530, 1, 1, 0.4) + hand(850, 1500, 1, -1, 0.5) + kids.svg + d.front + d.hands + hand(640, 1790, 1, -1, 0.8) + scr(d.light), o);   // S.light BEHIND the children: it washes their colours out
+  return end(S.back + S.mid + d.back + S.front + Y.shadowUnder(cam, -0.36, 17.5, 0.6) + S.light + hand(190, 1530, 1, 1, 0.4) + hand(850, 1500, 1, -1, 0.5) + kids.svg + d.front + d.hands + hand(730, 1800, 1, -1, 0.8) + scr(d.light), o);   // S.light BEHIND the children: it washes their colours out
 };
 // 2  MOVES: part .15 -> .4 on "drowned", one 0 -> 1 on "sister", her eyes jump to it, light on her cheek.
 F["2"] = (t = 1.6, o = {}) => {
@@ -86,14 +87,14 @@ F["17B"] = (t = 1.6, o = {}) => {
 F["17C"] = (t = 1.2, o = {}) => {
   begin("sea"); const cam = DP.cam("ROW", { dz: -0.5 }), S = Y.yard(cam, t, { waterOver: 0.3, seaGlow: 0.8, snow: 0.4 });
   const d = B.draug("climb", { ...st(cam, 0.55, 19.75), t, u: 0.82, wall: Y.wallTop(cam, 0.55).y, hand: [610, 560], look: [500, 900], part: 1, glow: 0.8 });
-  const kids = put(mk("pig17c", () => N.piggyback({ a: ola(), b: livSock(), look: 0.5, shout: 1, wet: 0.6, faceB: { sea: 0.3, seaFrom: 1 } })), t, cam, -0.42, 16.3, -24);
+  const kids = put(mk("pig17c", () => N.piggyback({ a: ola(), b: livSock(), look: 0.42, shout: 1, wet: 0.6, faceB: { expr: "fright", sea: 0.3, seaFrom: 1 } })), t, cam, -0.42, 16.3, -14);
   return end(S.back + S.mid + d.back + d.front + d.hands + scr(d.light) + S.front + S.light + Y.shadowUnder(cam, -0.42, 16.3, 0.6) + kids.svg, o);
 };
 // 18  MOVES: row u = seconds / 3.2; graves follow it.
 F["18"] = (t = 2.9, o = {}) => {
   begin("sea"); const cam = DP.cam("LONGROW"), S = Y.yard(cam, t, { snow: 0.4, seaGlow: 0.4 }), R = D.row(t, { cam, u: clamp(t / 3.2) });   // the row breaks the snow itself: no `graves` in the set
   const kids = put(mk("stand18", () => N.piggyback({ a: ola(), b: livSock(), mode: "stand", look: 0.6, side: "R" })), t, cam, -2.3, 5.2, 40);
-  return end(S.back + S.mid + R.back + Y.shadowUnder(cam, -2.3, 5.2, 0.6) + kids.svg + R.mid.map((q) => q.svg).join("") + S.front + S.light, o);
+  return end(thin(S.back + S.mid + R.back, 0.8) + Y.shadowUnder(cam, -2.3, 5.2, 0.6) + thin(kids.svg, 0.8) + R.mid.map((q) => thin(q.svg, q.i > 3 ? 0.8 : 0.5)).join("") + S.front + S.light, o);
 };
 // 18E  the last second of 18: the far end, all twelve up, the free place clean between the twelfth and the wall
 const CAM18E = { world: "yard", x: 3.5, z: 9.3, h: 2.9, head: -23, f: 1650, hy: 640 };
@@ -106,7 +107,7 @@ F["18E"] = (t = 2.9, o = {}) => {
 F["4A"] = (t = 1.1, o = {}) => {
   begin("home"); const R = DO.home("TABLE", t, { outside: (b, q) => { const f = SH.farHouse(b, q, { back: 1, glow: 0.4, blink: 0 }); return f.svg + f.light; } }), [gp, op, lp] = [R.people.gran, R.people.ola, R.people.liv];
   const G = close(mk("warn", () => N.warn({ a: gran(), table: false, stool: false })), t, 0, gp, 26), O = close(mk("eat", () => N.spoonFalls({ a: ola(), table: false, drop: 9, up: 10, turn: -30, face: { expr: "listen", look: [-0.7, 0] } })), t, 0, op, -16), V = close(mk("wave", () => MOVES.wave({ a: livHome() })), t, 0, lp, 172);
-  return end(R.back + V.svg + R.mid + O.svg + G.svg + R.front + R.light, o);
+  return end(thin(R.back, 0.5) + V.svg + R.mid + O.svg + G.svg + R.front + R.light, o);
 };
 // 4B  the same, pushed to the window. MOVES: push 1 -> 1.9 in 0.9 s, blink on at 2.6 and 3.4.
 F["4B"] = (t = 2.8, o = {}) => {
@@ -118,12 +119,12 @@ F["5"] = (t = 1.8, o = {}) => {
   return end(g(DP.push(z, w, -0.4 * (w[0] - 540), 60), R.back + V.svg + R.front + R.light), o);
 };
 F["8"] = (t = 0.62, o = {}) => {
-  begin("home"); const R = DO.home("DOOR", t, {}), O = close(mk("fall8", () => N.spoonFalls({ a: ola(), table: false, turn: 40, face: { blink: 0 } })), t, 0, R.people.ola, 22);
+  begin("home"); const R = DO.home("DOOR", t, {}), O = close(mk("fall8", () => N.spoonFalls({ a: ola(), table: false, turn: 40, face: { blink: 0 } })), t, 0, [310, 1000, 300], 22);
   return end(R.back + O.svg + R.front + R.light, o);
 };
 F["24"] = (t = 1.2, o = {}) => {
-  begin("straw"); const R = DO.home("STRAW", t, { hits: [0.9, 1.9, 2.9] }), W = close(mk("watch", () => N.watch({ a: ola(), b: livHome("sock"), window: 1 })), t, 0, [410, 940, 195], 4);
-  return end(R.back + R.mid + W.svg + R.front + R.light, o);
+  begin("straw"); const R = DO.home("STRAW", t, { hits: [0.9, 1.9, 2.9] }), W = close(mk("watch", () => N.watch({ a: ola(), b: livHome("sock"), window: 1 })), t, 0, [410, 940, 195], 4), id = DR.uid("hp");
+  return end(R.back + R.mid + W.svg + `<clipPath id="${id}"><rect x="-200" y="1440" width="1500" height="700"/></clipPath><g clip-path="url(#${id})">${R.mid}</g>` + R.front + R.light, o);   // the straw heap once more over the front face of the blanket
 };
 F["25"] = (t = 2.1, o = {}) => {
   begin("straw"); const R = DO.home("NIGHTWIN", t, { hits: [0.3, 1.3] }), O = close(mk("sit25", () => N.watch({ a: ola(), b: livHome("sock") })), 0.4, 0, R.people.ola, 6), G = close(mk("win", () => N.atWindow({ a: gran(), hand: "R", side: "R" })), t, 0, R.people.gran, 112), f = G.at.flame;
@@ -131,8 +132,8 @@ F["25"] = (t = 2.1, o = {}) => {
   return end(R.back + O.svg + R.mid + G.svg + R.front + R.light + c.light, o);
 };
 F["26"] = (t = 1.7, o = {}) => {
-  begin("morn"); const R = DO.home("STRAWM", t, {}), W = close(mk("wake", () => N.wakeHim({ a: ola(), b: livHome("shoe") })), t, 1, R.people.liv, 0);
-  return end(R.back + R.mid + W.svg + R.front + R.light, o);
+  begin("morn"); const R = DO.home("STRAWM", t, {}), W = close(mk("wake", () => N.wakeHim({ a: ola(), b: livHome("shoe") })), t, 1, R.people.liv, 0), id = DR.uid("hp");
+  return end(R.back + R.mid + W.svg + `<clipPath id="${id}"><rect x="-200" y="1300" width="1500" height="800"/></clipPath><g clip-path="url(#${id})">${g("translate(0 -130)", R.mid)}</g>` + g("translate(0 -95)", R.front) + R.front + R.light, o);
 };
 
 // ================================================================ PART C: boathouse
@@ -152,7 +153,7 @@ F["9A"] = (t = 1.2, o = {}) => {
 // 9B and 10: the same framing. MOVES 9B: turnBend u .5 -> 1, part 0 -> 1, twitch at 3.1. 10: open 0 -> 1 in 5 frames from .15, mood night -> sea, steam white -> E.sea, jolt.
 const face = (t, open, o) => {
   const cam = DP.cam("FACE"), S = SH.boat(cam, t, { wetFloor: 1, glow: open, drip: 0.4, barrel: false }), d = B.draug("turnBend", { x: 700, y: 1750, m: 595, u: 1, face: [600, 660], k: 700, part: 1, open, twitch: open ? 0 : 1, look: [330, 1250], t, glow: 0.3 + 0.7 * open });
-  const V = close(mk("hold9" + open, () => N.holdBowl({ a: liv(), lift: 0.55, look: 1, bowl: bowlArt(), face: { expr: open ? "fright" : "awe", sea: open * 0.9, seaFrom: 1 } })), t, 0, [285, 1270, 270], 118), m = 270 / 0.21;
+  const V = close(mk("hold9" + open, () => N.holdBowl({ a: liv(), lift: 0.55, look: 1, bowl: bowlArt(), face: { expr: open ? "fright" : "awe", sea: open * 0.9, seaFrom: 1 } })), t, 0, [285, 1270, 270], 104), m = 270 / 0.21;
   return end(S.back + d.back + V.svg + d.front + d.hands + steamAt(V.at.steam, m, t, { h: 0.5, col: DR.mix("#ffffff", E.sea, open) }) + S.mid + S.front + S.light + scr(d.light), o);
 };
 F["9B"] = (t = 3.1, o = {}) => { begin("night"); return face(t, 0, o); };
@@ -178,7 +179,7 @@ F["12A"] = (t = 0.7, o = {}) => {
 };
 // 12B  the hit: all shut from the hit outward. MOVES: porridge u .5 at 1.0 s, snap 0 -> 1, hot 0 -> 1, dark 0 -> 1.
 F["12B"] = (t = 1.15, o = {}) => {
-  begin("sea", "night", 0.5); const cam = DP.cam("FACE"), S = SH.boat(cam, t, { wetFloor: 1, glow: 0.3, barrel: false }), d = B.draug("flinch", { x: 700, y: 1750, m: 595, u: 0.5, face: [600, 700], k: 760, part: 1, open: 1, snap: 0.5, hit: [520, 720], hot: 0.8, hand: [300, 1480], t, look: [330, 1250] }), p = DX.porridge({ from: [60, 1500], to: [540, 760], u: 0.6, m: 700, t });
+  begin("sea", "night", 0.5); const cam = DP.cam("FACE"), S = SH.boat(cam, t, { wetFloor: 1, glow: 0.3, barrel: false }), d = B.draug("flinch", { x: 700, y: 1750, m: 595, u: 0.5, face: [600, 700], k: 760, part: 1, open: 1, snap: 0.5, hit: [520, 720], hot: 0.5, hand: [300, 1480], t, look: [330, 1250] }), p = DX.porridge({ from: [60, 1500], to: [540, 760], u: 0.6, m: 700, t });
   return end(S.back + d.back + d.front + d.hands + p.svg + p.steam + S.mid + S.front + S.light + scr(d.light), o);
 };
 
@@ -186,8 +187,8 @@ F["12B"] = (t = 1.15, o = {}) => {
 F["13"] = (t = 2.6, o = {}) => {
   begin("sea"); const cam = DP.cam("LONG", { dh: 0.1 }), S = SH.shore(cam, t, { come: 1, glow: 1, tracks: 1 }), C = (line, rise, detail) => B.crowd(t, { cam, line, detail, rise, wave: false, dir: [0, 0] });
   const far = C([[-0.6, 6.2], [2.4, 6.6], [-3.6, 6.4], [5.2, 6.8], [-6.2, 7]], 0.55, 0), mid = C([[-1.9, 3.4], [1.0, 3.2], [3.6, 3.6], [-4.4, 3.8]], 0.7, 1), near = C([[0.2, 1.5], [-1.7, 1.4], [2.1, 1.6]], 0.85, 3);
-  const kids = put(mk("pig13", () => N.piggyback({ a: ola(), b: liv(), look: 0.5, wet: 0.2, faceB: { sea: 0.3, seaFrom: 1 } })), t, cam, -0.25, -4.05, -26, { y: 0.49, m: 760 });
-  return end(S.back + far.back + mid.back + near.back + S.mid + SH.shadowUnder(cam, -0.25, -4.05, 0.7, { y: 0.49 }) + kids.svg + S.front + S.light, o);
+  const kids = put(mk("pig13", () => N.piggyback({ a: ola(), b: liv(), look: 0.42, wet: 0.2, faceB: { sea: 0.3, seaFrom: 1 } })), t, cam, -0.25, -4.05, -14, { y: 0.49, m: 760 });
+  return end(S.back + thin(far.back + mid.back + near.back, 0.9) + S.mid + SH.shadowUnder(cam, -0.25, -4.05, 0.7, { y: 0.49 }) + kids.svg + S.front + S.light, o);
 };
 F["14"] = (t = 3.95, o = {}) => {
   begin("sea"); const cam = DP.cam("LOW", { dh: 0.1 }), S = SH.shore(cam, t, { come: 0.8 }), w = SH.wave(t), W2 = SH.blackWater({ cam, reach: w.reach, wet: w.wet, phase: t, cut: -1.9, depth: 0.5 }), b = B.boots(cam, t, { line: [[-1.6, 2.4], [-0.3, 2.2], [1.1, 2.5], [2.4, 2.4]] });
@@ -197,20 +198,20 @@ F["14"] = (t = 3.95, o = {}) => {
 // 15  MOVES: pull 0 -> 1, free 0 -> 1 from 2.4, the hand goes back with the boot (grabFoot pull).
 F["15"] = (t = 1.4, o = {}) => {
   begin("sea"); const cam = DP.cam("LOW", { dh: 0.5 }), S = SH.shore(cam, t, { come: 0.6 }), kids = P.putAt(mk("grab", () => N.piggyback({ a: ola(), b: liv(), mode: "grab", look: 0.95, side: "R", wet: 0.9, pull: 1, free: 0, faceB: { expr: "wetFoot", sea: 0.3, seaFrom: -1 } })).at(t), { x: 690, y: 1640, k: 225, yaw: 62, tilt: 0.05 }), a = kids.at.ankle, b = kids.at.boot;
-  const h = B.draug("grabFoot", { m: 700, root: [-260, 1750], hand: [lerp(a.x, b.x, 0.35), lerp(a.y, b.y, 0.35)], u: 1, t }), W2 = SH.blackWater({ from: [[-60, 1500], [1140, 1490]], to: [[-60, 2050], [1140, 2050]], m: 600, reach: 1, phase: t, glow: 0.6, depth: 1 });
+  const h = B.draug("grabFoot", { m: 700, root: [-260, 1750], hand: [lerp(a.x, b.x, 1.6), lerp(a.y, b.y, 1.6)], u: 1, t }), W2 = SH.blackWater({ from: [[-60, 1590], [1140, 1580]], to: [[-60, 2050], [1140, 2050]], m: 600, reach: 1, phase: t, glow: 0.6, depth: 1 });
   return end(S.back + S.mid + h.back + kids.svg + h.front + (h.hands ?? "") + `<g opacity=".9">${W2.back}</g>` + W2.front + S.front + S.light + scr(h.light ?? ""), o);
 };
 // 19A  the carpenter's lid slams down between Liv and the claw
 F["19A"] = (t = 0.25, o = {}) => {
   begin("sea"); const cam = DP.cam("WALL", { dz: 1.4 }), S = Y.yard(cam, t, { seaGlow: 1, waterOver: 0.5, snow: 0.4 }), L = D.lid({ cam, i: 1, wx: 0.98, wz: 18.35, heading: 128, tilt: -4, snow: 0.2 });
   const d = B.draug("climb", { ...st(cam, 1.9, 19.9), t, u: 0.95, hand: [700, 960], look: [300, 1200], part: 1, open: 1, glow: 1 }), C = D.dead("carpenter", "turn", { ...st(cam, 0.36, 18.55), t, yaw: 62, u: 1 }), K = put(mk("cr19", () => N.crouch({ a: ola(), b: livSock(), u: 1, away: 0.6 })), t, cam, 0.42, 17.45, 25);
-  return end(S.back + S.mid + d.back + C.all + d.front + d.hands + scr(d.light) + S.light + L.all + D.puff(L.at.foot[0], L.at.foot[1], 480, 0.35, 3, 1.6) + Y.shadowUnder(cam, 0.42, 17.45, 0.9) + K.svg + S.front, o);
+  return end(thin(S.back + S.mid + d.back + C.all + d.front + d.hands, 0.7) + scr(d.light) + S.light + L.all + D.puff(L.at.foot[0], L.at.foot[1], 480, 0.35, 3, 1.6) + Y.shadowUnder(cam, 0.42, 17.45, 0.9) + K.svg + S.front, o);
 };
 // 19  the whole wave breaks on the wall. MOVES: hit 0 -> 1 -> 0, splash 0 -> 1, brace u.
 F["19"] = (t = 2.6, o = {}) => {
   begin("sea"); const cam = DP.cam("WALL", { dz: -0.9, dh: 0.2, dx: -0.2 }), S = Y.yard(cam, t, { seaGlow: 1, waterOver: 0.4, snow: 0.4 }), cr = B.crowd(t, { cam, line: [[-1.5, 20.4], [0.2, 20.5], [1.9, 20.4]], dir: [0, 0], wave: false, open: 1, part: 1, detail: 3 });
   const L = D.lidWall(cam, t, { u: 1, hit: 0.8, splash: 0.5 }), R = D.wallRow(t, { cam, turn: 0, brace: 0.8, st: { lod: 2 } }), K = put(mk("cr19b", () => N.crouch({ a: ola(), b: livSock(), u: 1, away: 0.3, look: 0 })), t, cam, 0.62, 16.0, -15);
-  return end(S.back + S.mid + g("translate(0 -230)", cr.back) + S.light + L.all + R.all + Y.shadowUnder(cam, 0.62, 16.0, 0.9) + K.svg + S.front, o);   // the drowned stand ON the wall (-230 px): their faces look over the lids
+  return end(thin(S.back + S.mid, 0.8) + thin(g("translate(0 -230)", cr.back), 0.8) + S.light + thin(L.all + R.all, 0.9) + Y.shadowUnder(cam, 0.62, 16.0, 0.9) + thin(K.svg) + S.front, o);   // the drowned stand ON the wall (-230 px): their faces look over the lids
 };
 // 20A  through the gap. MOVES: gap hand u, lids gap 1 -> 0, broken 0 -> 1.
 F["20A"] = (t = 0.7, o = {}) => {
@@ -220,16 +221,16 @@ F["20A"] = (t = 0.7, o = {}) => {
 };
 // 20B  shadows on the church wall. MOVES: shadowDead u 0 -> 1 three strikes, shadow draug sways, sea light dies, mood sea -> won.
 F["20B"] = (t = 1.2, o = {}) => {
-  begin("sea", "won", 0.3); const cam = DP.cam("CHURCH"), S = Y.yard(cam, t, { snow: 0.4 }), col = DR.mix(M.chwD, E.ink, 0.45), id = DR.uid("sh"), y0 = 1440;   // y0 = foot of the wall; the shadows lie over the windows too
-  const a = D.shadowDead({ x: 215, y: y0 + 20, m: 200, u: 0.62, dir: 1, who: "carpenter", col }), b = D.shadowDead({ x: 40, y: y0 + 24, m: 185, u: 0.35, dir: 1, who: "plaits", col }), dr = B.shadowOf("break", { x: 870, y: y0 + 24, m: 205, u: 0.8, stalk: true, t }, col);
-  return end(S.back + S.mid + `<clipPath id="${id}"><rect x="0" y="610" width="1080" height="830"/></clipPath><g clip-path="url(#${id})" opacity=".82">${b.all + a.all + dr}</g>` + S.front + S.light, o);
+  begin("sea", "won", 0.3); const cam = DP.cam("CHURCH"), S = Y.yard(cam, t, { snow: 0.4 }), col = DR.mix(M.chwD, E.ink, 0.7), id = DR.uid("sh"), y0 = 1440;   // y0 = foot of the wall; the shadows lie over the windows too
+  const a = D.shadowDead({ x: 215, y: y0 + 20, m: 200, u: 0.55, dir: 1, who: "carpenter", col }), b = D.shadowDead({ x: 40, y: y0 + 24, m: 185, u: 0.35, dir: 1, who: "plaits", col }), dr = B.shadowOf("break", { x: 900, y: y0 + 24, m: 215, u: 0.8, stalk: true, t }, col);
+  return end(S.back + S.mid + `<clipPath id="${id}"><rect x="0" y="610" width="1080" height="830"/></clipPath><g clip-path="url(#${id})" opacity=".9">${b.all + a.all + dr}</g>` + S.front + S.light, o);
 };
 
 // ================================================================ PART E: the price
 F["21"] = (t = 2.2, o = {}) => {
   begin("won"); const cam = { ...DP.CAM.WALL, x: 0.75, z: 13.9, h: 2.3, hy: 700 }, S = Y.yard(cam, t, { snow: 0.3 }), L = D.lidWall(cam, t, { u: 1 }), R = D.wallRow(t, { cam, turn: 1, eyes: 1, look: [0, 0.9], step: 0 });   // high over the children: every face is free and looks down at Liv
   const O = put(mk("st21", () => MOVES.stand({ a: ola() })), t, cam, 0.4, 16.3, 172), V = put(mk("st21b", () => MOVES.stand({ a: livSock() })), t, cam, 0.92, 16.35, 186);
-  return end(S.back + S.mid + L.all + R.all + Y.shadowUnder(cam, 0.4, 16.3, 0.5) + O.svg + Y.shadowUnder(cam, 0.92, 16.35, 0.4) + V.svg + S.front + S.light, o);
+  return end(thin(S.back + S.mid + L.all, 0.9) + thin(R.all, 0.5) + Y.shadowUnder(cam, 0.4, 16.3, 0.5) + thin(O.svg) + Y.shadowUnder(cam, 0.92, 16.35, 0.4) + thin(V.svg) + S.front + S.light, o);
 };
 const CAM30 = { world: "yard", x: 4.3, z: 19.75, h: 2.2, head: -111, f: 1400, hy: 560 };   // END turned to the row (key-i7): crosses 12, 11 and their closed lids run off to the left
 const CAM22 = { world: "yard", x: 2.6, z: 18.5, h: 1.25, head: -128, f: 1500, hy: 900 };
