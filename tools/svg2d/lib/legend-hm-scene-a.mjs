@@ -74,7 +74,7 @@ const F = {
   },
   wall(S) {
     const R = DY.day("WALL", { t: S.t, sun: S.sun, melt: S.melt }), P = PP.person("rosa", { ...at("WALL", "rosa"), t: S.t, burn: 1, light: { from: [-200, 700], col: E.sunLow, a: .4 }, ...S.she }), Y = PP.person("young", { ...at("WALL", "young"), t: S.t, light: { from: [-200, 700], col: E.sunLow, a: .4 }, ...S.he });
-    return cam(S.z, S.p, R.back + P.svg + Y.svg + (R.front ?? "") + (R.light ?? ""));
+    return cam(S.z, S.p, R.back + P.svg + Y.svg + (R.front ?? "") + (R.light ?? ""), 0, 74);
   },
   near(S) {
     const R = DY.day("NEAR", { t: S.t, sun: S.sun }), Y = PP.person("young", { ...at("NEAR", "young"), t: S.t, ...S.he }), P = PP.person("rosa", { ...at("NEAR", "rosa"), t: S.t, burn: 1, ...S.she, hands: { ...(S.c > .01 ? { R: { at: mixV([560, 1420], Y.at.wristL, S.c), pose: S.c > .8 ? "grip" : "relax", aim: [.75, -.6, .3], z: .95 } } : {}) } });
