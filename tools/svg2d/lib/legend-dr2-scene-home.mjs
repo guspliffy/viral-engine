@@ -65,8 +65,8 @@ function window5(S) {
 }
 
 // ================================================================ 8  the empty hook
-function door8(S) {
-  const R = DO.home("DOOR", S.t, {}), m = mk("fall8", () => N.spoonFalls({ a: ola(), table: false, turn: 40, drop: 0.5, up: 0.8 })), O = show(m, S.s, camOf("8", m, 0.62, 0, [310, 1000, 300], 22), (f) => { f.people[0].face = { ...f.people[0].face, ...S.face }; return f; });
+function door8(S) {   // the move starts at 0.2 s of its own clock: from there on the spoon hand is in front of his mouth
+  const R = DO.home("DOOR", S.t, {}), m = mk("fall8", () => N.spoonFalls({ a: ola(), table: false, turn: 40, drop: 0.5, up: 0.8, out: 0.24 })), O = show(m, S.s < 0.42 ? 0.2 + S.s * 0.22 / 0.42 : S.s, camOf("8", m, 0.62, 0, [310, 1000, 300], 22), (f) => { f.people[0].face = { ...f.people[0].face, ...S.face }; return f; });
   return g(pushTo(S.z, [498 + S.pan, 900], [540, 940]), R.back + O.svg + R.front + R.light);
 }
 
