@@ -45,4 +45,4 @@ const V = {
   },
 };
 export const VIEW_NAMES = () => Object.keys(V);
-export function room(view, o = {}) { if (!V[view]) throw new Error(`kk room: no view "${view}" (${Object.keys(V).join(", ")})`); const q = { t: 0, fire: 1, dayIn: view === "DAY" ? 1 : 0, chestOpen: 0, light: 1, lightAt: null, swing: 0, snowOut: 0.75, ...o }; tones(q); const k = clamp(flicker(q.t, 7), 0.6, 1.15) * q.fire, R = V[view](q, k); R.at.k = k; return R; }
+export function room(view, o = {}) { if (!V[view]) throw new Error(`kk room: no view "${view}" (${Object.keys(V).join(", ")})`); const q = { t: 0, fire: 1, dayIn: view === "DAY" ? 1 : 0, chestOpen: 0, light: 1, lightAt: null, swing: 0, snowOut: 0.75, ...o }; tones(q); const k = clamp(flicker(q.t, 7), 0.6, 1.15) * q.fire, R = V[view](q, k); R.at.k = k; for (const q of ["back", "front", "light"]) R[q] = KT.pack(R[q]); return R; }
