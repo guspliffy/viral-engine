@@ -1,5 +1,6 @@
 # HANDOFF: legend-pesta (The rake or the broom; Pesta, Norway; recipe A, all code)
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
+**DELIVERED 24 Dec 2026** (film, cover, post text: DELIVERY.md, POST-PACK.md). PR #591 waits for "merge it", the next fix #590 for "add them". Open: Jonny's verdict, sound by ear.
 **STATUS: STORY LOCKED 24 Dec 2026 on Jonny's word for tonight ("Settle them for me tonight", card, 02:01 Berlin). Build ordered by him 02:00 ("start the coding when you can"). He has NOT yet seen the shot list or the pictures: he sees every choice in the morning (CHOICES.md), so keep single shots easy to change.**
 ## Decisions by Jonny (cards, 24 Dec, Berlin)
 01:56 the new mother sweeps, the girl screams and nobody understands her · 01:58 the birds in the forest show that the broom kills in any hand · 02:00 last picture: same doorway, the old woman outside with only her rake nods and walks on · 02:01 first line "If she sweeps, everyone here dies."
