@@ -9,7 +9,7 @@ import * as P from "./folklore/base/people/draug.mjs";
 import { DR_MOVES as N } from "./folklore/base/moves-draug.mjs";
 import { MOVES } from "./folklore/base/moves.mjs";
 import { standing } from "./folklore/base/stand.mjs";
-import { reach, within, surf, resetIds } from "./folklore/base/figure.mjs";
+import { reach, within, solved, resetIds } from "./folklore/base/figure.mjs";
 import { mv, Ry } from "./kit/skeleton.mjs";
 import { swinging } from "./folklore/base/swing.mjs";
 import { hand, arm } from "./folklore/base/limbs.mjs";
@@ -101,14 +101,16 @@ function heap(pts, y1, seed, n, k = 1) {
   for (let i = 0; i < R((x1 - x0) / (9 * k)); i++) { const x = lerp(x0, x1, hash(seed + i * 7.1)); cr[i % 2] += q(x, topY(x) + 12 * k, -1.57 + j(seed + i * 2.3, 1.15), (34 + 62 * hash(seed + i * 1.9)) * k, j(i, 14) * k, 0); }
   const w = 6.5 * k; return line(cr.join(""), mix(M.strawD, INK, 0.55), w * 1.9) + ink(d, w * 0.9, seed) + line(cr[0], M.straw, w) + line(cr[1], M.strawL, w * 0.9) + fill(d, mix(M.strawD, M.straw, 0.7)) + clip(d, line(T[0], mix(M.strawD, INK, 0.45), w * 1.1) + line(T[1], M.strawD, w) + line(T[2], M.straw, w * 1.15) + line(T[3], M.strawL, w * 1.05));
 }
-const phew = (st, u) => {   // he turns his chest to us, one hand on his heart
-  if (u <= 0) return; st.pose = { ...st.pose, twist: (st.pose.twist ?? 0) - 40 * u, head: { ...st.pose.head, yaw: st.pose.head.yaw + 40 * u } }; st._s = null; st._t = null;
-  const rest = st.hands.R, c = surf(st, st.P.prop.shoulder - 0.24, -38, 0.1), a = (st.yaw ?? 0) - 40, X = (v) => mv(Ry(a), v), r = within(st, "R", { p: c.p, aim: X([0.9, 0.35, 0.1]), palm: c.n.map((v) => -v), pose: "chest", pole: [0.9, -1, 0] }), L = (p, q) => p.map((v, i) => lerp(v, q[i], u)); reach(st, "R", L(rest.target, r.p), { ...r, aim: L(rest.aim ?? [0, -1, 0], r.aim), palm: L(rest.palm ?? [0, -1, 0], r.palm) });
+const phew = (st, b, u, t) => {   // relief: he sinks back on one straight arm in the straw, the other hand takes her sleeve and shakes it a little: she is really there
+  if (u <= 0) return; const ha = Math.sin(t * 17) * 0.8 * u, sink = 12 * u + 1.2 * Math.sin(t * 2.6) * u; st.pose = { ...st.pose, pitch: st.pose.pitch - sink + ha, twist: (st.pose.twist ?? 0) - 38 * u, head: { ...st.pose.head, yaw: st.pose.head.yaw + 34 * u, nod: st.pose.head.nod - 4 * u + 1.6 * ha, tilt: (st.pose.head.tilt ?? 0) + 4 * Math.sin(t * 2.6) * u } }; st._s = null; st._t = null;
+  const J = solved(st).J, B = solved(b).J, L3 = (p, q) => p.map((v, i) => lerp(v, q[i], u)), go = (S, r) => { const h = st.hands[S], q = within(st, S, r, 0.99); reach(st, S, L3(h.target, q.p), { ...q, aim: L3(h.aim ?? [0, -1, 0], q.aim), palm: L3(h.palm ?? [0, -1, 0], q.palm) }); st.hands[S].ignore = ["blanket"]; }, add = (p, q) => p.map((v, i) => v + q[i]);
+  go("R", { p: add(J.shoulderR, [-0.72, -2.1, 0.3]), aim: [-0.35, -0.9, 0.2], palm: [0, -0.3, -1], pose: "palm", pole: [0.5, -0.2, -0.9] });
+  const tug = 0.04 * Math.sin(t * 9) * u, el = B.shoulderR.map((v, i) => lerp(v, B.elbowR[i], 1.0)); go("L", { p: add(el, [0.1 + tug, 0.12 + tug * 0.5, 0.24]), aim: [0.9, 0.12, 0.05], palm: [0, 0, -1], pose: "hold", pole: [0.15, -1, -0.7] });
 };
 const HEAP26 = [[-150, 1400], [80, 1392], [300, 1362], [450, 1305], [620, 1262], [780, 1292], [930, 1338], [1230, 1320]];
 const hollow = () => { let d = ""; for (let i = 0; i < 26; i++) { const a = DR.hash(i * 3.1) * 6.28, r = 0.55 + 0.4 * DR.hash(i * 7.3), x = 470 + Math.cos(a) * 150 * r, y = 1462 + Math.sin(a) * 44 * r; d += `M${x.toFixed(0)} ${y.toFixed(0)}l${(44 * Math.cos(a + 1.5)).toFixed(0)} ${(13 * Math.sin(a + 1.5)).toFixed(0)}`; } return `<path d="M300 1462C310 1425 380 1408 470 1410C570 1410 640 1430 645 1464C640 1500 560 1514 470 1512C370 1512 305 1500 300 1462Z" fill="${M.strawD}" opacity=".75"/><path d="M330 1452C360 1424 420 1416 480 1417C560 1417 610 1432 622 1456C560 1436 400 1432 330 1452Z" fill="${INK}" opacity=".4"/><path d="${d}" stroke="${M.strawL}" stroke-width="4" stroke-linecap="round" fill="none"/>`; };   // where she lay: pressed straw, empty
 function morn26(S) {
-  const R = DO.home("STRAWM", S.t, {}), m = mk("wake", () => N.wakeHim({ a: ola(), b: liv("shoe"), y: 0.2, at: 0.4 })), W = show(m, S.s, camOf("26", m, 1.6, 1, [R.people.liv[0] + 150, R.people.liv[1], R.people.liv[2]], 0), (f) => { f.people[1].face = { ...f.people[1].face, talk: S.talk }; phew(f.people[0], S.phew); return f; });
+  const R = DO.home("STRAWM", S.t, {}), m = mk("wake", () => N.wakeHim({ a: ola(), b: liv("shoe"), y: 0.2, at: 0.4, bx: 0.72 })), W = show(m, S.s, camOf("26", m, 1.6, 1, [R.people.liv[0] + 150 + 0.72 * R.people.liv[2] / 0.811, R.people.liv[1], R.people.liv[2]], 0), (f) => { f.people[1].face = { ...f.people[1].face, talk: S.talk }; phew(f.people[0], f.people[1], S.phew, S.s); return f; });
   return g(pushTo(S.z, S.from, S.to), R.back + R.mid + W.svg + heap(HEAP26, 1700, 27, 210, 1.05) + hollow(R) + g("translate(0 -95)", R.front) + R.front + R.light);
 }
 
@@ -127,7 +129,7 @@ export function stateOf(shot, t, x) {
   if (shot === 8) return { s, t: s, face: { blink: 0 }, z: 1.3 + 0.07 * clamp(s / d), pan: 14 * soft(0.1, 0.6, s) };
   if (shot === 24) { const H = [0.9, 1.9, 2.9], hit = blow(H), u = ease((s - 0.72) / 0.95), v = clamp((s - 1.5) / (d - 1.5)); return { s, t: s, hits: H, hit, face: { light: 1, ...(s < 0.9 ? { blink: 0 } : {}) }, z: lerp(1.02, 1.9, u) + 0.12 * v, from: [lerp(562, 317, u), lerp(980, 1125, u)], to: [540, lerp(980, 1010, u) + 6 * hit] }; }   // on "held her hand" the camera goes in: his face, the three hands, her face
   if (shot === 25) { const H = [0.3, 1.3], hit = blow(H), turn = 1.32; return { s, t: s, hits: H, hit, turn, gt: s < turn ? s : turn + (s - turn) * 1.35, olaLook: [lerp(0.9, 0.7, soft(1.5, 1.7, s)), -0.1], jolt: 5 * hit, z: 1.0 + 0.05 * clamp(s / d) + 0.03 * soft(1.4, 1.9, s) }; }
-  if (shot === 26) { const u = soft(0.5, 1.15, s); return { s, t: s, talk: x.talk("L21", t), phew: soft(1.0, 1.45, s), z: lerp(1.45, 1.24, u) + 0.05 * clamp((s - 1.1) / (d - 1.1)), from: [lerp(250, 738, u), lerp(1290, 900, u)], to: [540, lerp(1010, 900, u)] }; }
+  if (shot === 26) { const u = soft(0.5, 1.15, s); return { s, t: s, talk: x.talk("L21", t), phew: soft(1.0, 1.45, s), z: lerp(1.45, 1.13, u) + 0.04 * clamp((s - 1.1) / (d - 1.1)), from: [lerp(250, 768, u), lerp(1290, 900, u)], to: [540, lerp(1010, 900, u)] }; }
   return { s, t: s };
 }
 const DRAW = { 4: table4, 5: window5, 8: door8, 24: straw24, 25: night25, 26: morn26 };
