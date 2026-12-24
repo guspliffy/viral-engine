@@ -1,5 +1,7 @@
 # Red or blue? (Aka Manto, Japan): delivery, 24 Dec 2026
 
+Clip PR: 615 (waits for "merge it").
+
 WATCH: final/red-or-blue-1.08x.mp4 (84.0 s, 1080x1920, 30 fps, subtitled, posted speed 1.08x).
 Cover: cover/red-or-blue-cover-9x16.jpg (Google painted it whole, title painted on the floor boards; the picture was moved up 78 of 1344 px so the title stays inside the profile grid; painted-original.jpg = untouched, try-1.jpg = first try, its sleeve ends in mid air).
 
@@ -38,7 +40,7 @@ Cover: cover/red-or-blue-cover-9x16.jpg (Google painted it whole, title painted 
 ## Improvement loop
 - On test, cuts inside a shot told to the checks (CUTS, merged today): worked. The farm stopped once before the render because a picture stood too long, instead of a new render afterwards. But motioncheck did not know those cuts.
 - On test, purecheck before and framematch after the render: worked, 182 and 907 pictures, 0 faults.
-- Next fix, one small pull request: motioncheck reads the same cuts. On this film 21 findings became 15, the six that went were all planned cuts.
+- Next fix, pull request 616 (waits for "add them"): motioncheck reads the same cuts. On this film 21 findings became 15, the six that went were all planned cuts.
 - Story test (for the next channel read): a question viewers answer, danger in the picture while it is explained. Goals: 45 % left at 10 s, no drop in the last 10 s.
 
 ## Gates
