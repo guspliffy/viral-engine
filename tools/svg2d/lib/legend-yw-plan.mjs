@@ -16,7 +16,7 @@
 export const KS = 1080 / 756;
 export const key = (x, y) => [KS * x, KS * y];
 const lerp = (a, b, u) => a + (b - a) * u, V = (set, shots, what, people = {}, more = {}) => ({ set, shots, what, people, ...more });
-export const SEATS = { night: { baker: 0, teacher: 1, grandma: 2, ringer: 3, gap: null }, day: { baker: -0.24, teacher: 0.66, gap: 1.62, grandma: 2.52, ringer: 3.24 } };
+export const SEATS = { night: { baker: 0, teacher: 1, grandma: 2, ringer: 3, gap: null }, day: { baker: -0.3, teacher: 0.56, gap: 1.48, grandma: 2.36, ringer: 2.98 } };
 export const slide = (who, v) => lerp(SEATS.night[who], SEATS.day[who], v);
 const LINE = { BENCH: (u) => [185 + 238 * u, 850, 225], CUT: (u) => [505 + 80 * u, 720 + 96 * u, 142 + 4 * u] };
 const SIZE = { baker: 1.06, teacher: 1, grandma: 0.98, ringer: 0.84, axel: 0.84 }, DROP = { baker: -0.1, teacher: -0.05, grandma: 0.12, ringer: 0.62, axel: 0.72 };   // hh of the seat: how much lower a small person's head sits

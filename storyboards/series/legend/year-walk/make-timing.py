@@ -20,6 +20,7 @@ F = lambda t: round(round(t * 30) / 30, 4)
 lines = {l[0]: l for l in json.load(open(HERE + "/lines.json"))["lines"]}
 def take(i):   # -> dur, voiced runs, words (all relative to the take's start)
     who, text = lines[i][1], lines[i][2]
+    if i == "L15": return 1.0, [[0.1, 0.9]], [["Haah...", 0.1, 0.9]], False   # the sigh is a recorded breath in the mix, not a voice take
     if not os.path.exists(f"{SRC}/{i}.wav"):
         ws, t, W = text.split(), 0.02, []
         for w in ws:

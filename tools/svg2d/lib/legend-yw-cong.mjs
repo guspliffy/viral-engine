@@ -50,7 +50,7 @@ const ROWS = {
 };
 const cloth = (who) => { const i = +String(who).replace(/\D/g, "") || 0, c = ["c1", "c2", "c3", "c4", "c5", "c2", "c1", "c3"][i % 8]; return { baker: [M.bake, M.bakeS, M.bakeL], teacher: [M.teach, M.teachS, M.teachL], grandma: [M.shawl, M.shawlS, M.shawlL], ringer: [M.bell, M.bellS, M.bellL] }[who] ?? [M[c], M[c + "S"], mix(M[c], M.kerch, 0.3)]; };
 const isMan = (who) => ["plain1", "plain3", "plain5", "plain7"].includes(who), rowsOf = (who) => ROWS[who] ?? ROWS[isMan(who) ? "man" : "woman"];
-const TOP = 0.68;   // the collar, hh under the head centre
+const TOP = 0.6;   // the collar, hh under the head centre
 export const SEATH = { BENCH: { baker: 2.61, teacher: 2.717, grandma: 2.6, ringer: 2.437 }, CUT: { baker: 1.85, teacher: 1.88, grandma: 1.84, ringer: 1.5 } };   // head centre to plank, hh
 export const cutSeat = (u) => [505 + 80 * u, 983 + 103.4 * u, 142 + 4 * u];   // CUT: the plank's top on the screen, THE SAME LINE as CUT.seat in legend-yw-church.mjs; u as in YP.seat. FIXED, both files use it
 const FACE = { BENCH: { baker: 13, teacher: 7, grandma: -9, ringer: -15 }, CUT: { baker: -40, teacher: -45, grandma: -38, ringer: -46 } }, SIDE = { baker: 1, teacher: 1, grandma: -1, ringer: -1 };
@@ -59,7 +59,7 @@ const seedOf = (who) => ({ baker: 1, teacher: 2, grandma: 3, ringer: 4 }[who] ??
 // numbers without their idle zeros and blanks: the same picture, a tenth lighter
 const thin = (v) => v.replace(/ d="([^"]*)"/g, (m, d) => ` d="${d.replace(/(^|[^\d.])0\./g, "$1.").replace(/ -/g, "-")}"`);
 export function sitter(who, o = {}) {
-  const view = o.view ?? "BENCH", cut = view === "CUT", k = o.k, dead = o.dead ? 1 : 0, t = o.t ?? 0, seed = o.seed ?? seedOf(who), plain = !SIDE[who], n = plain ? +who.slice(5) : 0, lt = o.light ?? -1, u0 = clamp(o.turn ?? 0), tu = o.crank ? turnAll(u0) : u0, side = SIDE[who] ?? (n % 2 ? 1 : -1), lod = k < 125 || plain ? 0 : k < 380 ? 1 : 2;
+  const view = o.view ?? "BENCH", cut = view === "CUT", k = o.k, dead = o.dead ? 1 : 0, t = o.t ?? 0, seed = o.seed ?? seedOf(who), plain = !SIDE[who], n = plain ? +who.slice(5) : 0, lt = o.light ?? -1, u0 = clamp(o.turn ?? 0), tu = o.crank ? turnAll(u0) : u0, side = SIDE[who] ?? (n % 2 ? 1 : -1), lod = k < 170 || plain ? 0 : k < 380 ? 1 : 2;
   const br = dead ? 0 : Math.sin(t * 1.7 + seed * 1.9), lean = clamp(o.slide ?? 0, -1, 1) * 6.5, ls = clamp(o.listen ?? 0), H = o.seatY !== undefined ? (o.seatY - o.y) / k : (SEATH[cut ? "CUT" : "BENCH"][who] ?? (cut ? 1.86 : isMan(who) ? 2.68 : 2.66));
   let yaw, by = 0, tw;   // the head on the screen, how far the body follows, how far the neck is wrung
   if (cut) { const end = FACE.CUT[who] ?? -34 - 16 * hash(seed); yaw = dead ? lerp(90, end, tu) : Math.max(end + 6, 90 - 240 * tu); by = dead ? 0 : 24 * sm(0, 0.6, tu); tw = dead ? tu : 0.35 * tu; }
@@ -176,7 +176,7 @@ export function rowSeats(view, i) {   // -> [{ who, x, y, k, seatY }]
   const r = BR[i], k = 225 * r.s, Y = 850 + r.dy; return r.who.map((w, j) => ({ who: "plain" + w, x: r.x + (j - 1.5) * 238 * r.s * 1.04 + (hash(w * 7 + i) - 0.5) * 0.12 * k, y: Y + (hash(w * 5 + i) - 0.5) * 0.16 * k, k: k * (isMan("plain" + w) ? 1.03 : 0.97), seatY: Y + 2.67 * k }));
 }
 export function row(view, i, o = {}) {
-  const L = rowSeats(view, i).filter((q) => q.x - 0.62 * q.k < 1080 + (o.pad ?? 50)), S = L.map((q, j) => sitter(q.who, { ...o, ...q, view, seatY: q.seatY, hand: null, noLegs: view === "BENCH" && i > 1, seed: 5 + j + i * 4, look: o.lookAt ? lookTo([q.x, q.y], o.lookAt) : o.look })); return { back: S.map((q) => q.back).join(""), front: S.map((q) => q.front).join(""), svg: S.map((q) => q.svg).join(""), people: S.map((q) => q.at) };
+  const L = rowSeats(view, i).filter((q) => q.x - 0.62 * q.k < 1080 + (o.pad ?? 50)), S = L.map((q, j) => sitter(q.who, { ...o, ...q, view, seatY: q.seatY, hand: null, noLegs: view === "BENCH", seed: 5 + j + i * 4, look: o.lookAt ? lookTo([q.x, q.y], o.lookAt) : o.look })); return { back: S.map((q) => q.back).join(""), front: S.map((q) => q.front).join(""), svg: S.map((q) => q.svg).join(""), people: S.map((q) => q.at) };
 }
 export const lookTo = ([x, y], [tx, ty], far = 420) => { const dx = tx - x, dy = ty - y, d = Math.hypot(dx, dy) || 1, q = Math.min(1, d / far); return [dx / d * q, dy / d * q]; };
 

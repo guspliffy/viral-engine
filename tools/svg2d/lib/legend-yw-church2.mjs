@@ -8,7 +8,7 @@ export { flicker };
 let DEC = 1; export const prec = (d) => { const o = DEC; DEC = d; return o; };      // coordinates to 1 / d px
 export const rnd = (v) => Math.round(v * DEC) / DEC, r2 = (v) => Math.round(v * 100) / 100, jit = (s, a = 1) => (hash(s) * 2 - 1) * a, sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 // colours the mood gives, tuned to the painted key: moonlit snow is whiter, the wood of the dead church is brown under the green, not green
-export const nightly = () => clamp((YW.threat() - 0.1) / 0.6), snow = () => mix(M.snow, E.glint, 0.36 * nightly()), snowS = () => mix(M.snowS, M.snow, 0.12), snowL = () => mix(M.snowL, E.glint, 0.6 * nightly());
+export const nightly = () => clamp((YW.threat() - 0.1) / 0.6), snow = () => YW.snowN(1 - nightly()).snow, snowS = () => YW.snowN(1 - nightly()).snowS, snowL = () => YW.snowN(1 - nightly()).snowL;
 export const wd = (c, a = 0.5) => mix(c, mix(mix(M.door, M.trunk, 0.3), c, 0.12), a * nightly()), wl = (c, a = 0.58) => mix(c, mix(M.doorS, M.ceilS, 0.4), a * nightly());
 const GREY = { iron: 0.25, ironS: 0.1, ironL: 0.68 };
 export const ir = (k) => mix(M[k], mix(INK, mix(E.glint, M.wallL, 0.3), GREY[k]), 0.68 * nightly());      // black iron, not blue iron
