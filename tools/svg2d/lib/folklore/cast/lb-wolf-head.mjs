@@ -93,5 +93,5 @@ export function head(o = {}) {
   return {
     back: ear(far) + ear(-far) + backS,
     front: jawS + strings + tg(back4) + tg(low) + tg(up2) + tg(up) + solid([skull], { w: W }) + solid(nose, { w: W * .7 }) + (half ? fill([NP(half * .002, .2), NP(half * .046, .2), NP(half * .073, .232), NP(half * .066, .285), NP(half * .034, .318), NP(0, .335)], "#0b0710", .55) : "") + puff + both((s) => fill(capD(s), HC.f)).join("") + sheen + loose + balls,
-    at: { crown: P(0, -.6), chin: P(0, .515 + jy(1), .3), mouth: P(0, .42 + jy(1) * .5, .45), eyeL: eye[1], eyeR: eye[0], ear: P(.3, -.2), neckTop: P(0, -.42, -.2), forehead: P(.12, -.45, .1), P } };
+    at: { crown: P(0, -.6), chin: P(0, .515 + jy(1), .3), mouth: P(0, .42 + jy(1) * .5, .45), eyeL: eye[1], eyeR: eye[0], ear: P(.3, -.2), neckTop: P(0, -.42, -.2), forehead: P(.2, -.36, .08), P } };
 }
