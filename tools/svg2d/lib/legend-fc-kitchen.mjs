@@ -9,7 +9,7 @@
 //   STOVE  (12B)   the open fire door very near. R.back = iron, fire, logs; the scrap of bark falls after R.back; R.front = the flames and the log before it. flare 0..1 = the fire jumps when it takes the scrap.   at.open [x0 y0 x1 y1] at.drop (where it lands)
 //   TABLE  (32 33 34)  her table in the grey morning. R.table (after her) R.things (cup); cup: false = none; apples and clock hang where they hung.   at.table (back edge) at.edge at.cup
 //   returns { back, table, things, front, light, outside, at }.   FK.VIEW_NAMES.   Same room in both moods: panels, window, dried apples, clock, plates, stove.
-//   Kit: panels (a panelled wall on any four corners) windowBox stoveBox shelf rug ceiling floorBoards frostFern.   Size 70-170 KB.
+//   Kit: panels (a panelled wall on any four corners) windowBox stoveBox shelf rug ceiling floorBoards frostFern.   Size 52-115 KB.
 import * as FC from "./legend-fc-look.mjs";
 import * as FP from "./legend-fc-plan.mjs";
 import * as FR from "./legend-fc-props.mjs";
