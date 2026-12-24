@@ -19,13 +19,15 @@ export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
 const capText = (text) => { const ws = text.split(/\s+/), tot = text.length, k = Math.ceil(tot / 36); if (k < 2) return text; const out = [[]]; let acc = 0; for (const w of ws) { if (out.length < k && acc + w.length / 2 > tot * out.length / k) out.push([]); out[out.length - 1].push(w); acc += w.length + 1; } return out.map((a) => a.join(" ")).join("|"); };
+// caption breaks by hand where the length split would tear a sentence apart
+const CUT = { L04: "Every night, they heard him|before he came.", L05: "Boots.|A cough.|The key.|And nobody there.", L06: "That's his vardøger.|It walks ahead of him|and guards us.|You hardly ever see it.", L08: "And ten minutes later,|he always was.", L09: "But tonight,|they heard nothing.|And there he sat.", L10: "Then came the boots.|And this time,|somebody was in them.", L11: "One of them wasn't Dad.|Let the wrong one in,|and the real one comes home|to an empty house.", L13: "He didn't answer.|His soup was full.|And his boots were dry.", L15: "Astrid?|It's me.|The key is frozen.", L17: "Astrid.|Who is that|in there with you?", L18: "First you hear him.|Then he comes.|And nobody had heard|the man inside.", L01: "Dad is home.|So who's on the stairs?", L12: "Dad?|We didn't hear you|come in." };
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
 for (const [id, who, text] of rows) {
   const tl = TIM.lines[id]; if (!tl) continue;
   const at = tl.at, words = align(text.split(/\s+/), tl.words.map((q) => [q[0], q[1] - at, q[2] - at]));
   const ln = { id, who, text, at, dur: tl.dur, voEnd: tl.voEnd, words, abs: tl.words.map((q) => [q[0], q[1], q[2]]) };
-  ln.phrases = phrases(words, text, capText(text));
+  ln.phrases = phrases(words, text, CUT[id] ?? capText(text));
   for (let i = 1; i < ln.phrases.length; i++) { const pv = ln.phrases[i - 1], lw = pv.ws[pv.ws.length - 1]; ln.phrases[i].at = Math.max(ln.phrases[i].at, Math.min(ln.phrases[i].at + 0.55, lw[1] + 0.35)); }
   ln.end = tl.voEnd;
   LINE[id] = ln;
