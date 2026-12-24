@@ -263,10 +263,11 @@ const K16 = (x) => { const q = w8(x); return { toes: q.w("L18", 2), came: q.w("L
 function s16(t, x) {
   const s = x.s, k = K16(x), cam = CP.cam(CP.CAMS.TOES), [hx, hy, kk] = V.TOES.people.hunter, along = seg(s, k.toes, k.came - 0.1), up = seg(s, k.came, x.d - 0.05);
   const p = print("it", { cam, pos: [-0.15, 0], toes: 122, foot: "R", glow: 1, t, deep: true }), bl = [lerp(p.at.ball[0], p.at.heel[0], 0.25), lerp(p.at.ball[1], p.at.heel[1], 0.25)];
-  const m = man({ x: hx, y: hy - 26 * up, k: kk, pose: "allFours", yaw: -8, headYaw: lerp(-14, -34, Math.max(0.35 * along, up)), pitch: lerp(20, -8, up), roll: -4 * up, hat: false, t, gun: "back", belt: true, step: 0, expr: ex(s, [[0, "search"], [k.toes, "listen", 0.3], [k.came, "dread", 0.35]]), look: tk(s, [[0, [-0.15, 1]], [k.toes, [-0.15, 1]], [k.came - 0.1, [-0.75, 0.55]], [x.d - 0.15, [-0.85, -0.7]]]), blink: Math.max(0, 1 - Math.abs(s - 0.5) / 0.09), light: { from: [900, 1500], col: LAMP, a: 0.3 }, rim: E.flameO });
-  const lan = CO.lantern({ x: 925, y: 1262, k: 280, lit: 1, t });
-  const R = F.forest("TOES", { t, lamp: { at: [925, 1500], r: 760, a: 0.9 }, fire: { at: [430, 1300], r: 560, a: 0.4 } });
-  return push(1 + 0.07 * ease(x.u), [hx - 40, hy], R.back + R.ground + shade(hx, 1240, 420, 70, 0.5) + m.svg + p.svg + CO.bullet({ x: bl[0], y: bl[1], k: 74, ang: 122, glow: 1, t }).svg + p.smoke + shade(925, 1640, 120, 24, 0.5) + lan.svg + halo(lan.at.flame, 300, 0.45) + R.front + R.light);
+  const m = man({ x: hx, y: hy - 26 * up, k: kk, pose: "allFours", yaw: -8, headYaw: lerp(-14, -34, Math.max(0.35 * along, up)), pitch: lerp(20, -8, up), roll: -4 * up, hat: false, t, gun: "back", belt: true, step: 0, expr: ex(s, [[0, "search"], [k.toes, "listen", 0.3], [k.came, "dread", 0.35]]), look: tk(s, [[0, [-0.15, 1]], [k.toes, [-0.15, 1]], [k.came - 0.1, [-0.75, 0.55]], [x.d - 0.15, [-0.85, -0.7]]]), blink: Math.max(0, 1 - Math.abs(s - 0.5) / 0.09), light: { from: [900, 1500], col: LAMP, a: 0.3 }, rim: E.flameO,
+    hands: { R: { at: [806, 1640], z: 1.35, pose: "flat", aim: [-0.15, 0.5, 0.8], palm: "down", swing: 12, over: false } } });
+  const lan = CO.lantern({ x: 968, y: 1330, k: 232, lit: 1, t });   // it stands on the mud beside his planted hand
+  const R = F.forest("TOES", { t, lamp: { at: [950, 1520], r: 760, a: 0.9 }, fire: { at: [430, 1300], r: 560, a: 0.4 } });
+  return push(1 + 0.07 * ease(x.u), [hx - 40, hy], R.back + R.ground + shade(hx, 1240, 420, 70, 0.5) + m.svg + p.svg + CO.bullet({ x: bl[0], y: bl[1], k: 74, ang: 122, glow: 1, t }).svg + p.smoke + shade(968, 1642, 124, 24, 0.5) + lan.svg + halo(lan.at.flame, 300, 0.45) + R.front + R.light);
 }
 
 // ================================================================ the film
