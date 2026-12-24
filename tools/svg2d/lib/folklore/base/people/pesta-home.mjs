@@ -1,6 +1,7 @@
 // Movement base: THE NEW HOME of Pesta (Norway, Middle Ages): MOTHER (35, cream shirt with rolled sleeves, apron, wide red wool skirt), FATHER (40, green-grey wool coat with fur, boots), GRANDFATHER (70, brown tunic, cream shirt), BOY (5, oat tunic) and LITTLE GIRL (3, green smock).
 //   makePeMum({ id, colours })      makePeDad({ id, colours, hat: false (indoors: no fur hat, no fur collar) })      makePeGramps({ id })      makePeBoy({ id })      makePeTot({ id })
 // The colours are those of PE.mood() at the moment of making (a new mood = a new person: cast/pe-home.mjs keeps one per mood). st.rim = { side: 1 | -1, col, a } draws the thin line of light on cloth and head, st.hd = { x, y, k, yaw, pitch, roll } lays the head exactly.
+// Stock MOVES (basecheck): mum, dad and gramps are clean in every move but a few: mum feel lie, floor; dad feel scream2, tiptoe, pickUp; gramps pickUp; both adults hugging. Boy: not crouch head, cold, dig, climb. Little girl: only stand, pot, table, eat, drink, turn, walk, run, kneel, feel, bed, the bare-hand gestures; not kneel one, crouch, cold, pickUp, read, sweep, dig, climb.
 import * as PE from "../../../legend-pe-look.mjs";
 import { mumHead, dadHead, grampsHead, boyHead, totHead, HOME_EXPR, HOME_B0 } from "../../cast/pe-home-heads.mjs";
 import { person, SHAPE, ringsFor, skirtOf, shirtCollar, vNeck, throat, mixc, path, taperLine, onArm, armBandArt, INK } from "../wardrobe.mjs";
@@ -101,7 +102,7 @@ export function makePeBoy(o = {}) {
 }
 const sockMarks = (c) => ({ at, cam, k }) => [0.55, 0.75, 0.95].map((u) => taperLine([cam.px(at(u, -0.8)), cam.px(at(u - 0.04, 0)), cam.px(at(u, 0.8))].map((p) => p.slice(0, 2)), 0.016 * k, { a: 0.2, b: 0.2, col: mixc(c, INK, 0.2) })).join("");
 
-export const PETOT_PROP = { H: 3.95, hip: 1.42, knee: 0.78, ankle: 0.17, shoulder: 2.54, neck: 2.73, head: 3.44, sw: 0.31, hw: 0.15, ua: 0.54, fa: 0.49, hand: 0.38, foot: 0.42, hunch: 0 };
+export const PETOT_PROP = { H: 3.95, hip: 1.42, knee: 0.78, ankle: 0.17, shoulder: 2.54, neck: 2.73, head: 3.44, sw: 0.31, hw: 0.15, ua: 0.59, fa: 0.55, hand: 0.38, foot: 0.42, hunch: 0 };
 export function makePeTot(o = {}) {
   const M = PE.M, c = { dress: M.h2, dressD: mixc(M.h2, INK, 0.42), dressL: mixc(M.h2, "#cfe0a0", 0.3), shirt: M.linen, shirtD: M.linenD, sock: M.peltL, sockD: M.peltD, ...(o.colours ?? {}) }, SK = kidSkin(0.6), dr = colour(c.dress, c.dressD, c.dressL), sh = colour(c.shirt, c.shirtD), prop = { ...PETOT_PROP }, li = mixc(c.dressD, INK, 0.2);
   return person({
