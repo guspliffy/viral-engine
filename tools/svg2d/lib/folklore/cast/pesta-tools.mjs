@@ -111,9 +111,9 @@ export function broom(pose, o = {}) {
 function feather(p, z, ang, sw) { const Q = (u, v) => { const a = ang * R; return [p[0] + (Math.cos(a) * u - Math.sin(a) * v) * z, p[1] + (Math.sin(a) * u + Math.cos(a) * v) * z]; }; return OUT(smoothPath([Q(0, 0), Q(0.25, -0.13), Q(0.6, -0.17), Q(1, -0.02), Q(0.72, 0.1), Q(0.6, 0.06), Q(0.52, 0.13), Q(0.2, 0.09)]), Math.max(2, sw * 0.6), M.feather) + S(`M${pt(Q(-0.12, 0.02))}Q${pt(Q(0.4, -0.05))} ${pt(Q(0.9, -0.03))}`, M.featherD, Math.max(1.5, sw * 0.4)); }
 
 // ---------------------------------------------------------------- THE GESTURE
-const LIFT = 0.05, turnAt = (u) => { const v = clamp((u - 0.12) / 0.7); return 180 * (v * v * (3 - 2 * v) * 0.6 + 0.4 * (1 - Math.pow(1 - v, 2.2))); };
+const LIFT = 0.075, turnAt = (u) => { const v = clamp((u - 0.12) / 0.7); return 180 * (v * v * (3 - 2 * v) * 0.6 + 0.4 * (1 - Math.pow(1 - v, 2.2))); };
 export function turnBroom(u, o) {
-  const l = o.l, side = o.side ?? 1, lean = o.lean ?? 0, th = turnAt(u) * R, near = 1.08, x = Math.sin(th) * Math.cos(near) * side, y = -Math.cos(th), z = Math.sin(th) * Math.sin(near);
+  const l = o.l, side = o.side ?? 1, lean = o.lean ?? 0, th = turnAt(u) * R, near = 1.2, x = Math.sin(th) * Math.cos(near) * side, y = -Math.cos(th), z = Math.sin(th) * Math.sin(near);
   const up = u <= 0 ? 0 : u < 0.2 ? ease(u / 0.2) : u < 0.74 ? 1 : 1 - Math.pow(clamp((u - 0.74) / 0.26), 1.5), my = o.floorY - l / 2 - l * BROOM.stop * clamp((u - 0.2) / 0.5) - l * LIFT * up, mx = (o.mid?.[0] ?? o.x);
   const e = (lean * clamp(u) + (o.lean0 ?? 0) * (1 - ease(u / 0.55))) * R, dx = x * Math.cos(e) - y * Math.sin(e), dy = x * Math.sin(e) + y * Math.cos(e), D = 1.4, sT = D / (D - z * 0.5), sE = D / (D + z * 0.5), pose = { end: [mx - dx * l / 2 * sE, my - dy * l / 2 * sE], tips: [mx + dx * l / 2 * sT, my + dy * l / 2 * sT], l, sEnd: sE, sTips: sT, f: z };
   const lag = follow((q) => turnAt(q / TURN), u * TURN, { hz: 2.3, damp: 0.2 }) - turnAt(u);   // the twigs are late, swing past and come to rest

@@ -40,12 +40,29 @@ const SHEETS = {
     put("hearth", "skirtWall 0", () => gr(1120, PE.M.earthD) + BO.body("skirtWall", { t: 1 }).svg); put("hearth", "skirtWall .6", () => gr(1120, PE.M.earthD) + BO.body("skirtWall", { t: 1, pull: 0.6 }).svg); put("hearth", "hemBack (THEFT)", () => gr(760, PE.M.earthD) + BO.body("hemBack", { t: 1, depth: 1 }).svg + doorFront(0).slice(0, 60) + "");
     await sheet("her-bodies", 6 * w, Math.ceil(i / 6) * h, s, +(process.env.MAX ?? 1200));
   },
+  async moves() {   // 12 fps
+    let s = ""; const N = 15, w = 130, h = 231, rows = [
+      ["door: last half step, then THE GESTURE (from .4 s)", "hearth", (t) => doorSet() + BO.body("door", { t, step: t / 0.38, turn: (t - 0.4) / TL.TURN }).svg + `<rect x="968" width="86" height="1920" fill="${PE.M.tableD}"/><rect y="${V.DOOR_A.broom.floorY}" x="650" width="318" height="4" fill="${PE.M.lit}"/>`, 1, null],
+      ["walk3, one stride and a bit", "valley", (t) => { const z = BO.body("walk3", { t, u: t / 2.4, close: Math.max(0, Math.sin(t * 5)) }); return `<rect y="1000" width="1080" height="1000" fill="${PE.M.snow}"/>` + z.floor + z.svg; }, 1, [150, 400, 750, 1333]],
+      ["walk3, the second stride", "valley", (t) => { const z = BO.body("walk3", { t: t + 1.2, u: 0.5 + t / 2.4, close: Math.max(0, Math.sin(t * 5)) }); return `<rect y="1000" width="1080" height="1000" fill="${PE.M.snow}"/>` + z.floor + z.svg; }, 1, [250, 400, 750, 1333]],
+      ["stand3: hand opens, closes, nod", "dread", (t) => `<rect width="1080" height="1920" fill="${PE.M.snow}"/>` + BO.body("stand3", { t, close: Math.max(0, Math.sin(t * 5.5)), nod: (t - 0.5) / 0.7 }).svg, 1, [130, 400, 600, 1066]],
+      ["stand3: leave", "dread", (t) => `<rect width="1080" height="1920" fill="${PE.M.snow}"/>` + BO.body("stand3", { t: t + 1.2, leave: t / 1.5 }).svg, 1.3, [0, 330, 760, 1350]],
+      ["walk4, side", "valley", (t) => BO.body("walk4", { t, u: t / 2.4 }).svg, 1, [0, 400, 1080, 1100]]];
+    rows.forEach(([name, mood, f, k, vb], r) => { PE.mood(mood); for (let i = 0; i < N; i++) s += cell(i * w, r * (h + 4), w, h, f(i / 12 * k), i ? "" : name, vb ?? [0, 0, 1080, 1920], mood === "hearth" ? PE.M.wall : PE.M.night2); });
+    await sheet("her-moves", N * w, rows.length * (h + 4), s, +(process.env.MAX ?? 1950));
+  },
+  async hem() {
+    PE.mood("hearth"); let s = ""; const pr = (x, y, k) => (r, h, f) => [x + r * k, y - h * k + f * k * 0.12, k];
+    [["bell", 0], ["knock .06 s", 0.06], ["knock .2 s", 0.2], ["knock .5 s", 0.5]].forEach(([n, q], i) => { const z = CL.skirt(pr(230, 620, 215), { t: 1 + q, belt: true, rim: 1, clack: [1], sw: 4.5 }); s += cell(i * 460, 0, 460, 700, z.svg, n + " " + kb(z.svg)); });
+    s += cell(0, 700, 920, 480, ["spoon", "key", "mitten", "shoe", "horse"].map((k, i) => CL.thing(k, [90 + i * 175, 60], 290)).join(""), "one from every house", [0, 0, 916, 476], PE.M.skirt) + cell(920, 700, 920, 480, CL.hemBack({ x: 480, y: 420, w: 820, t: 1, swing: 6, only: "shoe", depth: 1 }).svg + CL.ash([[-40, 440, 30], [200, 452, 38], [500, 446, 44], [900, 456, 40]], {}), "hemBack + ash");
+    await sheet("her-hem", 1840, 1180, s, +(process.env.MAX ?? 1200));
+  },
   async frame0() {
     PE.mood("hearth"); const z = BO.body("door", { t: 1 }); let s = cell(0, 0, 900, 1600, img("pesta-big-v2.jpg", 0, 0, 1080), "the picture", [0, 0, 1080, 1920]) + cell(900, 0, 900, 1600, doorSet() + z.svg + doorFront(0), "DOOR_A " + kb(z.svg), [0, 0, 1080, 1920]) + cell(1800, 0, 900, 1600, doorSet() + BO.body("door", { t: 2, turn: 1.4 }, { talk: 0.3 }).svg + doorFront(), "turned, with the girl's place", [0, 0, 1080, 1920]);
     await sheet("her-frame0", 2700, 1600, s, +(process.env.MAX ?? 1600));
   },
 };
-SHEETS.zoom = async () => { PE.mood(process.env.MOOD ?? "hearth"); const J = eval(`(${process.env.Z})`); let s = ""; J.forEach(([name, inner, vb, bg], i) => { s += cell(i * 600, 0, 600, 1066, inner, name + " " + kb(inner), vb ?? [0, 0, 1080, 1920], bg ?? PE.M.wall); }); await sheet("zoom", 600 * J.length, 1066, s, +(process.env.MAX ?? 1200)); };
+SHEETS.zoom = async () => { PE.mood(process.env.MOOD ?? "hearth"); const ZW = +(process.env.ZW ?? 600), ZH = +(process.env.ZH ?? 1066); const J = eval(`(${process.env.Z})`); let s = ""; J.forEach(([name, inner, vb, bg], i) => { s += cell(i * ZW, 0, ZW, ZH, inner, name + " " + kb(inner), vb ?? [0, 0, 1080, 1920], bg ?? PE.M.wall); }); await sheet("zoom", ZW * J.length, ZH, s, +(process.env.MAX ?? 1200)); };
 export { SHEETS, cell, img, sheet, lab };
 // a stand-in for the room and the girl, only to judge the staging
 const doorSet = () => { const D = V.DOOR_A.door; return `<rect width="1080" height="1920" fill="${PE.M.wallD}"/><rect y="1222" width="1080" height="700" fill="${PE.M.earthD}"/><rect x="${D.x0}" y="${D.y0}" width="${D.x1 - D.x0}" height="${D.y1 - D.y0}" fill="${PE.M.night2}"/><rect x="${D.x0 - 60}" y="190" width="${D.x1 - D.x0 + 120}" height="72" fill="${PE.M.beam}"/><rect x="${D.x0 - 60}" y="262" width="60" height="960" fill="${PE.M.beam}"/><rect x="${D.x1}" y="262" width="60" height="960" fill="${PE.M.beam}"/><rect x="${D.x0}" y="1165" width="${D.x1 - D.x0}" height="57" fill="${PE.M.beam}"/>`; };
