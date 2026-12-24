@@ -19,7 +19,7 @@ function roof(C, t, sun, o = {}) {
   const sz = (j) => C.f / (C.f / Zf + (j / (o.nj ?? 9)) * (C.f / Zn - C.f / Zf)), wv = (X, Z) => 0.34 * Math.sin(X * 0.7 + t * 0.8 + Z * 0.5) + 0.2 * Math.sin(Z * 1.1 - t * 1.1 + X * 0.3), q = (i, j) => { const [a, b] = wander(i, j, t), Z = sz(Math.max(-0.4, j + b * 0.9)), X = C.x + (i + a + 0.5 * (j & 1)) * st * lerp(1, 0.62, clamp(j / 9)) * (Z / Zf) ** 0.45 * 1.25; return p(X, R + wv(X, Z), Z); };
   const edge = curve(span(0, 1080, 9).map((x, i) => [x, ys + 9 * Math.sin(i * 1.4 + t * 0.7)])), box = `${edge}V-40H0Z`, bright = (x, y) => Math.exp(-(((x - sun[0]) / sun[2]) ** 2) - ((y - sun[1]) / (sun[2] * 0.75)) ** 2), [d, fl] = rad(sun[0], sun[1], sun[2] * 1.75, [[0, HC.hot], [0.24, mix(HC.sheet, HC.hot, 0.4)], [0.5, HC.sheet2], [1, HC.far3]], 0.8);
   let s = d + P(box, fl); const far = lattice(q, -14, 14, 0, o.nj ?? 9, (x, y) => lerp(0.95, 0.8, bright(x, y)), (x, y) => x > -140 && x < 1220 && y > -120 && y < ys + 30);
-  s += P(far, HC.cell, 0.9) + P(lattice((i, j) => { const [x, y] = q(i, j); return [x + 5, y + 7]; }, -14, 14, 0, o.nj ?? 9, (x, y) => lerp(0.74, 0.3, clamp(bright(x, y) * 1.4)), (x, y) => bright(x, y) < 0.7 && x > -140 && x < 1220 && y > -120 && y < ys + 30), HC.cellD, 0.75);
+  s += P(far, HC.cell, 0.9) + P(lattice((i, j) => { const [x, y] = q(i, j); return [x + 5, y + 7]; }, -14, 14, 0, o.nj ?? 9, (x, y) => lerp(0.74, 0, clamp(bright(x, y) * 1.43)), (x, y) => bright(x, y) < 0.7 && x > -140 && x < 1220 && y > -120 && y < ys + 30), HC.cellD, 0.75);
   return clipG(box, s) + S(edge, HC.sheet, 4, 0.6);
 }
 // nets of light that run over things: a sheet with rounded holes, so the threads swell where they meet
@@ -90,6 +90,8 @@ const SET = {
   LONGING: { sun: [760, 100, 480], ribs: [[-1, 24, 5.4], [1, 24, 5.4], [-1, 17, 5.2], [1, 17, 5.2]], trunks: [[-1.9, 16, { r: 1.2, seed: 2 }], [4.4, 21, { r: 1.2, seed: 5 }], [1.4, 28, { r: 1.2, seed: 1 }]], wreck: [[-1, 21, 14, 0, 5, 3], [1, 22, 15, 0, 5, 9]], cradle: [0.4, 24], drops: { n: 22 } },
   EYE: { sun: [540, 120, 460], ribs: [[-1, 20, 5.4], [1, 20, 5.4], [-1, 13, 5.2], [1, 13, 5.2]], trunks: [[-2.7, 15, { r: 1.15, seed: 2 }], [2.8, 14.4, { r: 1.15, seed: 4 }]], drops: { n: 14 } },
 };
+// the depth of the sea: the sides and the bottom go black green
+const depth = (a) => { const [d, f] = rad(540, 860, 1080, [[0, "#062b26", 0], [0.3, "#062b26", a * 0.25], [1, "#041a18", a]], 1.15); return `${d}<rect width="1080" height="1920" fill="${f}" style="mix-blend-mode:multiply"/>`; };
 export function hall(view, t = 0, o = {}) {
   if (!CAM[view]) throw new Error(`eg hall: no view "${view}" (have ${VIEWS.join(", ")})`);
   const C = camOf(view), sh = clamp(o.shiver ?? 0), out = { back: "", mid: "", front: "", light: "", at: {} };
@@ -98,7 +100,7 @@ export function hall(view, t = 0, o = {}) {
     let b = bg; const q = (i, j) => { const [a, c] = wander(i, j, t, 2); return [(i + a) * 230 - 60, (j + c * 0.8) * 120 - 120]; }; b += P("M0-40H1080V430Q800 380 540 420T0 400Z", HC.far3) + P(lattice(q, -1, 6, 0, 5, () => 0.78, (x, y) => y < 430), HC.far2, 0.8);
     b += P(brush([[110, 1500], [60, 1000], [130, 500], [330, 60]], (u) => 150 - 60 * u), mix(HC.bone, HC.far2, 0.66)) + P(brush([[1000, 1600], [1060, 1050], [980, 520], [800, 80]], (u) => 160 - 60 * u), mix(HC.bone, HC.far, 0.72)) + amber(C, t, 2.3, 15, { soft: 1, r: 0.95, h: 14, seed: 5, dim: 0.7 }) + amber(C, t, -2.5, 14, { soft: 1, r: 0.8, h: 14, seed: 7, dim: 0.7 }) + amber(C, t, -0.1, 11, { soft: 1, r: 0.78, h: 14, seed: 2, dim: 0.25 });
     b += P(curve([[-40, 1420], [280, 1380], [620, 1410], [1120, 1360], [1120, 1960], [-40, 1960]], false) + "Z", mix(HC.sand, HC.far, 0.45)) + P([0, 1, 2, 3, 4].map((i) => brush([[-40, 1480 + i * 100], [300, 1460 + i * 104], [700, 1490 + i * 104], [1120, 1450 + i * 100]], 22 + i * 5)).join(""), HC.sandL, 0.24);
-    out.back = b + nets(t, { a: 0.1, y0: 440, cell: 300, g: 0.86 }) + dropsUp(t, { n: 9, roofY: () => 380, k: 1.9, a: 0.5, shiver: sh }); out.light = nets(t, { a: 0.09, y0: 440, cell: 280, seed: 6, g: 0.88 }); out.at = { trunk: [430, 900] }; return out;
+    out.back = b + depth(0.42) + nets(t, { a: 0.09, cell: 300, g: 0.87 }) + dropsUp(t, { n: 9, roofY: () => 380, k: 1.9, a: 0.5, shiver: sh }); out.light = nets(t, { a: 0.07, cell: 280, seed: 6, g: 0.88 }); out.at = { trunk: [430, 900] }; return out;
   }
   const s = SET[view], roofAt = (x, near) => C.p(0, C.roof, lerp(24, 11, near))[1];
   let b = bg + glow(540, C.p(0, 3, 26)[1], 760, "#3f9a7c", 0.3) + roof(C, t, s.sun, { far: s.far, st: s.st });
@@ -109,7 +111,7 @@ export function hall(view, t = 0, o = {}) {
   b += items.map((i) => i[1]()).join("") + sd + P(shf, sf, 0.9, ` style="mix-blend-mode:screen"`);
   // small things on the sand that somebody lost up there
   b += things(C, t, view);
-  out.back = b + nets(t, { a: 0.07, y0: C.p(0, C.roof, 26)[1], cell: 190, g: 0.9 }) + dropsUp(t, { ...s.drops, roofY: roofAt, shiver: sh, box: [0, 1080, 1760] });
+  out.back = b + depth(view === "NEST" ? 0.3 : 0.55) + nets(t, { a: 0.07, y0: C.p(0, C.roof, 26)[1], cell: 190, g: 0.9 }) + dropsUp(t, { ...s.drops, roofY: roofAt, shiver: sh, box: [0, 1080, 1760] });
   if (view === "LONGING") { const X = 720, pts = [[X - 60, 1990], [X + 26, 1560], [X + 34, 1080], [X - 24, 560], [X - 150, 60], [X - 210, -60]], w = (u) => 168 - 46 * u, body = brush(pts, w), S1 = (e, a) => brush(pts.map(([x, y]) => [x + e, y]), a); let cr = "", no = ""; for (let i = 0; i < 18; i++) { const y = 60 + 1800 * hash(i * 3.3), x = X + 10 + jit(i * 7, 60) - (y < 500 ? (500 - y) * 0.3 : 0); cr += lens([x, y], [x + jit(i, 14), y + 40 + 70 * hash(i)], 4); } [1180, 1300, 1424, 1566].forEach((y, i) => (no += `M${X - 40} ${y}l74-6`));
     out.mid = ink(body, 11) + P(body, HC.bone) + clipG(body, P(S1(52, (u) => 96 - 30 * u), HC.boneD, 0.85) + P(S1(-56, (u) => 30 * Math.sin(Math.PI * clamp(u * 0.9 + 0.08))), HC.boneL) + P(cr, HC.boneD) + S(no, HC.boneDD, 9) + P([1180, 1300, 1424, 1566].map((y) => disc(X + 58, y - 8, 10)).join(""), HC.hot2) + nets(t, { a: 0.4, cell: 130, seed: 4, g: 0.84 })) + weed(t, [X - 96, 430], 92, 3); out.at.rib = pts.map((q) => q.slice()); }
   out.light = nets(t, { a: view === "ROOF" ? 0.1 : 0.08, y0: C.p(0, C.roof, 26)[1], cell: 230, seed: 6, g: 0.9 }) + dropsUp(t, { n: 5, roofY: roofAt, seed: 9, k: 1.6, shiver: sh, a: 0.9 });
