@@ -7,6 +7,7 @@
 import * as DR from "./legend-dr2-look.mjs";
 import * as DP from "./legend-dr2-plan.mjs";
 import * as Y from "./legend-dr2-yard.mjs";
+import * as WV from "./legend-dr2-breaker.mjs";
 import * as D from "./folklore/cast/dr2-dead.mjs";
 import * as B from "./folklore/cast/dr2-draug.mjs";
 import * as P from "./folklore/base/people/draug.mjs";
@@ -72,33 +73,23 @@ export function P3(S) {
 const W16 = { x: 0.55, z: 20.5, yaw: 42, T: 1.4 };
 export const st16 = (s) => ({ t: s, u: clamp(0.24 + 0.76 * s / W16.T), run: Math.max(0, s - W16.T), hit: s - 1.9, claws: [2.12, 2.32, 2.55, 2.62, 2.72].map((a) => clamp((s - a) / 0.28)), glow: 0.55 + 0.45 * soft(0.6, 2.2, s), come: soft(0.2, 2.1, s), rise: soft(2.2, 3.4, s) });
 export function P16(S) {
-  const { t } = S, sh = pop(0, 0.35, S.hit), cam = DP.cam("WALL", { dz: 3.6, dx: -0.35 + 0.1 * soft(0, 2, t), zoom: 1.42, py: 300 + 14 * sh * Math.sin(t * 60) }), Yd = Y.yard(cam, t, { seaGlow: S.glow, waterOver: 0.6 * out(0, 0.5, S.hit) * (1 - 0.35 * soft(0.7, 1.4, S.hit)), snow: 0.4 });
+  const { t } = S, sh = pop(0, 0.35, S.hit), cam = DP.cam("WALL", { dz: 3.6, dx: -0.35 + 0.1 * soft(0, 2, t), zoom: 1.42, py: 300 + 14 * sh * Math.sin(t * 60) }), Yd = Y.yard(cam, t, { seaGlow: S.glow, waterOver: S.hit < 0.5 ? 0 : 0.6 * (1 - 0.35 * soft(0.7, 1.4, S.hit)), snow: 0.4 });
   const c = S.come, many = (line, headLod) => B.crowd(t, { cam, line, dir: [0, 0], wave: false, open: 1, part: 1, headLod, rise: lerp(0.75, 1, c) }).back;
   const cr = { back: many([[60, 26], [-0.75, 24.6 - 1.6 * c], [2.6, 26 - 3 * c]], 2) + many([[1.1 - 0.15 * S.rise, 25 - 2.6 * c - 0.9 * S.rise]], 0) };   // only the one in the middle gets the full crust
   const a = W16.yaw * Math.PI / 180, dir = [Math.sin(a), -Math.cos(a)], climb = S.run <= 0, stum = pop(0.02, 0.45, S.run), go = 0.62 + 2.3 * S.run - 0.25 * (1 - Math.exp(-S.run * 5)), X = climb ? W16.x : W16.x + dir[0] * go, Z = climb ? W16.z : W16.z + dir[1] * go;
   const fb = { sea: 0.35, seaFrom: -1 }, mv = climb ? mk("cl16", () => N.piggyback({ a: ola(), b: liv(), mode: "climb", look: 0.8, side: "R", u: () => NOW.u, wet: 0.6, faceB: fb })) : mk("rn16", () => N.piggyback({ a: ola(), b: liv(), look: 0.8, side: "R", wet: 0.6, phase: 0.27 - W16.T / BEAT, lean: () => 16 * NOW.st, faceB: fb }));
   const gone = DP.at(cam, X, 0, Z).Z < 0.6 || DP.at(cam, X, 0, Z).x > 1750, kids = gone ? { svg: "" } : place(at(mv, { ...S, st: stum }, t), cam, X, Z, W16.yaw), behind = climb && S.u < 0.56;
   const claw = ([x, side, size, an], i) => { const u = S.claws[i]; if (u <= 0) return ""; const p = Y.wallTop(cam, x), dig = soft(0.1, 1.2, t - 2.9 - 0.06 * i), h = B.draugHand({ x: p.x, y: p.y + (lerp(0.12, -0.03, out(0, 0.5, u)) + 0.05 * dig + 0.012 * Math.sin(t * 9 + i * 2) * dig) * p.m, ang: lerp(-70, an, soft(0.3, 1, u)) + 5 * pop(1, 0.2, u), k: size * p.m, side, pose: "lay", t, seed: x + 3 }); return h.back + h.front; };
-  const L = [[-0.35, 1, 0.42, 78], [1.05, -1, 0.36, 100], [0.2, -1, 0.34, 66], [1.5, 1, 0.4, 84], [0.66, 1, 0.31, 96]].map(claw).join(""), w = Y.wallTop(cam, 0.4);
-  return thin(Yd.back, 0.8) + thin(cr.back, 1.3) + thin(Yd.mid, 0.9) + spray(w, S.hit, 1080) + L + Yd.light + (behind ? overWall(cam, kids.svg, lerp(0.085, 0, soft(0.44, 0.55, S.u))) : kids.svg) + (climb || gone ? "" : kicks(cam, t, () => [X, Z], 0.27 - W16.T / BEAT)) + Yd.front;
+  const L = [[-0.35, 1, 0.42, 78], [1.05, -1, 0.36, 100], [0.2, -1, 0.34, 66], [1.5, 1, 0.4, 84], [0.66, 1, 0.31, 96]].map(claw).join(""), w = Y.wallTop(cam, 0.4), cid = DR.uid("bk");
+  return thin(Yd.back, 0.8) + thin(cr.back, 1.3) + `<clipPath id="${cid}"><path d="M-80 -200H1160V${(w.y + 0.03 * w.m).toFixed(0)}H-80Z"/></clipPath>` + (S.hit < 0.02 ? `<g clip-path="url(#${cid})">${breaker(w, S.hit)}</g>` + thin(Yd.mid, 0.9) : thin(Yd.mid, 0.9) + `<g clip-path="url(#${cid})">${breaker(w, S.hit)}</g>`) + burst(w, S.hit) + L + Yd.light + (behind ? overWall(cam, kids.svg, lerp(0.085, 0, soft(0.44, 0.55, S.u))) : kids.svg) + (climb || gone ? "" : kicks(cam, t, () => [X, Z], 0.27 - W16.T / BEAT)) + Yd.front;
 }
 // somebody who is still behind the wall, but drawn after the light: only what looks over the snow on top of it
 function overWall(cam, s, up = 0) { const id = DR.uid("ow"), L = Array.from({ length: 15 }, (_, i) => Y.wallTop(cam, -1.4 + i * 0.28)); return `<clipPath id="${id}"><path d="M-400 -400L${L.map((p) => `${p.x.toFixed(0)} ${(p.y - up * p.m).toFixed(0)}`).join("L")}L1500 -400Z"/></clipPath><g clip-path="url(#${id})">${s}</g>`; }
-// the wave hits the stones: one breaking body of water jumps up behind the wall, a torn white crest on it, then it falls over the top
-function spray(w, h, wide) {
-  const u = h / 1.0; if (u <= 0 || u >= 1) return ""; const m = w.m, up = Math.sin(Math.min(1, u / 0.3) * Math.PI / 2) * (1 - soft(0.3, 0.9, u)), y0 = w.y + 0.05 * m, f = (v) => v.toFixed(0);
-  const F = Array.from({ length: 11 }, (_, i) => [(i + 0.2 + 0.6 * hash(i * 2.9)) / 11 * wide, 0.35 + 0.75 * hash(i * 4.3 + 2), (0.1 + 0.12 * hash(i * 6.1)) * m, (hash(i * 8.3) - 0.5) * 0.5]);   // the fingers of the splash
-  const top = (x, k = 1) => y0 - m * up * k * F.reduce((v, [fx, fh, fw, sl]) => Math.max(v, fh * Math.exp(-(Math.abs((x - fx - sl * fw * up) / fw) ** 2.4))), 0.3 + 0.08 * Math.sin(x / m * 5 + u * 6)) - m * up * 0.03 * Math.sin(x / m * 31 + u * 11);
-  const X = Array.from({ length: 141 }, (_, i) => -60 + i * (wide + 120) / 140), body = (dn, k = 1) => `M-60 ${f(y0)}` + X.map((x) => `L${f(x)} ${f(Math.min(y0, top(x, k) + dn * m * (0.8 + 0.4 * Math.sin(x / m * 17))))}`).join("") + `L${wide + 60} ${f(y0)}Z`;
-  let s = `<path d="${body(0)}" fill="${M.snowL}" stroke="${E.ink}" stroke-width="8" stroke-linejoin="round"/><path d="${body(0.055)}" fill="${M.snow}"/><path d="${body(0.11, 0.97)}" fill="${M.waterL}"/><path d="${body(0.2, 0.86)}" fill="${M.water}"/><path d="${body(0.3, 0.6)}" fill="${M.waterD}"/>`;
-  let run = "", big = "", bigR = "", sea = "", str = "", str2 = "", str3 = "";
-  const bl = (x, y, a, b, k = 0) => `M${f(x - a - k)} ${f(y)}C${f(x - a - k)} ${f(y - b * 1.3 - k)} ${f(x + a * 0.8 + k)} ${f(y - b * 1.1 - k)} ${f(x + a + k)} ${f(y)}C${f(x + a * 0.9 + k)} ${f(y + b * 1.2 + k)} ${f(x - a * 0.7 - k)} ${f(y + b * 1.2 + k)} ${f(x - a - k)} ${f(y)}Z`;
-  F.forEach(([fx, fh, fw, sl], i) => { const tx = fx + sl * fw * up, ty = top(tx), w1 = fw * 0.34;   // every finger tears: lumps leave its tip, white veins run up inside it
-    for (let j = 0; j < 3; j++) { const q = clamp(u * 1.5 - 0.08 * j), a = w1 * (0.8 - 0.15 * j) * (0.7 + 0.5 * hash(i * 3 + j)), x = tx + (hash(i + j * 5) - 0.5) * fw * 1.8 * (0.4 + q), y = Math.min(ty - (0.02 + 0.13 * (j + 0.5) * (0.5 + q)) * m * (0.6 + fh * 0.6), y0); if (up > 0.1 && ty < y0 - 0.1 * m) { bigR += bl(x, y, a * 0.7, a * 1.3, 5); big += bl(x, y, a * 0.7, a * 1.3); } }
-    for (const [o, k] of [[-0.45, 0.5], [-0.12, 0.8], [0.22, 0.65], [0.55, 0.4]]) { const x = fx + o * fw, y1 = lerp(y0, ty, k); if (ty < y0 - 0.12 * m) str += `M${f(x - w1 * 0.3)} ${f(y0)}Q${f(x + w1 * 0.25)} ${f((y0 + y1) / 2)} ${f(lerp(x, tx, 0.6))} ${f(y1)}L${f(lerp(x, tx, 0.6) + 5)} ${f(y1 + 10)}Q${f(x + w1 * 0.55)} ${f((y0 + y1) / 2)} ${f(x + w1 * 0.25)} ${f(y0)}Z`; } });
-  for (let i = 0; i < 26; i++) { const x = -30 + (i + hash(i * 2.7)) / 26 * (wide + 60), a = (0.05 + 0.07 * hash(i * 3.9)) * m * Math.min(1, u * 6) * (1 - 0.6 * soft(0.6, 1, u)); str2 += bl(x, y0 + 0.03 * m * hash(i), a, a * 0.55); str3 += bl(x, y0 + 0.03 * m * hash(i), a, a * 0.55, 6); } for (let i = 0; i < 26; i++) { const x = (i + hash(i * 1.7)) / 26 * wide, a = top(x, 0.86), l = (0.12 + 0.3 * hash(i * 5)) * m * up; if (a < y0 - 0.1 * m) run += `M${f(x)} ${f(a)}q${f((hash(i) - 0.5) * 30)} ${f(l * 0.5)} ${f((hash(i * 2) - 0.5) * 24)} ${f(l)}`; }
-  for (let i = 0; i < 44; i++) { const v = 0.9 + 1.5 * hash(i * 2.3), r = clamp((u - 0.05) / 0.9), x = hash(i * 7.7) * wide + (hash(i) - 0.5) * m * 1.1 * r, y = y0 - v * 3.7 * r * (1 - r) * m, q = (0.018 + 0.036 * hash(i * 9) ** 2) * m, sl = (hash(i) - 0.5) * 1.1, L = q * (1.6 + 1.6 * Math.abs(1 - 2 * r)); if (r <= 0 || y > y0 - 5) continue; const e = (k) => `M${f(x + sl * L)} ${f(y - L - k)}Q${f(x + q + k)} ${f(y)} ${f(x)} ${f(y + q + k)}Q${f(x - q - k)} ${f(y)} ${f(x + sl * L)} ${f(y - L - k)}Z`; if (i % 9 === 4) sea += e(0); else big += e(0); bigR += e(5); }
-  return s + `<path d="${str}" fill="${M.foam}" opacity=".8"/><path d="${str3}" fill="${E.ink}"/><path d="${str2}" fill="${M.snow}"/><path d="${run}" fill="none" stroke="${M.foam}" stroke-width="5" stroke-linecap="round" opacity=".7"/><path d="${bigR}" fill="${E.ink}"/><path d="${big}" fill="${M.snowL}"/><path d="${sea}" fill="${E.sea}"/>`;
+// the wave: a black swell stands up behind the wall, curls over to the right, breaks on the stones; sheets and spray fly the way it was going, the rest runs down the wall
+const breaker = (w, q) => WV.curl(q, w.y + 0.05 * w.m, w.m);
+function burst(w, q) {
+  if (q <= 0.06) return ""; const y = w.y + 0.03 * w.m, m = w.m, C = (x0, x1, n, ang, v, seed, o = {}) => ({ x0, x1, y, m, q: q - 0.07 - (o.d ?? 0), n, ang, v, seed, spread: o.spread ?? 20, size: o.size ?? 0.08, dur: 0.34, back: o.back, shade: o.shade, tail: o.tail, sink: 0.55 });
+  return WV.plume([C(380, 1080, 44, 66, 5.4, 3, { back: true, size: 0.11 }), C(-60, 460, 24, 78, 4, 8, { back: true, d: 0.05, size: 0.09 }), C(420, 1120, 46, 64, 2.9, 21, { size: 0.13, shade: 0.6, tail: 3.5 }), C(-60, 560, 30, 74, 2.2, 31, { d: 0.05, size: 0.12, shade: 0.55, tail: 3 }), C(520, 1100, 46, 58, 4.8, 5, { d: 0.01, size: 0.075 }), C(-40, 640, 32, 70, 3.4, 12, { d: 0.06, size: 0.06 })]) + WV.overStones(q, w.y + 0.05 * m, m) + WV.drops({ x0: 380, x1: 1000, y, m, q: q - 0.07, n: 70, ang: 62, spread: 40, v: 5.4, g: 7.5, seed: 4, size: 0.5 });
 }
 
 // ================================================================ 17: he decides
