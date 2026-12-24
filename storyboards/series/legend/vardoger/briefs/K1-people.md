@@ -1,6 +1,7 @@
 # K1: DAD (three dresses), MOTHER, ASTRID, NILS
 stage: design
 You design AND code them yourself, once and properly. Read whole: CLIP/briefs/COMMON.md, CLIP/design/DESIGN.md, CLIP/STORY.md, BASE/README.md. Your pattern, copy it and change it: DOLL/tools/svg2d/lib/legend-tu-people.mjs (the wrapper with its `person / group / shadowMan` contract), DOLL/.../folklore/cast/tu-heads.mjs (three heads from one keyed construction), DOLL/.../folklore/base/people/doll-hut.mjs (bodies).
+LOOK AT CLIP/design/ref/frame0-v1.jpg first: these ARE the four people (faces, hair, clothes, proportions; RESULTS.md says what not to take). Make them with more love and more life, never plainer.
 WHY: a family you love at first sight, and a father whose face we must know so well that seeing it twice is frightening. In shot 23 the same man stands on both sides of a plank: identical to the last hair, one dry, one frozen.
 OWN: CAST/vd-heads.mjs, BASE/people/vardoger.mjs, LIB/legend-vd-people.mjs, LIB/legend-vd-people-proof.mjs.
 1. HEADS (CAST/vd-heads.mjs; same contract as tu-heads.mjs; every colour from VD.M; yaw -90..90 and 130..180, pitch, roll):
@@ -13,6 +14,6 @@ OWN: CAST/vd-heads.mjs, BASE/people/vardoger.mjs, LIB/legend-vd-people.mjs, LIB/
    People who touch go through group(), arms sorted by real depth.
 4. CLOSE-UPS, big, simple hands: `nailHand({ x, y, k, u })` (small hand pushes the nail in), `keyHand({ x, y, k, turn 0..1 })` (Astrid's hand on a big key; the lock comes from R2), `clothHand` (Astrid's hand lifts a hem), `armsRound({ u })` = 16 near, `sleeveHands` (his two quiet hands flat on a table edge, 14B), `floorDad({ x, y, k, look, talk, snow })` = Dad's head lying sideways behind a gap (22).
 LOG arms, hands, legs, heads for the gates (logArm / logHand / logLeg / logHead of LIB/limbs.mjs), owners "dad" "dadOut" "mother" "astrid" "nils".
-PROOFS: sheets people-heads.jpg (4 heads x 0, 40, 85, 150 + the expressions), people-room.jpg (all four at VP.VIEWS.ROOM and TABLE behind a plain box), people-dads.jpg (in / coat / past side by side, whole body, and the two of 23), people-poses.jpg (7, 16, 21, 22, 24, 27, 28, 33), people-closeups.jpg. limbgate + headcheck on a proof board: 0 or "intended: <why>".
+PROOFS: sheets people-heads.jpg (4 heads x 0, 40, 85, 150 + the expressions), people-room.jpg (all four at VP.VIEWS.ROOM beside frame0-v1.jpg, and at TABLE, behind a plain box), people-dads.jpg (in / coat / past side by side, whole body, and the two of 23), people-poses.jpg (7, 16, 21, 22, 24, 27, 28, 33), people-closeups.jpg. limbgate + headcheck on a proof board: 0 or "intended: <why>".
 BUDGET: a person <= 90 KB. Work in this order: Dad and Astrid first (committed and sheeted), then Mother and Nils, then wrapper and poses, then close-ups.
 OUT OF SCOPE: the thing, sets, boots as loose objects, shots.
