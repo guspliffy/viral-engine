@@ -216,12 +216,12 @@ function shot24(t, x) {
   const K = KEYS[24](x), s = x.s, R = yard("TREES", { t }), c = R.cam;
   const i = trail("it", IT23, { cam: c, t, len: 0.84 }), n = trail("nina", NINA23, { cam: c, len: LN });
   // deep inside two leaves move once, and hang still again
-  const w = s - K.leaves - 0.15, sw = (d) => (w < d ? 0 : 0.5 * Math.sin((w - d) * 9) * Math.exp(-2.2 * (w - d))), deep = fill(lf(486, 640, 1.2 + sw(0), 104, 24) + lf(604, 628, 2.0 - sw(0.22), 112, 25), mix(M.leafD, M.dark, 0.35)) + line(P([[486, 640], [486 + 96 * Math.cos(1.2 + sw(0)), 640 + 96 * Math.sin(1.2 + sw(0))]], false) + P([[604, 628], [604 + 104 * Math.cos(2.0 - sw(0.22)), 628 + 104 * Math.sin(2.0 - sw(0.22))]], false), mix(M.leaf, M.dark, 0.3), 3);
+  const w = s - K.leaves - 0.15, sw = (d) => (w < d ? 0 : 0.5 * Math.sin((w - d) * 9) * Math.exp(-2.2 * (w - d))), deep = fill(lf(428, 600, 0.95 + sw(0), 104, 24) + lf(656, 566, 1.95 - sw(0.22), 112, 25), mix(M.leafD, M.dark, 0.6)) + line(P([[428, 600], [428 + 96 * Math.cos(0.95 + sw(0)), 600 + 96 * Math.sin(0.95 + sw(0))]], false) + P([[656, 566], [656 + 104 * Math.cos(1.95 - sw(0.22)), 566 + 104 * Math.sin(1.95 - sw(0.22))]], false), mix(M.leafD, M.dark, 0.3), 3);
   return push(1 + 0.1 * lin(s, 0, x.d), [540, 760], R.back + R.ground + deep + n.svg + i.svg + i.smoke + R.front + R.light) + foot24(s - K.foot, t);
 }
 function foot24(a, t) {   // his leg comes in from the left edge, the heel comes down, the foot rolls flat and stands
   if (a < 0) return ""; const k = 600, gy = 1745, X = 250, step = tk(a, [[0, 0.33], [0.24, 0.5], [0.46, 0.655]]), OFF = [[0.33, 0.45], [0.375, 0.589], [0.5, 0.783], [0.625, 0.554], [0.75, 0.31]]; let i = 0; while (i < 3 && step > OFF[i + 1][0]) i++;
-  const off = lerp(OFF[i][1], OFF[i + 1][1], (step - OFF[i][0]) / (OFF[i + 1][0] - OFF[i][0])), m = PP.person("hunter", { x: X - off * k - 260 * (1 - ease(a / 0.24)), y: gy - 5.7 * k, k, t, pose: "walk", step, yaw: 150, hat: false, hands: { L: { at: [-300, -500] }, R: { at: [120, -380], z: 0.3 } } }), on = seg(a, 0.2, 0.3); let dr = "";
+  const off = lerp(OFF[i][1], OFF[i + 1][1], (step - OFF[i][0]) / (OFF[i + 1][0] - OFF[i][0])), m = PP.person("hunter", { x: X - off * k - 260 * (1 - ease(a / 0.24)), y: gy + 24 - 5.7 * k, k, t, pose: "walk", step, yaw: 150, hat: false, hands: { L: { at: [-300, -500] }, R: { at: [120, -380], z: 0.3 } } }), on = seg(a, 0.2, 0.3); let dr = "";
   if (a > 0.22 && a < 0.7) for (let j = 0; j < 9; j++) { const q = (a - 0.22) / 0.42, v = hash(j * 3), an = -0.3 - 2.5 * (j / 8), px = X + 20 + Math.cos(an) * (120 + 190 * v) * q + 60 * Math.cos(an), py = gy + 10 + Math.sin(an) * (60 + 140 * v) * q * 1.6 + 330 * q * q * 0.8; if (q < 1 && py < gy + 60) dr += `<circle cx="${r1(px)}" cy="${r1(py)}" r="${r1(5 + 6 * hash(j))}"/>`; }
   return contact(X + 50, gy + 4, 250 * on, 0.42 * on) + m.svg + `<g fill="${M.mudD}">${dr}</g>`;
 }
