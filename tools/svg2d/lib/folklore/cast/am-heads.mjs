@@ -29,7 +29,13 @@ export function brush(P, ws, col = INK, op = 1) {
   for (let i = 0; i < N; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(N - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, w = Math.max(0.4, ws[i]) / 2, e = i === 0 || i === N - 1 ? 1 : 0; A.push([P[i][0] - dy / l * w, P[i][1] + dx / l * w, e]); B.push([P[i][0] + dy / l * w, P[i][1] - dx / l * w, e]); }
   return fillP(path(A.concat(B.reverse())), col, op);
 }
-export const stroke = (P, w, col = INK, op = 1) => brush(P, P.map((_, i) => w * (0.18 + 0.82 * Math.sin(Math.PI * clamp((i + 0.55) / P.length)))), col, op);   // thin - thick - thin
+// thin - thick - thin, one light lens of few points (a third of the weight of brush)
+export function stroke(P, w, col = INK, op = 1) {
+  if (op <= 0.01 || P.length < 2) return ""; const m = Math.min(5, Math.max(3, P.length)), Q = Array.from({ length: m }, (_, i) => { const x = i * (P.length - 1) / (m - 1), j = Math.min(P.length - 2, Math.floor(x)), u = x - j; return [lerp(P[j][0], P[j + 1][0], u), lerp(P[j][1], P[j + 1][1], u)]; }), A = [], B = [];
+  for (let i = 1; i < m - 1; i++) { const dx = Q[i + 1][0] - Q[i - 1][0], dy = Q[i + 1][1] - Q[i - 1][1], l = Math.hypot(dx, dy) || 1, h = Math.max(0.5, w * (m === 3 ? 1 : 0.62 + 0.38 * Math.sin(Math.PI * i / (m - 1)))) / 2 * (m === 3 ? 1.7 : 1.15); A.push([Q[i][0] - dy / l * h, Q[i][1] + dx / l * h]); B.push([Q[i][0] + dy / l * h, Q[i][1] - dx / l * h]); }
+  let c = [Math.round(Q[0][0] * 10), Math.round(Q[0][1] * 10)], d = `M${c[0] / 10} ${c[1] / 10}`; const T = (p) => { const x = Math.round(p[0] * 10), y = Math.round(p[1] * 10), a = (x - c[0]) / 10, b = (y - c[1]) / 10; return `${a}${b < 0 ? "" : " "}${b}`; }, go = (L, end) => { for (let i = 0; i < L.length; i++) { const e = i === L.length - 1 ? end : [(L[i][0] + L[i + 1][0]) / 2, (L[i][1] + L[i + 1][1]) / 2]; d += `q${T(L[i])} ${T(e)}`; c = [Math.round(e[0] * 10), Math.round(e[1] * 10)]; } }; go(A, Q[m - 1]); go(B.reverse(), Q[0]);
+  return `<path d="${d}z" fill="${col}"${op1(op)}/>`;
+}
 const oval = (cx, cy, rx, ry, c, op = 1) => (op <= 0.01 ? "" : `<ellipse cx="${R1(cx)}" cy="${R1(cy)}" rx="${R1(rx)}" ry="${R1(ry)}" fill="${c}"${op1(op)}/>`);
 export const lump = (cx, cy, rx, ry, seed, amp = 0.06, N = 10) => Array.from({ length: N }, (_, i) => { const a = i / N * TAU, r = 1 + (hash(seed + i * 3.7) * 2 - 1) * amp; return [cx + Math.cos(a) * rx * r, cy + Math.sin(a) * ry * r]; });
 export const clipped = (d, inside) => { if (!inside) return ""; const id = uid("c"); return `<clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${inside}</g>`; };
@@ -88,15 +94,15 @@ const MF = {
 export const B0 = { open: 1, low: 0, shut: 0, arc: 0, bi: 0, bo: 0, ba: 0, kn: 0, ms: 0.08, mo: 0, mr: 0, mw: 0.78, my: 0, press: 0, bl: 1, iris: 1, lx: 0, ly: 0, wet: 0, sk: 0, teeth: 0, sq: 0, tr: 0 };
 export const KIYO_EXPR = {
   calm: {},
-  afraid: { open: 1.2, low: -0.06, bi: 0.062, bo: -0.014, kn: 0.004, ms: -0.12, mo: 0.03, mr: 0.35, mw: 0.56, iris: 0.94, ly: -0.62, wet: 0.35, tr: 0.4 },
-  pressed: { open: 1.28, low: -0.1, bi: 0.054, bo: -0.004, kn: 0.012, ms: -0.42, mw: 0.66, press: 1, iris: 0.84, wet: 0.3, bl: 1.15, tr: 0.5 },
+  afraid: { open: 1.2, low: -0.06, bi: 0.062, bo: -0.014, kn: 0.004, ms: -0.16, mo: 0.016, mr: 0.25, mw: 0.6, iris: 0.94, ly: -0.62, wet: 0.35, tr: 0.4 },
+  pressed: { open: 1.28, low: -0.1, bi: 0.054, bo: -0.004, kn: 0.012, ms: -0.16, mw: 0.6, press: 1, iris: 0.84, wet: 0.3, bl: 1.15, tr: 0.5 },
   brave: { open: 0.96, low: 0.12, bi: -0.032, bo: 0.022, kn: 0.018, ms: 0.02, mw: 0.74, press: 0.35, bl: 1.2 },
   smirk: { open: 0.84, low: 0.18, bi: -0.012, bo: 0.022, ba: 0.008, ms: 0.5, mw: 0.92, sk: 1, bl: 1.25 },
   shout: { open: 1.36, low: -0.06, bi: 0.056, bo: 0.0, kn: 0.014, ms: -0.3, mo: 0.2, mr: 0.45, mw: 1.12, my: -0.03, iris: 0.78, bl: 1.1, wet: 0.5, teeth: 1, tr: 0.7 },
   puzzled: { open: 0.96, low: 0.02, bi: 0.034, bo: 0.004, kn: 0.012, ms: -0.22, mw: 0.56, mo: 0.012, mr: 0.3, ly: 0.7, lx: 0.05 },
   realise: { open: 1.36, low: -0.12, bi: 0.05, bo: 0.022, ba: 0.012, ms: 0.0, mo: 0.034, mr: 0.9, mw: 0.44, iris: 0.86, bl: 0.95 },
   resolve: { open: 0.66, low: 0.24, bi: -0.044, bo: 0.026, kn: 0.028, ms: -0.12, mw: 0.78, press: 0.75, bl: 1.2 },
-  tempted: { open: 0.52, low: 0.1, bi: 0.03, bo: -0.012, ms: 0.12, mo: 0.022, mr: 0.35, mw: 0.62, iris: 1.12, ly: 0.18, wet: 0.35, bl: 1.35 },
+  tempted: { open: 0.68, low: 0.06, bi: 0.044, bo: -0.008, ms: 0.16, mo: 0.014, mr: 0.4, mw: 0.56, iris: 1.12, ly: 0.12, wet: 0.35, bl: 1.35 },
   relief: { open: 0.62, low: 0.34, bi: 0.064, bo: -0.022, ms: 0.85, mo: 0.08, mw: 1.12, teeth: 1, wet: 1, bl: 1.4, iris: 1 },
   wary: { open: 0.8, low: 0.16, bi: 0.004, bo: 0.004, kn: 0.018, ms: -0.22, mw: 0.62, press: 0.3, lx: 0.4 },
   thankful: { open: 0.8, low: 0.18, bi: 0.044, bo: -0.012, ms: 0.66, mw: 0.92, mo: 0.012, wet: 0.5, bl: 1.35 },
@@ -288,17 +294,17 @@ const table = (T, f) => { const x = Math.abs(((f + 540) % 360) - 180); let i = 0
 
 // ================================================================== KIYO
 const LOCKS = (() => { const L = [], lock = (g, phi, w, hem, o) => L.push({ g, phi, w, hem, cut: 0, ...o });
-  for (const [phi, w, hem, c] of [[-58, 9, -0.02, -7], [-49, 9, -0.12, 5], [-39, 9, -0.085, -8], [-30, 9, -0.15, 6], [-21, 9, -0.07, -7], [-12, 8.5, -0.135, 7], [-4, 8.5, -0.06, -6], [5, 8.5, -0.14, 6], [13, 9, -0.075, 9], [22, 9, -0.15, -5], [31, 9, -0.08, 9], [40, 9, -0.13, -4], [50, 9, -0.05, 7], [59, 8, 0.0, 5]]) lock("fringe", phi, w, hem, { tip: 0.02, tp: 0.45, n: 7, flare: 0, curl: c });
-  for (const [phi, w, hem, c] of [[-66, 6, 0.24, 4], [-74, 7, 0.37, 7], [-83, 8, 0.33, -4], [65, 6, 0.27, -4], [73, 7, 0.36, -7], [82, 8, 0.34, 4]]) lock("side", phi, w, hem, { tip: 0.03, tp: 0.5, flare: 0.09, curl: c, n: 9 });
-  for (let i = 0; i < 17; i++) { const phi = 92 + i * 11, h = hash(i * 3.7), e = Math.abs(phi - 180) / 90; lock("back", phi > 180 ? phi - 360 : phi, 11, 0.4 + 0.13 * h, { tip: 0.04, tp: 0.58, flare: 0.05 + 0.17 * e * e, curl: 16 * (hash(i * 5.3) - 0.5), n: 8 }); }
+  for (const [phi, w, hem, c] of [[-60, 15, 0.03, -4], [-48, 16, -0.09, 9], [-34, 17, -0.14, -9], [-20, 16, -0.1, 10], [-7, 16, -0.03, -10], [7, 15, -0.12, 10], [20, 16, -0.05, 14], [34, 17, -0.13, -8], [48, 16, -0.07, 9], [60, 15, 0.04, 4]]) lock("fringe", phi, w, hem, { tip: 0.02, tp: 0.5, n: 8, flare: 0, curl: c });
+  for (const [phi, w, hem, c] of [[-66, 6, 0.24, 4], [-74, 7, 0.37, 7], [-83, 8, 0.33, -4], [65, 6, 0.27, -4], [73, 7, 0.36, -7], [82, 8, 0.34, 4]]) lock("side", phi, w, hem, { tip: 0.03, tp: 0.42, flare: 0.05, curl: c * 1.5, n: 9 });
+  for (let i = 0; i < 12; i++) { const phi = 90 + i * 16.4, h = hash(i * 3.7), e = Math.abs(phi - 180) / 90; lock("back", phi > 180 ? phi - 360 : phi, 17, 0.34 + 0.13 * h, { tip: 0.02, tp: 0.4, flare: 0.03 + 0.09 * e * e, curl: 34 * (hash(i * 5.3) - 0.5), n: 8 }); }
   return L; })();
 // the headscarf: a triangle of cotton over the crown. Its front edge lies over the forehead, runs down before the ears, stands off in a corner there and goes round to the knot at the nape
-const SR = { rx: 0.45, ry: 0.485, rz: 0.495, cy: -0.055, cz: -0.05 };
-const HEM = [[0, -0.325], [28, -0.305], [46, -0.235], [62, -0.11], [80, 0.05], [92, 0.11], [112, 0.17], [140, 0.27], [180, 0.34]], OFF = [[0, 0.01], [55, 0.02], [76, 0.08], [90, 0.2], [102, 0.15], [125, 0.05], [180, 0.0]];
+const SR = { rx: 0.462, ry: 0.49, rz: 0.495, cy: -0.055, cz: -0.05 };
+const HEM = [[0, -0.375], [24, -0.345], [42, -0.24], [58, -0.1], [72, 0.005], [86, 0.065], [104, 0.12], [135, 0.24], [180, 0.34]], OFF = [[0, 0.01], [50, 0.03], [70, 0.1], [88, 0.24], [102, 0.18], [125, 0.06], [180, 0.0]];
 const cloth = (phi, v) => { const hem = table(HEM, phi) + 0.006 * Math.sin(phi * 0.21), e = sm(0.62, 1, v) ** 1.4; return hairPt(SR, phi, v, hem, 0, table(OFF, phi) * e + 0.012 * Math.sin(phi * 0.13 + 1) * e); };
 function scarfArt(F, o, g, hc) {
   const { k, P3, lt, lw, a } = F, y0 = F.yaw, c = { f: M.scarf, s: M.scarfS, l: M.scarfL }, t = o.t ?? 0, lim = 91, N = 26, hem = Array.from({ length: N + 1 }, (_, i) => P3(cloth(-y0 - lim + 2 * lim * i / N, 1)).slice(0, 2)), side = (p, up) => { const L = [0.9, 0.78, 0.64, 0.5, 0.36].map((v) => P3(cloth(p, v)).slice(0, 2)); return up ? L : L.reverse(); };
-  const ring = []; for (let p = -180; p < 180; p += 9) for (const v of [0, 0.12, 0.24, 0.36, 0.46, 0.55, 0.64]) { const q = P3(cloth(p, v)); if (q.d > -0.05) ring.push(q.slice(0, 2)); } const dome = hull(ring), cor = (p, i, L) => (i === 0 || i === L.length - 1 ? [...p, 1] : p), patch = [...hem.map(cor), ...side(-y0 + lim, true), P3(cloth(0, 0.1)).slice(0, 2), ...side(-y0 - lim, false)];
+  const ring = []; for (let p = -180; p < 180; p += 9) for (const v of [0, 0.12, 0.24, 0.36, 0.46, 0.55, 0.64]) { const q = P3(cloth(p, v)); if (q.d > -0.05) ring.push(q.slice(0, 2)); } const dome = (() => { const h = hull(ring); let l = 0, r = 0; h.forEach((p, i) => { if (p[0] < h[l][0]) l = i; if (p[0] > h[r][0]) r = i; }); const up = [], walk = (s) => { const o = []; for (let i = l; ; i = (i + s + h.length) % h.length) { o.push(h[i]); if (i === r) break; } return o; }, A = walk(1), B = walk(-1), my = (L) => L.reduce((q, p) => q + p[1], 0) / L.length; up.push(...(my(A) < my(B) ? A : B)); return a > 125 ? h : [...up, ...hem.filter((p) => p[0] > h[l][0] && p[0] < h[r][0]).sort((p, q) => q[0] - p[0])]; })(), cor = (p, i, L) => (i === 0 || i === L.length - 1 ? [...p, 1] : p), patch = [...hem.map(cor), ...side(-y0 + lim, true), P3(cloth(0, 0.1)).slice(0, 2), ...side(-y0 - lim, false)];
   // folds: they run from the front edge back to the knot
   const vis = (L) => { const q = L.map(([p, v]) => P3(cloth(p, v))); return q.every((z) => z.d > -0.02) ? q.map((z) => z.slice(0, 2)) : null; }; let ins = "";
   const dk = mix(c.s, INK, 0.18), F1 = [[[20, 0.62], [55, 0.66], [92, 0.72], [128, 0.8]], [[46, 0.78], [72, 0.8], [104, 0.83], [138, 0.88]], [[8, 0.36], [58, 0.46], [104, 0.6], [150, 0.8]], [[72, 0.92], [96, 0.9], [120, 0.92], [148, 0.95]], [[150, 0.42], [160, 0.6], [168, 0.76], [174, 0.9]]];
@@ -309,8 +315,8 @@ function scarfArt(F, o, g, hc) {
   const top = [-50, -25, 0, 25].map((p) => P3(cloth(-y0 + p + lt * 28, 0.3 + 0.08 * Math.cos(p * D))).slice(0, 2)); ins += brush(top, [0.004, 0.026, 0.03, 0.005].map((v) => v * k), c.l);
   const shell = form([poly(dome), path(patch)], c, k, { lt, sh: 0.05, lw: lw * 0.8, rim: F.rim, inside: ins });
   // knot, two ends, the third corner: at the nape, in front of or behind the head by their own depth
-  const kn = [0, 0.345, -0.525], sw = (u, i) => [(g.sway[0] * 1.5 * u * u + 0.018 * Math.sin(t * 2.1 + i * 1.7) * u) * k, (g.sway[1] * 1.6 * u * u + 0.012 * Math.sin(t * 2.7 + i) * u) * k], tail = (sd, i) => {
-    const C0 = [[0, 0, 0], [0.14, 0.01, 0.0], [0.29, 0.07, 0.06], [0.42, 0.19, 0.15]].map(([x, y, z]) => [kn[0] + sd * x, kn[1] + y, kn[2] + z]), q = (j, dy, dx = 0) => P3([C0[j][0] + sd * dx, C0[j][1] + dy, C0[j][2]], g.twist * j / 3, sw(j / 3, i)), T = [q(0, -0.03), q(1, -0.055), q(2, -0.085), q(3, -0.12, 0.03), q(3, 0.12, -0.05), q(2, 0.075), q(1, 0.045), q(0, 0.03)], d = path(T.map((p, j) => (j === 3 || j === 4 ? [p[0], p[1], 1] : p.slice(0, 2)))), m = [q(1, 0), q(2, 0.0), q(3, 0.02, -0.03)].map((p) => p.slice(0, 2));
+  const kn = [0, 0.32, -0.525], sw = (u, i) => [(g.sway[0] * 1.5 * u * u + 0.018 * Math.sin(t * 2.1 + i * 1.7) * u) * k, (g.sway[1] * 1.6 * u * u + 0.012 * Math.sin(t * 2.7 + i) * u) * k], tail = (sd, i) => {
+    const C0 = [[0, 0, 0], [0.14, 0.01, 0.0], [0.31, 0.04, 0.06], [0.46, 0.13, 0.15]].map(([x, y, z]) => [kn[0] + sd * x, kn[1] + y, kn[2] + z]), q = (j, dy, dx = 0) => P3([C0[j][0] + sd * dx, C0[j][1] + dy, C0[j][2]], g.twist * j / 3, sw(j / 3, i)), T = [q(0, -0.03), q(1, -0.055), q(2, -0.085), q(3, -0.12, 0.03), q(3, 0.12, -0.05), q(2, 0.075), q(1, 0.045), q(0, 0.03)], d = path(T.map((p, j) => (j === 3 || j === 4 ? [p[0], p[1], 1] : p.slice(0, 2)))), m = [q(1, 0), q(2, 0.0), q(3, 0.02, -0.03)].map((p) => p.slice(0, 2));
     return { d: q(2, 0).d, svg: form([d], c, k, { lt, sh: 0.022, lw: lw * 0.7, rim: F.rim, inside: stroke(m, 0.014 * k, dk, 0.8) + stroke([q(2, 0.045), q(3, 0.07, -0.04)].map((p) => p.slice(0, 2)), 0.01 * k, dk, 0.6) }) }; };
   const T = [tail(-1, 0), tail(1, 1)], K = P3(kn), kr = 0.062 * k, knot = form([path(lump(K[0], K[1], kr * lerp(0.75, 1, Math.abs(Math.cos(y0 * D))), kr * 0.92, 3, 0.09, 8))], c, k, { lt, sh: 0.02, lw: lw * 0.7, inside: stroke([[K[0] - kr * 0.5, K[1] - kr * 0.5], [K[0] + kr * 0.05, K[1]], [K[0] - kr * 0.2, K[1] + kr * 0.6]], 0.012 * k, dk, 0.8) });
   const third = (() => { const q = (x, y, z, u) => P3([x, y, z], 0, sw(u, 2)).slice(0, 2), L = [q(-0.2, 0.28, -0.46, 0), q(0.2, 0.28, -0.46, 0), q(0.13, 0.46, -0.5, 0.5), q(0.02, 0.64, -0.47, 1), q(-0.12, 0.46, -0.5, 0.5)]; return form([path(L.map((p, i) => (i < 2 || i === 3 ? [...p, 1] : p)))], c, k, { lt, sh: 0.03, lw: lw * 0.7, inside: stroke([L[2], [lerp(L[2][0], L[4][0], 0.5), lerp(L[2][1], L[4][1], 0.5) + 0.02 * k], L[4]], 0.011 * k, dk, 0.6) }); })();

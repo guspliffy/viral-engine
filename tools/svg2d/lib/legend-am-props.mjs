@@ -49,6 +49,8 @@ export const hatch = (a, b, n, len, ang, seed = 1) => { let d = ""; const c = Ma
 // light falls off from (x, y): multiply a dark blue over the shape d.  a 0..1 how deep
 export const dark = (d, x, y, r, a = 1, ry = r, c = mix(E.vig, M.wallD, 0.12)) => { if (a < 0.01) return ""; const [q, u] = grad("r", [x, y, r, ry], [[0, c, 0], [0.3, c, 0.12], [0.62, c, 0.55], [1, c, 0.9]]); return q + fill(d, u, a, "multiply"); };
 export const warmth = ({ x, y, r, a = 1, ry = r, c = E.bulb }) => { if (a < 0.01) return ""; const [d, u] = grad("r", [x, y, r, ry], [[0, c, 0.8], [0.16, c, 0.42], [0.48, c, 0.15], [1, c, 0]]); return d + fill(oval(x, y, r, ry), u, a, "screen"); };
+// file weight only: one group carries the round caps, no leading zeros
+export const slim = (s) => (s ? `<g stroke-linecap="round" stroke-linejoin="round">${s.replace(/ stroke-linecap="round"| stroke-linejoin="round"/g, "").replace(/([ "-])0\.(?=\d)/g, "$1.")}</g>` : "");
 // ================================================================ painters
 // WOOD on a face. Planks lie side by side along u and run along v (dir "h": the other way round). The grain runs in families that part round the knots.
 // o { n | cuts, seed, w (ink px), c d l, gr (lines a plank), knots 0..1, joints 0..1, nails: [v ...], blot 0..1, S samples, sh (-1 | 1 side of the hard shadow, 0 none), gap (width of the gaps, share of a plank), warp: (p) => p, fine (stroke px) }

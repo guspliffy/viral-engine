@@ -11,8 +11,8 @@ import { solved, ellipsoid, chainHulls } from "../figure.mjs";
 import { blob } from "../figure.mjs";
 import { add, sub, mul, unit, len } from "../../../kit/skeleton.mjs";
 
-export const KIYO_PROP = { H: 5.32, hip: 2.5, knee: 1.37, ankle: 0.21, shoulder: 3.86, neck: 4.08, head: 4.82, sw: 0.4, hw: 0.18, ua: 0.86, fa: 0.78, hand: 0.45, foot: 0.52, hunch: 0 };
-export const MAN_PROP = { H: 6.8, hip: 3.46, knee: 1.84, ankle: 0.26, shoulder: 5.14, neck: 5.38, head: 6.24, sw: 0.47, hw: 0.2, ua: 1.16, fa: 1.03, hand: 0.54, foot: 0.7, hunch: 0 };
+export const KIYO_PROP = { H: 5.12, hip: 2.5, knee: 1.37, ankle: 0.21, shoulder: 3.86, neck: 4.06, head: 4.62, sw: 0.4, hw: 0.18, ua: 0.86, fa: 0.78, hand: 0.45, foot: 0.52, hunch: 0 };
+export const MAN_PROP = { H: 6.66, hip: 3.46, knee: 1.84, ankle: 0.26, shoulder: 5.14, neck: 5.36, head: 6.1, sw: 0.47, hw: 0.2, ua: 1.16, fa: 1.03, hand: 0.54, foot: 0.7, hunch: 0 };
 const BODY = {
   kiyo: [[-0.16, 0.575, 0.45], [0.02, 0.565, 0.445], [0.2, 0.53, 0.41], [0.4, 0.5, 0.375], [0.6, 0.485, 0.355, 0.01], [0.78, 0.485, 0.335, 0.01], [0.93, 0.475, 0.3], [1.03, 0.42, 0.25, -0.01], [1.11, 0.3, 0.195, -0.01], [1.17, 0.195, 0.16, -0.01], [1.21, 0.15, 0.145]],
   man: [[-0.1, 0.43, 0.33], [0.1, 0.42, 0.325], [0.3, 0.415, 0.32], [0.52, 0.45, 0.335, 0.01], [0.756, 0.515, 0.35, 0.01], [0.92, 0.53, 0.32], [1.05, 0.44, 0.26, -0.02], [1.14, 0.28, 0.2, -0.03], [1.2, 0.17, 0.155, -0.02]],
@@ -30,7 +30,7 @@ const baseSleeve = (skin, c, to) => sleeveArt((A, q) => { if (to >= 1) return ""
 
 export function makeKiyo(o = {}) {
   const M = AM.M, pc = 0.75 * (o.porcelain ?? 0), SK = { f: mixc(M.skin, M.porc, pc), s: mixc(M.skinS, M.porcS, pc), l: mixc(M.skinL, M.porcL, pc) }, prop = { ...KIYO_PROP }, ca = colour(M.cardi, M.cardiS, M.cardiL), bl = colour(M.blouse, M.blouseS), ap = colour(M.apron, M.apronS, M.apronL), sk = colour(M.skirt, M.skirtS, M.skirtL), so = colour(M.sock, M.sockS), wo = colour(M.sandal, M.sandalS), dk = mixc(M.cardiS, INK, 0.35), adk = mixc(M.apronS, INK, 0.28);
-  const S1 = (u) => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); }, e = (v) => 19 + 11 * S1((v - 0.05) / 0.4) + 12 * S1((v - 0.7) / 0.3);
+  const S1 = (u) => { u = Math.min(1, Math.max(0, u)); return u * u * (3 - 2 * u); }, e = (v) => 26 + 4 * S1((v - 0.05) / 0.4) + 12 * S1((v - 0.7) / 0.3);
   const P = person({
     id: o.id ?? "kiyo", kind: "child", prop, handLen: prop.hand, headSize: 1, skin: SK, colours: {}, hangOut: 0.24, neckR: 0.122, rings: ringsFor(prop, BODY.kiyo, { n: 17 }), waist: prop.hip + 0.4, skirtLen: 1.98,
     faces: feelings(B0, KIYO_EXPR, "calm", {}, 1),
@@ -53,7 +53,7 @@ export function makeKiyo(o = {}) {
       return s + solid(S, run((v) => lerp(e(0) + 6, 359 - e(0) - 6, v), i1, i1, 40), w * 0.6, dk) + `<path d="${rb}" stroke="${dk}" stroke-width="${f1(w * 0.5)}" fill="none"/>`; } },
     skirt: { rings: skirtOf([[0, 0.42, 0.34], [0.18, 0.5, 0.42], [0.42, 0.56, 0.485], [0.7, 0.6, 0.53], [1, 0.64, 0.57]], 15), c: sk,
       marks: (q) => { const { Q, m, w } = q, d2 = mixc(M.skirtS, INK, 0.3); let s = `<path d="${Q.strip(60, 122, 0, m, 6)}${Q.strip(-122, -60, 0, m, 6)}" fill="${M.skirtS}" opacity=".5"/>`; for (let j = 0; j < 14; j++) { const f = -180 + 360 * (j + 0.5) / 14, L = run((u) => f + 3 * u, m * 0.3, m, 6).filter(([a, i]) => !Q.folded(a, i)); s += mark(Q, L, w * 0.9, d2, 0.9); if (j % 2) s += mark(Q, run(f + 7, m * 0.6, m * 0.94, 4).filter(([a, i]) => !Q.folded(a, i)), w * 0.9, M.skirtL, 0.8); } return s; },
-      over: (q) => { const { Q, m, w, k } = q; if (Q.seen(0, m * 0.4) < -0.35) return ""; const W = (v) => 60 + 7 * v, d = Q.strip((v) => -W(v), (v) => W(v), 0, m * 0.94, 9); if (!d) return ""; const id = AM.uid("ap"), ok = ([a, i]) => !Q.folded(a, i);
+      over: (q) => { const { Q, m, w, k } = q; const W = (v) => 60 + 7 * v, d = Q.strip((v) => -W(v), (v) => W(v), 0, m * 0.94, 9); if (!d) return ""; const id = AM.uid("ap"), ok = ([a, i]) => !Q.folded(a, i);
         let s = `<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="${f1(w * 1.7)}" stroke-linejoin="round"/><clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${M.apron}"/><g clip-path="url(#${id})">`;
         s += `<path d="${Q.strip((v) => ((q.cam.lt ?? 1) > 0 ? -W(v) - 2 : 34 + 6 * v), (v) => ((q.cam.lt ?? 1) > 0 ? -34 - 6 * v : W(v) + 2), 0, m * 0.94, 6)}" fill="${M.apronS}" opacity=".55"/>`;
         for (const [f, i] of [[-28, 0.86], [36, 0.8], [6, 0.9]]) if (Q.seen(f, m * i) > 0.2) { const p = Q.pt(f, m * i); s += `<path d="${blobD(p, 0.13 * k, 0.075 * k, f)}" fill="${M.patch}" opacity=".2"/>`; }
@@ -61,15 +61,15 @@ export function makeKiyo(o = {}) {
         for (const [f, i, g, j] of [[-16, 0.1, -19, 0.6], [8, 0.12, 8, 0.5], [22, 0.6, 25, 0.88]]) s += mark(Q, run((u) => lerp(f, g, u), m * i, m * j, 5).filter(ok), w * 1.5, M.apronL, 0.9);
         const pk = Q.strip((v) => 10 + 1.5 * v, (v) => 47 - 1 * v, m * 0.3, m * 0.56, 4); if (pk && Q.seen(28, m * 0.42) > 0.12) s += `<path d="${pk}" fill="${INK}" stroke="${INK}" stroke-width="${f1(w * 1.1)}" stroke-linejoin="round"/><path d="${pk}" fill="${mixc(M.apron, M.apronL, 0.35)}"/>` + solid(Q, run((v) => lerp(12, 46, v), m * 0.345, m * 0.345, 6), w * 0.55, adk) + mark(Q, run((u) => 20 + 3 * u, m * 0.38, m * 0.52, 4), w * 0.8, adk, 0.8);
         return s + solid(Q, run((v) => lerp(-66, 66, v), m * 0.905, m * 0.905, 14).filter(ok), w * 0.5, adk) + "</g>"; } },
-    collar: (q) => { const lw = (a) => prop.shoulder + 0.04 - 0.15 * Math.sin(Math.PI * Math.min(1, Math.max(0, (a - 2) / 66))) ** 0.7 - (a > 66 ? 0.03 * Math.min(1, (a - 66) / 40) : 0); return { front: cape(q, bl, { low: lw, gap: 3.5, out: 0.035, top: 0.1, n: 26, sh: 0.028 }) }; },
-    arm: { widths: [0.165, 0.155, 0.13, 0.11], cloth: () => ca, cuff: 0, ...baseSleeve(SK, ca, 0.5) },
+    collar: (q) => { const lw = (a) => prop.shoulder + 0.13 - 0.175 * Math.sin(Math.PI * Math.min(1, Math.max(0, (a - 2) / 52))) ** 0.62; P.collarSvg = cape(q, bl, { low: lw, gap: 4, out: 0.03, top: 0.5, n: 26, sh: 0.024 }); return {}; }, _c: () => {  },
+    arm: { widths: [0.17, 0.165, 0.14, 0.12], cloth: () => ca, cuff: 0, ...baseSleeve(SK, ca, 0.5) },
     leg: { top: { h: prop.hip + 0.1, w: 0.32, d: 0.22 }, r: [0.16, 0.135, 0.122], hem: 0.95 }, legC: so, bareLegs: true, sock: true,
     foot: { w: 0.135, h: 0.17, ankle: 0.125, shaft: 0.132, up: 0.34, col: () => so, marks: ({ at, cam, k }) => [0.95, 0.62, 0.3].map((u, i) => { const a = cam.px(at(u, -0.9)), m = cam.px(at(u - 0.07, 0.1)), b = cam.px(at(u + 0.02, 0.9)); return stroke([a, m, b].map((p) => p.slice(0, 2)), 0.018 * k, mixc(M.sockS, INK, 0.25), 0.8 - 0.15 * i); }).join("") },
     legOver: ({ st, cam, a }) => strapArt(st, a, cam, M),
     head: headOf(kiyoHead),
   });
   return lean(P, { soles: (st, cam) => ["L", "R"].sort((a, b) => cam.z(solved(st).J["ball" + a]) - cam.z(solved(st).J["ball" + b])).map((a) => soleArt(st, a, cam, wo)).join(""),
-    sleeve: { c: ca, w: [0.165, 0.16, 0.155, 0.148], to: 0.46, rib: { len: 0.115, w: 0.112, c: { f: mixc(M.cardi, M.cardiS, 0.4), d: M.cardiS } }, patch: M.patch, bare: [0.1, 0.073], dk, l: M.cardiL }, tips: true });
+    sleeve: { c: ca, w: [0.17, 0.172, 0.176, 0.168], to: 0.5, rib: { len: 0.12, w: 0.125, c: { f: mixc(M.cardi, M.cardiS, 0.4), d: M.cardiS } }, patch: M.patch, bare: [0.1, 0.073], dk, l: M.cardiL }, tips: true });
 }
 const blobD = (p, rx, ry, s) => "M" + Array.from({ length: 12 }, (_, i) => { const a = i / 12 * Math.PI * 2, r = 1 + 0.25 * Math.sin(i * 2.3 + s); return `${f1(p[0] + Math.cos(a) * rx * r)} ${f1(p[1] + Math.sin(a) * ry * r)}`; }).join("L") + "Z";
 // the wooden sole under a foot: a thick board, its top edge light
@@ -79,7 +79,7 @@ function soleArt(st, S, cam, c) {
   const body = chainHulls(lo).concat(chainHulls(hi), chainHulls([lo[0], hi[0]]), chainHulls([lo[1], hi[1]])); return blob(body, { f: mixc(c.f, c.d, 0.45), d: c.d }, cam, `<path d="${chainHulls(hi).join("")}" fill="${c.f}"/>`, { sh: 0.02 });
 }
 function strapArt(st, S, cam, M) {
-  const { he, ba, f, up, x, F } = footAxes(st, S); if (cam.z(f) < -0.8 && cam.z(up) < 0.2) return ""; const mid = add(mul(ba, 0.86), mul(he, 0.14)), h = F.h, k = cam.k, band = (z) => Array.from({ length: 9 }, (_, i) => { const a = -100 + 200 * i / 8, r = a * Math.PI / 180; return { p: add(add(mid, mul(f, z)), add(mul(x, Math.sin(r) * F.w * 1.1), mul(up, Math.max(0, Math.cos(r)) * h * 0.82 + 0.02))), n: add(mul(x, Math.sin(r)), mul(up, Math.cos(r))) }; });
+  const { he, ba, f, up, x, F } = footAxes(st, S); if (cam.z(up) + 0.12 * up[1] < -0.12) return ""; const mid = add(mul(ba, 0.86), mul(he, 0.14)), h = F.h, k = cam.k, band = (z) => Array.from({ length: 9 }, (_, i) => { const a = -100 + 200 * i / 8, r = a * Math.PI / 180; return { p: add(add(mid, mul(f, z)), add(mul(x, Math.sin(r) * F.w * 1.1), mul(up, Math.max(0, Math.cos(r)) * h * 0.82 + 0.02))), n: add(mul(x, Math.sin(r)), mul(up, Math.cos(r))) }; });
   const A = band(-0.055), B = band(0.075), on = A.map((q) => cam.z(q.n) + cam.tilt * q.n[1] * 4 > -0.25), idx = on.map((v, i) => (v ? i : -1)).filter((i) => i >= 0); if (idx.length < 3) return ""; const pa = idx.map((i) => cam.px(A[i].p)), pb = idx.map((i) => cam.px(B[i].p)), d = "M" + [...pa, ...pb.reverse()].map(P2).join("L") + "Z";
   return `<path d="${d}" fill="${M.strap}" stroke="${INK}" stroke-width="${f1(Math.max(2.4, 0.018 * k))}" stroke-linejoin="round"/>`;
 }
@@ -92,7 +92,7 @@ export function makeMan(o = {}) {
       s += [0.06, 0.18, 0.3, 0.41].map((v) => dot(S, 4, at(v), 0.024, vl, w * 0.45, k)).join("");
       for (const g of [-1, 1]) { s += solid(S, run((v) => g * (e(lerp(0.42, 1, v)) + 3), at(0.42), n, 8), w * 0.5, vl); for (const [a, i, b, j, z, c] of [[50, 0.3, 40, 0.5, 1, dk], [66, 0.24, 58, 0.42, 0.9, dk], [40, 0.32, 30, 0.44, 1.3, vl], [58, 0.6, 46, 0.78, 1.2, vl], [28, 0.02, 24, 0.2, 0.8, dk]]) s += mark(S, run((u) => g * lerp(a, b, u), at(i), at(j), 5), w * z, c, 0.9); const L = run((v) => g * lerp(32, 56, v), at(0.2), at(0.2), 5); s += solid(S, L, w * 0.9, INK) + solid(S, L.map(([a, b]) => [a, b - 0.022 * n]), w * 0.45, vl); }
       return s + mark(S, run(180, 0, n * 0.9), w * 0.6, dk) + mark(S, run(150, n * 0.3, n * 0.6), w * 0.8, dk) + mark(S, run(-150, n * 0.3, n * 0.6), w * 0.8, dk); } },
-    collar: (q) => standCollar(q, sh, { h: 0.11, gap: 14 }),
+    collar: (q) => standCollar(q, sh, { h: 0.075, gap: 12 }),
     arm: { widths: [0.2, 0.19, 0.165, 0.12], cloth: () => sh, cuff: 0.12 },
     leg: trousers(prop, { up: 0.1, w: 0.42, d: 0.32, r: [0.25, 0.19, 0.165], hem: 0.93 }), legC: tr, legMarks: ({ G, w }) => [[8, 2.4, 8, 4.4], [-30, 2.0, -20, 3.0], [34, 2.6, 26, 3.6]].map(([a, i, b, j]) => mark(G, run((u) => lerp(a, b, u), i * G.n / 6, Math.min(G.n, j * G.n / 6), 5), w * 0.8, mixc(M.trousS, INK, 0.4), 0.9)).join(""),
     foot: { w: 0.15, h: 0.21, ankle: 0.12, shaft: 0.12, up: 0.2, sole: INK, col: () => ({ f: mixc(M.trousS, INK, 0.25), d: INK }) },
