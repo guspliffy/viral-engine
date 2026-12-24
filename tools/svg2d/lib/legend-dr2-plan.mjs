@@ -23,7 +23,7 @@ export const YARD = { rowX: -0.9, graveX: [-0.75, 1.2], graveZ: (i) => 1.6 * (i 
   wall: { z: 20.2, t: 0.6, h: 1.0, x: [-14, 14] } /* dry stone, snow on top; beyond it 6 m of snowy beach, then black surf at z 27 */, church: { x: -5.5 /* the board wall */, z: [2, 13], eaves: 4.2, ridge: 7.4, w: 6, windows: 3 }, tower: { x: [-9.8, -6.6], z: [13, 16.2], h: 7.8, spire: 14 }, gate: { x: 5, z: 0 } };
 // THE BOATHOUSE. z: + = towards the sea. Land door behind the camera at z 0, sea doors (both open) at z 7, stage of round logs down into the water. Grey boards on stone feet.
 // (S2 tuned 24 Dec: narrower, so that he fills the sea door in BACK; the side door sits near the sea, so BACK and OUT both see it.) Floor y 0, black water y -0.5 from z 6.6 on, the last board ends at z 7.6. Landwards of z 0 the snow rises 0.12 per metre.
-export const BOAT = { x: [-2.2, 2.2], z: [0, 7], eaves: 2.7, ridge: 4.5, seaDoor: { x: [-1.5, 1.5], h: 3.1 }, landDoor: { x: [-1.1, 1.1], h: 2.4 }, sideDoor: { wall: "left", z: [5.7, 6.5], h: 1.8 }, barrel: { x: 0.25, z: 3.9, h: 0.85, r: 0.36 }, rowboat: { x: -1.5, z: 2.9 } /* upside down on trestles */, lastBoard: 7.6, water: -0.5, halfBoat: { x: 1.8, z: 10 } /* outside on the shore, cut clean through the middle, ragged brown sail */ };
+export const BOAT = { x: [-2.2, 2.2], z: [0, 7], eaves: 2.7, ridge: 4.5, seaDoor: { x: [-1.5, 1.5], h: 3.1 }, landDoor: { x: [-1.1, 1.1], h: 2.9 }, sideDoor: { wall: "left", z: [5.7, 6.5], h: 1.8 }, barrel: { x: 0.25, z: 3.9, h: 0.85, r: 0.36 }, rowboat: { x: -1.5, z: 2.9 } /* upside down on trestles */, lastBoard: 7.6, water: -0.5, halfBoat: { x: 1.8, z: 10 } /* outside on the shore, cut clean through the middle, ragged brown sail */ };
 // THE SHORE. x along the water, z: + = into the sea. Snow slopes down to black surf at z 0; the churchyard wall stands at z -6 (its outside, 1.3 m high from the beach).
 export const SHORE = { surf: 0, wall: { z: -6, h: 1.3 }, slope: 0.12, halfBoats: [[-6, 3], [-3.4, 4.6], [-0.6, 3.4], [2.2, 5.2], [5, 3.6], [8, 6]] };
 export const CAM = {
@@ -38,9 +38,9 @@ export const CAM = {
   BACK:   { world: "boat", x: 0.45, z: 0.45, h: 1.0, head: -7, f: 1300, hy: 1000 },        // he covers the open sea doors, side door on the left
   FACE:   { world: "boat", x: -0.55, z: 1.75, h: 1.0, head: 14, f: 1250, hy: 1060 },
   OUT:    { world: "boat", x: 1.75, z: 1.7, h: 1.45, head: -24, f: 1150, hy: 860 },         // 11B: the side door left, the sea doors, last board and black water right
-  PATH:   { world: "boat", x: -0.5, z: -11, h: 6.5, head: 0, pitch: 38, f: 1700, hy: 960 }, // 6: from above, the snowy path down to the black doors
-  FARHOUSE: { world: "boat", x: -0.6, z: -24, h: 8, head: 0, pitch: 14, f: 2400, hy: 960 }, // 5: what the window sees
-  LONG:   { world: "shore", x: 0, z: -5.6, h: 2.2, head: 0, f: 1150, hy: 760 },            // 13: from the slope (beach side of the wall) down to the surf and the row of half boats; ground = -0.12 z
+  PATH:   { world: "boat", x: 0.3, z: -11, h: 6.5, head: 0, pitch: 38, f: 1700, hy: 960 }, // 6: from above, the snowy path down to the black doors
+  FARHOUSE: { world: "boat", x: 0.2, z: -24, h: 6.2, head: 0, pitch: 11, f: 2400, hy: 960 }, // 5: what the window sees
+  LONG:   { world: "shore", x: 0, z: -5.6, h: 2.6, head: 0, f: 1150, hy: 690 },            // 13: from the slope (beach side of the wall) down to the surf and the row of half boats; ground = -0.12 z
   LOW:    { world: "shore", x: 0, z: -3.2, h: 0.7, head: 0, f: 1100, hy: 1180 },          // boots, water running over the snow
 };
 export function cam(name, o = {}) { const c = CAM[name], z = o.zoom ?? 1; return { ...c, x: c.x + (o.dx ?? 0), z: c.z + (o.dz ?? 0), h: c.h + (o.dh ?? 0), head: c.head + (o.dhead ?? 0), f: c.f * z, hy: (o.py ?? 960) + (c.hy - (o.py ?? 960)) * z, cx: (o.px ?? 540) + ((c.cx ?? 540) - (o.px ?? 540)) * z }; }
