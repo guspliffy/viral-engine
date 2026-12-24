@@ -168,12 +168,14 @@ function yardtop19(t, x, q) {
 }
 // ================================================================ 20 the voice in the night
 function shot20(t, x) {
-  const K = KEYS[20](x), s = x.s, R = room("SLEEP", { t, candle: 0.42, rain: 0.6, lean: 15 * go(s, K.come, K.come + 0.35, 0.15) });
+  const K = KEYS[20](x), s = x.s, R = room("SLEEP", { t, candle: 0.3, rain: 0.6, lean: 15 * go(s, K.come, K.come + 0.35, 0.15) });
   const m = PP.sleepFace({ t, breath: Math.sin(s * 1.5), wet: 0.5, light: { from: [900, 480], col: "#ffe6a4", a: 0.2 } });
   // one drop leaves the wet hair and runs down the temple and the cheek
   const d = lin(s, 1.0, 3.9), D = [[718, 868], [732, 930], [730, 1000], [716, 1070], [694, 1130], [662, 1186]], u = (0.72 * d + 0.28 * d * d) * 5, i = Math.min(4, Math.floor(u)), dp = both(D[i], D[i + 1], u - i), br = m.at.chin[1] - 1240;
   const run = `<path d="${C([[dp[0] + 1, dp[1] - 24], [dp[0] + 10, dp[1] + 3], [dp[0], dp[1] + 15], [dp[0] - 10, dp[1] + 3]])}" fill="${E.drop}" stroke="${INK}" stroke-width="2.5"/>`; void br;
-  return push(1 + 0.07 * lin(s, 0, x.d), [560, 1000], R.back + m.svg + (d > 0 ? run : "") + R.bed + R.front + R.light);
+  // night: deep blue lies over everything; the low candle keeps one side of his face
+  const id = CU.uid("n"), fk = 1 + 0.02 * Math.sin(t * 9) + 0.015 * Math.sin(t * 14.3), blue = mix(M.win, E.glint, 0.3), night = `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="850" cy="640" r="${r1(1120 * fk)}" gradientTransform="translate(850 640) rotate(28) scale(.58 1) translate(-850 -640)"><stop offset="0" stop-color="${mix(E.lampL, E.glint, 0.6)}"/><stop offset=".26" stop-color="${mix(mix(E.lampPool, E.glint, 0.5), M.win, 0.12)}"/><stop offset=".5" stop-color="${mix(blue, E.glint, 0.34)}"/><stop offset=".72" stop-color="${blue}"/><stop offset="1" stop-color="${mix(M.win, E.hole, 0.1)}"/></radialGradient><rect x="-160" y="-160" width="1400" height="2240" fill="url(#${id})" opacity=".88" style="mix-blend-mode:multiply"/>`, [fx, fy] = R.at.candle, gid = CU.uid("n"), glow = `<radialGradient id="${gid}"><stop offset="0" stop-color="${E.lampL}" stop-opacity=".8"/><stop offset=".25" stop-color="${E.lamp}" stop-opacity=".34"/><stop offset="1" stop-color="${E.lamp}" stop-opacity="0"/></radialGradient><circle cx="${fx}" cy="${fy - 14}" r="${r1(150 * fk)}" fill="url(#${gid})" style="mix-blend-mode:screen"/>`;
+  return push(1 + 0.07 * lin(s, 0, x.d), [560, 1000], R.back + m.svg + (d > 0 ? run : "") + R.bed + R.front + R.light + night + glow);
 }
 // ================================================================ 21A two small feet / 21B two shadows
 function shot21(t, x) {
