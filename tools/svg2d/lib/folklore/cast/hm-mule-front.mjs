@@ -108,7 +108,7 @@ export function drawFront(S, o) {
   front.push(N.loose, N.svg, N.hair, N.hole, N.fire, N.bridle); if (N.miss) miss.push(N.miss);
   front.push(S.out > 0.02 && S.out < 1 ? embers([hole[0] - 60, hole[1] - 10, hole[0] + 60, hole[1] + 160], 9, t, 1 - S.out * 0.7, 5, 6, 160) : "", det > 0.3 && S.g > 0.2 ? embers([200, 560, 600, 1000], 14, t, clamp(S.g), 9, 4.5, 170) : "");
   // sparks under the hooves: o.spark { fl: u, ... } u 0..1
-  for (const k of ["fl", "fr", "hl", "hr"]) { const u = o.spark?.[k]; if (u > 0 && u < 1) (k[0] === "f" ? front : back).push(sparks([H[k].x, H[k].y - 6], u, k[0] === "f" ? 130 : 60, k.charCodeAt(1), k[0] === "f" ? 14 : 8, true, (k[0] === "f" ? 32 : 18) * (1 + 0.9 * H[k].show))); }
+  for (const k of ["fl", "fr", "hl", "hr"]) { const u = o.spark?.[k]; if (u > 0 && u < 1) (k[0] === "f" ? front : back).push(sparks([H[k].x, H[k].y - 6], u, k[0] === "f" ? 130 : 60, k.charCodeAt(1), k[0] === "f" ? 14 : 8, true, (k[0] === "f" ? 50 : 26) * (1 + 0.24 * H[k].show))); }
   // ---- the light bars on the road
   const gl = clamp(S.ribs * 0.9 + 0.1) * (1 - S.out), c0 = [390 + sway, 560 + HY * 0.5]; let bars = "", sh = "";
   for (const sd of [-1, 1]) for (const [a0, a1, y0b, l] of [[0.2, 0.31, 870, 330], [0.4, 0.56, 862, 420], [0.68, 0.86, 858, 520], [1.02, 1.3, 850, 620], [1.55, 1.95, 846, 700]]) { const w = 0.02 * Math.sin(t * 2.6 + a0 * 7) + 0.03 * S.b, q0 = (a, y) => [c0[0] + sd * Math.tan(Math.atan(a + w)) * (y - c0[1]), y], y1b = y0b + l * (0.8 + 0.2 * gl); bars += path([[...q0(a0, y0b), 1], [...q0(a1, y0b), 1], [...q0(a1 * 1.02, y1b), 1], [...q0((a0 + a1) / 2, y1b + 150), 1], [...q0(a0 * 1.01, y1b - 14), 1]]); }
