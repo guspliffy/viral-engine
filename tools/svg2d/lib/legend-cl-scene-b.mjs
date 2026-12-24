@@ -82,6 +82,7 @@ export const FRAME = {
     const j = miss("24", PP.carry({ view: "side", jess: { ...P("FRONTDOOR", "jess", s.off), ...s.jess, hands: { R: { at: [lerp(s.reach[0], k[0] + s.fx, s.on), lerp(s.reach[1], k[1] + s.fy, s.on)], z: 0.5, pose: "button", aim: [0.95, 0.1, 0], palm: "down" } } }, toby: { ...P("FRONTDOOR", "toby", s.off), head: "down", expr: "hide" }, t: s.t, light: lit(250, 1400, 0.35 * s.glow), rim: E.tv }));
     const h = j.at.handL, ph = CR.phone({ x: h[0] - 26, y: h[1] + 118, h: 300, ang: 12, screen: s.glow ? "camera" : null, battery: 0.01, pic: s.pic, t: s.t }).svg;
     const id = uid("s");   // the same picture once more, cut to her fingers: the phone lies between her hand and her leg
+    if (!s.glow) return push(s, R.back + j.svg + R.light);
     return push(s, R.back + `<g id="${id}">${j.svg}</g>` + ph + clipTo(`M${f1(h[0] - 74)} ${f1(h[1])}a74 58 0 1 0 148 0a74 58 0 1 0 -148 0Z`, `<use href="#${id}"/>`) + R.light);
   },
   snow(s) {
@@ -91,7 +92,7 @@ export const FRAME = {
   lap(s) {
     const R = HM.home("ARMNEAR", { t: s.t }), l = miss("27", PP.lap({ jess: { ...P("ARMNEAR", "jess"), ...s.jess }, toby: { ...P("ARMNEAR", "toby"), ...s.toby }, t: s.t, light: WARM }));
     const p = s.police ? miss("27p", PP.person("police", { ...P("ARMNEAR", "police", s.poff), t: s.t, light: WARM, ...s.police })) : null, nd = s.needle && p ? threadNeedle(p.at.handL, s.needle, s.t) : "";
-    return push(s, R.back + R.mid + (p ? p.front : "") + l.front + (s.phone ? phoneAt(l.at.phone, { t: s.t }) : "") + l.hands + R.front + (p ? nd + p.hands : "") + R.light);
+    return push(s, R.back + R.mid + (p ? p.front : "") + l.front + (s.phone ? phoneAt(l.at.phone, { t: s.t }) : "") + l.hands + R.front + (p ? nd + p.hands + (nd ? clipTo(`M-200 -200H1700V${f1(p.at.handL[1] - 44)}H-200Z`, nd) : "") : "") + R.light);
   },
   collar(s) { const R = HM.home("NEIWALL", { t: s.t }); return push(s, R.back + R.mid + PP.collarNeedle({ x: 430, y: 1150, k: 900, u: s.u, t: s.t }).svg + R.light); },
   wide(s) {
@@ -105,7 +106,7 @@ export const FRAME = {
     return push(s, R.back + R.mid + l.svg + R.light);
   },
   chair(s) {
-    const R = HM.home("ARMCHAIR", { t: s.t, curtain: 0, aside: s.aside, prints: 1, split: true }), v = V.ARMCHAIR, c = s.aside > 0 ? CC.corner({ t: 0 }).svg : "";
+    const R = HM.home("ARMCHAIR", { t: s.t, curtain: 0, aside: s.aside, prints: 1, split: true }), v = V.ARMCHAIR, e = lerp(466, 205, s.aside), c = s.aside > 0 ? clipTo(`M${f1(e)} -200H${f1(466 + 300 * ease(s.aside / 0.55))}V2100H${f1(lerp(e, 30, seg(s.aside, 0.35, 1)))}V1444H${f1(e)}Z`, CC.corner({ t: 0 }).svg) : "";   // seen only beside the cloth that hangs before him
     const l = miss("33", PP.lap({ jess: { ...P("ARMCHAIR", "jess", s.jess), seat: v.chair.seat }, toby: { ...P("ARMCHAIR", "toby"), expr: "asleep" }, t: s.t, light: WARM }));
     return push(s, R.back + c + R.curt + R.mid + l.svg + R.front + R.light);
   },
@@ -123,12 +124,12 @@ const clipTo = (d, body) => { const id = uid("s"); return `<clipPath id="${id}">
 // what her phone sees while she runs: the dark floor of the hall, nothing else
 // the picture of him on the phone, in the brighter colours of a camera that sees in the dark; back = the mood of the shot
 const camPic = (o, back) => { CL.mood("tv"); const p = CC.phonePic({ tall: true, t: 0, ...o }); CL.mood(back); return p + `<rect x="-20" y="-20" width="580" height="1120" fill="${E.screen}" opacity=".13" style="mix-blend-mode:screen"/>`; };
-const floorPic = () => { let s = `<rect x="-20" y="-20" width="580" height="1120" fill="${M.carpetD}"/>`; for (let i = 0; i < 7; i++) s += `<path d="M${-60 + i * 110} -20L${-190 + i * 150} 1110" stroke="${INK}" stroke-width="7" fill="none"/>`; return s + `<path d="M-20 -20H560L330 420L-20 620Z" fill="${M.wallL}" opacity=".35"/>`; };
+const floorPic = (back) => { CL.mood("tv"); let s = `<rect x="-20" y="-20" width="580" height="1120" fill="${M.carpetD}"/>`; for (let i = 0; i < 7; i++) s += `<path d="M${-60 + i * 110} -20L${-190 + i * 150} 1110" stroke="${INK}" stroke-width="7" fill="none"/>`; s += `<path d="M-20 -20H560L330 420L-20 620Z" fill="${M.wallL}" opacity=".5"/><rect x="-20" y="-20" width="580" height="1120" fill="${E.screen}" opacity=".22"/>`; CL.mood(back); return s; };
 function shut(at, u) { const a = clamp(u / 0.6), b = clamp((u - 0.6) / 0.4), h = lerp(1080, 16, a * a), w = lerp(540, 0, b * b), y = 540 - h / 2, x = 270 - w / 2; return `<g transform="${at.pic}"><path d="M62 0H478Q540 0 540 62V1018Q540 1080 478 1080H62Q0 1080 0 1018V62Q0 0 62 0Z${w > 1 ? `M${f1(x)} ${f1(y)}V${f1(y + h)}H${f1(x + w)}V${f1(y)}Z` : ""}" fill="${E.hole}" fill-rule="evenodd"/>${w > 1 ? pth(`M${f1(x)} ${f1(y)}H${f1(x + w)}V${f1(y + h)}H${f1(x)}Z`, E.screenL, 0.25 + 0.75 * a) : ""}</g>`; }
 // a breath in the cold: a = its age 0..1
 const puff = (m, k, a, i) => { if (a <= 0 || a >= 1) return ""; const r = k * lerp(0.08, 0.3, Math.sqrt(a)), x = m[0] + k * (0.24 + 0.75 * a), y = m[1] + k * (0.04 - 0.22 * a); let d = ""; for (let j = 0; j < 4; j++) { const q = j / 4 * 6.283 + i, z = r * (0.52 + 0.2 * rnd(i, j)), X = x + Math.cos(q) * r * 0.55, Y = y + Math.sin(q) * r * 0.36; d += `M${f1(X - z)} ${f1(Y)}a${f1(z)} ${f1(z * 0.8)} 0 1 0 ${f1(2 * z)} 0a${f1(z)} ${f1(z * 0.8)} 0 1 0 ${f1(-2 * z)} 0Z`; } return pth(d, M.snowL, 0.55 * (1 - a) * Math.min(1, a * 8)); };
 // the long needle in the policeman's fingers, the black thread hangs from it
-const threadNeedle = (g, o, t) => CR.needleProp({ x: g[0] - 20, y: g[1] - 60, len: o.len, ang: o.ang, thread: [[g[0] - 8, g[1] + 60], [g[0] + 10 + 5 * hz(t, 0.6), g[1] + 190], [g[0] - 6 + 9 * hz(t, 0.6, -0.6), g[1] + 310]] }).svg;
+const threadNeedle = (g, o, t) => CR.needleProp({ x: g[0] - 22, y: g[1] + 34, len: o.len, w: 17, ang: o.ang, thread: [[g[0] - 30, g[1] + 120], [g[0] - 14 + 5 * hz(t, 0.6), g[1] + 220], [g[0] - 34 + 9 * hz(t, 0.6, -0.6), g[1] + 330]] }).svg;
 
 // one bead of light runs along the needle
 const needleLine = (g, ang, len) => { const a = ang * Math.PI / 180, l = len * 0.72, e = [g[0] - Math.cos(a) * l * 0.28, g[1] - Math.sin(a) * l * 0.28]; return (u) => [e[0] + Math.cos(a) * l * u, e[1] + Math.sin(a) * l * u]; };
@@ -147,8 +148,8 @@ export function stateOf(n, t, x) {
         jess: { expr: ex(s, [[0, "stare"], [0.55, "ask"], [wk + 0.08, "focus"]], 0.22), look: tk(s, [[0, [0, 0.4]], [0.3, [0.5, 0.7]], [0.8, [0.9, 0.05]]]), headYaw: tk(s, [[0, -4], [0.25, -4], [0.75, 18]]), roll: tk(s, [[0.2, 0], [0.8, -3]]), talk: 0.32 * hump(s, wk + 0.55, wk + 1.15), dy: 0 } };
     }
     case 20: {
-      const n = Math.min(4, s / 0.55), i = Math.floor(n), g = i + ease(clamp((n - i) * 1.25)), q = g / 4, y = lerp(860, 1010, q) + 9 * Math.exp(-(n - i) * 5) * (i ? 1 : 0), k = lerp(262, 318, q), X = 492 + 9 * hz(n / 2, 1), sm = x.d - 0.75;
-      return { f: "walk", ...b, ph: [X + 1.08 * k, y - 0.52 * k + 5 * hz(n, 1)], phH: 1.22 * k, pic: camPic({ k: lerp(118, 66, q), y: lerp(400, 440, q) }, x.mood), jess: { x: X, y, k, step: n / 2 + 0.05, expr: ex(s, [[0, "focus"], [sm, "almostSmile", 0.35]]), look: tk(s, [[0, [0.85, 0]], [sm, [0.85, 0]], [sm + 0.3, [0.6, 0.1]]]), headYaw: 14 }, toby: { x: X - 0.6 * k, y: y + 0.36 * k, k: 0.81 * k } };
+      const n = Math.min(4, s / 0.55), i = Math.floor(n), g = i + ease(clamp((n - i) * 1.25)), q = g / 4, y = lerp(860, 1010, q) + 9 * Math.exp(-(n - i) * 5) * (i ? 1 : 0), k = lerp(262, 318, q), X = 398 + 9 * hz(n / 2, 1), sm = x.d - 0.75;
+      return { f: "walk", ...b, ph: [X + 1.16 * k, y - 0.5 * k + 5 * hz(n, 1)], phH: 1.22 * k, pic: camPic({ k: lerp(118, 66, q), y: lerp(400, 440, q) }, x.mood), jess: { x: X, y, k, step: n / 2 + 0.05, expr: ex(s, [[0, "focus"], [sm, "almostSmile", 0.35]]), look: tk(s, [[0, [0.85, 0]], [sm, [0.85, 0]], [sm + 0.3, [0.6, 0.1]]]), headYaw: 14 }, toby: { x: X - 0.6 * k, y: y + 0.36 * k, k: 0.81 * k } };
     }
     case 21: {
       const w = x.word("L20", "called"), call = t >= w, r = t - w, burst = call ? (r % 0.62 < 0.42 ? 1 : 0.15) : 0;
@@ -156,10 +157,10 @@ export function stateOf(n, t, x) {
     }
     case 24: {
       const q = t - x.f0, L = x.f1 - x.f0;
-      if (x.framing === "B") { const c = lin(q, 0.35, 0.66), off = c >= 1; return { f: "screen", ...b, ph: [540, 960, 980], ang: 9 + 1.5 * hz(t, 1.1), screen: off ? null : "camera", batt: hz(t, 3) > 0 ? 0.01 : 0.001, pic: floorPic(), shut: c, glow: Math.max(0, 1 - c * 1.2), dim: 0.55 * c, dx: 5 * hz(t, 3.1), dy: 5 * hz(t, 3.7) }; }
+      if (x.framing === "B") { const c = lin(q, 0.35, 0.66), off = c >= 1; return { f: "screen", ...b, ph: [540, 960, 980], ang: 9 + 1.5 * hz(t, 1.1), screen: off ? null : "camera", batt: hz(t, 3) > 0 ? 0.01 : 0.001, pic: floorPic(x.mood), shut: c, glow: Math.max(0, 1 - c * 1.2), dim: 0.55 * c, dx: 5 * hz(t, 3.1), dy: 5 * hz(t, 3.7) }; }
       if (x.framing === "C") { const br = seg(q, L - 0.45, L - 0.1); return { f: "door", ...b, off: { dy: -11 * br }, chain: 0.5, pull: 1, dim: 0.5, glow: 0, pic: "", on: 1, reach: [0, 0], fx: 7 * hz(t, 5.3) * (1 - br), fy: 6 * hz(t, 6.1, 1) * (1 - br), jess: { expr: "panic", look: [0.7, 0.4], talk: 0.25 * (1 - br), bow: 4, shake: 0.5 }, z: 1.06, at: [560, 1000] }; }
       const run = 1 - ease(lin(q, 0, 0.3)), J = [0.78, 0.96, 1.13].reduce((a, c) => a + hump(q, c, c + 0.14), 0), on = seg(q, 0.12, 0.36);
-      return { f: "door", ...b, off: { dx: -460 * run, dy: -16 * Math.abs(hz(q, 2.4)) * Math.min(1, run * 4) }, chain: 0.5 * seg(q, 0.42, 0.68), pull: 0.4 + 0.6 * J, dim: 0, glow: 1, pic: floorPic(), ph: [250, 1330], on, reach: [700 - 460 * run, 1190], fx: -24 * J, fy: 6 * J, dx: -4 * J + 7 * hump(q, 0.26, 0.4),
+      return { f: "door", ...b, off: { dx: -460 * run, dy: -16 * Math.abs(hz(q, 2.4)) * Math.min(1, run * 4) }, chain: 0.5 * seg(q, 0.42, 0.68), pull: 0.4 + 0.6 * J, dim: 0, glow: 1, pic: floorPic(x.mood), ph: [250, 1330], on, reach: [700 - 460 * run, 1190], fx: -24 * J, fy: 6 * J, dx: -4 * J + 7 * hump(q, 0.26, 0.4),
         jess: { expr: "panic", look: [0.75, 0.35], bow: 6 + 8 * run - 3 * J, talk: 0.3 + 0.2 * J }, z: 1.02, at: [560, 1000] };
     }
     case 26: {
@@ -175,9 +176,9 @@ export function stateOf(n, t, x) {
     }
     case 28: {
       const q = t - x.f0;
-      if (x.framing === "A") { const go = ease(lin(q, 0.35, 1.25)), w = x.word("L23", "phone"); return { f: "lap", ...b, phone: true, z: 1.02 + 0.02 * lin(s, 0, 2), needle: { len: 190, ang: -112 },
-        jess: { expr: "puzzled", talk: x.talk("L23", t), look: tk(t, [[x.t0, [0.4, 0.9]], [w + 0.3, [0.4, 0.9]], [w + 0.55, [0.9, 0.1]]]), headYaw: 12, pitch: tk(t, [[w + 0.3, 12], [w + 0.6, 4]]), hands: { R: { pose: "phoneFront", at: [640, 1420], h: 290, ang: -8 } } }, toby: { expr: "watch", look: [0.7, -0.6] },
-        poff: { dx: 640 * go, dy: -90 * ease(lin(q, 0.1, 0.8)) }, police: { yaw: lerp(-48, 30, seg(q, 0.3, 0.8)), headYaw: lerp(-46, 34, seg(q, 0.25, 0.7)), pitch: lerp(14, 4, seg(q, 0.1, 0.6)), bow: lerp(12, 0, seg(q, 0.1, 0.7)), lean: lerp(-8, 0, seg(q, 0.1, 0.7)), expr: "puzzled", hands: { L: { at: [650 + 640 * go, 1250 - 60 * seg(q, 0, 0.5)], z: 0.9, pose: "fist", aim: [-0.8, -0.4, 0.2] }, R: { at: [950 + 640 * go, 1500 - 60 * go], z: 0.6, pose: "grip", aim: [-0.8, 0.4, 0.2], cap: true } } } }; }
+      if (x.framing === "A") { const go = ease(lin(q, 0.35, 1.25)), w = x.word("L23", "phone"); return { f: "lap", ...b, phone: true, z: 1.02 + 0.02 * lin(s, 0, 2), needle: { len: 270, ang: -97 },
+        jess: { expr: "puzzled", talk: x.talk("L23", t), look: tk(t, [[x.t0, [0.95, 0.1]], [x.t0 + 0.25, [0.95, 0.1]], [w, [0.45, 0.95]], [w + 0.5, [0.45, 0.95]], [w + 0.7, [0.9, 0]]]), headYaw: 14, pitch: tk(t, [[x.t0 + 0.2, 3], [w, 12], [w + 0.5, 12], [w + 0.75, 3]]), hands: { R: { pose: "phoneFront", at: [640, 1420], h: 290, ang: -8 } } }, toby: { expr: "watch", look: [0.7, -0.6] },
+        poff: { dx: 640 * go, dy: -90 * ease(lin(q, 0.1, 0.8)) }, police: { yaw: lerp(-48, 30, seg(q, 0.3, 0.8)), headYaw: lerp(-46, 34, seg(q, 0.25, 0.7)), pitch: lerp(14, 4, seg(q, 0.1, 0.6)), bow: lerp(12, 0, seg(q, 0.1, 0.7)), lean: lerp(-8, 0, seg(q, 0.1, 0.7)), expr: "puzzled", look: [-0.6, 0.75], hands: { L: { at: [745 + 640 * go, 1300 - 40 * seg(q, 0, 0.5)], z: 0.9, pose: "hold", aim: [-0.75, -0.45, 0.2] }, R: { at: [950 + 640 * go, 1500 - 60 * go], z: 0.6, pose: "grip", aim: [-0.8, 0.4, 0.2], cap: true } } } }; }
       const out = lin(q, 0, 0.95), dr = lin(t, x.f0, x.f1);
       return { f: "wide", ...b, door: lerp(0.8, 0.12, seg(q, 0.7, 1.15)), edge: 820 + 200 * seg(q, 0.62, 0.95), phone: true, police: q > 0.96 ? null : { x: lerp(872, 912, out), y: lerp(600, 508, out), k: lerp(110, 54, out), yaw: 172, step: q * 1.15 }, dx: 50 * ease(dr), z: 1.05, at: [540, 960],
         jess: { expr: "puzzled", talk: x.talk("L23", t), look: tk(q, [[0.3, [0.7, 0]], [0.8, [0.3, 0.9]]]), pitch: tk(q, [[0.3, 2], [0.8, 11]]), headYaw: tk(q, [[0.3, 20], [0.8, 8]]), hands: { R: { pose: "phoneFront", at: [662, 1335], h: 135, ang: -8 } } }, toby: { expr: "watch", look: [0.7, -0.8] } };
@@ -188,7 +189,7 @@ export function stateOf(n, t, x) {
     }
     case 31: {
       const ey = x.word("L26", "eyes."), nw = x.word("L26", "looking"), a = ey ?? x.t0 + 0.5, h = seg(t, a - 0.12, a + 0.4), back = seg(t, a + 0.5, a + 0.95), sl = seg(t, a + 0.45, a + 1.05), up = seg(t, nw - 0.08, nw + 0.4);
-      return { f: "lids", ...b, hand: [lerp(-45, -45, h) - 190 * back, lerp(-66, 62, h) + 210 * back], z: 1 + 0.03 * lin(s, 0, x.d), at: [500, 950],
+      return { f: "lids", ...b, hand: [-45 - 66 * back, lerp(-66, 62, h) + 218 * back], z: 1 + 0.03 * lin(s, 0, x.d), at: [500, 950],
         jess: { expr: ex(t, [[x.t0, "tears"], [a - 0.35, "tender", 0.4], [nw, "stare", 0.4]]), tear: 0.4 + 0.6 * seg(s, 0.3, 1.8), talk: x.talk("L26", t), headYaw: lerp(26, 4, up), pitch: lerp(14, -3, up), look: mixV([0.6, 0.8], [0.1, -0.1], up) },
         toby: { expr: ex(t, [[x.t0, "tired"], [a + 0.35, "asleep", 0.4]]), lids: Math.max(0.35, clamp(0.35 + 0.8 * h)), dy: 10 * sl, roll: lerp(8, 15, sl), pitch: 6 * sl } };
     }
@@ -216,7 +217,7 @@ export function stateOf(n, t, x) {
     case 25: {
       const sq = x.squeaks[0] ?? x.t0 + 0.3, end = x.t1, a = t - sq, live = 1 - seg(t, x.t0 + 0.1, sq + 0.45), cl = seg(a, 0, 0.1), open = seg(t, end - 0.4, end - 0.06);
       return { f: "wait", ...b, chain: 0.6 * open, pull: lerp(1, 0.5, seg(a, 0.4, 0.8)) * (1 - open), fx: 9 * live * hz(t, 4.3), fy: 7 * live * hz(t, 5.1, 1), lift: WAIT.lift + 0.02 * hump(a, 0, 0.7), z: 1 + 0.04 * lin(s, 0, x.d), at: [600, 960],
-        jess: { expr: "eyesShut", shake: 0.5 * seg(a, 0, 0.3), roll: 2 * cl } };
+        jess: { expr: ex(t, [[x.t0, { name: "eyesShut", press: 0.2, bi: 0.02, bo: 0, ba: 0, ms: -0.2, mo: 0.02 }], [sq, { name: "eyesShut", press: 1.3, kn: 0.9 }, 0.09], [sq + 0.75, "eyesShut", 0.4], [x.voEnd("L21") + 0.12, { name: "eyesShut", shut: 0.74, open: 0.9, lx: 0.7 }, 0.12]]), shake: 0.5 * seg(a, 0, 0.3), roll: 2 * cl } };
     }
     case 29: {
       if (x.framing !== "B") return { f: "boy", ...b, z: 1 + 0.03 * lin(t, x.f0, x.f1), toby: { ...P("NEIWALL", "toby"), expr: "red", red: 0.9, talk: x.talk("L24", t), yaw: 4, headYaw: 6, pitch: 2, look: tk(s, [[0, [0.5, -0.35]], [0.45, [0.5, -0.35]], [0.62, [0, 0]]]), roll: tk(s, [[0, -3], [1.1, 1]]) } };
