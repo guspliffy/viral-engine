@@ -126,9 +126,10 @@ export function runPic(t, o = {}) {
 
 // ================================================================ THE LAST PICTURE
 const LAST0 = () => X.T["34a"] - 1.5, onLast = (f) => (s) => f(s + LAST0(), X.LINE.L31.at, X.word("L31", 2), X.T["34b"]);
+const hump = (t, a) => Math.sin(Math.PI * clamp((t - a) / 0.2));   // one blink
 const LAST = {
-  face: (t, a, g) => ({ expr: moods(t, [[0, "sees"], [a - 0.02, "listens"], [g, "seesHand"]], 0.3), look: kf(t, [[a - 0.05, [-0.35, 0.7]], [a + 0.1, [0.05, -0.7]], [g - 0.02, [0.05, -0.6]], [g + 0.13, [0.75, 0.8]], [g + 0.6, [0.5, 1]]]) }),
-  head: (t, a, g) => { const up = seg(t, a + 0.06, a + 0.42), dn = seg(t, g + 0.12, g + 0.75); return { nod: 13 - 40 * up + 49 * dn + 0.8 * Math.sin(t * 1.7), yaw: -8 + 8 * up + 26 * dn, tilt: 3 - 3 * up + 5 * dn }; },
+  face: (t, a, g) => ({ expr: moods(t, [[0, "sees"], [a - 0.02, "listens"], [g, "seesHand"]], 0.3), look: kf(t, [[a - 0.05, [-0.35, 0.7]], [a + 0.1, [0.05, -0.7]], [g - 0.02, [0.05, -0.6]], [g + 0.13, [0.9, 0.7]], [g + 0.6, [0.95, 1]]]), ...(t > g + 0.2 ? { blink: Math.max(0.3 * seg(t, g + 0.2, g + 0.5), hump(t, g + 1.35)) } : {}) }),
+  head: (t, a, g) => { const up = seg(t, a + 0.06, a + 0.42), dn = seg(t, g + 0.12, g + 0.75); return { nod: 13 - 40 * up + 58 * dn + 0.8 * Math.sin(t * 1.7), yaw: -8 + 8 * up + 20 * dn, tilt: 3 - 3 * up + 5 * dn }; },
   faceB: (t, a, g, b) => ({ expr: "straight", look: kf(t, [[b + 0.86, [0, 0]], [b + 0.98, [-0.85, 0.1]], [b + 1.5, [-0.6, 0.1]]]), ...(t > g && t < b + 1.1 ? { blink: 0 } : {}) }), headB: (t, a, g, b) => ({ yaw: -34 * seg(t, b + 0.98, b + 1.45), nod: 1.2 * Math.sin(t * 1.3) + 4 * seg(t, b + 0.98, b + 1.45), tilt: -3 * seg(t, b + 1.0, b + 1.5) }),
 };
 const LP = V.LAST.pose ?? {}, LBOD = [[262, 140, 1694], [452, 205, 1545], [790, 92, 1606]];   // what stands in the red: her hand, her skirt, the girl's feet
@@ -140,7 +141,7 @@ export function lastPic(t, o = {}) {
   const S = SH.shore("LAST", t, { foam: o.foam, bodies: LBOD }), cam = camL(), f = lastM().at(o.s), g = drawP(f, cam);
   lastPic.last = { hand: spot(cam, f.at.water), held: f.at.held && spot(cam, f.at.held), heads: f.people.map((p) => headPx(p, cam)) };
   // the two hands: the small one in the big one; it hangs from the wrist of the figure, the child's arm from above, hers from the left
-  const kh = cam.k * 0.86, HA = 74, hr = (HA * Math.PI) / 180, gw = spot(cam, solved(f.people[1]).J.wristR), two = held({ x: gw[0] + Math.cos(hr) * 0.31 * kh, y: gw[1] + Math.sin(hr) * 0.31 * kh, k: kh, ang: HA, t, tremble: 1, close: o.close ?? 0.1, arms: [0.42, 0.18, 0.22], night: false }).svg;
+  const kh = cam.k * 0.86, HA = 74, hr = (HA * Math.PI) / 180, gw = spot(cam, solved(f.people[1]).J.wristR), two = held({ x: gw[0] + Math.cos(hr) * 0.31 * kh, y: gw[1] + Math.sin(hr) * 0.31 * kh, k: kh, ang: HA, t, tremble: 1, close: o.close ?? 0.1, arms: [0.66, 0.18, 0.24], night: false }).svg;
   // her right hand from close: open and flat, palm down in the foam, seen from low in front (so it is squashed); it lies over the wrist of the figure
   const w = spot(cam, solved(f.people[0]).J.wristR), sq = 0.6, h = flatHand({ x: w[0] + 6, y: w[1] / sq + 100, k: cam.k * 1.12, ang: 97, who: "egle", t, sleeve: false, sash: false, wet: 0.6, press: 0.6 }), flat = G(`scale(1 ${sq})`, h.under + h.svg);
   { const J = solved(f.people[0]).J, Q2 = solved(f.people[1]).J, P2 = (p) => spot(cam, p).map(Math.round); lastPic.last.j = { shL: P2(J.shoulderL), elL: P2(J.elbowL), wrL: P2(J.wristL), gSh: P2(Q2.shoulderR), gEl: P2(Q2.elbowR), gWr: P2(Q2.wristR), wrR: P2(J.wristR), ball: P2(Q2.ballR), knee: P2(J.kneeL) }; } return S.back + S.mid + g.svg + two + flat + S.front + S.light;
@@ -187,7 +188,7 @@ Q["33b"] = (t, x) => {                                                       // 
 Q["33c"] = (t, x) => callPic(t, { key: "c", foam: callC("CALL", t, x) });
 const lastFoam = (t, x) => F.wave("LAST", t, { bodies: LBOD, hold: true, red: Math.max(1.6, F.redAt(t, x.cues.red)) });
 Q["34a"] = (t, x) => lastPic(t, { s: t - x.T["34a"] + 1.5, foam: lastFoam(t, x) });
-Q["34b"] = (t, x) => { const u = (t - x.t0) / (x.cues.black - x.t0); return G(EP.cam(lerp(1.44, 1.56, seg(u, 0, 1)), [612, 850], [-72, 100]), lastPic(t, { s: t - x.T["34a"] + 1.5, foam: lastFoam(t, x) })); };
+Q["34b"] = (t, x) => { const u = (t - x.t0) / (x.cues.black - x.t0); return G(EP.cam(lerp(1.44, 1.56, seg(u, 0, 1)), [612, 850], [-72, 45]), lastPic(t, { s: t - x.T["34a"] + 1.5, foam: lastFoam(t, x) })); };
 export const SHOTS = ["10", "11a", "11b", "11c", "22", "23", "24a", "24b", "24c", "25a", "30", "31", "32", "33a", "33b", "33c", "34a", "34b"];
 export function draw(shot, t, x) { resetBase(); X = x; const f = Q[shot]; if (!f) throw new Error(`scene c: no shot ${shot}`); const s = f(t, x); weight.kb = Math.round(s.length / 1024); return s; }
 void kf; void moods; void mix2; void held; void tremble; void solved;
