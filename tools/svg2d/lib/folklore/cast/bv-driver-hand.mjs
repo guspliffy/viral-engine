@@ -7,6 +7,7 @@ const { mix, clamp, lerp, hash } = BV, RAD = Math.PI / 180;
 // (REACH: the palm is short, the fingers get the rest.)   a finger: [base x, base y, base angle, length, three bends (deg)]   order: index, middle, ring, little, thumb.   cs = which way it rolls in
 const FREE = {
   hang:   { cs: -1, palm: [0.35, 0.106], f: [[0.32, 0.075, 5, 0.62, 5, -9, -10], [0.35, 0.024, 0, 0.66, 4, -9, -12], [0.34, -0.03, -5, 0.62, 2, -10, -14], [0.29, -0.08, -13, 0.52, 0, -12, -16], [0.12, 0.066, 25, 0.44, -8, -12, -10]] },
+  reach:  { cs: -1, palm: [0.35, 0.115], f: [[0.32, 0.082, 21, 0.62, -9, 4, 13], [0.35, 0.027, 4, 0.67, -7, 5, 12], [0.34, -0.032, -13, 0.63, -5, 6, 13], [0.28, -0.088, -34, 0.55, 2, 9, 15], [0.12, 0.07, 58, 0.47, -14, -16, -4]] },
   still:  { cs: 1, palm: [0.35, 0.118], f: [[0.31, 0.084, -4, 0.62, 13, 20, 24], [0.35, 0.028, -20, 0.67, 15, 21, 26], [0.34, -0.032, -34, 0.64, 16, 24, 27], [0.28, -0.09, -51, 0.55, 17, 25, 30], [0.12, 0.07, 46, 0.46, -5, -15, -22]] },
   unroll: { cs: -1, palm: [0.35, 0.112], f: [[0.32, 0.08, 9, 0.62, -5, 9, -14], [0.35, 0.026, 1, 0.67, -6, 9, -14], [0.34, -0.03, -8, 0.63, -7, 8, -15], [0.29, -0.084, -19, 0.54, -8, 8, -16], [0.12, 0.066, 38, 0.44, -10, -12, -8]] },
   feel:   { cs: 1, palm: [0.35, 0.11], f: [[0.32, 0.08, 6, 0.62, 8, 12, 15], [0.35, 0.026, -3, 0.66, 12, 18, 20], [0.34, -0.03, -12, 0.62, 16, 24, 26], [0.29, -0.084, -22, 0.53, 20, 30, 30], [0.12, 0.066, 34, 0.44, -4, -10, -14]] },
@@ -53,18 +54,20 @@ export function finger(c, h, { light = [-0.6, -0.8], ink = 4, dark = 0, seed = 1
   return s;
 }
 // the back of the hand; K = the four knuckle points (screen), w = wrist, wh = half width of the wrist, tb = thumb root
-function palm(w, ax, ay, K, L, { side, wh, light, ink, dark, seed = 3, lod, hb = HB }) {
-  const C = tone(dark), P = (x, y) => [w[0] + (ax[0] * x + ay[0] * y * side) * L, w[1] + (ax[1] * x + ay[1] * y * side) * L], e = hb * 0.9 * L;
+function palm(w, ax, ay, K, L, { side, wh, light, ink, dark, seed = 3, lod, hb = HB, br = 1, join = false }) {
+  const C = tone(dark), P = (x, y) => [w[0] + (ax[0] * x + ay[0] * y * br * side) * L, w[1] + (ax[1] * x + ay[1] * y * br * side) * L], e = hb * 0.9 * L;
   const I = K[0], Q = K[3], out = (p, sg) => [p[0] + ay[0] * side * sg * e, p[1] + ay[1] * side * sg * e];
   const top = [P(-0.05, wh), P(0.06, wh * 1.04), P(0.16, 0.086), out(I, 1.13)], bot = [out(Q, -1.13), P(0.16, -0.088), P(0.07, -wh * 1.02), P(-0.05, -wh)];
-  const O = [...top, K[1], K[2], ...bot], d = sp(O, true, 0.8), id = BV.uid("p"), lt = (ay[0] * side * light[0] + ay[1] * side * light[1]) > 0 ? 1 : -1;   // which side is lit
-  const Y = (x, v) => P(x, v * lt); let s = `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${C.b}"/><g clip-path="url(#${id})">`;
-  s += fill([Y(-0.1, -0.016), Y(0.06, -0.024), Y(0.16, -0.05), Y(0.25, -0.088), Y(0.33, -0.12), Y(0.33, -0.3), Y(-0.1, -0.3)], C.d) + fill([Y(-0.1, -0.036), Y(0.06, -0.046), Y(0.16, -0.076), Y(0.24, -0.108), Y(0.24, -0.3), Y(-0.1, -0.3)], C.dd, 0.8);
+  const O = [P(-0.085, wh * 0.55), ...top, K[1], K[2], ...bot, P(-0.085, -wh * 0.55)], d = sp(O, true, 0.8), id = BV.uid("p"), lt = (ay[0] * side * light[0] + ay[1] * side * light[1]) > 0 ? 1 : -1;   // which side is lit
+  // join: the palm melts into the forearm that lies under it (no seam across the wrist)
+  const g0 = P(-0.085, 0), g1 = P(0.0, 0), mk = join ? BV.uid("j") : null, Y = (x, v) => P(x, v * lt); let s = (join ? `<linearGradient id="${mk}g" gradientUnits="userSpaceOnUse" x1="${f1(g0[0])}" y1="${f1(g0[1])}" x2="${f1(g1[0])}" y2="${f1(g1[1])}"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient><mask id="${mk}" maskUnits="userSpaceOnUse" x="${f1(w[0] - L * 1.2)}" y="${f1(w[1] - L * 1.2)}" width="${f1(L * 2.4)}" height="${f1(L * 2.4)}"><rect x="${f1(w[0] - L * 1.2)}" y="${f1(w[1] - L * 1.2)}" width="${f1(L * 2.4)}" height="${f1(L * 2.4)}" fill="url(#${mk}g)"/></mask><g mask="url(#${mk})">` : "<g>") + `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${C.b}"/><g clip-path="url(#${id})">`;
+  s += fill([Y(-0.1, -0.008), Y(0.06, -0.018), Y(0.16, -0.05), Y(0.25, -0.088), Y(0.33, -0.12), Y(0.33, -0.3), Y(-0.1, -0.3)], C.d) + fill([Y(-0.1, -0.03), Y(0.06, -0.044), Y(0.16, -0.076), Y(0.24, -0.108), Y(0.24, -0.3), Y(-0.1, -0.3)], C.dd, 0.8);
   // three valleys run from the wrist into the gaps between the fingers, a sinew runs on into every finger
   if (!lod) { for (let i = 0; i < 3; i++) { const g = [(K[i][0] + K[i + 1][0]) / 2 + ax[0] * 0.03 * L, (K[i][1] + K[i + 1][1]) / 2 + ax[1] * 0.03 * L]; s += brush([P(0.05, (1 - i) * 0.02), P(0.15, (1 - i) * 0.036), g], 0.4, 0.02 * L, C.d, 1, 0.008 * L) + brush([P(0.17, (1 - i) * 0.042), g], 0.3, 0.011 * L, C.dd, 0.9); }
     for (const [i, k] of K.entries()) s += brush([P(0.04, (1.5 - i) * 0.018), P(0.15, (1.5 - i) * 0.038), [k[0] + ax[0] * 0.02 * L, k[1] + ax[1] * 0.02 * L]], 0.4, 0.013 * L, C.l, 1, 0.006 * L); }
-  s += `</g>`;
-  return { svg: s + inkP(sp(top, false, 0.8), ink, seed, BV.INK, 0.8) + inkP(sp(bot, false, 0.8), ink, seed + 1, BV.INK, 0.8), P, d };
+  s += `</g></g>`;
+  const tI = join ? [P(0.0, wh), ...top.slice(1)] : top, bI = join ? [...bot.slice(0, -1), P(0.0, -wh)] : bot;
+  return { svg: s + inkP(sp(tI, false, 0.8), ink, seed, BV.INK, 0.8) + inkP(sp(bI, false, 0.8), ink, seed + 1, BV.INK, 0.8), P, d };
 }
 // a bare forearm that sinks into the black
 function stub(from, w, L, wh, { light, ink, dark = 0.9, near = 0 }) {
@@ -74,28 +77,29 @@ function stub(from, w, L, wh, { light, ink, dark = 0.9, near = 0 }) {
   return s + inkP(sp(T.edge(-1), false, 0.8), ink, 2, BV.INK, 0.8) + inkP(sp(T.edge(1), false, 0.8), ink, 5, BV.INK, 0.8);
 }
 const specOf = (p) => FREE[p] || (() => { throw new Error(`bv hand: no pose "${p}" (have ${Object.keys(FREE).join(", ")}, over, ring, edge, lay)`); })();
-function build({ pose = "hang", to = null, u = 0, x = 540, y = 960, L = 250, ang = 90, side = 1, curl = 0, tap = 0, tipAt = null }) {
+function build({ pose = "hang", to = null, u = 0, x = 540, y = 960, L = 250, ang = 90, side = 1, curl = 0, tap = 0, tipAt = null, broad = 1, spread = 1 }) {
   const A = specOf(pose), B = to ? specOf(to) : A, v = clamp(u), cu = list(curl, 5), tp = list(tap, 5), pw = A.palm.map((q, i) => lerp(q, B.palm[i], v)), cs = lerp(A.cs, B.cs, v);
-  let F = A.f.map((f, i) => { const g = f.map((q, j) => lerp(q, B.f[i][j], v)); return chain(g[0] * PX - (i === 4 ? 0.03 : 0), g[1] * (i === 4 ? 0.62 : 1), g[2] - (i < 4 ? 16 : 0) * tp[i], g[3] * REACH[i] * (1 - 0.05 * tp[i]), g.slice(4), cu[i], i === 4 ? -0.4 * Math.sign(cs || 1) : cs); });
+  let F = A.f.map((f, i) => { const g = f.map((q, j) => lerp(q, B.f[i][j], v)); return chain(g[0] * PX - (i === 4 ? 0.03 : 0), g[1] * broad * (i === 4 ? 0.62 : 1), g[2] * spread - (i < 4 ? 16 : 0) * tp[i], g[3] * REACH[i] * (1 - 0.05 * tp[i]), g.slice(4), cu[i], i === 4 ? -0.4 * Math.sign(cs || 1) : cs); });
   const pk = lerp(A.pinch ? 1 : 0, B.pinch ? 1 : 0, v); let pin = null;
   if (pk > 0) { const a = F[0][NP], b = F[4][NP], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], wd = HT * 1.0; F[0] = aim(F[0], [lerp(a[0], m[0], pk), lerp(a[1], m[1] - wd, pk)]); F[4] = aim(F[4], [lerp(b[0], m[0], pk), lerp(b[1], m[1] + wd, pk)]); pin = m; }
   const c = Math.cos(ang * RAD), s = Math.sin(ang * RAD), ax = [c, s], ay = [-s, c]; let o = [x, y]; const Q = ([a, b]) => [o[0] + (ax[0] * a + ay[0] * b * side) * L, o[1] + (ax[1] * a + ay[1] * b * side) * L];
   if (tipAt) { const l = tipAt.f === "pinch" ? pin ?? F[0][NP] : F[tipAt.f ?? 0][NP], q = Q(l); o = [x + tipAt.x - q[0], y + tipAt.y - q[1]]; }
-  return { F: F.map((f) => f.map(Q)), K: [0, 1, 2, 3].map((i) => Q([A.f[i][0] * PX, lerp(A.f[i][1], B.f[i][1], v)])), w: o, ax, ay, pw, pin: pin ? Q(pin) : null };
+  return { F: F.map((f) => f.map(Q)), K: [0, 1, 2, 3].map((i) => Q([A.f[i][0] * PX, lerp(A.f[i][1], B.f[i][1], v) * broad])), w: o, ax, ay, pw, pin: pin ? Q(pin) : null };
 }
 const log = (owner, w, tip, L, pose, extra = {}) => logHand({ owner: owner + ".R", wrist: w, tip, grip: tip, pose, big: true, headH: 545, arm: true, ...extra });
 // a root reaches back into the palm and starts as thin as a sinew
 const root = (f, h, q, m) => [[[lerp(f[0][0], q[0], m), lerp(f[0][1], q[1], m)], [lerp(f[0][0], q[0], m / 2), lerp(f[0][1], q[1], m / 2)], ...f], [h[0] * 0.22, h[0] * 0.6, h[0] * 0.92, ...h.slice(1)]];
 export function hand(o = {}) {
-  const { pose = "hang", L = 250, ang = 90, side = 1, light = [-0.6, -0.8], lod = 0, from = null, dark = 0.9, owner = "driver" } = o, ink = o.ink ?? Math.max(lod ? 2 : 3.2, L * 0.0165);
+  const { pose = "hang", L = 250, ang = 90, side = 1, light = [-0.6, -0.8], lod = 0, from = null, dark = 0.9, owner = "driver", broad = 1, grow = 1 } = o, fat = 1 + (broad - 1) * 0.45, ink = o.ink ?? Math.max(lod ? 2 : 3.2, L * 0.0165);
   if (pose === "over") return over({ ...o, light, ink, owner }); if (pose === "ring") return ring({ ...o, light, owner }); if (pose === "edge") return edge({ ...o, light, owner }); if (pose === "lay") return lay({ ...o, light, owner });
-  const G = build(o), H = halfs(NP).map((v) => v * L), HT2 = halfs(NP, 0.042, 0.026).map((v) => v * L), wh = 0.054, opt = { light, ink, lod };
+  const gr = (v, i) => v * L * fat * lerp(1, grow, i / NP), G = build(o), H = halfs(NP).map(gr), HT2 = halfs(NP, 0.042, 0.026).map(gr), wh = 0.054, opt = { light, ink, lod };
   log(owner, G.w, G.F[1][NP], L, pose);
-  const Pm = palm(G.w, G.ax, G.ay, G.K, L, { side, wh, light, ink, dark: 0, lod });
+  const Pm = palm(G.w, G.ax, G.ay, G.K, L, { side, wh, light, ink, dark: 0, lod, br: broad, hb: HB * fat, join: o.join });
+  const sil = [Pm.d, ...G.F.map((f, i) => { const T = tube(f, i === 4 ? HT2 : H); return sp([...T.edge(-1), ...T.edge(1).reverse()], true, 0.9); })];
   let front = Pm.svg; for (const i of [3, 2, 1, 0]) front += finger(...root(G.F[i], H, G.w, 0.4), { ...opt, seed: i + 2, full: i === 0 ? side : i === 3 ? -side : 0 });
   // the thumb grows out of the hand's side: its root is covered with the hand's own tone
   front += finger(...root(G.F[4], HT2, G.w, 0.8), { ...opt, seed: 9, full: side });
-  return { back: from ? stub(from, G.w, L, wh, { light, ink, dark, side }) : "", front: `<g>${front}</g>`, at: { wrist: G.w, palm: G.K[1], tips: G.F.map((f) => f[NP]), pinch: G.pin, ang } };
+  return { back: from ? stub(from, G.w, L, wh, { light, ink, dark, side }) : "", front: `<g>${front}</g>`, at: { wrist: G.w, palm: G.K[1], tips: G.F.map((f) => f[NP]), pinch: G.pin, ang }, sil };
 }
 // ---- over a glass edge: four fingers out of the black, nothing else
 function over({ x = 400, y = 777, w = 150, L = 300, curl = 0, tap = 0, ang = 90, side = -1, rise = null, light, ink, owner, lod = 0, black = true }) {
@@ -135,16 +139,16 @@ function ring({ x = 560, y = 1080, rot = 12, R = 95, L = null, close = 1, off = 
   return { back: bk, front: pm + fr, at: { wrist: wr, palm: K[1], tips, ang: 90 + rot } };
 }
 // ---- round a door edge
-function edge({ x = 230, y = 830, dir = 1, L = 300, out = 1, gap = null, light, owner, tap = 0 }) {
-  const ou = list(out, 4), tp = list(tap, 4), g = gap ?? L * 0.105, ink = Math.max(3.2, L * 0.0145), n = NP, C = tone(0.84); let fr = "", bk = ""; const tips = [];
+function edge({ x = 230, y = 830, dir = 1, L = 300, out = 1, arm = false, gap = null, light, owner, tap = 0 }) {
+  const ou = list(out, 4), tp = list(tap, 4), g = gap ?? L * 0.105, ink = Math.max(3.2, L * 0.0145), n = NP, C = tone(arm ? 0.45 : 0.84); let fr = "", bk = ""; const tips = [];
   const Hw = [x - dir * 0.3 * L, y + g * 0.3], any = Math.max(...ou);
-  if (any > 0.01) { const P = (a, b) => [x + dir * a * L, y + b * L], O = [P(-0.36, -0.07), P(-0.2, -0.1), P(0.02, -0.2), P(0.03, 0.24), P(-0.18, 0.16), P(-0.36, 0.07)], d = sp(O, true, 0.8); bk += stub(P(-1.05, 0.12), P(-0.33, 0), L, 0.06, { light, ink, dark: 0.98, near: 0.8 }) + fill(d, C.b) + fill([P(-0.36, 0.01), P(-0.15, 0.02), P(0.03, 0.06), P(0.03, 0.24), P(-0.18, 0.16), P(-0.36, 0.07)], C.d, 1, 0.8); for (let i = 0; i < 4; i++) bk += brush([P(-0.34, -0.03 + i * 0.02), P(-0.18, -0.05 + i * 0.05), P(0.02, -0.14 + i * 0.105)], 1, 3, i < 2 ? C.l : C.dd, 0.6, 0.016 * L); bk += inkP(sp(O.slice(0, 3), false, 0.8), ink, 3) + inkP(sp(O.slice(3), false, 0.8), ink, 4); }
+  if (any > 0.01) { const P = (a, b) => [x + dir * a * L, y + b * L], O = [P(-0.36, -0.07), P(-0.2, -0.1), P(0.02, -0.2), P(0.03, 0.24), P(-0.18, 0.16), P(-0.36, 0.07)], d = sp(O, true, 0.8); bk += (arm ? "" : stub(P(-1.05, 0.12), P(-0.33, 0), L, 0.06, { light, ink, dark: 0.98, near: 0.8 })) + fill(d, C.b) + fill([P(-0.36, 0.01), P(-0.15, 0.02), P(0.03, 0.06), P(0.03, 0.24), P(-0.18, 0.16), P(-0.36, 0.07)], C.d, 1, 0.8); for (let i = 0; i < 4; i++) bk += brush([P(-0.34, -0.03 + i * 0.02), P(-0.18, -0.05 + i * 0.05), P(0.02, -0.14 + i * 0.105)], 1, 3, i < 2 ? C.l : C.dd, 0.6, 0.016 * L); bk += inkP(sp(O.slice(0, 3), false, 0.8), ink, 3) + inkP(sp(O.slice(3), false, 0.8), ink, 4); }
   const len = [0.55, 0.64, 0.62, 0.52], sl = [-13, -4, 5, 15];
   for (const i of [3, 2, 1, 0]) { const l = len[i] * L * clamp(ou[i]) , y0 = y + (i - 1.35) * g; if (l < 3) { tips[i] = [x, y0]; continue; }
     const p = [[x - dir * 0.012 * L, y0]], z = 0.6 * L / 40; let px = p[0][0], py = p[0][1]; const m = Math.max(4, Math.ceil(n * clamp(ou[i], 0.3, 1))), ds = l / m;
     for (let j = 0; j < m; j++) { const s = (j + 0.5) * ds / (len[i] * L), a = (sl[i] - 34 * (1 - sm(0, 0.2, s)) + 17 * sm(0.24, 0.42, s) - 20 * sm(0.5, 0.66, s) + 24 * sm(0.76, 0.95, s) - 14 * tp[i] * sm(0.1, 0.5, s)) * RAD, f = lerp(0.62, 1, sm(0, 0.16, s)); px += dir * Math.cos(a) * ds * f; py += Math.sin(a) * ds * f; p.push([px, py]); }
     const H = p.map((_, j) => { const dt = (m - j) * ds / (len[i] * L); return lerp(HT, HB * 1.05, Math.pow(clamp(dt), 0.7)) * L; });
-    fr += brush(p.map(([a, b], j) => [a + 0.012 * L, b + (0.02 + 0.025 * Math.sin(Math.PI * clamp(j / m * 1.4))) * L]), H[0] * 1.9, H[m] * 1.7, BV.INK, 0.34) + finger(p, H, { light, ink, seed: i + 2, nightW: 0.9, night: 0.13 * Math.min(1, 0.45 / clamp(ou[i], 0.2, 1)) });
+    fr += brush(p.map(([a, b], j) => [a + 0.012 * L, b + (0.02 + 0.025 * Math.sin(Math.PI * clamp(j / m * 1.4))) * L]), H[0] * 1.9, H[m] * 1.7, BV.INK, 0.34) + finger(p, H, { light, ink, seed: i + 2, nightW: 0.9, night: (arm ? 0 : 0.13) * Math.min(1, 0.45 / clamp(ou[i], 0.2, 1)) });
     tips[i] = p[m]; }
   log(owner, Hw, tips[1], L, "edge", { holds: "door" });
   return { back: bk, front: fr, at: { wrist: Hw, palm: Hw, tips, ang: dir > 0 ? 0 : 180 } };
@@ -177,4 +181,4 @@ export function shadowHand({ x = 540, y = 960, L = 400, ang = -60, side = 1, ope
   let s = fill(O, c, 1, 0.7); G.F.forEach((f, i) => { const T = tube(f, i === 4 ? H.map((v) => v * 1.1) : H), q = f[NP], p = f[NP - 1], d = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1, t = [q[0] + (q[0] - p[0]) / d * H[NP] * 1.1, q[1] + (q[1] - p[1]) / d * H[NP] * 1.1]; s += fill([...T.edge(-1), t, ...T.edge(1).reverse()], c, 1, 0.95); });
   return `<g${a < 1 ? ` opacity="${a}"` : ""}>${s}</g>`;
 }
-export { tone, logArm };
+export { tone };
