@@ -1,0 +1,42 @@
+intended S1 HAND_IN_FACE * rows sit one behind the other, seen from the side: hands in laps lie in front of the next row's heads on the screen only
+intended S1 ARM_SHORT elin.L she stoops, the arm hangs towards us (foreshortened)
+intended S3 ARM_POP elin.* she claps both mittens on her mouth in .26 s
+intended S3 HAND_POP elin.* she claps both mittens on her mouth in .26 s
+intended S3 ARM_RATIO elin.L forearm points at us
+intended S4 ARM_RATIO elin.R forearm in her lap points at us
+intended S4 ARM_SHORT elin.L her arm reaches across to him, foreshortened
+intended S4 WRIST_BEND axel.L his fist round the mitten's cuff
+intended S5 ARM_RATIO elin.L seen from behind, forearm foreshortened
+intended S5 FOOT_UP * her feet are out of the picture
+intended S6 ARM_RATIO elin.* arms swing towards us as she walks
+intended S7 * elin.* cut from PATH to CIRCLE at 19.13; arms swing, last step
+intended S8 ARM_RATIO elin.R raised mitten points at the sow, foreshortened
+intended S8 ARM_SHORT elin.L hangs behind her body in the first frames
+intended S9 ARM_SHORT elin.R far arm hangs behind her body
+intended S9 HAND_IN_FACE elin.R the mitten is between her teeth
+intended S10 * elin.R the mitten is between her teeth; cut from SNOUT to EYES at 27.03
+intended S11 * elin.* the mitten is between her teeth; cut from BURST to EYES at 29.43
+intended S12 ARM_RATIO elin.* from behind, arms swing
+intended S12 ARM_SHORT elin.L from behind, arm swings forward
+intended S12 FOOT_UP elin.L walking away from us, soles hidden in the snow
+intended S20 ARM_SHORT elin.R  close-up, her arm is under the frame edge
+intended S22 ARM_SHORT elin.R  mitten on her mouth, the arm points at us
+intended S22 HAND_IN_FACE elin.L  the mitten is pressed on her lips
+intended S26 ARM_RATIO *  arms point at us (stretch, hug)
+intended S26 WRIST_BEND *  hands lie on his back and in her lap, seen foreshortened
+intended S28 ARM_SHORT *  running arms seen from the side
+intended S28 ARM_RATIO axel.L  bent arm on the ring
+intended S28 HAND_EDGE axel.L  he runs in from the edge of the picture
+intended S28 ARM_POP *  run into grab; run into reach
+intended S28 HAND_POP *  the same moment
+intended S28 LEG_POP *  running step; at 1.77 s Elin's run becomes a stand in one frame (known weak spot, coat hem covers most of it)
+intended S29 ARM_RATIO *  arms point at us: he waves, she holds his hand
+intended S29 WRIST_BEND axel.*  wave and held hand
+intended S30 ARM_POP grandma.L  measured across the cut from BENCH to SEAT
+intended S30 HAND_POP grandma.L  measured across the cut
+intended S30 HAND_SNAP grandma.L  measured across the cut
+intended S31 * axel.*  runs, hops, climbs, spins round on the seat in 1.4 s
+intended S32 ARM_RATIO elin.R  hanging arm behind her coat
+intended S32 HAND_IN_FACE *  hands in laps behind the heads of the row in front
+intended S22 ARM_RATIO elin.L  arm hangs behind her coat
+intended S22 HAND_POP elin.R  the hand opens as it leaves the frozen mitten

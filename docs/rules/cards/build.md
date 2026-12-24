@@ -12,8 +12,8 @@ a stock body); sets, props, light from the set bank. New only what the base lack
 (`creative-director`, pass `model: "opus"`) designs people and creatures from T1's Codex sheet (`stage: design`) and
 codes the monster and other detailed parts itself, once and properly, never a Sonnet builder; an Opus `helper` writes
 any new set, prop or light. Builders, one per subject, ONE wave. **Rough before detail:** a set in a key image starts
-as grey boxes from the brief's TARGET numbers beside the key; the builder details it only when they match. Read the
-monster's moves once as a strip of `board-render.mjs --preview`. Then ONE check of the combined sheets by a FRESH
+as grey boxes from the brief's TARGET numbers beside the key; detail only when they match. Monster: first
+rough in its REAL set beside the key; moves once as a `board-render.mjs --preview` strip. ONE check of the sheets by a FRESH
 `creative-director` (`DESIGN-CHECK.md`, max 15 items, `DESIGN: PASS` or `FIX <n>`) and ONE fix batch of its BLOCKING
 items (key image, shared piece); the rest go to step 4 or on Jonny's draft card.
 
@@ -35,8 +35,9 @@ the changed parts; a left-over is hidden or named on the draft card. **Same turn
 Slice builders only: `triage.mjs` writes one items file per slice, one fresh builder per file; a fault in 2+
 slices: ONE Opus builder fixes the helper (`opus-rule: lib-root`).
 
-**5. Draft = final.** A mix builder; `node tools/svg2d/farm.mjs <board.mjs> --name <video>`; precheck clean; `node
-tools/svg2d/speed.mjs <final-1x.mp4>` (1.08x). Jonny's card: the video, the named departures, the taste items.
+**5. Draft = final.** A mix builder; `node tools/svg2d/farm.mjs <board.mjs> --name <video>`; precheck +
+`framematch.mjs` clean; `tools/svg2d/speed.mjs <final-1x.mp4>` (1.08x). Jonny's card: video, named departures,
+taste items.
 
 **6. Delivery** (the `clerk` does the chores from a checklist): the Codex cover with the title painted into the scene,
 no lettering after, `covers/INDEX.md`; post pack (`docs/rules/posting.md`); gate report (at most 200 words, the rest
