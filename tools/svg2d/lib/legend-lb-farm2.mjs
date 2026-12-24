@@ -16,7 +16,7 @@ export const soft = (pts, closed = true, ten = 0.95) => {
 };
 export const fill = (d, col, a = 1, x = "") => `<path d="${d}" fill="${col}"${a < 1 ? ` opacity="${r1(a * 100) / 100}"` : ""}${x}/>`;
 export const MUL = ` style="mix-blend-mode:multiply"`, SCR = ` style="mix-blend-mode:screen"`;
-export const edge = (d, w = 6, seed = 1, col = M.ink) => `<path d="${d}" fill="none" stroke="${col}" stroke-width="${r1(w)}" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${col}" stroke-width="${r1(w * 1.7)}" stroke-dasharray="${[0, 1, 2, 3, 4, 5].map((i) => Math.round(30 + hash(seed * 7 + i) * 170)).join(" ")}" stroke-linecap="round" stroke-linejoin="round" opacity=".7"/>`;
+export const edge = (d, w = 6, seed = 1, col = M.ink) => { const id = LB.uid("e"); return `<g fill="none" stroke="${col}" stroke-width="${r1(w)}" stroke-linejoin="round" stroke-linecap="round"><path id="${id}" d="${d}"/><use href="#${id}" stroke-width="${r1(w * 1.35)}" stroke-dasharray="${[0, 1, 2, 3, 4, 5].map((i) => Math.round(30 + hash(seed * 7 + i) * 170)).join(" ")}"/></g>`; };
 export function line(pts, w = 4, seed = 1, col = M.ink, a = 1) {      // swells in the middle, runs out to nothing
   const N = pts.length, L = [], R = [];
   for (let i = 0; i < N; i++) { const p = pts[Math.max(0, i - 1)], q = pts[Math.min(N - 1, i + 1)], dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1, s = i / (N - 1), h = (w / 2) * (0.18 + 0.82 * Math.sin(Math.PI * (0.08 + 0.84 * s))) * (0.75 + 0.5 * hash(seed + i * 3.3)); L.push([pts[i][0] - (dy / l) * h, pts[i][1] + (dx / l) * h]); R.unshift([pts[i][0] + (dy / l) * h, pts[i][1] - (dx / l) * h]); }
@@ -32,7 +32,7 @@ export function hom([A, B, C, D]) {      // unit square -> quad, true perspectiv
 // ---------------------------------------------------------------- wood
 export function knot(x, y, w, h, seed, col = M.woodDD, a = 0.8) {      // an eye in the wood, the grain flows round it
   let s = fill(soft([[x - w * 0.5, y + h * 0.05], [x - w * 0.2, y - h * 0.48], [x + w * 0.3, y - h * 0.38], [x + w * 0.5, y + h * 0.08], [x + w * 0.18, y + h * 0.5], [x - w * 0.28, y + h * 0.4]]), col, a);
-  for (const k of [1.7, 2.5]) for (const g of [-1, 1]) s += line([[x + g * w * 0.08 * k, y - h * 0.78 * k], [x + g * w * 0.46 * k, y - h * 0.3 * k], [x + g * w * 0.5 * k, y + h * 0.22 * k], [x + g * w * 0.06 * k, y + h * 0.8 * k]], Math.max(2, w * 0.14), seed + k * 3 + g, col, a * 0.75);
+  for (const g of [-1, 1]) { s += line([[x + g * w * 0.1, y - h * 0.95], [x + g * w * 0.62, y - h * 0.62], [x + g * w * 0.85, y], [x + g * w * 0.6, y + h * 0.66], [x + g * w * 0.16, y + h * 0.92]], Math.max(2, w * 0.13), seed + g, col, a * 0.7) + line([[x + g * w * 0.5, y - h * 2.5], [x + g * w * 0.75, y - h * 1.3], [x + g * w * 1.25, y - h * 0.2], [x + g * w * 0.95, y + h * 1.1], [x + g * w * 0.55, y + h * 2.3]], Math.max(2, w * 0.1), seed + g + 5, col, a * 0.45); }
   return s;
 }
 // planks between the columns us; map(u, v) -> px. o: seed, tones (per plank, cycled), light, dark, w (ink), grain (strokes per plank), knots [[plank, v, size]], nails [v], rag (px, uneven lower ends), v0, v1, bright (0..1 of the lit edge)
@@ -48,10 +48,10 @@ export function planks(map, us, o = {}) {
     s += fill(poly([P(1, 0), P(1, 1), P(0.9 - 0.06 * h(5), 1), P(0.86 + 0.06 * h(6), 0.55), P(0.91, 0.2), P(0.93, 0)]), M.woodD, 0.55);
     if (h(7) > 0.45) { const c = h(8) * 0.55; s += fill(soft([P(0.22, c), P(0.6, c + 0.04), P(0.74, c + 0.22), P(0.52, c + 0.42), P(0.26, c + 0.3)]), h(9) > 0.5 ? L : M.woodD, 0.2); }
     for (let g = 0; g < G; g++) { const q = 0.17 + (0.66 * (g + 0.3 + 0.5 * h(30 + g))) / G, c = h(40 + g) * 0.5, e = Math.min(1, c + 0.22 + 0.45 * h(50 + g)); s += line([P(q, c), P(q + 0.05 * (h(60 + g) - 0.5), lerp(c, e, 0.35)), P(q + 0.1 * (h(70 + g) - 0.5), lerp(c, e, 0.7)), P(q, e)], Math.min(7, Math.max(2, wd * 0.035)), sd + g + i * 7, g % 3 === 2 ? L : D, g % 3 === 2 ? 0.35 : 0.42); }
-    if (i) lines += line([l[0], ...l.slice(1, -1), l[vs]].map((p) => [p[0], p[1]]), w * 1.5, sd + i, M.ink);
+    if (i) lines += line([l[0], ...l.slice(1, -1), [l[vs][0], l[vs][1] - 6 - Math.max(0, rag)]], w * 1.5, sd + i, M.ink);
     for (const v of o.nails ?? []) for (const q of wd > 60 ? [0.25, 0.75] : [0.5]) { const p = P(q, v), z = Math.min(6, Math.max(2.4, wd * 0.035)); s += `<ellipse cx="${r1(p[0])}" cy="${r1(p[1])}" rx="${r1(z)}" ry="${r1(z * 0.85)}" fill="${M.ink}"/><path d="M${r1(p[0] - z * 0.7)},${r1(p[1] - z * 0.5)}q${r1(z * 0.6)},${r1(-z * 0.6)} ${r1(z * 1.2)},0" stroke="${M.ironL}" stroke-width="1.6" fill="none"/>`; }
   }
-  for (const [i, v, z = 1] of o.knots ?? []) { const p = map(lerp(us[i], us[i + 1], 0.3 + 0.4 * hash(sd + i + v * 9)), lerp(v0, v1, v)), wd = Math.abs(map(us[i + 1], v)[0] - map(us[i], v)[0]); s += knot(p[0], p[1], wd * 0.2 * z, wd * 0.34 * z, sd + i); }
+  for (const [i, v, z = 1] of o.knots ?? []) { const p = map(lerp(us[i], us[i + 1], 0.3 + 0.4 * hash(sd + i + v * 9)), lerp(v0, v1, v)), wd = Math.abs(map(us[i + 1], v)[0] - map(us[i], v)[0]); s += knot(p[0], p[1], wd * 0.17 * z, wd * 0.2 * z, sd + i); }
   return s + lines;
 }
 // a squared beam lying / standing: quad of 4 points, lit on its first edge (0-1), dark on the opposite one
@@ -92,7 +92,7 @@ export function straw(box, N, o = {}) {
   const sd = o.seed ?? 1, len = o.len ?? 70, w = o.w ?? 5, cols = o.cols ?? [M.strawD, M.straw, M.strawL, M.straw], an = o.an ?? 0.5; const g = cols.map(() => "");
   for (let i = 0; i < N; i++) {
     const h = (k) => hash(sd + i * 2.37 + k * 11.3), q = (h(1) + h(2)) / 2, u = o.even ? h(1) : q, x = lerp(box[0], box[2], u), y = lerp(box[1], box[3], h(3)), A = (h(4) - 0.5) * 2 * an + (h(5) > 0.8 ? 0.9 : 0), L = len * (0.45 + 0.75 * h(6)), dx = Math.cos(A) * L, dy = Math.sin(A) * L * (o.flat ?? 0.6), bow = (h(7) - 0.5) * L * 0.3, ww = w * (0.6 + 0.6 * h(8));
-    g[i % cols.length] += `M${pt([x, y])}Q${pt([x + dx * 0.5 + bow * 0.3, y + dy * 0.5 - bow])} ${pt([x + dx, y + dy])}Q${pt([x + dx * 0.5 + bow * 0.3, y + dy * 0.5 - bow + ww * 1.5])} ${pt([x, y + ww])}Z`;
+    const c = (v) => (w >= 5 ? Math.round(v) : r1(v)), qx = c(dx * 0.5 + bow * 0.3), qy = c(dy * 0.5 - bow), X = c(dx), Y = c(dy); g[i % cols.length] += `M${c(x)},${c(y)}q${qx},${qy} ${X},${Y}q${qx - X},${r1(qy + ww * 1.5 - Y)} ${-X},${r1(ww - Y)}Z`;
   }
   return cols.map((c, i) => (g[i] ? fill(g[i], c) : "")).join("");
 }
@@ -100,9 +100,11 @@ export function straw(box, N, o = {}) {
 export function heap(top, bot, o = {}) {
   const sd = o.seed ?? 1, len = o.len ?? 60, rag = []; top.forEach((p, i) => { rag.push(p); const q = top[i + 1]; if (q) { const k = Math.max(1, Math.round((q[0] - p[0]) / (len * 0.55))); for (let j = 0; j < k; j++) { const u = (j + 0.5) / k, x = lerp(p[0], q[0], u), y = lerp(p[1], q[1], u), h = hash(sd + i * 7 + j); rag.push([x - 6, y + 4], [x + (h - 0.5) * len * 0.8, y - len * (0.15 + 0.4 * hash(sd + i * 3 + j * 5))], [x + 7, y + 5]); } } });
   const b = [[top[top.length - 1][0], bot], [top[0][0], bot]], d = poly([...rag, ...b]), low = top.map((p, i) => [p[0], lerp(p[1], bot, 0.42 + 0.16 * hash(sd + i))]), xs = [top[0][0], top[top.length - 1][0]], y0 = Math.min(...top.map((p) => p[1]));
-  const cl = clip(d, fill(poly([...low, ...b]), M.strawD, 0.75) + straw([xs[0] - 20, y0 + len * 0.3, xs[1], bot], o.n ?? 90, { seed: sd + 3, len, w: o.sw ?? 5, an: 0.9, even: true, cols: [M.strawDD, M.strawD, M.straw, M.strawL, M.strawD, M.strawL] }));
-  return fill(d, M.straw) + cl + (o.w === 0 ? "" : edge(poly(rag, false), o.w ?? 4, sd, M.strawDD)) + straw([xs[0], y0 + 6, xs[1], y0 + len * 1.1], o.loose ?? 12, { seed: sd + 9, len, w: o.sw ?? 5, an: 1.1 });
+  const cl = clip(d, fill(poly([...low, ...b]), o.low ?? M.strawD, 0.75) + straw([xs[0] - 20, y0 + len * 0.3, xs[1], bot], o.n ?? 90, { seed: sd + 3, len, w: o.sw ?? 5, an: 0.9, even: true, cols: o.cols ?? [M.strawDD, M.strawD, M.straw, M.strawL, M.strawD, M.strawL] }));
+  return fill(d, o.body ?? M.straw) + cl + (o.w === 0 ? "" : edge(poly(rag, false), o.w ?? 4, sd, M.strawDD)) + straw([xs[0], y0 + 6, xs[1], y0 + len * 1.1], o.loose ?? 12, { seed: sd + 9, len, w: o.sw ?? 5, an: 1.1, cols: o.cols });
 }
+// lamplight on a wall or a floor: nested hand-cut warm tones round (x, y), each cut its own way, leaning up and aside like real lamplight; a = strength
+export function pool(x, y, rx, ry, a, sd = 1, col = M.lampG) { return [1, 0.78, 0.56, 0.34].map((k, j) => { const f = hash(sd + j * 3) * 6.28, ox = (hash(sd + j * 5) - 0.5) * 0.2 * rx * j * 0.5, oy = -0.05 * ry * j; return fill(soft(Array.from({ length: 13 }, (_, i) => { const an = (i / 13) * 6.2832, z = k * (1 + 0.09 * Math.sin(an * 2 + f) + 0.05 * Math.sin(an * 5 + f * 2) + 0.05 * (hash(sd + j * 17 + i) - 0.5)); return [x + ox + Math.cos(an) * rx * z, y + oy + Math.sin(an) * ry * z]; })), mix(col, M.lampGL, j / 5), (0.085 - 0.004 * j) * a, SCR); }).join(""); }
 // red earth: base + long flat light / dark tongues + cracks; pts = the outline
 export function earth(pts, o = {}) {
   const sd = o.seed ?? 1, d = o.hard ? poly(pts) : cut(pts, sd, 5, 160), xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys); let b = "";
@@ -172,7 +174,7 @@ export function house(H, o = {}) {
     for (const y of [0.45, 1.62]) { const q = Q(d0 + 0.05, y, d1 - 0.05, y + 0.13); s += fill(poly(q), M.doorD) + edge(poly(q), w * 0.6, y * 9); } const rg = H(d1 - 0.16, 1.02); s += `<circle cx="${r1(rg[0])}" cy="${r1(rg[1])}" r="${r1(px * 0.06)}" fill="none" stroke="${M.ironD}" stroke-width="${r1(px * 0.03)}"/>`;
     const sq = Q(d0 - 0.24, -0.04, d1 + 0.24, 0.1); s += fill(cut(sq, 3, 1.5), M.stone) + edge(cut(sq, 3, 1.5), w * 0.8, 4); }
   s += win(h.win, lit, o.behindBars, 11); if (!o.noWin2 && X1 > 8.2) s += win(h.win2, o.lit2 ?? 0, "", 14);
-  s += thatch(o.roof ?? [H(-0.4, h.wall - 0.12), H(X1 + 0.4, h.wall - 0.12), H(X1 + 0.12, h.ridge), H(-0.12, h.ridge)], { seed: 3, fringe: px * 0.17, n: Math.round(X1 * 4), strokes: Math.round(X1 * 15), sag: px * 0.14, w });
+  s += thatch(o.roof ?? [H(-0.4, h.wall - 0.12), H(X1 + 0.4, h.wall - 0.12), H(X1 + 0.12, h.ridge), H(-0.12, h.ridge)], { seed: 3, fringe: px * (px > 150 ? 0.1 : 0.17), n: Math.round(X1 * (px > 150 ? 9 : 4)), strokes: Math.round(X1 * (px > 150 ? 60 : 15)), sag: px * 0.14, w });
   for (let x = 0.5; x < X1; x += 1.25) { const q = Q(x, h.wall - 0.36, x + 0.17, h.wall - 0.2); s += fill(cut(q, x, 1.2), M.beam) + edge(cut(q, x, 1.2), w * 0.8, x); }
   return s;
 }
