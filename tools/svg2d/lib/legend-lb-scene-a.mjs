@@ -35,7 +35,7 @@ export const waveUnder = (t, from, each = 0.22, n = 2) => { const u = (t - from)
 export function barn(o) {
   const t = o.t, S = farm("BARN", t), p = o.push ?? 0, r = o.reach ?? 0;
   const n = B.who("nico", null, t, "BARN", { push: p, x: 545, key: false, expr: "calm", rim: moonR, wind: gust(t), ...o.nico });
-  const b = B.who("bruno", null, t, "BARN", { x: 945, reach: r, rim: moonR, wind: gust(t - 0.2, 0.04), grips: { L: [lerp(845, 768, r), lerp(1420, 1092, r)] }, hands: { L: { elbow: [0.2, 1.2, 1.4], z: 0.6 } }, ...o.bruno }), q = n.at.key;
+  const b = B.who("bruno", null, t, "BARN", { x: 945, reach: r, rim: moonR, wind: gust(t - 0.2, 0.04), grips: { L: [lerp(845, 752, r), lerp(1420, 1300, r)] }, hands: { L: { elbow: [0.2,1.2,1.4], z: 0.6 } }, ...o.bruno }), q = n.at.key;
   return wrap(o.cam, [S.back, S.mid, b.svg, n.svg, PR.key({ x: q.x + 23, y: q.y, ang: q.ang, len: 250 }).svg, S.front, S.light]);
 }
 // ================================================================== KEYF: shot 2
@@ -60,10 +60,10 @@ export function hill(o) {
 }
 // ================================================================== LOCK: shot 7a
 // (the lock hangs on the door BESIDE him: with BP's numbers the iron bar ran across his chest)
-const LOCKAT = { x: 748, y: 1318, r: 140 };
+const LOCKAT = { x: 772, y: 1300, r: 140 };
 export function lock(o) {
   const t = o.t, S = farm("LOCK", t), li = o.lift ?? 1, tug = o.tug ?? 0, L = { x: LOCKAT.x - 16 * tug, y: LOCKAT.y - 24 * li + 40 * tug, r: LOCKAT.r, ang: 6 * tug + (o.swing ?? 0), bar: false }, l = PR.lock(L);
-  const b = B.who("bruno", null, t, "LOCK", { lift: 1, tug: 0, up: 0, x: 345, y: 800, k: 400, turn: 24, rim: pinkR, wind: gust(t, 0.03), dx: 10 * tug, grips: { L: [L.x - 60, L.y + 92], R: [150, 1690] }, hands: { L: { aim: [0.86, -0.42, 0.3], palm: [0.1, -0.8, 0.6], elbow: [0.15, 1, 0.1], z: 0.3 } }, ...o.bruno });
+  const b = B.who("bruno", null, t, "LOCK", { lift: 1, tug: 0, up: 0, x: 345, y: 800, k: 400, turn: 24, rim: pinkR, wind: gust(t, 0.03), dx: 10 * tug, grips: { L: [L.x - 66, L.y + 112], R: [150, 1690] }, hands: { L: { aim: [0.86, -0.42, 0.3], palm: [0.1, -0.8, 0.6], elbow: [-0.1, 1, -0.4], z: 0.45 } }, ...o.bruno });
   return wrap(o.cam, [S.back, S.mid, l.back, l.front, b.svg, S.front, S.light]);
 }
 // ================================================================== DEAD: shot 7b. The only things that move: grass, one flake of wool, Bruno's hand
@@ -73,7 +73,7 @@ export function dead(o) {
 }
 // a flake of wool on the wind: three soft lobes with a thin line, it turns as it goes; u 0..1 across the picture
 function flake(u, t) {
-  const x = lerp(330, 900, u), y = 1130 + 90 * Math.sin(u * 5.2) - 110 * u, a = 40 * Math.sin(t * 3.1) + 120 * u, P = (L) => LB.smoothPath(L, true);
+  const x = lerp(500, 960, u), y = 1130 + 90 * Math.sin(u * 5.2) - 110 * u, a = 40 * Math.sin(t * 3.1) + 120 * u, P = (L) => LB.smoothPath(L, true);
   return `<g transform="translate(${LB.n(x)} ${LB.n(y)}) rotate(${LB.n(a)})"><path d="${P([[-26, 2], [-20, -12], [-6, -13], [3, -20], [17, -13], [19, -2], [28, 5], [17, 14], [3, 11], [-9, 17], [-21, 12]])}" fill="${M.woolL}" stroke="${E.ink}" stroke-width="3.5" stroke-linejoin="round"/><path d="${P([[-18, 8], [-4, 6], [12, 7], [18, 11], [3, 10], [-9, 15]])}" fill="${M.woolD}"/></g>`;
 }
 // ================================================================== DOORN: shot 8
@@ -121,7 +121,7 @@ export function home(o) {
 const MIX_BARKS = [[0, 0.23, 0.47, 0.8, 1.15, 1.33], [0.36, 0.63, 0.98, 1.45]];                                 // from cues.bark on, as lobizon-mix.py plays them: the big dog left, the light one
 const D = {
   1(t, x) {
-    const c = x.cues.pushKey, u = t - x.t0, p = 0.92 * over(c, c + 0.85, t, 0.06) + 0.08 * ss(c + 1, x.t1, t), r = keys(t, [[c + 0.4, 0], [c + 1.25, 0.94], [c + 1.55, 0.86], [x.t1, 0.8]]);
+    const c = x.cues.pushKey, u = t - x.t0, p = 0.92 * over(c, c + 0.85, t, 0.06) + 0.08 * ss(c + 1, x.t1, t), r = keys(t, [[c + 0.3, 0], [c + 1.3, 0.94], [c + 1.6, 0.86], [x.t1, 0.8]]);
     return barn({ t, push: p, reach: r, cam: [1 + 0.055 * ss(-0.6, 3, u), [600, 1080], [0, 8 * u]],
       nico: { look: [0.6, -0.35], blink: blinks(t, [1.72]), lag: [-0.14 * hop(t, c + 0.12, 0.7), 0] },
       bruno: { look: keys2(t, [[0.2, [-0.5, 0.5]], [0.95, [-0.5, 0.5]], [1.15, [-0.75, 0.15]], [1.8, [-0.75, 0.15]], [2.0, [-0.4, 0.75]]]), pitch: keys(t, [[1.1, 0], [1.4, 5], [1.95, 5], [2.3, 13]]), blink: blinks(t, [0.98, 1.95]), lean: -2.5 * ss(c + 1.3, c + 1.7, t) } });
@@ -136,7 +136,7 @@ const D = {
     const jump = 0.9 * hop(t, k1) + 0.9 * hop(t, k2), hang = over(c + 0.02, c + 0.27, t, 0.03), lift = ss(f - 0.34, f - 0.22, t) * (1 - ss(f - 0.17, f - 0.1, t));
     return gap({ t, shut: t >= c ? 1 : 0.985 * s ** 1.7, dust: clamp((t - c) / 0.95), hang: t < c ? 0 : clamp(hang, 0, 1.03), swing: 5 * kick(t, c + 0.2, 22, 7) + 4 * kick(t, [k1, k2], 30, 9), jump,
       turn: 0.5 * out(k1 - 0.09, k1 + 0.02, t) + 0.5 * out(k2 - 0.09, k2 + 0.02, t), leave: ss(k2 + 0.08, k2 + 0.4, t), lift, shift: 34 * ss(f - 0.32, f - 0.12, t),
-      out: over(f - 0.02, f + 0.19, t, 0.05) * (1 - ss(f + 0.5, f + 0.72, t)), wave: waveUnder(t, f + 0.12, 0.2),
+      out: over(f - 0.02, f + 0.19, t, 0.05) * (1 - ss(f + 0.42, f + 0.74, t)), wave: waveUnder(t, f + 0.1, 0.19),
       cam: [1.03 + 0.045 * ss(x.t0, x.t1 + 0.4, t), [500, 1420], [shake(t, c, 4), shake(t, c + 0.01, 7) + shake(t, [k1, k2], 2)]] });
   },
   5(t, x) { const c = x.cues.bark - x.t0, bk = MIX_BARKS.map((L) => L.map((b) => b + c)); return dogs({ t, td: t - x.t0, barks: bk, cam: [1.12 + 0.12 * ss(x.t0 - 0.4, x.t1 + 0.4, t), [700, 1230], [10 - 26 * (t - x.t0), 30]] }); },
@@ -182,7 +182,7 @@ const D = {
     const a = x.t0, u = t - a, w = x.word("L25", "not") ?? a + 1.8, J = a + 1.3, sk = ss(w - 0.1, w + 0.1, t) * (1 - ss(w + 0.95, w + 1.15, t));
     const dust = [0, 1, 2, 3, 4, 5, 6].map((i) => { const s = u + 0.5 - i * 0.52; return s > 0 && s < 1.1 ? PR.dust(s, { x: [250, 800, 480, 930, 140, 640, 330][i], y: [1500, 1470, 1560, 1600, 1620, 1500, 1580][i], w: 330, h: 130, dir: i % 2 ? 0.4 : -0.4, dur: 1.1, count: 6, seed: 5 + i * 3, col: M.pathL }) : ""; }).join("");
     return home({ t, tf: u, go: 0.4 + 0.5 * u, jump: clamp((t - J) / 0.55), s: 1 + 0.052 * u, dust, cam: [1 + 0.012 * u, [540, 900]],
-      papa: { count: ss(a + 0.05, a + 0.5, t) * (1 - ss(w + 0.75, w + 1.25, t)), yaw: 4 + (1 - sk) * 13 * Math.sin(u * 2.7) + sk * 15 * Math.sin((t - w) * 11), look: [0.8 * Math.sin(u * 2.7 + 0.5) * (1 - sk), 0.45 * (1 - sk)], pitch: 6 * (1 - sk) },
+      papa: { count: 0.002 + 0.998 * ss(a + 0.05, a + 0.85, t) * (1 - ss(w + 0.75, w + 1.25, t)), yaw: 4 + (1 - sk) * 13 * Math.sin(u * 2.7) + sk * 15 * Math.sin((t - w) * 11), look: [0.8 * Math.sin(u * 2.7 + 0.5) * (1 - sk), 0.45 * (1 - sk)], pitch: 6 * (1 - sk) },
       br2: { yaw: 8 + 14 * ss(w, w + 0.4, t) }, br3: { yaw: -8 - 16 * ss(w + 0.1, w + 0.5, t) } });
   },
 };
