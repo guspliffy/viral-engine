@@ -154,8 +154,8 @@ export function f27B(s = {}) {
 // ---- 28, 29. The boot that stands backwards is free, in the light, on the rug; Nils holds the leg from the right, Astrid stands left of it
 const arms = (q) => ({ L: { at: [q.x - .06 * q.k, q.y + 1.22 * q.k], z: -.6, pose: "chest", aim: [.2, -.9, -.2], pole: [-.15, 1, -.2] }, R: { at: [q.x + .06 * q.k, q.y + 1.22 * q.k], z: -.6, pose: "chest", aim: [-.2, -.9, -.2], pole: [.15, 1, -.2] } });      // her arms lie round him, in front of her: no elbows stand out
 export function f28(s = {}) {
-  const t = s.t ?? 1, R = VN.kitchen("FROMDOOR", { t, open: s.open ?? .15, nailLeft: false, stove: .15 }), as = { x: 440, y: 962, k: 162 }, g = PP.hugAll({ t, x: 610, light: { from: [330, 1100], col: E.candlePool, a: .35 }, dad: { expr: "smile", stance: 1.6, backToe: null, ...s.dad }, astrid: { ...as, hands: arms(as), ...s.astrid }, mother: { x: 790, ...s.mother }, nils: { x: 600 + 1.5 * 186, hands: { L: { at: [690, 1306], z: .95, pose: "flat", palm: "away", aim: [-1, .1, .2], pole: [0, 1, .3] }, R: { at: [700, 1352], z: 1.0, pose: "flat", palm: "away", aim: [-1, .1, .1], pole: [.4, 1, .3] } }, ...s.nils } });
-  const cl = VD.uid("wf"), wf = `<clipPath id="${cl}"><rect x="400" y="1373" width="400" height="300"/></clipPath><g clip-path="url(#${cl})">` + [[553, 0, "L"], [684, 1, "R"]].map(([x, u, side]) => VT.wrongFoot({ x, y: 1572, k: 214, up: 1.1, u, side, t, light: { from: [330, 1100] } }).svg).join("") + "</g>";       // his two feet below the hem of the coat: the left boot looks at us, THE right one has its heel to us
+  const t = s.t ?? 1, R = VN.kitchen("FROMDOOR", { t, open: s.open ?? .15, nailLeft: false, stove: .15 }), as = { x: 440, y: 962, k: 162 }, g = PP.hugAll({ t, x: 610, light: { from: [330, 1100], col: E.candlePool, a: .35 }, dad: { expr: "smile", stance: 1.15, backToe: null, ...s.dad }, astrid: { ...as, hands: arms(as), ...s.astrid }, mother: { x: 790, ...s.mother }, nils: { x: 600 + 1.5 * 186, hands: { L: { at: [690, 1306], z: .95, pose: "flat", palm: "away", aim: [-1, .1, .2], pole: [0, 1, .3] }, R: { at: [700, 1352], z: 1.0, pose: "flat", palm: "away", aim: [-1, .1, .1], pole: [.4, 1, .3] } }, ...s.nils } });
+  const cl = VD.uid("wf"), wf = `<clipPath id="${cl}"><rect x="400" y="1361" width="400" height="300"/></clipPath><g clip-path="url(#${cl})">` + [[574, 0, "L"], [676, 1, "R"]].map(([x, u, side]) => VT.wrongFoot({ x, y: 1572, k: 214, up: 1.1, u, side, t, light: { from: [330, 1100] } }).svg).join("") + "</g>";       // his two feet below the hem of the coat: the left boot looks at us, THE right one has its heel to us
   return pushed(s.push, [600, 1200], R.back + R.table + R.things + g.svg + wf + R.front + R.light);
 }
 // ---- 30, 32: in his arms, near. slack 0..1 (32)
@@ -188,8 +188,8 @@ export function still(id, s = {}) { VD.resetIds(); PP.resetIds(); VD.mood(...F[i
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const { snap } = await import("../tools/snap.mjs"), a = process.argv.slice(2), S = "/mnt/project-files/videos/folklore-legend/vardoger/sheets/", REF = new URL("../design/ref/", import.meta.url), one = (id) => ({ svg: still(id), label: id }), ref = (f) => ({ svg: `<svg viewBox="0 0 1080 1920"><image href="data:image/jpeg;base64,${readFileSync(new URL(f + ".jpg", REF)).toString("base64")}" width="1080" height="1920"/></svg>`, label: f });
   if (a[0] === "sheets") {
-    const ids = ["1", "3", "4", "5", "6B", "7A", "9B", "10C", "12B", "14C", "15", "16", "19", "20", "21", "22", "23", "24B", "25", "26A", "27A", "27B", "28", "30", "32", "33", "34r"];
-    for (let i = 0; i < 3; i++) await snap(ids.slice(i * 9, i * 9 + 9).map(one), `${S}design-check-${i + 1}.jpg`, { w: 235, cols: 5 });
+    const ids = ["1", "3", "4", "5", "6B", "7A", "9B", "10C", "11A", "12B", "14C", "15", "16", "19", "20", "21", "22", "23", "24B", "25", "26A", "27A", "27B", "28", "30", "32", "33", "34r"];
+    for (let i = 0; i < 3; i++) await snap(ids.slice(i * 10, i * 10 + 10).map(one), `${S}design-check-${i + 1}.jpg`, { w: 235, cols: 5 });
     await snap([one("34"), ref("reveal-v1"), one("1"), ref("frame0-v1")], `${S}design-check-4.jpg`, { w: 540, cols: 2 });
   } else { const w = a.length > 1 && +a.at(-1) > 99 ? +a.pop() : 390; await snap(a.map(one), "out/d1/still.jpg", { w, cols: Math.floor(1190 / (w + 4)) }); }
 }

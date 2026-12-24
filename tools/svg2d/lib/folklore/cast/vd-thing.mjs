@@ -9,9 +9,9 @@
 //       bend   the neck comes over, a jolt, the skin is nailed on wood, the jaw falls open        key    the other arm goes to the lock, the toe presses, T.at.turn 0..1 = the key (give it to kitchen({ key: "lock", turn }))
 //     view "LEGS" (33: u 0 .. STAGE.swing[1], about 2.8 s; no head is drawn, it is above the frame) | "REVEAL" (34: u STAGE.open[0] .. 1, about 4 s; hold the last picture: only t moves the laces). Every joint waits, creeps, snaps: run u linear in time, never eased.
 //     Placement comes from VP.VIEWS. Other camera: stand: [x, y, k] (Dad's head centre while he stands; floor = y + 5.9 k), x, y, k (head and px per hh of the unfolded body), plant: [x, y] (sole of the planted boot), lock: [x, y] (the toe ends there)
-//     light: { from: [x, y] the candle, a 0..1 its strength, ice 0..1 the blue edge }      gain (1.38 in REVEAL, 1.12 LEGS) = its colours start brighter because R.light darkens the room over it; 1 = the pure palette
+//     light: { from: [x, y] the candle, a 0..1 its strength, ice 0..1 the blue edge }      gain (1.38 in REVEAL, 1.3 LEGS) = its colours start brighter because R.light darkens the room over it; 1 = the pure palette
 //     by hand (left out = the move's own): yaw pitch roll jaw eyes slack look [x, y] of the head · snow 0..1 on the boots · headSnow
-//     DRAW 34:  R.back, T.back, Mother + Astrid at the wall, T.mid (head, jaw, wood dust), Nils, R.table, R.things, R.front, T.front (the near arm and the planted boot), R.light
+//     DRAW 34:  R.back, T.back, Mother + Astrid at the wall, T.mid (head, jaw, wood dust), Nils, R.table, R.things, R.front, T.front (the near arm and the planted boot), R.light, R.lockLight (from u .7 on). lock: R.at.keyBow + [14, -34] = the toe on the key. Whole picture: CLIP/proof/frames.mjs f34
 //     DRAW 33:  R.back, T.svg, R.table, R.things, Nils, R.front, R.light
 //     at  head [x, y] headK jaw hole [top, bottom] eyeL eyeR | bootL bootR { top toe heel sole k } toe (on the lock) turn | back [16 treads, neck end first] knocks [16 u] neck elbowsL elbowsR cuffs legs
 //   thingHead({ x, y, k, yaw -60..60, pitch, roll, jaw 0..1, eyes 0..1, slack 0..1, slip 0..1, look, light: { from, side, a, dark, ice } }) -> { back, front, at: { crown skullTop chin mouth hole eyeL eyeR } }
