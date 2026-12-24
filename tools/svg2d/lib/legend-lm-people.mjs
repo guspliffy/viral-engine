@@ -22,20 +22,23 @@
 //   LK.group([{ who, ...o }, ...]) -> { front, svg, people: [{ at, miss }] }   people who touch (5B): one scene, arms sorted by real depth; give each o.z (heads toward us)
 //   LK.shadowMan(who, o + { col, a }) -> svg    a flat shadow of the same call
 //   LK.runners([[x, y, k], ...] = LP.VIEWS.RUN.runners, t) -> svg      five field people running away from us (7A)
-//   CLOSE-UPS   LK.collar({ snap1, snap2, breath, talk, t }) -> { svg, at }  LP COLLAR (12B 19B 27C)      LK.earthHands({ hands, mode: "pull" | "rest" | "still", u, t }) -> { back, svg, at }  LP HANDS (9B 11A 23)
-//               LK.mouthNear({ x, y, k, talk, sweat, t }) (2)      LK.eyesNear({ look, wet, brow, blink, t }) (27A)      LK.combHands({ x, y, u, t }) (13)
+//   CLOSE-UPS (drawn at their LP place; o.x, o.y, o.k move and scale them)
+//     LK.collar({ snap1, snap2 0..1, breath 0..1, talk, gulp, sweat, soil, t }) -> { svg, at: { stitch1, stitch2, collarMid, throat } }   12B 19B 27C. snap: .12 = it tears, then the thread falls like a drop and is gone at 1, a loose end stays
+//     LK.earthHands({ hands = LP.VIEWS.HANDS.hands, mode, u, t, soil }) -> { back, svg, at }   "pull" (11A: u 0 grips, .35 strains, .55 out, 1 held up, soil falls) | "still" (9B: holds the lying bundle) | "rest" (23: fists in the earth, u opens them).   DRAW back (hole, mounds), the shadow, svg
+//     LK.mouthNear({ talk, sweat, look, expr, hat, t }) (2)      LK.eyesNear({ look, wet 0..1, brow 0..1, blink, t }) (27A)  -> { svg, at }      LK.combHands({ x, y, u, t }) -> { svg, at.hand = the end of the fibres } (13)
 //   Weight: see the report in the proof. Proof: node tools/svg2d/lib/legend-lm-people-proof.mjs [heads | shots | closeups | hat | strips]
 // ===================================================================
 import * as LL from "./legend-lm-look.mjs";
-import { jug as jugArt } from "./legend-lm-props.mjs";
+import { jug as jugArt, flaxBundle, basket } from "./legend-lm-props.mjs";
 import { pack } from "./legend-lm-hat.mjs";
 import { camera, scene, solved, reach, within, resetIds as figIds } from "./folklore/base/figure.mjs";
 import { standing, hang, footAt } from "./folklore/base/stand.mjs";
 import "./folklore/base/moves.mjs";   // first, or the base imports itself in a circle
 import { walkPose } from "./folklore/base/moves-ground.mjs";
-import { gripOf } from "./folklore/base/limbs.mjs";
+import { gripOf, handAt } from "./folklore/base/limbs.mjs";
 import { logArm, logHand, logLeg } from "./limbs.mjs";
-import { MAKE } from "./folklore/base/people/midday.mjs";
+import { MAKE, makeField } from "./folklore/base/people/midday.mjs";
+import { run as runMove } from "./folklore/base/moves-ground.mjs";
 import { blinkAt, curve, brush, line, fillP } from "./folklore/cast/lm-heads.mjs";
 import { add, sub, mul, unit, mv, Ry } from "./kit/skeleton.mjs";
 const { M, E, INK, lerp, clamp, hash, mix, uid } = LL, D2R = Math.PI / 180, TAU = Math.PI * 2, R1 = (v) => Math.round(v * 10) / 10;
@@ -54,8 +57,10 @@ const rimmed = (svg, col, d) => svg.replace(/<use href="#([^"]+)" fill="([^"]+)"
 // the base writes every body twice (clip + form) and every hull in absolute numbers: written once and in short steps the same picture weighs a third
 const short = (d) => { let cx = 0, cy = 0, o = "", first = true; for (const sub of d.slice(1).split("Z")) { if (!sub) continue; const P = thinOut(sub.replace(/^M/, "").split("L").map((q) => q.split(" ").map((v) => Math.round(+v * 10)))), num = (v) => { const a = Math.abs(v), t = (a % 10 ? (a < 10 ? "." + a : (a / 10).toFixed(1)) : String(a / 10)); return (v < 0 ? "-" : "") + t; }, pair = (x, y) => { const b = num(y); return num(x) + (b[0] === "-" ? b : " " + b); }; o += (first ? "M" : "m") + pair(P[0][0] - cx, P[0][1] - cy); [cx, cy] = P[0]; first = false; const sx = cx, sy = cy; let l = "l"; for (const [x, y] of P.slice(1)) { if (x === cx && y === cy) continue; const q = pair(x - cx, y - cy); o += l === "l" ? l + q : q[0] === "-" ? q : " " + q; l = ""; cx = x; cy = y; } o += "z"; cx = sx; cy = sy; } return o; };
 // points that lie on the line between their neighbours (less than .3 px off) are left out
-const thinOut = (P) => { const keep = new Uint8Array(P.length), go = [[0, P.length - 1]]; keep[0] = keep[P.length - 1] = 1; while (go.length) { const [a, b] = go.pop(), dx = P[b][0] - P[a][0], dy = P[b][1] - P[a][1], l = Math.hypot(dx, dy); let w = 0, n = -1; for (let i = a + 1; i < b; i++) { const ex = P[i][0] - P[a][0], ey = P[i][1] - P[a][1], d = l > 0.5 ? Math.abs(ex * dy - ey * dx) / l : Math.hypot(ex, ey); if (d > w) { w = d; n = i; } } if (w > 3) { keep[n] = 1; go.push([a, n], [n, b]); } } return P.filter((_, i) => keep[i]); };
-const slim = (svg) => svg.replaceAll('stroke="#1a1226"', `stroke="${E.ink}"`).replace(new RegExp(`stroke="${E.ink}" stroke-width="([\\d.]+)"`, "g"), (m, v) => `stroke="${E.ink}" stroke-width="${R1(+v * 0.84)}"`).replaceAll("#1a1226", E.ink).replace(/<clipPath id="([^"]+)c">((?:<path d="[^"]*"\/>)+)<\/clipPath><defs><g id="\1">\2<\/g><\/defs>/g, (m, id, p) => `<defs><path id="${id}" d="${p.replace(/<path d="|"\/>/g, "")}"/></defs><clipPath id="${id}c"><use href="#${id}"/></clipPath>`).replace(/ d="(M[-\d. MLZ]+Z)"/g, (m, d) => ` d="${short(d)}"`);
+let THIN = 3;
+const thinOut = (P) => { const keep = new Uint8Array(P.length), go = [[0, P.length - 1]]; keep[0] = keep[P.length - 1] = 1; while (go.length) { const [a, b] = go.pop(), dx = P[b][0] - P[a][0], dy = P[b][1] - P[a][1], l = Math.hypot(dx, dy); let w = 0, n = -1; for (let i = a + 1; i < b; i++) { const ex = P[i][0] - P[a][0], ey = P[i][1] - P[a][1], d = l > 0.5 ? Math.abs(ex * dy - ey * dx) / l : Math.hypot(ex, ey); if (d > w) { w = d; n = i; } } if (w > THIN) { keep[n] = 1; go.push([a, n], [n, b]); } } return P.filter((_, i) => keep[i]); };
+const thinInk = (v) => { const w = v * 0.84; return R1(w < 24.5 ? w : 24.5 + (w - 24.5) * 0.45); };   // as fine as the ink of the heads
+const slim = (svg) => svg.replaceAll('stroke="#1a1226"', `stroke="${E.ink}"`).replace(new RegExp(`stroke="${E.ink}" stroke-width="([\\d.]+)"`, "g"), (m, v) => `stroke="${E.ink}" stroke-width="${thinInk(+v)}"`).replaceAll("#1a1226", E.ink).replace(/<clipPath id="([^"]+)c">((?:<path d="[^"]*"\/>)+)<\/clipPath><defs><g id="\1">\2<\/g><\/defs>/g, (m, id, p) => `<defs><path id="${id}" d="${p.replace(/<path d="|"\/>/g, "")}"/></defs><clipPath id="${id}c"><use href="#${id}"/></clipPath>`).replace(/ d="(M[-\d. MLZ]+Z)"/g, (m, d) => ` d="${short(d)}"`);
 
 // a piece the depth sort draws a second time keeps its shape, but is defined only once: every id stays unique
 const once = (svg) => { const seen = new Set(), first = (m, id) => (seen.has(id) ? "" : (seen.add(id), m)); return svg.replace(/<defs><path id="([^"]+)" d="[^"]*"\/><\/defs>/g, first).replace(/<clipPath id="([^"]+)">.*?<\/clipPath>/g, first).replace(/<path id="([^"]+)" [^>]*\/>(?!<\/defs>)/g, (m, id) => (first(m, id) ? m : `<use href="#${id}"/>`)); };
@@ -137,3 +142,118 @@ export function shadowMan(who, o = {}) {
 
 // folds that run from two clenched fists over the linen
 function clench(at, o) { const u = sm(0.6, 1, o.grab), k = o.k; let s = ""; for (const S of ["L", "R"]) { const [x, y] = at["hand" + S], g = S === "L" ? -1 : 1; for (const [a, l] of [[-150, 0.42], [-110, 0.5], [-70, 0.4], [75, 0.42], [110, 0.5]]) { const q = a * D2R, dx = Math.cos(q) * -g, dy = Math.sin(q); s += brush([[x + dx * 0.12 * k, y + dy * 0.12 * k], [x + dx * l * 0.55 * k, y + dy * l * 0.5 * k + 0.02 * k], [x + dx * l * k * u, y + dy * l * k * u]], [0.026, 0.02, 0.004].map((v) => v * k * u), mix(M.shirtD, INK, 0.25), 0.9); } } return s; }
+
+// ================================================================ CLOSE-UPS, drawn once, big and simple
+const mv2 = (d, dx, dy) => `<g transform="translate(${R1(dx)} ${R1(dy)})">${d}</g>`;
+const form2 = (pts, cor, c, sh, w, inner = "", off = [16, -9]) => { const d = curve(pts, cor), id = uid("f"); return `<defs><path id="${id}" d="${d}"/></defs><clipPath id="${id}c"><use href="#${id}"/></clipPath><use href="#${id}" fill="${sh}"/><g clip-path="url(#${id}c)"><use href="#${id}" x="${off[0]}" y="${off[1]}" fill="${c}"/>${inner}</g>` + (w ? `<use href="#${id}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"/>` : ""); };
+const inkT = (P, w, col = INK, op = 1) => brush(P, P.map((_, i) => (i === 0 || i === P.length - 1 ? 0.12 : 1) * w), col, op);
+const weaveOf = (col) => { const id = uid("wv"); return { def: `<pattern id="${id}" width="22" height="22" patternUnits="userSpaceOnUse" patternTransform="rotate(4)"><path d="M1 4h8M13 9h8M4 15h9M16 19h5M6 7v6M17 11v6M11 1v5" stroke="${col}" stroke-width="1.6" fill="none"/></pattern>`, url: `url(#${id})` }; };
+const placed = (o, svg, at) => { const k = (o.k ?? 1000) / 1000, dx = (o.x ?? 540) - 540 * k, dy = (o.y ?? 960) - 960 * k; if (k === 1 && !dx && !dy) return { svg, at }; const m = {}; for (const q in at) m[q] = Array.isArray(at[q]) ? [at[q][0] * k + dx, at[q][1] * k + dy] : at[q] * k; return { svg: `<g transform="translate(${R1(dx)} ${R1(dy)}) scale(${k.toFixed(4)})">${svg}</g>`, at: m }; };
+// one big cross-stitch of thick red thread; u = it strains, tears, falls
+function bigCross([x, y], h, ang, u, t, sd = 1) {
+  const c = Math.cos(ang), s = Math.sin(ang), Q = (a, b) => [x + (a * c - b * s) * h, y + (a * s + b * c) * h], th = h * 0.36, L = mix(E.red, E.white, 0.38); let r = "";
+  const hole = (p) => `<ellipse cx="${R1(p[0])}" cy="${R1(p[1])}" rx="${R1(h * 0.17)}" ry="${R1(h * 0.13)}" fill="${mix(M.shirtD, INK, 0.45)}"/>`, thread = (P, w = 1) => { const W = P.map((_, i) => (i === 0 || i === P.length - 1 ? 0.62 : 1) * th * w); return brush(P, W.map((v) => v + 7), mix(E.redD, INK, 0.62)) + brush(P, W, E.redD) + brush(P.map(([a, b]) => [a + 1.5, b - th * 0.12]), W.map((v) => v * 0.72), E.red) + brush(P.map(([a, b]) => [a - 1, b - th * 0.22]), W.map((v, i) => v * (i === 0 || i === P.length - 1 ? 0.05 : 0.2)), L, 0.9); };
+  const twist = (A, B) => [0.25, 0.42, 0.59, 0.76].map((v) => { const p = [lerp(A[0], B[0], v), lerp(A[1], B[1], v)], dx = (B[0] - A[0]) * 0.055, dy = (B[1] - A[1]) * 0.055; return inkT([[p[0] - dy * 1.7 - dx, p[1] + dx * 1.7 - dy], [p[0], p[1]], [p[0] + dy * 1.7 + dx, p[1] - dx * 1.7 + dy]], 3.4, E.redD, 0.85); }).join("");
+  const H4 = [Q(-0.86, -1), Q(0.86, 1), Q(0.86, -1), Q(-0.86, 1)]; r += H4.map(hole).join("");
+  const str = sm(0, 0.1, u); if (u < 0.12) { r += thread([H4[0], Q(0, 0.03), H4[1]]) + twist(H4[0], H4[1]); const pull = str * 0.1; r += thread([H4[2], Q(0.04, -0.04 - pull), H4[3]], 1 - 0.45 * str) + twist(H4[2], H4[3]); if (str > 0.3) r += [0.3, 0.5, 0.7].map((v, i) => { const p = [lerp(H4[2][0], H4[3][0], v), lerp(H4[2][1], H4[3][1], v)]; return inkT([p, [p[0] + (i % 2 ? 16 : -14) * str, p[1] - 12 * str], [p[0] + (i % 2 ? 26 : -20) * str, p[1] - 26 * str]], 4, E.red); }).join(""); return r; }
+  // torn: two short ends spring back and curl, one long end hangs, one piece falls
+  const f = clamp((u - 0.12) / 0.88), spring = 1 - Math.exp(-f * 14), wob = Math.exp(-f * 7) * Math.sin(f * 46) * 0.14, sway = Math.sin(t * 1.7 + x) * 0.05 + wob;
+  const end = (A, dir, l, cu) => thread([A, [A[0] + dir[0] * l * 0.5, A[1] + dir[1] * l * 0.5], [A[0] + dir[0] * l + cu * 14, A[1] + dir[1] * l - 10], [A[0] + dir[0] * l * 0.8 + cu * 26, A[1] + dir[1] * l - 30 * spring]], 0.8);
+  r += end(H4[0], [0.42 * sd, 0.5], lerp(h * 0.95, h * 0.5, spring), sd) + end(H4[2], [-0.45, 0.42], lerp(h * 0.95, h * 0.46, spring), -1);
+  const A = H4[sd > 0 ? 1 : 3], ln = h * 2.5 * spring; r += thread([A, [A[0] + (0.1 + sway) * h, A[1] + ln * 0.3], [A[0] + (-0.12 + sway * 2) * h, A[1] + ln * 0.62], [A[0] + (0.1 + sway * 3.2) * h, A[1] + ln * 0.88], [A[0] + (0.34 + sway * 3.4) * h, A[1] + ln]], 0.72);
+  if (f < 0.98) { const yy = y + h * 0.4 + 90 * f + 1500 * f * f, xx = x + 26 * Math.sin(f * 5) * sd, a = 0.5 + f * 5.2, q = (m, n) => [xx + (m * Math.cos(a) - n * Math.sin(a)) * h, yy + (m * Math.sin(a) + n * Math.cos(a)) * h]; r += thread([q(-0.75, 0.1), q(-0.3, -0.26), q(0.1, 0.12), q(0.5, 0.3), q(0.72, -0.05)], 0.9); }
+  return r;
+}
+export function collar(o = {}) {
+  const t = o.t ?? 0, b = (o.breath ?? 0.5) * 7 * Math.sin(t * 2.7), S = { f: M.bskin, s: M.bskinS, l: M.bskinL }, W = 13, jaw = 26 * clamp(o.talk ?? 0), g = clamp(o.gulp ?? 0), larY = 705 - 60 * Math.sin(Math.PI * g), dk = mix(M.shirtS, M.shirtD, 0.55), we = weaveOf(M.shirtS), at = { stitch1: [420, 1010 + b], stitch2: [560, 1040 + b], collarMid: [712, 1030 + b], throat: [700, 880] };
+  let s = `<defs>${we.def}</defs>`;
+  s += mv2(form2([[-80, 1050], [-80, 730], [90, 632], [300, 590], [800, 580], [990, 610], [1160, 700], [1160, 1050]], [0, 1, 6, 7], mix(M.shirtS, M.shirtD, 0.35), M.shirtD, W, [0, 1, 2, 3, 4, 5, 6].map((i) => inkT([[10 + i * 24, 640 - i * 9], [18 + i * 24, 720], [14 + i * 24, 820]], 4, mix(M.shirtD, INK, 0.3), 0.6)).join("")), 0, b);
+  // the neck
+  const drop2 = (x, y, r) => `<path d="${curve([[x, y - r * 2], [x + r * 0.75, y - r * 0.2], [x + r * 0.8, y + r * 0.5], [x, y + r * 1.15], [x - r * 0.8, y + r * 0.5], [x - r * 0.75, y - r * 0.2]], [0])}" fill="${E.tear}" stroke="${mix(S.s, INK, 0.3)}" stroke-width="5"/><ellipse cx="${R1(x - r * 0.25)}" cy="${R1(y + r * 0.35)}" rx="${R1(r * 0.24)}" ry="${R1(r * 0.36)}" fill="${E.tearL}"/>`;
+  let nk = fillP(curve([[-100, 200], [1180, 200], [1180, 330 + jaw], [1010, 470 + jaw], [850, 545 + jaw], [690, 580 + jaw], [540, 560 + jaw], [390, 480 + jaw], [240, 370 + jaw], [100, 260 + jaw]], [0, 1]), mix(S.s, INK, 0.12), 0.72);
+  nk += fillP(curve([[330, 640], [420, 760], [560, 880], [690, 985], [650, 1010], [500, 930], [330, 860], [235, 740]], [0, 3]), S.s, 0.4) + inkT([[352, 640], [440, 770], [560, 880], [668, 965]], 9, mix(S.s, INK, 0.4), 0.9) + inkT([[898, 620], [850, 760], [800, 870], [762, 950]], 9, mix(S.s, INK, 0.4), 0.9);
+  nk += inkT([[668, larY - 46], [650, larY + 4], [676, larY + 46], [712, larY + 58]], 7, mix(S.s, INK, 0.35), 0.85) + brush([[718, larY - 40], [738, larY], [728, larY + 36]], [2, 17, 2], S.l, 0.95) + inkT([[676, 1040], [712, 1072], [748, 1040]], 7, mix(S.s, INK, 0.35), 0.8) + brush([[905, 640], [930, 760], [968, 850]], [2, 22, 2], S.l, 0.8);
+  if (o.soil > 0 || o.dust > 0) { const d0 = clamp(Math.max(o.soil ?? 0, o.dust ?? 0)); for (let i = 0; i < 26; i++) nk += fillP(curve([0, 1, 2, 3, 4].map((j) => { const a = j * 1.257, rr = (5 + 13 * hash(i * 3.1)) * (0.6 + 0.6 * hash(i + j * 7)); return [260 + 640 * hash(i * 1.7) + Math.cos(a) * rr * 1.4, 620 + 330 * hash(i * 2.9) + Math.sin(a) * rr]; })), mix(M.earth, S.s, 0.3), 0.5 * d0); }
+  const swt = clamp(o.sweat ?? 0.6); [[300, 600, 150, 13], [842, 640, 190, 15], [560, 700, 160, 11], [452, 610, 110, 9]].forEach(([x, y, run, r], i) => { if (i / 4 >= swt) return; const T = 2.4 + hash(i * 5) * 1.6, u = ((t / T + hash(i * 3.7)) % 1 + 1) % 1, r2 = r * sm(0, 0.25, u) * (1 - sm(0.88, 1, u)), yy = y + run * sm(0.3, 1, u) ** 1.4; if (r2 > 2) nk += (u > 0.4 ? brush([[x, y], [x + 2, (y + yy) / 2], [x, yy - r]], [1, r2 * 0.7, r2], S.l, 0.7) : "") + drop2(x, yy, r2); });
+  s += form2([[150, 100], [960, 100], [945, 400], [930, 600], [985, 790], [1180, 930], [1180, 1200], [800, 1660], [630, 1660], [-90, 1200], [-90, 990], [112, 840], [172, 620], [160, 400]], [0, 1, 6, 7, 8, 9, 10], S.f, mix(S.f, S.s, 0.75), W, nk, [34, 0]);
+  // chin and jaw
+  s += form2([[-100, -80], [1180, -80], [1180, 215 + jaw], [1010, 330 + jaw], [860, 396 + jaw], [700, 424 + jaw], [560, 410 + jaw], [400, 345 + jaw], [250, 245 + jaw], [90, 110 + jaw]], [0, 1], S.f, mix(S.f, S.s, 0.8), W + 1, brush([[1060, 240 + jaw], [900, 325 + jaw], [760, 362 + jaw]], [2, 20, 2], S.l, 0.9) + inkT([[590, 262 + jaw], [690, 286 + jaw], [790, 262 + jaw]], 9, mix(S.s, INK, 0.3), 0.7) + [[330, 180], [420, 236], [520, 190], [900, 210], [980, 160]].map(([x, y]) => `<circle cx="${x}" cy="${y + jaw}" r="8" fill="${mix(S.s, M.blip, 0.6)}" opacity=".8"/>`).join(""), [26, -34]);
+  // the shirt with its slit and the two red bands
+  let c = `<rect x="-80" y="900" width="1240" height="1120" fill="${we.url}" opacity=".55"/>`;
+  c += fillP(curve([[-80, 1240], [120, 1330], [260, 1560], [300, 2000], [-80, 2000]], [0, 3, 4]), M.shirtS, 0.55) + fillP(curve([[470, 1130], [560, 1350], [560, 1700], [545, 2000], [470, 2000], [490, 1600], [440, 1300]], [0, 3, 4]), M.shirtS, 0.4) + fillP(curve([[900, 1120], [880, 1400], [930, 1750], [960, 2000], [1010, 2000], [990, 1650], [960, 1380]], [0, 3, 4]), M.shirtS, 0.45);
+  c += [[[330, 1110], [300, 1320], [330, 1560], [310, 1760]], [[180, 1080], [130, 1240], [150, 1420]], [[1000, 1090], [1050, 1280], [1030, 1500]], [[905, 1140], [880, 1330], [900, 1480]], [[420, 1500], [400, 1680], [430, 1900]], [[60, 1500], [90, 1700], [70, 1900]]].map((P) => inkT(P, 8, mix(M.shirtD, INK, 0.25), 0.85)).join("") + [[[370, 1160], [350, 1360], [372, 1540]], [[960, 1160], [985, 1330], [975, 1500]], [[220, 1130], [190, 1290], [204, 1430]]].map((P) => inkT(P, 16, M.shirtL, 0.95)).join("");
+  const redL = (P) => brush(P, P.map(() => 12), mix(E.redD, INK, 0.3)) + brush(P, P.map(() => 7), E.red); c += redL([[566, 1120], [572, 1300], [570, 1500], [574, 1790]]) + redL([[860, 1110], [856, 1300], [858, 1500], [854, 1790]]) + redL([[574, 1786], [714, 1794], [854, 1786]]);
+  for (let i = 0; i < 5; i++) c += bigCross([638 + i * 1.5, 1238 + i * 122], 40, 0.03 * (i % 2 ? 1 : -1), 0, t) + bigCross([790 - i * 1.5, 1234 + i * 122], 40, 0.04 * (i % 2 ? -1 : 1), 0, t);
+  if (o.soil > 0) for (let i = 0; i < 60; i++) c += `<circle cx="${R1(1080 * hash(i * 1.9))}" cy="${R1(1200 + 700 * hash(i * 4.3))}" r="${R1(3 + 9 * hash(i * 2.2))}" fill="${M.earth}" opacity="${R1(0.55 * o.soil)}"/>`;
+  s += mv2(form2([[-80, 940], [200, 1060], [420, 1120], [650, 1140], [684, 1330], [714, 1600], [746, 1330], [786, 1130], [900, 1090], [1160, 950], [1160, 2020], [-80, 2020]], [0, 3, 5, 7, 9, 10, 11], M.shirt, M.shirtS, W, c, [14, 0]), 0, b * 0.7);
+  // the two halves of the collar
+  const half = (pts, cor, inner, hem) => form2(pts, cor, M.shirt, M.shirtS, W, `<rect x="-90" y="700" width="1260" height="500" fill="${we.url}" opacity=".5"/>` + inner + inkT(hem, 5, dk, 0.9), [12, -20]);
+  const cr = (L) => L.map(([x, y, a, u]) => ({ x, y, a, u })), Lx = cr([[10, 868, 0.42, 0], [146, 928, 0.36, 0], [282, 974, 0.27, 0], [420, 1010, 0.18, o.snap1 ?? 0], [560, 1040, 0.08, o.snap2 ?? 0]]), Rx = cr([[866, 1000, -0.22, 0], [980, 942, -0.4, 0], [1080, 866, -0.55, 0]]);
+  s += mv2(half([[796, 902], [900, 880], [1030, 815], [1160, 725], [1160, 945], [1010, 1052], [880, 1112], [762, 1150]], [0, 3, 4, 7], fillP(curve([[762, 1150], [880, 1112], [1010, 1052], [1160, 945], [1160, 900], [1000, 1010], [870, 1072], [768, 1106]], [0, 3, 4, 7]), M.shirtS, 0.7) + Rx.map((q) => bigCross([q.x, q.y], 46, q.a, 0, t)).join(""), [[808, 922], [900, 900], [1035, 838], [1150, 762]]), 0, b);
+  s += mv2(half([[-80, 745], [120, 836], [300, 890], [480, 916], [600, 902], [636, 918], [672, 1156], [560, 1164], [400, 1140], [200, 1080], [-80, 965]], [0, 5, 6, 10], fillP(curve([[672, 1156], [560, 1164], [400, 1140], [200, 1080], [-80, 965], [-80, 920], [200, 1036], [400, 1098], [560, 1122], [668, 1112]], [0, 4, 5, 9]), M.shirtS, 0.7) + Lx.slice(0, 3).map((q) => bigCross([q.x, q.y], 46, q.a, 0, t)).join(""), [[-70, 778], [120, 862], [300, 914], [480, 939], [618, 928]]) + Lx.slice(3).map((q, i) => bigCross([q.x, q.y], 46, q.a, q.u, t, i ? 1 : -1)).join(""), 0, b);
+  return placed(o, s, at);
+}
+
+// ---------- his arms from his own eyes: white sleeve, simple hand
+const HK = 640, HS = 0.44;   // a hand is HK * HS px long
+function foreArm(P, wr, w0, w1, seed) {   // P = where it comes from (outside the frame), wr = wrist
+  const dx = wr[0] - P[0], dy = wr[1] - P[1], l = Math.hypot(dx, dy) || 1, u = [dx / l, dy / l], n = [-u[1], u[0]], at = (v, h) => [P[0] + dx * v + n[0] * h, P[1] + dy * v + n[1] * h], end = 1 + 10 / l, h = (v) => lerp(w0, w1, v), pts = [at(0, h(0)), at(0.35, h(0.35) * 1.04), at(0.7, h(0.7) * 0.98), at(end, w1), at(end + 0.02, 0), at(end, -w1), at(0.7, -h(0.7)), at(0.35, -h(0.35) * 1.05), at(0, -h(0))];
+  const cu = (v, w, c) => brush([at(v, w1 * 1.02), at(v + 0.02, 0), at(v, -w1 * 1.02)], [w, w, w], c), we = weaveOf(M.shirtS), px = (v) => v / l;
+  return `<defs>${we.def}</defs>` + form2(pts, [0, 3, 5, 8], M.shirt, M.shirtS, 10, `<path d="${curve(pts, [0, 3, 5, 8])}" fill="${we.url}" opacity=".5"/>` + cu(end - px(34), 6, mix(M.shirtD, M.shirtS, 0.3)) + cu(end - px(52), 9, E.red) + [[0.86, 0.6, 0.72, 0.1], [0.8, -0.7, 0.62, -0.15], [0.6, 0.8, 0.44, 0.25], [0.45, -0.8, 0.3, -0.3], [0.25, 0.7, 0.12, 0.1]].map(([a, b, c, d], i) => { const v = 1 - (1 - a) * Math.min(1, 700 / l), v2 = 1 - (1 - c) * Math.min(1, 700 / l); return inkT([at(v, b * h(v)), at((v + v2) / 2, (b + d) / 2 * h(v) + (hash(seed + i) - 0.5) * 20), at(v2, d * h(v2))], 8, mix(M.shirtD, INK, 0.25), 0.85); }).join(""), [14, -8]);
+}
+const from2 = (S, g) => (S === "L" ? [g[0] - 190 - 0.2 * (540 - g[0]), 2060] : [g[0] + 200, 2060]), aimOf = (P, g) => Math.atan2(g[1] - P[1], g[0] - P[0]) / D2R;
+const oneHand = (S, grip, dir, pose, q = {}) => {   // S = "L" | "R" his own hand, dir = screen angle the fingers point to
+  const side = S === "R" ? 1 : -1, h = handAt(pose, { grip, side, ang: side > 0 ? dir : dir - 180, k: HK, len: HS, w: 8.5, skin: { f: M.bskin, s: M.bskinS, l: M.bskinL }, lt: 1, noStub: false, fdir: q.fdir ?? aimOf(from2(S, grip), grip), to: q.to, u: q.u }), f = (s) => slim(s); return { under: f(h.under), over: f(h.over), wrist: h.at.wrist, tip: h.at.tip };
+};
+const crumbs = (cx, cy, rx, ry, n, seed, c = M.earthD, r0 = 4, r1 = 13) => { let d = ""; for (let i = 0; i < n; i++) { const a = hash(seed + i * 2.3) * TAU, r = Math.sqrt(hash(seed + i * 5.1)), x = cx + Math.cos(a) * r * rx, y = cy + Math.sin(a) * r * ry, z = lerp(r0, r1, hash(seed + i * 7.7) ** 2); d += curve([0, 1, 2, 3, 4].map((j) => { const b = j * 1.257 + i, q = z * (0.7 + 0.5 * hash(i + j * 3.3)); return [x + Math.cos(b) * q, y + Math.sin(b) * q * 0.8]; }), [0, 2]); } return fillP(d, c); };
+const mound = (x, y, w, h, seed) => form2(Array.from({ length: 14 }, (_, i) => { const a = i / 14 * TAU, r = 0.86 + 0.26 * hash(seed + i * 3.7); return [x + Math.cos(a) * w * r, y + Math.sin(a) * h * r]; }), [2, 6, 11], M.earth, M.earthD, 6, crumbs(x, y, w, h, 16, seed + 3, M.earthD) + crumbs(x, y - h * 0.2, w * 0.8, h * 0.6, 10, seed + 8, M.earthL, 3, 9), [10, -12]);
+export function earthHands(o = {}) {
+  const t = o.t ?? 0, u = clamp(o.u ?? 0), mode = o.mode ?? "still", [A, B] = o.hands ?? [[430, 1090], [640, 1110]], c = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2]; let back = "", s = "", at = {};
+  const arm2 = (S, wr, dir) => foreArm(from2(S, wr), [wr[0] + Math.cos(dir * D2R) * 10, wr[1] + Math.sin(dir * D2R) * 10], 122, 74, S === "L" ? 3 : 8);
+  if (mode === "rest") {
+    const l = oneHand("L", A, -84, "fist", { to: "relax", u: sm(0.1, 1, u) }), r = oneHand("R", B, -98, "fist", { to: "relax", u: sm(0.22, 1, u) }), br = Math.sin(t * 2.2) * 3;
+    back = mound(A[0] + 4, A[1] - 44, 150, 74, 5) + mound(B[0] - 2, B[1] - 48, 146, 70, 21); void br;
+    s = l.under + l.over + arm2("L", l.wrist, -84) + r.under + r.over + arm2("R", r.wrist, -98);
+    const fr = (x, y, sd) => crumbs(x, y - 92 - 34 * u, 104, 20, 22, sd, M.earthD, 5, 15) + crumbs(x, y - 98 - 34 * u, 90, 14, 12, sd + 5, M.earthL, 3, 9) + (u > 0.05 ? crumbs(x + 6, y - 20, 62 * u, 44 * u, 12, sd + 9, M.earth, 4, 10) : ""); s += fr(A[0], A[1], 40) + fr(B[0], B[1], 60); at = { handL: A, handR: B };
+  } else if (mode === "pull") {
+    const str = sm(0.05, 0.35, u), rip = sm(0.35, 0.56, u), jt = str * (1 - rip) * 5 * Math.sin(t * 60), ax = lerp(-70, -58, rip), a = ax * D2R, dx = 14 * str + 60 * rip + jt, dy = -16 * str - 200 * rip + jt * 0.5, g = [c[0] + dx, c[1] + 40 + dy], on = (v) => [g[0] + Math.cos(a) * v, g[1] + Math.sin(a) * v], root0 = [c[0] - Math.cos(-70 * D2R) * 250, c[1] + 40 + 235];
+    back = mound(root0[0], root0[1], 150 + 20 * str, 62 + 10 * str, 9) + (rip > 0.02 ? fillP(curve([0, 1, 2, 3, 4, 5, 6, 7].map((i) => { const q = i / 8 * TAU; return [root0[0] + Math.cos(q) * 88 * rip * (0.8 + 0.4 * hash(i * 3)), root0[1] - 6 + Math.sin(q) * 34 * rip * (0.8 + 0.4 * hash(i * 5))]; })), mix(M.earthD, INK, 0.6)) : "");
+    const f = flaxBundle({ x: g[0], y: g[1], len: 720, thick: 104, ang: ax, tied: false, roots: true, soil: 1, seed: 4, w: 6 }).svg, id = uid("gc"), low = root0[1] + 6;
+    s = `<clipPath id="${id}"><path d="M-400 -400H1500V${R1(low + 1200 * sm(0.36, 0.44, u))}H-400Z"/></clipPath><g clip-path="url(#${id})">${f}</g>`;
+    const lp = on(-64), rp = on(74), l = oneHand("L", lp, -28, "grip", { fdir: 118 }), r = oneHand("R", rp, -150, "grip", { fdir: 62 }); s += l.under + l.over + arm2("L", l.wrist, -40) + r.under + r.over + arm2("R", r.wrist, -140);
+    if (rip < 0.98) s += crumbs(root0[0], root0[1] + 30, 130, 26, 20, 31, M.earthD, 5, 14);
+    const q0 = clamp((u - 0.38) / 0.62); if (q0 > 0) { const rt = on(-330); let d = ""; for (let i = 0; i < 34; i++) { const st = 0.55 * hash(i * 3.3), v = clamp((q0 - st) / 0.45); if (v <= 0) continue; const x = rt[0] + (hash(i * 1.7) - 0.5) * 170 + (hash(i * 9.1) - 0.5) * 90 * v, y = Math.min(rt[1] + 20 + 60 * v + 700 * v * v, root0[1] + 20 + 90 * hash(i * 6.1)), z = 5 + 13 * hash(i * 4.9) ** 2; d += curve([0, 1, 2, 3, 4].map((j) => { const b = j * 1.257 + i + v * 3, w = z * (0.7 + 0.5 * hash(i + j * 3.3)); return [x + Math.cos(b) * w, y + Math.sin(b) * w]; }), [0, 2]); } if (d) s += `<path d="${d}" fill="${M.earthD}" stroke="${INK}" stroke-width="2.5"/>`; }
+    at = { handL: lp, handR: rp, root: on(-330), hole: root0 };
+  } else {
+    const a = Math.atan2(B[1] - A[1], B[0] - A[0]) - 0.3, L1 = [c[0] - Math.cos(a) * 98, c[1] - Math.sin(a) * 98], R0 = [c[0] + Math.cos(a) * 98, c[1] + Math.sin(a) * 98]; s = flaxBundle({ x: c[0], y: c[1], len: 760, thick: 100, ang: a / D2R, tied: false, roots: true, soil: 0.8, seed: 4, w: 6 }).svg;
+    const l = oneHand("L", L1, -72, "grip", { fdir: 112 }), r = oneHand("R", R0, -112, "grip", { fdir: 66 }); s += l.under + l.over + arm2("L", l.wrist, -72) + r.under + r.over + arm2("R", r.wrist, -112); at = { handL: L1, handR: R0 };
+  }
+  return { back, svg: s, at };
+}
+export function combHands(o = {}) {
+  const u = clamp(o.u ?? 0), t = o.t ?? 0, x = (o.x ?? 900) + 74 * sm(0, 1, u) + 2 * Math.sin(t * 9) * Math.sin(Math.PI * u), y = o.y ?? 1240, w = (a, b) => [x + a, y + b];
+  const hank = (P, W, c) => brush(P, W, INK) + brush(P, W.map((v) => v - 14), c), lk = [w(-70, 4), w(0, 0), w(70, 26), w(150, 90), w(190, 200)]; let s = hank(lk, [66, 74, 82, 96, 70], M.fib) + [-0.3, -0.1, 0.12, 0.32].map((q, i) => inkT(lk.map(([a, b], j) => [a + q * 10, b + q * [50, 56, 62, 76, 60][j]]), 5, i % 2 ? M.fibD : mix(M.fibD, INK, 0.35))).join("") + inkT(lk.map(([a, b]) => [a, b - 14]), 9, M.fibL);
+  const a = oneHand("L", w(74, 24), 178, "grip", { fdir: 195 }), b = oneHand("R", w(-26, 0), 172, "grip", { fdir: 165 }); s += a.under + a.over + foreArm([1330, y - 150], [a.wrist[0] - 10, a.wrist[1]], 112, 72, 3) + b.under + b.over + foreArm([1330, y + 210], [b.wrist[0] - 10, b.wrist[1] + 2], 112, 72, 8);
+  return { svg: s, at: { hand: w(-74, 4) } };
+}
+export function mouthNear(o = {}) { const p = person("boy", { x: 230, y: 860, k: 1050, yaw: 34, headYaw: 36, expr: "talk", look: [0.9, 0.05], talk: 0.5, sweat: 0.9, hat: true, legs: false, idle: 0.4, ...o }); return { svg: p.svg, at: p.at }; }
+export function eyesNear(o = {}) { const { wet = 0.8, brow = 1, look = [0, 0], ...q } = o; return person("boy", { x: 540, y: 960, k: 1000, look, legs: false, idle: 0.3, blink: 0, dust: 0.7, soil: 0.8, ...q, expr: q.expr ?? { name: "torn", wet, bi: 0.04 + 0.036 * brow, bo: -0.026 * brow, kn: 0.6 * brow } }); }
+
+// ---------- five field people run home, away from us (7A)
+const RUN = [{ id: "r1", kind: "woman", yaw: 158, ph: 0, child: true }, { id: "r2", kind: "man", yaw: 172, ph: 0.9, hat: true }, { id: "r3", kind: "woman", yaw: 128, ph: 0.45, basket: true, dark: true }, { id: "r4", kind: "man", yaw: -164, ph: 1.3 , vest: true, hat: true }, { id: "r5", kind: "woman", yaw: 168, ph: 0.2 }];
+export function runners(V = [[260, 860, 150], [480, 800, 115], [760, 830, 135], [620, 770, 90], [890, 770, 80]], t = 0) {
+  THIN = 7; const L = V.map(([x, y, k], i) => ({ x, y, k: k * (1 - 0.035 * t), i, r: RUN[i % RUN.length] })).sort((a, b) => a.k - b.k); let s = "";
+  for (const { x, y, k, r } of L) {
+    const P = makeField({ ...r }), m = runMove({ a: P, yaw: r.yaw, dist: 60 }), st = m.at(1.6 + r.ph * 0.4 + t).people[0]; st.pos = [0, 0, 0]; st._s = null; const Y = y + P.prop.head * k, cam = camera({ x, y: Y, k, tilt: TILT, lt: 1 });
+    if (r.basket) { const Q = "L", J = solved(st).J, g = add(J["shoulder" + Q], mv(Ry(r.yaw), [0.1, -0.86, 0.42])), w = within(st, Q, { p: g, aim: unit(mv(Ry(r.yaw), [-0.3, 0.2, 0.9])), palm: [0, 1, 0], pose: "hold", swing: 20 }); reach(st, Q, w.p, w); }
+    if (r.child) { const J = solved(st).J, g = add(J["shoulder" + "R"], mv(Ry(r.yaw), [0.02, -0.62, 0.52])), w = within(st, "R", { p: g, aim: unit(mv(Ry(r.yaw), [0.7, 0.1, 0.4])), palm: [0, 1, 0], pose: "hold", swing: 24 }); reach(st, "R", w.p, w); }
+    let body = once(pack(slim(scene([st], [], cam).svg))); const J = solved(st).J;
+    if (r.child) { const q = cam.px(add(J.shoulderR, mv(Ry(r.yaw), [-0.06, 0.34, 0.3]))); body = fieldChild(q[0], q[1], k * 0.72, t) + body; }
+    if (r.basket) { const q = cam.px(J.wristL); body += basket({ x: q[0], y: q[1] + 0.5 * k, k: k / 118, full: true }).svg; }
+    s += body; const ft = cam.px(J.pelvis); s += dustPuff(ft[0], Y, k, t + r.ph);
+  }
+  THIN = 3; return s;
+}
+// the child on her arm looks back over her shoulder at us
+function fieldChild(x, y, k, t) { const w = Math.max(2, 0.03 * k), P = (a, b) => [x + a * k, y + b * k + 0.03 * k * Math.sin(t * 18)], el = (a, b, rx, ry, c) => { const p = P(a, b); return `<ellipse cx="${R1(p[0])}" cy="${R1(p[1])}" rx="${R1(rx * k)}" ry="${R1(ry * k)}" fill="${c}"/>`; }; return form2([P(-0.44, 1.2), P(-0.4, 0.6), P(-0.2, 0.42), P(0.2, 0.42), P(0.42, 0.62), P(0.46, 1.2)], [0, 5], M.scarf, M.scarfS, w, "", [3, -2]) + form2([P(0, -0.44), P(0.34, -0.3), P(0.42, 0.04), P(0.28, 0.4), P(0, 0.52), P(-0.28, 0.4), P(-0.42, 0.04), P(-0.34, -0.3)], [], M.lskin, M.lskinS, w, "", [3, -2]) + form2([P(-0.44, 0.08), P(-0.46, -0.3), P(-0.1, -0.56), P(0.3, -0.48), P(0.47, -0.16), P(0.43, 0.1), P(0.3, -0.14), P(0.05, -0.2), P(-0.28, -0.12)], [0, 5], M.bhair, M.bhairS, w, "", [3, -2]) + el(-0.15, 0.08, 0.06, 0.08, INK) + el(0.15, 0.08, 0.06, 0.08, INK) + el(0, 0.3, 0.07, 0.05, mix(M.blip, INK, 0.4)); }
+const dustPuff = (x, y, k, t) => [0, 1, 2].map((i) => { const u = ((t * 1.7 + i / 3) % 1 + 1) % 1, r = k * (0.1 + 0.34 * u); return `<path d="${curve([0, 1, 2, 3, 4, 5, 6].map((j) => { const a = j / 7 * TAU, q = r * (0.8 + 0.4 * hash(i * 5 + j)); return [x + (i - 1) * 0.3 * k + Math.cos(a) * q * 1.5, y - 0.08 * k - 0.2 * k * u + Math.sin(a) * q * 0.7]; }))}" fill="${M.dust}" opacity="${R1(0.75 * (1 - u) * sm(0, 0.15, u))}"/>`; }).join("");
