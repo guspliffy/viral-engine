@@ -147,7 +147,7 @@ const ON = {
     const s = x.s, B = x.framing === "B", b = x.f0 - x.t0, cl = K(s, [[0, .82], [.12, 1]]);
     const talk = x.talk("L02", t), hu = spring(s, .32, .22, .1);
     return ["bed", { t, slide: clamp((s - .4) / .8), lamp: 1, close: cl, hold: 1, glint: 1 - sm(.06, .2, s), z: B ? lerp(1.3, 1.38, clamp((s - b) / 1.75)) : 1 + .05 * clamp(s / 1.1), p: B ? [650, 850] : [700, 900],
-      old: { talk, shake: 1, expr: talk > .02 || s > 1.1 ? "terror" : "dying", look: [.85, .3], roll: K(s, [[0, 0], [.5, 2], [1.05, -2], [1.2, 3], [1.9, 1], [2.8, 3]]), pitch: K(s, [[1.0, 0], [1.2, 5], [2.8, 3]]) },
+      old: { talk, shake: 1, blink: 0, expr: talk > .02 || s > 1.1 ? "terror" : "dying", look: [.85, .3], roll: K(s, [[0, 0], [.5, 2], [1.05, -2], [1.2, 3], [1.9, 1], [2.8, 3]]), pitch: K(s, [[1.0, 0], [1.2, 5], [2.8, 3]]) },
       girl: { look: K(s, [[0, [-.75, -.2]], [.9, [-.75, -.25]], [1.1, [-.8, -.35]]]), shake: .25, blink: 0, roll: K(s, [[0, 0], [.4, -2], [1.2, 1], [2.8, -1]]), hands: hu > .01 ? { R: { at: mixV([800, 1450], [612, 1130], Math.min(1.04, hu)), z: lerp(.5, 1.1, clamp(hu)), pose: "relax", to: "grip", u: clamp(hu), aim: [-.75, -.6, .2], swing: 38 } } : {} } }];
   },
   2(t, x) {
