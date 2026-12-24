@@ -116,19 +116,19 @@ const SHD = {
   armL: [[-2.3, -0.5], [-2.95, -2.0], [-3.3, -3.6], [-3.6, -5.4]], armLw: [0.7, 0.42, 0.34, 0.28],
   armR: [[2.0, -0.35], [2.85, -1.05], [3.25, -0.7], [3.2, 0.75]], armRw: [0.7, 0.46, 0.4, 0.32],
 };
-const herPath = (map) => {
-  const pt = (p) => map(p[0], p[1]), rib = (pts, w, n = 14) => { const Q = fine(pts, n), W = fine(w.map((v, i) => [i, v]), n).map((q) => q[1]), L = [], R = []; Q.forEach((p, i) => { const a = Q[Math.max(0, i - 1)], b = Q[Math.min(n, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, h = W[i] / 2; L.push(pt([p[0] + nx * h, p[1] + ny * h])); R.push(pt([p[0] - nx * h, p[1] - ny * h])); }); return C([...L, ...R.reverse()], true, 0.4); };
+const herPath = (map, low = 0) => {   // low = units by which the arm with the sickle still hangs lower (the hood comes first)
+  const pt0 = (p) => map(p[0], p[1]), pt = (p) => map(p[0], p[1] - low * (p[1] > 1 ? 1 : clamp((p[0] - 1.95) / 0.9))), rib = (pts, w, n = 14) => { const Q = fine(pts, n), W = fine(w.map((v, i) => [i, v]), n).map((q) => q[1]), L = [], R = []; Q.forEach((p, i) => { const a = Q[Math.max(0, i - 1)], b = Q[Math.min(n, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l, h = W[i] / 2; L.push(pt([p[0] + nx * h, p[1] + ny * h])); R.push(pt([p[0] - nx * h, p[1] - ny * h])); }); return C([...L, ...R.reverse()], true, 0.4); };
   const fist = C([[2.86, 0.7], [2.78, 1.0], [2.9, 1.32], [3.2, 1.42], [3.5, 1.3], [3.58, 0.95], [3.44, 0.66]].map(pt), true, 0.5), handle = rib([[3.3, 0.35], [3.17, 1.1], [3.04, 1.85]], [0.3, 0.26, 0.2], 6);
   const bl = []; for (let i = 0; i <= 10; i++) { const a = lerp(-62, 172, i / 10) * D2R; bl.push([2.42 + 1.3 * Math.cos(a), 3.2 + 1.22 * Math.sin(a)]); } const blade = rib([[3.04, 1.8], ...bl], [0.24, 0.32, 0.46, 0.6, 0.7, 0.74, 0.72, 0.66, 0.56, 0.42, 0.24, 0.01], 30);
-  return P(SHD.body.map(pt)) + rib(SHD.armL, SHD.armLw) + rib(SHD.armR, SHD.armRw) + fist + handle + blade;
+  return P(SHD.body.map(pt0)) + rib(SHD.armL, SHD.armLw) + rib(SHD.armR, SHD.armRw) + fist + handle + blade;
 };
 // ground: (x, y) -> screen on the earth;  o = { cx, base (screen y of the shoulders), k (px per unit), feet, rise (how much steeper it climbs on him), a }
 function herShadow(o) {
-  const { cx = 540, base = 1240, k = 88, feet = 1370, rise = 1.3, a = 0.78, sway = 0 } = o, wide = (y) => 1 + Math.max(0, y - 1100) / 2600, flat = (x, y) => { const Y = base - y * k; return [cx + x * k * wide(Y) + sway * y * 4, Y]; }, up = (x, y) => { const [X, Y] = flat(x, y); return [X - 7, Y < feet ? feet - (feet - Y) * rise : Y]; };
-  const g = (m) => `<path d="${herPath(m)}" fill="${E.shadow}" fill-rule="nonzero" opacity="${a}"/>`; return { svg: g(flat), on: g(up), tip: up(0.16, 4.12) };
+  const { cx = 540, base = 1240, k = 88, feet = 1370, rise = 1.3, a = 0.78, sway = 0, low = 0 } = o, wide = (y) => 1 + Math.max(0, y - 1100) / 2600, flat = (x, y) => { const Y = base - y * k; return [cx + x * k * wide(Y) + sway * y * 4, Y]; }, up = (x, y) => { const [X, Y] = flat(x, y); return [X - 7, Y < feet ? feet - (feet - Y) * rise : Y]; };
+  const g = (m) => `<path d="${herPath(m, low)}" fill="${E.shadow}" fill-rule="nonzero" opacity="${a}"/>`; return { svg: g(flat), on: g(up), tip: up(0.16, 4.12) };
 }
 function last(st) {
-  const { t } = st, s = LF.lane("LAST", { t, wind: st.wind ?? 1 }), p = LK.person("little", { x: 540, y: st.y ?? 640, k: st.k ?? 252, t, pose: "holdOut", out: st.out, expr: "smile", look: st.look, blink: st.blink, idle: 0.7, tuck: 0.6, hug: 0.86, jugK: lerp(1, 1.2, st.out) }), w = herShadow({ base: st.base, sway: LL.wind(t, 540) * 0.3, feet: st.feet ?? 1420, k: st.sk ?? 108 }), id = uid("li"), m = uid("ma");
+  const { t } = st, s = LF.lane("LAST", { t, wind: st.wind ?? 1 }), p = LK.person("little", { x: 540, y: st.y ?? 640, k: st.k ?? 252, t, pose: "holdOut", out: st.out, expr: "smile", look: st.look, blink: st.blink, idle: 0.7, tuck: 0.6, hug: 0.86, jugK: lerp(1, 1.2, st.out) }), w = herShadow({ low: st.low, base: st.base, sway: LL.wind(t, 540) * 0.3, feet: st.feet ?? 1420, k: st.sk ?? 108 }), id = uid("li"), m = uid("ma");
   return s.back + s.mid + PR.dot({ x: 545, y: (st.feet ?? 1420) + 8, w: 260, h: 44 }) + w.svg + `<g id="${id}">${p.svg}</g><mask id="${m}" style="mask-type:alpha" maskUnits="userSpaceOnUse" x="0" y="0" width="1080" height="1920"><use href="#${id}"/></mask><g mask="url(#${m})">${w.on}</g>` + s.front + s.light;
 }
 
@@ -263,7 +263,7 @@ const SHOT = {
       return push(1.03, [540, 1200], s.back + fill(oval(hx + 6, hy + 66, hk * (0.5 + 0.38 * a), hk * (0.09 + 0.08 * a)), E.shadow, 0.6 * a) + lap() + puff(hx, hy + 70, 660, q / 0.55, 0.85, 12, 7) + `<g transform="translate(${r1(hx)} ${r1(y + 70 * sq)}) scale(${(1 + sq * 0.6).toFixed(3)} ${(1 - sq).toFixed(3)})">${h}</g>`, 0, q > 0 ? 7 * Math.exp(-q * 10) * Math.sin(q * 60) : 0); }
     const [a, b] = x.ev.turn29, v = lin(t, a, b), u = v - 0.055 * Math.sin(2 * Math.PI * v), en = seg(u, 0.55, 1), s = LF.low("TURN", { t, wind: 0.35 + 0.65 * en, gust: 0.8 * en }), l = LD.turn({ u, t, look: [0, 0.35], mouth: rest }); return push(1 + 0.06 * ease(x.f / (x.f1 - x.f0)), [540, 850], s.back + l.back + l.front + l.top + s.mid + s.front + (s.light ?? ""));
   },
-  30: (t, x) => { const e = x.ev.shadow30, u = seg(t, e[0], e[1]), h = seg(x.s, 0, 0.42); return last({ t, out: go(x.s, 0.05, 0.5), k: lerp(240, 252, h), feet: lerp(1412, 1420, h), base: lerp(2370, 1372, u), look: [0, lerp(0, -0.42, seg(t, e[1] - 0.25, e[1] + 0.12))], blink: 0 }); },
+  30: (t, x) => { const e = x.ev.shadow30, u = seg(t, e[0], e[1]), h = seg(x.s, 0, 0.42); return last({ t, out: go(x.s, 0.05, 0.5), k: lerp(240, 252, h), feet: lerp(1412, 1420, h), base: lerp(2430, 1372, u), low: 1.9 * (1 - seg(u, 0.1, 0.62)), look: [0, lerp(0, -0.42, seg(t, e[1] - 0.25, e[1] + 0.12))], blink: 0 }); },
 };
 const invEase = (v) => { let a = 0, b = 1; for (let i = 0; i < 22; i++) { const m = (a + b) / 2; if (ease(m) < v) a = m; else b = m; } return (a + b) / 2; };   // LD.down eases come itself: this undoes it
 // a figure drawn only to be measured leaves no trace in the limb checkers' logs
