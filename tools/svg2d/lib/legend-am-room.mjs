@@ -1,3 +1,36 @@
+// Red or blue? (Aka Manto): THE WASHROOM, every view of it, its one bulb. R1 (Opus 5.6), 24 Dec 2026. ROOM typed from key-i1-v1, WALL from key-i1-v2. Framings = legend-am-plan.mjs (AP.VIEWS), colours = legend-am-look.mjs, things = legend-am-props.mjs.
+// ============================== USAGE ==============================
+//   import * as RO from "./legend-am-room.mjs";     per frame: AM.resetIds(); AM.mood("bulb") FIRST; const R = RO.room("ROOM", { t });
+//   draw order: R.back -> (cloak that hangs BEHIND the planks) -> R.partition -> (cloak over them) -> people -> R.front -> R.light (screen, over everybody) -> AM.grade() AM.vignette() AM.grain(). A push = one <g transform="${AP.push(...)}"> round all of it. Sets draw 120 px past every edge, no holes.
+//   R.partition is only filled in WALL and ROOM (else ""), R.front only in BUCKET and RIM. Always draw all four.
+//   VIEWS (shots, mood)   WALL 1 bulb | BUCKET 2 bulb | PLANKS 3 10 bulb, 6 dim | ROOM 4 bulb, 11B 12 13 14A dim, 19 full | ROW 5 bulb | DOOR 7 bulb | HANDLE 8 bulb | RIM 9 dim | ANKLES 11A dim.   RO.ROOM_VIEWS = the names. TENT is the cloak's.
+//   o for every view (defaults in brackets)
+//     t        (0)    seconds: drops, tap, rain on the window, flicker. Pure function of t. To freeze everything (shot 10, 13, 18) hold t.
+//     bulb     (mood: bulb .72, dim .42, full 1, half way in a blend)   0..1 brightness; the light on walls, floor and people follows. 0 = out.
+//     flicker  (mood dim .35, else 0)   0..1     swing (0) degrees, WALL ROOM RIM: the bulb on its wire (19: 14 * Math.exp(-1.1 * x) * Math.cos(5 * x)); its light goes with it.
+//     things   (true) false = without the buckets, sandals, rag, moth (put your own with AR.*)
+//     at.bulb [x, y] = the light, at.a = its real brightness now: every view
+//   ROOM      door (0) 0..1 open, swings out into the rain (.3 a gap, 1 wide).   trail (0) 0..1 opacity of the broad wet trail from where she knelt (y 1556) over the boards out of the door: open the door with it.
+//             soft (0) 0..1 the boards bend and turn to dark water with rings round o.at ([640, 1530]; for 11B 12: her waterline, e.g. [540, 1560]). If it changes in the shot, pass soft in EVERY frame, 0 too.
+//             fills (["red", "ice", "clear"]) the three buckets from the back to the front; null = empty.   sandals (true) false = none.
+//             at: edge [[760, 517], [1268, 232]] (the partition's top, far to near), foot (its foot), trough [[284, 875], [-131, 1256]] (its near rim), buckets [[293, 1154], [202, 1312], [88, 1545]] (rims), floor 1080 (foot of the back wall), soft [x, y],
+//                 trail { start, end } (with trail > 0) + the door points below.     People stand between y 1100 (far) and 1750; x 350 to 800.
+//   DOOR      door, trail (from the threshold to us) as in ROOM.     at: floor 1640 + the door points
+//             door points (ROOM, DOOR): handle [745, 1010] (moves with the leaf), doorL [[top], [foot]], doorR (the frame), hinge (foot of the left side), doorEdge [[top], [foot]] (free edge of the leaf), leaf [TL, TR, BR, BL]
+//   WALL      at: edge [[-130, 590], [1210, 590]] = the top of the planks. Cloak: the part behind goes before R.partition, the part that hangs over it after.
+//   PLANKS    still (false) true = the moth never trembles.   A rag and a brush on nails, a moth, drops.     at: nail [965, 500] (the brush)
+//   BUCKET    fill ("red" | "clear" | "ice" | null), u (0) 0..1 how far it has spread or frozen, scarf (true), drop ([580, 1300, age?]): where the drop hits; age 0..1 = one drop you time, no age = one every 1.5 s.
+//             The bucket's far half is in R.back, its near half in R.front: a hem between them hangs INTO it.
+//             at: rim [540, 1240], water [540, 1284], rimL, rimR, foot, scarf, drop, floor 800 (foot of the wall)
+//   ROW       pan (0) 0..2 which bucket stands in the middle (540): red + scarf, frozen, clear; ease it yourself.   feet (false) true = leaves the third pair of sandals out: PP.bigFeet goes there.   freeze (1) the second bucket.   fills as in ROOM.
+//             at: buckets [3 rims], sandals [3 pairs] (y 1540), both move with pan; floor 1158 (foot of the wall)
+//   RIM       freeze (0) 0..1: ice from the rim, cracks from .45, skin from .7, frost down the staves. The whole bucket is R.front, she and the cloak stand behind it.
+//             at: rim [560, 1500], water, rimL, rimR, foot; floor 1290, ceil 660 (foot and top of the back wall)
+//   HANDLE    at: handle [640, 760] (pivot), lever [x0 320, x1 670, y 723] = the upper side of the lever, cloth lies on it
+//   ANKLES    straight down. soft (0) 0..1 as in ROOM, round o.at ([540, 900] = between her feet): the puddle with the bulb in it goes, the hole comes.    at: feet, soft (the same point), R 540 (radius of the soft part)
+//   Kit (used by legend-am-out.mjs)  cam face tools: cam gloom shine gloss mirror soften softWater; handle({ x, y, k, sx }) tap({ x, y, k }) cobweb(x, y, k, flip) -> svg strings
+//   SIZE of the set alone (KB): ROOM 190 to 201 | ROW 140 to 194 | RIM 130 | WALL 90 | DOOR 95 | BUCKET 86 | ANKLES 68 | PLANKS, HANDLE 33.   Test: node legend-am-sets-proof.mjs check | sheets room-1 | room-2
+// ===================================================================
 import * as AM from "./legend-am-look.mjs";
 import * as AP from "./legend-am-plan.mjs";
 import * as AR from "./legend-am-props.mjs";
@@ -75,7 +108,7 @@ V.ROOM = (o, m) => {
   s += softWater(p, sf, t, 340);
   // the door
   const D = door(c, -0.854, 0.872, 1.85, FB, o, 0.436); s += D.svg + tb(-0.95, 1.89, 0.12, 1.89, 22, 11);
-  Object.assign(at, D.at); if (wk > 0.01) { const A = D.at.doorL[1], B = D.at.doorR[1], T = AR.trail({ pts: [[668, 1556, 120], [640, 1490, 330], [590, 1370, 280], [520, 1270, 215], [470, 1180, 170], [452, 1112, 140], [(A[0] + B[0]) / 2 + 34, 1066, 118], [470, 1010, 86]], t, a: wk, seed: 6 }); s += T.svg; }
+  Object.assign(at, D.at); if (wk > 0.01) { const A = D.at.doorL[1], B = D.at.doorR[1], T = AR.trail({ pts: [[668, 1556, 120], [640, 1490, 330], [590, 1370, 280], [520, 1270, 215], [470, 1180, 170], [452, 1112, 140], [(A[0] + B[0]) / 2 + 34, 1066, 118], [470, 1010, 86]], t, a: wk, seed: 6 }); s += T.svg; at.trail = T.at; }
   if (o.door > 0.3) s += fill(P([[330, 1080], [540, 1080], [640, 1290], [300, 1290]]), M.glassL, 0.1 * o.door, "screen");
   // cups on a shelf, taps, tiles, the stone trough
   const S0 = 298, S1 = 780, FX = -0.86, tb2 = (X, Y, S) => c(X, Y, S); s += (() => { const til = [c(LX, 1.16, S1), c(LX, 1.16, S0), c(LX, 0.78, S0), c(LX, 0.78, S1)], f = face(til); let l = ""; for (let i = 1; i < 30; i++) l += seg(f(i / 30, 0), f(i / 30, 1)); for (let j = 1; j < 3; j++) l += seg(f(0, j / 3), f(1, j / 3)); return form(f.d, M.tile, 3.6, fill(P([f(0, 0.7), f(1, 0.75), f(1, 1), f(0, 1)]), M.tileD, 0.7) + line(l, mix(M.tileD, INK, 0.4), 2.2, 0.8), 3); })();
