@@ -160,9 +160,8 @@ export function head(o = {}) {
   S += pth(thr, mix(M.throatD, M.scD, 0.35)) + pth(gB, mix(M.throat, M.throatD, 0.25)) + pth(gK, M.bblock);
   S += pth(sD, mix(M.scD, M.sc, 0.55)) + pth(sM, M.sc2) + pth(sL2, mix(M.sc2, M.scL, 0.75)) + strk(kD, mix(M.sc2, M.scL, 0.4), k * 0.022) + strk(kL, M.ridge, k * 0.03);
   // the yellow half-moon: how we know him in a second
-  for (const s of [-1, 1]) { const mk = (f, h, sd) => clipF(sub(MOON.map(([z, a]) => [-1.38 + (z + 1.5) * f[0] + f[2], (84 + (a - 84) * f[1]) * s]), sd, 0.012, 0.12).map(([z, a]) => onS(z, a, h))); const B = mk([1.42, 1.17, -0.02], 0.03, 5 + s), Y = mk([1, 1, 0], 0.04, 6 + s); if (Y.length > 2) { MOONS += pth(rel(Y, q), mix(M.moon, M.scD, 0.3), ` opacity=".62"`); S += pth(rel(B, q), M.moonD); S += pth(rel(Y, q), mix(M.moon, M.bellyD, 0.45)) + pth(rel(inset(Y, -k * 0.02).map((p) => [p[0] + L2[0] * k * 0.018, p[1] + L2[1] * k * 0.018]), q), M.moon); } }
+  for (const s of [-1, 1]) { const mk = (f, h, sd) => clipF(sub(MOON.map(([z, a]) => [-1.38 + (z + 1.5) * f[0] + f[2], (84 + (a - 84) * f[1]) * s]), sd, 0.012, 0.12).map(([z, a]) => onS(z, a, h))); const B = mk([1.42, 1.17, -0.02], 0.03, 5 + s), Y = mk([1, 1, 0], 0.04, 6 + s); if (Y.length > 2) { MOONS += rel(Y, q); S += pth(rel(B, q), M.moonD); S += pth(rel(Y, q), mix(M.moon, M.bellyD, 0.45)) + pth(rel(inset(Y, -k * 0.02).map((p) => [p[0] + L2[0] * k * 0.018, p[1] + L2[1] * k * 0.018]), q), M.moon); } }
   if (lod > 0) for (const s of [-1, 1]) { let g = ""; for (let i = 0; i < 6; i++) { const a = 52 + i * 14, z0 = -1.38 - 0.3 * Math.sin((a - 40) / 88 * Math.PI); for (const r of runs([onS(z0 + 0.17, a * s, 0.045), onS(z0, (a + 3) * s, 0.045), onS(z0 - 0.14, a * s, 0.045)])) g += rel(r, q, false); } S += strk(g, mix(M.moon, M.moonD, 0.5), k * 0.014); }
-  const moonLate = MOONS;
   // plates, side first, top last
   const order = [...PLATES.filter((p) => p.id[0] === "t" || p.id === "lore" || p.id === "nasal"), ...PLATES.filter((p) => p.id[0] !== "t" && p.id !== "lore" && p.id !== "nasal")];
   order.forEach((p, i) => { for (const s of [-1, 1]) S += plate(p.P.map(([z, a]) => [z, a * s]), 20 + i * 11 + s * 3, p.t + 0.25 * (hash(i * 5 + s) - 0.5), 0.045, { cracks: p.id === "pari" ? 3 : 1 }); });
@@ -183,11 +182,13 @@ export function head(o = {}) {
     for (const P0 of [sc, sc2]) { const C = line3(P0, 0.11), n = C.length - 1, wd = (i) => (0.012 + 0.045 * Math.sin(Math.PI * Math.min(1, i / n + 0.08)) * (0.7 + 0.6 * hash(i * 3.7))), P = clipF([...C.map(([z, a], i) => onS(z, a - wd(i) / D * 0.9, 0.055)), ...C.map(([z, a], i) => onS(z, a + wd(i) / D * 0.9, 0.055)).reverse()]); if (P.length > 2) { S += strk(rel(P, q), E.ink, k * 0.03).replace('fill="none"', `fill="${M.scar}"`); let g = ""; C.forEach(([z, a], i) => { if (i && i < n) for (const r of runs([onS(z + 0.02, a - wd(i) / D * 1.9, 0.055), onS(z - 0.02, a + wd(i) / D * 1.7, 0.055)])) g += rel(r, q, false); }); S += strk(g, M.scarD, k * 0.014); } } }
   // hard light: shadow side almost black, then the wet edge
   const nz = (g, f, sd) => 0.13 * Math.sin(g.v.u * 5.3 * f + g.v.a * 0.09 + sd) + 0.08 * Math.sin(g.v.u * 11 * f - g.v.a * 0.17 + sd * 2);
-  const half = region((g) => 0.16 - dot(g.m, L) + nz(g, 1, 1)), deep = region((g) => -0.2 - dot(g.m, L) + nz(g, 1.2, 4));
+  const half = region((g) => 0.2 - dot(g.m, L) + nz(g, 1, 1)), deep = region((g) => -0.2 - dot(g.m, L) + nz(g, 1.2, 4));
   const wetR = lod > 0 ? region((g) => dot(g.m, norm([L[0], L[1], L[2] + 0.55])) - 0.965 + nz(g, 2.6, 2) * 0.28) : "";
   S += pth(wetR, M.plateL, ` opacity=".34"`) + strk(glints, mix(M.plateL, E.white, 0.55), k * 0.018, ` opacity=".9"`);
-  S += pth(half, mix(M.scD, E.ink, 0.5), ` opacity="${o.night ?? 0.66}"`) + pth(deep, "#05090b", ` opacity=".72"`) + moonLate;
-  const rimD = region((g) => (dot(g.m, RD) - 0.72) * 1.4 - Math.max(0, g.f - 0.12) * 2.2 + nz(g, 2.4, 7) * 0.7);
+  if (MOONS) S += `<defs><path id="${uid}h" d="${half}"/><path id="${uid}d" d="${deep}"/></defs>`;
+  const reg = (id, d, f, op) => MOONS ? `<use href="#${uid}${id}" fill="${f}" opacity="${op}"/>` : pth(d, f, ` opacity="${op}"`);
+  S += reg("h", half, mix(M.scD, E.ink, 0.5), o.night ?? 0.76) + reg("d", deep, "#05090b", 0.72) + (MOONS ? `<clipPath id="${uid}m"><path d="${MOONS}"/></clipPath><g clip-path="url(#${uid}m)">${pth(MOONS, M.moon)}${reg("h", half, mix(M.moonD, M.bellyD, 0.35), 0.5)}${reg("d", deep, M.moonD, 0.34)}</g>` : "");
+  const rimD = region((g) => (dot(g.m, RD) - 0.72) * 1.4 - Math.max(0, g.f - 0.08) * 3 + nz(g, 2.4, 7) * 0.7);
   if (rim.a !== 0) S += pth(rimD, rim.col, ` opacity="${rim.a ?? 0.9}"`);
   if (dim > 0) S += pth(rel(OUT, q), o.dimCol ?? M.deep, ` opacity="${Math.round(dim * 100) / 100}"`);
   S += `</g>`;

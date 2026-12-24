@@ -28,7 +28,7 @@ export function body(o) {
   const edge = (sd) => C.map((c, i) => { const v = ((c[5] - fl) / Ls + 99) % 1, e = c[4] * (1 + 0.022 * (lod ? (v < 0.75 ? v : (1 - v) * 3) : 0)) * sd; return [c[0] - c[3] * e, c[1] + c[2] * e]; });
   const A = edge(-1), B = edge(1), body2 = tip ? [...A, [C[n][0] + C[n][2] * C[n][4] * tip, C[n][1] + C[n][3] * C[n][4] * tip], ...B.slice().reverse()] : [...A, ...B.slice().reverse()], dB = rel(body2, 10);
   let s = "";
-  if (o.sides) s += `<path d="${rel(A, q, false)}${rel(B, q, false)}" fill="none" stroke="#030708" stroke-width="${R1(wm * 0.34)}" opacity=".5"/>`;
+  if (o.on?.length) s += `<clipPath id="${uid}o">${o.on.map((i) => `<use href="#${i}"/>`).join("")}</clipPath><path d="${rel(A, q, false)}${rel(B, q, false)}" clip-path="url(#${uid}o)" fill="none" stroke="#030708" stroke-width="${R1(wm * 0.34)}" opacity=".5"/>`;
   else if (o.shadow !== 0) { const sx = (o.shadowAt ?? [0, 0.12]); s += `<path d="${dB}" transform="translate(${R1(sx[0] * wm)} ${R1(sx[1] * wm)})" fill="#030708" stroke="#030708" stroke-width="${R1(wm * 0.09)}" stroke-linejoin="round" opacity="${o.shadow ?? 0.55}"/>`; }
   s += `<clipPath id="${uid}"><path id="${uid}p" d="${dB}"/></clipPath><path d="${rel(A, q, false)}${rel(B, q, false)}" fill="none" stroke="${EG.INK}" stroke-width="${R1(wI * 2.6)}" stroke-linejoin="round"/><use href="#${uid}p" fill="${M.scD}"/><g clip-path="url(#${uid})">`;
   // ---- scales in rows, small toward the edge
@@ -76,7 +76,8 @@ export function body(o) {
 }
 // a track that crosses itself: points carry z (0, 1, 2 .. = the layer); parts come back lowest first
 export function pieces(o) {
-  const { P: C, len } = track(o.pts, [1], 12), out = []; let i0 = 0; const lay = (i) => Math.round(C[i][6]);
-  for (let i = 1; i <= C.length; i++) if (i === C.length || lay(i) !== lay(i0)) { const a = Math.max(0, i0 - 2), b = Math.min(C.length - 1, i + 1), Q = []; const m = Math.max(3, Math.round((b - a) / 5)); for (let j = 0; j <= m; j++) { const c = C[Math.round(lerp(a, b, j / m))]; Q.push([c[0], c[1]]); } const wa = o.w ?? [2.6], W = (u) => { const f = u * (wa.length - 1), z = Math.min(wa.length - 2, Math.floor(f)); return wa.length < 2 ? wa[0] : lerp(wa[z], wa[z + 1], f - z); }; out.push({ z: lay(i0), svg: body({ ...o, sides: lay(i0) > 0, shadow: 0, pts: Q, w: Array.from({ length: 5 }, (_, j) => W(lerp(C[a][5], C[b][5], j / 4) / len)), flow: (o.flow ?? 0) - C[a][5] / o.k, scar: o.scar }).svg }); i0 = i; }
-  return out.sort((a, b) => a.z - b.z);
+  const { P: C, len } = track(o.pts, [1], 12), parts = [], out = [], ids = []; let i0 = 0; const lay = (i) => Math.round(C[i][6]), wa = o.w ?? [2.6], W = (u) => { const f = u * (wa.length - 1), z = Math.min(wa.length - 2, Math.floor(f)); return wa.length < 2 ? wa[0] : lerp(wa[z], wa[z + 1], f - z); };
+  for (let i = 1; i <= C.length; i++) if (i === C.length || lay(i) !== lay(i0)) { parts.push([lay(i0), Math.max(0, i0 - 2), Math.min(C.length - 1, i + 1)]); i0 = i; }
+  for (const [z, a, b] of parts.sort((p, q) => p[0] - q[0])) { const m = Math.max(3, Math.round((b - a) / 5)), Q = Array.from({ length: m + 1 }, (_, j) => { const c = C[Math.round(lerp(a, b, j / m))]; return [c[0], c[1]]; }); const r = body({ ...o, on: ids.slice(), shadow: 0, pts: Q, w: Array.from({ length: 5 }, (_, j) => W(lerp(C[a][5], C[b][5], j / 4) / len)), flow: (o.flow ?? 0) - C[a][5] / o.k }); ids.push(r.id); out.push({ z, svg: r.svg }); }
+  return out;
 }

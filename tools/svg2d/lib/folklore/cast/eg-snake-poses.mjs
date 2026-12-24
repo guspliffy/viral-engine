@@ -94,7 +94,7 @@ export function orders(t, o = {}) {
 // LONGING (6): sinks in the dark behind her
 export function sinks(t, o = {}) {
   const H = V.LONGING.heads.snake, u = ss(0, 1, o.u ?? 0), k = H.k, y = H.y + 230 * u, h = head({ x: H.x, y, k, yaw: H.yaw, pitch: 4 + 14 * u, t, shade: 1, rim: o.rim ?? R_ICE(1, 0.8), dim: o.dim ?? 0.22, look: [-0.5, 0.2 + 0.6 * u], drip: 0.6 }), n = rear(h, k, t, { dx: 90, dim: (o.dim ?? 0.22) + 0.06, belly: 24, flow: -230 * u / k, rim: o.rim ?? R_ICE(1, 0.7) });
-  const c = body({ pts: [[380, 1830], [700, 1600], [1000, 1640], [1280, 1500]], k: 170, w: [2.6, 2.8], belly: 120, seed: 6, t, flow: 0.08 * t, dim: 0.25, rim: R_AMB(0.5) }), s = n.svg + h.back + h.front + c.svg; return { back: s, front: "", at: h.at, svg: s };
+  const c = body({ pts: [[60, 2120], [330, 1800], [700, 1600], [1000, 1640], [1280, 1500]], k: 170, w: [2.6, 2.8], belly: 120, seed: 6, t, flow: 0.08 * t, dim: 0.25, rim: R_AMB(0.5) }), s = n.svg + h.back + h.front + c.svg; return { back: s, front: "", at: h.at, svg: s };
 }
 // RISE (7) + the leap of CALL (11, near > 0)
 export function rise(t, o = {}) {
