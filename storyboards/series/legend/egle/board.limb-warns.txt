@@ -139,3 +139,4 @@ intended S29a * *  bowl, spoon, a small child's arm, hands at the headcloth
 intended S29b * *  bowl, spoon, a small child's arm, hands at the headcloth
 intended S29c * *  hands at the headcloth
 intended S30 * *  a real run, the free arms pump beside the body
+intended S12b HAND_IN_FACE third.L#0  the same jump, the other hand beside the head, 60 px high (looked at at 12 fps)
