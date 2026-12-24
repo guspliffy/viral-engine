@@ -8,4 +8,5 @@ There is NO second round: after this the shots are built on your parts. Contract
 **X3 MAMA** (own: BASE/people/lobizon-mama.mjs, CAST/lb-mama*.mjs). Items 4, 12, 13.
 **X4 SETS + THINGS** (own: LIB/legend-lb-look.mjs, legend-lb-animals.mjs, legend-lb-props.mjs, legend-lb-farm*.mjs, legend-lb-barn.mjs, legend-lb-house.mjs, legend-lb-room.mjs, CLIP/proof/frames.mjs). Item 6 FIRST (commit it within 5 minutes, the others look at their work in it), then 10, 11, 15. After 6: the moodcheck command in the header of legend-lb-look.mjs must say PASS; look at all night views once. In CLIP/proof/frames.mjs delete `keyB`. X1..X3 send you nothing: if their new option needs another call in frames.mjs, THEY edit that one call and commit only that file.
 Commit own paths often, no push. After the fix: limbgate + headcheck on your own proof board, only what you changed.
+Write your call notes (new options, new default numbers) as 2-6 lines under your own heading in CLIP/fix/CALLS.md (append, commit).
 SHEET: /mnt/project-files/videos/folklore-legend/lobizon/sheets/fix-x1.jpg (x2, x3, x4). REPORT <= 130 words: item / done / still weak / call notes for the scene writers.
