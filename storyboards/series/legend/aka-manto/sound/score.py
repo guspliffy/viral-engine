@@ -101,7 +101,7 @@ cloak = W("L07", "cloak")
 s = Seg("7 drums + HIT", S(7), 0, -13, stop=E(7, -.1), damp=.3)
 for i, t in enumerate([.05, .4, .72, 1.0]): drum(s, S(7, t), .45 + .12 * i)
 drum(s, cloak, 1.0, True); s.drum(TIMP % (1, "v3"), cloak + .01, .9)
-for n in ["G1", "D2", "Ab2", "G3"]: s.note("vc", n, cloak, 1.6, g=.8, swell=(1.4, .1), att=.004, rel=.4, loud=True, hum=False)
+for n in ["G2", "D3", "Ab2", "G4"]: s.note("vc", n, cloak, 1.6, g=.8, swell=(1.4, .1), att=.004, rel=.4, loud=True, hum=False)
 drum(s, cloak + .42, .35); drum(s, cloak + 1.35, .3); drum(s, cloak + 2.2, .25)
 s.note("tuba", "G1", cloak + .4, E(7, -.1) - cloak - .4, g=.6, swell=(.1, 1.1), att=.6, rel=.2, loud=True); s.end()
 # 8: THE WARM WRONG CHORD, soft: warm from the start, the wrong note comes in on "cold"; snatched away with the hand
@@ -187,7 +187,7 @@ for j, (n, ln) in enumerate(MEL):
     t += ln * B
 for b in range(8):
     tb = T0 + b * 2 * B; g = .4 + .08 * b
-    s.note("vcs", BASS[b], tb, 2 * B + .2, g=g, swell=(.7, 1), att=.12, rel=.3); s.note("cbs", midi(BASS[b]) - 12, tb, 2 * B + .2, g=g * .8, att=.14, rel=.3)
+    s.note("vcs", BASS[b], tb, 2 * B + .2, g=g, swell=(.7, 1), att=.12, rel=.3); s.note("cbs", midi(BASS[b]) - (12 if midi(BASS[b]) - 12 >= 30 else 0), tb, 2 * B + .2, g=g * .8, att=.14, rel=.3)
     for q, n in enumerate(PAD[b]): s.note("vla" if q == 0 else "vln", n, tb + .03 * q, 2 * B, g=g * .7, swell=(.8, 1), att=.25, rel=.3, loud=b > 4)
     if b >= 3: s.note("harp", n if False else PAD[b][0], tb + B, .9, g=.2 + .03 * b, att=.002, rel=.2)
 s.end()
@@ -214,7 +214,6 @@ fall = TJ["keys"]["28"][0]; end28 = VE("L27", .15)
 s = Seg("28 brass + line", S(28, .05), 0, -15, stop=end28, damp=.12)
 for inst, n, g in [("tuba", "G1", .8), ("tbn", "D2", .6), ("tbn", "G2", .45)]: s.note(inst, n, S(28, .05), end28 - S(28, .05), g=g, swell=(.2, 1.1), att=1.2, rel=.1, loud=True)
 s.note("cbs", "G1", fall, .9, g=1.0, swell=(1.3, .5), att=.004, rel=.1, loud=True, hum=False)
-line = [("G2", fall), ("A2", W("L27", "It", 0)), ("B2", W("L27", "was", 0) + .0), ("D3", W("L27", "the", 0) + .0), ("G3", W("L27", "coat", -.02))]
 line = [("G2", fall), ("A2", W("L27", "It")), ("B2", W("L27", "It") + .24), ("D3", W("L27", "It") + .52), ("G3", W("L27", "coat", -.02))]
 for j, (n, t) in enumerate(line):
     nx = line[j + 1][1] + .1 if j + 1 < len(line) else end28
