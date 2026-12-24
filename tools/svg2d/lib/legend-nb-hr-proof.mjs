@@ -1,4 +1,4 @@
-// Proof sheets of task D (house, room, cloth things).  USAGE: node tools/svg2d/lib/legend-nb-hr-proof.mjs <grey | shadows | views | things | motion | one:VIEW[:w]> [out dir]
+// Proof sheets of task D (house, room, cloth things).  USAGE: node tools/svg2d/lib/legend-nb-hr-proof.mjs <grey | shadows | views | things | motion | one:VIEW@{json with ; for ,},VIEW#w>   (NODE_PATH=/opt/node-tools/node_modules) [out dir]
 import * as NB from "./legend-nb-look.mjs"; import * as NP from "./legend-nb-plan.mjs"; import * as CL from "./legend-nb-cloth.mjs"; import { house } from "./legend-nb-house.mjs"; import { snap } from "../../../storyboards/series/legend/noppera/tools/snap.mjs";
 import { readFileSync, existsSync } from "node:fs";
 let room = null; if (existsSync(new URL("./legend-nb-room.mjs", import.meta.url))) room = (await import("./legend-nb-room.mjs")).room;
@@ -18,4 +18,4 @@ const L = (label, view, t, o, p) => { const f = frame(view, t, o, p); return { s
 const out = (n) => `${dir}/${n}.jpg`, key = () => ({ svg: `<svg viewBox="0 0 1080 1920"><image href="data:image/jpeg;base64,${readFileSync(REF).toString("base64")}" width="1080" height="1920"/></svg>`, label: "key-i4-v2" });
 if (what === "grey") await snap([key(), L("SHADOWS", "SHADOWS"), L("DOOR 15", "DOOR", 0.4, {}, { who: ["shiro"] }), L("DOOR 16", "DOOR", 0.4, { door: 1 }), L("COUPLE", "COUPLE"), L("DOORFAR 28b", "DOORFAR"), ...(room ? [L("ENTRY", "ENTRY"), L("CLOTH", "CLOTH", 0.4, {}, { mood: "pale" })] : [])], out("hr-grey"), { w: 290, cols: 4 });
 if (what === "shadows") await snap([key(), L("SHADOWS", "SHADOWS", 0.4, {}, { who: ["shiroShadow", "wifeShadow"] })], out("hr-shadows"), { w: 594, cols: 2 });
-if (what.startsWith("one:")) { const [, v, w] = what.split(":"); await snap(v.split(",").map((q) => { const [a, ...r] = q.split("@"), o = r[0] ? JSON.parse(r[0].replace(/'/g, '"').replace(/;/g, ",")) : {}; return L(a, a, 0.4, o, o); }), `${dir}/one.jpg`, { w: +(w ?? 540), cols: 4 }); }
+if (what.startsWith("one:")) { const [v, w] = what.slice(4).split("#"); await snap(v.split(",").map((q) => { const [a, ...r] = q.split("@"), o = r[0] ? JSON.parse(r[0].replace(/'/g, '"').replace(/;/g, ",")) : {}; return L(a, a, 0.4, o, o); }), `${dir}/one.jpg`, { w: +(w ?? 540), cols: 4 }); }
