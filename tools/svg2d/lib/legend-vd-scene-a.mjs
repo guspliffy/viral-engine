@@ -65,7 +65,7 @@ SHOT[1] = (t, x) => {
   const s = x.s, k0 = x.EV.step1[0], hit = seg(s, k0 + .04, k0 + .14) * (1 - .55 * seg(s, k0 + .5, k0 + 1.1)), f = (d) => seg(s, k0 + .04 + d, k0 + .14 + d) * (1 - .6 * seg(s, k0 + .55 + d, k0 + 1.2 + d));
   const fl = (w, d, o = {}) => { const [px, py] = V.ROOM.people[w], u = f(d); return { x: px - 7 * u, y: py + (w === "astrid" ? -4 : 7) * u, ...o }; }, puff = pulse(s, k0, .55), pu = 1 - puff;
   const dust = puff > 0 && s >= k0 ? [-1, -.6, .5, 1].map((d, i) => `<ellipse cx="${r1(925 + d * (34 + 60 * pu))}" cy="${r1(1478 - 16 * pu * (1 + i % 2))}" rx="${r1(9 + 16 * pu)}" ry="${r1(5 + 8 * pu)}" fill="${E.snowLightL}" opacity="${r1(puff * 7) / 10}"/>`).join("") : "";
-  return roomFrame({ t, push: lerp(1, 1.05, ease(x.u)), step: clamp((s - (k0 - .2)) / .25), swing: 16 * damp(s, k0, 2.2, 3), set: { knock: .25 * pulse(s, k0, .14) }, nils: { ...fl("nils", .03, { shake: .3 * hit }), look: [.9, -.1 + .3 * hit] }, mother: fl("mother", .06), astrid: { ...fl("astrid", 0), headYaw: 40 + 6 * hit, look: [.95, .1 * hit], shake: .25 * hit }, over: dust });
+  return roomFrame({ t, push: lerp(1, 1.05, ease(x.u)), step: clamp((s - (k0 - .2)) / .25), swing: 16 * damp(s, k0, 2.2, 3), set: { knock: .25 * pulse(s, k0, .14) }, nils: { ...fl("nils", .03, { shake: .3 * hit }), look: [.9, -.1 + .3 * hit] }, mother: fl("mother", .06), astrid: { ...fl("astrid", 0), headYaw: 40 + 6 * hit, look: [.95, .1 * hit], shake: .25 * hit, blink: 0 }, over: dust });
 };
 
 // ---------------------------------------------------------------- 2 DOORLOW: the latch, twice; the cough lifts him on his toes
