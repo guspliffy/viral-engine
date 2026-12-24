@@ -1,4 +1,6 @@
+<!-- delivered 24 Dec 2026: see DELIVERY.md -->
 # HANDOFF: legend-black-volga (What time is it?; the black car, Eastern Europe; recipe A, all code)
+**STATE: delivered 24 Dec 2026, final/what-time-is-it-1.08x.mp4; clip PR waits for "merge it".**
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
 **STATUS: STORY v2 + LOOK LOCKED AND BUILD ORDERED by Jonny 24 Dec 2026 15:38 Berlin (card "Lock it and build it", cmsg_01YCKTvBCTSRKePBnonvhTQZB28nNLuHPHP3Dp6X4uVgcf).** Voices are not recorded: the build thread records them (lines.json) side by side with the shared pieces.
 ## Decisions

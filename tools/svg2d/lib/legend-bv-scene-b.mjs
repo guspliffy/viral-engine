@@ -135,11 +135,11 @@ const S = {
   },
   // ------------------------------------------------ 26 TIN
   26(t, x) {
-    const C = x.cues, lay = es(C.layIn - 0.15, C.layIn + 0.5, t), aw = es(C.layIn + 0.55, C.layIn + 0.85, t), cl = es(C.layIn + 0.85, C.lidShut, t), m = t < C.layIn + 0.85 ? "lay" : t < C.lidShut + 0.2 ? "close" : "key", ku = es(C.keyTurn - 0.05, C.keyTurn + 0.4, t), kIn = es(C.lidShut + 0.2, C.lidShut + 0.45, t);
-    const k = kitchen("TIN", t, { lid: m === "lay" ? 1 : m === "close" ? 1 - cl : 0, key: m === "key" ? ku : null }), T = V.TIN.tin, h = twoHands(m, { ...T, t, u: m === "lay" ? lay : m === "close" ? cl : ku, away: aw }), F = V.TIN.carFar, w = V.TIN.window;
+    const C = x.cues, lay = es(C.layIn - 0.15, C.layIn + 0.5, t), aw = es(C.layIn + 0.55, C.layIn + 0.85, t), cl = es(C.layIn + 0.85, C.lidShut, t), m = t < C.layIn + 0.85 ? "lay" : t < C.lidShut + 0.1 ? "close" : "key", ku = es(C.keyTurn - 0.05, C.keyTurn + 0.4, t), kIn = seg(C.lidShut + 0.1, C.lidShut + 0.5, t);
+    const k = kitchen("TIN", t, { lid: m === "lay" ? 1 : m === "close" ? 1 - cl : 0, key: m === "key" && kIn > 0.9 ? ku : null }), T = V.TIN.tin, h = twoHands(m, { ...T, t, u: m === "lay" ? lay : m === "close" ? cl : ku, away: aw, come: kIn }), F = V.TIN.carFar, w = V.TIN.window;
     const c = carSide({ x: F.x - 15, y: F.y + 34, w: F.w * 1.25, t, snow: 0.35 + 0.25 * x.u, curtains: 0.3, beam: false }), flakes = clipTo(`M${w.x0},${w.y0}H${w.x1}V${w.y1}H${w.x0}Z`, c.svg + snow(t, { box: [w.x0, w.y0, w.x1, w.y1], power: 0.75, dens: 1.5 }));
     const wt = m === "lay" ? watch(21, 9, 59, { x: h.at.watch[0], y: h.at.watch[1], r: 62, len: 40, crown: 1, rot: lerp(0, 8, lay) }) : m === "close" && cl < 0.75 ? watch(21, 9, 59, { x: k.at.tin.in[0], y: k.at.tin.in[1], r: 62, len: 40, crown: 1, rot: 8 }) : "";
-    void kIn; return G(1.03 + 0.05 * sm(x.u), [520, 1150], [0, 0], k.back + flakes + k.mid + (m === "lay" && aw < 0.02 ? k.front + h.back + wt : wt + k.front + h.back) + h.front + k.light);
+    return G(1.03 + 0.05 * sm(x.u), [520, 1150], [0, 0], k.back + flakes + k.mid + (m === "lay" && aw < 0.02 ? k.front + h.back + wt : wt + k.front + h.back) + h.front + k.light);
   },
   // ------------------------------------------------ 28 FIXED: "Grandma! I fixed your watch!"
   28(t, x) {
@@ -172,6 +172,6 @@ export function hits(x) {
   const C = x.cues; return {
     beamOn: C.beam, spoonsStop: C.beam + 0.2, shadowIn: C.shadowOpens - 0.45, shadowClose: 29.95, cupboardStart: 37.7, cupboardStop: C.pushDone, carLightsOut: C.lightsOut, liftStart: C.lift[0], shoe1: C.shoe1, shoe2: C.shoe2, doorNudge: 46.02, minuteJump: C.jump, laughStart: 49.1, shoesInPicture: 50.9, crumb: C.pullBack[1] + 0.57,
     cupboardSlides: C.slide[0], cupboardSlid: C.slide[1], doorOpens: C.fingers - 0.22, ...Object.fromEntries([0, 1, 2, 3].map((i) => [`doorFinger${i + 1}`, C.fingers + 0.12 + 0.13 * i])),
-    herTick50: T23[0].at, herTick55: T23[1].at, herTick58: T23[2].at, herTick59: 65.1667, handOnWheel: 65.6, wheelRip: C.wheel, fingersSink: C.feel, glassTap1: C.taps2[0], glassTap2: C.taps2[1], fingersBack: C.back, watchInTin: C.layIn + 0.45, lidShut: C.lidShut, keyIn: C.lidShut + 0.3, keyTurn: C.keyTurn, wheelIn: 79.42, tick: C.tick, ...Object.fromEntries([0, 1, 2, 3].map((i) => [`frameFinger${i + 1}`, C.fingersDoor + 0.25 + 0.32 * i])),
+    herTick50: T23[0].at, herTick55: T23[1].at, herTick58: T23[2].at, herTick59: 65.1667, handOnWheel: 65.6, wheelRip: C.wheel, fingersSink: C.feel, glassTap1: C.taps2[0], glassTap2: C.taps2[1], fingersBack: C.back, watchInTin: C.layIn + 0.45, lidShut: C.lidShut, keyIn: C.lidShut + 0.46, keyTurn: C.keyTurn, wheelIn: 79.42, tick: C.tick, ...Object.fromEntries([0, 1, 2, 3].map((i) => [`frameFinger${i + 1}`, C.fingersDoor + 0.25 + 0.32 * i])),
   };
 }
