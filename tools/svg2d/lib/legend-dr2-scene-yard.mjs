@@ -41,7 +41,7 @@ export function P1(S) {
   const mv = mk("pig1", () => N.piggyback({ a: ola(), b: liv(), look: 0.42, fear: 1, phase: RUN1, face: { blink: 0 }, faceB: (q) => ({ expr: "fright", blink: 0, sea: 0.3, seaFrom: 1, look: [0.6, -0.2 - 0.1 * Math.sin(q * 3)] }) }));
   const f = at(mv, S, t), kids = place(f, cam, -0.1, S.z, -14), cap = [0, 0.155, 0.31, 0.465].map((d) => { const p = kids.cam.px(mv.at(t - d).at.cap); return [p[0], p[1]]; }).reduce((a, p) => [a[0] + p[0] / 4, a[1] + p[1] / 4], [0, 0]), c = 1 - S.close;   // the claw follows her, not her bouncing
   const q0 = st(cam, -0.32, 19.7), d = B.draug("climb", { x: q0.x + 9 * Math.sin(t * 2.1), y: q0.y + 26 * S.close + 6 * Math.sin(t * 2.9), m: q0.m * (1 + 0.055 * S.close), t, u: S.lean, wall: Y.wallTop(cam, 0).y, flip: true, hand: [cap[0] + 28 + 44 * c, cap[1] - 34 - 26 * c + 5 * Math.sin(t * 7)], look: cap, part: 0.4, glow: 0.75, sway: Math.sin(t * 2.6) * 0.6 });
-  const H = [[-0.86, 18.55, 1, 1, 1, 1], [0.86, 18.8, 1, -1, 6, 0.92], [0.46, 18.05, 1, 1, 9, 0.95]].map(([x, z, v, side, seed, size], i) => { const p = st(cam, x, z); return S.hands[i] > 0.01 ? D.groundHand({ x: p.x, y: p.y, m: p.m, u: S.hands[i], v, side, t, seed, size }).all : ""; });
+  const H = [[-0.86, 18.55, 1, 1, 1, 1], [0.9, 18.85, 1, -1, 6, 0.92], [0.38, 17.98, 1, 1, 9, 0.95]].map(([x, z, v, side, seed, size], i) => { const p = st(cam, x, z); return S.hands[i] > 0.01 ? D.groundHand({ x: p.x, y: p.y, m: p.m, u: S.hands[i], v, side, t, seed, size }).all : ""; });
   const all = Yd.back + halo(d.at.face[0], d.at.face[1] + 60, 760, 0.55 + 0.06 * Math.sin(t * 5)) + Yd.mid + d.back + Yd.front + Y.shadowUnder(cam, -0.1, S.z, 0.4) + Yd.light + H[0] + H[1] + kids.svg + kicks(cam, t, (q, sd) => [-0.1 + 0.05 * sd, st1(q).z - 0.05], RUN1) + d.front + d.hands + H[2] + scr(d.light);
   return g(DP.push(S.push, [kids.at.cap.x, 900]), all);
 }
@@ -136,7 +136,7 @@ export function P18A(S) {
   return thin(Yd.back + Yd.mid + R.back, 1) + Y.shadowUnder(cam, -2.3, 5.2, 0.6) + thin(kids.svg, 0.8) + R.mid.map((q) => thin(q.svg, q.i > 3 ? 1 : 0.6)).join("") + Yd.front + Yd.light;
 }
 export function P18E(S) {
-  const { t } = S, u = soft(1.7, 3.7, t), cam = { world: "yard", x: 3.5 - 0.12 * u, z: 9.3 + 0.5 * u, h: 2.9, head: -23 + 1.5 * u, f: 1650, hy: 640 + 9 * S.jolt * Math.sin(t * 75) }, Yd = Y.yard(cam, t, { snow: 0.4, seaGlow: 0.6 }), R = D.row(t, { cam, u: S.u, stand: [0, 0, 0, 0, 0, 0, 0, 0.1, 0.1, 0.1, 0.1, 0.1] });
+  const { t } = S, u = soft(1.7, 3.7, t), cam = { world: "yard", x: 3.5 - 0.2 * u, z: 9.3 + 1.7 * u, h: 2.9 - 0.15 * u, head: -23 + 3 * u, f: 1650, hy: 640 + 9 * S.jolt * Math.sin(t * 75) }, Yd = Y.yard(cam, t, { snow: 0.4, seaGlow: 0.6 }), R = D.row(t, { cam, u: S.u, stand: [0, 0, 0, 0, 0, 0, 0, 0.1, 0.1, 0.1, 0.1, 0.1] });
   return Yd.back + Yd.mid + R.back + R.mid.map((q) => q.svg).join("") + Yd.front + Yd.light;
 }
 
