@@ -33,6 +33,6 @@ Frame check 0 FAIL, 0 WARN. 61 arm, hand and foot findings, looked at enlarged, 
 | Part | Target | Actual |
 |---|---|---|
 | Story + look (own thread) | - | $8.59 |
-| Build thread | $56 | read after this message, see the ledger row |
+| Build thread | $56 | **$71.18** (read 24 Dec 20:33 Berlin) |
 
 Time: 15:39 to 20:35 Berlin, with one usage limit pause of about 2 h 10 min. One farm render + one part drawn again.
