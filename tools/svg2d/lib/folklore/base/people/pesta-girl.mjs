@@ -2,6 +2,7 @@
 //   makeRypa({ state: "home" | "wild" | "new", dust: 0..1, id: "girl", colours })
 //     home = mustard wool dress, brown belt, bare feet, one short messy braid over her right shoulder | wild = the same dress torn, brown sheepskin with a rope, foot rags, loose hair (drawn by the head) | new = soft blue dress, sheepskin socks, two braids
 // The colours are those of PE.mood() at the moment of making (a new mood = a new person: cast/pe-girl.mjs keeps one per mood). st.rim = { side: 1 | -1, col, a } draws the thin line of light on cloth and head, st.hd = { x, y, k, yaw, pitch, roll } lays the head exactly.
+// Base moves checked on her (basecheck, home and wild): stand walk kneel crouch floor bed hush sweep scream wake. NOT for her: table (the folded hands sink 0.15 hh into her chin) and dig (one arm layer wrong from the side): use girl("tableSit") and girl("dig") of cast/pe-girl.mjs.
 import * as PE from "../../../legend-pe-look.mjs";
 import { girlHead, GIRL_EXPR, GIRL_B0 } from "../../cast/pe-girl-head.mjs";
 import { legRings } from "../figure.mjs";
