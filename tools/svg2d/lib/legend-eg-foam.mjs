@@ -34,7 +34,7 @@ export const CAMS = {
   SAYS: { hy: 700, f: 1500, h: 1.0, e: [1800, 0], run: 3, out: 0.7, calm: 0.4, lip: 1 },
   WALK: { hy: 860, f: 1600, h: 1.8, e: [1500, 30], run: 5, out: 1.6, calm: 0.7, lip: 1.8 },
   DUNE: { hy: 560, f: 1500, h: 6.2, e: [925, -6], run: 18, out: 6, calm: 2.5, lip: 7, ps: 6 },
-  FEET: { hy: -500, f: 2600, h: 1.34, e: [1560, -4], run: 1.7, out: 0.95, calm: 1.05, lip: 1.05 },
+  FEET: { hy: -500, f: 2600, h: 1.34, e: [1560, -4], run: 1.7, out: 0.95, calm: 1.05, lip: 1.05, idle: 1 },
   HAND: { flat: 1500, e: [1500, -7], run: 1.5, out: 0.98, calm: 1.6, lip: 0.92, ps: 1.2 },
   LAST: { hy: 690, f: 1500, h: 0.577, e: [1338, 1.5], sea: -1, run: 0.62, out: 0.3, calm: 0.7, lip: 0.85, ps: 0.95, fat: 1.15, pat: "close", ridges: [[0.16, 0.8, 0.25], [0.36, 0.9, 0.36], [0.55, 0.75, 0.42]] },
 };
@@ -118,7 +118,7 @@ const redField = (G, red, from) => { const all = G.flat || G.view === "FEET", fa
 // the light that swims on the ground under thin water: the same cells, thin and bright, fat at the knots.   box [x0, y0, x1, y1] on screen, z = size of a cell
 export function lightNet(view, t, o = {}) {
   const G = ground(view), pat = pattern("net"), ps = (G.ps ?? 1) * (o.z ?? 1), [d0, d1] = o.d ?? [0, 1.5], [a0, a1] = span(G, d0), [b0, b1] = span(G, d1), u0 = Math.min(a0, b0), u1 = Math.max(a1, b1), memo = new Map(); let d = "";
-  const at = (id, T) => { const k = id * 64 + T + 32; let v = memo.get(k); if (v) return v; const [vu, vd] = pat.V[id], U = (vu + T * PER) * ps, D = d0 + vd * ps, a = 0.036 * ps, p = G.map(U + a * Math.sin(t * 1.15 + vd * 17 + U * 9 / ps) + a * 0.7 * Math.sin(t * 1.9 + id), D + a * Math.sin(t * 0.95 + U * 13 / ps) + a * 0.7 * Math.cos(t * 1.6 + id * 1.7)); v = [p[0], p[1], (o.w ?? 0.0022) * ps * p[2] * (0.4 + 1.2 * noise(U * 3 / ps + t * 0.4, vd * 3 | 0)), 1]; memo.set(k, v); return v; };
+  const at = (id, T) => { const k = id * 64 + T + 32; let v = memo.get(k); if (v) return v; const [vu, vd] = pat.V[id], U = (vu + T * PER) * ps, D = d0 + vd * ps, a = 0.036 * ps, p = G.map(U + a * Math.sin(t * 1.15 + vd * 17 + U * 9 / ps) + a * 0.7 * Math.sin(t * 1.9 + id), D + a * Math.sin(t * 0.95 + U * 13 / ps) + a * 0.7 * Math.cos(t * 1.6 + id * 1.7)); v = [p[0], p[1], (o.w ?? 0.0022) * ps * p[2] * Math.max(0, 3.4 * noise(U * 4.1 / ps + t * 0.45 + 60, Math.round(vd * 4)) - 1.1), 1]; if (v[2] < 0.35) v[3] = v[2] = 0; v[3] = clamp(v[2] / 1.5); memo.set(k, v); return v; };
   for (let T = Math.floor(u0 / PER / ps); T <= Math.floor(u1 / PER / ps); T++) for (const c of pat.cells) { if (d0 + c.v * ps > d1 || c.v < 0.06) continue; const U = (c.u + T * PER) * ps; if (U < u0 - 0.2 * ps || U > u1 + 0.2 * ps) continue; const p = c.ids.map((id, i) => at(id, T + c.off[i])); if (p.every((v) => v[0] < -20) || p.every((v) => v[0] > 1100) || p.every((v) => v[1] < -20) || p.every((v) => v[1] > 1940)) continue; d += "M" + p.map((v) => `${h5(v[0])} ${h5(v[1])}`).join("L") + "Z" + hole(p, G.sq(p[0][1])); }
   return P(d, o.col ?? M.glint, o.a ?? 0.5, ' fill-rule="evenodd"');
 }
@@ -185,7 +185,7 @@ export const calmEdge = (view, t) => { const G = ground(view), ps = G.ps ?? 1; r
 export function idle(view, t, o = {}) {
   const G = ground(view), ps = G.ps ?? 1, per = o.period ?? 3.3, k = o.k ?? 1, C = []; let s = "";
   for (let i = 0; i < 2; i++) { const c = t / per + i * 0.53 + 9, n = Math.floor(c), u = c - n, up = seg(u, 0.05, 0.42), bk = seg(u, 0.46, 1), amp = (0.22 + 0.16 * hash(n * 3.3 + i)) * k * ps, D = G.calm + 0.42 * ps * (1 - up) - amp * up + (amp + 0.2 * ps) * bk, a = seg(u, 0, 0.12) * (1 - seg(u, 0.8, 1)), sd = 11 + (n % 9) * 3 + i, front = (v) => D + lobes(v / ps, n, sd) * 0.8 * ps; C.push([D, a, sd, front, u, bk]); }
-  C.sort((p, q) => q[0] - p[0]); for (const [, a, sd, front, , bk] of C) { if (a < 0.02) continue; const q = sheet(G, t, { front, seed: sd, streaks: true, w: 1.1 * a * (1 - 0.5 * bk), str: 0.5 + 0.4 * bk, size: 0.62 * (0.3 + 0.7 * a), churn: 0.2, high: 0.3, a, to: 0.7 * ps, ink: Math.min(3, clamp(G.map(0, front(0))[2] * G.lip / 260, 1, 4)) }); s += q.sheet + q.foam; }
+  C.sort((p, q) => q[0] - p[0]); for (const [, a, sd, front, , bk] of C) { if (a < 0.02) continue; const q = sheet(G, t, { front, seed: sd, streaks: true, w: 1.1 * a * (1 - 0.5 * bk), str: 0.5 + 0.4 * bk, size: (G.idle ?? 0.62) * (0.3 + 0.7 * a), churn: 0.2, high: 0.3, a, to: 0.7 * ps, ink: Math.min(3, clamp(G.map(0, front(0))[2] * G.lip / 260, 1, 4)) }); s += q.sheet + q.foam; }
   return s + (o.bodies ? collars(t, o.bodies, 0.5, whiteC(), {}) : "");
 }
 // between the two long fingers, if the caller does not say it better
