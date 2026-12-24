@@ -12,6 +12,7 @@ import { standing } from "./folklore/base/stand.mjs";
 import { reach, within, surf, resetIds } from "./folklore/base/figure.mjs";
 import { mv, Ry } from "./kit/skeleton.mjs";
 import { swinging } from "./folklore/base/swing.mjs";
+import { hand, arm } from "./folklore/base/limbs.mjs";
 const { M, E, clamp, lerp, hash, mix, INK } = DR, { poly, fill, line, clip, ink } = DX;
 
 export const HAS = [4, 5, 8, 24, 25, 26];
@@ -23,7 +24,7 @@ const thin = (s, tol = 0.6) => P.slim(s, tol), g = (tr, s) => `<g transform="${t
 const camOf = (key, move, t0, i, xyk, yaw, tilt = 0.08) => mk("cam:" + key, () => P.camAt(move.at(t0).people[i], xyk, { yaw, tilt }));   // the head stands at xyk at t0; after that the camera is still and the BODY moves
 const show = (move, t, cam, f = null) => P.putAt(f ? f(move.at(t)) : move.at(t), { cam });
 const far = (o) => (b, t) => { const f = SH.farHouse(b, t, { back: 1, ...o }); return f.svg + f.light; };   // what stands outside: sea, boathouse, his back
-const halo = (x, y, r, col, a) => { const id = DR.uid("ha"); return a <= 0.005 ? "" : `<radialGradient id="${id}"><stop offset="0" stop-color="${col}" stop-opacity="${a.toFixed(3)}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="url(#${id})" style="mix-blend-mode:screen"/>`; };
+const halo = (x, y, r, col, a, mode = "screen") => { const id = DR.uid("ha"); return a <= 0.005 ? "" : `<radialGradient id="${id}"><stop offset="0" stop-color="${col}" stop-opacity="${a.toFixed(3)}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="url(#${id})" style="mix-blend-mode:${mode}"/>`; };
 const pushTo = (z, [px, py], [qx, qy]) => `translate(${(qx - px * z).toFixed(2)} ${(qy - py * z).toFixed(2)}) scale(${z.toFixed(4)})`;   // point p of the set lands at q, z times as big
 
 // ================================================================ 4  Grandma's rule; on "help" one dolly past them to the window
@@ -71,10 +72,17 @@ function door8(S) {
 
 // ================================================================ 24  he holds her hand; something hammers
 const cover24 = (S) => { const br = 6 * Math.sin(S.t * 1.3), top = [[262, 1372], [300, 1352 - br], [410, 1362 - br], [560, 1392], [700, 1376], [840, 1354], [905, 1384], [956, 1398]]; return DX.blanket({ pts: [...top, [965, 1470], [930, 1560], [600, 1580], [300, 1570], [250, 1480]], m: 900, t: S.t }) ; };
+// her small hand lies in both of his; h = the blow (he holds on tighter). Three simple hands: his two from below, hers on them, his two thumbs over it.
+function clasp24(at, k, h) {
+  const a = [at.wristR.x, at.wristR.y], b = [at.wristL.x, at.wristL.y], c = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 - 0.02 * h * k], dir = (e, w) => Math.atan2(w[1] - e.y, w[0] - e.x) * 180 / Math.PI, his = { f: M.skin, s: M.skinS, l: M.skinL }, her = { f: mix(M.skinL, "#ffffff", 0.12), s: mix(M.skin, M.skinL, 0.3), l: M.skinL };
+  const R = hand("cover", { x: a[0], y: a[1], ang: 20 - 3 * h, side: 1, k, len: 0.5, skin: his, fdir: dir(at.elbowR, a) }), L = hand("cover", { x: b[0] + 0.05 * k, y: b[1] + 0.05 * k, ang: -4 + 3 * h, side: -1, k, len: 0.5, skin: his, fdir: dir(at.elbowL, b) });
+  const w = [c[0] - 0.17 * k, c[1] + 0.08 * k], sh = [at.herSh.x + 0.1 * k, at.herSh.y + 0.1 * k], el = [w[0] - 0.42 * k, w[1] + 0.55 * k], sl = arm({ from: sh, elbow: el, to: w, k, widths: [0.15, 0.15, 0.13, 0.11], cloth: { f: M.dress, d: M.dressD, l: M.dressL }, cuff: 0.07 }), H = hand("relax", { x: w[0], y: w[1], ang: -20, side: 1, k, len: 0.4, skin: her, fdir: dir({ x: el[0], y: el[1] }, w) });
+  return R.under + L.under + H.under + sl.svg + H.over + R.over + L.over;
+}
 function straw24(S) {
-  const R = DO.home("STRAW", S.t, { hits: S.hits }), m = mk("watch", () => N.watch({ a: ola(), b: liv("sock"), window: 1, y: 0.25, start: S.hits })), W = show(m, S.t, camOf("24", m, 0.3, 0, [410, 940, 195], 4), (f) => { f.people[0].face = { ...f.people[0].face, ...S.face }; return f; });
+  const R = DO.home("STRAW", S.t, { hits: S.hits }), m = mk("watch", () => N.watch({ a: ola(), b: liv("sock"), window: 1, y: 0.25, start: S.hits, clasp: true })), W = show(m, S.t, camOf("24", m, 0.3, 0, [410, 940, 195], 4), (f) => { f.people[0].face = { ...f.people[0].face, ...S.face }; return f; });
   const s = R.at("stool"), c = DO.nightCandle(S.t, { x: s[0], y: s[1], h: 95, shake: 0.4 + 2 * S.hit, power: 1 - 0.35 * S.hit });
-  return g(pushTo(S.z, S.from, S.to), R.back + c.svg + R.mid + W.svg + cover24(S) + g("translate(0 104)", R.mid) + R.front + R.light + c.light);   // the woven cover over the front, the straw heaped once more against it
+  return g(pushTo(S.z, S.from, S.to), R.back + c.svg + R.mid + W.svg + clasp24(W.at, 195, S.hit) + cover24(S) + g("translate(0 104)", R.mid) + R.front + R.light + c.light + halo(W.heads[1].x + 20, W.heads[1].y, 155, "#6e5450", 0.72 - 0.2 * S.hit, "color-dodge") + halo((W.at.wristL.x + W.at.wristR.x) / 2, W.at.wristL.y, 130, "#5c4640", 0.6 - 0.2 * S.hit, "color-dodge"));   // candle light on her sleeping face and on the three hands; the woven cover over the front, the straw heaped once more against it
 }
 
 // ================================================================ 25  Grandma at the dark window; after the second blow she looks round
@@ -117,7 +125,7 @@ export function stateOf(shot, t, x) {
     return { s, t: s, haze: Math.min(1, 0.45 + soft(0, 0.3, s)) * (1 - soft(1.1, 1.9, s) * 0.9), wipe: act5(s).wipe, z: 1.1 + 0.08 * clamp(s / bh) + 0.55 * ease((s - bh + 0.75) / (d - bh + 0.75)), pan: 0.35 * clamp(s / d) + 0.65 * ease((s - bh + 0.75) / (d - bh + 0.75)) };
   }
   if (shot === 8) return { s, t: s, face: { blink: 0 }, z: 1.3 + 0.07 * clamp(s / d), pan: 14 * soft(0.1, 0.6, s) };
-  if (shot === 24) { const H = [0.9, 1.9, 2.9], hit = blow(H), u = ease((s - 0.9) / (d - 0.9)); return { s, t: s, hits: H, hit, face: { light: 1, ...(s < 0.9 ? { blink: 0 } : {}) }, z: lerp(1.02, 1.4, u), from: [lerp(562, 380, u), lerp(980, 1090, u)], to: [540, lerp(980, 1010, u) + 6 * hit] }; }
+  if (shot === 24) { const H = [0.9, 1.9, 2.9], hit = blow(H), u = ease((s - 0.72) / 0.95), v = clamp((s - 1.5) / (d - 1.5)); return { s, t: s, hits: H, hit, face: { light: 1, ...(s < 0.9 ? { blink: 0 } : {}) }, z: lerp(1.02, 1.9, u) + 0.12 * v, from: [lerp(562, 317, u), lerp(980, 1125, u)], to: [540, lerp(980, 1010, u) + 6 * hit] }; }   // on "held her hand" the camera goes in: his face, the three hands, her face
   if (shot === 25) { const H = [0.3, 1.3], hit = blow(H), turn = 1.32; return { s, t: s, hits: H, hit, turn, gt: s < turn ? s : turn + (s - turn) * 1.35, olaLook: [lerp(0.9, 0.7, soft(1.5, 1.7, s)), -0.1], jolt: 5 * hit, z: 1.0 + 0.05 * clamp(s / d) + 0.03 * soft(1.4, 1.9, s) }; }
   if (shot === 26) { const u = soft(0.5, 1.15, s); return { s, t: s, talk: x.talk("L21", t), phew: soft(1.0, 1.45, s), z: lerp(1.45, 1.24, u) + 0.05 * clamp((s - 1.1) / (d - 1.1)), from: [lerp(250, 738, u), lerp(1290, 900, u)], to: [540, lerp(1010, 900, u)] }; }
   return { s, t: s };
