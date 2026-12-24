@@ -7,6 +7,7 @@
 // then reads the triage file (default: the board path with .mjs -> .limb-warns.txt). One line per decision:
 //   intended <shot|*> <KIND|*> <owner|*>  <why, in words>      the pose is meant (a strip around the time was looked at)
 //   real     <shot|*> <KIND|*> <owner|*>  <note>               a glitch: blocks until the finding is gone (fix it in the lib)
+// Cuts inside one shot (framings A / B): export const CUTS = [seconds] in the board, then no pop is measured over them.
 // Owners match exactly, or by prefix up to "#" ("girl.R" matches "girl.R#0"), "*" anywhere is a wildcard. "#" starts a comment.
 // A board that logs no arm or no leg at all gets a NO_ARMS / NO_LEGS finding: a line says why (e.g. "intended * NO_LEGS * only
 // heads and hands in this video"), so a rig that is silent to the checks can't slip through.
@@ -78,13 +79,14 @@ export async function look(board, cells, out, { w = 236, cols = 5, rows = 2 } = 
 }
 
 // the fingerprint: name + content of every code and data file under tools/svg2d and the board's own folder, + the extra libs.
-// The triage file is not in it: it changes no measurement.
+// The triage file is not in it: it changes no measurement. Nor are the small boards slicecheck.mjs puts there for a
+// moment: a builder beside us may take his away while we read.
 const SVG2D = dirname(fileURLToPath(import.meta.url)), SOURCE = /\.(mjs|js|json)$/;
 export function fingerprint(board, libs = []) {
   const h = createHash("sha256"), seen = new Set();
   const add = (f) => { if (!seen.has(f)) { seen.add(f); h.update(f + "\0"); h.update(readFileSync(f)); h.update("\0"); } };
-  const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) { const f = join(d, e.name); if (e.isDirectory()) { if (e.name !== "node_modules") walk(f); } else if (SOURCE.test(e.name)) add(f); } };
-  h.update(resolve(board) + "\0" + libs.join("\0") + "\0"); walk(SVG2D); walk(dirname(resolve(board))); libs.forEach((l) => add(resolve(l)));
+  const walk = (d) => { for (const e of readdirSync(d, { withFileTypes: true }).sort((a, b) => (a.name < b.name ? -1 : 1))) { const f = join(d, e.name); if (e.isDirectory()) { if (e.name !== "node_modules") walk(f); } else if (SOURCE.test(e.name) && !e.name.startsWith(".slicecheck-")) add(f); } };
+  h.update(resolve(board) + "\0" + libs.join("\0") + "\0"); walk(SVG2D); walk(dirname(resolve(board))); add(resolve(board)); libs.forEach((l) => add(resolve(l)));
   return h.digest("hex").slice(0, 24);
 }
 async function measure(board, libs) {
@@ -122,7 +124,8 @@ export async function gate(board, { libs = [], warns = null, fresh = false, keep
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const a = process.argv.slice(2), o = { lib: [], warns: null, look: null, fresh: false }, pos = [];
-  for (let i = 0; i < a.length; i++) { if (a[i] === "--lib") o.lib.push(a[++i]); else if (a[i] === "--warns") o.warns = a[++i]; else if (a[i] === "--look") o.look = a[++i]; else if (a[i] === "--fresh") o.fresh = true; else pos.push(a[i]); }
+  for (let i = 0; i < a.length; i++) { if (a[i] === "--lib") o.lib.push(a[++i]); else if (a[i] === "--warns") o.warns = a[++i]; else if (a[i] === "--look") o.look = a[++i]; else if (a[i] === "--fresh") o.fresh = true;
+    else if (a[i].startsWith("--")) { console.error(`limbgate: unknown option ${a[i]} (this gate always checks the whole film; for a few shots: node tools/svg2d/slicecheck.mjs <board.mjs> --shots 3,4)`); process.exit(2); } else pos.push(a[i]); }
   if (!pos[0]) { console.log("usage: limbgate.mjs <board.mjs> [--lib <lib.mjs> ...] [--warns <file>] [--look <out prefix>] [--fresh]"); process.exit(2); }
   const r = await gate(pos[0], { libs: o.lib, warns: o.warns, fresh: o.fresh });
   console.log(r.text);
