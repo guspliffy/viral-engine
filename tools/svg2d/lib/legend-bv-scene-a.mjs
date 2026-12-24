@@ -40,7 +40,7 @@ function dust(t, { x, y, w, t0, k = 1, n = 34 }) {
 // needles of ice from under his fingertip over the upper left of the dial
 export function icePrint({ x, y, r, rot = 0, u = 1 }) {
   if (u <= 0.01) return ""; const id = BV.uid("ice"), g = (a, d) => { const b = a * D2R; return [Math.cos(b) * d, Math.sin(b) * d]; }, c = [-0.36, -0.42], w = Math.max(1.2, r * 0.013); let L = "", S = "", F = "";
-  for (let i = 0; i < 15; i++) { const a = i * 24 + 14 * (hash(i, 1) - 0.5), len = (0.34 + 0.32 * hash(i, 2)) * clamp(u * 1.5 - 0.5 * hash(i, 3)), e = g(a, len), p = [c[0] + e[0], c[1] + e[1]]; if (len < 0.04) continue; L += `M${f1(c[0] * r)} ${f1(c[1] * r)}L${f1(p[0] * r)} ${f1(p[1] * r)}`;
+  for (let i = 0; i < 15; i++) { const a = i * 24 + 14 * (hash(i, 1) - 0.5), len = (0.42 + 0.4 * hash(i, 2)) * clamp(u * 1.5 - 0.5 * hash(i, 3)), e = g(a, len), p = [c[0] + e[0], c[1] + e[1]]; if (len < 0.04) continue; L += `M${f1(c[0] * r)} ${f1(c[1] * r)}L${f1(p[0] * r)} ${f1(p[1] * r)}`;
     for (const k of [0.45, 0.66, 0.84]) for (const s of [-1, 1]) { const q = [c[0] + e[0] * k, c[1] + e[1] * k], b = g(a + s * 52, len * 0.3 * (1.15 - k)); S += `M${f1(q[0] * r)} ${f1(q[1] * r)}L${f1((q[0] + b[0]) * r)} ${f1((q[1] + b[1]) * r)}`; } }
   F = P(Array.from({ length: 12 }, (_, i) => { const e = g(i * 30, (0.2 + 0.1 * hash(i, 7)) * (0.4 + 0.6 * u)); return [(c[0] + e[0]) * r, (c[1] + e[1] * 1.2) * r]; }));
   return `<clipPath id="${id}"><circle r="${f1(r * 0.86)}"/></clipPath><g transform="translate(${f1(x)} ${f1(y)}) rotate(${f1(rot)})"><g clip-path="url(#${id})" stroke-linecap="round"><path d="${F}" fill="${E.iceL}" opacity=".5"/><path d="${L}${S}" fill="none" stroke="${E.iceD}" stroke-width="${f1(w * 1.9)}" opacity=".5"/><path d="${L}" fill="none" stroke="${E.iceL}" stroke-width="${f1(w * 1.25)}"/><path d="${S}" fill="none" stroke="${E.iceL}" stroke-width="${f1(w * 0.8)}"/></g></g>`;
@@ -55,21 +55,21 @@ function hookSet(t, x, { open, dials = 0.5, church, dialZoom = 1, curtains = 0.4
   const s = yard("HOOK", t, { time: church, dialZoom }), c = car({ win: HK.win, open, t, roof: HK.roof, dials, curtains, snow: 1 });
   return { s, c };
 }
-function hookFingers(u, t, edge) {   // u 0: they hang over the glass, half curled; 1: stretched out to her watch
-  const cu = [0, 1, 2, 3].map((i) => { const v = st(0.1 * (3 - i), 0.1 * (3 - i) + 0.7, u, 4); return lerp([0.5, 0.42, 0.38, 0.5][i], [0.03, 0, 0.02, 0.05][i], v); });
-  return DR.hand({ pose: "over", x: lerp(415, 432, DR.step(u, 5)), y: edge, w: 185, L: lerp(385, 430, DR.step(u, 6)), ang: lerp(84, 66, DR.step(u, 6)), curl: cu, side: -1 });
+function hookFingers(u, t, still = false) {   // u 0: the hand hangs out of the gap, half curled; 1: stretched out, a finger's width before her watch
+  const cu = [0, 1, 2, 3, 4].map((i) => { const j = i === 4 ? 0 : 3 - i, v = st(0.1 * j, 0.1 * j + 0.6, u, 4); return lerp([0.2, 0.16, 0.14, 0.2, 0.25][i], 0, v); }), w = still ? 0 : 1;
+  return DR.hand({ pose: "hang", to: "unroll", u: DR.step(u, 6), x: lerp(306, 318, DR.step(u, 6)) + w * 1.5 * Math.sin(t * 2.1), y: lerp(748, 742, DR.step(u, 6)), L: lerp(425, 446, DR.step(u, 6)), ang: lerp(76, 58, DR.step(u, 6)), side: -1, curl: cu, from: [40, 772] });
 }
 function shot1(t, x) {
   const c0 = x.cues, up = x.shot === "21", l = t - x.t0, q = up ? 1.6 + l : l, cu = c0.unroll;
   const { s, c } = hookSet(q, x, { open: 0.16, church: BP.TIME[1].church, dialZoom: up ? lerp(1, 3.2, ss(c0.up[0], c0.up[1], t)) : 1 });
-  const fu = up ? 1 : lin(cu, cu + 0.95, t), h = hookFingers(fu, q, c.at.edge);
+  const fu = up ? 1 : lin(cu, cu + 0.95, t), h = hookFingers(fu, q);
   const look = up ? [-0.85, -0.05] : at2(t, [[0.42, [-0.62, 0.8]], [0.58, [-1, 0.0]]]);
-  const p = place("lena", null, 3 + q, "HOOK", { snow: 0.7, look, headYaw: up ? 0 : keys(t, [[0.5, 3], [0.9, 0]]), headPitch: up ? 0 : keys(t, [[0.5, 4], [0.95, 0]]), rim: { side: -1, col: E.ice, a: 0.7 } });
-  const w = worn(time(BP.TIME[1].watch, q), p.at, 70), sh = fill([[300, 1330], [470, 1300], [640, 1380], [800, 1560], [860, 1990], [560, 1990], [520, 1640], [430, 1430]], M.carDD, 0.6);
+  const p = place("lena", null, 3 + q, "HOOK", { snow: 0.7, look, blink: up ? 0 : clamp(1 - Math.abs(l - 0.47) / 0.07), headYaw: up ? 0 : keys(t, [[0.5, 3], [0.9, 0]]), headPitch: up ? 0 : keys(t, [[0.5, 4], [0.95, 0]]), rim: { side: -1, col: E.ice, a: 0.7 } });
+  const w = worn(time(BP.TIME[1].watch, q), p.at, 70), sh = fill([[300, 1335], [470, 1310], [640, 1390], [760, 1520], [770, 1660], [600, 1650], [520, 1540], [420, 1420]], M.carDD, 0.6);
   const all = s.back + s.mid + air(q, { layer: "far", lamps: s.at.lamp ? [{ ...s.at.lamp, r: 230, col: M.lampL }] : [] }) + c.inside + h.back + c.glass + c.body + sh + h.front + p.svg + w + breath(q, { x: p.at.mouth[0] - 8, y: p.at.mouth[1], t0: up ? 0.9 : 0.15, dur: 1.5, size: 130, up: 0.9 }) + s.front + s.light + dust(t, { x: 845, y: 402, w: 170, t0: c0.bell2, k: 0.42, n: 60 });
-  if (!up) return cam(1.012 + 0.04 * ss(0, 1.9, l), [560, 1090], [0, 0], all) + air(q, { layer: "mid", seed: 5, skip: face(p, 1.05) }) + air(q, { layer: "near", seed: 5, skip: face(p, 1.05) });
-  const u = ss(c0.up[0], c0.up[1], t), z = Math.exp(lerp(Math.log(1.05), Math.log(3.2), u)) * (1 + 0.03 * lin(c0.up[1], x.t1, t)), y = (px, a, b) => lerp(a, b, u);
-  const px = lerp(560, 845, Math.min(1, u * 1.25)), py = lerp(1090, 300, u), sx = lerp(560, 540, u), sy = lerp(1090, 930, u); void y;
+  if (!up) return cam(1.07 + 0.05 * ss(0, 1.9, l), [500, 1010], [0, 0], all) + air(q, { layer: "mid", seed: 5, skip: face(p, 1.05) }) + air(q, { layer: "near", seed: 5, skip: face(p, 1.05) });
+  const u = ss(c0.up[0], c0.up[1], t), z = Math.exp(lerp(Math.log(1.12), Math.log(3.2), u)) * (1 + 0.03 * lin(c0.up[1], x.t1, t)), y = (px, a, b) => lerp(a, b, u);
+  const px = lerp(500, 845, Math.min(1, u * 1.25)), py = lerp(1010, 300, u), sx = lerp(500, 540, u), sy = lerp(1010, 930, u); void y;
   return cam(z, [px, py], [sx - px, sy - py], all) + `<g transform="translate(0 ${f1(620 * u)})">${air(q, { box: [0, -700, 1080, 1920], seed: 5 })}</g>`;
 }
 const face = (p, k = 1) => [{ x: p.at.head[0], y: p.at.head[1], rx: p.at.k * 0.36 * k, ry: p.at.k * 0.46 * k }];
@@ -78,10 +78,10 @@ function shot31(t, x) {
   const { s, c } = hookSet(l, x, { open, dials: lerp(0.35, 1, d), church: time(BP.TIME[31].church, 0) });
   const f = open > 0.03 ? DR.face({ x: 388, top: HK.win.y0, bottom: c.at.edge, open, full: 545, talk, cog: Math.floor((t - C.down[0]) * 2.5) + (t > w0 ? 1 : 0), t: l, look: [keys(t, [[C.down[1], 0.1], [C.down[1] + 0.2, 0.75]]), 0.25], dials: d }) : "";
   const a = DR.arm({ ...HK.arm31, slip: 1, wear: "hers", t: l, hand: { pose: "hang", side: -1, ang: 97 } });
-  const lk = C.looks, p = place("boy", null, 3 + l, "HOOK", { snow: 0.35, look: at2(t, [[0, [-0.95, -0.35]], [C.down[0] + 0.5, [-0.95, -0.35]], [C.down[1], [-0.95, 0.35]], [lk - 0.12, [-0.95, 0.3]], [lk + 0.08, [-0.45, 0.95]]]), expr: { from: "wonder", to: "polite", u: ss(lk - 0.1, lk + 0.35, t) }, headPitch: keys(t, [[lk, -7], [lk + 0.5, 6]]), headYaw: keys(t, [[lk, -4], [lk + 0.5, 6]]), bare: true, reachU: ss(lk - 0.35, lk + 0.25, t), rim: { side: -1, col: E.ice, a: 0.8 } });
+  const lk = C.looks, p = place("boy", null, 3 + l, "HOOK", { watch: [712, 1400], snow: 0.35, look: at2(t, [[0, [-0.95, -0.35]], [C.down[0] + 0.5, [-0.95, -0.35]], [C.down[1], [-0.95, 0.35]], [lk - 0.12, [-0.95, 0.3]], [lk + 0.08, [-0.45, 0.95]]]), expr: { from: "wonder", to: "polite", u: ss(lk - 0.1, lk + 0.35, t) }, headPitch: keys(t, [[lk, -7], [lk + 0.5, 6]]), headYaw: keys(t, [[lk, -4], [lk + 0.5, 6]]), bare: true, reachU: ss(lk - 0.35, lk + 0.25, t), rim: { side: -1, col: E.ice, a: 0.8 } });
   const z = lerp(1.0, 1.28, ss(x.t0, C.looks - 0.4, t));
   const all = s.back + s.mid + air(l, { layer: "far", lamps: s.at.lamp ? [{ ...s.at.lamp, r: 230, col: M.lampL }] : [] }) + c.inside + f + a.back + c.glass + c.body + a.front + p.svg + breath(l, { x: p.at.mouth[0] - 6, y: p.at.mouth[1], t0: 0.5, size: 110, up: 0.9 }) + s.front + s.light;
-  return cam(z, [400, 1000], [40 * (z - 1) / 0.28, -20 * (z - 1) / 0.28], all) + air(l, { layer: "mid", seed: 5, skip: face(p) }) + air(l, { layer: "near", seed: 5, skip: [...face(p), { x: 420, y: 960, rx: 170, ry: 330 }] });
+  return cam(z, [440, 955], [0, 0], all) + air(l, { layer: "mid", seed: 5, skip: face(p) }) + air(l, { layer: "near", seed: 5, skip: [...face(p), { x: 420, y: 960, rx: 170, ry: 330 }] });
 }
 
 // ---------------------------------------------------------------- 2 the watch
@@ -93,31 +93,32 @@ function shot2(t, x) {
 }
 // ---------------------------------------------------------------- 3a her face at the gap, 13b the voice at her ear
 function shot3a(t, x) {
-  const l = t - x.t0, w1 = x.word("L03", 1), s = yard("GAP", l), c = car({ win: V.GAP.win, open: 0.2, t: l, curtains: 0.5 + 0.5 * Math.sin(l * 2), roof: null }), h = DR.hand({ pose: "over", x: 176, y: c.at.edge, w: 250, L: 400, curl: [0, 1, 2, 3].map((i) => 0.62 + 0.05 * (i % 2) - 0.25 * st(0.15 + i * 0.12, 0.5 + i * 0.12, l, 2)), ang: 78 });
+  const l = t - x.t0, w1 = x.word("L03", 1), s = yard("GAP", l), c = car({ win: V.GAP.win, open: 0.2, t: l, curtains: 0.5 + 0.5 * Math.sin(l * 2), roof: null }), h = DR.hand({ pose: "hang", x: 20, y: c.at.edge - 62, L: 700, ang: 74, side: -1, curl: [0, 1, 2, 3, 4].map((i) => 0.22 - 0.16 * st(0.15 + i * 0.13, 0.5 + i * 0.13, l, 3)), from: [-420, c.at.edge - 10] });
   const p = place("lena", null, 0.4 + l, "GAP", { snow: 0.6, expr: { from: "helpful", to: "stopped", u: ss(w1 - 0.35, w1 + 0.15, t) }, look: at2(t, [[w1 - 0.2, [-0.85, -0.2]], [w1 + 0.1, [-1, -0.3]]]), blink: 0, headYaw: keys(t, [[w1 - 0.1, 0], [w1 + 0.5, 5]]), headPitch: keys(t, [[w1 - 0.1, 0], [w1 + 0.4, -3]]), rim: { side: -1, col: E.ice, a: 0.85 } });
   return cam(1.0 + 0.06 * ss(0, 1.5, l), [420, 940], [0, 0], s.back + s.mid + air(l, { layer: "far" }) + c.inside + h.back + c.glass + c.body + h.front + p.svg + breath(t, { x: p.at.mouth[0] - 20, y: p.at.mouth[1], t0: x.t0 - 0.35, dur: 0.95, size: 260, up: 0.5 }) + s.front + s.light) + air(l + 3, { layer: "front", seed: 5, skip: face(p) });
 }
 function shot13b(t, x) {
   const l = t - x.t0, L = x.LINE.L13, s = yard("GAP", 0.6, { behind: "window" }), go = ss(L.at + 0.05, L.at + 0.3, t);
-  const p = place("lena", "stand", 0.4 + l * 0.25, "GAP", { wear: "open", cap: false, expr: { from: "shout", to: "stopped", u: 1 }, blink: 0, look: [lerp(-0.7, 1, go), lerp(0.15, -0.02, go)], rim: { side: 1, col: E.ice, a: 0.35 + 0.6 * ss(0, 1.6, l) } });
+  const p = place("lena", "stand", 0.4 + l * 0.25, "GAP", { wear: "open", cap: false, expr: { from: "shout", to: "stopped", u: 1 }, blink: 0, look: [lerp(-0.7, 1, go), lerp(0.15, -0.02, go)] });
   // nothing but black behind her ear
   const dark = `<path d="${P([[840, -90], [1180, -90], [1180, 2010], [900, 2010], [820, 1500], [770, 1000], [780, 480]])}" fill="${M.hole}"/>` + fill([[690, -90], [900, -90], [860, 700], [840, 1500], [780, 1300], [730, 700]], M.hole, 0.6);
-  const k = p.at.k, ear = [p.at.head[0] + 0.30 * k, p.at.head[1] + 0.06 * k];
+  const k = p.at.k, ear = [p.at.head[0] + 0.325 * k, p.at.head[1] + 0.03 * k];
   return cam(1.0 + 0.07 * ss(0, 2.3, l), [700, 950], [0, 0], s.back + s.mid + dark + p.svg + frost(ear, k, lin(0.1, 1.9, l)) + s.front + s.light);
 }
-// frost that creeps along the hair from the ear up and forward
+// frost that creeps out of the black over her ear and her hair: feathers of ice, long and short, no two alike
 function frost(e, k, u) {
-  if (u <= 0) return ""; let a = "", b = ""; const N = 26;
-  for (let i = 0; i < N; i++) { const v = i / (N - 1); if (v > u * 1.05) break; const g = clamp((u * 1.05 - v) * 5), ang = (-28 - 118 * v) * D2R, R = k * (0.3 + 0.05 * Math.sin(v * 9)), px = e[0] - 0.29 * k + Math.cos(ang) * R * 1.02, py = e[1] - 0.02 * k + Math.sin(ang) * R * 1.2;
-    for (let j = 0; j < 3; j++) { const q = ang + (hash(i, j) - 0.5) * 2.4, r = k * 0.045 * (0.5 + hash(i, j + 5)) * g; a += `M${f1(px)} ${f1(py)}l${f1(Math.cos(q) * r)} ${f1(Math.sin(q) * r)}`; } b += `M${f1(px)} ${f1(py)}h.1`; }
-  return `<g fill="none" stroke-linecap="round"><path d="${a}" stroke="${E.ice}" stroke-width="${f1(k * 0.011)}" opacity=".7"/><path d="${a}" stroke="${E.iceL}" stroke-width="${f1(k * 0.006)}"/><path d="${b}" stroke="${E.iceL}" stroke-width="${f1(k * 0.012)}"/></g>`;
+  if (u <= 0) return ""; let a = "", b = "", rim = [];
+  for (let i = 0; i < 21; i++) { const an0 = lerp(-196, 60, (i + 0.8 * hash(i, 6)) / 21), an = an0 * D2R, reach = (an0 < -70 && an0 > -165 ? 0.13 + 0.21 * hash(i, 1) : 0.05 + 0.06 * hash(i, 1)) * k, L = reach * clamp(u * 1.35 - 0.35 * hash(i, 2)), bend = (hash(i, 3) - 0.5) * 0.7, P0 = (v) => [e[0] + Math.cos(an + bend * v) * L * v, e[1] + Math.sin(an + bend * v) * L * v]; rim.push([e[0] + Math.cos(an) * L * 0.55, e[1] + Math.sin(an) * L * 0.55]); if (L < 4) continue;
+    a += "M" + [0.1, 0.4, 0.7, 1].map((v) => P0(v).map(f1).join(" ")).join("L");
+    for (let j = 1; j < 7; j++) for (const s of [-1, 1]) { const v = 0.22 + j * 0.115 + 0.03 * s, q = P0(v), w = an + bend * v + s * 0.95, r = L * 0.3 * (1.08 - v) * (0.7 + 0.6 * hash(i * 9 + j, s + 3)); b += `M${q.map(f1).join(" ")}l${f1(Math.cos(w) * r)} ${f1(Math.sin(w) * r)}`; } }
+  return `<path d="${P(rim)}" fill="${E.iceL}" opacity=".34"/><g fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="${a}${b}" stroke="${E.iceD}" stroke-width="${f1(k * 0.009)}" opacity=".45"/><path d="${a}" stroke="${E.iceL}" stroke-width="${f1(k * 0.006)}"/><path d="${b}" stroke="${E.iceL}" stroke-width="${f1(k * 0.0042)}"/></g>`;
 }
 // ---------------------------------------------------------------- 3b the ring
 function shot3b(t, x) {
   const l = t - x.t0, R = x.cues.ring, off = x.cues.letgo, die = x.word("L03", "die"), v = V.WRIST.watch, tight = ss(die - 0.08, die + 0.05, t), tr = tight * 3.2 * Math.sin(t * 61) * (0.6 + 0.4 * Math.sin(t * 17));
   const cl = (i) => Math.min(st(R[i] - 0.02, R[i] + 0.24, t, 3), 1 - 0.75 * st(off, off + 0.12, t, 2)), q = { ...v, y: v.y + tr * 0.4, rot: v.rot + tr * 0.25 }, a = wristArm({ ...q, t: l, pull: 0.75 }), d = door(l, 330);
-  const h = DR.hand({ pose: "ring", x: q.x, y: q.y, rot: q.rot, R: (a.at.strap ?? 125) * 0.86 - 3 * tight, L: 640, close: [0, 1, 2, 3].map(cl), thumb: cl(4) });
-  return cam(1.0 + 0.09 * ss(0, 2.7, l), [560, 1060], [0, 0], d.back + d.front + h.back + a.back + watch(...time(BP.TIME[3].watch, l + 1.4), { ...q, len: a.at.strap, curl: 1 }) + icePrint({ ...q, u: 1 }) + a.front + h.front) + air(l + 5, { layer: "front", seed: 5, dens: 0.5 }) + air(l + 5, { layer: "mid", seed: 6, dens: 0.3 });
+  const h = DR.hand({ pose: "ring", x: q.x, y: q.y, rot: q.rot, R: (a.at.strap ?? 125) * 0.86 - 3 * tight, L: 900, close: [0, 1, 2, 3].map(cl), thumb: cl(4) });
+  return cam(1.3 + 0.1 * ss(0, 2.7, l), [570, 1060], [-30, -60], d.back + d.front + h.back + a.back + watch(...time(BP.TIME[3].watch, l + 1.4), { ...q, len: a.at.strap, curl: 1 }) + icePrint({ ...q, u: 1 }) + a.front + h.front) + air(l + 5, { layer: "front", seed: 5, dens: 0.5 }) + air(l + 5, { layer: "mid", seed: 6, dens: 0.3 });
 }
 // ---------------------------------------------------------------- 4 he drives off
 function shot4(t, x) {
@@ -130,15 +131,17 @@ function shot4(t, x) {
 // ---------------------------------------------------------------- 5 the school
 const tapsAt = (C, t) => { const T = C.taps, o = [0, 0, 0, 0]; T.forEach((q, i) => { const f = i % 4; o[f] = Math.max(o[f], t < q ? st(q - 0.14, q - 0.05, t, 2) : 1 - lin(q, q + 0.034, t)); }); return o; };
 function shot5a(t, x) {
-  const l = t - x.t0, C = x.cues, s = school("INCAR", l), c = inCar({ win: V.INCAR.win, open: 0.42, t: l, dials: 0.5, curtains: 0.4 }), tn = C.turnHead;
+  const l = t - x.t0, C = x.cues, s = school("INCAR", l), c = inCar({ win: V.INCAR.win, open: 0.6, t: l, dials: 0.5, curtains: 0.4 }), tn = C.turnHead;
   const p = place("lena", null, l, "INCAR", { yaw: -78, look: [keys(t, [[tn - 0.12, -0.6], [tn + 0.05, 0.75], [tn + 0.6, 0.1]]), 0.1], headYaw: keys(t, [[tn, 0], [tn + 0.42, 72], [tn + 0.6, 68]]), expr: { from: "calm", to: "afraid", u: ss(tn + 0.35, tn + 0.7, t) } });
   const h = DR.hand({ pose: "over", x: 560, y: c.at.edge, w: 330, L: 560, tap: tapsAt(C, t), black: false });
   return cam(1.0 + 0.05 * lin(x.t0, x.t1, t), [580, 800], [0, 0], s.back + inWin(s.at, p.svg) + s.mid + s.front + s.light + air(l, { power: 0.45, layer: "back" })) + cam(1.0 + 0.02 * lin(x.t0, x.t1, t), [540, 1000], [0, 0], c.glass + c.body + h.front);
 }
 function shot5b(t, x) {
   const l = t - x.t0, s = school("SCHOOL", l, { car: 1 }), dn = ss(0.3, 0.75, l), wr = (1 - ss(0.05, 0.25, l)) * 9;
-  const p = place("lena", null, 0.4 + l, "SCHOOL", { grips: { R: [400 + wr * Math.sin(l * 26), 1330 + 90 * dn], L: [760, 1420] }, look: at2(l, [[0.12, [-0.3, 0.9]], [0.3, [-0.55, 0.1]]]), headPitch: keys(l, [[0.15, 9], [0.55, 0]]), expr: { from: "listen", to: "afraid", u: ss(0.3, 0.8, l) }, blink: l > 0.12 && l < 0.22 ? 1 : 0, rim: { side: -1, col: E.ice, a: 0.8 } });
-  return cam(1.0 + 0.045 * lin(0, 1.2, l), [560, 900], [0, 0], s.back + inWin(s.at, p.svg) + s.mid + s.front + s.light) + air(l + 2, { power: 0.4, layer: "front", dens: 0.8 }) + air(l + 2, { power: 0.4, layer: "mid", dens: 0.4, seed: 8, skip: face(p, 1.1) });
+  const p = place("lena", null, 0.4 + l, "SCHOOL", { grips: { R: [372 + wr * Math.sin(l * 26), 1195 + 80 * dn], L: [760, 1420] }, look: at2(l, [[0.12, [-0.3, 0.9]], [0.3, [-0.55, 0.1]]]), headPitch: keys(l, [[0.15, 9], [0.55, 0]]), expr: { from: "listen", to: "afraid", u: ss(0.3, 0.8, l) }, blink: l > 0.12 && l < 0.22 ? 1 : 0, rim: { side: -1, col: E.ice, a: 0.8 } });
+  const g = p.at.hands.R, pa = (-58 + (wr ? 5 * Math.sin(l * 26 + 1) : 0) + 26 * dn) * D2R, pn = (v, q) => [g[0] + Math.cos(pa) * v - Math.sin(pa) * q, g[1] - 6 + Math.sin(pa) * v + Math.cos(pa) * q].map(f1).join(" ");
+  const pencil = `<path d="M${pn(-122, 0)}L${pn(-92, -11)}L${pn(150, -11)}L${pn(150, 11)}L${pn(-92, 11)}Z" fill="${M.yel}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/><path d="M${pn(-122, 0)}L${pn(-104, -7)}L${pn(-104, 7)}Z" fill="${INK}"/><path d="M${pn(128, -11)}L${pn(150, -11)}L${pn(150, 11)}L${pn(128, 11)}Z" fill="${M.red}" stroke="${INK}" stroke-width="5"/><path d="M${pn(-88, 4)}L${pn(126, 4)}" stroke="${M.yelD}" stroke-width="7" fill="none"/>`;
+  return cam(1.0 + 0.045 * lin(0, 1.2, l), [560, 900], [0, 0], s.back + inWin(s.at, pencil + p.svg) + s.mid + s.front + s.light) + air(l + 2, { power: 0.4, layer: "front", dens: 0.8 }) + air(l + 2, { power: 0.4, layer: "mid", dens: 0.4, seed: 8, skip: face(p, 1.1) });
 }
 // ---------------------------------------------------------------- 6, 7 the arm
 function shot6(t, x) {
@@ -153,27 +156,29 @@ function shot7(t, x) {
 }
 // ---------------------------------------------------------------- 8 her front door
 function shot8a(t, x) {
-  const l = t - x.t0, s = facade("DOORWAY", l, { lamp: 1 }), K = carSide({ x: 215, y: 1640, w: 1560, flip: 1, t: l, lights: 0, open: 0.6, snow: 1, curtains: 0.3 }), stop = x.cues.stop - x.t0;
-  const p = place("lena", null, l + 0.02, "DOORWAY", { y: 985, k: 128, T: { stop }, snow: 0.5, look: [-1, 0.1], expr: { from: "run", to: "afraid", u: ss(stop, stop + 0.25, l) }, rim: { side: -1, col: M.lampL, a: 0.5 } }), g = p.at.ground ?? 1800, fx = p.at.head[0];
+  const l = t - x.t0, s = facade("DOORWAY", l, { lamp: 1 }), K = carSide({ x: 200, y: 1640, w: 1560, flip: 1, t: l, lights: 0, open: 0.6, snow: 1, curtains: 0.3 }), stop = x.cues.stop - x.t0;
+  const p = place("lena", null, l + 0.02, "DOORWAY", { x: 770, y: 985, k: 128, T: { stop: stop - 0.14 }, snow: 0.5, look: [-1, 0.1], expr: { from: "run", to: "afraid", u: ss(stop, stop + 0.25, l) }, rim: { side: -1, col: M.lampL, a: 0.5 } }), g = p.at.ground ?? 1800, fx = p.at.head[0];
   const w = K.at.win, h = DR.hand({ pose: "over", x: lerp(w.x0, w.x1, 0.66), y: K.at.edge, w: 78, L: 130, lod: 1 });
   return cam(1.0 + 0.05 * ss(0, 1.2, l), [600, 1200], [0, 0], s.back + s.mid + air(l, { layer: "far", lamps: s.at.lamp ? [{ ...s.at.lamp, r: 260, col: M.lampL }] : [] }) + K.svg + h.back + h.front + fill([[fx - 120, g - 12], [fx + 20, g - 26], [fx + 170, g - 6], [fx + 100, g + 24], [fx - 60, g + 22]], M.snowDD, 0.75) + p.svg + breath(l, { x: p.at.mouth[0], y: p.at.mouth[1], t0: stop - 0.02, dur: 0.9, size: 90 }) + s.front + s.light) + air(l + 2, { layer: "front", seed: 5 }) + air(l + 2, { layer: "mid", seed: 6, dens: 0.6, skip: face(p, 1.2) });
 }
 function shot8b(t, x) {
   const l = t - x.t0, s = facade("SQUEEZE", l), c = car({ win: V.SQUEEZE.win, open: 0.6, t: l, right: 640, curtains: 0.3, dials: 0.5 }), sp = 0.62, n = Math.floor(l / sp), go = (n + ss(0, 0.75, (l / sp) % 1)) * 26;
-  const p = place("lena", null, l, "SQUEEZE", { x: 715 - go, step: sp, snow: 0.5, look: [-1, 0.45], blink: 0, expr: "held", rim: { side: -1, col: E.ice, a: 0.8 } }), h = DR.hand({ pose: "over", x: 285, y: c.at.edge, w: 180, L: 280, ang: lerp(66, 88, st(0.1, 1.9, l, 9)), curl: [0.25, 0.18, 0.2, 0.3], black: true });
+  const p = place("lena", null, l, "SQUEEZE", { x: 735 - go, step: sp, snow: 0.5, look: [-1, 0.45], blink: 0, expr: "held", rim: { side: -1, col: E.ice, a: 0.8 } }), h = DR.hand({ pose: "over", x: 285, y: c.at.edge, w: 180, L: 280, ang: lerp(76, 94, st(0.1, 1.9, l, 9)), curl: 0, black: true });
   return cam(1.0 + 0.05 * lin(0, 1.95, l), [560, 960], [0, 0], s.back + s.mid + air(l, { layer: "far" }) + p.svg + c.inside + h.back + c.glass + c.body + h.front + s.front + s.light) + air(l + 2, { layer: "front", seed: 5, skip: face(p) });
 }
 // ---------------------------------------------------------------- 9 he checks
 function shot9(t, x) {
   const l = t - x.t0, C = x.cues, s = facade("SLEEVE", l), c = car({ win: V.SLEEVE.win, open: 0.75, t: l, roof: null, dials: 0.7, curtains: 0.2 }), talk = x.talk("L09", t);
-  const down = st(C.sleeveUp + 0.1, C.sleeveUp + 0.85, t, 6) - st(C.release + 0.12, C.release + 0.6, t, 3), ch = DR.chin({ x: 350, y: 640 - 330 * (1 - down), k: 700, talk: talk * 0.4, flip: 1, t: l });
+  const down = st(C.sleeveUp + 0.1, C.sleeveUp + 0.85, t, 6) - st(C.release + 0.12, C.release + 0.6, t, 3), ch = fromBlack(V.SLEEVE.win, DR.chin({ x: 350, y: 640 - 640 * (1 - down) + 5 * talk, k: 700, talk: 0, flip: 1, t: l }), 380, 790);
   const up = st(C.sleeveUp, C.sleeveUp + 0.6, t, 4), rel = st(C.release, C.release + 0.12, t, 2), tr = 1.6 * Math.sin(t * 47) * (1 - rel);
   const p = place("lena", null, l, "SLEEVE", { watch: [610, 1330 + tr], snow: 0.4, look: at2(t, [[C.sleeveUp + 0.2, [-0.6, 0.9]], [C.sleeveUp + 0.6, [-1, -0.1]]]), blink: 0, rim: { side: -1, col: E.ice, a: 0.8 } });
   const W0 = p.at.wrists.L, El = p.at.elbows.L, d = Math.hypot(El[0] - W0[0], El[1] - W0[1]), ux = [(El[0] - W0[0]) / d, (El[1] - W0[1]) / d], nx = [-ux[1], ux[0]], aw = p.at.armW * 0.62, on = (v, q) => [W0[0] + ux[0] * v + nx[0] * q, W0[1] + ux[1] * v + nx[1] * q];
-  const cf = lerp(-10, 210, up), cuff = up < 0.98 ? sleevePiece(on, cf, 300, aw) : "", pin = on(cf + 16, -aw * 0.9);
+  const cf = lerp(-20, 172, up), cuff = up < 0.98 ? sleevePiece(on, cf, 250, aw) : "", pin = on(cf + 16, -aw * 0.9);
   const g = st(C.grip - 0.18, C.grip, t, 3), h = DR.hand({ pose: "pinch", L: 430, ang: 58, side: 1, from: [220, 960], tipAt: { f: "pinch", x: lerp(pin[0] - 120, pin[0], g) - 150 * rel, y: lerp(pin[1] - 190, pin[1], g) - 190 * rel } });
   return cam(1.0 + 0.05 * lin(x.t0, x.t1, t), [560, 1120], [0, 0], s.back + s.mid + c.inside + ch + h.back + c.glass + c.body + p.svg + worn(time(BP.TIME[9].watch, l), p.at, 100) + icePrint({ x: p.at.watch[0], y: p.at.watch[1], r: 100, rot: p.at.watchRot, u: 1 }) + cuff + h.front + s.front + s.light) + air(l + 2, { layer: "front", seed: 5, dens: 0.7, skip: face(p) });
 }
+// something that comes out of the black of a window: clipped to the opening, its upper end sinks into the dark between y0 and y1
+function fromBlack(w, svg, y0, y1) { const a = BV.uid("fb"), b = BV.uid("fg"); return `<clipPath id="${a}"><rect x="${w.x0}" y="${w.y0}" width="${w.x1 - w.x0}" height="${w.y1 - w.y0}"/></clipPath><linearGradient id="${b}" x1="0" y1="${y0}" x2="0" y2="${y1}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${M.hole}"/><stop offset=".3" stop-color="${M.hole}" stop-opacity=".93"/><stop offset=".65" stop-color="${M.hole}" stop-opacity=".45"/><stop offset="1" stop-color="${M.hole}" stop-opacity="0"/></linearGradient><g clip-path="url(#${a})">${svg}<path d="M130 ${w.y0}H580V${y1}H130Z" fill="url(#${b})"/></g>`; }
 // a piece of her green sleeve that still lies over the watch: from v0 (cuff) to v1 along the arm
 function sleevePiece(on, v0, v1, w) { const e = 6, pts = [on(v0, -w), on((v0 + v1) / 2, -w * 1.06), on(v1, -w), on(v1, w), on((v0 + v1) / 2, w * 1.07), on(v0, w)], d = `M${pts.slice(0, 3).map((q) => q.map(f1).join(" ")).join("L")}L${pts.slice(3).map((q) => q.map(f1).join(" ")).join("L")}Z`; return `<path d="${d}" fill="${M.green}" stroke="${INK}" stroke-width="${e}" stroke-linejoin="round"/>` + fill([on(v0 + 8, w * 0.35), on((v0 + v1) / 2, w * 0.5), on(v1, w * 0.4), on(v1, w * 0.95), on(v0 + 8, w * 0.95)], M.greenD, 0.9) + `<path d="M${on(v0 + 34, -w * 0.95).map(f1).join(" ")}L${on(v0 + 34, w * 0.95).map(f1).join(" ")}" stroke="${INK}" stroke-width="3.5" fill="none"/>` + fill([on(v0 - 12, -w * 0.92), on(v0 + 8, -w * 0.96), on(v0 + 8, w * 0.96), on(v0 - 12, w * 0.92)], M.red); }
 // ---------------------------------------------------------------- 12, 13a the shout
@@ -188,26 +193,38 @@ function shot12(t, x) {
 // ---------------------------------------------------------------- 27 many winters
 function shot27a(t, x) {
   const l = t - x.t0, s = yard("YARDDAY", l), p = place("old", null, l, "YARDDAY", { expr: "know", look: [-0.6, 0.6] }), g = V.YARDDAY.gap, K = carSnowed({ x: 520, y: 1420, w: 980, gap: g, t: l });
-  const thr = 0.45, b = place("boy", null, l + 0.2, "YARDDAY", { x: 190 }), k2 = place("kid2", null, l, "YARDDAY", { x: 915, T: { back: 0.05, throw: thr } }), k3 = place("kid3", null, l + 0.35, "YARDDAY", { x: 60, y: 1290, k: 88, yaw: 72 });
+  const thr = 0.9, b = place("boy", null, l + 0.2, "YARDDAY", { x: -400 }), k2 = place("kid2", null, l, "YARDDAY", { x: 915, T: { back: 0.4, throw: thr } }), k3 = place("kid3", null, l + 0.35, "YARDDAY", { x: -1010, y: 1300, k: 90, yaw: 72 });
   const f = lin(thr + 0.08, thr + 0.5, l), sb = f > 0 && f < 1 ? `<circle cx="${f1(lerp(860, 690, f))}" cy="${f1(lerp(1190, 1230, f) - 90 * Math.sin(f * Math.PI))}" r="13" fill="${M.snowL}" stroke="${INK}" stroke-width="4"/>` : "", spl = splat(l - thr - 0.5, 688, 1232);
   const sh = [b, k2, k3].map((q) => fill([[q.at.head[0] - 60, q.at.ground - 6], [q.at.head[0], q.at.ground - 14], [q.at.head[0] + 70, q.at.ground - 4], [q.at.head[0], q.at.ground + 12]], M.snowDD, 0.7)).join("");
-  return cam(1.0 + 0.06 * ss(0, 1.7, l), [620, 1050], [0, 0], s.back + inWin(s.at, p.svg) + s.mid + air(l, { layer: "far", power: 0.45 }) + K + spl + sh + b.svg + k2.svg + k3.svg + sb + s.front + s.light) + air(l + 1, { layer: "front", seed: 5, power: 0.45 }) + air(l + 1, { layer: "mid", seed: 6, power: 0.45, dens: 0.6 });
+  return cam(lerp(2.5, 1.0, ss(0.4, 1.35, l)), [860, 520], [lerp(-300, 0, ss(0.4, 1.35, l)), lerp(400, 0, ss(0.4, 1.35, l))], s.back + inWin(s.at, p.svg) + s.mid + air(l, { layer: "far", power: 0.45 }) + K + spl + sh + b.svg + k2.svg + k3.svg + sb + s.front + s.light) + air(l + 1, { layer: "front", seed: 5, power: 0.45 }) + air(l + 1, { layer: "mid", seed: 6, power: 0.45, dens: 0.6 });
 }
 function splat(u, x, y, k = 1) { if (u <= 0) return ""; const o = clamp(1.6 - u * 0.4); let s = `<path d="${P(Array.from({ length: 11 }, (_, i) => { const a = i / 11 * 6.283, r = 26 * k * (0.6 + 0.8 * hash(i, 5)) * Math.min(1, u * 9 + 0.3); return [x + Math.cos(a) * r, y + Math.sin(a) * r * 0.8]; }))}" fill="${M.snowL}" stroke="${mix(M.snowDD, INK, 0.3)}" stroke-width="3"/>`; if (u < 0.45) for (let i = 0; i < 9; i++) { const a = -0.2 - 2.7 * hash(i, 1), v = 240 * k * (0.5 + hash(i, 2)); s += `<circle cx="${f1(x + Math.cos(a) * v * u)}" cy="${f1(y + Math.sin(a) * v * u + 420 * u * u)}" r="${f1(k * (3 + 5 * hash(i, 3)))}" fill="${M.snowL}"/>`; } return `<g opacity="${clamp(o).toFixed(2)}">${s}</g>`; }
 function shot27b(t, x) {
   const l = t - x.t0, s = yard("MITTEN", l), G = V.MITTEN.gap, S = snowSlit({ ...G, t: l }), bd = st(0.95, 1.6, l, 1), end = x.t1 - x.t0;
-  const h = DR.hand({ pose: "over", x: 470, y: G.y1, w: 340, L: 470, curl: [0.1, 0.06, 0.05 + 0.0 * bd, 0.16], ang: lerp(90, 82, bd) });
-  const tip = [596, 1332], aw = ss(end - 0.24, end + 0.12, l), u = ss(0.1, 1.05, l), m0 = mitten({ x: 700, y: 1290, k: 1, u: 1, t: l }), dx = tip[0] - m0.at.tip[0], dy = tip[1] - m0.at.tip[1], m = mitten({ x: 700 + dx + 260 * aw, y: 1290 + dy + 190 * aw + 5 * Math.sin(l * 7), k: 1, u, t: l });
+  const h = DR.hand({ pose: "hang", x: 330, y: 872, L: 640, ang: 74, side: -1, curl: [0.02 - 0.1 * bd, 0.03, 0.05, 0.1, 0.12], from: [-60, 905] });
+  const tip = [h.at.tips[0][0] + 20, h.at.tips[0][1] + 34], aw = ss(end - 0.24, end + 0.12, l), u = ss(0.1, 1.05, l), m0 = mitten({ x: 700, y: 1290, k: 1, u: 1, t: l }), dx = tip[0] - m0.at.tip[0], dy = tip[1] - m0.at.tip[1], m = mitten({ x: 700 + dx + 260 * aw, y: 1290 + dy + 190 * aw + 5 * Math.sin(l * 7), k: 1, u, t: l });
   return cam(1.0 + 0.05 * lin(x.t0, x.t1, t), [560, 1150], [0, 0], s.back + s.mid + S.back + h.back + S.front + h.front + m.svg + splat(l - (end - 0.27), 905, 1420, 2.2) + s.front + s.light) + air(l + 1, { layer: "front", seed: 5, power: 0.45 }) + air(l + 1, { layer: "mid", seed: 6, power: 0.45, dens: 0.5 });
 }
 // ---------------------------------------------------------------- 30 dusk
 function shot30(t, x) {
-  const l = t - x.t0, C = x.cues, kl = 1 - lin(C.kitchenOut, C.kitchenOut + 0.05, t), s = facade("DUSK", l, { kitchenLight: kl, prints: 1, lamp: 1 }), K = carSide({ x: -40, y: 1660, w: 1180, flip: 1, t: l, lights: 0, open: 0, snow: 0.35, curtains: 0.2 });
-  const hop = l > 1.75 && l < 2.1 ? Math.sin((l - 1.75) / 0.35 * Math.PI) : 0, p = place("boy", null, l + 0.05, "DUSK", { x: 640, y: 1130 - 26 * hop, k: 124, T: { stop: 1.15 }, snow: 0.25, look: [keys(l, [[1.2, 0], [1.6, -0.5], [2.2, 0.2]]), -0.1], rim: { side: 1, col: E.rimW, a: 0.6 } }), g = (p.at.ground ?? 1760) , fx = p.at.head[0];
+  const l = t - x.t0, C = x.cues, kl = 1 - lin(C.kitchenOut, C.kitchenOut + 0.05, t), s = facade("DUSK", l, { kitchenLight: kl, prints: 1, lamp: 1 }), K = carSide({ x: -235, y: 1690, w: 1180, flip: 1, t: l, lights: 0, open: 0, snow: 0.35, curtains: 0.2 });
+  const hop = l > 1.75 && l < 2.1 ? Math.sin((l - 1.75) / 0.35 * Math.PI) : 0, p = place("boy", null, l + 0.05, "DUSK", { x: 820, y: 1165 - 28 * hop, k: 132, T: { stop: 1.15 }, snow: 0.25, look: [keys(l, [[1.2, 0], [1.6, -0.5], [2.2, 0.2]]), -0.1], rim: { side: 1, col: E.rimW, a: 0.6 } }), g = (p.at.ground ?? 1760) , fx = p.at.head[0];
   return cam(1.0 + 0.05 * ss(0, 2.6, l), [560, 1050], [0, 0], s.back + s.mid + air(l, { layer: "far", lamps: s.at.lamp ? [{ ...s.at.lamp, r: 240, col: M.lampL }] : [] }) + K.svg + fill([[fx - 80, g - 8], [fx, g - 18], [fx + 90, g - 4], [fx, g + 18]], M.snowDD, 0.75) + p.svg + breath(l, { x: p.at.mouth[0], y: p.at.mouth[1], t0: 1.35, dur: 1.1, size: 70 }) + s.front + s.light) + air(l + 1, { layer: "front", seed: 5 }) + air(l + 1, { layer: "mid", seed: 6, dens: 0.6, skip: face(p, 1.2) });
 }
 
 const SHOTS = { 1: shot1, 21: shot1, 31: shot31, 2: shot2, "3a": shot3a, "13b": shot13b, "3b": shot3b, 4: shot4, "5a": shot5a, "5b": shot5b, 6: shot6, 7: shot7, "8a": shot8a, "8b": shot8b, 9: shot9, 12: shot12, "13a": shot12, "27a": shot27a, "27b": shot27b, 30: shot30 };
 export const draw = (shot, t, x) => SHOTS[shot](t, x);
 export const NAMES = Object.keys(SHOTS);
-export const hits = (x) => ({});
+// board seconds of every sound in these pictures, from the same constants as the drawings. Arrays = one after the other.
+export const hits = (x) => {
+  const C = x.cues, T = x.T, at = (a, b, n) => Array.from({ length: n }, (_, i) => +(a + (b - a) * (i + 0.5) / n).toFixed(3));   // DR.step(u, n): the moments of the n small steps
+  return {
+    unroll: [3, 2, 1, 0].map((i) => +(C.unroll + 0.95 * (0.1 * (3 - i) + 0.3)).toFixed(3)), fingerDown: C.lay, ice2: [C.lay + 0.06, C.lay + 0.75], breathStops: x.word("L03", 1),
+    ring: C.ring.map((q) => q + 0.2), tighten: x.word("L03", "die") - 0.02, letgo: C.letgo, carPass: [T["4"], T["4"] + 1.6], carNear: T["4"] + 0.42, trail: [T["4"] + 0.25, T["4"] + 0.75],
+    taps: C.taps, turnHead: C.turnHead, pencilStops: T["5b"] + 0.27, armSteps: at(C.armOut, C.armOut + 2.55, 12), sleeveSlip: at(C.slip, C.slip + 0.9, 6), push: at(C.push, C.push + 0.5, 3),
+    run8: [T["8a"], C.stop - 0.14], stop8: C.stop - 0.14, squeezeSteps: at(T["8b"], T["8b"] + 1.86, 3), grip: C.grip, sleeveUp: at(C.sleeveUp, C.sleeveUp + 0.6, 4), chinDown: [C.sleeveUp + 0.1, C.sleeveUp + 0.85], release: C.release,
+    casements: [C.tear, C.tear + 0.2], panDown: [C.silence + 0.06, C.silence + 0.62], sink: at(C.sink[0] + 0.35, C.sink[1] - 0.02, 3), frost: [T["13b"] + 0.1, T["13b"] + 1.9], up: C.up, ledgeSnow: C.bell2,
+    snowballThrow: T["27a"] + 0.98, snowballHit: T["27a"] + 1.4, fingerBend: T["27b"] + 1.28, snowballHit2: x.T["28"] - 0.27, stamps: [0.3, 0.72, 1.15].map((q) => T["30"] + q), hop: T["30"] + 2.1, kitchenOut: C.kitchenOut,
+    windowSteps: at(C.down[0], C.down[1], 12), boySleeve: C.looks, black: C.black,
+  };
+};
