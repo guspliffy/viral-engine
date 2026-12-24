@@ -202,12 +202,12 @@ export function haruSkin(o) {
 const pulled = (g, cols, body) => cols.map((c) => { const id = uid("w"), sc = (c.y1 - c.y0) / (c.s1 - c.s0); return `<clipPath id="${id}"><path d="M${r1(c.x0)},${r1(c.y0)}H${r1(c.x1)}V${r1(c.y1)}H${r1(c.x0)}Z"/></clipPath><g clip-path="url(#${id})"><use href="#${g}" transform="matrix(1 0 0 ${Math.round(sc * 1000) / 1000} 0 ${r1(c.y0 - c.s0 * sc)})"${c.a !== undefined ? ` opacity="${r1(c.a * 100) / 100}"` : ""}/></g>`; }).join("");
 
 // wet ink dragged by a hand: a bundle of bristle marks. from(q) -> [x, y] along the feature, len(q, h) px, drop = how far the top edge has followed. Three layers: a thin film, half-dry streaks, black wet cores
-function bristles(from, n, seed, k, len, drop, a = 1) {
+function bristles(from, n, seed, k, len, drop, a = 1, pull = null) {   // pull(x, y) -> px sideways at a point: all streaks follow the one way of the hand
   const g = ["", "", ""], sway = (v) => k * 0.016 * Math.sin(v * 5 + seed);
   for (let i = 0; i < n; i++) {
     const h = (j) => hash(seed + i * 4.7 + j), q = (i + 0.5 + J(seed + i, 0.6)) / n, [x, y] = from(q), l = len(q, h(1)); if (l < k * 0.008) continue;
-    const y0 = y + drop * (0.55 + 0.45 * h(2)), y1 = Math.max(y0 + k * 0.01, y + l), x1 = x + sway(q) + J(seed + i * 3, k * 0.01), L = h(3) < 0.5 ? 0 : h(3) < 0.84 ? 1 : 2, w = k * [0.03, 0.013, 0.0085][L] * (0.6 + 0.8 * h(4));
-    g[L] += leaf([x, y0], [lerp(x, x1, 0.3) + sway(q + 0.4) * 0.7, lerp(y0, y1, 0.45)], [x1, y1], w);
+    const y0 = y + drop * (0.55 + 0.45 * h(2)), y1 = Math.max(y0 + k * 0.01, y + l); if (pull && y1 - y0 < k * 0.06) continue; const x1 = x + (pull ? pull(x, y1) : sway(q)) + J(seed + i * 3, k * 0.01), L = h(3) < 0.5 ? 0 : h(3) < 0.84 ? 1 : 2, w = k * [0.03, 0.013, 0.0085][L] * (0.6 + 0.8 * h(4));
+    g[L] += leaf([x, y0], [lerp(x, x1, pull ? 0.38 : 0.3) + sway(q + 0.4) * (pull ? 0.35 : 0.7), lerp(y0, y1, 0.45)], [x1, y1], w);
   }
   return P(g[0], M.inkS, 0.13 * a) + P(g[1], M.inkS, 0.36 * a) + P(g[2], M.inkS, 0.82 * a);
 }
@@ -221,17 +221,22 @@ export function wipeFace(o) {
   }
   const e = ss(u), line = top + H * lerp(0.16, 1.02, e), Z = k * 0.44, n = 44, W0 = k * 0.36; let s = "";
   // what the hand has not reached yet
-  if (u < 0.97) {
+  if (u < 0.97 && feat) {
     const cols = [], live = uid("w"), dn = Y(at.chin) - line; let edge = `M-300,2300`;
     for (let i = 0; i < n; i++) { const x0 = cx - W0 + 2 * W0 * i / n, x1 = x0 + 2 * W0 / n + 0.7, z = Math.min(Z, Math.max(2, dn * 0.94)) * (0.84 + 0.09 * Math.sin(i * 0.42 + seed) + 0.04 * Math.sin(i * 1.1) + 0.03 * J(seed + i)); cols.push({ x0, x1, y0: line - k * 0.04, y1: line + z * 0.62, s0: line - k * 0.09, s1: line + z * 0.2 }, { x0, x1, y0: line + z * 0.62 - 0.5, y1: line + z, s0: line + z * 0.2, s1: line + z }); edge += `V${r1(line + z)}H${r1(x1)}`; if (i === 0) edge = `M-300,2300V${r1(line + z)}H${r1(x1)}`; }
     s += `<defs><g id="${g}">${feat}</g></defs><clipPath id="${live}"><path d="${edge}H1500V2300Z"/></clipPath><use href="#${g}" clip-path="url(#${live})"/>${pulled(g, cols)}`;
   }
   // the trail: every feature hangs on the hand as a long bundle of wet bristle marks; the skin behind it is almost clean again
-  const jaw = (x) => top + H * (0.975 - 3 * ((x - cx) / k) ** 2), src = [["browL", 0.1, 20, 0.012], ["browR", 0.1, 20, 0.012], ["eyeL", 0.075, 18, 0.006], ["eyeR", 0.075, 18, 0.006], ["nose", 0.035, 8, 0], ["mouth", 0.12, 20, -0.012]], dry = 1 - 0.45 * seg(run, 0, 0.8); let ink_ = "", wet = "";
+  const jaw = (x) => top + H * (0.975 - 3 * ((x - cx) / k) ** 2), src = [["browL", 0.1, 20, 0.012], ["browR", 0.1, 20, 0.012], ["eyeL", 0.075, 18, 0.006], ["eyeR", 0.075, 18, 0.006], ["nose", 0.035, 8, 0], ["mouth", 0.12, 20, -0.012]], dry = 1 - 0.45 * seg(run, 0, 0.8); let ink_ = "", wet = ""; const drag = (x, y) => ((cx - x) * 0.34 - k * 0.05) * clamp((y - top - H * 0.42) / (H * 0.5)) ** 1.2;   // the hand runs down the face, inwards along the jaw and a little to the left
   for (const [q, [key, w, m, bow]] of src.entries()) {
     const p = at[key] ?? [cx, lerp(Y(at.eyeL), Y(at.mouth), 0.55)], px = X(p), py = Y(p), got = line - py; if (got < k * 0.01) continue; const g_ = Math.min(1, got / (k * 0.12));
-    ink_ += bristles((v) => [px + (v * 2 - 1) * w * k, py - bow * k * (1 - (v * 2 - 1) ** 2)], m, seed + q * 19, k, (v, h) => Math.min(got + k * 0.07, k * (0.2 + 0.5 * h)), Math.min(got * 0.6, k * 0.12) * g_, ia * dry * g_);
+    const edge = (v) => 0.45 + 0.55 * Math.sin(Math.PI * clamp(v)) ** 0.7;   // short at the ends of a feature, long in its middle; one in five runs far
+    ink_ += bristles((v) => [px + (v * 2 - 1) * w * 1.12 * k, py - bow * k * (1 - (v * 2 - 1) ** 2)], m, seed + q * 19, k, (v, h) => Math.min(got + k * 0.07, k * (h > 0.8 ? 0.62 + 0.9 * (h - 0.8) : 0.07 + 0.42 * h ** 1.3) * edge(v)), Math.min(got * 0.5, k * 0.09) * g_, ia * dry * g_, drag);
   }
+  // one smear, not two: a thin wet film the hand has dragged across the nose from eye to eye, ragged where it ran dry
+  if (at.eyeL && at.eyeR) { const ey = (Y(at.eyeL) + Y(at.eyeR)) / 2, got = line - ey, xl = Math.min(X(at.eyeL), X(at.eyeR)) - k * 0.1, xr = Math.max(X(at.eyeL), X(at.eyeR)) + k * 0.1; if (got > k * 0.04) { const f_ = Math.min(1, got / (k * 0.2)), sm = (y0, l, z, sd) => { const N = 15, up = [], lo = []; for (let i = 0; i <= N; i++) { const v = i / N, x = lerp(xl, xr, v) + J(sd + i, k * 0.008), dip = Math.sin(Math.PI * v), y = y0 + k * (0.03 * J(sd + i * 1.3) + 0.045 * dip), yb = Math.min(line + k * 0.03, y + k * l * z * (i % 2 ? 0.35 + 0.25 * hash(sd + i) : 0.55 + 0.6 * hash(sd + i * 2.1)) * (0.5 + 0.5 * dip)); up.push([x, y]); lo.unshift([x + drag(x, yb), yb]); } return smoothPath([...up, ...lo], true, 0.45); };
+    ink_ = P(sm(ey - k * 0.02, 0.5, f_, seed + 3), M.inkS, 0.13 * ia * dry * f_) + P(sm(ey + k * 0.02, 0.32, f_, seed + 8), M.inkS, 0.15 * ia * dry * f_) + ink_
+      + bristles((v) => [lerp(xl, xr, v), ey + k * (0.03 + 0.05 * Math.sin(Math.PI * v))], 9, seed + 77, k, (v, h) => Math.min(got + k * 0.03, k * (0.12 + 0.5 * h * h)), Math.min(got * 0.3, k * 0.05), ia * dry * f_, drag); } }
   // what goes on running: a few black drops of ink, all different, they follow the jaw and only the middle ones fall on the neck
   for (const [i, [key, du, l0, l1, w]] of [["eyeL", -0.045, 0.1, 0.36, 0.0085], ["eyeL", 0.03, 0.2, 0.62, 0.012], ["browL", -0.05, 0.05, 0.2, 0.005], ["eyeR", 0.012, 0.13, 0.52, 0.0095], ["eyeR", 0.058, 0.06, 0.24, 0.006], ["browR", 0.02, 0.22, 0.34, 0.0055], ["mouth", -0.075, 0.03, 0.17, 0.007], ["mouth", 0.022, 0.07, 0.36, 0.0125], ["mouth", 0.09, 0.02, 0.1, 0.005]].entries()) {
     const p = at[key], x = X(p) + du * k, y = Y(p) + k * 0.05, got = line - y; if (got < k * 0.05) continue; const mid_ = Math.abs(x - cx) < k * 0.13, st = y + Math.min(got * 0.4, k * 0.12), end = Math.min(st + k * (l0 + (l1 - l0) * (1 - (1 - run) ** 1.6)) * Math.min(1, got / (k * 0.2)), jaw(x) + (mid_ ? k * 0.2 * run : -k * 0.012));
