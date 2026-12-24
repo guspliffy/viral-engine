@@ -53,14 +53,14 @@ export const st2 = (s, w = { drowned: 0.48, sister: 1.65 }) => {
 };
 export function P2(S) {
   const { t } = S, cam = DP.cam("ROW", { zoom: 1.5, dz: 1.2 - 0.25 * t, dh: 0.3 }), Yd = Y.yard(cam, S.s, { snow: 0.3, seaGlow: 0.6 });
-  const mv = mk("pig2", () => N.piggyback({ a: ola(), b: liv(), look: 0.8, fear: 1, side: "L", faceB: () => ({ sea: 0.12 + 0.2 * NOW.part + 0.4 * NOW.one, seaFrom: 1, look: [lerp(0.55, 0.95, NOW.see) - 0.15 * NOW.eyes, lerp(-0.35, 0.05, NOW.see) + 0.05 * NOW.eyes], expr: { from: "back", to: "awe", u: clamp(0.35 + 0.65 * NOW.see) } }) }));
+  const mv = mk("pig2", () => N.piggyback({ a: ola(), b: liv(), look: 0.8, fear: 1, side: "L", faceB: () => ({ blink: NOW.one > 0 ? 0 : undefined, sea: 0.12 + 0.2 * NOW.part + 0.4 * NOW.one, seaFrom: 1, look: [lerp(0.55, 0.95, NOW.see) - 0.15 * NOW.eyes, lerp(-0.35, 0.05, NOW.see) + 0.05 * NOW.eyes], expr: { from: "back", to: "awe", u: clamp(0.35 + 0.65 * NOW.see) } }) }));
   const f = at(mv, S, t), b = Math.sin(t / BEAT * 2 * TAU), kids = P.putAt(f, { cam: P.camAt(f.people[1], [335 + 5 * Math.sin(t / BEAT * TAU), 1010 + 9 * b, 540], { yaw: -64, tilt: 0.08 }) });
   const d = B.draugHead({ x: lerp(1040, 985, S.near) + 4 * wob(S.s, 1), y: 900 + 6 * wob(S.s, 3), k: 900, yaw: -25, part: S.part, one: S.one, look: [380, 1000], t: S.s, glow: 0.3 + 0.3 * S.one, hang: 1.2, sway: 0.5 * wob(S.s) * (1 - 0.7 * S.one) });
   return g(DP.push(S.push, [640, 960]), Yd.back + Yd.mid + Yd.light + d.back + kids.svg + d.front + scr(d.light));
 }
 
 // ================================================================ 3: the lid comes up
-export const st3 = (s) => ({ t: s, hands: [clamp((s - 0.02) / 0.3), clamp((s - 0.14) / 0.3)], grave: 0.12 + 0.8 * out(0, 0.7, s), tilt: keys([[0.3, 88], [0.5, 81], [0.64, 83.5], [0.96, 69], [1.08, 71.5], [1.3, 70.5]], s), snow: 1 - 0.6 * soft(0.6, 1.1, s), run: s, shake: pop(0.45, 0.2, s) + pop(0.85, 0.25, s) });
+export const st3 = (s) => ({ t: s, hands: [clamp((s - 0.02) / 0.3), clamp((s - 0.14) / 0.3)], grave: 0.12 + 0.8 * out(0, 0.7, s), tilt: keys([[0.3, 88], [0.5, 81], [0.64, 83.5], [0.96, 69.5], [1.06, 71.5], [1.3, 67.5]], s), snow: 1 - 0.6 * soft(0.6, 1.1, s), run: s, shake: pop(0.45, 0.2, s) + pop(0.85, 0.25, s) });
 export function P3(S) {
   const { t } = S, cam = { ...DP.cam("GROUND", { dx: 0.3 - 0.08 * t, dz: -0.13, dh: 0.12, zoom: 1.22 }), hy: 930 + 7 * S.shake * Math.sin(t * 70) }, Yd = Y.yard(cam, t, { graves: (i) => (i === 9 ? S.grave : i === 10 ? 0.2 + 0.1 * t : 0), snow: 0.35 });
   const kids = place(mk("pig3", () => N.piggyback({ a: ola(), b: liv(), look: 0.8, side: "L" })).at(t), cam, -1.75, 13.75 - 2.5 * (S.run - 0.1), -84), L = D.lid({ cam, i: 9, wx: -0.62, wz: 12.8, wy: 0.02, heading: -90, tilt: S.tilt, snow: S.snow, inside: true });
@@ -73,13 +73,14 @@ const W16 = { x: 0.55, z: 20.5, yaw: 42, T: 1.4 };
 export const st16 = (s) => ({ t: s, u: clamp(0.24 + 0.76 * s / W16.T), run: Math.max(0, s - W16.T), hit: s - 1.9, claws: [2.12, 2.32, 2.55, 2.62, 2.72].map((a) => clamp((s - a) / 0.28)), glow: 0.55 + 0.45 * soft(0.6, 2.2, s), come: soft(0.2, 2.1, s), rise: soft(2.2, 3.4, s) });
 export function P16(S) {
   const { t } = S, sh = pop(0, 0.35, S.hit), cam = DP.cam("WALL", { dz: 3.6, dx: -0.35 + 0.1 * soft(0, 2, t), zoom: 1.42, py: 300 + 14 * sh * Math.sin(t * 60) }), Yd = Y.yard(cam, t, { seaGlow: S.glow, waterOver: 0.6 * out(0, 0.5, S.hit) * (1 - 0.35 * soft(0.7, 1.4, S.hit)), snow: 0.4 });
-  const c = S.come, cr = B.crowd(t, { cam, line: [[1.1 - 0.15 * S.rise, 25 - 2.6 * c - 0.9 * S.rise], [-0.75, 24.6 - 1.6 * c], [2.6, 26 - 3 * c]], dir: [0, 0], wave: false, open: 1, part: 1, headLod: t > 1.6 ? 1 : 2, rise: lerp(0.75, 1, c) });
+  const c = S.come, many = (line, headLod) => B.crowd(t, { cam, line, dir: [0, 0], wave: false, open: 1, part: 1, headLod, rise: lerp(0.75, 1, c) }).back;
+  const cr = { back: many([[60, 26], [-0.75, 24.6 - 1.6 * c], [2.6, 26 - 3 * c]], 2) + many([[1.1 - 0.15 * S.rise, 25 - 2.6 * c - 0.9 * S.rise]], 0) };   // only the one in the middle gets the full crust
   const a = W16.yaw * Math.PI / 180, dir = [Math.sin(a), -Math.cos(a)], climb = S.run <= 0, stum = pop(0.02, 0.45, S.run), go = 0.62 + 2.3 * S.run - 0.25 * (1 - Math.exp(-S.run * 5)), X = climb ? W16.x : W16.x + dir[0] * go, Z = climb ? W16.z : W16.z + dir[1] * go;
   const fb = { sea: 0.35, seaFrom: -1 }, mv = climb ? mk("cl16", () => N.piggyback({ a: ola(), b: liv(), mode: "climb", look: 0.8, side: "R", u: () => NOW.u, wet: 0.6, faceB: fb })) : mk("rn16", () => N.piggyback({ a: ola(), b: liv(), look: 0.8, side: "R", wet: 0.6, phase: 0.27 - W16.T / BEAT, lean: () => 16 * NOW.st, faceB: fb }));
-  const kids = place(at(mv, { ...S, st: stum }, t), cam, X, Z, W16.yaw), behind = climb && S.u < 0.42;
+  const gone = DP.at(cam, X, 0, Z).Z < 0.6 || DP.at(cam, X, 0, Z).x > 1750, kids = gone ? { svg: "" } : place(at(mv, { ...S, st: stum }, t), cam, X, Z, W16.yaw), behind = climb && S.u < 0.42;
   const claw = ([x, side, size, an], i) => { const u = S.claws[i]; if (u <= 0) return ""; const p = Y.wallTop(cam, x), dig = soft(0.1, 1.2, t - 2.9 - 0.06 * i), h = B.draugHand({ x: p.x, y: p.y + (lerp(0.12, -0.03, out(0, 0.5, u)) + 0.05 * dig + 0.012 * Math.sin(t * 9 + i * 2) * dig) * p.m, ang: lerp(-70, an, soft(0.3, 1, u)) + 5 * pop(1, 0.2, u), k: size * p.m, side, pose: "lay", t, seed: x + 3 }); return h.back + h.front; };
   const L = [[-0.35, 1, 0.42, 78], [1.05, -1, 0.36, 100], [0.2, -1, 0.34, 66], [1.5, 1, 0.4, 84], [0.66, 1, 0.31, 96]].map(claw).join(""), w = Y.wallTop(cam, 0.4);
-  return thin(Yd.back, 0.8) + thin(cr.back, 0.9) + (behind ? kids.svg : "") + thin(Yd.mid, 0.9) + spray(w, S.hit, 1080) + L + Yd.light + (behind ? "" : kids.svg) + (climb ? "" : kicks(cam, t, () => [X, Z], 0.27 - W16.T / BEAT)) + Yd.front;
+  return thin(Yd.back, 0.8) + thin(cr.back, 0.9) + (behind ? kids.svg : "") + thin(Yd.mid, 0.9) + spray(w, S.hit, 1080) + L + Yd.light + (behind ? "" : kids.svg) + (climb || gone ? "" : kicks(cam, t, () => [X, Z], 0.27 - W16.T / BEAT)) + Yd.front;
 }
 // the wave hits the stones: one breaking body of water jumps up behind the wall, a torn white crest on it, then it falls over the top
 function spray(w, h, wide) {
