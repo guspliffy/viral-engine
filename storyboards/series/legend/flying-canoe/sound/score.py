@@ -19,7 +19,7 @@ def F(n, k, s=0.0): return next(f[1] for f in SH[n]["framings"] if f[0] == k) + 
 def W(i, word, s=0.0): return next(w[1] for w in TJ["lines"][i]["words"] if w[0].lower().startswith(word.lower())) + s
 VE = lambda i, s=0.0: TJ["lines"][i]["voEnd"] + s
 GOD = 78.15                      # where the vowel of "God" really starts in the take (measured; the word list says 78.22)
-STROKE = 1.25                    # one paddle stroke = 1 / .8 s, the catch at the shot's start (CR.paddleAt: phase 0)
+ST16, ST29 = 1 / .6, 1 / .62     # one paddle stroke in 16 and 29 (scene libs: s * .6, s * .62), the catch at the shot's start
 
 I = hc.INST; FIDDLE = "Strings/Solo Violin/"
 I.update({
@@ -62,7 +62,7 @@ class Seg:
         if s.stop: x = x[:int((s.stop - s.t0) * SR)]
         if s.fx is not None: x = s.fx(x)
         if s.stop: k = int(s.damp * SR); x[-k:] *= np.linspace(1, 0, k) ** 2
-        w = int(.4 * SR); e = np.convolve(x * x, np.ones(w) / w, "same"); x = x * 10 ** (s.db / 20) / (np.sqrt(e.max()) + 1e-12)
+        w = int(.4 * SR); cs = np.cumsum(np.concatenate([np.zeros(w), x * x, np.zeros(w)])); e = (cs[w:] - cs[:-w]) / w; x = x * 10 ** (s.db / 20) / (np.sqrt(e.max()) + 1e-12)
         i = int(s.t0 * SR); O = BUS[s.bus]; n = min(len(x), len(O) - i); O[i:i + n] += x[:n]; ROWS.append((s.bus, s.name, s.t0, s.stop or s.t0 + len(x) / SR, s.db))
 
 # ---- THE REEL: 16 bars of 2/4, (note, sixteenths). Its first four notes, A D F# E, are what stays with him and with her.
@@ -149,7 +149,7 @@ for k, (t, n, d) in enumerate([(12.41, "D2", .36), (13.33, "D2", .32), (14.45, "
     s.note("cbs", n, t, d, g=.55 + .05 * k, swell=(1.1, .6), att=.02, rel=.1, loud=k > 2, hum=False); s.note("vcs", midi(n) + 12, t, d, g=.5, swell=(1.1, .6), att=.02, rel=.1, loud=k > 2, hum=False); s.note("vcs", midi(n) + 13, t, d, g=.22, swell=(1, .5), att=.03, rel=.1, hum=False)
 s.end()
 s = Seg("tune", "8 two plucks", S(8, .2), 1.8, -20); s.note("cbp", "D2", S(8, .3), .6, g=.8, att=.002, loud=True, hum=False); s.note("cbp", "G#1", S(8, .85), .9, g=.8, att=.002, loud=True, hum=False); s.end()
-a = W("L08", "words", .1); st = .105                                       # the cheeky turn while the scarf is tied; its button after the last word
+a = W("L08", "church", .2); st = .105                                       # the cheeky turn while the scarf is tied; its button after the last word
 s = Seg("tune", "8 cheeky turn", a, 0, -17, stop=E(8), damp=.08)
 for k, n in enumerate(["F#5", "G5", "F#5", "E5"]): s.bow(n, a + .01 + k * st, st, g=.5, att=.012, rel=.03, hum=False)
 s.bow("D5", a + 4 * st, .13, g=.6, bend=-1.5); t = VE("L08", .06)
@@ -162,15 +162,15 @@ while t < b9 - .05 and i < len(ns):
     s.note("fpz" if midi(ns[i]) >= 55 else "harp", ns[i], t, .4, g=.4 + .05 * i, att=.002, rel=.1, loud=True); s.note("cbp", midi(ns[i]) - 24 if midi(ns[i]) < 62 else midi("A1"), t, .4, g=.4 + .03 * i, att=.002, loud=True); t += .16 - .008 * i; i += 1
 for n in ["A3", "E4", "A4"]: s.note("vla" if midi(n) < 66 else "vln", n, S(9, .25), b9 - S(9, .25), g=.4, swell=(.05, 1.4), att=.2, rel=.004, loud=True)
 s.drum(hc.ROLL % (2, "v5"), S(9, .3), .5, dur=b9 - S(9, .3), swell=(.05, 1), fade=.01); s.end()
-CUT10 = S(10)
-s = Seg("tune", "9B TAKES OFF", b9, 0, -13, stop=CUT10 + .02, damp=.02); reel(s, b9, CUT10, parts=ALL + ["warm", "oct"], swell=(.85, 1.3))
+CUT10 = S(10); G9 = np.ceil(b9 / BEAT) * BEAT       # the dancers and the fiddler of 10 move on t = n * beat (PP.dancers): so does the reel
+s = Seg("tune", "9B TAKES OFF", b9, 0, -13.5, stop=CUT10 + .02, damp=.02); s.bow("A4", b9, G9 - b9 + .01, g=.5, att=.01, rel=.02); reel(s, G9, CUT10, parts=ALL + ["warm", "oct"], swell=(.85, 1.3))
 s.drum(hc.BD % "ff_1", b9, .7); s.drum(hc.CYM % "hit_softmall_roll2_cresc" if os.path.exists(f"{sys.argv[1]}/vsco/" + hc.CYM % "hit_softmall_roll2_cresc") else hc.BD % "f_1", b9, .22, dur=1.7); s.end()
 def room(x):         # the same band, one room further: wood walls, less air; ducks at the knocks without stopping
     y = bpf(x, 110, 2600, 1); n = int(.5 * SR); ir = np.random.RandomState(3).randn(n) * np.exp(-np.arange(n) / SR * 11); ir /= np.sqrt((ir ** 2).sum())
     from scipy.signal import fftconvolve
     y = y + .35 * bpf(fftconvolve(x, ir)[:len(x)], 200, 2400); t = b9 + np.arange(len(y)) / SR
     g = np.interp(t, [CUT10 - .02, K["10"][0] - .02, K["10"][0], K["10"][2] + .25, K["10"][2] + .65], [1, .4, .3, .3, 1]); return y * g * (t >= CUT10 - .01)
-s = Seg("tune", "10 the room dances", b9, 0, -18, stop=S(11, .05), damp=.05, fx=room); reel(s, b9, S(11)); s.end()
+s = Seg("tune", "10 the room dances", b9, 0, -18, stop=S(11, .05), damp=.05, fx=room); reel(s, G9, S(11)); s.end()
 s = Seg("tune", "11 fiddle sings over the kiss", S(11), 0, -18, stop=E(11, .02), damp=.03)
 end = slow(s, [("A4", .42), ("D5", .42), ("F#5", .95), ("E5", .32), ("D5", .5), ("B4", .4), ("A4", .6)], S(11, .02), g=.55, loud=True, att=.06, swell=(.8, 1.05))
 for t, n in [(S(11, .02), "D3"), (S(11, 1.8), "G3")]: s.note("harp", n, t, 1.6, g=.35, att=.002); s.note("harp", midi(n) + 7, t + .12, 1.5, g=.28, att=.002); s.note("harp", midi(n) + 16, t + .24, 1.4, g=.25, att=.002)
@@ -183,7 +183,7 @@ s = Seg("tune", "12A dance, stops on 'Don't ask.'", S(12), 0, -17, stop=W("L12",
 # ================================================================ 13-17
 s = Seg("tune", "13 fiddle, tender", S(13, .1), 0, -22, stop=E(13, .1), damp=.35)
 slow(s, [("A4", .5), ("D5", .5), ("F#5", .8), ("E5", .3), ("D5", .5), ("B4", .5), ("A4", 1.0)], S(13, .12), g=.5, att=.09); s.end()
-brush = F(14, "B", .9)
+brush = F(14, "B", .64)
 s = Seg("tune", "14 limping, one wrong note", S(14, .05), 0, -19, stop=brush + .62, damp=.12)
 t = S(14, .08); long_, short = .36, .17; seq = [n for b in TUNE[:4] for n, _ in b] * 2; i = 0
 while t < brush - .22:
@@ -197,9 +197,9 @@ s = Seg("tune", "15 single plucks stop with the tracks", S(15), 0, -22, stop=sto
 for k, n in enumerate(["A4", "D5", "F5", "E5", "D5"]): s.note("fpz", n, S(15, .12 + .5 * k), .8, g=.6, att=.002, loud=True); s.note("harp", midi(n) - 12, S(15, .12 + .5 * k), .8, g=.25, att=.002)
 s.end()
 s = Seg("dark", "16 low strings + a drum a stroke", S(16), 0, -17, stop=S(17), damp=.06)
-for k, (n, m) in enumerate([("D2", "D3"), ("Bb1", "F3"), ("Eb2", "Gb3")]):
-    t = S(16, .02 + STROKE * k); L = min(STROKE - .12, S(17) - t)
-    s.drum(hc.GIANT % "f_1", t, .8 + .1 * k); s.drum(hc.BD % "mp_1", t, .6)
+for k, (n, m, h) in enumerate([("D2", "D3", 0), ("Bb1", "F3", .5), ("Eb2", "Gb3", 1), ("C#2", "G3", 1.5)]):
+    t = S(16, .02 + ST16 * h); L = min(ST16 / 2 - .1, S(17) - t)
+    if k % 2 == 0: s.drum(hc.GIANT % "f_1", t, .9 + .1 * k); s.drum(hc.BD % "mp_1", t, .7)
     for inst, q, g in [("cbs", n, .7), ("vcs", midi(n) + 12, .55), ("vc", m, .4)]: s.note(inst, q, t, L, g=g * (1 + .2 * k), swell=(.35, 1.1), att=.12, rel=.14, loud=k > 0, hum=False)
 s.end()
 touch, hiss = F(17, "B", .35), S(18)
@@ -208,11 +208,11 @@ s = Seg("tune", "17 happy, slips a half tone, breaks", S(17), 0, -16, stop=hiss 
 reel(s, S(17, .01), touch, bar=4, parts=ALL + ["oct"]); reel(s, touch + .03, hiss + .04, bar=6, q=Q * 1.12, parts=["fiddle", "twin", "bass", "low", "feet"], shift=slip)
 s.bow("C5", hiss - .33, .36, g=.9, bend=-7, swell=(.8, 1.6), rel=.01, hum=False); s.end()
 # ================================================================ 18-22
-rear, clench = F(18, "B"), F(18, "B", .5)
+rear, clench = F(18, "B"), F(18, "B", .34)
 s = Seg("dark", "18 stabs: rear, clench; tremolo at the edge", hiss, 0, -13, stop=W("L18", "Then", .0), damp=.03)
 for j, n in enumerate(["E5", "F5", "Bb5"]): s.note("vln", n, hiss + .02 + .1 * j, rear - hiss - .02, g=.4, swell=(.06, 1.3), glide=1.5, att=.1, rel=.02, loud=True)
 hit(s, rear); hit(s, clench, ns=("Eb2", "A2", "E3", "Bb3"), hi=("Eb4", "A4", "E5"), g=.95)
-for k in range(4): s.note("spc", ["D2", "Eb2", "D2", "Gb2"][k], rear + .13 + .12 * k if k < 3 else clench + .16, .3, g=.7, loud=True, att=.002)
+for k in range(4): s.note("spc", ["D2", "Eb2", "D2", "Gb2"][k], rear + .1 + .08 * k if k < 3 else clench + .16, .3, g=.7, loud=True, att=.002)
 c = F(18, "C")
 for k, (t, n) in enumerate([(c + .02, "D3"), (c + .14, "Eb3"), (c + .26, "Gb3")]): s.note("spc", n, t, .4, g=.8, loud=True, att=.002, hum=False); s.note("spc", midi(n) + 12, t, .4, g=.5, loud=True, att=.002, hum=False)
 for n, g1 in [("Eb5", .3), ("E5", -.3), ("A5", .4)]: s.note("vln", n, c + .3, S(19, .1) - c - .3, g=.42, swell=(.25, 1.1), glide=g1, att=.15, rel=.03, loud=True)
@@ -232,36 +232,36 @@ s = Seg("dark", "22A high strings fall", S(22), 0, -18, stop=F(22, "B"), damp=.2
 for n, g in [("A5", .5), ("Bb5", .4), ("E6", .3)]: s.note("vln", n, S(22, .05), 1.65, g=g, swell=(.5, .8), glide=-19, att=.15, rel=.3, loud=True, hum=False)
 s.note("vla", "Eb4", S(22, .3), 1.4, g=.35, swell=(.4, .7), glide=-14, att=.2, rel=.3, loud=True); s.end()
 # ================================================================ 23-24: the whole phrase, warm, with its end; then on, and dead on "God"
-s = Seg("tune", "23-24 THE TUNE WHOLE, dead on 'God'", S(23), 0, -13.5, stop=GOD, damp=.04)
+s = Seg("tune", "23-24 THE TUNE WHOLE, dead on 'God'", S(23), 0, -12.5, stop=GOD, damp=.04)
 reel(s, S(23, .0), GOD, bar=4, parts=ALL + ["oct", "sect", "warm", "harp"]); s.end()
 # ================================================================ 26-27
 a, roll = W("L23", "What"), F(27, "A", .04)
-s = Seg("dark", "26 deep strings + brass grow", a, 0, -14, stop=roll, damp=.008)
+s = Seg("dark", "26 deep strings + brass grow", a, 0, -14.5, stop=roll, damp=.008)
 for j, (inst, n) in enumerate([("cbs", "D2"), ("tuba", "D2"), ("vcs", "D3"), ("tbn", "Ab2"), ("vc", "Eb3"), ("tbn", "Eb3"), ("vla", "A3"), ("vln", "Bb4")]):
-    t = a + .02 + .17 * j; s.note(inst, n, t, roll - t, g=.55, swell=(.05, 1.5), glide=1.2, att=.25, rel=.006, loud=j > 1, hum=False)
+    t = a + .02 + .17 * j; s.note(inst, n, t, roll - t, g=.55, swell=(.03, 1.9), glide=1.2, att=.25, rel=.006, loud=j > 1, hum=False)
 s.drum(hc.ROLL % (2, "v5"), VE("L23", .1), .9, dur=roll - VE("L23", .1), swell=(.05, 1.3), fade=.008); s.end()
-bb = F(27, "B"); BITE = F(27, "B", 1.6)
-s = Seg("dark", "27A they fall", roll, 0, -10.5, stop=bb + .1, damp=.1)
+bb = F(27, "B"); BITE = F(27, "B", 1.55)
+s = Seg("dark", "27A they fall", roll, 0, -12.5, stop=bb + .1, damp=.1)
 hit(s, roll, ns=("D2", "Ab2", "Eb3", "A3", "Bb3"), hi=("D4", "Ab4", "Eb5", "E5"), dur=1.4); s.drum(hc.GIANT % "ff_1", roll, 1.0); s.drum(hc.GONG % "f", roll, .35, dur=1.4)
 for n in ("A5", "Bb5", "Eb6"): s.note("vln", n, roll + .1, 1.3, g=.42, swell=(1.1, .6), glide=-17, att=.03, rel=.1, loud=True)
 s.drum(FALL % "D2_1", roll + .3, .55, dur=1.1); s.drum(FALL % "G#2_1", roll + .62, .5, dur=.9)
 t, i = roll + .26, 0
 while t < bb: s.drum(hc.BD % "f_1" if i % 2 == 0 else hc.GIANT % "f_1", t, .7); s.note("spc", ["C2", "Db2", "C2", "Gb2"][i % 4], t, .3, g=.8, loud=True, att=.002); t += .2; i += 1
 s.end()
-s = Seg("dark", "27B rises to the bite", bb, 0, -11, stop=BITE - .012, damp=.01)
+s = Seg("dark", "27B rises to the bite", bb, 0, -12, stop=BITE - .07, damp=.01)
 for j, (inst, n) in enumerate([("vc", "D3"), ("vc", "Eb3"), ("tbn", "D3"), ("vla", "A3"), ("vla", "Bb3"), ("vln", "E4"), ("vln", "F4"), ("vln", "B4")]):
-    t = bb + .02 + .1 * j; s.note(inst, n, t, BITE - t, g=.42, swell=(.12, 1.5), glide=8, att=.15, rel=.005, loud=True, hum=False)
+    t = bb + .02 + .1 * j; s.note(inst, n, t, BITE - t, g=.42, swell=(.05, 1.9), glide=8, att=.15, rel=.005, loud=True, hum=False)
 t, i = bb + .05, 0
-while t < BITE - .06: u = (t - bb) / 1.6; s.drum(hc.BD % "f_1" if i % 2 else hc.GIANT % "f_1", t, .5 + .5 * u); s.note("spc", midi("D2") + int(u * 8), t, .3, g=.6 + .4 * u, loud=True, att=.002); t += .24 - .13 * u; i += 1
+while t < BITE - .12: u = (t - bb) / 1.6; s.drum(hc.BD % "f_1" if i % 2 else hc.GIANT % "f_1", t, .25 + .75 * u); s.note("spc", midi("D2") + int(u * 8), t, .3, g=.6 + .4 * u, loud=True, att=.002); t += .24 - .13 * u; i += 1
 s.end()
 # ================================================================ 28-31: a year later
 s = Seg("tune", "28 three notes, far away", S(28, .5), 0, -23, stop=E(28, .12), damp=.3, fx=lambda x: bpf(x, 300, 2300))
 for n, t, d in [("A4", .55, 1.0), ("D5", 1.65, 1.0), ("F5", 2.75, 1.0)]: s.bow(n, S(28, t), d, g=.5, loud=False, att=.16, rel=.45, swell=(.8, .7), skip=.02); s.note("psb", midi(n), S(28, t), d + .3, g=.16, att=.25, rel=.6)
 s.end()
 s = Seg("dark", "29 the tune as a march", S(29), 0, -13.5, stop=W("L25", "Give", -.02), damp=.04)
-q = STROKE / 8; MARCH = [[("A2", 2), ("D3", 2), ("F3", 3), ("E3", 1)], [("D3", 2), ("Bb2", 2), ("A2", 4)], [("A2", 2), ("D3", 2), ("Eb3", 4)]]
-for b in range(3):
-    t = S(29, .02 + b * STROKE); g = .8 + .15 * b; s.drum(hc.GIANT % "ff_1", t, .9 * g); s.drum(hc.BD % "ff_1", t, .8 * g); s.drum(hc.GIANT % "f_1", t + 4 * q, .5 * g); s.drum(hc.BD % "mp_1", t + 6 * q, .5 * g); s.drum(hc.BD % "mp_1", t + 7 * q, .5 * g)
+q = ST29 / 8; MARCH = [[("A2", 2), ("D3", 2), ("F3", 3), ("E3", 1)], [("D3", 2), ("Bb2", 2), ("A2", 4)], [("A2", 2), ("D3", 2), ("Eb3", 4)]]
+for b in range(2):
+    t = S(29, .02 + b * ST29); g = .8 + .15 * b; s.drum(hc.GIANT % "ff_1", t, .9 * g); s.drum(hc.BD % "ff_1", t, .8 * g); [s.drum((hc.GIANT if j == 4 else hc.BD) % ("f_1" if j == 4 else "mp_1"), t + j * q, .5 * g) for j in (4, 6, 7) if t + j * q < E(29, -.05)]
     p = 0
     for n, ln in MARCH[b]:
         tn = t + p * q
@@ -272,8 +272,8 @@ HIT30 = F(30, "B", .75)
 s = Seg("dark", "30B the cross flies: up", F(30, "B"), 0, -17, stop=HIT30 - .005, damp=.01)
 for j, n in enumerate(["D4", "F4", "A4", "D5"]): s.note("vla" if j < 1 else "vln", n, F(30, "B", .02 + .09 * j), HIT30 - F(30, "B", .02 + .09 * j), g=.45, swell=(.1, 1.4), glide=7, att=.05, rel=.005, loud=True, hum=False)
 s.drum(hc.ROLL % (3, "v5"), F(30, "B", .1), .7, dur=.64, swell=(.1, 1.2), fade=.005); s.end()
-CRASH = F(31, "B", .12)
-s = Seg("dark", "30B-31 hit, up with the scream, it tears", HIT30, 0, -10.5, stop=CRASH + .55, damp=.35)
+CRASH = F(31, "B", .02)
+s = Seg("dark", "30B-31 hit, up with the scream, it tears", HIT30, 0, -12, stop=CRASH + .55, damp=.35)
 hit(s, HIT30, ns=("C2", "Gb2", "Db3", "G3"), hi=("C4", "Gb4", "Db5", "D5"), dur=.9)
 for j, (inst, n) in enumerate([("vln", "G4"), ("vln", "Ab4"), ("vln", "Db5"), ("vla", "D4"), ("vc", "Eb3")]): t = HIT30 + .12 + .05 * j; s.note(inst, n, t, S(31) - t, g=.42, swell=(.4, 1.4), glide=9, att=.05, rel=.02, loud=True)
 for k in range(5): s.drum(hc.BD % "f_1", HIT30 + .3 + .15 * k, .5 + .08 * k)

@@ -1,5 +1,5 @@
 {
-"scale": 0.7333,
+"scale": 0.8891,
 "segments": [
 [
 "dark",
@@ -46,7 +46,7 @@
 [
 "tune",
 "8 cheeky turn",
-26.314,
+26.083,
 27.233,
 -17
 ],
@@ -62,7 +62,7 @@
 "9B TAKES OFF",
 28.367,
 30.153,
--13
+-13.5
 ],
 [
 "tune",
@@ -103,7 +103,7 @@
 "tune",
 "14 limping, one wrong note",
 45.35,
-49.32,
+49.06,
 -19
 ],
 [
@@ -167,34 +167,34 @@
 "23-24 THE TUNE WHOLE, dead on 'God'",
 73.833,
 78.15,
--13.5
+-12.5
 ],
 [
 "dark",
 "26 deep strings + brass grow",
 81.833,
 83.773,
--14
+-14.5
 ],
 [
 "dark",
 "27A they fall",
 83.773,
 85.333,
--10.5
+-12.5
 ],
 [
 "dark",
 "27B rises to the bite",
 85.233,
-86.821,
--11
+86.713,
+-12
 ],
 [
 "tune",
 "28 three notes, far away",
 88.833,
-92.433,
+92.053,
 -23
 ],
 [
@@ -215,8 +215,8 @@
 "dark",
 "30B-31 hit, up with the scream, it tears",
 96.583,
-99.503,
--10.5
+99.403,
+-12
 ],
 [
 "tune",
