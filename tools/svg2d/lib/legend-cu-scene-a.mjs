@@ -155,21 +155,22 @@ function s7(t, x) {
 
 // ================================================================ GIANT: 9
 const HHM = 0.5;                                                                                  // his head in metres on this mud (k 130 where the plan has him)
-const K9 = (x) => { const q = w8(x), wh = beat(x, "whistle")[0] ?? x.d - 1.3; return { frogs: [q.w("L11", 4), q.ve("L11") + 0.2, q.w("L11", 5)], whistle: wh, foot: Math.max(1.2, wh - 1.1), stop: wh + 0.16 }; };
-const stepRate = 0.67;
+const K9 = (x) => { const q = w8(x), wh = beat(x, "whistle")[0] ?? x.d - 1.3, frogs = [q.w("L11", 4), q.ve("L11") + 0.2, q.w("L11", 5)], stop = Math.min(q.ve("L11") + 0.3, wh - 0.5), steps = Math.round((0.2 + 0.67 * (stop - 0.15)) * 2) / 2; return { frogs, sees: [...frogs].sort((a, b) => a - b), whistle: wh, stop, steps, rate: (steps - 0.2) / (stop - 0.15) }; };   // steps = where his walk ends: both feet on the ground
+const SEEN9 = [[768, 772, 118], [306, 772, 175], [372, 790, 250]];                              // deep between the trunks: where it stands when a frog stops, a little nearer every time [x, y, h]
 function s9(t, x) {
-  const s = x.s, k = K9(x), sw = Math.min(s, k.stop), st = 0.2 + stepRate * sw, late = Math.max(0, s - k.stop);
-  CU.mood(x.mood); const cam = F.forest("GIANT", { t: 0, frogs: false }).at.cam, Y = 2.95 - 0.8 * sw, g = cam.project([0.05, Y, 0]), kk = HHM * g.s;
-  const fz = k.frogs, still = (i) => seg(s, fz[i], fz[i] + 0.15), snapUp = seg(s, k.whistle + 0.05, k.whistle + 0.19);
+  const s = x.s, k = K9(x), sw = s < k.stop - 0.3 ? s : k.stop - 0.15 - 0.15 * (1 - lin(s, k.stop - 0.3, k.stop)) ** 2, st = 0.2 + k.rate * sw, late = Math.max(0, s - k.stop + 0.1), calm = seg(s, k.stop - 0.2, k.stop + 0.1), wh = s >= k.whistle;
+  CU.mood(x.mood); const cam = F.forest("GIANT", { t: 0, frogs: false }).at.cam, Y = 2.75 - 0.8 * sw, g = cam.project([0.05, Y, 0]), kk = HHM * g.s;
+  const fz = k.frogs, still = (i) => seg(s, fz[i], fz[i] + 0.15), snapUp = go(s, k.whistle + 0.03, k.whistle + 0.16, 0.18);
   const o = { pose: "walk", step: st, yaw: 14, stride: 0.8, k: kk, x: g.x, y: 0, gun: "back", belt: true, t };
-  const probe = man({ ...o, y: 900, step: 0.25 }), y = g.y - (probe.at.ground - 900);
-  const m = man({ ...o, y, idle: 0.6, headYaw: tk(s, [[0, 14], [0.7, 30], [1.5, -14], [k.whistle, -10], [k.whistle + 0.18, 6]]), pitch: lerp(3, -12, snapUp), lantern: { hand: "R", lit: 1, tilt: 24 * Math.exp(-late * 1.1) * Math.sin(late * 5.2) * (late > 0 ? 1 : 0) }, light: { from: [g.x + 200, 1200], col: LAMP, a: 0.4 }, look: tk(s, [[0, [0.3, 0.2]], [1.5, [-0.6, 0]], [k.whistle, [-0.4, 0]], [k.whistle + 0.14, [0.2, -0.8]]]), expr: ex(s, [[0, "listen"], [k.whistle + 0.04, "afraid", 0.14]]) });
-  const smoke = lin(s, 0.5, x.d - 0.2), R = F.forest("GIANT", { t, smoke, lamp: { at: m.at.flame, r: 720, a: 1 }, lampY: g.y + 10, fire: { at: [430, 700], r: 420, a: 0.35 * seg(s, k.foot, k.foot + 0.5) }, fireY: 1230,
+  const probe = man({ ...o, y: 900, step: 0.25 }), y = g.y - (probe.at.ground - 900), e = k.stop + 0.12, L = k.whistle - e;
+  const m = man({ ...o, y, idle: 0.6 * (1 - calm), headYaw: tk(s, [[0, 14], [0.7, 30], [1.5, -14], [k.whistle, -14], [k.whistle + 0.16, 4]]), pitch: lerp(3, -15, snapUp), lantern: { hand: "R", lit: 1, tilt: 7 * Math.sin(sw * k.rate * 6.283) * (1 - calm) + 9 * Math.exp(-late * 5) * Math.sin(late * 9) * calm }, light: { from: [g.x + 200, 1200], col: LAMP, a: 0.4 }, blink: 0,
+    look: tk(s, [[0, [0.3, 0.2]], [1.5, [-0.6, 0]], [e, [-0.6, 0]], [e + 0.12, [0.85, 0.05]], [e + 0.5 * L, [0.85, 0.05]], [e + 0.5 * L + 0.14, [-0.9, 0.05]], [k.whistle, [-0.9, 0.05]], [k.whistle + 0.12, [0.1, -0.9]]]), expr: ex(s, [[0, "listen"], [k.whistle + 0.03, "afraid", 0.12]]) });
+  // behind him something burns between the trees, nearer whenever a frog stops. It is never seen walking, and at the whistle it is gone
+  const n = wh ? -1 : k.sees.filter((v) => s >= v + 0.12).length - 1, P = SEEN9[n], since = n < 0 ? 0 : s - k.sees[n] - 0.12, a9 = Math.min(1, 0.35 + since * 8);
+  const seen = P ? `<g opacity="${a9.toFixed(2)}">${F.puff(P[0], P[1] + P[2] * 0.25, P[2] * 0.7, P[2] * 1.1, E.emberD, 0.5)}<g opacity=".62">${hairOnly({ x: P[0], y: P[1] + P[2] * 0.1, h: P[2] * 1.9, t, near: 0.12, yaw: 10 })}</g>${[-1, 1].map((q) => `<circle cx="${r1(P[0] + q * P[2] * 0.095)}" cy="${r1(P[1] + q * P[2] * 0.012)}" r="${r1(2.6 + P[2] * 0.012)}" fill="${E.point}"/>`).join("")}${sparks({ from: [P[0], P[1] + P[2]], to: [P[0], P[1] - P[2] * 0.7], t, n: 5, spread: P[2] * 0.6, r: 2 + P[2] * 0.012, seed: 4 + n })}</g>` : "";
+  const smoke = lin(s, 0.5, x.d - 0.2), R = F.forest("GIANT", { t, smoke, lamp: { at: m.at.flame, r: 720, a: 1 }, lampY: g.y + 10, ...(P ? { fire: { at: [P[0], P[1]], r: 260 + 60 * n, a: 0.55 * a9 }, fireY: 1130 } : {}),
     frogs: [{ sing: 1 - still(0), still: still(0), look: 0.2 * still(0) }, { sing: 1 - still(1), still: still(1), look: -0.9 * seg(s, fz[1] - 0.05, fz[1] + 0.2) }, { sing: 1 - still(2), still: still(2), look: -0.4 * still(2) }] });
-  // far behind him one long foot comes down: heel first
-  const fu = tk(s, [[k.foot, 0.04], [k.foot + 0.35, 0.25], [k.foot + 0.75, 0.45], [x.d, 0.5]], (v) => v), fa = seg(s, k.foot, k.foot + 0.25), f = s > k.foot ? footDown({ t, u: fu }) : null;
-  let far = ""; if (f) { const [gd, gu] = F.grad("l", [0, 330, 0, 960], [[0, "#ffffff", 0], [1, "#ffffff", 1]]), id = CU.uid("k"); far = `${gd}<mask id="${id}" maskUnits="userSpaceOnUse" x="-400" y="-200" width="2000" height="1800"><rect x="-400" y="-200" width="2000" height="1800" fill="${gu}"/></mask><g opacity="${fa.toFixed(2)}" transform="translate(330 1204) scale(.3) translate(-560 -1180)">${f.light}<g mask="url(#${id})">${f.svg}</g></g>`; }
-  return push(1.06 + 0.04 * ease(x.u), [540, 1000], R.back + R.ground + far + shade(m.at.chest[0] + 6, g.y + 2, kk * 1.25, kk * 0.2, 0.5) + m.svg + halo(m.at.flame, kk * 2.1, 0.5) + R.front + R.light);
+  return push(1.06 + 0.04 * ease(x.u), [540, 1000], R.back + seen + R.ground + shade(m.at.chest[0] + 6, g.y + 2, kk * 1.25, kk * 0.2, 0.5) + m.svg + halo(m.at.flame, kk * 2.1, 0.5) + R.front + R.light);
 }
 
 // ================================================================ ABOVE: 10
@@ -280,7 +281,7 @@ const HITS = {
   4: (x) => { const f = T4(x); return [[0.3, "hand-heart"], [f, "leaves"], [f + 0.4, "mouth-open"]]; },
   5: (x) => { const k = K5(x); return [[k.bang, "bang"], [k.bird, "bird-fall"], [k.land, "thump"], [k.land + 0.75, "laugh"]]; },
   7: (x) => { const k = K7(x); return [...k.bang.map((b) => [b, "bang"]), ...k.land.map((b) => [b, "thump"]), [(k.bang[5] ?? 3) + 0.35, "yawn"]]; },
-  9: (x) => { const k = K9(x); return [...k.frogs.map((f, i) => [f, "frog-stop-" + "LMR"[i]]), ...falls(0.2, 0.2 + stepRate * k.stop, (p) => (p - 0.2) / stepRate, "step"), [k.foot + 0.35, "it-heel"], [k.foot + 0.75, "it-sole"], [k.whistle, "whistle"], [k.stop, "stop"]]; },
+  9: (x) => { const k = K9(x); return [...k.frogs.map((f, i) => [f, "frog-stop-" + "LMR"[i]]), ...k.sees.map((f, i) => [f + 0.12, "glow-" + (i + 1)]), ...falls(0.2, k.steps, (p) => (p >= k.steps - 1e-6 ? k.stop - 0.08 : (p - 0.2) / k.rate), "step"), [k.stop, "still"], [k.whistle, "whistle"], [k.whistle + 0.16, "head-up"]]; },
   10: (x) => { const k = K10(x), L = [[k.so, "turn"]]; for (let s = k.so, n = 0; s < x.d; s += 1 / 120) { const q = Math.floor(R10(x, s) / (95 * 1.65)); if (q > n) { n = q; L.push([s, "run"]); } } return [...L, [k.straight + 0.52, "it-step"], [k.it + 0.16, "it-heel"]]; },
   11: (x) => { const k = K11(x); return [[0, "stop"], [0.35, "kneel"], [k.ones, "lantern-swing"], [k.ones + 0.3, "print-flare"], [k.safe, "breath-out"], [k.duck, "duck"], [k.there, "there"], [k.wide, "eyes-wide"]]; },
   12: (x) => { const [b, c] = F12(x); return [[0.02, "whip"], [b, "reveal"], [b + (c - b) * K12.land, "hand-land"], [c, "face"], [c + 0.28, "jaw"]]; },
