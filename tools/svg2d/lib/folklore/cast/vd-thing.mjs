@@ -18,7 +18,7 @@
 //     x, y = the middle of Dad's shut face, k = px per hh (crown to chin). jaw 0 = Dad's shut, slack mouth; 1 = the black hole (the block then reaches from y - .76 k to y + 1.35 k). eyes 0 = his eyes, .5 = going out, 1 = holes with a point of light.
 //     slip = how far the skin has slid off the wood (follows jaw and eyes by itself). dark 0..1 = the half in shadow. No grin, no blink. COUGH: change nothing, that is the horror (VT.cough(u) -> { dy } = the shoulders jerk, the lips do not).
 //   slackDad({ x, y, k, yaw (0 / 25), u 0..1, + everything of dadHead }) -> { back, front, at }      shot 32: K1's head; eyes a little deeper, the edge of the skin at the hair, a thin line of wood at the temple away from where he looks, from .6 on one nail. 2-3 s, stop at .8: the viewer must not be sure.
-//   wrongFoot({ x, y (sole on the floor), k (px per hh of Dad), u = 1, up = 1.9 (hh of trouser above the floor), side "L" | "R" }) -> { svg, at: { top, boot } }      shot 28: a leg that faces us, its boot stands backwards. Leave u at 1 (0 = the toe at us; nobody should see it turn). Nils's arm goes over it.
+//   wrongFoot({ x, y (sole on the floor), k (px per hh of Dad), u = 1, up = 1.9 (hh of trouser above the floor), look = 26 (deg we look down on the boot), side "L" | "R" }) -> { svg, at: { top, boot } }      shot 28: a leg that faces us, its boot stands backwards. Leave u at 1 (0 = the toe at us; nobody should see it turn). Nils's arm goes over it.
 // NOT: standing as Dad with a head in shot 33 (use K1's person("dad", { wear: "coat" }) for whole-body Dad), no other hands: the cuffs are empty on purpose.
 // SIZE  head 64 KB, whole 150 (LEGS) to 260 KB (the last picture). Files: vd-thing-ink (wood, nails, treads, webs), vd-thing-head, vd-thing-body. Proofs and gate board: vd-thing-proof.mjs
 // ===================================================================
@@ -29,8 +29,8 @@ import { thingHead, slackDad } from "./vd-thing-head.mjs";
 export { thing, STAGE, FRAMES, thingHead, slackDad };
 export const uOf = (stage, v = 1) => lerp(STAGE[stage][0], STAGE[stage][1], clamp(v));
 export const cough = (u) => ({ dy: u <= 0 || u >= 1 ? 0 : -(Math.sin(Math.PI * clamp(u / .3)) + .55 * Math.sin(Math.PI * clamp((u - .4) / .35))) });
-export function wrongFoot({ x, y, k, u = 1, up = 1.9, side = "L", light, snow = .4, t = 0 }) {
-  const lt = { ...LIGHT, ice: .25, a: .8, ...light }, z = side === "L" ? -1 : 1, yaw = lerp(z * 12, z * 146, clamp(u)), b = VR.boot({ x, y, k: .68 * k, yaw, look: 14, side, laces: "red", old: 1, snow, swing: 4 * Math.sin(t * 1.3) }), top = [x + z * .05 * k, y - up * k];
+export function wrongFoot({ x, y, k, u = 1, up = 1.9, look = 26, side = "L", light, snow = .4, t = 0 }) {
+  const lt = { ...LIGHT, ice: .25, a: .8, ...light }, z = side === "L" ? -1 : 1, yaw = lerp(z * 12, z * 158, clamp(u)), b = VR.boot({ x, y, k: .68 * k, yaw, look, side, laces: "red", old: 1, snow, swing: 4 * Math.sin(t * 1.3) }), top = [x + z * .05 * k, y - up * k];
   const leg = trouserLeg([top, [x + z * .015 * k, y - 1.18 * k], [b.at.top[0], b.at.top[1] + .07 * k]], k, lt, side === "L" ? 2 : 7);
   return { svg: b.svg + leg, at: { top, boot: b.at } };
 }
