@@ -9,7 +9,7 @@
 //        at.valleys = the bottoms of the same Vs, at.tips = [thumb, 1, 2, 3], at.wrist, at.outline = the hand as screen points (to let foam run ROUND it), at.d = the same as a path (clip or mask)
 //   held({ x, y (middle of the small hand's back), k, ang (the way the small fingers point, 0 = right), t, tremble 0..1, close 0..1 (0 = her open hand lies under it, 1 = folded round), sleeve: false,
 //          night: true (both in nightshirt linen; false = her day sleeve, same linen, green band) })        shot 20 k 640, shot 34 k 300
-//     -> { svg, at: { small, big, wristS, wristB } }           her hand comes from below right, the child's arm from the left. arms: [big, small] = short sleeves of that length (hh), to lie over the arms of a figure (34). Turn all of it with ang; mirror: 1 | -1 (-1 = the child's arm from the right)
+//     -> { svg | big, small, over (the same in three parts: 34 puts big and small under the figures' own cuffs, over on top), at: { small, big, wristS, wristB } }           her hand comes from below right, the child's arm from the left. arms: [big, small] = short sleeves of that length (hh), to lie over the arms of a figure (34). Turn all of it with ang; mirror: 1 | -1 (-1 = the child's arm from the right)
 //   tremble(t, a 0..1) -> { r (deg, turn of the hand in the wrist), n (deg, up and down), e 0..1 (how strong now), ph }     6.5 a second, small, in uneven bursts. Fingers and wrist ONLY, never the arm.
 //        The moves use it by themselves (o.tremble); take it for anything she holds (the spoon: r * 0.6)
 import * as EG from "../../legend-eg-look.mjs";
@@ -49,7 +49,7 @@ export function flatHand(o = {}) {
 }
 // ---------- the small hand in the big one. Local units = hh, small fingers along +x
 export function held(o = {}) {
-  const k = o.k ?? 640, t = o.t ?? 0, u = clamp(o.close ?? 1), C = WHO.egle, w = inkOf(k), T = place(o.x ?? 540, o.y ?? 1130, k, o.ang ?? 0, o.mirror ?? 1), q = tremble(t, clamp(o.tremble ?? 0) * (1 - 0.35 * u)), band = o.night === false ? "skirt" : null;
+  const k = o.k ?? 640, t = o.t ?? 0, u = clamp(o.close ?? 1), C = WHO.egle, w = inkOf(k), T = place(o.x ?? 540, o.y ?? 1130, k, o.ang ?? 0, o.mirror ?? 1), q = tremble(t, clamp(o.tremble ?? 0, 0, 2) * (1 - 0.35 * u)), band = o.night === false ? "skirt" : null;
   // the child's hand turns in its wrist
   const W = [-0.31, 0.0], r = q.r * D, cs = Math.cos(r), sn = Math.sin(r), Z = 1.16, Ts = (p0) => { const p = [p0[0] * Z + 0.03, p0[1] * Z], x = p[0] - W[0], y = (p[1] - W[1]) * (1 + q.n * 0.012); return T([W[0] + x * cs - y * sn, W[1] + x * sn + y * cs + q.n * 0.0022 * clamp(x * 3)]); }, sP = [[-0.29, -0.1], [-0.17, -0.12], [-0.08, -0.155], [0.0, -0.2], [0.07, -0.225], [0.115, -0.2], [0.09, -0.155], [0.12, -0.142], [0.2, -0.13], [0.25, -0.085], [0.2, -0.05], [0.25, -0.037], [0.285, 0.01], [0.25, 0.048], [0.2, 0.054], [0.232, 0.08], [0.228, 0.125], [0.16, 0.148], [0.04, 0.155], [-0.12, 0.13], [-0.29, 0.1]];
   const small = skinHand(sP, Ts, k, C, [[[-0.3, 0.02], [-0.1, 0.05], [0.08, 0.07], [0.19, 0.075], [0.26, 0.09], [0.2, 0.2], [-0.1, 0.2], [-0.3, 0.15]], [[0.19, 0.02], [0.27, 0.02], [0.3, 0.0], [0.27, 0.07], [0.19, 0.06]]], taperLine([[0.2, -0.046], [0.15, -0.042], [0.11, -0.038]].map(Ts), w * 0.6, { a: 1, b: 0 }) + taperLine([[0.2, 0.054], [0.15, 0.053], [0.11, 0.051]].map(Ts), w * 0.6, { a: 1, b: 0 }) + taperLine([[-0.0, -0.105], [0.05, -0.118], [0.085, -0.15]].map(Ts), w * 0.75, { a: 0, b: 1 }), [[[-0.12, -0.08], [0.0, -0.085], [0.1, -0.08], [0.02, -0.035], [-0.1, -0.03]]]);
@@ -66,5 +66,5 @@ export function held(o = {}) {
     for (let i = 0; i < 2; i++) { const x = (c(i) + c(i + 1)) / 2, y = Math.max(yT[i], yT[i + 1]) - 0.05; over += taperLine([[x, Math.max(y, -0.13)], [x + 0.004, lerp(y, -0.14, 0.5)], [x + 0.006, -0.15]].map(T), w * 1.1, { a: 1, b: 0 }); }
   }
   const tM = [lerp(0.42, 0.3, e), lerp(0.2, 0.225, e)], tB = [lerp(0.5, 0.13, e), lerp(0.0, 0.135, e)], tp = [[0.2, 0.42], [lerp(0.33, 0.28, e), 0.33], tM, tB], tk = path(line(tp, (v) => lerp(0.1, 0.076, v) * k)), thumb = `<path d="${tk}" transform="translate(${f1(-0.006 * k)} ${f1(0.022 * k)})" fill="${E.ink}" opacity="${f1(0.22 * e)}"/>` + inkP(tk, M.skin) + `<path d="${path([[0.1, 0.36], [0.2, 0.31], [0.29, 0.36], [0.302, 0.45], [0.29, 0.56], [0.18, 0.56], [0.1, 0.47]].map(T))}" fill="${half}"/>` + `<path d="${path(line([[lerp(tM[0], tB[0], 0.35), lerp(tM[1], tB[1], 0.35) - 0.03], [lerp(tM[0], tB[0], 0.85), lerp(tM[1], tB[1], 0.85) - 0.03]], () => 0.014 * k))}" fill="${M.skinL}" opacity=".6"/>`;
-  return { svg: slB + big + slS + small.svg + over + thumb, at: { small: T([0, 0]), big: T([0.1, 0.1]), wristS: T(W), wristB: T([0.17, 0.6]), tremble: q } };
+  return { svg: slB + big + slS + small.svg + over + thumb, big, small: small.svg, over: over + thumb, at: { small: T([0, 0]), big: T([0.1, 0.1]), wristS: T(W), wristB: T([0.17, 0.6]), tremble: q } };
 }

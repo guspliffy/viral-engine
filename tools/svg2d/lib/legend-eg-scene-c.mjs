@@ -140,13 +140,14 @@ const lastM = once(() => EMV.call({ a: EGLE(), b: GIRL(), front: true, yaw: 0, .
 const camL = once(() => still(() => aimCam(EMV.call({ a: EGLE(), b: GIRL(), front: true, yaw: 0, sit: LP.sit, hand: LP.hand }), 1, V.LAST.heads.egle, { tilt: LP.tilt ?? 0.16, fixed: true })));
 export function lastPic(t, o = {}) {
   for (const k in LIVE) delete LIVE[k]; Object.assign(LIVE, { rim: SH.rimFrom("LAST"), ...o });
-  const S = SH.shore("LAST", t, { foam: o.foam, bodies: LBOD }), cam = camL(), f = lastM().at(o.s), g = drawP(f, cam);
+  const S = SH.shore("LAST", t, { foam: o.foam, bodies: LBOD }), cam = camL(), f = lastM().at(o.s);
+  // the two hands: the small one lies in the big one. Both are drawn here and put under the figures' own cuffs (hands.X.art): one cuff per arm; her fingers and her thumb come over it last
+  const kh = cam.k * 0.67, HA = 74, hr = (HA * Math.PI) / 180, gw = spot(cam, solved(f.people[1]).J.wristR), two = held({ x: gw[0] + Math.cos(hr) * 0.31 * kh, y: gw[1] + Math.sin(hr) * 0.31 * kh, k: kh, ang: HA, t, tremble: o.tremble ?? 1.8, close: o.close ?? 0.6, sleeve: false });
+  Object.assign(f.people[0].hands.L, { art: two.big }); Object.assign(f.people[1].hands.R, { art: two.small }); const g = drawP(f, cam); lastPic.want = [two.at.wristB, spot(cam, solved(f.people[0]).J.wristL)].map((p) => p.map(Math.round));
   lastPic.last = { hand: spot(cam, f.at.water), held: f.at.held && spot(cam, f.at.held), heads: f.people.map((p) => headPx(p, cam)) };
-  // the two hands: the small one in the big one; it hangs from the wrist of the figure, the child's arm from above, hers from the left
-  const kh = cam.k * 0.86, HA = 74, hr = (HA * Math.PI) / 180, gw = spot(cam, solved(f.people[1]).J.wristR), two = held({ x: gw[0] + Math.cos(hr) * 0.31 * kh, y: gw[1] + Math.sin(hr) * 0.31 * kh, k: kh, ang: HA, t, tremble: 1, close: o.close ?? 0.1, arms: [0.66, 0.18, 0.24], night: false }).svg;
   // her right hand from close: open and flat, palm down in the foam, seen from low in front (so it is squashed); it lies over the wrist of the figure
   const w = spot(cam, solved(f.people[0]).J.wristR), sq = 0.6, h = flatHand({ x: w[0] + 6, y: w[1] / sq + 100, k: cam.k * 1.12, ang: 97, who: "egle", t, sleeve: false, sash: false, wet: 0.6, press: 0.6 }), flat = G(`scale(1 ${sq})`, h.under + h.svg);
-  { const J = solved(f.people[0]).J, Q2 = solved(f.people[1]).J, P2 = (p) => spot(cam, p).map(Math.round); lastPic.last.j = { shL: P2(J.shoulderL), elL: P2(J.elbowL), wrL: P2(J.wristL), gSh: P2(Q2.shoulderR), gEl: P2(Q2.elbowR), gWr: P2(Q2.wristR), wrR: P2(J.wristR), ball: P2(Q2.ballR), knee: P2(J.kneeL) }; } return S.back + S.mid + g.svg + two + flat + S.front + S.light;
+  { const J = solved(f.people[0]).J, Q2 = solved(f.people[1]).J, P2 = (p) => spot(cam, p).map(Math.round); lastPic.last.j = { shL: P2(J.shoulderL), elL: P2(J.elbowL), wrL: P2(J.wristL), gSh: P2(Q2.shoulderR), gEl: P2(Q2.elbowR), gWr: P2(Q2.wristR), wrR: P2(J.wristR), ball: P2(Q2.ballR), knee: P2(J.kneeL) }; } return S.back + S.mid + g.svg + two.over + flat + S.front + S.light;
 }
 
 // ================================================================ THE SHOTS
