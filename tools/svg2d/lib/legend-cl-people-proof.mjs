@@ -48,8 +48,8 @@ if (process.argv[1]?.endsWith("legend-cl-people-proof.mjs")) {
   const sheet = async (names, out, o = {}) => snap(names.map((n) => (n.startsWith("key") ? { svg: key(n), label: n } : { svg: SHOTS[n](), label: n })), out, o);
   if (on("sofa")) await sheet(["1 sofa", "key-i1-v1"], `${dir}/people-sofa.jpg`, { w: 540, cols: 2 });
   if (on("carry")) await snap(["17 squeeze", "19 phone up", "20 walk down", "24 door", "25 waits", "29B behind"].flatMap((n) => [0, 1].map((u) => ({ svg: SHOTS[n](0.6, u), label: `${n} ${u ? "UP" : "DOWN"}` }))), `${dir}/carry.jpg`, { w: 195, cols: 6 });
-  if (on("close")) await snap([["sock", 0.25], ["sock", 0.5], ["sock", 0.8], ["eyes", 0.2], ["eyes", 0.55], ["eyes", 0.95], ["needle", 0], ["needle", 0.6], ["needle", 1], ["thumb", 0], ["thumb", 1]].map(([n, u]) => ({ svg: CLOSE[n](u), label: `${n} ${u}` })), `${dir}/closeups.jpg`, { w: 230, cols: 5 });
+  if (on("close")) await snap([["sock", 0.25], ["sock", 0.5], ["sock", 0.8], ["eyes", 0.2], ["eyes", 0.55], ["eyes", 0.95], ["needle", 0], ["needle", 0.6], ["needle", 1], ["thumb", 0], ["thumb", 1]].map(([n, u]) => ({ svg: CLOSE[n](u), label: `${n} ${u}` })), `${dir}/closeups.jpg`, { w: 195, cols: 6 });
   if (on("heads")) await snap([{ svg: headSheet(), label: "heads" }], `${dir}/heads.jpg`, { w: 900, cols: 1, crop: [0, 0, 1080, 1400] });
-  if (on("poses")) await sheet(["4 near, right", "5 backwards", "6 up backwards", "8 toby bed", "9 kneels", "10 push", "14 horror", "26 run", "27 needle", "28 wide", "31 eyes", "33 asleep"], `${dir}/poses.jpg`, { w: 290, cols: 4 });
+  if (on("poses")) await sheet(["4 near, right", "5 backwards", "6 up backwards", "8 toby bed", "9 kneels", "10 push", "14 horror", "26 run", "27 needle", "28 wide", "31 eyes", "33 asleep"], `${dir}/poses.jpg`, { w: 215, cols: 5 });
   if (on("one")) await sheet(process.argv.slice(4), `${dir}/one.jpg`, { w: 380, cols: 3 });
 }

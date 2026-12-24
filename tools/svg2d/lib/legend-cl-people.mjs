@@ -24,7 +24,8 @@
 //   PP.lap({ jess: { x, y, k, seat, expr .. }, toby: { x, y, k, expr, roll .. }, t }) -> the same      she in the chair, he on her lap, head against her chest, her arm round him. jess.hands: her free hand (the side away from him)
 //   CLOSE-UPS      PP.sockFoot({ x, y (the step's edge), k 420, u 0..1, t }) -> { svg, at }  18A: .5 = the toes touch, .5..1 slips off      PP.closeEyes({ x, y (between his eyes), k (his head), u 0..1, t }) 31: her hand strokes over his lids; at.lids = give it to toby's o.lids
 //                  PP.collarNeedle({ x 430, y (where the needle sits), k 900, u 0..1, t }) 27: fills the frame but for the right side      PP.thumb({ x, y (tip), k 560, press 0..1 }) 23
-//   Weight a person: jess 75 to 88 KB, toby 65 to 80, police 45 to 60.      Copy hands from legend-cl-people-proof.mjs: every shot of the plan stands there.
+//                  closeEyes only over Toby ALONE (near); with Jess in the picture her own free hand does it: see "31 eyes" in the proof file, or she has three arms
+//   Weight a person: jess and toby 75 to 92 KB, police 70, carry 160 to 180, lap 185 to 200.      Copy hands from legend-cl-people-proof.mjs: every shot of the plan stands there.
 // ===================================================================
 import * as CL from "./legend-cl-look.mjs";
 import { camera, scene, layersOf, solved, reach, within, surf, inLower, resetIds as figIds } from "./folklore/base/figure.mjs";
