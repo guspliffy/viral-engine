@@ -16,6 +16,7 @@ import { writeFileSync, mkdtempSync, cpSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { gate as limbGate, codeTree, readPass, writePass } from "./limbgate.mjs";
 import { longHolds } from "./openinghold.mjs";
+import { openTree, closeTree } from "./farmtree.mjs";
 
 const a = process.argv.slice(2), o = { n: 20, extra: [], name: "", dry: false, scale: null, preview: false };
 let board = null;
@@ -58,7 +59,7 @@ if (o.dry) { console.log(JSON.stringify(job)); process.exit(0); }
 const git = (args, cwd) => execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
 const sha = git(["rev-parse", "--short", "HEAD"]), branch = `render/${o.name}-${sha}`;
 const wt = join(mkdtempSync(join(tmpdir(), "farm-")), "wt");
-git(["worktree", "add", "-q", "-b", branch, wt, "HEAD"]);
+openTree({ branch, dir: wt });   // clears what a stopped run left behind (farmtree.mjs)
 try {
   writeFileSync(join(wt, "render-job.json"), JSON.stringify(job, null, 1) + "\n");
   git(["add", "--sparse", "render-job.json"], wt);
@@ -67,5 +68,5 @@ try {
   git(["-c", "push.negotiate=true", "push", "-q", "-u", "origin", branch], wt);
   console.log(`pushed ${branch}: the "Board render" workflow runs on it now`);
 } finally {
-  git(["worktree", "remove", "--force", wt]);
+  closeTree({ branch, dir: wt });
 }
