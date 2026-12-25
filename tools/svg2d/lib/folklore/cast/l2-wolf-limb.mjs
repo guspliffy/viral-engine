@@ -59,7 +59,7 @@ export function holdHand(o = {}) {
   const fore = o.parts ?? foreArm(elb, wr, o.kArm ?? k, k, C, warm, flip), svg = joined([...fore, P.part], F, { w: W, rim }) + stripe({ x: sp[0], y: sp[1], ang: angOf(elb, wr), w: .112 * k, tone: "wolf", len: .66 }).svg;
   const on = F.map((f, i) => 1 - ease(clamp(([open[0], open[2] ?? 0, open[1]][i] ?? 0) * 2)));
   if (log) logA(owner, { S: o.shoulder ?? elb, el: o.shoulder ? elb : null, wr }, F, k, "hold");
-  const m = F[1], hook = m.cs[Math.round(m.cs.length * .5)], hookAng = angOf(m.cs[Math.round(m.cs.length * .4)], m.cs[Math.round(m.cs.length * .55)]), fr = [.36, .3, .34].map((v, i) => lerp(.05, v, on[i]));
+  const m = F[1], hook = m.cs[Math.round(m.cs.length * .5)], hookAng = angOf(m.cs[Math.round(m.cs.length * .4)], m.cs[Math.round(m.cs.length * .55)]), fr = [.36, .3, .22].map((v, i) => lerp(.05, v, on[i]));
   return { back: (o.shade ?? "") + svg, front: F.map((f, i) => shadowOf([f], -.02 * k * flip, .03 * k, (o.noShade ? 0 : .32) * on[i], fr[i])).join("") + (o.between ? o.between(hook, hookAng) : "") + fingers(F, fr, { rim, order: [2, 1, 0] }), F, at: { wrist: wr, tips: F.map((f) => f.tip), hook, hookAng } };
 }
 export function foreArm(el, wr, ke, kw, C, warm, flip = 1) {
