@@ -13,7 +13,7 @@ import * as KL from "../../../legend-ko-look.mjs";
 import { logArm, logHand } from "../../../limbs.mjs";
 import { curve, line, fillP, lens, brush, pot } from "../../cast/ko-heads.mjs";
 const { M, INK, lerp, clamp, hash, mix, uid } = KL, D2R = Math.PI / 180, R1 = (v) => { const q = Math.round(v * 10) / 10; return Object.is(q, -0) ? 0 : q; };
-const pyC = () => mix(M.pyj, M.pyjS, 0.26), rabC = () => mix(M.rab, M.pyj, 0.1);   // the pyjamas a step deeper, as in n1
+const pyC = () => mix(M.pyj, M.pyjS, 0.36), rabC = () => mix(M.rab, M.pyj, 0.1);   // the pyjamas a step deeper, as in n1
 const L2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)], wrap = (v) => ((v + 540) % 360 + 360) % 360 - 180;
 // ink, flat tone, one hard shadow shape (the same form pushed), what lies on it
 export const form = (d, f, s, w, dx, dy, ins = "") => { const id = uid("f"); return `<defs><path id="${id}" d="${d}"/></defs><clipPath id="${id}c"><use href="#${id}"/></clipPath><use href="#${id}" fill="${s}"${w ? ` stroke="${INK}" stroke-width="${R1(w * 2)}" stroke-linejoin="round"` : ""}/><g clip-path="url(#${id}c)"><use href="#${id}" x="${R1(dx)}" y="${R1(dy)}" fill="${f}"/>${ins}</g>`; };
@@ -48,7 +48,7 @@ const button = (p, r, sx, k) => `<ellipse cx="${R1(p[0])}" cy="${R1(p[1])}" rx="
 export function bust(who, o = {}) {
   const B = BODY[who], k = o.k, X = surface({ ...o, breath: o.breath ?? 0.02 * Math.sin((o.t ?? 0) * 1.9 + (o.seed ?? 0)) }, B), w = lineOf(k), li = Math.max(1.2, 0.0105 * k), tiny = k < 110, end = o.len ?? X.end;
   const S = [0, 0.05, 0.1, 0.16, 0.24, 0.36, 0.55, 0.8, 1.1, 1.4, 1.7, 1.95].filter((s) => s < end).concat([end]), A = S.map((s) => X.rim(s)), [e, z] = [X.ell(end), X.ell(-0.02)], out = [z.c, ...A.map((p) => p[0]), [e.c[0], e.c[1] + Math.abs(e.d[1]) * k * 0.6], ...A.map((p) => p[1]).reverse()], d = curve(out, [0]);
-  const lt = o.light ?? 1, moon = KL.moodNow(), mo = (moon.a === "moon" ? 1 - moon.u : 0) + (moon.b === "moon" ? moon.u : 0), up = lerp(1, -1, mo), F = X.front, vis = (x, s) => X.fseen(x, s) > 0.05, poly = (L, c, op = 1, cor = []) => (L.some(([x, s]) => X.fseen(x, s) > 0.12) ? fillP(curve(L.map(([x, s, q]) => F(x, s, q ?? 0.015)), cor), c, op) : ""), st = (L, wd, c, op = 1) => (L.every(([x, s]) => vis(x, s)) ? brush(L.map(([x, s, q]) => F(x, s, q ?? 0.01)), L.map((_, i) => (i === 0 || i === L.length - 1 ? 0.12 : 1) * wd), c, op) : "");
+  const lt = o.light ?? 1, moon = KL.moodNow(), mo = (moon.a === "moon" ? 1 - moon.u : 0) + (moon.b === "moon" ? moon.u : 0), up = lerp(1, -1, mo), F = (x, s, q) => X.front(x, Math.min(s, end - 0.01), q), vis = (x, s) => X.fseen(x, s) > 0.05, poly = (L, c, op = 1, cor = []) => (L.some(([x, s]) => X.fseen(x, s) > 0.12) ? fillP(curve(L.map(([x, s, q]) => F(x, s, q ?? 0.015)), cor), c, op) : ""), st = (L, wd, c, op = 1) => (L.every(([x, s]) => vis(x, s)) ? brush(L.map(([x, s, q]) => F(x, s, q ?? 0.01)), L.map((_, i) => (i === 0 || i === L.length - 1 ? 0.12 : 1) * wd), c, op) : "");
   const facing = X.turn([0, 0, 1])[2]; let ins = "", over = "";
   if (who === "mio") {
     const dk = mix(M.pyjS, INK, 0.4); ins += rabbitCloth(X, k);

@@ -83,7 +83,7 @@ const X0 = {
   },
   yui: {
     calm: { open: .78, bi: .01, bl: .4 }, scared: { open: 1.2, low: -.12, bi: .05, bo: -.006, ba: .004, kn: .4, mo: .03, ms: -.18, mw: .72, iris: .84, ly: -.95, bl: .15, tr: .4, band: 1, hold: 1 },
-    fakeSmile: { open: 1.14, low: -.12, bi: .062, bo: -.014, kn: .6, ms: .46, mw: .86, press: .1, iris: .94, ly: -.9, bl: .15, tr: .35, band: 1, hold: 1 }, clench: { open: 1.12, low: .12, bi: .02, bo: .0, kn: 1, mo: .05, ms: -.35, mw: 1.12, clen: 1, iris: .92, ly: .8, bl: .5, tr: 1, band: .8, hold: 1 },
+    fakeSmile: { open: 1.14, low: -.12, bi: .088, bo: -.022, kn: .9, ms: .5, mw: .88, press: .1, iris: .94, ly: -.9, bl: .15, tr: .35, band: 1, hold: 1 }, clench: { open: 1.12, low: .12, bi: .02, bo: .0, kn: 1, mo: .05, ms: -.35, mw: 1.12, clen: 1, iris: .92, ly: .8, bl: .5, tr: 1, band: .8, hold: 1 },
     jerked: { open: 1.3, low: -.06, bi: .036, bo: -.01, kn: .8, mo: .11, ms: -.45, mw: 1.0, te: 1, iris: .84, bl: .2, tr: .7, band: .9, hold: 1 }, pretend: { open: .9, low: .06, bi: .03, bo: -.004, ms: .3, mw: .84, iris: .9, bl: .3, band: .7 },
     caught: { open: 1.28, low: -.04, bi: .03, bo: .024, ba: .024, mo: .05, ms: .05, mw: .7, mr: .3, te: .5, iris: .84, bl: 1, sq: .6, band: .35 }, laugh: { shut: 1, arc: 1, bi: .034, bo: .01, ba: .02, mo: .16, ms: .85, mw: 1.14, te: 1, cheek: 1, tear: .3, bl: 1, band: .15 },
     shock: { open: 1.4, low: -.16, bi: .05, bo: .012, ba: .01, mo: .13, ms: -.2, mw: .78, mr: .6, te: .4, iris: .62, bl: .1, tr: .6, band: .9, hold: 1 }, notBreathing: { open: 1.2, low: -.04, bi: .03, bo: -.002, mo: .034, ms: -.12, mw: .62, iris: .82, bl: .15, band: .85, hold: 1 },
@@ -206,7 +206,7 @@ function head(o, G) {
   const wisp = (L, w, c = C.hair) => fillP(brushDT(L, L.map((_, i) => (i === L.length - 1 ? .06 : i === 0 ? .4 : lerp(1, .5, i / L.length)) * w * k)), c);
   let wisps = "", clipOn = "";
   if (mio) {
-    const q = (th, y0, y1, w, dx = 0) => { const p = [0, .35, .7, 1].map((u) => blow(at3(th + dx * u * u, lerp(y0, y1, u), .012), 1.2 * u)); if (p[1][2] > -.01) wisps += wisp(p, w); };
+    const q = (th, y0, y1, w, dx = 0) => { const p = [0, .35, .7, 1].map((u) => blow(at3(th + dx * u * u, lerp(y0, y1, u), .012), (Math.abs(th) < 50 ? .22 : .7) * u)); if (p[1][2] > -.01) wisps += wisp(p, w); };
     if (!tiny) { // single strands: two over each cheek, one that crosses the forehead, soft uneven tips, a few that stand off
       q(-43, -.12, .19, .013, 6); q(-48, .04, .37, .016, 7); q(42, -.14, .13, .011, -6); q(47, .02, .35, .015, -7); q(-8, -.44, -.165, .011, -7); q(20, -.42, -.17, .01, 5);
       for (const [th, y0, y1, w, dx] of [[-52, .2, .47, .02, 8], [-60, .12, .465, .018, 5], [-74, .2, .488, .022, 7], [-88, .15, .475, .018, 6], [-103, .2, .492, .02, 6], [-120, .2, .478, .018, 5], [-138, .2, .49, .02, 5], [-158, .2, .478, .018, 4], [177, .2, .49, .02, 3], [54, .2, .465, .02, -8], [63, .12, .48, .017, -5], [79, .2, .478, .022, -7], [93, .15, .49, .018, -6], [110, .2, .476, .02, -6], [131, .2, .49, .018, -5], [150, .2, .478, .02, -4]]) q(th, Math.abs(th) < 108 ? .27 : y0, y1, w, dx); }
@@ -282,8 +282,7 @@ function lines(X, q, K) {   // where the face really folds
   const v = q.mio ? X.crs * .8 : Math.max(X.kn, (X.bi - .04) * 24) * .7; if (v > .1) for (const g of [-1, 1]) { if (g > 0 && a > 62) continue; s += l(Fl([[g * .034, -.215], [g * .024, -.18], [g * .036, -.14]]), 1.1 * clamp(v)); if (X.kn > .9) s += l(Fl([[g * .062, -.205], [g * .05, -.18], [g * .058, -.15]]), .8 * X.kn); }
   if (X.crs) for (const g of [-1, 1]) { if (g > 0 && a > 55) continue; const cx = G.eye[0], w = G.eye[2]; for (const [u, y, du, dy] of [[.57, .01, .2, -.04], [.57, .045, .2, .02]]) s += l(Fl([[g * (cx + u * w), y], [g * (cx + (u + du * .5) * w), y + dy * .4], [g * (cx + (u + du) * w), y + dy]]), 1.2 * X.crs); s += l(Fl([[g * .09, .03], [g * .07, .07], [g * .1, .11]]), 1.2 * X.crs) + l(Fl([[g * .04, .09], [g * .058, .12], [g * .05, .15]]), X.crs); }
   if (X.cheek > .1) for (const g of [-1, 1]) { if (g > 0 && a > 55) continue; const cx = G.eye[0]; s += l(Fl([[g * (cx - .07), .108], [g * cx, .092], [g * (cx + .08), .1]]), 1.0 * X.cheek, .8); }
-  const m = K("mouth"), n = K("nose"), ch = q.mio ? 0 : X.shut * X.cheek * .4; if (ch > .3) for (const g of [-1, 1]) { if (g > 0 && a > 38) continue; const wn = g < 0 ? m[2] : m[3], x0 = (g < 0 ? n[2][0] : n[6][0]) + g * .03; s += l([[x0, n[3][1] - .01], [m[0] + g * wn * 1.45, lerp(n[3][1], m[1], .5)], [m[0] + g * wn * 1.62, m[1] + .005]].map(Pf), .9 * clamp(ch), .75); }
-  void F3; return s;
+  void F3; void K; void Pf; return s;
 }
 function nose(p, wd, nost, X, q) {
   const { Pf, F3, Fl, k, C, lw, li, small, tiny, a, who, G, under, top } = q, P = p.map(Pf), D = curve(P, [0, 8]); let s = "";
