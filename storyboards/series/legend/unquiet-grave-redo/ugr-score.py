@@ -101,12 +101,10 @@ cut = SH[10]["cut"]; chord("cbt", ["C#2", "D2"], S(10, .1), cut, .6, sw=(.2, 1.1
 held("cb", "F#1", S(12, .45), S(31), .8, sw=(.1, 1.1), att=.3); chord("vlt", ["C#5", "D5"], FR(12, "B"), S(30, .3), .36, sw=(.1, .9), rel=.1)
 # ---- 30-33 a heart, and one low thread that climbs while her feet come nearer
 [hit(S(30, u), g, "mp_1") for u, g in ((.1, .5), (.32, .3), (.9, .55), (1.12, .3))]
-held("cb", "G1", S(31, .1), S(33), .55, sw=(.2, 1), att=.4, rel=.05, gl=([0, S(33) - S(31, .1)], [0, 1])); held("vlt", "G5", VE("L23"), S(38, 1.0), .34, sw=(.05, 1.2), att=.6, rel=.01, gl=([0, S(38, 1.0) - VE("L23")], [-2, 1])); [hit(S(33, u), g, "mp_1") for u, g in ((.1, .6), (.32, .35), (.95, .65), (1.17, .4), (1.75, .7), (1.97, .45))]
-chord("vct", ["G2", "Ab2"], S(33), S(38, 1.0), .5, sw=(.2, 1.2), att=.4, rel=.01)
-# ---- 38 the clatter cuts everything; 45 the tune dares to begin again and breaks off
-play([(1, "D4"), (2, "G4"), (1, "F#4"), (2, "G4"), (1, "A4"), (2, "Bb4")], S(38, 2.1), .33, g=.62, until=E(45, -.58)); held("vc", "G2", S(45), E(45, -.58), .34, sw=(.3, .8), rel=.02)
-# ---- 39 the hair: a cluster that creeps upward with it, gone at the hanging tear (34, 35: nothing)
-chord("vct", ["C#3", "D3", "Eb3"], E(45, -.55), E(39), .75, sw=(.15, 1.5), att=.5, rel=.02, gl=([0, E(39) - E(45, -.55)], [-3, 3])); chord("vlt", ["Ab4", "A4"], S(39, .6), E(39), .5, sw=(.05, 1.4), att=.6, rel=.02, gl=([0, E(39) - S(39, .6)], [-2, 4])); held("cb", "C#2", S(39), E(39), .6, sw=(.2, 1.1), rel=.02)
+held("cb", "G1", S(31, .1), S(33), .55, sw=(.2, 1), att=.4, rel=.05, gl=([0, S(33) - S(31, .1)], [0, 1])); held("vlt", "G5", VE("L23"), S(39, .15), .34, sw=(.05, 1.2), att=.6, rel=.01, gl=([0, S(39, .15) - VE("L23")], [-2, 1])); [hit(S(33, u), g, "mp_1") for u, g in ((.1, .6), (.32, .35), (.95, .65), (1.17, .4), (1.75, .7), (1.97, .45))]
+chord("vct", ["G2", "Ab2"], S(33), S(39, .15), .5, sw=(.2, 1.2), att=.4, rel=.01)
+# ---- 39 the hair: a cluster that creeps upward with it, cut dead at the hanging tear (34, 35: nothing)
+chord("vct", ["C#3", "D3", "Eb3"], S(39, .1), E(39), .75, sw=(.15, 1.5), att=.5, rel=.02, gl=([0, E(39) - S(39, .1)], [-3, 3])); chord("vlt", ["Ab4", "A4"], S(39, .6), E(39), .5, sw=(.05, 1.4), att=.6, rel=.02, gl=([0, E(39) - S(39, .6)], [-2, 4])); held("cb", "C#2", S(39), E(39), .6, sw=(.2, 1.1), rel=.02)
 # ---- 36 the cloth is torn up; 14 her lips, his hand
 h36 = S(36, .02); hit(h36, 1.2, "fff_1"); chord("vct", ["F#2", "G2", "C#3"], h36, W("L11", 0), .95, sw=(1.5, .5), att=.004, rel=.02, loud=True); chord("vlt", ["G5", "Ab5", "D6"], h36, S(36, 1.1), .75, sw=(1.3, .2), att=.004, rel=.2, loud=True, gl=([0, 1.1], [2, -2]))
 sh = W("L11", 0); hit(S(14, .02), .9); chord("vct", ["G2", "Ab2", "D3"], sh, E(14), .7, sw=(1.2, .3), att=.01, rel=.1); held("cb", "C#2", sh, E(14), .6, sw=(1, .3), att=.01)

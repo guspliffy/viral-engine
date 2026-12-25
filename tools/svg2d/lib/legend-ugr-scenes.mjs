@@ -25,7 +25,7 @@ export const dark = (a, c = "#0b0820") => (a > 0.005 ? `<rect x="-200" y="-200" 
 
 // ============================================================ THE BED, from the side of the pillows: 1, 4, 5, 9A, 11, 12, 22
 function over(q, t) {
-  const c = q.candle ?? 1; if (c < 1) UH.dimPeople((1 - c) * (q.dawn ? 0.45 : 1)); UH.setDawn(q.dawn ?? 0); const H = UH.home("BEDSIDE", t, { candle: c, wind: 1, knees: q.knees ?? 1 }); UH.setDawn(0);
+  const c = q.candle ?? 1; if (c < 1) UH.dimPeople((1 - c) * (q.dawn ? 0.45 : 1)); UH.setDawn(0.5 * (q.dawn ?? 0)); const H = UH.home("BEDSIDE", t, { candle: c, wind: 1, knees: q.knees ?? 1 }); UH.setDawn(0);
   const T = q.T ? tom("bedSit", { x: 285, y: 1010, k: 450, yaw: 26, roll: -20, pitch: -8, ...q.T }, { t, clap: 0, breath: 1.4, ...q.tb }, q.th) : null;
   const R = q.R ? rose(q.R.pose ?? "bedReach", { x: 590, y: 690, k: 450, ...q.R }, { t, stage: 2, rim: null, handHole: q.stage === 3 ? 1 : 0, ...q.rb, ...(q.onMouth ? { far: { mouth: [T.head.mouth[0] + (q.onMouth[0] ?? 0), T.head.mouth[1] + (q.onMouth[1] ?? 0)], ang: q.handAng } } : {}) }, q.rh) : null;
   const up = q.lift ?? 0, box = { box: [-120, 100, 1320, 1900] };
@@ -33,8 +33,8 @@ function over(q, t) {
   return cam(q.cam, H.back + (R ? lit(R.under, { ...MOON, ...box }) : "") + (q.behind ?? "") + (T ? lit(T.under, { ...MOON, ...box, sh: 18 }) : "") + (N?.under ?? "") + (q.light ? q.light(T, R) : "") + (q.handsOver ? "" : R ? lit(R.handsUnder + R.hands, { ...MOON, ...box, sh: 10, rim: 0.5 }) : "") +
     `<g transform="translate(0 ${up})">${H.mid}</g>` + (T && !q.noHand ? T.handsUnder + T.hands : "") + (N?.over ?? "") + (q.handsOver && R ? lit(R.handsUnder + R.hands, { ...MOON, ...box, sh: 10, rim: 0.5 }) : "") + (q.front ? q.front(T, R) : "") + K.bedStool(t, { candle: c, lean: q.lean, smoke: q.smoke, glint: q.glint, empty: q.dawn }) + H.over + (q.dawn ? dawnLight(q.dawn) : ""));
 }
-// grey morning: pale air and one shaft of light from the window (upper right)
-export const dawnLight = (u) => { const id = UG.uid("dw"); return `<linearGradient id="${id}" x1="1080" y1="100" x2="240" y2="1500" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f3e4d8" stop-opacity="${r1(5.5 * u) / 10}"/><stop offset="1" stop-color="#dfe6f2" stop-opacity="0"/></linearGradient><rect x="-200" y="-200" width="1480" height="2320" fill="#b4c0d4" opacity="${r1(16 * u) / 100}"/>${[0, 70, 140].map((q) => `<path d="M${820 + q} -200H1280V${700 - q}L${620 - q} 1900H${-60 + q}Z" fill="url(#${id})" opacity=".36"/>`).join("")}`; };
+// the grey before sunrise: only pale air. The sun itself stays below the edge until the film ends (else the danger looks over)
+export const dawnLight = (u) => `<rect x="-200" y="-200" width="1480" height="2320" fill="#a9b6d0" opacity="${r1(13 * u) / 100}"/>`;
 // a fresh hole in her clay at the drip: opens in 8 f with a thread of steam. p in hh from the head
 const fresh = (u, p, r, k) => u <= 0 ? "" : RC.hole(p[0], p[1], r * k, { k, u, seed: 6, squash: 0.9 }) + (u > 0.3 ? "" : "");
 
@@ -337,14 +337,14 @@ function under(s, d, t) {
 }
 // 23: Nell's eyes
 export function nellEyes(q, t) {
-  UH.setDawn(q.dawn ?? 0); const H = UH.home("LIPS", t); UH.setDawn(0); const k = 1240, e = q.open;
+  UH.setDawn(0.5 * (q.dawn ?? 0)); const H = UH.home("LIPS", t); UH.setDawn(0); const k = 1240, e = q.open;
   const pil = `<path d="${curve([[-140, 520], [200, 380], [640, 340], [1000, 420], [1240, 560], [1240, 2060], [-140, 2060]])}" fill="${M.pillow}" stroke="${E.ink}" stroke-width="10"/><path d="${curve([[-140, 1500], [300, 1640], [800, 1620], [1240, 1460], [1240, 2060], [-140, 2060]])}" fill="${M.pillowD}" opacity=".7"/>`;
   const h = nellHead({ x: 540, y: 1010, k, yaw: -6, roll: 8, pitch: 0, expr: { from: { name: "tearHeld", open: e, mo: q.mo ?? 0 }, to: q.asleep ? { name: "calm", open: 0, arc: -0.6, ms: 0.95, bi: 0.03, bo: -0.01, mw: 1.05, bl: 0.7 } : { name: "calm", open: 1.1, ms: 0.9, bi: 0.05, bo: -0.01, wet: 1, red: 0.6, mw: 1.05, bl: 0.7 }, u: q.smile }, look: q.look ?? [tk(e, [[0, 0], [1, -0.5]]), -0.1], fill: q.fill, talk: q.talk, blink: 1 - e, t, plait: { none: true, side: "back" } });
   const p = h.at.lash; return cam(q.cam, H.back + pil + h.back + lit(h.front, { ...MOON, sh: 26 }) + `<path d="${curve([[-140, 1720], [120, 1660], [420, 1700], [700, 1672], [1000, 1712], [1240, 1668], [1240, 2100], [-140, 2100]])}" fill="${M.qplum}" stroke="${E.ink}" stroke-width="11"/><path d="M-90 1752Q420 1770 700 1740T1170 1744" fill="none" stroke="${M.qcream}" stroke-width="7" stroke-dasharray="22 16"/>` + [[-60, M.qgold], [190, M.qblue], [440, M.qred], [690, M.qgreen], [940, M.qgold]].map(([a, c], i) => `<path d="M${a} ${1800 + (i % 2) * 10}h222v320h-222Z" fill="${c}" stroke="${M.qcream}" stroke-width="6" stroke-dasharray="18 12"/>`).join("") + (q.well > 0 ? RC.tear({ mode: "hang", from: [p[0], p[1] - 14], to: p, u: q.well, k: 900, size: lerp(40, 130, ease(q.well)), t }) : "") + (q.dawn ? dawnLight(q.dawn * 0.8) : ""));
 }
 // 24: one line from top to bottom: tear, hand, lips. The hand waits on its edge; it turns its palm up to catch the falling tear, and only then the hole is seen
 function last(s, d, t) {
-  const X = 560, yE = 330, yH = 850, yL = 1440, let_ = d - 1.5, f = lin(s, let_, let_ + 0.86), close = seg(s, let_ + 0.72, d - 0.12), H = (UH.setDawn(1), UH.home("LIPS", t, { candle: 0.75 })); UH.setDawn(0);
+  const X = 560, yE = 330, yH = 850, yL = 1440, let_ = d - 1.5, f = lin(s, let_, let_ + 0.86), close = seg(s, let_ + 0.72, d - 0.12), H = (UH.setDawn(0.5), UH.home("LIPS", t, { candle: 0.75 })); UH.setDawn(0);
   const m0 = roseHead({ x: 0, y: 0, k: 900, yaw: 74, roll: -74, stage: 3, t }), n0 = nellHead({ x: 0, y: 0, k: 1000, yaw: -40, roll: 60, t }); const lp = n0.at.lash;
   const R = roseHead({ x: X - m0.at.mouth[0], y: yL - m0.at.mouth[1], k: 900, yaw: 74, roll: -74, stage: 3, expr: { name: "hungry", mo: lerp(0.1, 0.02, close), mw: 1.1 }, look: [-0.9, -0.3], t, hair: { len: 1.8 } });
   const N = nellHead({ x: X - lp[0], y: yE - lp[1], k: 1000, yaw: -40, roll: 60, expr: { name: "calm", open: 1.0, ms: 0.6, wet: 1, red: 0.6 }, look: [-0.4, 0.3], fill: 1, t, plait: { none: true, side: "back" } });

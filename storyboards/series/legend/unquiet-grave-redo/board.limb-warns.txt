@@ -18,8 +18,6 @@ intended S04 ARM_RATIO rose* the sleeping pose of the first film (its picture 15
 intended S18 ARM_RATIO rose* the sleeping pose of the first film, clay arms are too long on purpose, the elbow is inside the sleeve
 intended S31 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
 intended S32 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
-intended S38 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
-intended S45 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
 intended S39 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
 intended S36 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
 intended S30 ARM_POP tom* he runs in, first frames
