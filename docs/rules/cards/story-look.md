@@ -11,11 +11,11 @@ the art in hand. Ask Jonny for this thread's Sol go together with the topic opti
 2. **Same turn: Codex job 1, the monster** (crime: the criminal or central threat): one sheet (full figure, face
    states, simple mitten hands) + its build prompt in svg2d terms (shapes, proportions, hex palette, line weight, layer order, what
    moves), style-ref sheet attached (paper 4). Runs in the background; the thread writes on.
-3. Hook, anchor and ending options (3-4, one starred); script; `node tools/svg2d/hookcheck.mjs` passes.
+3. Hook, anchor and ending options (3-4, one starred; no "PASS" of our own, `OPENING-CHECK.md` judges in T2); script; `node tools/svg2d/hookcheck.mjs` passes.
    **Read-through before any voice is recorded** (folklore; Jonny, 22 Dec 2026), hookcheck prints what to look at:
    - The usual narrator (role N, `reaper-ref`) tells the story, also when it follows a character's side.
-   - Read the first line and every name as spoken: no clumsy repeat ("That's ... That's ..."), one spelling per name
-     in lines, title and captions, a phonetic spelling in the `say` map of `lines.json` where the voice gets it wrong.
+   - Read the first line and every name as spoken: no clumsy repeat, one spelling per name in lines, title and
+     captions, a phonetic spelling in the `say` map of `lines.json` where the voice gets it wrong.
 4. `STORY.md` shot by shot (beats, must-see, times) and the image ladder (paper 2). **Same turn: Codex job 2,** the
    3-5 strongest images of the ladder, each with its build prompt. Voices: the
    `voices.yml` workflow on GitHub (~5 min; its header has the call).
