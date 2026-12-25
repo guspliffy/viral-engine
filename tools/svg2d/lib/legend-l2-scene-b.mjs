@@ -71,14 +71,14 @@ const SH = {
     const step = L[1] - L[0], q = i < L.length - 1 ? (t - L[i]) / (L[i + 1] - L[i]) : (t - L.at(-1)) / step, bed = i + 1 + q - 0.86 * Math.sin(q * 6.2832) / 6.2832;
     return glideV({ t, bed, sway: 0.5 + 0.5 * Math.sin(q * 6.2832 - 1.2), c: [1.03 + 0.035 * sm(x.u), [540, 0], [0, 42]] });      // 42 px lower: the hats stay clear of the second caption line
   },
-  "6a": (t, x) => twinbV({ t, up: clamp(lerp(0.3, 1, ss(t, x.cues.wristUp - 0.08, x.cues.wristUp + 0.26))), c: cam6(t, x), blink: 0 }),
+  "6a": (t, x) => twinbV({ t, up: clamp(ss(t, x.cues.wristUp - 0.3, x.cues.wristUp + 0.34)), c: cam6(t, x), blink: 0 }),
   "6b"(t, x) {
     const b = x.cues.blanket, us = x.word("L07", "born") ?? b + 0.8;
     return twinhV({ t, pull: sp(t, b, b + 1.05), kiss: 0, boy: { smile: 0.45 * ss(t, us + 0.25, us + 1.1), gaze: 1 - ss(t, us - 0.2, us + 0.15), blink: x.t0 + 0.2 > t ? 0 : undefined }, c: cam6(t, x) });
   },
   "6b2"(t, x) {
     const k = x.cues.kiss, safe = x.word("L07", "safe.");
-    return twinhV({ t, pull: 1, kiss: key(t, [[x.t0 - 0.2, 0.3], [k + 0.32, 1], [safe + 0.32, 1], [x.t1 + 0.1, 0.72]]), boy: { smile: lerp(0.45, 1, ss(t, k + 0.15, safe + 0.1)), gaze: 0, pitch: 2 * ss(t, k + 0.1, k + 0.35) }, c: [1.3 + 0.12 * x.u, [560, 930], [-20, 60]] });
+    return twinhV({ t, pull: 1, kiss: key(t, [[x.t0 - 0.42, 0], [k + 0.36, 1], [safe + 0.32, 1], [x.t1 + 0.1, 0.72]]), boy: { smile: lerp(0.45, 1, ss(t, k + 0.15, safe + 0.1)), gaze: 0, pitch: 2 * ss(t, k + 0.1, k + 0.35) }, c: [1.3 + 0.12 * x.u, [560, 930], [-20, 60]] });
   },
   "13a"(t, x) {
     const h = x.word("L15", "My"), hu = x.word("L15", "hurt.");
@@ -87,7 +87,7 @@ const SH = {
   },
   "13b"(t, x) {
     const s = x.cues.sleeve;
-    return holdV({ t, cuff: ss(t, s - 0.06, s + 0.18), slip: key(t, [[x.t0 - 0.15, [-120, 10]], [s - 0.06, [-175, 6]], [s + 0.18, [-315, 0]], [s + 0.24, [-315, -4]], [s + 0.46, [-16, -34]], [s + 0.56, [0, -26]]]), tremble: 0.5 * ss(t, s + 0.55, s + 0.65), c: [1.6 + 0.32 * sm(x.u), [335, 1080], [lerp(90, 130, x.u), -90]] });
+    return holdV({ t, cuff: ss(t, s - 0.06, s + 0.18), slip: key(t, [[x.t0 - 0.15, [-120, 10]], [s - 0.06, [-175, 6]], [s + 0.18, [-315, 0]], [s + 0.2, [-315, -2]], [s + 0.52, [-8, -32]], [s + 0.62, [0, -26]]]), tremble: 0.5 * ss(t, s + 0.55, s + 0.65), c: [1.6 + 0.32 * sm(x.u), [335, 1080], [lerp(90, 130, x.u), -90]] });
   },
   "14a"(t, x) {
     const n = x.word("L16", 0), up = ss(t, n - 0.2, n);
