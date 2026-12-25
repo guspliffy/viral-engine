@@ -251,3 +251,9 @@ Every file has a USAGE header; everyone together: `storyboards/series/legend/toy
 - feet `../cast/ty-feet.mjs`: one bare foot close from the front, the side, from above (own ten toes), with drops or dried dots.
 - monster `../cast/toyol*.mjs` (front, side, on its belly, shadow, folding into a jar).
 - places and things: stilt house `../../legend-toy-house.mjs` (22 views, day, lamp, moon, rain), jetty + deep water `../../legend-toy-jetty.mjs`, jar, coins, rolling marbles, patched blankets, lamp, stove `../../legend-toy-props.mjs`.
+
+## Only in the mirror soft puppets (23 Dec 2026, `../cast/bd-*.mjs`, look `../../legend-bd-look.mjs`)
+
+- Taxi driver (45, moustache) `bd-driver.mjs` + `bd-driver-head.mjs`: at the wheel from the front, profile, from behind, bust, standing at the car; one free arm (towel, eyes), reaching hand; 15 faces.
+- Daughter (7, paper crown) and the young woman (white dress, wet hair, one root forearm) `bd-women.mjs`: phone picture, sitting, waving, lying far off, standing with an open hand.
+- The White Lady `bd-lady*.mjs` = this film's own monster, not for reuse.
