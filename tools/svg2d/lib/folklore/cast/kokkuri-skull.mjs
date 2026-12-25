@@ -182,7 +182,7 @@ export const JAWMAX = 46;
 const eyeP = (s, a, r, h) => bent([(O[0] + (EYU[0] * Math.cos(a) + EYV[0] * Math.sin(a)) * r + A[0] * h) * s, O[1] + (EYU[1] * Math.cos(a) + EYV[1] * Math.sin(a)) * r + A[1] * h, O[2] + (EYU[2] * Math.cos(a) + EYV[2] * Math.sin(a)) * r + A[2] * h]);
 export function skull(o = {}) {
   const { x = 540, y = 780, k = 400, yaw = 0, pitch = PITCH, roll = 0, talk = 0, look = [0, 0], light = 1, earL = 0, earR = 0, t = 0, wind = [0, 0], spit = null, dark = 0 } = o, jaw = clamp(Math.max(o.jaw ?? 0, talk * 0.5)), fine = o.fine ?? clamp((k - 200) / 700), sc = k / K0;
-  const q = (v) => Math.round(v * 4) / 4, cam = camera(q(yaw), q(pitch)), ja = jaw * JAWMAX, res = o.res ?? (k > 700 ? 250 : k > 480 ? 205 : k > 300 ? 165 : 130), ow = Math.max(3.2, k * 0.0125) / sc;         // ink, in local px
+  const q = (v) => Math.round(v * 4) / 4, cam = camera(q(yaw), q(pitch)), ja = jaw * JAWMAX, res = o.res ?? (k > 700 ? 250 : k > 480 ? 190 : k > 300 ? 165 : 130), ow = Math.max(3.2, k * 0.0125) / sc;         // ink, in local px
   // the jaw turns on its hinge: a point of the jaw -> where it is now
   const cj = Math.cos(ja * RAD), sj = Math.sin(ja * RAD), hz = -0.02, hy = -0.17, drop = 0.035 + 0.3 * jaw, J = (p) => { const b = p[1] - hy, c = p[2] - hz; return [p[0], hy + b * cj - c * sj - drop, hz + b * sj + c * cj]; };
   const jcam0 = camera(cam.yaw, cam.pitch), jc = { ...jcam0, toV: (a, b, c) => jcam0.toV(...J([a, b, c])), pr: (p) => jcam0.pr(J(p)), toM: (a, b, c) => { const v = jcam0.toM(a, b, c); return a === 0 && b === 0 && c === 5.2 ? unJ(v, 1) : unJ(v, 0); } };
