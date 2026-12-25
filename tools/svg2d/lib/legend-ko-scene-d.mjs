@@ -11,12 +11,14 @@ import * as KC from "./legend-ko-coin.mjs";
 import * as KR from "./legend-ko-room.mjs";
 import * as PP from "./legend-ko-people.mjs";
 import * as KH from "./folklore/cast/ko-hands.mjs";
+import { lineOf } from "./folklore/base/people/kokkuri.mjs";
+import { ribbon, path as pathOf } from "./folklore/cast/ko-finger.mjs";
 import { doors, spill, paint } from "./legend-ko-door-paper.mjs";
 import { shadow } from "./legend-ko-door-shadow.mjs";
-import { HOLE, edge, beast, scraps } from "./legend-ko-door-burst.mjs";
+import { HOLE, C0, edge, beast, scraps } from "./legend-ko-door-burst.mjs";
 import { wax45, wax48 } from "./legend-ko-door-wax.mjs";
 export const HAS = [44, 45, 46, 47, 48];
-const { M, E, clamp, lerp, mix } = KL, S = KP.SPOT, P = PP.person;
+const { M, E, INK, clamp, lerp, mix } = KL, S = KP.SPOT, P = PP.person;
 const ss = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); }, lin = (a, b, v) => clamp((v - a) / (b - a)), out = (a, b, v) => 1 - (1 - clamp((v - a) / (b - a))) ** 3, l2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)], hit = (v, d = 9, w = 38) => (v <= 0 ? 0 : Math.exp(-d * v) * Math.sin(w * v)), r1 = (v) => Math.round(v * 10) / 10;
 const G = (s, tr) => `<g transform="${tr}">${s}</g>`, on = (view, uv, a) => KC.coinPt(view, uv, a), who = (view, w) => { const [x, y, k] = KP.VIEWS[view].people[w]; return { x, y, k }; }, mixE = (from, to, u) => (u <= 0 ? from : u >= 1 ? to : { from, to, u });
 const glow = (x, y, rx, ry, col, a) => { if (a < 0.01) return ""; const id = KL.uid("dg"); return `<radialGradient id="${id}"><stop offset="0" stop-color="${col}" stop-opacity="${r1(a * 100) / 100}"/><stop offset=".55" stop-color="${col}" stop-opacity="${r1(a * 45) / 100}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient><ellipse cx="${r1(x)}" cy="${r1(y)}" rx="${r1(rx)}" ry="${r1(ry)}" fill="url(#${id})" style="mix-blend-mode:screen"/>`; };
@@ -61,11 +63,19 @@ function panes(a, dim) {
   if (a < 0.01) return ""; const q = (u, v) => [150 + 720 * u + 26 * v, 520 + 560 * v - 40 * u], c = 5, r = 6; let d = ""; for (let i = 0; i < c; i++) for (let j = 0; j < r; j++) { const e = 0.045, p = [q((i + e) / c, (j + e) / r), q((i + 1 - e) / c, (j + e) / r), q((i + 1 - e) / c, (j + 1 - e) / r), q((i + e) / c, (j + 1 - e) / r)]; d += "M" + p.map((z) => z.map(Math.round).join(" ")).join("L") + "Z"; }
   return `<path d="${d}" fill="${mix(E.flameL, E.pool, 0.35 + 0.4 * dim)}" opacity="${r1(a * 100) / 100}" style="mix-blend-mode:screen"/>`;
 }
+// "two": her raised fist (pose "fist" of the base, thumb to her face) opens two fingers, u 0..1. The same outline as the fist and the fingers in one piece: ink first, then skin, so no line runs through the hand
+function two(W, H, u, k, t) {
+  if (u < 0.02) return ""; const h = Math.hypot(H[0] - W[0], H[1] - W[1]) / 0.55, a = Math.atan2(H[1] - W[1], H[0] - W[0]), c = Math.cos(a), n = Math.sin(a), T = ([X, Y]) => [W[0] + (X * c - Y * n) * h, W[1] + (X * n + Y * c) * h], w = lineOf(k), id = KL.uid("two"), e = clamp(u) ** 0.8;
+  const tr = (q) => 0.012 * (Math.sin(t * 57 + q * 2.1) + 0.6 * Math.sin(t * 83 + q)), F = [[-0.15, -0.25, 1.13, 0], [0.055, 0.07, 1.2, 1]].map(([y0, y1, l, q]) => { const x1 = lerp(0.6, l, e), y = lerp(y0, y1, e) + tr(q) * e; return pathOf(ribbon([[0.3, y0 * 0.9], [lerp(0.4, 0.66, e), lerp(y0, y1, 0.4)], [x1, y]].map(T), (s) => h * lerp(0.108, 0.088, s), { N: 20 }).outline(12)); });
+  const palm = KL.smoothPath([[0.06, -0.15], [0.2, -0.235], [0.34, -0.27], [0.48, -0.26], [0.58, -0.19], [0.6, 0.0], [0.66, 0.14], [0.63, 0.22], [0.55, 0.28], [0.42, 0.305], [0.28, 0.29], [0.14, 0.235], [0.05, 0.17]].map(T), true), d = F.join("") + palm, th = pathOf(ribbon([[0.12, -0.2], [0.27, -0.2], [0.4, -0.08], [0.47, 0.09]].map(T), (s) => h * lerp(0.1, 0.084, s), { N: 16 }).outline(10)), sh = mix(M.yskin, M.yskinS, 0.75), p2 = (P) => KL.smoothPath(P.map(T), true);
+  return `<clipPath id="${id}"><path d="${d}"/></clipPath><g fill="${INK}" stroke="${INK}" stroke-width="${r1(2 * w)}" stroke-linejoin="round"><path d="${d}"/></g><path d="${d}" fill="${M.yskin}"/><g clip-path="url(#${id})"><path d="${p2([[0.52, 0.12], [0.7, 0.12], [0.72, 0.36], [0.4, 0.38], [0.1, 0.3], [0.1, 0.2], [0.34, 0.2], [0.46, 0.16]])}" fill="${sh}"/></g><path d="${th}" fill="${INK}" stroke="${INK}" stroke-width="${r1(1.7 * w)}"/><path d="${th}" fill="${M.yskin}"/>`;
+}
 function yui46(t, x) {
-  const [a, b] = x.cue.look46, v = "YUI", up = ss(b, x.t1 - 0.04, t), pl = ss(x.word("L35", "asked") - 0.1, x.voEnd("L35") + 0.05, t), cold = ss(a, b, t), fl = who(v, "yui"), R = KR.room(v, { t, candle: x.candle, lift: 0.5 });
-  const y = pale(0.3 * pl, () => P("yui", { ...fl, y: fl.y - 6 * up, t, expr: mixE(mixE("calm", "notBreathing", ss(x.t0 - 0.05, a, t)), "scared", 0.75 * up), lookAbs: true, look: l2([-0.14, 1], [0.1, -0.85], up), pitch: lerp(10, -5, up), talk: x.talk("L35", t), tremble: 0.15 + 0.5 * up, blink: 0, hands: { L: { at: on(v, x.coin, [-0.4, -0.2]) }, R: { at: [806, 1420], pose: "rest", aim: [-1, 0.2], el: [1062, 1392] } } }));
-  const z = KP.push(lerp(1.16, 1.36, ss(x.t0 - 0.3, x.t1 + 0.2, t)), [592, 930], 0, 10);
-  return G(R.back + glow(590, 800, 620, 620, E.pool, 0.2) + panes(0.4 - 0.16 * cold, cold) + y.back + y.front + R.table + PAPER(v, t) + KC.coin(v, x.coin, { wax: x.wax, cool: x.cool, ang: 70, t }).svg + arm(v, "mio", x.coin, [0.84, 0.35], -146, [980, 1960]) + y.hands + R.front + R.light + glow(560, 1020, 620, 620, mix(E.pool, E.moon, 0.8 * pl), 0.16), z);
+  const [a, b] = x.cue.look46, v = "YUI", up = ss(b, x.t1 - 0.04, t), tw = x.word("L35", 4), rise = ss(tw - 0.46, tw - 0.06, t), show = ss(tw - 0.13, tw + 0.07, t), pl = ss(x.word("L35", "asked") - 0.1, x.voEnd("L35") + 0.05, t), cold = ss(a, b, t), fl = who(v, "yui"), R = KR.room(v, { t, candle: x.candle, lift: 0.5 });
+  const jt = 3.6 * rise, hand = [lerp(716, 796, rise) + jt * Math.sin(t * 47), lerp(1270, 1116, rise) + jt * Math.sin(t * 61 + 1)];      // her free hand: a fist at her chest, then up beside her face: two
+  let fingers = ""; const y = pale(0.3 * pl, () => { const q = P("yui", { ...fl, y: fl.y - 6 * up, t, expr: mixE(mixE("calm", "notBreathing", ss(x.t0 - 0.05, a, t)), "scared", 0.75 * up), lookAbs: true, look: l2([-0.14, 1], [0.1, -0.85], up), pitch: lerp(10, -5, up), talk: x.talk("L35", t), tremble: 0.15 + 0.5 * up, blink: 0, hands: { L: { at: on(v, x.coin, [-0.4, -0.2]) }, R: { at: hand, pose: "fist", side: 1, kh: lerp(1, 1.2, rise), aim: l2([-0.75, -0.6], [-0.02, -1], rise), el: l2([905, 1392], [930, 1372], rise) } } }); fingers = two(q.at.wristR, q.at.handR, show, fl.k, t); return q; });
+  const z = KP.push(lerp(1.14, 1.27, ss(x.t0 - 0.3, x.t1 + 0.2, t)), [600, 930], -14 * rise, 10);
+  return G(R.back + glow(590, 800, 620, 620, E.pool, 0.2) + panes(0.4 - 0.16 * cold, cold) + y.back + y.front + R.table + PAPER(v, t) + KC.coin(v, x.coin, { wax: x.wax, cool: x.cool, ang: 70, t }).svg + arm(v, "mio", x.coin, [0.84, 0.35], -146, [980, 1960]) + y.hands + fingers + R.front + R.light + glow(560, 1020, 620, 620, mix(E.pool, E.moon, 0.8 * pl), 0.16), z);
 }
 // ---------------------------------------------------------------- 47: it melts. Mio smiles at us
 export function shape47(t, x) {
@@ -86,10 +96,10 @@ function melt47(t, x) {
 function burst48(t, x) {
   const b = x.cue.burst48, s = t - b, [z, p] = Z47(t, x);
   if (s < 0) { const r = ss(x.t0 - 0.034, b, t); return lit("MIO", x, t, { lamp: 1, sick: 1, shape: { ...shape47(t, x), jaw: lerp(0.72, 1, r), rush: lerp(0.3, 1, r) }, wash: 0.75, spill: 0.65, mio: mio47(t, x, { expr: "shock", look: [0, -0.9] }), arms: ARM47(x), z: KP.push(z + 0.02 * r, p) }); }
-  const K = KR.wallAt("MIO"), c = K.X(-0.1, 1.27), lamp = s < 0.03 ? 1 : s < 0.063 ? 0.6 : s < 0.095 ? 0.22 : 0, duck = out(0, 0.2, s), B = beast({ s, t, from: c, to: [606, 515] }), sh = [15 * hit(s + 0.01, 8, 88), 18 * hit(s + 0.012, 8, 71)];
+  const K = KR.wallAt("MIO"), c = K.X(...C0), lamp = s < 0.1 ? 1 : s < 0.135 ? 0.6 : s < 0.17 ? 0.85 : s < 0.2 ? 0.3 : 0, duck = out(0, 0.2, s), B = beast({ s, t, from: c, to: [672, 632] }), sh = [15 * hit(s + 0.01, 8, 88), 18 * hit(s + 0.012, 8, 71)];
   const m = P("mio", { ...who("MIO", "mio"), y: 1092 + 128 * duck, k: 356, t, yaw: 0, headYaw: 0, pitch: 13 * duck, roll: -4 * duck, raise: 0.17 + 0.1 * duck, expr: { name: "screamShut", mo: 0.19, mw: 1.15, ms: -0.55, te: 1 }, talk: 0.3, blink: 0, tear: 1, tremble: 1, fringe: 0.8 * Math.exp(-s * 5), hands: { L: { at: on("MIO", x.coin, HANGS) } } });
-  const inside = lamp > 0 ? glow(c[0], c[1], 520, 480, E.flameL, 0.95 * lamp) : "";
-  return lit("MIO", x, t, { lamp, sick: 1, shape: lamp > 0 ? { ...shape47(t, x), jaw: 1, rush: 1 } : null, hole: HOLE(s), inside, spill: 0.65, wash: 0.75, behind: edge("MIO", s) + glow(540, 640, 640, 620, E.moon, 0.2) + glow(c[0], c[1], 620, 560, E.flameL, 0.5 * lamp) + scraps({ s: s + 0.03, c, n: 26, seed: 2 }) + B.back, mio: m, arms: ARM47(x), room: { draught: 1, flat: 0.8 * Math.exp(-s * 4), dir: -1 }, z: KP.push(z + 0.05 * duck, p, ...sh), over: B.front + scraps({ s: s + 0.05, c: [560, 560], n: 13, seed: 4, r0: 380 }) });
+  const inside = `<rect width="1080" height="1920" fill="${mix(E.flameL, E.flameC, 0.6)}" opacity="${r1(lamp)}"/>` + glow(c[0], c[1], 420, 400, E.moon, 0.22 * (1 - lamp));      // the lamp stands in the hole for five frames, then only the night
+  return lit("MIO", x, t, { lamp, sick: 1, shape: lamp > 0 ? { ...shape47(t, x), jaw: 1, rush: 1 } : null, hole: HOLE(s), inside, spill: 0.65, wash: 0.75, behind: edge("MIO", s) + glow(540, 640, 640, 620, E.moon, 0.2) + glow(c[0], c[1], 620, 560, E.flameL, 0.5 * lamp) + scraps({ s: s + 0.03, c, n: 20, seed: 2, r0: 150 }) + B.back, mio: m, arms: ARM47(x), room: { draught: 1, flat: 0.8 * Math.exp(-s * 4), dir: -1 }, z: KP.push(z + 0.05 * duck, p, ...sh), over: B.front + scraps({ s: s + 0.05, c: [560, 560], n: 13, seed: 4, r0: 380 }) });
 }
 
 const SHOT = { 44: door44, 45: (t, x) => (x.framing === "B" ? wax45 : mama45)(t, x), 46: yui46, 47: melt47, 48: (t, x) => (x.framing === "B" ? wax48 : burst48)(t, x) };

@@ -1,6 +1,7 @@
 // The coin game: SCENES 8-17 (the test, the pudding, the laugh, the snap, the wax, the whisper, the third question, "That's the lie!"). Composer SC (Opus 5.6), 25 Dec 2026.
 // ============================== USAGE ==============================
 //   board.mjs calls draw(shot, t, x) -> svg body (set, people, creature, light). HAS = the shots that stand. The board adds mood, grade, vignette, grain, captions.
+//   10 = framings A and C (no B since v10b).
 //   One function per camera (yuiF, pudF, sideF, topF, nearF, faceF) takes a plain STATE; SHOT[n](t, x) moves it. Every time hangs on x (word, voEnd, cue, f0, f1, t1): no board time, no shot length is typed.
 //   10 and 11A are ONE camera without a cut: laugh10() gives the state of both, so the jaw is wide open when it snaps.
 //   12B, 13, 14A are one camera too. v10 (Mama at the door): 40 pours the wax, 42 brings the coin to the gate, so 12 to 15 have the coin at the GATE (x.coin) under cooling wax; 12A is only the claw.
@@ -15,7 +16,6 @@ import * as KH from "./folklore/cast/ko-hands.mjs";
 import * as KK from "./folklore/cast/kokkuri.mjs";
 import { blackFinger, blackHand, ribbon, strokeIn, path as pathOf } from "./folklore/cast/ko-finger.mjs";
 import { candleTop } from "./legend-ko-props.mjs";
-import { hop10B } from "./legend-ko-hop-v9.mjs";      // 10B: the near miss
 const { M, E, INK, hash, mix, clamp, lerp } = KL, S = KP.SPOT, V = KP.VIEWS;
 
 // ---------------------------------------------------------------- movement
@@ -114,14 +114,13 @@ const CS = [545, 930];                                                          
 function laugh10(t, x) {
   const q = x.cue, s = t - (x.shot === 10 ? x.t0 : x.T.S10), a = q.laugh10 - q.scrape10[0], T = t - q.scrape10[0], no = (x.word("L09", 0) ?? 0) - q.scrape10[0], la = seg(T, a, a + 0.22), lm = seg(T, a + 0.14, a + 0.34), big = seg(T, a + 0.4, q.snap11 - q.scrape10[0]), beat = t * 21, b = Math.sin(beat), b2 = Math.sin(beat - 0.9), prog = clamp(T / (q.snap11 - q.scrape10[0]));
   const see = seg(T, 0.12, 0.24), to = 26 * seg(T, a + 0.2, a + 0.7);
-  return { s, T, la, lm, big, b, b2, z: t < q.hop10[2] ? 1.1 + 0.09 * sm(prog) : 1.21 + 0.06 * sm((t - q.hop10[2]) / (q.snap11 - q.hop10[2])), jaw: 0.2,
+  return { s, T, la, lm, big, b, b2, z: x.framing === "C" || x.shot === 11 ? 1.27 + 0.05 * sm(1 - (q.snap11 - t) / 0.9) : 1.02 + 0.07 * sm(prog * 1.4), jaw: 0.2,
     mio: { dx: to + 5 * b * lm, dy: -7 * b * lm, roll: tk(T, [[-0.3, 0], [0.1, 0], [0.24, 4], [a + 0.1, 4], [a + 0.5, 11]]) + 3 * b * lm, headYaw: tk(T, [[-0.25, 50], [0.05, 50], [0.2, 36], [a, 38], [a + 0.3, 40]]), pitch: tk(T, [[0.02, 0], [0.18, 12], [a, 12], [a + 0.25, -8]]) + 3 * b2 * lm, expr: { from: T < 0.05 ? "sniff" : { from: "sniff", to: "stopped", u: see }, to: "laugh", u: lm }, look: tk(T, [[-0.1, [0.9, -0.1]], [0.05, [0.9, -0.1]], [0.17, [0.5, 0.9]], [a - 0.06, [0.5, 0.9]], [a + 0.06, [0.9, -0.1]]]), lookAbs: true, tremble: 0.25 * lm, talk: lm > 0.5 ? 0.35 + 0.35 * b : 0 },
     yui: { dx: -to * 1.15 - 6 * b2 * la + 16 * bump(T, no - 0.02, no + 0.3), dy: -8 * b2 * la - 12 * bump(T, no - 0.04, no + 0.26), roll: tk(T, [[-0.25, 0], [no, 6], [no + 0.18, 0], [a, 0], [a + 0.4, -13]]) - 3.4 * b2 * la, headYaw: tk(T, [[-0.25, -42], [no + 0.06, -26], [0.24, -40], [a, -36], [a + 0.3, -40]]), pitch: tk(T, [[0.1, -4], [0.24, 13], [a - 0.05, 13], [a + 0.2, -9]]) - 3 * b * la, expr: { from: "caught", to: "laugh", u: la }, look: tk(T, [[no - 0.1, [-0.9, 0.1]], [no, [0.7, -0.4]], [0.1, [-0.2, 0]], [0.2, [-0.5, 0.95]], [a, [-0.5, 0.95]]]), lookAbs: true, talk: T < a ? x.talk("L09", t) : 0.35 + 0.35 * b2, tremble: 0.25 * la },
     kk: { laugh: seg(T, a + 0.3, a + 1.0) * (0.72 + 0.28 * big), beat, tilt: tk(T, [[-0.24, 10], [0, 0], [a, 0], [a + 0.25, -5]]), dy: 10 * seg(T, a, a + 0.8), earL: 0.5 * la, earR: 0.5 * la } };
 }
-// 10: A the answer and the laugh | B the near miss (legend-ko-hop-v9.mjs) | C both again, nearer, the jaw at its widest: they have not noticed
+// 10: A the answer and the laugh | C nearer, the jaw at its widest between them: they have not noticed
 SHOT[10] = (t, x) => {
-  if (x.framing === "B") return hop10B(t, x);
   const L = laugh10(t, x), q = x.cue;
   return sideF({ t, coin: x.coin, candle: x.candle, scratch: [WAYS.yes, KC.way(S.gate, x.coin)], under: glow(545, 1080, 760, 560, M.wallL, 0.5) + glow(545, 1150, 700, 520, E.pool, 0.1 + 0.26 * L.la), mio: L.mio, yui: L.yui, kk: L.kk, z: L.z, p: CS, d: [0, 4 * hit(t, q.scrape10[1], 0.2) * Math.sin(t * 80)], over: () => glow(545, 1230, 620, 460, E.pool, 0.1 + 0.16 * L.la) });
 };
@@ -183,7 +182,7 @@ function nearF(st) {
   const m = P("mio", { ...a, t, ...st.mio, x: a.x + (st.mio.dx ?? 0), y: a.y + (st.mio.dy ?? 0), hands: { L: { at: on(v, coin, [-0.35, -0.2]), tremble: 0.35 } } });
   return cam(R.back + glow(700, 860, 560, 640, M.paneL, st.lift ?? 0.4) + k.back + m.front + R.table + KC.paper(v, { t, claw: 1, scratch: [WAYS.yes, WAYS.ram] }).svg + KC.coin(v, coin, { ang: 70, wax: st.wax, cool: st.cool, t }).svg + other(v, "yui", coin, [0.5, 0.3], -148, [900, 2140], { k: 200, ky: 180 }) + m.hands + R.front + R.light + glow(560, 1240, 640, 620, E.pool, st.warm ?? 0.16) + k.front + (st.over ?? ""), st.z ?? 1, st.p ?? [600, 1040], st.d);
 }
-// 12 A: the coin lies on the red gate, the wax on it is getting stiff. A black claw hooks in under Mio's finger and pulls, twice: the finger bends, the wax is drawn out into threads, she holds on, the claw slips off
+// 12 A: the coin lies on the red gate, the wax has set hard and dull round Mio's fingertip. A black claw hooks in under her finger and pulls, twice: the finger bends, the collar of wax cracks, she holds on, the claw slips off
 KP.VIEWS.WAXGATE = { ...KP.VIEWS.WAXRAM, what: "WAXRAM over the red gate (v10)", paper: KP.VIEWS.WAXRAM.paper.map(([X, Y]) => [X - (S.gate[0] - KC.RAM[0]) * 4340, Y + (KC.RAM[1] - S.gate[1]) * 2184]) };
 function waxF(t, x) {
   const V_ = "WAXGATE", s = x.s, end = x.f1 - x.t0, p1 = w(x, "L12", 2), p2 = w(x, "L12", 4), slip = Math.min(p2 + 0.5, end - 0.3), uv = x.coin, C = KP.coin(V_, uv);
@@ -199,10 +198,16 @@ function waxF(t, x) {
   const hand = blackHand({ wrist: wr, tips: [pts[4], [835 + 36 * e + off[0], 1250 + off[1]], [930 + 40 * e + off[0], 1385 + off[1]], [1085 + 40 * e + off[0], 1440 + off[1]]], pts: [pts], w: 116, palm: 200, bend: 0.2, t, warm: 0.55, rim: -1, seed: 5 }).svg, only = blackFinger({ from: pts[0], to: pts[4], pts, w: 116, t, warm: 0.55, rim: -1, seed: 5 }).svg;
   const L0 = X.at.T(0.4, 0.0), L1 = X.at.T(1.3, 0.0), nx = [L1[1] - L0[1], -(L1[0] - L0[0])], nl = Math.hypot(...nx), far = nx[0] > 0 ? -1 : 1, N = [nx[0] / nl * far * 900, nx[1] / nl * far * 900], N0 = [nx[0] / nl * far * 6, nx[1] / nl * far * 6], cid = KL.uid("hk"), above = go > 0 || hold < 0.3 ? "" : `<clipPath id="${cid}"><path d="${poly([[L0[0] + N0[0], L0[1] + N0[1]], [L1[0] + N0[0], L1[1] + N0[1]], [L1[0] + N[0], L1[1] + N[1]], [L0[0] + N[0], L0[1] + N[1]]])}"/></clipPath><g clip-path="url(#${cid})">${only}</g>`;
   const inHand = come > 0.01 && go < 1 ? hand : "", cs = come > 0.01 && go < 1 ? `<path d="${pathOf(ribbon(pts.map((p) => [p[0] + 26, p[1] + 52]), () => 52, { N: 24 }).outline(16))}" fill="${INK}" opacity=".42"/>` : "";
-  // the stiff wax: between her fingertip and the coin it is drawn out into threads when the claw pulls
-  const strands = e > 0.15 ? [[-0.052, -58, 4], [0.0, -20, 40], [0.06, 52, 34]].map(([v, c, d], i) => strokeIn([X.at.T(0.93, v), [(X.at.T(0.93, v)[0] + m0[0] + c) / 2 + 3 * F_, (X.at.T(0.93, v)[1] + m0[1] + d) / 2 + 6], [m0[0] + c, m0[1] + d]], 13 * (1 - 0.35 * e), { col: i === 1 ? E.glint : mix(M.wax, M.waxL, 0.7), a: 0.02, b: 0.02, op: 0.9 })).join("") : "";
+  // the wax has set round her fingertip: a hard dull collar, the back of it under the finger, its lip over the tip. Each pull of the claw cracks it a little more
+  const C0 = [m0[0] + 9, m0[1] - 13], el = (d, k, q = 0) => [C0[0] + Math.cos(d * Math.PI / 180) * 98 * k * (1 + 0.045 * Math.sin(d * 0.07 + 1)), C0[1] + Math.sin(d * Math.PI / 180) * 70 * k * (1 + 0.04 * Math.sin(d * 0.06)) + q], arc = (d0, d1, k, q, n = 12) => Array.from({ length: n + 1 }, (_, i) => el(lerp(d0, d1, i / n), k, q)), wm = mix(M.wax, M.waxD, 0.1), wl = mix(M.wax, M.waxL, 0.6), wd = mix(M.waxD, M.coinD, 0.25), lc = mix(INK, M.coinD, 0.3);
+  const lip = smoothD([...arc(-22, 214, 1, 0), ...arc(210, -18, 0.5, -3)]), mound = smoothD(arc(0, 340, 1, 0, 17)), open = 4 + 6 * e;
+  const colB = `<path d="${mound}" fill="${INK}" opacity=".34" transform="translate(12 15)"/><path d="${mound}" fill="${wd}" stroke="${lc}" stroke-width="4.5"/><path d="${smoothD(arc(0, 340, 0.88, -3, 17))}" fill="${wm}"/>`;
+  const c1 = snap(s, p1 + 0.02, p1 + 0.16), c2 = snap(s, p2 + 0.0, p2 + 0.16), CR = [[62, 0.62, c1, 1], [128, 0.8, c1, -1], [18, 0.5, c1, 1], [92, 1, c2, -1], [160, 0.95, c2, 1], [38, 1, c2, -1], [190, 0.6, c2, 1]].map(([d, l, u, g]) => { if (u < 0.05) return ""; const k = (v) => 0.5 + 0.52 * v * l * u, P = [el(d, k(0), -3), el(d + 7 * g, k(0.36), -2), el(d - 4 * g, k(0.66), 0), el(d + 5 * g, k(1), 0)]; return strokeIn(P.map(([p, q]) => [p + 4, q + 3]), 4.5, { col: M.waxL, a: 0.1, b: 0.8 }) + strokeIn(P, 5 + 2 * e, { col: mix(INK, M.coinD, 0.2), a: 0.05, b: 0.85 }); }).join("");
+  const colF = `<path d="${lip}" fill="${wm}" stroke="${lc}" stroke-width="4.5" stroke-linejoin="round"/><path d="${smoothD([...arc(20, 176, 0.99, -1), ...arc(168, 28, 0.84, 0)])}" fill="${wd}" opacity=".8"/><path d="${smoothD([...arc(112, 200, 0.8, -4, 8), ...arc(194, 118, 0.66, -4, 8)])}" fill="${wl}" opacity=".75"/>` + strokeIn(arc(8, 184, 0.5, -3), open, { col: mix(INK, M.coinD, 0.25), a: 0.15, b: 0.15, op: 0.85 }) + CR;
+  // two crumbs jump off when it cracks
+  const chip = [[p1 + 0.03, 128, -150, 120, 9], [p2 + 0.02, 92, -60, 190, 12], [p2 + 0.03, 160, -200, 140, 8]].map(([c, d, vx, vy, z], i) => { const q = s - c; if (q <= 0 || q > 0.5) return ""; const p = el(d, 1, 0), X0 = p[0] + vx * q * 1.8, Y0 = p[1] - vy * q * 2 + 900 * q * q, r = q * 700 + i * 50; return `<path transform="translate(${r1(X0)} ${r1(Y0)}) rotate(${r1(r)})" d="M${-z} ${-z * 0.5}L${z * 0.6} ${-z * 0.8}L${z} ${z * 0.4}L${-z * 0.4} ${z * 0.8}Z" fill="${wl}" stroke="${lc}" stroke-width="4" stroke-linejoin="round"/>`; }).join("");
   const jp = quake(s, slip, 11, 0.3), R = KR.room("WAX", { t, candle: x.candle });
-  return cam(R.back + R.table + KC.paper(V_, { t, claw: 1, scratch: [WAYS.yes, WAYS.ram] }).svg + glow(C.x - 60, C.y, 900, 820, E.pool, 0.34) + G(KC.coin(V_, uv, { ang: 70, t, tilt: 1.2 * ring, wax: x.wax, cool: x.cool }).svg, `translate(${r1(3 * e + 0.8 * F_)} ${r1(-2 * e)})`) + Y.sh + X.sh + cs + inHand + X.svg + above + strands + KH.tipWax((c, d) => X.at.T(c, d), 600, 1, x.cool, t, 1) + Y.svg + KH.tipWax((c, d) => Y.at.T(c, d), 560, 1, x.cool, t, 4) + R.light + glow(C.x - 380, C.y - 60, 560, 560, E.flameL, 0.16),
+  return cam(R.back + R.table + KC.paper(V_, { t, claw: 1, scratch: [WAYS.yes, WAYS.ram] }).svg + glow(C.x - 60, C.y, 900, 820, E.pool, 0.34) + G(KC.coin(V_, uv, { ang: 70, t, tilt: 1.2 * ring, wax: x.wax, cool: x.cool }).svg, `translate(${r1(3 * e + 0.8 * F_)} ${r1(-2 * e)})`) + Y.sh + X.sh + colB + cs + inHand + X.svg + above + colF + chip + Y.svg + KH.tipWax((c, d) => Y.at.T(c, d), 560, 1, x.cool, t, 4) + R.light + glow(C.x - 380, C.y - 60, 560, 560, E.flameL, 0.16),
     1.02 + 0.08 * sm(s / end) + 0.03 * e, [600, 960], [jp[0] + 1.5 * F_, jp[1] + 46]);
 }
 function screamF(t, x) {
@@ -214,7 +219,7 @@ function screamF(t, x) {
 }
 SHOT[12] = (t, x) => (x.framing === "A" ? waxF(t, x) : screamF(t, x));
 // 13: the muzzle on her ear; her lips begin to move with it
-const murmur = (t) => clamp(0.18 + 0.3 * (0.5 + 0.5 * Math.sin(t * 37) * Math.sin(t * 11.3)) + 0.16 * Math.sin(t * 17));
+const murmur = (t) => clamp(0.26 + 0.34 * (0.5 + 0.5 * Math.sin(t * 37) * Math.sin(t * 11.3)) + 0.16 * Math.sin(t * 17));
 SHOT[13] = (t, x) => {
   const s = x.s, e = cue(x, "ear13"), l = cue(x, "lips13"), end = x.d, touch = tk(s, [[0.02, -1.05], [e - 0.06, 0.93], [e + 0.06, 1]], (u) => sm(u) ** 0.9), fl = seg(s, e + 0.08, e + 0.25), lip = seg(s, l, l + 0.14), g = seg(s, e, e + 0.5), P = (s - e - 0.1) / 0.8, nr = seg(s, l + 0.15, end) ** 1.2;
   return nearF({ t, coin: x.coin, candle: x.candle, wax: x.wax, cool: x.cool, lift: 0.42,
@@ -266,7 +271,7 @@ const PLEA = { name: "beg", open: 1.14, low: 0.08, bi: 0.082, bo: -0.026, kn: 0.
 SHOT[17] = (t, x) => {
   const s = x.s, mio = w(x, "L15", 3), th2 = w(x, "L15", 4), l1 = w(x, "L15", 2), l2_ = w(x, "L15", 6), ve_ = ve(x, "L15"), end = x.d, a = at("YUI", "yui"), into = tk(s, [[0, 0.1], [0.5, 0.85], [mio - 0.08, 0.9], [mio + 0.3, 1.5], [end, 1.65]]), no = 4.5 * (Math.sin((s - l1) * 13) * bump(s, l1 - 0.1, l1 + 0.42) + Math.sin((s - th2) * 13) * bump(s, th2, l2_ + 0.2)), near = seg(s, mio - 0.1, mio + 0.35);
   const dart = 0.1 * Math.sign(Math.sin(s * 7.3 + 1)) * Math.min(1, 6 * Math.abs(Math.sin(s * 7.3 + 1)));      // from one of Mio's eyes to the other
-  return yuiF({ t, coin: x.coin, candle: x.candle, wax: x.wax, cool: x.cool, claw: 1, lift: 0.5, lc: M.paneL, warm: 0.22, scratch: [WAYS.yes, WAYS.ram, WAYS.ram],
+  return yuiF({ t, coin: x.coin, candle: x.candle, wax: x.wax, cool: x.cool, claw: 1, lift: 0.5, lc: M.paneL, warm: 0.22, scratch: [WAYS.yes, WAYS.ram, KC.way(S.gate, S.yes)],
     yui: { ...a, k: a.k + 30 * into, y: a.y + 30 * into, x: a.x - 42 * into, yaw: -4, headYaw: -8 - 4 * near + no, roll: tk(s, [[0, -3], [0.5, -5], [mio - 0.05, -4], [mio + 0.3, -9], [end, -10]]), pitch: tk(s, [[0, 3], [0.4, -3], [mio, -2], [mio + 0.3, -6], [end, -4]]) + 2 * x.talk("L15", t), lean: -7 * into, expr: { from: FORHER, to: PLEA, u: seg(s, 0, 0.2) }, look: [-0.66 + dart, 0.4], lookAbs: true, talk: 0.8 * x.talk("L15", t), blink: 0, tear: 0.5 + 0.5 * seg(s, mio + 0.2, ve_), sweat: 0.4, tremble: 0.35,
       hands: { R: { at: [tk(s, [[0.05, 806], [0.6, 762], [mio - 0.05, 758], [mio + 0.42, 716], [end, 706]]), tk(s, [[0.05, 1420], [0.6, 1444], [mio - 0.05, 1446], [mio + 0.42, 1476], [end, 1482]])], pose: "spread", aim: [-1, 0.25], el: [1040, 1400], kh: 0.86 } } },
     mio: { x: 40 + 52 * into, y: 1330 - 40 * into, roll: tk(s, [[0, 0], [0.4, -3], [mio, -3], [mio + 0.4, 2], [end, 3]]) }, z: 1.05 + 0.12 * seg(s, 0, 0.6) + 0.05 * near + 0.03 * (s / end), p: [540, 930] });
