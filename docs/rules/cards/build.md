@@ -29,7 +29,8 @@ wave. **The first 10 s first, rough:** look 1 of `OPENING-CHECK.md` and its fix,
 **3 + 4. ONE check pass and ONE fix pass, in one run.** `svg2d/quickdraft.mjs` (motion) and the gates (`limbgate`,
 `headcheck`, `framecheck`, `armcheck`) run over the whole board. The director looks at the film at 4 fps
 (`film.mjs`), and ENLARGED (`--w 290`) at every shot with a limb finding or two people close together:
-trace each arm to the fingertip, each foot to the ground.
+trace each arm to the fingertip, each foot to the ground. Same turn: a new agent watches the built film
+(`STRANGER-CHECK.md`, "Second time").
 Only the director writes an `intended` line in `.limb-warns.txt`, after that look. Items with their
 how go into `fix/FRAME-CHECK.md`; one fresh `creative-director` (`stage: fix`) adds the fast moves (12 fps), fixes all, proves the gates. One look at
 the changed parts, then look 2 of the opening check; a left-over is hidden or named on the

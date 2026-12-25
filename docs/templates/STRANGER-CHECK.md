@@ -29,3 +29,14 @@ use what you know. Answer in plain words, under 30 lines:
 Tried 23 Dec 2026 on two finished stories. Kuntilanak: not understood; that the girl is a Kuntilanak too was a GUESS,
 no line says it, and "how can Mama hold the nail that burned her?" hit the last shot. Kuchisake-onna (450k views):
 understood; every step of "she has her candy back, asks again, and no answer is safe" was SPOKEN.
+
+## Second time: the built film, once, before the farm render (25 Dec 2026, Lock it twice)
+
+The first check reads the plan; a viewer gets the drawing. On Lock it twice two new agents saw the built film and named
+ten pictures they read wrong: a hand under the door as a foot, a sleeve as a skirt, quick memory pictures that gave the
+twist away. No computed check sees that.
+
+`node tools/svg2d/strangerfilm.mjs <board.mjs> <out dir>` (under a minute) = the sheets + `spoken.txt`. One NEW agent
+gets the prompt above with "It is" changed to "The sheets show two pictures a second of" and one more question:
+`5. Name every picture you had to look at twice, or first took for something else: the second, and what you saw.`
+Its list goes into the one fix pass with the other findings. No second round.
