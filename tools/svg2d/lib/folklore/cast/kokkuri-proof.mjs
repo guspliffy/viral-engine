@@ -1,4 +1,5 @@
 // Proofs of kokkuri.mjs (C1). Sheets: node kokkuri-proof.mjs [skull] [frame0] [poses] [motion]  -> /mnt/project-files/videos/folklore-legend/kokkuri/sheets/c1-*.jpg      weights: node kokkuri-proof.mjs kb
+// headcheck: HEAD_TILT in every shot = it hangs from the roof, so its neck runs UP (180 deg) and the head may point anywhere; NECK_POP = it lets itself down fast (over, hush), tilts in one go (tilt), whips round (speak): meant.
 // Gate board (draw + TIMELINE): node tools/svg2d/limbgate.mjs tools/svg2d/lib/folklore/cast/kokkuri-proof.mjs      node tools/svg2d/headcheck.mjs <same>
 import { readFileSync } from "node:fs"; import { dirname, resolve } from "node:path"; import { fileURLToPath, pathToFileURL } from "node:url";
 import * as KL from "../../legend-ko-look.mjs"; import * as KP from "../../legend-ko-plan.mjs"; import * as KK from "./kokkuri.mjs";
