@@ -9,6 +9,8 @@ import * as KP from "./legend-ko-plan.mjs";
 import * as KC from "./legend-ko-coin.mjs";
 import * as KR from "./legend-ko-room.mjs";
 import * as KH from "./folklore/cast/ko-hands.mjs";
+import { HEADS, KO_EXPR } from "./folklore/cast/ko-heads.mjs";
+import * as KD from "./folklore/cast/ko-dead.mjs";
 import * as PP from "./legend-ko-people.mjs";
 const { clamp, lerp } = KL, S = KP.SPOT, ss = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); };
 const at = (view, who) => { const [x, y, k] = KP.VIEWS[view].people[who]; return { x, y, k }; };
@@ -40,7 +42,9 @@ export const MOVES = [
   { id: "S25B", dur: 1, mood: "cold", draw: (t) => scene("YUIFLOOR", { t, people: [P("yui", { ...at("YUIFLOOR", "yui"), t, pose: "floor", expr: "soft" })] }) },
   { id: "S26", dur: 1.5, mood: "cold", draw: (t) => { const d = ss(0.4, 1.5, t), y = P("yui", { ...at("YUIFLOOR", "yui"), t, pose: "floor", drag: d, expr: "beg", talk: 0.6 }), [x, yy, r, a] = y.at.sleeve; return scene("YUIFLOOR", { t, room: { k: 1 - d }, people: [y], top: KH.sleeveGrip({ at: [x, yy], r, ang: a, u: clamp(t / 0.5), side: -1, t }).svg }); } },
   { id: "S27", dur: 1, mood: "cold", draw: (t) => scene("SKULL", { t, coin: S.yes, people: [P("mio", { ...at("SKULL", "mio"), t, expr: "frozen" })] }) },
-  { id: "S29", dur: 1, mood: "moon", draw: (t) => scene("MIOWIDE", { t, coin: S.yes, people: [P("mio", { ...at("MIOWIDE", "mio"), t, expr: "side", hands: { L: { at: on("MIOWIDE", S.yes, [-0.4, -0.2]) } } })] }) },
+  { id: "S29", dur: 1.2, mood: "moon", draw: (t) => { const p = P("mio", { ...at("MIOWIDE", "mio"), t, expr: "side", idle: 0, hands: { L: { at: on("MIOWIDE", S.yes, [-0.4, -0.2]) } } }), q = L2(p.at.shoulderR, p.at.neck, 0.1); return scene("MIOWIDE", { t, coin: S.yes, people: [p], z: KP.push(1.5, [620, 1180]), top: KD.hand({ x: q[0], y: q[1] + 6, k: 190, u: clamp(t / 0.8), t }).svg }); } },
+  { id: "S30", dur: 0.8, mood: "moon", draw: (t) => { const d = KD.deadYui({ view: "MIO", u: clamp(t / 0.45), t }); return scene("MIO", { t, coin: S.yes, behind: d.back + d.hands, people: [P("mio", { ...at("MIO", "mio"), t, expr: "alone", hands: { L: { at: on("MIO", S.yes, [-0.35, -0.2]) } } }), { back: "", front: d.front, hands: "" }] }); } },
+  { id: "S31", dur: 1, mood: "moon", draw: (t) => { const d = KD.deadYui({ view: "NEAR", x: 1000, y: 700, k: 640, roll: -120, t }), p = P("mio", { ...at("MIOFACE", "mio"), t, expr: "alone", look: [0.4, 0] }); return scene("MIOFACE", { t, behind: d.back, people: [p], top: KD.hand({ x: 880, y: 1700, k: 640, t }).svg + d.front }); } },
 ];
 const L2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
 export const W = 1080, H = 1920, FPS = 30, TIMELINE = []; { let T = 0; for (const m of MOVES) { TIMELINE.push({ id: m.id, at: T, t0: T, t1: T + m.dur, start: T, end: T + m.dur }); T += m.dur; } }
@@ -51,8 +55,11 @@ export function draw(t) { let i = TIMELINE.findIndex((s) => t < s.t1); if (i < 0
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const CLIP = "../../../storyboards/series/legend/kokkuri/", { snap } = await import(CLIP + "tools/snap.mjs"), OUT = process.env.OUT ?? "/mnt/project-files/videos/folklore-legend/kokkuri/sheets/";
   const key = (n) => ({ svg: `<svg viewBox="0 0 1080 1920"><image href="data:image/jpeg;base64,${readFileSync(new URL(`${CLIP}design/ref/${n}.jpg`, import.meta.url)).toString("base64")}" width="1080" height="1920" preserveAspectRatio="xMidYMid slice"/></svg>`, label: "key " + n }), get = (id, t = 0.4) => { const m = MOVES.find((q) => q.id === id); return { svg: frame(m, t), label: `${id} ${t.toFixed(2)}` }; };
-  const JOB = { frame0: () => [[key("n1"), get("S01", 0)], { w: 560, cols: 2 }], yui: () => [[key("n2"), get("S02", 0)], { w: 560, cols: 2 }], poses: () => [MOVES.map((m) => get(m.id, m.dur * 0.6)), { w: 228, cols: 5 }] };
+  const JOB = { frame0: () => [[key("n1"), get("S01", 0)], { w: 560, cols: 2 }], heads: () => { const L = [], add = (w, o, label) => { KL.resetIds(); PP.resetIds(); KL.mood("gold"); const h = HEADS[w]({ x: 540, y: 960, k: 640, t: 0.4, light: w === "mio" ? -1 : 1, ...o }); L.push({ svg: `<rect width="1080" height="1920" fill="#22303e"/>` + h.back + h.front, label }); }; for (const w of ["mio", "yui"]) for (const y of [0, 40, 85, 180]) add(w, { yaw: y, expr: w === "mio" ? "ask" : "scared" }, `${w} ${y}`); for (const [w, X] of Object.entries(KO_EXPR)) for (const e of Object.keys(X)) add(w, { expr: e }, `${w} ${e}`); return [L, { w: 144, cols: 8, crop: [80, 380, 920, 1060] }]; },
+    dead: () => [[key("p9"), get("S30", 0.7), get("S29", 1.1), get("S31", 0.4)], { w: 290, cols: 4 }],
+    yui: () => [[key("n2"), get("S02", 0)], { w: 560, cols: 2 }], poses: () => [MOVES.map((m) => get(m.id, m.dur * 0.6)), { w: 228, cols: 5 }] };
+  for (const [id, n] of [["S24", 12], ["S26", 18], ["S30", 10], ["S11A", 8]]) JOB["strip-" + id] = () => [Array.from({ length: n }, (_, i) => get(id, i / 12)), { w: 190, cols: 6 }];
   const a = process.argv.slice(2); if (!a.length) a.push("all"); const ids = a.filter((q) => MOVES.some((m) => m.id === q.split("@")[0]));
   if (ids.length) { const L = ids.map((q) => { const [i, t] = q.split("@"); return get(i, t ? +t : 0.4); }); await snap(L, "out/k1/p.jpg", { w: L.length > 2 ? Math.floor(1190 / Math.min(4, L.length)) - 4 : 560, cols: Math.min(4, L.length) }); console.log(L.map((q) => `${q.label} ${Math.round(q.svg.length / 1024)}`).join(" | ")); }
-  else for (const k of Object.keys(JOB)) if (a.includes("all") || a.includes(k)) { const [L, o] = JOB[k](); await snap(L, OUT + (k === "heads" || k === "dead" ? k : `k1-${k}`) + ".jpg", o); console.log(k, L.map((q) => q.label + " " + Math.round(q.svg.length / 1024)).join(" | ")); }
+  else for (const k of Object.keys(JOB)) if (a.includes("all") || a.includes(k) || (a.includes("strips") && k.startsWith("strip"))) { const [L, o] = JOB[k](); await snap(L, OUT + (k === "heads" || k === "dead" ? k : `k1-${k}`) + ".jpg", o); console.log(k, L.map((q) => q.label + " " + Math.round(q.svg.length / 1024)).join(" | ")); }
 }
