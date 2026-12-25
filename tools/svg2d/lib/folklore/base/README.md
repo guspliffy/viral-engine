@@ -58,6 +58,7 @@ svg += scene(f.people, f.solids, cam).svg;
 | `makeJiangGirl`, `makeJiangDad`, `makeJiangMom`, `makeWalker` | `jiangshi.mjs` | girl of nine, father in a long robe, mother, old man with a white beard (`hat`) |
 | `makeMateo`, `makeNanay` | `manananggal.mjs` | man of twenty, his mother |
 | `makeMina`, `makeEmil` | `sandman.mjs` | girl of eleven and boy of six in nightshirts |
+| `makeAsha`, `makeRavi`, `makeMom` | `nale-ba.mjs` | Indian family around 1990: girl of ten in a green dress with braids and red ribbons, boy of five in vest and shorts, mother in a yellow sari (`bag`) |
 | `makeGudrun`, `makeSister` | `dark-river.mjs` | young woman with red plaits (`coat: false` = blue dress), girl of nine |
 | `makeJun`, `makeLin`, `makeLinMother` | `red-envelope.mjs` | young man in a vest, young woman, her mother |
 | `makeTundaMama`, `makeTundaLuz`, `makeNilo`, `makeAbuela` | `la-tunda.mjs` | mother with a head wrap, girl of ten, boy of six in shorts, grandmother |
