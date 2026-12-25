@@ -4,6 +4,8 @@ A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper b
 
 **Cost so far:** story thread about $6.50 (get_session).
 
+**DELIVERED 25 Dec 2026** (PR waits for "merge it"). Final: `final/lock-it-twice-1.08x.mp4` (85.5 s), `DELIVERY.md`, `POST-PACK.md`, `cover/lock-it-twice-cover-9x16.jpg` in the project files. Cut after the last card (17:55 Berlin): L06 and the empty beds are gone, L07 = "His twin, Mateo, sleeps at home.", the claws close over Mateo's mouth (23d). `make-timing.py` and `timing.json` are the truth, not the shot lists below.
+
 ## Why this film exists
 Jonny 25 Dec 14:47: the old Count the brothers was "a bit unlogical and weird to understand". So here being UNDERSTOOD on one viewing beats every pretty idea. If a picture leaves the viewer asking who, where or why, change the picture.
 
