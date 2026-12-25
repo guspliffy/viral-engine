@@ -147,7 +147,7 @@ function waitMouth(q, t) {
 function sleeveHold(q, t) {
   const H = UH.home("BEDSIDE", t, { candle: 1 }), R = rose("bedTurn", {}, { t, stage: 2, rim: null, u: 0.0, dx: 90, dy: -250 }, { yaw: lerp(150, 25, q.back), roll: lerp(0, -12, q.back), pitch: 10 * q.back, expr: "serious", look: [-0.9, 0.9], hair: { len: 2.6 } });
   const T = tom("bedSit", { x: 270, y: 830, k: 430, yaw: 46, roll: 4, pitch: -8 }, { t, clap: 0, breath: 2.4, near: { hide: true }, far: { hide: true } }, { expr: { name: "fright" }, look: [0.8, -0.6], talk: q.talk, redEyes: 0.1 });
-  const g = [lerp(640, 690, q.tug), lerp(1190, 1050, q.tug)], h = handAt("tom", "grip", { by: "grip", grip: g, ang: -14, side: 1, k: 430, fdir: -30, owner: "tom" }), sv = CU.sleeve({ from: [250, 1330], via: [420, 1290], to: h.at.wrist, k: 430, who: "tom" }).svg;
+  const g = [lerp(640, 690, q.tug), lerp(1190, 1050, q.tug)], h = handAt("tom", "grip", { by: "grip", grip: g, ang: -14, side: 1, k: 520, fdir: -30, cover: "sleeve", owner: "tom" }), sv = CU.sleeve({ from: [250, 1330], via: [420, 1290], to: h.at.wrist, k: 430, who: "tom" }).svg;
   const W = [g[0] - 8, g[1] + 26], rh = K.handR("hang", { x: W[0], y: W[1], ang: 118, k: 440, side: 1, fdir: 140 }), f = CU.forearm({ from: [930, 880], via: [860, 1000], to: W, k: 440, t }), cl = lit(f.svg + rh, { ...MOON, sh: 10, rim: 0.5 });
   return cam(q.cam, H.back + `<g transform="translate(760 700) scale(1.18) translate(-760 -700)">` + lit(R.under + R.handsUnder + R.hands, MOON) + "</g>" + lit(T.under, { ...MOON, sh: 18 }) + sv + cl + h.under + h.over + H.mid + H.over);
 }
@@ -168,7 +168,7 @@ function onionCut(q, t) {
 function dryEye(q, t) {
   const k = 1500, H = UH.home("LIPS", t), T0 = tomHead({ x: 0, y: 0, k, yaw: 30, t }), e = T0.at.eyeL; UG.resetIds();
   const T = tomHead({ x: 720 - e[0], y: 780 - e[1], k, yaw: 30, roll: 0, expr: { name: "onion", wet: 0, open: 1.0, low: 0.2, sq: 0, lash: 0 }, look: [0.35, 0.5 * Math.sin(q.q * 5) * 0.2 + 0.4], redEyes: 1, t, blink: Math.max(0, Math.sin(q.q * 9)) ** 6 * 0.55 });
-  const ox = lerp(-160, 250, q.press) + 6 * slow(t, 4), oy = lerp(1330, 1090, q.press), c0 = UG.uid("on"), O = `<clipPath id="${c0}"><rect x="${r1(ox - 262)}" y="-400" width="2400" height="2700"/></clipPath><g clip-path="url(#${c0})">${PR.onion({ x: ox - 262, y: oy, w: 470, cut: 1, wet: 1 }).svg}</g>`, h2 = handAt("tom", "put", { by: "palm", grip: [ox - 150, oy + 90], ang: -32, side: 1, k: 760, fdir: -46, owner: "tom" }), sv = CU.sleeve({ from: [-60, 2000], via: [-40, 1660], to: h2.at.wrist, k: 760, who: "tom" }).svg;
+  const ox = lerp(-160, 250, q.press) + 6 * slow(t, 4), oy = lerp(1330, 1090, q.press), c0 = UG.uid("on"), O = `<clipPath id="${c0}"><rect x="${r1(ox - 262)}" y="-400" width="2400" height="2700"/></clipPath><g clip-path="url(#${c0})">${PR.onion({ x: ox - 262, y: oy, w: 470, cut: 1, wet: 1 }).svg}</g>`, h2 = handAt("tom", "put", { by: "palm", grip: [ox - 150, oy + 90], ang: -32, side: 1, k: 760, fdir: -46, cover: "sleeve", touch: { id: "tom", at: [430, 900] }, owner: "tom" }), sv = CU.sleeve({ from: [-60, 2000], via: [-40, 1660], to: h2.at.wrist, k: 760, who: "tom" }).svg;
   const hd = { k: 1050, yaw: -76, roll: 40, stage: 2 }, m0 = roseHead({ x: 0, y: 0, ...hd, t }), lp = [lerp(800, 742, q.press), lerp(1350, 1235, q.press)], h = roseHead({ x: lp[0] - m0.at.mouth[0], y: lp[1] - m0.at.mouth[1], ...hd, expr: { name: "hungry", mo: 0.07, mw: 1.1 }, look: [-0.6, -0.9], t, hair: { len: 1.6 } });
   return cam(q.cam, H.back + T.back + lit(T.front, { ...MOON, sh: 26, box: [-1200, -1200, 3200, 4000] }) + sv + h2.under + O + h2.over + h.back + lit(h.front, { ...MOON, sh: 24, box: [-400, 300, 2800, 2800] }));
 }
@@ -197,7 +197,7 @@ const kset = (t, z, at, o = {}) => { const H = UH.home("SUPPER", t, { night: 1, 
 // Nell at the table, her face in his waistcoat. yaw -58 = the supper pose
 function nellCry(a, t, o = {}) {
   const sob = o.sobs ? Math.max(0, Math.sin(t * 7.2)) ** 3 : 0, A = { ...a, y: a.y - 10 * sob }, k = a.k;
-  const N = nell("supper", A, { t, breath: 1.6, sh: 0.3 + 0.7 * sob, near: { target: [A.x - 0.02 * k, A.y + 0.62 * k], pose: "onMouth", by: "palm" }, far: { target: [A.x - 0.42 * k, A.y + 0.55 * k], pose: "onMouth", by: "palm" } }, { yaw: o.yaw ?? -46, pitch: o.pitch ?? 16, roll: (o.roll ?? 6) + 2 * sob, expr: { name: "crying", open: o.open ?? 0, arc: -0.6 }, look: o.look ?? [-0.4, 0.9], tears: 0.55 + 0.4 * ((t * 0.55) % 1), fill: 1, blink: 0, plait: { side: "back", shoulder: "right" } });
+  const N = nell("supper", A, { t, breath: 1.6, sh: 0.3 + 0.7 * sob, near: { target: [A.x - 0.02 * k, A.y + 0.62 * k], pose: "onMouth", by: "palm", ang: o.nang ?? -150 }, far: { target: [A.x - 0.42 * k, A.y + 0.55 * k], pose: "onMouth", by: "palm", ang: o.fang ?? -30 } }, { yaw: o.yaw ?? -46, pitch: o.pitch ?? 16, roll: (o.roll ?? 6) + 2 * sob, expr: { name: "crying", open: o.open ?? 0, arc: -0.6 }, look: o.look ?? [-0.4, 0.9], tears: 0.55 + 0.4 * ((t * 0.55) % 1), fill: 1, blink: 0, plait: { side: "back", shoulder: "right" } });
   const X = A.x, Y = A.y, V = K.vest([[X - 0.62 * k, Y + 0.42 * k], [X - 0.42 * k, Y + 0.2 * k], [X - 0.18 * k, Y + 0.28 * k], [X + 0.08 * k, Y + 0.3 * k], [X + 0.24 * k, Y + 0.52 * k], [X + 0.3 * k, Y + 0.95 * k], [X + 0.2 * k, Y + 1.5 * k], [X - 0.3 * k, Y + 1.6 * k], [X - 0.72 * k, Y + 1.35 * k], [X - 0.74 * k, Y + 0.8 * k]], { buttons: [[X - 0.36 * k, Y + 0.95 * k], [X - 0.33 * k, Y + 1.16 * k]], br: 0.03 * k, lapel: [[X - 0.4 * k, Y + 0.45 * k], [X - 0.3 * k, Y + 0.75 * k], [X - 0.4 * k, Y + 1.4 * k]] });
   return { ...N, svg: N.under + N.handsUnder + V + N.hands };
 }
@@ -209,7 +209,7 @@ function kitchen(q, t) {
 function between(q, t) {
   const S0 = kset(t, 1.7, [700, 1290]), N = nellCry({ x: 360, y: 1130, k: 430 }, t, { sobs: 1, roll: 4 }), h = roseHead({ x: 860, y: 940, k: 480, yaw: -74, roll: -20, stage: 3, expr: "tender", look: [-0.8, 0.4], t, hair: { len: 3 } });
   const T = tom("faceBust", { x: 330, y: 660, k: 330, yaw: 46, roll: 10 }, { t, breath: 2.2 }, { expr: "fright", look: [1, 0.4], talk: q.talk, redEyes: 0.1 });
-  const m = h.at.mouth, tg = [lerp(610, m[0] - 60, q.u), lerp(1420, m[1] + 30, q.u)], Hd = handAt("tom", "push", { by: "palm", grip: tg, ang: -92, side: -1, k: 480, fdir: -88, owner: "tom" }), sv = CU.sleeve({ from: [560, 1900], via: [600, 1560], to: Hd.at.wrist, k: 430, who: "tom" }).svg;
+  const m = h.at.mouth, tg = [lerp(610, m[0] - 60, q.u), lerp(1420, m[1] + 30, q.u)], Hd = handAt("tom", "push", { by: "palm", grip: tg, ang: -92, side: -1, k: 480, fdir: -88, cover: "sleeve", touch: { id: "rose", at: m }, owner: "tom" }), sv = CU.sleeve({ from: [560, 1900], via: [600, 1560], to: Hd.at.wrist, k: 430, who: "tom" }).svg;
   return cam(q.cam, S0.back + lit(T.under, { dir: 1, sh: 14, amt: 0.3 }) + lit(h.back + h.front, { dir: -1, sh: 16, amt: 0.35 }) + lit(N.svg, { dir: 1, sh: 14, amt: 0.25 }) + sv + Hd.under + Hd.over + S0.front + S0.over);
 }
 function nellBig(q, t) {

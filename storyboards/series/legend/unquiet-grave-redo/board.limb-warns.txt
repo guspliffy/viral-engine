@@ -1,0 +1,20 @@
+intended S02 ARM_POP rose* the hand slides off his mouth, first frame after the cut
+intended S02 HAND_EDGE rose* close-up from the first film: the forearm leaves at the lower right edge
+intended S07 HAND_EDGE tom* close-up: the sleeve leaves at the left edge
+intended S08 ARM_RATIO rose.L* clay arm, too long on purpose; the elbow is under the sleeveless dress side
+intended S09 ARM_POP tom* he grabs her wrist in the first frames
+intended S09 ARM_POP rose* he pulls her arm in the first frames
+intended S09 HAND_POP tom* he grabs her wrist in the first frames
+intended S09 HAND_POP rose* he pulls her arm in the first frames
+intended S09 HAND_SIZE tom* a closed fist round her wrist
+intended S10 ARM_POP tom* the knife comes down
+intended S10 HAND_POP tom* the knife comes down
+intended S10 HAND_SIZE tom* a closed fist round the knife, no head in the picture
+intended S13 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
+intended S14 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
+intended S17 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
+intended S20 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
+intended S14 HAND_POP tom* he throws his hand between them in the first frames
+intended S14 ARM_POP tom* he throws his hand between them in the first frames
+intended S16 HAND_EDGE rose* close-up: the forearm leaves at the right edge
+intended * NO_LEGS * nobody stands or walks in this film
