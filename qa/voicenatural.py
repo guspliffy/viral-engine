@@ -1,5 +1,8 @@
 """How natural and clean a voice sounds, in numbers, so weak takes are dropped before Jonny listens (voice base, 23 Dec 2026).
   engine/voice/.venv-vox/bin/python -m pip install -q speechmos onnxruntime librosa praat-parselmouth huggingface_hub
+On a fresh machine (25 Dec 2026, coin game: the newest torch can no longer open the UTMOS model, the check crashed with a long trace):
+  python3 -m venv /tmp/vv && /tmp/vv/bin/pip install -q torch==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+  /tmp/vv/bin/pip install -q speechmos onnxruntime librosa praat-parselmouth huggingface_hub soundfile      (~2 min; then /tmp/vv/bin/python3 for the line below)
   engine/voice/.venv-vox/bin/python qa/voicenatural.py <take.wav> [...]      ~1.5 s per clip on 4 cores
 natural = UTMOS (1-5), clean = DNSMOS overall (1-5), pitch = median Hz, drift = semitones between the clip's pitch and the
 median of its voice's ref (only with --ref <ref.wav>). It ranked the voices the way Jonny heard them: the whispery girl he
@@ -45,6 +48,7 @@ def one(p):
     return p, (nat, float(dnsmos.run(x, 16000)["ovrl_mos"]), pitch(p))
 
 if __name__ == "__main__":
+    if not hasattr(torch.jit, "load"): sys.exit(f"voicenatural: torch {torch.__version__} can't open the UTMOS model. Install torch==2.6.0 (the two lines at the top of this file).")
     a = sys.argv[1:]; ref = 0.0
     if "--ref" in a: i = a.index("--ref"); ref = pitch(a[i + 1]); del a[i:i + 2]
     with ProcessPoolExecutor(min(4, os.cpu_count() or 1), initializer=start, initargs=(model_path(),)) as ex:
