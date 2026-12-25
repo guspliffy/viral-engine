@@ -31,7 +31,7 @@ function fistHand(who, o) {
 // ---------------------------------------------------------------- KEY IN THE LOCK
 export const keySwing = (turn = 0) => { const f = ((turn % 1) + 1) % 1; return f < 0.72 ? lerp(-16, 58, sm(f / 0.72)) : lerp(58, -16, sst(0.76, 1, f)); };
 export function keyHand(o = {}) {
-  const { who = "bruno", turn = 0, x = 440, y = 985, k = 380, t = 0, stir = 0 } = o, f = ((turn % 1) + 1) % 1, a = keySwing(turn), open = sst(0.74, 0.82, f) * (1 - sst(0.93, 1, f)), br = 2.2 * Math.sin(t * 1.9), from = o.from ?? [x + 2.15 * k, y + 2.35 * k], ang = (o.ang ?? -140) + a * 0.62, X = x + br * 0.4, Y = y + br;
+  const { who = "bruno", turn = 0, x = 440, y = 985, k = 380, t = 0, stir = 0 } = o, f = ((turn % 1) + 1) % 1, a = keySwing(turn), open = sst(0.74, 0.82, f) * (1 - sst(0.93, 1, f)), br = 2.2 * Math.sin(t * 1.9), from = o.from ?? [x + 0.62 * k, y + 3.1 * k], ang = (o.ang ?? -106) + a * 0.55, X = x + br * 0.4, Y = y + br;
   const bow = o.key === false ? "" : keyBow(X, Y, k * 0.3, a), h = fistHand(who, { x: X + 0.02 * k, y: Y + 2 * stir, ang, L: k * 1.06, flip: 1, from, open: open + 0.12 * stir, torn: who === "mama", cuff: who === "mama" ? 0.5 : 0.62, rim: o.rim, S: "R", under: bow }); return { svg: h.svg, at: { hand: [X, Y], wrist: h.wrist, ang: a } };
 }
 // the key's ring seen from its end, a flat iron loop between thumb and finger
@@ -45,15 +45,15 @@ export function blanketHands(o = {}) {
 // ---------------------------------------------------------------- 9b: Bruno's hand jerks away (u 0..1) and his shadow on the earth (draw `shadow` under the arm)
 export function backHand(o = {}) {
   const u = clamp(o.u ?? 0), j = sst(0, 0.55, u) + 0.05 * Math.sin(Math.PI * sst(0.5, 1, u)), k = o.k ?? 620, x = lerp(842, 1130, j), y = lerp(860, 520, j), op = sst(0, 0.3, u);
-  const h = bigHand("bruno", { x, y, ang: lerp(148, 196, j), side: -1, k, pose: "relax", to: "palm", u: op, from: [x + 1.25 * k, y - 0.62 * k], bare: 0.62 });
-  const sx = lerp(0, 470, j), sy = lerp(0, -260, j), P = (L) => L.map(([a, b, z]) => [a + sx, b + sy, z]), sh = path(P([[1200, 1330], [1010, 1290], [900, 1330], [860, 1290], [790, 1250], [690, 1262], [640, 1310], [560, 1300], [520, 1330], [560, 1362], [620, 1380], [640, 1450], [740, 1490], [840, 1470], [900, 1420], [960, 1470], [1060, 1640], [1300, 1720], [1400, 1500]]));
+  const h = bigHand("bruno", { x, y, ang: lerp(148, 196, j), side: -1, k, pose: "relax", to: "palm", u: op, from: [x + 1.25 * k, y - 0.62 * k], bare: 0.24 });
+  const sx = lerp(0, 470, j), sy = lerp(0, -260, j), P = (L) => L.map(([a, b, z]) => [a + sx, b + sy, z]), a0 = -38 * D, put = (L) => P(L.map(([a, b, z]) => [850 + a * Math.cos(a0) - b * Math.sin(a0), 1215 + a * Math.sin(a0) + b * Math.cos(a0), z])), sh = path(put([[-92, 0], [-150, -26], [-172, -76], [-120, -124], [-18, -146], [-14, -178, 1], [12, -178, 1], [14, -146], [116, -124], [170, -72], [146, -24], [94, 2], [86, 74], [52, 122], [54, 164], [150, 206], [250, 282], [300, 700], [-300, 700], [-240, 292], [-146, 206], [-52, 164], [-50, 122], [-84, 74]]));
   return { svg: h.svg, shadow: `<path d="${sh}" fill="${M.earthDD}" opacity=".55"/>`, at: h.at };
 }
 
 // ---------------------------------------------------------------- 16b: her arm out of the ripping sleeve
 const AX = [-60, 1196], AA = -12.7;
 export function sleeveArm(o = {}) {
-  const pl = sm(o.pull ?? 0), te = clamp(o.tear ?? 0), t = o.t ?? 0, rip = sst(0, 0.34, te), go = clamp((te - 0.22) / 0.78), slide = -46 * pl - 1330 * (go * go * (1.6 - 0.6 * go)), drop = sst(0.3, 1, te), w = 9, sk = skinOf("mama"), c = clothOf("mama"), rim = o.rim, tr = (1 - te) * pl * 2.4 * Math.sin(t * 41);
+  const pl = sm(o.pull ?? 0), te = clamp(o.tear ?? 0), t = o.t ?? 0, rip = sst(0, 0.34, te), go = clamp((te - 0.14) / 0.86), slide = -46 * pl - 1330 * (go * go * (1.6 - 0.6 * go)), drop = sst(0.3, 1, te), w = 9, sk = skinOf("mama"), c = clothOf("mama"), rim = o.rim, tr = (1 - te) * pl * 2.4 * Math.sin(t * 41);
   const ca = Math.cos(AA * D), sa = Math.sin(AA * D), G = (P) => P.map(([s, v, z]) => [AX[0] + s * ca - v * sa, AX[1] + s * sa + v * ca, z]), S = (P, d = slide) => G(P.map(([s, v, z]) => [s + d + tr, v, z]));
   // the arm: forearm, wrist, a tired open hand
   const arm = S([[-900, -112], [0, -98], [420, -92], [760, -72], [930, -58], [1010, -64], [1090, -82], [1170, -72], [1235, -34], [1262, 14], [1238, 44], [1246, 78], [1200, 106], [1120, 112], [1030, 92], [940, 66], [760, 80], [420, 98], [0, 104], [-900, 116]]), th = S([[985, -40], [1010, -92], [1062, -142], [1122, -160], [1142, -134], [1108, -98], [1078, -52], [1040, -18]]);
@@ -62,17 +62,17 @@ export function sleeveArm(o = {}) {
   const Z = [[548, -116], [580, -88], [540, -60], [572, -30], [534, 2], [574, 34], [546, 66], [580, 94], [556, 122]], gap = Z.map((_, i) => 92 * clamp(rip * 1.9 - i / 8 * 0.9) ** 1.3), wr = pl * 5;
   const L = [[-900, -150], [0, -134], [300, -124 + wr], [460, -119 + wr * 1.6], ...Z.map(([s, v], i) => [s - gap[i] * 0.55, v, 1]), [440, 122 - wr], [200, 132 - wr], [0, 140], [-900, 160]], left = S(L);
   // the rag in the claws: at first the end of the sleeve, then it falls together and hangs
-  const R0 = [...Z.slice().reverse().map(([s, v], i) => [s + gap[8 - i] * 0.35 + 0, v, 1]), [680, -112 + wr], [790, -92 + wr * 2], [900, -88], [918, -40], [922, 20], [908, 92, 1], [790, 98 - wr * 2], [670, 116 - wr]], R1 = [[640, 330, 1], [672, 292, 1], [650, 352, 1], [700, 300, 1], [704, 366, 1], [738, 300, 1], [764, 344, 1], [782, 268, 1], [806, 300, 1], [716, -70], [790, -92], [856, -74], [880, -20], [878, 60], [862, 172, 1], [838, 210], [676, 236]];
+  const R0 = [...Z.slice().reverse().map(([s, v], i) => [s + gap[8 - i] * 0.35 + 0, v, 1]), [680, -112 + wr], [790, -92 + wr * 2], [900, -88], [918, -40], [922, 20], [908, 92, 1], [790, 98 - wr * 2], [670, 116 - wr]], R1 = [[822, 262, 1], [806, 322, 1], [780, 284, 1], [752, 356, 1], [728, 306, 1], [704, 322, 1], [682, 376, 1], [664, 312, 1], [650, 262, 1], [676, 150], [716, -70], [790, -92], [856, -74], [880, -20], [882, 64], [868, 150], [842, 214]];
   void 0; const sw = drop * 9 * Math.sin(t * 3.1) * (1 - 0.5 * sst(0.8, 1, te)), RR = R0.map((p, i) => { const q = R1[i], u = drop, m = [lerp(p[0], q[0], u), lerp(p[1], q[1], u)]; return [m[0] + sw * clamp(m[1] / 300), m[1], p[2] ?? q[2]]; }), rag = G(RR);
   const joined = te <= 0.001, inkd = (P) => `<path d="${path(P)}" fill="${E.ink}" stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round"/>`, gone = slide < -1150, uL = slide, li2 = mix(c.s, E.ink, 0.45), ln = (P, z = 0.8) => taperLine(P, w * z, { a: 0.25, b: 0.6, col: li2 });
   const inL = [S([[-900, 40], [0, 44], [300, 40], [620, 52], [620, 220], [-900, 220]], uL)], tens = pl * (1 - rip);
   under += (gone ? "" : inkd(left)) + inkd(rag) + (gone ? "" : part(left, c, w, { ink: false, rim, sh: inL, li: [S([[-200, -104], [200, -96], [480, -94], [200, -74]])], art: ln(S([[500, -84], [380, -40 - 20 * pl], [220, -30]])) + ln(S([[520, 70], [360, 40 + 22 * pl], [160, 60]])) + (tens > 0.05 ? ln(S([[560, -20], [400, -8], [230, 10]]), 0.8 * tens) + ln(S([[560, 20], [430, 22], [300, 34]]), 0.7 * tens) : "") }))
-    + part(rag, c, w, { ink: false, rim, sh: [G([[540, 46], [700, 44], [930, 36], [930, 420], [540, 420]])], art: ln(G([[lerp(600, 690, drop), lerp(-60, 200, drop)], [700, lerp(-30, 60, drop)], [770, -10]])) + ln(G([[lerp(600, 760, drop), lerp(60, 250, drop)], [710, lerp(34, 90, drop)], [790, 20]])) + ln(G([[900, -60], [908, 0], [896, 76]]), 0.6) });
+    + part(rag, c, w, { ink: false, sh: [G([[540, 46], [700, 44], [930, 36], [930, 420], [540, 420]])], art: ln(G([[lerp(600, 690, drop), lerp(-60, 200, drop)], [700, lerp(-30, 60, drop)], [770, -10]])) + ln(G([[lerp(600, 760, drop), lerp(60, 250, drop)], [710, lerp(34, 90, drop)], [790, 20]])) + ln(G([[900, -60], [908, 0], [896, 76]]), 0.6) });
   if (!joined && rip < 0.98 && !gone) under += [1, 3, 5, 7].map((i) => { const g = gap[i]; if (g < 8 || g > 80) return ""; const a = S([[Z[i][0] - g * 0.55, Z[i][1]]])[0], b = G([[Z[i][0] + g * 0.35, Z[i][1] + 4]])[0]; return taperLine([a, [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 7], b], 3, { a: 0.1, b: 0.1, col: c.f }); }).join("");
   // the black band on it, until the claw has it (then the caller draws the wolf's own `band`)
   const bp = G([[lerp(704, 742, sst(0, 0.3, te)), 0]])[0], bn = o.band ?? (te < 0.34 ? 1 : 0); if (bn) under += bandOn({ x: bp[0], y: bp[1], ang: AA, w: 226 - 2 * wr, t, side: 1, slide: 0.35 }).svg;
   // Bruno's hand round her arm at the left edge
-  const hx = S([[190, 6]])[0], K = 560, H = slide < -520 ? "" : bigHand("bruno", { x: hx[0], y: hx[1], ang: -62, side: 1, k: K, pose: "grip", from: [hx[0] - 0.85 * K, hx[1] + 1.25 * K], bare: 0.7 }).svg;
+  const hx = S([[190, 6]])[0], K = 560, H = slide < -520 ? "" : bigHand("bruno", { x: hx[0], y: hx[1], ang: -48, side: -1, k: K, pose: "cover", from: [hx[0] - 0.85 * K, hx[1] + 1.25 * K], bare: 0.7 }).svg;
   log("mama.L", S([[-300, 0]])[0].slice(0, 2), S([[930, 0]])[0].slice(0, 2), S([[1240, 10]])[0].slice(0, 2), 300); void hash; void sample; void PR;
   return { svg: under + H, under, over: H, at: { band: bp.slice(0, 2), rag: G([[790, 0]])[0].slice(0, 2), wrist: S([[930, 0]])[0].slice(0, 2), slide } };
 }

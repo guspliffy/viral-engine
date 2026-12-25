@@ -1,0 +1,21 @@
+intended MAMAKEY ARM_SHORT bruno.R seen three-quarter, the arm hangs behind the hip line
+intended MAMAKEY ARM_POP mama.R one frame of the cord going over his head, runs behind the beret
+intended MAMAKEY CROSS mama.L she lays the cord round his neck, the arm has to cross
+intended MAMAKEY HAND_IN_FACE mama.R the hand passes behind his head with the cord
+intended KEYCH ARM_SHORT bruno.R forearm points at us, fist on the key
+intended ARM HAND_EDGE bruno.R the shot is a hand that jerks away out of the picture
+intended TWINH HAND_EDGE mama.L the shot is two hands that come in from the right with the blanket
+intended GRIP HAND_EDGE bruno.R his hand comes in from the left edge and holds her arm
+intended RUN WRIST_BEND bruno.R forearm points away from us for one sample while he runs in
+intended YARD WRIST_BEND bruno.L runner's fist, forearm points at us
+intended YARD WRIST_BEND mama.L hand in hand, forearm points at us
+intended HUDDLE HAND_POP mama.L she claps the hand over his mouth
+intended BRUNOC FOOT_UP mama.R feet far outside the picture
+intended BEND FOOT_UP bruno.R he kneels on his toes, outside the picture
+intended BEND FOOT_UP bruno.L he kneels on his toes, outside the picture
+intended DOGS FOOT_UP bruno.L feet outside the picture
+intended RUN LEG_POP bruno.R run, toward the camera's size 280
+intended YARD LEG_POP mama.R run toward us
+intended YARD LEG_POP mama.L run toward us
+intended YARD LEG_POP bruno.L run toward us
+intended YARD LEG_POP bruno.R run toward us
