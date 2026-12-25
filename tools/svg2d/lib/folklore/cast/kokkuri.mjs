@@ -71,7 +71,7 @@ export function cheek(o = {}) {
 export function onCoin(o = {}) { // its finger on the coin, lower left (27)
   const [cx, cy] = V.SKULL.coinAt, p = o.press ?? 1, t = o.t ?? 0, d = -170 * (1 - p), tip = [cx + 6, cy - 4 + d], W = [cx - 118, cy - 292 + d]; return arm({ pts: [[-150, cy - 980 + d * 0.4], [-60, cy - 700 + d * 0.6], [70, cy - 560 + d], W], tips: [tip, [cx + 100, cy - 118 + d], [cx + 6, cy - 88 + d], [cx - 78, cy - 78 + d]], bend: [0.16, 0.3, 0.26, 0.2], order: [3, 2, 1, 0], w: 50, fw: 190, t, rim: 1, furTo: 0.7, owner: "kokkuri.coin", pose: "point", touch: { id: "coin", at: tip } }); }
 export function speak(o = {}) {
-  const [X, Y, K] = V.SKULL.skull, tu = o.turn ?? 1, e = tu * tu * (3 - 2 * tu), yaw = lerp(-78, 9, e), S = head({ ...o, yaw, pitch: lerp(2, 11, e), look: o.look ?? [0, lerp(0.7, 0.05, e)], jaw: o.jaw ?? 0.1 }, X + lerp(150, 0, e), Y - 20, K, { roll: lerp(3, -3, e) }), n = S.at.neck, R = rope({ pts: [n, [n[0] - 120, n[1] - 230], [n[0] - 230, n[1] - 520], [n[0] - 160, -560]], w: K * 0.5, t: o.t, spine: 0.2, bare: 0.7, swing: 0, thin: 1.2 }), A = onCoin(o); logs(S, R, o.tilt ?? 0, K);
+  const [X, Y, K] = V.SKULL.skull, tu = o.turn ?? 1, e = tu * tu * (3 - 2 * tu), yaw = lerp(-78, 6, e), S = head({ ...o, yaw, pitch: lerp(2, 11, e), look: o.look ?? [0, lerp(0.7, 0.05, e)], jaw: o.jaw ?? 0.1 }, X + lerp(150, 0, e), Y - 20, K, { roll: lerp(3, -3, e) }), n = S.at.neck, R = rope({ pts: [n, [n[0] - 120, n[1] - 230], [n[0] - 230, n[1] - 520], [n[0] - 160, -560]], w: K * 0.5, t: o.t, spine: 0.2, bare: 0.7, swing: 0, thin: 1.2 }), A = onCoin(o); logs(S, R, o.tilt ?? 0, K);
   return { back: R.svg + S.back, front: S.jaw + S.front + A.svg, arm: A.svg, at: { ...S.at, tip: A.at.tips[0] }, rope: R };
 }
 export function leave(o = {}) {
