@@ -90,7 +90,7 @@ function arm(t, o) { const s = { arm: "", back: "", over: "", z: 1, at: [480, 11
 function give(t, o) {
   const s = { give: 0, z: 1, at: [540, 1050], d: [0, 0], ...o }, S = inn("TWINB", t, { gold: 0.8 }), g = s.give, one = (x, yaw, q) => TW.who("twin", "stand", t, null, { x, y: 800, k: 400, yaw, rim: lampL, ...q }).svg;
   const m = [lerp(600, 436, g), lerp(1290, 1335, g) - 26 * Math.sin(Math.PI * g)], lt = R(g, 0.72, 0.28);
-  return near(s.z, s.at, s.d, all(S, one(270, 20, { wear: "barn", ribbon: true, blink: 0, look: [lerp(0.7, 0.35, g), lerp(0.1, 0.75, g)], expr: "doubt", grips: { L: m }, hands: { L: { z: 0.8 } } }) + one(832 - 10 * g, -22 - 6 * g, { wear: "house", ribbon: false, blink: 0, look: [-0.75, 0.05], expr: "brave", grips: { L: [965, 1760], R: [m[0] + 104 + 60 * lt, m[1] - 16 + 14 * lt] }, hands: { L: { z: 0.05, aim: [0.05, 1, 0] }, R: { z: 0.3, aim: [-1, 0.06, 0.1], elbow: [-0.8, 0.7, -0.5] } } })));
+  return near(s.z, s.at, s.d, all(S, one(270, 20, { wear: "barn", ribbon: true, blink: 0, look: [lerp(0.7, 0.35, g), lerp(0.1, 0.75, g)], expr: "doubt", grips: { L: m }, hands: { L: { z: 0.8 } } }) + one(832 - 10 * g, -22 - 6 * g, { wear: "house", ribbon: false, blink: 0, look: [-0.75, 0.05], expr: "brave", grips: { L: [965, 1760], R: [m[0] + 104 + 60 * lt, m[1] - 16 + 14 * lt] }, hands: { L: { z: 0.05, aim: [0.05, 1, 0] }, R: { z: 0.45, aim: [-1, 0.06, 0.1] } } })));
 }
 // 9s: one face twice, big. nod 0..1 = the one in grey says yes. The ribbon is still on the one in white
 function swapped(t, o) {
