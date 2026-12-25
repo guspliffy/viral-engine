@@ -43,7 +43,7 @@ const SPK = {
   R: [0, "bass=g=1.5:f=220:t=s,equalizer=f=2600:t=o:w=1.5:g=3,aecho=0.9:0.5:23|37:0.10|0.06,"],                              // Rose: close, earth round her (short small-room tail, +1.5 dB low shelf at 220 Hz)
   T: [0, ""], K: [0, ""],
 };
-const ID = { L01: [1, ""], L05: [0.5, "bass=g=1.5:f=200:t=s,"], L07: [1.5, ""], L11: [2.5, ""], L13: [1, ""], L15: [1.5, "bass=g=2:f=200:t=s,"], L18: [-1, ""] };   // L05, L15: at his ear, close; L11: a shout
+const ID = { L01: [1, ""], L05: [0.5, "bass=g=1.5:f=200:t=s,"], L07: [1.5, ""], L11: [2.5, ""], L20: [1.5, "bass=g=2:f=200:t=s,"], L13: [1, ""], L15: [1.5, "bass=g=2:f=200:t=s,"], L18: [-1, ""] };   // L05, L15: at his ear, close; L11: a shout
 for (const id of ORDER) {
   const p = `${OUT}/vo/${id}.wav`, [sdb, sex] = SPK[LINE[id].spk] ?? [0, ""], [idb, iex] = ID[id] ?? [0, ""];
   const m = level(p, "highpass=f=80,silenceremove=start_periods=1:start_threshold=-42dB:stop_periods=-1:stop_threshold=-42dB:stop_duration=0.08,");
@@ -108,8 +108,8 @@ drip(S(16, 0.26), -10, 2); one("golem-clay-squelch", S(16, 0.3), -20, 0.4, { pre
 // 17: nothing at all but the room
 cloth(S(18, 0.25), -21, 0.6, 1); one("bus-dust", S(18, 0.75), -28, 0.8, { take: 1, fo: 0.4 });     // 18 the shirt; earth runs out of him
 { const b = F(18, "B"), e = E(18) - 0.45, k = (u) => b + 0.42 + (e - b - 0.42) * u; tick(b + 0.42, -20, 3); earth(b + 0.45, -26, 0.7, 0); drip(k(0.9), -17, 2); one("re-bamboo-snap", E(18) - 0.46, -23, 0.2, { pre: "lowpass=f=2500," }); }   // 18B through him, onto her
-one("iz-kiss", S(19, 0.62), -24, 0.4, { fo: 0.2 }); cloth(S(19, 0.05), -33, 0.5, 2); one("golem-crumble", F(19, "B", 0.15), -23, 1.2, { pre: "lowpass=f=4200,", fi: 0.1, fo: 0.5 });   // 19 the kiss; he turns to clay
-sob(S(20, 0.0), -28, 0.8, 1); hair(S(20, 0.05), -33, 0.7);                                      // 20
+one("golem-crumble", S(19, 0.05), -23, 1.2, { pre: "lowpass=f=4200,", fi: 0.1, fo: 0.5 }); hair(F(19, "B", 0.05), -33, 0.7);   // 19 he turns to clay; she is at his ear
+sob(F(19, "B", 0), -28, 0.8, 1);
 // ==== THE LAST NIGHT
 one("s2-sleep", S(21, 0.1), -31, 3.0, { fo: 0.5 }); one("dr-mattress-creak", W("L16", "Nell", 0.2), -23, 0.9, { take: 1, pre: "lowpass=f=3200,", fo: 0.4 }); one("dr-mattress-creak", W("L16", "between", 0.1), -14, 1.5, { take: 0, pre: "lowpass=f=3600,", fo: 0.6 }); earth(W("L16", "between", 0.15), -27, 1.0, 2);   // 21 the bed sinks: left, then right
 cloth(S(22, 0.05), -30, 0.8, 3); hair(S(22, 1.4), -29, 1.1);                                      // 22

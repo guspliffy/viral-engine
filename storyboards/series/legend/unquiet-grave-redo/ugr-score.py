@@ -107,12 +107,10 @@ play([(4, "G4")], S(15, .15), EI, g=.6); play([(4, "F#4")], TJ["lines"]["L12"]["
 h16 = S(16, .26); hit(h16, 1.1, "fff_1"); drum("varMetal/Gong/gong_hit_f.wav", h16, .35, 1.4, .8); chord("vct", ["C#3", "D3", "G#3"], h16, E(16, -.02), .9, sw=(1.3, .5), att=.01, rel=.02, loud=True); chord("vlt", ["G#5", "A5"], h16, E(16, -.02), .6, sw=(1.1, .5), att=.01, rel=.02, loud=True)
 # ---- 17 NOTHING.
 # ---- 18 his chest: the light comes through him
-r18 = W("L13", 6); chord("vc", ["G2", "D3", "Bb3"], S(18, .1), r18, .42, sw=(.1, 1), att=.4, rel=.02); held("vlt", "D5", S(18, .7), r18, .4, sw=(.1, 1), rel=.02); hit(r18 - .02, .95); chord("vct", ["G2", "Ab2", "D3"], r18, E(18), .8, sw=(1.2, .4), att=.01, rel=.1)
+r18 = FR(18, "B"); chord("vc", ["G2", "D3", "Bb3"], S(18, .1), r18, .42, sw=(.1, 1), att=.4, rel=.02); held("vlt", "D5", S(18, .7), r18, .4, sw=(.1, 1), rel=.02); hit(r18 - .02, .95); chord("vct", ["G2", "Ab2", "D3"], r18, E(18), .55, sw=(1.2, .4), att=.01, rel=.1)
 # ---- 19 the kiss a week ago, warm; it goes grey
-b19 = FR(19, "B"); play([(2, "Bb4"), (.5, "Bb4"), (.5, "C5"), (3, "D5")], S(19, .05), EI * .9, g=.8, until=b19); chord("vc", ["Eb3", "Bb3", "G3"], S(19), b19, .42, att=.08, rel=.02)
-chord("vct", ["Eb3", "Bb3", "G3"], b19, E(19, .1), .7, sw=(.5, 1.1), att=.05, gl=([0, E(19) - b19], [0, -3])); held("cb", "C#2", b19 + .3, E(20, -.1), .7, sw=(.1, 1))
-# ---- 20 one more tear, and I kiss her
-chord("vlt", ["Eb5", "E5"], S(20, .3), E(20), .42, sw=(.1, 1), rel=.05); held("vct", "G2", W("L15", 4), E(20), .6, sw=(.4, 1.1), rel=.05)
+b19 = FR(19, "B"); chord("vct", ["Eb3", "Bb3", "G3"], S(19), b19, .6, sw=(.5, 1.1), att=.05, gl=([0, b19 - S(19)], [0, -3])); held("cb", "C#2", S(19, .2), E(19, -.1), .7, sw=(.1, 1))
+chord("vlt", ["Eb5", "E5"], b19, E(19), .42, sw=(.1, 1), rel=.05); held("vct", "G2", W("L15", 4), E(19), .6, sw=(.4, 1.1), rel=.05)
 # ---- 21 the bed: safe, then it sinks twice
 chord("vc", ["Eb3", "Bb3"], S(21, .05), W("L16", 8), .36, att=.3); hit(W("L16", 0, .4), .7, "mp_1"); held("cb", "Eb2", W("L16", 0, .3), W("L16", 8), .5, sw=(1, .4)); hit(W("L16", 8, .3), 1.0); chord("cbt", ["F#1", "G1"], W("L16", 8, .1), E(21, .05), .9, sw=(1, .6), att=.05); held("vlt", "D5", W("L16", 8, .2), E(21), .34, sw=(.1, 1))
 # ---- 22-23 the whole tune for the first time, two fiddles, as a lullaby
