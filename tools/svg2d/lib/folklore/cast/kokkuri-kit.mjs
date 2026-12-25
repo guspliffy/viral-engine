@@ -23,6 +23,13 @@ export function soft(p, closed = true) {
 export const poly = (p) => { let [x, y] = p[0].map(r0), s = `M${x} ${y}l`; for (let i = 1; i < p.length; i++) { const a = r0(p[i][0]), b = r0(p[i][1]); s += (i > 1 ? Q(a - x) : a - x) + Q(b - y); x = a; y = b; } return s + "z"; };
 // a pointed hair: root width w, bows by c to one side, comes to a point
 export function blade(x, y, dx, dy, w, c = 0) { const l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, h = w / 2, x0 = r0(x + nx * h), y0 = r0(y + ny * h), tx = r0(x + dx), ty = r0(y + dy), x1 = r0(x - nx * h), y1 = r0(y - ny * h), mx = x + dx * 0.5 + nx * c * l, my = y + dy * 0.5 + ny * c * l; return `M${x0} ${y0}q${rel(mx + nx * h * 0.7 - x0, my + ny * h * 0.7 - y0, tx - x0, ty - y0)} ${rel(mx - nx * h * 0.7 - tx, my - ny * h * 0.7 - ty, x1 - tx, y1 - ty)}z`; }
+// one wet lock: a heavy body, its end split into two or three points; bowed by c (shares of its length), drooping by g px
+export function lock(x, y, dx, dy, w, c, sd, g = 0, lite = false) {
+  const l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, at = (u, v) => [x + dx * u + nx * (v * w + c * l * u * u), y + dy * u + ny * (v * w + c * l * u * u) + g * u * u], k = rnd(sd, 91), f = k > 0.5 ? 1 : -1;
+  const q = [at(0, -0.14), at(0.26, -0.6), at(0.62 + 0.1 * k, -0.62 * (f > 0 ? 1 : 0.8)), at(0.6, -0.26), at(0.8, -0.2), at(1, 0.04 * f), at(0.74, 0.12), at(0.6 + 0.1 * rnd(sd, 92), 0.2), at(0.84 - 0.12 * rnd(sd, 93), 0.55), at(0.5, 0.52), at(0.24, 0.6), at(0, 0.14)].map((p) => [Math.round(p[0]), Math.round(p[1])]);
+  if (lite) q.splice(3, 6, ...[at(0.64, -0.12), at(1, 0.04 * f), at(0.66, 0.24), at(0.82 - 0.1 * rnd(sd, 93), 0.55)].map((p) => [Math.round(p[0]), Math.round(p[1])]));
+  let [X, Y] = q[0], d = `M${X} ${Y}`; const Q2 = (a, b) => { d += `q${rel(a[0] - X, a[1] - Y, b[0] - X, b[1] - Y)}`; [X, Y] = b; }; Q2(q[1], q[2]); if (lite) { for (let i = 3; i < 7; i++) { d += `l${rel(q[i][0] - X, q[i][1] - Y)}`; [X, Y] = q[i]; } Q2(q[7], q[9]); return { d: d + "z", at }; } Q2(q[3], q[3]); Q2(q[4], q[5]); Q2(q[6], q[7]); Q2(q[7], q[8]); Q2(q[9], q[10]); Q2(q[11], q[11]); return { d: d + "z", at };
+}
 // a mark that swells in the middle, from a to b, bowed by c
 export function lensD(a, b, w, c = 0) { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, x = r0(a[0]), y = r0(a[1]), mx = dx / 2 + nx * c * l, my = dy / 2 + ny * c * l; return `M${x} ${y}q${rel(mx + nx * w, my + ny * w, dx, dy)} ${rel(mx - nx * w - dx, my - ny * w - dy, -dx, -dy)}z`; }
 // a line of points as a swelling brush stroke
