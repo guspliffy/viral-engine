@@ -49,8 +49,8 @@ function mio1(x, t) {
 
 // ---------------------------------------------------------------- 2: "No."
 function yui2(x, t) {
-  const a = x.at("L02"), e = x.voEnd("L02"), d = ss(a - 0.12, a - 0.02, t), up = ss(e + 0.12, e + 0.24, t), smile = ss(a - 0.04, a + 0.12, t);
-  const y = P("yui", { ...who("YUI", "yui"), t, expr: { from: "scared", to: "fakeSmile", u: smile }, lookAbs: true, look: l2(l2([0.05, -1], [-0.45, 0.35], d), [0.05, -1], up), pitch: lerp(-7, 1, d) - 5 * up, talk: x.talk("L02", t), tremble: 0.35, blink: 0.9 * (1 - Math.abs(clamp((t - a + 0.07) / 0.07, -1, 1))),
+  const a = x.at("L02"), e = x.voEnd("L02"), d = ss(a - 0.07, a + 0.03, t), up = ss(e + 0.12, e + 0.24, t), smile = ss(a - 0.04, a + 0.12, t);
+  const y = P("yui", { ...who("YUI", "yui"), t, expr: { from: "scared", to: "fakeSmile", u: smile }, lookAbs: true, look: l2(l2([0.05, -1], [-0.45, 0.35], d), [0.05, -1], up), pitch: lerp(-7, 1, d) - 5 * up, talk: x.talk("L02", t), tremble: 0.35, blink: 0,
     hands: { L: { at: on("YUI", x.coin, [-0.4, -0.2]), tremble: 0.6 }, R: { at: [806, 1420], pose: "rest", aim: [-1, 0.2], el: [1062, 1392] } } });
   const m = P("mio", { x: 84, y: 1330, k: 400, t, yaw: 118, raise: 0.02, expr: "calm", noArms: true });
   return stage("YUI", x, { z: KP.push(lerp(1.2, 1.24, x.u), [600, 960]), haze: [590, 760, 640, 620, 0.2], people: [y], coin: x.coin, arms: armOf("YUI", "mio", x.coin, [0.4, 0.25], -140, [960, 1960]), top: m.svg });
@@ -75,10 +75,10 @@ function ear4(x, t) {
 function coin5(x, t) {
   const q = x.cue, A = x.framing === "A", land = q.black5, black = clamp((t - x.t0) / (land - x.t0)), push = 0.62 * ss(land + 0.07, q.slip5 + 0.04, t) + 0.16 * out(x.word("L04", 1), x.word("L04", 1) + 0.12, t) + 0.22 * out(x.word("L04", 5), x.word("L04", 5) + 0.16, t), back = ss(q.back5, q.back5 + 0.15, t), dip = 4 * ss(land - 0.04, land, t), first = x.word("L04", 6), lean = ss(first - 0.25, first + 0.05, t) * (1 - back);
   const feel = ss(x.t1 - 0.36, x.t1 - 0.22, t), tw = feel * (1 + hit(t - x.t1 + 0.3, 8, 30));       // something touches her braid: 6 is there
-  const y = P("yui", { ...who("COIN", "yui"), t, expr: { from: "clench", to: "scared", u: 0.45 * ss(q.back5 + 0.2, q.back5 + 0.45, t) + 0.55 * feel }, lookAbs: true, look: l2([-0.35, 1], [-1, 0.25], feel), roll: -2.5 * push * (1 - back) - 5 * tw, yaw: -5 * feel, braid: { mode: "hang", drift: -0.5 * tw }, sweat: ss(x.f0 + 0.2, x.f1 - 0.3, t), tremble: 0.8 * (1 - back), noArms: "L" });
+  const y = P("yui", { ...who("COIN", "yui"), t, expr: { from: "clench", to: "scared", u: 0.45 * ss(q.back5 + 0.2, q.back5 + 0.45, t) + 0.55 * feel }, lookAbs: true, look: l2(l2([0.75, -0.75], [-0.35, 1], ss(x.t0 + 0.08, land - 0.02, t)), [-1, 0.25], feel), roll: -2.5 * push * (1 - back) - 5 * tw, yaw: -5 * feel, braid: { mode: "hang", drift: -0.5 * tw }, sweat: ss(x.f0 + 0.2, x.f1 - 0.3, t), tremble: 0.8 * (1 - back), noArms: "L" });
   const pf = clamp((t - q.back5 - 0.22) / 0.6), puff = pf > 0 && pf < 1 && !A ? KK.breathOf([y.at.mouth[0], y.at.mouth[1] + 8], 78, pf, 95) : "";
   const F = KH.fingers5({ black, push, back, lean, tremble: ss(land + 0.1, land + 0.4, t) * (1 - back), dip, t });
-  const z = A ? KP.push(lerp(KP.PUSH5[0], KP.PUSH5[0] * 1.05, (t - x.f0) / (x.f1 - x.f0)), KP.PUSH5[1], 0, -60) : KP.push(lerp(1.13, 1.19, (t - x.f0) / (x.f1 - x.f0)), [540, 1180]);
+  const z = A ? KP.push(lerp(KP.PUSH5[0], KP.PUSH5[0] * 1.05, (t - x.f0) / (x.f1 - x.f0)), KP.PUSH5[1], 0, -60) : KP.push(lerp(1.13, 1.19, (t - x.f0) / (x.f1 - x.f0)), [540, 1180], -45);
   return stage("COIN", x, { z, people: [y], coin: x.coin, disc: { dip, wet: ss(land - 0.02, land + 0.06, t) }, arms: F.behind, behind: "", haze: [540, 700, 640, 560, 0.2], top: puff + F.black + F.mio });
 }
 
@@ -87,7 +87,7 @@ function coin5(x, t) {
 const lightHair = (f) => { const M = KL.M, k = ["yhair", "yhairL", "yhairS"], v = k.map((q) => M[q]); M.yhair = KL.mix(v[0], KL.E.rimWarm, 0.09); M.yhairL = KL.mix(v[1], KL.E.rimWarm, 0.44); M.yhairS = KL.mix(v[2], KL.E.rimWarm, 0.02); try { return f(); } finally { k.forEach((q, i) => (M[q] = v[i])); } };
 function braid6(x, t) {
   const q = x.cue, yank = clamp((t - q.yank6) / 0.2);
-  return wrap(KP.push(lerp(1, 1.05, (t - x.f0) / (x.f1 - x.f0)), [520, 1040]), KK.furWall({ t }) + lightHair(() => KH.braidGrab({ out: clamp((t - q.hand6) / 0.28), close: ss(q.grab6 - 0.17, q.grab6, t), yank, tremble: 1, t }).svg));
+  return wrap(KP.push(lerp(1, 1.05, (t - x.f0) / (x.f1 - x.f0)), [520, 1040]), KK.furWall({ t }) + haze([560, 980, 620, 760, 0.2]) + lightHair(() => KH.braidGrab({ out: clamp((t - q.hand6) / 0.28), close: ss(q.grab6 - 0.17, q.grab6, t), yank, tremble: 1, t }).svg));
 }
 // ---------------------------------------------------------------- 6B: "Don't let go."
 const GRIP = [548, 884];      // the braid is a hand long and taut between her head and the fist
