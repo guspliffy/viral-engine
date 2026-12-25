@@ -1,0 +1,191 @@
+{
+ "_about": "Red or blue? (Aka Manto, Japan), folklore recipe A, 24 Dec 2026, v3 (after swipe review + two stranger checks). N the usual storyteller, M Red Cloak, K Kiyo (12), S the young caretaker. L28 = Kiyo's own voice, calm and polite like M. Voice base names.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "M": {
+   "cast": "deep-monster"
+  },
+  "K": {
+   "cast": "girl"
+  },
+  "S": {
+   "cast": "father"
+  }
+ },
+ "say": {
+  "L06": "So Kee-yo said nothing. And he came closer.",
+  "L08": "It looked so warm. And Kee-yo had been cold all winter."
+ },
+ "lines": [
+  [
+   "L01",
+   "M",
+   "Red... or blue?",
+   "soft, polite, very near"
+  ],
+  [
+   "L02",
+   "N",
+   "Say red, and he takes your blood.",
+   "low, close"
+  ],
+  [
+   "L03",
+   "N",
+   "Say blue, and he takes your breath.",
+   "low, close"
+  ],
+  [
+   "L04",
+   "N",
+   "In Japan, they call him Red Cloak.",
+   "low, close"
+  ],
+  [
+   "L05",
+   "N",
+   "Three girls were cleaning. The first took red. The second took blue.",
+   "low, close"
+  ],
+  [
+   "L06",
+   "N",
+   "So Kiyo said nothing. And he came closer.",
+   "low, close"
+  ],
+  [
+   "L07",
+   "N",
+   "She ran. But the cloak was already hanging on the door.",
+   "low, close"
+  ],
+  [
+   "L08",
+   "N",
+   "It looked so warm. And Kiyo had been cold all winter.",
+   "low, close"
+  ],
+  [
+   "L09",
+   "M",
+   "Red... or blue?",
+   "soft, polite, very near"
+  ],
+  [
+   "L10",
+   "K",
+   "Yellow!",
+   "scared, clear"
+  ],
+  [
+   "L11",
+   "N",
+   "But a third answer is still an answer.",
+   "low, close"
+  ],
+  [
+   "L12",
+   "K",
+   "No! I don't want it!",
+   "scared, clear"
+  ],
+  [
+   "L13",
+   "N",
+   "And they let go.",
+   "low, close"
+  ],
+  [
+   "L14",
+   "N",
+   "Then the cloak closed around her. Red outside, blue inside. It was only one.",
+   "low, close"
+  ],
+  [
+   "L15",
+   "N",
+   "And the other two girls were still in it.",
+   "low, close"
+  ],
+  [
+   "L16",
+   "K",
+   "You let go. You can't have me unless I take it!",
+   "scared, clear"
+  ],
+  [
+   "L17",
+   "M",
+   "But you're freezing.",
+   "soft, polite, very near"
+  ],
+  [
+   "L18",
+   "K",
+   "I don't want it.",
+   "scared, clear"
+  ],
+  [
+   "L19",
+   "N",
+   "And he was gone. Out of the door... ahead of her.",
+   "low, close"
+  ],
+  [
+   "L20",
+   "S",
+   "You're freezing. Here, take my coat.",
+   "kind, warm"
+  ],
+  [
+   "L21",
+   "N",
+   "This time, she looked inside. Black.",
+   "low, close"
+  ],
+  [
+   "L22",
+   "K",
+   "Thank you.",
+   "scared, clear"
+  ],
+  [
+   "L23",
+   "N",
+   "She was warm. For the first time that winter.",
+   "low, close"
+  ],
+  [
+   "L24",
+   "N",
+   "But in the dark, every coat is black.",
+   "low, close"
+  ],
+  [
+   "L25",
+   "K",
+   "I don't want it!",
+   "scared, clear"
+  ],
+  [
+   "L26",
+   "N",
+   "But she had already taken it.",
+   "low, close"
+  ],
+  [
+   "L27",
+   "N",
+   "Red Cloak was never the man. It was the coat.",
+   "low, close"
+  ],
+  [
+   "L28",
+   "K",
+   "Red... or blue?",
+   "calm, polite, empty"
+  ]
+ ]
+}
