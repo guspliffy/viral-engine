@@ -1,5 +1,5 @@
 {
- "_about": "Lock it twice (Lobizon redo), LOCKED 25 Dec 2026 14:58 Berlin. C = both twins, one voice on purpose.",
+ "_about": "Lock it twice (Lobizon redo), LOCKED 25 Dec 2026 14:58 Berlin; L04, L07, L11, L18 changed and L24 cut on Jonny's card 25 Dec 16:48 Berlin. C = both twins, one voice on purpose.",
  "voices": {
   "N": {
    "cast": "narrator"
@@ -37,7 +37,7 @@
   [
    "L04",
    "M",
-   "The wolf keeps his voice. Papa heard it. Papa opened.",
+   "The wolf will beg. In Nico's voice. Papa opened.",
    ""
   ],
   [
@@ -55,7 +55,7 @@
   [
    "L07",
    "N",
-   "Only a ribbon tells Nico from his twin, Mateo.",
+   "His twin, Mateo, was born a minute earlier. He's safe.",
    ""
   ],
   [
@@ -79,7 +79,7 @@
   [
    "L11",
    "B",
-   "Show me your wrist.",
+   "Nico wears the ribbon. Show me your wrist.",
    ""
   ],
   [
@@ -121,7 +121,7 @@
   [
    "L18",
    "N",
-   "Only one door had ever held him.",
+   "Only one door ever held him. Until Papa opened it.",
    ""
   ],
   [
@@ -152,12 +152,6 @@
    "L23",
    "C",
    "Mama? Let me in. I'm so cold.",
-   ""
-  ],
-  [
-   "L24",
-   "C",
-   "Mama. It's still night.",
    ""
   ],
   [

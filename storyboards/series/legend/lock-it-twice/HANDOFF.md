@@ -9,6 +9,8 @@ Jonny 25 Dec 14:47: the old Count the brothers was "a bit unlogical and weird to
 
 **Changed after the lock:** L10 is "I'm not Nico. I'm Mateo! We swapped. I just said his words." (Jonny's yes 25 Dec 15:03 Berlin, card cmsg_01YCKTvBCTSRKePBnonvhTQZ8acuNVT7rVBZULHNJqqrtB).
 
+**Changed again with Jonny's yes (card, 25 Dec 16:48 Berlin):** L04, L07, L11, L18 new, L24 cut, new ending: STORY.md v4 wins over every line below (18: no key that misses, the TWO BOLTS cost the time; 19: the lantern keeps burning and is dragged away; 23: moon only; 24: claws with the lantern under "One more,", then her hand begins to turn on black).
+
 ## Files
 STORY.md (24 shots, v3, its "Comes back changed" list) · lines.json (25 lines) · vo/ (voices, word times, picks.json) · OPTIONS.md, *-v1, *-v2 = not for the build.
 Old film: ../lobizon/ (design/DESIGN.md = people, wolf, sets, colours; final/ = the finished film). Code on main: `tools/svg2d/lib/legend-lb-*.mjs`, `lib/folklore/cast/lb-*.mjs`, `lib/folklore/base/people/lobizon-*.mjs`, `storyboards/series/legend/lobizon/` (board, SHOT-SPEC, sound, mix).

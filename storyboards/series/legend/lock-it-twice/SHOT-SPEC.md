@@ -2,8 +2,24 @@
 Story + lines: STORY.md (LOCKED). Views, head numbers, places, state table: LIB/legend-l2-plan.mjs (L2.VIEWS, L2.STATE). "MUST" = what the shot is for: read in half a second on a phone.
 **This film exists because the old one was "a bit unlogical and weird to understand". Whoever sees a picture must know who, where and why.**
 Rules for every shot: one slow camera move (push or drift 3-6 %, L2.cam round set + people together) unless HOLD. Eyes lead, head 3-4 f later, shoulders, arm, hand; one small overshoot. Nobody is ever still: breath, blinks, hair, cloth; a listener reacts within 6 f. Jonny: "the time flies while watching": every shot has one change in a face, a hand or the light.
-Mouths take x.talk(id, t) only for M, B, C lines (never N). VOICE WITHOUT A FACE: L09, L10, L12, L14 come through the door (nobody's mouth), L23 and L25 come from outside: Mateo's mouth is visibly SHUT. L19, L20, L24 = Mateo's own mouth. L15 = Nico's.
+Mouths take x.talk(id, t) only for M, B, C lines (never N). VOICE WITHOUT A FACE: L09, L10, L12, L14 come through the door (nobody's mouth), L23 and L25 come from outside: Mateo's mouth is visibly SHUT. L19, L20 = Mateo's own mouth. L15 = Nico's.
 WHO IS WHO: grey poncho = Mateo (everybody, the viewer too, thinks he is Nico until 12). White nightshirt = Nico = the wolf.
+
+## NEWEST: story v4 (Jonny's yes, 25 Dec 16:48 Berlin). Where a shot below says something else, THIS wins; lengths: timing.json
+THE ONE BIG QUESTION: who opens to the voice this time? (set in 4, woken in 17/18, answered in 24.)
+**3b** new: in the black slit between door and post, between the two bolts, ONE EYE of the boy looks out at us; it blinks at klack1 and is gone in the dark right after klack2. MUST: two bolts, and a child behind them.
+**4a** "The wolf will beg." **4b** from "In Nico's voice." to "Papa opened.": on "opened" x.cues.bump. MUST of 4: his voice will beg; Papa opened; that is why she wears black.
+**6a** short, L07 "His twin,". **6b** from "Mateo": blanket over his arms; he lets her, looks at us. **6b2** (new) TWINH nearer on "He's safe.": x.cues.kiss; he smiles, a moment too long. MUST: two boys, one face.
+**9a** L10 to "Mateo!". **9a2** nearer: "We swapped. I just said his words." (fingers, Bruno). **9a3** (new) nearest on Bruno: L11 "Nico wears the ribbon. Show me your wrist.": he wants to believe, then the rule comes back into his face; the fingers pull back.
+**10m** (new, about 1 s, frame S10m) what the boy tells: "He gave it to me!": the two boys in the straw, one face; x.cues.give: the boy in white pushes the ribbon over to the other, eyes on him, not on us. Warm, soft dark edge. MUST: two boys, one ribbon changes hands.
+**10** starts at "He swore": x.cues.pull / knot / drop.
+**17a/b** L18 "Only one door ever held him." crackFrame, stride, strideDown in the pause after "him".
+**18** "Until Papa opened it.": key straight in (x.cues.keyIn), NO missing, no scratching past. Eyes already nearer than in the old plan. **18b** (new) LOCKB very big: x.cues.klackO1: the upper bolt slides back; the lower one still holds; his hand turns on, shaking. MUST: two bolts keep you safe, and two bolts cost time. **18c** (new) KEYMISS: the eyes fill the space over his shoulder, L19 from behind the wood, x.cues.klackO2, the door gives.
+**19b** x.cues.lanternFalls: outside it tips over, the gold in the gap rolls, but it KEEPS burning; x.cues.lanternDrag: the light is dragged slowly sideways along the gap, thinner, away, black. MUST: locked twice, and something took the lantern.
+**21a** the gold sways very slightly (a hanging lantern), as if the sun could swing. **21b** Mateo looks at the light, not happy.
+**23a** no line: his eye at the crack, a line of WHITE light on it; it goes wide. **23b** MOON, huge, white, still: hold it. Nothing of claws or lantern in 22-23b.
+**23c** LANT: hard cut on x.cues.clawsSeen: claws hold the burning lantern to the gap, black band; L25 "One more,". The film's last answer: big, clear, still, only the lantern sways 2 degrees.
+**24** LASTK from "Mama.": Mama's hand on the key, one bolt open, one shut; Mateo's mouth shut, he looks up at her and his hand comes up to her sleeve, too late; the shadow of three claws on the planks. x.cues.lastTurn: HER HAND BEGINS TO TURN, the last bolt starts to move, a finger's width. x.cues.lightOut: gold out. Black. No bolt sound. MUST: she opens.
 
 ## Part A (composer SA): 1-4c, 7-12 (outside)
 **1** (2.5) BARN. L01. FRAME 0: the tiny boy in the black opening holds out a key as long as his forearm with both arms; Bruno's hand comes up slowly and stops, he doesn't want to. x.cues.pushKey: he pushes it further, up on his toes. MUST: a tiny boy hands over the key to his own prison; three claw marks twice his height on the INNER side of the open door; red ribbon.

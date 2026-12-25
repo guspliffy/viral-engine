@@ -63,7 +63,7 @@ const BLACK_AT = [].concat(TIM.cues.black)[0];
 
 // ---------------------------------------------------------------- captions (upper band y 200-640; capY per shot, default 420)
 const CAPY = Object.fromEntries(TIM.shots.map((s) => [s.shot, s.capY]));   // the caption centre per shot, from make-timing.py
-const KEY = /friday|lock|twice|seventh|wolf|voice|papa|opened|whatever|morning|killed|four|ribbon|twin|midnight|still|not|mateo|swapped|wrist|swore|gone|dogs|hands|nico|let|love|door|ever|hurry|scratched|stopped|cold|night|more|one/i;
+const KEY = /friday|lock|twice|seventh|wolf|voice|papa|opened|whatever|morning|killed|four|ribbon|twin|midnight|still|not|mateo|swapped|wrist|ribbon|beg|safe|until|swore|gone|dogs|hands|nico|let|love|door|ever|hurry|scratched|stopped|cold|night|more|one/i;
 const OPT = { key: KEY, keyColor: "#ffd564", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 260 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
 const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, ...TIM.shots.filter((q) => q.t0 >= LINE[ORDER[i]].end - 0.06).map((q) => q.t0));
