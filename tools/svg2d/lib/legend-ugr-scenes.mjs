@@ -17,10 +17,11 @@ import * as CU from "./folklore/cast/ug-closeups.mjs";
 import { handAt } from "./folklore/cast/ug-hands.mjs";
 import { roseHead } from "./folklore/cast/rose-head.mjs";
 import { tomHead, nellHead } from "./folklore/cast/ug-heads.mjs";
+import { HIDE } from "./legend-ugr-hide.mjs";      // the longer film: under the table, the night with the onion (it uses the exported people functions of this file)
 const { M, E, clamp, lerp, hash, mix } = UG, { tom, nell, rose, lit, all, prop, cam, r1, ease, lin, seg, go, tk, ex, slow, blinkAt, curve } = K;
-const MOON = { dir: 1, sh: 16, col: E.moonRim, rim: 0.7, amt: 0.3 };
-const flip = (s) => `<g transform="translate(1080 0) scale(-1 1)">${s}</g>`;
-const dark = (a, c = "#0b0820") => (a > 0.005 ? `<rect x="-200" y="-200" width="1480" height="2320" fill="${c}" opacity="${r1(a * 100) / 100}"/>` : "");
+export const MOON = { dir: 1, sh: 16, col: E.moonRim, rim: 0.7, amt: 0.3 };
+export const flip = (s) => `<g transform="translate(1080 0) scale(-1 1)">${s}</g>`;
+export const dark = (a, c = "#0b0820") => (a > 0.005 ? `<rect x="-200" y="-200" width="1480" height="2320" fill="${c}" opacity="${r1(a * 100) / 100}"/>` : "");
 
 // ============================================================ THE BED, from the side of the pillows: 1, 4, 5, 9A, 11, 12, 22
 function over(q, t) {
@@ -71,7 +72,7 @@ const S = {
     const q = t - x.f0; return dryEye({ press: go(q, -0.1, 0.25, 0.04), q, talk: x.talk("L10", t), cam: [lerp(1.0, 1.08, lin(q, 0, x.f1 - x.f0)), [430, 900]] }, t); },
   // 12 ----------------------------------------------- out goes the candle; she is gone; the door is open
   12(t, x) { const s = x.s; if (x.framing === "A") return over({ T: { roll: 0, pitch: 0, y: 960 }, candle: 1 - lin(s, 0.32, 0.4), lean: tk(s, [[0, 0], [0.2, -0.9], [0.32, -1]]), smoke: lin(s, 0.4, 0.8), th: { expr: { name: "fright", mo: 0.012 }, look: [tk(s, [[0.1, 0.7], [0.3, 1]]), 0], dy: 26 * seg(s, 0.05, 0.35) }, front: () => dark(0.6 * lin(s, 0.36, 0.42)), cam: [1.1, [480, 900], 0, 40] }, t);
-    const q = t - x.f0; return openDoor({ a: go(q, -0.25, 0.8, 0.02), who: 1, walk: lin(q, 0, x.f1 - x.f0), hair: lin(q, 0, 1.1), cam: [lerp(1.12, 1.24, lin(q, 0, x.f1 - x.f0)), [560, 1240]] }, t); },
+    const q = t - x.f0; return openDoor({ a: go(q, -0.25, 0.8, 0.02), who: 0, cold: 1, walk: lin(q, 0, x.f1 - x.f0), hair: lin(q, 0, 1.1), cam: [lerp(1.12, 1.24, lin(q, 0, x.f1 - x.f0)), [560, 1240]] }, t); },
   // 13 ----------------------------------------------- the kitchen: her lips on their way to Nell's cheek
   13(t, x) { const s = x.s; return kitchen({ v: 0.25 + 0.62 * ease(lin(s, 0.1, x.d + 0.35)), sobs: 1, cam: [lerp(1.0, 1.13, seg(s, 0, x.d)), [500, 1010]] }, t); },
   // 14 ----------------------------------------------- his hand between lips and cheek
@@ -158,7 +159,7 @@ function mouthBig(q, t) {
 }
 // 7B: it falls dead onto his hand
 // a grey thing falls to dust: flakes that let go one after the other and slide down over the hand. u 0..1
-const ash = (u, [x, y], R) => u <= 0 ? "" : Array.from({ length: 80 }, (_, i) => { const a = hash(i * 1.7) * 6.283, q = Math.sqrt(hash(i * 3.1 + 2)) * R, w = clamp((u - 0.45 * hash(i * 5.3)) / 0.55), px = x + Math.cos(a) * q * (1 + 0.12 * w), py = y + Math.sin(a) * q * 0.55 + 210 * w * w, r = (9 + 20 * hash(i * 7.9)) * (1 - 0.35 * w); return w <= 0 ? "" : `<path d="${curve([[px - r, py], [px - r * 0.2, py - r * 0.8], [px + r, py - r * 0.2], [px + r * 0.3, py + r * 0.7]])}" fill="${i % 3 ? M.clay : M.clayD}" stroke="${E.ink}" stroke-width="3" opacity="${r1((1 - seg(w, 0.75, 1)) * 100) / 100}"/>`; }).join("");
+export const ash = (u, [x, y], R) => u <= 0 ? "" : Array.from({ length: 80 }, (_, i) => { const a = hash(i * 1.7) * 6.283, q = Math.sqrt(hash(i * 3.1 + 2)) * R, w = clamp((u - 0.45 * hash(i * 5.3)) / 0.55), px = x + Math.cos(a) * q * (1 + 0.12 * w), py = y + Math.sin(a) * q * 0.55 + 210 * w * w, r = (9 + 20 * hash(i * 7.9)) * (1 - 0.35 * w); return w <= 0 ? "" : `<path d="${curve([[px - r, py], [px - r * 0.2, py - r * 0.8], [px + r, py - r * 0.2], [px + r * 0.3, py + r * 0.7]])}" fill="${i % 3 ? M.clay : M.clayD}" stroke="${E.ink}" stroke-width="3" opacity="${r1((1 - seg(w, 0.75, 1)) * 100) / 100}"/>`; }).join("");
 function mothHand(q, t) {
   const H = UH.home("HANDS", t, { dent: 0 }), T = handAt("tom", "rest", { by: "palm", grip: [540, 1060], ang: -20, side: 1, k: 1500, fdir: -10, owner: "tom" }), W = T.at.wrist, sv = CU.sleeve({ from: [W[0] - 760, W[1] + 330], via: [W[0] - 380, W[1] + 150], to: W, k: 1500 }).svg;
   return cam(q.cam, H.back + T.shadow + T.svg + sv + `<ellipse cx="560" cy="1050" rx="250" ry="70" fill="${E.ink}" opacity="${r1(35 * (1 - seg(q.crumb, 0.4, 0.75))) / 100}"/>` + K.moth({ x: 560, y: 960 + q.y - 26 * Math.abs(q.b), w: 800, open: 0.62 + 0.1 * q.b, ang: 158 + 8 * q.b, dead: 1, flat: lerp(0.8, 0.3, seg(q.crumb, 0.2, 0.8)), ash: q.ash }).replace(/^<g /, `<g opacity="${r1((1 - seg(q.crumb, 0.5, 0.78)) * 100) / 100}" `) + ash(q.crumb, [560, 960 + q.y], 330) + H.over);
@@ -199,14 +200,14 @@ function dryEye(q, t) {
   return cam(q.cam, H.back + T.back + lit(T.front, { ...MOON, sh: 26, box: [-1200, -1200, 3200, 4000] }) + sv + h2.under + O + h2.over + h.back + lit(h.front, { ...MOON, sh: 24, box: [-400, 300, 2800, 2800] }));
 }
 // 12B: the door of the bedroom stands open: warm light from the kitchen on the boards
-function openDoor(q, t) {
+export function openDoor(q, t) {
   const tableF = `<path d="M320 1078H590V1116H320ZM548 1116h26V1330h-26Z" fill="${M.tableD}" stroke="${E.ink}" stroke-width="6"/>`;
-  const a = clamp(q.a), W = mix(M.plasterD, M.night, 0.5), x0 = 330, x1 = 780, y0 = 330, y1 = 1390, lx = lerp(x1 - 20, x0 + 60, a), G = "#ffb45a", id = UG.uid("od"); let s = `<rect x="-90" y="-90" width="1260" height="2100" fill="${W}"/>` + UG.patches([-90, -90, 1170, 1400], [mix(W, "#000000", 0.12), mix(W, M.plaster, 0.18)], 9, 5, 0.5);
+  const a = clamp(q.a), W = mix(M.plasterD, M.night, 0.5), x0 = 330, x1 = 780, y0 = 330, y1 = 1390, lx = lerp(x1 - 20, x0 + 60, a), G = q.cold ? "#8fb4ff" : "#ffb45a", id = UG.uid("od"); let s = `<rect x="-90" y="-90" width="1260" height="2100" fill="${W}"/>` + UG.patches([-90, -90, 1170, 1400], [mix(W, "#000000", 0.12), mix(W, M.plaster, 0.18)], 9, 5, 0.5);
   s += `<rect x="-90" y="${y1}" width="1260" height="700" fill="${mix(M.floorD, M.night, 0.45)}"/>` + Array.from({ length: 12 }, (_, i) => `<path d="M${(i - 1) * 110} ${y1}L${540 + ((i - 1) * 110 - 540) * 1.9} 2010" stroke="${E.ink}" stroke-width="5" opacity=".7"/>`).join("") + `<path d="M-90 ${y1}H1170" stroke="${E.ink}" stroke-width="8"/>`;
   // the gap: the kitchen, bright; the wall lamp's glow, a corner of the table
-  s += `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e88b3c"/><stop offset=".6" stop-color="#ffc56e"/><stop offset="1" stop-color="#d9803e"/></linearGradient><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="url(#${id})"/>`;
+  s += `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1">${q.cold ? `<stop offset="0" stop-color="#2c3b78"/><stop offset=".6" stop-color="#5570b8"/><stop offset="1" stop-color="#34437c"/>` : `<stop offset="0" stop-color="#e88b3c"/><stop offset=".6" stop-color="#ffc56e"/><stop offset="1" stop-color="#d9803e"/>`}</linearGradient><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="url(#${id})"/>`;
   s += `<path d="M${x1 - 210} ${y1 - 330}H${x1}V${y1 - 290}H${x1 - 210}ZM${x1 - 180} ${y1 - 290}h26V${y1}h-26Z" fill="${M.tableD}" stroke="${E.ink}" stroke-width="6"/>`;
-  s += `<path d="M${x0} ${y1 - 120}H${x1}V${y1}H${x0}Z" fill="#b8683a"/><path d="M${x0} ${y1 - 120}H${x1}" stroke="${E.ink}" stroke-width="6"/><path d="M${x1 - 210} ${y1 - 330}H${x1}V${y1 - 290}H${x1 - 210}ZM${x1 - 180} ${y1 - 290}h26V${y1 - 60}h-26Z" fill="${M.tableD}" stroke="${E.ink}" stroke-width="6"/>`;
+  s += `<path d="M${x0} ${y1 - 120}H${x1}V${y1}H${x0}Z" fill="${q.cold ? "#3a4a80" : "#b8683a"}"/><path d="M${x0} ${y1 - 120}H${x1}" stroke="${E.ink}" stroke-width="6"/><path d="M${x1 - 210} ${y1 - 330}H${x1}V${y1 - 290}H${x1 - 210}ZM${x1 - 180} ${y1 - 290}h26V${y1 - 60}h-26Z" fill="${M.tableD}" stroke="${E.ink}" stroke-width="6"/>`;
   // through the gap: Nell small at the table with her back to nobody, and Rose already on her way, too tall for the door
   if (q.who > 0) { const N = nellCry({ x: x0 + 118, y: y1 - 415, k: 122 }, t, { sobs: 1 }), v = clamp(q.walk ?? 0), R = rose("garden", { x: lerp(x1 - 118, x1 - 150, v), y: lerp(y0 + 190, y0 + 222, v) + 6 * Math.sin(v * 9), k: 200 }, { t, stage: 2, rim: null }, { yaw: lerp(-70, -84, v), roll: lerp(-14, -24, v), pitch: 8, expr: "hungry", look: [-0.9, 0.5], hair: { len: 4.2 } });
     s += `<clipPath id="${id}w"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}"/></clipPath><g clip-path="url(#${id}w)">${lit(N.svg, { dir: 1, sh: 5, amt: 0.25 })}${tableF}${lit(all(R), { dir: -1, sh: 10, amt: 0.45, rim: 0.7 })}</g>`; }
@@ -223,9 +224,9 @@ function openDoor(q, t) {
 }
 
 // ============================================================ THE KITCHEN
-const kset = (t, z, at, o = {}) => { const H = UH.home("SUPPER", t, { night: 1, lamp: o.lamp ?? 0.92, oneBowl: true, ...o }), g = (s) => `<g transform="${UP.push(z, at)}">${s}</g>`; return { back: g(H.back), front: g(H.front), over: H.over, at: H.at, P: ([x, y]) => [at[0] + (x - at[0]) * z, at[1] + (y - at[1]) * z] }; };
+export const kset = (t, z, at, o = {}) => { const H = UH.home("SUPPER", t, { night: 1, lamp: o.lamp ?? 0.92, oneBowl: true, ...o }), g = (s) => `<g transform="${UP.push(z, at)}">${s}</g>`; return { back: g(H.back), front: g(H.front), over: H.over, at: H.at, P: ([x, y]) => [at[0] + (x - at[0]) * z, at[1] + (y - at[1]) * z] }; };
 // Nell at the table, her face in his waistcoat. yaw -58 = the supper pose
-function nellCry(a, t, o = {}) {
+export function nellCry(a, t, o = {}) {
   const sob = o.sobs ? Math.max(0, Math.sin(t * 7.2)) ** 3 : 0, A = { ...a, y: a.y - 10 * sob }, k = a.k;
   const N = nell("supper", A, { t, breath: 1.6, sh: 0.3 + 0.7 * sob, near: { target: [A.x - 0.02 * k, A.y + 0.62 * k], pose: "onMouth", by: "palm", ang: o.nang ?? -150 }, far: { target: [A.x - 0.42 * k, A.y + 0.55 * k], pose: "onMouth", by: "palm", ang: o.fang ?? -30 } }, { yaw: o.yaw ?? -46, pitch: o.pitch ?? 16, roll: (o.roll ?? 6) + 2 * sob, expr: { name: "crying", open: o.open ?? 0, arc: -0.6 }, look: o.look ?? [-0.4, 0.9], tears: 0.55 + 0.4 * ((t * 0.55) % 1), fill: 1, blink: 0, plait: { side: "back", shoulder: "right" } });
   const X = A.x, Y = A.y, V = K.vest([[X - 0.62 * k, Y + 0.42 * k], [X - 0.42 * k, Y + 0.2 * k], [X - 0.18 * k, Y + 0.28 * k], [X + 0.08 * k, Y + 0.3 * k], [X + 0.24 * k, Y + 0.52 * k], [X + 0.3 * k, Y + 0.95 * k], [X + 0.2 * k, Y + 1.5 * k], [X - 0.3 * k, Y + 1.6 * k], [X - 0.72 * k, Y + 1.35 * k], [X - 0.74 * k, Y + 0.8 * k]], { buttons: [[X - 0.36 * k, Y + 0.95 * k], [X - 0.33 * k, Y + 1.16 * k]], br: 0.03 * k, lapel: [[X - 0.4 * k, Y + 0.45 * k], [X - 0.3 * k, Y + 0.75 * k], [X - 0.4 * k, Y + 1.4 * k]] });
@@ -243,7 +244,7 @@ function between(q, t) {
   return cam(q.cam, S0.back + lit(T.under, { dir: 1, sh: 14, amt: 0.3 }) + lit(h.back + h.front, { dir: -1, sh: 16, amt: 0.35 }) + lit(N.svg, { dir: 1, sh: 14, amt: 0.25 }) + sv + Hd.under + Hd.over + S0.front + S0.over);
 }
 // Nell from the front, very big, the waistcoat in her fists
-function nellFront(q, t) {
+export function nellFront(q, t) {
   const sob = Math.max(0, Math.sin(t * 6.4)) ** 4, A = { x: 540, y: 930 - 9 * sob, k: 760, yaw: -8, pitch: q.pitch ?? 8, roll: 3 };
   const N = nell("faceHand", A, { t, shawl: false, near: { hide: true }, breath: 1.8 }, { expr: q.expr, fill: q.fill, look: q.look, talk: q.talk, tears: 0.35 + 0.6 * q.tear, tearSide: "both", blink: q.noBlink ? 0 : blinkAt(t, 4), dr: 1.5 * sob });
   const V = K.vest([[70, 1560], [210, 1420], [400, 1400], [560, 1440], [720, 1390], [900, 1440], [1020, 1580], [1080, 2060], [0, 2060]], { fw: 30, w: 10, buttons: [[560, 1620], [574, 1790]], br: 22, lapel: [[410, 1420], [520, 1600], [500, 1960]] });
@@ -267,8 +268,8 @@ function through(q, t) {
   return cam(q.cam, S0.back + lit(T.under, { dir: 1, sh: 14, amt: 0.3 }) + `<g transform="translate(290 330) scale(.78)">${N}</g>` + sv + P.svg + S0.over + dark(0.08, "#1a2250"));
 }
 // 17: the still picture: Nell, one bowl, an empty chair with a black band
-function alone(t, s) {
-  const H = UH.home("SUPPER", t, { night: 1, lamp: 0.8, oneBowl: true, bread: 1 }), N = nellCry({ x: 835, y: 1010, k: 215 }, t * 0.5, { sobs: 0, roll: 4 });
+export function alone(t, s, lamp = 0.8) {
+  const H = UH.home("SUPPER", t, { night: 1, lamp, oneBowl: true, bread: 1 }), N = nellCry({ x: 835, y: 1010, k: 215 }, t * 0.5, { sobs: 0, roll: 4 });
   // his chair: pulled out a little, the band tied over its back
   const c = (p, q, x0, y0, x1, y1) => `<path d="M${x0} ${y0}H${x1}V${y1}H${x0}Z" fill="${p}" stroke="${E.ink}" stroke-width="7"/>`, X = 250; let ch = c(M.tableD, 0, X - 112, 930, X - 82, 1330) + c(M.tableD, 0, X + 82, 930, X + 112, 1330) + `<circle cx="${X - 97}" cy="920" r="19" fill="${M.table}" stroke="${E.ink}" stroke-width="6"/><circle cx="${X + 97}" cy="920" r="19" fill="${M.table}" stroke="${E.ink}" stroke-width="6"/>` + [975, 1085, 1195].map((y) => `<path d="${curve([[X - 84, y, 1], [X, y - 14], [X + 84, y, 1], [X + 84, y + 40, 1], [X, y + 28], [X - 84, y + 40, 1]])}" fill="${M.table}" stroke="${E.ink}" stroke-width="7"/><path d="M${X - 60} ${y + 8}Q${X} ${y - 4} ${X + 60} ${y + 8}" fill="none" stroke="${M.tableL}" stroke-width="5" opacity=".7"/>`).join("");
   const B = M.band, sw = 3 * slow(t, 0.3); ch += `<path d="${curve([[X - 66, 948], [X + 30, 940], [X + 74, 958], [X + 64, 1034], [X - 10, 1050], [X - 70, 1030]])}" fill="${B}" stroke="${E.ink}" stroke-width="7"/><path d="${curve([[X + 8, 1030, 1], [X + 62, 1020, 1], [X + 70 + sw, 1150], [X + 86 + sw, 1238, 1], [X + 44 + sw, 1218, 1], [X + 14 + sw, 1246, 1], [X + 20, 1130]])}" fill="${B}" stroke="${E.ink}" stroke-width="7"/><path d="M${X - 50} 968Q${X + 10} 958 ${X + 56} 974M${X + 36} 1050Q${X + 44} 1120 ${X + 54 + sw} 1196" fill="none" stroke="${mix(B, M.stoneL, 0.5)}" stroke-width="6" stroke-linecap="round"/>`;
@@ -353,5 +354,5 @@ function last(s, d, t) {
   return `<rect x="-90" y="-90" width="1260" height="2100" fill="${mix(M.night, "#2a2466", 0.5)}"/>` + cam([z, [X, 900], 0, pan], H.back + R.back + lit(R.front, { ...MOON, sh: 24, box: [-120, -400, 1320, 2700] }) + (edge ? "" : flat(`<circle cx="${X}" cy="${r1(yH + hv)}" r="104" fill="#140c2c" opacity=".88"/>`)) + (under ? tr : "") + flat(sv + P.svg) + N.back + lit(N.front, { ...MOON, sh: 22, box: [-120, -900, 1320, 2700] }) + (under ? "" : tr)) + dark(lin(s, d - 0.1, d - 0.02), "#000000");
 }
 
-export const HAS = Object.keys(S).map(Number);
-export function draw(shot, t, x) { return S[shot]?.(t, x) ?? ""; }
+export const HAS = [...Object.keys(S), ...Object.keys(HIDE)].map(Number);
+export function draw(shot, t, x) { return (HIDE[shot] ?? S[shot])?.(t, x) ?? ""; }
