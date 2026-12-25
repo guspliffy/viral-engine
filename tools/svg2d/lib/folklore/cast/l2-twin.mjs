@@ -18,7 +18,7 @@
 //   FORE     bed       stripe, wrist [x, y] (default 610, 1260), armAng.    { back, hill, arm }: bed + pillow -> n.back -> blanket(n.hill) -> n.arm -> Mama's hands on at.wrist / at.hand
 //   FALLIN   hug       u (0 a step away .. 1 arms round her), mama [x, y] (HER head centre), expr "shout" by itself.    order: n.back -> Mama -> n.front
 //   HUDDLE   huddle    lean (on Mama, default 1), up (lifts his face), hush (gives way to Mama's hand: put it on at.mouth), expr fear (default) | listen | doubt
-//   CRACK    crack     beam (line of white light on his eye).  Head at x 525, not 440: his nose is at the crack       LASTK  beside  (looks up at her, mouth shut)
+//   CRACK    crack     beam (line of white light on his eye).  Head at x 525, not 440: his nose is at the crack       LASTK  beside  (looks up at her, mouth shut; reach 0..1 LINEAR = his hand comes up and lies on her sleeve at `to` [x, y])
 //   anywhere: who("twin", "stand", t, null, { x, y, k, yaw, wear, ribbon: true })
 //   CLOSE-UPS -> { svg, at }     draw the DOOR (or its lower edge) over them; they are cut at the top of the gap by themselves. Shadow on the earth is in it
 //   fingersOut({ x, y (front line of the gap), w, out, feel (1 = one after the other, 0 = together), turn (1 = palm up, empty), tap 0..1 (they feel about, by itself), gapH 140, t })      GAPB, BEND. out, turn back to 0 = pulls in
@@ -202,7 +202,7 @@ const MOVE = {
     F.to(R, [a[0] + 0.12 * k, a[1] + 0.04 * k], { z: 0.66, aim: [0.72, 0.6, 0.3], palm: [0, 0.6, -0.7], pose: "relax", swing: 28, layer: "front" }).to(L, [b[0] - 0.1 * k, b[1] + 0.05 * k], { z: 0.66, aim: [-0.66, 0.66, 0.3], palm: [0, 0.6, -0.7], pose: "relax", swing: 26, layer: "front" }); return F;
   },
   crack(o, t, V) { return lay(o, t, V, { yaw: 46, head: V === "CRACK" ? { x: 525 } : {}, expr: "crack", look: [0.75, 0], straw: 0.3, pose: { bend: 4 } }); },
-  beside(o, t, V) { return lay(o, t, V, { yaw: -20, expr: "shut", look: [-0.55, -0.75], straw: 0.3, pose: { bend: 0 } }); },
+  beside(o, t, V) { const F = lay(o, t, V, { yaw: -20, expr: "shut", look: [-0.55, -0.75], straw: 0.3, pose: { bend: 0 } }), q = clamp(o.reach ?? 0); if (q > 0) F.to(F.scr(-1), L2(F.up(-0.5, 2.3), o.to ?? F.up(-0.84, 0.72), sm(q)), { z: 0.7, aim: [-0.62, -0.75, 0.2], palm: [0.2, 0.2, -1], pose: "relax", to: "cover", u: sst(0.7, 1, q), swing: 30, elbow: [-0.5, 1, 0.4], layer: "front" }); return F; },
 };
 const F0 = () => person("barn"), DEFAULT = { BARN: "holdKey", KEYF: "holdKey", SWING: "stand", TWINB: "bust", TWINH: "bust", FORE: "bed", FALLIN: "hug", HUDDLE: "huddle", CRACK: "crack", LASTK: "beside" };
 export const MOVES = Object.keys(MOVE), FACES = [...Object.keys(TX), ...Object.keys(NICO_EXPR)];

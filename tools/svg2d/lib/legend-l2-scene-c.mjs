@@ -32,16 +32,12 @@ function lockOut(t, o) {
   const h = keyHand({ who: "bruno", turn: s.turn, t, ang: -106 + s.shake * 1.6 * Math.sin(t * 41) }).svg, w = shadowHead(t, s.dark);
   return near(s.z, [560, 1000], s.d, S.back + S.mid + w + S.front + `<g transform="translate(${(s.shake * 2.2 * Math.sin(t * 47)).toFixed(1)} ${(s.shake * 2.6 * Math.sin(t * 39 + 1)).toFixed(1)})">${h}</g>` + S.light);
 }
-// the long head and hanging hair of the wolf as a shadow on the planks: it climbs from the lower right (u 0 .. 1)
-function shadowHead(t, u) {
-  if (u <= 0.004) return ""; const sw = 6 * Math.sin(t * 1.7), X = lerp(640, 0, u) + sw, Y = lerp(1100, 0, u), k = lerp(0.8, 1, u), P = (L) => L.map(([a, b]) => [a * k + X, b * k + Y]);
-  const pts = P([[1240, 2100], [1240, 300], [1090, 190], [930, 150], [800, 210], [716, 330], [690, 470], [610, 640], [520, 790], [498, 860], [540, 910], [610, 905], [650, 930], [622, 1090], [668, 1050], [676, 1230], [726, 1120], [742, 1330], [796, 1170], [826, 1420], [872, 1260], [880, 2100]]);
-  return `<path d="${soft(pts, true, 0.5)}" fill="#1a1546" opacity="${(0.5 * Math.min(1, u * 3)).toFixed(2)}" style="mix-blend-mode:multiply"/>`;
-}
+// its hand as a shadow on the planks: it comes in from the right and goes for the lock (u 0 .. 1), the moon is behind it
+function shadowHead(t, u) { return u <= 0.004 ? "" : `<g transform="translate(${lerp(1420, 800, u).toFixed(1)} ${lerp(820, 900, u).toFixed(1)}) rotate(${lerp(-62, -80, u).toFixed(2)})">${lampShadow({ x: 0, y: -40, k: 780, t: t * 1.6, a: 0.72 })}</g>`; }
 // 19a: they fall in; eye = one white eye between edge and post
 function fallIn(t, o) {
-  const s = { gap: 1, eye: 0, hug: 1, talk: 0, jolt: 0, bruno: {}, mama: {}, twin: {}, z: 1, d: [0, 0], rot: 0, ...o }, S = inn("FALLIN", t, { gap: s.gap, gold: 0.5, jolt: s.jolt });
-  const w = s.eye > 0 ? wolf2("eyesNear", { t, u: s.eye, from: { x: 520, y: 1000, k: 60 }, to: { x: 478, y: 690, k: 400 } }).front : "";
+  const s = { gap: 1, eye: 0, eyeX: 478, hug: 1, talk: 0, jolt: 0, bruno: {}, mama: {}, twin: {}, z: 1, d: [0, 0], rot: 0, ...o }, S = inn("FALLIN", t, { gap: s.gap, gold: 0.5, jolt: s.jolt });
+  const w = s.eye > 0 ? wolf2("eyesNear", { t, u: s.eye, from: { x: 520, y: 1000, k: 60 }, to: { x: s.eyeX, y: 660, k: 400 } }).front : "";
   const b = who("bruno", null, t, "FALLIN", { x: 660, pull: clamp(1.2 - s.gap, 0, 1.2), handle: pt(S.at("edge")), rim: lampL, ...s.bruno }), m = who("mama", null, t, "FALLIN", { rim: lampL, ...s.mama }), n = twin("FALLIN", t, { u: s.hug, talk: s.talk, rim: lampL, ...s.twin }), h = PR.strawHeap({ x: 860, y: 1720, w: 520, h: 300, seed: 7 });
   return near(s.z, [560, 1000], s.d, S.back + w + S.mid + b.svg + h.back + n.back + m.back + n.front + m.front + S.front + S.light, s.rot);
 }
@@ -79,7 +75,7 @@ function lamp(t, o) {
 // 24: THE LAST PICTURE
 function last(t, o) {
   const s = { gold: 1, bolt: 1, turn: 1, jolt: 0, reach: 0, shadow: { x: 730, y: 590, k: 540 }, boy: {}, z: 1, at: [430, 1000], d: [48, 0], ...o }, S = inn("LASTK", t, { gold: s.gold, bolts: [0, s.bolt], key: null, jolt: s.jolt }), H = V.LASTK.hole;
-  const b = twin("LASTK", t, { x: 815, y: 1370, rim: lampL, ...(s.reach > 0 ? { grips: { R: [lerp(690, 640, s.reach), lerp(1980, 1500, s.reach)] }, hands: { R: { pose: "relax", aim: [-0.5, -0.8, 0.2], palm: [0, 0.2, -1], z: 0.7, layer: "front" } } } : {}), ...s.boy });
+  const b = twin("LASTK", t, { x: 815, y: 1370, rim: lampL, reach: s.reach, ...s.boy });
   return near(s.z, s.at, s.d, S.back + S.mid + (s.gold > 0 ? `<g opacity="${s.gold}">${lampShadow({ ...s.shadow, t })}</g>` : "") + keyHand({ who: "mama", turn: s.turn, x: H.x, y: H.y, k: 430, t }).svg + b.svg + S.front + S.light);
 }
 
@@ -90,26 +86,26 @@ export const DRAW = {
   // "Until Papa opened it.": straight in. The eyes are already near
   "18": (t, x) => { const c = x.cues, u = x.u; return door18(t, { eyes: lerp(0.54, 0.68, u), in: R(t, c.keyIn - 0.3, 0.3), turnKey: 0.5 * R(t, c.keyIn + 0.06, 0.5), fear: R(t, x.t0 + 0.05, 0.5), z: lerp(1, 1.06, sm(u)), jolt: 0.5 * hit(t, c.keyIn, 4) }); },
   // one slides back. The other holds
-  "18b": (t, x) => { const c = x.cues.klackO1, turn = t < c ? lerp(0.3, 0.72, sm((t - x.t0 + 0.12) / (c - x.t0 + 0.12))) : t < c + 0.42 ? lerp(0.74, 1, lin(t, c + 0.1, 0.32)) : 1 + 0.42 * R(t, c + 0.42, 0.5);
-    return lockOut(t, { turn, bolts: [1 - klack(t, c), 1], jolt: hit(t, c), dark: 0.12 + 0.88 * R(t, x.t0 - 0.1, x.t1 - x.t0 + 0.2), shake: 0.4 + 0.6 * R(t, c + 0.4, 0.3), z: 1.03 + 0.07 * x.u, d: [0, 5 * hit(t, c)] }); },
+  "18b": (t, x) => { const c = x.cues.klackO1, turn = t < c ? lerp(0.3, 0.72, sm((t - x.t0 + 0.12) / (c - x.t0 + 0.12))) : t < c + 0.52 ? lerp(0.74, 1, lin(t, c + 0.06, 0.46)) : 1 + 0.42 * R(t, c + 0.52, 0.45);
+    return lockOut(t, { turn, bolts: [1 - klack(t, c), 1], jolt: hit(t, c), dark: 0.25 + 0.75 * R(t, x.t0 - 0.1, x.t1 - x.t0 + 0.1), shake: 0.4 + 0.6 * R(t, c + 0.4, 0.3), z: 1.03 + 0.07 * x.u, d: [0, 5 * hit(t, c)] }); },
   // the eyes fill the space over his shoulder; the second one; the door gives
   "18c": (t, x) => { const c = x.cues.klackO2, g = R(t, c + 0.05, x.t1 - c), e = R(t, x.t0 - 0.2, c - x.t0 + 0.2), sh = 1 - R(t, c - 0.1, 0.1);
     return door18(t, { eyes: lerp(0.7, 1, e), to: { x: 800, y: 455, k: 410 + 70 * g }, turnKey: lerp(1.25, 1.72, lin(t, x.t0, c - x.t0) ** 2), fear: 1, bolts: [0, 1 - klack(t, c)], jolt: hit(t, c) + 0.25 * sh * Math.abs(Math.sin(t * 19)), bruno: { shake: 2.4 * sh, dx: -34 * g }, mama: { shake: 1.6, dx: -34 * g }, z: 1.02 + 0.05 * x.u + 0.05 * g, at: [560, 900], d: [-20 * g, 6 * hit(t, c)], rot: -1.2 * g }); },
   // shut it! Something holds against him, a hand's width from the post an eye
-  "19a": (t, x) => { const c = x.cues.doorShutIn, T0 = x.t0, k = c - T0, gap = lerp(1, 0.62, R(t, T0 + 0.1, 0.42 * k)) - 0.3 * R(t, T0 + 0.42 * k, 0.4 * k) + 0.03 * Math.sin(t * 21) * R(t, T0 + 0.5 * k, 0.2) * (1 - R(t, c - 0.2, 0.1)), sl = lin(t, c - 0.17, 0.17) ** 1.8, f = R(t, T0 - 0.12, 0.42);
-    return fallIn(t, { gap: clamp(gap * (1 - sl)), eye: lerp(0.45, 1, R(t, T0, 0.62 * k)), hug: R(t, T0 + 0.12, 0.45), talk: x.talk("L20", t), jolt: hit(t, c), mama: { dx: -90 * (1 - f), dy: -46 * (1 - f) + 7 * Math.sin(PI * lin(t, T0 + 0.28, 0.24)) }, bruno: { shake: 2 * R(t, T0 + 0.5 * k, 0.2) * (1 - sl) }, z: 1.02 + 0.06 * x.u, d: [4 * hit(t, c), 9 * hit(t, c) + 10 * (1 - f)], rot: 0.9 * (1 - f) }); },
+  "19a": (t, x) => { const c = x.cues.doorShutIn, T0 = x.t0, k = c - T0, gap = lerp(1, 0.4, R(t, T0 + 0.08, 0.5 * k)) - 0.06 * R(t, T0 + 0.6 * k, 0.3 * k) + 0.03 * Math.sin(t * 21) * R(t, T0 + 0.5 * k, 0.2) * (1 - R(t, c - 0.2, 0.1)), sl = lin(t, c - 0.17, 0.17) ** 1.8, f = R(t, T0 - 0.12, 0.42);
+    return fallIn(t, { gap: clamp(gap * (1 - sl)), eye: lerp(0.45, 1, R(t, T0, 0.55 * k)), eyeX: 440, hug: R(t, T0 + 0.12, 0.45), talk: x.talk("L20", t), jolt: hit(t, c), mama: { dx: -90 * (1 - f), dy: -46 * (1 - f) + 7 * Math.sin(PI * lin(t, T0 + 0.28, 0.24)) }, bruno: { shake: 2 * R(t, T0 + 0.5 * k, 0.2) * (1 - sl) }, z: 1.02 + 0.06 * x.u, d: [4 * hit(t, c), 9 * hit(t, c) + 10 * (1 - f)], rot: 0.9 * (1 - f) }); },
   // twice. Then the lantern falls, burns on, and something takes it away
   "19b": (t, x) => { const c = x.cues, a = c.klack3, b = c.klack4, fa = c.lanternFalls, dr = c.lanternDrag, e = x.t1 - 0.06;
     const turn = t < a ? lerp(0.2, 0.72, lin(t, x.t0 - 0.05, a - x.t0 + 0.05)) : t < a + 0.2 ? lerp(0.76, 1, lin(t, a + 0.02, 0.16)) : lerp(1, 1.72, lin(t, a + 0.18, b - a - 0.18));
-    const f = lin(t, fa, 0.3), rol = R(t, fa + 0.05, 0.3), go = lin(t, dr, e - dr), g = go * go * 0.6 + go * 0.4, wob = Math.sin((t - fa) * 24) * (f > 0 ? 1 : 0) * Math.exp(-(t - fa) * 5);
-    const lan = { x: 610 + 70 * rol + 60 * wob + 560 * g, a: (1 - 0.42 * Math.sin(PI * f) - 0.14 * rol) * (1 - lin(t, dr + 0.12, e - dr - 0.12) ** 1.3), tilt: 160 * rol + 140 * wob + 260 * g, w: (1 - 0.3 * rol) * (1 - 0.6 * g) };
+    const f = lin(t, fa, 0.3), rol = R(t, fa + 0.05, 0.28), go = lin(t, dr, e - dr), g = go ** 1.5, wob = f > 0 ? Math.sin((t - fa) * 24) * Math.exp(-(t - fa) * 5) : 0, X = 610 + 90 * rol + 90 * wob - 760 * g;
+    const lan = { x: X, a: (1 - 0.3 * Math.sin(PI * f)) * sm((X + 110) / 330), tilt: 200 * wob + 170 * rol - 420 * g, w: (1 - 0.35 * rol) * (1 - 0.35 * g) };      // it rolls, lies there and burns; then its light goes along the gap to the left, past the slit at the post, out
     return [() => inMood(lan.a), () => lockIn(t, { who: "bruno", turn, bolts: [klack(t, a), klack(t, b)], jolt: hit(t, a) + hit(t, b), lan, z: 1.0 + 0.07 * x.u, d: [0, 6 * hit(t, a) + 8 * hit(t, b)] })]; },
   // it is looking for them
   "20a": (t, x) => { const c = x.cues, a = c.clawsIn, b = c.clawsOut, sl = (b - a - 0.55), X = lin(t, a + 0.45, sl), xx = X * 0.96, pl = [R(t, a + 0.35, 0.28), R(t, a + 0.35 + sl * 0.3, 0.25), R(t, a + 0.35 + sl * 0.55, 0.22)];
     return [() => inMood(0), () => gapIn(t, { claw: { reach: Math.min(lin(t, a, 0.5), 1 - lin(t, b + 0.12, 0.55)), x: xx, drag: R(t, b - 0.12, 0.3) }, pull: pl.map((q, i) => q * (0.86 + 0.04 * Math.sin(t * 9 + i * 2))), z: 1.02 + 0.07 * x.u, d: [lerp(12, -14, x.u), -20 * x.u] })]; },
   // it stopped. Nobody breathes; what stood outside goes by the cracks; then his breath comes back
   "20b": (t, x) => { const s = R(t, x.t0 + 0.75, 0.3), e = R(t, x.t1 - 0.45, 0.4);
-    return [() => inMood(0), () => huddle(t, { gold: 0, pass: lin(t, x.t0 - 0.35, 1.75), p: { hush: 1 - 0.0 * e, breath: 0, mama: { look: [lerp(-0.1, 0.55, s), lerp(0.35, 0.05, s)], yaw: lerp(-8, 8, R(t, x.t0 + 0.86, 0.45)), breath: 0.15 }, bruno: { look: [lerp(-0.3, -0.75, s), lerp(0.35, 0.02, s)], breath: 0.15 + 2 * e } }, boy: { expr: "fear", breath: 0.2, look: [0.05 + 0.3 * Math.sin(lin(t, x.t0 - 0.35, 1.75) * 3 - 1.4), 0.3] }, z: 1.1 + 0.08 * sm(x.u), at: [560, 1010], d: [-10, 30] })]; },
+    return [() => inMood(0), () => huddle(t, { gold: 0, pass: lin(t, x.t0 - 0.35, 1.75), p: { hush: 1 - 0.0 * e, breath: 0, mama: { look: [lerp(-0.1, 0.55, s), lerp(0.35, 0.05, s)], yaw: lerp(-8, 8, R(t, x.t0 + 0.86, 0.45)), breath: 0.15 }, bruno: { look: [lerp(-0.3, -0.75, s), lerp(0.35, 0.02, s)], breath: 0.15 + 2 * e } }, boy: { blink: 0, expr: "fear", breath: 0.2, look: [0.05 + 0.3 * Math.sin(lin(t, x.t0 - 0.35, 1.75) * 3 - 1.4), 0.3] }, z: 1.1 + 0.08 * sm(x.u), at: [560, 1010], d: [-10, 30] })]; },
   // morning!
   "21a": (t, x) => { const g = R(t, x.cues.lightGrow - 0.2, 0.55), cr = R(t, x.cues.lightGrow - 0.05, x.t1 - x.cues.lightGrow);
     return [() => inMood(g * cr), () => gapIn(t, { gold: g, creep: 0.04 * g + 0.96 * cr, sway: sun(t, g), pull: [0.5 * (1 - cr), 0.4 * (1 - cr), 0.4 * (1 - cr)], toes: R(t, x.t1 - 0.45, 0.4), feetGold: cr, z: 1.06 - 0.04 * x.u })]; },
@@ -118,23 +114,23 @@ export const DRAW = {
     return [() => inMood(1), () => huddle(t, { gold: 0.55 + 0.45 * R(t, x.t0 - 0.15, 0.6), sway: sun(t, 1.4), p: { hush: 1 - R(t, x.t0 + 0.05, 0.5), sink: sk, bruno: { talk: x.talk("L22", t), expr: { from: "dread", to: "relief", u: op }, look: [lerp(-0.1, -0.5, sk), 0.45] }, mama: { look: [0.15, lerp(0.5, 0.3, op)] } }, boy: { expr: { from: "listen", to: "doubt", u: R(t, w, 0.5) }, look: [0.1 + 0.12 * swing(t), 0.55] }, z: 1.06 + 0.06 * sm(x.u), at: [560, 1000], d: [0, 10] })]; },
   // the voice comes from outside; the boy beside her has his mouth shut
   "22a": (t, x) => { const w = x.word("L23", 0) ?? x.t0 + 0.3, up = R(t, w + 0.1, 0.4), at2 = R(t, w + 0.95, 0.35), j = R(t, w + 0.45, 1.3);
-    return [() => inMood(1), () => huddle(t, { gold: 1, sway: sun(t, 1.4), p: { sink: 1, joy: 0.5 * j, mama: { look: [lerp(0.3, 0.02, up), lerp(0.35, 0.1, up)], pitch: lerp(6, -2, up) }, bruno: { look: [-0.4, 0.4] } }, boy: { expr: { from: "doubt", to: "shut", u: R(t, w, 0.25) }, up: 0.6 * at2, look: [lerp(0.08, 0.85, at2), lerp(0.45, -0.55, at2)], yaw: lerp(12, 34, R(t, w + 1.05, 0.4)) }, z: lerp(1.35, 1.48, sm(x.u)), at: [420, 1000], d: [80, 6] })]; },
+    return [() => inMood(1), () => huddle(t, { gold: 1, sway: sun(t, 1.4), p: { sink: 1, joy: 0.5 * j, mama: { look: [lerp(0.3, 0.02, up), lerp(0.35, 0.1, up)], pitch: lerp(6, -2, up) }, bruno: { look: [-0.4, 0.4] } }, boy: { blink: 0, expr: { from: "doubt", to: "shut", u: R(t, w, 0.25) }, up: 0.6 * at2, look: [lerp(0.08, 0.85, at2), lerp(0.45, -0.55, at2)], yaw: lerp(12, 34, R(t, w + 1.05, 0.4)) }, z: lerp(1.35, 1.48, sm(x.u)), at: [420, 1000], d: [80, 6] })]; },
   // laughs and cries at once, and gets up
-  "22a2": (t, x) => { const c = x.cues.laughCry, rs = lin(t, x.t1 - 0.62, 0.78);
-    return [() => inMood(1), () => huddle(t, { gold: 1, sway: sun(t, 1.4), p: { sink: 1, joy: 0.5 + 0.5 * R(t, x.t0 + 0.05, Math.max(0.3, c - x.t0)), rise: rs, mama: { look: [0.02, 0.1] } }, boy: { expr: "shut", up: 0.6 + 0.5 * R(t, x.t1 - 0.55, 0.5), look: [0.85, lerp(-0.55, -0.95, R(t, x.t1 - 0.6, 0.4))], yaw: 34, lean: 1 - 0.5 * R(t, x.t1 - 0.4, 0.4) }, z: lerp(1.7, 1.78, sm(x.u)), at: [390, 1010], d: [80, 40] })]; },
+  "22a2": (t, x) => { const c = x.cues.laughCry, rs = lin(t, x.t1 - 0.68, 0.95);
+    return [() => inMood(1), () => huddle(t, { gold: 1, sway: sun(t, 1.4), p: { sink: 1, joy: 0.5 + 0.5 * R(t, x.t0 + 0.05, Math.max(0.3, c - x.t0)), rise: rs, mama: { look: [0.02, 0.1] } }, boy: { blink: 0, expr: "shut", up: 0.6 + 0.5 * R(t, x.t1 - 0.55, 0.5), look: [0.85, lerp(-0.55, -0.95, R(t, x.t1 - 0.6, 0.4))], yaw: 34, lean: 1 - 0.5 * R(t, x.t1 - 0.4, 0.4) }, z: lerp(1.7, 1.78, sm(x.u)), at: [390, 1010], d: [80, 40] })]; },
   // one is open. One.
   "22b": (t, x) => { const c = x.cues.klack5, h = x.cues.hand, turn = t < h + 0.05 ? lerp(0.9, 1, lin(t, x.t0, h + 0.05 - x.t0)) : 1 + 0.72 * sm((t - h - 0.05) / (c - h - 0.05));
     return [() => inMood(1), () => lockIn(t, { who: "mama", turn: turn - (t > c ? 0.02 : 0), bolts: [1 - klack(t, c), 1], jolt: hit(t, c), lan: { x: 610 + 1.6 * sun(t, 1), a: 1 }, z: lerp(1.04, 1.16, R(t, x.t0, x.t1 - x.t0)), at: [300, 860], d: [40, 40 + 6 * hit(t, c)] })]; },
   // a line of WHITE light on his eye
   "23a": (t, x) => { const a = R(t, x.t0 - 0.1, 0.42), w = R(t, x.t0 + 0.44, 0.2);
-    return [() => inMood(0.5), () => crack(t, { beam: R(t, x.t0 + 0.2, 0.25), boy: { dx: -150 * (1 - a), yaw: lerp(40, 58, a), expr: { from: "doubt", to: "crack", u: w }, look: [0.75, -0.12 * w] }, z: 1.0 + 0.12 * sm(x.u), d: [0, 0] })]; },
+    return [() => inMood(0.5), () => crack(t, { beam: 0.52 * R(t, x.t0 + 0.2, 0.25), boy: { dx: -150 * (1 - a), yaw: lerp(40, 58, a), expr: { from: "doubt", to: "crack", u: w }, look: [0.75, -0.12 * w] }, z: 1.0 + 0.12 * sm(x.u), d: [0, 0] })]; },
   // it is night
   "23b": (t, x) => moon(t, { z: 1.02 + 0.05 * sm(x.u) }),
   // it has made the morning itself
   "23c": (t, x) => { const fl = 0.5 * Math.sin(t * 11) + 0.4 * Math.sin(t * 17.3 + 1); return lamp(t, { ang: 2 * swing(t), flick: fl * 0.5, z: 1.03 + 0.07 * sm(x.u) }); },
   // she opens
-  "24": (t, x) => { const c = x.cues, tu = lin(t, c.lastTurn, (Array.isArray(c.black) ? c.black[0] : c.black) - c.lastTurn), tn = sm(tu) * 0.62 + tu * 0.06, go = R(t, c.lightOut, (Array.isArray(c.black) ? c.black[0] : c.black) - c.lightOut), rc = R(t, x.t0 + 0.28, 0.6), gl = 1 - go, sh = 1 + 0.16 * R(t, x.t0, x.t1 - x.t0 - 0.4);
-    return [() => inMood(gl), () => last(t, { gold: gl, turn: 1 + 0.52 * tn, bolt: 1 - 0.5 * tn, reach: rc, shadow: { x: 730 + 1.4 * sun(t, 1) * 0.5 - 60 * (sh - 1), y: 590 - 120 * (sh - 1), k: 540 * sh }, boy: { look: [-0.55, lerp(-0.5, -0.85, R(t, x.t0 + 0.05, 0.2))], pitch: lerp(-6, -18, R(t, x.t0 + 0.12, 0.35)) }, z: lerp(1, 1.09, sm(x.u)) })]; },
+  "24": (t, x) => { const c = x.cues, tu = lin(t, c.lastTurn, c.lightOut + 0.12 - c.lastTurn), tn = sm(tu) * 0.85 + 0.1 * lin(t, c.lastTurn, x.t1 - c.lastTurn), go = R(t, c.lightOut, (Array.isArray(c.black) ? c.black[0] : c.black) - c.lightOut), rc = lin(t, x.t0 + 0.3, 0.75), gl = 1 - go, sh = 1 + 0.16 * R(t, x.t0, x.t1 - x.t0 - 0.4);
+    return [() => inMood(gl), () => last(t, { gold: gl, turn: 1 + 0.52 * tn, bolt: 1 - 0.5 * tn, reach: rc, shadow: { x: 730 + 1.4 * sun(t, 1) * 0.5 - 60 * (sh - 1), y: 590 - 120 * (sh - 1), k: 540 * sh }, boy: { blink: 0, look: [-0.55, lerp(-0.5, -0.85, R(t, x.t0 + 0.05, 0.2))], pitch: lerp(-6, -18, R(t, x.t0 + 0.12, 0.35)) }, z: lerp(1, 1.09, sm(x.u)) })]; },
 };
 export const shotIds = Object.keys(DRAW).sort((a, b) => parseFloat(a) - parseFloat(b) || (a < b ? -1 : 1));
 // a shot that sets its own mood returns [mood, body]: the mood first, then the picture
