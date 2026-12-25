@@ -29,13 +29,13 @@ def mouth(y, x, k):
         A = np.fft.rfft(a[i:i + F] * w); g = np.clip(k * (shape(b[i:i + F] * w) - shape(a[i:i + F] * w)), -1.8, 2.3); o[i:i + F] += np.fft.irfft(A * np.exp(g)) * w
     return o[F:F + len(y)] / 1.5
 env = lambda x, ms: np.sqrt(np.convolve(x * x, np.ones(int(ms * SR / 1000)) / int(ms * SR / 1000), "same"))
-curve = np.interp(t, [0, let[1] - .02, go[1], mio[0], mio[0] + .1, mio[0] + .2, mio[1]], [0, -.3, -3.2, -4.2, -5.6, -8.4, -12.5])           # semitones; she calls the name upward (206 to 320 Hz), so it has to fall further than that to go down
+curve = np.interp(t, [0, let[1] - .02, go[1], mio[0], mio[0] + .1, mio[0] + .2, mio[1]], [0, -.3, -2.8, -3.6, -4.6, -6.8, -10])           # semitones; she calls the name upward (206 to 320 Hz), so it has to fall further than that to go down
 grow = np.interp(t, [0, go[0], go[1], mio[0], mio[0] + .09], [0, 0, .28, .5, 1]); tail = int(.45 * SR); pad = lambda y: np.pad(y, (0, tail))
 main = mouth(down(x, curve), x, .75); low = mouth(down(x, curve - 10.5), x, .45)                                                          # the second one, nearly an octave below her
 paper = filt(main, 3200, "low", 1); near = np.clip((t - go[0]) / (mio[0] - go[0]), 0, 1); main = paper * (1 - near) + main * near       # it comes through the paper as it breaks
 lo = filt(low, 1500, "low"); lo *= np.sqrt((main ** 2).sum() / (lo ** 2).sum())
 own = filt(x, 1300, "high") * np.interp(t, [0, mio[0] + .08, mio[0] + .24], [1, 1, .25])                                                                                               # a thread of her own voice stays in it: the words stay clear
-y = pad(main * (1 - .18 * grow) + .78 * lo * grow + .24 * own * grow)
+y = pad(main * (1 - .18 * grow) + .78 * lo * grow + .36 * own * grow)
 e = env(np.pad(x, (0, tail)), 40); e = np.maximum(e, np.interp(np.arange(len(e)) / SR, [0, mio[1] - .02, mio[1], mio[1] + .3], [0, 0, .32 * e.max(), 0])); g2 = np.pad(grow, (0, tail), "edge")
 for name, at, sp, a in (("growl-throat/growl-throat-02", .35, .8, .34), ("beast-throat/beast-throat-01", .14, .85, .26)):
     th = filt(rd(f"{ROOT}/assets/sfx/real/{name}.ogg"), 90, "high"); m = np.interp(np.clip(at * SR + (np.arange(len(y)) - (mio[0] - .12) * SR) * sp, 0, len(th) - 1), np.arange(len(th)), th); m[:int((mio[0] - .1) * SR)] *= .5; m[:int(go[0] * SR)] = 0

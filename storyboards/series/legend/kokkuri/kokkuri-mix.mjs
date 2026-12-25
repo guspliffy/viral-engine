@@ -333,7 +333,7 @@ const HOLES = [
   [BLACK, DUR - PRE]].filter(([a, b]) => b - a > 0.02);
 
 // ---- mix, master (the end is laid before the beginning, so that filters and limiter know the loop)
-const k = ins.length / 2, pre = `${TMP}/pre.wav`, rest = `${TMP}/rest.wav`, coin = `${TMP}/coin.wav`, markW = `${TMP}/mark.wav`, BURST = -0.5;
+const k = ins.length / 2, pre = `${TMP}/pre.wav`, rest = `${TMP}/rest.wav`, coin = `${TMP}/coin.wav`, markW = `${TMP}/mark.wav`, BURST = -1.6;
 const mixbus = (b, o) => { const a = bus.map((v, i) => (v === b ? `[a${i}]` : "")).filter(Boolean); return a.join("") + `amix=inputs=${a.length}:normalize=0:dropout_transition=0,apad=whole_dur=${DUR.toFixed(4)}${o}`; };
 // the band of the voices (1 to 4 kHz) steps back further under the lines, the drums and the low strings stay: MID dB everywhere, EXTRA = the fix pass [line, dB more]
 const MID = 4, EXTRA = [["L31", 7], ["L11", 20], ["L09", 16], ["L19", 12], ["L04", 9], ["L12", 7], ["L21", 9], ["L24", 6], ["L07", 7], ["L10", 2], ["L16", 3], ["L18", 4], ["L25", 3]], WIDE = [["L11", 4], ["L19", 1.5]], band = (d) => `volume='${[`(1-${(1 - lin(-d)).toFixed(4)}*min(1,${ORDER.map((id) => { const l = LINE[id], s = Math.max(0, l.at - 0.10); return `min(clip((t-${s.toFixed(3)})/0.08,0,1),clip((${(l.end + 0.14).toFixed(3)}-t)/0.12,0,1))`; }).join("+")}))`, ...EXTRA.map(([id, x]) => { const l = LINE[id]; return `(1-${(1 - lin(-x)).toFixed(4)}*min(clip((t-${(l.at - 0.08).toFixed(3)})/0.06,0,1),clip((${(l.end + 0.1).toFixed(3)}-t)/0.08,0,1)))`; })].join("*")}':eval=frame`;
