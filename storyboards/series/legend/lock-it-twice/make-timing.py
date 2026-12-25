@@ -4,10 +4,10 @@ python3 storyboards/series/legend/lock-it-twice/make-timing.py /mnt/project-file
 import sys, json, os, re, wave, subprocess
 import numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__)); SRC,OUT=sys.argv[1:3]; os.makedirs(OUT,exist_ok=True)
-SEQ=[("L01",.35),("m:take",.12),("L02",.4),("m:swing",.22),("L03",.2),("L04",.45),("L05",.4),("L06",.35),("L07",.3),("m:vigil",.3),("L08",.45),("m:gap",1.55),("L09",.75),("L10",.45),("L11",.3),("m:arm",.12),("L12",1.15),("L13",.8),("L14",.4),("m:snap",1.35),
+SEQ=[("L01",.15),("m:take",.12),("L02",.4),("m:swing",.22),("L03",.2),("m:lock",.12),("L04",1.32),("L05",.4),("L06",.35),("L07",.3),("m:vigil",.3),("L08",.45),("m:gap",1.55),("L09",.75),("L10",.45),("L11",.3),("m:arm",.12),("L12",1.15),("L13",.8),("L14",.4),("m:snap",1.35),
 ("m:bed",1.0),("L15",.35),("m:stripe",.15),("m:nico",1.35),("L16",.3),("m:grow",.25),("m:run",2.55),("m:over",3.0),("L17",.45),("m:grip",.3),("L18",2.75),("L19",.35),("m:fall",.85),("L20",.55),("m:lockin",.02),("L21",2.25),("m:light",1.1),("L22",1.6),("L23",.85),("m:turn",.35),("m:crack",1.7),("m:moon",.95),("m:claws",1.3),("L25",.7),("m:out",.85),("m:end",.4)]   # (line or marker, quiet before it)
 KEEP={"L03":.3,"L04":.4,"L09":.45,"L10":.3,"L12":.35,"L23":.55,"L14":.6}; MAXP=.4   # longest pause left inside a line (s)
-INS={"L21":1.15,"L18":.5}   # quiet put into the longest pause of the take (s)
+INS={"L21":1.15,"L18":.8}   # quiet put into the longest pause of the take (s)
 rows={r[0]:r for r in json.load(open(HERE+"/lines.json"))["lines"]}
 L={}; M={}; t=0; EST=[]
 for k,g in SEQ:
@@ -51,7 +51,7 @@ def wd(k,s,n=0):   # board time of the n-th word that starts with s
     return q[n][1]
 END=M["end"]
 VIEWS=json.loads(subprocess.check_output(["node","-e",f'import("{HERE}/../../../../tools/svg2d/lib/legend-l2-plan.mjs").then(m=>console.log(JSON.stringify(Object.fromEntries(Object.entries(m.VIEWS).map(([k,v])=>[k,v.capY])))))']))
-S=[("1",0,"night","BARN"),("2",M["take"],"night","KEYF"),("3a",M["swing"],"night","SWING"),("3b",wd("L03","and")-.1,"night","LOCKB"),("4a",a("L04")-.22,"night","MAMAKEY"),("4b",wd("L04","in")-.12,"night","MAMAC"),("4c",a("L05")-.12,"night","BRUNOC"),
+S=[("1",0,"night","BARN"),("1b",wd("L01","they")-.12,"night","BARN"),("2",M["take"],"night","KEYF"),("3a",M["swing"],"night","SWING"),("3w",wd("L03","and")-.1,"night","SWING"),("3b",M["lock"],"night","LOCKB"),("4a",a("L04")-.22,"night","MAMAKEY"),("4b",wd("L04","in")-.12,"night","MAMAC"),("4c",a("L05")-.12,"night","BRUNOC"),
 ("5",a("L06")-.15,"moon","GLIDE"),("6a",a("L07")-.12,"lamp","TWINB"),("6b",wd("L07","mateo")-.1,"room","TWINH"),("6b2",wd("L07","he's")-.12,"room","TWINH"),("7",M["vigil"],"night","VIGIL"),("8",M["gap"],"night","GAPB"),("8b",wd("L09","and")-.1,"night","GAPB"),("9a",a("L10")-.25,"night","BEND"),("9a2",wd("L10","we")-.08,"night","BEND"),("9a3",a("L11")-.2,"night","BEND"),("9b",M["arm"],"night","ARM"),("10m",a("L12")-.12,"lamp","TWINB"),("10",wd("L12","he",1)-.25,"night","ARM"),
 ("11",a("L13")-.45,"night","KEYCH"),("12",wd("L14","dogs")-.2,"night","DOGS"),("13a",M["bed"],"room","FORE"),("13b",M["stripe"],"room","HOLD"),("14a",M["nico"],"room","LOOKS"),("14b",M["grow"],"room","HOLD"),("15",M["run"],"night","RUN"),("16a",M["over"],"night","OVER"),("16b",M["grip"],"night","GRIP"),
 ("17a",a("L18")-.35,"night","YARD"),("17b",wd("L18","ever")-.05,"night","YARD"),("18",wd("L18","until")-.2,"night","KEYMISS"),("18b",wd("L18","opened")-.2,"night","LOCKB"),("18c",wd("L18","opened")+.85,"night","KEYMISS"),("19a",M["fall"],"lamp","FALLIN"),("19b",M["lockin"],"lamp","LOCKIN"),("20a",a("L21")-.2,"lamp","GAPIN"),("20b",wd("L21","then")-.15,"lamp","HUDDLE"),
@@ -59,8 +59,7 @@ S=[("1",0,"night","BARN"),("2",M["take"],"night","KEYF"),("3a",M["swing"],"night
 S.sort(key=lambda s:s[1])
 shots=[dict(shot=s[0],t0=F(s[1]),t1=F(S[i+1][1] if i+1<len(S) else END+.5),mood=s[2],view=s[3],capY=VIEWS[s[3]]) for i,s in enumerate(S)]
 T={s["shot"]:s["t0"] for s in shots}; T1={s["shot"]:s["t1"] for s in shots}
-k2=wd("L03","wolf")+.05
-cues=dict(pushKey=.3,takeKey=M["take"]+.6,swing=T["3a"]+.1,slam=T["3b"]-.32,klack1=max(T["3b"]+.35,k2-.75),klack2=k2,cordOver=T["4a"]+.25,bump=wd("L04","opened")+.12,cheek=T["4c"]+.2,beds=[T["5"]+.08+(T1["5"]-T["5"]-.3)*i/4 for i in range(5)],wristUp=T["6a"]+.05,blanket=T["6b"]+.1,kiss=T["6b2"]+.12,
+cues=dict(pushKey=.3,takeKey=M["take"]+.6,swing=T["3a"]+.1,wolfFace=wd("L03","becomes")-.25,slam=T["3b"]-.16,klack1=T["3b"]+.22,klack2=T["3b"]+.7,cordOver=T["4a"]+.25,bump=wd("L04","opened")+.12,cheek=T["4c"]+.2,beds=[T["5"]+.08+(T1["5"]-T["5"]-.3)*i/4 for i in range(5)],wristUp=T["6a"]+.05,blanket=T["6b"]+.1,kiss=T["6b2"]+.12,
  fingers=T["8"]+.3,eyesOpen=T["8"]+.62,bend=T["9a"]+.05,armOut=T["9b"]+.08,jumpBack=T["9b"]+.72,give=T["10m"]+.1,pull=T["10"]+.1,knot=T["10"]+.55,drop=T["10"]+1.05,keyChest=T["11"]+.1,stepBack=T["11"]+.55,turn=a("L14")+.1,snap=M["snap"],dogsGone=M["snap"]+.75,
  sleeve=T["13b"]+.3,grow=T["14b"]+.25,close=T["14b"]+1.55,unfold=[T["15"]+q for q in (.1,.4,.68,.9,1.15,1.5)],grabArm=T["15"]+1.55,clawOpen=[T["16b"]+.3,T["16b"]+.85],tear=T["16b"]+1.5,crackFrame=[T["17a"]+.25,T["17a"]+.7],stride=T["17b"]+.35,strideDown=T["17b"]+1.1,
  keyIn=T["18"]+.3,klackO1=wd("L18","opened")+.05,klackO2=T["19a"]-.4,doorShutIn=T["19b"]-.12,klack3=T["19b"]+.4,klack4=T["19b"]+.85,lanternFalls=T["19b"]+1.05,lanternDrag=T["19b"]+1.4,clawsIn=T["20a"]+.1,clawsOut=T["20b"]-.75,lightGrow=T["21a"]+.35,headSinks=z("L22")-.1,
