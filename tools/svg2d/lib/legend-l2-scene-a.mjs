@@ -68,7 +68,14 @@ function cord(t, o) {
 // 4b
 function mamaNear(t, o) { const s = { touch: 1, startle: 0, bump: 0, dust: 0, mama: {}, z: 1, at: [560, 1050], d: [0, 0], ...o }, S = out("MAMAC", t, { bump: s.bump, dust: s.dust }); return near(s.z, s.at, s.d, all(S, who("mama", null, t, "MAMAC", { rim: moonL, touch: s.touch, startle: s.startle, ...s.mama }).svg)); }
 // 4c
-function brunoNear(t, o) { const s = { cheek: 0, nod: 0, fist: 0, bruno: {}, mama: {}, z: 1, at: [440, 1000], d: [0, 0], ...o }; return near(s.z, s.at, s.d, all(out("BRUNOC", t), pair("BRUNOC", t, { rim: moonL, cheek: s.cheek, nod: s.nod, fist: s.fist, bruno: s.bruno, mama: s.mama }).svg)); }
+function brunoNear(t, o) { const s = { cheek: 0, nod: 0, fist: 0, bruno: {}, mama: {}, bump: 0, dust: 0, z: 1, at: [440, 1000], d: [0, 0], ...o }; return near(s.z, s.at, s.d, all(out("BRUNOC", t, { bump: s.bump, dust: s.dust }), pair("BRUNOC", t, { rim: moonL, cheek: s.cheek, nod: s.nod, fist: s.fist, bruno: s.bruno, mama: s.mama }).svg)); }
+// 4d: "Papa opened.": the door stands wide open, nobody there: his hat in the red earth, three furrows run from it into the black
+function papaOpened(t, o) {
+  const s = { z: 1.6, at: [600, 1500], d: [0, 0], ...o }, S = out("BARN", t, { wind: 1.4 });
+  const cut = (P, c, a = 1) => `<path d="${"M" + P.map((q) => q.join(" ")).join("L")}Z" fill="${c}" opacity="${a}"/>`;
+  const rut = [[600, 1548, 690, 1748], [634, 1546, 752, 1742], [668, 1548, 812, 1728]].map(([x0, y0, x1, y1], i) => { const n = 9, L = [], Q = []; for (let k = 0; k <= n; k++) { const u = k / n, x = lerp(x0, x1, u) + 9 * Math.sin(u * 7 + i * 2), y = lerp(y0, y1, u), w = lerp(5, 13, Math.sin(Math.PI * Math.min(1, u * 1.1 + 0.05))) + 2 * Math.sin(k * 2.7 + i); L.push([+(x - w).toFixed(1), +y.toFixed(1)]); Q.unshift([+(x + w).toFixed(1), +(y - 3).toFixed(1)]); } return cut([...L.map(([x, y]) => [x + 7, y + 6]), ...Q.map(([x, y]) => [x + 9, y + 6])], M.earthL ?? M.moonD, 0.55) + cut([...L, ...Q], M.earthDD); }).join("");
+  return near(s.z, s.at, s.d, S.back + S.mid + rut + `<g transform="rotate(-14 800 1720)">${PR.hat(4, { x: 800, y: 1700, w: 250, peg: false, shade: true })}</g>` + S.front + S.light);
+}
 // 7
 function vigil(t, o) {
   const s = { peek: 0, up: [1, 1], bruno: {}, z: 1, at: [560, 1200], d: [0, 0], ...o }, S = out("VIGIL", t), l = lan(V.VIGIL.lantern), d = DG.dogs2(t, { mode: "sit", up: s.up, at: [{ x: 100, y: 1665, k: 0.95 }, { x: 292, y: 1500, k: 0.78 }] }), b = who("bruno", null, t, "VIGIL", { x: 600, peek: s.peek, rim: lampR, ...s.bruno });
@@ -130,11 +137,13 @@ export const DRAW = {
   "3b": (t, x) => { const c = x.cues, k1 = c.klack1, k2 = c.klack2, j = Math.max(hit(t, k1), hit(t, k2, 8)), turn = t < k1 ? lerp(0.35, 0.7, sm(lin(t, x.t0, k1 - x.t0))) : t < k2 ? 0.7 + sm(lin(t, k1 + 0.05, k2 - k1 - 0.05)) : 1.7 + 0.12 * R(t, k2, 0.3);
     return lockOut(t, { turn, bolts: [klack(t, k1), klack(t, k2)], jolt: j, eye: { open: 1 - (R(t, k1 - 0.02, 0.07) - R(t, k1 + 0.12, 0.12)), dark: R(t, k2 + 0.06, 0.16), look: [lerp(-0.1, -0.6, R(t, k1 + 0.15, 0.1)), 0] }, z: 1.22 + 0.02 * x.u + 0.09 * over(lin(t, k1 - 0.03, 0.12), 0.4) + 0.12 * over(lin(t, k2 - 0.03, 0.12), 0.4), d: [-90 + 6 * j, 12 * j], rot: 0.5 * j }); },
   // she hangs the key on him: his to keep
-  "4a": (t, x) => { const c = x.cues.cordOver, cd = lerp(0.9, 1, R(t, x.t0 - 0.12, 0.6)), up = R(t, c + 0.2, 0.65); return cord(t, { cord: cd, bruno: { blink: 0 }, mama: { blink: 0, talk: x.talk("L04", t) }, z: lerp(2.35 + 0.15 * lin(t, x.t0, 1), 1.5, up), at: [lerp(345, 470, up), lerp(1210, 1050, up)], d: [lerp(190, 30, up), lerp(-375, 90, up)] }); },
+  "4a": (t, x) => { const cd = lerp(0.9, 1, R(t, x.t0 - 0.12, 0.6)); return cord(t, { cord: cd, bruno: { blink: 0 }, mama: { blink: 0, talk: x.talk("L04", t) }, z: lerp(1.42, 1.56, sm(x.u)), at: [470, 1050], d: [30, 90] }); },
   // Papa opened
-  "4b": (t, x) => { const c = x.cues.bump, b = hit(t, c, 7); return mamaNear(t, { touch: R(t, (x.word("L04", "Nico's") ?? x.t0) - 0.1, 0.55), startle: lin(t, c + 0.03, 0.3), bump: b, dust: lin(t, c, 0.9), mama: { talk: x.talk("L04", t), ...(t > c - 0.25 ? { blink: 0 } : {}) }, z: lerp(1.0, 1.1, sm(x.u)) + 0.03 * b, d: [8 * b, 5 * b] }); },
+  "4b": (t, x) => mamaNear(t, { touch: R(t, (x.word("L04", "Nico's") ?? x.t0) - 0.1, 0.55), mama: { talk: x.talk("L04", t) }, z: lerp(1.0, 1.14, sm(x.u)) }),
+  // Papa opened: his hat, and what is left
+  "4d": (t, x) => papaOpened(t, { z: lerp(1.5, 1.95, sm(x.u)), at: [680, 1500], d: [lerp(-60, -140, sm(x.u)), lerp(-170, -330, sm(x.u))] }),
   // not until morning
-  "4c": (t, x) => { const m = x.word("L05", "until") ?? x.t1 - 0.8; return brunoNear(t, { cheek: lin(t, x.cues.cheek, 0.85), nod: lin(t, m, 0.55), fist: R(t, m + 0.05, 0.4), mama: { talk: x.talk("L05", t) }, z: lerp(1.0, 1.1, sm(x.u)) }); },
+  "4c": (t, x) => { const m = x.word("L05", "until") ?? x.t1 - 0.8, c = x.cues.bump, b = hit(t, c, 7); return brunoNear(t, { cheek: lin(t, x.cues.cheek, 0.85), nod: lin(t, m + 0.15, 0.5), fist: R(t, m + 0.05, 0.4), bump: b, dust: lin(t, c, 0.9), bruno: t > c - 0.05 && t < c + 0.45 ? { blink: 0 } : {}, mama: { talk: x.talk("L05", t) }, z: lerp(1.0, 1.1, sm(x.u)) + 0.03 * b, d: [8 * b, 5 * b] }); },
   // he waits for the howl
   "7": (t, x) => { const p = R(t, x.t1 - 0.62, 0.26), v = x.LINE.L08.voEnd, up = [over(lin(t, v + 0.02, 0.3), 0.14), over(lin(t, v + 0.42, 0.3), 0.14)]; return vigil(t, { peek: p, up, z: lerp(1.06, 1.3, sm(x.u)), at: [430, 1420], d: [lerp(20, 60, x.u), lerp(0, 20, x.u)] }); },
   // a child's hand where a claw should be
@@ -162,9 +171,9 @@ export const DRAW = {
   // it is in the house
   "12": (t, x) => { const c = x.cues.snap, h = sm(lin(t, x.t0, c - x.t0)), g = R(t, c + 0.02, 0.62), e = lin(t, c + 0.64, x.t1 - c - 0.64), ps = lin(t, c - 0.35, x.t1 - 0.14 - c + 0.35);
     // W = the lit window: it stays the fixed point of the push
-    const W = [966, 1076], z0 = lerp(1.12, 1.5, h), z = lerp(z0, 4.5 + 0.2 * e, g), sx = lerp(1080 + lerp(0, -30, h) + (W[0] - 1080) * z0, 540, g), sy = lerp(1130 + (W[1] - 1130) * z0, 960, g);
+    const W = [966, 1076], z0 = lerp(1.12, 1.5, h), z = lerp(z0, 6.2 + 0.5 * e, g), sx = lerp(1080 + lerp(0, -30, h) + (W[0] - 1080) * z0, 540, g), sy = lerp(1130 + (W[1] - 1130) * z0, 960, g);
     return dogs(t, { run: lin(t, c, 0.9), tall: 1 - (1 - ps) ** 1.5, near: g, z, at: W, d: [sx - W[0], sy - W[1]] }); },
 };
-export const shotIds = ["1", "1b", "2", "3a", "3w", "3b", "4a", "4b", "4c", "7", "8", "8b", "9a", "9s", "9a2", "9a3", "9a4", "9b", "10m", "10", "11", "12"];
+export const shotIds = ["1", "1b", "2", "3a", "3w", "3b", "4a", "4b", "4d", "4c", "7", "8", "8b", "9a", "9s", "9a2", "9a3", "9a4", "9b", "10m", "10", "11", "12"];
 // a shot that sets its own mood returns [mood, body]: the mood first, then the picture
 export function draw(shot, t, x) { const r = DRAW[shot](t, x); if (!Array.isArray(r)) return r; r[0](); return r[1](); }

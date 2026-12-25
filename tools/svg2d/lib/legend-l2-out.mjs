@@ -15,7 +15,7 @@
 //   GAPB BEND   lamp 1                        door foot + the black gap: S.back, then the FINGERS that come out of it, then S.mid (the lower ends of the planks, over the fingers' roots), then Bruno. BEND = nearer and lower. at: gap
 //   ARM     lamp 1                            very low before the gap: S.back, arm, S.mid (the door's edge over the arm's root), S.front (straw, grass). at: gap, dust
 //   KEYCH   lit 1 (house window)              the yard from the barn door. dogsFar() stands at at("dogs")
-//   DOGS    tall 0..1 (instead of pass; for the push at the window; near 0..1 = how near: the lamp's haze over the bars goes) = Mama by the lamp, and something higher than the window comes past her: 0 only she, 1 it stands there
+//   DOGS    tall 0..1 (instead of pass; for the push at the window; near 0..1 = how near: the lamp's haze over the bars goes) = Mama by the lamp, beside her the small boy sits up and looks at us, his eyes shine white: 0 only she, 1 he looks
 //   DOGS    lit 1, pass 0..1                  the old yard without barn and stakes (dogs2 brings its own). pass = something dark goes past behind the bars, left to right; 0 and 1 = nothing there. at: window, door
 //   YARD    split 0..1, gold 1                S.back (yard, the gold room), THE WOLF IN THE DOOR, S.mid (the house's front with the opening, frame, plaster), then the wolf's head / claws that are already outside, people, S.front.
 //           split 0 whole; 0.15 first crack; 0.45 the frame breaks; 0.5..1 planks and plaster fly and fall; 1 = all lies on the ground (17b). at: wheel, trough, door, stride (where the foreleg comes down)
@@ -225,13 +225,15 @@ V.DOGS = (t, o, w, B) => {
 };
 // what goes past the lamp behind the bars: a back with its knobs, a hanging head; metres in the window (4.1..5.3 x 0.95..1.95)
 function shadowPass(u, H) { if (u <= 0 || u >= 1) return ""; const x = lerp(3.0, 6.3, u), b = 0.05 * Math.sin(u * 14), P = [[-1.1, 0.5], [-1.05, 1.2], [-0.86, 1.42], [-0.8, 1.6], [-0.72, 1.47], [-0.56, 1.58], [-0.5, 1.76], [-0.42, 1.6], [-0.24, 1.66], [-0.17, 1.82], [-0.09, 1.65], [0.1, 1.6], [0.17, 1.72], [0.24, 1.52], [0.42, 1.34], [0.62, 1.3], [0.8, 1.16], [0.84, 1.02], [0.68, 1.0], [0.5, 1.02], [0.4, 0.9], [0.3, 0.5]]; return fill(poly(P.map(([a, c]) => H(x + a, c + b))), E.ink) + line([[-0.72, 1.44], [-0.4, 1.56], [0, 1.6], [0.3, 1.45]].map(([a, c]) => H(x + a, c + b - 0.03)), 3, 2, M.hideW, 0.7); }
-// 12, seen from near: Mama sits by the lamp, and past her comes something that is higher than the window: only the hanging head, the neck out of the dark above, an arm. u 0 outside at the left .. 1 it stands there. Metres, as above
+// 12, seen from near: Mama sits by the lamp, beside her the small boy sits up. u 0 he lies .. 1 he looks at us, white eyes. Metres, as above
 function tallPass(u, H, t) {
   const m = (P) => fill(poly(P.map(([a, c, z]) => [...H(5.08 + 0.8 * a, 0.9 + 0.8 * (c - 0.9) + 0.004 * Math.sin(1.9 * t)), z])), mix(M.lampG, M.woodDD, 0.72)), mama = m([[-0.3, 0.5], [-0.27, 1.0], [-0.17, 1.13], [-0.07, 1.17], [-0.08, 1.21], [-0.15, 1.24], [-0.17, 1.31], [-0.145, 1.4], [-0.08, 1.47], [0.02, 1.48], [0.1, 1.42], [0.12, 1.32], [0.08, 1.21], [0.1, 1.15], [0.24, 1.08], [0.32, 0.95], [0.36, 0.5]]);
   if (u <= 0) return mama;
-  const x = lerp(-1.1, 0, u), b = 0.025 * Math.sin(u * 13) + 0.006 * Math.sin(2.2 * t), P = (L) => fill(poly(L.map(([a, y, z]) => [...H(x + a, y + b), z])), E.ink);
-  // a neck that comes down out of the dark above, the long head hangs from it, the mouth a little open: right over her
-  return mama + P([[2.8, 0.4], [2.8, 2.4], [4.5, 2.4], [4.62, 2.0], [4.74, 1.9], [4.83, 1.76], [4.87, 1.6], [4.95, 1.42], [4.95, 1.33], [4.88, 1.29], [4.8, 1.33], [4.72, 1.45], [4.75, 1.3], [4.7, 1.22], [4.63, 1.23], [4.58, 1.4], [4.52, 1.56], [4.42, 1.66], [4.33, 1.58], [4.29, 1.36], [4.2, 1.2], [4.16, 0.4]]) + P([[4.44, 1.7], [4.52, 1.7], [4.49, 1.3], [4.47, 1.12], [4.445, 1.34]]);
+  // beside her a small head comes up out of the bed, turns to us, and its eyes throw the moonlight back like an animal's
+  const r = smooth(clamp(u / 0.62)), e = clamp((u - 0.7) / 0.12), X = 4.545, Y = lerp(0.5, 1.3, r), q = 1.45, P = (L, c) => fill(poly(L.map(([a, y, z]) => [...H(X + q * a, Y + q * y + 0.004 * Math.sin(2.2 * t)), z])), c), K0 = mix(M.lampG, M.woodDD, 0.86);
+  const boy = P([[-0.3, -0.75], [-0.27, -0.3], [-0.17, -0.17], [-0.06, -0.14], [-0.08, -0.1], [-0.17, -0.02], [-0.19, 0.08], [-0.16, 0.18], [-0.1, 0.22], [-0.11, 0.27], [-0.03, 0.24], [0.03, 0.28], [0.06, 0.23], [0.14, 0.19], [0.18, 0.08], [0.17, -0.02], [0.08, -0.1], [0.06, -0.14], [0.17, -0.17], [0.27, -0.3], [0.3, -0.75]], K0);
+  const eye = [-0.1, 0.1].map((a) => { const [x, y] = H(X + a, Y + 0.08); return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(3.6 * e).toFixed(2)}" fill="${E.wolfEye ?? "#fff"}"/>`; }).join("");
+  return mama + boy + eye;
 }
 // ================================================================ 11: from the barn door out into the night
 V.KEYCH = (t, o, w) => {
