@@ -1,20 +1,22 @@
-// The coin game: YUI AFTERWARDS (30, 31) and her hand (28, 29, 31). The same girl as in ko-heads.mjs / people/kokkuri.mjs: same head, parting, cardigan, braid, orange tie; pale grey, black eyes with one small light, a gentle smile. Nothing about her is angry. K1, 25 Dec 2026.
+// The coin game: YUI AFTERWARDS (28, 30, 31) and her hand (29, 31). The girl of ref n2 one breath after, composed like ref p9: shoulders under the torn dark, open cardigan, nightshirt, a neck of bare bones, the head that hangs over Mio's hair and smiles. Nothing about her is angry. F2, 25 Dec 2026.
 // ============================== USAGE ==============================
 //   import * as KD from "./folklore/cast/ko-dead.mjs";      per frame: KL.resetIds(), KL.mood("moon") first.
-//   deadYui({ view: "MIO" | "MIOWIDE" | "NEAR", x, y, k, u, sway, talk, look, t, handL, handR }) -> { back, front, hands, at }
-//        DRAW ORDER: room.back, d.back, d.hands, Mio.front, d.front (the braid: it hangs in front of Mio's hair, past her cheek), room.table ...     hands behind Mio's shoulders: as above; a hand ON her: after Mio (d.handR alone: d.at.partR).
-//        x, y, k   KP.VIEWS[view].people.dead = the middle of the head (eye line), px crown to chin. Everything else hangs on it.
-//        u         0 folded away above the picture .. 1 down.  30: u = clamp(t / .45): body first, then the neck unrolls bone by bone, the head swings down last and STOPS DEAD at 1 (nothing eases out). until u .6 the head is still outside the frame; from u .75 it is in the picture
-//        sway      deg, the whole hanging body about the hole (+-1.5 is plenty; the braid lags behind by itself with sway(t) as a function)
-//        roll      deg of the head, default -125 (180 = straight upside down): the crown hangs down, the chin points up, and the smile can still be read as a smile
-//        expr      default "gentle"; talk 0..1 (31: "No.")   look [x, y] screen directions
-//        handL, handR   { at: [x, y] middle of the hand, el: [x, y], aim, pose } | [x, y] | false; default: they hang beside Mio's head, far too long
-//        braidX     where the braid leaves the head, in k beside its middle (default -.33, NEAR .12); braidSide -1 | 1 the way it swings out
-//        view NEAR  only head, neck, braid (31, behind Mio's cheek)      badge: false leaves the cloth badge away (default: at 150 px in MIO)
-//        at: everything of the head, collar, badge [x, y], neck [[x, y], ..], tipL, tipR, braidEnd
-//   hand({ x, y, k, u, side, from, aim, t }) -> { svg, at }      her hand lays itself on a shoulder from above. x, y = the place it lies on, k = HER head (px); the sleeve goes up out of the picture for ever. u 0 = above, 1 = lies (the last 25 % only the fingers settle).
-//        29: MIOWIDE, k 190, on Mio's shoulderR; 31: k 700.      side 1 = comes from the upper right, -1 from the left.  from: [x, y] = where the sleeve comes from (28: the edge of the smoke hole)
-//   Weight: deadYui MIO 125 KB, NEAR 76, hand 15.    Pure in (t, u).
+//   deadYui({ view: "MIO" | "MIOWIDE" | "NEAR", x, y, k, u, sway, roll, look, talk, blink, t, handL, handR }) -> { back, front, hands, at }
+//        DRAW ORDER 30: room.back, d.back, Mio.back + Mio.front, d.front (the braid and loose hair lie on Mio's hair), room.table ...     d.hands is always "" (her hands are in d.back, beside Mio's shoulders)
+//                   31: Mio first, then KD.hand, then d.back + d.front (she hangs cheek to hair in FRONT of Mio)
+//        x, y, k   head: the eye line, px crown to chin. LEAVE THEM OUT in 30: the picture is composed at [440, 604, 330] (left of KP's [500, 640], else her neck, face and Mio's hair cover each other). MIOWIDE: KP's place. Everything scales with k.
+//        u         0 folded away above the picture .. 1 down.  30: u = clamp(t / .45): the body falls (to u .5), the forearms open from the chest (.36-.84), the neck unrolls bone by bone; she looks at us UPRIGHT and smiling for two frames at u .75, then the head turns over and STOPS DEAD at 1
+//        sway      deg or a function of t (then the braid lags behind). +-1.5 is plenty; default a breath of .5
+//        roll      deg of the head, default -125 (NEAR -140). Tried 110 .. 155 at 200 px width: beyond 140 the smile is read as a frown
+//        talk 0..1 (31: "No.": .5 is enough)   blink 0..1   look [x, y] moves the one light in each eye.   Her face has ONE expression; expr is not read
+//        handL, handR   { at: [x, y] the cuff, el: [x, y], aim, pose: "hang" | "lie" } | [x, y] | false; default: beside Mio's shoulders
+//        braidX, braidLen   px of the MIO picture (default -8, 318)      badge: false leaves the badge away (150 px wide in 30)      hole: polygon she comes out of (default KP's of that view)
+//        at: eyeL eyeR mouth chin crown neckTop earL earR, neck [[x, y] ..], badge, shoulderL R, tipL R, handL R, sleeveL R [x, y, r, deg], partL R (that arm alone), braidRoot braidTie braidEnd
+//   hand({ x, y, k, u, side, from, el, aim, t }) -> { svg, at }      her hand lays itself round a shoulder from above, on an arm that goes up for ever.
+//        x, y = the place on the shoulder, k = HER head (px): 29 MIOWIDE 190; 31 about 490.      side 1 = comes from the right, -1 from the left.      from = where the sleeve comes from, el = the elbow (it hangs low, beside the shoulder)
+//        u 0 = above .. .75 the arm is down .. 1 the fingers have closed, the shadow is there.      at: tip hand wrist elbow sleeve
+//   Copy the calls: MOVES S29, S30, S31 in legend-ko-people-proof.mjs. 28: view "MIOWIDE", u 0 .. .5 = something comes down behind her.
+//   Weight: deadYui MIO 180 KB, NEAR 65, hand 25.    Pure in (t, u).
 // ===================================================================
 import * as KL from "../../legend-ko-look.mjs";
 import * as KP from "../../legend-ko-plan.mjs";
@@ -59,7 +61,7 @@ const inv = (p, x, y, q) => [(p[0] - x) / q + HOME[0], (p[1] - y) / q + HOME[1]]
 // ---------- the torn dark over her
 function ragged(T, w) {
   const e = [[150, -40], [196, 34], [250, 22], [300, 74], [336, 58], [372, 112], [410, 84], [452, 122], [486, 92], [540, 128], [592, 96], [640, 126], [684, 88], [724, 108], [764, 62], [806, 78], [850, 26], [902, 38], [950, -40]], cr = [[[300, 60], [262, 104], [226, 112], [196, 142]], [[262, 104], [250, 134], [256, 150]], [[770, 56], [822, 96], [858, 98], [896, 130]], [[858, 98], [872, 76], [906, 70]], [[200, 24], [150, 52], [112, 48]], [[896, 30], [940, 58], [980, 52]]];
-  return fillP(curve(e.map(([a, b], i) => T([a + (a < 540 ? -16 : 16), b + 13 + 6 * hash(i)])), e.map((_, i) => i)), mix(M.wallD, INK, 0.55)) + cr.map((L) => brush(L.map(T), L.map((_, i) => lerp(9, 1, i / (L.length - 1))), INK)).join("") + fillP(curve(e.map(T), e.map((_, i) => i)), E.hole) + [[330, 30], [420, 60], [560, 74], [676, 52], [760, 24]].map(([a, b], i) => brush([[a - 26, b - 8], [a, b + 5], [a + 20, b - 4 + 8 * hash(i)]].map(T), [0.3, 3, 0.3], M.beam, 0.5)).join("") + (w ? "" : "");
+  return fillP(curve(e.map(([a, b], i) => T([a + (a < 540 ? -16 : 16), b + 13 + 6 * hash(i)])), e.map((_, i) => i)), mix(M.wallD, INK, 0.55)) + cr.map((L) => brush(L.map(T), L.map((_, i) => lerp(9, 1, i / (L.length - 1))), INK)).join("") + fillP(curve(e.map(T), e.map((_, i) => i)), E.hole) + [[330, 30], [420, 60], [560, 74], [676, 52], [760, 24]].map(([a, b], i) => brush([[a - 26, b - 8], [a, b + 5], [a + 20, b - 4 + 8 * hash(i)]].map(T), [0.3, 3, 0.3], M.beam, 0.5)).join("");
 }
 // 28, 29: seen from further off, the dark hangs out of the hole like torn cloth and holds her by the shoulders. c = [T, body px -> screen], h = middle of the hole
 function shroud(T, h, q, w) {
@@ -74,14 +76,14 @@ function armArt(o) {
   const bendAt = (i) => { const a = NN[Math.max(0, i - 3)], b = NN[Math.min(n, i + 3)]; return a[0] * b[1] - a[1] * b[0]; }, inn = bendAt(4 * m) > 0 ? 1 : -1;      // v = inn is the inner side of the elbow
   const at = (u, v) => { const x = clamp(u, 0, 6) * m, i = Math.min(n - 1, Math.floor(x)), f = x - i, p = L2(F[i], F[i + 1], f), nn = L2(NN[i], NN[i + 1], f), r = lerp(F[i][2], F[i + 1][2], f) * (1 + (v * inn > 0 ? pinch(u) : pinch(u) * -0.3)); return [p[0] + nn[0] * v * r, p[1] + nn[1] * v * r]; };
   const U = Array.from({ length: 31 }, (_, i) => i / 5), sideL = U.map((u) => at(u, -1)), sideR = U.map((u) => at(u, 1)), cap0 = o.joint ? [[at(0, 0.6), 0.32], [at(0, 0), 0.5], [at(0, -0.6), 0.32]].map(([p, e]) => { const z = at(0.5, 0), y0 = at(0, 0), l = dist(z, y0) || 1; return [p[0] + (y0[0] - z[0]) / l * e * R[0], p[1] + (y0[1] - z[1]) / l * e * R[0]]; }) : [], d = curve([...sideL, ...sideR.slice().reverse(), ...cap0], [30, 31]), id = uid("a"), lit = at(3, 1)[0] * -g > at(3, -1)[0] * -g ? -1 : 1, shd = -lit;      // the outer side takes the moon, the inner side is dark
-  let s = `<use href="#${id}" fill="${WC.c}"/>`, op = 1; void op;
+  let s = `<use href="#${id}" fill="${WC.c}"/>`;
   const wob = (u, a) => a + 0.09 * Math.sin(u * 5.1 + sd) + 0.05 * Math.sin(u * 11 + sd * 2), Vs = (a, u0, u1, n2 = 26) => Array.from({ length: n2 }, (_, i) => { const u = lerp(u0, u1, i / (n2 - 1)); return at(u, shd * wob(u, a)); }), edgeP = (u0, u1, v) => Array.from({ length: 14 }, (_, i) => at(lerp(u0, u1, i / 13), v));
   s += fillP(curve([at(0.55, shd * 1.1), ...Vs(0.12, 1.3, 6), at(6, shd * 1.4), ...Array.from({ length: 12 }, (_, i) => at(lerp(6, 0.55, i / 11), shd * 1.4))], [0, 26, 27]), mix(WC.c, WC.s, 0.8)) + fillP(curve([at(0.8, shd * 1.1), ...Vs(0.66, 1.7, 6), at(6, shd * 1.4), ...Array.from({ length: 12 }, (_, i) => at(lerp(6, 0.8, i / 11), shd * 1.4))], [0, 26, 27]), mix(WC.s, INK, 0.3), 0.85);
   // patches of light on the lit half, long and broken
   for (const [a, b, v, ww] of [[0.5, 1.5, 0.58, 0.05], [1.7, 2.9, 0.5, 0.06], [3.1, 3.75, 0.62, 0.05], [4.3, 5.3, 0.55, 0.05], [2.0, 2.6, 0.24, 0.025], [0.9, 1.6, 0.3, 0.03], [4.7, 5.5, 0.24, 0.022]]) s += swell([at(a, lit * v), at(lerp(a, b, 0.35), lit * (v + 0.05)), at(lerp(a, b, 0.7), lit * (v - 0.02)), at(b, lit * (v + 0.04))], ww * k, WC.l, 0.8, 0.05, 0.05);
   if (k > 100) {
     s += cable((v, r) => at(0.7 + v * 2.75, lit * 0.02 + r), 20, 0.085, mix(WC.l, WC.c, 0.45), 0.024 * k) + cable((v, r) => at(4.35 + v * 1.5, lit * 0.02 + r), 11, 0.085, mix(WC.l, WC.c, 0.45), 0.022 * k);
-    const ST = []; for (let r = 0; r < 58; r++) for (let j = 0; j < 7; j++) { if (hash(r * 5.3 + j + sd) < 0.42) continue; const uu = 0.45 + r * 0.095, v = -0.9 + j * 0.3 + (r % 2 ? 0.14 : 0); if (Math.abs(v) < 0.17) continue; const p = at(uu, v), e = at(uu + 0.045, v); ST.push(`M${R1(p[0])} ${R1(p[1])}l${R1(e[0] - p[0])} ${R1(e[1] - p[1])}`); } s += `<path d="${ST.join("")}" stroke="${M.cardD}" stroke-width="${R1(0.0095 * k)}" stroke-linecap="round" fill="none" opacity=".55"/>`;
+    const ST = []; for (let r = 0; r < 58; r++) for (let j = 0; j < 7; j++) { if (hash(r * 5.3 + j + sd) < 0.55) continue; const uu = 0.45 + r * 0.095, v = -0.9 + j * 0.3 + (r % 2 ? 0.14 : 0); if (Math.abs(v) < 0.17) continue; const p = at(uu, v), e = at(uu + 0.045, v); ST.push(`M${R1(p[0])} ${R1(p[1])}l${R1(e[0] - p[0])} ${R1(e[1] - p[1])}`); } s += `<path d="${ST.join("")}" stroke="${M.cardD}" stroke-width="${R1(0.0095 * k)}" stroke-linecap="round" fill="none" opacity=".55"/>`;
   }
   // folds: a star of them out of the elbow, long hanging ones over it, the wool piles up over the cuff
   const fold = (L, a, c = dk) => { s += brush(L.map(([u, v]) => at(u, v)), L.map((_, i) => (i === 0 ? 0.9 : i === L.length - 1 ? 0.08 : 0.75) * a * li), c); };
@@ -141,7 +143,7 @@ function trunk(o) {
     const X = (a) => 545 + z * a, hemY = (a) => (z < 0 ? 632 + (a - 120) * 0.02 : 660 - (a - 120) * 0.11), sl = z < 0 ? 0 : 26; let c = `<use href="#${id}" fill="${WC.c}"/>`;
     // shadow: under the arm and down the side, and at the top where the dark begins
     c += fillP(curve(Q([[X(300), 250], [X(216), 330], [X(206), 440], [X(196), 560], [X(214), 740], [X(320), 740]])), sh1) + fillP(curve(Q([[X(300), 300], [X(250), 360], [X(238), 460], [X(228), 560], [X(244), 740], [X(320), 740]])), sh2, 0.8) + fillP(curve(Q([[X(20), 40], [X(130), 100], [X(196), 118], [X(170), 150], [X(120), 160], [X(60), 230], [X(20), 200]])), sh2, 0.8);
-    const ST = []; for (let r = 0; r < 38; r++) for (let j = 0; j < 14; j++) { if (hash(r * 7.1 + j * 1.7 + z) < 0.42) continue; const p = [X(120 + j * 13 + (r % 2 ? 6 : 0)), 124 + r * 15], [a, b] = Q([p, [p[0] + z, p[1] + 9]]); ST.push(`M${R1(a[0])} ${R1(a[1])}l${R1(b[0] - a[0])} ${R1(b[1] - a[1])}`); } c += `<path d="${ST.join("")}" stroke="${M.cardD}" stroke-width="${R1(0.0095 * k)}" stroke-linecap="round" fill="none" opacity=".55"/>`;
+    const ST = []; for (let r = 0; r < 38; r++) for (let j = 0; j < 12; j++) { if (hash(r * 7.1 + j * 1.7 + z) < 0.55) continue; const p = [X(120 + j * 13 + (r % 2 ? 6 : 0)), 124 + r * 15], [a, b] = Q([p, [p[0] + z, p[1] + 9]]); ST.push(`M${R1(a[0])} ${R1(a[1])}l${R1(b[0] - a[0])} ${R1(b[1] - a[1])}`); } c += `<path d="${ST.join("")}" stroke="${M.cardD}" stroke-width="${R1(0.0095 * k)}" stroke-linecap="round" fill="none" opacity=".55"/>`;
     c += cable((v, r) => B([X(206) + r, 176 + v * 420]), 26, 7, mix(WC.l, WC.c, 0.45));
     for (const [a, b, e, q] of [[178, 200, 330, 3.4], [172, 380, 470, 3], [228, 180, 250, 3.4], [180, 520, 600, 2.6]]) c += st([[X(a), b], [X(a + 4), (b + e) / 2], [X(a - 3), e]], q * 1.5, WC.l, 0.8);
     for (const [L, a] of [[[[262, 260], [226, 320], [204, 400]], 3.4], [[[236, 372], [206, 420], [186, 440]], 2.8], [[[232, 430], [204, 490], [196, 560]], 2.8], [[[166, 640], [176, 560], [168, 500]], 2.2], [[[214, 640], [212, 590], [220, 540]], 2.2]]) c += st(L.map(([a2, b]) => [X(a2), b + sl * (b > 500 ? 1 : 0)]), a);
