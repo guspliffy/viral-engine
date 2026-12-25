@@ -88,3 +88,22 @@ intended S22a FOOT_UP mama.L sits with the heels in the straw, toes up
 intended S22a2 FOOT_UP bruno.R sits with the heels in the straw, toes up
 intended S22a2 FOOT_UP bruno.L sits with the heels in the straw, toes up
 intended S20b ARM_RATIO twin.L sits, arms under the poncho, hands on his knees toward us
+# the fix pass (creative director), each one looked at in out/l2/chk/after-00.jpg, -01.jpg
+intended S09s ARM_RATIO twin.L  the forearm with the ribbon lies across his chest, the upper arm hangs away from us
+intended S10m ARM_RATIO twin.L  the grey boy's elbow is under the poncho; the white boy's left arm just hangs, clean to the hand
+intended S10m ARM_SHORT twin.L  the grey boy's arm is under the poncho, only the hand with the ribbon comes out
+intended S10m WRIST_BEND twin.L  the hand comes out from under the poncho, forearm not seen
+intended S10m WRIST_BEND twin.R  the white boy's bent arm pushes the ribbon over, forearm points at us
+intended S09a4 HAND_POP twin.R  the fingers slip back into the gap in 0.25 s, on purpose
+intended S09a4 FOOT_UP bruno.R  he kneels, only his hand is in the picture
+intended S09a4 FOOT_UP bruno.L  he kneels, only his hand is in the picture
+intended S17a HAND_POP mama.R  her free hand swings while she runs, one sample
+intended S17b ARM_POP wolf.R  the lunge: the second arm leaves the door post in 0.2 s, eased
+intended S17b HAND_POP wolf.R  the same reason as the line above
+intended S22a2 ARM_POP bruno.L  he is behind her at the edge, she gets up from under his head; the arm is not seen
+intended S22a2 ARM_POP mama.L  she gets up, the hand stays on the boy, the elbow opens
+intended S22a2 ARM_POP mama.R  behind the boy, not seen
+intended S22a2 HAND_POP mama.R  behind the boy, not seen
+intended S22a2 WRIST_BEND mama.R  behind the boy, not seen
+intended S22a2 FOOT_UP mama.R  sits with the heels in the straw, far out of the picture
+intended S22a2 FOOT_UP mama.L  sits with the heels in the straw, far out of the picture
