@@ -4,7 +4,7 @@
 //   deadYui({ view: "MIO" | "MIOWIDE" | "NEAR", x, y, k, u, sway, talk, look, t, handL, handR }) -> { back, front, hands, at }
 //        DRAW ORDER: room.back, d.back, d.hands, Mio.front, d.front (the braid: it hangs in front of Mio's hair, past her cheek), room.table ...     hands behind Mio's shoulders: as above; a hand ON her: after Mio (d.handR alone: d.at.partR).
 //        x, y, k   KP.VIEWS[view].people.dead = the middle of the head (eye line), px crown to chin. Everything else hangs on it.
-//        u         0 folded away above the picture .. 1 down.  30: u = clamp(t / .45): body first, then the neck unrolls bone by bone, the head swings down last and STOPS DEAD at 1 (nothing eases out). u .62 = all of the head is already in the picture (for a first frame like shot 1)
+//        u         0 folded away above the picture .. 1 down.  30: u = clamp(t / .45): body first, then the neck unrolls bone by bone, the head swings down last and STOPS DEAD at 1 (nothing eases out). until u .6 the head is still outside the frame; from u .75 it is in the picture
 //        sway      deg, the whole hanging body about the hole (+-1.5 is plenty; the braid lags behind by itself with sway(t) as a function)
 //        roll      deg of the head, default -125 (180 = straight upside down): the crown hangs down, the chin points up, and the smile can still be read as a smile
 //        expr      default "gentle"; talk 0..1 (31: "No.")   look [x, y] screen directions
@@ -14,7 +14,7 @@
 //        at: everything of the head, collar, badge [x, y], neck [[x, y], ..], tipL, tipR, braidEnd
 //   hand({ x, y, k, u, side, from, aim, t }) -> { svg, at }      her hand lays itself on a shoulder from above. x, y = the place it lies on, k = HER head (px); the sleeve goes up out of the picture for ever. u 0 = above, 1 = lies (the last 25 % only the fingers settle).
 //        29: MIOWIDE, k 190, on Mio's shoulderR; 31: k 700.      side 1 = comes from the upper right, -1 from the left.  from: [x, y] = where the sleeve comes from (28: the edge of the smoke hole)
-//   Weight: deadYui MIO 150 KB, NEAR 75, hand 12.    Pure in (t, u).
+//   Weight: deadYui MIO 125 KB, NEAR 76, hand 15.    Pure in (t, u).
 // ===================================================================
 import * as KL from "../../legend-ko-look.mjs";
 import * as KP from "../../legend-ko-plan.mjs";
