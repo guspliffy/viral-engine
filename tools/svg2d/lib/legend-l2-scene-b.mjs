@@ -44,7 +44,7 @@ export const holdV = ({ t, c = [], u = 0, close = 0, cuff = 1, near = false, sli
 // ================================================================ 14a: she looks up; behind her the blanket rises
 export const looksV = ({ t, c = [], rise = 0, mama = {} }) => { const S = room2("LOOKS", t), w = wolf2("under", { t, rise, x: 330, y: 1540, w: 700, h: 960, dark: 0.3 }); return cam(c, S.back + w.back + w.front + who("mama", null, t, "LOOKS", { rim: lampR, ...mama }).svg + S.mid + S.front + S.light); };
 // ================================================================ 15: the threshold
-export const runV = ({ t, c = [], u = 0, grab = 0, bruno = {}, mama = {} }) => { const p = pair("RUN", t, { grab, bruno: { rim: lampR, ...bruno }, mama: { rim: lampR, ...mama } }), w = wolf2("unfold", { t, u, hold: pt(p.at.mama.held) }), S = house("RUN", t, { inside: w.back + w.front }); return cam(c, S.back + S.mid + p.mama + w.claws + S.front + p.bruno + S.light); };
+export const runV = ({ t, c = [], u = 0, grab = 0, bruno = {}, mama = {} }) => { const p = pair("RUN", t, { grab, bruno: { rim: lampR, ...bruno }, mama: { rim: lampR, ...mama } }), w = wolf2("unfold", { t, u, clawLite: 1, hold: pt(p.at.mama.held) }), S = house("RUN", t, { inside: w.back + w.front }); return cam(c, S.back + S.mid + p.mama + w.claws + S.front + p.bruno + S.light); };
 // ================================================================ 16a: its face beside hers
 export const overV = ({ t, c = [], w: w0 = {}, mama = {} }) => { const m = who("mama", null, t, "OVER", { rim: lampR, ...mama }), w = wolf2("over", { t, slide: 1, dark: 0.1, sleeve: pt(m.at.sleeve), ...w0 }), S = house("OVER", t, { inside: w.back + w.front }); return cam(c, S.back + S.mid + w.edge + m.svg + w.claws + S.front + S.light); };
 // ================================================================ 16b: one opens, the second opens
@@ -59,10 +59,11 @@ export const yardV = ({ t, c = [], split = 0, wolf = {}, u = 0, stumble = 0, bac
 const cam6 = (t, x) => { const a = x.T["6a"], u = sp(t, a, x.T["6b2"]); return [1 + 0.075 * u, [540, 900]]; };
 const yard = (t, x) => {
   const C = x.cues, a = x.T["17a"], z = x.T["18"], [c1, c2] = C.crackFrame, D = C.strideDown, run = sp(t, a, z);
-  const step = t < C.stride ? 0 : t < D ? 0.45 * sp(t, C.stride, D) : lerp(0.45, 1, sp(t, D, z - 0.12));
-  const split = 0.24 * over(t, c1 - 0.03, 0.1, 0.1) + 0.31 * ss(t, c2 - 0.03, c2 + 0.12) + 0.45 * sp(t, c2 + 0.12, c2 + 0.85), s1 = shake(t, c1, 5), s2 = shake(t, c2, 7), s3 = shake(t, D, 13, 0.34);
-  return yardV({ t, split, u: run, down: lerp(90, 210, sm(run)), stumble: sp(t, c2 + 0.1, c2 + 0.85), back: sp(t, C.stride - 0.25, C.stride + 0.5), dark: ss(t, C.stride + 0.3, D + 0.3),
-    wolf: { u: lerp(0.8, 1, ss(t, a, c1)), push: key(t, [[a, 0.35], [c1 - 0.05, 0.5], [c1 + 0.06, 0.72], [c2 - 0.08, 0.66], [c2 + 0.08, 1]]), step }, c: [1 + 0.07 * sm(run), [590, 1000], [s1[0] + s2[0] + s3[0], s1[1] + s2[1] + s3[1]]] });
+  // one lunge: the foot is down on strideDown, body and head are there 0.15 s later; then it HOLDS, and we go slowly at its face
+  const step = t < C.stride ? 0 : t < D ? 0.45 * sp(t, C.stride, D) ** 0.8 : lerp(0.45, 1, sp(t, D, D + 0.14)), g = ss(t, D - 0.3, D + 0.15), hd = sp(t, D + 0.1, z);
+  const split = 0.24 * over(t, c1 - 0.03, 0.1, 0.1) + 0.31 * ss(t, c2 - 0.03, c2 + 0.12) + 0.45 * sp(t, c2 + 0.12, c2 + 0.85), s1 = shake(t, c1, 5), s2 = shake(t, c2, 7), s3 = shake(t, D, 13, 0.34), z0 = 1 + 0.07 * sm(run), Z = lerp(z0, 1.66 + 0.2 * hd, g), P = [600, 700], S0 = [590 + (P[0] - 590) * z0, 1000 + (P[1] - 1000) * z0], S1 = [540, 800 + 16 * hd];      // P = its face, S = where that stands on the screen
+  return yardV({ t, split, u: run, down: lerp(90, 210, sm(run)) - 40 * g, stumble: sp(t, c2 + 0.1, c2 + 0.85), back: sp(t, C.stride - 0.25, C.stride + 0.5), dark: ss(t, C.stride + 0.3, D + 0.3),
+    wolf: { u: lerp(0.8, 1, ss(t, a, c1)), push: key(t, [[a, 0.35], [c1 - 0.05, 0.5], [c1 + 0.06, 0.72], [c2 - 0.08, 0.66], [c2 + 0.08, 1]]), step, ...(t > D ? { jaw: lerp(0.42, 0.78, ss(t, D, z)), roll: 5 * ss(t, D, z) } : {}) }, c: [Z, P, [lerp(S0[0], S1[0], g) - P[0] + s1[0] + s2[0] + s3[0], lerp(S0[1], S1[1], g) - P[1] + s1[1] + s2[1] + s3[1]]] });
 };
 const SH = {
   // a stop like a breath at every bed, never a full stop; after the fifth the glide runs out
@@ -100,7 +101,7 @@ const SH = {
   15(t, x) {
     const J = x.cues.unfold, u = unfoldU(t, J), g = x.cues.grabArm, tug = ss(t, g + 0.3, g + 0.6), s = shake(t, g + 0.1, 5), h = J.at(-1) + 0.5;
     return runV({ t, u, grab: sp(t, g - 0.08, g + 0.26), bruno: { run: sp(t, x.t0 - 0.25, g - 0.02), dx: tug * (-7 + 7 * Math.sin((t - g) * 7.5)), lean: -3 * tug }, mama: { expr: face(t, [[x.t0, "plead"], [h - 0.3, "run", 0.3]]) },
-      c: [1.24 + 0.3 * sm(x.u) + 0.05 * ss(t, h - 0.4, h + 0.2), [600, 800], [lerp(20, 0, x.u) + s[0], lerp(70, 90, x.u) + s[1]]] });
+      c: [(1.24 + 0.2 * sm(x.u)) * lerp(1, 1.62, ss(t, J[3], J[5] + 0.45)) + 0.14 * sp(t, J[5] + 0.3, x.t1), [606, 840], [lerp(20, -36, x.u) + s[0], lerp(60, 70, x.u) + s[1]]] });
   },
   "16a"(t, x) {
     const L = x.LINE.L17, w = x.word("L17", 0);

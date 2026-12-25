@@ -18,14 +18,15 @@ const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
-const capText = capGroups;
+const SPLIT = { L07: "His twin, Mateo,|was born a minute earlier.|He's safe." };      // breaks set by hand (the automatic ones put two sentences on one card)
+const capText = (text, id) => SPLIT[id] ?? capGroups(text);
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
 for (const [id, who, text] of rows) {
   const tl = TIM.lines[id]; if (!tl) continue;
   const at = tl.at, words = align(text.split(/\s+/), tl.words.map((q) => [q[0], q[1] - at, q[2] - at]));
   const ln = { id, who, text, at, dur: tl.dur, voEnd: tl.voEnd, words, abs: tl.words.map((q) => [q[0], q[1], q[2]]) };
-  ln.phrases = phrases(words, text, capText(text));
+  ln.phrases = phrases(words, text, capText(text, id));
   for (let i = 1; i < ln.phrases.length; i++) { const pv = ln.phrases[i - 1], lw = pv.ws[pv.ws.length - 1]; ln.phrases[i].at = Math.max(ln.phrases[i].at, Math.min(ln.phrases[i].at + 0.55, lw[1] + 0.35)); }
   ln.end = tl.voEnd;
   LINE[id] = ln;

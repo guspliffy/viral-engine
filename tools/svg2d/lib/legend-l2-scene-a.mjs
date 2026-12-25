@@ -71,7 +71,7 @@ function mamaNear(t, o) { const s = { touch: 1, startle: 0, bump: 0, dust: 0, ma
 function brunoNear(t, o) { const s = { cheek: 0, nod: 0, fist: 0, bruno: {}, mama: {}, z: 1, at: [440, 1000], d: [0, 0], ...o }; return near(s.z, s.at, s.d, all(out("BRUNOC", t), pair("BRUNOC", t, { rim: moonL, cheek: s.cheek, nod: s.nod, fist: s.fist, bruno: s.bruno, mama: s.mama }).svg)); }
 // 7
 function vigil(t, o) {
-  const s = { peek: 0, bruno: {}, z: 1, at: [560, 1200], d: [0, 0], ...o }, S = out("VIGIL", t), l = lan(V.VIGIL.lantern), d = DG.dogs2(t, { mode: "sit", at: [{ x: 100, y: 1665, k: 0.95 }, { x: 292, y: 1500, k: 0.78 }] }), b = who("bruno", null, t, "VIGIL", { x: 600, peek: s.peek, rim: lampR, ...s.bruno });
+  const s = { peek: 0, up: [1, 1], bruno: {}, z: 1, at: [560, 1200], d: [0, 0], ...o }, S = out("VIGIL", t), l = lan(V.VIGIL.lantern), d = DG.dogs2(t, { mode: "sit", up: s.up, at: [{ x: 100, y: 1665, k: 0.95 }, { x: 292, y: 1500, k: 0.78 }] }), b = who("bruno", null, t, "VIGIL", { x: 600, peek: s.peek, rim: lampR, ...s.bruno });
   return near(s.z, s.at, s.d, S.back + S.mid + d.svg + b.svg + l.back + l.front + S.front + S.light);
 }
 // 8, 8b: f = the fingers' numbers
@@ -90,20 +90,31 @@ function arm(t, o) { const s = { arm: "", back: "", over: "", z: 1, at: [480, 11
 function give(t, o) {
   const s = { give: 0, z: 1, at: [540, 1050], d: [0, 0], ...o }, S = inn("TWINB", t, { gold: 0.8 }), g = s.give, one = (x, yaw, q) => TW.who("twin", "stand", t, null, { x, y: 800, k: 400, yaw, rim: lampL, ...q }).svg;
   const m = [lerp(600, 436, g), lerp(1290, 1335, g) - 26 * Math.sin(Math.PI * g)], lt = R(g, 0.72, 0.28);
-  return near(s.z, s.at, s.d, all(S, one(270, 20, { wear: "barn", ribbon: true, blink: 0, look: [lerp(0.7, 0.35, g), lerp(0.1, 0.75, g)], expr: "doubt", grips: { L: m }, hands: { L: { z: 0.8 } } }) + one(842 - 30 * g, -22 - 6 * g, { wear: "house", ribbon: false, blink: 0, look: [-0.75, 0.05], expr: "brave", grips: { R: [m[0] + 134 + 40 * lt, m[1] - 16 + 14 * lt] }, hands: { R: { z: 0.75, aim: [-1, 0.06, 0.1] } } })));
+  return near(s.z, s.at, s.d, all(S, one(270, 20, { wear: "barn", ribbon: true, blink: 0, look: [lerp(0.7, 0.35, g), lerp(0.1, 0.75, g)], expr: "doubt", grips: { L: m }, hands: { L: { z: 0.8 } } }) + one(832 - 10 * g, -22 - 6 * g, { wear: "house", ribbon: false, blink: 0, look: [-0.75, 0.05], expr: "brave", grips: { L: [965, 1760], R: [m[0] + 104 + 60 * lt, m[1] - 16 + 14 * lt] }, hands: { L: { z: 0.05, aim: [0.05, 1, 0] }, R: { z: 0.3, aim: [-1, 0.06, 0.1], elbow: [-0.8, 0.7, -0.5] } } })));
+}
+// 9s: one face twice, big. nod 0..1 = the one in grey says yes. The ribbon is still on the one in white
+function swapped(t, o) {
+  const s = { nod: 0, a: {}, b: {}, z: 1, at: [540, 950], d: [0, 0], ...o }, S = inn("TWINB", t, { gold: 0.8 }), one = (q) => TW.who("twin", "stand", t, null, { y: 900, k: 500, rim: lampL, blink: 0, ...q }).svg;
+  return near(s.z, s.at, s.d, all(S, one({ x: 268, yaw: 24, wear: "barn", ribbon: false, pitch: 15 * s.nod, dy: 16 * s.nod, ...s.a }) + one({ x: 806, yaw: -24, wear: "house", ribbon: { bowW: 240 }, grips: { L: [610, 1420] }, hands: { L: { z: 0.8, aim: [-0.75, -0.55, 0.2] } }, ...s.b })));
+}
+// 9a4: the empty gap, very big; Bruno's hand waits at its edge
+function gapEmpty(t, o) {
+  const s = { f: {}, hand: [575, 1560], bruno: {}, z: 1.9, at: [275, 1475], d: [190, -330], ...o }, S = out("BEND", t), b = who("bruno", null, t, "BEND", { rim: lampR, dx: 190, expr: "hard", grips: { L: s.hand, R: s.hand }, ...s.bruno });
+  return near(s.z, s.at, s.d, S.back + TW.fingersOut({ ...V.BEND.fingers, w: 300, t, ...s.f }).svg + S.mid + b.svg + S.front + S.light);
 }
 // 11
 function keyChest(t, o) { const s = { press: 0, back: 0, turn: 0, bruno: {}, z: 1, at: [540, 1100], d: [0, 0], ...o }, S = out("KEYCH", t), d = DG.dogsFar(t, S.at("dogs")); return near(s.z, s.at, s.d, all(S, d.svg + who("bruno", null, t, "KEYCH", { rim: moonR, press: s.press, back: s.back, turn: s.turn, ...s.bruno }).svg)); }
 // 12
 function dogs(t, o) {
-  const s = { run: 0, pass: 0, bruno: {}, z: 1, at: [1080, 1100], d: [0, 0], ...o }, S = out("DOGS", t, { pass: s.pass }), go = s.run > 0, D = DG.dogs2(t, { at: [{ x: 575, y: 1590, k: 1.25 }, { x: 800, y: 1435, k: 0.92 }], mode: go ? "run" : "stare", u: s.run }), b = who("bruno", null, t, "DOGS", { x: 50, y: 850, rim: moonR, ...s.bruno }).svg;
+  const s = { run: 0, tall: 0, near: 0, bruno: {}, z: 1, at: [1080, 1100], d: [0, 0], ...o }, S = out("DOGS", t, { tall: s.tall, near: s.near }), go = s.run > 0, D = DG.dogs2(t, { at: [{ x: 575, y: 1590, k: 1.25 }, { x: 800, y: 1435, k: 0.92 }], mode: go ? "run" : "stare", u: s.run }), b = who("bruno", null, t, "DOGS", { x: 50, y: 850, rim: moonR, ...s.bruno }).svg;
   return near(s.z, s.at, s.d, S.back + S.mid + D.back + (go ? b + D.front : D.front + b) + S.front + S.light);
 }
 
 // ================================================================ the motion
 export const DRAW = {
   // he is already pushing the key at him; the big one shakes his head
-  "1": (t, x) => { const q = R(t, x.cues.pushKey - 0.3, 0.55), k = t - x.t0; return barn(t, { push: 0.05 + 0.95 * q, twin: { dx: -14 + 30 * q, dy: -10 * q, blink: 0, wind: [0.08, 0], lag: [-0.12 * Math.sin(Math.PI * q), 0] }, bruno: { yaw: -56 + 26 * Math.sin(k * 2 * Math.PI / 0.62) * sm(k / 0.2 + 0.4), expr: "unwilling", look: [-0.6, 0.45] }, z: lerp(1.0, 1.15, x.u), at: [640, 1200] }); },
+  "1": (t, x) => { const k = t - x.t0, a = 1 - (1 - lin(k, 0, 0.3)) ** 2, q = a - 0.5 * R(k, 0.36, 0.16) + 0.5 * R(k, 0.54, 0.2), sh = lin(k, 0.1, 0.12) * (1 - 0.35 * lin(k, 0.7, 0.3));      // twice: he pushes it at him, draws breath, pushes again
+    return barn(t, { push: 0.05 + 0.95 * q, twin: { dx: -14 + 58 * q, dy: -16 * q, pitch: -7 * q, blink: 0, wind: [0.08, 0], lag: [-0.16 * Math.sin(Math.PI * q), 0] }, bruno: { yaw: -56 + 24 * Math.sin((k - 0.1) * 2 * Math.PI / 0.46) * sh, dx: 16 * a, roll: 3 * a, expr: "unwilling", look: [-0.6, 0.45] }, z: lerp(1.0, 1.15, x.u), at: [640, 1200] }); },
   // much nearer and lower: "they lock him in"
   "1b": (t, x) => { const p = R(t, x.t0, 0.38), sq = Math.sin(Math.PI * lin(t, x.t0 + 0.4, 0.3)), u = x.u; return barn(t, { push: 1, twin: { dx: -12 + 34 * p + 8 * sq, dy: -6 * p, blink: 0, pitch: -14, yaw: 34, expr: "brave", look: [0.7, -0.75] }, bruno: (n) => ({ reach: 1, blink: 0, x: 945, y: 845 + 14 * p, k: 240, yaw: -64 + 10 * p, pitch: 8 + 18 * p, expr: "unwilling", look: [-0.7, 0.6], grips: { L: [lerp(n.at.key.x + 124, n.at.key.x + 92, p), lerp(n.at.key.y + 70, n.at.key.y - 4, p)] }, hands: { L: { elbow: [-0.3, 1.6, 0.2], z: 0.6, aim: [-0.95, 0.1, 0.25] } } }), z: lerp(1.42, 1.62, sm(u)), at: [690, 1080], d: [lerp(-92, -122, sm(u)), 90] }); },
   // he WANTS it
@@ -119,23 +130,27 @@ export const DRAW = {
   "3b": (t, x) => { const c = x.cues, k1 = c.klack1, k2 = c.klack2, j = Math.max(hit(t, k1), hit(t, k2, 8)), turn = t < k1 ? lerp(0.35, 0.7, sm(lin(t, x.t0, k1 - x.t0))) : t < k2 ? 0.7 + sm(lin(t, k1 + 0.05, k2 - k1 - 0.05)) : 1.7 + 0.12 * R(t, k2, 0.3);
     return lockOut(t, { turn, bolts: [klack(t, k1), klack(t, k2)], jolt: j, eye: { open: 1 - (R(t, k1 - 0.02, 0.07) - R(t, k1 + 0.12, 0.12)), dark: R(t, k2 + 0.06, 0.16), look: [lerp(-0.1, -0.6, R(t, k1 + 0.15, 0.1)), 0] }, z: 1.22 + 0.02 * x.u + 0.09 * over(lin(t, k1 - 0.03, 0.12), 0.4) + 0.12 * over(lin(t, k2 - 0.03, 0.12), 0.4), d: [-90 + 6 * j, 12 * j], rot: 0.5 * j }); },
   // she hangs the key on him: his to keep
-  "4a": (t, x) => { const c = x.cues.cordOver, cd = t < c ? lerp(0.66, 0.82, lin(t, x.t0, c - x.t0)) : lerp(0.82, 1, R(t, c, 0.8)), up = R(t, c + 0.4, 0.6); return cord(t, { cord: cd, bruno: { blink: 0 }, mama: { blink: 0, talk: x.talk("L04", t) }, z: lerp(2.35 + 0.15 * lin(t, x.t0, 1), 1.5, up), at: [lerp(345, 470, up), lerp(1210, 1050, up)], d: [lerp(190, 30, up), lerp(-375, 90, up)] }); },
+  "4a": (t, x) => { const c = x.cues.cordOver, cd = lerp(0.9, 1, R(t, x.t0 - 0.12, 0.6)), up = R(t, c + 0.2, 0.65); return cord(t, { cord: cd, bruno: { blink: 0 }, mama: { blink: 0, talk: x.talk("L04", t) }, z: lerp(2.35 + 0.15 * lin(t, x.t0, 1), 1.5, up), at: [lerp(345, 470, up), lerp(1210, 1050, up)], d: [lerp(190, 30, up), lerp(-375, 90, up)] }); },
   // Papa opened
   "4b": (t, x) => { const c = x.cues.bump, b = hit(t, c, 7); return mamaNear(t, { touch: R(t, (x.word("L04", "Nico's") ?? x.t0) - 0.1, 0.55), startle: lin(t, c + 0.03, 0.3), bump: b, dust: lin(t, c, 0.9), mama: { talk: x.talk("L04", t), ...(t > c - 0.25 ? { blink: 0 } : {}) }, z: lerp(1.0, 1.1, sm(x.u)) + 0.03 * b, d: [8 * b, 5 * b] }); },
   // not until morning
   "4c": (t, x) => { const m = x.word("L05", "until") ?? x.t1 - 0.8; return brunoNear(t, { cheek: lin(t, x.cues.cheek, 0.85), nod: lin(t, m, 0.55), fist: R(t, m + 0.05, 0.4), mama: { talk: x.talk("L05", t) }, z: lerp(1.0, 1.1, sm(x.u)) }); },
   // he waits for the howl
-  "7": (t, x) => { const p = R(t, x.t1 - 0.85, 0.3); return vigil(t, { peek: p, z: lerp(1.04, 1.3, sm(x.u)), at: [560, 1250], d: [26 * x.u, 0] }); },
+  "7": (t, x) => { const p = R(t, x.t1 - 0.62, 0.26), v = x.LINE.L08.voEnd, up = [over(lin(t, v + 0.02, 0.3), 0.14), over(lin(t, v + 0.42, 0.3), 0.14)]; return vigil(t, { peek: p, up, z: lerp(1.06, 1.3, sm(x.u)), at: [430, 1420], d: [lerp(20, 60, x.u), lerp(0, 20, x.u)] }); },
   // a child's hand where a claw should be
-  "8": (t, x) => { const c = x.cues; return gapDoor(t, { wide: lin(t, c.eyesOpen, 0.8), f: { out: R(t, c.fingers, 0.9), feel: 1, tap: R(t, c.fingers + 1.1, 0.3) }, z: lerp(1.0, 1.24, sm(x.u)), at: [430, 1290] }); },
+  "8": (t, x) => { const c = x.cues; return gapDoor(t, { wide: lin(t, c.eyesOpen, 0.8), f: { out: R(t, c.fingers, 0.9), feel: 1, tap: R(t, c.fingers + 1.1, 0.3) }, z: lerp(1.0, 1.42, sm(x.u)), at: [300, 1475], d: [lerp(0, -60, sm(x.u)), lerp(0, -40, sm(x.u))] }); },
   // still me
-  "8b": (t, x) => gapDoor(t, { wide: 1, f: { out: 1, turn: R(t, x.cues.palmUp, 0.5), tap: 1 - R(t, x.cues.palmUp - 0.1, 0.2) }, z: lerp(1.68, 1.86, sm(x.u)), at: [275, 1475], d: [190, -330] }),
+  "8b": (t, x) => gapDoor(t, { wide: 1, f: { out: 1, turn: R(t, x.cues.palmUp, 0.5), tap: 1 - R(t, x.cues.palmUp - 0.1, 0.2) }, z: lerp(1.95, 2.15, sm(x.u)), at: [275, 1475], d: [190, -330] }),
   // he comes down to it
   "9a": (t, x) => { const m = x.word("L10", "Mateo!") ?? x.t1 - 0.3; return bend(t, { down: R(t, x.cues.bend, 0.65), f: { out: 1, turn: 1 - R(t, x.t0 + 0.1, 0.45), tap: 0.6 }, bruno: { expr: { from: "listen", to: "hope", u: lin(t, m, 0.3) } }, z: lerp(1.0, 1.08, sm(x.u)) }); },
   // I just said his words
   "9a2": (t, x) => { const w = x.word("L10", "his") ?? x.t1 - 0.8; return bend(t, { f: { out: 1, tap: 1 }, bruno: { expr: { from: "hope", to: "hard", u: lin(t, w, 0.35) }, yaw: lerp(-58, -44, R(t, w, 0.4)), pitch: lerp(26, 15, R(t, w, 0.4)), dx: 46 * R(t, w, 0.45), dy: -34 * R(t, w, 0.45), blink: 0 }, z: lerp(1.4, 1.26, sm(x.u)), at: [420, 1300], d: [lerp(12, 0, sm(x.u)), lerp(-190, -120, sm(x.u))] }); },
   // he wants to believe, then the rule comes back
-  "9a3": (t, x) => { const r = x.word("L11", "ribbon.") ?? x.t0 + 1, w = x.word("L11", "wrist.") ?? x.t1 - 0.5, dn = R(t, (x.word("L11", "Show") ?? r + 0.7) - 0.25, 0.7); return bend(t, { f: { out: 1 - 0.95 * R(t, w - 0.1, 0.5) }, bruno: { ...(t > r - 0.3 ? { blink: 0 } : {}), talk: x.talk("L11", t), expr: { from: "sad", to: "hard", u: lin(t, r - 0.1, 0.5) }, yaw: lerp(-36, -58, dn), pitch: lerp(12, 28, dn), dx: 30 * (1 - dn), dy: lerp(-24, 26, dn) }, z: lerp(1.62, 1.86, sm(x.u)), at: [640, 1080], d: [-60, lerp(-20, -100, dn)] }); },
+  "9a3": (t, x) => { const r = x.word("L11", "ribbon.") ?? x.t0 + 0.8, dn = R(t, r + 0.02, x.t1 - r - 0.08); return bend(t, { f: { out: 1, tap: 1 - dn }, bruno: { ...(t > r - 0.3 ? { blink: 0 } : {}), talk: x.talk("L11", t), expr: { from: "sad", to: "hard", u: lin(t, r - 0.1, 0.5) }, yaw: lerp(-36, -58, dn), pitch: lerp(12, 28, dn), dx: 30 * (1 - dn), dy: lerp(-24, 26, dn) }, z: lerp(1.62, 1.86, sm(x.u)), at: [640, 1080], d: [-60, lerp(-20, -100, dn)] }); },
+  // two boys, one face
+  "9s": (t, x) => { const w = x.word("L10", "swapped.") ?? x.t0 + 0.2, n = Math.sin(Math.PI * lin(t, w - 0.04, 0.42)); return swapped(t, { nod: n, a: { look: [0.75, 0.05], expr: { from: "doubt", to: "brave", u: lin(t, w - 0.1, 0.3) } }, b: { look: [lerp(-0.2, -0.8, R(t, x.t0 - 0.1, 0.22)), 0.05], expr: "warm", dx: -8 * x.u }, z: lerp(1.0, 1.08, x.u) }); },
+  // what comes out of there now?
+  "9a4": (t, x) => { const f = R(t, x.t0 - 0.03, 0.26), w = x.word("L11", "wrist.") ?? x.t1 - 0.4; return gapEmpty(t, { f: { out: 1 - f, tap: 0 }, hand: [548 - 30 * R(t, x.t0 + 0.2, 0.7), 1562 + 1.5 * Math.sin(t * 13)], bruno: { talk: x.talk("L11", t) }, z: lerp(1.75, 1.98, sm(x.u)) }); },
   // the ribbon
   "9b": (t, x) => { const c = x.cues, h = AD.backHand({ u: lin(t, c.jumpBack, 0.35), t }); return arm(t, { arm: TW.armOut({ out: lin(t, c.armOut, 0.3), ribbon: true, t }).svg, back: h.shadow, over: h.svg, z: lerp(1.0, 1.1, sm(x.u)) }); },
   // he gave it to me
@@ -145,8 +160,11 @@ export const DRAW = {
   // what the wolf would say
   "11": (t, x) => { const c = x.cues; return keyChest(t, { press: R(t, c.keyChest, 0.4), back: R(t, c.stepBack, 0.7), turn: lin(t, c.turn, 0.7), bruno: { talk: x.talk("L13", t) }, z: lerp(1.0, 1.1, sm(x.u)), at: [620, 1080] }); },
   // it is in the house
-  "12": (t, x) => { const c = x.cues.snap, h = sm(lin(t, x.t0, c - x.t0)); return dogs(t, { run: lin(t, c, 0.9), pass: 0.26 + 0.24 * h + 0.16 * lin(t, c, x.t1 - c), z: lerp(1.12, 1.62, h), at: [1080, 1130], d: [lerp(0, -40, h), 0] }); },
+  "12": (t, x) => { const c = x.cues.snap, h = sm(lin(t, x.t0, c - x.t0)), g = R(t, c + 0.02, 0.62), e = lin(t, c + 0.64, x.t1 - c - 0.64), ps = lin(t, c - 0.35, x.t1 - 0.14 - c + 0.35);
+    // W = the lit window: it stays the fixed point of the push
+    const W = [966, 1076], z0 = lerp(1.12, 1.5, h), z = lerp(z0, 4.5 + 0.2 * e, g), sx = lerp(1080 + lerp(0, -30, h) + (W[0] - 1080) * z0, 540, g), sy = lerp(1130 + (W[1] - 1130) * z0, 960, g);
+    return dogs(t, { run: lin(t, c, 0.9), tall: 1 - (1 - ps) ** 1.5, near: g, z, at: W, d: [sx - W[0], sy - W[1]] }); },
 };
-export const shotIds = ["1", "1b", "2", "3a", "3w", "3b", "4a", "4b", "4c", "7", "8", "8b", "9a", "9a2", "9a3", "9b", "10m", "10", "11", "12"];
+export const shotIds = ["1", "1b", "2", "3a", "3w", "3b", "4a", "4b", "4c", "7", "8", "8b", "9a", "9s", "9a2", "9a3", "9a4", "9b", "10m", "10", "11", "12"];
 // a shot that sets its own mood returns [mood, body]: the mood first, then the picture
 export function draw(shot, t, x) { const r = DRAW[shot](t, x); if (!Array.isArray(r)) return r; r[0](); return r[1](); }

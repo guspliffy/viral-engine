@@ -2,7 +2,7 @@
 // ============================== USAGE ==============================
 //   import * as DG from "./legend-l2-dogs.mjs";     LB.resetIds(); LB.mood("night") first. Pure functions of (t, numbers).
 //   dogs2(t, { mode, at, u, ropes }) -> { back, front, svg, at: [{ head, neck }] }      draw over S.back of out(); with their stakes, ropes, shadows
-//        mode "sit"   (VIGIL)  both sit, both heads the same way, out of the picture to the right front. at = L2.VIEWS.VIGIL.dogs (default); their size here = real beside Bruno (k 205)
+//        mode "sit"   (VIGIL)  both sit, both heads the same way, out of the picture to the right front. at = L2.VIEWS.VIGIL.dogs (default); up [a, b] 0..1 = each one's head: hangs .. up (default up); their size here = real beside Bruno (k 205)
 //        mode "stare" (DOGS)   from behind three-quarter: stiff legs, hackles up, tail between the legs, ears flat, trembling; heads to the house. ropes 0..1 = how tight (default 1). at = L2.VIEWS.DOGS.dogs
 //        mode "run"   (DOGS)   u 0..1 in 0.9 s, linear: 0 = the ropes snap (same picture as "stare"), 0.4 = turned round, 1 = both gone at the left front. Draw front OVER Bruno's shoulder or not, as you like: back = the farther dog
 //   dogsFar(t, [{ x, y, k }, ..]) -> { svg }   KEYCH: the same two, small, stiff, before the house. at = out("KEYCH").at("dogs")
@@ -18,17 +18,17 @@ const LOOK = [{ look: "guard", seed: 4 }, { look: "village", seed: 9 }], RUN = 0
 // frightened: stands on stiff legs, weight thrown back, back up, tail under the belly, ears flat, mouth shut
 const STIFF = { hip: [-20.5, 38.5], ch: [13.5, 41], neckA: 40, headP: -4, tailA: 266, tailC: 20, flatF: 0, flatH: 0, dF: [3.5, 0], dH: [1.5, 0], arch: 3, ear: 1, lid: 0, jaw: 0, fluff: 0.9, headY: 0, headR: 0 };
 const FLEE = { ...STIFF, hip: [-20, 36], ch: [15.5, 34.5], neckA: 22, headP: 2, arch: 1, dF: [0, 0], dH: [0, 0], fluff: 0.6, jaw: 0.12 };
-function make(i, p, mode, k, yaw) {
+function make(i, p, mode, k, yaw, up = 1) {      // up 0..1 (sit) = the head: hangs, tired .. up, ears up
   const script = mode === "sit" ? [{ at: -2, do: "sit" }] : mode === "run" ? [{ at: 0, do: "turn", turn: 168, dur: TURN }, { at: TURN, do: "run", dist: 480, exit: true, enter: true }] : [];
   const A = animal("dog", { ...LOOK[i % 2], x: p.x, y: p.y, k, yaw, tilt: 10, script, still: mode !== "sit", mood: mode === "sit" ? "calm" : "scared", light: { from: -1, col: E.moonRim, a: 0.55 } });
-  A.A.poses = mode === "sit" ? { ...A.A.poses, sit: { ...A.A.poses.sit, neckA: 74, headP: -4 } } : { ...A.A.poses, stand: mode === "run" ? FLEE : STIFF }; return A;
+  A.A.poses = mode === "sit" ? { ...A.A.poses, sit: { ...A.A.poses.sit, neckA: lerp(30, 78, up), headP: lerp(-24, -1, up), ear: lerp(0.55, 0, clamp(up)), headY: lerp(0, (A.A.poses.sit.headY ?? 0), up) } } : { ...A.A.poses, stand: mode === "run" ? FLEE : STIFF }; return A;
 }
 const ropeS = (P, k) => { const w = clamp(k * 0.5, 2, 4.5), rw = k * 0.62; return fil(tube(P, rw + w * 0.6, 6), E.ink) + fil(tube(P, rw, 6), M.rope) + `<path d="${path(P, false)}" fill="none" stroke="${M.pBrown}" stroke-width="${r1(rw * 0.9)}" stroke-dasharray="${r1(k * 0.7)} ${r1(k * 1.5)}"/>`; };
 function stake(st, k, i) { const w = clamp(k * 0.5, 2, 4.5), S = (L) => L.map(([a, b]) => [st[0] + a * k, st[1] + b * k]); return fil(S([[-9, 4], [4, 1], [16, 4], [6, 8], [-6, 8]]), M.earthDD, 0.6) + form(S([[-2.4, -15], [0.4, -17], [3, -14.6], [3.4, 4], [2, 6], [-2.6, 5.6], [-3, 3]]), M.post, fil(S([[0.8, -18], [4, -18], [4, 7], [0.6, 7]]), M.postD) + fil(S([[-2, -14], [-1, -14.6], [-1.4, 2], [-2.4, 2]]), M.woodL), w, i) + form(S([[-3.2, -5], [3.6, -5.6], [4, -2], [-3, -1]]), M.rope, line(S([[-3, -3.2], [3.6, -3.8]]), w * 0.6, M.pBrown), w * 0.8, 3); }
 export function dogs2(t = 0, o = {}) {
   const mode = o.mode ?? "stare", run = mode === "run", sit = mode === "sit", u = clamp(o.u ?? 0), at = o.at ?? (sit ? L2.VIEWS.VIGIL.dogs : DOGS_AT), res = []; let back = "", front = "";
   at.map((p, i) => [p, i]).sort((a, b) => a[0].y - b[0].y).forEach(([p, i]) => {
-    const k = 4.9 * p.k * (sit ? 1.5 : 1), yaw = sit ? [58, 50][i % 2] : [138, 128][i % 2], T = run ? Math.max(0, u * RUN - 0.05 * i) : 0, A = make(i, p, mode, k, yaw), z = 1 + 0.32 * ss((T - TURN) / 0.8);
+    const k = 4.9 * p.k * (sit ? 1.5 : 1), yaw = sit ? [58, 50][i % 2] : [138, 128][i % 2], T = run ? Math.max(0, u * RUN - 0.05 * i) : 0, A = make(i, p, mode, k, yaw, o.up?.[i] ?? 1), z = 1 + 0.32 * ss((T - TURN) / 0.8);
     // trembling: small, quick, in bursts; gone while they run
     const tr = sit ? 0 : (0.55 + 0.45 * Math.sin(t * 5.1 + i * 2)) * (run ? 1 - clamp(T * 8) : 1), sx = 1.5 * tr * Math.sin(t * 71 + i), sy = 0.8 * tr * Math.sin(t * 59 + i * 3), c = { k: k * z }, time = run ? T : t;
     const G = A.at(time, c), body = A.svg(time, { ...c, shadow: false }), nk = xy(G.neck ?? G.head), hd = xy(G.head), w = clamp(k * 0.5, 2, 4.5);

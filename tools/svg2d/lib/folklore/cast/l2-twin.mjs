@@ -158,7 +158,7 @@ export function tied({ x, y, ang = 90, w = 60, bowW = 200, side = 1, t = 0, tigh
 }
 function tieOn(F, S, w, dir, hw) {
   if (S !== "L") return ""; const o = F.o, k = F.k, p = [w[0] - Math.cos(dir) * 0.045 * k, w[1] - Math.sin(dir) * 0.045 * k]; F.extra.wrist = { x: f1(p[0]), y: f1(p[1]), ang: f1(dir / D), w: f1(2 * hw * k) };
-  if (F.wear === "house") return o.stripe ? stripe({ x: p[0], y: p[1], ang: dir / D, w: 2 * hw * k }).svg : "";
+  if (F.wear === "house" && !o.ribbon) return o.stripe ? stripe({ x: p[0], y: p[1], ang: dir / D, w: 2 * hw * k }).svg : "";
   const R = o.ribbon ?? (F.VIEW in BOW); if (!R) return ""; const g = R === true ? {} : R, r = tied({ x: p[0], y: p[1], ang: dir / D, w: (2 * hw + 0.02) * k, bowW: BOW[F.VIEW] ?? 0.62 * k, t: F.t, side: F.bowSide ?? 1, sway: (F.q.lag?.[0] ?? 0) * -60 + (F.q.wind?.[0] ?? 0) * -40, ...(F.VIEW === "SWING" ? { len: 0.8 } : {}), ...g }); F.extra.knot = r.at.knot.map(f1); F.ribbonSvg = r.svg; return "";
 }
 
