@@ -77,13 +77,13 @@ const S = {
   // 14 ----------------------------------------------- his hand between lips and cheek
   14(t, x) { const s = x.s; return between({ u: go(s, 0.0, 0.26, 0.05), talk: x.talk("L11", t), cam: [lerp(1.06, 1.16, seg(s, 0, x.d)), [560, 960], s < 0.5 ? 10 * Math.sin(s * 50) * Math.exp(-9 * s) : 0, 0] }, t); },
   // 15 ----------------------------------------------- "I'm not crying for Rose."
-  15(t, x) { const s = x.s; return nellBig({ talk: x.talk("L12", t), fill: 1, tear: lin(s, x.d - 0.95, x.d + 0.05), look: [0, 0.8], expr: "crying", cam: [lerp(1.0, 1.09, x.u), [540, 1000]] }, t); },
+  15(t, x) { const s = x.s; return nellBig({ talk: x.talk("L12", t), fill: 1, tear: lin(s, x.d - 0.95, x.d + 0.05), look: [0, 1], pitch: 20, expr: "crying", cam: [lerp(1.0, 1.09, x.u), [540, 1000]] }, t); },
   // 16 ----------------------------------------------- one tear, two holes
   16(t, x) { const s = x.s; return twoHoles({ fall: lin(s, -0.04, 0.26), u: lin(s, 0.26, 0.26 + 8 / 30), pull: go(s, 0.95, 1.4, 0.03), s, cam: [lerp(1.0, 1.1, seg(s, 0.1, x.d)), [540, 1060], 0, s > 0.26 ? 9 * Math.exp(-12 * (s - 0.26)) * Math.cos((s - 0.26) * 60) : 0] }, t); },
   // 17 ----------------------------------------------- as Nell sees it: nobody
   17(t, x) { if (x.framing === "B") return alone(t, x.s); const q = t - x.f0, d = x.f1 - x.f0, w = -Math.cos(lin(q, 0, 0.95) * 2.5 * Math.PI), stop = [598, 1108]; return through({ x: stop[0] + 270 * w, y: stop[1] + 40 * Math.abs(w), ang: 10 + 24 * w, ex: ex(q, [[0, "worried"], [0.95, { name: "fright", mo: 0.02 }, 0.2]]), cam: [lerp(1.0, 1.07, lin(q, 0, d)), [560, 900]] }, t); },
   // 18 ----------------------------------------------- his chest
-  18(t, x) { if (x.framing === "B") return buriedTwo(t - x.f0, 0.42, x.f1 - x.f0, t); const s = x.s, r = 1.25; return chestShot({ open: go(s, 0.25, 0.85, 0.05), light: seg(s, 0.7, 1.15), look: tk(s, [[0.15, [0, 0.2]], [0.5, [0, 1]], [r - 0.1, [0, 1]], [r + 0.35, [0.1, 0]]]), s, r, cam: [lerp(1.2, 1.32, seg(s, 0.2, x.d)), [540, 780]] }, t); },
+  18(t, x) { if (x.framing === "B") return buriedTwo(t - x.f0, 0.42, x.f1 - x.f0, t); if (x.framing === "C") return closing(t - x.f0, x.f1 - x.f0, t); const s = x.s, r = 0.7; return chestShot({ open: go(s, -0.05, 0.42, 0.05), light: seg(s, 0.3, 0.6), look: tk(s, [[0, [0, 0.4]], [0.15, [0, 1]], [r - 0.1, [0, 1]], [r + 0.35, [0.1, 0]]]), s, r, cam: [lerp(1.2, 1.32, seg(s, 0.2, x.d)), [540, 780]] }, t); },
   // 19 ----------------------------------------------- the grey runs down from his lips; then she is at his ear, both look at Nell
   19(t, x) { const s = x.s, q = t - x.f0, d = x.f1 - x.f0; if (x.framing === "A") return greyTom({ u: lin(s, 0.02, d - 0.1), q: s, cam: [lerp(1.0, 1.08, seg(s, 0, d)), [540, 1050]] }, t);
     return whisper({ talk: x.talk("L15", t), wipe: q, turn: seg(q, 0.1, 0.5), cam: [lerp(1.0, 1.08, lin(q, 0, d)), [420, 900]] }, t); },
@@ -117,6 +117,12 @@ function buried(s, land, d, t) {
   const run = `M${r1(G[0])} ${r1(G[1])}C${r1(G[0] - 11)} ${r1(lerp(G[1], y, 0.4))} ${r1(G[0] + 11)} ${r1(lerp(G[1], y, 0.7))} ${r1(G[0])} ${r1(y - 14)}`;
   const wet = sp > 0 ? `<path d="${run}" fill="none" stroke="${mix(M.soilD, E.tear, 0.35)}" stroke-width="13" stroke-linecap="round" opacity=".8"/><path d="${run}" fill="none" stroke="${E.tear}" stroke-width="4" stroke-linecap="round" opacity=".7"/>` + RC.tear({ from: [G[0], y - 40], to: [G[0], y], u: 1, k: 300, size: 42, t }) : "";
   return cam([lerp(1.75, 2.05, seg(s, 0, d)), [A.x, lerp(840, 900, seg(s, 0, d))], 540 - A.x, 60], Y.back + lit(all(R), { ...MOON, sh: 8 }) + wet + Y.front + Y.over + (sp < 0 ? RC.tear({ from: [G[0], G[1] - 620], to: G, u: lin(s, land - 0.62, land), k: 420, size: 60, t }) : sp < 0.22 ? RC.tear({ mode: "land", from: G, to: G, u: sp / 0.22, k: 420, size: 60, t, seed: 5 }) : "") + ring);
+}
+// 18C: while he looks at himself, she is at Nell's cheek again, and the next tear is already swelling
+function closing(s, d, t) {
+  const S0 = kset(t, 2.0, [700, 1290]), u = lin(s, 0, d), N = nellCry({ x: 380, y: 1130, k: 640 }, t, { sobs: 0, open: 0.45, look: [-0.2, 0.9] }), e = [N.head.lash?.[0] ?? 470, N.head.lash?.[1] ?? 1110];
+  const hd = { k: 640, yaw: -72, roll: lerp(-14, -4, u), stage: 3 }, m0 = roseHead({ x: 0, y: 0, ...hd, t }).at.mouth, h = roseHead({ x: lerp(840, 690, ease(u)) - m0[0], y: lerp(1130, 1190, ease(u)) - m0[1], ...hd, expr: { name: "hungry", mo: lerp(0.05, 0.09, u), mw: 1.1 }, look: [-0.9, 0.3], t, hair: { len: 2.6 } });
+  return cam([lerp(1.0, 1.1, u), [560, 1130]], S0.back + lit(N.svg, { dir: 1, sh: 18, amt: 0.25 }) + lit(h.back + h.front, { dir: -1, sh: 20, amt: 0.35 }) + RC.tear({ mode: "hang", from: [e[0], e[1] - 10], to: e, u: lerp(0.3, 1, u), k: 700, size: lerp(60, 110, u), t }) + S0.over);
 }
 // 18B: the same cut through the grave as 4A, a week later: he lies on top of her; the tear for him goes in at his back, out of the hole in his chest and onto her
 function buriedTwo(s, land, d, t) {
@@ -237,7 +243,7 @@ function between(q, t) {
 }
 // Nell from the front, very big, the waistcoat in her fists
 function nellFront(q, t) {
-  const sob = Math.max(0, Math.sin(t * 6.4)) ** 4, A = { x: 540, y: 930 - 9 * sob, k: 760, yaw: -8, pitch: 8, roll: 3 };
+  const sob = Math.max(0, Math.sin(t * 6.4)) ** 4, A = { x: 540, y: 930 - 9 * sob, k: 760, yaw: -8, pitch: q.pitch ?? 8, roll: 3 };
   const N = nell("faceHand", A, { t, shawl: false, near: { hide: true }, breath: 1.8 }, { expr: q.expr, fill: q.fill, look: q.look, talk: q.talk, tears: 0.35 + 0.6 * q.tear, tearSide: "both", blink: q.noBlink ? 0 : blinkAt(t, 4), dr: 1.5 * sob });
   const V = K.vest([[70, 1560], [210, 1420], [400, 1400], [560, 1440], [720, 1390], [900, 1440], [1020, 1580], [1080, 2060], [0, 2060]], { fw: 30, w: 10, buttons: [[560, 1620], [574, 1790]], br: 22, lapel: [[410, 1420], [520, 1600], [500, 1960]] });
   const H = [["nell", [250, 1530], -58, 1], ["nell", [850, 1520], -122, -1]].map(([w, g, a, sd]) => handAt(w, "fist", { by: "grip", grip: g, ang: a, side: sd, k: 700, owner: null })), sl = H.map((h, i) => CU.sleeve({ from: [i ? 1190 : -110, 2060], via: [i ? 1040 : 70, 1800], to: h.at.wrist, k: 640, who: "nell" }).svg);
