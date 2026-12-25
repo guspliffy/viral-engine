@@ -1,0 +1,15 @@
+intended * NO_LEGS *  nobody's legs are ever in the picture: they sit behind the table
+intended S03 ARM_POP *  the coin tears both arms along, looked at 12 fps
+intended S03 HAND_POP *  the coin tears both hands along, looked at 12 fps
+intended S03 HAND_EDGE mio  top view: her arm comes in from the edge and is dragged to it, sleeve still visible
+intended S05 HAND_EDGE mio  close on the coin: her finger comes in from the corner
+intended S05 HAND_POP kokkuri  the black finger drops onto the coin
+intended S06 ARM_POP small  the small hand shoots out of the fur
+intended S06 HAND_POP small  the small hand shoots out of the fur
+intended S18 ARM_POP mio.L  she wipes her cheek quickly
+intended S18 HAND_POP mio.L  she wipes her cheek quickly
+intended S20 HAND_EDGE mio  the coin swerves and throws her arm to the edge, sleeve still visible
+intended S23 ARM_POP yui.L  the hand shoots at us
+intended S23 HAND_POP *  the hand shoots at us
+intended S23 HAND_EDGE yui  the hand comes at the lens, the arm is behind it
+intended S23 WRIST_BEND yui  the hand comes at the lens, the arm is behind it
