@@ -53,6 +53,7 @@ svg += scene(f.people, f.solids, cam).svg;
 | `makeJosie`, `makeBrother` | `wendigo-kids.mjs` | girl of ten in a knitted sweater, boy of seven with braces |
 | `makeMika`, `makeHana`, `makeTekeGran` | `teke-teke.mjs` | two schoolgirls of thirteen (`scarf`, `coat`), grandmother in a quilted jacket (`apron`) |
 | `makeSayFather`, `makeSayGirl`, `makeSayMother` | `sayona.mjs` | modern father, girl of seven in pyjamas, mother in a cardigan |
+| `makeMama`, `makeAdi` | `toyol.mjs` | woman of thirty in a flowered blouse and batik sarong (`state` 0-2 = healthy, pale, grey), boy of seven in a vest and checked sarong (`bag`) |
 | `makeLuz`, `makeLechuzaGran` | `lechuza.mjs` | girl of eleven in a white gown, grandmother (`shawl`) |
 | `makeInga`, `makeSelkieDad`, `makeSelkieMom` | `selkie.mjs` | girl of seven, bearded father in a jumper, mother with long dark hair |
 | `makeJiangGirl`, `makeJiangDad`, `makeJiangMom`, `makeWalker` | `jiangshi.mjs` | girl of nine, father in a long robe, mother, old man with a white beard (`hat`) |
