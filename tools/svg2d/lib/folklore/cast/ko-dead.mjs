@@ -9,6 +9,7 @@
 //        roll      deg of the head, default -125 (180 = straight upside down): the crown hangs down, the chin points up, and the smile can still be read as a smile
 //        expr      default "gentle"; talk 0..1 (31: "No.")   look [x, y] screen directions
 //        handL, handR   { at: [x, y] middle of the hand, el: [x, y], aim, pose } | [x, y] | false; default: they hang beside Mio's head, far too long
+//        braidX     where the braid leaves the head, in k beside its middle (default -.33, NEAR .12); braidSide -1 | 1 the way it swings out
 //        view NEAR  only head, neck, braid (31, behind Mio's cheek)      badge: false leaves the cloth badge away (default: at 150 px in MIO)
 //        at: everything of the head, collar, badge [x, y], neck [[x, y], ..], tipL, tipR, braidEnd
 //   hand({ x, y, k, u, side, from, aim, t }) -> { svg, at }      her hand lays itself on a shoulder from above. x, y = the place it lies on, k = HER head (px); the sleeve goes up out of the picture for ever. u 0 = above, 1 = lies (the last 25 % only the fingers settle).
@@ -21,12 +22,13 @@ import { yuiHead, curve, line, fillP, lens, brush, sm } from "./ko-heads.mjs";
 import { limb, form, braidArt, lineOf } from "../base/people/kokkuri.mjs";
 import { badge } from "./kokkuri-things.mjs";
 const { M, INK, lerp, clamp, hash, mix, uid } = KL, D2R = Math.PI / 180, R1 = (v) => Math.round(v * 10) / 10, L2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
-const N = 13, LEN = 1.75, TH = [0, 8, 16, 28, 44, 63, 84, 108, 132, 154, 174, 192, 208];      // the neck when it hangs: the way each bone points, from the collar to the skull (deg, 90 = down)
+const N = 13, LEN0 = 1.75, LEN1 = 2.5, TH1 = [88, 86, 84, 84, 86, 90, 98, 110, 126, 144, 162, 180, 198], TH0 = [0, 8, 16, 28, 44, 63, 84, 108, 132, 154, 174, 192, 208];      // the neck when it hangs: the way each bone points, from the collar to the skull (deg, 90 = down)
 const drop = (a, b, u) => { const v = clamp((u - a) / (b - a)); return Math.pow(v, 1.7); };      // falls faster and faster and is there: no soft end
 export function deadYui(o = {}) {
   const view = o.view ?? "MIO", d0 = KP.VIEWS[view === "NEAR" ? "MIO" : view].people.dead, k = o.k ?? d0[2], x = o.x ?? d0[0], y = o.y ?? d0[1], u = clamp(o.u ?? 1), t = o.t ?? 0, near = view === "NEAR", w = lineOf(k), li = Math.max(1.2, 0.0105 * k), swF = typeof o.sway === "function" ? o.sway : () => o.sway ?? 0.5 * Math.sin(t * 0.9), sw = swF(t), roll = o.roll ?? -125, up = -1, lt = 1;
+  const [LEN, TH] = near ? [LEN1, TH1] : [LEN0, TH0];
   // the chain: collar -> skull
-  const seg = LEN * k / N, sum = TH.reduce((p, a) => [p[0] + Math.cos(a * D2R) * seg, p[1] + Math.sin(a * D2R) * seg], [0, 0]), nd = [Math.cos((90 + roll) * D2R), Math.sin((90 + roll) * D2R)], root = [x + nd[0] * 0.36 * k, y + nd[1] * 0.36 * k], C1 = [root[0] - sum[0], root[1] - sum[1]], body = drop(0, 0.5, u), C0 = [C1[0], C1[1] - (1 - body) * 1.75 * k];
+  const seg = LEN * k / N, sum = TH.reduce((p, a) => [p[0] + Math.cos(a * D2R) * seg, p[1] + Math.sin(a * D2R) * seg], [0, 0]), nd = [Math.cos((90 + roll) * D2R), Math.sin((90 + roll) * D2R)], root = [x + nd[0] * 0.36 * k, y + nd[1] * 0.36 * k], C1 = [root[0] - sum[0], root[1] - sum[1]], body = drop(0, 0.5, u), C0 = [C1[0], C1[1] - (1 - body) * 2.35 * k];
   const piv = [C1[0], C1[1] - 1.6 * k], ro = sw * D2R, V = ([a, b]) => [piv[0] + (a - piv[0]) * Math.cos(ro) - (b - piv[1]) * Math.sin(ro), piv[1] + (a - piv[0]) * Math.sin(ro) + (b - piv[1]) * Math.cos(ro)];
   let curl = 0; const NK = [C0], AN = []; for (let j = 0; j < N; j++) { const s = 0.2 + 0.052 * j, q = 1 - drop(s, s + 0.13, u); curl += -30 * q; const a = TH[j] + curl; AN.push(a); const p = NK[j]; NK.push([p[0] + Math.cos(a * D2R) * seg, p[1] + Math.sin(a * D2R) * seg]); }
   const endA = AN[N - 1] - TH[N - 1], hr = roll + endA * 0.6, hn = [Math.cos((90 + hr) * D2R), Math.sin((90 + hr) * D2R)], E1 = NK[N], hc = V([E1[0] - hn[0] * 0.36 * k, E1[1] - hn[1] * 0.36 * k]), P = NK.map(V);
@@ -37,7 +39,7 @@ export function deadYui(o = {}) {
       const a = limb("yui", { S: Sh, T, el: H?.el ?? [lerp(Sh[0], T[0], 0.46) + g * 0.2 * k, lerp(Sh[1], T[1], 0.47)], pose: H?.pose ?? "spread", aim: H?.aim ?? [-g * 0.16, 1], g, k, dead: true, thick: 0.8, light: lt, up, owner: `dead.${S === "L" ? "R" : "L"}`, armhole: 0.22, side: g, t }); arms += a.svg; at["part" + S] = a.svg; at["tip" + S] = a.at.tip; at["hand" + S] = a.at.hand; at["sleeve" + S] = a.at.sleeve; } back += q.svg + arms + q.badge; }
   back += vertebrae(P, k, w, li, up) + h.back + h.front;
   // the braid comes from behind the head, falls over the crown's side and straight down
-  const hs = o.braidSide ?? -1, b0 = [hc[0] + hs * 0.33 * k, hc[1] + 0.2 * k], bl = (v) => { const e = swF(t - 0.1 - 0.35 * v) - swF(t); return e * 0.02 * k * v + 0.012 * k * Math.sin(t * 1.3 + v * 2) * v; }, fall = 1 - drop(0.55, 1, u), B = Array.from({ length: 9 }, (_, i) => { const v = i / 8; return [b0[0] + hs * (0.2 * Math.sin(Math.min(1, v * 2.4) * Math.PI / 2)) * k + bl(v) + fall * 0.5 * k * v * hs, b0[1] + (0.05 * v + 1.38 * v * lerp(1, 0.7, fall)) * k]; }), br = braidArt({ P: B, k, r: 0.108 * k });
+  const hs = o.braidSide ?? -1, b0 = [hc[0] + (o.braidX ?? (near ? 0.12 : -0.33)) * k, hc[1] + 0.2 * k], bl = (v) => { const e = swF(t - 0.1 - 0.35 * v) - swF(t); return e * 0.02 * k * v + 0.012 * k * Math.sin(t * 1.3 + v * 2) * v; }, fall = 1 - drop(0.55, 1, u), B = Array.from({ length: 9 }, (_, i) => { const v = i / 8; return [b0[0] + hs * (0.2 * Math.sin(Math.min(1, v * 2.4) * Math.PI / 2)) * k + bl(v) + fall * 0.5 * k * v * hs, b0[1] + (0.05 * v + 1.38 * v * lerp(1, 0.7, fall)) * k]; }), br = braidArt({ P: B, k, r: 0.108 * k });
   at.braidEnd = br.end; at.braidTie = br.tie;
   return { back, front: br.svg, hands, at };
 }
