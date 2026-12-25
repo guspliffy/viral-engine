@@ -6,6 +6,7 @@ hook check passed 57 of 64 ideas. This replaces that self-check: the thread neve
 **Two looks, each by a NEW agent** (Opus `helper`, foreground) that did not work on the film:
 1. **Before the shots are built:** the opening shots exist only as rough pictures (grey-box set, rough people and monster in the
    right place and size, final lines). Fix what it finds here, where it is cheap.
+   Same turn: a second new agent gives the number for seconds 5 to 10 (`SECONDS-5-10.md`); fix both in one go.
 2. **After the fix pass, before the farm render:** the finished opening.
 
 **Picture:** `node tools/svg2d/film.mjs <board.mjs> <out>/opening --at 0.02,1.08,2.16,3.24,4.32,5.4,6.48,7.56,8.64,9.72,10.8 --w 180 --cols 11`
