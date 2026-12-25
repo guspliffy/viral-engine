@@ -1,0 +1,54 @@
+{
+ "_about": "voice job: L07 shorter",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  }
+ },
+ "say": {
+  "L107": "His twin, Mah-tay-oh... sleeps at home.",
+  "L207": "His twin, Mah-tay-oh, sleeps at home.",
+  "L307": "His twin, Mah-tay-oh... sleeps at home.",
+  "L407": "His twin, Mah-tay-oh, sleeps at home.",
+  "L507": "His twin, Mah-tay-oh... sleeps at home.",
+  "L607": "His twin, Mah-tay-oh, sleeps at home."
+ },
+ "lines": [
+  [
+   "L107",
+   "N",
+   "His twin, Mateo, sleeps at home.",
+   ""
+  ],
+  [
+   "L207",
+   "N",
+   "His twin, Mateo, sleeps at home.",
+   ""
+  ],
+  [
+   "L307",
+   "N",
+   "His twin, Mateo, sleeps at home.",
+   ""
+  ],
+  [
+   "L407",
+   "N",
+   "His twin, Mateo, sleeps at home.",
+   ""
+  ],
+  [
+   "L507",
+   "N",
+   "His twin, Mateo, sleeps at home.",
+   ""
+  ],
+  [
+   "L607",
+   "N",
+   "His twin, Mateo, sleeps at home.",
+   ""
+  ]
+ ]
+}
