@@ -21,3 +21,5 @@ intended S24 HAND_POP *  the shove and the fall, looked at 12 fps
 intended S25 HAND_EDGE mio  macro, cuff visible
 intended S30 ARM_POP dead.*  she drops out of the ceiling, looked at 30 fps
 intended S30 HAND_POP dead.*  she drops out of the ceiling, looked at 30 fps
+intended S24 HAND_EDGE *  macro, sleeve and cuff visible
+intended S08 HAND_EDGE mio  coin at YES, sleeve visible
