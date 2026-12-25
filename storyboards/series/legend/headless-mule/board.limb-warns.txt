@@ -1,0 +1,51 @@
+# Limb findings of Hide your teeth: every line was looked at enlarged (24 Dec 2026)
+intended S01 ARM_RATIO * foreshortened arms, big hand over a mouth, key-i1
+intended S01 ARM_SHORT rosaOld.L asleep, forearm points at us in the lap
+intended S01 WRIST_BEND old.L base hand is hidden, the big hand is drawn
+intended S02 ARM_POP old.near hand drops onto the blanket at the cut
+intended S02 HAND_POP old.near hand drops onto the blanket at the cut
+intended S02 HAND_EDGE old.near forearm comes in from the frame edge
+intended S08 *_POP young* he stamps and plays the monster, fast on purpose
+intended S08 ARM_RATIO * bent arms, foreshortened, gesture before the mouth
+intended S08 WRIST_BEND young* monster paws bent down on purpose
+intended S09 ARM_RATIO rosa* foreshortened, hand at mouth, then both on rope
+intended S11 ARM_RATIO * foreshortened arms, half gesture before the chest
+intended S11 WRIST_BEND rosa.L half gesture, back of the fingers first
+intended S11 FOOT_UP young.L he walks in, foot below the frame
+intended S12 ARM_RATIO * forearms point at us, hands meet between them
+intended S12 HAND_POP young* his hand starts up to her cheek, quick
+intended S12 WRIST_BEND * hand turns while the forearm points at us
+intended S13 HAND_POP young* his hand catches her arm, first frames
+intended S13 WRIST_BEND young* his fingers lie across her forearm, holding
+intended S14 ARM_RATIO rosa.R she pushes him, arm points away from us
+intended S14 ARM_SHORT rosa.L she pushes him, arm points away from us
+intended S14 WRIST_BEND rosa.R palm flat on his chest while pushing
+intended S22 ARM_SHORT rosa.L hand rests in the lap, seen foreshortened
+intended S22 FOOT_UP young* he kneels, toes tucked under, below the frame
+intended S23 ARM_RATIO * all three sit, forearms on the lap
+intended S23 HAND_EDGE old.near forearm comes in from the frame edge
+intended S24 ARM_RATIO old* he sits, forearm on the lap, foreshortened
+intended S25 ARM_RATIO * arms reach towards us, foreshortened on purpose
+intended S25 ARM_SHORT girl.L seen from behind, her arm is hidden
+intended S25 HAND_IN_FACE old.L his hand lies on her mouth, key picture
+intended S26 ARM_RATIO rosaOld* gesture before the mouth, other hand in lap
+intended S26 HAND_IN_FACE rosaOld.L her gesture, she covers her own mouth
+intended S27 ARM_RATIO girl.R arm swings while she walks past the prints
+intended S03 ARM_RATIO young.R lying arm, foreshortened
+intended S03 CUFF_GAP young.R 4.6 px, looks joined
+intended S05 HAND_EDGE young.near close-up, cuff in frame
+intended S16 ARM_POP * cut between the two framings
+intended S16 HAND_POP * cut between the two framings
+intended S16 LEG_POP * cut between the two framings
+intended S16 ARM_RATIO * back view, foreshortened
+intended S16 FOOT_UP * feet out of frame
+intended S19 FOOT_UP * feet out of frame
+intended S20 ARM_RATIO young.L hangs, arms overhead
+intended S20 CROSS young.R both hands on the bar
+intended S20 HAND_EDGE young.near hand enters the frame
+intended S21 ARM_RATIO young.L hangs, arms overhead
+intended S21 CROSS young.R both hands on the bar
+intended S28 HAND_ALONE girl.L wrist behind her other hand
+intended S28 HAND_IN_FACE girl.L hands on her mouth
+intended S31 HAND_EDGE girl.near sleeve enters at the edge
+intended S32 ARM_RATIO girl.R arm lies along the skirt, foreshortened
