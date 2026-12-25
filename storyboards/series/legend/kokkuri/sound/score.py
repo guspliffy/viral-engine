@@ -77,17 +77,17 @@ def FALL(name, a, drop, cut, db):
     s.note("cbs", "Eb2", t, d, g=.95, swell=(.8, 1.25), glide=-1, att=.1, rel=.012, loud=True, hum=False); s.note("vcs", "Eb2", t, d, g=.6, swell=(.8, 1.3), glide=-1, att=.1, rel=.012, loud=True, hum=False, pan=-.2)
     s.note("cbn", "Eb2", t, d, g=.5, swell=(.8, 1.2), glide=-1, att=.1, rel=.012, loud=True, hum=False, pan=.2)
     for j, n in enumerate(["D4", "Eb4", "Ab4"]): s.note("vla", n, a + .03, drop - a - .03, g=.42, swell=(.06, 1.4), glide=1.5, att=.1, rel=.006, loud=True, hum=False, pan=(j - 1) * .5)
-    s.drum(hc.GIANT % "ff_1", drop, .95, dur=.32, fade=.25); s.drum(CLAVE % 3, drop, .5, dur=.2, rate=.62, fade=.12); s.note("spc", "D2", drop, .3, g=1., att=.001, loud=True, hum=False); s.note("cbp", "D2", drop, .6, g=.7, att=.001, loud=True, hum=False)
+    s.drum(hc.GIANT % "ff_1", drop - .008, 1.3, dur=.32, fade=.25); s.drum(CLAVE % 3, drop, .5, dur=.2, rate=.62, fade=.12); s.note("spc", "D2", drop, .3, g=1., att=.001, loud=True, hum=False); s.note("cbp", "D2", drop, .6, g=.7, att=.001, loud=True, hum=False)
     bows(s, "cbs", "D2", drop + .05, cut, step=.95, g=.6, lo=.6, att=.05, rel=.08, loud=True); bows(s, "vcs", "D2", drop + .05, cut, step=1.1, g=.3, lo=.6, att=.05, rel=.08)
     s.end()
-FALL("1 the low string", 0.0, Q["drop1"], S(3), -15.5)
+FALL("1 the low string", 0.0, Q["drop1"], S(3), -13)
 # ==== 3: nothing but the coin.   4: it comes back a semitone lower
-s = Seg("4 a semitone lower", S(4, .06), 0, -20, stop=S(5, .02), damp=.03, pres=1.5); bows(s, "cbs", "Db2", S(4, .06), S(5, .02), step=.68, g=.6, lo=.35, g1=.8, loud=True, att=.12); bows(s, "vcs", "Db2", S(4, .1), S(5, .02), step=.68, g=.35, lo=.3); s.end()
+s = Seg("4 a semitone lower", S(4, .06), 0, -17.5, stop=S(5, .02), damp=.03, pres=1.5); bows(s, "cbs", "Db2", S(4, .06), S(5, .02), step=.68, g=.6, lo=.35, g1=.8, loud=True, att=.12); bows(s, "vcs", "Db2", S(4, .1), S(5, .02), step=.68, g=.35, lo=.3); s.end()
 # ==== 5a: it climbs with the black finger and stops with her slip.   5b: a held breath; at "belongs" it goes only half way home
-s = Seg("5 climbs to the slip", S(5), 0, -16.5, stop=Q["slip5"], damp=.012); d = Q["slip5"] - S(5)
+s = Seg("5 climbs to the slip", S(5), 0, -15, stop=Q["slip5"], damp=.012); d = Q["slip5"] - S(5)
 for i, n, g in [("cbs", "D2", .8), ("vc", "D3", .6), ("vc", "Eb3", .5), ("vla", "A3", .5), ("vla", "Bb3", .4)]: s.note(i, n, S(5), d, g=g, swell=(.12, 1.5), glide=5, att=.06, rel=.008, loud=True, hum=False)
 s.end()
-s = Seg("5 half way home", Q["back5"], 0, -21, stop=S(6), damp=.04, pres=1.2)
+s = Seg("5 half way home", Q["back5"], 0, -18.5, stop=S(6), damp=.04, pres=1.2)
 s.note("cbs", "Eb2", Q["back5"], .28, g=.7, swell=(1.1, .8), glide=-1, att=.02, rel=.05, loud=True, hum=False); s.note("cbs", "D2", Q["back5"] + .25, S(6) - Q["back5"] - .25, g=.6, swell=(1, .8), att=.05, rel=.04, loud=True, hum=False); s.note("cbp", "D2", Q["back5"], .8, g=.8, att=.001, loud=True, hum=False)
 s.note("vas", "Ab3", Q["back5"] + .1, S(6) - Q["back5"] - .1, g=.4, swell=(.5, 1.1), att=.15, rel=.04, hum=False); s.end()
 # ==== 6: a short pull up, the braid: HIT
@@ -95,7 +95,7 @@ s = Seg("6 pull", S(6), 0, -20, stop=Q["yank6"], damp=.008); d = Q["yank6"] - S(
 for i, n in [("vla", "Eb4"), ("vla", "E4"), ("vc", "Eb3")]: s.note(i, n, S(6), d, g=.5, swell=(.06, 1.5), glide=3, att=.15, rel=.006, loud=True, hum=False)
 s.end()
 def HIT(name, t, stop, db, top=("Db4", "D4", "G4", "Ab4"), low=("C2", "Db2", "F#2"), drum=1., damp=.03, wood=.6):
-    s = Seg(name, t, 0, db, stop=stop, damp=damp)
+    t -= .010; s = Seg(name, t, 0, db, stop=stop, damp=damp)                       # the drum head answers late: the blow itself falls on the cue
     s.drum(hc.GIANT % "ff_1", t, drum); s.drum(hc.BD % "fff_1", t, .9 * drum); s.drum(hc.TIMP % (2, "v4"), t, .5); s.drum(CLAVE % 3, t, wood, dur=.25, rate=.7, fade=.15)
     for n in low: s.note("vc", n, t, stop - t, g=.9, swell=(1.4, .5), att=.003, rel=.02, loud=True, hum=False); s.note("spc", n, t, .4, g=.8, att=.001, loud=True, hum=False)
     for j, n in enumerate(top): s.note("vla", n, t, stop - t, g=.55, swell=(1.4, .35), att=.003, rel=.02, loud=True, hum=False, pan=(j - 1.5) * .3)
@@ -105,64 +105,65 @@ HIT("6 HIT braid", Q["yank6"], min(Q["yank6"] + .42, VO0("L05", -.02)), -13.5)
 # ==== THE CLOCK: a heart on a low drum and a low plucked string
 BEATS = []
 def pulse(a, b, bpm, db, bpm1=None, dub=.5, hard=0., stop=None, name=None):
-    s = Seg(name or f"pulse {bpm}", a, 0, db, stop=stop or b, damp=.03 if stop else .2, stem="pulse", pres=1.6); t, k = a, 0
+    s = Seg(name or f"pulse {bpm}", a, 0, db, stop=stop or b, damp=.03 if stop else .2, stem="pulse", pres=1.2); t, k = a, 0
     while t < b - .1:
         u = (t - a) / max(.1, b - a); q = 60 / (bpm + ((bpm1 or bpm) - bpm) * u); n = ["D2", "D2", "Eb2", "D2"][k % 4]; BEATS.append(round(t, 3))
-        s.drum(hc.BD % ("f_1" if hard > .5 else "mp_1"), t, .8, dur=.9, fade=.3); s.drum(HAND % ("f_1" if hard > .5 else "mp_1"), t, .45 + .3 * hard, dur=.6, fade=.2); s.note("cbp", n, t, min(q, .9), g=.75, att=.001, rel=.2, loud=hard > .3, hum=False); s.note("czp", up(n, 12), t, .5, g=.38, att=.001, rel=.15, hum=False)
-        if t + .34 * q < b - .05: s.drum(hc.BD % "mp_1", t + .34 * q, dub, dur=.6, fade=.2); s.drum(HAND % "p_1", t + .34 * q, .3, dur=.4, fade=.15)
+        s.drum(hc.BD % ("f_1" if hard > .5 else "mp_1"), t, .42, dur=.9, fade=.3); s.drum(HAND % ("f_1" if hard > .5 else "mp_1"), t, .6 + .3 * hard, dur=.6, fade=.2); s.note("cbp", n, t, min(q, .9), g=.45, att=.001, rel=.2, loud=hard > .3, hum=False)
+        s.note("czp", up(n, 12), t, .45, g=.8, att=.001, rel=.15, loud=hard > .3, hum=False); s.note("kot", up(n, 12), t, .26, g=.5, att=.001, rel=.16, hum=False); s.drum(LOG % (3 if hard > .5 else 2), t, .5, dur=.3, rate=.8, fade=.2)    # what a phone can play of it: a damped koto string, a hollow wood
+        if t + .34 * q < b - .05: s.drum(hc.BD % "mp_1", t + .34 * q, dub * .6, dur=.6, fade=.2); s.drum(HAND % "p_1", t + .34 * q, .4, dur=.4, fade=.15); s.drum(LOG % 1, t + .34 * q, .45 * dub, dur=.25, rate=.72, fade=.18)
         t += q; k += 1
-    s.end()
-pulse(VO0("L06"), E(7), 66, -20.5); pulse(S(8, .1), E(8), 72, -20)
+    s.end(); return t                                                                     # where the next beat falls: the next stretch goes on from there, without a stumble
+nx = pulse(VO0("L06"), E(7), 66, -17.5); pulse(max(S(8), nx), E(8), 72, -17)
 # ==== 7: one low bow that leans on the word "lie"
-a = FR(7, "B"); s = Seg("7 leans on lie", a, 0, -23.5, stop=S(8, .05), damp=.1, pres=1.5); b = W("L06", "lie")
+a = FR(7, "B"); s = Seg("7 leans on lie", a, 0, -20, stop=S(8, .05), damp=.1, pres=1.5); b = W("L06", "lie")
 bows(s, "cbs", "D2", a, b, step=1., g=.45, lo=.4, g1=.7); s.note("cbs", "D2", b, S(8, .05) - b, g=.8, swell=(1.1, .5), glide=-1, att=.03, rel=.1, loud=True, hum=False); s.note("vas", "Ab3", b, S(8, .05) - b, g=.4, swell=(1, .3), glide=-1, att=.05, rel=.1, hum=False); s.end()
 # ==== 9: the clock stops. A bamboo breath that asks "?" with the tilting head
-t = Q["tilt9"]; s = Seg("9 the flute asks", t - .05, 0, -23, stop=S(10), damp=.05); s.note("flt", "D4", t - .05, .5, g=.6, swell=(.6, 1.1), glide=2.6, att=.05, rel=.12, loud=True, hum=False); s.note("cbp", "D2", t, .7, g=.6, att=.001, rel=.3, hum=False); s.end()
+t = Q["tilt9"]; s = Seg("9 the flute asks", t - .05, 0, -20, stop=S(10), damp=.05); s.note("flt", "D4", t - .05, .5, g=.6, swell=(.6, 1.1), glide=2.6, att=.05, rel=.12, loud=True, hum=False); s.note("cbp", "D2", t, .7, g=.6, att=.001, rel=.3, hum=False); s.end()
 # ==== THE SISTERS' PHRASE
 PH = ["A4", "B4", "D5", "F#5", "E5"]
 def phrase(s, t, q, g=.8, shift=0, ring=1.2, pan=0., inst="kot", **k):
-    for j, n in enumerate(PH): s.note(inst, up(n, shift), t + j * q, ring if j < 4 else ring * 1.5, g=g * (1.15 if j == 3 else 1), pan=pan, **{"att": .001, "rel": .35, **k})
+    for j, n in enumerate(PH): s.note(inst, up(n, shift), t + j * q, ring if j < 4 else ring * 1.5, g=g * (1.15 if j == 3 else 1), pan=pan, hum=False, **{"att": .001, "rel": .35, **k})
 a, cut = Q["laugh10"], Q["snap11"]
-s = Seg("10 the phrase, laughing", a, 0, -18, stop=cut, damp=.008); q = .135; phrase(s, a, q, pan=.3); phrase(s, a + 6 * q, q, shift=-12, g=.7, pan=-.3)
+s = Seg("10 the phrase, laughing", a, 0, -16.5, stop=cut, damp=.008); q = .135; phrase(s, a, q, pan=.3); phrase(s, a + 6 * q, q, shift=-12, g=.7, pan=-.3)
 for j, n in enumerate(["D3", "A3", "F#3", "A3", "D3", "A3", "B2", "F#3", "G2", "D3", "A2", "E3", "D3", "A3"]): s.note("vap" if j % 2 else "czp", n, a + j * q, .25, g=.4, att=.001, rel=.08, hum=False)
 phrase(s, a + 11 * q, q * .8, g=.6, pan=.3); s.end()                                            # and once more, too fast: the jaw bites it off
 # ==== 11: STORM: drums that fall over each other, strings that tear, all of it into the candle dish
 a, r0, r1 = cut + .07, Q["tear11"][0], Q["tear11"][1]; stop = r1 + .55
-s = Seg("11 storm", a, 0, -13, stop=stop, damp=.4); t, k, q = a, 0, .15
+s = Seg("11 storm", a, 0, -11, stop=stop, damp=.4); t, k, q = a, 0, .15
 while t < r1 - .02:
     u = (t - a) / (r1 - a); s.drum(STICK % ("fff_1" if k % 3 == 0 else "f_2" if k % 3 == 1 else "f_1"), t, .7 + .3 * u, dur=.8, fade=.3, pan=[-.4, .4, 0][k % 3])
     if k % 2 == 0: s.drum(hc.GIANT % "ff_2", t, .75, dur=1., fade=.3); s.note("spc", up("D2", [0, 1, 6, 7][k // 2 % 4]), t, .3, g=1., att=.001, loud=True, hum=False)
     t += q * (1 - .45 * u); k += 1
 for j, (i, n) in enumerate([("vla", "D4"), ("vla", "Eb4"), ("vln", "A4"), ("vln", "Bb4"), ("vc", "D3")]): s.note(i, n, a, r0 - a, g=.4, swell=(.5, 1), glide=2, att=.02, rel=.02, loud=True, hum=False); s.note(i, up(n, 2), r0, r1 - r0, g=.6, swell=(.9, 1.5), glide=9, att=.004, rel=.006, loud=True, hum=False, pan=(j - 2) * .25)
-s.drum(hc.GIANT % "ff_1", r1, 1.); s.drum(hc.BD % "fff_1", r1, 1.); s.drum(STICK % "fff_1", r1, .8)
+s.drum(hc.GIANT % "ff_1", r1 - .008, 1.6); s.drum(hc.BD % "fff_1", r1 - .008, 1.5); s.drum(STICK % "fff_1", r1 - .004, 1.2)
 for n in ["C2", "Db2", "F#2"]: s.note("vc", n, r1, stop - r1, g=.9, swell=(1.4, .1), glide=-1, att=.003, rel=.2, loud=True, hum=False)
 s.end()
 # ==== 12: the wax: one line climbs, new bows all the time, to the cut
-a, b = S(12), S(13); s = Seg("12 climbs in the wax", a, 0, -19, stop=b, damp=.02); n12 = max(5, round((b - a) / .5)); st = (b - a) / n12
+a, b = S(12), S(13); s = Seg("12 climbs in the wax", a, 0, -16.5, stop=b, damp=.02); n12 = max(5, round((b - a) / .5)); st = (b - a) / n12
 for k in range(n12):
     u = k / n12
     for i, n, g in [("vc", "D3", .5), ("vc", "Eb3", .4), ("vla", "A3", .35 + .2 * u)]: s.note(i, up(n, k), a + k * st, st + .05, g=g * (.7 + .5 * u), swell=(.35, 1.1), glide=1, att=.05, rel=.05, loud=True, hum=False)
     if u > .45: s.note("vln", up("Bb4", k), a + k * st, st + .05, g=.4 * u, swell=(.3, 1.2), glide=1, att=.06, rel=.04, loud=True, hum=False)
 s.end()
-pulse(FR(12, "B"), S(14, -.02), 84, -20.5)
+pulse(FR(12, "B"), S(14, -.02), 84, -17.5)
 # ==== 13: under the whisper: one bow on the edge of the string
-s = Seg("13 one cold bow", S(13, .1), 0, -26.5, stop=S(14, -.02), damp=.05); bows(s, "psb", "D5", S(13, .1), S(14), step=.8, g=.4, lo=.3, bend=1.5, att=.12, rel=.12); s.end()
+s = Seg("13 one cold bow", S(13, .1), 0, -23.5, stop=S(14, -.02), damp=.05); bows(s, "psb", "D5", S(13, .1), S(14), step=.8, g=.4, lo=.3, bend=1.5, att=.12, rel=.12); s.end()
 # ==== 14 - 16: nothing.   17: the clock is back.   18: the high note of the phrase, and it bends out of tune
-pulse(S(17), E(17), 96, -20); pulse(S(18), E(18), 98, -22.5)
-s = Seg("17 a bow that trembles", S(17, .1), 0, -26, stop=S(18), damp=.1); [bows(s, "vla", n, S(17, .1), S(18), step=.7, g=.35, lo=.35, g1=.6, bend=1) for n in ("A3", "Bb3")]; s.end()
-t = VE("L16", -.32); s = Seg("18 bends out of tune", t, 0, -18.5, stop=E(18, .04), damp=.05)     # the same string, let go slowly: the glide starts late
+nx = pulse(S(17), E(17), 96, -17); nx = pulse(max(S(18), nx), E(18), 98, -20)
+s = Seg("17 a bow that trembles", S(17, .1), 0, -22, stop=S(18), damp=.1); [bows(s, "vla", n, S(17, .1), S(18), step=.7, g=.35, lo=.35, g1=.6, bend=1) for n in ("A3", "Bb3")]; s.end()
+t = VE("L16", -.32); s = Seg("18 bends out of tune", t, 0, -16.5, stop=E(18, .04), damp=.05)     # the same string, let go slowly: the glide starts late
 k0 = min((z for z in bank.notes["kot"] if z[1] == "f"), key=lambda z: abs(z[0] - midi("F#5"))); r, x = bank.load(k0[2], False); n = int((E(18, .04) - t) * SR); u = np.arange(n) / SR
 pos = np.cumsum(2 ** ((midi("F#5") - k0[0] - 1.45 * np.clip((u - .2) / max(.2, u[-1] - .35), 0, 1) ** 1.3) / 12)) * r / SR; s.c.put(np.stack([np.interp(pos, np.arange(len(x)), x[:, c], right=0) for c in (0, 1)], 1), 0, .9); s.end()
 # ==== 19: she is sure. One thin warm string that goes on into the glide of the coin; it is gone when the coin stands still
-pulse(S(19), Q["scrape20"][0], 104, -20.5)
-a, b = S(19, .2), Q["scrape20"][1]; s = Seg("19 a thin hope", a, 0, -26, stop=b, damp=.015); bows(s, "vno", "F#5", a, b, step=.95, g=.4, lo=.5, att=.14, rel=.12); s.end()
+pulse(max(S(19), nx), Q["scrape20"][0], 104, -17.5)
+a, b = S(19, .2), Q["scrape20"][1]; s = Seg("19 a thin hope", a, 0, -23, stop=b, damp=.015); bows(s, "vno", "F#5", a, b, step=.95, g=.4, lo=.5, att=.14, rel=.12); s.end()
 # ==== 20: it swerves: HIT at the turn, a second blow as it stands on YES
 HIT("20 HIT swerve", Q["swerve20"][0], S(21), -12.5, top=("Eb4", "E4", "A4", "Bb4"), damp=.12)
-s = Seg("20 YES", Q["swerve20"][1], .9, -18); s.drum(hc.GIANT % "ff_2", Q["swerve20"][1], .9, dur=.8); s.drum(hc.BD % "ff_1", Q["swerve20"][1], .7, dur=.7); s.end()
+t = Q["swerve20"][1] - .010; s = Seg("20 YES", t, .9, -17); s.drum(hc.GIANT % "ff_2", t, .9, dur=.8); s.drum(hc.BD % "ff_1", t, .7, dur=.7); s.end()
 # ==== 21 - 23: the fastest clock; one string climbs from the finger to the shove and stops in the middle of a bow
 sh = Q["shove24"]
-pulse(S(21), S(23), 124, -19.5, dub=.45); pulse(S(23), sh, 138, -15.5, bpm1=160, hard=1., dub=.8, stop=sh, name="heart 23")
-s = Seg("21 thin and high", S(21, .1), 0, -26.5, stop=S(22), damp=.05); bows(s, "vns", "Bb5", S(21, .1), S(22), step=.6, g=.4, lo=.4, bend=1, loud=True); s.end()
+nx = pulse(S(21), S(22), 124, -16.5, dub=.45); nx = pulse(max(S(22), nx), S(23), 124, -19.5, dub=.3); pulse(max(S(23), nx), sh, 138, -15.5, bpm1=160, hard=1., dub=.8, stop=sh, name="heart 23")
+s = Seg("21 thin and high", S(21, .1), 0, -22.5, stop=S(22), damp=.05); bows(s, "vns", "Bb5", S(21, .1), S(22), step=.6, g=.4, lo=.4, bend=1, loud=True); s.end()
 a = S(22); s = Seg("22 the climb", a, 0, -15.5, stop=sh, damp=.008); n22 = max(6, round((sh - a) / .42)); st = (sh - a) / n22
 for k in range(n22):
     u = k / n22; m = 12 * u ** 1.2; m1 = 12 * ((k + 1) / n22) ** 1.2; sw = (.4 + .4 * u, 1.15); kw = dict(swell=sw, glide=m1 - m, att=.05, rel=.012 if k == n22 - 1 else .05, hum=False)
@@ -171,23 +172,23 @@ for k in range(n22):
     if u > .6: s.note("vln", up("D5", m), a + k * st, st + .05, g=.6 * u ** 2, loud=True, **kw); s.note("vln", up("Eb5", m), a + k * st, st + .05, g=.5 * u ** 2, loud=True, **kw)
 s.end()
 # ==== 24: the clock is dead for good. Her body on the floor: one low blow, damped; then nothing at all
-s = Seg("24 thud", Q["thud24"], 0, -13.5, stop=Q["thud24"] + .24, damp=.12); s.drum(hc.GIANT % "ff_1", Q["thud24"], 1., dur=.4); s.drum(hc.BD % "fff_2", Q["thud24"], 1., dur=.4); s.end()
+t = Q["thud24"] - .010; s = Seg("24 thud", t, 0, -13.5, stop=Q["thud24"] + .24, damp=.12); s.drum(hc.GIANT % "ff_1", t, 1., dur=.4); s.drum(hc.BD % "fff_2", t, 1., dur=.4); s.end()
 # ==== 25B: the last note of the phrase, alone
-t = WE("L20", "slipping", .06); s = Seg("25 one note", t, 1.6, -21.5); s.note("kov", "E5", t, 1.6, g=.8, att=.001, rel=.6, hum=False); s.end()
+t = WE("L20", "slipping", .06); s = Seg("25 one note", t, 1.6, -19.5); s.note("kov", "E5", t, 1.6, g=.8, att=.001, rel=.6, hum=False); s.end()
 # ==== 26: she is dragged off: low strings swell under it and are gone in the middle of the word
-a, cut = W("L21", "I"), VE("L21"); s = Seg("26 the dark closes", a, 0, -16, stop=cut, damp=.012)
+a, cut = W("L21", "I"), VE("L21"); s = Seg("26 the dark closes", a, 0, -12.5, stop=cut, damp=.012)
 for j, (i, n) in enumerate([("cb", "D2"), ("vc", "Eb2"), ("vc", "A2"), ("vla", "D3"), ("vla", "Ab3")]): s.note(i, n, a + .12 * j, cut - a - .12 * j, g=.6, swell=(.04, 1.6), glide=2, att=.2, rel=.006, loud=True, hum=False, pan=(j - 2) * .25)
 s.end()
 # ==== 27: nothing.   28: "leave": one low string stays; a second one rubs against it as a hand comes over the edge
-a, b = Q["leave28"], S(29, .1); s = Seg("28 one string stays", a, 0, -21, stop=b, damp=.12, pres=1.5); bows(s, "cbs", "D2", a, b, step=.85, g=.6, lo=.5, loud=True, att=.1); bows(s, "vcs", "D2", a, b, step=1., g=.3, lo=.4)
+a, b = Q["leave28"], S(29, .1); s = Seg("28 one string stays", a, 0, -18.5, stop=b, damp=.12, pres=1.5); bows(s, "cbs", "D2", a, b, step=.85, g=.6, lo=.5, loud=True, att=.1); bows(s, "vcs", "D2", a, b, step=1., g=.3, lo=.4)
 h = Q["hand28"]; s.note("vas", "Eb4", h, b - h, g=.5, swell=(.05, 1.3), glide=-.5, att=.2, rel=.05, loud=True, hum=False); s.note("vas", "D4", h, b - h, g=.4, swell=(.05, 1.2), att=.2, rel=.05, hum=False); s.end()
 # ==== 29: the phrase, whole and slow; the high note is there when the hand lies down
 h, a = Q["hand29"], S(29, .1); q = min(.56, (h - a) / 3); a = h - 3 * q; P29 = [round(a + j * q, 3) for j in range(5)]
-s = Seg("29 the phrase, whole", a, 0, -19.5, stop=S(30, -.1), damp=.25); phrase(s, a, q, ring=1.9, inst="kov", rel=.5)
+s = Seg("29 the phrase, whole", a, 0, -17, stop=S(30, -.1), damp=.25); phrase(s, a, q, ring=1.9, inst="kov", rel=.5)
 b = S(30, -.1); s.note("vcs", "D3", a, h - a + .1, g=.5, swell=(.4, 1), att=.2, rel=.15, hum=False); s.note("vcs", "B2", h, b - h, g=.6, swell=(.9, .5), att=.12, rel=.3, hum=False); s.note("cbs", "B1", h, b - h, g=.4, swell=(.8, .4), att=.15, rel=.3, hum=False); s.note("vas", "D4", h, b - h, g=.25, swell=(.7, .4), att=.2, rel=.3, hum=False); s.end()
 # ==== 30: frame 0 again; and the first note of the phrase after her question.   31: nothing
-FALL("30 the low string again", S(30), Q["drop30"], S(31), -16)
-t = VE("L25", .07); s = Seg("30 the first note", t, 0, -20.5, stop=S(31), damp=.04); s.note("kov", "A4", t, S(31) - t, g=.8, att=.001, rel=.05, hum=False); s.end()
+FALL("30 the low string again", S(30), Q["drop30"], S(31), -13.5)
+t = VE("L25", .07); s = Seg("30 the first note", t, 0, -18, stop=S(31), damp=.04); s.note("kov", "A4", t, S(31) - t, g=.8, att=.001, rel=.05, hum=False); s.end()
 
 # ==== THE COIN (board.mjs coinAt, the same curves)
 rdx = lambda p: np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).astype(float)
@@ -213,9 +214,9 @@ def scrape(name, q, way, db, length=1., bright=1., stop=1., squeal=.5):
     lay("coin", q[0], np.stack([y, y], 1)); ROWS.append((name, q[0], q[1], db))
 def way3(t): u = lin(t, Q["scrape3"]); return np.where(u < .16, .1 * ease(np.clip(u / .16, 0, 1)), np.where(u < .3, .1, .1 + .9 * np.clip((u - .3) / .7, 0, 1) ** .7))
 scrape("SCRAPE 3", Q["scrape3"], way3, -10.5, squeal=.6)
-scrape("SCRAPE 10", Q["scrape10"], lambda t: ease(lin(t, Q["scrape10"])), -13.5, length=.55, squeal=.7)
+scrape("SCRAPE 10", Q["scrape10"], lambda t: ease(lin(t, Q["scrape10"])), -15.5, length=.55, squeal=.7)
 scrape("tear 11", Q["tear11"], lambda t: lin(t, Q["tear11"]) ** 1.6, -13, length=1.2, stop=.6, squeal=.8)
-scrape("SCRAPE 15", Q["scrape15"], lambda t: lin(t, Q["scrape15"]) * .94 + .06 * ease(lin(t, Q["scrape15"])), -11, length=1.4, squeal=.55)
+scrape("SCRAPE 15", Q["scrape15"], lambda t: lin(t, Q["scrape15"]) * .94 + .06 * ease(lin(t, Q["scrape15"])), -12, length=1.4, squeal=.55)
 scrape("SCRAPE 20 glide", Q["scrape20"], lambda t: ease(lin(t, Q["scrape20"])), -21, length=.5, bright=.6, stop=.0, squeal=.25)
 scrape("SCRAPE 20 swerve", Q["swerve20"], lambda t: 1 - (1 - lin(t, Q["swerve20"])) ** 2.2, -10.5, length=1.1, squeal=.9)
 

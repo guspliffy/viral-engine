@@ -45,7 +45,7 @@ const add = (file, t0, chain, p = 0) => {
 const rate = (r) => `asetrate=${Math.round(44100 * r)},aresample=44100,`, HP = "highpass=f=250,", LP = (h) => `lowpass=f=${h},`;
 
 // ---- voices: [dB over the usual level, eq]
-const LIFT36 = "equalizer=f=4300:t=o:w=1.3:g=3.8,", VOX = { N: [1.2, ""], M: [1.4, ""], Y: [1.4, ""], L05: [2.2, "equalizer=f=240:t=o:w=1.4:g=2.5,equalizer=f=3000:t=o:w=1.4:g=2,"], L22: [1.8, ""], L23: [2.2, ""], L24: [1.4, LIFT36], L26: [2.0, LIFT36 + "equalizer=f=190:t=o:w=1.2:g=2,"], L09: [2.4, ""], L10: [2.0, ""] };
+const LIFT36 = "equalizer=f=4300:t=o:w=1.3:g=3.8,", VOX = { N: [1.2, ""], M: [1.4, ""], Y: [1.4, ""], L05: [2.2, "equalizer=f=240:t=o:w=1.4:g=2.5,equalizer=f=3000:t=o:w=1.4:g=2,"], L22: [1.8, ""], L23: [2.2, ""], L24: [1.4, LIFT36], L26: [2.0, LIFT36 + "equalizer=f=190:t=o:w=1.2:g=2,"], L09: [4.4, ""], L11: [2.8, ""], L10: [2.0, ""] };
 const VG = {}, STOPAT = { L21: VE("L21", 0.004) };                       // L21 is cut dead in the middle of "so.."
 for (const id of ORDER) {
   const p = `${VO}/${id}.wav`, [db, ex] = VOX[id] ?? VOX[LINE[id].spk] ?? [0, ""], at = LINE[id].at;
@@ -65,10 +65,10 @@ wet("L25", -5);                                                                 
 // ---- score, clock and coin are already on the board clock
 const ON = process.env.ONLY, speech = ORDER.flatMap((id) => TJ.lines[id].voiced.map(([a, b]) => [a, b])).reduce((o, [a, b]) => { const l = o.at(-1); if (l && a - l[1] < 0.45) l[1] = Math.max(l[1], b); else o.push([a, b]); return o; }, []);
 const under = (dip) => `(1-${(1 - lin(-dip)).toFixed(4)}*min(1,${speech.map(([a, b]) => { const s = Math.max(0, a - 0.14); return `min(clip((t-${s.toFixed(3)})/0.12,0,1),clip((${(b + 0.22).toFixed(3)}-t)/0.2,0,1))`; }).join("+")}))`;
-BUS = "coin"; add(D + "sound/coin.ogg", 0, `volume='${(1 / SC.scale.coin).toFixed(4)}*${under(5)}':eval=frame`);
+BUS = "coin"; add(D + "sound/coin.ogg", 0, `volume='${(1 / SC.scale.coin).toFixed(4)}*${under(3)}':eval=frame`);
 BUS = ON === "fx" ? "off" : "re";
-add(D + "sound/score.ogg", 0, `volume='${(1 / SC.scale.score).toFixed(4)}*${under(6)}':eval=frame`, "st");
-add(D + "sound/pulse.ogg", 0, `volume='${(1 / SC.scale.pulse).toFixed(4)}*${under(3)}':eval=frame`, "st");
+add(D + "sound/score.ogg", 0, `volume='${(1 / SC.scale.score).toFixed(4)}*${under(3.5)}':eval=frame`, "st");
+add(D + "sound/pulse.ogg", 0, `volume='${(1 / SC.scale.pulse).toFixed(4)}*${under(2)}':eval=frame`, "st");
 
 BUS = ON === "music" ? "off" : "re";
 // ---- one sound: peak in dBFS, its loudest moment at t (through shelf: quiet lead-in skipped); on = its start at t; p = place
@@ -116,7 +116,7 @@ const chatter = (a, b, db, k0 = 0) => { for (let t = a, i = k0; t < b - 0.03; t 
 // ==== 1 and 30: IT COMES DOWN: a breath, dry wood that creaks faster and faster, and stops dead
 const fall = (n, drop, moon) => {
   const a = S(n); neck(a, drop - a - 0.004, -9, 1); one("hinge-squeal", a + 0.02, -21, drop - a - 0.02, { on: true, pre: rate(0.6) + HP, fo: 0.01, fi: 0.04 });
-  one("thump-wood", drop, -8, 0.3, { take: 1, pre: rate(0.9), fo: 0.2 }); one("bone-clack-earth", drop, -11, 0.2, { take: 3, fo: 0.1 });
+  one("thump-wood", drop, -5, 0.3, { take: 1, pre: rate(0.9), fo: 0.2 }); one("bone-clack-earth", drop, -11, 0.2, { take: 3, fo: 0.1 });
   if (!moon) breath("iz-wetbreath", 0, a, -13, 0.8, { pre: rate(0.72) });
   one("lt-joints", drop + 0.1, -17, 0.5, { on: true, pre: rate(0.75), p: moon ? 0.25 : 0 });                                     // the neck above goes on settling
 };
@@ -130,7 +130,7 @@ breath("s2-scared", 1, S(2, 0.02), -18, 0.19, { p: 0.15, fo: 0.05 }); cloth(VE("
 breath("iz-wetbreath", 1, S(4, 0.02), -14, 0.6, { pre: rate(0.7), p: 0.45 }); breath("low-breath", 0, VE("L03", -0.02), -13, 0.62, { pre: rate(0.95), p: 0.45, stop: S(5) }); one("iz-drool", S(4, 0.9), -20, 0.4, { on: true, take: 0, p: 0.4 });
 candle(S(4), E(5), -45);
 // ==== 5: the third finger: four joints, a wet tap, it pushes; she slips
-[-0.24, -0.17, -0.105, -0.05].forEach((s, i) => joint(Q.black5 + s, -14 + i, i, 0.1, 0.75)); one("splat", Q.black5, -12, 0.25, { pre: rate(1.5), fo: 0.12 }); claw(Q.black5, -10, 1); cut("coin-wood", 1, 0, Q.black5, -13, 0.05, { fi: 0.001, fo: 0.03 });
+[-0.24, -0.17, -0.105, -0.05].forEach((s, i) => joint(Q.black5 + s, -14 + i, i, 0.1, 0.75)); one("splat", Q.black5, -14, 0.25, { pre: rate(1.5), fo: 0.12 }); claw(Q.black5, -10, 1); cut("coin-wood", 1, 0, Q.black5 - 0.004, -7, 0.05, { fi: 0.001, fo: 0.03 });
 one("fx:wax-tip", Q.slip5 - 0.17, -13, 0.18, { on: true, pre: rate(1.25), fo: 0.01 }); breath("s2-scared", 3, Q.slip5 + 0.02, -15, 0.5, { p: 0.1 });
 chatter(F(5, "B", 0.05), Q.back5 - 0.06, -23); one("hand-pat", Q.back5 + 0.12, -15, 0.2, { take: 1, pre: rate(1.3) }); cut("coin-wood", 0, 0, Q.back5 + 0.12, -14, 0.06, { fi: 0.001, fo: 0.04 }); breath("hiss-mouth", 0, VE("L04", 0.02), -20, 0.25);
 // ==== 6: out of wet fur; the braid; her head
@@ -155,14 +155,14 @@ one("fx:laugh-yui", Q.laugh10, -8, 2, { on: true, p: 0.35, stop: Q.snap11 - 0.00
 // ==== 11: SNAP: bone, wood, teeth, two frames. Then the storm
 const SN = Q.snap11, [T0, T1] = Q.tear11;
 one("teeth-snap", SN, -3, 0.066, { pre: rate(0.8), fo: 0.03 }); one("neck-snap", SN, -5, 0.066, { fo: 0.03 }); one("jg-hyoshigi", SN, -4, 0.066, { pre: rate(0.8), fo: 0.03 }); one("branch-crack", SN, -6, 0.066, { take: 0, fo: 0.03 });
-one("wind-gust", SN + 0.08, -10, T1 - SN + 0.25, { on: true, pre: rate(1.3), fi: 0.06, fo: 0.3 }); one("fire-whoosh", SN + 0.2, -13, 0.8, { pre: HP, fo: 0.3 });
+one("wind-gust", SN + 0.08, -13, T1 - SN + 0.25, { on: true, pre: rate(1.3), fi: 0.06, fo: 0.3 }); one("fire-whoosh", SN + 0.2, -16, 0.8, { pre: HP, fo: 0.3 });
 one("bs-nails-wood", SN + 0.12, -8, T0 - SN - 0.1, { take: 0, on: true, pre: "atrim=start=1.2,asetpts=PTS-STARTPTS," + rate(1.3), p: "-0.8+1.6*clip((t-" + SN.toFixed(2) + ")/1,0,1)", fo: 0.05 });
-one("mp-scratch", T0, -7, T1 - T0, { take: 1, on: true, pre: rate(1.1), p: 0.4, fo: 0.02 }); one("paper-rip", T0 + 0.05, -8, T1 - T0, { pre: rate(0.95), p: -0.2, fo: 0.03 }); one("ks-cloth-rip", T0 + 0.2, -11, 0.3, { take: 0 });
-one("metal-clank", T1, -5, 0.8, { pre: rate(0.75), fo: 0.5 }); one("pot-bang", T1, -5, 0.5, { fo: 0.3 }); one("spoon-cup", T1 + 0.1, -13, 0.3, { pre: rate(0.7) }); one("splat", T1 + 0.09, -13, 0.4, { pre: rate(1.1) }); one("thump-wood", T1, -6, 0.4, { take: 0 });
+one("mp-scratch", T0, -9, T1 - T0, { take: 1, on: true, pre: rate(1.1), p: 0.4, fo: 0.02 }); one("paper-rip", T0 + 0.05, -10, T1 - T0, { pre: rate(0.95), p: -0.2, fo: 0.03 }); one("ks-cloth-rip", T0 + 0.2, -11, 0.3, { take: 0 });
+one("metal-clank", T1, -1, 0.8, { pre: rate(0.75), fo: 0.5 }); one("pot-bang", T1, -1, 0.5, { fo: 0.3 }); one("spoon-cup", T1 + 0.1, -13, 0.3, { pre: rate(0.7) }); one("splat", T1 + 0.09, -13, 0.4, { pre: rate(1.1) }); one("thump-wood", T1, -2, 0.4, { take: 0 });
 cloth(T0 + 0.05, -14, 0, 0.5, -0.5); cloth(T0 + 0.1, -14, 5, 0.5, 0.5); breath("breath-panic", 0, T1 + 0.3, -17, 1.2, { p: -0.3 }); breath("s2-scared", 2, T1 + 0.55, -18, 0.6, { p: 0.3 });
 [0.28, 0.42, 0.52, 0.6, 0.66, 0.71].forEach((s, i) => cut("metal-clank", 0, 0.65, T1 + s, -18 - 2 * i, 0.07, { pre: rate(0.75), fo: 0.05, fi: 0.001 })); candle(T1 + 0.5, E(11), -41);
 // ==== 12: hot wax in two waves; her mouth stays shut
-Q.wax12.forEach((t, i) => { one("cg-iron-hiss", t, -10 + i, [0.95, 1.5][i], { take: i, on: true, pre: HP + "lowpass=f=9000,", fi: 0.05, fo: 0.5 }); one("sizzle", t + 0.02, -13, 0.8, { on: true, fi: 0.03, fo: 0.4 }); one("splat", t, -13, 0.3, { pre: rate(1.3 - 0.2 * i) }); });
+Q.wax12.forEach((t, i) => { one("cg-iron-hiss", t, -5 + i, [0.95, 1.5][i], { take: i, on: true, pre: HP + "lowpass=f=9000,", fi: 0.012, fo: 0.5 }); one("sizzle", t + 0.02, -8, 0.8, { on: true, fi: 0.03, fo: 0.4 }); one("splat", t, -13, 0.3, { pre: rate(1.3 - 0.2 * i) }); });
 breath("gasp", 1, Q.wax12[0] + 0.08, -15, 0.3, { p: -0.2 }); chatter(Q.wax12[0] + 0.15, F(12, "B"), -19, 2);
 one("fx:scream-1", WE("L12", "hand", 0.04), -6, 0.6, { on: true, fo: 0.06, p: -0.1 }); one("fx:scream-2", VE("L12", 0.06), -6, 0.4, { on: true, fo: 0.05, p: -0.1 }); breath("sniff-real", 0, W("L12", "let", 0.02), -23, 0.6, { p: -0.1 });
 candle(S(12), E(13), -44);
@@ -192,9 +192,9 @@ one("body-fall", TH, -5, 0.28, { p: 0.35, fo: 0.12 }); one("thump-wood", TH, -7,
 const [G0, G1] = Q.grip26, DEAD = VE("L21");
 for (let i = 0; i < 5; i++) joint(G0 + 0.04 + (G1 - G0) * i / 5, -11, i, 0.2, 0.7); one("leather-rub", G0 + 0.1, -16, 0.6, { on: true, pre: rate(0.8), p: 0.2, fi: 0.1 }); cloth(G0 + 0.2, -17, 1, 0.5, 0.2);
 { const DR = [[0, 1.2, 0.42], [1, 1.02, 0.4], [0, 2.03, 0.26], [1, 1.7, 0.3], [0, 1.45, 0.22], [1, 2.32, 0.18]]; let t = G1 - 0.02, i = 0, gap = 0.5; const span = DEAD - t;
-  while (t < DEAD - 0.06) { const u = (t - G1 + 0.02) / span, [k, ss, L] = DR[i % 6], r = 0.85 + 0.45 * u, len = Math.min(L / r + 0.05, gap + 0.06, DEAD - t); cut("jg-tatami", k, ss, t, -15 + 7 * u, len, { pre: rate(r) + "highpass=f=120,", fo: Math.min(0.08, len / 3), fi: 0.02, p: 0.3 * (1 - u) }); if (i % 2) cloth(t, -21 + 5 * u, i, Math.min(0.3, DEAD - t), 0.2); t += gap; gap = Math.max(0.17, gap * 0.83); i++; }
-  one("jg-tatami", G1 + 0.5, -14, DEAD - G1 - 0.5, { take: 1, on: true, pre: "atrim=start=1.0,asetpts=PTS-STARTPTS," + rate(1.15) + "highpass=f=150,", fi: 1.0, fo: 0.006 });
-  one("nails-table", DEAD - 0.5, -13, 0.5, { take: 1, pre: rate(1.1), on: true, fi: 0.2, fo: 0.006, p: 0.3 }); }
+  while (t < DEAD - 0.06) { const u = (t - G1 + 0.02) / span, [k, ss, L] = DR[i % 6], r = 0.85 + 0.45 * u, len = Math.min(L / r + 0.05, gap + 0.06, DEAD - t); cut("jg-tatami", k, ss, t, -10 + 7 * u, len, { pre: rate(r) + "highpass=f=120,", fo: Math.min(0.08, len / 3), fi: 0.02, p: 0.3 * (1 - u) }); if (i % 2) cloth(t, -16 + 5 * u, i, Math.min(0.3, DEAD - t), 0.2); t += gap; gap = Math.max(0.17, gap * 0.83); i++; }
+  one("jg-tatami", G1 + 0.5, -9, DEAD - G1 - 0.5, { take: 1, on: true, pre: "atrim=start=1.0,asetpts=PTS-STARTPTS," + rate(1.15) + "highpass=f=150,", fi: 1.0, fo: 0.006 });
+  one("nails-table", DEAD - 0.5, -8, 0.5, { take: 1, pre: rate(1.1), on: true, fi: 0.2, fo: 0.006, p: 0.3 }); }
 // ==== 27: nothing. The coin stops dead under a finger. Then the voice, out of the mouth
 cut("coin-wood", 0, 0, Q.turn27, -9, 0.05, { fi: 0.001, fo: 0.03, p: -0.3 }); one("tk-tik", Q.turn27, -12, 0.06, { take: 1, fo: 0.03, p: -0.3 });
 breath("dr-breath", 3, V0("L23", -0.44), -12, 0.42, { pre: "atrim=start=1.0,asetpts=PTS-STARTPTS," + rate(0.8), fo: 0.06 });                     // it draws a breath: "I"
@@ -202,10 +202,10 @@ breath("dr-breath", 3, V0("L23", -0.44), -12, 0.42, { pre: "atrim=start=1.0,aset
 const LV = Q.leave28, OUT = Q.out28, HA = Q.hand28;
 one("blow-out", OUT, -9, 1.0, { take: 0, pre: rate(0.8), fo: 0.4 }); breath("iz-wetbreath", 0, OUT - 0.1, -12, 0.95, { pre: rate(0.62), fo: 0.4 }); one("snuff", OUT + 0.12, -14, 0.6);
 fur(LV + 0.05, -14, 0.8, 0, -0.1); neck(LV + 0.1, 0.5, -16, 0, -0.1); fur(OUT + 0.5, -17, 0.8, 2, 0.1);
-{ let i = 0; const end = S(29, 0.75); for (let t = OUT + 0.22; t < end; t += [0.13, 0.08, 0.19, 0.11, 0.24][i++ % 5]) { const u = (t - OUT) / (end - OUT), lpf = LP(Math.round(5200 * (1 - u) + 700)), p = -0.1 + 0.8 * u; claw(t, -11 - 14 * u, i, lpf, p); if (i % 3 === 0) one("heavy-stair", t + 0.02, -12 - 12 * u, 0.4, { take: i % 8, pre: lpf, p }); if (i % 4 === 1) one("ax-creak", t, -16 - 10 * u, 0.4, { take: i % 5, pre: rate(0.8) + lpf, p }); } }
+{ let i = 0; const end = S(29, 0.75); for (let t = OUT + 0.22; t < end; t += [0.13, 0.08, 0.19, 0.11, 0.24][i++ % 5]) { const u = (t - OUT) / (end - OUT), lpf = LP(Math.round(5200 * (1 - u) + 700)), p = -0.1 + 0.8 * u; claw(t, -8 - 11 * u, i, lpf, p); if (i % 3 === 0) one("heavy-stair", t + 0.02, -9 - 10 * u, 0.4, { take: i % 8, pre: lpf, p }); if (i % 4 === 1) one("ax-creak", t, -12 - 9 * u, 0.4, { take: i % 5, pre: rate(0.8) + lpf, p }); } }
 cloth(HA, -19, 2, 0.5, 0.3); one("hand-pat", HA + 0.08, -20, 0.25, { take: 2, pre: rate(0.9) + LP(2500), p: 0.3 }); bed([["wind-whistle", 0], ["bs-wind", 0]], OUT + 0.35, S(31), -43, { pre: "highpass=f=250,lowpass=f=2500,", fi: 0.8, fo: 0.02 });
 // ==== 29: a sleeve that is far too long, a hand laid down like a mother's
-cloth(S(29, 0.35), -20, 1, 0.8, 0.3); one("mp-fringe", S(29, 0.5), -23, 0.7, { on: true, pre: HP, fi: 0.15, p: 0.3 }); one("iz-handlaid", Q.hand29, -11, 0.5, { pre: LP(4500), p: 0.15 }); one("hand-pat", Q.hand29, -15, 0.3, { take: 1, pre: rate(0.75) + LP(1800), p: 0.15 }); breath("s2-scared", 2, Q.hand29 + 0.32, -20, 0.4, { p: -0.1 });
+cloth(S(29, 0.35), -20, 1, 0.8, 0.3); one("mp-fringe", S(29, 0.5), -23, 0.7, { on: true, pre: HP, fi: 0.15, p: 0.3 }); one("iz-handlaid", Q.hand29, -7, 0.5, { pre: LP(4500), p: 0.15 }); one("hand-pat", Q.hand29, -15, 0.3, { take: 1, pre: rate(0.75) + LP(1800), p: 0.15 }); breath("s2-scared", 2, Q.hand29 + 0.32, -20, 0.4, { p: -0.1 });
 // ==== 30: the same creak, the same stop; but no breath of a beast: hair
 fall(30, Q.drop30, true); one("iz-hairfinger", Q.drop30 + 0.1, -19, 0.5, { on: true, pre: HP, p: 0.3 });
 // ==== 31: nothing but her breath
@@ -225,18 +225,19 @@ const HOLES = [
 // ---- mix, master (the end is laid before the beginning, so that filters and limiter know the loop)
 const k = ins.length / 2, pre = `${TMP}/pre.wav`, rest = `${TMP}/rest.wav`, coin = `${TMP}/coin.wav`;
 const mixbus = (b, o) => { const a = bus.map((v, i) => (v === b ? `[a${i}]` : "")).filter(Boolean); return a.join("") + `amix=inputs=${a.length}:normalize=0:dropout_transition=0,apad=whole_dur=${DUR.toFixed(4)}${o}`; };
-// EXTRA = the fix pass: under these lines the measurement found the rest too close; it steps back further [line, dB]
-const EXTRA = [].map(([id, d]) => { const l = LINE[id]; return `(1-${(1 - lin(-d)).toFixed(4)}*min(clip((t-${(l.at - 0.14).toFixed(2)})/0.12,0,1),clip((${(l.end + 0.2).toFixed(2)}-t)/0.2,0,1)))`; });
-const GATE = `volume='${[...HOLES.map(([a, b]) => `(1-min(clip((t-${a.toFixed(3)})/0.008,0,1),clip((${b.toFixed(3)}-t)/0.008,0,1)))`), ...EXTRA].join("*")}':eval=frame`;
+// the band of the voices (1 to 4 kHz) steps back further under the lines, the drums and the low strings stay: MID dB everywhere, EXTRA = the fix pass [line, dB more]
+const MID = 4, EXTRA = [["L11", 10], ["L09", 10], ["L19", 6], ["L21", 2]], WIDE = [["L11", 3]], band = (d) => `volume='${[`(1-${(1 - lin(-d)).toFixed(4)}*min(1,${ORDER.map((id) => { const l = LINE[id], s = Math.max(0, l.at - 0.10); return `min(clip((t-${s.toFixed(3)})/0.08,0,1),clip((${(l.end + 0.14).toFixed(3)}-t)/0.12,0,1))`; }).join("+")}))`, ...EXTRA.map(([id, x]) => { const l = LINE[id]; return `(1-${(1 - lin(-x)).toFixed(4)}*min(clip((t-${(l.at - 0.08).toFixed(3)})/0.06,0,1),clip((${(l.end + 0.1).toFixed(3)}-t)/0.08,0,1)))`; })].join("*")}':eval=frame`;
+const carve = (n) => `asetnsamples=128,acrossover=split=900 5000:order=4th[${n}1][${n}2][${n}3];[${n}2]${band(MID)}[${n}4];[${n}1][${n}4][${n}3]amix=inputs=3:normalize=0`;
+const GATE = `volume='${[...HOLES.map(([a, b]) => `(1-min(clip((t-${a.toFixed(3)})/0.008,0,1),clip((${b.toFixed(3)}-t)/0.008,0,1)))`), ...WIDE.map(([id, x]) => { const l = LINE[id]; return `(1-${(1 - lin(-x)).toFixed(4)}*min(clip((t-${(l.at - 0.08).toFixed(3)})/0.06,0,1),clip((${(l.end + 0.1).toFixed(3)}-t)/0.08,0,1)))`; })].join("*")}':eval=frame`;
 if (ON) f.push(bus.map((v, i) => (v === "off" ? `[a${i}]` : "")).join("") + `amix=inputs=${bus.filter((v) => v === "off").length}:normalize=0,anullsink`);      // ONLY=music | fx: the rest bus without the other (for measuring)
-const END = `atrim=0:${DUR.toFixed(4)}`, graph = f.join(";") + ";" + mixbus("vo", ",acompressor=threshold=-18dB:ratio=2.2:attack=5:release=120:makeup=1.2,asplit=2[v][sc]") + ";" + mixbus("coin", ",asplit=2[q][qo]") + ";" + mixbus("re", "[r0]") +
-  `;[r0][sc]sidechaincompress=threshold=0.03:ratio=2:attack=20:release=200:makeup=1,asetnsamples=64,${GATE},asplit=2[r][ro];[v][q][r]amix=inputs=3:normalize=0,${END}[out];[ro]${END}[rest];[qo]${END}[coin]`;
+const END = `atrim=0:${DUR.toFixed(4)}`, graph = f.join(";") + ";" + mixbus("vo", ",acompressor=threshold=-18dB:ratio=2.2:attack=5:release=120:makeup=1.2,asplit=2[v][sc]") + ";" + mixbus("coin", `,${carve("c")},asplit=2[q][qo]`) + ";" + mixbus("re", "[r0]") +
+  `;[r0][sc]sidechaincompress=threshold=0.03:ratio=2:attack=20:release=200:makeup=1,${carve("m")},asetnsamples=64,${GATE},asplit=2[r][ro];[v][q][r]amix=inputs=3:normalize=0,${END}[out];[ro]${END}[rest];[qo]${END}[coin]`;
 const O = ["-ar", "44100", "-ac", "2", "-c:a", "pcm_f32le"];
 ff(...ins, "-filter_complex_threads", "2", "-filter_complex", graph, "-map", "[out]", ...O, pre, "-map", "[rest]", ...O, rest, "-map", "[coin]", ...O, coin);
 const loud = (p) => { const e = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", p, "-af", "ebur128=peak=true", "-f", "null", "-"], { encoding: "utf8" }).stderr, s = e.slice(e.lastIndexOf("Summary:")); return { I: parseFloat(s.match(/I:\s+(-?[\d.]+) LUFS/)[1]), TP: parseFloat(s.match(/Peak:\s+(-?[\d.]+) dBFS/)[1]) }; };
 let gain = -14 - loud(pre).I, m = null; const WRAP = 1;
 for (let p = 0; p < 7; p++) {
-  ff("-i", pre, "-filter_complex", `[0:a]asplit=2[a][b];[a]atrim=start=${(DUR - WRAP).toFixed(4)},asetpts=PTS-STARTPTS[t];[t][b]concat=n=2:v=0:a=1,highpass=f=42,volume=${gain.toFixed(2)}dB,aresample=176400,alimiter=limit=0.785:attack=1.5:release=70:level=false,aresample=44100,atrim=start=${WRAP}:duration=${DUR.toFixed(4)},asetpts=PTS-STARTPTS[o]`, "-map", "[o]", "-ar", "44100", "-ac", "2", "-c:a", "pcm_s16le", mixPath);
+  ff("-i", pre, "-filter_complex", `[0:a]asplit=2[a][b];[a]atrim=start=${(DUR - WRAP).toFixed(4)},asetpts=PTS-STARTPTS[t];[t][b]concat=n=2:v=0:a=1,highpass=f=42,volume=${gain.toFixed(2)}dB,aresample=176400,alimiter=limit=0.81:attack=1.5:release=70:level=false,aresample=44100,atrim=start=${WRAP}:duration=${DUR.toFixed(4)},asetpts=PTS-STARTPTS[o]`, "-map", "[o]", "-ar", "44100", "-ac", "2", "-c:a", "pcm_s16le", mixPath);
   m = loud(mixPath); if (Math.abs(m.I + 14) < 0.15) break; gain += -14 - m.I;
 }
 console.log("mix", mixPath, `${dur(mixPath).toFixed(3)} s (timing.end ${DUR}), inputs ${k} | ${m.I} LUFS, true peak ${m.TP} dBTP, master gain ${gain.toFixed(1)} dB`);
@@ -244,7 +245,7 @@ console.log("silent inputs:", [...silent].join(" ") || "none", "| loops: none (n
 
 // ---- checks
 const SR = 16000, dB = (v) => 20 * Math.log10(Math.max(v, 1e-9));
-const pcm = (p, extra = [], sr = SR, ch = 1) => { const b = execFileSync("ffmpeg", ["-v", "error", "-i", p, ...extra, "-ac", String(ch), "-ar", String(sr), "-f", "f32le", "-"], { maxBuffer: 1 << 28 }); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+const pcm = (p, extra = [], sr = SR, ch = 1) => { if (ch === 1) extra = ["-af", ["pan=mono|c0=0.5*c0+0.5*c1", extra[1]].filter(Boolean).join(",")]; const b = execFileSync("ffmpeg", ["-v", "error", "-i", p, ...extra, "-ac", String(ch), "-ar", String(sr), "-f", "f32le", "-"], { maxBuffer: 1 << 28 }); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
 const rms = (a, t0, t1, sr = SR) => { let s = 0, n = 0; for (let i = Math.max(0, Math.round(t0 * sr)); i < Math.min(a.length, Math.round(t1 * sr)); i++) { s += a[i] * a[i]; n++; } return dB(Math.sqrt(s / Math.max(1, n))); };
 const pk = (a, t0, t1, sr = SR) => { let v = 0; for (let i = Math.max(0, Math.round(t0 * sr)); i < Math.min(a.length, Math.round(t1 * sr)); i++) v = Math.max(v, Math.abs(a[i])); return dB(v); };
 const bp = ["-af", "highpass=f=1000,lowpass=f=4000"], xm = pcm(pre, bp), xr = pcm(rest, bp), xc = pcm(coin, bp), fm = pcm(mixPath), out = []; for (let i = 0; i < xr.length; i++) xr[i] += xc[i] ?? 0;
