@@ -1,0 +1,170 @@
+{
+ "_about": "Lock it twice (Lobizon redo), LOCKED 25 Dec 2026 14:58 Berlin. C = both twins, one voice on purpose.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "C": {
+   "cast": "boy"
+  },
+  "B": {
+   "cast": "father",
+   "pitch": 1.5
+  },
+  "M": {
+   "cast": "mother"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Every Friday, they lock him in.",
+   ""
+  ],
+  [
+   "L02",
+   "C",
+   "Lock it twice.",
+   ""
+  ],
+  [
+   "L03",
+   "N",
+   "He's the seventh son. And the seventh son becomes the wolf.",
+   ""
+  ],
+  [
+   "L04",
+   "M",
+   "The wolf keeps his voice. Papa heard it. Papa opened.",
+   ""
+  ],
+  [
+   "L05",
+   "M",
+   "Whatever he says, not until morning.",
+   ""
+  ],
+  [
+   "L06",
+   "N",
+   "It killed Papa and four brothers.",
+   ""
+  ],
+  [
+   "L07",
+   "N",
+   "Only a ribbon tells Nico from his twin, Mateo.",
+   ""
+  ],
+  [
+   "L08",
+   "N",
+   "Midnight.",
+   ""
+  ],
+  [
+   "L09",
+   "C",
+   "Bruno? It's midnight. And I'm still me.",
+   ""
+  ],
+  [
+   "L10",
+   "C",
+   "I'm not Nico. I'm Mateo! We swapped. I just said his words.",
+   ""
+  ],
+  [
+   "L11",
+   "B",
+   "Show me your wrist.",
+   ""
+  ],
+  [
+   "L12",
+   "C",
+   "He gave it to me! He swore the wolf was gone!",
+   ""
+  ],
+  [
+   "L13",
+   "B",
+   "That's what the wolf would say.",
+   ""
+  ],
+  [
+   "L14",
+   "C",
+   "Then look at the dogs.",
+   ""
+  ],
+  [
+   "L15",
+   "C",
+   "Mama? My hands hurt.",
+   ""
+  ],
+  [
+   "L16",
+   "M",
+   "Nico.",
+   ""
+  ],
+  [
+   "L17",
+   "M",
+   "Let go, my love.",
+   ""
+  ],
+  [
+   "L18",
+   "N",
+   "Only one door had ever held him.",
+   ""
+  ],
+  [
+   "L19",
+   "C",
+   "Bruno! Hurry!",
+   ""
+  ],
+  [
+   "L20",
+   "C",
+   "Lock it twice!",
+   ""
+  ],
+  [
+   "L21",
+   "N",
+   "It scratched for hours. Then it stopped.",
+   ""
+  ],
+  [
+   "L22",
+   "B",
+   "It's morning.",
+   ""
+  ],
+  [
+   "L23",
+   "C",
+   "Mama? Let me in. I'm so cold.",
+   ""
+  ],
+  [
+   "L24",
+   "C",
+   "Mama. It's still night.",
+   ""
+  ],
+  [
+   "L25",
+   "C",
+   "One more, Mama.",
+   ""
+  ]
+ ]
+}
