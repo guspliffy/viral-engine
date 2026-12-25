@@ -16,28 +16,87 @@
   }
  },
  "say": {
-  "L410": "I'm not Nico... I'm Mah-tay-oh! We swapped. I just said his words.",
-  "L510": "I'm not Nico... I'm Mah-tay-oh! We swapped. I just said his words.",
-  "L610": "I'm not Nico... I'm Mah-tay-oh! We swapped. I just said his words."
+  "L525": "One more, Mama!",
+  "L625": "One... more, Mama.",
+  "L725": "Let me in. I'm so cold... One more, Mama.",
+  "L825": "Let me in. I'm so cold... One more, Mama.",
+  "L518": "Only one door... had ever held him.",
+  "L618": "Only one door had ever held him...",
+  "L408": "Midnight.",
+  "L508": "Mid...night."
  },
  "lines": [
   [
-   "L410",
+   "L425",
    "C",
-   "I'm not Nico. I'm Mateo! We swapped. I just said his words.",
+   "One more, Mama.",
    ""
   ],
   [
-   "L510",
+   "L525",
    "C",
-   "I'm not Nico. I'm Mateo! We swapped. I just said his words.",
+   "One more, Mama.",
    ""
   ],
   [
-   "L610",
+   "L625",
    "C",
-   "I'm not Nico. I'm Mateo! We swapped. I just said his words.",
+   "One more, Mama.",
    ""
+  ],
+  [
+   "L725",
+   "C",
+   "Let me in. I'm so cold. One more, Mama.",
+   ""
+  ],
+  [
+   "L825",
+   "C",
+   "Let me in. I'm so cold. One more, Mama.",
+   ""
+  ],
+  [
+   "L418",
+   "N",
+   "Only one door had ever held him.",
+   "dark, heavy, clear"
+  ],
+  [
+   "L518",
+   "N",
+   "Only one door had ever held him.",
+   "dark, heavy, clear"
+  ],
+  [
+   "L618",
+   "N",
+   "Only one door had ever held him.",
+   "dark, heavy, clear"
+  ],
+  [
+   "L407",
+   "N",
+   "Only a ribbon tells Nico from his twin, Mateo.",
+   "dark, heavy, clear"
+  ],
+  [
+   "L507",
+   "N",
+   "Only a ribbon tells Nico from his twin, Mateo.",
+   "dark, heavy, clear"
+  ],
+  [
+   "L408",
+   "N",
+   "Midnight.",
+   "dark, heavy, clear"
+  ],
+  [
+   "L508",
+   "N",
+   "Midnight.",
+   "dark, heavy, clear"
   ]
  ]
 }
