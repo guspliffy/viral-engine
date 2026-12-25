@@ -1,0 +1,29 @@
+intended S02 ARM_POP rose* the hand slides off his mouth, first frame after the cut
+intended S02 HAND_EDGE rose* close-up from the first film: the forearm leaves at the lower right edge
+intended S07 HAND_EDGE tom* close-up: the sleeve leaves at the left edge
+intended S08 ARM_RATIO rose.L* clay arm, too long on purpose; the elbow is under the sleeveless dress side
+intended S09 ARM_POP tom* he grabs her wrist in the first frames
+intended S09 ARM_POP rose* he pulls her arm in the first frames
+intended S09 HAND_POP tom* he grabs her wrist in the first frames
+intended S09 HAND_POP rose* he pulls her arm in the first frames
+intended S09 HAND_SIZE tom* a closed fist round her wrist
+intended S10 ARM_POP tom* the knife comes down
+intended S10 HAND_POP tom* the knife comes down
+intended S10 HAND_SIZE tom* a closed fist round the knife, no head in the picture
+intended S14 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
+intended S17 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
+intended S19 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
+intended S16 HAND_EDGE rose* close-up: the forearm leaves at the right edge
+intended S04 ARM_RATIO rose* the sleeping pose of the first film (its picture 15A), clay arms are too long on purpose, the elbow is inside the sleeve
+intended S18 ARM_RATIO rose* the sleeping pose of the first film, clay arms are too long on purpose, the elbow is inside the sleeve
+intended S31 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
+intended S32 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
+intended S39 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
+intended S36 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
+intended S30 ARM_POP tom* he runs in, first frames
+intended S30 ARM_RATIO rose* only her shadow on the wall, clay arms too long on purpose
+intended S31 ARM_POP tom* he pulls the cloth up in the first frames
+intended S33 ARM_POP tom* his hand flies to her mouth in the first frames
+intended S33 HAND_POP tom* his hand flies to her mouth in the first frames
+intended S40 HAND_EDGE rose* close-up: the forearm leaves at the right edge
+intended S42 HAND_EDGE rose* close-up: the forearm leaves at the right edge

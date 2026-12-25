@@ -111,7 +111,7 @@ export function stoneTop(o = {}) {
 // ---------- 24B: her hand over his mouth, very close
 export function lips(o = {}) {
   const A = V.LIPS.at, k = 1000, ear = [A.t.x - 0.1 * A.t.k, A.t.y + 0.05 * A.t.k], away = o.away ?? [0, 0];
-  const h = cover("rose", { mouth: [A.palm.x, A.palm.y], ear, k, lift: o.lift, away, fdir: -140, hole: 1, touch: { id: "tom", at: [A.palm.x, A.palm.y] } }), W = h.at.wrist;
+  const h = cover("rose", { mouth: [A.palm.x, A.palm.y], ear, k, lift: o.lift, away, fdir: -140, hole: o.hole ?? 1, touch: { id: "tom", at: [A.palm.x, A.palm.y] } }), W = h.at.wrist;
   const f = forearm({ from: [W[0] + 560, W[1] + 560], via: [W[0] + 260, W[1] + 220], to: W, k, t: o.t ?? 0 });
   const rt = RC.roots([W[0] - 10, W[1] + 74], { len: 250, ang: 96, k, seed: 9, t: o.t ?? 0, w: 0.008 }) + RC.roots([W[0] + 90, W[1] + 150], { len: 170, ang: 88, k, seed: 4, t: o.t ?? 0, w: 0.007 });      // thin white roots hang from her wrist
   return { shadow: h.shadow, svg: rt + f.svg + h.svg, at: h.at };
