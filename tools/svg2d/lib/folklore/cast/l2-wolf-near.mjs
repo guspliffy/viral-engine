@@ -29,14 +29,14 @@ export function feel(o = {}) {
 
 // ---- 23c. Typed from the top of the wire, k 520
 export function lamp(o = {}) {
-  const v = V.LANT, L = v.lantern, G = o.grip ?? PR.lantern({ x: L.x, y: L.y, r: L.r }).at.grip, g = Array.isArray(G) ? G : [G.x, G.y], { k = v.claws.k, t = 0, rim = E.moonRim } = o, q = k / 520, T = ([a, b]) => [g[0] + a * q, g[1] + (b + 24) * q], b1 = Math.sin(1.5 * t), b2 = Math.sin(1.5 * t - .9);
+  const v = V.LANT, L = v.lantern, G = o.grip ?? PR.lantern({ x: L.x, y: L.y, r: L.r }).at.grip, g = Array.isArray(G) ? G : [G.x, G.y], { k = v.claws.k, t = 0, rim = E.moonRim } = o, q = k / 520, T = ([a, b]) => [g[0] + a * q, g[1] + (b + 40) * q], b1 = Math.sin(1.5 * t), b2 = Math.sin(1.5 * t - .9);
   const P0 = pal(0), C = { ...P0, d: mix(P0.d, M.hideW, .3), w: mix(M.hideW, E.rim, .45) }, wr = T([118, -548]), el = T([330, -980]), P = palm({ wr, ang: 116, k, C, roots: [[.36, .15], [.39, -.02], [.35, -.18]], warm: 1 });
   const fin = (i, J, hook, claw, side) => claw3([P.roots[i], ...J.map((p) => T(p))], k, { C, warm: 1, side, r: [.062, .052, .045, .033], claw, hook, cw: 1.12 });
   // left one from behind the wire, the middle and the right one before it: only the points touch
   const F = [fin(0, [[-190 + 2 * b1, -205], [-150, -88 + b1]], [-44, -92], [.12, .12], 1), fin(1, [[-44, -205 + 2 * b2], [-14, -80 + b2]], [-14, -50], [.09, .09], 1), fin(2, [[196 + 2 * b2, -222], [164, -84 + b1]], [40, 84], [.12, .11], -1)].map((f) => f);
-  const m = F[1].S[Math.round(F[1].S.length * .3)], band = bandCloth({ x: m[0] + 22 * q, y: m[1] + 2 * q, w: 50 * q, ang: 28, swing: (o.swing ?? 0) + 13 + 5 * Math.sin(1.3 * t), t, len: 5, lit: .8, rim: E.rim }).svg, sp = pol(wr, angOf(wr, el), .08 * k), O = { rim, rx: .2, ry: -.5 };
+  const m = F[0].S[Math.round(F[0].S.length * .5)], band = bandCloth({ x: m[0] - 6 * q, y: m[1] + 4 * q, w: 54 * q, ang: 12, swing: (o.swing ?? 0) + 6 + 5 * Math.sin(1.3 * t), t, len: 4.4, lit: .8, rim: E.rim }).svg, sp = pol(wr, angOf(wr, el), .08 * k), O = { rim, rx: .2, ry: -.5 };
   if (o.log !== false) logA("wolf.L", { S: el, el: null, wr }, F, k, "hold");
-  return { back: joined([...foreArm(el, wr, k * 1.05, k, C, .8, 1), P.part], F, { w: lw(k), rim }) + stripe({ x: sp[0], y: sp[1], ang: angOf(el, wr), w: .112 * k, tone: "wolf", len: .66 }).svg + fingers(F, .1, { ...O, order: [0] }), front: fingers(F, .12, { ...O, order: [1] }) + band + fingers(F, .12, { ...O, order: [2] }), at: { tips: F.map((f) => f.tip), band: m, grip: g, wrist: wr } };
+  return { back: joined([...foreArm(el, wr, k * 1.05, k, C, .8, 1), P.part], F, { w: lw(k), rim }) + stripe({ x: sp[0], y: sp[1], ang: angOf(el, wr), w: .112 * k, tone: "wolf", len: .66 }).svg + fingers(F, .1, { ...O, order: [0] }), front: band + fingers(F, .12, { ...O, order: [1, 2] }), at: { tips: F.map((f) => f.tip), band: m, grip: g, wrist: wr } };
 }
 
 // ---- 24: thrown up on the planks by the light at the ground: a hand that is not there yet
