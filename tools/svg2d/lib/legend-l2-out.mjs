@@ -34,6 +34,8 @@ const shade = (pts, a = 0.5, col = M.night) => fill(poly(pts), col, a, MUL);
 const dusky = () => mix(M.night, M.woodDD, 0.6);
 const lightCut = (pts, col, a) => fill(soft(pts, true, 0.5), col, a, SCR);
 const grp = (a, s) => (a <= 0 ? "" : a >= 1 ? s : `<g opacity="${r1(a * 100) / 100}">${s}</g>`);
+// light paths that lie only inside d: the clip sits on every path itself (a clipped group would cut the blend off from the wood)
+const lit = (d, svg) => { if (!svg) return ""; const id = LB.uid("q"); return `<clipPath id="${id}"><path d="${d}"/></clipPath>` + svg.replace(/\/>/g, ` clip-path="url(#${id})"/>`); };
 const nightSky = (y1, t, o = {}) => K.sky(y1, { stars: 60, t, ...o });
 // ---------------------------------------------------------------- iron and wood of the door
 const rv = (p, z) => `<circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="${r1(z)}" fill="${M.ink}"/><circle cx="${r1(p[0] - z * 0.16)}" cy="${r1(p[1] - z * 0.22)}" r="${r1(z * 0.62)}" fill="${M.iron}"/><circle cx="${r1(p[0] - z * 0.3)}" cy="${r1(p[1] - z * 0.36)}" r="${r1(z * 0.26)}" fill="${M.ironL}"/>`;
@@ -87,6 +89,7 @@ function shut(d, t, o, B) {
   // moonlight from the upper left, shadow in the other corners
   const sl = d.slant ?? [[-60, 520], [560, -60], [1000, -60], [-60, 1080]]; s += shade([[-40, -40], [1120, -40], [1120, 300], [700, 420], [-40, 560]], 0.26, dusky()) + shade([[1120, 700], [1120, 1960], [620, 1960], [820, 1300]], 0.3, dusky()) + lightCut(sl, M.moonDisc, 0.1);
   if (lamp > 0) s += grp(1, K.pool(Lx, Ly - 0.18 * S, 0.95 * S, 1.0 * S, 1.9 * lamp, 5)) + (gy < 1900 ? glow(Lx, Ly + 6, 0.62 * S, Math.min(0.2 * S, 0.8 * (1920 - Ly) + 60), 0.9 * lamp, 4) : "");
+  s += fill(poly([D(1, 0), [px, d.y0], [px, d.y1], D(1, 1)]), M.gap);
   const Lk = d.lock ? boxLock({ ...d.lock, post: px, bolts: o.bolts ?? [1, 1], key: o.key ?? null, jolt: Math.max(o.jolt ?? 0, bp), lamp: lamp * (d.lampLock ?? 0.4) }) : null;
   return { back: s + (Lk?.back ?? ""), front: (Lk?.front ?? "") + (o.dust ? trickle(Math.max(0, d.x0), Math.min(1080, px), Math.max(d.y0, d.dustY ?? 0), o.dust, 3, 0.7 * S) : ""), a: { lock: Lk?.at, gap: { y0: d.y1, y1: gy }, door: d } };
 }
@@ -139,7 +142,7 @@ V.BRUNOC = (t, o, w, B) => { const xe = B.lock.x + B.lock.w * 0.535; return shut
 V.VIGIL = (t, o, w, B) => {
   const q = shut({ ...B.door, gap: 50, w: 5.5, lock: B.lock, lampLock: 0.15, slant: [[-60, 700], [430, -20], [760, -20], [-60, 1250]] }, t, { lamp: 1, ...o }, B);
   // the roof's edge cuts the upper left corner off: sky, moonlight
-  const sk = poly([[-60, -60], [470, -60], [-60, 392]]); let s = clip(sk, nightSky(560, t, { stars: 40 }) + lightCut([[-60, -60], [260, -60], [180, 60], [40, 190], [-60, 260]], M.moonDisc, 0.13) + lightCut([[-60, -60], [130, -60], [60, 60], [-60, 130]], M.moonDisc, 0.16));
+  const sk = poly([[-60, -60], [470, -60], [-60, 392]]); let s = clip(sk, nightSky(560, t, { stars: 40 }) + lightCut([[-60, -60], [260, -60], [180, 60], [40, 190], [-60, 260]], M.moonDisc, 0.05) + lightCut([[-60, -60], [130, -60], [60, 60], [-60, 130]], M.moonDisc, 0.08));
   s += K.beam([[-70, 396], [478, -72], [512, -40], [-70, 452]], { seed: 9, w: 5.5, light: M.woodL, dark: M.woodDD }); for (let i = 0; i < 11; i++) { const u = i / 10, x = lerp(-50, 470, u), y = lerp(374, -70, u), p = poly([[x - 16, y + 26], [x - 20, y + 4], [x + 6, y - 24], [x + 34, y - 26], [x + 30, y - 8]]); s += fill(p, i % 3 ? M.tileRD : M.tileR) + fill(poly([[x - 16, y + 4], [x + 6, y - 20], [x + 28, y - 23], [x, y + 2]]), M.tileR) + edge(p, 4, i); }
   s += shade([[-70, 452], [512, -40], [560, -40], [-70, 520]], 0.5, dusky());
   return { ...q, back: q.back + s + K.pebbles([[420, 1700, 18], [960, 1760, 22], [640, 1830, 14]], 4), front: q.front + K.tuft(30, 1945, 210, { seed: 3, t: t * w, n: 12, ears: 3 }) + K.tuft(1050, 1945, 240, { seed: 8, t: t * w, n: 12, ears: 3 }) };
@@ -152,7 +155,7 @@ const foot = (z) => (t, o, w, B) => {
   s += lamp > 0 ? glow(L.x, L.y + L.r + 6, 760 * z, 190 * z, 0.95 * lamp, 4) + fill(soft([[1120, g1 - 4], [640, g1 - 4], [420, g1 + 10], [560, g1 + 44], [860, g1 + 66], [1120, g1 + 70]]), M.lampGL, 0.3 * lamp) : "";
   s += K.straw([20, g1 - 4, 1000, g1 + 190], 46, { seed: 12, len: 104 * z, w: 7, an: 0.6 }) + K.pebbles([[120, 1680, 26], [560, 1800, 20], [610, 1816, 13], [860, 1850, 24], [60, 1560, 16]], 4);
   let m = fill(poly([D(-0.1, 1), D(1.1, 1), [1200, g0 + 22], [-40, g0 + 22]]), M.ink, 0.8) + outer(D, { w: 9, rag: 14, z: 17, grain: 5, nails: [0.965], cracks: 0.12, straps: [0.8], u1: 0.72 });
-  m += shade([[-40, -40], [1120, -40], [1120, 260], [-40, 620]], 0.36, dusky()) + lightCut([[-40, 700], [600, -40], [980, -40], [-40, 1150]], M.moonDisc, 0.1) + (lamp > 0 ? K.pool(L.x, L.y - 120, 900 * z, 1000 * z, 2.1 * lamp, 5) + fill(soft([[1120, g0 - 250], [900, g0 - 150], [560, g0 - 60], [380, g0 - 8], [700, g0 + 4], [1120, g0 + 8]]), M.lampGL, 0.16 * lamp, SCR) : "");
+  m += shade([[-40, -40], [1120, -40], [1120, 260], [-40, 620]], 0.36, dusky()) + lightCut([[-40, 700], [600, -40], [980, -40], [-40, 1150]], M.moonDisc, 0.1) + (lamp > 0 ? lit(R(-40, -40, 1120, g0 + 2), K.pool(L.x, L.y - 120, 900 * z, 1000 * z, 2.1 * lamp, 5) + fill(soft([[1120, g0 - 250], [900, g0 - 150], [560, g0 - 60], [380, g0 - 8], [700, g0 + 4], [1120, g0 + 8]]), M.lampGL, 0.16 * lamp, SCR)) : "");
   return { back: s, mid: m, front: K.tuft(20, 1960, 240, { seed: 3, t: t * w, n: 11, ears: 2 }) + K.straw([-20, 1780, 700, 1930], 14, { seed: 22, len: 150, w: 10, an: 0.6 }), a: { gap: B.gap } };
 };
 V.GAPB = foot(1); V.BEND = foot(1.16);
@@ -165,7 +168,7 @@ V.ARM = (t, o, w, B) => {
   s += Array.from({ length: 15 }, (_, i) => { const v = Math.pow((i + 0.5) / 15, 1.3), y = lerp(g1 + 60, 1880, v), x = 1080 * hash(i * 3.7 + 2), l = 40 + 110 * v * (0.6 + hash(i)); return line([[x - l, y + 4], [x - l * 0.3, y - 7 * (1 + v)], [x + l * 0.4, y - 5], [x + l, y + 5]], 7 + 9 * v, i, M.earthD, 0.7) + line([[x - l * 0.7, y - 6 - 5 * v], [x, y - 15 - 8 * v], [x + l * 0.8, y - 4]], 5 + 6 * v, i + 3, lamp > 0.4 ? M.lampGL : M.earthL, 0.5); }).join("");
   s += K.straw([20, g1 - 6, 1060, g1 + 260], 40, { seed: 12, len: 130, w: 8, an: 0.6 }) + K.pebbles([[180, 1220, 30], [920, 1330, 36], [980, 1360, 20], [240, 1720, 44], [860, 1800, 30]], 4);
   let m = fill(poly([[-40, g0 - 10], [1120, g0 - 10], [1120, g0 + 30], [-40, g0 + 30]]), M.ink, 0.85) + K.planks(D, [0, 0.16, 0.33, 0.5, 0.68, 0.85, 1], { seed: 5, w: 11, grain: 5, rag: 20, nails: [0.9], knots: [[1, 0.7, 0.7], [4, 0.5, 0.8]] });
-  m += shade([[-40, -40], [1120, -40], [1120, 120], [-40, 380]], 0.36, dusky()) + (lamp > 0 ? K.pool(1100, 640, 1000, 620, 2.2 * lamp, 5) + fill(soft([[1120, g0 - 170], [760, g0 - 90], [420, g0 - 20], [500, g0 + 6], [1120, g0 + 8]]), M.lampGL, 0.2 * lamp, SCR) : "");
+  m += shade([[-40, -40], [1120, -40], [1120, 120], [-40, 380]], 0.36, dusky()) + (lamp > 0 ? lit(R(-40, -40, 1120, g0 + 4), K.pool(1100, 640, 1000, 620, 2.2 * lamp, 5) + fill(soft([[1120, g0 - 170], [760, g0 - 90], [420, g0 - 20], [500, g0 + 6], [1120, g0 + 8]]), M.lampGL, 0.2 * lamp, SCR)) : "");
   return { back: s, mid: m, front: K.tuft(30, 1965, 260, { seed: 3, t: t * w, n: 11, ears: 2 }) + K.straw([-20, 1800, 1100, 1950], 16, { seed: 22, len: 190, w: 12, an: 0.6 }), a: { gap: B.gap, dust: B.dust } };
 };
 V.KEYF = (t, o) => { const S = farm("KEYF", t, o); return { back: S.back, mid: S.mid, front: S.front, light: S.light }; };
@@ -231,7 +234,7 @@ V.KEYCH = (t, o, w) => {
 };
 // ================================================================ 17: the yard, the house, its door gives way
 V.YARD = (t, o, w, B) => {
-  const sp = clamp(o.split ?? 0), gold = clamp(o.gold ?? 1), H = (a, b) => [318 + a * 182, 1036 - b * 148], X1 = 4.5, brk = smooth((sp - 0.4) / 0.2), fly = clamp((sp - 0.42) / 0.5);
+  const sp = clamp(o.split ?? 0), gold = clamp(o.gold ?? 1), H = (a, b) => [312 + a * 188, 1036 - b * 148], X1 = 4.5, brk = smooth((sp - 0.4) / 0.2), fly = clamp((sp - 0.42) / 0.5);
   let s = nightSky(980, t, { stars: 60 }) + K.clouds([[640, 380, 420, 38], [160, 560, 300, 26], [980, 500, 240, 22]], M.cloud, 0.6, 5) + K.moon(B.moon.x, B.moon.y, B.moon.r) + K.treeline(972, 44, 7, M.hill) + K.treeline(978, 24, 3, M.hillD) + K.palm(130, 984, 330, { seed: 4, t: t * w, lean: 0.06 }) + K.palm(218, 982, 250, { seed: 9, t: t * w, lean: -0.05 });
   s += K.earth([[-40, 972], [1120, 972], [1120, 1960], [-40, 1960]], { seed: 13, hard: true, n: 15, cracks: 12 }) + fill(soft([[-40, 972], [300, 970], [300, 992], [120, 1002], [-40, 998]]), M.grassD, 0.9) + K.fence([[-20, 1040, 0.9], [80, 1034, 0.86], [170, 1030, 0.82], [250, 1026, 0.8]], 78, {});
   // the hole in the wall: whole = the door, broken = torn wide
