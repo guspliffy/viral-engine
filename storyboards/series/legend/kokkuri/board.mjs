@@ -17,7 +17,7 @@ const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
-const BREAKS = { L04: "Whoever lets go|of the coin first|belongs to it.", L06: "It answers|four questions.|One answer|is a lie.", L07: "After four|it has to go.|Ask it something we know.", L08: "Did Yui eat|my pudding?", L11: "Kokkuri-san|doesn't like|being laughed at.", L12: "It can't pull you|off the coin.|Only your sister can.", L13: "So it gave Mio|the next question.", L14: "Did she ever wish|I was never born?", L15: "That's the lie!|Mio, that's the lie!", L16: "Then the last one|has to be true.", L18: "Is Yui ever|going to leave me?", L19: "You're leaving me|with it.", L20: "Your finger|was slipping.|I was trying|to hold you on.", L21: "The wish was true.|I was four.", L28: "I'm not leaving you." };
+const BREAKS = { L04: "Whoever lets go|of the coin first|belongs to it.", L06: "It answers|four questions.|One answer|is a lie.", L07: "After four|it has to go.|Ask it something we know.", L08: "Did Yui eat|my pudding?", L11: "Kokkuri-san|doesn't like|being laughed at.", L12: "It can't pull you|off the coin.|Only your sister can.", L31: "Kokkuri-san,|please go home.", L33: "Girls?|I'm home.|You can|let go now.", L35: "Mio.|We only|asked two.", L36: "Let go, Mio.", L13: "So it gave Mio|the next question.", L14: "Did she ever wish|I was never born?", L15: "That's the lie!|Mio, that's the lie!", L16: "Then the last one|has to be true.", L18: "Is Yui ever|going to leave me?", L19: "You're leaving me|with it.", L20: "Your finger|was slipping.|I was trying|to hold you on.", L21: "The wish was true.|I was four.", L28: "I'm not leaving you." };
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
 for (const [id, who, text] of rows) {
@@ -55,8 +55,10 @@ import { RAM } from "../../../../tools/svg2d/lib/legend-ko-coin.mjs";
 import * as SA from "../../../../tools/svg2d/lib/legend-ko-scene-a.mjs";   // literal imports: the render snapshot follows only these
 import * as SB from "../../../../tools/svg2d/lib/legend-ko-scene-b.mjs";
 import * as SC from "../../../../tools/svg2d/lib/legend-ko-scene-c.mjs";
+import * as SM from "../../../../tools/svg2d/lib/legend-ko-scene-m.mjs";   // 40-43: wax, please go home, it is gone
+import * as SD from "../../../../tools/svg2d/lib/legend-ko-scene-d.mjs";   // 44-48: Mama at the door
 const DRAW = {};
-for (const [m, a, b] of [[SA, 1, 7], [SC, 8, 17], [SB, 18, 31]]) for (let n = a; n <= b; n++) if (m.HAS.includes(n)) DRAW[n] = (t, x) => m.draw(n, t, x);
+for (const [m, a, b] of [[SA, 1, 7], [SC, 8, 17], [SB, 18, 31], [SM, 40, 43], [SD, 44, 48]]) for (let n = a; n <= b; n++) if (m.HAS.includes(n)) DRAW[n] = (t, x) => m.draw(n, t, x);
 const SH = Object.fromEntries(TIM.shots.map((s) => [s.shot, s]));
 const ALL = TIM.shots.map((s, i) => ({ id: "S" + String(s.shot).padStart(2, "0"), n: s.shot, at: s.t0, end: i === TIM.shots.length - 1 ? TIM.end : s.t1 }));
 export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
@@ -64,7 +66,7 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 
 // ---------------------------------------------------------------- captions (band y 150-420; CAPY per shot, default 285)
 const CAPY = { 1: 1765, 30: 1765 };   // { shot: y } where a face sits in the default band
-const KEY = /^(behind|no|lied|first|belongs|go|four|questions|lie|leave|one|three|pudding|laughed|kokkuri-san|yourself|hand|third|born|true|leaving|slipping|hold|four|had|didn't|yui)\W*$/i;
+const KEY = /^(behind|no|lied|first|belongs|go|four|questions|lie|leave|one|three|pudding|laughed|kokkuri-san|yourself|hand|third|born|true|leaving|slipping|hold|four|had|didn't|yui|gone|mama|home|two)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
 const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, ...TIM.shots.flatMap((q) => [q.t0, ...(q.framings ?? []).map((f) => f[1])]).filter((v) => v >= LINE[ORDER[i]].end - 0.06));
@@ -86,21 +88,24 @@ export const SUBS = { on: true };
 const NO = [0.27, 0.70], YES = [0.73, 0.70], GATE = [0.5, 0.34], MID = [0.5, 0.70];
 const mv = (a, b, u, bow = 0) => [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u + bow * Math.sin(Math.PI * clamp(u))];
 const lin = (t, [a, b]) => clamp((t - a) / (b - a)), q = CUE;
-const REST = { 1: NO, 2: NO, 3: NO, 4: YES, 5: YES, 6: YES, 7: YES, 8: GATE, 9: GATE, 10: GATE, 11: YES, 12: RAM, 13: MID, 14: MID, 15: RAM, 16: YES, 17: YES, 18: GATE, 19: GATE, 20: GATE };
+const REST = { 1: NO, 2: NO, 3: NO, 4: YES, 5: YES, 6: YES, 7: YES, 8: GATE, 9: GATE, 10: GATE, 11: YES, 40: RAM, 41: RAM, 42: RAM, 43: GATE, 44: GATE, 45: GATE, 46: GATE, 47: GATE, 48: GATE, 12: GATE, 13: GATE, 14: GATE, 15: GATE, 16: YES, 17: YES, 18: GATE, 19: GATE, 20: GATE };
 export function coinAt(n, t) {
   if (n === 3) { const u = lin(t, q.scrape3); return mv(NO, YES, u < 0.16 ? 0.1 * ease(u / 0.16) : u < 0.3 ? 0.1 : 0.1 + 0.9 * Math.pow(clamp((u - 0.3) / 0.7), 0.7) + (u >= 1 ? 0.018 * Math.exp(-(t - q.scrape3[1]) * 22) * Math.cos((t - q.scrape3[1]) * 60) : 0)); }
   if (n === 8) { const u = lin(t, q.home8), g = ease(clamp(u / 0.55)), h = ease(clamp((u - 0.67) / 0.33)); return mv(YES, GATE, 0.6 * g + 0.4 * h, -0.02); }      // 8 T: home by itself, light and slow, one tiny stop (score.py way8)
   if (n === 10) return mv(GATE, YES, ease(lin(t, q.scrape10)));
   if (n === 11) return mv(YES, RAM, Math.pow(lin(t, q.tear11), 1.5));
-  if (n === 15) return mv(RAM, YES, lin(t, q.scrape15) * 0.94 + 0.06 * ease(lin(t, q.scrape15)));
+  if (n === 42) { const u = lin(t, q.home42); return mv(RAM, GATE, ease(u), 0.02); }
+  if (n === 15) return mv(GATE, YES, lin(t, q.scrape15) * 0.94 + 0.06 * ease(lin(t, q.scrape15)));
   if (n === 20) { const g = ease(lin(t, q.scrape20)), near = mv(GATE, NO, 0.86 * g, 0.02); return t < q.swerve20[0] ? near : mv(mv(GATE, NO, 0.86, 0.02), YES, 1 - Math.pow(1 - lin(t, q.swerve20), 2.2), 0.12); }
   return REST[n] ?? YES;
 }
-const WAX = (n, t) => (n < 11 ? 0 : n === 11 ? 0.35 * clamp((t - q.tear11[1]) / 0.3) : n === 12 ? 0.35 + 0.4 * lin(t, [q.wax12[0], q.wax12[0] + 0.7]) + 0.2 * lin(t, [q.wax12[1], q.wax12[1] + 0.7]) : 0.95);
-const COOL = (n) => (n < 13 ? 0 : { 13: 0.25, 14: 0.4, 15: 0.6, 16: 0.8, 17: 0.9 }[n] ?? 1);
-const CAND = { 1: 1, 2: 1, 3: 1, 4: 0.95, 5: 0.95, 6: 0.9, 7: 0.9, 8: 0.85, 9: 0.85, 10: 0.8, 11: 0.7, 12: 0.6, 13: 0.55, 14: 0.55, 15: 0.5, 16: 0.45, 17: 0.45, 18: 0.4, 19: 0.4, 20: 0.35, 21: 0.3, 22: 0.3, 23: 0.3, 24: 0.3, 25: 0.25, 26: 0.25, 27: 0.15 };
+const WAX = (n, t) => (n < 11 ? 0 : n === 11 ? 0.35 * clamp((t - q.tear11[1]) / 0.3) : n === 40 ? 0.35 + 0.4 * lin(t, [q.wax40[0], q.wax40[0] + 0.7]) + 0.2 * lin(t, [q.wax40[1], q.wax40[1] + 0.7]) : 0.95);
+const COOL = (n) => (n < 12 ? 0 : { 40: 0, 41: 0.05, 42: 0.08, 43: 0.1, 44: 0.12, 45: 0.14, 46: 0.16, 47: 0.18, 48: 0.2, 12: 0.22, 13: 0.25, 14: 0.4, 15: 0.6, 16: 0.8, 17: 0.9 }[n] ?? 1);
+const CAND = { 1: 1, 2: 1, 3: 1, 4: 0.95, 5: 0.95, 6: 0.9, 7: 0.9, 8: 0.85, 9: 0.85, 10: 0.8, 11: 0.7, 40: 0.68, 41: 0.67, 42: 0.66, 43: 0.65, 44: 0.64, 45: 0.63, 46: 0.62, 47: 0.61, 48: 0.6, 12: 0.58, 13: 0.55, 14: 0.55, 15: 0.5, 16: 0.45, 17: 0.45, 18: 0.4, 19: 0.4, 20: 0.35, 21: 0.3, 22: 0.3, 23: 0.3, 24: 0.3, 25: 0.25, 26: 0.25, 27: 0.15 };
 const moodFor = (s, t) => {
   if (s.n === 11) return ["gold", "cold", clamp((t - q.snap11) / 0.12)];
+  if (s.n === 42) return ["cold", "gold", ease(clamp((t - q.home42[1] + 0.3) / 0.5))];
+  if (s.n === 47) return ["gold", "cold", ease(clamp((t - q.jaw47[0]) / 0.7))];
   if (s.n === 18 || s.n === 19) return ["gold", "cold", 0.4];
   if (s.n === 28) return ["cold", "moon", ease((t - q.out28) / 0.35)];
   const m = SH[s.n].mood; return [m, m, 0];
@@ -110,7 +115,7 @@ export function kitAt(time) {
   let framing = null, f0 = null, f1 = null;
   for (const [k, a, b] of sh.framings ?? []) if (t >= a - 1e-9 && t < b) { framing = k; f0 = a; f1 = b; }
   const [ma, mb, mu] = moodFor(s, t);
-  return { shot: s.n, t0: s.at, t1: s.end, u: clamp((t - s.at) / (s.end - s.at)), framing, f0, f1, view: sh.view, T, LINE, talk, word, d: s.end - s.at, s: t - s.at, voEnd: (id) => LINE[id]?.voEnd, at: (id) => LINE[id]?.at, cue: CUE, coin: coinAt(s.n, t), coinAt: (q) => coinAt(s.n, Math.max(s.at, q)), lag: coinAt(s.n, Math.max(s.at, t - 2 / 30)), wax: WAX(s.n, t), cool: COOL(s.n), hot: s.n === 11 || s.n === 12, candle: CAND[s.n] ?? 0.12, KL, mood: ma, moodB: mb, moodU: mu };
+  return { shot: s.n, t0: s.at, t1: s.end, u: clamp((t - s.at) / (s.end - s.at)), framing, f0, f1, view: sh.view, T, LINE, talk, word, d: s.end - s.at, s: t - s.at, voEnd: (id) => LINE[id]?.voEnd, at: (id) => LINE[id]?.at, cue: CUE, coin: coinAt(s.n, t), coinAt: (q) => coinAt(s.n, Math.max(s.at, q)), lag: coinAt(s.n, Math.max(s.at, t - 2 / 30)), wax: WAX(s.n, t), cool: COOL(s.n), hot: s.n === 11 || s.n === 40, candle: CAND[s.n] ?? 0.12, KL, mood: ma, moodB: mb, moodU: mu };
 }
 function body(time) {
   const t = Math.min(time, DUR - 1e-6), s = shotAt(t), x = kitAt(time), head = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
