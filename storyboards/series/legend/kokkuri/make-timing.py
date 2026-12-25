@@ -5,7 +5,7 @@ import json, os, wave, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../..")
 SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-legend/kokkuri/vo"; OUT = ROOT + "/out/legend-kokkuri/vo"; os.makedirs(OUT, exist_ok=True)
-GAP = {"L06": [0.42], "L07": [0.3], "L10": [0.16], "L12": [0.36], "L15": [0.2, 0.3], "L20": [0.45], "L21": [0.2, 0.26, 0.28]}
+GAP = {"L06": [0.42], "L07": [0.3], "L10": [0.16], "L12": [0.36], "L15": [0.2, 0.3], "L20": [0.45], "L21": [0.5], "L31": [0.2], "L33": [0.45, 0.3], "L35": [0.42], "L36": [0.4]}
 # shot: (n, view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, d) | ("after", line, s))])
 S = [
  (1, "MIO", "gold", 1.75, .3, [("L01", .05)]), (2, "YUI", "gold", .95, .36, [("L02", .2)]), (3, "TOP", "gold", 1.15, 0, []), (4, "MIONEAR", "gold", 1.35, .36, [("L03", .3)]),
@@ -15,7 +15,7 @@ S = [
  # 40-48: the game seems to be over, Mama at the door (v10, Jonny 25 Dec 17:38 Berlin)
  (40, "TOPWIDE", "cold", 1.7, 0, []), (41, "YUI", "cold", .8, ("word", "L31", 1, -.04), [("L31", .12)]), (42, "TOP", "cold", 1.45, 0, []), (43, "MIO", "gold", 1.5, .06, [("L32", .8)]),
  (44, "MIOWIDE", "gold", 3.4, .25, [("L33", .75)], [("A", 0), ("B", ("word", "L33", 3, -.1))]), (45, "MIONEAR", "gold", 1.9, 1.25, [("L34", .12)], [("A", 0), ("B", ("after", "L34", .12))]),
- (46, "YUI", "gold", 2.4, .45, [("L35", .45)]), (47, "MIONEAR", "gold", 2.4, .3, [("L36", 1.0)]), (48, "MIO", "cold", 1.4, 0, [], [("A", 0), ("B", .55)]),
+ (46, "YUI", "gold", 2.4, .5, [("L35", .35)], [("A", 0), ("B", ("word", "L35", 1, -.12)), ("C", ("after", "L35", .06))]), (47, "MIONEAR", "gold", 2.4, .3, [("L36", 1.0)]), (48, "MIO", "cold", 1.4, 0, [], [("A", 0), ("B", .55)]),
  (12, "TOPWIDE", "cold", 2.6, .28, [("L12", .1)], [("A", 0), ("B", ("word", "L12", 7, -.1))]), (13, "MIONEAR", "cold", 1.6, 0, []),
  (14, "MIONEAR", "cold", 2.2, .6, [("L14", .15)], [("A", 0), ("B", ("word", "L14", 6, -.02))]), (15, "TOPWIDE", "cold", 1.35, 0, []), (16, "YUIFACE", "cold", 1.15, 0, []),
  (17, "YUI", "cold", 2.0, .28, [("L15", .05)]), (18, "MIONEAR", "gold", 2.0, .4, [("L16", .3)]), (19, "MIONEAR", "gold", 1.7, .35, [("L18", .12)]), (20, "TOP", "cold", 1.55, 0, []),
@@ -83,8 +83,8 @@ END = t0
 # CUES: one list for picture and sound (board seconds)
 T0 = {q["shot"]: q["t0"] for q in sh}; f0 = lambda n, name: next(q[1] for s_ in sh if s_["shot"] == n for q in s_["framings"] if q[0] == name); wd = lambda i, n: L[i]["words"][n][1]
 cues = dict(drop1=T0[1]+.45, spit1=T0[1]+1.15, scrape3=[T0[3]+.12, T0[3]+.75], black5=T0[5]+.3, slip5=f0(5, "B")+.45, back5=wd("L04", 7)+.08, hand6=T0[6]+.02, grab6=T0[6]+.45, yank6=T0[6]+.62,
- come7=T0[7]+.5, hush7=T0[7]+1.1, home8=[T0[8]+.08, T0[8]+.95], tilt9=wd("L08", 4), scrape10=[T0[10]+.24, T0[10]+.5], laugh10=T0[10]+.72, snap11=T0[11]+.1, tear11=[f0(11, "B")+.04, f0(11, "B")+.42], wax12=[T0[12]+.12, T0[12]+.95], wax40=[T0[40]+.12, T0[40]+.95], tilt41=wd("L31", 1), home42=[T0[42]-.1, T0[42]+1.0], turn43=[T0[43]+.02, T0[43]+.62], knock44=[T0[44]+.06, T0[44]+.28, T0[44]+.5], light44=T0[44]+.42,
- lift45=[f0(45, "B")+.1, f0(45, "B")+.7], look46=[wd("L35", 1)-.1, L["L35"]["voEnd"]+.05], tilt47=T0[47]+.2, jaw47=[T0[47]+.55, L["L36"]["voEnd"]], burst48=T0[48]+.06, press48=f0(48, "B")+.12,
+ come7=T0[7]+.5, hush7=T0[7]+1.1, home8=[T0[8]+.08, T0[8]+.95], tilt9=wd("L08", 4), scrape10=[T0[10]+.24, T0[10]+.5], laugh10=T0[10]+.72, snap11=T0[11]+.1, tear11=[f0(11, "B")+.04, f0(11, "B")+.42], wax12=[T0[12]+.12, T0[12]+.95], wax40=[T0[40]+.12, T0[40]+.95], mark=[T0[3]+.8, T0[10]+.56, T0[15]+1.2, T0[20]+1.24], tilt41=T0[41]+.3, home42=[T0[42]-.1, T0[42]+1.0], turn43=[T0[43]+.02, T0[43]+.62], knock44=[T0[44]+.06, T0[44]+.28, T0[44]+.5], light44=T0[44]+.42,
+ lift45=[f0(45, "B")+.1, f0(45, "B")+.7], two46=wd("L35", 1)+.05, look46=f0(46, "C")+.08, tilt47=T0[47]+.2, jaw47=[T0[47]+.55, L["L36"]["voEnd"]], burst48=T0[48]+.06, press48=f0(48, "B")+.12,
  ear13=T0[13]+.5, lips13=T0[13]+.9,
  scrape15=[T0[15]+.05, T0[15]+1.12], look16=T0[16]+.5, scrape20=[T0[20]+.08, T0[20]+.8], swerve20=[T0[20]+.92, T0[20]+1.2], slip25=[f0(25, "W")+.12, f0(25, "W")+1.0], reach23=[T0[23]+.15, T0[23]+.85], shove24=T0[24]+.13, thud24=T0[24]+.92,
  grip26=[T0[26]+.02, T0[26]+.55], turn27=T0[27]+.45, catch26=f0(26, "B")+.3, see26=f0(26, "C")+.12, open26=L["L28"]["voEnd"]+.1, gone26=L["L28"]["voEnd"]+.6, leave28=T0[28]+.08, out28=T0[28]+.45, hand29=T0[29]+1.4, drop30=T0[30]+.45, black=f0(31, "BLACK"))

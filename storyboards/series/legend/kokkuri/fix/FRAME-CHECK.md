@@ -60,3 +60,9 @@ Its own question: **is it really over?** The viewer can solve it one breath befo
 - **46:** on "two" Yui lifts two trembling fingers of her free hand, big, clear (simple hand: two up, the rest folded).
 - **12A:** the wax has set hard and dull round Mio's fingertip like a small collar; the claw's pulls crack it a little: that is why her finger slides later.
 - **47:** the voice is now Mama's own, breaking; the shadow's jaw moves with L36 as before.
+
+# v10c: last picture fixes from the readers (25 Dec 18:20 Berlin)
+1. **The black fingertip is OUT of 42 and 43** (it gave the false Mama away). It shows first in **45B**, as Mio draws her finger back: the black fingertip comes out from behind the coin's far rim and waits beside hers, quite still. 42 and 43 are an honest relief.
+2. **12:** the claw's pulls crack the wax collar, and at the end of 12A her fingertip stands loose, near the rim, and has slid a small bit: only the viewer sees it. Her finger must sit there (not flat in the middle) in 13-20 wherever it shows.
+3. **THE COUNT:** for every answered question the thing scratches ONE short, thick, slanted mark into the paper, in a row in the empty top corner beside the red gate: cue `mark` [3, 10, 15, 20]. Same marks in every view that shows the paper from then on (above, macro, on the table). The first is scratched in 3 right after the coin hits YES (a claw tip comes in from the edge, one stroke, .15 s). In 10 the mark may simply be there after the YES; in 15 and 20 the stroke is seen again.
+4. **46** has framings now: A Yui, frozen, "Mio."; **B from above, near:** the two marks, big, and her free hand (orange sleeve) laying two fingers beside them, one to each mark: "We only asked two." (cue two46); C Yui again: her eyes go up to the door (look46).
