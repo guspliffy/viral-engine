@@ -23,3 +23,4 @@ intended S30 ARM_POP dead.*  she drops out of the ceiling, looked at 30 fps
 intended S30 HAND_POP dead.*  she drops out of the ceiling, looked at 30 fps
 intended S24 HAND_EDGE *  macro, sleeve and cuff visible
 intended S08 HAND_EDGE mio  coin at YES, sleeve visible
+intended S10 HAND_EDGE yui  macro: the camera rides out with Mio's finger, Yui's hand leaves the frame
