@@ -1,6 +1,6 @@
 # HANDOFF: legend-unquiet-grave-redo ("Who is crying?"; The Unquiet Grave, England; recipe A, all code)
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
-**STATUS: story v5 LOCKED and build ordered by Jonny 25 Dec 2026 14:56 Berlin (card "Lock it, start the build"). Nothing built yet.** Look: the old film's people and cottage, liked by him on 22 Dec; only the new parts are designed.
+**STATUS (25 Dec 2026, 17:15 Berlin): DELIVERED. Story v7 (new twist approved by Jonny 16:44 Berlin), film = project files final/who-is-crying-1.08x.mp4 (52.4 s), DELIVERY.md there. The clip PR waits for "merge it".** Look: the old film's people and cottage, liked by him on 22 Dec; only the new parts are designed.
 ## Decisions (Jonny, 25 Dec, Berlin)
 14:35 "lets redo a potential flop from our list and turn it into a potential hit. this way we have everything prebuilt already and just need to change the story and some scenes" · 14:39 this film · 14:47 "Who is crying?" · 14:51 ending "The hole in his hand" · the same day: "the feeling should be that the time flies while watching", "sharable moments". On the old film (22 Dec 22:28): "i like it alot also the characters are well designed" = keep Rose, Tom, Nell and the cottage as they look.
 ## Files (/mnt/project-files/videos/folklore-legend/unquiet-grave-redo/)

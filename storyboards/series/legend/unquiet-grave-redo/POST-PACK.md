@@ -4,9 +4,9 @@
 TITLE (TikTok text tool): Who is crying?
 CAPTION:
 Who is crying? 💧
-Did Tom kill her by speaking to her? Which one are you: he should have stayed quiet, or he had to say something?
+Did Tom doom his little sister by speaking to her? Which one are you: he should have stayed quiet, or he had to say something?
 #folklore #animation #englishfolklore
-POLL: Did Tom kill her? / Yes, he spoke 🤐 / No, he saved her 💧
+POLL: Did Tom doom her? / Yes, he spoke 🤐 / No, he had to 💧
 PLAYLIST: Folklore · SLOT: 11:00-15:00 Berlin
 ```
 
