@@ -54,8 +54,9 @@ const word = (id, n) => { const ln = LINE[id]; if (!ln) return null; const i = t
 import { RAM } from "../../../../tools/svg2d/lib/legend-ko-coin.mjs";
 import * as SA from "../../../../tools/svg2d/lib/legend-ko-scene-a.mjs";   // literal imports: the render snapshot follows only these
 import * as SB from "../../../../tools/svg2d/lib/legend-ko-scene-b.mjs";
+import * as SC from "../../../../tools/svg2d/lib/legend-ko-scene-c.mjs";
 const DRAW = {};
-for (const [m, a, b] of [[SA, 1, 15], [SB, 16, 31]]) for (let n = a; n <= b; n++) if (m.HAS.includes(n)) DRAW[n] = (t, x) => m.draw(n, t, x);
+for (const [m, a, b] of [[SA, 1, 7], [SC, 8, 17], [SB, 18, 31]]) for (let n = a; n <= b; n++) if (m.HAS.includes(n)) DRAW[n] = (t, x) => m.draw(n, t, x);
 const SH = Object.fromEntries(TIM.shots.map((s) => [s.shot, s]));
 const ALL = TIM.shots.map((s, i) => ({ id: "S" + String(s.shot).padStart(2, "0"), n: s.shot, at: s.t0, end: i === TIM.shots.length - 1 ? TIM.end : s.t1 }));
 export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
