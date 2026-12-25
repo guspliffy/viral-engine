@@ -40,8 +40,8 @@ const S = {
   1(t, x) { const s = x.s, w = clamp(0.62 + s / 0.55), wake = lin(s, 0.42, 0.52);
     return over({ T: {}, R: { x: lerp(596, 560, seg(s, 0, 2.4)), y: lerp(700, 722, seg(s, 0, 2.4)) }, rb: { hand: 1, lit: 0 }, onMouth: [lerp(150, 0, ease(w)), lerp(110, 0, ease(w))], th: { expr: wake <= 0 ? "sleep" : { from: "sleep", to: { name: "fright", mo: 0 }, u: wake }, look: [0.7, -0.6], dr: -5 * go(s, 0.45, 0.7), dp: 0 }, rh: { yaw: -38, roll: lerp(-24, -31, seg(s, 0, 2.2)), pitch: 14, expr: "tender", look: [-0.75, 0.7], talk: x.talk("L01", t), hair: { len: 1.7 } }, tb: { sh: 0.5 * wake }, cam: [lerp(1.12, 1.24, seg(s, 0, x.d)), [430, 900], 20, 40] }, t); },
   // 4 ------------------------------------------------ taller and taller, moonlight through her
-  4(t, x) { const s = x.s, up = go(s, 0.0, 1.05, 0.03); if (x.framing === "B") return wakes(t - x.f0, (x.word("L03", 5) ?? x.f0 + 0.5) - x.f0, (x.word("L03", 7) ?? x.f0 + 0.9) - x.f0, x.f1 - x.f0, t);
-    return over({ T: { roll: -14, pitch: -14 }, R: { pose: "bedTurn", x: 640, y: 690, k: 450 }, rb: { u: 1, dx: lerp(60, 50, up), dy: lerp(-40, -400, up), lit: seg(s, 0.3, 0.9), litAll: true }, th: { expr: { name: "fright", mo: 0.02 }, look: [0.6, -0.9], blink: s > 2 ? blinkAt(t, 2) : 0 }, rh: { yaw: -30, roll: lerp(-6, 6, up), pitch: 16, expr: "serious", look: [-0.7, 0.9], hair: { len: 2.6 } }, cam: [lerp(1.12, 1.0, up), [430, 900], 0, lerp(0, 90, up)] }, t); },
+  4(t, x) { const s = x.s, up = go(s, 0.0, 1.05, 0.03); if (x.framing === "B") return wakes(t - x.f0, (x.word("L03", 6) ?? x.f0 + 0.1) - x.f0, (x.word("L03", 7) ?? x.f0 + 0.9) - x.f0, x.f1 - x.f0, t);
+    return over({ T: { roll: -14, pitch: -14 }, R: { pose: "bedTurn", x: 640, y: 690, k: 450 }, rb: { u: 1, dx: lerp(60, 50, up), dy: lerp(-40, -400, up), lit: seg(s, 0.3, 0.9), litAll: true }, th: { expr: { name: "fright", mo: 0.02 }, look: tk(s, [[0.4, [0.15, -1]], [0.6, [0.7, -0.8]]]) }, rh: { yaw: tk(s, [[0.4, -6], [0.75, -30]]), roll: lerp(-6, 6, up), pitch: tk(s, [[0.4, -16], [0.8, 16]]), expr: "serious", look: tk(s, [[0.38, [0.1, -1]], [0.6, [-0.7, 0.9]]]), hair: { len: 2.6 } }, cam: [lerp(1.12, 1.0, up), [430, 900], 0, lerp(0, 90, up)] }, t); },
   // 5 ------------------------------------------------ the sob behind the wall: her head snaps round, his hand goes to his chest
   5(t, x) { const s = x.s, sob = x.sob - x.t0, sn = lin(s, sob + 0.12, sob + 0.22), ch = seg(s, sob + 0.1, sob + 0.42), hh = lin(s, sob, sob + 8 / 30);
     return over({ T: { roll: -8, pitch: -4, y: 900 }, noHand: true, R: { pose: "bedTurn", x: 640, y: 690, k: 450 }, rb: { u: 1, dx: 30, dy: -130 }, rh: { yaw: lerp(-32, 62, sn), roll: lerp(-14, 13, sn), pitch: 6, expr: sn > 0.5 ? "listen" : "serious", look: [lerp(-0.7, 0.9, sn), 0.1], hair: { len: 2.2 } },
@@ -97,7 +97,7 @@ const S = {
   // 23 ----------------------------------------------- "Tom?"
   23(t, x) { const s = x.s, w = x.at("L18") - x.t0; return nellEyes({ open: lin(s, 0.05, 0.16), smile: seg(s, w + 0.15, w + 0.75), fill: seg(s, w + 0.1, w + 1.1), well: lin(s, w + 0.55, x.d), talk: x.talk("L18", t), cam: [lerp(1.0, 1.14, seg(s, 0, x.d)), [560, 960]] }, t); },
   // 24 ----------------------------------------------- tear, hand, lips
-  24(t, x) { return last(x.s, x.d, t); },
+  24(t, x) { return x.framing === "A" ? under(t - x.f0, x.f1 - x.f0, t) : last(t - x.f0, x.f1 - x.f0, t); },
 };
 
 // ============================================================ CLOSE-UPS
@@ -115,10 +115,10 @@ function faceR(q, t) {
 }
 // 4B: a tear falls into the grass; the grass opens; her eyes open
 function wakes(s, land, eyes, d, t) {
-  const L = Math.max(0.3, land + 0.05), op = seg(s, L + 0.04, L + 0.42), wk = lin(s, eyes + 0.1, eyes + 0.2), sk = lerp(1, 0.12, op), Y = yard("SINK", t, { sink: sk, fingers: { x: -900, y: 900 } }), A = UP.VIEWS.SINK.at.r;
+  const L = 0.14, op = seg(s, L, L + 0.26), wk = lin(s, eyes + 0.1, eyes + 0.2), sk = lerp(1, 0.12, op), Y = yard("SINK", t, { sink: sk, fingers: { x: -900, y: 900 } }), A = UP.VIEWS.SINK.at.r;
   const h = roseHead({ ...A, y: A.y + 24 * (1 - op), k: 470, roll: 6 * (1 - op), t, stage: 2, expr: wk <= 0 ? "asleepSmile" : { from: "asleepSmile", to: "hungry", u: wk }, shut: 1 - wk, look: [0, 0], hair: { mode: "hang", len: 1.4 } }), P = [A.x - 20, A.y - 30], sp = s - L;
   const ring = sp > 0 && sp < 0.5 ? `<ellipse cx="${P[0]}" cy="${P[1]}" rx="${r1(30 + 300 * sp)}" ry="${r1(18 + 170 * sp)}" fill="none" stroke="${E.tearL}" stroke-width="${r1(10 * (1 - sp * 2))}" opacity=".7"/>` : "";
-  return cam([lerp(1.5, 1.85, seg(s, 0, d)), [A.x, A.y], 540 - A.x, 0], Y.back + `<g clip-path="${Y.sink.clip}">${h.back + h.front}</g>` + Y.mid + Y.front + (Y.over ?? "") + (s < L ? RC.tear({ from: [P[0], P[1] - 640], to: P, u: lin(s, 0, L), k: 700, size: 84, t }) : sp < 0.22 ? RC.tear({ mode: "land", from: P, to: P, u: sp / 0.22, k: 700, size: 84, t, seed: 5 }) : "") + ring);
+  return cam([lerp(1.5, 1.85, seg(s, 0, d)), [A.x, A.y], 540 - A.x, 0], Y.back + `<g clip-path="${Y.sink.clip}">${h.back + h.front}</g>` + Y.mid + Y.front + (Y.over ?? "") + (s < L ? RC.tear({ from: [P[0], P[1] - 640], to: P, u: lerp(0.55, 1, lin(s, 0, L)), k: 700, size: 84, t }) : sp < 0.22 ? RC.tear({ mode: "land", from: P, to: P, u: sp / 0.22, k: 700, size: 84, t, seed: 5 }) : "") + ring);
 }
 // 6: her lips at his ear
 function ear(q, t) {
@@ -284,6 +284,15 @@ function three(q, t) {
       const p = [lerp(300, 405, q.hand), lerp(1480, 1330, q.hand)], sq = 0.62, P = K.palm(p, 330, { ang: 62, r: 40, squash: 1, clay: 1 }), a = (62 + 90) * Math.PI / 180, W = [p[0] + Math.cos(a) * 330 * 0.55, p[1] + Math.sin(a) * 330 * 0.55], sv = CU.sleeve({ from: [-60, 1330], via: [40, 1420], to: W, k: 430, who: "tom" }).svg;
       return { under: g + h.back + lit(h.front, { ...MOON, sh: 14 }), over: `<circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="54" fill="#140c2c" opacity=".9"/>` + sv + P.svg }; }, cam: q.cam }, t);
 }
+// 24A: the same bed: Nell awake, Tom's hand under her eye, Rose's open lips under his hand
+function under(s, d, t) {
+  const u = seg(s, 0, d);
+  return over({ stage: 3, T: { x: 190, y: 770, k: 430, yaw: 52, roll: 12, pitch: 8 }, noHand: true, tb: { clay: 1, breath: 0, near: { hide: true }, far: { hide: true } }, th: { expr: { name: "clayLook", bi: 0.05, bo: -0.025, ms: -0.6 }, look: [0.7, 0.9] },
+    N: () => { const n = nellHead({ x: 560, y: 860, k: 380, yaw: -34, roll: 10, pitch: 2, expr: { name: "calm", open: 1.05, ms: 0.9, wet: 1, red: 0.6 }, look: [-0.8, -0.1], fill: 1, tears: 0, t, plait: { side: "back", shoulder: "left" } }), g = `<path d="${curve([[400, 1190], [460, 1090], [560, 1060], [680, 1090], [750, 1200], [760, 1460], [380, 1460]])}" fill="${M.gown}" stroke="${E.ink}" stroke-width="7"/>`, e = n.at.lash, p = [e[0] + 6, e[1] + 240];
+      const P = K.palm(p, 380, { ang: 70, r: 47, clay: 1, curl: 0.25 }), a = 160 * Math.PI / 180, W = [p[0] + Math.cos(a) * 209, p[1] + Math.sin(a) * 209], sv = CU.sleeve({ from: [-60, 1290], via: [90, 1330], to: W, k: 430, who: "tom" }).svg;
+      const hd = { k: 500, yaw: -28, roll: 24, pitch: -16, stage: 3 }, m0 = roseHead({ x: 0, y: 0, ...hd, t }).at.mouth, R = roseHead({ x: p[0] + 10 - m0[0], y: p[1] + lerp(330, 280, u) - m0[1], ...hd, expr: { name: "hungry", mo: 0.09, mw: 1.1 }, look: [-0.3, -1], t, hair: { len: 2.4 } });
+      return { under: g + n.back + lit(n.front, { ...MOON, sh: 14 }), over: `<g>${R.back + lit(R.front, { ...MOON, sh: 16, box: [-120, 300, 1320, 2200] })}</g><circle cx="${r1(p[0])}" cy="${r1(p[1])}" r="62" fill="#140c2c" opacity=".9"/>` + sv + P.svg + RC.tear({ mode: "hang", from: [e[0], e[1] - 6], to: e, u: 0.5 + 0.3 * u, k: 430, size: 54, t }) }; }, cam: [lerp(1.04, 1.16, u), [520, 1080]] }, t);
+}
 // 23: Nell's eyes
 function nellEyes(q, t) {
   const H = UH.home("LIPS", t), k = 1240, e = q.open;
@@ -299,9 +308,9 @@ function last(s, d, t) {
   const N = nellHead({ x: X - lp[0], y: yE - lp[1], k: 1000, yaw: -40, roll: 60, expr: { name: "calm", open: 1.0, ms: 0.6, wet: 1, red: 0.6 }, look: [-0.4, 0.3], fill: 1, t, plait: { none: true, side: "back" } });
   const hv = 5 * slow(t, 0.5), P = K.palm([X, yH + hv], 640, { ang: 78, r: 74, clay: 1, curl: 0.3 }), a = (78 + 90) * Math.PI / 180, W = [X + Math.cos(a) * 640 * 0.55, yH + hv + Math.sin(a) * 640 * 0.55], sv = CU.sleeve({ from: [W[0] - 420, W[1] + 190], via: [W[0] - 200, W[1] + 90], to: W, k: 830, who: "tom" }).svg;
   const y0 = yE + 70, y = lerp(y0, yL + 6, f * f), tr = s < let_ ? RC.tear({ mode: "hang", from: [X, yE + 10], to: [X, yE + 20], u: 0.6 + 0.4 * lin(s, 0, let_), k: 900, size: lerp(112, 134, lin(s, 0, let_)), t }) : f < 1 ? RC.tear({ mode: "fall", from: [X, y0], to: [X, yL + 6], u: f, k: 900, size: 120, t }) : "";
-  const pan = tk(s, [[0, 520], [1.35, 0]]), z = lerp(1.18, 1.0, seg(s, 0, 1.4));
+  const pan = tk(s, [[0, 330], [1.2, 0]]), z = lerp(1.18, 1.0, seg(s, 0, 1.4));
   const under = y > yH - 10 && s >= let_;      // the drop is behind the hand once it is in the hole: seen through it, then under it
-  return cam([z, [X, 900], 0, pan], H.back + R.back + lit(R.front, { ...MOON, sh: 24, box: [-120, -400, 1320, 2700] }) + `<circle cx="${X}" cy="${r1(yH + hv)}" r="104" fill="#140c2c" opacity=".88"/>` + (under ? tr : "") + `<g transform="translate(26 44)" opacity=".5">${P.under}</g>` + sv + P.svg + N.back + lit(N.front, { ...MOON, sh: 22, box: [-120, -900, 1320, 2700] }) + (under ? "" : tr)) + dark(lin(s, d - 0.1, d - 0.02), "#000000");
+  return `<rect x="-90" y="-90" width="1260" height="2100" fill="${mix(M.night, "#2a2466", 0.5)}"/>` + cam([z, [X, 900], 0, pan], H.back + R.back + lit(R.front, { ...MOON, sh: 24, box: [-120, -400, 1320, 2700] }) + `<circle cx="${X}" cy="${r1(yH + hv)}" r="104" fill="#140c2c" opacity=".88"/>` + (under ? tr : "") + `<g transform="translate(26 44)" opacity=".5">${P.under}</g>` + sv + P.svg + N.back + lit(N.front, { ...MOON, sh: 22, box: [-120, -900, 1320, 2700] }) + (under ? "" : tr)) + dark(lin(s, d - 0.1, d - 0.02), "#000000");
 }
 
 export const HAS = Object.keys(S).map(Number);
