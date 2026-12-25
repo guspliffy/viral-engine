@@ -2,7 +2,7 @@
 """Lock it twice: the music, on recorded instruments (25 Dec 2026). lock-mix.py calls build(timing) on every run, so a new clock needs no extra step: numpy + ffmpeg only.
 Every time comes from timing.json; every note is a real recording out of sound/instr/ (index.json; cut from the big libraries once by --pull). 3w: one wrong chord, cut dead by the slam; the bolts of 3b stand alone. No synth, no standing drone: whatever holds, bends or swells.
 THE TUNE = a lullaby of seven notes in D minor: A3 D4 F4 / E4 F4 C#4 / D4. The last note is home, and it never comes in the dark: 6a the first three. 13: six, and the stripe stands where the seventh belongs.
-15-19: the same notes low and fast under the orchestra. 21-22: in D MAJOR: the music itself believes in the morning, and gets all seven. 10m: one single guitar note. 23a: it starts once more and breaks off in the middle of a note (cue `moon`).
+15-19: the same notes low and fast under the orchestra. 21-22: in D MAJOR: the music itself believes in the morning, and gets all seven. 13c: one single guitar note. 23a: it starts once more and breaks off in the middle of a note (cue `moon`).
 Instruments, all CC0: strings, brass, timpani, big drums = VSCO 2 CE (github.com/sgossner/VSCO-2-CE); frame drum = VCSL (github.com/sgossner/VCSL); nylon guitar and accordion = freesound recordings, CC0, numbers in GTR and ACC (as in Count the brothers).
   python3 score.py                                   -> /tmp/l2-score-*.wav and a level print
   python3 score.py --pull <folder with vsco/ vcsl/ src/<number>.mp3>     only when a NEW instrument or pitch is wanted: cuts what the score uses into sound/instr/"""
@@ -96,12 +96,10 @@ def score(TM,b):
     tutti(H,.42,.95,top=("D5","Eb5","G#5","A5"),sw=(1.5,.30),rel=.10); D=X-H-.14; q=H+.14
     ch("vln",["G#4","A4","Eb5"],q,D,g=.42,swell=(.12,1.7),glide=8,loud=True,att=.08,rel=.004); ch("vc",["D2","Eb2"],q,D,g=.75,swell=(.25,1.6),glide=1,loud=True,att=.08,rel=.004); ch("trb",["D3","G#3"],q,D,g=.45,swell=(.12,1.5),glide=2,loud=True,att=.08,rel=.004); dr("roll3",q,.8,D,swell=(.08,1.4),fade=.004)
     # ==== 4 a low string under Mama, a step down for every sentence; the bump stops it
-    for n,q,z in (("D2",S["4a"]+.05,S["4b"]+.05),("C2",S["4b"]+.02,wd("L04",7)),("Bb1",wd("L04",7),C["bump"]-.03),("A1",C["bump"]+.35,S["5"]+.05)): nt("vcs",midi(n)+0,q,z-q,g=.62,swell=(.35,1.),att=.18,rel=.10); nt("cbs",midi(n)+0,q,z-q,g=.40,swell=(.35,1.),att=.18,rel=.10)
+    for n,q,z in (("D2",S["4a"]+.05,S["4b"]+.05),("C2",S["4b"]+.02,wd("L04",7)),("Bb1",wd("L04",7),C["bump"]-.03),("A1",C["bump"]+.35,S["6a"]+.05)): nt("vcs",midi(n)+0,q,z-q,g=.62,swell=(.35,1.),att=.18,rel=.10); nt("cbs",midi(n)+0,q,z-q,g=.40,swell=(.35,1.),att=.18,rel=.10)
     nt("vas","F3",S["4a"]+.4,C["bump"]-S["4a"]-.43,g=.26,swell=(.2,1.),glide=-1,att=.4,rel=.02); heart(S["4a"]+.05,.34); heart(S["4b"]+.05,.38); heart(C["bump"]+.55,.40); heart(C["bump"]+1.25,.40); heart(C["bump"]+2.0,.40)
-    nt("vns","A4",C["cheek"]+.1,S["5"]-C["cheek"]-.1,g=.16,swell=(.2,1.),glide=1,att=.4,rel=.06)
-    # ==== 5-6 the guitar, sad and kind: one low string for every empty bed, a little figure over it; then the lullaby begins and is handed over with the boy's face
-    for k,(q,n,f) in enumerate(zip(C["beds"],("D3","C3","Bb2","G2","A2"),(("A3","F4"),("G3","E4"),("F3","D4"),("G3","Bb3"),("E3","C#4")))): g_(n,q,.58,1.4); d=(C["beds"][1]-C["beds"][0])/3; g_(f[0],q+d,.32,1.); g_(f[1],q+2*d,.38,1.)
-    acc(["F3","A3"],C["beds"][0],1.1,.13); acc(["D3","G3"],C["beds"][2],.95,.13); acc(["E3","A3"],C["beds"][4]-.05,.5,.12)
+    nt("vns","A4",C["cheek"]+.1,S["6a"]-C["cheek"]-.1,g=.16,swell=(.2,1.),glide=1,att=.4,rel=.06)
+    # ==== 6 the guitar, sad and kind: the lullaby begins and is handed over with the boy's face
     w=(S["6b"]-S["6a"])/3
     for k,n in enumerate(TUNE[:3]): g_(n,S["6a"]+.05+k*w,.52,1.8)
     g_("D3",S["6a"]+.05,.42,1.6); w=(S["7"]-S["6b"])/4
@@ -115,7 +113,7 @@ def score(TM,b):
     while t<STOP-.3: u=(t-C["eyesOpen"])/(STOP-C["eyesOpen"]); heart(t,.34+.34*u,.22-.06*u,held); t+=1.12-.50*u
     BS=[(S["9a"],"D2"),(S["9a2"],"Eb2"),(a("L11"),"E2"),(S["10"],"F2"),(C["drop"]+.1,"F#2"),(S["11"],"G2"),(C["turn"],"Ab2"),(S["12"]-.1,"A2")]
     for j,(q,n) in enumerate(BS): z=BS[j+1][0]+.05 if j+1<len(BS) else STOP; held.note("vc",n,q,z-q,g=.26+.05*j,swell=(.45,1.2),glide=.5,loud=j>3,att=.25,rel=.08 if j+1<len(BS) else .012,pan=-.15); j>2 and held.note("cb",n,q,z-q,g=.26+.04*j,swell=(.45,1.2),loud=j>4,att=.25,rel=.08 if j+1<len(BS) else .012,pan=.15)
-    g_("D4",C["give"]+.02,.42,S["10"]-C["give"]+.5,rel=.4)      # 10m: a memory, one soft note
+    g_("D4",C["give"]+.02,.42,S["14a"]-C["give"]+.5,rel=.4)      # 13c: a memory, one soft note
     q=C["armOut"]; held.chord("spa",["E4","F4","Bb4"],q,.4,g=.75,loud=True,att=.002); held.drum("gim",q,.55,1.); q=C["knot"]; held.chord("spc",["D3","Eb3"],q,.3,g=.5,att=.002); q=C["stepBack"]; held.drum("gim",q,.35,.9)
     for j in range(int((STOP-C["turn"])/.17)): held.note("spc",("Ab2","A2")[j%2],C["turn"]+j*.17,.25,g=.22+.035*j,att=.002)       # quick low strokes as he turns his head
     q=C["snap"]; tutti(q,.75,.80,sw=(1.3,.10),rel=.2); dr("gif",q+.30,.42,.6,fade=.2); dr("gif",q+.52,.34,.6,fade=.2)
@@ -185,7 +183,7 @@ def score(TM,b):
     g_("D3",q,.44,2.); acc(["D3","F#3","A3"],q+.05,1.6,.18,(.6,1.2))
     # ---- where it is silent, it is dead silent
     SIL=[(HO,H-.012,.07),(C["slam"]+.004,S["4a"]+.02,.006),(e("L11")+.04,C["armOut"]-.01,.05),(M,C["fingers"],.02),(STOP+.03,C["snap"]-.02,.03),(X:=C["sleeve"],X+.28,.03),(END_+.004,C["lightGrow"]+.02,.004),(K5-.03,S["23a"],.05),(M2,END+4,.004)]
-    return {k:gate(c.done(),SIL+([] if k=="folk" else [(S["10m"],S["10"]-.005,.02)]))[:,:int(round(END*SR))] for k,c in (("folk",folk),("held",held),("orch",orch))}
+    return {k:gate(c.done(),SIL+([] if k=="folk" else [(S["13c"],S["14a"]-.005,.02)]))[:,:int(round(END*SR))] for k,c in (("folk",folk),("held",held),("orch",orch))}
 def build(TM): return score(TM,Bank())
 if __name__=="__main__":
     TM=json.load(open(H+"/../timing.json")); pull=sys.argv[sys.argv.index("--pull")+1] if "--pull" in sys.argv else None; b=Bank(pull); out=score(TM,b)

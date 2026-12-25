@@ -3,7 +3,7 @@
 numpy + ffmpeg only, about a minute. EVERYTHING reads timing.json, the music too (sound/score.py builds it on every run): a new clock needs nothing but a new run. Writes out/l2/mix.wav, mix-cues.json and fix/MIX-NOTES.md.
 KLACK (bus "iron") = one lock, two bolts, always the same two recordings at the same level: upper = klack-1, lower = klack-2. Shut: 3b (in the quiet after the slam, no voice on them: here the viewer learns them), 19b. Open (a short scrape of iron, the bolt sliding, runs into the same blow; a true backwards take was tried and read as a tape effect): 18b (upper) and 18c (lower), and in 22b ONLY the upper one, then a hole. The key grinds before every one of them (grind()); in the last shot it only grinds, and no bolt comes, ever.
 3w = THE FIRST FRIGHT: 0.2 s of nothing under the voice, a blow, an animal that rises to the slam; the slam cuts it off dead.
-THE OTHER SIDE OF THE DOOR: L09 L10 L12 L14 through wood, close, low. L19 behind the door. L23 L25 outside, at the gap, sweet and clear. L20 L22 in the barn with us. L12 "He gave it to me!" (10m, a memory) is dry and warm, then the wood is back. L15 L16 in the house.
+THE OTHER SIDE OF THE DOOR: L09 L10 L12 L14 through wood, close, low. L19 behind the door. L23 L25 outside, at the gap, sweet and clear. L20 L22 in the barn with us. L12 "He gave it to me!" stays behind the wood. L15 L16 in the house.
 THE HISS = the lantern beside Bruno (7-12). In 19b it falls, keeps burning, and something drags it away. Under the false morning (21-23a) the same hiss and the same wire are there again, very low: who has good ears could know. 23c: the same two, very near.
 Old recordings (bus names "lb/...") come from ../lobizon/sound (all CC0, its SOURCES.md) and are only read. No synth, no hum."""
 import sys, json, subprocess, os, importlib.util
@@ -101,9 +101,9 @@ def dragged(t,d,g):                                                             
 def lamp(t,g,r=1.,p=.1,k=1,note="the lantern swings"): fx("lb/lantern" if k%2 else "lb/lantern-2",t,g,r=r,on=False,o=.25,p=p,note=note)
 def tiny(t,g,r=1.5,k=1,p=0,note=""): fx(f"selkie/tap-{k}",t,g,r=r,p=p,o=.05,note=note)
 # ==== AIR. Where it stops, it stops on purpose
-MID=a("L08")+.02; GO=e("L14"); H=C["wolfFace"]; H0=H-.22; HOLE=e("L11")+.03; MEM=[(S["9s"],Z["9s"]),(S["10m"],Z["10m"])]      # 3w: nothing from H0 to H; 9a4: nothing from HOLE to the arm; two memories in the straw
-air("wind-grass",0,S["5"]+.05,.085,0,i_=.01,o=.12,note="night wind in dry grass"); air("crickets-one",0,H0,.020,0,i_=.01,o=.3,pn=.4,note="one cricket; it stops before the face comes"); B["air"]*=1-.6*seg(C["slam"],S["4a"]+.1,.05)
-air("wind-howl",S["5"]-.05,S["6a"]+.1,.075,0,i_=.10,o=.25,hi=1500,note="the wind in the empty room"); air("wind-grass",S["6a"],S["6b"],.045,0,i_=.1,o=.05,skip=3); air("wind-chimney",S["6b"]-.02,S["7"]+.02,.030,1,i_=.05,o=.05,skip=5,hi=1200,note="the warm room; wind far outside")
+MID=a("L08")+.02; GO=e("L14"); H=C["wolfFace"]; H0=H-.22; HOLE=e("L11")+.03; MEM=[(S["13c"],Z["13c"])]      # 3w: nothing from H0 to H; 9a4: nothing from HOLE to the arm; one memory in the straw
+air("wind-grass",0,S["6a"]+.05,.085,0,i_=.01,o=.12,note="night wind in dry grass"); air("crickets-one",0,H0,.020,0,i_=.01,o=.3,pn=.4,note="one cricket; it stops before the face comes"); B["air"]*=1-.6*seg(C["slam"],S["4a"]+.1,.05)
+air("wind-grass",S["6a"],S["6b"],.045,0,i_=.1,o=.05,skip=3); air("wind-chimney",S["6b"]-.02,S["7"]+.02,.030,1,i_=.05,o=.05,skip=5,hi=1200,note="the warm room; wind far outside")
 air("wind-grass",S["7"],MID,.075,0,i_=.02,o=.006,skip=4,note="night; stops dead at 'Midnight'"); air("crickets",S["7"],MID,.030,0,i_=.02,o=.006,note="crickets, stop dead at 'Midnight'"); hiss(S["7"],MID,.045,"the lantern beside Bruno hisses",.05,.006)
 air("wind-grass",C["fingers"]-.05,GO,.032,0,i_=1.5,o=.012,skip=2,hi=2500,note="the night comes back, thinner"); hiss(C["fingers"],GO,.024,"the lantern hisses",.8,.012)
 for p_,q_ in MEM: B["air"]*=1-seg(p_,q_,.015)                                                   # a memory: the night is cut off, a small warm room
@@ -127,9 +127,8 @@ grind(C["klack1"]-.24,.16,0,.15); bolt(C["klack1"],1,"3b"); grind(C["klack2"]-.3
 fx("s2-string",C["cordOver"],.13,take=1,note="the cord goes over his head"); lamp(C["cordOver"]+.38,.10,.70,.1,1,"the key falls on his chest"); fx("bb-cloth",wd("L04",7)-.05,.10,take=2,sl=(0,.6),note="her hand on the black band")
 X=C["bump"]; fx("body-fall",X,.66,take=2,sl=(0,.6),r=.95,hi=900,o=.2,note="BUMP: somebody sits down against the door, inside"); fx("selkie/planks-2",X+.01,.14,sl=(0,.3),r=.62,hi=2500,o=.2,note="the door gives a little"); fx("lb/lock-tug",X+.04,.24,r=.9,note="the lock hops"); fx("selkie/salt-1",X+.16,.08,sl=(.05,.6),on=False,i_=.05,o=.4,note="dust"); fx("breath-scared",X+.10,.15,take=1,sl=(1.5,.36),r=1.05,on=False,i_=.04,o=.12,note="Mama")
 fx("hand-pat",C["cheek"],.09,take=1,r=.8,note="her hand on his cheek"); lamp(e("L05")-.10,.07,.66,.1,2,"his hand closes round the key")
-# ==== 5-6 five empty beds; a ribbon; a blanket
-for k,q in enumerate(C["beds"]): fx("selkie/bed-creak" if k%2 else "lb/bed-groan",q-.06,.10,sl=(.1+.12*k,.42),r=.86-.03*k,on=False,i_=.06,o=.2,hi=2600,p=.5-.25*k,note="an empty bed ticks in the draught")
-fx("cloth-flap",S["5"]+.35,.07,take=0,sl=(2.3,1.5),r=.8,on=False,i_=.3,o=.5,hi=3000,note="black bands move"); fx("s2-string",C["wristUp"]+.62,.10,take=2,note="the ribbon"); fx("selkie/straw-1",S["6a"]+.02,.07,sl=(.3,.6),on=False,i_=.05,o=.2,note="straw under him")
+# ==== 6 a ribbon; a blanket
+fx("s2-string",C["wristUp"]+.62,.10,take=2,note="the ribbon"); fx("selkie/straw-1",S["6a"]+.02,.07,sl=(.3,.6),on=False,i_=.05,o=.2,note="straw under him")
 fx("mp-rustle",C["blanket"],.17,take=0,sl=(.3,.8),on=False,i_=.05,o=.25,note="Mama pulls the blanket up"); fx("iz-kiss",C["kiss"]+.12,.05,take=0,note="a kiss")
 # ==== 7 Midnight; nothing. The dogs stop too
 fx("dog-pant",S["7"],.085,sl=(.2,MID-S["7"]),on=False,i_=.05,o=.006,p=-.45,note="a dog pants; it stops at 'Midnight'"); fx("lb/rope-1",S["7"]+.18,.07,r=.85,o=.05,p=-.4,note="a dog's rope")
@@ -141,7 +140,7 @@ fx("breath-scared",e("L10")+.05,.10,take=0,sl=(.30,.30),r=.9,on=False,i_=.03,o=.
 X=C["armOut"]; fx("bb-cloth",X,.34,take=1,sl=(0,.45),r=1.25,note="THE ARM shoots out"); fx("selkie/salt-1",X+.02,.32,sl=(.05,.6),r=.9,on=False,i_=.005,o=.3,note="grit flies"); fx("thump-wood",X+.03,.34,take=0,r=.95,hi=1500,note="it hits the sill")
 fx("run-gravel",C["jumpBack"],.24,take=0,sl=(.55,.5),r=.9,on=False,o=.15,p=-.2,note="he jumps back"); fx("breath-scared",X+.18,.17,take=1,sl=(1.5,.36),r=.86,on=False,i_=.03,o=.1,p=-.2,note="Bruno")
 # ==== 10-11 the ribbon; steps on gravel; the dogs begin
-fx("s2-string",C["give"]+.05,.10,take=1,note="10m: the ribbon goes from one hand to the other"); fx("s2-string",C["pull"],.18,take=2,note="small fingers tear at the bow"); fx("s2-string",C["pull"]+.32,.16,take=0,r=1.1,note="again"); fx("cloth-tear",C["knot"],.15,take=2,sl=(.50,.22),r=.80,hi=3000,note="the knot gives"); fx("bb-cloth",C["drop"],.11,take=2,sl=(0,.35),r=1.2,note="the ribbon falls"); fx("selkie/salt-2",C["drop"]+.03,.09,r=1.1,o=.3,note="into the dust"); fx("hand-pat",C["drop"]+.42,.07,take=0,note="the bare wrist turns over")
+fx("s2-string",C["give"]+.05,.10,take=1,note="13c: the ribbon goes from one hand to the other"); fx("s2-string",C["pull"],.18,take=2,note="small fingers tear at the bow"); fx("s2-string",C["pull"]+.32,.16,take=0,r=1.1,note="again"); fx("cloth-tear",C["knot"],.15,take=2,sl=(.50,.22),r=.80,hi=3000,note="the knot gives"); fx("bb-cloth",C["drop"],.11,take=2,sl=(0,.35),r=1.2,note="the ribbon falls"); fx("selkie/salt-2",C["drop"]+.03,.09,r=1.1,o=.3,note="into the dust"); fx("hand-pat",C["drop"]+.42,.07,take=0,note="the bare wrist turns over")
 fx("hand-pat",C["keyChest"],.20,take=2,r=.75,note="the key against his chest"); lamp(C["keyChest"],.09,.66,0,1,"the key"); fx("steps-gravel",C["stepBack"],.17,take=0,sl=(2.45,.45),r=.95,on=False,i_=.03,o=.15,note="a step back"); fx("steps-gravel",C["turn"]+.05,.12,take=1,sl=(.5,.8),on=False,i_=.05,o=.3,note="he turns")
 q=S["11"]+.12; fx("dog-whine",q,.105,take=0,sl=(0,min(3.95,(GO-q-.02)*.90)),r=.90,on=False,i_=.1,o=.05,p=.35,curve=lambda t: .45+.55*np.clip(t/3,0,1),note="a dog whines, very low, nearer and nearer")
 # ==== 12 REAL SILENCE; the ropes snap; they run
@@ -205,6 +204,7 @@ lamp(C["hand"],.085,.64,0,1,"her hand on the key"); grind(C["klack5"]-.48,.20,0,
 # ==== 23-24 night. A wire; a breath; a voice; a puff
 fx("bb-cloth",C["toCrack"],.09,take=1,sl=(0,.35),note="Mateo at the crack"); M=C["moon"]; air("wind-grass",M,C["clawsSeen"]+.15,.036,0,i_=.004,o=.15,hi=1800,skip=6,note="the night outside, nothing else")
 fx("dog-bark-far",M+.55,.040,take=0,sl=(2.9,.55),hi=1800,on=False,i_=.02,o=.25,p=-.5,note="one dog, very far")
+Y=C["grab"]; fx("breath-scared",Y-.02,.20,take=1,sl=(1.5,.30),r=1.12,on=False,i_=.03,o=.03,note="23d: Mateo draws breath to shout; it is cut off"); fx("bb-cloth",Y+.30,.12,take=2,sl=(0,.35),r=.8,note="the claws close, softly"); fx("selkie/planks-2",Y+.06,.07,sl=(0,.3),r=.8,hi=1800,o=.15,note="the broken board gives")
 Q=C["clawsSeen"]; wire(Q+.03,.085,note="no hit: only the lantern's wire"); hiss(Q-.01,C["lightOut"],.026,"the lantern, very near",.03,.02); fx("selkie/breath-in",Q+.22,.13,sl=(0,.32),r=.75,on=False,i_=.10,o=.12,b="wolf",note="a breath in, very near, before it speaks"); wire(we("L25",0)+.12,.040,.24,.25)
 # the last turn: exactly the sound that comes before every KLACK, slower and very quiet. And no bolt.
 J0=C["lastTurn"]; LO=C["lightOut"]; fx("lock-turn",J0+.03,.125,take=0,sl=(KS[2],(LO-J0-.05)*.72),r=.72,on=False,i_=.05,o=.02,note="HER HAND BEGINS TO TURN: the lower bolt's key, slower"); fx("metal-scrape",J0+.10,.025,take=2,sl=(.05,.30),r=.60,on=False,i_=.08,o=.10,note="iron on iron under it"); fx("metal-scrape",J0+.52,.030,take=0,sl=(.05,.28),r=.62,on=False,i_=.08,o=.03,note="it goes on"); #; tiny(J0+.70,.05,.8,2,0,"a tooth of the lock")
@@ -213,14 +213,14 @@ fx("blow-out",C["lightOut"],.17,take=2,sl=(0,.36),on=False,i_=.01,o=.08,hi=3500,
 # ==== MUSIC: built from the clock by sound/score.py
 sp_=importlib.util.spec_from_file_location("score",f"{D}/sound/score.py"); sc=importlib.util.module_from_spec(sp_); sp_.loader.exec_module(sc)
 for k,x in sc.build(TM).items(): B[k]+=x[:,:N]*dict(folk=.66,held=.75,orch=.92)[k]
-B["orch"]*=1-.35*seg(S["10m"],S["10m"]+.01,.01); B["folk"]*=1+.25*seg(C["lightGrow"]-.1,C["moon"]+.1); BIG=seg(S["15"]-.02,C["klack4"]+.02,.05); B["orch"]*=(1+.8*(1-BIG)*(1-seg(C["snap"]-.02,S["13a"],.02)))*(1+.55*BIG); B["wolf"]*=1+.25*BIG; B["sfx"]*=1+.2*BIG                  # the quiet low strings come forward; the big ones stay where they are
+B["orch"]*=1-.35*seg(S["10"],S["10"]+.01,.01); B["folk"]*=1+.25*seg(C["lightGrow"]-.1,C["moon"]+.1); BIG=seg(S["15"]-.02,C["klack4"]+.02,.05); B["orch"]*=(1+.8*(1-BIG)*(1-seg(C["snap"]-.02,S["13a"],.02)))*(1+.55*BIG); B["wolf"]*=1+.25*BIG; B["sfx"]*=1+.2*BIG                  # the quiet low strings come forward; the big ones stay where they are
 for k,g in dict(sfx=1.4,wolf=1.4,air=1.5).items(): B[k]*=g
 # ==== VOICES
 def room(x,sec,g,hi,seed=3): return echo(x,sec,g,hi,seed)
 H1_=we("L03",10); WOOD=dict(L09=(3000,.60),L10=(3000,.60),L12=(3000,.60),L14=(3000,.62),L19=(3000,.62)); GAIN=dict(L02=1.,L08=1.,L16=-1.,L17=.5,L18=2.,L19=3.5,L20=1.,L25=1.); act=np.zeros(N)
 for k,q in L.items():
     x=band(load(f"{VO}/{k}.wav"),70); n0=len(x)
-    if k in WOOD: hi,ai=WOOD[k]; x=echo(wood(x,hi,ai),.14,.16,1800)[:n0+int(.06*SR)]; k=="L12" and x.__iadd__((np.pad(echo(band(load(f"{VO}/{k}.wav"),90,8500),.09,.07,3000),(0,SR))[:len(x)]*.92-x)*np.clip((Z["10m"]-q["at"]-np.arange(len(x))/SR)/.02,0,1))                # through the door from close below: a little dull, a small room, all its consonants
+    if k in WOOD: hi,ai=WOOD[k]; x=echo(wood(x,hi,ai),.14,.16,1800)[:n0+int(.06*SR)];                # through the door from close below: a little dull, a small room, all its consonants
     elif k in ("L23","L25"): x=echo(band(x,130,9000),.08,.06,2500)[:n0+int(.05*SR)]                 # outside, mouth at the gap: dry, near, sweet
     elif k in ("L20","L22"): x=echo(x,.32,.13,3200)[:n0+int(.20*SR)]                          # in the barn with us
     elif k in ("L15","L16"): x=echo(x,.22,.09,3000)[:n0+int(.12*SR)]                                # in the house
