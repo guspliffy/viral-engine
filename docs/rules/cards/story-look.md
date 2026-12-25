@@ -1,7 +1,7 @@
 # T1 story + look (card)
 
 **Read at start:** the clip's `HANDOFF.md` (if any) + this card. At the step that needs it, from the channel's paper:
-1-3 story and opening, 4 look, 6 voices; `docs/templates/SWIPE-REVIEW.md` + `STRANGER-CHECK.md`. Effort high.
+1-3 story and opening, 4 look, 6 voices; `docs/templates/SWIPE-REVIEW.md` + `STRANGER-CHECK.md` + `SECONDS-5-10.md`. Effort high.
 
 **Story and art run in parallel** (Jonny, 9 Dec 2026): Codex paints while the story is written, so T2 starts with
 the art in hand. Ask Jonny for this thread's Sol go together with the topic options.
@@ -21,7 +21,8 @@ the art in hand. Ask Jonny for this thread's Sol go together with the topic opti
    `voices.yml` workflow on GitHub (~5 min; its header has the call).
 5. One fresh `reviewer` runs the swipe-risk pass once. **Same turn (folklore; Jonny, 23 Dec 2026): the stranger check**
    (`docs/templates/STRANGER-CHECK.md`): a fresh agent gets only what is seen and heard, and must be able to say what
-   the ending means. The thread fixes what both found in one batch.
+   the ending means. **And seconds 5 to 10** (Jonny, 25 Dec 2026; `SECONDS-5-10.md`, first look, a hint): same people, same
+   danger, worse; no flashback, new person or empty country before 10 s. The thread fixes what all found in one batch.
 6. Fetch the Codex results yourself (README, "PC results"); Jonny drags nothing.
 7. ONE card to Jonny, only with the read-through of step 3 done on the final lines: the story to lock + the art for
    the look OK. A changed story line re-runs only the image it touches.
