@@ -1,5 +1,5 @@
 // KOKKURI'S NECK AND BODY: one long starved rope (the coin game, C1). USAGE for the shot writer: kokkuri.mjs.
-//   rope({ pts: [[x, y], ...] from the back of the skull to the hole (or beyond the frame), w (its thickness, px), t, things: { badge, redHand } | false, spine 1 | -1 (which side its backbone lies on), bare 0..1 (bones without fur near the skull), swing (deg, things), wind, dark 0..1, taper (thickness at the far end, share), skip: [s0, s1] })
+//   rope({ pts: [[x, y], ...] from the back of the skull to the hole (or beyond the frame), w (its thickness, px), t, things: { badge, redHand, shift (badge and hand further along, in s) } | false, spine 1 | -1 (which side its backbone lies on), bare 0..1 (bones without fur near the skull), swing (deg, things), wind, dark 0..1, taper (thickness at the far end, share), skip: [s0, s1] })
 //     -> { back (the part behind, farthest first), things: [{ kind, at, s }], at(s) -> { p, dir } , len (in thicknesses) }      s = way from the skull in thicknesses: every thing keeps its s in every shot.
 import * as KL from "../../legend-ko-look.mjs";
 import { clamp, lerp, mix, E, M, TAU, RAD, rnd, sm, fill, line, inked, soft, poly, blade, lensD, brush, lock, r1, r2 } from "./kokkuri-kit.mjs";
@@ -12,7 +12,7 @@ export function rope(o) {
   const at = (s) => { const d = clamp(s * w, 0, A[A.length - 1]); let i = 1; while (i < A.length - 1 && A[i] < d) i++; const u = (d - A[i - 1]) / (A[i] - A[i - 1] || 1), a = C[Math.max(0, i - 3)], b = C[Math.min(C.length - 1, i + 2)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return { p: [lerp(C[i - 1][0], C[i][0], u), lerp(C[i - 1][1], C[i][1], u)], d: [(b[0] - a[0]) / l, (b[1] - a[1]) / l] }; };
   const br = (s) => 1 + 0.03 * Math.sin(TAU * t / 3.6 - s * 0.6), half = (s) => w / 2 * lerp(1, taper, clamp(s / LEN)) * lerp(0.95, 1, sm(0, 1.6, s)) * br(s) * (1 + 0.06 * Math.sin(s * 2.1 + 1) + 0.035 * Math.sin(s * 5.3) + 0.022 * Math.sin(s * 18.85));
   const on = (s, q) => { const { p, d } = at(s), h = half(s) * q; return [p[0] - d[1] * h, p[1] + d[0] * h]; };        // q -1 / 1 = the two edges
-  const ow = Math.max(3, w * 0.03), CH = 1.0, N = Math.ceil(LEN / CH), th = o.things === false ? [] : THINGS.filter((q) => q[0] < LEN - 0.1 && !(q[2] === "badge" && o.things?.badge === false) && !(q[2] === "redHand" && o.things?.redHand === false)), hung = [];
+  const ow = Math.max(3, w * 0.03), CH = 1.0, N = Math.ceil(LEN / CH), th = o.things === false ? [] : (o.things?.shift ? THINGS.map((q) => q[2] === "badge" || q[2] === "redHand" ? [q[0] + o.things.shift, ...q.slice(1)] : q) : THINGS).filter((q) => q[0] < LEN - 0.1 && !(q[2] === "badge" && o.things?.badge === false) && !(q[2] === "redHand" && o.things?.redHand === false)), hung = [];
   const visible = (p, m = w) => p[0] > -m && p[0] < 1080 + m && p[1] > -m && p[1] < 1920 + m;
   let S = ""; const GR = 4, B = {}, F = {};        // groups of four pieces: skin and bones first, then all their fur, the lowest on the screen first (hair hangs over what is below it), then what is knotted in
   for (let c = N - 1; c >= 0; c--) {

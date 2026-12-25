@@ -10,7 +10,7 @@
 //        roll      deg of the head, default -125 (NEAR -140). Tried 110 .. 155 at 200 px width: beyond 140 the smile is read as a frown
 //        talk 0..1 (31: "No.": .5 is enough)   blink 0..1   look [x, y] moves the one light in each eye.   Her face has ONE expression; expr is not read
 //        handL, handR   { at: [x, y] the cuff, el: [x, y], aim, pose: "hang" | "lie" } | [x, y] | false; default: beside Mio's shoulders
-//        braidX, braidLen   px of the MIO picture (default -8, 318)      badge: false leaves the badge away (150 px wide in 30)      hole: polygon she comes out of (default KP's of that view)
+//        braidX, braidLen   px of the MIO picture (default -8, 318)      badge: false leaves the badge away (150 px wide in 30; badgeK = size x)      hole: polygon she comes out of (default KP's of that view)
 //        at: eyeL eyeR mouth chin crown neckTop earL earR, neck [[x, y] ..], badge, shoulderL R, tipL R, handL R, sleeveL R [x, y, r, deg], partL R (that arm alone), braidRoot braidTie braidEnd
 //   hand({ x, y, k, u, side, from, el, aim, t }) -> { svg, at }      her hand lays itself round a shoulder from above, on an arm that goes up for ever.
 //        x, y = the place on the shoulder, k = HER head (px): 29 MIOWIDE 190; 31 about 490.      side 1 = comes from the right, -1 from the left.      from = where the sleeve comes from, el = the elbow (it hangs low, beside the shoulder)
@@ -47,7 +47,7 @@ export function deadYui(o = {}) {
       // the forearm is folded up along the upper arm and swings down about the elbow, the cuff behind it
       const EL = Q[4]; let el = 0; const W = Q.map((p, j) => { if (j < 5) return A([p[0], p[1] + up]); const f = 1 - drop(0.36, 0.7 + 0.07 * (j - 5) + 0.03 * (g > 0), u); el = g * 168 * f; const c = Math.cos(el * D2R), s = Math.sin(-el * D2R), d = [p[0] - EL[0], p[1] - EL[1]]; return A([EL[0] + d[0] * c + d[1] * s + lag * (p[1] - EL[1]) / 300, EL[1] + up - d[0] * s + d[1] * c]); });
       const a = Math.atan2(aim[1], aim[0]) + el * D2R, z = armArt({ C: W, R: R.map((v) => v * q), k, w, li, g, ang: a / D2R + sw, seed: g + 3, pose: H?.pose ?? "hang", owner: `dead.${S === "L" ? "R" : "L"}`, joint: true, curl: g * 26 }); at["part" + S] = z.all; at["tip" + S] = z.tip; at["hand" + S] = z.hand; at["sleeve" + S] = z.mid; return z; };
-    const TR = trunk({ B, q, k, w, li, t, sw: 6 * Math.sin(t * 0.9 - 0.5), badge: o.badge, neck: P, hc }), L = arm(-1), R = arm(1), ink = [L, R].map((z) => z.ink ?? "").join("");
+    const TR = trunk({ B, q, k, w, li, t, sw: 6 * Math.sin(t * 0.9 - 0.5), badge: o.badge, badgeK: o.badgeK, neck: P, hc }), L = arm(-1), R = arm(1), ink = [L, R].map((z) => z.ink ?? "").join("");
     Object.assign(at, TR.at); back = TR.inside + ink + TR.ink + (L.hands ?? "") + (R.hands ?? "") + TR.cloth + (L.cloth ?? "") + (R.cloth ?? "") + TR.top;
     const dk = clamp(u / 0.12); if (view === "MIO") back = back + ragged((p) => [x + (p[0] - HOME[0]) * q, y + (p[1] - HOME[1] - 230 * (1 - dk)) * q], w); else { const hole = o.hole ?? KP.VIEWS[view]?.hole; if (hole) { const y1 = Math.max(...hole.map((p) => p[1])), id = uid("dk"), yy = Math.min(...hole.map((p) => p[1])); back = `<clipPath id="${id}"><path d="M${hole.map((p) => p.map(R1).join(" ")).join("L")}ZM-300 ${y1 - 1}H1400V2200H-300Z"/></clipPath><g clip-path="url(#${id})">` + back + shroud(B, [(hole[0][0] + hole[1][0]) / 2, yy], q, w) + "</g>"; } }
   }
@@ -154,7 +154,7 @@ function trunk(o) {
     // the moon on the shoulder
     c += brush(Q([[X(110), 112], [X(170), 128], [X(218), 138], [X(250), 164]]), [0.1, 0.016, 0.022, 0.006].map((v) => v * k), E.rim, 0.85) + st([[X(140), 150], [X(190), 158], [X(228), 180]], 5, WC.l, 0.8);
     return `<defs><path id="${id}" d="${d}"/></defs><clipPath id="${id}c"><use href="#${id}"/></clipPath><g clip-path="url(#${id}c)">${c}</g>` + brush(Q(sp), sp.map((_, i) => (i === sp.length - 1 ? 0.3 : 1.9) * w), INK) + brush(Q(F.slice(7, 10)), [1.6, 2, 1.6].map((v) => v * w), INK) + brush(Q(F.slice(4, 8)), [0.2, 1.5, 1.7, 1.6].map((v) => v * w), INK); };
-  const bp = B([727 + sw, 436]), bw = 0.4545 * k;
+  const bK = o.badgeK ?? 1, bp = B([727 + sw + 26 * (bK - 1) / 0.28, 436]), bw = 0.4545 * k * bK;
   return { inside, ink: line(dL, 2 * w) + line(dR, 2 * w), cloth: half(-1) + half(1), top: (o.badge === false ? "" : badge({ x: bp[0], y: bp[1], w: bw, ang: 5 + sw * 0.4, clean: true, t })), at: { badge: [bp[0], bp[1] + bw * 0.32], shoulderL: B([290, 200]), shoulderR: B([800, 200]) } };
 }
 // ---------- HER HEAD, hanging. The girl of ko-heads / ref n2 one breath after: slim oval face, centre parting, thin brows that are raised a little on the inside; the hair obeys the earth, not the head. Units: hh, 0 = eye line, chin .5
