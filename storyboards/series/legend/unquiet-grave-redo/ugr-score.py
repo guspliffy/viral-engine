@@ -105,7 +105,7 @@ sh = W("L11", 0); chord("vct", ["F#2", "G2", "C#3"], S(13), sh, .8, sw=(.15, 1.5
 held("cb", "C#2", sh, E(14), .6, sw=(1, .3), att=.01)
 # ---- 15 "I'm not crying for Rose.": two bare notes; 16 the tear goes through both hands
 play([(4, "G4")], S(15, .15), EI, g=.6); play([(4, "F#4")], TJ["lines"]["L12"]["voEnd"] + .05, EI, g=.6, until=E(15)); held("vc", "Eb3", S(15), E(15), .36, sw=(.7, .9))
-h16 = S(16, .16); hit(h16, 1.1, "fff_1"); drum("varMetal/Gong/gong_hit_f.wav", h16, .35, 1.4, .8); chord("vct", ["C#3", "D3", "G#3"], h16, E(16, -.02), .9, sw=(1.3, .5), att=.01, rel=.02, loud=True); chord("vlt", ["G#5", "A5"], h16, E(16, -.02), .6, sw=(1.1, .5), att=.01, rel=.02, loud=True)
+h16 = S(16, .26); hit(h16, 1.1, "fff_1"); drum("varMetal/Gong/gong_hit_f.wav", h16, .35, 1.4, .8); chord("vct", ["C#3", "D3", "G#3"], h16, E(16, -.02), .9, sw=(1.3, .5), att=.01, rel=.02, loud=True); chord("vlt", ["G#5", "A5"], h16, E(16, -.02), .6, sw=(1.1, .5), att=.01, rel=.02, loud=True)
 # ---- 17 NOTHING.
 # ---- 18 his chest: the light comes through him
 r18 = W("L13", 6); chord("vc", ["G2", "D3", "Bb3"], S(18, .1), r18, .42, sw=(.1, 1), att=.4, rel=.02); held("vlt", "D5", S(18, .7), r18, .4, sw=(.1, 1), rel=.02); hit(r18 - .02, .95); chord("vct", ["G2", "Ab2", "D3"], r18, E(18), .8, sw=(1.2, .4), att=.01, rel=.1)

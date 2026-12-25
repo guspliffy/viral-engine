@@ -84,3 +84,5 @@ export function probe(time) {
   return { shot: p.shot, faces: [], props: [], caption, captionLine, talks };
 }
 export function draw(time) { const p = parts(time); return p.pic + (SUBS.on ? p.cap : "") + "</svg>"; }
+// cuts inside a shot (farm + limb checks read them)
+export const CUTS = TIM.shots.flatMap((s) => (s.framings ?? []).slice(1).map((f) => f[1]));

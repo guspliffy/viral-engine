@@ -104,7 +104,7 @@ sob(S(12, 0.0), -14, 1.3, 3, { wall: 1 }); one("bs-snuff", S(12, 0.32), -15, 0.6
 sob(S(13, 0.05), -17, 1.9, 0); hair(S(13, 0.0), -21, 1.0, 1); board(S(13, 0.9), -24, 1); one("iz-drool", S(13, 1.2), -28, 0.9, { take: 1, fo: 0.4 });   // 13
 cloth(S(14, 0.0), -18, 0.4, 0); one("bs-chair", S(14, 0.0), -24, 0.4, { pre: "lowpass=f=3000,", fo: 0.2 }); sob(S(14, 1.2), -27, 0.9, 2);   // 14 he throws himself between
 sob(TJ.lines.L12.voEnd + 0.08, -24, 0.6, 1);                                                  // 15
-drip(S(16, 0.16), -10, 2); one("golem-clay-squelch", S(16, 0.2), -20, 0.4, { pre: "lowpass=f=2800,", fo: 0.2 }); skin(S(16, 0.95), -24, 1);   // 16 through both hands
+drip(S(16, 0.26), -10, 2); one("golem-clay-squelch", S(16, 0.3), -20, 0.4, { pre: "lowpass=f=2800,", fo: 0.2 }); skin(S(16, 0.95), -24, 1);   // 16 through both hands
 // 17: nothing at all but the room
 cloth(S(18, 0.25), -21, 0.6, 1); one("bus-dust", S(18, 0.75), -28, 0.8, { take: 1, fo: 0.4 });     // 18 the shirt; earth runs out of him
 one("iz-kiss", S(19, 0.62), -24, 0.4, { fo: 0.2 }); cloth(S(19, 0.05), -33, 0.5, 2); one("golem-crumble", F(19, "B", 0.15), -23, 1.2, { pre: "lowpass=f=4200,", fi: 0.1, fo: 0.5 });   // 19 the kiss; he turns to clay
