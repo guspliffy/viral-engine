@@ -7,7 +7,7 @@
 //        wax      drops of wax on the sheet: [[u, v, r (in u, .008-.03)], ...]; cool 0..1 (hot and glossy .. cooled)
 //        crease   folds pushed up in front of the coin while it scrapes (creaseAt)
 //   coin(view, [u, v], { wax 0..1 (how much of it is covered: from the candle's side; .35 one run, 1 all but the bright rim), cool 0..1, ang (deg: the coin turns, its dents turn with it), tilt (deg: it rocks), dip (px down, under a press), wet 0..1 (a dark wet
-//        print in the middle), groove: { from: [x, y], to: [x, y], w } (track of a finger in the wax, coin units), t, shadow = 1, noTop })
+//        print in the middle), groove: { from: [x, y], to: [x, y], w } (track of a finger in the wax, coin units), free 0..1 (the wax leaves the rim on the side away from the candle bare), t, shadow = 1, noTop })
 //      -> { svg, at: { c: [x, y], rx, ry, h (thickness px), p([x, y]) } }      p = a point of the top face in COIN UNITS (0,0 middle, 1 = the rim; x right, y toward us) -> screen.   Fingers go there.
 //   coinPt(view, [u, v], [x, y], { dip, tilt })   the same point without drawing.
 //   waxOn(view, [[u, v, r], ...], { cool, t })    the drops alone (also on the bare table: any u, v)
@@ -123,31 +123,49 @@ export function coin(view, uv, o = {}) {
   else f += strokeIn(arc(L - 50, L + 40, 0.95, 5), Math.max(1.6, rx * 0.05), { col: E.glint });
   if (wet > 0.02) f += `<path d="${path(Array.from({ length: 9 }, (_, i) => { const a = i / 9 * 6.2832, r = 0.24 * wet * (1 + jt(i + 40, 0.2)); return [x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r]; }))}" fill="${M.coinD}" opacity=".85"/>` + strokeIn([p(200, 0.2 * wet), p(250, 0.18 * wet), p(300, 0.2 * wet)], rx * 0.02, { col: E.light });
   const id = KL.uid("c"); s += `<clipPath id="${id}"><path d="${ell(x, y, rx, ry)}"/></clipPath><g clip-path="url(#${id})">${f}</g>` + KLline(ell(x, y, rx, ry), w * 0.62);
-  if (wax > 0.01) s += waxCoat(g, { wax, cool, L, t, w, fine, big, side, groove: o.groove, arc, p });
+  if (wax > 0.01) s += waxCoat(g, { wax, cool, L, t, w, fine, big, side, groove: o.groove, free: o.free ?? 0, arc, p });
   return { svg: `<g${tilt ? ` transform="rotate(${f1(tilt * 10) / 10} ${f1(x)} ${f1(y + h)})"` : ""}>${s}</g>`, at: { c: [x, y], rx, ry, h, p: ([a, b]) => coinPt(view, uv, [a, b], o) } };
 }
 const KLline = (d, w) => `<path d="${d}" fill="none" stroke="${E.ink}" stroke-width="${f1(w)}" opacity=".85"/>`;
-function waxCoat(g, { wax, cool, L, t, w, fine, big, side, groove, p }) {
-  const { x, y, rx, ry, h, f } = g, u = clamp(wax), c0 = [Math.cos(L * D) * 0.72 * (1 - ss(0.1, 1, u)), Math.sin(L * D) * 0.72 * (1 - ss(0.1, 1, u))], R = lerp(0.22, 0.9, ss(0, 1, u)), th = Math.max(rx * 0.028, h * 0.2), lit = mix(mix(M.wax, M.waxL, 0.5), E.glint, 0.42 - cool * 0.12), dk = mix(M.waxD, M.waxL, 0.3), inkC = mix(E.ink, M.waxD, 0.1);
-  const lim = (a, b) => { const r = Math.hypot(a, b), m = 0.93; return r > m ? [a / r * m, b / r * m] : [a, b]; }, rim = (n = 26) => Array.from({ length: n }, (_, i) => { const a = i / n * 6.2832, r = R * (1 + 0.07 * Math.sin(a * 3 + 1) + 0.05 * Math.sin(a * 5 + 2.4) + 0.03 * Math.sin(a * 8)), q = lim(c0[0] + Math.cos(a) * r, c0[1] + Math.sin(a) * r); return [x + q[0] * rx, y + q[1] * ry]; });
-  let s = "", k0 = "", k1 = "";      // one silhouette: ink of coat and runs first, then the coat, then the runs, so they flow out of it
-  // the runs over the edge: [angle, half width, length], they start when the wax has reached them
-  const RUN = [[118, 0.075, 1.5, 0.25], [148, 0.09, 1.25, 0.12], [84, 0.05, 0.85, 0.5], [172, 0.055, 0.7, 0.2], [44, 0.06, 1.05, 0.72], [205, 0.07, 0.9, 0.1], [250, 0.05, 0.6, 0.45], [15, 0.045, 0.6, 0.85]];
-  for (let [a0, hw, len, st] of RUN) {
-    if (side <= 0.35) { if (hw < 0.058 || hw === 0.06) continue; hw *= 1.7; len *= 0.8; }      // from above: few, round, short tongues
-    const a = L === -20 ? 180 - a0 : L === 90 ? a0 - 60 : a0, on = ss(st, st + 0.28, u); if (on < 0.02) continue; const sn = Math.sin(a * D), cs = Math.cos(a * D); if (side > 0.35 && sn < 0.42) continue;
-    const q0 = p(a, 0.8), q1 = p(a, 0.99), dx = cs, dy = lerp(1, sn * f, clamp(f * 1.05)), dl = Math.hypot(side > 0.35 ? 0 : dx, dy) || 1, ox = side > 0.35 ? 0 : dx / dl, oy = dy / dl, far = (side > 0.35 ? h * (0.35 + 0.72 * len) : rx * 0.2 * len) * on, W = hw * rx, end = [q1[0] + ox * far, q1[1] + oy * far], nx = -oy, ny = ox;
-    const P = [[q0[0] + nx * W * 1.7, q0[1] + ny * W * 1.7], [q1[0] + nx * W * 1.15, q1[1] + ny * W * 1.15], [lerp(q1[0], end[0], 0.6) + nx * W * 0.82, lerp(q1[1], end[1], 0.6) + ny * W * 0.82], [end[0] + nx * W * 1.02, end[1] + ny * W * 1.02], [end[0] + ox * W * 1.05, end[1] + oy * W * 1.05], [end[0] - nx * W * 1.02, end[1] - ny * W * 1.02], [lerp(q1[0], end[0], 0.6) - nx * W * 0.82, lerp(q1[1], end[1], 0.6) - ny * W * 0.82], [q1[0] - nx * W * 1.15, q1[1] - ny * W * 1.15], [q0[0] - nx * W * 1.7, q0[1] - ny * W * 1.7]];
-    k0 += `<path d="${path(P)}"/>`; k1 += form(path(P), lit, dk, w * 0.55, { mv: [-W * 0.34, -W * 0.2], open: "", inside: strokeIn([l2(q0, end, 0.12), l2(q1, end, 0.5), l2(q1, end, 1.05)].map((q) => [q[0] - W * 0.42, q[1]]), W * 0.36, { col: E.glint }) });
+// CANDLE WAX: a thin film the bronze shines through, thicker and lighter at its round edge, a few runs over the rim. free 0..1 = how much of the side away from the candle stays bare (WAX: the bright rim there is the edge she slips to)
+function waxCoat(g, { wax, cool, L, t, w, fine, big, side, groove, p, free = 0 }) {
+  const { x, y, rx, ry, h, f } = g, u = clamp(wax), a0 = L * D, back = ss(0.1, 1, u), cx = Math.cos(a0) * lerp(0.72, 0.1 + 0.3 * free, back), cy = Math.sin(a0) * lerp(0.72, 0.06, back), R = lerp(0.24, 0.9 - 0.16 * free, ss(0, 1, u)), id = KL.uid("w");
+  const amb = mix(M.wax, M.coinL, 0.24), ivo = mix(M.wax, M.waxL, 0.7), dk = mix(M.waxD, M.coinD, 0.45), lineC = mix(E.ink, M.coinD, 0.35), gl = mix(E.glint, M.waxL, cool * 0.4), gld = big ? 0.13 * Math.sin(t * 0.9) : 0, lw = Math.max(1.8, w * 0.5), bead = Math.max(3, rx * (big ? 0.05 : 0.075));
+  const lim = (a, b) => { const r = Math.hypot(a, b), m = 0.95; return r > m ? [a / r * m, b / r * m] : [a, b]; }, S = (a, b) => { const q = lim(a, b); return [x + q[0] * rx, y + q[1] * ry]; };
+  const N = big ? 30 : 18, P = Array.from({ length: N }, (_, i) => { const a = i / N * 6.2832, r = R * (1 + 0.1 * Math.sin(a * 3 + 1) + 0.07 * Math.sin(a * 5 + 2.4) + 0.035 * Math.sin(a * 8 + 1)); return S(cx + Math.cos(a) * r, cy + Math.sin(a) * r); }), d = path(P);
+  // the runs: thin neck, a heavy round drop at the end, they start when the wax has reached them
+  const RUN = side > 0.35 ? [[118, 0.036, 1.2, 0.25], [151, 0.044, 0.95, 0.12], [97, 0.026, 0.62, 0.5], [172, 0.03, 0.55, 0.2], [62, 0.03, 0.8, 0.72]] : [[122, 0.11, 0.55, 0.25], [178, 0.085, 0.35, 0.12], [232, 0.1, 0.5, 0.3]]; let runs = "", und = "";
+  for (const [aa, hw, len, st] of RUN) {
+    const a = L === -20 ? 180 - aa : L === 90 ? aa - 60 : aa, on = ss(st, st + 0.28, u), sn = Math.sin(a * D), cs = Math.cos(a * D); if (on < 0.02 || (side > 0.35 && (sn < 0.12 || (free && a < 80)))) continue;
+    const ox = side > 0.35 ? 0 : cs, oy = side > 0.35 ? 1 : sn, q0 = p(a, 0.86), q1 = p(a, 1), far = (side > 0.35 ? h * (0.3 + 0.85 * len) : rx * 0.2 * len) * on, W = hw * rx, nx = -oy, ny = ox, e = [q1[0] + ox * far, q1[1] + oy * far], at = (b, k, v) => [b[0] + nx * W * k + ox * v, b[1] + ny * W * k + oy * v];
+    const Q = [at(q0, 2.3, 0), at(q1, 1.25, 0), at(l2(q1, e, 0.5), 0.62, 0), at(e, 1.02, -W * 0.2), at(e, 0.72, W * 0.85), at(e, 0, W * 1.2), at(e, -0.72, W * 0.85), at(e, -1.02, -W * 0.2), at(l2(q1, e, 0.5), -0.62, 0), at(q1, -1.25, 0), at(q0, -2.3, 0)], dd = path(Q);
+    und += `<path d="${dd}" transform="translate(${f1(W * 0.5)} ${f1(W * 0.35)})"/>`;
+    const open = path(Q.slice(1, -1), false);
+    runs += `<path d="${dd}" fill="${amb}" opacity=".78"/><path d="${open}" fill="none" stroke="${lineC}" stroke-width="${f1(lw * 1.1)}" stroke-linecap="round"/><path d="${path([at(e, 0.62, -W * 0.3), at(e, 0.42, W * 0.55), at(e, -0.1, W * 0.86), at(e, -0.62, W * 0.45), at(e, -0.2, W * 0.4), at(e, 0.2, 0)])}" fill="${dk}" opacity=".55"/>` + strokeIn([at(q0, sgn(nx) * -1.1, 0), at(l2(q1, e, 0.35), sgn(nx) * -0.3, 0), at(e, sgn(nx) * -0.45, 0)], W * 0.5, { col: gl, a: 0.3, b: 0.3, op: 0.95 });
   }
-  const P = rim(), d = path(P);
-  let ins = `<path d="${d}" transform="translate(${f1(-th * 0.5)} ${f1(-th * 0.95)})" fill="${lit}"/>`;
-  const at = (a, b) => { const q = lim(c0[0] + a * R, c0[1] + b * R); return [x + q[0] * rx, y + q[1] * ry]; }, wv = Math.sin(t * 2.1) * 0.03 * (1 - cool), sx = Math.sign(Math.cos(L * D)) || -1;
-  ins += `<path d="${path([at(sx * 0.86, -0.1), at(sx * 0.72, -0.5), at(sx * 0.3 + wv, -0.8), at(-sx * 0.1, -0.84), at(sx * 0.12, -0.58), at(sx * 0.4, -0.34 + wv), at(sx * 0.62, 0.05), at(sx * 0.74, 0.3)])}" fill="${mix(M.waxL, E.glint, 0.6)}"/>`;
-  ins += `<path d="${path([at(-sx * 0.95, 0.2), at(-sx * 0.55, 0.38), at(-sx * 0.1, 0.62), at(sx * 0.35, 0.78), at(0, 1), at(-sx * 0.6, 0.85)])}" fill="${dk}" opacity=".5"/>`;
-  if (fine) ins += strokeIn([at(sx * 0.1, 0.18), at(-sx * 0.2, 0.28 + wv), at(-sx * 0.52, 0.12)], rx * 0.022, { col: dk, op: 0.8 }) + strokeIn([at(sx * 0.5, 0.42), at(sx * 0.18, 0.55), at(-sx * 0.12, 0.5)], rx * 0.018, { col: dk, op: 0.7 }) + strokeIn([at(-sx * 0.25, -0.52), at(-sx * 0.5, -0.36), at(-sx * 0.62, -0.1)], rx * 0.026, { col: M.waxL }) + strokeIn([at(sx * 0.62, -0.42), at(sx * 0.4, -0.6), at(sx * 0.12, -0.7)], rx * 0.022, { col: E.lightL, op: 1 - cool * 0.3 });
-  if (groove) { const G = groove, a = [x + G.from[0] * rx, y + G.from[1] * ry], b = [x + G.to[0] * rx, y + G.to[1] * ry], wd = (G.w ?? 0.2) * rx * 2; if (Math.hypot(b[0] - a[0], b[1] - a[1]) > 4) { const m = l2(a, b, 0.5); ins += strokeIn([a, m, b], wd * 1.12, { col: M.waxL, a: 0.25, b: 0 }) + strokeIn([a, m, b], wd, { col: dk, a: 0.25, b: 0 }) + strokeIn([a, m, b].map((q) => [q[0] + wd * 0.08, q[1] + wd * 0.12]), wd * 0.72, { col: lit, a: 0.3, b: 0 }); } }
-  return `<g fill="${inkC}" stroke="${inkC}" stroke-width="${f1(w * 1.15)}" stroke-linejoin="round">${k0}<path d="${d}"/></g>` + form(d, null, dk, w * 0.6, { inside: ins, open: "" }) + k1;
+  let s = `<clipPath id="${id}"><path d="${d}"/></clipPath><g fill="${M.coinD}" opacity=".55">${und}<path d="${d}" transform="translate(${f1(rx * 0.018)} ${f1(rx * 0.026)})"/></g>`;
+  // the film: glazed bronze, then the thick round edge (lit toward the candle, amber where the light comes through on the far side)
+  s += `<path d="${d}" fill="${amb}" opacity="${f1((0.5 + 0.12 * cool) * 10) / 10}"/><g clip-path="url(#${id})"><path d="${d}" fill="none" stroke="${ivo}" stroke-width="${f1(bead * 4.2)}" opacity=".4"/><path d="${d}" fill="none" stroke="${ivo}" stroke-width="${f1(bead * 2)}" opacity=".8"/><path d="${d}" transform="translate(${f1(Math.cos(a0) * bead * 0.7)} ${f1(Math.sin(a0) * bead * 0.7 - bead * 0.45)})" fill="none" stroke="${dk}" stroke-width="${f1(bead * 0.5)}" opacity=".5"/>`;
+  const C = (a, b) => S(cx + a * R, cy + b * R), sx = Math.sign(Math.cos(a0)) || -1, wv = Math.sin(t * 2.1) * 0.03 * (1 - cool);
+  if (cool < 0.7) s += strokeIn([C(sx * 0.62, 0.12), C(sx * 0.55, -0.35 + wv), C(sx * 0.16, -0.64), C(-sx * 0.2, -0.68)], rx * 0.07, { col: gl, op: 0.9 * (1 - cool) }) + strokeIn([C(sx * 0.4, 0.45), C(sx * 0.1, 0.58 + wv), C(-sx * 0.3, 0.5)], rx * 0.03, { col: gl, op: 0.8 * (1 - cool) });
+  if (cool > 0.05) {      // a matt skin: one long soft light, small sagging folds, fine cracks
+    s += `<path d="${path([C(sx * 0.8 + gld, 0.2), C(sx * 0.66 + gld, -0.36), C(sx * 0.2 + gld, -0.66), C(-sx * 0.45 + gld, -0.62), C(-sx * 0.1 + gld, -0.42), C(sx * 0.32 + gld, -0.2), C(sx * 0.5 + gld, 0.12), C(sx * 0.62 + gld, 0.42)])}" fill="${M.waxL}" opacity="${f1(4.6 * cool) / 10}"/>`;
+    if (fine) { const cr = [[[0.1, 0.42], [-0.05, 0.6], [-0.02, 0.82]], [[-0.05, 0.6], [-0.26, 0.66]], [[-0.42, 0.18], [-0.6, 0.3], [-0.78, 0.26]], [[-0.6, 0.3], [-0.62, 0.5]], [[0.2, -0.42], [0.34, -0.6], [0.3, -0.84]], [[0.34, -0.6], [0.55, -0.62]]]; s += cr.map((q) => { const v = q.map(([a, b]) => C(a, b)); return strokeIn(v, rx * 0.013, { col: dk, a: 0.05, b: 0.9, op: cool }) + strokeIn(v.map((b) => [b[0] + rx * 0.007, b[1] + rx * 0.01]), rx * 0.008, { col: M.waxL, a: 0.05, b: 0.9, op: 0.9 * cool }); }).join(""); }
+  }
+  s += `</g><path d="${d}" fill="none" stroke="${lineC}" stroke-width="${f1(lw)}" opacity=".8"/>` + strokeIn(Array.from({ length: 9 }, (_, i) => { const j = Math.round(((L - 80 + i * 15) / 360 * N + N) % N) % N, q = P[j]; return l2(q, [x + cx * rx, y + cy * ry], bead / rx * 1.1); }), bead * 0.55, { col: gl, op: 0.9 }) + runs;
+  if (groove) s += track(g, groove, { ivo, amb, dk, lineC, lw, rx, ry, x, y, id });
+  return s;
+}
+const sgn = (v) => (v < 0 ? -1 : 1);
+// the track of a finger through the film: bare bronze, smeared thin where it began, between two pushed-up uneven lips, crumbs of wax beside it
+function track(g, G, { ivo, amb, dk, lineC, lw, rx, ry, x, y }) {
+  const a = [x + G.from[0] * rx, y + G.from[1] * ry], b = [x + G.to[0] * rx, y + G.to[1] * ry], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); if (l < 6) return "";
+  const H = (G.w ?? 0.1) * rx, ux = dx / l, uy = dy / l, cid = KL.uid("g"), pt = (d, q) => [a[0] + ux * d - uy * q * H, a[1] + uy * d + ux * q * H], n = 9, st = l / n, wd = (d) => 0.35 + 0.65 * ss(-0.5 * H, 1.5 * H, d), side = (q, e) => Array.from({ length: n + 1 }, (_, i) => { const d = i * st; return pt(d, q * wd(d) * (1 + e * jt(Math.round(q * 3) + i * 5, 1))); });
+  const area = (k, e) => path([...side(-k, e), ...side(k, e).reverse(), pt(-H * 0.5 * k, 0.12)]), face = `M${f1(x - rx)} ${f1(y)}a${f1(rx)} ${f1(ry)} 0 1 0 ${f1(2 * rx)} 0a${f1(rx)} ${f1(ry)} 0 1 0 ${f1(-2 * rx)} 0z`, lip = (q) => side(q, 0.05).map((p) => [...p]);
+  let s = `<clipPath id="${cid}"><path d="${face}"/></clipPath><g clip-path="url(#${cid})"><path d="${area(1.0, 0.05)}" fill="${mix(M.coin, M.coinL, 0.3)}"/>` + strokeIn(side(0.72, 0.1), H * 0.34, { col: M.coinL, a: 0.4, b: 0.1, op: 0.8 }) + strokeIn(side(-0.78, 0.05), H * 0.42, { col: M.coinD, a: 0.3, b: 0.1, op: 0.85 }) + strokeIn([pt(l * 0.45, 0.1), pt(l * 0.7, 0.16), pt(l * 0.96, 0.12)], H * 0.1, { col: E.glint, op: 0.8 });
+  for (const q of [-1.1, 1.1]) { const P = lip(q).map((p, i) => pt(i * st, q * wd(i * st) * (1 + 0.09 * jt(i * 7 + (q > 0 ? 3 : 0))))); s += strokeIn(P.map((p) => [p[0] + H * 0.05, p[1] + H * 0.1]), H * 0.42, { col: lineC, a: 0.25, b: 0.12, op: 0.75 }) + strokeIn(P, H * 0.34, { col: ivo, a: 0.25, b: 0.12 }) + strokeIn(P.map((p) => [p[0] - H * 0.03, p[1] - H * 0.06]), H * 0.1, { col: E.glint, a: 0.4, b: 0.3 }); }
+  for (let i = 0; i < 6; i++) { const d = l * (0.55 + 0.42 * hash(i * 3 + 1)), q = (i % 2 ? 1 : -1) * (1.45 + 0.5 * hash(i * 5)), r = H * (0.07 + 0.08 * hash(i * 7)); if (l > H * 2.2) { const c = pt(d, q); s += `<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="${f1(r * 1.3)}" ry="${f1(r)}" fill="${ivo}" stroke="${lineC}" stroke-width="${f1(lw * 0.6)}"/>`; } }
+  return s + "</g>";
 }
 export function steam(x, y, w, h, t, a = 1, seed = 1) {
   let s = ""; for (let i = 0; i < 3; i++) { const v = (t * (0.5 + 0.12 * i) + hash(seed + i)) % 1, x0 = x + (i - 1) * w * 0.32, P = Array.from({ length: 5 }, (_, j) => { const r = j / 4; return [x0 + Math.sin(r * 4 + t * 2.4 + i * 2) * w * 0.12 * r + w * 0.06 * i * r, y - h * (v * 0.35 + r * 0.65 * (0.5 + v * 0.5))]; }), op = a * Math.sin(Math.PI * v) * 0.34; if (op > 0.05) s += strokeIn(P, w * 0.13, { col: E.smoke, op }); }

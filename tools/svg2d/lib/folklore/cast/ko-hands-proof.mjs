@@ -39,7 +39,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     top: () => [[key("p3"), at("S03", 0), at("S03", 1), at("S20", 0), at("S20", 0.74), at("S20", 1.4)], { w: 290, cols: 6 }],
     coin5: () => [[key("p5"), key("p5b-fix"), at("S05", 0.32), at("S05", 0.8), at("S05", 1.6), at("S05", 2.8)], { w: 380, cols: 3 }],
     braid: () => [[key("p6"), at("S06A", 0.2), at("S06A", 0.42), at("S06A", 0.75)], { w: 290, cols: 4 }],
-    wax: () => [[0, 0.5, 1].map((s) => ({ svg: frame({ mood: "cold", draw: () => inRoom("WAX", { t: 1, candle: 0.3 }, "", KH.waxFinger({ slide: s, t: 1 }).svg) }, 0), label: "slide " + s })), { w: 380, cols: 3 }],
+    wax: () => [[0, 0.5, 1].map((s) => ({ svg: frame({ mood: "cold", draw: () => inRoom("WAX", { t: 1, candle: 0.3 }, "", KH.waxFinger({ slide: s, t: 1 }).svg) }, 0), label: "slide " + s })).concat([at("S12A", 0.3), at("S12A", 1.2), at("S20", 0.74)]), { w: 380, cols: 3 }],
     grab: () => [[key("i5"), at("S23", 0.3), at("S23", 0.55), at("S23", 0.85)], { w: 290, cols: 4 }],
     grip: () => [[at("S26", 0.15), at("S26", 0.3), at("S26", 0.6), at("S11B", 0.3), at("S11B", 0.65), at("S12A", 1.2)], { w: 380, cols: 3 }],
     views: () => [Object.keys(KP.VIEWS).filter((v) => KP.VIEWS[v].paper || KP.VIEWS[v].coinAt).map((v) => { KL.resetIds(); KL.mood("gold"); const V = KP.VIEWS[v]; return { svg: KP.wire(v) + (V.paper ? KC.paper(v).svg : "") + (V.coinAt ? [S.yes] : Object.values(S)).map((s) => KC.coin(v, s).svg).join(""), label: v }; }), { w: 228, cols: 5 }],

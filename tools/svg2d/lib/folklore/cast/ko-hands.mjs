@@ -81,18 +81,16 @@ const castS = (ds, dx, dy, op = 0.4) => `<g transform="translate(${f1(dx)} ${f1(
 const log = (who, S, el, W, tip, k, o = {}) => { logArm({ owner: who, shoulder: S, elbow: el ?? l2(S, W, 0.5), wrist: W, k: 1, headH: k * 1.05, sleeveW: k * 0.7, cuff: W, edge: true, ...o.arm }); logHand({ owner: who, wrist: W, tip, pose: o.pose ?? "point", headH: k * 1.05, big: true, ...o.hand }); };
 // one whole arm: hand first, the sleeve over its wrist
 function armTo(o) {
-  const { who, tip, ang, k, ky, side = 1, from, via, light, back = 0 } = o, H = pointHand({ who, tip, ang, k, ky, side, bend: o.bend, press: o.press, light, hot: o.hot, thumb: o.thumb }), W = H.at.wrist, a = Math.atan2(W[1] - (via ?? from)[1], W[0] - (via ?? from)[0]) / D;
+  const { who, tip, ang, k, ky, side = 1, from, via, light, back = 0 } = o, H = pointHand({ who, tip, ang, k, ky, side, bend: o.bend, press: o.press, light, hot: o.hot, thumb: o.thumb, cuffShade: back > 0.1 ? 0 : 1 }), W = H.at.wrist, a = Math.atan2(W[1] - (via ?? from)[1], W[0] - (via ?? from)[0]) / D;
   const bare = back > 0.01 ? (() => { const R = ribbon([l2(W, via ?? from, clamp((back + 0.25) * ky / dist(W, via ?? from))), pol(W, a, ky * 0.02)], (s) => ky * lerp(0.19, 0.163, s), { N: 8 }), C = skinOf(who); return form(path(R.outline(4, { cap: false })), C.f, C.s, Math.max(3.5, ky * 0.0125), { mv: [light[0] * ky * 0.05, light[1] * ky * 0.05], open: path([R.at(0, -1), R.at(0.5, -1), R.at(0.9, -1)], false) + path([R.at(0, 1), R.at(0.5, 1), R.at(0.9, 1)], false) }); })() : "";
   const S = sleeve({ who, from, via, to: pol(W, a, ky * 0.02), k: ky, back, light, h0: o.h0, h1: o.h1 }), sh = o.shadow ? castS([H.d, path(S.at.R.outline(8, { cap: false }))], ...o.shadow) : "";
   log(who, from, via, W, tip, ky, o.log); return { svg: H.svg + bare + S.svg, sh, bare: H, sleeve: S, at: { ...H.at, cuff: S.at.cuff } };
 }
-// wax that ran over a fingertip: a collar round it and two runs up the finger (drawn over the hand)
+// wax on a fingertip: a thin clear film on the very end, its round edge creeps up the finger in two soft tongues (drawn over the hand). The skin shines through: never a white glove
 function tipWax(T, ky, a, cool, t, seed) {
-  if (a < 0.03) return ""; const w = Math.max(2.5, ky * 0.008), g = ss(0, 1, a), lit = mix(mix(M.wax, M.waxL, 0.5), E.glint, 0.42 - cool * 0.12), dk = mix(M.waxD, M.waxL, 0.3), x0 = 1.03, l = 0.05 + 0.17 * g, wob = 0.006 * (1 - cool) * Math.sin(t * 5 + seed);
-  const LB = [1, 0.5, 0.82], xs = (y) => { const q = clamp((y / 0.224 + 0.5)) * 3, i = Math.min(2, Math.floor(q)), v = Math.sqrt(Math.max(0, Math.sin(Math.PI * (q - i)))); return 0.985 - l * (0.34 + 0.95 * LB[(i + seed) % 3] * v) + wob * (i - 1); };      // three round tongues creep up the finger
-  const P = [[x0 - 0.004, -0.06], [x0 - 0.035, -0.112 * g]]; for (let i = 0; i <= 18; i++) { const y = lerp(-0.112, 0.112, i / 18); P.push([xs(y), y * (0.4 + 0.6 * g)]); } P.push([x0 - 0.035, 0.112 * g], [x0 - 0.004, 0.06], [x0 + 0.012, 0]);
-  P.forEach((p, i) => { P[i] = T(...p); });
-  return form(path(P), lit, dk, w, { mv: [-ky * 0.012, -ky * 0.012], col: mix(E.ink, M.waxD, 0.1), inside: strokeIn([[0.99 - l * 0.7, -0.075 * g], [0.99, -0.06 * g], [1.0, 0]].map((p) => T(...p)), ky * 0.016, { col: E.lightL }) });
+  if (a < 0.03) return ""; const g = ss(0, 1, a), amb = mix(M.wax, M.coinL, 0.35), ivo = mix(M.wax, M.waxL, 0.5), dk = mix(M.waxD, M.mskinS, 0.4), l = 0.035 + 0.085 * g, wob = 0.004 * (1 - cool) * Math.sin(t * 5 + seed), h = 0.079, bw = Math.max(1.6, ky * 0.011);
+  const xe = (q) => 0.985 - l * (0.62 + 0.38 * Math.sin(q * 3.6 + seed * 1.3) + 0.12 * Math.sin(q * 8 + seed)) + wob, E1 = Array.from({ length: 9 }, (_, i) => { const q = lerp(-1, 1, i / 8); return T(xe(q), q * h * 0.93); }), P = [T(1.006, 0), T(0.984, -0.05), T(0.95, -h * 0.86), ...E1, T(0.95, h * 0.86), T(0.984, 0.05)], d = path(P);
+  return `<path d="${d}" fill="${amb}" opacity=".42"/>` + strokeIn(E1.map((q) => [q[0] + ky * 0.004, q[1] + ky * 0.007]), bw * 1.7, { col: dk, a: 0.15, b: 0.15, op: 0.6 }) + strokeIn(E1, bw * 1.4, { col: ivo, a: 0.15, b: 0.15 }) + strokeIn([T(0.945, -0.036), T(0.972, -0.024), T(0.986, 0.002)], bw * 1.5, { col: mix(E.glint, ivo, cool * 0.6) });
 }
 
 // ============================== 1. FROM ABOVE: topArms
@@ -176,14 +174,17 @@ export function braidGrab(o = {}) {
 
 // ============================== 4. ONE FINGER AT THE EDGE: waxFinger
 export function waxFinger(o = {}) {
-  const { slide = 0, tremble = 0, hot = false, t = 0 } = o, uv = KP.SPOT.yes, cool = o.cool ?? (hot ? 0 : 1), a = [0.14, 0.1], b = [0.765, 0.7], u = clamp(slide), q = l2(a, b, u), pt = (p) => KC.coinPt("WAX", uv, p), j = shake(t, 4 * tremble * (0.4 + 0.6 * u), 3), tip = [pt(q)[0] + j[0], pt(q)[1] + j[1]], light = [-0.75, -0.55];
-  const c = KC.coin("WAX", uv, { wax: o.wax ?? 1, cool, t, groove: { from: a, to: [q[0] + 0.05, q[1] + 0.04], w: 0.12 } }), kx = 700, ky = 1060, W0 = wristOf([lerp(pt(a)[0], pt(b)[0], u * 0.5), lerp(pt(a)[1], pt(b)[1], u * 0.62)], 239, kx, ky), ang = Math.atan2(tip[1] - W0[1], tip[0] - W0[0]) / D + Math.atan2(WRIST_Y * ky, kx) / D, k = clamp(dist(W0, tip), kx * 0.9, kx * 1.1);
-  const A = armTo({ who: "mio", tip, ang, k, ky, from: [W0[0] + 560, W0[1] + 1150], light, bend: -0.35 * u, press: 1 - 0.7 * u, hot: hot ? 1 : 0.25, thumb: 0.9, h1: 0.3, log: { hand: { holds: "coin" } } });
-  // the light on the bare rim where she slips, and the dark under it: the edge must read
-  const g = KP.coin("WAX", uv), arc = (r, a0, a1, dy = 0) => Array.from({ length: 7 }, (_, i) => { const v = lerp(a0, a1, i / 6) * D; return [g.x + Math.cos(v) * g.rx * r, g.y + Math.sin(v) * g.ry * r + dy]; }), rim = strokeIn(arc(0.965, 12, 78), 19, { col: M.coinL, a: 0.3, b: 0.3 }) + strokeIn(arc(0.972, 20, 66), 9, { col: E.glint, a: 0.4, b: 0.4 });
-  const sh = `<path d="${path([[g.x + g.rx * 0.2, g.y + g.ry * 1.24], [g.x + g.rx * 0.8, g.y + g.ry * 0.98], [g.x + g.rx * 1.16, g.y + g.ry * 0.46], [g.x + g.rx * 1.36, g.y + g.ry * 0.62], [g.x + g.rx * 1.2, g.y + g.ry * 1.12], [g.x + g.rx * 0.7, g.y + g.ry * 1.42]])}" fill="${E.ink}" opacity=".5"/>`;
-  const cs = `<clipPath id="${KL.uid("s")}"><path d="M${f1(g.x - g.rx)} ${f1(g.y)}a${f1(g.rx)} ${f1(g.ry)} 0 1 0 ${f1(2 * g.rx)} 0a${f1(g.rx)} ${f1(g.ry)} 0 1 0 ${f1(-2 * g.rx)} 0z"/></clipPath>`, cid = cs.match(/id="([^"]*)"/)[1];
-  return { svg: sh + c.svg + rim + cs + `<g clip-path="url(#${cid})">${castS([A.bare.d], -20, 26, 0.35)}</g>` + A.svg + (hot ? tipWax((x, y) => A.at.T(x, y), ky * 0.9, 1, 0, t, 2) + KC.steam(g.x - 60, g.y - 120, 420, 620, t) : ""), at: { ...A.at, coin: c.at } };
+  const { slide = 0, tremble = 0, hot = false, t = 0 } = o, uv = KP.SPOT.yes, cool = o.cool ?? (hot ? 0 : 1), a = [0.06, 0.02], b = [0.742, 0.6], u = clamp(slide), q = l2(a, b, u), pt = (p) => KC.coinPt("WAX", uv, p), g = KP.coin("WAX", uv), j = shake(t, 4 * tremble * (0.4 + 0.6 * u), 3), tip = [pt(q)[0] + j[0], pt(q)[1] + j[1]], light = [-0.75, -0.55], air = ss(0.55, 1, u);
+  // slid out she only hangs on by the end: the hand turns flat, the finger arches over the table, light passes under it
+  const ky = 930, ang = lerp(238, 225, ss(0.1, 1, u)) + j[0] * 0.12, k = lerp(690, 660, u), W0 = wristOf(tip, ang, k, ky), A = armTo({ who: "mio", tip, ang, k, ky, from: [W0[0] + lerp(520, 560, u), W0[1] + lerp(1150, 1000, u)], light, bend: -0.2 * air, press: 1 - 0.8 * u, hot: hot ? 1 : 0.25, thumb: 0.6, h1: 0.27, log: { hand: { holds: "coin" } } });
+  const c = KC.coin("WAX", uv, { wax: o.wax ?? 1, cool, t, free: 1, groove: { from: a, to: [q[0] + 0.06 * u, q[1] + 0.05 * u], w: 0.135 } });
+  const arc = (r, a0, a1, dy = 0) => Array.from({ length: 9 }, (_, i) => { const v = lerp(a0, a1, i / 8) * D; return [g.x + Math.cos(v) * g.rx * r, g.y + Math.sin(v) * g.ry * r + dy]; }), h = c.at.h, face = `M${f1(g.x - g.rx)} ${f1(g.y)}a${f1(g.rx)} ${f1(g.ry)} 0 1 0 ${f1(2 * g.rx)} 0a${f1(g.rx)} ${f1(g.ry)} 0 1 0 ${f1(-2 * g.rx)} 0z`;
+  // the bare rim: the brightest line of the picture, from the back round to where she slips
+  const rim = strokeIn(arc(0.95, -72, 92), 30, { col: mix(M.coinL, E.rimWarm, 0.5), a: 0.2, b: 0.2 }) + strokeIn(arc(0.965, -55, 82), 15, { col: E.glint, a: 0.3, b: 0.3 }) + strokeIn(arc(1.0, 2, 78, h * 0.24), 13, { col: mix(M.coinL, E.rimWarm, 0.4), a: 0.3, b: 0.3 });
+  // the table: the coin's own dark, a strip of light that gets through under the finger, then the finger's shadow, far below it
+  const under = `<path d="${path([[g.x + g.rx * 0.2, g.y + g.ry + h * 1.5], [g.x + g.rx * 0.8, g.y + g.ry * 0.8 + h * 1.2], [g.x + g.rx * 1.14, g.y + g.ry * 0.3 + h], [g.x + g.rx * 1.3, g.y + g.ry * 0.5 + h], [g.x + g.rx * 1.1, g.y + g.ry * 1.05 + h], [g.x + g.rx * 0.6, g.y + g.ry * 1.25 + h * 1.3]])}" fill="${E.ink}" opacity=".5"/>`;
+  const lit = air > 0.01 ? `<path d="${path([[tip[0] - 60, tip[1] + 95], [tip[0] + 60, tip[1] + 60], [tip[0] + 330, tip[1] + 210], [tip[0] + 420, tip[1] + 420], [tip[0] + 180, tip[1] + 330], [tip[0] - 40, tip[1] + 180]])}" fill="${M.tabL}" opacity="${f1(5.5 * air) / 10}"/>` : "", ts = castS([A.bare.d], lerp(26, 34, u), lerp(70, 270, air), 0.55), cid = KL.uid("s");
+  return { svg: under + lit + ts + c.svg + rim + `<clipPath id="${cid}"><path d="${face}"/></clipPath><g clip-path="url(#${cid})">${castS([A.bare.d], 16, lerp(24, 40, u), 0.4)}</g>` + A.svg + (hot ? tipWax((x, y) => A.at.T(x, y), ky, 1, 0, t, 2) + KC.steam(g.x - 60, g.y - 120, 420, 620, t) : ""), at: { ...A.at, coin: c.at } };
 }
 
 // ============================== 5. THE HAND THAT FLIES AT US: handAtUs
