@@ -119,6 +119,15 @@ export function palm([x, y], L, o = {}) {
   return { svg: `<g transform="${T}">${clip}<g mask="url(#${id})">${shape(d, sk, inn + rim, w)}</g>${u > 0 ? ln(H, w * 0.95) : ""}</g>`, under: `<g transform="${T}">${fl(d, E.ink, 0.35)}</g>` };
 }
 
+// the same hand seen on its edge, palm toward -x (ang 78 = palm up, fingers to the right): the hole can't be seen. Same p, L, ang as palm()
+export function palmEdge([x, y], L, o = {}) {
+  const sk = mix(M.skin, M.clay, o.clay ?? 1), ss = mix(M.skinS, M.clayS, o.clay ?? 1), hi = mix(M.skinL, M.clayL, o.clay ?? 1), w = clamp(L * 0.017, 5, 11), P = (l) => l.map(([a, b]) => [a * L * lerp(1.45, 1, clamp((b - 0.3) / 0.3)), b * L]);
+  const d = curve(P([[-0.12, 0.62], [-0.13, 0.42], [-0.1, 0.16], [-0.07, -0.08], [-0.09, -0.32], [-0.17, -0.5], [-0.16, -0.58], [-0.1, -0.6], [-0.03, -0.5], [0.02, -0.34], [0.06, -0.12], [0.11, 0.1], [0.14, 0.32], [0.13, 0.62]]));
+  const th = curve(P([[0.05, 0.36], [-0.05, 0.14], [-0.14, -0.02], [-0.18, -0.13], [-0.13, -0.19], [-0.06, -0.12], [0.03, 0.04], [0.1, 0.24]]));
+  const inn = fl(curve(P([[0.02, -0.6], [0.0, -0.36], [0.03, -0.1], [0.06, 0.12], [0.07, 0.62], [0.2, 0.62], [0.2, -0.2]])), ss, 0.75) + ln(curve(P([[-0.015, -0.1], [-0.045, -0.32], [-0.1, -0.52]]), false), w * 0.7, ss);
+  return { svg: `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(o.ang ?? 0)})">${shape(d, sk, inn, w)}${shape(th, sk, fl(curve(P([[0.0, 0.4], [-0.03, 0.12], [-0.1, -0.06], [-0.06, -0.22], [0.2, 0.0], [0.2, 0.4]])), ss, 0.45) + ln(curve(P([[-0.145, -0.08], [-0.15, -0.14]]), false), w * 0.7, hi), w)}</g>` };
+}
+
 // ---------- the stool in front of the bed (1, 11, 22): candle, onion, knife. y = its top. Drawn over the quilt
 export function bedStool(t, o = {}) {
   const x = o.x ?? 168, y = o.y ?? 1560, c = o.candle ?? 1, w = o.w ?? 330; let s = "";
