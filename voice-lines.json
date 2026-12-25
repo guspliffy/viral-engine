@@ -15,88 +15,25 @@
    "cast": "mother"
   }
  },
- "say": {
-  "L525": "One more, Mama!",
-  "L625": "One... more, Mama.",
-  "L725": "Let me in. I'm so cold... One more, Mama.",
-  "L825": "Let me in. I'm so cold... One more, Mama.",
-  "L518": "Only one door... had ever held him.",
-  "L618": "Only one door had ever held him...",
-  "L408": "Midnight.",
-  "L508": "Mid...night."
- },
+ "say": {},
  "lines": [
   [
-   "L425",
-   "C",
-   "One more, Mama.",
-   ""
-  ],
-  [
-   "L525",
-   "C",
-   "One more, Mama.",
-   ""
-  ],
-  [
-   "L625",
-   "C",
-   "One more, Mama.",
-   ""
-  ],
-  [
-   "L725",
-   "C",
-   "Let me in. I'm so cold. One more, Mama.",
-   ""
-  ],
-  [
-   "L825",
-   "C",
-   "Let me in. I'm so cold. One more, Mama.",
-   ""
-  ],
-  [
-   "L418",
+   "L403",
    "N",
-   "Only one door had ever held him.",
-   "dark, heavy, clear"
+   "He's the seventh son. And the seventh son becomes the wolf.",
+   "serious, clear"
   ],
   [
-   "L518",
+   "L503",
    "N",
-   "Only one door had ever held him.",
-   "dark, heavy, clear"
+   "He's the seventh son. And the seventh son becomes the wolf.",
+   "serious, clear"
   ],
   [
-   "L618",
+   "L603",
    "N",
-   "Only one door had ever held him.",
-   "dark, heavy, clear"
-  ],
-  [
-   "L407",
-   "N",
-   "Only a ribbon tells Nico from his twin, Mateo.",
-   "dark, heavy, clear"
-  ],
-  [
-   "L507",
-   "N",
-   "Only a ribbon tells Nico from his twin, Mateo.",
-   "dark, heavy, clear"
-  ],
-  [
-   "L408",
-   "N",
-   "Midnight.",
-   "dark, heavy, clear"
-  ],
-  [
-   "L508",
-   "N",
-   "Midnight.",
-   "dark, heavy, clear"
+   "He's the seventh son. And the seventh son becomes the wolf.",
+   "serious, clear"
   ]
  ]
 }
