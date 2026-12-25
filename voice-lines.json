@@ -1,0 +1,131 @@
+{
+ "_about": "voice job, four takes a line: L104 = take 1 of L04",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "B": {
+   "cast": "father",
+   "pitch": 1.5
+  },
+  "M": {
+   "cast": "mother"
+  }
+ },
+ "say": {
+  "L104": "The wolf will beg... In Nico's voice. Papa opened.",
+  "L107": "His twin, Mah-tay-oh, was born a minute earlier. He's safe.",
+  "L111": "Nico wears the ribbon... Show me your wrist.",
+  "L118": "Only one door ever held him... Until Papa opened it.",
+  "L204": "The wolf will beg... In Nico's voice. Papa opened.",
+  "L207": "His twin, Mah-tay-oh, was born a minute earlier. He's safe.",
+  "L211": "Nico wears the ribbon... Show me your wrist.",
+  "L218": "Only one door ever held him... Until Papa opened it.",
+  "L304": "The wolf will beg... In Nico's voice. Papa opened.",
+  "L307": "His twin, Mah-tay-oh, was born a minute earlier. He's safe.",
+  "L311": "Nico wears the ribbon... Show me your wrist.",
+  "L318": "Only one door ever held him... Until Papa opened it.",
+  "L404": "The wolf will beg... In Nico's voice. Papa opened.",
+  "L407": "His twin, Mah-tay-oh, was born a minute earlier. He's safe.",
+  "L411": "Nico wears the ribbon... Show me your wrist.",
+  "L418": "Only one door ever held him... Until Papa opened it."
+ },
+ "lines": [
+  [
+   "L104",
+   "M",
+   "The wolf will beg. In Nico's voice. Papa opened.",
+   ""
+  ],
+  [
+   "L107",
+   "N",
+   "His twin, Mateo, was born a minute earlier. He's safe.",
+   ""
+  ],
+  [
+   "L111",
+   "B",
+   "Nico wears the ribbon. Show me your wrist.",
+   ""
+  ],
+  [
+   "L118",
+   "N",
+   "Only one door ever held him. Until Papa opened it.",
+   ""
+  ],
+  [
+   "L204",
+   "M",
+   "The wolf will beg. In Nico's voice. Papa opened.",
+   ""
+  ],
+  [
+   "L207",
+   "N",
+   "His twin, Mateo, was born a minute earlier. He's safe.",
+   ""
+  ],
+  [
+   "L211",
+   "B",
+   "Nico wears the ribbon. Show me your wrist.",
+   ""
+  ],
+  [
+   "L218",
+   "N",
+   "Only one door ever held him. Until Papa opened it.",
+   ""
+  ],
+  [
+   "L304",
+   "M",
+   "The wolf will beg. In Nico's voice. Papa opened.",
+   ""
+  ],
+  [
+   "L307",
+   "N",
+   "His twin, Mateo, was born a minute earlier. He's safe.",
+   ""
+  ],
+  [
+   "L311",
+   "B",
+   "Nico wears the ribbon. Show me your wrist.",
+   ""
+  ],
+  [
+   "L318",
+   "N",
+   "Only one door ever held him. Until Papa opened it.",
+   ""
+  ],
+  [
+   "L404",
+   "M",
+   "The wolf will beg. In Nico's voice. Papa opened.",
+   ""
+  ],
+  [
+   "L407",
+   "N",
+   "His twin, Mateo, was born a minute earlier. He's safe.",
+   ""
+  ],
+  [
+   "L411",
+   "B",
+   "Nico wears the ribbon. Show me your wrist.",
+   ""
+  ],
+  [
+   "L418",
+   "N",
+   "Only one door ever held him. Until Papa opened it.",
+   ""
+  ]
+ ]
+}
