@@ -17,8 +17,8 @@
 //   POSES (o.pose)
 //       "table"            sits on the floor, arms on the table (default)
 //       "flat"    u 0..1   11A: pulled flat over the table; head goes down and in by itself; table = screen y of the rim she lies on (SIDE: 1310); x, y stay the KP place
-//       "shove"   u 0..1   24 Mio: leans into it; give hands.R { at, pose: "palm", aim: [1, -.25] } on her sister, L stays on the coin
-//       "fallBack" u 0..1  24 Yui: tips over backwards about her hips; both arms fly up by themselves, hands.L.at = where her finger was on the coin
+//       "shove"   u 0..1   24 Mio: throws herself into it (wind 0..1 = draws back before); give hands.R { at, pose: "palm", aim: [1, -.25] } on her sister, L stays on the coin
+//       "fallBack" u 0..1  24 Yui: tips over backwards about her hips, the head last; hit 0..1 = the push in her chest before it, flop 0..1 = the arms drop at the end; both arms fly up by themselves, hands.L.at = where her finger was on the coin
 //       "floor"   drag 0..1   25B, 26: half lying on one elbow, legs away in the dark, the other hand up with one finger. drag 1 = k x .56 and up (KP yui26). reach 0..1 (26): the hand she leaned on comes at us. g 1 | -1 = side the body lies to. hands.L / R { .. } overrule
 //       "top"              TOPWIDE: people.mioTop / yuiTop: front = shoulders, braid; hands = crown of the head. Order: front, KH.topArms, hands.   roll, lag
 //   at: eyeL eyeR earL earR mouth chin crown hairline braidRoot braidEnd braidTie star (as far as seen), shoulderL R, elbowL R, wristL R, handL R, tipL R, chest, hip, sleeveL R and sleeve = [x, y, radius, direction deg] of the forearm (26: the raised one, for KH.sleeveGrip)
@@ -33,11 +33,14 @@ export const resetIds = limbIds;
 const L2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)], SEED = { mio: 1, yui: 4 }, LIGHT = { mio: -1, yui: 1 };
 const outside = (d, svg) => { const id = uid("x"); return `<clipPath id="${id}"><path d="M-3000 -3000H4000V5000H-3000Z${d}" clip-rule="evenodd"/></clipPath><g clip-path="url(#${id})">${svg}</g>`; };
 // the poses move the head from its KP place; the body hangs on the head. dir = the way she faces in the picture
-function place(who, o) {
+export function place(who, o) {
   const yaw = o.yaw ?? 0, k = o.k, dir = Math.sign(Math.sin(yaw * D2R)) || 1, u = clamp(o.u ?? 1), q = { ...o, x: o.x, y: o.y };
   if (o.pose === "flat") { const rim = o.table ?? o.y + 0.85 * k; q.x += dir * 0.26 * k * u; q.y = lerp(o.y, rim - 0.24 * k, u); q.lean = (o.lean ?? 0) + dir * 62 * u; q.roll = (o.roll ?? 0) + dir * 24 * u; q.raise = o.raise ?? lerp(0.17, 0.06, u); q.rim = rim; q.len = o.len ?? lerp(1.55, 1.15, u); }
-  else if (o.pose === "shove") { q.x += dir * 0.2 * k * u; q.y += 0.05 * k * u; q.lean = (o.lean ?? 0) + dir * 15 * u; q.raise = o.raise ?? 0.14; }
-  else if (o.pose === "fallBack") { const f = 80 * u, R = 1.75 * k; q.x -= dir * Math.sin(f * D2R) * R; q.y += (1 - Math.cos(f * D2R)) * R; q.lean = (o.lean ?? 0) - dir * f; q.roll = (o.roll ?? 0) - dir * (f * 0.6 + 26 * Math.sin(Math.PI * u) * 0.6); q.raise = o.raise ?? lerp(0.17, 0.04, u); const a = (a0) => [Math.cos(a0 * D2R) * dir, -Math.sin(a0 * D2R)]; q.len = o.len ?? lerp(1.55, 1.2, u); q.fling = u > 0 ? { L: { v: a(lerp(10, 48, u)), u }, R: { v: a(lerp(-20, 28, u)), u } } : null; }
+  else if (o.pose === "shove") { const w = clamp(o.wind ?? 0); q.x += dir * (0.4 * u - 0.1 * w) * k; q.y += 0.1 * k * u; q.lean = (o.lean ?? 0) + dir * (25 * u - 7 * w); q.roll = (o.roll ?? 0) + dir * (7 * u - 4 * w); q.raise = o.raise ?? lerp(0.14, 0.08, u); }
+  else if (o.pose === "fallBack") {   // about her hips. hit = the palm in her chest: the body gives way under the head; then the shoulders go first, the head hangs behind them, whips over at the end
+    const g = -dir, hit = clamp(o.hit ?? 0), f = 86 * u, R = 1.3 * k, hump = Math.sin(Math.PI * Math.pow(u, 0.75)), a = (d) => [Math.cos(d * D2R) * dir, -Math.sin(d * D2R)], fl = clamp(o.flop ?? 0);
+    q.x += g * (Math.sin(f * D2R) * R + 0.1 * k * hit); q.y += (1 - Math.cos(f * D2R)) * R + 0.03 * k * hit + 0.12 * k * fl * fl; q.lean = (o.lean ?? 0) * (1 - u) + g * (f + 13 * hit * (1 - u)); q.roll = (o.roll ?? 0) * (1 - u) + g * (f - 40 * hump - 15 * hit * (1 - u) + 14 * sm(0.75, 1, u)); q.raise = o.raise ?? lerp(0.17, 0.05, u); q.bow = (o.bow ?? 0) + 16 * hit * (1 - u) + 10 * hump; q.len = o.len ?? lerp(1.55, 1.3, u);
+    q.fling = u > 0 ? { L: { v: a(lerp(lerp(84, 62, sm(0.1, 0.9, u)), 172, fl)), u }, R: { v: a(lerp(lerp(76, 97, sm(0, 0.9, u)), 172, fl)), u } } : null; }
   else if (o.pose === "floor") { const d = clamp(o.drag ?? 0), g = o.g ?? 1; q.k = k * lerp(1, 0.56, d); q.y = o.y - 0.235 * k * d; q.lean = (o.lean ?? 0) - g * lerp(40, 28, d); q.roll = (o.roll ?? 0) - g * 9; q.raise = o.raise ?? 0.05; q.len = o.len ?? 1.4; q.floorY = q.y + 1.66 * q.k; q.d = d; q.g = g; }
   return q;
 }
@@ -69,7 +72,7 @@ export function person(who, o0 = {}) {
 // what an arm does when the pose decides it
 function auto(who, o, b, S, g, H, Sh, k) {
   const A = PROP[who], R = (A.ua + A.fa + A.hand * 0.5) * k;
-  if (o.pose === "fallBack" && o.fling) { const f = o.fling[S], T = [Sh[0] + f.v[0] * R * 0.9, Sh[1] + f.v[1] * R * 0.9]; return { ...H, at: H?.at ? L2(H.at, T, sm(0, 0.55, f.u)) : T, pose: H?.pose ?? (S === "L" ? "point" : "palm"), angle: lerp(112, 160, sm(0, 0.4, f.u)), pole: [0, 1], aim: f.u > 0.3 ? f.v : H?.aim, over: f.u < 0.35 }; }
+  if (o.pose === "fallBack" && o.fling) { const f = o.fling[S], rr = R * (S === "L" ? 0.7 : 0.92), T = [Sh[0] + f.v[0] * rr, Sh[1] + f.v[1] * rr], w = sm(S === "L" ? 0.05 : 0, 0.42, f.u); return { ...H, at: H?.at ? L2(H.at, [T[0] - Math.sign(Math.sin((o.yaw ?? 0) * D2R)) * 0.25 * k * Math.sin(Math.PI * w), T[1]], w) : T, pose: H?.pose ?? (S === "L" ? "point" : "palm"), to: S === "L" ? "palm" : H?.to, u: S === "L" ? sm(0.1, 0.4, f.u) : H?.u, angle: lerp(112, 158, sm(0, 0.4, f.u)), pole: H?.pole ?? [-0.3, 1], aim: f.u > 0.18 ? f.v : H?.aim, over: f.u < 0.1 }; }
   if (o.pose === "flat") { if (H?.at) return { angle: 168, ...H }; const d = Math.sign(Math.sin((o.yaw ?? 0) * D2R)) || 1, u = clamp(o.u ?? 1), q = (a, v) => [o.x + d * a * k, o.rim + v * k]; return u < 0.05 ? H : { el: L2([Sh[0] - d * 0.05 * k, Sh[1] + 0.6 * k], q(-0.62, 0.34), u), at: L2([Sh[0], Sh[1] + 1.0 * k], q(-0.02, 0.36), u), pose: "rest", aim: [d, 0.15], ...H }; }
   if (o.pose === "floor" && !H?.at) { const up = S === ((o.g ?? 1) > 0 ? "L" : "R"), fy = o.floorY; if (up) return { at: [Sh[0] + g * 0.66 * k, Sh[1] - 0.7 * k], pose: "point", aim: [g * 0.04, -1], kh: 1.12, el: [Sh[0] + g * 0.56 * k, Sh[1] + 0.52 * k], ...H }; const r = sm(0, 1, clamp(o.reach ?? 0)); return { at: L2([Sh[0] - g * 0.62 * k, fy + 0.02 * k], [Sh[0] + g * 0.06 * k, Sh[1] - 0.02 * k], r), pose: r < 0.4 ? "rest" : "spread", handTop: r >= 0.4, el: L2([Sh[0] + g * 0.1 * k, fy - 0.1 * k], [Sh[0] + g * 0.3 * k, Sh[1] + 0.85 * k], r), aim: [-g * lerp(1, 0.12, r), lerp(0.12, -1, r)], kh: lerp(1, 1.55, r), ...H }; }
   return H;
