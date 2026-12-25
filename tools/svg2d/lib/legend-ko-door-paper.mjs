@@ -17,7 +17,7 @@ const PART = -0.3, STILE = 0.032;
 export const PANELS = [[-1.456, -0.664, 4, 0], [-0.606, PART - STILE, 1.4, 1], [PART + STILE, 0.606, 4, 1], [0.664, 1.456, 4, 0]];
 export const LAMP = [0.03, 1.2];
 export function paint(view, { sick = 0 } = {}) {
-  const K = KR.wallAt(view), c = K.X(...LAMP), r = 1.75 * K.s, a = [mix(E.flameC, E.flameL, 0.35), mix(E.flameL, E.rimWarm, 0.35), mix(E.pool, E.flameL, 0.2), mix(E.pool, M.gate, 0.42)], b = [mix(E.flameC, E.flameL, 0.45), mix(E.flameL, E.pool, 0.5), mix(E.pool, M.gate, 0.35), mix(M.gate, INK, 0.55)];
+  const K = KR.wallAt(view), c = K.X(...LAMP), r = 1.75 * K.s, a = [mix(E.flameC, E.flameL, 0.35), mix(E.flameL, E.rimWarm, 0.35), mix(E.pool, E.flameL, 0.2), mix(E.pool, M.gate, 0.42)], b = [mix(E.flameC, E.flameL, 0.45), mix(E.flameL, E.pool, 0.34), mix(E.pool, M.gate, 0.22), mix(M.gate, E.pool, 0.18)];
   const [d, u] = grad("r", [c[0], c[1], r, r], [0, 0.24, 0.55, 1].map((o, i) => [o, mix(a[i], b[i], sick)])); return { defs: d, url: u };
 }
 export function doors(view, o = {}) {
