@@ -102,8 +102,8 @@ function macro5(x, t) {
   // one drop of sweat runs down her finger to the tip and hangs there
   const w = clamp((s - sl - 0.18) / 0.55), wd = w * w * (3 - 2 * w), sweat = w > 0 ? drip([0, 1].map((n) => lerp(Y.at.T(0.5, 0.03)[n], Y.at.T(0.99, 0.02)[n], wd) + (n ? 26 * ss(0.8, 1, w) : -6)), 15 + 5 * wd, 0.25) : "";
   const R = KR.room("COIN", { t, candle: x.candle, lift: 0.6 }), big = (g) => `<g transform="translate(${590 - 540 * 2} ${1190 - 1490 * 2.6}) scale(2 2.6)">${g}</g>`, y = P("yui", { ...who(V, "yui"), t, expr: "clench", tremble: 0.5, noArms: true, braid: { mode: "hang" } });
-  const go = ss(sl + 0.12, x.f1 - x.f0, s), z = lerp(1, 1.06, clamp(s / sl)) + 0.05 * jerk + 0.2 * go, coin = KC.coin(V, uv, { t, dip, tilt, wet: 1, ang: -9 * jerk });
-  return `<g transform="rotate(${KL.n(lerp(-6, -8.5, go))} 540 1100)">${wrap(KP.push(z, [190, 1120], lerp(0, 190, go) + 10 * ring, -10 * go + 8 * ring), big(R.back) + haze([540, 300, 900, 620, 0.25]) + y.front + big(R.table) + KC.paper(V, { t, scratch: KC.way(S.no, S.yes) }).svg + sc + `<g transform="translate(${KL.n(d[0])} ${KL.n(d[1])})">${coin.svg}</g>` + spot + Y.sh + X.sh + Y.svg + sweat + B.svg + X.svg + fly)}</g>`;
+  const go = ss(sl + 0.06, x.f1 - x.f0, s), z = lerp(1, 1.06, clamp(s / sl)) + 0.05 * jerk + 0.2 * go, coin = KC.coin(V, uv, { t, dip, tilt, wet: 1, ang: -9 * jerk });
+  return `<g transform="rotate(${KL.n(lerp(-6, -8.5, go))} 540 1100)">${wrap(KP.push(z, [190, 1120], lerp(60 * jerk, 190, go) + 10 * ring, -10 * go + 8 * ring), big(R.back) + haze([540, 300, 900, 620, 0.25]) + y.front + big(R.table) + KC.paper(V, { t, scratch: KC.way(S.no, S.yes) }).svg + sc + `<g transform="translate(${KL.n(d[0])} ${KL.n(d[1])})">${coin.svg}</g>` + spot + Y.sh + X.sh + Y.svg + sweat + B.svg + X.svg + fly)}</g>`;
 }
 
 // ---------------------------------------------------------------- 6A: the small hand and the braid
@@ -126,15 +126,15 @@ function side6(x, t) {
 // ---------------------------------------------------------------- 7: psst. A goes on from 6B: it still holds the braid and sinks between them
 function hush7(x, t) {
   const q = x.cue, A = x.framing === "A", s = x.s, lie = x.word("L06", "lie."), last = x.word("L06", 4), tk = t >= last - 0.03 ? x.talk("L06", t) : 0, end = x.f1 - x.f0;
-  const sink = out(-0.06, 0.34, s), stop = s > 0.34 ? s - 0.34 : 0, fing = ss(0.1, 0.62, s), tilt = 9 * ss(0.62, 0.8, s), pull = 1 - 0.5 * ss(0.95, 1.25, s), tug = hit(s, 6, 19) + 0.7 * hit(s - 0.66, 7, 21) + 0.8 * hit(s - 1.25, 7, 21);
+  const sink = out(-0.06, 0.34, s), stop = s > 0.34 ? s - 0.34 : 0, fing = ss(0.1, 0.62, s), tilt = 9 * ss(0.62, 0.8, s), pull = 1 - 0.5 * ss(0.9, 1.18, s) + 0.7 * out(1.19, 1.42, s) - 0.15 * ss(1.4, 1.8, s), tug = hit(s, 6, 19) + 0.7 * hit(s - 0.66, 7, 21) + 0.8 * hit(s - 1.25, 7, 21);
   const puff = (s0) => clamp((s - s0) / 0.7), b1 = puff(0.72), b2 = puff(1.42), br = b2 > 0 ? b2 : b1, air = Math.sin(Math.PI * clamp(br * 1.15)), K0 = A ? { z: 0.93, dy: 190 - 90 * (1 - sink) } : { z: 0.93, dy: 190 };
   const C = KK.hush({ t, u: 1, v: 0.8 * (1 - sink), s: stop, ...K0, finger: fing, jaw: 0.13 + 0.1 * bump(s - 0.8, 0.2) + tk * (t >= lie - 0.02 ? 0.38 : 0.2), tilt, earL: -0.7 * bump(s - 1.25, 0.18), look: A ? [0.35 * Math.sin(Math.min(s, 1.5) * 2.4), 0.8] : [0, 0.45] });
   const us = ss(x.t1 - 0.26, x.t1 - 0.16, t), mv = who("SIDENEAR", "mio"), yv = who("SIDENEAR", "yui"), shy = out(0, 0.3, s) + 0.35 * out(0.62, 0.85, s);      // us: she turns to her sister: 8 speaks
   const m = P("mio", { ...mv, x: mv.x + 34 - 30 * shy, y: mv.y - 40 + 16 * shy, t, yaw: 26, headYaw: 38 - 6 * shy, lean: -5 * shy, roll: -8 * shy, pitch: -5, expr: "shock", look: [0.85, -0.5 + 0.35 * fing], lookAbs: true, tremble: 0.5, blink: 0, fringe: 0.35 * air, hairLift: { loose: false, x: C.at.nose[0] - 150, y: C.at.nose[1] + 260, a: 0.55 * air } });
-  const to = [905 - 12 * tug, 520 - 14 * tug + 24 * (1 - pull) - 60 * (1 - sink)], [gr, fist] = A ? KK.grabHand([to[0] - 205, to[1] - 30], [to[0] + 4, to[1] + 104]) : ["", ""], y = P("yui", { ...yv, x: (A ? yv.x - 60 : 951) - 9 * tug, y: yv.y - 10 - 8 * tug, t, yaw: -24, headYaw: -30, roll: A ? -19 * pull - 6 * tug : -10, pitch: -6, expr: { from: "jerked", to: "clench", u: 0.7 }, look: l2([-0.8, -0.35 + 0.3 * fing], [0, 0.1], us), lookAbs: true, tremble: 0.6, blink: A ? 0 : 0.9 * bump(t - x.t1 + 0.24, 0.07), braid: { mode: "pull", to, u: 1 } });
+  const to = [905 - 12 * tug, 520 - 14 * tug + 24 * (1 - pull) - 60 * (1 - sink)], [gr, fist] = KK.grabHand([to[0] - 205, to[1] - 30], [to[0] + 4, to[1] + 104]), y = P("yui", { ...yv, x: (A ? yv.x - 60 : 951) - 9 * tug, y: yv.y + 12 - 26 * (A ? pull : 1) - 8 * tug, t, yaw: -24, headYaw: -30, roll: A ? -10 - 9 * pull - 6 * tug : -10, pitch: -6, expr: { from: "jerked", to: "clench", u: 0.7 }, look: l2([-0.8, -0.35 + 0.3 * fing], [0, 0.1], us), lookAbs: true, tremble: 0.6, blink: A ? 0 : 0.9 * bump(t - x.t1 + 0.24, 0.07), braid: { mode: "pull", to, u: 1 } });
   const nose = [C.at.nose[0], C.at.nose[1] + 30], breath = br > 0 && br < 1 ? KK.breathOf([nose[0] - 50, nose[1]], 158, br, 300) + KK.breathOf([nose[0] + 50, nose[1]], 22, br, 300) : "";
   const u = (t - x.f0) / end, z = A ? KP.push(lerp(1.03, 1.09, u), [540, 1050], 0, 6 * hit(stop, 9, 40)) : KP.push(lerp(1.62, 1.72, u), [585, 990], -40, -60);
-  return stage("SIDENEAR", x, { z, haze: [540, 860, 640, 700, 0.24], creature: C, people: A ? [m, { back: gr, front: y.front + fist, hands: y.hands }] : [y], top: breath });      // B: Mio is out of the frame
+  return stage("SIDENEAR", x, { z, haze: [540, 860, 640, 700, 0.24], creature: C, people: [...(A ? [m] : []), { back: gr, front: y.front + fist, hands: y.hands }], top: breath });      // B: Mio is out of the frame
 }
 
 const SHOT = { 1: mio1, 2: yui2, 3: top3, 4: ear4, 5: coin5, 6: (x, t) => (x.framing === "A" ? braid6 : side6)(x, t), 7: hush7 };
