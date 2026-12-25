@@ -5,11 +5,11 @@
 //   DRAW ORDER: room.back, p.front, room.table, KC.paper, KC.coin, the other girl's own arm (KH.armTo), p.hands, room.front, room.light. miss.L / R > 0 = that arm is too short for its point (px).
 //   Copy the calls of every shot from legend-ko-people-proof.mjs MOVES (S01 .. S29).
 //   o:  x, y, k            KP.VIEWS[v].people.*  (head centre = eye line, px from crown to chin)
-//       yaw                deg, + = she looks to the viewer's right; 0 MIO / YUI, SIDE: Mio 48, Yui -42; 128 = Mio's back of head at the edge of YUI (draw that one LAST, as p.svg: she sits on our side)
+//       yaw                deg, + = she looks to the viewer's right; 0 MIO / YUI, SIDE: Mio 48, Yui -42; Mio's back of head at the edge of YUI: x 40, y 1330, k 400, yaw 118, raise .02, noArms true (NOT the KP numbers: she would take a third of the picture); draw it LAST, as p.svg; her finger = KH.armTo
 //       headYaw pitch roll lean      the head apart from the body; lean = the whole body in the picture, + = to the viewer's right
 //       expr look lookAbs talk blink tear sweat under top fringe hairLift past      go to the head (see ko-heads.mjs).  { from, to, u } blends expressions; { name: "smileGoes", step } 21
 //       hands { L, R }     SCREEN side of the shoulder. Each: { at: [x, y] = the fingertip (point) or the middle of the hand, pose: "point" (default) | "rest" | "fist" | "palm" | "spread", to + u (blend into another pose), aim: [dx, dy] where the hand points,
-//                          press 0..1, el: [x, y] (elbow by hand), pole: [dx, dy] (side of the elbow), angle (deg at the elbow, 168 = straight), kh (hand bigger: it comes at us), tremble, handTop: true (the hand lies over its own sleeve: it comes at us) }.   A hand that is not named hangs behind the table.
+//                          press 0..1, el: [x, y] (elbow by hand), pole: [dx, dy] (side of the elbow), angle (deg at the elbow, 168 = straight), kh (hand bigger: it comes at us), tremble, handTop: true (the hand lies over its own sleeve: it comes at us) }.   A hand that is not named hangs behind the table. Yui's free hand in YUI lies on the paper's edge: R { at: [806, 1420], pose: "rest", aim: [-1, .2], el: [1062, 1392] }.
 //                          The finger on the coin: at = KC.coinPt(view, uv, [a, b]) with a, b in coin units (Mio's -.35, -.2 in MIO). Her pointing hand is ALWAYS "L" (her right).
 //       noArms "L" | "R" | true      that arm is drawn by someone else (5: L by KH.fingers5, 23: R by KH.handAtUs with shoulder: p.at.shoulderR)
 //       tremble 0..1       hands, shoulders and breath shake          idle 0 = holds her breath, no blink (14, 27)          light -1 | 1 = side of the candle (Mio -1, Yui 1)
