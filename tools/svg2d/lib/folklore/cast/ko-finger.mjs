@@ -5,7 +5,7 @@
 //        right hand of the way root -> tip; a finger that hangs DOWN bows to the LEFT with +, to the right with -), joints = 4, wet 0..1 = 1 (highlights and drops), t (s; drops crawl), rim 1 | -1 (screen side of the ice-blue edge, default 1 = right),
 //        pts: [[x, y], ...] (instead of bend: root, every joint, tip; joints + 2 points), warm 0..1 = .5 (candle glints on the last two phalanges, on the side away from the rim), seed, ink (line px) })
 //      -> { svg, at: { root, tip, pad (middle of the last pad), joints: [[x, y], ..], dir (deg of the last phalanx) } }
-//   foldPts({ from, to, bend, joints, u 0..1, side 1 | -1 })  -> pts: the finger UNFOLDS joint by joint: u 0 = curled up under its root, u 1 = exactly the finger from -> to. Root first, tip last. Give it to blackFinger({ from, to, pts }).
+//   foldPts({ from, to, bend, joints | pts (the finished finger), u 0..1, side 1 | -1 })  -> pts: the finger UNFOLDS joint by joint: u 0 = curled up under its root, u 1 = exactly the finger from -> to. Root first, tip last. Give it to blackFinger({ from, to, pts }).
 //   blackHand({ wrist: [x, y], tips: [[x, y] x 3-4], w = 70 (one finger's full width at the root), back: [x, y] (a point up the forearm: where the wrist runs to; default straight away from the tips), palm (length px, default 2.6 w), bend: number (each finger bows outwards) | [per finger],
 //        thumb: i (that finger starts low on the palm's side, shorter), joints = 4, wet, t, rim, warm, seed, pts: [per finger pts | null], order: [indices back to front] })
 //      -> { svg, at: { wrist, palm: [x, y], roots: [..], tips: [..], halfW (half width of the wrist: the arm must be that wide there) } }      The wrist end is open (no ink line across): draw the arm / fur OVER it.
@@ -60,8 +60,8 @@ function bones({ from, to, bend = 0.12, joints = 4 }) {
   const dx = to[0] - from[0], dy = to[1] - from[1], J = JOINT(joints);
   return [from, ...J.map((s, i) => { const b = bend * (Math.sin(Math.PI * Math.pow(s, 0.9)) + (i % 2 ? -0.16 : 0.16)); return [from[0] + dx * s - dy * b, from[1] + dy * s + dx * b]; }), to];
 }
-export function foldPts({ from, to, bend = 0.12, joints = 4, u = 1, side = 1 }) {
-  const P = bones({ from, to, bend, joints }); if (u >= 1) return P;
+export function foldPts({ from, to, bend = 0.12, joints = 4, u = 1, side = 1, pts }) {
+  const P = pts ?? bones({ from, to, bend, joints }); if (u >= 1) return P;
   const n = P.length - 1, out = [P[0]]; let curl = 0;
   for (let i = 0; i < n; i++) { const a = Math.atan2(P[i + 1][1] - P[i][1], P[i + 1][0] - P[i][0]), l = Math.hypot(P[i + 1][0] - P[i][0], P[i + 1][1] - P[i][1]), v = ss(i / n * 0.55, i / n * 0.55 + 0.45, u); curl += (i ? 0.92 : 0.35) * (1 - v); out.push(add(out[i], a + curl * side, l)); }
   return out;
