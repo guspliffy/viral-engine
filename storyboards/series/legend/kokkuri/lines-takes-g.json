@@ -1,0 +1,49 @@
+{
+"voices": {
+"N": {
+"cast": "narrator"
+},
+"M": {
+"cast": "girl"
+},
+"Y": {
+"cast": "teen-girl"
+},
+"A": {
+"cast": "mother"
+}
+},
+"say": {
+"L971": "Let go, Mee-oh.",
+"L972": "Let go, Mee-oh.",
+"L973": "Let go, Mee-oh.",
+"L974": "Let go. Mee-oh."
+},
+"lines": [
+[
+"L971",
+"A",
+"Let go, Mio.",
+"a mother, cold now, slow and threatening"
+],
+[
+"L972",
+"A",
+"Let go, Mio.",
+"a mother, cold now, slow and threatening"
+],
+[
+"L973",
+"A",
+"Let go, Mio.",
+"a mother, low, sweet and wrong"
+],
+[
+"L974",
+"A",
+"Let go. Mio.",
+"a mother, low, cold, commanding"
+]
+],
+"_about": "extra takes, clearer lines (25 Dec 2026)"
+}
