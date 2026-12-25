@@ -1,0 +1,187 @@
+{
+ "_about": "What time is it? (black car, Eastern Europe), folklore recipe A, 24 Dec 2026, v2. N usual storyteller, D the driver, L Lena (16), G grandpa, T Tomek (7), B grandson (9), O old Lena.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "D": {
+   "cast": "deep-monster"
+  },
+  "L": {
+   "cast": "teen-girl"
+  },
+  "G": {
+   "cast": "grandpa"
+  },
+  "T": {
+   "cast": "little-boy"
+  },
+  "B": {
+   "cast": "boy"
+  },
+  "O": {
+   "cast": "grandma"
+  }
+ },
+ "say": {
+  "L19": "He comes when her watch says ten past nine."
+ },
+ "lines": [
+  [
+   "L01",
+   "D",
+   "What time is it?",
+   "polite, slow, close"
+  ],
+  [
+   "L02",
+   "L",
+   "Ten past nine.",
+   "natural"
+  ],
+  [
+   "L03",
+   "D",
+   "Then tomorrow night, at ten past nine, you die.",
+   "polite, slow, close"
+  ],
+  [
+   "L04",
+   "N",
+   "Never tell him what time it is.",
+   "low, close"
+  ],
+  [
+   "L05",
+   "N",
+   "In the morning, he was waiting outside her school.",
+   "low, close"
+  ],
+  [
+   "L06",
+   "N",
+   "On his arm, he wore the watches of everyone who told him.",
+   "low, close"
+  ],
+  [
+   "L07",
+   "N",
+   "They were all still ticking.",
+   "low, close"
+  ],
+  [
+   "L08",
+   "N",
+   "She ran home. He was there first.",
+   "low, close"
+  ],
+  [
+   "L09",
+   "D",
+   "Not yet.",
+   "polite, slow, close"
+  ],
+  [
+   "L10",
+   "G",
+   "Who asked you the time?",
+   "quiet, afraid"
+  ],
+  [
+   "L11",
+   "G",
+   "Never say the time. Say: God's time. Then he has to leave.",
+   "quiet, afraid"
+  ],
+  [
+   "L12",
+   "L",
+   "God's time! It's God's time!",
+   "natural"
+  ],
+  [
+   "L13",
+   "D",
+   "You already told me.",
+   "polite, slow, close"
+  ],
+  [
+   "L14",
+   "N",
+   "So they locked the door, and watched the clock.",
+   "low, close"
+  ],
+  [
+   "L15",
+   "N",
+   "And then the lift started to move.",
+   "low, close"
+  ],
+  [
+   "L16",
+   "N",
+   "Ten past nine.",
+   "low, close"
+  ],
+  [
+   "L17",
+   "N",
+   "Nothing happened.",
+   "low, close"
+  ],
+  [
+   "L18",
+   "T",
+   "Lena... your watch is slow.",
+   "small, puzzled"
+  ],
+  [
+   "L19",
+   "N",
+   "He comes when HER watch says ten past nine.",
+   "low, close"
+  ],
+  [
+   "L20",
+   "N",
+   "So she stopped it.",
+   "low, close"
+  ],
+  [
+   "L21",
+   "N",
+   "As long as it didn't tick, he couldn't come.",
+   "low, close"
+  ],
+  [
+   "L22",
+   "N",
+   "She grew old. And he waited.",
+   "low, close"
+  ],
+  [
+   "L23",
+   "B",
+   "Grandma! I fixed your watch!",
+   "proud, happy"
+  ],
+  [
+   "L24",
+   "O",
+   "Go outside and play, darling.",
+   "warm, holding back tears"
+  ],
+  [
+   "L25",
+   "N",
+   "Nobody had ever told him why.",
+   "low, close"
+  ],
+  [
+   "L26",
+   "D",
+   "What time is it?",
+   "polite, slow, close"
+  ]
+ ]
+}
