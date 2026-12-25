@@ -126,6 +126,36 @@
    "K",
    "Tom?",
    "breathless with joy, never frightened"
+  ],
+  [
+   "L113",
+   "N",
+   "They buried Tom a week ago. Right on top of her. Every tear for him... drips through to her.",
+   "quiet dark, no hurry, a stop before 'Right', then plain and clear"
+  ],
+  [
+   "L213",
+   "N",
+   "They buried Tom a week ago. Right on top of her. Every tear for him drips through to her.",
+   "quiet dark, no hurry, a stop after every sentence"
+  ],
+  [
+   "L313",
+   "N",
+   "Every tear for him drips through to her.",
+   "quiet dark, slow and clear"
+  ],
+  [
+   "L116",
+   "N",
+   "Nell went to sleep in her brother's bed. Right between them.",
+   "warm, then cold on the last three words"
+  ],
+  [
+   "L216",
+   "N",
+   "Nell went to sleep in her brother's bed. Right between them.",
+   "warm, then cold on the last three words"
   ]
  ]
 }
