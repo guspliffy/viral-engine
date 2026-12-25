@@ -12,12 +12,14 @@
 //   coinPt(view, [u, v], [x, y], { dip, tilt })   the same point without drawing.
 //   waxOn(view, [[u, v, r], ...], { cool, t })    the drops alone (also on the bare table: any u, v)
 //   way([u, v], [u, v], u 0..1, bow = 0)          points of a way from a to b, u of it done (bow = sideways, in u)
+//   RAM [u, v]            shot 11 / 12 / 15 start: the coin against the candle's dish. USE THIS instead of KP.SPOT.candle (that is the middle of the dish: the coin would vanish under it)
 //   steam(x, y, w, h, t, a = 1, seed)             hot wax: 3 thin hand-drawn wisps (hard shapes, low opacity)
 //   Coin = plain worn bronze, no hole, no writing. Weight: paper 35 KB, coin 8 KB, with wax 16 KB.  Pure in (t, numbers).
 import * as KL from "./legend-ko-look.mjs";
 import * as KP from "./legend-ko-plan.mjs";
 import { path, f1, form, strokeIn, ss, l2 } from "./folklore/cast/ko-finger.mjs";
 const { M, E, clamp, lerp, mix, hash } = KL, D = Math.PI / 180, PW = 1180, PH = 920;      // pen space = the paper in the view TOP, px
+export const RAM = [0.055, 0.55];      // where the coin really stops in 11: its edge hits the edge of the candle's dish (KP.SPOT.candle is the middle of the dish, the coin would lie under it)
 const jt = (s, a = 1) => (hash(s) * 2 - 1) * a;
 const map = (view) => (x, y) => KP.at(view, x / PW, y / PH);
 const size = (view) => KP.scale(view, 0.5, 0.6)[0] / PW;      // 1 = as big as in TOP
@@ -59,7 +61,7 @@ function scrape(W, P, k, seed) {      // many hairs, each begins and ends at its
   const Q = P.map(([u, v]) => [u * PW, v * PH]), A = [0]; for (let i = 1; i < Q.length; i++) A.push(A[i - 1] + Math.hypot(Q[i][0] - Q[i - 1][0], Q[i][1] - Q[i - 1][1])); const L = A[A.length - 1]; if (L < 8) return "";
   const pt = (d, q) => { let i = 0; while (i < A.length - 2 && A[i + 1] < d) i++; const a = Q[i], b = Q[i + 1], l = A[i + 1] - A[i] || 1, v = (d - A[i]) / l, nx = -(b[1] - a[1]) / l, ny = (b[0] - a[0]) / l; return W(a[0] + (b[0] - a[0]) * v + nx * q, a[1] + (b[1] - a[1]) * v + ny * q); };
   let s = ""; const n = k > 0.6 ? 13 : k > 0.3 ? 8 : 4, R = KP.RU * PW * 0.62;
-  for (let j = 0; j < n; j++) { const c = (j + 0.5) / n * 2 - 1, d0 = Math.abs(c) * 170 * (0.5 + hash(seed + j)) + 10 * hash(j), pts = []; if (d0 > L - 6) continue; const N = Math.max(2, Math.min(9, Math.ceil((L - d0) / 70))); for (let i = 0; i <= N; i++) { const d = lerp(d0, L, i / N); pts.push(pt(d, c * R * (0.35 + 0.65 * ss(0, 420, d)) + 5 * Math.sin(d / 47 + j * 2) + 3 * Math.sin(d / 19 + j))); } s += strokeIn(pts, (9 + 15 * hash(seed + j * 3)) * k * (1 - 0.45 * Math.abs(c)), { col: M.word, a: 0.8, b: 0, op: 0.82 }); }
+  for (let j = 0; j < n; j++) { const c = (j + 0.5) / n * 2 - 1, d0 = Math.abs(c) * 170 * (0.5 + hash(seed + j)) + 10 * hash(j), pts = []; if (d0 > L - 6) continue; const L1 = Math.max(d0 + 5, L - 58 * hash(seed + j * 13)), N = Math.max(2, Math.min(9, Math.ceil((L1 - d0) / 70))); for (let i = 0; i <= N; i++) { const d = lerp(d0, L1, i / N); pts.push(pt(d, c * R * (0.35 + 0.65 * ss(0, 420, d)) + 5 * Math.sin(d / 47 + j * 2) + 3 * Math.sin(d / 19 + j))); } s += strokeIn(pts, (9 + 15 * hash(seed + j * 3)) * k * (1 - 0.45 * Math.abs(c)), { col: M.word, a: 0.8, b: 0.04, op: 0.82 }); }
   for (let j = 0; j < (k > 0.4 ? 22 : 6); j++) { const d = 40 + j * 37 + 20 * hash(seed + j * 11), q = jt(seed + j * 5, R * 1.9); if (d > L) break; const p = pt(d, q); s += `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1((1.4 + 3.2 * hash(j + seed)) * k)}" fill="${M.word}"/>`; }
   return s;
 }
@@ -131,7 +133,8 @@ function waxCoat(g, { wax, cool, L, t, w, fine, big, side, groove, p }) {
   let s = "", k0 = "", k1 = "";      // one silhouette: ink of coat and runs first, then the coat, then the runs, so they flow out of it
   // the runs over the edge: [angle, half width, length], they start when the wax has reached them
   const RUN = [[118, 0.075, 1.5, 0.25], [148, 0.09, 1.25, 0.12], [84, 0.05, 0.85, 0.5], [172, 0.055, 0.7, 0.2], [44, 0.06, 1.05, 0.72], [205, 0.07, 0.9, 0.1], [250, 0.05, 0.6, 0.45], [15, 0.045, 0.6, 0.85]];
-  for (const [a0, hw, len, st] of RUN) {
+  for (let [a0, hw, len, st] of RUN) {
+    if (side <= 0.35) { if (hw < 0.058 || hw === 0.06) continue; hw *= 1.7; len *= 0.8; }      // from above: few, round, short tongues
     const a = L === -20 ? 180 - a0 : L === 90 ? a0 - 60 : a0, on = ss(st, st + 0.28, u); if (on < 0.02) continue; const sn = Math.sin(a * D), cs = Math.cos(a * D); if (side > 0.35 && sn < 0.42) continue;
     const q0 = p(a, 0.8), q1 = p(a, 0.99), dx = cs, dy = lerp(1, sn * f, clamp(f * 1.05)), dl = Math.hypot(side > 0.35 ? 0 : dx, dy) || 1, ox = side > 0.35 ? 0 : dx / dl, oy = dy / dl, far = (side > 0.35 ? h * (0.35 + 0.72 * len) : rx * 0.2 * len) * on, W = hw * rx, end = [q1[0] + ox * far, q1[1] + oy * far], nx = -oy, ny = ox;
     const P = [[q0[0] + nx * W * 1.7, q0[1] + ny * W * 1.7], [q1[0] + nx * W * 1.15, q1[1] + ny * W * 1.15], [lerp(q1[0], end[0], 0.6) + nx * W * 0.82, lerp(q1[1], end[1], 0.6) + ny * W * 0.82], [end[0] + nx * W * 1.02, end[1] + ny * W * 1.02], [end[0] + ox * W * 1.05, end[1] + oy * W * 1.05], [end[0] - nx * W * 1.02, end[1] - ny * W * 1.02], [lerp(q1[0], end[0], 0.6) - nx * W * 0.82, lerp(q1[1], end[1], 0.6) - ny * W * 0.82], [q1[0] - nx * W * 1.15, q1[1] - ny * W * 1.15], [q0[0] - nx * W * 1.7, q0[1] - ny * W * 1.7]];
