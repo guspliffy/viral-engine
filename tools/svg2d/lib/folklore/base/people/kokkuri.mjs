@@ -11,7 +11,7 @@
 // ===================================================================
 import * as KL from "../../../legend-ko-look.mjs";
 import { logArm, logHand } from "../../../limbs.mjs";
-import { curve, line, fillP, lens, brush } from "../../cast/ko-heads.mjs";
+import { curve, line, fillP, lens, brush, pot } from "../../cast/ko-heads.mjs";
 const { M, INK, lerp, clamp, hash, mix, uid } = KL, D2R = Math.PI / 180, R1 = (v) => { const q = Math.round(v * 10) / 10; return Object.is(q, -0) ? 0 : q; };
 const L2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)], wrap = (v) => ((v + 540) % 360 + 360) % 360 - 180;
 // ink, flat tone, one hard shadow shape (the same form pushed), what lies on it
@@ -20,8 +20,8 @@ const strokes = (L, c, op = 1) => fillP(L.join(""), c, op);
 export const lineOf = (k) => Math.max(k < 90 ? 2 : 3, 0.0185 * k);
 //               s     half width, depth, forward
 const BODY = {
-  mio: { neck: [-0.62, -0.06], rings: [[-0.1, 0.2, 0.19, 0.01], [0, 0.215, 0.2], [0.06, 0.29, 0.21], [0.13, 0.385, 0.225], [0.22, 0.44, 0.25], [0.36, 0.455, 0.28, 0.01], [0.6, 0.445, 0.3, 0.02], [0.9, 0.45, 0.32, 0.02], [1.25, 0.48, 0.35], [1.7, 0.52, 0.38]], sh: [0.4, 0.23], neckW: 0.165, ua: 0.66, fa: 0.6, hand: 0.5, sleeve: [0.19, 0.185, 0.175, 0.135] },
-  yui: { neck: [-0.68, -0.07], rings: [[-0.08, 0.185, 0.17, 0.0], [0.02, 0.2, 0.18], [0.09, 0.32, 0.2], [0.17, 0.46, 0.22], [0.27, 0.545, 0.25], [0.42, 0.55, 0.275, 0.01], [0.75, 0.5, 0.28, 0.01], [1.1, 0.47, 0.29], [1.45, 0.51, 0.34], [1.95, 0.55, 0.38]], sh: [0.5, 0.265], neckW: 0.145, ua: 0.86, fa: 0.76, hand: 0.54, sleeve: [0.215, 0.21, 0.195, 0.145] },
+  mio: { neck: [-0.62, -0.06], rings: [[-0.1, 0.2, 0.19, 0.01], [0, 0.215, 0.2], [0.06, 0.29, 0.21], [0.13, 0.385, 0.225], [0.22, 0.44, 0.25], [0.36, 0.455, 0.28, 0.01], [0.6, 0.445, 0.3, 0.02], [0.9, 0.45, 0.32, 0.02], [1.25, 0.48, 0.35], [1.7, 0.52, 0.38]], sh: [0.4, 0.23], neckW: 0.165, ua: 0.66, fa: 0.6, hand: 0.45, sleeve: [0.19, 0.185, 0.175, 0.135] },
+  yui: { neck: [-0.68, -0.07], rings: [[-0.08, 0.185, 0.17, 0.0], [0.02, 0.2, 0.18], [0.09, 0.32, 0.2], [0.17, 0.46, 0.22], [0.27, 0.545, 0.25], [0.42, 0.55, 0.275, 0.01], [0.75, 0.5, 0.28, 0.01], [1.1, 0.47, 0.29], [1.45, 0.51, 0.34], [1.95, 0.55, 0.38]], sh: [0.5, 0.265], neckW: 0.145, ua: 0.86, fa: 0.76, hand: 0.48, sleeve: [0.215, 0.21, 0.195, 0.145] },
 };
 export const PROP = BODY;
 function surface(o, B) {
@@ -101,7 +101,7 @@ export function neck(who, b, h, o = {}) {   // h = the head's at
 }
 // ---------- hands. 1 = wrist to the tip; the hand points right, thumb up. 22 points, the same way round in every pose
 const HN = {
-  point: { o: [[0, -0.17], [0.14, -0.2], [0.3, -0.24], [0.44, -0.25], [0.58, -0.225], [0.74, -0.2], [0.89, -0.178], [0.975, -0.14], [1.0, -0.085], [0.97, -0.03], [0.88, -0.005], [0.75, -0.005], [0.655, 0.005], [0.67, 0.07], [0.67, 0.15], [0.63, 0.235], [0.54, 0.29], [0.41, 0.305], [0.28, 0.28], [0.15, 0.225], [0.06, 0.185], [0, 0.17]], t: [[0.12, -0.1], [0.27, -0.255], [0.42, -0.335], [0.585, -0.325]], a: [1, -0.085] },
+  point: { o: [[0, -0.17], [0.12, -0.2], [0.24, -0.235], [0.36, -0.245], [0.48, -0.215], [0.63, -0.178], [0.82, -0.16], [0.955, -0.142], [1.0, -0.083], [0.96, -0.022], [0.83, -0.006], [0.68, -0.004], [0.575, 0.008], [0.605, 0.075], [0.61, 0.15], [0.575, 0.23], [0.495, 0.28], [0.38, 0.297], [0.26, 0.275], [0.15, 0.225], [0.06, 0.185], [0, 0.17]], t: [[0.1, -0.1], [0.22, -0.25], [0.345, -0.335], [0.485, -0.35]], a: [1, -0.083] },
   rest: { o: [[0, -0.17], [0.14, -0.2], [0.3, -0.235], [0.45, -0.24], [0.6, -0.22], [0.74, -0.175], [0.85, -0.11], [0.915, -0.03], [0.935, 0.05], [0.92, 0.12], [0.88, 0.18], [0.82, 0.222], [0.74, 0.25], [0.66, 0.267], [0.57, 0.277], [0.48, 0.28], [0.39, 0.278], [0.3, 0.265], [0.21, 0.24], [0.13, 0.213], [0.06, 0.188], [0, 0.17]], t: [[0.12, -0.1], [0.3, -0.25], [0.46, -0.31], [0.61, -0.27]], a: [0.55, 0.02] },
   fist: { o: [[0, -0.17], [0.1, -0.21], [0.21, -0.255], [0.33, -0.285], [0.45, -0.285], [0.555, -0.255], [0.635, -0.195], [0.68, -0.12], [0.695, -0.035], [0.69, 0.05], [0.67, 0.13], [0.635, 0.2], [0.58, 0.255], [0.51, 0.29], [0.44, 0.305], [0.36, 0.307], [0.29, 0.295], [0.22, 0.272], [0.15, 0.24], [0.09, 0.21], [0.04, 0.186], [0, 0.17]], t: [[0.12, -0.1], [0.26, -0.215], [0.4, -0.225], [0.52, -0.14]], a: [0.45, 0] },
   palm: { o: [[0, -0.17], [0.14, -0.215], [0.29, -0.265], [0.44, -0.29], [0.59, -0.295], [0.73, -0.28], [0.86, -0.24], [0.955, -0.17], [1.01, -0.075], [1.02, 0.03], [0.985, 0.125], [0.92, 0.2], [0.83, 0.25], [0.73, 0.275], [0.62, 0.285], [0.51, 0.28], [0.4, 0.265], [0.3, 0.245], [0.21, 0.222], [0.13, 0.2], [0.06, 0.184], [0, 0.17]], t: [[0.11, -0.09], [0.25, -0.29], [0.36, -0.44], [0.46, -0.565]], a: [0.58, 0] },
@@ -177,3 +177,25 @@ export function braidArt(o) {
   return { svg: s, end: pt(1), tie: pt(uT) };
 }
 const i2 = (j) => j % 3 === 1;
+// ---------- seen from straight above (TOPWIDE): the crown of the head and the shoulders; the arm is H1's topArms. dir 1 = she faces down the picture (Mio), -1 = up (Yui)
+export function topOf(who, o) {
+  const { x, y, k, dir = 1, t = 0 } = o, mio = who === "mio", c = clothOf(who), w = lineOf(k), li = Math.max(1.2, 0.0105 * k), a = (o.roll ?? 0) * D2R, ca = Math.cos(a), sa = Math.sin(a), T = ([X, Y]) => { const q = X * dir * -1, v = Y * dir; return [x + (q * ca - v * sa) * k, y + (q * sa + v * ca) * k]; };   // X = her right .. (viewer) , Y = forward
+  const hb = mio ? M.mhair : M.yhair, hs = mio ? M.mhairS : M.yhairS, hl = mio ? M.mhairL : M.yhairL, br = 0.008 * Math.sin(t * 1.9), wd = mio ? 0.62 : 0.7, dk = mix(c.d, INK, 0.4), up = dir;
+  const S = [[-wd, -0.5], [-wd * 0.98, -0.3], [-wd * 0.72, -0.16 + br], [-0.3, -0.12], [0, -0.13], [0.3, -0.12], [wd * 0.72, -0.16 + br], [wd * 0.98, -0.3], [wd, -0.5], [wd * 0.9, -0.95], [wd * 0.88, -1.6], [wd * 0.92, -2.4], [-wd * 0.92, -2.4], [-wd * 0.88, -1.6], [-wd * 0.9, -0.95]].map(T); let ins = "";
+  if (mio) { const L = []; for (let r = 0; r < 8; r++) for (let j = -3; j <= 3; j++) { const p = T([j * 0.2 + (r % 2 ? 0.1 : 0), -0.3 - r * 0.24]); L.push({ p, h: 0.2 * k, a: (dir > 0 ? Math.PI : 0) + 0.4 * (hash(r * 7 + j) - 0.5) + a, sx: 1 }); } ins += rabbits(L, false); }
+  else { const ST = [], q = T([0, -1]), v = [(q[0] - x) * 0.032, (q[1] - y) * 0.032]; for (let r = 0; r < 30; r++) for (let j = -12; j <= 12; j++) { if (hash(r * 5.3 + j) < 0.3) continue; const p = T([j * 0.062 + (r % 2 ? 0.03 : 0), -0.18 - r * 0.062]); ST.push(`M${R1(p[0])} ${R1(p[1])}l${R1(v[0])} ${R1(v[1])}`); } ins += `<path d="${ST.join("")}" stroke="${M.cardD}" stroke-width="${R1(0.0095 * k)}" stroke-linecap="round" fill="none" opacity=".62"/>`; }
+  ins += [[[-wd * 0.8, -0.6], [-wd * 0.55, -0.7], [-wd * 0.4, -0.95]], [[wd * 0.8, -0.62], [wd * 0.6, -0.75], [wd * 0.5, -1.0]], [[-0.1, -0.75], [-0.05, -1.0], [-0.1, -1.3]]].map((L) => brush(L.map(T), [0.1, 2, 0.1].map((v) => v * li), dk)).join("") + brush([[-wd * 0.85, -0.42], [-wd * 0.7, -0.3], [-0.42, -0.24]].map(T), [0.1, 3.2, 0.1].map((v) => v * li), c.l, 0.8);
+  const col = Array.from({ length: 9 }, (_, i) => { const f = (i / 8 - 0.5) * 2.5; return [Math.sin(f) * 0.36, -0.2 - Math.cos(f) * 0.3]; }), coll = line(curve(col.map(T), [], false), 0.13 * k + 2 * w, INK) + line(curve(col.map(T), [], false), 0.13 * k, mix(c.f, c.l, 0.28)) + (mio ? line(curve(col.map(([X, Y]) => [X * 1.09, Y * 1.09 + 0.02]).map(T), [], false), 0.017 * k, M.pipe) : "");
+  // the head: hair falls from the crown to every side
+  const N = 40, cr = [0, -0.1], R = (f) => { const j = (hash(Math.round(f * 7) + (mio ? 3 : 9)) - 0.5) * 0.014; return mio ? [0.43 + j, 0.44 + j] : [0.41 + j, 0.45 + j]; }, H = Array.from({ length: N }, (_, i) => { const f = i / N * 2 * Math.PI, [rx, ry] = R(f), e = i % 2 ? 1 : 0.985; return T([Math.sin(f) * rx * e, Math.cos(f) * ry * e]); });
+  const st = pot(), ray = (f, r0, r1, wq, col2, op, cv = 0) => { const [rx, ry] = R(f), q = (r, d) => T([lerp(cr[0], Math.sin(f + d) * rx, r), lerp(cr[1], Math.cos(f + d) * ry, r)]); st.put(col2, lens([q(r0, 0), q((r0 + r1) / 2, cv * 0.5), q(r1, cv)], wq * k), op); };
+  for (let i = 0; i < 70; i++) { const f = i / 70 * 6.283 + 0.09 * hash(i * 3.1), q = hash(i * 5.7), z = hash(i * 1.9), part = !mio && Math.abs(Math.sin(f)) < 0.35 && Math.cos(f) > 0; if (part) continue; ray(f, 0.12 + 0.3 * q, 0.6 + 0.34 * z, 0.008, INK, 0.75, mio ? 0.16 : 0.05); }
+  for (let i = 0; i < 90; i++) { const f = i / 90 * 6.283 + 0.07 * hash(i * 2.3), b = Math.sin(f * 3 + 1) * 0.5 + 0.5, q = hash(i * 4.1); if (!mio && Math.abs(Math.sin(f)) < 0.28 && Math.cos(f) > 0) continue; ray(f, 0.5 - 0.16 * q - 0.1 * b, 0.62 + 0.18 * q * b + 0.08 * b, 0.0065 + 0.005 * b, i % 4 ? hl : mix(hl, "#ffffff", 0.16), 0.9, mio ? 0.14 : 0.04); }
+  let hair = st.flush(); if (mio) hair += [0, 1, 2, 3, 4].map((i) => brush([T([0.01, -0.1]), T([0.035 * Math.cos(i * 1.26), -0.1 + 0.035 * Math.sin(i * 1.26)]), T([0.09 * Math.cos(i * 1.26 + 0.7), -0.1 + 0.09 * Math.sin(i * 1.26 + 0.7)])], [0.1, 1, 0.1].map((v) => v * li * 1.4), hl)).join("") ;
+  else { const P = [[0, 0.43], [0.006, 0.25], [-0.004, 0.08], [0, -0.1], [0.004, -0.2]].map(T); hair += brush(P, [1.0, 1.2, 1.1, 0.9, 0.1].map((v) => v * 0.022 * k), INK) + brush(P, [0.8, 1.0, 0.9, 0.7, 0.1].map((v) => v * 0.014 * k), M.yskinS); }
+  const D = curve(H), ear = (g) => form(curve([[g * 0.4, 0.06], [g * 0.47, 0.03], [g * 0.485, -0.04], [g * 0.45, -0.1], [g * 0.39, -0.09]].map(T)), mio ? M.mskin : M.yskin, mio ? M.mskinS : M.yskinS, w * 0.8, 0, 0.012 * k * up);
+  let ex = ""; if (mio) { const p = T([-0.31, 0.2]), q = T([-0.2, 0.3]), rr = 0.062 * k, a0 = Math.atan2(q[1] - p[1], q[0] - p[0]), st5 = Array.from({ length: 10 }, (_, i) => { const f = a0 + i * Math.PI / 5, e = i % 2 ? 0.46 : 1; return `${R1(p[0] + Math.cos(f) * rr * e)} ${R1(p[1] + Math.sin(f) * rr * e)}`; }); ex = line(`M${R1(p[0])} ${R1(p[1])}L${R1(q[0])} ${R1(q[1])}`, 0.03 * k, INK) + line(`M${R1(p[0])} ${R1(p[1])}L${R1(q[0])} ${R1(q[1])}`, 0.014 * k, M.clipS) + `<path d="M${st5.join("L")}Z" fill="${M.clip}" stroke="${INK}" stroke-width="${R1(w * 0.8)}" stroke-linejoin="round"/>`; }
+  const P0 = mio ? null : [[0.3, -0.22], [0.42, -0.3], [0.47, -0.1], [0.5, 0.12], [0.52, 0.32], [0.5, 0.55], [0.53, 0.75]].map(([X, Y], i) => { const l = o.lag ?? 0; return T([X + l * 0.02 * i, Y]); }), bd = P0 ? braidArt({ P: P0, k, r: 0.1 * k }) : null;
+  const at = { shoulderL: T([dir * wd * 0.8, -0.32]), shoulderR: T([-dir * wd * 0.8, -0.32]), arm: T([wd * 0.78, -0.3]), crown: T(cr), hairline: T([0, 0.4]), head: [x, y], ...(bd ? { braidRoot: P0[0], braidEnd: bd.end } : {}) };
+  return { back: form(curve(S, [11, 12]), c.f, mix(c.f, c.d, 0.85), w, 0.02 * k * (o.light ?? -1), 0.04 * k * up, ins) + coll + (bd ? bd.svg : ""), head: ear(-1) + ear(1) + `<path d="${D}" fill="${INK}" stroke="${INK}" stroke-width="${R1(2.4 * w)}" stroke-linejoin="round"/>` + form(D, hb, hs, 0, 0, 0.05 * k * up, hair) + ex, at };
+}
