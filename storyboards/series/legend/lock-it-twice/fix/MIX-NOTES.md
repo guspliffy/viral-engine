@@ -57,11 +57,11 @@ all = K-weighted; phone = 300-3400 Hz; 1-4 = 1-4 kHz, the consonants; trim = how
 | L03 | N | 3.77 | 7.3 | 9.6 | 11.2 | -6.9 |
 | L03 | N | 4.98 | 7.3 | 9.1 | 10.2 | -6.3 |
 | L03 | N | 5.71 | 7.2 | 11.9 | 9.6 | -10.4 |
-| L04 | M | 8.29 | 14.0 | 16.9 | 15.8 | 0.0 |
-| L04 | M | 10.63 | 8.7 | 9.8 | 6.8 | -0.1 |
-| L05 | M | 11.66 | 15.3 | 19.0 | 22.9 | 0.0 |
-| L05 | M | 12.88 | 13.9 | 16.7 | 22.2 | 0.0 |
-| L06 | N | 14.0 | 12.4 | 15.6 | 18.6 | 0.0 |
+| L04 | M | 8.29 | 14.2 | 17.4 | 16.7 | 0.0 |
+| L04 | M | 10.63 | 12.5 | 14.0 | 12.1 | 0.0 |
+| L05 | M | 11.66 | 9.4 | 11.5 | 13.7 | 0.0 |
+| L05 | M | 12.88 | 17.7 | 20.3 | 19.8 | 0.0 |
+| L06 | N | 14.0 | 12.3 | 15.4 | 18.6 | 0.0 |
 | L07 | N | 16.33 | 11.5 | 13.6 | 16.2 | 0.0 |
 | L07 | N | 17.29 | 17.9 | 19.3 | 21.6 | 0.0 |
 | L07 | N | 19.84 | 18.9 | 20.3 | 21.8 | 0.0 |
@@ -154,16 +154,18 @@ Time in s. Level before ducking: 0 dB = about as loud as a spoken line; beds: av
 - 8.32 | s2-string-02 [AI] | -18 dB | the cord goes over his head
 - 8.70 | lb/lantern | -20 dB | the key falls on his chest
 
-**4b** (9.20-11.53, MAMAC)
+**4b** (9.20-10.53, MAMAC)
+
+**4d** (10.53-11.53, BARN)
 - 10.61 | bb-cloth-03 [AI] | -20 dB | her hand on the black band
-- 11.13 | body-fall-03 | -4 dB | BUMP: somebody sits down against the door, inside
-- 11.14 | selkie/planks-2 | -17 dB | the door gives a little
-- 11.17 | lb/lock-tug | -12 dB | the lock hops
-- 11.23 | breath-scared-02 | -16 dB | Mama
-- 11.29 | selkie/salt-1 | -22 dB | dust
 
 **4c** (11.53-13.87, BRUNOC)
 - 11.73 | hand-pat-02 | -21 dB | her hand on his cheek
+- 12.77 | body-fall-03 | -4 dB | BUMP: somebody sits down against the door, inside
+- 12.78 | selkie/planks-2 | -17 dB | the door gives a little
+- 12.81 | lb/lock-tug | -12 dB | the lock hops
+- 12.87 | breath-scared-02 | -16 dB | Mama
+- 12.93 | selkie/salt-1 | -22 dB | dust
 - 13.49 | lb/lantern-2 | -23 dB | his hand closes round the key
 - 13.82 | wind-howl-01 (to 16.3) | -22 dB | the wind in the empty room
 
