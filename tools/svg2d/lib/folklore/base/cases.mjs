@@ -19,6 +19,7 @@ import { makeGudrun, makeSister } from "./people/dark-river.mjs";
 import { makeJun, makeLin, makeLinMother } from "./people/red-envelope.mjs";
 import { makeTundaMama, makeTundaLuz, makeNilo, makeAbuela } from "./people/la-tunda.mjs";
 import { makeMiser, makeWife } from "./people/two-mouths.mjs";
+import { scCases } from "./people/santa-compana-moves.mjs";
 import { makeAda, makeTailypoPa } from "./people/tailypo.mjs";
 import { makeAsha, makeRavi, makeMom } from "./people/nale-ba.mjs";
 import { NB_MOVES } from "./moves-nale-ba.mjs";
@@ -43,7 +44,7 @@ export const CASES = () => {
     c("hug adults husband mama", "hugAdults", { a: NEW.husband, b: NEW.mama }), c("hug adults tom grandma", "hugAdults", { a: NEW.tom, b: NEW.grandma }),
     ...["clap", "reach", "cry", "look"].map((does) => c("baby " + does, "baby", { a: nico, does })), c("baby crawls", "babyCrawl", { a: nico }), ...[NEW.mama, dad, NEW.nell, NEW.grandma].map((a) => c("baby held " + a.id, "babyHeld", { a, b: nico })), c("baby held cries", "babyHeld", { a: NEW.mama, b: nico, cry: true, side: "R" }), c("baby carried", "babyHeld", { a: dad, b: nico, walk: true }),
     ...naleba(),   // Come tomorrow: its own moves with its own people
-    ...LATER.flatMap((n) => { const a = make(n); return [c("stand " + n, "stand", { a }), c("pot " + n, "pot", { a }), c("table " + n, "table", { a }), ...solo(c, n, a)]; }), ...PAIRS.flatMap(([a, b]) => pair(c, make(a), make(b))), ...COUPLES.map(([a, b]) => c(`hug adults ${a} ${b}`, "hugAdults", { a: make(a), b: make(b) }))];
+    ...LATER.flatMap((n) => { const a = make(n); return [c("stand " + n, "stand", { a }), c("pot " + n, "pot", { a }), c("table " + n, "table", { a }), ...solo(c, n, a)]; }), ...PAIRS.flatMap(([a, b]) => pair(c, make(a), make(b))), ...COUPLES.map(([a, b]) => c(`hug adults ${a} ${b}`, "hugAdults", { a: make(a), b: make(b) })), ...scCases(c)];
 };
 const MADE = {}, make = (n) => (MADE[n] ??= PEOPLE[n]());
 const pair = (c, a, b) => { const n = `${a.id} ${b.id}`, small = b.kind === "child"; return [c("give " + n, "give", { a, b }), c("hand in hand " + n, "handInHand", { a, b }), c("shoulder " + n, "touch", { a, b }), c("cheek " + n, "touch", { a, b, to: "face" }), c("pull " + n, "pull", { a, b }), ...two(c, n, a, b), ...(small && a.kind !== "child" ? [c("hug " + n, "hug", { a, b }), c("hug kneel " + n, "hugKneel", { a, b }), c("carry " + n, "carry", { a, b })] : [])]; };
