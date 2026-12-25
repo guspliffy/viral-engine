@@ -47,7 +47,6 @@ intended S16b HAND_EDGE bruno.R  his hand comes in from the left edge and holds 
 intended S16b HAND_EDGE wolf.L  close-up, the arm comes in from the upper right corner
 intended S17a WRIST_BEND *  claws round the door posts, forearm behind the wall; runners' fists, hand in hand, forearms point at us
 intended S17b WRIST_BEND *  claws round the door posts, forearm behind the wall; runners' fists, hand in hand, forearms point at us
-intended S17a HAND_IN_FACE wolf.L  far behind him, in the house door; his beret covers it
 intended S17b ARM_POP wolf.L  the foreleg unfolds, one stride in 0.75 s
 intended S17b HAND_POP wolf.L  the foreleg flies over the yard, one stride in 0.75 s
 intended S17b ELBOW_UP wolf.L  the wolf's elbow stands higher than its shoulder
@@ -83,7 +82,6 @@ intended S20b ARM_RATIO twin.L sits, arms under the poncho, hands on his knees t
 intended S09a4 HAND_POP twin.R  the fingers slip back into the gap in 0.25 s, on purpose
 intended S09a4 FOOT_UP bruno.R  he kneels, only his hand is in the picture
 intended S09a4 FOOT_UP bruno.L  he kneels, only his hand is in the picture
-intended S17a HAND_POP mama.R  her free hand swings while she runs, one sample
 intended S17b ARM_POP wolf.R  the lunge: the second arm leaves the door post in 0.2 s, eased
 intended S17b HAND_POP wolf.R  the same reason as the line above
 intended S22a2 ARM_POP bruno.L  he is behind her at the edge, she gets up from under his head; the arm is not seen
@@ -101,3 +99,7 @@ intended S15 ARM_POP bruno.L  first two frames: he is still outside the picture,
 intended S15 FOOT_UP bruno.L  the same reason as the line above
 intended S22a2 LEG_POP bruno.L  his feet are far out of the picture (we go up with Mama)
 intended S23d HAND_EDGE wolf.L  the arm is outside, behind the boards: only the claws come through the break
+intended S09b ARM_POP bruno.R  his hand jerks back from the ribbon and leaves the picture, shape stays whole
+intended S09b HAND_POP bruno.R  the same reason as the line above
+intended S17b HAND_IN_FACE wolf.L  far behind him, in the broken house wall; his beret covers it
+intended S22a2 LEG_POP bruno.R  his feet are far out of the picture (we go up with Mama)
