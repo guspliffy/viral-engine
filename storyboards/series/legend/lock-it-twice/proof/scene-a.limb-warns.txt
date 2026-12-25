@@ -1,0 +1,39 @@
+# Lock it twice, part A (SA, 25 Dec 2026). Looked at: scene-a sheets (3 to 5 fps) and 12 fps strips of 3w, 1b, 3b, 4a
+intended S01 ARM_RATIO twin.L  the elbow is under the poncho, the forearm comes toward us, as in the twins' proof
+intended S01b ARM_RATIO twin.L  the same reason as the line above
+intended S02 ARM_RATIO twin.L  the elbow is under the poncho, as in shot 1
+intended S02 ARM_RATIO twin.R  the elbow is under the poncho, as in shot 1
+intended S02 ARM_POP bruno.R  Bruno's hand pulls the key out of the picture, quick on purpose
+intended S02 HAND_POP bruno.R  the same reason as the line above
+intended S03a ARM_RATIO twin.R  arms hang under the poncho
+intended S03a ARM_RATIO twin.L  the same reason as the line above
+intended S03w ARM_RATIO twin.R  arms hang under the poncho, going into the dark
+intended S03w ARM_RATIO twin.L  the same reason as the line above
+intended S03w ARM_POP wolf.L  the fright: the claws come round the wood in half a second
+intended S03w HAND_POP wolf.L  the same reason as the line above
+intended S03w HAND_EDGE wolf.L  the arm comes out of the black at the lower right edge
+intended S03w HAND_IN_FACE wolf.L  the claws pass before its own jaw, for a moment, while they come
+intended S03b ARM_POP bruno.R  the hand goes round with the key, two turns in a second
+intended S03b ARM_RATIO twin.R  only one eye of him is seen in the slit
+intended S04a ARM_POP mama.R  she has let go of the cord, her hands come down before him
+intended S04a HAND_POP mama.L  the same reason as the line above
+intended S04a ARM_SHORT bruno.R  the arm hangs, a little toward us, as in the adults' proof
+intended S04c FOOT_UP mama.R  the foot is far out of the picture
+intended S07 FOOT_UP bruno.L  heel on the ground, toes up: one leg is stretched out
+intended S08 FOOT_UP bruno.L  the same reason as the line above
+intended S08b FOOT_UP bruno.L  the same reason as the line above
+intended S09a FOOT_UP bruno.R  he kneels, the feet are out of the picture
+intended S09a FOOT_UP bruno.L  the same reason as the line above
+intended S09a2 FOOT_UP bruno.R  the same reason as the line above
+intended S09a2 FOOT_UP bruno.L  the same reason as the line above
+intended S09a3 FOOT_UP bruno.R  the same reason as the line above
+intended S09a3 FOOT_UP bruno.L  the same reason as the line above
+intended S09b HAND_EDGE bruno.R  his hand jerks away out of the picture
+intended S10 ARM_POP twin.R  the second hand shoots out to the bow
+intended S10 HAND_POP twin.R  the same reason as the line above
+intended S11 ARM_SHORT bruno.R  the arm bends toward us, the key at his chest
+intended S12 FOOT_UP bruno.L  the foot is out of the picture
+intended S01b WRIST_BEND bruno.L  the open hand closes round the key from below
+intended S10m ARM_RATIO twin.L  the elbow is under the poncho, as in shot 1
+intended S10m WRIST_BEND twin.L  the hand hangs behind the big bow
+intended S10m WRIST_BEND twin.R  his fingers push the bow over to the other
