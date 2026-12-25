@@ -1,0 +1,9 @@
+# The coin game, K1: Mio, Yui, Yui afterwards (25 Dec 2026). Every line was looked at in the strips k1-strip-*.jpg
+intended S24 ARM_POP mio.L  the shove: her whole arm shoots out in 0.16 s
+intended S24 HAND_POP mio.L  the shove: her whole arm shoots out in 0.16 s
+intended S24 ARM_POP yui.R  she is thrown back in half a second, the finger flies off the coin
+intended S30 ARM_POP *  she drops out of the smoke hole in 0.45 s and stops dead
+intended S09 HAND_IN_FACE mio.L  she wipes her nose on her sleeve
+intended S05 HAND_EDGE mio  H1's macro of the coin: Mio's cuff comes in at the lower right corner
+intended S23 * yui  H1's hand that comes straight at the lens (KH.handAtUs), fills the picture
+intended * NO_LEGS *  they sit behind the table, no leg is ever seen

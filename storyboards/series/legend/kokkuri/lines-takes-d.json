@@ -1,0 +1,138 @@
+{
+"voices": {
+"N": {
+"cast": "narrator"
+},
+"M": {
+"cast": "girl"
+},
+"Y": {
+"cast": "teen-girl"
+}
+},
+"say": {
+"L751": "That's the lie! Mee-oh, that's the lie!",
+"L752": "That's the lie! Mee-oh, that's the lie!",
+"L753": "That's the lie! Mee-oh, that's the lie!",
+"L771": "Mee-oh, don't let go!",
+"L772": "Mee-oh, don't let go!",
+"L773": "Mee-oh, don't let go!"
+},
+"lines": [
+[
+"L711",
+"Y",
+"After four it has to go. Ask it something we know.",
+"quick, trying to sound calm"
+],
+[
+"L712",
+"Y",
+"After four it has to go. Ask it something we know.",
+"quick, trying to sound calm"
+],
+[
+"L713",
+"Y",
+"After four it has to go. Ask it something we know.",
+"quick, trying to sound calm"
+],
+[
+"L751",
+"Y",
+"That's the lie! Mio, that's the lie!",
+"frightened, pleading, not shouting"
+],
+[
+"L752",
+"Y",
+"That's the lie! Mio, that's the lie!",
+"frightened, pleading, not shouting"
+],
+[
+"L753",
+"Y",
+"That's the lie! Mio, that's the lie!",
+"frightened, pleading, not shouting"
+],
+[
+"L761",
+"Y",
+"It was true. I did wish it. I was four.",
+"crying, fast, honest"
+],
+[
+"L762",
+"Y",
+"It was true. I did wish it. I was four.",
+"crying, fast, honest"
+],
+[
+"L763",
+"Y",
+"It was true. I did wish it. I was four.",
+"crying, fast, honest"
+],
+[
+"L771",
+"Y",
+"Mio, don't let go!",
+"crying, urgent, loving"
+],
+[
+"L772",
+"Y",
+"Mio, don't let go!",
+"crying, urgent, loving"
+],
+[
+"L773",
+"Y",
+"Mio, don't let go!",
+"crying, urgent, loving"
+],
+[
+"L781",
+"Y",
+"But I'm not leaving you!",
+"crying, desperate promise"
+],
+[
+"L782",
+"Y",
+"But I'm not leaving you!",
+"crying, desperate promise"
+],
+[
+"L791",
+"N",
+"She never left.",
+"warm, that is the horror"
+],
+[
+"L792",
+"N",
+"She never left.",
+"warm, that is the horror"
+],
+[
+"L801",
+"N",
+"I had to leave.",
+"plain, dark, slow, the weight is on I"
+],
+[
+"L802",
+"N",
+"I had to leave.",
+"plain, dark, slow, the weight is on I"
+],
+[
+"L803",
+"N",
+"I had to leave.",
+"plain, dark, slow, the weight is on I"
+]
+],
+"_about": "lines for the reveal rework, three versions (25 Dec 2026)"
+}

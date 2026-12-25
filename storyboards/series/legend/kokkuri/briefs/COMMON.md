@@ -1,0 +1,17 @@
+# The coin game: what every brief shares (director, 25 Dec 2026)
+Paths from the repo root /home/user/viral-engine. CLIP = storyboards/series/legend/kokkuri. LIB = tools/svg2d/lib. CAST = LIB/folklore/cast. BASE = LIB/folklore/base. Branch kokkuri-video, one shared checkout.
+- **Truth:** CLIP/STORY.md (LOCKED; read the shot table), CLIP/design/DESIGN.md (wins over the pictures), CLIP/design/ref/*.jpg (what Jonny locked: n1 n2 p3 i4 p5 p5b-fix p6 n7 p27 p9; i5, i6 only for staging), CLIP/SHOT-SPEC.md (STATE table + your shots). Contracts in code, import them, never copy a number: LIB/legend-ko-look.mjs (KL: moods, every colour) and LIB/legend-ko-plan.mjs (KP: every framing, head centres, paper, coin). Read both headers first.
+- **Feeling:** "My sister reached for my hand, and I thought she wanted to get rid of me." One small old Japanese room at night, one candle, two sisters, one thing that hangs from the smoke hole. This shall be the strongest film of the channel.
+- **THE BAR IS THE KEY PICTURES**, as rich as they are: painterly, hand-cut, every mark placed with love, strong ink, light from below. Nothing flat, nothing like clip art.
+- **HANDS ARE SIMPLE** (Jonny, again and again; the painted ones are NOT the model): one smooth silhouette, short rounded fingers, a clear thumb; no nails, no knuckles, no creases, no finger lines inside. Only the creature's black fingers have joints. ARMS are what he looks at for glitches: shoulder flows out of the body, the elbow stays on one side per shot, no stump, no stray arm; a finger on the coin TOUCHES it in every frame.
+- **THE COIN:** one plain worn bronze coin, no hole, no writing. Same size in the room everywhere (KP.coin).
+- Every state is a pure function of (t, state numbers): no Math.random, no clock, nothing kept between frames. Nothing pops between two frames.
+- No blood, no wound, no gore. No letters in the picture but NO, YES and the name Yui on the clean badge (old badges: faded, unreadable strokes).
+- LINE, FINISH, LIGHT: header of legend-ko-look.mjs. Flat tone + one hard-edged shadow shape + a few light strokes + seeded grain. No glow blobs, no airbrush. Gradients only for light. No svg blur filters.
+- Size: a whole frame stays under 700 KB svg. Ids through KL.uid(); every clip / pattern id unique in the frame.
+- Machine: 4 cores shared by four agents. A still: write an .svg, `node CLIP/tools/snap.mjs in.svg out.jpg [w]`, or import its `snap(list, out, { w, cols, crop })`: many svgs -> one contact sheet. Stills 270 to 540 wide. Nothing over 60 s in the foreground, one browser at a time. Scratch in out/<your task>/ (gitignored).
+- Look at your picture BESIDE the key at the same size, early and before you report. Images you open: long edge <= 1200. Few, combined looks. Don't re-read what you have read.
+- Commit after the first write and after each item: `git add <own paths>; git commit -q -m "wip <task>" --trailer "Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>" --trailer "Claude-Session: https://claude.ai/code/session_01KjyEULH8GLq8yfZCXQJo8A" -- <own paths>`; on .git/index.lock wait 2 s, retry. Never push, never `git add -A`, never touch HANDOFF.md or another task's file.
+- Sheets for the director: JPG, long edge <= 1200, in /mnt/project-files/videos/folklore-legend/kokkuri/sheets/ .
+- Every file starts with a USAGE header (max 45 lines): the shot writer uses ONLY it.
+- Report: STATUS / FILES / CHECKS / NOTES, at most 150 words. What is still below the key is named, not hidden.
