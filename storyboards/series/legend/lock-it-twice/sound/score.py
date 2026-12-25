@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Lock it twice: the music, on recorded instruments (25 Dec 2026). lock-mix.py calls build(timing) on every run, so a new clock needs no extra step: numpy + ffmpeg only.
-Every time comes from timing.json; every note is a real recording out of sound/instr/ (index.json; cut from the big libraries once by --pull). No synth, no standing drone: whatever holds, bends or swells.
+Every time comes from timing.json; every note is a real recording out of sound/instr/ (index.json; cut from the big libraries once by --pull). 3w: one wrong chord, cut dead by the slam; the bolts of 3b stand alone. No synth, no standing drone: whatever holds, bends or swells.
 THE TUNE = a lullaby of seven notes in D minor: A3 D4 F4 / E4 F4 C#4 / D4. The last note is home, and it never comes in the dark: 6a the first three. 13: six, and the stripe stands where the seventh belongs.
-15-19: the same notes low and fast under the orchestra. 21-22: in D MAJOR: the music itself believes in the morning, and gets all seven. 23a: it starts once more and breaks off in the middle of a note (cue `moon`).
+15-19: the same notes low and fast under the orchestra. 21-22: in D MAJOR: the music itself believes in the morning, and gets all seven. 10m: one single guitar note. 23a: it starts once more and breaks off in the middle of a note (cue `moon`).
 Instruments, all CC0: strings, brass, timpani, big drums = VSCO 2 CE (github.com/sgossner/VSCO-2-CE); frame drum = VCSL (github.com/sgossner/VCSL); nylon guitar and accordion = freesound recordings, CC0, numbers in GTR and ACC (as in Count the brothers).
   python3 score.py                                   -> /tmp/l2-score-*.wav and a level print
   python3 score.py --pull <folder with vsco/ vcsl/ src/<number>.mp3>     only when a NEW instrument or pitch is wanted: cuts what the score uses into sound/instr/"""
@@ -82,19 +82,21 @@ def score(TM,b):
         for j,n in enumerate(ns): folk.note("acc",n,t+.012*j,dur,g=g,swell=sw,att=.09,rel=rel,pan=.28+.05*j)
     def heart(t,g=.4,gap=.22,c=folk): c.drum("frame",t-.004,g*.85,1.2,rate=.66); c.drum("frame2",t+gap,g*.50,1.2,rate=.63)
     ch=orch.chord; nt=orch.note; dr=orch.drum
-    # ==== 1-3 a pulse from the first frame: quick low strings and the drum, a guitar that keeps asking; it tightens to the slam and to the word "wolf"
-    st=.36; t=.02; k=0; X=C["slam"]
-    while t<X-.05:
-        nt("spc",("D2","D3","A2","D2","Eb3","A2")[k%6],t,.3,g=(.62 if k%3==0 else .40)*(1+.035*k)*(.6 if S["2"]<t<e("L02") else 1),loud=k>6,att=.002); k%6==0 and heart(t,.46+.02*k)
-        t+=st; k+=1
-    for q,n in ((.02,"D3"),(.02+st*2,"A3"),(.02+st*4,"F4"),(S["2"]+.02,"E4"),(S["2"]+.02+st*3,"C#4")): g_(n,q,.55 if q<.1 else .40,1.6)
-    nt("vcs","D3",e("L02")-.1,X-e("L02")+.1,g=.45,swell=(.12,1.1),glide=1,att=.2,rel=.02); nt("vla","A4",S["3a"],X-S["3a"],g=.34,swell=(.08,1.),glide=1,loud=True,att=.2,rel=.01)
-    dr("bdf",X,.62,1.4); q=S["3b"]+.02
-    for k in range(4): nt("spc",("D2","D2","Eb2","E2")[k],q+k*(C["klack2"]-q)/4,.3,g=.5+.1*k,loud=True,att=.002)
-    ch("vc",["D2","Eb2"],q,C["klack2"]-q,g=.55,swell=(.10,1.3),loud=True,att=.2,rel=.012); nt("vla","F4",q+.4,C["klack2"]-q-.4,g=.34,swell=(.08,1.2),glide=2,loud=True,att=.2,rel=.012)
-    dr("gim",C["klack2"],.50,1.2)
+    def tutti(q,d,g=1.,top=("D5","Eb5","Ab5","A5"),low=("D2","Eb2"),sw=(1.4,.25),rel=.05):
+        ch("vln",list(top),q,d,g=.60*g,swell=sw,loud=True,att=.004,rel=rel); ch("vla",["F4","G#4"],q,d,g=.58*g,swell=sw,loud=True,att=.004,rel=rel); ch("vc",[midi(n)+12 for n in low],q,d,g=.75*g,swell=sw,loud=True,att=.004,rel=rel); ch("cb",list(low),q,d,g=.85*g,swell=sw,loud=True,att=.004,rel=rel)
+        ch("tba",list(low),q,d,g=.75*g,swell=sw,loud=True,att=.010,rel=rel); ch("trb",["A3","Eb4"],q,d,g=.62*g,swell=sw,loud=True,att=.010,rel=rel); ch("hrn",["D4","G#4"],q,d,g=.5*g,swell=sw,loud=True,att=.018,rel=rel); dr("bdF",q,1.*g,min(d+.6,2.2)); dr("timp1",q,.85*g,min(d+.6,2.)); dr("gig",q,.75*g,min(d+.4,1.5))
+    # ==== 1-3 a pulse from the first frame: quick low strings and the drum, a guitar that keeps asking; the strokes hurry; then it is sucked away
+    H=C["wolfFace"]; HO=H-.22; X=C["slam"]; t=.02; k=0; dr("bdp",.0,.45,1.); nt("cbs","D2",0,1.9,g=.40,swell=(1.,.4),att=.01,rel=.3)
+    while t<HO-.04:
+        u=t/HO; nt("spc",("D2","D3","A2","D2","Eb3","A2")[k%6],t,.3,g=(.66 if k%3==0 else .42)*(1+.55*u)*(.6 if S["2"]<t<e("L02") else 1),loud=u>.45,att=.002); k%6==0 and heart(t,.46+.25*u); u>.68 and nt("spa",("D4","Eb4")[k%2],t,.24,g=.34*u,loud=True,att=.002,pan=.3)
+        t+=.36-.17*u**1.5; k+=1
+    for q,n in ((.02,"D3"),(.74,"A3"),(1.46,"F4"),(S["2"]+.02,"E4"),(S["2"]+1.08,"C#4")): g_(n,q,.55 if q<.1 else .40,1.6)
+    nt("vcs","D3",e("L02")-.1,HO-e("L02")+.1,g=.50,swell=(.12,1.2),glide=2,att=.2,rel=.03); ch("vla",["A4","Bb4"],S["3a"],HO-S["3a"],g=.30,swell=(.08,1.3),glide=2,loud=True,att=.2,rel=.03); ch("vln",["E5","F5"],C["swing"]+.3,HO-C["swing"]-.3,g=.22,swell=(.06,1.4),glide=2,loud=True,att=.2,rel=.03)
+    # 3w THE FACE: the whole orchestra on one wrong chord; what is left of it climbs with the growl; the slam cuts it off in the middle. Then no music at all: the two bolts stand alone
+    tutti(H,.42,.95,top=("D5","Eb5","G#5","A5"),sw=(1.5,.30),rel=.10); D=X-H-.14; q=H+.14
+    ch("vln",["G#4","A4","Eb5"],q,D,g=.42,swell=(.12,1.7),glide=8,loud=True,att=.08,rel=.004); ch("vc",["D2","Eb2"],q,D,g=.75,swell=(.25,1.6),glide=1,loud=True,att=.08,rel=.004); ch("trb",["D3","G#3"],q,D,g=.45,swell=(.12,1.5),glide=2,loud=True,att=.08,rel=.004); dr("roll3",q,.8,D,swell=(.08,1.4),fade=.004)
     # ==== 4 a low string under Mama, a step down for every sentence; the bump stops it
-    for n,q,z in (("D2",S["4a"]+.05,S["4b"]+.05),("C2",S["4b"]+.02,wd("L04",8)),("Bb1",wd("L04",8),C["bump"]-.03),("A1",C["bump"]+.35,S["5"]+.05)): nt("vcs",midi(n)+0,q,z-q,g=.62,swell=(.35,1.),att=.18,rel=.10); nt("cbs",midi(n)+0,q,z-q,g=.40,swell=(.35,1.),att=.18,rel=.10)
+    for n,q,z in (("D2",S["4a"]+.05,S["4b"]+.05),("C2",S["4b"]+.02,wd("L04",7)),("Bb1",wd("L04",7),C["bump"]-.03),("A1",C["bump"]+.35,S["5"]+.05)): nt("vcs",midi(n)+0,q,z-q,g=.62,swell=(.35,1.),att=.18,rel=.10); nt("cbs",midi(n)+0,q,z-q,g=.40,swell=(.35,1.),att=.18,rel=.10)
     nt("vas","F3",S["4a"]+.4,C["bump"]-S["4a"]-.43,g=.26,swell=(.2,1.),glide=-1,att=.4,rel=.02); heart(S["4a"]+.05,.34); heart(S["4b"]+.05,.38); heart(C["bump"]+.55,.40); heart(C["bump"]+1.25,.40); heart(C["bump"]+2.0,.40)
     nt("vns","A4",C["cheek"]+.1,S["5"]-C["cheek"]-.1,g=.16,swell=(.2,1.),glide=1,att=.4,rel=.06)
     # ==== 5-6 the guitar, sad and kind: one low string for every empty bed, a little figure over it; then the lullaby begins and is handed over with the boy's face
@@ -113,11 +115,9 @@ def score(TM,b):
     while t<STOP-.3: u=(t-C["eyesOpen"])/(STOP-C["eyesOpen"]); heart(t,.34+.34*u,.22-.06*u,held); t+=1.12-.50*u
     BS=[(S["9a"],"D2"),(S["9a2"],"Eb2"),(a("L11"),"E2"),(S["10"],"F2"),(C["drop"]+.1,"F#2"),(S["11"],"G2"),(C["turn"],"Ab2"),(S["12"]-.1,"A2")]
     for j,(q,n) in enumerate(BS): z=BS[j+1][0]+.05 if j+1<len(BS) else STOP; held.note("vc",n,q,z-q,g=.26+.05*j,swell=(.45,1.2),glide=.5,loud=j>3,att=.25,rel=.08 if j+1<len(BS) else .012,pan=-.15); j>2 and held.note("cb",n,q,z-q,g=.26+.04*j,swell=(.45,1.2),loud=j>4,att=.25,rel=.08 if j+1<len(BS) else .012,pan=.15)
+    g_("D4",C["give"]+.02,.42,S["10"]-C["give"]+.5,rel=.4)      # 10m: a memory, one soft note
     q=C["armOut"]; held.chord("spa",["E4","F4","Bb4"],q,.4,g=.75,loud=True,att=.002); held.drum("gim",q,.55,1.); q=C["knot"]; held.chord("spc",["D3","Eb3"],q,.3,g=.5,att=.002); q=C["stepBack"]; held.drum("gim",q,.35,.9)
     for j in range(int((STOP-C["turn"])/.17)): held.note("spc",("Ab2","A2")[j%2],C["turn"]+j*.17,.25,g=.22+.035*j,att=.002)       # quick low strokes as he turns his head
-    def tutti(q,d,g=1.,top=("D5","Eb5","Ab5","A5"),low=("D2","Eb2"),sw=(1.4,.25),rel=.05):
-        ch("vln",list(top),q,d,g=.60*g,swell=sw,loud=True,att=.004,rel=rel); ch("vla",["F4","G#4"],q,d,g=.58*g,swell=sw,loud=True,att=.004,rel=rel); ch("vc",[midi(n)+12 for n in low],q,d,g=.75*g,swell=sw,loud=True,att=.004,rel=rel); ch("cb",list(low),q,d,g=.85*g,swell=sw,loud=True,att=.004,rel=rel)
-        ch("tba",list(low),q,d,g=.75*g,swell=sw,loud=True,att=.010,rel=rel); ch("trb",["A3","Eb4"],q,d,g=.62*g,swell=sw,loud=True,att=.010,rel=rel); ch("hrn",["D4","G#4"],q,d,g=.5*g,swell=sw,loud=True,att=.018,rel=rel); dr("bdF",q,1.*g,min(d+.6,2.2)); dr("timp1",q,.85*g,min(d+.6,2.)); dr("gig",q,.75*g,min(d+.4,1.5))
     q=C["snap"]; tutti(q,.75,.80,sw=(1.3,.10),rel=.2); dr("gif",q+.30,.42,.6,fade=.2); dr("gif",q+.52,.34,.6,fade=.2)
     # ==== 13 the lullaby; its last note belongs on the stripe and doesn't come
     X=C["sleeve"]; st=min(.47,(X-S["13a"]-.10)/6)
@@ -157,15 +157,15 @@ def score(TM,b):
     eng(TE+.02,S["17a"],.17,.165,"E2",0,.78); tutti(TE,.55,1.0,rel=.12)
     # 17: it breaks the house; the brass call; one stride: everything slides up with the leg, and the ground
     F1,F2=C["crackFrame"]; SD=C["strideDown"]; SS=C["stride"]
-    eng(S["17a"],SS+.05,.165,.158,"F2",2,.92); call(TUNE[:6],F2,SS+.05,.60,3);
+    eng(S["17a"],SS+.05,.165,.158,"F2",2,.92); call(TUNE[:4],F2,SS+.05,.60,3);
     for t in (F1,F2): dr("gig",t,.9,.9); ch("trb",["D3","G#3","C#4"],t,.35,g=.60,swell=(1.4,.4),loud=True,att=.008,rel=.08); dr("bdF",t,.7,.8)
     D=SD-SS; ch("vln",["A4","Bb4","E5"],SS,D-.01,g=.60,swell=(.15,1.6),glide=9,loud=True,att=.05,rel=.006); ch("vla",["D4","Eb4"],SS,D-.01,g=.60,swell=(.15,1.5),glide=7,loud=True,att=.05,rel=.006); ch("trb",["D3","G#3"],SS,D-.01,g=.7,swell=(.2,1.5),glide=2,loud=True,att=.05,rel=.006); dr("roll1",SS,.9,D,swell=(.08,1.3),fade=.006); dr("cym",SD-.9,.32,.9,fade=.01)
     tutti(SD,S["18"]-SD+.15,1.15,sw=(1.5,.35),rel=.08); dr("gig",SD+.02,.8,1.2,rate=.8)
-    # 18: higher and faster while the key misses; every miss is a wrong note on top; the eyes climb with the violins
-    KI=C["keyIn"]; q=S["18"]; X=S["19a"]; eng(q,X,.152,.105,"F#2",9,1.0)
-    for k in range(9): t=q+k*(X-q)/9; z=(X-q)/9; ch("vln",[midi("D5")+k,midi("Eb5")+k],t,z+.03,g=.40+.03*k,swell=(.9,1.1),loud=True,att=.03,rel=.03); ch("trb",[midi("F#3")+k//2,midi("C4")+k//2],t,z*.7,g=.42+.03*k,swell=(1.2,.6),loud=True,att=.012,rel=.04)
-    for t in C["miss"]: ch("spv",["G#5","A5","D6"],t,.3,g=.9,loud=True,att=.002); dr("timp4",t,.7,.6)
-    dr("bdF",KI,.9,.8); ch("tba",["D2","A2"],KI,X-KI,g=.6,swell=(.8,1.3),loud=True,att=.02,rel=.02); ch("hrn",["A3","D4","F4"],C["klackO2"],X-C["klackO2"],g=.62,swell=(.5,1.4),loud=True,att=.05,rel=.02); dr("roll1",C["klackO1"],.95,X-C["klackO1"],swell=(.08,1.3),fade=.01); dr("cym",X-1.0,.34,1.0,fade=.01)
+    # 18: two bolts that cost time: the orchestra climbs over both of them, higher and faster, all the way to the door
+    KI=C["keyIn"]; q=S["18"]; X=S["19a"]; eng(q,X,.156,.100,"F#2",11,1.0)
+    for k in range(13): t=q+k*(X-q)/13; z=(X-q)/13; ch("vln",[midi("D5")+k,midi("Eb5")+k],t,z+.03,g=.40+.03*k,swell=(.9,1.1),loud=True,att=.03,rel=.03); ch("trb",[midi("F#3")+k//2,midi("C4")+k//2],t,z*.7,g=.42+.03*k,swell=(1.2,.6),loud=True,att=.012,rel=.04)
+    for t in (C["klackO1"],C["klackO2"]): ch("trb",["D3","G#3","C#4"],t+.22,.40,g=.62,swell=(1.4,.5),loud=True,att=.008,rel=.08); dr("timp4",t+.22,.8,.7); dr("bdF",t+.22,.75,.8)      # it answers every bolt
+    dr("bdF",KI,.9,.8); ch("tba",["D2","A2"],KI,X-KI,g=.6,swell=(.8,1.3),loud=True,att=.02,rel=.02); ch("hrn",["A3","D4","F4"],C["klackO2"],X-C["klackO2"],g=.62,swell=(.5,1.4),loud=True,att=.05,rel=.02); dr("roll1",X-2.45,.95,2.45,swell=(.08,1.3),fade=.01); dr("cym",X-1.0,.34,1.0,fade=.01)
     # 19: in; the door; then the whole orchestra on one rising scream, and off
     DS=C["doorShutIn"]; tutti(X,.55,1.05,sw=(1.4,.5),rel=.1); eng(X+.02,DS,.125,.112,"C3",3,1.0); call(("D4","F4","E4","F4","C#4"),X+.1,DS,.66,5); tutti(DS,.40,1.15,sw=(1.4,.5),rel=.06)
     q=DS+.18; D=END_-q; ch("vln",["A4","Bb4","E5","F5"],q,D,g=.72,swell=(.10,1.8),glide=7,loud=True,att=.06,rel=.004); ch("vla",["D4","Eb4"],q,D,g=.65,swell=(.10,1.7),glide=6,loud=True,att=.06,rel=.004); ch("vc",["D2","Eb2"],q,D,g=.85,swell=(.12,1.7),loud=True,att=.06,rel=.004); ch("trb",["A3","Eb4"],q,D,g=.75,swell=(.12,1.7),glide=2,loud=True,att=.05,rel=.004); ch("tba",["D2"],q,D,g=.8,swell=(.15,1.6),loud=True,att=.05,rel=.004)
@@ -173,19 +173,19 @@ def score(TM,b):
     # ==== 21-22 D major: guitar, accordion; the lullaby comes home. 22b thins out to two strings, one KLACK and a hole. 23a: once more, and off in the middle of a note
     q=C["lightGrow"]; st=.36; T0=q+.05
     for k,n in enumerate(("D3","A3","D4","F#4")): g_(n,T0+k*.17,.46,2.6)
-    acc(["D3","F#3","A3"],T0+.45,2.3,.17,(.2,1.)); q=S["21b"]+.10; w=(S["22a"]-q)/7
+    acc(["D3","F#3","A3"],T0+.45,2.3,.17,(.2,1.)); q=S["21b"]+.10; HM=a("L23")-.05; w=(HM-q)/6                                            # it comes home on "Mama?"
     for k,n in enumerate(TUNEM): g_(n,q+k*w,.58,2.2); k%3==0 and g_(("G2","A2","D3")[k//3],q+k*w,.46,1.8)
-    acc(["G3","B3","D4"],q+.02,w*3,.16,(.5,1.)); acc(["A3","C#4","E4"],q+w*3,w*3,.17,(.8,1.)); acc(["D3","A3","D4","F#4"],q+w*6,S["22a"]+1.6-q-w*6,.17,(1.,.55),rel=.3); orch.note("vcs","D3",q,S["22a"]-q+.8,g=.26,swell=(.3,1.),att=.4,rel=.4)
-    q=S["22a"]+.12; w=.31; pat=("G2","D3","B3","D4","B3","D3","D3","A3","D4","F#4","D4","A3"); t=q; k=0
+    acc(["G3","B3","D4"],q+.02,w*3,.16,(.5,1.)); acc(["A3","C#4","E4"],q+w*3,w*3,.17,(.8,1.)); acc(["D3","A3","D4","F#4"],q+w*6,S["22a"]+1.6-HM,.17,(1.,.55),rel=.3); orch.note("vcs","D3",q,S["22a"]-q+.8,g=.26,swell=(.3,1.),att=.4,rel=.4)
+    q=HM+.36; w=.31; pat=("G2","D3","B3","D4","B3","D3","D3","A3","D4","F#4","D4","A3"); t=q; k=0
     while t<S["22b"]-.05: g_(pat[k%12],t,.42 if k%6 else .50,1.5); t+=w; k+=1
     acc(["G3","B3"],S["22a2"]-.05,S["22b"]-S["22a2"],.13,(.5,1.),rel=.25); orch.chord("vas",["B3","D4"],wd("L23",1)-.1,S["22b"]-wd("L23",1)+.1,g=.16,swell=(.3,1.),att=.5,rel=.2)
     K5=C["klack5"]; g_("A2",S["22b"]+.05,.46,K5-S["22b"]-.12,rel=.1); g_("E3",S["22b"]+.38,.32,K5-S["22b"]-.45,rel=.1)
-    M2=C["moon"]; q=S["23a"]+.02; w=(M2-.34-q)/3
-    for k,n in enumerate(TUNEM[:4]): g_(n,q+k*w,.56,2.,rel=.02)
-    g_("G2",q,.44,2.); acc(["G3","B3"],q+.05,3*w,.13,(.4,1.)); acc(["A3","C#4","E4"],q+3*w,1.,.19,(.7,1.2))
+    M2=C["moon"]; q=S["23a"]+.02
+    for k,n in enumerate(TUNEM[:3]): g_(n,q+.29*k,.56,2.,rel=.02)              # still warm; the third note is cut in the middle
+    g_("D3",q,.44,2.); acc(["D3","F#3","A3"],q+.05,1.6,.18,(.6,1.2))
     # ---- where it is silent, it is dead silent
-    SIL=[(M,C["fingers"],.02),(STOP+.03,C["snap"]-.02,.03),(X:=C["sleeve"],X+.28,.03),(END_+.004,C["lightGrow"]+.02,.004),(K5-.03,S["23a"],.05),(M2,END+4,.004)]
-    return {k:gate(c.done(),SIL)[:,:int(round(END*SR))] for k,c in (("folk",folk),("held",held),("orch",orch))}
+    SIL=[(HO,H-.012,.07),(C["slam"]+.004,S["4a"]+.02,.006),(e("L11")+.04,C["armOut"]-.01,.05),(M,C["fingers"],.02),(STOP+.03,C["snap"]-.02,.03),(X:=C["sleeve"],X+.28,.03),(END_+.004,C["lightGrow"]+.02,.004),(K5-.03,S["23a"],.05),(M2,END+4,.004)]
+    return {k:gate(c.done(),SIL+([] if k=="folk" else [(S["10m"],S["10"]-.005,.02)]))[:,:int(round(END*SR))] for k,c in (("folk",folk),("held",held),("orch",orch))}
 def build(TM): return score(TM,Bank())
 if __name__=="__main__":
     TM=json.load(open(H+"/../timing.json")); pull=sys.argv[sys.argv.index("--pull")+1] if "--pull" in sys.argv else None; b=Bank(pull); out=score(TM,b)
