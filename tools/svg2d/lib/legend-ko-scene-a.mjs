@@ -87,7 +87,7 @@ function coin5(x, t) {
 const lightHair = (f) => { const M = KL.M, k = ["yhair", "yhairL", "yhairS"], v = k.map((q) => M[q]); M.yhair = KL.mix(v[0], KL.E.rimWarm, 0.09); M.yhairL = KL.mix(v[1], KL.E.rimWarm, 0.44); M.yhairS = KL.mix(v[2], KL.E.rimWarm, 0.02); try { return f(); } finally { k.forEach((q, i) => (M[q] = v[i])); } };
 function braid6(x, t) {
   const q = x.cue, yank = clamp((t - q.yank6) / 0.2);
-  return wrap(KP.push(lerp(1, 1.05, (t - x.f0) / (x.f1 - x.f0)), [520, 1040]), KK.furWall({ t }) + haze([560, 980, 620, 760, 0.2]) + lightHair(() => KH.braidGrab({ out: clamp((t - q.hand6) / 0.28), close: ss(q.grab6 - 0.17, q.grab6, t), yank, tremble: 1, t }).svg));
+  return wrap(KP.push(lerp(1, 1.05, (t - x.f0) / (x.f1 - x.f0)), [520, 1040], 34), KK.furWall({ t }) + haze([560, 980, 620, 760, 0.2]) + lightHair(() => KH.braidGrab({ out: clamp((t - q.hand6) / 0.28), close: ss(q.grab6 - 0.17, q.grab6, t), yank, tremble: 1, t }).svg));
 }
 // ---------------------------------------------------------------- 6B: "Don't let go."
 const GRIP = [548, 884];      // the braid is a hand long and taut between her head and the fist
