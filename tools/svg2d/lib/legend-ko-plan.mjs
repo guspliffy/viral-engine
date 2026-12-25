@@ -35,6 +35,7 @@ export const VIEWS = {
   TOP: V("3 15 20", "key p3. Straight down, near: words, coin, two arms. The four coin moves", { paper: [[-50, 500], [1130, 500], [1130, 1420], [-50, 1420]], table: "all", candle: null }),
   TOPWIDE: V("11B 12A", "straight down, wider: the candle in its dish at the left is seen; both girls' arms, the tops of their heads come in at the edges when they are pulled flat", { paper: [[330, 640], [1030, 640], [1030, 1190], [330, 1190]], table: "all", candle: [215, 940, 0], people: { mioTop: [640, 380, 300], yuiTop: [700, 1500, 330] } }),
   WAX: V("22", "macro: the coin with cooled wax, Mio's one finger slides to its edge", { coinRx: 430, coinAt: [500, 1050], paper: null, table: "all" }),
+  WAXRAM: V("12A", "macro of TOPWIDE: the coin rammed against the dish (left, out of the picture), Mio's arm from the top right, Yui's from the bottom, its hand from the right over the paper (F1, 25 Dec 2026)", { coinRx: 370, coinF: 0.64, coinAt: [540, 1040], paper: [[301, -161], [4641, -161], [4641, 2023], [301, 2023]], table: "all", candle: null }),
   SKULL: V("27", "key p27. The skull turns from the dark to us and fills the picture; Mio small behind it at the lower right; the coin under its black finger at the lower left", { people: { mio: [890, 1390, 120] }, skull: [480, 960, 900], coinAt: [250, 1690], coinRx: 95, paper: null, table: { cx: 640, cy: 1680, rx: 560, ry: 150 }, floor: 1500 }),
 };
 export const PUSH5 = [1.55, [540, 1490]];   // shot 5a: KP.push(...PUSH5) on the COIN view, then down to 1 for 5b
