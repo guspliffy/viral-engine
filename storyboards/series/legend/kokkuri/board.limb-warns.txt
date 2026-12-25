@@ -13,3 +13,11 @@ intended S23 ARM_POP yui.L  the hand shoots at us
 intended S23 HAND_POP *  the hand shoots at us
 intended S23 HAND_EDGE yui  the hand comes at the lens, the arm is behind it
 intended S23 WRIST_BEND yui  the hand comes at the lens, the arm is behind it
+intended S05 HAND_EDGE yui  macro: the coin tears away from her finger, cuff visible
+intended S07 HAND_EDGE kokkuri.hush  the push-in leaves the wrist outside, the arm leaves the frame
+intended S12 HAND_EDGE yui  macro, cuff visible
+intended S24 ARM_POP *  the shove and the fall, looked at 12 fps
+intended S24 HAND_POP *  the shove and the fall, looked at 12 fps
+intended S25 HAND_EDGE mio  macro, cuff visible
+intended S30 ARM_POP dead.*  she drops out of the ceiling, looked at 30 fps
+intended S30 HAND_POP dead.*  she drops out of the ceiling, looked at 30 fps

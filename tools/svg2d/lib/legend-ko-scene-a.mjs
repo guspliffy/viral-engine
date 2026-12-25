@@ -81,7 +81,7 @@ function coin5(x, t) {
     look: A ? l2([0.75, -0.75], [-0.35, 1], ss(x.t0 + 0.08, land - 0.02, t)) : l2([-0.55, 1], [0.35, -1], up), pitch: A ? 0 : 7 - 3 * windup + 5 * jolt - 14 * up, roll: A ? -2.5 * push : lerp(-6, 1, back) + 3 * tw, yaw: A ? 0 : lerp(-4, 3, up), braid: { mode: "hang", drift: A ? 0 : -0.03 * jolt }, sweat: ss(x.f0 + 0.2, x.f1 - 0.3, t), tremble: 0.9 * (1 - back) + 0.2, noArms: "L" });
   const pf = clamp((t - q.back5 - 0.12) / 0.55), puff = pf > 0 && pf < 1 && !A ? KK.breathOf([y.at.mouth[0], y.at.mouth[1] + 8], 78, pf, 120) : "";
   const F = KH.fingers5({ black, push, back, lean: A ? 0 : 0.6 * (1 - 0.5 * back), tremble: ss(land + 0.1, land + 0.4, t) * (1 - back), dip, t });
-  const u = (t - x.f0) / (x.f1 - x.f0), z = A ? KP.push(lerp(KP.PUSH5[0], KP.PUSH5[0] * 1.05, u), KP.PUSH5[1], 0, -60) : KP.push(lerp(1.27, 1.33, u) + 0.03 * jolt, [540, 1490], 4 * jolt * Math.sin(slam * 90), 62);
+  const u = (t - x.f0) / (x.f1 - x.f0), z = A ? KP.push(lerp(KP.PUSH5[0], KP.PUSH5[0] * 1.05, u), KP.PUSH5[1], 0, -60) : KP.push(lerp(1.66, 1.74, u) + 0.03 * jolt, [470, 1130], 4 * jolt * Math.sin(slam * 90), 30);
   return stage("COIN", x, { z, people: [y], coin: x.coin, disc: { dip, wet: ss(land - 0.02, land + 0.06, t) }, arms: F.behind, behind: "", haze: [540, 700, 640, 560, 0.2], top: puff + F.black + F.mio });
 }
 const hit1 = (a, b, v) => clamp((v - a) / (b - a)) ** 2;      // gathers speed, stops dead
