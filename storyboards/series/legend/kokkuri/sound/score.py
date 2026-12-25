@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # The coin game: THE SCORE and THE COIN. Recorded instruments only (VSCO 2 CE + VCSL, both CC0), no synth, no hum, no choir: every held note has a new bow.
 #   python3 storyboards/series/legend/kokkuri/sound/score.py [out/instruments]       (folder with vsco/ and vcsl/; how to clone them: tools/sound/horror-cues.py; needs scipy)
-# -> sound/score.ogg (strings, koto, hits), sound/pulse.ogg (the clock), sound/coin.ogg (the four scrapes, the short jerk of 5 and the tear of 11; its own bus in the mix), sound/score.json (scale, pulse beats, moments, segments)
+# -> sound/score.ogg (strings, koto, hits), sound/pulse.ogg (the clock), sound/coin.ogg (the four scrapes, the light way home in 8, the short jerk of 5 and the tear of 11; its own bus in the mix), sound/score.json (scale, pulse beats, moments, segments)
 # Every position is computed from timing.json (cues, shots, framings, words). Run it again after every new timing, then kokkuri-mix.mjs.
 # COLOUR: low D = the thing; it comes back a semitone lower (Db). THE SISTERS' PHRASE, own five notes, warm, on D: A4 B4 D5 F#5 E5 (up like two children, and one step back). The koto is a dan tranh, its Vietnamese sister (VCSL).
 #   10 whole and quick, the other sister answers, cut dead by the jaw | 18 its high note bends out of tune | 25B its last note alone | 29 whole, slow, a cello under it, the high note falls as the hand lies down | 30 its first note
@@ -120,6 +120,8 @@ nx = pulse(VO0("L06"), E(7), 66, -17.5); pulse(max(S(8), nx), E(8), 72, -17)
 # ==== 7: one low bow that leans on the word "lie"
 a = FR(7, "B"); s = Seg("7 leans on lie", a, 0, -20, stop=S(8, .05), damp=.1, pres=1.5); b = W("L06", "lie")
 bows(s, "cbs", "D2", a, b, step=1., g=.45, lo=.4, g1=.7); s.note("cbs", "D2", b, S(8, .05) - b, g=.8, swell=(1.1, .5), glide=-1, att=.03, rel=.1, loud=True, hum=False); s.note("vas", "Ab3", b, S(8, .05) - b, g=.4, swell=(1, .3), glide=-1, att=.05, rel=.1, hum=False); s.end()
+# ==== 8 T: under the coin that goes home by itself: one bow on the edge of the string, hardly there, and it sinks
+a, b = Q["home8"][0], Q["home8"][1] + .2; s = Seg("8 it goes home", a, 0, -29, stop=b, damp=.12); s.note("psb", "D5", a, b - a, g=.4, swell=(.2, 1.), glide=-2, att=.2, rel=.1, hum=False); s.end()
 # ==== 9: the clock stops. A bamboo breath that asks "?" with the tilting head
 t = Q["tilt9"]; s = Seg("9 the flute asks", t - .05, 0, -20, stop=S(10), damp=.05); s.note("flt", "D4", t - .05, .5, g=.6, swell=(.6, 1.1), glide=2.6, att=.05, rel=.12, loud=True, hum=False); s.note("cbp", "D2", t, .7, g=.6, att=.001, rel=.3, hum=False); s.end()
 # ==== THE SISTERS' PHRASE
@@ -208,10 +210,10 @@ filt = lambda x, f, kind, n=2: sosfiltfilt(butter(n, f, kind, fs=SR, output="sos
 TABLE = rdx(ROOT + "/assets/sfx/real/thump-wood/thump-wood-01.ogg")[:int(.16 * SR)]; TABLE = filt(TABLE, [110, 1500], "band", 1) * np.exp(-np.arange(len(TABLE)) / SR / .035); TABLE /= np.sqrt((TABLE ** 2).sum())   # one knock on wood = what the table adds to every scrape
 CLICK = rdx(ROOT + "/assets/sfx/real/coin-wood/coin-wood-01.ogg")[:int(.05 * SR)]; CLICK = CLICK / np.abs(CLICK).max() * np.exp(-np.arange(len(CLICK)) / SR / .012)
 ease = lambda u: u * u * (3 - 2 * u); lin = lambda t, q: np.clip((t - q[0]) / (q[1] - q[0]), 0, 1); zone = [0.0]
-def scrape(name, q, way, db, length=1., bright=1., stop=1., squeal=.5):
+def scrape(name, q, way, db, length=1., bright=1., stop=1., squeal=.5, env=None):
     """q = [start, end], way(t) = part of the way 0..1; length = how far it goes (1 = NO to YES)"""
     n = int((q[1] - q[0]) * SR); t = q[0] + np.arange(n) / SR; v = np.abs(np.gradient(way(t), 1 / SR)) * length; k = int(.003 * SR); v = np.convolve(np.pad(v, k, "edge"), np.ones(k) / k, "same")[k:-k]
-    v = np.minimum(v, 6.); amp = np.minimum(v / 1.4, 2.5) ** .75; rate = np.clip((v / 1.4) ** .3, .45, 1.5)
+    v = np.minimum(v, 6.); amp = np.minimum(v / 1.4, 2.5) ** .75; amp = amp if env is None else amp * env(t); rate = np.clip((v / 1.4) ** .3, .45, 1.5)
     def lay3(x, r, off): p = (off * len(x) + np.cumsum(rate * r)) % (len(x) - 2); return np.interp(p, np.arange(len(x)), x)
     z = zone[0]; zone[0] += .23
     grit = lay3(GRIT, .82, z); disc = lay3(DISC, .60, z + .1); deep = lay3(DISC, .30, z + .4); sq = lay3(SQUEAL, .74, z + .2)
@@ -226,6 +228,8 @@ def scrape(name, q, way, db, length=1., bright=1., stop=1., squeal=.5):
 def way3(t): u = lin(t, Q["scrape3"]); return np.where(u < .16, .1 * ease(np.clip(u / .16, 0, 1)), np.where(u < .3, .1, .1 + .9 * np.clip((u - .3) / .7, 0, 1) ** .7))
 scrape("SCRAPE 3", Q["scrape3"], way3, -10.5, squeal=.6)
 j5 = [Q["slip5"] - .07, Q["slip5"] + .06]; scrape("jerk 5", j5, lambda t: 1 - (1 - lin(t, j5)) ** 2, -17.5, length=.22, stop=.7, squeal=.35)       # the finger drags the coin: short and dry
+def way8(t): u = lin(t, Q["home8"]); return .6 * ease(np.clip(u / .55, 0, 1)) + .4 * ease(np.clip((u - .67) / .33, 0, 1))      # home by itself, light, one tiny stop
+scrape("SCRAPE 8 home", Q["home8"], way8, -23.5, length=.55, bright=.55, stop=.25, squeal=.3, env=lambda t: np.where(lin(t, Q["home8"]) < .6, 1., .4))      # softer after the stop: "left" is spoken there
 scrape("SCRAPE 10", Q["scrape10"], lambda t: ease(lin(t, Q["scrape10"])), -15.5, length=.55, squeal=.7)
 scrape("tear 11", Q["tear11"], lambda t: lin(t, Q["tear11"]) ** 1.6, -13, length=1.2, stop=.6, squeal=.8)
 scrape("SCRAPE 15", Q["scrape15"], lambda t: lin(t, Q["scrape15"]) * .94 + .06 * ease(lin(t, Q["scrape15"])), -12, length=1.4, squeal=.55)
