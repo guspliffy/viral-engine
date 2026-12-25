@@ -163,7 +163,7 @@ V.ARM = (t, o, w, B) => {
   const g0 = B.gap.y0, g1 = B.gap.y1, lamp = clamp(o.lamp ?? 1) * (1 + 0.08 * (o.flick ?? 0)), D = K.hom([[-260, -420], [1340, -420], [1230, g0], [-150, g0]]);
   let s = fill(R(-40, g0 - 60, 1120, g1 + 10), M.gap) + K.straw([60, g1 - 40, 1020, g1 + 6], 26, { seed: 2, len: 130, w: 8, an: 0.5, even: true, cols: [M.strawDD, M.strawDD, M.strawD] });
   s += K.earth([[-40, g1], [1120, g1], [1120, 1960], [-40, 1960]], { seed: 19, n: 12, cracks: 12 }) + line([[-20, g1 + 2], [300, g1 - 3], [700, g1 + 4], [1100, g1]], 11, 3, M.earthDD);
-  if (lamp > 0) s += glow(1010, 1180, 980, 560, 0.85 * lamp, 4) + fill(soft([[1120, g1 + 10], [820, g1 + 16], [600, g1 + 40], [760, g1 + 80], [1120, g1 + 110]]), M.lampGL, 0.35 * lamp);
+  if (lamp > 0) s += lit(R(-40, g1 + 2, 1120, 1960), glow(1010, 1180, 980, 560, 0.85 * lamp, 4)) + fill(soft([[1120, g1 + 10], [820, g1 + 16], [600, g1 + 40], [760, g1 + 80], [1120, g1 + 110]]), M.lampGL, 0.35 * lamp);
   // the dust lies in little waves, each lit from the right
   s += Array.from({ length: 15 }, (_, i) => { const v = Math.pow((i + 0.5) / 15, 1.3), y = lerp(g1 + 60, 1880, v), x = 1080 * hash(i * 3.7 + 2), l = 40 + 110 * v * (0.6 + hash(i)); return line([[x - l, y + 4], [x - l * 0.3, y - 7 * (1 + v)], [x + l * 0.4, y - 5], [x + l, y + 5]], 7 + 9 * v, i, M.earthD, 0.7) + line([[x - l * 0.7, y - 6 - 5 * v], [x, y - 15 - 8 * v], [x + l * 0.8, y - 4]], 5 + 6 * v, i + 3, lamp > 0.4 ? M.lampGL : M.earthL, 0.5); }).join("");
   s += K.straw([20, g1 - 6, 1060, g1 + 260], 40, { seed: 12, len: 130, w: 8, an: 0.6 }) + K.pebbles([[180, 1220, 30], [920, 1330, 36], [980, 1360, 20], [240, 1720, 44], [860, 1800, 30]], 4);
