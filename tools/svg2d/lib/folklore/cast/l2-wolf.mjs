@@ -16,13 +16,19 @@
 //   "lamp"      23c (LANT): { grip: [x, y] = the top of the lantern's wire (PR.lantern().at.grip), swing }     back, lantern, front.
 //   lampShadow({ x, y, k, t })   24 (LASTK): flat svg shadow of three claws on planks
 import * as LB from "../../legend-lb-look.mjs"; import * as L2 from "../../legend-l2-plan.mjs";
-import { wolf } from "./lb-wolf.mjs"; import { finger } from "./lb-wolf-edge.mjs"; import { pal } from "./lb-wolf-body.mjs"; import { solid, fill, path, pol } from "./lb-wolf-ink.mjs"; import { bandCloth } from "./l2-wolf-cloth.mjs";
+import { wolf } from "./lb-wolf.mjs"; import { finger } from "./lb-wolf-edge.mjs"; import { pal } from "./lb-wolf-body.mjs"; import { solid, fill, path, pol } from "./lb-wolf-ink.mjs"; import { bandCloth } from "./l2-wolf-cloth.mjs"; import { hand } from "./l2-wolf-hand.mjs"; import { unfold, over } from "./l2-wolf-old.mjs"; import { holdHand } from "./l2-wolf-limb.mjs";
 export { unfoldU, eyeBall } from "./lb-wolf.mjs"; export { stripe, bandCloth, bandOn } from "./l2-wolf-cloth.mjs";
 const V = L2.VIEWS;
 // ---- first right-sized drawings, replaced one by one
 const three = (P, k, a, C = pal(.15)) => P.map((p) => { const f = finger([p, pol(p, a[0], .4 * k), pol(pol(p, a[0], .4 * k), a[1], .3 * k), pol(pol(pol(p, a[0], .4 * k), a[1], .3 * k), a[2], .15 * k)], k, { C, r: [.07, .055, .05, .04] }); return solid([f.claw], { w: 7 }) + solid([f.part], { w: 7 }); }).join("");
+// ---- 16b: three claws round a sleeve. The first (left) opens, the second (right) opens, the middle one stays, and keeps the band
+function grip(o) {
+  const c = V.GRIP.claws, { x = c.x, y = c.y, k = c.k, t = 0, band = 0, swing = 0, w = 210 * k / 520 } = o, [a = 0, b = 0] = o.open ?? [], u = LB.clamp(band);
+  const h = holdHand({ at: [x - 12, y + 14], axis: o.axis ?? -12.6, k, open: [a, b, 0], t, warm: .8, dark: .06, elbow: o.elbow, squeeze: o.squeeze ?? 0, between: (p) => u > 0 ? bandCloth({ x: p[0], y: p[1], w: .34 * w, ang: 12, swing, t, len: 4.1 * (.45 + .55 * u) }).svg : "" });      // the claw goes through the band: cloth behind it, tip in front
+  return { back: h.back, front: h.front, at: { band: h.at.hook, tips: h.at.tips, wrist: h.at.wrist } };
+}
 const DRAFT = {
-  grip: (o) => { const c = V.GRIP.claws; return { front: three([[c.x - 140, c.y - 170], [c.x, c.y - 200], [c.x + 140, c.y - 220]], c.k, [80, 110, 150]) + (o.band ? bandCloth({ x: c.x, y: c.y + 120, w: 70, swing: o.swing, t: o.t }) : ""), at: { band: [c.x, c.y + 120], tips: [] } }; },
+  hand, unfold, over, grip,
   yard: (o) => { const s = o.step ?? 0, a = V.YARD.heads.wolf, b = V.YARD.heads.wolf2, q = (n) => LB.lerp(a[n], b[n], s); const h = wolf("head", { x: q("x"), y: q("y"), k: q("k"), t: o.t }); return { back: h.back, front: h.front, shadow: "", at: { ...h.at, foot: [930, 1330], landed: .45 } }; },
   eyesNear: (o) => { const { from: a, to: b } = V.KEYMISS.eyes, u = o.u ?? 1, q = (n) => LB.lerp(a[n], b[n], u); return wolf("head", { x: q("x"), y: q("y"), k: q("k"), t: o.t, black: 1 - u }); },
   feel: (o) => { const c = V.GAPIN.claws, x = LB.lerp(c.x0, c.x1, o.x ?? 0), r = o.reach ?? 1; return { front: r ? three([[x - 80, c.y - 400 * (1 - r)], [x, c.y - 400 * (1 - r)], [x + 80, c.y - 400 * (1 - r)]], c.k ?? 480, [90, 88, 86]) : "", at: { tips: [] } }; },
