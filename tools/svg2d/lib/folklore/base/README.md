@@ -64,6 +64,7 @@ svg += scene(f.people, f.solids, cam).svg;
 | `makeJun`, `makeLin`, `makeLinMother` | `red-envelope.mjs` | young man in a vest, young woman, her mother |
 | `makeTundaMama`, `makeTundaLuz`, `makeNilo`, `makeAbuela` | `la-tunda.mjs` | mother with a head wrap, girl of ten, boy of six in shorts, grandmother |
 | `makeMiser`, `makeWife` | `two-mouths.mjs` | poor man with a topknot, wife in a kimono |
+| `makeAda`, `makeTailypoPa` | `tailypo.mjs` | girl of eight in a long cream nightshirt (`wool` = grey blanket), bearded father in red and black plaid (film poses: `cast/tp-people.mjs`) |
 | `makePeMum`, `makePeDad`, `makePeGramps`, `makePeBoy`, `makePeTot` | `pesta-home.mjs` | Norwegian farm family: rosy mother in a headcloth, bearded father (`hat: false` = indoors), bald grandfather, boy of five, girl of three |
 | `makeRypa` | `pesta-girl.mjs` | girl of nine, Norwegian: `state: "home"` mustard dress, bare feet, one plait; `"wild"` torn dress, sheepskin vest, feathers in loose hair; `"new"` blue dress, two plaits (`dust` 0..1) |
 | `makeNico` | `nico.mjs` | baby of ten months (`socks`); only the baby moves |
