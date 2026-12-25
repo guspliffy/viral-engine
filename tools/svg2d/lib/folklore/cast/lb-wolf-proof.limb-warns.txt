@@ -1,0 +1,4 @@
+intended over ARM_POP wolf.L the arm shoots across to the door post inside the 0.5 s slide (one move), then holds still
+intended over HAND_POP wolf.L the same reach: the hand arrives with it
+intended over ARM_RATIO wolf.L the upper arm points away into the room (foreshortened); bone lengths never change
+intended over ELBOW_UP wolf.L spider elbow under the ceiling, higher than the shoulder: wrong on purpose
