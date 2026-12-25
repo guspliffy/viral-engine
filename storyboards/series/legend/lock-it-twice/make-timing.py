@@ -5,9 +5,9 @@ import sys, json, os, re, wave, subprocess
 import numpy as np
 HERE=os.path.dirname(os.path.abspath(__file__)); SRC,OUT=sys.argv[1:3]; os.makedirs(OUT,exist_ok=True)
 SEQ=[("L01",.35),("m:take",.12),("L02",.4),("m:swing",.22),("L03",.2),("L04",.45),("L05",.4),("L06",.35),("L07",.3),("m:vigil",.3),("L08",.45),("m:gap",1.55),("L09",.75),("L10",.45),("L11",.3),("m:arm",.12),("L12",1.15),("L13",.8),("L14",.4),("m:snap",1.35),
-("m:bed",1.0),("L15",.35),("m:stripe",.15),("m:nico",1.35),("L16",.3),("m:grow",.25),("m:run",2.55),("m:over",3.0),("L17",.45),("m:grip",.3),("L18",2.75),("m:key",.45),("L19",.45),("m:fall",1.95),("L20",.55),("m:lockin",.02),("L21",2.25),("m:light",1.25),("L22",2.0),("L23",.95),("m:turn",.35),("L24",2.05),
-("m:claws",1.1),("L25",2.0),("m:out",.75),("m:end",.45)]   # (line or marker, quiet before it)
-KEEP={"L03":.3,"L04":.4,"L09":.45,"L10":.3,"L12":.35,"L23":.55,"L24":.5}; MAXP=.4   # longest pause left inside a line (s)
+("m:bed",1.0),("L15",.35),("m:stripe",.15),("m:nico",1.35),("L16",.3),("m:grow",.25),("m:run",2.55),("m:over",3.0),("L17",.45),("m:grip",.3),("L18",2.75),("m:key",.95),("L19",.45),("m:fall",1.95),("L20",.55),("m:lockin",.02),("L21",2.25),("m:light",1.25),("L22",2.0),("L23",.95),("m:turn",.35),("L24",2.05),
+("m:claws",.1),("L25",1.95),("m:out",.75),("m:end",.45)]   # (line or marker, quiet before it)
+KEEP={"L03":.3,"L04":.4,"L09":.45,"L10":.3,"L12":.35,"L23":.55,"L24":.45,"L14":.6}; MAXP=.4   # longest pause left inside a line (s)
 INS={"L21":1.15}   # quiet put into the longest pause of the take (s)
 rows={r[0]:r for r in json.load(open(HERE+"/lines.json"))["lines"]}
 L={}; M={}; t=0; EST=[]
@@ -53,10 +53,10 @@ def wd(k,s,n=0):   # board time of the n-th word that starts with s
 END=M["end"]
 VIEWS=json.loads(subprocess.check_output(["node","-e",f'import("{HERE}/../../../../tools/svg2d/lib/legend-l2-plan.mjs").then(m=>console.log(JSON.stringify(Object.fromEntries(Object.entries(m.VIEWS).map(([k,v])=>[k,v.capY])))))']))
 S=[("1",0,"night","BARN"),("2",M["take"],"night","KEYF"),("3a",M["swing"],"night","SWING"),("3b",wd("L03","and")-.1,"night","LOCKB"),("4a",a("L04")-.22,"night","MAMAKEY"),("4b",wd("L04","papa")-.12,"night","MAMAC"),("4c",a("L05")-.12,"night","BRUNOC"),
-("5",a("L06")-.15,"moon","GLIDE"),("6a",a("L07")-.12,"lamp","TWINB"),("6b",wd("L07","from")-.08,"room","TWINH"),("7",M["vigil"],"night","VIGIL"),("8",M["gap"],"night","GAPB"),("9a",a("L10")-.25,"night","BEND"),("9b",M["arm"],"night","ARM"),("10",a("L12")-.12,"night","ARM"),
+("5",a("L06")-.15,"moon","GLIDE"),("6a",a("L07")-.12,"lamp","TWINB"),("6b",wd("L07","from")-.08,"room","TWINH"),("7",M["vigil"],"night","VIGIL"),("8",M["gap"],"night","GAPB"),("8b",wd("L09","and")-.1,"night","GAPB"),("9a",a("L10")-.25,"night","BEND"),("9a2",wd("L10","we")-.08,"night","BEND"),("9b",M["arm"],"night","ARM"),("10",a("L12")-.12,"night","ARM"),
 ("11",a("L13")-.45,"night","KEYCH"),("12",wd("L14","dogs")-.2,"night","DOGS"),("13a",M["bed"],"room","FORE"),("13b",M["stripe"],"room","HOLD"),("14a",M["nico"],"room","LOOKS"),("14b",M["grow"],"room","HOLD"),("15",M["run"],"night","RUN"),("16a",M["over"],"night","OVER"),("16b",M["grip"],"night","GRIP"),
 ("17a",a("L18")-.35,"night","YARD"),("17b",wd("L18","ever")-.05,"night","YARD"),("18",M["key"],"night","KEYMISS"),("19a",M["fall"],"lamp","FALLIN"),("19b",M["lockin"],"lamp","LOCKIN"),("20a",a("L21")-.2,"lamp","GAPIN"),("20b",wd("L21","then")-.15,"lamp","HUDDLE"),
-("21a",M["light"],"lamp","GAPIN"),("21b",a("L22")-.45,"lamp","HUDDLE"),("22a",a("L23")-.3,"lamp","HUDDLE"),("22b",M["turn"],"lamp","LOCKIN"),("23a",a("L24")-.3,"lamp","CRACK"),("23b",wd("L24","still")-.12,"night","MOON"),("23c",M["claws"],"night","LANT"),("24",a("L25")-.75,"lamp","LASTK")]
+("21a",M["light"],"lamp","GAPIN"),("21b",a("L22")-.45,"lamp","HUDDLE"),("22a",a("L23")-.3,"lamp","HUDDLE"),("22a2",wd("L23","i'm")-.08,"lamp","HUDDLE"),("22b",M["turn"],"lamp","LOCKIN"),("23a",a("L24")-.3,"lamp","CRACK"),("23b",wd("L24","it's")-.12,"night","MOON"),("23c",M["claws"],"night","LANT"),("24",a("L25")-.75,"lamp","LASTK")]
 S.sort(key=lambda s:s[1])
 shots=[dict(shot=s[0],t0=F(s[1]),t1=F(S[i+1][1] if i+1<len(S) else END+.5),mood=s[2],view=s[3],capY=VIEWS[s[3]]) for i,s in enumerate(S)]
 T={s["shot"]:s["t0"] for s in shots}; T1={s["shot"]:s["t1"] for s in shots}
@@ -65,7 +65,7 @@ cues=dict(pushKey=.3,takeKey=M["take"]+.6,swing=T["3a"]+.1,slam=T["3b"]-.32,klac
  fingers=T["8"]+.3,eyesOpen=T["8"]+.62,bend=T["9a"]+.05,armOut=T["9b"]+.08,jumpBack=T["9b"]+.72,pull=wd("L12","me")-.1,knot=wd("L12","swore")-.1,drop=wd("L12","swore")+.45,keyChest=T["11"]+.1,stepBack=T["11"]+.55,turn=a("L14")+.1,snap=M["snap"],dogsGone=M["snap"]+.75,
  sleeve=T["13b"]+.3,grow=T["14b"]+.25,close=T["14b"]+1.55,unfold=[T["15"]+q for q in (.1,.4,.68,.9,1.15,1.5)],grabArm=T["15"]+1.55,clawOpen=[T["16b"]+.3,T["16b"]+.85],tear=T["16b"]+1.5,crackFrame=[T["17a"]+.25,T["17a"]+.7],stride=T["17b"]+.35,strideDown=T["17b"]+1.1,
  miss=[T["18"]+.35,T["18"]+.8],keyIn=T["18"]+1.25,klackO1=T["18"]+1.5,klackO2=T["18"]+1.8,doorShutIn=T["19b"]-.12,klack3=T["19b"]+.4,klack4=T["19b"]+.85,lanternFalls=T["19b"]+1.25,clawsIn=T["20a"]+.1,clawsOut=T["20b"]-.75,lightGrow=T["21a"]+.35,headSinks=z("L22")-.1,
- laughCry=z("L23")-.5,hand=T["22b"]+.1,klack5=T["22b"]+.95,toCrack=T["23a"]+.05,moon=T["23b"],clawsSeen=T["23c"],lastLine=a("L25"),lightOut=M["out"],black=END)
+ laughCry=z("L23")-.5,hand=T["22b"]+.1,klack5=T["22b"]+.95,toCrack=T["23a"]+.05,palmUp=T["8b"]+.15,moon=T["23b"],clawsSeen=T["23c"],lastLine=a("L25"),lightOut=M["out"],black=END)
 cues={k:[round(q,3) for q in v] if isinstance(v,list) else round(v,3) for k,v in cues.items()}
 json.dump(dict(_about="1x board clock; posted = 1x / 1.08. Mouth closes at voEnd. Black from cues.black to end."+(f" ESTIMATED: {EST}" if EST else ""),end=round(F(END+.5),4),shots=shots,cues=cues,lines=L),open(HERE+"/timing.json","w"),indent=1,ensure_ascii=False)
 for s in shots: print(s["shot"],round(s["t0"],2),round(s["t1"]-s["t0"],2),s["view"],[k for k in L if s["t0"]-.01<=L[k]["at"]<s["t1"]])

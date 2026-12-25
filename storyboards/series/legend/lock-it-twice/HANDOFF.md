@@ -1,6 +1,8 @@
 # HANDOFF: Lock it twice (Lobizón, Argentina; redo of Count the brothers; recipe A, all code)
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
-**STATUS: STORY LOCKED by Jonny 25 Dec 2026 14:58 Berlin (card cmsg_01YCKTvBCTSRKePBnonvhTQZ3x6dvmdPyJyCH2zPtkVEE5; the card said "then one thread builds the film"). LOOK: the old film's look, picked by him 24 Dec (wolf A, pale bone face). VOICES: see "Voices".**
+**STATUS: STORY LOCKED by Jonny 25 Dec 2026 14:58 Berlin (card cmsg_01YCKTvBCTSRKePBnonvhTQZ3x6dvmdPyJyCH2zPtkVEE5; the card said "then one thread builds the film"). LOOK: the old film's look, picked by him 24 Dec (wolf A, pale bone face). VOICES: done, vo/, see "Voices".**
+
+**Cost so far:** story thread about $6.50 (get_session).
 
 ## Why this film exists
 Jonny 25 Dec 14:47: the old Count the brothers was "a bit unlogical and weird to understand". So here being UNDERSTOOD on one viewing beats every pretty idea. If a picture leaves the viewer asking who, where or why, change the picture.
@@ -44,6 +46,13 @@ Old film: ../lobizon/ (design/DESIGN.md = people, wolf, sets, colours; final/ = 
 | 19 | INSHUT | three people, new lock from inside |
 | 20-24 | STRAW, NECK, SLIT, PEEK | Mama, Bruno and Mateo inside; through the crack only moon + claws + lantern |
 **New to build:** the box lock (outside, inside, close), shot 7-11 (Bruno before the barn door at night, the gap behind him), 17 and 18 (yard, barn door with the wolf coming), 22 lock close, 23, Mama inside the barn. The donkey, the sheep, Papa, the cross and the bolts of the house door are out.
+
+## Voices
+All 25 are in vo/ (L01, L02 from the old film; 23 new; N narrator, C boy = both twins on purpose, B father +1.5 semitones, M mother). Picked by measurement from 2 to 7 takes each (vo/picks.json); nobody has listened. Word times = PASS in wordcheck; captions keep the written words.
+Real lengths in seconds (they replace the times in STORY.md): L01 1.9 · L02 1.0 · L03 3.4 · L04 3.4 · L05 2.0 · L06 2.6 · L07 3.2 · L08 1.4 · L09 4.3 · L10 4.6 · L11 1.0 · L12 2.6 · L13 1.3 · L14 2.4 · L15 2.0 · L16 0.6 · L17 1.7 · L18 2.5 · L19 1.3 · L20 1.3 · L21 3.2 · L22 1.3 · L23 3.1 · L24 2.5 · L25 1.8.
+Pauses inside a line, use them for a picture change or a look: L09 after "Bruno?" 0.7 s and after "midnight." 0.7 s · L10 after "Mateo!" and "swapped." · L12 after "me!" · L14 after "Then look" 0.9 s (Bruno hesitates) · L23 after "Mama?" 0.5 s · L24 after "Mama." 1.0 s (moon, then the claws) · L25 after "One" 0.5 s. If a pause drags, shorten it inside the silence only.
+Ear list for Jonny: L25 (the last line, voice a little dark, brightened; alternative vo/alt/L25-quick.wav), L18 (brightened), L08 (weakest narrator take), L24 (calm take picked, vo/alt/ has a frightened one).
+Branches that can be deleted later: voices/lock-it-twice-a, -b, -c, -d.
 
 ## Sound
 Same country and tools as before (guitar, small accordion, low strings, one drum as a heartbeat; never hum; `node tools/sound/shelf.mjs <mood> <event>`). Real silence: 7 after "Midnight.", 12 before the ropes snap, 20 after the scratching stops, 24 after the last line. The big orchestra only in 15-19. In 21 the music itself believes in the morning: warm guitar, one bird is allowed, NO rooster (a fresh viewer read it as a trick the wolf can't do). In 23 it stops in the middle of a note.
