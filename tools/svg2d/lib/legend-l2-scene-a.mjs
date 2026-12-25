@@ -161,7 +161,7 @@ export const DRAW = {
   // what comes out of there now?
   "9a4": (t, x) => { const f = R(t, x.t0 - 0.03, 0.26), w = x.word("L11", "wrist.") ?? x.t1 - 0.4; return gapEmpty(t, { f: { out: 1 - f, tap: 0 }, hand: [548 - 30 * R(t, x.t0 + 0.2, 0.7), 1562 + 1.5 * Math.sin(t * 13)], bruno: { talk: x.talk("L11", t) }, z: lerp(1.75, 1.98, sm(x.u)) }); },
   // the ribbon
-  "9b": (t, x) => { const c = x.cues, h = AD.backHand({ u: lin(t, c.jumpBack, 0.35), t }); return arm(t, { arm: TW.armOut({ out: lin(t, c.armOut, 0.3), ribbon: true, t }).svg, back: h.shadow, over: h.svg, z: lerp(1.0, 1.1, sm(x.u)) }); },
+  "9b": (t, x) => { const c = x.cues, h = AD.backHand({ u: lin(t, c.jumpBack, 0.35), t }); return arm(t, { arm: TW.armOut({ out: lin(t, c.armOut, 0.3), ribbon: true, t }).svg, back: h.shadow, over: TW.jerkHand({ u: lin(t, c.jumpBack, 0.35), t }).svg, z: lerp(1.0, 1.1, sm(x.u)) }); },
   // he gave it to me
   "10m": (t, x) => give(t, { give: R(t, x.cues.give, 0.6), z: lerp(1.03, 1.14, x.u), at: [540, 1000] }),
   // it can simply be taken off
