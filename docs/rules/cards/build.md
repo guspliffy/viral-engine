@@ -29,10 +29,11 @@ wave. **The first 10 s first, rough:** look 1 of `OPENING-CHECK.md` and its fix,
 **3 + 4. ONE check pass and ONE fix pass, in one run.** `svg2d/quickdraft.mjs` (motion) and the gates (`limbgate`,
 `headcheck`, `framecheck`, `armcheck`) run over the whole board. The director looks at the film at 4 fps
 (`film.mjs`), and ENLARGED (`--w 290`) at every shot with a limb finding or two people close together:
-trace each arm to the fingertip, each foot to the ground.
-Only the director writes an `intended` line in `.limb-warns.txt`, after that look. Items with their
-how go into `fix/FRAME-CHECK.md`; one fresh `creative-director` (`stage: fix`) adds the fast moves (12 fps), fixes all, proves the gates. One look at
-the changed parts, then look 2 of the opening check; a left-over is hidden or named on the
+trace each arm to the fingertip, each foot to the ground. A new agent watches
+the film (`STRANGER-CHECK.md`, part 2).
+Only the director writes `intended` in `.limb-warns.txt`, after a look. Items + how
+go into `fix/FRAME-CHECK.md`; one fresh `creative-director` (`stage: fix`) adds the fast moves (12 fps), fixes all, proves the gates. Look at
+the changes, then look 2 of the opening check; a left-over: hidden or on the
 draft card. **Same turn:** the cover Codex job.
 Slice builders only: `triage.mjs` writes one items file per slice, one fresh builder per file; a fault in 2+
 slices: ONE Opus builder fixes the helper (`opus-rule: lib-root`).
