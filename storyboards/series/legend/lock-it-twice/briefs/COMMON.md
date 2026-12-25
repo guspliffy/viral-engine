@@ -1,0 +1,24 @@
+# Lock it twice (Lobizón redo): what every brief shares (director, 25 Dec 2026)
+Paths from the repo root /home/user/viral-engine. CLIP = storyboards/series/legend/lock-it-twice. OLD = storyboards/series/legend/lobizon. LIB = tools/svg2d/lib. CAST = LIB/folklore/cast. BASE = LIB/folklore/base. Branch lock-it-twice-video, one shared checkout.
+- **A REDO: nearly everything exists, finished and liked.** The old film's libs (LIB/legend-lb-*.mjs, CAST/lb-*.mjs, BASE/people/lobizon-*.mjs) are IMPORTED, called with new numbers, wrapped. **Never edit an old file** (the old film must stay as it is); if an old function lacks an option, copy that one function into your new l2 file and change the copy. Start from OLD/proof/frames.mjs: one working call per old view, in the right layer order. Read usage HEADERS first, bodies only when you copy.
+- **Truth:** CLIP/STORY.md (LOCKED; the shot numbers there have no letters), CLIP/SHOT-SPEC.md (rules + state table + the shots your things are in), CLIP/design/DESIGN.md. Contracts in code, import, never copy a number: LIB/legend-lb-look.mjs (LB: moods, every colour) and LIB/legend-l2-plan.mjs (L2: views as screen numbers, L2.cam, L2.STATE). A small better number is yours to choose: say so in your report.
+- **THE BAR IS THE OLD FILM** (its frames: /mnt/project-files/videos/folklore-legend/lobizon/sheets/, keys in CLIP/design/ref). A new part beside an old one must look like the same hand: hand-cut curves, 2-3 flat cel tones with a hand-cut shadow side, ink that swells, thin moon or lamp rim. No straight tubes, no perfect circles, no vector-flat, nothing pops between two frames.
+- **MONSTER (Jonny, many times): "really dangerous and close to even disturbing", "more rich in detail".** No gore, no blood.
+- **ORDINARY PEOPLE = the movement base** (BASE/README.md) through the old who() ways; joints are 3-D, scene() sorts the arms. Never an arm of your own for an ordinary person. The wolf is NOT on the base.
+- **SIMPLE HANDS, everybody, always** (Jonny, five times): one clean silhouette + a clear thumb, at most 3 rounded lobes, NO knuckles, nails, joint lines, thin or fanned fingers; also in close-ups. The wolf: three long bent fingers, each one smooth shape running into a hooked claw.
+- **RED: LB.M.rib is the ribbon's alone.** State of ribbon, stripe, band, key, bolts, lantern, dogs, doors: L2.STATE. Read it against every frame.
+- **Movement:** eyes lead, head 3-4 f later, shoulders, arm, hand; hair, cloth last (5-8 f) with one small overshoot; ease; breath; uneven blinks. Every state a pure function of (t, numbers); no Math.random, no clock.
+- No svg blur on people, creature, animals. No lettering. Painterly marks inside shapes (few, seeded). A whole frame stays under 700 KB svg. Ids through LB.uid().
+- Gates read logs: logArm / logHand / logLeg / logHead of LIB/limbs.mjs, owner "twin" | "bruno" | "mama" | "wolf".
+- Machine: 4 cores shared by five agents. Stills small, no video renders, nothing over 60 s in the foreground; draw several stills in one Playwright launch (copy the way of OLD/proof/frames.mjs). Look at sheets, not single stills; long edge <= 1200.
+- FIRST 10 MINUTES: commit your full export contract with simple right-sized drawings, so others can place it; then make it beautiful.
+- Commit after the first write and each item: `git add <own paths>; git commit -m "wip <task>" -- <own paths>`; on .git/index.lock wait 2 s, retry. Never push, never `git add -A`, never touch HANDOFF.md, a README. End commit messages with the line `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
+- Sheets for the director: JPG, long edge <= 1200, in /mnt/project-files/videos/folklore-legend/lobizon-redo/sheets/ (network mount: re-read about 10 s after writing).
+- **Lean: this film's budget is tight (everything prebuilt).** No side tools, no extra rounds: build, look once, fix, report. A usage header per file: the scene writers use ONLY it.
+- Report: STATUS / FILES / CHECKS / NOTES (numbers you changed) / what is still below the old film, at most 130 words.
+
+## The one contract between figures and scenes
+Screen px everywhere; k = px per hh of the owner; yaw + faces screen right (0 front, 85 profile, 180 behind); pitch + looks down; roll + clockwise.
+People: `who(name, move, t, VIEW, o)` -> { svg, back, front, at } puts the HEAD at L2.VIEWS[VIEW].heads[name]; o overrides everything (x, y, k, yaw, pitch, roll, expr, look, talk, tears, rim, grips { L, R }: [x, y], held { R: (grip) => svg }). at = hands, wrists, feet, shoulders, mouth, crown, chin, k in px.
+The wolf: `wolf2(pose, st)` -> { back, front, claws (drawn last, over people), at }.
+Sets: `out(view, t, o)` / `inn(view, t, o)` -> { back, mid, front (over figures), light (screen), at(name) }. Light: the CALLER adds one rim per person ({ side: -1 | 1, col, a }).

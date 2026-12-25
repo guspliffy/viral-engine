@@ -1,0 +1,32 @@
+# Lock it twice, part B (SB, 25 Dec 2026). Looked at: scene-b sheets (3 fps) and 12 fps strips of 6a, 6b2, 13b, 14b, 15, 17a, 17b
+intended S06a ARM_RATIO twin.L  the elbow is under the poncho, the forearm comes toward us, as in the twins' proof
+intended S06a HAND_POP twin.L  the wrist with the ribbon comes up in 0.6 s, eased; the shot has only 0.7 s
+intended S13a ARM_SHORT twin.R  his right arm lies under the blanket, not drawn
+intended S06b HAND_EDGE mama.L  her two hands come in from the right with the blanket
+intended S06b2 HAND_EDGE mama.L  her two hands come in from the right with the blanket
+intended S13b HAND_EDGE mama.L  close-up: the arms run out of the picture at the right
+intended S13b HAND_EDGE mama.R  close-up: the arms run out of the picture at the right
+intended S13b ARM_POP mama.L  only her upper hand is drawn from this call: it leaves the wrist and shows the stripe, eased
+intended S13b ARM_POP mama.R  her upper hand leaves the wrist and shows the stripe, 0.3 s, eased
+intended S13b HAND_POP mama.L  only her upper hand is drawn from this call: it leaves the wrist and shows the stripe, eased
+intended S13b HAND_POP mama.R  her upper hand leaves the wrist and shows the stripe, 0.3 s, eased
+intended S14b HAND_EDGE wolf.L  close-up: his arm comes from under the blanket at the left
+intended S15 ELBOW_UP wolf.L  the wolf's elbow stands higher than its shoulder, as in the old film
+intended S15 WRIST_BEND wolf.L  still folded in the dark, first frames
+intended S15 WRIST_BEND bruno.R  forearm points away from us for one sample while he runs in
+intended S15 LEG_POP bruno.R  he runs in; feet outside the picture
+intended S15 LEG_POP bruno.L  he runs in; feet outside the picture
+intended S16b HAND_EDGE bruno.R  his hand comes in from the left edge and holds her arm
+intended S16b HAND_EDGE wolf.L  close-up, the arm comes in from the upper right corner
+intended S17a WRIST_BEND *  claws round the door posts, forearm behind the wall; runners' fists, hand in hand, forearms point at us
+intended S17b WRIST_BEND *  claws round the door posts, forearm behind the wall; runners' fists, hand in hand, forearms point at us
+intended S17a HAND_IN_FACE wolf.L  far behind him, in the house door; his beret covers it
+intended S17b HAND_IN_FACE wolf.L  far behind him, in the house door; his beret covers it
+intended S17b ARM_POP wolf.L  the foreleg unfolds, one stride in 0.75 s
+intended S17b HAND_POP wolf.L  the foreleg flies over the yard, one stride in 0.75 s
+intended S17b ELBOW_UP wolf.L  the wolf's elbow stands higher than its shoulder
+intended S17b ELBOW_UP mama.R  she stumbles and flings her free arm out, one sample
+intended S17a LEG_POP *  run toward us
+intended S17b LEG_POP *  run toward us
+intended S06b2 LEG_POP mama.L  far outside the picture, she bends down for the kiss
+intended S06b2 LEG_POP mama.R  far outside the picture, she bends down for the kiss
