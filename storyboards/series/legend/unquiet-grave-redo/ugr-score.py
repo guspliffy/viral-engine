@@ -82,8 +82,8 @@ BD = "drums/bass/bdrum_%s.wav"
 t = play(A1, .02 - EI + .345, EI, g=1.0)
 chord("vc", ["G2", "D3"], S(1), S(4), .42, sw=(.5, .8), att=.05); chord("vc", ["Eb3", "Bb3"], S(3, .4), FR(4, "B"), .34); hit(S(1, .02), .9); hit(S(3, .36), .6, "mp_1")
 # ---- 4 a tear falls into the grass: the music holds its breath, then her eyes
-b4 = FR(4, "B"); eye = W("L03", 7, .1); held("cb", "G1", S(4, .1), b4 + .1, .55, sw=(.3, 1), rel=.06)
-chord("vct", ["F#2", "G2"], W("L03", 5), eye, .6, sw=(.1, 1.2), rel=.02); chord("vlt", ["F#5", "G5", "Ab5"], eye, E(4, .1), .8, sw=(1.1, .4), att=.01, loud=True); chord("cbt", ["F#1", "G1"], eye, E(4, .15), .9, sw=(1, .5), att=.01); hit(eye, 1.0)
+b4 = FR(4, "B"); eye = W("L03", 6, 0); held("cb", "G1", S(4, .1), b4 + .1, .55, sw=(.3, 1), rel=.06)
+chord("vct", ["F#2", "G2"], W("L03", 4), eye, .6, sw=(.1, 1.2), rel=.02); chord("vlt", ["F#5", "G5", "Ab5"], eye, E(4, .1), .8, sw=(1.1, .4), att=.01, loud=True); chord("cbt", ["F#1", "G1"], eye, E(4, .15), .9, sw=(1, .5), att=.01); hit(eye, 1.0)
 # ---- 5 the tune again with holes, until somebody sobs behind the wall
 sob = SH[5]["sob"]; t = play(A2, S(5, .1), EI, gone=(1, 4, 5, 9), g=.8, until=sob); chord("vc", ["G2", "Bb2"], S(5), sob, .38, sw=(.7, .9), rel=.03)
 held("vlt", "D5", sob + .3, E(6), .42, sw=(.05, 1), att=.3, rel=.05); held("cb", "F#1", sob + .4, E(6), .6, sw=(.1, 1))

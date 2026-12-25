@@ -89,7 +89,7 @@ skin(0.18, -20, 0); cloth(0.05, -31, 0.5, 1); one("dr-mattress-creak", 0.02, -32
 skin(S(2, 0.05), -26, 1); breath(S(2, 0.9), -36, 0.5, 0, "bb-breath");                         // 2 the hand comes off
 drip(S(3, 0.36), -13, 0); breath(S(3, 0.5), -28, 0.6, 0, "s2-scared");                          // 3 THE DRIP, the hiss
 drip(W("L03", "dead", 0.0), -19, 2); grass(W("L03", "dead", 0.02), -22, 0.5, 0); earth(W("L03", "dead", 0.1), -23, 0.7, 0);   // 4A the tear lands on the grave and soaks down
-tick(F(4, "B", 0.14), -18, 3); grass(F(4, "B", 0.14), -19, 0.6, 1); earth(F(4, "B", 0.16), -21, 0.8, 1); one("re-bamboo-snap", W("L03", "wakes", 0.1), -22, 0.2, { pre: "lowpass=f=2500," });   // 4B the grass opens
+tick(F(4, "B", 0.14), -18, 3); grass(F(4, "B", 0.14), -19, 0.6, 1); earth(F(4, "B", 0.16), -21, 0.8, 1); one("re-bamboo-snap", W("L03", "tear", 0), -22, 0.2, { pre: "lowpass=f=2500," });   // 4B the grass opens
 sob(SH[5].sob, -15, 0.95, 1, { wall: 1 }); drip(SH[5].sob + 0.02, -20, 1); one("bone-clack-earth", SH[5].sob + 0.14, -20, 0.12, { fo: 0.05 }); one("bus-creak", SH[5].sob + 0.13, -20, 0.25, { take: 1, pre: "highpass=f=200,lowpass=f=3500,", fo: 0.12 });   // 5 THE SOB behind the wall; the drip; her head snaps round
 cloth(S(6, 0), -32, 0.6, 2); breath(S(6, 0.05), -31, 0.7, 1, "wl-breath");                      // 6 at his ear
 { const land = W("L06", "They'll", -0.1); wings(S(7, 0.02), land - S(7), -23); tick(land + 0.02, -31, 4); }                        // 7A the moth, until it sits on her lip
