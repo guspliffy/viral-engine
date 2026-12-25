@@ -20,7 +20,7 @@ const s3b = (turn, bolts, t = T) => { const S = out("LOCKB", t, { bolts, key: nu
 const s4a = (cord, t = T) => { const S = out("MAMAKEY", t, { lamp: 1 }), l = lan(V.MAMAKEY.lantern), p = pair("MAMAKEY", t, { cord, rim: moonL }); return S.back + S.mid + l.back + l.front + p.svg + S.front + S.light; };
 const s4b = (o, set = {}, t = T) => { const S = out("MAMAC", t, set); return all(S, who("mama", null, t, "MAMAC", { rim: moonL, ...o }).svg); };
 const s4c = (o, t = T) => all(out("BRUNOC", t), pair("BRUNOC", t, { rim: moonL, ...o }).svg);
-const s7 = (peek, t = T) => { const S = out("VIGIL", t), l = lan(V.VIGIL.lantern), d = DG.dogs2(t, { mode: "sit" }), b = who("bruno", null, t, "VIGIL", { peek, rim: lampR }); return S.back + S.mid + d.svg + b.svg + l.back + l.front + S.front + S.light; };
+const s7 = (peek, t = T) => { const S = out("VIGIL", t), l = lan(V.VIGIL.lantern), d = DG.dogs2(t, { mode: "sit", at: [{ x: 100, y: 1665, k: 0.95 }, { x: 292, y: 1500, k: 0.78 }] }), b = who("bruno", null, t, "VIGIL", { x: 600, peek, rim: lampR }); return S.back + S.mid + d.svg + b.svg + l.back + l.front + S.front + S.light; };
 const s8 = (o, f, t = T) => { const S = out("GAPB", t), l = lan(V.GAPB.lantern), b = who("bruno", null, t, "GAPB", { x: 880, y: 800, k: 345, rim: lampR, ...o }); return S.back + TW.fingersOut({ ...V.GAPB.fingers, x: 275, w: 300, t, ...f }).svg + S.mid + b.svg + l.back + l.front + S.front + S.light; };
 const s9 = (o, f, t = T) => { const S = out("BEND", t), l = lan(V.BEND.lantern), b = who("bruno", null, t, "BEND", { rim: lampR, ...o }); return S.back + TW.fingersOut({ ...V.BEND.fingers, w: 300, t, ...f }).svg + S.mid + b.svg + l.back + l.front + S.front + S.light; };
 const sArm = (arm, back = "", over = "", t = T) => { const S = out("ARM", t); return S.back + back + arm + S.mid + over + S.front + S.light; };
@@ -57,7 +57,7 @@ export const F = {
   S4a: ["night", () => s4a(0.36)], S4aB: ["night", () => s4a(1)], S4b: ["night", () => s4b({ touch: 1 })], S4bB: ["night", () => s4b({ touch: 1, startle: 1 }, { bump: 1, dust: 0.3 })], S4c: ["night", () => s4c({ cheek: 1, fist: 1 })],
   S5: ["moon", () => s5(3)], S5B: ["moon", () => s5(1)], S6a: ["lamp", () => all(inn("TWINB", T, { gold: 0.8 }), twin("TWINB", T, { up: 1, rim: lampL }).svg)], S6b: ["room", () => s6b({ pull: 1 })], S6bB: ["room", () => s6b({ pull: 1, kiss: 1 })],
   S7: ["night", () => s7(0)], S7B: ["night", () => s7(1)], S8: ["night", () => s8({ wide: 1 }, { out: 1 })], S8b: ["night", () => near(1.75, [275, 1475], [180, -330], s8({ wide: 1 }, { out: 1, turn: 1 }))],
-  S9a: ["night", () => s9({ expr: "hope" }, { out: 1 })], S9a2: ["night", () => near(1.4, [420, 1300], [70, -120], s9({ expr: "hard" }, { out: 1 }))],
+  S9a: ["night", () => s9({ expr: "hope" }, { out: 1 })], S9a2: ["night", () => near(1.3, [420, 1300], [10, -130], s9({ expr: "hard" }, { out: 1 }))],
   S9a2B: ["lamp", () => { const S = inn("TWINB", T, { gold: 0.8 }), one = (x, yaw, o) => TW.who("twin", "stand", T, null, { x, y: 800, k: 400, yaw, rim: lampL, ...o }).svg; return all(S, one(790, -18, { wear: "house", ribbon: false, grips: { L: [650, 1330] }, hands: { L: { z: 0.8 } } }) + one(290, 18, { wear: "barn", ribbon: true, grips: { L: [430, 1330] }, hands: { L: { z: 0.8 } } })); }],
   S9b: ["night", () => { const h = AD.backHand({ u: 0.35, t: T }); return sArm(TW.armOut({ out: 1, ribbon: true, t: T }).svg, h.shadow, h.svg); }],
   S10: ["night", () => sArm(TW.tear({ u: 0.56, t: T }).svg)], S10B: ["night", () => sArm(TW.tear({ u: 1, turn: 1, t: T }).svg)],

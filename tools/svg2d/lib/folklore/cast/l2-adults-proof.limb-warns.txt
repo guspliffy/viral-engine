@@ -1,7 +1,5 @@
 intended MAMAKEY ARM_SHORT bruno.R seen three-quarter, the arm hangs behind the hip line
-intended MAMAKEY ARM_POP mama.R one frame of the cord going over his head, runs behind the beret
 intended MAMAKEY CROSS mama.L she lays the cord round his neck, the arm has to cross
-intended MAMAKEY HAND_IN_FACE mama.R the hand passes behind his head with the cord
 intended KEYCH ARM_SHORT bruno.R forearm points at us, fist on the key
 intended ARM HAND_EDGE bruno.R the shot is a hand that jerks away out of the picture
 intended TWINH HAND_EDGE mama.L the shot is two hands that come in from the right with the blanket
@@ -19,3 +17,10 @@ intended YARD LEG_POP mama.R run toward us
 intended YARD LEG_POP mama.L run toward us
 intended YARD LEG_POP bruno.L run toward us
 intended YARD LEG_POP bruno.R run toward us
+intended VIGIL FOOT_UP bruno.L he sits on the ground, this leg lies stretched out on its heel, toes up
+intended GAPB FOOT_UP bruno.L he sits on the ground, this leg lies stretched out on its heel, toes up
+intended HUDDLE FOOT_UP bruno.R he sits in the straw, heels on the ground, toes up
+intended HUDDLE FOOT_UP bruno.L he sits in the straw, heels on the ground, toes up
+intended HUDDLE FOOT_UP mama.R she sits in the straw, heels on the ground, toes up
+intended HUDDLE FOOT_UP mama.L she sits in the straw, heels on the ground, toes up
+intended YARD WRIST_BEND mama.R runner's fist, forearm points at us, one sample
