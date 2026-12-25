@@ -43,22 +43,24 @@ const SHOT = {};
 // =====================================================================================================================================
 function yuiF(st) {
   const { t, coin } = st, v = "YUI", R = KR.room(v, { t, candle: st.candle, ...(st.room ?? {}) }), y = P("yui", { ...at(v, "yui"), t, ...st.yui, hands: { L: { at: on(v, coin, st.tip ?? [-0.4, -0.2]) }, R: { at: [806, 1420], pose: "rest", aim: [-1, 0.2], el: [1062, 1392] }, ...(st.yui.hands ?? {}) } });
-  const m = st.mio === null ? "" : P("mio", { x: 40, y: 1330, k: 400, t, yaw: 118, raise: 0.02, expr: "calm", noArms: true, ...(st.mio ?? {}) }).svg, c = st.kk ? KK.cheek({ t, ...st.kk }) : null;
+  const m = st.mio === null ? "" : P("mio", { x: 40, y: 1330, k: 400, t, yaw: 118, raise: 0.02, expr: "calm", noArms: true, ...(st.mio ?? {}) }).svg, c = st.kk ? skullAt(t, st.kk) : null;
   return cam(R.back + glow(st.lx ?? 600, 780, 560, 620, st.lc ?? M.wallL, st.lift ?? 0.5) + y.front + R.table + KC.paper(v, { t, scratch: st.scratch ?? WAYS.yes, claw: st.claw ?? 0 }).svg + KC.coin(v, coin, { wax: st.wax ?? 0, cool: st.cool ?? 1, t }).svg + other(v, "mio", coin, [0.4, 0.25], -140, [960, 1960]) + y.hands + R.front + R.light + glow(620, 1080, 560, 560, E.pool, st.warm ?? 0.12) + (c ? c.front : "") + m, st.z ?? 1, st.p ?? [590, 900], st.d);
 }
+// the thing beside her at the right edge: MIONEAR's skull mirrored (one whole eye, cheek, teeth), dark, turned to her. dx, dy, tilt, look x as seen on the screen
+const skullAt = (t, k) => { const e = KK.ear({ t, ...k, dark: 0.22, dx: -(k.dx ?? 0) - 100, dy: (k.dy ?? 0) - 90, look: [-k.look[0], k.look[1]], tilt: -(k.tilt ?? 0), earL: k.earR, earR: k.earL }); return { front: G(e.back + e.front, "translate(1080 0) scale(-1 1)") }; };
 // 8: past its cheek, only with the eyes at her sister
 SHOT[8] = (t, x) => {
-  const s = x.s, B = x.framing === "B", f = x.f0 - x.t0, one = w(x, "L07", 2), three = w(x, "L07", 3), lv = w(x, "L07", 9), ask = w(x, "L07", 10), some = w(x, "L07", 12), kn = w(x, "L07", 14), end = x.d;
+  const s = x.s, B = x.framing === "B", f = x.f0 - x.t0, one = w(x, "L07", 0), three = w(x, "L07", 1), go = w(x, "L07", 3), lv = w(x, "L07", 7), ask = w(x, "L07", 8), some = w(x, "L07", 10), kn = w(x, "L07", 12), end = x.d;
   const nod = bump(s, one - 0.02, one + 0.3) * 5 + bump(s, ask, ask + 0.26) * 4 + bump(s, kn - 0.02, kn + 0.34) * 7;
   const look = tk(s, [[0.03, [0.9, -0.35]], [0.13, [-0.72, 0.45]], [lv - 0.12, [-0.72, 0.45]], [lv + 0.02, [0.95, -0.3]], [lv + 0.24, [0.95, -0.3]], [lv + 0.36, [-0.7, 0.42]], [end, [-0.62, 0.42]]]);
   const yaw = tk(s, [[0, 8], [0.2, -7], [lv - 0.1, -7], [lv + 0.1, 2], [lv + 0.24, 2], [lv + 0.42, -11], [end, -13]]);
   const lean = tk(s, [[0, 2], [0.3, 0], [ask - 0.15, 0], [ask + 0.3, -4], [end, -6]]), up = seg(s, three, three + 0.5), pat = bump(s, one - 0.16, one + 0.04) + bump(s, three - 0.02, three + 0.18) + 0.8 * bump(s, three + 0.2, three + 0.38) + bump(s, some - 0.1, some + 0.12);
-  const kx = tk(s, [[0, 40], [0.5, 0], [lv + 0.2, -10], [end - 0.4, -34], [end, -60]]);
+  const kx = tk(s, [[0, 60], [0.35, 0], [go, -8], [go + 0.35, -26], [end - 0.4, -34], [end, -48]]);
   return yuiF({ t, coin: x.coin, candle: x.candle, lift: 0.55, warm: 0.16,
     yui: { yaw: yaw * 0.5, headYaw: yaw, pitch: nod, lean, expr: { from: "caught", to: "pretend", u: seg(s, 0, 0.16) * (1 - 0.45 * bump(s, lv - 0.08, lv + 0.32)) }, look, lookAbs: true, talk: x.talk("L07", t), sweat: 0.6, blink: bump(s, ask - 0.16, ask - 0.02) > 0.4 ? 1 : 0, braid: { mode: "hang", drift: 0.05 * Math.exp(-s * 2.4) * Math.cos(s * 9) },
       hands: { R: { at: [780 - 30 * up, 1424 - 34 * pat], pose: "rest", aim: [-1, 0.2 - 0.3 * pat], el: [1062, 1392 - 16 * pat] } } },
     mio: { roll: 2 * Math.sin(s * 2.2), y: 1330 - 6 * bump(s, one + 0.1, one + 0.5) - 8 * bump(s, kn, end) },
-    kk: { dx: kx + (B ? -74 : 0), dy: -10 * seg(s, 0, 0.6), jaw: 0.1 + 0.05 * Math.sin(s * 2.1) + 0.22 * seg(s, some, end), earR: tk(s, [[lv - 0.05, 0], [lv + 0.05, -0.8], [lv + 0.2, -0.8], [lv + 0.4, 0.5]]), earL: tk(s, [[lv, 0], [lv + 0.08, -0.7], [lv + 0.3, 0.3]]), tilt: 3 * seg(s, lv, lv + 0.4) },
+    kk: { dx: kx + (B ? 58 : 0), dy: -10 * seg(s, 0, 0.6), look: tk(s, [[0, [-0.55, 0.95]], [go + 0.05, [-0.55, 0.95]], [go + 0.5, [-0.95, -0.1]], [end, [-0.95, 0]]]), jaw: 0.12 + 0.05 * Math.sin(s * 2.1) + 0.12 * seg(s, go, go + 0.5) + 0.14 * seg(s, some, end), earR: tk(s, [[lv - 0.05, 0], [lv + 0.05, -0.8], [lv + 0.2, -0.8], [lv + 0.4, 0.5]]), earL: tk(s, [[lv, 0], [lv + 0.08, -0.7], [lv + 0.3, 0.3]]), tilt: 3 * seg(s, lv, lv + 0.4) },
     z: B ? 1.25 + 0.05 * sm((s - f) / (end - f)) : 1 + 0.035 * (s / (x.f1 - x.t0)), p: [560, 880] });
 };
 

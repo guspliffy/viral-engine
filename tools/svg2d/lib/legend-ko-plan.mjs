@@ -26,6 +26,7 @@ export const VIEWS = {
   YUI: V("2 8 17", "key n2. Yui big over the table, Mio's hair and shoulder at the lower left edge", { people: { yui: [590, 900, 440], mio: [120, 1300, 420] }, skull: null, paper: [[330, 1420], [800, 1420], [960, 1650], [170, 1650]], flip: true, table: { cx: 560, cy: 1790, rx: 860, ry: 420 }, candle: [945, 1545, 210] }),
   YUIFACE: V("16", "only her face", { people: { yui: [540, 980, 760] }, skull: null, paper: null }),
   COIN: V("5a 5b", "key p5, p5b-fix. Low at the table, the coin huge in front, Yui behind it, big. ONE camera for both: 5a = pushed in on the coin (KP.PUSH5), 5b = pulls back up to her face", { people: { yui: [540, 830, 400] }, skull: null, paper: [[150, 1290], [930, 1290], [1210, 1700], [-130, 1700]], flip: true, coinRx: 235, coinAt: [540, 1490], table: { cx: 540, cy: 1900, rx: 1200, ry: 690 }, candle: null }),
+  MACRO: V("5b", "very low and near: COIN blown up (x 2.0, y 2.6 round the coin), the coin fills the width, Yui's side of the table behind it; no face (F1, 25 Dec 2026)", { people: { yui: [600, -420, 880] }, skull: null, paper: [[-190, 670], [1370, 670], [1930, 1736], [-750, 1736]], flip: true, coinRx: 480, coinF: 0.43, coinAt: [590, 1190], table: { cx: 590, cy: 2256, rx: 2400, ry: 1794 }, candle: null }),
   YUIGRAB: V("23", "key i5 (staging). From Mio's side: Yui throws herself forward, her free (viewer's right) hand comes straight at the lens and fills the picture", { people: { yui: [430, 860, 400] }, skull: null, hand: [640, 1180, 620], paper: [[330, 1500], [800, 1500], [960, 1730], [170, 1730]], flip: true, table: { cx: 560, cy: 1870, rx: 860, ry: 420 }, candle: null }),
   YUIFLOOR: V("25B 26", "from Mio's side, lower: Yui has fallen back on the mats, holds her own empty finger up in the last candle light; behind her only black. 26 = the black fingers, she goes back into the dark (k 340 -> 190)", { people: { yui: [540, 940, 340], yui26: [540, 860, 190] }, skull: null, paper: null, floor: 1250, candle: null }),
   BRAID: V("6A", "very near: wet fur, the small grey hand in the torn red sleeve closes round the braid; right beside it the clean badge", { grip: [560, 1010], hand: 420, badge: [330, 1180, 300], paper: null }),
@@ -50,7 +51,7 @@ export function at(view, u, v) {
 }
 export function scale(view, u, v) { const e = 0.01, a = at(view, u - e, v), b = at(view, u + e, v), c = at(view, u, v - e), d = at(view, u, v + e); return [Math.hypot(b[0] - a[0], b[1] - a[1]) / (2 * e), Math.hypot(d[0] - c[0], d[1] - c[1]) / (2 * e)]; }
 export function coin(view, [u, v]) {
-  const w = VIEWS[view]; if (w.coinAt) return { x: w.coinAt[0], y: w.coinAt[1], rx: w.coinRx, ry: w.coinRx * (view === "WAX" ? 0.62 : view === "COIN" ? 0.36 : 0.3) };
+  const w = VIEWS[view]; if (w.coinAt) return { x: w.coinAt[0], y: w.coinAt[1], rx: w.coinRx, ry: w.coinRx * (w.coinF ? w.coinF : view === "WAX" ? 0.62 : view === "COIN" ? 0.36 : 0.3) };
   const [x, y] = at(view, u, v), [su, sv] = scale(view, u, v), rx = RU * (w.side ? sv * 1.25 : su), q = w.paper, asp = Math.abs(q[3][1] - q[0][1]) / ((Math.abs(q[1][0] - q[0][0]) + Math.abs(q[2][0] - q[3][0])) / 2);
   return { x, y, rx, ry: view.startsWith("TOP") ? rx : rx * Math.min(1, asp * 1.28) };
 }

@@ -58,7 +58,7 @@ export function side(o = {}) {
   return { back: through(o.hole ?? HOLE.SIDE, R.svg) + gr + S.back, front: fist + S.jaw + S.front + (sn > 0 || o.drops ? droplets(S.at.teeth, clamp(o.drops ?? sn * 0.3), K) : ""), at: { ...S.at, redHand: hang, badge: b?.at, grip: o.grab ?? [hang[0], hang[1] + K * 0.5] }, rope: R };
 }
 // the small grey hand holds on: a torn red sleeve out of the fur, a closed fist at p. -> [all of it (behind the people), the fingers alone (over the braid they hold)]
-function grabHand(a, p) {
+export function grabHand(a, p) {
   const dx = p[0] - a[0], dy = p[1] - a[1], L = Math.hypot(dx, dy) || 1, dg = Math.atan2(dy, dx) / RAD, w = 74, iw = 5, crisp = (l) => "M" + l.map((c) => Math.round(c[0]) + " " + Math.round(c[1])).join("L") + "Z", G = (s) => `<g transform="translate(${r1(a[0])} ${r1(a[1])}) rotate(${r2(dg)})">${s}</g>`;
   const back = [[L - 96, -24], [L - 56, -36], [L - 14, -40], [L + 14, -30], [L + 20, 6], [L + 10, 34], [L - 26, 40], [L - 60, 34], [L - 96, 24]], sl = [[-40, -w * 0.62], [L * 0.3, -w * 0.6], [L * 0.52, -w * 0.72], [L - 74, -w * 0.62], [L - 58, -w * 0.34], [L - 80, -w * 0.12], [L - 52, w * 0.14], [L - 78, w * 0.3], [L - 62, w * 0.66], [L * 0.42, w * 0.7], [L * 0.24, w * 0.6], [-40, w * 0.62]];
   // four short round fingers closed round the braid, the thumb over them
