@@ -1,4 +1,4 @@
-// What a viewer sees and hears of the BUILT film, before the render (docs/templates/STRANGER-CHECK.md "Second time"; 25 Dec 2026, Lock it twice).
+// What a viewer sees and hears of the BUILT film, before the render (docs/templates/STRANGER-CHECK.md part 2; 25 Dec 2026, Lock it twice).
 //   node tools/svg2d/strangerfilm.mjs <board.mjs> <out dir> [--timing <timing.json>]
 // Writes <out dir>/film-00.jpg ... (two pictures a second, the board time on every cell) and spoken.txt (who says what at which second).
 // No shot names, plans or notes, so the agent that plays the viewer can't read the answer. timing.json: next to the board unless --timing.

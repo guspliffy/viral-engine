@@ -30,7 +30,7 @@ Tried 23 Dec 2026 on two finished stories. Kuntilanak: not understood; that the 
 no line says it, and "how can Mama hold the nail that burned her?" hit the last shot. Kuchisake-onna (450k views):
 understood; every step of "she has her candy back, asks again, and no answer is safe" was SPOKEN.
 
-## Second time: the built film, once, before the farm render (25 Dec 2026, Lock it twice)
+## Part 2: the built film, once, before the farm render (25 Dec 2026, Lock it twice)
 
 The first check reads the plan; a viewer gets the drawing. On Lock it twice two new agents saw the built film and named
 ten pictures they read wrong: a hand under the door as a foot, a sleeve as a skirt, quick memory pictures that gave the
