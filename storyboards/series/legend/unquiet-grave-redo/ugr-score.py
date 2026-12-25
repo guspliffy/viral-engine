@@ -98,14 +98,23 @@ b9 = FR(9, "B"); chord("vct", ["G2", "Ab2", "D3"], b9, E(9), .8, sw=(.1, 1.3), a
 cut = SH[10]["cut"]; chord("cbt", ["C#2", "D2"], S(10, .1), cut, .6, sw=(.2, 1.1), rel=.02); hit(cut, .7); held("vlt", "C5", FR(10, "B"), E(10), .5, sw=(.3, 1.1), rel=.05); held("vc", "Ab2", FR(10, "B"), E(10), .5, sw=(.3, 1))
 # ---- 11 three soft notes, too kind
 # ---- 12 candle out: only the bass; the open door
-held("cb", "F#1", S(12, .45), S(13, .3), .8, sw=(.1, 1.1), att=.3); chord("vlt", ["C#5", "D5"], FR(12, "B"), S(13), .36, sw=(.1, .9), rel=.1)
-# ---- 13 kitchen: the cluster rises to the kiss, his shout breaks it
-sh = W("L11", 0); chord("vct", ["F#2", "G2", "C#3"], S(13), sh, .8, sw=(.15, 1.5), att=.4, rel=.02, loud=True); chord("vlt", ["C#5", "D5", "Ab4"], S(13, .5), sh, .6, sw=(.05, 1.4), att=.5, rel=.02, gl=([0, sh - S(13, .5)], [-4, 1])); hit(sh - .05, 1.1, "fff_1")
-held("cb", "C#2", sh, E(14), .6, sw=(1, .3), att=.01)
+held("cb", "F#1", S(12, .45), S(31), .8, sw=(.1, 1.1), att=.3); chord("vlt", ["C#5", "D5"], FR(12, "B"), S(30, .3), .36, sw=(.1, .9), rel=.1)
+# ---- 30-33 a heart, and one low thread that climbs while her feet come nearer
+[hit(S(30, u), g, "mp_1") for u, g in ((.1, .5), (.32, .3), (.9, .55), (1.12, .3))]
+held("cb", "G1", S(31, .1), S(33), .55, sw=(.2, 1), att=.4, rel=.05, gl=([0, S(33) - S(31, .1)], [0, 1])); held("vlt", "G5", VE("L23"), S(38, 1.0), .34, sw=(.05, 1.2), att=.6, rel=.01, gl=([0, S(38, 1.0) - VE("L23")], [-2, 1])); [hit(S(33, u), g, "mp_1") for u, g in ((.1, .6), (.32, .35), (.95, .65), (1.17, .4), (1.75, .7), (1.97, .45))]
+chord("vct", ["G2", "Ab2"], S(33), S(38, 1.0), .5, sw=(.2, 1.2), att=.4, rel=.01)
+# ---- 38 the clatter cuts everything; 45 the tune dares to begin again and breaks off
+play([(1, "D4"), (2, "G4"), (1, "F#4"), (2, "G4"), (1, "A4"), (2, "Bb4")], S(38, 2.1), .33, g=.62, until=E(45, -.58)); held("vc", "G2", S(45), E(45, -.58), .34, sw=(.3, .8), rel=.02)
+# ---- 39 the hair: a cluster that creeps upward with it, gone at the hanging tear (34, 35: nothing)
+chord("vct", ["C#3", "D3", "Eb3"], E(45, -.55), E(39), .75, sw=(.15, 1.5), att=.5, rel=.02, gl=([0, E(39) - E(45, -.55)], [-3, 3])); chord("vlt", ["Ab4", "A4"], S(39, .6), E(39), .5, sw=(.05, 1.4), att=.6, rel=.02, gl=([0, E(39) - S(39, .6)], [-2, 4])); held("cb", "C#2", S(39), E(39), .6, sw=(.2, 1.1), rel=.02)
+# ---- 36 the cloth is torn up; 14 her lips, his hand
+h36 = S(36, .02); hit(h36, 1.2, "fff_1"); chord("vct", ["F#2", "G2", "C#3"], h36, W("L11", 0), .95, sw=(1.5, .5), att=.004, rel=.02, loud=True); chord("vlt", ["G5", "Ab5", "D6"], h36, S(36, 1.1), .75, sw=(1.3, .2), att=.004, rel=.2, loud=True, gl=([0, 1.1], [2, -2]))
+sh = W("L11", 0); hit(S(14, .02), .9); chord("vct", ["G2", "Ab2", "D3"], sh, E(14), .7, sw=(1.2, .3), att=.01, rel=.1); held("cb", "C#2", sh, E(14), .6, sw=(1, .3), att=.01)
 # ---- 15 "I'm not crying for Rose.": two bare notes; 16 the tear goes through both hands
 play([(4, "G4")], S(15, .15), EI, g=.6); play([(4, "F#4")], TJ["lines"]["L12"]["voEnd"] + .05, EI, g=.6, until=E(15)); held("vc", "Eb3", S(15), E(15), .36, sw=(.7, .9))
 h16 = S(16, .26); hit(h16, 1.1, "fff_1"); drum("varMetal/Gong/gong_hit_f.wav", h16, .35, 1.4, .8); chord("vct", ["C#3", "D3", "G#3"], h16, E(16, -.02), .9, sw=(1.3, .5), att=.01, rel=.02, loud=True); chord("vlt", ["G#5", "A5"], h16, E(16, -.02), .6, sw=(1.1, .5), att=.01, rel=.02, loud=True)
-# ---- 17 NOTHING.
+# ---- 37 one bare bass note under the crawl; 17 NOTHING.
+held("cb", "Eb2", S(37), E(37), .45, sw=(.6, .1), att=.1, rel=.3)
 # ---- 18 his chest: the light comes through him
 r18 = FR(18, "B"); chord("vc", ["G2", "D3", "Bb3"], S(18, .1), r18, .42, sw=(.1, 1), att=.4, rel=.02); held("vlt", "D5", S(18, .7), r18, .4, sw=(.1, 1), rel=.02); hit(r18 - .02, .95); chord("vct", ["G2", "Ab2", "D3"], r18, E(18), .55, sw=(1.2, .4), att=.01, rel=.1)
 # ---- 19 the kiss a week ago, warm; it goes grey
@@ -113,6 +122,13 @@ b19 = FR(19, "B"); chord("vct", ["Eb3", "Bb3", "G3"], S(19), b19, .6, sw=(.5, 1.
 chord("vlt", ["Eb5", "E5"], b19, E(19), .42, sw=(.1, 1), rel=.05); held("vct", "G2", W("L15", 4), E(19), .6, sw=(.4, 1.1), rel=.05)
 # ---- 21 the bed: safe, then it sinks twice
 chord("vc", ["Eb3", "Bb3"], S(21, .05), W("L16", 8), .36, att=.3); hit(W("L16", 0, .4), .7, "mp_1"); held("cb", "Eb2", W("L16", 0, .3), W("L16", 8), .5, sw=(1, .4)); hit(W("L16", 8, .3), 1.0); chord("cbt", ["F#1", "G1"], W("L16", 8, .1), E(21, .05), .9, sw=(1, .6), att=.05); held("vlt", "D5", W("L16", 8, .2), E(21), .34, sw=(.1, 1))
+# ---- 40 her fingers; 41 the lullaby finds its first notes; 44 the light: high and rising; 42 faster and faster until his hand
+chord("vct", ["F#2", "G2"], S(40), E(40), .6, sw=(.7, 1.1), att=.05, rel=.03); held("vlt", "D5", S(40, .8), E(40), .36, sw=(.1, 1.1), rel=.03, gl=([0, E(40) - S(40, .8)], [0, 1])); hit(S(40, .03), .7, "mp_1")
+play([(1, "D4"), (2, "G4"), (1, "F#4"), (2, "G4"), (1, "A4"), (3, "Bb4")], S(41, .1), .36, g=.7, until=E(41)); chord("vc", ["Eb3", "Bb3"], S(41, .1), E(41), .34, att=.3, rel=.05)
+n42 = E(42, -.72); chord("vlt", ["D5", "Eb5"], S(44), n42, .6, sw=(.1, 1.5), att=.5, rel=.01, gl=([0, n42 - S(44)], [-2, 5])); chord("vct", ["C#3", "D3"], S(44, .4), n42, .7, sw=(.2, 1.5), att=.3, rel=.01, gl=([0, n42 - S(44, .4)], [-1, 4]), loud=True)
+q42, st42 = S(44, .5), .5
+while q42 < n42 - .06: hit(q42, .5 + .5 * (q42 - S(44)) / (n42 - S(44)), "mp_1"); q42 += st42; st42 = max(.12, st42 * .87)
+hit(n42, 1.1, "fff_1"); held("cb", "F#1", S(43, .35), S(22, .1), .5, sw=(.1, .8), att=.4)
 # ---- 22-23 the whole tune for the first time, two fiddles, as a lullaby
 last = [(2, "Bb4"), (.5, "Bb4"), (.5, "C5"), (2, "D5"), (.5, "Bb4"), (.5, "C5"), (2, "D5"), (.5, "C5"), (.5, "Bb4"), (.5, "Bb4"), (1.5, "A4"), (1, "G4"), (2, "F#4")]; t24 = FR(24, "B", .1); e22 = (t24 - S(22, .1)) / sum(l for l, _ in last)
 play(last, S(22, .1), e22, g=.95, pan=-.3, until=t24); play(last, S(22, .1), e22, g=.5, pan=.4, up=-12, late=.03, cents=6, until=t24); chord("vc", ["G2", "D3"], S(22), S(23), .38, att=.2); chord("vc", ["Eb3", "Bb3"], S(23), FR(24, "B"), .38, att=.2)

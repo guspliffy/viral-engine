@@ -43,7 +43,7 @@ const SPK = {
   R: [0, "bass=g=1.5:f=220:t=s,equalizer=f=2600:t=o:w=1.5:g=3,aecho=0.9:0.5:23|37:0.10|0.06,"],                              // Rose: close, earth round her (short small-room tail, +1.5 dB low shelf at 220 Hz)
   T: [0, ""], K: [0, ""],
 };
-const ID = { L01: [1, ""], L05: [0.5, "bass=g=1.5:f=200:t=s,"], L07: [1.5, ""], L11: [2.5, ""], L20: [1.5, "bass=g=2:f=200:t=s,"], L13: [1, ""], L15: [1.5, "bass=g=2:f=200:t=s,"], L18: [-1, ""] };   // L05, L15: at his ear, close; L11: a shout
+const ID = { L01: [1, ""], L05: [0.5, "bass=g=1.5:f=200:t=s,"], L07: [1.5, ""], L11: [2.5, ""], L20: [1.5, "bass=g=2:f=200:t=s,"], L13: [1, ""], L15: [1.5, "bass=g=2:f=200:t=s,"], L18: [-1, ""], L22: [-1, ""], L23: [0.5, ""], L24: [1.5, "bass=g=2:f=200:t=s,"], L26: [0.5, "bass=g=2:f=200:t=s,"] };   // L05, L15: at his ear, close; L11: a shout
 for (const id of ORDER) {
   const p = `${OUT}/vo/${id}.wav`, [sdb, sex] = SPK[LINE[id].spk] ?? [0, ""], [idb, iex] = ID[id] ?? [0, ""];
   const m = level(p, "highpass=f=80,silenceremove=start_periods=1:start_threshold=-42dB:stop_periods=-1:stop_threshold=-42dB:stop_duration=0.08,");
@@ -83,7 +83,7 @@ const hair = (t, db, len, take = 0) => { one("tk-wet-slide", t, db, len, { take:
 const board = (t, db, take = 0) => one("bus-creak", t, db, 0.6, { take, pre: "lowpass=f=2600,", fo: 0.3 });
 // ==== ROOMS: night outside, a room, a small fire in the kitchen; shot 17 keeps only the room
 bed("cl-room", 0, DUR, -47, { pre: "lowpass=f=900,", fi: 0.05, fo: 0.02 });
-bed("winter-wind", 0, S(13), -45, { pre: "lowpass=f=1300,", fi: 0.05, fo: 0.6 }); bed("bs-fire", S(13) - 0.3, S(17), -41, { pre: "lowpass=f=3800,", fi: 0.5, fo: 0.15, take: 1 }); bed("bs-fire", S(18), S(21), -42, { pre: "lowpass=f=3500,", fi: 0.4, fo: 0.6, take: 1 }); bed("winter-wind", S(21) - 0.4, DUR, -46, { pre: "lowpass=f=1200,", fi: 0.8, fo: 0.02, take: 1 });
+bed("winter-wind", 0, S(36), -45, { pre: "lowpass=f=1300,", fi: 0.05, fo: 0.3 }); bed("bs-fire", S(17, 0.6), S(17, 1.3), -46, { pre: "lowpass=f=3800,", fi: 0.2, fo: 0.3, take: 1 }); bed("bs-fire", S(18), S(21), -42, { pre: "lowpass=f=3500,", fi: 0.4, fo: 0.6, take: 1 }); bed("winter-wind", S(21) - 0.4, S(44), -46, { pre: "lowpass=f=1200,", fi: 0.8, fo: 0.6, take: 1 }); bed("vl-m-morning", S(44, 0.1), DUR, -46, { pre: "highpass=f=600,lowpass=f=5000,", fi: 0.8, fo: 0.02 });
 // ==== THE BED
 skin(0.18, -20, 0); cloth(0.05, -31, 0.5, 1); one("dr-mattress-creak", 0.02, -32, 0.7, { take: 1, pre: "lowpass=f=3000,", fo: 0.3 });   // 1 her hand closes on his mouth
 skin(S(2, 0.05), -26, 1); breath(S(2, 0.9), -36, 0.5, 0, "bb-breath");                         // 2 the hand comes off
@@ -100,19 +100,38 @@ cloth(S(9, 0.05), -23, 0.4, 0); one("dr-mattress-creak", S(9, 0.0), -26, 0.5, { 
 one("cg-iron-ting", S(10, 0.1), -30, 0.4, { take: 1, pre: "highpass=f=1800,", fo: 0.25 }); { const c = SH[10].cut; one("gh-knife", c, -13, 0.24, { take: 2, pre: "highpass=f=350,", fo: 0.08 }); one("bb-snip", c, -21, 0.15, { pre: "lowpass=f=5500,", fo: 0.06 }); one("jg-stump", c + 0.02, -20, 0.2, { pre: "lowpass=f=2500,", fo: 0.1 }); }   // 10 the onion
 breath(F(10, "B", 0.1), -29, 0.9, 1, "bus-breath");
 sob(S(12, 0.0), -14, 1.3, 3, { wall: 1 }); one("bs-snuff", S(12, 0.32), -15, 0.6, { fo: 0.3 }); one("vl-door-creak", F(12, "B", -0.15), -14, 1.35, { take: 0, fo: 0.4 }); hair(F(12, "B", 0.1), -23, 1.2);   // 12 louder; the candle; the door; wet hair over the threshold
-// ==== THE KITCHEN
-sob(S(13, 0.05), -17, 1.9, 0); hair(S(13, 0.0), -21, 1.0, 1); board(S(13, 0.9), -24, 1); one("iz-drool", S(13, 1.2), -28, 0.9, { take: 1, fo: 0.4 });   // 13
-cloth(S(14, 0.0), -18, 0.4, 0); one("bs-chair", S(14, 0.0), -24, 0.4, { pre: "lowpass=f=3000,", fo: 0.2 }); sob(S(14, 1.2), -27, 0.9, 2);   // 14 he throws himself between
+// ==== THE KITCHEN: no music while they hide. Feet, hair, one sob, one tick
+const bare = (t, db, take = 0) => { one("iz-barestep", t, db, 0.3, { take, pre: "lowpass=f=4200,", fo: 0.15 }); tick(t + 0.03, db - 9, take); };                     // Tom: quick bare soles
+const wet = (t, db, take = 0) => { one("iz-barestep", t, db, 0.45, { take, pre: "asetrate=36000,aresample=44100,lowpass=f=3000,aecho=0.8:0.5:40:0.2,", fo: 0.2 }); one("golem-clay-squelch", t + 0.02, db - 7, 0.3, { take, pre: "lowpass=f=2200,", fo: 0.15 }); board(t + 0.08, db - 7, take); };   // Rose: slow, wet, heavy
+[0.0, 0.17, 0.34, 0.52].forEach((u, i) => bare(S(30, u), -17 - i, i % 3)); breath(S(30, 0.6), -28, 0.7, 0, "s2-scared"); sob(S(30, 1.02), -17, 0.75, 2, { wall: 1 });                    // 30 he runs in; the sob from under the table
+cloth(S(31, 0), -15, 0.5, 0); sob(S(31, 0.12), -20, 0.5, 0); sob(TJ.lines.L22.voEnd + 0.1, -22, 0.7, 1);                                                                 // 31 the cloth goes up
+const stepsAt = (n, d, dist, ph) => { const o = []; for (let k = Math.ceil(ph); k < ph + dist; k++) o.push(S(n, (k - ph) / dist * d)); return o; };       // a foot lands at every whole step
+stepsAt(32, E(32) - S(32), 530 / 190, 0.02).forEach((t, i) => wet(t, -16, i % 3)); hair(S(32, 0.7), -25, 1.5, 0);                                     // 32 her feet, her hair behind them
+skin(S(33, 0.12), -20, 0); sob(S(33, 0.25), -26, 0.8, 2, { wall: 1 }); stepsAt(33, E(33) - S(33), 290 / 190, 2.8).forEach((t, i) => wet(t, -18, i % 3)); hair(S(33, 0.5), -28, 1.4, 1);       // 33 his hand over her mouth
+one("bowl-scrape", S(38, 0.28), -17, 0.62, { fo: 0.1 }); one("bs-cups", S(38, 0.98), -9, 0.7, { take: 1, fo: 0.3 }); one("ax-panel", S(38, 1.02), -16, 0.35, { take: 1, pre: "highpass=f=300,", fo: 0.2 });        // 38 the mug slides out and clatters
+wet(S(38, 1.35), -19, 1); [1.75, 2.15, 2.5, 2.82].forEach((u, i) => wet(S(38, u), -18 - 2.5 * i, i % 3)); hair(S(38, 1.5), -26, 1.5, 0);
+breath(S(45, 0.12), -25, 0.9, 1, "cl-breath"); sob(S(45, 0.7), -27, 0.5, 1); wet(S(45, 0.2), -31, 2); one("tk-tik", E(45, -0.6), -22, 0.1, { pre: "lowpass=f=1800," }); breath(E(45, -0.52), -26, 0.45, 1, "s2-scared");   // 45 he breathes out; then he sees it
+hair(S(39, 0), -17, 2.2, 0); hair(F(39, "B", 0), -18, 1.6, 1); one("iz-nailskin", S(39, 0.95), -23, 1.2, { take: 1, fo: 0.4 }); sob(F(39, "B", 0.25), -22, 0.8, 0);                                             // 39 the hair feels its way
+one("iz-drool", S(34, 0.3), -33, 1.2, { fo: 0.5 });                                                                                                      // 34 silence; the tear grows
+cloth(S(35, 0.12), -26, 0.3, 2); tick(S(35, 0.42), -11, 0); one("tk-tik", S(35, 0.42), -19, 0.12, { take: 1, pre: "lowpass=f=2200,", fo: 0.08 });              // 35 ONE tick, and nothing after it
+one("ks-cloth-rip", S(36, 0.0), -10, 0.4, { fo: 0.2 }); one("bs-cups", S(36, 0.05), -17, 0.5, { fo: 0.3 }); hair(S(36, 0.05), -14, 1.4, 1); one("iz-drool", S(36, 1.2), -26, 0.9, { take: 1, fo: 0.4 });   // 36 the cloth is torn up
+cloth(S(14, 0.0), -18, 0.4, 0); hair(S(14, 0), -22, 0.8, 0); skin(S(14, 0.3), -20, 1);                       // 14 his hand gets in between
 sob(TJ.lines.L12.voEnd + 0.08, -24, 0.6, 1);                                                  // 15
 drip(S(16, 0.26), -10, 2); one("golem-clay-squelch", S(16, 0.3), -20, 0.4, { pre: "lowpass=f=2800,", fo: 0.2 }); skin(S(16, 0.95), -24, 1);   // 16 through both hands
-// 17: nothing at all but the room
+[0.1, 0.62, 1.14, 1.66].forEach((u, i) => { cloth(S(37, u), -24, 0.35, i % 4); board(S(37, u + 0.1), -27, i % 3); }); one("iz-drool", S(37, 0.7), -30, 1.0, { take: 1, fo: 0.4 });   // 37 she crawls out between them
+one("bb-match", S(17, 0.24), -15, 0.7, { take: 1, pre: "highpass=f=300,", fo: 0.35 });   // 17 a match, then nothing at all but the room
 cloth(S(18, 0.0), -20, 0.4, 1); one("bus-dust", S(18, 0.3), -27, 0.6, { take: 1, fo: 0.3 }); hair(F(18, "C", -0.05), -20, 1.0, 1); one("iz-drool", F(18, "C", 0.2), -25, 0.8, { take: 1, fo: 0.3 }); sob(F(18, "C", 0.0), -24, 0.9, 2);   // 18 the shirt; C her hair and her wet mouth are at Nell's cheek again
 { const b = F(18, "B"), m = F(18, "D"), hit = m + (E(18) - m) * 0.42; tick(b + 0.3, -20, 3); earth(b + 0.33, -26, 0.7, 0); drip(hit, -15, 2); one("re-bamboo-snap", hit + 0.08, -20, 0.2, { pre: "lowpass=f=2500," }); }   // 18B through him; D onto her, the eye opens
 one("golem-crumble", S(19, 0.05), -23, 1.2, { pre: "lowpass=f=4200,", fi: 0.1, fo: 0.5 }); hair(F(19, "B", 0.05), -33, 0.7);   // 19 he turns to clay; she is at his ear
 sob(F(19, "B", 0), -28, 0.8, 1);
 // ==== THE LAST NIGHT
 one("s2-sleep", S(21, 0.1), -31, 3.0, { fo: 0.5 }); one("dr-mattress-creak", W("L16", "Nell", 0.2), -23, 0.9, { take: 1, pre: "lowpass=f=3200,", fo: 0.4 }); one("dr-mattress-creak", W("L16", "between", 0.1), -14, 1.5, { take: 0, pre: "lowpass=f=3600,", fo: 0.6 }); earth(W("L16", "between", 0.15), -27, 1.0, 2);   // 21 the bed sinks: left, then right
-cloth(S(22, 0.05), -30, 0.8, 3); hair(S(22, 1.4), -29, 1.1);                                      // 22
+one("vl-sheet-slide", S(40, 0.05), -20, 1.9, { fo: 0.5 }); cloth(S(40, 0.6), -22, 0.9, 1); hair(S(40, 0), -28, 1.2, 1); [1.5, 2.1, 2.7].forEach((u, i) => cloth(S(40, u), -28, 0.35, i)); sob(S(40, 2.2), -28, 0.6, 1);   // 40 the waistcoat is pulled away; her hand looks for it
+cloth(S(41, 0), -27, 0.5, 2); skin(S(41, 0.42), -23, 0); skin(S(41, 1.02), -27, 1); breath(F(41, "B", 0.1), -29, 1.0, 0, "s2-happy");      // 41 one finger through the hole
+one("iz-birds", S(44, 0.12), -19, 1.3, { fo: 0.5 }); hair(S(44, 0.3), -23, 0.6, 0); hiss(S(44, 0.8), -20, 1.1, 1); crumble(S(44, 1.0), -26, 0); breath(S(44, 0.45), -27, 0.7, 1, "wl-breath");      // 44 the first bird; the light burns her
+{ const hit = E(42, -0.72); one("bowl-scrape", S(42, 0.05), -17, hit - S(42) - 0.2, { take: 2, fo: 0.15 }); hiss(S(42, 0.2), -22, 1.4, 2); one("golem-crumble", S(42, 0.7), -20, 1.3, { pre: "lowpass=f=5000,", fo: 0.4 }); skin(hit, -13, 0); one("jg-stump", hit + 0.02, -14, 0.2, { fo: 0.1 }); const c = S(43, -0.16); one("hs-cup-break", c, -8, 1.2, { take: 1, fo: 0.5 }); one("cg-iron-ting", c + 0.05, -17, 0.6, { take: 1, fo: 0.3 }); one("ax-panel", c + 0.01, -12, 0.5, { fo: 0.25 }); }   // 42 he sweeps the onion away: the crash
+breath(S(43, 0.12), -22, 0.7, 0, "s2-scared"); sob(S(43, 0.95), -27, 0.5, 2);                                                         // 43 it woke her
+cloth(S(22, 0.05), -30, 0.8, 3); hair(S(22, 1.4), -29, 1.1); sob(S(22, 0.0), -31, 0.5, 1);                                      // 22
 breath(S(23, 0.05), -29, 0.6, 0, "s2-happy");                                                   // 23 she hears him
 tick(F(24, "B", 0.2), -30, 5); one("iz-drool", F(24, "B", 0.6), -27, 1.2, { take: 2, fo: 0.5 }); [0.5, 1.25].forEach((u, i) => one("golem-crumble", F(24, "B", u), -31, 0.5, { skip: 0.1 * i, pre: "lowpass=f=3500,", fo: 0.3 }));
 tick(E(24, -0.95), -24, 5); tick(E(24, -0.63), -16, 6); one("iz-smackslurp", E(24, -0.14), -20, 0.13, { pre: "lowpass=f=3500,", fo: 0.03 });   // 24 it falls ... her lips close
@@ -130,7 +149,7 @@ const fid = stem("fiddle"), str = stem("strings"), drm = stem("drums");
 const NOTCH = ["-af", "equalizer=f=2200:t=o:w=2.5:g=-12"];                                           // under speech the stems also give way in 1-4 kHz, where the words are
 const fidN = stem("fiddle", NOTCH), strN = stem("strings", NOTCH), env = duck(fid, () => 1);
 const gF = -19 - gapsOnly(fid, -52);                                                              // fiddle: -19 dB mean of its sounding part between lines
-const gS = -20 - pw(str, S(13), E(16), -60);                                                      // strings: full where nobody speaks (13-16 = -20 dB mean)
+const gS = -20 - pw(str, S(36), E(16), -60);                                                      // strings: full where nobody speaks (36-16 = -20 dB mean)
 let pk = 0; for (const v of drm) pk = Math.max(pk, Math.abs(v)); const gD = -8 - dBv(pk);          // drums: peak -8 dBFS on the big hits
 const lineMean = (a, g, l) => pw(a, l.at, l.end, -90) + g;
 const redF = duck(fid, (l) => Math.max(l.spk === "R" ? 13 : 10, lineMean(fid, gF, l) + 25.5)), redS = duck(str, (l) => Math.max(7, lineMean(str, gS, l) + 27.5)), redD = duck(drm, () => 24);

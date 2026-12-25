@@ -14,10 +14,10 @@ S = [
  (9, "BEDSIDE", BED, 3.0, 1.15, [("L07", .1), ("L08", .3)], [("A", 0), ("B", ("line", "L08", -.12))]), (10, "ONION", BED, 2.2, .45, [("L10", .72)], [("A", 0), ("B", .62)], {"cut": .3}),   # 11 is out (Jonny 25 Dec: the onion half as long)
  (12, "DARK", BED, 1.6, 0, [], [("A", 0), ("B", .5)]),
  # under the table (the longer film, Jonny 25 Dec 17:24)
- (30, "KITCHEN", KIT, 1.8, 0, []), (31, "UNDER", KIT, 2.3, .5, [("L22", .62)]), (32, "UNDER", KIT, 2.4, .35, [("L23", .45)]), (33, "UNDER", KIT, 2.2, 0, []), (34, "UNDER", KIT, 1.7, 0, []), (35, "UNDER", KIT, 1.5, 0, []), (36, "UNDER", KIT, 2.2, .55, [("L24", .7)]),
- (14, "UNDER", KIT, 2.2, .3, [("L11", .16)]), (15, "UNDER", KIT, 2.1, .5, [("L12", .15)]), (16, "HANDS", KIT, 1.8, 0, []), (37, "UNDER", KIT, 2.6, 0, []), (17, "SUPPER", WARM, 3.9, .7, [("L19", 1.9)]),
+ (30, "KITCHEN", KIT, 1.8, 0, []), (31, "UNDER", KIT, 2.3, .5, [("L22", .62)]), (32, "UNDER", KIT, 2.4, .35, [("L23", .45)]), (33, "UNDER", KIT, 2.2, 0, []), (38, "UNDER", KIT, 3.2, 0, []), (45, "UNDER", KIT, 1.9, 0, []), (39, "UNDER", KIT, 3.9, 0, [], [("A", 0), ("B", 2.3)]), (34, "UNDER", KIT, 2.0, 0, []), (35, "UNDER", KIT, 1.5, 0, []), (36, "UNDER", KIT, 2.2, .55, [("L24", .7)]),
+ (14, "UNDER", KIT, 2.2, .3, [("L11", .16)]), (15, "UNDER", KIT, 2.1, .5, [("L12", .15)]), (16, "HANDS", KIT, 1.8, 0, []), (37, "UNDER", KIT, 2.3, 0, []), (17, "SUPPER", WARM, 4.0, 1.45, [("L19", 1.35)], [("A", 0), ("B", ("word", "L19", 3, -.04))]),
  (18, "CHEST", KIT, 4.2, .4, [("L20", 2.1)], [("A", 0), ("C", .92), ("B", ("line", "L20", -.12)), ("D", ("word", "L20", 8, -.08))]), (19, "GREY", KIT, 2.4, .4, [("L15", .2)], [("A", 0), ("B", ("word", "L15", 5, -.05))]),
- (21, "BEDTOP", BED, 3.2, .75, [("L16", .1)]), (22, "OVER", BED, 2.8, .3, [("L17", .15)]), (23, "NELL", BED, 2.4, 1.6, [("L18", .3)]), (24, "LAST", BED, 4.7, 0, [], [("A", 0), ("B", 1.3)])]
+ (21, "BEDTOP", BED, 3.2, .75, [("L16", .1)]), (40, "PILLOW", BED, 3.4, .9, [("L26", .25)]), (41, "HANDS", BED, 3.1, 0, [], [("A", 0), ("B", 1.9)]), (44, "PILLOW", BED, 2.1, 0, []), (42, "PILLOW", BED, 3.0, 0, []), (43, "PILLOW", BED, 1.6, 0, []), (22, "OVER", BED, 2.8, .3, [("L17", .15)]), (23, "NELL", BED, 2.4, 1.6, [("L18", .3)]), (24, "LAST", BED, 5.0, 0, [], [("A", 0), ("B", 1.3)])]
 F = lambda t: round(round(t * 30) / 30, 4)
 lines = {l[0]: l for l in json.load(open(HERE + "/lines.json"))["lines"]}
 def take(i):   # -> dur, voiced runs, words (all relative to the take's start)

@@ -134,5 +134,5 @@ export function bedStool(t, o = {}) {
   for (const q of [-0.36, 0.36]) s += shape(poly([[x + q * w - 24, y + 30], [x + q * w + 24, y + 30], [x + q * w * 1.12 + 24, 2020], [x + q * w * 1.12 - 24, 2020]]), M.table, fl(poly([[x + q * w + 6, y], [x + q * w + 60, y], [x + q * w + 70, 2020], [x + q * w * 1.12 + 6, 2020]]), M.tableD, 0.85), 7);
   s += shape(curve([[x - w / 2, y - 4], [x - w / 2, y + 34], [x - w * 0.3, y + 64], [x, y + 74], [x + w * 0.3, y + 64], [x + w / 2, y + 34], [x + w / 2, y - 4]]), M.tableD, "", 7) + `<ellipse cx="${x}" cy="${y}" rx="${w / 2}" ry="42" fill="${M.table}" stroke="${E.ink}" stroke-width="7"/><ellipse cx="${x - 12}" cy="${y - 3}" rx="${w * 0.42}" ry="31" fill="${M.tableL}" opacity=".5"/>`;
   const K = PR.knife({ x: x + 62, y: y + 14, w: 230, ang: -4, glint: o.glint ?? 0 }), O = PR.onion({ x: x + 78, y: y - 46, w: 112 }), C = PR.candle({ x: x - 78, y: y - 262, h: 270, t, lit: c, lean: o.lean ?? 0, smoke: o.smoke });
-  return s + `<ellipse cx="${x + 84}" cy="${y + 6}" rx="54" ry="9" fill="${E.ink}" opacity=".4"/>` + O.svg + K.svg + C.glow + C.svg;
+  return s + (o.empty ? "" : `<ellipse cx="${x + 84}" cy="${y + 6}" rx="54" ry="9" fill="${E.ink}" opacity=".4"/>` + O.svg + K.svg) + C.glow + C.svg;
 }

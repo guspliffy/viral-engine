@@ -25,14 +25,16 @@ export const dark = (a, c = "#0b0820") => (a > 0.005 ? `<rect x="-200" y="-200" 
 
 // ============================================================ THE BED, from the side of the pillows: 1, 4, 5, 9A, 11, 12, 22
 function over(q, t) {
-  const c = q.candle ?? 1; if (c < 1) UH.dimPeople(1 - c); const H = UH.home("BEDSIDE", t, { candle: c, wind: 1, knees: q.knees ?? 1 });
+  const c = q.candle ?? 1; if (c < 1) UH.dimPeople((1 - c) * (q.dawn ? 0.45 : 1)); UH.setDawn(q.dawn ?? 0); const H = UH.home("BEDSIDE", t, { candle: c, wind: 1, knees: q.knees ?? 1 }); UH.setDawn(0);
   const T = q.T ? tom("bedSit", { x: 285, y: 1010, k: 450, yaw: 26, roll: -20, pitch: -8, ...q.T }, { t, clap: 0, breath: 1.4, ...q.tb }, q.th) : null;
   const R = q.R ? rose(q.R.pose ?? "bedReach", { x: 590, y: 690, k: 450, ...q.R }, { t, stage: 2, rim: null, handHole: q.stage === 3 ? 1 : 0, ...q.rb, ...(q.onMouth ? { far: { mouth: [T.head.mouth[0] + (q.onMouth[0] ?? 0), T.head.mouth[1] + (q.onMouth[1] ?? 0)], ang: q.handAng } } : {}) }, q.rh) : null;
   const up = q.lift ?? 0, box = { box: [-120, 100, 1320, 1900] };
   const N = q.N ? q.N(T, R) : null;
   return cam(q.cam, H.back + (R ? lit(R.under, { ...MOON, ...box }) : "") + (q.behind ?? "") + (T ? lit(T.under, { ...MOON, ...box, sh: 18 }) : "") + (N?.under ?? "") + (q.light ? q.light(T, R) : "") + (q.handsOver ? "" : R ? lit(R.handsUnder + R.hands, { ...MOON, ...box, sh: 10, rim: 0.5 }) : "") +
-    `<g transform="translate(0 ${up})">${H.mid}</g>` + (T && !q.noHand ? T.handsUnder + T.hands : "") + (N?.over ?? "") + (q.handsOver && R ? lit(R.handsUnder + R.hands, { ...MOON, ...box, sh: 10, rim: 0.5 }) : "") + (q.front ? q.front(T, R) : "") + K.bedStool(t, { candle: c, lean: q.lean, smoke: q.smoke, glint: q.glint }) + H.over);
+    `<g transform="translate(0 ${up})">${H.mid}</g>` + (T && !q.noHand ? T.handsUnder + T.hands : "") + (N?.over ?? "") + (q.handsOver && R ? lit(R.handsUnder + R.hands, { ...MOON, ...box, sh: 10, rim: 0.5 }) : "") + (q.front ? q.front(T, R) : "") + K.bedStool(t, { candle: c, lean: q.lean, smoke: q.smoke, glint: q.glint, empty: q.dawn }) + H.over + (q.dawn ? dawnLight(q.dawn) : ""));
 }
+// grey morning: pale air and one shaft of light from the window (upper right)
+export const dawnLight = (u) => { const id = UG.uid("dw"); return `<linearGradient id="${id}" x1="1080" y1="100" x2="240" y2="1500" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#f3e4d8" stop-opacity="${r1(5.5 * u) / 10}"/><stop offset="1" stop-color="#dfe6f2" stop-opacity="0"/></linearGradient><rect x="-200" y="-200" width="1480" height="2320" fill="#b4c0d4" opacity="${r1(16 * u) / 100}"/>${[0, 70, 140].map((q) => `<path d="M${820 + q} -200H1280V${700 - q}L${620 - q} 1900H${-60 + q}Z" fill="url(#${id})" opacity=".36"/>`).join("")}`; };
 // a fresh hole in her clay at the drip: opens in 8 f with a thread of steam. p in hh from the head
 const fresh = (u, p, r, k) => u <= 0 ? "" : RC.hole(p[0], p[1], r * k, { k, u, seed: 6, squash: 0.9 }) + (u > 0.3 ? "" : "");
 
@@ -93,7 +95,7 @@ const S = {
   // 22 ----------------------------------------------- picture 1 again, Nell in the middle
   22(t, x) { const s = x.s; return three({ near: seg(s, 0, x.d), talk: x.talk("L17", t), hand: go(s, 0.0, 0.6, 0.03), s, cam: [lerp(1.06, 1.18, seg(s, 0, x.d)), [520, 930], 0, 30] }, t); },
   // 23 ----------------------------------------------- "Tom?"
-  23(t, x) { const s = x.s, w = x.at("L18") - x.t0; return nellEyes({ open: lin(s, 0.05, 0.16), smile: seg(s, w + 0.15, w + 0.75), fill: seg(s, w + 0.1, w + 1.1), well: lin(s, w + 0.55, x.d), talk: x.talk("L18", t), cam: [lerp(1.0, 1.14, seg(s, 0, x.d)), [560, 960]] }, t); },
+  23(t, x) { const s = x.s, w = x.at("L18") - x.t0; return nellEyes({ dawn: 1, open: 1, look: [lerp(-0.45, -0.5, 0), lerp(0.75, -0.1, seg(s, w - 0.22, w - 0.04))], smile: seg(s, w + 0.15, w + 0.75), fill: seg(s, w + 0.1, w + 1.1), well: lin(s, w + 0.55, x.d), talk: x.talk("L18", t), cam: [lerp(1.0, 1.14, seg(s, 0, x.d)), [560, 960]] }, t); },
   // 24 ----------------------------------------------- tear, hand, lips
   24(t, x) { return x.framing === "A" ? under(t - x.f0, x.f1 - x.f0, t) : last(t - x.f0, x.f1 - x.f0, t); },
 };
@@ -319,30 +321,30 @@ function trio(q, t) {
 // 22: the first picture again, Nell in the middle
 function three(q, t) {
   const u = q.near;
-  return over({ stage: 3, T: { x: 150, y: 800, k: 430, yaw: 52, roll: 12, pitch: 8 }, R: { pose: "bedTurn", x: 640, y: 690, k: 430 }, noHand: true, rb: { u: 1, stage: 3, dx: lerp(200, 110, u), dy: lerp(-60, 90, u) }, tb: { clay: 1, breath: 0, near: { hide: true }, far: { hide: true } }, th: { expr: { name: "clayLook", bi: 0.05, bo: -0.025, ms: -0.6 }, look: [0.7, 0.8], talk: q.talk }, rh: { stage: 3, yaw: -58, roll: lerp(-30, -40, u), pitch: 8, expr: { name: "hungry", mo: 0.05 }, look: [-0.8, 0.7], hair: { len: 2.4 } },
-    N: (T) => { const h = nellHead({ x: 545, y: 1075, k: 350, yaw: 6, roll: 8, pitch: -4, expr: { name: "tearHeld", open: 0 }, blink: 1, fill: 1, tears: 0, t, plait: { side: "back", shoulder: "left" } }), g = `<path d="${curve([[380, 1390], [440, 1300], [545, 1270], [660, 1300], [730, 1400], [740, 1560], [360, 1560]])}" fill="${M.gown}" stroke="${E.ink}" stroke-width="7"/>`;
+  return over({ stage: 3, T: { x: 150, y: 800, k: 430, yaw: 52, roll: 12, pitch: 8 }, R: { pose: "bedTurn", x: 640, y: 690, k: 430 }, noHand: true, rb: { u: 1, stage: 3, dx: lerp(200, 110, u), dy: lerp(-60, 90, u) }, tb: { clay: 1, breath: 0, near: { hide: true }, far: { hide: true } }, th: { expr: { name: "clayLook", bi: 0.05, bo: -0.025, ms: -0.6 }, look: [0.7, 0.8], talk: q.talk }, rh: { stage: 3, yaw: -58, roll: lerp(-30, -40, u), pitch: 8, expr: { name: "hungry", mo: 0.05 }, look: [-0.8, 0.7], hair: { len: 2.4 } }, candle: 0.3, dawn: 1,
+    N: (T) => { const h = nellHead({ x: 545, y: 1075, k: 350, yaw: 6, roll: 8, pitch: -4, expr: { name: "tearHeld", open: 1.02, mo: 0.004 }, look: [-0.45, 0.95], blink: blinkAt(t, 4), fill: 0.7, tears: 0, dy: 2.5 * Math.sin(t * 27) * Math.max(0, Math.sin(t * 3)), t, plait: { side: "back", shoulder: "left" } }), g = `<path d="${curve([[380, 1390], [440, 1300], [545, 1270], [660, 1300], [730, 1400], [740, 1560], [360, 1560]])}" fill="${M.gown}" stroke="${E.ink}" stroke-width="7"/>`;
       const p = [lerp(300, 405, q.hand), lerp(1480, 1330, q.hand)], sq = 0.62, P = K.palmEdge(p, 330, { ang: 62, clay: 1 }), a = (62 + 90) * Math.PI / 180, W = [p[0] + Math.cos(a) * 330 * 0.55, p[1] + Math.sin(a) * 330 * 0.55], sv = CU.sleeve({ from: [-60, 1330], via: [40, 1420], to: W, k: 430, who: "tom" }).svg;
       return { under: g + h.back + lit(h.front, { ...MOON, sh: 14 }), over: sv + P.svg }; }, cam: q.cam }, t);
 }
 // 24A: the same bed: Nell awake, Tom's hand under her eye, Rose's open lips under his hand
 function under(s, d, t) {
   const u = seg(s, 0, d);
-  return over({ stage: 3, T: { x: 190, y: 770, k: 430, yaw: 52, roll: 12, pitch: 8 }, noHand: true, tb: { clay: 1, breath: 0, near: { hide: true }, far: { hide: true } }, th: { expr: { name: "clayLook", bi: 0.05, bo: -0.025, ms: -0.6 }, look: [0.7, 0.9] },
+  return over({ candle: 0.3, dawn: 1, stage: 3, T: { x: 190, y: 770, k: 430, yaw: 52, roll: 12, pitch: 8 }, noHand: true, tb: { clay: 1, breath: 0, near: { hide: true }, far: { hide: true } }, th: { expr: { name: "clayLook", bi: 0.05, bo: -0.025, ms: -0.6 }, look: [0.7, 0.9] },
     N: () => { const n = nellHead({ x: 560, y: 860, k: 380, yaw: -34, roll: 10, pitch: 2, expr: { name: "calm", open: 1.05, ms: 0.9, wet: 1, red: 0.6 }, look: [-0.8, -0.1], fill: 1, tears: 0, t, plait: { side: "back", shoulder: "left" } }), g = `<path d="${curve([[400, 1190], [460, 1090], [560, 1060], [680, 1090], [750, 1200], [760, 1460], [380, 1460]])}" fill="${M.gown}" stroke="${E.ink}" stroke-width="7"/>`, e = n.at.lash, p = [e[0] + 6, e[1] + 240];
       const P = K.palmEdge(p, 380, { ang: 70, clay: 1 }), a = 160 * Math.PI / 180, W = [p[0] + Math.cos(a) * 209, p[1] + Math.sin(a) * 209], sv = CU.sleeve({ from: [-60, 1290], via: [90, 1330], to: W, k: 430, who: "tom" }).svg;
       const hd = { k: 500, yaw: 56, roll: -52, pitch: 0, stage: 3 }, m0 = roseHead({ x: 0, y: 0, ...hd, t }).at.mouth, R = roseHead({ x: p[0] + 10 - m0[0], y: p[1] + lerp(368, 352, u) - m0[1], ...hd, expr: { name: "hungry", mo: 0.09, mw: 1.1 }, look: [-0.3, -1], t, hair: { len: 2.4 } });
       return { under: g + n.back + lit(n.front, { ...MOON, sh: 14 }), over: `<g>${R.back + lit(R.front, { ...MOON, sh: 16, box: [-120, 300, 1320, 2200] })}</g>` + sv + P.svg + RC.tear({ mode: "hang", from: [e[0], e[1] - 6], to: e, u: 0.5 + 0.3 * u, k: 430, size: 54, t }) }; }, cam: [lerp(1.04, 1.16, u), [520, 1080]] }, t);
 }
 // 23: Nell's eyes
-function nellEyes(q, t) {
-  const H = UH.home("LIPS", t), k = 1240, e = q.open;
+export function nellEyes(q, t) {
+  UH.setDawn(q.dawn ?? 0); const H = UH.home("LIPS", t); UH.setDawn(0); const k = 1240, e = q.open;
   const pil = `<path d="${curve([[-140, 520], [200, 380], [640, 340], [1000, 420], [1240, 560], [1240, 2060], [-140, 2060]])}" fill="${M.pillow}" stroke="${E.ink}" stroke-width="10"/><path d="${curve([[-140, 1500], [300, 1640], [800, 1620], [1240, 1460], [1240, 2060], [-140, 2060]])}" fill="${M.pillowD}" opacity=".7"/>`;
-  const h = nellHead({ x: 540, y: 1010, k, yaw: -6, roll: 8, pitch: 0, expr: { from: { name: "tearHeld", open: e }, to: { name: "calm", open: 1.1, ms: 0.9, bi: 0.05, bo: -0.01, wet: 1, red: 0.6, mw: 1.05, bl: 0.7 }, u: q.smile }, look: [tk(e, [[0, 0], [1, -0.5]]), -0.1], fill: q.fill, talk: q.talk, blink: 1 - e, t, plait: { none: true, side: "back" } });
-  const p = h.at.lash; return cam(q.cam, H.back + pil + h.back + lit(h.front, { ...MOON, sh: 26 }) + `<path d="${curve([[-140, 1720], [120, 1660], [420, 1700], [700, 1672], [1000, 1712], [1240, 1668], [1240, 2100], [-140, 2100]])}" fill="${M.qplum}" stroke="${E.ink}" stroke-width="11"/><path d="M-90 1752Q420 1770 700 1740T1170 1744" fill="none" stroke="${M.qcream}" stroke-width="7" stroke-dasharray="22 16"/>` + [[-60, M.qgold], [190, M.qblue], [440, M.qred], [690, M.qgreen], [940, M.qgold]].map(([a, c], i) => `<path d="M${a} ${1800 + (i % 2) * 10}h222v320h-222Z" fill="${c}" stroke="${M.qcream}" stroke-width="6" stroke-dasharray="18 12"/>`).join("") + (q.well > 0 ? RC.tear({ mode: "hang", from: [p[0], p[1] - 14], to: p, u: q.well, k: 900, size: lerp(40, 130, ease(q.well)), t }) : ""));
+  const h = nellHead({ x: 540, y: 1010, k, yaw: -6, roll: 8, pitch: 0, expr: { from: { name: "tearHeld", open: e, mo: q.mo ?? 0 }, to: q.asleep ? { name: "calm", open: 0, arc: -0.6, ms: 0.95, bi: 0.03, bo: -0.01, mw: 1.05, bl: 0.7 } : { name: "calm", open: 1.1, ms: 0.9, bi: 0.05, bo: -0.01, wet: 1, red: 0.6, mw: 1.05, bl: 0.7 }, u: q.smile }, look: q.look ?? [tk(e, [[0, 0], [1, -0.5]]), -0.1], fill: q.fill, talk: q.talk, blink: 1 - e, t, plait: { none: true, side: "back" } });
+  const p = h.at.lash; return cam(q.cam, H.back + pil + h.back + lit(h.front, { ...MOON, sh: 26 }) + `<path d="${curve([[-140, 1720], [120, 1660], [420, 1700], [700, 1672], [1000, 1712], [1240, 1668], [1240, 2100], [-140, 2100]])}" fill="${M.qplum}" stroke="${E.ink}" stroke-width="11"/><path d="M-90 1752Q420 1770 700 1740T1170 1744" fill="none" stroke="${M.qcream}" stroke-width="7" stroke-dasharray="22 16"/>` + [[-60, M.qgold], [190, M.qblue], [440, M.qred], [690, M.qgreen], [940, M.qgold]].map(([a, c], i) => `<path d="M${a} ${1800 + (i % 2) * 10}h222v320h-222Z" fill="${c}" stroke="${M.qcream}" stroke-width="6" stroke-dasharray="18 12"/>`).join("") + (q.well > 0 ? RC.tear({ mode: "hang", from: [p[0], p[1] - 14], to: p, u: q.well, k: 900, size: lerp(40, 130, ease(q.well)), t }) : "") + (q.dawn ? dawnLight(q.dawn * 0.8) : ""));
 }
 // 24: one line from top to bottom: tear, hand, lips. The hand waits on its edge; it turns its palm up to catch the falling tear, and only then the hole is seen
 function last(s, d, t) {
-  const X = 560, yE = 330, yH = 850, yL = 1440, let_ = d - 1.5, f = lin(s, let_, let_ + 0.86), close = seg(s, let_ + 0.72, d - 0.12), H = UH.home("LIPS", t, { candle: 0.75 });
+  const X = 560, yE = 330, yH = 850, yL = 1440, let_ = d - 1.5, f = lin(s, let_, let_ + 0.86), close = seg(s, let_ + 0.72, d - 0.12), H = (UH.setDawn(1), UH.home("LIPS", t, { candle: 0.75 })); UH.setDawn(0);
   const m0 = roseHead({ x: 0, y: 0, k: 900, yaw: 74, roll: -74, stage: 3, t }), n0 = nellHead({ x: 0, y: 0, k: 1000, yaw: -40, roll: 60, t }); const lp = n0.at.lash;
   const R = roseHead({ x: X - m0.at.mouth[0], y: yL - m0.at.mouth[1], k: 900, yaw: 74, roll: -74, stage: 3, expr: { name: "hungry", mo: lerp(0.1, 0.02, close), mw: 1.1 }, look: [-0.9, -0.3], t, hair: { len: 1.8 } });
   const N = nellHead({ x: X - lp[0], y: yE - lp[1], k: 1000, yaw: -40, roll: 60, expr: { name: "calm", open: 1.0, ms: 0.6, wet: 1, red: 0.6 }, look: [-0.4, 0.3], fill: 1, t, plait: { none: true, side: "back" } });
@@ -351,7 +353,7 @@ function last(s, d, t) {
   const flat = (g) => `<g transform="translate(0 ${r1(yH + hv)}) scale(1 ${edge ? 1 : r1(lerp(0.32, 0.58, up) * 100) / 100}) translate(0 ${r1(-yH - hv)})">${g}</g>`;   // the hand lies level in the air, seen a little from above
   const pan = tk(s, [[0, 330], [1.2, 0]]), z = lerp(1.18, 1.0, seg(s, 0, 1.4));
   const under = y > yH - 10 && s >= let_;      // the drop is behind the hand once it is in the hole: seen through it, then under it
-  return `<rect x="-90" y="-90" width="1260" height="2100" fill="${mix(M.night, "#2a2466", 0.5)}"/>` + cam([z, [X, 900], 0, pan], H.back + R.back + lit(R.front, { ...MOON, sh: 24, box: [-120, -400, 1320, 2700] }) + (edge ? "" : flat(`<circle cx="${X}" cy="${r1(yH + hv)}" r="104" fill="#140c2c" opacity=".88"/>`)) + (under ? tr : "") + flat(sv + P.svg) + N.back + lit(N.front, { ...MOON, sh: 22, box: [-120, -900, 1320, 2700] }) + (under ? "" : tr)) + dark(lin(s, d - 0.1, d - 0.02), "#000000");
+  return `<rect x="-90" y="-90" width="1260" height="2100" fill="${mix(M.night, "#2a2466", 0.5)}"/>` + cam([z, [X, 900], 0, pan], H.back + R.back + lit(R.front, { ...MOON, sh: 24, box: [-120, -400, 1320, 2700] }) + (edge ? "" : flat(`<circle cx="${X}" cy="${r1(yH + hv)}" r="104" fill="#140c2c" opacity=".88"/>`)) + (under ? tr : "") + flat(sv + P.svg) + N.back + lit(N.front, { ...MOON, sh: 22, box: [-120, -900, 1320, 2700] }) + (under ? "" : tr)) + dawnLight(0.8) + dark(lin(s, d - 0.1, d - 0.02), "#000000");
 }
 
 export const HAS = [...Object.keys(S), ...Object.keys(HIDE)].map(Number);

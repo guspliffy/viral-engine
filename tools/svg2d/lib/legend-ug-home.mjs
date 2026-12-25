@@ -146,12 +146,14 @@ function gridMap(us, vs, G) {
 }
 
 // ---------------------------------------------------------------- shared pieces of the room
+let DAWN = 0; export const setDawn = (u) => { DAWN = clamp(u); };      // 0 night .. 1 grey morning in every window (the scene sets it before home() and back to 0 after it)
 function sky(x0, y0, x1, y1, t, wind, moon, seed = 5) {
   let s = fill(rc(x0, y0, x1, y1, 1, 0), M.glass) + fill(poly([[x0, lerp(y0, y1, 0.52)], [lerp(x0, x1, 0.4), lerp(y0, y1, 0.47)], [x1, lerp(y0, y1, 0.55)], [x1, y1], [x0, y1]]), M.glass2, 0.55);
   let st = ""; for (let i = 0; i < 9; i++) st += dotD(lerp(x0, x1, hash(seed + i * 3)), lerp(y0, y1, 0.6 * hash(seed + i * 5))); s += line(st, M.star, 3.4, 0.8);
   const cl = (y, w, sp, i) => { const span = x1 - x0 + 2 * w, x = x0 - w + ((hash(seed + i * 9) * span + t * sp * wind) % span); return `M${f(x - w)},${f(y)}q${f(w * 0.7)},-9 ${f(w)},-10q${f(w * 0.6)},2 ${f(w)},8q-${f(w * 0.5)},10 -${f(w)},9q-${f(w * 0.6)},2 -${f(w)},-7z`; };
   if (moon) s += UG.lightBlobs(moon.x, moon.y, [moon.r * 1.9, moon.r * 1.42], M.halo, [0.24, 0.3], 3) + fill(ell(moon.x, moon.y, moon.r, moon.r, 7, 0.012, 16), M.moonDisc) + fill([[-0.42, -0.5, 0.13], [-0.1, -0.36, 0.17], [0.55, 0.05, 0.16], [-0.5, 0.25, 0.11], [0.2, 0.5, 0.14], [0.62, -0.48, 0.09], [-0.18, 0.66, 0.08]].map(([a, b, q], i) => ell(moon.x + a * moon.r, moon.y + b * moon.r, q * moon.r, q * moon.r * 1.15, i + 4, 0.12, 8)).join(""), M.moonPit, 0.75);
   s += fill([0.12, 0.3, 0.46, 0.58].map((q, i) => cl(lerp(y0, y1, q), (x1 - x0) * (0.13 + 0.08 * hash(i + seed)), 5 + 3 * i, i)).join(""), M.cloud, 0.75);
+  if (DAWN > 0) s += fill(rc(x0, y0, x1, y1, 1, 0), "#b9c4d8", 0.72 * DAWN) + fill(poly([[x0, lerp(y0, y1, 0.62)], [x1, lerp(y0, y1, 0.55)], [x1, y1], [x0, y1]]), "#e9cdbb", 0.6 * DAWN);
   return s;
 }
 // a leafy twig outside or in a jug: from (x, y) up; lean in rad
