@@ -13,7 +13,8 @@
 import * as KL from "./legend-ko-look.mjs";
 const { M, E, INK, mix, hash, lerp, clamp } = KL;
 // ---------------------------------------------------------------- pens (as legend-cl-props.mjs, with this film's ids)
-export const rnd = (v) => Math.round(v * 10) / 10, r2 = (v) => Math.round(v * 100) / 100, jit = (s, a = 1) => (hash(s) * 2 - 1) * a, smooth = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+let DEC = 10; export const prec = (d) => { const o = DEC; DEC = d; return o; };      // digits of path points: 1 = whole px, for things that never move (grain, straw)
+export const rnd = (v) => Math.round(v * DEC) / DEC, r2 = (v) => Math.round(v * 100) / 100, jit = (s, a = 1) => (hash(s) * 2 - 1) * a, smooth = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 const rel = (dx, dy) => (dx < 0 ? "" : " ") + dx + (dy < 0 ? "" : " ") + dy;
 export const P = (pts, close = true) => { let x = rnd(pts[0][0]), y = rnd(pts[0][1]), d = `M${x} ${y}l`; for (let i = 1; i < pts.length; i++) { const X = rnd(pts[i][0]), Y = rnd(pts[i][1]); d += rel(rnd(X - x), rnd(Y - y)); x = X; y = Y; } return d + (close ? "Z" : ""); };
 export const C = (pts, close = true, ten = 0.5) => { const N = pts.length, at = (i) => (close ? pts[(i + N) % N] : pts[clamp(i, 0, N - 1)]); let x = rnd(pts[0][0]), y = rnd(pts[0][1]), d = `M${x} ${y}c`;
@@ -43,14 +44,14 @@ export function face(q) { const [[x0, y0], [x1, y1], [x2, y2], [x3, y3]] = q, sx
 export const taperLine = (pts, w, w0 = 0.2, w1 = 0.1) => { const N = pts.length, L = [], R = []; for (let i = 0; i < N; i++) { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(N - 1, i + 1)], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, s = i / (N - 1), q = w * (lerp(w0, w1, s) + (1 - lerp(w0, w1, s)) * Math.sin(Math.PI * s)) / 2; L.push([pts[i][0] - dy / l * q, pts[i][1] + dx / l * q]); R.push([pts[i][0] + dy / l * q, pts[i][1] - dx / l * q]); } return C([...L, ...R.reverse()], true, 0.4); };
 const off = (x, y, m = 135) => x < -m || x > 1080 + m || y < -m || y > 1920 + m;
 // a wooden board on a face: f(u, v), the grain runs along u ("u") or v ("v"). n strokes, len 0..1, w line px, knots: number, edge: light on its upper / left edge
-export function wood(f, o = {}) { const { c = M.beam, d = M.beamD, l = M.beamL, n = 14, len = 0.35, w = 2.4, seed = 1, dir = "u", knots = 0, a = 0.75, amp = 0.02, la = 0.35, tone = 3 } = o, F = dir === "u" ? f : (u, v) => f(v, u); let D = "", L = "", T = "", T2 = "", K = "";
+export function wood(f, o = {}) { const o_ = prec(1), { c = M.beam, d = M.beamD, l = M.beamL, n = 14, len = 0.35, w = 2.4, seed = 1, dir = "u", knots = 0, a = 0.75, amp = 0.02, la = 0.35, tone = 3 } = o, F = dir === "u" ? f : (u, v) => f(v, u); let D = "", L = "", T = "", T2 = "", K = "";
   const kn = Array.from({ length: knots }, (_, i) => [0.1 + 0.8 * hash(seed * 3.3 + i * 5), 0.25 + 0.5 * hash(seed * 1.7 + i * 9)]);
   for (let i = 0; i < tone; i++) { const v = hash(seed + i * 3.1), h = 0.08 + 0.2 * hash(seed + i * 4.7), u0 = hash(seed + i * 7.3) * 0.8 - 0.1, u1 = u0 + 0.25 + 0.4 * hash(seed + i * 2.9), p = C([F(u0, v), F((u0 + u1) / 2, v - h * 0.4), F(u1, v + h * 0.2), F((u0 + u1) / 2, v + h * 0.7)]); if (i % 2) T2 += p; else T += p; }
   for (let i = 0; i < n; i++) { const v0 = (i + 0.5 + jit(seed + i * 1.3, 0.45)) / n, L0 = len * (0.35 + 1.1 * hash(seed + i * 5.1)), u0 = hash(seed + i * 2.7) * 1.1 - 0.1, u1 = Math.min(1, u0 + L0); if (u1 < 0.02) continue; const m = Math.max(3, Math.min(6, Math.round((u1 - u0) * 9))), pts = []; let vis = false;
     for (let j = 0; j < m; j++) { const u = clamp(lerp(u0, u1, j / (m - 1))); let v = v0 + amp * Math.sin(u * 9 + seed + i * 0.4) * 0.6 + jit(seed + i * 11 + j, amp * 0.35); for (const [ku, kv] of kn) { const q = (v - kv), e = Math.exp(-Math.pow((u - ku) / 0.045, 2)); v += Math.sign(q || 1) * e * 0.16 * Math.exp(-Math.abs(q) * 5); } const p = F(u, clamp(v, 0.01, 0.99)); if (!off(...p)) vis = true; pts.push(p); }
     if (vis) { if (hash(seed + i * 8.9) < 0.74) D += O(pts); else L += O(pts); } }
   for (const [ku, kv] of kn) { const p = F(ku, kv), q = F(ku + 0.012, kv), r = F(ku, kv + 0.09), rx = Math.max(2, Math.hypot(q[0] - p[0], q[1] - p[1]) ), ry = Math.max(2, Math.hypot(r[0] - p[0], r[1] - p[1])); if (!off(...p)) K += dir === "u" ? oval(p[0], p[1], rx, ry) : oval(p[0], p[1], ry, rx); }
-  return fill(T, mix(c, d, 0.55), 0.6) + fill(T2, mix(c, l, 0.3), 0.45) + line(D, d, w, a) + line(L, l, w * 0.85, la) + (K ? fill(K, d, 0.9) + line(K, INK, w * 0.7, 0.5) : ""); }
+  prec(o_); return fill(T, mix(c, d, 0.55), 0.6) + fill(T2, mix(c, l, 0.3), 0.45) + line(D, d, w, a) + line(L, l, w * 0.85, la) + (K ? fill(K, d, 0.9) + line(K, INK, w * 0.7, 0.5) : ""); }
 // ---------------------------------------------------------------- the candle
 const sn = Math.sin;
 export const flicker = (t, seed = 1) => { const s = seed * 2.1, a = 0.5 + 0.5 * (0.45 * sn(t * 7.3 + s) + 0.3 * sn(t * 12.7 + s * 1.7) + 0.25 * sn(t * 19.1 + s * 0.6)), d = Math.pow(0.5 + 0.5 * sn(t * 1.13 + s * 1.3) * sn(t * 0.71 + s), 10); return clamp(0.78 + 0.22 * a - 0.3 * d); };
