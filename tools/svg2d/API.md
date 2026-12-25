@@ -212,6 +212,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - solcheck.mjs: node tools/svg2d/solcheck.mjs <answer.md> <video.mp4> <outdir> [--w 270] [--step 0.1] [--before <old draft.mp4>] [--round 1]
 - speed.mjs: node tools/svg2d/speed.mjs <final-1x.mp4> [--speed 1.08] -> <final-1x>-1.08x.mp4 next to it (pitch kept)
 - stranger.mjs: node tools/svg2d/stranger.mjs <STORY.md> <lines.json> > <out file>
+- strangerfilm.mjs: node tools/svg2d/strangerfilm.mjs <board.mjs> <out dir> [--timing <timing.json>]
 - strips.mjs: node tools/svg2d/strips.mjs <board.mjs> <video.mp4> <outdir> [--fps 12] [--cols 8] [--w 180] [--shots 2,13a]
 - triage.mjs: node tools/svg2d/triage.mjs <board.mjs> --precheck <PRECHECK.md> [--sol <sol answer.md>] [--warns <file>] [--out <dir>]
 - wordcheck.mjs: node tools/svg2d/wordcheck.mjs <folder with L01.wav + L01.words.json ...> [--fix]
