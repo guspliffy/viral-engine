@@ -1,0 +1,10 @@
+intended S13 ARM_POP shiro.R he slaps his own hand on his mouth in 0.2 s (the shot), then crawls at us while he grows from k 260 to 420
+intended S13 HAND_POP shiro.R the slap: 0.2 s from his belt to his mouth, looked at 12 fps
+intended S13 ARM_POP shiro.L he drops on all fours and crawls at us: the arm grows with him (k 260 to 420), smooth at 12 fps
+intended S13 HAND_POP shiro.L the hand goes down to the ground as he drops, below the frame edge
+intended S13 LEG_POP shiro.L crawl towards the camera, legs are below the frame
+intended S13 LEG_POP shiro.R crawl towards the camera, legs are below the frame
+intended S08b HAND_IN_FACE shiro.R the shot itself: his open hand in front of his face, "like this"
+intended S10 WRIST_BEND ghost.L its hand hangs over the front edge of the counter, the forearm goes down behind it: the bend is hidden by the wood
+intended S10 WRIST_BEND ghost.R its hand hangs over the front edge of the counter, the forearm goes down behind it: the bend is hidden by the wood
+intended S10 FOOT_UP shiro.L feet far below the frame
