@@ -27,7 +27,7 @@ export const MOVES = [
   { id: "S23", dur: 1.0, mood: "cold", draw: (t) => { const V = KP.VIEWS.YUIGRAB.people.yui, h = yuiHead({ x: V[0], y: V[1], k: V[2], expr: "seen", t }); return inRoom("YUIGRAB", { t, candle: 0.3, behind: h.back + `<path d="M130 1420C140 1230 260 1130 360 1090L520 1090C640 1110 760 1130 800 1420Z" fill="${KL.M.card}" stroke="${KL.E.ink}" stroke-width="9"/>` + h.front }, "", KH.handAtUs({ u: clamp((t - 0.15) / 0.65), t }).svg); } },
   { id: "S26", dur: 0.8, mood: "cold", draw: (t) => `<rect width="1080" height="1920" fill="${KL.E.vig}"/>` + KH.armTo({ who: "yui", tip: [800, 640], ang: -62, k: 230, ky: 230, from: [300, 1500], light: [-0.6, 0.6], h0: 0.4 }).svg + KH.sleeveGrip({ at: [498, 1130], r: 82, ang: -62, u: clamp(t / 0.5), side: -1, t }).svg },
 ];
-export const W = 1080, H = 1920, FPS = 30, TIMELINE = []; { let T = 0; for (const m of MOVES) { TIMELINE.push({ id: m.id, t0: T, t1: T + m.dur, start: T, end: T + m.dur }); T += m.dur; } }
+export const W = 1080, H = 1920, FPS = 30, TIMELINE = []; { let T = 0; for (const m of MOVES) { TIMELINE.push({ id: m.id, at: T, t0: T, t1: T + m.dur, start: T, end: T + m.dur }); T += m.dur; } }
 export const DUR = TIMELINE[TIMELINE.length - 1].t1, CUTS = [];
 export function frame(m, t) { KL.resetIds(); KL.mood(m.mood); return KL.defs() + m.draw(t) + KL.grade() + KL.vignette(); }
 export function draw(t) { let i = TIMELINE.findIndex((s) => t < s.t1); if (i < 0) i = TIMELINE.length - 1; return frame(MOVES[i], t - TIMELINE[i].t0); }
