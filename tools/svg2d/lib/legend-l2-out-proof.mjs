@@ -5,6 +5,7 @@ import { mkdirSync } from "node:fs";
 import * as LB from "./legend-lb-look.mjs";
 import * as L2 from "./legend-l2-plan.mjs";
 import * as K from "./legend-lb-farm2.mjs";
+import * as PR from "./legend-lb-props.mjs";
 import { boxLock } from "./legend-l2-lock.mjs";
 const A = process.argv.slice(2), opt = (k, d) => { const i = A.indexOf(k); return i < 0 ? d : A.splice(i, 2)[1]; }, OUT = opt("--out", "/mnt/project-files/videos/folklore-legend/lobizon-redo/sheets"), W0 = +opt("--w", 0), NAME = opt("--name", ""), cmd = A[0];
 const OV = await import("./legend-l2-out.mjs").catch((e) => { if (e.code !== "ERR_MODULE_NOT_FOUND") throw e; return null; }), DG = await import("./legend-l2-dogs.mjs").catch((e) => { if (e.code !== "ERR_MODULE_NOT_FOUND") throw e; return null; });
@@ -19,9 +20,19 @@ if (cmd === "lock") {
   st.forEach((q, i) => { LB.resetIds; s += one(260 + i * 600, 1300, 230, i % 2 ? 1 : -1, q); });
   tiles = [{ s: svg(s, 2400, 1600), kb: 0 }]; cols = 1; tw = 1200; th = 800;
 }
+const T = (v, o = {}, t = 1, ov = true) => { LB.resetIds(); LB.mood("night"); const S = OV.out(v, t, o), kb = Buffer.byteLength(S.back + S.mid + S.front + S.light) / 1024, people = ov ? ovals(v) : ""; let dg = ""; if (DG && ov) { if (v === "VIGIL") dg = DG.dogs2(t, { mode: "sit", at: L2.VIEWS.VIGIL.dogs }).svg; if (v === "DOGS") dg = DG.dogs2(t, { mode: o.u != null ? "run" : "stare", u: o.u ?? 0 }).svg; if (v === "KEYCH") dg = DG.dogsFar(t, S.at("dogs")).svg; }
+  const L = L2.VIEWS[v].lantern, la = L && ov ? PR.lantern({ ...L, burn: 1, pool: 0 }) : null, mid = ["GAPB", "BEND", "ARM"].includes(v) ? S.mid + people : people + S.mid;
+  return { name: `${v} ${JSON.stringify(o)} t${t}`, kb, lum: true, s: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">${LB.defs()}${S.back}${dg}${la ? la.back : ""}${mid}${la ? la.front : ""}${S.front}${S.light}${LB.grade()}${LB.vignette()}${LB.grain(3)}</svg>` }; };
+if (cmd === "out1") tiles = [T("BARN"), T("KEYF"), T("SWING"), T("LOCKB", { bolts: [1, 0], key: 1 }), T("MAMAKEY", { lamp: 1 }), T("MAMAC", { bump: 1, dust: 0.3 }), T("BRUNOC"), T("VIGIL")];
+if (cmd === "out2") tiles = [T("GAPB"), T("BEND"), T("ARM"), T("KEYCH"), T("DOGS", { pass: 0.5 }), T("YARD", { split: 0.62 }), T("KEYMISS", { key: 0 }), T("LANT")];
+if (cmd === "swing") { tiles = [160, 150, 138, 124, 108, 100, 96, 92, 84, 68, 44, 0].map((a, i) => T("SWING", { a, dust: a ? 0 : 0.2 }, i / 12)); cols = 6; tw = 200; th = 355; }
+if (cmd === "one") { tiles = A.slice(1).map((q) => { const m = q.match(/^([A-Z]+)(?::(\{.*\}|))?(?::([\d.]+))?$/); return T(m[1], m[2] ? JSON.parse(m[2]) : {}, m[3] ? +m[3] : 1, !process.env.BARE); }); cols = Math.min(4, tiles.length); }
+if (cmd === "run") { tiles = Array.from({ length: 12 }, (_, i) => T("DOGS", { u: i / 11 }, i / 12)); cols = 6; tw = 200; th = 355; }
 const { chromium } = createRequire(import.meta.url)("playwright"), br = await chromium.launch();
 if (W0) { th = Math.round(th * W0 / tw); tw = W0; }
 const pg = await br.newPage({ viewport: { width: tw * Math.min(cols, tiles.length), height: th * Math.ceil(tiles.length / cols) } });
 for (const q of tiles) if (/NaN|undefined/.test(q.s)) console.log("!! NaN / undefined in", q.name ?? cmd);
 await pg.setContent(`<style>body{margin:0;font-size:0;background:#222}</style>` + tiles.map((q) => `<img src="data:image/svg+xml;base64,${Buffer.from(q.s).toString("base64")}" width="${tw}" height="${th}">`).join("")); await pg.waitForFunction(() => [...document.images].every((i) => i.complete)); await pg.waitForTimeout(200);
+const lum = await pg.evaluate(() => [...document.images].map((i) => { const c = document.createElement("canvas"); c.width = 54; c.height = 96; const x = c.getContext("2d"); x.drawImage(i, 0, 0, 54, 96); const d = x.getImageData(0, 0, 54, 96).data; let s = 0; for (let k = 0; k < d.length; k += 4) s += 0.2126 * d[k] + 0.7152 * d[k + 1] + 0.0722 * d[k + 2]; return s / (d.length / 4) / 2.55; }));
+tiles.forEach((q, i) => q.lum && console.log(q.name.padEnd(50), q.kb.toFixed(0).padStart(4) + " KB", lum[i].toFixed(1) + " %"));
 mkdirSync(OUT, { recursive: true }); await pg.screenshot({ path: `${OUT}/${file}`, type: "jpeg", quality: 88 }); await br.close(); console.log(`${OUT}/${file}`);
