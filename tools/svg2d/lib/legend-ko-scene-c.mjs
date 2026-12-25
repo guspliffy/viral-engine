@@ -3,7 +3,8 @@
 //   board.mjs calls draw(shot, t, x) -> svg body (set, people, creature, light). HAS = the shots that stand. The board adds mood, grade, vignette, grain, captions.
 //   One function per camera (yuiF, pudF, sideF, topF, nearF, faceF) takes a plain STATE; SHOT[n](t, x) moves it. Every time hangs on x (word, voEnd, cue, f0, f1, t1): no board time, no shot length is typed.
 //   10 and 11A are ONE camera without a cut: laugh10() gives the state of both, so the jaw is wide open when it snaps.
-//   12B, 13, 14A are one camera too: the coin stays at the candle (KC.RAM) there, as in 12A and 15.
+//   12B, 13, 14A are one camera too. v10 (Mama at the door): 40 pours the wax, 42 brings the coin to the gate, so 12 to 15 have the coin at the GATE (x.coin) under cooling wax; 12A is only the claw.
+//   kit = the cameras and helpers for legend-ko-scene-m.mjs (shots 40-43).
 // ===================================================================
 import * as KL from "./legend-ko-look.mjs";
 import * as KP from "./legend-ko-plan.mjs";
@@ -47,7 +48,7 @@ const SHOT = {};
 function yuiF(st) {
   const { t, coin } = st, v = "YUI", R = KR.room(v, { t, candle: st.candle, ...(st.room ?? {}) }), y = P("yui", { ...at(v, "yui"), t, ...st.yui, hands: { L: { at: on(v, coin, st.tip ?? [-0.4, -0.2]) }, R: { at: [806, 1420], pose: "rest", aim: [-1, 0.2], el: [1062, 1392] }, ...(st.yui.hands ?? {}) } });
   const m = st.mio === null ? "" : P("mio", { x: 40, y: 1330, k: 400, t, yaw: 118, raise: 0.02, expr: "calm", noArms: true, ...(st.mio ?? {}) }).svg, c = st.kk ? skullAt(t, st.kk) : null;
-  return cam(R.back + glow(st.lx ?? 600, 780, 560, 620, st.lc ?? M.wallL, st.lift ?? 0.5) + y.front + R.table + KC.paper(v, { t, scratch: st.scratch ?? WAYS.yes, claw: st.claw ?? 0 }).svg + KC.coin(v, coin, { wax: st.wax ?? 0, cool: st.cool ?? 1, t }).svg + other(v, "mio", coin, [0.4, 0.25], -140, [960, 1960]) + y.hands + R.front + R.light + glow(620, 1080, 560, 560, E.pool, st.warm ?? 0.12) + (c ? c.front : "") + m, st.z ?? 1, st.p ?? [590, 900], st.d);
+  return cam(R.back + glow(st.lx ?? 600, 780, 560, 620, st.lc ?? M.wallL, st.lift ?? 0.5) + y.front + R.table + KC.paper(v, { t, scratch: st.scratch ?? WAYS.yes, claw: st.claw ?? 0 }).svg + KC.coin(v, coin, { wax: st.wax ?? 0, cool: st.cool ?? 1, t }).svg + other(v, "mio", coin, ...(st.finger ?? [[0.4, 0.25], -140, [960, 1960]])) + y.hands + R.front + R.light + glow(620, 1080, 560, 560, E.pool, st.warm ?? 0.12) + (c ? c.front : "") + m, st.z ?? 1, st.p ?? [590, 900], st.d);
 }
 // the thing beside her at the right edge: MIONEAR's skull mirrored (one whole eye, cheek, teeth), dark, turned to her. dx, dy, tilt, look x as seen on the screen
 const skullAt = (t, k) => { const e = KK.ear({ t, ...k, dark: 0.22, dx: -(k.dx ?? 0) - 100, dy: (k.dy ?? 0) - 90, look: [-k.look[0], k.look[1]], tilt: -(k.tilt ?? 0), earL: k.earR, earR: k.earL }); return { front: G(e.back + e.front, "translate(1080 0) scale(-1 1)") }; };
@@ -179,13 +180,14 @@ SHOT[11] = (t, x) => (x.framing === "A" ? snapF(t, x) : tearF(t, x));
 // =====================================================================================================================================
 function nearF(st) {
   const { t, coin } = st, v = "MIONEAR", R = KR.room(v, { t, candle: st.candle, ...(st.room ?? {}) }), k = st.kk ? KK.ear({ t, ...st.kk }) : { back: "", front: "" }, a = at(v, "mio");
-  const m = P("mio", { ...a, t, ...st.mio, x: a.x + (st.mio.dx ?? 0), y: a.y + (st.mio.dy ?? 0), hands: { L: { at: on(v, coin, [0.15, -0.3]), aim: [-0.08, 1], el: [268 + (st.mio.dx ?? 0), 1432], tremble: 0.35 } } });
+  const m = P("mio", { ...a, t, ...st.mio, x: a.x + (st.mio.dx ?? 0), y: a.y + (st.mio.dy ?? 0), hands: { L: { at: on(v, coin, [-0.35, -0.2]), tremble: 0.35 } } });
   return cam(R.back + glow(700, 860, 560, 640, M.paneL, st.lift ?? 0.4) + k.back + m.front + R.table + KC.paper(v, { t, claw: 1, scratch: [WAYS.yes, WAYS.ram] }).svg + KC.coin(v, coin, { ang: 70, wax: st.wax, cool: st.cool, t }).svg + other(v, "yui", coin, [0.5, 0.3], -148, [900, 2140], { k: 200, ky: 180 }) + m.hands + R.front + R.light + glow(560, 1240, 640, 620, E.pool, st.warm ?? 0.16) + k.front + (st.over ?? ""), st.z ?? 1, st.p ?? [600, 1040], st.d);
 }
-// 12 A: hot wax runs over the coin and both fingertips; a black claw hooks in under Mio's finger and pulls, twice: the finger bends, the wax and she hold on, the claw slips off
+// 12 A: the coin lies on the red gate, the wax on it is getting stiff. A black claw hooks in under Mio's finger and pulls, twice: the finger bends, the wax is drawn out into threads, she holds on, the claw slips off
+KP.VIEWS.WAXGATE = { ...KP.VIEWS.WAXRAM, what: "WAXRAM over the red gate (v10)", paper: KP.VIEWS.WAXRAM.paper.map(([X, Y]) => [X - (S.gate[0] - KC.RAM[0]) * 4340, Y + (KC.RAM[1] - S.gate[1]) * 2184]) };
 function waxF(t, x) {
-  const V_ = "WAXRAM", q = x.cue, s = x.s, a = q.wax12[0] - x.t0, b = q.wax12[1] - x.t0, end = x.f1 - x.t0, p1 = w(x, "L12", 2), p2 = w(x, "L12", 4), slip = Math.min(p2 + 0.5, end - 0.3), uv = KC.RAM, C = KP.coin(V_, uv);
-  const T1 = rush(s, a - 0.16, a + 0.3, 0.8), T2 = rush(s, b - 0.1, b + 0.3, 0.8), come = snap(s, p1 - 0.42, p1 - 0.14), hold = seg(s, p1 - 0.2, p1 - 0.04), go = rush(s, slip, slip + 0.2, 1.5), back = s > slip ? s - slip : 0;
+  const V_ = "WAXGATE", s = x.s, end = x.f1 - x.t0, p1 = w(x, "L12", 2), p2 = w(x, "L12", 4), slip = Math.min(p2 + 0.5, end - 0.3), uv = x.coin, C = KP.coin(V_, uv);
+  const come = snap(s, p1 - 0.42, p1 - 0.14), hold = seg(s, p1 - 0.2, p1 - 0.04), go = rush(s, slip, slip + 0.2, 1.5), back = s > slip ? s - slip : 0;
   const pull = s > slip ? 0 : tk(s, [[p1 - 0.04, 0], [p1 + 0.12, 0.8], [p1 + 0.2, 0.72], [p2 - 0.07, 0.28], [p2 + 0.12, 1], [slip, 1.12]]), F_ = pull * (Math.sin(t * 71) + 0.6 * Math.sin(t * 113 + 1)), ring = back ? Math.exp(-9 * back) * Math.sin(back * 52) : 0, e = Math.max(pull, back ? 1.1 * Math.exp(-back * 26) : 0), li = [-0.75, -0.55];
   const pt = (u, v) => KC.coinPt(V_, uv, [u, v]), m0 = pt(0.2, -0.06), mt = [m0[0] + 10 * e + 1.6 * F_, m0[1] - 9 * e + 1.2 * F_], y0 = pt(-0.2, 0.42), yt = [y0[0] + 2 * Math.sin(t * 57) * (0.6 + e), y0[1] + 1.5 * Math.sin(t * 73)];
   // Mio: the tip stays, everything behind it is dragged up and to the right
@@ -197,18 +199,17 @@ function waxF(t, x) {
   const hand = blackHand({ wrist: wr, tips: [pts[4], [835 + 36 * e + off[0], 1250 + off[1]], [930 + 40 * e + off[0], 1385 + off[1]], [1085 + 40 * e + off[0], 1440 + off[1]]], pts: [pts], w: 116, palm: 200, bend: 0.2, t, warm: 0.55, rim: -1, seed: 5 }).svg, only = blackFinger({ from: pts[0], to: pts[4], pts, w: 116, t, warm: 0.55, rim: -1, seed: 5 }).svg;
   const L0 = X.at.T(0.4, 0.0), L1 = X.at.T(1.3, 0.0), nx = [L1[1] - L0[1], -(L1[0] - L0[0])], nl = Math.hypot(...nx), far = nx[0] > 0 ? -1 : 1, N = [nx[0] / nl * far * 900, nx[1] / nl * far * 900], N0 = [nx[0] / nl * far * 6, nx[1] / nl * far * 6], cid = KL.uid("hk"), above = go > 0 || hold < 0.3 ? "" : `<clipPath id="${cid}"><path d="${poly([[L0[0] + N0[0], L0[1] + N0[1]], [L1[0] + N0[0], L1[1] + N0[1]], [L1[0] + N[0], L1[1] + N[1]], [L0[0] + N[0], L0[1] + N[1]]])}"/></clipPath><g clip-path="url(#${cid})">${only}</g>`;
   const inHand = come > 0.01 && go < 1 ? hand : "", cs = come > 0.01 && go < 1 ? `<path d="${pathOf(ribbon(pts.map((p) => [p[0] + 26, p[1] + 52]), () => 52, { N: 24 }).outline(16))}" fill="${INK}" opacity=".42"/>` : "";
-  // the wax: from the leaning candle over the dish's lip, over the coin , out over its rim; between her fingertip and the coin it is drawn out into threads when the claw pulls
+  // the stiff wax: between her fingertip and the coin it is drawn out into threads when the claw pulls
   const strands = e > 0.15 ? [[-0.052, -58, 4], [0.0, -20, 40], [0.06, 52, 34]].map(([v, c, d], i) => strokeIn([X.at.T(0.93, v), [(X.at.T(0.93, v)[0] + m0[0] + c) / 2 + 3 * F_, (X.at.T(0.93, v)[1] + m0[1] + d) / 2 + 6], [m0[0] + c, m0[1] + d]], 13 * (1 - 0.35 * e), { col: i === 1 ? E.glint : mix(M.wax, M.waxL, 0.7), a: 0.02, b: 0.02, op: 0.9 })).join("") : "";
-  const cnd = G(candleTop({ x: 0, y: 0, r: 430, left: 0.8, lean: 1, ang: -38, t }).svg, `translate(${C.x - 775} ${C.y - 40}) scale(1 .72)`), run = G(film(1, T1, T2, t), `translate(${C.x} ${C.y})`);
-  const jo = quake(s, a, 5, 0.3), jp = quake(s, slip, 11, 0.3), R = KR.room("WAX", { t, candle: x.candle });
-  return cam(R.back + R.table + KC.paper(V_, { t, claw: 1, scratch: [WAYS.yes, WAYS.ram] }).svg + cnd + glow(C.x + 60, C.y, 820, 720, E.pool, 0.3) + G(KC.coin(V_, uv, { ang: 70, t, tilt: 1.2 * ring }).svg + run, `translate(${r1(3 * e + 0.8 * F_)} ${r1(-2 * e)})`) + Y.sh + X.sh + cs + inHand + X.svg + above + strands + KH.tipWax((c, d) => X.at.T(c, d), 600, clamp(T1 + 0.4 * T2), 0, t, 1) + Y.svg + KH.tipWax((c, d) => Y.at.T(c, d), 560, clamp(T1 + 0.4 * T2), 0, t, 4) + R.front + R.light + glow(C.x - 300, C.y - 60, 520, 460, E.flameL, 0.22 + 0.2 * hit(s, a, 0.5) + 0.15 * hit(s, b, 0.5)) + KC.steam(C.x - 40, C.y - 90, 420, 300 + 280 * T1, t, 1, 2) + KC.steam(C.x - 250, C.y - 40, 260, 360, t, T1, 6),
-    1.02 + 0.08 * sm(s / end) + 0.03 * e, [600, 960], [jo[0] + jp[0] + 1.5 * F_, jo[1] + jp[1] - 60]);
+  const jp = quake(s, slip, 11, 0.3), R = KR.room("WAX", { t, candle: x.candle });
+  return cam(R.back + R.table + KC.paper(V_, { t, claw: 1, scratch: [WAYS.yes, WAYS.ram] }).svg + glow(C.x - 60, C.y, 900, 820, E.pool, 0.34) + G(KC.coin(V_, uv, { ang: 70, t, tilt: 1.2 * ring, wax: x.wax, cool: x.cool }).svg, `translate(${r1(3 * e + 0.8 * F_)} ${r1(-2 * e)})`) + Y.sh + X.sh + cs + inHand + X.svg + above + strands + KH.tipWax((c, d) => X.at.T(c, d), 600, 1, x.cool, t, 1) + Y.svg + KH.tipWax((c, d) => Y.at.T(c, d), 560, 1, x.cool, t, 4) + R.light + glow(C.x - 380, C.y - 60, 560, 560, E.flameL, 0.16),
+    1.02 + 0.08 * sm(s / end) + 0.03 * e, [600, 960], [jp[0] + 1.5 * F_, jp[1] + 46]);
 }
 function screamF(t, x) {
   const s = x.s, f = x.f0 - x.t0, S0 = s - f, end = x.f1 - x.f0, sis = w(x, "L12", 9) - f, can = w(x, "L12", 10) - f, sh = 0.78 * seg(S0, end - 0.66, end - 0.04), op = seg(S0, sis - 0.03, sis + 0.09), st = 1 - 0.8 * op, jig = [2.6 * st * Math.sin(t * 58), 2.2 * st * Math.sin(t * 73 + 1)], doubt = seg(S0, can - 0.05, can + 0.3);
-  return nearF({ t, coin: KC.RAM, candle: x.candle, wax: x.wax, cool: 0, lift: 0.45, warm: 0.2,
+  return nearF({ t, coin: x.coin, candle: x.candle, wax: x.wax, cool: x.cool, lift: 0.45, warm: 0.2,
     mio: { dx: jig[0], dy: jig[1] + 10 * bump(S0, 0, sis), roll: tk(S0, [[0, -6], [sis - 0.06, 3], [sis + 0.12, 0], [can + 0.35, -4], [end, -5]]) + 0.8 * st * Math.sin(t * 51), pitch: tk(S0, [[0, 14], [sis - 0.06, 17], [sis + 0.1, -2], [end, 2]]), expr: { from: "screamShut", to: { from: "shock", to: "hurt", u: 0.25 + 0.6 * doubt }, u: op }, look: [0, 0], lookAbs: true, blink: 0, tremble: 1 - 0.6 * op, tear: 1, sweat: 1 },
-    over: (sh > 0 ? `<path d="${smoothD([[-320, 300], [-40 + 640 * sh, 330], [30 + 700 * sh, 600], [90 + 700 * sh, 860], [130 + 720 * sh, 1080], [40 + 640 * sh, 1190], [-100 + 560 * sh, 1240], [-420, 1400]])}" fill="${E.vig}" opacity="${r1(7.4 * clamp(sh * 2)) / 10}"/>` : "") + KC.steam(on("MIONEAR", KC.RAM, [0, 0])[0], on("MIONEAR", KC.RAM, [0, 0])[1] - 40, 190, 420, t, 0.9 * (1 - 0.5 * S0 / end), 3) + veil(E.vig, 0.14 * sh),
+    over: (sh > 0 ? `<path d="${smoothD([[-320, 300], [-40 + 640 * sh, 330], [30 + 700 * sh, 600], [90 + 700 * sh, 860], [130 + 720 * sh, 1080], [40 + 640 * sh, 1190], [-100 + 560 * sh, 1240], [-420, 1400]])}" fill="${E.vig}" opacity="${r1(7.4 * clamp(sh * 2)) / 10}"/>` : "") + veil(E.vig, 0.14 * sh),
     z: 1.36 + 0.05 * sm(S0 / end) + 0.13 * seg(S0, sis - 0.04, sis + 0.3), p: [650, 1040], d: [-100, -30] });
 }
 SHOT[12] = (t, x) => (x.framing === "A" ? waxF(t, x) : screamF(t, x));
@@ -216,7 +217,7 @@ SHOT[12] = (t, x) => (x.framing === "A" ? waxF(t, x) : screamF(t, x));
 const murmur = (t) => clamp(0.18 + 0.3 * (0.5 + 0.5 * Math.sin(t * 37) * Math.sin(t * 11.3)) + 0.16 * Math.sin(t * 17));
 SHOT[13] = (t, x) => {
   const s = x.s, e = cue(x, "ear13"), l = cue(x, "lips13"), end = x.d, touch = tk(s, [[0.02, -1.05], [e - 0.06, 0.93], [e + 0.06, 1]], (u) => sm(u) ** 0.9), fl = seg(s, e + 0.08, e + 0.25), lip = seg(s, l, l + 0.14), g = seg(s, e, e + 0.5), P = (s - e - 0.1) / 0.8, nr = seg(s, l + 0.15, end) ** 1.2;
-  return nearF({ t, coin: KC.RAM, candle: x.candle, wax: x.wax, cool: x.cool, lift: 0.42,
+  return nearF({ t, coin: x.coin, candle: x.candle, wax: x.wax, cool: x.cool, lift: 0.42,
     kk: { touch, flutter: fl, jaw: 0.14 + 0.1 * bump(s, e + 0.02, e + 0.3), dx: -70 * (1 - seg(s, 0, e)), dy: -60 * (1 - seg(s, 0, e)), earL: 0.3 * fl * Math.sin(t * 5), earR: 0.4 * fl, look: [0.4, 0.8] },
     mio: { roll: tk(s, [[0, 0], [e - 0.05, 2], [e + 0.12, 7], [l + 0.4, 4], [end - 0.3, 1], [end, -4]]), pitch: tk(s, [[0, 2], [e, 0], [end - 0.4, 0], [end, 7]]), headYaw: tk(s, [[0, 0], [e, 3], [end, 1]]), expr: { from: { from: "hurt", to: "frozen", u: seg(s, 0, 0.2) }, to: "glaze", u: seg(s, e + 0.1, e + 0.75) }, look: tk(s, [[0.04, [-0.1, 0.1]], [0.16, [-0.9, 0]], [e, [-0.9, 0.05]], [e + 0.6, [0, -0.05]], [end - 0.4, [0, -0.05]], [end, [-0.1, 0.4]]]), lookAbs: true, talk: lip * murmur(t), blink: 0, tear: 1, tremble: 0.3 * (1 - g), hairLift: { loose: false, x: 420, y: 1040, a: 0.4 + 0.75 * bump(P % 1, 0, 0.7) * (P > 0 ? 1 : 0) } },
     over: P > 0 ? KK.breathOf([432, 985], -72, P % 1, 250) + KK.breathOf([470, 1030], -38, (P + 0.45) % 1, 170) : "",
@@ -227,23 +228,27 @@ SHOT[14] = (t, x) => {
   const s = x.s, nv = w(x, "L14", "never"), f = x.f0 - x.t0, S0 = s - f;
   if (x.framing === "A") {
     const end = x.f1 - x.t0, off = seg(s, 0.1, 0.5);
-    return nearF({ t, coin: KC.RAM, candle: x.candle, wax: x.wax, cool: x.cool, lift: 0.42,
+    return nearF({ t, coin: x.coin, candle: x.candle, wax: x.wax, cool: x.cool, lift: 0.42,
       kk: { touch: 1 - 1.15 * off, jaw: 0.14 + 0.05 * off, tilt: -11 * seg(s, 0.5, 0.72), dx: -34 * off, dy: -14 * off, earR: tk(s, [[0.4, 0.2], [0.62, 1]]), earL: tk(s, [[0.5, 0], [0.72, 0.8]]), look: [0.5, 0.95], spit: { len: 0.22 * off, u: s * 0.6 } },
       mio: { roll: tk(s, [[0, -4], [0.3, -2], [end, 3]]), pitch: tk(s, [[0, 7], [0.4, 13], [end, 9]]), expr: { from: "glaze", to: "small", u: seg(s, 0, 0.45) }, look: tk(s, [[0, [-0.1, 0.4]], [0.2, [-0.45, 1]], [end - 0.4, [-0.45, 1]], [end - 0.18, [0.05, 0.25]]]), lookAbs: true, talk: 0.62 * x.talk("L14", t), tear: 1, tremble: 0.2, hairLift: { loose: false, x: 420, y: 1040, a: 0.35 * (1 - off) } },
       z: 1.36 + 0.08 * sm(s / end), p: [500, 1010], d: [30, -10] });
   }
   const end = x.f1 - x.f0, lid = bump(S0, 0.42, 0.56) * 0.5 + bump(S0, 0.62, 0.72) * 0.35;
-  return yuiF({ t, coin: S.mid, candle: x.candle, wax: x.wax, cool: x.cool, claw: 1, lift: 0.5, lc: M.paneL, warm: 0.16, scratch: [WAYS.yes, WAYS.ram],
+  return yuiF({ t, coin: x.coin, candle: x.candle, wax: x.wax, cool: x.cool, claw: 1, lift: 0.5, lc: M.paneL, warm: 0.16, scratch: [WAYS.yes, WAYS.ram],
     yui: { headYaw: tk(S0, [[0, -6], [0.2, -3], [end, 0]]), yaw: -2, pitch: tk(S0, [[0, 5], [0.14, -3], [end - 0.35, -2], [end, 5]]), roll: tk(S0, [[0, 3], [0.2, 0]]), expr: { from: "pretend", to: "notBreathing", u: snap(S0, 0.02, 0.2) }, idle: 1 - seg(S0, 0, 0.1) || 0, blink: lid, look: tk(S0, [[0, [-0.6, 0.45]], [end - 0.34, [-0.6, 0.45]], [end - 0.16, [0.1, 0.95]]]), lookAbs: true, talk: 0 },
     mio: { talk: 0.6 * x.talk("L14", t) }, z: 1.35 + 0.07 * sm(S0 / end), p: [590, 860], d: [-40, 60] });
 };
 
-// 15: one long scrape; the camera goes with it until the word fills the picture
+// 15: one long scrape from the gate to YES. The wax that glued it to the gate is drawn out into threads and snaps; the camera goes with the coin until the word fills the picture
+const stuck = (s, K, v, col) => strokeIn(K, v + 7, { col: INK, a: 0.25, b: 0.25, op: 0.75 }) + strokeIn(K, v, { col, a: 0.25, b: 0.25 });      // one thread of wax with its ink line
 SHOT[15] = (t, x) => {
-  const s = x.s, a = cue(x, "scrape15", 0), b = cue(x, "scrape15", 1), u = clamp((s - a) / (b - a)), e = sm((s - 0.0) / (b * 0.96)), c = KP.coin("TOPWIDE", x.coin), z = lerp(1.95, 1.5, e), C = mixV([CAN[0] + 150, CAN[1] + 0], [700, 905], e), d = [540 - C[0], 940 - C[1]], fr = [0.14, 0.24, 0.38, 0.5];
-  let th = ""; fr.forEach((q, i) => { const yy = (i - 1.5) * 24, A = [318, RAMP.y + yy * 1.1], B = [c.x - c.rx * 0.8, c.y + yy], k = u / q, wd = lerp(13, 1.5, clamp(k)), sag = 9 * (i % 2 ? 1 : -1) * (1 - k), v = clamp((k - 1) * 4), rag = (p, l, d, h) => `M${r1(p[0])} ${r1(p[1] - h)}Q${r1(p[0] + d * l * 0.4)} ${r1(p[1] - h * 0.3)} ${r1(p[0] + d * l)} ${r1(p[1])}Q${r1(p[0] + d * l * 0.4)} ${r1(p[1] + h * 0.4)} ${r1(p[0])} ${r1(p[1] + h)}Z`, D = k < 1 ? `M${r1(A[0])} ${r1(A[1] - 13)}Q${r1(lerp(A[0], B[0], 0.3))} ${r1(A[1] - wd + sag)} ${r1((A[0] + B[0]) / 2)} ${r1((A[1] + B[1]) / 2 - wd + sag)}T${r1(B[0])} ${r1(B[1] - 10)}V${r1(B[1] + 10)}Q${r1(lerp(A[0], B[0], 0.7))} ${r1(B[1] + wd + sag)} ${r1((A[0] + B[0]) / 2)} ${r1((A[1] + B[1]) / 2 + wd + sag)}T${r1(A[0])} ${r1(A[1] + 13)}Z` : rag(A, lerp(90, 34 + 9 * (i % 3), sm(v)), 1, 13) + rag(B, lerp(70, 18, sm(v)), -1, 10); th += `<path d="${D}" fill="${M.wax}" fill-opacity=".85" stroke="${INK}" stroke-width="3.5" stroke-opacity=".8"/>`; });
+  const s = x.s, a = cue(x, "scrape15", 0), b = cue(x, "scrape15", 1), u = clamp((s - a) / (b - a)), e = sm((s - 0.0) / (b * 0.96)), c = KP.coin("TOPWIDE", x.coin), g = KP.coin("TOPWIDE", S.gate), z = lerp(2.1, 1.5, e), C = mixV([g.x - 20, g.y + 50], [700, 905], e), d = [540 - C[0], 940 - C[1]], fr = [0.22, 0.46, 0.32];
+  const Y0 = KP.coin("TOPWIDE", S.yes), L = Math.hypot(Y0.x - g.x, Y0.y - g.y), D = [(Y0.x - g.x) / L, (Y0.y - g.y) / L], N = [-D[1], D[0]], lin = mix(M.wax, M.waxL, 0.5), pl = (o, f, n) => [o[0] + D[0] * f + N[0] * n, o[1] + D[1] * f + N[1] * n];
+  let th = ""; fr.forEach((q, i) => { const n = (i - 1) * 26, A = pl([g.x, g.y], g.rx * (0.5 - 0.1 * Math.abs(i - 1)), n), B = pl([c.x, c.y], -c.rx * (0.94 - 0.12 * Math.abs(i - 1)), n * 0.95), k = u / q, v = sm((k - 1) * 3.5), sag = 10 * (i % 2 ? 1 : -1) * Math.sin(k * 2); if ((B[0] - A[0]) * D[0] + (B[1] - A[1]) * D[1] < 16) return;
+    th += k < 1 ? stuck(s, [A, [(A[0] + B[0]) / 2 + N[0] * sag, (A[1] + B[1]) / 2 + N[1] * sag], B], lerp(12, 3, k), lin) : stuck(s, [A, pl(A, lerp(40, 17 + 5 * i, v), sag * v)], 5, lin); });
+  const ring = u < 0.01 ? "" : KC.waxOn("TOPWIDE", [[S.gate[0] - 0.004, S.gate[1] - 0.004, 0.046], [S.gate[0] - 0.066, S.gate[1] + 0.05, 0.012]], { cool: 1, t });
   const sh = quake(s, b, 4, 0.25), done = seg(s, b, x.d);
-  return topF({ t, coin: x.coin, lag: x.lag, candle: x.candle, room: { lean: 0.4, leanAng: -28 }, pull: 1 - clamp(s / b), heads: 0, ang: 70 - 60 * u, wax: x.wax, fwax: 0.6, cool: x.cool, claw: 1, scratch: [WAYS.yes, WAYS.ram, KC.way(KC.RAM, x.coin)], crease: 0.8 * u * (1 - 0.5 * done), mio: { tremble: 3 }, yui: { tremble: 3 }, mid: th, lamp: glow(lerp(300, 700, e), 930, 760, 660, E.pool, 0.3),
+  return topF({ t, coin: x.coin, lag: x.lag, candle: x.candle, room: { lean: 0.4, leanAng: -28 }, pull: 0.55 * (1 - clamp(s / b)), heads: 0, ang: 70 - 60 * u, wax: x.wax, fwax: 0.6, cool: x.cool, claw: 1, scratch: [WAYS.yes, WAYS.ram, KC.way(S.gate, x.coin)], crease: 0.8 * u * (1 - 0.5 * done), mio: { tremble: 3 }, yui: { tremble: 3 }, under: ring, mid: th, lamp: glow(lerp(560, 700, e), 900, 760, 660, E.pool, 0.3),
     over: glow(c.x, c.y - 30, 420, 420, E.flameL, 0.13 + 0.12 * done), z: z + 0.03 * done, p: C, d: [d[0] + sh[0], d[1] + sh[1]] });
 };
 
@@ -267,5 +272,6 @@ SHOT[17] = (t, x) => {
     mio: { x: 40 + 52 * into, y: 1330 - 40 * into, roll: tk(s, [[0, 0], [0.4, -3], [mio, -3], [mio + 0.4, 2], [end, 3]]) }, z: 1.05 + 0.12 * seg(s, 0, 0.6) + 0.05 * near + 0.03 * (s / end), p: [540, 930] });
 };
 
+export const kit = { yuiF, topF, skullShadow, film, waxFilm, glow, veil, quake, tk, seg, snap, rush, bump, hit, w, wt, ve, cue, on, cam, G, WAYS, CAN, RAMP };
 export const HAS = Object.keys(SHOT).map(Number);
 export function draw(shot, t, x) { PP.resetIds(); return SHOT[shot](t, x); }
