@@ -6,6 +6,8 @@
 //        claw     the four claw scratches of 11: 0 none .. 1 through the whole sheet (between the two words); they stay at 1 afterwards
 //        wax      drops of wax on the sheet: [[u, v, r (in u, .008-.03)], ...]; cool 0..1 (hot and glossy .. cooled)
 //        crease   folds pushed up in front of the coin while it scrapes (creaseAt)
+//        THE COUNT: setMarks([p, p, p, p]) once per frame (board.mjs, from cue `mark`): how far each of the four count marks is cut, 0..1. paper() draws them in every view, in the empty corner between the gate and the right edge.
+//   markPt(view, i, u)  a point on mark i (u 0 its top .. 1 its end).      strike(view, t, cue, i)  the black finger that cuts mark i: in from the edge of the picture, one stroke of CUT s, away. Draw it over the arms.
 //   coin(view, [u, v], { wax 0..1 (how much of it is covered: from the candle's side; .35 one run, 1 all but the bright rim), cool 0..1, ang (deg: the coin turns, its dents turn with it), tilt (deg: it rocks), dip (px down, under a press), wet 0..1 (a dark wet
 //        print in the middle), groove: { from: [x, y], to: [x, y], w } (track of a finger in the wax, coin units), free 0..1 (the wax leaves the rim on the side away from the candle bare), t, shadow = 1, noTop })
 //      -> { svg, at: { c: [x, y], rx, ry, h (thickness px), p([x, y]) } }      p = a point of the top face in COIN UNITS (0,0 middle, 1 = the rim; x right, y toward us) -> screen.   Fingers go there.
@@ -18,9 +20,11 @@
 //   Coin = plain worn bronze, no hole, no writing. Weight: paper 35 KB, coin 8 KB, with wax 16 KB.  Pure in (t, numbers).
 import * as KL from "./legend-ko-look.mjs";
 import * as KP from "./legend-ko-plan.mjs";
-import { path, f1, form, strokeIn, ss, l2 } from "./folklore/cast/ko-finger.mjs";
+import { path, f1, form, strokeIn, ss, l2, blackFinger, ribbon } from "./folklore/cast/ko-finger.mjs";
 const { M, E, clamp, lerp, mix, hash } = KL, D = Math.PI / 180, PW = 1180, PH = 920;      // pen space = the paper in the view TOP, px
 export const RAM = [0.055, 0.55];      // where the coin really stops in 11: its edge hits the edge of the candle's dish (KP.SPOT.candle is the middle of the dish, the coin would lie under it)
+// where Mio's fingertip stands once the wax collar of 12A has cracked: loose, near the rim (13 to 20). LOOSE in the views from Yui's side, LOOSEY from Mio's side, looseTop(coin) from above
+export const LOOSE = [-0.62, -0.42], LOOSEY = [0.64, 0.42], looseTop = (c) => { const v = clamp((0.7 - c[1]) / 0.34), g = v * v * (3 - 2 * v); return [lerp(0.56, 0.56, g), lerp(0.5, -0.46, g)]; };
 const jt = (s, a = 1) => (hash(s) * 2 - 1) * a;
 const map = (view) => (x, y) => KP.at(view, x / PW, y / PH);
 const size = (view) => KP.scale(view, 0.5, 0.6)[0] / PW;      // 1 = as big as in TOP
@@ -55,6 +59,27 @@ function gate(W, k) {
   return q([[-0.6, 0.12], [-0.64, 0.5], [-0.72, 1]], 13, 5) + q([[0.6, 0.12], [0.64, 0.5], [0.72, 1]], 13, 8) + q([[-0.88, 0.38], [0, 0.375], [0.88, 0.38]], 10, 21) + q([[0, 0.12], [0, 0.24], [0, 0.36]], 10, 27) + q([[-1.08, -0.02], [-0.6, 0.075], [0, 0.09], [0.6, 0.075], [1.08, -0.02]], 17, 33);
 }
 
+// ---------- the count: one short thick claw cut for every answered question
+let MARKS = [0, 0, 0, 0];
+export const setMarks = (p) => { MARKS = p; }, CUT = 0.15;
+const MK = (i, u) => [(0.745 + 0.0405 * i) * PW + 40 * u + 5 * Math.sin(u * 3.1 + i), 40 + 6 * jt(i * 5 + 2) + (182 + 8 * jt(i * 7 + 1)) * u];
+export const markPt = (view, i, u) => map(view)(...MK(i, u));
+function countMarks(W, k) {
+  let s = ""; MARKS.forEach((p, i) => { if (p < 0.04) return;
+    const n = 8, fat = lerp(1.3, 1, clamp(k * 1.6)), H = (u) => 13.5 * fat * Math.min(1, 0.5 + u * 4) * (u > 0.62 ? 1 - 0.93 * ((u - 0.62) / 0.38) ** 1.5 : 1), side = (q, w = 1, dx = 0, dy = 0, rough = 1) => Array.from({ length: n + 1 }, (_, j) => { const u = j / n, c = MK(i, u * p), h = H(u) * w * (1 + rough * (j % 2 ? 0.15 : -0.1) * (0.5 + hash(i * 31 + j * 7 + (q > 0 ? 3 : 0)))); return [c[0] + q * h + dx, c[1] - q * h * 0.17 + dy]; }), blob = (w, dx, dy, r) => "M" + [...side(-1, w, dx, dy, r), ...side(1, w, dx, dy, r).reverse()].map((c) => W(...c).map(f1).join(" ")).join("L") + "Z", lw = f1(Math.max(1, 3.4 * k));
+    // the lifted white lip of the torn sheet, the hole, the wood that shows in it, two rags that hang on
+    s += `<path d="${blob(1.5, 5, 3, 2)}" fill="${M.paperL}" stroke="${M.paperD}" stroke-width="${lw}" stroke-linejoin="round"/><path d="${blob(1, 0, 0, 1)}" fill="${E.ink}" stroke="${E.ink}" stroke-width="${lw}" stroke-linejoin="round"/>`;
+    if (k > 0.45) { s += line2(W, [MK(i, 0.12 * p), MK(i, 0.4 * p), MK(i, 0.72 * p)].map((c) => [c[0] + 5, c[1]]), 5 * k, mix(E.ink, M.gate, 0.4)); for (const [u, q, l] of [[0.24, -1, 20], [0.55, 1, 17]]) if (p > u + 0.1) { const c = MK(i, u), h = H(u), e = [c[0] + q * h * 0.9, c[1]]; s += `<path d="M${[[e[0], e[1] - 9], [e[0] + q * l, e[1] - 4], [e[0] + q * l * 0.5, e[1] + 8], [e[0], e[1] + 12]].map((z) => W(...z).map(f1).join(" ")).join("L")}Z" fill="${M.paperL}" stroke="${E.ink}" stroke-width="${f1(2.2 * k)}" stroke-linejoin="round"/>`; } }
+  }); return s;
+}
+const line2 = (W, P, w, col) => strokeIn(P.map((p) => W(...p)), w, { col, a: 0.2, b: 0.6 });
+export function strike(view, t, cue, i) {
+  const s = t - cue; if (s < -0.13 || s > CUT + 0.2) return ""; const k = size(view), go = clamp(s / CUT), come = clamp((s + 0.13) / 0.13) ** 1.6, off = clamp((s - CUT) / 0.2) ** 1.4, p = markPt(view, i, go), up = 1000 * k * (1 - come) + 1150 * k * off, T = [p[0] + 0.12 * up, p[1] - up], tr = 3 * k * Math.sin(t * 90) * (go > 0 && go < 1 ? 1 : 0);
+  const J = [[250, -1500], [150, -760], [96, -330], [30, -120]].map(([x, y]) => [T[0] + x * k + tr, T[1] + y * k * (1 - 0.1 * go)]), F = blackFinger({ from: J[0], to: T, pts: [...J, T], w: 96 * k, t, warm: 0.5, rim: 1, seed: 7 });
+  const sh = up < 500 * k ? `<path d="${path(ribbon([...J, T].map((q) => [q[0] + 26 * k + 0.2 * up, q[1] + 22 * k + 0.2 * up]), () => 38 * k, { N: 20 }).outline(12))}" fill="${E.ink}" opacity=".38"/>` : "";
+  return sh + F.svg;
+}
+
 // ---------- the sheet
 const EDGE = (() => { const P = [], side = (x0, y0, x1, y1, n, s) => { for (let i = 0; i < n; i++) { const u = i / n, d = i ? jt(s + i * 3.1, 7) + (hash(s + i * 7) > 0.8 ? 9 : 0) : 0, l = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / l, ny = (x1 - x0) / l; P.push([lerp(x0, x1, u) + nx * d, lerp(y0, y1, u) + ny * d]); } }; side(4, 2, PW - 6, 6, 17, 3); side(PW - 6, 6, PW, PH - 4, 13, 41); side(PW, PH - 4, 2, PH, 17, 83); side(2, PH, 4, 2, 13, 131); return P; })();
 export const way = (a, b, u = 1, bow = 0) => { const n = Math.max(1, Math.ceil(clamp(u) * 16)), dx = b[0] - a[0], dy = b[1] - a[1]; return Array.from({ length: n + 1 }, (_, i) => { const s = clamp(u) * i / n, q = bow * Math.sin(Math.PI * s), l = Math.hypot(dx, dy) || 1; return [a[0] + dx * s - dy / l * q, a[1] + dy * s + dx / l * q]; }); };
@@ -87,6 +112,7 @@ export function paper(view, o = {}) {
     const e = clamp(claw * 1.25 - i * 0.07), q = (i - 1.5) * 34, n = 7, P = Array.from({ length: n + 1 }, (_, j) => { const v = j / n * e * (1 - 0.05 * ((i * 2) % 3)), y = v * PH * 1.02 - 8; return [PW * (0.69 - 0.4 * v - 0.05 * Math.sin(v * 3.1)) + q * (1 - 0.15 * v) + jt(i * 9 + j, 4), y]; }); if (e < 0.03) continue;
     s += line(P.map((p) => [p[0] + 9, p[1] + 3]), 13, M.paperL, 1, { a: 0.1, b: 0.25 }) + line(P, 15, E.ink, 0.95, { a: 0.08, b: 0.3 }) + line(P.map((p) => [p[0] - 9, p[1] - 3]), 5, M.paperD, 1, { a: 0.1, b: 0.4 });
   }
+  s += countMarks(W, k);
   if (o.wax?.length) s += waxOn(view, o.wax, { cool: o.cool ?? 0, t }).svg;
   const d = path(EDGE.map((p) => W(...p))), e = W(PW * 0.5 + 16, PH * 0.5), c0 = W(PW * 0.5, PH * 0.5), sh = `<path d="${d}" transform="translate(${f1((e[0] - c0[0]) * 1.2)} ${f1((e[1] - c0[1]) * 1.2 + lerp(5, 13, clamp(k)))})" fill="${E.ink}" opacity=".45"/>`;
   return { svg: `<g>${shadow ? sh : ""}${form(d, null, M.paper, w * 0.8, { inside: s })}</g>`, at: { p: (u, v) => KP.at(view, u, v), k } };

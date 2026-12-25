@@ -26,6 +26,8 @@ for (const [id, who, text] of rows) {
   const ln = { id, who, text, at, dur: tl.dur, voEnd: tl.voEnd, words, abs: tl.words.map((q) => [q[0], q[1], q[2]]) };
   ln.phrases = phrases(words, text, BREAKS[id] ?? capGroups(text));
   for (let i = 1; i < ln.phrases.length; i++) { const pv = ln.phrases[i - 1], lw = pv.ws[pv.ws.length - 1]; ln.phrases[i].at = Math.max(ln.phrases[i].at, Math.min(ln.phrases[i].at + 0.55, lw[1] + 0.35)); }
+  // a cut in the pause between two phrases: the old words go with their picture (46 A | B)
+  for (let i = 1; i < ln.phrases.length; i++) { const pw = ln.phrases[i - 1].ws, e = at + pw[pw.length - 1][2], c = TIM.shots.flatMap((q) => [q.t0, ...(q.framings ?? []).map((f) => f[1])]).find((v) => v >= e && v < at + ln.phrases[i].at); if (c) ln.phrases[i].at = c - at; }
   ln.end = tl.voEnd;
   LINE[id] = ln;
 }
@@ -51,7 +53,7 @@ const talk = (id, t) => talkAt(id, t);
 const word = (id, n) => { const ln = LINE[id]; if (!ln) return null; const i = typeof n === "number" ? n : ln.abs.findIndex((q) => q[0] === n); return ln.abs[i]?.[1] ?? null; };
 
 // ---------------------------------------------------------------- scenes
-import { RAM } from "../../../../tools/svg2d/lib/legend-ko-coin.mjs";
+import { RAM, CUT, setMarks } from "../../../../tools/svg2d/lib/legend-ko-coin.mjs";
 import * as SA from "../../../../tools/svg2d/lib/legend-ko-scene-a.mjs";   // literal imports: the render snapshot follows only these
 import * as SB from "../../../../tools/svg2d/lib/legend-ko-scene-b.mjs";
 import * as SC from "../../../../tools/svg2d/lib/legend-ko-scene-c.mjs";
@@ -120,7 +122,7 @@ export function kitAt(time) {
 function body(time) {
   const t = Math.min(time, DUR - 1e-6), s = shotAt(t), x = kitAt(time), head = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
   if (x.framing === "BLACK") return { pic: `${head}<rect width="${W}" height="${H}" fill="#000"/>`, shot: s.id, n: s.n };
-  KL.resetIds(); KL.mood(x.mood, x.moodB, x.moodU);
+  KL.resetIds(); KL.mood(x.mood, x.moodB, x.moodU); setMarks(CUE.mark.map((m) => clamp((t - m) / CUT)));      // the count: one mark cut into the paper for every answered question
   const f = DRAW[s.n];
   const inner = f ? f(t, x) + KL.grade() + KL.vignette() + KL.grain(s.n)
     : `<rect width="${W}" height="${H}" fill="${KL.M.wall}"/><text x="540" y="1000" fill="${KL.M.wallD}" font-size="140" text-anchor="middle" font-family="sans-serif">shot ${s.n}</text>` + KL.vignette();
