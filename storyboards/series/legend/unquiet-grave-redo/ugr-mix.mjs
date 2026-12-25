@@ -98,7 +98,6 @@ board(S(8, 0.05), -24, 2); one("ax-bolt", S(8, 0.45), -16, 0.8, { take: 1, fo: 0
 cloth(S(9, 0.05), -23, 0.4, 0); one("dr-mattress-creak", S(9, 0.0), -26, 0.5, { take: 1, pre: "lowpass=f=3200,", fo: 0.2 }); hair(F(9, "B", 0), -28, 0.8); one("iz-drool", W("L08", "cry", 0.25, 0, true), -31, 0.9, { fo: 0.4 }); // 9 the sleeve; her mouth waits
 one("cg-iron-ting", S(10, 0.1), -30, 0.4, { take: 1, pre: "highpass=f=1800,", fo: 0.25 }); { const c = SH[10].cut; one("gh-knife", c, -13, 0.24, { take: 2, pre: "highpass=f=350,", fo: 0.08 }); one("bb-snip", c, -21, 0.15, { pre: "lowpass=f=5500,", fo: 0.06 }); one("jg-stump", c + 0.02, -20, 0.2, { pre: "lowpass=f=2500,", fo: 0.1 }); }   // 10 the onion
 breath(F(10, "B", 0.1), -29, 0.9, 1, "bus-breath");
-skin(S(11, 0.2), -29, 2); skin(S(11, 1.0), -31, 3);                                            // 11 she strokes him
 sob(S(12, 0.0), -14, 1.3, 3, { wall: 1 }); one("bs-snuff", S(12, 0.32), -15, 0.6, { fo: 0.3 }); one("vl-door-creak", F(12, "B", -0.15), -14, 1.35, { take: 0, fo: 0.4 }); hair(F(12, "B", 0.1), -23, 1.2);   // 12 louder; the candle; the door; wet hair over the threshold
 // ==== THE KITCHEN
 sob(S(13, 0.05), -17, 1.9, 0); hair(S(13, 0.0), -21, 1.0, 1); board(S(13, 0.9), -24, 1); one("iz-drool", S(13, 1.2), -28, 0.9, { take: 1, fo: 0.4 });   // 13
@@ -107,6 +106,7 @@ sob(TJ.lines.L12.voEnd + 0.08, -24, 0.6, 1);                                    
 drip(S(16, 0.26), -10, 2); one("golem-clay-squelch", S(16, 0.3), -20, 0.4, { pre: "lowpass=f=2800,", fo: 0.2 }); skin(S(16, 0.95), -24, 1);   // 16 through both hands
 // 17: nothing at all but the room
 cloth(S(18, 0.25), -21, 0.6, 1); one("bus-dust", S(18, 0.75), -28, 0.8, { take: 1, fo: 0.4 });     // 18 the shirt; earth runs out of him
+{ const b = F(18, "B"), e = E(18) - 0.45, k = (u) => b + 0.42 + (e - b - 0.42) * u; tick(b + 0.42, -20, 3); earth(b + 0.45, -26, 0.7, 0); drip(k(0.9), -17, 2); one("re-bamboo-snap", E(18) - 0.46, -23, 0.2, { pre: "lowpass=f=2500," }); }   // 18B through him, onto her
 one("iz-kiss", S(19, 0.62), -24, 0.4, { fo: 0.2 }); cloth(S(19, 0.05), -33, 0.5, 2); one("golem-crumble", F(19, "B", 0.15), -23, 1.2, { pre: "lowpass=f=4200,", fi: 0.1, fo: 0.5 });   // 19 the kiss; he turns to clay
 sob(S(20, 0.0), -28, 0.8, 1); hair(S(20, 0.05), -33, 0.7);                                      // 20
 // ==== THE LAST NIGHT

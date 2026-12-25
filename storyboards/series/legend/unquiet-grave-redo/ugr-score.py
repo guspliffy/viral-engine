@@ -95,9 +95,8 @@ held("cb", "Ab1", S(8), E(8, .05), .75, sw=(.5, 1.2), att=.05, rel=.03); [hit(S(
 # ---- 9 his shout cuts it; her mouth comes down to his eye
 b9 = FR(9, "B"); chord("vct", ["G2", "Ab2", "D3"], b9, E(9), .8, sw=(.1, 1.3), att=.3, rel=.03); held("vlt", "Ab5", b9 + .5, E(9), .42, sw=(0, 1.1), rel=.03, gl=([0, E(9) - b9 - .5], [-3, 0]))
 # ---- 10 the onion: basses creep, cut on the knife; a last high thread on the dry eye
-cut = SH[10]["cut"]; chord("cbt", ["C#2", "D2"], S(10, .1), cut, .6, sw=(.2, 1.1), rel=.02); hit(cut, .7); held("vlt", "C5", FR(10, "B"), E(10), .5, sw=(.3, 1.1), rel=.05); held("vc", "Ab2", FR(10, "B"), S(11, .2), .5, sw=(.3, 1))
+cut = SH[10]["cut"]; chord("cbt", ["C#2", "D2"], S(10, .1), cut, .6, sw=(.2, 1.1), rel=.02); hit(cut, .7); held("vlt", "C5", FR(10, "B"), E(10), .5, sw=(.3, 1.1), rel=.05); held("vc", "Ab2", FR(10, "B"), E(10), .5, sw=(.3, 1))
 # ---- 11 three soft notes, too kind
-play([(3, "D5"), (2, "C5"), (1, "Bb4"), (3, "G4")], S(11, .1), EI * 1.05, g=.75, until=E(11, .1)); chord("vc", ["Eb3", "G3"], S(11), E(11), .36)
 # ---- 12 candle out: only the bass; the open door
 held("cb", "F#1", S(12, .45), S(13, .3), .8, sw=(.1, 1.1), att=.3); chord("vlt", ["C#5", "D5"], FR(12, "B"), S(13), .36, sw=(.1, .9), rel=.1)
 # ---- 13 kitchen: the cluster rises to the kiss, his shout breaks it
@@ -115,7 +114,7 @@ chord("vct", ["Eb3", "Bb3", "G3"], b19, E(19, .1), .7, sw=(.5, 1.1), att=.05, gl
 # ---- 20 one more tear, and I kiss her
 chord("vlt", ["Eb5", "E5"], S(20, .3), E(20), .42, sw=(.1, 1), rel=.05); held("vct", "G2", W("L15", 4), E(20), .6, sw=(.4, 1.1), rel=.05)
 # ---- 21 the bed: safe, then it sinks twice
-chord("vc", ["Eb3", "Bb3"], S(21, .05), W("L16", 7), .36, att=.3); hit(W("L16", 0, .4), .7, "mp_1"); held("cb", "Eb2", W("L16", 0, .3), W("L16", 7), .5, sw=(1, .4)); hit(W("L16", 7, .3), 1.0); chord("cbt", ["F#1", "G1"], W("L16", 7, .1), E(21, .05), .9, sw=(1, .6), att=.05); held("vlt", "D5", W("L16", 7, .2), E(21), .34, sw=(.1, 1))
+chord("vc", ["Eb3", "Bb3"], S(21, .05), W("L16", 8), .36, att=.3); hit(W("L16", 0, .4), .7, "mp_1"); held("cb", "Eb2", W("L16", 0, .3), W("L16", 8), .5, sw=(1, .4)); hit(W("L16", 8, .3), 1.0); chord("cbt", ["F#1", "G1"], W("L16", 8, .1), E(21, .05), .9, sw=(1, .6), att=.05); held("vlt", "D5", W("L16", 8, .2), E(21), .34, sw=(.1, 1))
 # ---- 22-23 the whole tune for the first time, two fiddles, as a lullaby
 last = [(2, "Bb4"), (.5, "Bb4"), (.5, "C5"), (2, "D5"), (.5, "Bb4"), (.5, "C5"), (2, "D5"), (.5, "C5"), (.5, "Bb4"), (.5, "Bb4"), (1.5, "A4"), (1, "G4"), (2, "F#4")]; t24 = FR(24, "B", .1); e22 = (t24 - S(22, .1)) / sum(l for l, _ in last)
 play(last, S(22, .1), e22, g=.95, pan=-.3, until=t24); play(last, S(22, .1), e22, g=.5, pan=.4, up=-12, late=.03, cents=6, until=t24); chord("vc", ["G2", "D3"], S(22), S(23), .38, att=.2); chord("vc", ["Eb3", "Bb3"], S(23), FR(24, "B"), .38, att=.2)
