@@ -10,7 +10,7 @@ const spit = (x) => (x < 0.5 ? null : { len: 0.42 * sm(0.5, 1.15, x), u: x * 0.8
 export const MOVES = {
   over: { view: "MIO", dur: 1.6, f: (x) => KK.over({ t: x, ...KK.fall(x), jaw: 0.1 + 0.26 * sm(0.45, 0.8, x), spit: spit(x) }) },
   ear: { view: "MIONEAR", dur: 1.6, f: (x) => KK.ear({ t: x, touch: sm(0, 0.5, x), flutter: sm(0.6, 0.8, x), breath: clamp((x - 0.8) / 0.8) }) },
-  grab: { view: "SIDE", dur: 1.0, f: (x) => KK.side({ t: x, grab: [628, 1012], jaw: 0.2 }) },
+  grab: { view: "SIDE", dur: 1.0, f: (x) => KK.side({ t: x, grab: [590, 900], jaw: 0.2 }) },
   laugh: { view: "SIDE", dur: 1.6, f: (x) => { const s = clamp((x - 1.2) / 0.067); return KK.side({ t: x, laugh: sm(0, 0.6, x), snap: s, blow: s * (1 - sm(1.3, 1.6, x)), drops: x > 1.2 ? (x - 1.2) / 0.4 : 0, things: {} }); } },
   hush: { view: "SIDENEAR", dur: 1.4, f: (x) => KK.hush({ t: x, ...KK.fall(x, 0, 0.5), finger: sm(0.6, 1.1, x), tilt: 8 * sm(0.5, 0.62, x) }) },
   tilt: { view: "SIDENEAR", dur: 1.0, f: (x) => KK.hush({ t: x, tilt: 24 * sm(0.3, 0.46, x), earR: x < 0.42 ? 0 : -0.6 * (1 - sm(0.55, 0.8, x)), earL: 0.7 * sm(0.3, 0.46, x) }) },

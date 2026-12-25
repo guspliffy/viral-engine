@@ -1,4 +1,4 @@
-// KOKKURI, the thing out of the smoke hole (the coin game, C1, 25 Dec 2026): designed and coded by the creative director. Truth: design/DESIGN.md, keys n7, p27, n1, i4, p6.
+// KOKKURI, the thing out of the smoke hole (the coin game, C1 + F3, 25 Dec 2026): designed and coded by the creative director. Truth: design/DESIGN.md, keys n7, p27, n1, i4, p6.
 // ============================== USAGE ==============================
 //   import * as KK from "./folklore/cast/kokkuri.mjs";      per frame KL.resetIds(), KL.mood(...) first. Everything is pure in (t, numbers).
 //   READY POSES, places from KP.VIEWS: each returns { back (goes BEHIND the people), front (OVER them), at (points on the screen: eyeL eyeR nose lip teeth chin mouth fangL fangR spit earL earR crown neck, + redHand badge grip tip where they exist) }
@@ -7,15 +7,15 @@
 //   fall(x.s, t0, t1) -> { u, v, s }: comes down between t0 and t1, faster and faster, stops dead. Spread it into over / side / hush.
 //   over({ t, u 0..1 (0 = 130 px higher), arms = true })      shots 1, 2: over Mio, both arms hang in from the upper corners. front holds the skull, back the rope and the arms
 //   ear({ t, touch 0..1 (muzzle ON her ear), breath 0..1 (one puff on its way), flutter 0..1 (whispers), near 0..1 (19: only the teeth at the edge) })      shots 4, 13, 14A, 18, 19, KP MIONEAR
-//   side({ t, u, laugh 0..1 (jaw wide, rocks), beat (rad, default from t), snap 0..1 (0 .. 1 in 2 frames: shut), blow 0..1 (hair laid flat), grab: [x, y] | null (6B: the small hand holds the braid THERE), things })      shots 6B, 10, 11A, 14B, 24, KP SIDE
+//   side({ t, u, laugh 0..1 (jaw wide, rocks), beat (rad, default from t), snap 0..1 (0 .. 1 in 2 frames: shut), blow 0..1 (hair laid flat), grab: [x, y] | null (6B: the small hand holds the braid THERE: [590, 900] = K1's braid; sleeve and fist lie in back, the closed fingers again in front, over the braid), things })      shots 6B, 10, 11A, 14B, 24, KP SIDE
 //   hush({ t, u, finger 0..1 (comes up .. lies across its teeth), jaw, tilt (9: up to 24) })      shots 7, 9, KP SIDENEAR; front = skull + finger
 //   cheek({ t, talk })      shot 8, KP YUI: a dark cheek, ear and teeth at the right edge        speak({ t, turn 0 (profile, looks into the dark) .. 1 (us), talk 0..1 (mouthAt), press 0..1 (finger on the coin) })      shot 27, KP SKULL; front = all, Mio goes in front of back
 //   leave({ t, u 0 .. 1 (gone up the smoke hole), talk })      shot 28, KP MIOWIDE; already clipped by the edge of the hole; draw it over the ceiling
 //   furWall({ t })      shot 6A, KP BRAID: wet fur fills the picture, breathing (svg string)          breathOf([x, y], deg, u 0..1, size)  one puff of wet breath
-//   PARTS: skull(o) rope(o) arm(o) (headers of kokkuri-skull / -neck / -arm.mjs), badge bow plaster pin redHand (kokkuri-things.mjs), onCoin(o), droplets(p, u, k)
+//   PARTS: skull(o) rope(o) arm(o) (headers of kokkuri-skull / -neck / -arm.mjs), claws hangHand chain (its hands, kokkuri-arm.mjs), badge bow plaster pin redHand (kokkuri-things.mjs), onCoin(o), droplets(p, u, k)
 //   MOVES: tilts like a dog = tilt 0 -> 24 in .16 s, late, then still; one ear flips (earR: 1 -> -.6). Never bounce it, never shake it.
 //   hole: KR.room(view).at.hole can be given to side / leave (default = R1's numbers): what is above the ceiling shows only through it. Draw order: room.back, back, people, table, coin and hands, room.front + light, front.
-//   Cost: a new head angle takes about .8 s to carve (kept after that): hold yaw still, move dx / dy / tilt / jaw freely. Weights: see the board (kokkuri-proof.mjs).
+//   Cost: a new head angle takes about .8 s to carve (kept after that): hold yaw still, move dx / dy / tilt / jaw freely. Weights (KB): over 220, ear side hush 250, speak 315, leave 170, cheek 135.  SIDE: the badge "Yui" (at.badge) and the small hand hang in the free place between the girls: keep x 415-640, y 980-1240 clear.
 import * as KL from "../../legend-ko-look.mjs";
 import * as KP from "../../legend-ko-plan.mjs";
 import { logHead } from "../../limbs.mjs";
@@ -24,7 +24,7 @@ import { skull, spitOf, spot } from "./kokkuri-skull.mjs";
 import { rope } from "./kokkuri-neck.mjs";
 import { arm, claws, hangHand, chain } from "./kokkuri-arm.mjs";
 import { badge, bow, plaster, pin, redHand } from "./kokkuri-things.mjs";
-export { skull, rope, arm, badge, bow, plaster, pin, redHand, spitOf };
+export { skull, rope, arm, claws, hangHand, chain, badge, bow, plaster, pin, redHand, spitOf };
 const V = KP.VIEWS;
 export const fall = (s, t0 = 0, t1 = 0.45) => { const q = clamp((s - t0) / (t1 - t0)); return { u: q ** 1.9, v: q > 0 && q < 1 ? 0.35 + 0.65 * q : 0, s: Math.max(0, s - t1) * (q >= 1 ? 1 : 0) }; };
 const settle = (s) => (s > 0 ? Math.exp(-6.5 * s) * Math.sin(21 * s) : 0);
@@ -42,7 +42,7 @@ export function over(o = {}) {
 const EAR = [444, 1046], BY = [384, 1000];       // MIONEAR: her ear (viewer's left), and where the lip waits beside it
 export function ear(o = {}) {
   const [X, Y, K] = V.MIONEAR.skull, touch = o.touch ?? 0, near = o.near ?? 0, fl = o.flutter ? o.flutter * (0.5 + 0.5 * Math.sin((o.t ?? 0) * 37) * Math.sin((o.t ?? 0) * 11.3)) : 0, D = { yaw: 30, pitch: 12, roll: -4, look: [0.4, 0.7], jaw: 0.2 }, q = { ...o, jaw: (o.jaw ?? D.jaw) + 0.1 * fl };
-  const probe = skullAt(o, X, Y, K, D), g = (i) => lerp(BY[i], EAR[i], touch) - probe[i], S = head({ ...q, dx: (o.dx ?? 0) + g(0) - 200 * near, dy: (o.dy ?? 0) + g(1) + 60 * near }, X, Y, K, D), n = S.at.neck, R = rope({ pts: [n, [n[0] - 40, n[1] - 130], [n[0] + 10, n[1] - 340], [n[0] + 90, -60], [n[0] + 110, -330]], w: K * 0.45, t: o.t, spine: 0.35, bare: 1, swing: S.L.swing, wind: S.L.wind }); logs(S, R, o.tilt ?? 0, K);
+  const probe = skullAt(o, X, Y, K, D), g = (i) => lerp(BY[i], EAR[i], touch) - probe[i], S = head({ ...q, dx: (o.dx ?? 0) + g(0) - 200 * near, dy: (o.dy ?? 0) + g(1) + 60 * near }, X, Y, K, D), n = S.at.neck, R = rope({ pts: [n, [n[0] - 40, n[1] - 130], [n[0] + 10, n[1] - 340], [n[0] + 90, -60], [n[0] + 110, -330]], w: K * 0.45, t: o.t, spine: 0.35, bare: 1, swing: S.L.swing, wind: S.L.wind, thin: 0.75 }); logs(S, R, o.tilt ?? 0, K);
   const br = o.breath > 0 && o.breath < 1 ? breathOf([S.at.mouth[0] + 10, S.at.mouth[1] - 20], -30, o.breath, K * 0.5) : "";
   return { back: R.svg + S.back, front: S.jaw + S.front + br, at: S.at, rope: R };
 }
@@ -53,7 +53,7 @@ const HOLE = { SIDE: [[372, 52], [716, 52], [668, 218], [420, 218]], MIOWIDE: [[
 const through = (h, svg) => { const id = KL.uid("hole"); return `<clipPath id="${id}"><path d="M${h[0]}L${h[1]}L${h[2]}H1300V2100H-200V${h[3][1]}H${h[3][0]}Z"/></clipPath><g clip-path="url(#${id})">${svg}</g>`; };
 export function side(o = {}) {
   const [X, Y, K] = V.SIDE.skull, u = o.u ?? 1, la = o.laugh ?? 0, sn = o.snap ?? 0, t = o.t ?? 0, beat = Math.sin(o.beat ?? t * 21), bl = o.blow ?? 0, up = -150 * (1 - u), jaw = lerp(lerp(o.jaw ?? 0.2, 0.62 + 0.38 * la, sm(0, 0.25, la)) + 0.07 * la * beat, 0, sn), q = { ...o, jaw, tilt: (o.tilt ?? 0) + la * (1 - sn) * (beat * 4 - 5) + sn * 7, dy: (o.dy ?? 0) + up + la * beat * 6 * (1 - sn) + sn * 26, earL: lerp(o.earL ?? 0, -1, Math.max(sn, bl)), earR: lerp(o.earR ?? 0, -1, Math.max(sn, bl)) };
-  if (bl) q.wind = [-0.5 * bl, -0.35 * bl]; const S = head(q, X, Y, K, { yaw: 22, pitch: 10, look: [-0.1, 0.9], jaw: 0.2 }), n = S.at.neck, R = rope({ pts: [n, ...SIDEPATH.map(([x, y], i) => [x + Math.sin(t * 0.8 + i) * 3, y + up * (i < 2 ? 0.7 : 0.1)])], w: K * 0.7, far: true, t, spine: -1, bare: 1, swing: S.L.swing + bl * -14, wind: bl ? [-0.7 * bl, -0.3 * bl] : [0, 0], things: { badge: true, redHand: o.grab ? false : true, ...(o.things ?? {}) }, thin: 0.7 }); logs(S, R, q.tilt, K);
+  if (bl) q.wind = [-0.5 * bl, -0.35 * bl]; const S = head(q, X, Y, K, { yaw: 22, pitch: 10, look: [-0.1, 0.9], jaw: 0.2 }), n = S.at.neck, R = rope({ pts: [n, ...SIDEPATH.map(([x, y], i) => [x + Math.sin(t * 0.8 + i) * 3, y + up * (i < 2 ? 0.7 : 0.1)])], w: K * 0.7, far: true, t, spine: -1, bare: 1, swing: S.L.swing + bl * -14, wind: bl ? [-0.7 * bl, -0.3 * bl] : [0, 0], things: { badge: true, redHand: o.grab ? false : true, ...(o.things ?? {}) }, thin: 0.62 }); logs(S, R, q.tilt, K);
   const hang = R.things.find((h) => h.kind === "redHand")?.at ?? R.at(6.08).p, [gr, fist] = o.grab ? grabHand([o.grab[0] - 178, o.grab[1] + 78], o.grab) : ["", ""], b = R.things.find((h) => h.kind === "badge");
   return { back: through(o.hole ?? HOLE.SIDE, R.svg) + gr + S.back, front: fist + S.jaw + S.front + (sn > 0 || o.drops ? droplets(S.at.teeth, clamp(o.drops ?? sn * 0.3), K) : ""), at: { ...S.at, redHand: hang, badge: b?.at, grip: o.grab ?? [hang[0], hang[1] + K * 0.5] }, rope: R };
 }
@@ -70,20 +70,20 @@ function grabHand(a, p) {
 }
 export function hush(o = {}) {
   const [X, Y, K] = V.SIDENEAR.skull, u = o.u ?? 1, up = -520 * (1 - u), f = o.finger ?? 0, S = head({ ...o, dy: (o.dy ?? 0) + up }, X, Y, K, { yaw: 0, pitch: 12, look: [0, 0.75], jaw: 0.22 }), n = S.at.neck, R = rope({ pts: [n, [n[0] + 30, n[1] - 190], [X - 30, -80 + up * 0.5], [X + 40, -420]], w: K * 0.45, t: o.t, spine: 0.1, bare: 1, swing: S.L.swing, wind: S.L.wind, thin: 0.65 }); logs(S, R, o.tilt ?? 0, K);
-  let hand = "", tip = null; if (f > 0.001) { const e = f * f * (3 - 2 * f), a = S.at, dy = 760 * (1 - e), q = Math.sin((o.t ?? 0) * 1.2) * 2, w = 66; tip = [a.lip[0] - 2 + 40 * (1 - e), a.nose[1] + 20 + dy + q];
-    const P = (x, y) => [tip[0] + (x * 0.99 + y * -0.09) * w, tip[1] + (y * 0.99 + x * 0.09) * w], L = (l) => l.map((c) => P(...c)), cl = (i) => L([[0.45, 4.85 + 0.84 * i], [1.35, 4.62 + 0.86 * i], [2.35 - 0.14 * i, 4.72 + 0.88 * i], [2.5 - 0.14 * i, 5.2 + 0.86 * i], [1.75, 5.4 + 0.84 * i]]), W = P(-0.35, 8.9);
-    hand = arm({ pts: [[W[0] - 330, W[1] + 700], [W[0] - 300, W[1] + 380], [W[0] - 120, W[1] + 190], W], hand: claws({ wrist: W, fingers: [cl(2), cl(1), cl(0), L([[0.0, 5.2], [0.16, 3.2], [0.1, 1.55], [0, 0]])], ws: [0.98, 1.06, 1.1, 1.02], over: [0, 1, 2], tendons: [3], palm: L([[-0.55, 4.5], [0.35, 4.25], [1.2, 4.35], [1.75, 5.2], [1.75, 6.6], [1.35, 7.6], [0.6, 8.5], [0.5, 9.2], [-1.2, 9.2], [-1.35, 8.2], [-1.6, 6.9], [-1.35, 5.5]]), thumb: L([[-0.95, 7.7], [-0.25, 6.75], [0.55, 6.0], [1.5, 5.75]]), w, rim: 1, halfW: w * 0.86, edge: L([[0.55, 8.9], [0.8, 8.35], [1.5, 7.6]]) }), w, fw: 210, t: o.t, rim: 1, furTo: 0.7, owner: "kokkuri.hush", pose: "point" }).svg; }
+  let hand = "", tip = null; if (f > 0.001) { const e = f * f * (3 - 2 * f), a = S.at, dy = 760 * (1 - e), q = Math.sin((o.t ?? 0) * 1.2) * 2, w = 62; tip = [a.lip[0] - 2 + 40 * (1 - e), a.nose[1] + 20 + dy + q];
+    const P = (x, y) => [tip[0] + (x * 0.96 - y * 0.27) * w, tip[1] + (y * 0.96 + x * 0.27) * w], L = (l) => l.map((c) => P(...c)), cl = (i) => L([[0.45, 4.85 + 0.84 * i], [1.35, 4.62 + 0.86 * i], [2.35 - 0.14 * i, 4.72 + 0.88 * i], [2.5 - 0.14 * i, 5.2 + 0.86 * i], [1.75, 5.4 + 0.84 * i]]), W = P(-0.35, 8.9);
+    hand = arm({ pts: [[W[0] - 190, W[1] + 800], [W[0] - 240, W[1] + 420], [W[0] - 110, W[1] + 200], W], hand: claws({ wrist: W, fingers: [cl(2), cl(1), cl(0), L([[0.0, 5.2], [0.16, 3.2], [0.1, 1.55], [0, 0]])], ws: [0.98, 1.06, 1.1, 1.02], over: [0, 1, 2], tendons: [3], palm: L([[-0.55, 4.5], [0.35, 4.25], [1.2, 4.35], [1.75, 5.2], [1.75, 6.6], [1.35, 7.6], [0.6, 8.5], [0.5, 9.2], [-1.2, 9.2], [-1.35, 8.2], [-1.6, 6.9], [-1.35, 5.5]]), thumb: L([[-0.95, 7.7], [-0.25, 6.75], [0.55, 6.0], [1.5, 5.75]]), w, rim: 1, halfW: w * 0.86, edge: L([[0.55, 8.9], [0.8, 8.35], [1.5, 7.6]]) }), w, fw: 210, t: o.t, rim: 1, furTo: 0.7, owner: "kokkuri.hush", pose: "point" }).svg; }
   return { back: R.svg + S.back, front: S.jaw + S.front + hand, at: { ...S.at, tip }, rope: R };
 }
 export function cheek(o = {}) {
-  const S = head({ dark: 0.35, ...o }, 1190, 800, 640, { yaw: -138, pitch: 4, look: [0, 0], jaw: 0.16, roll: 0 }); return { back: "", front: `<g>${S.back}${S.jaw}${S.front}</g>`, at: S.at };
+  const S = head({ dark: 0.35, fine: 0.3, res: 150, ...o }, 1190, 800, 640, { yaw: -138, pitch: 4, look: [0, 0], jaw: 0.16, roll: 0 }); return { back: "", front: `<g>${S.back}${S.jaw}${S.front}</g>`, at: S.at };
 }
 export function onCoin(o = {}) { // its finger on the coin, lower left (27)
   const [cx, cy] = V.SKULL.coinAt, p = o.press ?? 1, t = o.t ?? 0, d = -190 * (1 - p), w = 60, tip = [cx + 4, cy - 6 + d], q = Math.sin(t * 0.8) * 0.06, L = (l) => l.map(([x, y]) => [tip[0] + x * w, tip[1] + y * w]), W = L([[-2.7, -7.7]])[0];
-  return arm({ pts: [[W[0] - 60, W[1] - 780 + d * -0.6], [W[0] - 120, W[1] - 470], [W[0] - 20, W[1] - 230], W], hand: claws({ wrist: W, fingers: [L([[-3.2, -4.9], [-3.5, -3.8], [-3.75, -3.0 + q], [-3.6, -2.4 + q]]), L([[-2.45, -4.4], [-2.55, -2.95], [-2.65, -1.95 - q], [-2.3, -1.25 - q]]), L([[-1.6, -4.1], [-1.3, -2.55], [-1.35, -1.45 + q], [-1.05, -0.75 + q]]), L([[-0.75, -4.2], [0.2, -2.95], [0.3, -1.4], [0, 0]])], palm: L([[-3.6, -7.9], [-1.8, -7.9], [-1.4, -6.8], [-0.45, -5.4], [-0.1, -4.4], [-0.7, -3.8], [-1.7, -3.6], [-2.6, -3.9], [-3.4, -4.4], [-3.95, -5.4], [-3.8, -6.6]]), thumb: L([[-1.3, -6.3], [-0.1, -5.5], [0.8, -4.5], [1.0, -3.6]]), w, rim: 1, halfW: w * 0.88, edge: L([[-1.75, -7.6], [-1.45, -6.9]]) }), w, fw: 200, t, rim: 1, furTo: 0.72, owner: "kokkuri.coin", pose: "point", touch: { id: "coin", at: tip } }); }
+  return arm({ pts: [[W[0] - 420, W[1] - 640], [W[0] - 200, W[1] - 440], [W[0] - 50, W[1] - 225], W], hand: claws({ wrist: W, fingers: [L([[-3.2, -4.9], [-3.5, -3.8], [-3.75, -3.0 + q], [-3.6, -2.4 + q]]), L([[-2.45, -4.4], [-2.55, -2.95], [-2.65, -1.95 - q], [-2.3, -1.25 - q]]), L([[-1.6, -4.1], [-1.3, -2.55], [-1.35, -1.45 + q], [-1.05, -0.75 + q]]), L([[-0.75, -4.2], [0.2, -2.95], [0.3, -1.4], [0, 0]])], palm: L([[-3.6, -7.9], [-1.8, -7.9], [-1.4, -6.8], [-0.45, -5.4], [-0.1, -4.4], [-0.7, -3.8], [-1.7, -3.6], [-2.6, -3.9], [-3.4, -4.4], [-3.95, -5.4], [-3.8, -6.6]]), thumb: L([[-1.3, -6.3], [-0.1, -5.5], [0.8, -4.5], [1.0, -3.6]]), w, rim: 1, halfW: w * 0.88, edge: L([[-1.75, -7.6], [-1.45, -6.9]]) }), w, fw: 200, t, rim: 1, furTo: 0.72, owner: "kokkuri.coin", pose: "point", touch: { id: "coin", at: tip } }); }
 export function speak(o = {}) {
   const [X, Y, K] = V.SKULL.skull, tu = o.turn ?? 1, e = tu * tu * (3 - 2 * tu), yaw = lerp(-78, 6, e), S = head({ ...o, yaw, pitch: lerp(2, 11, e), look: o.look ?? [0, lerp(0.7, 0.05, e)], jaw: o.jaw ?? 0.1 }, X + lerp(150, 0, e), Y - 20, K, { roll: lerp(3, -3, e) }), n = S.at.neck, R = rope({ pts: [n, [n[0] - 120, n[1] - 230], [n[0] - 230, n[1] - 520], [n[0] - 160, -560]], w: K * 0.5, t: o.t, spine: 0.2, bare: 0.7, swing: 0, thin: 1.2 }), A = onCoin(o); logs(S, R, o.tilt ?? 0, K);
-  return { back: R.svg + S.back, front: S.jaw + S.front + A.svg, arm: A.svg, at: { ...S.at, tip: A.at.tips[0] }, rope: R };
+  return { back: R.svg + S.back, front: S.jaw + S.front + (e > 0.3 ? [0, 0.5].map((q) => breathOf([S.at.mouth[0] + (q ? 60 : -70), S.at.chin[1] - 60], q ? 35 : 150, ((o.t ?? 0) * 0.42 + q) % 1, K * 0.42 * e)).join("") : "") + A.svg, arm: A.svg, at: { ...S.at, tip: A.at.tips[0] }, rope: R };
 }
 export function leave(o = {}) {
   const v = V.MIOWIDE, [X, Y, K] = v.skull, u = clamp(o.u ?? 0), h = o.hole ?? HOLE.MIOWIDE, y = lerp(Y, 60, u), k = K * lerp(1, 0.86, u), S = head({ ...o, look: o.look ?? [0, 0.1] }, X + 6 * Math.sin((o.t ?? 0) * 2) * (u > 0 && u < 1 ? 1 : 0), y, k, { yaw: 4, pitch: 14, jaw: 0.14 }), n = S.at.neck, slide = (Y - y) / (K * 0.47), R = rope({ pts: [n, [n[0] + 14, n[1] - 90], [X - 14, Math.min(h[0][1], n[1] - 160)], [X, Math.min(h[0][1], n[1] - 160) - 260]], w: k * 0.47, t: (o.t ?? 0), spine: 0.1, bare: 1, swing: u > 0 && u < 1 ? 7 * Math.sin((o.t ?? 0) * 9) : 0 }); logs(S, R, 0, k);
