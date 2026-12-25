@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # The coin game: THE SCORE and THE COIN. Recorded instruments only (VSCO 2 CE + VCSL, both CC0), no synth, no hum, no choir: every held note has a new bow.
 #   python3 storyboards/series/legend/kokkuri/sound/score.py [out/instruments]       (folder with vsco/ and vcsl/; how to clone them: tools/sound/horror-cues.py; needs scipy)
-# -> sound/score.ogg (strings, koto, hits), sound/pulse.ogg (the clock), sound/coin.ogg (the four scrapes and the tear of 11; its own bus in the mix), sound/score.json (scale, pulse beats, moments, segments)
+# -> sound/score.ogg (strings, koto, hits), sound/pulse.ogg (the clock), sound/coin.ogg (the four scrapes, the short jerk of 5 and the tear of 11; its own bus in the mix), sound/score.json (scale, pulse beats, moments, segments)
 # Every position is computed from timing.json (cues, shots, framings, words). Run it again after every new timing, then kokkuri-mix.mjs.
 # COLOUR: low D = the thing; it comes back a semitone lower (Db). THE SISTERS' PHRASE, own five notes, warm, on D: A4 B4 D5 F#5 E5 (up like two children, and one step back). The koto is a dan tranh, its Vietnamese sister (VCSL).
 #   10 whole and quick, the other sister answers, cut dead by the jaw | 18 its high note bends out of tune | 25B its last note alone | 29 whole, slow, a cello under it, the high note falls as the hand lies down | 30 its first note
@@ -19,8 +19,10 @@ TJ = json.load(open(HERE + "/../timing.json")); SH = {s["shot"]: s for s in TJ["
 S = lambda n, s=0.0: SH[n]["t0"] + s
 E = lambda n, s=0.0: SH[n]["t1"] + s
 def FR(n, k, s=0.0): return next(f[1] for f in SH[n]["framings"] if f[0] == k) + s
-def W(i, word, s=0.0): return next(w[1] for w in TJ["lines"][i]["words"] if w[0].lower().startswith(word.lower())) + s
-def WE(i, word, s=0.0): return next(w[2] for w in TJ["lines"][i]["words"] if w[0].lower().startswith(word.lower())) + s
+def wrd(i, word):                                          # the whole word first ("I" is not "It"), else the first one that begins so
+    l, w = TJ["lines"][i]["words"], word.lower(); return next((v for v in l if v[0].lower().strip(".,!?") == w), None) or next(v for v in l if v[0].lower().startswith(w))
+def W(i, word, s=0.0): return wrd(i, word)[1] + s
+def WE(i, word, s=0.0): return wrd(i, word)[2] + s
 def VE(i, s=0.0): return TJ["lines"][i]["voEnd"] + s
 VO0 = lambda i, s=0.0: TJ["lines"][i]["voiced"][0][0] + s
 
@@ -49,8 +51,8 @@ def lay(stem, t0, x):                                      # what begins before 
     n = min(len(x), len(o) - i); o[i:i + n] += x[:n]
 class Seg:
     """one passage: t0 on the board; stop = everything damped there (dead); db = level of its loudest 400 ms"""
-    def __init__(s, name, t0, length, db, stop=None, damp=.05, stem="score", pres=0.):      # pres = more of the bow and the wood (450-3200 Hz): low strings must be heard on a phone
-        s.pres = pres; s.name, s.t0, s.db, s.stop, s.damp, s.stem = name, t0, db, stop, damp, stem; s.c = hc.Cue(bank, (stop - t0) if stop else length)
+    def __init__(s, name, t0, length, db, stop=None, damp=.05, stem="score", pres=0., dense=0.):      # pres = more of the bow and the wood (450-3200 Hz): low strings must be heard on a phone
+        s.pres = pres; s.dense = dense; s.name, s.t0, s.db, s.stop, s.damp, s.stem = name, t0, db, stop, damp, stem; s.c = hc.Cue(bank, (stop - t0) if stop else length)
     def note(s, inst, n, t, dur, g=.5, hum=True, **k):
         u = max(0, t - s.t0 + (.012 * rnd() if hum else 0))
         if u < s.c.sec - .02 and dur > .02: s.c.note(inst, n, u, dur, g=g * (1 + .1 * rnd() if hum else 1), **k)
@@ -61,6 +63,7 @@ class Seg:
         if s.pres: x = x + s.pres * sosfiltfilt(butter(1, [450, 3200], "band", fs=SR, output="sos"), x, axis=0)
         if s.stop:
             x = x[:int((s.stop - s.t0) * SR)]; k = min(len(x), int(s.damp * SR)); x[-k:] *= np.linspace(1, 0, k)[:, None] ** 2
+        if s.dense: x = np.tanh(x * s.dense / np.abs(x).max()) / np.tanh(s.dense)      # the skin of the drum is at its end: body instead of a spike
         w = int(.4 * SR); m = x.mean(1); e = np.convolve(m * m, np.ones(w) / w, "same"); x = x * 10 ** (s.db / 20) / (np.sqrt(e.max()) + 1e-12)
         lay(s.stem, s.t0, x); ROWS.append((s.name, s.t0, s.stop or s.t0 + len(x) / SR, s.db))
 up = lambda n, k: (midi(n) if isinstance(n, str) else n) + k
@@ -101,7 +104,7 @@ def HIT(name, t, stop, db, top=("Db4", "D4", "G4", "Ab4"), low=("C2", "Db2", "F#
     for j, n in enumerate(top): s.note("vla", n, t, stop - t, g=.55, swell=(1.4, .35), att=.003, rel=.02, loud=True, hum=False, pan=(j - 1.5) * .3)
     for i, n in [("tus", "C2"), ("tbs", "C3"), ("tbs", "Db3"), ("tbs", "F#3")]: s.note(i, n, t, .45, g=.7, att=.001, rel=.03, loud=True, hum=False)
     s.end()
-HIT("6 HIT braid", Q["yank6"], min(Q["yank6"] + .42, VO0("L05", -.02)), -13.5)
+HIT("6 HIT braid", Q["yank6"], min(Q["yank6"] + .42, VO0("L05", -.02)), -15)
 # ==== THE CLOCK: a heart on a low drum and a low plucked string
 BEATS = []
 def pulse(a, b, bpm, db, bpm1=None, dub=.5, hard=0., stop=None, name=None):
@@ -138,50 +141,58 @@ for j, (i, n) in enumerate([("vla", "D4"), ("vla", "Eb4"), ("vln", "A4"), ("vln"
 s.drum(hc.GIANT % "ff_1", r1 - .008, 1.6); s.drum(hc.BD % "fff_1", r1 - .008, 1.5); s.drum(STICK % "fff_1", r1 - .004, 1.2)
 for n in ["C2", "Db2", "F#2"]: s.note("vc", n, r1, stop - r1, g=.9, swell=(1.4, .1), glide=-1, att=.003, rel=.2, loud=True, hum=False)
 s.end()
-# ==== 12: the wax: one line climbs, new bows all the time, to the cut
-a, b = S(12), S(13); s = Seg("12 climbs in the wax", a, 0, -16.5, stop=b, damp=.02); n12 = max(5, round((b - a) / .5)); st = (b - a) / n12
+# ==== 12A: the wax and the claw that pulls: one line climbs, new bows all the time, and is gone when she looks up.   12B: on "sister" ONE low note that bends down: the first doubt
+a, b = S(12), FR(12, "B"); s = Seg("12 climbs in the wax", a, 0, -16.5, stop=b, damp=.03); n12 = max(5, round((b - a) / .5)); st = (b - a) / n12
 for k in range(n12):
     u = k / n12
     for i, n, g in [("vc", "D3", .5), ("vc", "Eb3", .4), ("vla", "A3", .35 + .2 * u)]: s.note(i, up(n, k), a + k * st, st + .05, g=g * (.7 + .5 * u), swell=(.35, 1.1), glide=1, att=.05, rel=.05, loud=True, hum=False)
     if u > .45: s.note("vln", up("Bb4", k), a + k * st, st + .05, g=.4 * u, swell=(.3, 1.2), glide=1, att=.06, rel=.04, loud=True, hum=False)
 s.end()
-pulse(FR(12, "B"), S(14, -.02), 84, -17.5)
+t = W("L12", "sister", -.02); b = S(13, .05); s = Seg("12 sister: it bends", t, 0, -17, stop=b, damp=.12, pres=1.7); k = min(.32, (b - t) * .35)
+for i, n, g in (("cbs", "D2", .9), ("vcs", "D3", .35), ("cbn", "D2", .4)): s.note(i, n, t, k + .05, g=g, swell=(1., 1.), att=.03, rel=.05, loud=True, hum=False); s.note(i, n, t + k, b - t - k, g=g, swell=(1., .55), glide=-1.7, att=.05, rel=.12, loud=True, hum=False)
+s.end()
+pulse(FR(12, "B"), S(14, -.02), 84, -20)
 # ==== 13: under the whisper: one bow on the edge of the string
 s = Seg("13 one cold bow", S(13, .1), 0, -23.5, stop=S(14, -.02), damp=.05); bows(s, "psb", "D5", S(13, .1), S(14), step=.8, g=.4, lo=.3, bend=1.5, att=.12, rel=.12); s.end()
 # ==== 14 - 16: nothing.   17: the clock is back.   18: the high note of the phrase, and it bends out of tune
 nx = pulse(S(17), E(17), 96, -17); nx = pulse(max(S(18), nx), E(18), 98, -20)
 s = Seg("17 a bow that trembles", S(17, .1), 0, -22, stop=S(18), damp=.1); [bows(s, "vla", n, S(17, .1), S(18), step=.7, g=.35, lo=.35, g1=.6, bend=1) for n in ("A3", "Bb3")]; s.end()
-t = VE("L16", -.32); s = Seg("18 bends out of tune", t, 0, -16.5, stop=E(18, .04), damp=.05)     # the same string, let go slowly: the glide starts late
+t = VE("L16", -.32); s = Seg("18 bends out of tune", t, 0, -16.5, stop=E(18, .02), damp=.09)     # the same string, let go slowly: the glide starts late
 k0 = min((z for z in bank.notes["kot"] if z[1] == "f"), key=lambda z: abs(z[0] - midi("F#5"))); r, x = bank.load(k0[2], False); n = int((E(18, .04) - t) * SR); u = np.arange(n) / SR
 pos = np.cumsum(2 ** ((midi("F#5") - k0[0] - 1.45 * np.clip((u - .2) / max(.2, u[-1] - .35), 0, 1) ** 1.3) / 12)) * r / SR; s.c.put(np.stack([np.interp(pos, np.arange(len(x)), x[:, c], right=0) for c in (0, 1)], 1), 0, .9); s.end()
 # ==== 19: she is sure. One thin warm string that goes on into the glide of the coin; it is gone when the coin stands still
 pulse(max(S(19), nx), Q["scrape20"][0], 104, -17.5)
 a, b = S(19, .2), Q["scrape20"][1]; s = Seg("19 a thin hope", a, 0, -23, stop=b, damp=.015); bows(s, "vno", "F#5", a, b, step=.95, g=.4, lo=.5, att=.14, rel=.12); s.end()
 # ==== 20: it swerves: HIT at the turn, a second blow as it stands on YES
-HIT("20 HIT swerve", Q["swerve20"][0], S(21), -12.5, top=("Eb4", "E4", "A4", "Bb4"), damp=.12)
-t = Q["swerve20"][1] - .010; s = Seg("20 YES", t, .9, -17); s.drum(hc.GIANT % "ff_2", t, .9, dur=.8); s.drum(hc.BD % "ff_1", t, .7, dur=.7); s.end()
-# ==== 21 - 23: the fastest clock; one string climbs from the finger to the shove and stops in the middle of a bow
-sh = Q["shove24"]
-nx = pulse(S(21), S(22), 124, -16.5, dub=.45); nx = pulse(max(S(22), nx), S(23), 124, -19.5, dub=.3); pulse(max(S(23), nx), sh, 138, -15.5, bpm1=160, hard=1., dub=.8, stop=sh, name="heart 23")
-s = Seg("21 thin and high", S(21, .1), 0, -22.5, stop=S(22), damp=.05); bows(s, "vns", "Bb5", S(21, .1), S(22), step=.6, g=.4, lo=.4, bend=1, loud=True); s.end()
-a = S(22); s = Seg("22 the climb", a, 0, -15.5, stop=sh, damp=.008); n22 = max(6, round((sh - a) / .42)); st = (sh - a) / n22
+HIT("20 HIT swerve", Q["swerve20"][0], S(21), -15, top=("Eb4", "E4", "A4", "Bb4"), damp=.12)
+t = Q["swerve20"][1] - .010; s = Seg("20 YES", t, .9, -19); s.drum(hc.GIANT % "ff_2", t, .9, dur=.8); s.drum(hc.BD % "ff_1", t, .7, dur=.7); s.end()
+# ==== 21, 23: the fastest clock; one string climbs from her first tear to the shove, in the middle of a bow it is torn off: two frames of nothing, and then the blow
+sh = Q["shove24"]; CUT = sh - .055
+nx = pulse(S(21), S(23), 124, -17, dub=.4); pulse(max(S(23), nx), CUT, 138, -15.5, bpm1=160, hard=1., dub=.8, stop=CUT, name="heart 23")
+s = Seg("21 thin and high", S(21, .1), 0, -24, stop=S(23), damp=.05); bows(s, "vns", "Bb5", S(21, .1), S(23), step=.6, g=.4, lo=.4, bend=1, loud=True); s.end()
+a = S(21, .05); s = Seg("21 the climb", a, 0, -14.5, stop=CUT, damp=.006); n22 = max(6, round((CUT - a) / .42)); st = (CUT - a) / n22
 for k in range(n22):
     u = k / n22; m = 12 * u ** 1.2; m1 = 12 * ((k + 1) / n22) ** 1.2; sw = (.4 + .4 * u, 1.15); kw = dict(swell=sw, glide=m1 - m, att=.05, rel=.012 if k == n22 - 1 else .05, hum=False)
     s.note("vno", up("D4", m), a + k * st, st + .05, g=.10 + .30 * u, loud=True, **kw); s.note("vla", up("D4", m), a + k * st, st + .05, g=.05 + .55 * u ** 1.5, loud=True, **kw)
     if u > .35: s.note("vla", up("Eb4", m), a + k * st, st + .05, g=.6 * u ** 2, loud=True, pan=-.4, **kw); s.note("vc", up("Eb3", m), a + k * st, st + .05, g=.7 * u ** 2, loud=True, pan=.4, **kw)
     if u > .6: s.note("vln", up("D5", m), a + k * st, st + .05, g=.6 * u ** 2, loud=True, **kw); s.note("vln", up("Eb5", m), a + k * st, st + .05, g=.5 * u ** 2, loud=True, **kw)
 s.end()
-# ==== 24: the clock is dead for good. Her body on the floor: one low blow, damped; then nothing at all
-t = Q["thud24"] - .010; s = Seg("24 thud", t, 0, -13.5, stop=Q["thud24"] + .24, damp=.12); s.drum(hc.GIANT % "ff_1", t, 1., dur=.4); s.drum(hc.BD % "fff_2", t, 1., dur=.4); s.end()
-# ==== 25B: the last note of the phrase, alone
+# ==== 24: the clock is dead for good. THE SHOVE: every low skin and wood we have, once, dry, damped after .2 s (palm, cloth and body are real, in the mix).   Her body on the floor: one low blow, less
+t = sh - .010; s = Seg("24 THE SHOVE", t, 0, -11, stop=sh + .21, damp=.13, dense=3.5)
+for d, g in ((hc.GIANT % "ff_1", 1.5), (hc.GIANT % "ff_2", 1.), (hc.BD % "fff_1", 1.5), (STICK % "fff_1", 1.1), (HAND % "f_1", 1.)): s.drum(d, t, g, dur=.3, fade=.2)
+s.drum(CLAVE % 3, t + .006, .8, dur=.12, rate=.5, fade=.08); s.drum(LOG % 3, t + .006, .9, dur=.15, rate=.6, fade=.1)
+for n in ("C2", "Db2", "F#2"): s.note("spc", n, t + .004, .2, g=1., att=.001, loud=True, hum=False)
+s.end()
+t = Q["thud24"] - .010; s = Seg("24 thud", t, 0, -16, stop=Q["thud24"] + .2, damp=.12); s.drum(hc.GIANT % "ff_1", t, 1., dur=.4); s.drum(hc.BD % "fff_2", t, 1., dur=.4); s.end()
+# ==== 25: the slip is in the mix, alone.   25B: the last note of the phrase, alone
 t = WE("L20", "slipping", .06); s = Seg("25 one note", t, 1.6, -19.5); s.note("kov", "E5", t, 1.6, g=.8, att=.001, rel=.6, hum=False); s.end()
 # ==== 26: she is dragged off: low strings swell under it and are gone in the middle of the word
 a, cut = W("L21", "I"), VE("L21"); s = Seg("26 the dark closes", a, 0, -12.5, stop=cut, damp=.012)
 for j, (i, n) in enumerate([("cb", "D2"), ("vc", "Eb2"), ("vc", "A2"), ("vla", "D3"), ("vla", "Ab3")]): s.note(i, n, a + .12 * j, cut - a - .12 * j, g=.6, swell=(.04, 1.6), glide=2, att=.2, rel=.006, loud=True, hum=False, pan=(j - 2) * .25)
 s.end()
-# ==== 27: nothing.   28: "leave": one low string stays; a second one rubs against it as a hand comes over the edge
-a, b = Q["leave28"], S(29, .1); s = Seg("28 one string stays", a, 0, -18.5, stop=b, damp=.12, pres=1.5); bows(s, "cbs", "D2", a, b, step=.85, g=.6, lo=.5, loud=True, att=.1); bows(s, "vcs", "D2", a, b, step=1., g=.3, lo=.4)
-h = Q["hand28"]; s.note("vas", "Eb4", h, b - h, g=.5, swell=(.05, 1.3), glide=-.5, att=.2, rel=.05, loud=True, hum=False); s.note("vas", "D4", h, b - h, g=.4, swell=(.05, 1.2), att=.2, rel=.05, hum=False); s.end()
+# ==== 27: nothing.   28: "leave": one low string stays, nothing else
+a, b = Q["leave28"], S(29, .1); s = Seg("28 one string stays", a, 0, -21, stop=b, damp=.12, pres=1.5); bows(s, "cbs", "D2", a, b, step=.85, g=.6, lo=.5, loud=True, att=.1); bows(s, "vcs", "D2", a, b, step=1., g=.3, lo=.4)
+s.end()
 # ==== 29: the phrase, whole and slow; the high note is there when the hand lies down
 h, a = Q["hand29"], S(29, .1); q = min(.56, (h - a) / 3); a = h - 3 * q; P29 = [round(a + j * q, 3) for j in range(5)]
 s = Seg("29 the phrase, whole", a, 0, -17, stop=S(30, -.1), damp=.25); phrase(s, a, q, ring=1.9, inst="kov", rel=.5)
@@ -214,11 +225,12 @@ def scrape(name, q, way, db, length=1., bright=1., stop=1., squeal=.5):
     lay("coin", q[0], np.stack([y, y], 1)); ROWS.append((name, q[0], q[1], db))
 def way3(t): u = lin(t, Q["scrape3"]); return np.where(u < .16, .1 * ease(np.clip(u / .16, 0, 1)), np.where(u < .3, .1, .1 + .9 * np.clip((u - .3) / .7, 0, 1) ** .7))
 scrape("SCRAPE 3", Q["scrape3"], way3, -10.5, squeal=.6)
+j5 = [Q["slip5"] - .07, Q["slip5"] + .06]; scrape("jerk 5", j5, lambda t: 1 - (1 - lin(t, j5)) ** 2, -17.5, length=.22, stop=.7, squeal=.35)       # the finger drags the coin: short and dry
 scrape("SCRAPE 10", Q["scrape10"], lambda t: ease(lin(t, Q["scrape10"])), -15.5, length=.55, squeal=.7)
 scrape("tear 11", Q["tear11"], lambda t: lin(t, Q["tear11"]) ** 1.6, -13, length=1.2, stop=.6, squeal=.8)
 scrape("SCRAPE 15", Q["scrape15"], lambda t: lin(t, Q["scrape15"]) * .94 + .06 * ease(lin(t, Q["scrape15"])), -12, length=1.4, squeal=.55)
 scrape("SCRAPE 20 glide", Q["scrape20"], lambda t: ease(lin(t, Q["scrape20"])), -21, length=.5, bright=.6, stop=.0, squeal=.25)
-scrape("SCRAPE 20 swerve", Q["swerve20"], lambda t: 1 - (1 - lin(t, Q["swerve20"])) ** 2.2, -10.5, length=1.1, squeal=.9)
+scrape("SCRAPE 20 swerve", Q["swerve20"], lambda t: 1 - (1 - lin(t, Q["swerve20"])) ** 2.2, -12, length=1.1, squeal=.9)
 
 SC = {}
 for k, o in STEMS.items():
