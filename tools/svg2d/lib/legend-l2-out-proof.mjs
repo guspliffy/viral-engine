@@ -1,5 +1,5 @@
 // Lock it twice (Lobizón redo): PROOF of the outside of the barn, the box lock and the dogs (O). No people: grey ovals at L2's head numbers.
-//   node tools/svg2d/lib/legend-l2-out-proof.mjs lock | out1 | out2 | dogs | swing | run | "one" VIEW:'{"a":90}':t ...   [--out dir] [--w tile px] [--name file]
+//   node tools/svg2d/lib/legend-l2-out-proof.mjs lock | out1 | out2 | dogs | swing (12 states) | run (12 fps) | "one" VIEW:'{"a":90}':t ...   [--out dir] [--w tile px] [--name file]
 import { createRequire } from "node:module";
 import { mkdirSync } from "node:fs";
 import * as LB from "./legend-lb-look.mjs";
@@ -20,13 +20,14 @@ if (cmd === "lock") {
   st.forEach((q, i) => { LB.resetIds; s += one(260 + i * 600, 1300, 230, i % 2 ? 1 : -1, q); });
   tiles = [{ s: svg(s, 2400, 1600), kb: 0 }]; cols = 1; tw = 1200; th = 800;
 }
-const T = (v, o = {}, t = 1, ov = true) => { LB.resetIds(); LB.mood("night"); const S = OV.out(v, t, o), kb = Buffer.byteLength(S.back + S.mid + S.front + S.light) / 1024, people = ov ? ovals(v) : ""; let dg = ""; if (DG && ov) { if (v === "VIGIL") dg = DG.dogs2(t, { mode: "sit", at: L2.VIEWS.VIGIL.dogs }).svg; if (v === "DOGS") dg = DG.dogs2(t, { mode: o.u != null ? "run" : "stare", u: o.u ?? 0 }).svg; if (v === "KEYCH") dg = DG.dogsFar(t, S.at("dogs")).svg; }
+const T = (v, o = {}, t = 1, ov = true) => { LB.resetIds(); LB.mood("night"); const S = OV.out(v, t, o), kb = Buffer.byteLength(S.back + S.mid + S.front + S.light) / 1024, people = ov === true ? ovals(v) : ""; let dg = ""; if (DG && ov) { if (v === "VIGIL") dg = DG.dogs2(t, { mode: "sit", at: L2.VIEWS.VIGIL.dogs }).svg; if (v === "DOGS") dg = DG.dogs2(t, { mode: o.u != null ? "run" : "stare", u: o.u ?? 0 }).svg; if (v === "KEYCH") dg = DG.dogsFar(t, S.at("dogs")).svg; }
   const L = L2.VIEWS[v].lantern, la = L && ov ? PR.lantern({ ...L, burn: 1, pool: 0 }) : null, mid = ["GAPB", "BEND", "ARM"].includes(v) ? S.mid + people : people + S.mid;
   return { name: `${v} ${JSON.stringify(o)} t${t}`, kb, lum: true, s: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920" width="1080" height="1920">${LB.defs()}${S.back}${dg}${la ? la.back : ""}${mid}${la ? la.front : ""}${S.front}${S.light}${LB.grade()}${LB.vignette()}${LB.grain(3)}</svg>` }; };
 if (cmd === "out1") tiles = [T("BARN"), T("KEYF"), T("SWING"), T("LOCKB", { bolts: [1, 0], key: 1 }), T("MAMAKEY", { lamp: 1 }), T("MAMAC", { bump: 1, dust: 0.3 }), T("BRUNOC"), T("VIGIL")];
 if (cmd === "out2") tiles = [T("GAPB"), T("BEND"), T("ARM"), T("KEYCH"), T("DOGS", { pass: 0.5 }), T("YARD", { split: 0.62 }), T("KEYMISS", { key: 0 }), T("LANT")];
 if (cmd === "swing") { tiles = [160, 150, 138, 124, 108, 100, 96, 92, 84, 68, 44, 0].map((a, i) => T("SWING", { a, dust: a ? 0 : 0.2 }, i / 12)); cols = 6; tw = 200; th = 355; }
 if (cmd === "one") { tiles = A.slice(1).map((q) => { const m = q.match(/^([A-Z]+)(?::(\{.*\}|))?(?::([\d.]+))?$/); return T(m[1], m[2] ? JSON.parse(m[2]) : {}, m[3] ? +m[3] : 1, !process.env.BARE); }); cols = Math.min(4, tiles.length); }
+if (cmd === "dogs") tw = 300, th = 533, tiles = [T("VIGIL", {}, 1, "dogs"), T("DOGS", {}, 1, "dogs"), T("DOGS", { u: 0.42 }, 1, "dogs"), T("KEYCH", {}, 1, "dogs")];
 if (cmd === "run") { tiles = Array.from({ length: 12 }, (_, i) => T("DOGS", { u: i / 11 }, i / 12)); cols = 6; tw = 200; th = 355; }
 const { chromium } = createRequire(import.meta.url)("playwright"), br = await chromium.launch();
 if (W0) { th = Math.round(th * W0 / tw); tw = W0; }

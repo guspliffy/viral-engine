@@ -9,7 +9,7 @@
 //        jolt 0..1 = how far the box is thrown up (feed it a decaying swing: jolt = max(0, 1 - f / 6) * |cos(f * 1.4)|)
 //        keep = width of the staple on the post in parts of w (default 0.36; smaller when the picture ends there)     staple false = no staple (the wing is moving: draw staple({ same numbers }) with the post instead)
 //        lamp 0..1 = warm light from below (lantern, the false morning) on lower edges and rivets      wear 0..1 fresh scratches round the hole
-//        persp null | (dx, dy, dz) => [X, Y]: dx, dy = px from the middle in the plane of the door, dz = px out of the door toward the viewer (the box is 0.3 w deep). Then x, y, post are only used through dx
+//        persp null | (dx, dy, dz) => [X, Y]: dx, dy = px from the middle in the plane of the door, dz = px out of the door toward the viewer (the box is 0.3 w deep). Then x, y, post are only used through dx.      flip true = your persp mirrors the picture (dx + goes to the left on the screen when its front looks at us)
 //   order: back (staple, bolts, box) -> front (the key) -> the hand on the key
 //   staple({ x, y, w, h, side, post, keep, persp }) -> svg   the iron on the post alone, its two holes empty
 import * as LB from "./legend-lb-look.mjs";
@@ -22,7 +22,7 @@ function frameOf(o) {
   const G = o.persp ?? ((dx, dy, dz) => [x + dx - side * 0.2 * dz, y + dy - 0.13 * dz]), p0 = ((o.post ?? x + side * 0.72 * w) - x) * side / w;
   // a, b = parts of w / h, a counted toward the bolts; c = parts of w out of the door. P moves with the jolt, Q (the post) doesn't
   const Q = (a, b, c = 0) => G(a * w * side, b * h, c * w), P = (a, b, c = 0) => G((a - 0.012 * J) * w * side + b * h * 0.03 * J * side, b * h - 0.045 * h * J - a * 0.05 * h * J, (c + 0.05 * J) * w);
-  return { w, h, side, J, G, P, Q, p0, keep: o.keep ?? 0.36, ink: clamp(w * 0.0215, 2.6, 8.5), big: w > 260, mini: w < 170 };
+  return { w, h, side, J, G, P, Q, p0, keep: o.keep ?? 0.36, ink: clamp(w * 0.0215, 2.6, 8.5), flip: o.flip, big: w > 260, mini: w < 170 };
 }
 const tones = () => ({ f: mix(M.iron, M.ironL, 0.2), l: M.ironL, ll: mix(M.ironL, M.keyL, 0.62), d: mix(M.iron, M.ironD, 0.55), dd: mix(M.ironD, M.gap, 0.45), rust: mix(M.scarD, M.iron, 0.32), rustD: mix(M.woodL, M.ironD, 0.5) });
 // a flat form of points [a, b], fourth argument the height c: hand-cut, clipped insides, ink
@@ -62,15 +62,24 @@ function bolt(F, T, i, a, lamp) {
   return { svg: s, tip: q(1, b0, c1), mid: q(0.6, b0, c1) };
 }
 // ---------------------------------------------------------------- the box
+const area = (L) => L.reduce((a, p, i) => { const q = L[(i + 1) % L.length]; return a + p[0] * q[1] - q[0] * p[1]; }, 0);
+const facing = (F) => area([[-0.5, -0.5], [0.5, -0.5], [0.5, 0.5], [-0.5, 0.5]].map(([a, b]) => F.G(a * F.w, b * F.h, DEEP * F.w))) * (F.flip ? -1 : 1) > 0;
+const edgeSeen = (F) => area([[-0.5, 0], [0.5, 0], [0.5, DEEP], [-0.5, DEEP]].map(([b, c]) => F.G(0.5 * F.side * F.w, b * F.h, c * F.w))) * (F.flip ? -1 : 1) * F.side > 0;
 function box(F, T, o, lamp) {
-  const { P, side, ink, big, mini } = F, D = DEEP, wear = clamp(o.wear ?? 0.4); let s = "";
+  const { P, side, ink, big, mini } = F, D = DEEP, wear = clamp(o.wear ?? 0.4), away = o.persp && !facing(F); let s = "";
   // its shadow on the planks, the two straps that hold it on the door
-  s += fill(poly([[-0.46, -0.44], [0.5, -0.46], [0.53, 0.5], [0.5, 0.6], [-0.4, 0.6], [-0.5, 0.5]].map((p) => F.Q(p[0] + 0.03, p[1] + 0.02, 0))), M.ink, 0.55);
-  for (const [i, b] of [[0, -0.32], [1, 0.33]]) { const st = [[-0.4, b - 0.062], [-0.62, b - 0.056], [-0.7, b - 0.075], [-0.765, b - 0.02], [-0.76, b + 0.03], [-0.69, b + 0.072], [-0.62, b + 0.052], [-0.4, b + 0.06]]; s += fill(poly(st.map((p) => P(p[0] + 0.02, p[1] + 0.03, 0))), M.ink, 0.55) + sheet(F, st, 0.03, T.f, blob(F, [[-0.8, b + 0.012], [-0.6, b + 0.02], [-0.4, b + 0.008], [-0.4, b + 0.09], [-0.8, b + 0.09]], 0.03, T.d) + ln(F, [[-0.73, b - 0.03], [-0.64, b - 0.042], [-0.5, b - 0.045]], 0.03, ink * 0.8, T.ll) + blob(F, [[-0.56, b - 0.02], [-0.48, b - 0.04], [-0.47, b + 0.05], [-0.54, b + 0.04]], 0.03, T.rust, 0.65), ink * 0.9, 21 + i) + rivet(F, -0.675, b, 0.035, 0.042, T); }
+  if (!away) s += fill(poly([[-0.46, -0.44], [0.5, -0.46], [0.53, 0.5], [0.5, 0.6], [-0.4, 0.6], [-0.5, 0.5]].map((p) => F.Q(p[0] + 0.03, p[1] + 0.02, 0))), M.ink, 0.55);
+  if (!away) for (const [i, b] of [[0, -0.32], [1, 0.33]]) { const st = [[-0.4, b - 0.062], [-0.62, b - 0.056], [-0.7, b - 0.075], [-0.765, b - 0.02], [-0.76, b + 0.03], [-0.69, b + 0.072], [-0.62, b + 0.052], [-0.4, b + 0.06]]; s += fill(poly(st.map((p) => P(p[0] + 0.02, p[1] + 0.03, 0))), M.ink, 0.55) + sheet(F, st, 0.03, T.f, blob(F, [[-0.8, b + 0.012], [-0.6, b + 0.02], [-0.4, b + 0.008], [-0.4, b + 0.09], [-0.8, b + 0.09]], 0.03, T.d) + ln(F, [[-0.73, b - 0.03], [-0.64, b - 0.042], [-0.5, b - 0.045]], 0.03, ink * 0.8, T.ll) + blob(F, [[-0.56, b - 0.02], [-0.48, b - 0.04], [-0.47, b + 0.05], [-0.54, b + 0.04]], 0.03, T.rust, 0.65), ink * 0.9, 21 + i) + rivet(F, -0.675, b, 0.035, 0.042, T); }
   // sides: under, and the one the bolts come out of, with its two mouths
   const f = [[-0.485, -0.47], [-0.45, -0.5], [0.02, -0.494], [0.46, -0.502], [0.492, -0.465], [0.486, 0.0], [0.494, 0.468], [0.455, 0.502], [-0.05, 0.494], [-0.455, 0.5], [-0.492, 0.462], [-0.484, 0.02]];
   const sd = [[0.46, -0.502, D], [0.492, -0.465, D], [0.486, 0, D], [0.494, 0.468, D], [0.455, 0.502, D], [0.47, 0.5, 0], [0.505, 0.47, 0], [0.505, -0.46, 0], [0.47, -0.5, 0]], un = [[-0.455, 0.5, D], [0.455, 0.502, D], [0.494, 0.468, D], [0.505, 0.47, 0], [0.47, 0.5, 0], [-0.46, 0.5, 0], [-0.5, 0.46, 0], [-0.492, 0.462, D]], tp = [[-0.45, -0.5, D], [0.46, -0.502, D], [0.47, -0.5, 0], [-0.46, -0.5, 0]], lf = [[-0.485, -0.47, D], [-0.492, 0.462, D], [-0.5, 0.46, 0], [-0.5, -0.46, 0]];
-  s += sheet(F, tp, 0, T.l, "", ink * 0.8, 31) + sheet(F, lf, 0, T.d, "", ink * 0.8, 32) + sheet(F, un, 0, T.dd, lamp ? sheet(F, un, 0, M.lampG, "", 0, 1).replace("/>", ` opacity="${r1(lamp * 0.7)}"/>`) : "", ink, 33) + sheet(F, sd, 0, T.d, BY.map((b) => fill(poly([[0.5, b - BH * 1.2, 0.2], [0.5, b + BH * 1.2, 0.2], [0.51, b + BH * 1.25, 0], [0.51, b - BH * 1.25, 0]].map((p) => P(...p))), M.gap)).join(""), ink, 34);
+  if (away && !edgeSeen(F)) return { svg: "", hole: P(0, 0, D) };
+  s += (away ? "" : sheet(F, tp, 0, T.l, "", ink * 0.8, 31) + sheet(F, lf, 0, T.d, "", ink * 0.8, 32) + sheet(F, un, 0, T.dd, lamp ? sheet(F, un, 0, M.lampG, "", 0, 1).replace("/>", ` opacity="${r1(lamp * 0.7)}"/>`) : "", ink, 33)) + sheet(F, sd, 0, T.d, BY.map((b) => fill(poly([[0.5, b - BH * 1.2, 0.2], [0.5, b + BH * 1.2, 0.2], [0.51, b + BH * 1.25, 0], [0.51, b - BH * 1.25, 0]].map((p) => P(...p))), M.gap)).join(""), ink, 34);
+  // seen from its bolt side (edge-on): iron seams, rivets, the two noses of the drawn bolts
+  if (o.persp && edgeSeen(F)) { const e = (b, c) => P(0.506, b, c), z = 0.05 * F.w; s += line([e(-0.4, 0.25), e(0, 0.255), e(0.4, 0.25)], ink, 3, T.l, 0.8) + line([e(-0.42, 0.03), e(0, 0.035), e(0.42, 0.03)], ink, 5, T.ll, 0.6) + fill(poly([e(0.02, D), e(0.5, D), e(0.5, 0), e(0.16, 0)]), T.dd, 0.5);
+    for (const b of BY) { const n = [e(b - BH, 0.185), e(b + BH, 0.185), e(b + BH, 0.03), e(b - BH, 0.03)], d = poly(n); s += fill(d, mix(T.l, T.ll, 0.3)) + clip(d, fill(poly([e(b + BH * 0.2, 0.2), e(b + BH * 1.1, 0.2), e(b + BH * 1.1, 0), e(b + BH * 0.35, 0)]), T.d) + fill(poly([e(b - BH * 1.1, 0.2), e(b - BH * 1.1, 0), e(b - BH * 0.7, 0), e(b - BH * 0.62, 0.2)]), M.keyL)) + edge(d, ink, 7); }
+    for (const [b, c] of [[-0.44, 0.15], [0.005, 0.15], [0.455, 0.15]]) { const q = e(b, c), r = Math.min(z, Math.hypot(e(b, 0.3)[0] - e(b, 0)[0], e(b, 0.3)[1] - e(b, 0)[1]) * 0.2); s += r < 2 ? "" : `<circle cx="${r1(q[0])}" cy="${r1(q[1])}" r="${r1(r)}" fill="${T.dd}"/><circle cx="${r1(q[0] - r * 0.15)}" cy="${r1(q[1] - r * 0.2)}" r="${r1(r * 0.7)}" fill="${T.f}"/><circle cx="${r1(q[0] - r * 0.3)}" cy="${r1(q[1] - r * 0.35)}" r="${r1(r * 0.28)}" fill="${T.ll}"/>`; } }
+  if (away) return { svg: s, hole: P(0, 0, D) };      // its front looks away from us
   // the front: hammered iron, lit from the upper left
   const facets = [[-0.3, -0.05, 0.13, 0.08, 0], [0.33, -0.03, 0.1, 0.09, 1], [-0.34, 0.09, 0.09, 0.05, 1], [0.3, 0.09, 0.12, 0.045, 0], [-0.1, -0.42, 0.18, 0.05, 0], [0.12, 0.43, 0.2, 0.05, 1]];
   let q = blob(F, [[0.12, -0.6], [0.6, -0.6], [0.6, 0.6], [-0.6, 0.6], [-0.42, 0.42], [0.1, 0.36], [0.28, 0.1], [0.24, -0.2]], D, T.d, 0.72) + facets.map(([a, b, u, v, k], i) => blob(F, [[a - u, b], [a - u * 0.4, b - v * 0.9], [a + u * 0.6, b - v * 0.7], [a + u, b + v * 0.2], [a + u * 0.3, b + v], [a - u * 0.6, b + v * 0.7]], D, k ? T.dd : T.l, k ? 0.32 : 0.3)).join("");
@@ -105,5 +114,5 @@ function keyIn(F, hole, turn) {
 }
 export function boxLock(o = {}) {
   const F = frameOf(o), T = tones(), [a, b] = o.bolts ?? [1, 1], lamp = clamp(o.lamp ?? 0), S = o.staple === false ? { back: "", front: "" } : stapleParts(F, T), B1 = bolt(F, T, 0, clamp(a, -0.1, 1.05), lamp), B2 = bolt(F, T, 1, clamp(b, -0.1, 1.05), lamp), X = box(F, T, o, lamp), k = o.key == null ? null : keyIn(F, X.hole, o.key), k0 = k ?? keyIn(F, X.hole, 0);
-  return { back: S.back + B1.svg + B2.svg + S.front + X.svg, front: k ? k.svg : "", at: { hole: X.hole, ring: k0.ring, axis: k0.axis, bolt1: B1.mid, bolt2: B2.mid, tip1: B1.tip, tip2: B2.tip } };
+  const hid = o.persp && !facing(F); return { back: S.back + (hid ? "" : B1.svg + B2.svg) + S.front + X.svg, front: k ? k.svg : "", at: { hole: X.hole, ring: k0.ring, axis: k0.axis, bolt1: B1.mid, bolt2: B2.mid, tip1: B1.tip, tip2: B2.tip } };
 }
