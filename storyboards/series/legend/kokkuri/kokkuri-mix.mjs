@@ -6,8 +6,9 @@
 // Nothing here is a typed board time: shots, framings, cues, words and voEnd come from timing.json, the beats and the phrase from sound/score.json.
 // Four buses: THE SHOVE of 24 (its own soft clip: body, not a spike; nothing else in the film comes near it) | VOICES | THE COIN (alone in 3, 15 and the glide of 20) | the rest (score, clock, effects; steps back under every line, and has real holes: HOLES).
 // Sfx are set by PEAK (dBFS), beds by MEAN, voices by loudness, all measured. Files come through shelf() or are this film's own cuts (sound/fx, see cuts.py; all CC0).
-// L22, L23 come OUT OF THE MOUTH (small wooden room + an octave lower copy at -14 dB); 15 % of it already in "And one of the answers will be a lie".
-import { readFileSync, mkdirSync } from "node:fs";
+// L23 comes OUT OF THE MOUTH (small wooden room + an octave lower copy at -14 dB); 15 % of it already in "One answer is a lie".
+// A line without a recording (timing.json "draft", or no file) stays silent in its slot, everything else is there; its margin is then worked out with the usual loudness of its speaker ("no recording yet").
+import { readFileSync, mkdirSync, existsSync } from "node:fs";
 import { execFileSync, spawnSync } from "node:child_process";
 import { dirname } from "node:path";
 import { shelf } from "../../../../tools/sound/shelf.mjs";
@@ -35,6 +36,8 @@ const level = (file, pre, a = 0, len = 0) => {
 };
 const LINE = {}, ORDER = Object.keys(TJ.lines).sort((a, b) => TJ.lines[a].at - TJ.lines[b].at);
 for (const id of ORDER) { const at = TJ.lines[id].at; LINE[id] = { id, spk: TJ.lines[id].who, at, end: Math.max(TJ.lines[id].voEnd, at + 0.1) }; }
+const STAND = process.env.STANDIN, TAKE = (id) => (STAND && existsSync(`${STAND}/${id}.wav`) ? `${STAND}/${id}.wav` : `${VO}/${id}.wav`);      // STANDIN=dir: other takes in the empty slots, only to measure
+const HAVE = ORDER.filter((id) => (!(TJ.draft ?? []).includes(id) && existsSync(`${VO}/${id}.wav`)) || TAKE(id).startsWith(STAND + "/")), MISSING = ORDER.filter((id) => !HAVE.includes(id));
 const ins = [], f = [], bus = [], rows = []; let BUS = "vo";
 // p = place from -1 (left) to 1 (right); a function text of t is allowed; "st" = the file is stereo and stays so
 const add = (file, t0, chain, p = 0) => {
@@ -48,23 +51,24 @@ const add = (file, t0, chain, p = 0) => {
 const rate = (r) => `asetrate=${Math.round(44100 * r)},aresample=44100,`, HP = "highpass=f=250,", LP = (h) => `lowpass=f=${h},`;
 
 // ---- voices: [dB over the usual level, eq]
-const LIFT36 = "equalizer=f=4300:t=o:w=1.3:g=3.8,", VOX = { N: [1.2, ""], M: [1.4, ""], Y: [1.4, ""], L05: [2.2, "equalizer=f=240:t=o:w=1.4:g=2.5,equalizer=f=3000:t=o:w=1.4:g=2,"], L22: [1.8, ""], L23: [2.2, ""], L24: [1.4, LIFT36], L02: [1.4, LIFT36], L26: [2.0, LIFT36 + "equalizer=f=190:t=o:w=1.2:g=2,"], L09: [4.4, ""], L11: [3.7, ""], L19: [1.8, ""], L10: [2.0, ""] };
-const VG = {}, STOPAT = { L21: VE("L21", 0.004) };                       // L21 is cut dead in the middle of "so.."
-for (const id of ORDER) {
-  const p = `${VO}/${id}.wav`, [db, ex] = VOX[id] ?? VOX[LINE[id].spk] ?? [0, ""], at = LINE[id].at;
-  const m = level(p, `highpass=f=80,${ex}silenceremove=start_periods=1:start_threshold=-42dB:stop_periods=-1:stop_threshold=-42dB:stop_duration=0.08,`), end = STOPAT[id] ? `,atrim=0:${(STOPAT[id] + 0.012 - at).toFixed(3)},afade=t=out:st=${(STOPAT[id] - at).toFixed(3)}:d=0.012` : id === "L26" ? `,atrim=0:${(BLACK + 0.03 - at).toFixed(3)},afade=t=out:st=${(BLACK - at).toFixed(3)}:d=0.03` : "";
+const LIFT36 = "equalizer=f=4300:t=o:w=1.3:g=3.8,", VOX = { N: [1.2, ""], M: [1.4, ""], Y: [1.4, ""], L05: [2.2, "equalizer=f=240:t=o:w=1.4:g=2.5,equalizer=f=3000:t=o:w=1.4:g=2,"], L28: [2.4, "equalizer=f=3000:t=o:w=1.4:g=1.5,"], L23: [2.2, ""], L24: [1.4, LIFT36], L02: [1.4, LIFT36], L26: [2.0, LIFT36 + "equalizer=f=190:t=o:w=1.2:g=2,"], L09: [4.4, ""], L11: [3.7, ""], L19: [1.8, ""], L10: [2.0, ""] };
+const VG = {};
+for (const id of HAVE) {
+  const p = TAKE(id), [db, ex] = VOX[id] ?? VOX[LINE[id].spk] ?? [0, ""], at = LINE[id].at;
+  const m = level(p, `highpass=f=80,${ex}silenceremove=start_periods=1:start_threshold=-42dB:stop_periods=-1:stop_threshold=-42dB:stop_duration=0.08,`), end = id === "L26" ? `,atrim=0:${(BLACK + 0.03 - at).toFixed(3)},afade=t=out:st=${(BLACK - at).toFixed(3)}:d=0.03` : "";
   VG[id] = `highpass=f=80,${ex}volume=${(-19.5 + db - m.mean).toFixed(2)}dB`; add(p, at, `${VG[id]},alimiter=limit=0.9:level=false${end}`);
 }
 // the mouth: room = the small wooden room on the voice (rendered first, then set by measured loudness: afir scales differently in every ffmpeg), throat = the same voice an octave lower;
 // db = below the voice itself; from = board time from which it is there
 const wet = (id, db, from = 0) => {
-  const p = `${TMP}/${id}-room.wav`; ff("-i", `${VO}/${id}.wav`, "-i", `${D}sound/fx/room.wav`, "-filter_complex", `[0:a]aformat=channel_layouts=mono,aresample=44100,${VG[id]},apad=pad_dur=0.5[v];[v][1:a]afir=dry=1:wet=1:gtype=none:irfmt=input[o]`, "-map", "[o]", "-ar", "44100", "-c:a", "pcm_f32le", p);
-  const v = level(`${VO}/${id}.wav`, `${VG[id]},`), r = level(p, ""); if (r.mean < -60) throw new Error(`${id}: the room is silent`);
+  if (!HAVE.includes(id)) return;
+  const p = `${TMP}/${id}-room.wav`; ff("-i", TAKE(id), "-i", `${D}sound/fx/room.wav`, "-filter_complex", `[0:a]aformat=channel_layouts=mono,aresample=44100,${VG[id]},apad=pad_dur=0.5[v];[v][1:a]afir=dry=1:wet=1:gtype=none:irfmt=input[o]`, "-map", "[o]", "-ar", "44100", "-c:a", "pcm_f32le", p);
+  const v = level(TAKE(id), `${VG[id]},`), r = level(p, ""); if (r.mean < -60) throw new Error(`${id}: the room is silent`);
   add(p, LINE[id].at, `volume=${(v.mean + db - r.mean).toFixed(2)}dB${from ? `,volume='clip((t-${(from - LINE[id].at).toFixed(3)})/0.04,0,1)':eval=frame` : ""}`); rows.push([`room ${id}`, LINE[id].at.toFixed(2), `${db} under the voice`]);
 };
-const throat = (id, db, from = 0) => add(`${VO}/${id}.wav`, LINE[id].at, `${VG[id]},asetrate=22050,aresample=44100,atempo=2.0,lowpass=f=1100,volume=${db}dB${from ? `,volume='clip((t-${(from - LINE[id].at).toFixed(3)})/0.04,0,1)':eval=frame` : ""}`);
-for (const id of ["L22", "L23"]) { wet(id, -8); throat(id, -14); }
-const LIE = W("L06", "And", -0.03); wet("L06", -24.5, LIE); throat("L06", -30.5, LIE);        // 15 % of it: nobody notices the first time
+const throat = (id, db, from = 0) => HAVE.includes(id) && add(TAKE(id), LINE[id].at, `${VG[id]},asetrate=22050,aresample=44100,atempo=2.0,lowpass=f=1100,volume=${db}dB${from ? `,volume='clip((t-${(from - LINE[id].at).toFixed(3)})/0.04,0,1)':eval=frame` : ""}`);
+wet("L23", -8); throat("L23", -14);
+const LIE = W("L06", "One", -0.03); wet("L06", -24.5, LIE); throat("L06", -30.5, LIE);        // 15 % of it: nobody notices the first time
 wet("L25", -11);                                                                               // a little lonely room
 
 // ---- score, clock and coin are already on the board clock
@@ -78,10 +82,11 @@ add(D + "sound/pulse.ogg", 0, `volume='${(1 / SC.scale.pulse).toFixed(4)}*${unde
 BUS = ON === "music" ? "off" : "re";
 // ---- one sound: peak in dBFS, its loudest moment at t (through shelf: quiet lead-in skipped); on = its start at t; p = place
 const FX = (n) => `${D}sound/fx/${n}.ogg`, src = (id, take) => id.startsWith("fx:") ? { file: FX(id.slice(3)), skip: 0, hit: 0, sec: dur(FX(id.slice(3))) } : shelf(id, take);
+const missed = [];                                                       // sounds whose loudest moment lies behind their own cut: they would play early and be nothing
 const one = (id, t, db, len = 1.5, { take = 0, pre = "", fo = 0.25, fi = 0, stop = 0, on = false, p = 0 } = {}) => {
   const s = src(id, take), file = s.file, skip = s.skip, r = pre.match(/asetrate=(\d+)/), sp = r ? r[1] / 44100 : 1;
   const t0 = on ? t : t - (s.hit - skip) / sp; let L = Math.min(len, (s.sec - skip) / sp);
-  if (stop) L = Math.min(L, stop - t0); if (L <= 0.02) return;
+  if (stop) L = Math.min(L, stop - t0); if (!on && (s.hit - skip) / sp > L) missed.push(`${id}@${t.toFixed(2)}`); if (L <= 0.02) return;
   const m = level(file, pre, skip, L * sp), fd = Math.min(fo, L);
   add(file, t0, `atrim=start=${skip},asetpts=PTS-STARTPTS,${pre}atrim=0:${L.toFixed(3)},${fi ? `afade=t=in:d=${fi},` : ""}afade=t=out:st=${(L - fd).toFixed(3)}:d=${fd.toFixed(3)},volume=${(db - m.peak).toFixed(2)}dB`, p);
   rows.push([id, t.toFixed(2), `${db}`]);
@@ -160,10 +165,19 @@ one("iz-jawclick", W("L07", "something", 0.02), -24, 0.15, { take: 2, pre: rate(
 neck(S(9, 0), 0.2, -17, 1, 0.4); fur(S(9, 0), -21, 0.3, 1, 0.4);
 one("sniff-real", S(9, 0.1), -13, 0.34, { take: 1, p: -0.3, fo: 0.1, stop: V0("L08", 0.02) }); cloth(S(9, 0.02), -22, 4, 0.3, -0.3); one("s2-neck", Q.tilt9 + 0.06, -12, 0.5, { take: 0, pre: rate(0.85) }); neck(Q.tilt9 - 0.02, 0.3, -17, 2); one("wing-flap", Q.tilt9 + 0.36, -18, 0.2, { take: 5, pre: rate(1.5), p: 0.3 });
 candle(S(9), E(10), -45);
-// ==== 10: both laugh, one over the other; between them dry teeth begin to laugh too. The jaw cuts it
-one("fx:laugh-yui", Q.laugh10, -8, 2, { on: true, p: 0.35, stop: Q.snap11 - 0.002, fo: 0.004 }); one("fx:laugh-mio", Q.laugh10 + 0.22, -9, 2, { on: true, p: -0.35, stop: Q.snap11 - 0.002, fo: 0.004 });
-{ const a = Q.laugh10 + 0.42, b = Q.snap11 - 0.05; for (let t = a, i = 0; t < b; t += 0.112, i++) { const u = (t - a) / (b - a); one("bone-clack-earth", t, -21 + 9 * u, 0.1, { take: i % 8, pre: rate(0.75), fo: 0.05 }); if (i % 2 === 0) one("iz-jawclick", t + 0.03, -22 + 9 * u, 0.1, { take: i % 4, pre: rate(0.7), fo: 0.05 }); }
-  one("laugh-deep", a, -14, b - a + 0.05, { on: true, pre: rate(0.92) + HP, fi: 0.7, fo: 0.004 }); }
+// ==== 10 A: both laugh, one over the other; between them dry teeth begin to laugh too. The coin rattles in the beat of the picture (hop10B: sin(21 t - .9))
+const [SLIDE, EDGE, BACK] = Q.hop10, B10 = F(10, "B"), CUT10 = Q.snap11 - 0.002, WAITS = BACK - EDGE;
+const teeth = (a, b, d0, d1) => { for (let t = a, i = 0; t < b; t += 0.112, i++) { const u = (t - a) / (b - a); one("bone-clack-earth", t, d0 + (d1 - d0) * u, 0.1, { take: i % 8, pre: rate(0.75), fo: 0.05 }); if (i % 2 === 0) one("iz-jawclick", t + 0.03, d0 - 1 + (d1 - d0) * u, 0.1, { take: i % 4, pre: rate(0.7), fo: 0.05 }); } };
+one("fx:laugh-yui", Q.laugh10, -9, 2, { on: true, p: 0.35, stop: EDGE + 0.03, fo: 0.12 }); one("fx:laugh-mio", Q.laugh10 + 0.22, -10, 2, { on: true, p: -0.35, stop: EDGE + 0.03, fo: 0.12 }); teeth(Q.laugh10 + 0.42, EDGE - 0.05, -21, -18);
+for (let n = Math.ceil((B10 * 21 - 0.9) / Math.PI), i = 0, t; (t = (n * Math.PI + 0.9) / 21) < EDGE - 0.02; n++, i++) if (t > B10) { cut("coin-wood", i % 2, 0, t, -9, 0.06, { pre: rate(0.84 + 0.05 * (i % 3)), fi: 0.001, fo: 0.04 }); cut("coin-wood", 0, 0, t + 0.047, -16, 0.035, { pre: rate(0.95), fi: 0.001, fo: 0.02 }); }
+// 10 B: her finger scrapes out to the rim, thin, and the laugh is far away, as if her ears were full; the coin trembles under the last bit of skin; the black finger stands there: one tiny tick of bone. She shoves the finger back: clack
+one("fx:wax-slip", SLIDE + 0.03, -9, EDGE - SLIDE + 0.02, { on: true, pre: "atrim=start=0.2,asetpts=PTS-STARTPTS,highpass=f=900," + rate(1.75), fi: 0.02, fo: 0.02, p: -0.2, stop: EDGE + 0.03 }); cut("iz-nailskin", 1, 0.12, SLIDE + 0.02, -13, EDGE - SLIDE, { pre: HP + rate(1.3), fi: 0.05, fo: 0.02, p: -0.2 }); cut("coin-wood", 0, 0, EDGE, -17, 0.04, { fi: 0.001, fo: 0.03, p: -0.2 });
+cut("fx:laugh-yui", 0, 0.5, EDGE + 0.02, -26, WAITS - 0.05, { pre: LP(520), fi: 0.08, fo: 0.05, p: 0.35 }); cut("fx:laugh-mio", 0, 0.62, EDGE + 0.02, -27, WAITS - 0.05, { pre: LP(620), fi: 0.08, fo: 0.05, p: -0.35 }); chatter(EDGE + 0.06, BACK - 0.05, -25, 1);
+{ const tk = EDGE + 0.5 * WAITS; joint(tk, -15, 3, -0.5, 1.15); one("tk-tik", tk, -19, 0.06, { take: 0, pre: rate(1.1), fo: 0.03, p: -0.5 }); one("fx:wax-tip", BACK - 0.02, -14, 0.09, { pre: rate(1.7) + HP, fo: 0.02, p: -0.2 }); }
+one("hand-pat", BACK + 0.03, -9, 0.2, { take: 1, pre: rate(1.2), p: -0.15 }); cut("coin-wood", 0, 0, BACK + 0.03, -7, 0.07, { pre: rate(0.85), fi: 0.001, fo: 0.05, p: -0.1 }); cut("coin-wood", 1, 0, BACK + 0.11, -13, 0.04, { fi: 0.001, fo: 0.03 }); joint(BACK + 0.08, -19, 5, -0.6, 0.8);
+// 10 C: and the laugh is there again, too loud, too near, nobody has seen it. The jaw cuts it
+cut("fx:laugh-yui", 0, 0.0, BACK + 0.06, -8, CUT10 - BACK - 0.06, { fi: 0.01, fo: 0.004, p: 0.35 }); cut("fx:laugh-mio", 0, 0.05, BACK + 0.1, -9, CUT10 - BACK - 0.1, { fi: 0.01, fo: 0.004, p: -0.35 });
+teeth(BACK + 0.12, Q.snap11 - 0.05, -18, -12); one("laugh-deep", BACK + 0.06, -14, CUT10 - BACK - 0.06, { on: true, pre: rate(0.92) + HP, fi: 0.3, fo: 0.004 });
 // ==== 11: SNAP: bone, wood, teeth, two frames. Then the storm
 const SN = Q.snap11, [T0, T1] = Q.tear11;
 one("teeth-snap", SN, -5, 0.066, { pre: rate(0.8), fo: 0.03 }); one("neck-snap", SN, -7, 0.066, { fo: 0.03 }); one("jg-hyoshigi", SN, -6, 0.066, { pre: rate(0.8), fo: 0.03 }); one("branch-crack", SN, -8, 0.066, { take: 0, fo: 0.03 });
@@ -187,8 +201,8 @@ candle(S(12), E(13), -44);
 one("lick", Q.ear13, -14, 0.5, { pre: rate(0.85), p: -0.4 }); fur(S(13, 0.1), -17, 0.7, 3, -0.4); one("iz-hairfinger", Q.ear13 + 0.08, -19, 0.5, { on: true, p: -0.5 });
 one("fx:whisper", Q.ear13 + 0.02, -9, E(13) - Q.ear13 - 0.04, { on: true, fi: 0.05, fo: 0.03, p: `-0.9+1.8*clip((t-${Q.ear13.toFixed(2)})/${(E(13) - Q.ear13).toFixed(2)},0,1)` });
 for (let t = Q.lips13, i = 0; t < E(13) - 0.1; t += [0.13, 0.21, 0.17, 0.26][i++ % 4]) one("iz-jawclick", t, -24, 0.08, { take: i % 4, pre: rate(1.1), fo: 0.04, p: -0.6 + 0.12 * i });
-// ==== 14, 15: nothing but the coin.   16: one crackle of the candle; she swallows
-cut("fire-crackle", 0, 5.27, Q.blink16 - 0.05, -17, 0.12, { fo: 0.06, pre: HP }); const SW = Math.min(Q.blink16 + 0.08, E(16) - 0.36); one("swallow", SW + 0.12, -17, 0.3, { pre: rate(1.2) + "highpass=f=150,", p: 0.1, fo: 0.08 });
+// ==== 14, 15: nothing but the coin.   16: she reads it: one small breath in, and it stops there. Silence. When her eyes go to Mio (look16) she swallows, dry
+breath("s2-scared", 1, S(16, 0.03), -20, 0.17, { p: 0.1, fo: 0.02 }); const SW = Math.min(Q.look16, E(16) - 0.4); cut("swallow", 0, shelf("swallow", 0).hit - 0.15, SW, -16, 0.3, { pre: rate(1.2) + "highpass=f=150,", p: 0.1, fo: 0.1, fi: 0.02 });
 // ==== 17: too loud, too close
 cloth(S(17, 0.02), -15, 0, 0.35, 0.2); one("hand-pat", S(17, 0.22), -15, 0.3, { take: 0, pre: rate(0.8) }); candle(S(17), E(19), -45); one("swallow", VE("L15", 0.12), -23, 0.35, { pre: rate(1.25) + "highpass=f=150,", p: 0.2 });
 // ==== 18: she breathes out and laughs a little; behind her nothing moves any more
@@ -216,25 +230,39 @@ const [SL0, SL1] = Q.slip25, HEAR = Math.max(FLAT + 0.3, SL0 - 0.3), V25 = Math.
 one("fx:wax-slip", HEAR, -20, V25 - HEAR, { on: true, pre: `atrim=start=${Math.max(0, 0.745 - (V25 - HEAR) * 1.35).toFixed(3)},asetpts=PTS-STARTPTS,` + rate(1.35), fi: 0.08, fo: 0.03 }); one("iz-nailskin", HEAR + 0.05, -25, V25 - HEAR, { take: 0, on: true, pre: HP, fi: 0.1, fo: 0.05 });
 { const d = SL1 - SL0, s2 = SL0 + 0.4 * d, s3 = SL0 + 0.66 * d; if (s2 > V25) one("iz-nailskin", s2, -24, 0.2 * d, { take: 3, on: true, pre: HP, fi: 0.03, fo: 0.05 });                // it slides in three steps, like the picture
   one("fx:wax-slip", s3, -17, SL1 - s3, { on: true, pre: `atrim=start=${Math.max(0, 0.745 - (SL1 - s3) * 1.5).toFixed(3)},asetpts=PTS-STARTPTS,` + rate(1.5), fi: 0.04, fo: 0.012 }); }
-// ==== 26: fingers one after the other; straw mats, faster and faster; dead in the middle of the word
-const [G0, G1] = Q.grip26, DEAD = VE("L21");
+// ==== 26 A: fingers one after the other, leather, a sleeve; then he pulls, four times, as in the picture (scene-b 26: 0, .25, .5, .76 of the way): straw mat, cloth
+const [G0, G1] = Q.grip26, B26 = F(26, "B"), CAT = Q.catch26, SEE = Q.see26, GONE = Q.gone26, P1 = CAT + 0.12, P2 = CAT + 0.62;
 for (let i = 0; i < 5; i++) joint(G0 + 0.04 + (G1 - G0) * i / 5, i ? -11 : -17, i, 0.2, 0.7); one("leather-rub", G0 + 0.1, -16, 0.6, { on: true, pre: rate(0.8), p: 0.2, fi: 0.1 }); cloth(G0 + 0.2, -17, 1, 0.5, 0.2);
-{ const DR = [[0, 1.2, 0.42], [1, 1.02, 0.4], [0, 2.03, 0.26], [1, 1.7, 0.3], [0, 1.45, 0.22], [1, 2.32, 0.18]]; let t = G1 - 0.02, i = 0, gap = 0.5; const span = DEAD - t;
-  while (t < DEAD - 0.06) { const u = (t - G1 + 0.02) / span, [k, ss, L] = DR[i % 6], r = 0.85 + 0.45 * u, len = Math.min(L / r + 0.05, gap + 0.06, DEAD - t); cut("jg-tatami", k, ss, t, -10 + 7 * u, len, { pre: rate(r) + "highpass=f=120,", fo: Math.min(0.08, len / 3), fi: 0.02, p: 0.3 * (1 - u) }); if (i % 2) cloth(t, -16 + 5 * u, i, Math.min(0.3, DEAD - t), 0.2); t += gap; gap = Math.max(0.17, gap * 0.83); i++; }
-  one("jg-tatami", G1 + 0.5, -9, DEAD - G1 - 0.5, { take: 1, on: true, pre: "atrim=start=1.0,asetpts=PTS-STARTPTS," + rate(1.15) + "highpass=f=150,", fi: 1.0, fo: 0.006 });
-  one("nails-table", DEAD - 0.5, -8, 0.5, { take: 1, pre: rate(1.1), on: true, fi: 0.2, fo: 0.006, p: 0.3 }); }
-// ==== 27: nothing. The coin stops dead under a finger. Then the voice, out of the mouth
+{ const way = B26 - G1, DR = [[0, 1.2, 0.3], [1, 1.02, 0.34], [0, 2.03, 0.36], [1, 1.7, 0.5]]; [0, 0.25, 0.5, 0.76].forEach((u, i) => { const t = G1 + u * way, [k, ss, L] = DR[i]; cut("jg-tatami", k, ss, t, -12 + 2 * i, L, { pre: rate(0.85 + 0.1 * i) + "highpass=f=120,", fi: 0.02, fo: 0.1, p: 0.1 + 0.1 * i }); cloth(t + 0.02, -17 + i, i, 0.3, 0.25); joint(t, -19 + i, i + 2, 0.3, 0.7); }); }
+// ==== 26 B: no words. She throws herself over the table edge, the hands snap together; then two pulls: cloth and leather go tight, the edge of the table knocks and groans, the last bit of her fingertip squeaks over the wax; between them one real sob.
+//      Coin on the left, Yui and the thing on the right. The strings carry it (score). At see26 all of it is gone
+const TAIL = (t, len) => Math.min(len, SEE + 0.06 - t);
+one("whimper-woman", CAT - 0.1, -8, 0.4, { pre: rate(1.18), p: -0.15, fo: 0.05, stop: CAT }); cloth(B26 + 0.02, -9, 0, 0.3, 0); one("wing-flap", CAT - 0.08, -13, 0.16, { take: 1, pre: rate(1.0), p: 0.1 }); one("thump-wood", B26 + 0.12, -8, 0.3, { take: 1, pre: rate(0.8), p: -0.2 });
+one("hand-pat", CAT, -1, 0.2, { take: 1, pre: rate(0.95), p: 0.2, fo: 0.12 }); one("hand-pat", CAT, -3, 0.2, { take: 2, pre: rate(0.75), p: 0.2, fo: 0.12 }); one("bony-clap", CAT, -8, 0.1, { take: 1, pre: rate(0.75), p: 0.2, fo: 0.07 }); one("hand-pat", CAT + 0.05, -9, 0.15, { take: 0, pre: rate(0.9), p: 0.25 }); cloth(CAT + 0.01, -13, 2, 0.25, 0.3);
+[[P1, 0.42, 0], [P2, SEE - P2, 1]].forEach(([t, len, i]) => {
+  one("leather-rub", t, -9 + 2 * i, TAIL(t, len), { on: true, pre: "atrim=start=" + (1.9 - 0.7 * i) + ",asetpts=PTS-STARTPTS," + rate(0.85 + 0.25 * i), fi: 0.05, fo: 0.06, p: 0.35 }); one("rope-cut", t, -14 + 2 * i, TAIL(t, len), { on: true, pre: rate(0.8 + 0.2 * i) + HP, fi: 0.06, fo: 0.06, p: 0.3 });
+  cloth(t, -11, i ? 4 : 0, TAIL(t, 0.4), 0.25); one("thump-wood", t + 0.03, -5 + i, 0.3, { take: i, pre: rate(0.72), p: -0.3, fo: 0.15 }); one("chair-drag", t + 0.03, -13 + 2 * i, TAIL(t, len - 0.04), { pre: rate(0.75) + "highpass=f=120,", on: true, fi: 0.03, fo: 0.08, p: -0.25 });
+  one("fx:wax-slip", t + 0.03, -7 + i, i ? Math.max(0.2, SEE - 0.06 - t) : 0.3, { on: true, pre: `atrim=start=${i ? 0.1 : 0.32},asetpts=PTS-STARTPTS,highpass=f=500,` + rate(1.35), fi: 0.04, fo: 0.03, p: -0.45 }); for (let j = 0; j < 3; j++) joint(t + 0.05 + 0.09 * j, -15 + i, j + 3 * i, 0.55, 0.65); });
+cut("coin-wood", 0, 0, P1 + 0.3, -13, 0.05, { pre: rate(0.85), fi: 0.001, fo: 0.03, p: -0.45 }); chatter(P1 + 0.06, SEE - 0.1, -20, 3); one("thump-wood", P2 + 0.29, -11, 0.2, { take: 0, pre: rate(0.85), p: -0.3 });
+cut("sob-woman", 1, 4.27, P1 + 0.3, -7, 0.36, { pre: rate(1.18) + "highpass=f=250,", fi: 0.02, fo: 0.1, p: -0.15 }); cut("sob-woman", 1, 1.0, P2 + 0.44, -9, TAIL(P2 + 0.44, 0.3), { pre: rate(1.2) + "highpass=f=250,", fi: 0.01, fo: 0.1, p: -0.15 });
+one("dog-tug", P2 + 0.02, -12, TAIL(P2, SEE - P2), { on: true, pre: "atrim=start=1.7,asetpts=PTS-STARTPTS," + rate(0.62), fi: 0.12, fo: 0.08, p: 0.5 });
+// ==== 26 C: only the string, and her voice. The four fingers open, one after the other (the picture's own steps): skin leaving skin, almost nothing. gone26: a breath of air drawn away, and then nothing at all on the empty hand
+{ const o = Q.open26, n = (GONE - o) * 0.38, k = ((GONE - o) * 0.92 - n) / 3; for (let i = 0; i < 4; i++) { cut("hands-rub-real", 1, 1.5 + 0.17 * i, o + k * i, -27, n * 0.8, { pre: "highpass=f=300,", fi: 0.03, fo: 0.05, p: 0.05 * i }); one("hand-pat", o + k * i + n * 0.5, -29, 0.08, { take: i % 3, pre: rate(1.3), fo: 0.05, p: 0.05 * i }); } }
+one("sigh-ghost", GONE - 0.26, -25, 0.29, { take: 0, on: true, pre: "atrim=start=0.3:end=0.72,asetpts=PTS-STARTPTS,areverse," + rate(1.4) + HP, fi: 0.02, fo: 0.012, p: 0.15 });
+// ==== 27: silence; it draws a breath while the head comes round, the coin stops dead under its finger, and then the voice, out of the mouth. At the end the finger leaves the coin: a small wet tack, a joint, the coin settles
+const TURN = Math.min(Q.turn27, V0("L23", -0.03)), AIR = Math.max(S(27, 0.06), TURN - 0.42), LIFT = VE("L23", 0.14);
+breath("dr-breath", 3, AIR, -12, TURN - AIR - 0.02, { pre: "atrim=start=1.0,asetpts=PTS-STARTPTS," + rate(0.8), fo: 0.05 });
 cut("coin-wood", 0, 0, Q.turn27, -9, 0.05, { fi: 0.001, fo: 0.03, p: -0.3 }); one("tk-tik", Q.turn27, -12, 0.06, { take: 1, fo: 0.03, p: -0.3 });
-breath("dr-breath", 3, V0("L23", -0.44), -12, 0.42, { pre: "atrim=start=1.0,asetpts=PTS-STARTPTS," + rate(0.8), fo: 0.06 });                     // it draws a breath: "I"
-// ==== 28: a long wet breath, the candle goes; fur and claws go up and away over the boards of the roof; the wind in the empty hole; the wick's last hiss; nothing comes back
-const LV = Q.leave28, OUT = Q.out28, HISS = Math.min(OUT + 1.15, E(28, -0.25));
-one("blow-out", OUT, -9, 1.0, { take: 0, pre: rate(0.8), fo: 0.4 }); breath("iz-wetbreath", 0, OUT - 0.1, -12, 0.95, { pre: rate(0.62), fo: 0.4 });
-one("iz-flamehiss", HISS, -15, 0.55, { on: true, pre: HP + LP(8000), fi: 0.01, fo: 0.45, p: 0.1 }); cut("fire-crackle", 0, 5.27, HISS - 0.03, -19, 0.1, { fo: 0.06, pre: HP, p: 0.1 });
-fur(LV + 0.05, -14, 0.8, 0, -0.1); neck(LV + 0.1, 0.5, -16, 0, -0.1); fur(OUT + 0.5, -17, 0.8, 2, 0.1);
-{ let i = 0; const end = S(29, 0.75); for (let t = OUT + 0.22; t < end; t += [0.13, 0.08, 0.19, 0.11, 0.24][i++ % 5]) { const u = (t - OUT) / (end - OUT), lpf = LP(Math.round(5200 * (1 - u) + 700)), p = -0.1 + 0.8 * u; claw(t, -8 - 17 * u, i, lpf, p); if (i % 3 === 0) one("heavy-stair", t + 0.02, -9 - 17 * u, 0.4, { take: i % 8, pre: lpf, p }); if (i % 4 === 1) one("ax-creak", t, -12 - 15 * u, 0.4, { take: i % 5, pre: rate(0.8) + lpf, p }); } }
-bed([["wind-chimney", 1]], OUT + 0.4, S(29, 0.9), -35, { pre: "highpass=f=160,lowpass=f=3000,", fi: 0.9, fo: 0.8 }); bed([["wind-whistle", 0], ["bs-wind", 0]], OUT + 0.35, S(31), -43, { pre: "highpass=f=250,lowpass=f=2500,", fi: 0.8, fo: 0.02 });
-// ==== 29: a sleeve that is far too long, a hand laid down like a mother's
-cloth(S(29, 0.35), -20, 1, 0.8, 0.3); one("mp-fringe", S(29, 0.5), -23, 0.7, { on: true, pre: HP, fi: 0.15, p: 0.3 }); one("iz-handlaid", Q.hand29, -7, 0.5, { pre: LP(4500), p: 0.15 }); one("hand-pat", Q.hand29, -15, 0.3, { take: 1, pre: rate(0.75) + LP(1800), p: 0.15 }); breath("s2-scared", 2, Q.hand29 + 0.32, -20, 0.4, { p: -0.1 });
+one("gh-tape", LIFT, -20, 0.12, { on: true, pre: HP + rate(0.9), fi: 0.01, fo: 0.03, p: -0.3 }); one("fx:wax-tip", LIFT + 0.1, -13, 0.14, { pre: rate(1.1), fo: 0.02, p: -0.3 }); joint(LIFT + 0.16, -13, 4, -0.25, 0.7); cut("coin-wood", 0, 0, LIFT + 0.14, -14, 0.05, { pre: rate(0.9), fi: 0.001, fo: 0.03, p: -0.3 }); cut("coin-wood", 0, 0, LIFT + 0.21, -21, 0.03, { pre: rate(1.0), fi: 0.001, fo: 0.02, p: -0.3 });
+// ==== 28: a long wet breath, the candle goes; fur and claws go up and away over the boards of the roof; the wick's last hiss; a little wind in the empty hole; nothing comes back
+const LV = Q.leave28, OUT = Q.out28, HISS = Math.min(OUT + 0.95, E(28, -0.4)), UP = E(28, 0.05);
+one("blow-out", OUT, -9, 1.0, { take: 0, pre: rate(0.8), fo: 0.4 }); breath("iz-wetbreath", 0, OUT - 0.3, -12, 0.95, { pre: rate(0.62), fo: 0.4 });
+one("iz-flamehiss", HISS, -15, 0.45, { on: true, pre: HP + LP(8000), fi: 0.01, fo: 0.35, p: 0.1 }); cut("fire-crackle", 0, 5.27, HISS - 0.03, -19, 0.1, { fo: 0.06, pre: HP, p: 0.1 });
+fur(LV + 0.02, -13, 0.7, 0, -0.1); neck(LV + 0.06, 0.4, -15, 0, -0.1); fur(OUT + 0.35, -17, 0.6, 2, 0.1);
+{ let i = 0; for (let t = LV + 0.14; t < UP - 0.1; t += [0.13, 0.08, 0.17, 0.1, 0.2][i++ % 5]) { const u = (t - LV) / (UP - LV), lpf = LP(Math.round(5200 * (1 - u) + 700)), p = -0.1 + 0.8 * u; claw(t, -8 - 17 * u, i, lpf, p); if (i % 3 === 0) one("heavy-stair", t + 0.02, -9 - 17 * u, Math.min(0.4, UP + 0.1 - t), { take: i % 8, pre: lpf, p }); if (i % 4 === 1) one("ax-creak", t, -12 - 15 * u, Math.min(0.4, UP + 0.1 - t), { take: i % 5, pre: rate(0.8) + lpf, p }); } }
+bed([["wind-chimney", 1]], OUT + 0.3, UP + 0.15, -34, { pre: "highpass=f=160,lowpass=f=3000,", fi: 0.6, fo: 0.4 });
+// ==== 29: silence: only the whisper of a sleeve that is far too long; then a hand laid down like a mother's, the phrase (score), his line
+one("mp-fringe", S(29, 0.45), -31, Q.hand29 - S(29) - 0.65, { on: true, pre: HP, fi: 0.3, fo: 0.3, p: 0.3 }); one("iz-handlaid", Q.hand29, -6, 0.5, { pre: LP(4500), p: 0.15 }); one("hand-pat", Q.hand29, -13, 0.3, { take: 1, pre: rate(0.75) + LP(1800), p: 0.15 }); breath("s2-scared", 2, Q.hand29 + 0.1, -21, 0.3, { p: -0.1, stop: V0("L24", -0.02) });
 // ==== 30: the same creak, the same stop; but no breath of a beast: hair
 fall(30, Q.drop30, true); one("iz-hairfinger", Q.drop30 + 0.1, -19, 0.5, { on: true, pre: HP, p: 0.3 });
 // ==== 31: nothing but her breath
@@ -243,14 +271,15 @@ breath("s2-scared", 1, S(31, 0.02), -17, Math.max(0.15, V0("L26") - S(31) - 0.05
 // ---- the holes: everything that is not a voice or the coin is gone
 const HOLES = [
   [E(2), S(4)],                                                                         // 3: the coin alone
-  [S(14), Q.blink16 - 0.055],                                                           // 14, 15, 16
+  [S(14), S(16, 0.02)],                                                                 // 14, 15
+  [S(16, 0.22), SW - 0.02],                                                             // 16: her breath has stopped
   [SW + 0.36, S(17)],
   [Q.scrape20[1], Q.swerve20[0] - 0.008],                                               // 20: .12 s
   [SHV - 0.05, SHV + 0.002],                                                            // 24: two frames of nothing before the blow
   [FLAT + 0.04, HEAR - 0.01],                                                           // the coin lies flat: dead silence, until skin moves on wax
   [SL1 + 0.05, WE("L20", "slipping", 0.05)],                                            // 25: until the one note
-  [DEAD + 0.004, Q.turn27 - 0.012],                                                     // 26: dead
-  [Q.turn27 + 0.09, V0("L23", -0.45)],                                                  // 27
+  [GONE + 0.045, AIR - 0.01],                                                           // 26 C: the empty hand: dead
+  [Q.turn27 + 0.09, LIFT - 0.01],                                                       // 27: his voice alone
   [BLACK, DUR - PRE]].filter(([a, b]) => b - a > 0.02);
 
 // ---- mix, master (the end is laid before the beginning, so that filters and limiter know the loop)
@@ -273,7 +302,7 @@ for (let p = 0; p < 7; p++) {
   m = loud(mixPath); if (Math.abs(m.I + 14) < 0.15) break; gain += -14 - m.I;
 }
 console.log("mix", mixPath, `${dur(mixPath).toFixed(3)} s (timing.end ${DUR}), inputs ${k} | ${m.I} LUFS, true peak ${m.TP} dBTP, master gain ${gain.toFixed(1)} dB`);
-console.log("silent inputs:", [...silent].join(" ") || "none", "| loops: none (no aloop)");
+console.log("silent inputs:", [...silent].join(" ") || "none", "| cut before their hit:", missed.join(" ") || "none", "| loops: none (no aloop)");
 
 // ---- checks
 const SR = 16000, dB = (v) => 20 * Math.log10(Math.max(v, 1e-9));
@@ -281,9 +310,11 @@ const pcm = (p, extra = [], sr = SR, ch = 1) => { if (ch === 1) extra = ["-af", 
 const rms = (a, t0, t1, sr = SR) => { let s = 0, n = 0; for (let i = Math.max(0, Math.round(t0 * sr)); i < Math.min(a.length, Math.round(t1 * sr)); i++) { s += a[i] * a[i]; n++; } return dB(Math.sqrt(s / Math.max(1, n))); };
 const pk = (a, t0, t1, sr = SR) => { let v = 0; for (let i = Math.max(0, Math.round(t0 * sr)); i < Math.min(a.length, Math.round(t1 * sr)); i++) v = Math.max(v, Math.abs(a[i])); return dB(v); };
 const bp = ["-af", "highpass=f=1000,lowpass=f=4000"], xm = pcm(pre, bp), xr = pcm(rest, bp), xc = pcm(coin, bp), fm = pcm(mixPath), out = []; for (let i = 0; i < xr.length; i++) xr[i] += xc[i] ?? 0;
-for (const id of ORDER) { const voiced = TJ.lines[id].voiced; const e = (x) => { let s = 0, n = 0; for (const [a, b] of voiced) for (let i = Math.round(a * SR); i < Math.min(x.length, Math.round(b * SR)); i++) { s += x[i] * x[i]; n++; } return dB(Math.sqrt(s / Math.max(1, n))); }; out.push([id, (e(xm) - e(xr)).toFixed(1), e(fm).toFixed(1)]); }
+const est = {};
+for (const id of [...HAVE, ...MISSING]) { const voiced = TJ.lines[id].voiced; const e = (x) => { let s = 0, n = 0; for (const [a, b] of voiced) for (let i = Math.round(a * SR); i < Math.min(x.length, Math.round(b * SR)); i++) { s += x[i] * x[i]; n++; } return dB(Math.sqrt(s / Math.max(1, n))); }; if (HAVE.includes(id)) { (est[LINE[id].spk] ??= []).push(e(xm) - (VOX[id] ?? VOX[LINE[id].spk])[0]); out.push([id, (e(xm) - e(xr)).toFixed(1), e(fm).toFixed(1)]); }
+  else { const l = est[LINE[id].spk].sort((a, b) => a - b), v = l[l.length >> 1] + (VOX[id] ?? VOX[LINE[id].spk])[0]; out.push([id, (v - e(xr)).toFixed(1), "no recording yet"]); } }
 console.log("line: dB over all the rest (1-4 kHz) / level:", out.map((o) => `${o[0]} ${o[1]}/${o[2]}`).join("  "));
-console.log("under 6 dB:", out.filter((o) => +o[1] < 6).map((o) => o[0]).join(" ") || "none");
+console.log("under 6 dB:", out.filter((o) => +o[1] < 6 && HAVE.includes(o[0])).map((o) => o[0]).join(" ") || "none", MISSING.length ? `| no recording yet: ${MISSING.join(" ")} (worked out without the duck their own voice will make: about 3 dB more once they are in)` : "");
 console.log("per shot: rms/peak:", TJ.shots.map((s) => `${s.shot}:${rms(fm, s.t0, s.t1).toFixed(0)}/${pk(fm, s.t0, s.t1).toFixed(0)}`).join("  "));
 const rf = pcm(rest); console.log("rest only (no voice, no coin), per shot rms/peak:", TJ.shots.map((s) => `${s.shot}:${(rms(rf, s.t0, s.t1) + gain).toFixed(0)}/${(pk(rf, s.t0, s.t1) + gain).toFixed(0)}`).join("  "));
 // onsets in the finished mix: the coin on its own bus; hits in the mix without voices, as the steepest rise (3 ms windows, above `hz`)
@@ -292,12 +323,13 @@ const env = (a, t) => { let s = 0; const i0 = Math.round(t * HZ); for (let i = i
 const onset = (a, t, w = 0.045) => { let best = 0, at = 0, top = 0; for (let d = -w; d <= w; d += 0.001) top = Math.max(top, env(a, t + d)); for (let d = -w; d <= w; d += 0.001) { const g = env(a, t + d) - env(a, t + d - 0.004); if (g > best) { best = g; at = d; } } return [Math.round(at * 1000), Math.round(dB(top) + gain)]; };
 const start = (a, t) => { const top = env(a, t + 0.02); let d = -0.04; while (d < 0.06 && env(a, t + d) < 0.15 * top) d += 0.0005; return Math.round((d + 0.003) * 1000); }, stopAt = (a, t) => { const lev = env(a, t - 0.02); let d = 0.12; while (d > -0.05 && env(a, t + d) < 0.12 * lev) d -= 0.0005; return Math.round(d * 1000); };
 console.log("coin, own bus, start | stop in ms from the cue:", [["3", Q.scrape3], ["5 jerk", [Q.slip5 - 0.07, Q.slip5 + 0.06]], ["10", Q.scrape10], ["11", Q.tear11], ["15", Q.scrape15], ["20", Q.scrape20], ["20 swerve", Q.swerve20]].map(([n, [a, b]]) => `${n}: ${start(own, a)} | ${stopAt(own, b)}`).join("   "));
-console.log("hits, steepest rise in ms from the cue (level dB):", [["drop1", Q.drop1], ["black5", Q.black5], ["back5", Q.back5 + 0.05], ["yank6", Q.yank6], ["bone7", LAY7], ["snap11", Q.snap11], ["dish11", T1], ["wax12", Q.wax12[0]], ["swerve20", Q.swerve20[0]], ["yes20", Q.swerve20[1]], ["shove24", Q.shove24], ["thud24", TH], ["flat24", FLAT], ["turn27", Q.turn27], ["hand29", Q.hand29], ["drop30", Q.drop30]].map(([n, t]) => { const [d, l] = onset(rs, t); return `${n} ${d}(${l})`; }).join("  "));
+console.log("hits, steepest rise in ms from the cue (level dB):", [["drop1", Q.drop1], ["black5", Q.black5], ["back5", Q.back5 + 0.05], ["yank6", Q.yank6], ["bone7", LAY7], ["snap11", Q.snap11], ["dish11", T1], ["wax12", Q.wax12[0]], ["swerve20", Q.swerve20[0]], ["yes20", Q.swerve20[1]], ["shove24", Q.shove24], ["thud24", TH], ["flat24", FLAT], ["back10", BACK + 0.03], ["catch26", CAT], ["turn27", Q.turn27], ["hand29", Q.hand29], ["drop30", Q.drop30]].map(([n, t]) => { const [d, l] = onset(rs, t); return `${n} ${d}(${l})`; }).join("  "));
 console.log("holes (rest only, dB):", HOLES.map(([a, b]) => `${a.toFixed(2)}-${b.toFixed(2)}:${(rms(rf, a + 0.012, b - 0.012) + gain).toFixed(0)}`).join("  "));
 const f44 = pcm(mixPath, [], HZ, 2), nF = f44.length / 2, q30 = (t) => dB(Math.max(...Array.from({ length: 220 }, (_, i) => Math.abs(f44[2 * (Math.round(t * HZ) + i)] ?? 0))));
-console.log("whole mix: silence after thud", rms(fm, FLAT + 0.06, HEAR - 0.02).toFixed(0), `for ${(HEAR - FLAT - 0.08).toFixed(2)} s`, "| the slip alone, rms/peak", `${rms(fm, HEAR, V25).toFixed(0)}/${pk(fm, HEAR, V25).toFixed(0)} for ${(V25 - HEAR).toFixed(2)} s`, "| 30 ms after 'so..'", q30(DEAD + 0.03).toFixed(0), "| .12 s in 20", rms(fm, Q.scrape20[1] + 0.02, Q.swerve20[0] - 0.012).toFixed(0), "| black", rms(fm, BLACK + 0.05, DUR - PRE - 0.02).toFixed(0));
-console.log("words less than 3 dB over the rest:", ORDER.flatMap((id) => TJ.lines[id].words.map(([w, a, b]) => [`${id} ${w}`, rms(xm, a, b) - rms(xr, a, b)])).filter((r) => r[1] < 3).map(([w, d]) => `${w} ${d.toFixed(1)}`).join("  ") || "none");
-const f2 = pcm(mixPath, ["-af", "highpass=f=250"]), hitE = (t, a = fm) => Math.max(...Array.from({ length: 12 }, (_, i) => rms(a, t - 0.02 + i * 0.01, t + 0.06 + i * 0.01))); console.log("loudest 80 ms of the big hits, all / above 250 Hz:", [["drop1", Q.drop1], ["yank6", Q.yank6], ["snap11", SN], ["dish11", T1], ["swerve20", Q.swerve20[0]], ["SHOVE24", SHV], ["thud24", TH], ["drop30", Q.drop30]].map(([n, t]) => `${n} ${hitE(t).toFixed(1)}/${hitE(t, f2).toFixed(1)}`).join("  "));
+console.log("whole mix: silence after thud", rms(fm, FLAT + 0.06, HEAR - 0.02).toFixed(0), `for ${(HEAR - FLAT - 0.08).toFixed(2)} s`, "| the slip alone, rms/peak", `${rms(fm, HEAR, V25).toFixed(0)}/${pk(fm, HEAR, V25).toFixed(0)} for ${(V25 - HEAR).toFixed(2)} s`, "| the empty hand", `${rms(fm, GONE + 0.07, AIR - 0.03).toFixed(0)} for ${(AIR - GONE - 0.1).toFixed(2)} s`, "| .12 s in 20", rms(fm, Q.scrape20[1] + 0.02, Q.swerve20[0] - 0.012).toFixed(0), "| black", rms(fm, BLACK + 0.05, DUR - PRE - 0.02).toFixed(0));
+console.log("words less than 3 dB over the rest:", ORDER.flatMap((id) => (HAVE.includes(id) ? TJ.lines[id].words : []).map(([w, a, b]) => [`${id} ${w}`, rms(xm, a, b) - rms(xr, a, b)])).filter((r) => r[1] < 3).map(([w, d]) => `${w} ${d.toFixed(1)}`).join("  ") || "none");
+const f2 = pcm(mixPath, ["-af", "highpass=f=250"]), hitE = (t, a = fm) => Math.max(...Array.from({ length: 12 }, (_, i) => rms(a, t - 0.02 + i * 0.01, t + 0.06 + i * 0.01))); console.log("loudest 80 ms of the big hits, all / above 250 Hz:", [["drop1", Q.drop1], ["yank6", Q.yank6], ["snap11", SN], ["dish11", T1], ["back10", BACK + 0.03], ["swerve20", Q.swerve20[0]], ["SHOVE24", SHV], ["thud24", TH], ["catch26", CAT], ["drop30", Q.drop30]].map(([n, t]) => `${n} ${hitE(t).toFixed(1)}/${hitE(t, f2).toFixed(1)}`).join("  "));
+const SPAN = (n, a, b) => `${n} ${rms(fm, a, b).toFixed(1)}/${pk(fm, a, b).toFixed(1)}`; console.log("the new moments, rms/peak:", [["10A laugh", Q.laugh10 + 0.2, B10], ["10B slide", SLIDE, EDGE], ["waits", EDGE + 0.05, BACK - 0.03], ["10C laugh", BACK + 0.08, Q.snap11 - 0.03], ["16 stops", S(16, 0.24), SW - 0.03], ["16 look", SW, SW + 0.3], ["26A", G1, B26], ["26B", CAT, F(26, "C")], ["pull 1", P1, P2], ["pull 2", P2, F(26, "C")], ["26C string", SEE + 0.12, V0("L28", -0.02)], ["fingers", Q.open26, GONE], ["27 lift", LIFT, LIFT + 0.3], ["28", S(28), E(28)], ["29 arm", S(29, 0.25), Q.hand29 - 0.05], ["29 after", Q.hand29, E(29)]].map((a) => SPAN(...a)).join("  "));
 let jump = 0; for (let i = nF - 200; i < nF - 1; i++) jump = Math.max(jump, Math.abs(f44[2 * i + 2] - f44[2 * i])); let co = 0, l2 = 0, r2 = 0; for (let i = 0; i < nF; i++) { co += f44[2 * i] * f44[2 * i + 1]; l2 += f44[2 * i] ** 2; r2 += f44[2 * i + 1] ** 2; }
 console.log(`loop: step from the last sample to the first ${Math.abs(f44[0] - f44[2 * (nF - 1)]).toFixed(4)} (biggest step in the last 5 ms ${jump.toFixed(4)}), level last 50 ms ${rms(fm, DUR - 0.05, DUR).toFixed(0)}, first 50 ms ${rms(fm, 0, 0.05).toFixed(0)} | left/right correlation ${(co / Math.sqrt(l2 * r2)).toFixed(2)}`);
 if (process.env.TABLE) console.log(rows.sort((a, b) => parseFloat(a[1]) - parseFloat(b[1])).map((r) => r.join(" ")).join("\n"));

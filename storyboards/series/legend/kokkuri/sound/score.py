@@ -4,7 +4,8 @@
 # -> sound/score.ogg (strings, koto, hits), sound/pulse.ogg (the clock), sound/coin.ogg (the four scrapes, the light way home in 8, the short jerk of 5 and the tear of 11; its own bus in the mix), sound/score.json (scale, pulse beats, moments, segments)
 # Every position is computed from timing.json (cues, shots, framings, words). Run it again after every new timing, then kokkuri-mix.mjs.
 # COLOUR: low D = the thing; it comes back a semitone lower (Db). THE SISTERS' PHRASE, own five notes, warm, on D: A4 B4 D5 F#5 E5 (up like two children, and one step back). The koto is a dan tranh, its Vietnamese sister (VCSL).
-#   10 whole and quick, the other sister answers, cut dead by the jaw | 18 its high note bends out of tune | 25B its last note alone | 29 whole, slow, a cello under it, the high note falls as the hand lies down | 30 its first note
+#   10 whole and quick, it falls silent while the finger hangs on the rim, comes back too fast, cut dead by the jaw | 18 its high note bends out of tune | 25B its last note alone
+#   26B torn: the strings pull its notes upward and never reach the last one | 26C one warm string, four notes; her hand opens before the fifth | 29 whole, from the hand on her shoulder; the fifth note at last, after "didn't" | 30 its first note
 # THE COIN: three real recordings (paper grit, a heavy disc, its squeal), read at the speed of the coin in the picture (board.mjs coinAt) and sent through the same wooden table every time.
 # THE LOOP: the low string of frame 0 begins .1 s before the film does; that .1 s is written to the end of the file.
 import importlib.util, json, os, subprocess, sys, warnings
@@ -128,10 +129,18 @@ t = Q["tilt9"]; s = Seg("9 the flute asks", t - .05, 0, -20, stop=S(10), damp=.0
 PH = ["A4", "B4", "D5", "F#5", "E5"]
 def phrase(s, t, q, g=.8, shift=0, ring=1.2, pan=0., inst="kot", **k):
     for j, n in enumerate(PH): s.note(inst, up(n, shift), t + j * q, ring if j < 4 else ring * 1.5, g=g * (1.15 if j == 3 else 1), pan=pan, hum=False, **{"att": .001, "rel": .35, **k})
-a, cut = Q["laugh10"], Q["snap11"]
-s = Seg("10 the phrase, laughing", a, 0, -16.5, stop=cut, damp=.008); q = .135; phrase(s, a, q, pan=.3); phrase(s, a + 6 * q, q, shift=-12, g=.7, pan=-.3)
-for j, n in enumerate(["D3", "A3", "F#3", "A3", "D3", "A3", "B2", "F#3", "G2", "D3", "A2", "E3", "D3", "A3"]): s.note("vap" if j % 2 else "czp", n, a + j * q, .25, g=.4, att=.001, rel=.08, hum=False)
-phrase(s, a + 11 * q, q * .8, g=.6, pan=.3); s.end()                                            # and once more, too fast: the jaw bites it off
+a, cut, (SLIDE, EDGE, BACK) = Q["laugh10"], Q["snap11"], Q["hop10"]; q = .135
+BASS10 = ["D3", "A3", "F#3", "A3", "D3", "A3", "B2", "F#3", "G2", "D3", "A2", "E3", "D3", "A3"]
+s = Seg("10 the phrase, laughing", a, 0, -17, stop=EDGE + .02, damp=.05); phrase(s, a, q, pan=.3); phrase(s, a + 6 * q, q, shift=-12, g=.7, pan=-.3)
+for j, n in enumerate(BASS10[:9]): s.note("vap" if j % 2 else "czp", n, a + j * q, .25, g=.4, att=.001, rel=.08, hum=False)
+s.end()
+# 10B: her fingertip on the rim: the tune is gone, one glassy bow on the edge of the string leans up, very small; a short dry stab as she shoves the finger back
+s = Seg("10 it waits", EDGE - .04, 0, -27, stop=BACK, damp=.006); s.note("psb", "Eb5", EDGE - .04, BACK - EDGE + .04, g=.4, swell=(.12, 1.2), glide=.8, att=.08, rel=.006, hum=False); s.note("vla", "E4", EDGE, BACK - EDGE, g=.25, swell=(.08, 1.2), glide=.8, att=.1, rel=.006, hum=False); s.end()
+t = BACK - .006; s = Seg("10 back on", t, 0, -20, stop=BACK + .2, damp=.1); s.drum(hc.GIANT % "f_1", t, .6, dur=.3, fade=.2); s.note("spc", "Eb2", t, .2, g=.8, att=.001, loud=True, hum=False); s.note("spc", "E3", t, .16, g=.5, att=.001, loud=True, hum=False); s.end()
+# 10C: and once more, too loud and too fast: the jaw bites it off
+b = BACK + .07; q = .1; s = Seg("10 the phrase, too loud", b, 0, -17, stop=cut, damp=.008); phrase(s, b, q, pan=.3); phrase(s, b + .05, q, shift=-12, g=.7, pan=-.3); phrase(s, b + 5 * q, q * .85, g=.9, pan=.3)
+for j, n in enumerate(BASS10): s.note("vap" if j % 2 else "czp", n, b + j * q, .2, g=.45, att=.001, rel=.06, loud=True, hum=False)
+s.end()
 # ==== 11: STORM: drums that fall over each other, strings that tear, all of it into the candle dish
 a, r0, r1 = cut + .07, Q["tear11"][0], Q["tear11"][1]; stop = r1 + .55
 s = Seg("11 storm", a, 0, -11, stop=stop, damp=.4); t, k, q = a, 0, .15
@@ -188,17 +197,36 @@ s.end()
 t = Q["thud24"] - .010; s = Seg("24 thud", t, 0, -16, stop=Q["thud24"] + .2, damp=.12); s.drum(hc.GIANT % "ff_1", t, 1., dur=.4); s.drum(hc.BD % "fff_2", t, 1., dur=.4); s.end()
 # ==== 25: the slip is in the mix, alone.   25B: the last note of the phrase, alone
 t = WE("L20", "slipping", .06); s = Seg("25 one note", t, 1.6, -19.5); s.note("kov", "E5", t, 1.6, g=.8, att=.001, rel=.6, hum=False); s.end()
-# ==== 26: she is dragged off: low strings swell under it and are gone in the middle of the word
-a, cut = W("L21", "I"), VE("L21"); s = Seg("26 the dark closes", a, 0, -12.5, stop=cut, damp=.012)
-for j, (i, n) in enumerate([("cb", "D2"), ("vc", "Eb2"), ("vc", "A2"), ("vla", "D3"), ("vla", "Ab3")]): s.note(i, n, a + .12 * j, cut - a - .12 * j, g=.6, swell=(.04, 1.6), glide=2, att=.2, rel=.006, loud=True, hum=False, pan=(j - 2) * .25)
+# ==== 26A: she is dragged off: low strings begin with his first pull and go on, without a hole, into 26B
+B26, CAT, SEE, OPEN, GONE = FR(26, "B"), Q["catch26"], Q["see26"], Q["open26"], Q["gone26"]; a = Q["grip26"][1]
+s = Seg("26 the dark pulls", a, 0, -18, stop=CAT + .03, damp=.05)
+for j, (i, n) in enumerate([("cb", "D2"), ("vc", "Eb2"), ("vc", "A2"), ("vla", "D3"), ("vla", "Ab3")]): s.note(i, n, a + .3 * j, CAT + .03 - a - .3 * j, g=.6, swell=(.12, 1.5), glide=2, att=.2, rel=.03, loud=True, hum=False, pan=(j - 2) * .25)
 s.end()
-# ==== 27: nothing.   28: "leave": one low string stays, nothing else
-a, b = Q["leave28"], S(29, .1); s = Seg("28 one string stays", a, 0, -21, stop=b, damp=.12, pres=1.5); bows(s, "cbs", "D2", a, b, step=.85, g=.6, lo=.5, loud=True, att=.1); bows(s, "vcs", "D2", a, b, step=1., g=.3, lo=.4)
+# ==== 26B: Mio between the coin and her sister, no words, the loudest feeling of the film. The sisters' tune in the violins, every note is pulled up toward the next one and tears before it gets there (A, D, F#, and the fifth never comes);
+#      the basses slide the other way: the chord itself is stretched. The two pulls are the picture's (scene-b, 26B: .12-.5 and .62-end after the catch). It lands nowhere: her eyes go down (see26) and it is gone
+P1, P2 = CAT + .12, CAT + .62; t = B26 - .02; s = Seg("26B stretched", t, 0, -10.5, stop=SEE, damp=.13, pres=.5)
+def tear(n, t0, t1, up_, g, lo, hi):                       # one pull of the whole string orchestra: n = the tune's note
+    d = t1 - t0
+    for i, k, w, pan in (("vns", 0, 1., -.25), ("vno", 0, .55, .1), ("vln", 0, .45, .3), ("vas", -8, .7, -.4), ("vcs", -12, .8, .35)): s.note(i, up(n, k), t0, d, g=g * w, swell=(lo, hi), glide=up_, att=.05, rel=.05, loud=True, hum=False, pan=pan)
+tear("A4", t, CAT + .02, 1.6, .45, .25, 1.)
+tear("D5", CAT, P1 + .4, 2.8, .5, .6, 1.2); tear(up("D5", 2.8), P1 + .38, P2 + .03, .4, .34, 1., .8)      # the first pull; it holds, and trembles
+tear("F#5", P2, SEE, 1.8, .85, .7, 1.4)                    # it leans over the E it wants to fall to, and away from it
+for i, k, g in (("cbs", 0, .8), ("vc", 12, .55), ("cbn", 0, .4)): s.note(i, up("D2", k), CAT, P2 - CAT + .03, g=g * .8, swell=(1.1, .7), glide=-1, att=.02, rel=.05, loud=True, hum=False); s.note(i, up("Db2", k), P2, SEE - P2, g=g * 1.15, swell=(.9, 1.3), glide=-2, att=.04, rel=.05, loud=True, hum=False)
+s.drum(hc.GIANT % "f_1", CAT - .008, .9, dur=.9, fade=.4); s.drum(hc.BD % "f_1", CAT - .008, .8, dur=.8, fade=.3); s.drum(hc.GIANT % "ff_2", P2 - .008, .9, dur=.9, fade=.4); s.drum(hc.BD % "ff_1", P2 - .008, .8, dur=.8, fade=.3)
 s.end()
-# ==== 29: the phrase, whole and slow; the high note is there when the hand lies down
-h, a = Q["hand29"], S(29, .1); q = min(.56, (h - a) / 3); a = h - 3 * q; P29 = [round(a + j * q, 3) for j in range(5)]
-s = Seg("29 the phrase, whole", a, 0, -17, stop=S(30, -.1), damp=.25); phrase(s, a, q, ring=1.9, inst="kov", rel=.5)
-b = S(30, -.1); s.note("vcs", "D3", a, h - a + .1, g=.5, swell=(.4, 1), att=.2, rel=.15, hum=False); s.note("vcs", "B2", h, b - h, g=.6, swell=(.9, .5), att=.12, rel=.3, hum=False); s.note("cbs", "B1", h, b - h, g=.4, swell=(.8, .4), att=.15, rel=.3, hum=False); s.note("vas", "D4", h, b - h, g=.25, swell=(.7, .4), att=.2, rel=.3, hum=False); s.end()
+# ==== 26C: she understands. One soft warm string: the tune, low in the cellos: A, B, D at "I'm", F# at "leaving"; it holds while her fingers open, then the warmth is sucked out of it (gone26). The fifth note is missing
+v, l = max(VO0("L28"), SEE + .3), max(W("L28", "leaving"), SEE + .6); TUNE = [("A3", SEE + .02), ("B3", (SEE + v) / 2 + .02), ("D4", v), ("F#4", l), (None, GONE + .03)]
+s = Seg("26C one warm string", SEE, 0, -20.5, stop=GONE + .03, damp=.05)
+for (n, t0), (_, t1) in zip(TUNE, TUNE[1:]):
+    last = n == "F#4"; s.note("vcs", n, t0, t1 - t0 + (0 if last else .07), g=.55, swell=(.75, .38) if last else (.6, 1.), att=.09, rel=.10, hum=False, pan=-.1)
+s.end()
+# ==== 27: nothing.   28: one low string stays while it goes up, and is gone with it
+a, b = Q["leave28"], S(29); s = Seg("28 one string stays", a, 0, -21, stop=b, damp=.25, pres=1.5); bows(s, "cbs", "D2", a, b, step=.85, g=.6, lo=.5, loud=True, att=.1); bows(s, "vcs", "D2", a, b, step=1., g=.3, lo=.4)
+s.end()
+# ==== 29: the arm comes in silence. With the hand on her shoulder the phrase begins, whole and slow; its fifth note, missing in 26C, falls when he has said "didn't"
+h = Q["hand29"]; q = float(np.clip((VE("L24", .06) - h) / 4, .24, .56)); a = h + .01; P29 = [round(a + j * q, 3) for j in range(5)]
+s = Seg("29 the phrase, whole", a, 0, -18, stop=S(30, -.05), damp=.25); phrase(s, a, q, ring=1.9, inst="kov", rel=.5)
+b, m = S(30, -.05), P29[4]; s.note("vcs", "D3", a, m - a + .1, g=.45, swell=(.35, 1), att=.2, rel=.15, hum=False); s.note("vcs", "A2", m, b - m, g=.6, swell=(.9, .5), att=.1, rel=.3, hum=False); s.note("cbs", "A1", m, b - m, g=.4, swell=(.8, .4), att=.12, rel=.3, hum=False); s.note("vas", "C#4", m, b - m, g=.25, swell=(.7, .4), att=.15, rel=.3, hum=False); s.end()
 # ==== 30: frame 0 again; and the first note of the phrase after her question.   31: nothing
 FALL("30 the low string again", S(30), Q["drop30"], S(31), -13.5)
 t = VE("L25", .07); s = Seg("30 the first note", t, 0, -18, stop=S(31), damp=.04); s.note("kov", "A4", t, S(31) - t, g=.8, att=.001, rel=.05, hum=False); s.end()
