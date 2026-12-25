@@ -13,6 +13,7 @@
 //   waxOn(view, [[u, v, r], ...], { cool, t })    the drops alone (also on the bare table: any u, v)
 //   way([u, v], [u, v], u 0..1, bow = 0)          points of a way from a to b, u of it done (bow = sideways, in u)
 //   RAM [u, v]            shot 11 / 12 / 15 start: the coin against the candle's dish. USE THIS instead of KP.SPOT.candle (that is the middle of the dish: the coin would vanish under it)
+//   Wax = a thin clear film: the bronze shines through, light round edge, runs over the rim; cool 1 = matt skin, one long soft light, fine cracks.
 //   steam(x, y, w, h, t, a = 1, seed)             hot wax: 3 thin hand-drawn wisps (hard shapes, low opacity)
 //   Coin = plain worn bronze, no hole, no writing. Weight: paper 35 KB, coin 8 KB, with wax 16 KB.  Pure in (t, numbers).
 import * as KL from "./legend-ko-look.mjs";
@@ -160,11 +161,11 @@ const sgn = (v) => (v < 0 ? -1 : 1);
 // the track of a finger through the film: bare bronze, smeared thin where it began, between two pushed-up uneven lips, crumbs of wax beside it
 function track(g, G, { ivo, amb, dk, lineC, lw, rx, ry, x, y }) {
   const a = [x + G.from[0] * rx, y + G.from[1] * ry], b = [x + G.to[0] * rx, y + G.to[1] * ry], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); if (l < 6) return "";
-  const H = (G.w ?? 0.1) * rx, ux = dx / l, uy = dy / l, cid = KL.uid("g"), pt = (d, q) => [a[0] + ux * d - uy * q * H, a[1] + uy * d + ux * q * H], n = 9, st = l / n, wd = (d) => 0.35 + 0.65 * ss(-0.5 * H, 1.5 * H, d), side = (q, e) => Array.from({ length: n + 1 }, (_, i) => { const d = i * st; return pt(d, q * wd(d) * (1 + e * jt(Math.round(q * 3) + i * 5, 1))); });
+  const H = (G.w ?? 0.1) * rx, ux = dx / l, uy = dy / l, cid = KL.uid("g"), pt = (d, q) => [a[0] + ux * d - uy * q * H, a[1] + uy * d + ux * q * H], n = 9, st = l / n, wd = (d) => 0.35 + 0.65 * ss(-0.5 * H, 1.5 * H, d), side = (q, e) => Array.from({ length: n + 1 }, (_, i) => { const d = i * st; return pt(d, q * wd(d) * (1 + e * (0.6 * Math.sin(d / H * 1.9 + q * 3) + 0.5 * Math.sin(d / H * 4.3 + q)))); });
   const area = (k, e) => path([...side(-k, e), ...side(k, e).reverse(), pt(-H * 0.5 * k, 0.12)]), face = `M${f1(x - rx)} ${f1(y)}a${f1(rx)} ${f1(ry)} 0 1 0 ${f1(2 * rx)} 0a${f1(rx)} ${f1(ry)} 0 1 0 ${f1(-2 * rx)} 0z`, lip = (q) => side(q, 0.05).map((p) => [...p]);
   let s = `<clipPath id="${cid}"><path d="${face}"/></clipPath><g clip-path="url(#${cid})"><path d="${area(1.0, 0.05)}" fill="${mix(M.coin, M.coinL, 0.3)}"/>` + strokeIn(side(0.72, 0.1), H * 0.34, { col: M.coinL, a: 0.4, b: 0.1, op: 0.8 }) + strokeIn(side(-0.78, 0.05), H * 0.42, { col: M.coinD, a: 0.3, b: 0.1, op: 0.85 }) + strokeIn([pt(l * 0.45, 0.1), pt(l * 0.7, 0.16), pt(l * 0.96, 0.12)], H * 0.1, { col: E.glint, op: 0.8 });
-  for (const q of [-1.1, 1.1]) { const P = lip(q).map((p, i) => pt(i * st, q * wd(i * st) * (1 + 0.09 * jt(i * 7 + (q > 0 ? 3 : 0))))); s += strokeIn(P.map((p) => [p[0] + H * 0.05, p[1] + H * 0.1]), H * 0.42, { col: lineC, a: 0.25, b: 0.12, op: 0.75 }) + strokeIn(P, H * 0.34, { col: ivo, a: 0.25, b: 0.12 }) + strokeIn(P.map((p) => [p[0] - H * 0.03, p[1] - H * 0.06]), H * 0.1, { col: E.glint, a: 0.4, b: 0.3 }); }
-  for (let i = 0; i < 6; i++) { const d = l * (0.55 + 0.42 * hash(i * 3 + 1)), q = (i % 2 ? 1 : -1) * (1.45 + 0.5 * hash(i * 5)), r = H * (0.07 + 0.08 * hash(i * 7)); if (l > H * 2.2) { const c = pt(d, q); s += `<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="${f1(r * 1.3)}" ry="${f1(r)}" fill="${ivo}" stroke="${lineC}" stroke-width="${f1(lw * 0.6)}"/>`; } }
+  for (const q of [-1.1, 1.1]) { const P = lip(q).map((p, i) => pt(i * st, q * wd(i * st) * (1 + 0.07 * Math.sin(i * st / H * 2.3 + q * 2) + 0.05 * Math.sin(i * st / H * 5.1 + q)))); s += strokeIn(P.map((p) => [p[0] + H * 0.05, p[1] + H * 0.1]), H * 0.42, { col: lineC, a: 0.25, b: 0.12, op: 0.75 }) + strokeIn(P, H * 0.34, { col: ivo, a: 0.25, b: 0.12 }) + strokeIn(P.map((p) => [p[0] - H * 0.03, p[1] - H * 0.06]), H * 0.1, { col: E.glint, a: 0.4, b: 0.3 }); }
+  for (let i = 0; i < 6; i++) { const d = H * (1.2 + 3.6 * hash(i * 3 + 1)), q = (i % 2 ? 1 : -1) * (1.45 + 0.5 * hash(i * 5)), r = H * (0.07 + 0.08 * hash(i * 7)) * ss(2, 3.4, l / H); if (r > 0.6 && d < l) { const c = pt(d, q); s += `<ellipse cx="${f1(c[0])}" cy="${f1(c[1])}" rx="${f1(r * 1.3)}" ry="${f1(r)}" fill="${ivo}" stroke="${lineC}" stroke-width="${f1(lw * 0.6)}"/>`; } }
   return s + "</g>";
 }
 export function steam(x, y, w, h, t, a = 1, seed = 1) {

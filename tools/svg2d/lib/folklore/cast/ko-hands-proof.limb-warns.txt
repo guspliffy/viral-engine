@@ -1,15 +1,15 @@
 # The coin game, H1: coin, paper, close-up hands (25 Dec 2026). Every line was looked at in the strips h1-strip-*.jpg
+intended S03 HAND_EDGE mio  at YES her arm comes down outside the word's right edge, so the answer can be read (director, F4)
+intended S20 HAND_EDGE mio  at YES her arm comes down outside the word's right edge, so the answer can be read (director, F4)
 intended S03 ARM_POP *  the coin tears both arms from NO to YES in 0.4 s, the wrists trail behind it
 intended S03 HAND_POP *  the coin tears both arms from NO to YES in 0.4 s, the fingertips stay on it
 intended S11B ARM_POP *  the coin rams the candle in 0.35 s and drags both arms along
 intended S06A ARM_POP small  the small hand shoots out of the fur in 0.3 s
 intended S06A HAND_POP small  the small hand shoots out of the fur in 0.3 s
-intended S06A HAND_EDGE small  the sleeve comes out of the fur near the left edge, the fur hides its root
 intended S05 HAND_EDGE *  macro of the coin: sleeve and cuff come in at the left edge and the lower right corner
 intended S05 HAND_POP kokkuri  the black finger drops in from above the frame in 0.3 s and stops dead
 intended S22 HAND_EDGE mio  macro of one finger, the green cuff stands in the lower right corner
 intended S23 WRIST_BEND yui  the arm comes straight at the lens, the open hand stands up in front of it
 intended S23 HAND_POP yui  the hand flies at the lens like an attack
 intended S23 HAND_EDGE yui  the arm is foreshortened behind the hand, it does not leave the frame
-intended S23 HAND_IN_FACE yui  the hand is far in front of her face, it covers it for the viewer
 intended * NO_LEGS *  no legs in the close-up hand pictures

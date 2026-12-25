@@ -4,16 +4,17 @@
 //   DRAW ORDER: room.back, people, room.table, KC.paper, KC.coin, THESE HANDS, room.front, room.light. In COIN draw the black finger AFTER room.light if it looks brown (fingers5 returns the parts).
 //   topArms("TOP" | "TOPWIDE", { coin: [u, v], lag: [u, v] = where the coin was 2 frames ago (wrists trail behind, hands turn, sleeves stretch; default = coin), pull 0..1 (11B, 12A: arms flat and straight, sleeves slid back), wax 0..1 (on the two fingertips),
 //        cool 0..1, hot: true (red tips, glossy wax), mio | yui: { tip: [dx, dy] (place on the coin, coin units), press 0..1, tremble px, ang (deg the finger points), root: [x, y] (where the sleeve comes from), back }, t })
-//        -> { svg, shadow, arms, at: { mio, yui: { tip, wrist, cuff } } }.   Shots 3, 10 (insert), 11B, 12A, 15, 20.   11B / 12A: the coin stops at KC.RAM, not at KP.SPOT.candle.   Heads of TOPWIDE go OVER it.
+//        -> { svg, shadow, arms, at: { mio, yui: { tip, wrist, cuff } } }.   Shots 3, 10 (insert), 11B, 12A, 15, 20.   The ANSWER stays free by itself: at NO and at the gate Mio's sleeve comes down between / above the words, at YES outside the right edge (little of her is seen there: her finger, some hand, a strip of green); don't push in on YES.   11B / 12A: the coin stops at KC.RAM, not at KP.SPOT.candle.   Heads of TOPWIDE go OVER it.
 //   fingers5({ black 0..1 (unfolds from above, joint by joint; 1 = lies on the coin), push 0..1 (YUI's tip to the edge, her finger bends back), back 0..1 (she gets it on again), lean 0..1 (it leans harder), tremble 0..1, dip px (the same as KC.coin's dip), t })
-//        view COIN, coin at KP.SPOT.yes.   -> { svg, behind (Yui's arm + shadows), black, mio, at }.   Orange sleeve = LEFT, in front of her body; K1's Yui in COIN needs NO forearm. The black finger passes right of her face (x > 760 at eye height).
+//        view COIN, coin at KP.SPOT.yes.   -> { svg, behind (Yui's arm + shadows), black, mio, at }.   Orange sleeve = LEFT, in front of her body, its cuff stays in the picture in 5a too; K1's Yui in COIN needs NO forearm. The black finger passes right of her face (x > 760 at eye height).
 //        5a: black = t / .3, push from .36 to .8.  5b: lean 1 on "first", back 1 within .15 s on "belongs to it".
 //   braidGrab({ out 0..1, close 0..1, yank 0..1, tremble, badge: false | fn, t })     view BRAID over C1's fur. 6A: out 0-.3 s, close .28-.45, yank .47-.67.   -> at.grip, at.badge.  Badge = C1's drawing.
-//   waxFinger({ slide 0..1 (1 = only the very end of the tip on the rim), tremble 0..1, hot, wax, cool, t })     view WAX, DRAWS THE COIN ITSELF (no KC.coin). 22: slide .1-1.5 s, tremble from 1.3. 25A: slide 1.
-//   handAtUs({ u 0..1, shoulder: [x, y], from: [x, y], t })     view YUIGRAB: her free hand, palm to us; u 1 = fills the picture. Draw after everything, sleeve and cuff are in it.
+//        Draw KK.furWall({ t }) under it, nothing between: its lip of clumps is cut from the same fur. The badge swings with the yank.
+//   waxFinger({ slide 0..1 (1 = only the very end of the tip on the rim, light and shadow under the finger), tremble 0..1, hot, wax, cool, t })     view WAX, DRAWS THE COIN ITSELF (no KC.coin). 22: slide .1-1.5 s, tremble from 1.3. 25A: slide 1.
+//   handAtUs({ u 0..1, shoulder: [x, y], from: [x, y], t })     view YUIGRAB: her free hand, palm to us, claws in shadow, lit only from below; u 0 = small and dark, 1 = covers most of the picture (also her face). Draw after everything, sleeve and cuff are in it.
 //   sleeveGrip({ at: [x, y] (middle of the forearm), r (its half thickness), ang (its direction, deg), side 1 | -1 (the fingers come from its upper / lower side at ang 0), u 0..1, t })     four black fingers one after the other, out of the dark. u 1 at .5 s.
 //   PARTS: armTo({ who "mio" | "yui", tip, ang, k, ky, from, via, light: [x, y], bend, press, back, hot, shadow: [dx, dy, op] })  one arm with a pointing hand anywhere.   pointHand, sleeve, tipWax, braidDraw
-//   Look and timings: ko-hands-proof.mjs MOVES (each shot's calls, copy them).   Weight: topArms 35 KB, fingers5 60, braidGrab 75, waxFinger 35, handAtUs 30, sleeveGrip 60.
+//   Look and timings: ko-hands-proof.mjs MOVES (each shot's calls, copy them).   Weight: topArms 40 KB, fingers5 60, braidGrab 90 (+ furWall 120), waxFinger 45, handAtUs 25, sleeveGrip 60.
 import * as KL from "../../legend-ko-look.mjs";
 import * as KP from "../../legend-ko-plan.mjs";
 import * as KC from "../../legend-ko-coin.mjs";

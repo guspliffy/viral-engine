@@ -37,7 +37,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const { snap } = await import("../../../../../storyboards/series/legend/kokkuri/tools/snap.mjs"), OUT = process.env.OUT ?? "/mnt/project-files/videos/folklore-legend/kokkuri/sheets/";
   const key = (n) => ({ svg: `<svg viewBox="0 0 1080 1920"><image href="data:image/jpeg;base64,${readFileSync(new URL(`../../../../../storyboards/series/legend/kokkuri/design/ref/${n}.jpg`, import.meta.url)).toString("base64")}" width="1080" height="1920" preserveAspectRatio="xMidYMid slice"/></svg>`, label: "key " + n }), M = (id) => MOVES.find((m) => m.id === id), at = (id, t) => ({ svg: frame(M(id), t), label: `${id} ${t.toFixed(2)} s` });
   const JOB = {
-    top: () => [[key("p3"), at("S03", 0), at("S03", 1), at("S20", 0), at("S20", 0.74), at("S20", 1.4)], { w: 290, cols: 6 }],
+    top: () => [[key("p3"), at("S03", 0), at("S03", 1), at("S20", 0), at("S20", 0.74), at("S20", 1.4)], { w: 380, cols: 3 }],
     coin5: () => [[key("p5"), key("p5b-fix"), at("S05", 0.32), at("S05", 0.8), at("S05", 1.6), at("S05", 2.8)], { w: 380, cols: 3 }],
     braid: () => [[key("p6"), at("S06A", 0.17), at("S06A", 0.36), at("S06A", 0.75)], { w: 290, cols: 4 }],
     wax: () => [[0, 0.5, 1].map((s) => ({ svg: frame({ mood: "cold", draw: () => inRoom("WAX", { t: 1, candle: 0.3 }, "", KH.waxFinger({ slide: s, t: 1 }).svg) }, 0), label: "slide " + s })).concat([at("S12A", 0.3), at("S12A", 1.2), at("S20", 0.74)]), { w: 380, cols: 3 }],
