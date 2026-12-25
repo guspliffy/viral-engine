@@ -9,6 +9,7 @@ import * as KP from "../../legend-ko-plan.mjs";
 import * as KC from "../../legend-ko-coin.mjs";
 import * as KR from "../../legend-ko-room.mjs";
 import * as KH from "./ko-hands.mjs";
+import * as KK from "./kokkuri.mjs";
 import { yuiHead } from "./ko-heads.mjs";
 import { ss } from "./ko-finger.mjs";
 const { clamp, lerp } = KL, S = KP.SPOT, uv2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
@@ -19,7 +20,7 @@ const jerk = (t) => t < 0.12 ? 0 : t < 0.2 ? 0.1 * ss(0.12, 0.2, t) : t < 0.3 ? 
 export const MOVES = [
   { id: "S03", dur: 1.2, mood: "gold", draw: (t) => { const u = jerk(t), q = uv2(S.no, S.yes, u), sh = t > 0.72 ? 5 * Math.exp(-(t - 0.72) * 14) * Math.sin(t * 90) : 0; return inRoom("TOP", { t, candle: 1 }, KC.paper("TOP", { t, scratch: KC.way(S.no, q), crease: ss(0.3, 0.72, t), creaseAt: q }).svg + KC.coin("TOP", q, { ang: 40 * u }).svg, KH.topArms("TOP", { coin: q, lag: uv2(S.no, S.yes, jerk(t - 0.066)), t }).svg, KP.push(1.02, [540, 960], sh, 0)); } },
   { id: "S05", dur: 3.0, mood: "gold", draw: (t) => { const black = clamp(t / 0.3), push = ss(0.36, 0.8, t) * (1 - 0), back = ss(2.5, 2.65, t), z = lerp(KP.PUSH5[0], 1, ss(0.85, 1.3, t)), dip = 4 * ss(0.26, 0.3, t); return inRoom("COIN", { t, candle: 0.95, behind: yui(t) }, KC.paper("COIN", { t }).svg + KC.coin("COIN", S.yes, { dip, wet: ss(0.28, 0.36, t) }).svg, KH.fingers5({ black, push, back, tremble: ss(0.4, 0.7, t) * (1 - back), lean: ss(1.4, 1.8, t) * (1 - back), dip, t }).svg, KP.push(z, KP.PUSH5[1])); } },
-  { id: "S06A", dur: 0.9, mood: "gold", draw: (t) => `<rect width="1080" height="1920" fill="${KL.M.furD}"/>` + KH.braidGrab({ out: clamp(t / 0.3), close: ss(0.28, 0.45, t), yank: clamp((t - 0.47) / 0.2), t }).svg },
+  { id: "S06A", dur: 0.9, mood: "gold", draw: (t) => KK.furWall({ t }) + KH.braidGrab({ out: clamp(t / 0.3), close: ss(0.28, 0.45, t), yank: clamp((t - 0.47) / 0.2), t }).svg },
   { id: "S11B", dur: 0.7, mood: "cold", draw: (t) => { const u = Math.pow(clamp(t / 0.35), 1.6), w = (v) => uv2(S.yes, KC.RAM, v), q = w(u), l = w(Math.pow(clamp((t - 0.066) / 0.35), 1.6)); return inRoom("TOPWIDE", { t, candle: 0.7, flat: 1 }, KC.paper("TOPWIDE", { t, scratch: [KC.way(S.no, S.yes), KC.way(S.yes, q)], claw: ss(0.05, 0.6, t) }).svg + KC.coin("TOPWIDE", q, { ang: 70 * u, wax: 0.35 * ss(0.4, 0.7, t) }).svg, KH.topArms("TOPWIDE", { coin: q, lag: l, pull: ss(0, 0.4, t), t }).svg); } },
   { id: "S12A", dur: 1.4, mood: "cold", draw: (t) => { const a = 0.35 + 0.4 * ss(0, 0.4, t) + 0.25 * ss(0.7, 1.1, t), c = KP.coin("TOPWIDE", KC.RAM); return inRoom("TOPWIDE", { t, candle: 0.6 }, KC.paper("TOPWIDE", { t, claw: 1, scratch: KC.way(S.yes, KC.RAM) }).svg + KC.coin("TOPWIDE", KC.RAM, { ang: 70, wax: a, t }).svg, KH.topArms("TOPWIDE", { coin: KC.RAM, pull: 1, wax: a, hot: true, t, mio: { tremble: 4 }, yui: { tremble: 4 } }).svg + KC.steam(c.x, c.y - 30, 160, 260, t), KP.push(1.9, [c.x - 120, c.y], 220, 0)); } },
   { id: "S20", dur: 1.6, mood: "cold", draw: (t) => { const no2 = uv2(S.gate, S.no, 0.75), f = (v) => v < 0.7 ? uv2(S.gate, no2, ss(0, 0.7, v)) : v < 0.82 ? no2 : (() => { const e = Math.pow(clamp((v - 0.82) / 0.28), 1.5), w = KC.way(no2, S.yes, e, 0.1); return w[w.length - 1]; })(), q = f(t), P = [KC.way(S.gate, no2, ss(0, 0.7, t))]; if (t > 0.82) P.push(KC.way(no2, S.yes, Math.pow(clamp((t - 0.82) / 0.28), 1.5), 0.1)); return inRoom("TOP", { t, candle: 0.35 }, KC.paper("TOP", { t, claw: 1, scratch: P }).svg + KC.coin("TOP", q, { wax: 0.8, cool: 1 }).svg, KH.topArms("TOP", { coin: q, lag: f(Math.max(0, t - 0.066)), wax: 0.5, cool: 1, t }).svg); } },
@@ -38,7 +39,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const JOB = {
     top: () => [[key("p3"), at("S03", 0), at("S03", 1), at("S20", 0), at("S20", 0.74), at("S20", 1.4)], { w: 290, cols: 6 }],
     coin5: () => [[key("p5"), key("p5b-fix"), at("S05", 0.32), at("S05", 0.8), at("S05", 1.6), at("S05", 2.8)], { w: 380, cols: 3 }],
-    braid: () => [[key("p6"), at("S06A", 0.2), at("S06A", 0.42), at("S06A", 0.75)], { w: 290, cols: 4 }],
+    braid: () => [[key("p6"), at("S06A", 0.17), at("S06A", 0.36), at("S06A", 0.75)], { w: 290, cols: 4 }],
     wax: () => [[0, 0.5, 1].map((s) => ({ svg: frame({ mood: "cold", draw: () => inRoom("WAX", { t: 1, candle: 0.3 }, "", KH.waxFinger({ slide: s, t: 1 }).svg) }, 0), label: "slide " + s })).concat([at("S12A", 0.3), at("S12A", 1.2), at("S20", 0.74)]), { w: 380, cols: 3 }],
     grab: () => [[key("i5"), at("S23", 0.3), at("S23", 0.55), at("S23", 0.85)], { w: 290, cols: 4 }],
     grip: () => [[at("S26", 0.15), at("S26", 0.3), at("S26", 0.6), at("S11B", 0.3), at("S11B", 0.65), at("S12A", 1.2)], { w: 380, cols: 3 }],
