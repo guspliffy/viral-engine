@@ -120,6 +120,30 @@
    "K",
    "Tom?",
    "breathless with joy, never frightened"
+  ],
+  [
+   "L219",
+   "K",
+   "I'm crying for Tom.",
+   "crying quietly, very sad, full voice, plain and clear, not whispered"
+  ],
+  [
+   "L319",
+   "K",
+   "I'm crying... for Tom.",
+   "crying quietly, very sad, full voice, plain and clear, not whispered"
+  ],
+  [
+   "L220",
+   "N",
+   "They buried Tom in Rose's grave. So every tear for him wakes her too.",
+   "quiet dark, no hurry, a real stop after 'grave'"
+  ],
+  [
+   "L320",
+   "N",
+   "They buried Tom in Rose's grave. So every tear for him wakes her too.",
+   "quiet dark, no hurry, a real stop after 'grave'"
   ]
  ]
 }
