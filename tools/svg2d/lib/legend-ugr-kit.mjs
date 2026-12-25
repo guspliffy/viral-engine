@@ -15,6 +15,7 @@ import * as RC from "./folklore/cast/rose-clay.mjs";
 import { roseHead } from "./folklore/cast/rose-head.mjs";
 import { roseBody } from "./folklore/cast/rose-body.mjs";
 import { tomHead, nellHead, blinkAt } from "./folklore/cast/ug-heads.mjs";
+import { hand } from "./folklore/cast/ug-hands.mjs";
 import { tomBody, nellBody } from "./folklore/cast/ug-bodies.mjs";
 export { blinkAt };
 const { M, E, clamp, lerp, hash, mix } = UG;
@@ -50,6 +51,7 @@ const living = (bodyFn, headFn) => (pose, a, st = {}, hd = {}) => {
 };
 export const tom = living(tomBody, tomHead), nell = living(nellBody, nellHead);
 export const rose = (pose, a, st = {}, hd = {}) => { const b = roseBody(pose, { stage: 3, ...a, ...st }), at = b.at.headAt, { dy = 0, dr = 0, dp = 0, ...o } = hd; return pack(roseHead({ stage: st.stage ?? 3, t: st.t, ...at, ...o, yaw: (o.yaw ?? at.yaw) + dy, roll: (o.roll ?? at.roll ?? 0) + dr, pitch: (o.pitch ?? at.pitch ?? 0) + dp }), b); };
+export const handR = (pose, o) => { const h = hand("rose", pose, { owner: "rose", ...o }); return h.under + h.over; };
 export const all = (p) => p.under + p.handsUnder + p.hands, prop = (p) => p.glow + p.svg;
 
 // =================================================================== THE NEW PARTS (25 Dec 2026)
@@ -90,14 +92,14 @@ export function vest(P, o = {}) {
   return shape(d, M.vest, f, o.w ?? 7) + (o.buttons ?? []).map(([x, y]) => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${o.br ?? 9}" fill="${E.brass}" stroke="${E.ink}" stroke-width="4"/>`).join("");
 }
 
-// ---------- Tom's chest: he pulls his shirt open. c = [x, y] middle between the collar bones, k = px per hh, u 0..1 = how far open, lightA 0..1 = lamp light through the holes. Six holes, uneven, wide apart
-export const HOLES_T = [[-0.17, 0.3, 0.075], [0.13, 0.2, 0.055], [0.04, 0.52, 0.09], [0.24, 0.5, 0.05], [-0.23, 0.62, 0.05], [0.17, 0.8, 0.07], [-0.08, 0.86, 0.045]];
+// ---------- Tom's chest: he pulls his shirt open. c = [x, y] middle between the collar bones, k = px per hh, u 0..1 = how far open, lightA 0..1 = lamp light through the holes. Four holes, uneven, wide apart
+export const HOLES_T = [[-0.2, 0.2, 0.08], [0.2, 0.36, 0.055], [-0.05, 0.6, 0.1], [0.23, 0.78, 0.07]];
 export function chest([x, y], k, u, a, t, o = {}) {
-  const P = (p) => [x + p[0] * k, y + p[1] * k, ...(p[2] ? [1] : [])], w = lerp(0.1, 0.46, clamp(u)), V = [[-0.2 - 0.1 * u, -0.2], [-w * 0.86, 0.1], [-w, 0.42], [-w * 0.9, 0.8], [-w * 0.4, 1.12], [0, 1.22, 1], [w * 0.4, 1.12], [w * 0.9, 0.8], [w, 0.42], [w * 0.86, 0.1], [0.2 + 0.1 * u, -0.2]].map(P), d = curve(V), sk = o.skin ?? M.skin, ss = o.skinS ?? M.skinS;
+  const P = (p) => [x + p[0] * k, y + p[1] * k, ...(p[2] ? [1] : [])], w = lerp(0.1, 0.46, clamp(u)), V = [[-0.2 - 0.02 * u, -0.42], [-w * 0.86, 0.1], [-w, 0.42], [-w * 0.9, 0.8], [-w * 0.4, 1.12], [0, 1.22, 1], [w * 0.4, 1.12], [w * 0.9, 0.8], [w, 0.42], [w * 0.86, 0.1], [0.2 + 0.02 * u, -0.42]].map(P), d = curve(V), sk = o.skin ?? M.skin, ss = o.skinS ?? M.skinS;
   let s = fl(curve([P([-0.5, 0.1]), P([-0.44, 0.5]), P([-0.3, 1.0]), P([0, 1.3]), P([0.3, 1.3]), P([-0.1, 1.3])]), ss, 0.5) + fl(curve([P([0.16, -0.2]), P([0.5, 0]), P([0.5, 1.1]), P([0.1, 1.25]), P([0.3, 0.7]), P([0.26, 0.3])]), ss, 0.8);
   s += ln(curve([P([-0.4, 0.05]), P([-0.2, 0.02]), P([-0.04, 0.09])], false), 0.018 * k, ss) + ln(curve([P([0.4, 0.05]), P([0.2, 0.02]), P([0.04, 0.09])], false), 0.018 * k, ss) + ln(curve([P([0, 0.16]), P([0.01, 0.4]), P([0, 0.62])], false), 0.014 * k, ss) + ln(curve([P([-0.32, 0.5]), P([-0.16, 0.57]), P([-0.02, 0.52])], false), 0.014 * k, ss);
   for (const [i, [a0, b0, r]] of HOLES_T.entries()) if (Math.abs(a0) < w * 0.92) { const [hx, hy] = P([a0, b0]); s += RC.hole(hx, hy, r * k, { k, u: 1, squash: 0.94, seed: i + 3 }); if (a > 0) s += `<ellipse cx="${r1(hx)}" cy="${r1(hy)}" rx="${r1(r * k * 0.86)}" ry="${r1(r * k * 0.8)}" fill="${E.halo}" opacity="${r1(a * 95) / 100}"/><ellipse cx="${r1(hx + r * k * 0.1)}" cy="${r1(hy)}" rx="${r1(r * k * 0.58)}" ry="${r1(r * k * 0.54)}" fill="${E.flameCore}" opacity="${r1(a * 90) / 100}"/>`; }
-  const edge = (m) => { const L = [[-0.2 - 0.1 * u, -0.2], [-w * 0.86, 0.1], [-w, 0.42], [-w * 0.9, 0.8], [-w * 0.4, 1.12], [0, 1.22]], O = L.map(([p, q], i) => [p - [0.1, 0.16, 0.2, 0.18, 0.12, 0.02][i] * u - 0.02, q + 0.02]); const A = [...L, ...O.reverse()].map(([p, q]) => P([m * -p * -1, q])); return shape(curve(A), M.shirt, fl(curve(A.map((p, i) => i < 6 ? [p[0], p[1]] : [lerp(p[0], A[11 - i][0], 0.55), p[1]])), M.shirtS, 0.55), 6); };
+  const edge = (m) => { const L = [[-0.2 - 0.02 * u, -0.42], [-w * 0.86, 0.1], [-w, 0.42], [-w * 0.9, 0.8], [-w * 0.4, 1.12], [0, 1.22]], O = L.map(([p, q], i) => [p - [0.1, 0.16, 0.2, 0.18, 0.12, 0.02][i] * u - 0.02, q + 0.02]); const A = [...L, ...O.reverse()].map(([p, q]) => P([m * -p * -1, q])); return shape(curve(A), M.shirt, fl(curve(A.map((p, i) => i < 6 ? [p[0], p[1]] : [lerp(p[0], A[11 - i][0], 0.55), p[1]])), M.shirtS, 0.55), 6); };
   return { svg: shape(d, sk, s, 6) + edge(1) + edge(-1), holes: HOLES_T.map(([a0, b0, r]) => [...P([a0, b0]), r * k]).map((p) => [p[0], p[1], p[p.length - 1]]), pull: [P([-w - 0.1, 0.42]), P([w + 0.1, 0.42])] };
 }
 // beams of lamp light that come out of holes toward us: [[x, y, r]...] -> long soft wedges, all away from `from`

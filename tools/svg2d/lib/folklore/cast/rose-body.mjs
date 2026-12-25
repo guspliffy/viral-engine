@@ -386,7 +386,7 @@ POSE.garden = (st) => {
   const dress = cloth(R, D0, { sh: [[[-0.6, 6], [-0.5, 4.3], [-0.38, 3.2], [-0.24, 2.2], [-0.34, 1.5], [-0.3, 1], [-0.1, 1.5], [-0.06, 2.2], [-0.14, 3.2], [-0.2, 4.3], [-0.2, 6]]], dirt: [soaked([-0.8, 4.7], [0.9, 4.7], 7, 0.9, 6)], folds: [[[[0.1, 1.4], [0.12, 2.6], [0.06, 4.2]], 0.05], [[[0.34, 1.4], [0.3, 2.6], [0.42, 4.2]], 0.045]], slits: k > 60 ? [[[0.2, 3.3], [0.27, 3.8], [0.24, 4.5], [0.15, 4]]] : [] });
   const neck = tb([[0.08, 1.2, 0.16, 0.16], [0.04, 0.8, 0.11, 0.11], [0.02, 0.35, 0.12, 0.12]], C.clay, C.clayS, -1).s, sho = form(R, [P([[-0.42, 0.94], [-0.08, 0.86], [0.24, 0.86], [0.62, 0.92], [0.6, 1.4], [0.1, 1.6], [-0.38, 1.4]])], C.clayS, "", { pat: R.clayPat });
   const hs = holesOn(R, [[0.24, 1.7, 4], [-0.04, 2.5, 4], [0.36, 2.9, 4], [0.1, 3.8, 4]], { cloth: 1 }), pool = `<ellipse cx="${f1(R.X)}" cy="${f1(R.T([0, 7.34])[1])}" rx="${f1(0.8 * k)}" ry="${f1(0.1 * k)}" fill="${E.ink}" opacity=".4"/>`;
-  return pack(R, { back: pool + legs + sho, front: neck + dress + (k > 60 ? hs.s : "") + armG(-1, "R") + armG(1, "L"), holes: hs.holes, head: { yaw: 0, roll: -24, pitch: 14 }, at: { neck: R.T([0.04, 0.8]), chest: R.T([0.1, 1.6]), feet: R.T([0.1, 7.3]) } });
+  return pack(R, { back: pool + legs + sho, front: neck + dress + (k > 60 ? hs.s : "") + (st.noArmR ? "" : armG(-1, "R")) + armG(1, "L"), holes: hs.holes, head: { yaw: 0, roll: -24, pitch: 14 }, at: { neck: R.T([0.04, 0.8]), chest: R.T([0.1, 1.6]), feet: R.T([0.1, 7.3]) } });
 };
 // ================= IN BED, stage 3 =================
 // her upper body as a drum that turns: every fold, hole and shoulder sits at its own angle round it (az 0 = her breastbone, + = her left), so 22, 23 and 24A are one drawing. body yaw + = faces screen right
