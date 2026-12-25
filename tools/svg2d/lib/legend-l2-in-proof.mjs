@@ -2,7 +2,7 @@
 import { createRequire } from "node:module";
 import * as LB from "./legend-lb-look.mjs";
 import * as L2 from "./legend-l2-plan.mjs";
-import { inn, inMood, bareFeet } from "./legend-l2-in.mjs";
+import { inn, inMood, glow, bareFeet } from "./legend-l2-in.mjs";
 const RM = await import("./legend-l2-room.mjs").catch((e) => (console.log("no room:", e.message), null));
 const oval = (v, skip = []) => Object.entries(L2.VIEWS[v].heads).filter(([n]) => !skip.includes(n) && n !== "wolf").map(([, h]) => `<ellipse cx="${h.x}" cy="${h.y}" rx="${h.k * 0.37}" ry="${h.k * 0.5}" fill="#8d8894" stroke="#14101f" stroke-width="6" opacity=".8"/>`).join("");
 const pic = (v, o, t = 1, mood) => () => { mood ? LB.mood(...[].concat(mood)) : inMood(o.gold ?? 0); const S = inn(v, t, o); return S.back + S.mid + oval(v) + S.front + S.light; };
@@ -13,7 +13,7 @@ export const F = {
   GAPIN0: gapin({ gold: 0 }), GAPINP: gapin({ gold: 0 }, { pull: 1 }), GAPIN5: gapin({ gold: 1, creep: 0.5 }), GAPIN: gapin({ gold: 1, creep: 1 }, { toes: 1 }), HUDDLE0: pic("HUDDLE", { gold: 0 }), HUDDLE: pic("HUDDLE", { gold: 1 }), CRACK: pic("CRACK", { gold: 0.5 }), CRACK0: pic("CRACK", { gold: 0 }), MOON: pic("MOON", {}, 1, "night"), LASTK: pic("LASTK", { gold: 1 }), LASTK5: pic("LASTK", { gold: 0.5 }), LASTK0: pic("LASTK", { gold: 0 }),
   ...(RM ? { GLIDE1: rm("GLIDE", { x: L2.bedPan(1) }, "moon"), GLIDE3: rm("GLIDE", { x: L2.bedPan(3) + 200 }, "moon"), GLIDE5: rm("GLIDE", { x: L2.bedPan(5) }, "moon"), TWINH0: () => { LB.mood("room"); const S = RM.room2("TWINH", 1, { blanket: 1560 }); return S.back + oval("TWINH", ["mama"]) + S.mid + S.front + S.light; }, TWINH: () => { LB.mood("room"); const S = RM.room2("TWINH", 1, {}); return S.back + oval("TWINH", ["mama"]) + S.mid + S.front + S.light; }, FORE: () => { LB.mood("room"); const S = RM.room2("FORE", 1, {}); return S.back + oval("FORE") + S.mid + S.front + S.light; }, GRIP: rm("GRIP", {}, "night") } : {}),
 };
-for (let i = 0; i < 16; i++) { const u = i / 15; F["creep" + i] = gapin({ gold: Math.min(1, 0.25 + u * 1.5) * Math.min(1, u * 5), creep: u }, { toes: Math.max(0, u * 4 - 3) }, 1 + i / 12); F["topple" + i] = () => { const a = inn("LOCKIN", 1, { topple: u }).at("glow").a; LB.resetIds(); inMood(a); const S = inn("LOCKIN", 1 + i / 12, { topple: u, bolts: [1, 1], key: 2 }); return S.back + S.front + S.light; }; }
+for (let i = 0; i < 16; i++) { const u = i / 15; F["creep" + i] = gapin({ gold: Math.min(1, 0.25 + u * 1.5) * Math.min(1, u * 5), creep: u }, { toes: Math.max(0, u * 4 - 3) }, 1 + i / 12); F["topple" + i] = () => { inMood(glow(u)); const S = inn("LOCKIN", 1 + i / 12, { topple: u, bolts: [1, 1], key: 2 }); return S.back + S.front + S.light; }; }
 const SETS = { "in-1": "TWINB0,TWINB,FALLIN,FALLIN5,FALLIN0,LOCKIN,LOCKIN0,LOCKIN1,GAPIN0,GAPINP", "in-2": "GAPIN5,GAPIN,HUDDLE0,HUDDLE,CRACK,CRACK0,MOON,LASTK,LASTK5,LASTK0", room: "GLIDE1,GLIDE3,GLIDE5,TWINH0,TWINH,FORE,GRIP", creep: Array.from({ length: 16 }, (_, i) => "creep" + i).join(), topple: Array.from({ length: 16 }, (_, i) => "topple" + i).join() };
 export const frame = (n) => { LB.resetIds(); const s = F[n](); return { set: s.length, svg: `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${LB.defs()}${s}${LB.grade()}${LB.vignette()}${LB.grain(3)}</svg>` }; };
 if (process.argv[1]?.endsWith("legend-l2-in-proof.mjs")) {
