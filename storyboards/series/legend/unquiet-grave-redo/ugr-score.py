@@ -117,7 +117,7 @@ chord("vc", ["Eb3", "Bb3"], S(21, .05), W("L16", 8), .36, att=.3); hit(W("L16", 
 last = [(2, "Bb4"), (.5, "Bb4"), (.5, "C5"), (2, "D5"), (.5, "Bb4"), (.5, "C5"), (2, "D5"), (.5, "C5"), (.5, "Bb4"), (.5, "Bb4"), (1.5, "A4"), (1, "G4"), (2, "F#4")]; t24 = FR(24, "B", .1); e22 = (t24 - S(22, .1)) / sum(l for l, _ in last)
 play(last, S(22, .1), e22, g=.95, pan=-.3, until=t24); play(last, S(22, .1), e22, g=.5, pan=.4, up=-12, late=.03, cents=6, until=t24); chord("vc", ["G2", "D3"], S(22), S(23), .38, att=.2); chord("vc", ["Eb3", "Bb3"], S(23), FR(24, "B"), .38, att=.2)
 # ---- 24 one long note over a rising cluster; dead stop when the tear lets go; one hit when the lips close
-go = E(24, -1.25); held("fid", "F#4", FR(24, "B"), go, .8, sw=(.6, 1.2), att=.1, rel=.02); held("vlt", "D5", FR(24, "B", .3), go, .5, sw=(.1, 1.2), att=.3, rel=.02); chord("vct", ["D3", "Eb3", "Ab3"], FR(24, "B", .5), go, .8, sw=(.05, 1.5), att=.4, rel=.02, loud=True); held("cb", "D2", FR(24, "B", .2), go, .8, sw=(.2, 1.3), rel=.02)
+go = E(24, -1.5); held("fid", "F#4", FR(24, "B"), go, .8, sw=(.6, 1.2), att=.1, rel=.02); held("vlt", "D5", FR(24, "B", .3), go, .5, sw=(.1, 1.2), att=.3, rel=.02); chord("vct", ["D3", "Eb3", "Ab3"], FR(24, "B", .5), go, .8, sw=(.05, 1.5), att=.4, rel=.02, loud=True); held("cb", "D2", FR(24, "B", .2), go, .8, sw=(.2, 1.3), rel=.02)
 for i, u in enumerate((.5, 1.05, 1.55)): 
     if FR(24, "B", u) < go - .1: hit(FR(24, "B", u), .6 + .12 * i, "mp_1")
 hit(E(24, -.14), 1.2, "fff_2"); chord("vct", ["C2", "Db2", "G2"], E(24, -.14), END, 1.1, sw=(1.4, 1.2), att=.004, rel=.004, loud=True)

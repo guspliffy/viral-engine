@@ -13,7 +13,7 @@ intended S10 HAND_SIZE tom* a closed fist round the knife, no head in the pictur
 intended S13 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
 intended S14 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
 intended S17 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
-intended S20 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
+intended S19 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
 intended S14 HAND_POP tom* he throws his hand between them in the first frames
 intended S14 ARM_POP tom* he throws his hand between them in the first frames
 intended S16 HAND_EDGE rose* close-up: the forearm leaves at the right edge

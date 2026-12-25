@@ -106,8 +106,8 @@ cloth(S(14, 0.0), -18, 0.4, 0); one("bs-chair", S(14, 0.0), -24, 0.4, { pre: "lo
 sob(TJ.lines.L12.voEnd + 0.08, -24, 0.6, 1);                                                  // 15
 drip(S(16, 0.26), -10, 2); one("golem-clay-squelch", S(16, 0.3), -20, 0.4, { pre: "lowpass=f=2800,", fo: 0.2 }); skin(S(16, 0.95), -24, 1);   // 16 through both hands
 // 17: nothing at all but the room
-cloth(S(18, 0.25), -21, 0.6, 1); one("bus-dust", S(18, 0.75), -28, 0.8, { take: 1, fo: 0.4 });     // 18 the shirt; earth runs out of him
-{ const b = F(18, "B"), e = E(18) - 0.45, k = (u) => b + 0.42 + (e - b - 0.42) * u; tick(b + 0.42, -20, 3); earth(b + 0.45, -26, 0.7, 0); drip(k(0.9), -17, 2); one("re-bamboo-snap", E(18) - 0.46, -23, 0.2, { pre: "lowpass=f=2500," }); }   // 18B through him, onto her
+cloth(S(18, 0.0), -20, 0.4, 1); one("bus-dust", S(18, 0.3), -27, 0.6, { take: 1, fo: 0.3 }); hair(F(18, "C", -0.05), -20, 1.0, 1); one("iz-drool", F(18, "C", 0.2), -25, 0.8, { take: 1, fo: 0.3 }); sob(F(18, "C", 0.0), -24, 0.9, 2);   // 18 the shirt; C her hair and her wet mouth are at Nell's cheek again
+{ const b = F(18, "B"), m = F(18, "D"), hit = m + (E(18) - m) * 0.42; tick(b + 0.3, -20, 3); earth(b + 0.33, -26, 0.7, 0); drip(hit, -15, 2); one("re-bamboo-snap", hit + 0.08, -20, 0.2, { pre: "lowpass=f=2500," }); }   // 18B through him; D onto her, the eye opens
 one("golem-crumble", S(19, 0.05), -23, 1.2, { pre: "lowpass=f=4200,", fi: 0.1, fo: 0.5 }); hair(F(19, "B", 0.05), -33, 0.7);   // 19 he turns to clay; she is at his ear
 sob(F(19, "B", 0), -28, 0.8, 1);
 // ==== THE LAST NIGHT
@@ -115,7 +115,7 @@ one("s2-sleep", S(21, 0.1), -31, 3.0, { fo: 0.5 }); one("dr-mattress-creak", W("
 cloth(S(22, 0.05), -30, 0.8, 3); hair(S(22, 1.4), -29, 1.1);                                      // 22
 breath(S(23, 0.05), -29, 0.6, 0, "s2-happy");                                                   // 23 she hears him
 tick(F(24, "B", 0.2), -30, 5); one("iz-drool", F(24, "B", 0.6), -27, 1.2, { take: 2, fo: 0.5 }); [0.5, 1.25].forEach((u, i) => one("golem-crumble", F(24, "B", u), -31, 0.5, { skip: 0.1 * i, pre: "lowpass=f=3500,", fo: 0.3 }));
-tick(E(24, -0.63), -16, 6); one("iz-smackslurp", E(24, -0.14), -20, 0.13, { pre: "lowpass=f=3500,", fo: 0.03 });   // 24 it falls ... her lips close
+tick(E(24, -0.95), -24, 5); tick(E(24, -0.63), -16, 6); one("iz-smackslurp", E(24, -0.14), -20, 0.13, { pre: "lowpass=f=3500,", fo: 0.03 });   // 24 it falls ... her lips close
 
 // ==== SCORE: three stems, ducked under speech in JS (60 ms down, 250 ms up), levels per the brief
 const SRM = 44100, N = Math.round(DUR * SRM), idx = (t) => Math.min(N, Math.max(0, Math.round(t * SRM)));
