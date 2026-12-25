@@ -68,7 +68,7 @@ const shape = (d, c, inside, w = 7) => { const id = UG.uid("k"); return `<clipPa
 
 // ---------- the moth. x, y = its body's middle, w = span of the open wings. open 0..1 wings spread, seen from above; ang deg; side 0..1 = fallen on its back: legs up and curled, wings limp and folded over each other
 export function moth(o) {
-  const { x, y, w } = o, op = clamp(o.open ?? 1), dead = clamp(o.dead ?? 0), L = clamp(w * 0.013, 3, 8), S = w / 2, c1 = "#c9a878", c2 = "#8d6a4e", c3 = "#efdcb4", c4 = "#4a3440";
+  const { x, y, w } = o, op = clamp(o.open ?? 1), dead = clamp(o.dead ?? 0), L = clamp(w * 0.013, 3, 8), S = w / 2, ash = clamp(o.ash ?? 0), gr = (c, g) => (ash > 0 ? mix(c, g, ash) : c), c1 = gr("#c9a878", "#9b98a2"), c2 = gr("#8d6a4e", "#6d6a76"), c3 = gr("#efdcb4", "#c4c2ca"), c4 = gr("#4a3440", "#4a4654");   // ash 0..1: it goes grey as clay
   const wing = (s) => {       // s -1 left, 1 right
     const sq = lerp(0.34, 1, op), P = (a, b) => [s * a * S * sq, b * S], fore = [[0.06, -0.2], [0.34, -0.47], [0.74, -0.62], [0.99, -0.53, 1], [0.93, -0.26], [0.74, -0.02], [0.42, 0.1], [0.06, 0.06]], hind = [[0.06, -0.02], [0.42, 0.02], [0.72, 0.14], [0.74, 0.4], [0.52, 0.62], [0.27, 0.58], [0.08, 0.26]];
     const q = (A) => A.map((p) => [...P(p[0], p[1]), ...(p[2] ? [1] : [])]), eye = (a, b, r) => { const p = P(a, b); return `<ellipse cx="${r1(p[0])}" cy="${r1(p[1])}" rx="${r1(r * S * sq)}" ry="${r1(r * S)}" fill="${c4}"/><ellipse cx="${r1(p[0])}" cy="${r1(p[1])}" rx="${r1(r * 0.55 * S * sq)}" ry="${r1(r * 0.55 * S)}" fill="${c3}"/><ellipse cx="${r1(p[0])}" cy="${r1(p[1])}" rx="${r1(r * 0.24 * S * sq)}" ry="${r1(r * 0.24 * S)}" fill="${E.ink}"/>`; };

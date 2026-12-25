@@ -9,10 +9,10 @@ GAP = {"L01": [0.3], "L06": [0.35], "L09": [0.3], "L10": [0.35, 0.2], "L11": [0.
 BED = ["bed", "cold", 0.35]; KIT = ["lamp", "bed", 0.4]; WARM = ["lamp", "bed", 0.1]
 # shot: (view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, s) | ("after", line, s) | ("line", line, s))], extra moments {name: the same})
 S = [
- (1, "OVER", BED, 2.4, .12, [("L01", .08)]), (2, "LIPS", BED, 1.1, .2, [("L02", .08)]), (3, "FACE", BED, 1.3, 0, []), (4, "OVER", BED, 2.7, .3, [("L03", .1)], [("A", 0), ("B", ("word", "L03", 4, -.1))]),
- (5, "OVER", BED, 2.2, .78, [("L04", .05)], [], {"sob": ("after", "L04", .06)}), (6, "EAR", BED, 1.2, .25, [("L05", .06)]), (7, "MOTH", BED, 3.0, .75, [("L06", .1)], [("A", 0), ("B", ("after", "L06", -.25))]), (8, "DOOR", BED, 1.3, 0, []),
+ (1, "OVER", BED, 2.4, .12, [("L01", .08)]), (2, "LIPS", BED, 1.1, .2, [("L02", .08)]), (3, "FACE", BED, 1.3, 0, []), (4, "OVER", BED, 2.7, .3, [("L03", .1)], [("A", 0), ("B", ("word", "L03", 5, -.1))]),
+ (5, "OVER", BED, 2.2, .78, [("L04", .05)], [], {"sob": ("after", "L04", .06)}), (6, "EAR", BED, 1.2, .25, [("L05", .06)]), (7, "MOTH", BED, 3.0, 1.2, [("L06", .1)], [("A", 0), ("B", ("after", "L06", -.25))]), (8, "DOOR", BED, 1.3, 0, []),
  (9, "BEDSIDE", BED, 3.0, 1.15, [("L07", .1), ("L08", .3)], [("A", 0), ("B", ("line", "L08", -.12))]), (10, "ONION", BED, 2.2, .45, [("L10", .72)], [("A", 0), ("B", .62)], {"cut": .3}),   # 11 is out (Jonny 25 Dec: the onion half as long)
- (12, "DARK", BED, 2.0, 0, [], [("A", 0), ("B", .75)]), (13, "KITCHEN", KIT, 2.2, 0, []), (14, "KITCHEN", KIT, 1.9, .3, [("L11", .08)]), (15, "NELL", KIT, 2.2, .55, [("L12", .15)]), (16, "HANDS", KIT, 1.7, 0, []), (17, "SUPPER", WARM, 1.6, 0, []),
+ (12, "DARK", BED, 2.0, 0, [], [("A", 0), ("B", .75)]), (13, "KITCHEN", KIT, 2.2, 0, []), (14, "KITCHEN", KIT, 1.9, .3, [("L11", .08)]), (15, "NELL", KIT, 2.2, .55, [("L12", .15)]), (16, "HANDS", KIT, 1.7, 0, []), (17, "SUPPER", WARM, 2.75, 0, [], [("A", 0), ("B", 1.2)]),
  (18, "CHEST", KIT, 3.2, .4, [("L13", .15)], [("A", 0), ("B", ("word", "L13", 10, -.12))]), (19, "COFFIN", KIT, 3.0, .75, [("L14", .1)], [("A", 0), ("B", ("word", "L14", 4, -.12))]), (20, "WHISPER", KIT, 2.6, .35, [("L15", .1)]),
  (21, "BEDTOP", BED, 3.2, .75, [("L16", .1)]), (22, "OVER", BED, 2.8, .3, [("L17", .15)]), (23, "NELL", BED, 2.4, 1.6, [("L18", .3)]), (24, "LAST", BED, 4.7, 0, [], [("A", 0), ("B", 1.3)])]
 F = lambda t: round(round(t * 30) / 30, 4)

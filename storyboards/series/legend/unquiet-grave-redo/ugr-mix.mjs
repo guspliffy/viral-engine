@@ -94,6 +94,7 @@ sob(SH[5].sob, -15, 0.95, 1, { wall: 1 }); drip(SH[5].sob + 0.02, -20, 1); one("
 cloth(S(6, 0), -32, 0.6, 2); breath(S(6, 0.05), -31, 0.7, 1, "wl-breath");                      // 6 at his ear
 { const land = W("L06", "They'll", -0.1); wings(S(7, 0.02), land - S(7), -23); tick(land + 0.02, -31, 4); }                        // 7A the moth, until it sits on her lip
 one("bus-dust", F(7, "B", 0.15), -24, 0.4, { fo: 0.2 }); one("tk-tik", F(7, "B", 0.16), -18, 0.12, { pre: "lowpass=f=1800,", fo: 0.06 });   // 7B it drops dead
+one("golem-crumble", F(7, "B", 0.62), -25, 0.8, { fo: 0.4 }); crumble(F(7, "B", 0.8), -24, 1);   // it goes grey and falls to dust
 board(S(8, 0.05), -24, 2); one("ax-bolt", S(8, 0.45), -16, 0.8, { take: 1, fo: 0.25 });          // 8 the bolt
 cloth(S(9, 0.05), -23, 0.4, 0); one("dr-mattress-creak", S(9, 0.0), -26, 0.5, { take: 1, pre: "lowpass=f=3200,", fo: 0.2 }); hair(F(9, "B", 0), -28, 0.8); one("iz-drool", W("L08", "cry", 0.25, 0, true), -31, 0.9, { fo: 0.4 }); // 9 the sleeve; her mouth waits
 one("cg-iron-ting", S(10, 0.1), -30, 0.4, { take: 1, pre: "highpass=f=1800,", fo: 0.25 }); { const c = SH[10].cut; one("gh-knife", c, -13, 0.24, { take: 2, pre: "highpass=f=350,", fo: 0.08 }); one("bb-snip", c, -21, 0.15, { pre: "lowpass=f=5500,", fo: 0.06 }); one("jg-stump", c + 0.02, -20, 0.2, { pre: "lowpass=f=2500,", fo: 0.1 }); }   // 10 the onion

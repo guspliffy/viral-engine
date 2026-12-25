@@ -40,7 +40,7 @@ const S = {
   1(t, x) { const s = x.s, w = clamp(0.62 + s / 0.55), wake = lin(s, 0.42, 0.52);
     return over({ T: {}, R: { x: lerp(596, 560, seg(s, 0, 2.4)), y: lerp(700, 722, seg(s, 0, 2.4)) }, rb: { hand: 1, lit: 0 }, onMouth: [lerp(150, 0, ease(w)), lerp(110, 0, ease(w))], th: { expr: wake <= 0 ? "sleep" : { from: "sleep", to: { name: "fright", mo: 0 }, u: wake }, look: [0.7, -0.6], dr: -5 * go(s, 0.45, 0.7), dp: 0 }, rh: { yaw: -38, roll: lerp(-24, -31, seg(s, 0, 2.2)), pitch: 14, expr: "tender", look: [-0.75, 0.7], talk: x.talk("L01", t), hair: { len: 1.7 } }, tb: { sh: 0.5 * wake }, cam: [lerp(1.12, 1.24, seg(s, 0, x.d)), [430, 900], 20, 40] }, t); },
   // 4 ------------------------------------------------ the rule seen happening: a tear falls on a grave, soaks down to the sleeper (A), the grass opens and she wakes (B)
-  4(t, x) { const s = x.s; if (x.framing === "B") return wakes(t - x.f0, 0, (x.word("L03", 6) ?? x.f0 + 0.6) - x.f0 - 0.12, x.f1 - x.f0, t); return buried(s, (x.word("L03", 3) ?? x.t0 + 0.75) - x.t0, x.f1 - x.f0, t); },
+  4(t, x) { const s = x.s; if (x.framing === "B") return wakes(t - x.f0, 0, (x.word("L03", 6) ?? x.f0 + 0.6) - x.f0 - 0.12, x.f1 - x.f0, t); return buried(s, (x.word("L03", 4) ?? x.t0 + 0.75) - x.t0, x.f1 - x.f0, t); },
   // 5 ------------------------------------------------ the sob behind the wall: her head snaps round, his hand goes to his chest
   5(t, x) { const s = x.s, nr = seg(s, 0.15, 1.15), sob = x.sob - x.t0, wk = (x.word("L04", 6) ?? x.t0 + 1.2) - x.t0, sn = lin(s, sob + 0.12, sob + 0.22), ch = seg(s, sob + 0.1, sob + 0.42), hh = lin(s, sob, sob + 8 / 30);
     return over({ T: { roll: -8, pitch: -4, y: 900 }, noHand: true, R: { pose: "bedTurn", x: 640, y: 690, k: 450 }, rb: { u: 1, dx: lerp(lerp(40, -45, nr), 30, sn), dy: lerp(lerp(-150, 5, nr), -110, sn) }, rh: { yaw: lerp(lerp(-32, -52, nr), 62, sn), roll: lerp(lerp(-10, -26, nr), 13, sn), pitch: 6, expr: sn > 0.5 ? "listen" : "serious", look: [lerp(-0.7, 0.9, sn), 0.1], hair: { len: 2.2 } },
@@ -60,7 +60,7 @@ const S = {
   7(t, x) { const s = x.s; if (x.framing === "A") {
       const land = (x.word("L06", 4) ?? x.t0 + 1.1) - x.t0 - 0.1, fl = lin(s, 0, land), p = s < land ? [lerp(60, 560, fl) + 90 * Math.sin(fl * 9) * (1 - fl), lerp(1700, 1010, ease(fl)) + 70 * Math.cos(fl * 13) * (1 - fl)] : [560, 1010], fold = seg(s, land + 0.12, land + 0.5);
       const drop = lin(s, land + 0.62, x.f1 - x.t0 + 0.06); return mouthBig({ talk: x.talk("L06", t), moth: { x: p[0] + 30 * drop, y: p[1] + 1150 * drop * drop, w: 620, open: s < land ? 0.35 + 0.65 * Math.abs(Math.sin(t * 24)) : lerp(1, 0.12, fold), ang: s < land ? 40 - 40 * fl + 14 * Math.sin(t * 11) : 8 * fold + 120 * drop, dead: fold }, cam: [lerp(1, 1.07, x.u), [560, 1000]] }, t); }
-    const q = t - x.f0, l = lin(q, 0, 0.16); return mothHand({ y: lerp(-420, 0, l * l), b: q > 0.16 ? Math.exp(-9 * (q - 0.16)) * Math.sin((q - 0.16) * 34) : 0, tw: q, cam: [lerp(1.0, 1.08, seg(q, 0.1, x.f1 - x.f0)), [540, 1000]] }, t); },
+    const q = t - x.f0, l = lin(q, 0, 0.16); return mothHand({ y: lerp(-420, 0, l * l), b: q > 0.16 ? Math.exp(-9 * (q - 0.16)) * Math.sin((q - 0.16) * 34) : 0, ash: seg(q, 0.3, 0.62), crumb: lin(q, 0.6, x.f1 - x.f0 - 0.04), cam: [lerp(1.0, 1.08, seg(q, 0.1, x.f1 - x.f0)), [540, 1000]] }, t); },
   // 8 ------------------------------------------------ at the door, far too tall
   8(t, x) { const s = x.s; return doorR({ reach: go(s, -0.1, 0.5, 0.03), look: seg(s, 0.4, 0.6), slip: 0.35 * seg(s, 0.5, x.d), cam: [lerp(1.0, 1.08, x.u), [560, 760]] }, t); },
   // 9 ------------------------------------------------ "It was me!" "Then cry."
@@ -71,7 +71,7 @@ const S = {
     const q = t - x.f0; return dryEye({ press: go(q, -0.1, 0.25, 0.04), q, talk: x.talk("L10", t), cam: [lerp(1.0, 1.08, lin(q, 0, x.f1 - x.f0)), [430, 900]] }, t); },
   // 12 ----------------------------------------------- out goes the candle; she is gone; the door is open
   12(t, x) { const s = x.s; if (x.framing === "A") return over({ T: { roll: 0, pitch: 0, y: 960 }, candle: 1 - lin(s, 0.32, 0.4), lean: tk(s, [[0, 0], [0.2, -0.9], [0.32, -1]]), smoke: lin(s, 0.4, 0.8), th: { expr: { name: "fright", mo: 0.012 }, look: [tk(s, [[0.1, 0.7], [0.3, 1]]), 0], dy: 26 * seg(s, 0.05, 0.35) }, front: () => dark(0.6 * lin(s, 0.36, 0.42)), cam: [1.1, [480, 900], 0, 40] }, t);
-    const q = t - x.f0; return openDoor({ a: go(q, -0.25, 0.8, 0.02), hair: lin(q, 0, 1.1), cam: [lerp(1.12, 1.24, lin(q, 0, x.f1 - x.f0)), [560, 1240]] }, t); },
+    const q = t - x.f0; return openDoor({ a: go(q, -0.25, 0.8, 0.02), who: 1, walk: lin(q, 0, x.f1 - x.f0), hair: lin(q, 0, 1.1), cam: [lerp(1.12, 1.24, lin(q, 0, x.f1 - x.f0)), [560, 1240]] }, t); },
   // 13 ----------------------------------------------- the kitchen: her lips on their way to Nell's cheek
   13(t, x) { const s = x.s; return kitchen({ v: 0.25 + 0.62 * ease(lin(s, 0.1, x.d + 0.35)), sobs: 1, cam: [lerp(1.0, 1.13, seg(s, 0, x.d)), [500, 1010]] }, t); },
   // 14 ----------------------------------------------- his hand between lips and cheek
@@ -81,7 +81,7 @@ const S = {
   // 16 ----------------------------------------------- one tear, two holes
   16(t, x) { const s = x.s; return twoHoles({ fall: lin(s, -0.04, 0.26), u: lin(s, 0.26, 0.26 + 8 / 30), pull: go(s, 0.95, 1.4, 0.03), s, cam: [lerp(1.0, 1.1, seg(s, 0.1, x.d)), [540, 1060], 0, s > 0.26 ? 9 * Math.exp(-12 * (s - 0.26)) * Math.cos((s - 0.26) * 60) : 0] }, t); },
   // 17 ----------------------------------------------- as Nell sees it: nobody
-  17(t, x) { return alone(t, x.s); },
+  17(t, x) { if (x.framing !== "B") return alone(t, x.s); const q = t - x.f0, d = x.f1 - x.f0, w = -Math.cos(lin(q, 0, 0.95) * 2.5 * Math.PI), stop = [598, 1108]; return through({ x: stop[0] + 270 * w, y: stop[1] + 40 * Math.abs(w), ang: 10 + 24 * w, ex: ex(q, [[0, "worried"], [0.95, { name: "fright", mo: 0.02 }, 0.2]]), cam: [lerp(1.0, 1.07, lin(q, 0, d)), [560, 900]] }, t); },
   // 18 ----------------------------------------------- his chest
   18(t, x) { if (x.framing === "B") return buriedTwo(t - x.f0, 0.42, x.f1 - x.f0, t); const s = x.s, r = (x.word("L13", 6) ?? x.t0 + 1.8) - x.t0; return chestShot({ open: go(s, 0.25, 0.85, 0.05), light: seg(s, 0.7, 1.15), look: tk(s, [[0.2, [0, 0.2]], [0.5, [0, 1]], [r - 0.1, [0, 1]], [r + 0.35, [0.1, 0]]]), s, r, cam: [lerp(1.2, 1.32, seg(s, 0.2, x.d)), [540, 780]] }, t); },
   // 19 ----------------------------------------------- the coffin second; the grey
@@ -152,9 +152,11 @@ function mouthBig(q, t) {
   return cam(q.cam, H.back + h.back + h.front + K.moth(q.moth));
 }
 // 7B: it falls dead onto his hand
+// a grey thing falls to dust: flakes that let go one after the other and slide down over the hand. u 0..1
+const ash = (u, [x, y], R) => u <= 0 ? "" : Array.from({ length: 80 }, (_, i) => { const a = hash(i * 1.7) * 6.283, q = Math.sqrt(hash(i * 3.1 + 2)) * R, w = clamp((u - 0.45 * hash(i * 5.3)) / 0.55), px = x + Math.cos(a) * q * (1 + 0.12 * w), py = y + Math.sin(a) * q * 0.55 + 210 * w * w, r = (9 + 20 * hash(i * 7.9)) * (1 - 0.35 * w); return w <= 0 ? "" : `<path d="${curve([[px - r, py], [px - r * 0.2, py - r * 0.8], [px + r, py - r * 0.2], [px + r * 0.3, py + r * 0.7]])}" fill="${i % 3 ? M.clay : M.clayD}" stroke="${E.ink}" stroke-width="3" opacity="${r1((1 - seg(w, 0.75, 1)) * 100) / 100}"/>`; }).join("");
 function mothHand(q, t) {
   const H = UH.home("HANDS", t, { dent: 0 }), T = handAt("tom", "rest", { by: "palm", grip: [540, 1060], ang: -20, side: 1, k: 1500, fdir: -10, owner: "tom" }), W = T.at.wrist, sv = CU.sleeve({ from: [W[0] - 760, W[1] + 330], via: [W[0] - 380, W[1] + 150], to: W, k: 1500 }).svg;
-  return cam(q.cam, H.back + T.shadow + T.svg + sv + `<ellipse cx="560" cy="1050" rx="250" ry="70" fill="${E.ink}" opacity=".35"/>` + K.moth({ x: 560, y: 960 + q.y - 26 * Math.abs(q.b), w: 800, open: 0.62 + 0.1 * q.b, ang: 158 + 8 * q.b, dead: 1, flat: 0.8 }) + H.over);
+  return cam(q.cam, H.back + T.shadow + T.svg + sv + `<ellipse cx="560" cy="1050" rx="250" ry="70" fill="${E.ink}" opacity="${r1(35 * (1 - seg(q.crumb, 0.4, 0.75))) / 100}"/>` + K.moth({ x: 560, y: 960 + q.y - 26 * Math.abs(q.b), w: 800, open: 0.62 + 0.1 * q.b, ang: 158 + 8 * q.b, dead: 1, flat: lerp(0.8, 0.3, seg(q.crumb, 0.2, 0.8)), ash: q.ash }).replace(/^<g /, `<g opacity="${r1((1 - seg(q.crumb, 0.5, 0.78)) * 100) / 100}" `) + ash(q.crumb, [560, 960 + q.y], 330) + H.over);
 }
 // 9B: her open mouth right under his eye
 function waitMouth(q, t) {
@@ -193,12 +195,16 @@ function dryEye(q, t) {
 }
 // 12B: the door of the bedroom stands open: warm light from the kitchen on the boards
 function openDoor(q, t) {
+  const tableF = `<path d="M320 1078H590V1116H320ZM548 1116h26V1330h-26Z" fill="${M.tableD}" stroke="${E.ink}" stroke-width="6"/>`;
   const a = clamp(q.a), W = mix(M.plasterD, M.night, 0.5), x0 = 330, x1 = 780, y0 = 330, y1 = 1390, lx = lerp(x1 - 20, x0 + 60, a), G = "#ffb45a", id = UG.uid("od"); let s = `<rect x="-90" y="-90" width="1260" height="2100" fill="${W}"/>` + UG.patches([-90, -90, 1170, 1400], [mix(W, "#000000", 0.12), mix(W, M.plaster, 0.18)], 9, 5, 0.5);
   s += `<rect x="-90" y="${y1}" width="1260" height="700" fill="${mix(M.floorD, M.night, 0.45)}"/>` + Array.from({ length: 12 }, (_, i) => `<path d="M${(i - 1) * 110} ${y1}L${540 + ((i - 1) * 110 - 540) * 1.9} 2010" stroke="${E.ink}" stroke-width="5" opacity=".7"/>`).join("") + `<path d="M-90 ${y1}H1170" stroke="${E.ink}" stroke-width="8"/>`;
   // the gap: the kitchen, bright; the wall lamp's glow, a corner of the table
   s += `<linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e88b3c"/><stop offset=".6" stop-color="#ffc56e"/><stop offset="1" stop-color="#d9803e"/></linearGradient><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}" fill="url(#${id})"/>`;
   s += `<path d="M${x1 - 210} ${y1 - 330}H${x1}V${y1 - 290}H${x1 - 210}ZM${x1 - 180} ${y1 - 290}h26V${y1}h-26Z" fill="${M.tableD}" stroke="${E.ink}" stroke-width="6"/>`;
   s += `<path d="M${x0} ${y1 - 120}H${x1}V${y1}H${x0}Z" fill="#b8683a"/><path d="M${x0} ${y1 - 120}H${x1}" stroke="${E.ink}" stroke-width="6"/><path d="M${x1 - 210} ${y1 - 330}H${x1}V${y1 - 290}H${x1 - 210}ZM${x1 - 180} ${y1 - 290}h26V${y1 - 60}h-26Z" fill="${M.tableD}" stroke="${E.ink}" stroke-width="6"/>`;
+  // through the gap: Nell small at the table with her back to nobody, and Rose already on her way, too tall for the door
+  if (q.who > 0) { const N = nellCry({ x: x0 + 118, y: y1 - 415, k: 122 }, t, { sobs: 1 }), v = clamp(q.walk ?? 0), R = rose("garden", { x: lerp(x1 - 118, x1 - 150, v), y: lerp(y0 + 190, y0 + 222, v) + 6 * Math.sin(v * 9), k: 200 }, { t, stage: 2, rim: null }, { yaw: lerp(-70, -84, v), roll: lerp(-14, -24, v), pitch: 8, expr: "hungry", look: [-0.9, 0.5], hair: { len: 4.2 } });
+    s += `<clipPath id="${id}w"><rect x="${x0}" y="${y0}" width="${x1 - x0}" height="${y1 - y0}"/></clipPath><g clip-path="url(#${id}w)">${lit(N.svg, { dir: 1, sh: 5, amt: 0.25 })}${tableF}${lit(all(R), { dir: -1, sh: 10, amt: 0.45, rim: 0.7 })}</g>`; }
   // the leaf, opened toward us on the left
   const lf = [[x0, y0], [lx - (x1 - x0) * 0.98 * a, y0 - 60 * a], [lx - (x1 - x0) * 0.98 * a, y1 + 120 * a], [x0, y1]]; if (a > 0.05) s += `<path d="M${lf.map((p) => p.map(r1).join(" ")).join("L")}Z" fill="${mix(M.door, M.night, 0.12)}" stroke="${E.ink}" stroke-width="9"/>` + [0.3, 0.62].map((u) => `<path d="M${r1(lerp(lf[0][0], lf[1][0], u))} ${r1(lerp(y0, lf[1][1], u))}L${r1(lerp(lf[0][0], lf[1][0], u))} ${r1(lerp(y1, lf[2][1], u))}" stroke="${E.ink}" stroke-width="5" opacity=".6"/>`).join("");
   s += `<path d="M${x0 - 34} ${y1}V${y0 - 34}H${x1 + 34}V${y1}H${x1}V${y0}H${x0}V${y1}Z" fill="${mix(M.beam, M.night, 0.35)}" stroke="${E.ink}" stroke-width="7" fill-rule="evenodd"/>`;
@@ -231,13 +237,15 @@ function between(q, t) {
   const m = h.at.mouth, tg = [lerp(610, m[0] - 60, q.u), lerp(1420, m[1] + 30, q.u)], Hd = handAt("tom", "push", { by: "palm", grip: tg, ang: -92, side: -1, k: 480, fdir: -88, cover: "sleeve", touch: { id: "rose", at: m }, owner: "tom" }), sv = CU.sleeve({ from: [560, 1900], via: [600, 1560], to: Hd.at.wrist, k: 430, who: "tom" }).svg;
   return cam(q.cam, S0.back + lit(T.under, { dir: 1, sh: 14, amt: 0.3 }) + lit(h.back + h.front, { dir: -1, sh: 16, amt: 0.35 }) + lit(N.svg, { dir: 1, sh: 14, amt: 0.25 }) + sv + Hd.under + Hd.over + S0.front + S0.over);
 }
-function nellBig(q, t) {
-  const S0 = kset(t, 2.2, [860, 900]), sob = Math.max(0, Math.sin(t * 6.4)) ** 4, A = { x: 540, y: 930 - 9 * sob, k: 760, yaw: -8, pitch: 8, roll: 3 };
+// Nell from the front, very big, the waistcoat in her fists
+function nellFront(q, t) {
+  const sob = Math.max(0, Math.sin(t * 6.4)) ** 4, A = { x: 540, y: 930 - 9 * sob, k: 760, yaw: -8, pitch: 8, roll: 3 };
   const N = nell("faceHand", A, { t, shawl: false, near: { hide: true }, breath: 1.8 }, { expr: q.expr, fill: q.fill, look: q.look, talk: q.talk, tears: 0.35 + 0.6 * q.tear, tearSide: "both", blink: blinkAt(t, 4), dr: 1.5 * sob });
   const V = K.vest([[70, 1560], [210, 1420], [400, 1400], [560, 1440], [720, 1390], [900, 1440], [1020, 1580], [1080, 2060], [0, 2060]], { fw: 30, w: 10, buttons: [[560, 1620], [574, 1790]], br: 22, lapel: [[410, 1420], [520, 1600], [500, 1960]] });
   const H = [["nell", [250, 1530], -58, 1], ["nell", [850, 1520], -122, -1]].map(([w, g, a, sd]) => handAt(w, "fist", { by: "grip", grip: g, ang: a, side: sd, k: 700, owner: null })), sl = H.map((h, i) => CU.sleeve({ from: [i ? 1190 : -110, 2060], via: [i ? 1040 : 70, 1800], to: h.at.wrist, k: 640, who: "nell" }).svg);
-  return cam(q.cam, S0.back + dark(0.18) + lit(N.under, { dir: 1, sh: 26, rim: 0.7, amt: 0.3 }) + V + H.map((h, i) => sl[i] + h.under + h.over).join("") + S0.over);
+  return lit(N.under, { dir: 1, sh: 26, rim: 0.7, amt: 0.3 }) + V + H.map((h, i) => sl[i] + h.under + h.over).join("");
 }
+function nellBig(q, t) { const S0 = kset(t, 2.2, [860, 900]); return cam(q.cam, S0.back + dark(0.18) + nellFront(q, t) + S0.over); }
 // 16: from above on the table: his hand over hers; the tear goes through both
 function twoHoles(q, t) {
   const H = UH.home("BOARDS", t, { drop: 0, knock: 0, lamp: 0.95 }), k = 1050, C = [540, 1050], off = [lerp(0, -330, q.pull), lerp(0, -70, q.pull)];
@@ -245,6 +253,13 @@ function twoHoles(q, t) {
   const m = handAt("tom", "rest", { by: "palm", grip: [C[0] - 10 + off[0], C[1] + off[1]], ang: 24, side: 1, k, fdir: 30, cover: "sleeve", owner: "tom" }), TW = m.at.wrist, sv = CU.sleeve({ from: [TW[0] - 620, TW[1] - 420], via: [TW[0] - 300, TW[1] - 190], to: TW, k, who: "tom" }).svg, h1 = [C[0] + 30 + off[0], C[1] + 4 + off[1]], h2 = [C[0] + 30, C[1] + 4];
   const big = (p, u, seed) => RC.hole(p[0], p[1], 70, { k, u, seed, squash: 0.95 });
   return cam(q.cam, H.back + r.shadow + f.svg + r.svg + (q.u > 0.4 ? big(h2, lin(q.u, 0.4, 1), 5) : "") + `<g transform="translate(16 26)" opacity=".3">${""}</g>` + m.svg + sv + (q.u > 0 ? big(h1, q.u, 4) : "") + (q.fall < 1 ? RC.tear({ from: [h1[0] + 10, -260], to: h1, u: q.fall, k, size: 150, t }) : "") + (q.u > 0 && q.u < 1 ? RC.tear({ mode: "land", from: h1, to: h1, u: q.u, k, size: 130, t, seed: 5 }) : "") + (q.u >= 1 ? RC.steam(h1, { u: clamp((q.s - 0.45) / 1.2), k: 1000, seed: 3 }) : "") + H.over);
+}
+// 17B: the same table, his side of it: he waves the hand with the hole right in front of her face; she looks through him
+function through(q, t) {
+  const S0 = kset(t, 1.7, [700, 1290]), N = nellFront({ expr: { name: "crying", open: 0.95, arc: -0.3, mo: 0 }, fill: 1, look: [0, 0.1], tear: 0.4 }, t);
+  const T = tom("faceBust", { x: 200, y: 560, k: 400, yaw: 54, roll: 12 }, { t, breath: 1.6 }, { expr: q.ex, look: [0.9, 0.6], redEyes: 0.1, blink: 0 });
+  const P = K.palm([q.x, q.y], 430, { ang: q.ang, r: 72, clay: 0, curl: 0.12 }), a = (q.ang + 90) * Math.PI / 180, W = [q.x + Math.cos(a) * 240, q.y + Math.sin(a) * 240], sv = CU.sleeve({ from: [40, 1900], via: [lerp(W[0], 40, 0.45), W[1] + 260], to: W, k: 520, who: "tom" }).svg;
+  return cam(q.cam, S0.back + lit(T.under, { dir: 1, sh: 14, amt: 0.3 }) + `<g transform="translate(290 330) scale(.78)">${N}</g>` + sv + P.svg + S0.over + dark(0.08, "#1a2250"));
 }
 // 17: the still picture: Nell, one bowl, an empty chair with a black band
 function alone(t, s) {

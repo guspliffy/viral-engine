@@ -19,3 +19,6 @@ intended S14 ARM_POP tom* he throws his hand between them in the first frames
 intended S16 HAND_EDGE rose* close-up: the forearm leaves at the right edge
 intended S04 ARM_RATIO rose* the sleeping pose of the first film (its picture 15A), clay arms are too long on purpose, the elbow is inside the sleeve
 intended S18 ARM_RATIO rose* the sleeping pose of the first film, clay arms are too long on purpose, the elbow is inside the sleeve
+intended S12 ARM_RATIO rose* clay arms, too long on purpose, small in the doorway
+intended S17 ARM_POP tom* he waves his hand in front of her face
+intended S12 WRIST_BEND nell* hands folded over the waistcoat bundle, the wrist lies inside the cloth
