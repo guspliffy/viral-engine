@@ -1,5 +1,5 @@
 // Lock it twice: THE THREE CLAWS CLOSE: they feel through the straw (GAPIN 20a), they hold the lantern (LANT 23c), their shadow (LASTK 24). 25 Dec 2026, Opus 5.6. Use wolf2("feel" | "lamp") and lampShadow() of l2-wolf.mjs.
-import * as LB from "../../legend-lb-look.mjs"; import * as L2 from "../../legend-l2-plan.mjs"; import * as PR from "../../legend-lb-props.mjs"; import { stripe, bandCloth } from "./l2-wolf-cloth.mjs"; import { claw3, chain, palm, joined, fingers, foreArm, logA } from "./l2-wolf-limb.mjs";
+import * as LB from "../../legend-lb-look.mjs"; import * as L2 from "../../legend-l2-plan.mjs"; import * as PR from "../../legend-lb-props.mjs"; import { stripe, bandCloth } from "./l2-wolf-cloth.mjs"; import { claw3, chain, palm, joined, fingers, foreArm, logA, shadowOf } from "./l2-wolf-limb.mjs";
 import { path, sample, tube, fill, line, l2, lerp, clamp, ease, span, pol, angOf, lw, mix, hash } from "./lb-wolf-ink.mjs"; import { pal } from "./lb-wolf-body.mjs";
 const { M, E } = LB, V = L2.VIEWS;
 
@@ -37,6 +37,17 @@ export function lamp(o = {}) {
   const m = F[0].S[Math.round(F[0].S.length * .5)], band = bandCloth({ x: m[0] - 6 * q, y: m[1] + 4 * q, w: 54 * q, ang: 12, swing: (o.swing ?? 0) + 6 + 5 * Math.sin(1.3 * t), t, len: 4.4, lit: .8, rim: E.rim }).svg, sp = pol(wr, angOf(wr, el), .08 * k), O = { rim, rx: .2, ry: -.5 };
   if (o.log !== false) logA("wolf.L", { S: el, el: null, wr }, F, k, "hold");
   return { back: joined([...foreArm(el, wr, k * 1.05, k, C, .8, 1), P.part], F, { w: lw(k), rim }) + stripe({ x: sp[0], y: sp[1], ang: angOf(el, wr), w: .112 * k, tone: "wolf", len: .66 }).svg + fingers(F, .1, { ...O, order: [0] }), front: band + fingers(F, .12, { ...O, order: [1, 2] }), at: { tips: F.map((f) => f.tip), band: m, grip: g, wrist: wr } };
+}
+
+// ---- 23d. Three claws come in through the broken board and lie down over the boy's mouth, as gently as a hand on a sleeping child. They only slide and close: nothing pops
+// o: hole = the outline of the break (px), u [3] 0..1 = how far each finger is in (top, middle, low), close 0..1 = they lie down on him, k
+const MO = [[[930, 1140], [838, 1046], [706, 1030], [574, 1052]], [[925, 1190], [806, 1150], [676, 1138], [536, 1158]], [[930, 1238], [830, 1300], [716, 1306], [604, 1340]]], MC = [[[930, 1146], [836, 1078], [708, 1098], [592, 1150]], [[925, 1190], [806, 1172], [680, 1182], [552, 1226]], [[930, 1234], [824, 1268], [716, 1262], [622, 1292]]];
+export function muffle(o = {}) {
+  const { t = 0, u = [1, 1, 1], close = 1, k = 560, hole, rim = "#f4f2ff" } = o, C = { ...pal(.04), l: mix(pal(.04).l, "#f4f2ff", .28) }, cl = ease(close), br = 2.5 * Math.sin(1.7 * t);
+  const F = MC.map((P, i) => { const e = clamp(u[i]), J = P.map((p, j) => [lerp(MO[i][j][0], p[0], cl) + (1 - e) * 460, lerp(MO[i][j][1], p[1], cl) + br * (j / 3) + (1 - e) * [10, 0, -10][i]]); return claw3(J, k, { C, warm: 0, side: 1, r: [.058, .062, .054, .04], claw: [.17, .17], hook: [lerp(-4, -12, cl) - 2 * i, lerp(-10, -36, cl) - 3 * i], cw: 1.14 }); });
+  const w = lw(k), wr = [1120 + (1 - clamp(u[1])) * 460, 1190], P = palm({ wr, ang: 180, k, C, roots: [[.34, -.08], [.35, 0], [.34, .08]], warm: 0 }), id = LB.uid("mf"), hd = hole ? "M" + hole.map((p) => p.join(" ")).join("L") + "Z" : "";
+  if (o.log !== false) logA("wolf.L", { S: [1420, 1190], el: null, wr }, F, k, "hold");
+  return { front: `<clipPath id="${id}"><path d="M-60 700H813V1700H-60Z"/><path d="${hd}"/></clipPath><g clip-path="url(#${id})">${shadowOf(F, -.035 * k, .06 * k, .4 * clamp(u[1] * 2 - .6))}${joined([P.part], F, { w, rim, rx: -.1, ry: -.7, bare: true })}${fingers(F, .1, { rim, rx: -.1, ry: -.75, crim: true, order: [2, 0, 1] })}</g>${hole ? line(hole.slice(7, 13), 7, E.ink, { a: .1, b: .1, st: 1 }) : ""}`, at: { tips: F.map((f) => f.tip) } };
 }
 
 // ---- 24: thrown up on the planks by the light at the ground: a hand that is not there yet

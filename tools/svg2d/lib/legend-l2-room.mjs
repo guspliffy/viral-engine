@@ -75,14 +75,13 @@ const VW = {
     const sh = o.shake ?? 0, fl = 1 + 0.03 * Math.sin(t * 6.3) + 0.08 * sh, dx = 10 * sh, D = mix(M.woodDD, E.vig, 0.3); let s = fill("M-60,-60H1140V1990H-60Z", mix(M.rwallD, E.vig, 0.5));
     // the gold room, far too near to be sharp: three big tones, a lamp somewhere behind the arm
     s += fill(soft([[330, -60], [1160, -60], [1160, 1990], [420, 1990], [350, 1300], [410, 700]], true, 0.6), mix(M.rwallD, M.rwall, 0.35), 0.9) + fill(ell(860 + dx, 760, 440 * fl, 560 * fl, 3, 16, 0.08), M.rwall, 0.75) + fill(ell(900 + dx, 700, 270 * fl, 360 * fl, 6, 16, 0.08), M.rwallL, 0.7);
-    // bed rails and posts, huge, dark, no ink
-    const bar = (x, y0, y1, w, a) => fill(soft([[x - w, y0], [x + w * 0.9, y0 + 10], [x + w * 1.06, (y0 + y1) / 2], [x + w, y1], [x - w * 0.94, y1], [x - w * 1.08, (y0 + y1) / 2]], true, 0.5), D, a);
-    s += [[560, 300, 1700, 17], [700, 250, 1700, 17], [846, 236, 1700, 17], [990, 262, 1700, 17]].map(([x, a, b, w]) => bar(x, a, b, w, 0.42)).join("") + fill(soft([[440, 380], [620, 262], [860, 206], [1160, 250], [1160, 312], [860, 266], [640, 322], [470, 436]], true, 0.7), D, 0.5) + fill(ell(446, 382, 62, 60, 4, 12, 0.05), D, 0.55) + bar(446, 420, 1990, 36, 0.55);
+    // a calm warm wall: nothing stands behind the claws
+    void D;
     s += fill(soft([[380, 1500], [600, 1430], [860, 1410], [1160, 1450], [1160, 1990], [380, 1990]], true, 0.6), mix(M.b6d, E.vig, 0.45), 0.92) + [[620, 90], [850, 60], [1000, 80]].map(([x, w]) => fill(soft([[x, 1400], [x + w, 1396], [x + w + 30, 1700], [x + w + 20, 1990], [x + 10, 1990], [x + 20, 1700]], true, 0.6), mix(M.stripe, E.vig, 0.62), 0.45)).join("");
-    // her own room: the iron head of the bed, its knob, a pillow; the lamp on its wire. Quiet: half in the dark, behind the arm
-    { const dim = (q, a) => `<g opacity="${a}">${q}</g>`, xs = [560, 700, 846, 990]; s += dim(xs.map((x, i) => rod([[x, [300, 250, 236, 262][i] + 330], [x + 1, 1000], [x, 1480]], 15, 1)).join("") + rod([[446, 690], [620, 592], [860, 548], [1170, 592]], 24, 1.1) + rod([[446, 676], [447, 1100], [446, 1990]], 32, 1.2) + knob(446, 640, 38), 0.8);
+    // a pillow; the lamp hangs off to the side. Quiet, behind the arm
+    { const dim = (q, a) => `<g opacity="${a}">${q}</g>`;
       s += dim(form(soft([[520, 1452], [640, 1392], [860, 1380], [1080, 1396], [1170, 1440], [1170, 1580], [560, 1590]], true, 0.6), mix(M.pillow, M.rwallD, 0.35), { w: 5, seed: 4, inn: fill(soft([[500, 1520], [800, 1480], [1180, 1500], [1180, 1620], [500, 1620]]), mix(M.pillowD, M.rwallD, 0.4)) }), 0.85);
-      const L0 = PR.lantern({ x: 640 + dx, y: 470, r: 62, ang: 3 * Math.sin(t * 1.7) + 4 * sh, burn: 1, flicker: 0.3 * sh, pool: 0 }); s += line(`M${r1(640 + dx)},-60L${r1(640 + dx)},385`, mix(E.ink, M.bedI, 0.3), 5) + (L0.light ?? "") + L0.back + L0.front; }
+      const L0 = PR.lantern({ x: 452 + dx, y: 380, r: 54, ang: 3 * Math.sin(t * 1.7) + 4 * sh, burn: 1, flicker: 0.3 * sh, pool: 0 }); s += line(`M${r1(452 + dx)},-60L${r1(452 + dx)},306`, mix(E.ink, M.bedI, 0.3), 5) + (L0.light ?? "") + L0.back + L0.front; }
     // left: the frame of the door, turquoise and broad, and the night outside
     s += fill(soft([[-60, -60], [170, -60], [150, 700], [176, 1300], [150, 1990], [-60, 1990]], true, 0.4), M.night2) + fill(soft([[-60, 1240], [70, 1200], [170, 1230], [160, 1990], [-60, 1990]], true, 0.4), M.earthD) + fill(ell(40, 330, 90, 90, 5, 14, 0.03), M.moonDisc, 0.35);
     s += fill(soft([[150, -60], [348, -60], [330, 600], [352, 1300], [336, 1990], [154, 1990], [168, 1200], [146, 560]], true, 0.4), M.doorD) + fill(soft([[270, -60], [348, -60], [330, 600], [352, 1300], [336, 1990], [280, 1990], [296, 1200], [272, 560]], true, 0.4), mix(M.door, M.lampG, 0.3)) + fill(soft([[150, -60], [186, -60], [178, 600], [198, 1300], [184, 1990], [154, 1990], [168, 1200], [146, 560]], true, 0.4), M.doorDD);

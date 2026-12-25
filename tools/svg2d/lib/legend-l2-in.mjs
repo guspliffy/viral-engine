@@ -13,7 +13,7 @@
 //           lan { x 610, a 1, tilt 0, w 1 } instead of topple: the lantern where YOU put it (19b: tips over, burns on, is dragged away)    GAPIN, HUDDLE: sway px = the light / the shadows on the wall swing sideways (it hangs)
 //   GAPIN   gold 0, creep 0                      back (gap + floor) -> the claws -> mid (the door above the gap, hides where they come from) -> front (stalks over the claws) -> bareFeet -> light. creep 0..1 = the edge of the gold wanders from the gap to the toes (y 1480), stalk by stalk; gold = how strong. at: edge { y } of the light now
 //   HUDDLE  gold 0                               back = wall, harness, heap, their three shadows thrown UP the wall -> people -> front (straw before their feet).  o.shadows false = none
-//   CRACK   gold .5, line { x 640, y0 640, y1 1330 }     back -> his face -> front (the board nearest to us) -> light (faint blade of white from the crack to his eye; the line ON the face is his own, `beam`)
+//   CRACK   gold .5, line { x 640, y0 640, y1 1330 }     back -> his face -> front (the board nearest to us; broken out a hand wide at his mouth, at("hole") = its outline) -> light (faint blade of white from the crack to his eye; the line ON the face is his own, `beam`)
 //   MOON    cloud 0..1 drift by itself with t     back only + front (black boards)
 //   LASTK   gold 1, bolts [0, 1], key 1, jolt 0   gold 1 -> 0 = it goes out from below upward. back = planks, post, lock -> her hand, his face -> light (the dark that climbs)
 //   bareFeet({ who "twin" | "mama" | "bruno" (only the boy is barefoot; Mama dark shoes, Bruno rope soles; shoe: false = bare), x, y, w, pull 0..1, toes 0..1, gold 0..1, t }) -> { svg, at: { toe } }     x, y, w = L2.VIEWS.GAPIN.feet; a PAIR, toes up (away from us), hem at the lower edge. pull = back toward us, toes = the big toe of the right foot feels
@@ -182,8 +182,11 @@ V.CRACK = (t, o, B) => {
   const L = (dx) => [[x - w / 2 + dx, -60], [x - w / 2 + 3 + dx, 420], [x - w / 2 - 4 + dx, 900], [x - w / 2 + 2 + dx, 1400], [x - w / 2 + dx, 1990]], Rr = [[x + w / 2, -60], [x + w / 2 - 4, 380], [x + w / 2 + 3, 860], [x + w / 2 - 3, 1420], [x + w / 2, 1990]];
   s += fill(poly([...L(-60), ...L(0).reverse()]), C, 0.1 * mo, SCR) + fill(poly([...L(-26), ...L(0).reverse()]), C, 0.2 * mo, SCR) + G(g, rise(1990, 1350, 1.5, { seed: 5, cx: 500 }));
   let f = fill(poly([...L(0), ...Rr.slice().reverse()]), wh) + K.planks((u, v) => [lerp(x + w / 2, 1140, u) , lerp(-60, 1990, v)], [0, 0.52, 1], { seed: 23, w: 12, grain: 6, long: 6, tones: [M.wood, mix(M.wood, M.woodD, 0.3)], knots: [[0, 0.68, 0.7], [1, 0.3, 0.8]] }) + shadeP([[960, -60], [1140, -60], [1140, 1990], [1000, 1990], [930, 900]], 0.45) + G(g, clip(R(x + w / 2, -60, 1140, 1990), rise(1990, 1300, 1.4, { seed: 8, cx: 500 }))) + line(Rr.map(([a, b]) => [a + 7, b]), 12, 4, wh, 0.75) + line(Rr, 7, 5) + line(L(0), 7, 6);
+  // at his mouth the board is broken out, a hand wide: the night and its white light behind it
+  const hl = [[x + w / 2 - 12, 930], [826, 986], [834, 1012], [848, 968], [862, 1030], [880, 1010], [892, 1056], [914, 1044], [922, 1092], [934, 1160], [928, 1230], [936, 1296], [914, 1322], [906, 1380], [890, 1340], [876, 1356], [862, 1424], [846, 1362], [832, 1382], [822, 1458], [x + w / 2 - 12, 1470]], pd = (P) => "M" + P.map(([a, b]) => `${a},${b}`).join("L") + "Z";
+  f += `<path d="${pd(hl)}" fill="${mix(M.woodL, C, 0.5)}" stroke="${mix(M.woodL, C, 0.5)}" stroke-width="19" stroke-linejoin="miter" stroke-miterlimit="2.5"/><path d="${pd(hl)}" fill="${mix(C, "#ffffff", 0.3)}" stroke="${E.ink}" stroke-width="8" stroke-linejoin="round"/>` + fill(pd([[x, 1010], [866, 1080], [900, 1190], [872, 1300], [x, 1360]]), wh) + fill(poly([...L(0), ...Rr.slice().reverse()]), wh) + line(L(0), 7, 6);
   const bl = fill(soft([[x + 4, ln.y0 - 60], [x + 4, ln.y1 + 40], [ln.x + 20, ln.y1 - 40], [ln.x - 14, (ln.y0 + ln.y1) / 2], [ln.x + 20, ln.y0 + 40]], true, 0.4), C, 0.12 * mo, SCR);
-  return { back: s, front: f, light: bl + G(g, rise(1990, 620, 0.35, { seed: 12, cx: 420 })), a: { line: ln } };
+  return { back: s, front: f, light: bl + G(g, rise(1990, 620, 0.35, { seed: 12, cx: 420 })), a: { line: ln, hole: hl } };
 };
 // ================================================================ 23b: still night
 V.MOON = (t, o, B) => {

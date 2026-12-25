@@ -14,9 +14,10 @@
 //   "eyesNear"  18 (KEYMISS): { u 0..1 (.0 - .16 two points, .4 - .8 the face comes out), from, to: { x, y, k } (default from 838, 775, 60: at L2's 700, 900 Bruno's head hides them; to 775, 470, 330) }     front, behind Bruno and Mama, over the yard
 //   "feel"      20a (GAPIN): { reach 0..1 (0 = not there), x 0..1 (left to right, the claws step by themselves), drag 0..1 (ramp it to 1 in .3 s, then take reach back to 0: they slide out flat) }     front over the straw; clipped at the door's edge.   at.tips
 //   "lamp"      23c (LANT): { grip: [x, y] = the top of the lantern's wire (PR.lantern().at.grip), swing }     back, lantern, front.
-//   lampShadow({ x, y, k, t })   24 (LASTK): flat svg shadow of three claws on planks
+//   "muffle"    23d (CRACK): { hole = inn("CRACK").at("hole"), u [top, middle, low] 0..1 (slide in), close 0..1 (lie down over his mouth) }     front, over the boy and the set's front
+//   lampShadow({ x, y, k, t, a })   24 (LASTK): flat svg shadow of three claws on planks
 import * as LB from "../../legend-lb-look.mjs"; import * as L2 from "../../legend-l2-plan.mjs";
-import { wolf } from "./lb-wolf.mjs"; import { bandCloth } from "./l2-wolf-cloth.mjs"; import { hand } from "./l2-wolf-hand.mjs"; import { unfold, over } from "./l2-wolf-old.mjs"; import { holdHand } from "./l2-wolf-limb.mjs"; import { yard, eyesNear } from "./l2-wolf-yard.mjs"; import { feel, lamp } from "./l2-wolf-near.mjs";
+import { wolf } from "./lb-wolf.mjs"; import { bandCloth } from "./l2-wolf-cloth.mjs"; import { hand } from "./l2-wolf-hand.mjs"; import { unfold, over } from "./l2-wolf-old.mjs"; import { holdHand } from "./l2-wolf-limb.mjs"; import { yard, eyesNear } from "./l2-wolf-yard.mjs"; import { feel, lamp, muffle } from "./l2-wolf-near.mjs";
 export { lampShadow } from "./l2-wolf-near.mjs"; export { unfoldU, eyeBall } from "./lb-wolf.mjs"; export { stripe, bandCloth, bandOn } from "./l2-wolf-cloth.mjs";
 const V = L2.VIEWS;
 // ---- 16b: three claws round a sleeve. The first (left) opens, the second (right) opens, the middle one stays, and keeps the band
@@ -25,5 +26,5 @@ function grip(o) {
   const h = holdHand({ at: [x - 12, y + 14], axis: o.axis ?? -12.6, k, open: [a, b, 0], t, warm: .8, dark: .06, elbow: o.elbow, squeeze: o.squeeze ?? 0, between: (p) => u > 0 ? bandCloth({ x: p[0], y: p[1], w: .34 * w, ang: 12, swing, t, len: 4.1 * (.45 + .55 * u) }).svg : "" });      // the claw goes through the band: cloth behind it, tip in front
   return { back: h.back, front: h.front, at: { band: h.at.hook, tips: h.at.tips, wrist: h.at.wrist } };
 }
-const POSES = { hand, unfold, over, grip, yard, eyesNear, feel, lamp };
+const POSES = { hand, unfold, over, grip, yard, eyesNear, feel, lamp, muffle };
 export function wolf2(pose, st = {}) { return POSES[pose] ? { back: "", front: "", claws: "", ...POSES[pose]({ t: 0, ...st }) } : wolf(pose, st); }

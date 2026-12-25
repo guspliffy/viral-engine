@@ -12,7 +12,7 @@ import { inn } from "./legend-l2-in.mjs";
 import { room2 } from "./legend-l2-room.mjs";
 import * as AD from "./folklore/cast/l2-adults.mjs";
 import * as TW from "./folklore/cast/l2-twin.mjs";
-import { wolf2, unfoldU } from "./folklore/cast/l2-wolf.mjs";
+import { wolf2, unfoldU } from "./folklore/cast/l2-wolf.mjs"; import * as K from "./folklore/cast/lb-wolf-ink.mjs";
 
 const { M, E, lerp, clamp, hash } = LB, { who, pair } = AD;
 const moonL = { side: -1, col: E.moonRim, a: 0.7 }, lampL = { side: -1, col: E.rim, a: 0.7 }, lampR = { side: 1, col: E.rim, a: 0.7 };
@@ -37,9 +37,11 @@ export const twinhV = ({ t, c = [], pull = 0, kiss = 0, boy = {}, mama = {} }) =
 // ================================================================ 13a: the good boy, with her
 export const foreV = ({ t, c = [], boy = {}, mama = {} }) => { const S = room2("FORE", t), n = twin("FORE", t, { rim: lampR, stripe: false, ...boy }), m = who("mama", null, t, "FORE", { rim: lampR, wrist: pt(n.at.wrist), ...mama }); return cam(c, S.back + m.back + n.back + S.mid + n.arm + m.front + S.front + S.light); };
 // ================================================================ 13b, 14b: his hand in hers. u = how far it is the wolf's; near = her hands closer round it (14b); slip px = her upper hand has gone up to his cuff
-export const holdV = ({ t, c = [], u = 0, close = 0, cuff = 1, near = false, slip = [0, 0], tremble = 0, hands = {}, k = near ? 540 : 420 }) => {
+// the thumb of her upper hand, laid over his wrist: tip [x, y], root hidden under her hand (drawn before it)
+const herThumb = ([x, y]) => { const C = K.sample([[600, 960], [505, 972], [lerp(x, 505, 0.42), y - 34], [x, y]], 5), w = (v) => lerp(41, 30, v), off = (d) => C.map((p, i) => K.pol(p, K.angOf(C[Math.max(0, i - 1)], C[Math.min(C.length - 1, i + 1)]) - 90, d * w(i / (C.length - 1)))); return K.fill(K.tube(C.map(([a, b]) => [a - 4, b + 13]), w), M.mskinS, 0.45) + K.solid([{ d: K.path(K.tube(C, w)), f: M.mskin, in: K.fill([...off(-0.3), ...off(-1.9).reverse()], M.mskinS, 0.7) + K.line(off(0.42).slice(6, -2), 9, M.mskinL, { a: 0.3, b: 0.3, op: 0.9 }) }], { w: 8 }); };
+export const holdV = ({ t, c = [], u = 0, close = 0, cuff = 1, near = false, slip = [0, 0], tremble = 0, hands = {}, thumb = null, k = near ? 540 : 420 }) => {
   const H = L2.VIEWS.HOLD.hands, base = near ? { x: 445, y: 1080, k: 305 } : { x: H.x, y: H.y, k: H.k }, S = room2("HOLD", t), h = AD.mamaHands({ ...base, t, ...hands }), h2 = slip[0] || slip[1] ? AD.mamaHands({ ...base, x: base.x + slip[0], y: base.y + slip[1], t, ...hands }) : h, w = wolf2("hand", { t, u, close, cuff, tremble, k, around: h.at.her });
-  return cam(c, S.back + h.under + w.back + S.mid + h2.over + w.front + w.claws + S.front + S.light);
+  return cam(c, S.back + h.under + w.back + S.mid + (thumb ? herThumb(thumb) : "") + h2.over + w.front + w.claws + S.front + S.light);
 };
 // ================================================================ 14a: she looks up; behind her the blanket rises
 export const looksV = ({ t, c = [], rise = 0, mama = {} }) => { const S = room2("LOOKS", t), w = wolf2("under", { t, rise, x: 330, y: 1540, w: 700, h: 960, dark: 0.3 }); return cam(c, S.back + w.back + w.front + who("mama", null, t, "LOOKS", { rim: lampR, ...mama }).svg + S.mid + S.front + S.light); };
@@ -87,8 +89,8 @@ const SH = {
       mama: { look: key(t, [[h - 0.2, [-0.75, 0.5]], [h + 0.12, [-0.35, 0.95]]]), pitch: key(t, [[h - 0.1, 18], [h + 0.4, 25]]) }, c: [1.22 + 0.17 * sm(x.u), [500, 1160]] });
   },
   "13b"(t, x) {
-    const s = x.cues.sleeve;
-    return holdV({ t, cuff: ss(t, s - 0.06, s + 0.18), slip: key(t, [[x.t0 - 0.15, [-120, 10]], [s - 0.06, [-175, 6]], [s + 0.18, [-315, 0]], [s + 0.2, [-315, -2]], [s + 0.52, [-8, -32]], [s + 0.62, [0, -26]]]), tremble: 0.5 * ss(t, s + 0.55, s + 0.65), c: [1.6 + 0.32 * sm(x.u), [335, 1080], [lerp(90, 130, x.u), -90]] });
+    const s = x.cues.sleeve, a = s + 0.42, on = ss(t, a, a + 0.2), st = ss(t, a + 0.24, a + 0.62), aw = ss(t, a + 0.64, a + 0.82);      // the cuff is up; her thumb goes over the pale stripe once, from edge to edge; then nothing moves any more
+    return holdV({ t, thumb: t > a ? [lerp(520, 338, on) + 66 * aw, lerp(985, 1040, on) + 70 * st - 24 * aw] : null, cuff: ss(t, s - 0.06, s + 0.18), slip: key(t, [[x.t0 - 0.15, [-120, 10]], [s - 0.06, [-175, 6]], [s + 0.18, [-315, 0]], [s + 0.2, [-315, -2]], [s + 0.52, [-8, -32]], [s + 0.62, [0, -26]]]), tremble: 0.5 * ss(t, s + 0.55, s + 0.65), c: [1.6 + 0.32 * sm(x.u), [335, 1080], [lerp(90, 130, x.u), -90]] });
   },
   "14a"(t, x) {
     const n = x.word("L16", 0), up = ss(t, n - 0.2, n);
