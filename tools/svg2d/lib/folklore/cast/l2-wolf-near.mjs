@@ -54,6 +54,6 @@ export function muffle(o = {}) {
 export function lampShadow(o = {}) {
   const { x = V.LASTK.shadow.x, y = V.LASTK.shadow.y, k = 520, t = 0, a = .55 } = o, q = k / 520, s1 = Math.sin(1.2 * t) * 1.2, s2 = Math.sin(1.2 * t - 1) * 1.2, C = pal(0), wr = [x + 6 * q, y + 640 * q], P = palm({ wr, ang: -93, k: k * 1.05, C, roots: [[.42, -.17], [.46, 0], [.4, .18]], warm: 0 });
   const F = [[[-118 + s1, -84, -58], [.42, .34, .2], [26, 70]], [[-94 + s2, -78, -52], [.5, .4, .22], [26, 70]], [[-70 + s1, -72, -40], [.4, .32, .2], [26, 66]]].map(([A, L, h], i) => claw3(chain(P.roots[i], A, L.map((l) => l * k)), k, { C, warm: 0, r: [.07, .056, .048, .036], claw: [.17, .17], hook: h }));
-  const D_ = (d) => `<path d="${d}"/>`, arm = path([[wr[0] - 34 * q, wr[1] - 20 * q], [wr[0] + 34 * q, wr[1] - 20 * q], [wr[0] + 62 * q, wr[1] + 330 * q], [wr[0] - 58 * q, wr[1] + 330 * q]]);
+  const D_ = (d) => `<path d="${d}"/>`, arm = path([[wr[0] - 34 * q, wr[1] - 20 * q], [wr[0] + 34 * q, wr[1] - 20 * q], [wr[0] + 62 * q, wr[1] + 330 * q], [wr[0] + 70 * q, wr[1] + 1100 * q], [wr[0] - 66 * q, wr[1] + 1100 * q], [wr[0] - 58 * q, wr[1] + 330 * q]]);
   return `<g fill="${E.ink}" opacity="${a}" style="mix-blend-mode:multiply">${D_(arm) + D_(P.part.d) + F.map((f) => D_(f.part.d) + D_(f.claw.d)).join("")}</g>`;
 }

@@ -96,8 +96,8 @@ function arm(t, o) { const s = { arm: "", back: "", over: "", z: 1, at: [480, 11
 // 13c: what she understands: two boys, one face. give 0..1: the ribbon goes over from the one in white to the other
 function give(t, o) {
   const s = { give: 0, z: 1, at: [540, 1050], d: [0, 0], ...o }, S = inn("TWINB", t, { gold: 0.8 }), g = s.give, one = (x, yaw, q) => TW.who("twin", "stand", t, null, { x, y: 800, k: 400, yaw, rim: lampL, ...q }).svg;
-  const m = [lerp(566, 436, g), lerp(1300, 1330, g) - 26 * Math.sin(Math.PI * g)], lt = R(g, 0.72, 0.28);
-  return near(s.z, s.at, s.d, all(S, one(270, 20, { wear: "barn", ribbon: true, blink: 0, look: [lerp(0.7, 0.35, g), lerp(0.1, 0.75, g)], expr: "doubt", grips: { L: m }, hands: { L: { z: 0.3, elbow: [1, 1.9, 0.2] } } }) + one(850 - 10 * g, -22 - 6 * g, { wear: "house", ribbon: false, blink: 0, look: [-0.75, 0.05], expr: "brave", grips: { L: [925, 1790], R: [m[0] + 84 + 66 * lt, m[1] - 16 + 14 * lt] }, hands: { L: { z: 0.05, aim: [0.05, 1, 0] }, R: { z: 0.2, aim: [-1, 0.06, 0.1], elbow: [-0.4, 1.7, -0.3] } } }), dreamEdge()));
+  const m = [lerp(566, 444, g), lerp(1300, 1330, g) - 26 * Math.sin(Math.PI * g)], lt = R(g, 0.72, 0.28);
+  return near(s.z, s.at, s.d, all(S, one(270, 20, { wear: "barn", ribbon: true, blink: 0, look: [lerp(0.7, 0.35, g), lerp(0.1, 0.75, g)], expr: "doubt", grips: { L: m }, hands: { L: { z: 0.3, elbow: [0.6, 1.9, 0.2] } } }) + one(850 - 10 * g, -22 - 6 * g, { wear: "house", ribbon: false, blink: 0, look: [-0.75, 0.05], expr: "brave", grips: { L: [925, 1790], R: [m[0] + 84 + 66 * lt, m[1] - 16 + 14 * lt] }, hands: { L: { z: 0.05, aim: [0.05, 1, 0] }, R: { z: 0.2, aim: [-1, 0.06, 0.1], elbow: [-0.4, 1.7, -0.3], palm: [0, 0, 1] } } }), dreamEdge()));
 }
 // a thing remembered, not seen: soft dark edges
 const dreamEdge = () => { const id = LB.uid("de"); return `<radialGradient id="${id}" cx=".5" cy=".52" r=".62"><stop offset=".4" stop-color="${E.vig}" stop-opacity="0"/><stop offset=".74" stop-color="${E.vig}" stop-opacity=".6"/><stop offset="1" stop-color="${E.vig}" stop-opacity=".96"/></radialGradient><rect x="-80" y="-80" width="1240" height="2080" fill="url(#${id})"/>`; };
@@ -158,7 +158,7 @@ export const DRAW = {
   // the ribbon
   "9b": (t, x) => { const c = x.cues, h = AD.backHand({ u: lin(t, c.jumpBack, 0.35), t }); return arm(t, { arm: TW.armOut({ out: lin(t, c.armOut, 0.3), ribbon: true, t }).svg, back: h.shadow, over: TW.jerkHand({ u: lin(t, c.jumpBack, 0.35), t }).svg, z: lerp(1.0, 1.1, sm(x.u)) }); },
   // her son gave the ribbon away, to his brother
-  "13c": (t, x) => give(t, { give: R(t, x.cues.give, 0.75), z: lerp(1.03, 1.13, x.u), at: [540, 1000] }),
+  "13c": (t, x) => give(t, { give: R(t, x.cues.give, 0.95), z: lerp(1.03, 1.13, x.u), at: [540, 1000] }),
   // it can simply be taken off
   "10": (t, x) => { const c = x.cues, u = t < c.pull ? 0 : t < c.knot ? 0.3 * lin(t, c.pull, c.knot - c.pull) + 0 : t < c.drop ? lerp(0.3, 0.8, lin(t, c.knot, c.drop - c.knot)) : lerp(0.8, 1, lin(t, c.drop, 0.3)); return arm(t, { arm: TW.tear({ u, turn: R(t, c.drop + 0.2, 0.45), t }).svg, z: lerp(1.1, 1.2, sm(x.u)), at: [560, 1300], d: [-10, 0] }); },
   // what the wolf would say

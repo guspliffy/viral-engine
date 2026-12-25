@@ -81,7 +81,7 @@ const swing = (t, a = 1) => a * Math.sin(t * 2 * PI / 1.9);               // the
 const sun = (t, a) => 26 * swing(t, a);                                    // the light it throws, px on the floor
 export const DRAW = {
   // "Until Papa opened it.": straight in. The eyes are already near
-  "18": (t, x) => { const c = x.cues, u = x.u; return door18(t, { eyes: 1, to: { x: 838, y: 350 - 10 * u, k: lerp(610, 670, u) }, in: R(t, c.keyIn - 0.3, 0.3), turnKey: 0.5 * R(t, c.keyIn + 0.06, 0.5), fear: R(t, x.t0 + 0.05, 0.5), z: lerp(1, 1.06, sm(u)), jolt: 0.5 * hit(t, c.keyIn, 4) }); },
+  "18": (t, x) => { const c = x.cues, u = x.u; return door18(t, { eyes: 1, to: { x: 838, y: 350 - 10 * u, k: lerp(610, 670, u) }, in: R(t, c.keyIn - 0.3, 0.3), turnKey: 0.5 * R(t, c.keyIn + 0.06, 0.5), fear: R(t, x.t0 + 0.05, 0.5), bruno: { blink: 0 }, z: lerp(1, 1.06, sm(u)), jolt: 0.5 * hit(t, c.keyIn, 4) }); },
   // one slides back. The other holds
   "18b": (t, x) => { const c = x.cues.klackO1, turn = t < c ? lerp(0.3, 0.72, sm((t - x.t0 + 0.12) / (c - x.t0 + 0.12))) : t < c + 0.52 ? lerp(0.74, 1, lin(t, c + 0.06, 0.46)) : 1 + 0.42 * R(t, c + 0.52, 0.45);
     return lockOut(t, { turn, bolts: [1 - klack(t, c), 1], jolt: hit(t, c), dark: R(t, x.t0 + 0.1, x.t1 - x.t0 - 0.1), shake: 0.4 + 0.6 * R(t, c + 0.4, 0.3), z: 1.03 + 0.07 * x.u, d: [0, 5 * hit(t, c)] }); },
@@ -122,7 +122,7 @@ export const DRAW = {
   "23a": (t, x) => { const a = R(t, x.t0 - 0.1, 0.42), w = R(t, x.t0 + 0.44, 0.2);
     return [() => inMood(0.5), () => crack(t, { beam: 0.52 * R(t, x.t0 + 0.2, 0.25), boy: { dx: -150 * (1 - a), yaw: lerp(40, 58, a), expr: { from: "doubt", to: "crack", u: w }, look: [0.75, -0.12 * w] }, z: 1.0 + 0.12 * sm(x.u), d: [0, 0] })]; },
   // he can't warn her: he takes a breath to shout, and something lays itself over his mouth, gently. Only the eye still moves
-  "23d": (t, x) => { const g = x.cues.grab, br = R(t, x.t0 - 0.05, 0.3), u = [0.05, 0, 0.12].map((d) => 1 - (1 - lin(t, g + d, 0.6)) ** 2.2), cl = R(t, g + 0.42, 0.3), ey = R(t, g + 0.78, 0.13);
+  "23d": (t, x) => { const g = x.cues.grab, br = R(t, x.t0 - 0.05, 0.3), u = [0.05, 0, 0.12].map((d) => 1 - (1 - lin(t, g + d, 0.7)) ** 1.6), cl = R(t, g + 0.44, 0.38), ey = R(t, g + 0.78, 0.13);
     return [() => inMood(0.5), () => crack(t, { beam: 0.52 * (1 - 0.35 * ey), claws: t > g ? { u, close: cl } : null, boy: { blink: 0, dy: -10 * br + 4 * cl, dx: -5 * cl, breath: 1 - cl, yaw: 58, expr: { from: "crack", to: { name: "crack", open: 1.24, iris: 0.8, bi: 0.06, mo: 0.085, mw: 0.72 }, u: br }, look: [lerp(0.75, -0.95, ey), lerp(-0.12, 0.12, ey)] }, z: lerp(1.2, 1.32, sm(x.u)), at: [700, 1060], d: [-40, -20] })]; },
   // it is night
   "23b": (t, x) => moon(t, { z: 1.02 + 0.05 * sm(x.u) }),
