@@ -52,15 +52,17 @@ for (const id of ORDER) {
   const m = level(p, `highpass=f=80,${ex}silenceremove=start_periods=1:start_threshold=-42dB:stop_periods=-1:stop_threshold=-42dB:stop_duration=0.08,`), end = STOPAT[id] ? `,atrim=0:${(STOPAT[id] + 0.012 - at).toFixed(3)},afade=t=out:st=${(STOPAT[id] - at).toFixed(3)}:d=0.012` : id === "L26" ? `,atrim=0:${(BLACK + 0.03 - at).toFixed(3)},afade=t=out:st=${(BLACK - at).toFixed(3)}:d=0.03` : "";
   VG[id] = `highpass=f=80,${ex}volume=${(-19.5 + db - m.mean).toFixed(2)}dB`; add(p, at, `${VG[id]},alimiter=limit=0.9:level=false${end}`);
 }
-// the mouth: room = the small wooden room on the voice, throat = the same voice an octave lower; from = board time from which it is there
+// the mouth: room = the small wooden room on the voice (rendered first, then set by measured loudness: afir scales differently in every ffmpeg), throat = the same voice an octave lower;
+// db = below the voice itself; from = board time from which it is there
 const wet = (id, db, from = 0) => {
-  ins.push("-i", `${VO}/${id}.wav`, "-i", `${D}sound/fx/room.wav`); bus.push("vo", "none"); const k = ins.length / 2 - 2, at = LINE[id].at;
-  f.push(`[${k}:a]aformat=channel_layouts=mono,aresample=44100,${VG[id]},apad=pad_dur=0.5[w${k}];[w${k}][${k + 1}:a]afir=dry=0:wet=1:gtype=none:irfmt=input,volume=${db}dB,adelay=${Math.round(at * 44100)}S:all=1${from ? `,volume='clip((t-${from.toFixed(3)})/0.04,0,1)':eval=frame` : ""},pan=stereo|c0=c0|c1=c0[a${k}]`);
+  const p = `${TMP}/${id}-room.wav`; ff("-i", `${VO}/${id}.wav`, "-i", `${D}sound/fx/room.wav`, "-filter_complex", `[0:a]aformat=channel_layouts=mono,aresample=44100,${VG[id]},apad=pad_dur=0.5[v];[v][1:a]afir=dry=1:wet=1:gtype=none:irfmt=input[o]`, "-map", "[o]", "-ar", "44100", "-c:a", "pcm_f32le", p);
+  const v = level(`${VO}/${id}.wav`, `${VG[id]},`), r = level(p, ""); if (r.mean < -60) throw new Error(`${id}: the room is silent`);
+  add(p, LINE[id].at, `volume=${(v.mean + db - r.mean).toFixed(2)}dB${from ? `,volume='clip((t-${(from - LINE[id].at).toFixed(3)})/0.04,0,1)':eval=frame` : ""}`); rows.push([`room ${id}`, LINE[id].at.toFixed(2), `${db} under the voice`]);
 };
 const throat = (id, db, from = 0) => add(`${VO}/${id}.wav`, LINE[id].at, `${VG[id]},asetrate=22050,aresample=44100,atempo=2.0,lowpass=f=1100,volume=${db}dB${from ? `,volume='clip((t-${(from - LINE[id].at).toFixed(3)})/0.04,0,1)':eval=frame` : ""}`);
-for (const id of ["L22", "L23"]) { wet(id, -1); throat(id, -14); }
-const LIE = W("L06", "And", -0.03); wet("L06", -17.5, LIE); throat("L06", -30.5, LIE);        // 15 % of it: nobody notices the first time
-wet("L25", -5);                                                                               // a little lonely room
+for (const id of ["L22", "L23"]) { wet(id, -8); throat(id, -14); }
+const LIE = W("L06", "And", -0.03); wet("L06", -24.5, LIE); throat("L06", -30.5, LIE);        // 15 % of it: nobody notices the first time
+wet("L25", -11);                                                                               // a little lonely room
 
 // ---- score, clock and coin are already on the board clock
 const ON = process.env.ONLY, speech = ORDER.flatMap((id) => TJ.lines[id].voiced.map(([a, b]) => [a, b])).reduce((o, [a, b]) => { const l = o.at(-1); if (l && a - l[1] < 0.45) l[1] = Math.max(l[1], b); else o.push([a, b]); return o; }, []);
@@ -141,7 +143,7 @@ one("pearls-rattle", F(6, "B", 0.02), -18, 0.9, { take: 3, p: 0.2 }); one("keys-
 candle(S(6), E(6), -45);
 // ==== 7: it comes down between them; psst; on "lie" its teeth touch, with his voice
 neck(S(7, 0.02), Q.come7 - S(7) - 0.03, -15, 0); claw(Q.come7, -17, 4, LP(2500)); fur(S(7, 0.05), -21, 0.6, 2); joint(Q.hush7 - 0.16, -19, 5); joint(Q.hush7 - 0.08, -18, 6);
-one("teeth-snap", Q.hush7, -9, 0.2, { pre: rate(0.95), fo: 0.1 }); one("iz-jawclick", Q.hush7, -9, 0.2, { take: 0 }); one("iz-jawclick", W("L06", "lie", 0.02), -20, 0.15, { take: 2, pre: rate(0.8) });
+one("teeth-snap", Q.hush7, -4, 0.2, { pre: rate(0.95), fo: 0.1 }); one("iz-jawclick", Q.hush7, -5, 0.2, { take: 0 }); one("iz-jawclick", W("L06", "lie", 0.02), -20, 0.15, { take: 2, pre: rate(0.8) });
 breath("dr-breath", 0, WE("L06", "questions", 0.02), -20, 0.5, { pre: rate(0.7) }); candle(S(7), E(8), -45);
 // ==== 8: a sleeve, the candle; the beast breathes beside her
 cloth(S(8, 0.35), -24, 1, 0.5, 0.2); breath("dr-breath", 1, F(8, "A", 1.2), -24, 0.9, { pre: rate(0.62), p: 0.6 }); one("snuff", W("L07", "leave", 0.2), -23, 0.4, { pre: rate(1.2) });
@@ -226,9 +228,10 @@ const HOLES = [
 const k = ins.length / 2, pre = `${TMP}/pre.wav`, rest = `${TMP}/rest.wav`, coin = `${TMP}/coin.wav`;
 const mixbus = (b, o) => { const a = bus.map((v, i) => (v === b ? `[a${i}]` : "")).filter(Boolean); return a.join("") + `amix=inputs=${a.length}:normalize=0:dropout_transition=0,apad=whole_dur=${DUR.toFixed(4)}${o}`; };
 // the band of the voices (1 to 4 kHz) steps back further under the lines, the drums and the low strings stay: MID dB everywhere, EXTRA = the fix pass [line, dB more]
-const MID = 4, EXTRA = [["L11", 10], ["L09", 10], ["L19", 6], ["L21", 2]], WIDE = [["L11", 3]], band = (d) => `volume='${[`(1-${(1 - lin(-d)).toFixed(4)}*min(1,${ORDER.map((id) => { const l = LINE[id], s = Math.max(0, l.at - 0.10); return `min(clip((t-${s.toFixed(3)})/0.08,0,1),clip((${(l.end + 0.14).toFixed(3)}-t)/0.12,0,1))`; }).join("+")}))`, ...EXTRA.map(([id, x]) => { const l = LINE[id]; return `(1-${(1 - lin(-x)).toFixed(4)}*min(clip((t-${(l.at - 0.08).toFixed(3)})/0.06,0,1),clip((${(l.end + 0.1).toFixed(3)}-t)/0.08,0,1)))`; })].join("*")}':eval=frame`;
+const MID = 4, EXTRA = [["L11", 14], ["L09", 10], ["L19", 6], ["L21", 2], ["L10", 2]], WIDE = [["L11", 3]], band = (d) => `volume='${[`(1-${(1 - lin(-d)).toFixed(4)}*min(1,${ORDER.map((id) => { const l = LINE[id], s = Math.max(0, l.at - 0.10); return `min(clip((t-${s.toFixed(3)})/0.08,0,1),clip((${(l.end + 0.14).toFixed(3)}-t)/0.12,0,1))`; }).join("+")}))`, ...EXTRA.map(([id, x]) => { const l = LINE[id]; return `(1-${(1 - lin(-x)).toFixed(4)}*min(clip((t-${(l.at - 0.08).toFixed(3)})/0.06,0,1),clip((${(l.end + 0.1).toFixed(3)}-t)/0.08,0,1)))`; })].join("*")}':eval=frame`;
 const carve = (n) => `asetnsamples=128,acrossover=split=900 5000:order=4th[${n}1][${n}2][${n}3];[${n}2]${band(MID)}[${n}4];[${n}1][${n}4][${n}3]amix=inputs=3:normalize=0`;
-const GATE = `volume='${[...HOLES.map(([a, b]) => `(1-min(clip((t-${a.toFixed(3)})/0.008,0,1),clip((${b.toFixed(3)}-t)/0.008,0,1)))`), ...WIDE.map(([id, x]) => { const l = LINE[id]; return `(1-${(1 - lin(-x)).toFixed(4)}*min(clip((t-${(l.at - 0.08).toFixed(3)})/0.06,0,1),clip((${(l.end + 0.1).toFixed(3)}-t)/0.08,0,1)))`; })].join("*")}':eval=frame`;
+// the candle dish in 11 comes through the voice for a tenth of a second
+const GATE = `volume='${[...HOLES.map(([a, b]) => `(1-min(clip((t-${a.toFixed(3)})/0.008,0,1),clip((${b.toFixed(3)}-t)/0.008,0,1)))`), `(1+1.8*min(clip((t-${(T1 - 0.012).toFixed(3)})/0.006,0,1),clip((${(T1 + 0.12).toFixed(3)}-t)/0.05,0,1)))`, ...WIDE.map(([id, x]) => { const l = LINE[id]; return `(1-${(1 - lin(-x)).toFixed(4)}*min(clip((t-${(l.at - 0.08).toFixed(3)})/0.06,0,1),clip((${(l.end + 0.1).toFixed(3)}-t)/0.08,0,1)))`; })].join("*")}':eval=frame`;
 if (ON) f.push(bus.map((v, i) => (v === "off" ? `[a${i}]` : "")).join("") + `amix=inputs=${bus.filter((v) => v === "off").length}:normalize=0,anullsink`);      // ONLY=music | fx: the rest bus without the other (for measuring)
 const END = `atrim=0:${DUR.toFixed(4)}`, graph = f.join(";") + ";" + mixbus("vo", ",acompressor=threshold=-18dB:ratio=2.2:attack=5:release=120:makeup=1.2,asplit=2[v][sc]") + ";" + mixbus("coin", `,${carve("c")},asplit=2[q][qo]`) + ";" + mixbus("re", "[r0]") +
   `;[r0][sc]sidechaincompress=threshold=0.03:ratio=2:attack=20:release=200:makeup=1,${carve("m")},asetnsamples=64,${GATE},asplit=2[r][ro];[v][q][r]amix=inputs=3:normalize=0,${END}[out];[ro]${END}[rest];[qo]${END}[coin]`;
