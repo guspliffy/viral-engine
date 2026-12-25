@@ -1,7 +1,7 @@
 // The coin game (Kokkuri-san), board core (25 Dec 2026), from the clown's. Times are 1x board seconds (timing.json; posted = 1x / 1.08).
 // The composers' scene libs draw and move every shot: draw(shot, t, x) => svg body. SCENES below says which lib has which shot. A missing one shows the mood's wall colour + the shot number.
 // Kit x = { shot, t0, t1, d (length), s (seconds since the shot's start), u (0..1), framing ("A" | "B" | "W" | null), f0, f1, view, talk(id, t) (0..1, 0 after voEnd), word(id, n | "word") (board time), voEnd(id), at(id), LINE, KL, mood,
-//   cue (every named moment of timing.json `cues`, BOARD seconds, the same list the sound uses), coin [u, v] (where it is now), lag [u, v] (two frames ago), wax 0..1, cool 0..1, hot (bool), candle 1..0 (its height), black (31: the picture is black) }.
+//   cue (every named moment of timing.json `cues`, BOARD seconds, the same list the sound uses), coin [u, v] (where it is now), coinAt(t) (where it was), lag [u, v] (two frames ago), wax 0..1, cool 0..1, hot (bool), candle 1..0 (its height), black (31: the picture is black) }.
 // The board does KL.resetIds(), KL.mood(...), draw, KL.grade / vignette / grain, captions. Framing BLACK of shot 31 = black, drawn here, no scene called.
 import { readFileSync, existsSync } from "node:fs";
 import * as KL from "../../../../tools/svg2d/lib/legend-ko-look.mjs";
@@ -89,6 +89,7 @@ const lin = (t, [a, b]) => clamp((t - a) / (b - a)), q = CUE;
 const REST = { 1: NO, 2: NO, 3: NO, 4: YES, 5: YES, 6: YES, 7: YES, 8: GATE, 9: GATE, 10: GATE, 11: YES, 12: RAM, 13: MID, 14: MID, 15: RAM, 16: YES, 17: YES, 18: GATE, 19: GATE, 20: GATE };
 export function coinAt(n, t) {
   if (n === 3) { const u = lin(t, q.scrape3); return mv(NO, YES, u < 0.16 ? 0.1 * ease(u / 0.16) : u < 0.3 ? 0.1 : 0.1 + 0.9 * Math.pow(clamp((u - 0.3) / 0.7), 0.7) + (u >= 1 ? 0.018 * Math.exp(-(t - q.scrape3[1]) * 22) * Math.cos((t - q.scrape3[1]) * 60) : 0)); }
+  if (n === 8) { const u = lin(t, q.home8), g = ease(clamp(u / 0.55)), h = ease(clamp((u - 0.67) / 0.33)); return mv(YES, GATE, 0.6 * g + 0.4 * h, -0.02); }      // 8 T: home by itself, light and slow, one tiny stop (score.py way8)
   if (n === 10) return mv(GATE, YES, ease(lin(t, q.scrape10)));
   if (n === 11) return mv(YES, RAM, Math.pow(lin(t, q.tear11), 1.5));
   if (n === 15) return mv(RAM, YES, lin(t, q.scrape15) * 0.94 + 0.06 * ease(lin(t, q.scrape15)));
@@ -109,7 +110,7 @@ export function kitAt(time) {
   let framing = null, f0 = null, f1 = null;
   for (const [k, a, b] of sh.framings ?? []) if (t >= a - 1e-9 && t < b) { framing = k; f0 = a; f1 = b; }
   const [ma, mb, mu] = moodFor(s, t);
-  return { shot: s.n, t0: s.at, t1: s.end, u: clamp((t - s.at) / (s.end - s.at)), framing, f0, f1, view: sh.view, T, LINE, talk, word, d: s.end - s.at, s: t - s.at, voEnd: (id) => LINE[id]?.voEnd, at: (id) => LINE[id]?.at, cue: CUE, coin: coinAt(s.n, t), lag: coinAt(s.n, Math.max(s.at, t - 2 / 30)), wax: WAX(s.n, t), cool: COOL(s.n), hot: s.n === 11 || s.n === 12, candle: CAND[s.n] ?? 0.12, KL, mood: ma, moodB: mb, moodU: mu };
+  return { shot: s.n, t0: s.at, t1: s.end, u: clamp((t - s.at) / (s.end - s.at)), framing, f0, f1, view: sh.view, T, LINE, talk, word, d: s.end - s.at, s: t - s.at, voEnd: (id) => LINE[id]?.voEnd, at: (id) => LINE[id]?.at, cue: CUE, coin: coinAt(s.n, t), coinAt: (q) => coinAt(s.n, Math.max(s.at, q)), lag: coinAt(s.n, Math.max(s.at, t - 2 / 30)), wax: WAX(s.n, t), cool: COOL(s.n), hot: s.n === 11 || s.n === 12, candle: CAND[s.n] ?? 0.12, KL, mood: ma, moodB: mb, moodU: mu };
 }
 function body(time) {
   const t = Math.min(time, DUR - 1e-6), s = shotAt(t), x = kitAt(time), head = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;

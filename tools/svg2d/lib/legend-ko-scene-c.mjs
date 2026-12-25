@@ -50,20 +50,37 @@ function yuiF(st) {
 }
 // the thing beside her at the right edge: MIONEAR's skull mirrored (one whole eye, cheek, teeth), dark, turned to her. dx, dy, tilt, look x as seen on the screen
 const skullAt = (t, k) => { const e = KK.ear({ t, ...k, dark: 0.22, dx: -(k.dx ?? 0) - 100, dy: (k.dy ?? 0) - 90, look: [-k.look[0], k.look[1]], tilt: -(k.tilt ?? 0), earL: k.earR, earR: k.earL }); return { front: G(e.back + e.front, "translate(1080 0) scale(-1 1)") }; };
-// 8: past its cheek, only with the eyes at her sister
+// 8 T: the coin goes home to the gate by itself while she counts; the shadow of the thing slides over the paper after it.
+// its shadow from above, in pen units: the tip of the muzzle is 0,0 and points to -x; two torn ears (earA, earB -1 laid back .. 1 pricked), teeth along the long muzzle; the light falls through both eye holes and the nose (evenodd)
+function skullShadow(x, y, rot, k, { earA = 0, earB = 0, burn = 0.5 } = {}) {
+  const turn = (px, py, deg, L) => L.map(([X, Y]) => { const c = Math.cos(deg * Math.PI / 180), q = Math.sin(deg * Math.PI / 180); return [px + (X - px) * c - (Y - py) * q, py + (X - px) * q + (Y - py) * c]; }), ln = (L) => L.map((q) => `L${r1(q[0])} ${r1(q[1])}`).join(""), flip = (L) => L.map(([X, Y]) => [X, -Y]);
+  const muzzle = [[4, 22], [22, 42], [58, 48], [82, 46], [96, 82], [116, 50], [160, 50], [178, 72], [192, 54], [210, 78], [226, 60], [246, 88], [262, 72], [292, 92], [330, 128], [384, 152], [440, 150], [482, 128]], back = [[700, 96], [742, 150], [770, 108], [820, 172], [856, 118], [930, 190], [980, 130], [1400, 210]];
+  const ear = (e, k0) => turn(560, 100, -16 * e, k0 ? [[470, 126], [496, 216], [560, 322], [574, 262], [610, 282], [626, 206], [632, 140], [640, 92]] : [[470, 126], [490, 226], [548, 330], [578, 286], [562, 250], [608, 262], [632, 180], [640, 92]]);
+  const side = (e, k0) => [...muzzle, ...ear(e, k0), ...back], A = side(earA, 0), B = flip(side(earB, 1)), eye = (f) => smoothD([[318, 34], [352, 36], [396, 62], [412, 98], [380, 108], [336, 84]].map(([X, Y]) => [X, Y * f])), slit = (f) => smoothD([[30, 8], [58, 10], [74, 20], [46, 22]].map(([X, Y]) => [X, Y * f]));
+  const d = "M0 0" + ln(A) + ln(B.reverse()) + "Z" + eye(1) + eye(-1) + slit(1) + slit(-1), T = `translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)}) scale(${r1(k * 100) / 100})`;
+  return `<g style="mix-blend-mode:multiply" transform="${T}"><path d="${d}" fill="${E.vig}" fill-rule="evenodd" stroke="${E.vig}" stroke-width="16" stroke-linejoin="round" opacity=".26"/><path d="${d}" fill="${E.vig}" fill-rule="evenodd" opacity=".62"/></g><path d="${eye(1)}${eye(-1)}" transform="${T}" fill="${E.flameL}" opacity="${r1(burn * 10) / 10}"/>`;
+}
+function homeF(t, x) {
+  const v = "TOP", s = x.s, a = cue(x, "home8", 0), b = cue(x, "home8", 1), end = x.f1 - x.t0, R = KR.room(v, { t, candle: 1 }), c = KP.coin(v, x.coin), l = KP.coin(v, x.coinAt(t - 0.14)), u = clamp((s - a) / (b - a)), m = (q) => lerp(a, b, q), stop = bump(s, m(0.5), m(0.72)), bite = seg(s, b + 0.02, b + 0.2), fl = Math.sin(t * 17) * 0.6 + Math.sin(t * 29) * 0.4;
+  const tr = 1 + 1.4 * stop, rot = lerp(66, 57, sm(u)) + 0.6 * fl + 5 * stop - 6 * bite, off = lerp(80, 60, bite) + 50 * (1 - seg(s, 0, 0.35)), A = KH.topArms(v, { coin: x.coin, lag: x.lag, t, mio: { tremble: tr }, yui: { tremble: tr } });
+  const ears = tk(s, [[m(0.48), 0.2], [m(0.56), 1.3], [m(0.72), 1], [b, -0.6], [b + 0.08, -0.6], [b + 0.18, 1.2]]), earB = tk(s, [[m(0.55), 0], [m(0.66), 1.2], [b, 0.2], [b + 0.14, -0.9], [end, -0.9]]);
+  return cam(R.back + R.table + KC.paper(v, { t, scratch: WAYS.yes }).svg + glow(c.x, c.y, 620, 620, E.pool, 0.16) + KC.coin(v, x.coin, { ang: 40 - 24 * u, t }).svg + A.svg + skullShadow(l.x + off * 1.0, l.y + off * 0.72, rot, 0.82 + 0.1 * bite + 0.008 * fl, { earA: ears, earB, burn: 0.4 + 0.35 * bite }) + R.front + R.light + glow(c.x - 60, c.y - 40, 300, 300, E.flameL, 0.12), 1.03 + 0.09 * sm(s / end), [540, 900]);
+}
+// 8 A: past its cheek, only with the eyes at her sister.   8 B: only her face and its eye: "Ask it something we know."
 SHOT[8] = (t, x) => {
-  const s = x.s, B = x.framing === "B", f = x.f0 - x.t0, one = w(x, "L07", 0), three = w(x, "L07", 1), go = w(x, "L07", 3), lv = w(x, "L07", 7), ask = w(x, "L07", 8), some = w(x, "L07", 10), kn = w(x, "L07", 12), end = x.d;
-  const nod = bump(s, one - 0.02, one + 0.3) * 5 + bump(s, ask, ask + 0.26) * 4 + bump(s, kn - 0.02, kn + 0.34) * 7;
-  const look = tk(s, [[0.03, [0.9, -0.35]], [0.13, [-0.72, 0.45]], [lv - 0.12, [-0.72, 0.45]], [lv + 0.02, [0.95, -0.3]], [lv + 0.24, [0.95, -0.3]], [lv + 0.36, [-0.7, 0.42]], [end, [-0.62, 0.42]]]);
-  const yaw = tk(s, [[0, 8], [0.2, -7], [lv - 0.1, -7], [lv + 0.1, 2], [lv + 0.24, 2], [lv + 0.42, -11], [end, -13]]);
-  const lean = tk(s, [[0, 2], [0.3, 0], [ask - 0.15, 0], [ask + 0.3, -4], [end, -6]]), up = seg(s, three, three + 0.5), pat = bump(s, one - 0.16, one + 0.04) + bump(s, three - 0.02, three + 0.18) + 0.8 * bump(s, three + 0.2, three + 0.38) + bump(s, some - 0.1, some + 0.12);
-  const kx = tk(s, [[0, 60], [0.35, 0], [go, -8], [go + 0.35, -26], [end - 0.4, -34], [end, -48]]);
+  if (x.framing === "T") return homeF(t, x);
+  const s = x.s, B = x.framing === "B", f = x.f0 - x.t0, e = s - f, fa = w(x, "L07", 3) - 0.08, go = w(x, "L07", 3), lv = w(x, "L07", 7), ask = w(x, "L07", 8), some = w(x, "L07", 10), kn = w(x, "L07", 12), end = x.d;
+  const nod = bump(s, go - 0.02, go + 0.3) * 4 + bump(s, ask, ask + 0.26) * 4 + bump(s, kn - 0.02, kn + 0.34) * 7;
+  const look = tk(s, [[fa + 0.02, [0.9, -0.35]], [fa + 0.14, [-0.72, 0.45]], [lv - 0.12, [-0.72, 0.45]], [lv + 0.02, [0.95, -0.3]], [lv + 0.24, [0.95, -0.3]], [lv + 0.36, [-0.7, 0.42]], [some, [-0.62, 0.42]], [some + 0.08, [0.9, -0.05]], [some + 0.26, [0.9, -0.05]], [some + 0.36, [-0.5, 0.3]]]);
+  const yaw = tk(s, [[fa, 8], [fa + 0.2, -7], [lv - 0.1, -7], [lv + 0.1, 2], [lv + 0.24, 2], [lv + 0.42, -11], [end, -13]]);
+  const lean = tk(s, [[fa, 2], [fa + 0.3, 0], [ask - 0.15, 0], [ask + 0.3, -4], [end, -6]]), up = seg(s, go, go + 0.4), pat = bump(s, go - 0.06, go + 0.16) + 0.8 * bump(s, go + 0.3, go + 0.5) + bump(s, some - 0.1, some + 0.12);
+  const kx = tk(s, [[fa, 90], [fa + 0.3, 0], [go + 0.45, -26], [end - 0.4, -34], [end, -48]]);
   return yuiF({ t, coin: x.coin, candle: x.candle, lift: 0.55, warm: 0.16,
-    yui: { yaw: yaw * 0.5, headYaw: yaw, pitch: nod, lean, expr: { from: "caught", to: "pretend", u: seg(s, 0, 0.16) * (1 - 0.45 * bump(s, lv - 0.08, lv + 0.32)) }, look, lookAbs: true, talk: x.talk("L07", t), sweat: 0.6, blink: bump(s, ask - 0.16, ask - 0.02) > 0.4 ? 1 : 0, braid: { mode: "hang", drift: 0.05 * Math.exp(-s * 2.4) * Math.cos(s * 9) },
+    yui: { yaw: yaw * 0.5, headYaw: yaw, pitch: nod, lean, expr: { from: "caught", to: "pretend", u: seg(s, fa, fa + 0.16) * (1 - 0.45 * bump(s, lv - 0.08, lv + 0.32)) }, look, lookAbs: true, talk: x.talk("L07", t), sweat: 0.6, blink: bump(s, some + 0.27, some + 0.39) > 0.4 ? 1 : 0, braid: { mode: "hang", drift: 0.05 * Math.exp(-(s - fa) * 2.4) * Math.cos((s - fa) * 9) },
       hands: { R: { at: [780 - 30 * up, 1424 - 34 * pat], pose: "rest", aim: [-1, 0.2 - 0.3 * pat], el: [1062, 1392 - 16 * pat] } } },
-    mio: { roll: 2 * Math.sin(s * 2.2), y: 1330 - 6 * bump(s, one + 0.1, one + 0.5) - 8 * bump(s, kn, end) },
-    kk: { dx: kx + (B ? 58 : 0), dy: -10 * seg(s, 0, 0.6), look: tk(s, [[0, [-0.55, 0.95]], [go + 0.05, [-0.55, 0.95]], [go + 0.5, [-0.95, -0.1]], [end, [-0.95, 0]]]), jaw: 0.12 + 0.05 * Math.sin(s * 2.1) + 0.12 * seg(s, go, go + 0.5) + 0.14 * seg(s, some, end), earR: tk(s, [[lv - 0.05, 0], [lv + 0.05, -0.8], [lv + 0.2, -0.8], [lv + 0.4, 0.5]]), earL: tk(s, [[lv, 0], [lv + 0.08, -0.7], [lv + 0.3, 0.3]]), tilt: 3 * seg(s, lv, lv + 0.4) },
-    z: B ? 1.25 + 0.05 * sm((s - f) / (end - f)) : 1 + 0.035 * (s / (x.f1 - x.t0)), p: [560, 880] });
+    mio: B ? null : { roll: 2 * Math.sin(s * 2.2), y: 1330 - 6 * bump(s, go + 0.1, go + 0.5) },
+    kk: { dx: kx + (B ? 26 - 40 * snap(e, 0, 0.2) : 0), dy: -10 * seg(s, fa, fa + 0.5) + (B ? 40 : 0), look: tk(s, [[fa, [-0.55, 0.95]], [go + 0.05, [-0.55, 0.95]], [go + 0.4, [-0.95, -0.1]], [end, [-0.95, 0]]]), jaw: 0.12 + 0.05 * Math.sin(s * 2.1) + 0.12 * seg(s, go, go + 0.5) + 0.14 * seg(s, some, end), earR: tk(s, [[lv - 0.05, 0], [lv + 0.05, -0.8], [lv + 0.2, -0.8], [lv + 0.4, 0.5]]), earL: tk(s, [[lv, 0], [lv + 0.08, -0.7], [lv + 0.3, 0.3]]), tilt: 3 * seg(s, lv, lv + 0.4) },
+    z: B ? 1.6 + 0.09 * snap(e, 0, 0.16) + 0.08 * sm(e / (end - f)) : 1 + 0.035 * clamp(e / (x.f1 - x.f0)), p: B ? [600, 900] : [560, 880], d: B ? [-74, 96] : [0, 0] });
 };
 
 // =====================================================================================================================================
@@ -77,7 +94,7 @@ function pudF(st) {
 SHOT[9] = (t, x) => {
   const s = x.s, did = w(x, "L08", 0), tl = cue(x, "tilt9"), end = x.d, wipe = tk(s, [[0, 0], [0.14, 1], [0.3, 0.6], [0.42, 1]]), down = rush(s, did + 0.12, did + 0.5, 1.5), tq = tk(s, [[tl - 0.12, 0], [tl - 0.02, -3], [tl + 0.14, 25], [tl + 0.26, 22.5], [end - 0.32, 22.5], [end - 0.2, -4], [end, -8]]);
   return pudF({ t, candle: x.candle, d: [66 + 10 * sm(s / end), -560], z: 1 + 0.03 * (s / end),
-    kk: { tilt: tq, dx: 14 * seg(s, tl, tl + 0.2), dy: 26 * seg(s, 0, 0.5) - 12 * seg(s, tl, tl + 0.16), jaw: 0.12 + 0.05 * Math.sin(s * 2.3) + 0.1 * seg(s, tl + 0.1, tl + 0.3), earL: tk(s, [[tl - 0.02, 0], [tl + 0.14, 0.9]]), earR: tk(s, [[tl + 0.12, 0], [tl + 0.2, -0.8], [tl + 0.36, -0.8], [tl + 0.5, 0.6]]), look: [-0.1, 0.75], spit: { len: 0.2 + 0.12 * sm(s / end), u: s * 0.5 } },
+    kk: { tilt: tq + 13 * (1 - snap(s, 0, 0.2)), dx: 14 * seg(s, tl, tl + 0.2) + 230 * (1 - snap(s, 0, 0.18)) - 10 * bump(s, 0.18, 0.4), dy: -150 * (1 - snap(s, 0, 0.16)) + 26 * seg(s, 0, 0.5) - 12 * seg(s, tl, tl + 0.16), jaw: 0.12 + 0.05 * Math.sin(s * 2.3) + 0.1 * seg(s, tl + 0.1, tl + 0.3), earL: tk(s, [[tl - 0.02, 0], [tl + 0.14, 0.9]]), earR: tk(s, [[tl + 0.12, 0], [tl + 0.2, -0.8], [tl + 0.36, -0.8], [tl + 0.5, 0.6]]), look: [-0.1, 0.75], spit: { len: 0.2 + 0.12 * sm(s / end), u: s * 0.5 } },
     mio: (a) => ({ yaw: 24, headYaw: tk(s, [[0, 14], [0.4, 26], [end, 30]]), roll: tk(s, [[0, -5], [0.3, 3], [did, 0], [tl, 4], [end, 6]]), pitch: tk(s, [[0, 8], [0.25, -4], [did, 0], [tl + 0.1, -5], [end, -6]]), expr: { from: "sniff", to: "ask", u: 0.45 * seg(s, did - 0.05, did + 0.15) }, look: tk(s, [[0.05, [0.2, 0.6]], [0.22, [0.85, -0.12]], [end, [0.9, -0.15]]]), lookAbs: true, talk: x.talk("L08", t), blink: bump(s, ve(x, "L08") + 0.04, ve(x, "L08") + 0.16) > 0.4 ? 1 : 0, tear: 0.6,
       hands: { R: { at: [a.x + (-0.16 - 0.14 * (1 - wipe) + 0.1 * down) * a.k, a.y + (0.27 + 1.25 * down) * a.k], pose: "fist", aim: [-1, -0.22 + 0.5 * down], el: [a.x + 0.72 * a.k, a.y + (0.62 + 0.75 * down) * a.k] } } }) });
 };
