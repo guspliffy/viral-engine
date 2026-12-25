@@ -1,0 +1,62 @@
+# Was it like this?, the whole board. Director's verdicts (fix/FRAME-CHECK.md, 24 Dec 2026) + the shots of the fix pass judged anew on the film's own frames, one line per finding
+intended S04a ARM_POP shiro.L  stumbles / rip
+intended S04b ARM_POP shiro.L  running, legs go fast
+intended S05a ARM_POP shiro.L  running, legs go fast
+intended S05a ARM_POP shiro.R  running, legs go fast, lantern arm
+intended S05b ARM_POP shiro.L  running, legs go fast
+intended S05b ARM_POP shiro.R  running, legs go fast, lantern arm
+intended S13 ARM_POP shiro.R  slides down and crawls
+intended S13 ARM_POP shiro.L  slides down and crawls
+intended S15 ARM_POP shiro.L  NEW, looked at 290 px after the fix: the blow itself, his fist comes down on the wood in 3 frames on the knock
+intended S16 ARM_POP shiro.L  NEW, looked at after the fix: the raised fist sinks when the door opens, no jump over the cut 15/16
+intended S21 ARM_POP wife.R  quick first touch with the cloth
+intended S25 ARM_RATIO haru.L  forearm foreshortened, looked at
+intended S25 ARM_POP shiro.L  tears himself away, leaves the frame
+intended S25 ARM_POP shiro.R  tears himself away, leaves the frame
+intended S28a ARM_POP shiro.L  NEW, looked at 290 px frame by frame after the fix: both hands go up to his smooth face in 0.7 s, wrists follow the forearm
+intended S28a ARM_POP shiro.R  NEW, looked at 290 px frame by frame after the fix: both hands go up to his smooth face in 0.7 s, wrists follow the forearm
+intended S29b ARM_RATIO haru.R  forearm foreshortened, looked at
+intended S30b ARM_POP guard.L  running, legs go fast
+intended S30b ARM_POP guard.R  running, legs go fast
+intended S31 ARM_POP wife.R  NEW, looked at 290 px after the fix: her hand comes down on his shoulder in 4 frames on the cue
+intended S04a HAND_POP shiro.L  stumbles / rip
+intended S04b HAND_POP shiro.L  running, legs go fast
+intended S04b HAND_POP shiro.R  running, legs go fast, lantern arm
+intended S05a HAND_POP shiro.L  running, legs go fast
+intended S05a HAND_POP shiro.R  running, legs go fast, lantern arm
+intended S05b HAND_POP shiro.L  running, legs go fast
+intended S05b HAND_POP shiro.R  running, legs go fast, lantern arm
+intended S08b HAND_IN_FACE shiro.R  the shot itself: his open hand in front of his face, like this
+intended S10 WRIST_BEND ghost.L  its hand hangs over the front edge of the counter, the forearm goes down behind the wood
+intended S10 WRIST_BEND ghost.R  its hand hangs over the front edge of the counter, the forearm goes down behind the wood
+intended S13 HAND_POP shiro.R  slides down and crawls
+intended S13 HAND_IN_FACE shiro.R  his own hand lies pressed on his mouth, the shot itself (He didn't say a word)
+intended S13 HAND_POP shiro.L  slides down and crawls
+intended S15 HAND_POP shiro.L  NEW, looked at 290 px after the fix: the blow itself, his fist comes down on the wood in 3 frames on the knock
+intended S21 WRIST_BEND wife.R  her hand lies flat on the cloth, the forearm hangs hidden in the long sleeve
+intended S21 HAND_IN_FACE wife.R  she wipes his face: the cloth lies between her hand and his skin
+intended S28a HAND_POP shiro.L  NEW, looked at 290 px frame by frame after the fix: both hands go up to his smooth face in 0.7 s, wrists follow the forearm
+intended S28a HAND_POP shiro.R  NEW, looked at 290 px frame by frame after the fix: both hands go up to his smooth face in 0.7 s, wrists follow the forearm
+intended S30b HAND_POP guard.L  running, legs go fast
+intended S30b HAND_POP guard.R  running, legs go fast
+intended S31 HAND_POP wife.R  NEW, looked at 290 px after the fix: her hand comes down on his shoulder in 4 frames on the cue
+intended S02 LEG_POP shiro.R  stumbles / rip
+intended S04b FOOT_UP shiro.R  running, legs go fast, the foot rolls off
+intended S04b LEG_POP shiro.L  running, legs go fast
+intended S05a LEG_POP shiro.L  running, legs go fast
+intended S05a LEG_POP shiro.R  running, legs go fast
+intended S05b FOOT_UP shiro.R  running, legs go fast, the foot rolls off
+intended S05b LEG_POP shiro.L  running, legs go fast
+intended S05b LEG_POP shiro.R  running, legs go fast
+intended S05b FOOT_UP shiro.L  running, legs go fast, the foot rolls off
+intended S10 FOOT_UP shiro.L  feet are behind the counter / below the frame edge
+intended S13 LEG_POP shiro.L  slides down and crawls
+intended S13 LEG_POP shiro.R  slides down and crawls
+intended S25 LEG_POP shiro.L  tears himself away, leaves the frame
+intended S25 LEG_POP shiro.R  tears himself away, leaves the frame
+intended S30a FOOT_UP haru.L  feet are behind the counter / below the frame edge
+intended S30a FOOT_UP shiro.L  feet are behind the counter / below the frame edge
+intended S30b FOOT_UP guard.R  running, legs go fast, the foot rolls off
+intended S30b LEG_POP guard.R  running, legs go fast
+intended S30b LEG_POP guard.L  running, legs go fast
+intended S31 FOOT_UP guard.L  feet are behind the counter / below the frame edge

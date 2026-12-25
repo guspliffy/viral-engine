@@ -1,0 +1,17 @@
+# bv-people-proof: every line was looked at on people-poses.jpg / people-motion.jpg (24 Dec 2026)
+intended * ARM_RATIO *  the arm points at us or away from us (hands before the chest, on a table, on somebody's shoulder): foreshortened, the 3-D arm has its true lengths
+intended * ARM_SHORT *  a child's arm (1.64 hh) or a bent arm seen from the side; true lengths of the six
+intended * WRIST_BEND *  forearm points at us: its direction in the picture says nothing, the hand sits straight in 3-D
+intended HOOK_lena HAND_POP *  she bends down and pulls back quickly, 0.6 s
+intended HOOK_boy HAND_POP *  he bends down and pulls back quickly, 0.6 s
+intended HOOK_boy HAND_IN_FACE *  on the way up the hand passes in front of the face
+intended YARDDAY_boy HAND_POP *  he runs through the picture
+intended HALL_father HAND_EDGE *  he is pushed out of the picture to the left, slide 1
+intended HOOK_lena ARM_POP *  the arms leave the gap in 0.95 s, big in the picture (k 390)
+intended HOOK_boy ARM_POP *  the arms leave the gap in 0.95 s, big in the picture (k 370)
+intended DOORWAY_lena ARM_POP *  arms swing in a run
+intended YARDDAY_boy ARM_POP *  he runs through the picture
+intended YARDDAY_boy LEG_POP *  he runs through the picture
+intended wheel HAND_EDGE *  a hand as big as the picture
+intended HALL_father FOOT_UP *  he braces himself on his toes, whole body against the cupboard
+intended HALL_tomek FOOT_UP *  seen from behind and above: the toes are farther away, so higher in the picture

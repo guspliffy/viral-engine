@@ -1,0 +1,212 @@
+{
+ "_about": "Was it like this? (Noppera-bo, Japan), folklore recipe A, 24 Dec 2026, v3 (after swipe review + two stranger checks). N the usual storyteller, M the husband Shiro (L30 = the seller speaking with his stolen voice), W the thing with Haru's face (L25 = the real Haru, same voice), S the noodle seller, D the same creature without a face (muffled in the mix), Y a young night watchman. Voice base names.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "M": {
+   "cast": "father"
+  },
+  "W": {
+   "cast": "woman"
+  },
+  "S": {
+   "cast": "grandpa"
+  },
+  "D": {
+   "cast": "deep-monster"
+  },
+  "Y": {
+   "cast": "teen-boy"
+  }
+ },
+ "say": {
+  "L11": "A Nopperaboh. They have no face of their own.",
+  "L17": "Sheeroh! What happened?",
+  "L25": "Sheeroh! It's me!",
+  "L16": "Haroo! Open the door!",
+  "L20": "Haroo... your hands."
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Never comfort a woman crying by the water.",
+   "low, close"
+  ],
+  [
+   "L02",
+   "M",
+   "I only wanted to walk you home!",
+   "frightened"
+  ],
+  [
+   "L03",
+   "N",
+   "Something in there was trying to scream.",
+   "low, close"
+  ],
+  [
+   "L04",
+   "N",
+   "He tore himself loose and ran.",
+   "low, close"
+  ],
+  [
+   "L05",
+   "N",
+   "Then, a light. A noodle seller.",
+   "low, close"
+  ],
+  [
+   "L06",
+   "S",
+   "You're shaking. And there's blue on your sleeve.",
+   "kind old man"
+  ],
+  [
+   "L07",
+   "M",
+   "That's my wife. She dyes cloth. Her hands are always blue.",
+   "calmer, almost smiling"
+  ],
+  [
+   "L08",
+   "S",
+   "And what scared you?",
+   "kind old man"
+  ],
+  [
+   "L09",
+   "M",
+   "A woman. Her face... it was...",
+   "out of breath"
+  ],
+  [
+   "L10",
+   "S",
+   "Was it like this?",
+   "kind old man"
+  ],
+  [
+   "L11",
+   "N",
+   "A Noppera-bo. They have no face of their own.",
+   "low, close"
+  ],
+  [
+   "L12",
+   "N",
+   "And they can only take yours if you say yes.",
+   "low, close"
+  ],
+  [
+   "L13",
+   "D",
+   "Was it like this?",
+   "deep, muffled"
+  ],
+  [
+   "L14",
+   "N",
+   "He didn't say a word. That saved him.",
+   "low, close"
+  ],
+  [
+   "L15",
+   "N",
+   "It didn't follow him. It didn't have to.",
+   "low, close"
+  ],
+  [
+   "L16",
+   "M",
+   "Haru! Open the door!",
+   "shouting"
+  ],
+  [
+   "L17",
+   "W",
+   "Shiro! What happened?",
+   "warm, worried"
+  ],
+  [
+   "L18",
+   "N",
+   "She had a face.",
+   "low, close"
+  ],
+  [
+   "L19",
+   "M",
+   "That woman by the water, she wouldn't let go of me.",
+   "shaking"
+  ],
+  [
+   "L20",
+   "M",
+   "Haru... your hands.",
+   "puzzled"
+  ],
+  [
+   "L21",
+   "W",
+   "I washed them.",
+   "warm"
+  ],
+  [
+   "L22",
+   "W",
+   "You're still shaking. Is it better... like this?",
+   "warm"
+  ],
+  [
+   "L23",
+   "M",
+   "Yes.",
+   "relieved"
+  ],
+  [
+   "L24",
+   "N",
+   "The woman by the water was his wife.",
+   "low, close"
+  ],
+  [
+   "L25",
+   "W",
+   "Shiro! It's me!",
+   "desperate"
+  ],
+  [
+   "L26",
+   "W",
+   "She said yes, too.",
+   "warm, too calm"
+  ],
+  [
+   "L27",
+   "N",
+   "And the noodle seller got a new face.",
+   "low, close"
+  ],
+  [
+   "L28",
+   "N",
+   "This time, he didn't run.",
+   "low, close"
+  ],
+  [
+   "L29",
+   "Y",
+   "By the water! Two people! They have no...",
+   "out of breath"
+  ],
+  [
+   "L30",
+   "M",
+   "Was it like this?",
+   "too calm"
+  ]
+ ]
+}

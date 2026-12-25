@@ -1,0 +1,235 @@
+{
+"scale": 0.7201,
+"whistleScale": 1.0,
+"fallback": [],
+"segments": [
+[
+"1 cello slides up",
+0.0,
+2.85,
+-16
+],
+[
+"2 two pulls",
+3.533,
+4.933,
+-15
+],
+[
+"2-3 push, dead on the catch",
+4.65,
+6.05,
+-17
+],
+[
+"4 viola",
+7.68,
+10.0,
+-24
+],
+[
+"5 climb in 4 steps",
+10.05,
+12.5,
+-16
+],
+[
+"6 low plucks",
+12.65,
+15.367,
+-21
+],
+[
+"6 three nails",
+15.347,
+16.3,
+-18
+],
+[
+"7 HIS whistle",
+16.52,
+20.3,
+-17
+],
+[
+"7 plucked strings",
+16.5,
+20.3,
+-24
+],
+[
+"8 high bowed note",
+21.12,
+24.3,
+-28
+],
+[
+"8 low stroke",
+21.67,
+23.17,
+-18
+],
+[
+"9 backwards",
+24.4,
+26.62,
+-18
+],
+[
+"10 it sits down",
+28.1,
+30.0,
+-17
+],
+[
+"11 HIS whistle (glass)",
+30.733,
+32.733,
+-21
+],
+[
+"11 plucked",
+30.713,
+32.733,
+-30
+],
+[
+"12-13 HER tune, broken off",
+33.833,
+36.687,
+-20
+],
+[
+"14 one bent note",
+38.733,
+42.633,
+-26
+],
+[
+"14 dulcimer, two notes",
+41.37,
+42.633,
+-22
+],
+[
+"15-16 plucked",
+42.663,
+47.633,
+-25
+],
+[
+"15 HIS whistle, close",
+42.683,
+43.323,
+-17
+],
+[
+"15-16 HIS whistle goes on",
+44.283,
+47.633,
+-17
+],
+[
+"15 two pulls",
+43.533,
+44.933,
+-17
+],
+[
+"16 low strings rise",
+47.405,
+48.967,
+-15
+],
+[
+"17 HER tune, dulcimer, broken by the brush",
+48.967,
+53.147,
+-21
+],
+[
+"18 low stroke on the catch",
+53.327,
+55.027,
+-20
+],
+[
+"20 low plucks grow",
+58.567,
+62.067,
+-18
+],
+[
+"21 HER tune, fiddle alone, unfinished",
+62.567,
+66.567,
+-23
+],
+[
+"22 one low drum",
+68.317,
+70.317,
+-17
+],
+[
+"23 the line that never arrives",
+68.967,
+71.767,
+-16
+],
+[
+"24 five low strokes",
+72.257,
+74.667,
+-17
+],
+[
+"25-27 HER TUNE WHOLE",
+77.377,
+84.187,
+-18
+],
+[
+"27-28 run",
+84.187,
+86.267,
+-14
+],
+[
+"28 HIS whistle breaks off (last time)",
+87.677,
+88.147,
+-19
+],
+[
+"29 low pulse",
+88.233,
+90.733,
+-23
+],
+[
+"30 the faces turn",
+92.783,
+95.033,
+-13
+],
+[
+"31 the low stroke again",
+97.133,
+99.283,
+-21
+],
+[
+"32 grab",
+99.073,
+100.087,
+-14
+],
+[
+"33 the slide, slower",
+101.933,
+104.193,
+-18.5
+]
+]
+}

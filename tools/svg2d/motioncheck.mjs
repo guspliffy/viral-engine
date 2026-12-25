@@ -5,7 +5,8 @@
 // fixes on stills, so neither showed, and nothing in the engine measured motion on the render.
 // How: ffmpeg decodes the video once at 135x240 gray (one pass, ~10 s for 106 s); d[i] = mean absolute difference of frame i
 // against frame i-1, over the lower two thirds only (the top third holds the subtitles, so caption changes don't count).
-// The board's TIMELINE = [{id, at, end}] gives the cuts. Diffs within 2 frames of a cut (and across it) are ignored.
+// The board's TIMELINE = [{id, at, end}] gives the cuts, its CUTS = [seconds] (optional) the cuts inside a shot (framings A / B; 24 Dec 2026,
+// Red or blue: 6 of 16 SNAPs came from planned cuts). Diffs within 2 frames of a cut (and across it) are ignored.
 // Findings (all WARN, exit 0 always; a run of consecutive frames is one finding; time range = the frames that changed):
 //   SNAP       inside one shot, a diff > --snap (4) x the median diff of the 0.5 s before it (the shot's median when under 5
 //              frames precede it in the shot) AND >= SNAP_FLOOR (0.45 gray levels of 255): something jumped out of calm in
@@ -41,6 +42,11 @@ export function diffs(buf) {
   return d;
 }
 const median = (xs) => { const s = [...xs].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
+
+// a shot with cuts inside it -> one piece per picture, same id; a time on or outside the shot's own ends changes nothing
+export function splitAtCuts(shots, cuts = []) {
+  return shots.flatMap((s) => { const c = [...new Set(cuts)].filter((t) => t > s.at && t < s.end).sort((x, y) => x - y), e = [s.at, ...c, s.end]; return e.slice(1).map((end, i) => ({ ...s, at: e[i], end })); });
+}
 
 // d = per-frame diffs, shots = [{id, at, end}] (s). Returns [{ t0, t1, kind, id, msg }] sorted by time.
 export function check(d, shots, { fps = 30, hold = 1.5, snap = 4, snapFloor = SNAP_FLOOR, deadFloor = DEAD_FLOOR } = {}) {
@@ -121,10 +127,11 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   for (let i = 0; i < a.length; i++) a[i].startsWith("--") ? (o[a[i].slice(2)] = a[++i]) : pos.push(a[i]);
   const [video] = pos;
   if (!video) { console.error("usage: motioncheck.mjs <video.mp4> [--board <board.mjs>] [--speed 1.05] [--fps 30] [--hold 1.5] [--snap 4]  (no board: CUT_POP only)"); process.exit(2); }
-  let TIMELINE = [];
+  let TIMELINE = [], shotN = 0;
   if (o.board) {
-    ({ TIMELINE } = await import(pathToFileURL(resolve(o.board)).href));
-    if (!Array.isArray(TIMELINE)) throw new Error("board exports no TIMELINE");
+    const B = await import(pathToFileURL(resolve(o.board)).href);
+    if (!Array.isArray(B.TIMELINE)) throw new Error("board exports no TIMELINE");
+    shotN = B.TIMELINE.length; TIMELINE = splitAtCuts(B.TIMELINE, B.CUTS ?? []);
     const sp = +(o.speed || 1); // a posted-speed render: board times shrink by the speed
     if (sp !== 1) TIMELINE = TIMELINE.map((s) => ({ ...s, at: s.at / sp, end: s.end / sp }));
   }
@@ -132,5 +139,5 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const found = [...check(d, TIMELINE, { fps, hold: +o.hold, snap: +o.snap }), ...cutPops(d, { fps })].sort((x, y) => x.t0 - y.t0);
   for (const f of found) console.log(`${f.t0.toFixed(2)}-${f.t1.toFixed(2)} s  WARN ${f.kind}  shot ${f.id}  ${f.msg}`);
   const n = (k) => found.filter((f) => f.kind === k).length;
-  console.log(`motioncheck: ${found.length} findings (${n("SNAP")} SNAP, ${n("DEAD_HOLD")} DEAD_HOLD, ${n("CUT_POP")} CUT_POP) over ${(d.length / fps).toFixed(1)} s, ${TIMELINE.length} shots, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
+  console.log(`motioncheck: ${found.length} findings (${n("SNAP")} SNAP, ${n("DEAD_HOLD")} DEAD_HOLD, ${n("CUT_POP")} CUT_POP) over ${(d.length / fps).toFixed(1)} s, ${shotN} shots${TIMELINE.length > shotN ? ` + ${TIMELINE.length - shotN} cuts inside them` : ""}, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }

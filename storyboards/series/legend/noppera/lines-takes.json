@@ -1,0 +1,707 @@
+{
+"voices": {
+"N": {
+"cast": "narrator"
+},
+"M": {
+"cast": "father"
+},
+"W": {
+"cast": "woman"
+},
+"S": {
+"cast": "grandpa"
+},
+"D": {
+"cast": "deep-monster"
+},
+"Y": {
+"cast": "teen-boy"
+}
+},
+"say": {
+"L09": "A woman! Her face. It was, it was...",
+"L11": "A Nopperaboh. They have no face of their own.",
+"L16": "Haroo! Open the door!",
+"L17": "Sheeroh! What happened?",
+"L19": "That woman by the water! She wouldn't let go of me.",
+"L20": "Haroo... your hands.",
+"L22": "You're still shaking. Is it better, like this?",
+"L23": "Yes. Yes, that's better.",
+"L25": "Sheeroh! It's me!",
+"L29": "By the water! Two people! They have no... they have no faces!",
+"L48": "No! No, please! Don't go! Sheeroh!",
+"L109": "A woman! Her face. It was, it was...",
+"L111": "A Nopperaboh. They have no face of their own.",
+"L116": "Haroo! Open the door!",
+"L117": "Sheeroh! What happened?",
+"L119": "That woman by the water! She wouldn't let go of me.",
+"L120": "Haroo... your hands.",
+"L122": "You're still shaking. Is it better, like this?",
+"L123": "Yes. Yes, that's better.",
+"L125": "Sheeroh! It's me!",
+"L129": "By the water! Two people! They have no... they have no faces!",
+"L148": "No! No, please! Don't go! Sheeroh!",
+"L209": "A woman! Her face. It was, it was...",
+"L211": "A Nopperaboh. They have no face of their own.",
+"L216": "Haroo! Open the door!",
+"L217": "Sheeroh! What happened?",
+"L219": "That woman by the water! She wouldn't let go of me.",
+"L220": "Haroo... your hands.",
+"L222": "You're still shaking. Is it better, like this?",
+"L223": "Yes. Yes, that's better.",
+"L225": "Sheeroh! It's me!",
+"L229": "By the water! Two people! They have no... they have no faces!",
+"L248": "No! No, please! Don't go! Sheeroh!"
+},
+"lines": [
+[
+"L01",
+"N",
+"Never comfort a woman crying by the water.",
+"low, close"
+],
+[
+"L02",
+"M",
+"I only wanted to walk you home!",
+"frightened"
+],
+[
+"L03",
+"N",
+"Something in there was trying to scream.",
+"low, close"
+],
+[
+"L04",
+"N",
+"He tore himself loose and ran.",
+"low, close"
+],
+[
+"L05",
+"N",
+"Then, a light. A noodle seller.",
+"low, close"
+],
+[
+"L06",
+"S",
+"You're shaking. And there's blue on your sleeve.",
+"kind old man"
+],
+[
+"L07",
+"M",
+"That's my wife. She dyes cloth. Her hands are always blue.",
+"calmer, almost smiling"
+],
+[
+"L08",
+"S",
+"And what scared you?",
+"kind old man"
+],
+[
+"L09",
+"M",
+"A woman. Her face... it was...",
+"out of breath"
+],
+[
+"L10",
+"S",
+"Was it like this?",
+"kind old man"
+],
+[
+"L11",
+"N",
+"A Noppera-bo. They have no face of their own.",
+"low, close"
+],
+[
+"L12",
+"N",
+"And they can only take yours if you say yes.",
+"low, close"
+],
+[
+"L13",
+"D",
+"Was it like this?",
+"deep, muffled"
+],
+[
+"L14",
+"N",
+"He didn't say a word. That saved him.",
+"low, close"
+],
+[
+"L15",
+"N",
+"It didn't follow him. It didn't have to.",
+"low, close"
+],
+[
+"L16",
+"M",
+"Haru! Open the door!",
+"shouting"
+],
+[
+"L17",
+"W",
+"Shiro! What happened?",
+"warm, worried"
+],
+[
+"L18",
+"N",
+"She had a face.",
+"low, close"
+],
+[
+"L19",
+"M",
+"That woman by the water, she wouldn't let go of me.",
+"shaking"
+],
+[
+"L20",
+"M",
+"Haru... your hands.",
+"puzzled"
+],
+[
+"L21",
+"W",
+"I washed them.",
+"warm"
+],
+[
+"L22",
+"W",
+"You're still shaking. Is it better... like this?",
+"warm"
+],
+[
+"L23",
+"M",
+"Yes.",
+"relieved"
+],
+[
+"L24",
+"N",
+"The woman by the water was his wife.",
+"low, close"
+],
+[
+"L25",
+"W",
+"Shiro! It's me!",
+"desperate"
+],
+[
+"L26",
+"W",
+"She said yes, too.",
+"warm, too calm"
+],
+[
+"L27",
+"N",
+"And the noodle seller got a new face.",
+"low, close"
+],
+[
+"L28",
+"N",
+"This time, he didn't run.",
+"low, close"
+],
+[
+"L29",
+"Y",
+"By the water! Two people! They have no...",
+"out of breath"
+],
+[
+"L30",
+"M",
+"Was it like this?",
+"too calm"
+],
+[
+"L41",
+"W",
+"Yes. Yes. Yes, yes.",
+""
+],
+[
+"L42",
+"M",
+"Yes. Yes. Yes, yes.",
+""
+],
+[
+"L43",
+"S",
+"Yes. Yes. Yes, yes.",
+""
+],
+[
+"L44",
+"S",
+"You're still shaking. Is it better, like this?",
+""
+],
+[
+"L47",
+"M",
+"No! No, what is this?! What did you do?!",
+""
+],
+[
+"L48",
+"W",
+"No! No, please! Don't go! Shiro!",
+""
+],
+[
+"L101",
+"N",
+"Never comfort a woman crying by the water.",
+"low, close"
+],
+[
+"L102",
+"M",
+"I only wanted to walk you home!",
+"frightened"
+],
+[
+"L103",
+"N",
+"Something in there was trying to scream.",
+"low, close"
+],
+[
+"L104",
+"N",
+"He tore himself loose and ran.",
+"low, close"
+],
+[
+"L105",
+"N",
+"Then, a light. A noodle seller.",
+"low, close"
+],
+[
+"L106",
+"S",
+"You're shaking. And there's blue on your sleeve.",
+"kind old man"
+],
+[
+"L107",
+"M",
+"That's my wife. She dyes cloth. Her hands are always blue.",
+"calmer, almost smiling"
+],
+[
+"L108",
+"S",
+"And what scared you?",
+"kind old man"
+],
+[
+"L109",
+"M",
+"A woman. Her face... it was...",
+"out of breath"
+],
+[
+"L110",
+"S",
+"Was it like this?",
+"kind old man"
+],
+[
+"L111",
+"N",
+"A Noppera-bo. They have no face of their own.",
+"low, close"
+],
+[
+"L112",
+"N",
+"And they can only take yours if you say yes.",
+"low, close"
+],
+[
+"L113",
+"D",
+"Was it like this?",
+"deep, muffled"
+],
+[
+"L114",
+"N",
+"He didn't say a word. That saved him.",
+"low, close"
+],
+[
+"L115",
+"N",
+"It didn't follow him. It didn't have to.",
+"low, close"
+],
+[
+"L116",
+"M",
+"Haru! Open the door!",
+"shouting"
+],
+[
+"L117",
+"W",
+"Shiro! What happened?",
+"warm, worried"
+],
+[
+"L118",
+"N",
+"She had a face.",
+"low, close"
+],
+[
+"L119",
+"M",
+"That woman by the water, she wouldn't let go of me.",
+"shaking"
+],
+[
+"L120",
+"M",
+"Haru... your hands.",
+"puzzled"
+],
+[
+"L121",
+"W",
+"I washed them.",
+"warm"
+],
+[
+"L122",
+"W",
+"You're still shaking. Is it better... like this?",
+"warm"
+],
+[
+"L123",
+"M",
+"Yes.",
+"relieved"
+],
+[
+"L124",
+"N",
+"The woman by the water was his wife.",
+"low, close"
+],
+[
+"L125",
+"W",
+"Shiro! It's me!",
+"desperate"
+],
+[
+"L126",
+"W",
+"She said yes, too.",
+"warm, too calm"
+],
+[
+"L127",
+"N",
+"And the noodle seller got a new face.",
+"low, close"
+],
+[
+"L128",
+"N",
+"This time, he didn't run.",
+"low, close"
+],
+[
+"L129",
+"Y",
+"By the water! Two people! They have no...",
+"out of breath"
+],
+[
+"L130",
+"M",
+"Was it like this?",
+"too calm"
+],
+[
+"L141",
+"W",
+"Yes. Yes. Yes, yes.",
+""
+],
+[
+"L142",
+"M",
+"Yes. Yes. Yes, yes.",
+""
+],
+[
+"L143",
+"S",
+"Yes. Yes. Yes, yes.",
+""
+],
+[
+"L144",
+"S",
+"You're still shaking. Is it better, like this?",
+""
+],
+[
+"L147",
+"M",
+"No! No, what is this?! What did you do?!",
+""
+],
+[
+"L148",
+"W",
+"No! No, please! Don't go! Shiro!",
+""
+],
+[
+"L201",
+"N",
+"Never comfort a woman crying by the water.",
+"low, close"
+],
+[
+"L202",
+"M",
+"I only wanted to walk you home!",
+"frightened"
+],
+[
+"L203",
+"N",
+"Something in there was trying to scream.",
+"low, close"
+],
+[
+"L204",
+"N",
+"He tore himself loose and ran.",
+"low, close"
+],
+[
+"L205",
+"N",
+"Then, a light. A noodle seller.",
+"low, close"
+],
+[
+"L206",
+"S",
+"You're shaking. And there's blue on your sleeve.",
+"kind old man"
+],
+[
+"L207",
+"M",
+"That's my wife. She dyes cloth. Her hands are always blue.",
+"calmer, almost smiling"
+],
+[
+"L208",
+"S",
+"And what scared you?",
+"kind old man"
+],
+[
+"L209",
+"M",
+"A woman. Her face... it was...",
+"out of breath"
+],
+[
+"L210",
+"S",
+"Was it like this?",
+"kind old man"
+],
+[
+"L211",
+"N",
+"A Noppera-bo. They have no face of their own.",
+"low, close"
+],
+[
+"L212",
+"N",
+"And they can only take yours if you say yes.",
+"low, close"
+],
+[
+"L213",
+"D",
+"Was it like this?",
+"deep, muffled"
+],
+[
+"L214",
+"N",
+"He didn't say a word. That saved him.",
+"low, close"
+],
+[
+"L215",
+"N",
+"It didn't follow him. It didn't have to.",
+"low, close"
+],
+[
+"L216",
+"M",
+"Haru! Open the door!",
+"shouting"
+],
+[
+"L217",
+"W",
+"Shiro! What happened?",
+"warm, worried"
+],
+[
+"L218",
+"N",
+"She had a face.",
+"low, close"
+],
+[
+"L219",
+"M",
+"That woman by the water, she wouldn't let go of me.",
+"shaking"
+],
+[
+"L220",
+"M",
+"Haru... your hands.",
+"puzzled"
+],
+[
+"L221",
+"W",
+"I washed them.",
+"warm"
+],
+[
+"L222",
+"W",
+"You're still shaking. Is it better... like this?",
+"warm"
+],
+[
+"L223",
+"M",
+"Yes.",
+"relieved"
+],
+[
+"L224",
+"N",
+"The woman by the water was his wife.",
+"low, close"
+],
+[
+"L225",
+"W",
+"Shiro! It's me!",
+"desperate"
+],
+[
+"L226",
+"W",
+"She said yes, too.",
+"warm, too calm"
+],
+[
+"L227",
+"N",
+"And the noodle seller got a new face.",
+"low, close"
+],
+[
+"L228",
+"N",
+"This time, he didn't run.",
+"low, close"
+],
+[
+"L229",
+"Y",
+"By the water! Two people! They have no...",
+"out of breath"
+],
+[
+"L230",
+"M",
+"Was it like this?",
+"too calm"
+],
+[
+"L241",
+"W",
+"Yes. Yes. Yes, yes.",
+""
+],
+[
+"L242",
+"M",
+"Yes. Yes. Yes, yes.",
+""
+],
+[
+"L243",
+"S",
+"Yes. Yes. Yes, yes.",
+""
+],
+[
+"L244",
+"S",
+"You're still shaking. Is it better, like this?",
+""
+],
+[
+"L247",
+"M",
+"No! No, what is this?! What did you do?!",
+""
+],
+[
+"L248",
+"W",
+"No! No, please! Don't go! Shiro!",
+""
+]
+]
+}
