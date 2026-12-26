@@ -21,7 +21,7 @@ const quick = (s, a, b) => 1 - (1 - clamp((s - a) / (b - a))) ** 3;      // full
 const mixV = (a, b, u) => (Array.isArray(a) ? a.map((v, i) => mixV(v, b[i], u)) : lerp(a, b, u));
 const tk = (s, K, f = sm) => { if (s <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (s < K[i][0]) return mixV(K[i - 1][1], K[i][1], f((s - K[i - 1][0]) / (K[i][0] - K[i - 1][0]))); return K[K.length - 1][1]; };
 const hz = (s, f, p = 0) => Math.sin(s * f * 6.2832 + p), pulse = (s, a, len) => (s < a ? 0 : Math.exp(-(s - a) / len * 3) * clamp((s - a) / 0.034));
-const mk = (x, n, i = 0) => x.mark(n, i) - x.t0, mks = (x, n) => x.marks(n).map((q) => q - x.t0), wd = (x, id, n) => x.word(id, n) - x.t0, ve = (x, id) => x.voEnd(id) - x.t0;
+const mks = (x, n) => x.marks(n).map((q) => q - x.t0), mk = (x, n, i = 0) => mks(x, n)[i], wd = (x, id, n) => x.word(id, n) - x.t0, ve = (x, id) => x.voEnd(id) - x.t0;
 const shake = (s, at, a = 8) => { let dx = 0, dy = 0; for (const q of at) { const e = s < q ? 0 : a * (1 - clamp((s - q) / 0.25)) ** 1.5; dx += e * Math.sin((s - q) * 88 + 1.2); dy += e * Math.cos((s - q) * 71); } return [dx, dy]; };
 // THUMP (10, 35): 26 px up in two frames, falls, one bounce of 8, still after .45 s
 export const thump = (s, at) => { const q = s - at; return q < 0 || q > 0.45 ? 0 : tk(q, [[0, 0], [0.066, -26], [0.2, 0], [0.29, -8], [0.38, 0]], (u) => Math.sin(u * Math.PI / 2)); };
@@ -45,14 +45,14 @@ F.palm = (q) => {
 S[23] = (t, x) => {
   const s = x.s, [a, b] = mks(x, "scratch"), on = seg(s, a - 0.05, a + 0.05) * (1 - seg(s, b - 0.06, b + 0.04)), op = tk(s, [[0.2, 0], [1.0, 0.92], [1.3, 1]]), w = wd(x, "L15", 1);
   return ["palm", { t, talk: x.talk("L15", t), expr: { from: "eyesShut", to: "whisperFear", u: 0.0 }, look: [0, 0], blink: 0, shake: 0.35, roll: 20 + 2 * seg(s, 0.2, 1.1) + 1.5 * pulse(s, w, 0.5),
-    open: op, ang: tk(s, [[0.1, 104], [1.05, 124], [1.35, 121]]), palm: [tk(s, [[0.1, 575], [1.0, 558], [1.3, 560]]) + 2.2 * hz(s, 7.1) * op, tk(s, [[0.1, 1150], [1.0, 1218], [1.35, 1210]]) + 1.8 * hz(s, 8.3, 1)],
-    gap: 1 - on * (0.42 + 0.3 * hz(s, 5.2)), paws: [[-34 + 16 * hz(s, 3.1), on * (0.55 + 0.4 * hz(s, 5.2))], [22 + 16 * hz(s, 3.1, 2), on * (0.55 - 0.4 * hz(s, 5.2))]], cam: [lerp(1, 1.05, s / x.d), [560, 1160]] }];
+    open: op, ang: tk(s, [[0.1, 104], [1.05, 124], [1.35, 121]]), palm: [tk(s, [[0.1, 640], [1.0, 612], [1.3, 615]]) + 2.2 * hz(s, 7.1) * op, tk(s, [[0.1, 1150], [1.0, 1218], [1.35, 1210]]) + 1.8 * hz(s, 8.3, 1)],
+    gap: 1 - on * (0.42 + 0.3 * hz(s, 5.2)), paws: [[-34 + 16 * hz(s, 3.1), on * (0.55 + 0.4 * hz(s, 5.2))], [22 + 16 * hz(s, 3.1, 2), on * (0.55 - 0.4 * hz(s, 5.2))]], cam: [lerp(1, 1.05, s / x.d), [600, 1160]] }];
 };
 // 24 FIVE: still camera ----------------------------------------------------------------------------------------------------------------
 F.five = (q) => {
   const v = V.FIVE, R = RM.room("FIVE", { t: q.t, lampDown: 1, door: 0 }), f = LT.fiveFingers({ u: q.u, t: q.t });
-  const g = PP.person({ ...v.who.girl, t: q.t, pose: "lieEdge", expr: q.expr, look: q.look, blink: q.blink, shake: q.shake, hands: { right: { palm: v.hers, k: v.hw, open: 1, held: q.held } } });
-  return R.back + R.mid + f.back + g.svg + R.front + f.front + R.light;
+  const g = PP.person({ ...v.who.girl, t: q.t, pose: "lieEdge", expr: q.expr, look: q.look, blink: q.blink, shake: q.shake, sway: -0.3, hands: { right: { palm: v.hers, k: v.hw, open: 1, held: q.held } } });
+  return cam(R.back + R.mid + f.back + g.svg + R.front + f.front + R.light, [1.14, [560, 880]]);   // one size, no move
 };
 S[24] = (t, x) => {
   const s = x.s, p = mk(x, "palm"), [c0, c1] = mks(x, "close"), wide = quick(s, c1 - 0.12, c1 + 0.03);
@@ -63,7 +63,7 @@ S[24] = (t, x) => {
 const clasp = (o) => PP.heldHands({ squeeze: 1, sleeves: false, ...o });
 F.rise = (q) => {
   const v = V.RISE, [hxx, hy] = q.hands, h = clasp({ x: hxx, y: hy, k: v.who.girl.k * 1.05, t: q.t, a: [hxx - 170, hy - 10], b: [hxx + 190, hy + 10] });
-  const R = RM.room("RISE", { t: q.t, lampDown: 1, door: 0, lamp: q.lamp, shadows: [q.sh > 0.01 ? PP.shadowGirl({ x: q.shAt[0], y: q.shAt[1], k: q.shAt[2], yaw: -40, pose: "stand", braid: "back", idle: 0, fly: 0, t: 0, a: 0.5 * q.sh }) : ""] });
+  const R = RM.room("RISE", { t: q.t, lampDown: 1, door: 0, lamp: q.lamp, shadows: [q.sh > 0.01 ? RP.girlShadow({ x: q.shAt[0], y: q.shAt[1], k: q.shAt[2], a: 0.85 * q.sh }) : ""] });
   const th = LT.thing({ view: "rise", up: q.up, t: q.t, hand: [hxx, hy], ownHand: false, wrist: h.at.b, look: q.look, roll: q.roll, jaw: q.jaw });
   const g = PP.person({ ...v.who.girl, x: q.gx, lean: q.lean, t: q.t, pose: "sitUp", knees: true, expr: q.expr, shake: 0.8, headYaw: q.hy, pitch: q.pitch, look: [0.8, 0.1], light: lampAt(470, 1620, 0.45), hands: { right: { at: h.at.a, wrist: true, z: 0.9 } } });
   return cam(R.back + R.mid + th.back + g.svg + R.front + th.front + h.hands + R.light, q.cam);
@@ -107,9 +107,9 @@ F.doorin = (q) => {
   return cam(R.back + R.mid + th.back + th.front + g.front + g.hands + h.hands + R.front + R.light, q.cam);
 };
 S[28] = (t, x) => {
-  const s = x.s, B = mks(x, "bang"), go = B.reduce((a, q) => a + quick(s, q, q + 0.34), 0), hit = B.reduce((a, q) => Math.max(a, pulse(s, q, 0.22)), 0), last = B.filter((q) => q <= s).pop() ?? 0, sk = shake(s, B, 8), gx = 370 + 40 * go, k = 200, floor = 1760;
+  const s = x.s, B = mks(x, "bang"), go = B.reduce((a, q) => a + quick(s, q, q + 0.34), 0), hit = B.reduce((a, q) => Math.max(a, pulse(s, q, 0.22)), 0), last = B.filter((q) => q <= s).pop() ?? 0, sk = shake(s, B, 8), gx = 295 + 38 * go, k = 200, floor = 1760;
   return ["doorin", { t, bang: hit, dust: clamp((s - last) / 0.6), gap: 1 - 0.5 * hit, lamp: 1 - 0.35 * hit, k, floor, gx, hy: 66 + 8 * hit, roll: 4 * hit, pu: 0.8 + 0.2 * hit, sway: -0.2 * hit, fly: -0.12 * hit, expr: "effort", look: [0.8, 0.2 + 0.3 * hit],
-    hold: [gx - 205, 1130 + 4 * hz(s, 5)], hA: [gx + 60, 960], hB: [gx - 700, 1300], reach: [gx + 185 + 14 * hz(s, 1.4), 965 + 8 * hz(s, 1.1)], st: true, tx: gx - 340, ty: 1235, tk: 250, pull: 0.35 + 0.5 * hit, step: go * 0.5, tl: 1, cam: [1.05, [540, 1100], 70 + sk[0], sk[1]] }];
+    hold: [gx - 205, 1130 + 4 * hz(s, 5)], hA: [gx + 60, 960], hB: [gx - 700, 1300], reach: [gx + 185 + 14 * hz(s, 1.4), 965 + 8 * hz(s, 1.1)], st: true, tx: gx - 315, ty: 1225, tk: 262, pull: 0.35 + 0.5 * hit, step: go * 0.5, tl: 1, cam: [1.05, [540, 1100], 118 + sk[0], sk[1]] }];
 };
 // 29 KEY -------------------------------------------------------------------------------------------------------------------------------
 F.key = (q) => {
@@ -120,8 +120,8 @@ F.key = (q) => {
 };
 S[29] = (t, x) => {
   const s0 = x.s, grab = mk(x, "keyGrab"), [f0, f1] = mks(x, "face2"), kt = mk(x, "keyTurn"), s = s0 < kt + 0.12 ? s0 : s0 < kt + 0.29 ? kt + 0.12 : s0 - 0.17, tt = t - (s0 - s), sk = shake(s0, [kt], 5);
-  return ["key", { t: tt, li: lampAt(300, 1800, 0.4), u: s < kt ? tk(s, [[0, 0.02], [grab, 0.4], [grab + 0.1, 0.5], [kt - 0.05, 0.6]]) : lerp(0.6, 1, clamp((s - kt) / 0.1)), turn: clamp((s - kt - 0.02) / 0.08), f2: s > f0 - 0.02 ? 1 : 0, sx: tk(s, [[f0, -110], [f1, 178], [f1 + 0.2, 186]]), sy: 872, fur: tk(s, [[f0 + 0.1, 0.05], [f1 + 0.05, 1]], (u) => u), syaw: tk(s, [[f0, 50], [f1 + 0.12, 50], [f1 + 0.42, 8]]), sexpr: { from: "commandCalm", to: "wideSmile", u: 0 }, slook: tk(s, [[f1 + 0.05, [0.8, 0.45]], [f1 + 0.25, [0, 0]]]),
-    gx: 400 + 8 * quick(s, kt, kt + 0.1), roll: 2 + 3 * quick(s, kt, kt + 0.1), expr: "effort", look: [0.7, 0.55], cam: [lerp(1, 1.05, s / x.d), [500, 980], ...sk] }];
+  return ["key", { t: tt, li: lampAt(300, 1800, 0.4), u: s < kt ? tk(s, [[0, 0.02], [grab, 0.4], [grab + 0.1, 0.5], [kt - 0.05, 0.6]]) : lerp(0.6, 1, clamp((s - kt) / 0.1)), turn: clamp((s - kt - 0.02) / 0.08), f2: s > f0 - 0.02 ? 1 : 0, sx: tk(s, [[f0, -110], [f1 - 0.1, 168], [f1 + 0.2, 180]]), sy: 822, fur: tk(s, [[f0 + 0.1, 0.05], [f1 + 0.05, 1]], (u) => u), syaw: tk(s, [[f0, 42], [f1 - 0.1, 38], [f1 + 0.2, 4]]), sexpr: { from: "commandCalm", to: "wideSmile", u: 0 }, slook: tk(s, [[f1 - 0.1, [0.8, 0.45]], [f1 + 0.12, [0, 0]]]),
+    gx: 445 + 8 * quick(s, kt, kt + 0.1), roll: 2 + 3 * quick(s, kt, kt + 0.1), expr: "effort", look: [0.7, 0.55], cam: [lerp(1, 1.05, s / x.d), [500, 980], ...sk] }];
 };
 // 30 TWOGIRLS --------------------------------------------------------------------------------------------------------------------------
 const HL = { from: [560, 1420], col: E.lampPool, a: 0.4 };
@@ -133,7 +133,7 @@ F.girls30 = (q) => {
 };
 S[30] = (t, x) => {
   const s = x.s, o = mk(x, "doorOpen"), n = 3, sw = Math.sin(clamp((s - o - 0.1) / (x.d - o - 0.1)) * n * 6.2832) * seg(s, o + 0.05, o + 0.4), l = x.talk("L18", t), r = x.talk("L19", t), say = seg(s, wd(x, "L18", 0) - 0.12, wd(x, "L18", 0)), after = seg(s, ve(x, "L18") + 0.1, ve(x, "L18") + 0.5), ex = { from: after > 0 ? "crying" : "effort", to: "scream", u: after > 0 ? 1 - after : say }, bark = 14 * Math.max(0, hz(s, 2.2)) * seg(s, 0.8, 1.2);
-  return ["girls30", { t, lamp: 1, swing: sw, door: clamp((s - o + 0.03) / 0.13), left: { expr: ex, talk: l, look: [0.1, 0.5], tear: 0.95 }, right: { expr: ex, talk: r, look: [-0.1, 0.5], tear: 0.95 }, dog: { x: 545 + 12 * hz(s, 0.7), y: tk(s, [[o, 2250], [o + 0.24, 1560], [o + 0.4, 1600], [o + 0.6, 1590]], (u) => 1 - (1 - u) ** 2) - bark, headYaw: 176 + tk(s, [[0.9, 0], [1.2, 16], [1.8, 16], [2.1, -20], [2.8, -20], [3.1, 14]]) }, cam: [lerp(1.02, 1.1, quick(s, o, x.d)), [540, 1060], ...shake(s, [o + 0.06], 9)] }];
+  return ["girls30", { t, lamp: 1, swing: sw, door: clamp((s - o + 0.03) / 0.13), left: { expr: ex, talk: l, look: [0.1, 0.5], tear: 0.95 }, right: { expr: ex, talk: r, look: [-0.1, 0.5], tear: 0.95 }, dog: { x: 545 + 12 * hz(s, 0.7), y: tk(s, [[o, 2250], [o + 0.24, 1560], [o + 0.4, 1600], [o + 0.6, 1590]], (u) => 1 - (1 - u) ** 2) - bark, headYaw: 176 + tk(s, [[0.9, 0], [1.2, 16], [1.8, 16], [2.1, -20], [2.8, -20], [3.1, 14]]) }, cam: [lerp(1.1, 1.17, quick(s, o, x.d)), [540, 1120], ...shake(s, [o + 0.06], 9)] }];
 };
 // 35 the same picture, nearer, without him ---------------------------------------------------------------------------------------------
 F.girls35 = (q) => {
@@ -154,13 +154,13 @@ S[31] = (t, x) => {
 };
 // 32 SNIFF -----------------------------------------------------------------------------------------------------------------------------
 F.sniff = (q) => {
-  const v = V.SNIFF, R = RM.hall("SNIFF", { t: q.t }), li = lampAt(540, 1700, 0.35), one = (w, n, g) => PP.person({ ...w, y: w.y + q.gy, owner: n, t: q.t, pose: "lean", u: 1, headYaw: 62 * g, expr: "crying", tear: 1, look: [0.7 * g, 0.8], light: li, hands: { left: { at: g > 0 ? q.hL : q.hR, z: 0.45, pose: "flat", palm: "up", aim: [g, 0.1, 0.1] } } }), a = one(v.who.left, "real", 1), b = one(v.who.right, "copy", -1);
+  const v = V.SNIFF, h = clasp({ x: q.hold[0], y: q.hold[1], k: 300, t: q.t, a: [150, q.hold[1] - 150], b: [930, q.hold[1] - 150] }), R = RM.hall("SNIFF", { t: q.t }), li = lampAt(540, 1700, 0.35), one = (w, n, g) => PP.person({ ...w, y: w.y + q.gy, owner: n, t: q.t, pose: "lean", u: 1, headYaw: 62 * g, expr: "crying", tear: 1, look: [0.7 * g, 0.8], light: li, hands: { left: { at: g > 0 ? q.hL : q.hR, z: 0.45, pose: "flat", palm: "up", aim: [g, 0.1, 0.1] }, right: { at: g > 0 ? h.at.a : h.at.b, wrist: true, z: 0.9 } } }), a = one(v.who.left, "real", 1), b = one(v.who.right, "copy", -1);
   const d = DG.dog({ ...v.who.dog, x: q.dx, y: q.dy, pose: "sit", yaw: q.yaw * 0.25, headYaw: q.yaw, headPitch: q.pitch, headRoll: q.roll, t: q.t, expr: "unsure", look: q.look, sniff: q.sniff, light: li, rim: E.rimWarm, wag: 0 });
-  return cam(R.back + a.front + b.front + d.svg + a.hands + b.hands + R.front + R.light, q.cam);
+  return cam(R.back + a.front + b.front + d.svg + a.hands + b.hands + h.hands + R.front + R.light, q.cam);
 };
 S[32] = (t, x) => {
   const s = x.s, l = mk(x, "sniffL"), r = mk(x, "sniffR"), yaw = tk(s, [[l - 0.25, 0], [l, -52], [r - 0.35, -52], [r, 52], [r + 0.75, 52], [r + 1.05, 0]]), on = seg(s, l - 0.05, l + 0.08) * (1 - seg(s, r - 0.42, r - 0.3)) + seg(s, r - 0.05, r + 0.08) * (1 - seg(s, r + 0.65, r + 0.8));
-  return ["sniff", { t, yaw, dx: 540 + yaw * 0.5, dy: 1000 + 18 * on, pitch: 4 + 10 * on, roll: tk(s, [[r + 0.8, 0], [r + 1.2, 6]]), look: [yaw / 70, 0.2 * on], sniff: on, hL: [335, 1150 + 3 * hz(s, 5.5)], hR: [745, 1150 + 3 * hz(s, 5.5)], gy: 3 * hz(s, 0.6), cam: [lerp(1, 1.05, s / x.d), [540, 960]] }];
+  return ["sniff", { t, yaw, dx: 540 + yaw * 0.5, dy: 1000 + 18 * on, pitch: 4 + 10 * on, roll: tk(s, [[r + 0.8, 0], [r + 1.2, 6]]), look: [yaw / 70, 0.2 * on], sniff: on, hL: [318, 1205 + 3 * hz(s, 5.5)], hR: [762, 1205 + 3 * hz(s, 5.5)], hold: [540, 1440 + 3 * hz(s, 5)], gy: 3 * hz(s, 0.6), cam: [lerp(1, 1.05, s / x.d), [540, 960]] }];
 };
 // 33 TWOFACES: still camera -----------------------------------------------------------------------------------------------------------
 F.faces = (q) => { const v = V.TWOFACES, R = RM.room("TWOFACES", { t: q.t }), a = PP.person({ ...v.who.left, owner: "real", legs: false, t: q.t, light: LOWL, ...q.left }), b = PP.person({ ...v.who.right, owner: "copy", legs: false, t: q.t, light: LOWL, ...q.right }); return R.back + R.mid + b.svg + a.svg + R.front + R.light; };
@@ -177,9 +177,9 @@ S[34] = (t, x) => {
 };
 // 36 A lips off the teeth, B COVER ----------------------------------------------------------------------------------------------------
 F.cover = (q) => {
-  const v = V.COVER, li = lampAt(540, 1650, 0.4), R = RM.room("COVER", { t: q.t, lampDown: 1, door: 1, shadows: [DG.shadowDog({ x: 830, y: 470, k: 430, u: 0, yaw: -50, col: mix(M.boardD, E.black, 0.65), a: 0.6 * q.sh })] });
+  const v = V.COVER, li = lampAt(540, 1650, 0.4), lp = RP.lampProp({ x: 130, y: 1790, k: 250, ang: 104, t: q.t }), R = RM.room("COVER", { t: q.t, lampDown: 1, door: 1, lampProp: false, shadows: [DG.shadowDog({ x: 850, y: 420, k: 360, u: 0, yaw: -40, col: mix(M.boardD, E.black, 0.75), a: 0.8 * q.sh })] });
   const re = v.who.real, c = lit(li, () => PP.coverMouth({ x: re.x, y: re.y, k: re.k * 1.03, roll: re.roll, yaw: re.yaw, t: q.t, press: q.press, sleeve: false })), p = PP.pair({ shot: 36, t: q.t, light: li, cover: false, left: { ...q.left, hands: { R: { at: [re.x - 0.05 * re.k, re.y + 2.42 * re.k], z: 1.05, pose: "rest", aim: [-0.75, 0.4, 0.4], palm: "down", pole: [0.7, 0.7, 0.1] } } }, right: { ...q.right, hands: { R: { at: c.at.wrist, wrist: true, z: 0.95, pole: [0.3, 1, 0.45] } } } });
-  return cam(R.back + R.mid + p.svg + c.hand + R.front + R.light, q.cam);
+  return cam(R.back + R.mid + p.svg + c.hand + R.front + lp.svg + R.light + lp.light, q.cam);
 };
 S[36] = (t, x) => {
   const s = x.s;
@@ -199,17 +199,23 @@ S[38] = (t, x) => {
   const s = x.s;
   if (x.framing === "A") { const g = mk(x, "growlStop"), u = seg(s, g, g + 0.3); return ["dogface", { t, yaw: 0, pitch: tk(s, [[g, 7], [g + 0.35, 3], [0.73, 9]]), roll: 0, look: tk(s, [[g, [0, 0]], [g + 0.4, [0, 0.35]]]), expr: u < 1 ? { from: "snarl", to: "earsDown", u } : { from: "earsDown", to: "sad", u: seg(s, g + 0.3, g + 0.55) }, blink: 0, dx: 1.6 * hz(s, 21) * (1 - u), cam: [1.05, [540, 1000]] }]; }
   const f = t - x.f0, d = x.f1 - x.f0;
-  if (x.framing === "B") { const a = mk(x, "walk38") - (x.f0 - x.t0), n = who("DOORDOG", "dog"); return ["doordog", { t, dog: { ...n, pose: "walkAway", turn: clamp((f - a + 0.12) / 0.62), step: Math.max(0, f - a - 0.5) * 1.5, k: n.k * (1 - 0.16 * clamp((f - a - 0.45) / 0.4)), y: n.y + 26 * clamp((f - a - 0.45) / 0.4), expr: "earsDown", dt: 0 }, cam: [1.02, [540, 900]] }]; }
+  if (x.framing === "B") { const a = mk(x, "walk38") - (x.f0 - x.t0), n = who("DOORDOG", "dog"); return ["doordog", { t, dog: { ...n, pose: "walkAway", turn: clamp((f - a + 0.12) / 0.62), step: Math.max(0, f - a - 0.5) * 1.8, recede: 0.4, x: tk(f, [[a - 0.12, 560], [a + 0.18, 365], [a + 0.5, 450], [d, 470]]), k: n.k * (1 - 0.14 * clamp((f - a - 0.45) / 0.4)), y: n.y + 14 * clamp((f - a - 0.45) / 0.4), expr: "earsDown", ...(f > a + 0.5 ? { headYaw: tk(f, [[a + 0.5, 152], [a + 0.72, 84]]) } : {}) }, cam: [1.02, [540, 900]] }]; }
   return ["eyes", { t, yaw: tk(f, [[0, 6], [0.8, 20]]), roll: 1.5 * seg(f, 0.2, 0.8), look: tk(f, [[0, [0.35, 0.1]], [0.75, [0.95, 0.1]]]), blink: 0.95 * Math.sin(Math.PI * clamp((f - 0.42) / 0.16)), cam: [lerp(1, 1.05, f / d), [540, 940]] }];
 };
 // 39 HALLEND ---------------------------------------------------------------------------------------------------------------------------
+// the dog's tongue out of her wide smile: comes out, hangs, reaches over, wipes once up the real one's cheek. u 0..1
+const tongueTo = (u, m, L, t) => {
+  if (u <= 0.02) return "";
+  const ex = Math.max(L.eyeL[0], L.eyeR[0]), lo = [L.chin[0] + 88, L.chin[1] - 14], hi = [ex + 24, Math.min(L.eyeL[1], L.eyeR[1]) - 40], a = [m[0] - 14, m[1] + 74], tip = tk(u, [[0, [m[0] - 2, m[1] + 16]], [0.34, a], [0.55, lo], [1, hi]]), e = seg(u, 0.3, 0.55), mid = [lerp(m[0] - 2, (m[0] + tip[0]) / 2 + 6, e), lerp((m[1] + tip[1]) / 2, Math.max(m[1], tip[1]) + 46, e)];
+  return LT.lhTongue({ path: [[m[0], m[1] + 2], [lerp(m[0], mid[0], 0.55), lerp(m[1], mid[1], 0.7)], mid, [lerp(mid[0], tip[0], 0.55), lerp(mid[1], tip[1], 0.45)], tip], w: 36, t });
+};
 F.hallend = (q) => {
-  const v = V.HALLEND, R = RM.hall("HALLEND", { t: q.t, door: q.door }), li = { from: [565, 1262], col: E.lampPool, a: 0.4 }, p = q.door > 0.03 ? PP.pair({ shot: 39, t: q.t, light: li, left: q.left, right: q.right }) : { svg: "" }, d = DG.dog({ ...v.who.dog, pose: "lieGuard", t: q.t, headYaw: q.yaw, headPitch: q.pitch, headRoll: q.roll, look: q.look, expr: "alert", earL: q.ears, earR: q.ears, rim: E.rimWarm, rimFrom: [0, -1], light: { from: [540, 400] } });
-  return cam(R.back + RP.clipTo(R.at.doorClip, p.svg) + R.mid + d.svg + R.front + R.light, q.cam);
+  const v = V.HALLEND, R = RM.hall("HALLEND", { t: q.t, door: q.door }), li = { from: [565, 1262], col: E.lampPool, a: 0.4 }, p = q.door > 0.03 ? PP.pair({ shot: 39, t: q.t, light: li, left: { x: 420, y: 790, k: 236, ...q.left }, right: { x: 645, y: 735, k: 242, expr: "wideSmile", ...q.right }, hold: [512, 1085] }) : null, d = DG.dog({ ...v.who.dog, pose: "lieGuard", t: q.t, headYaw: q.yaw, headPitch: q.pitch, headRoll: q.roll, look: q.look, expr: "alert", earL: q.ears, earR: q.ears, rim: E.rimWarm, rimFrom: [0, -1], light: { from: [540, 400] } });
+  return cam(R.back + RP.clipTo(R.at.doorClip, p ? p.svg + tongueTo(q.tongue, p.right.at.mouth, p.left.at, q.t) : "") + R.mid + d.svg + R.front + R.light, q.cam);
 };
 S[39] = (t, x) => {
   const s = x.s, a = mk(x, "smile39"), b = mk(x, "tongue39"), f = mk(x, "doorFall"), c = mk(x, "doorClick");
-  return ["hallend", { t, door: 1 - clamp((s - f) / (c - f)) ** 1.8, left: { look: [0, 0.3], blink: 0, shake: 0.5 }, right: { smile: seg(s, a, a + 0.4), tongue: tk(s, [[b, 0], [b + 0.35, 0.55], [b + 0.8, 1], [b + 1.0, 0.8]]), look: [0, 0.1], blink: 0 }, yaw: tk(s, [[0, -8], [0.9, -8], [1.3, 4]]), pitch: tk(s, [[0, 4], [0.5, -2]]), roll: 1.5 * hz(s, 0.3), look: [0, 0], ears: 0.25 + 0.5 * pulse(s, a + 0.1, 0.5) - 0.5 * pulse(s, c, 0.4), cam: [lerp(1, 1.06, sm(s / 2.6)), [545, 1000], ...shake(s, [c], 6)] }];
+  return ["hallend", { t, door: 1 - clamp((s - f) / (c - f)) ** 1.8, left: { look: [0, 0.3], blink: 0, shake: 0.5 }, right: { smile: seg(s, a, a + 0.4), look: [0, 0.1], blink: 0 }, tongue: tk(s, [[b, 0], [b + 0.28, 0.4], [b + 0.42, 0.52], [b + 0.92, 1]]), yaw: tk(s, [[0, -8], [0.9, -8], [1.3, 4]]), pitch: tk(s, [[0, 4], [0.5, -2]]), roll: 1.5 * hz(s, 0.3), look: [0, 0], ears: 0.25 + 0.5 * pulse(s, a + 0.1, 0.5) - 0.5 * pulse(s, c, 0.4), cam: [lerp(1, 1.06, sm(s / 2.6)), [545, 1000], ...shake(s, [c], 6)] }];
 };
 
 export const stateOf = (shot, t, x) => S[shot](t, x);
