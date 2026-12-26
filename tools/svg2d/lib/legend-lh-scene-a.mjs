@@ -91,7 +91,16 @@ function sideF(q) {   // q: t, z, at, bump, dog, girl, nose
   const v = V.BEDSIDE, t = q.t, R = RM.room("BEDSIDE", { t, lampDown: 0, door: 1, bump: q.bump ?? 0 }), d = DG.dog({ ...v.who.dog, t, pose: "stand", ...RIMD, ...q.dog }), g = PP.person({ t, pose: "sitUp", light: LAMP, ...q.girl }), n = q.muz ? muzzleUp(q.muz, t) : "";
   return cam(q.z, q.at, R.back + d.svg + R.mid + g.front + g.hands + n + R.front + R.light + motes(t, 120, 430, 760, 1250, 14, 0.5, 7));
 }
-SHOT[4] = (t, x) => { const s = x.s, bp = mk(x, "bump"), up = snap(s, -0.08, 0.3), v = V.BEDSIDE.who.girl, b = tk(s, [[bp, 0], [bp + 0.13, 1], [bp + 0.26, 0.86], [bp + 0.5, 0]]), dn = seg(s, bp + 0.05, bp + 0.22);
+// 4 B: down on the floor, near: she has pulled her hand away and the muzzle of frame 0 comes out of the black after it, sniffs, licks its own lips
+function snoutF(t, x) {
+  const v = V.FLOOR, s = t - x.f0, d = x.f1 - x.f0, so = x.mark("snoutOut") - x.f0, u = snap(s, so - 0.03, so + 0.3), li = clamp((s - so - 0.42) / 0.4), on = Math.sin(Math.PI * li), R = RM.room("FLOOR", { t, lampDown: 0, door: 1 });
+  const sn = hz(s, 5.5) * seg(s, so + 0.2, so + 0.3) * (1 - seg(s, so + 0.36, so + 0.46)), N = [lerp(300, 628, u) + 5 * sn + 10 * seg(s, so + 0.3, so + 0.5), lerp(1322, 1262, u) - 7 * sn - 8 * on], S0 = 1.12, h = [N[0] + lerp(-6, 58, on), N[1] + lerp(150, 34, on)];
+  const m = LT.muzzle({ k: 430 * S0, hand: h, x: N[0] - h[0] + 111.4 * S0, y: N[1] - h[1] + 35.7 * S0, lick: 0.3 + 0.32 * li, t, light: lerp(0.1, 1, clamp(u * 1.4)), tongue: on > 0.03 ? 1 : 0 });
+  const g = DG.dog({ ...v.who.dog, t, pose: "stand", ...RIMD, look: [-0.5, 0.6], headYaw: -20, headPitch: 6, blink: 0 }), hx = 520, hy = 552 + 3 * hz(s, 0.5);
+  const her = PP.person({ x: hx, y: hy, k: 210, yaw: 40, t, pose: "sitUp", knees: true, seat: 942, light: LAMP, headYaw: 50, expr: "whisperFear", look: [0.95, 0], blink: 0 });
+  return cam(lerp(1.42, 1.5, s / d), [690, 1330], R.back + g.svg + R.mid + R.front + her.svg + m.back + m.front + R.light + motes(t, 400, 620, 900, 1300, 12, 0.5, 5));
+}
+SHOT[4] = (t, x) => { if (x.framing === "B") return snoutF(t, x); const s = x.s, bp = mk(x, "bump"), up = snap(s, -0.08, 0.3), v = V.BEDSIDE.who.girl, b = tk(s, [[bp, 0], [bp + 0.13, 1], [bp + 0.26, 0.86], [bp + 0.5, 0]]), dn = seg(s, bp + 0.05, bp + 0.22);
   const y = v.y + 190 * (1 - up) - 34 * b + 3 * hz(s, 0.5), cx = v.x - 40 * (1 - up) - 10 * b;
   return sideF({ t, z: lerp(1, 1.05, s / x.d), at: [560, 900], bump: b, dog: { look: [-0.7, 0.2], blink: 0 }, girl: { ...v, x: cx, y, roll: 16 * (1 - up) - 5 * b, headYaw: lerp(48, 30, dn), pitch: 14 * dn, bow: 6 * (1 - up), expr: ex(s, [[0, "stopped"], [0.08, "whisper", 0.2], [bp + 0.04, "whisperFear", 0.2]]), talk: x.talk("L02", t), look: tk(s, [[bp + 0.05, [0.85, -0.05]], [bp + 0.18, [0.35, 1]]]), sway: 0.2 * (1 - up) + 0.1 * b, hands: { right: { at: [cx - 60, y + 330 + 6 * hz(s, 0.5)], z: 0.75, pose: "fist", palm: "us" }, left: { at: [cx + 78, y + 385], z: 0.7, pose: "rest" } } } }); };
 SHOT[6] = (t, x) => { const s = x.s, no = mk(x, "nose"), li = all(x, "lick").map((a) => a - x.t0).find((a) => a > 0), v = V.BEDSIDE.who.girl6, slide = seg(s, no + 0.5, li - 0.15), up = seg(s, no - 0.12, no + 0.4), hit = pulse(s, li, 0.6), hand = [424 + 6 * hit, 1128 + 8 * hit];
