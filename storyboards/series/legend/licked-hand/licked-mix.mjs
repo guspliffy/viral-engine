@@ -131,6 +131,8 @@ cloth(S(4, 0.02), -13, 0, 0.4); one("dr-mattress-creak", S(4, 0.05), -20, 0.8, {
 // ==== 6: it sniffs along the sheet to her hand
 // 4B: the muzzle comes out and looks for the hand: near, wet sniffs, one lick over its own lips
 { const t = m1("snoutOut"); [0, 0.17, 0.38, 0.55].forEach((q, j) => cut("dog-sniff", 0, [0.86, 1.04, 1.21, 1.40][j], t + 0.04 + q, -8 - j, 0.15, rate(0.8), 0.05, 0.008)); one("fx:nose-1", t + 0.72, -12, 0.24, { on: true, fi: 0.03 }); }
+// 5: he comes in with a low growl: is THAT the wrong one?
+one("fx:growl-1", S(5, 0.08), -15, 0.9, { on: true, fi: 0.08, fo: 0.2 });
 { const t = m1("nose"), z = inShot("lick", 6)[0]; for (let x = t, i = 0; x < z - 0.22; x += 0.19 + 0.02 * (i % 3), i++) cut("dog-sniff", 0, [0.86, 1.04, 1.21][i % 3], x, -11 + i * 0.5, 0.15, i % 2 ? rate(0.92) : rate(0.85), 0.05, 0.008); one("s2-sheet", t + 0.05, -20, 1.2, { take: 2, on: true, fi: 0.1 }); one("fx:nose-1", z - 0.2, -14, 0.24, { on: true, fi: 0.03 }); breath("gasp", 0, z + 0.32, -18, 0.4); }
 // ==== 7-8: her breath, close; nothing else moves
 breath("breath-scared", 0, S(7, 0.0), -24, 0.9); breath("s2-scared", 2, VE("L04", 0.05), -18, 0.6); breath("s2-scared", 4, VE("L05", 0.08), -19, 0.5); cloth(S(8, 0.05), -27, 1, 0.4);

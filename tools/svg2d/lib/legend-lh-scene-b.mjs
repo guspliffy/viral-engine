@@ -64,7 +64,7 @@ F.rise = (q) => {
   const v = V.RISE, [hxx, hy] = q.hands, h = clasp({ x: hxx, y: hy, k: v.who.girl.k * 1.05, t: q.t, a: [hxx - 170, hy - 10], b: [hxx + 190, hy + 10] });
   const R = RM.room("RISE", { t: q.t, lampDown: 1, door: 0, lamp: q.lamp, shadows: [q.sh > 0.01 ? RP.girlShadow({ x: q.shAt[0], y: q.shAt[1], k: q.shAt[2], a: 0.85 * q.sh }) : ""] });
   const th = LT.thing({ view: "rise", up: q.up, t: q.t, hand: [hxx, hy], ownHand: false, wrist: h.at.b, look: q.look, roll: q.roll, jaw: q.jaw });
-  const g = PP.person({ ...v.who.girl, x: q.gx, lean: q.lean, t: q.t, pose: "sitUp", knees: true, expr: q.expr, shake: 0.8, headYaw: q.hy, pitch: q.pitch, look: [0.8, 0.1], light: lampAt(470, 1620, 0.45), hands: { right: { at: h.at.a, wrist: true, z: 0.9 } } });
+  const g = PP.person({ ...v.who.girl, x: q.gx, lean: q.lean, t: q.t, pose: "sitUp", knees: true, blink: 0, expr: q.expr, shake: 0.8, headYaw: q.hy, pitch: q.pitch, look: [0.8, 0.1], light: lampAt(470, 1620, 0.45), hands: { right: { at: h.at.a, wrist: true, z: 0.9 } } });
   return cam(R.back + R.mid + th.back + g.svg + R.front + th.front + h.hands + R.light, q.cam);
 };
 S[25] = (t, x) => {
@@ -133,7 +133,7 @@ F.girls30 = (q) => {
 S[30] = (t, x) => {
   const s = x.s, o = mk(x, "doorOpen"), n = 3, sq = (q) => { const v = Math.sin(clamp((q - o - 0.1) / (x.d - o - 0.1)) * n * 6.2832); return Math.sign(v) * Math.abs(v) ** 0.7 * seg(q, o + 0.05, o + 0.4); }, sw = sq(s), sv = clamp((sq(s + 0.02) - sq(s - 0.14)) / 0.9, -1, 1),   // one jerk after the other; the hair comes after
     l = x.talk("L18", t), r = x.talk("L19", t), say = seg(s, wd(x, "L18", 0) - 0.12, wd(x, "L18", 0)), after = seg(s, ve(x, "L18") + 0.1, ve(x, "L18") + 0.5), ex = { from: after > 0 ? "crying" : "effort", to: "scream", u: after > 0 ? 1 - after : say }, bark = 14 * Math.max(0, hz(s, 2.2)) * seg(s, 0.8, 1.2);
-  return ["girls30", { t, lamp: 1, swing: sw, door: clamp((s - o + 0.03) / 0.13), left: { x: 372, wide: 1, lean: 11 * sw - 3, fly: -0.3 * sv, sway: -0.45 * sv, shake: 0.6, expr: ex, talk: l, look: [0.1, 0.5], tear: 0.95 }, right: { x: 722, wide: 1, lean: 11 * sw + 3, fly: -0.3 * sv, sway: -0.45 * sv, shake: 0.6, expr: ex, talk: r, look: [-0.1, 0.5], tear: 0.95 }, dog: { x: 545 + 12 * hz(s, 0.7), y: tk(s, [[o, 2250], [o + 0.24, 1560], [o + 0.4, 1600], [o + 0.6, 1590]], (u) => 1 - (1 - u) ** 2) - bark, headYaw: 176 + tk(s, [[0.9, 0], [1.2, 16], [1.8, 16], [2.1, -20], [2.8, -20], [3.1, 14]]) }, cam: [lerp(1.04, 1.1, quick(s, o, x.d)), [545, 1120], ...shake(s, [o + 0.06], 9)] }];
+  return ["girls30", { t, lamp: 1, swing: sw, door: clamp((s - o + 0.03) / 0.13), left: { x: 372, wide: 1, lean: 11 * sw - 3, fly: -0.1 * sv, sway: -0.45 * sv, shake: 0.6, expr: ex, talk: l, look: [0.1, 0.5], tear: 0.95 }, right: { x: 722, wide: 1, lean: 11 * sw + 3, fly: -0.1 * sv, sway: -0.45 * sv, shake: 0.6, expr: ex, talk: r, look: [-0.1, 0.5], tear: 0.95 }, dog: { x: 545 + 12 * hz(s, 0.7), y: tk(s, [[o, 2250], [o + 0.24, 1560], [o + 0.4, 1600], [o + 0.6, 1590]], (u) => 1 - (1 - u) ** 2) - bark, headYaw: 176 + tk(s, [[0.9, 0], [1.2, 16], [1.8, 16], [2.1, -20], [2.8, -20], [3.1, 14]]) }, cam: [lerp(1.04, 1.1, quick(s, o, x.d)), [545, 1120], ...shake(s, [o + 0.06], 9)] }];
 };
 // 35 the same picture, nearer; he has just sat down at the lower left: they both = he and she ---------------------------------------------------------------------------------------------
 F.girls35 = (q) => {
@@ -201,7 +201,7 @@ S[38] = (t, x) => {
   if (x.framing === "A") { const g = mk(x, "growlStop"), u = seg(s, g, g + 0.3); return ["dogface", { t, yaw: 0, pitch: tk(s, [[g, 7], [g + 0.35, 3], [0.73, 9]]), roll: 0, look: tk(s, [[g, [0, 0]], [g + 0.4, [0, 0.35]]]), expr: u < 1 ? { from: "snarl", to: "earsDown", u } : { from: "earsDown", to: "sad", u: seg(s, g + 0.3, g + 0.55) }, blink: 0, dx: 1.6 * hz(s, 21) * (1 - u), cam: [1.05, [540, 1000]] }]; }
   const f = t - x.f0, d = x.f1 - x.f0;
   if (x.framing === "B") return ["doordog", { t, lampDown: 1, z: 1.02, at: [560, 900], ...DOORLEAVE(f * 1.35, -0.1, { d: 1.45 * d, back: 0.93, k1: 150 }) }];   // shot 18's walk, a third faster: the mark walk38 is his second step
-  return ["eyes", { t, yaw: tk(f, [[0, 6], [0.8, 20]]), roll: 1.5 * seg(f, 0.2, 0.8), look: tk(f, [[0, [0.35, 0.1]], [0.75, [0.95, 0.1]]]), blink: 0.95 * Math.sin(Math.PI * clamp((f - 0.42) / 0.16)), cam: [lerp(1, 1.05, f / d), [540, 940]] }];
+  return ["eyes", { t, yaw: tk(f, [[0, 6], [0.8, 20]]), roll: 1.5 * seg(f, 0.2, 0.8), look: tk(f, [[0, [0.35, 0.1]], [0.75, [0.95, 0.1]]]), blink: 0, cam: [lerp(1, 1.05, f / d), [540, 940]] }];
 };
 // 39 HALLEND ---------------------------------------------------------------------------------------------------------------------------
 // the dog's tongue out of her wide smile: comes out, hangs far down, lies against the real one's chin, wipes slowly up over the cheek to the temple and leaves it wet. u 0..1 (.34 hangs, .5 lies on the chin, 1 = temple)
