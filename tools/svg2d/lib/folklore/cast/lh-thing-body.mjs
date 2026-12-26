@@ -115,7 +115,7 @@ export function dogBody(o) {
   let fore = K.furry(lo, C.wfur, fg, 3.8) + paw(K, [wr[0], wr[1]], C, { long: sm(.2, .8, b) }) + K.slime(F.at(.3, .1), 44, 9, 88) + K.slime(F.at(.76, -.3), 38, 6, 104) + K.spit(F.at(.66, -1.1), 46 + 14 * Math.sin(t * 1.1), 2.6);
   // ---- the arm that is already hers. It never lets go.
   let arm = "", handSvg = "", at = {};
-  const sh = P.sh, hd = hand ?? [292, 852], va = (Math.atan2(hd[1] - sh[1], hd[0] - sh[0]) + 2 * Math.PI) % (2 * Math.PI), hs = o.handS ?? 78, wrist = [hd[0] - Math.cos(va * .35 + Math.PI * .65) * hs * .72, hd[1] - Math.sin(va * .35 + Math.PI * .65) * hs * .72];
+  const sh = P.sh, hd = hand ?? [292, 852], va = (Math.atan2(hd[1] - sh[1], hd[0] - sh[0]) + 2 * Math.PI) % (2 * Math.PI), hs = o.handS ?? 78, wrist = o.wristAt ?? [hd[0] - Math.cos(va * .35 + Math.PI * .65) * hs * .72, hd[1] - Math.sin(va * .35 + Math.PI * .65) * hs * .72];
   {
     const eb = ik(sh, wrist, P.arm[0], P.arm[1], -1), A = ribbon([sh, eb, wrist], [[0, 40, 40], [.25, 37, 36], [.5, 33, 34], [.75, 27, 28], [.9, 27, 29], [.94, 30, 32]], { m: 9 }), cu = .93, so = [...A.edge(1, 0, cu, 13), ...A.edge(-1, 0, cu, 13).reverse()], furU = lerp(.42, 0, sm(.36, .5, b));
     at.elbow = W(eb); at.wrist = W(wrist);
