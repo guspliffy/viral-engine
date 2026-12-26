@@ -40,7 +40,7 @@ const lean = (P) => ({ ...P, base: P, draw: ((d) => (st, cam) => { const r = d(s
 export function makeGirl(o = {}) {
   const { M } = LH, z = o.size ?? 1, s0 = 0.4 * (o.short ?? 0), SK = { f: mixc(M.skin, M.skinL, 0.35), s: M.skinS, l: M.skinL }, prop = grow(squat(GIRL_PROP, s0), z), py = colour(M.pyj, M.pyjS, M.pyjL), dk = mixc(M.pyjS, INK, 0.4);
   return lean(person({
-    id: o.id ?? "girl", kind: "child", prop, handLen: 0.44 * z, headSize: z, skin: SK, hangOut: 0.2 * z, neckR: 0.128 * z, rings: ringsFor(prop, shaped(SHAPE, GIRL_PROP, s0), { w: z, d: z, n: 17 }), faces: feelings(B0, LH_EXPR, "calm", {}, 1),
+    id: o.id ?? "girl", kind: "child", prop, handLen: 0.44 * z, headSize: z, skin: SK, hangOut: 0.2 * z, neckR: 0.116 * z, rings: ringsFor(prop, shaped(SHAPE, GIRL_PROP, s0), { w: z, d: z, n: 17 }), faces: feelings(B0, LH_EXPR, "calm", {}, 1),
     top: { c: py, marks: (q) => { const { S, n, k, w } = q, F = w * 0.62, lt = (q.cam.lt ?? 1) >= 0 ? 1 : -1, m = S.at(n * 0.5).mid, si = (q.st.pose.side ?? 0) / 14, bd = clamp((q.st.pose.bend ?? 0) / 16);
       // one big hand-cut shadow on the side away from the lamp, then few broad folds where the body bends, then the ink of the cloth
       const cut = (v) => 30 + 13 * Math.sin(v * 7.3 + 0.8) + 7 * Math.sin(v * 17), big = lt > 0 ? S.patch(m - 92, (v) => m - cut(v), 0, n * 0.95, 14) : S.patch((v) => m + cut(v), m + 92, 0, n * 0.95, 14), sh = mixc(M.pyj, M.pyjS, 0.72), fo = (L, r, c = sh) => cline(S, L, c, r * k * z, 0.06);

@@ -148,11 +148,10 @@ function points(u, cam, head) {
 
 const thinK = (k) => lerp(1, 0.66, clamp((k - 230) / 400)), scaleInk = (s, f) => (Math.abs(f - 1) < 0.01 ? s : s.replace(/stroke-width="([\d.]+)"/g, (m, v) => `stroke-width="${R1(v * f)}"`));
 const finish = (o, u) => (s) => scaleInk(slim(plaster(o.rim ? rimmed(s, o.rim, 0.02 * o.k * u.lx) : s, o.k)), thinK(o.k));
-const noStub = (s) => { const i = s.search(/<defs><path id="mba/); return i > 0 ? s.slice(i) : s; };   // only the sleeve: the hand is another drawing
 // the arms that lie over things
 function overArms(u, cam, fin) {
   const { st } = u, no = { ...st.P, head: () => ({ back: "", front: "", at: {} }), hang: undefined }; let hands = "", wrists = ""; const arm1 = (Q, P) => quiet("__LEGLOG", true, () => fin(oneArm(scene([{ ...st, P: armsOnly(P), hide: { L: Q !== "L", R: Q !== "R" } }], [], cam).svg)));
-  for (const S of ["L", "R"]) { const Q = u.mine(S), v = u.over[Q]; if (v === true) hands += arm1(Q, no); else if (v === "wrist") wrists += noStub(arm1(Q, { ...no, handLen: 0.02 })); }
+  for (const S of ["L", "R"]) { const Q = u.mine(S), v = u.over[Q]; if (v === true) hands += arm1(Q, no); else if (v === "wrist") wrists += arm1(Q, { ...no, handLen: 0.02 }); }
   return { hands, wrists };
 }
 function draw1(o, u) {
