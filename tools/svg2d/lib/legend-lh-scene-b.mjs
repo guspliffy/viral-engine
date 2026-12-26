@@ -101,14 +101,14 @@ S[27] = (t, x) => {
 F.doorin = (q) => {
   const R = RM.room("DOORIN", { t: q.t, lampDown: 1, door: 0, bang: q.bang, dustU: q.dust, gapLight: q.gap, lamp: q.lamp });
   const h = clasp({ x: q.hold[0], y: q.hold[1], k: q.k * 1.02, t: q.t, a: q.hA, b: q.hB });
-  const th = LT.thing({ view: "drag", x: q.tx, y: q.ty, k: q.tk, step: q.step, pull: q.pull, t: q.t, hand: q.hold, ownHand: false, wrist: h.at.b, light: q.tl });
+  const th = LT.thing({ view: "drag", x: q.tx, y: q.ty, k: q.tk, tall: q.tall, step: q.step, pull: q.pull, t: q.t, hand: q.hold, ownHand: false, wrist: h.at.b, light: q.tl });
   const g = PP.person({ owner: "girl", x: q.gx, y: 0, floor: q.floor, k: q.k, yaw: 62, headYaw: q.hy, roll: q.roll, t: q.t, pose: "pull", toward: 1, u: q.pu, expr: q.expr, look: q.look, sway: q.sway, fly: q.fly, light: lampAt(420, 1640, 0.45), hands: { left: { at: q.reach, stretch: q.st, pose: "flat", aim: [1, -0.1, 0], palm: "down" }, right: { at: h.at.a, wrist: true, stretch: true } } });
   return cam(R.back + R.mid + R.front + th.back + th.front + g.front + g.hands + h.hands + R.light, q.cam);
 };
 S[28] = (t, x) => {
-  const s = x.s, B = mks(x, "bang"), go = B.reduce((a, q) => a + quick(s, q, q + 0.34), 0), hit = B.reduce((a, q) => Math.max(a, pulse(s, q, 0.22)), 0), last = B.filter((q) => q <= s).pop() ?? 0, sk = shake(s, B, 8), gx = 330 + 37 * go, k = 200, floor = 1760;
+  const s = x.s, B = mks(x, "bang"), go = B.reduce((a, q) => a + quick(s, q, q + 0.34), 0), hit = B.reduce((a, q) => Math.max(a, pulse(s, q, 0.22)), 0), last = B.filter((q) => q <= s).pop() ?? 0, sk = shake(s, B, 8), gu = go / 4, gx = 410 + 80 * gu, k = 175, floor = 1760;
   return ["doorin", { t, bang: hit, dust: clamp((s - last) / 0.6), gap: 1 - 0.5 * hit, lamp: 1 - 0.35 * hit, k, floor, gx, hy: 66 + 8 * hit, roll: 4 * hit, pu: 0.8 + 0.2 * hit, sway: -0.2 * hit, fly: -0.12 * hit, expr: "effort", look: [0.8, 0.2 + 0.3 * hit],
-    hold: [gx - 205, 1130 + 4 * hz(s, 5)], hA: [gx + 60, 960], hB: [gx - 360, 1400], reach: [gx + 160 + 12 * hz(s, 1.4), 965 + 8 * hz(s, 1.1)], st: true, tx: gx - 315, ty: 1225, tk: 262, pull: 0.35 + 0.5 * hit, step: go * 0.5, tl: 1, cam: [1.02, [540, 1100], 112 + sk[0], sk[1]] }];
+    hold: [gx - 124, 1296 + 4 * hz(s, 5)], hA: [gx + 20, 1080], hB: [gx - 330, 1336], reach: [gx + lerp(112, 142, gu) + 6 * hz(s, 1.4), 990 + 6 * hz(s, 1.1)], st: true, tx: gx - 290, ty: 1158, tall: 153, tk: 231, pull: 0.35 + 0.5 * hit, step: go * 0.5, tl: 1, cam: [lerp(0.95, 1.02, gu), [540, 1100], 84 * (1 - gu) + sk[0], sk[1]] }];
 };
 // 29 KEY -------------------------------------------------------------------------------------------------------------------------------
 F.key = (q) => {
