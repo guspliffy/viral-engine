@@ -97,11 +97,11 @@ function setUp(o, K, id, camY) {
   else if (SIT.has(pose)) { const f = (g) => (o.knees ? { ball: [g * 0.24 * z, 0, 1.5 * z - g * 0.05 * z], planted: true, yaw: g * 6 } : footAt(p, g * p.hw)); kit = { root: [0, 0.27 * z, 0], feet: { L: f(1), R: f(-1) }, legPole: o.knees ? [0.12, 1, 0.4] : undefined }; if (!kit.legPole) delete kit.legPole; }
   else if (pose === "walk") { const q = walkPose(P, o.step ?? 0, { stride: o.stride }); kit = { root: q.root, feet: q.feet, roll: q.roll, twist: q.twist, c: q.c }; S0.pitch += q.pitch; S0.bend += q.bend; }
   else if (pose === "haunches") { const f = (g) => ({ ball: [g * lerp(p.hw * 1.25, 0.6 * z, sm(0, 0.7, v)), 0, lerp(0.47 * p.foot, 0.62 * z, v)], planted: true, yaw: g * lerp(10, 36, v) }); kit = { root: [0.02 * wt * z, lerp(p.hip - 0.02 * z, LOW * z, v), -0.06 * z * v], feet: { L: f(1), R: f(-1) }, legPole: [lerp(0.1, 1.25, v), 0.1 * v, 1] }; S0.pitch += 7 * v; S0.bend += 5 * v; }
-  else if (pose === "kneel") { const sL = p.knee - p.ankle, f = (g) => ({ ball: [g * 0.2 * z, 0.02 * z, -sL * 0.86 + 0.02 * z], planted: false, pitch: 72 }); kit = { root: [0, (p.hip - p.knee) * 0.42 + 0.14 * z, -(p.hip - p.knee) * 0.62], feet: { L: f(1.1), R: f(-1) }, legPole: [0.1, -0.5, 1] }; }
+  else if (pose === "kneel") { const f = (g) => ({ ball: [g * 0.22 * z, 0.02 * z, -1.4 * z], planted: false, pitch: 72 }); kit = { root: [0, 0.53 * z, -0.95 * z], feet: { L: f(1.1), R: f(-1) }, legPole: [0.1, 0.1, 1] }; }   // the legs are drawn by lapOf
   else if (pose === "pull") { const ax = cy * T, az = sy * T, lead = Math.abs(ax) > 0.25 ? (ax > 0 ? "L" : "R") : "L", a2 = Math.min(1, w * 1.6), f = (Q) => { const g = Q === "L" ? 1 : -1, d = (Q === lead ? 1.0 : -0.24) * z * a2, side = p.hw * lerp(1.25, 0.75, Math.abs(ax) * a2); return { ball: [g * side + ax * d, 0, 0.47 * p.foot + az * d], planted: true, yaw: lerp(g * 12, (Q === lead ? 1 : -0.55) * Math.sign(ax || g) * 26, a2 * Math.abs(ax)) }; }; kit = { root: [ax * 0.34 * z * w, p.hip - (0.02 + 0.46 * w) * z, az * 0.34 * z * w], feet: { L: f("L"), R: f("R") }, legPole: [0.55 * Math.abs(ax), 0.1, 1] }; }
   else kit = { root: [0.03 * wt * z, p.hip - 0.02 * z, 0], feet: { L: footAt(p, p.hw * 1.25), R: footAt(p, -p.hw * 1.25) } };
   const st = standing(P, { t, yaw, seed, pose: { ...kit, ...S0, hands: {}, head: { yaw: clamp(((hy - yaw + 540) % 360) - 180, -78, 78), tilt: clamp(((o.roll ?? 0) - lean * 0.6) * cy, -30, 30), nod: clamp((o.pitch ?? 0) * 0.5 - v * 8, -16, 14) } } });
-  st.noLegs = o.legs === false || (SIT.has(pose) && pose !== "sitEdge" && !o.knees); st.hemOver = pose === "sitEdge" && Math.abs(yaw) < 60; const from = o.light?.from, lx = from ? (Math.sign(from[0] - o.x) || 1) : typeof o.light === "number" ? o.light : 1, hold = holdOf(o.expr);
+  st.noLegs = o.legs === false || pose === "kneel" || (SIT.has(pose) && pose !== "sitEdge" && !o.knees); st.hemOver = pose === "sitEdge" && Math.abs(yaw) < 60; const from = o.light?.from, lx = from ? (Math.sign(from[0] - o.x) || 1) : typeof o.light === "number" ? o.light : 1, hold = holdOf(o.expr);
   // put the head where the shot wants it (o.floor: the soles, the head follows)
   const c0 = camera({ x: 0, y: 0, k: K, tilt: TILT }), zz = o.z ?? 0; st.pos = [0, 0, zz]; st._s = null; const zb = zz + zz - solved(st).J.chest[2]; st.pos = [0, 0, zb]; st._s = null;
   const h = c0.px(solved(st).J.head), oy = o.floor === undefined ? o.y : o.floor + h[1] - c0.px([0, 0, zz])[1], Y = camY ?? oy - h[1]; st.pos = [(o.x - h[0]) / K, (Y - (oy - h[1])) / K, zb]; st._s = null;
@@ -148,15 +148,23 @@ function points(u, cam, head) {
 
 const thinK = (k) => lerp(1, 0.66, clamp((k - 230) / 400)), scaleInk = (s, f) => (Math.abs(f - 1) < 0.01 ? s : s.replace(/stroke-width="([\d.]+)"/g, (m, v) => `stroke-width="${R1(v * f)}"`));
 const finish = (o, u) => (s) => scaleInk(slim(plaster(o.rim ? rimmed(s, o.rim, 0.02 * o.k * u.lx) : s, o.k)), thinK(o.k));
+const noStub = (s) => { const i = s.search(/<defs><path id="mba/); return i > 0 ? s.slice(i) : s; };   // only the sleeve: the hand is another drawing
 // the arms that lie over things
 function overArms(u, cam, fin) {
   const { st } = u, no = { ...st.P, head: () => ({ back: "", front: "", at: {} }), hang: undefined }; let hands = "", wrists = ""; const arm1 = (Q, P) => quiet("__LEGLOG", true, () => fin(oneArm(scene([{ ...st, P: armsOnly(P), hide: { L: Q !== "L", R: Q !== "R" } }], [], cam).svg)));
-  for (const S of ["L", "R"]) { const Q = u.mine(S), v = u.over[Q]; if (v === true) hands += arm1(Q, no); else if (v === "wrist") wrists += arm1(Q, { ...no, handLen: 0.02 }); }
+  for (const S of ["L", "R"]) { const Q = u.mine(S), v = u.over[Q]; if (v === true) hands += arm1(Q, no); else if (v === "wrist") wrists += noStub(arm1(Q, { ...no, handLen: 0.02 })); }
   return { hands, wrists };
 }
 function draw1(o, u) {
   const { st } = u, cam = camera({ x: 0, y: u.Y, k: u.K, tilt: TILT, lt: u.lx }); let head = {}; const dr = st.P.head; st.P.head = (a, b) => { const h = dr(a, b); head = h.at ?? {}; return { ...h, front: scaleInk(h.front, 1 / thinK(o.k)) }; };
-  const fin = finish(o, u); st.hide = { L: !!u.over.L, R: !!u.over.R }; const front = quiet("__LEGLOG", st.noLegs, () => fin(scene([st], [], cam).svg)), { at, miss } = points(u, cam, head), x = overArms(u, cam, fin); return { front, ...x, at, miss };
+  const fin = finish(o, u); st.hide = { L: !!u.over.L, R: !!u.over.R }; const front = quiet("__LEGLOG", st.noLegs, () => fin(scene([st], [], cam).svg)), { at, miss } = points(u, cam, head), x = overArms(u, cam, fin); return { front: o.pose === "kneel" && o.legs !== false ? lapOf(o, u, cam) + front : front, ...x, at, miss };
+}
+// she kneels and sits on her heels, from the front (ref p8): two round thighs that come toward us from under the hem, a foot behind on each side
+function lapOf(o, u, cam) {
+  const { k } = o, q = cam.px(solved(u.st).J.pelvis), lx = u.lx, T = ([x, y]) => [q[0] + x * k, q[1] + y * k], c = { f: M.pyj, d: M.pyjS, l: M.pyjL }, dk = mix(M.pyjS, INK, 0.4), lw = Math.max(3, 0.022 * k * thinK(k)), B = strokes(T, k), sk = skinC(), fold = mix(M.pyj, M.pyjS, 0.75);
+  const foot = (g) => formD(curve([[0.5, 0.5], [0.62, 0.46], [0.82, 0.55], [0.86, 0.66], [0.78, 0.74], [0.5, 0.76]].map(([x, y]) => T([g * x, y]))), sk.f, sk.s, lw * 0.9, 0.03 * lx * k, -0.03 * k, "");
+  const thigh = (g, dy) => { const m = (L) => L.map(([x, y]) => [g * x, y + dy]); return formD(curve(m([[0.0, -0.2], [0.44, -0.2], [0.58, 0.14], [0.62, 0.5], [0.52, 0.78], [0.32, 0.88], [0.12, 0.82], [0.03, 0.6], [0.0, 0.3]]).map(T), [0, 1]), c.f, mix(c.f, c.d, 0.72), lw, 0.07 * lx * k, -0.05 * k, clouds(m([[0.34, 0.24], [0.2, 0.56], [0.5, 0.52], [0.12, 0.2]]).map(([x, y], i) => [T([x, y]), 0.112 * (i > 1 ? 0.85 : 1) * k, i % 2 ? 1 : -1, 0.15 * g]), M) + fillD(curve((g * lx > 0 ? [[0.0, 0.2], [0.1, 0.5], [0.2, 0.74], [0.4, 0.9], [0.1, 0.95], [-0.05, 0.6]] : [[0.66, 0.1], [0.5, 0.3], [0.44, 0.6], [0.3, 0.8], [0.4, 0.95], [0.7, 0.7]]).map(([x, y]) => T([g * x, y + dy]))), c.d, 0.5) + B(m([[0.06, 0.16], [0.24, 0.24], [0.44, 0.18]]), 0.05, fold) + B(m([[0.05, 0.13], [0.24, 0.21], [0.42, 0.16]]), 0.016, dk) + B(m([[0.58, 0.34], [0.44, 0.38], [0.32, 0.34]]), 0.016, dk) + B(m([[0.22, 0.66], [0.32, 0.72], [0.44, 0.68]]), 0.022, c.l)); };
+  return tight(foot(-1) + foot(1) + thigh(1, -0.03) + thigh(-1, 0));
 }
 export function person(who, o) {
   if (typeof who === "object") o = who; else o = { owner: who, ...o }; if (o.pose === "lieEdge") return lit(o.light, () => lie(o)); if (o.pose === "sitUp" && o.knees) return lit(o.light, () => sitKnees(o));
@@ -291,12 +299,13 @@ export function coverMouth(o = {}) {
   return { svg: svg + sl, hand: svg, at: { wrist: wr, mouth: Q(0, 0.35), tips: T([1.05, 0]) } };
 }
 // ---------- two of her
+const COVER_ARM = { z: 0.75, pole: [0.3, 0.55, 1] };
 const PAIR = {   // the plan's places, poses and faces. real = left, copy = right; toward: which way each pulls
   30: (V, o) => ({ left: { ...V.who.left, yaw: 44, headYaw: V.who.left.yaw, fling: true, pose: "pull", toward: -1, expr: "scream", tear: 0.9 }, right: { ...V.who.right, yaw: -34, headYaw: V.who.right.yaw, pose: "pull", toward: 1, expr: "scream", tear: 0.9 }, hold: V.hands, near: 0.07 }),
   33: (V) => ({ left: { ...V.who.left, legs: false, expr: "crying" }, right: { ...V.who.right, legs: false, expr: "crying" }, hold: null }),
   35: (V, o) => ({ left: { ...V.who.left35, yaw: 40, headYaw: V.who.left35.yaw, fling: true, pose: "pull", u: 0.6, toward: -1, expr: "terror" }, right: { ...V.who.right35, pose: "haunches", u: o.u ?? 1, expr: "commandCalm" }, hold: V.hands35, low: 0.55 * sm(0, 0.5, o.u ?? 1), near: lerp(0.07, 0.2, sm(0, 0.5, o.u ?? 1)) }),
-  36: (V) => ({ left: { ...V.who.real, pose: "kneel", expr: "terror", tear: 1, look: [0, 0.1] }, right: { ...V.who.copy, pose: "haunches", expr: "wideSmile" }, hold: V.hands, cover: true }),
-  39: (V) => ({ left: { ...V.who.real, pose: "kneel", expr: "terror", tear: 1, look: [0, 0.4] }, right: { ...V.who.copy, pose: "haunches", expr: "tongueOut" }, hold: [505, 1090], cover: true }),
+  36: (V) => ({ left: { ...V.who.real, pose: "kneel", expr: "terror", tear: 1, look: [0, 0.1] }, right: { ...V.who.copy, x: V.who.real.x + 248, y: V.who.real.y - 34, roll: -9, yaw: -40, headYaw: V.who.copy.yaw, pose: "haunches", expr: "wideSmile" }, hold: V.hands, cover: true }),
+  39: (V) => ({ left: { ...V.who.real, pose: "kneel", expr: "terror", tear: 1, look: [0, 0.4] }, right: { ...V.who.copy, yaw: -40, headYaw: V.who.copy.yaw, pose: "haunches", expr: "tongueOut" }, hold: [505, 1090], cover: true }),
 }, VIEWOF = { 30: "TWOGIRLS", 33: "TWOFACES", 35: "TWOGIRLS", 36: "COVER", 39: "HALLEND" };
 export const kFor = (y, floor) => (floor - y) / (GIRL_PROP.head - 0.02);   // px per hh of a standing girl whose head centre is at y and whose soles stand on floor
 export function pair(o = {}) {
@@ -307,10 +316,11 @@ export function pair(o = {}) {
   return lit(light, () => {
     const a = make("left", "real"), b = make("right", "copy"), hd = (q) => ({ ...(q.hands ?? {}) }), ha = hd(a), hb = hd(b); let held = null, cov = null;
         if (hold) { const k = (a.k + b.k) / 2, pts = [a, b].map((q, i) => (i ? [q.x - 0.1 * q.k, hold[1] - 0.9 * k] : [q.x - 0.1 * q.k, hold[1] - 0.55 * k])); const h0 = [ha.L, hb.L]; for (let i = 0; i < 3; i++) {   // both hold with the right hand = on the screen's left side of each; the hands turn until they lie in line with the two forearms
-        held = heldHands({ x: hold[0], y: hold[1], k, t, a: pts[0], b: pts[1], sleeves: false, squeeze: 1, light: 1 }); ha.L = { at: held.at.a, wrist: true, z: o.zA ?? 0.72, pole: [-0.5, 1, 0.5], ...(h0[0] ?? {}) }; hb.L = { at: held.at.b, wrist: true, z: o.zB ?? 0.5, pole: D.cover ? [0.12, 1, 0.45] : [0.8, 1, 0.3], ...(h0[1] ?? {}) }; if (i === 2) break;
+        held = heldHands({ x: hold[0], y: hold[1], k, t, a: pts[0], b: pts[1], sleeves: false, squeeze: 1, light: 1 }); ha.L = { at: held.at.a, wrist: true, z: o.zA ?? 0.72, pole: [-0.5, 1, 0.5], ...(h0[0] ?? {}) }; hb.L = { at: held.at.b, wrist: true, z: o.zB ?? (D.cover ? 0.2 : 0.5), pole: D.cover ? [0.6, 1, -0.2] : [0.8, 1, 0.3], ...(h0[1] ?? {}) }; if (i === 2) break;
         [[a, ha, 0], [b, hb, 1]].forEach(([q, h, n]) => { const g = n ? 1 : -1, U = setUp({ ...q, hands: { L: h.L } }, q.k), cam = camera({ x: 0, y: U.Y, k: U.K, tilt: TILT }), e = cam.px(solved(U.st).J["elbow" + U.mine("L")]), w = n ? held.at.b : held.at.a, an = clamp(Math.atan2(e[1] - w[1], (e[0] - w[0]) * g) / D2R, -55, 42) * D2R; pts[n] = [hold[0] + g * Math.cos(an) * 300, hold[1] + Math.sin(an) * 300]; });
       } }
     if (D.cover && o.cover !== false) { const w = { x: a.x, y: a.y, k: a.k * 1.03, roll: a.roll ?? 0, yaw: a.yaw ?? 0, t, sleeve: false, light: 1 }; if (a.floor !== undefined && o.floor !== undefined) w.y = setUp({ ...a, hands: {} }, a.k).st.face.y; cov = coverMouth(w); hb.R = { at: cov.at.wrist, wrist: true, z: 0.95, pole: [0.3, 1, 0.45] }; ha.R ??= { at: [a.x - 0.05 * a.k, a.y + 2.42 * a.k], z: 1.05, pose: "rest", aim: [-0.75, 0.4, 0.4], palm: "down", pole: [0.7, 0.7, 0.1] }; }
+    if (D.cover && hb.R?.wrist) Object.assign(hb.R, COVER_ARM);   // the arm over her: the elbow low and near us, never across a collar
     a.hands = ha; b.hands = hb; const A = draw1(a, setUp(a, a.k)), B = draw1(b, setUp(b, b.k)); logPair(held, A, B, a, b);
     let wet = ""; B.front = B.front.replace(/<!--t-->.*?<!--\/t-->/s, (m) => ((wet = m), ""));   // her tongue hangs over the arms
     const back = D.cover ? B.front + A.front : (o.first ?? "right") === "right" ? B.front + A.front : A.front + B.front;
