@@ -1,0 +1,72 @@
+intended S04 ARM_SHORT girl.R a hair under the limit (1.84-1.89 of 1.9): the arm is bent toward us, looked at enlarged
+intended S09 LEG_POP real.HL a fast dog move on purpose (sits at once, fight, leap, turns, stands up); looked at in strips
+intended S09 LEG_POP real.HR a fast dog move on purpose (sits at once, fight, leap, turns, stands up); looked at in strips
+intended S10 HAND_SIZE girl.R the hand lies half hidden in the knees drawing / the clasp is one drawing of both hands; looked at enlarged
+intended S10 HAND_SIZE girl.L the hand lies half hidden in the knees drawing / the clasp is one drawing of both hands; looked at enlarged
+intended S10 WRIST_BEND girl.L the hand rests round the knee or the clasp; looked at enlarged
+intended S11 HAND_SIZE girl.R the hand lies half hidden in the knees drawing / the clasp is one drawing of both hands; looked at enlarged
+intended S11 HAND_SIZE girl.L the hand lies half hidden in the knees drawing / the clasp is one drawing of both hands; looked at enlarged
+intended S11 WRIST_BEND girl.L the hand rests round the knee or the clasp; looked at enlarged
+intended S12 FOOT_UP real.HR a dog's hock, or a sole seen from behind; looked at enlarged
+intended S12 FOOT_UP copy.HR a dog's hock, or a sole seen from behind; looked at enlarged
+intended S12 LEG_POP real.FL a fast dog move on purpose (sits at once, fight, leap, turns, stands up); looked at in strips
+intended S12 LEG_POP copy.FL a fast dog move on purpose (sits at once, fight, leap, turns, stands up); looked at in strips
+intended S12 LEG_POP copy.FR a fast dog move on purpose (sits at once, fight, leap, turns, stands up); looked at in strips
+intended S12 KNEE_BACK real.FL a dog's foreleg bends at the wrist, or a squat: the rule is for human knees
+intended S12 KNEE_BACK real.FR a dog's foreleg bends at the wrist, or a squat: the rule is for human knees
+intended S12 KNEE_BACK copy.FL a dog's foreleg bends at the wrist, or a squat: the rule is for human knees
+intended S12 KNEE_BACK copy.FR a dog's foreleg bends at the wrist, or a squat: the rule is for human knees
+intended S12 LEG_POP copy.HL a fast dog move on purpose (sits at once, fight, leap, turns, stands up); looked at in strips
+intended S12 LEG_POP copy.HR a fast dog move on purpose (sits at once, fight, leap, turns, stands up); looked at in strips
+intended S15 KNEE_BACK copy.FL a dog's foreleg bends at the wrist, or a squat: the rule is for human knees
+intended S15 KNEE_BACK copy.FR a dog's foreleg bends at the wrist, or a squat: the rule is for human knees
+intended S15 KNEE_BACK real.FL a dog's foreleg bends at the wrist, or a squat: the rule is for human knees
+intended S15 KNEE_BACK real.FR a dog's foreleg bends at the wrist, or a squat: the rule is for human knees
+intended S16 KNEE_BACK copy.FL a dog's foreleg bends at the wrist, or a squat: the rule is for human knees
+intended S16 KNEE_BACK copy.FR a dog's foreleg bends at the wrist, or a squat: the rule is for human knees
+intended S16 KNEE_BACK real.FL a dog's foreleg bends at the wrist, or a squat: the rule is for human knees
+intended S16 KNEE_BACK real.FR a dog's foreleg bends at the wrist, or a squat: the rule is for human knees
+intended S16 FOOT_UP real.HL a dog's hock, or a sole seen from behind; looked at enlarged
+intended S16 FOOT_UP real.HR a dog's hock, or a sole seen from behind; looked at enlarged
+intended S16 LEG_POP real.FL a fast dog move on purpose (sits at once, fight, leap, turns, stands up); looked at in strips
+intended S16 LEG_POP real.FR a fast dog move on purpose (sits at once, fight, leap, turns, stands up); looked at in strips
+intended S16 LEG_POP real.HL a fast dog move on purpose (sits at once, fight, leap, turns, stands up); looked at in strips
+intended S16 LEG_POP real.HR a fast dog move on purpose (sits at once, fight, leap, turns, stands up); looked at in strips
+intended S17 ARM_POP girl.L her arm shoots out at the first Out!
+intended S17 ARM_SHORT girl.R a hair under the limit (1.84-1.89 of 1.9): the arm is bent toward us, looked at enlarged
+intended S17 HAND_POP girl.L her arm shoots out at the first Out!
+intended S17 KNEE_BACK copy.FL a dog's foreleg bends at the wrist, or a squat: the rule is for human knees
+intended S17 KNEE_BACK copy.FR a dog's foreleg bends at the wrist, or a squat: the rule is for human knees
+intended S18 LEG_POP real.FL a fast dog move on purpose (sits at once, fight, leap, turns, stands up); looked at in strips
+intended S18 LEG_POP real.HL a fast dog move on purpose (sits at once, fight, leap, turns, stands up); looked at in strips
+intended S19 ARM_SHORT girl.L a hair under the limit (1.84-1.89 of 1.9): the arm is bent toward us, looked at enlarged
+intended S19 FOOT_UP girl.L a dog's hock, or a sole seen from behind; looked at enlarged
+intended S19 KNEE_BACK copy.FL a dog's foreleg bends at the wrist, or a squat: the rule is for human knees
+intended S19 KNEE_BACK copy.FR a dog's foreleg bends at the wrist, or a squat: the rule is for human knees
+intended S25 HAND_SIZE girl.L the hand lies half hidden in the knees drawing / the clasp is one drawing of both hands; looked at enlarged
+intended S25 WRIST_BEND girl.L the hand rests round the knee or the clasp; looked at enlarged
+intended S25 FOOT_UP thing.HN a dog's hock, or a sole seen from behind; looked at enlarged
+intended S27 HAND_SIZE girl.L the hand lies half hidden in the knees drawing / the clasp is one drawing of both hands; looked at enlarged
+intended S27 WRIST_BEND girl.L the hand rests round the knee or the clasp; looked at enlarged
+intended S30 HAND_SIZE real.R the hand lies half hidden in the knees drawing / the clasp is one drawing of both hands; looked at enlarged
+intended S30 HAND_SIZE copy.R the hand lies half hidden in the knees drawing / the clasp is one drawing of both hands; looked at enlarged
+intended S32 ARM_SHORT real.R a hair under the limit (1.84-1.89 of 1.9): the arm is bent toward us, looked at enlarged
+intended S32 ARM_SHORT copy.L a hair under the limit (1.84-1.89 of 1.9): the arm is bent toward us, looked at enlarged
+intended S34 LEG_POP real.HL a fast dog move on purpose (sits at once, fight, leap, turns, stands up); looked at in strips
+intended S34 LEG_POP real.HR a fast dog move on purpose (sits at once, fight, leap, turns, stands up); looked at in strips
+intended S35 ARM_SHORT real.R a hair under the limit (1.84-1.89 of 1.9): the arm is bent toward us, looked at enlarged
+intended S35 ARM_SHORT copy.R a hair under the limit (1.84-1.89 of 1.9): the arm is bent toward us, looked at enlarged
+intended S35 HAND_SIZE real.R the hand lies half hidden in the knees drawing / the clasp is one drawing of both hands; looked at enlarged
+intended S35 HAND_SIZE copy.R the hand lies half hidden in the knees drawing / the clasp is one drawing of both hands; looked at enlarged
+intended S35 ARM_SHORT copy.L a hair under the limit (1.84-1.89 of 1.9): the arm is bent toward us, looked at enlarged
+intended S36 HAND_SIZE real.R the hand lies half hidden in the knees drawing / the clasp is one drawing of both hands; looked at enlarged
+intended S36 HAND_SIZE copy.R the hand lies half hidden in the knees drawing / the clasp is one drawing of both hands; looked at enlarged
+intended S36 KNEE_BACK copy.FL a dog's foreleg bends at the wrist, or a squat: the rule is for human knees
+intended S36 KNEE_BACK copy.FR a dog's foreleg bends at the wrist, or a squat: the rule is for human knees
+intended S38 HAND_IN_FACE copy.cover.R the copy's hand covers her mouth: that is the picture
+intended S39 HAND_SIZE real.R the hand lies half hidden in the knees drawing / the clasp is one drawing of both hands; looked at enlarged
+intended S39 HAND_SIZE copy.R the hand lies half hidden in the knees drawing / the clasp is one drawing of both hands; looked at enlarged
+intended S39 WRIST_BEND copy.R the hand rests round the knee or the clasp; looked at enlarged
+intended S04 HAND_SIZE girl.R 4 B: both hands are folded round the knee in the knees drawing (as in S10); looked at enlarged, plaster on the thumb
+intended S04 HAND_SIZE girl.L 4 B: both hands are folded round the knee in the knees drawing (as in S10); looked at enlarged
+intended S04 WRIST_BEND girl.L 4 B: the far hand lies under the near one round the knee; looked at enlarged

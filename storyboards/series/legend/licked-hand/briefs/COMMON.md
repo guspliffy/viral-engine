@@ -1,0 +1,17 @@
+# Which one is your dog?: what every brief shares (director, 26 Dec 2026)
+Paths from the repo root /home/user/viral-engine. CLIP = storyboards/series/legend/licked-hand. LIB = tools/svg2d/lib. CAST = LIB/folklore/cast. BASE = LIB/folklore/base. Branch clip/licked-hand, one shared checkout.
+- **Truth:** CLIP/STORY.md (LOCKED), CLIP/design/DESIGN.md (what to take from the pictures and what NOT), CLIP/design/ref/p*.jpg (Jonny OKed them; 756 x 1344, x 1.4286 = screen px). Contracts in code, import them, never copy a number: LIB/legend-lh-look.mjs (LH: moods, every colour M, E) and LIB/legend-lh-plan.mjs (LP: every framing, head centres, sizes, the room in cm, who is where, STATE). Read both headers first.
+- **Feeling:** a girl alone at night with two dogs that look the same, later a dog before two girls that look the same. Real fear, tender details.
+- **THE BAR IS THE REFERENCE PICTURES**: painterly, hand-cut, every mark placed with love, nothing flat, nothing like clip art, never a smooth vector mascot.
+- **HANDS ARE SIMPLE** (Jonny, again and again): one clean silhouette, a clear thumb, 3-4 short rounded lobes. No nails, knuckles, finger lines, creases. ARMS are what he looks at for glitches: the shoulder flows out of the body, the elbow stays on one side per shot, no stump, no stray arm, a hand that holds something touches it in every frame. Dog legs: the same care (four legs, joints bend the right way, paws on the ground).
+- **The licked hand = her RIGHT hand, yellow plaster round its THUMB, nowhere else.** Biscuit: patch over HIS LEFT eye (screen right when he faces us), V notch in HIS RIGHT ear (screen left when he faces us). The real one's notched ear is soaking wet and drips (`wet: 1`), the copy's is dry: the ONLY difference.
+- Every state is a pure function of (t, state numbers): no Math.random, no clock, nothing kept between frames. Nothing pops between two frames.
+- No blood, no wound, nothing red on skin. No letters or numbers in the picture.
+- LINE and FINISH: header of legend-lh-look.mjs. Flat tone + one hard-edged shadow shape + few light strokes + seeded grain. No glow blobs, no airbrush, no svg blur filters. Gradients only for light.
+- Size: a whole frame stays under 700 KB svg. Ids through LH.uid(); every clip / pattern id unique in the frame.
+- Machine: 4 cores shared by four. Look at a still: write an .svg, `node CLIP/tools/snap.mjs in.svg out.jpg [w]` (or import its `snap(list)`: many svgs -> one contact sheet). Stills 360 to 540 wide. Nothing over 60 s in the foreground. Scratch in out/<your task>/ (gitignored).
+- Look at your picture BESIDE the reference at the same size, early and before you report. Images you open: long edge <= 1200. Few, combined looks (a sheet of 6-9 states). Do not re-read what you have read. Read other libs by header and by the function you need, not whole.
+- Commit after the first write and after each item: `git add <own paths>; git commit -q -m "wip <task>" -- <own paths>`; on .git/index.lock wait 2 s, retry. Never push, never `git add -A`, never touch HANDOFF.md or another task's file.
+- Sheets for the director: JPG, long edge <= 1200, in /mnt/project-files/videos/folklore-legend/licked-hand/sheets/ .
+- Every file starts with a USAGE header (max 45 lines): the shot writer uses ONLY it.
+- Report: STATUS / FILES / CHECKS / NOTES, at most 150 words. What is still below the reference is named, not hidden.
