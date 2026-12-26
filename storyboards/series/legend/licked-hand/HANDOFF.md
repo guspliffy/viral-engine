@@ -1,6 +1,6 @@
 # HANDOFF: legend-licked-hand ("Which one is your dog?"; the licked hand, USA; recipe A, all code)
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
-**STATUS: story v4 + look LOCKED, build ordered by Jonny 26 Dec 08:22 Berlin (card "Lock both, build it").**
+**STATUS: DELIVERED 26 Dec 2026 about 10:20 Berlin (93.3 s posted), final/licked-hand-1.08x.mp4 + DELIVERY.md; cover open (his PC was off, cover/cover-prompt.txt); clip PR waits for "merge it".**
 ## Decisions (Jonny, 26 Dec, Berlin)
 00:04 "id like to also do the which dog is your dog video" · 00:14 picked "Becomes what it licks, ends on Sit." (card) · 00:17 picked the extra turn "Out. Bad dog. Out." (card) · 08:22 "Lock both, build it" (card, story + look, about 93 s posted) · goals he agreed to 25 Dec 23:58: 48 %+ left at second 10, 2+ shares per 1,000 views · order of care 00:01: first 1, 3, 5, 10 s, then 20 s onwards, then the end.
 ## Files (/mnt/project-files/videos/folklore-legend/licked-hand/)
