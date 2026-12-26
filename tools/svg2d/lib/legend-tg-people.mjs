@@ -8,7 +8,6 @@ import "./folklore/base/moves.mjs";   // first: the base files import each other
 import { MOVES } from "./folklore/base/moves.mjs";
 import { scene, camera, reach, within, solved, resetIds as baseIds } from "./folklore/base/figure.mjs";
 import { standing } from "./folklore/base/stand.mjs";
-import { kneelTall } from "./folklore/base/moves-pair.mjs";
 import { HANDS as SHAPE, taperLine } from "./folklore/base/limbs.mjs";
 import { makeTgGirl, makeTgBoy, GIRL_PROP, BOY_PROP } from "./folklore/base/people/tiger-grandma.mjs";
 import { braidArt, blinkAt, holdOf } from "./folklore/cast/tg-heads.mjs";
@@ -51,7 +50,6 @@ const ringAt = (st, S, o) => (cam) => {
 
 // ---------- the poses: joints in head heights, y 0 = the floor, + yaw = turned to the viewer's right
 const kneelSit = (P, o = {}) => { const { y = .46, wide = 1.7, open = .1, z = 0 } = o, kn = .23, th = P.thigh, feet = {}, legPoles = {}, dz = Math.sqrt(Math.max(.02, th * th - (y - kn) ** 2)); for (const S of ["L", "R"]) { const sd = sdOf(S), x = sd * P.hw * wide; feet[S] = { ball: [sd * (P.hw * wide - .02), 0, dz - Math.sqrt(P.shin ** 2 - .02) - .06], pitch: 58, planted: true, yaw: -sd * 6 }; legPoles[S] = [x - sd * P.hw + sd * open, kn - y, dz]; } return { pose: { root: [0, y, z], legPoles }, feet }; };
-const mid = (V) => ({ x: V[0], y: V[1] });
 const POSES = {
   // --- girl
   lie: (o) => ({ yaw: (o.yaw ?? 0) * .5 + 6, covered: true, pose: { side: 26, roll: 24, bend: 6 }, hold: o.cut ?? null }),
@@ -98,17 +96,17 @@ export function person(who, o0 = {}) {
   if (pose === "edge") def.R = { at: o.wrist ?? at0(-.75, .96), wrist: true, pose: "relax", aim: [-.9, .15, .1], z: .3 };
   if (pose === "run") for (const g of [-1, 1]) def[g < 0 ? "L" : "R"] = { at: o.sack ? [o.sack[0] + g * o.sack[2] * .3, o.sack[1] + (g < 0 ? .1 : -.02) * o.sack[2]] : at0(g * .2, 1.34 + (g < 0 ? .06 : -.02)), pose: "hold", aim: [-g, -.15, .25], z: .55, swing: 36 };
   if (pose === "kneelLook") { def.R = { at: o.floorHand ?? at0(.62, 1.6), pose: "flat", aim: [.35, .75, .6], palm: [0, .6, -1], z: .3, el: at0(1.05, .95) }; def.L = { at: at0(-.42, 1.42), pose: "flat", aim: [.3, .9, .5], palm: [0, .6, -1], z: .3, el: at0(-.95, 1) }; }
-  if (/crouch/.test(pose) && o.bowl) { const [bx, by, bw] = o.bowl; for (const g of [-1, 1]) def[g < 0 ? "L" : "R"] = { at: [bx + g * bw * .46, by], pose: "hold", aim: pose === "crouch" ? [.9, -.12, .1] : [-g * .3, -.2, .8], palm: [-g, 0, -.2], z: pose === "crouch" ? g * .28 : .7, swing: 30 }; }
+  if (/crouch/.test(pose) && o.bowl) { const [bx, by, bw] = o.bowl; for (const g of [-1, 1]) def[g < 0 ? "L" : "R"] = { at: [bx + g * bw * .9, by + bw * .3], pose: "hold", aim: pose === "crouch" ? [.9, -.12, .1] : [-g * .3, -.2, .8], palm: [-g, 0, -.2], z: pose === "crouch" ? g * .28 : .7, swing: 30 }; }
   if (pose === "biteTail") for (const g of [-1, 1]) def[g < 0 ? "L" : "R"] = { at: o.tail ? [o.tail[0] + g * .3 * k, o.tail[1]] : at0(g * .36, .36), pose: "hold", aim: [-g * .25, -.9, .2], palm: [-g * .5, 0, -1], z: .5, swing: 44, top: true };
   if (pose === "holdUp") def.R = { at: o.reach ?? at0(.95, -.45), pose: "pinch", aim: [.25, -1, .1], z: .1, swing: 20 };
   const K = { ...def }; for (const s of ["L", "R"]) if (o.hands?.[s] === null) delete K[s]; else if (o.hands?.[s]) K[s] = { ...(def[s] ?? {}), ...o.hands[s] };
   for (const s of ["L", "R"]) if (K[s]?.at) { const h = { ...K[s] }; if (h.wrist) { const a = unit([h.aim[0], h.aim[1], 0]); h.at = [h.at[0] + a[0] * .2 * k, h.at[1] + a[1] * .2 * k]; } to(s, h); }
-  if (b.kit) for (const S of ["L", "R"]) { const f = b.flat, h = b.kit.hands[S], hp = b.kit.pose.hands[S], sh = f > 0 ? J()["shoulder" + S] : null; void sh; q.pose = { ...q.pose, hands: { ...q.pose.hands, [S]: { at: add(hp.at, [sdOf(S) * .12 * f, 0, .75 * f]), elbow: add(hp.elbow, [sdOf(S) * .5 * f, 0, .2 * f]) } } }; q.hands = { ...q.hands, [S]: { ...h, pose: who === "boy" ? "tbFlat" : "tgFlat", to: undefined } }; q._s = null; }
+  if (b.kit) for (const S of ["L", "R"]) { const f = b.flat, h = b.kit.hands[S], hp = b.kit.pose.hands[S]; q.pose = { ...q.pose, hands: { ...q.pose.hands, [S]: { at: add(hp.at, [sdOf(S) * .12 * f, 0, .75 * f]), elbow: add(hp.elbow, [sdOf(S) * .5 * f, 0, .2 * f]) } } }; q.hands = { ...q.hands, [S]: { ...h, pose: who === "boy" ? "tbFlat" : "tgFlat", to: undefined } }; q._s = null; }
   if (who === "girl" && (o.mark || o.thread)) q.hands.L.held = ringAt(q, "L", o);
 
   // ---- the picture: front = all of her or him; hands = the named arms once more from the elbow on, over whatever lies between
   let kept = null; const draw = () => (kept ??= P.draw(q, cam)), out = { back: "", front: "", hands: "" }, hide = { L: false, R: false }; for (const s of ["L", "R"]) if (o.noArms === s || o.noArms === true) hide[own[s]] = true;
-  baseIds(); const flat = b.flip ? { over: true } : {}; void flat;
+  baseIds();
   out.front = ids(scene([{ ...q, P: { ...P, draw }, hide }], [], cam).svg); baseIds();
   const again = ["L", "R"].filter((s) => K[s]?.at && !hide[own[s]] && K[s].over !== false && !(Math.abs(cy) < .8 && cam.z(J()["shoulder" + own[s]]) - cam.z(J().chest) < -.14 && K[s].over !== true));
   if (again.length) {
@@ -123,5 +121,4 @@ export function person(who, o0 = {}) {
   at.lap = L2(px(j.pelvis), L2(at.kneeL, at.kneeR, .5), .6); at.chest = px(j.chest); at.hip = px(j.pelvis); at.floor = R1(cam.px([j.pelvis[0], 0, j.pelvis[2]])[1]); at.wristOwnL = px(j.wristL); at.k = k; for (const n in at) if (Array.isArray(at[n]) && typeof at[n][0] === "number") at[n] = at[n].map(R1);
   return { ...out, svg: out.back + out.front, at, miss };
 }
-void mid; void kneelTall;
 export const group = (L) => ({ back: L.map((p) => p.back).join(""), front: L.map((p) => p.front).join(""), hands: L.map((p) => p.hands).join(""), svg: L.map((p) => p.svg).join(""), at: L.map((p) => p.at), miss: L.map((p) => p.miss) });
