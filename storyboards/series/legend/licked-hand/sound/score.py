@@ -77,7 +77,7 @@ def breath(name, i):
     s.end()
 
 # 1-3: one low bowed string, close; a new bow each second, uneven; when her eyes reach the doorway a second one lies a semitone beside it
-stop = E(3); s = Seg("1 low string", 0.0, 0, -20.5, stop=stop, damp=.09); t, k = 0.0, 0
+stop = E(3); s = Seg("1 low string", 0.0, 0, -19.5, stop=stop, damp=.09); t, k = 0.0, 0
 while t < stop - .1:
     d = min([.95, 1.05, .9, 1.1, .85][k % 5], stop - t); n = ["D2", "D2", "Eb2", "D2", "C#2", "D2"][k % 6]
     s.note("cbs", n, t, d - .04, g=.75, swell=(1.1, .55) if k % 2 == 0 else (.5, 1.1), att=.015 if k == 0 else .06, rel=.08, loud=True, hum=False); s.note("vcs", n, t + .01, d - .04, g=.4, swell=(1.1, .5) if k % 2 == 0 else (.5, 1.1), att=.02 if k == 0 else .07, rel=.08, hum=False)
@@ -152,7 +152,7 @@ for k in range(len(ts) - 1):
     for n in CH:
         i = "vcs" if midi(n) < 52 else "vas"; m = up(n, -.5 * max(0, k - 1))
         if k == 0: s.note(i, m, ts[k], d + .08, g=.3, swell=(.7, .8), att=.12, rel=.1, hum=False)
-        else: s.note(i, m, ts[k], min(d, .22) + .03, g=.32, swell=(.9, 1.), glide=-.5, att=.03, rel=.03, hum=False); s.note(i, m - .5, ts[k] + min(d, .22), max(0, d - .22) + .05, g=.32, swell=(1., .7), att=.03, rel=.05 if k < len(ts) - 2 else .01, hum=False)
+        else: s.note(i, m, ts[k], min(d, .22) + .03, g=.5, swell=(.9, 1.), glide=-.5, att=.03, rel=.03, hum=False); s.note(i, m - .5, ts[k] + min(d, .22), max(0, d - .22) + .05, g=.5, swell=(1., .7), att=.03, rel=.05 if k < len(ts) - 2 else .01, hum=False)
 s.end()
 # 23, 24: nothing at all.  25: the hit; deep strings and brass that die slowly
 hit = mk("riseHit"); stop = E(25, .15); s = HIT("25 HIT", hit, stop, -15.5, low=("D2", "Eb2", "Ab2"), top=("A3", "Bb3", "Eb4"), damp=.8, fall=.07)

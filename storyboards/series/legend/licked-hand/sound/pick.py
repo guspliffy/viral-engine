@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # Which one is your dog?: the picked voice takes -> /mnt/project-files/videos/folklore-legend/licked-hand/vo/Lxx.wav + Lxx.words.json
 #   python3 storyboards/series/legend/licked-hand/sound/pick.py [takes folder]      then: node tools/svg2d/wordcheck.mjs <vo> --fix, then make-timing.py
-# voice-picks.json: line -> { take, cut: [from, to] seconds in the take (at a silence), like: line whose word starts it must meet, pause: { piece: seconds }, note }.
-# `like` (L19): the take's spoken pieces are laid, each stretched without changing its pitch, onto the pieces of the other line, so that both start their words together.
+# voice-picks.json: line -> { take, cut: [from, to] seconds in the take (at a silence), like: line whose word starts it must meet (semi: its pitch moved by so many semitones), pause: [[second in the cut take, seconds of silence put in there]], note }.
+# `like` (L19): the take's spoken pieces are laid (stretched without changing the pitch only when they are over 12 % too long or short: stretching costs naturalness) onto the pieces of the other line, so that both start their words together.
 import json, os, subprocess, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../../.."); SRC = sys.argv[1] if len(sys.argv) > 1 else ROOT + "/out/legend-lh/takes"
@@ -18,8 +18,8 @@ def runs(x, gap=.09, th=.06):
         if s is not None and not v[k] and not v[k:k + g].any(): o.append([s / 200, k / 200]); s = None
     if s is not None: o.append([s / 200, len(v) / 200])
     return [r for r in o if r[1] - r[0] > .03]
-def stretch(x, f):
-    t = f"{ROOT}/out/legend-lh/_st.wav"; save(t, x); return load(t, f"rubberband=tempo={f:.5f}:pitch=1:formant=preserved" if f != 1 else "anull")
+def stretch(x, f, semi=0.):
+    t = f"{ROOT}/out/legend-lh/_st.wav"; save(t, x); return load(t, f"rubberband=tempo={f:.5f}:pitch={2 ** (semi / 12):.5f}:formant=preserved")
 def words(i, x):
     """the line's words laid over its spoken pieces by their length in letters; a comma or full stop falls on a pause"""
     W, R = TEXT[i].split(), runs(x, .12); parts, cur = [], []
@@ -37,14 +37,14 @@ def words(i, x):
 DONE = {}
 for i, p in sorted(P.items(), key=lambda kv: bool(kv[1].get("like"))):
     x = load(f"{SRC}/{p['take']}.wav"); a, b = p.get("cut", [0, len(x) / SR]); x = fade(x[int(a * SR):int(b * SR)])
-    for q, sec in sorted(p.get("pause", {}).items(), reverse=True):      # the silence after spoken piece q made `sec` long (it is digital quiet between two words)
-        R = runs(x, .12); m = int((R[int(q)][1] + R[int(q) + 1][0]) / 2 * SR); k = int(max(0, sec - (R[int(q) + 1][0] - R[int(q)][1])) * SR); u = int(.02 * SR); l, r_ = x[:m].copy(), x[m:].copy(); l[-u:] *= np.linspace(1, 0, u); r_[:u] *= np.linspace(0, 1, u); x = np.concatenate([l, np.zeros(k), r_])
+    for t, sec in sorted(p.get("pause", []), reverse=True):      # `sec` more silence at second t of the cut take (the quietest 10 ms near it)
+        w = int(.01 * SR); k = min(range(int((t - .04) * SR), int((t + .04) * SR), w // 4), key=lambda q: np.abs(x[q:q + w]).max()) + w // 2; u = int(.008 * SR); l, r_ = x[:k].copy(), x[k:].copy(); l[-u:] *= np.linspace(1, 0, u); r_[:u] *= np.linspace(0, 1, u); x = np.concatenate([l, np.zeros(int(sec * SR)), r_])
     if p.get("like"):
         y = DONE[p["like"]]; A, B = runs(y, p.get("gap", .09)), runs(x, p.get("gap", .09)); n = min(len(A), len(B)); print(i, "pieces of", p["like"], A, "own", B)
         if len(A) != len(B): sys.exit(f"{i}: {len(B)} pieces, {p['like']} has {len(A)}: choose gap")
         o = np.zeros(len(y) + SR // 2)
         for (c, d), (e, f) in zip(A, B):
-            r = (f - e) / (d - c); r = min(1.35, max(.72, r)); s = stretch(x[int(max(0, e - .01) * SR):int((f + .05) * SR)], r); on = runs(s, .3)[0][0]; s = fade(s[int(max(0, on - .01) * SR):], .004, .04); k = int(max(0, c - .01) * SR); m = min(len(s), len(o) - k); o[k:k + m] += s[:m]
+            r = (f - e) / (d - c); r = 1. if .88 < r < 1.14 and not p.get("semi") else min(1.35, max(.72, r)); s = (lambda z, *_: z) if r == 1. else stretch; s = s(x[int(max(0, e - .01) * SR):int((f + .05) * SR)], r, p.get("semi", 0.)); on = runs(s, .3)[0][0]; s = fade(s[int(max(0, on - .01) * SR):], .004, .04); k = int(max(0, c - .01) * SR); m = min(len(s), len(o) - k); o[k:k + m] += s[:m]
         x = o[:len(y)]; C = runs(x, p.get("gap", .09)); print(i, "starts off by ms", [round(1000 * (u[0] - v[0])) for u, v in zip(C, A)])
     DONE[i] = x; save(f"{OUT}/{i}.wav", x)
     src = f"{SRC}/{p['take']}.words.json"; W = json.load(open(src)); T = TEXT[i].split(); a0 = a

@@ -59,7 +59,7 @@ for (const t of MK.lick) {
   if (n === 27) { hit(`heavy-${1 + MK.lick.filter((x) => x >= S(27) - 0.001 && x < t).length}`, t, -5, { tag: "lick" }); continue; }
   hit(`lick-${1 + lk++ % 6}`, t, { 1: -5.5, 2: -8, 3: -5, 6: -5, 16: -6, 21: -7 }[n] ?? -6, { tag: "lick" });
 }
-MK.lickSoft.forEach((t, i) => hit(`soft-${i + 1}`, t, [-9, -12.5, -16.5, -20][i], { tag: "lick" }));
+MK.lickSoft.forEach((t, i) => hit(`soft-${i + 1}`, t, [-11, -11, -16.5, -21.5][i], { tag: "lick" }));
 hit("long", m1("tongue39"), -6, { tag: "lick" });
 MK.THUMP.forEach((t) => hit("thump", t, -4, { tag: "THUMP" }));
 
@@ -109,7 +109,7 @@ const breath = (id, take, t, db, len, pre = "") => one(id, t, db, len, { take, o
 let cw = 0; const claw = (t, db, pre = "") => { const n = 1 + cw++ % 12; cut(`fx:claw-${n}`, 0, 0, t, db, 0.16, pre, 0.09, 0.001); };
 // a real dog's walk: four paws, two pairs (long - short), the paw's soft weight under the claws; going = it leaves: duller and quieter
 const walk = (a, b, db, { going = 0, step = 0.235, wet = "" } = {}) => { let t = a, i = 0; while (t < b - 0.04) { const u = (t - a) / (b - a), p = going ? `lowpass=f=${Math.round(9000 - 7300 * u)},` : ""; claw(t, db - going * u, p + wet); one("hand-pat", t + 0.004, db - 7 - going * u, 0.2, { take: i % 3, pre: rate(0.5) + "lowpass=f=700,", fo: 0.1 }); t += step * [0.86, 1.14, 0.9, 1.1][i % 4]; i++; } };
-const sitDown = (t) => { one("sack-thump", t, -9, 0.45, { take: 1, pre: rate(0.95) + LP(1400) }); one("fx:mattress", t, -16, 0.3, { on: true, pre: LP(900) }); claw(t - 0.09, -14); claw(t + 0.03, -17); creak(t + 0.08, -20, 2, 0.9); cloth(t - 0.05, -24, 2, 0.3); };
+const sitDown = (t) => { one("sack-thump", t, -14.5, 0.45, { take: 1, pre: rate(0.95) + LP(1400) }); one("fx:mattress", t, -16, 0.3, { on: true, pre: LP(900) }); claw(t - 0.09, -14); claw(t + 0.03, -17); creak(t + 0.08, -20, 2, 0.9); cloth(t - 0.05, -24, 2, 0.3); };
 const drop = (t, db) => { one("drip", t, db, 0.4, { take: 1 }); one("iz-woodtick", t, db - 6, 0.15, { take: 1 }); };
 const tail = (a, b, db, bpm, k = 0, r = 0.6) => { const q = 60 / bpm; for (let t = a, i = 0; t < b - 0.05; t += q * (i % 2 ? 1.06 : 0.94), i++) { one("hand-pat", t, db - (i % 3) * 1.5, 0.2, { take: (i + k) % 3, pre: rate(r) + "lowpass=f=1300,", fo: 0.1 }); one("mp-fringe", t - 0.06, db - 10, 0.16, { take: (i + k) % 3, on: true, pre: "highpass=f=900,", fo: 0.08 }); } };
 
@@ -242,7 +242,8 @@ const rf = pcm(rest), nf = pcm(near);
 console.log("per shot rms/peak:", TJ.shots.map((s) => `${s.shot}:${rms(fm, s.t0, s.t1).toFixed(0)}/${pk(fm, s.t0, s.t1).toFixed(0)}`).join("  "));
 console.log("rest only per shot rms/peak:", TJ.shots.map((s) => `${s.shot}:${(rms(rf, s.t0, s.t1) + gain).toFixed(0)}/${(pk(rf, s.t0, s.t1) + gain).toFixed(0)}`).join("  "));
 const nb = pcm(near, ["-af", "highpass=f=60"], 44100), onset = (t) => { const top = lin(pk(nb, t, t + 0.12, 44100)), th = 0.12 * top; let i = Math.round((t - 0.03) * 44100); while (i < (t + 0.1) * 44100 && Math.abs(nb[Math.max(0, i)] || 0) < th) i++; return Math.round((i / 44100 - t) * 1000); };
-const kn = KEY.filter((x) => x[0] !== "growlStop").map(([g, t]) => [g, t, onset(t), (pk(nf, t, t + 0.4) + gain).toFixed(1)]);
+const top = (t) => { let b = 0, v = 0; for (let i = Math.round((t - 0.06) * 44100); i < (t + 0.1) * 44100; i++) if (Math.abs(nb[i] || 0) > v) { v = Math.abs(nb[i]); b = i; } return Math.round((b / 44100 - t) * 1000); };      // key and latch: the click itself (their recordings have a little scrape before it)
+const kn = KEY.filter((x) => x[0] !== "growlStop").map(([g, t]) => [g, t, g === "key" || g === "click" ? top(t) : onset(t), (pk(nf, t, t + 0.4) + gain).toFixed(1)]);
 console.log("onset ms (peak):", kn.map((x) => `${x[0]}@${x[1]}: ${x[2]} (${x[3]})`).join("  "));
 console.log("over 20 ms:", kn.filter((x) => Math.abs(x[2]) > 20).map((x) => x[0] + "@" + x[1]).join(" ") || "none", `| licks ${KEY.filter((x) => x[0] === "lick").length} of ${MK.lick.length} + tongue39 | thumps`, MK.THUMP.map((t) => (pk(nf, t, t + 0.4) + gain).toFixed(1)).join(" = "));
 { const g = m1("growlStop"); console.log("growlStop: rest 80 ms before / 60 ms after", (rms(rf, g - 0.08, g - 0.01) + gain).toFixed(0), "/", (rms(rf, g + 0.02, g + 0.08) + gain).toFixed(0)); }

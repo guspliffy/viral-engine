@@ -5,7 +5,7 @@ import json, os, wave, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../..")
 SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-legend/licked-hand/vo"; OUT = ROOT + "/out/legend-lh/vo"; os.makedirs(OUT, exist_ok=True)
-GAP = {"L01": [0.28], "L05": [0.45], "L15": [0.5], "L11": [0.25, 0.25], "L18": [0.3], "L19": [0.3], "L16": [0.4], "L24": [0.45], "L23": [0.6, 0.6]}
+GAP = {"L01": [0.5], "L05": [0.45], "L15": [0.5], "L11": [0.25, 0.25], "L18": [0.3], "L19": [0.3], "L16": [0.4], "L24": [0.45], "L23": [0.6, 0.6]}
 # THE LENGTH IS LOCKED (STORY.md, ~100 s): min seconds = the table's times, silent beats stay. shot: (n, view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, d) | ("after", line, s))])
 # tail = ("word", line, n, d): the shot ends ON that word and the line runs on into the next picture (1 -> 2)
 S = [
