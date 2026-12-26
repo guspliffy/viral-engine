@@ -134,16 +134,17 @@ S[30] = (t, x) => {
   const s = x.s, o = mk(x, "doorOpen"), n = 3, sw = Math.sin(clamp((s - o - 0.1) / (x.d - o - 0.1)) * n * 6.2832) * seg(s, o + 0.05, o + 0.4), l = x.talk("L18", t), r = x.talk("L19", t), say = seg(s, wd(x, "L18", 0) - 0.12, wd(x, "L18", 0)), after = seg(s, ve(x, "L18") + 0.1, ve(x, "L18") + 0.5), ex = { from: after > 0 ? "crying" : "effort", to: "scream", u: after > 0 ? 1 - after : say }, bark = 14 * Math.max(0, hz(s, 2.2)) * seg(s, 0.8, 1.2);
   return ["girls30", { t, lamp: 1, swing: sw, door: clamp((s - o + 0.03) / 0.13), left: { expr: ex, talk: l, look: [0.1, 0.5], tear: 0.95 }, right: { expr: ex, talk: r, look: [-0.1, 0.5], tear: 0.95 }, dog: { x: 545 + 12 * hz(s, 0.7), y: tk(s, [[o, 2250], [o + 0.24, 1560], [o + 0.4, 1600], [o + 0.6, 1590]], (u) => 1 - (1 - u) ** 2) - bark, headYaw: 176 + tk(s, [[0.9, 0], [1.2, 16], [1.8, 16], [2.1, -20], [2.8, -20], [3.1, 14]]) }, cam: [lerp(1.06, 1.13, quick(s, o, x.d)), [530, 1120], ...shake(s, [o + 0.06], 9)] }];
 };
-// 35 the same picture, nearer, without him ---------------------------------------------------------------------------------------------
+// 35 the same picture, nearer; he has just sat down at the lower left: they both = he and she ---------------------------------------------------------------------------------------------
 F.girls35 = (q) => {
   const v = V.TWOGIRLS, R = RM.hall("TWOGIRLS", { t: q.t, lamp: q.lamp }), p = PP.pair({ shot: 35, t: q.t, u: q.u, floor: v.floor, light: HL, left: q.left, right: q.right }), f = v.frame;
   const du = q.dust > 0 && q.dust < 1 ? RP.dust({ x0: 420, x1: 900, y: v.floor + 14, t: q.t, u: q.dust, n: 26, h: -190, seed: 8 }).svg : "";
-  void f; return cam(R.back + p.svg + du + R.front + R.light, q.cam);
+  const d = DG.dog({ ...v.who.dogBack, ...q.dog, pose: "back", t: q.t, rim: E.rimWarm, rimFrom: [0, -1], shadow: false }).svg;
+  void f; return cam(R.back + p.svg + du + R.front + d + R.light, q.cam);
 };
 S[35] = (t, x) => {
   const s = x.s, a = mk(x, "THUMP"), j = thumpY(s, a), u = clamp((s - a + 0.1) / 0.2);
   return ["girls35", { t, u, lamp: 1 - 0.4 * pulse(s, a, 0.3), dust: clamp((s - a) / 0.9), left: { expr: { from: "crying", to: "terror", u: seg(s, a + 0.1, a + 0.5) }, headYaw: tk(s, [[0, 6], [a + 0.35, 6], [a + 1.15, 62]]), pitch: tk(s, [[a + 0.35, 0], [a + 1.15, 16]]), look: tk(s, [[a + 0.15, [0, 0.4]], [a + 0.4, [0.9, 0.7]]]), u: 0.75, tear: 0.9, blink: Math.sin(Math.PI * clamp((s - a - 0.3) / 0.16)) },
-    right: { expr: { from: "crying", to: "commandCalm", u: seg(s, a - 0.16, a - 0.02) }, headYaw: tk(s, [[0, -6], [a, 0]]), look: [0, 0.1], tear: 0.5 * (1 - seg(s, a - 0.1, a + 0.4)), blink: 0 }, cam: [lerp(1.13, 1.2, s / x.d), [500, 1180], 0, j] }];
+    right: { expr: { from: "crying", to: "commandCalm", u: seg(s, a - 0.16, a - 0.02) }, headYaw: tk(s, [[0, -6], [a, 0]]), look: [0, 0.1], tear: 0.5 * (1 - seg(s, a - 0.1, a + 0.4)), blink: 0 }, dog: { x: 268, k: 285, y: 1672 - 22 * (1 - quick(s, 0, 0.3)) + 3 * hz(s, 0.4), headYaw: 180 + tk(s, [[a + 0.12, 14], [a + 0.32, -34], [a + 1.4, -34], [a + 1.7, -20]]) }, cam: [lerp(1.12, 1.18, s / x.d), [520, 1250], 0, j - 130] }];
 };
 // 31 36A 38A DOGFACE -------------------------------------------------------------------------------------------------------------------
 F.dogface = (q) => { const v = V.DOGFACE.who.dog, R = RM.hall("DOGFACE", { t: q.t }), d = DG.dog({ ...v, pose: "sit", x: v.x + (q.dx ?? 0), y: v.y + (q.dy ?? 0), yaw: q.yaw * 0.35, headYaw: q.yaw, headPitch: q.pitch, headRoll: q.roll, t: q.dt ?? q.t, expr: q.expr, look: q.look, jaw: q.jaw, blink: q.blink, earL: q.ears, earR: q.ears, rim: E.rimWarm, light: { from: [540, 2300] }, dropFloor: 2300 }); return cam(R.back + d.svg + (R.mid ?? "") + R.front + R.light, q.cam); };
