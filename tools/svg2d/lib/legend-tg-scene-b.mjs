@@ -23,7 +23,7 @@ const l2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
 const wrap = (z, s) => `<g transform="${z}">${s}</g>`;
 const spot = (view, who) => { const [x, y, k] = V[view][who]; return { x, y, k }; };
 const jaw = (x) => ({ jaw: x.chew.open, pulse: x.chew.pulse });
-const clipTo = (box, s) => { const id = TL.uid("bx"), [a, b, c, d] = box; return `<clipPath id="${id}"><rect x="${f1(a)}" y="${f1(b)}" width="${f1(c)}" height="${f1(d)}"/></clipPath><g clip-path="url(#${id})">${s}</g>`; };
+const clipTo = (box, s) => { const id = TL.uid("bx"), [a, b, c, d] = box; return `<clipPath id="${id}"><rect x="${f1(a)}" y="${f1(b)}" width="${f1(c)}" height="${f1(d)}"/></clipPath><g clip-path="url(#${id})"><g opacity=".999">${s}</g></g>`; };   // .999 = one layer, so that no ink shines through at the cut
 const bowlSide = (view, n, o = {}) => { const [x, y, r] = V[view].bowl; return PR.bowl({ x, y, r, view: "side", n, ...o }); };
 // a warm or cold pool of light on the thing that matters
 const pool = ([x, y, rx, ry, a], c = TL.E.pool) => { const id = TL.uid("po"); return `<radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity="${f1(a * 100) / 100}"/><stop offset=".55" stop-color="${c}" stop-opacity="${f1(a * 45) / 100}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${id})" style="mix-blend-mode:screen"/>`; };
@@ -34,13 +34,12 @@ function stage(view, x, o) {
   if (o.low) return wrap(o.z ?? "scale(1)", R.back + (o.floor ?? "") + b.back + b.front + (R.mid ?? "") + (o.tailF ?? "") + b.hands + (o.over ?? "") + (R.front ?? "") + (o.pool ? pool(o.pool) : "") + (R.light ?? ""));   // from the front: he sits behind rail and hem
   return wrap(o.z ?? "scale(1)", R.back + (o.hang ?? "") + (T ? T.back : "") + (R.mid ?? "") + (o.floor ?? "") + (b ? b.back + b.front : "") + (T ? T.front : "") + (B ? B.back + B.nuts + (o.inBowl ?? "") + B.front : "") + (b ? b.hands : "") + (o.over ?? "") + (R.front ?? "") + (o.pool ? pool(o.pool) : "") + (R.light ?? "") + (o.top ?? ""));
 }
-// the tail from the bed's edge down behind his back to his ankle. back = behind rail and boy, front = the coil and the tip on the boards
+// the tail from the bed's edge: behind his back out of the picture, back in along the boards, over his ankle; the tip lies there, contented
 function tailTo(boy, t, o = {}) {
-  const a = o.at ?? boy.at.ankleL, w = o.w ?? 62, x0 = o.x0 ?? 66, sway = 8 * Math.sin(t * 1.1);
-  const T = tail({ from: [x0 + 10, 300], via: [[x0 - 14 + sway, 700], [x0 - 26 - sway, 1080]], coil: { at: a, r: w * .62, loops: 1.5, tight: o.tight ?? .3, ang: o.ang ?? 70 }, after: o.after ?? [[a[0] + 120, a[1] + 60], [a[0] + 235, a[1] + 40], [a[0] + 330, a[1] + 50]], w, tip: .3 + .3 * Math.sin(t * 1.6), tipSide: -1, wave: 4, t });
-  const id = TL.uid("tw"), y = o.split ?? a[1] - 120; return { back: `<g id="${id}">${T.svg}</g>`, front: clipTo([-200, y, 1500, 2200 - y], `<use href="#${id}"/>`), at: T.at };
+  const q = o.at ?? boy.at.ankleL, a = [q[0], q[1] + 36], w = o.w ?? 66, x0 = o.x0 ?? 62, sway = 8 * Math.sin(t * 1.1), k = w / 66;
+  const T = tail({ pts: [[x0 + 14, 300], [x0 - 10 + sway, 700], [x0 - 30 - sway, 1050], [-120, 1330], [-150, a[1] - 160], [-40, a[1] - 22], [a[0] + 34 * k, a[1] + 2], [a[0] + 130 * k, a[1] + 62 * k], [a[0] + 250 * k, a[1] + 72 * k], [a[0] + 350 * k, a[1] + 40 * k]], w, tip: .3 + .3 * Math.sin(t * 1.6), tipSide: -1, wave: 4, t });
+  const id = TL.uid("tw"); return { back: `<g id="${id}">${T.svg}</g>`, front: a[1] > 1840 ? "" : clipTo([-200, 1360, 1500, 700], `<use href="#${id}"/>`), at: T.at };
 }
-
 // from the front (BOYF): it hangs over the bed's edge at the right and goes down to his ankle below the picture
 const tailF = (t, bulge = 0) => tail({ pts: [[930, -140], [958, 240], [936, 640], [968, 1050], [1006 + 8 * Math.sin(t * 1.2), 1450], [960, 1800], [820, 2060]], w: 84, tip: 0, wave: 5, squeeze: bulge, t }).svg;
 // his two knees at the lower edge when we look down with him
@@ -68,15 +67,15 @@ function s13(x, t) {
 
 // ---------------------------------------------------------------- 14: he bites the tail; she feels nothing
 function s14(x, t) {
-  const b0 = x.cue.bite14, sp = x.cue.spit14, grab = ss(x.t0 - .1, b0 - .05, t), bite = ss(b0 - .08, b0 + .06, t), off = ss(sp - .32, sp - .06, t), down = off, B = spot("BOYF", "boy"), k = B.k, shake = bite * (1 - off), wob = shake * Math.sin((t - b0) * 21) * 5, wipe = ss(sp + .3, sp + .45, t);
-  const lo = lerp(.18, 0, grab) + .62 * down, hy = B.y + (.37 + lo) * k, L = [B.x - (.36 + .05 * down) * k, hy], Rr = [B.x + (.36 + .05 * down) * k, hy + 6];
+  const b0 = x.cue.bite14, sp = x.cue.spit14, grab = ss(x.t0 - .1, b0 - .05, t), bite = ss(b0 - .08, b0 + .06, t), off = ss(sp - .32, sp - .06, t), down = off, B = spot("BOYF", "boy"), k = B.k, shake = bite * (1 - off), wob = shake * Math.sin((t - b0) * 19) * 8, wipe = ss(sp + .3, sp + .45, t);
+  const lo = lerp(.18, 0, grab) + .62 * down, hy = B.y + (.37 + lo) * k, L = [B.x + wob * 1.6 - (.36 + .05 * down + .03 * shake) * k, hy - wob * .8], Rr = [B.x + wob * 1.6 + (.36 + .05 * down + .03 * shake) * k, hy + 6 + wob * .8];
   const ex = t < sp - .06 ? { from: t < b0 ? "listen" : "biteHard", to: t < b0 ? "biteHard" : "listen", u: t < b0 ? ss(b0 - .2, b0, t) : ss(sp - .36, sp - .1, t) } : { from: "listen", to: "spit", u: ss(sp - .05, sp + .05, t) };
-  const boy = P("boy", { ...B, x: B.x + wob, y: B.y + 14 * grab * (1 - off), t, pose: "biteTail", yaw: lerp(2, 12, off) + wob * .8, roll: wob * .5, pitch: lerp(lerp(-2, 9, bite), -12, off * (1 - ss(sp - .06, sp + .05, t))) + 10 * hump(sp - .04, sp + .3, t), expr: ex, tremble: shake * .7,
+  const boy = P("boy", { ...B, x: B.x + wob, y: B.y + 14 * grab * (1 - off), t, pose: "biteTail", yaw: lerp(2, 12, off) + wob * 1.1, roll: wob * .7, pitch: lerp(lerp(-2, 9, bite), -12, off * (1 - ss(sp - .06, sp + .05, t))) + 10 * hump(sp - .04, sp + .3, t), expr: ex, tremble: shake * .7,
     hands: { L: { at: L }, R: wipe > 0 ? { at: l2(Rr, [boyMouth(B)[0] + 40, boyMouth(B)[1] + 30], wipe), pose: "hold", to: "fist", u: wipe, aim: [-.7, -.6, .2], z: .55 } : { at: Rr } } });
   const m = boy.at.mouth, mid = l2([m[0], m[1] + 14], [(L[0] + Rr[0]) / 2, hy + 40], down), F = x.chew.pulse * 6, tip = [880 + 20 * Math.sin(t * 1.3), 1560 + 26 * Math.sin(t * 1.7)];
   const T = tail({ pts: [[930, -140], [952, 260], [905, 620], [800, 960 + F], [Rr[0] + 74 + 10 * wipe, hy - 40 + 30 * wipe], [Rr[0] - 6 * wipe, hy + 2 + 150 * wipe], [mid[0], mid[1] + 100 * wipe], [L[0], hy + 2], [L[0] - 96, hy + 110], [40, 1660], [150, 1960], [480, 2060], [760, 1900], [820, 1690], tip], w: 84, tip: .35 + .3 * Math.sin(t * 1.9), tipSide: 1, wave: 0, t });
   // his teeth and upper lip lie over the tail while he bites
-  const id = TL.uid("bt"), face = `<g id="${id}">${boy.front}</g>`, lip = shake > .02 ? clipTo([m[0] - .2 * k, m[1] - .3 * k, .4 * k, .3 * k + 6], `<use href="#${id}"/>`) : "";
+  const id = TL.uid("bt"), face = `<g id="${id}">${boy.front}</g>`, lip = bite > .02 && off < .5 ? clipTo([m[0] - .2 * k, m[1] - .3 * k, .4 * k, .3 * k + 6], `<use href="#${id}"/>`) : "";
   const R = TR.room("BOYF", { t, flick: TR.flicker(t) });
   return wrap(TP.push(1.03 + .06 * bite - .04 * off + .015 * x.u, [430, 1150], 5 * hit(t - b0, 6, 50)), R.back + boy.back + face + (R.mid ?? "") + T.svg + lip + boy.hands + hairs(m, t - sp) + (R.front ?? "") + R.light);
 }
@@ -90,16 +89,16 @@ function s15(x, t) {
   const girl = P("girl", { ...G, x: G.x + 44 + 34 * lean, y: G.y - 8 + 10 * Math.sin(x.s * 1.3), t, pose: "hangHead", yaw: lerp(-32, -18, lean), expr: "hangListen", talk: x.talk("L12", t), look: [lerp(-.7, -.5, lean), lerp(.2, lerp(.7, -.9, fol), lean)] });
   const boy = P("boy", { ...B, x: B.x - 26 * lean, t, pose: "crouch", yaw: 72 - 6 * lean, pitch: lerp(-2, lerp(8, -14, fol), lean), back: .5 * lean, expr: { from: "calm", to: "hush", u: lean }, blink: 0, look: [.4, lerp(-.3, lerp(.5, -.9, fol), lean)], bowl: V.TWO.bowl });
   const H = t > a - 1.1 ? TC.feed({ view: "TWO", at: [560, 700, 200], u: lin(a - 1.05, a - .35, t), take: lin(a - .6, a - .02, t), has: had, nut: { ang: nut[3], seed: PR.NUTSEED + 8 }, nutW: nut[2], up: lin(a + .06, b + .2, t), to: nut.slice(0, 2), t }) : null;
-  return stage("TWO", x, { z: TP.push(1.0 + .05 * x.u, [560, 960]), hang: girl.svg + girl.hands, tail: tailTo(boy, t, { w: 74, x0: 40 }), boy, bowl: bw, over: H?.svg ?? "" });
+  return stage("TWO", x, { z: TP.push(1.0 + .05 * x.u, [560, 960]), hang: girl.svg + girl.hands, tail: tailTo(boy, t, { w: 74, x0: 40 }), boy, bowl: bw, over: H ? clipTo([-200, V.TWO.rail[1] - 4, 1500, 1900], H.svg) : "" });   // her arm comes over the edge from outside: it goes behind the rail
 }
 
 // ---------------------------------------------------------------- 16: one foot on the floor, the big hand
 function s16(x, t) {
-  const c = x.cue.grab16, up = fast(x.t0 - .12, x.cue.foot16 + .12, t), g = t - c, held = ss(-.02, .1, g), jerk = hit(g, 7, 34), head = ss(c + .38, c + .95, t), G = spot("BEDOUT", "girl"), W = V.BEDOUT.wrist, R = TR.room("BEDOUT", { t, flick: TR.flicker(t), breath: .5 + .5 * Math.sin(t * 1.6) });
+  const c = x.cue.grab16, up = fast(x.t0 - .06, x.cue.foot16 + .2, t), g = t - c, held = ss(-.02, .1, g), jerk = hit(g, 7, 34), head = ss(c + .38, c + .95, t), G = spot("BEDOUT", "girl"), W = V.BEDOUT.wrist, R = TR.room("BEDOUT", { t, flick: TR.flicker(t), breath: .5 + .5 * Math.sin(t * 1.6) });
   const w = l2([W[0] + 60, W[1] - 10 + 10 * Math.sin(x.s * 3)], [W[0] - 14 * held - 6 * jerk, W[1] - 8 * held], ss(-.3, .02, g));
   const gr = GR.gran({ view: "BEDOUT", pose: "lean", ...jaw(x), yaw: 30 * head, pitch: 7 * head, roll: 5 * head, lid: .42 * ss(c + .3, c + .5, t), look: [1, .55], stripes: .4 });
-  const girl = P("girl", { ...G, x: G.x + 60 * (1 - up) - 10 * held - 5 * jerk, y: G.y + 34 * (1 - up) + 4 * jerk, t, pose: "edge", yaw: lerp(-30, -46, ss(0, .25, g)), roll: lerp(3, -5, held), expr: { from: "brave", to: "caught", u: ss(.02, .16, g) }, talk: x.talk("L13", t), look: g > .05 ? [-.7, lerp(.6, -.2, head)] : [-.4, -.2], wrist: w });
-  const H = g > -.42 ? TC.wristGrab({ u: lin(-.38, .05, g), at: [w[0] + 40, w[1] + 4], from: gr.at.cuffL, t }) : null;
+  const girl = P("girl", { ...G, x: G.x + 120 * (1 - up) - 10 * held - 5 * jerk, y: G.y + 60 * (1 - up) + 4 * jerk, t, pose: "edge", yaw: lerp(-30, -46, ss(0, .25, g)), roll: lerp(3, -5, held), expr: { from: "brave", to: "caught", u: ss(.02, .16, g) }, talk: x.talk("L13", t), look: g > .05 ? [-.7, lerp(.6, -.2, head)] : [-.4, -.2], wrist: w });
+  const rest = [345, 1246 + 4 * Math.sin(t * 1.6)], H = TC.wristGrab({ u: lin(-.34, .05, g), at: l2(rest, [w[0] + 40, w[1] + 4], ss(-.36, .02, g)), from: gr.at.cuffL, t });   // it lies on the quilt all the time, then it is there
   return wrap(TP.push(1 + .05 * ss(0, 1.1, g) + .02 * x.u, [560, 1000], 5 * jerk), R.back + gr.svg + (R.mid ?? "") + (H?.back ?? "") + girl.svg + (H?.front ?? "") + (R.front ?? "") + pool([460, 780, 600, 560, .17]) + R.light);
 }
 
@@ -132,8 +131,11 @@ function s19(x, t) {
     hands: { R: { at: [lerp(450, 360, pull) + 26 * jerk, lerp(1650, 1550, pull) + 6 * jerk], pose: "hold", aim: [.93, .3, .1], palm: [0, -.6, -.6], z: .34, el: [250, 1560, .2] }, L: { at: [330, 1540], pose: "flat", aim: [.9, .3, .1], z: -.2 } } });
   const hd = l2(boy.at.wristR, boy.at.tipR, .75), th = PR.threadFloor("UNDER", { t, from: hd, wave: t < p + .5 ? 1 - lin(p + .02, p + .45, t) : lin(g, g + .4, t), twitch: .9 * hump(g, g + .42, t) + .35 * hump(p, p + .3, t), tight: .5 * pull });
   const H = t > a - .62 && t < b + .4 ? TC.feed({ view: "UNDER", at: [850, 760, 190], u: lin(a - .6, a - .12, t), take: lin(a - .42, a - .01, t), has: had, nut: { ang: nut[3], seed: PR.NUTSEED + 7 }, nutW: nut[2], up: lin(a + .06, b + .1, t), to: nut.slice(0, 2), t }) : null;
-  return stage("UNDER", x, { z: TP.push(1.02 + .06 * x.u, [430, 1180]), tail: tailTo(boy, t), boy, floor: th.svg, bowl: bowlSide("UNDER", had ? 7 : 8, bs), over: H?.svg ?? "" });
+  return stage("UNDER", x, { z: TP.push(1.02 + .06 * x.u, [430, 1180]), tail: tailTo(boy, t), boy, floor: th.svg, bowl: bowlSide("UNDER", had ? 7 : 8, bs), over: H ? clipTo([-200, V.UNDER.rail[1] - 4, 1500, 1900], H.svg) : "" });
 }
+
+// something comes down over him: a hard-edged shadow that slides over bowl and knees from above
+const shade = (u) => { if (u <= 0) return ""; const y = lerp(-160, 1500, u), d = PR.C([[-300, -400], [-300, y - 420], [60, y - 260], [300, y - 40], [540, y + 60], [780, y - 30], [1030, y - 270], [1400, y - 420], [1400, -400]]); return PR.fill(d, TL.E.hole, .42, "multiply"); };
 
 // ---------------------------------------------------------------- 20: takes, goes up; takes, goes up, faster. "Five."
 function s20(x, t) {
@@ -141,8 +143,8 @@ function s20(x, t) {
   const push5 = ss(x.at("L16") - .32, x.at("L16") + .1, t), jump = Math.max(hump(a, a + .16, t), hump(c, c + .16, t)) * .5, w = 1 - .1 * push5;
   const bw = PR.bowl({ ...B0, n, jump, rock: 2.2 * hit(t - a, 6, 26) + 2.2 * hit(t - c, 6, 26) }), p = PR.bowl({ ...B0, n: i + 1 }).at(i);
   const H = t < d + .3 ? TC.bowlHand({ to: p.slice(0, 2), nut: { w: p[2], ang: p[3], seed: PR.NUTSEED + i }, take: t >= hitT, u: t < hitT ? lin(hitT - (one ? .3 : .26), hitT - .02, t) : 1 - lin(hitT + .05, up + .16, t), t }) : null;
-  const q = bw.at(4), five = t > d + .02 ? TC.finger12({ to: l2([q[0] + 150, q[1] + 420], [q[0] * w + 540 * (1 - w), q[1] * w + 1080 * (1 - w)], fast(d + .02, x.at("L16") - .05, t)), press: hump(x.at("L16"), x.at("L16") + .25, t), t }) : null;
-  return wrap(TP.push(1.0 + .08 * x.u, [540, 1080], 0, 4 * hit(t - a, 8, 40) + 4 * hit(t - c, 8, 40)), R.back + (R.mid ?? "") + threadBy(t, 1) + knees(t) + bw.back + `<g transform="${TP.push(w, [540, 1080])}">${bw.nuts}</g>` + bw.front + (H?.svg ?? "") + (five?.svg ?? "") + (R.front ?? "") + pool([540, 1080, 620, 620, .13]) + R.light);
+  const q = bw.at(4), five = t > d + .02 ? TC.finger12({ to: l2([q[0] + 150, q[1] + 420], [q[0] * w + 540 * (1 - w), q[1] * w + 1080 * (1 - w)], fast(d + .02, x.at("L16") - .05, t) - .5 * ss(x.voEnd("L16") + .04, x.t1 + .05, t)), press: hump(x.at("L16"), x.at("L16") + .25, t), t }) : null;
+  return wrap(TP.push(1.0 + .08 * x.u, [540, 1080], 0, 4 * hit(t - a, 8, 40) + 4 * hit(t - c, 8, 40)), R.back + (R.mid ?? "") + threadBy(t, 1) + knees(t) + bw.back + `<g transform="${TP.push(w, [540, 1080])}">${bw.nuts}</g>` + bw.front + (H?.svg ?? "") + (five?.svg ?? "") + shade(ss(x.t1 - .42, x.t1 + .06, t)) + (R.front ?? "") + pool([540, 1080, 620, 620, .13]) + R.light);
 }
 
 // ---------------------------------------------------------------- 21: THE FRIGHT OF THE MIDDLE
@@ -156,10 +158,10 @@ function s21(x, t) {
 
 // ---------------------------------------------------------------- 22: off his fingers, like a horse
 function s22(x, t) {
-  const [a, b] = x.cue.lips22, h = x.cue.hold22, R = TR.room("LIPS", { t, flick: TR.flicker(t) }), mid = (a + b) / 2, take = lin(a + .05, b + .15, t), lips = ss(a - .3, a + .08, t) - ss(mid + .05, b + .12, t), eat = ss(b, b + .2, t);
+  const [a, b] = x.cue.lips22, h = x.cue.hold22, R = TR.room("LIPS", { t, flick: TR.flicker(t) }), mid = (a + b) / 2, take = lin(a + .05, b + .15, t), lips = ss(a - .3, a + .08, t) - ss(mid + .05, b + .12, t), eat = ss(b, b + .2, t), gone = ss(b + .08, b + .5, t);   // his hand comes back: all fingers there
   const g = GR.gran({ view: "LIPS", pose: "down", lips, pitch: 6 * ss(a - .3, a, t) - 6 * eat, cheek: .3 + .6 * eat, lid: 1 - .95 * ss(b + .02, b + .3, t), look: [-.8, -.4], ...jaw(x), stripes: .75 });
   const H = TC.lipsHand({ hold: lin(x.t0 - .12, h + .28, t), take, t });
-  return wrap(TP.push(1.0 + .08 * x.u, [520, 760]), R.back + g.svg + (R.mid ?? "") + H.svg + (R.front ?? "") + R.light);
+  return wrap(TP.push(1.0 + .08 * x.u, [520, 760]), R.back + g.svg + (R.mid ?? "") + wrap(`translate(${f1(-150 * gone)} ${f1(70 * gone)}) rotate(${f1(-7 * gone + 1.6 * gone * Math.sin(t * 15))} 200 860)`, H.svg) + (R.front ?? "") + R.light);
 }
 
 // ---------------------------------------------------------------- 23: the thread twitches; he beams
@@ -171,7 +173,7 @@ function s23(x, t) {
     return stage("FACEDOWN", x, { z: TP.push(1.75 + .08 * u, [1180, 1960]), boy, tail: tailTo(boy, t), floor: th.svg, bowl: bowlSide("FACEDOWN", 4), pool: [860, 1500, 420, 260, .16] });
   }
   const p = x.cue.point23, k = fast(p - .04, p + .22, t), B = spot("BOYF", "boy"), hop = hit(t - p, 4, 17), th = PR.threadFloor("BOYF", { t, to: [1150, 1560], twitch: .15 + .9 * tugs(x, t), wave: lin(p, p + .5, t) });
-  const boy = P("boy", { ...B, y: B.y - 10 - 50 * k - 10 * hop, t, pose: "crouchFront", yaw: lerp(20, 6, k), pitch: lerp(12, -3, k), roll: 4 * k + 2 * hop, expr: { from: "listen", to: "beam", u: ss(p - .1, p + .1, t) }, talk: x.talk("L18", t), hands: { R: { at: l2([680, 1660], [856, 1590 + 12 * Math.sin(t * 13) * k], k), pose: "point", aim: [.5, .86, .1], z: .4, el: [700, 1520, .2] } } });
+  const boy = P("boy", { ...B, y: B.y - 10 - 50 * k - 10 * hop, t, pose: "crouchFront", yaw: lerp(20, 6, k), pitch: lerp(12, -3, k), roll: 4 * k + 2 * hop, expr: { from: "listen", to: "beam", u: ss(p - .1, p + .1, t) }, talk: x.talk("L18", t), hands: { R: { at: l2([822, 1668], [856, 1590 + 12 * Math.sin(t * 13) * k], k), pose: "point", aim: [.5, .86, .1], z: .4, el: [700, 1520, .2] } } });
   return stage("BOYF", x, { z: TP.push(1.03 + .05 * (t - x.f0), [450, 1120]), boy, low: true, tailF: tailF(t), floor: th.svg, pool: [470, 1080, 640, 760, .16] });
 }
 
@@ -179,14 +181,14 @@ function s23(x, t) {
 function s24(x, t) {
   if (x.framing === "B") {
     const s = x.cue.stare24, u = ss(s - .02, s + .3, t), B = spot("BOYF", "boy"), out = ss(s + .05, x.t1, t);
-    const boy = P("boy", { ...B, y: B.y - 60 + 60 * out, t, pose: "crouchFront", yaw: lerp(6, -14, u), pitch: lerp(-3, 1, u), roll: 4 * (1 - u), under: 1 - .55 * out, expr: { from: "beam", to: "stare", u: ss(s - .06, s + .14, t) }, lookAbs: true, look: l2([.2, .3], [-.35, -.12], u), hands: { R: { at: l2([856, 1590], [740, 1720], ss(s, x.t1, t)), pose: "point", to: "open", u: ss(s, s + .4, t), aim: [.5, .86, .1], z: .4, el: [700, 1520, .2] } } });
+    const boy = P("boy", { ...B, y: B.y - 60 + 60 * out, t, pose: "crouchFront", yaw: lerp(6, -14, u), pitch: lerp(-3, 1, u), roll: 4 * (1 - u), under: 1 - .55 * out, expr: { from: "beam", to: "stare", u: ss(s - .06, s + .14, t) }, lookAbs: true, look: l2([.2, .3], [-.35, -.12], u), hands: { R: { at: l2([856, 1590], [812, 1716], ss(s, x.t1, t)), pose: "point", to: "open", u: ss(s, s + .4, t), aim: [.5, .86, .1], z: .4, el: [700, 1520, .2] } } });
     return stage("BOYF", x, { z: TP.push(1.1 + .06 * (t - x.f0), [430, 1080]), boy, low: true, tailF: tailF(t), floor: PR.threadFloor("BOYF", { t, to: [1150, 1560], twitch: .1 }).svg });
   }
   const [a, b] = x.cue.wind24, tg = x.cue.tight24, sn = x.cue.snap24, lo = x.cue.loose24, tight = ss(b - .05, tg + .05, t) * (t < sn ? 1 : 1 - lin(sn, sn + .05, t)), loose = ss(sn, lo + .1, t), rec = hit(t - sn, 6, 24);
   const u = 1.1 * clamp(t - a, -1, b - a) + .12 * clamp(t - b, 0, sn - b) + 1.5 * Math.max(0, t - sn - .05), sm = ss(lo, lo + .22, t), str = tight * Math.sin(t * 41) * 3;
-  const R = TR.room("WIND", { t, flick: TR.flicker(t), breath: .5 + .5 * Math.sin(t * 1.6) }), g = GR.gran({ view: "WIND", pose: "sit", y: V.WIND.gran[1] - 16 * rec + 8 * tight, x: V.WIND.gran[0] + str, cut: 1330, ...jaw(x), smile: .9 * sm, cheek: 1 - .8 * sm, lid: .3 + .3 * tight, look: [0, 1], pitch: 5 - 5 * rec + 3 * tight, stripes: .75 });
+  const R = TR.room("WIND", { t, flick: TR.flicker(t), breath: .5 + .5 * Math.sin(t * 1.6) }), g = GR.gran({ view: "WIND", pose: "sit", y: V.WIND.gran[1] - 30 * rec + 26 * tight, x: V.WIND.gran[0] + str, cut: 1330, ...jaw(x), smile: .9 * sm, cheek: 1 - .8 * sm, lid: .3 + .3 * tight, look: [0, 1], pitch: 5 - 9 * rec + 6 * tight, stripes: .75 });
   const W = TC.wind24({ u, tight, loose, t, fromL: g.at.cuffL, fromR: g.at.cuffR });
-  return wrap(TP.push(1.0 + .06 * x.u + .02 * tight, [520, 900], 0, -8 * rec), R.back + g.svg + (R.mid ?? "") + W.svg + (R.front ?? "") + pool([540, 820, 560, 620, .15]) + R.light);
+  return wrap(TP.push(1.0 + .06 * x.u + .02 * tight, [520, 900], 0, -16 * rec + 6 * tight), R.back + g.svg + (R.mid ?? "") + W.svg + (R.front ?? "") + pool([540, 820, 560, 620, .15]) + R.light);
 }
 
 // ---------------------------------------------------------------- 25: the twig
