@@ -9,10 +9,11 @@ import { dirname } from "node:path";
 import { shelf } from "../../../../tools/sound/shelf.mjs";
 const D = new URL(".", import.meta.url).pathname, ROOT = D + "../../../../";
 process.chdir(ROOT);
-const TJ = JSON.parse(readFileSync(D + "timing.json", "utf8")), SC = JSON.parse(readFileSync(D + "sound/score.json", "utf8"));
-const [mixPath = "/mnt/project-files/videos/folklore-legend/licked-hand/sound/mix-1x.wav"] = process.argv.slice(2);
+const CUT = process.env.CUT ?? "licked-hand", TOLD = CUT !== "licked-hand", DT = `${ROOT}storyboards/series/legend/${CUT}/`;      // CUT=licked-hand-told: the second cut (its own timing, score, voices; the same effects)
+const TJ = JSON.parse(readFileSync(DT + "timing.json", "utf8")), SC = JSON.parse(readFileSync(DT + "sound/score.json", "utf8"));
+const [mixPath = "/mnt/project-files/videos/folklore-legend/licked-hand/" + (TOLD ? "told/" : "sound/") + "mix-1x.wav"] = process.argv.slice(2);
 mkdirSync(dirname(mixPath), { recursive: true });
-const TMP = "out/legend-lh/mix", VO = "out/legend-lh/vo"; mkdirSync(TMP, { recursive: true });
+const TMP = `out/legend-lh${TOLD ? "-told" : ""}/mix`, VO = `out/legend-lh${TOLD ? "-told" : ""}/vo`; mkdirSync(TMP, { recursive: true });
 const DUR = TJ.end, SH = {}; for (const s of TJ.shots) SH[s.shot] = s;
 const S = (n, s = 0) => SH[n].t0 + s, E = (n, s = 0) => SH[n].t1 + s;
 const A = (v) => (Array.isArray(v) ? v : [v]), MK = {}; for (const [k, v] of Object.entries(TJ.marks)) MK[k] = A(v);
@@ -67,7 +68,7 @@ MK.THUMP.forEach((t) => hit("thump", t, -4, { tag: "THUMP" }));
 BUS = process.env.ONLY === "fx" ? "off" : "re";
 const speech = ORDER.flatMap((id) => TJ.lines[id].voiced.map(([a, b]) => [a, b])).sort((a, b) => a[0] - b[0]).reduce((o, [a, b]) => { const l = o.at(-1); if (l && a - l[1] < 0.45) l[1] = Math.max(l[1], b); else o.push([a, b]); return o; }, []);
 const under = (dip) => `(1-${(1 - lin(-dip)).toFixed(4)}*min(1,${speech.map(([a, b]) => `min(clip((t-${(a - 0.14).toFixed(2)})/0.12,0,1),clip((${(b + 0.22).toFixed(2)}-t)/0.2,0,1))`).join("+")}))`;
-add(D + "sound/score.ogg", 0, `volume='${(1 / SC.scale).toFixed(4)}*${under(6)}':eval=frame`);
+add(DT + "sound/score.ogg", 0, `volume='${(1 / SC.scale).toFixed(4)}*${under(6)}':eval=frame`);
 BUS = process.env.ONLY === "music" ? "off" : "re";
 
 // ---- one sound: peak in dBFS, its loudest moment at t (through shelf: quiet lead-in skipped); on = its start at t
