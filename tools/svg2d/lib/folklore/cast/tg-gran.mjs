@@ -4,7 +4,7 @@
 //   const g = GR.gran({ pose, view, ...state })  -> { back, front, svg (= back + front), at }      her hands and forearms (T1) go on top, starting at at.cuffL / at.cuffR
 //     view   a name out of TP.VIEWS: x, y, k (HEAD CENTRE on the screen, k = px hairline -> chin) come from there; x, y, k given by hand win
 //     pose   "sit"  1, 24, 36: from the front; o.cut = screen y of the quilt (default TP quilt), nothing of her is drawn below it
-//            "back" 4, 5: her crooked back to us. o.turn 0..1 brings the head round over the shoulder; at 1 it stands, full front, at x, y
+//            "back" 4, 5: her crooked back to us. o.turn 0..1 brings the head round over the shoulder; at 1 it stands, full front, at x, y; o.headBy [dx, dy (in k), size] = the head alone comes nearer on its long neck (5B)
 //            "down" 21, 22: upside down over the rail. o.u 0 (out of the picture) .. 1 (at x, y). `back` (jacket, shoulders) belongs BEHIND the rail, `front` (head) before it
 //            "loom" 38: over the children; shoulders fill the frame, black below     "dark" 33: only shawl, eye points, smile; the rest melts away
 //            "lean" 6, 7, 16: small, front, half behind others (light version)        "near" 2, 3, 22, 35: the head and what the frame shows of the shoulders
@@ -49,7 +49,7 @@ export function head(o) {
 export function gran(o) {
   const pose = o.pose ?? "sit", down = pose === "down", q = place(o), DARKER = pose === "dark" ? dim() : null;
   let O = { ...q, roll: (o.roll ?? 0) + (down ? 180 : 0) }, extra = {};
-  if (pose === "back") { const w = way(clamp(o.turn ?? 1)); O = { ...O, x: q.x + w.x * q.k, y: q.y + w.y * q.k, k: q.k * w.s, yaw: (o.yaw ?? 0) + w.yaw, roll: O.roll + w.roll }; extra.way = w; }
+  if (pose === "back") { const w0 = way(clamp(o.turn ?? 1)), hb = o.headBy, w = hb ? { ...w0, x: w0.x + hb[0], y: w0.y + hb[1], s: w0.s * (hb[2] ?? 1) } : w0; O = { ...O, x: q.x + w.x * q.k, y: q.y + w.y * q.k, k: q.k * w.s, yaw: (o.yaw ?? 0) + w.yaw, roll: O.roll + w.roll }; extra.way = w; }
   if (down) { const u = clamp(o.u ?? 1); O.y = q.y - (1 - u) * 2.75 * q.k; }
   const S = state(O), h = head(O), b = body(pose, { ...S, ...extra, x: pose === "back" ? q.x : S.x, y: pose === "back" ? q.y : S.y, k: q.k, turn: o.turn ?? 1, head: h }), at = { ...h.at, ...b.at };
   if (DARKER) DARKER();
