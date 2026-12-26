@@ -1,0 +1,443 @@
+{
+ "_about": "takes for the voice run: L<take><line>",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "G": {
+   "cast": "girl"
+  },
+  "T": {
+   "cast": "girl"
+  }
+ },
+ "say": {},
+ "lines": [
+  [
+   "L101",
+   "N",
+   "If your dog licks your hand at night, check where he is.",
+   "plain warning"
+  ],
+  [
+   "L201",
+   "N",
+   "If your dog licks your hand at night, check where he is.",
+   "plain warning"
+  ],
+  [
+   "L102",
+   "G",
+   "Come here, boy.",
+   "small, frightened, full voice"
+  ],
+  [
+   "L202",
+   "G",
+   "Come here, boy.",
+   "small, frightened, full voice"
+  ],
+  [
+   "L302",
+   "G",
+   "Come here, boy!",
+   "small, frightened, full voice"
+  ],
+  [
+   "L402",
+   "G",
+   "Come here... boy.",
+   "small, frightened, full voice"
+  ],
+  [
+   "L103",
+   "N",
+   "She only had one dog.",
+   "dark, dry"
+  ],
+  [
+   "L203",
+   "N",
+   "She only had one dog.",
+   "dark, dry"
+  ],
+  [
+   "L104",
+   "N",
+   "Nobody else was home.",
+   "quiet"
+  ],
+  [
+   "L204",
+   "N",
+   "Nobody else was home.",
+   "quiet"
+  ],
+  [
+   "L105",
+   "G",
+   "Biscuit? Sit.",
+   "frightened"
+  ],
+  [
+   "L205",
+   "G",
+   "Biscuit? Sit!",
+   "frightened"
+  ],
+  [
+   "L305",
+   "G",
+   "Biscuit? Sit.",
+   "frightened"
+  ],
+  [
+   "L405",
+   "G",
+   "Biscuit? Sit.",
+   "frightened"
+  ],
+  [
+   "L106",
+   "N",
+   "They both sat.",
+   "dry"
+  ],
+  [
+   "L206",
+   "N",
+   "They both sat.",
+   "dry"
+  ],
+  [
+   "L107",
+   "N",
+   "Then the other one came out.",
+   "dark, slow"
+  ],
+  [
+   "L207",
+   "N",
+   "Then the other one came out.",
+   "dark, slow"
+  ],
+  [
+   "L108",
+   "N",
+   "Now she couldn't tell them apart.",
+   "dark"
+  ],
+  [
+   "L208",
+   "N",
+   "Now she couldn't tell them apart.",
+   "dark"
+  ],
+  [
+   "L109",
+   "G",
+   "Biscuit?",
+   "small, hoping"
+  ],
+  [
+   "L209",
+   "G",
+   "Biscuit?",
+   "small, hoping"
+  ],
+  [
+   "L309",
+   "G",
+   "Biscuit? Biscuit?",
+   "small, hoping"
+  ],
+  [
+   "L409",
+   "G",
+   "Biscuit?",
+   "small, hoping"
+  ],
+  [
+   "L110",
+   "N",
+   "Biscuit loved that ball.",
+   "quiet, as if it proved something"
+  ],
+  [
+   "L210",
+   "N",
+   "Biscuit loved that ball.",
+   "quiet, as if it proved something"
+  ],
+  [
+   "L111",
+   "G",
+   "Out! Bad dog! Out!",
+   "screaming, crying"
+  ],
+  [
+   "L211",
+   "G",
+   "Out! Bad dog! Out!",
+   "screaming, crying"
+  ],
+  [
+   "L311",
+   "G",
+   "Out! Bad dog! Out!",
+   "screaming, crying"
+  ],
+  [
+   "L411",
+   "G",
+   "Out! Bad dog! Out!",
+   "screaming, crying"
+  ],
+  [
+   "L112",
+   "N",
+   "It lay down in front of her door.",
+   "dark"
+  ],
+  [
+   "L212",
+   "N",
+   "It lay down in front of her door.",
+   "dark"
+  ],
+  [
+   "L113",
+   "G",
+   "Good boy.",
+   "tender, exhausted"
+  ],
+  [
+   "L213",
+   "G",
+   "Good boy.",
+   "tender, exhausted"
+  ],
+  [
+   "L313",
+   "G",
+   "Good boy. Good boy.",
+   "tender, exhausted"
+  ],
+  [
+   "L413",
+   "G",
+   "Good boy, Biscuit.",
+   "tender, exhausted"
+  ],
+  [
+   "L114",
+   "N",
+   "Then the tongue got smaller.",
+   "quiet"
+  ],
+  [
+   "L214",
+   "N",
+   "Then the tongue got smaller.",
+   "quiet"
+  ],
+  [
+   "L115",
+   "G",
+   "Biscuit? Paw.",
+   "unsure"
+  ],
+  [
+   "L215",
+   "G",
+   "Biscuit? Paw.",
+   "unsure"
+  ],
+  [
+   "L315",
+   "G",
+   "Biscuit? Give me your paw.",
+   "unsure"
+  ],
+  [
+   "L415",
+   "G",
+   "Biscuit? Paw!",
+   "unsure"
+  ],
+  [
+   "L116",
+   "N",
+   "What it licks, it becomes.",
+   "dark, slow"
+  ],
+  [
+   "L216",
+   "N",
+   "What it licks, it becomes.",
+   "dark, slow"
+  ],
+  [
+   "L117",
+   "T",
+   "Good boy.",
+   "her words, too calm"
+  ],
+  [
+   "L217",
+   "T",
+   "Good boy.",
+   "her words, too calm"
+  ],
+  [
+   "L317",
+   "T",
+   "Good boy. Good boy.",
+   "her words, too calm"
+  ],
+  [
+   "L417",
+   "T",
+   "Good... boy.",
+   "her words, too calm"
+  ],
+  [
+   "L124",
+   "N",
+   "Once it has her face, nobody will know the difference.",
+   "dark, close"
+  ],
+  [
+   "L224",
+   "N",
+   "Once it has her face, nobody will know the difference.",
+   "dark, close"
+  ],
+  [
+   "L118",
+   "G",
+   "Biscuit! It's her!",
+   "screaming, crying"
+  ],
+  [
+   "L218",
+   "G",
+   "Biscuit! It's her!",
+   "screaming, crying"
+  ],
+  [
+   "L318",
+   "G",
+   "Biscuit! It's her!",
+   "screaming, crying"
+  ],
+  [
+   "L418",
+   "G",
+   "Biscuit! It's her!",
+   "screaming, crying"
+  ],
+  [
+   "L518",
+   "G",
+   "Biscuit! It's her!",
+   "screaming, crying"
+  ],
+  [
+   "L120",
+   "N",
+   "He only had one girl.",
+   "dark, dry, like L03"
+  ],
+  [
+   "L220",
+   "N",
+   "He only had one girl.",
+   "dark, dry, like L03"
+  ],
+  [
+   "L125",
+   "N",
+   "They even smelled the same.",
+   "dry"
+  ],
+  [
+   "L225",
+   "N",
+   "They even smelled the same.",
+   "dry"
+  ],
+  [
+   "L121",
+   "G",
+   "Sit.",
+   "very quiet, full voice"
+  ],
+  [
+   "L221",
+   "G",
+   "Sit!",
+   "very quiet, full voice"
+  ],
+  [
+   "L321",
+   "G",
+   "Biscuit... Sit.",
+   "very quiet, full voice"
+  ],
+  [
+   "L421",
+   "G",
+   "Sit. Sit.",
+   "very quiet, full voice"
+  ],
+  [
+   "L521",
+   "G",
+   "Biscuit. Sit.",
+   "very quiet, full voice"
+  ],
+  [
+   "L122",
+   "N",
+   "They both sat.",
+   "exactly like L06"
+  ],
+  [
+   "L222",
+   "N",
+   "They both sat.",
+   "exactly like L06"
+  ],
+  [
+   "L123",
+   "T",
+   "Out. Bad dog. Out.",
+   "her words, calm and kind"
+  ],
+  [
+   "L223",
+   "T",
+   "Out. Bad dog. Out.",
+   "her words, calm and kind"
+  ],
+  [
+   "L323",
+   "T",
+   "Out. Bad dog. Out.",
+   "her words, calm and kind"
+  ],
+  [
+   "L423",
+   "T",
+   "Out. Bad dog. Out.",
+   "her words, calm and kind"
+  ],
+  [
+   "L523",
+   "T",
+   "Out. Bad dog. Out.",
+   "her words, calm and kind"
+  ]
+ ]
+}
