@@ -49,10 +49,9 @@ function floorF(q) {   // q: t, u (push), lick, hit, smile, dog {..} | null, shu
   const g = PP.person({ ...v.who.girl, y: v.who.girl.y + (q.dy ?? 0), t, pose: "lieEdge", expr: q.expr, blink: 0, talk: q.talk ?? 0, light: q.shut ? { from: [120, 1500], col: E.lampPool, a: 0.3 } : LAMP, hands: { right: { at: [hand[0] + (q.hx ?? 0), hand[1] + (q.hy ?? 0)], u: q.hit } } });
   const m = q.shut ? LT.backInDark({ lick: q.lick, hand, t, breath: q.breath }) : LT.muzzle({ lick: q.lick, hand, t, light: q.light ?? 1, out: 1 });
   const d = q.dog ? DG.dog({ ...v.who.dog, t, pose: "stand", ...RIMD, ...q.dog }).svg : "";
-  // her braid hangs over the quilt (which lies in R.front): the same girl once more, cut to the braid
-  const [bx, by, bk] = [v.who.girl.x, v.who.girl.y + (q.dy ?? 0), v.who.girl.k], id = LH.uid("sa"), ids = LH.uid("sa"), hem = [[-0.4, 0.54], [-0.375, 0.64], [-0.385, 0.95], [-0.36, 1.36], [-0.47, 1.42], [-0.6, 1.34], [-0.6, 0.95], [-0.61, 0.62], [-0.55, 0.53]].map(([a, b]) => [bx + a * bk, by + b * bk]);
-  const girl = `<g id="${id}">${g.svg}</g>`, foot = q.shut ? `<ellipse cx="420" cy="1762" rx="350" ry="62" fill="${E.black}" opacity=".55"/>` : "", braid = `<clipPath id="${ids}"><path d="${LH.smoothPath(hem, true)}"/></clipPath><g clip-path="url(#${ids})"><use href="#${id}"/></g>`;
-  return cam(PUSH1.z(q.u), PUSH1.at, R.back + d + RP.clipTo(R.at.gapClip, m.back) + R.mid + girl + m.front + foot + R.front + (q.cover === false ? "" : braid) + R.light + motes(t, 150, 420, 700, 1000, 14, q.shut ? 0.25 : 0.45, 3));
+  // her braid hangs over the quilt (which lies in R.front): braid and head once more on top of it, so that it comes out from under her cheek in one piece
+  const foot = q.shut ? `<ellipse cx="420" cy="1762" rx="350" ry="62" fill="${E.black}" opacity=".55"/>` : "";
+  return cam(PUSH1.z(q.u), PUSH1.at, R.back + d + RP.clipTo(R.at.gapClip, m.back) + R.mid + g.svg + m.front + foot + R.front + (q.cover === false ? "" : g.onQuilt) + R.light + motes(t, 150, 420, 700, 1000, 14, q.shut ? 0.25 : 0.45, 3));
 }
 SHOT[1] = (t, x) => { const s = x.s, n = lickN(x, t); return floorF({ t, u: s / x.d, lick: lickU(x, t), hit: lickHit(x, t), dy: 1.5 * hz(s, 0.3), expr: { name: "smileAsleep", ms: 0.92 + 0.05 * n, cheek: 0.3 + 0.06 * n }, dog: { look: [-0.3, 0.35], headYaw: -14 + 3 * seg(s, 1, 1.35), headRoll: tk(s, [[1.05, 0], [1.4, 4.6], [1.6, 4]]), earR: 0.7 * pulse(s, 1, 0.3), earL: 0.3 * pulse(s, 1.12, 0.3), wag: 0 } }); };
 
