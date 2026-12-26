@@ -1,4 +1,5 @@
 # HANDOFF: legend-tiger-grandma ("What are you eating, Grandma?"; Tiger Grandmother / Hu Gu Po, Taiwan; recipe A, all code)
+**DELIVERED 26 Dec 2026 10:30 Berlin** (final/, POST-PACK.md, DELIVERY.md in the project folder). Open: cover (his PC), "merge it" for the film PR.
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
 **STATUS: story + look LOCKED and build ordered by Jonny 26 Dec 2026 08:22 Berlin (card "Lock both, build it").** Nothing built yet.
 ## Decisions (Jonny, 25/26 Dec, Berlin)
