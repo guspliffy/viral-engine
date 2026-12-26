@@ -95,8 +95,10 @@ export function pen(W, s = 1, wetA = 1) {
 }
 // flow field from guides [x, y, deg]
 export const flowOf = (G) => (p) => { let x = 0, y = 0; for (const g of G) { const d = 1 / ((p[0] - g[0]) ** 2 + (p[1] - g[1]) ** 2 + 60); x += Math.cos(g[2] * Math.PI / 180) * d; y += Math.sin(g[2] * Math.PI / 180) * d; } return Math.atan2(y, x) * 180 / Math.PI; };
+// F1: its coat is Biscuit's sandy one, only wet and dead: nearer to his than M.wfur*
+const LIFT = { wfur: ["fur", .56], wfurL: ["furL", .85], wfurS: ["furS", .4], hide: ["creamS", .4], hideL: ["cream", .45], hideS: ["creamS", .22] };
 // its colours now: dark 0..1 = sunk into the black
-export function cols(dark = 0) { const q = (c) => dark > 0 ? mix(c, E.black, dark) : c, C = {}; for (const k of ["wfur", "wfurS", "wfurL", "wfurD", "hide", "hideS", "hideL", "rawS", "skin", "skinS", "skinL", "blush", "freck", "lip", "mouth", "white", "iris", "lash", "hair", "hairS", "hairL", "pyj", "pyjS", "pyjL", "cloud", "cloudS", "plast", "plastS", "plastL", "collar", "collarS", "collarL", "brass", "brassL", "brassD", "nose", "noseL", "gum", "gumL", "tongue", "tongueS", "tongueL", "tooth", "toothS", "dogEye", "claw", "patch", "patchS", "patchL"]) C[k] = q(M[k]);
+export function cols(dark = 0) { const q = (c) => dark > 0 ? mix(c, E.black, dark) : c, C = {}; for (const k of ["wfur", "wfurS", "wfurL", "wfurD", "hide", "hideS", "hideL", "rawS", "skin", "skinS", "skinL", "blush", "freck", "lip", "mouth", "white", "iris", "lash", "hair", "hairS", "hairL", "pyj", "pyjS", "pyjL", "cloud", "cloudS", "plast", "plastS", "plastL", "collar", "collarS", "collarL", "brass", "brassL", "brassD", "nose", "noseL", "gum", "gumL", "tongue", "tongueS", "tongueL", "tooth", "toothS", "dogEye", "claw", "patch", "patchS", "patchL"]) C[k] = q(LIFT[k] ? mix(M[k], M[LIFT[k][0]], LIFT[k][1]) : M[k]);
   C.skinP = mix(C.skin, C.hideL, .2); C.skinPS = mix(C.skinS, C.hideS, .4); C.rim = q(E.rim); C.warm = q(E.rimWarm); C.ear = mix(C.wfur, C.patch, .45); C.earS = mix(C.wfurS, C.patchS, .5); C.dark = dark; return C; }
 
 // ---- shared parts -------------------------------------------------------------------------------------------------
@@ -121,13 +123,13 @@ export function eye(K, c, r, C, kind, { look = [0, 0], lid = 0, a = 0, big = fal
   const A = [R(-1, .06), R(-.74, lerp(dn * .55, -up * .7, o)), R(-.06, lerp(dn * .8, -up, o)), R(.62, lerp(dn * .66, -up * .78, o)), R(1.02, dog ? .02 : -.02), R(.7, dn * .74), R(0, dn), R(-.7, dn * .74)], i = [c[0] + look[0] * r * .3, c[1] + look[1] * r * .2], ir = r * (dog ? .8 : .56), pr = ir * (dog ? .62 : .36);
   let g = K.fill([R(-1.4, -1.4), R(1.4, -1.4), R(1.2, -.28), R(0, -.52), R(-1.2, -.2)], C.hideS, dog ? .7 : .55);   // the lid's shadow over the ball
   const it = (n, f) => Array.from({ length: n }, (_, j) => f(j, (j + .5 * hash(j)) / n * 2 * Math.PI)), pol = (q, x) => [i[0] + Math.cos(q) * x, i[1] + Math.sin(q) * x * 1.02];
-  const base = dog ? C.dogEye : C.iris;
+  const base = dog ? mix(C.dogEye, C.warm, .3) : mix(C.iris, C.white, .16);
   g += K.oval(i, ir * 1.02, ir * 1.04, 0, mix(base, E.black, .62)) + K.oval([i[0], i[1] + ir * .06], ir * .9, ir * .9, 0, base) + K.clip(it(12, (j, q) => pol(q, ir * .9)), K.fill([pol(3.5, ir * 1.2), pol(4.1, ir * 1.25), pol(4.7, ir * 1.2), pol(5.4, ir * 1.25), pol(6, ir * 1.1), pol(5.2, ir * .35), pol(4.2, ir * .35)], mix(base, E.black, .6), .8))
     + K.many(it(big ? 26 : 11, (j, q) => [[pol(q, pr * 1.1), pol(q + .06, ir * (.66 + .22 * hash(j * 3)))], ir * .07, ir * .02]), mix(base, dog ? C.wfurL : C.white, .5), .75) + K.many(it(big ? 14 : 6, (j, q) => [[pol(q + .2, ir * .9), pol(q + .22, ir * .6)], ir * .08, ir * .02]), mix(base, E.black, .7), .8)
     + K.fill([pol(.5, ir * .8), pol(1.1, ir * .86), pol(1.8, ir * .84), pol(2.4, ir * .74), pol(1.8, ir * .58), pol(1.1, ir * .6)], mix(base, dog ? "#ffb050" : C.white, .4), .55) + K.oval(i, pr, pr * 1.05, 0, E.pupil);
   if (big && !dog) g += K.many([[[R(-1, .1), R(-.8, .16), R(-.64, .06)], r * .02, r * .006], [[R(-.94, .3), R(-.76, .3), R(-.6, .4)], r * .018, r * .005], [[R(1, .04), R(.82, .12), R(.66, .06)], r * .02, r * .006]], mix(C.hideS, C.blush, .4), .7);
   g += lit ? K.fill([[i[0] - ir * .5, i[1] - ir * .52], [i[0] - ir * .2, i[1] - ir * .62], [i[0] - ir * .08, i[1] - ir * .36], [i[0] - ir * .36, i[1] - ir * .24]], E.glint) + K.oval([i[0] + ir * .4, i[1] + ir * .46], ir * .1, ir * .07, 20, E.glint, .8) : "";
-  return K.form(A, dog ? mix(C.white, C.toothS, .75) : mix(C.white, C.hideL, .14), g) + K.stroke([R(-1.12, .16), ...A.slice(1, 4), R(1.12, .06)], M.ink, r * .1, r * .08, r * .13) + K.stroke([R(1, .06), A[5], A[6], A[7], R(-1.04, .12)], mix(C.rawS, M.ink, .55), r * .05, r * .05, r * .05) + K.stroke([R(.82, .36), R(.4, .78 * dn / .8), R(-.2, dn * 1.04), R(-.7, .56)], mix(C.hideL, E.wetL, .5), r * .02, r * .02, r * .07, .85);
+  return K.form(A, dog ? mix(C.white, C.toothS, .5) : mix(C.white, C.hideL, .04), g) + K.stroke([R(-1.12, .16), ...A.slice(1, 4), R(1.12, .06)], M.ink, r * .1, r * .08, r * .13) + K.stroke([R(1, .06), A[5], A[6], A[7], R(-1.04, .12)], mix(C.rawS, M.ink, .55), r * .05, r * .05, r * .05) + K.stroke([R(.82, .36), R(.4, .78 * dn / .8), R(-.2, dn * 1.04), R(-.7, .56)], mix(C.hideL, E.wetL, .5), r * .02, r * .02, r * .07, .85);
 }
 // the long wet tongue: a ribbon along a path, broad and flat, a groove down the middle, spit on both edges
 export function tongueRibbon({ path, w = 60, t = 0, C = cols(), tip = 1, root = 1, seed = 1, wave = 1, drip = 1, flat = 0 }) {
@@ -165,7 +167,7 @@ export function headWhole(o = {}) {
   const crown = tufts([[300, 424], [322, 416], [345, 409], [372, 401], [402, 396], [428, 395], [452, 402], [476, 411]], { step: 10, len: 15, lay: 30, seed: 5, wet: .6 }), jowl = tufts([[262, 520], [262, 545], [265, 572], [274, 592], [283, 604]], { step: 10, len: 15, dir: 112, seed: 8, wet: .7 }).reverse();
   const skull = [...crown, ...SKULL.slice(11, 26), ...jowl, [262, 500], [267, 470], [282, 442]];
   const skin = [[383, 440], [398, 433], [418, 438], [442, 458], [464, 488], [476, 520], [486, 555], [500, 590], [500, 620], [492, 655], [476, 690], [450, 706], [440, 660], [430, 625], [414, 592], [396, 574], [378, 558], [366, 540], [361, 515], [364, 492], [369, 470], [373, 452]].map((p, i) => { const q = L2(eg, p, sk); return [q[0] + (hash(i * 3.3) - .5) * 9, q[1] + (hash(i * 5.7) - .5) * 9]; });
-  let g = K.fill([[330, 545], [360, 548], [395, 560], [420, 590], [450, 600], [470, 640], [460, 700], [400, 650], [330, 640], [290, 600]], mix(C.wfur, C.hide, .75)) + K.fill([[300, 440], [340, 425], [390, 420], [372, 450], [358, 500], [345, 545], [322, 560], [318, 520], [306, 500], [285, 505], [276, 490]], C.wfurL, .5) + K.fill([[258, 545], [275, 560], [292, 565], [300, 580], [286, 612], [255, 600]], C.wfurS, .8);
+  let g = K.fill([[330, 545], [360, 548], [395, 560], [420, 590], [450, 600], [470, 640], [460, 700], [400, 650], [330, 640], [290, 600]], mix(C.wfur, C.hide, .75)) + K.fill([[300, 440], [340, 425], [390, 420], [372, 450], [358, 500], [345, 545], [322, 560], [318, 520], [306, 500], [285, 505], [276, 490]], C.wfurL, .8) + K.fill([[258, 545], [275, 560], [292, 565], [300, 580], [286, 612], [255, 600]], C.wfurS, .8);
   // the dog's eye pit
   g += K.fill([[270, 520], [283, 508], [300, 506], [318, 513], [325, 530], [322, 552], [306, 566], [288, 566], [274, 552]], mix(C.wfurD, C.rawS, .4), .85) + K.fill([[268, 506], [286, 492], [310, 494], [327, 508], [332, 528], [322, 520], [300, 506], [282, 510]], C.wfurL, .65);
   g += K.fur(FOREH, lite ? 46 : 92, 21, HFLOW, 14, 1.1, inkD, .8) + K.fur(FOREH, lite ? 26 : 56, 22, HFLOW, 15, 1.4, C.wfurL, .8) + K.fur([[262, 505], [285, 570], [320, 575], [300, 610], [262, 580]], 34, 23, HFLOW, 11, .9, inkD, .75);
@@ -180,7 +182,7 @@ export function headWhole(o = {}) {
   g += K.many(wr.map((p) => [p.map((v) => [v[0] + 1, v[1] + 4]), 2, 1, 4]), C.hideL, .75) + K.many(wr.map((p) => [p.map((v) => [v[0], v[1] - 2]), 1, 1, 6]), mix(C.hideS, C.rawS, .4), .55) + K.many(wr.map((p) => [p, .6, .5, 2.4]), M.ink);
   // light from below: the skull above the brows lies in the shadow
   const shEdge = tufts([[268, 500], [282, 478], [303, 462], [330, 458], [352, 470], [370, 482], [396, 484], [430, 482], [458, 490], [482, 512], [500, 548], [512, 590]], { step: 15, len: 26, dir: (p) => HFLOW(p) + 180, seed: 77, wet: .7 });
-  g += K.fill([[520, 600], [530, 400], [400, 370], [280, 400], [250, 480], [255, 520], ...shEdge], mix(C.wfurD, "#1c2450", .45), .42);
+  g += K.fill([[520, 600], [530, 400], [400, 370], [280, 400], [250, 480], [255, 520], ...shEdge], mix(C.wfurD, "#1c2450", .45), .25);
   g += K.rim(crown, -1, 5.5, C.rim) + K.locks(FOREH, lite ? 8 : 26, 61, (p) => HFLOW(p), 22, 3, mix(C.wfurS, M.ink, .45), mix(C.wfur, C.wfurL, .45), .8);
   let s = K.furry(skull, C.wfur, g, 3.8);
   // eyes
