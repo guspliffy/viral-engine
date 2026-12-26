@@ -70,7 +70,7 @@ function s13(x, t) {
   }
   const u = x.s / (x.f1 - x.f0), go = ss(-.15, 1, u), g = spot("UNDER", "girl"), reachG = [640 - 34 * go, 1050 + 40 * go];
   const girl = P("girl", { ...g, x: g.x + 70, y: g.y + 24 * go, t, pose: "hangHead", yaw: -30, expr: "hangListen", look: [-.6, .5], arm: "L", reach: reachG });
-  const boy = P("boy", { x: 300 + 130 * go, y: 1120 - 16 * go, k: 330, t: t * 1.5, pose: "crawl", yaw: 58, pitch: -6 * go, expr: "crawl", look: [.6, -.6] });
+  const boy = P("boy", { x: 300 + 130 * go, y: 1120 - 16 * go, k: 330, t: t * 1.2, blink: 0, pose: "crawl", yaw: 58, pitch: -6 * go, expr: "crawl", look: [.6, -.6] });
   return stage("UNDER", x, { z: TP.push(1.02 + .05 * u, [470, 1040]), hang: girl.svg + girl.hands, bowl: bowlSide("UNDER", 9, { x: 250, y: 1590 }), boy, top: "" });
 }
 
