@@ -41,7 +41,7 @@ export function head(o) {
   { const j = P(0, .44, 0), c = j, q = P(0, .8, -.1); if (o.log !== false) logHead({ owner: "gran", head: [S.x, S.y], rot: S.roll > 180 ? S.roll - 360 : S.roll, headH: S.k, headW: S.k * .76, jaw: j, neckTop: c, neckBase: q, k: 1, view: "front", hidden: S.shawl > .3 }); }
   // her hair comes out from under the hood, then falls over it
   let hs = hair(f).front; if (over) { if (S.fall > 0) { const id = TL.uid("hr"), low = [[-1.6, -.14], [0, -.14], [1.6, -.14], [1.6, 2.4], [-1.6, 2.4]].map((q) => [S.x + (q[0] * f.cr - q[1] * f.sr) * S.k, S.y + (q[0] * f.sr + q[1] * f.cr) * S.k]); hs = `<g id="${id}">${hs}</g>${H.front}${clip(hard(low), `<use href="#${id}"/>`)}`; } else hs = H.front + hs; }
-  const back = over ? H.back : H.front, front = ears(f) + (over ? H.behind : "") + paintFace(f) + (over ? H.cast : "") + hs + knot(f);
+  const back = over ? H.back : H.front, front = ears(f) + (over ? H.behind : "") + paintFace(f) + (over ? H.cast : "") + hs + (over ? f.side ?? "" : "") + knot(f);
   if (H.away) { const at = { crown: P(0, -.68, 0), knot: P(0, .605, .24) }; for (const n of ["mouth", "lipL", "lipR", "chin", "cheek", "eyeL", "eyeR"]) at[n] = F(0, .2); const nosy = Math.abs(S.yaw) < 128 ? paintFace(f) + hair(f).front + knot(f) : ""; return { back: nosy, front: H.back, svg: nosy + H.back, at, f, S }; }
   const at = { mouth: F(f.mx0, .2351), lipL: F(f.mx0 - f.mw * sd, .235), lipR: F(f.mx0 + f.mw * sd, .235), chin: F(0, .5), cheek: P(f.Cb[0], f.Cb[1], f.Cb[2] + f.R), eyeL: F(-.158 * sd, -.073), eyeR: F(.158 * sd, -.073), crown: P(0, -.68, 0), knot: P(0, .605, .24) };
   return { back, front, svg: back + front, at, f, S };
