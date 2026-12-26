@@ -93,7 +93,7 @@ function door30(x, t) {
   const sk = [G.x + 4, G.y + k * (1.18 + 0.05 * sag)], w = k * 1.02;
   const g = P("girl", { ...G, t, pose: "stand", yaw: 6 - 8 * stop, roll: 3 * stop + 5 * sag, pitch: 4 * hear * (1 - sag) - 3 + 5 * sag, lean: 3 * stop, sway: -0.12 * stop, expr: { from: "run", to: "relief", u: ss(c.stop30 + 0.15, c.sag30 + 0.15, t) }, talk: x.talk("L22", t), mark: true, hands: { L: { at: [sk[0] - w * 0.34, sk[1] + 0.12 * w], pose: "hold", aim: [0.8, 0.5, 0.2], z: 0.62 }, R: { at: [sk[0] + w * 0.34, sk[1] + 0.1 * w], pose: "hold", aim: [-0.8, 0.5, 0.2], z: 0.62 } } });
   const S = PR.sack({ x: sk[0], y: sk[1] + 0.1 * w, w, full: 0.12, torn: 1, t });
-  return wrap(TP.push(lerp(1.12, 1.27, ss(0, 1, x.u)), [545, 960], 0, 40), R.back + g.back + g.front + S.svg + g.hands + (R.mid ?? "") + R.front + R.light + moonpool(550, 880, 330, 420, 0.24));
+  return wrap(TP.push(lerp(1.08, 1.4, ss(0, 1, x.u)), [545, 960], 0, 40), R.back + g.back + g.front + S.svg + g.hands + (R.mid ?? "") + R.front + R.light + moonpool(550, 880, 330, 420, 0.24));
 }
 
 // ---------------------------------------------------------------- 29: she did come back; the sack is torn, the peanuts stay behind her on the path
@@ -134,8 +134,10 @@ function up32(x, t) {
 // ---------------------------------------------------------------- 33: "Something better, darling."
 function dark33(x, t) {
   const c = x.cue, wake = ss(x.t0 - 0.05, x.t0 + 0.24, t), eat = ss(c.smile33 + 0.05, c.smile33 + 0.35, t), R = TR.room("DARK", { t, moon: 1 });
-  const g = GR.gran({ view: "DARK", pose: "dark", y: V.DARK.gran[1] - 30 + 34 * wake, lid: 0.9 * wake, look: [lerp(-0.7, 0.05, wake), 1], smile: 1 - 0.85 * eat, cheek: eat, ...J(x), talk: x.talk("L24", t), stripes: 0.9, roll: 5 * ss(x.at("L24") - 0.1, x.voEnd("L24"), t) - 5 * eat, pitch: 5 * wake });
-  return wrap(TP.push(lerp(1.05, 1.2, ss(0, 1, x.u)), [540, 860]), R.back + moonpool(540, 760, 760, 900, 0.5) + g.back + g.front + (R.mid ?? "") + R.front + R.light + moonpool(560, 860, 330, 400, 0.2) + moonpool(500, 1700, 800, 360, 0.3));
+  const st = { x: V.DARK.gran[0], k: V.DARK.gran[2], y: V.DARK.gran[1] - 30 + 34 * wake, lid: 0.9 * wake, look: [lerp(-0.7, 0.05, wake), 1], smile: 1 - 0.85 * eat, cheek: eat, ...J(x), talk: x.talk("L24", t), stripes: 0.9, roll: 5 * ss(x.at("L24") - 0.1, x.voEnd("L24"), t) - 5 * eat, pitch: 5 * wake }, g = GR.gran({ view: "DARK", pose: "dark", ...st });
+  // when she chews on, a scrap of moonlight lies on the cheek, so that it is seen working: the same head once more, only there
+  let lit = ""; if (eat > 0.02) { const h = GR.head(st), id = TL.uid("ck"), [X, Y] = h.at.cheek, q = st.k * (0.235 + 0.02 * x.chew.pulse); lit = `<clipPath id="${id}"><path d="${PR.C([[X - q * 0.75, Y - q * 0.45], [X - q * 0.1, Y - q * 1.0], [X + q * 0.8, Y - q * 0.8], [X + q * 1.15, Y], [X + q * 0.7, Y + q * 0.85], [X - q * 0.1, Y + q * 0.95], [X - q * 0.7, Y + q * 0.4]])}"/></clipPath><g clip-path="url(#${id})" opacity="${TL.n(0.62 * eat)}">${h.front}</g>`; }
+  return wrap(TP.push(lerp(1.05, 1.2, ss(0, 1, x.u)), [540, 860]), R.back + moonpool(540, 760, 820, 1000, 0.72) + g.back + g.front + lit + (R.mid ?? "") + R.front + R.light + moonpool(560, 860, 330, 400, 0.2) + "" + moonpool(500, 1700, 850, 420, 0.4));
 }
 
 // ---------------------------------------------------------------- 34: a very small hand takes hers
@@ -169,7 +171,7 @@ function end36(x, t) {
   const T = TC.eat35({ view: "END", flick: fl, lower: lo, chew: x.chew.pulse, mouth: [g.at.mouth[0], g.at.mouth[1] - 20 * (1 - lo)], cuffL: g.at.cuffL, cuffR: g.at.cuffR, elbowL: [84, 1262], elbowR: [996, 1262], t }); let kids = "";
   if (!A) { const H = [533, 1985], flinch = ss(c.up36 + 0.1, c.up36 + 0.3, t), a = P("girl", { ...who("END", "girl"), t, yaw: 176, noLegs: true, roll: -2 * flinch, expr: "frozen", mark: true, hands: { R: { at: H, pose: "hold", aim: [0.1, 1, 0], z: 0 } } }), b = P("boy", { ...who("END", "boy"), y: 1652 + 8 * flinch, x: 670 - 14 * flinch, t, yaw: 184, noLegs: true, expr: "still", hands: { L: { at: H, pose: "fist", aim: [-0.1, 1, 0], z: 0.1 } } }); kids = slim(a.svg + b.svg); }
   const z = A ? TP.push(lerp(1.4, 1.52, fu(x, t)), [0, 900]) : TP.push(lerp(1.05, 1.17, ss(0, 1, fu(x, t))), [540, 1000]);
-  const pic = wrap(z, R.back + slim(g.back) + headOnce(g) + (R.mid ?? "") + slim(T.back) + (lo < 0.5 ? lipOver(g, [g.at.mouth[0], g.at.mouth[1] - 40], 165, 3) : "") + slim(T.front) + kids + R.front + R.light + moonpool(500, 820, 520, 560, 0.14)).replace(/ stroke-line(cap|join)="round"/g, "");
+  const pic = wrap(z, R.back + slim(g.back) + headOnce(A ? g : Object.assign(g, { front: slim(g.front) })) + (R.mid ?? "") + slim(T.back) + (lo < 0.5 ? lipOver(g, [g.at.mouth[0], g.at.mouth[1] - 40], 165, 3) : "") + slim(T.front) + kids + R.front + R.light + moonpool(500, 820, 520, 560, 0.14)).replace(/ stroke-line(cap|join)="round"/g, "");
   return `<g stroke-linecap="round" stroke-linejoin="round">${pic}</g>`;
 }
 

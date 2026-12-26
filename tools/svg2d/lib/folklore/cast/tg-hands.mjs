@@ -13,6 +13,7 @@
 //   kidHand({ who: "girl" | "boy", ...gHand's without claws, from: [x, y], via: [x, y], sleeve (how far the cuff lies over the hand: boy .4-.75, girl 0; negative = bare wrist), wide, fadeY: [y0, y1] (the arm melts into the dark) })      aim(..., KID)
 //   She moves slowly and stops dead: ease in, no overshoot. Weight KB: hand 55-70, with arm 85-95 (+ sleeve 8), child's hand 45.
 //   PEN for tg-tail.mjs / tg-closeups.mjs: caps strokeIn strokeD fill ribbon part ss l2 pol dist angOf f1 lightDir inkW
+import { skinOf, moonNow } from "./tg-heads.mjs";
 import * as TL from "../../legend-tg-look.mjs";
 import { path, sample } from "../base/limbs.mjs";
 import { logArm, logHand } from "../../limbs.mjs";
@@ -114,7 +115,8 @@ export function solve(S, o) {      // -> every circle, claw line and point of th
 }
 const N18 = 18;
 export const gSkin = () => ({ f: M.gskin, l: M.gskinL, s: M.gskinS, d: M.gskinD, rim: mix(M.gskinL, E.rim, 0.75) });
-export const kSkin = () => ({ f: M.skin, l: M.skinL, s: M.skinS, d: mix(M.skinS, E.ink, 0.4), rim: M.skinS });
+// in the moon the hands and feet seen near take the same pale skin as the faces (F2's skinOf); by the lamp nothing changes
+export const kSkin = () => { const m = moonNow(), q = m > 0 ? skinOf() : null, f = q?.f ?? M.skin, s = q?.s ?? M.skinS; return { f, l: q?.l ?? M.skinL, s, d: mix(s, E.ink, 0.4), rim: s }; };
 
 // a black band painted ROUND a tube in space: only the side that is turned to us is drawn
 function wrapD(G, c, ax, back, side, r, a0, a1, w, seed) {
