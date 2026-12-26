@@ -131,7 +131,7 @@ export function girlHead(o) {
       g += lines(X, q, K); const nz = nose(nb, keyed([...G.nw, G.nw[2], G.nw[2]], a), K("nost"), q), mt = mouth(mc, X, talk, q); at.nose = Pf(nb[4]); at.cornerL = s > 0 ? mt.c0 : mt.c1; at.cornerR = s > 0 ? mt.c1 : mt.c0;
       f += clip(skD, g + mt.svg) + nz + br;
       const tv = o.tear ?? X.tear; if (tv > 0) for (const [key, sd] of [["eyeN", -1], ["eyeF", 1]]) if (key === "eyeN" || a < 50) f += tearOf(K(key), sd, clamp(tv - (sd > 0 ? .12 : 0) * sm(.3, .5, tv) * (1 - sm(.8, 1, tv))), q);
-      must = mt.drool; if (tg > .01) { const T = dogTongue({ p: mt.low, k: k, u: tg, t, dir: roll * D2R * .55, lean: s * Math.sin(a * D2R) * .5, lt }); must += T.svg; at.tongue = T.tip; }
+      must = mt.drool; if (tg > .01) { const T = dogTongue({ p: mt.low, k: k, u: tg, t, dir: roll * D2R * .55, lean: s * Math.sin(a * D2R) * .5, lt }); must += `<!--t-->${T.svg}<!--/t-->`; at.tongue = T.tip; }
     }
   }
   const [mx, my] = mc; Object.assign(at, { chin: skP[10], mouth: Pf([mx, my]), neckTop: P(K("neck"), -.02), neckL: scr(K("neck")[0] * s - G.neckW, .56), neckR: scr(K("neck")[0] * s + G.neckW, .56) }); at.ear ??= P(K("ear").slice(0, 2)); at.nose ??= at.mouth;
@@ -173,7 +173,7 @@ function brow([cx, cy, w], side, X, q) {
 function lines(X, q, K) {   // where the face really folds
   if (q.small) return ""; const { Pf, C, li, a, S } = q, l = (P, w, op = .85) => thin(P.map(Pf), li * w, C.line, op), mx = keyed([0, .21, .345, .345, .345], a); let s = "";
   if (X.kn > .1 || X.bi > .035) { const v = Math.max(X.kn, (X.bi - .03) * 30) * (1 - S), y = K("eyeN")[1] - .125; if (v > .05) for (const g of [-1, 1]) s += l([[mx + g * .032, y - .034], [mx + g * .022, y], [mx + g * .034, y + .03]], .9 * clamp(v)); }
-  const m = K("mouth"), n = K("nose"), ch = X.cheek * (1 - S); if (ch > .1) for (const g of [-1, 1]) { if (g > 0 && a > 38) continue; const wn = (g < 0 ? m[2] : m[3]) * X.mw, x0 = (g < 0 ? n[2][0] : n[6][0]) + g * .03; s += l([[x0, n[3][1] - .02], [m[0] + g * wn * 1.36, lerp(n[3][1], m[1], .5)], [m[0] + g * wn * 1.5, m[1] + .01]], .95 * clamp(ch * 1.4), .75); }
+  const m = K("mouth"), n = K("nose"), ch = X.cheek * (1 - S); if (ch > .1) for (const g of [-1, 1]) { if (g > 0 && a > 38) continue; const wn = (g < 0 ? m[2] : m[3]) * X.mw, x0 = (g < 0 ? n[2][0] : n[6][0]) + g * .03; s += l([[x0, n[3][1] - .02], [m[0] + g * wn * 1.2, lerp(n[3][1], m[1], .3)], [m[0] + g * wn * 1.36, lerp(n[3][1], m[1], .62)]], .6 * clamp(ch * 1.2), .5); }   // short and thin: she is eleven
   return s;
 }
 function nose(p, wd, nost, q) {

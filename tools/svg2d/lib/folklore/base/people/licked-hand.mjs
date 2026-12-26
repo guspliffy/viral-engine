@@ -9,7 +9,7 @@ import { girlHead, LH_EXPR, B0, brush, curve } from "../../cast/lh-heads.mjs";
 import { person, ringsFor, grow, shirtCollar, sleeveArt, mixc, lerp, INK, f1 } from "../wardrobe.mjs";
 import { shade, buttons, trousers, colour, feelings } from "../garments.mjs";
 
-export const GIRL_PROP = { H: 6.3, hip: 3.14, knee: 1.68, ankle: 0.2, shoulder: 4.8, neck: 5.0, head: 5.78, sw: 0.37, hw: 0.185, ua: 1.0, fa: 0.9, hand: 0.44, foot: 0.58, hunch: 0 };
+export const GIRL_PROP = { H: 6.3, hip: 3.14, knee: 1.68, ankle: 0.2, shoulder: 4.95, neck: 5.15, head: 5.78, sw: 0.37, hw: 0.185, ua: 1.0, fa: 0.9, hand: 0.44, foot: 0.58, hunch: 0 };
 const SHAPE = [[-0.25, 0.44, 0.345], [-0.1, 0.435, 0.345, 0.01], [0.08, 0.42, 0.335, 0.01], [0.28, 0.4, 0.315, 0.01], [0.5, 0.39, 0.3], [0.7, 0.4, 0.295], [0.88, 0.402, 0.275], [1.0, 0.37, 0.235], [1.09, 0.275, 0.19], [1.16, 0.18, 0.155], [1.21, 0.135, 0.135]];
 const sc = (v, z) => (Array.isArray(v) ? v.map((x) => sc(x, z)) : v * z), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), h01 = (x) => { const v = Math.sin(x * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
 const stroke = (P, w, col = INK, e = 0.1) => brush(P, P.map((_, i) => w * (i === 0 || i === P.length - 1 ? e : 1)), col);
