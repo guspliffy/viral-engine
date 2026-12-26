@@ -177,7 +177,7 @@ S[34] = (t, x) => {
 };
 // 36 A lips off the teeth, B COVER ----------------------------------------------------------------------------------------------------
 F.cover = (q) => {
-  const v = V.COVER, li = lampAt(540, 1650, 0.4), lp = RP.lampProp({ x: 130, y: 1790, k: 250, ang: 104, t: q.t }), R = RM.room("COVER", { t: q.t, lampDown: 1, door: 1, lampProp: false, shadows: [DG.shadowDog({ x: 800, y: 420, k: 340, u: 0, yaw: -78, col: mix(M.boardD, E.black, 0.75), a: 0.8 * q.sh })] });
+  const v = V.COVER, li = lampAt(540, 1650, 0.4), lp = RP.lampProp({ x: 130, y: 1790, k: 250, ang: 104, t: q.t }), R = RM.room("COVER", { t: q.t, lampDown: 1, door: 1, lampProp: false, shadows: [DG.shadowDog({ x: 800, y: 452, k: 340, u: 0, yaw: -78, col: mix(M.boardD, E.black, 0.75), a: 0.8 * q.sh })] });
   const re = v.who.real, c = lit(li, () => PP.coverMouth({ x: re.x, y: re.y, k: re.k * 1.03, roll: re.roll, yaw: re.yaw, t: q.t, press: q.press, sleeve: false })), p = PP.pair({ shot: 36, t: q.t, light: li, cover: false, left: { ...q.left, hands: { R: { at: [re.x - 0.05 * re.k, re.y + 2.42 * re.k], z: 1.05, pose: "rest", aim: [-0.75, 0.4, 0.4], palm: "down", pole: [0.7, 0.7, 0.1] } } }, right: { ...q.right, hands: { R: { at: c.at.wrist, wrist: true, z: 0.95, pole: [0.3, 1, 0.45] } } } });
   return cam(R.back + R.mid + p.svg + c.hand + R.front + lp.svg + R.light + lp.light, q.cam);
 };
@@ -185,7 +185,7 @@ S[36] = (t, x) => {
   const s = x.s;
   if (x.framing === "A") { const a = mk(x, "teethUp"), u = seg(s, a, a + 0.2); return ["dogface", { t, yaw: 0, pitch: 6 + 3 * u, roll: 1.5 * hz(s, 1.1), look: [0, 0], jaw: 0.08 * u * (0.5 + 0.5 * hz(s, 2)), dx: 2 * hz(s, 21) * u, dy: -8 * u, expr: { from: "unsure", to: "snarl", u }, cam: [lerp(1.04, 1.1, s / 0.85), [540, 1000]] }]; }
   const f = t - x.f0, d = x.f1 - x.f0, u = seg(f, 0.04, 0.84);
-  return ["cover", { t, sh: seg(f, 0, 0.5), press: tk(f, [[0, 0.0], [0.72, 1], [0.8, 0.96], [0.9, 1]]), left: { look: tk(f, [[0.1, [0.6, 0]], [0.6, [0, 0.35]]]), expr: "terror", tear: 1, shake: 0.6 }, right: { smile: u, look: [0, 0.05], blink: 0, roll: -4 + 3 * seg(f, 0.3, 0.9) }, cam: [lerp(1, 1.05, f / d), [600, 900]] }];
+  return ["cover", { t, sh: seg(f, 0, 0.5), press: tk(f, [[0, 0.0], [0.72, 1], [0.8, 0.96], [0.9, 1]]), left: { look: tk(f, [[0.1, [0.6, 0]], [0.6, [0, 0.35]]]), expr: "terror", tear: 1, shake: 0.6 }, right: { yaw: -12, lean: 10, y: 838, smile: u, look: [0, 0.05], blink: 0, roll: -4 + 3 * seg(f, 0.3, 0.9) }, cam: [lerp(0.97, 1.02, f / d), [600, 900], 0, -82] }];
 };
 // 37 SMILE -----------------------------------------------------------------------------------------------------------------------------
 F.smile = (q) => { const R = RM.room("SMILE", { t: q.t }), p = PP.person({ ...who("SMILE", "copy"), owner: "copy", t: q.t, expr: "wideSmile", smile: q.smile, talk: q.talk, roll: q.roll, look: q.look, headYaw: q.yaw, blink: q.blink, light: lampAt(540, 1900, 0.4) }); return cam(R.back + R.mid + p.svg + R.front + R.light, q.cam); };
