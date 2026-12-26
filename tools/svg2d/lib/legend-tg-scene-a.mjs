@@ -128,7 +128,7 @@ function rule11(x, t) {
   const F = TR.flicker(t), q = x.cue, R = TR.room("BOYF", { t, flick: F }), tk = q.take11, ci = q.clawsin11, has = t >= tk + .1, N = [634, 1290], j = 1 - ss(tk, tk + .2, t);
   const cl = 1 - ss(ci, ci + .3, t), low = ss(tk + .28, tk + .75, t), sigh = ss(ci + .5, ci + .85, t), tr = [3.5 * j * Math.sin(t * 43), 3 * j * Math.sin(t * 57 + 1)], h = [N[0] + tr[0] - 60 * low, N[1] + tr[1] + 210 * low];
   const boy = P("boy", { ...who("BOYF", "boy"), x: 385, y: V.BOYF.boy[1] - 10 * bump(t - ci - .5, .3) + 12 * sigh, t, pose: "crouchFront", yaw: lerp(8, 3, sigh), pitch: 5 * sigh, expr: { from: "rule", to: "calm", u: sigh }, talk: x.talk("L09", t), lookAbs: true, look: l2(l2([.95, -.12], [.75, .6], ss(tk - .3, tk, t) * (1 - ss(ci, ci + .2, t))), [.35, .8], sigh), blink: .95 * bump(t - ci - .55, .12), sweat: .6 * ss(x.t0 + .4, x.t0 + 1.4, t), tremble: .5 * j,
-    hands: { R: { at: h, pose: "pinch", to: "relax", u: low, aim: [.25, -.95, .3], z: .6, el: [715, 1640, .3] } } });
+    hands: { R: { at: h, pose: "open", to: "pinch", u: 1 - low, aim: [.25, -.95, .3], z: .6, el: [715, 1640, .3] } } });
   const nut = has ? "" : PR.peanut({ x: h[0] + 4, y: h[1] - 40, w: 136, ang: 74, seed: 4 });
   const f = TC.feed({ view: "BOYF", at: [1012, 1100, 200], to: [h[0] + 4 * j, (has ? N[1] : h[1]) - 40].map((v, i) => (has ? [N[0], N[1] - 40][i] : v)), claws: [cl, cl, cl, cl, cl], take: clamp((t - tk + .5) / .6), has, up: clamp((t - ci - .1) / .55), t, nutW: 128 }).svg;
   return wrap(TP.push(lerp(1, 1.09, x.u), [560, 1080]), R.back + boy.back + boy.front + (R.mid ?? "") + nut + boy.hands + f + (R.front ?? "") + R.light);
