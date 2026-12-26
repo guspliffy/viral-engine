@@ -1,4 +1,4 @@
-// Proof sheets of THE THING (legend-lh-thing.mjs). M1, 26 Dec 2026.   node tools/svg2d/lib/legend-lh-thing-proof.mjs [p7 | 26 | 26big | rise | five | muzzle | become | drag | second | back | strip24 | strip25 | strip27 | loglimbs] [out dir]
+// Proof sheets of THE THING (legend-lh-thing.mjs). M1, 26 Dec 2026.   node tools/svg2d/lib/legend-lh-thing-proof.mjs [p7 | 26 | 26big | rise | five | muzzle | frame0 | become | drag | second | back | strip24 | strip25 | strip27 | loglimbs] [out dir]
 // The room is R1's (LIB/legend-lh-room.mjs), the girl G1's, when they are there; otherwise plain stand-ins.
 import { readFileSync } from "node:fs";
 import * as LH from "./legend-lh-look.mjs";
@@ -33,6 +33,7 @@ const S = {
   rise: async (f) => snap([{ svg: ref("p4"), label: "p4" }, ...[0, .2, .4, .6, .8, 1].map((u) => ({ svg: thing25(u), label: `up ${u} ${kb} KB of` }))], f, { w: 294, cols: 4 }),
   five: async (f) => snap([{ svg: ref("p3"), label: "p3" }, ...[.12, .28, .42, .6, .84, 1].map((u) => ({ svg: five(u), label: `u ${u} ${kb} KB of` }))], f, { w: 294, cols: 4 }),
   muzzle: async (f) => snap([0, .22, .44, .62, .76, .9].map((u) => ({ svg: muz(u), label: `lick ${u} ${kb} KB of` })), f, { w: 392, cols: 3, crop: [60, 900, 800, 760] }),
+  frame0: async (f) => snap([{ svg: ref("p1"), label: "p1" }, { svg: muz(0), label: `ours, lick 0, ${kb} KB of` }], f, { w: 590, cols: 2, crop: [60, 1000, 800, 640] }),
   become: async (f) => snap([.3, .45, .5, .6, .72, .85].map((b, i) => ({ svg: thing27({ become: b, t: i, tongue: { u: [0, .1, .4, .7, 1, .5][i], path: ARM } }), label: `become ${b} ${kb} KB of` })), f, { w: 392, cols: 3, crop: [0, 380, 1080, 1220] }),
   drag: async (f) => snap([0, .25, .5, .75].map((s) => ({ svg: frame("DOORIN", "shut", (R) => { const th = LT.thing({ view: "drag", step: s, pull: .4 + .5 * s, t: s }); return { own: th.svg.length, svg: R.back + R.mid + th.svg + R.front }; }), label: `step ${s} ${kb} KB of` })), f, { w: 294, cols: 4 }),
   second: async (f) => snap([0, .25, .5, .75].map((u) => ({ svg: frame("KEY", "shut", (R) => { const p = V.KEY.who.second, h = safe(() => HD.girlHead({ ...p, expr: "commandCalm" })), g = h?.svg ?? (h ? (h.back ?? "") + (h.front ?? "") : standGirl(p).svg), x = LT.secondFace({ u, t: u }); return { own: x.svg.length, svg: R.back + R.mid + g + x.svg + R.front }; }), label: `u ${u} ${kb} KB of` })), f, { w: 294, cols: 4 }),
@@ -41,4 +42,4 @@ const S = {
   strip25: async (f) => snap(Array.from({ length: 18 }, (_, i) => ({ svg: thing25(i / 17), label: `up ${(i / 17).toFixed(2)}` })), f, { w: 194, cols: 6, crop: [140, 380, 940, 1240] }),
   strip27: async (f) => snap(Array.from({ length: 18 }, (_, i) => { const s = 1.6 + i / 12 * (process.argv[4] ? 1 : 1), q = LT.licks27(s + +(process.argv[4] ?? 0)); return { svg: thing27({ become: q.become, t: s, tongue: { u: q.u, path: ARM } }), label: `${(s + +(process.argv[4] ?? 0)).toFixed(2)}s b ${q.become.toFixed(2)}` }; }), f, { w: 194, cols: 6, crop: [140, 480, 940, 1100] }),
 };
-if (process.argv[1]?.endsWith("legend-lh-thing-proof.mjs")) { const nm = { p7: "thing-vs-p7", 26: "thing-26", "26big": "thing-26-big" }; for (const w of what === "all" ? Object.keys(S) : what.split(",")) { const f = `${dir}/${nm[w] ?? w}.jpg`; await S[w](f); console.log(f, "last thing", kb, "KB"); } }
+if (process.argv[1]?.endsWith("legend-lh-thing-proof.mjs")) { const nm = { p7: "thing-vs-p7", frame0: "muzzle-vs-p1", 26: "thing-26", "26big": "thing-26-big" }; for (const w of what === "all" ? Object.keys(S) : what.split(",")) { const f = `${dir}/${nm[w] ?? w}.jpg`; await S[w](f); console.log(f, "last thing", kb, "KB"); } }
