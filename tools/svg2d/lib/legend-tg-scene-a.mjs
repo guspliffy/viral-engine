@@ -128,7 +128,7 @@ function under10(x, t) {
 // ---------------------------------------------------------------- 11: the rule
 function rule11(x, t) {
   const F = TR.flicker(t), q = x.cue, R = TR.room("BOYF", { t, flick: F }), tk = q.take11, ci = q.clawsin11, has = t >= tk + .1, N = [676, 1296], j = 1 - ss(tk, tk + .2, t);
-  const cl = 1 - ss(ci, ci + .3, t), low = ss(tk + .28, tk + .75, t), sigh = ss(ci + .5, ci + .85, t), tr = [3.5 * j * Math.sin(t * 43), 3 * j * Math.sin(t * 57 + 1)], h = [N[0] + tr[0] - 40 * low, N[1] + tr[1] + 330 * low];
+  const cl = 1 - ss(ci, ci + .3, t), low = ss(tk + .28, tk + .75, t), sigh = ss(ci + .5, ci + .85, t), tr = [3.5 * j * Math.sin(t * 43), 3 * j * Math.sin(t * 57 + 1)], h = [N[0] + tr[0] - 40 * low, N[1] + tr[1] + 290 * low];
   const boy = P("boy", { ...who("BOYF", "boy"), x: 372, y: V.BOYF.boy[1] - 10 * bump(t - ci - .5, .3) + 12 * sigh, t, pose: "crouchFront", yaw: lerp(8, 3, sigh), pitch: 5 * sigh, expr: { from: "rule", to: "calm", u: sigh }, talk: x.talk("L09", t), lookAbs: true, look: l2(l2([.95, -.12], [.75, .6], ss(tk - .3, tk, t) * (1 - ss(ci, ci + .2, t))), [.35, .8], sigh), blink: .95 * bump(t - ci - .55, .12), sweat: .6 * ss(x.t0 + .4, x.t0 + 1.4, t), tremble: .5 * j,
     hands: { R: { at: h, pose: "open", to: "pinch", u: 1 - low, aim: [.25, -.95, .3], z: .6, el: [730, 1650, .3] } } });
   const nut = has ? "" : PR.peanut({ x: h[0] + 4, y: h[1] - 40, w: 136, ang: 74, seed: 4 });
