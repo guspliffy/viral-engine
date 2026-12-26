@@ -1,10 +1,11 @@
 # HANDOFF: legend-licked-hand ("Which one is your dog?"; the licked hand, USA; recipe A, all code)
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
-**STATUS: DELIVERED 26 Dec 2026 about 10:20 Berlin (93.3 s posted), final/licked-hand-1.08x.mp4 + DELIVERY.md; cover done (cover/which-one-is-your-dog-cover-9x16.jpg); clip PR waits for "merge it".**
+**STATUS: VERSION 2 (Jonny, 26 Dec 21:37 + 21:41 Berlin): the wrong dog's shadow is the monster (legend-lh-shadow.mjs), and the real American legend is told inside the film as a look back (shots 40-46, legend-lh-scene-c.mjs, mood "old") + the shadow rule (47). 115 s posted, final/licked-hand-1.08x.mp4; version 1 (93.3 s) in final/v1/. Cover done. Clip PR waits for "merge it".**
 ## Decisions (Jonny, 26 Dec, Berlin)
 00:04 "id like to also do the which dog is your dog video" · 00:14 picked "Becomes what it licks, ends on Sit." (card) · 00:17 picked the extra turn "Out. Bad dog. Out." (card) · 08:22 "Lock both, build it" (card, story + look, about 93 s posted) · goals he agreed to 25 Dec 23:58: 48 %+ left at second 10, 2+ shares per 1,000 views · order of care 00:01: first 1, 3, 5, 10 s, then 20 s onwards, then the end.
+21:37 "i think the shadow of the wrong biscuit should be a monster so that the viewer knows which dog is the evil one" + no back story · 21:41 the real old legend, "packed in a logical interesting way so that the viewer understands the story".
 ## Files (/mnt/project-files/videos/folklore-legend/licked-hand/)
-STORY.md v4 (39 shots, 100.4 s, ~93 s posted) · lines.json (25 lines, voice base names) · CHECKS.md (what readers said, what was changed) · design/DESIGN.md (wins over every picture) · design/dog-pictures-2.jpg (the sheet for his look OK), design/google/ (p1-p5, p7, p8). Not for the build: STORY-v*, lines-v*, versions-check/.
+STORY.md v5 (47 shots, 124.2 s, 115 s posted) · lines.json (33 lines, voice base names) · CHECKS.md (what readers said, what was changed) · design/DESIGN.md (wins over every picture) · design/dog-pictures-2.jpg (the sheet for his look OK), design/google/ (p1-p5, p7, p8). Not for the build: STORY-v*, lines-v*, versions-check/.
 ## The test this video runs (ledger row)
 Two identical victims to choose from, twice (two dogs, then two girls); one word tested twice ("Sit."); the danger wins with the victim's own words.
 ## Must hold
