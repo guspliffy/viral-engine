@@ -18,5 +18,8 @@ paper (`docs/series/folklore-paper.md` or `docs/series/crime-paper.md`): read th
 - **Hand-off = `HANDOFF.md`** (max 8 KB, from `docs/templates/HANDOFF.md`), written once at the end of T1. Jonny's
   OK: his words + Berlin time in `HANDOFF.md`, ask the coordinator for T2 in the same turn. Builders write neither
   `HANDOFF.md` nor `NOTES.md`.
+- **Agent types missing?** Some fresh threads are not offered `creative-director` and `helper` (Which one is your dog,
+  26 Dec 2026). Look at your list before the first wave; if they are missing, start `general-purpose` with
+  `model: "opus"` and the first line "Read and work by `.claude/agents/<type>.md`". Look again before each later wave.
 - Models, roles, caps and hooks: `docs/rules/cost.md`. The paper is the quality bar and changes only at the review
   after every 3 videos of its channel (`docs/rules/workflow.md`).
