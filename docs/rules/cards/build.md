@@ -21,12 +21,9 @@ items (key image, shared piece); the rest go to step 4 or on Jonny's draft card.
 whole range through `limbgate` + `headcheck`; faults go in the fix batch above.
 
 **2. Board = the designers' own code.** Two Opus composers split the film by place: each codes its full pictures AND
-the shots' movement (`stateOf(shot, t)`) from the director's shot spec; the board only wires them in; no slice
-wave. **All shots in ONE wave** (Tiger Grandma, 26 Dec: 38 shots, sound and the design fixes side by side in 37 min,
-lock to render 1 h 44): the director first writes the clock (`make-timing.py`: shots, `cues`, bites) and one kit
-in the board; picture and sound take every time from it, never a typed second. Look 1 of `OPENING-CHECK.md`,
-seconds 5-10 and `STRANGER-CHECK.md` part 2 then see the real film together, and their fixes go into the one fix pass; a
-cut of seconds is one changed number. Before `timing.json`: `svg2d/wordcheck.mjs <vo folder> --fix`. Mouths:
+the shots' movement (`stateOf(shot, t)`) from the director's shot spec; the board wires them in; no slice
+wave. **All shots + sound in ONE wave** on one clock (`make-timing.py`); look 1 of
+`OPENING-CHECK.md` sees the real film. First `svg2d/wordcheck.mjs <vo> --fix`. Mouths:
 `lib/mouthtime.mjs`. `svg2d/film.mjs`: one design check judges it in motion. Slice builders only for a stock cast (`BRIEF.md`).
 
 **3 + 4. ONE check pass and ONE fix pass, in one run.** `svg2d/quickdraft.mjs` (motion) and the gates (`limbgate`,
