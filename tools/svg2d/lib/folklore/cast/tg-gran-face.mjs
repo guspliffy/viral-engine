@@ -9,7 +9,7 @@ export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), lerp = (a
 export const rnd = (a, b = 0) => { const s = Math.sin(a * 91.73 + b * 217.31 + 4.7) * 24634.6345; return s - Math.floor(s); };
 export const gs = (x, v, cx, cv, sx, sv) => Math.exp(-((x - cx) ** 2) / (2 * sx * sx) - ((v - cv) ** 2) / (2 * sv * sv));
 // ---------------------------------------------------------------- the knife and the pen (screen px in, short path strings out)
-let TEN = 1; export const precise = (k) => { TEN = k > 620 ? 1 : k > 250 ? 2 : 5; };
+let TEN = 1; export const precise = (k) => { TEN = k > 480 ? 1 : k > 250 ? 2 : 5; };
 const q = (v) => Math.round(v * TEN) / TEN, s1 = (v) => { v = q(v); let s = "" + v; if (s.startsWith("0.")) s = s.slice(1); else if (s.startsWith("-0.")) s = "-" + s.slice(2); return s; };
 const J = (...a) => { let o = ""; for (const v of a) { const s = s1(v); o += o && s[0] !== "-" ? " " + s : s; } return o; };
 export function soft(p, closed = true) {
@@ -49,7 +49,7 @@ export function rim(pts, w, dir, col, o = {}) {
 }
 // ---------------------------------------------------------------- the carved head
 const tab = (T) => (v) => { if (v <= T[0][0]) return T[0][1]; for (let i = 1; i < T.length; i++) if (v <= T[i][0]) { const u = (v - T[i - 1][0]) / (T[i][0] - T[i - 1][0]), a = T[Math.max(0, i - 2)], b = T[i - 1], c = T[i], d = T[Math.min(T.length - 1, i + 1)], h = c[0] - b[0], mb = (c[1] - a[1]) / (c[0] - a[0] || 1) * h, mc = (d[1] - b[1]) / (d[0] - b[0] || 1) * h, u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * b[1] + (u3 - 2 * u2 + u) * mb + (-2 * u3 + 3 * u2) * c[1] + (u3 - u2) * mc; } return T[T.length - 1][1]; };
-const wide = tab([[-.69, .03], [-.655, .16], [-.58, .27], [-.47, .345], [-.33, .378], [-.2, .372], [-.08, .372], [.03, .372], [.11, .35], [.2, .315], [.3, .275], [.38, .232], [.45, .17], [.49, .108], [.51, .03]]);
+const wide = tab([[-.69, .03], [-.655, .16], [-.58, .27], [-.47, .345], [-.33, .378], [-.2, .372], [-.08, .372], [.03, .372], [.11, .345], [.2, .296], [.3, .256], [.38, .222], [.45, .17], [.49, .108], [.51, .03]]);
 const deep = tab([[-.69, .05], [-.6, .2], [-.47, .33], [-.3, .4], [-.1, .4], [.1, .38], [.3, .33], [.45, .25], [.51, .1]]);
 export const VM = .235;   // the mouth line at rest
 const V0 = -.69, V1 = .51, NT = 56, NV = 74, T0 = -106 * RAD;
@@ -59,22 +59,24 @@ export function makeFace(S) {
   // 3d head point -> screen (and its depth)
   const P3 = (x, y, z) => { const x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y1 = y * cp + z1 * sp, z2 = -y * sp + z1 * cp, f = 4.2 / (4.2 - z2) * k; return [X0 + (x1 * cr - y1 * sr) * f, Y0 + (x1 * sr + y1 * cr) * f, z2]; };
   // ---- the mouth: where the lips stand
-  const sway = S.sway, talk = S.talk, jw = S.jaw * (1 - S.smile * .5), mx0 = -.045 * ck * B + .012 * sway, mw = .158 - .018 * ck + .115 * S.smile + .02 * S.open - .05 * S.lips - .02 * talk * (1 - S.smile), gap = .165 * S.smile * (1 + .25 * jw + .2 * talk) + .5 * S.open + .05 * talk * (1 - S.smile * .7) + .012 * S.lips, drop = .05 * jw + .07 * S.smile + .47 * S.open + .04 * talk + .03 * S.lips;
-  const cv = VM + .014 - .125 * S.smile + .1 * S.open + .018 * jw, uv = VM - .004 - .012 * S.smile - .035 * S.open + .014 * jw - .012 * S.lips, lv = uv + gap;
-  const lipY = (x, low) => { const ax = Math.abs(x - mx0), u = ax / mw; if (u < 1) return cv + ((low ? lv : uv) - cv) * (1 - u ** (low ? 2.3 : 2.1)) + (low ? 0 : .006 * Math.cos(x * 40) * (1 - u)); return lerp(cv, VM + drop * .52, sm(0, .2, ax - mw) * (1 - .35 * S.smile)); };
+  const sway = S.sway, talk = S.talk, jw = S.jaw * (1 - S.smile * .5), mx0 = -.045 * ck * B + .012 * sway, mw = .158 - .018 * ck + .125 * S.smile + .02 * S.open - .05 * S.lips - .02 * talk * (1 - S.smile), gap = .165 * S.smile * (1 + .25 * jw + .2 * talk) + .5 * S.open + .05 * talk * (1 - S.smile * .7) + .012 * S.lips, drop = .05 * jw + .07 * S.smile + .47 * S.open + .04 * talk + .03 * S.lips;
+  const cv = VM + .014 - .15 * S.smile + .1 * S.open + .018 * jw, uv = VM - .004 - .012 * S.smile - .035 * S.open + .014 * jw - .012 * S.lips, lv = uv + gap;
+  const calm = (1 - S.smile) * (1 - S.open) * (1 - S.lips), brow = S.brow ?? clamp(Math.max(S.open, .55 * sm(.4, 1, S.lid)) * (1 - S.smile));
+  const lipY = (x, low) => { const ax = Math.abs(x - mx0), u = ax / mw, tl = .017 * calm * Math.sin((x - mx0) * B * 24 + .5) * (1 - u * u); if (u < 1) return tl + cv + ((low ? lv : uv) - cv) * (1 - u ** (low ? 2.3 : 2.1)) + (low ? 0 : .006 * Math.cos(x * 40) * (1 - u)); return lerp(cv, VM + drop * .52, sm(0, .2, ax - mw) * (1 - .35 * S.smile)); };
   const Cb = [(.272 + .006 * S.pulse) * B, .158 + .02 * fall * ck + .012 * jw, .11];   // the ball: its middle
   function pos(th, v) {
     const w = wide(v), s = Math.sin(th), c = Math.cos(th), x = w * s, ax = Math.abs(x), front = sm(-.1, .5, c); let y = v;
-    let h = .042 * (gs(ax, v, .13, -.178, .075, .026) + gs(ax, v, .235, -.158, .05, .03)) - .1 * gs(ax, v, .158, -.075, .068, .044) + .055 * gs(ax, v, .262, .035, .065, .034) - .085 * gs(ax, v, .25, .2, .055, .085) * (Math.sign(x) === B ? 1 - ck : 1) - .045 * gs(ax, v, .33, -.25, .05, .07);
+    let h = .042 * (gs(ax, v, .13, -.178, .075, .026) + gs(ax, v, .235, -.158, .05, .03)) - .1 * gs(ax, v, .158, -.075, .068, .044) + .055 * gs(ax, v, .262, .035, .065, .034) - .115 * gs(ax, v, .245, .2, .055, .085) * (Math.sign(x) === B ? 1 - ck : 1) - .045 * gs(ax, v, .33, -.25, .05, .07);
     h += .075 * gs(ax, v, 0, -.02, .034, .075) + .125 * gs(ax, v, 0, .07, .05, .042) + .062 * gs(ax, v, .062, .09, .026, .024) - .03 * gs(ax, v, 0, -.135, .03, .02);
     h += .045 * gs(ax, v, 0, .235, .13, .08) * (1 - .5 * S.open) + .07 * gs(ax, v, 0, .435, .07, .04) - .022 * gs(ax, v, 0, .345, .09, .02) + .16 * S.lips * gs(x, v, mx0, VM, .085, .06) - .014 * gs(ax, v, .0, -.31, .2, .02);
     h += S.smile * (.05 * gs(ax, v, .235, .06, .06, .04));
     h *= front;
     // the mouth warp
     const YU = lipY(x, false), YL = lipY(x, true), a = .1; if (v > a) y = v <= VM ? a + (v - a) * (YU - a) / (VM - a) : YL + (v - VM) * (.5 + drop - YL) / (.5 - VM);
-    let px = x * (1 + .1 * S.smile * gs(v, 0, .2, 0, .13, 1)) + sway * .034 * sm(.12, .42, v), pz = deep(v) * Math.max(c, -.4) ** 1 + 0, n = [s * .8, 0, c]; pz = deep(v) * (c > 0 ? c ** .82 : c) + h * (.35 + .65 * Math.max(0, c)); px += h * s * .7;
+    let px = x * (1 + .19 * S.smile * gs(v, 0, .22, 0, .12, 1) + .05 * S.open * gs(v, 0, .2, 0, .1, 1)) + sway * .034 * sm(.12, .42, v), pz = deep(v) * Math.max(c, -.4) ** 1 + 0, n = [s * .8, 0, c]; pz = deep(v) * (c > 0 ? c ** .82 : c) + h * (.35 + .65 * Math.max(0, c)); px += h * s * .7;
     pz += -.05 * S.open * sm(.25, .5, v);
     if (fall < 0) { y += -.028 * gs(ax, v, .24, .08, .1, .1); pz += .02 * gs(ax, v, .2, -.04, .1, .05); }
+    y += brow * (.042 * gs(ax, v, .085, -.165, .06, .055) - .016 * gs(ax, v, .27, -.17, .06, .05)) - .014 * S.smile * gs(ax, v, .09, -.17, .08, .05);
     // the ball in the cheek pushes the skin out from the inside
     if (R > .01) { let dx = px - Cb[0], dy = y - Cb[1], dz = pz - Cb[2]; const l = Math.hypot(dx, dy, dz) || 1e-6, kk = .045, hh = Math.max(kk - Math.abs(l - R), 0) / kk, L = Math.max(l, R) + hh * hh * kk * .25, f = L / l; if (L > l) { px = Cb[0] + dx * f; y = Cb[1] + dy * f; pz = Cb[2] + dz * f; } }
     return [px, y, pz];
@@ -121,7 +123,7 @@ export function makeFace(S) {
   const onBall = (x, v, m = 1.02) => { if (R < .1) return false; const p = pos(Math.asin(clamp(x / wide(v), -.999, .999)), v); return Math.hypot(p[0] - Cb[0], p[1] - Cb[1], p[2] - Cb[2]) < R * m; };
   // a line on the skin: [x, v] points, bent through softly; ends where the skin turns away
   const on = (pts, n = 5, ball = false) => { const c = curve(pts, n), o = []; for (const p of c) { if (Math.abs(p[0]) > wide(p[1]) * .985 || vis(p[0], p[1]) < .05 || ball && onBall(p[0], p[1])) { if (o.length > 2) break; o.length = 0; continue; } const s = F(p[0], p[1]); o.push([s[0], s[1]]); } return o; };
-  return { onBall, wide, S, k, P3, F, vis, light, cut, lit, edge, sil, on, B, mx0, mw, cv, uv, lv, gap, drop, lipY, Cb, R, W, H, G, thOf, vOf, sx, sy: syy, nz, sway, cr, sr };
+  return { brow, onBall, wide, S, k, P3, F, vis, light, cut, lit, edge, sil, on, B, mx0, mw, cv, uv, lv, gap, drop, lipY, Cb, R, W, H, G, thOf, vOf, sx, sy: syy, nz, sway, cr, sr };
 }
 // ================================================================ the painting
 const STR = [   // tiger marks through the skin: [points from the root, width, both sides?]. The brow carries three broken bars and an upright, as every tiger's brow does
@@ -147,7 +149,7 @@ export function paintFace(f) {
   // blotches of age
   { let d = "", e = ""; const n = fam ? 34 : 13; for (let i = 0; i < n; i++) { const x = (rnd(i, 1) * 2 - 1) * .33, v = -.45 + rnd(i, 2) * .85, r = (.006 + .015 * rnd(i, 3) ** 2) * (fam && i > 14 ? .55 : 1); if (Math.abs(x) > .06 && Math.abs(x) < .26 && v > -.15 && v < .02 || f.vis(clamp(x, -.98 * .3, .3), v) < .3 || Math.abs(v - VM) < .06 && Math.abs(x) < .2) continue; const p = []; for (let a = 0; a < 7; a++) { const an = a / 7 * 6.283, rr = r * (.7 + .6 * rnd(i, a + 5)); p.push(F(x + Math.cos(an) * rr, v + Math.sin(an) * rr * .8)); } i % 3 ? (d += soft(p)) : (e += soft(p)); } g += fill(d, M.gskinS, .55) + fill(e, mix(M.gskinS, M.patch, .3), .6); }
   // ---- feathering: the pen pulls every shadow out toward the light
-  { let a = "", b = "", c = "", w = ""; const st = lerp(.034, .023, near), T = f.W * f.H; let no = 0;
+  { let a = "", b = "", c = "", w = ""; const st = lerp(.037, .024, near), T = f.W * f.H; let no = 0;
     for (let v = -.6; v < .5; v += st) for (let x = -.37; x < .37; x += st) { const id = no++, xx = x + (rnd(id, 7) - .5) * st, vv = v + (rnd(id, 8) - .5) * st; if (Math.abs(xx) > .97 * lerp(.3, .37, sm(.2, .0, vv)) || f.vis(xx, vv) < .12) continue; if (S.shawl > .6 && vv < -.52) continue;
       const L = f.light(xx, vv); if (L > .84) continue; const e = .02, gx = f.light(xx + e, vv) - f.light(xx - e, vv), gv = f.light(xx, vv + e) - f.light(xx, vv - e), l = Math.hypot(gx, gv); if (l < .012) continue;
       const ln = lerp(.05, .036, near) * (.6 + .8 * rnd(id, 9)), dx = gx / l * ln, dv = gv / l * ln, p = F(xx, vv), r = F(clamp(xx + dx, -.36, .36), clamp(vv + dv, -.66, .5)); if (Math.hypot(r[0] - p[0], r[1] - p[1]) > ln * k * 2.2) continue;
@@ -155,10 +157,10 @@ export function paintFace(f) {
     g += fill(b, M.gskinS, .8) + fill(w, C.hi, .55) + fill(a, C.d) + fill(c, C.ink2, .85); }
   // ---- the tiger comes through
   { const t = S.stripes, col = mix(M.gskinS, M.stripe, clamp(.24 + 1.05 * t) * sm(0, .1, t)), len = lerp(.5, 1, sm(0, .85, t)), wd = lerp(.72, 1.14, t); let d = "", e = "";
-    if (t > .01) STR.forEach(([p, w, both], i) => { for (const sd of both ? [1, -1] : [1]) { const c = on(mir(p, sd), 6), L = Math.max(4, Math.round(c.length * clamp(len + .16 * (rnd(i, sd) - .5), .3, 1))); if (c.length < 5) continue; const cc = c.slice(0, L).map((q, j) => [q[0] + (rnd(i * 7 + j, sd) - .5) * k * .007, q[1] + (rnd(i * 5 + j, sd + 2) - .5) * k * .007]); d += brush(cc, k * w * wd, .75, .02, .36); if (near > .3 || t > .5) for (let j = 1; j < cc.length - 1; j += 2) { const q = cc[j], o = cc[j + 1], a = Math.atan2(o[1] - q[1], o[0] - q[0]) + (j % 4 === 1 ? .5 : -.5), l = k * .034 * (.5 + rnd(i, j)); e += blade(q[0], q[1], Math.cos(a) * l, Math.sin(a) * l, k * .009, .1); } } });
+    if (t > .01) STR.forEach(([p, w, both], i) => { for (const sd of both ? [1, -1] : [1]) { const c = on(mir(p, sd), near > .4 ? 6 : 4), L = Math.max(4, Math.ceil(c.length * clamp(len + .16 * (rnd(i, sd) - .5), .3, 1))); if (c.length < 5) continue; const cc = c.slice(0, L).map((q, j) => [q[0] + (rnd(i * 7 + j, sd) - .5) * k * .007, q[1] + (rnd(i * 5 + j, sd + 2) - .5) * k * .007]); d += brush(cc, k * w * wd, .75, .02, .36); if (near > .3 || t > .5) for (let j = 1; j < cc.length - 1; j += 2) { const q = cc[j], o = cc[j + 1], a = Math.atan2(o[1] - q[1], o[0] - q[0]) + (j % 4 === 1 ? .5 : -.5), l = k * .034 * (.5 + rnd(i, j)); e += blade(q[0], q[1], Math.cos(a) * l, Math.sin(a) * l, k * .009, .1); } } });
     g += fill(d, col) + fill(e, col); }
   // ---- wrinkles, their lit lips under them
-  { let d = "", e = "", m = ""; WR.forEach(([p, w, both, nr], i) => { if (nr && near < .3) return; for (const sd of both ? [1, -1] : [1]) { const nas = i >= 19 && i <= 21; let pp = mir(p, sd); if (nas) pp = pp.map((a) => [a[0] * (1 + sm(.06, .2, a[1]) * (.52 * S.smile + .22 * S.open)), a[1] - .02 * S.smile * sm(.1, .2, a[1])]); if (i < 5) pp = pp.map((a) => [a[0], a[1] - .012 * S.smile - .01 * S.open + .008 * Math.sin(i * 2 + a[0] * 23)]); const c = on(pp, 5, true); if (c.length < 4) continue; const h = k * w * lerp(1, .72, near) * (1 + (nas ? .5 * S.smile : 0)); d += brush(c, h, .1, .04, .4); const o = h * 1.15; e += brush(c.map((q) => [q[0] + (U > .5 ? -.3 : .5) * o, q[1] + (U > .5 ? -1 : 1) * o * 1.05]), h * .75, .05, .05); } });
+  { let d = "", e = "", m = ""; WR.forEach(([p, w, both, nr], i) => { if (nr && near < .3) return; for (const sd of both ? [1, -1] : [1]) { const nas = i >= 19 && i <= 21; let pp = mir(p, sd); if (nas) pp = pp.map((a) => [a[0] * (1 + sm(.06, .2, a[1]) * (.52 * S.smile + .22 * S.open)), a[1] - .02 * S.smile * sm(.1, .2, a[1])]); if (i < 5) pp = pp.map((a) => [a[0], a[1] - .012 * S.smile - .01 * S.open + .008 * Math.sin(i * 2 + a[0] * 23)]); const c = on(pp, near > .4 ? 4 : 3, true); if (c.length < 4) continue; const h = k * w * lerp(1, .72, near) * (1 + (nas ? .5 * S.smile : 0)); d += brush(c, h, .1, .04, .4); const o = h * 1.15; e += brush(c.map((q) => [q[0] + (U > .5 ? -.3 : .5) * o, q[1] + (U > .5 ? -1 : 1) * o * 1.05]), h * .75, .05, .05); } });
     // hairlines and pores, near only
     if (near > .02) { for (let i = 0; i < 260 * near; i++) { const x = (rnd(i, 21) * 2 - 1) * .33, v = -.44 + .9 * rnd(i, 22); if (f.vis(x, v) < .25 || Math.abs(x - f.mx0) < f.mw && Math.abs(v - VM) < .03) continue; const a = (rnd(i, 23) - .5) * 1.1 + (Math.abs(x) > .2 ? 1.2 * Math.sign(x) : 0), l = .012 + .024 * rnd(i, 24), c = [[x - Math.cos(a) * l, v - Math.sin(a) * l], [x, v + .004], [x + Math.cos(a) * l, v + Math.sin(a) * l]].map((q) => F(...q)); m += brush(c, k * .0036, .1, .1); }
       let po = ""; for (let i = 0; i < 330 * near; i++) { const a = rnd(i, 31) * 6.283, r = rnd(i, 32) ** .6, x = (i % 3 ? (i % 2 ? 1 : -1) * .16 : 0) + Math.cos(a) * r * .15, v = (i % 3 ? .08 : .05) + Math.sin(a) * r * .13; if (Math.abs(x) > .33 || f.vis(x, v) < .3) continue; const p = F(x, v), w = k * (.0016 + .002 * rnd(i, 33)); po += `M${Math.round(p[0])} ${Math.round(p[1])}h${Math.round(w * 10) / 10}`; } if (po) m += ""; g += po ? `<path d="${po}" stroke="${C.d}" stroke-width="${Math.round(k * .0042 * 10) / 10}" stroke-linecap="round" opacity=".7"/>` : ""; }
@@ -188,8 +190,8 @@ function eye(f, sd, C) {
   const hol = [[-1.5, .1], [-1.35, -.75], [-.7, -1.42], [.1, -1.5], [.85, -1.28], [1.3, -.62], [1.2, .1], [1.28, .55], [.7, 1.12], [.0, 1.4], [-.65, 1.62], [-1.0, 1.2], [-1.18, .6]].map((p, i) => P(p[0] + .08 * (rnd(i, sd + 9) - .5), p[1] + .16 * (rnd(i, 12) - .5)));
   let s = fill(soft(hol), C.d), h = "";
   for (let i = 0; i < (near > .4 ? 46 : 26); i++) { const n = near > .4 ? 46 : 26, t = i / n * 6.283 + .1 * rnd(i, sd), c = Math.cos(t), z = Math.sin(t), a = P(c * 1.05, z * 1.2), b = P(c * (1.35 + .4 * rnd(i, 5)), z * (1.5 + .5 * rnd(i, 6))); h += blade(a[0], a[1], b[0] - a[0], b[1] - a[1], k * lerp(.011, .007, near), .12 * sd); }
-  s += fill(h, C.d) + fill(soft(al(1.03, 4, .1)), M.socket);
-  const line = (u) => lerp(.34 - .5 * (1 - u * u), -.86 * (1 - .18 * u * u), sm(0, 1, lid)), lowE = (u) => lerp(line(u) + .02, .62 * (1 - .35 * u * u), sm(0, .8, lid)), A = -.98, Z = .98, rim0 = (u) => -Math.sqrt(Math.max(0, 1 - u * u)) * .93, rim1 = (u) => Math.sqrt(Math.max(0, 1 - u * u)) * .93;
+  s += fill(h, C.d) + fill(soft([[-1.22, .12], [-1.0, -.62], [-.45, -1.22], [.2, -1.32], [.8, -1.02], [1.16, -.42], [1.24, .1], [.9, .62], [.3, 1.0], [-.4, 1.06], [-.95, .7]].map((p, i) => P(p[0] + .06 * (rnd(i, 17) - .5), (p[1] + .1 * (rnd(i, 18) - .5)) * (p[1] < 0 ? 1 - .42 * f.brow * (1 - (p[0] + 1) / 2) : 1)))), M.socket);
+  const line = (u) => lerp(.36 - .56 * (1 - u * u), Math.min(-.3, -.86 * (1 - .18 * u * u) * (1 - .42 * f.brow * (1 - u) / 2)), sm(0, 1, lid)), lowE = (u) => lerp(line(u) + .02, .62 * (1 - .35 * u * u), sm(0, .8, lid)), A = -.98, Z = .98, rim0 = (u) => -Math.sqrt(Math.max(0, 1 - u * u)) * lerp(.7, .95, lid) * (1 - .4 * f.brow * (1 - u) / 2), rimD = 0, rim1 = (u) => Math.max(.36 - .56 * (1 - u * u) + .05, Math.sqrt(Math.max(0, 1 - u * u)) * .84);
   // the point: tiny, far back in the hollow
   if (lid > .06) { const gp = soft(ar(A, Z, line).concat(ar(Z, A, lowE))), lx = S.look[0] * f.cr + S.look[1] * f.sr, ly = -S.look[0] * f.sr + S.look[1] * f.cr, mid = (line(0) + lowE(0)) / 2, p = P(lx * .56 * sd, mid + ly * .32 * sm(0, 1, lid)), r = k * .0165, dot = (rr, a, c, w = 1) => { const o = []; for (let i = 0; i < 8; i++) { const t = i / 8 * 6.283, q = rr * (.9 + .2 * rnd(i, 61)); o.push([p[0] + Math.cos(t) * q * w, p[1] + Math.sin(t) * q]); } return fill(soft(o), c, a); };
     s += clip(gp, `<path d="${gp}" fill="${E.hole}"/>` + dot(r * 1.7, .55, mix(E.hole, E.eye, .22)) + dot(r, 1, E.eye) + dot(r * .48, 1, E.eyeL)); }
@@ -202,7 +204,7 @@ function eye(f, sd, C) {
   for (let i = 1; i < 3; i++) gg += fill(brush(ar(-.8, .85, (u) => lerp(lowE(u), rim1(u), i * .33 + .05 * Math.sin(u * 6 + i * 2))), k * .0065, .05, .05), C.ink2, .85);
   s += fill(l0, mix(M.gskinS, C.d, .25)) + clip(l0, gg);
   // the lid's edge: one fat arc when she enjoys herself, two when it opens
-  const w = k * lerp(.024, .015, lid); s += fill(brush(ar(-1.08, 1.12, line, 14), w, .12, .06, .46) + (lid > .03 ? brush(ar(A, 1.04, lowE, 12), k * .011, .1, .1) : ""), E.ink) + fill(brush(ar(-1.1, 1.08, (u) => rim0(u) * 1.02, 12), k * .013, .1, .1), E.ink);
+  const w = k * lerp(.024, .015, lid); s += fill(brush(ar(-1.08, 1.12, line, 14), w, .12, .06, .46) + (lid > .03 ? brush(ar(A, 1.04, lowE, 12), k * .011, .1, .1) : ""), E.ink) + fill(brush(ar(-1.1, 1.08, (u) => rim0(u) * 1.02, 12), k * .009, .1, .1), E.ink);
   if (lid < .9) { let la = ""; for (let i = 0; i < 6; i++) { const u = .35 + i * .13, a = P(u, line(u)), b = P(u + .16 + .05 * i, line(u) + .3 + .1 * rnd(i, 8)); la += blade(a[0], a[1], b[0] - a[0], b[1] - a[1], k * .006, -.15 * sd); } s += fill(la, E.ink, 1 - lid); }
   return s;
 }
@@ -258,6 +260,7 @@ function mouth(f, C) {
     s += clip(hole, g) + fill(brush(upL, k * .017, .25, .25), E.ink) + fill(brush(loL, k * .016, .25, .25), E.ink);
   } else { const c = upL.map((p, i) => [(p[0] + loL[i][0]) / 2, (p[1] + loL[i][1]) / 2]); s += fill(brush(c, k * .021 * thin, .3, .3) + (Lp < .4 ? "" : ""), E.ink); }
   // the corners: the skin is pulled into them
+  if (S.open > .2) { let a = "", b = ""; const o = sm(.2, .8, S.open), G = (x, v) => F(clamp(x, -f.wide(v) * .96, f.wide(v) * .96), v); for (const m of [-1, 1]) for (let i = 0; i < 3; i++) { const x = mx0 + m * (mw + .02 + .034 * i), t = VM - .035 - .012 * i, z = VM + .1 + .035 * (2 - i), p = [G(x, t), G(x + m * .012, VM - .004), G(x + m * .004, VM + .03), G(x - m * .02, z)]; a += brush(p, k * .03 * o * (1 - .22 * i), .05, .02, .45); b += brush(p.map((q) => [q[0] - m * k * .014, q[1]]), k * .008 * o, .1, .1); } s += fill(a, E.hole) + fill(b, M.gskinL, .7); }
   let c = ""; for (const m of [-1, 1]) { const w = k * .014; if (m === f.B && S.cheek > .5 && S.smile + S.open < .2) continue; const x = mx0 + m * mw, a = F(x, VM), j = [F(x + m * .022, VM - .035 - .03 * S.smile), F(x + m * .03, VM + .05), F(x + m * .012, VM + .1)]; c += brush([a, F(x + m * .02, VM - .012), j[0]], w, .5, .02, .3) + brush([a, F(x + m * .022, VM + .015), j[1], j[2]], w * .9, .5, .02, .3); if (S.smile > .1 || S.open > .3) for (let i = 1; i < 3; i++) { const X = (d) => clamp(x + m * d, -f.wide(VM) * .95, f.wide(VM) * .95); c += brush([F(X(.016 * i), VM - .055), F(X(.022 + .018 * i), VM - .012), F(X(.02 + .018 * i), VM + .05), F(X(.004 + .014 * i), VM + .1)], k * .009 * Math.max(S.smile, S.open), .02, .02); } } s += fill(c, E.ink);
   return s;
 }
@@ -277,7 +280,7 @@ function pout(f, C) {
 // white hairs on chin and lip, spots they grow from, crumbs of shell
 function bristles(f, C) {
   const { S, k, F } = f, near = S.fine, hang = f.S.fall < 0 ? -1 : 1; let d = "", o = "", n = "";
-  for (let i = 0; i < 9; i++) { const x = (rnd(i, 101) - .5) * .15, v = .42 + .07 * rnd(i, 102); if (f.vis(x, v) < .1) continue; const p = F(x, v), l = k * (.05 + .1 * rnd(i, 103)), a = (90 + (rnd(i, 104) - .5) * 60) * RAD, dx = Math.cos(a) * l + S.lag[0] * k * .03, dy = Math.sin(a) * l; d += blade(p[0], p[1], dx, dy, k * .0065, .25 * (rnd(i, 105) - .5)); }
+  for (let i = 0; i < 6; i++) { const x = (rnd(i, 101) - .5) * .17, v = .42 + .07 * rnd(i, 102); if (f.vis(x, v) < .1) continue; const p = F(x, v), l = k * (.05 + .1 * rnd(i, 103)), a = (90 + (rnd(i, 104) - .5) * 60) * RAD, dx = Math.cos(a) * l + S.lag[0] * k * .03, dy = Math.sin(a) * l; d += blade(p[0], p[1], dx, dy, k * .0048, .5 * (rnd(i, 105) - .5)); }
   for (const m of [-1, 1]) for (let i = 0; i < 5; i++) { const x = m * (.05 + .022 * i), v = .165 + .014 * (i % 3), p = F(x, v); if (f.vis(x, v) < .15) continue; n += `M${Math.round(p[0])} ${Math.round(p[1])}h.1`; if (S.lips < .3 && i > 0) { const a = (m > 0 ? 18 : 162) + (i - 2) * 9 * m, l = k * (.1 + .07 * rnd(i, m + 3)), an = a * RAD, X = Math.cos(an) * l, Y = Math.sin(an) * l; o += blade(p[0], p[1], X * f.cr - Y * f.sr, X * f.sr + Y * f.cr, k * .0055, .14 * m); } }
   let s = `<path d="${n}M0 0" stroke="${E.ink}" stroke-width="${Math.round(k * .009 * 10) / 10}" stroke-linecap="round"/>` + fill(o, M.hairL, .8) + fill(d, M.hairL);
   if (S.crumbs) { for (let i = 0; i < 4; i++) { const u = [-.5, .1, .42, -.15][i], v = [.012, .018, .045, .1][i], p = F(f.mx0 + u * f.mw * .7, VM + .002 + v), r = k * (.006 + .005 * rnd(i, 111)), q = []; for (let j = 0; j < 5; j++) q.push([p[0] + Math.cos(j * 1.257) * r * (.6 + .7 * rnd(i, j)), p[1] + Math.sin(j * 1.257) * r * (.6 + .6 * rnd(j, i))]); s += inked(hard(q), i % 2 ? M.nut : M.nutL, Math.max(1, k * .004)); } }

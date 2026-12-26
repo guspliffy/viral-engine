@@ -38,6 +38,7 @@ export function head(o) {
   // her hair comes out from under the hood, then falls over it
   let hs = hair(f).front; if (over) { if (S.fall > 0) { const id = TL.uid("hr"), low = [[-1.6, -.14], [0, -.14], [1.6, -.14], [1.6, 2.4], [-1.6, 2.4]].map((q) => [S.x + (q[0] * f.cr - q[1] * f.sr) * S.k, S.y + (q[0] * f.sr + q[1] * f.cr) * S.k]); hs = `<g id="${id}">${hs}</g>${H.front}${clip(hard(low), `<use href="#${id}"/>`)}`; } else hs = H.front + hs; }
   const back = over ? H.back : H.front, front = ears(f) + (over ? H.behind : "") + paintFace(f) + (over ? H.cast : "") + hs + knot(f);
+  if (H.away) { const at = { crown: P(0, -.68, 0), knot: P(0, .605, .24) }; for (const n of ["mouth", "lipL", "lipR", "chin", "cheek", "eyeL", "eyeR"]) at[n] = F(0, .2); const nosy = Math.abs(S.yaw) < 125 ? paintFace(f) : ""; return { back: nosy, front: H.back, svg: nosy + H.back, at, f, S }; }
   const at = { mouth: F(f.mx0, .2351), lipL: F(f.mx0 - f.mw * sd, .235), lipR: F(f.mx0 + f.mw * sd, .235), chin: F(0, .5), cheek: P(f.Cb[0], f.Cb[1], f.Cb[2] + f.R), eyeL: F(-.158 * sd, -.073), eyeR: F(.158 * sd, -.073), crown: P(0, -.68, 0), knot: P(0, .605, .24) };
   return { back, front, svg: back + front, at, f, S };
 }
@@ -53,5 +54,5 @@ export function gran(o) {
   return { back, front, svg: back + front, at };
 }
 // the dark swallows her: every colour of hers sinks, the shawl less, the teeth hardly. Returns the way back
-function dim() { const keep = { ...M }, deep = { shawl: .5, shawlL: .42, shawlS: .62, shawlD: .8, petal: .62, tooth: .22, toothL: .1, toothS: .4 }; for (const k of ["gskin", "gskinL", "gskinS", "gskinD", "stripe", "glip", "gum", "gumL", "tongue", "mouth", "hair", "hairL", "hairS", "jac", "jacL", "jacS", "jacD", "patch", "patchS", "earIn", "earF", ...Object.keys(deep)]) M[k] = mix(M[k], E.hole, deep[k] ?? (k.startsWith("hair") ? .8 : .9)); return () => { for (const k in keep) M[k] = keep[k]; }; }
+function dim() { const keep = { ...M }, deep = { shawl: .5, shawlL: .42, shawlS: .62, shawlD: .8, petal: .62, tooth: .22, toothL: .1, toothS: .4 }; for (const k of ["gskin", "gskinL", "gskinS", "gskinD", "stripe", "glip", "gum", "gumL", "tongue", "mouth", "hair", "hairL", "hairS", "jac", "jacL", "jacS", "jacD", "patch", "patchS", "earIn", "earF", ...Object.keys(deep)]) M[k] = mix(M[k], E.hole, deep[k] ?? (k.startsWith("hair") ? .8 : .9)); const r0 = E.rim; E.rim = mix(r0, E.hole, .72); return () => { for (const k in keep) M[k] = keep[k]; E.rim = r0; }; }
 export function shadow(o) { return shade(place(o)); }
