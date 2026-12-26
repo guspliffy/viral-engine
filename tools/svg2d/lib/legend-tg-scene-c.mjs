@@ -63,7 +63,7 @@ function mouth27(x, t) {
 // the bites that have fallen in this framing within the last `back` seconds
 const biteTimes = (x, t, from, back) => { const L = []; let q = t; for (let i = 0; i < 6; i++) { const w = x.chewAt(q), b = q - w.since; if (w.n < 1 || b < from || t - b > back) break; L.unshift(b); q = b - 0.01; } return L; };
 
-const HAND28 = [890, 1142, 200];                                                          // lower and further out than the plan: the claws come to his cheek, not over his hair
+const HAND28 = [900, 1212, 198];                                                          // lower and further out than the plan: the claws come to his cheek, not over his hair
 const aimUp = (sd, up, down) => { const a = up * (1 - down); return [sd * lerp(0.1, 0.42, a), lerp(0.85, -0.42, a), lerp(0.35, 0.8, a)]; };   // from hanging fingers to an open, empty palm
 // ---------------------------------------------------------------- 28A / B: the hand comes, opens, waits. He has nothing
 function boy28(x, t) {
