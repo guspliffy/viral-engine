@@ -192,6 +192,18 @@ function hand34(x, t) {
 // her upper lip and upper teeth once more over the tail: what she holds is IN her mouth, not before it. [half width, how far below the middle of the mouth]
 // whole pixels for hands and tail that hold still: a third of the weight (only paths written in absolute numbers)
 const slim = (s) => s.replace(/ d="[^"a-z]+"/g, (m) => m.replace(/\d+\.\d+/g, (q) => String(Math.round(+q))));
+// big quiet shapes (her jacket and shawl, the children from behind) on whole pixels: every point is rounded where it lies, nothing adds up along the path; written relative
+const NARG = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2, a: 7, z: 0 };
+const still = (svg) => svg.replace(/ d="([^"]+)"/g, (_, d) => {
+  let x = 0, y = 0, X = 0, Y = 0, sx = 0, sy = 0, SX = 0, SY = 0, out = ""; const R = Math.round, put = (L) => L.map((v, i) => (i && v >= 0 ? " " : "") + v).join("");
+  for (const [, c0, rest] of d.matchAll(/([a-zA-Z])([^a-zA-Z]*)/g)) {
+    const rel = c0 === c0.toLowerCase(), k = c0.toLowerCase(), n = NARG[k]; if (k === "z") { out += "z"; x = sx; y = sy; X = SX; Y = SY; continue; }
+    const N = k === "a" ? [...rest.matchAll(/([-\d.]+?)[ ,]*([-\d.]+)[ ,]+([-\d.]+)[ ,]+([01])[ ,]*([01])[ ,]*(-?(?:\d+\.?\d*|\.\d+))[ ,]*(-?(?:\d+\.?\d*|\.\d+))/g)].flatMap((m) => m.slice(1, 8).map(Number)) : (rest.match(/-?(?:\d+\.?\d*|\.\d+)/g) ?? []).map(Number);
+    for (let i = 0; i + n <= N.length; i += n) { const q = N.slice(i, i + n); let kk = k;
+      if (k === "a") { const nx = rel ? x + q[5] : q[5], ny = rel ? y + q[6] : q[6], A = R(nx), B = R(ny); out += `a${q[0]} ${q[1]} ${q[2]} ${q[3]} ${q[4]} ${A - X} ${B - Y}`; [x, y, X, Y] = [nx, ny, A, B]; continue; }
+      const P = k === "h" ? [[rel ? x + q[0] : q[0], y]] : k === "v" ? [[x, rel ? y + q[0] : q[0]]] : Array.from({ length: n / 2 }, (_, j) => (rel ? [x + q[2 * j], y + q[2 * j + 1]] : [q[2 * j], q[2 * j + 1]])), e = P[P.length - 1]; if (k === "m" && i) kk = "l";
+      const I = P.map((p) => p.map(R)), E_ = I[I.length - 1]; out += kk === "h" ? `h${E_[0] - X}` : kk === "v" ? `v${E_[1] - Y}` : (kk === "m" && !out ? `M${put(E_)}` : kk + put(I.flatMap(([a, b]) => [a - X, b - Y]))); [x, y] = e; [X, Y] = E_; if (kk === "m") { [sx, sy] = e; [SX, SY] = E_; } } }
+  return ` d="${out}"`; });
 const headOnce = (g) => { g.id ??= TL.uid("hd"); return `<g id="${g.id}">${g.front}</g>`; };   // drawn once, shown twice: no second 200 KB
 const lipOver = (g, [X, Y], w, d) => { const id = TL.uid("lp"); return `<clipPath id="${id}"><path d="${PR.C([[X - w, Y - w * 1.2], [X + w, Y - w * 1.2], [X + w * 0.8, Y - d * 0.4], [X + w * 0.45, Y + d], [X, Y + d * 1.25], [X - w * 0.45, Y + d], [X - w * 0.8, Y - d * 0.4]])}"/></clipPath><g clip-path="url(#${id})"><use href="#${g.id}"/></g>`; };
 // the loop that held him: fallen open on the boards like a dropped rope, nothing in it, its end lies away from its beginning
@@ -209,12 +221,12 @@ function tall35(x, t) {
 // B: she notices it herself. Her hands open, what she had in her mouth falls out, heavy, and slides away over the quilt; the mouth stays open; then her eyes come up
 function end36(x, t) {
   const c = x.cue, A = x.framing === "A", R = TR.room("END", { t }), fl = t < c.flick36 ? 0 : Math.max(0, Math.sin((t - c.flick36) * 17)) * Math.exp(-(t - c.flick36) * (A ? 1.6 : 2.6)), dn = ss(c.down36 - 0.02, c.down36 + 0.34, t), lo = ss(c.down36 - 0.1, c.down36 + 0.4, t);
-  const F0 = c.fall36, let_ = A ? 0 : fast(F0 - 0.1, F0 + 0.06, t), drop = A ? 0 : fall(F0 - 0.02, F0 + 0.15, t), slide = A ? 0 : 0.92 * fall(F0 + 0.1, F0 + 0.52, t), thud = ring(t - F0 - 0.15, 24, 8), gape = ss(F0 - 0.08, F0 + 0.04, t), up = ss(F0 + 0.2, F0 + 0.5, t), sh = ss(F0 + 0.16, F0 + 0.64, t);
+  const F0 = c.fall36, let_ = A ? 0 : fast(F0 - 0.1, F0 + 0.06, t), drop = A ? 0 : fall(F0 - 0.02, F0 + 0.15, t), slide = A ? 0 : 1.02 * fall(F0 + 0.1, F0 + 0.58, t), thud = ring(t - F0 - 0.15, 24, 8), gape = ss(F0 - 0.08, F0 + 0.04, t), up = ss(F0 + 0.2, F0 + 0.5, t), sh = ss(F0 + 0.16, F0 + 0.64, t);
   const g = GR.gran({ view: "END", pose: "sit", cut: 1230, ...J(x), cheek: 1 - 0.45 * gape - 0.3 * up, open: (0.3 + 0.1 * x.chew.open) * (1 - lo) + 0.36 * gape * (1 - 0.3 * up), pitch: 16 * dn - 23 * up, lid: 0.9 * ss(c.down36 - 0.12, c.down36 + 0.2, t), look: [lerp(-0.7, 0, up), lerp(1, 0.75, up)], shawl: 1 - sh, earL: lerp(-0.9, 0.7, ss(F0 + 0.4, F0 + 0.75, t)), earR: lerp(-1, 0.5, ss(F0 + 0.48, F0 + 0.85, t)), stripes: 1 });
   const T = TC.eat35({ view: "END", flick: fl, lower: lo, let: let_, drop, slide, chew: x.chew.pulse, mouth: [g.at.mouth[0], g.at.mouth[1] - 20 * (1 - lo)], cuffL: g.at.cuffL, cuffR: g.at.cuffR, elbowL: [84, 1262], elbowR: [996, 1262], t }); let kids = "";
-  if (!A) { const H = [533, 1985], flinch = ss(F0 + 0.02, F0 + 0.2, t), a = P("girl", { ...who("END", "girl"), t, yaw: 176, noLegs: true, roll: -2 * flinch, expr: "frozen", mark: true, hands: { R: { at: H, pose: "hold", aim: [0.1, 1, 0], z: 0 } } }), b = P("boy", { ...who("END", "boy"), y: 1652 + 8 * flinch, x: 670 - 14 * flinch, t, yaw: 184, noLegs: true, expr: "still", hands: { L: { at: H, pose: "fist", aim: [-0.1, 1, 0], z: 0.1 } } }); kids = slim(a.svg + b.svg); }
+  if (!A) { const H = [533, 1985], flinch = ss(F0 + 0.02, F0 + 0.2, t), a = P("girl", { ...who("END", "girl"), t, yaw: 176, noLegs: true, roll: -2 * flinch, expr: "frozen", mark: true, hands: { R: { at: H, pose: "hold", aim: [0.1, 1, 0], z: 0 } } }), b = P("boy", { ...who("END", "boy"), y: 1652 + 8 * flinch, x: 670 - 14 * flinch, t, yaw: 184, noLegs: true, expr: "still", hands: { L: { at: H, pose: "fist", aim: [-0.1, 1, 0], z: 0.1 } } }); kids = still(a.svg + b.svg); }
   const z = A ? TP.push(lerp(1.4, 1.52, fu(x, t)), [0, 900]) : TP.push(lerp(1.05, 1.17, ss(0, 1, fu(x, t))), [540, 1000], 0, 5 * thud);
-  const pic = wrap(z, R.back + slim(g.back) + headOnce(A ? g : Object.assign(g, { front: slim(g.front) })) + (R.mid ?? "") + (slide < 0.9 ? slim(T.back) : "") + (lo < 0.5 ? lipOver(g, [g.at.mouth[0], g.at.mouth[1] - 40], 165, 3) : "") + slim(T.front) + kids + R.front + R.light + moonpool(500, 820, 520, 560, 0.14)).replace(/ stroke-line(cap|join)="round"/g, "");
+  const pic = wrap(z, R.back + still(g.back) + headOnce(A ? g : Object.assign(g, { front: slim(g.front) })) + (R.mid ?? "") + (slide < 1 ? slim(T.back) : "") + (lo < 0.5 ? lipOver(g, [g.at.mouth[0], g.at.mouth[1] - 40], 165, 3) : "") + slim(T.front) + kids + R.front + R.light + moonpool(500, 820, 520, 560, 0.14)).replace(/ stroke-line(cap|join)="round"/g, "");
   return `<g stroke-linecap="round" stroke-linejoin="round">${pic}</g>`;
 }
 
