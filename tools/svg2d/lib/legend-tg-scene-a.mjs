@@ -37,7 +37,7 @@ function bed1(x, t) {
 // ---------------------------------------------------------------- 2: the cheek stops. "Peanuts, darling."
 function cheek2(x, t) {
   const q = x.cue, F = TR.flicker(t), R = TR.room("CHEEK", { t, flick: F }), e = ss(q.eye2, q.eye2 + .16, t), d = ss(q.eye2 + .1, q.eye2 + .42, t);
-  const g = GR.gran({ view: "CHEEK", pose: "near", ...jawOf(x), crumbs: 1, lidR: .42 * e, look: [lerp(-.35, .9, d), lerp(0, 1, d)], talk: x.talk("L02", t) * .8 });
+  const g = GR.gran({ view: "CHEEK", pose: "near", ...jawOf(x), crumbs: 1, lidR: .58 * e, look: [lerp(-.35, .9, d), lerp(0, 1, d)], talk: x.talk("L02", t) * .8 });
   return wrap(TP.push(lerp(1.02, 1.1, x.u), [700, 960]), R.back + g.svg + (R.mid ?? "") + (R.front ?? "") + R.light);
 }
 
@@ -62,10 +62,10 @@ function turn4(x, t) {
 }
 function flat5(x, t) {
   const p0 = x.cue.press5, bite = x.voEnd("L04"), B = x.framing === "B", c = ss(bite - .14, bite + .16, t);
-  const inn = out(x.t0 - .1, p0 + .12, t), press = ss(p0 - .02, p0 + .2, t) - .35 * bump(t - p0 - .42, .16), sh = 1.6 * Math.sin(t * 47) * inn;
-  const [kx, ky, kw] = V.POV.khand, hx = lerp(kx + 60, kx - 10, inn) + sh, hy = lerp(ky + 620, ky + 128, inn) + 16 * press;
-  const kid = TH.kidHand({ who: "girl", x: hx, y: hy, w: kw * 1.15, dir: -100, side: "back", hand: "R", open: .95, spread: .8, from: [hx + 120, 2240], via: [hx + 50, hy + 420], sleeve: 0 }).svg;
-  return pov(x, t, { press, kid, z: B ? TP.push(lerp(1.14, 1.2, fu(x, t)), [540, 1010], 0, 20) : TP.push(lerp(1, 1.04, fu(x, t)), [540, 1010]), g: { turn: 1, ...jawOf(x), smile: 1 - .8 * c, cheek: c, lid: .2, look: [0, 1], talk: x.talk("L05", t) } });
+  const inn = out(x.t0 - .1, p0 + .12, t), press = ss(p0 - .02, p0 + .2, t) - .35 * bump(t - p0 - .42, .16), sh = 1.6 * Math.sin(t * 47) * inn, w = x.word("L05", 1), grab = ss(w, w + .3, t), away = ss(x.t1 - .34, x.t1 + .1, t);
+  const [kx, ky, kw] = V.POV.khand, hx = lerp(kx + 60, kx - 10, inn) + sh, hy = lerp(ky + 620, ky + 128, inn) + 16 * press + 26 * grab + 300 * away;
+  const kid = TH.kidHand({ who: "girl", x: hx, y: hy, w: kw * 1.15, dir: -100, side: "back", hand: "R", open: .95 - .5 * grab, spread: .8 - .5 * grab, from: [hx + 120, 2240], via: [hx + 50, hy + 420], sleeve: 0 }).svg;
+  return pov(x, t, { press: press * (1 - .6 * away), kid, z: B ? TP.push(lerp(1.14, 1.2, fu(x, t)), [540, 1010], 0, 20) : TP.push(lerp(1, 1.04, fu(x, t)), [540, 1010]), g: { turn: 1, ...jawOf(x), smile: 1 - .8 * c, cheek: c, lid: .2, look: [0, 1], talk: x.talk("L05", t) } });
 }
 
 // ---------------------------------------------------------------- 6: "Grandma went out to lock up the hens." On "Tiger" two ears stand up in the shadow
@@ -92,22 +92,23 @@ function ask7(x, t) {
 // ---------------------------------------------------------------- 8: "It was small. And still warm."
 function nut8(x, t) {
   const F = TR.flicker(t), q = x.cue, R = TR.room("NUT", { t, flick: F }), L = lampAt("NUT", F, t), o = ss(q.open8[0], q.open8[1], t);
-  const n = TC.nut8({ lay: clamp((t - x.t0 + .3) / (q.close8[0] - x.t0 + .25)), close: clamp((t - q.close8[0]) / (q.close8[1] - q.close8[0])), away: ss(q.close8[1] + .02, q.open8[1] - .02, t), open: clamp((t - q.open8[0]) / (q.open8[1] - q.open8[0])), t });
+  const n = TC.nut8({ lay: clamp((t - x.t0 + .3) / (q.close8[0] - x.t0 + .25)), close: clamp((t - q.close8[0]) / (q.close8[1] - q.close8[0])), away: ss(q.close8[1] + .02, q.open8[1] - .02, t), open: clamp((t - q.open8[0]) / (q.open8[1] - q.open8[0])) * (1 - .5 * ss(x.t1 - .42, x.t1 - .04, t)), t });
   return wrap(TP.push(lerp(1, 1.05, x.u) + .1 * ss(q.open8[0], q.open8[1] + .5, t), [500, 1190]), R.back + (R.mid ?? "") + (R.front ?? "") + L.svg + n.svg + R.light + lift({ x: 540, y: 1180, r: 460, a: (.12 + .2 * o) * F }) + L.glow);
 }
 
 // ---------------------------------------------------------------- 9: the other hand waits over the edge
 function edge9(x, t) {
   const F = TR.flicker(t), q = x.cue, R = TR.room("EDGE", { t, flick: F }), up = clamp((t - q.up9[0]) / (q.up9[1] - q.up9[0] + .15));
-  const e = TC.edge9({ beckon: 1 - ss(q.hand9 + .1, q.hand9 + .3, t), small: ss(q.hand9 - .02, q.nut9 - .06, t) * (1 - ss(q.nut9 + .08, q.nut9 + .5, t)), laid: t > q.nut9 ? 1 : 0, up, t });
+  const sm = ss(q.hand9 - .1, q.nut9 - .06, t) * (1 - ss(q.nut9 + .08, q.nut9 + .5, t));
+  const e = TC.edge9({ beckon: 1 - ss(q.hand9 + .1, q.hand9 + .3, t), small: sm, laid: t > q.nut9 ? 1 : 0, up, t });
   // the crunch above: shells rain down past the edge
   const [cx] = V.EDGE.ghand; let sh = ""; for (const [a, dx, s] of [[20.95, -130, 3], [21.12, -40, 8]]) { const u = (t - (q.up9[1] + a - 20.8)) / .62; if (u > 0 && u < 1.4) sh += PR.peanut({ x: cx + dx + 26 * u, y: 250 + 1700 * u * u, w: 92, ang: 40 * s + 260 * u, half: 1, seed: s }); }
   const c = (t - q.up9[1] - .15) / .5; if (c > 0 && c < 1) sh += PR.crumbs({ x: cx - 60, y: 300, w: 300, n: 8, seed: 6, u: c * c, h: 1330, k: 15 });
-  return wrap(TP.push(lerp(1.02, 1.08, x.u), [480, 860]), R.back + (R.mid ?? "") + e.svg + sh + eyes9(x, t) + (R.front ?? "") + R.light + lift({ x: 500, y: 760, r: 420, a: .16 * F }));
+  return wrap(TP.push(lerp(1.02, 1.08, x.u), [480, 860]), R.back + (R.mid ?? "") + e.gran + `<g transform="translate(0 ${TL.n(380 * (1 - sm) ** 2)})">${e.boy}</g>` + sh + eyes9(x, t) + (R.front ?? "") + R.light + lift({ x: 500, y: 760, r: 420, a: .16 * F }));
 }
 // who gave it to her? two eyes look up out of the black, and blink
 function eyes9(x, t) {
-  const o = ss(x.t1 - .62, x.t1 - .44, t) * (1 - .95 * bump(t - x.t1 + .2, .06)); if (o < .03) return "";
+  const o = ss(x.t1 - .78, x.t1 - .58, t) * (1 - .95 * bump(t - x.t1 + .2, .06)); if (o < .03) return "";
   const eye = (cx, cy, r) => { const h = r * .92 * o, id = TL.uid("ey"), d = `M${TL.n(cx - r)} ${TL.n(cy + r * .1)}C${TL.n(cx - r * .7)} ${TL.n(cy - h)} ${TL.n(cx + r * .6)} ${TL.n(cy - h * 1.05)} ${TL.n(cx + r)} ${TL.n(cy - r * .02)}C${TL.n(cx + r * .6)} ${TL.n(cy + h * .85)} ${TL.n(cx - r * .7)} ${TL.n(cy + h * .85)} ${TL.n(cx - r)} ${TL.n(cy + r * .1)}Z`; return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${TL.mix(M.white, E.pool, .16)}" stroke="${E.ink}" stroke-width="7"/><g clip-path="url(#${id})"><ellipse cx="${cx - 4}" cy="${cy - r * .34}" rx="${r * .5}" ry="${r * .56}" fill="${E.iris}"/><ellipse cx="${cx - 4}" cy="${cy - r * .36}" rx="${r * .3}" ry="${r * .36}" fill="${E.pupil}"/><ellipse cx="${cx + r * .14}" cy="${cy - r * .56}" rx="${r * .13}" ry="${r * .15}" fill="${E.glint}"/></g>`; };
   return eye(500, 1210, 40) + eye(622, 1206, 40);
 }
@@ -126,12 +127,14 @@ function under10(x, t) {
 // ---------------------------------------------------------------- 11: the rule
 function rule11(x, t) {
   const F = TR.flicker(t), q = x.cue, R = TR.room("BOYF", { t, flick: F }), tk = q.take11, ci = q.clawsin11, has = t >= tk + .1, N = [634, 1290], j = 1 - ss(tk, tk + .2, t);
-  const cl = 1 - ss(ci, ci + .3, t), low = ss(tk + .28, tk + .75, t), sigh = ss(ci + .5, ci + .85, t), tr = [3.5 * j * Math.sin(t * 43), 3 * j * Math.sin(t * 57 + 1)], h = [N[0] + tr[0] - 60 * low, N[1] + tr[1] + 210 * low];
+  const cl = 1 - ss(ci, ci + .3, t), low = ss(tk + .28, tk + .75, t), sigh = ss(ci + .5, ci + .85, t), tr = [3.5 * j * Math.sin(t * 43), 3 * j * Math.sin(t * 57 + 1)], h = [N[0] + tr[0] - 40 * low, N[1] + tr[1] + 330 * low];
   const boy = P("boy", { ...who("BOYF", "boy"), x: 385, y: V.BOYF.boy[1] - 10 * bump(t - ci - .5, .3) + 12 * sigh, t, pose: "crouchFront", yaw: lerp(8, 3, sigh), pitch: 5 * sigh, expr: { from: "rule", to: "calm", u: sigh }, talk: x.talk("L09", t), lookAbs: true, look: l2(l2([.95, -.12], [.75, .6], ss(tk - .3, tk, t) * (1 - ss(ci, ci + .2, t))), [.35, .8], sigh), blink: .95 * bump(t - ci - .55, .12), sweat: .6 * ss(x.t0 + .4, x.t0 + 1.4, t), tremble: .5 * j,
     hands: { R: { at: h, pose: "open", to: "pinch", u: 1 - low, aim: [.25, -.95, .3], z: .6, el: [715, 1640, .3] } } });
   const nut = has ? "" : PR.peanut({ x: h[0] + 4, y: h[1] - 40, w: 136, ang: 74, seed: 4 });
   const f = TC.feed({ view: "BOYF", at: [1012, 1100, 200], to: [h[0] + 4 * j, (has ? N[1] : h[1]) - 40].map((v, i) => (has ? [N[0], N[1] - 40][i] : v)), claws: [cl, cl, cl, cl, cl], take: clamp((t - tk + .5) / .6), has, up: clamp((t - ci - .1) / .55), t, nutW: 128 }).svg;
-  return wrap(TP.push(lerp(1, 1.09, x.u), [560, 1080]), R.back + boy.back + boy.front + (R.mid ?? "") + nut + boy.hands + f + (R.front ?? "") + R.light);
+  // every bite above shakes dust out of the slats
+  let d = ""; for (const [i, b] of [ci + .543, ci + .943].entries()) { const u = (t - b) / .7; if (u > 0 && u < 1) d += PR.crumbs({ x: 760 - 330 * i, y: 520, w: 260, n: 8, seed: 11 + i, u: u * u, h: 1000, k: 12 }); }
+  return wrap(TP.push(lerp(1, 1.09, x.u), [560, 1080], 0, 5 * bump(t - ci - .57, .07)), R.back + d + boy.back + boy.front + (R.mid ?? "") + nut + boy.hands + f + (R.front ?? "") + R.light);
 }
 
 // ---------------------------------------------------------------- 12: "Nine left."
