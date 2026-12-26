@@ -256,7 +256,7 @@ export function coverMouth(o = {}) {
 }
 // ---------- two of her
 const PAIR = {   // the plan's places, poses and faces. real = left, copy = right; toward: which way each pulls
-  30: (V, o) => ({ left: { ...V.who.left, pose: "pull", toward: -1, expr: "scream" }, right: { ...V.who.right, pose: "pull", toward: 1, expr: "scream" }, hold: V.hands, near: 0.07 }),
+  30: (V, o) => ({ left: { ...V.who.left, pose: "pull", toward: -1, expr: "scream", tear: 0.9 }, right: { ...V.who.right, pose: "pull", toward: 1, expr: "scream", tear: 0.9 }, hold: V.hands, near: 0.07 }),
   33: (V) => ({ left: { ...V.who.left, legs: false, expr: "crying" }, right: { ...V.who.right, legs: false, expr: "crying" }, hold: null }),
   35: (V, o) => ({ left: { ...V.who.left35, pose: "pull", toward: -1, expr: "terror" }, right: { ...V.who.right35, pose: "haunches", u: o.u ?? 1, expr: "commandCalm" }, hold: V.hands35, low: 0.55 * sm(0, 0.5, o.u ?? 1), near: lerp(0.07, 0.2, sm(0, 0.5, o.u ?? 1)) }),
   36: (V) => ({ left: { ...V.who.real, pose: "kneel", expr: "terror", tear: 1, look: [0, 0.1] }, right: { ...V.who.copy, pose: "haunches", expr: "wideSmile" }, hold: V.hands, cover: true }),
