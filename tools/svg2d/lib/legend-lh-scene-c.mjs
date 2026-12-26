@@ -66,7 +66,7 @@ const man = ({ x, y, k, t, seed = 0, hat = 0, dir = 1, a = 0.8 }) => {
 };
 const wallBack = () => RM.room("PUZZLE", { t: 0, lampDown: 1 }).back;
 S[44] = (t, x) => {   // a lamp finds it, row by row
-  const s = x.s, p = w(x, "L30", 6), l = w(x, "L30", 8), e = w(x, "L30", 9), P = [[0, 180, 420], [p - 0.25, 330, 690], [p + 0.12, 700, 720], [l, 640, 980], [e + 0.25, 540, 1240], [e + 0.75, 540, 960]]; let i = 0; while (i < P.length - 2 && s >= P[i + 1][0]) i++;
+  const s = x.s, p = w(x, "L30", 6), l = w(x, "L30", 8), e = w(x, "L30", 9), P = [[0, 230, 560], [p - 0.25, 360, 700], [p + 0.12, 700, 720], [l, 640, 980], [e + 0.25, 540, 1240], [e + 0.75, 540, 960]]; let i = 0; while (i < P.length - 2 && s >= P[i + 1][0]) i++;
   const u = seg(s, P[i][0], P[i + 1][0]), lx = lerp(P[i][1], P[i + 1][1], u) + 5 * hz(s, 0.9), ly = lerp(P[i][2], P[i + 1][2], u) + 5 * hz(s, 0.7, 1), all = seg(s, e + 0.25, e + 0.75), r = lerp(430, 900, all);
   const id = LH.uid("sch"); return cam(lerp(1, 1.05, s / x.d), [540, 950], wallBack() + writing(1) + disc(lx, ly, r, 0.75) + `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${f1(lx)}" cy="${f1(ly)}" r="${f1(r)}"><stop offset=".45" stop-color="#120b08" stop-opacity="0"/><stop offset="1" stop-color="#120b08" stop-opacity=".84"/></radialGradient><rect ${FULL} fill="url(#${id})"/>`) + print(t);
 };

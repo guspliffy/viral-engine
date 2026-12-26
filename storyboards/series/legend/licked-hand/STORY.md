@@ -1,12 +1,15 @@
-# Which one is your dog? (the licked hand, USA; folklore, recipe A, all code): the story shot by shot (v4, 26 Dec 2026)
+# Which one is your dog? (the licked hand, USA; folklore, recipe A, all code): the story shot by shot (v5, 26 Dec 2026)
 **Status: LOCKED by Jonny 26 Dec 08:22 Berlin, story + look (card "Lock both, build it"). Version and "Sit" picked by Jonny 26 Dec 00:14 Berlin (card). The last turn "Out. Bad dog. Out." (shots 37-39) picked by Jonny 26 Dec 00:17 Berlin (card). What changed and why: CHECKS.md.**
+**v5 (Jonny, 26 Dec 21:37 + 21:41 Berlin): "the shadow of the wrong biscuit should be a monster so that the viewer knows which dog is the evil one"; "no back story or explanation to the folklore"; he picked the real old legend, "packed in a logical interesting way so that the viewer understands the story". New: the copy's shadow is the thing (13-19, 25, 35, 36, 39, never while Biscuit has to choose, 30-34); 40-46 between 21 and 22 = the real legend as a look back in an old brown print; 47 between 25 and 26 = the shadow rule. The numbers are names, the order is make-timing.py's.**
+**What the viewer knows now:** from the fallen lamp on he knows which dog is wrong, the girl doesn't. The big question becomes "will she notice in time?", and with the girls (30-34) it is open again.
+**Why the look back stands there:** she lets her hand hang down again, exactly as the girl of the legend did. The legend asks "who licked?"; the next shots answer it.
 **In one sentence:** a girl has to tell her dog from its copy and throws out the wrong one, then the copy turns into her, and in the end it sends her dog away with her own words.
-**Rule:** what it licks, it becomes.
+**Rule:** what it licks, it becomes. Only its shadow stays the same.
 **One big question:** which one is real? First about the dog, then about the girl.
 **Three things to keep track of:** the licked hand with the yellow plaster, the dog outside the door, the words she says to her dog.
 **Comes back changed:** two dogs and one girl become one dog and two girls; "They both sat."; "Good boy."; "Out! Bad dog! Out!" first from her, then from it.
 **Ending in one sentence:** the girl's test shows which one is the copy, but the copy says her own words, "Out. Bad dog. Out.", and her obedient dog leaves her alone with it.
-**From the legend:** girl alone at night, the hand beside the bed, the licking that calms her, a dog that isn't where she thinks. **Ours:** the rest.
+**From the legend (told in the USA, in print since at least 1982):** girl alone at night, the hand beside the bed, the licking that calms her, the dog dead all night, PEOPLE CAN LICK TOO on the wall. **Ours:** "It was never a man", the copying, the shadow, the two dogs and girls, the endings. The post text never calls the creature an old legend.
 **Second look:** one ear of the dog in the doorway drips from the start: it was licked, so the wet one is the real one. Between the two dogs side by side (shot 14) it is the only difference, and nobody points at it.
 **Hands:** the licked hand with the plaster is the one the thing holds from the five fingers to the end; the hand over the mouth is its other one.
 **Length:** 100 s, 93 s posted. Spoken words are only about 45 s of it, the rest is planned silence and action, so the build must keep the times in this table and not close up to the voices.
@@ -34,10 +37,18 @@
 | 19 | 40.6 | - | She pushes the door shut and turns the key. Behind her back the other dog slowly stands up on its hind legs, as tall as she is. She turns round: it sits there on four paws and wags its tail. | key; the string climbs, stops | 5 | she did not see it! |
 | 20 | 43.0 | L12 | The hall: the dog she threw out lies down right in front of the locked door, nose at the gap, eyes wide open. | breath at the gap | 5 | open the door! |
 | 21 | 45.4 | L13 | The bed again. The other dog lies on the floor right beside it, in the shadow, only its back in the light. She lets her hand hang down to it, as in the very first picture. Lick. | lick, one warm chord | 5 | take your hand away! |
+| 40 | after 21 | L26 | The same picture; the colour drains out of it: it is another girl's hand now, dark hair, a plain nightdress. | the warm chord thins out, an old record, a harp | 5 | this is REAL? |
+| 41 |  | L27 | Her bed from low in the room, she sits alone and listens. In the black under it two eyes open. | harp; one low string | 5 | under the bed! |
+| 42 |  | L28 | Her face, she smiles and falls asleep while the muzzle licks her hand. | licks, the tune ends warm | 5 | that is not her dog |
+| 43 |  | L29 | Morning, outside her shut door: the dog lies there, only the collar is red. Then his head, near. He does not move. | crows; one low pluck | 5 | then who licked her?! |
+| 44 |  | L30 | A lamp finds it on the boards, scratched, row by row: PEOPLE CAN LICK TOO. | a low string goes up with each word | 5 | !!! |
+| 45 |  | L31 | The shadows of three men with hats fall on the writing. | boots | 5 | a man? |
+| 46 |  | L32 | They go. One shadow stays and rises: the thing of 13. | strings, a hit on "man" | 5 | it is under HER bed now |
 | 22 | 48.2 | L14 | Only her face, very big, eyes closed, smiling. We hear the licking get lighter. The smile stops. | licking, smaller and smaller; the chord bends | 5 | what does she feel? |
 | 23 | 51.6 | L15 | She doesn't dare to look. She turns her palm up. At the door it begins to scratch. | scratching, then silence | 5 |  |
 | 24 | 54.6 | - | Out of the shadow something lays itself into her palm. Not a paw: five fingers. On the thumb a yellow plaster. They close. | nothing at all | 5 | !!! |
 | 25 | 57.6 | L16 | It lifts itself into the light and doesn't let go of her hand: a long dog's back, the notched ear, and her own arm in her own pyjama sleeve. | bones, wet fur; a deep hit | 5 | HE is outside! |
+| 47 |  | L33 | The same moment, nearer: over the half changed dog its shadow, huge, unchanged. | a deep breath | 5 | so that is how to know it |
 | 26 | 61.6 | L17 | In the shrinking muzzle there is already her mouth, and it speaks with her voice. | her voice, nothing else | 5 | those are HER words |
 | 27 | 64.6 | L24 | A long tongue goes up her arm, over the elbow, to the shoulder. With every lick a piece of the fur opposite turns into her: shoulder, neck, her braid. | slow licks, string climbs | 5 | how long does she have? |
 | 28 | 69.0 | - | Biscuit throws himself against the door from outside, the wood jumps. She drags herself and the thing to the key. | bang, bang, drums | 5 | the key! |
@@ -53,4 +64,4 @@
 | 38 | 94.6 | - | The growl breaks off. Biscuit puts his ears down, turns and walks out. Over the hand the real girl's eyes follow him. | claws going away | 5 | do not listen to her! |
 | 39 | 97.0 | - | The hall: Biscuit lies down in front of the open door, his back to the room, and keeps watch. Behind him the smile opens, and a dog's long wet tongue comes out. The door falls shut. Black. | one lick; the door clicks | 5 |  |
 
-Ends at 100.4 s.
+(times of v4) Ended at 100.4 s; v5: see timing.json.

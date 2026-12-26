@@ -143,20 +143,41 @@ a, stop = mk("hindUp"), mk("turnRound"); s = Seg("19 one string climbs", a, 0, -
 a, b = S(20, .05), E(20, -.05); s = Seg("20 lonely cello", a, 0, -23, stop=E(20), damp=.15); L = [("D3", 1.1), ("C3", .8), ("A2", 1.3)]; T = sum(d for _, d in L); t = a
 for k, (n, d) in enumerate(L): d *= (b - a) / T; s.note("vcl", n, t, d + .06, g=.7, swell=(.6, 1.) if k != 2 else (1., .5), att=.09, rel=.15, hum=False); s.note("vcs", up(n, 0), t, d + .06, g=.35, swell=(.6, 1.), att=.1, rel=.15, hum=False); t += d
 s.end()
-# 21-22: the phrase again, over one warm chord; then the chord sinks a quarter tone with every smaller lick, and stops when her smile does
-z, soft, stop = licks(21)[-1], M["lickSoft"], mk("smileStops"); a = S(21, .08); q = (z - a) / 3; T4 = [a + q * k for k in range(4)]
-s = Seg("21 the phrase, one chord", a, 0, -20.5, stop=stop, damp=.012); phrase(s, ["A3", "F#3", "E3", "D3"], T4, z + 1.1, g=.85); CH = ["D2", "A2", "F#3", "A3"]; ts = [z] + soft + [stop]
+# 21: the phrase again, over one warm chord that thins out while the colour leaves the picture (40)
+z, soft, stop = licks(21)[-1], M["lickSoft"], mk("smileStops"); a = S(21, .08); q = (z - a) / 3; T4 = [a + q * k for k in range(4)]; CH = ["D2", "A2", "F#3", "A3"]
+s = Seg("21 the phrase, one chord", a, 0, -20.5, stop=S(40, 1.0), damp=.5); phrase(s, ["A3", "F#3", "E3", "D3"], T4, z + 1.1, g=.85)
 for n in ["D2", "A2"]: s.note("vcs", n, a, z - a + .1, g=.22, swell=(.3, 1.), att=.3, rel=.15)
+for n in CH: s.note("vcs" if midi(n) < 52 else "vas", n, z, S(40, 1.0) - z, g=.3, swell=(.8, .3), att=.12, rel=.4, hum=False)
+s.end()
+# 40-42 THE OLD LEGEND: the same four notes, slowly, on a harp, like a tune somebody has told for a long time; a bow under it. When the eyes open under the bed (41) a low string lies a semitone beside it; in 42 the tune ends warm, on the lick
+a, b = S(40, .5), E(42); s = Seg("40 the old tune, harp", a, 0, -22.5, stop=b, damp=.25); q = (b - a) / 12
+for k in range(12):
+    t = a + q * k; bar = k // 4; n = ["A4", "F#4", "E4", "D4"][k % 4] if bar != 1 else ["A4", "F4", "E4", "C#4"][k % 4]; s.note("harp", n, t, 1.6, g=.6, att=.001, rel=.6, hum=False)
+    if k % 2 == 0: s.note("harp", ["D3", "A2", "D3", "Bb2", "D3", "A2"][k // 2], t, 1.8, g=.4, att=.001, rel=.7, hum=False)
+bows(s, "vcs", "D3", a, mk("eyes41"), step=1.3, g=.2); bows(s, "cbs", "Eb2", mk("eyes41"), E(41, .1), step=.7, g=.55, lo=.3); bows(s, "vcs", "D3", S(42), b, step=1.2, g=.22); bows(s, "vas", "F#3", S(42), b, step=1.2, g=.2); s.end()
+# 43: nothing in the morning but one harmonic; one low pluck when we see that he does not move
+a = S(43, .1); s = Seg("43 one harmonic", a, 0, -30, stop=E(43), damp=.3); bows(s, "vno", "A5", a, E(43), step=1.3, g=.4, lo=.5, att=.2, rel=.2); s.end()
+t = mk("dead43"); s = Seg("43 low pluck", t, 0, -19, stop=t + 1.8, damp=.6); s.note("cbp", "D2", t, 1.6, g=1., att=.001, rel=.4, loud=True, hum=False); s.note("czp", "Eb2", t, 1.4, g=.6, att=.001, rel=.4, hum=False); s.end()
+# 44: a low string creeps along with the lamp; one step up with every word on the wall
+W4 = M["write44"]; a = S(44, .05); s = Seg("44 along the wall", a, 0, -19.5, stop=E(44, .05), damp=.15); bows(s, "cbs", "D2", a, W4[0], step=.7, g=.5, lo=.3); bows(s, "vcs", "Eb2", a, W4[0], step=.7, g=.3, lo=.2); ts = W4 + [E(44, .05)]
+for k, n in enumerate(["Eb2", "F2", "F#2", "Ab2"]):
+    s.note("cbs", n, ts[k], ts[k + 1] - ts[k] + .03, g=.55 + .1 * k, swell=(1.1, .6), att=.02, rel=.06, loud=True, hum=False); s.note("vcs", n, ts[k], ts[k + 1] - ts[k] + .03, g=.4 + .1 * k, swell=(1.1, .6), att=.02, rel=.06, hum=False); s.note("vas", up(n, 13), ts[k], ts[k + 1] - ts[k] + .03, g=.2 + .1 * k, swell=(.7, 1.), att=.05, rel=.06, hum=False)
+s.end()
+# 45: the pulse of 7, slower.  46: it rises behind the men: strings climb, the hit on "man", cut dead when we are back with her
+pulse("45 pulse", S(45, .05), mk("stay46"), 60, -20, ["D2", "Eb2"]).end()
+a, hit, stop = mk("stay46"), mk("stay46", 1), S(22); s = Seg("46 it rises", a, 0, -18, stop=hit, damp=.01)
+for j, (i, n) in enumerate([("cbs", "D2"), ("vc", "D2"), ("vc", "Eb2"), ("vla", "D3"), ("vla", "Eb3")]): s.note(i, n, a, hit - a, g=.55, swell=(.15, 1.4), glide=6, att=.06, rel=.008, loud=True, hum=False)
+s.end(); HIT("46 HIT", hit, stop, -15.5, low=("D2", "Eb2", "Ab2"), top=("A3", "Bb3", "Eb4"), damp=.012, fall=.35).end()
+# 22: back in her room: the warm chord again, short under each smaller lick, a quarter tone lower every time, and stops when her smile does
+a, stop = soft[0], mk("smileStops"); s = Seg("22 the chord sinks", a, 0, -21, stop=stop, damp=.012); ts = soft + [stop]
 for k in range(len(ts) - 1):
     d = ts[k + 1] - ts[k]
-    for n in CH:
-        i = "vcs" if midi(n) < 52 else "vas"; m = up(n, -.5 * max(0, k - 1))
-        if k == 0: s.note(i, m, ts[k], d + .08, g=.3, swell=(.7, .8), att=.12, rel=.1, hum=False)
-        else: s.note(i, m, ts[k], min(d, .22) + .03, g=.5, swell=(.9, 1.), glide=-.5, att=.03, rel=.03, hum=False); s.note(i, m - .5, ts[k] + min(d, .22), max(0, d - .22) + .05, g=.5, swell=(1., .7), att=.03, rel=.05 if k < len(ts) - 2 else .01, hum=False)
+    for n in CH: i = "vcs" if midi(n) < 52 else "vas"; m = up(n, -.5 * k); s.note(i, m, ts[k], min(d, .22) + .03, g=.5, swell=(.9, 1.), glide=-.5, att=.03, rel=.03, hum=False); s.note(i, m - .5, ts[k] + min(d, .22), max(0, d - .22) + .05, g=.5, swell=(1., .7), att=.03, rel=.05 if k < len(ts) - 2 else .01, hum=False)
 s.end()
 # 23, 24: nothing at all.  25: the hit; deep strings and brass that die slowly
-hit = mk("riseHit"); stop = E(25, .15); s = HIT("25 HIT", hit, stop, -15.5, low=("D2", "Eb2", "Ab2"), top=("A3", "Bb3", "Eb4"), damp=.8, fall=.07)
+hit = mk("riseHit"); stop = E(47, .1); s = HIT("25 HIT", hit, stop, -15.5, low=("D2", "Eb2", "Ab2"), top=("A3", "Bb3", "Eb4"), damp=.8, fall=.07)
 for i, n in [("tuba", "D1"), ("tbn", "D2"), ("tbn", "Ab2"), ("horn", "Eb3")]: s.note(i, n, hit, 2.6, g=.8, swell=(1.3, .08), att=.01, rel=.6, loud=True, hum=False)
+bows(s, "cbs", "D2", mk("shadow47"), E(47), step=.8, g=.35, lo=.3); bows(s, "vcs", "Eb2", mk("shadow47"), E(47), step=.8, g=.3, lo=.3)      # 47: what its shadow is
 s.end()
 # 26: nothing under her voice; behind it a cold cluster that grows into 27, and climbs a step with every lick
 a = VE("L17", .12); B = M["become"]; stop = S(28); CL = [("vcs", "D3"), ("vas", "Eb4"), ("vas", "E4"), ("vns", "Bb4")]

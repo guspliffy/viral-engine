@@ -57,7 +57,7 @@ for (const t of MK.lick) {
   if (soft.has(t)) continue;
   const n = TJ.shots.find((s) => t >= s.t0 - 0.001 && t < s.t1 - 0.001).shot;
   if (n === 27) { hit(`heavy-${1 + MK.lick.filter((x) => x >= S(27) - 0.001 && x < t).length}`, t, -5, { tag: "lick" }); continue; }
-  hit(`lick-${1 + lk++ % 6}`, t, { 1: -5.5, 2: -8, 3: -5, 6: -5, 16: -6, 21: -7 }[n] ?? -6, { tag: "lick" });
+  hit(`lick-${1 + lk++ % 6}`, t, { 1: -5.5, 2: -8, 3: -5, 6: -5, 16: -6, 21: -7, 40: -8, 42: -7 }[n] ?? -6, { tag: "lick" });
 }
 MK.lickSoft.forEach((t, i) => hit(`soft-${i + 1}`, t, [-11, -11, -16.5, -21.5][i], { tag: "lick" }));
 hit("long", m1("tongue39"), -6, { tag: "lick" });
@@ -119,6 +119,15 @@ const lampStop = m1("lampStop"), scr = MK.scratch, keyTurn = m1("keyTurn"), BLAC
 bed(WIND, 0, S(12), -47, { pre: "highpass=f=120,lowpass=f=1100,", fi: 0.02, fo: 0.1 }); bed(ROOMTONE, 0, S(12), -50, { pre: "highpass=f=90,", fi: 0.02, fo: 0.1 });
 bed(WIND, S(13), S(24), -48, { pre: "highpass=f=120,lowpass=f=1100,", fi: 0.6, fo: 0.02 }); bed(ROOMTONE, S(13), S(24), -50, { pre: "highpass=f=90,", fi: 0.6, fo: 0.02 });
 bed(WIND, S(25), keyTurn, -46, { pre: "highpass=f=120,lowpass=f=1100,", fi: 0.4, fo: 0.02 }); bed(WIND, S(30), click39, -47, { pre: "highpass=f=120,lowpass=f=1300,", fi: 0.3, fo: 0.02 }); bed(ROOMTONE, S(30), click39, -50, { pre: "highpass=f=90,", fi: 0.3, fo: 0.02 });
+// ==== 40-46: the look back: the end groove of an old record under everything, and the room is gone but for the wind
+bed([["record-crackle", 0]], S(40, 0.1), S(22), -35, { pre: "highpass=f=300,", fi: 0.6, fo: 0.02 });
+one("vl-house-creak", S(41, 0.5), -21, 1.4, { take: 1, on: true, pre: HP, fi: 0.2, fo: 0.6 }); one("kr-breath-wet", m1("eyes41"), -19, 1.3, { take: 1, on: true, pre: "lowpass=f=2200,", fi: 0.3, fo: 0.3, stop: S(42) }); inShot("lick", 42).slice(0, 2).forEach((t, i) => one(`fx:nose-${1 + i}`, t + 0.45, -19, 0.28, { on: true, fi: 0.04 })); inShot("lick", 40).slice(0, 2).forEach((t, i) => one(`fx:nose-${1 + i}`, t + 0.45, -20, 0.28, { on: true, fi: 0.04 }));
+one("crows", S(43, 0.1), -21, 2.6, { take: 0, on: true, pre: HP, fi: 0.2, fo: 0.8 }); creak(S(43, 0.5), -19, 2, 0.85); one("iz-barestep", S(43, 0.8), -20, 0.3, { take: 0 }); one("iz-barestep", S(43, 1.25), -19, 0.3, { take: 1 }); breath("gasp", 2, VE("L29", 0.12), -20, 0.5);
+MK.write44.forEach((t, i) => one("mp-scratch", t - 0.05, -13 + i, 0.34, { take: [3, 0, 2, 3][i], pre: rate(0.72) + LP(3200), fo: 0.12 })); one("vl-house-creak", S(44, 0.1), -22, 1.2, { take: 2, on: true, pre: HP, fi: 0.2, fo: 0.5 });
+one("steps-dock", S(45, 0.0), -13, 1.9, { on: true, pre: LP(2200), fi: 0.05, fo: 0.4 }); one("steps-dock", S(46, 0.0), -17, 1.0, { on: true, pre: rate(1.08) + LP(1500), fi: 0.03, fo: 0.6 });
+{ const [a, h] = MK.stay46, z = S(22); one("s2-neck", a, -13, h - a, { take: 2, on: true, pre: rate(0.7), fi: 0.05 }); one("kr-roar", h, -7, z - h, { take: 2, on: true, pre: rate(0.72), stop: z, fo: 0.02 }); one("wolf-snarl", h + 0.05, -8, z - h, { take: 1, on: true, pre: rate(0.7), stop: z, fo: 0.02 }); one("iz-drool", h + 0.3, -14, 0.5, { take: 1, on: true, stop: z }); }
+// ==== 47: the wall behind it: a deep breath that is not the dog's
+one("kr-breath-wet", m1("shadow47"), -14, 1.8, { take: 1, on: true, pre: rate(0.7) + "lowpass=f=2400,", fi: 0.25, fo: 0.5, stop: E(47) }); one("lion-growl", m1("shadow47", 0.2), -19, 1.6, { on: true, pre: LP(700), fi: 0.3, fo: 0.4, stop: E(47) });
 [[S(3, 0.2), 0], [S(8, 1.7), 1], [S(15, 0.5), 2], [S(20, 1.9), 0], [S(23, 0.1), 1], [S(32, 1.0), 2]].forEach(([t, k]) => one("vl-house-creak", t, -25, 1.4, { take: k, on: true, pre: HP, fi: 0.2, fo: 0.6 }));
 // ==== 1-3: between the licks its wet nose breathes on her hand; the sheet; the drop from his ear; her hand jerks
 [...inShot("lick", 1), ...inShot("lick", 2)].forEach((t, i) => { one(`fx:nose-${1 + i % 2}`, t + 0.42, -19, 0.28, { on: true, fi: 0.03, fo: 0.1 }); if (i % 2) one("iz-drool", t + 0.38, -21, 0.3, { take: i % 4, pre: HP }); });

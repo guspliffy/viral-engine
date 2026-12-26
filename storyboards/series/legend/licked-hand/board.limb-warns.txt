@@ -70,3 +70,8 @@ intended S39 WRIST_BEND copy.R the hand rests round the knee or the clasp; looke
 intended S04 HAND_SIZE girl.R 4 B: both hands are folded round the knee in the knees drawing (as in S10); looked at enlarged, plaster on the thumb
 intended S04 HAND_SIZE girl.L 4 B: both hands are folded round the knee in the knees drawing (as in S10); looked at enlarged
 intended S04 WRIST_BEND girl.L 4 B: the far hand lies under the near one round the knee; looked at enlarged
+intended S41 HAND_SIZE girl.R the hand lies half hidden in the knees drawing, the same pose as S10; looked at enlarged
+intended S41 HAND_SIZE girl.L the hand lies half hidden in the knees drawing, the same pose as S10; looked at enlarged
+intended S41 WRIST_BEND girl.L the hand rests round the knee, the same pose as S10; looked at enlarged
+intended S47 HAND_SIZE girl.L the same drawing as S25, nearer: the clasp is one drawing of both hands; looked at enlarged
+intended S47 WRIST_BEND girl.L the same drawing as S25, nearer: the clasp; looked at enlarged
