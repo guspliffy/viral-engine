@@ -230,15 +230,26 @@ function end36(x, t) {
   return `<g stroke-linecap="round" stroke-linejoin="round">${pic}</g>`;
 }
 
-// ---------------------------------------------------------------- 37: the door goes shut
+// ---------------------------------------------------------------- 37: her arm comes in over them, sleeve and shawl, and lays the door shut. He looks down and opens his fist: one is left
+// the corner of her shawl that hangs in over the arm: red, white blossoms, a torn fringe
+function shawlTip(x, y, w, t) {
+  const q = 6 * Math.sin(t * 1.9), E_ = [[x - w * 0.62, y - 260], [x - w * 0.6, y + 40], [x - w * 0.42, y + 128], [x - w * 0.16 + q * 0.5, y + 170], [x + w * 0.1 + q, y + 262], [x + w * 0.3 + q * 0.6, y + 176], [x + w * 0.56, y + 96], [x + w * 0.72, y - 60], [x + w * 0.7, y - 260]], d = PR.C(E_, true, 0.5), id = TL.uid("sh"); let fr = "", fl = "";
+  for (let i = 1; i < 26; i++) { const v = i / 26 * 5.4 + 1.2, k = Math.min(6, Math.floor(v)), p = l2(E_[k], E_[k + 1], v - k), l = 30 + 26 * TL.hash(i * 3.3); fr += PR.O([p, [p[0] + 3 * Math.sin(i + t * 2), p[1] + l * 0.5], [p[0] + (TL.hash(i) - 0.5) * 16 + q * 0.4, p[1] + l]]); }
+  for (const [u, v, r] of [[-0.36, 20, 20], [0.02, 96, 23], [0.42, 30, 21], [0.14, -34, 19], [0.13, 196, 13]]) for (let i = 0; i < 5; i++) { const an = i * 1.257 + u * 5, X = x + u * w + q * 0.4, Y = y + v; fl += PR.C([[X, Y], [X + Math.cos(an - 0.42) * r * 0.8, Y + Math.sin(an - 0.42) * r * 0.8], [X + Math.cos(an) * r * 1.15, Y + Math.sin(an) * r * 1.15], [X + Math.cos(an + 0.42) * r * 0.8, Y + Math.sin(an + 0.42) * r * 0.8]]); }
+  return PR.line(fr, E.ink, 9) + PR.line(fr, M.shawlD, 4.5) + `<clipPath id="${id}"><path d="${d}"/></clipPath>` + PR.fill(d, M.shawl) + `<g clip-path="url(#${id})">${PR.fill(PR.C([[x + w * 0.24, y - 270], [x + w * 0.3, y + 20], [x + w * 0.12, y + 280], [x + w * 0.8, y + 240], [x + w * 0.9, y - 270]]), M.shawlD, 0.7) + PR.fill(PR.C([[x - w * 0.7, y - 270], [x - w * 0.5, y - 40], [x - w * 0.5, y + 110], [x - w * 0.36, y + 30], [x - w * 0.42, y - 270]]), M.shawlL, 0.6) + PR.fill(fl, M.flower ?? E.moonL, 0.9) + PR.line(PR.O([[x - w * 0.14, y - 260], [x - w * 0.1, y - 40], [x + w * 0.02, y + 130]]) + PR.O([[x + w * 0.34, y - 260], [x + w * 0.3, y - 60], [x + w * 0.16, y + 160]]), E.ink, 5, 0.55)}</g>` + PR.pen(d, 9, 5);
+}
 function shut37(x, t) {
-  const c = x.cue, u = clamp((t - x.t0 + 0.12) / (c.shut37 - x.t0 + 0.12)), shut = ss(x.t0 + 0.12, c.shut37, t) ** 1.3, flat = ss(c.shut37 - 0.05, c.latch37, t), eyes = ss(c.shut37 - 0.1, c.shut37 + 0.12, t), R = TR.room("SHUT", { t, door: 1 - shut }), H = [548, 1830], jolt = ring(t - c.shut37, 30, 9), back = ss(x.t1 - 0.4, x.t1 - 0.12, t);
-  const a = P("girl", { ...who("SHUT", "girl"), y: V.SHUT.girl[1] - 5 * jolt, t, yaw: 6, pitch: -4 * back, expr: "frozen", look: l2([0, -0.2], [0.95, 0], eyes * (1 - back)), mark: true, hands: { R: { at: H, pose: "hold", aim: [0.1, 1, 0.1], z: 0.05 } } });
-  const b = P("boy", { ...who("SHUT", "boy"), y: 1394 - 5 * jolt, t, yaw: -4, pitch: -4 * back, expr: "still", look: l2([0, -0.2], [-0.95, -0.1], eyes * (1 - back)), tremble: 0.3, hands: { L: { at: H, pose: "fist", aim: [-0.1, 1, 0.1], z: 0.15 } } });
-  // the arm comes in over us from the bed: it reaches out to the open leaf, sweeps it shut and stays there, flat
-  const leaf = R.at.leaf, free = 1 - shut > 0.8 ? lerp(800, 1000, (0.2 - shut) / 0.2) : Math.min(leaf[0][0], leaf[1][0]), go = ss(x.t0 - 0.16, x.t0 + 0.24, t), hx = lerp(700, lerp(780, free, 0.45), go), hy = lerp(610, 700, go) + 3 * jolt, w = V.SHUT.ghand[2];
-  const D = TH.reach({ x: hx, y: hy, w: w * lerp(0.94, 1, flat), dir: lerp(-24, -52, flat), side: 180, hand: "R", open: lerp(0.8, 1, flat), spread: lerp(0.6, 1.25, flat), claws: 0.35 * flat, stripes: 1, from: [-190, -330], joints: [[lerp(170, 210, flat) + 0.1 * (hx - 590), 250], [lerp(150, 150, flat) + 0.3 * (hx - 590), 800 + 0.12 * (hy - 700)]], long: true, near: 2.6 });
-  return wrap(TP.push(lerp(1, 1.06, x.u), [520, 1050], 0, 4 * jolt), R.back + a.svg + b.svg + (R.mid ?? "") + a.hands + b.hands + D.svg + R.front + R.light + moonpool(510, 1180, 470, 480, 0.2));
+  const c = x.cue, shut = ss(x.t0 + 0.08, c.shut37, t) ** 1.3, flat = ss(c.shut37 - 0.05, c.latch37, t), eyes = ss(c.shut37 - 0.1, c.shut37 + 0.12, t), R = TR.room("SHUT", { t, door: 1 - shut }), H = [548, 1830], jolt = ring(t - c.shut37, 30, 9), o = c.open37, dn = ss(o - 0.05, o + 0.14, t), op = ss(o + 0.08, o + 0.34, t), back = ss(o + 0.46, o + 0.64, t), rise = ss(c.shut37 + 0.08, o + 0.1, t);
+  const a = P("girl", { ...who("SHUT", "girl"), y: V.SHUT.girl[1] - 5 * jolt, t, yaw: 6 + 8 * dn, pitch: -4 * back + 5 * dn * (1 - back), expr: "frozen", look: l2(l2([0, -0.2], [0.95, 0], eyes), [0.9, 0.85], dn), mark: true, hands: { R: { at: H, pose: "hold", aim: [0.1, 1, 0.1], z: 0.05 } } });
+  // his free hand: a small fist before his chest; it turns up and opens
+  const N = [lerp(842, 806, rise), lerp(1800, 1592, rise)], b = P("boy", { ...who("SHUT", "boy"), y: 1394 - 5 * jolt, t, yaw: -4 + 12 * dn * (1 - back), pitch: 17 * dn * (1 - back) - 6 * back, expr: "still", look: l2(l2(l2([0, -0.2], [-0.95, -0.1], eyes), [0.35, 1], dn), [0, -0.3], back), tremble: 0.3, hands: { L: { at: H, pose: "fist", aim: [-0.1, 1, 0.1], z: 0.15 }, R: { at: N, pose: "fist", to: "open", u: op, aim: l2([-0.5, -0.75], [-0.3, -0.62], op).concat(lerp(0.45, 0.7, op)), palm: [0, lerp(-0.2, -0.75, op), 0.8], z: 0.62, swing: 34, touch: { id: "boy" } } } });
+  const hp = l2(b.at.wristR, b.at.tipR, 0.44), seen = ss(0.3, 0.8, op), NUT = seen > 0.01 ? PR.peanut({ x: hp[0], y: hp[1] - 4, w: lerp(34, 96, seen), ang: lerp(-60, -24, seen), seed: PR.NUTSEED, light: "moon" }) : "";
+  // the arm: shoulder above the frame at the left, torn blue sleeve, elbow low over the girl, the palm flat on the leaf; it goes with the leaf and stays
+  const go = ss(x.t0 - 0.16, x.t0 + 0.2, t), px = lerp(lerp(760, 700, go), 572, ss(0.25, 1, shut)), py = lerp(560, 690, ss(0, 1, shut)) + 3 * jolt, w = V.SHUT.ghand[2] * 0.94;
+  const el = [lerp(250, 176, shut), lerp(800, 806, shut)], D = TH.reach({ x: px, y: py, w: w * lerp(0.94, 1, flat), dir: lerp(-30, -72, flat), side: 180, hand: "R", open: lerp(0.8, 1, flat), spread: lerp(0.6, 1.2, flat), claws: 0.35 * flat, stripes: 1, from: [330, -420], joints: [el], near: 1.5, sleeve: 780 });
+  const press = PR.fill(PR.C(D.at.pads.concat([D.at.wrist]).map(([X, Y]) => [X + 26 - 12 * flat, Y + 40 - 18 * flat]), true, 0.3), E.ink, 0.34 * shut);
+  const z = lerp(1, 1.55, ss(c.latch37 - 0.05, x.t1 + 0.1, t));
+  return wrap(TP.push(z, [610, 1300], 0, 4 * jolt), R.back + press + a.svg + b.svg + (R.mid ?? "") + a.hands + b.hands + NUT + D.svg + shawlTip(330, 40, 300, t) + R.front + R.light + moonpool(510, 1180, 470, 480, 0.2) + moonpool(hp[0], hp[1], 210, 190, 0.3 * op));
 }
 
 // ---------------------------------------------------------------- 38: the last peanut
