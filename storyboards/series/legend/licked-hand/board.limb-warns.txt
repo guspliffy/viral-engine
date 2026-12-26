@@ -1,5 +1,4 @@
 intended S04 ARM_SHORT girl.R a hair under the limit (1.84-1.89 of 1.9): the arm is bent toward us, looked at enlarged
-intended S06 WRIST_BEND girl.L the hand rests round the knee or the clasp; looked at enlarged
 intended S09 LEG_POP real.HL a fast dog move on purpose (sits at once, fight, leap, turns, stands up); looked at in strips
 intended S09 LEG_POP real.HR a fast dog move on purpose (sits at once, fight, leap, turns, stands up); looked at in strips
 intended S10 HAND_SIZE girl.R the hand lies half hidden in the knees drawing / the clasp is one drawing of both hands; looked at enlarged
@@ -44,10 +43,6 @@ intended S19 ARM_SHORT girl.L a hair under the limit (1.84-1.89 of 1.9): the arm
 intended S19 FOOT_UP girl.L a dog's hock, or a sole seen from behind; looked at enlarged
 intended S19 KNEE_BACK copy.FL a dog's foreleg bends at the wrist, or a squat: the rule is for human knees
 intended S19 KNEE_BACK copy.FR a dog's foreleg bends at the wrist, or a squat: the rule is for human knees
-intended S19 LEG_POP copy.FL a fast dog move on purpose (sits at once, fight, leap, turns, stands up); looked at in strips
-intended S19 LEG_POP copy.FR a fast dog move on purpose (sits at once, fight, leap, turns, stands up); looked at in strips
-intended S19 LEG_POP copy.HL a fast dog move on purpose (sits at once, fight, leap, turns, stands up); looked at in strips
-intended S19 LEG_POP copy.HR a fast dog move on purpose (sits at once, fight, leap, turns, stands up); looked at in strips
 intended S25 HAND_SIZE girl.L the hand lies half hidden in the knees drawing / the clasp is one drawing of both hands; looked at enlarged
 intended S25 WRIST_BEND girl.L the hand rests round the knee or the clasp; looked at enlarged
 intended S25 FOOT_UP thing.HN a dog's hock, or a sole seen from behind; looked at enlarged
@@ -73,3 +68,7 @@ intended S38 HAND_IN_FACE copy.cover.R the copy's hand covers her mouth: that is
 intended S39 HAND_SIZE real.R the hand lies half hidden in the knees drawing / the clasp is one drawing of both hands; looked at enlarged
 intended S39 HAND_SIZE copy.R the hand lies half hidden in the knees drawing / the clasp is one drawing of both hands; looked at enlarged
 intended S39 WRIST_BEND copy.R the hand rests round the knee or the clasp; looked at enlarged
+intended S04 HAND_SIZE girl.R 4 B: both hands are folded round the knee in the knees drawing (as in S10); looked at enlarged, plaster on the thumb
+intended S04 HAND_SIZE girl.L 4 B: both hands are folded round the knee in the knees drawing (as in S10); looked at enlarged
+intended S04 WRIST_BEND girl.L 4 B: the far hand lies under the near one round the knee; looked at enlarged
+intended S30 ARM_SHORT copy.R#0 a hair under the limit (1.83 of 1.9): the losing arm is bent and comes toward us while they tear at each other; looked at enlarged (75.92 s)
