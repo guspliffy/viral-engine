@@ -10,7 +10,7 @@ import * as LH from "../../legend-lh-look.mjs";
 import { outline, knee, dense } from "../stock/animals/kit.mjs";
 import { logLimb } from "../stock/animals/log.mjs";
 import { logLeg, logHead } from "../../limbs.mjs";
-import { cam, ellOf, union, along, sliver, bag, pelt, locks, lens, skinOf, grow, coatOf, rampOf, fillD, lineD, smooth, brush, hullOf, TONES, FLAT, lightOf, clamp, lerp, sm, r0, r1, unit, add, l3, dot } from "./lh-dog-head.mjs";
+import { cam, ellOf, union, along, sliver, bag, pelt, locks, lens, skinOf, grow, coatOf, rampOf, farSide, fillD, lineD, smooth, brush, hullOf, TONES, FLAT, lightOf, clamp, lerp, sm, r0, r1, unit, add, l3, dot } from "./lh-dog-head.mjs";
 const { M, E, INK, uid, mix, hash } = LH, D = Math.PI / 180, TAU = Math.PI * 2;
 export const HH = 24;                                    // cm per head height
 const U = 200 / HH;                                      // units per cm: the body is drawn at 200 units a head
@@ -31,6 +31,9 @@ export const POSES = {
   crouch: { hip: [-29, 36], ch: [12, 36], hd: [36, 45], F: [14, 8, 0, 0], H: [-25, 9, 0, 0.12], tail: [-20, 6] },
   leap: { hip: [-25, 44], ch: [16, 58], hd: [44, 68], F: [51, 8, 44, 0], H: [-56, 8.4, 6, 0], FL: [55, 7, 53, 0], tail: [8, 5], hoist: 1 },
   upright: { hip: [-18, 44], ch: [-11, 83], hd: [-5, 113], F: [9, 6.8, 58, 0], H: [-12, 8.6, 0, 0], tail: [-78, 2], neckR: 0.86, hang: 1, thin: 1 },
+  rear: { hip: [-18, 33], ch: [2, 62], hd: [17, 82], F: [29, 8, 62, 0], FL: [25, 8, 50, 0], H: [-20, 10, 0, 0], HL: [-9, 10, 0, 0], tail: [-30, 7], hang: 0.45, el: 2 },
+  over: { hip: [-27, 41], ch: [12, 37], hd: [37, 27], F: [25, 13, 0, 0], FL: [14, 13, 0, 0], H: [-36, 11, 0, 0], HL: [-22, 11, 0, 0], tail: [-2, 8], el: 4, arch: 3 },
+  onBack: { hip: [-24, 24], ch: [13, 27], hd: [33, 33], F: [30, 9, 6, 0], FL: [17, 10, -8, 0], H: [-31, 10, -10, 0], HL: [-13, 11, -14, 0], tail: [14, 7], arch: 5, hoist: 1 },
   tumble: { hip: [-27, 26], ch: [15, 30], hd: [40, 30], F: [36, 9, 2, 0], FL: [27, 9, -8, 0], H: [-34, 9, -8, 0], HL: [-20, 10, -14, 0], tail: [24, 12], arch: 12, hoist: 1 },
 };
 const full = (q) => { const p = { ...N0, thin: 0, hang: 0, hoist: 0, ...q }; for (const [a, b] of [["FL", "F"], ["FR", "F"], ["HL", "H"], ["HR", "H"]]) p[a] = (q[a] ?? p[b]).slice(); return p; };
@@ -79,7 +82,7 @@ export function bodyArt(o) {
       B[st].raw(ramp(c.tone?.(v, w, h2) ?? "fur")[st], lens(a, b, e, (wide ? 7.5 + 5 * h2 : 2.6 + 2.2 * h2) * sz)); if (lod > 1 && h3 > 1 - 0.14 * (c.inky ?? 1) && v < 0.9) { const m9 = 1 + Math.floor(h2 * 3.5), e = pos(v + Math.min(L, 40 / len9), w * 0.95 + wv * 0.7), b = pos(v + Math.min(L, 40 / len9) / 2, w * 0.99 + wv * 0.1); for (let j = 0; j < m9; j++) { const o9 = j * 8, x9 = -dr[1] * o9, y9 = dr[0] * o9, f = 1 - 0.2 * j; ib.raw(ink9, lens([a[0] + x9 + dr[0] * o9 * 0.7, a[1] + y9 + dr[1] * o9 * 0.7], [b[0] + x9, b[1] + y9], [lerp(b[0], e[0], f) + x9, lerp(b[1], e[1], f) + y9], 1.8)); } } }
     // the hairs of the line run on into the coat
     if (lod > 1) Kl.roots.forEach(([p, w], i) => { if (hash(i * 3.7 + c.seed) > 0.45) { const l = 20 + 16 * hash(i + c.seed); ib.raw(ink9, lens([p[0] - w[0] * l, p[1] - w[1] * l], [p[0] - w[0] * l * 0.4 + 2, p[1] - w[1] * l * 0.4], p, 1.8)); } });
-    return coatOf(Kl, ramp("fur")[3], B.map((b) => b.out()).join("") + ib.out(0.9) + (c.extra ?? ""), iw) + (c.norim ? "" : rimOn(poly, (q) => !c.hide?.(q, near(q) / last)));
+    return coatOf(Kl, ramp("fur")[3], (c.norim || c.far === false ? "" : farSide(poly, Lc, Math.min(24, DN[Math.floor(last / 2)][2] * 0.5), ramp("fur")[1], 0.55)) + B.map((b) => b.out()).join("") + ib.out(0.9) + (c.extra ?? ""), iw) + (c.norim ? "" : rimOn(poly, (q) => !c.hide?.(q, near(q) / last)));
   };
   // ---- legs
   const legs = {}, tFwd = R([1, 0, 0]);
@@ -115,11 +118,11 @@ export function bodyArt(o) {
       if (lod > 1 && hash(g.i * 7.7 + 5) > [0, 0.9, 0.86, 0.9][lod]) { const m9 = 1 + Math.floor(g.h2 * 3.7), l9 = Math.hypot(q[2][0] - q[0][0], q[2][1] - q[0][1]) || 1, x9 = -(q[2][1] - q[0][1]) / l9 * 8, y9 = (q[2][0] - q[0][0]) / l9 * 8; for (let j = 0; j < m9; j++) { const f = 1 - 0.18 * j, sh9 = (z, u9) => [lerp(z[0], q[1][0], u9) + x9 * j, lerp(z[1], q[1][1], u9) + y9 * j]; O.ink.raw(ink9, lens(sh9(q[0], 0.12 * j), sh9(q[1], 0), sh9(q[2], 1 - f), 1.8 * clamp(g.depth * 2, 0.5))); } } });
     const rk = bag(); if (lod > 1) Kt.roots.forEach(([p9, w], i) => { if (hash(i * 3.7) < 0.4) return; const l = 22 + 18 * hash(i); rk.raw(ink9, lens([p9[0] - w[0] * l, p9[1] - w[1] * l], [p9[0] - w[0] * l * 0.4 + 2, p9[1] - w[1] * l * 0.4], p9, 1.8)); });
     const flush = (O) => O.B.map((b) => b.out()).join("") + O.ink.out(0.9); chestHair = flush(top);
-    return coatOf(Kt, ramp("fur")[3], flush(low) + rk.out(0.9) + (o.trunkExtra ?? ""), iw) + rimOn(poly);
+    return coatOf(Kt, ramp("fur")[3], farSide(poly, Lc, 34, ramp("fur")[1], 0.6) + flush(low) + rk.out(0.9) + (o.trunkExtra ?? ""), iw) + rimOn(poly);
   };
   // ---- neck, ruff, collar, tag
   const nLow = add(l3(A, B, 0.12), [1.5, -1.5, 0]), neckN = [[...add(A, [-1.5, -5, 0]), 13.4], [...nLow, 12.4 * lerp(1, hr / 0.84, 0.5)], [...l3(A, B, 0.55), 10 * hr / 0.84], [...B, 8.4 * hr / 0.84]];
-  const neck = () => { const ax2 = unit(add(B, A, -1)); return limb(neckN, { seed: 44, inky: 0.45, norim: back, m: 58, n: 110, locks: 13, long: 1.2, hair: 1.2, hide: (q, v) => (v < 0.55 && inTrunk(q) < (v < 0.2 ? 1.6 : 0.96)) || (back && v > 0.72), tone: (v, w, h) => (cy > 0.25 && Math.abs(w) < 0.55 && h > 0.2 ? "cream" : h > 0.7 ? "gold" : "fur"), ao: (v) => -0.85 * sm(0.5, 0.85, v) * (back ? 0.15 : 1) }); };
+  const neck = () => { const ax2 = unit(add(B, A, -1)); return limb(neckN, { seed: 44, far: false, inky: 0.45, norim: back, m: 58, n: 110, locks: 15, long: 1.2, hair: 0.85, hide: (q, v) => (v < 0.55 && inTrunk(q) < (v < 0.2 ? 1.6 : 0.96)) || (back && v > 0.72), tone: (v, w, h) => (cy > 0.25 && Math.abs(w) < 0.55 && h > 0.2 ? "cream" : h > 0.7 ? "gold" : "fur"), ao: (v) => -0.85 * sm(0.5, 0.85, v) * (back ? 0.15 : 1) }); };
   // tufts of the ruff that lie over the roots of the fore legs
   const ruff = () => { if (FLAT.col || cy < 0.1) return ""; const b = bag(), c2 = bag(), hiR = sm(9, 22, p.hd[1] - p.ch[1]); if (hiR < 0.05) return ""; for (let i = 0; i < (lod > 2 ? 60 : 34); i++) { const h = hash(i * 1.7 + 80), z = (((i * 0.618) % 1) * 2 - 1) * 10.5, u = Math.floor(i / (lod > 2 ? 16 : 9)) / 4, q = W(add(TT(1.02 + 0.06 * (1 - (z / 11) ** 2), 6 - 15 * u - 2 * h, z), [3.5 * (1 - (z / 11) ** 2) * (1 - u * 0.4), 0, 0])), a = P(q), s = dot(unit([z * 0.09, -0.15, 0.8]), Lc) + (h - 0.5) * 0.4, C = Math.abs(z) < 7.5 ? T.cream : T.fur; (i % 3 ? b : c2).add(i % 3 === 0 ? mix(C[3], INK, 0.35) : s > 0.5 ? C[2] : s > 0.24 ? C[0] : C[1], a[0], a[1], z * 1.1, 26 + 16 * h, hiR * (i % 3 ? 5 * (lod > 2 ? 0.62 : 1) : 1.1), 3 * (h - 0.5)); } return b.out(0.9) + c2.out(); };
   const collar = () => {
@@ -129,7 +132,7 @@ export function bodyArt(o) {
     const hi = smooth(as.slice(1, -1).map((a) => ring(band * 0.45, a)), false), lo = smooth([...as.map((a) => ring(-band * 0.35, a)), ...bot.slice().reverse()], true, r0, 0.4); let g = pelt(d, M.collar, fillD(lo, M.collarS, 0.75) + lineD(hi, M.collarL, iw * 0.55, 0.75), iw * 0.85);
     // hair of throat and nape over the upper edge
     const b = bag(); top.forEach((q, i) => { for (let j = 0; j < 2; j++) { const h = hash(i * 2.7 + j * 9 + 70), e = top[Math.min(top.length - 1, i + 1)], x = lerp(q[0], e[0], h), y = lerp(q[1], e[1], h); b.add(j ? T.fur[1] : h > 0.5 ? T.cream[0] : T.fur[0], x, y - 12, (h - 0.5) * 10, 16 + 9 * h, 4.4, 2); } });
-    let tag = ""; if (cy > -0.2 && as.some((a) => Math.abs(a) < 0.3 || Math.abs(a - TAU) < 0.3)) { const h0 = ring(-band * 0.4, 0), sway = (o.tag ?? 0) * 26 + 3 * Math.sin(t * 2.3), sq = Math.max(0.45, Math.abs(R([u1[0], 0, 0])[2]) + 0.15), rT = 2.05 * U; tag = `<g transform="translate(${r1(h0[0])} ${r1(h0[1])}) rotate(${r1(sway)})"><ellipse cx="0" cy="${r1(0.9 * U)}" rx="${r1(0.8 * U * sq)}" ry="${r1(1.2 * U)}" fill="none" stroke="${INK}" stroke-width="${r1(iw * 1.3)}"/><ellipse cx="0" cy="${r1(0.9 * U)}" rx="${r1(0.8 * U * sq)}" ry="${r1(1.2 * U)}" fill="none" stroke="${M.brass}" stroke-width="${r1(iw * 0.6)}"/><ellipse cx="0" cy="${r1(3.9 * U)}" rx="${r1(rT * sq)}" ry="${r1(rT)}" fill="${mix(M.brass, M.brassL, 0.55)}" stroke="${INK}" stroke-width="${r1(iw)}"/><path d="M${r1(-rT * 0.6 * sq)} ${r1(4.5 * U)}L${r1(rT * 0.5 * sq)} ${r1(2.8 * U)}L${r1(rT * 0.75 * sq)} ${r1(3.7 * U)}L${r1(-rT * 0.2 * sq)} ${r1(5.2 * U)}Z" fill="${M.brassL}"/><ellipse cx="0" cy="${r1(3.9 * U)}" rx="${r1(rT * sq * 0.78)}" ry="${r1(rT * 0.78)}" fill="none" stroke="${M.brassD}" stroke-width="${r1(iw * 0.35)}"/></g>`; const q = P(W(add(c, u1, rr))); at.tag = [q[0], q[1] + 4 * U]; }
+    let tag = ""; if (cy > -0.2 && as.some((a) => Math.abs(a) < 0.3 || Math.abs(a - TAU) < 0.3)) { const h0 = ring(-band * 0.4, 0), sway = (o.tag ?? 0) * 26 + 3 * Math.sin(t * 2.3), sq = Math.max(0.45, Math.abs(R([u1[0], 0, 0])[2]) + 0.15), rT = 2.05 * U; tag = `<g transform="translate(${r1(h0[0])} ${r1(h0[1])}) rotate(${r1(sway)})"><ellipse cx="0" cy="${r1(0.9 * U)}" rx="${r1(0.8 * U * sq)}" ry="${r1(1.2 * U)}" fill="none" stroke="${INK}" stroke-width="${r1(iw * 1.3)}"/><ellipse cx="0" cy="${r1(0.9 * U)}" rx="${r1(0.8 * U * sq)}" ry="${r1(1.2 * U)}" fill="none" stroke="${M.brass}" stroke-width="${r1(iw * 0.6)}"/><ellipse cx="0" cy="${r1(3.9 * U)}" rx="${r1(rT * sq)}" ry="${r1(rT)}" fill="${mix(M.brass, M.brassL, 0.4)}" stroke="${INK}" stroke-width="${r1(iw)}"/><path d="M${r1(-rT * 0.6 * sq)} ${r1(4.5 * U)}L${r1(rT * 0.5 * sq)} ${r1(2.8 * U)}L${r1(rT * 0.75 * sq)} ${r1(3.7 * U)}L${r1(-rT * 0.2 * sq)} ${r1(5.2 * U)}Z" fill="${M.brassL}"/><ellipse cx="0" cy="${r1(3.9 * U)}" rx="${r1(rT * sq * 0.78)}" ry="${r1(rT * 0.78)}" fill="none" stroke="${M.brassD}" stroke-width="${r1(iw * 0.35)}"/></g>`; const q = P(W(add(c, u1, rr))); at.tag = [q[0], q[1] + 4 * U]; }
     return { svg: g + b.out(), tag };
   };
   // ---- order
