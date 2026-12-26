@@ -21,5 +21,5 @@ strip("sit", 12, 0, 1 / 12, "lamp", (t) => DG.dog({ ...w("DOORDOG", "dog"), pose
 strip("turn", 18, 0, 1 / 12, "floor", (t) => DG.dog({ ...w("DOORDOG", "dog"), pose: "walkAway", turn: t / 1.1, step: Math.max(0, t - 1.1), t }), [0, 540, 1080, 1330], 6, 194, { y: 1560 });
 strip("crawl", 18, 0, 1 / 6, "lamp", (t) => gap() + DG.dog({ pose: "crawlOut", u: t / 2.9, copy: true, t }).svg, [0, 860, 1080, 1060], 6, 194);
 strip("hind", 18, 0, 1 / 8, "floor", (t) => DG.dog({ ...w("DOORIN", "copySit"), pose: "hindUp", u: t / 2, copy: true, t, light: { from: [420, 1640] } }), [0, 380, 760, 1500], 9, 128);
-strip("fight", 24, 0, 1 / 12, "floor", (t) => DG.fight({ t }), [0, 560, 1080, 1130], 6, 194);
+strip("fight", 24, 0, 1 / 12, "floor", (t) => DG.fight({ t }), [0, 200, 1080, 1640], 8, 145, { y: 1500 });
 const want = process.argv.slice(2); for (const j of !want.length || want[0] === "all" ? Object.keys(JOBS) : want) await JOBS[j]();
