@@ -1,0 +1,14 @@
+# T1 proof board. Strips at 12 fps looked at, 26 Dec 2026: every line below is one smooth move of a hand with its whole arm, no swap.
+intended S08 * gran*  her hand comes from the top edge, works finger after finger, leaves by the top edge; arm and torn sleeve are drawn to the edge
+intended S09 * boy*  the small hand shoots up out of the black and is gone again (story: "is gone")
+intended S10B ARM_POP gran*  she comes down in .7 s with an ease, then stops dead
+intended S11 HAND_EDGE gran*  the hand leaves by the top edge with its arm
+intended S15 * gran*  takes one from the bowl and goes up out of the frame
+intended S17A * gran*  winding, 2 rounds in 1.3 s; both arms run to the frame edge with sleeves
+intended S20 * gran*  "faster and faster": two takes in 1.8 s
+intended S22 ARM_POP boy*  his arm comes in from the left edge
+intended S24 WRIST_BEND gran*  pinching fingers hang down from a high wrist like a spider: her way of holding the thread
+intended S24 * gran*  hand over hand: one lets go while the other holds; faster when it comes loose
+intended S27B * *  small hand lays the teeth in and drops; big hand goes up
+intended S37 HAND_POP gran*  the palm smacks flat on the door in .25 s, the wrist stays
+intended S38 HAND_EDGE gran*  the claw comes in from the right edge; its arm runs off there
