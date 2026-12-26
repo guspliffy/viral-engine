@@ -2,8 +2,8 @@
 // ============================== USAGE ==============================
 //   import * as TC from "./folklore/cast/tg-closeups.mjs";   TL.resetIds(), TL.mood() first. Every function is pure in (state, t) and returns { back, front, svg, at } in px of its TP view. svg = everything; back / front when something goes between.
 //   COPY THE CALLS WITH THEIR TIMES from tg-hands-proof.mjs MOVES. Things in the hands (peanut, teeth, thread, bow) are drawn here with P1's functions: don't draw them again. NOT drawn: bowl, glass, lamp, rail, faces, table.
-//   nut8({ lay 0..1, close 0..1 (finger by finger), away 0..1 (her hand pats and goes), open 0..1, t })      NUT, 8. Until open the thing is only a dark shape. -> girl, gran (svg parts), at.nut, at.fist
-//   edge9({ hand 0..1 (comes down), beckon 0..1, small 0..1 (his hand comes up: 1 = at her palm, back to 0), laid 0 | 1 (switch it while small = 1), up 0..1 (closes, goes up), thing: "nut" | "teeth", claws, t })      EDGE, 9, 27B
+//   nut8({ lay 0..1, close 0..1 (finger by finger), away 0..1 (her hand pats and goes), open 0..1, shade 0..1 (the shadow of the fingers runs over palm and thing), t })      NUT, 8. Until open the thing is only a dark shape. -> girl, gran (svg parts), at.nut, at.fist
+//   edge9({ hand 0..1 (comes down), beckon 0..1, small 0..1 (his hand comes up: 1 = at her palm, back to 0), laid 0 | 1 (switch it while small = 1), up 0..1 (closes, goes up), thing: "nut" | "teeth", claws, kidFrom [x, y] (where his fingertips start), arm: (wrist) => ({ from, via }) (his shoulder and elbow: the sleeve goes on whole, no fade), t })      EDGE, 9, 27B
 //   feed({ view: "BOYF" | "UNDER" | "TWO" | "TWIG" | "FACEDOWN", at: [x, y, w] (instead of the view's ghand), u 0..1 (comes down), open 0..1 (0 fist), claws 0..1 | [first, 2nd, 3rd, little, thumb], take 0..1 (moves to `to` and closes on it),
 //         to: [x, y] (the thing: a peanut in his fingers or in the bowl; each view has a default), has 0 | 1 (she holds it: switch it at take = 1 and leave out P1's / K1's nut in the same frame), nut: { ang, seed }, nutW, up 0..1 (goes, with it), t })
 //         palm up, claws towards his cheek; with claws they are pincers, without them finger tips.   clawCheek(o) = feed({ view: "BOYF", ...o }), 11, 28.   10B, 15, 19 the same with their view.
@@ -17,7 +17,7 @@
 //   wristGrab({ u 0..1, at: [x, y], w, dir, from: [x, y, half, deg] = G1's at.cuffL / cuffR, t })      BEDOUT: back, K1's arm, front
 //   door37({ u 0..1 (the arm pushes the door), flat 0..1, t })      SHUT: over everything; the arm comes in over us from the upper left, two elbows
 //   claw38({ u 0..1, t })      LAST: over her face, behind the boy's hand
-//   eat35({ view: "TALL" | "END", chew 0..1 (= x.chew.pulse), flick 0..1 (36: the bitten end twitches), lower 0..1 (36B: she lets it sink), mouth: [x, y] = G1's at.mouth, cuffL, cuffR (G1's), elbowL, elbowR [x, y] (36: the elbows rest out on the quilt, so the wrist does not fold), cam (TALL: camera px, leaves out what is not seen; needed for the weight), t })
+//   eat35({ view: "TALL" | "END", chew 0..1 (= x.chew.pulse), flick 0..1 (36: the bitten end twitches), lower 0..1 (36B: she lets it sink), mouth: [x, y] = G1's at.mouth, cuffL, cuffR (G1's), elbowL, elbowR [x, y] (36: the elbows rest out on the quilt, so the wrist does not fold), slack: [[x, y], ...] (TALL: another way on the floor, from the rail on), let 0..1 (END: the hands open), drop 0..1 (the tail falls on the quilt), slide 0..1 (it goes over the edge), cam (TALL: camera px, leaves out what is not seen; needed for the weight), t })
 //         back = the tail (G1's teeth go over it), front = both hands. One unbroken line: bitten end, hand, mouth, hand, blanket, rail, floor, loose loop.
 //   wind24({ u (counts up all the time: 1 = both hands once), tight 0..1, loose 0..1, fromL, fromR = G1's cuffs, t })      WIND: hands, thread and the thread pulled in so far. Keep u continuous.
 //   Weight KB: thread17 210, eat35 230-310 with cam (no cam 320), END 220, wind24 150, nut8 130, ankle 100, feed 95, edge9 90-170, wristGrab 65, kid hands 45.
@@ -38,11 +38,13 @@ const step4 = (u, i) => ss(i * 0.22, i * 0.22 + 0.32, u);
 function form(d, col, w, inside = "", mv = null) { const id = TL.uid("c"), L = lightDir(), m = mv ?? [L[0] * w * 3, L[1] * w * 3]; return `<g fill="${E.ink}" stroke="${E.ink}" stroke-width="${f1(w * 2)}" stroke-linejoin="round"><path d="${d}"/><path d="${d}" transform="translate(${f1(w * 0.35)} ${f1(w * 0.45)})"/></g><defs><path id="${id}" d="${d}"/></defs><clipPath id="${id}c"><use href="#${id}"/></clipPath><use href="#${id}" fill="${col.s}"/><g clip-path="url(#${id}c)"><use href="#${id}" x="${f1(m[0])}" y="${f1(m[1])}" fill="${col.f}"/>${inside}</g>`; }
 
 // ============================== NUT (8): her daughter's daughter's hand, and what is laid in it
-export function nut8({ lay = 0, close = 0, open = 0, away = 0, t = 0 } = {}) {
+export function nut8({ lay = 0, close = 0, open = 0, away = 0, shade = 0, t = 0 } = {}) {
   const [kx, ky, kw] = V.NUT.khand, gw = V.NUT.ghand[2], sw = tremor(t, 1.4), tuck = 1 - open, cu = [0, 1, 2, 3].map((i) => Math.max(0.12, lerp(0.12, 0.98, step4(close, i)) * lerp(1, 0.1, ss(0.1 * (3 - i), 0.7 + 0.1 * (3 - i), open)))), th = lerp(0.1, 0.95, ss(0.82, 1, close)) * (1 - ss(0, 0.5, open));
   const press = 10 * Math.sin(Math.PI * clamp(lay * 1.0)) * (lay > 0.9 ? 1 : 0), ko = { who: "girl", x: kx + sw[0], y: ky + sw[1] + press, w: kw, dir: -62, side: "palm", hand: "L", curl: [...cu, th], cup: 1.1, from: [-60, 1840], via: [230, 1610], sleeve: 0.02 };
   const K0 = solve(KID, ko), shut = ss(0.35, 0.95, close) * (1 - ss(0.1, 0.75, open)), seat = K0.P([lerp(-0.02, 0.2, shut), 0.04, 0.12]).slice(0, 2), dark = 1 - ss(0.05, 0.5, open), nw = kw * lerp(0.6, 0.4, shut), shell = lay > 0.55 ? nutIn(seat, nw, 24) + (dark > 0.02 ? `<g opacity="${f1(dark * 0.9)}">${fill(caps([[seat[0] - nw * 0.28, seat[1] - nw * 0.12, nw * 0.25], [seat[0] + nw * 0.28, seat[1] + nw * 0.12, nw * 0.23]]), mix(M.nutD, E.ink, 0.55))}</g>` : "") : "";
-  const K = kidHand({ ...ko, hold: shell });
+  // shade: the shadow of her hand and of the closing fingers runs over the palm and takes the thing with it
+  const cast = shade > 0.01 ? (() => { const q = [[0.56, -0.36], [0.6, 0], [0.55, 0.36], [lerp(0.5, 0.12, shade), 0.4], [lerp(0.48, -0.2, shade), 0.26], [lerp(0.5, -0.3, shade), 0.02], [lerp(0.5, -0.22, shade), -0.24], [lerp(0.52, 0.1, shade), -0.38]].map(([a, b]) => K0.P([a, b, 0.05]).slice(0, 2)); return fill(path(q), mix(mix(M.nutD, E.ink, 0.62), kSkin().s, 0.12), Math.min(1, shade * 3)); })() : "";
+  const K = kidHand({ ...ko, hold: shell + cast });
   let G = { back: "", front: "", svg: "" };
   if (away < 1) { // she lays it in under her own hand, then pushes finger after finger shut, pats, goes
     const down = ss(0, 0.75, lay), i = clamp(close * 4.2, 0, 3), a = Math.floor(i), b = Math.min(3, a + 1), tipK = l2(K0.at.pads[a], K0.at.pads[b], ss(0.35, 1, i - a)), over = [seat[0] + 6, seat[1] - 14], goal = add(l2(over, add(tipK, [18, -26]), ss(0, 0.26, close)), [lerp(130, 0, down) + 300 * ss(0, 1, away), lerp(-900, 0, down) - 1250 * ss(0, 1, away) - 26 * Math.abs(Math.sin(close * Math.PI * 4)) * (close < 1 ? 1 : 0)]), pin = 1 - ss(0.72, 1, lay) * 0.75, br = breathe(t, 1.5);
@@ -52,12 +54,12 @@ export function nut8({ lay = 0, close = 0, open = 0, away = 0, t = 0 } = {}) {
 }
 
 // ============================== EDGE (9, 27B, C)
-export function edge9({ hand = 1, small = 0, laid = 0, up = 0, t = 0, thing = "nut", claws = 0, beckon = 0 } = {}) {
+export function edge9({ hand = 1, small = 0, laid = 0, up = 0, t = 0, thing = "nut", claws = 0, beckon = 0, kidFrom = null, arm = null } = {}) {
   const [gx, gy, gw] = V.EDGE.ghand, [kx, ky, kw] = V.EDGE.khand, br = breathe(t, 2), y = gy - (1 - ss(0, 1, hand)) * 1100 - ss(0, 1, up) * 1200, grip = ss(0, 0.28, up), teethIn = thing === "teeth", bk = beckon * 34 * Math.max(0, Math.sin(t * 5));
   const go = { x: gx + br[0], y: y + br[1], w: gw, dir: 38, side: -52, hand: "R", open: lerp(0.86, 0.3, grip), curl: grip > 0 ? undefined : undefined, cup: 1.2, claws, wag: [bk, 0, 0, 0, 0], from: [gx - 170, y - 1250], bend: 0.05, joints: undefined, sleeve: 520, stripes: 0.45 };
   const G0 = solve(GRAN, go), seat = G0.P([0.0, -0.02, 0.2]).slice(0, 2), gw2 = gw * 0.62, thingAt = (p) => teethIn ? PR.teeth({ x: p[0], y: p[1], w: 210, ang: -12, open: 0.25 }) : nutIn(p, gw2 * 0.8, -30);
   const G = reach({ ...go, hold: laid ? thingAt(seat) : "" }); let K = null;
-  if (small > 0 && up < 1) { const s = ss(0, 1, small), g = add(l2([kx + 60, ky + 640], laid ? add(seat, [26, 150]) : add(seat, [10, -4]), s), tremor(t, 2)), a = aim({ who: "boy", w: kw, dir: -82, side: -38, hand: "L", pinch: laid ? 0.45 : 1, curl: [0.3, 0.3, 0.6, 0.7, 0.3], from: [kx + 200, 2080], sleeve: 0.75, wide: 0.86 }, "pinch", g, KID); K = kidHand({ ...a, from: [a.x + 210, a.y + 860], via: [a.x + 30, a.y + 430], fadeY: [a.y + 170, a.y + 620], hold: laid ? "" : thingAt(g), pose: "pinch" }); }
+  if (small > 0 && up < 1) { const s = ss(0, 1, small), g = add(l2(kidFrom ?? [kx + 60, ky + 640], laid ? add(seat, [26, 150]) : add(seat, [10, -4]), s), tremor(t, 2)), a = aim({ who: "boy", w: kw, dir: -82, side: -38, hand: "L", pinch: laid ? 0.45 : 1, curl: [0.3, 0.3, 0.6, 0.7, 0.3], from: [kx + 200, 2080], sleeve: 0.75, wide: 0.86 }, "pinch", g, KID); K = kidHand({ ...a, ...(arm ? arm(solve(KID, a).at.wrist) : { from: [a.x + 210, a.y + 860], via: [a.x + 30, a.y + 430], fadeY: [a.y + 170, a.y + 620] }), hold: laid ? "" : thingAt(g), pose: "pinch" }); }
   return { back: G.back, front: G.front, svg: G.svg + (K ? K.svg : ""), gran: G.svg, boy: K ? K.svg : "", at: { palm: seat, gran: G.at, boy: K?.at } };
 }
 
@@ -131,12 +133,20 @@ export function claw38({ u = 1, t = 0 } = {}) {
 }
 
 // ============================== TALL (35) + END (36): the tail in both hands, like corn
-export function eat35({ t = 0, chew = 0, view = "TALL", flick = 0, mouth = null, lower = 0, cuffL = null, cuffR = null, cam = null, elbowL = null, elbowR = null } = {}) {
+export function eat35({ t = 0, chew = 0, view = "TALL", flick = 0, mouth = null, lower = 0, cuffL = null, cuffR = null, cam = null, elbowL = null, elbowR = null, slack = null, let: go = 0, drop = 0, slide = 0 } = {}) {
   const v = V[view], tall = view === "TALL", [lx, ly, lw] = v.ghandL, [rx, ry, rw] = v.ghandR, m = mouth ?? (tall ? [540, 880] : [540, 800]), w = tall ? 150 : 76, dy = lower * (tall ? 120 : 60) + 5 * chew, tw = tall ? 7 * Math.sin(chew * Math.PI) : 3 * Math.sin(chew * Math.PI);
   const fa = 172 + 62 * flick, hx = [lx - lw * 0.1, ly - lw * 0.22 + dy], ln = lw * (tall ? 0.66 : 0.95), end = pol(hx, fa, ln), pts = [end, pol(hx, lerp(176, fa, 0.55), ln * 0.5), [lx + lw * 0.3, ly - lw * 0.28 + dy], [m[0], m[1] + dy + tw], [rx - rw * 0.3, ry - rw * 0.26 + dy], [rx + rw * 0.5, ry + rw * 0.35 + dy]];
   const L = v.loop, down = tall ? [[rx + rw * 0.62, ry + 420], [rx - 60, 1780], [rx - 330, 2180], [rx - 390, 2560], [rx - 300, 2840], [545, 3080], [L[0] + 60, L[1] + 175], [L[0] - 150, L[1] + 190], [L[0] - L[2] - 60, L[1] + 40], [L[0] - 130, L[1] - 130], [L[0] + 90, L[1] - 150], [L[0] + 215, L[1] - 10], [L[0] + 120, L[1] + 140], [L[0] - 30, L[1] + 235], [L[0] + 90, L[1] + 330]] : [[rx + rw * 0.5, ry + 170], [rx + 30, ry + 330], [rx - 20, ry + 520], [rx + 70, ry + 800]];
-  const T = tail({ pts: [...pts, ...down], w, bitten: false, bittenAt: "root", tip: tall ? 0.15 : 0, wave: 0, t, seed: 5, win: cam === null ? null : [cam - 130, cam + 2050] }); if (cam !== null && cam > ly + lw * 4) return { back: T.svg, front: "", svg: T.svg, tail: T.svg, hands: "", at: { end, loop: L, mouth: m, along: T.at.along } };
-  const c = { w: lw, side: 180, claws: tall ? 0.55 : 0.5, stripes: 1, curl: [0.46, 0.5, 0.54, 0.6, 0.75], thumbOver: false }, sq = 0.05 * Math.sin(chew * Math.PI), Lh = reach({ ...c, w: lw, x: lx - lw * 0.06, y: ly + lw * 0.42 + dy, dir: -68, hand: "L", curl: c.curl.map((q) => q + sq), from: cuffL ?? [lx - lw * (tall ? 1.6 : 1.15), ly + lw * (tall ? 2.6 : 1.75), lw * 0.3, -60], bend: 0.12, ...(elbowL ? { joints: [elbowL] } : {}) }), Rh = reach({ ...c, w: rw, x: rx + rw * 0.06, y: ry + rw * 0.42 + dy, dir: -112, hand: "R", curl: c.curl.map((q) => q + sq), from: cuffR ?? [rx + rw * (tall ? 1.6 : 1.15), ry + rw * (tall ? 2.6 : 1.75), rw * 0.3, -120], bend: -0.12, ...(elbowR ? { joints: [elbowR] } : {}) });
+  if (slack) down.splice(5, down.length - 5, ...slack);
+  // 36: she lets go. The line she held falls on the quilt (drop), then its own weight pulls it over the edge (slide): the same line, moved on along the way it lies
+  let line = [...pts, ...down]; const HP = go || drop ? 1 : 0;
+  if (drop > 0) {
+    const q0 = v.quilt ?? 1230, lie = [[lx - 60, q0 + 26], [lx + 40, q0 + 52], [lx + 130, q0 + 30], [m[0] + 6, q0 + 44], [rx - 60, q0 + 22], [rx + 20, q0 + 70], ...down], seq = line.map((p, i) => l2(p, lie[i], clamp(drop * (i === 3 ? 1.12 : i < 3 ? 1 + 0.05 * i : 1)))), A = [0]; for (let i = 1; i < seq.length; i++) A.push(A[i - 1] + dist(seq[i], seq[i - 1]));
+    const L_ = A[A.length - 1], ex = pol(seq[seq.length - 1], 86, 1400), at = (d) => { if (d >= L_) return l2(seq[seq.length - 1], ex, (d - L_) / 1400); let j = 0; while (A[j + 1] < d) j++; return l2(seq[j], seq[j + 1], (d - A[j]) / (A[j + 1] - A[j] || 1)); };
+    line = slide > 0 ? Array.from({ length: 12 }, (_, i) => at(slide * L_ + i / 11 * L_)).map((p) => p.slice(0, 2)) : seq;
+  }
+  const T = tail({ pts: line, w, bitten: false, bittenAt: "root", tip: tall ? 0.15 : 0, wave: 0, t, seed: 5, win: cam === null ? null : [cam - 130, cam + 2050] }); if (cam !== null && cam > ly + lw * 4) return { back: T.svg, front: "", svg: T.svg, tail: T.svg, hands: "", at: { end, loop: L, mouth: m, along: T.at.along } };
+  const c = { w: lw, side: 180, claws: tall ? 0.55 : 0.5, stripes: 1, curl: [0.46, 0.5, 0.54, 0.6, 0.75], thumbOver: false }, sq = 0.05 * Math.sin(chew * Math.PI), Lh = reach({ ...c, w: lw, x: lx - lw * 0.06, y: ly + lw * 0.42 + dy, dir: -68, hand: "L", curl: c.curl.map((q) => lerp(q + sq, 0.1, go)), ...(HP ? { spread: 0.3 + 0.9 * go } : {}), from: cuffL ?? [lx - lw * (tall ? 1.6 : 1.15), ly + lw * (tall ? 2.6 : 1.75), lw * 0.3, -60], bend: 0.12, ...(elbowL ? { joints: [elbowL] } : {}) }), Rh = reach({ ...c, w: rw, x: rx + rw * 0.06, y: ry + rw * 0.42 + dy, dir: -112, hand: "R", curl: c.curl.map((q) => lerp(q + sq, 0.1, go)), ...(HP ? { spread: 0.3 + 0.9 * go } : {}), from: cuffR ?? [rx + rw * (tall ? 1.6 : 1.15), ry + rw * (tall ? 2.6 : 1.75), rw * 0.3, -120], bend: -0.12, ...(elbowR ? { joints: [elbowR] } : {}) });
   // 36: the bitten end twitches by itself in her left hand
   return { back: T.svg, front: Lh.svg + Rh.svg, svg: T.svg + Lh.svg + Rh.svg, tail: T.svg, hands: Lh.svg + Rh.svg, at: { end, loop: L, mouth: m, along: T.at.along } };
 }
