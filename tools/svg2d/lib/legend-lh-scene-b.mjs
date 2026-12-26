@@ -142,7 +142,7 @@ F.girls35 = (q) => {
 };
 S[35] = (t, x) => {
   const s = x.s, a = mk(x, "THUMP"), j = thumpY(s, a), u = clamp((s - a + 0.1) / 0.2);
-  return ["girls35", { t, u, lamp: 1 - 0.4 * pulse(s, a, 0.3), dust: clamp((s - a) / 0.9), left: { expr: { from: "crying", to: "terror", u: seg(s, a + 0.1, a + 0.5) }, headYaw: tk(s, [[0, 6], [a + 0.35, 6], [a + 1.15, 62]]), pitch: tk(s, [[a + 0.35, 0], [a + 1.15, 16]]), look: tk(s, [[a + 0.15, [0, 0.4]], [a + 0.4, [0.9, 0.7]]]), u: 0.75, tear: 0.9 },
+  return ["girls35", { t, u, lamp: 1 - 0.4 * pulse(s, a, 0.3), dust: clamp((s - a) / 0.9), left: { expr: { from: "crying", to: "terror", u: seg(s, a + 0.1, a + 0.5) }, headYaw: tk(s, [[0, 6], [a + 0.35, 6], [a + 1.15, 62]]), pitch: tk(s, [[a + 0.35, 0], [a + 1.15, 16]]), look: tk(s, [[a + 0.15, [0, 0.4]], [a + 0.4, [0.9, 0.7]]]), u: 0.75, tear: 0.9, blink: Math.sin(Math.PI * clamp((s - a - 0.3) / 0.16)) },
     right: { expr: { from: "crying", to: "commandCalm", u: seg(s, a - 0.16, a - 0.02) }, headYaw: tk(s, [[0, -6], [a, 0]]), look: [0, 0.1], tear: 0.5 * (1 - seg(s, a - 0.1, a + 0.4)), blink: 0 }, cam: [lerp(1.13, 1.2, s / x.d), [500, 1180], 0, j] }];
 };
 // 31 36A 38A DOGFACE -------------------------------------------------------------------------------------------------------------------
@@ -165,7 +165,7 @@ S[32] = (t, x) => {
 F.faces = (q) => { const v = V.TWOFACES, R = RM.room("TWOFACES", { t: q.t }), a = PP.person({ ...v.who.left, owner: "real", legs: false, t: q.t, light: LOWL, ...q.left }), b = PP.person({ ...v.who.right, owner: "copy", legs: false, t: q.t, light: LOWL, ...q.right }); return R.back + R.mid + b.svg + a.svg + R.front + R.light; };
 S[33] = (t, x) => {
   const s = x.s, w = wd(x, "L21", 0), e = ve(x, "L21"), th = 0.5, sob = (k) => 0.35 + 0.3 * hz(s, 1.7, k);
-  return ["faces", { t, left: { expr: { from: "crying", to: "clever", u: seg(s, th, th + 0.28) }, tear: 1, shake: 0.5 * (1 - seg(s, th, th + 0.2)), talk: x.talk("L21", t), look: tk(s, [[th, [0, 0.35]], [th + 0.1, [0.25, -0.1]], [w - 0.22, [0.2, -0.05]], [w - 0.08, [0.05, 0.9]]]), pitch: tk(s, [[w - 0.25, 0], [w, 7]]), headYaw: tk(s, [[th, 10], [w, 5]]) },
+  return ["faces", { t, left: { blink: Math.sin(Math.PI * clamp((s - th + 0.05) / 0.16)), expr: { from: "crying", to: "clever", u: seg(s, th, th + 0.28) }, tear: 1, shake: 0.5 * (1 - seg(s, th, th + 0.2)), talk: x.talk("L21", t), look: tk(s, [[th, [0, 0.35]], [th + 0.1, [0.25, -0.1]], [w - 0.22, [0.2, -0.05]], [w - 0.08, [0.05, 0.9]]]), pitch: tk(s, [[w - 0.25, 0], [w, 7]]), headYaw: tk(s, [[th, 10], [w, 5]]) },
     right: { expr: { from: "crying", to: "stopped", u: 0.75 * seg(s, w + 0.2, w + 0.5) }, tear: 1, shake: 0.5 * (1 - seg(s, w + 0.15, w + 0.3)), look: tk(s, [[w + 0.2, [0, 0.35]], [w + 0.34, [-0.95, 0.05]]]), headYaw: tk(s, [[w + 0.3, -10], [w + 0.9, -24]]), blink: 0 } }];
 };
 // 34, 38B DOORDOG ----------------------------------------------------------------------------------------------------------------------
