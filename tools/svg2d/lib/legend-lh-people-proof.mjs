@@ -48,7 +48,7 @@ if (process.argv[1]?.endsWith("legend-lh-people-proof.mjs")) {
     await snap([{ svg: ref("p1"), label: "p1" }, S("1 lies", "ours")], `${dir}/girl-vs-p1.jpg`, { w: 590, cols: 2, crop: [180, 480, 720, 1000] });
     await snap([{ svg: ref("p5"), label: "p5" }, S("30 two", "ours, soles on LP floor"), S("30 at LP k", "ours at LP k 220")], `${dir}/pair-vs-p5.jpg`, { w: 395, cols: 3, crop: [140, 560, 800, 1100] });
     await snap([{ svg: ref("p8"), label: "p8" }, S("36 cover", "ours")], `${dir}/smile-vs-p8.jpg`, { w: 590, cols: 2, crop: [60, 440, 1000, 1200] });
-  } else if (what === "poses") await snap(Object.keys(SHOTS).filter((n) => /^\d/.test(n) && !n.includes("LP")).map((n) => S(n)), `${dir}/poses.jpg`, { w: 144, cols: 8 });
+  } else if (what === "poses") await snap(Object.keys(SHOTS).filter((n) => /^\d/.test(n) && !n.includes("LP")).map((n) => S(n)), `${dir}/poses.jpg`, { w: 190, cols: 6 });
   else if (what === "close") await snap([S("hangHand"), S("hangHand", "licked", 0.55, 1), S("heldHands"), S("keyHand", "key .2", 0.5, 0.2), S("keyHand", "key .55", 0.5, 0.55), S("keyHand", "key 1"), S("23 palm", "23 open .3", 0.5, 0.3), S("23 palm"), S("24 five"), S("38 eyes")], `${dir}/closeups.jpg`, { w: 236, cols: 5 });
   else if (what === "strips") {
     await snap(Array.from({ length: 10 }, (_, i) => S("35 drops", `${i}`, i / 12, i / 9)), `${dir}/strip-haunches.jpg`, { w: 236, cols: 5, crop: [80, 560, 920, 1100] });
