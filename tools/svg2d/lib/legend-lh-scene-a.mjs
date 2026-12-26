@@ -1,3 +1,219 @@
-// Which one is your dog?: shots 1-22, the full pictures and their movement.
-export const HAS = [];
-export function draw(shot, t, x) { return ""; }
+// Which one is your dog?: SHOTS 1-22 (the hand, the tongue, two dogs, the wrong one goes, the tongue gets smaller): the full pictures and their movement. Composer SA (Opus 5.6), 26 Dec 2026.
+// ============================== USAGE ==============================
+//   board.mjs calls draw(shot, t, x) -> svg body (set, people, dogs, light). HAS = the shots that stand. The board adds mood, grade, vignette, grain, captions.
+//   x = the board's kit: s (seconds in the shot), d (its length), framing f0 f1, word(id, n), voEnd(id), talk(id, t), mark(name, i), marks(name). No board time and no shot length is typed below.
+//   One function per camera takes a plain STATE; SHOT[n](t, x) moves it.
+//   For SB (34, 38B): doordog(state) = the DOORDOG picture, see its own header below.     lickU / lickHit = the clock of every tongue.
+// ===================================================================
+import * as LH from "./legend-lh-look.mjs";
+import * as LP from "./legend-lh-plan.mjs";
+import * as PP from "./legend-lh-people.mjs";
+import * as DG from "./legend-lh-dog.mjs";
+import * as LT from "./legend-lh-thing.mjs";
+import * as RM from "./legend-lh-room.mjs";
+import * as RP from "./legend-lh-props.mjs";
+const { M, E, INK, hash, mix } = LH, V = LP.VIEWS;
+
+// ---------------------------------------------------------------- movement
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, u) => a + (b - a) * u, sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+const seg = (s, a, b) => sm((s - a) / (b - a));                                            // soft in and out
+const snap = (s, a, b) => 1 - (1 - clamp((s - a) / (b - a))) ** 3;                          // full speed at once, comes to rest
+const rush = (s, a, b) => clamp((s - a) / (b - a)) ** 2;                                    // gathers speed
+const mixV = (a, b, u) => (Array.isArray(a) ? a.map((v, i) => mixV(v, b[i], u)) : lerp(a, b, u));
+const tk = (s, K, f = sm) => { if (s <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (s < K[i][0]) return mixV(K[i - 1][1], K[i][1], f((s - K[i - 1][0]) / (K[i][0] - K[i - 1][0]))); return K[K.length - 1][1]; };
+const ex = (s, K, d = 0.22) => { let i = 0; while (i < K.length - 1 && s >= K[i + 1][0]) i++; return i === 0 ? K[0][1] : { from: K[i - 1][1], to: K[i][1], u: clamp((s - K[i][0]) / (K[i][2] ?? d)) }; };      // [[from second, expression, (blend)], ..]: a blend must be over before the next begins
+const hz = (s, f, p = 0) => Math.sin(s * f * 6.2832 + p), pulse = (s, a, len, up = 0.05) => (s < a ? 0 : clamp((s - a) / up) * Math.exp(-Math.max(0, s - a - up) / len * 3));
+const w = (x, id, n) => (x.word(id, n) ?? x.at(id) ?? x.t0) - x.t0, ve = (x, id) => x.voEnd(id) - x.t0, mk = (x, n, i = 0) => x.mark(n, i) - x.t0, f1 = (v) => (+v).toFixed(1);
+const all = (x, n) => { const L = []; for (let i = 0; x.mark(n, i) !== undefined; i++) L.push(x.mark(n, i)); return L; };
+// THE LICK: on a mark the tongue lies on the wrist (0), drags .35 s down to the fingers (.62), then goes back and is there again at the next mark (1)
+export const lickU = (x, t, L = all(x, "lick")) => { let i = -1; while (i + 1 < L.length && L[i + 1] <= t + 1e-6) i++; const a = L[i], b = L[i + 1]; if (a === undefined) return 1 - 0.38 * clamp((b - t) / 0.35); if (t - a < 0.35) return 0.62 * (t - a) / 0.35; const g = b === undefined ? 9 : b - a - 0.35, back = Math.min(g, 0.6); return b === undefined ? 0.62 : 0.62 + 0.379 * clamp((t - (b - back)) / back); };
+export const lickHit = (x, t, len = 0.5, L = all(x, "lick")) => L.reduce((m, a) => Math.max(m, pulse(t, a, len)), 0);       // 0..1 how hard the skin is pressed just now
+export const lickN = (x, t, L = x.marks("lick")) => L.reduce((n, a) => n + sm((t - a) / 0.35), 0);                          // how many licks have landed in this shot, soft
+const shake = (t, hit, a = 9) => [hit * a * Math.sin(t * 95), hit * a * 0.8 * Math.cos(t * 81)];
+// ---------------------------------------------------------------- picture
+const G = (s, tr) => `<g transform="${tr}">${s}</g>`, cam = (z, at, s, dx = 0, dy = 0) => G(s, LP.push(z, at, dx, dy)), box = `x="-130" y="-130" width="1340" height="2180"`;
+const LAMP = { from: [170, 560], col: E.lampPool, a: 0.35 }, FLOOR = { from: [900, 1600], col: E.lampPool, a: 0.45 }, FLOORL = { from: [420, 1640], col: E.lampPool, a: 0.45 }, RIMD = { rim: E.rimWarm, rimFrom: [1, -0.4] };
+const dogDrop = (t, mark, at) => t - mark + at;
+const motes = (t, x0, y0, x1, y1, n = 16, a = 0.5, seed = 1) => { let s = ""; for (let i = 0; i < n; i++) { const u = ((hash(seed + i * 3.1) + t * (0.012 + 0.02 * hash(i + seed))) % 1), px = lerp(x0, x1, hash(seed + i * 7.7)) + 14 * Math.sin(t * 0.7 + i), py = lerp(y1, y0, u), f = Math.min(1, u * 5, (1 - u) * 5); s += `<circle cx="${f1(px)}" cy="${f1(py)}" r="${f1(1.6 + 2.6 * hash(i * 5 + seed))}" fill="${E.lampCore}" opacity="${(a * f * (0.4 + 0.6 * hash(i * 9 + seed))).toFixed(2)}"/>`; } return s; };
+
+const SHOT = {};
+// =====================================================================================================================================
+// THE HAND: 1, 21 (FLOOR)
+// =====================================================================================================================================
+export const PUSH1 = { z: (u) => lerp(1, 1.05, u), at: [470, 1250] };                      // 1 and 21: toward the muzzle
+function floorF(q) {   // q: t, u (push), lick, hit, smile, dog {..} | null, shut, back (backInDark state)
+  const v = V.FLOOR, t = q.t, R = RM.room("FLOOR", { t, lampDown: q.shut ? 1 : 0, door: q.shut ? 0 : 1, lamp: q.lamp ?? 1, gapLight: q.gapLight ?? 1 }), hand = [v.hand[0] + 3 * q.hit, v.hand[1] + 8 * q.hit];
+  const g = PP.person({ ...v.who.girl, y: v.who.girl.y + (q.dy ?? 0), t, pose: "lieEdge", expr: q.expr, blink: 0, talk: q.talk ?? 0, light: q.shut ? { from: [120, 1500], col: E.lampPool, a: 0.3 } : LAMP, hands: { right: { at: [hand[0] + (q.hx ?? 0), hand[1] + (q.hy ?? 0)], u: q.hit } } });
+  const m = q.shut ? LT.backInDark({ lick: q.lick, hand, t, breath: q.breath }) : LT.muzzle({ lick: q.lick, hand, t, light: q.light ?? 1, out: 1 });
+  const d = q.dog ? DG.dog({ ...v.who.dog, t, pose: "stand", ...RIMD, ...q.dog }).svg : "";
+  // her braid hangs over the quilt (which lies in R.front): the same girl once more, cut to the braid
+  const [bx, by, bk] = [v.who.girl.x, v.who.girl.y + (q.dy ?? 0), v.who.girl.k], id = LH.uid("sa"), ids = LH.uid("sa"), hem = [[-0.27, 0.5], [-0.375, 0.58], [-0.385, 0.95], [-0.36, 1.36], [-0.47, 1.42], [-0.6, 1.34], [-0.6, 0.95], [-0.615, 0.58], [-0.52, 0.42]].map(([a, b]) => [bx + a * bk, by + b * bk]);
+  const girl = `<g id="${id}">${g.svg}</g>`, braid = `<clipPath id="${ids}"><path d="${LH.smoothPath(hem, true)}"/></clipPath><g clip-path="url(#${ids})"><use href="#${id}"/></g>`;
+  return cam(PUSH1.z(q.u), PUSH1.at, R.back + d + RP.clipTo(R.at.gapOut, m.back) + R.mid + girl + m.front + R.front + (q.cover === false ? "" : braid) + R.light + motes(t, 150, 420, 700, 1000, 14, q.shut ? 0.25 : 0.45, 3));
+}
+SHOT[1] = (t, x) => { const s = x.s, n = lickN(x, t); return floorF({ t, u: s / x.d, lick: lickU(x, t), hit: lickHit(x, t), dy: 1.5 * hz(s, 0.3), expr: { name: "smileAsleep", ms: 0.92 + 0.05 * n, cheek: 0.3 + 0.06 * n }, dog: { look: [-0.3, 0.35], headYaw: -14 + 3 * seg(s, 1, 1.35), headRoll: tk(s, [[1.05, 0], [1.4, 4.6], [1.6, 4]]), earR: 0.7 * pulse(s, 1, 0.3), earL: 0.3 * pulse(s, 1.12, 0.3), wag: 0 } }); };
+
+// =====================================================================================================================================
+// HER FACE ON THE EDGE: 2, 22 (FACE)
+// =====================================================================================================================================
+function faceF(q) {   // q: t, z, lick, hit, expr, look, blink, shut, tongue: svg | null (22 draws its own)
+  const v = V.FACE, t = q.t, R = RM.room("FACE", { t, lampDown: q.shut ? 1 : 0, door: q.shut ? 0 : 1 }), hand = [v.hand[0] + (q.hx ?? 0) + 4 * q.hit, v.hand[1] + (q.hy ?? 0) + 9 * q.hit];
+  const g = PP.person({ ...v.who.girl, y: v.who.girl.y + (q.dy ?? 0), t, pose: "lieEdge", roll: v.who.girl.roll + (q.roll ?? 0), headYaw: v.who.girl.yaw + (q.hyaw ?? 0), expr: q.expr, look: q.look, blink: q.blink, lids: q.lids, talk: 0, light: q.shut ? { from: [900, 1900], col: E.lampPool, a: 0.3 } : LAMP, hands: { right: { at: hand, u: q.hit } } });
+  const m = q.tongue ? { back: "", front: q.tongue(g, hand) } : LT.muzzle({ lick: q.lick, hand, k: 700, near: true, t });
+  return cam(q.z, q.at ?? [520, 900], R.back + R.mid + m.back + g.svg + m.front + R.front + R.light + motes(t, 60, 480, 1000, 1100, 12, q.shut ? 0.2 : 0.4, 9));
+}
+SHOT[2] = (t, x) => { const s = x.s; return faceF({ t, z: lerp(1, 1.05, s / x.d), lick: lickU(x, t), hit: lickHit(x, t), dy: 1.5 * hz(s, 0.3, 0.6), expr: ex(s, [[0, "smileAsleep"], [0.06, "dreamy", 0.34], [0.78, "stopped", 0.45]]), look: tk(s, [[0.3, [0, 0.1]], [0.55, [0.15, 0]], [0.8, [0.95, -0.28]]]), hyaw: 5 * seg(s, 0.55, 0.95), roll: -3 * seg(s, 0.6, 1.1), blink: 0 }); };
+
+// =====================================================================================================================================
+// OVER HER SHOULDER, THE DOOR: 3, 5 (OVERDOOR)
+// =====================================================================================================================================
+function overF(q) {   // q: t, z, at, dog, girl, shadow 0..1
+  const v = V.OVERDOOR, t = q.t, R = RM.room("OVERDOOR", { t, lampDown: 0, door: 1 }), d = DG.dog({ t, ...RIMD, rimFrom: [0.6, -1], ...q.dog }), gy = d.floor, c = d.at.chest?.[0] ?? q.dog.x;
+  const sh = q.shadow ? (() => { const L = q.shadow * 420, a = q.dog.k * 0.44, id = LH.uid("sa"); return `<linearGradient id="${id}" x1="0" y1="${f1(gy - 20)}" x2="0" y2="${f1(gy + L)}" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="${E.black}" stop-opacity=".62"/><stop offset="1" stop-color="${E.black}" stop-opacity=".3"/></linearGradient><path d="M${f1(c - a)} ${f1(gy - 30)}C${f1(c - a * 1.3)} ${f1(gy + L * 0.4)} ${f1(c - a * 1.9)} ${f1(gy + L * 0.6)} ${f1(c - a * 1.7)} ${f1(gy + L * 0.75)}C${f1(c - a * 2.2)} ${f1(gy + L * 0.8)} ${f1(c - a * 2)} ${f1(gy + L)} ${f1(c - a * 1.3)} ${f1(gy + L * 0.98)}C${f1(c - a * 0.7)} ${f1(gy + L * 1.1)} ${f1(c + a * 0.6)} ${f1(gy + L * 1.1)} ${f1(c + a * 0.9)} ${f1(gy + L * 0.98)}C${f1(c + a * 1.7)} ${f1(gy + L)} ${f1(c + a * 1.9)} ${f1(gy + L * 0.8)} ${f1(c + a * 1.4)} ${f1(gy + L * 0.74)}C${f1(c + a * 1.5)} ${f1(gy + L * 0.5)} ${f1(c + a * 1.2)} ${f1(gy + L * 0.3)} ${f1(c + a)} ${f1(gy - 30)}Z" fill="url(#${id})"/>`; })() : "";
+  const g = PP.person({ ...v.who.girl, t, pose: "behind", ...q.girl });
+  const [a, b] = q.inRoom ? [R.back + R.mid + sh + d.svg, ""] : [R.back + d.svg + R.mid, ""];
+  return cam(q.z, q.at, a + b + g.svg + R.front + R.light + motes(t, 400, 420, 920, 1300, 16, 0.6, 5), ...(q.off ?? []));
+}
+SHOT[3] = (t, x) => { const s = x.s, l = mk(x, "lick", all(x, "lick").findIndex((a) => a >= x.t0)), dr = mk(x, "drop"), j = pulse(s, l + 0.02, 0.55, 0.07), v = V.OVERDOOR.who;
+  return overF({ t, z: lerp(1, 1.045, s / x.d), at: [650, 760], dog: { ...v.dog, pose: "stand", t: s - dr + 1.4 * 40, look: [-0.35, 0.3], blink: 0, breathe: 1, earL: 0.25 * pulse(s, l, 0.4) }, girl: { x: v.girl.x + 16 * j, y: v.girl.y - 30 * j, roll: 6 * j, headYaw: v.girl.yaw - 8 * seg(s, l + 0.1, l + 0.5), sway: 0.25 * j, fly: 0.12 * j } }); };
+SHOT[5] = (t, x) => { const s = x.s, st = mk(x, "step"), v = V.OVERDOOR.who, u = seg(s, st - 0.42, st + 0.02), after = seg(s, st, st + 0.35), b = seg(s, st - 0.2, st + 0.5);
+  return overF({ t, z: lerp(1, 1.05, s / x.d), at: [630, 860], inRoom: true, shadow: lerp(0.55, 1, b), dog: { ...v.dogIn, x: lerp(652, 640, u), y: lerp(790, 860, u) + 10 * after, k: lerp(272, 310, u), pose: "walkIn", low: lerp(0.55, 1, seg(s, 0, st)), step: 0.25 * u, amt: 1, headPitch: 12, look: [-0.35, -0.55], expr: "alert", blink: 0 }, girl: { x: v.girl.x - 40 * b, y: v.girl.y + 14 * b, k: v.girl.k * (1 + 0.05 * b), lean: -4 * b, roll: -3 * b, sway: -0.12 * b } }); };
+
+// =====================================================================================================================================
+// SHE SITS UP BETWEEN THE TWO: 4, 6 (BEDSIDE)
+// =====================================================================================================================================
+function sideF(q) {   // q: t, z, at, bump, dog, girl, nose
+  const v = V.BEDSIDE, t = q.t, R = RM.room("BEDSIDE", { t, lampDown: 0, door: 1, bump: q.bump ?? 0 }), d = DG.dog({ ...v.who.dog, t, pose: "stand", ...RIMD, ...q.dog }), g = PP.person({ t, pose: "sitUp", light: LAMP, ...q.girl }), n = q.nose ? DG.nose({ t, light: { from: [300, 500] }, ...q.nose }) : null;
+  return cam(q.z, q.at, R.back + d.svg + R.mid + g.front + (n ? n.svg : "") + g.hands + R.front + R.light + motes(t, 120, 430, 760, 1250, 14, 0.5, 7));
+}
+SHOT[4] = (t, x) => { const s = x.s, bp = mk(x, "bump"), up = snap(s, -0.08, 0.3), v = V.BEDSIDE.who.girl, b = tk(s, [[bp, 0], [bp + 0.13, 1], [bp + 0.26, 0.86], [bp + 0.5, 0]]), dn = seg(s, bp + 0.05, bp + 0.22);
+  const y = v.y + 190 * (1 - up) - 34 * b + 3 * hz(s, 0.5), cx = v.x - 40 * (1 - up) - 10 * b;
+  return sideF({ t, z: lerp(1, 1.05, s / x.d), at: [560, 900], bump: b, dog: { look: [-0.7, 0.2], blink: 0 }, girl: { ...v, x: cx, y, roll: 16 * (1 - up) - 5 * b, headYaw: lerp(48, 30, dn), pitch: 14 * dn, bow: 6 * (1 - up), expr: ex(s, [[0, "stopped"], [0.08, "whisper", 0.2], [bp + 0.04, "whisperFear", 0.2]]), talk: x.talk("L02", t), look: tk(s, [[bp + 0.05, [0.85, -0.05]], [bp + 0.18, [0.35, 1]]]), sway: 0.2 * (1 - up) + 0.1 * b, hands: { right: { at: [cx - 60, y + 330 + 6 * hz(s, 0.5)], z: 0.75, pose: "fist", palm: "us" }, left: { at: [cx + 78, y + 385], z: 0.7, pose: "rest" } } } }); };
+SHOT[6] = (t, x) => { const s = x.s, no = mk(x, "nose"), li = all(x, "lick").map((a) => a - x.t0).find((a) => a > 0), v = V.BEDSIDE.who.girl6, slide = seg(s, no + 0.5, li - 0.15), up = seg(s, no - 0.12, no + 0.4), hit = pulse(s, li, 0.6), hand = [372 + 6 * hit, 1196 + 8 * hit];
+  return sideF({ t, z: lerp(1, 1.07, seg(s, 0, x.d)), at: [400, 1050], dog: { look: [-0.7, 0.2], blink: 0, headRoll: 3 * seg(s, 1, 1.4) }, nose: { x: lerp(170, 262, slide) + 8 * hit, y: 1138 + 14 * slide + 6 * hit, k: 460, u: up, sniff: 1 - 0.8 * seg(s, li - 0.1, li), lick: s < li - 0.14 ? undefined : clamp((s - li + 0.14) / 0.6), edge: 1340 }, girl: { ...v, y: v.y + 3 * hz(s, 0.45) - 12 * hit, headYaw: 56, bow: 3, expr: ex(s, [[0, "whisperFear"], [li + 0.06, "fear", 0.15]]), look: tk(s, [[li + 0.22, [0.9, -0.05]], [li + 0.5, [-0.95, 0.35]]]), blink: s > li ? 0 : undefined, idle: 1 - seg(s, li, li + 0.05), hands: { right: { at: hand, z: 0.1, pose: "rest", aim: [-0.9, -0.35, 0.2], palm: "down", pole: [-0.6, 0.6, -0.4] }, left: { at: [650, 1235], z: 0.7, pose: "rest" } } } }); };
+
+// =====================================================================================================================================
+// CLOSE: 7, 8
+// =====================================================================================================================================
+function closeF(q) { const t = q.t, R = RM.room("CLOSE", { t }), g = PP.person({ t, light: LAMP, ...q.girl }); return cam(q.z, q.at, R.back + g.svg + R.light + motes(t, 40, 500, 500, 1500, 10, 0.45, 13)); }
+SHOT[7] = (t, x) => { const s = x.s, v = V.CLOSE.who.girl, L = tk(s, [[0.12, [0.8, -0.25]], [0.24, [0.95, -0.35]], [0.52, [0.95, -0.35]], [0.66, [-0.85, 0.75]], [1.0, [-0.85, 0.75]], [1.14, [0.95, -0.35]], [1.36, [0.95, -0.35]], [1.5, [0, 0.05]]]), h = tk(s, [[0.55, 0], [0.8, 1], [1.05, 1], [1.3, 0], [1.4, 0], [1.6, 0.45]]);
+  return closeF({ t, z: lerp(1, 1.07, s / x.d), at: [540, 930], girl: { ...v, yaw: 0, headYaw: lerp(10, -12, h), pitch: 5 * Math.min(1, h * 1.6) * (s < 1.3 ? 1 : 0.4), roll: lerp(1.5, -2, h), expr: "fear", look: L, blink: pulse(s, 1.02, 0.12, 0.05) > 0.4 ? 1 : 0, idle: 0.3 } }); };
+SHOT[8] = (t, x) => { const s = x.s, v = V.CLOSE.who.girl8, si = w(x, "L05", 1), e = ve(x, "L05"), sw = pulse(s, e + 0.28, 0.35, 0.12), nod = pulse(s, si, 0.35, 0.07);
+  return closeF({ t, z: lerp(1.0, 1.05, s / x.d), at: [560, 960], girl: { ...v, x: v.x + 8 * seg(s, 0, 0.4) + 14 * seg(s, si - 0.1, si + 0.12), y: v.y + 6 * sw - 5 * nod, headYaw: 36, pitch: 3 * nod + 6 * sw, roll: -2 * nod, expr: ex(s, [[0, "whisperFear"], [si - 0.06, "whisper", 0.14], [e + 0.1, "fear", 0.3]]), talk: x.talk("L05", t), look: [0.9, -0.12], blink: sw > 0.55 ? 1 : 0, idle: 0.5 } }); };
+
+// =====================================================================================================================================
+// THE DOORWAY AT THE HEIGHT OF A DOG: 9, 18 here, 34 and 38B in scene-b
+// =====================================================================================================================================
+// doordog({ t, z, at, lampDown (0), lamp, bed: anything for RM.room("DOORDOG"), dog: { x, y, k, pose, .. = DG.dog options }, floor (screen y his paws must stand on: moves him up or down), dy (whole picture), off [dx, dy], inRoom: true = he stands on our side of the frame })
+//   -> svg.   DOORWAY: DOORSIT(s, sit) = his options for "sits at once" (rump lands at sit seconds);   DOORLEAVE(s, a, { d, back }) = he turns (1.1 s from a), walks out into the hall, d seconds in all, looks back once at a + back; near: true starts at dogNear
+export function doordog(q) {
+  const t = q.t, R = RM.room("DOORDOG", { t, lampDown: q.lampDown ?? 0, door: 1, lamp: q.lamp, ...(q.room ?? {}) }), d0 = q.dog, d = DG.dog({ t, ...RIMD, rimFrom: [0.4, -1], ...d0 }), up = q.floor === undefined ? 0 : q.floor - d.floor, b = up ? G(d.svg, `translate(0 ${f1(up)})`) : d.svg;
+  return cam(q.z ?? 1, q.at ?? [560, 900], q.inRoom ? R.back + R.mid + b + R.front + R.light : R.back + b + R.mid + R.front + R.light + motes(t, 300, 420, 860, 1450, 16, 0.5, 21), ...(q.off ?? []));
+}
+export const DOORSIT = (s, sit, o = {}) => ({ ...V.DOORDOG.who.dog, pose: "sit", u: clamp((s - sit + 0.3) / 0.52), wag: 0.9 * seg(s, sit + 0.22, sit + 0.34) * (1 - seg(s, sit + 0.95, sit + 1.1)), blink: 0, ...o });
+const FLOORY = (k) => 346 + 1.286 * k + 3.02 * k * 0.99;                                   // where a standing dog of size k has his paws in this camera
+export const DOORLEAVE = (s, a, o = {}) => {
+  const A = o.near ? V.DOORDOG.who.dogNear : V.DOORDOG.who.dog, T = clamp((s - a) / 1.1), go = clamp((s - a - 0.75) / Math.max(0.3, (o.d ?? 1.6) - 0.75)), k1 = o.k1 ?? 250, k = lerp(A.k, k1 / 0.8, go ** 1.15), ke = k * (1 - 0.2 * sm(T)), b = o.back === undefined ? 0 : seg(s, a + o.back, a + o.back + 0.18) * (1 - seg(s, a + o.back + 0.42, a + o.back + 0.62));
+  return { dog: { ...A, x: lerp(A.x, o.x1 ?? 640, sm(go)), y: A.y, k, pose: "walkAway", turn: T, step: Math.max(0, (s - a - 1.1) * 1.05), blink: 0, expr: "earsDown", headPitch: undefined, ...(b > 0 ? { headYaw: lerp(152, 96, b) } : {}), ...(o.dog ?? {}) }, floor: lerp(FLOORY(A.k), FLOORY(ke), sm(go) * 0.9 + 0.1 * T) };
+};
+SHOT[9] = (t, x) => { const s = x.s, sit = mk(x, "sit"); return doordog({ t, z: lerp(1, 1.045, s / x.d), at: [560, 820], dog: DOORSIT(s, sit, { t: t + 0.3, look: [-0.25, 0.1], expr: ex(s, [[0, "alert"], [sit + 0.2, "calm", 0.3]]), headRoll: 2.5 * seg(s, sit + 0.4, sit + 0.7) }) }); };
+SHOT[18] = (t, x) => { const s = x.s, te = mk(x, "teethGo"), wk = mk(x, "walk18"), dr = mk(x, "drop"), A = V.DOORDOG.who.dogNear, common = { t: s - dr + 57 * 1.4 + 0.952 };
+  if (s < wk) return doordog({ t, z: 1 + 0.02 * s, at: [520, 860], lampDown: 1, inRoom: true, dog: { ...A, ...common, pose: "stand", expr: ex(s, [[0, "snarl"], [te - 0.05, "earsDown", 0.32]]), look: tk(s, [[te, [-0.4, 0]], [te + 0.25, [0, 0]]]), headPitch: 8 * seg(s, te, te + 0.4), blink: 0 }, floor: FLOORY(A.k) });
+  const L = DOORLEAVE(s, wk, { near: true, d: x.d - wk, back: 0.98, dog: common }); return doordog({ t, z: 1 + 0.02 * s, at: [520, 860], lampDown: 1, inRoom: s < wk + 1.0, ...L }); };
+
+// =====================================================================================================================================
+// THE WHOLE BED: 10, 11 (one camera, 11 goes on where 10 ends)
+// =====================================================================================================================================
+export const thumpY = (s, m) => { const u = s - m; return u < 0 ? 0 : u < 0.067 ? -26 * snap(u, 0, 0.067) : u < 0.2 ? -26 * (1 - rush(u, 0.067, 0.2)) : u < 0.4 ? -8 * Math.sin((u - 0.2) / 0.2 * Math.PI) : 0; };   // 10 and 35: the whole picture jumps
+const PUSH10 = (u) => ({ z: lerp(1, 1.1, u), at: [480, 1400] });
+function bedF(q) {   // q: t, push u, dy, jump, dustU, girl, dog, out
+  const t = q.t, R = RM.room("BEDWIDE", { t, lampDown: 0, door: 1, jump: q.jump ?? 0, dustU: q.dustU ?? 0 }), p = PUSH10(q.u), g = PP.person({ t, pose: "sitUp", knees: true, light: LAMP, ...q.girl }), d = DG.dog({ ...V.BEDWIDE.who.dog, t, ...RIMD, ...q.dog });
+  const o = q.out ? DG.dog({ t, copy: true, pose: "crawlOut", light: { from: [120, 700] }, ...q.out }).svg : "";
+  return cam(p.z, p.at, R.back + d.svg + R.mid + g.svg + R.front + o + R.light + motes(t, 60, 600, 860, 1500, 14, 0.4, 31), 0, q.dy ?? 0);
+}
+const WALL = (s) => ({ ...V.BEDWIDE.who.girl, expr: "terror", shake: 0.5, headYaw: 16, look: [0.15, 0.95], y: V.BEDWIDE.who.girl.y + 2 * hz(s, 0.9) });
+SHOT[10] = (t, x) => { const s = x.s, m = mk(x, "THUMP"), y = thumpY(s, m), j = Math.abs(y) / 26, v = V.BEDWIDE.who.girl, back = seg(s, m + 0.15, m + 0.6), hop = s < m ? 0 : 44 * Math.sin(Math.PI * clamp((s - m) / 0.3)), st = 1 - clamp((s - m - 0.12) / 0.5);
+  return bedF({ t, u: 0.5 * seg(s, m + 0.5, x.d + 0.6), dy: y, jump: j * 0.8, dustU: clamp((s - m) / 1.5), girl: { ...v, x: v.x, y: v.y - hop + 2 * hz(s, 0.9), roll: 6 * pulse(s, m, 0.4), headYaw: lerp(34, 16, back), shake: 0.5 * back, expr: ex(s, [[0, "fear"], [m, "terror", 0.08]]), look: tk(s, [[m, [0.8, 0.1]], [m + 0.2, [0.8, 0.1]], [m + 0.45, [0.15, 0.95]]]), sway: 0.3 * pulse(s, m, 0.5), blink: 0 }, dog: { pose: "sit", u: st, headPitch: -6 * pulse(s, m, 0.4), expr: ex(s, [[0, "calm"], [m + 0.03, "alert", 0.12]]), look: [-0.7, 0.3], blink: 0, earL: 0.5 * pulse(s, m, 0.5), earR: 0.5 * pulse(s, m, 0.5) } }); };
+SHOT[11] = (t, x) => { const s = x.s, c0 = mk(x, "crawl", 0), c1 = mk(x, "crawl", 1), fh = mk(x, "faceHit"), u = tk(s, [[c0, 0.03], [c0 + 0.9, 0.3], [fh, 0.66], [c1, 1]], (q) => lerp(q, sm(q), 0.5));
+  return bedF({ t, u: lerp(0.5, 1, seg(s, -0.6, x.d)), girl: { ...WALL(s), look: tk(s, [[fh, [0.15, 0.95]], [fh + 0.6, [0.2, 0.9]], [fh + 0.8, [0.8, 0.2]], [c1 + 0.25, [0.8, 0.2]], [c1 + 0.45, [0.2, 0.9]]]), blink: 0 }, dog: { pose: "stand", expr: ex(s, [[0, "alert"], [fh + 0.25, "earsDown", 0.35]]), look: [-0.8, 0.4], blink: 0, headYaw: -34 }, out: { u, look: tk(s, [[fh + 0.3, [-0.2, -0.1]], [c1, [0, 0]]]) } }); };
+
+// =====================================================================================================================================
+// THE FIGHT: 12, and the lamp that rolls on into 13
+// =====================================================================================================================================
+SHOT[12] = (t, x) => { const s = x.s, lf = mk(x, "lampFall"), f = DG.fight({ x: 540, y: 1130, r: 470, t: s }), [sx, sy] = shake(t, f.hit, 10), down = s >= lf, a = V.FIGHT.lamp0, b = V.FIGHT.lamp1, u = clamp((s - lf) / 0.42), r = clamp((s - lf - 0.42) / (x.d - lf - 0.42));
+  const lx = u < 1 ? lerp(a[0], 330, u) : lerp(330, b[0], r), ly = u < 1 ? lerp(a[1], 1690, u * u) - 160 * Math.sin(Math.PI * u) : 1690 - 90 * r - 60 * Math.sin(Math.PI * clamp((s - lf - 0.42) / 0.22)) , lk = u < 1 ? lerp(130, 330, u) : lerp(330, 215, r), ang = 300 * u + 620 * r;
+  const R = RM.room("FIGHT", { t, lampDown: down ? 1 : 0, lampProp: down ? false : undefined, door: 1, lamp: down ? 0.9 : 1 }), lp = down ? RP.lampProp({ x: lx, y: ly, k: lk, ang: ang + 90, t }) : null, sl = down ? RM.spinLight({ ang, t, x: lx, y: ly, a: seg(s, lf + 0.1, lf + 0.4) }) : { back: "", light: "" };
+  return cam(1.02 + 0.05 * s / x.d, [540, 1130], R.back + sl.back + R.mid + f.svg + (lp?.svg ?? "") + R.front + R.light + sl.light + (lp?.light ?? ""), sx, sy); };
+
+// =====================================================================================================================================
+// TWO DOGS: 13, 15A (TWODOGS), 14 (PUZZLE)
+// =====================================================================================================================================
+const LOW = { from: [900, 1560] };
+function twoF(q) {   // q: t, z, at, left, right, girl, lamp { x, y, ang, a (spin) } | null, sh [left, right] shadow stretch, ball
+  const v = V.TWODOGS, t = q.t, S = q.sh ?? [1, 1], shd = [DG.shadowDog({ x: 250 + (S[2] ?? 0), y: 600 - 150 * (S[0] - 1), k: 330 * S[0], pose: "sit", yaw: 14, a: 0.42, t: 1 }), DG.shadowDog({ x: 800, y: 600, k: 330 * S[1], pose: "sit", yaw: -10, a: 0.42, t: 1 })], R = RM.room("TWODOGS", { t, lampDown: 1, door: 1, shadows: shd, lampProp: q.lamp ? false : undefined });
+  const ds = DG.pair({ ...v.who.left, pose: "sit", copy: true, t, light: LOW, ...q.left }, { ...v.who.right, pose: "sit", t, light: LOW, ...q.right }), g = PP.person({ ...v.who.girl, t, pose: "behind", light: FLOOR, ...q.girl }), L = q.lamp ? RP.lampProp({ ...q.lamp, t }) : null, sl = q.lamp && q.lamp.a > 0.01 ? RM.spinLight({ ang: q.lamp.ang - 90, t, x: q.lamp.x, y: q.lamp.y, a: q.lamp.a }) : { back: "", light: "" };
+  return cam(q.z, q.at ?? [545, 850], R.back + sl.back + ds + (q.ball ?? "") + R.mid + (L?.svg ?? "") + g.svg + (q.over ?? "") + R.front + R.light + sl.light + (L?.light ?? "") + motes(t, 100, 500, 1000, 1400, 18, 0.45, 41));
+}
+SHOT[13] = (t, x) => { const s = x.s, st = mk(x, "lampStop"), v = V.TWODOGS, u = clamp(s / st), roll = 1 - (1 - u) ** 2, over = 9 * Math.exp(-Math.max(0, s - st) * 5) * Math.sin((s - st) * 14) * (s > st ? 1 : 0), q0 = ve(x, "L08") - x.d, l8 = w(x, "L08", 0); void q0;
+  const pant = (o, a, b) => { const p = 1 - seg(s, a, b), e = { from: "pant", to: o, u: 1 - p }; return { expr: e, jaw: 0.06 * p * hz(s, 2.6, a), breathe: 1 + 1.6 * p }; };
+  return twoF({ t, z: lerp(1, 1.05, s / x.d), sh: [1 + 0.1 * seg(s, 0.6, x.d), 1], lamp: { x: lerp(560, v.lamp[0], roll), y: lerp(1590, v.lamp[1], roll), k: v.lamp[2], ang: -58 - 300 * (1 - roll) + over, a: 1 - seg(s, st - 0.1, st + 0.35) }, left: { ...pant("watch", l8 - 0.02, l8 + 0.2), look: [0.15, 0.4], wag: 0 }, right: { ...pant("calm", l8 + 0.55, l8 + 0.85), look: [-0.1, 0.4], wag: 0.25 * (1 - seg(s, l8, l8 + 0.4)) },
+    girl: { headYaw: tk(s, [[0.3, 180], [0.62, 212], [1.05, 212], [1.4, 148], [1.85, 148], [2.2, 212]]), sway: tk(s, [[0.3, 0], [0.62, -0.08], [1.1, 0], [1.4, 0.08], [1.9, 0], [2.2, -0.08], [2.6, 0]]) } }); };
+SHOT[14] = (t, x) => { const s = x.s, ti = mk(x, "tilt"), dr = mk(x, "drop"), v = V.PUZZLE.who, lk = { from: [540, 2300] }, r = tk(s, [[ti, 0], [ti + 0.25, 16], [ti + 0.42, 14]]), R = RM.room("PUZZLE", { t, lampDown: 1 }), y = 2 * hz(s, 0.4);
+  const a = DG.dog({ ...v.left, pose: "sit", copy: true, t, light: lk, headRoll: r, look: [0.1, -0.1] }), b = DG.dog({ ...v.right, y: v.right.y + y * 0, pose: "sit", t: s - dr + 80 * 1.4 + 0.952, light: lk, headRoll: r, look: tk(s, [[0.4, [-0.1, -0.1]], [0.55, [-0.25, 0]], [1.6, [-0.1, -0.1]]]), earL: 0.25 * pulse(s, ti, 0.3), blink: pulse(s, 0.55, 0.14, 0.06) > 0.3 ? 1 : 0 });
+  return cam(lerp(1, 1.05, s / x.d), [540, 1000], R.back + a.svg + b.svg + R.light + motes(t, 60, 500, 1020, 1500, 12, 0.35, 51)); };
+function ballA(t, x) { const s = t - x.f0, st = x.mark("ballRoll") - x.f0, d = x.f1 - x.f0, v = V.TWODOGS, u = clamp((s - st) / 1), e = 1 - (1 - u) ** 2.2, out = 1 - seg(s, st + 0.02, st + 0.4), bx = lerp(640, 548, e), by = lerp(1545, 1262, e), r = lerp(50, 36, e), hx = lerp(640, 662, seg(s, st - 0.12, st + 0.12)), hy = 1560 - 40 * pulse(s, st, 0.5, 0.1);
+  return twoF({ t, z: lerp(1.02, 1.05, s / d), at: [545, 1100], left: { headPitch: lerp(20, 8, 0), headYaw: lerp(20, 24, e), look: [0.55 - 0.1 * e, lerp(0.95, 0.75, e)], earL: 0.3 * e }, right: { expr: "unsure", headYaw: -50, look: [-1, 0.1], headPitch: 2, blink: 0 }, ball: DG.ball({ x: bx, y: by, r, spin: -520 * e, t }),
+    girl: { x: 372, y: 1440, roll: 3, headYaw: 164, lean: 3, hands: { right: { at: [hx, hy], z: 0.9, pose: "flat", palm: "down", aim: [0.3, -0.6, -0.7] } } }, over: "" }); void out; }
+
+// =====================================================================================================================================
+// HER LAP: 15B, 16 (LAP)
+// =====================================================================================================================================
+function lapF(q) {   // q: t, z, at, off, girl, copy, dog, hand over
+  const v = V.LAP, t = q.t, R = RM.room("LAP", { t, lampDown: 1, door: 1 }), g = PP.person({ ...v.who.girl, t, pose: "sitEdge", seat: v.mattress, light: FLOOR, ...q.girl }), c = DG.dog({ ...v.who.copy, copy: true, pose: "lapHead", lap: v.lap, t, light: LOW, ...q.copy }), d = DG.dog({ ...v.who.dog, pose: "sit", t, light: LOW, ...q.dog });
+  return cam(q.z, q.at, R.back + R.mid + g.front + c.back + (q.handUnder ? g.hands + c.front : c.front + g.hands) + d.svg + R.front + R.light + motes(t, 200, 500, 1000, 1500, 14, 0.4, 61), ...(q.off ?? []));
+}
+SHOT[15] = (t, x) => { if (x.framing === "A") return ballA(t, x);
+  const s = t - x.f0, d = x.f1 - x.f0, la = x.mark("ballLay") - x.f0, lay = clamp((s - la + 0.75) / 1), tw = Math.max(0.3 * pulse(s, 0.7, 0.3), 0.45 * pulse(s, 1.75, 0.5, 0.1));
+  return lapF({ t, z: lerp(1, 1.05, s / d), at: [470, 1050], girl: { expr: ex(s, [[0, "doubt"], [la + 0.1, "relief", 0.5]]), pitch: 10, look: [0.6, 0.8], hands: { right: { at: [300, 1210], z: 0.7, pose: "rest" }, left: { at: [240, 1270], z: 0.5, pose: "rest" } } }, copy: { ball: 1, lay, look: tk(s, [[la, [-0.2, 0.3]], [la + 0.3, [-0.55, -0.85]]]), wag: 0.5 * seg(s, la, la + 0.3) }, dog: { expr: { from: "unsure", to: "snarl", u: tw }, look: [-0.9, 0.5], headYaw: -84, blink: 0 } }); };
+SHOT[16] = (t, x) => { const s = x.s, li = mk(x, "lick", all(x, "lick").findIndex((a) => a >= x.t0)), ju = mk(x, "jump"), v = V.LAP, hit = pulse(s, li, 0.5), J = clamp((s - ju) / 0.3), away = snap(s, ju + 0.1, ju + 0.34), give = seg(s, 0, li - 0.08), sk = shake(t, pulse(s, ju + 0.22, 0.45), 10);
+  const h0 = lerp(300, 420, give), hy0 = lerp(1210, 1165, give) - 60 * Math.sin(Math.PI * give) * 0.4, hand = [lerp(h0 + 6 * hit, 330, away), lerp(hy0 + 8 * hit, 1010, away)], jo = V.LAP.who.jump, D = V.LAP.who.dog, e = 1 - (1 - J) ** 2;
+  const lunge = () => { const k = lerp(D.k, jo.k, e), X = lerp(D.x, jo.x, e), Y = lerp(D.y + 60, jo.y, e) - 40 * Math.sin(Math.PI * J), u = clamp(0.1 + 0.9 * J), ee = u * u * (3 - 2 * u); return { x: X - 0.985 * (1 - ee) * 1.5 * k, y: Y - (1 - ee) * 0.75 * k, k, yaw: -80, pose: "jump", u, expr: "snarl", jaw: 0.5 + 0.5 * Math.sin(Math.PI * clamp((s - ju - 0.08) / 0.5)), look: [-0.9, 0.2], blink: 0 }; };
+  const cr = seg(s, ju - 0.14, ju), dog = s < ju ? { x: D.x + 26 * cr, y: D.y + 60 * cr, expr: { from: "unsure", to: "snarl", u: 0.65 * seg(s, 0.68, 1.0) + 0.35 * cr }, look: [-0.9, 0.5], headYaw: -84, blink: 0 } : lunge();
+  return lapF({ t, z: lerp(1.02, 1.06, s / x.d), at: [470, 1050], off: sk, girl: { x: v.who.girl.x - 60 * away, y: v.who.girl.y + 24 * away, roll: 6 - 20 * away, bow: -8 * away, expr: ex(s, [[0, "relief"], [ju + 0.06, "terror", 0.12]]), pitch: lerp(8, -4, away), look: tk(s, [[ju, [0.5, 0.8]], [ju + 0.12, [0.95, 0.35]]]), blink: s > ju - 0.2 ? 0 : undefined, sway: -0.3 * pulse(s, ju + 0.1, 0.5), hands: { right: { at: hand, z: lerp(0.8, 0.6, away), pose: away > 0.5 ? "fist" : "flat", palm: "up", aim: [1, 0.15 - 0.8 * away, 0.1] }, left: { at: [240 - 60 * away, 1270 + 40 * away], z: 0.5, pose: "rest" } } }, copy: { ball: 1, lay: 1, lick: s < li - 0.12 || s > li + 0.5 ? undefined : clamp((s - li + 0.12) / 0.6), look: [-0.4, -0.5], wag: 0.6, x: v.who.copy.x - 6 * hit }, dog, handUnder: false }); };
+
+// =====================================================================================================================================
+// OUT: 17 (SCREAM)
+// =====================================================================================================================================
+SHOT[17] = (t, x) => { const s = x.s, v = V.SCREAM, R = RM.room("SCREAM", { t, lampDown: 1, door: 1 }), o = [w(x, "L11", 0), w(x, "L11", 1), w(x, "L11", 2), w(x, "L11", 3)], p = o.map((a) => pulse(s, a, 0.45, 0.07)), arm = snap(s, o[0] - 0.08, o[0] + 0.16), e = ve(x, "L11"), work = p[0] + 0.6 * p[1] + 0.8 * p[2] + p[3], tn = seg(s, o[1] - 0.05, o[1] + 0.45) * (1 - seg(s, o[1] + 1.0, o[1] + 1.4));
+  const g = PP.person({ ...v.who.girl, x: v.who.girl.x + 16 * work, y: v.who.girl.y + 10 * work, t, pose: "sitUp", bow: 10 + 6 * work, headYaw: 40, roll: 2 * work, expr: ex(s, [[0, "command"], [o[0] - 0.02, "scream", 0.1], [o[1] - 0.06, "command", 0.12], [o[3] - 0.06, "scream", 0.1], [e + 0.1, "crying", 0.4]]), tear: clamp(0.5 + s), talk: x.talk("L11", t), look: [0.9, 0], blink: 0, sway: 0.12 * work, shake: 0.4, light: FLOOR, hands: { left: { at: [lerp(690, v.hand[0], arm) + 14 * work * arm, lerp(1230, v.hand[1], arm)], stretch: arm > 0.6, pose: "point", aim: [1, 0.1, 0.2] }, right: { at: [330 + 10 * work, 1660], z: 0.4, pose: "fist" } } });
+  const c = DG.dog({ ...v.who.copy, yaw: 140, headYaw: lerp(140, 62, tn), copy: true, pose: "sit", t, light: { from: [1000, 1700] }, look: [0.2 * tn, 0], rim: E.rimWarm, rimFrom: [1, 0] });
+  return cam(lerp(1, 1.06, s / x.d), [560, 960], R.back + R.mid + g.svg + c.svg + R.front + R.light + motes(t, 200, 500, 1000, 1500, 14, 0.4, 71), ...shake(t, 0.5 * p[0] + 0.5 * p[3], 7)); };
+
+// =====================================================================================================================================
+// THE DOOR FROM INSIDE: 19 (DOORIN)
+// =====================================================================================================================================
+SHOT[19] = (t, x) => { const s = x.s, v = V.DOORIN, sh = mk(x, "doorShut"), ke = mk(x, "keyLock"), h0 = mk(x, "hindUp", 0), h1 = mk(x, "hindUp", 1), tr = mk(x, "turnRound"), door = 0.62 * (1 - rush(s, -0.12, sh)), u = seg(s, h0, h1) * (1 - rush(s, tr + 0.02, tr + 0.2)), T = seg(s, tr, tr + 0.42), hT = seg(s, tr - 0.03, tr + 0.3), lean = seg(s, ke + 0.25, ke + 0.55) * (1 - seg(s, tr - 0.15, tr + 0.05));
+  const fl = 1610, y0 = 775, k = PP.kFor(y0, fl), gx = 770, CK = 212, cy = 1092, cx = 400, R = RM.room("DOORIN", { t, lampDown: 1, door, turn: seg(s, ke - 0.1, ke + 0.08), bang: pulse(s, sh, 0.2), dustU: clamp((s - sh) / 0.9) * (s > sh ? 1 : 0), shadows: [DG.shadowDog({ x: 250, y: 860, k: 330, u, yaw: 60, a: 0.5 })] });
+  const key = seg(s, sh + 0.14, ke - 0.12) * (1 - seg(s, ke + 0.14, ke + 0.4)), yaw = lerp(168, 325, T), hyaw = lerp(168, 325, hT), wrap = (a) => (a > 180 ? a - 360 : a), px = lerp(930, 850, 1 - door / 0.62), free = seg(s, tr - 0.05, tr + 0.25);
+  const L = [lerp(lerp(690, v.key[0] + 10, key), 660, free), lerp(lerp(1010, v.key[1] + 5, key), 1190, free)], Rr = [lerp(px, 860, free), lerp(1000, 1190, free)];
+  const g = PP.person({ x: gx, y: y0 + 10 * lean + 4 * seg(s, tr + 0.5, tr + 0.8), k, floor: fl, t, pose: "stand", yaw: wrap(yaw), headYaw: wrap(hyaw), braid: "front", bow: 6 + 8 * lean - 6 * T, pitch: 10 * lean, expr: ex(s, [[0, "stopped"], [tr + 0.45, "relief", 0.3]]), look: [-0.7, 0.4], light: FLOORL, sway: 0.25 * pulse(s, tr + 0.1, 0.5, 0.1), hands: free < 0.5 ? { left: { at: L, z: -0.35, pose: key > 0.5 ? "grip" : "push", palm: "away", aim: [-0.5, -0.8, -0.3], pole: [-0.5, 1, 0] }, right: { at: Rr, z: -0.35, pose: "push", palm: "away", aim: [0.3, -1, -0.1], pole: [0.6, 1, 0] } } : undefined });
+  const c = DG.dog({ x: cx, y: cy, k: CK, yaw: 52, headYaw: lerp(52, 66, u), copy: true, pose: "hindUp", u, t, light: { from: [420, 1640] }, look: [0.8, 0], wag: 0.9 * seg(s, tr + 0.25, tr + 0.4), headPitch: -4, rim: E.rimWarm, rimFrom: [-0.3, 1] });
+  return cam(lerp(1, 1.05, s / x.d), [560, 900], R.back + R.mid + g.svg + c.svg + R.front + R.light + motes(t, 60, 500, 560, 1500, 14, 0.4, 81), ...shake(t, pulse(s, sh, 0.25), 6)); };
+
+// =====================================================================================================================================
+// OUTSIDE HER DOOR: 20 (HALLSIDE)
+// =====================================================================================================================================
+SHOT[20] = (t, x) => { const s = x.s, v = V.HALLSIDE, R = RM.hall("HALLSIDE", { t, gapLight: 0.85 + 0.15 * hz(s, 0.7) }), dn = rush(s, -0.12, 0.3), b = 10 * pulse(s, 0.3, 0.25, 0.04), br = 0.5 + 0.5 * hz(s, 0.55);
+  const d = DG.dog({ ...v.who.dog, x: v.who.dog.x - 70 * (1 - dn), y: v.who.dog.y - 150 * (1 - dn) - b, pose: "lieSide", t: t + 0.4, headPitch: (1 - dn) * -8 + 1.5 * br, look: tk(s, [[0.6, [0.9, 0.2]], [1.3, [0.9, 0.2]], [1.5, [0.7, -0.6]], [2.0, [0.7, -0.6]], [2.2, [0.95, 0.15]]]), blink: 0, earR: 0.6 * pulse(s, 1.32, 0.3), sniff: 0.6 * seg(s, 0.5, 0.8), expr: "alert" });
+  let puff = ""; for (let i = 0; i < 9; i++) { const u = ((s * 0.55 + hash(i) * 0.25) % 1), a = Math.sin(Math.PI * clamp(u * 1.4)) * seg(s, 0.4, 0.7) * 0.5; puff += `<circle cx="${f1(850 + 90 * u * (0.5 + hash(i * 3)) + 8 * i)}" cy="${f1(1505 - 46 * u * hash(i * 7 + 1))}" r="${f1(2 + 3 * hash(i * 5))}" fill="${E.lampCore}" opacity="${a.toFixed(2)}"/>`; }
+  return cam(lerp(1, 1.055, s / x.d), [760, 1300], R.back + d.svg + R.mid + R.front + R.light + puff + motes(t, 100, 500, 900, 1400, 10, 0.3, 91)); };
+
+// 21: the picture of frame 0 again, dark
+SHOT[21] = (t, x) => { const s = x.s, ln = 1 - snap(s, -0.1, 0.4), n = lickN(x, t); return floorF({ t, u: s / x.d, shut: true, lick: lickU(x, t), hit: lickHit(x, t), dy: -70 * ln + 1.5 * hz(s, 0.3), hy: -90 * ln, hx: -10 * ln, breath: s * 0.45, talk: x.talk("L13", t), expr: { from: "dreamy", to: { name: "smileAsleep", ms: 0.92 + 0.05 * n, cheek: 0.3 + 0.06 * n }, u: seg(s, 0.1, 0.7) } }); };
+// 22: the tongue gets smaller
+SHOT[22] = (t, x) => { const s = x.s, L = x.marks("lick"), W = [1, 0.75, 0.5, 0.3], i = Math.max(0, L.findLastIndex((a) => t >= a - 0.2)), a = L[i] - x.t0, st = mk(x, "smileStops"), on = seg(s, a - 0.2, a - 0.02), off = seg(s, a + 0.34, a + 0.44 + 0.0), here = on * (1 - off), dn = clamp((s - a) / 0.34), hit = lickHit(x, t, 0.4, L) * (1 - 0.6 * i / 3);
+  const tongue = (g, h) => { const W0 = 92 * W[i], top = [h[0] + 14, lerp(h[1] - 70, h[1] + 40, sm(dn))], r = [h[0] - 330 - 40 * (1 - here), 1990], T = [lerp(r[0], top[0], here), lerp(r[1], top[1], here)], q = (u, bx, by) => [lerp(r[0], T[0], u) + bx, lerp(r[1], T[1], u) + by]; return here < 0.03 ? "" : LT.lhTongue({ path: [r, q(0.35, -10, -40), q(0.7, -16, -60 * here), q(0.88, -20, -24 * here), T], w: W0, t }); };
+  return faceF({ t, z: lerp(1, 1.08, s / x.d), at: [480, 800], shut: true, hit, dy: 1.5 * hz(s, 0.3), hy: -70, expr: ex(s, [[0, "smileAsleep"], [st, { name: "smileAsleep", ms: -0.15, cheek: 0, bl: 0.5 }, 0.3], [st + 0.42, "stopped", 0.3]]), look: [0.1, -0.1], blink: 0, tongue }); };
+
+export const HAS = Array.from({ length: 22 }, (_, i) => i + 1);
+export function draw(shot, t, x) { PP.resetIds(); return SHOT[shot](t, x); }
