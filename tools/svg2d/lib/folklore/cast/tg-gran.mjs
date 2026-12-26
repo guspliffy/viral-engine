@@ -18,6 +18,7 @@
 //     under 0..1 (default by mood) lamp from below .. 0 moon from the upper left       shawl 1 over the head .. 0 on the shoulders     ears default = 1 - shawl   earL, earR -1 (laid back) .. 1
 //     lag [x, y] -1..1  how far hair, fringe and shawl ends trail behind a move: lag: GR.lagOf((t) => [x, y], t, k)        fine 0..1 detail (default by k)
 //   at (screen px): mouth lipL lipR chin cheek eyeL eyeR crown knot (the thread starts here) shoulderL shoulderR [x, y];  cuffL cuffR [x, y, half width, direction deg of the arm]   L / R = viewer's side
+//   A push or drift: one <g> round everything. down: draw svg whole BEHIND rail and slats (at u 1 nothing of her head reaches the rail).
 //   READY CALLS per shot: tg-gran-proof.mjs, table CALLS.
 import * as TL from "../../legend-tg-look.mjs";
 import * as TP from "../../legend-tg-plan.mjs";
@@ -25,20 +26,23 @@ import { makeFace, paintFace, precise, clamp, lerp, sm, rnd, soft, hard, brush, 
 import { hood, hair, ears, knot, flowers } from "./tg-gran-cloth.mjs";
 import { body, way, shade } from "./tg-gran-body.mjs";
 import { follow } from "../stock/life.mjs";
+import { logHead } from "../../limbs.mjs";
 const { M, E, mix } = TL;
 const place = (o) => { const v = o.view ? TP.VIEWS[o.view].gran : [540, 700, 330]; return { ...o, x: o.x ?? v[0], y: o.y ?? v[1], k: o.k ?? v[2] }; };
+export const wayOf = way;   // where the head is while it comes round (shot 4): { x, y (in k), yaw, roll }
 export function lagOf(f, t, k = 400) { const now = f(t), w = follow(f, t, { hz: 1.15, damp: .42 }); return [0, 1].map((i) => clamp((w[i] - now[i]) / k * 1.6, -1, 1)); }
 function state(o) {
   o = place(o); const roll = ((o.roll ?? 0) % 360 + 360) % 360, c = Math.cos(roll * Math.PI / 180), md = TL.moodNow(), lampy = (md.a === "lamp" ? 1 - md.u : 0) + (md.b === "lamp" ? md.u : 0), shawl = clamp(o.shawl ?? 1), jaw = o.jaw ?? 0, pulse = o.pulse ?? 0;
-  const S = { yaw: 0, pitch: 0, look: [0, 0], smile: 0, open: 0, lips: 0, talk: 0, cheek: 1, lid: 0, stripes: .25, lag: [0, 0], crumbs: 0, earL: 0, earR: 0, ...o, roll, jaw, pulse, shawl, under: clamp(o.under ?? lampy), ears: clamp(o.ears ?? sm(.62, .2, shawl)) };
+  const S = { yaw: 0, pitch: 0, look: [0, 0], smile: 0, open: 0, lips: 0, talk: 0, cheek: 1, lid: 0, stripes: .25, lag: [0, 0], crumbs: 0, lite: o.pose === "lean", earL: 0, earR: 0, ...o, roll, jaw, pulse, shawl, under: clamp(o.under ?? lampy), ears: clamp(o.ears ?? sm(.62, .2, shawl)) };
   S.fall = o.hang === undefined ? clamp(c * 2.2, -1, 1) : 1 - 2 * o.hang; S.B = (o.side ?? 1) * (c < 0 ? -1 : 1); S.sway = o.sway ?? (.75 * pulse - .5 * jaw) * S.B; S.fine = o.fine ?? clamp((S.k - 440) / 420); return S;
 }
 export function head(o) {
-  const S = state(o); precise(S.k); const f = makeFace(S), H = hood(f), over = S.shawl > .55, P = (x, y, z = .3) => { const p = f.P3(x, y, z); return [p[0], p[1]]; }, F = (x, v) => f.F(x, v).slice(0, 2), sd = f.cr < 0 ? -1 : 1;
+  const S = state(o); precise(S.lite ? 999 : S.k); const f = makeFace(S), H = hood(f), over = S.shawl > .55, P = (x, y, z = .3) => { const p = f.P3(x, y, z); return [p[0], p[1]]; }, F = (x, v) => f.F(x, v).slice(0, 2), sd = f.cr < 0 ? -1 : 1;
+  { const j = P(0, .44, 0), c = j, q = P(0, .8, -.1); if (o.log !== false) logHead({ owner: "gran", head: [S.x, S.y], rot: S.roll > 180 ? S.roll - 360 : S.roll, headH: S.k, headW: S.k * .76, jaw: j, neckTop: c, neckBase: q, k: 1, view: "front", hidden: S.shawl > .3 }); }
   // her hair comes out from under the hood, then falls over it
   let hs = hair(f).front; if (over) { if (S.fall > 0) { const id = TL.uid("hr"), low = [[-1.6, -.14], [0, -.14], [1.6, -.14], [1.6, 2.4], [-1.6, 2.4]].map((q) => [S.x + (q[0] * f.cr - q[1] * f.sr) * S.k, S.y + (q[0] * f.sr + q[1] * f.cr) * S.k]); hs = `<g id="${id}">${hs}</g>${H.front}${clip(hard(low), `<use href="#${id}"/>`)}`; } else hs = H.front + hs; }
   const back = over ? H.back : H.front, front = ears(f) + (over ? H.behind : "") + paintFace(f) + (over ? H.cast : "") + hs + knot(f);
-  if (H.away) { const at = { crown: P(0, -.68, 0), knot: P(0, .605, .24) }; for (const n of ["mouth", "lipL", "lipR", "chin", "cheek", "eyeL", "eyeR"]) at[n] = F(0, .2); const nosy = Math.abs(S.yaw) < 125 ? paintFace(f) : ""; return { back: nosy, front: H.back, svg: nosy + H.back, at, f, S }; }
+  if (H.away) { const at = { crown: P(0, -.68, 0), knot: P(0, .605, .24) }; for (const n of ["mouth", "lipL", "lipR", "chin", "cheek", "eyeL", "eyeR"]) at[n] = F(0, .2); const nosy = Math.abs(S.yaw) < 128 ? paintFace(f) + hair(f).front + knot(f) : ""; return { back: nosy, front: H.back, svg: nosy + H.back, at, f, S }; }
   const at = { mouth: F(f.mx0, .2351), lipL: F(f.mx0 - f.mw * sd, .235), lipR: F(f.mx0 + f.mw * sd, .235), chin: F(0, .5), cheek: P(f.Cb[0], f.Cb[1], f.Cb[2] + f.R), eyeL: F(-.158 * sd, -.073), eyeR: F(.158 * sd, -.073), crown: P(0, -.68, 0), knot: P(0, .605, .24) };
   return { back, front, svg: back + front, at, f, S };
 }
