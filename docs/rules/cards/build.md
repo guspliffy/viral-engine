@@ -6,6 +6,9 @@ Story lock to delivery in one thread. **Read at start:** the clip's
 builder); the findings file `storyboards/series/<series>/FINDINGS-<series>.md`. Effort, spend:
 `docs/rules/cost.md` (builders medium). At the start: Jonny's Sol go for this thread; under
 10 % of the weekly limit left: ask him first. **Push the branch after every wave.**
+**Agent types missing?** Some fresh threads do not offer `creative-director` and `helper` (Which one is your dog, 26 Dec
+2026). Look at your list of agent types before the first wave; if they are not in it, start `general-purpose` with
+`model: "opus"` and the first line "Read and work by `.claude/agents/<type>.md`". Nothing else changes.
 
 **1. Design: the base first.** People = the stock cast (new head + clothes; a new body only if the story needs it, as
 a stock body); sets, props, light from the set bank. New only what the base lacks, always the monster: Opus

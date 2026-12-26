@@ -65,7 +65,8 @@ Painted Skin and El Silbon spent $30-45 each on pieces built twice or fixed afte
   Opus `creative-director` (high) designs people and creatures, codes the monster and other detailed parts itself, and
   a fresh one does the one check (Fable is out for now, Jonny 21 Dec 2026); Sonnet `builder` agents write the
   rest of the code from a filled spec and never choose staging, camera, acting or timing (a builder that would guess reports
-  BLOCKED); the `clerk` (Sonnet, medium) does chores. Never a general-purpose agent.
+  BLOCKED); the `clerk` (Sonnet, medium) does chores. Never a general-purpose agent
+  (one exception: the typed ones are missing from the thread's list, `docs/rules/cards/build.md`).
 - Effort: T1 and design high (thread, `creative-director`, helpers, design builders: prompt line `stage: design`); builders default
   to medium (slice builders type in the spec); a lib fix (`opus-rule:`) and a fixer of a Sol BLOCKING item pass
   `effort: "high"` (h3 refuses them without it). Measured 11 Dec: builder thinking was ~$12-16 of each build.
