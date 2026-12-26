@@ -34,7 +34,7 @@ export function claspHand(K, w, g, C, o = {}) {
     + K.form(T, C.skinP, K.fill([q(.3, .02), q(.6, -.2), q(.9, -.31), q(1.1, -.3), q(1, -.2), q(.5, .1)], C.skinPS, .6)) + K.ink(T.slice(0, 9), 2.6, { closed: false, seed: 22 }) + plaster(K, C, [q(.62, -.485), q(.6, -.19), q(.79, -.235), q(.82, -.53)]), at: q };
 }
 // ---- the paw whose toes grow. a = 0: as in p7; long 0..1
-function paw(K, w, C, { long = 0, flip = 1, s = 1, a = 0, front = true, wet = true } = {}) {
+export function paw(K, w, C, { long = 0, flip = 1, s = 1, a = 0, front = true, wet = true } = {}) {
   const q = (x, y, c) => { const r = rot([w[0] + x * s * flip, w[1] + y * s], w, a); return [r[0], r[1], c]; }, e = 1 + .55 * long;
   const toes = [[[-26, 34], [-74, 58], [-96, 108], 15], [[-14, 40], [-50, 62], [-73, 121], 16.5], [[0, 42], [-20, 66], [-38, 126], 17], [[11, 40], [8, 68], [-6, 119], 15.5]];
   const palm = [q(-22, -14), q(-28, 12), q(-44, 34), q(-66, 50), q(-74, 70), q(-50, 88), q(-10, 92), q(14, 86), q(20, 62), q(17, 30), q(20, -14)];
