@@ -104,7 +104,7 @@ F.doorin = (q) => {
   const h = clasp({ x: q.hold[0], y: q.hold[1], k: q.k * 1.02, t: q.t, a: q.hA, b: q.hB });
   const th = LT.thing({ view: "drag", x: q.tx, y: q.ty, k: q.tk, step: q.step, pull: q.pull, t: q.t, hand: q.hold, ownHand: false, wrist: h.at.b, light: q.tl });
   const g = PP.person({ owner: "girl", x: q.gx, y: 0, floor: q.floor, k: q.k, yaw: 62, headYaw: q.hy, roll: q.roll, t: q.t, pose: "pull", toward: 1, u: q.pu, expr: q.expr, look: q.look, sway: q.sway, fly: q.fly, light: lampAt(420, 1640, 0.45), hands: { left: { at: q.reach, stretch: q.st, pose: "flat", aim: [1, -0.1, 0], palm: "down" }, right: { at: h.at.a, wrist: true, stretch: true } } });
-  return cam(R.back + R.mid + th.back + th.front + g.front + g.hands + h.hands + R.front + R.light, q.cam);
+  return cam(R.back + R.mid + R.front + th.back + th.front + g.front + g.hands + h.hands + R.light, q.cam);
 };
 S[28] = (t, x) => {
   const s = x.s, B = mks(x, "bang"), go = B.reduce((a, q) => a + quick(s, q, q + 0.34), 0), hit = B.reduce((a, q) => Math.max(a, pulse(s, q, 0.22)), 0), last = B.filter((q) => q <= s).pop() ?? 0, sk = shake(s, B, 8), gx = 295 + 38 * go, k = 200, floor = 1760;
@@ -154,13 +154,13 @@ S[31] = (t, x) => {
 };
 // 32 SNIFF -----------------------------------------------------------------------------------------------------------------------------
 F.sniff = (q) => {
-  const v = V.SNIFF, h = clasp({ x: q.hold[0], y: q.hold[1], k: 300, t: q.t, a: [150, q.hold[1] - 150], b: [930, q.hold[1] - 150] }), R = RM.hall("SNIFF", { t: q.t }), li = lampAt(540, 1700, 0.35), one = (w, n, g) => PP.person({ ...w, y: w.y + q.gy, owner: n, t: q.t, pose: "lean", u: 1, headYaw: 62 * g, expr: "crying", tear: 1, look: [0.7 * g, 0.8], light: li, hands: { left: { at: g > 0 ? q.hL : q.hR, z: 0.45, pose: "flat", palm: "up", aim: [g, 0.1, 0.1] }, right: { at: g > 0 ? h.at.a : h.at.b, wrist: true, z: 0.9 } } }), a = one(v.who.left, "real", 1), b = one(v.who.right, "copy", -1);
+  const v = V.SNIFF, h = clasp({ x: q.hold[0], y: q.hold[1], k: 300, t: q.t, a: [215, q.hold[1] - 122], b: [800, q.hold[1] - 150] }), R = RM.hall("SNIFF", { t: q.t }), li = lampAt(540, 1700, 0.35), one = (w, n, g) => PP.person({ ...w, y: w.y + q.gy, owner: n, t: q.t, pose: "lean", u: 1, headYaw: 62 * g, expr: "crying", tear: 1, look: [0.7 * g, 0.8], light: li, hands: { left: { at: g > 0 ? q.hL : q.hR, z: 0.45, pose: "flat", palm: "up", aim: [g, 0.1, 0.1] }, right: { at: g > 0 ? h.at.a : h.at.b, wrist: true, z: 0.42 } } }), a = one(v.who.left, "real", 1), b = one(v.who.right, "copy", -1);
   const d = DG.dog({ ...v.who.dog, x: q.dx, y: q.dy, pose: "sit", yaw: q.yaw * 0.25, headYaw: q.yaw, headPitch: q.pitch, headRoll: q.roll, t: q.t, expr: "unsure", look: q.look, sniff: q.sniff, light: li, rim: E.rimWarm, wag: 0 });
   return cam(R.back + a.front + b.front + d.svg + a.hands + b.hands + h.hands + R.front + R.light, q.cam);
 };
 S[32] = (t, x) => {
   const s = x.s, l = mk(x, "sniffL"), r = mk(x, "sniffR"), yaw = tk(s, [[l - 0.25, 0], [l, -52], [r - 0.35, -52], [r, 52], [r + 0.75, 52], [r + 1.05, 0]]), on = seg(s, l - 0.05, l + 0.08) * (1 - seg(s, r - 0.42, r - 0.3)) + seg(s, r - 0.05, r + 0.08) * (1 - seg(s, r + 0.65, r + 0.8));
-  return ["sniff", { t, yaw, dx: 540 + yaw * 0.5, dy: 1000 + 18 * on, pitch: 4 + 10 * on, roll: tk(s, [[r + 0.8, 0], [r + 1.2, 6]]), look: [yaw / 70, 0.2 * on], sniff: on, hL: [318, 1205 + 3 * hz(s, 5.5)], hR: [762, 1205 + 3 * hz(s, 5.5)], hold: [540, 1440 + 3 * hz(s, 5)], gy: 3 * hz(s, 0.6), cam: [lerp(1, 1.05, s / x.d), [540, 960]] }];
+  return ["sniff", { t, yaw, dx: 540 + yaw * 0.5, dy: 1000 + 18 * on, pitch: 4 + 10 * on, roll: tk(s, [[r + 0.8, 0], [r + 1.2, 6]]), look: [yaw / 70, 0.2 * on], sniff: on, hL: [318, 1205 + 3 * hz(s, 5.5)], hR: [762, 1205 + 3 * hz(s, 5.5)], hold: [540, 1345 + 3 * hz(s, 5)], gy: 3 * hz(s, 0.6), cam: [lerp(1, 1.05, s / x.d), [540, 960]] }];
 };
 // 33 TWOFACES: still camera -----------------------------------------------------------------------------------------------------------
 F.faces = (q) => { const v = V.TWOFACES, R = RM.room("TWOFACES", { t: q.t }), a = PP.person({ ...v.who.left, owner: "real", legs: false, t: q.t, light: LOWL, ...q.left }), b = PP.person({ ...v.who.right, owner: "copy", legs: false, t: q.t, light: LOWL, ...q.right }); return R.back + R.mid + b.svg + a.svg + R.front + R.light; };
@@ -177,7 +177,7 @@ S[34] = (t, x) => {
 };
 // 36 A lips off the teeth, B COVER ----------------------------------------------------------------------------------------------------
 F.cover = (q) => {
-  const v = V.COVER, li = lampAt(540, 1650, 0.4), lp = RP.lampProp({ x: 130, y: 1790, k: 250, ang: 104, t: q.t }), R = RM.room("COVER", { t: q.t, lampDown: 1, door: 1, lampProp: false, shadows: [DG.shadowDog({ x: 850, y: 420, k: 360, u: 0, yaw: -40, col: mix(M.boardD, E.black, 0.75), a: 0.8 * q.sh })] });
+  const v = V.COVER, li = lampAt(540, 1650, 0.4), lp = RP.lampProp({ x: 130, y: 1790, k: 250, ang: 104, t: q.t }), R = RM.room("COVER", { t: q.t, lampDown: 1, door: 1, lampProp: false, shadows: [DG.shadowDog({ x: 800, y: 420, k: 340, u: 0, yaw: -78, col: mix(M.boardD, E.black, 0.75), a: 0.8 * q.sh })] });
   const re = v.who.real, c = lit(li, () => PP.coverMouth({ x: re.x, y: re.y, k: re.k * 1.03, roll: re.roll, yaw: re.yaw, t: q.t, press: q.press, sleeve: false })), p = PP.pair({ shot: 36, t: q.t, light: li, cover: false, left: { ...q.left, hands: { R: { at: [re.x - 0.05 * re.k, re.y + 2.42 * re.k], z: 1.05, pose: "rest", aim: [-0.75, 0.4, 0.4], palm: "down", pole: [0.7, 0.7, 0.1] } } }, right: { ...q.right, hands: { R: { at: c.at.wrist, wrist: true, z: 0.95, pole: [0.3, 1, 0.45] } } } });
   return cam(R.back + R.mid + p.svg + c.hand + R.front + lp.svg + R.light + lp.light, q.cam);
 };
