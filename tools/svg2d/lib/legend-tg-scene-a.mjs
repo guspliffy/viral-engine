@@ -115,20 +115,24 @@ function nut8(x, t) {
 
 // ---------------------------------------------------------------- 9: the other hand waits over the edge; he sits in the black under it
 const BOY9 = [650, 1212, 300], SH9 = [556, 1470];      // head centre and size; the shoulder the arm grows out of
+// the boy in the black under the bed, his whole arm (27B uses both)
+export const arm9 = (w) => { const dx = w[0] - SH9[0], dy = w[1] - SH9[1], d = Math.hypot(dx, dy) || 1, off = Math.sqrt(Math.max(0, 330 ** 2 - (d / 2) ** 2)) * .5 + 14; return { from: SH9, via: [SH9[0] + dx * .5 + dy / d * off, SH9[1] + dy * .5 - dx / d * off] }; };
+export function boy9(armSvg, near, t) {
+  const [bx, by, bk] = BOY9;
+  const boy = P("boy", { x: bx + 10 * (1 - near), y: by + 26 * (1 - near), k: bk, t, pose: "crouchFront", yaw: -10, pitch: -6, roll: -4, expr: "hush", lookAbs: true, look: [-.35, -.9], idle: 0, noArms: true, noLegs: true, log: false });
+  // the black under the bed: at the rail's shadow line the sleeve goes into it, lower down it swallows everything; of his face only the edge of the hair and one eye come out of it
+  const id = TL.uid("bl"), st = (o, v) => `<stop offset="${o}" stop-color="#fff" stop-opacity="${TL.n(v)}"/>`, side = `<radialGradient id="${id}r" gradientUnits="userSpaceOnUse" cx="${bx - 62}" cy="${by + 66}" r="215"><stop stop-color="${BLK9}" stop-opacity=".97"/><stop offset=".45" stop-color="${BLK9}" stop-opacity=".9"/><stop offset="1" stop-color="${BLK9}" stop-opacity="0"/></radialGradient><circle cx="${bx - 62}" cy="${by + 66}" r="215" fill="url(#${id}r)"/>`;
+  const his = near > .01 || armSvg ? `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="936" x2="0" y2="1476">${st(0, .62)}${st(.5, .46)}${st(.8, .3)}${st(1, 0)}</linearGradient><mask id="${id}m" maskUnits="userSpaceOnUse" x="-120" y="-100" width="1320" height="1580"><path d="M-120 -100H1200V936H-120Z" fill="#fff"/><path d="M-120 936H1200V1476H-120Z" fill="url(#${id})"/></mask><g mask="url(#${id}m)">${near > .01 ? `<g opacity="${TL.n(near)}">${boy.svg}${side}</g>` : ""}${armSvg}</g>` : "";
+  return { his, boy };
+}
 function edge9(x, t) {
   const F = TR.flicker(t), q = x.cue, R = TR.room("EDGE", { t, flick: F }), up = clamp((t - q.up9[0]) / (q.up9[1] - q.up9[0] + .15));
   const sm = ss(q.hand9 - .1, q.nut9 - .06, t) * (1 - ss(q.nut9 + .08, q.nut9 + .74, t));
-  // his arm: shoulder stays, the elbow opens as the hand goes up
-  const arm = (w) => { const dx = w[0] - SH9[0], dy = w[1] - SH9[1], d = Math.hypot(dx, dy) || 1, off = Math.sqrt(Math.max(0, 330 ** 2 - (d / 2) ** 2)) * .5 + 14; return { from: SH9, via: [SH9[0] + dx * .5 + dy / d * off, SH9[1] + dy * .5 - dx / d * off] }; };
-  const e = TC.edge9({ beckon: 1 - ss(q.hand9 + .1, q.hand9 + .3, t), small: sm, laid: t > q.nut9 ? 1 : 0, drop: ss(q.nut9, q.nut9 + .2, t), up, t, kidFrom: [492, 1400], arm });
-  const near = ss(q.hand9 - .02, q.hand9 + .3, t) * (1 - ss(q.nut9 + .3, q.nut9 + .8, t)), [bx, by, bk] = BOY9;
-  const boy = P("boy", { x: bx + 10 * (1 - near), y: by + 26 * (1 - near), k: bk, t, pose: "crouchFront", yaw: -10, pitch: -6, roll: -4, expr: "hush", lookAbs: true, look: [-.35, -.9], idle: 0, noArms: true, noLegs: true, log: false });
+  const e = TC.edge9({ beckon: 1 - ss(q.hand9 + .1, q.hand9 + .3, t), small: sm, laid: t > q.nut9 ? 1 : 0, drop: ss(q.nut9, q.nut9 + .2, t), up, t, kidFrom: [492, 1400], arm: arm9 });
+  const near = ss(q.hand9 - .02, q.hand9 + .3, t) * (1 - ss(q.nut9 + .3, q.nut9 + .8, t)), { his, boy } = boy9(e.boy, near, t);
   // the crunch above: shells rain down past the edge
   const [cx] = V.EDGE.ghand; let sh = ""; for (const [a, dx, s] of [[20.95, -130, 3], [21.12, -40, 8]]) { const u = (t - (q.up9[1] + a - 20.8)) / .62; if (u > 0 && u < 1.4) sh += PR.peanut({ x: cx + dx + 26 * u, y: 250 + 1700 * u * u, w: 92, ang: 40 * s + 260 * u, half: 1, seed: s }); }
   const c = (t - q.up9[1] - .15) / .5; if (c > 0 && c < 1) sh += PR.crumbs({ x: cx - 60, y: 300, w: 300, n: 8, seed: 6, u: c * c, h: 1330, k: 15 });
-  // the black under the bed: at the rail's shadow line the sleeve goes into it, lower down it swallows everything; of his face only the edge of the hair and one eye come out of it
-  const id = TL.uid("bl"), st = (o, v) => `<stop offset="${o}" stop-color="#fff" stop-opacity="${TL.n(v)}"/>`, side = `<radialGradient id="${id}r" gradientUnits="userSpaceOnUse" cx="${bx - 62}" cy="${by + 66}" r="215"><stop stop-color="${BLK9}" stop-opacity=".97"/><stop offset=".45" stop-color="${BLK9}" stop-opacity=".9"/><stop offset="1" stop-color="${BLK9}" stop-opacity="0"/></radialGradient><circle cx="${bx - 62}" cy="${by + 66}" r="215" fill="url(#${id}r)"/>`;
-  const his = near > .01 || e.boy ? `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="936" x2="0" y2="1476">${st(0, .62)}${st(.5, .46)}${st(.8, .3)}${st(1, 0)}</linearGradient><mask id="${id}m" maskUnits="userSpaceOnUse" x="-120" y="-100" width="1320" height="1580"><path d="M-120 -100H1200V936H-120Z" fill="#fff"/><path d="M-120 936H1200V1476H-120Z" fill="url(#${id})"/></mask><g mask="url(#${id}m)">${near > .01 ? `<g opacity="${TL.n(near)}">${boy.svg}${side}</g>` : ""}${e.boy}</g>` : "";
   const late = ss(q.nut9 + .56, q.nut9 + .72, t);      // the arm is gone: both eyes, bright, over everything
   return wrap(TP.push(lerp(1.02, 1.08, x.u), [480, 860]), R.back + (R.mid ?? "") + e.gran + his + sh + eyes9(x, t, boy, late) + (R.front ?? "") + R.light + lift({ x: 500, y: 760, r: 420, a: .16 * F }));
 }

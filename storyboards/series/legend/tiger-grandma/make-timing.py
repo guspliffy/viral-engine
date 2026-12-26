@@ -8,7 +8,7 @@ SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-
 GAP = {"L01": [0.28], "L02": [0.16], "L05": [0.2], "L06": [0.4], "L08": [0.45], "L09": [0.25], "L13": [0.3], "L14": [0.2, 0.42, 0.3], "L17": [0.4, 0.5], "L19": [0.2], "L23": [0.35], "L24": [0.3]}
 # shot: (n, view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, d) | ("after", line, s))])
 S = [
- (1, "BED", "lamp", 1.8, .22, [("L01", .12)]), (2, "CHEEK", "lamp", 1.7, .5, [("L02", .5)]), (3, "GLASS", "lamp", 1.7, .35, [("L03", .3)]), (4, "POV", "lamp", 1.3, 0, []),
+ (1, "BED", "lamp", 1.8, .22, [("L01", .12)]), (2, "CHEEK", "lamp", 1.7, .5, [("L02", .5)]), (3, "GLASS", "lamp", 1.6, .13, [("L03", .3)]), (4, "POV", "lamp", 1.3, 0, []),
  (5, "POV", "lamp", 2.9, .6, [("L04", .08), ("L05", .55)], [("A", 0), ("B", ("line", "L05", -.12))]), (6, "SHADOW", "lamp", 3.6, .35, [("L06", .15)], [("A", 0), ("B", ("word", "L06", 8, -.1))]),
  (7, "ASK", "lamp", 1.9, .3, [("L07", .85)]), (8, "NUT", "lamp", 3.0, .5, [("L08", .75)]), (9, "EDGE", "lamp", 2.3, 0, []), (10, "UNDER", "lamp", 2.9, 0, [], [("A", 0), ("B", 1.75)]),
  (11, "BOYF", "lamp", 3.0, .75, [("L09", .3)]), (12, "BOWL", "lamp", 1.3, .35, [("L10", .3)]), (13, "UNDER", "lamp", 1.6, 0, [], [("A", 0), ("B", .6)]), (14, "BOYF", "lamp", 2.1, 0, []),

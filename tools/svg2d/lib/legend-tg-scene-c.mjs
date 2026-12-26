@@ -1,6 +1,7 @@
 // What are you eating, Grandma?: shots 27-38 (SC, 26 Dec 2026): the dark, the empty hand, the run, the twist, the last picture.
 // Contract: HAS, draw(shot, t, x) -> svg body (S0-scenes.md). One function per framing. Every time hangs on x.s, x.f0 / x.f1, x.cue, x.word, x.chew: nothing is typed in board seconds.
 // Order: room.back, Grandma, people in the bed, room.mid, props, arms and hands, room.front, room.light. A push = one <g> round everything.
+import { arm9, boy9 } from "./legend-tg-scene-a.mjs";
 import * as TL from "./legend-tg-look.mjs";
 import * as TP from "./legend-tg-plan.mjs";
 import * as TR from "./legend-tg-room.mjs";
@@ -66,8 +67,9 @@ const drips = (t, t0, at) => at.map(([X, Y], i) => { let s = ""; for (let j = 0;
 // ---------------------------------------------------------------- 27B: "Grandma's teeth."
 function edge27(x, t) {
   const c = x.cue, R = TR.room("EDGE", { t }), small = ss(x.f0 - 0.34, c.lay27[1] - 0.06, t) * (1 - ss(c.lay27[1] + 0.06, c.lay27[1] + 0.42, t)), laid = t >= c.lay27[1] ? 1 : 0;
-  const H = TC.edge9({ thing: "teeth", small, laid, up: 0.31 * clamp((t - c.up27[0]) / (x.f1 - c.up27[0])), t });
-  return wrap(TP.push(lerp(1.1, 1.17, fu(x, t)), [540, 900]), R.back + (R.mid ?? "") + H.svg + R.front + R.light + moonpool(520, 820, 420, 420, 0.2));
+  const H = TC.edge9({ thing: "teeth", small, laid, up: 0.31 * clamp((t - c.up27[0]) / (x.f1 - c.up27[0])), t, kidFrom: [492, 1400], arm: arm9 });
+  const { his } = boy9(H.boy, 1 - ss(c.lay27[1] + 0.12, c.lay27[1] + 0.5, t), t);
+  return wrap(TP.push(lerp(1.1, 1.17, fu(x, t)), [540, 900]), R.back + (R.mid ?? "") + H.gran + his + R.front + R.light + moonpool(520, 820, 420, 420, 0.2));
 }
 // ---------------------------------------------------------------- 27C: her mouth, the false teeth between hers; every bite splinters
 const shards = (t, t0, [X, Y], n, sd) => { const u = t - t0; if (u < 0 || u > 1.3) return ""; let s = ""; for (let i = 0; i < n; i++) { const h = (k) => TL.hash(sd * 9.1 + i * 3.7 + k), vx = (h(1) - 0.45) * 620, vy = -160 - 420 * h(2), x = X + vx * u, y = Y + vy * u + 1500 * u * u, r = 14 + 24 * h(3), a = h(4) * 6 + u * (h(5) - 0.5) * 22; if (y > 2050) continue; s += `<path d="${PR.P([[x + Math.cos(a) * r * 1.5, y + Math.sin(a) * r * 1.5], [x + Math.cos(a + 1.9) * r * 0.6, y + Math.sin(a + 1.9) * r * 0.6], [x + Math.cos(a + 3.3) * r, y + Math.sin(a + 3.3) * r], [x + Math.cos(a + 4.6) * r * 0.55, y + Math.sin(a + 4.6) * r * 0.55]])}" fill="${mix(M.dtooth, E.glint, 0.5)}" stroke="${E.ink}" stroke-width="5" stroke-linejoin="round"/>`; } return s; };
