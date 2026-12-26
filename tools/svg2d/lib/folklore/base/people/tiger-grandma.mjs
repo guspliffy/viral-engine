@@ -8,9 +8,10 @@
 // ===================================================================
 import * as TL from "../../../legend-tg-look.mjs";
 import { girlHead, boyHead, TG_EXPR, B0, skinOf } from "../../cast/tg-heads.mjs";
-import { person, SHAPE, ringsFor, skirtOf, shirtCollar, onArm, mixc, INK, taperLine, f1 } from "../wardrobe.mjs";
+import { person, SHAPE, ringsFor, skirtOf, shirtCollar, onArm, mixc, INK, taperLine, path, f1 } from "../wardrobe.mjs";
 import { shade, shadeLow, folds, vline, hline, buttons, scatter, cape, feelings, trousers, colour, sleeves, SHAPES } from "../garments.mjs";
 import { HANDS, uid } from "../limbs.mjs";
+import { hull } from "../figure.mjs";
 import { lerp, clamp } from "../../../kit/skeleton.mjs";
 const hash = TL.hash, L2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
 
@@ -38,6 +39,12 @@ const pipeH = (X, i, w, c) => pipe(Array.from({ length: 17 }, (_, j) => X.pt(X.a
 const slFold = (q, L, c, w) => { const A = onArm(q, q.fore), l = L.map(([a, v]) => A(a, v)).filter(Boolean).map((e) => e.p); return l.length > 2 ? taperLine(l, w * q.k, { col: c, a: .5, b: .6 }) : ""; };
 const slBand = (q, a0, a1, c) => { const A = onArm(q, q.fore), E = [A(a0, -1.2), A(a0 - .012, 0), A(a0, 1.2), A(a1, 1.2), A(a1 - .012, 0), A(a1, -1.2)]; return E.every(Boolean) ? `<path d="M${E.map((e) => P2(e.p)).join("L")}Z" fill="${c}"/>` : ""; };
 const headOpts = (st, a) => ({ ...a, ...(st.face ?? {}), t: st.t ?? 0, blink: st.face?.blink ?? 0, ...(st.hd ?? {}), past: st.hdPast });
+// running: the knee that drives up stretches the cloth. hull = the tent hip - knee - fall under the knee; art = shade under it, light on it, pulled folds (u 0..1 = how high the knee is, so nothing pops)
+const kneeUp = (q) => ["L", "R"].map((S) => { const { J, k, cam } = q, K = J["knee" + S], H = J["hip" + S], a = cam.px(K), h = cam.px(H), v = clamp((K[1] - H[1] + .8) / .5), u = v * v * (3 - 2 * v); return { u, a, h, k, g: Math.sign(a[0] - h[0]) || 1, low: Math.min(a[1] + .5 * k * u, cam.px(q.K[q.K.length - 1].c)[1] - .1 * k) }; }).filter((e) => e.u > .01);
+const disc = (p, r) => Array.from({ length: 14 }, (_, i) => [p[0] + r * Math.cos(i * TAU / 14), p[1] + r * Math.sin(i * TAU / 14)]), TAU = Math.PI * 2;
+const tent = (q) => kneeUp(q).map(({ u, a, h, k, low }) => "M" + hull([...disc([h[0], h[1] - .1 * k], .24 * k * u), ...disc(a, .235 * k * u), ...disc([lerp(a[0], h[0], .22), low], .15 * k * u)]).map(P2).join("L") + "Z");
+const tentArt = (q, c, li) => kneeUp(q).map(({ u, a, h, k, g }) => { const T = (x, y) => [a[0] + g * x * k, a[1] + y * k], S = (L, w, col, op) => taperLine(L.map(([x, y]) => T(x, y)), w * k, { col, a: .3, b: .2, op: op * u }), n = (h[0] - a[0]) * g / k;
+  return `<path d="${path([[-.34, .16], [-.12, .2], [.06, .19], [.26, .04], [.3, .3], [.16, .62], [.02, .9], [-.08, .56], [-.2, .34]].map(([x, y]) => T(x, y)))}" fill="${c.gownD}" opacity="${(.55 * u).toFixed(2)}"/>` + S([[-.13, -.05], [-.02, -.13], [.12, -.08]], .06, c.gownL, .95) + S([[.1, .17], [-.04, .19], [-.2, .12]], .03, li, .9) + S([[-.2, .02], [n - .25, -.02], [n - .42, .1]], .024, li, .8) + S([[-.14, .22], [-.3, .42], [-.52, .54]], .026, li, .85) + S([[.05, .24], [.02, .45], [-.06, .64]], .022, li, .8); }).join("");
 const FOOT = { toes: false, lobes: true };
 
 export const GIRL_PROP = { H: 4.88, hip: 2.1, knee: 1.15, ankle: .19, shoulder: 3.46, neck: 3.72, head: 4.37, sw: .365, hw: .17, ua: .76, fa: .68, hand: .45, foot: .52, hunch: 0 };
@@ -50,7 +57,7 @@ export function makeTgGirl(o = {}) {
       + [[-24, 1], [27, 1], [-50, .7], [52, .7]].map(([f, z], i) => crease(q.S, Array.from({ length: 6 }, (_, j) => [f * (1 + .1 * j / 5) + (i % 2 ? 1 : -1) * j * .8, lerp(q.n * (i > 1 ? .1 : .3), q.n * (i > 1 ? .52 : .78), j / 5)]), li, q.w * .75 * z)).join("")
       + crease(q.S, [[-14, q.n * .74], [-17, q.n * .5], [-15, q.n * .2]], c.gownL, q.k * .028, .9) + crease(q.S, [[40, q.n * .8], [44, q.n * .6], [42, q.n * .36]], c.gownL, q.k * .034, .9)
       + buttons(q, q.S, 5, [.1, .38, .66].map((v) => v * q.n), mixc(c.gownL, "#ffffff", .3), .03) },
-    skirt: { rings: skirtOf([[0, .445 * w, .36 * w], [.2, .475 * w, .41 * w], [.45, .52 * w, .46 * w], [.72, .57 * w, .51 * w], [1, .62 * w * (o.wide ?? 1), .56 * w * (o.wide ?? 1)]]), c: cl, marks: (q) => shadeLow(q.Q, q.m, c.gownD, .34) + folds(q.Q, q.m, c.gownD, [-150, 150, 74, -76, 34, -38], .5, .2) + print(q.Q, q.k, fl, { rows: 8, cols: 11, i0: q.m * .1, i1: q.m * .88, off: 5 }) + [-55, -12, 18, 60, 128, -130, 172].map((f, i) => crease(q.Q, Array.from({ length: 6 }, (_, j) => [f + j * (i % 2 ? 1.2 : -1), lerp(q.m * (.24 + .1 * hash(i)), q.m * (.84 + .1 * hash(i * 3)), j / 5)]), li, q.w * .75)).join("") + hline(q.Q, q.m * .93, li, q.w * .5) },
+    skirt: { rings: skirtOf([[0, .445 * w, .36 * w], [.2, .475 * w, .41 * w], [.45, .52 * w, .46 * w], [.72, .57 * w, .51 * w], [1, .62 * w * (o.wide ?? 1), .56 * w * (o.wide ?? 1)]]), c: cl, marks: (q) => shadeLow(q.Q, q.m, c.gownD, .34) + folds(q.Q, q.m, c.gownD, [-150, 150, 74, -76, 34, -38], .5, .2) + print(q.Q, q.k, fl, { rows: 8, cols: 11, i0: q.m * .1, i1: q.m * .88, off: 5 }) + [-55, -12, 18, 60, 128, -130, 172].map((f, i) => crease(q.Q, Array.from({ length: 6 }, (_, j) => [f + j * (i % 2 ? 1.2 : -1), lerp(q.m * (.24 + .1 * hash(i)), q.m * (.84 + .1 * hash(i * 3)), j / 5)]), li, q.w * .75)).join("") + hline(q.Q, q.m * .93, li, q.w * .5) + (o.run ? tentArt(q, c, li) : ""), ...(o.run ? { hem: tent } : {}) },
     seamArt: (q, X) => shadeLow(X, X.n, c.gownD, .42) + print(X, q.k, fl, { rows: 2, cols: 9, i0: X.n * .3, i1: X.n * .7, off: 9 }) + vline(X, 0, 0, X.n, li, q.w * .6),
     collar: (q) => { const kc = colour(mixc(c.gown, c.gownL, .6), c.gownD), rd = (a, r) => (a < r ? 1 - Math.sqrt(Math.max(0, 1 - ((r - a) / r) ** 2)) : 0); return { front: cape({ ...q, w: q.w * .8 }, kc, { low: (a) => prop.shoulder + .1 - .015 * Math.cos(a / 57.3 * 2) + .1 * rd(a - 5, 26) + .07 * rd(172 - a, 20), out: .03, top: .02, gap: 5, n: 48, sh: .02 }) }; },
     arm: { widths: [.178, .182, .168, .142], cloth: () => cl, cuff: .1, ...sleeves((q) => onSl([[.3, .35], [.52, -.4], [.8, .3], [1.12, -.35], [1.34, .4], [1.6, -.2]], 1, fl)(q) + slFold(q, [[.72, .95], [.86, .5], [.98, .1]], li, .022) + slFold(q, [[1.04, .98], [1.16, .55], [1.3, .25]], li, .02) + slFold(q, [[1.5, -.9], [1.62, -.5], [1.72, -.1]], li, .016) + slBand(q, 1.86, 2.1, mixc(c.gown, c.gownL, .7)) + slBand(q, 1.845, 1.865, li)) },
