@@ -152,9 +152,11 @@ const depth = (p) => { let a = 0, b = 0; for (const d of DEP) { const w = 1 / ((
 const SKULL = [[262, 500], [267, 470], [282, 442], [300, 424], [320, 417], [345, 410], [372, 402], [402, 397], [428, 396], [450, 403], [474, 411], [494, 426], [505, 450], [510, 480], [514, 520], [512, 560], [506, 600], [500, 630], [492, 655], [478, 682], [462, 704], [450, 706], [440, 660], [420, 640], [380, 650], [330, 645], [292, 612], [280, 600], [272, 588], [264, 574], [262, 540]];
 const HFLOW = flowOf([[300, 430, 200], [360, 420, 250], [420, 402, 270], [470, 415, 300], [280, 480, 150], [340, 470, 262], [395, 470, 275], [330, 520, 255], [355, 560, 230], [275, 560, 110], [300, 590, 160], [400, 560, 340], [450, 580, 30], [380, 620, 170], [320, 640, 180], [500, 600, 80], [470, 660, 100], [440, 740, 110]]);
 const FOREH = [[272, 500], [290, 445], [330, 420], [400, 402], [440, 402], [470, 420], [430, 440], [385, 470], [372, 520], [390, 550], [350, 560], [318, 520], [290, 505]];
+// F2: a head sunk in the black (lamp 0..1): eyes, teeth, wet nose and the ice-blue outline still catch the lamp
+const catchLamp = (C, u) => { if (u > 0 && C.dark > 0) { const L = cols(C.dark * (1 - u)); for (const k of ["white", "iris", "dogEye", "tooth", "toothS", "noseL", "rim", "warm", "tongueL"]) C[k] = L[k]; } return C; };
 export function headWhole(o = {}) {
   const { x = 640, y = 760, k = 440, roll = 0, turn = 0, pitch = 0, become = .45, jaw = 1, talk = 0, vis = null, look = [0, 0], light = 1, dark = 0, blink = [0, 0], tongueOut = null, hair: hairIn = null, seed = 1, t = 0, breath = 0, lite = false, collar = true } = o;
-  const S = k / 440 * 1.42857, b = become, C = cols(clamp(dark + (1 - light) * .9)), ta = turn * Math.PI / 180, pa = pitch * Math.PI / 180, ra = roll * Math.PI / 180, mz = sm(.6, 1.02, b), ja = (1 - jaw) * 36 * Math.PI / 180, HNG = [458, 632];
+  const S = k / 440 * 1.42857, b = become, C = catchLamp(cols(clamp(dark + (1 - light) * .9)), o.lamp ?? 0), ta = turn * Math.PI / 180, pa = pitch * Math.PI / 180, ra = roll * Math.PI / 180, mz = sm(.6, 1.02, b), ja = (1 - jaw) * 36 * Math.PI / 180, HNG = [458, 632];
   const W0 = (p) => { let q = p[3] ? rot(p, HNG, ja * p[3]) : p, z = depth(p); if (mz > 0) { const g = sm(50, 150, z) * mz * .42; q = [lerp(q[0], 400, g), lerp(q[1], 600, g * .8)]; z *= 1 - g; }
     let X = 410 + (q[0] - 410) * Math.cos(ta) - z * Math.sin(ta), Y = 560 + (q[1] - 560) * Math.cos(pa) + z * Math.sin(pa); return [X, Y]; };
   const W = (p) => { const q = rot(W0(p), [448, 560], ra); return [x + (q[0] - 448) * S, y + (q[1] - 532) * S]; };
@@ -183,7 +185,7 @@ export function headWhole(o = {}) {
   // light from below: the skull above the brows lies in the shadow
   const shEdge = tufts([[268, 500], [282, 478], [303, 462], [330, 458], [352, 470], [370, 482], [396, 484], [430, 482], [458, 490], [482, 512], [500, 548], [512, 590]], { step: 15, len: 26, dir: (p) => HFLOW(p) + 180, seed: 77, wet: .7 });
   g += K.fill([[520, 600], [530, 400], [400, 370], [280, 400], [250, 480], [255, 520], ...shEdge], mix(C.wfurD, "#1c2450", .45), .25);
-  g += K.rim(crown, -1, 5.5, C.rim) + K.locks(FOREH, lite ? 8 : 26, 61, (p) => HFLOW(p), 22, 3, mix(C.wfurS, M.ink, .45), mix(C.wfur, C.wfurL, .45), .8);
+  g += K.rim(crown, -1, 5.5 + 5 * (o.lamp ? C.dark : 0), C.rim) + K.locks(FOREH, lite ? 8 : 26, 61, (p) => HFLOW(p), 22, 3, mix(C.wfurS, M.ink, .45), mix(C.wfur, C.wfurL, .45), .8);
   let s = K.furry(skull, C.wfur, g, 3.8);
   // eyes
   const tw = Math.sin(t * 5.1) * .03;

@@ -35,7 +35,7 @@ function wholeOrRise(o) {
   const rise = o.view === "rise", P = rise ? V.RISE : V.THING, { x = P.who.thing.x, y = P.who.thing.y, k = P.who.thing.k, become = rise ? .3 : .85, up = 1, hand = P.hands, talk = 0, jaw = rise ? .82 : .95, tongue = null, breath = null, look = [0, 0], light = 1, rim = 1, t = 0, roll = 0, turn = 0, pitch = 0, blink = [0, 0], ownHand = true, collar = true, lite = rise } = o;
   const S = k / 440 * RS, br = breath ?? t * .38, bs = sin(br * 2 * Math.PI), pose = rise ? B.poseRise(up, t, 532 + (1560 - y) / S) : null, hd = pose ? pose.hd : 1, wit = pose ? pose.wit : 1;
   const W = (p) => [x + (p[0] - 448) * S, y + (p[1] - 532) * S], inv = (p) => [448 + (p[0] - x) / S, 532 + (p[1] - y) / S];
-  const dkB = rise ? lerp(.8, 0, sm(.05, .6, up)) : 0, dkH = rise ? lerp(.94, 0, sm(.34, .95, up)) : 0;
+  const dkB = rise ? lerp(.74, 0, sm(.03, .5, up)) : 0, dkH = rise ? lerp(.74, 0, sm(.08, .56, up)) : 0;
   // the head: first it hangs below the shoulders in the dark, then it comes up, and at the very end it turns to us
   const nb = [500, 640], hx = rise ? lerp(110, 0, wit) + (1 - hd) * 64 : 0, hy = rise ? (1 - wit) * 400 + (1 - hd) * 128 : 0, hr = roll + (rise ? (1 - hd) * 34 : 0) + bs * .7, sway = [sin(t * .9) * 2.4, bs * 2.2 + sin(t * 1.7) * 1.2];
   const tn = turn + (rise ? lerp(34, 9, sm(.62, 1, up)) : 0), lk = tongue?.path?.length || tongue ? { reach: tongue.u ?? 0 } : null, nod = lk ? sin(lk.reach * Math.PI) : 0;
@@ -43,7 +43,7 @@ function wholeOrRise(o) {
   if (tongue) { const path = tongue.path ?? defArm(), u = clamp(tongue.u ?? 0);
     tg = (root, lip, C) => { const st = path[0], p0 = root, out = [p0, L2(p0, lip, .6), [lip[0] - 8 * S, lip[1] + 10 * S]], e = sm(0, .16, u), a0 = Math.max(0, u - .62), on = part(path, a0, Math.max(u, .03), 7), first = on[0], mid = [(lip[0] + first[0]) / 2 - 6 * S, Math.max(lip[1], first[1]) * .5 + (lip[1] + first[1]) * .25 + 12 * S], full = [...out, mid, ...on], cut = lerp(.34, 1, e), chk = (P, m = 2) => { let R = P; while (m--) R = R.map((p, i) => i === 0 || i === R.length - 1 ? p : [(R[i - 1][0] + 2 * p[0] + R[i + 1][0]) / 4, (R[i - 1][1] + 2 * p[1] + R[i + 1][1]) / 4]); return R; }, pts = chk(part(full, 0, cut, 14));
       const lift = pts.map((p, i) => p); tipAt = lift[lift.length - 1]; return T.tongueRibbon({ path: lift, w: (tongue.w ?? 30) * S, t, C, seed: 5, root: .8 }); }; }
-  const h = T.headWhole({ x: x + (hx + sway[0] - nod * 10) * S, y: y + (hy + sway[1] + nod * 8) * S, k, roll: hr - nod * 3, turn: tn, pitch: pitch + (rise ? (1 - hd) * -14 : 0), become, jaw: jaw + bs * .03, talk, look, light, dark: dkH, blink, tongueOut: tg, t, lite });
+  const h = T.headWhole({ x: x + (hx + sway[0] - nod * 10) * S, y: y + (hy + sway[1] + nod * 8) * S, k, roll: hr - nod * 3, turn: tn, pitch: pitch + (rise ? (1 - hd) * -14 : 0), become, jaw: jaw + bs * .03, talk, look, light, dark: dkH, lamp: rise ? .85 : 0, blink, tongueOut: tg, t, lite });
   const b = B.dogBody({ W, S, become, breath: br, dark: dkB, light, pose: pose ?? undefined, hand: inv(hand), wristAt: o.wrist ? inv(o.wrist) : null, handS: rise ? 82 : 78, t, neckMap: (p) => inv(h.W(p)), ownHand, collar: collar && !(rise && hd < .35), lite });
   logHead({ owner: "thing", head: h.at.eyeDog, headH: 300 * S, headW: 260 * S, jaw: h.at.neck, neckTop: h.at.neck, neckBase: b.at.shoulder, view: "front", hidden: true });
   // rise: a furry neck from the trunk to the skull, so that the head never comes off
