@@ -1,3 +1,157 @@
-// What are you eating, Grandma?: shots 27-38: full pictures and their movement.
-export const HAS = [];
-export function draw(shot, t, x) { return ""; }
+// What are you eating, Grandma?: shots 27-38 (SC, 26 Dec 2026): the dark, the empty hand, the run, the twist, the last picture.
+// Contract: HAS, draw(shot, t, x) -> svg body (S0-scenes.md). One function per framing. Every time hangs on x.s, x.f0 / x.f1, x.cue, x.word, x.chew: nothing is typed in board seconds.
+// Order: room.back, Grandma, people in the bed, room.mid, props, arms and hands, room.front, room.light. A push = one <g> round everything.
+import * as TL from "./legend-tg-look.mjs";
+import * as TP from "./legend-tg-plan.mjs";
+import * as TR from "./legend-tg-room.mjs";
+import * as PR from "./legend-tg-props.mjs";
+import * as PP from "./legend-tg-people.mjs";
+import * as GR from "./folklore/cast/tg-gran.mjs";
+import * as TH from "./folklore/cast/tg-hands.mjs";
+import * as TC from "./folklore/cast/tg-closeups.mjs";
+import { yard } from "./legend-tg-yard.mjs";
+export const HAS = [27, 28, 30, 32, 33, 34, 35, 36, 37];
+const { clamp, lerp, E, M, mix } = TL, V = TP.VIEWS, P = PP.person;
+const ss = (a, b, v) => { const u = clamp((v - a) / (b - a)); return u * u * (3 - 2 * u); };
+const fast = (a, b, v) => 1 - (1 - clamp((v - a) / (b - a))) ** 3;                       // quick start, soft stop
+const fall = (a, b, v) => clamp((v - a) / (b - a)) ** 2;                                  // weight
+const ring = (s, w = 16, d = 6) => (s <= 0 ? 0 : Math.sin(s * w) * Math.exp(-s * d));     // a blow that rings out
+const bell = (a, b, v) => (v <= a || v >= b ? 0 : Math.sin(Math.PI * (v - a) / (b - a)));
+const l2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
+const who = (view, w, o = {}) => { const [x, y, k] = V[view][w]; return { x, y, k, ...o }; };
+const wrap = (z, s) => `<g transform="${z}">${s}</g>`, move = (dx, dy, s, rot = 0, c = [0, 0]) => `<g transform="translate(${TL.n(dx)} ${TL.n(dy)})${rot ? ` rotate(${TL.n(rot)} ${TL.n(c[0])} ${TL.n(c[1])})` : ""}">${s}</g>`;
+const J = (x, on = 1) => ({ jaw: x.chew.on ? x.chew.open * on : 0, pulse: x.chew.pulse * on });
+const four = (list, t, d = 0.2) => { const c = [0, 1, 2, 3].map((i) => ss(list[i] - 0.02, list[i] + d, t)); return [...c, c[1]]; };
+const fu = (x, t) => clamp((t - (x.f0 ?? x.t0)) / ((x.f1 ?? x.t1) - (x.f0 ?? x.t0)));      // 0..1 through this framing
+// a soft pool of cold light on what matters (never a veil over everything)
+const moonpool = (x, y, rx, ry, a) => { const id = TL.uid("mp"); return `<radialGradient id="${id}"><stop offset="0" stop-color="${E.moonL}" stop-opacity="${TL.n(a)}"/><stop offset=".5" stop-color="${E.moon}" stop-opacity="${TL.n(a * 0.5)}"/><stop offset="1" stop-color="${E.moon}" stop-opacity="0"/></radialGradient><ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="url(#${id})" style="mix-blend-mode:screen"/>`; };
+
+// ---------------------------------------------------------------- 27A: five small fingers, the glass goes against the lamp, dark; the fingers take the teeth
+function table27(x, t) {
+  const c = x.cue, d = clamp((t - c.fall27) / (c.out27 - c.fall27)), F = TR.flicker(t), ty = V.TABLE.tableY, gx = 330, lx = 680;
+  const grab = ss(c.tip27 - 0.2, c.tip27, t), up = fast(c.reach27 - 0.12, c.reach27 + 0.16, t), lean = 44 * ss(c.tip27, c.fall27 - 0.06, t) + 42 * fall(c.fall27 - 0.06, c.fall27 + 0.16, t), slide = 46 * ss(c.tip27, c.fall27, t);
+  const lampTip = 9 * ss(c.fall27 - 0.13, c.fall27 - 0.02, t) + 86 * fall(c.fall27, c.out27, t), gone = t > c.fall27 + 0.16, drop = fall(c.fall27 + 0.16, c.roll27 + 0.2, t);
+  const G = PR.glass({ x: gx + slide, y: ty - 10, h: 330, tableY: null, tip: lean, spill: ss(c.tip27 + 0.16, c.fall27 + 0.16, t), teeth: t < c.fall27, shake: grab, t }).svg;
+  const L = PR.lamp({ x: lx, y: ty - 10, h: 480, tip: lampTip, on: 1 - ss(c.out27 - 0.06, c.out27 + 0.02, t), flick: F, crack: clamp((t - c.out27) / 0.08), smoke: ss(c.out27, c.out27 + 0.3, t), t });
+  // the teeth come out with the water, slide a little way, lie; then they go down with the fingers
+  const s = clamp((t - c.fall27) / 0.3), take = ss(c.roll27 + 0.1, c.roll27 + 0.24, t), away = ss(c.roll27 + 0.24, x.f1 + 0.03, t) ** 1.4 * 620, tp = [lerp(570, 452, fast(0, 1, s)), ty - 34 - 130 * bell(0, 0.62, s) - 26 * bell(0.62, 1, s)];
+  const T = t >= c.fall27 ? PR.teeth({ x: tp[0], y: tp[1] + away, w: 210, ang: lerp(60, -7, fast(0, 1, s)) , open: 0.25 + 0.2 * Math.exp(-s * 4) }) : "";
+  // his hand: feels its way along the edge, finds the glass, starts back at the crash, comes again
+  const flinch = 120 * (ss(c.fall27, c.fall27 + 0.1, t) - ss(c.out27 + 0.02, c.roll27 + 0.12, t)), hx = lerp(lerp(lerp(120, 178, ss(c.reach27, c.tip27 - 0.1, t)), gx - 74 + slide, grab), 440, ss(c.fall27 + 0.06, c.roll27 + 0.08, t)), tap = [0, 1, 2, 3].map((i) => 13 * Math.max(0, Math.sin((t - c.reach27) * 20 - i * 1.1)) * up * (1 - grab));
+  const hy = lerp(ty + 360, ty + 66 - 34 * grab * (1 - ss(c.fall27, c.fall27 + 0.1, t)) - 26 * take, up) + flinch + away;
+  const H = TH.kidHand({ who: "boy", x: hx, y: hy, w: 166, dir: -90 + 10 * grab * (1 - ss(c.fall27, c.fall27 + 0.2, t)) + 3 * Math.sin(t * 5), side: "back", hand: "R", open: 0.88 - 0.3 * grab - 0.25 * take, wag: [...tap, 0], from: [hx - 60, 2160 + away], sleeve: 0.35, pose: "onBar" }).svg;
+  const R = TR.room("TABLE", { t, flick: F, out: d });
+  const puddle = ss(c.fall27, c.fall27 + 0.3, t), W = puddle > 0 ? PR.fill(PR.C([[440 - 190 * puddle, ty - 12], [470, ty - 26 - 8 * puddle], [560 + 130 * puddle, ty - 18], [600 + 60 * puddle, ty - 4], [470, ty + 3], [430 - 120 * puddle, ty - 2]]), M.waterL, 0.55) + drips(t, c.fall27 + 0.12, [[505, ty + 8], [560, ty + 6], [386, ty + 8]]) : "";
+  return wrap(TP.push(lerp(1.0, 1.06, fu(x, t)), [470, 1100], 8 * ring(t - c.fall27 - 0.14, 40, 9), 9 * ring(t - c.out27, 44, 9)), R.back + (R.mid ?? "") + R.front + W + L.svg + T + (drop < 1 ? move(-40 * drop, 1000 * drop, G, gone ? 60 * drop : 0, [gx + 200, ty]) : "") + H + R.light + L.glow + (d > 0.5 ? moonpool(440, ty - 20, 330, 210, 0.34 * ss(c.out27, c.roll27, t)) : ""));
+}
+const drips = (t, t0, at) => at.map(([X, Y], i) => { let s = ""; for (let j = 0; j < 5; j++) { const u = t - t0 - i * 0.05 - j * 0.09; if (u <= 0 || u > 0.7) continue; const y = Y + 1500 * u * u, l = 16 + 60 * u; s += PR.fill(PR.C([[X - 5, y], [X, y - l], [X + 5, y], [X, y + 7]]), M.waterL, 0.9); } return s; }).join("");
+
+// ---------------------------------------------------------------- 27B: "Grandma's teeth."
+function edge27(x, t) {
+  const c = x.cue, R = TR.room("EDGE", { t }), small = ss(x.f0 - 0.25, c.lay27[1] - 0.06, t) * (1 - ss(c.lay27[1] + 0.06, c.lay27[1] + 0.42, t)), laid = t >= c.lay27[1] ? 1 : 0;
+  const H = TC.edge9({ thing: "teeth", small, laid, up: 0.44 * clamp((t - c.up27[0]) / (x.f1 - c.up27[0])), t });
+  return wrap(TP.push(lerp(1.1, 1.17, fu(x, t)), [540, 900]), R.back + (R.mid ?? "") + H.svg + R.front + R.light + moonpool(520, 820, 420, 420, 0.2));
+}
+// ---------------------------------------------------------------- 27C: her mouth, the false teeth between hers; every bite splinters
+const shards = (t, t0, [X, Y], n, sd) => { const u = t - t0; if (u < 0 || u > 1.3) return ""; let s = ""; for (let i = 0; i < n; i++) { const h = (k) => TL.hash(sd * 9.1 + i * 3.7 + k), vx = (h(1) - 0.45) * 620, vy = -160 - 420 * h(2), x = X + vx * u, y = Y + vy * u + 1500 * u * u, r = 14 + 24 * h(3), a = h(4) * 6 + u * (h(5) - 0.5) * 22; if (y > 2050) continue; s += `<path d="${PR.P([[x + Math.cos(a) * r * 1.5, y + Math.sin(a) * r * 1.5], [x + Math.cos(a + 1.9) * r * 0.6, y + Math.sin(a + 1.9) * r * 0.6], [x + Math.cos(a + 3.3) * r, y + Math.sin(a + 3.3) * r], [x + Math.cos(a + 4.6) * r * 0.55, y + Math.sin(a + 4.6) * r * 0.55]])}" fill="${mix(M.dtooth, E.glint, 0.5)}" stroke="${E.ink}" stroke-width="5" stroke-linejoin="round"/>`; } return s; };
+function mouth27(x, t) {
+  const c = x.cue, R = TR.room("CHEEK", { t, moon: 0.9, shadow: false }), b0 = 70.583 - 70.483 + c.up27[1], inn = 1 - ss(b0 - 0.02, b0 + 0.1, t);
+  const g = GR.gran({ view: "CHEEK", pose: "near", ...J(x), jaw: x.chew.open * 0.8, open: 0.42 * inn + 0.05 * x.chew.open, lid: 0.05, cheek: lerp(0.45, 1, 1 - inn), stripes: 0.9, crumbs: 0 }), m = g.at.mouth;
+  const bites = biteTimes(x, t, x.f0, 1.3), T = inn > 0.02 ? PR.teeth({ x: m[0] + 8, y: m[1] + lerp(-40, 10, inn), w: lerp(190, 280, inn), ang: -6, open: 0.18 * inn }) : "";
+  return wrap(TP.push(lerp(1.22, 1.3, fu(x, t)) + 0.012 * x.chew.pulse, [560, 1130]), R.back + g.back + g.front + T + bites.map((q, i) => shards(t, q, [m[0] + 20, m[1] + 10], i ? 7 : 14, q * 7)).join("") + (R.mid ?? "") + R.front + R.light + moonpool(420, 900, 620, 760, 0.12));
+}
+// the bites that have fallen in this framing within the last `back` seconds
+const biteTimes = (x, t, from, back) => { const L = []; let q = t; for (let i = 0; i < 6; i++) { const w = x.chewAt(q), b = q - w.since; if (w.n < 1 || b < from || t - b > back) break; L.unshift(b); q = b - 0.01; } return L; };
+
+const HAND28 = [900, 985, 228];                                                          // lower and further out than the plan: the claws come to his cheek, not over his hair
+// ---------------------------------------------------------------- 28A / B: the hand comes, opens, waits. He has nothing
+function boy28(x, t) {
+  const c = x.cue, B = x.framing === "B", R = TR.room("BOYF", { t }), pal = B ? 1 : ss(c.palms28 - 0.18, c.palms28 + 0.16, t), claws = B ? 1 : four(c.claws28, t);
+  const down = B ? 1 : clamp((t - c.down28[0]) / (c.down28[1] - c.down28[0])), open = B ? 1 : ss(c.open28[0], c.open28[1], t), fear = B ? 1 : ss(c.claws28[0], c.claws28[3] + 0.2, t);
+  const tail = B ? 0 : ss(c.tail28 - 0.26, c.tail28 - 0.06, t), step = B ? 3 * ss(x.f0 + 0.42, c.grab28 + 0.12, t) : 0, grab = B ? ss(c.grab28 - 0.12, c.grab28 + 0.18, t) : 0;
+  const look = B ? undefined : l2(l2(l2([0, 0], [0.55, -1], ss(x.f0 + 0.03, x.f0 + 0.16, t)), [0.9, -0.35], ss(c.down28[0] + 0.1, c.down28[1], t)), [-0.5, 1], tail);
+  const shake = B ? 0.25 * (1 - grab) : 0.25 + 0.5 * fear, dip = 26 * bell(c.grab28 - 0.12, c.grab28 + 0.5, t);
+  const Lh = { at: [lerp(250, 222, pal), lerp(1760, 1462, pal) + 520 * grab], pose: "open", aim: [-0.25, -0.62, 0.7], z: 0.75 }, Rh = { at: [lerp(540, 520, pal), lerp(1760, 1456, pal) + (B ? 470 * ss(x.f0 + 0.5, x.f0 + 0.8, t) : 0)], pose: "open", aim: [0.25, -0.62, 0.7], z: 0.75 };
+  const b = P("boy", { ...who("BOYF", "boy"), x: 345 - 22 * fear + 6 * ring(t - (c.claws28[0]), 18, 5), y: 1060 + 10 * fear + dip, t, pose: "crouchFront", yaw: B ? lerp(-12, 12, ss(x.f0 + 0.12, x.f0 + 0.42, t)) : lerp(2, 12, down) - 26 * tail, pitch: B ? lerp(14, -2, ss(x.f0 + 0.05, x.f0 + 0.42, t)) : -5 * down + 18 * tail, roll: -5 * fear * (1 - tail) + (B ? 5 * grab : 0),
+    expr: B ? { name: "idea", step } : { from: "listen", to: "empty", u: ss(c.palms28 - 0.25, c.palms28, t) }, look, tremble: shake, sweat: 0.7 * fear, hands: { L: Lh, R: Rh } });
+  const H = TC.feed({ view: "BOYF", at: HAND28, u: down, open, claws, t });
+  const z = B ? TP.push(lerp(1.16, 1.26, fu(x, t)), [500, 1010]) : TP.push(lerp(1, 1.06, fu(x, t)), [600, 960]);
+  return wrap(z, R.back + b.back + b.front + (R.mid ?? "") + b.hands + H.svg + R.front + R.light + moonpool(520, 980, 560, 560, 0.2));
+}
+// 28T: the end of the tail lies there like a gift
+function tail28(x, t) {
+  const u = fu(x, t), R = TR.room("ANKLE", { t }), A = TC.ankle({ offer: ss(0, 0.75, u), tighten: 0.2 * (1 - ss(0, 0.6, u)), t });
+  return wrap(TP.push(lerp(1.02, 1.1, u), [600, 1500]), R.back + (R.mid ?? "") + A.svg + R.front + R.light + moonpool(620, 1480, 480, 300, 0.2));
+}
+
+// ---------------------------------------------------------------- 30: she stops in the dark door
+function door30(x, t) {
+  const c = x.cue, s = t - x.t0, come = fast(x.t0 - 0.25, c.stop30 + 0.08, t), sag = ss(c.sag30 - 0.12, c.sag30 + 0.3, t), R = TR.room("DOORWAY", { t }), stop = ring(t - c.stop30, 15, 5), br = Math.sin(s * 9.5) * lerp(8, 4, clamp(s / 2.4));
+  const [gx, gy, gk] = V.DOORWAY.girl, k = gk * lerp(0.86, 1.06, come), G = { x: gx + 10 + 10 * stop, y: gy + lerp(-46, 0, come) + 24 * Math.abs(Math.sin(s * 14)) * (1 - come) + br + 24 * sag, k };
+  const hear = Math.max(...biteTimes(x, t, x.t0, 0.5).map((q) => bell(q, q + 0.5, t)), 0);
+  const sk = [G.x + 4, G.y + k * (1.18 + 0.05 * sag)], w = k * 1.02;
+  const g = P("girl", { ...G, t, pose: "stand", yaw: 6 - 8 * stop, roll: 3 * stop + 5 * sag, pitch: 4 * hear * (1 - sag) - 3 + 5 * sag, lean: 3 * stop, sway: -0.12 * stop, expr: { from: "run", to: "relief", u: ss(c.stop30 + 0.15, c.sag30 + 0.15, t) }, talk: x.talk("L22", t), mark: true, hands: { L: { at: [sk[0] - w * 0.34, sk[1] + 0.12 * w], pose: "hold", aim: [0.8, 0.5, 0.2], z: 0.62 }, R: { at: [sk[0] + w * 0.34, sk[1] + 0.1 * w], pose: "hold", aim: [-0.8, 0.5, 0.2], z: 0.62 } } });
+  const S = PR.sack({ x: sk[0], y: sk[1] + 0.1 * w, w, full: 0.12, torn: 1, t });
+  return wrap(TP.push(lerp(1.12, 1.27, ss(0, 1, x.u)), [545, 960], 0, 40), R.back + g.back + g.front + S.svg + g.hands + (R.mid ?? "") + R.front + R.light + moonpool(550, 880, 330, 420, 0.24));
+}
+
+// ---------------------------------------------------------------- 32: "Grandma? What are you eating?"
+function up32(x, t) {
+  const c = x.cue, up = ss(x.t0 + 0.02, x.t0 + 0.34, t), dread = ss(c.still32 + 0.02, c.still32 + 0.4, t), end = ss(x.t1 - 0.42, x.t1 - 0.1, t), R = TR.room("GIRLUP", { t });
+  const g = P("girl", { ...who("GIRLUP", "girl"), y: V.GIRLUP.girl[1] + 26 - 30 * up + 10 * dread, x: 540 - 14 * dread, t, pose: "face", yaw: lerp(14, -9, up), pitch: lerp(12, -15, up), roll: 2 * up - 3 * dread, expr: { from: "empty", to: "up", u: up }, look: [0, -0.25 * end], talk: x.talk("L23", t), tear: 0.3 * end, tremble: 0.3 * dread });
+  return wrap(TP.push(lerp(1.02, 1.12, x.u) + 0.02 * dread, [540, 1040]), R.back + g.svg + (R.mid ?? "") + R.front + R.light + moonpool(500, 1000, 470, 560, 0.18));
+}
+
+// ---------------------------------------------------------------- 33: "Something better, darling."
+function dark33(x, t) {
+  const c = x.cue, wake = ss(x.t0 - 0.05, x.t0 + 0.24, t), eat = ss(c.smile33 + 0.05, c.smile33 + 0.35, t), R = TR.room("DARK", { t, moon: 1 });
+  const g = GR.gran({ view: "DARK", pose: "dark", y: V.DARK.gran[1] - 30 + 34 * wake, lid: 0.9 * wake, look: [lerp(-0.7, 0.05, wake), 1], smile: 1 - 0.85 * eat, cheek: eat, ...J(x), talk: x.talk("L24", t), stripes: 0.9, roll: 5 * ss(x.at("L24") - 0.1, x.voEnd("L24"), t) - 5 * eat, pitch: 5 * wake });
+  return wrap(TP.push(lerp(1.05, 1.2, ss(0, 1, x.u)), [540, 860]), R.back + moonpool(540, 760, 760, 900, 0.5) + g.back + g.front + (R.mid ?? "") + R.front + R.light + moonpool(560, 860, 330, 400, 0.2) + moonpool(500, 1700, 800, 360, 0.3));
+}
+
+// ---------------------------------------------------------------- 34: a very small hand takes hers
+function hand34(x, t) {
+  const c = x.cue, come = fast(x.t0 - 0.12, c.hand34 + 0.22, t), turn = ss(c.hand34 + 0.16, c.hand34 + 0.5, t), hu = ss(c.hush34 - 0.3, c.hush34, t), pt = ss(c.point34 - 0.22, c.point34 + 0.08, t), R = TR.room("SOUTH", { t, door: 1 });
+  const JJ = [612, 1690], b = { x: lerp(960, 730, come), y: 1162 + 16 * Math.sin(come * 9) * (1 - come), k: V.SOUTH.boy[2] }, up = ss(c.point34 + 0.02, c.point34 + 0.3, t);
+  const mouth = [b.x - 14, b.y + 94], sky = [b.x + 128, b.y - 250], low = [b.x + 170, b.y + 520], tip = pt > 0 ? l2(mouth, sky, pt) : l2(low, mouth, hu);
+  const girl = P("girl", { ...who("SOUTH", "girl"), x: 384 + 12 * turn, t, yaw: lerp(-8, 24, turn), roll: lerp(-1, 6, turn), pitch: lerp(-10, 12, turn) - 12 * up, expr: { from: "up", to: "tears", u: turn }, look: l2(l2([-0.1, -0.6], [0.8, 0.75], turn), [0.1, -0.9], up), tear: ss(c.hand34 + 0.4, c.point34, t), mark: true, hands: { R: { at: JJ, pose: "hold", aim: [0.15, 1, 0.1], z: 0.05 } } });
+  const boy = P("boy", { ...b, t, yaw: lerp(-30, -10, hu) - 10 * pt, pitch: -7 * hu - 5 * pt, expr: "hush", look: [-0.5 * (1 - pt), -0.5 + -0.4 * pt], hands: { L: { at: l2([lerp(860, 612, come), 1640], JJ, come), pose: "fist", aim: [-0.1, 1, 0.1], z: 0.15 }, R: { at: tip, pose: "point", aim: l2([lerp(0.1, -0.12, hu), lerp(1, -1, hu)], [0.18, -1], pt).concat(0.15), z: 0.55, swing: lerp(14, 40, hu), top: true, touch: pt > 0 || hu < 1 ? undefined : { id: "boy" } } } });
+  return wrap(TP.push(lerp(1, 1.07, ss(0, 1, x.u)), [560, 1080]), R.back + girl.svg + boy.svg + (R.mid ?? "") + girl.hands + boy.hands + R.front + R.light + moonpool(560, 1050, 520, 620, 0.16));
+}
+
+// ---------------------------------------------------------------- 35: the moon comes out: what she is eating
+function tall35(x, t) {
+  const c = x.cue, mo = ss(c.moon35, c.moon35 + 0.55, t), p = clamp((t - c.pan35[0]) / (c.pan35[1] - c.pan35[0])), e = p * p * p * (p * (6 * p - 15) + 10), cam = 1980 * e - 26 * bell(0, 0.14, p) + 26 * clamp((t - c.pan35[1]) / 0.8), R = TR.room("TALL", { t, moon: 0.15 + 0.85 * mo, cam });
+  const seeG = cam < 1500, g = seeG ? GR.gran({ view: "TALL", pose: "sit", cut: 1420, open: 0.16 + 0.08 * x.chew.open, cheek: 0.85, ...J(x), lid: 0, stripes: 1 }) : null;
+  const m = g ? g.at.mouth : [540, 880], T = TC.eat35({ t, chew: x.chew.pulse, cam, mouth: m, cuffL: g?.at.cuffL ?? null, cuffR: g?.at.cuffR ?? null }), F = cam > 900 ? TC.foot({ at: V.TALL.foot, curl: 0.8 * bell(c.pan35[1] - 0.05, x.t1 + 0.5, t) }) : null;
+  const inner = R.back + (g ? g.back : "") + (g ? g.front : "") + (R.mid ?? "") + T.back + (F ? wrap(`translate(${2 * V.TALL.foot[0] + 118} 0) scale(-1 1)`, F.svg) : "") + T.front + R.front + R.light + (cam < 1000 ? moonpool(500, 860, 620, 560, 0.2 * mo) : "") + (cam > 1300 ? moonpool(560, 3290, 560, 330, 0.24) : "");
+  return wrap(TP.push(lerp(1.08, 1, ss(0, 0.3, x.u)), [540, 900]), wrap(`translate(0 ${TL.n(-cam)})`, inner));
+}
+
+// ---------------------------------------------------------------- 36: the end of the tail moves in her hand
+function end36(x, t) {
+  const c = x.cue, A = x.framing === "A", R = TR.room("END", { t }), n = 3, fl = t < c.flick36 ? 0 : Math.max(0, Math.sin((t - c.flick36) * 17)) * Math.exp(-(t - c.flick36) * (A ? 1.6 : 2.6)), dn = ss(c.down36 - 0.02, c.down36 + 0.34, t), up = ss(c.up36 - 0.05, c.up36 + 0.36, t), sh = ss(c.up36 + 0.02, c.up36 + 0.62, t);
+  const g = GR.gran({ view: "END", pose: "sit", cut: 1230, ...J(x), cheek: 1 - 0.45 * up, pitch: 16 * dn - 23 * up, lid: 0.9 * ss(c.down36 - 0.12, c.down36 + 0.2, t), look: [lerp(-0.7, 0, up), lerp(1, 0.75, up)], shawl: 1 - sh, earL: lerp(-0.9, 0.7, ss(c.up36 + 0.4, c.up36 + 0.75, t)), earR: lerp(-1, 0.5, ss(c.up36 + 0.5, c.up36 + 0.9, t)), stripes: 1 });
+  const T = TC.eat35({ view: "END", flick: fl, lower: ss(c.down36 - 0.1, c.down36 + 0.4, t), chew: x.chew.pulse, mouth: g.at.mouth, cuffL: g.at.cuffL, cuffR: g.at.cuffR, t }); let kids = "";
+  if (!A) { const H = [533, 1985], flinch = ss(c.up36 + 0.1, c.up36 + 0.3, t), a = P("girl", { ...who("END", "girl"), t, yaw: 176, roll: -2 * flinch, expr: "frozen", mark: true, hands: { R: { at: H, pose: "hold", aim: [0.1, 1, 0], z: 0 } } }), b = P("boy", { ...who("END", "boy"), y: 1652 + 8 * flinch, x: 670 - 14 * flinch, t, yaw: 184, expr: "still", hands: { L: { at: H, pose: "fist", aim: [-0.1, 1, 0], z: 0.1 } } }); kids = a.svg + b.svg; }
+  const z = A ? TP.push(lerp(1.62, 1.78, fu(x, t)), [0, 900]) : TP.push(lerp(1.05, 1.17, ss(0, 1, fu(x, t))), [540, 1000]);
+  return wrap(z, R.back + g.back + g.front + (R.mid ?? "") + T.back + T.front + kids + R.front + R.light + moonpool(500, 820, 520, 560, 0.14));
+}
+
+// ---------------------------------------------------------------- 37: the door goes shut
+function shut37(x, t) {
+  const c = x.cue, u = clamp((t - x.t0 + 0.12) / (c.shut37 - x.t0 + 0.12)), shut = ss(x.t0 + 0.12, c.shut37, t) ** 1.3, flat = ss(c.shut37 - 0.05, c.latch37, t), eyes = ss(c.shut37 - 0.1, c.shut37 + 0.12, t), R = TR.room("SHUT", { t, door: 1 - shut }), H = [548, 1830], jolt = ring(t - c.shut37, 30, 9), back = ss(x.t1 - 0.4, x.t1 - 0.12, t);
+  const a = P("girl", { ...who("SHUT", "girl"), y: V.SHUT.girl[1] - 5 * jolt, t, yaw: 6, pitch: -4 * back, expr: "frozen", look: l2([0, -0.2], [0.95, 0], eyes * (1 - back)), mark: true, hands: { R: { at: H, pose: "hold", aim: [0.1, 1, 0.1], z: 0.05 } } });
+  const b = P("boy", { ...who("SHUT", "boy"), y: 1394 - 5 * jolt, t, yaw: -4, pitch: -4 * back, expr: "still", look: l2([0, -0.2], [-0.95, -0.1], eyes * (1 - back)), tremble: 0.3, hands: { L: { at: H, pose: "fist", aim: [-0.1, 1, 0.1], z: 0.15 } } });
+  // the arm comes in over us from the bed: it reaches out to the open leaf, sweeps it shut and stays there, flat
+  const leaf = R.at.leaf, free = 1 - shut > 0.8 ? lerp(800, 1000, (0.2 - shut) / 0.2) : Math.min(leaf[0][0], leaf[1][0]), go = ss(x.t0 - 0.08, x.t0 + 0.2, t), hx = lerp(560, lerp(780, free, 0.45), go), hy = lerp(540, 700, go) + 3 * jolt, w = V.SHUT.ghand[2];
+  const D = TH.reach({ x: hx, y: hy, w: w * lerp(0.94, 1, flat), dir: lerp(-24, -52, flat), side: 180, hand: "R", open: lerp(0.8, 1, flat), spread: lerp(0.6, 1.25, flat), claws: 0.35 * flat, stripes: 1, from: [-190, -330], joints: [[lerp(170, 210, flat) + 0.1 * (hx - 590), 250], [lerp(150, 150, flat) + 0.3 * (hx - 590), 800 + 0.12 * (hy - 700)]], long: true, near: 2.6 });
+  return wrap(TP.push(lerp(1, 1.06, x.u), [520, 1050], 0, 4 * jolt), R.back + a.svg + b.svg + (R.mid ?? "") + a.hands + b.hands + D.svg + R.front + R.light + moonpool(510, 1180, 470, 480, 0.2));
+}
+
+const SHOTS = {
+  27: (x, t) => (x.framing === "A" ? table27 : x.framing === "B" ? edge27 : mouth27)(x, t),
+  28: (x, t) => (x.framing === "T" ? tail28 : boy28)(x, t),
+  30: door30, 32: up32, 33: dark33, 34: hand34, 35: tall35, 36: end36, 37: shut37,
+};
+export function draw(shot, t, x) { PP.resetIds(); return SHOTS[shot](x, t); }
