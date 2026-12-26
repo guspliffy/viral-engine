@@ -210,11 +210,11 @@ const tongueTo = (u, m, L, t) => {
 };
 F.hallend = (q) => {
   const v = V.HALLEND, R = RM.hall("HALLEND", { t: q.t, door: q.door }), li = { from: [565, 1262], col: E.lampPool, a: 0.4 }, p = q.door > 0.03 ? PP.pair({ shot: 39, t: q.t, light: li, left: { x: 420, y: 790, k: 236, ...q.left }, right: { x: 645, y: 735, k: 242, expr: "wideSmile", ...q.right }, hold: [512, 1085] }) : null, d = DG.dog({ ...v.who.dog, pose: "lieGuard", t: q.t, headYaw: q.yaw, headPitch: q.pitch, headRoll: q.roll, look: q.look, expr: "alert", earL: q.ears, earR: q.ears, rim: E.rimWarm, rimFrom: [0, -1], light: { from: [540, 400] } });
-  return cam(R.back + RP.clipTo(R.at.doorClip, p ? p.svg + tongueTo(q.tongue, p.right.at.mouth, p.left.at, q.t) : "") + R.mid + d.svg + R.front + R.light, q.cam);
+  return cam(R.back + RP.clipTo(R.at.doorClip, p ? p.svg + tongueTo(q.tongue, p.right.at.mouth, p.left.at, q.t) + rect(E.vig, q.dusk) : "") + R.mid + d.svg + R.front + R.light, q.cam);
 };
 S[39] = (t, x) => {
   const s = x.s, a = mk(x, "smile39"), b = mk(x, "tongue39"), f = mk(x, "doorFall"), c = mk(x, "doorClick");
-  return ["hallend", { t, door: 1 - clamp((s - f) / (c - f)) ** 1.8, left: { look: [0, 0.3], blink: 0, shake: 0.5 }, right: { smile: seg(s, a, a + 0.4), look: [0, 0.1], blink: 0 }, tongue: tk(s, [[b, 0], [b + 0.28, 0.4], [b + 0.42, 0.52], [b + 0.82, 1]]), yaw: tk(s, [[0, -8], [0.9, -8], [1.3, 4]]), pitch: tk(s, [[0, 4], [0.5, -2]]), roll: 1.5 * hz(s, 0.3), look: [0, 0], ears: 0.25 + 0.5 * pulse(s, a + 0.1, 0.5) - 0.5 * pulse(s, c, 0.4), cam: [lerp(1, 1.06, sm(s / 2.6)), [545, 1000], ...shake(s, [c], 6)] }];
+  return ["hallend", { t, dusk: s < f + 0.001 ? 0.24 * seg(s, f - 0.4, f) : 0, door: 1 - clamp((s - f) / (c - f)) ** 1.8, left: { look: [0, 0.3], blink: 0, shake: 0.5 }, right: { smile: seg(s, a, a + 0.4), look: [0, 0.1], blink: 0 }, tongue: tk(s, [[b, 0], [b + 0.28, 0.4], [b + 0.42, 0.52], [b + 0.82, 1]]), yaw: tk(s, [[0, -8], [0.9, -8], [1.3, 4]]), pitch: tk(s, [[0, 4], [0.5, -2]]), roll: 1.5 * hz(s, 0.3), look: [0, 0], ears: 0.25 + 0.5 * pulse(s, a + 0.1, 0.5) - 0.5 * pulse(s, c, 0.4), cam: [lerp(1, 1.06, sm(s / 2.6)), [545, 1000], ...shake(s, [c], 6)] }];
 };
 
 export const stateOf = (shot, t, x) => S[shot](t, x);
