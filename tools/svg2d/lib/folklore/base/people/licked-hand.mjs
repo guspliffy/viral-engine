@@ -1,0 +1,54 @@
+// Movement base: THE GIRL of "Which one is your dog?" (eleven, 1.45 m = 6.3 heads, slim): pale blue pyjamas with small white clouds, open collar, bare feet, a yellow plaster on the thumb of her RIGHT hand. The copy is the same person. G1, 26 Dec 2026.
+//   makeGirl({ id, size, short })      size = world size (1 = one head is one hh of the camera); short 0..1 = the trunk seen from above gets shorter (she sits)
+//   Colours come from LH.M at the moment of the call: LH.mood(..) first, then make a new person in every frame (cheap; legend-lh-people.mjs does it).
+//   st.face goes to the head as it is (cast/lh-heads.mjs); st.noLegs = the legs are left out (under a quilt)      the braid: legend-lh-people.mjs hangs it (P.hang, st.swing)
+//   plaster(svg) puts the plaster on every right hand the base has drawn (it reads the thumb out of the picture, so it sits on it in every pose)
+//   clouds(list, M) and cloudAt: the pattern, for sleeves drawn elsewhere: list = [[p, r px, sx, angle]]
+import * as LH from "../../../legend-lh-look.mjs";
+import { girlHead, LH_EXPR, B0, brush, curve } from "../../cast/lh-heads.mjs";
+import { person, ringsFor, grow, shirtCollar, sleeveArt, mixc, lerp, INK, f1 } from "../wardrobe.mjs";
+import { shade, buttons, trousers, colour, feelings } from "../garments.mjs";
+
+export const GIRL_PROP = { H: 6.3, hip: 3.14, knee: 1.68, ankle: 0.2, shoulder: 4.8, neck: 5.0, head: 5.78, sw: 0.37, hw: 0.185, ua: 1.0, fa: 0.9, hand: 0.44, foot: 0.58, hunch: 0 };
+const SHAPE = [[-0.25, 0.44, 0.345], [-0.1, 0.435, 0.345, 0.01], [0.08, 0.42, 0.335, 0.01], [0.28, 0.4, 0.315, 0.01], [0.5, 0.39, 0.3], [0.7, 0.4, 0.295], [0.88, 0.402, 0.275], [1.0, 0.37, 0.235], [1.09, 0.275, 0.19], [1.16, 0.18, 0.155], [1.21, 0.135, 0.135]];
+const sc = (v, z) => (Array.isArray(v) ? v.map((x) => sc(x, z)) : v * z), clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), h01 = (x) => { const v = Math.sin(x * 127.1 + 3.7) * 43758.5453; return v - Math.floor(v); };
+const stroke = (P, w, col = INK, e = 0.1) => brush(P, P.map((_, i) => w * (i === 0 || i === P.length - 1 ? e : 1)), col);
+const vline = (X, f, i0, i1, c, w, e = 0.1, n = 3) => { const g = typeof f === "function" ? f : () => f, L = Array.from({ length: n + 1 }, (_, i) => [g(i / n), lerp(i0, i1, i / n)]).filter(([a, b]) => X.seen(a, b) > 0.06 && !X.folded(a, b)).map(([a, b]) => X.pt(a, b)); return L.length > 2 ? stroke(L, w, c, e) : ""; };
+const cline = (X, L, c, w, e = 0.1) => { const P = L.filter(([a, b]) => X.seen(a, b) > 0.05).map(([a, b]) => X.pt(a, b)); return P.length > 2 ? stroke(P, w, c, e) : ""; };   // a fold that runs across the cloth: [[phi, ring]..]
+const round = (X, i, c, w) => { const m = X.at(i).mid; return `<path d="M${Array.from({ length: 15 }, (_, j) => X.pt(m - 88 + j * 176 / 14, i)).map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L")}" fill="none" stroke="${c}" stroke-width="${f1(w)}" stroke-linejoin="round"/>`; };
+const squat = (p, s) => { if (!s) return p; const d = s * (p.shoulder - p.hip); return { ...p, hip: p.hip + d, knee: p.knee + d * 0.5 }; };   // a shorter trunk
+const shaped = (list, p0, s) => { if (!s) return list; const l0 = p0.shoulder - p0.hip, l1 = l0 * (1 - s); return list.map(([u, ...q]) => [u > 0.8 ? 1 + (u - 1) * l0 / l1 : u < 0.1 ? u * l0 / l1 : lerp(0.1 * l0 / l1, 1 - 0.2 * l0 / l1, (u - 0.1) / 0.7), ...q]); };
+const armLine = (A, L, col, w) => { const P = L.map(([a, v]) => A(a, v)); return P.every(Boolean) ? stroke(P.map((r) => r.p), w, col) : ""; };
+// ---------- the clouds
+const CL = [[-1, 0.26], [-0.92, -0.08], [-0.52, -0.2], [-0.42, -0.56], [0.02, -0.7], [0.4, -0.5], [0.48, -0.26], [0.88, -0.22], [1.04, 0.14], [0.82, 0.42], [0.36, 0.44], [0.1, 0.5], [-0.3, 0.42], [-0.76, 0.48]], CC = [2, 6, 10, 12];
+export const cloudAt = (p, r, s, a, z = 1, dx = 0, dy = 0) => { const c = Math.cos(a), n = Math.sin(a); return curve(CL.map(([x, y]) => { const X = (x * z + dx) * r * s, Y = (y * z + dy) * r; return [p[0] + X * c - Y * n, p[1] + X * n + Y * c]; }), CC); };
+export const clouds = (L, M) => { if (!L.length) return ""; let a = "", r0 = 0; for (const [p, r, s, an, g = 1] of L) { a += cloudAt(p, r, s * g, an); r0 += r / L.length; } const id = LH.uid("c"); return `<defs><path id="${id}" d="${a}"/></defs><use href="#${id}" x="${f1(0.05 * r0)}" y="${f1(0.13 * r0)}" fill="${M.cloudS}"/><use href="#${id}" fill="${M.cloud}"/>`; };
+const cloudsOn = (X, i0, i1, rows, cols, k, r, sd = 0) => { const L = []; for (let y = 0; y < rows; y++) for (let j = 0; j < cols; j++) { const q = y * 7.1 + j * 3.3 + sd, f = -180 + 360 * (j + (y % 2 ? 0.52 : 0.1) + 0.2 * (h01(q) - 0.5)) / cols, i = lerp(i0, i1, (y + 0.5 + 0.3 * (h01(q + 5) - 0.5)) / rows), s = X.seen(f, i); if (s < 0.12 || X.folded(f, i)) continue; const p = X.pt(f, i), u = X.pt(f, Math.min(X.n, i + 0.7)); L.push([p, r * k * (0.82 + 0.36 * h01(q + 2)), clamp(0.16 + 0.88 * s), Math.atan2(u[0] - p[0], p[1] - u[1]), h01(q + 9) > 0.5 ? 1 : -1]); } return L; };
+export const sleeveClouds = (A, q, z, L = [[0.42, 0.3], [0.84, -0.42], [1.24, 0.38], [1.6, -0.3]]) => L.map(([a, v], i) => { const e = A(a, v); return e && [e.p, (0.105 + 0.02 * (i % 2)) * q.k * z, 0.95, e.dir - Math.PI / 2 + (i % 2 ? 0.25 : -0.2), i % 3 ? 1 : -1]; }).filter(Boolean);
+// ---------- the plaster: a band round the thumb, read out of the drawn hand (its tube: 13 points up, 3 round the tip, 13 back)
+const MARK = `<g data-p="1"/>`;
+export const markThumb = (st) => { const h = st.hands?.R; if (h) h.held = () => MARK; };
+const anchors = (d) => { const m = d.match(/^M([-\d.]+) ([-\d.]+)c([^Z]*)/); if (!m) return []; let x = +m[1], y = +m[2]; const N = d.slice(d.indexOf("c")).match(/-?\d*\.?\d+/g).map(Number), P = [[x, y]]; for (let i = 0; i + 5 < N.length; i += 6) { x += N[i + 4]; y += N[i + 5]; P.push([x, y]); } return P; };
+export function plasterOn(P, k) {   // P = the two long sides of a thumb: { L: [..], R: [..] } root -> tip
+  const M = LH.M, q = (S, u) => { const n = S.length - 1, x = clamp(u) * n, i = Math.min(n - 1, Math.floor(x)); return [lerp(S[i][0], S[i + 1][0], x - i), lerp(S[i][1], S[i + 1][1], x - i)]; }, out = (u, v) => { const a = q(P.L, u), b = q(P.R, u), g = 0.5 + 0.56 * v; return [lerp(b[0], a[0], g), lerp(b[1], a[1], g)]; }, u0 = P.u0 ?? 0.44, u1 = P.u1 ?? 0.8, B = curve([out(u0, 1), out((u0 + u1) / 2, 1.04), out(u1, 1), out(u1 + 0.03, 0), out(u1, -1), out((u0 + u1) / 2, -1.04), out(u0, -1), out(u0 + 0.03, 0)], [0, 2, 4, 6]), w = Math.max(1.6, 0.013 * k);
+  return `<path d="${B}" fill="${M.plast}" stroke="${INK}" stroke-width="${f1(w * 1.3)}" stroke-linejoin="round"/>` + brush([out(u0 + 0.05, -0.62), out((u0 + u1) / 2, -0.7), out(u1 - 0.04, -0.62)], [0.3, 1, 0.3].map((v) => v * w * 1.9), M.plastS) + brush([out(u0 + 0.06, 0.45), out((u0 + u1) / 2, 0.48), out(u1 - 0.05, 0.45)], [0.2, 1, 0.2].map((v) => v * w * 1.5), M.plastL);
+}
+export const plaster = (svg, k) => svg.replace(/<g data-p="1"\/>(<path d="[^"]*" fill="[^"]*"\/>)<path d="([^"]*)" fill="([^"]*)"\/>(<path [^>]*\/>)/g, (m, a, d, f, c) => { const P = anchors(d); return a + `<path d="${d}" fill="${f}"/>` + c + (P.length >= 29 ? plasterOn({ L: P.slice(2, 13), R: P.slice(16, 27).reverse() }, k) : ""); }).replaceAll(MARK, "");
+
+const headOf = (st, a) => { const f = st.face ?? {}; return girlHead({ ...a, expr: "calm", ...f, t: st.t ?? 0, seed: f.seed ?? 3, blink: f.blink ?? 0, owner: st.P.id }); };
+const lean = (P) => ({ ...P, base: P, draw: ((d) => (st, cam) => { const r = d(st, cam); return st.noLegs ? { ...r, lower: "" } : st.hemOver ? { ...r, lowerOver: false } : r; })(P.draw) });
+export function makeGirl(o = {}) {
+  const { M } = LH, z = o.size ?? 1, s0 = 0.4 * (o.short ?? 0), SK = { f: mixc(M.skin, M.skinL, 0.35), s: M.skinS, l: M.skinL }, prop = grow(squat(GIRL_PROP, s0), z), py = colour(M.pyj, M.pyjS, M.pyjL), dk = mixc(M.pyjS, INK, 0.4);
+  return lean(person({
+    id: o.id ?? "girl", kind: "child", prop, handLen: 0.44 * z, headSize: z, skin: SK, hangOut: 0.2 * z, neckR: 0.128 * z, rings: ringsFor(prop, shaped(SHAPE, GIRL_PROP, s0), { w: z, d: z, n: 17 }), faces: feelings(B0, LH_EXPR, "calm", {}, 1),
+    top: { c: py, marks: (q) => { const { S, n, k, w } = q, F = w * 0.62;
+      let s = clouds(cloudsOn(S, n * 0.02, n * 0.9, 4, 6, k * z, 0.13), M) + shade(S, n, M.pyjS, 0.34) + round(S, n * 0.045, dk, w * 0.42) + vline(S, 5, 0, n * 0.8, dk, w * 0.7, 0.6, 6) + vline(S, -6, 0, n * 0.78, mixc(dk, M.pyj, 0.35), w * 0.4, 0.5, 6) + buttons(q, S, -1, [0.13, 0.31, 0.49, 0.67].map((v) => v * n), M.button, 0.03 * z);
+      for (const g of [-1, 1]) s += cline(S, [[g * 76, n * 0.66], [g * 54, n * 0.585], [g * 34, n * 0.6]], dk, F) + cline(S, [[g * 80, n * 0.4], [g * 58, n * 0.33], [g * 40, n * 0.355]], dk, F) + cline(S, [[g * 70, n * 0.24], [g * 48, n * 0.17], [g * 28, n * 0.2]], dk, F * 0.9) + cline(S, [[g * 46, n * 0.86], [g * 38, n * 0.72], [g * 41, n * 0.6]], M.pyjL, w) + cline(S, [[g * 26, n * 0.5], [g * 30, n * 0.36], [g * 24, n * 0.24]], M.pyjL, w * 0.8) + cline(S, [[g * 62, n * 0.8], [g * 50, n * 0.74], [g * 46, n * 0.66]], dk, F * 0.8);
+      return s + [-155, 158, 180].map((f, i) => vline(S, f, n * (0.18 + 0.1 * i), n * (0.5 + 0.1 * i), dk, F)).join("") + cline(S, [[150, n * 0.82], [180, n * 0.86], [210, n * 0.82]], dk, F * 0.9); } },
+    collar: (q) => shirtCollar(q, { f: mixc(M.pyj, M.pyjL, 0.45), d: M.pyjS }, SK, 0.8 * z),
+    arm: { widths: sc([0.158, 0.152, 0.142, 0.13], z), cloth: () => py, cuff: 0.1 * z, ...sleeveArt((A, q) => { const w = Math.max(1.6, 0.014 * q.k); return clouds(sleeveClouds(A, q, z), M) + armLine(A, [[0.18, -0.5], [0.42, -0.34], [0.64, -0.5]], M.pyjL, w * 1.5) + armLine(A, [[0.7, 0.55], [0.86, 0.2], [0.98, 0.5]], dk, w) + armLine(A, [[1.05, 0.6], [1.2, 0.15], [1.36, 0.45]], dk, w * 0.9) + armLine(A, [[1.3, -0.5], [1.5, -0.36], [1.7, -0.52]], M.pyjL, w * 1.3) + armLine(A, [[1.62, 0.7], [1.7, 0.2], [1.73, -0.3]], dk, w * 0.8); }) },
+    leg: trousers(prop, { up: 0.12 * z, w: 0.4 * z, d: 0.31 * z, r: sc([0.24, 0.19, 0.17], z), hem: 0.84 }), legC: { f: M.pyj, d: M.pyjS },
+    legMarks: ({ G, a, k, w }) => { const g = a === "L" ? 1 : -1, n = G.n; let s = clouds(cloudsOn(G, n * 0.2, n * 0.93, 4, 4, k * z, 0.12, g + 3), M) + round(G, n * 0.93, dk, w * 0.5) + vline(G, 88 * g, n * 0.3, n, dk, w * 0.4, 0.6, 7); for (const [f0, f2, i0, i2] of [[-56, 6, 0.56, 0.6], [54, 8, 0.6, 0.575], [-46, 4, 0.66, 0.635], [40, -6, 0.86, 0.845], [-50, -4, 0.42, 0.45]]) s += cline(G, [[f0 * g, n * i0], [(f0 + f2) / 2 * g, n * (i0 + i2) / 2 + 0.25], [f2 * g, n * i2]], dk, w * 0.6); return s + vline(G, 14 * g, n * 0.36, n * 0.54, M.pyjL, w * 0.9) + vline(G, 10 * g, n * 0.66, n * 0.84, M.pyjL, w * 0.8); },
+    foot: { w: 0.115 * z, h: 0.17 * z, ankle: 0.09 * z, shaft: 0.092 * z, up: 0.42, toes: true, col: () => ({ f: SK.f, d: SK.s }) }, head: headOf,
+  }));
+}
