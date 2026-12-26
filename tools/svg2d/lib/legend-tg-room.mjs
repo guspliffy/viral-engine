@@ -18,7 +18,7 @@
 //     cam 0..1980    TALL: screen y of the top of the picture. Everything is in PICTURE px (y 0..3900): put it in <g transform="translate(0 -cam)">, light too. Only what the camera sees is drawn.
 //     table false    BED END LAST POV: no table      hide ["windmill", ...] leaves a thing away      shadow false   BED WIND: no shadow of Grandma on the planks
 //   returns { back, mid, front, light, at }: strings and at: light { x, y, r, k 0..1, col } (main light, k = strength now) · tableTop y · quiltTop y at x 540 · rail [y0, y1] · floor y · door [x, y, w, h] · leaf [TL TR BR BL] corners of the door leaf · vp [x, y]
-//   TR.flicker(t, seed = 1) -> 0..1 (mean about .7)     TR.dust(t, { box, n, a, moon, seed }) -> few big slow motes, draw after R.light
+//   TR.flicker(t, seed = 1) -> 0..1 (mean .8)     TR.dust(t, { box, n, a, moon, seed }) -> few big slow motes, draw after R.light
 // Pure function of (view, o, mood). Test: node legend-tg-room-proof.mjs check
 import * as TL from "./legend-tg-look.mjs";
 import * as TP from "./legend-tg-plan.mjs";
