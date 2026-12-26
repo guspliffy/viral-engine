@@ -55,7 +55,7 @@ export const VM = .235;   // the mouth line at rest
 const V0 = -.69, V1 = .51, NT = 56, NV = 74, T0 = -106 * RAD;
 export function makeFace(S) {
   const { x: X0, y: Y0, k } = S, cr = Math.cos(S.roll * RAD), sr = Math.sin(S.roll * RAD), cy = Math.cos(S.yaw * RAD), sy = Math.sin(S.yaw * RAD), cp = Math.cos(S.pitch * RAD), sp = Math.sin(S.pitch * RAD);
-  const B = S.B, ck = S.cheek, R = .212 * (1 + .18 * S.pulse - .03 * S.jaw) * sm(-.25, 1, ck) * (ck > 0 ? 1 : 0), fall = S.fall;   // fall = -1: the loose skin hangs toward the crown (upside down)
+  const B = S.B, ck = S.cheek, R = .212 * (1 + .18 * S.pulse - .03 * S.jaw) * sm(-.25, 1, ck) * clamp(ck / .12), fall = S.fall;   // fall = -1: the loose skin hangs toward the crown (upside down)
   // 3d head point -> screen (and its depth)
   const P3 = (x, y, z) => { const x1 = x * cy + z * sy, z1 = -x * sy + z * cy, y1 = y * cp + z1 * sp, z2 = -y * sp + z1 * cp, f = 4.2 / (4.2 - z2) * k; return [X0 + (x1 * cr - y1 * sr) * f, Y0 + (x1 * sr + y1 * cr) * f, z2]; };
   // ---- the mouth: where the lips stand
@@ -66,7 +66,7 @@ export function makeFace(S) {
   const lipY = (x, low) => { const ax = Math.abs(x - mx0), u = ax / mw, tl = .017 * calm * Math.sin((x - mx0) * B * 24 + .5) * (1 - u * u); if (u < 1) return tl - pull(x) + cv + ((low ? lv : uv) - cv) * (1 - u ** (low ? 2.3 : 2.1)) + (low ? 0 : .006 * Math.cos(x * 40) * (1 - u)); return lerp(cv, VM + drop * .52, sm(0, .2, ax - mw) * (1 - .35 * S.smile)) - pull(x); };
   // the ball, a mouthful pushed out from inside: a round patch of the cheek (middle TC, vc, radius ro on the skin) is blown up into a ball round Cb and runs over into the face round it.
   // The bite throws it up and out, then it rolls down and forward while the jaw opens; it always sags toward the floor
-  const rr0 = R / .218, by = .147 + .022 * fall * ck + .05 * jw - .034 * S.pulse, Cb = [lerp(.262, .3 + .014 * S.pulse - .03 * jw, clamp(rr0)) * B, by, lerp(.19, .125 + .03 * jw, clamp(rr0))], TC = (58 - 3 * jw) * RAD, vc = .15 + .6 * (by - .147), ro = .19 * rr0 ** .8 + 1e-6, Rg = (u) => R * (1 + .075 * fall * u);
+  const rr0 = R / .218, by = .147 + (fall < 0 ? .042 : .022) * fall * ck + .05 * jw - .034 * S.pulse, Cb = [lerp(.262, .3 + .014 * S.pulse - .03 * jw, clamp(rr0)) * B, by, lerp(.19, .125 + .03 * jw, clamp(rr0))], TC = (58 - 3 * jw) * RAD, vc = .15 + .6 * (by - .147), ro = .19 * rr0 ** .8 + 1e-6, Rg = (u) => R * (1 + .09 * fall * u);
   const dBall = (th, v) => Math.hypot((th * B - TC) * .35, v - vc) / ro;
   function pos(th, v) {
     const w = wide(v), s = Math.sin(th), c = Math.cos(th), x = w * s, ax = Math.abs(x), front = sm(-.1, .5, c); let y = v;

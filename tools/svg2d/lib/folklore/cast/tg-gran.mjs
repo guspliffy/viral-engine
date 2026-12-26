@@ -13,7 +13,7 @@
 //   STATE (all optional, all pure numbers; the same for head() and gran())
 //     yaw -60..60 (+ = her nose to the viewer's right)   pitch -25..25 (+ = looks down)   roll deg, clockwise (down: 180 by itself)   hang 0..1 (default by roll: hair, shawl ends, cheeks fall down the SCREEN)
 //     lid 0 shut with pleasure .. .35 slit .. 1 open: black socket, one amber point    lidR = only the eye on the viewer's right (2)    look [x, y] -1..1 moves the points, in screen directions
-//     jaw 0..1 = x.chew.open    pulse 0..1 = x.chew.pulse    (lips shut: the two together roll the chin sideways like a cow's)     cheek 0..1 the ball, ALWAYS on the viewer's right (side -1 = left)
+//     jaw 0..1 = x.chew.open    pulse 0..1 = x.chew.pulse    (lips shut: the two together roll the chin sideways like a cow's)     cheek 0..1 the ball, ALWAYS on the viewer's right (side -1 = left); pulse makes it jump 18 %, jaw rolls it down and forward, both 0 = it stands still
 //     smile 0..1    open 0..1 (jaw twice too long)    lips 0..1 (22: pushed forward)    talk 0..1     stripes .25 .. 1 (TP.STATE)
 //     under 0..1 (default by mood) lamp from below .. 0 moon from the upper left       shawl 1 over the head .. 0 on the shoulders     ears default = 1 - shawl   earL, earR -1 (laid back) .. 1
 //     lag [x, y] -1..1  how far hair, fringe and shawl ends trail behind a move: lag: GR.lagOf((t) => [x, y], t, k)        fine 0..1 detail (default by k)
