@@ -79,6 +79,7 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 const CAPY = Object.fromEntries(TIM.shots.map((q) => [q.shot, TP.VIEWS[q.view].cap]));   // from the plan; { shot: y }
 const KEY = /^(eating|peanuts|teeth|brother|asleep|tiger|warm|chewing|bite|nine|sack|outside|thread|stop|back|five|never|there|sister|did|better|peanut)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffcf5a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
+CAPY[6] = 1530;   // the shadow with its ears stands in the upper part
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
 const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, ...TIM.shots.flatMap((q) => [q.t0, ...(q.framings ?? []).map((f) => f[1])]).filter((v) => v >= LINE[ORDER[i]].end - 0.06));
 const lineAt = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; if (t >= ln.at - 0.04 && t < holdEnd(i)) k = ln; }); return k; };
