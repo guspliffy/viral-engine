@@ -9,15 +9,15 @@ GAP = {"L01": [0.5], "L05": [0.45], "L15": [0.5], "L11": [0.25, 0.25], "L18": [0
 # THE LENGTH IS LOCKED (STORY.md, ~100 s): min seconds = the table's times, silent beats stay. shot: (n, view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, d) | ("after", line, s))])
 # tail = ("word", line, n, d): the shot ends ON that word and the line runs on into the next picture (1 -> 2)
 S = [
- (1, "FLOOR", "lamp", 1.9, ("word", "L01", 8, -.06), [("L01", .12)]), (2, "FACE", "lamp", 1.5, .3, []), (3, "OVERDOOR", "lamp", 1.4, 0, []), (4, "BEDSIDE", "lamp", 1.7, .75, [("L02", .1)]),
+ (1, "FLOOR", "lamp", 1.9, ("word", "L01", 8, -.06), [("L01", .12)]), (2, "FACE", "lamp", 1.5, .3, []), (3, "OVERDOOR", "lamp", 1.4, 0, []), (4, "BEDSIDE", "lamp", 1.9, 1.35, [("L02", .1)], [("A", 0), ("B", ("after", "L02", .42))]),
  (5, "OVERDOOR", "lamp", 1.2, 0, []), (6, "BEDSIDE", "lamp", 2.6, .4, [("L03", .35)]), (7, "CLOSE", "lamp", 1.8, .4, [("L04", .2)]), (8, "CLOSE", "lamp", 2.2, .4, [("L05", .25)]), (9, "DOORDOG", "lamp", 1.2, 0, []),
- (10, "BEDWIDE", "lamp", 2.6, .7, [("L06", .95)]), (11, "BEDWIDE", "lamp", 3.4, .9, [("L07", .3)]), (12, "FIGHT", "lamp", 2.0, 0, []), (13, "TWODOGS", "floor", 2.8, .3, [("L08", .75)]), (14, "PUZZLE", "floor", 2.6, 1.2, [("L09", .35)]),
- (15, "TWODOGS", "floor", 3.8, .35, [("L10", 1.75)], [("A", 0), ("B", 1.45)]), (16, "LAP", "floor", 2.4, 0, []), (17, "SCREAM", "floor", 2.4, .3, [("L11", .08)]), (18, "DOORDOG", "floor", 2.4, 0, []), (19, "DOORIN", "floor", 2.7, 0, []),
+ (10, "BEDWIDE", "lamp", 2.6, .7, [("L06", .95)]), (11, "BEDWIDE", "lamp", 3.4, .9, [("L07", .3)], [("A", 0), ("B", 1.3)]), (12, "FIGHT", "lamp", 2.0, 0, []), (13, "TWODOGS", "floor", 2.5, .3, [("L08", .75)]), (14, "PUZZLE", "floor", 2.3, 1.05, [("L09", .35)]),
+ (15, "TWODOGS", "floor", 3.8, .35, [("L10", 1.75)], [("A", 0), ("B", 1.45)]), (16, "LAP", "floor", 2.4, 0, []), (17, "SCREAM", "floor", 2.4, .3, [("L11", .08)]), (18, "DOORDOG", "floor", 2.4, 0, []), (19, "DOORIN", "floor", 3.2, 0, []),
  (20, "HALLSIDE", "hall", 2.4, .5, [("L12", .25)]), (21, "FLOOR", "shut", 2.8, .7, [("L13", .8)]), (22, "FACE", "shut", 3.4, 1.0, [("L14", .55)]), (23, "PALM", "shut", 3.0, .9, [("L15", .35)]), (24, "FIVE", "shut", 3.0, 0, []),
  (25, "RISE", "shut", 4.0, .6, [("L16", 1.3)]), (26, "MUZZLE", "shut", 3.0, .9, [("L17", .95)]), (27, "THING", "shut", 4.4, .5, [("L24", .3)]), (28, "DOORIN", "shut", 2.6, 0, []), (29, "KEY", "shut", 2.0, 0, []),
  (30, "TWOGIRLS", "open", 3.8, 1.1, [("L18", .75)]), (31, "DOGFACE", "open", 2.6, .6, [("L20", .3)]), (32, "SNIFF", "open", 3.0, .7, [("L25", .75)]), (33, "TWOFACES", "open", 2.6, .85, [("L21", 1.0)]), (34, "DOORDOG", "open", 1.2, 0, []),
  (35, "TWOGIRLS", "open", 2.8, .7, [("L22", 1.25)]), (36, "DOGFACE", "open", 2.0, 0, [], [("A", 0), ("B", .85)]), (37, "SMILE", "open", 3.0, .45, [("L23", .3)]), (38, "DOGFACE", "open", 2.7, 0, [], [("A", 0), ("B", .75), ("C", 1.75)]),
- (39, "HALLEND", "hall", 3.4, 0, [], [("A", 0), ("BLACK", 2.6)])]
+ (39, "HALLEND", "hall", 3.7, 0, [], [("A", 0), ("BLACK", 2.9)])]
 F = lambda t: round(round(t * 30) / 30, 4)
 lines = {l[0]: l for l in json.load(open(HERE + "/lines.json"))["lines"]}
 def take(i):   # -> dur, voiced runs, words (all relative to the take's start)
@@ -71,10 +71,10 @@ L["L19"] = dict(who="T", text=lines["L19"][2], at=at, dur=d, voEnd=round(at + vo
 T = lambda n, *v: [round(sh[n-1]["t0"] + x, 3) for x in v]; after = lambda i, *v: [round(L[i]["voEnd"] + x, 3) for x in v]; end = lambda n, v: round(sh[n-1]["t1"] + v, 3)
 marks = dict(
  lick=T(1, 0, .72, 1.44, 2.16) + T(2, .62, 1.24) + T(3, .55) + T(6, 2.0) + T(16, .45) + T(21, .45, 1.9) + T(22, .15, .8, 1.4, 1.95) + T(27, .35, 1.65, 2.95), lickSoft=T(22, .15, .8, 1.4, 1.95),
- drop=T(3, .25) + after("L09", .75) + T(18, .6) + T(31, 1.9), bump=after("L02", .12), step=T(5, .5), sit=T(9, .28) + T(34, .28), THUMP=T(10, .22) + T(35, .55), nose=T(6, .5),
+ drop=T(3, .25) + after("L09", .75) + T(18, .6) + T(31, 1.9), bump=after("L02", .04), snoutOut=after("L02", .5), step=T(5, .5), sit=T(9, .28) + T(34, .28), THUMP=T(10, .22) + T(35, .55), nose=T(6, .5),
  crawl=[T(11, 0)[0], T(11, 2.6)[0]], faceHit=T(11, 1.9), fight=T(12, .15, .7, 1.25), lampFall=T(12, .4), lampStop=T(13, .5), tilt=after("L09", .08), ballRoll=T(15, .2), ballLay=T(15, 2.7), jump=T(16, 1.15), teethGo=T(18, .15), walk18=[T(18, .8)[0], end(18, 0)],
- doorShut=T(19, .3), keyLock=T(19, .8), hindUp=[T(19, .95)[0], T(19, 1.8)[0]], turnRound=T(19, 1.85), smileStops=T(22, 2.35), scratch=[after("L15", .15)[0], end(23, -.25)], palm=T(24, .9), close=[T(24, 1.7)[0], T(24, 2.5)[0]],
+ doorShut=T(19, .3), keyLock=T(19, .8), hindUp=[T(19, .95)[0], T(19, 1.5)[0]], turnRound=T(19, 2.45), smileStops=T(22, 2.35), scratch=[after("L15", .15)[0], end(23, -.25)], palm=T(24, .9), close=[T(24, 1.7)[0], T(24, 2.5)[0]],
  rise=[T(25, .1)[0], T(25, 1.9)[0]], riseHit=T(25, 1.0), become=T(27, .6, 1.9, 3.2), bang=T(28, .12, .72, 1.3, 1.95), keyGrab=T(29, .35), face2=[T(29, .5)[0], T(29, 1.3)[0]], keyTurn=T(29, 1.55), doorOpen=T(30, .08), lookL=T(31, .7), lookR=T(31, 1.5),
- sniffL=T(32, .35), sniffR=T(32, 1.35), teethUp=T(36, .1), growlStop=T(38, .12), walk38=[T(38, .95)[0], end(38, 0)], smile39=T(39, .5), tongue39=T(39, 1.0), doorFall=T(39, 1.95), doorClick=T(39, 2.45), black=T(39, 2.6))
+ sniffL=T(32, .35), sniffR=T(32, 1.35), teethUp=T(36, .1), growlStop=T(38, .12), walk38=[T(38, .95)[0], end(38, 0)], smile39=T(39, .5), tongue39=T(39, 1.0), doorFall=T(39, 2.25), doorClick=T(39, 2.75), black=T(39, 2.9))
 json.dump(dict(_about="1x board clock; posted = 1x / 1.08. make-timing.py. Tightened takes in out/legend-lh/vo. Lines listed in draft have no voice yet: guessed.", draft=draft, end=END, marks=marks, shots=sh, lines=L), open(HERE + "/timing.json", "w"), indent=1, ensure_ascii=False)
 print("end", END, "posted", round(END/1.08, 2), "draft lines", len(draft)); print(" ".join(f"{q['shot']}:{q['t0']}" for q in sh)); print("first 10 s over 2.7:", [q["shot"] for q in sh if q["t0"] < 10.8 and q["t1"] - q["t0"] > 2.7])

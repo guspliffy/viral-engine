@@ -78,8 +78,8 @@ function capBox(ph, y) {
 }
 // the shared moments (timing.json marks), in board time: x.mark(name, i = 0) -> board time, x.marks(name) -> all of them inside this shot
 const MARKS = TIM.marks;
-// a picture in the first 10 s that cuts inside itself would be listed here (the farm counts them)
-export const CUTS = [];
+// cuts inside a shot (board seconds): the farm and the limb checks read them
+export const CUTS = TIM.shots.flatMap((s) => (s.framings ?? []).slice(1).map((f) => f[1]));
 export const SUBS = { on: true };
 
 // ---------------------------------------------------------------- kit
