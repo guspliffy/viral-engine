@@ -59,7 +59,7 @@ function table27(x, t) {
   const H = TH.kidHand({ who: "boy", x: hx, y: hy, w: 166, dir: -90 + 10 * grab * (1 - ss(c.fall27, c.fall27 + 0.2, t)) + 3 * Math.sin(t * 5), side: "back", hand: "R", open: 0.88 - 0.3 * grab - 0.25 * take, wag: [...tap, 0], from: [hx - 60, 2160 + away], sleeve: 0.35, pose: "onBar" }).svg;
   const R = TR.room("TABLE", { t, flick: F, out: d });
   const puddle = ss(c.fall27, c.fall27 + 0.3, t), W = puddle > 0 ? PR.fill(PR.C([[440 - 190 * puddle, ty - 12], [470, ty - 26 - 8 * puddle], [560 + 130 * puddle, ty - 18], [600 + 60 * puddle, ty - 4], [470, ty + 3], [430 - 120 * puddle, ty - 2]]), M.waterL, 0.55) + drips(t, c.fall27 + 0.12, [[505, ty + 8], [560, ty + 6], [386, ty + 8]]) : "";
-  return wrap(TP.push(lerp(1.0, 1.06, fu(x, t)), [470, 1100], 8 * ring(t - c.fall27 - 0.14, 40, 9), 9 * ring(t - c.out27, 44, 9)), R.back + (R.mid ?? "") + R.front + W + L.svg + WT + FL + T + (drop < 1 ? move(-40 * drop, 1000 * drop, G, gone ? 60 * drop : 0, [gx + 200, ty]) : "") + H + R.light + L.glow + (d > 0.5 ? moonpool(440, ty - 20, 330, 210, 0.34 * ss(c.out27, c.roll27, t)) : ""));
+  return wrap(TP.push(lerp(1.0, 1.06, fu(x, t)), [470, 1100], 8 * ring(t - c.fall27 - 0.14, 40, 9), 9 * ring(t - c.out27, 44, 9)), R.back + (R.mid ?? "") + R.front + W + L.svg + WT + FL + T + (drop < 1 ? move(-40 * drop, 1000 * drop, G, gone ? 60 * drop : 0, [gx + 200, ty]) : "") + H + R.light + L.glow + (d > 0.5 ? moonpool(440, ty - 20, 330, 210, 0.34 * ss(c.out27, c.roll27, t)) + moonpool(420, 980, 1000, 1150, 0.3 * ss(c.fall27 + 0.14, c.out27 + 0.06, t)) : ""));
 }
 const drips = (t, t0, at) => at.map(([X, Y], i) => { let s = ""; for (let j = 0; j < 5; j++) { const u = t - t0 - i * 0.05 - j * 0.09; if (u <= 0 || u > 0.7) continue; const y = Y + 1500 * u * u, l = 16 + 60 * u; s += PR.fill(PR.C([[X - 5, y], [X, y - l], [X + 5, y], [X, y + 7]]), M.waterL, 0.9); } return s; }).join("");
 
@@ -113,14 +113,14 @@ function tail28(x, t) {
 // ---------------------------------------------------------------- 30: she skids to a stop in the dark door; holds her breath, listens; CRUNCH: the relief runs down through her, shoulders, then knees, the sack sinks
 function door30(x, t) {
   const c = x.cue, crunch = biteTimes(x, c.stop30 + 0.8, c.stop30 + 0.2, 1)[0] ?? c.stop30 + 0.45, R = TR.room("DOORWAY", { t });
-  const come = fast(x.t0 - 0.12, c.stop30 + 0.06, t), skid = bell(x.t0 + 0.02, c.stop30 + 0.24, t), stop = ring(t - c.stop30, 15, 5);
+  const come = fast(x.t0 - 0.22, c.stop30 + 0.06, t), skid = bell(x.t0 + 0.02, c.stop30 + 0.24, t), stop = ring(t - c.stop30, 15, 5);
   const held = ss(c.stop30 + 0.16, c.stop30 + 0.3, t) * (1 - ss(crunch, crunch + 0.08, t)), br = Math.sin((t - x.t0) * 9.5) * 9 * (1 - ss(c.stop30, c.stop30 + 0.24, t)) + 5 * Math.sin((t - crunch) * 5) * ss(crunch + 0.3, crunch + 0.7, t);
   const s1 = ss(crunch + 0.05, crunch + 0.32, t), k1 = ss(crunch + 0.2, crunch + 0.55, t), s2 = ss(c.sag30 - 0.1, c.sag30 + 0.22, t), k2 = ss(c.sag30, c.sag30 + 0.4, t), jolt = bell(crunch, crunch + 0.16, t);
   const [gx, gy, gk] = V.DOORWAY.girl, k = gk * lerp(0.6, 1.04, come), drop = 34 * s1 + 46 * k1 + 26 * s2 + 34 * k2, rel = 0.55 * s1 + 0.45 * s2;
   const G = { x: gx + 10 + 70 * (1 - come) + 10 * stop, y: gy - 26 * (1 - come) + 22 * Math.abs(Math.sin((t - x.t0) * 16)) * (1 - come) + 30 * skid + br - 12 * held - 10 * jolt + drop, k };
   const sink = 0.16 * k1 + 0.24 * k2, sk = [G.x + 4 + 14 * skid, G.y + k * (1.16 - 0.06 * held + sink)], w = k * 1.02, sw = (d) => ring(t - c.stop30 + 0.06 - d, 13, 4.5);
   const g = P("girl", { ...G, t, idle: held > 0.5 ? 0 : 1, pose: "stand", yaw: 6 - 8 * stop - 14 * held + 4 * k1, roll: 7 * skid + 3 * stop - 9 * held + 6 * rel, pitch: -3 - 6 * held + 9 * s1 - 5 * k1 + 5 * s2, lean: 7 * skid + 3 * stop, fwd: -15 * skid + 5 * s1 + 7 * k1 + 5 * k2, sway: -0.3 * skid + 0.16 * sw(0.05), tilt: 0.1,
-    expr: { from: { from: "run", to: "hangListen", u: ss(c.stop30 + 0.1, c.stop30 + 0.26, t) }, to: "relief", u: 0.6 * ss(crunch + 0.06, crunch + 0.3, t) + 0.4 * ss(c.sag30 - 0.1, c.sag30 + 0.15, t) }, look: l2([0, 0], [-0.75, 0.15], held), blink: bell(crunch + 0.12, crunch + 0.42, t) > 0.55 ? 1 : 0, talk: x.talk("L22", t), mark: true,
+    expr: { from: { from: "run", to: "hangListen", u: ss(c.stop30 + 0.1, c.stop30 + 0.26, t) }, to: "relief", u: 0.6 * ss(crunch + 0.06, crunch + 0.3, t) + 0.4 * ss(c.sag30 - 0.1, c.sag30 + 0.15, t) }, look: l2([0, 0], [-0.75, 0.15], held), blink: clamp(1.8 * bell(crunch + 0.1, crunch + 0.44, t)), talk: x.talk("L22", t), mark: true,
     hands: { L: { at: [sk[0] - w * 0.34, sk[1] + 0.12 * w], pose: "hold", aim: [0.8, 0.5, 0.2], z: 0.62 }, R: { at: [sk[0] + w * 0.34, sk[1] + 0.1 * w], pose: "hold", aim: [-0.8, 0.5, 0.2], z: 0.62 } } });
   const S = move(0, 0, PR.sack({ x: sk[0], y: sk[1] + 0.1 * w, w, full: 0.12, torn: 1, t }).svg, 8 * skid + 5 * sw(0.1), sk);
   return wrap(TP.push(lerp(1.06, 1.38, ss(0, 1, x.u)), [545, 960], 0, 0), R.back + g.back + g.front + S + g.hands + (R.mid ?? "") + R.front + R.light + moonpool(550, 880, 330, 420, 0.24));
@@ -176,7 +176,7 @@ function dark33(x, t) {
   // a scrap of moonlight lies over mouth and cheek, so that the teeth shine and the cheek is seen working: the same head once more, only there
   const h = GR.head(st), id = TL.uid("ck"), [X, Y] = h.at.cheek, [mx, my] = h.at.mouth, q = st.k * (0.235 + 0.02 * x.chew.pulse), z = st.k, hid = TL.uid("hd");
   const lit = `<defs><g id="${hid}">${h.front}</g><clipPath id="${id}"><path d="${PR.C([[X - q * 0.75, Y - q * 0.45], [X - q * 0.1, Y - q * 1.0], [X + q * 0.8, Y - q * 0.8], [X + q * 1.15, Y], [X + q * 0.7, Y + q * 0.85], [X - q * 0.1, Y + q * 0.95], [X - q * 0.7, Y + q * 0.4]])}"/></clipPath><clipPath id="${id}m"><path d="${PR.C([[mx - z * 0.4, my - z * 0.13], [mx - z * 0.15, my - z * 0.15], [mx + z * 0.15, my - z * 0.15], [mx + z * 0.4, my - z * 0.14], [mx + z * 0.36, my + z * 0.1], [mx + z * 0.12, my + z * 0.22], [mx - z * 0.12, my + z * 0.22], [mx - z * 0.36, my + z * 0.1]])}"/></clipPath></defs><g clip-path="url(#${id}m)" opacity="${TL.n(0.5 * lam * (1 - 0.5 * eat))}"><use href="#${hid}"/></g><g clip-path="url(#${id})" opacity="${TL.n(lerp(0.3 * lam, 0.85, eat))}"><use href="#${hid}"/></g>`;
-  return wrap(TP.push(lerp(1.05, 1.2, ss(0, 1, x.u)), [540, 860]), R.back + moonpool(540, 760, 820, 1000, 0.72) + g.back + g.front + lit + (R.mid ?? "") + R.front + R.light + moonpool(600, 900, 360, 420, 0.26 + 0.08 * eat) + moonpool(500, 1700, 850, 420, 0.4));
+  return wrap(TP.push(lerp(1.05, 1.2, ss(0, 1, x.u)), [540, 860]), R.back + moonpool(540, 760, 860, 1080, 0.92) + g.back + g.front + lit + (R.mid ?? "") + R.front + R.light + moonpool(590, 900, 400, 460, 0.34 + 0.06 * eat) + moonpool(500, 1700, 850, 420, 0.4));
 }
 
 // ---------------------------------------------------------------- 34: a very small hand takes hers
@@ -246,7 +246,7 @@ function shut37(x, t) {
   const hp = l2(b.at.wristR, b.at.tipR, 0.44), seen = ss(0.3, 0.8, op), NUT = seen > 0.01 ? PR.peanut({ x: hp[0], y: hp[1] - 4, w: lerp(34, 96, seen), ang: lerp(-60, -24, seen), seed: PR.NUTSEED, light: "moon" }) : "";
   // the arm: shoulder above the frame at the left, torn blue sleeve, elbow low over the girl, the palm flat on the leaf; it goes with the leaf and stays
   const go = ss(x.t0 - 0.16, x.t0 + 0.2, t), px = lerp(lerp(760, 700, go), 572, ss(0.25, 1, shut)), py = lerp(560, 690, ss(0, 1, shut)) + 3 * jolt, w = V.SHUT.ghand[2] * 0.94;
-  const el = [lerp(250, 176, shut), lerp(800, 806, shut)], D = TH.reach({ x: px, y: py, w: w * lerp(0.94, 1, flat), dir: lerp(-30, -72, flat), side: 180, hand: "R", open: lerp(0.8, 1, flat), spread: lerp(0.6, 1.2, flat), claws: 0.35 * flat, stripes: 1, from: [330, -420], joints: [el], near: 1.5, sleeve: 780 });
+  const el = [lerp(250, 176, shut), lerp(800, 806, shut)], D = TH.reach({ x: px, y: py, w: w * lerp(0.94, 1, flat), dir: lerp(-30, -64, flat), side: 180, hand: "R", open: lerp(0.8, 1, flat), spread: lerp(0.6, 1.2, flat), claws: 0.35 * flat, stripes: 1, from: [330, -420], joints: [el], near: 1.5, sleeve: 780 });
   const press = PR.fill(PR.C(D.at.pads.concat([D.at.wrist]).map(([X, Y]) => [X + 26 - 12 * flat, Y + 40 - 18 * flat]), true, 0.3), E.ink, 0.34 * shut);
   const z = lerp(1, 1.55, ss(c.latch37 - 0.05, x.t1 + 0.1, t));
   return wrap(TP.push(z, [610, 1300], 0, 4 * jolt), R.back + press + a.svg + b.svg + (R.mid ?? "") + a.hands + b.hands + NUT + D.svg + shawlTip(330, 40, 300, t) + R.front + R.light + moonpool(510, 1180, 470, 480, 0.2) + moonpool(hp[0], hp[1], 210, 190, 0.3 * op));
