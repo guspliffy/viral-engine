@@ -19,7 +19,7 @@ export const MOVES = [
   { id: "S11", view: "BOYF", mood: "lamp", dur: 3.0, draw: (t) => TC.feed({ view: "BOYF", claws: one(t, -1, 0).map(() => 1 - ss(1.6, 2.1, t)), take: clamp((t - 0.7) / 0.7), has: t > 1.4, up: clamp((t - 2.0) / 0.7), t }).svg },
   { id: "S12", view: "BOWL", mood: "lamp", dur: 0.6, draw: (t) => { const b = PR.bowl({ x: 540, y: 1080, r: 400, view: "top", n: 9 }); return b.svg + TC.finger12({ to: b.at(8).slice(0, 2), press: ss(0.1, 0.3, t), t }).svg; } },
   { id: "S13B", view: "ANKLE", mood: "lamp", dur: 1.2, draw: (t) => TC.ankle({ snap: t < 0.6 ? t : 0.6 + 0.4 * clamp((t - 0.6) / 0.133), tip: ss(0.75, 1.1, t) * 0.6, t }).svg },
-  { id: "S15", view: "TWO", mood: "lamp", dur: 2.0, draw: (t) => { const n = [520, 1415]; return TC.feed({ view: "TWO", u: clamp(t / 0.5), take: clamp((t - 0.45) / 0.5), has: t > 0.98, nut: { ang: 20, seed: PR.NUTSEED + 8 }, up: clamp((t - 1.1) / 0.7), to: n, t }).svg; } },
+  { id: "S15", view: "TWO", mood: "lamp", dur: 2.0, draw: (t) => { const n = [425, 1415]; return TC.feed({ view: "TWO", u: clamp(t / 0.8), take: clamp((t - 0.1) / 0.85), has: t > 0.98, nut: { ang: 20, seed: PR.NUTSEED + 8 }, up: clamp((t - 1.1) / 0.7), to: n, t }).svg; } },
   { id: "S16", view: "BEDOUT", mood: "lamp", dur: 1.0, draw: (t) => arm16(TC.wristGrab({ u: clamp(t / 0.5), t })) },
   { id: "S17A", view: "THREAD", mood: "lamp", dur: 2.4, draw: (t) => TC.thread17({ wind: clamp((t - 0.1) / 1.3), bow: clamp((t - 1.5) / 0.6), t }).svg },
   { id: "S17B", view: "ANKLE", mood: "lamp", dur: 1.2, draw: (t) => TC.ankle({ tighten: ss(0.15, 0.55, t), tip: 0.4 + 0.5 * ss(0.4, 1, t), t }).svg },

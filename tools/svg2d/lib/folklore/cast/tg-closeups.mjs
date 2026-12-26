@@ -151,7 +151,7 @@ export function wind24({ u = 0, tight = 0, loose = 0, t = 0, fromL = [130, 1240]
 }
 
 // ============================== BOYF (11, 28)
-const FEED = { BOYF: { k: [658, 1292] }, UNDER: { k: [505, 1345] }, TWO: { k: [520, 1415] }, TWIG: { k: [600, 1000] }, FACEDOWN: { k: [480, 1360] } };
+const FEED = { BOYF: { k: [658, 1292] }, UNDER: { k: [505, 1345] }, TWO: { k: [425, 1415] }, TWIG: { k: [600, 1000] }, FACEDOWN: { k: [480, 1360] } };
 export function feed({ view = "BOYF", at = null, to = null, u = 1, open = 1, claws = 0, take = 0, has = 0, up = 0, t = 0, nutW = null, sleeve = 420, stripes = 0.7, nut = null } = {}) {
   const [x, y, w] = at ?? V[view].ghand, k = to ?? FEED[view].k, br = breathe(t, 2), s = ss(0, 1, u), e = ss(0, 1, take), U = ss(0, 1, up), base = { w, dir: lerp(158, 96, e), side: lerp(-56, -66, e), hand: "L", open: 1, curl: [0, 1, 2, 3, 4].map((i) => lerp(lerp(0.75, 0.1 + 0.03 * i, open), [0.2, 0.25, 0.5, 0.6, 0.2][i], e)), cup: 1, claws, pinch: ss(0.35, 1, take), gap: 14, stripes };
   const rest = [lerp(x + 170, x, s) + br[0], lerp(y - 1150, y, s) + br[1]], a = aim(base, "pinch", k), p = l2(rest, [a.x, a.y], e), q = [p[0] + 120 * U, p[1] - 1400 * U], P0 = solve(GRAN, { ...base, x: q[0], y: q[1] }).at.pinch;
