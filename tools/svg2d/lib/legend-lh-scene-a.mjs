@@ -243,5 +243,6 @@ SHOT[22] = (t, x) => { const s = x.s, L = x.marks("lick"), W = [1, 0.75, 0.5, 0.
   const tongue = (g, h) => { const W0 = 92 * W[i], top = [h[0] + 14, lerp(h[1] - 70, h[1] + 40, sm(dn))], z = i / 3, r = [h[0] - lerp(330, 150, z) - 30 * (1 - here), h[1] + lerp(440, 250, z)], T = [lerp(r[0], top[0], here), lerp(r[1], top[1], here)], q = (u, bx, by) => [lerp(r[0], T[0], u) + bx, lerp(r[1], T[1], u) + by]; return here < 0.03 ? "" : LT.lhTongue({ path: [r, q(0.35, -10, -40), q(0.7, -16, -60 * here), q(0.88, -20, -24 * here), T], w: W0, t }) + dark(r[0], r[1], lerp(230, 175, z)); };
   return faceF({ t, z: lerp(1, 1.08, s / x.d), at: [480, 800], shut: true, hit, dy: 1.5 * hz(s, 0.3), hy: -70, expr: ex(s, [[0, "smileAsleep"], [st, { name: "smileAsleep", ms: -0.15, cheek: 0, bl: 0.5 }, 0.3], [st + 0.42, { name: "fear", open: 1.02, bi: 0.03, ms: -0.2, tr: 0 }, 0.3]]), look: [0.1, -0.1], blink: 0, tongue }); };
 
+export { floorF, faceF };   // the look back (scene-c) uses the same two pictures
 export const HAS = Array.from({ length: 22 }, (_, i) => i + 1);
 export function draw(shot, t, x) { PP.resetIds(); return SHOT[shot](t, x); }

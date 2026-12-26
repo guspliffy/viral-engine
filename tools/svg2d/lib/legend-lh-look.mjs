@@ -18,8 +18,8 @@ import { makeLook, BASE_SRC, W, H, n, lerp, hash, mix } from "./folklore/look.mj
 import { PAL } from "./legend.mjs";
 const clamp = (u, a = 0, b = 1) => Math.min(b, Math.max(a, u));
 export const INK = "#15101a";
-export const MOODS = { lamp: 0, floor: 1, shut: 2, open: 3, hall: 4 };
-const TH = [0.35, 0.65, 0.9, 0.7, 0.4];
+export const MOODS = { lamp: 0, floor: 1, shut: 2, open: 3, hall: 4, old: 5, oldday: 6 };   // old, oldday: the look back at the legend (40-46), a faded brown print by night and by morning; only the red collar keeps its colour
+const TH = [0.35, 0.65, 0.9, 0.7, 0.4, 0.75, 0.35];
 const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
 const hex = (a) => "#" + a.map((v) => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, "0")).join("");
 export const mul = (a, b) => { const p = rgb(a), q = rgb(b); return hex(p.map((v, i) => v * q[i] / 255)); };
@@ -38,11 +38,14 @@ const T_PEO = [["#fff4ea", "#40406c", .03], ["#f4e4dc", "#3c3460", .08], ["#e0dc
 const T_DOG = [["#fff6e8", "#40406c", .03], ["#f4e6da", "#3c3460", .08], ["#e0dce6", "#2c2c58", .13], ["#fcecdc", "#443858", .05], ["#fcead0", "#7c4c24", .07]];
 const T_THI = [["#e4e4ec", "#24284c", .1], ["#e8e0e4", "#24284c", .1], ["#e0e0ec", "#1c2448", .12], ["#ece4e4", "#24284c", .1], ["#ece0d0", "#3c2a24", .1]];
 const TABLE = [];
-for (const [G, T] of [[ROOM, T_ROOM], [CLOTH, T_CLO], [HALL, T_HAL], [GIRL, T_PEO], [DOG, T_DOG], [THING, T_THI]]) for (const [k, v] of Object.entries(G)) TABLE.push([k, ...T.map(([m, to, a]) => mix(mul(v, m), to, a))]);
+// the faded print: every colour becomes its brightness on a ramp from brown-black to old paper. The other girl: near-black hair, a plain pale nightdress, no plaster
+const OLD = { hair: "#3c3432", hairS: "#1c1818", hairL: "#6a605c", pyj: "#d8d2c8", pyjS: "#908a82", pyjL: "#f2eee4", cloud: "#d8d2c8", cloudS: "#908a82", button: "#b0aaa0", plast: "#f2bd98", plastS: "#c4836c", plastL: "#ffdcbc", iris: "#4c4440", night: "#2a3a60", board: "#8a8478", boardL: "#b8b2a4" };
+const faded = (v, lo, g, hi) => { const p = rgb(v), y = (0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2]) / 255; return mix(lo, hi, clamp(y ** g)); };
+for (const [G, T] of [[ROOM, T_ROOM], [CLOTH, T_CLO], [HALL, T_HAL], [GIRL, T_PEO], [DOG, T_DOG], [THING, T_THI]]) for (const [k, v] of Object.entries(G)) TABLE.push([k, ...T.map(([m, to, a]) => mix(mul(v, m), to, a)), faded(OLD[k] ?? v, "#17100c", 1.25, "#e6cfa4"), faded(OLD[k] ?? v, "#2a1f18", 0.95, "#f6e8c8")]);
 // colours a mood must not turn: plaster and collar stay the signs, the lamp burns, black stays black
-const all = (v) => [v, v, v, v, v];
-const FIX = { plast: all("#f6c21c"), plastS: all("#b87e18"), collar: ["#c02c30", "#b82a30", "#ac2a34", "#bc2c30", "#c02c2e"], shade: all("#f6dda0"), shadeL: all("#fff6d6"), shadeD: all("#d09c58"), black: all("#0b0a12") };
-for (const r of TABLE) if (FIX[r[0]]) FIX[r[0]].forEach((v, i) => { r[1 + i] = v; });
+const all = (v) => [v, v, v, v, v, v, v];
+const five = (v) => [v, v, v, v, v], FIX = { plast: five("#f6c21c"), plastS: five("#b87e18"), collar: ["#c02c30", "#b82a30", "#ac2a34", "#bc2c30", "#c02c2e", "#a82a2c", "#b83434"], collarS: [null, null, null, null, null, "#6c1a20", "#7c2224"], collarL: [null, null, null, null, null, "#d85c50", "#e87468"], shade: all("#f6dda0"), shadeL: all("#fff6d6"), shadeD: all("#d09c58"), black: all("#0b0a12") };
+for (const r of TABLE) if (FIX[r[0]]) FIX[r[0]].forEach((v, i) => { if (v) r[1 + i] = v; });
 export const E = { ink: INK, black: "#09080f", pupil: "#0c0a10", glint: "#fffdf2", wet: "#b4d0dc", wetL: "#f0fbff", rim: "#9cd4ff", rimWarm: "#ffc070", lampCore: "#fffbe4", lampPool: "#ffc268", hallPool: "#ffcc6c", tear: "#cfe8fa", vig: "#0c0a1c" };
 const src = { ...BASE_SRC };
 for (const [k, ...v] of TABLE) src[k] = [v[0], v[0], v[2]];

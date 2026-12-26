@@ -17,7 +17,7 @@ const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
-const BREAKS = { L01: "If your dog licks|your hand at night,|check where he is.", L05: "Biscuit?|Sit.", L07: "Then the other one|came out.", L08: "Now she couldn't|tell them apart.", L11: "Out!|Bad dog!|Out!", L15: "Biscuit?|Paw.", L16: "What it licks,|it becomes.", L24: "Once it has her face,|nobody will know|the difference.", L18: "Biscuit!|It's her!", L23: "Out.|Bad dog.|Out." };
+const BREAKS = { L01: "If your dog licks|your hand at night,|check where he is.", L05: "Biscuit?|Sit.", L07: "Then the other one|came out.", L08: "Now she couldn't|tell them apart.", L11: "Out!|Bad dog!|Out!", L15: "Biscuit?|Paw.", L16: "What it licks,|it becomes.", L24: "Once it has her face,|nobody will know|the difference.", L18: "Biscuit!|It's her!", L23: "Out.|Bad dog.|Out.", L26: "This is a real|American legend.", L27: "They tell it about|another girl,|alone at night.", L28: "Her dog licked her hand,|so she felt safe.", L29: "In the morning,|she found him.|He had been dead|all night.", L30: "And on the wall it said:|people can lick too.", L31: "Everyone thinks|it was a man.", L33: "Only its shadow|stays the same." };
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
 for (const [id, who, text] of rows) {
@@ -54,8 +54,9 @@ const word = (id, n) => { const ln = LINE[id]; if (!ln) return null; const i = t
 // ---------------------------------------------------------------- scenes
 import * as SA from "../../../../tools/svg2d/lib/legend-lh-scene-a.mjs";   // literal imports: the render snapshot follows only these
 import * as SB from "../../../../tools/svg2d/lib/legend-lh-scene-b.mjs";
+import * as SC from "../../../../tools/svg2d/lib/legend-lh-scene-c.mjs";   // 40-47: the real legend, the shadow rule
 const DRAW = {};
-for (const [m, a, b] of [[SA, 1, 22], [SB, 23, 39]]) for (let n = a; n <= b; n++) if (m.HAS.includes(n)) DRAW[n] = (t, x) => m.draw(n, t, x);
+for (const [m, a, b] of [[SA, 1, 22], [SB, 23, 39], [SC, 40, 47]]) for (let n = a; n <= b; n++) if (m.HAS.includes(n)) DRAW[n] = (t, x) => m.draw(n, t, x);
 const SH = Object.fromEntries(TIM.shots.map((s) => [s.shot, s]));
 const ALL = TIM.shots.map((s, i) => ({ id: "S" + String(s.shot).padStart(2, "0"), n: s.shot, at: s.t0, end: i === TIM.shots.length - 1 ? TIM.end : s.t1 }));
 export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
@@ -63,7 +64,7 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 
 // ---------------------------------------------------------------- captions (band y 150-420; CAPY per shot, default 285)
 const CAPY = { 13: 205, 14: 205, 15: 205, 16: 205, 17: 205, 35: 215 };   // { shot: y } where a face sits in the default band
-const KEY = /^(dog|licks|where|one|both|sat|other|biscuit|sit|out|boy|tongue|smaller|becomes|face|her|girl|same|paw|night|apart|nobody|home|ball|door|bad)\W*$/i;
+const KEY = /^(dog|licks|where|one|both|sat|other|biscuit|sit|out|boy|tongue|smaller|becomes|face|her|girl|same|paw|night|apart|nobody|home|ball|door|bad|real|legend|dead|people|lick|too|man|never|shadow|safe|another|licked)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
 const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, ...TIM.shots.filter((q) => q.t0 >= LINE[ORDER[i]].end - 0.06).map((q) => q.t0));
@@ -87,6 +88,7 @@ const moodFor = (s, t, fr) => {
   const m = SH[s.n].mood;
   if (s.n === 12) return ["lamp", "floor", ease((t - MARKS.lampFall[0]) / 0.5)];
   if (s.n === 19) return ["floor", "shut", ease((t - MARKS.doorShut[0] + 0.12) / 0.3)];
+  if (s.n === 40) return ["shut", "old", ease((t - MARKS.fade[0]) / 0.6)];   // the colour drains out of the picture: another girl
   return [m, m, 0];
 };
 export function kitAt(time) {
