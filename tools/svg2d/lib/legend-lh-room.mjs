@@ -10,9 +10,9 @@
 //   at (screen px): door { x0, x1, y0, y1 }, doorClip, gapClip (the black opening alone), gapOut (the same, open downwards: whoever comes out of it is only cut off at the rail and the posts), wallClip: path d strings, use RP.clipTo(d, svg)
 //      lamp [x, y, k] (middle of the shade), key [x, y, k], sheetY, railY, floorY, edge(x) (near views: y of the mattress edge), slats [x0, x1, y], cam (cam.pt(x, y, z cm) -> [x, y, px per cm])
 //   VIEWS  room: FLOOR FACE OVERDOOR BEDSIDE CLOSE DOORDOG BEDWIDE FIGHT TWODOGS PUZZLE LAP SCREAM DOORIN PALM FIVE RISE MUZZLE THING KEY TWOFACES COVER SMILE EYES     hall: HALLSIDE TWOGIRLS DOGFACE SNIFF HALLEND
-//      DOORDOG, OVERDOOR, HALLEND, TWOGIRLS: a dog IN the doorway goes between back and mid.   FLOOR: muzzle under the bed between back and mid, clipped with gapOut; her hand after mid.   HALLEND: the girls between back and mid (clip doorClip), mid = the closing leaf, the dog after mid; black = 1 draws the last black.
-//      TWOGIRLS: girls between back and front.   KEY: back = door and plate; the key itself is in mid (at.key.hold = her thumb); her hand after mid.
-//   spinLight({ ang, t, x, y, a }) -> { back, light } for shot 12: the lamp rolls (ang in degrees, any size), its cone and the shadows of the bars sweep over the walls (back, before the dogs) and over the dogs (light).
+//      DOORDOG, OVERDOOR, FLOOR, BEDSIDE, BEDWIDE: a dog IN the doorway goes between back and mid.   FLOOR: muzzle under the bed between back and mid, clipped with gapOut; her hand after mid.   HALLEND: the girls between back and mid (clip doorClip), mid = the closing leaf, the dog after mid; black = 1 draws the last black.
+//      TWOGIRLS: girls between back and front, Biscuit (he is in the hall, nearer than the frame) after front.   KEY: back = door and plate; the key itself is in mid (at.key.hold = her thumb); her hand after mid.
+//   spinLight({ ang, t, x, y, a }) -> { back, light } for shot 12: the lamp rolls (ang in degrees, any size, 0 = the light points right; draw the lamp with RP.lampProp({ x, y, k, ang: ang + 90 }) and room("FIGHT", { lampDown: 1, lampProp: false })), its cone and the shadows of the bars sweep over the walls (back, before the dogs) and over the dogs (light).
 //   Static layers are cached per view + mood + state (pure). Test and sheets: node legend-lh-room-proof.mjs
 import * as LH from "./legend-lh-look.mjs";
 import * as LP from "./legend-lh-plan.mjs";
