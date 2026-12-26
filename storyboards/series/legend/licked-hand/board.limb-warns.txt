@@ -61,7 +61,6 @@ intended S35 HAND_SIZE copy.R the hand lies half hidden in the knees drawing / t
 intended S35 ARM_SHORT copy.L a hair under the limit (1.84-1.89 of 1.9): the arm is bent toward us, looked at enlarged
 intended S36 HAND_SIZE real.R the hand lies half hidden in the knees drawing / the clasp is one drawing of both hands; looked at enlarged
 intended S36 HAND_SIZE copy.R the hand lies half hidden in the knees drawing / the clasp is one drawing of both hands; looked at enlarged
-intended S36 WRIST_BEND copy.R the hand rests round the knee or the clasp; looked at enlarged
 intended S36 KNEE_BACK copy.FL a dog's foreleg bends at the wrist, or a squat: the rule is for human knees
 intended S36 KNEE_BACK copy.FR a dog's foreleg bends at the wrist, or a squat: the rule is for human knees
 intended S38 HAND_IN_FACE copy.cover.R the copy's hand covers her mouth: that is the picture
@@ -71,4 +70,3 @@ intended S39 WRIST_BEND copy.R the hand rests round the knee or the clasp; looke
 intended S04 HAND_SIZE girl.R 4 B: both hands are folded round the knee in the knees drawing (as in S10); looked at enlarged, plaster on the thumb
 intended S04 HAND_SIZE girl.L 4 B: both hands are folded round the knee in the knees drawing (as in S10); looked at enlarged
 intended S04 WRIST_BEND girl.L 4 B: the far hand lies under the near one round the knee; looked at enlarged
-intended S30 ARM_SHORT copy.R#0 a hair under the limit (1.83 of 1.9): the losing arm is bent and comes toward us while they tear at each other; looked at enlarged (75.92 s)
