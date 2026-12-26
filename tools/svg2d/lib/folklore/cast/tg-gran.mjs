@@ -21,20 +21,37 @@
 //   READY CALLS per shot: tg-gran-proof.mjs, table CALLS.
 import * as TL from "../../legend-tg-look.mjs";
 import * as TP from "../../legend-tg-plan.mjs";
-const { M, E } = TL;
-const el = (x, y, a, b, f, e = "") => `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${a.toFixed(0)}" ry="${b.toFixed(0)}" fill="${f}" stroke="${E.ink}" stroke-width="6" ${e}/>`;
-export const lagOf = () => [0, 0];
+import { makeFace, paintFace, precise, clamp, lerp, sm, rnd, soft, hard, brush, blade, fill, clip, curve, outline, rim } from "./tg-gran-face.mjs";
+import { hood, hair, ears, knot, flowers } from "./tg-gran-cloth.mjs";
+import { body, way, shade } from "./tg-gran-body.mjs";
+import { follow } from "../stock/life.mjs";
+const { M, E, mix } = TL;
 const place = (o) => { const v = o.view ? TP.VIEWS[o.view].gran : [540, 700, 330]; return { ...o, x: o.x ?? v[0], y: o.y ?? v[1], k: o.k ?? v[2] }; };
+export function lagOf(f, t, k = 400) { const now = f(t), w = follow(f, t, { hz: 1.15, damp: .42 }); return [0, 1].map((i) => clamp((w[i] - now[i]) / k * 1.6, -1, 1)); }
+function state(o) {
+  o = place(o); const roll = ((o.roll ?? 0) % 360 + 360) % 360, c = Math.cos(roll * Math.PI / 180), md = TL.moodNow(), lampy = (md.a === "lamp" ? 1 - md.u : 0) + (md.b === "lamp" ? md.u : 0), shawl = clamp(o.shawl ?? 1), jaw = o.jaw ?? 0, pulse = o.pulse ?? 0;
+  const S = { yaw: 0, pitch: 0, look: [0, 0], smile: 0, open: 0, lips: 0, talk: 0, cheek: 1, lid: 0, stripes: .25, lag: [0, 0], crumbs: 0, earL: 0, earR: 0, ...o, roll, jaw, pulse, shawl, under: clamp(o.under ?? lampy), ears: clamp(o.ears ?? sm(.62, .2, shawl)) };
+  S.fall = o.hang === undefined ? clamp(c * 2.2, -1, 1) : 1 - 2 * o.hang; S.B = (o.side ?? 1) * (c < 0 ? -1 : 1); S.sway = o.sway ?? (.75 * pulse - .5 * jaw) * S.B; S.fine = o.fine ?? clamp((S.k - 440) / 420); return S;
+}
 export function head(o) {
-  o = place(o); const { x, y, k } = o, r = (o.roll ?? 0) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r), P = (u, v) => [x + (u * c - v * s) * k, y + (u * s + v * c) * k], sd = c < 0 ? -1 : 1;
-  const at = { mouth: P(0, .235), lipL: P(-.17 * sd, .235), lipR: P(.17 * sd, .235), chin: P(0, .5), cheek: P(.27 * sd, .165), eyeL: P(-.16 * sd, -.08), eyeR: P(.16 * sd, -.08), crown: P(0, -.66), knot: P(0, .62) };
-  const back = el(x, y, k * .55, k * .68, M.shawl), front = el(x, y, k * .37, k * .5, M.gskin) + el(...at.cheek, k * .24 * (o.cheek ?? 1), k * .24 * (o.cheek ?? 1), M.gskinL) + el(...at.eyeL, k * .1, k * .06, M.socket) + el(...at.eyeR, k * .1, k * .06, M.socket) + el(...at.mouth, k * .15, k * .02 + k * .3 * (o.open ?? 0), M.mouth);
-  return { back, front, svg: back + front, at };
+  const S = state(o); precise(S.k); const f = makeFace(S), H = hood(f), over = S.shawl > .55, P = (x, y, z = .3) => { const p = f.P3(x, y, z); return [p[0], p[1]]; }, F = (x, v) => f.F(x, v).slice(0, 2), sd = f.cr < 0 ? -1 : 1;
+  // her hair comes out from under the hood, then falls over it
+  let hs = hair(f).front; if (over) { if (S.fall > 0) { const id = TL.uid("hr"), low = [[-1.6, -.14], [0, -.14], [1.6, -.14], [1.6, 2.4], [-1.6, 2.4]].map((q) => [S.x + (q[0] * f.cr - q[1] * f.sr) * S.k, S.y + (q[0] * f.sr + q[1] * f.cr) * S.k]); hs = `<g id="${id}">${hs}</g>${H.front}${clip(hard(low), `<use href="#${id}"/>`)}`; } else hs = H.front + hs; }
+  const back = over ? H.back : H.front, front = ears(f) + (over ? H.behind : "") + paintFace(f) + (over ? H.cast : "") + hs + knot(f);
+  const at = { mouth: F(f.mx0, .2351), lipL: F(f.mx0 - f.mw * sd, .235), lipR: F(f.mx0 + f.mw * sd, .235), chin: F(0, .5), cheek: P(f.Cb[0], f.Cb[1], f.Cb[2] + f.R), eyeL: F(-.158 * sd, -.073), eyeR: F(.158 * sd, -.073), crown: P(0, -.68, 0), knot: P(0, .605, .24) };
+  return { back, front, svg: back + front, at, f, S };
 }
 export function gran(o) {
-  o = place(o); const { x, y, k } = o, f = o.pose === "down" ? -1 : 1, h = head({ roll: f < 0 ? 180 : 0, ...o });
-  const at = { ...h.at, shoulderL: [x - k * .75, y + k * .1 * f], shoulderR: [x + k * .75, y + k * .1 * f], cuffL: [x - k * 1.02, y + k * .55 * f, k * .13, 100 * f], cuffR: [x + k * 1.02, y + k * .55 * f, k * .13, 80 * f] };
-  const back = el(x, y + k * .5 * f, k * 1.05, k * 1.5, M.jac) + h.back;
-  return { back, front: h.front, svg: back + h.front, at };
+  const pose = o.pose ?? "sit", down = pose === "down", q = place(o), DARKER = pose === "dark" ? dim() : null;
+  let O = { ...q, roll: (o.roll ?? 0) + (down ? 180 : 0) }, extra = {};
+  if (pose === "back") { const w = way(clamp(o.turn ?? 1)); O = { ...O, x: q.x + w.x * q.k, y: q.y + w.y * q.k, k: q.k * w.s, yaw: (o.yaw ?? 0) + w.yaw, roll: O.roll + w.roll }; extra.way = w; }
+  if (down) { const u = clamp(o.u ?? 1); O.y = q.y - (1 - u) * 2.75 * q.k; }
+  const S = state(O), h = head(O), b = body(pose, { ...S, ...extra, x: pose === "back" ? q.x : S.x, y: pose === "back" ? q.y : S.y, k: q.k, turn: o.turn ?? 1, head: h }), at = { ...h.at, ...b.at };
+  if (DARKER) DARKER();
+  let back = b.back + h.back, front = h.front; if (b.over) { back = b.back; front = b.over(h); }
+  const cut = o.cut ?? (o.view && pose === "sit" ? [].concat(TP.VIEWS[o.view].quilt ?? 2200)[0] : null); if (cut) { const id = TL.uid("ct"), c = (z) => (z ? `<g clip-path="url(#${id})">${z}</g>` : ""); back = `<clipPath id="${id}"><rect x="-200" y="-400" width="1500" height="${Math.round(cut + 400)}"/></clipPath>` + c(back); front = c(front); }
+  return { back, front, svg: back + front, at };
 }
-export const shadow = (o) => el(o.x, o.y, o.k * .5, o.k * .6, M.wallD);
+// the dark swallows her: every colour of hers sinks, the shawl less, the teeth hardly. Returns the way back
+function dim() { const keep = { ...M }, deep = { shawl: .5, shawlL: .42, shawlS: .62, shawlD: .8, petal: .62, tooth: .22, toothL: .1, toothS: .4 }; for (const k of ["gskin", "gskinL", "gskinS", "gskinD", "stripe", "glip", "gum", "gumL", "tongue", "mouth", "hair", "hairL", "hairS", "jac", "jacL", "jacS", "jacD", "patch", "patchS", "earIn", "earF", ...Object.keys(deep)]) M[k] = mix(M[k], E.hole, deep[k] ?? (k.startsWith("hair") ? .8 : .9)); return () => { for (const k in keep) M[k] = keep[k]; }; }
+export function shadow(o) { return shade(place(o)); }
