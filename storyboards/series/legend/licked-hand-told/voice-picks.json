@@ -1,0 +1,14 @@
+{"_about": "second cut: picked takes of the new storyteller lines, read by ../licked-hand/sound/pick.py (CUT=licked-hand-told); the other lines keep the takes of version 2; n = naturalness (qa/voicenatural.py, 1-5)",
+"picks": {
+"L04": {"take": "L304", "n": 3.71},
+"L06": {"take": "L106", "n": 3.64},
+"L07": {"take": "L207", "n": 3.86, "note": "L107 scores 4.21 but rushes"},
+"L08": {"take": "L108", "n": 3.67},
+"L10": {"take": "L110", "n": 3.74, "note": "the only clean one of three"},
+"L34": {"take": "L234", "n": 4.09},
+"L12": {"take": "L312", "n": 3.84},
+"L28": {"take": "L328", "n": 3.84},
+"L14": {"take": "L214", "n": 3.35, "note": "L314 lies 5 semitones over his voice"},
+"L25": {"take": "L325", "n": 3.89},
+"L22": {"take": "L322", "n": 3.39}
+}}
