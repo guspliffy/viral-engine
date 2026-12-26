@@ -66,18 +66,32 @@ function s13(x, t) {
 }
 
 // ---------------------------------------------------------------- 14: he bites the tail; she feels nothing
+const GAPE = { name: "biteHard", shut: 0, open: .8, crs: 0, clen: 0, puff: 0, cheek: .25, mo: .235, mw: 1.55, tr: 0, kn: 1.2 }, BITTEN = { name: "biteHard", clen: 0, arc: .5, bi: -.04, bo: .004, kn: 2, puff: 1.7, cheek: .9, mo: .15, mw: 1.55 }, NOTHING = { name: "listen", clen: 0, puff: .9, mo: .15, mw: 1.55, te: 1, open: 1.3, low: -.05, bi: .05, bo: .034, ba: .02, lx: .25, ly: -1, iris: .86, bl: 1.2 };
 function s14(x, t) {
-  const b0 = x.cue.bite14, sp = x.cue.spit14, grab = ss(x.t0 - .1, b0 - .05, t), bite = ss(b0 - .08, b0 + .06, t), off = ss(sp - .46, sp - .04, t), down = off, B = spot("BOYF", "boy"), k = B.k, shake = bite * (1 - off), wob = shake * Math.sin((t - b0) * 19) * 8, wipe = ss(sp + .3, sp + .45, t);
-  const lo = lerp(.18, 0, grab) + .62 * down, hy = B.y + (.37 + lo) * k, L = [B.x + wob * 1.6 - (.36 + .05 * down + .03 * shake) * k, hy - wob * .8], Rr = [B.x + wob * 1.6 + (.36 + .05 * down + .03 * shake) * k, hy + 6 + wob * .8];
-  const ex = t < sp - .06 ? { from: t < b0 ? "listen" : "biteHard", to: t < b0 ? "biteHard" : "listen", u: t < b0 ? ss(b0 - .2, b0, t) : ss(sp - .42, sp - .16, t) } : { from: "listen", to: "spit", u: ss(sp - .05, sp + .05, t) };
-  const boy = P("boy", { ...B, x: B.x + wob, y: B.y + 14 * grab * (1 - off), t, pose: "biteTail", yaw: lerp(2, 12, off) + wob * 1.1, roll: wob * .7, pitch: lerp(lerp(-2, 9, bite), -12, off * (1 - ss(sp - .06, sp + .05, t))) + 10 * hump(sp - .04, sp + .3, t), expr: ex, tremble: shake * .7,
-    hands: { L: { at: L }, R: wipe > 0 ? { at: l2(Rr, [boyMouth(B)[0] + 40, boyMouth(B)[1] + 30], wipe), pose: "hold", to: "fist", u: wipe, aim: [-.7, -.6, .2], z: .55 } : { at: Rr } } });
-  const m = boy.at.mouth, mid = l2([m[0], m[1] + 14], [(L[0] + Rr[0]) / 2, hy + 40], down), F = x.chew.pulse * 6, tip = [880 + 20 * Math.sin(t * 1.3), 1560 + 26 * Math.sin(t * 1.7)];
-  const T = tail({ pts: [[930, -140], [952, 260], [905, 620], [800, 960 + F], [Rr[0] + 74 + 10 * wipe, hy - 40 + 30 * wipe], [Rr[0] - 6 * wipe, hy + 2 + 150 * wipe], [mid[0], mid[1] + 100 * wipe], [L[0], hy + 2], [L[0] - 96, hy + 110], [40, 1660], [150, 1960], [480, 2060], [760, 1900], [820, 1690], tip], w: 84, tip: .35 + .3 * Math.sin(t * 1.9), tipSide: 1, wave: 0, t });
-  // his teeth and upper lip lie over the tail while he bites
-  const id = TL.uid("bt"), face = `<g id="${id}">${boy.front}</g>`, lip = bite > .02 && off < .5 ? clipTo([m[0] - .2 * k, m[1] - .3 * k, .4 * k, .3 * k + 6], `<use href="#${id}"/>`) : "";
-  const R = TR.room("BOYF", { t, flick: TR.flicker(t) });
-  return wrap(TP.push(1.03 + .06 * bite - .04 * off + .015 * x.u, [430, 1150], 5 * hit(t - b0, 6, 50)), R.back + boy.back + face + (R.mid ?? "") + T.svg + lip + boy.hands + hairs(m, t - sp) + (R.front ?? "") + R.light);
+  const b0 = x.cue.bite14, sp = x.cue.spit14, eo = b0 + .52, rise = ss(x.t0 + .03, b0 - .03, t), gape = ss(x.t0 - .16, x.t0 + .07, t), bite = ss(b0 - .035, b0 + .035, t), up = ss(eo, eo + .16, t), off = ss(sp - .24, sp - .03, t), hold = bite * (1 - off), B = spot("BOYF", "boy"), k = B.k, wipe = ss(sp + .3, sp + .45, t);
+  const yank = hold * Math.sin(2 * Math.PI * lin(b0 + .1, b0 + .46, t)), yaw = lerp(2, 8, up) + 4 * off + 15 * yank, pitch = lerp(lerp(3, 8, bite), -13, up * (1 - ss(sp - .06, sp + .05, t))) + 10 * hump(sp - .04, sp + .3, t), lo = .36 * (1 - rise) + .62 * off;
+  const mx = B.x + .37 * k * Math.sin(yaw * Math.PI / 180), my = B.y + (.342 + .3 * Math.sin(pitch * Math.PI / 180)) * k, wide = lerp(.44, .56, bite) - .13 * off, hx = lerp(mx, B.x, .55), hy = lerp(my, B.y + .33 * k, off) + lo * k, L = [hx - wide * k, hy - 12 * yank], Rr = [hx + wide * k, hy + 12 * yank];
+  const el = (g) => [B.x + g * .62 * k, B.y + (1.22 + .1 * off) * k, .45];
+  const ex = t < eo ? { from: { from: "listen", to: GAPE, u: gape }, to: BITTEN, u: bite } : t < sp - .06 ? { from: { from: BITTEN, to: NOTHING, u: up }, to: "listen", u: ss(sp - .26, sp - .1, t) } : { from: "listen", to: "spit", u: ss(sp - .05, sp + .05, t) };
+  const boy = P("boy", { ...B, x: B.x + 5 * yank, y: B.y + 8 * bite * (1 - up), t, pose: "biteTail", yaw, bodyYaw: 3 * yank, roll: -7 * yank, pitch, expr: ex, blink: hump(eo + .3, eo + .4, t), tremble: hold * (1 - up) * .7,
+    hands: { L: { at: L, el: el(-1) }, R: wipe > 0 ? { at: l2(Rr, [boyMouth(B)[0] + 40, boyMouth(B)[1] + 30], wipe), pose: "hold", to: "fist", u: wipe, aim: [-.7, -.6, .2], z: .55, el: l2(el(1), [B.x + .85 * k, B.y + 1.0 * k], wipe).concat(.4) } : { at: Rr, el: el(1) } } });
+  const m = boy.at.mouth, inM = 1 - Math.min(1, lo / .1), c = [m[0], m[1] + .012 * k], mid = l2([(L[0] + Rr[0]) / 2, hy + 40 * off], c, inM), F = x.chew.pulse * 6, tip = [770 + 18 * Math.sin(t * 1.3), 1600 + 24 * Math.sin(t * 1.7)];
+  const T = tail({ pts: [[815, -140], [826, 300], [812, 640], [786, 930 + F], [Rr[0] + 58 + 10 * wipe, hy - 44 + 30 * wipe], [Rr[0] - 6 * wipe, hy + 2 + 150 * wipe], [mid[0], mid[1] + 100 * wipe], [L[0], hy + 2], [L[0] - 80, hy + 110], [30, 1660], [150, 1960], [480, 2060], [700, 1900], [730, 1720], tip], w: 68, tip: .35 + .3 * Math.sin(t * 1.9), tipSide: 1, wave: 0, t });
+  const R = TR.room("BOYF", { t, flick: TR.flicker(t) }), j = hit(t - b0, 6, 50), sq = bite * (1 - up);
+  return wrap(TP.push(1.33 + .06 * bite + .02 * x.u, [430, 1060], 90 + 3 * j, -130 + 9 * j), R.back + boy.back + boy.front + squeeze(boy.at, k, sq) + (R.mid ?? "") + T.svg + jaws(c, k, -7 * yank, inM > .5 ? Math.max(.12 * gape, bite) * (1 - ss(0, .3, off)) : 0, yaw) + boy.hands + hairs(m, t - sp) + (R.front ?? "") + R.light);
+}
+// eyes pressed shut with all his strength: folds that run away from both corners of each eye
+const squeeze = (at, k, u) => u < .02 ? "" : [[at.eyeL, -1], [at.eyeR, 1]].map(([[a, b], g]) => [[.098, -.014, .135, -.042], [.102, .006, .142, .004], [.096, .026, .134, .05], [-.1, -.012, -.135, -.045], [-.104, .012, -.142, .02]].map(([p, q, v, w]) => PR.fill(PR.taperLine([[a + g * p * k, b + q * k], [a + g * (p + v) / 2 * k, b + (q + w) / 2 * k + 3], [a + g * lerp(p, v, u) * k, b + lerp(q, w, u) * k]], 6.5, .9, .1), TL.mix(TL.M.skinS, TL.E.ink, .72), u)).join("")).join("");
+// his teeth lie OVER the tail while he bites: lip, a row of small white teeth, the fur dents under every one and stands up at the corners of the mouth. c = middle of the mouth, u 0 = just touching .. 1 = as deep as they go
+function jaws([x, y], k, roll, u, yaw) {
+  if (u <= .01) return ""; const E = TL.E, M = TL.M, X = (v) => x + v * k, Y = (v) => y + v * k, W = .118, n = 6, lift = lerp(.03, 0, u); let s = "";
+  for (const g of [-1, 1]) { const lip = (v) => g * (lerp(.082, .07, u) + lift) * (1 - .42 * Math.abs(v) ** 2.4), len = (g < 0 ? .052 : .042); let teeth = "", dent = "", fur = "";
+    for (let i = 0; i < n; i++) { const a = -1 + 2 * i / n, b = a + 2 / n, m = (a + b) / 2, l = len * (1 - .3 * m * m) * (i === 3 && g < 0 ? .86 : 1), q = (v) => X(v * W + .008 * yaw / 15), e = [[q(a) + 1, Y(lip(a))], [q(b) - 1, Y(lip(b))], [q(b) - 2, Y(lip(m) - g * l * .72)], [q(m), Y(lip(m) - g * l)], [q(a) + 2, Y(lip(m) - g * l * .72)]];
+      teeth += PR.C(e, true, .3); dent += PR.C([[q(a) - 3, Y(lip(m) - g * l * .5)], [q(m), Y(lip(m) - g * (l + .02))], [q(b) + 3, Y(lip(m) - g * l * .5)], [q(m), Y(lip(m))]]); }
+    for (const h of [-1, 1]) for (let i = 0; i < 4; i++) { const p = [X(h * (W + .012 + .017 * i)), Y(g * .066)], d = [h * (.012 - .006 * i), g * (.034 - .006 * i)]; fur += PR.P([[p[0] - 6, p[1]], [p[0] + d[0] * k * u, p[1] + d[1] * k * u], [p[0] + 6, p[1]]]); }
+    const L = Array.from({ length: 9 }, (_, i) => { const v = -1.06 + 2.12 * i / 8; return [X(v * W + .008 * yaw / 15), Y(lip(v) + g * .006)]; }), skin = PR.C([...L, ...L.slice().reverse().map(([a, b], i) => [a, b + g * .03 * k * Math.sin(Math.PI * i / 8)])], true, .45);
+    s += PR.fill(fur, M.tl, u) + PR.line(fur, E.ink, 2.4, u) + PR.fill(dent, E.ink, .8 * u) + PR.fill(teeth, E.ink) + PR.line(teeth, E.ink, 5) + PR.fill(teeth, M.white) + PR.fill(skin, TL.mix(M.lip, M.skin, .45)) + PR.line(PR.O(L), E.ink, 6.5) + PR.line(PR.O(L.slice(1, 8).map(([a, b]) => [a, b + g * .034 * k])), TL.mix(M.skinS, E.ink, .5), 3, .6); }
+  return wrap(`rotate(${f1(roll)} ${f1(x)} ${f1(y)})`, s);
 }
 const boyMouth = (B) => [B.x, B.y + .3 * B.k];
 // orange hairs he spits out: they fly, turn, sink
