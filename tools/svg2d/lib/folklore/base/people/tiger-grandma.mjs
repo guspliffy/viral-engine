@@ -9,8 +9,8 @@
 import * as TL from "../../../legend-tg-look.mjs";
 import { girlHead, boyHead, TG_EXPR, B0, skinOf } from "../../cast/tg-heads.mjs";
 import { person, SHAPE, ringsFor, skirtOf, shirtCollar, onArm, mixc, INK, taperLine, f1 } from "../wardrobe.mjs";
-import { shade, shadeLow, folds, vline, hline, buttons, scatter, cape, feelings, trousers, colour, sleeves, SHAPES, MOTIF } from "../garments.mjs";
-import { HANDS } from "../limbs.mjs";
+import { shade, shadeLow, folds, vline, hline, buttons, scatter, cape, feelings, trousers, colour, sleeves, SHAPES } from "../garments.mjs";
+import { HANDS, uid } from "../limbs.mjs";
 import { lerp, clamp } from "../../../kit/skeleton.mjs";
 const hash = TL.hash, L2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
 
@@ -28,11 +28,13 @@ for (const [n, q] of Object.entries(HN)) for (const [p, d] of [["tg", 0], ["tb",
 
 // ---------- cloth drawn with love: small flowers with a leaf, folds as swelling strokes, the light side as few strokes
 const P2 = (p) => `${f1(p[0])} ${f1(p[1])}`;
-const flower = ([x, y], r, sx, a) => { let d = ""; for (let i = 0; i < 5; i++) { const v = a + i * 1.2566, c = [x + Math.cos(v) * r * .62 * sx, y + Math.sin(v) * r * .62], q = r * .46; d += `M${f1(c[0] - q * sx)} ${f1(c[1])}a${f1(q * sx)} ${f1(q)} 0 1 0 ${f1(2 * q * sx)} 0a${f1(q * sx)} ${f1(q)} 0 1 0 ${f1(-2 * q * sx)} 0`; } return d; };
-const flowers = (L, k, c) => { let d = "", m = "", l = ""; L.forEach(({ p, sx, r = .055, h = 0 }) => { const R = r * k, a = h * 6.28; d += flower(p, R, sx, a); if (k > 110) { m += MOTIF.dot(p, R * .27, sx); const e = [p[0] + Math.cos(a + 2.2) * R * 1.55 * sx, p[1] + Math.sin(a + 2.2) * R * 1.55]; l += MOTIF.dot(e, R * .3, sx * .8); } }); return `<path d="${d}" fill="${c.f}"/>` + (m ? `<path d="${m}" fill="${c.m}"/><path d="${l}" fill="${c.l}"/>` : ""); };
+const FLW = (() => { let d = ""; for (let i = 0; i < 5; i++) { const v = i * 1.2566, x = Math.cos(v) * 62, y = Math.sin(v) * 62; d += `M${Math.round(x - 46)} ${Math.round(y)}a46 46 0 1 0 92 0a46 46 0 1 0-92 0`; } return d; })();
+const flowers = (L, k, c) => { const id = uid("fw"); return L.length ? `<defs><g id="${id}"><path d="${FLW}" fill="${c.f}"/>${k > 110 ? `<path d="M-27 0a27 27 0 1 0 54 0a27 27 0 1 0-54 0" fill="${c.m}"/><path d="M-120 100q8 40 60 32q-12-42-60-32" fill="${c.l}"/>` : ""}</g></defs>` + L.map(({ p, sx, r = .055, h = 0 }) => { const R = r * k / 100, a = h * 6.28, C = Math.cos(a) * R, S = Math.sin(a) * R, n = (v) => (Math.round(v * 1000) / 1000).toString().replace("0.", "."); return `<use href="#${id}" transform="matrix(${n(C * sx)} ${n(S)} ${n(-S * sx)} ${n(C)} ${f1(p[0])} ${f1(p[1])})"/>`; }).join("") : ""; };
 const print = (X, k, c, { rows, cols, i0, i1, off = 0 }) => { const L = []; for (let i = 0; i < rows; i++) for (let j = 0; j < cols; j++) { const f = -180 + 360 * (j + (i % 2) / 2 + .16 * hash(i * 7 + j * 3 + off)) / cols, y = lerp(i0, i1, i / (rows - 1 || 1)) + .3 * (hash(i * 3 + j + off) - .5), v = X.seen(f, y); if (v < .16 || y < 0 || y > X.n || X.folded(f, y, 1)) continue; L.push({ p: X.pt(f, y), sx: Math.max(.35, v), h: hash(i * 5 + j) }); } return flowers(L, k, c); };
 const onSl = (pts, k0, c) => (q) => { const A = onArm(q, q.fore), L = pts.map(([a, v], i) => { const e = A(a, v); return e && { p: e.p, sx: 1, h: hash(i * 3.3) }; }).filter(Boolean); return flowers(L, q.k * k0, c); };
 const crease = (X, L, c, w, op) => { const l = X.line(L, .1); return l && l.length > 1 ? taperLine(l, w, { col: c, a: .5, b: .5, op }) : ""; };
+const pipe = (l, w, c) => (l && l.length > 1 ? `<path d="M${l.map(P2).join("L")}" fill="none" stroke="${c}" stroke-width="${f1(w)}" stroke-linejoin="round" stroke-linecap="round"/>` : "");
+const pipeH = (X, i, w, c) => pipe(Array.from({ length: 17 }, (_, j) => X.pt(X.at(i).mid - 89 + j * 178 / 16, i)), w, c);
 const slFold = (q, L, c, w) => { const A = onArm(q, q.fore), l = L.map(([a, v]) => A(a, v)).filter(Boolean).map((e) => e.p); return l.length > 2 ? taperLine(l, w * q.k, { col: c, a: .5, b: .6 }) : ""; };
 const slBand = (q, a0, a1, c) => { const A = onArm(q, q.fore), E = [A(a0, -1.2), A(a0 - .012, 0), A(a0, 1.2), A(a1, 1.2), A(a1 - .012, 0), A(a1, -1.2)]; return E.every(Boolean) ? `<path d="M${E.map((e) => P2(e.p)).join("L")}Z" fill="${c}"/>` : ""; };
 const headOpts = (st, a) => ({ ...a, ...(st.face ?? {}), t: st.t ?? 0, blink: st.face?.blink ?? 0, ...(st.hd ?? {}), past: st.hdPast });
@@ -42,31 +44,31 @@ export const GIRL_PROP = { H: 4.88, hip: 2.1, knee: 1.15, ankle: .19, shoulder: 
 export function makeTgGirl(o = {}) {
   const M = TL.M, SK = skinOf(), c = { gown: M.gown, gownD: M.gownS, gownL: M.gownL }, cl = colour(c.gown, c.gownD, c.gownL), li = mixc(c.gownD, INK, .45), prop = { ...GIRL_PROP }, w = .95, fl = { f: M.gflow, m: M.gownL, l: mixc(M.gflow, M.leaf, .7) };
   return person({
-    id: o.id ?? "girl", kind: "child", prop, handLen: .43, headSize: 1, skin: SK, colours: c, hangOut: .2, neckR: .125, rings: ringsFor(prop, [...SHAPES.dress.slice(0, -2), [1.176, .25, .175, -.01], [1.2, .19, .165]], { w, n: 15 }), waist: prop.hip + .46 * w, skirtLen: 2.02, onePiece: true,
+    id: o.id ?? "girl", kind: "child", prop, handLen: .43, headSize: 1, skin: SK, colours: c, hangOut: .2, neckR: .125, rings: ringsFor(prop, [...SHAPES.dress.slice(0, -2), [1.176, .25, .175, -.01], [1.2, .19, .165]], { w, n: 15 }), waist: prop.hip + .46 * w, skirtLen: o.skirtLen ?? 2.02, onePiece: true,
     faces: feelings(B0, TG_EXPR.girl, "calm", {}, .9),
     top: { c: cl, marks: (q) => shade(q.S, q.n, c.gownD, .42) + print(q.S, q.k, fl, { rows: 4, cols: 9, i0: q.n * .1, i1: q.n * .8 }) + vline(q.S, 0, 0, q.n, li, q.w * .6)
       + [[-24, 1], [27, 1], [-50, .7], [52, .7]].map(([f, z], i) => crease(q.S, Array.from({ length: 6 }, (_, j) => [f * (1 + .1 * j / 5) + (i % 2 ? 1 : -1) * j * .8, lerp(q.n * (i > 1 ? .1 : .3), q.n * (i > 1 ? .52 : .78), j / 5)]), li, q.w * .75 * z)).join("")
       + crease(q.S, [[-14, q.n * .74], [-17, q.n * .5], [-15, q.n * .2]], c.gownL, q.k * .028, .9) + crease(q.S, [[40, q.n * .8], [44, q.n * .6], [42, q.n * .36]], c.gownL, q.k * .034, .9)
       + buttons(q, q.S, 5, [.1, .38, .66].map((v) => v * q.n), mixc(c.gownL, "#ffffff", .3), .03) },
-    skirt: { rings: skirtOf([[0, .445 * w, .36 * w], [.2, .475 * w, .41 * w], [.45, .52 * w, .46 * w], [.72, .57 * w, .51 * w], [1, .62 * w, .56 * w]]), c: cl, marks: (q) => shadeLow(q.Q, q.m, c.gownD, .34) + folds(q.Q, q.m, c.gownD, [-150, 150, 74, -76, 34, -38], .5, .2) + print(q.Q, q.k, fl, { rows: 8, cols: 11, i0: q.m * .1, i1: q.m * .88, off: 5 }) + [-55, -12, 18, 60, 128, -130, 172].map((f, i) => crease(q.Q, Array.from({ length: 6 }, (_, j) => [f + j * (i % 2 ? 1.2 : -1), lerp(q.m * (.24 + .1 * hash(i)), q.m * (.84 + .1 * hash(i * 3)), j / 5)]), li, q.w * .75)).join("") + hline(q.Q, q.m * .93, li, q.w * .5) },
+    skirt: { rings: skirtOf([[0, .445 * w, .36 * w], [.2, .475 * w, .41 * w], [.45, .52 * w, .46 * w], [.72, .57 * w, .51 * w], [1, .62 * w * (o.wide ?? 1), .56 * w * (o.wide ?? 1)]]), c: cl, marks: (q) => shadeLow(q.Q, q.m, c.gownD, .34) + folds(q.Q, q.m, c.gownD, [-150, 150, 74, -76, 34, -38], .5, .2) + print(q.Q, q.k, fl, { rows: 8, cols: 11, i0: q.m * .1, i1: q.m * .88, off: 5 }) + [-55, -12, 18, 60, 128, -130, 172].map((f, i) => crease(q.Q, Array.from({ length: 6 }, (_, j) => [f + j * (i % 2 ? 1.2 : -1), lerp(q.m * (.24 + .1 * hash(i)), q.m * (.84 + .1 * hash(i * 3)), j / 5)]), li, q.w * .75)).join("") + hline(q.Q, q.m * .93, li, q.w * .5) },
     seamArt: (q, X) => shadeLow(X, X.n, c.gownD, .42) + print(X, q.k, fl, { rows: 2, cols: 9, i0: X.n * .3, i1: X.n * .7, off: 9 }) + vline(X, 0, 0, X.n, li, q.w * .6),
     collar: (q) => { const kc = colour(mixc(c.gown, c.gownL, .6), c.gownD), rd = (a, r) => (a < r ? 1 - Math.sqrt(Math.max(0, 1 - ((r - a) / r) ** 2)) : 0); return { front: cape({ ...q, w: q.w * .8 }, kc, { low: (a) => prop.shoulder + .1 - .015 * Math.cos(a / 57.3 * 2) + .1 * rd(a - 5, 26) + .07 * rd(172 - a, 20), out: .03, top: .02, gap: 5, n: 48, sh: .02 }) }; },
     arm: { widths: [.178, .182, .168, .142], cloth: () => cl, cuff: .1, ...sleeves((q) => onSl([[.3, .35], [.52, -.4], [.8, .3], [1.12, -.35], [1.34, .4], [1.6, -.2]], 1, fl)(q) + slFold(q, [[.72, .95], [.86, .5], [.98, .1]], li, .022) + slFold(q, [[1.04, .98], [1.16, .55], [1.3, .25]], li, .02) + slFold(q, [[1.5, -.9], [1.62, -.5], [1.72, -.1]], li, .016) + slBand(q, 1.86, 2.1, mixc(c.gown, c.gownL, .7)) + slBand(q, 1.845, 1.865, li)) },
-    foot: { w: .118, h: .16, ankle: .094, shaft: .094, up: .42, ...FOOT, col: () => ({ f: SK.f, d: SK.s }) },
-    head: (st, a) => { const h = girlHead(headOpts(st, { ...a, owner: o.id ?? "girl", seed: 3 })), b = st.braidsAt?.(h.at, a) ?? { back: "", front: "" }; return { back: h.back + b.back, front: b.front + h.front, at: h.at }; },
+    foot: { w: .118, h: .16, ankle: .094, shaft: .094, up: o.footUp ?? .42, ...FOOT, col: () => ({ f: SK.f, d: SK.s }) },
+    head: (st, a) => { const h = girlHead(headOpts(st, { ...a, owner: o.id ?? "girl", seed: 3 })), b = st.braidsAt?.(h.at, a) ?? { back: "", front: "" }; return { back: h.back + b.back, front: b.over ? h.front + b.front : b.front + h.front, at: h.at }; },
   });
 }
 
 export const BOY_PROP = { H: 4.12, hip: 1.6, knee: .88, ankle: .17, shoulder: 2.8, neck: 3.02, head: 3.6, sw: .36, hw: .17, ua: .63, fa: .56, hand: .42, foot: .46, hunch: 0 };
 export function makeTgBoy(o = {}) {
   const M = TL.M, SK = skinOf(), c = { f: M.pyj, d: M.pyjS, l: M.pyjL }, cl = colour(c.f, c.d, c.l), li = mixc(c.d, INK, .45), prop = { ...BOY_PROP }, pp = M.pipe;
-  const legFold = (q) => { const { G } = q, F = [[.5, 20], [.6, -30], [.74, 14], [.82, -24], [.9, 10]]; return `<path d="${G.strip(70, 150, 0, G.n, 8)}${G.strip(-150, -100, 0, G.n, 8)}" fill="${c.d}" opacity=".45"/>` + F.map(([v, f], i) => crease(G, [[f - 52, G.n * (v + .03)], [f - 18, G.n * v], [f + 22, G.n * (v - .012)], [f + 48, G.n * (v + .022)]], li, q.w * (.95 - .08 * i))).join("") + crease(G, [[-8, G.n * .2], [-12, G.n * .4], [-6, G.n * .56]], c.l, q.k * .03, .8) + hline(G, G.n * .955, pp, q.k * .022); };
+  const legFold = (q) => { const { G } = q, F = [[.5, 20], [.6, -30], [.74, 14], [.82, -24], [.9, 10]]; return `<path d="${G.strip(70, 150, 0, G.n, 8)}${G.strip(-150, -100, 0, G.n, 8)}" fill="${c.d}" opacity=".45"/>` + F.map(([v, f], i) => crease(G, [[f - 52, G.n * (v + .03)], [f - 18, G.n * v], [f + 22, G.n * (v - .012)], [f + 48, G.n * (v + .022)]], li, q.w * (.95 - .08 * i))).join("") + crease(G, [[-8, G.n * .2], [-12, G.n * .4], [-6, G.n * .56]], c.l, q.k * .03, .8) + pipeH(G, G.n * .955, q.k * .022, pp); };
   const sl = (q) => slFold(q, [[.12, -.5], [.4, -.6], [.7, -.45]], c.l, .034) + slFold(q, [[1.1, -.55], [1.35, -.62], [1.6, -.5]], c.l, .03) + [[[.66, .98], [.8, .5], [.92, .1]], [[.84, .98], [.96, .55], [1, .3]], [[1.03, .98], [1.14, .5], [1.28, .1]], [[1.2, .98], [1.32, .6], [1.46, .35]], [[1.46, -.95], [1.56, -.45], [1.6, .1]], [[1.62, .95], [1.7, .4], [1.74, -.2]]].map((L, i) => slFold(q, L, li, .024 - .001 * i)).join("") + slBand(q, 1.86, 1.9, pp);
   return person({
     id: o.id ?? "boy", kind: "child", prop, handLen: .45, headSize: 1, skin: SK, colours: c, hangOut: .2, neckR: .13, rings: ringsFor(prop, [[-.12, .475, .37], [.08, .465, .36], [.3, .45, .345], [.5, .45, .34], [.7, .465, .34, .01], [.88, .48, .33, .01], [1, .47, .29], [1.12, .4, .225, -.01], [1.2, .27, .18, -.01], [1.25, .19, .16]], { n: 17 }),
     faces: feelings(B0, TG_EXPR.boy, "calm", {}, .9),
     top: { c: cl, marks: (q) => shade(q.S, q.n, c.d, .48) + [[-30, .1, .62], [33, .05, .55], [-58, .3, .8], [60, .34, .82], [150, .1, .6], [-146, .12, .66], [176, .3, .7]].map(([f, a, b], i) => crease(q.S, Array.from({ length: 6 }, (_, j) => [f + (i % 2 ? -1 : 1) * j * 1.6, lerp(q.n * a, q.n * b, j / 5)]), li, q.w * .85)).join("") + crease(q.S, [[-20, q.n * .8], [-25, q.n * .55], [-22, q.n * .24]], c.l, q.k * .034, .85) + crease(q.S, [[46, q.n * .82], [50, q.n * .62], [47, q.n * .4]], c.l, q.k * .034, .85) + crease(q.S, [[-160, q.n * .86], [-166, q.n * .6], [-160, q.n * .3]], c.l, q.k * .034, .7)
-      + vline(q.S, 1, 0, q.n * .8, li, q.w * .7) + vline(q.S, -3.5, 0, q.n * .8, pp, q.k * .02) + hline(q.S, q.n * .035, pp, q.k * .022) + buttons(q, q.S, 7, [.14, .4, .64].map((v) => v * q.n), pp, .032) },
+      + vline(q.S, 1, 0, q.n * .8, li, q.w * .7) + pipe(q.S.line(Array.from({ length: 9 }, (_, i) => [-3.5, q.n * .1 * i]), .06), q.k * .02, pp) + pipeH(q.S, q.n * .035, q.k * .022, pp) + buttons(q, q.S, 7, [.14, .4, .64].map((v) => v * q.n), pp, .032) },
     collar: (q) => { const r = shirtCollar(q, { f: mixc(c.f, c.l, .3), d: c.d, l: c.l }, SK, .78); return r; },
     arm: { widths: [.185, .195, .19, .178], cloth: () => cl, cuff: .03, ...sleeves(sl) },
     leg: trousers(prop, { up: .4, w: .5, d: .37, r: [.29, .245, .225], hem: 1.0 }), legC: { f: c.f, d: c.d }, legMarks: legFold,
