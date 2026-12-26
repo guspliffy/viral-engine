@@ -86,7 +86,7 @@ S[26] = (t, x) => {
 // 27 THING -----------------------------------------------------------------------------------------------------------------------------
 F.thing = (q) => {
   const v = V.THING, [hxx, hy] = q.hands, h = clasp({ x: hxx, y: hy, k: v.who.girl.k * 1.05, t: q.t, a: [hxx - 170, hy - 10], b: [hxx + 190, hy + 10] });
-  const R = RM.room("THING", { t: q.t, lampDown: 1, door: 0, lamp: q.lamp });
+  const R = RM.room("THING", { t: q.t, lampDown: 1, door: 0, lamp: q.lamp, shadows: [SW.thingShadow({ x: 600, y: 470, k: 300, dir: -1, t: q.t, up: 0.9, jaw: 0.7 + 0.3 * q.u, reach: 0.9, a: 0.8, eye: 1, lamp: 0.36 })] });
   const g = PP.person({ ...v.who.girl, t: q.t, pose: "sitUp", knees: true, headYaw: q.hy, pitch: q.pitch, roll: q.hr, lean: q.lean, expr: q.expr, look: q.look, blink: q.blink, shake: 0.8, light: lampAt(430, 1630, 0.45), hands: { right: { at: h.at.a, wrist: true } } });
   const a = g.at, path = [[hxx - 20, hy - 22], [lerp(hxx, a.elbowL[0], 0.5), lerp(hy, a.elbowL[1], 0.5) - 26], [a.elbowL[0] + 6, a.elbowL[1] - 16], [lerp(a.elbowL[0], a.shoulderL[0], 0.5) + 30, lerp(a.elbowL[1], a.shoulderL[1], 0.5)], [a.shoulderL[0] + 26, a.shoulderL[1] + 14]];
   const th = LT.thing({ view: "whole", become: q.become, t: q.t, hand: q.hands, ownHand: false, wrist: h.at.b, look: q.tlook, tongue: { u: q.u, path }, light: 1 });
@@ -100,7 +100,7 @@ S[27] = (t, x) => {
 };
 // 28 DOORIN: she drags it to the door ------------------------------------------------------------------------------------------------
 F.doorin = (q) => {
-  const R = RM.room("DOORIN", { t: q.t, lampDown: 1, door: 0, bang: q.bang, dustU: q.dust, gapLight: q.gap, lamp: q.lamp });
+  const R = RM.room("DOORIN", { t: q.t, lampDown: 1, door: 0, bang: q.bang, dustU: q.dust, gapLight: q.gap, lamp: q.lamp, shadows: [SW.thingShadow({ x: 330, y: 470, k: 270, dir: 1, t: q.t, up: 0.8, jaw: 0.8, reach: 0.8, a: 0.78, eye: 1, lamp: 0.34 })] });
   const h = clasp({ x: q.hold[0], y: q.hold[1], k: q.k * 1.02, t: q.t, a: q.hA, b: q.hB });
   const th = LT.thing({ view: "drag", x: q.tx, y: q.ty, k: q.tk, tall: q.tall, step: q.step, pull: q.pull, t: q.t, hand: q.hold, ownHand: false, wrist: h.at.b, light: q.tl });
   const g = PP.person({ owner: "girl", x: q.gx, y: 0, floor: q.floor, k: q.k, yaw: 62, headYaw: q.hy, roll: q.roll, t: q.t, pose: "pull", toward: 1, u: q.pu, expr: q.expr, look: q.look, sway: q.sway, fly: q.fly, light: lampAt(420, 1640, 0.45), hands: { left: { at: q.reach, stretch: q.st, pose: "flat", aim: [1, -0.1, 0], palm: "down" }, right: { at: h.at.a, wrist: true, stretch: true } } });

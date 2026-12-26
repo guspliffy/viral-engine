@@ -37,7 +37,7 @@ S[41] = (t, x) => {
   return cam(lerp(1.02, 1.1, s / x.d), [500, 1250], R.back + R.mid + RP.clipTo("M-200 -200H1300V1172H-200Z", g.svg) + R.front + eyes(t, 505 + 8 * seg(s, al + 0.25, al + 0.6), 1395 - 6 * seg(s, al, al + 0.5), seg(s, al - 0.1, al + 0.35) * (Math.abs(s - al - 0.95) < 0.06 ? 0.1 : 1)) + R.light) + print(t);
 };
 // 42: she feels safe ---------------------------------------------------------------------------------------------------------------------
-S[42] = (t, x) => { const s = x.s, n = SA.lickN(x, t); return SA.faceF({ t, z: lerp(1.03, 1.1, s / x.d), at: [500, 1000], lick: SA.lickU(x, t), hit: SA.lickHit(x, t), dy: 1.5 * hz(s, 0.3), expr: { from: "dreamy", to: { name: "smileAsleep", ms: 0.9 + 0.05 * n, cheek: 0.34 + 0.05 * n }, u: seg(s, w(x, "L28", 6) - 0.25, w(x, "L28", 6) + 0.3) }, look: [0.3, 0.4], blink: 0 }) + print(t); };
+S[42] = (t, x) => { const s = x.s, n = SA.lickN(x, t); return SA.faceF({ t, z: lerp(1.03, 1.1, s / x.d), at: [500, 1000], lick: SA.lickU(x, t), hit: SA.lickHit(x, t), dy: 1.5 * hz(s, 0.3), expr: { name: "smileAsleep", ms: lerp(0.35, 1, seg(s, 0.4, w(x, "L28", 8))) , cheek: 0.2 + 0.08 * n }, blink: 0 }) + print(t); };
 // 43: outside her door -------------------------------------------------------------------------------------------------------------------
 S[43] = (t, x) => {
   const s = x.s, B = x.framing === "B", v = V.HALLSIDE, R = RM.hall("HALLSIDE", { t: 1, gapLight: 0.25 }), d = DG.dog({ ...v.who.dog, pose: "free", body: "lieSide", t: 1, wet: 0, breathe: 0, idle: 0, headPitch: 9, headRoll: 13, look: [0, 0.4], blink: 1, expr: "asleep", wag: 0 });

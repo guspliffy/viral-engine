@@ -75,3 +75,4 @@ intended S41 HAND_SIZE girl.L the hand lies half hidden in the knees drawing, th
 intended S41 WRIST_BEND girl.L the hand rests round the knee, the same pose as S10; looked at enlarged
 intended S47 HAND_SIZE girl.L the same drawing as S25, nearer: the clasp is one drawing of both hands; looked at enlarged
 intended S47 WRIST_BEND girl.L the same drawing as S25, nearer: the clasp; looked at enlarged
+intended S30 ARM_SHORT copy.R a hair under the limit (1.83 of 1.9): the arm is pulled toward us while they tear at each other, looked at in strips

@@ -24,5 +24,13 @@
 "L25": {"take": "L225", "n": 3.56},
 "L21": {"take": "L121", "n": 2.18, "note": "one short word scores low; the only take with a full vowel, a falling end and its t"},
 "L22": {"take": "L122", "n": 3.34, "note": "= L06"},
-"L23": {"take": "L223", "n": 2.5, "note": "the calmest: least effort, least pitch movement; L423 scores 2.98 but pushes"}
+"L23": {"take": "L223", "n": 2.5, "note": "the calmest: least effort, least pitch movement; L423 scores 2.98 but pushes"},
+"L26": {"take": "L326", "n": 3.97, "note": "L226 scores 4.14 but lies 4 semitones over his voice"},
+"L27": {"take": "L327", "n": 3.68},
+"L28": {"take": "L328", "n": 3.62},
+"L29": {"take": "L229", "n": 3.59},
+"L30": {"take": "L230", "n": 3.78},
+"L31": {"take": "L131", "n": 2.84, "note": "the slow one; L331 (3.09) hurries"},
+"L32": {"take": "L232", "n": 3.41},
+"L33": {"take": "L133", "n": 4.0}
 }}

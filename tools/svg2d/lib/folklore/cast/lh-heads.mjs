@@ -261,5 +261,7 @@ export function braidDraw(PX, o) {
       + brush([L(-z * .1, -.74), L(z * .5, -.5), L(z * .84, -.06), L(z * .8, .34)], [.02, .17, .2, .02].map((v) => v * W), c.l, .85) + brush([L(-z * .5, -.52), L(z * .1, -.2), L(z * .42, .36)], [.1, .85, .1].map((v) => v * lw * .55), mix(c.d, INK, .6)) + (big ? brush([L(-z * .3, -.7), L(z * .32, -.36), L(z * .62, .2)], [.1, .8, .1].map((v) => v * lw * .4), mix(c.d, INK, .4)) + brush([L(-z * .34, .1), L(z * .06, .5), L(z * .1, .96)], [.1, .8, .1].map((v) => v * lw * .4), mix(c.d, INK, .6)) : ""));
   }
   const R = T(at(uT), W * .9, W); put(uT, ink2(curve([R(-.62, -.24), R(0, -.32), R(.62, -.24), R(.68, .2), R(0, .28), R(-.68, .2)], [0, 2, 3, 5]), c.tie.f) + brush([R(-.45, -.1), R(-.05, -.15), R(.3, -.12)], [.04, .14, .04].map((v) => v * W), c.tie.l, .9));
+  const m = LH.moodNow(), gone = /^old/.test(m.b) ? (/^old/.test(m.a) ? 1 : m.u) : 0;   // the girl of the old legend (the look back) wears her hair short: another girl
+  if (gone > 0) for (const q of ["back", "front"]) out[q] = gone > 0.97 || !out[q] ? "" : `<g opacity="${(1 - gone).toFixed(2)}">${out[q]}</g>`;
   return out;
 }

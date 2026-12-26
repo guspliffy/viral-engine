@@ -38,8 +38,9 @@ const T_PEO = [["#fff4ea", "#40406c", .03], ["#f4e4dc", "#3c3460", .08], ["#e0dc
 const T_DOG = [["#fff6e8", "#40406c", .03], ["#f4e6da", "#3c3460", .08], ["#e0dce6", "#2c2c58", .13], ["#fcecdc", "#443858", .05], ["#fcead0", "#7c4c24", .07]];
 const T_THI = [["#e4e4ec", "#24284c", .1], ["#e8e0e4", "#24284c", .1], ["#e0e0ec", "#1c2448", .12], ["#ece4e4", "#24284c", .1], ["#ece0d0", "#3c2a24", .1]];
 const TABLE = [];
-// the faded print: every colour becomes its brightness on a ramp from brown-black to old paper. The other girl: near-black hair, a plain pale nightdress, no plaster
-const OLD = { hair: "#3c3432", hairS: "#1c1818", hairL: "#6a605c", pyj: "#d8d2c8", pyjS: "#908a82", pyjL: "#f2eee4", cloud: "#d8d2c8", cloudS: "#908a82", button: "#b0aaa0", plast: "#f2bd98", plastS: "#c4836c", plastL: "#ffdcbc", iris: "#4c4440", night: "#2a3a60", board: "#8a8478", boardL: "#b8b2a4" };
+// the faded print: every colour becomes its brightness on a ramp from brown-black to old paper. Another girl: pale fair hair, no freckles, a plain nightdress, no plaster; a plain blanket; another dog: black
+const OLD = { hair: "#e4d4a8", hairS: "#a08c64", hairL: "#fff6d8", freck: "#f2bd98", qred: "#8c8a88", qblue: "#84868a", qgreen: "#888a86", qgold: "#94928c", qplum: "#7e7c80", qcream: "#9c9a94", qpat: "#94928c", qstitch: "#a8a6a0",
+  fur: "#4c443e", furS: "#2a2422", furL: "#74685c", furD: "#161212", cream: "#5c5248", creamS: "#342c28", patch: "#342c28", patchS: "#1c1816", patchL: "#584c42", pyj: "#d8d2c8", pyjS: "#908a82", pyjL: "#f2eee4", cloud: "#d8d2c8", cloudS: "#908a82", button: "#b0aaa0", plast: "#f2bd98", plastS: "#c4836c", plastL: "#ffdcbc", iris: "#4c4440", night: "#2a3a60", board: "#8a8478", boardL: "#b8b2a4" };
 const faded = (v, lo, g, hi) => { const p = rgb(v), y = (0.3 * p[0] + 0.59 * p[1] + 0.11 * p[2]) / 255; return mix(lo, hi, clamp(y ** g)); };
 for (const [G, T] of [[ROOM, T_ROOM], [CLOTH, T_CLO], [HALL, T_HAL], [GIRL, T_PEO], [DOG, T_DOG], [THING, T_THI]]) for (const [k, v] of Object.entries(G)) TABLE.push([k, ...T.map(([m, to, a]) => mix(mul(v, m), to, a)), faded(OLD[k] ?? v, "#17100c", 1.25, "#e6cfa4"), faded(OLD[k] ?? v, "#2a1f18", 0.95, "#f6e8c8")]);
 // colours a mood must not turn: plaster and collar stay the signs, the lamp burns, black stays black
