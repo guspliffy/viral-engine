@@ -26,5 +26,13 @@
 ["L25", "N", "They even smelled the same.", "dry"],
 ["L21", "G", "Sit.", "very quiet, full voice"],
 ["L22", "N", "They both sat.", "exactly like L06"],
-["L23", "T", "Out. Bad dog. Out.", "her words, calm and kind"]
+["L23", "T", "Out. Bad dog. Out.", "her words, calm and kind"],
+["L26", "N", "It's an old story in America.", "dark, plain, a new thought"],
+["L27", "N", "A girl was alone at night, and her dog licked her hand.", "quiet, telling it"],
+["L28", "N", "In the morning, she found him.", "slow"],
+["L29", "N", "He had been dead all night.", "dark, dry, flat"],
+["L30", "N", "On the wall it said: people can lick too.", "dark, slow"],
+["L31", "N", "Everyone thinks it was a man.", "plain"],
+["L32", "N", "It was never a man.", "dark, close"],
+["L33", "N", "Only its shadow stays the same.", "dark, slow, like L16"]
 ]}
