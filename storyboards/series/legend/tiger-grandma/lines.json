@@ -1,0 +1,163 @@
+{
+"_about": "What are you eating, Grandma? (Tiger Grandmother, Taiwan), v7, 26 Dec 2026, LOCKED 26 Dec 08:22 Berlin.",
+"voices": {
+"N": {
+"cast": "narrator"
+},
+"M": {
+"cast": "girl"
+},
+"B": {
+"cast": "little-boy"
+},
+"G": {
+"cast": "grandma"
+}
+},
+"lines": [
+[
+"L01",
+"M",
+"Grandma? What are you eating?",
+""
+],
+[
+"L02",
+"G",
+"Peanuts, darling.",
+""
+],
+[
+"L03",
+"N",
+"Grandma has no teeth.",
+""
+],
+[
+"L04",
+"M",
+"Where's my brother?",
+""
+],
+[
+"L05",
+"G",
+"Asleep, darling.",
+""
+],
+[
+"L06",
+"N",
+"Grandma went out to lock up the hens. The Tiger Grandmother came back.",
+""
+],
+[
+"L07",
+"M",
+"Can I have one?",
+""
+],
+[
+"L08",
+"N",
+"It was small. And still warm.",
+""
+],
+[
+"L09",
+"B",
+"When she's chewing, she doesn't bite.",
+""
+],
+[
+"L10",
+"B",
+"Nine left.",
+""
+],
+[
+"L12",
+"M",
+"There's a whole sack in the shed.",
+""
+],
+[
+"L13",
+"M",
+"Grandma? I have to go outside.",
+""
+],
+[
+"L14",
+"G",
+"Then wear my thread, darling. Let go, and I stop chewing.",
+""
+],
+[
+"L15",
+"M",
+"I'm coming back.",
+""
+],
+[
+"L16",
+"B",
+"Five.",
+""
+],
+[
+"L17",
+"G",
+"She isn't coming back, darling. They never do.",
+""
+],
+[
+"L18",
+"B",
+"She's still there!",
+""
+],
+[
+"L19",
+"G",
+"Not your sister, darling.",
+""
+],
+[
+"L20",
+"N",
+"Grandma's teeth.",
+""
+],
+[
+"L21",
+"N",
+"She did come back.",
+""
+],
+[
+"L22",
+"M",
+"He still has peanuts.",
+""
+],
+[
+"L23",
+"M",
+"Grandma? What are you eating?",
+""
+],
+[
+"L24",
+"G",
+"Something better, darling.",
+""
+],
+[
+"L25",
+"B",
+"Peanut?",
+""
+]
+]
+}
