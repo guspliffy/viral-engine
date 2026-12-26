@@ -1,4 +1,34 @@
-// header
+// THE GIRL of "Which one is your dog?", once and twice. The shot writer reads only this header; ready calls for every shot: SHOTS in legend-lh-people-proof.mjs (copy them).
+// ============================== USAGE ==============================
+// import * as PP from ".../lib/legend-lh-people.mjs";   every frame first: LH.resetIds(); PP.resetIds(); LH.mood(..);   everything is a pure function of its options
+// person({ owner: "girl"|"copy"|"real", ...LP.VIEWS[..].who.girl, t, pose, expr, .. }) -> { back: "", front, hands, svg, at, miss }
+//   x, y = middle of the head, k = px per head height, yaw (0 = to us, + = screen right, 130..180 from behind), roll = the plan's five numbers. Layers: front, then what she sits behind (quilt, table), then hands.
+//   floor: screen y of her soles; the head then finds its own height. kFor(headY, floor) = the k that puts both right. SHE IS 6.3 HEADS: the plan's k of whole standing figures is too big for its floors (30, 35: 220 -> about 141; 19: 230 -> 162).
+//   expr: a name of LH_EXPR (lh-heads.mjs) or { from, to, u }; look [x, y] on the screen -1..1, talk 0..1, blink, tear 0..1 (from .8 on they run), smile 0..1 (wideSmile, tongueOut), tongue 0..1, headYaw, pitch, idle 0..1, shake 0..1
+//   lean (sideways, deg), bow (forward), sway (tip of the braid, hh), fly, braid "front"|"back", past(t) -> { x } (then the braid drags), light { from: [x, y], col, a }, rim, z (depth of overlapping people)
+//   pose "stand" | "walk" (step) | "lieEdge" (1 2 21-24) | "sitUp" (4 6 10 25 27; knees: true = drawn up, lap: y of the quilt = both hands rest on it) | "behind" (3 5 13) | "sitEdge" (16; seat: y of the mattress)
+//     | "pull" (28 30 35; toward -1 | 1, u 0..1) | "haunches" (35 36; u 0..1 = the drop, lands at .5 with one bounce; give floor, 5-6 frames) | "lean" (32; u) | "kneel" (36 39)
+//   hands: { L, R } = SCREEN side, or { right, left } = HER OWN right (the licked one, always with the plaster) and left. Nothing given = the pose places them.
+//     { at: [x, y], z (hh toward us, .5), pose "relax"|"grip"|"flat"|"push"|"point"|"fist"|"rest"|"hold", aim [x, y, z], palm "up"|"down"|"us"|"away", pole [x, y, z] = where the elbow goes, swing, to, u, stretch: true = arm nearly straight, free: true = no arm }
+//     { at, wrist: true } = only the sleeve goes to that point: the hand is one of the drawings below, laid over it.
+//     left: { key: [x, y], k, u } = keyHand on the key, joined to her arm (29); at.key = { key, turn (deg, turn the key by it), closed }
+//   lieEdge: hands.right { at } = MIDDLE of the hanging hand, u = how hard it is licked (at.handTop, at.handTip, at.thumb for the tongue) | { palm: [x, y], k: hand length px, open, held, ang, over } = her palm toward us (23, 24) | { free: true }
+//     leftHand: false = without the other hand. The quilt lies over her from about x - .75 k on.
+//   at: head points (crown chin mouth eyeL eyeR nose ear neckTop tongue), chest, floor, and per screen side L / R: hand shoulder elbow wrist hip knee foot.   miss { L, R }: px between the wanted and the drawn hand; over 12 = the target is out of her reach, move it.
+// shadowGirl({ same options, a, col }) -> svg: her flat shadow for a wall
+// CLOSE-UPS (k = px per hh of the person it belongs to, except where it says hand length):
+//   hangHand({ x, y = wrist, k, u, t, sleeve }) -> { svg, at: { top, fingers, thumb, wrist } }
+//   palmUp({ x, y = middle of the palm, k = HAND LENGTH, open, held, t, from, ang }) -> { svg, at: { palm, fingers, thumb, wrist } }
+//   heldHands({ x, y, k, t, a, b, squeeze, sleeves: false }) -> { svg, hands, at: { a, b, hand } }   two right hands, both with the plaster; a, b = the elbows' side, at.a / at.b = the two wrists
+//     girl + thing (25, 27, 28): h = heldHands({ .., sleeves: false }); person({ hands: { right: { at: h.at.a, wrist: true } } }); the thing's forearm ends at h.at.b; h.hands on top of both
+//   keyHand({ x, y = the key, k = HAND LENGTH, u: 0-.3 comes, .3-.5 closes, .6-1 turns }) -> { svg, at }
+//   coverMouth({ x, y, k, yaw, roll = those of HER head, t, press, from }) -> { svg, hand, at }   the copy's left hand, no plaster. 38B: person(EYES.real, terror, tear 1, look) + coverMouth(the same place)
+// TWO: pair({ shot: 30|33|35|36|39, t, u, swing, floor, light, left: { .. }, right: { .. } }) -> { back, front, hands, svg, left: { at, miss }, right: { at, miss }, at: { hold } }
+//   places, poses and faces from the plan; left = the real one, right = the copy; left / right = options over them (expr, look, smile, tongue ..). hold: [x, y] moves the hands, cover: false = no hand over the mouth.
+//   30: floor: LP.VIEWS.TWOGIRLS.floor, swing -1..1 (they tear left and right, about 1 Hz). 35: the same floor, u 0..1 = the copy drops; the real one stands. 36: right: { smile }. 39: right: { tongue }.
+//   The plan's places of 30 and 35 differ by 10 px and 6 deg: cut between them, or give both the same left / right.   32 = two person() calls, pose "lean". 33 = two person() calls or pair 33.
+// WEIGHT: one person 75-120 KB, face over the frame 135-150, two people 210-270.
+// ===================================================================
 import * as LH from "./legend-lh-look.mjs";
 import * as LP from "./legend-lh-plan.mjs";
 import { camera, scene, solved, reach, within, surf, torsoRings, resetIds as figIds } from "./folklore/base/figure.mjs";
@@ -226,9 +256,9 @@ export function coverMouth(o = {}) {
 }
 // ---------- two of her
 const PAIR = {   // the plan's places, poses and faces. real = left, copy = right; toward: which way each pulls
-  30: (V, o) => ({ left: { ...V.who.left, pose: "pull", toward: -1, expr: "scream" }, right: { ...V.who.right, pose: "pull", toward: 1, expr: "scream" }, hold: V.hands }),
+  30: (V, o) => ({ left: { ...V.who.left, pose: "pull", toward: -1, expr: "scream" }, right: { ...V.who.right, pose: "pull", toward: 1, expr: "scream" }, hold: V.hands, near: 0.07 }),
   33: (V) => ({ left: { ...V.who.left, legs: false, expr: "crying" }, right: { ...V.who.right, legs: false, expr: "crying" }, hold: null }),
-  35: (V, o) => ({ left: { ...V.who.left35, pose: "pull", toward: -1, expr: "terror" }, right: { ...V.who.right35, pose: "haunches", u: o.u ?? 1, expr: "commandCalm" }, hold: V.hands35, low: 0.55 * sm(0, 0.5, o.u ?? 1), near: 0.2 * sm(0, 0.5, o.u ?? 1) }),
+  35: (V, o) => ({ left: { ...V.who.left35, pose: "pull", toward: -1, expr: "terror" }, right: { ...V.who.right35, pose: "haunches", u: o.u ?? 1, expr: "commandCalm" }, hold: V.hands35, low: 0.55 * sm(0, 0.5, o.u ?? 1), near: lerp(0.07, 0.2, sm(0, 0.5, o.u ?? 1)) }),
   36: (V) => ({ left: { ...V.who.real, pose: "kneel", expr: "terror", tear: 1, look: [0, 0.1] }, right: { ...V.who.copy, pose: "haunches", expr: "wideSmile" }, hold: V.hands, cover: true }),
   39: (V) => ({ left: { ...V.who.real, pose: "kneel", expr: "terror", tear: 1, look: [0, 0.4] }, right: { ...V.who.copy, pose: "haunches", expr: "tongueOut" }, hold: [505, 1090], cover: true }),
 }, VIEWOF = { 30: "TWOGIRLS", 33: "TWOFACES", 35: "TWOGIRLS", 36: "COVER", 39: "HALLEND" };
@@ -236,7 +266,7 @@ export const kFor = (y, floor) => (floor - y) / (GIRL_PROP.head - 0.02);   // px
 export function pair(o = {}) {
   const shot = o.shot ?? 30, t = o.t ?? 0, V = LP.VIEWS[VIEWOF[shot]]; if (!V) throw new Error(`pair: no shot ${shot} (have ${Object.keys(PAIR).join(", ")})`); const D = PAIR[shot](V, o), sg = clamp(o.swing ?? 0, -1, 1), hold = o.hold === undefined ? D.hold && [D.hold[0] + sg * 0.12 * D.left.k, D.hold[1]] : o.hold, light = o.light;
   const kf = o.floor !== undefined && o.fit !== false ? kFor(D.left.y, o.floor) * (o.fit ?? 1) : 0; if (kf && hold && o.hold === undefined) { hold[0] = lerp(D.left.x, D.right.x, 0.5 - (D.near ?? 0)) + sg * 0.12 * kf; hold[1] = o.floor - (3.3 - (D.low ?? 0)) * kf; }
-  const make = (S, owner) => { const d = D[S], m = S === "left" ? -1 : 1, q = { t, owner, seed: 3, light, rim: o.rim, floor: o.floor, ...d, ...(o[S] ?? {}) }; if (o.floor !== undefined && o[S]?.k === undefined && o.fit !== false) q.k = kFor(d.y, o.floor) * (o.fit ?? 1); if (sg) { const e = m * sg; q.x += sg * 0.34 * q.k; q.u = q.pose === "pull" ? clamp(0.65 + 0.35 * e) : q.u; q.roll = (q.roll ?? 0) + 5 * sg; q.sway = (q.sway ?? 0) - 0.3 * sg; q.fly = -0.1 * sg; } return q; };
+  const make = (S, owner) => { const d = D[S], m = S === "left" ? -1 : 1, q = { t, owner, seed: 3, light, rim: o.rim, floor: o.floor, ...d, ...(o[S] ?? {}) }; if (o.floor !== undefined && o[S]?.k === undefined && o.fit !== false) q.k = kFor(d.y, o.floor) * (o.fit ?? 1); if (sg) { const e = m * sg; q.x += sg * 0.34 * q.k; q.u = q.pose === "pull" ? clamp(1 + 0.5 * Math.min(0, e)) : q.u; q.roll = (q.roll ?? 0) + 5 * sg; q.sway = (q.sway ?? 0) - 0.3 * sg; q.fly = -0.1 * sg; } return q; };
   return lit(light, () => {
     const a = make("left", "real"), b = make("right", "copy"), hd = (q) => ({ ...(q.hands ?? {}) }), ha = hd(a), hb = hd(b); let held = null, cov = null;
         if (hold) { const k = (a.k + b.k) / 2, pts = [a, b].map((q, i) => (i ? [q.x - 0.1 * q.k, hold[1] - 0.9 * k] : [q.x - 0.1 * q.k, hold[1] - 0.55 * k])); const h0 = [ha.L, hb.L]; for (let i = 0; i < 3; i++) {   // both hold with the right hand = on the screen's left side of each; the hands turn until they lie in line with the two forearms
