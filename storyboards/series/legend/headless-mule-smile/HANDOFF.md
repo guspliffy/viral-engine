@@ -1,6 +1,6 @@
 # HANDOFF: "The Headless Mule", NEW story ("If I ask you to smile, it isn't me"; Brazil; recipe A, all code)
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
-**STATUS 27 Dec 2026: story + look LOCKED by Jonny 23:06 Berlin, card "Lock story and look" ("... then the build starts").**
+**DELIVERED 28 Dec 2026 ~00:45 Berlin: see DELIVERY.md.** **STATUS 27 Dec 2026: story + look LOCKED by Jonny 23:06 Berlin, card "Lock story and look" ("... then the build starts").**
 Clip id for the repo: `headless-mule-smile` (storyboards/series/legend/). The OLD film "Hide your teeth" (#606, merged, not posted) stays as it is; never overwrite its files.
 ## Decisions (Jonny, Berlin, 27 Dec)
 21:38 direction "If I ask you to smile, it isn't me" · 21:41 "pick the best choices" · 21:55 "Lock it, paint the look" · 22:15 "Yes, let the monster out earlier" · 22:29 "I would like to title the Videos after the legends" = title **The Headless Mule** on cover and in the post text · 23:06 "Lock story and look".
