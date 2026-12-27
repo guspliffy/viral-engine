@@ -43,7 +43,7 @@ function roomF(q) {
   const m0 = { ...v.who.matteo, roll: q.mroll ?? 0 }, b = P("bride", { ...v.who.bride, t, pose: "standBehind", on: m0, stroke: q.stroke ?? 0, idle: 0, blink: 0, ...q.bride }), m = P("matteo", { ...m0, t, pose: "chair", age: 0.3, expr: "happy", ...q.matteo });
   const c = q.back === false ? "" : P("caterina", { ...v.who.caterinaBack, t, pose: "behindNear", wet: 1, ...q.cat }).svg;
   const lit = sm((q.open - 0.1) / 0.7), ch = PR.armchair({ x: v.chair[0], y: v.chair[1], w: v.chair[2], view: "front" }).front, two = H.front.startsWith(ch);      // H.front = chair arms + the flying curtain: people's hands lie between them
-  return H.back + H.mid + b.front + m.front + (two ? ch : "") + m.hands + b.hands + (two ? H.front.slice(ch.length) : H.front) + H.light + warm(560, 760, 900, 0.16 * lit) + c;
+  return H.back + H.mid + b.front + m.front + (two ? ch : "") + m.hands + b.hands + `<g transform="translate(0 -20) scale(1 1.2)">${two ? H.front.slice(ch.length) : H.front}</g>` + H.light + warm(560, 760, 900, 0.16 * lit) + c;
 }
 // her own colours in the dark of the corridor: a cold veil over the whole picture that the warm light burns away
 SHOT[13] = (t, x) => {
@@ -52,12 +52,12 @@ SHOT[13] = (t, x) => {
     const u = s / (x.f1 - x.t0), lit = seg(s, mk(x, "curtain") + 0.1, mk(x, "curtain") + 0.5);
     return cam(lerp(1, 1.05, sm(u)), [640, 760], roomF({ t, open: op, mroll: 2 * hz(s, 0.4), stroke: 0,
       matteo: { look: [0.35, -0.1], roll: 3 + 1.5 * hz(s, 0.45) },
-      bride: { expr: ex(s, [[0, "calm"], [asked - 0.1, "kind", 0.4]]), look: tk(s, [[asked - 0.2, [-0.6, 0.9]], [asked + 0.12, [0, 0.05]]]), pitch: tk(s, [[asked - 0.15, 12], [asked + 0.3, 0]]), headYaw: tk(s, [[asked - 0.1, -26], [asked + 0.35, -6]]) },
+      bride: { talk: x.talk("L12", t), expr: ex(s, [[0, "calm"], [asked - 0.1, "kind", 0.4]]), look: tk(s, [[asked - 0.2, [-0.6, 0.9]], [asked + 0.12, [0, 0.05]]]), pitch: tk(s, [[asked - 0.15, 12], [asked + 0.3, 0]]), headYaw: tk(s, [[asked - 0.1, -26], [asked + 0.35, -6]]) },
       cat: { x: 100 - 14 * seg(s, 0.15, 0.7), y: 830 - 10 * pulse(s, 0.25, 0.8, 0.15), rim: lit > 0.02 ? mix(M.cloakS, E.rimWarm, lit) : undefined, shake: 0.5 * pulse(s, 0.3, 1.5, 0.2) } })) + scrim(0.42 * (1 - lit), M.stoneD);
   }
   const u = (t - x.f0) / (x.f1 - x.f0), z = lerp(1.45, 1.58, sm(u)), sl = mk(x, "smile13");
   return aim(z, [730, 610], [600, lerp(765, 775, u)], roomF({ t, open: 1, back: false, stroke: 0, matteo: { look: [0.5, -0.5], roll: 3 + 2 * hz(s, 0.4), pitch: -4 },
-    bride: { yaw: -10, headYaw: lerp(-8, -2, sm(u)), roll: tk(s, [[1.5, 0], [3.4, 5]]), look: [0, 0.02], expr: ex(s, [[0, "kind"], [sl, { name: "kind", ms: 1.12, mw: 1.34, open: 0.98, low: 0 }, 0.55]]) } }));
+    bride: { talk: x.talk("L12", t), yaw: -10, headYaw: lerp(-8, -2, sm(u)), roll: tk(s, [[1.5, 0], [3.4, 5]]), look: [0, 0.02], expr: ex(s, [[0, "kind"], [sl, { name: "kind", ms: 1.4, mw: 1.55, open: 1.02, low: -0.02 }, 0.7]]) } }));
 };
 
 // =====================================================================================================================================
@@ -93,8 +93,8 @@ const herStroke = (q, k, o = {}) => { const [hx, hy, hw] = q.hand, h = BB.paleHa
 SHOT[16] = (t, x) => {
   const s = x.s, k = stk(t, x), [a, b] = [x.mark("pry16", 0) - x.t0, x.mark("pry16", 1) - x.t0], H = HO.house("FIST", { t, flick: flick(t) }), v = V.FIST;
   if (x.framing === "A") {
-    const u = s / (x.f1 - x.t0), pr = Math.max(pulse(s, a, 1.1, 0.16), pulse(s, b, 1.1, 0.16)), gl = k.a, [fx, fy, fk] = v.fist, age = ageF(k.n), sink = 6 * pr;
-    const F = PP.fistFight({ x: fx, y: fy - sink, k: fk, chands: v.chands.map(([cx, cy, cw], i) => [cx + (i ? 1 : -1) * 16 * pr, cy - 30 * pr, cw]), u: u, age, press: 0.4 + pr, t });
+    const u = s / (x.f1 - x.t0), p1 = pulse(s, a, 1.3, 0.2), p2 = pulse(s, b, 1.3, 0.2), pr = Math.max(p1, p2), gl = k.a, [fx, fy, fk] = v.fist, age = ageF(k.n), sink = 6 * pr;
+    const F = PP.fistFight({ x: fx, y: fy - sink, k: fk, chands: v.chands.map(([cx, cy, cw], i) => [cx + (i ? 1 : -1) * (14 + 30 * (i ? p2 : p1)) * pr, cy + 14 - 74 * (i ? p2 : p1) + 26 * (i ? p1 : p2), cw]), u: u, age, press: 0.4 + pr, t });
     // the gold leaves his fingers, goes under her hands and out along his sleeve
     const line = (P, a0, b0, o) => BB.yearLight({ path: P.map(([p, q]) => [fx + p, fy + q - sink]), u: clamp(((k.q ?? 9) - a0) / b0), k: 230, t, len: 0.8, forks: 2, ...o }), gold = line([[-94, -196], [-84, -150], [-90, -96], [-82, -52]], 0, 0.5, { forks: 0 }) + line([[92, -186], [84, -146], [90, -96], [82, -56]], 0.08, 0.5, { forks: 0 }) + line([[0, 205], [-22, 330], [20, 500], [-8, 700], [14, 900]], 0.28, 0.62);
     return cam(lerp(1.28, 1.42, sm(u)), [fx, fy + 70], H.back + H.mid + H.front + warm(fx, fy, 620, 0.12 + 0.3 * gl, E.year) + F.svg + gold + H.light, 540 - fx, 0);
@@ -171,13 +171,14 @@ SHOT[20] = (t, x) => {
 SHOT[21] = (t, x) => {
   const s = x.s, u = s / x.d, D = x.marks("drag21").map((q) => q - x.t0), v = V.DRAG, H = HO.house("DRAG", { t, walk: clamp(0.08 + 0.86 * u) });
   const tug = D.reduce((q, a) => q + pulse(s, a, 0.55, 0.09), 0), tug2 = D.reduce((q, a) => q + pulse(s, a + 0.1, 0.55, 0.1), 0), step = D.reduce((q, a, i) => q + 0.5 * seg(s, a - 0.05, (D[i + 1] ?? a + 0.6) - 0.05), 0), z = lerp(0.96, 1.34, u ** 1.15);
-  const c = v.who.caterina, m = v.who.matteo, cy = 16 * tug + 9 * Math.abs(hz(step, 1)), my = 10 * tug2 + 8 * Math.abs(hz(step, 1, 0.8));
+  const c = v.who.caterina, m = v.who.matteo, cy = 22 * tug + 13 * Math.abs(hz(step, 1)), my = 20 * tug2 + 12 * Math.abs(hz(step, 1, 0.8));
   const C1 = P("caterina", { ...c, x: c.x - 20 * tug, y: c.y + cy, t, hands: { R: { at: [636 - 20 * tug, 1196 + cy], z: 0.7 } }, pose: "dragIt", step, wet: 1, expr: ex(s, [[0, "dread"], [D[0], "fierce", 0.25]]), look: tk(s, [[0, [0.2, 0.3]], [0.35, [0, 0.1]], [1.2, [0, 0.1]], [1.4, [0.8, 0.3]], [1.75, [0, 0.1]]]), roll: -5 * tug, lean: -9 - 5 * tug }), fist = [646 - 20 * tug, 1196 + cy];
-  const M1 = P("matteo", { ...m, x: m.x - 26 * tug2, y: m.y + my, t, pose: "dragged", step: step + 0.35, age: 1, ring: true, expr: ex(s, [[0, "lost"], [D[1], "pain", 0.3]]), look: tk(s, [[0, [0.3, -0.5]], [0.9, [-0.7, 0.2]]]), roll: 12 - 8 * tug2, hands: { R: { at: [668 - 20 * tug, 1200 + cy], z: 0.75 } } });
+  const M1 = P("matteo", { ...m, x: m.x - 40 * tug2, y: m.y + my, t, pose: "dragged", step: step + 0.35, age: 1, ring: true, expr: ex(s, [[0, "lost"], [D[1], "pain", 0.3]]), look: tk(s, [[0, [0.3, -0.5]], [0.9, [-0.7, 0.2]]]), roll: 12 - 8 * tug2, hands: { R: { at: [668 - 20 * tug, 1200 + cy], z: 0.75 } } });
   // the pale hands: out of a niche to the fist, the ring burns, 2 frames back, smoke
   const snatchH = (a, from, to, o) => { const q = s - a, go = sm((q + 0.42) / 0.42), jk = q < 0 ? 0 : clamp(q / 0.067), p = q < 0 ? mixV(from, to, go) : mixV(to, from, jk * lerp(0.62, 1, sm((q - 0.1) / 0.6))); if (q < -0.42 || q > 0.95) return ""; return BB.paleHand({ x: p[0], y: p[1], w: o.w ?? 130, dir: o.dir, from: o.root, flip: o.flip ?? 1, elbowSide: o.es ?? 1, curl: q < 0 ? lerp(0.15, 0.35, go) : 0.8, spread: q < 0 ? 0.7 : 0.35, smoke: q < 0 ? 0 : clamp(0.06 + q / 0.95), t, sleeve: "gown", owner: "snatch" + a.toFixed(1) }).svg; };
   const F = fist, hands = [snatchH(D[1] + 0.1, [1010, 1010], [F[0] + 150, F[1] - 60], { root: [1250, 860], dir: 150, flip: -1 }), snatchH(D[2] + 0.05, [30, 1120], [F[0] - 150, F[1] + 70], { root: [-170, 1000], dir: 18, es: -1 }), snatchH(D[3] + 0.12, [1030, 1290], [F[0] + 160, F[1] + 40], { root: [1260, 1180], dir: 178, flip: -1 })].join("");
-  const reach = [[30, 520, 32, [-150, 400], 0.2], [985, 560, 145, [1180, 470], 0.9], [60, 1400, -14, [-150, 1480], 1.5]].map(([hx, hy, dr, rt, ph], i) => { const g = 0.5 + 0.5 * hz(s, 0.75, ph * 4); return BB.paleHand({ x: hx + (i === 1 ? -1 : 1) * 70 * g, y: hy + 14 * hz(s, 0.9, ph), w: 105, dir: dr, from: rt, flip: i === 1 ? -1 : 1, curl: 0.2 + 0.35 * (1 - g), spread: 0.7, sleeve: "gown", t, owner: "reach" + i }).svg; }).join("");
+  // the niches run past us: out of each a hand shoots in from the edge, closes on nothing and is left behind
+  const reach = [[-0.6, 0.75, [150, 560], [-190, 430], 22, [-420, 330]], [-0.3, 1.15, [935, 590], [1270, 470], 152, [1480, 380]], [0.3, 1.25, [120, 1450], [-190, 1560], -18, [-430, 1650]], [0.95, 1.95, [140, 520], [-200, 380], 26, [-430, 270]], [1.3, 2.35, [955, 500], [1280, 360], 148, [1490, 260]], [1.75, 3.2, [110, 1400], [-200, 1500], -14, [-440, 1580]], [2.05, 3.4, [150, 640], [-200, 560], 14, [-430, 500]]].map(([a, e, to, out, dr, rt], i) => { if (s < a || s > e) return ""; const g = seg(s, a, a + 0.42) * (1 - seg(s, e - 0.34, e)), p = mixV(out, to, g), w0 = lerp(104, 150, clamp((s - a) / (e - a))); return BB.paleHand({ x: p[0], y: p[1] + 10 * hz(s, 1.3, i), w: w0, dir: dr, from: [rt[0] + (p[0] - to[0]) * 0.6, rt[1]], flip: rt[0] > 540 ? -1 : 1, curl: lerp(0.15, 0.62, seg(s, a + 0.3, a + 0.62)), spread: 0.7, sleeve: "gown", t, owner: "reach" + i }).svg; }).join("");
   // far behind in the black door she bends down to look after them
   const bd = seg(s, 0.35, 1.9), bk = lerp(104, 122, bd), bx = lerp(500, 610, seg(s, 0.6, x.d)) + 10 * hz(s, 0.3), by = lerp(400, 480, bd) - 40 * seg(s, 1.4, x.d), pin = (d) => `<ellipse cx="${f1(bx + d)}" cy="${f1(by - 0.02 * bk)}" rx="${f1(0.1 * bk)}" ry="${f1(0.12 * bk)}" fill="${M.maw}"/><circle cx="${f1(bx + d)}" cy="${f1(by)}" r="4" fill="${E.flameL}"/>`;
   const far = BB.shadowOnWall({ x: bx + 5, y: by + 6, k: bk, u: lerp(0.25, 1, bd), t, col: M.black, op: 0.6 }) + BB.shadowOnWall({ x: bx, y: by, k: bk, u: lerp(0.25, 1, bd), t, col: mix(M.hide, M.stoneD, 0.45), op: 1 }) + `<ellipse cx="${f1(bx - 0.06 * bk)}" cy="${f1(by + 0.5 * bk)}" rx="${f1(0.1 * bk)}" ry="${f1(0.27 * bk)}" fill="${M.maw}"/>` + pin(-0.17 * bk) + pin(0.13 * bk);
