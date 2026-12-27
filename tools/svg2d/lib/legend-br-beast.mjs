@@ -2,7 +2,7 @@
 // ============================== USAGE ==============================
 //   import * as BB from "./legend-br-beast.mjs";     after BR.resetIds(); BR.mood(..). Points are screen px, ang / dir in degrees (0 = right, 90 = down). All of it is a pure function of its numbers; every change is a number from 0 to 1.
 //   BB.beast({ rise, near, talk, look, breath, sway, chair, arms, snatch, t, light, roll, mask }) -> { back, front, at: { head, mouth, crown, jaw, mask, handL, handR, tipL, tipR, elbows [L1, L2, R1, R2], chest } }       shot 20 (21: rise 1, arms .2)
-//        order: set, beast.back, chair + Matteo, beast.front, Caterina. Defaults = BP MONSTER. front = head, hair, mask, both forearms and hands.
+//        order: house.back, beast.back, house.mid, matteo.front, house.front, matteo.hands, beast.front, Caterina, house.light (done in legend-br-beast-proof.mjs, "room": copy it; 664 KB with a full room). Defaults = BP MONSTER. front = head, hair, mask, both forearms and hands.
 //        rise 0..1 the back goes up into its bridge (0 = low behind the head). near 0..1 the head comes down to him. arms 0..1 the forearms glide round the chair like snakes (0 = beside it, 1 = round it, his lap free under them; nothing touches). Give them 2 s and more.
 //        talk 0..1 (voice level) the light in the throat and behind the ribs. look [x, y] -1..1 the pinpoints. breath, sway: phases (one = 0..1), left out they run by t. light 0..1 (0 = black). mask: false = without the bride's face.
 //        snatch 0..1 her right-hand arm (screen right) jerks back from the ring at .00-.07 and smokes until 1; it stays drawn back. For 2 frames: snatch = s / .95 (s = seconds since the ring).
@@ -19,7 +19,7 @@
 //   BB.creepFingers({ rim, u, touch, t, start, end }) -> as paleHand                    3B, 4: rim = BP DIG.bowl. u 0..1 they walk along the near rim to her hand; touch 0..1: down on the rings (.28), jerk back (.30-.37 = 2 frames when touch runs 1 s), smoke
 //   BB.paleFoot({ x, y, w, u, t, step }) -> { back, svg, at: { sole, toes, heel } }     24, BP FOOT.foot: 0-.2 out of the dark, .2-.5 feels over the stone, .58 lies down, .64-.86 steps over to our side (step = [dx, dy]), stays
 //   BB.smoke({ x, y, u, k, t, n }) -> svg        BB.yearLight({ path, u, k, t, len, forks, stay }) -> svg: k = palm width; draw it ON the hand (9B, 14, 15, 16). u 0..1 = one stroke, in and out again; stay 1 = the line stays lit
-//   Weight: beast 270 KB, tear 145-185, half 170, pale 25-40, far 5-7, hand 12-18. Logs arm, hand, head: "beast", "pale<seed>", "paleHand", "creep".
+//   Weight: beast 273 KB, tear 145-185, half 170, pale 25-40, far 5-7, hand 12-18. Logs arm, hand, head: "beast", "pale<seed>", "paleHand", "creep".
 // ===================================================================
 import * as BR from "./legend-br-look.mjs";
 import * as BP from "./legend-br-plan.mjs";
@@ -82,8 +82,8 @@ export function tear(o = {}) {
 
 // ---- 10 ------------------------------------------------------------------------------------------------------------------
 export function half(o = {}) {
-  const D = V.HALF.who.half, { x = D.x, y = D.y, k = D.k, yaw = D.yaw, roll = D.roll ?? 0, u = 1, talk = 0, t = 0, seed = 6 } = o, p = PA.pale({ x, y, k, yaw, tilt: roll, seed, t, smile: 1, lean: -.05 }), P1 = H.P1head(); if (!P1) return { ...p, back: p.svg, front: "" };
-  const m = P1({ who: "matteo", x, y, k, yaw, roll, pitch: 0, age: 0, expr: "happy", talk, t, blink: 0, look: [-.5, .1] }), e = lerp(-.36, .02, sm(0, 1, u)) + Math.sin(yaw * H.D2R) * .2, loc = (a, b) => { const q = rotP([a * k, b * k], roll); return [x + q[0], y + q[1]]; }, N = 15, Z = Array.from({ length: N + 1 }, (_, i) => { const v = i / N, j = i % 2 ? .022 + .04 * hash(i * 3.7) : -.02 - .036 * hash(i * 5.1); return loc(e + (j + .012 * sin(t * 2 + i * 2)) * sm(0, .15, u) + .03 * sin(v * 5), lerp(-.72, .82, v)); }), cp = curve([...Z, loc(-1.4, .95), loc(-1.4, -.95)], true, .3), W = k * .02;
+  const D = V.HALF.who.half, { x = D.x, y = D.y, k = D.k, yaw = D.yaw, roll = D.roll ?? 0, u = 1, talk = 0, t = 0, seed = 1 } = o, p = PA.pale({ x, y, k, yaw, tilt: roll, seed, t, smile: 1, lean: -.05 }), P1 = H.P1head(); if (!P1) return { ...p, back: p.svg, front: "" };
+  const m = P1({ who: "matteo", x, y, k, yaw, roll, pitch: 0, age: 0, expr: "happy", talk, t, blink: 0, look: [-.5, .1] }), e = lerp(-.36, -.02, sm(0, 1, u)) + Math.sin(yaw * H.D2R) * .2, loc = (a, b) => { const q = rotP([a * k, b * k], roll); return [x + q[0], y + q[1]]; }, N = 15, Z = Array.from({ length: N + 1 }, (_, i) => { const v = i / N, j = i % 2 ? .022 + .04 * hash(i * 3.7) : -.02 - .036 * hash(i * 5.1); return loc(e + (j + .012 * sin(t * 2 + i * 2)) * sm(0, .15, u) + .03 * sin(v * 5), lerp(-.72, .82, v)); }), cp = curve([...Z, loc(-1.4, .95), loc(-1.4, -.95)], true, .3), W = k * .02;
   const In = Z.slice(3, 13), rag = In.concat([...In].reverse().map((q, i) => [q[0] + k * (.012 + .03 * hash(i * 2.3)), q[1] + k * .012]));
   const mt = u <= .003 ? "" : `<g opacity="${r1(sm(0, .14, u) * 100) / 100}">${H.clipIn(cp, m.back + m.front)}${fillP(curve(orient(rag), true, .3), M.shade)}${lineP(curve(In, false, .3), INK, W * .5)}</g>` + fillP(In.filter((_, i) => i % 2 === 0).map((q, i) => lens([[q[0] + k * .02, q[1]], [q[0] - k * (.03 + .02 * hash(i)), q[1] + k * .015], [q[0] - k * (.07 + .07 * hash(i * 3)), q[1] + k * (.05 - .08 * hash(i))]], k * .006)).join(""), M.shade, sm(.35, .6, u));
   return { back: p.back, front: p.front + mt, svg: p.svg + mt, at: { ...p.at, eye: m.at?.eyeL, mouth: m.at?.mouth ?? p.at.mouth } };
