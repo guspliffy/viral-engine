@@ -108,12 +108,12 @@ SHOT[20] = (t, x) => {
   }
   const q = t - x.f0, W = V.LUCA20.who, on = x.word("L23", 0) - x.f0, day = x.word("L23", 3) - x.f0, end = x.voEnd("L23") - x.f0, R = CH.church("LUCA20", { t, smoke: lerp(1, 0.35, seg(q, 0.6, 2)) });
   // a breath through the nose, a blink; then his head goes down to his own hand that comes up open into the picture, and up to her again
-  const br = 0.5 - 0.5 * Math.cos(6.2832 * lin(q, 0, 0.95)), dn = seg(q, on + 0.1, on + 0.42) * (1 - seg(q, day - 0.02, day + 0.3)), hu = seg(q, on - 0.02, on + 0.42) * (1 - 0.55 * seg(q, end, end + 0.5)), blink = Math.max(0, 1 - Math.abs(q - 0.62 * Math.max(0.3, on)) / 0.075), k2 = 186, hx = 560, hy = lerp(2120, 1585, hu) + 5 * hz(q, 0.5);
-  const h = BH.drawHand({ x: hx, y: hy, k: k2, ang: 200 + 3 * hz(q, 0.35), pitch: 26, hand: "L", view: "palm", pose: "relax", to: "spread", u: 0.45 + 0.25 * hz(q, 0.4), skin: BH.handSkin("luca", 0.85), old: 0.9, fdir: 204 });
+  const br = 0.5 - 0.5 * Math.cos(6.2832 * lin(q, 0, 0.95)), dn = seg(q, on + 0.1, on + 0.42) * (1 - seg(q, day - 0.02, day + 0.3)), hu = seg(q, on - 0.02, on + 0.42) * (1 - 0.55 * seg(q, end, end + 0.5)), blink = Math.max(0, 1 - Math.abs(q - 0.62 * Math.max(0.3, on)) / 0.075), k2 = 228, hx = 520, hy = lerp(2160, 1622, hu) + 5 * hz(q, 0.5);
+  const h = BH.drawHand({ x: hx, y: hy, k: k2, ang: 214 + 3 * hz(q, 0.35), pitch: 34, hand: "L", view: "palm", pose: "relax", to: "spread", u: 0.45 + 0.25 * hz(q, 0.4), skin: BH.handSkin("luca", 0.85), old: 0.9, fdir: 208 });
   const l = P("luca", { ...W.luca, y: W.luca.y - 9 * br + 24 * dn, t, age: 0.7, talk: x.talk("L23", t), idle: 0.5, blink, expr: q > end - 0.1 ? ex(q, [[0, "still"], [end - 0.1, "tender", 0.5]]) : { from: "still", to: { name: "still", open: 0.5, low: 0 }, u: dn }, look: mixV([-0.35, 0.3 - 0.2 * br], [0.02, 1], dn), pitch: 2 - 3 * br + 21 * dn, headYaw: -10 + 10 * dn, roll: 3 * dn - 1.5 * seg(q, day, end), hands: { R: { at: h.at.wrist, z: 1.0, wrist: true, pole: [1, 0.7, 0.1] } } });
   // the last thread of smoke from a wick beside him; the ember in it dies
   const fl = R.at.flames?.[0], em = 1 - lin(q, 0, 1.1), wk = fl && em > 0 ? glow(fl[0], fl[1] + 6, 34, 30, E.hot, 0.7 * em) + `<circle cx="${r1(fl[0])}" cy="${r1(fl[1] + 8)}" r="${r1(4.5 * em)}" fill="${E.hotL ?? E.hot}"/>` : "";
-  return cam(lerp(1, 1.08, sm(q / (x.f1 - x.f0))), [540, 860], R.back + R.mid + wk + l.svg + (hu > 0.01 ? h.svg : "") + R.front + R.light);
+  return cam(lerp(1, 1.08, sm(q / (x.f1 - x.f0))), [540, 860], R.back + R.mid + wk + l.svg + (hu > 0.01 ? h.under + BH.sleeveArt({ who: "luca", from: [h.at.wrist[0] + 0.16 * k2, h.at.wrist[1] + 0.08 * k2], dir: 24, k: 0.9 * k2 }) + h.over : "") + R.front + R.light);
 };
 
 // =====================================================================================================================================
@@ -123,7 +123,7 @@ const coughHands = (o, u, c) => { const a = sm(u / 0.85), y = o.y + 26 * c, p = 
 SHOT[21] = (t, x) => {
   const s = x.s, C = x.marks("cough").map((m) => m - x.t0);
   if (x.framing === "A") {
-    const R = CH.church("PIACOUGH", { t, smoke: 0.5 }), W = V.PIACOUGH.who.pia, c = C.reduce((a, b) => a + pulse(s, b, 0.24, 0.04), 0), u = lin(s, C[0] - 0.46, C[0] + 0.02) - 0.34 * seg(s, C[1] + 0.14, C[1] + 0.36), red = seg(s, C[1] + 0.1, C[1] + 0.2);
+    const R = CH.church("PIACOUGH", { t, smoke: 0.5 }), W = V.PIACOUGH.who.pia, c = C.reduce((a, b) => a + pulse(s, b, 0.24, 0.04), 0), u = lin(s, C[0] - 0.46, C[0] + 0.02) - 0.34 * seg(s, C[1] + 0.12, C[1] + 0.42), red = seg(s, C[1] + 0.1, C[1] + 0.2);
     const p = P("pia", { ...W, y: W.y + 26 * c, roll: 2 + 5 * c, t, pose: "cough", u, sick: 1, wet: 0, hands: coughHands(W, u, c), expr: ex(s, [[0, "asks"], [C[0] - 0.06, "coughs", 0.09], [C[1] + 0.22, "shock", 0.12]]), talk: 0.5 * pulse(s, 0.1, 0.4, 0.1), bow: 10 * c, pitch: 14 * c, look: [0.1, 0.1 + 0.6 * seg(s, C[1] + 0.2, C[1] + 0.36)] }), [mx, my] = p.at.mouth, e = [mx - 0.085 * W.k, my + 0.004 * W.k], lip = red < 0.02 ? "" : `<g opacity="${r1(red)}"><path d="M${r1(e[0] + 16)} ${r1(e[1] - 5)}Q${r1(e[0] - 6)} ${r1(e[1] - 8)} ${r1(e[0] - 9)} ${r1(e[1] + 5)}Q${r1(e[0] - 9)} ${r1(e[1] + 20)} ${r1(e[0] - 5)} ${r1(e[1] + 27)}Q${r1(e[0] + 2)} ${r1(e[1] + 16)} ${r1(e[0] + 16)} ${r1(e[1] + 5)}Z" fill="${E.cough}"/></g>`;
     return cam(lerp(1, 1.06, sm(s / (x.f1 - x.t0))), [540, 1000], R.back + R.mid + p.front + lip + p.hands + R.front + R.light, 0, 6 * c);
   }
