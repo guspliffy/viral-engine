@@ -133,8 +133,9 @@ SHOT[23] = (t, x) => {
   const s = x.s;
   if (x.framing === "A") {
     const [a, b] = x.marks("open23").map((m) => m - x.t0), o = x.mark("ringOff23") - x.t0, R = CH.church("THUMB23", { t });
-    const open = 0.5 * seg(s, a - 0.3, a + 0.25) + 0.5 * seg(s, b - 0.15, b + 0.3), off = 0.31 * seg(s, o - 0.5, o + 0.04) + 0.69 * seg(s, o - 0.08, o + 0.36);
-    return cam(lerp(1, 1.08, sm(s / (x.f1 - x.t0))), [600, 1100], R.back + R.mid + BH.thumbOff({ open, off, t }).svg + R.front + R.light);
+    // hers hold it | his lies over them, hers let go | he alone draws it off, up and to the right, and holds it there
+    const lay = seg(s, a - 0.36, a + 0.04), back = seg(s, b - 0.14, b + 0.42), off = 0.42 * seg(s, o - 0.32, o + 0.02) + 0.58 * seg(s, o - 0.02, o + 0.42);
+    return cam(lerp(1, 1.07, sm(s / (x.f1 - x.t0))), [600, 900], R.back + R.mid + scrim(0.3 * seg(s, o - 0.1, o + 0.4)) + BH.thumbOff({ lay, back, off, t }).svg + R.front + R.light);
   }
   if (x.framing === "B") {
     const q = t - x.f0, c = x.mark("close23") - x.f0, u = 1 - seg(q, c, c + 0.72);
