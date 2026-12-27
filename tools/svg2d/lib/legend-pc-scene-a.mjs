@@ -78,7 +78,7 @@ FR["1"] = (t, x, s, at, D) => {
   const b = PT.broom({ ...V.FACE0.broom, len: 2.15, open: 0.94 + 0.12 * seg(s, sw, sw + 0.35), claw: 1 - 0.14 * seg(s, sw, sw + 0.35), lean: 1, crawl: 0.25, light: [-60, 1500], rim: E.rimIce, t }), r = PT.rake({ ...RK, light: [-60, 1500] });
   // one big flake sails down and comes to rest on her lash, on one of the three that never melt
   const fu = clamp((s - 0.12) / 0.95), lx = g.at.eyeL[0] - 0.2 * V.FACE0.who.girl.k, ly = g.at.eyeL[1] - 0.012 * V.FACE0.who.girl.k, land = fu > 0 && s < 1.22 ? op(G.flake(lx + 150 * (1 - fu) * Math.cos(fu * 5) - 40 * (1 - fu), lerp(330, ly, fu ** 1.15), lerp(34, 21, fu), 40 * (1 - fu)), clamp(fu * 8) * clamp((1.22 - s) / 0.12)) : "";
-  return cam(lerp(1, 1.05, sm(s / D)), [540, 860], R.back + glow(1020, 1560, 620, 900, M.sky, 0.6, "multiply") + drift(t + 3) + g.back + b.svg + r.svg + g.front + R.mid + glow(560, 1560, 330, 330, M.shawS, 0.75, "multiply") + doorLight(30, 1420, 600, 960) + glow(400, 1060, 260, 260, M.win, 0.4, "soft-light") + g.hands + land + R.front + R.light);
+  return cam(lerp(1, 1.05, sm(s / D)), [540, 860], R.back + glow(1020, 1560, 620, 900, M.sky, 0.6, "multiply") + drift(t + 3) + g.back + b.svg + r.svg + g.front + R.mid + glow(560, 1560, 330, 330, M.shawS, 0.75, "multiply") + doorLight(10, 1430, 600, 960, 0.85) + glow(400, 1060, 260, 260, M.win, 0.4, "soft-light") + g.hands + land + R.front + R.light);
 };
 // ---------------------------------------------------------------- 2 NEIGH: kind for one breath
 FR["2"] = (t, x, s, at, D) => {
@@ -149,10 +149,10 @@ FR["8B"] = (t, x, s, at, D) => {
 FR["9"] = (t, x, s, at, D) => {
   const a = at("sink9", 0), b1 = at("sink9", 1), h = at("bun9") + 0.1, q = V.BUN, sink = seg(s, a, b1 + 0.25) * (s < h ? 1 : 1), stop = seg(s, a, h + 0.0), S = s < h ? stop * 0.92 : 0.92 - 0.3 * tk(s, [[h, 0], [h + 0.18, 1], [h + 0.5, 0.75]]);
   const dy = lerp(-230, 6, S), B = moved(q.broom, 0, dy), R = RM.room("BUN", { t }), wait = V.BUN.who.girl;
-  const u = tk(s, [[h - 0.42, 0.1], [h - 0.12, 0.02], [h + 0.02, 1.0]], (v) => v * v * (2.2 - 1.2 * v)), inM = s >= h;
+  const u = tk(s, [[h - 0.42, 0.1], [h - 0.2, 0.02], [h + 0.04, 1.0]], (v) => v * v * (2.4 - 1.4 * v)), inM = s >= h;
   const g = girl("BUN", { t, pose: "holdBroom", broom: B, expr: ex(s, [[0, "tilt"], [a - 0.05, "ask"], [h, "still", 0.1]], 0.2), talk: s < h ? x.talk("L08", t) : 0, look: tk(s, [[h, [0.1, -0.1]], [h + 0.2, [0.85, 0.1]]]), roll: tk(s, [[0, 0], [a, -9], [h - 0.02, -9], [h + 0.06, -15], [h + 0.5, -6]]), hands: { left: { ...gripAt(B, q.broom.tie[1] - 185 + dy), over: true } } });
   const b = PT.broom({ ...B, open: 0.8, claw: 0.1, reach: 0.25 + 0.75 * S, floor: q.floor, gap: 30, under: S, light: R.at.fire, crawl: 0.35 * S, shiver: 0.3 * S * (s < h ? 1 : 0), t });
-  const e = man("elsa", "BUN", "elsa", { t, pose: "pushBun", u, expr: ex(s, [[0, "dread"], [h - 0.12, "shout"], [h + 0.9, "brave", 0.3]], 0.12), look: tk(s, [[0, [-0.8, 0]], [a + 0.12, [-0.8, 0]], [a + 0.24, [-0.8, 0.9]], [h - 0.55, [-0.8, 0.9]], [h - 0.42, [-0.9, 0]], [h + 0.45, [-0.9, 0]], [h + 0.55, [-0.8, 0.9]], [h + 0.85, [-0.8, 0.9]], [h + 0.95, [-0.9, 0]]]), talk: x.talk("L09", t), light: LT(R) });
+  const e = man("elsa", "BUN", "elsa", { t, pose: "pushBun", u, hands: { L: { at: mixV([612, 1330], [q.ehand[0], q.ehand[1]], u), z: 0.6, pose: "relax", aim: [-0.97, -0.2, 0.1], palm: [-0.4, 0.1, -0.9], pole: [0.1, 1, 0.1], curl: 0.5 } }, expr: ex(s, [[0, "dread"], [h - 0.12, "shout"], [h + 0.9, "brave", 0.3]], 0.12), look: tk(s, [[0, [-0.8, 0]], [a + 0.12, [-0.8, 0]], [a + 0.24, [-0.8, 0.9]], [h - 0.55, [-0.8, 0.9]], [h - 0.42, [-0.9, 0]], [h + 0.45, [-0.9, 0]], [h + 0.55, [-0.8, 0.9]], [h + 0.85, [-0.8, 0.9]], [h + 0.95, [-0.9, 0]]]), talk: x.talk("L09", t), light: LT(R) });
   const hand = e.at.handL ?? q.ehand, bp = [hand[0] - 78, hand[1] - 26], mth = g.at.mouth, B2 = inM ? [mth[0] + 22, mth[1] + 8] : bp;
   const c = shake(s, h + 0.02, 8);
   return cam(lerp(1, 1.05, sm(s / D)), [470, 1000], R.back + R.mid + PT.gapLight({ x: 210, y: q.floor, w: 760, gap: 30, a: 0.35 + 0.65 * S }) + g.back + b.svg + g.front + g.hands + e.front + PR.bun({ x: B2[0], y: B2[1], w: 104, r: -8 }) + e.hands + R.front + R.light, c[0], c[1]);
@@ -169,7 +169,7 @@ FR["10A"] = (t, x, s, at, D) => {
 };
 FR["10B"] = (t, x, s, at, D) => {
   const a = at("smile10"), no = seg(s, 0.5, 0.6) * (1 - seg(s, 1.0, 1.15)) * Math.sin((s - 0.5) * 17);
-  return jaw(t, s, x, lerp(1.32, 1.38, sm(s / D)), [520, 830], { expr: { from: "still", to: "kind", u: seg(s, a - 0.1, a + 0.25) }, look: [0.6, 0], roll: lerp(0, -8, G.late(clamp((s - a) / 0.8))) }, { expr: "dread", look: tk(s, [[0.05, [-0.3, -0.9]], [0.28, [-0.3, -0.9]], [0.38, [-0.9, 0]]]), headYaw: 8 * no - 50, idle: 0.5 });
+  return jaw(t, s, x, lerp(1.32, 1.38, sm(s / D)), [520, 830], { expr: { from: "still", to: "kind", u: seg(s, a - 0.1, a + 0.25) }, look: [0.6, 0], roll: lerp(0, -8, G.late(clamp((s - a) / 0.8))) }, { expr: "dread", look: tk(s, [[0.05, [-0.3, -0.9]], [0.28, [-0.3, -0.9]], [0.38, [-0.9, 0]]]), headYaw: 5 * no - 43, idle: 0.5 });
 };
 // ---------------------------------------------------------------- 11 FACE: the twigs walk along the wall
 const feeler = (R, P, w, t, light) => drawTwig(P, [1, 0.9, 0.78, 0.62, 0.44, 0.12].map((v) => v * w), { fill: M.twig, dark: M.twigS, edge: mix(M.twigL, E.pool, 0.45), tip: M.twigD, ink: E.ink, lw: 4.5, light, det: 2, seed: 41, spurs: 1 });
@@ -208,7 +208,7 @@ FR["13A"] = (t, x, s, at, D) => {
   const zz = seg(s, p + 0.35, p + 0.9) * (1 - seg(s, M0 - 0.35, M0 + 0.25)); return cam(lerp(1.02, 1.24, zz) + 0.04 * sm(s / D), [lerp(700, 60, zz), lerp(760, 700, zz)], R.back + deadHouse(R.at.window) + OU.snowfall(t, { layer: "mid", n: 9, box: [R.at.window[0], R.at.window[1], R.at.window[0] + R.at.window[2], R.at.window[1] + R.at.window[3]], k: 0.6 }) + R.mid + m.front + m.hands + e.front + e.hands + R.front + R.light);
 };
 FR["13B"] = (t, x, s, at, D) => {
-  const R = RM.room("HANDS13", { t }), H = G.spoonHands({ t, stir: t * 0.5, fireAt: V.HANDS13.fireAt });
+  const R = RM.room("HANDS13", { t }), H = G.spoonHands({ t, hands: [[404, 942, 236], [578, 1138, 236]], stir: t * 0.5, fireAt: V.HANDS13.fireAt });
   return cam(lerp(1.02, 1.1, sm(s / D)), [520, 1060], R.back + glow(260, 1500, 700, 900, M.win, 0.5, "soft-light") + H.back + H.front + R.mid + R.front + PR.steam({ x: 560, y: 1420, h: 760, w: 420, t: t + 3, a: 0.4 }) + R.light);
 };
 
