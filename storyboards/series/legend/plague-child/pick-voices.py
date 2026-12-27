@@ -26,5 +26,7 @@ for i, p in P.items():
     if len(w) > n and i in ('L13', 'L22', 'L27', 'L32'): w = w[:n]
     if len(w) == n: w = [[T[k], round(w[k][1], 3), round(w[k][2], 3)] for k in range(n)]
     else: print("WORDS differ:", i, take, [x[0] for x in w], T)
+    if i == "L28": w = [["RAKE!", 0.04, 0.36]]     # one-word cuts: measured by hand
+    if i == "L31": w = [["Mama.", 0.02, 0.4]]
     json.dump(w, open(f"{OUT}/{i}.words.json", "w"))
 print(len(P), "takes")
