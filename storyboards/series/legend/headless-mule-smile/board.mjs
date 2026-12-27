@@ -62,7 +62,7 @@ export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
 function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.end + 1e-9) s = q; return s ?? ALL[ALL.length - 1]; }
 
 // ---------------------------------------------------------------- captions (band y 150-420; CAPY per shot, default 285)
-const CAPY = { 2: 640 };   // default 285
+const CAPY = { 2: 1270 };   // default 285
 const KEY = /^(smile|shines|shine|teeth|key|mule|lock|open|dark|answer|spoon|grandpa|headless)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc23c", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
