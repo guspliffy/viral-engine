@@ -8,12 +8,12 @@
 //        view "back" (default: we see the back of the hand) | "palm". It decides which way the fingers bend: from "palm" they close over the palm, toward us.   turn = extra roll in degrees (90 = the little finger's edge to us, -90 = the thumb's edge), pitch = fingertips toward us (+)
 //        gap: true = THE BRIDE'S LEFT HAND: thumb, index, middle, a gap with the short healed stump, little finger. ONLY for her left hand (and the monster's).
 //        glove: true = cream glove. gap + glove = her left glove: the ring finger of the glove is empty, hangs flat and swings (swing = degrees). wax: true = the wax finger in the gap (waxTone 0..1: .5 = only a shade off, 1 = plain wax).
-//        child: true = short and round. old 0..1 = thin fingers, spots. fan = extra spread in degrees per finger. noStub: no bit of forearm under the cuff. lt 1 | -1 = the light from the right | left.
+//        child: true = short and round. old 0..1 = thin fingers, spots. fan = extra spread in degrees per finger. noStub: no bit of forearm under the cuff. lt 1 | -1 = the light from the right | left. open: true = her fingers always stay in the under layer (only the thumb lies over a thing).
 //        bony: true = a narrow wrist, hook 0..1 = spread fingers bend back down like claws, taper (the monster).   nails: length (palm widths) = her true hand, long black nails.   hole: colour = a dark wedge in the gap (where the ground behind is too light to show it).
 //        Readable fingers from a palm of 24 px (k about 95); below that the lines between the fingers go, the outline stays.
 //   drawHand({ x, y (PALM MIDDLE), k (PALM WIDTH), ang (where the fingers point), hand "L" | "R", view, ... same }) -> { svg, under, over, at, F, T, sil }       for macros (legend-bn-hands.mjs)
 //        F[i] = finger i (0 index .. 3 little, 4 thumb): at(s) -> [x, y] on its middle line (s 0 root .. 1 tip), dir(s) deg, r px.   T(u, v, n) = a point of the hand: u along the fingers, v to the thumb, n out of the palm, palm widths.
-//        hooks: mid(h) svg in the palm under bent fingers | pre [i](h) / post [i](h) svg just before / after finger i (a ring: far half, near half) | c [4], p [4], a [4] = bend, second bend, spread in degrees added per finger | L [5] finger lengths x | th = thumb points | skins [5] = own colour per finger
+//        hooks: mid(h) svg in the palm under bent fingers | pre [i](h) / post [i](h) svg just before / after finger i (a ring: far half, near half) | c [4], p [4], a [4] = bend, second bend, spread in degrees added per finger | L [5] finger lengths x, thick = finger thickness x | th = thumb points | skins [5] = own colour per finger
 //   handSkin(who, age) -> { f, s, l }: bride (a shade paler than everybody) luca oldluca pia oldpia friar grandson beast glove wax
 // ===================================================================
 import * as BN from "../../legend-bn-look.mjs";
@@ -76,7 +76,7 @@ export function rigHand(o) {
   const T3 = (u, v, n = 0) => [0, 1, 2].map((i) => (i < 2 ? (i ? y : x) : 0) + k * (u * U[i] + v * V[i] + n * N[i])), T = (u, v, n = 0) => T3(u, v, n).slice(0, 2);
   const m = o.m ?? (k < 34 ? 6 : k < 90 ? 8 : k < 170 ? 11 : 14), glove = o.glove ? .014 : 0, F = [];
   for (let i = 0; i < 4; i++) {
-    const c = (P.c[i] + (o.c?.[i] ?? 0)) * D, p = (P.p[i] + (o.p?.[i] ?? 0)) * D, ab = (P.a[i] + (o.a?.[i] ?? 0) + (o.fan ?? 0) * (1.35 - i)) * D * C(Math.min(c, 1.4)), cut = i === 2 && o.gap && !o.wax && !o.full, l = LEN[i] * (1 - .14 * ch) * (o.L?.[i] ?? 1) * (o.lenAll ?? 1), pl = cut ? .15 : l, r0 = RAD[i] * (1 + .1 * ch - .1 * old) + glove; let u = BASE[i][0], v = BASE[i][1] * (1 - .05 * old), n = 0; const Q = [T3(u - .1, v * .92, 0)], R = [r0 * k];
+    const c = (P.c[i] + (o.c?.[i] ?? 0)) * D, p = (P.p[i] + (o.p?.[i] ?? 0)) * D, ab = (P.a[i] + (o.a?.[i] ?? 0) + (o.fan ?? 0) * (1.35 - i)) * D * C(Math.min(c, 1.4)), cut = i === 2 && o.gap && !o.wax && !o.full, l = LEN[i] * (1 - .14 * ch) * (o.L?.[i] ?? 1) * (o.lenAll ?? 1), pl = cut ? .15 : l, r0 = RAD[i] * (1 + .1 * ch - .1 * old) * (o.thick ?? 1) + glove; let u = BASE[i][0], v = BASE[i][1] * (1 - .05 * old), n = 0; const Q = [T3(u - .1, v * .92, 0)], R = [r0 * k];
     for (let j = 0; j <= m; j++) { const s = j / m; if (j) { const h = (j - .5) / m, g = cut ? 0 : c * ss(-.06, .14, h) + p * ss(.32, .52, h) + p * .72 * ss(.6, .8, h), d = pl / m, ah = ab * (1 + (o.hook ?? 0) * lerp(.55, -1.5, h)); u += d * C(g) * C(ah); v += d * C(g) * S(ah); n += d * S(g); } Q.push(T3(u, v, n)); R.push(k * r0 * (cut ? lerp(1, .9, s) : (1 - (o.taper ?? .13) * s) * (1 + old * .07 * (Math.exp(-(((s - .45) / .1) ** 2)))))); }
     F.push(mk(i, Q, R, l));
   }
@@ -117,7 +117,7 @@ export function drawHand(o) {
   const cast = [0, 1, 2, 3, 4].filter((i) => has(i) && F[i].z(.6) - (i < 4 ? F[i].z(0) : 0) > .16); if (cast.length && k > 30 && o.cast !== false) { const id = uid("h"); under += `<clipPath id="${id}"><path d="${pd}"/><path d="${wd}"/></clipPath><g clip-path="url(#${id})" opacity="${N1(.75)}">` + cast.map((i) => { const f = F[i], e = Math.min(.12, .22 * (F[i].z(.7) - F[i].z(0))); return area2(chain(f.Q.map((q) => [q[0] - lt * e * k, q[1] + e * k]), f.R), sk.s); }).join("") + "</g>"; }
   // a finger that only begins to bend away: its root melts back into the palm
   for (const i of back) if (beh[i] < .999 && has(i)) { const f = F[i], b = 1 - beh[i], q = Math.ceil(f.Q.length * .42); under += area2(chain(f.Q.slice(0, q), f.R.slice(0, q).map((r) => (r - lw * .2) * Math.sqrt(b))), skins[i].f); }
-  const lift = (i) => i === 4 || (h.facing > .2 && F[i].z(.7) - F[i].z(0) > .22);
+  const lift = (i) => i === 4 || (!o.open && h.facing > .2 && F[i].z(.7) - F[i].z(0) > .22);
   for (const i of front) if (lift(i)) over += fing(i); else under += fing(i);
   if (empty) over += limp(h, sk, lw, k, o, lt);
   const tips = F.map((f) => f.at(1)), at = { wrist: h.wrist, palm: [h.x, h.y], tip: tips[["point", "pointUp", "hush"].includes(o.pose) ? 0 : 1], thumb: tips[4], grip: h.grip, tips, stump: F[2].at(o.gap && !o.wax ? 1 : .08) };
