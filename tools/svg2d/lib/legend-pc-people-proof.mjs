@@ -4,8 +4,8 @@
 import * as PC from "./legend-pc-look.mjs";
 import * as PP from "./legend-pc-plan.mjs";
 import * as PEO from "./legend-pc-people.mjs";
-import { bow } from "./folklore/cast/pc-heads.mjs";
-const { M, INK } = PC, V = PP.VIEWS, W = (view, name, o = {}, who = name) => ({ who, ...V[view].who[name], light: V[view].fireAt ? { from: V[view].fireAt } : 1, ...o }), slab = (d, c) => `<path d="${d}" fill="${c}" stroke="${INK}" stroke-width="7" stroke-linejoin="round"/>`, NIGHT = { wear: "night", undone: 1 };
+import * as BD from "./legend-pc-bed.mjs";
+const { M, INK } = PC, V = PP.VIEWS, W = (view, name, o = {}, who = name) => ({ who, ...V[view].who[name], light: V[view].fireAt ? { from: V[view].fireAt } : 1, ...o }), NIGHT = { wear: "night", undone: 1 };
 export const SHOTS = {
   2: { mood: "yard", people: [["neighbour", (u) => W("NEIGH", "neighbour", { pose: "bendDoor", u, expr: { from: "kind", to: "melt", u: Math.min(1, u * 1.5) }, look: [-.5, .6], light: 1 })]] },
   5: { mood: "yard", people: [["elsa", (u) => W("WINDOW", "elsa", { pose: "handsMouth", u, expr: "horror", look: [-.35, .4], light: 1 })]] },
@@ -27,24 +27,24 @@ export const SHOTS = {
   22: { mood: "cold", people: [["elsa", () => W("BEHIND", "elsa", { pose: "wristHeld", expr: "dread", look: [.9, 0] })]] },
   23: { mood: "cold", people: [["elsa", () => W("SHUT", "elsa", { pose: "bust", expr: "dread" })]] },
   24: { mood: "cold", people: [["mom", (u) => W("GOWN", "mom", { pose: "layGown", u, expr: "warm", look: [-.7, .7] })]] },
-  "25B": { mood: "cold", people: [["elsa", () => W("QUESTION", "elsa", { pose: "besideMom", expr: "dread", look: [-.8, 0] })], ["mom", () => W("QUESTION", "mom", { pose: "bedEdge", expr: "yawn" })]] },
+  "25B": { mood: "cold", people: [["mom", () => W("QUESTION", "mom", { pose: "bedEdge", expr: "yawn" })], ["elsa", () => W("QUESTION", "elsa", { pose: "besideMom", expr: "dread", look: [-.8, 0] })]] },
   26: { mood: "cold", people: [["mom", (u) => W("RAKE", "mom", { pose: "bedEdge", expr: { from: "yawn", to: { name: "yawn", mo: .04, bi: .05 }, u: Math.max(0, u * 4 - 3) } })], ["elsa", (u) => W("RAKE", "elsa", { pose: "jumpMouth", u, expr: "shout" })]] },
   "28B": { mood: "ember", people: [["mom", () => W("WHO", "mom", { pose: "bedEdge", expr: "warm" })], ["elsa", () => W("WHO", "elsa", { pose: "besideMom", expr: "frozen", look: [-.7, .1] })]] },
   29: { mood: "ember", people: [["mom", (u) => W("TWO", "mom", { pose: "stroke", u, expr: "laugh" })], ["elsa", () => W("TWO", "elsa", { pose: "lookUp", expr: "decide", tear: .22, look: [.7, -.8] })]], hands: ["elsa", "mom"] },
   "30A": { mood: "ember", people: [["elsa", (u) => W("MAMA", "elsa", { pose: "pointMama", u, expr: "decide", tear: .3, fire: .8, talk: .3 })]] },
   "30B": { mood: "ember", people: [["mom", () => W("YES", "mom", { pose: "bust", expr: "loving", look: [-.5, .3], fire: .7 })]] },
-  31: { mood: "bed", people: [["mom", () => W("BEDTOP", "mom", { pose: "bed", ...NIGHT, expr: "asleep" })], ["elsa", () => W("BEDTOP", "elsa", { pose: "bed", wear: "gown", expr: "love", look: [.85, .1] })]], back: () => slab("M60 430H1020V1920H60Z", M.linen) + slab("M110 520q210 -60 430 0v330H110z", M.linenL) + slab("M545 520q210 -60 430 0v330H545z", M.linenL), top: () => slab("M40 905q240 -30 500 10t500 -20v1100H40z", M.quilt) + PEO.handInHand().svg },
-  32: { mood: "morning", people: [["mom", () => W("PILLOW", "mom", { pose: "bed", ...NIGHT, expr: "asleep" })]], back: () => slab("M60 430H1020V1920H60Z", M.linen) + slab("M110 480q210 -60 430 0v360H110z", M.linenL) + slab("M545 480q210 -60 430 0v360H545z", M.linenL), top: () => slab("M560 905q240 -20 500 0v1100H420z", M.quilt) + PEO.openHand().svg },
-  "33A": { mood: "morning", people: [["mom", (u) => W("WAKE", "mom", { pose: "pillow", ...NIGHT, expr: { from: "asleep", to: "wake", u } })]], back: () => slab("M-40 480q560 -120 1160 60v900H-40z", M.linenL), top: () => slab("M-40 1360q500 -90 1160 40v700H-40z", M.quilt) },
-  35: { mood: "morning", people: [["mom", (u) => W("MOM35", "mom", { pose: "bust", ...NIGHT, expr: "smileHold", eyes: u, look: [.1, .05], light: 1 })]] },
+  31: { mood: "bed", bed: "BEDTOP", people: [["mom", () => W("BEDTOP", "mom", { pose: "bed", ...NIGHT, expr: "asleep" })], ["elsa", () => W("BEDTOP", "elsa", { pose: "bed", wear: "gown", expr: "love", look: [.85, .1] })]], top: () => PEO.handInHand().svg },
+  32: { mood: "morning", bed: "PILLOW", people: [["mom", () => W("PILLOW", "mom", { pose: "bed", ...NIGHT, expr: "asleep" })]], top: () => PEO.openHand().svg },
+  "33A": { mood: "morning", bed: "WAKE", people: [["mom", (u) => W("WAKE", "mom", { pose: "pillow", ...NIGHT, expr: { from: "asleep", to: "wake", u } })]] },
+  35: { mood: "morning", bed: "MOM35", people: [["mom", (u) => W("MOM35", "mom", { pose: "bust", ...NIGHT, expr: "smileHold", eyes: u, look: [.1, .05], light: 1 })]] },
 };
 export function shot(id, u = 1, t = .6, more = {}) {
-  const s = SHOTS[id]; if (!s) throw new Error(`no shot ${id}`); PC.resetIds(); PEO.resetIds(); PC.mood(s.mood); const r = {}; let out = s.back?.() ?? "", late = ""; for (const [n, f] of s.people) { r[n] = PEO.person(n, { t, ...f(u, t), ...(more[n] ?? {}) }); out += r[n].front + (s.after?.[n]?.() ?? ""); if (!s.hands) out += r[n].hands; } if (s.hands) late = s.hands.map((n) => r[n].hands).join("");
-  out += late + (s.top?.(r) ?? ""); return { svg: `<rect width="1080" height="1920" fill="${PC.M[s.mood === "yard" ? "skyL" : "plasD"]}"/>` + PC.defs() + out, r, kb: Object.fromEntries(Object.entries(r).map(([n, q]) => [n, Math.round(q.svg.length / 1024)])) };
+  const s = SHOTS[id]; if (!s) throw new Error(`no shot ${id}`); PC.resetIds(); PEO.resetIds(); PC.mood(s.mood); const r = {}, B = s.bed && BD.bed(s.bed, { t }); let out = B ? B.back + B.mid : "", late = ""; for (const [n, f] of s.people) { r[n] = PEO.person(n, { t, ...f(u, t), ...(more[n] ?? {}) }); out += r[n].front + (s.after?.[n]?.() ?? ""); if (!s.hands) out += r[n].hands; } if (s.hands) late = s.hands.map((n) => r[n].hands).join("");
+  out += late + (B?.quilt ?? "") + (s.top?.(r) ?? "") + (B?.front ?? ""); return { svg: `<rect width="1080" height="1920" fill="${PC.M[s.mood === "yard" ? "skyL" : "plasD"]}"/>` + PC.defs() + out, r, kb: Object.fromEntries(Object.entries(r).map(([n, q]) => [n, Math.round(q.svg.length / 1024)])) };
 }
 const handle = () => { const [a, b] = V.WRIST.handle; return `<path d="M${a.join(" ")}L${b.join(" ")}" stroke="${INK}" stroke-width="124"/><path d="M${a.join(" ")}L${b.join(" ")}" stroke="${M.twig}" stroke-width="106"/>`; };
 export const CLOSE = {
-  9: ["warm", (u) => PEO.bunHand({ u })], "15B": ["uneasy", (u, t) => PEO.ribbonHands({ u, t })], "20A": ["uneasy", (u) => PEO.boltHands({ u, k: 170, x: 460 })], "21B": ["cold", (u, t) => { const q = PEO.wristHand({ u, t }); return { ...q, svg: q.back + handle() + q.front }; }], "30A": ["ember", (u, t) => PEO.pointHand({ t, x: 700 })], 31: ["bed", (u) => PEO.handInHand({ k: 240, squeeze: u })], 32: ["morning", (u) => PEO.openHand({ u, k: 260, x: 540 })],
+  9: ["warm", (u) => PEO.bunHand({ u })], "15B": ["uneasy", (u, t) => PEO.ribbonHands({ u, t })], "20A": ["uneasy", (u) => PEO.boltHands({ u, k: 170, x: 460, y: 1000 })], "21B": ["cold", (u, t) => { const q = PEO.wristHand({ u, t }); return { ...q, svg: q.back + handle() + q.front }; }], "30A": ["ember", (u, t) => PEO.pointHand({ t, x: 700 })], 31: ["bed", (u) => PEO.handInHand({ k: 240, squeeze: u })], 32: ["morning", (u) => PEO.openHand({ u, k: 260, x: 540 })],
 };
 export function close(id, u = 1, t = .6) { const [m, f] = CLOSE[id]; PC.resetIds(); PEO.resetIds(); PC.mood(m); const r = f(u, t); return { svg: `<rect width="1080" height="1920" fill="${PC.M.plasD}"/>` + PC.defs() + r.svg, r }; }
 export const full = (list, m = "warm") => { PC.resetIds(); PEO.resetIds(); PC.mood(m); return `<rect width="1080" height="1920" fill="${PC.M.logD}"/>` + PC.defs() + list.map((o) => PEO.person({ t: .6, floor: 1560, legs: true, ...o }).svg).join(""); };
@@ -59,7 +59,7 @@ if (process.argv[1]?.endsWith("legend-pc-people-proof.mjs")) {
   if (on("loving")) await sheet("loving", [shot("30A").svg, shot("30B").svg, ...[0, .5, 1].map((u) => shot(35, u).svg)].map((svg, i) => ({ svg, label: ["30A", "30B", "35 eyes 0", "35 eyes .5", "35 eyes 1"][i] })), { w: 360, cols: 5 });
   if (on("poses")) await sheet("poses", Object.keys(SHOTS).map((i) => ({ svg: shot(i).svg, label: i })), { w: 190, cols: 9 });
   if (on("closeups")) await sheet("closeups", [[9, 1], ["15B", 0], ["15B", 1], ["20A", 1], ["21B", 0], ["21B", 1], ["30A", 1], [31, 0], [32, 0], [32, 1]].map(([i, u]) => ({ svg: close(i, u).svg, label: `${i} ${u}` })), { w: 236, cols: 5, crop: [60, 420, 960, 1300] });
-  const strip = (f, id, sec, c) => Array.from({ length: Math.round(sec * 12) }, (_, i) => { const u = i / (Math.round(sec * 12) - 1); return { svg: f(id, u, i / 12).svg, label: `${id} ${u.toFixed(2)}` }; }); void bow;
+  const strip = (f, id, sec, c) => Array.from({ length: Math.round(sec * 12) }, (_, i) => { const u = i / (Math.round(sec * 12) - 1); return { svg: f(id, u, i / 12).svg, label: `${id} ${u.toFixed(2)}` }; });
   if (on("strips")) { await sheet("strip-jump", strip(shot, 26, 1), { w: 290, cols: 4, crop: [0, 420, 1080, 1240] }); await sheet("strip-ribbon", strip(shot, "15A", 1), { w: 290, cols: 4, crop: [240, 380, 840, 1240] }); await sheet("strip-slam", strip(shot, "20A", 1), { w: 290, cols: 4, crop: [0, 480, 1080, 1240] }); await sheet("strip-smile", strip(shot, 35, 1), { w: 290, cols: 4, crop: [100, 480, 880, 840] }); }
   if (on("vs")) { await beside("vs-k5", { svg: shot("26").svg }, "k5-question", { crop: [100, 420, 980, 1500] }); }
   if (on("check")) {
