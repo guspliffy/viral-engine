@@ -18,6 +18,7 @@ const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, u)
 const seg = (s, a, b) => sm((s - a) / (b - a));                                            // soft in and out
 const snap = (s, a, b) => 1 - (1 - clamp((s - a) / (b - a))) ** 3;                          // full speed at once, comes to rest
 const rush = (s, a, b) => clamp((s - a) / (b - a)) ** 2;                                    // gathers speed
+const unsm = (q) => 0.5 - Math.sin(Math.asin(1 - 2 * clamp(q)) / 3);                              // sm() backwards: even steps out of a part that eases by itself
 const mixV = (a, b, u) => (Array.isArray(a) ? a.map((v, i) => mixV(v, b[i], u)) : lerp(a, b, u));
 const tk = (s, K, f = sm) => { if (s <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (s < K[i][0]) return mixV(K[i - 1][1], K[i][1], f((s - K[i - 1][0]) / (K[i][0] - K[i - 1][0]))); return K[K.length - 1][1]; };
 const ex = (s, K, d = 0.22) => { let i = 0; while (i < K.length - 1 && s >= K[i + 1][0]) i++; return i === 0 ? K[0][1] : { from: K[i - 1][1], to: K[i][1], u: clamp((s - K[i][0]) / (K[i][2] ?? d)) }; };      // [[from second, expression, (blend)], ..]
@@ -63,7 +64,7 @@ FR["2A"] = (t, x, s, at) => {
 };
 FR["2B"] = (t, x, s, at) => {
   const d = x.f1 - x.f0, H = HO.house("TOP", { t }), [lx, ly] = V.TOP.ringLand, r = PR.ringSpin({ x: lx, y: ly, w: 210, el: 72, u: lerp(0.86, 1, snap(s, 0, 0.45)) }), g = clamp((t - x.mark("shadow2", 0)) / (x.mark("shadow2", 1) - x.mark("shadow2", 0)));
-  const hx = lerp(1330, 960, sm(g)), hy = lerp(760, 890, sm(g)), sh = op(tint(BB.paleHand({ x: hx, y: hy, w: 330, dir: 166 - 10 * g, from: [hx + 900, hy - 260], sleeve: "gown", curl: 0.16 + 0.1 * hz(s, 0.9), spread: 1, flip: -1, len: 1.3, grain: false, owner: "shadow2" }).svg, M.black), 0.68);
+  const hx = lerp(1330, 960, sm(g)), hy = lerp(760, 890, sm(g)), sh = op(tint(BB.paleHand({ x: hx, y: hy, w: 330, dir: 166 - 10 * g, from: [hx + 900, hy - 260], sleeve: "gown", curl: 0.16 + 0.1 * hz(s, 0.9), spread: 1, flip: -1, len: 1.3, owner: "shadow2" }).svg.replace(/<use href="[^"]*" fill="url\(#brgr\d+\)"\/>/g, ""), M.black), 0.68);
   const gl = [[418, 800, 0.35], [735, 1150, 0.75], [455, 1175, 1.1], [lx, ly - 60, 0.05]].map(([a, b, q], i) => star(a, b, i === 3 ? 62 : 46, pulse(s, q, 0.45, 0.12), 0.2 + i)).join("");
   return `<g transform="rotate(${f1(lerp(-1.5, 1.5, s / d))} 540 960)">${cam(lerp(1.5, 1.58, s / d), [560, 985], H.back + H.mid + H.front + r.svg + gl + sh + H.light)}</g>`;
 };
@@ -77,10 +78,10 @@ FR["3A"] = (t, x, s) => {
   const cut = H.at.cam.pt(0, 10, -46)[1], jo = shake(s, a + 0.3, 6);
   return cam(lerp(1, 1.05, sm(s / d)), [540, 1050], H.back + PR.clipTo(H.at.arch, pool(560, 820, 760, 760, M.skyL, 0.72) + pool(540, 1330, 700, 200, E.wet, 0.35) + clipR(-200, -200, 1480, cut + 200, c.front + sp)) + H.mid + H.front + c.hands + H.light, ...jo);
 };
-const dig = (t, x, { u, z, ry = 0.24, creep = 0, touch = 0, expr, look, pitch = 14, dx = 0, dy = 0, sh = [0, 0], glow = 0, blink }) => {
+const dig = (t, x, { u, z, ry = 0.24, creep = 0, touch = 0, expr, look, pitch = 14, dx = 0, dy = 0, sh = [0, 0], glow = 0, blink, path = null }) => {
   const gap = [470, 1090], H = HO.house("DIG", { t, bowl: { gap } }), c = man("caterina", "DIG", "caterina", { t, pose: "bendBowl", u, expr, wet: 1, pitch, look, blink, x: 500 + dx, y: 640 + dy }), h = BB.creepFingers({ rim: V.DIG.bowl, u: creep, touch, t, ry });
   const hd = c.at.handL ?? [470, 1040];
-  return cam(z, [540, 1010], H.back + c.front + H.mid + c.hands + pool(hd[0], hd[1] + 10, 190, 150, E.pool, 0.5 * glow, "screen") + H.front + H.light + h.front, ...sh);
+  return cam(z, [540, 1010], H.back + c.front + H.mid + c.hands + pool(hd[0], hd[1] + 10, 190, 150, E.pool, 0.5 * glow, "screen") + H.front + H.light + (path && Math.hypot(...path) > 0.5 ? `<g transform="translate(${f1(path[0])} ${f1(path[1])})">${h.front}</g>` : h.front), ...sh);
 };
 FR["3B"] = (t, x, s, at) => {
   const di = at("digIn"), ring = x.word("L02", "ring") - x.f0, cr = at("creep", 0), warm = x.word("L02", "warm.") - x.f0, up = seg(s, ring + 0.25, ring + 0.65);
@@ -88,8 +89,8 @@ FR["3B"] = (t, x, s, at) => {
   return dig(t, x, { u, z: lerp(1, 1.04, sm(s / (x.f1 - x.f0))), creep: cu, ry: lerp(0.32, 0.27, cu), expr: ex(s, [[0, "run"], [ring + 0.2, "listen", 0.3]]), pitch: lerp(14, 2, up), look: [0, lerp(0.9, -0.05, up)], glow: 0.35 + 0.65 * seg(s, ring - 0.1, ring + 0.2), dy: 4 * hz(s, 1.4), blink: up > 0 ? 0 : undefined });
 };
 FR["4"] = (t, x, s, at) => {
-  const l = at("lift4"), to = at("touch4"), je = at("jerk4"), u = tk(s, [[l, 0.56], [l + 0.34, 1]]), touch = s < to ? 0.28 * rush(s, to - 0.2, to) : s < je ? 0.28 + 0.02 * (s - to) / (je - to) : Math.min(1, 0.3 + (s - je) * 1.05), fl = snap(s, je + 0.03, je + 0.2);
-  return dig(t, x, { u, z: lerp(1.12, 1.16, sm(s / x.d)), creep: 0.93 + 0.07 * seg(s, 0, to - 0.2), ry: lerp(0.27, 0.1, rush(s, to - 0.2, to)), touch, expr: ex(s, [[0, "listen"], [je, "shock", 0.12]]), pitch: lerp(2, 10, seg(s, to - 0.1, to + 0.1)) - 8 * fl, look: [lerp(0, 0.5, seg(s, to - 0.12, to)), lerp(0, 0.8, seg(s, to - 0.12, to))], glow: 0.6, dy: -26 * fl, dx: -14 * fl, sh: shake(s, je, 9), blink: 0 });
+  const l = at("lift4"), to = at("touch4"), je = at("jerk4"), u = tk(s, [[l, 0.56], [l + 0.34, 1]]), hit = clamp((s - to + 0.1) / 0.1), jq = clamp((s - je) / 0.1), touch = s < to ? 0.28 * unsm(hit) : s < je ? 0.28 + 0.02 * (s - to) / (je - to) : jq < 1 ? 0.3 + 0.07 * unsm(jq) : Math.min(1, 0.37 + (s - je - 0.1) * 1.05), fl = snap(s, je + 0.03, je + 0.2);
+  return dig(t, x, { u, z: lerp(1.12, 1.16, sm(s / x.d)), creep: 0.93 + 0.07 * seg(s, 0, to - 0.2), ry: lerp(0.27, 0.1, hit), touch, path: [30 * Math.sin(Math.PI * jq) + 26 * snap(s, je + 0.1, je + 0.45), 34 * Math.sin(Math.PI * clamp((s - to + 0.3) / 0.2)) * -1 - 70 * Math.sin(Math.PI * jq) + 34 * snap(s, je + 0.1, je + 0.45)], expr: ex(s, [[0, "listen"], [je, "shock", 0.12]]), pitch: lerp(2, 10, seg(s, to - 0.1, to + 0.1)) - 8 * fl, look: [lerp(0, 0.5, seg(s, to - 0.12, to)), lerp(0, 0.8, seg(s, to - 0.12, to))], glow: 0.6, dy: -26 * fl, dx: -14 * fl, sh: shake(s, je, 9), blink: 0 });
 };
 // ---------------------------------------------------------------- 5 the dark speaks with her voice
 FR["5A"] = (t, x, s, at) => {
@@ -128,7 +129,7 @@ FR["7A"] = (t, x, s, at) => {
   return cam(lerp(1, 1.08, sm(s / d)), [500, 800], H.back + H.mid + w + H.front + H.light) + cam(lerp(1, 1.14, sm(s / d)), [500, 800], f.front + f.hands);
 };
 FR["7B"] = (t, x, s, at) => {
-  const d = x.f1 - x.f0, tu = at("turn7"), u = seg(s, tu, tu + 0.62), pl = seg(s, tu + 0.5, tu + 0.72) * (1 - seg(s, tu + 1.02, tu + 1.26)), H = HO.house("WOMAN", { t }), W = V.WOMAN.woman, g = BB.pale({ ...W, yaw: lerp(-78, -72, u), turn: u, smile: seg(s, tu + 0.25, tu + 0.7), tilt: 5 * seg(s, tu + 0.4, d), seed: 1, t });
+  const d = x.f1 - x.f0, tu = at("turn7"), u = seg(s, tu, tu + 0.62), pl = seg(s, tu + 0.5, tu + 0.72) * (1 - seg(s, tu + 1.32, tu + 1.56)), H = HO.house("WOMAN", { t }), W = V.WOMAN.woman, g = BB.pale({ ...W, yaw: lerp(-78, -72, u), turn: u, smile: seg(s, tu + 0.25, tu + 0.7), tilt: 5 * seg(s, tu + 0.4, d), seed: 1, t });
   const h = pl > 0.01 ? head({ who: "caterina", x: W.x, y: W.y, k: W.k * 0.98, yaw: 0, roll: 5 * seg(s, tu + 0.4, d), t, expr: "calm" }) : null;
   const crown = h ? op(`<g>${tint(h.back + h.front, M.shade).replace(/stroke="#[0-9a-f]{6}"/g, `stroke="${M.hairML}"`)}</g>` + `<ellipse cx="${W.x}" cy="${W.y + 30}" rx="${W.k * 0.3}" ry="${W.k * 0.42}" fill="${M.shade}"/>` + `<path d="M${W.x - 62} ${W.y + 128}Q${W.x} ${W.y + 200} ${W.x + 72} ${W.y + 122}Q${W.x + 6} ${W.y + 168} ${W.x - 62} ${W.y + 128}z" fill="${M.smile}"/>`, pl) : "";
   return cam(lerp(1, 1.08, sm(s / d)), [540, 830], H.back + PR.clipTo(H.at.niche?.[0]?.clip ?? H.at.arch, g.svg + crown) + H.mid + H.front + H.light);
@@ -144,15 +145,15 @@ FR["8"] = (t, x, s, at) => {
 };
 // ---------------------------------------------------------------- 9 the baker's son
 FR["9A"] = (t, x, s, at) => {
-  const d = x.f1 - x.f0, ch = at("chin9"), inn = seg(s, 0, 0.95), li = seg(s, ch, ch + 0.42), H = HO.house("NICHE", { t }), b = man("baker", "NICHE", "baker", { t, pose: "bench", hands: { L: { at: [600, 1500], over: false }, R: { at: [812, 1500], over: false } }, expr: "bliss", x: 700 + 7 * hz(s, 0.42), roll: 6 + 2.5 * hz(s, 0.42), pitch: lerp(14, -6, li) });
+  const d = x.f1 - x.f0, ch = at("chin9"), inn = seg(s, 0, 0.95), li = seg(s, ch, ch + 0.42), H = HO.house("NICHE", { t }), b = man("baker", "NICHE", "baker", { t, pose: "bench", white: 0.35, hands: { L: { at: [600, 1500], over: false }, R: { at: [812, 1500], over: false } }, expr: "bliss", x: 700 + 7 * hz(s, 0.42), roll: 6 + 2.5 * hz(s, 0.42), pitch: lerp(14, -6, li) });
   const chn = b.at.chin, hx = tk(s, [[0, [150, 1330]], [0.8, [420, 1290]], [ch - 0.04, [chn[0] - 54, chn[1] + 62]], [ch + 0.4, [chn[0] - 50, chn[1] + 40]]]);
   const c = man("caterina", "NICHE", "caterina", { t, pose: "bend", expr: ex(s, [[0, "run"], [ch + 0.35, "dread", 0.4]]), wet: 1, x: lerp(-60, 300, inn), y: 730 - 34 * (1 - inn) + 10 * hz(s, 1.5) * (1 - inn), bow: lerp(-9, 0, inn), look: [0.7, tk(s, [[ch + 0.3, 0.2], [ch + 0.6, 0.95], [ch + 0.95, 0.9], [ch + 1.2, 0.15]])], hands: { L: { at: hx, z: lerp(0.8, 0.62, inn), pose: "relax", aim: [0.92, -0.42, 0.05], palm: [0.1, 1, 0.35], swing: 24 } } });
-  return cam(lerp(1, 1.07, sm(s / d)), [640, 1000], H.back + b.front + b.hands + mitt(b.at.handL, 92, 1, 8) + mitt(b.at.handR, 86, -1, -8) + H.mid + c.front + c.hands + H.front + H.light);
+  return cam(lerp(1, 1.07, sm(s / d)), [640, 1000], H.back + b.front + b.hands + mitt([b.at.handL[0], b.at.handL[1] + 16], 124, 1, 8) + mitt([b.at.handR[0], b.at.handR[1] + 16], 118, -1, -8) + H.mid + c.front + c.hands + H.front + H.light);
 };
 FR["9B"] = (t, x, s, at) => {
   const d = x.f1 - x.f0, a = at("stroke9"), H = HO.house("STROKE", { t }), g = seg(s, a, a + 1.35), come = seg(s, a - 0.6, a - 0.02), lv = seg(s, a + 1.6, a + 2.3), W = BB.pale({ x: 815, y: 560, k: 330, yaw: -24, seed: 1, t, smile: 0.55 + 0.45 * seg(s, a + 0.4, a + 1.2), tilt: -5 - 3 * g, dark: 0.45 });
-  const b = man("baker", "STROKE", "baker", { t, legs: false, white: lerp(0.35, 1, g), expr: "bliss", blink: seg(s, a + 0.1, a + 0.55), pitch: lerp(2, -7, g), roll: 5 + 4 * g, y: 940 + 8 * g, hands: { L: { free: true }, R: { free: true } } }), cr = b.at.crown;
-  const p = mixV(mixV([800, 470], [cr[0] - 10, cr[1] - 58], come), [cr[0] + 180, cr[1] + 6], g), q = mixV(p, [900, 560], 0.0 * lv), h = BB.paleHand({ x: q[0], y: q[1] - 26, w: 200, dir: lerp(172, 166, come) + 4 * g, from: [1190, lerp(430, 640, come)], sleeve: "gown", curl: lerp(0.1, 0.3, come) + 0.08 * g, spread: 0.35, flip: -1, bend: 0.2, elbowSide: -1, t, owner: "stroke9" });
+  const b = man("baker", "STROKE", "baker", { t, legs: false, white: lerp(0.35, 1, g), expr: "bliss", blink: seg(s, a + 0.1, a + 0.55), pitch: lerp(2, -7, g), roll: 5 + 4 * g, y: 940 + 8 * g }), cr = b.at.crown;
+  const p = mixV(mixV([800, 470], [cr[0] - 10, cr[1] - 58], come), [cr[0] + 180, cr[1] - 16], g), q = mixV(p, [900, 560], 0.0 * lv), h = BB.paleHand({ x: q[0], y: q[1] - 26, w: 200, dir: lerp(172, 166, come) + 4 * g, from: [1190, lerp(430, 640, come)], sleeve: "gown", curl: lerp(0.1, 0.3, come) + 0.08 * g, spread: 0.35, flip: -1, bend: 0.2, elbowSide: -1, t, owner: "stroke9" });
   return cam(lerp(1, 1.08, sm(s / d)), [500, 900], H.back + PR.clipTo(H.at.niche?.[0]?.clip ?? H.at.arch ?? "M0 0H1080V1920H0z", W.svg) + H.mid + b.front + b.hands + h.front + BB.yearLight({ path: h.at.vein, u: clamp((s - a - 0.15) / 1.5), k: 200, t }) + H.front + H.light);
 };
 // ---------------------------------------------------------------- 10 her name from behind; half a face

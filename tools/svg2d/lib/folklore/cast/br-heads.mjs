@@ -129,7 +129,7 @@ export function head(o) {
   };
   const pile = (L, ow = lw) => (L.length ? `<g fill="${INK}" stroke="${INK}" stroke-width="${R1(ow * 1.9)}" stroke-linejoin="round">${L.map((q) => q.ink).join("")}</g>${L.map((q) => q.art).join("")}` : "");
   const env = { o, c, C, k, t, seed, a, s, lt, lw, li, small, big, P, P3, Pf, FM, seenF, at3, h, up, tR, hang, lock, pile, form, capOf, hemOf, lag, sway, at, scr, X, talk, jaw, cy, sy, front, mx0, LEFT, clipSkin: skD, sk, G, look: [(o.look?.[0] ?? 0) * s, o.look?.[1] ?? 0], blink: clamp(Math.max(o.blink ?? 0, X.shut)), rim };
-  const H = c.woman ? sisterHair(env) : c.who === "friar" || c.who === "baker" ? fringe(env) : manHair(env);
+  const H = c.woman ? sisterHair(env) : c.who === "baker" ? bakerHair(env) : c.who === "friar" ? fringe(env) : manHair(env);
   // ---- the face ----
   let f = "", over = "";
   if (showSkin) {
@@ -203,7 +203,7 @@ function nose(p, env, yaw) {
   let run = [], out = ""; const end = () => { if (run.length > 1) out += brushD(run.map((i) => L[i]), run.map((i) => W[i])); run = []; }; W.forEach((v, i) => { if (v > .06 * lw) run.push(i); else { if (run.length) run.push(i); end(); } }); end(); return q + fillP(out, INK);
 }
 function mouth([cx, cy, wn, wf], env) {
-  const { Pf, k, C, c, X, talk, G, li, a, small, big } = env, prof = sm(58, 85, a), mo = X.mo * (1 - .4 * talk) + talk * .07, wide = X.mw * (1 - talk * .1), N = 13, mid = 6, share = .36 + .12 * X.mr, bow = X.ms * .034 * (1 - .3 * prof), W = (u) => (u < 0 ? wn : wf) * wide * (1 - X.mr * .3 * clamp(mo * 12)), y0 = cy + X.my + .008 * X.ms, [lu, ll] = G.lips.map((v) => v * (c.who === "bride" ? 1.22 : 1) * (1 - .55 * X.press) * (1 - .1 * talk) * (1 - .55 * (c.gums ? 1 : c.sk * .8)) * (1 - .12 * clamp(X.ms)));
+  const { Pf, k, C, c, X, talk, G, li, a, small, big } = env; if (c.gums) { wn *= .8; wf *= .8; cy -= .012; } const prof = sm(58, 85, a), mo = X.mo * (1 - .4 * talk) + talk * .07, wide = X.mw * (1 - talk * .1), N = 13, mid = 6, share = .36 + .12 * X.mr, bow = X.ms * .034 * (1 - .3 * prof), W = (u) => (u < 0 ? wn : wf) * wide * (1 - X.mr * .3 * clamp(mo * 12)), y0 = cy + X.my + .008 * X.ms, [lu, ll] = G.lips.map((v) => v * (c.who === "bride" ? 1.22 : 1) * (1 - .55 * X.press) * (1 - .1 * talk) * (1 - .55 * (c.gums ? 1 : c.sk * .8)) * (1 - .12 * clamp(X.ms)));
   const U = (i) => (i - mid) / mid, up = [], lo = []; for (let i = 0; i < N; i++) { const u = U(i), x = cx + u * W(u), b = y0 + bow * (1 - 2 * u * u), f = Math.max(0, 1 - u * u) ** .55; up.push([x, b - f * mo * share]); lo.push([x - prof * mo * .22 * f, b + f * mo * (1 - share)]); }
   const bump = (u, h2) => h2 * Math.max(0, 1 - Math.abs(u) ** 2.3), cup = (u) => 1 - .3 * Math.exp(-((u / .17) ** 2)), upL = up.map(([x, y], i) => [x + prof * .012 * (1 - U(i) ** 2), y - bump(U(i), lu) * cup(U(i))]), loL = lo.map(([x, y], i) => [x + prof * .008 * (1 - U(i) ** 2), y + bump(U(i), ll)]), fem = c.woman, upC = mix(C.lip, C.f, fem ? .06 : .35), loC = mix(mix(C.lip, C.blush, .5), C.f, fem ? .06 : .3), ring = (A, B) => curve([...A, ...B.slice().reverse()].map(Pf), [0, N - 1, N, 2 * N - 1]);
   let s = fillP(ring(upL, up), upC) + fillP(ring(lo, loL), loC); if (!small) s += thin([3, 5, 7, 9].map((i) => Pf([lo[i][0], lerp(lo[i][1], loL[i][1], .42)])), .009 * k, mix(loC, C.l, .65), .85) + thin([3, 5, 6, 7, 9].map((i) => Pf([loL[i][0], loL[i][1] + .014])), li * 1.0, C.line, .8);
@@ -362,7 +362,40 @@ function manHair(env) {
   if (!yg && a < 112) { const b0 = tone(beardTone(env, 3) * .92), v0 = tone(clamp(tab(BASE_V, A) + .1 * spread(A) + (wh > 0 ? wh * (1 - A) : 0))), cc = { f: mix(v0.f, b0.f, .5), d: mix(v0.d, b0.d, .5), l: mix(v0.l, b0.l, .4) }; for (const g of [-1, 1]) { if (env.seenF(g * 60) < .12) continue; const q = (p, y) => env.Pf(env.FM(g * p, y, .012)), D = curve([[96, -.26], [50, -.26], [53, -.17], [48.5, -.12], [53, -.07], [49, -.01], [53, .04], [48, .1], [50, .15], [42, .2], [50, .27], [84, .27], [96, .2], [97, 0]].map(([p, y]) => q(p, y)), [0, 1, 3, 5, 7, 9]); let st = ""; if (!small) for (let i = 0; i < 9; i++) { const p = 56 + 32 * hash(i * 3.7), y = -.2 + .34 * hash(i * 1.9), L = [0, .5, 1].map((u) => q(p - 3 * u, y + .11 * u)); st += thin(L, .011 * k, i % 2 ? cc.l : cc.d, .9); } out.front = out.front + fillP(D, cc.f) + clip(D, st); } }
   out.mid = pile(B); out.front += pile(F); return out;
 }
-// ---------- the friar: a shaven crown and a fringe round it. The baker's son: ninety, bald, a few last strands
+// ---------- the baker's son: ninety. No tonsure: long thin strands from the whole head down to the shoulders, the skin shows between them; the last dark ones turn white one after the other as white goes .35 -> 1 (front to back, screen left to right, as the hand strokes). 
+function bakerHair(env) {
+  const { o, C, k, t, seed, small, big, at3, tR, capOf, hemOf, lock, pile, hang, lag, scr, at, li, lw } = env, wh = clamp(o.white ?? 0), out = { back: "", mid: "", front: "", skull: capOf(hemOf(SKULL)), shade: "" }, F = [], B = [], TOP = [];
+  const DARK = { f: mix(M.dark, M.darkL, .3), d: M.darkS, l: M.darkL }, wash = tone(.96), go = sm(.35, 1, wh);
+  // one strand: from the parting over the skull to the temple, then straight down; e0 = how far down its end hangs (hh under the head centre)
+  const strand = (j, th0, th1, e0, w, dark) => {
+    const r1 = hash(j * 3.3 + 1), r2 = hash(j * 7.1 + 2), P = [], y1 = -.02 + .1 * r1; for (let i = 0; i < 5; i++) { const u = i / 4; P.push(at3(lerp(th0, th1, u ** .75), lerp(-.5 + .02 * Math.abs(th0) / 20, y1, u ** 1.25), .045 + .05 * Math.sin(u * 2.6) + .03 * r2)); }
+    const q = P[4], sx = Math.sign(q[0] - o.x) || 1; for (let i = 1; i <= 5; i++) { const u = i / 5, wv = .022 * Math.sin(u * 7 + j * 2.1 + t * .9) * u; P.push(hang(P[4], [q[0] + (sx * (.05 * Math.sin(u * 2.4) + .03 * r2 * u) + wv + lag * u * u) * k, q[1] + (e0 - y1) * u * k, q[2]], u)); }
+    const place = clamp((P[2][0] - o.x) / (.8 * k) + .5), turn = sm(place * .62 + .1 * r1, place * .62 + .1 * r1 + .28, go), v = tone(.9 + .1 * r2), c = dark ? { f: mix(DARK.f, wash.f, turn), d: mix(DARK.d, wash.d, turn), l: mix(DARK.l, wash.l, turn) } : { f: v.f, d: mix(v.d, v.f, .25), l: v.l };
+    const N = P.length, ws = P.map((_, i) => { const u = i / (N - 1); return w * k * (small ? 1.15 : 1) * lerp(.45, 1, sm(0, .3, u)) * (u > .55 ? lerp(1, .1, ((u - .55) / .45) ** 1.5) : 1); });
+    return [lock(P, ws, c, { in: .5, plain: !big }), meanZ(P.slice(2))];
+  };
+  let j = 0; for (const g of [-1, 1]) for (let i = 0; i < 17; i++) { const u = i / 16, th1 = g * lerp(58, 172, u ** 1.1), th0 = g * lerp(5, 75, u) + 3 * jitt(j), dark = (g < 0 ? [2, 5, 9] : [3, 6, 10]).includes(i), [L, z] = strand(j, th0, th1, lerp(.62, .86, hash(j * 2.7)) + .06 * u, (dark ? .03 : .02) + .008 * hash(j), dark); (z < -.06 ? B : F).push(L); j++; }
+  // a few that lie across the top, one falls into the brow
+  for (const [a0, a1, y, dark] of [[-30, 26, -.44, 0], [34, -30, -.47, 0], [12, 62, -.4, 0], [-10, -58, -.41, 1], [48, 6, -.5, 0]]) { const P = Array.from({ length: 6 }, (_, i) => { const u = i / 5; return at3(lerp(a0, a1, u), y + .05 * Math.sin(u * 3) + .06 * u * u, .03 + .03 * Math.sin(u * 3)); }), turn = sm(.05, .4, go), c = dark ? { f: mix(DARK.f, wash.f, turn), d: mix(DARK.d, wash.d, turn), l: mix(DARK.l, wash.l, turn) } : tone(.95); TOP.push(lock(P, prof(6, .017 * k), c, { in: .5, plain: true })); }
+  { const P = Array.from({ length: 6 }, (_, i) => { const u = i / 5; return at3(lerp(-6, -24, u) + 5 * Math.sin(u * 5), -.47 + .27 * u, .05 + .02 * u); }); TOP.push(lock(P, prof(6, .014 * k), tone(1), { in: .5, plain: true })); }
+  // thin wool on the skin where the strands begin
+  for (const [p, q] of [[46, tR], [tR - 180, -46]]) if (q - p > 6) out.front += fillP(bandD(env, (th) => lerp(-.34, -.2, sm(60, 170, Math.abs(wrap(th)))), hemOf([[0, -.2], [46, -.16], [66, -.04], [90, .1], [140, .26], [180, .32]]), p, q), mix(C.s, wash.d, .55), .75);
+  out.back = pile(B); out.front += pile(F);
+  // a few long hairs left of the beard, on the chin
+  if (env.a < 100) for (let i = 0; i < 6; i++) { const u = i / 5 * 2 - 1, p0 = env.Pf([env.mx0 + u * .075, .455 - .02 * Math.abs(u)]), P = [0, .3, .65, 1].map((v) => hang(p0, [p0[0] + (u * .035 * v + .018 * Math.sin(v * 5 + i * 2 + t)) * k, p0[1] + (.2 + .07 * hash(i * 3)) * (1 - .3 * Math.abs(u)) * v * k, 1], v)); TOP.push(lock(P, [.5, 1, .8, .12].map((v) => v * .017 * k), tone(.95), { in: .5, plain: true })); }
+  void scr; void at; void li; void lw; void seed; out.top = pile(TOP);
+  return out;
+}
+// the wilted orange blossom of his wedding: a limp stalk with hanging leaves and tired, half shut flowers. S = its size px, rot deg
+export function orangeSprig({ x, y, S, rot = 0, w = 4 }) {
+  const a = rot * D2R, at = ([u, v]) => [x + (u * Math.cos(a) - v * Math.sin(a)) * S, y + (u * Math.sin(a) + v * Math.cos(a)) * S], leafC = mix("#4d5c30", M.wood, .3), leafL = mix(leafC, M.white, .25);
+  const leaf = (lx, ly, g, l) => { const b = g * D2R, T = (u, v) => at([lx + (u * Math.cos(b) - v * Math.sin(b)) * l, ly + (u * Math.sin(b) + v * Math.cos(b)) * l]); return `<path d="${curve([T(0, 0), T(.35, -.2), T(.75, -.16), T(1.08, .14), T(.7, .2), T(.3, .14)], [0, 3])}" fill="${leafC}" stroke="${INK}" stroke-width="${R1(w)}" stroke-linejoin="round"/>` + thin([T(.08, 0), T(.5, .01), T(.95, .1)], w * .6, leafL); };
+  // a flower that hangs its head: petals like a bell, two of them bent open
+  const bell = (fx, fy, g, r) => { const b = g * D2R, T = (u, v) => at([fx + (u * Math.cos(b) - v * Math.sin(b)) * r, fy + (u * Math.sin(b) + v * Math.cos(b)) * r]), P = (A) => `<path d="${curve(A.map((q) => T(...q)), [0, 3])}" fill="${mix(M.flower, M.oldskin, .3)}" stroke="${INK}" stroke-width="${R1(w * .9)}" stroke-linejoin="round"/>`; const m = T(1.0, .02); return P([[0, 0], [.4, -.42], [.9, -.62], [1.35, -.78], [1.1, -.3], [.5, .0]]) + P([[0, 0], [.4, .42], [.95, .6], [1.3, .85], [1.15, .3], [.5, .0]]) + oval(m[0], m[1], r * S * .17, r * S * .17, M.goldD) + P([[0, 0], [.35, -.3], [.8, -.26], [1.15, .02], [.8, .28], [.35, .28]]); };
+  return `<g>${brush([at([-.1, -.9]), at([0, -.4]), at([.05, .1])], [w * 1.6, w * 2.2, w * 1.4], INK)}` + leaf(0, -.55, -40, .85) + leaf(-.02, -.5, 215, .8) + leaf(.05, -.15, 60, 1.05) + leaf(0, -.15, 122, 1.0) + bell(.12, -.35, 48, .62) + bell(-.1, -.3, 128, .58) + bell(.03, .0, 88, .72) + `</g>`;
+}
+const jitt = (q) => hash(q * 5.7 + 3) * 2 - 1;
+// ---------- the friar: a shaven crown and a fringe round it
 function fringe(env) {
   const { o, c, C, k, small, at3, tR, capOf, hemOf, lock, pile } = env, old = c.who === "baker", wh = clamp(o.white ?? 0), out = { back: "", mid: "", front: "", skull: capOf(hemOf(SKULL)), shade: "", bare: true }, F = [], B = []; let j = 0;
   const vOf = (lon) => { const u = Math.abs(wrap(lon)) / 180, r = hash(j * 3.1); return old ? lerp(r > .45 ? .12 + .3 * r : .92, 1, sm(u * .6, u * .6 + .3, wh * 1.0)) : lerp(.5 + .22 * r, 1, sm(r * .5, r * .5 + .4, wh)); };
