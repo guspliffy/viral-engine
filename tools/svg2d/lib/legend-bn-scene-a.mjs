@@ -63,7 +63,7 @@ function pairHands({ x, y, k, t, u = 1, age = 0, glove = false, by = "luca", him
 function nearF(q) {
   const t = q.t, R = kit("HANDNEAR", t), p = P("pia", "HANDNEAR", { x: 508, yaw: 47, t, pose: "stiff", expr: "sideEye", sick: 0.5, ...q.pia }), b = P("bride", "HANDNEAR", { x: 1100, t, expr: "kind", idle: 0, blink: 0, hands: { L: { free: true }, R: { free: true } }, ...q.bride });
   const h = BH.cheekHand({ holeA: 0.95, x: 404, y: 1112, k: 272, t, stroke: q.stroke ?? 0, spread: q.spread ?? 1, gold: q.gold ?? 0 });
-  return R.back + (q.behind ?? "") + R.mid + p.front + p.hands + b.front + h.svg + (q.over ?? "") + R.front + R.light;
+  return R.back + scrim(0.14, mix(M.limeD, INK, 0.7)) + (q.behind ?? "") + R.mid + p.front + p.hands + b.front + h.svg + (q.over ?? "") + R.front + R.light;
 }
 
 // SHE BENDS DOWN INTO THE PICTURE. 2A, 27A
@@ -121,8 +121,8 @@ SHOT[3] = (t, x) => {
   const s = x.s, q = t - x.f0, d = x.f1 - x.f0;
   if (x.framing === "A") {
     const R = KI.chamber("CRACK", { t, flick: flick(t), crack: lerp(0.8, 1, out3(s, 0, 0.5)) }), u = seg(s, mk(x, "ringUp3"), d - 0.05), rp = [lerp(790, 735, u), lerp(850, 905, u)];
-    const b = P("bride", "CRACK", { t, veil: true, legs: false, idle: 0.2, headYaw: 158 - 16 * seg(s, 0.2, 0.9), hands: { L: { at: [lerp(560, 640, u), lerp(1060, 960, u)], z: -0.75, pose: "relax", aim: [0.5, -0.8, -0.2], over: false, view: "back", pole: [-0.6, 1, -0.3] }, R: { at: [rp[0] + 14, rp[1] + 30], z: -0.4, pose: "pinch", aim: [-0.35, -0.9, -0.1], over: false, view: "back", pole: [0.7, 1, 0] } } });
-    return cam(lerp(1.2, 1.34, sm(q / d)), [610, 900], R.back + b.front + b.hands + PR.ring({ x: rp[0], y: rp[1] - 34, w: 62, tilt: 50, spin: -20 + 25 * u }) + PR.star(rp[0] + 14, rp[1] - 50, 40 * (0.4 + 0.6 * bump(s, mk(x, "ringUp3") + 0.05, 0.7)), E.flameL ?? "#fff", 0.9) + glow(rp[0], rp[1] - 34, 120, 0.35, E.flame) + R.front + R.light);
+    const b = P("bride", "CRACK", { t, veil: true, idle: 0.2, headYaw: 158 - 16 * seg(s, 0.2, 0.9), hands: { L: { at: [lerp(560, 640, u), lerp(1060, 960, u)], z: -0.75, pose: "relax", aim: [0.5, -0.8, -0.2], over: false, view: "back", pole: [-0.6, 1, -0.3] }, R: { at: [rp[0] + 14, rp[1] + 30], z: -0.4, pose: "pinch", aim: [-0.35, -0.9, -0.1], over: false, view: "back", pole: [0.7, 1, 0] } } });
+    return cam(lerp(1.2, 1.34, sm(q / d)), [610, 900], R.back + b.front + b.hands + PR.ring({ x: rp[0], y: rp[1] - 34, w: 62, tilt: 50, spin: -20 + 25 * u }) + PR.star(rp[0] + 14, rp[1] - 50, 40 * (0.4 + 0.6 * bump(s, mk(x, "ringUp3") + 0.05, 0.7)), E.flameL ?? "#fff", 0.9) + glow(rp[0], rp[1] - 34, 120, 0.35, E.flame) + R.front + R.light + glow(620, 900, 620, 0.2));
   }
   const eye = (u) => { const h = bnHead({ who: "pia", x: 846, y: 690, k: 330, yaw: -8, expr: "afraid", look: [-0.7, 0.2], t, blink: 0, idle: 0.2 }); return `<g opacity="${u.toFixed(2)}">${h.back + h.front}</g>`; };
   if (x.framing === "B") {
