@@ -5,7 +5,7 @@ import * as NP from "./legend-bn-plan.mjs";
 import * as BP from "./legend-bn-props.mjs";
 import { snap } from "../../../storyboards/series/legend/bowl-of-rings/tools/snap.mjs";
 const what = process.argv[2] ?? "all", OUT = process.argv[3] ?? "/mnt/project-files/videos/folklore-legend/succubus-house/new-story-2026-12-27/sheets", on = (k) => what === "all" || what === k;
-const check = (s, n) => { const ids = [...s.matchAll(/ id="([^"]+)"/g)].map((q) => q[1]), dup = ids.filter((q, i) => ids.indexOf(q) !== i); if (dup.length) console.log(n, "DOUBLE IDS", [...new Set(dup)].slice(0, 5)); if (/NaN|undefined|Infinity/.test(s)) console.log(n, "NaN", s.match(/.{0,80}(NaN|undefined|Infinity).{0,20}/)?.[0]); return s; };
+const check = (s, n) => { const ids = [...s.matchAll(/ id="([^"]+)"/g)].map((q) => q[1]), dup = ids.filter((q, i) => ids.indexOf(q) !== i); if (dup.length) console.log(n, "DOUBLE IDS", [...new Set(dup)].slice(0, 5)); if (/NaN|undefined|Infinity/.test(s)) console.log(n, "NaN", s.match(/.{0,80}(NaN|undefined|Infinity).{0,20}/)?.[0]); for (const q of new Set([...s.matchAll(/(?:href="|url\()#([^")]+)/g)].map((q) => q[1]))) if (!ids.includes(q)) { console.log(n, "MISSING ID", q); break; } return s; };
 const wrap = (s) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920">${BN.defs()}${s}${BN.vignette()}${BN.grain(1)}</svg>`;
 const page = (label, m, f, bg) => { BN.resetIds(); BN.mood(m); const s = f(); return { label, svg: check(wrap(`<rect x="-200" y="-200" width="1500" height="2400" fill="${bg ? BN.M[bg] : BN.M.limeD}"/>${s}`), label) }; };
 if (on("props")) await snap([
@@ -26,5 +26,5 @@ if (what !== "props") {
   if (on("now")) await snap([pic("KEY", { old: 0 }, false), pic("KEY50", { old: 1 }, false)], `${OUT}/then-and-now.jpg`, { w: 540, cols: 2 });
   const ALL = ["KEY", "HANDNEAR", "SHH", "PIALIPS", "CRACK", "MIRROR", "HOLD", "LUCA4", "FEAST", "CLOTH", "BREAD", "PIANEAR", "NIGHT", "BRIDENIGHT", "CLOTH25", "OLDPIA", "GRAND", "GLOVE"];
   if (on("views")) await snap(ALL.map((k) => pic(k, k === "BREAD" ? { cut: 0.45 } : {})), `${OUT}/kitchen-views.jpg`, { w: 264, cols: 6 });
-  if (on("one")) await snap(process.argv[4].split(",").map((k) => pic(k, {}, process.argv[5] !== "bare")), `${OUT}/one.jpg`, { w: 480, cols: 3 });
+  if (what === "one") await snap(process.argv[4].split(",").map((k) => pic(k, {}, process.argv[5] !== "bare")), `${OUT}/one.jpg`, { w: 480, cols: 3 });
 }
