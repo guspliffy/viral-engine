@@ -89,16 +89,18 @@ SH["26A"] = (t, x, q) => {
   const sh = [[cx, fl, 1.5], [mx, fl - 34, 1.3]].map(([a, b, w2]) => PR.fill(PR.oval(a + 40, b + 4, w2 * k, 0.2 * k), INK, 0.45)).join("");
   return cam(lerp(1.0, 1.07, sm(u)), [560, 1250], R.back + sh + m.front + m.hands + c.front + B.svg + c.hands + R.front + R.light);
 };
+// a long loose line of twenty, two by two and alone, down the winding path to the gate
 SH["26B"] = (t, x, q) => {
-  const L = x.f1 - x.f0, R = OU.out("CITY", { t }), p = R.at.path, u = sm(q / L); const N = 20, w = [];
-  for (let i = 0; i < N; i++) { const v = 0.05 + 0.74 * ((i + 0.5 * hash(i * 3.3)) / N) ** 1.15 - 0.022 * q * (0.6 + i / N), a = p(Math.max(0.02, v)), k = a.k * (0.95 + 0.12 * hash(i * 7)); w.push([a.y, BB.pale({ x: a.x + (hash(i * 5.1) - 0.5) * 0.75 * a.w, y: a.y - 6.9 * k, k, yaw: 180 + (hash(i) - 0.5) * 34, seed: 1 + (i * 4) % 9, walk: q * 0.85 + hash(i * 3), far: true, t, rim: E.rim }).svg]); }
+  const L = x.f1 - x.f0, R = OU.out("CITY", { t }), p = R.at.path, u = sm(q / L), N = 20, w = [];
+  for (let i = 0; i < N; i++) { const e = (i + 0.35 * hash(i * 3.3)) / (N - 1), v = Math.max(0.012, 0.02 + 0.56 * e ** 1.55 - 0.02 * q * (0.4 + e)), a = p(v), k = Math.max(9, a.k * (0.6 + 0.08 * hash(i * 7))), side = (i % 2 ? 1 : -1) * (0.12 + 0.2 * hash(i * 5.1)); w.push([a.y, BB.pale({ x: a.x + side * a.w, y: a.y - 6.9 * k, k, yaw: 180 + (hash(i) - 0.5) * 30, seed: [2, 1, 9, 3, 6, 5, 2, 7][i % 8], walk: q * 0.85 + hash(i * 3), far: true, slim: 1, t, rim: E.rim }).svg]); }
   return cam(lerp(1.3, 1.07, u), [540, lerp(1500, 900, u)], R.back + w.sort((a, b) => a[0] - b[0]).map((v) => v[1]).join("") + R.front + R.light);
 };
+// three women from behind; the middle one looks round on "demons", the left one on "Succubi"
 SH["26C"] = (t, x, q) => {
-  const L = x.f1 - x.f0, tn = x.mark("turn26") - x.f0, R = OU.out("GATE", { t }), go = q - 0.75 * Math.max(0, q - tn + 0.1), st = seg(q, tn - 0.1, tn + 0.45);
-  const wm = V.GATE.women.map((w, i) => { const f = 1.1 - (i ? 0.052 : 0.035) * go; return { ...w, x: 540 + (w.x - 540) * f, y: 720 + (w.y - 720) * f + (i ? 0 : 20), k: w.k * f }; });
-  const z = tk(q, [[0, 1.02], [tn - 0.1, 1.1], [L, 1.5]]);
-  return cam(z, [540, 700], R.back + BB.gateWomen({ t: go, turn: st, women: wm }) + R.front + R.light);
+  const L = x.f1 - x.f0, d = x.word("L19", "demons") - x.f0, tn = x.mark("turn26") - x.f0, R = OU.out("GATE", { t }), go = q - 0.75 * Math.max(0, q - tn + 0.1), st = [seg(q, d, d + 1.1), seg(q, tn - 0.05, tn + 0.6), 0];
+  const wm = [{ x: 540, y: 740, k: 196, seed: 2 }, { x: 262, y: 806, k: 172, seed: 9 }, { x: 812, y: 796, k: 176, seed: 5 }].map((w, i) => { const f = 1.1 - (i ? 0.052 : 0.035) * go; return { ...w, i, x: 540 + (w.x - 540) * f, y: 720 + (w.y - 720) * f, k: w.k * f }; });
+  const z = tk(q, [[0, 1.02], [d + 0.8, 1.12], [tn, 1.18], [L, 1.42]]);
+  return cam(z, [500, 720], R.back + wm.slice().sort((a, b) => a.k - b.k).map((w) => BB.pale({ x: w.x, y: w.y, k: w.k, yaw: 180 + [0, 14, -12][w.i], seed: w.seed, walk: go * 0.85 + w.i * 0.37, turn: st[w.i], t, smile: 1, slim: 1 }).svg).join("") + R.front + R.light);
 };
 // ---------------------------------------------------------------- 27 three windows
 SH[27] = (t, x, q) => {
@@ -111,6 +113,14 @@ SH[27] = (t, x, q) => {
   const e = seg(q, c[2] + 0.25, x.d + 0.2);
   return cam(1 + 0.1 * e, [760, 1250], R.back + ins + out + R.front + R.light);
 };
+// ---------------------------------------------------------------- hers, at one glance: the dark red shawl over the wrist. edge = its hem from one side to the other, out = the far corners
+const shawl = (edge, out, t, o = {}) => {
+  const n = o.n ?? 13, len = o.len ?? 86, w = o.w ?? 17, E1 = []; for (let i = 0; i < edge.length - 1; i++) for (let j = 0; j < 6; j++) E1.push(mixV(edge[i], edge[i + 1], j / 6)); E1.push(edge[edge.length - 1]); const at = (u) => { const f = clamp(u) * (E1.length - 1), i = Math.min(E1.length - 2, Math.floor(f)); return mixV(E1[i], E1[i + 1], f - i); }, sw = 0.05 * Math.sin(t * 1.4), dir = o.dir ?? [-0.1, 1];
+  const body = `${BR.smoothPath(edge, false, 1)}${out.map((p) => `L${p[0]} ${p[1]}`).join("")}Z`, line2 = (d) => BR.smoothPath(edge.map(([a, b]) => [a - dir[0] * d, b - dir[1] * d]), false, 1); let fr = "";
+  for (let i = 0; i < n; i++) { const p = at((i + 0.5) / n), l = len * (0.85 + 0.3 * hash(i * 3.3)), g = dir[0] + sw + (hash(i * 7.7) - 0.5) * 0.2, d = BR.taper([[p[0], p[1] - 8], [p[0] + g * l * 0.6, p[1] + l * 0.5 * dir[1]], [p[0] + g * l * 0.9, p[1] + l * dir[1]]], w, w * 0.8, w * 0.12, i); fr += `<path d="${d}" fill="${i % 3 ? M.shawl : M.shawlL}" stroke="${INK}" stroke-width="7" stroke-linejoin="round" paint-order="stroke"/>`; }
+  let sp = ""; for (let i = 0; i < 7; i++) { const p = at(0.1 + 0.13 * i), c = [p[0] - dir[0] * 95, p[1] - dir[1] * 95 + 0]; for (const a of [-0.5, 0, 0.5]) sp += BR.taper([c, [c[0] + Math.sin(a) * 14, c[1] - Math.cos(a) * 16], [c[0] + Math.sin(a) * 30, c[1] - Math.cos(a) * 32]], 3, 7, 2, i); }
+  return fr + `<path d="${body}" fill="${M.shawl}" stroke="${INK}" stroke-width="9" stroke-linejoin="round"/>` + PR.clipTo(body, `<path d="${line2(14)}" fill="none" stroke="${M.shawlS}" stroke-width="13"/><path d="${line2(36)}" fill="none" stroke="${M.shawlL}" stroke-width="6"/><path d="${line2(210)}" fill="none" stroke="${M.shawlS}" stroke-width="120" opacity=".75"/>` + PR.fill(sp, M.shawlS));
+};
 // ---------------------------------------------------------------- 28-30 the bedroom
 const old = (v, t, o = {}) => P("matteo", W(v, "matteo", { pose: "bed", wear: "night", age: 1, ring: true, expr: "sleepTalk", t, ...o })), her = (v, w, t, o) => P("caterina", W(v, w, { wear: "home", undone: 1, t, ...o })), mumble = (q) => Math.max(0, Math.sin(q * 8.2)) * Math.max(0, Math.sin(q * 2.3 + 0.4)) * 0.4;
 SH["28A"] = (t, x, q) => {
@@ -118,8 +128,13 @@ SH["28A"] = (t, x, q) => {
   return cam(lerp(1.0, 1.05, sm(q / L)), [560, 1100], R.out + R.leaf + R.back + R.mid + o.front + R.front + c.front + o.hands + c.hands + R.light);
 };
 SH["28B"] = (t, x, q) => {
-  const p = [0, 1, 2].map((i) => x.mark("thumb28", i) - x.f0), b = x.mark("pushRing") - x.f0, R = HM.home("THUMB", { t }), u = tk(q, [[p[0] - 0.1, 0.15], [p[0] + 0.22, 0.5], [p[1], 0.42], [p[1] + 0.22, 0.76], [p[2], 0.68], [p[2] + 0.24, 1]]), v = V.THUMB, T = PP.thumbPush({ x: v.mhand[0], y: v.mhand[1], k: v.mhand[2], chand: v.chand, u, back: 0.86 * clamp((q - b) / (x.f1 - x.f0 - b)) });
-  return cam(lerp(1.1, 1.2, sm(q / (x.f1 - x.f0))), [480, 1040], R.back + T.svg + R.light);
+  const p = [0, 1, 2].map((i) => x.mark("thumb28", i) - x.f0), b = x.mark("pushRing") - x.f0, R = HM.home("THUMB", { t }), u = tk(q, [[p[0] - 0.1, 0.15], [p[0] + 0.22, 0.5], [p[1], 0.42], [p[1] + 0.22, 0.76], [p[2], 0.68], [p[2] + 0.24, 1]]), v = V.THUMB, [hx, hy, hk] = v.mhand, bk = 0.86 * clamp((q - b) / (x.f1 - x.f0 - b));
+  // his skin: grey, thin, spotted (his hand lies flat, hers comes from the left below)
+  M.oldskin = mix(M.oldskin, M.greyL, 0.34); M.oldskinS = mix(M.oldskinS, M.greyS, 0.4); const T = PP.thumbPush({ x: hx, y: hy, k: hk, chand: v.chand, u, back: bk }); BR.mood(x.mood, x.moodB, x.moodU);
+  const g = 176 * Math.PI / 180, pt = (a, c) => [hx + (Math.cos(g) * a - Math.sin(g) * c) * hk, hy + (Math.sin(g) * a + Math.cos(g) * c) * hk], sc = mix(M.oldskinS, INK, 0.22), spots = [[-0.42, -0.06, 0.05], [-0.3, 0.2, 0.062], [-0.12, 0.33, 0.04], [0.08, 0.2, 0.05], [0.26, 0.34, 0.034], [-0.5, 0.14, 0.034], [0.95, -0.36, 0.03], [0.72, 0.4, 0.03]].map(([a, c, r]) => { const o = pt(a, c); return PR.oval(o[0], o[1], r * hk, r * hk * 0.75); }).join(""), veins = [[[-0.58, 0.02], [-0.3, 0.1], [0.0, 0.08]], [[-0.55, 0.2], [-0.26, 0.28], [0.1, 0.3]]].map((l) => BR.taper(l.map((o) => pt(...o)), 3, 9, 4, 2)).join("");
+  const inn = seg(bk, 0, 0.35), out = seg(bk, 0.85, 1), rg = T.at.ring, o = [rg[0] - 1.5 * hk * (1 - inn) - 0.25 * hk * out, rg[1] + 1.1 * hk * (1 - inn) + 0.2 * hk * out], at = (a, c) => [o[0] + (a + 0.2) * hk, o[1] + (c + 0.04) * hk];
+  const hers = bk <= 0 ? "" : shawl([at(-2.05, 0.5), at(-1.62, 0.78), at(-1.3, 1.12), at(-1.12, 1.6)], [at(-1.7, 3.6), at(-3.4, 3.4), at(-3.4, 0.4)], t, { dir: [0.86, -0.1], n: 11, len: 88, w: 20 });
+  return cam(lerp(1.1, 1.2, sm(q / (x.f1 - x.f0))), [480, 1040], R.back + G(T.svg + PR.fill(spots, sc, 0.75) + PR.fill(veins, sc, 0.5), `translate(0 ${f1(hy * 0.13)}) scale(1 .87)`) + G(hers, `translate(0 ${f1(hy * 0.13)}) scale(1 .87)`) + R.light, [lerp(30, 205, seg(q, b - 0.4, b + 0.25)), 0]);
 };
 SH["28C"] = (t, x, q) => {
   const k = x.word("L21", 14) - x.f0, R = HM.home("CATNEAR", { t }), n = (x.voEnd("L21") - 0.5) - x.f0, h = seg(q, n - 0.35, n + 0.35), e = seg(q, n - 0.2, n + 0.1); void k;
@@ -139,21 +154,65 @@ SH[30] = (t, x, q) => {
   return cam(lerp(1.2, 1.32, sm(q / x.d)), [510, 850], R.out + R.leaf + R.back + R.mid + c.front + c.hands + R.front + R.light);
 };
 // ---------------------------------------------------------------- 31 Matteo at 24
+// he is drawn in the room's colours (the candle and the ring light reach him), the night behind him stays cold; then the mood of the shot comes back
+const inWarm = (x, fn) => { BR.mood("home", "moon", 0.12); M.blue = mix(M.blue, INK, 0.3); M.blueS = mix(M.blueS, INK, 0.35); M.blueL = mix(M.blueL, INK, 0.12); const r = fn(); BR.mood(x.mood, x.moodB, x.moodU); return r; };
+// what he really is, flat on the lane wall: a hunched back behind him, a head with a long jaw at his ear, two arms with an elbow too many and long claws left AND right of him. u 0 .. 1: head and claws come down and spread
+const trueShadow = (u, t, col) => {
+  const D = [], w = 4 * Math.sin(t * 0.9), hx = 404 - 8 * u + w, hy = 590 + 16 * u;
+  D.push(BR.smoothPath([[470, 530], [540, 505], [650, 535], [660, 620], [610, 1100], [480, 1100], [480, 700]], true, 0.8));
+  D.push(PR.oval(hx, hy, 33, 42), BR.smoothPath([[hx - 27, hy + 8], [hx + 26, hy + 6], [hx + 16, hy + 70], [hx + 2, hy + 96], [hx - 14, hy + 68]], true, 0.7));
+  for (let i = 0; i < 6; i++) D.push(BR.taper([[hx - 26 + i * 11, hy - 26], [hx - 36 + i * 14, hy + 50], [hx - 34 + i * 13 + w, hy + 105 + 34 * hash(i * 3)]], 12, 2, 0, i));
+  for (const s of [-1, 1]) {
+    const X = (a) => 540 + s * a, wr = [X(196 - 4 * u) + w * s, 716 + 40 * u], e2 = [X(209), 634 + 16 * u];
+    D.push(BR.taper([[X(60), 610], [X(120), 540 - 10 * u], [X(188), 556]], 46, 26, 0, 3), BR.taper([[X(188), 552], [X(204), 596], e2], 27, 21, 0, 5), BR.taper([e2, [X(206), 680 + 28 * u], wr], 22, 18, 0, 7), PR.oval(X(188), 556, 17), PR.oval(e2[0], e2[1], 14), PR.oval(wr[0], wr[1] + 14, 21, 27));
+    [[-0.75, 80], [-0.3, 128], [-0.02, 142], [0.25, 130], [0.5, 104]].forEach(([a, l], i) => { const g = s * a * (0.6 + 0.45 * u) + 0.03 * Math.sin(t * 1.3 + i) * s, kn = [wr[0] - Math.sin(g) * l * 0.5, wr[1] + 24 + Math.cos(g) * l * 0.5], h = g + s * (0.34 - 0.1 * u); D.push(BR.taper([[wr[0] - Math.sin(g) * 10, wr[1] + 14], kn, [kn[0] - Math.sin(h) * l * 0.6, kn[1] + Math.cos(h) * l * 0.6]], 21, 2, 0, i)); });
+  }
+  return `<g opacity=".88" fill="${col}">${D.map((d) => `<path d="${d}"/>`).join("")}</g>`;
+};
 SH[31] = (t, x, q) => {
-  const o0 = x.mark("open31") - x.t0, h0 = x.mark("hand31") - x.t0, wd = x.word("L23", "wedding") - x.t0, op = seg(q, o0, o0 + 0.7), kn = Math.max(0, Math.sin(clamp((q - o0) / 0.12) * Math.PI)) * 0.15, stp = seg(q, o0 + 0.15, o0 + 0.95), sv = seg(q, wd, wd + 0.5) - 0.4 * seg(q, wd + 0.7, wd + 1.4);
-  const wall = BB.shadowOnWall({ x: 452 - 12 * sv, y: 545 + 8 * sv, k: 82 + 5 * sv, u: 0.55 + 0.45 * seg(q, o0 + 0.3, wd + 0.3), t: t + 2 * sv }), R = HM.home("DOOR", { t, open: op, knock: kn, moon: op, wallShadow: wall });
-  const u = seg(q, h0, h0 + 0.6), y = R.at.young, yg = P("young", { ...W("DOOR", "young"), x: lerp(620, 566, stp), y: y.y, k: y.k, pose: "doorway", u, expr: "warm", talk: x.talk("L23", t), roll: 2 * Math.sin(stp * 3.1) + 3 * u, look: [-0.45, 0.25], t });
-  const o = old("DOOR", t, { expr: "asleep" }), c = her("DOOR", "caterinaBack", t, { pose: "behindNear", y: V.DOOR.who.caterinaBack.y - 6 * seg(q, o0, o0 + 0.4) }), z = tk(q, [[0, 1], [o0 + 0.5, 1.02], [x.d + 0.3, 1.56]]);
-  return cam(z, [585, 640], R.out + yg.front + R.leaf + R.back + (q < h0 ? PR.clipTo(R.at.gap, yg.hands) : yg.hands) + R.mid + o.front + c.front + c.hands + R.front + o.hands + R.light, [0, 0]);
+  const o0 = x.mark("open31") - x.t0, h0 = x.mark("hand31") - x.t0, wd = x.word("L23", "wedding") - x.t0, op = seg(q, o0, o0 + 0.7), kn = Math.max(0, Math.sin(clamp((q - o0) / 0.12) * Math.PI)) * 0.15, stp = seg(q, o0 + 0.15, o0 + 0.95), sv = seg(q, wd, wd + 0.45) - 0.35 * seg(q, wd + 0.7, wd + 1.4);
+  // the shadow of what he is: head low at the left of him, claws on both sides; on "wedding" it spreads, he does not
+  const wall = trueShadow(sv, t, mix(M.sky, INK, 0.66)), R = HM.home("DOOR", { t, open: op, knock: kn, moon: op, wallShadow: wall });
+  const u = seg(q, h0, h0 + 0.55), k = 124, yg = inWarm(x, () => P("young", { x: lerp(640, 544, stp), y: 532, k, yaw: -4, floor: 1268, pose: "doorway", u, expr: "warm", rim: E.rim, light: 1, talk: x.talk("L23", t), roll: 2 * Math.sin(stp * 3.1) + 3 * u, look: [-0.4, 0.2], t, hands: { L: { at: mixV([544 - 0.95 * k, 532 + 2.75 * k], [388, 950], u), z: lerp(0.15, 1.2, u), aim: mixV([-0.05, 0.98, 0.1], [-0.5, 0.8, 0.35], u), palm: mixV([0.9, 0, -0.25], [0.15, 0.45, 0.9], u) } } })), broad = (v) => G(v, `translate(${f1(544 * -0.13)} 0) scale(1.13 1)`);
+  // the arm he holds out comes at us: it grows out of his shoulder
+  const sh = yg.at.shoulderL, reach = lerp(1, 1.16, u), arm = broad(G(yg.hands, `translate(${f1(sh[0] * (1 - reach))} ${f1(sh[1] * (1 - reach))}) scale(${reach.toFixed(4)})`));
+  const o = old("DOOR", t, { expr: "asleep" }), c = her("DOOR", "caterinaBack", t, { pose: "behindNear", y: V.DOOR.who.caterinaBack.y - 6 * seg(q, o0, o0 + 0.4) }), z = tk(q, [[0, 1], [o0 + 0.5, 1.03], [x.d + 0.3, 1.54]]);
+  return cam(z, [500, 610], R.out + broad(yg.front) + R.leaf + R.back + (q < h0 ? PR.clipTo(R.at.gap, arm) : arm) + R.mid + o.front + c.front + c.hands + R.front + o.hands + R.light, [0, 0]);
 };
 // ---------------------------------------------------------------- 32 his feet, the old man, the ring
-const feetOf = (t, k, x, floor) => P("young", { x, y: floor - 6 * k, k, yaw: 0, floor, t, expr: "warm" });
-SH["32A"] = (t, x, q) => { const f = feetOf(t, 620, 545, 1250), R = HM.home("FEET", { t }); return cam(lerp(1.0, 1.07, sm(q / (x.f1 - x.f0))), [540, 1150], R.out + f.front + R.leaf + R.back + R.light); };
+// long thin bare feet from the front: brown mud on the shins, black claws; the same skin and claws as the pale foot of 24
+const demonFeet = (cx, floor, w, t) => [-1, 1].map((s) => {
+  const X = (a) => cx + s * (0.5 * w + a * w * 0.42), Y = (b) => floor + b * w * 0.42, lw = Math.max(3, w * 0.021), sk = mix(M.skin, M.pale, 0.5), sh = mix(M.skinS, M.paleS, 0.55), P0 = (l, c = true) => BR.smoothPath(l.map(([a, b]) => [X(a), Y(b)]), c, 0.75), id = `df${s > 0 ? "R" : "L"}`;
+  // toes first: five long ones, a joint in each, black from the last joint on; they close and open a little on the stone
+  let toes = ""; [[-0.36, -0.10, 0.92, 0.155], [-0.15, 0.03, 0.98, 0.115], [0.04, 0.05, 0.9, 0.11], [0.21, 0.04, 0.78, 0.105], [0.37, 0.02, 0.6, 0.1]].reverse().forEach(([a, d, l, r], i) => {
+    const n = 4 - i, dr = 0.05 * Math.sin(t * 2.2 + n * 0.9 + s), k0 = [a, -0.36], k1 = [a + d * 0.5, -0.36 + l * 0.42 - 0.05 - dr * 0.6], k2 = [a + d, -0.36 + l * 0.78 - dr], tip = [a + d * 1.25 - 0.02, -0.36 + l * 1.12 - dr], W = r * w * 0.42 * 2;
+    const T = BR.taper([k0, k1, k2].map(([p, q]) => [X(p), Y(q)]), W, W * 0.8, W * 0.05, n), C = BR.taper([[k1[0] + (k2[0] - k1[0]) * 0.55, k1[1] + (k2[1] - k1[1]) * 0.55], k2, tip].map(([p, q]) => [X(p), Y(q)]), W * 0.9, 3, W * 0.12, n + 3);
+    toes += `<path d="${T}" fill="${sk}" stroke="${INK}" stroke-width="${lw}" stroke-linejoin="round"/>` + PR.fill(BR.taper([[X(k0[0] + 0.05 * s), Y(k0[1])], [X(k1[0] + 0.05), Y(k1[1])], [X(k2[0] + 0.04), Y(k2[1])]], W * 0.35, W * 0.2, 0, n), sh, 0.8) + `<path d="${C}" fill="${M.tip}" stroke="${INK}" stroke-width="${lw * 0.7}" stroke-linejoin="round"/>` + PR.fill(BR.taper([[X(k2[0] - 0.03), Y(k2[1] - 0.04)], [X(tip[0] - 0.02), Y(tip[1] - 0.12)]], 5, 1, 0, n), E.rim, 0.75);
+  });
+  const leg = P0([[-0.52, -7.2], [-0.5, -5], [-0.6, -3.6], [-0.56, -2.7], [-0.38, -1.8], [-0.3, -1.2], [-0.4, -0.72], [-0.52, -0.3], [-0.3, -0.14], [0.1, -0.12], [0.44, -0.2], [0.5, -0.45], [0.33, -0.82], [0.3, -1.2], [0.4, -1.8], [0.62, -2.8], [0.6, -3.7], [0.5, -5], [0.54, -7.2]]);
+  // mud: a splashed edge from the sole up, drops above it, thicker toward the ground
+  let mud = P0([[-0.7, 0.1], [-0.66, -0.52], [-0.4, -0.66], [-0.3, -0.52], [-0.2, -0.78], [-0.06, -0.6], [0.04, -0.7], [0.16, -0.5], [0.3, -0.74], [0.5, -0.5], [0.8, -0.4], [0.7, 0.1]]), m2 = ""; for (let i = 0; i < 17; i++) { const b = -0.85 - 2.5 * hash(i * 5.3 + s) ** 1.5, a = -0.42 + 0.86 * hash(i * 3.7 + s), r = (0.035 + 0.075 * hash(i * 7.1 + s)) * (1.2 + b * 0.18) * w * 0.42, d = BR.smoothPath(Array.from({ length: 7 }, (_, j) => { const g = j / 7 * 6.283, q = r * (0.7 + 0.6 * hash(i * 11 + j * 3.1)); return [X(a) + Math.cos(g) * q, Y(b) + Math.sin(g) * q * 1.25]; }), true, 0.9) + (i % 3 ? "" : PR.oval(X(a) + r * 1.7, Y(b) - r * 1.3, r * 0.3)); if (i % 4) mud += d; else m2 += d; }
+  const ink = `<path d="${leg}" fill="none" stroke="${INK}" stroke-width="${lw + 1}" stroke-linejoin="round"/>`;
+  return `<path d="${leg}" fill="${sk}"/>` + PR.clipTo(leg, PR.fill(P0(s > 0 ? [[0.14, -7.3], [0.16, -3.7], [0.14, -2.4], [0.06, -1.3], [0.14, -0.7], [0.1, -0.1], [0.8, 0], [0.8, -7.3]] : [[-0.16, -7.3], [-0.18, -3.7], [-0.14, -2.4], [-0.02, -1.3], [-0.1, -0.7], [-0.1, -0.1], [-0.8, 0], [-0.8, -7.3]]), sh, 0.85) + `<path d="${mud}" fill="${mudC().b}"/><path d="${m2}" fill="${mudC().l}"/>` + PR.fill(BR.taper([[X(-0.26), Y(-0.6)], [X(-0.12), Y(-0.45)], [X(0.06), Y(-0.5)]], 8, 3, 6, 2), mudC().l)) + ink + toes + PR.fill(BR.taper([[X(-0.2), Y(-1.12)], [X(0), Y(-1.02)], [X(0.18), Y(-1.1)]], 3, 5, 3, 2), INK, 0.5) + (void id, "");
+}).join("");
+const mudC = () => ({ b: "#5b3d2c", l: "#80573c" });
+SH["32A"] = (t, x, q) => {
+  const L = x.f1 - x.f0, R = HM.home("FEET", { t, bowl: false }), fl = 1130, k = 620, cx = 545;
+  const f = inWarm(x, () => { const y = P("young", { x: cx, y: fl - 6 * k, k, yaw: 0, floor: fl, t, expr: "warm" }); return demonFeet(cx, fl, 330, t) + PR.clipTo(`M-200-200H1300V${fl - 946}H-200Z`, y.front); });
+  // his shadow falls into the room, over threshold and bowl: far too long toes
+  const sc = mix(M.sky, INK, 0.72), g = 0.02 * Math.sin(t * 1.1); let sh = ""; for (const s of [-1, 1]) { const ax = cx + s * 175; sh += BR.taper([[ax, fl - 40], [ax + s * 40, fl + 200], [ax + s * 60, fl + 330]], 190, 230, 0, 3); [-2, -1, 0, 1, 2].forEach((n) => { const bx = ax + s * 60 + n * 42; sh += BR.taper([[bx, fl + 300], [bx + n * 26 + 500 * g, fl + 560], [bx + n * 40 + 800 * g, fl + 830]], 48, 3, 6, n + 4); }); }
+  const B = PR.bowl({ x: V.FEET.bowl[0], y: 1505, w: 620, t });
+  return cam(lerp(1.0, 1.08, sm(q / L)), [540, 1100], R.out + R.leaf + R.back + `<g opacity=".6"><path d="${sh}" fill="${sc}"/></g>` + PR.fill(PR.oval(cx, fl + 20, 420, 34), INK, 0.4) + f + PR.fill(PR.oval(V.FEET.bowl[0] + 30, 1505 + 280, 280, 40), INK, 0.5) + B.svg + R.light);
+};
 SH["32B"] = (t, x, q) => { const R = HM.home("SLEEP", { t, open: 1, moon: 1 }), o = P("matteo", W("SLEEP", "matteo", { pose: "bed", wear: "night", age: 1, legs: false, t, expr: "sleepTalk", talk: 0.75 * Math.max(0, Math.sin(q * 11)) ** 0.7 * (1 - seg(q, 0.62, 0.72)), hands: { L: { free: true }, R: { free: true } } })); return cam(lerp(1.02, 1.05, sm(q)), [560, 930], R.out + R.leaf + R.back + R.mid + o.front + R.front + R.light); };
 SH["32C"] = (t, x, q) => {
-  const a = x.mark("turn32", 0) - x.f0, b = x.mark("turn32", 1) - x.f0, L = x.f1 - x.f0, v = V.RINGOFF, R = HM.home("RINGOFF", { t }), f = feetOf(t, 190, 620, 1420), u = q < a ? 0.1 + 0.12 * snap(q, -0.1, a) : q < b ? lerp(0.22, 0.86, tk(q, [[a, 0], [a + 0.75, 0.42], [a + 0.95, 0.42], [b - 0.25, 1]])) : lerp(0.86, 0.99, (q - b) / (L - b));
-  const T = PP.ringTurn({ x: v.lhand[0], y: v.lhand[1], k: v.lhand[2], rhand: v.rhand, u, t });
-  return cam(lerp(1.0, 1.12, sm(q / L)), [470, 1000], R.out + f.front + R.leaf + R.back + R.light + T.svg);
+  const a = x.mark("turn32", 0) - x.f0, b = x.mark("turn32", 1) - x.f0, L = x.f1 - x.f0, v = V.RINGOFF, R = HM.home("RINGOFF", { t, dim: 0.12, bowl: false }), u = q < a ? 0.1 + 0.12 * snap(q, -0.1, a) : q < b ? lerp(0.22, 0.86, tk(q, [[a, 0], [a + 0.75, 0.42], [a + 0.95, 0.42], [b - 0.25, 1]])) : lerp(0.86, 0.99, (q - b) / (L - b));
+  // he waits: whole head in the door, smiling, in clear moonlight
+  const k = 178, f = inWarm(x, () => P("young", { x: 640, y: 480, k, yaw: -4, floor: 1452, t, expr: "warm", rim: E.rim, light: -1, look: [-0.3, 0.5] })), broad = `translate(${f1(640 * -0.1)} 0) scale(1.1 1)`;
+  const mx = 505, my = 425, moon = PR.clipTo(R.at.gap, PR.fill(PR.oval(mx, my, 330), M.skyL, 0.55) + PR.fill(PR.oval(mx, my, 215), mix(M.skyL, E.rim, 0.35), 0.55) + PR.fill(PR.oval(mx, my, 118), mix(M.skyL, E.rim, 0.75), 0.6) + `<path d="${PR.oval(mx, my, 74)}" fill="${E.moon}" stroke="${INK}" stroke-width="5"/>` + PR.fill(PR.oval(mx - 26, my + 14, 15, 11) + PR.oval(mx + 20, my - 24, 11) + PR.oval(mx + 14, my + 30, 13, 9), mix(E.moon, M.skyL, 0.3)));
+  const lh = [v.lhand[0], v.lhand[1] + 90], T = PP.ringTurn({ x: lh[0], y: lh[1], k: v.lhand[2] * 0.96, rhand: [v.rhand[0], v.rhand[1] + 90, v.rhand[2] * 0.94], u, t }), slim = `translate(${lh[0]} ${lh[1]}) rotate(22) scale(1.07 .88) rotate(-22) translate(${-lh[0]} ${-lh[1]})`;
+  const hers = G(T.svg, slim) + shawl([[905, 1212], [880, 1330], [905, 1455], [985, 1580], [1240, 1740]], [[1300, 1740], [1300, 960]], t, { dir: [-0.08, 1], n: 13, len: 104, w: 20 }) + shawl([[-150, 1590], [-20, 1640], [90, 1730], [170, 1860]], [[170, 2150], [-160, 2150]], t + 2, { dir: [0.5, -0.86], n: 8, len: 70, w: 17 });
+  return cam(lerp(1.0, 1.1, sm(q / L)), [520, 900], R.out + moon + R.leaf + R.back + PR.clipTo(R.at.gap, inWarm(x, () => demonFeet(640, 1446, 92, t)) + PR.clipTo("M-200-200H1300V1190H-200Z", G(f.front, broad))) + PR.bowl({ x: 660, y: 1610, w: 480, t }).svg + R.light + hers);
 };
 
 export const HAS = [22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32];
