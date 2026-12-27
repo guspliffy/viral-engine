@@ -14,7 +14,7 @@ export const SHOTS = {
   CLOTH: S("CLOTH", "feast", [["pia", () => ({ pose: "fold", expr: "relieved", look: [.2, .8], sick: .3 })], ["bride", () => ({ pose: "passStroke", expr: "sweet" })]]),
   BREAD: S("BREAD", "feast", [["luca", (u) => ({ pose: "bread", cut: u * 2, expr: "busy", look: [.2, .8], white: 1 })], ["pia", (u, t) => ({ pose: "pull", t, expr: "asks", look: [.7, -.7], sick: .3 })]]),
   PIANEAR: S("PIANEAR", "feast", [["luca", () => ({ pose: "bread", cut: .25, expr: "caught", white: 1, look: [-.6, .3] })], ["pia", () => ({ pose: "near", expr: "thinks", look: [.4, .1], sick: .3 })]]),
-  NIGHT: S("NIGHT", "night", [["luca", () => ({ pose: "asleepChair", expr: "asleep", age: .5 })], ["bride", () => ({ pose: "sitHold", expr: "waits", look: [.0, .1] })]]),
+  NIGHT: S("NIGHT", "night", [["luca", () => ({ pose: "asleepChair", expr: "asleep", age: .5 })], ["bride", () => ({ pose: "sitHold", expr: "waits", look: [.0, .1] })]], { order: ["luca.front", "bride.front", "luca.hands", "bride.hands"] }),
   RUN: S("RUN", "rain", [["pia", (u) => ({ pose: "runAt", step: u * 2, expr: "brave", wet: 1 })]]),
   CHAPEL: S("CHAPEL", "rain", [["friar", () => ({ x: 660, y: 900, k: 34, pose: "doorway" })], ["pia", () => ({ pose: "behind", wet: 1 }), "piaBack"]]),
   BOWL10: S("BOWL10", "chapel", [["pia", (u) => ({ pose: "reachBowl", u, expr: "asks", look: [.3, .9], wet: .7 })]]),
@@ -38,7 +38,7 @@ export const SHOTS = {
   DOOR24: S("DOOR24", "dusk", [["friar", (u) => ({ pose: "carryBowl", step: u })], ["bride", (u) => ({ pose: "lead", step: u })], ["luca", (u) => ({ pose: "bentWalk", step: u, age: 1 })], ["pia", () => ({ pose: "behind" }), "piaBack"]]),
   LOOKBACK: S("LOOKBACK", "dusk", [["bride", (u) => ({ pose: "lead", step: u })], ["luca", () => ({ pose: "bentWalk", age: 1, expr: "boySmile", look: [-.5, .1] })]]),
   OLDPIA: S("OLDPIA", "feast50", [["oldPia", (u) => ({ pose: "table", u, expr: { from: "coughs", to: "startled", u }, look: [.3, 0] })]]),
-  GRAND: S("GRAND", "feast50", [["bride", () => ({ pose: "arrive", expr: "sweet", glove: true })], ["grandson", () => ({ pose: "arrive", expr: "laugh" })]]),
+  GRAND: S("GRAND", "feast50", [["bride", () => ({ pose: "arrive", expr: "sweet", glove: true })], ["grandson", () => ({ pose: "arrive", expr: "laugh" })]], { order: ["bride.front", "grandson.front", "bride.hands", "grandson.hands"] }),
   KEY50: S("KEY50", "feast50", [["grandson", () => ({ pose: "sitTurned", expr: "laugh" })], ["oldPia", () => ({ pose: "stiff", expr: "silent", look: [.5, .5] })], ["bride", () => ({ pose: "strokeKey", expr: { name: "kind", open: .66 }, look: [-.4, .5] })]]),
 };
 export const shot = (id, u = .5, t = .6, more = {}) => {   // the bare people of a shot: { svg, r }

@@ -134,7 +134,7 @@ function setUp(o, camY) {
     if (H.pole) { const e = mv(Ry(-yaw), [H.pole[0], -H.pole[1], H.pole[2] ?? 0]); r0.pole = [e[0] * sd, e[1], e[2]]; }
     if (H.stretch) { r0.pole ??= [0, -0.5, -1]; reach(st, Q, r0.p, r0); } else put(st, Q, r0, undefined, H.touch); st.wanted = { ...(st.wanted ?? {}), [Q]: q }; over[Q] = H.over !== false; extra(st, Q, H, o, K);
   }
-  (o.dress ?? dressHands)(st, o); for (const Q of ["L", "R"]) ringOnHand(st, Q, o);
+  (o.dress ?? dressHands)(st, o, over); for (const Q of ["L", "R"]) ringOnHand(st, Q, o);
   return { o, st, mine, over, z, lx, Y, K, held };
 }
 const extra = (st, Q, H, o, K) => { const h = st.hands[Q]; h.curl = H.curl; h.spread = H.spread; if (h.curl === undefined) delete h.curl; if (H.held) h.thing = H.held; if (H.opts) h.opts = H.opts; void o; void K; };
