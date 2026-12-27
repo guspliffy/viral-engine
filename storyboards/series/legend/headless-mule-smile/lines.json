@@ -1,0 +1,142 @@
+{
+ "_about": "The Headless Mule, new story (If I ask you to smile, it isn't me), LOCKED by Jonny 27 Dec 2026 23:06 Berlin. L01-L18 = shots 1-18, L19-L21 = shots 20-22; shot 19 has no words. The crying in shot 9 is sound work with Grandma's voice, not a line.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "G": {
+   "cast": "grandma"
+  },
+  "K": {
+   "cast": "girl"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "G",
+   "If I ask you to smile, it isn't me.",
+   ""
+  ],
+  [
+   "L02",
+   "N",
+   "Grandpa smiled once.",
+   ""
+  ],
+  [
+   "L03",
+   "G",
+   "It only sees what shines! Teeth shine, darling! Lock me in!",
+   ""
+  ],
+  [
+   "L04",
+   "N",
+   "Every Thursday, Grandpa locked her in. Tonight, the girl has the key.",
+   ""
+  ],
+  [
+   "L05",
+   "N",
+   "In Brazil, people hide their teeth from the headless mule. By day, this one was Grandma.",
+   ""
+  ],
+  [
+   "L06",
+   "G",
+   "Darling? It's so dark in here. Give me a smile.",
+   ""
+  ],
+  [
+   "L07",
+   "K",
+   "My grandma would never ask me that!",
+   ""
+  ],
+  [
+   "L08",
+   "N",
+   "She shouldn't have told it that.",
+   ""
+  ],
+  [
+   "L09",
+   "N",
+   "Grandpa heard her cry like that, too. He only wanted to cheer her up.",
+   ""
+  ],
+  [
+   "L10",
+   "K",
+   "Grandma? Do you want me to smile?",
+   ""
+  ],
+  [
+   "L11",
+   "G",
+   "No! Never. Don't open, darling.",
+   ""
+  ],
+  [
+   "L12",
+   "N",
+   "Only Grandma would say that.",
+   ""
+  ],
+  [
+   "L13",
+   "G",
+   "Good girl. Come. I'll make you breakfast.",
+   ""
+  ],
+  [
+   "L14",
+   "N",
+   "And outside, it was still dark. It had learned the right answer.",
+   ""
+  ],
+  [
+   "L15",
+   "G",
+   "You're so quiet. Where are you, darling?",
+   ""
+  ],
+  [
+   "L16",
+   "N",
+   "It couldn't see her. Only the spoon.",
+   ""
+  ],
+  [
+   "L17",
+   "N",
+   "And nothing in the house shines like Grandpa.",
+   ""
+  ],
+  [
+   "L18",
+   "K",
+   "Sorry, Grandpa.",
+   ""
+  ],
+  [
+   "L19",
+   "G",
+   "You clever girl. Grandpa would be so proud of you.",
+   ""
+  ],
+  [
+   "L20",
+   "N",
+   "It didn't ask. She smiled all by herself.",
+   ""
+  ],
+  [
+   "L21",
+   "G",
+   "There you are. Just like Grandpa.",
+   ""
+  ]
+ ]
+}
