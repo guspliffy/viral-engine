@@ -18,7 +18,7 @@ export const SHOTS = {
   "13A": { mood: "warm", people: [["mom", () => W("PULL", "mom", { pose: "window", expr: "soft", look: [-.1, .7] })], ["elsa", (u, t) => W("PULL", "elsa", { pose: "pullPoint", pull: .5 + .5 * Math.sin(t * 7), expr: "plead", tear: 0, look: [.8, -.5], talk: .5 })]] },
   "14A": { mood: "uneasy", people: [["elsa", () => W("TABLE", "elsa", { pose: "turnRound", expr: "frozen", look: [-.8, 0] })]] },
   "14B": { mood: "uneasy", people: [["elsa", () => W("TEETH", "elsa", { pose: "bust", expr: "frozen", light: -1, fire: 1 })]] },
-  "15A": { mood: "uneasy", people: [["mom", (u) => W("RIBBON", "mom", { pose: "tieRibbon", u, expr: "warm", look: [.2, .9] })], ["elsa", () => W("RIBBON", "elsa", { pose: "sitBraid", expr: "calm", look: [-.7, .1] })]] },
+  "15A": { mood: "uneasy", people: [["mom", (u) => W("RIBBON", "mom", { pose: "tieRibbon", u, expr: "warm", look: [.2, .9] })], ["elsa", (u) => W("RIBBON", "elsa", { pose: "sitBraid", u, expr: "calm", look: [-.7, .1] })]], hands: ["elsa", "mom"] },
   16: { mood: "uneasy", people: [["mom", () => W("CHAIR", "mom", { pose: "chair", expr: "warm", look: [-.7, .4] })], ["elsa", () => W("CHAIR", "elsa", { pose: "low", expr: "dread" })]] },
   18: { mood: "uneasy", people: [["elsa", (u, t) => W("BASKET", "elsa", { pose: "basket", shake: 1, t, expr: "brave", look: [-.9, .1] })]] },
   "19A": { mood: "uneasy", people: [["mom", (u) => W("NOD", "mom", { pose: "bust", expr: "tired", pitch: 16 * Math.sin(Math.PI * u), look: [-.4, .3] })]] },
