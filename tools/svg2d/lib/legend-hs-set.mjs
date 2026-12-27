@@ -116,7 +116,7 @@ export function kitchen(c, o = {}) {
     const bk = `<g transform="${tf}">${s}${rect(x, y, w, h + 8, "#0b0710")}</g><clipPath id="${id}"><path d="M${pp.map((p) => p.map(R1).join(" ")).join("L")}Z"/></clipPath><g clip-path="url(#${id})">${d.inside ?? ""}</g>`;   // the leaf turns away from us: its far edge gets smaller
     leaf = `<g transform="translate(${x} ${y}) matrix(${cs.toFixed(4)} ${(sk * .55).toFixed(4)} 0 1 0 0) translate(${-x} ${-y})">${leaf}<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#0a0612" opacity="${R2(.42 * op)}"/></g>` + poly([[ex, y + sk * .55 * w], [ex + th, y + sk * .55 * w + 3], [ex + th, y + h + sk * .55 * w - 3], [ex, y + h + sk * .55 * w]], R.doorL, 4); void kd;
     return `${bk}<g transform="${tf}">${leaf}</g>`; }
-  return `<g transform="${tf}">${s}${leaf}${o.chair ? hoofprint(o.chair.px ?? 520, o.chair.py ?? 1610, 172, { sq: .42, heat: o.chair.heat ?? 1, t, seed: 2 }) : ""}${rect(x - 4, y + h + 2, w + 8, 14, "#0b0710")}</g>`;
+  return `<g transform="${tf}">${s}${leaf}${o.chair ? hoofprint(o.chair.px ?? 520, o.chair.py ?? 1610, 172, { sq: o.chair.sq ?? .42, heat: o.chair.heat ?? 1, t, seed: 2 }) : ""}${rect(x - 4, y + h + 2, w + 8, 14, "#0b0710")}</g>`;
 }
 // shot 6: the foot of the door seen from the floor
 export function gapView(o = {}) {

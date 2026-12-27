@@ -1,0 +1,37 @@
+# director, 28 Dec 2026: looked at every finding enlarged (look.mjs 460 px) and in the film sheets; real faults went into fix/FRAME-CHECK.md
+intended S01 ARM_POP rosaOld.R#0 the camera slides from the two people to the wall, the whole picture moves, no limb jumps
+intended S01 ARM_POP rosaOld.L#0 the camera slides from the two people to the wall, the whole picture moves, no limb jumps
+intended S01 ARM_POP girl.L#0 the camera slides from the two people to the wall, the whole picture moves, no limb jumps
+intended S01 ARM_POP girl.R#0 the camera slides from the two people to the wall, the whole picture moves, no limb jumps
+intended S03 ARM_SHORT rosaOld.R#0 arm bent or turned toward us (foreshortened), or an arm whose hand is painted by the shot itself, looked at enlarged
+intended S04 ARM_SHORT girl.R#0 arm bent or turned toward us (foreshortened), or an arm whose hand is painted by the shot itself, looked at enlarged
+intended S09 ARM_SHORT girl.R#0 arm bent or turned toward us (foreshortened), or an arm whose hand is painted by the shot itself, looked at enlarged
+intended S10 ARM_SHORT girl.R#0 arm bent or turned toward us (foreshortened), or an arm whose hand is painted by the shot itself, looked at enlarged
+intended S11 ARM_SHORT girl.R#0 arm bent or turned toward us (foreshortened), or an arm whose hand is painted by the shot itself, looked at enlarged
+intended S12 ARM_SHORT girl.R#0 arm bent or turned toward us (foreshortened), or an arm whose hand is painted by the shot itself, looked at enlarged
+intended S14 ARM_SHORT girl.R#0 arm bent or turned toward us (foreshortened), or an arm whose hand is painted by the shot itself, looked at enlarged
+intended S19 ARM_SHORT girl.R#0 arm bent or turned toward us (foreshortened), or an arm whose hand is painted by the shot itself, looked at enlarged
+intended S20 ARM_SHORT girl.R#0 arm bent or turned toward us (foreshortened), or an arm whose hand is painted by the shot itself, looked at enlarged
+intended S21 ARM_SHORT girl.R#0 arm bent or turned toward us (foreshortened), or an arm whose hand is painted by the shot itself, looked at enlarged
+intended S22 ARM_SHORT girl.R#0 arm bent or turned toward us (foreshortened), or an arm whose hand is painted by the shot itself, looked at enlarged
+intended S01 WRIST_BEND girl.R#1 hands close over the mouth and round Grandma's wrist, overlap covers the joint
+intended S01 WRIST_BEND girl.holdL#0 hands close over the mouth and round Grandma's wrist, overlap covers the joint
+intended S01 HAND_POP rosaOld.R#0 the camera slides from the two people to the wall, the whole picture moves, no limb jumps
+intended S01 HAND_POP girl.R#0 the camera slides from the two people to the wall, the whole picture moves, no limb jumps
+intended S01 HAND_IN_FACE rosaOld.R#1 Grandma's hand covers the girl's mouth, that is the picture
+intended S01 HAND_IN_FACE rosaOld.hand#0 Grandma's hand covers the girl's mouth, that is the picture
+intended S01 WRIST_BEND rosaOld.L#0 hands close over the mouth and round Grandma's wrist, overlap covers the joint
+intended S10 WRIST_BEND girl.L#0 one sample at the cut while the hand comes up to the door
+intended S14 WRIST_BEND rosaOld.R#0 hand turned round the handle of the jug, covered by the jug
+intended S18 WRIST_BEND girl.L#0 hands behind the photo, only the painted fingers show
+intended S18 WRIST_BEND girl.R#0 hands behind the photo, only the painted fingers show
+intended S19 WRIST_BEND girl.L#0 both hands let the photo go upward
+intended S19 WRIST_BEND girl.R#0 both hands let the photo go upward
+intended S01 LEG_POP rosaOld.L#0 the camera slides from the two people to the wall, the whole picture moves, no limb jumps
+intended S01 LEG_POP rosaOld.R#0 the camera slides from the two people to the wall, the whole picture moves, no limb jumps
+intended S01 LEG_POP rosaOld.L#1 the camera slides from the two people to the wall, the whole picture moves, no limb jumps
+intended S01 LEG_POP rosaOld.R#1 the camera slides from the two people to the wall, the whole picture moves, no limb jumps
+intended S01 LEG_POP girl.R#0 the camera slides from the two people to the wall, the whole picture moves, no limb jumps
+intended S01 LEG_POP girl.L#0 the camera slides from the two people to the wall, the whole picture moves, no limb jumps
+intended S03 FOOT_UP girl.L#0 back view, the feet are below the frame
+intended S13 FOOT_UP girl.L#0 back view, the feet are below the frame
