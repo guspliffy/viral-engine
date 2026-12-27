@@ -190,7 +190,7 @@ export function candle({ x, y, h = 100, w, flick = 1, t = 0, holder = "", seed =
     return s;
   }));
   const fh = Math.max(W * 1.55, 22), fl = clamp(flick), b = breath(t, seed), fy = y - W * 0.16, svg = g(st, x, y) + (fl > 0.02 ? flame({ x: x + W * 0.02, y: fy, h: fh * Math.min(1, 0.1 + fl * 2.6), t, seed, lean, k: 0.55 + 0.45 * fl }) : "") + (fl < 0.3 ? smokeThread({ x, y: fy - 3, h: W * 5, t, seed, a: 0.42 * clamp((0.3 - fl) / 0.28) }) : "");
-  return { svg, light: fl > 0.02 && halo ? glow(x, y - fh * 0.5, fh * 4.6 * halo, fh * 4.6 * halo, mix(E.pool, E.flameO, 0.65), 0.5 * fl * b) + glow(x, y - fh * 0.5, fh * 1.6, fh * 1.7, E.flameL, 0.42 * fl * b) : "", at: { flame: [x, y - fh * 0.5], foot: [x, y + h] } };
+  return { svg, light: fl > 0.02 && halo ? glow(x, y - fh * 0.5, fh * 4.6 * halo, fh * 4.6 * halo, E.flameO, 0.5 * fl * b) + glow(x, y - fh * 0.5, fh * 1.7, fh * 1.8, E.flame, 0.46 * fl * b) : "", at: { flame: [x, y - fh * 0.5], foot: [x, y + h] } };
 }
 export function candelabrum({ x, y, h = 500, flick = 1, t = 0, seed = 1 } = {}) {
   const U = h / 10, lw = Math.max(3, h * 0.0095), bz = { c: mix(M.woodD, M.curtG, 0.36), l: mix(M.woodL, M.curtG, 0.55), d: mix(M.woodD, INK, 0.25) }, key = `cndl|${rnd(h)}`;
