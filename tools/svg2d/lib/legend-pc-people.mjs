@@ -118,7 +118,7 @@ function setUp(o, camY) {
   for (const S of ["L", "R"]) {
     const Q = mine(S), sd = Q === "L" ? 1 : -1, H = { ...(def[S] ?? {}), ...(o.hands?.[S] ?? o.hands?.[Q === "R" ? "right" : "left"] ?? {}) }, J = solved(st).J, shd = J["shoulder" + Q];
     if (H.free) { over[Q] = "none"; continue; }
-    if (!H.at) { const c = (kit.c ?? 0) * sd * (Q0.swing ?? 0.5); hang(st, Q, { fwd: 0.08 + 0.4 * c, bend: 0.5 + Math.abs(c) * 0.4 }); over[Q] = H.over ?? false; extra(st, Q, H); continue; }
+    if (!H.at) { const c = (kit.c ?? 0) * sd * (Q0.swing ?? 0.5); hang(st, Q, { fwd: 0.08 + 0.4 * c, bend: 0.5 + Math.abs(c) * 0.4 }); st.hands[Q].hangs = true; over[Q] = H.over ?? false; extra(st, Q, H); continue; }
     const zh = zz + (H.z ?? 0.75), q = W3(H.at, zh);
     if (H.wrist) { const a = unit(sub(q, shd)), r = { p: add(q, mul(a, 0.55 * P.handLen)), aim: a, pose: "relax", swing: H.swing ?? 30 }; if (H.pole) { const e = mv(Ry(-yaw), [H.pole[0], -H.pole[1], H.pole[2] ?? 0]); r.pole = [e[0] * sd, e[1], e[2]]; } const q2 = within(st, Q, r, 0.995); reach(st, Q, q2.p, q2); held[S] = H.at; over[Q] = "wrist"; continue; }
     const ps = POSE[H.pose ?? "relax"] ?? H.pose, d = sub(q, shd), a = H.aim ? unit([H.aim[0], -H.aim[1], H.aim[2] ?? 0.12]) : unit(add(unit(d), [0, -0.05, 0.1])), r0 = { p: q, aim: a, pose: ps, to: H.to ? POSE[H.to] ?? H.to : undefined, u: H.u, swing: H.swing ?? 32, ...(H.palm ? { palm: unit(Array.isArray(H.palm) ? H.palm : PALM[H.palm]) } : {}), ...(H.side ? { side: H.side } : {}) };
