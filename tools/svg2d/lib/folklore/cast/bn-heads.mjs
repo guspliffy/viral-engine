@@ -10,7 +10,7 @@
 //   pia: sick 0..1 (pale, shadows under the eyes), wet 0..1      hairOut false = without the plaits
 //   luca: age 0 = 20 | .5 half white | .7 sixty, grey curls | 1 ancient, white, long hair and beard;  white 0..3 = single locks run white one after the other from the temple (1.5 = the first is white, the second half way)
 //   bride: dark 0..1, hairLen (1.75), veilLen (2.4), veil false, flowers false, earring false
-//   at = { crown, chin, mouth, eyeL, eyeR, nose, neckTop, ear, hair, plaitL, plaitR (their ends) } screen px     Weight: 35-75 KB, guests under 9
+//   at = { crown, chin, mouth, eyeL, eyeR, nose, neckTop, ear, hair, plaitL, plaitR (their ends) } screen px     Weight: 35-107 KB, guests about 19
 // ===================================================================
 import * as BR from "../../legend-br-look.mjs";
 import * as BH from "./br-heads.mjs";
@@ -89,7 +89,7 @@ function bow(env, p, S, a, col, swing = 0) {
   return tuft + tail(-1) + tail(1) + loop(-1) + loop(1) + one(curve([[-.2, -.2], [.2, -.2], [.24, .16], [-.24, .16]].map(T)), mix(R.f, R.d, .25));
 }
 // ---------- Pia
-const HEM_P = [[0, -.34], [10, -.328], [24, -.28], [38, -.2], [50, -.1], [60, .0], [70, .1], [84, .2], [100, .27], [120, .275], [150, .29], [180, .3]];
+const HEM_P = [[0, -.34], [10, -.328], [24, -.28], [38, -.2], [50, -.1], [60, .0], [70, .1], [84, .2], [100, .27], [116, .31], [138, .27], [160, .2], [180, .17]];
 const PLAIT = () => ({ f: M.plait, d: M.plaitS, l: M.plaitL }), GREYH = () => ({ f: mix(M.grey, M.greyL, .38), d: mix(M.greyS, M.grey, .35), l: mix(M.greyL, M.hoarL, .5) });
 function hangP(env, pts, side) {   // 3-D points (hh) of something that hangs from the head, to the screen: roll taken out, it swings late
   const { P3, hang, lag, sway, k, t } = env, p0 = P3(...pts[0]); return pts.map((q, i) => { const u = i / (pts.length - 1), p = hang(p0, P3(...q), Math.min(1, u * 1.5)); return [p[0] + (lag * 1.5 + sway * 2.4 + .004 * Math.sin(t * 1.3 + side)) * u * u * k, p[1], p[2]]; });
