@@ -101,13 +101,13 @@ export const P1head = () => p1Head;
 export const brideHead = (o) => p1Head({ who: "bride", ...o });
 // the shell's outline in head units (0, 0 = head centre, 1 = crown..chin)
 export const SHELL = [[-.03, -.37], [.05, -.335], [.13, -.375], [.2, -.33], [.262, -.35], [.285, -.24], [.335, -.17], [.312, -.07], [.345, .02], [.306, .1], [.318, .17], [.262, .25], [.225, .345], [.13, .45], [.03, .515], [-.07, .505], [-.17, .42], [-.25, .3], [-.3, .16], [-.325, .02], [-.33, -.13], [-.29, -.26], [-.2, -.335], [-.11, -.365]];
-export function maskFace({ x, y, k, roll = 0, t = 0, C = colsOf(1), expr = "kind", dead = .62, yaw = 0, grain = true }) {
-  const id = uid("mk"), S = SHELL.map(([a, b]) => [a * k, b * k]), h = brideHead({ x: 0, y: 0, k, yaw, pitch: 0, roll: 0, expr, t, talk: 0, blink: 0, veil: false, flowers: false, hairLen: 0, veilLen: 0 }), d = curve(S, true, .42), w = k * .02;
+export function maskFace({ x, y, k, roll = 0, t = 0, C = colsOf(1), expr = "kind", dead = .62, yaw = 0, grain = true, talk = 0, warm = 0 }) {
+  const id = uid("mk"), S = SHELL.map(([a, b]) => [a * k, b * k]), h = brideHead({ x: 0, y: 0, k, yaw, pitch: 0, roll: 0, expr, t, talk, blink: 0, veil: false, flowers: false, hairLen: 0, veilLen: 0 }), d = curve(S, true, .42), w = k * .02;
   let s = `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(roll)})">`;
   s += solid(curve(S.map(([a, b]) => [a + k * .055, b + k * .022]), true, .42), { fill: C.needleS, w: w * .9, grain: false, inner: fillP(curve(S.map(([a, b]) => [a + k * .03, b + k * .01]), true, .42), C.throat) });
   s += `<defs><path id="${id}" d="${d}"/></defs><use href="#${id}" fill="${INK}" stroke="${INK}" stroke-width="${r1(w * 1.6)}" stroke-linejoin="round"/>`;
   const c = uid("c"); s += `<clipPath id="${c}"><use href="#${id}"/></clipPath><g clip-path="url(#${c})"><use href="#${id}" fill="${M.skin}"/>${h.front}<use href="#${id}" fill="${C.l}" opacity="${r1(dead)}" style="mix-blend-mode:multiply"/><use href="#${id}" fill="${C.b}" opacity="${r1(dead * .5)}"/>`;
-  s += fillP(curve([[-.36, -.3], [-.2, -.2], [-.27, .02], [-.2, .2], [-.08, .4], [0, .54], [-.3, .5], [-.42, .1]].map(([a, b]) => [a * k, b * k])), C.s, .5);
+  s += fillP(curve([[-.36, -.3], [-.2, -.2], [-.27, .02], [-.2, .2], [-.08, .4], [0, .54], [-.3, .5], [-.42, .1]].map(([a, b]) => [a * k, b * k])), warm ? M.skinS : C.s, .5);
   let cr = ""; for (const [a, b, e, f] of [[.3, -.2, .16, -.1], [.33, .05, .2, .14], [-.02, -.38, .05, -.2], [-.32, .1, -.22, .17], [.05, .5, .1, .38], [.2, .33, .13, .25]]) { const m = [(a + e) / 2 + .02, (b + f) / 2 - .02]; cr += poly([[a, b], m, [e, f]].map(([p, q]) => [p * k, q * k]), false) + poly([m, [m[0] + .03, m[1] + .055]].map(([p, q]) => [p * k, q * k]), false); }
   s += lineP(cr, C.crack, k * .008, .85) + lineP(curve(S.slice(3, 15).map(([a, b]) => [a * k - w * .5, b * k]), false), C.rim, w * .5, .7) + (grain && GR ? `<use href="#${id}" fill="url(#${GR})"/>` : "") + "</g></g>";
   return s;
@@ -167,7 +167,7 @@ export function beastHead(o) {
   // two of the bride's flowers, dead
   if (flowers) for (const [fx, fy, fr, a] of [[70, -188, 15, 10], [98, -160, 12, 50], [-52, -204, 12, 0], [122, -118, 9, 20]]) { let pe = ""; for (let i = 0; i < 5; i++) { const an = (i * 72 + a) * D2R; pe += curve([[fx, fy], [fx + cos(an - .5) * fr * .8, fy + sin(an - .5) * fr * .8], [fx + cos(an) * fr * (.9 + .3 * hash(i + a)), fy + sin(an) * fr * (.9 + .3 * hash(i + a))], [fx + cos(an + .5) * fr * .7, fy + sin(an + .5) * fr * .7]]); } s += lineP(pe, INK, 5) + fillP(pe, C.tuftS) + fillP(pe, C.tuft, .55) + `<circle cx="${fx}" cy="${fy}" r="${r1(fr * .24)}" fill="${C.gold}"/>`; }
   let front = G(s), mk = null;
-  if (mask) { const mx = mask.x ?? x + rotP([-176 * S, 34 * S], roll)[0], my = mask.y ?? y + rotP([-176 * S, 34 * S], roll)[1]; mk = [mx, my]; const kk = mask.k ?? k * .7; front += maskFace({ x: mx, y: my, k: kk, roll: mask.roll ?? roll - 22 + sin(t * .8 - .5) * 1.4, t, C, expr: mask.expr ?? "kind" }); if (mask.tie !== false) front += G([[-122, -140, -146, -92]].map(([a, b, c, e], i) => brush([[a, b], [(a + c) / 2 - 10, (b + e) / 2], [c + sw(i, .3), e]], [2, 4, 1], C.hair, 1, 4)).join("")); }
+  if (mask?.draw) { mk = [mask.x, mask.y]; front += mask.draw(C); } else if (mask) { const mx = mask.x ?? x + rotP([-176 * S, 34 * S], roll)[0], my = mask.y ?? y + rotP([-176 * S, 34 * S], roll)[1]; mk = [mx, my]; const kk = mask.k ?? k * .7; front += maskFace({ x: mx, y: my, k: kk, roll: mask.roll ?? roll - 22 + sin(t * .8 - .5) * 1.4, t, C, expr: mask.expr ?? "kind" }); if (mask.tie !== false) front += G([[-122, -140, -146, -92]].map(([a, b, c, e], i) => brush([[a, b], [(a + c) / 2 - 10, (b + e) / 2], [c + sw(i, .3), e]], [2, 4, 1], C.hair, 1, 4)).join("")); }
   const Q = (p) => { const r = rotP([p[0] * S * 1.07, p[1] * S], roll); return [x + r[0], y + r[1]]; };
   return { back, front, at: { crown: Q([0, -202]), jaw: Q([0, 212]), mouth: Q([2, ly(88)]), eyeL: Q([-49, -48]), eyeR: Q([49, -48]), mask: mk, neck: Q([0, -150]) } };
 }

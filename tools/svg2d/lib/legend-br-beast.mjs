@@ -25,6 +25,7 @@ import * as BR from "./legend-br-look.mjs";
 import * as BP from "./legend-br-plan.mjs";
 import * as H from "./folklore/cast/br-beast-head.mjs";
 import * as B from "./folklore/cast/br-beast-body.mjs";
+import * as LO from "./folklore/cast/br-beast-loom.mjs";
 import * as PA from "./folklore/cast/br-pale.mjs";
 import { logArm, logHand, logHead } from "./limbs.mjs";
 const { M, E, INK, lerp, clamp, hash, mix, uid } = BR, { sm, r1, curve, fillP, lineP, lens, hairD, solid, tube, poly, orient, rotP } = H, sin = Math.sin, cos = Math.cos, TAU = Math.PI * 2, V = BP.VIEWS;
@@ -32,6 +33,7 @@ export const { pale, procession, paleHand, creepFingers, paleFoot, smoke, yearLi
 
 // ---- 20 ------------------------------------------------------------------------------------------------------------------
 export function beast(o = {}) {
+  if (o.style === "loom") return loom(o);
   const D = V.MONSTER.who.monster, { x = D.x, y = D.y, k = D.k, rise = 1, near = 0, talk = 0, look = [0, .25], breath = null, sway = null, chair = V.MONSTER.chair, arms = 1, snatch = 0, t = 0, light = 1, roll = null, mask = true, owner = "beast" } = o;
   const S = k / 400, inv = ([a, b]) => [560 + (a - x) / S, 720 + (b - y) / S], out = ([a, b]) => [x + (a - 560) * S, y + (b - 720) * S], br = breath ?? t * .22, sy = sway ?? t * .09, C = H.colsOf(light), ch = [...inv(chair), chair[2] / S], G = (s) => (s ? `<g transform="translate(${r1(x - 560 * S)} ${r1(y - 720 * S)}) scale(${Math.round(S * 1e4) / 1e4})">${s}</g>` : "");
   const gr = H.grainDef(), sw = sin(sy * TAU), hr = roll ?? 9 + sw * 2.2, hx = 560 + sw * 9 + 6 * near, hy = 720 + 34 * near + sin(br * TAU) * 4 - (1 - sm(0, .8, rise)) * 26, hk = 400 * (1 + .1 * near);
@@ -40,6 +42,19 @@ export function beast(o = {}) {
   bd.at.shoulders.forEach((s, i) => { const n = `${owner}.${i ? "R" : "L"}`; logArm({ owner: n, shoulder: out(s), elbow: at.elbows[i * 2 + 1], wrist: out(bd.at.wrists[i]), headH: hl, creature: true, real: [1, 1] }); logHand({ owner: n, wrist: out(bd.at.wrists[i]), tip: i ? at.tipR : at.tipL, pose: "open", headH: hl, big: true }); });
   logHead({ owner, head: at.head, rot: hr, headH: hl, headW: hl * .6, jaw: out(hd.at.neck), neckTop: out(hd.at.neck), neckBase: out(bd.at.collar), hidden: true });
   return { back: gr + G(bd.far + bd.wrap), front: G(hd.back + hd.front + bd.hands), at };
+}
+
+// the same creature as ONE quiet dark hunch with a bright head before it (shot 20 and small in 21). k = 400 is the size of the MONSTER frame; face = how big the head is in it
+function loom(o) {
+  const D = V.MONSTER.who.monster, { x = D.x, y = D.y, k = D.k, rise = 1, near = 1, talk = 0, look = [0, .25], arms = 1, snatch = 0, t = 0, light = 1, roll = null, haze = 1, face = 520, owner = "beast", down = 0 } = o;
+  const S = k / 400, G = (s) => `<g transform="translate(${r1(x - 560 * S)} ${r1(y - 720 * S)}) scale(${Math.round(S * 1e4) / 1e4})">${s}</g>`, out = ([a, b]) => [x + (a - 560) * S, y + (b - 720) * S], br = t * .22, C = H.colsOf(light), CH = { ...C, b: mix(C.b, C.l, .5), l: mix(C.l, C.rim, .15), s: mix(C.s, C.b, .25) }, CA = { ...C, b: mix(C.b, C.l, .12) };
+  const n = sm(0, 1, near), hr = roll ?? 6 + sin(t * .55) * 2, hk = face * lerp(.8, 1, n), hx = lerp(570, 622, n) + sin(t * .5) * 6, hy = lerp(552, 728, n) + sin(br * TAU) * 4 + down, gr = H.grainDef();
+  const mk = 350 * lerp(.8, 1, n), md = rotP([-296 * lerp(.8, 1, n), -8], hr), mr = hr - 24 + sin(t * .8 - .5) * 1.6, mx = hx + md[0], my = hy + md[1];
+  const hd = H.beastHead({ x: hx, y: hy, k: hk, roll: hr, look, open: 1, talk, breath: br, t, C: CH, flowers: false, mask: { x: mx, y: my, draw: (c) => LO.brideMask({ x: mx, y: my, k: mk, roll: mr, t, talk, C: c }) } }), bd = LO.loomBody({ rise, near, arms, t, breath: br, C: CA, head: [hx, hy, hk], talk, haze, snatch });
+  const at = { head: out([hx, hy]), mouth: out(hd.at.mouth), crown: out(hd.at.crown), jaw: out(hd.at.jaw), mask: out([mx, my]), handL: out(bd.at.handL), handR: out(bd.at.handR), tipL: out(bd.at.tipL), tipR: out(bd.at.tipR), elbows: bd.at.elbows.map(out), chest: out(bd.at.cav) }, hl = hk * S;
+  bd.at.shoulders.forEach((s, i) => { const nm = `${owner}.${i ? "R" : "L"}`; logArm({ owner: nm, shoulder: out(s), elbow: at.elbows[i * 2 + 1], wrist: out(bd.at.wrists[i]), headH: hl, creature: true, real: [1, 1] }); logHand({ owner: nm, wrist: out(bd.at.wrists[i]), tip: i ? at.tipR : at.tipL, pose: "open", headH: hl, big: true }); });
+  logHead({ owner, head: at.head, rot: hr, headH: hl, headW: hl * .6, jaw: out(hd.at.neck), neckTop: out(hd.at.neck), neckBase: out(bd.at.collar), hidden: true });
+  return { back: gr + G(bd.far), front: G(hd.back + hd.front + bd.hands), at };
 }
 
 // ---- 19 ------------------------------------------------------------------------------------------------------------------

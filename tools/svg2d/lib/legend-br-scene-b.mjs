@@ -151,11 +151,16 @@ SHOT[19] = (t, x) => {
 // =====================================================================================================================================
 // 20 MONSTER
 // =====================================================================================================================================
-const ROOM20 = [0.9, [560, 1600]];      // room and people a little smaller than the plan: a hand's width of air between man and hands
+// the light in her throat falls on his white hair
+const LOglow = ([x, y], a) => warm(x - 30, y + 60, 250, 0.3 + 0.3 * a, M.throatL);
+const ROOM20 = [0.9, [560, 1900]];      // room and people a little smaller than the plan: a hand's width of air between man and hands
 function monsterF(q) {
-  const v = V.MONSTER.who, t = q.t, g = (s) => cam(ROOM20[0], ROOM20[1], s), H = HO.house("MONSTER", { t }), b = BB.beast({ t, ...q.beast });
-  const m = P("matteo", { ...v.matteo, t, pose: "chair", age: 1, ring: true, rim: E.rim, ...q.matteo, hands: { R: { at: [452, 1492], z: 1.3, pose: "relax", aim: [-0.9, 0.25, 0.3], palm: "down" } } }), c = P("caterina", { ...v.caterina, t, pose: "kneelHold", hold: "hand", wet: 1, ...q.cat, hands: { L: { at: [418, 1520] }, R: { at: [462, 1478] } } });
-  return g(H.back) + b.back + g(H.mid + m.front + H.front + m.hands) + b.front + g(c.svg + H.light);
+  const v = V.MONSTER.who, t = q.t, g = (s) => cam(ROOM20[0], ROOM20[1], s), H = HO.house("MONSTER", { t }), b = BB.beast({ t, style: "loom", ...q.beast });
+  // his LEFT hand with the ring lies in both of hers: her right one under it, her left one over the wrist
+  const m = P("matteo", { ...v.matteo, t, pose: "chair", age: 1, ring: true, rim: E.rimWarm, split: true, ...q.matteo, hands: { R: { at: [446, 1524], z: 1.45, pose: "flat", aim: [-0.97, 0.22, 0.12], palm: [0, 0.75, 0.65], spread: 0.3 } } });
+  const c = P("caterina", { ...v.caterina, t, pose: "kneelHold", hold: "hand", wet: 1, rim: E.rimWarm, split: true, ...q.cat, hands: { L: { at: [414, 1486], z: 1.2, pose: "relax", aim: [0.9, 0.42, 0.15], palm: [0.2, 0.7, 0.6], curl: 0.3 }, R: { at: [446, 1580], z: 1.05, pose: "relax", aim: [0.98, -0.1, 0.2], palm: "up", curl: 0.3 } } });
+  const th = LOglow(b.at.jaw, q.beast?.talk ?? 0);
+  return g(H.back) + scrim(0.2) + b.back + g(H.mid + m.front + H.front + m.by.L) + th + b.front + g(c.front + c.by.R + c.by.L + m.by.R + H.light);
 }
 SHOT[20] = (t, x) => {
   const s = x.s, r0 = mk(x, "rise20"), al = w(x, "L15", "always"), vo = x.voEnd("L15") - x.t0, tl = x.talk("L15", t);
