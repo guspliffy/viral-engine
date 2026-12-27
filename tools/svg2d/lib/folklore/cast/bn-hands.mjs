@@ -7,7 +7,7 @@
 //        poses: rest relax flat palm spread stroke cover chest fist hold grip pinch button point pointUp hush chin onBar bless   (HAND_POSES); blend with to + u
 //        view "back" (default: we see the back of the hand) | "palm". It decides which way the fingers bend: from "palm" they close over the palm, toward us.   turn = extra roll in degrees (90 = the little finger's edge to us, -90 = the thumb's edge), pitch = fingertips toward us (+)
 //        gap: true = THE BRIDE'S LEFT HAND: thumb, index, middle, a gap with the short healed stump, little finger. ONLY for her left hand (and the monster's).
-//        glove: true = cream glove. gap + glove = her left glove: the ring finger of the glove is empty, hangs flat and swings (swing = degrees). wax: true = the wax finger in the gap.
+//        glove: true = cream glove. gap + glove = her left glove: the ring finger of the glove is empty, hangs flat and swings (swing = degrees). wax: true = the wax finger in the gap (waxTone 0..1: .5 = only a shade off, 1 = plain wax).
 //        child: true = short and round. old 0..1 = thin fingers, spots. fan = extra spread in degrees per finger. noStub: no bit of forearm under the cuff. lt 1 | -1 = the light from the right | left.
 //        nails: length (palm widths) = her true hand, long black nails.   hole: colour = a dark wedge in the gap (where the ground behind is too light to show it).
 //        Readable fingers from a palm of 24 px (k about 95); below that the lines between the fingers go, the outline stays.
@@ -27,7 +27,7 @@ export function handSkin(who = "bride", age = 0) {
   if (who === "oldluca") return handSkin("luca", 1); if (who === "oldpia") return { f: mix(M.oldskin, M.skin, .3), s: M.oldskinS, l: M.oldskinL };
   if (who === "pia") return { f: mix(M.skin, M.skinL, .18), s: M.skinS, l: M.skinL }; if (who === "grandson") return { f: M.skin, s: M.skinS, l: M.skinL };
   if (who === "friar") return { f: mix(M.oldskin, M.skin, .55), s: mix(M.oldskinS, M.skinS, .5), l: M.oldskinL };
-  if (who === "beast") return { f: mix(M.hide, M.hideL, .25), s: M.hideS, l: M.hideL }; if (who === "glove") return { f: M.glove, s: M.gloveS, l: M.gloveL }; if (who === "wax") return { f: M.waxf, s: M.waxfS, l: M.waxfL };
+  if (who === "beast") return { f: mix(M.hide, M.hideL, .25), s: M.hideS, l: M.hideL }; if (who === "glove") return { f: M.glove, s: M.gloveS, l: M.gloveL }; if (who === "wax") { const b = handSkin("bride"), a = age === 0 ? 1 : age; return { f: mix(b.f, M.waxf, a), s: mix(b.s, M.waxfS, a), l: mix(b.l, M.waxfL, a) }; }
   return skinOf(who, age);
 }
 // ---- poses: c first bend (root), p second bend, a spread to the thumb side; th = middle and tip of the thumb [u, v, n]
@@ -52,7 +52,7 @@ export const HAND_POSES = Object.keys(PO);
 const VV = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
 export function poseOf(name = "relax", to = null, u = 0) { const a = typeof name === "object" ? { ...PO.relax, ...name } : PO[name]; if (!a) throw new Error(`bn-hands: no pose "${name}" (have ${HAND_POSES.join(", ")})`); u = clamp(u); if (!to || !u) return a; const b = typeof to === "object" ? { ...PO.relax, ...to } : PO[to]; if (!b) throw new Error(`bn-hands: no pose "${to}"`); return { c: VV(a.c, b.c, u), p: VV(a.p, b.p, u), a: VV(a.a, b.a, u), th: a.th.map((q, i) => VV(q, b.th[i], u)), grip: VV(a.grip, b.grip, u) }; }
 // ---- shapes: a chain of round lobes (capsules, all turned the same way: any fold stays one clean area), a soft hull
-const slim = (P, R) => { const n = P.length, A = [P[0]], B = [R[0]]; let a = 0; for (let i = 1; i < n - 1; i++) { let ok = true; const q = P[i + 1], l = Math.hypot(q[0] - P[a][0], q[1] - P[a][1]) || 1; for (let j = a + 1; j <= i && ok; j++) { const x = P[j][0] - P[a][0], y = P[j][1] - P[a][1], t = (x * (q[0] - P[a][0]) + y * (q[1] - P[a][1])) / l / l; if (t < 0 || t > 1 || Math.abs(x * (q[1] - P[a][1]) - y * (q[0] - P[a][0])) / l > .45 || Math.abs(lerp(R[a], R[i + 1], t) - R[j]) > .45) ok = false; } if (!ok) { a = i; A.push(P[i]); B.push(R[i]); } } A.push(P[n - 1]); B.push(R[n - 1]); return [A, B]; };
+const slim = (P, R) => { const n = P.length, tol = Math.max(.4, Math.max(...R) * .022), A = [P[0]], B = [R[0]]; let a = 0; for (let i = 1; i < n - 1; i++) { let ok = true; const q = P[i + 1], l = Math.hypot(q[0] - P[a][0], q[1] - P[a][1]) || 1; for (let j = a + 1; j <= i && ok; j++) { const x = P[j][0] - P[a][0], y = P[j][1] - P[a][1], t = (x * (q[0] - P[a][0]) + y * (q[1] - P[a][1])) / l / l; if (t < 0 || t > 1 || Math.abs(x * (q[1] - P[a][1]) - y * (q[0] - P[a][0])) / l > tol || Math.abs(lerp(R[a], R[i + 1], t) - R[j]) > tol) ok = false; } if (!ok) { a = i; A.push(P[i]); B.push(R[i]); } } A.push(P[n - 1]); B.push(R[n - 1]); return [A, B]; };
 export function chain(P, R) {
   [P, R] = slim(P, R); let d = ""; const n = P.length, circ = (p, r) => `M${J(p[0] - r, p[1])}a${J(r, r)} 0 1 1 ${J(2 * r, 0)}a${J(r, r)} 0 1 1 ${J(-2 * r, 0)}z`;
   for (let i = 0; i < n - 1; i++) { const p = P[i], q = P[i + 1], r = R[i], t = R[i + 1]; if (r < .2 && t < .2) continue; const x = q[0] - p[0], y = q[1] - p[1], l = Math.hypot(x, y); if (l <= Math.abs(r - t) + .4) { d += r > t ? circ(p, r) : circ(q, t); continue; }
@@ -89,7 +89,7 @@ export function rigHand(o) {
 }
 // ---- the picture
 export function drawHand(o) {
-  const h = rigHand(o), { k, F, T } = h, gl = !!o.glove, sk = o.skin ?? handSkin(gl ? "glove" : "bride"), lw = o.lw ?? lineOf(k), lt = o.lt ?? 1, small = k < 24, big = k > 95, de = [lt * .042 * k, -.05 * k], shr = .055 * k, wax = o.wax ? handSkin("wax") : null, old = o.old ?? 0;
+  const h = rigHand(o), { k, F, T } = h, gl = !!o.glove, sk = o.skin ?? handSkin(gl ? "glove" : "bride"), lw = o.lw ?? lineOf(k), lt = o.lt ?? 1, small = k < 24, big = k > 95, de = [lt * .042 * k, -.05 * k], shr = .055 * k, wax = o.wax ? handSkin("wax", o.waxTone ?? .5) : null, old = o.old ?? 0;
   const empty = gl && o.gap && !o.wax && !o.full, drop = o.drop ?? null, skins = [0, 1, 2, 3, 4].map((i) => o.skins?.[i] ?? (i === 2 && wax && !gl ? wax : sk)), has = (i) => i !== drop && !(i === 2 && empty);
   const pd = hull(h.pc.map((q) => q[0]), h.pc.map((q) => q[1])), wd = hull(h.web.map((q) => q[0]), h.web.map((q) => q[1]), 12), pl = hull(h.pc.map(([p]) => [p[0] + de[0], p[1] + de[1]]), h.pc.map((q) => q[1] - shr)), wl = hull(h.web.map(([p]) => [p[0] + de[0] * .7, p[1] + de[1] * .7]), h.web.map((q) => Math.max(1, q[1] - shr * .7)), 12);
   const D0 = F.map((f, i) => (has(i) ? chain(f.Q, f.R) : "")), fd = (o.fdir ?? o.ang ?? 0) * D, wr = h.wrist, stub = o.noStub ? "" : chain([-(o.stubLen ?? .62), -.3, 0, .16].map((v) => [wr[0] + C(fd) * v * k, wr[1] + S(fd) * v * k]), [.33, .325, .315, .3].map((v) => v * k)), stubL = o.noStub ? "" : chain([-(o.stubLen ?? .62), -.3, 0, .2].map((v) => [wr[0] + C(fd) * v * k + de[0], wr[1] + S(fd) * v * k + de[1]]), [.33, .325, .315, .3].map((v) => v * k - shr));
@@ -105,7 +105,7 @@ export function drawHand(o) {
     if (o.nails && !stumpy) s += nail(f, k, lw, o.nails);
     return s + (o.post?.[i]?.(h) ?? ""); };
   let under = "", over = "";
-  if (o.hole && (o.gap || o.holeAt !== undefined)) { const A = F[1], B = F[3]; under += area2(hull([A.at(.02), A.at(.6), A.at(.86), B.at(.86), B.at(.55), B.at(.02)], [.6, .5, .2, .2, .5, .6].map((v) => v * .1 * k)), o.hole, o.holeA ?? 1); }
+  if (o.hole && (o.gap || o.holeAt !== undefined)) { const A = F[1], B = F[3]; under += area2(hull([A.at(.02), A.at(.4), A.at(.62), B.at(.62), B.at(.4), B.at(.02)], [.6, .5, .2, .2, .5, .6].map((v) => v * .1 * k)), o.hole, o.holeA ?? 1); }
   under += [stub, pd, wd].map((d) => inkd(d)).join("") + D0.map((d) => inkd(d)).join("") + (lw > 3 && !small ? `<g transform="translate(${N1(-lt * lw * .22)} ${N1(lw * .34)})">${[pd, ...D0].map((d) => inkd(d, lw * .92)).join("")}</g>` : "");
   under += area2(stub, sk.s) + area2(stubL, sk.f) + back.map((i) => fing(i, false)).join("") + (back.length ? inkd(pd, lw * .8) : "") + (o.noStub ? "" : area2(stub, sk.s) + area2(stubL, sk.f)) + use(wd, sk.s) + use(pd, sk.s) + area2(wl, sk.f) + area2(pl, sk.f) + (o.noStub ? "" : area2(chain([-.3, 0, .16].map((v) => [wr[0] + C(fd) * v * k + de[0], wr[1] + S(fd) * v * k + de[1]]).concat([T(-.3, 0)].map((p) => [p[0] + de[0], p[1] + de[1]])), [.325, .315, .3, .34].map((v) => v * k - shr)), sk.f));
   // one soft shape for the ball of the thumb, one light on the back
