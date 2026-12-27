@@ -31,6 +31,7 @@ const scrim = (a, c = M.stoneD) => (a < 0.01 ? "" : `<rect x="-200" y="-200" wid
 const glow = (x, y, r, a, c = E.pool) => { if (a < 0.01) return ""; const id = BN.uid("sb"); return `<radialGradient id="${id}"><stop offset="0" stop-color="${c}" stop-opacity="${a.toFixed(3)}"/><stop offset=".5" stop-color="${c}" stop-opacity="${(a * 0.38).toFixed(3)}"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient><circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" fill="url(#${id})" style="mix-blend-mode:screen"/>`; };
 const motes = (t, n = 12, seed = 1, a = 0.5) => { let s = ""; for (let i = 0; i < n; i++) { const u = (hash(seed + i * 3.1) + t * (0.02 + 0.03 * hash(i + seed))) % 1, f = Math.min(1, u * 5, (1 - u) * 5); s += `<circle cx="${r1(1080 * hash(seed + i * 7.7) + 18 * Math.sin(t * 0.7 + i))}" cy="${r1(lerp(1500, 250, u))}" r="${r1(1.8 + 2.4 * hash(i * 5 + seed))}" fill="${E.flameL}" opacity="${(a * f * (0.4 + 0.6 * hash(i * 9 + seed))).toFixed(2)}"/>`; } return s; };
 const P = (who, view, o, name = who) => PP.person(who, { ...V[view].who[name], owner: name, ...o });
+const lift = (a) => `<rect x="-200" y="-200" width="1500" height="2400" fill="${M.skyL}" opacity="${a}" style="mix-blend-mode:screen"/>`;   // night never under 18 %
 const NOARMS = { L: { free: true }, R: { free: true } };
 const F = {};
 
@@ -40,7 +41,7 @@ const F = {};
 F["9A"] = (q) => {
   const { t, s, u } = q, R = OU.road("RUN", { t }), z = lerp(0.8, 1.16, u), step = s * 2.35 + 0.1, back = tk(s, [[0.42, 0], [0.6, 1], [0.82, 1], [1.0, 0]]);   // she comes at us; one look back at the window (right)
   const p = P("pia", "RUN", { x: lerp(560, 470, u), y: lerp(815, 800, u), k: 300 * z, pose: "runAt", step, t, wet: 1, headYaw: lerp(6, 88, back), look: [lerp(0, 0.8, back), 0.1], expr: ex(s, [[0, "afraid"], [0.95, "brave", 0.25]]) });
-  return cam(lerp(1, 1.04, u), [540, 850], R.back + p.svg + R.front + R.light);
+  return cam(lerp(1, 1.04, u), [540, 850], R.back + p.svg + R.front + R.light + lift(0.05));
 };
 F["9B"] = (q) => {
   const { t, f, u, mk } = q, d = mk("door9"), door = lin(f, d, d + 1.1), R = OU.road("CHAPEL", { t, door }), D = R.at.door, lit = seg(f, d + 0.25, d + 1.1);
@@ -49,7 +50,7 @@ F["9B"] = (q) => {
   const st = lin(f, 0, 0.55), go = 1 - (1 - st) ** 2, bob = Math.abs(Math.sin(st * Math.PI * 2)) * 10 * (1 - st);
   const X = lerp(500, 560, go), Y = lerp(1240, 1150, go) - bob, K = lerp(196, 176, go), pose = { x: X, y: Y, k: K, yaw: 170, roll: -2 + 3 * hz(f, 1.4) * (1 - st), t, pose: "behind", wet: 1, legs: true, owner: "piaBack" };
   const p = PP.person("pia", pose), sh = `<path d="M${r1(X - 0.5 * K)} ${r1(Y + 4.42 * K)}Q${r1(X - 0.2 * K)} ${r1(Y + 4.3 * K)} ${r1(X + 0.4 * K)} ${r1(Y + 4.42 * K)}L${r1(X + 0.1 * K)} ${r1(Y + 6 * K)}H${r1(X - 1.3 * K)}Z" fill="${INK}" opacity="${r1(0.55 * lit)}"/>`;
-  return cam(lerp(1, 1.08, sm(u)), [640, 950], R.back + (door > 0.02 ? PR.clipTo(D.clip, PR.clipTo(PR.quad(D.x - 0.5 * D.w * sm(door), D.sill - 400, D.x + 0.5 * D.w * sm(door), D.sill + 20), fr.svg)) : "") + R.mid + sh + p.svg + glow(X + 60, Y + 3.6 * K, 460, 0.42 * lit) + glow(D.x, D.sill - 120, 520, 0.4 * lit) + R.front + R.light);
+  return cam(lerp(1, 1.08, sm(u)), [640, 950], R.back + (door > 0.02 ? PR.clipTo(D.clip, PR.clipTo(PR.quad(D.x - 0.5 * D.w * sm(door), D.sill - 400, D.x + 0.5 * D.w * sm(door), D.sill + 20), fr.svg)) : "") + R.mid + sh + p.svg + glow(X + 60, Y + 3.6 * K, 460, 0.42 * lit) + glow(D.x, D.sill - 120, 520, 0.4 * lit) + R.front + R.light + lift(0.07));
 };
 
 // =====================================================================================================================================
@@ -69,10 +70,10 @@ F["10B"] = (q) => {
   const { t, f, u, x } = q, R = OU.chapel("FRIARNEAR", { t }), him = x.word("L12", 3) - x.f0, they = x.word("L12", 4) - x.f0, yes = x.word("L12", 7) - x.f0, st = tk(f, [[him - 0.25, 0], [him + 0.05, 0.35], [him + 0.45, 1], [him + 0.8, 0.55]]);
   const B = PR.bowl({ x: 660, y: 1500, w: 620, t, seed: 3, e: 0.16 }), hx = lerp(560, 650, st), hy = 1352 - 16 * Math.sin(Math.PI * st);
   const fr = P("friar", "FRIARNEAR", { x: 600, y: lerp(745, 775, seg(f, 0, 0.7)), k: 405, pose: "bendNear", t, talk: x.talk("L12", t), expr: ex(f, [[0, "friendly"], [yes, "satisfied", 0.35]]), look: tk(f, [[him - 0.45, [-0.7, 0.75]], [him - 0.2, [0.1, 1]], [they - 0.15, [0.1, 1]], [they + 0.05, [-0.75, 0.7]]]), roll: tk(f, [[0, 2], [0.6, 6], [they, 5], [yes + 0.25, 9]]),
-    hands: { L: { at: [430, 1330], z: 1, pose: "rest", aim: [0.8, 0.35, 0.25], palm: [0, 0, -1], opts: { view: "back" } }, R: { at: [hx, hy], z: 1.15, pose: "relax", aim: [-0.5, 0.82, 0.25], palm: "down", pole: [0.9, 0.7, 0.2], view: "back" } } });
+    hands: { L: { at: [430, 1330], z: 1, pose: "rest", aim: [0.8, 0.35, 0.25], palm: [0, 0, -1], opts: { view: "back" } }, R: { at: [hx, hy], z: 0.8, pose: "relax", aim: [-0.86, 0.5, 0.1], palm: "down", pole: [1, 0.5, -0.1], view: "back" } } });
   const cd = PR.candle({ x: 975, y: 1215, h: 350, w: 74, t, holder: "" });
   const pb = P("pia", "FRIARNEAR", { x: 175, y: 1430 + 4 * hz(f, 0.8), k: 400, pose: "behind", wet: 0.6, t, roll: lerp(-2, -8, seg(f, 0, 0.6)) }, "piaBack"), rr = PR.ring({ x: 632 + 10 * st, y: 1398, w: 104, tilt: lerp(28, 58, st), spin: lerp(40, 2, st), glint: pulse(f, him + 0.45, 0.6) });
-  return cam(lerp(1, 1.08, sm(u)), [600, 800], R.back + fr.front + R.mid + B.back + rr + fr.hands + cd.svg + B.front + pb.svg + glow(640, 1330, 420, 0.22, E.year) + cd.light + R.light);
+  return cam(lerp(1, 1.08, sm(u)), [600, 800], R.back + fr.front + R.mid + B.back + rr + fr.hands + BH.sleeveArt({ who: "friar", from: [hx + 104, hy - 44], dir: -14, k: 116, elbow: [970, 1250], end: [905, 1090] }) + cd.svg + B.front + pb.svg + glow(640, 1330, 420, 0.22, E.year) + cd.light + R.light);
 };
 
 // =====================================================================================================================================
@@ -102,9 +103,10 @@ F["11C"] = (q) => {
 F["12A"] = (q) => {
   const { t, s, u, x, mk } = q, R = CH.church("ALTAR", { t }), a = mk("ask12"), give = seg(s, 0.1, 0.6);
   const fr = P("friar", "ALTAR", { pose: "book", t, y: 604, talk: x.talk("L14", t), expr: "friendly", look: tk(s, [[0.3, [0, 0.8]], [a - 0.05, [-0.5, 0.5]], [a + 0.35, [-0.8, 0.45]]]), roll: -3 * seg(s, a, a + 0.4) });
-  const lu = P("luca", "ALTAR", { pose: "groom", u: give, age: 0.7, t, expr: "proud", look: tk(s, [[a + 0.3, [0.85, 0]], [a + 0.5, [0.3, -0.35]]]) }), br = P("bride", "ALTAR", { pose: "altar", glove: true, t, expr: "kind", look: tk(s, [[0.1, [-0.8, 0]], [0.45, [-0.5, 0.95]]]), pitch: 6 * seg(s, 0.15, 0.5) });
+  const gh = BH.drawHand({ x: 700, y: 1243, k: 88, ang: 152, hand: "L", view: "back", pose: "rest", glove: true, gap: true, full: true, fdir: 172 });   // her left glove is FULL: the wax finger is inside
+  const lu = P("luca", "ALTAR", { pose: "groom", u: give, age: 0.7, t, expr: "proud", look: tk(s, [[a + 0.3, [0.85, 0]], [a + 0.5, [0.3, -0.35]]]) }), br = P("bride", "ALTAR", { pose: "altar", glove: true, hands: { L: { at: [600, 1200], z: 0.85, pose: "relax", aim: [-0.9, 0.12, 0.2], palm: "down", view: "back" }, R: { at: [gh.at.wrist[0] - 14, gh.at.wrist[1]], z: 0.8, wrist: true } }, t, expr: "kind", look: tk(s, [[0.1, [-0.8, 0]], [0.45, [-0.5, 0.95]]]), pitch: 6 * seg(s, 0.15, 0.5) });
   const pb = P("pia", "ALTAR", { pose: "behind", candle: true, t, yaw: 158, headYaw: 150 }, "piaBack");
-  return cam(lerp(1, 1.06, sm(u)), [530, 720], R.back + fr.svg + R.mid + lu.front + br.front + lu.hands + br.hands + CH.crowd({ view: "ALTAR", t }) + pb.svg + R.front + motes(t, 10, 3) + R.light);
+  return cam(lerp(1, 1.06, sm(u)), [530, 720], R.back + fr.svg + R.mid + lu.front + br.front + lu.hands + br.hands + gh.svg + CH.crowd({ view: "ALTAR", t }) + pb.svg + R.front + motes(t, 10, 3) + R.light);
 };
 F["12B"] = (q) => {
   const { t, f, u, x, mk } = q, y = mk("yes12"), R = CH.church("LUCA12", { t });
@@ -168,8 +170,8 @@ F["16B"] = (q) => {
   const bend = tk(f, [[0, 0.06], [sag - 0.1, 0.16], [sag + 0.4, 0.8], [fall - 0.2, 1]]), warm = seg(f, -0.4, sag + 0.2), fl = f < fall ? 0.2 * seg(f, fall - 0.35, fall) : 0.2 + 0.8 * lin(f, fall, fall + 0.42);
   const H = BH.waxHand({ x: 596, y: 985, k: 285, warm, bend, fall: fl, t: t + 0.62, dir: 60, elbow: [1010, 1600], end: [1420, 1060] });
   const fr = P("friar", "WAX", { x: 304, y: 640, k: 158, t, expr: "satisfied", look: [0.6, 0.3] }), lu = P("luca", "WAX", { x: 98, y: 684, k: 196, pose: "stand", age: 0.7, t, expr: "still", look: [0.8, 0.2], blink: seg(f, sag + 0.25, sag + 0.42) });
-  const br = P("bride", "WAX", { x: 884, y: 545, k: 350, pose: "openHand", t, expr: "kind", look: tk(f, [[sag, [-0.8, 0.6]], [sag + 0.2, [-0.85, 0.95]]]), roll: 6 + 3 * seg(f, sag, sag + 0.5), hands: { R: { free: true }, L: { at: [770, 1500], z: 0.2, pose: "relax", aim: [-0.1, 0.96, 0.2], palm: "down", over: false } } });
-  const pia = P("pia", "WAX", { x: 186, y: 1250, k: 340, pose: "holdCandle", t, talk: x.talk("L19", t), expr: ex(f, [[0, "afraid"], [x.word("L19", 0) - x.f0 - 0.05, "shock", 0.15]]), look: [0.75, -0.85], y0: 0 });
+  const br = P("bride", "WAX", { x: 884, y: 545, k: 350, pose: "openHand", t, expr: { name: "kind", open: lerp(0.8, 0.6, seg(f, sag - 0.05, sag + 0.2)) }, pitch: 12 * seg(f, sag - 0.05, sag + 0.35), look: tk(f, [[sag - 0.1, [-0.8, 0.5]], [sag + 0.12, [-0.75, 1]]]), roll: 6 + 3 * seg(f, sag, sag + 0.5), hands: { R: { free: true }, L: { at: [770, 1500], z: 0.2, pose: "relax", aim: [-0.1, 0.96, 0.2], palm: "down", over: false } } });
+  const pia = P("pia", "WAX", { x: 158, y: 1250, k: 340, pose: "holdCandle", t, talk: x.talk("L19", t), expr: ex(f, [[0, "afraid"], [x.word("L19", 0) - x.f0 - 0.05, "shock", 0.15]]), look: [0.75, -0.85], y0: 0 });
   return cam(lerp(1, 1.07, sm(u)), [560, 960], R.back + fr.svg + lu.svg + R.mid + br.svg + glow(520, 1240, 420, 0.3) + H.svg + pia.svg + R.front + R.light);
 };
 F["16C"] = (q) => {
@@ -185,12 +187,12 @@ F["16C"] = (q) => {
 const pool = (x, y, k) => { const S = (a, b) => [x + a * k, y + b * k], d = BN.smoothPath([S(-0.5, 1.68), S(-1.05, 2.00), S(-1.35, 2.39), S(-1.2, 2.70), S(-0.62, 2.82), S(0, 2.74), S(0.6, 2.84), S(1.2, 2.68), S(1.36, 2.35), S(1.02, 1.98), S(0.5, 1.68)], true, 1), ap = BN.smoothPath([S(-0.32, 1.73), S(0.34, 1.73), S(0.62, 2.29), S(0.55, 2.59), S(0, 2.55), S(-0.52, 2.59), S(-0.6, 2.29)], true, 1), id = BN.uid("sp"), f = (a, b, c, w, col) => `<path d="${BN.smoothPath([S(...a), S(...b), S(...c)], false, 1)}" stroke="${col}" stroke-width="${r1(w * k)}" fill="none" stroke-linecap="round"/>`;
   return `<ellipse cx="${r1(x)}" cy="${r1(y + 2.86 * k)}" rx="${r1(1.42 * k)}" ry="${r1(0.24 * k)}" fill="${INK}" opacity=".4"/><clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${M.teal}" stroke="${INK}" stroke-width="13" stroke-linejoin="round"/><g clip-path="url(#${id})">` + f([-0.6, 1.95], [-0.95, 2.41], [-0.95, 2.97], 0.13, M.tealS) + f([0.6, 1.95], [0.95, 2.41], [0.98, 2.97], 0.13, M.tealS) + f([-0.7, 2.00], [-1.12, 2.36], [-1.22, 2.76], 0.035, M.tealL) + f([0.72, 2.00], [1.14, 2.36], [1.24, 2.76], 0.035, M.tealL) + `</g><path d="${ap}" fill="${M.apron}" stroke="${INK}" stroke-width="10" stroke-linejoin="round"/>` + f([-0.16, 2.05], [-0.26, 2.36], [-0.3, 2.68], 0.06, M.apronS) + f([0.2, 2.05], [0.3, 2.36], [0.32, 2.68], 0.06, M.apronS); };
 F["17A"] = (q) => {
-  const { t, s, u, mk } = q, g = mk("grab17"), a = out3(lin(s, g - 0.1, g + 0.16)), R = CH.church("GRAB", { t }), up = seg(s, g + 0.2, g + 0.36);
+  const { t, s, u, mk } = q, g = mk("grab17"), a = sm(lin(s, 0, g + 0.26)), R = CH.church("GRAB", { t }), up = seg(s, g + 0.24, g + 0.4);
   const p0 = [lerp(430, 490, a), lerp(660, 790, a)], hl = mixV([300, 1180], [470, 1395], a), hr = mixV([700, 1150], [650, 1400], a);
-  const p = P("pia", "GRAB", { x: p0[0], y: p0[1], k: 380, pose: "crouch", legs: false, bow: 24, hands: { L: { at: hl, z: 1.2, pose: "relax", aim: [0.5, 0.82, 0.3], palm: "down", to: "fist", u: seg(a, 0.6, 1), view: "back" }, R: { at: hr, z: 1.15, pose: "relax", aim: [-0.55, 0.8, 0.3], palm: "down", to: "fist", u: seg(a, 0.6, 1), view: "back" } }, t, expr: ex(s, [[0, "shock"], [g + 0.12, "brave", 0.18]]), look: [lerp(0.2, 0.55, up), lerp(0.95, -0.85, up)], pitch: lerp(12, -6, up), headYaw: 20, roll: -10 + 4 * up });
+  const p = P("pia", "GRAB", { x: p0[0], y: p0[1], k: 380, pose: "crouch", legs: false, bow: 24, hands: { L: { at: hl, z: 1.2, pose: "relax", aim: [0.5, 0.82, 0.3], palm: "down", to: "fist", u: seg(a, 0.6, 1), view: "back" }, R: { at: hr, z: 1.15, pose: "relax", aim: [-0.55, 0.8, 0.3], palm: "down", to: "fist", u: seg(a, 0.6, 1), view: "back" } }, t, expr: ex(s, [[0, "shock"], [g + 0.16, "brave", 0.2]]), look: [lerp(0.2, 0.55, up), lerp(0.95, -0.85, up)], pitch: lerp(12, -6, up), headYaw: 20, roll: -10 + 4 * up });
   const K0 = 380, sk = pool(p0[0], p0[1], K0);
-  const cd = lin(s, 0, 0.36), cy = 1050 + 620 * cd * cd, cn = `<g transform="rotate(${r1(80 * cd + 10)} ${r1(200 - 50 * cd)} ${r1(cy)})">${BP.candleHand({ x: 200 - 50 * cd, y: cy, h: 260, w: 60, flick: 1 - cd, t }).svg}</g>`, [dx, dy] = shake(s, g + 0.16, 8);
-  return cam(lerp(1.02, 1.12, sm(u)), [520, 1000], R.back + R.mid + cn + p.front + sk + (a > 0.55 && a < 0.97 ? PR.ring({ x: 565, y: 1430, w: 120, tilt: 58, spin: 4 }) : "") + p.hands + (a >= 0.97 ? PR.ring({ x: 566, y: 1372, w: 118, tilt: 40, spin: 14, glint: pulse(s, g + 0.2, 0.4) }) : "") + R.front + R.light, dx, dy);
+  const cd = lin(s, 0, 0.36), cy = 1050 + 620 * cd * cd, cn = `<g transform="rotate(${r1(80 * cd + 10)} ${r1(200 - 50 * cd)} ${r1(cy)})">${BP.candleHand({ x: 200 - 50 * cd, y: cy, h: 260, w: 60, flick: 1 - cd, t }).svg}</g>`, [dx, dy] = shake(s, g + 0.24, 8);
+  return cam(lerp(1.02, 1.12, sm(u)), [520, 1000], R.back + R.mid + cn + p.front + sk + (a > 0.72 && a < 0.97 ? PR.ring({ x: 565, y: 1430, w: 120, tilt: 58, spin: 4 }) : "") + p.hands + (a >= 0.97 ? PR.ring({ x: 566, y: 1372, w: 118, tilt: 40, spin: 14, glint: pulse(s, g + 0.2, 0.4) }) : "") + R.front + R.light, dx, dy);
 };
 F["17B"] = (q) => {
   const { t, f, u, mk } = q, h = mk("HISS"), R = CH.church("THUMBON", { t }), pu = tk(f, [[0, 0.12], [h * 0.45, 0.42], [h * 0.62, 0.44], [h - 0.12, 0.62], [h, 1]], sm), burn = f < h ? 0 : 0.03 + 0.97 * lin(f, h, h + 1.25) ** 0.9, [dx, dy] = shake(f, h, 8);
