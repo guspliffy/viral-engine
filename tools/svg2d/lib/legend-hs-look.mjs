@@ -7,7 +7,7 @@
 //   G   Grandma's: gown gownS gownL flow (blue flowers) shw shwS shwL (black shawl) | mskin mskinS mskinL mbone mchar mcharL hoof hoofL (the monster)
 //   F   fire and light, constant: core cream flame flameR flameD ember | white | glint | moon | tear | ink
 //   glow(x, y, r, col, a, sq)      soft light, screen. The only gradients of the film are light and dark.
-//   shade(a, hole: [x, y, r0, r1], col)      darkness over the picture with a soft hole; several holes: shadeN
+//   shade(a, hole: [x, y, r0, r1], col)      darkness over the picture with a soft hole
 //   flames(x, y, w, h, t, o)  a fire whose foot is w wide at (x, y) and h high; o { ang deg (0 = up), seed, white 0..1, lean, n tongues, a, core false }.   embers(x, y, w, h, t, n, seed)
 //   glint(x, y, r, a)      the hard white star: ONLY key, spoon, photo, teeth
 // COLOUR RULES: orange = her fire. White = it has seen something. YELLOW = the ribbon and the girl's nightdress. Nothing in the kitchen shines but the four things. No blood.
@@ -21,7 +21,7 @@ const mul = HM.mul;
 export const ss = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, sm = (a, b, v) => ss((v - a) / (b - a));
 export const F = { core: "#fffdf0", cream: "#ffeeb0", flame: "#ffa432", flameR: "#f2541e", flameD: "#a02a1c", ember: "#ff7a24", white: "#ffffff", glint: "#ffffff", moon: "#8fb4f0", tear: "#dcefff", ink: INK };
 const ROOM = { wall: "#8380b4", wallL: "#a29fd0", wallD: "#57548a", brick: "#a85a48", brickL: "#c87a5c", brickD: "#6c3a3c", beam: "#5c4038", beamL: "#7e5a48", beamD: "#34262c", ceil: "#48343a", door: "#6e4838", doorL: "#93644a", doorD: "#40292a", iron: "#4a5064", ironL: "#747c94", ironD: "#282c3c", floor: "#9a4a40", floorL: "#bc6650", floorD: "#642e34", shut: "#4a7ca4", shutL: "#6ca0c4", shutD: "#2e5074", wood: "#96643e", woodL: "#bc8450", woodD: "#5c3a2c", mug: "#a4aabc", mugS: "#6c7288", pan: "#3c3e4c", panL: "#5a5e70", garlic: "#cfc6bc", garlicS: "#948aa0", chili: "#a83430", gold: "#a89068", cloth: "#1c1824", clothL: "#40394e", milk: "#ece8ea", milkS: "#a8a4bc" };
-const GRAN = { gown: "#efe2c8", gownS: "#b09a92", gownL: "#fff8e6", flow: "#5478b0", shw: "#2c2834", shwS: "#18151e", shwL: "#544c60", mskin: "#8c5c4c", mskinS: "#4c2e34", mskinL: "#b88468", mbone: "#a08070", mchar: "#241a20", mcharL: "#54404a", hoof: "#1c181f", hoofL: "#58566a" };
+const GRAN = { hair: "#e4e6f0", hairS: "#9a9cb4", gown: "#efe2c8", gownS: "#b09a92", gownL: "#fff8e6", flow: "#5478b0", shw: "#2c2834", shwS: "#18151e", shwL: "#544c60", mskin: "#a17c70", mskinS: "#5e3f44", mskinL: "#d2ac98", mbone: "#c4a68c", mchar: "#241a20", mcharL: "#54404a", hoof: "#1c181f", hoofL: "#58566a" };
 //                red                      dark                     lamp                     fire                     hug                      white
 const T_ROOM = [["#c8a0b8", "#40204c", .16], ["#6a6cae", "#12143c", .2], ["#bca2a4", "#201c44", .16], ["#8c80b0", "#141034", .24], ["#8c7cac", "#1c1438", .2], ["#9484a8", "#181030", .24]];
 const T_GRAN = [["#fff0e0", "#f08048", .06], ["#a8a8e0", "#24286c", .14], ["#fff0dc", "#f0a050", .05], ["#f4c8b0", "#7c2424", .1], ["#ffe4c4", "#f08c40", .1], ["#fff0e8", "#ffffff", .06]];
@@ -36,6 +36,7 @@ export function mood(a = "red", b = a, u = 0) {
   if (A !== B && U > 0) { const p = setPeople(A), q = setPeople(B); for (const k in q) if (/^#/.test(q[k]) && /^#/.test(p[k] ?? "")) M[k] = mix(p[k], q[k], U); } else setPeople(A);
   for (const [S, T, O] of [[ROOM, T_ROOM, R], [GRAN, T_GRAN, G]]) for (const k in S) { const c = [A, B].map((i) => mix(mul(S[k], T[i][0]), T[i][1], T[i][2])); O[k] = mix(c[0], c[1], U); }
   R.night = mix(WIN[A][0], WIN[B][0], U); R.nightL = mix(WIN[A][1], WIN[B][1], U);
+  for (const k of ["gown", "gownS", "gownL", "flow", "shw", "shwS", "shwL"]) M[k] = G[k]; M.silver = mix(M.silver, G.hair, .55); M.silverS = mix(M.silverS, G.hairS, .5); M.silverL = mix(M.silverL, "#ffffff", .4);   // Grandma's clothes for makeRosaOld wear "gown"
   return M;
 }
 mood();

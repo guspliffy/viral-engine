@@ -137,7 +137,7 @@ export function burned(o = {}) {
   s += poly([[-300, 190], [1400, 120], [1400, 190], [-300, 268]], "#170e14", 8) + poly([[-300, 40], [1400, 30], [1400, 90], [-300, 110]], "#140c12", 8);
   for (const [x, y, r, sq, h] of [[210, 460, 46, 1, .32], [860, 380, 40, 1, .2], [330, 820, 38, 1, .15], [900, 900, 50, 1, .36], [130, 1090, 42, 1, .18], [660, 300, 34, 1, .12], [260, 1600, 70, .36, .3], [800, 1690, 84, .36, .42], [560, 1530, 56, .34, .16]]) s += hoofprint(x, y, r, { sq, heat: h, t, seed: x, cracks: r > 45, fire: false, rot: x % 40 });
   s += fillP(curve([[700, -20], [742, 40], [720, 78], [790, 96], [812, 60], [868, 84], [900, 20], [880, -40]], true), "#3c5488") + fillP(cv([[720, 90], [870, 90], [700, 900], [380, 900]], true), F.moon, .05);
-  if (fa > .02) s += glow(fx, fy, 820, F.flame, .62 * fa) + glow(fx, fy, 380, F.cream, .5 * fa);
+  if (fa > .02) s += glow(fx, fy, 900, F.flameR, .5 * fa) + glow(fx, fy, 460, F.ember, .5 * fa);
   return s;
 }
 // shot 5: we look through the keyhole. inner = the room in screen px, z = how near our eye is (1 = the hole fills the height)
