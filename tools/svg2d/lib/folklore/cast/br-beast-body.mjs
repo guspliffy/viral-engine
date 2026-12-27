@@ -46,11 +46,10 @@ export function ragPanel({ T, B, bulge = () => 0, seed = 1, folds = 8, tears = 9
 }
 export function smokeCurl({ x, y, u, k = 100, t = 0, n = 2, seed = 1, col = E.smoke, op = .85 }) {   // u 0..1: comes, climbs, thins away
   if (u <= 0 || u >= 1) return ""; let s = ""; const a = sm(0, .12, u) * (1 - sm(.55, 1, u));
-  for (let i = 0; i < n; i++) { const top = k * (1.1 + .5 * hash(seed + i)) * sm(0, .8, u + .08), lo = top * sm(.45, 1, u) * .8, P = Array.from({ length: 8 }, (_, j) => { const v = lerp(lo, top, j / 7), g = v / k; return [x + (i - (n - 1) / 2) * k * .16 + sin(g * 6.4 + i * 1.9 + seed - t * 2.2) * k * .14 * g ** .8, y - v]; }); const c = P[7], q = sin(g2(i, seed, t)) > 0 ? 1 : -1, r = k * .07; void q; P.push([c[0] + r, c[1] - r * .6], [c[0] + r * 1.4, c[1] + r * .4]);
-    s += brush(P, [k * .008, k * .024, k * .03, k * .02, k * .004], col, a * op * (i ? .7 : 1), 10); }
+  for (let i = 0; i < n; i++) { const top = k * (1.1 + .5 * hash(seed + i)) * sm(0, .8, u + .08), lo = top * sm(.45, 1, u) * .8, P = Array.from({ length: 11 }, (_, j) => { const v = lerp(lo, top, j / 10), g = v / k; return [x + (i - (n - 1) / 2) * k * .16 + sin(g * 6.4 + i * 1.9 + seed - t * 2.2) * k * .14 * g ** .8, y - v]; }); const c = P[10], r = k * .05; P.push([c[0] + r, c[1] - r * .8], [c[0] + r * 1.8, c[1] - r * .1], [c[0] + r * 1.5, c[1] + r * .9]);
+    s += brush(P, [k * .006, k * .02, k * .028, k * .019, k * .004], col, a * op * (i ? .7 : 1), 18); }
   return s;
 }
-const g2 = (i, s) => i + s;
 
 // ---- the arms ------------------------------------------------------------------------------------------------------------
 const WF = [35, 25, 23, 22, 22, 21, 20, 20];
