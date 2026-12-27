@@ -29,6 +29,19 @@ const cam = (z, at, s, dx = 0, dy = 0) => `<g transform="${NP.push(z, at, dx, dy
 const P = (who, o) => PP.person(who, o);
 const scrim = (a, c = E.black) => (a < 0.01 ? "" : `<rect x="-200" y="-200" width="1500" height="2400" fill="${c}" opacity="${a.toFixed(3)}"/>`);
 const glow = (x, y, rx, ry, c, a) => (a < 0.01 ? "" : PR.glow(x, y, rx, ry, c, a));
+// lighter strings for the two big monster frames: big shapes (subpath wider and higher than `big` px) get whole-pixel points. The true position is carried along, so nothing drifts; small marks and faces keep their tenths
+const num = (v, d) => { const t = String(d ? Math.round(v) : Math.round(v * 10) / 10).replace(/^(-?)0\./, "$1."); return t === "-0" ? "0" : t; }, ARGS = { m: 2, l: 2, h: 1, v: 1, c: 6, s: 4, q: 4, t: 2 };
+const coarseD = (d, big) => {
+  if (/[aA]/.test(d)) return d; const subs = []; let cx = 0, cy = 0, sx = 0, sy = 0, cur = null;
+  for (const m of d.matchAll(/([a-zA-Z])([^a-zA-Z]*)/g)) {
+    const c = m[1], l = c.toLowerCase(), rel = c === l, N = (m[2].match(/-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?/g) ?? []).map(Number); if (l === "z") { cur?.L.push(["z"]); cx = sx; cy = sy; continue; } const n = ARGS[l]; if (!n) return d;
+    for (let i = 0; i + n <= N.length; i += n) { const A = N.slice(i, i + n), op = l === "m" && i ? "l" : l, P = op === "h" ? [[rel ? cx + A[0] : A[0], cy]] : op === "v" ? [[cx, rel ? cy + A[0] : A[0]]] : Array.from({ length: n / 2 }, (_, j) => [A[2 * j] + (rel ? cx : 0), A[2 * j + 1] + (rel ? cy : 0)]); [cx, cy] = P[P.length - 1]; if (op === "m") { subs.push(cur = { L: [], b: [1e9, 1e9, -1e9, -1e9] }); sx = cx; sy = cy; } if (!cur) return d; for (const [a, b] of P) { const q = cur.b; q[0] = Math.min(q[0], a); q[1] = Math.min(q[1], b); q[2] = Math.max(q[2], a); q[3] = Math.max(q[3], b); } cur.L.push([op, P]); }
+  }
+  let o = "", ox = 0, oy = 0, mx = 0, my = 0, first = true;
+  for (const { L, b } of subs) { const w = b[2] - b[0] > big && b[3] - b[1] > big; let last = ""; for (const [op, P] of L) { if (op === "z") { o += "z"; ox = mx; oy = my; last = ""; continue; } let t = ""; const add = (v) => { const q = num(v, w); t += t && q[0] !== "-" ? " " + q : q; }, R = (v) => (w ? Math.round(v) : Math.round(v * 10) / 10); if (op === "h") add(R(P[0][0]) - ox); else if (op === "v") add(R(P[0][1]) - oy); else for (const [a, c] of P) { add(R(a) - (first ? 0 : ox)); add(R(c) - (first ? 0 : oy)); } if (op !== "v") ox = R(P[P.length - 1][0]); if (op !== "h") oy = R(P[P.length - 1][1]); if (op === "m") { mx = ox; my = oy; } o += first ? "M" + t : op === last && op !== "m" ? (t[0] === "-" ? "" : " ") + t : op + t; first = false; last = op; } }
+  return o;
+};
+const light = (s, big = 16) => s.replace(/ d="([^"]{60,})"/g, (m, d) => { const c = coarseD(d, big); return c.length < d.length ? ` d="${c}"` : m; });
 const SHOT = {};
 
 // ---------------------------------------------------------------- Pia on the floor: her upper body is the posed person, the skirt lies round her like a pool, one hand is braced on the stones
@@ -50,30 +63,36 @@ function floorPia(q) {
 // =====================================================================================================================================
 function tearF(q) { const R = CH.church(q.view ?? "TEAR", { t: q.t, side: q.side, smoke: q.smoke }), b = BB.tear({ u: q.u, t: q.t, smoke: q.ring ?? 1 }); return R.back + R.mid + b.back + b.front + R.front + R.light; }
 function monsterF(q) {
-  const t = q.t, R = CH.church("MONSTER", { t }), b = BB.beast({ view: "MONSTER", t, ...q.beast }), l = P("luca", { ...V.MONSTER.who.luca, x: 655, y: 1104, k: 74, t, pose: "stand", age: 0.7, expr: "still", idle: 0.3 });
-  return R.back + l.svg + R.mid + b.back + floorPia({ ...V.MONSTER.who.pia, t, ...q.pia }).svg + b.front + R.front + R.light;
+  const t = q.t, R = CH.church("MONSTER", { t }), b = BB.beast({ view: "MONSTER", t, split: true, ...q.beast }), l = P("luca", { ...V.MONSTER.who.luca, x: 580, y: 1108, k: 74, t, pose: "stand", age: 0.7, expr: "still", idle: 0.3 });
+  return R.back + light(l.svg, 9) + R.mid + light(b.back) + floorPia({ ...V.MONSTER.who.pia, x: 385, y: 1396, k: 156, t, ...q.pia }).svg + b.front + R.front + R.light;
 }
 SHOT[18] = (t, x) => {
   const s = x.s, sc = x.mark("scream") - x.t0;
   if (x.framing === "A") {
     const u = s < sc ? lerp(0.24, 0.72, sm(s / sc) * 0.6 + 0.4 * lin(s, 0, sc)) : lerp(0.72, 1, out3((s - sc) / 0.42)), [dx, dy] = shake(s, sc, 14, 0.6);
-    return cam(lerp(1, 1.06, lin(s, 0, sc)) + 0.09 * out3((s - sc) / 0.3), [540, 1010], tearF({ t, u }), dx, dy);
+    return cam(lerp(1, 1.06, lin(s, 0, sc)) + 0.09 * out3((s - sc) / 0.3) + 0.1 * lin(s, sc + 0.2, sc + 0.8), [560, 1040], tearF({ t, u }), dx, dy);
   }
   const q = t - x.f0, rs = x.mark("rise18") - x.f0, u = (q - rs) / 1.15, [dx, dy] = shake(q, rs + 0.62, 9, 0.35);
-  return cam(lerp(1.16, 1, out3(q / 1.3)), [600, 1500], monsterF({ t, beast: { rise: 0.12 + 0.88 * out3(u), lean: 0.16 * seg(q, rs + 0.75, rs + 1.4), talk: 0.9 * (1 - seg(q, 0.7, 1.3)), look: [-0.6, 0.8] }, pia: { shake: 1, roll: lerp(2, -12, seg(q, 0.05, 0.9)), pitch: lerp(4, -20, seg(q, 0.05, 0.9)) } }), dx, dy);
+  return cam(lerp(1.16, 1, out3(q / 1.3)), [600, 1500], monsterF({ t, beast: { rise: 0.1 + 0.9 * clamp(u), lean: 0.16 * seg(q, rs + 0.75, rs + 1.4), talk: 0.9 * (1 - seg(q, 0.7, 1.3)), look: [-0.6, 0.8] }, pia: { shake: 1, roll: lerp(2, -12, seg(q, 0.05, 0.9)), pitch: lerp(4, -20, seg(q, 0.05, 0.9)) } }), dx, dy);
 };
 
 // =====================================================================================================================================
 // 19 the same warm voice
 // =====================================================================================================================================
 function overF(q) {
-  const t = q.t, R = CH.church("OVERPIA", { t, fall: q.fall }), b = BB.beast({ view: "OVERPIA", t, ...q.beast }), W = V.OVERPIA.who, l = P("luca", { ...V.MONSTER.who.luca, x: 610, y: 1106, k: 74, t, pose: "stand", age: 0.7, expr: "still", idle: 0.3 });
-  return R.back + l.svg + R.mid + (q.run < 1 ? CH.crowd({ view: "OVERPIA", run: q.run, t }) : "") + b.back + floorPia({ ...W.pia, y: 1200, k: 230, t, ...q.pia }).svg + (q.over ?? "") + b.front + R.front + R.light;
+  const t = q.t, R = CH.church("OVERPIA", { t, fall: q.fall }), b = BB.beast({ view: "OVERPIA", t, split: true, ...q.beast }), W = V.OVERPIA.who, l = P("luca", { ...V.MONSTER.who.luca, x: 584, y: 1134, k: 74, t, pose: "stand", age: 0.7, expr: "still", idle: 0.3 });
+  return R.back + light(l.svg, 9) + R.mid + (q.run < 1 ? CH.crowd({ view: "OVERPIA", run: q.run, t }) : "") + light(b.back) + floorPia({ ...W.pia, x: 292, y: 1200, k: 230, t, ...q.pia }).svg + strand(q.touch ?? 0, t) + b.front + R.front + R.light;
+}
+// one string of her hair comes down out of the dark and lies against Pia's plait
+function strand(u, t) {
+  if (u <= 0) return "";
+  const e = [lerp(500, 402, sm(u)), lerp(1130, 1372, sm(u))], L = [[556, 880], [548, 990], [lerp(530, 486, u) + 5 * hz(t, 0.35), 1120], [lerp(516, 434, u) + 4 * hz(t, 0.35, 1), lerp(1128, 1250, u)], e], w = [5, 11, 10, 7, 1.5], sd = (q) => L.map((p, i) => { const a = L[Math.max(0, i - 1)], b = L[Math.min(4, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [p[0] - (b[1] - a[1]) / l * w[i] * q, p[1] + (b[0] - a[0]) / l * w[i] * q]; });
+  return `<path d="${path(sd(1).concat(sd(-1).reverse()))}" fill="${mix(M.hair ?? INK, INK, 0.55)}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="${path(sd(0.35).concat(sd(0).reverse()))}" fill="${mix(E.rim ?? "#a8b4ff", INK, 0.45)}" opacity=".8"/>`;
 }
 SHOT[19] = (t, x) => {
   const s = x.s, B = x.marks("bench19").map((m) => m - x.t0), on = x.word("L21", 0) - x.t0, off = x.voEnd("L21") - x.t0, talk = x.talk("L21", t), hit = B.reduce((a, b) => { const v = shake(s, b + 0.37, 6, 0.22); return [a[0] + v[0], a[1] + v[1]]; }, [0, 0]);
   const fall = [B[0], B[1], B[2], B[3], B[3] + 0.18].map((b) => lin(s, b, b + 0.6)), low = tk(s, [[0, 0.25], [1.25, 0.9], [x.d, 1]]);
-  return cam(lerp(1, 1.09, sm(s / x.d)), [430, 1150], overF({ t, fall, run: lin(s, 0, 1.6), beast: { lean: low, talk, look: [-0.7, 0.85] }, pia: { roll: tk(s, [[0, -6], [1.2, -13], [x.d, -15]]), pitch: -18, shake: lerp(1, 0.3, seg(s, on, off)) } }), ...hit);
+  return cam(lerp(1, 1.09, sm(s / x.d)), [430, 1150], overF({ t, fall, run: lin(s, 0, 1.6), touch: lin(s, off - 0.05, off + 0.6), beast: { lean: low, talk, look: [-0.7, 0.85] }, pia: { roll: tk(s, [[0, -6], [1.2, -13], [x.d, -15]]), pitch: -18, shake: lerp(1, 0.3, seg(s, on, off)) } }), ...hit);
 };
 
 // =====================================================================================================================================
@@ -87,19 +106,20 @@ SHOT[20] = (t, x) => {
     return cam(lerp(1, 1.1, sm(s / (x.f1 - x.t0))), [560, 800], R.back + l.svg + R.mid + b.front + p.svg + R.front + R.light);
   }
   const q = t - x.f0, W = V.LUCA20.who, on = x.word("L23", 0) - x.f0, day = x.word("L23", 3) - x.f0, end = x.voEnd("L23") - x.f0, R = CH.church("LUCA20", { t, smoke: 0.6 });
-  const br = pulse(q, 0.02, 0.5, 0.18), dn = seg(q, on + 0.22, on + 0.5) * (1 - seg(q, day - 0.02, day + 0.28));
-  const l = P("luca", { ...W.luca, y: W.luca.y - 7 * br, t, age: 0.7, talk: x.talk("L23", t), idle: 0.4, expr: ex(q, [[0, "still"], [end - 0.1, "tender", 0.5]]), look: mixV([-0.35, 0.35], [-0.1, 1], dn), pitch: 3 + 15 * dn, headYaw: -10 + 6 * dn, roll: 1.5 * seg(q, day, end) });
+  const br = pulse(q, 0.02, 0.5, 0.18), dn = seg(q, on + 0.16, on + 0.4) * (1 - seg(q, day + 0.02, day + 0.3));
+  const l = P("luca", { ...W.luca, y: W.luca.y - 7 * br, t, age: 0.7, talk: x.talk("L23", t), idle: 0.4, expr: q > end - 0.1 ? ex(q, [[0, "still"], [end - 0.1, "tender", 0.5]]) : { from: "still", to: { name: "still", open: 0.42, low: 0 }, u: dn }, look: mixV([-0.35, 0.35], [0.25, 1], dn), pitch: 3 + 20 * dn, headYaw: -10 + 6 * dn, roll: 1.5 * seg(q, day, end) });
   return cam(lerp(1, 1.08, sm(q / (x.f1 - x.f0))), [540, 860], R.back + R.mid + l.svg + R.front + R.light);
 };
 
 // =====================================================================================================================================
 // 21 the cough
 // =====================================================================================================================================
+const coughHands = (o, u, c) => { const a = sm(u / 0.85), y = o.y + 26 * c, p = (dx, dy) => [o.x + dx * o.k, y + dy * o.k]; return { R: { at: mixV(p(0.46, 1.7), p(0.02, 0.4), a), z: lerp(0.8, 1.1, a), pose: "relax", aim: mixV([-0.4, 0.4, 0.4], [-0.9, -0.38, 0.15], a), palm: [0, 0, -1], to: "fist", u: 0.6 * a, view: "back", swing: 26 }, L: { at: p(-0.2, 1.52), z: 0.75, pose: "rest", aim: [0.8, -0.2, 0.3], palm: [0, 0, -1], view: "back" } }; };
 SHOT[21] = (t, x) => {
   const s = x.s, C = x.marks("cough").map((m) => m - x.t0);
   if (x.framing === "A") {
     const R = CH.church("PIACOUGH", { t, smoke: 0.5 }), W = V.PIACOUGH.who.pia, c = C.reduce((a, b) => a + pulse(s, b, 0.24, 0.04), 0), u = seg(s, C[0] - 0.24, C[0] + 0.02);
-    const p = P("pia", { ...W, y: W.y + 26 * c, roll: 2 + 5 * c, t, pose: "cough", u, sick: 1, wet: 0, expr: ex(s, [[0, "asks"], [C[0] - 0.06, "coughs", 0.09], [C[1] + 0.22, "shock", 0.12]]), talk: 0.5 * pulse(s, 0.1, 0.4, 0.1), bow: 10 * c, pitch: 14 * c, look: [0.1, 0.1] });
+    const p = P("pia", { ...W, y: W.y + 26 * c, roll: 2 + 5 * c, t, pose: "cough", u, sick: 1, wet: 0, hands: coughHands(W, u, c), expr: ex(s, [[0, "asks"], [C[0] - 0.06, "coughs", 0.09], [C[1] + 0.22, "shock", 0.12]]), talk: 0.5 * pulse(s, 0.1, 0.4, 0.1), bow: 10 * c, pitch: 14 * c, look: [0.1, 0.1] });
     return cam(lerp(1, 1.06, sm(s / (x.f1 - x.t0))), [540, 1000], R.back + R.mid + p.svg + R.front + R.light, 0, 6 * c);
   }
   const q = t - x.f0, m = x.mark("red21") - x.f0, R = CH.church("PALM", { t });
@@ -120,9 +140,9 @@ SHOT[23] = (t, x) => {
     const q = t - x.f0, c = x.mark("close23") - x.f0, u = 1 - seg(q, c, c + 0.72);
     return cam(lerp(1.1, 1, sm(q / (x.f1 - x.f0))), [540, 900], tearF({ view: "CLOSE", t, u, side: 1, ring: u, smoke: 0.7 }));
   }
-  const q = t - x.f0, c = x.mark("CLINK") - x.f0, u = clamp(0.715 + (q - c) / 0.62, 0, 1), hit = pulse(q, c, 0.4, 0.03), [bx, by, bw] = V.CLINK.bowl, R = CH.church("CLINK", { t }), land = V.CLINK.ringLand, h = BH.ringLet({ u, t });
+  const q = t - x.f0, c = x.mark("CLINK") - x.f0, u = clamp(0.715 + (q - c) / 0.62, 0, 1), hit = pulse(q, c, 0.4, 0.03), [bx, by, bw] = V.CLINK.bowl, R = CH.church("CLINK", { t }), land = V.CLINK.ringLand, h = BH.ringLet({ u, t });      // after the drop: back = the ring, front = the hand
   const w = PR.bowl({ x: bx, y: by, w: bw, t, rattle: hit, gap: null }), slv = (d) => BH.sleeveArt({ who: "friar", from: [bx + d * bw * 0.47, by + bw * 0.27], dir: d > 0 ? 28 : 152, k: 250 });
-  return cam(lerp(1.03, 1.09, sm(q / (x.f1 - x.f0))), land, R.back + R.mid + slv(-1) + slv(1) + w.back + w.front + h.svg + glow(land[0], land[1], 190, 110, E.goldS ?? E.flameL, 0.5 * hit) + R.front + R.light, 0, 5 * hit * hz(q, 13));
+  return cam(lerp(1.03, 1.09, sm(q / (x.f1 - x.f0))), land, R.back + R.mid + slv(-1) + slv(1) + w.back + w.front + `<g transform="translate(${r1(26 * seg(q, c + 0.15, c + 0.7))} ${r1(-44 * seg(q, c + 0.15, c + 0.7))})">${h.front}</g>` + h.back + glow(land[0], land[1], 190, 110, E.goldS ?? E.flameL, 0.5 * hit) + R.front + R.light, 0, 5 * hit * hz(q, 13));
 };
 
 // =====================================================================================================================================
@@ -131,11 +151,11 @@ SHOT[23] = (t, x) => {
 SHOT[24] = (t, x) => {
   if (x.framing === "A") {
     const s = t - x.f0, W = V.DOOR24.who, R = CH.church("DOOR24", { t }), step = s / 1.6, go = s / (x.f1 - x.f0), out = (p, d = 0) => ({ ...p, x: lerp(p.x, 545, 0.1 * go), y: p.y + lerp(20, -26, go) + d, k: p.k * lerp(1.05, 0.93, go) });
-    const f = P("friar", { ...out(W.friar), t, pose: "carryBowl", step: step + 0.3 }), b = P("bride", { ...out(W.bride), t, pose: "lead", step }), l = P("luca", { ...out(W.luca), t, pose: "bentWalk", step, age: 1 }), p = P("pia", { ...W.piaBack, t, pose: "behind", idle: 1 });
+    const f = P("friar", { ...out(W.friar), t, pose: "carryBowl", step: step + 0.3 }), b = P("bride", { ...out(W.bride), t, pose: "lead", step }), l = P("luca", { ...out(W.luca), t, pose: "bentWalk", step, age: 1, bow: 20 }), p = P("pia", { ...W.piaBack, t, pose: "behind", idle: 1 });
     return cam(lerp(1, 1.07, sm(go)), [560, 900], R.back + f.svg + b.svg + l.svg + R.mid + p.svg + R.front + R.light);
   }
   const q = t - x.f0, d = x.f1 - x.f0, m = x.mark("lookBack24") - x.f0, W = V.LOOKBACK.who, R = CH.church("LOOKBACK", { t }), tn = seg(q, m - 0.25, m + 0.35), go = sm((q - m - 1.2) / 0.9);
-  const b = P("bride", { ...W.bride, x: W.bride.x + 60 * go, t, pose: "lead", step: q / 1.6 }), l = P("luca", { ...W.luca, x: W.luca.x + 30 * go, t, pose: "bentWalk", age: 1, headYaw: lerp(84, -34, tn), step: 0.1 + 0.04 * hz(q, 0.4), expr: ex(q, [[0, "still"], [m + 0.3, "boySmile", 0.45]]), look: mixV([0.5, 0.3], [-0.5, 0.1], seg(q, m - 0.35, m + 0.05)) });
+  const b = P("bride", { ...W.bride, x: W.bride.x + 60 * go, t, pose: "lead", step: q / 1.6 }), l = P("luca", { ...W.luca, x: W.luca.x + 30 * go, t, pose: "bentWalk", age: 1, headYaw: lerp(84, -34, tn), step: 0.1 + 0.04 * hz(q, 0.4), expr: ex(q, [[0, "still"], [m + 0.3, { name: "boySmile", mo: 0.05, mw: 1.15 }, 0.45]]), look: mixV([0.5, 0.3], [-0.5, 0.1], seg(q, m - 0.35, m + 0.05)) });
   return cam(lerp(1, 1.08, sm(q / d)), [500, 850], R.back + b.svg + l.svg + R.mid + R.front + R.light) + scrim(seg(q, d - 0.4, d), "#ffffff");
 };
 
