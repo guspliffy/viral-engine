@@ -42,7 +42,8 @@ const STONE = "aecho=0.8:0.78:29|43|61:0.3|0.22|0.15,", FAR = "lowpass=f=4800,ae
 
 // ---- voices. N narrator (dry), G the girl (always dry and near, wherever she stands), M Mom and E Elsa (a small wooden room). L06 from inside the door; L31 quiet but full, never a whisper
 const NEARV = "equalizer=f=190:t=q:w=0.9:g=3,equalizer=f=4800:t=q:w=0.8:g=1.5,", WOOD = "aecho=0.8:0.6:9|17|27:0.2|0.12|0.07,";
-const VOX = { N: [0, ""], G: [0.8, NEARV], M: [0.3, WOOD], E: [0.3, WOOD], L06: [0.5, "lowpass=f=3700,equalizer=f=2400:t=q:w=1:g=2," + WOOD + WOOD], L31: [-2.0, NEARV + WOOD] };
+const VOX = { N: [0, ""], A: [0.3, ""], G: [0.8, NEARV], M: [0.3, WOOD], E: [0.3, WOOD], L06: [0.5, "lowpass=f=3700,equalizer=f=2400:t=q:w=1:g=2," + WOOD + WOOD], L31: [-2.0, NEARV + WOOD] };
+add(D + "sound/score.ogg", 0, "volume=0");   // anchor: a silent input that starts at 0 and runs to the end, so no bus ever starts late (amix drops the leading silence of a bus whose first sound is late)
 for (const id of ORDER) {
   const p = `${VO}/${id}.wav`, [db, ex] = VOX[id] ?? VOX[LINE[id].spk];
   const m = level(p, `highpass=f=80,${ex}silenceremove=start_periods=1:start_threshold=-42dB:stop_periods=-1:stop_threshold=-42dB:stop_duration=0.08,`);
@@ -54,6 +55,7 @@ const KEY = [];
 BUS = process.env.ONLY === "fx" ? "off" : "re";
 const under = (dip) => `(1-${(1 - lin(-dip)).toFixed(4)}*min(1,${speech.map(([a, b]) => `min(clip((t-${(a - 0.14).toFixed(2)})/0.12,0,1),clip((${(b + 0.22).toFixed(2)}-t)/0.2,0,1))`).join("+")}))`;
 add(D + "sound/score.ogg", 0, `volume='${(1 / SC.scale).toFixed(4)}*${under(6)}':eval=frame`);
+BUS = "nr"; add(D + "sound/score.ogg", 0, "volume=0");
 BUS = process.env.ONLY === "music" ? "off" : "bd";
 const FX = (n) => D + `sound/fx/${n}.ogg`;
 // ---- one sound: peak in dBFS, its loudest moment at t (through shelf: quiet lead-in skipped); on = its start at t
@@ -100,7 +102,7 @@ const cl = (t, db, k = 0, len = 0.5, near = false) => one(CLO[k % 4], t, db, len
 const twig = (t, db, k = 0, len = 1.0) => { const [id, take] = TW[k % TW.length]; one(id, t, db, len, { take, on: true, fi: 0.02, fo: Math.min(0.3, len / 2), near: true }); };   // dry wood, creaks like finger joints: always NEAR, alive inside every silence
 const hand = (t, db, near = true) => one("iz-handlaid", t, db, 0.3, { take: 0, near });
 const swish = (t, k) => {   // a big stiff birch broom over stone: long, wet, with grit. broom-sweep slowed, coarse salt for the grit, wet mud whisk under it
-  cut("broom-sweep", 0, 1.1, t, -5, 1.6, rate(0.72) + "lowpass=f=5200,", 0.7, 0.004, true); cut("hs-salt-grains", k, 0.05, t, -17, 1.2, "highpass=f=1500,", 0.5, 0.004, true); cut("lt-whisk-mud", 0, 0.1 + 0.4 * k, t + 0.03, -22, 1.2, "highpass=f=300,lowpass=f=3200,", 0.5, 0.01, true); KEY.push(["SWISH", t, "nr"]);
+  cut("broom-sweep", 0, 1.135, t, -5, 1.6, rate(0.72) + "lowpass=f=5200,", 0.7, 0.004, true); cut("hs-salt-grains", k, 0.05, t, -17, 1.2, "highpass=f=1500,", 0.5, 0.004, true); cut("lt-whisk-mud", 0, 0.1 + 0.4 * k, t + 0.03, -22, 1.2, "highpass=f=300,lowpass=f=3200,", 0.5, 0.01, true); KEY.push(["SWISH", t, "nr"]);
 };
 const dark = (t, db, k = 0) => one("cl-breath", t, db, 0.9, { take: k, on: true, fi: 0.15, fo: 0.4, pre: "highpass=f=200,lowpass=f=3000," + rate(0.8), near: true });   // the light goes out: a soft breath sucked in
 
@@ -130,14 +132,14 @@ hand(m1("hands5"), -26); one("cloth-wring", m1("twist5", 0, 0), -17, 0.8, { take
 one("iz-knuckle", m1("twist5", 0, 0) + 0.12, -25, 0.15, { take: 1, near: true }); one("iz-knuckle", m1("twist5", 0, 0) + 0.27, -24, 0.15, { take: 4, near: true }); cl(m1("wave5"), -32, 1, 0.4);
 // ==== 7: Elsa against the door; KNOCK x3 (a small fist on heavy wood, polite, evenly spaced, near)
 cl(m1("slam7"), -24, 0, 0.5); one("bus-wood", m1("slam7") + 0.04, -22, 0.35, { take: 0, near: true, pre: "lowpass=f=2500," });
-MK.KNOCK.forEach((t, i) => { one("dr-knock", t, -7, 0.35, { take: i, near: true, fo: 0.12 }); KEY.push(["KNOCK", t, "nr"]); }); cl(m1("latch7"), -33, 2, 0.4);
+MK.KNOCK.forEach((t, i) => { one("dr-knock", t, -16, 0.35, { take: i, near: true, fo: 0.12 }); KEY.push(["KNOCK", t, "nr"]); }); cl(m1("latch7"), -33, 2, 0.4);
 // ==== 8: the door opens, wind and snow (the beds above); Mom pulls her in
 one("wood-door-creak", m1("door8"), -17, 2.4, { take: 0, on: true, fi: 0.05, fo: 0.6, near: true }); cl(m1("pull8"), -25, 1, 0.5); one("bus-wood", E(8, -0.3), -31, 0.3, { take: 1, near: true, pre: "lowpass=f=1800," });
 // ==== 9: the twigs sink (long creak) while she opens her mouth; the bun into a mouth (soft bread, muffled)
 twig(m1("sink9", 0, 0), -17, 2, VE("L08") - m1("sink9", 0, 0) - 0.05); one("tm-chew", m1("bun9"), -17, 0.45, { take: 2, near: true, pre: "lowpass=f=1800," }); cl(VS("L09"), -29, 0, 0.4);
 // ==== 10: the jaw drops (a dry click, then slowly), the gulp (deep, slow, too big for her)
 one("iz-jawclick", m1("jaw10", 0, 0), -25, 0.5, { take: 0, near: true, pre: rate(0.8) }); one("iz-jawclick", m1("jaw10", 0, 1), -29, 0.5, { take: 0, near: true, pre: rate(0.9) });
-one("gulp", m1("gulp10"), -9, 1.2, { take: 0, near: true, pre: rate(0.62) + "lowpass=f=2200,", fo: 0.3 }); KEY.push(["gulp", m1("gulp10"), "nr"]);
+one("gulp", m1("gulp10") + 0.028, -19, 1.2, { take: 0, near: true, pre: rate(0.62) + "lowpass=f=2200,", fo: 0.3 }); KEY.push(["gulp", m1("gulp10"), "nr"]);
 // ==== 11: the twigs feel along the wall, three times
 MK.feel11.forEach((t, i) => { twig(t, -21 - i, [3, 1, 5][i], 1.0); one("bs-nails-wood", t + 0.05, -28 - i, 0.9, { take: i, on: true, fi: 0.1, fo: 0.4, near: true, pre: "highpass=f=500,lowpass=f=4500," }); });
 // ==== 12: Elsa breathes out; the spoon goes in; Mom hands it over
@@ -157,13 +159,13 @@ one("kr-basket-creak", m1("shake18"), -21, 1.3, { take: 0, on: true, fo: 0.4 });
 // ==== 19: Mom nods; three small hops in the snow; the door is open
 cl(m1("nod19"), -32, 0, 0.4); one("wood-door-creak", m1("hop19", 0, 0) - 0.4, -26, 1.3, { take: 1, on: true, fo: 0.4 }); MK.hop19.forEach((t, i) => one("steps-snow-real", t, -17 - i, 0.3, { take: 2 + i, pre: "lowpass=f=3500,", fo: 0.1 }));
 // ==== 20: SLAM, the iron BOLT, the chair dragged, the bench; Elsa out of breath, almost laughing
-one("door-slam", m1("slam20"), -1, 1.0, { take: 2, near: true, fo: 0.4 }); KEY.push(["slam", m1("slam20"), "nr"]); one("ax-bolt", m1("bolt20"), -7, 0.9, { take: 3, near: true, fo: 0.2 }); KEY.push(["bolt", m1("bolt20"), "nr"]);
+one("door-slam", m1("slam20"), -8, 1.0, { take: 2, near: true, fo: 0.4 }); KEY.push(["slam", m1("slam20"), "nr"]); one("ax-bolt", m1("bolt20") + 0.023, -16, 0.9, { take: 3, near: true, fo: 0.2 }); KEY.push(["bolt", m1("bolt20"), "nr"]);
 one("chair-drag", m1("chair20"), -9, 1.0, { take: 0, near: true, fo: 0.3 }); one("chair-drag", m1("chair20") + 0.35, -17, 0.7, { take: 0, near: true, pre: rate(0.85), fo: 0.3 });
 one("breath-heavy", m1("slam20") + 0.4, -23, 1.9, { take: 0, on: true, fi: 0.1, fo: 0.4, near: true }); one("iz-noselaugh", m1("laugh20"), -27, 0.6, { take: 0, on: true, near: true });
 // ==== 21: silence, one creak; she grabs the broom; the twigs close round her wrist
 cl(m1("reach21"), -29, 0, 0.5, true); one("lt-root-creak", m1("creak21"), -15, 1.2, { take: 0, on: true, fi: 0.03, fo: 0.4, near: true }); twig(m1("grab21", 0, 0) + 0.05, -20, 0, m1("grab21", 0, 1) - m1("grab21", 0, 0)); one("breath-scared", m1("grab21", 0, 0) + 0.3, -30, 1.3, { take: 0, on: true, near: true, fo: 0.4 });
 // ==== 22: the wood drops on the boards (the one loud thing); Elsa turns
-one("wood-clatter", m1("woodDrop"), -4, 0.9, { take: 1, near: true, fo: 0.3 }); KEY.push(["woodDrop", m1("woodDrop"), "nr"]); cl(m1("turn22"), -27, 3, 0.4, true);
+one("wood-clatter", m1("woodDrop"), -16, 0.9, { take: 1, near: true, fo: 0.3 }); KEY.push(["woodDrop", m1("woodDrop"), "nr"]); cl(m1("turn22"), -27, 3, 0.4, true);
 // ==== 24: the nightgown into her arms; she presses it to her face
 cl(m1("gown24"), -22, 0, 0.7); one("bb-cloth", m1("hug24"), -25, 0.9, { take: 0, on: true, fi: 0.05, fo: 0.4, pre: "highpass=f=200," });
 // ==== 25: she takes the broom; the twigs stretch down for the floor and stop a hair above it
@@ -175,7 +177,7 @@ twig(m1("shiver27"), -22, 6, 0.8); twig(m1("up27"), -20, 2, 0.95); one("taps-woo
 // ==== 29: Mom strokes Elsa's braid
 one("iz-hairfinger", m1("stroke29"), -27, 1.0, { take: 0, on: true, fi: 0.05, fo: 0.4, pre: "highpass=f=400," });
 // ==== 30: Elsa points; Mom turns to her
-cl(m1("point30"), -27, 0, 0.5, true); cl(m1("turn30"), -26, 1, 0.5, true);
+cl(m1("point30"), -27, 0, 0.5, true);
 // ==== 31: SCRAPE31: six wooden pegs drawn slowly over cloth and boards, four long pulls, each nearer; the last one stops short
 { const a = m1("scrape31", 0, 0), z = m1("scrape31", 0, 1), p = [0, 1, 2, 3].map((k) => a + k * (m1("elsa31") - a) / 3);
   p.forEach((t, k) => { const L = k < 3 ? Math.min(1.1, p[k + 1] - t + 0.25) : z - t, near = k / 3, pre = k < 2 ? "lowpass=f=1500," : k === 2 ? "lowpass=f=4200," : "", r = k === 3 ? rate(0.88) : "";
@@ -183,7 +185,7 @@ cl(m1("point30"), -27, 0, 0.5, true); cl(m1("turn30"), -26, 1, 0.5, true);
     one("tm-hairwood", t + 0.05, -26 + 8 * near, L, { take: k, on: true, fi: 0.05, fo: k === 3 ? 0.012 : 0.3, near: true, pre: "highpass=f=300," + pre + r, stop: k === 3 ? z : 0 }); one("dry-rustle", t, -33 + 7 * near, L, { take: k % 3, on: true, fi: 0.05, fo: k === 3 ? 0.012 : 0.3, near: true, pre: "highpass=f=300," + pre, stop: k === 3 ? z : 0 }); });
   KEY.push(["scrape", a, "nr"]); }
 // ==== 32: one bird; the hollow in the pillow
-cut("iz-birds", 0, 0.2, m1("bird32"), -17, 0.3, "highpass=f=1500,", 0.08, 0.004, true); KEY.push(["bird", m1("bird32"), "nr"]); cl(m1("hollow32"), -34, 0, 0.5, true);
+cut("iz-birds", 0, 0.2, m1("bird32") - 0.029, -23, 0.3, "highpass=f=1500,", 0.08, 0.004, true); KEY.push(["bird", m1("bird32"), "nr"]); cl(m1("hollow32"), -34, 0, 0.5, true);
 // ==== 33-34: Mom smiles in the sheets; the spoon is laid down (a small clink, very soft); the girl turns
 cl(m1("smile33"), -35, 3, 0.5); one("spoon-cup", m1("stop34"), -24, 0.4, { take: 0, near: true, pre: "lowpass=f=4000,", fo: 0.1 }); cl(m1("turn34", 0, 0), -31, 2, 0.5, true);
 
@@ -194,17 +196,22 @@ const CUTS = [[0.012, VE("L02", 0.04)], [VS("L08", -0.05), VE("L09", 0.1)], [VS(
 const HOLES = [...CUTS, [m1("see21") - 0.03, S(24)], [m1("jump26"), S(27)], [S(30), S(32)]].filter(([a, b]) => b - a > 0.02);
 
 // ---- mix, master
+if (process.env.DUMP) { f.forEach((x, i) => { if (new RegExp(process.env.DUMP).test(ins[2 * i + 1])) console.log(bus[i], ins[2 * i + 1], x); }); process.exit(); }
 const k = ins.length / 2, pre = `${TMP}/pre.wav`, rest = `${TMP}/rest.wav`, near = `${TMP}/near.wav`;
 const mixbus = (b, o) => { const a = bus.map((v, i) => (v === b ? `[a${i}]` : "")).filter(Boolean); return a.join("") + `amix=inputs=${a.length}:normalize=0:dropout_transition=0,apad=whole_dur=${DUR.toFixed(3)}${o}`; };
 const gate = (H, EX = []) => `volume='${[...H.map(([a, b]) => `(1-min(clip((t-${a.toFixed(3)})/0.012,0,1),clip((${b.toFixed(3)}-t)/0.012,0,1)))`), ...EX].join("*") || "1"}':eval=frame`;
 const NDIP = { L06: 7 }, NGf = (EX = []) => `volume='${[...speech.map(([a, b]) => { const id = ORDER.find((i) => LINE[i].end >= a && LINE[i].at <= b), d = NDIP[id] ?? 5; return `(1-${(1 - lin(-d)).toFixed(4)}*min(clip((t-${(a - 0.02).toFixed(2)})/0.08,0,1),clip((${(b + 0.12).toFixed(2)}-t)/0.12,0,1)))`; }), ...EX].join("*")}':eval=frame`;
 const O = ["-ar", "44100", "-ac", "1", "-c:a", "pcm_f32le"];
+if (process.env.NGDUMP) { console.log(NGf([])); process.exit(); }
 const build = (extra) => {
   const EXTRA = Object.entries(extra).map(([id, d]) => { const l = LINE[id]; return `(1-${(1 - lin(-d)).toFixed(4)}*min(clip((t-${(l.at - 0.14).toFixed(2)})/0.12,0,1),clip((${(l.end + 0.2).toFixed(2)}-t)/0.2,0,1)))`; });
-  const graph = f.join(";") + ";" + mixbus("vo", ",acompressor=threshold=-18dB:ratio=2.2:attack=5:release=120:makeup=1.2,asplit=3[v][sc][sc2]") + ";" + mixbus("nr", `,asetnsamples=64,${NGf(EXTRA)},asplit=2[q][qo]`) + ";" + mixbus("re", "[r0]") + ";" + mixbus("bd", "[b0]") +
+  const graph = f.join(";") + ";" + mixbus("vo", ",acompressor=threshold=-18dB:ratio=2.2:attack=5:release=120:makeup=1.2,asplit=3[v][sc][sc2]") + ";" + mixbus("nr", `,asetnsamples=64,${NGf(EXTRA)}[q]`) + ";" + mixbus("re", "[r0]") + ";" + mixbus("bd", "[b0]") +
     `;[r0][sc]sidechaincompress=threshold=0.03:ratio=2:attack=20:release=200:makeup=1,alimiter=limit=0.5:attack=3:release=80:level=false:latency=1,asetnsamples=64,${gate([], EXTRA)},asplit=2[r][ro];[b0][sc2]sidechaincompress=threshold=0.03:ratio=2:attack=20:release=200:makeup=1,asetnsamples=64,${gate(HOLES, EXTRA)},asplit=2[b][bo]` +
-    `;[v][q][r][b]amix=inputs=4:normalize=0,highpass=f=40,atrim=0:${DUR.toFixed(3)}[out];[ro][bo]amix=inputs=2:normalize=0,highpass=f=40,atrim=0:${DUR.toFixed(3)}[rest];[qo]atrim=0:${DUR.toFixed(3)}[near]`;
-  ff(...ins, "-filter_complex", graph, "-map", "[out]", ...O, pre, "-map", "[rest]", ...O, rest, "-map", "[near]", ...O, near);
+    `;[v][q][r][b]amix=inputs=4:normalize=0,highpass=f=40,atrim=0:${DUR.toFixed(3)}[out];[ro][bo]amix=inputs=2:normalize=0,highpass=f=40,atrim=0:${DUR.toFixed(3)}[rest]`;
+  ff(...ins, "-filter_complex", graph, "-map", "[out]", ...O, pre, "-map", "[rest]", ...O, rest);
+  // the NEAR bus alone, in its own small graph (the check file: onsets, silences, margins)
+  const nI = bus.map((b, i) => (b === "nr" ? i : -1)).filter((i) => i >= 0), nIns = nI.flatMap((i) => ins.slice(2 * i, 2 * i + 2)), nF = nI.map((i, j) => f[i].replace(`[${i}:a]`, `[${j}:a]`).replace(`[a${i}]`, `[n${j}]`));
+  ff(...nIns, "-filter_complex", nF.join(";") + ";" + nI.map((_, j) => `[n${j}]`).join("") + `amix=inputs=${nI.length}:normalize=0:dropout_transition=0,apad=whole_dur=${DUR.toFixed(3)},asetnsamples=64,${NGf(EXTRA)},atrim=0:${DUR.toFixed(3)}[near]`, "-map", "[near]", ...O, near);
 };
 const loud = (p) => { const e = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", p, "-af", "ebur128=peak=true", "-f", "null", "-"], { encoding: "utf8" }).stderr, s = e.slice(e.lastIndexOf("Summary:")); return { I: parseFloat(s.match(/I:\s+(-?[\d.]+) LUFS/)[1]), TP: parseFloat(s.match(/Peak:\s+(-?[\d.]+) dBFS/)[1]) }; };
 const SR = 16000, dB = (v) => 20 * Math.log10(Math.max(v, 1e-9));
@@ -234,8 +241,8 @@ console.log("line: voice over everything else (1-4 kHz, dB):", Object.entries(mg
 console.log("under 6 dB:", Object.entries(mg).filter(([, v]) => v < 6).map(([i]) => i).join(" ") || "none");
 console.log("per shot rms/peak:", TJ.shots.map((s) => `${s.shot}:${rms(fm, s.t0, s.t1).toFixed(0)}/${pk(fm, s.t0, s.t1).toFixed(0)}`).join("  "));
 console.log("rest only per shot rms/peak:", TJ.shots.map((s) => `${s.shot}:${(rms(rf, s.t0, s.t1) + gain).toFixed(0)}/${(pk(rf, s.t0, s.t1) + gain).toFixed(0)}`).join("  "));
-const nb = pcm(near, ["-af", "highpass=f=60"], 44100), rb = pcm(rest, ["-af", "highpass=f=60"], 44100), onset = (t, b) => { const top = lin(pk(b, t, t + 0.12, 44100)), th = 0.12 * top; let i = Math.round((t - 0.03) * 44100); while (i < (t + 0.1) * 44100 && Math.abs(b[Math.max(0, i)] || 0) < th) i++; return Math.round((i / 44100 - t) * 1000); };
-const kn = KEY.map(([g, t, w]) => [g, +t.toFixed(3), onset(t, w === "re" ? rb : nb), ((w === "re" ? pk(rf, t, t + 0.4) : pk(nf, t, t + 0.4)) + gain).toFixed(1)]);
+const nb = pcm(near, ["-af", "highpass=f=60"], 44100), rb = pcm(rest, ["-af", "highpass=f=60"], 44100), onset = (t, b, w) => { if (w === "re") { const q = 220, e = []; for (let i = Math.round((t - 0.06) * 44100); i < (t + 0.12) * 44100; i += q) { let a = 0; for (let k = 0; k < q; k++) a += (b[i + k] || 0) ** 2; e.push(a / q + 1e-12); } let bi = 0, bv = 0; for (let k = 1; k < e.length; k++) if (e[k] / e[k - 1] > bv) { bv = e[k] / e[k - 1]; bi = k; } return Math.round((t - 0.06 + bi * q / 44100 - t) * 1000); } const top = lin(pk(b, t, t + 0.12, 44100)), th = 0.12 * top; let i = Math.round((t - 0.03) * 44100); while (i < (t + 0.1) * 44100 && Math.abs(b[Math.max(0, i)] || 0) < th) i++; return Math.round((i / 44100 - t) * 1000); };
+const kn = KEY.map(([g, t, w]) => [g, +t.toFixed(3), onset(t, w === "re" ? rb : nb, w), ((w === "re" ? pk(rf, t, t + 0.4) : pk(nf, t, t + 0.4)) + gain).toFixed(1)]);
 console.log("onset ms (peak dB):", kn.map((x) => `${x[0]}@${x[1]}: ${x[2]} (${x[3]})`).join("  "));
 console.log("over 20 ms:", kn.filter((x) => Math.abs(x[2]) > 20).map((x) => x[0] + "@" + x[1]).join(" ") || "none");
 const Z = [...CUTS.map(([a, b], i) => [a + 0.03, Math.min(b, a + 0.9), `cut ${i + 1}`]), [m1("see21") + 0.1, m1("grab21") - 0.1, "21 silence"], [VE("L31"), m1("tune30") - 0.02, "30 after Mama"], [m1("jump26") + 0.02, S(27), "26 after jump"]];
