@@ -94,7 +94,7 @@ export const expression = (q) => { if (q == null) return named("calm"); if (type
 
 // ===================================================================
 export function head(o) {
-  const c = cast(o), G = c.G, k = o.k ?? 300, t = o.t ?? 0, seed = o.seed ?? 1, X = o.X ? o.X : c.who === "bride" && !(o.dark > 0) ? (({ ms, cheek, ...q }) => ({ ...q, ms: ms + .16, cheek: cheek + .06, bl: q.bl + .35 }))(expression(o.expr)) : expression(o.expr), talk = clamp(o.talk ?? 0), small = k < 150, big = k > 400, lt = (o.light ?? 1) >= 0 ? 1 : -1, rim = o.rim ?? null, dark = c.who === "bride" ? clamp(o.dark ?? 0) : 0;
+  const c = cast(o), G = c.G, k = o.k ?? 300, t = o.t ?? 0, seed = o.seed ?? 1, X = o.X ? o.X : c.who === "bride" && !(o.dark > 0) ? (({ ms, cheek, ...q }) => ({ ...q, ms: ms + .16, cheek: cheek + .06, bl: q.bl + .35 }))(expression(o.expr)) : expression(o.expr), talk = clamp(o.talk ?? 0), small = k < (c.smallK ?? 150), big = k > 400, lt = (o.light ?? 1) >= 0 ? 1 : -1, rim = o.rim ?? null, dark = c.who === "bride" ? clamp(o.dark ?? 0) : 0;
   const sk0 = c.tones ?? tones(c.sk), C = { ...sk0, lip: c.who === "bride" ? mix(M.lip, M.dressL, .5) : c.woman ? M.lip : mix(M.lip, sk0.s, .5), blush: M.blush, line: mix(sk0.s, INK, .55), white: M.white, whiteS: mix(sk0.s, M.white, .45), iris: c.iris ?? M.iris, mouth: M.mouth };
   const yaw = wrap(o.yaw ?? 0), s = yaw < 0 ? -1 : 1, a = Math.abs(yaw), pitch = clamp(o.pitch ?? 0, -30, 30), roll = (o.roll ?? 0) + (X.tr ? Math.sin(t * 43 + seed) * .3 * X.tr : 0), cr = Math.cos(roll * D2R), sr = Math.sin(roll * D2R), sp = Math.sin(pitch * D2R) * .85, front = Math.max(0, Math.cos(a * D2R)), cy = Math.cos(yaw * D2R), sy = Math.sin(yaw * D2R);
   const scr = (x, y) => [o.x + (x * cr - y * sr) * k, o.y + (x * sr + y * cr) * k], P = ([x, y], z = 0) => scr(x * s, y + sp * z), P3 = (Xx, Y, Z) => { const x = Xx * cy + Z * sy, z = -Xx * sy + Z * cy, p = scr(x, Y + sp * z); p.push(z); return p; };
@@ -128,7 +128,7 @@ export function head(o) {
     const pd = `<path id="${id}" d="${curve([...A, ...B.reverse()], q.round ? [] : [N - 1, N])}"/>`; return { ink: W < lw * 1.6 ? `<g stroke-width="${R1(Math.max(1.6, W * 1.15))}">${pd}</g>` : pd, art: ar };
   };
   const pile = (L, ow = lw) => (L.length ? `<g fill="${INK}" stroke="${INK}" stroke-width="${R1(ow * 1.9)}" stroke-linejoin="round">${L.map((q) => q.ink).join("")}</g>${L.map((q) => q.art).join("")}` : "");
-  const env = { o, c, C, k, t, seed, a, s, lt, lw, li, small, big, P, P3, Pf, FM, seenF, at3, h, up, tR, hang, lock, pile, form, capOf, hemOf, lag, sway, at, scr, X, talk, jaw, cy, sy, front, mx0, LEFT, clipSkin: skD, sk, G, look: [(o.look?.[0] ?? 0) * s, o.look?.[1] ?? 0], blink: clamp(Math.max(o.blink ?? 0, X.shut)), rim };
+  const env = { K2: K, o, c, C, k, t, seed, a, s, lt, lw, li, small, big, P, P3, Pf, FM, seenF, at3, h, up, tR, hang, lock, pile, form, capOf, hemOf, lag, sway, at, scr, X, talk, jaw, cy, sy, front, mx0, LEFT, clipSkin: skD, sk, G, look: [(o.look?.[0] ?? 0) * s, o.look?.[1] ?? 0], blink: clamp(Math.max(o.blink ?? 0, X.shut)), rim };
   const H = c.hair ? c.hair(env) : c.woman ? sisterHair(env) : c.who === "baker" ? bakerHair(env) : c.who === "friar" ? fringe(env) : manHair(env);
   // ---- the face ----
   let f = "", over = "";

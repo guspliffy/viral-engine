@@ -137,7 +137,7 @@ function setUp(o, camY) {
   (o.dress ?? dressHands)(st, o); for (const Q of ["L", "R"]) ringOnHand(st, Q, o);
   return { o, st, mine, over, z, lx, Y, K, held };
 }
-const extra = (st, Q, H, o, K) => { const h = st.hands[Q]; h.curl = H.curl; h.spread = H.spread; if (h.curl === undefined) delete h.curl; if (H.held) h.thing = H.held; void o; void K; };
+const extra = (st, Q, H, o, K) => { const h = st.hands[Q]; h.curl = H.curl; h.spread = H.spread; if (h.curl === undefined) delete h.curl; if (H.held) h.thing = H.held; if (H.opts) h.opts = H.opts; void o; void K; };
 // the wedding ring sits on the ring finger of the LEFT hand: a band across the finger, seen on every hand that shows it
 function ringOnHand(st, Q, o) {
   const has = Q === (o.ringHand === "right" ? "R" : "L") && (st.P.who === "caterina" ? o.ring !== false : st.P.who === "matteo" ? o.ring === true : false), h = st.hands?.[Q]; if (!h) return; const before = h.held, thing = h.thing; if (!has && !thing && !h.parts) return;
