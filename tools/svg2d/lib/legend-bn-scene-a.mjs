@@ -42,13 +42,27 @@ const thumbMove = (s) => 0.5 + 0.5 * hz(s, 0.55, -1.57);
 // =====================================================================================================================================
 // THE FIRST PICTURE. 1A, 22B, 27B
 // =====================================================================================================================================
-const K1 = { pia: { x: 238, y: 768, k: 372, yaw: 54, roll: -3 }, bride: { x: 655, y: 588, k: 486, yaw: -58, roll: 17 }, luca: { x: 452, y: 765, k: 122, yaw: 62, roll: -4 }, hand: [172, 930] };
+// HER HAND ON PIA'S HEAD: the thumb along the cheek under the eye, three fingers spread over the dark hair, the gap twice as wide as the others and filled with the darkest hair (A1). press 0..1 = the fingertips press in
+const ONHAIR = (press = 0) => ({ c: [5, 4, 4, 5], p: [9 + 20 * press, 9 + 20 * press, 9, 10 + 20 * press], a: [26 - 7 * press, 3 - 2 * press, -9, -46 + 7 * press], th: [[.0, .6, .06], [.42, .8, .08]], grip: [.4, 0, .1] });
+const N2 = (v) => Math.round(v * 10) / 10;
+// the hair in the gap: one dark lock from the roots of the two fingers out over their tips, a few strands in it. h = the hand (F)
+function gapHair(h, k, dark, strand, len = 1) {
+  const A = h.F[1], B = h.F[3], m = (u, v) => { const a = A.at(Math.min(1, v)), b = B.at(Math.min(1, v)), q = [lerp(a[0], b[0], u), lerp(a[1], b[1], u)], c = h.T(.2, -.1), x = Math.max(0, v - 1) + 0; return [q[0] + (q[0] - c[0]) * x, q[1] + (q[1] - c[1]) * x]; };
+  const E0 = m(0, 1.0), E1 = m(.5, 1.0 + .34 * len), E2 = m(1, 1.0), q = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)], j = (...L) => L.map((p) => p.map(N2).join(" ")).join(" ");
+  const c = `M${j(m(0, 0))}L${j(m(0, .9))}Q${j(E0, m(.2, 1.0 + .3 * len))}Q${j(m(.3, 1.0 + .16 * len), E1)}Q${j(m(.62, 1.0 + .16 * len), m(.8, 1.0 + .26 * len))}Q${j(E2, m(1, .9))}L${j(m(1, 0))}L${j(h.T(.1, -.1))}Z`; void q;
+  return `<path d="${c}" fill="${dark}" stroke="${dark}" stroke-width="${N2(.05 * k)}" stroke-linejoin="round"/>` + [.2, .4, .62, .82].map((u, i) => { const a = m(u, .45), b = m(u + .02 * (i % 2 ? 1 : -1), .8), e = m(u, 1.04 + .12 * len); return `<path d="M${a.map(N2).join(" ")}Q${b.map(N2).join(" ")} ${e.map(N2).join(" ")}" fill="none" stroke="${strand}" stroke-width="${N2(.022 * k)}" stroke-linecap="round" opacity=".8"/>`; }).join("");
+}
+// the healed stump, rosy, with its own dark line, so it is seen at phone size
+const stumpArt = (h, k) => { const f = h.F[2], a = f.at(0), b = f.at(1), g = Math.atan2(b[1] - a[1], b[0] - a[0]), r = .125 * k, p = [b[0] + Math.cos(g) * .07 * k, b[1] + Math.sin(g) * .07 * k], q = [a[0] + Math.cos(g) * .02 * k, a[1] + Math.sin(g) * .02 * k], cap = (w, c, d = 0) => `<path d="M${N2(lerp(q[0], p[0], d))} ${N2(lerp(q[1], p[1], d))}L${N2(p[0])} ${N2(p[1])}" stroke="${c}" stroke-width="${N2(w)}" stroke-linecap="round"/>`; return cap(2 * r + .075 * k, INK, .55) + cap(2 * r, mix(M.stump, M.stumpS, .15), .5) + `<path d="M${N2(p[0] - Math.sin(g) * r * .5)} ${N2(p[1] + Math.cos(g) * r * .5)}Q${N2(p[0] + Math.cos(g) * r * .8)} ${N2(p[1] + Math.sin(g) * r * .8)} ${N2(p[0] + Math.sin(g) * r * .5)} ${N2(p[1] - Math.cos(g) * r * .5)}" fill="none" stroke="${M.stumpS}" stroke-width="${N2(.035 * k)}" stroke-linecap="round"/>`; };
+const K1 = { pia: { x: 238, y: 768, k: 372, yaw: 42, roll: -3 }, bride: { x: 655, y: 588, k: 486, yaw: -58, roll: 17 }, luca: { x: 452, y: 765, k: 122, yaw: 62, roll: -4 }, hand: [208, 898] };
 function keyF(q) {
   const t = q.t, old = q.old ? 1 : 0, R = kit(old ? "KEY50" : "KEY", t, { flick: q.flick ?? flick(t), old }), who = old ? "grandson" : "luca", st = q.stroke ?? 0, e = sm(st);
   const L = PP.person(who, { ...K1.luca, t: q.tBack ?? t, pose: "sitTurned", expr: "laugh", legs: false, white: q.white, age: q.age, ...q.luca });
   const p = PP.person(old ? "oldPia" : "pia", { ...K1.pia, t, pose: "stiff", expr: old ? "silent" : "stiff", sick: old ? undefined : q.sick ?? 0.5, plaitZ: [0, -0.62], ...q.pia });
-  const b = PP.person("bride", { ...K1.bride, t, pose: "strokeKey", handScale: 1.12, bow: -12, expr: { name: "kind", open: 0.6 }, look: [-0.4, 0.5], idle: 0, blink: 0, hands: { L: { at: [514, 990], z: -0.1, pose: "rest", aim: [-0.9, 0.05, 0.1], palm: "down", view: "back", over: false, pole: [0.05, 1, 0], opts: { scale: 0.62 } } }, at: [K1.hand[0] - 6 + 10 * e, K1.hand[1] - 22 + 46 * e], ...q.bride });
-    return R.back + scrim(0.2, mix(M.limeD, INK, 0.75)) + L.front + R.mid + L.hands + BP.fruitBowl({ x: 425, y: 1082, w: 96, kind: "mixed" }) + R.light + p.front + p.hands + b.front + b.hands + cuff(b, 134, 96, 24) + (q.over ? q.over({ L, p, b, R }) : "") + R.front + glow(430, 760, 760, 0.1);
+  let H = null; const palm = [K1.hand[0] + 8 * e, K1.hand[1] - 16 + 40 * e];
+  const b = PP.person("bride", { ...K1.bride, t, pose: "strokeKey", bow: -12, expr: { name: "kind", open: 0.6 }, look: [-0.4, 0.5], idle: 0, blink: 0, hands: { L: { at: [514, 990], z: -0.1, pose: "rest", aim: [-0.9, 0.05, 0.1], palm: "down", view: "back", over: false, pole: [0.05, 1, 0], opts: { scale: 0.62 } }, R: { at: palm, z: 0.95, pose: "relax", aim: [-0.46, -0.89, 0.06], palm: "away", view: "back", pole: [0.35, 1, 0.35], opts: { pose: ONHAIR(q.press), scale: 1.12, more: { mid: (h) => { H = h; return ""; }, post: [, , (h) => stumpArt(h, h.k)] } } } }, ...q.bride });
+  const lock = H ? gapHair(H, H.k, old ? mix(M.greyS, INK, 0.72) : mix(M.plaitS, INK, 0.72), old ? mix(M.greyS, INK, 0.3) : mix(M.plaitS, INK, 0.25)) : "";
+    return R.back + scrim(0.2, mix(M.limeD, INK, 0.75)) + L.front + R.mid + L.hands + BP.fruitBowl({ x: 425, y: 1082, w: 96, kind: "mixed" }) + R.light + p.front + p.hands + b.front + lock + b.hands + cuff(b, 134, 96, 24) + (q.over ? q.over({ L, p, b, R }) : "") + R.front + glow(430, 760, 760, 0.1);
 }
 
 // the cuff of her sleeve lies over the wrist of the stroking hand
@@ -60,10 +74,16 @@ function pairHands({ x, y, k, t, u = 1, age = 0, glove = false, by = "luca", him
   return { his: BH.sleeveArt({ who: by, from: wa, dir: dir(wa, himE), k: k * 1.06, elbow: himE }), hers: darker(BH.sleeveArt({ who: "bride", from: wb, dir: dir(wb, herE), k: k * 0.98, elbow: herE }), shade), svg: H.svg, wa, wb };
 }
 // THE HAND ON THE CHEEK. 1B, 22C
+// her bare left hand, big, on dark hair (the same hand as in keyF). dir = where the arm leaves to; gold = the years run up into the fingers
+function hairHand({ x, y, k, ang, dir, press = 0, stroke = 0, gold = 0, t, dark, strand }) {
+  const e = sm(stroke), X = x + k * 0.1 * e, Y = y + k * (0.24 * e + 0.008 * Math.sin(t * 1.3)), h = drawHand({ x: X, y: Y, k, ang: ang - 5 * e, hand: "L", view: "back", gap: true, pose: ONHAIR(press), lenAll: 0.97, thick: 1.05, skin: handSkin("bride"), fdir: dir + 180, post: [, , (g) => stumpArt(g, k)] }), W = h.at.wrist, pol = (p, a, r) => [p[0] + Math.cos(a * PR.D2R) * r, p[1] + Math.sin(a * PR.D2R) * r];
+  let g = ""; if (gold > 0.004) g = [4, 0, 1, 3].map((i, n) => BH.veinLight({ P: [pol(W, dir, 3.2 * k), pol(W, dir, 1.5 * k), pol(W, dir, 0.4 * k), h.T(-0.3, 0.04 * (i === 3 ? -2 : 1)), h.T(0.12, [0.2, 0.06, 0, -0.24, 0.26][i]), h.F[i].at(0.08), h.F[i].at(0.5), h.F[i].at(0.97)], u: clamp(gold * 1.12 - n * 0.035), k, t, seed: n + 1, forks: n === 2 ? 3 : 2, w: n === 2 ? 1.25 : 0.9 })).join("");
+  return { svg: gapHair(h, k, dark ?? mix(M.plaitS, INK, 0.72), strand ?? mix(M.plaitS, INK, 0.25)) + h.svg + BH.sleeveArt({ who: "bride", from: pol(W, dir, 0.3 * k), dir, k }) + g, at: h.at };
+}
 function nearF(q) {
-  const t = q.t, R = kit("HANDNEAR", t), p = P("pia", "HANDNEAR", { x: 508, yaw: 47, t, pose: "stiff", expr: "sideEye", sick: 0.5, ...q.pia }), b = P("bride", "HANDNEAR", { x: 1100, t, expr: "kind", idle: 0, blink: 0, hands: { L: { free: true }, R: { free: true } }, ...q.bride });
-  const h = BH.cheekHand({ holeA: 0.95, x: 404, y: 1112, k: 272, t, stroke: q.stroke ?? 0, spread: q.spread ?? 1, gold: q.gold ?? 0 });
-  return R.back + scrim(0.14, mix(M.limeD, INK, 0.7)) + (q.behind ?? "") + R.mid + p.front + p.hands + b.front + h.svg + (q.over ?? "") + R.front + R.light;
+  const t = q.t, R = kit("HANDNEAR", t), p = P("pia", "HANDNEAR", { x: 372, y: 905, k: 610, yaw: 40, t, pose: "stiff", expr: "sideEye", sick: 0.5, ...q.pia }), b = P("bride", "HANDNEAR", { x: 868, y: 560, k: 690, yaw: -42, roll: 17, t, expr: "kind", look: [-0.85, 0.75], idle: 0, blink: 0, hands: { L: { free: true }, R: { free: true } }, ...q.bride });
+  const h = hairHand({ x: 300, y: 1145, k: 235, ang: 243, dir: 58, t, press: q.press ?? 0, stroke: q.stroke ?? 0, gold: q.gold ?? 0 });
+  return R.back + scrim(0.14, mix(M.limeD, INK, 0.7)) + (q.behind ?? "") + R.mid + b.front + p.front + p.hands + h.svg + (q.over ?? "") + R.front + R.light;
 }
 
 // SHE BENDS DOWN INTO THE PICTURE. 2A, 27A
@@ -87,10 +107,11 @@ SHOT[1] = (t, x) => {
       pia: { look: tk(s, [[0.3, [0.75, -0.35]], [0.55, [-0.35, 0.75]]]), blink: 0, idle: 0.25 },
       bride: { expr: { name: "kind", open: 0.6 + 0.05 * hz(s, 0.2) } } }));
   }
-  const q = t - x.f0, d = x.f1 - x.f0, a = w(x, "L01", "little") - (x.f0 - x.t0);
-  return cam(lerp(1.0, 1.08, sm(q / d)), [360, 1050], nearF({ t, stroke: 0.25 + 0.6 * seg(q, 0, d), spread: 0.86 + 0.14 * seg(q, 0.3, 1.3),
-    pia: { look: tk(q, [[a - 0.35, [-0.35, 0.95]], [a, [-0.6, 0.95]], [a + 0.6, [-0.6, 0.95]], [a + 0.85, [0.9, -0.5]]]), idle: 0.3, blink: 0 },
-    bride: { expr: ex(q, [[0, "kind"], [a + 0.5, "sweet", 0.6]]) } }));
+  // the threat: her two eyes stand on Pia without a blink, the smile stays; on "seen it" three fingertips press into the hair, Pia's eyes go to the gap and stay there
+  const q = t - x.f0, d = x.f1 - x.f0, a = w(x, "L01", "seen") - (x.f0 - x.t0), pr = seg(q, a - 0.06, a + 0.2);
+  return cam(lerp(1.0, 1.09, sm(q / d)), [380, 1000], nearF({ t, stroke: 0.1 + 0.55 * seg(q, 0, a), press: pr * (1 - 0.2 * seg(q, a + 0.3, a + 0.7)),
+    pia: { look: tk(q, [[0.1, [0.85, -0.55]], [a - 0.05, [0.85, -0.55]], [a + 0.12, [-0.75, 0.75]]]), expr: ex(q, [[0, "stiff"], [a, "afraid", 0.25]]), x: 372 - 5 * pr, idle: 0.3 * (1 - pr), blink: 0 },
+    bride: { look: [-0.85, 0.72], roll: 17 + 2.5 * sm(q / d), expr: { from: { name: "waits", open: 1.0 }, to: { name: "waits", open: 1.12, low: 0.16, bi: -0.012, ms: 0.78 }, u: seg(q, a - 0.5, a + 0.3) } } }));
 };
 
 // =====================================================================================================================================
@@ -99,10 +120,11 @@ SHOT[1] = (t, x) => {
 const shhMove = (t, x, m, old) => { const s = x.s, k = s - m; return cam(lerp(1, 1.06, sm(s / 1.4)), [560, 1000], shhF({ t, old, drop: out3(s, -0.06, 0.35), up: seg(s, m - 0.05, m + 0.28), bride: { talk: x.talk(old ? "L29" : "L02", t), roll: tk(s, [[0.1, 11], [0.5, 6]]), look: tk(s, [[0, [-0.2, 0.8]], [0.5, [-0.45, 0.75]]]), past: undefined }, pia: { roll: 1.5 * bump(k, 0.1, 0.7) } }), 0, 0); };
 SHOT[2] = (t, x) => {
   if (x.framing === "A") return shhMove(t, x, mk(x, "shh2"), 0);
-  const q = t - x.f0, d = x.f1 - x.f0, on = x.mark("lips2") - x.f0, sec = x.word("L02", 3) - x.f0, end = x.voEnd("L02") - x.f0, tap = bump(q, sec, 0.24) + bump(q, sec + 0.3, 0.24);
-  const R = kit("PIALIPS", t), p = P("pia", "PIALIPS", { t, pose: "near", expr: "afraid", sick: 0.5, blink: bump(q, 0.55, 0.16), look: tk(q, [[on, [0.8, 0.6]], [on + 0.25, [0.75, -0.75]]]), headYaw: 24 + 3.5 * hz(q, 1.7) * bump(q, end - 0.55, 0.9), pitch: 4 * bump(q, end + 0.0, 0.5), idle: 0.5 });
-  const m = p.at.mouth, h = BH.hushFinger({ on: "pia", u: seg(q, on - 0.3, on + 0.06), t }), tip = h.at.tip, goal = [m[0] + 6 + 26 * tap, m[1] - 6 * tap], full = BH.hushFinger({ on: "pia", u: 1, t }).at.tip; void tip;
-  return cam(lerp(1, 1.08, sm(q / d)), [500, 1020], R.back + R.mid + p.front + p.hands + G(h.svg, `translate(${f1(goal[0] - full[0])} ${f1(goal[1] - full[1])})`) + R.front + R.light);
+  // the glove that comes in is her LEFT one: its ring finger is empty, hangs flat and creased beside the others and swings
+  const q = t - x.f0, d = x.f1 - x.f0, on = x.mark("lips2") - x.f0, W = (n) => x.word("L02", n) - x.f0, sec = W(3), lit = W(4), tap = bump(q, sec, 0.24) + bump(q, sec + 0.3, 0.24), dn = seg(q, lit - 0.04, lit + 0.14), gulp = bump(q, lit + 0.42, 0.42), inn = seg(q, on - 0.3, on + 0.06), trem = dn * (1 - seg(q, lit + 1.1, lit + 1.6));
+  const R = kit("PIALIPS", t), p = P("pia", "PIALIPS", { t, pose: "near", x: 430 + 2.2 * trem * hz(t, 9), y: 868 + 7 * gulp, expr: ex(q, [[0, "afraid"], [lit, { name: "afraid", open: 1.05, low: 0.1, bi: 0.066 }, 0.2]]), sick: 0.5, blink: bump(q, 0.55, 0.16), look: tk(q, [[on, [0.8, 0.6]], [on + 0.25, [0.75, -0.75]], [lit - 0.04, [0.75, -0.75]], [lit + 0.14, [0.6, 0.98]]]), headYaw: 24 + 2.5 * hz(q, 1.7) * bump(q, on, 1.2), pitch: 6 * dn + 5 * gulp, idle: 0.5 * (1 - dn) });
+  const m = p.at.mouth, k = 262, go = 1 - inn, ang = 196 - 8 * go, dir = 26, swing = (9 + 20 * pulse(q, on, 1.1, 0.02) + 12 * pulse(q, sec, 0.6) + 12 * pulse(q, sec + 0.3, 0.6)) * Math.sin(q * 7.4) + 16 * go, o = { k, ang, hand: "L", view: "back", gap: true, glove: true, swing, pose: { c: [0, 34, 40, 58], p: [3, 44, 40, 62], a: [3, -1, -6, -13], th: [[0, 0.5, 0.26], [0.3, 0.42, 0.42]], grip: [0.4, 0, 0.1] }, fdir: dir + 180 }, r0 = rigHand({ ...o, x: 0, y: 0 }).F[0].at(1), goal = [m[0] + 8 + 26 * tap + 760 * go, m[1] - 4 - 5 * tap + 300 * go], h = drawHand({ ...o, x: goal[0] - r0[0], y: goal[1] - r0[1] }), wr = h.at.wrist, cD = Math.cos(dir * PR.D2R), sD = Math.sin(dir * PR.D2R);
+  return cam(lerp(1, 1.12, sm(q / d)), [560, 1130], R.back + R.mid + p.front + p.hands + h.svg + BH.sleeveArt({ who: "bride", from: [wr[0] + cD * 0.3 * k, wr[1] + sD * 0.3 * k], dir, k }) + R.front + R.light);
 };
 
 // =====================================================================================================================================
