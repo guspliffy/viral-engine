@@ -16,7 +16,7 @@
 //   "wood"       BEHIND    at.wood = [x, y, w] for woodArm(): draw it between g.back and g.hands. One cut, no way in
 //   "hug"        GOWN      u 0 the cloth in her arms .. 1 pressed to her face (.9 s), brings its own cloth (no gownFolded)
 //   "broomDown"  TAKE, QUESTION | "swap" CHANGE: u 0-.5 leaves the broom, .45-.9 takes the rake (2.4 s) | "finger" FINGER: u, 1.6 s
-//   "stove"      STOVE     u 0 from behind .. .9 head alone round to us (the shoulders follow late), 1.6 s. hairTone 1 at u 0 -> 0 while she turns (u .35-.7). It wears gown + braids by itself
+//   "stove"      STOVE     u 0 from behind .. .9 head alone round to us (the shoulders follow late), 1.6 s. hairTone 1 at u 0 -> 0 while she turns (u .35-.7). It wears gown + braids by itself. Her black hand is hidden in front of her until she turns (at.gripR = the spoon's place, draw the spoon BEHIND g.back)
 //   wear "grey" | "gown" (default by pose)     hairDo "loose" | "braids"     hairTone 0 ash-white .. 1 wheat-blond
 //   expr "sweet" | "tilt" (listens) | "ask" + talk 0..1 | "wide" (3) | "watch" (15B, 16) | "still" (22) | "kind" (34, 35) | { from, to, u }        look: [x, y] -1..1      red 0..1: a red bow in each pupil (15B)      flames 0..1
 //   bodyYaw (else by pose), sway -1..1 (hair and skirt lag, for when she moves), light: { at: [x, y], warm 0..1 } | null (default: PP fireAt / the warm door), rim 0..1
@@ -75,7 +75,7 @@ const POSES = {
   broomDown: { view: "TAKE", f: (c) => { const q = c.o.at === "QUESTION"; return { body: 4, L: { ...c.on("broom", q ? .95 : .55), over: true }, R: { ...c.on("broom", q ? 1.42 : 1.02), over: true, elbowAt: q ? undefined : [.3, 1.42] } }; } },
   swap: { view: "CHANGE", f: (c) => ({ body: -6, L: { ...mixHand(c.on("broom", .75), hang(-1), sm(.12, .5, c.u), [-1.0, 1.4]), elbow: lerp(-1, 1, sm(.12, .5, c.u)) }, R: { ...mixHand(hang(1), c.on("rake", .72), sm(.45, .9, c.u), [1.0, 1.4]), elbow: lerp(-1, 1, sm(.45, .9, c.u)) } }) },
   finger: { view: "FINGER", f: (c) => ({ body: 2, L: c.on("rake", .74), R: mixHand({ ...hang(1), pose: "one", dir: 60 }, { at: c.h(c.V.hand), pose: "one", dir: -88, w: .32, flip: -1, u: sm(.5, 1, c.u) }, sm(0, .85, c.u), [1.05, 1.35]), topR: true, eR: lerp(-1, 1, sm(0, .6, c.u)), eRat: [.74, 1.3, sm(.3, .9, c.u)] }) },
-  stove: { view: "STOVE", f: (c) => { const v = late(c.u), s = c.st; return { body: lerp(162, 128, sm(.6, 1, v)), headYaw: lerp(168, 22, sm(.06, .88, c.u)), headRoll: lerp(0, -12, sm(.3, .95, c.u)), L: { ...hang(-1, -.06), under: true }, R: { at: [.88 + .035 * cos(s), 1.02 + .02 * sin(s)], pose: "grip", axis: 64 + 6 * cos(s), under: false, elbow: 1, stir: true } }; } },
+  stove: { view: "STOVE", f: (c) => { const v = late(c.u), s = c.st; return { body: lerp(162, 128, sm(.6, 1, v)), headYaw: lerp(168, 22, sm(.06, .88, c.u)), headRoll: lerp(0, -12, sm(.3, .95, c.u)), L: { ...hang(-1, -.06), under: true }, R: { at: [lerp(.16, .9, sm(.35, .9, c.u)) + .035 * cos(s), lerp(1.3, 1.02, sm(.35, .9, c.u)) + .02 * sin(s)], pose: "grip", axis: 64 + 6 * cos(s), under: true, elbowAt: [.62, 1.32], stir: true } }; } },
 };
 const lerp2 = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)];
 export const POSE_NAMES = Object.keys(POSES);
@@ -88,10 +88,10 @@ export function girl(o0 = {}) {
   const P = Q.f({ V, g, h, on, u: clamp(u), t, o, yaw: o.yaw, stroke: o.stroke, st: (o.stir ?? t * .55) * 2 * PI }), tw = clamp(P.turn ?? 0), y = o.y + (P.dy ?? 0) * k;
   // where the light comes from: the fire of the framing, or the warm door
   const lt = o.light === null ? null : o.light ?? { at: V.fireAt ?? [V.doorEdge ?? (V.set === "out" ? (V.door ? V.door[0] : -200) : 0), y + 1.1 * k], warm: V.mood === "yard" ? (V.fireAt || V.doorEdge ? .85 : .25) : V.mood === "ember" ? .75 : V.mood === "morning" ? .5 : .8 };
-  let defs = H.grainDef(), L = null; if (lt && lt.warm > .02) { const s = sign(lt.at[0] - x) || -1, id = uid("w"), ic = uid("i"); defs += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${r1(x + s * .82 * k)}" y1="${r1(y + 1.9 * k)}" x2="${r1(x - s * .12 * k)}" y2="${r1(y + 1.35 * k)}"><stop offset="0" stop-color="${E.rimFire}" stop-opacity="${r1(4.3 * lt.warm) / 10}"/><stop offset=".45" stop-color="${E.rimFire}" stop-opacity="${r1(1.8 * lt.warm) / 10}"/><stop offset="1" stop-color="${E.rimFire}" stop-opacity="0"/></linearGradient><linearGradient id="${ic}" gradientUnits="userSpaceOnUse" x1="${r1(x - s * .8 * k)}" y1="0" x2="${r1(x - s * .1 * k)}" y2="0"><stop offset="0" stop-color="${M.waxD}" stop-opacity=".55"/><stop offset="1" stop-color="${M.waxD}" stop-opacity="0"/></linearGradient>`; L = (d) => fill(d, `url(#${ic})`) + fill(d, `url(#${id})`); }
+  let defs = H.grainDef(), L = null; if (lt && lt.warm > .02) { const s = sign(lt.at[0] - x) || -1, id = uid("w"), ic = uid("i"); defs += `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${r1(x + s * .82 * k)}" y1="${r1(y + 1.9 * k)}" x2="${r1(x - s * .12 * k)}" y2="${r1(y + 1.35 * k)}"><stop offset="0" stop-color="${E.rimFire}" stop-opacity="${r1((V.doorEdge ? 8.4 : 4.3) * lt.warm) / 10}"/><stop offset=".45" stop-color="${E.rimFire}" stop-opacity="${r1((V.doorEdge ? 3.6 : 1.8) * lt.warm) / 10}"/><stop offset="1" stop-color="${E.rimFire}" stop-opacity="0"/></linearGradient><linearGradient id="${ic}" gradientUnits="userSpaceOnUse" x1="${r1(x - s * .8 * k)}" y1="0" x2="${r1(x - s * .1 * k)}" y2="0"><stop offset="0" stop-color="${M.waxD}" stop-opacity=".55"/><stop offset="1" stop-color="${M.waxD}" stop-opacity="0"/></linearGradient>`; L = (d) => fill(d, `url(#${ic})`) + fill(d, `url(#${id})`); }
   const yawH = P.headYaw ?? (tw ? lerp(o.yaw, sign(o.yaw || 1) * -6, tw) : o.yaw), rollH = (P.headRoll ?? o.roll) + 15 * tw, hy = y - .2 * k * tw, hx = x + .05 * k * tw, S = o.sway ?? 0;
   const BV = B.bodyView({ x, y, k, yaw: o.bodyYaw ?? P.body, lean: P.lean ?? 0, sway: (P.sway ?? 0) + S }), dk = lt ? -sign(lt.at[0] - x) : 1, C = { L, t, dark: dk > 0 ? 1 : -1 }, G = wear === "gown", floor = o.y + (V.floor ? (V.floor - g.y) / g.k * k : 99 * k);
-  const gulp = o.bun != null && o.bun > .4 ? (o.bun - .4) / .6 : null, hv = H.headView({ x: hx, y: hy, k, yaw: yawH, roll: rollH, pitch: o.pitch }).p([0, .3, -.06]), nk = B.neck(BV, tw > 0 ? [lerp(hv[0], hx - .03 * k, tw), lerp(hv[1], hy + .36 * k, tw)] : hv, { ...C, twist: tw, bulge: gulp, chest: !G }), behind = cos(yawH * D) < -.15;
+  const gulp = o.bun != null && o.bun > .4 ? (o.bun - .4) / .6 : null, hv = H.headView({ x: hx, y: hy, k, yaw: yawH, roll: rollH, pitch: o.pitch }).p([0, .3, -.06]), nk = B.neck(BV, tw > 0 ? [lerp(hv[0], hx - .03 * k, tw), lerp(hv[1], hy + .36 * k, tw)] : hv, { ...C, twist: tw, bulge: gulp, chest: !G, sun: o.hairTone }), behind = cos(yawH * D) < -.15;
   const hd = H.girlHead({ ...o, neckIn: behind ? nk : "", x: hx, y: hy, k, yaw: yawH, roll: rollH, light: lt, bun: o.bun, sway: S + (P.sway ?? 0) * .22, hairLen: o.hairLen ?? 1, cut: o.cut ?? 1990 });
   const small = k < 150, top1 = o.y + .84 * k, cut = P.bust || y + 2 * k > 1980 ? 2.4 : null;
   // arms
@@ -108,7 +108,7 @@ export function girl(o0 = {}) {
   const draw = (side, cap = true) => { const r = arms[side]; return r.arm + (G ? seam(r.S) : cap ? B.shoulderCap(BV, r.S, r.E, C) : ""); };
   let back = defs + hd.back, front = "", hands = "";
   const isGrip = (r) => r.a.pose === "grip" || r.a.hands;
-  for (const s of ["L", "R"]) if (arms[s]?.under) back += draw(s, false) + (isGrip(arms[s]) ? "" : arms[s].hand);
+  for (const s of ["L", "R"]) if (arms[s]?.under) back += draw(s, false) + arms[s].hand;
   const opts = { ...C, to: cut ?? undefined }; let seat = null;
   const lows = () => { let q = ""; for (const s of ["L", "R"]) { const r = arms[s]; if (r && !r.under && r.low) q += draw(s, false) + (isGrip(r) ? "" : r.hand); } return q; };
   if (P.sit) { seat = B.seat(BV, C); back += seat.feet + seat.svg; const BD = { ...opts, to: 1.75 }; back += B.dress(BV, BD); } else { if (!cut) back += B.feet(BV, { ...C, ...(P.legs ?? {}) }); back += G ? `<g id="${gid}">${B.gown(BV, opts)}</g>` : B.dress(BV, opts); }
@@ -119,7 +119,7 @@ export function girl(o0 = {}) {
   const face = hd.front + braid;
   if (o.headFront ?? (pose === "sweepLow" || (o0.at ?? Q.view) === "FACE0")) front += face; else back += face;   // headFront: the head comes after the tool she holds
   if (P.cloth) { const c = P.cloth; front += B.cloth({ x: x + c.at[0] * k, y: y + c.at[1] * k, w: c.w * k, t, L }); }
-  for (const s of ["L", "R"]) { const r = arms[s]; if (!r) continue; if (r.top) front += draw(s, !P.cloth) + r.hand; else if (isGrip(r) || (r.a.over && !r.under)) hands += r.hand; }
+  for (const s of ["L", "R"]) { const r = arms[s]; if (!r) continue; if (r.top) front += draw(s, !P.cloth) + r.hand; else if (!r.under && (isGrip(r) || r.a.over)) hands += r.hand; }
   logHead({ owner: "girl", head: [hx, hy], rot: rollH, headH: k, headW: k * .72, jaw: hd.at.neck, neckTop: hd.at.neck, neckBase: BV.scr(0, .7), view: abs(yawH) > 120 ? "back" : abs(yawH) > 60 ? "side" : "front", hidden: true });
   const at = { ...hd.at, neckBase: BV.scr(0, .7), gripL: arms.L ? gripOf(arms.L, x, y, k) : null, gripR: arms.R ? gripOf(arms.R, x, y, k) : null, elbowL: arms.L?.E, elbowR: arms.R?.E, wood: P.wood ? [x + P.wood[0] * k, y + P.wood[1] * k, 1.16 * k] : null, floor: y + 4.1 * k, ties: tie, cloth: P.cloth ? [x + P.cloth.at[0] * k, y + P.cloth.at[1] * k, k] : null };
   H.grainOff(); back = lean1(back); return { back, front, hands, svg: back + front + hands, at, miss };
