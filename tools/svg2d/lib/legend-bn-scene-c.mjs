@@ -91,9 +91,9 @@ function strand(u, t) {
   return `<path d="${path(sd(1).concat(sd(-1).reverse()))}" fill="${mix(M.hair ?? INK, INK, 0.55)}" stroke="${INK}" stroke-width="3" stroke-linejoin="round"/><path d="${path(sd(0.35).concat(sd(0).reverse()))}" fill="${mix(E.rim ?? "#a8b4ff", INK, 0.45)}" opacity=".8"/>`;
 }
 SHOT[19] = (t, x) => {
-  const s = x.s, B = x.marks("bench19").map((m) => m - x.t0), on = x.word("L21", 0) - x.t0, off = x.voEnd("L21") - x.t0, talk = x.talk("L21", t), hit = B.reduce((a, b) => { const v = shake(s, b + 0.37, 6, 0.22); return [a[0] + v[0], a[1] + v[1]]; }, [0, 0]);
+  const s = x.s, B = x.marks("bench19").map((m) => m - x.t0), on = x.word("L21", 0) - x.t0, off = x.voEnd("L21") - x.t0, talk = x.talk("L21", t), tk1 = [-3, -2, -1, 0, 1, 2, 3].reduce((n, i) => n + x.talk("L21", t + i * 0.028), 0) / 7, near1 = clamp((s - 0.1) / 1.2), J = (f, p) => 0.018 * hz(s, f, p) + 0.01 * hz(s, f * 1.7, p), PW = { x: 292, y: 1200, k: 230 }, hd = (dx, dy, f, p, aim) => ({ at: [PW.x + (dx + J(f, p)) * PW.k, PW.y + (dy + J(f + 1.3, p + 1)) * PW.k], z: 0.95, pose: "spread", aim, palm: "away", view: "palm" }), hit = B.reduce((a, b) => { const v = shake(s, b + 0.37, 6, 0.22); return [a[0] + v[0], a[1] + v[1]]; }, [0, 0]);
   const fall = [B[0], B[1], B[2], B[3], B[3] + 0.18].map((b) => lin(s, b, b + 0.6)), low = tk(s, [[0, 0.25], [1.25, 0.9], [x.d, 1]]);
-  return cam(lerp(1, 1.09, sm(s / x.d)), [430, 1150], overF({ t, fall, run: lin(s, 0, 1.6), touch: lin(s, off - 0.05, off + 0.6), beast: { lean: low, talk, look: [-0.7, 0.85] }, pia: { roll: tk(s, [[0, -6], [1.2, -13], [x.d, -15]]), pitch: -18, shake: lerp(1, 0.3, seg(s, on, off)) } }), ...hit);
+  return cam(lerp(1, 1.09, sm(s / x.d)), [430, 1150], overF({ t, fall, run: lin(s, 0, 1.6), touch: lin(s, off - 0.05, off + 0.6), beast: { lean: low, talk: clamp(tk1 + (tk1 > 0.05 ? 0.1 * hz(s, 3.3) : 0)), look: [-0.7, 0.85] }, pia: { roll: tk(s, [[0, -2], [1.3, -14], [x.d, -17]]), pitch: tk(s, [[0, -4], [1.3, -22], [x.d, -26]]), shake: lerp(1, 0.5, seg(s, on, off)), hands: { L: hd(-0.3, 1.2 - 0.1 * near1, 8.5, 0, [-0.2, -0.95, 0.2]), R: hd(0.56, 1.22 - 0.12 * near1, 9.2, 2, [0.25, -0.93, 0.2]) } } }), ...hit);
 };
 
 // =====================================================================================================================================
@@ -123,9 +123,9 @@ const coughHands = (o, u, c) => { const a = sm(u / 0.85), y = o.y + 26 * c, p = 
 SHOT[21] = (t, x) => {
   const s = x.s, C = x.marks("cough").map((m) => m - x.t0);
   if (x.framing === "A") {
-    const R = CH.church("PIACOUGH", { t, smoke: 0.5 }), W = V.PIACOUGH.who.pia, c = C.reduce((a, b) => a + pulse(s, b, 0.24, 0.04), 0), u = lin(s, C[0] - 0.46, C[0] + 0.02);
-    const p = P("pia", { ...W, y: W.y + 26 * c, roll: 2 + 5 * c, t, pose: "cough", u, sick: 1, wet: 0, hands: coughHands(W, u, c), expr: ex(s, [[0, "asks"], [C[0] - 0.06, "coughs", 0.09], [C[1] + 0.22, "shock", 0.12]]), talk: 0.5 * pulse(s, 0.1, 0.4, 0.1), bow: 10 * c, pitch: 14 * c, look: [0.1, 0.1] });
-    return cam(lerp(1, 1.06, sm(s / (x.f1 - x.t0))), [540, 1000], R.back + R.mid + p.svg + R.front + R.light, 0, 6 * c);
+    const R = CH.church("PIACOUGH", { t, smoke: 0.5 }), W = V.PIACOUGH.who.pia, c = C.reduce((a, b) => a + pulse(s, b, 0.24, 0.04), 0), u = lin(s, C[0] - 0.46, C[0] + 0.02) - 0.34 * seg(s, C[1] + 0.14, C[1] + 0.36), red = seg(s, C[1] + 0.1, C[1] + 0.2);
+    const p = P("pia", { ...W, y: W.y + 26 * c, roll: 2 + 5 * c, t, pose: "cough", u, sick: 1, wet: 0, hands: coughHands(W, u, c), expr: ex(s, [[0, "asks"], [C[0] - 0.06, "coughs", 0.09], [C[1] + 0.22, "shock", 0.12]]), talk: 0.5 * pulse(s, 0.1, 0.4, 0.1), bow: 10 * c, pitch: 14 * c, look: [0.1, 0.1 + 0.6 * seg(s, C[1] + 0.2, C[1] + 0.36)] }), [mx, my] = p.at.mouth, e = [mx - 0.085 * W.k, my + 0.004 * W.k], lip = red < 0.02 ? "" : `<g opacity="${r1(red)}"><path d="M${r1(e[0] + 16)} ${r1(e[1] - 5)}Q${r1(e[0] - 6)} ${r1(e[1] - 8)} ${r1(e[0] - 9)} ${r1(e[1] + 5)}Q${r1(e[0] - 9)} ${r1(e[1] + 20)} ${r1(e[0] - 5)} ${r1(e[1] + 27)}Q${r1(e[0] + 2)} ${r1(e[1] + 16)} ${r1(e[0] + 16)} ${r1(e[1] + 5)}Z" fill="${E.cough}"/></g>`;
+    return cam(lerp(1, 1.06, sm(s / (x.f1 - x.t0))), [540, 1000], R.back + R.mid + p.front + lip + p.hands + R.front + R.light, 0, 6 * c);
   }
   const q = t - x.f0, m = x.mark("red21") - x.f0, R = CH.church("PALM", { t });
   return cam(lerp(1.04, 1.16, sm(q / (x.f1 - x.f0))), V.PALM.spot, R.back + R.mid + BH.palmSpot({ u: lerp(0.12, 1, seg(q, m - 0.22, m + 0.2)), t }).svg + R.front + R.light);
