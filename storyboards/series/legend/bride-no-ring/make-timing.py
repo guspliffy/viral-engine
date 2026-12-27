@@ -10,7 +10,7 @@ GAP = {"L01": [0.4], "L02": [0.5, 0.2], "L03": [0.35], "L04": [0.25], "L05": [0.
 S = [
  (1, "KEY", "feast", 4.2, .3, [("L01", .12)], [("A", 0), ("B", ("word", "L01", 6, -.1))]),
  (2, "SHH", "feast", 3.1, .25, [("L02", .15)], [("A", 0), ("B", ("word", "L02", 1, -.12))]),
- (3, "CRACK", "chamber", 5.8, .95, [("L03", .1)], [("A", 0), ("B", ("word", "L03", 6, -.15)), ("C", ("word", "L03", 11, -.15)), ("D", ("after", "L03", .05))]),
+ (3, "CRACK", "chamber", 5.8, .95, [("L03", .1)], [("A", 0), ("B", ("word", "L03", 4, -.05)), ("C", ("word", "L03", 11, -.15)), ("D", ("after", "L03", .05))]),
  (4, "HOLD", "feast", 3.6, .55, [("L04", .1)], [("A", 0), ("B", ("word", "L04", 6, -.15))]),
  (5, "FEAST", "feast", 5.8, .5, [("L05", .15)], [("A", 0), ("B", ("word", "L05", 4, -.12)), ("C", ("word", "L05", 7, -.1))]),
  (6, "BREAD", "feast", 4.2, .15, [("L06", .3), ("L07", .25)], [("A", 0), ("B", ("line", "L07", -.12))]),
@@ -30,7 +30,7 @@ S = [
  (20, "AISLE", "violet", 4.6, .8, [("L22", .35), ("L23", .75)], [("A", 0), ("B", ("line", "L23", -.4))]),
  (21, "COUGH", "violet", 2.3, 0, [], [("A", 0), ("B", 1.35)]),
  (22, "YEARS", "violet", 6.0, 1.1, [("L24", .25)], [("A", 0), ("B", ("word", "L24", 4, -.2)), ("C", ("word", "L24", 8, -.1))]),
- (23, "THUMB23", "violet", 4.2, 0, [("L25", .2)], [("A", 0), ("B", 2.0), ("C", 3.15)]),
+ (23, "THUMB23", "violet", 4.8, 0, [("L25", .2)], [("A", 0), ("B", 2.6), ("C", 3.75)]),
  (24, "DOOR24", "dusk", 4.0, .7, [("L26", .3)], [("A", 0), ("B", ("word", "L26", 4, -.15))]),
  (25, "CLOTH25", "feast50", 4.6, .4, [("L27", .2)], [("A", 0), ("B", ("word", "L27", 6, -.15))]),
  (26, "GRAND", "feast50", 3.2, .85, [("L28", .35)], [("A", 0), ("B", ("after", "L28", .0))]),
@@ -88,12 +88,12 @@ w_ = lambda i, k, v=0: round(L[i]["words"][min(k, len(L[i]["words"]) - 1)][1] + 
 fr = lambda n, k: next(a for q, a, b in by[n]["framings"] if q == k)
 f_ = lambda n, k, *v: [round(fr(n, k) + x, 3) for x in v]
 marks = dict(
- cutoff=[w_("L01", 5, .28)], shh2=[L["L02"]["at"]], lips2=f_(2, "B", .25), ringUp3=f_(3, "A", .3), touch3=f_(3, "B", .35), bite3=[w_("L03", 13, .05)], stump3=f_(3, "D", .15), eye3=f_(3, "D", .5),
+ cutoff=[w_("L01", 5, .28)], shh2=[L["L02"]["at"]], lips2=f_(2, "B", .25), ringUp3=f_(3, "A", .3), touch3=f_(3, "B", .2), bite3=[w_("L03", 13, .05)], stump3=f_(3, "D", .15), eye3=f_(3, "D", .5),
  hold4=T(4, .35), white4=f_(4, "B", .1, .5, .95), inst=[f_(4, "B", .4)[0], T(8, .9)[0]], dance5=T(5, 0), fold5=f_(5, "B", .3), stroke5=f_(5, "C", .25), pull6=T(6, .1), cut6=T(6, .5, 1.1, 1.7) + f_(6, "B", .15, .5, .85, 1.15), knife7=[w_("L08", 3, .2)],
  clock8=T(8, .3, 1.3, 2.3, 3.3), look8=f_(8, "B", .7), run9=T(9, 0), door9=f_(9, "B", .3), reach10=T(10, .4), shadow10=[after("L11", -.1)[0]], step11=T(11, .3, 1.0), shape11=f_(11, "B", .1), back11=f_(11, "C", .1, .55, 1.0),
  ask12=[L["L14"]["at"]], yes12=[L["L15"]["at"]], glove13=T(13, 0), three=[L["L16"]["words"][0][1]], four=[L["L16"]["words"][1][1]], five=[L["L16"]["words"][2][1]], slide14=T(14, .15), SLID=[w_("L17", 3, .15)], smile14=f_(14, "B", .5), bend15=T(15, .1), near15=T(15, 1.0),
  drip=T(16, .05, .5) + f_(16, "B", .3), sag16=[w_("L19", 1)], FALL=[after("L19", .3)[0]], roll16=[fr(16, "C"), end(16, -.1)], grab17=T(17, .1), HISS=[w_("L20", 6, .1)], smoke17=[w_("L20", 6, .1)],
  scream=T(18, .75), rise18=f_(18, "B", 0), low19=T(19, .1), bench19=T(19, .15, .5, .95, 1.5), silence20=[L["L23"]["at"] - .4], cough=T(21, .55, .85) + [after("L27", -.05)[0]], red21=f_(21, "B", .25),
- gold22=f_(22, "B", .3), cheek22=f_(22, "C", .1), open23=T(23, .5, 1.0), ringOff23=T(23, 1.7), close23=f_(23, "B", .1), CLINK=f_(23, "C", .3), walk24=T(24, 0), lookBack24=f_(24, "B", .5), spot25=T(25, .4), laugh26=T(26, .1), glove26=f_(26, "B", .15), shh27=[L["L29"]["at"]], stroke27=f_(27, "B", .3), eyes27=[after("L29", .25)[0]], black=T(28, 0))
+ gold22=f_(22, "B", .3), cheek22=f_(22, "C", .1), open23=T(23, .35, .8), ringOff23=T(23, 1.55), close23=f_(23, "B", .1), CLINK=f_(23, "C", .3), walk24=T(24, 0), lookBack24=f_(24, "B", .5), spot25=T(25, .4), laugh26=T(26, .1), glove26=f_(26, "B", .15), shh27=[L["L29"]["at"]], stroke27=f_(27, "B", .3), eyes27=[after("L29", .25)[0]], black=T(28, 0))
 json.dump(dict(_about="1x board clock; posted = 1x / 1.08. make-timing.py. Tightened takes in out/legend-bn/vo. Lines listed in draft have no voice yet: guessed.", draft=draft, end=END, marks=marks, shots=sh, lines=L), open(HERE + "/timing.json", "w"), indent=1, ensure_ascii=False)
 print("end", END, "posted", round(END/1.08, 2), "draft lines", len(draft)); print(" ".join(f"{q['shot']}:{q['t0']}" for q in sh)); print("first 10 s over 2.7:", [q["shot"] for q in sh if q["t0"] < 10.8 and q["t1"] - q["t0"] > 2.7])
