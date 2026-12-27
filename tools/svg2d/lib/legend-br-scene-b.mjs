@@ -74,7 +74,7 @@ SHOT[14] = (t, x) => {
   return cam(lerp(1.0, 1.06, sm(s / x.d)), [520, 760], facesF({ t, at: { roll: -8 + 13 * seg(s, a + 0.05, a + 0.7), x: 520 + 14 * seg(s, a, a + 0.7) },
     bride: { stroke: k.u, year: k.year, yearA: k.a, expr: "kind", look: [-0.85, 0.05], roll: 6 + 1.5 * seg(s, a, a + 0.8) },
     matteo: { age: lerp(0.3, 0.42, n), white: lerp(0.15, 0.5, n), fist: 0, expr: ex(s, [[0, "happy"], [a, "bliss", 0.4]]), look: [0.4, -0.7], pitch: -10 },
-    cat: { u: 0, expr: ex(s, [[0, "listen"], [a + 0.2, "dread", 0.4]]), look: tk(s, [[0, [0.9, -0.05]], [a + 0.15, [0.9, -0.05]], [a + 0.35, [0.7, 0.55]], [a + 1.05, [0.7, 0.6]], [a + 1.25, [0.9, -0.05]]]), roll: tk(s, [[a + 0.15, 0], [a + 0.5, 3], [a + 1.05, 3], [a + 1.4, -1]]), shake: 0.25 } }));
+    cat: { u: 0.5, expr: ex(s, [[0, "listen"], [a + 0.2, "dread", 0.4]]), look: tk(s, [[0, [0.9, -0.05]], [a + 0.15, [0.9, -0.05]], [a + 0.35, [0.7, 0.55]], [a + 1.05, [0.7, 0.6]], [a + 1.25, [0.9, -0.05]]]), roll: tk(s, [[a + 0.15, 0], [a + 0.5, 3], [a + 1.05, 3], [a + 1.4, -1]]), shake: 0.25 } }));
 };
 SHOT[15] = (t, x) => {
   const s = x.s, k = stk(t, x), of = mk(x, "offer15"), fi = mk(x, "fist15"), she = w(x, "L13", "She"), dont = w(x, "L13", 0), a = mk(x, "stroke", 1), n = clamp(k.n - 1);
@@ -82,7 +82,7 @@ SHOT[15] = (t, x) => {
   return cam(lerp(1.12, 1.17, sm(s / x.d)), [530, 1060], facesF({ t, glint: pulse(s, of + 0.35, 0.8, 0.1), at: { roll: tk(s, [[0, 5], [of + 0.4, -5], [she, -7], [she + 0.4, 3], [a, 3], [a + 0.6, 7]]) },
     bride: { stroke: k.u, year: k.year, yearA: k.a, expr: "kind", look: tk(s, [[0, [-0.85, 0.05]], [she - 0.1, [-0.85, 0.05]], [she + 0.2, [-0.55, 0.85]]]), roll: 6 },
     matteo: { age: lerp(0.42, 0.55, n), white: lerp(0.5, 0.8, n), fist: f, talk: x.talk("L13", t), expr: ex(s, [[0, "bliss"], [of + 0.15, "tempted", 0.3], [fi, "refuse", 0.25], [she, "happy", 0.35]]), look: tk(s, [[of, [0.4, -0.7]], [of + 0.25, [-0.55, 0.95]], [dont, [-0.4, 0.9]], [she - 0.1, [-0.2, 0.6]], [she + 0.2, [0.55, -0.85]]]), pitch: tk(s, [[of, -8], [of + 0.4, 10], [she, 8], [she + 0.45, -14]]) },
-    cat: { u: o, y: 690 + 8 * seg(s, she + 0.3, she + 1), expr: ex(s, [[0, "dread"], [of, "plead", 0.35], [she + 0.35, "tired", 0.4], [she + 1.2, "plead", 0.4]]), blink: seg(s, she + 0.32, she + 0.44) * (1 - seg(s, she + 0.95, she + 1.15)), look: tk(s, [[of, [0.8, 0.2]], [of + 0.2, [0.7, 0.75]], [she + 0.3, [0.75, 0.6]], [she + 1.1, [0.85, 0.4]]]), roll: tk(s, [[0, -1], [of + 0.3, 5], [she + 0.25, 5], [she + 0.6, -5]]), headYaw: tk(s, [[she + 0.25, 42], [she + 0.6, 30], [she + 1.2, 36]]) } }));
+    cat: { u: 0.5 + 0.5 * o, y: 690 + 8 * seg(s, she + 0.3, she + 1), expr: ex(s, [[0, "dread"], [of, "plead", 0.35], [she + 0.35, "tired", 0.4], [she + 1.2, "plead", 0.4]]), blink: seg(s, she + 0.32, she + 0.44) * (1 - seg(s, she + 0.95, she + 1.15)), look: tk(s, [[of, [0.8, 0.2]], [of + 0.2, [0.7, 0.75]], [she + 0.3, [0.75, 0.6]], [she + 1.1, [0.85, 0.4]]]), roll: tk(s, [[0, -1], [of + 0.3, 5], [she + 0.25, 5], [she + 0.6, -5]]), headYaw: tk(s, [[she + 0.25, 42], [she + 0.6, 30], [she + 1.2, 36]]) } }));
 };
 
 // =====================================================================================================================================
@@ -109,7 +109,7 @@ SHOT[16] = (t, x) => {
 // =====================================================================================================================================
 function kneelF(q) {
   const v = V.KNEEL, t = q.t, H = HO.house("KNEEL", { t, flick: flick(t) }), mw = { ...v.who.matteo }, cw = { ...v.who.caterina };
-  const b = P("bride", { x: 975, y: -190, k: 400, yaw: -28, roll: 6, t, pose: "standBehind", on: { x: mw.x + 10, y: mw.y, k: mw.k }, stroke: 0.55, idle: 0, blink: 0, expr: "kind", look: [-0.7, 0.8] });
+  const b = P("bride", { x: 975, y: -190, k: 400, yaw: -28, roll: 6, t, pose: "standBehind", on: { x: mw.x + 10, y: mw.y, k: mw.k }, stroke: 0.55, idle: 0, blink: 0, expr: "kind", look: [-0.7, 0.8], hands: { R: { at: [1290, 760], pose: "relax", aim: [0.2, 0.9, 0.2], palm: "down" } } });
   const m = P("matteo", { ...mw, t, pose: "chair", headYaw: -44, age: 0.9, ring: false, ...q.matteo }), hu = q.hands ?? 1, L0 = [500, 1290], R0 = [530, 1240], L1 = [812, 992], R1 = [660, 1086];
   const c = P("caterina", { ...cw, t, pose: "kneelHold", headYaw: 58, wet: 1, ...q.cat, hands: { L: { at: mixV(L0, L1, hu), pose: "chin", aim: [0.42, -0.9, 0.1] }, R: { at: mixV(R0, R1, hu), pose: "chin", aim: [0.6, -0.78, 0], over: false } } });
   return H.back + b.front + H.mid + m.front + b.hands + m.hands + H.front + c.svg + H.light;
