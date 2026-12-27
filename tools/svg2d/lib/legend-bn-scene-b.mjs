@@ -60,15 +60,15 @@ const shadowArt = (x, y, k) => { const p = (a, b) => `${r1(x + a * k)} ${r1(y + 
 F["10A"] = (q) => {
   const { t, s, u, mk, x } = q, rc = mk("reach10"), sh = mk("shadow10"), a = seg(s, 0.05, rc + 0.12), tick = s < rc + 0.1 ? 0 : Math.exp(-(s - rc - 0.1) * 5) * hz(s - rc - 0.1, 6), press = seg(s, rc, rc + 0.12), br = Math.max(0, hz(s, 1.7)) * (1 - 0.6 * u), e = seg(s, sh, sh + 0.32);
   const S = e > 0 ? shadowArt(lerp(1500, 760, e), 560, 560) : "", R = OU.chapel("BOWL10", { t, shadow: S, shadowA: 0.55 });
-  const p = P("pia", "BOWL10", { y: 760 - 8 * br, x: 410, k: 400, pose: "reachBowl", t, wet: 1, hands: { R: { at: mixV([700, 1090], [646, 1052 + 6 * press], a), z: 1.0, pose: "relax", to: "point", u: a, aim: [-0.25, 0.95, 0.15], palm: "down", view: "back", pole: [1, 0.35, 0.1], over: false }, L: { free: true } }, talk: x.talk("L11", t), expr: ex(s, [[0, "asks"], [sh + 0.05, "afraid", 0.2]]), look: tk(s, [[sh + 0.1, [0.35, 0.95]], [sh + 0.28, [0.75, -0.5]]]), headYaw: tk(s, [[sh + 0.12, 14], [sh + 0.34, 26]]), roll: 6 - 3 * e, shake: 0.25 });
-  const rg = PR.ring({ x: 622, y: 1128 + 4 * press, w: 150, tilt: 52 + 14 * tick - 6 * press, spin: -8 + 12 * tick, glint: pulse(s, rc + 0.08, 0.5) });
+  const p = P("pia", "BOWL10", { y: 760 - 8 * br, x: 410, k: 400, pose: "reachBowl", t, wet: 1, hands: { R: { at: mixV([720, 1010], [668, 962 + 6 * press], a), z: 1.0, pose: "relax", to: "point", u: a, aim: [-0.25, 0.95, 0.15], palm: "down", view: "back", pole: [1, 0.35, 0.1], over: false }, L: { free: true } }, talk: x.talk("L11", t), expr: ex(s, [[0, "asks"], [sh + 0.05, "afraid", 0.2]]), look: tk(s, [[sh + 0.1, [0.35, 0.95]], [sh + 0.28, [0.75, -0.5]]]), headYaw: tk(s, [[sh + 0.12, 14], [sh + 0.34, 26]]), roll: 6 - 3 * e, shake: 0.25 });
+  const rg = PR.ring({ x: 640, y: 1040 + 4 * press, w: 170, tilt: 52 + 14 * tick - 6 * press, spin: -8 + 12 * tick, glint: pulse(s, rc + 0.08, 0.5) });
   // drops from her wet hair
   const dr = PR.drops ? PR.drops({ pts: [[300, 950], [548, 930]], t, h: 260, k: 1, every: 0.9, seed: 4 }) : "";
   return cam(lerp(1.0, 1.07, sm(u)), [560, 1080], R.back + p.front + R.mid + rg + p.hands + (typeof dr === "string" ? dr : dr.svg ?? "") + glow(500, 1080, 420, 0.3 * (1 - 0.7 * e), E.year) + R.front + R.light);
 };
 F["10B"] = (q) => {
   const { t, f, u, x } = q, R = OU.chapel("FRIARNEAR", { t }), him = x.word("L12", 3) - x.f0, they = x.word("L12", 4) - x.f0, yes = x.word("L12", 7) - x.f0, st = tk(f, [[him - 0.25, 0], [him + 0.05, 0.35], [him + 0.45, 1], [him + 0.8, 0.55]]);
-  const B = PR.bowl({ x: 660, y: 1500, w: 620, t, seed: 3, e: 0.16 }), hx = lerp(560, 650, st), hy = 1352 - 16 * Math.sin(Math.PI * st);
+  const B = BP.ringBowl({ x: 660, y: 1500, w: 620, t, seed: 3, e: 0.16 }), hx = lerp(560, 650, st), hy = 1352 - 16 * Math.sin(Math.PI * st);
   const fr = P("friar", "FRIARNEAR", { x: 600, y: lerp(745, 775, seg(f, 0, 0.7)), k: 405, pose: "bendNear", t, talk: x.talk("L12", t), expr: ex(f, [[0, "friendly"], [yes, "satisfied", 0.35]]), look: tk(f, [[him - 0.45, [-0.7, 0.75]], [him - 0.2, [0.1, 1]], [they - 0.15, [0.1, 1]], [they + 0.05, [-0.75, 0.7]]]), roll: tk(f, [[0, 2], [0.6, 6], [they, 5], [yes + 0.25, 9]]),
     hands: { L: { at: [430, 1330], z: 1, pose: "rest", aim: [0.8, 0.35, 0.25], palm: [0, 0, -1], opts: { view: "back" } }, R: { at: [hx, hy], z: 0.8, pose: "relax", aim: [-0.86, 0.5, 0.1], palm: "down", pole: [1, 0.5, -0.1], view: "back" } } });
   const cd = PR.candle({ x: 975, y: 1215, h: 350, w: 74, t, holder: "" });
