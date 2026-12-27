@@ -160,7 +160,8 @@ export function head(o) {
   logHead({ owner: o.owner ?? c.who, head: [o.x, o.y], rot: roll, headH: k, headW: .84 * k, jaw: at.neckTop, neckTop: at.neckTop, neckBase: P([ncx, .84], -.05), k: 1, view: a < 60 ? "front" : a < 110 ? "side" : "back", hidden: true });
   let nape = ""; if (a > 100) { const q = sm(100, 125, a), w = G.neckW * 1.08 * q, x0 = -.02, D = [[x0 - w, -.05], [x0 - w, .25], [x0 - w * 1.02, .5], [x0 + w * 1.02, .5], [x0 + w, .25], [x0 + w, -.05]].map((p) => P(p, -.05)); nape = fillP(curve(D, [0, 2, 3, 5]), mix(C.f, C.s, .45)) + fillP(curve([[x0 - w, .1], [x0 + w, .1], [x0 + w, .26], [x0, .32], [x0 - w, .26]].map((p) => P(p, -.05)), [0, 1]), C.s) + [-1, 1].map((g) => brush([[x0 + g * w, .05], [x0 + g * w, .28], [x0 + g * w * 1.02, .5]].map((p) => P(p, -.05)), [1, 1, 1].map((v) => v * lw), INK)).join(""); }
   const drops = c.who === "caterina" && (o.wet ?? 0) > 0 ? wetness(env) : "", E2 = ear(true) + ear(false);
-  const body = a > 112 ? (H.mid ?? "") + nape + f + E2 + H.front + (H.top ?? "") : (H.mid ?? "") + (c.woman ? E2 + f : f + E2) + H.front + (H.top ?? "");
+  const rear = H.skull && a > 112 ? `<path d="${H.skull}" fill="${INK}" stroke="${INK}" stroke-width="${R1(lw * 2)}" stroke-linejoin="round"/>` + fillP(H.skull, C.f) + clip(H.skull, fillP(curve([[-.06, -.56], [-.15, -.42], [-.2, -.26], [-.21, -.08], [-.16, .1], [-.08, .4], [-.75, .4], [-.75, -.56]].map(([x, y]) => scr(x * lt, y)), [0, 5, 6, 7]), C.s, .6) + brush([[.1, -.44], [.2, -.37], [.26, -.27]].map(([x, y]) => scr(x * lt, y)), [.1, 1, .1].map((q) => q * .028 * k), C.l)) : "";
+  const body = a > 112 ? (H.mid ?? "") + rear + nape + f + E2 + H.front + (H.top ?? "") : (H.mid ?? "") + (c.woman ? E2 + f : f + E2) + H.front + (H.top ?? "");
   return { back: H.back ?? "", front: body + drops, at };
 }
 function tabS(T, f) { let i = 0; while (i < T.length - 2 && f > T[i + 1][0]) i++; const g = (j) => T[clamp(j, 0, T.length - 1)], [x0, y0] = g(i), [x1, y1] = g(i + 1), u = clamp((f - x0) / (x1 - x0)), m0 = i ? (y1 - g(i - 1)[1]) / (x1 - g(i - 1)[0]) * (x1 - x0) : (y1 - y0) * .5, m1 = (g(i + 2)[1] - y0) / ((g(i + 2)[0] - x0) || 1) * (x1 - x0), u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * y0 + (u3 - 2 * u2 + u) * m0 + (3 * u2 - 2 * u3) * y1 + (u3 - u2) * m1; }
@@ -368,6 +369,6 @@ function fringe(env) {
   const put = (lon, y, dth, dy, o1, w, q = {}) => { const L = onShell(env, lon, y, dth, dy, .015, o1, { ph: j * 2.4, amp: old ? 8 : 5, waves: .9, ...q }), v = tone(vOf(lon)); (meanZ(L.slice(1)) < -.02 ? B : F).push(lock(L, prof(6, w * k * (small ? 1.2 : 1)), v, { in: .55 })); j++; };
   if (!old) { for (let lon = 74; lon <= 286; lon += 13) put(lon, .04, (hash(j) - .5) * 14, .2, .1, .046); for (let lon = 66; lon <= 294; lon += 13) put(lon, -.13, (hash(j) - .5) * 14 + 5 * Math.sign(wrap(lon)), .22, .11, .048); }
   else { for (let lon = 78; lon <= 282; lon += 17) put(lon, -.02, (hash(j) - .5) * 18, .27, .16, .024, { loose: .5 }); for (const [lon, dth] of [[-34, -46], [20, 52], [64, 30], [-70, -26]]) put(lon, -.45, dth, .24, .14, .017, { amp: 9 }); }
-  out.front += thin([at3(-22, -.4), at3(-10, -.46), at3(8, -.47)], .024 * k, C.l, .9);
+  if (env.a < 100) out.front += thin([at3(-22, -.4), at3(-10, -.46), at3(8, -.47)], .024 * k, C.l, .9);
   out.mid = pile(B); out.front += pile(F); return out;
 }
