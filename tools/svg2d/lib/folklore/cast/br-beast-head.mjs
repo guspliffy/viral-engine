@@ -68,14 +68,14 @@ export function colsOf(light = 1, kind = "hide") { const f = (c) => (light >= .9
 // ---- hands -------------------------------------------------------------------------------------------------------------
 // one silhouette: palm + four long tapering fingers + thumb. ang = the way it points (deg, 0 right, 90 down). side = +1 | -1: the thumb's side, and the side the fingers bend to
 export function demonHand({ wrist = [0, 0], ang = 0, w = 100, len = 1, curl = .3, spread = .5, side = 1, curls = null, lift = 0, slim = 1 }) {
-  const loc = (f, c) => { const p = rotP([f * w, c * w * side], ang); return [wrist[0] + p[0], wrist[1] + p[1]]; }, hw = .5 * slim;
+  const loc = (f, c) => { const p = rotP([f * w, c * w * side], ang); return [wrist[0] + p[0], wrist[1] + p[1]]; }, hw = .43 * slim;
   const palm = orient([[-.2, -.2], [.2, -.3], [.62, -hw * .92], [.98, -hw * .92], [1.1, -.1], [1.06, hw * .8], [.62, hw * .9], [.22, .33], [-.2, .21]].map(([f, c]) => loc(f, c)));
-  const F = [[1.0, -.37, -13, 1.02, .118], [1.05, -.13, -4, 1.34, .128], [1.05, .12, 5, 1.42, .13], [.98, .34, 15, 1.2, .124]], fingers = F.map(([f, c, a, L, r], i) => {
+  const F = [[.96, -.33, -13, 1.36, .098], [1.04, -.12, -4, 1.76, .106], [1.04, .11, 5, 1.86, .108], [.95, .31, 15, 1.58, .104]], fingers = F.map(([f, c, a, L, r], i) => {
     const cu = curls?.[i] ?? curl, st = 1 - .32 * cu * Math.abs(1), seg = [.40, .33, .30].map((q) => q * L * len * st); let an = a * (.35 + spread * 1.35) - lift, p = [f - .28, c * slim * .9]; const Q = [p]; p = [f, c * slim]; Q.push(p);
     seg.forEach((g, j) => { an += cu * [34, 44, 34][j]; p = [p[0] + cos(an * D2R) * g, p[1] + sin(an * D2R) * g]; Q.push(p); });
-    return tube(Q.map(([x, y]) => loc(x, y)), [r * w * 1.02, r * w * .98, r * w * .86, r * w * .7, r * w * .46, r * w * .09], 9); });
-  const ta = 40 + spread * 22, tc = curls?.[4] ?? curl, T = [[.2, .16], [.42, .4]]; { let p = [.42, .4], an = ta; for (const [g, b] of [[.36, tc * 8], [.34, tc * 20 - 14]]) { an += b; p = [p[0] + cos(an * D2R) * g * len ** .6, p[1] + sin(an * D2R) * g * len ** .6]; T.push(p); } }
-  const thumb = tube(T.map(([x, y]) => loc(x, y)), [.15 * w, .145 * w, .11 * w, .015 * w], 8); fingers.push(thumb);
+    return tube(Q.map(([x, y]) => loc(x, y)), [r * w * 1.1, r * w * 1.05, r * w * .88, r * w * .74, r * w * .52, r * w * .16], 9); });
+  const ta = 40 + spread * 22, tc = curls?.[4] ?? curl, T = [[.2, .16], [.42, .4]]; { let p = [.42, .4], an = ta; for (const [g, b] of [[.44, tc * 8], [.46, tc * 26 - 16]]) { an += b; p = [p[0] + cos(an * D2R) * g * len ** .6, p[1] + sin(an * D2R) * g * len ** .6]; T.push(p); } }
+  const thumb = tube(T.map(([x, y]) => loc(x, y)), [.15 * w, .13 * w, .1 * w, .02 * w], 8); fingers.push(thumb);
   return { fingers, thumb, palm, loc, w, ang, side, wrist, ds: [curve(palm), ...fingers.map((f) => f.d)], tip: fingers[2].pos(1), mid: loc(.6, 0), tips: fingers.map((f) => f.pos(1)) };
 }
 export function handInner(h, C, o = {}) {
@@ -111,14 +111,14 @@ export function maskFace({ x, y, k, roll = 0, t = 0, C = colsOf(1), expr = "kind
 }
 
 // ---- the head under it ---------------------------------------------------------------------------------------------------
-const face = (open) => { const j = (y) => (y > 20 ? 20 + (y - 20) * (1 + .1 * open) : y); return [[2, -202], [50, -194], [92, -166], [116, -118], [114, -70], [101, -36], [109, -4], [97, 32], [76, 68], [69, 108], [64, 150], [50, 186], [24, 207], [0, 212], [-24, 205], [-48, 184], [-62, 148], [-67, 108], [-75, 66], [-98, 30], [-111, -6], [-102, -38], [-116, -72], [-118, -120], [-94, -168], [-48, -195]].map(([x, y]) => [x, j(y)]); };
+const face = (open) => { const j = (y) => (y > 20 ? 20 + (y - 20) * (1 + .1 * open) : y); return [[2, -202], [50, -194], [92, -166], [116, -118], [114, -70], [101, -36], [109, -4], [97, 32], [74, 68], [65, 108], [57, 150], [41, 190], [20, 212], [0, 218], [-20, 210], [-40, 187], [-55, 148], [-64, 108], [-74, 66], [-98, 30], [-111, -6], [-102, -38], [-116, -72], [-118, -120], [-94, -168], [-48, -195]].map(([x, y]) => [x, j(y)]); };
 const holeP = (o) => { const w = lerp(.62, 1.04, o), h = lerp(.28, 1.05, o), top = lerp(66, 14, o); return [[0, 0], [20, 3], [37, 22], [45, 58], [42, 100], [33, 140], [19, 168], [2, 176], [-15, 170], [-31, 141], [-41, 102], [-46, 60], [-38, 24], [-21, 4]].map(([x, y]) => [x * w + 2, top + y * h]); };
 export function beastHead(o) {
   const { x = 560, y = 720, k = 400, roll = 0, look = [0, 0], open = 1, talk = 0, breath = 0, t = 0, light = 1, hair = 1, mask = null, lag = [0, 0], flowers = true, detail = 1 } = o, S = k / 400, C = o.C ?? colsOf(light), W = 8, tk = clamp(talk);
   const op1 = clamp(open + tk * .05 + sin(breath * 2 * Math.PI) * .02, 0, 1.1), F = face(op1), H = holeP(op1), hd = curve(H), sw = (a, b) => (sin(t * .8 + a) * 5 + sin(t * 1.7 + a * 2.3) * 1.6 + lag[0]) * b, G = (s) => `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(roll)}) scale(${Math.round(S * 1e4) / 1e4})">${s}</g>`;
   // hair behind: one ragged black mass
   const hb = [[-10, -226], [70, -222], [134, -172], [158, -84], [152, 30]]; const lo = [[168, 150, 318], [140, 130, 210], [128, 120, 402], [96, 104, 250], [66, 72, 346], [36, 40, 232], [10, 6, 300], [-26, -26, 236], [-52, -60, 372], [-84, -86, 248], [-108, -118, 430], [-132, -128, 226], [-164, -150, 338]];
-  const bk = [...hb]; lo.forEach(([a, b, e], i) => { bk.push([a + sw(i, .5), 120 + (i % 3) * 22], [b + sw(i, e / 300), e * hair + (1 - hair) * 60 + lag[1]], [lerp(b, lo[i + 1]?.[0] ?? -160, .55) + sw(i, .5), 150 + (i % 2) * 40]); }); bk.push([-152, 30], [-160, -84], [-136, -172], [-76, -222]);
+  const bk = [...hb]; lo.forEach(([a, b, e], i) => { bk.push([a + sw(i, .5), 120 + (i % 3) * 22], [b + sw(i, e / 300), e * hair + (1 - hair) * 60 + lag[1]], [b - 4 + sw(i, e / 300), e * hair * .8 + 20], [lerp(b, lo[i + 1]?.[0] ?? -160, .55) + sw(i, .5), 150 + (i % 2) * 40]); }); bk.push([-152, 30], [-160, -84], [-136, -172], [-76, -222]);
   const strandsBack = lo.map(([a, b, e], i) => lens([[a * .8, -60], [a * .98 + sw(i, .4), 110], [b + sw(i, e / 300), e * hair - 14]], 1.5)).join("");
   const back = G(solid(curve(bk, true, .4), { fill: C.hair, w: W, inner: fillP(strandsBack, C.hairL, .9) }));
   // the hide of the face
@@ -135,7 +135,7 @@ export function beastHead(o) {
   const cl = cr.map((q) => poly(q, false)).join(""); inn += `<g transform="translate(2 2.4)">${lineP(cl, C.l, 1.6, .75)}</g>` + lineP(cl, C.crack, 2.6);
   const vn = [curve([[112, -128], [92, -140], [78, -128], [60, -134], [46, -124]], false), curve([[78, -128], [72, -114]], false), curve([[104, 4], [86, 26], [76, 60], [80, 92], [66, 118]], false), curve([[76, 60], [62, 66]], false), curve([[-108, -120], [-92, -112], [-84, -122], [-72, -110]], false)].join(""); inn += lineP(vn, C.vein, 3.4, .75) + lineP(vn, C.veinL, 1.2, .9);
   s += solid(curve(F), { fill: C.b, w: W, inner: inn });
-  s += lineP(curve([[60, -191], [96, -164], [118, -116], [115, -70], [103, -36], [110, -4], [98, 32], [78, 68], [71, 108], [65, 150], [50, 187]].map(([a, b]) => [a - 4, b + 1]), false), C.rim, 4, .85);
+  s += lineP(curve([[60, -191], [96, -164], [118, -116], [115, -70], [103, -36], [110, -4], [98, 32], [76, 68], [67, 108], [59, 150], [43, 188]].map(([a, b]) => [a - 4, b + 1]), false), C.rim, 4, .85);
   // sockets: black, sagging outwards (she looks tender), a wrinkled lid of wax over them
   for (const q of [-1, 1]) { const cx = q * 49, cy = -56 + (q < 0 ? 4 : 0), so = [[-30, -8], [-18, -31], [6, -38], [26, -24], [35, 2], [31, 26], [12, 37], [-12, 30], [-27, 14]].map(([a, b]) => [cx + a * q, cy + b]), ring = so.map(([a, b]) => [cx + (a - cx) * 1.24, cy + (b - cy) * 1.2 + 2]);
     let wr = ""; for (let i = 0; i < 8; i++) { const a = (i * 40 + 200) * D2R, e = 1.32 + hash(i + q * 9) * .35; wr += lens([[cx + cos(a) * 36, cy + sin(a) * 40], [cx + cos(a + .12) * 44, cy + sin(a + .12) * 48], [cx + cos(a + .2) * 36 * e, cy + sin(a + .2) * 41 * e]], 1.3); }
@@ -148,8 +148,8 @@ export function beastHead(o) {
   const cx = 2, mid = (p, f, g = f) => [cx + (p[0] - cx) * f, H[0][1] + 86 * lerp(.28, 1.05, op1) + (p[1] - H[0][1] - 86 * lerp(.28, 1.05, op1)) * g], pul = .55 + .35 * tk + .06 * sin(t * 2.1), hy = lerp(.28, 1.05, op1), ly = (v) => H[0][1] + v * hy;
   s += fillP(curve(H.map((p) => mid(p, 1.2, 1.07))), C.d) + lineP(curve(H.slice(1, 7).map((p) => mid(p, 1.2, 1.07)), false), C.l, 2.4, .7) + fillP(hd, INK);
   let th = fillP(curve(H.map((p) => mid(p, .94, .96))), C.maw), gl = [[0, 60], [17, 84], [19, 116], [9, 146], [-7, 148], [-18, 118], [-16, 84]]; const gs = (f, c, a) => fillP(curve(gl.map(([a1, b1]) => [cx + a1 * f, ly(108 + (b1 - 108) * f)])), c, a);
-  th += gs(1.12, mix(C.throat, C.maw, .55), pul) + gs(.82, C.throat, pul + .1) + gs(.46 + .1 * tk, C.throatL, pul + .1);
-  for (let i = 0; i < 6; i++) { const yy = ly(72 + i * 14 + tk * 3 * sin(t * 9 + i)); th += brush([[cx - 26, yy - 7], [cx, yy + 3], [cx + 26, yy - 7]], [2.2, 3.6, 2.2], C.maw, .92, 3); }
+  const gx = (f, dy, c, a, q) => fillP(curve(gl.map(([a1, b1], i) => [cx + a1 * f * (1 + (hash(i * 3 + q) - .5) * .22), ly(108 + dy + (b1 - 108) * f * (1 + (hash(i * 5 + q) - .5) * .12))])), c, a);
+  th += gx(1.5, -14, mix(C.throat, C.maw, .74), 1, 1) + gx(1.28, -9, C.maw, .9, 2) + gx(1.14, -6, mix(C.throat, C.maw, .45), pul + .1, 3) + gx(.94, -1, C.maw, .9, 4) + gx(.8, 2, C.throat, pul + .15, 5) + gx(.6, 6, mix(C.throat, C.maw, .75), .9, 6) + gx(.44 + .12 * tk, 9, C.throatL, pul + .15, 7);
   // needles
   const T = tube([...H, H[0]], [1, 1]), N = 34; let ti = "", tb = "", ts = ""; for (let i = 0; i < N; i++) { const u = (i + .5 + (hash(i * 7.7) - .5) * .7) / N; if (hash(i * 3.9 + 1) < .1) continue; const p = T.pos(u), up = u < .16 || u > .84, dn = u > .36 && u < .64, L = (up ? 30 + 24 * hash(i * 5) : dn ? 20 + 22 * hash(i * 5) : 11 + 13 * hash(i * 5)) * lerp(.55, 1, op1), g = [cx + (p[0] - cx) * (up || dn ? .55 : .2), ly(up ? 100 : dn ? 76 : (p[1] - H[0][1]) / hy + (hash(i) - .4) * 30)], l = Math.hypot(g[0] - p[0], g[1] - p[1]) || 1, dx = (g[0] - p[0]) / l, dy = (g[1] - p[1]) / l, b = 3 + 1.6 * hash(i * 2.2), r = [p[0] - dx * 5, p[1] - dy * 5], tp = [p[0] + dx * L, p[1] + dy * L], bw = (hash(i * 9) - .5) * 7, m = [(r[0] + tp[0]) / 2 - dy * bw, (r[1] + tp[1]) / 2 + dx * bw];
     const nd = (e) => `M${r1(r[0] - dy * b * e)} ${r1(r[1] + dx * b * e)}Q${r1(m[0] - dy * b * .6 * e)} ${r1(m[1] + dx * b * .6 * e)} ${r1(tp[0])} ${r1(tp[1])}Q${r1(m[0] + dy * b * .6)} ${r1(m[1] - dx * b * .6)} ${r1(r[0] + dy * b)} ${r1(r[1] - dx * b)}Z`; ti += nd(1); ts += nd(-.1); }
@@ -164,7 +164,7 @@ export function beastHead(o) {
   // two of the bride's flowers, dead
   if (flowers) for (const [fx, fy, fr, a] of [[70, -188, 15, 10], [98, -160, 12, 50], [-52, -204, 12, 0], [122, -118, 9, 20]]) { let pe = ""; for (let i = 0; i < 5; i++) { const an = (i * 72 + a) * D2R; pe += curve([[fx, fy], [fx + cos(an - .5) * fr * .8, fy + sin(an - .5) * fr * .8], [fx + cos(an) * fr * (.9 + .3 * hash(i + a)), fy + sin(an) * fr * (.9 + .3 * hash(i + a))], [fx + cos(an + .5) * fr * .7, fy + sin(an + .5) * fr * .7]]); } s += lineP(pe, INK, 5) + fillP(pe, C.tuftS) + fillP(pe, C.tuft, .55) + `<circle cx="${fx}" cy="${fy}" r="${r1(fr * .24)}" fill="${C.gold}"/>`; }
   let front = G(s), mk = null;
-  if (mask) { const mx = mask.x ?? x + rotP([-150 * S, 18 * S], roll)[0], my = mask.y ?? y + rotP([-150 * S, 18 * S], roll)[1]; mk = [mx, my]; const kk = mask.k ?? k * .7; front += maskFace({ x: mx, y: my, k: kk, roll: mask.roll ?? roll - 22 + sin(t * .8 - .5) * 1.4, t, C, expr: mask.expr ?? "kind" }); if (mask.tie !== false) front += G([[-120, -150, -148, -96], [-104, -172, -122, -104], [-146, -80, -196, 170]].map(([a, b, c, e], i) => brush([[a, b], [(a + c) / 2 - 10, (b + e) / 2], [c + sw(i, .5), e]], [2, 4, 1], C.hair, 1, 4)).join("")); }
+  if (mask) { const mx = mask.x ?? x + rotP([-176 * S, 34 * S], roll)[0], my = mask.y ?? y + rotP([-176 * S, 34 * S], roll)[1]; mk = [mx, my]; const kk = mask.k ?? k * .7; front += maskFace({ x: mx, y: my, k: kk, roll: mask.roll ?? roll - 22 + sin(t * .8 - .5) * 1.4, t, C, expr: mask.expr ?? "kind" }); if (mask.tie !== false) front += G([[-120, -150, -148, -96], [-104, -172, -122, -104], [-146, -80, -196, 170]].map(([a, b, c, e], i) => brush([[a, b], [(a + c) / 2 - 10, (b + e) / 2], [c + sw(i, .5), e]], [2, 4, 1], C.hair, 1, 4)).join("")); }
   const Q = (p) => { const r = rotP([p[0] * S, p[1] * S], roll); return [x + r[0], y + r[1]]; };
   return { back, front, at: { crown: Q([0, -202]), jaw: Q([0, 212]), mouth: Q([2, ly(88)]), eyeL: Q([-49, -48]), eyeR: Q([49, -48]), mask: mk, neck: Q([0, -150]) } };
 }
