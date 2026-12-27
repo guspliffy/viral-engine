@@ -34,7 +34,7 @@ const lean22 = (t, o = {}) => P("matteo", W("OUTSIDE", "matteo", { x: 850, y: 80
 const steam = (at, t, k = 1) => { let s = ""; for (let i = 0; i < 2; i++) { const u = (t * 0.42 + i * 0.5) % 1, x = at[0] - (30 + 90 * u) * k, y = at[1] + 6 - 46 * u * k, r = (10 + 34 * u) * k; s += PR.fill(PR.oval(x, y, r * 1.3, r) + PR.oval(x - r * 0.8, y + r * 0.25, r * 0.8, r * 0.6), M.skyL, 0.3 * Math.sin(Math.PI * u)); } return s; };
 SH["22A"] = (t, x, q) => {
   const b = x.mark("back22") - x.f0, H = outside(t), u = seg(q, b, b + 0.5), eye = seg(q, b - 0.15, b + 0.1), br = Math.sin(t * 4.4) * 5, m = lean22(t);
-  const c = P("caterina", W("OUTSIDE", "caterina", { x: 430, y: 690 + br, wet: 1, t, expr: ex(q, [[0, "tired"], [b + 0.35, "tender", 0.6]]), yaw: lerp(46, 6, u), pitch: lerp(2, -13, u) * -1, roll: lerp(3, -5, u), look: [lerp(0.6, 0.1, eye), lerp(0.1, 0.95, eye)], hands: { R: { at: [m.at.shoulderL[0] + 40, m.at.shoulderL[1] + 30 + br * 0.3], z: 0.7, pose: "rest", aim: [0.8, 0.5, 0.1], palm: "down", swing: 26 } } }));
+  const c = P("caterina", W("OUTSIDE", "caterina", { x: 430, y: 690 + br, wet: 1, t, expr: ex(q, [[0, "tired"], [b + 0.35, "tender", 0.6]]), yaw: 10, headYaw: lerp(46, 6, u), pitch: lerp(2, -13, u) * -1, roll: lerp(3, -5, u), look: [lerp(0.6, 0.1, eye), lerp(0.1, 0.95, eye)], hands: { R: { at: [m.at.shoulderL[0] + 40, m.at.shoulderL[1] + 30 + br * 0.3], z: 0.7, pose: "rest", aim: [0.8, 0.5, 0.1], palm: "down", swing: 26 } } }));
   // a few near rings get a glint, one after the other, like small faces
   let gl = ""; const bw = H.at.bowl; [2, 5, 9, 14, 7].forEach((n, i) => { const g = bw?.ring?.(n); if (!g) return; const a = q - b - 0.25 - i * 0.2; if (a > 0 && a < 0.5) gl += PR.star(g.x - g.w * 0.2, g.y - g.w * 0.1, 46 * Math.sin(Math.PI * a / 0.5), E.glint, 0.95, 20 * a); });
   return cam(lerp(1.16, 1.21, sm(q / 2.7)), [540, 560], H.back + H.mid + m.front + steam(m.at.mouth, t) + m.hands + c.front + c.hands + H.front + gl + H.light);
@@ -135,7 +135,7 @@ SH[31] = (t, x, q) => {
   const wall = BB.shadowOnWall({ x: 452 - 12 * sv, y: 545 + 8 * sv, k: 82 + 5 * sv, u: 0.55 + 0.45 * seg(q, o0 + 0.3, wd + 0.3), t: t + 2 * sv }), R = HM.home("DOOR", { t, open: op, knock: kn, moon: op, wallShadow: wall });
   const u = seg(q, h0, h0 + 0.6), y = R.at.young, yg = P("young", { ...W("DOOR", "young"), x: lerp(620, 566, stp), y: y.y, k: y.k, pose: "doorway", u, expr: "warm", talk: x.talk("L23", t), roll: 2 * Math.sin(stp * 3.1) + 3 * u, look: [-0.45, 0.25], t });
   const o = old("DOOR", t, { expr: "asleep" }), c = her("DOOR", "caterinaBack", t, { pose: "behindNear", y: V.DOOR.who.caterinaBack.y - 6 * seg(q, o0, o0 + 0.4) }), z = tk(q, [[0, 1], [o0 + 0.5, 1.02], [x.d + 0.3, 1.56]]);
-  return cam(z, [585, 640], R.out + yg.front + R.leaf + R.back + yg.hands + R.mid + o.front + c.front + c.hands + R.front + o.hands + R.light, [0, 0]);
+  return cam(z, [585, 640], R.out + yg.front + R.leaf + R.back + (q < h0 ? PR.clipTo(R.at.gap, yg.hands) : yg.hands) + R.mid + o.front + c.front + c.hands + R.front + o.hands + R.light, [0, 0]);
 };
 // ---------------------------------------------------------------- 32 his feet, the old man, the ring
 const feetOf = (t, k, x, floor) => P("young", { x, y: floor - 6 * k, k, yaw: 0, floor, t, expr: "warm" });
