@@ -44,26 +44,26 @@ const thumbMove = (s) => 0.5 + 0.5 * hz(s, 0.55, -1.57);
 // THE FIRST PICTURE. 1A, 22B, 27B
 // =====================================================================================================================================
 // HER HAND ON PIA'S HEAD: the thumb along the cheek under the eye, three fingers spread over the dark hair, the gap twice as wide as the others and filled with the darkest hair (A1). press 0..1 = the fingertips press in
-const ONHAIR = (press = 0) => ({ c: [5, 4, 4, 5], p: [9 + 20 * press, 9 + 20 * press, 9, 10 + 20 * press], a: [26 - 7 * press, 3 - 2 * press, -9, -46 + 7 * press], th: [[.0, .6, .06], [.42, .8, .08]], grip: [.4, 0, .1] });
+const ONHAIR = (press = 0) => ({ c: [5, 4, 4, 5], p: [9 + 20 * press, 9 + 20 * press, 9, 10 + 20 * press], a: [26 - 7 * press, 3 - 2 * press, -9, -46 + 7 * press], th: [[.0, .6, .06], [.42, .74, .08]], grip: [.4, 0, .1] });
 const N2 = (v) => Math.round(v * 10) / 10;
 // the hair in the gap: one dark lock from the roots of the two fingers out over their tips, a few strands in it. h = the hand (F)
 function gapHair(h, k, dark, strand, len = 1) {
   const A = h.F[1], B = h.F[3], m = (u, v) => { const a = A.at(Math.min(1, v)), b = B.at(Math.min(1, v)), q = [lerp(a[0], b[0], u), lerp(a[1], b[1], u)], c = h.T(.2, -.1), x = Math.max(0, v - 1) + 0; return [q[0] + (q[0] - c[0]) * x, q[1] + (q[1] - c[1]) * x]; };
   const E0 = m(0, 1.0), E1 = m(.5, 1.0 + .34 * len), E2 = m(1, 1.0), q = (a, b, u) => [lerp(a[0], b[0], u), lerp(a[1], b[1], u)], j = (...L) => L.map((p) => p.map(N2).join(" ")).join(" ");
-  const c = `M${j(m(0, 0))}L${j(m(0, .9))}Q${j(E0, m(.2, 1.0 + .3 * len))}Q${j(m(.3, 1.0 + .16 * len), E1)}Q${j(m(.62, 1.0 + .16 * len), m(.8, 1.0 + .26 * len))}Q${j(E2, m(1, .9))}L${j(m(1, 0))}L${j(h.T(.1, -.1))}Z`; void q;
+  const c = `M${j(m(0, 0))}L${j(m(0, .9))}Q${j(E0, m(.2, 1.0 + .3 * len))}Q${j(m(.3, 1.0 + .16 * len), E1)}Q${j(m(.62, 1.0 + .16 * len), m(.8, 1.0 + .06 * len))}Q${j(E2, m(1, .9))}L${j(m(1, 0))}L${j(h.T(.1, -.1))}Z`; void q;
   return `<path d="${c}" fill="${dark}" stroke="${dark}" stroke-width="${N2(.05 * k)}" stroke-linejoin="round"/>` + [.2, .4, .62, .82].map((u, i) => { const a = m(u, .45), b = m(u + .02 * (i % 2 ? 1 : -1), .8), e = m(u, 1.04 + .12 * len); return `<path d="M${a.map(N2).join(" ")}Q${b.map(N2).join(" ")} ${e.map(N2).join(" ")}" fill="none" stroke="${strand}" stroke-width="${N2(.022 * k)}" stroke-linecap="round" opacity=".8"/>`; }).join("");
 }
 // the healed stump, rosy, with its own dark line, so it is seen at phone size
 const stumpArt = (h, k) => { const f = h.F[2], a = f.at(0), b = f.at(1), g = Math.atan2(b[1] - a[1], b[0] - a[0]), r = .125 * k, p = [b[0] + Math.cos(g) * .07 * k, b[1] + Math.sin(g) * .07 * k], q = [a[0] + Math.cos(g) * .02 * k, a[1] + Math.sin(g) * .02 * k], cap = (w, c, d = 0) => `<path d="M${N2(lerp(q[0], p[0], d))} ${N2(lerp(q[1], p[1], d))}L${N2(p[0])} ${N2(p[1])}" stroke="${c}" stroke-width="${N2(w)}" stroke-linecap="round"/>`; return cap(2 * r + .075 * k, INK, .55) + cap(2 * r, mix(M.stump, M.stumpS, .15), .5) + `<path d="M${N2(p[0] - Math.sin(g) * r * .5)} ${N2(p[1] + Math.cos(g) * r * .5)}Q${N2(p[0] + Math.cos(g) * r * .8)} ${N2(p[1] + Math.sin(g) * r * .8)} ${N2(p[0] + Math.sin(g) * r * .5)} ${N2(p[1] - Math.cos(g) * r * .5)}" fill="none" stroke="${M.stumpS}" stroke-width="${N2(.035 * k)}" stroke-linecap="round"/>`; };
-const K1 = { pia: { x: 238, y: 768, k: 372, yaw: 42, roll: -3 }, bride: { x: 655, y: 588, k: 486, yaw: -58, roll: 17 }, luca: { x: 452, y: 765, k: 122, yaw: 62, roll: -4 }, hand: [208, 898] };
+const K1 = { pia: { x: 238, y: 768, k: 372, yaw: 42, roll: -3 }, bride: { x: 655, y: 588, k: 486, yaw: -58, roll: 17 }, luca: { x: 452, y: 765, k: 122, yaw: 62, roll: -4 }, hand: [184, 902] };
 function keyF(q) {
   const t = q.t, old = q.old ? 1 : 0, R = kit(old ? "KEY50" : "KEY", t, { flick: q.flick ?? flick(t), old }), who = old ? "grandson" : "luca", st = q.stroke ?? 0, e = sm(st);
   const L = PP.person(who, { ...K1.luca, t: q.tBack ?? t, pose: "sitTurned", expr: "laugh", legs: false, white: q.white, age: q.age, ...q.luca });
   const p = PP.person(old ? "oldPia" : "pia", { ...K1.pia, t, pose: "stiff", expr: old ? "silent" : "stiff", sick: old ? undefined : q.sick ?? 0.5, plaitZ: [0, -0.62], ...q.pia });
   let H = null; const palm = [K1.hand[0] + 8 * e, K1.hand[1] - 16 + 40 * e];
-  const b = PP.person("bride", { ...K1.bride, t, pose: "strokeKey", bow: -12, expr: { name: "kind", open: 0.6 }, look: [-0.4, 0.5], idle: 0, blink: 0, hands: { L: { at: [514, 990], z: -0.1, pose: "rest", aim: [-0.9, 0.05, 0.1], palm: "down", view: "back", over: false, pole: [0.05, 1, 0], opts: { scale: 0.62 } }, R: { at: palm, z: 0.95, pose: "relax", aim: [-0.46, -0.89, 0.06], palm: "away", view: "back", pole: [0.35, 1, 0.35], opts: { pose: ONHAIR(q.press), scale: 1.12, more: { mid: (h) => { H = h; return ""; }, post: [, , (h) => stumpArt(h, h.k)] } } } }, ...q.bride });
+  const b = PP.person("bride", { ...K1.bride, t, pose: "strokeKey", bow: -12, expr: { name: "kind", open: 0.6 }, look: [-0.4, 0.5], idle: 0, blink: 0, hands: { L: { at: [514, 990], z: -0.1, pose: "rest", aim: [-0.9, 0.05, 0.1], palm: "down", view: "back", over: false, pole: [0.05, 1, 0], opts: { scale: 0.62 } }, R: { at: palm, z: 0.95, pose: "relax", aim: [-0.46, -0.89, 0.06], palm: "away", view: "back", pole: [0.35, 1, 0.35], opts: { pose: ONHAIR(q.press), scale: 1.12, more: { mid: (h) => { H = h; return ""; }, post: [, , (h) => stumpArt(h, h.k)], L: [1, 1, 1, 1, 0.9] } } } }, ...q.bride });
   const lock = H ? gapHair(H, H.k, old ? mix(M.greyS, INK, 0.72) : mix(M.plaitS, INK, 0.72), old ? mix(M.greyS, INK, 0.3) : mix(M.plaitS, INK, 0.25)) : "";
-    return R.back + scrim(0.2, mix(M.limeD, INK, 0.75)) + L.front + R.mid + L.hands + BP.fruitBowl({ x: 425, y: 1082, w: 96, kind: "mixed" }) + R.light + p.front + p.hands + b.front + lock + b.hands + cuff(b, 134, 96, 24) + (q.over ? q.over({ L, p, b, R }) : "") + R.front + glow(430, 760, 760, 0.1);
+    return R.back + scrim(0.2, mix(M.limeD, INK, 0.75)) + L.front + R.mid + L.hands + BP.fruitBowl({ x: 425, y: 1082, w: 96, kind: "mixed" }) + R.light + p.front + p.hands + b.front + lock + b.hands + cuff(b, 140, 150, 22) + (q.over ? q.over({ L, p, b, R }) : "") + R.front + glow(430, 760, 760, 0.1);
 }
 
 // the cuff of her sleeve lies over the wrist of the stroking hand
@@ -145,7 +145,7 @@ function deadHalf({ u, t, x, y, k, yaw, jaw, eye, look, expr, roll = 0 }) {
   const { curve, fillP, lineP, lens, clipIn, orient } = BE, C = BE.colsOf(1), b = BE.beastHead({ x: x + 0.02 * k, y: y + 0.05 * k, k: k * 1.08, roll, look: eye, open: lerp(0.34, 1.1, jaw), talk: 0.35 + 0.65 * jaw, t, C: { ...C, b: mix(C.b, C.l, 0.3) }, flowers: false }), N = 17, ed = lerp(0.62, 0.015, e);
   const Z = Array.from({ length: N + 1 }, (_, i) => { const v = i / N; return [x + k * (ed + 0.11 * (hash(i * 3.7) - 0.5) + (i % 2 ? 0.012 : -0.012) + 0.01 * Math.sin(t * 7 + i * 2) + 0.025 * Math.sin(v * 6)), y + k * lerp(-0.86, 1.08, v)]; }), cp = curve([...Z, [x + 1.7 * k, y + 1.3 * k], [x + 1.7 * k, y - 1.2 * k]], true, 0.3), In = Z.slice(4, 14), rag = In.concat([...In].reverse().map((q, i) => [q[0] - k * (0.012 + 0.03 * hash(i * 2.3)), q[1] + k * 0.01]));
   const s = 1.08 * k / 400, ex = x + 0.02 * k + (49 + eye[0] * 15) * s * 1.07, ey = y + 0.05 * k + (-51 + eye[1] * 15) * s, ball = `<circle cx="${N2(ex)}" cy="${N2(ey)}" r="${N2(0.05 * k)}" fill="${mix(C.needle, "#ffffff", 0.35)}" stroke="${INK}" stroke-width="${N2(0.008 * k)}"/><circle cx="${N2(ex + eye[0] * 0.01 * k)}" cy="${N2(ey + eye[1] * 0.01 * k)}" r="${N2(0.021 * k)}" fill="${INK}"/><circle cx="${N2(ex + 0.012 * k)}" cy="${N2(ey - 0.014 * k)}" r="${N2(0.008 * k)}" fill="#fff"/>`;
-  return BE.grainDef() + a.back + clipIn(cp, b.back) + a.front + clipIn(cp, b.back + b.front + ball) + `<g opacity="${N2(seg(e, 0.05, 0.3))}">` + fillP(curve(orient(rag), true, 0.3), M.skinS) + lineP(curve(In, false, 0.3), INK, k * 0.012) + "</g>";
+  return BE.grainDef() + a.back + a.front + clipIn(cp, b.back + b.front + ball) + `<g opacity="${N2(seg(e, 0.05, 0.3))}">` + fillP(curve(orient(rag), true, 0.3), M.skinS) + lineP(curve(In, false, 0.3), INK, k * 0.012) + "</g>";
 }
 // her mouth with the lips drawn back, u 0..1: { back = the dark and the gums, front = the teeth, they lie over the finger }
 function bared(m, k, u) {
@@ -283,7 +283,7 @@ SHOT[22] = (t, x) => {
       over: ({ L, b }) => { const a = L.at, B = b.at; return q < c - 0.05 ? "" : BH.veinLight({ P: along([[a.crown[0] + 6, a.crown[1] + 12], a.ear, a.neckR, a.shoulderR, [a.chest[0] + 20, a.chest[1] + 40], a.handL, B.handL, [600, 1010], [690, 960], [B.shoulderR[0] - 30, B.shoulderR[1] + 40], [(B.shoulderR[0] + B.elbowR[0]) / 2, (B.shoulderR[1] + B.elbowR[1]) / 2 + 6], B.elbowR, B.wristR, B.handR]), u, k: 130, t, forks: 5, seed: 2, w: 1.5 }); } }));
   }
   const c = x.mark("cheek22") - x.f0, u = seg(q, -0.55, 0.55), fill = seg(q, c + 0.2, c + 1.7), last = seg(q, d - 1.1, d - 0.2);
-  const far = PP.person("luca", { x: 92, y: 812, k: 168, yaw: 44, roll: -3, t, pose: "sitTurned", cup: false, expr: "laugh", white: 2 + last, age: 0.14 + 0.1 * last });
+  const far = PP.person("luca", { x: 78, y: 690, k: 158, yaw: 44, roll: -3, t, pose: "sitTurned", cup: false, expr: "laugh", white: 2 + last, age: 0.14 + 0.1 * last });
   return cam(lerp(1, 1.13, sm(q / d)), [450, 960], nearF({ t, stroke: 0.3 + 0.4 * seg(q, 0, d), gold: 0.12 + 0.88 * u, behind: far.svg, pia: { sick: lerp(1, 0.05, fill), tear: 0.62 * sm((q - c - 1.0) / 1.4), expr: ex(q, [[0, "sideEye"], [c + 0.9, "sad", 0.8]]), look: tk(q, [[c + 0.1, [-0.5, 0.95]], [c + 0.7, [-0.5, 0.95]], [c + 1.3, [0.6, 0.15]]]), blink: 0, idle: 0.3 }, over: glow(560, 960, 330, 0.34 * fill, E.year) }));
 };
 
