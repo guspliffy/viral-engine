@@ -47,14 +47,14 @@ function keyF(q) {
   const t = q.t, old = q.old ? 1 : 0, R = kit(old ? "KEY50" : "KEY", t, { flick: q.flick ?? flick(t), old }), who = old ? "grandson" : "luca", st = q.stroke ?? 0, e = sm(st);
   const L = PP.person(who, { ...K1.luca, t: q.tBack ?? t, pose: "sitTurned", expr: "laugh", legs: false, white: q.white, age: q.age, ...q.luca });
   const p = PP.person(old ? "oldPia" : "pia", { ...K1.pia, t, pose: "stiff", expr: old ? "silent" : "stiff", sick: old ? undefined : q.sick ?? 0.5, plaitZ: [0, -0.62], ...q.pia });
-  const b = PP.person("bride", { ...K1.bride, t, pose: "strokeKey", handScale: 1.12, bow: -12, expr: { name: "kind", open: 0.6 }, look: [-0.4, 0.5], idle: 0, blink: 0, hands: { L: { at: [530, 1004], z: -0.1, pose: "rest", aim: [-0.9, 0.05, 0.1], palm: "down", view: "back", over: false, pole: [0.05, 1, 0], opts: { scale: 0.62 } } }, at: [K1.hand[0] - 6 + 10 * e, K1.hand[1] - 22 + 46 * e], ...q.bride });
-    return R.back + scrim(0.2, mix(M.limeD, INK, 0.75)) + L.front + R.mid + L.hands + BP.fruitBowl({ x: 440, y: 1078, w: 100, kind: "mixed" }) + p.front + p.hands + b.front + b.hands + (q.over ? q.over({ L, p, b, R }) : "") + R.front + R.light;
+  const b = PP.person("bride", { ...K1.bride, t, pose: "strokeKey", handScale: 1.12, bow: -12, expr: { name: "kind", open: 0.6 }, look: [-0.4, 0.5], idle: 0, blink: 0, hands: { L: { at: [514, 990], z: -0.1, pose: "rest", aim: [-0.9, 0.05, 0.1], palm: "down", view: "back", over: false, pole: [0.05, 1, 0], opts: { scale: 0.62 } } }, at: [K1.hand[0] - 6 + 10 * e, K1.hand[1] - 22 + 46 * e], ...q.bride });
+    return R.back + scrim(0.2, mix(M.limeD, INK, 0.75)) + L.front + R.mid + L.hands + BP.fruitBowl({ x: 425, y: 1082, w: 96, kind: "mixed" }) + R.light + p.front + p.hands + b.front + b.hands + (q.over ? q.over({ L, p, b, R }) : "") + R.front + glow(430, 760, 760, 0.1);
 }
 
 // THE HAND ON THE CHEEK. 1B, 22C
 function nearF(q) {
-  const t = q.t, R = kit("HANDNEAR", t), p = P("pia", "HANDNEAR", { x: 455, t, pose: "stiff", expr: "sideEye", sick: 0.5, ...q.pia }), b = P("bride", "HANDNEAR", { t, expr: "kind", idle: 0, blink: 0, hands: { L: { free: true }, R: { free: true } }, ...q.bride });
-  const h = BH.cheekHand({ x: 352, y: 1128, k: 280, t, stroke: q.stroke ?? 0, spread: q.spread ?? 1, gold: q.gold ?? 0 });
+  const t = q.t, R = kit("HANDNEAR", t), p = P("pia", "HANDNEAR", { x: 505, t, pose: "stiff", expr: "sideEye", sick: 0.5, ...q.pia }), b = P("bride", "HANDNEAR", { x: 1092, t, expr: "kind", idle: 0, blink: 0, hands: { L: { free: true }, R: { free: true } }, ...q.bride });
+  const h = BH.cheekHand({ holeA: 0.95, x: 372, y: 1105, k: 280, t, stroke: q.stroke ?? 0, spread: q.spread ?? 1, gold: q.gold ?? 0 });
   return R.back + (q.behind ?? "") + R.mid + p.front + p.hands + b.front + h.svg + (q.over ?? "") + R.front + R.light;
 }
 
@@ -105,7 +105,7 @@ const mid2 = (h) => [(h.F[4].at(1)[0] + h.F[0].at(1)[0]) / 2, (h.F[4].at(1)[1] +
 function ringNear({ x: X, y: Y, k, t, near }) {
   const lh = { x: X, y: Y, k, ang: -97, hand: "L", view: "back", pose: "relax", to: "spread", u: 0.55, skin: handSkin("bride"), fdir: -82 }, L = drawHand(lh), f = L.F[2], sleeveL = BH.sleeveArt({ who: "bride", from: [L.at.wrist[0] + 2, L.at.wrist[1] + 0.28 * k], dir: 98, k });
   const tip = f.at(0.98), a = f.dir(0.9), far = 1 - near, c = [tip[0] + 1.5 * k * far, tip[1] - 0.12 * k + 0.12 * k * near - 0.5 * k * far], w0 = 0.42 * k;
-  const H = PR.ringHalves({ x: c[0], y: c[1], w: w0, tilt: 62, spin: a + 90 }), hold = [c[0] + w0 * 0.46, c[1] - 0.02 * k], ro = { k: k * 0.98, ang: 196, hand: "R", view: "palm", pose: "pinch", skin: handSkin("bride"), fdir: 206 }, r0 = rigHand({ ...ro, x: 0, y: 0 }), m = mid2(r0), Rh = drawHand({ ...ro, x: hold[0] - m[0], y: hold[1] - m[1] }), sleeveR = BH.sleeveArt({ who: "bride", from: [Rh.at.wrist[0] + 0.26 * k, Rh.at.wrist[1] + 0.12 * k], dir: 26, k });
+  const H = PR.ringHalves({ x: c[0], y: c[1], w: w0, tilt: 62, spin: a + 90 }), hold = [c[0] + w0 * 0.62, c[1] - 0.02 * k], ro = { k: k * 0.98, ang: 196, hand: "R", view: "back", pose: "pinch", skin: handSkin("bride"), fdir: 200 }, r0 = rigHand({ ...ro, x: 0, y: 0 }), m = mid2(r0), Rh = drawHand({ ...ro, x: hold[0] - m[0], y: hold[1] - m[1] }), sleeveR = BH.sleeveArt({ who: "bride", from: [Rh.at.wrist[0] + 0.28 * k, Rh.at.wrist[1] + 0.09 * k], dir: 20, k });
   void t; return { svg: sleeveL + H.far + L.svg + sleeveR + Rh.under + H.near + Rh.over, touch: tip };
 }
 const maw = (m, k, u) => (u < 0.02 ? "" : `<ellipse cx="${f1(m[0])}" cy="${f1(m[1] + 4)}" rx="${f1(0.1 * k)}" ry="${f1(0.062 * k * u)}" fill="${M.maw ?? INK}" stroke="${mix(M.skinS, M.scarf, 0.45)}" stroke-width="${f1(0.022 * k)}"/>`);
@@ -114,7 +114,7 @@ SHOT[3] = (t, x) => {
   if (x.framing === "A") {
     const R = KI.chamber("CRACK", { t, flick: flick(t), crack: lerp(0.8, 1, out3(s, 0, 0.5)) }), u = seg(s, mk(x, "ringUp3"), d - 0.05), rp = [lerp(790, 735, u), lerp(850, 905, u)];
     const b = P("bride", "CRACK", { t, veil: true, idle: 0.2, headYaw: 158 - 16 * seg(s, 0.2, 0.9), hands: { L: { at: [lerp(560, 640, u), lerp(1060, 960, u)], z: -0.75, pose: "relax", aim: [0.5, -0.8, -0.2], over: false, view: "back", pole: [-0.6, 1, -0.3] }, R: { at: [rp[0] + 14, rp[1] + 30], z: -0.4, pose: "pinch", aim: [-0.35, -0.9, -0.1], over: true, view: "back", pole: [0.7, 1, 0] } } });
-    return cam(lerp(1, 1.1, sm(q / d)), [600, 930], R.back + b.front + b.hands + PR.ring({ x: rp[0], y: rp[1] - 34, w: 62, tilt: 50, spin: -20 + 25 * u }) + PR.star(rp[0] + 14, rp[1] - 50, 40 * (0.4 + 0.6 * bump(s, mk(x, "ringUp3") + 0.05, 0.7)), E.flameL ?? "#fff", 0.9) + glow(rp[0], rp[1] - 34, 120, 0.35, E.flame) + R.front + R.light);
+    return cam(lerp(1.2, 1.34, sm(q / d)), [610, 900], R.back + b.front + b.hands + PR.ring({ x: rp[0], y: rp[1] - 34, w: 62, tilt: 50, spin: -20 + 25 * u }) + PR.star(rp[0] + 14, rp[1] - 50, 40 * (0.4 + 0.6 * bump(s, mk(x, "ringUp3") + 0.05, 0.7)), E.flameL ?? "#fff", 0.9) + glow(rp[0], rp[1] - 34, 120, 0.35, E.flame) + R.front + R.light);
   }
   const eye = (u) => { const h = bnHead({ who: "pia", x: 846, y: 690, k: 330, yaw: -8, expr: "afraid", look: [-0.7, 0.2], t, blink: 0, idle: 0.2 }); return `<g opacity="${u.toFixed(2)}">${h.back + h.front}</g>`; };
   if (x.framing === "B") {
@@ -138,7 +138,7 @@ SHOT[4] = (t, x) => {
   const s = x.s, q = t - x.f0, d = x.f1 - x.f0;
   if (x.framing === "A") { const c = mk(x, "hold4"), R = kit("HOLD", t), h = BH.holdHands({ u: 0.12 + 0.88 * seg(s, c - 0.3, c + 0.45), t }); return cam(lerp(1, 1.12, sm(q / d)), [600, 1030], R.back + h.svg + R.front + R.light); }
   const L = x.marks("white4"), wh = steps(t, L, 0.4), R = kit("LUCA4", t), rub = 0, turn = 6 * hz(q, 0.45);
-  const p = P("luca", "LUCA4", { t, pose: "laugh", hands: { L: { at: [628, 1492], z: 1.25, wrist: true, pole: [-0.8, 1, 0.4] }, R: { at: [1010, 1800], z: 0.2, pose: "relax", aim: [0.1, 0.98, 0.1], palm: "down" } }, expr: "laugh", white: wh, headYaw: 16 + turn, look: [0.75, 0.05 + 0.15 * hz(q, 0.6)], roll: 3 + 3 * hz(q, 0.7), talk: 0.35 + 0.3 * hz(q, 3.1), blink: bump(q, 0.75, 0.16) }), hh = BH.holdHands({ x: 815, y: 1475, k: 165, t, u: 1, sleeve: false }), h = { svg: BH.sleeveArt({ who: "bride", from: [958, 1482], dir: 12, k: 165 }) + hh.svg };
+  const p = P("luca", "LUCA4", { t, pose: "laugh", hands: { L: { at: [628, 1492], z: 1.25, wrist: true, pole: [-0.8, 1, 0.4] }, R: { at: [1010, 1800], z: 0.2, pose: "relax", aim: [0.1, 0.98, 0.1], palm: "down" } }, expr: "laugh", white: wh, headYaw: 16 + turn, look: [0.75, 0.05 + 0.15 * hz(q, 0.6)], roll: 3 + 3 * hz(q, 0.7), talk: 0.35 + 0.3 * hz(q, 3.1), blink: bump(q, 0.75, 0.16) }), hh = BH.holdHands({ x: 815, y: 1475, k: 165, t, u: 1, sleeve: false }), h = { svg: BH.sleeveArt({ who: "bride", from: [958, 1482], dir: 12, k: 165 }) + BH.sleeveArt({ who: "luca", from: [612, 1496], dir: 171, k: 165, elbow: p.at.elbowL }) + hh.svg };
   let gl = ""; const a = p.at; for (const m of L) { const v = (t - m) / 0.55; if (v > 0 && v < 1.35) gl += `<g opacity="${(1 - sm((v - 0.9) / 0.4)).toFixed(2)}">` + BH.veinLight({ P: [[a.crown[0] + 150, a.crown[1] + 90], [a.crown[0] + 235, a.crown[1] + 330], [a.neckTop[0] + 170, a.neckTop[1] + 40], [a.neckTop[0] + 200, a.neckTop[1] + 200], [800, 1440]], u: clamp(v), k: 95, t, forks: 1, tip: false, seed: 3 }) + "</g>"; } void rub;
   return cam(lerp(1, 1.08, sm(q / d)), [520, 800], R.back + R.mid + p.front + R.front + p.hands + h.svg + gl + R.light);
 };
@@ -157,9 +157,9 @@ function clothF(q) {
 SHOT[5] = (t, x) => {
   const s = x.s, q = t - x.f0, d = x.f1 - x.f0;
   if (x.framing === "A") {
-    const u = s / (4 * BEAT), W = V.FEAST.who, g1 = PP.person("guest1", { t, x: 110, y: 700, k: 150, yaw: 40, pose: "clap", expr: "laugh" }), g2 = PP.person("guest2", { t, x: 250, y: 672, k: 140, yaw: 34, pose: "clap", expr: "laugh", seed: 2 }), fi = PP.person("fiddler", { t, ...W.fiddler, pose: "play", expr: "laugh" }), R = kit("FEAST", t, { guests: g2.svg + g1.svg + fi.svg });
+    const u = s / (4 * BEAT), ph = u * 2 * Math.PI, W = V.FEAST.who, g1 = PP.person("guest1", { t, x: 110, y: 700, k: 150, yaw: 40, pose: "clap", expr: "laugh" }), g2 = PP.person("guest2", { t, x: 250, y: 672, k: 140, yaw: 34, pose: "clap", expr: "laugh", seed: 2 }), fi = PP.person("fiddler", { t, ...W.fiddler, pose: "play", expr: "laugh" }), R = kit("FEAST", t, { guests: g2.svg + g1.svg + fi.svg });
     const a = PP.person("gran", { t, ...W.gran, pose: "dance", u, expr: "laugh" }), b = PP.person("bride", { t, ...W.bride, pose: "dance", u, expr: "sweet", glove: true });
-    return cam(lerp(1.02, 1.12, sm(q / d)), [530, 900], R.back + R.mid + a.front + b.front + a.hands + b.hands + R.front + R.light, 14 * hz(s, 1 / (4 * BEAT)), 0);
+    return cam(lerp(1.02, 1.12, sm(q / d)), [530, 900], R.back + R.mid + G(a.front + b.front + a.hands + b.hands, `translate(${f1(74 * Math.sin(ph))} ${f1(-34 * Math.abs(Math.sin(ph * 2)))}) rotate(${f1(5.5 * Math.cos(ph))} 530 1720)`) + R.front + R.light, -30 * Math.sin(ph), 0);
   }
   if (x.framing === "B") { const c = x.mark("fold5") - x.f0, f = seg(q, c - 0.02, c + 0.55); return cam(lerp(1.02, 1.1, sm(q / d)), [400, 1300], clothF({ t, turn: s / (4 * BEAT), far: 800 - 40 * q, fold: 0.05 + 0.95 * f, pia: { u: f, expr: ex(q, [[0, "thinks"], [c + 0.15, "relieved", 0.35]]), look: tk(q, [[c + 0.3, [0.15, 0.95]], [c + 0.6, [0.25, 0.4]]]), pitch: tk(q, [[c, 8], [c + 0.6, 0]]) } })); }
   const c = x.mark("stroke5") - x.f0, a = seg(q, c - 0.25, c), go = seg(q, c + 0.85, c + 2.0), e = seg(q, c - 0.1, c + 0.9), X = lerp(lerp(1130, 830, a), 1500, go) - 50 * e, bx = X - 800, touch = [lerp(585, 512, e), lerp(905, 1010, e)], away = seg(q, c + 0.8, c + 1.35), own = seg(q, c + 1.45, c + 2.05);
