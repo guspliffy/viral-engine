@@ -291,7 +291,10 @@ SHOT[22] = (t, x) => {
 // =====================================================================================================================================
 SHOT[25] = (t, x) => {
   const s = x.s, q = t - x.f0, d = x.f1 - x.f0;
-  if (x.framing === "A") { const c = mk(x, "spot25"), R = kit("CLOTH25", t, { napkin: false }), h = BH.clothHand({ u: tk(s, [[0, 0.22], [c, 0.52], [c + 0.75, 1]]), t }); return cam(lerp(1, 1.16, sm(q / d)), [500, 960], R.back + h.svg + R.front + R.light + scrim(1 - seg(s, 0, 0.22), "#eef2f6")); }
+  if (x.framing === "A") { const c = mk(x, "spot25"), R = kit("CLOTH25", t, { napkin: false }), o = 1 - seg(s, c - 0.42, c + 0.5), hk = 235, dir = 70, cl = BP.hanky({ x: 505, y: 1010, w: 640, rot: -5 + 6 * o, bunch: o, over: 0.95 * (1 - seg(s, c - 0.3, c + 0.12)), spot: 1, sp: [-0.05, -0.07], spotR: 0.06, t });
+    // her old hand lies on the gathered cloth, takes its corner and draws it open; the linen hangs over her fingers
+    const cr = cl.at.corner, ho = { k: hk, ang: -118, hand: "R", view: "back", pose: "pinch", to: "relax", u: 0.7 * seg(s, c + 0.45, c + 0.9), old: 0.85, skin: handSkin("oldpia"), fdir: dir + 180 }, r0 = mid2(rigHand({ ...ho, x: 0, y: 0 })), rest = 16 * seg(s, c + 0.5, c + 1.0), h = drawHand({ ...ho, x: cr[0] - 18 - r0[0] + rest, y: cr[1] - 20 - r0[1] + rest }), wr = h.at.wrist;
+    return cam(lerp(1, 1.16, sm(q / d)), [490, 970], R.back + cl.svg + h.svg + BH.sleeveArt({ who: "oldpia", from: [wr[0] + Math.cos(dir * PR.D2R) * 0.3 * hk, wr[1] + Math.sin(dir * PR.D2R) * 0.3 * hk], dir, k: hk }) + R.front + R.light + scrim(1 - seg(s, 0, 0.22), "#eef2f6")); }
   const co = x.marks("cough").map((m) => m - x.f0), c = co.length ? co[co.length - 1] : 1.6, R = kit("OLDPIA", t), hide = seg(q, 0.35, 0.95), hk = pulse(q, c, 0.22, 0.04);
   const p = P("oldPia", "OLDPIA", { t, pose: "table", u: Math.max(hide * (1 - seg(q, c - 0.34, c - 0.04)), 0.5 * seg(q, c + 0.08, c + 0.85)), expr: ex(q, [[0, "silent"], [c - 0.2, "coughs", 0.15], [c + 0.14, "startled", 0.1]]), look: tk(q, [[0.2, [0.1, 0.9]], [0.7, [-0.4, 0.2]], [c + 0.12, [0, 0.4]], [c + 0.24, [0.95, -0.15]]]), roll: 7 * hk, pitch: 7 * hk, headYaw: 14 + 18 * seg(q, c + 0.14, c + 0.3) });
   return cam(lerp(1.1, 1.18, sm(q / d)), [490, 700], R.back + R.mid + p.front + p.hands + R.front + R.light, 0, 70);
