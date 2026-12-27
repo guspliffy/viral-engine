@@ -19,7 +19,7 @@ const J = (s, a = 1) => (hash(s) * 2 - 1) * a;
 // soft curve through points (Catmull-Rom; low tension: knuckles stay knuckles)
 export const curve = (a, closed = true, ten = 0.42) => {
   const N = a.length, G = (i) => (closed ? a[(i + N) % N] : a[clamp(i, 0, N - 1)]), R10 = (v) => Math.round(v * 10); let x = R10(a[0][0]), y = R10(a[0][1]), d = `M${f1(x)} ${f1(y)}c`, first = true;
-  for (let i = 0; i < (closed ? N : N - 1); i++) { const p0 = G(i - 1), p1 = G(i), p2 = G(i + 1), p3 = G(i + 2); for (const p of [[p1[0] + (p2[0] - p0[0]) * ten / 3, p1[1] + (p2[1] - p0[1]) * ten / 3], [p2[0] - (p3[0] - p1[0]) * ten / 3, p2[1] - (p3[1] - p1[1]) * ten / 3], p2]) { const dx = f1(R10(p[0]) - x), dy = f1(R10(p[1]) - y); d += (!first && dx[0] !== "-" ? " " : "") + dx + (dy[0] === "-" ? "" : " ") + dy; first = false; } x = R10(p2[0]); y = R10(p2[1]); }
+  for (let i = 0; i < (closed ? N : N - 1); i++) { const p0 = G(i - 1), p1 = G(i), p2 = G(i + 1), p3 = G(i + 2); const sl = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) * 0.36, tq = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return Math.min(ten / 3, sl / l); }, ta = tq(p0, p2), tb = tq(p1, p3); for (const p of [[p1[0] + (p2[0] - p0[0]) * ta, p1[1] + (p2[1] - p0[1]) * ta], [p2[0] - (p3[0] - p1[0]) * tb, p2[1] - (p3[1] - p1[1]) * tb], p2]) { const dx = f1(R10(p[0]) - x), dy = f1(R10(p[1]) - y); d += (!first && dx[0] !== "-" ? " " : "") + dx + (dy[0] === "-" ? "" : " ") + dy; first = false; } x = R10(p2[0]); y = R10(p2[1]); }
   return d + (closed ? "z" : "");
 };
 
@@ -44,7 +44,7 @@ export function drawTwig(P, w, o) {
     const q = (n0[0] * to[0] + n0[1] * to[1]) >= 0 ? 1 : -1, W0 = w[i], W1 = w[i + 1], last = i === N - 1;
     const at = (u, v) => add(mid(a, b, u), n0, q * v * lerp(W0, W1, u) / 2);
     sh += poly([at(0.02, -0.9), at(0.5, -0.86), at(last ? 0.98 : 0.98, -0.9), at(last ? 0.95 : 0.85, -0.15), at(0.35, 0.02 + J(o.seed + i, 0.2)), at(0.08, -0.3)]);
-    if (!last || det > 1) li += poly([at(0, 0.96), at(0.5, 0.86), at(last ? 0.7 : 1, 0.96), at(last ? 0.5 : 0.96, 0.42), at(0.62, 0.24 + J(o.seed + i * 3, 0.16)), at(0.2, 0.36), at(0.03, 0.44)]);
+    if (!last || det > 1) li += poly([at(0, 0.96), at(0.5, 0.86), at(last ? 0.7 : 1, 0.96), at(last ? 0.5 : 0.96, 0.58), at(0.62, 0.42 + J(o.seed + i * 3, 0.16)), at(0.2, 0.5), at(0.03, 0.62)]);
     if (o.rim && i > 0) rm += poly([at(0.1, -0.88), at(0.88, -0.84), at(0.5, -0.5)]);
     if (i > 0 && W0 > o.lw * 0.9) { const h = W0 * 0.56; for (const e of det > 1 ? [-0.3, 0.3] : [0.2]) { const p = add(a, [-n0[1], n0[0]], -e * W0), g = det > 1 ? 1 : 0.4; tk += `M${P2(add(p, nr[i], -q * h))}L${P2(add(add(p, nr[i], q * h * (e < 0 ? 0.1 : 0.6) * g), [-n0[1], n0[0]], -W0 * 0.1))}`; } }
     if (det > 1 && W0 > 13 && !last) { const v = J(o.seed + i * 7, 0.3); bk += `M${P2(at(0.14, v))}L${P2(at(0.4, v - 0.12))}L${P2(at(0.62 + 0.2 * hash(o.seed + i), v + 0.1))}`; if (W0 > 22) bk += `M${P2(at(0.4, v - 0.42))}L${P2(at(0.86, v - 0.36))}`; }
@@ -202,15 +202,15 @@ function ribbonTwig(P, w, o) {
 const HAIR = () => [[M.hrA, M.brB], [M.hrB, M.brG], [M.wheat, M.RED], [M.hrC, M.brY], [M.hrD, M.brW]];
 export function broom(o) {
   const { tie, foot, k, open = 1, braids = 4, t = 0, light = null, rim = null, seed = 1, grab = null, sway = 0, under = 0 } = o, near = o.near ?? k >= 400, lod = near ? 2 : k >= 160 ? 1 : 0;
-  const lw = Math.max(lod ? 3 : 1.8, k * 0.0098), p = pose({ ...o, lod, seed }), { D, N, R } = p, edge = o.edge ?? (light ? mix(M.twigL, E.pool, 0.38) : mix(M.twigL, E.rimIce, 0.45)), T = { fill: M.twig, dark: M.twigS, tip: M.twigD, ink: E.ink, light, under: under > 0 ? mix(M.twig, E.pool, 0.75 * under) : null };
-  const W = k * (o.thick ?? 1) * (lod ? 0.049 : 0.055), wd = (n, w0) => Array.from({ length: n + 1 }, (_, j) => w0 * (1 - 0.55 * Math.pow(j / n, 1.1)) * (j === n ? 0.2 : 1));
+  const lw = Math.max(lod ? 3 : 1.8, k * 0.0098), p = pose({ ...o, lod, seed }), { D, N, R } = p, edge = o.edge ?? (light ? mix(M.twigL, E.pool, 0.38) : mix(M.twigL, E.rimIce, 0.6)), T = { fill: M.twig, dark: M.twigS, tip: M.twigD, ink: E.ink, light, under: under > 0 ? mix(M.twig, E.pool, 0.75 * under) : null };
+  const W = k * (o.thick ?? 1) * (lod ? 0.046 : 0.055), wd = (n, w0) => Array.from({ length: n + 1 }, (_, j) => w0 * (1 - 0.55 * Math.pow(j / n, 1.1)) * (j === n ? 0.2 : 1));
   let crown = "", tips = [];
   // 1 the thin ones behind   2 back fingers   3 the dark heart   4 thin ones between   5 mid and front fingers
   const thinD = (f) => p.thin.filter(f).map((q) => strip(q.P, W * 0.55)).join("");
   crown += `<path d="${thinD((q) => q.z < 0.45)}" fill="${M.twigD}" stroke="${E.ink}" stroke-width="${r1(lw * 0.35)}"/>`;
   const by = p.fan.slice().sort((a, b) => a.z - b.z || Math.abs(b.b) - Math.abs(a.b));
   const fing = (q, tone) => {
-    const L = lod === 0 ? 0 : tone === 0 ? (lod > 1 ? 1 : 0) : lod, w0 = W * (0.82 + 0.4 * hash(q.sd + 2)) * [0.8, 0.95, 1.12][tone], F = tone === 0 ? { ...T, fill: mix(M.twigS, M.twigD, 0.35), dark: M.twigD, edge: mix(M.twigS, edge, 0.3), rim: null } : { ...T, fill: tone === 1 ? mix(M.twigS, M.twig, 0.7) : mix(M.twig, M.twigL, 0.3), dark: tone === 1 ? mix(M.twigS, M.twigD, 0.4) : M.twigS, edge: tone === 1 ? mix(M.twig, edge, 0.6) : edge, rim: tone === 2 ? rim : null }, ww = wd(q.P.length - 1, w0); let s = "";
+    const L = lod === 0 ? 0 : tone === 0 ? (lod > 1 ? 1 : 0) : lod, w0 = W * (0.82 + 0.4 * hash(q.sd + 2)) * [0.8, 0.95, 1.12][tone], F = tone === 0 ? { ...T, fill: mix(M.twigS, M.twigD, 0.35), dark: M.twigD, edge: mix(M.twigS, edge, 0.3), rim: null } : { ...T, fill: tone === 1 ? mix(M.twigS, M.twig, 0.7) : mix(M.twig, M.twigL, 0.18), dark: tone === 1 ? mix(M.twigS, M.twigD, 0.4) : M.twigS, edge: tone === 1 ? mix(M.twig, edge, 0.6) : edge, rim: tone === 2 ? rim : null }, ww = wd(q.P.length - 1, w0); let s = "";
     for (const f of q.forks) s += drawTwig(f.P, wd(3, ww[f.m] * 0.86), { ...F, det: Math.min(1, L), lw: lw * 0.85, seed: q.sd + 50 });
     return s + drawTwig(q.P, ww, { ...F, det: L, lw: tone ? lw : lw * 0.8, seed: q.sd });
   };

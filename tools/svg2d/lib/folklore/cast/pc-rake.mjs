@@ -21,12 +21,12 @@ export function stick(a, b, w0, w1, o) {
 const grainEnd = (c, rx, ry, a, lw) => `<g transform="translate(${r1(c[0])} ${r1(c[1])}) rotate(${r1(a)})" fill="none" stroke="${M.rakeD}" stroke-width="${r1(Math.max(1, lw * 0.5))}"><ellipse rx="${r1(rx * 0.66)}" ry="${r1(ry * 0.66)}"/><ellipse rx="${r1(rx * 0.3)}" ry="${r1(ry * 0.3)}"/></g>`;
 export function rake(o) {
   const { tie, foot, k, turn = 0, peg = 0, light = null, rim = null, size = 1, seed = 5 } = o, near = o.near ?? k >= 400, lod = near ? 2 : k >= 160 ? 1 : 0, lw = Math.max(lod ? 3 : 1.8, k * 0.0108);
-  const D = unit([tie[0] - foot[0], tie[1] - foot[1]]), N = [-D[1], D[0]], a = turn * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), pr = peg * Math.PI / 180, B = 1.3 * k * size, th = 0.115 * k * size, PL = 0.42 * k * size, pw = 0.056 * k * size;
+  const D = unit([tie[0] - foot[0], tie[1] - foot[1]]), N = [-D[1], D[0]], a = turn * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), pr = peg * Math.PI / 180, B = 0.98 * k * size, th = 0.105 * k * size, PL = 0.36 * k * size, pw = 0.047 * k * size;
   // bar point x (-.5 .. .5), its depth; the pegs' direction on the paper
   const edge = o.edge ?? (light ? mix(M.rakeL, E.pool, 0.34) : mix(M.rakeL, E.rimIce, 0.35)), X = (x, up = 0) => add(add(tie, N, x * B * ca), D, up), pd = [D[0] * Math.cos(pr) + N[0] * sa * Math.sin(pr), D[1] * Math.cos(pr) + N[1] * sa * Math.sin(pr)], pl = Math.hypot(pd[0], pd[1]);
   let hd = "", pegs = "", bar = ""; const st = { light, edge, lw, near };
   // the handle: almost straight, bent a little by hands
-  const L = Math.hypot(foot[0] - tie[0], foot[1] - tie[1]), n = 9, H = (u) => add(add(tie, D, -u * L), N, k * 0.035 * Math.sin(u * L / k * 1.7 + 0.4) * Math.min(1, u * 6) * Math.min(1, (1 - u) * 6)), hw = (u) => k * size * (0.05 + 0.005 * Math.sin(u * 13)), h0 = 0.02;
+  const L = Math.hypot(foot[0] - tie[0], foot[1] - tie[1]), n = 9, H = (u) => add(add(tie, D, -u * L), N, k * 0.035 * Math.sin(u * L / k * 1.7 + 0.4) * Math.min(1, u * 6) * Math.min(1, (1 - u) * 6)), hw = (u) => k * size * (0.046 + 0.004 * Math.sin(u * 13)), h0 = 0.02;
   const C = Array.from({ length: n + 1 }, (_, i) => H(h0 + (1 - h0) * i / n)), nr = C.map((_, i) => { const p = C[Math.max(0, i - 1)], q = C[Math.min(n, i + 1)], d = unit([q[0] - p[0], q[1] - p[1]]); return [-d[1], d[0]]; }), c5 = C[4], q = light ? ((light[0] - c5[0]) * nr[4][0] + (light[1] - c5[1]) * nr[4][1] >= 0 ? 1 : -1) : nr[4][0] < 0 ? 1 : -1, at = (i, v) => add(C[i], nr[i], q * v * hw(i / n)), side = (v) => C.map((_, i) => at(i, v));
   hd += `<path d="${curve(side(1).concat(side(-1).reverse()), true, 0.8)}" fill="${M.rake}" stroke="${E.ink}" stroke-width="${r1(lw * 1.1)}" stroke-linejoin="round"/>`;
   if (lod) {
@@ -56,7 +56,7 @@ export function rake(o) {
 }
 // 14B: the six teeth standing big in front of the picture; the fire stands behind and below them
 export function teeth(o = {}) {
-  const { cx = 540, y = 1560, k = 900, h = 1.2 * k, gap = 0.228 * k, w = 0.058 * k, light = [540, 1900], lean = 0, seed = 5 } = o, lw = Math.max(4, k * 0.0085), pegs = [], bh = 0.17 * k; let s = "";
+  const { cx = 625, y = 1560, k = 900, h = 1.2 * k, gap = 0.19 * k, w = 0.05 * k, light = [540, 1900], lean = 0, seed = 5 } = o, lw = Math.max(4, k * 0.0085), pegs = [], bh = 0.17 * k; let s = "";
   for (let i = 0; i < 6; i++) {
     const x = cx + (i - 2.5) * gap + lean * i, l = h * PEGS[i] * (i === 3 ? 1.05 : 1), top = y - l, q = light[0] < x ? -1 : 1; pegs.push({ x, top, w });
     s += stick([x + J(seed + i, w * 0.12), y + bh * 0.2], [x + J(seed + i * 3, w * 0.35), top], w * 1.16, w * 0.92, { light: [x + q * 999, y - l / 2], edge: mix(M.rake, E.pool, 0.72), lw, seed: seed + i * 11, cracks: 7, fill: mix(M.rakeS, M.rake, 0.35), dark: M.rakeD });
