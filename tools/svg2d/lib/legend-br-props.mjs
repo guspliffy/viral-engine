@@ -107,7 +107,7 @@ function motif(e, w, lw) {
   for (const a of [-61, -19, 19, 61]) { const q = B(a, 0.1), k = w * 0.0085; d += oval(q[0], q[1], k * Math.cos(a * D2R) + 0.6, k); }
   return { d, dd, ink };
 }
-const VARI = [["", 58], ["", 50], ["", 64], ["worn", 54], ["", 44], ["thin", 57], ["", 70], ["cut", 60], ["", 36], ["stone", 58], ["", 62], ["worn", 47]];
+const VARI = [["", 50], ["", 42], ["", 56], ["worn", 48], ["", 36], ["thin", 50], ["", 62], ["cut", 53], ["", 30], ["stone", 54], ["", 46], ["worn", 40]];
 // where the rings of the heap lie: rows from the top down (later = nearer). gap in own units
 function heapRings(seed, heap, e, gap) {
   const L = [], H = 0.24 * heap, rows = Math.max(2, Math.round(3 + 4 * heap)), y1 = 0.012 + e * 0.36; let i = 0;
@@ -124,7 +124,7 @@ export function bowl(o = {}) {
   const S = cached(key, () => withIds("bb" + slug(key + JSON.stringify(BR.moodNow())), () => {
     const X = (q) => [q[0] * w, q[1] * w], dk = (c) => (dim ? mix(c, M.black, dim) : c), R = heapRings(seed, heap, e, lg), split = lg ? lg[1] + 0.012 : -0.035 * heap;
     // variants once, used many times
-    const pre = nid(), used = new Set(R.map((r) => r.v)); let defs = ""; const zz = 0.166 * w; for (const v of used) defs += `<g id="${pre}v${v}">${band(zz, VARI[v][1], { style: w < 230 && VARI[v][0] !== "worn" ? "" : VARI[v][0], lw: Math.max(1.5, w * 0.0066), col: dim ? { c: dk(M.gold), l: dk(M.goldL), d: dk(M.goldD), x: dk(mix(M.goldD, M.goldX, 0.55)) } : undefined, th: 0.105, inn: dk(mix(M.goldD, M.goldX, 0.12)) }).s}</g>`;
+    const pre = nid(), used = new Set(R.map((r) => r.v)); let defs = ""; const zz = 0.166 * w; for (const v of used) defs += `<g id="${pre}v${v}">${band(zz, VARI[v][1], { style: w < 230 && VARI[v][0] !== "worn" ? "" : VARI[v][0], lw: Math.max(1.3, w * 0.0056), col: dim ? { c: dk(M.gold), l: dk(M.goldL), d: dk(M.goldD), x: dk(mix(M.goldD, M.goldX, 0.55)) } : undefined, th: 0.125, inn: dk(mix(M.goldD, M.gold, 0.12)) }).s}</g>`;
     defs = `<defs>${defs}</defs>`;
     const H = 0.24 * heap, mound = []; for (let i = 0; i <= 12; i++) { const a = lerp(-1, 1, i / 12); mound.push(X([a * 0.462, -H * Math.pow(1 - a * a, 0.8) * 0.93 + 0.02])); } const md = C(mound.concat([X([0.4, 0.06 + e * 0.2]), X([0, 0.03 + e * 0.47]), X([-0.4, 0.06 + e * 0.2])]), true, 0.8);
     // small gold ends in the dark gaps
