@@ -8,6 +8,7 @@
 //   PEN: sm, curve, dense, tube, brush, solid, orient, colsOf(light), grainFill(), rotP
 // ===================================================================
 import * as BR from "../../legend-br-look.mjs";
+import { head as p1Head } from "./br-heads.mjs";
 const { M, E, INK, lerp, clamp, hash, mix, uid } = BR;
 export const D2R = Math.PI / 180, sin = Math.sin, cos = Math.cos;
 export const sm = (a, b, u) => { const q = clamp((u - a) / (b - a)); return q * q * (3 - 2 * q); };
@@ -44,6 +45,8 @@ export function tube(P, W, K = 12) {
 }
 export const fillP = (d, c, o = 1) => (o <= .01 ? "" : `<path d="${d}" fill="${c}"${op(o)}/>`);
 export const lineP = (d, c, w, o = 1) => (o <= .01 || w < .2 ? "" : `<path d="${d}" fill="none" stroke="${c}" stroke-width="${r1(w)}" stroke-linecap="round" stroke-linejoin="round"${op(o)}/>`);
+// the same line several times (shadow, body, light) without writing it twice: each = { c, w (stroke) | f (fill), o, dx, dy }
+export const many = (d, L) => { if (!d) return ""; const id = uid("m"); return `<defs><path id="${id}" d="${d}"/></defs>` + L.filter((q) => (q.o ?? 1) > .01).map((q) => `<use href="#${id}" fill="${q.f ?? "none"}"${q.w ? ` stroke="${q.c}" stroke-width="${r1(q.w)}" stroke-linecap="round" stroke-linejoin="round"` : ""}${op(q.o ?? 1)}${q.dx ? ` transform="translate(${q.dx} ${q.dy})"` : ""}/>`).join(""); };
 // a brush stroke that swells: W = half widths along it
 export const brush = (P, W, c, o = 1, K = 5) => (o <= .01 ? "" : fillP(curve(tube(P, W, K).strip(-1, 1, 0, 1, K)), c, o));
 // many hair-thin lenses in one path
@@ -89,15 +92,13 @@ export function handInner(h, C, o = {}) {
     li += lens([f.at(.2, -q * .55), f.at(.38, -q * .6), f.at(.55, -q * .5)], w * .018); rim += lens([f.at(.62, -q * .55), f.at(.78, -q * .6), f.at(.95, -q * .3)], w * .02); });
   s += fillP(sh, C.s) + fillP(tip, C.tip) + fillP(li, C.l, .9) + fillP(rim, o.rim ?? C.rim, .75);
   if (back && o.cords !== false) s += fillP(h.fingers.slice(0, 4).map((f, i) => lens([h.loc(.3 + i * .02, lerp(-.14, .12, i / 3)), h.loc(.65, lerp(-.27, .22, i / 3)), h.loc(.98, lerp(-.36, .32, i / 3))], w * .013)).join(""), C.s, .8);
-  if (o.veins) { let v = ""; h.fingers.slice(0, 4).forEach((f, i) => { if (i === 0) return; v += curve([h.loc(-.2, .02), h.loc(.3, lerp(-.06, .06, i / 3)), h.loc(.7, lerp(-.24, .2, i / 3)), f.at(.24, .1), f.at(.4, -.2), f.at(.52, .1)], false); }); s += lineP(v, C.vein, w * .026, .55 * o.veins) + lineP(v, C.veinL, w * .009, .8 * o.veins); }
+  if (o.veins) { let v = ""; h.fingers.slice(0, 4).forEach((f, i) => { if (i === 0) return; v += curve([h.loc(-.2, .02), h.loc(.3, lerp(-.06, .06, i / 3)), h.loc(.7, lerp(-.24, .2, i / 3)), f.at(.24, .1), f.at(.4, -.2), f.at(.52, .1)], false); }); s += many(v, [{ c: C.vein, w: w * .026, o: .55 * o.veins }, { c: C.veinL, w: w * .009, o: .8 * o.veins }]); }
   return s;
 }
 
 // ---- the mask: P1's bride -----------------------------------------------------------------------------------------------
-let P1 = null; try { P1 = await import("./br-heads.mjs"); } catch { P1 = null; }
-export const P1head = () => P1?.head ?? null;
-const stand = (x, y, k) => { const u = (a, b) => [x + a * k, y + b * k]; return { back: "", front: fillP(curve([u(0, -.5), u(.36, -.3), u(.36, .1), u(.2, .42), u(0, .5), u(-.2, .42), u(-.36, .1), u(-.36, -.3)]), M.skin) + [-1, 1].map((q) => brush([u(q * .08, -.02), u(q * .17, -.05), u(q * .27, .0)], [1, k * .012, 1], M.lash) + brush([u(q * .06, -.12), u(q * .17, -.17), u(q * .28, -.12)], [1, k * .014, 1], M.dark)).join("") + brush([u(.02, -.05), u(.05, .1), u(-.02, .16)], [1, k * .008, 1], INK) + brush([u(-.12, .27), u(0, .31), u(.12, .26)], [1, k * .012, 1], M.lip) + `<circle cx="${r1(x + .2 * k)}" cy="${r1(y + .08 * k)}" r="${r1(k * .014)}" fill="${M.spot}"/>`, at: { crown: u(0, -.5), chin: u(0, .5), mouth: u(0, .28), eyeL: u(-.17, -.02), eyeR: u(.17, -.02) } }; };
-export const brideHead = (o) => { if (!P1?.head) return stand(o.x, o.y, o.k); try { return P1.head({ who: "bride", ...o }); } catch { return stand(o.x, o.y, o.k); } };
+export const P1head = () => p1Head;
+export const brideHead = (o) => p1Head({ who: "bride", ...o });
 // the shell's outline in head units (0, 0 = head centre, 1 = crown..chin)
 export const SHELL = [[-.03, -.37], [.05, -.335], [.13, -.375], [.2, -.33], [.262, -.35], [.285, -.24], [.335, -.17], [.312, -.07], [.345, .02], [.306, .1], [.318, .17], [.262, .25], [.225, .345], [.13, .45], [.03, .515], [-.07, .505], [-.17, .42], [-.25, .3], [-.3, .16], [-.325, .02], [-.33, -.13], [-.29, -.26], [-.2, -.335], [-.11, -.365]];
 export function maskFace({ x, y, k, roll = 0, t = 0, C = colsOf(1), expr = "kind", dead = .62, yaw = 0, grain = true }) {
@@ -134,8 +135,8 @@ export function beastHead(o) {
   let sn = "", snl = ""; for (const [a, b, c, e, f, g] of [[88, 14, 66, 74, 58, 176], [76, 22, 56, 82, 50, 150], [-88, 16, -66, 78, -58, 172], [-76, 24, -57, 84, -51, 146], [98, 6, 74, 60, 64, 120]]) { sn += lens([[a, b], [c, e], [f, g]], 2.6); snl += lens([[a - 4, b + 4], [c - 4, e], [f - 3, g - 10]], 1.1); } inn += fillP(sn, C.d) + fillP(snl, C.l, .7);
   // wax cracks: they start at the sockets and the crown
   const cr = [[[30, -200], [26, -176], [38, -158], [30, -136], [40, -118]], [[38, -158], [56, -148], [62, -130]], [[-34, -196], [-30, -170], [-44, -150], [-38, -128]], [[-44, -150], [-62, -142], [-70, -124]], [[4, -190], [0, -160], [10, -140], [2, -116], [6, -92]], [[10, -140], [24, -132]], [[112, -98], [96, -104], [86, -92]], [[106, -20], [90, -24], [84, -14]], [[92, 24], [76, 34], [72, 50], [60, 56]], [[76, 34], [66, 30]], [[-104, -8], [-88, -4], [-80, 10], [-66, 8]], [[-88, -4], [-90, 14]], [[58, 128], [46, 136], [48, 150]], [[-60, 128], [-50, 142], [-54, 158]], [[18, 206], [14, 194], [22, 186]], [[70, -40], [82, -34], [94, -40]], [[-60, -22], [-52, -8], [-60, 2]]];
-  const cl = cr.map((q) => poly(q, false)).join(""); inn += `<g transform="translate(2 2.4)">${lineP(cl, C.l, 1.6, .75)}</g>` + lineP(cl, C.crack, 2.6);
-  const vn = [curve([[112, -128], [92, -140], [78, -128], [60, -134], [46, -124]], false), curve([[78, -128], [72, -114]], false), curve([[104, 4], [86, 26], [76, 60], [80, 92], [66, 118]], false), curve([[76, 60], [62, 66]], false), curve([[-108, -120], [-92, -112], [-84, -122], [-72, -110]], false)].join(""); inn += lineP(vn, C.vein, 3.4, .75) + lineP(vn, C.veinL, 1.2, .9);
+  const cl = cr.map((q) => poly(q, false)).join(""); inn += many(cl, [{ c: C.l, w: 1.6, o: .75, dx: 2, dy: 2.4 }, { c: C.crack, w: 2.6 }]);
+  const vn = [curve([[112, -128], [92, -140], [78, -128], [60, -134], [46, -124]], false), curve([[78, -128], [72, -114]], false), curve([[104, 4], [86, 26], [76, 60], [80, 92], [66, 118]], false), curve([[76, 60], [62, 66]], false), curve([[-108, -120], [-92, -112], [-84, -122], [-72, -110]], false)].join(""); inn += many(vn, [{ c: C.vein, w: 3.4, o: .75 }, { c: C.veinL, w: 1.2, o: .9 }]);
   s += solid(curve(F), { fill: C.b, w: W, inner: inn });
   s += lineP(curve([[60, -191], [96, -164], [118, -116], [115, -70], [103, -36], [110, -4], [98, 32], [76, 68], [67, 108], [59, 150], [43, 188]].map(([a, b]) => [a - 4, b + 1]), false), C.rim, 4, .85);
   // sockets: black, sagging outwards (she looks tender), a wrinkled lid of wax over them
@@ -155,7 +156,7 @@ export function beastHead(o) {
   // needles
   const T = tube([...H, H[0]], [1, 1]), N = 34; let ti = "", tb = "", ts = ""; for (let i = 0; i < N; i++) { const u = (i + .5 + (hash(i * 7.7) - .5) * .7) / N; if (hash(i * 3.9 + 1) < .1) continue; const p = T.pos(u), up = u < .16 || u > .84, dn = u > .36 && u < .64, L = (up ? 30 + 24 * hash(i * 5) : dn ? 20 + 22 * hash(i * 5) : 11 + 13 * hash(i * 5)) * lerp(.55, 1, op1), g = [cx + (p[0] - cx) * (up || dn ? .55 : .2), ly(up ? 100 : dn ? 76 : (p[1] - H[0][1]) / hy + (hash(i) - .4) * 30)], l = Math.hypot(g[0] - p[0], g[1] - p[1]) || 1, dx = (g[0] - p[0]) / l, dy = (g[1] - p[1]) / l, b = 3 + 1.6 * hash(i * 2.2), r = [p[0] - dx * 5, p[1] - dy * 5], tp = [p[0] + dx * L, p[1] + dy * L], bw = (hash(i * 9) - .5) * 7, m = [(r[0] + tp[0]) / 2 - dy * bw, (r[1] + tp[1]) / 2 + dx * bw];
     const nd = (e) => `M${r1(r[0] - dy * b * e)} ${r1(r[1] + dx * b * e)}Q${r1(m[0] - dy * b * .6 * e)} ${r1(m[1] + dx * b * .6 * e)} ${r1(tp[0])} ${r1(tp[1])}Q${r1(m[0] + dy * b * .6)} ${r1(m[1] - dx * b * .6)} ${r1(r[0] + dy * b)} ${r1(r[1] - dx * b)}Z`; ti += nd(1); ts += nd(-.1); }
-  th += lineP(ti, INK, 3) + fillP(ti, C.needleS) + fillP(ts, C.needle); s += clipIn(curve(H.map((p) => mid(p, 1.07, 1.03))), th);
+  th += many(ti, [{ c: INK, w: 3 }, { f: C.needleS }]) + fillP(ts, C.needle); s += clipIn(curve(H.map((p) => mid(p, 1.07, 1.03))), th);
   // skin that did not tear: threads across the hole
   s += fillP([lens([[-41, ly(30)], [-26, ly(70)], [-36, ly(120)]], 2.6), lens([[40, ly(24)], [31, ly(58)], [41, ly(96)]], 2.4), lens([[38, ly(40)], [23, ly(84)], [32, ly(134)]], 1.8)].join(""), C.s) + fillP(lens([[41, ly(26)], [33, ly(58)], [41, ly(94)]], .9), C.l, .8);
   // hair in front: parted, long, wet black; it does not fall over the light
