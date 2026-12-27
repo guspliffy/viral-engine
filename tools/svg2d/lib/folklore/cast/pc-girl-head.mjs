@@ -40,7 +40,7 @@ export const grainFill = (d, o = 1) => (GR ? fill(d, `url(#${GR})`, o) : "");
 export const grainOff = () => { GR = null; };
 
 // ---- the head's rows: [y, half width, front depth, profile line, back depth], unit = head height, 0 = centre
-const ROWS = [[-.5, .04, .04, .04, .06], [-.485, .13, .13, .13, .16], [-.45, .21, .2, .2, .26], [-.38, .287, .265, .27, .34], [-.28, .336, .305, .322, .4], [-.16, .357, .322, .342, .43], [-.05, .363, .318, .334, .43], [.03, .36, .306, .306, .41], [.1, .35, .298, .318, .38], [.17, .333, .288, .356, .33], [.215, .322, .28, .386, .28], [.25, .308, .272, .35, .24], [.28, .291, .265, .322, .2], [.31, .27, .255, .338, .17], [.335, .251, .246, .322, .14], [.36, .228, .236, .334, .11], [.39, .197, .222, .302, .08], [.43, .15, .196, .3, .05], [.465, .1, .16, .268, .03], [.49, .05, .1, .2, .01], [.5, .012, .05, .12, 0]];
+const ROWS = [[-.5, .04, .04, .04, .06], [-.485, .13, .13, .13, .16], [-.45, .21, .2, .2, .26], [-.38, .287, .265, .27, .34], [-.28, .336, .305, .322, .4], [-.16, .357, .322, .342, .43], [-.05, .363, .318, .334, .43], [.03, .36, .306, .306, .41], [.1, .35, .298, .318, .38], [.17, .333, .288, .356, .33], [.215, .322, .28, .386, .28], [.25, .308, .272, .35, .24], [.28, .291, .265, .322, .2], [.31, .27, .255, .338, .17], [.335, .251, .246, .322, .14], [.36, .231, .236, .334, .11], [.39, .204, .222, .302, .08], [.43, .161, .196, .3, .05], [.465, .113, .16, .268, .03], [.488, .064, .1, .2, .01], [.5, .014, .05, .12, 0]];
 const SHELL = { a: .452, h: .5, f: .365, b: .46 };
 export function headView(o) {
   const { x, y, k } = o, c = cos(o.yaw * D2R), s = sin(o.yaw * D2R), cp = cos((o.pitch ?? 0) * D2R), sp = sin((o.pitch ?? 0) * D2R), cr = cos((o.roll ?? 0) * D2R), sr = sin((o.roll ?? 0) * D2R), J = o.jaw ?? 0;
@@ -48,12 +48,12 @@ export function headView(o) {
   V.scr = (x1, yy, z1 = 0) => { const y2 = yy * cp - z1 * sp; return [x + k * (x1 * cr - y2 * sr), y + k * (x1 * sr + y2 * cr), z1 * cp + yy * sp]; };
   V.p = ([X, Y, Z]) => V.scr(X * c + Z * s, Y, -X * s + Z * c);
   V.yj = (yy) => yy + J * .5 * sm(.27, .46, yy);
-  V.row = (yy) => { const r = rowAt(ROWS, yy); return J ? [r[0], r[1] * (1 - .16 * J * sm(.12, .3, yy) * sm(.5, .36, yy)), r[2], r[3], r[4]] : r; };
+  V.row = (yy) => { const r = rowAt(ROWS, yy); return J ? [r[0], r[1] * (1 - .14 * J * sm(.12, .3, yy) - .2 * J * sm(.3, .42, yy)), r[2], r[3], r[4]] : r; };
   // a point on the face: fx, fy as seen from the front; it stops at the edge of the head
   V.f = (fx, fy, out = 0) => {
     const r = V.row(fy), a = r[1], zf = r[2], q = fx / a; let th = Math.asin(max(-1, min(1, q))), ex = abs(q) > 1 ? fx - Math.sign(fx) * a : 0;
     if (abs(s) > 1e-6) { const lim = Math.atan2(a * c, zf * abs(s)); if (s > 0 && th > lim) { th = lim; ex = 0; } if (s < 0 && th < -lim) { th = -lim; ex = 0; } } else if (c < 0) th = Math.sign(fx || 1) * PI / 2;
-    const st = sin(th), ct = cos(th); return V.scr((a * st + ex + out * st) * c + (zf * ct + out * ct) * s, V.yj(fy), -(a * st + ex + out * st) * s + (zf * ct + out * ct) * c);
+    const st = sin(th), ct = cos(th), zz = zf * ct + out * ct + max(-.02, r[3] - zf) * Math.exp(-((a * st / .07) ** 2)); return V.scr((a * st + ex + out * st) * c + zz * s, V.yj(fy), -(a * st + ex + out * st) * s + zz * c);
   };
   V.sees = (fx, fy) => { const r = V.row(fy), th = Math.asin(max(-1, min(1, fx / r[1]))); return sin(th) * -s * r[2] + cos(th) * c * r[1]; };   // > 0 = this part of the face looks at us
   V.outline = (grow = 0, open = 0) => {
@@ -100,8 +100,8 @@ export function frostBranch(x, y, ang, len, seed, w, o = 1) {
 
 // ---- hair: every rope is always the same one. phi = where it falls (0 = front, 180 = back), sg = side, q = where on the parting it starts
 const ROPES = []; {
-  const add = (sg, phi, i, thin) => { const s = 100 * i + (sg > 0 ? 7 : 3), q = clamp((phi - 58) / 122); ROPES.push({ sg, phi, s, q: clamp(q + (hash(s) - .5) * .05), w: thin ? .006 + .004 * hash(s + 1) : .0135 + .0085 * hash(s + 1), len: .75 + 1.6 * hash(s + 2) ** .75 + (phi > 90 ? .3 : 0), lift: thin ? .012 + .05 * hash(s + 3) : .014 * hash(s + 3), amp: thin ? .03 + .035 * hash(s + 4) : .014 + .03 * hash(s + 4), fr: 3.4 + 3 * hash(s + 5), ph: 6.3 * hash(s + 6), tone: hash(s + 8), wet: hash(s + 9), thin }); };
-  for (const sg of [-1, 1]) { for (let i = 0; i < 19; i++) add(sg, 55 + i * 3 + 1.6 * hash(i + sg), i, false); for (let i = 0; i < 15; i++) add(sg, 112 + i * 4.7, 20 + i, false); for (let i = 0; i < 10; i++) add(sg, 60 + i * 9, 40 + i, true); }
+  const add = (sg, phi, i, thin) => { const s = 100 * i + (sg > 0 ? 7 : 3), q = clamp((phi - 58) / 122); ROPES.push({ sg, phi, s, q: clamp(q + (hash(s) - .5) * .05), w: thin ? .0065 + .004 * hash(s + 1) : .015 + .0105 * hash(s + 1), len: .75 + 1.6 * hash(s + 2) ** .75 + (phi > 90 ? .3 : 0), lift: thin ? .012 + .05 * hash(s + 3) : .014 * hash(s + 3), amp: thin ? .035 + .035 * hash(s + 4) : .02 + .04 * hash(s + 4), fr: 3.4 + 3 * hash(s + 5), ph: 6.3 * hash(s + 6), tone: hash(s + 8), wet: hash(s + 9), thin }); };
+  for (const sg of [-1, 1]) { for (let i = 0; i < 16; i++) add(sg, 55 + i * 3.5 + 1.8 * hash(i + sg), i, false); for (let i = 0; i < 14; i++) add(sg, 112 + i * 5, 20 + i, false); for (let i = 0; i < 10; i++) add(sg, 60 + i * 9, 40 + i, true); }
 }
 const slerp = (a, b, u) => { const w = Math.acos(max(-1, min(1, a[0] * b[0] + a[1] * b[1] + a[2] * b[2]))), s = sin(w) || 1, p = sin((1 - u) * w) / s, q = sin(u * w) / s; return a.map((v, i) => v * p + b[i] * q); };
 const onShell = (d, g = 0) => [d[0] * (SHELL.a + g), -d[1] * (SHELL.h + g), d[2] * ((d[2] > 0 ? SHELL.f : SHELL.b) + g)];
@@ -123,13 +123,13 @@ function hair(V, o, Tn, lit) {
       const L = R.len * LEN, n = 5; for (let i = 1; i <= n; i++) { const u = i / n, h = u * L, wv = sin(h * R.fr + R.ph) * R.amp * min(1, h * 2) + sin(t * (.8 + .5 * R.tone) + R.ph + h * 1.4) * .012 * h + sway * h * h * .3; P.push([an[0] + k * (side * (-.16 * sin(min(1, h / .55) * PI) * (abs(side) > .2 ? 1 : 0) + .1 * h) + wv), an[1] + k * h, z]); }
       tip = P[P.length - 1];
     }
-    const N = P.length, W = P.map((_, i) => { const u = i / (N - 1); return k * R.w * (braids ? 1.25 * (1 - .25 * u) : lerp(.75, 1.1, sm(0, .3, u)) * (1 - .72 * sm(.6, 1, u))); });
+    const N = P.length, W = P.map((_, i) => { const u = i / (N - 1); return k * R.w * (braids ? 1.25 * (1 - .25 * u) : lerp(.3, 1.08, sm(0, .28, u)) * (1 - .75 * sm(.62, 1, u))); });
     (z >= 0 ? front : back).push({ R, P, W, z, side, tip });
   }
   const tone = (q) => { const dark = sm(.02, -.2, q.z); const R = q.R, ds = q.side / .39, w = lit ? clamp((ds * lit.dx + .08) * 1.15) * lit.warm : 0, cold = lit ? clamp(-ds * lit.dx) : .3; let c = R.tone < .3 ? mix(Tn.m, Tn.l, .7) : R.tone < .55 ? Tn.m : R.tone < .8 ? mix(Tn.m, Tn.s, .45) : mix(Tn.m, Tn.s, .9); c = mix(c, E.rimIce, .1 * cold); if (dark) c = mix(c, mix(Tn.d, INK, .42), dark * .92); return [mix(c, mix(E.rimFire, E.flameL, .45), w * .62 * (1 - dark * .85)), w, cold, dark]; };
   const paint = (L, dark) => {
     if (!L.length) return ""; L.sort((a, b) => a.z - b.z);
-    const under = L.filter((q) => !q.R.thin).map((q) => curve(tube(q.P, q.W.map((w, i) => w * (q.R.phi < 60 ? 1 : i < 5 ? 1.9 : i < 6 ? 1.3 : .8) + .002 * k), .4, .8))).join(""), id = uid("h"); let s = `<path id="${id}" d="${under}" fill="${mix(Tn.d, INK, dark ? .55 : .2)}" stroke="${INK}" stroke-width="${r1(lwO * 1.1)}" stroke-linejoin="round"/><g stroke="${INK}" stroke-width="${r1(lwI)}" stroke-linejoin="round" stroke-linecap="round">`;
+    const under = L.filter((q) => !q.R.thin).map((q) => curve(tube(q.P, q.W.map((w, i) => w * (q.R.phi < 60 ? 1 : i < 5 ? 1.9 : i < 6 ? 1.3 : .8) + .002 * k), .4, .8))).join(""), id = uid("h"); let s = `<path id="${id}" d="${under}" fill="${mix(Tn.d, INK, dark ? .55 : .12)}" stroke="${INK}" stroke-width="${r1(lwO * 1.1)}" stroke-linejoin="round"/><g stroke="${mix(INK, Tn.d, .22)}" stroke-width="${r1(lwI)}" stroke-linejoin="round" stroke-linecap="round">`;
     L.forEach((q) => {
       const [c, w, cold, dk] = tone(q), { P, W, R } = q, d = curve(tube(P, W, .3, 1)); s += `<path d="${d}" fill="${c}"/>`; const ln = (d2, col, w2, o2) => (o2 < .04 ? "" : `<path d="${d2}" fill="none" stroke="${col}" stroke-width="${r1(w2)}"${op(o2)}/>`);
       if (lod && !R.thin && dk < .98) { const off = (f, a, b) => curve(P.slice(a, b).map((p, i, A) => { const n0 = A[max(0, i - 1)], n1 = A[min(A.length - 1, i + 1)], dx = n1[0] - n0[0], dy = n1[1] - n0[1], l = Math.hypot(dx, dy) || 1, g = W[a + i] * f; return [p[0] - dy / l * g, p[1] + dx / l * g]; }), false), sd = lit && lit.dx > 0 ? -1 : 1;
@@ -167,7 +167,7 @@ function eye(V, sg, X, o) {
   // the thick black ring of lid and lashes
   const lid = [...top.map(([u, v]) => F(u, v)), F(.176, -.03, .012), ...[[.128, -.046], [.08, -.094 * up], [.018, -.106 * up], [-.045, -.078 * up], [-.1, -.026], [-.142, .034]].map(([u, v]) => F(u, v))];
   let topS = fill(curve(lid), M.lash) + swell([[.15, -.01], [.112, .043], [.062, .066 * lo], [.004, .074 * lo], [-.056, .064 * lo], [-.1, .05], [-.14, .036]].map(([u, v]) => F(u, v)), .0165 * k, M.lash, 1, .9, .5);
-  const LA = [[.165, -.026, .044, -.03], [.146, -.044, .06, -.05], [.12, -.062, .053, -.062], [.092, -.082, .043, -.068], [.06, -.094, .03, -.066], [.026, -.1, .016, -.06], [-.01, -.094, .003, -.05]], LL = [[.126, .032, .034, .024], [.098, .05, .026, .034], [.066, .064 * lo, .016, .034], [.034, .072 * lo, .008, .028]];
+  const LA = [[.165, -.026, .034, -.028], [.146, -.044, .046, -.044], [.12, -.062, .04, -.053], [.092, -.082, .031, -.057], [.06, -.094, .021, -.055], [.026, -.1, .01, -.05], [-.01, -.094, .002, -.042]], LL = [[.126, .032, .034, .024], [.098, .05, .026, .034], [.066, .064 * lo, .016, .034], [.034, .072 * lo, .008, .028]];
   let d = ""; for (const [u, v, a, b] of LA) { const p = F(u, v * (v < -.05 ? up : 1)), m = F(u + a * .62, v + b * .42, .03), e = F(u + a, v + b, .062); d += curve(tube([p, m, e], [.0085 * k, .0055 * k, .0012 * k], 0, 0)); } for (const [u, v, a, b] of LL) d += curve(tube([F(u, v), F(u + a * .5, v + b * .62, .012), F(u + a, v + b, .024)], [.005 * k, .0035 * k, .001 * k], 0, 0));
   topS += fill(d, M.lash);
   // crease over the lid, brow
@@ -186,7 +186,7 @@ export function girlHead(o0) {
   const ol = V.outline(0, min(1, opn * 1.3)), sd = curve(ol), id = uid("s"), fx = V.c > -.5;
   const Pt = (a) => a.map(([u, v]) => F(u, v)), wx = mix(M.wax, M.ash, .62), C0 = V.scr(0, 0), T0 = V.scr(0, -.5), B0 = V.scr(0, V.yj(.5));
   let s = `<clipPath id="${id}"><path d="${sd}"/></clipPath>`, gs = uid("l"), g2 = "";
-  s += `<linearGradient id="${gs}" gradientUnits="userSpaceOnUse" x1="${r1(T0[0])}" y1="${r1(T0[1])}" x2="${r1(B0[0])}" y2="${r1(B0[1])}"><stop offset=".12" stop-color="${mix(wx, M.waxL, .45)}"/><stop offset=".42" stop-color="${mix(wx, M.waxL, .15)}"/><stop offset=".74" stop-color="${mix(wx, M.waxS, .22)}"/><stop offset="1" stop-color="${mix(wx, M.waxS, .6)}"/></linearGradient>`;
+  s += `<linearGradient id="${gs}" gradientUnits="userSpaceOnUse" x1="${r1(T0[0])}" y1="${r1(T0[1])}" x2="${r1(B0[0])}" y2="${r1(B0[1])}"><stop offset=".12" stop-color="${mix(wx, M.waxL, .55)}"/><stop offset=".45" stop-color="${mix(wx, M.waxL, .3)}"/><stop offset=".76" stop-color="${mix(wx, M.waxS, .12)}"/><stop offset="1" stop-color="${mix(wx, M.waxS, .6)}"/></linearGradient>`;
   let a = `<path d="${sd}" fill="url(#${gs})"/>`;
   if (fx) {
     const sh = lit ? -Math.sign(lit.dx || 1) : 1, soft = (cx, cy, rx, ry, col, o1, rot = 0) => { const q = uid("r"); return `<radialGradient id="${q}"><stop offset=".25" stop-color="${col}" stop-opacity="${o1}"/><stop offset=".7" stop-color="${col}" stop-opacity="${r1(o1 * 50) / 100}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient><ellipse rx="${r1(rx)}" ry="${r1(ry)}" transform="translate(${jn([cx, cy])}) rotate(${r1(rot)})" fill="url(#${q})"/>`; };
@@ -198,7 +198,7 @@ export function girlHead(o0) {
     if (J > .01) for (const g of [-1, 1]) a += fill(curve(Pt([[g * .24, .12], [g * .27, .2], [g * .2, .33], [g * .15, .44], [g * .135, .36], [g * .16, .25]])), M.waxD, .75 * J) + swell(Pt([[g * .2, .15], [g * .205, .25], [g * .165, .34], [g * .13, .43]]), .009 * k, mix(M.waxD, INK, .5), .9 * J);
     // nose: a tip, one side in shadow, two small holes
     const nz = (u, v, h) => { const p = V.p([u, v, .29 + h]); return p; }, ns = V.s >= 0 ? 1 : -1, side = min(1, abs(V.s) * 1.6);
-    if (V.c > .05) { a += fill(curve([nz(0, .07, .02), nz(.03 * sh, .16, .03), nz(.045 * sh, .215, .025), nz(.02 * sh, .25, .035), nz(0, .235, .1), nz(-.004 * sh, .17, .07)]), M.waxS, .62);
+    if (V.c > .05) { a += fill(curve([nz(0, .07, .02), nz(.03 * sh, .16, .03), nz(.045 * sh, .215, .025), nz(.02 * sh, .25, .035), nz(0, .235, .1), nz(-.004 * sh, .17, .07)]), M.waxS, .4);
       a += fill(curve([nz(-.028, .243, .045), nz(-.012, .234, .055), nz(-.008, .246, .055), nz(-.02, .254, .045)]), INK, .9) + fill(curve([nz(.028, .243, .045), nz(.012, .234, .055), nz(.008, .246, .055), nz(.02, .254, .045)]), INK, .9) + swell([nz(.012 * ns, .1, .035), nz(0, .17, .068), nz(0, .213, .1), nz(-.014 * ns, .243, .065)], .0085 * k, mix(M.waxD, INK, .45), .25 + .65 * side, .1, .7) + line(poly([nz(-.012 * sh, .19, .08), nz(-.01 * sh, .204, .085)], false), M.waxL, .009 * k, .6); }
   }
   // edges: a thin warm rim to the fire, a thin cold one away from it
@@ -213,7 +213,7 @@ export function girlHead(o0) {
   let fl = "", flb = ""; const rot = o.roll, Fk = (R) => { const el = R.y < 0 ? Math.asin(min(1, -R.y / SHELL.h)) / D2R : 0, p = V.p(onShell(dirOf(R.sg, R.phi, el), .03)), z = p[2] / .3, h = max(0, R.y), sd2 = (p[0] - x) / k; if (R.y > 0) { if (o.hairDo === "braids") return; p[0] += k * sd2 * (-.16 * sin(min(1, h / .55) * PI) + .1 * h) + k * sin((o.t ?? 0) * .9 + R.phi) * .008 * h; p[1] += k * h; } const sx = sqrt(clamp(z * 1.15)); fl += flake(p[0], p[1], R.r * k, R.rot + rot, sx, rot); };
   FLAKES.forEach(Fk); let lf = ""; if (fx) { const v = V.sees(-(EY.x + .11), EY.y); if (v > .01) for (const q of LASHF) { const p = F(-(EY.x + q.u), EY.y + q.v, q.out); lf += flake(p[0], p[1], q.r * k, q.rot + rot, sqrt(clamp(v / .16)), rot); } }
   // two fine wet hairs that fall over the brow, from the parting
-  let str = ""; if (fx && V.c > -.1 && o.hairDo === "loose") for (const [P, w] of [[[[-.004, -.4], [-.05, -.31], [-.125, -.17], [-.142, -.03], [-.128, .04]], .0095], [[[.004, -.4], [.06, -.32], [.14, -.21], [.178, -.1], [.186, -.055]], .008], [[[-.01, -.4], [-.09, -.32], [-.2, -.17], [-.262, .02], [-.27, .16], [-.25, .27]], .009]]) { const Q = P.map(([u, v], i) => F(u + (i > 2 ? sin(o.t * 1.1 + u * 20) * .004 * (i - 2) : 0), v, .022)), W = Q.map((_, i) => w * k * (1 - .75 * (i / (Q.length - 1)) ** 2)); str += `<path d="${curve(tube(Q, W, .3, .8))}" fill="${Tn.l}" stroke="${INK}" stroke-width="${r1(max(.9, .005 * k))}"/>`; }
+  let str = ""; if (fx && V.c > -.1 && o.hairDo === "loose") for (const [P, w] of [[[[-.004, -.4], [-.05, -.31], [-.125, -.17], [-.142, -.03], [-.128, .04]], .0095], [[[.004, -.4], [.06, -.32], [.14, -.21], [.178, -.1], [.186, -.055]], .008]]) { const Q = P.map(([u, v], i) => F(u + (i > 2 ? sin(o.t * 1.1 + u * 20) * .004 * (i - 2) : 0), v, .022)), W = Q.map((_, i) => w * k * (1 - .75 * (i / (Q.length - 1)) ** 2)); str += `<path d="${curve(tube(Q, W, .3, .8))}" fill="${Tn.l}" stroke="${INK}" stroke-width="${r1(max(.9, .005 * k))}"/>`; }
   const crown = V.scr(0, -.5), chin = V.scr(0, V.yj(.5), .1), mouthP = F(0, .34);
   return { back: H.back, front: s + str + H.front + lash + fl + lf, V, H, Tn, at: { crown, chin, mouth: mouthP, eyeL: ec[0] ?? null, eyeR: ec[1] ?? null, neck: V.p([0, .3, -.06]), nape: H.nape, cheekL: F(-.2, .24), cheekR: F(.2, .24) } };
 }
@@ -223,13 +223,13 @@ function mouth(V, X, J, o, k, lod) {
     const P = Q.map((q) => F(q * w, up(q)));
     s += fill(curve([...Q.map((q) => F(q * w * .86, up(q * .86) + .002)), ...[...Q].reverse().map((q) => F(q * w * .8, up(q * .8) + .03 * (1 - q * q) * X.lip + .002))]), mix(M.lipG, M.waxS, .25), .8 * (1 - .4 * wd));
     s += swell(P, lerp(.0135, .019, wd) * k, mix(M.mawG, INK, .5), 1, lerp(.35, .6, wd), lerp(.35, .6, wd));
-    for (const g of [-1, 1]) s += swell([F(g * w * .985 - g * .004, up(1) - .014), F(g * (w + .006), up(1) - .002), F(g * w * .99, up(1) + .017)], .0075 * k, INK, .85);
+    for (const g of [-1, 1]) s += swell([F(g * w * .985 - g * .003, up(1) - .008), F(g * (w + .004), up(1)), F(g * w * .99, up(1) + .01)], .006 * k, INK, .85);
     if (lod > 1) s += line(curve([-.4, 0, .4].map((q) => F(q * w, up(q) + .037)), false), M.waxL, .006 * k, .6);
     if (wd > .02) for (const g of [-1, 1]) for (const [a, b, c] of [[.86, -.03, .55], [.7, -.034, .4], [.56, .044, .3]]) s += swell([F(g * w * (a - .06), up(a - .06) + b * 1.1), F(g * w * a, up(a) + b * 1.3), F(g * w * (a + .06), up(a + .06) + b * .9)], .007 * k, mix(M.waxD, INK, .4), wd * c * 1.6);
     return s;
   }
   // open: a hole. Talking it is small; the jaw makes it one tall black hole.
-  const lo = (q) => lerp(up(q) + hO * (1 - q * q) ** .62, .458 - .075 * abs(q) ** 2.4 - .02, J), wo = lerp(w, .118, J), sh = J * .02, R1 = Q.map((q) => F(q * wo, up(q))), R2 = [...Q].reverse().slice(1, -1).map((q) => F(q * wo * (1 - .1 * J * q * q), lo(q) + (J > 0 ? 0 : 0))), hole = curve([...R1, ...R2]);
+  const lo = (q) => lerp(up(q) + hO * (1 - q * q) ** .62, .458 - .075 * abs(q) ** 2.4 - .02, J), wo = lerp(w, .112, J), sh = J * .02, R1 = Q.map((q) => F(q * wo, up(q))), R2 = [...Q].reverse().slice(1, -1).map((q) => F(q * wo * (1 - .22 * J * (1 - abs(q)) ** .5), lo(q) + (J > 0 ? 0 : 0))), hole = curve([...R1, ...R2]);
   const mid = F(0, lerp(up(0), lo(0), .5)), tp = F(0, up(0)), bt = F(0, lo(0));
   s += line(hole, mix(M.lipG, INK, .1), (.02 + .012 * J) * k) + fill(hole, M.mawG) + line(hole, INK, .0075 * k);
   if (J > .02 && lod) s += fill(curve([F(-.1, lo(.8)), F(-.06, lo(.5) - .02), F(0, lo(0) - .034), F(.06, lo(.5) - .02), F(.1, lo(.8)), F(.05, lo(.4)), F(0, lo(0)), F(-.05, lo(.4))]), M.lipG, .28 * J) + line(curve([-.7, -.3, .2, .6].map((q) => F(q * wo, lo(q) + .018)), false), M.waxL, .006 * k, .5);
