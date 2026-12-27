@@ -1,0 +1,183 @@
+    0.00-1.56  bed fx:murmur-a          -29
+    0.00-1.56  bed rain-window          -47
+         0.02  fx:laugh                 -17
+         0.35  cups-clank               -18
+         0.90  plates-clink             -22
+   1.56-28.54  bed rain-window          -45
+    1.56-4.30  bed hk-room              -50
+         5.28  dr-cloth-rasp            -30
+   7.30-13.10  bed hk-room              -50
+   7.30-13.10  bed torch-flame          -52
+         7.32  door-creak-real          -27
+         7.60  vl-sheet-slide           -24
+         8.70  dr-hair-hiss             -27
+         9.25  NEAR sizzle              -16
+         9.27  NEAR hiss-mouth          -19
+        10.77  NEAR fx:bite             -5
+        11.90  NEAR bs-breath           -27
+  13.10-17.17  bed fx:murmur-a          -38
+        15.40  re-skin-crackle          -27
+        15.80  re-skin-crackle          -26
+        16.25  re-skin-crackle          -25
+  17.17-28.54  bed fx:murmur-a          -34
+        17.61  step-wood                -22
+        17.66  step-wood                -27
+        18.20  step-wood                -24
+        18.79  step-wood                -22
+        18.81  step-wood                -27
+        18.93  vl-cloth-throw           -20
+        19.18  dr-cloth-rasp            -24
+        19.34  step-wood                -24
+        19.93  step-wood                -22
+        19.97  step-wood                -27
+        20.52  step-wood                -24
+        21.07  step-wood                -22
+        21.12  step-wood                -27
+        21.66  step-wood                -24
+        22.25  step-wood                -22
+        22.27  step-wood                -27
+        22.80  step-wood                -24
+        23.00  step-wood                -22
+        23.04  step-wood                -27
+        23.07  vl-cloth-throw           -17
+        23.47  saw-wood                 -21
+        23.49  crunch                   -23
+        23.53  step-wood                -24
+        24.03  step-wood                -22
+        24.07  saw-wood                 -23
+        24.08  step-wood                -27
+        24.09  crunch                   -23
+        24.56  step-wood                -24
+        24.67  saw-wood                 -21
+        24.69  crunch                   -23
+        25.09  step-wood                -22
+        25.11  step-wood                -27
+        25.18  saw-wood                 -23
+        25.20  crunch                   -23
+        25.53  saw-wood                 -21
+        25.55  crunch                   -23
+        25.58  step-wood                -24
+        25.88  saw-wood                 -23
+        25.90  crunch                   -23
+        26.11  step-wood                -22
+        26.15  step-wood                -27
+        26.18  saw-wood                 -21
+        26.20  crunch                   -23
+        26.65  step-wood                -24
+        27.14  step-wood                -22
+        27.19  step-wood                -27
+        27.67  step-wood                -24
+        28.20  step-wood                -22
+        28.23  step-wood                -27
+        29.09  NEAR iz-claw-tap         -30
+  29.54-29.80  bed rain-window          -46
+  29.80-34.60  bed coals                -46
+        30.10  NEAR ax-clock            -20
+        30.30  s2-sleep                 -28
+        31.10  NEAR ax-clock            -22
+        32.10  NEAR ax-clock            -20
+        32.43  iz-cloth                 -28
+        32.70  s2-sleep                 -28
+        33.10  NEAR ax-clock            -22
+  34.60-38.60  bed gh-rain              -29
+  34.60-38.60  bed rain-attic           -34
+        34.60  breath-panic             -22
+        34.62  NEAR fx:shoe-wood-1      -17
+        34.63  steps-mud                -17
+        34.91  NEAR fx:shoe-wood-2      -19
+        34.92  steps-mud                -18
+        35.18  NEAR fx:shoe-wood-3      -17
+        35.19  steps-mud                -17
+        35.48  NEAR fx:shoe-wood-1      -19
+        35.49  steps-mud                -18
+        35.77  NEAR fx:shoe-wood-2      -17
+        35.78  steps-mud                -17
+        36.04  NEAR fx:shoe-wood-3      -19
+        36.05  steps-mud                -18
+        36.33  NEAR door-heavy          -13
+        36.48  hinge-squeal             -25
+  38.60-49.13  bed gh-rain              -50
+  38.60-49.13  bed hk-room              -49
+        38.85  hr-drip-drain            -26
+        39.00  NEAR coin-jar            -19
+        39.65  hr-drip-drain            -28
+        40.17  iz-robe                  -24
+        40.80  hr-drip-drain            -26
+        41.75  hr-drip-drain            -28
+        42.55  hr-drip-drain            -26
+        45.40  golem-clay-squelch       -25
+        45.95  iz-stickyfold            -28
+        46.73  NEAR fx:shoe-wood-1      -16
+        47.18  NEAR fx:shoe-wood-2      -17
+        47.63  NEAR fx:shoe-wood-3      -18
+  49.13-70.28  bed hk-room              -49
+  49.13-70.28  bed torch-flame          -51
+        49.48  NEAR fx:cough-old        -31
+        51.73  NEAR cough-sick          -33
+        52.53  vl-sheet-slide           -20
+        56.28  dr-hair-hiss             -30
+        60.43  dr-cloth-rasp            -23
+        61.33  iz-cloth                 -28
+        62.58  NEAR iz-claw-tap         -17
+        62.58  NEAR drip                -18
+        63.03  NEAR iz-claw-tap         -12.5
+        63.03  NEAR drip                -13.5
+        63.77  NEAR iz-claw-tap         -8
+        63.77  NEAR drip                -9
+        65.20  NEAR fx:fall             -7
+        65.60  NEAR fx:ring-roll        -16
+        66.83  NEAR hand-pat            -11
+        68.15  NEAR cg-iron-hiss        -12
+        68.15  NEAR sizzle              -18
+        70.28  NEAR fx:scream           -1.5
+        70.92  NEAR blow-out            -14
+        70.94  NEAR blow-out            -16
+        70.95  NEAR blow-out            -18
+        72.55  fx:feet-crowd            -17
+        72.68  NEAR ks-bar              -12
+  74.87-78.35  bed hk-room              -51
+        74.92  fx:feet-crowd            -18
+        74.97  NEAR ax-panel            -12
+        75.42  NEAR wood-clatter        -15
+        75.42  NEAR kr-breath-wet       -22
+        75.87  NEAR ks-bar              -15
+        78.65  NEAR ax-panel            -30
+        81.55  NEAR fx:cough-child      -10
+        81.85  NEAR fx:cough-child      -12
+        86.83  NEAR iz-cloth            -26
+        89.45  NEAR kr-breath-wet       -23
+        89.90  NEAR dr-cloth-rasp       -22
+        90.40  NEAR iz-cloth            -23
+        91.10  NEAR s2-ring             -27
+        92.87  NEAR fx:clink            -4
+  93.79-97.60  bed iz-birds             -40
+  93.79-97.60  bed bs-wind              -38
+        94.67  NEAR re-bamboo-snap      -20
+        95.09  coin-jar                 -31
+        95.57  mp-rustle                -28
+        95.67  NEAR re-bamboo-snap      -20
+        96.09  coin-jar                 -31
+        96.59  NEAR re-bamboo-snap      -20
+        97.01  coin-jar                 -31
+ 97.60-102.80  bed fx:murmur-a          -40
+        98.00  vl-cloth-throw           -20
+        98.30  iz-cloth                 -25
+       102.25  NEAR fx:cough-old        -11
+       102.55  NEAR fx:cough-old        -13
+       102.70  NEAR wood-door-creak     -16
+102.80-110.93  bed fx:murmur-a          -31
+       102.80  fx:laugh                 -13
+       105.22  dr-cloth-rasp            -26
+       107.67  iz-hairfinger            -25
+
+mix /mnt/project-files/videos/folklore-legend/succubus-house/new-story-2026-12-27/sound/mix-1x.wav 111.633 s (timing.end 111.6333), inputs 204 | -14.2 LUFS, true peak -2 dBTP, master gain 7.6 dB
+silent inputs: none | missing voices: L04 L07 L14 L17 L24 L27 | draft (guessed) lines in timing: L04 L07 L14 L17 L24 L27
+line: voice over everything else (1-4 kHz, dB): L01 6.8  L02 29.3  L03 7.5  L05 7.2  L06 7.9  L08 7.6  L09 15.6  L10 7.3  L11 27.8  L12 15.8  L13 18.6  L15 19.1  L16 22  L18 10  L19 13.8  L20 9.8  L21 28.2  L22 18.9  L23 37  L25 13.6  L26 12.5  L28 6.8  L29 6.8
+under 6 dB: none
+per shot rms/peak: 1:-14/-2  2:-16/-2  3:-16/-2  4:-16/-2  5:-13/-2  6:-12/-2  7:-15/-2  8:-15/-2  9:-14/-2  10:-16/-2  11:-15/-2  12:-19/-2  13:-17/-2  14:-15/-2  15:-14/-2  16:-18/-2  17:-15/-2  18:-14/-2  19:-15/-2  20:-17/-2  21:-23/-2  22:-16/-2  23:-18/-2  24:-16/-2  25:-19/-3  26:-13/-2  27:-12/-2  28:-66/-34
+onset ms (peak dB): bite@10.767: 1 (-2.4)  FALL@65.203: 2 (-1.4)  scream@70.283: 1 (3.8)  CLINK@92.867: 1 (-1.8)
+over 20 ms: none
+cutoff@1.565: music + beds 40 ms before -23 dB, from +20 ms -47 dB
+knife7@28.535: music + beds 40 ms before -23 dB, from +20 ms -99 dB
+black@110.933: music + beds 40 ms before -17 dB, from +20 ms -114 dB
+silences (all but voices, dB): 7 before crumb 28.59-29.04: -142 | 20 79.30-81.53: -172 | after CLINK 93.69-93.79: -98 | black 110.96-111.63: -128
