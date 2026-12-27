@@ -61,7 +61,7 @@ SHOT[13] = (t, x) => {
   }
   const u = (t - x.f0) / (x.f1 - x.f0), z = lerp(1.45, 1.58, sm(u)), sl = mk(x, "smile13");
   return aim(z, [730, 610], [600, lerp(765, 775, u)], roomF({ t, open: 1, back: false, stroke: 0, matteo: { look: [0.5, -0.5], roll: 3 + 2 * hz(s, 0.4), pitch: -4 },
-    bride: { talk: x.talk("L12", t), yaw: -10, headYaw: lerp(-8, -2, sm(u)), roll: tk(s, [[1.5, 0], [3.4, 5]]), look: [0, 0.02], expr: ex(s, [[0, "kind"], [sl, { name: "kind", ms: 1.75, mw: 2.05, open: 1.05, low: -0.03 }, 0.75]]) } }));
+    bride: { talk: x.talk("L12", t), yaw: -10, headYaw: lerp(-8, -2, sm(u)), roll: tk(s, [[1.5, 0], [3.4, 5]]), look: [0, 0.02], expr: ex(s, [[0, "kind"], [sl, { name: "kind", ms: 1.65, mw: 1.85, open: 1.05, low: -0.03 }, 0.75]]) } }));
 };
 
 // =====================================================================================================================================
@@ -97,11 +97,11 @@ const herStroke = (q, k, o = {}) => { const [hx, hy, hw] = q.hand, h = BB.paleHa
 SHOT[16] = (t, x) => {
   const s = x.s, k = stk(t, x), [a, b] = [x.mark("pry16", 0) - x.t0, x.mark("pry16", 1) - x.t0], H = HO.house("FIST", { t, flick: flick(t) }), v = V.FIST;
   if (x.framing === "A") {
-    const u = s / (x.f1 - x.t0), p1 = pulse(s, a, 1.3, 0.2), p2 = pulse(s, b, 1.3, 0.2), pr = Math.max(p1, p2), gl = k.a, [fx, fy, fk] = v.fist, age = ageF(k.n), sink = 6 * pr;
-    const F = PP.fistFight({ x: fx, y: fy - sink, k: fk, chands: v.chands.map(([cx, cy, cw], i) => [cx + (i ? 1 : -1) * (14 + 30 * (i ? p2 : p1)) * pr, cy + 14 - 74 * (i ? p2 : p1) + 26 * (i ? p1 : p2), cw]), u: u, age, press: 0.4 + pr, t });
-    // the gold leaves his fingers, goes under her hands and out along his sleeve
-    const line = (P, a0, b0, o) => BB.yearLight({ path: P.map(([p, q]) => [fx + p, fy + q - sink]), u: clamp(((k.q ?? 9) - a0) / b0), k: 230, t, len: 0.8, forks: 2, ...o }), gold = line([[-92, -138], [-84, -112], [-91, -78], [-84, -44]], 0, 0.5, { forks: 0 }) + line([[90, -132], [83, -108], [90, -78], [84, -48]], 0.08, 0.5, { forks: 0 }) + line([[0, 205], [-22, 330], [20, 500], [-8, 700], [14, 900]], 0.28, 0.62);
-    return cam(lerp(1.28, 1.42, sm(u)), [fx, fy + 70], H.back + H.mid + H.front + warm(fx, fy, 620, 0.12 + 0.3 * gl, E.year) + F.svg + gold + H.light, 540 - fx, 0);
+    // three things only: his fist, her two hands. At each `pry16` one finger comes up in her grip, trembles there, and closes again
+    const u = s / (x.f1 - x.t0), up = (q) => seg(s, q + 0.02, q + 0.26) * (1 - seg(s, q + 0.42, q + 0.62)), p1 = up(a), p2 = up(b), pr = Math.max(p1, p2), gl = k.a, fx = 610, fy = 985, fk = 330, age = ageF(k.n);
+    const F = PP.fistPry({ x: fx, y: fy, k: fk, age, lift: [p1 * (0.92 + 0.08 * hz(s, 7)) + p2 * (0.6 + 0.06 * hz(s, 7)), 0, 0, 0], t, strain: 0.4 + pr, tone: lerp(0.12, 0.32, clamp(k.n - 2)) });
+    const gold = (k.q ?? 9) < 0.75 ? BB.yearLight({ path: [[fx - 130, fy - 70], [fx + 60, fy - 60], [fx + 220, fy + 6], [fx + 330, fy + 14], [fx + 480, fy + 40], [fx + 640, fy + 60]], u: clamp(k.q / 0.7), k: 230, t, len: 0.6, forks: 2 }) : "";
+    return cam(lerp(1.1, 1.2, sm(u)), [fx - 40, fy], H.back + H.mid + H.front + scrim(0.28, M.stoneD) + warm(fx, fy, 640, 0.14 + 0.26 * gl, E.year) + F.svg + gold + H.light);
   }
   const u = (t - x.f0) / (x.f1 - x.f0), sB = t - x.f0, m = v.who.matteo, lean = 6 * k.u, hx = lerp(500, 690, k.u), hy = lerp(735, 700, k.u) - 14 * Math.sin(Math.PI * k.u);
   const M1 = P("matteo", { ...m, x: m.x + lean, roll: -6 + 7 * k.u, t, pose: "chair", legs: false, age: ageF(k.n), white: lerp(0.8, 1, clamp(k.n - 4)), expr: { name: "bliss", mo: 0.02 }, look: [0.6, -0.8], pitch: -8, hands: { L: { at: [150, 2060], pose: "rest" }, R: { at: [930, 2060], pose: "rest" } } }), her = PP.chinHand({ x: 235 - 6 * hz(sB, 1.2), y: 1560 + 10 * hz(sB, 0.9), k: 215, u: 1 });
