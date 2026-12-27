@@ -79,7 +79,16 @@ SH["25B"] = (t, x, q) => {
   return cam(lerp(1.0, 1.07, sm(q / L)), [540, 880], H.back + PR.clipTo(H.at.arch, go + st[0].back + st[1].back) + H.mid + f.front + f.hands + st[0].front + st[1].front + yl + near.join("") + H.front + H.light);
 };
 // ---------------------------------------------------------------- 26 bare feet down to the city
-SH["26A"] = (t, x, q) => { const L = x.f1 - x.f0, R = OU.out("ABOVE", { t, grow: clamp(0.06 + 0.98 * (q / (L * 0.92)) ** 0.8) }); return cam(lerp(1.12, 1.03, sm(q / L)), [560, 700], R.back + R.front + R.light, [0, lerp(60, 0, sm(q / L))]); };
+// Caterina leads the old man down the path, the bowl under her arm; behind them, from the door on, wet bare feet print themselves into the mud, nobody there. The nearest walker is already beside them.
+SH["26A"] = (t, x, q) => {
+  const L = x.f1 - x.f0, u = q / L, R = OU.out("ABOVE", { t, grow: 0.3 + 0.62 * u, prints: { n: 3, size: 1.5, sq: 0.7, lanes: [-0.62, -0.12, 0.3], ends: [0.99, 0.62, 0.4], lag: [0.0, 0.08, 0.03] } });
+  const w = 0.04 * u, k = 112 * (1 + 0.9 * w), fl = 1452 + 1092 * w, st = q * 0.95, cx = 712 - 14 * u, mx = cx + 196, hand = [cx + 1.0 * k, fl - 2.75 * k];
+  const m = P("matteo", { x: mx, y: 800, k: k * 0.97, floor: fl - 34, yaw: -16, pose: "walk", step: st + 0.32, stride: 0.55, bow: 15, lean: -4, pitch: 12, roll: -5, age: 1, ring: true, expr: "asleep", light: -1, t, hands: { L: { at: hand, z: 0.7, pose: "relax", aim: [-0.75, 0.6, 0.2], palm: "down" } } });
+  const c = P("caterina", { x: cx, y: 760, k, floor: fl, yaw: -14, headYaw: -8, pose: "walk", drape: "under", step: st, stride: 0.8, bow: 4, pitch: 3, wet: 0.4, expr: "tired", light: -1, t, hands: { R: { at: hand, z: 0.62, pose: "fist", aim: [0.7, 0.7, 0], palm: [-0.4, 0.2, -1] }, L: { at: [cx - 0.72 * k, fl - 3.02 * k], z: 1.0, pose: "rest", aim: [0.35, 0.85, 0.3], palm: [0.9, -0.3, -0.2], pole: [-1, 0.4, -0.2] } } });
+  const B = PR.bowl({ x: cx - 0.62 * k, y: fl - 3.72 * k + 3 * Math.sin(st * 12.6), w: 2.05 * k, tilt: -7, t, rattle: 0.2 });
+  const sh = [[cx, fl, 1.5], [mx, fl - 34, 1.3]].map(([a, b, w2]) => PR.fill(PR.oval(a + 40, b + 4, w2 * k, 0.2 * k), INK, 0.45)).join("");
+  return cam(lerp(1.0, 1.07, sm(u)), [560, 1250], R.back + sh + m.front + m.hands + c.front + B.svg + c.hands + R.front + R.light);
+};
 SH["26B"] = (t, x, q) => {
   const L = x.f1 - x.f0, R = OU.out("CITY", { t }), p = R.at.path, u = sm(q / L); const N = 20, w = [];
   for (let i = 0; i < N; i++) { const v = 0.05 + 0.74 * ((i + 0.5 * hash(i * 3.3)) / N) ** 1.15 - 0.022 * q * (0.6 + i / N), a = p(Math.max(0.02, v)), k = a.k * (0.95 + 0.12 * hash(i * 7)); w.push([a.y, BB.pale({ x: a.x + (hash(i * 5.1) - 0.5) * 0.75 * a.w, y: a.y - 6.9 * k, k, yaw: 180 + (hash(i) - 0.5) * 34, seed: 1 + (i * 4) % 9, walk: q * 0.85 + hash(i * 3), far: true, t, rim: E.rim }).svg]); }
