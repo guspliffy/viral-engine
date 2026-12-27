@@ -36,15 +36,16 @@ export function bs(a, b = null) {
 }
 const US = { 4: [0, 0.14, 0.5, 0.86], 2: [0, 0.5], 3: [0, 0.3, 0.7] };
 // the living line through the joints P (widths w): { C centre, nr normals, hl, hr half widths left / right, s 0..1 }
-export function limb(P, w, { m = 4, seed = 1, maxY = null, knot = 0.3 } = {}) {
+export function limb(P, w, { m = 4, seed = 1, maxY = null, knot = 0.3, soft = false } = {}) {
   const N = P.length - 1, Tn = [], C = [], W = [], ix = [], U = US[m], cy = (p) => (maxY !== null && p[1] > maxY ? [p[0], maxY] : p);
-  for (let i = 0; i <= N; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(N, i + 1)], la = i ? Math.hypot(P[i][0] - a[0], P[i][1] - a[1]) : 1e9, lb = i < N ? Math.hypot(b[0] - P[i][0], b[1] - P[i][1]) : 1e9, d = unit([b[0] - a[0], b[1] - a[1]]), q = Math.min(la, lb) * (i && i < N && hash(seed + i * 6.1) > 0.4 ? 0.36 : 1.0); Tn.push([d[0] * q, d[1] * q]); }
+  for (let i = 0; i <= N; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(N, i + 1)], la = i ? Math.hypot(P[i][0] - a[0], P[i][1] - a[1]) : 1e9, lb = i < N ? Math.hypot(b[0] - P[i][0], b[1] - P[i][1]) : 1e9, d = unit([b[0] - a[0], b[1] - a[1]]), q = Math.min(la, lb) * (!soft && i && i < N && hash(seed + i * 6.1) > 0.4 ? 0.36 : 1.0); Tn.push([d[0] * q, d[1] * q]); }
   for (let i = 0; i < N; i++) for (const u of U) { const v = u * u * (3 - 2 * u), a = u * (1 - u) * (1 - u), b = u * u * (u - 1); C.push(cy([0, 1].map((c) => lerp(P[i][c], P[i + 1][c], v) + a * Tn[i][c] + b * Tn[i + 1][c]))); W.push(lerp(w[i], w[i + 1], u) * (u === 0.5 ? 0.94 : 1) * (1 + J(seed + i * 3.1 + u * 7, 0.07))); ix.push(i + u); }
   C.push(cy(P[N])); W.push(w[N]); ix.push(N); const n = C.length - 1, nr = C.map((_, i) => { const a = C[Math.max(0, i - 1)], b = C[Math.min(n, i + 1)], d = unit([b[0] - a[0], b[1] - a[1]]); return [-d[1], d[0]]; }), kn = (i, q) => { const j = Math.round(ix[i]), d = Math.abs(ix[i] - j); if (j < 1 || j >= N || hash(seed + j * 2.7) < 0.42 || (hash(seed + j * 8.3) > 0.5 ? 1 : -1) !== q) return 1; return 1 + knot * (d < 0.05 ? 1 : d < 0.2 ? 0.45 : 0) * (0.6 + 0.8 * hash(seed + j)); };
   return { C, nr, n, hl: W.map((v, i) => v / 2 * kn(i, 1)), hr: W.map((v, i) => v / 2 * kn(i, -1)), s: ix.map((v) => v / N), ix, W, maxY };
 }
 const off = (B, i, v) => { const h = v >= 0 ? B.hl[i] : B.hr[i], p = add(B.C[i], B.nr[i], v * h); return B.maxY !== null && p[1] > B.maxY ? [p[0], B.maxY] : p; };
-const outline = (B, cutEnd) => { const L = [], R = [], e = cutEnd ? B.n : B.n - 1; for (let i = 0; i <= e; i++) { L.push(off(B, i, 1)); R.push(off(B, i, -1)); } if (!cutEnd) L.push(B.C[B.n]); return bs(L, R.reverse()); };
+// cut: 1 = the end goes on behind something, 2 = the beginning too: round ends there, no needle
+const outline = (B, cut) => { const L = [], R = [], e = cut ? B.n : B.n - 1, cap = (i, q) => add(B.C[i], [B.nr[i][1], -B.nr[i][0]], q * B.W[i] * 0.55); for (let i = 0; i <= e; i++) { L.push(off(B, i, 1)); R.push(off(B, i, -1)); } R.reverse(); if (!cut) { L.push(B.C[B.n]); return bs(L, R); } return cut === 2 ? bs([cap(0, -1), ...L, cap(B.n, 1), ...R, cap(0, -1)]) : bs([...L, cap(B.n, 1), ...R]) + "z"; };
 // a stripe of light or shadow along one flank: follows the light as the branch turns, swells and thins, never jumps
 function flank(B, dir, tau, { from = 0, seed = 1, wav = 0.35, out = 0.95, bias = 0.15, env = null } = {}) {
   let d = ""; const lit = B.C.map((c, i) => { const to = typeof dir === "function" ? dir(c) : dir; return B.nr[i][0] * to[0] + B.nr[i][1] * to[1]; });
@@ -55,11 +56,11 @@ function flank(B, dir, tau, { from = 0, seed = 1, wav = 0.35, out = 0.95, bias =
 }
 // P joints, w = full widths at the joints, o { fill, dark, edge, tip, ink, lw, light: [x, y], det 0..2, seed, rim, under, maxY, spurs, kids: [{ P, w, seed }] (side twigs, grown together with it), cut }
 export function drawTwig(P, w, o) {
-  const det = o.det ?? 1, seed = o.seed ?? 1, m = det > 1 ? 4 : det > 0 ? 3 : 2, B = limb(P, w, { m, seed, maxY: o.maxY ?? null }), all = [B, ...(o.kids ?? []).map((q) => limb(q.P, q.w, { m: 2, seed: q.seed ?? seed + 9, maxY: q.maxY ?? o.maxY ?? null }))];
+  const det = o.det ?? 1, seed = o.seed ?? 1, m = o.m ?? (det > 1 ? 4 : det === 1 ? 3 : 2), B = limb(P, w, { m, seed, maxY: o.maxY ?? null, soft: o.soft }), all = [B, ...(o.kids ?? []).map((q) => limb(q.P, q.w, { m: 2, seed: q.seed ?? seed + 9, maxY: q.maxY ?? o.maxY ?? null }))];
   let d = "", stub = ""; const ns = o.spurs ?? 0;
   // spurs: short side shoots, half of them broken off
   for (let q = 0; q < ns; q++) { const i = Math.min(B.n - 2, Math.round((0.16 + 0.66 * (q + hash(seed + q * 4.7)) / ns) * B.n)), sd = hash(seed + q * 3.9) > 0.5 ? 1 : -1, brk = hash(seed + q * 9.7) > 0.5, h = (B.hl[i] + B.hr[i]) / 2, L = h * (brk ? 2.6 + 1.6 * hash(seed + q) : 5 + 5 * hash(seed + q)), a = sd * (0.55 + 0.45 * hash(seed + q * 5.1)), t = [B.nr[i][1], -B.nr[i][0]], dr = (x) => [t[0] * Math.cos(x) - t[1] * Math.sin(x), t[0] * Math.sin(x) + t[1] * Math.cos(x)], d0 = dr(a), d1 = dr(a * 0.45), p1 = add(B.C[i], d0, L * 0.5), p2 = add(p1, d1, L * 0.5), S = limb([B.C[i], p1, p2], [h * 1.15, h * 0.85, brk ? h * 0.66 : h * 0.12], { m: 2, seed: seed + q, maxY: o.maxY ?? null, knot: 0 }); d += outline(S, brk); if (brk && det > 1) stub += poly([off(S, S.n, 0.7), add(off(S, S.n, 0), d1, h * 0.2), off(S, S.n, -0.7), add(off(S, S.n, 0), d1, -h * 0.18)]); else if (!brk) all.push(S); }
-  d = all.map((b, i) => (i <= (o.kids ?? []).length ? outline(b, i === 0 && o.cut) : "")).join("") + d;
+  d = all.map((b, i) => (i <= (o.kids ?? []).length ? outline(b, i === 0 ? o.cut : 0) : "")).join("") + d;
   let s = `<path d="${d}" fill="${o.fill}" stroke="${o.ink}" stroke-width="${r1(o.lw * 1.7)}" paint-order="stroke" stroke-linejoin="round"/>`; if (!det) return s;
   const to = o.light ? (c) => unit([o.light[0] - c[0], o.light[1] - c[1]]) : [-0.5, -0.86], away = o.light ? (c) => { const v = to(c); return [-v[0], -v[1]]; } : [0.5, 0.86], F = (dir, tau, x = {}) => all.map((b, i) => flank(b, dir, tau, { seed: seed + i, from: i ? 0.1 : 0, ...x })).join("");
   if (det >= 1) s += `<path d="${F(away, 0.44, { wav: 0.22, out: 0.98, bias: 0.3 })}" fill="${o.dark}"/>`;
@@ -67,9 +68,9 @@ export function drawTwig(P, w, o) {
     // knots: an eye on one side, no ring
     const N = P.length - 1; for (let j = 1; j < N - 1; j++) { if (hash(seed + j * 2.7) < 0.42) continue; const i = B.ix.indexOf(j), q = hash(seed + j * 8.3) > 0.5 ? 1 : -1, h = B.W[i] / 2; if (h < o.lw * 1.3) continue; g += bs([off(B, i - 1, q * 0.75), off(B, i, q * 0.12), off(B, i + 1, q * 0.7)]) + bs([off(B, i - 1, q * 0.98), off(B, i, q * 0.55), off(B, i + 1, q * 0.98)]); }
     if (g) s += `<path d="${g}" fill="none" stroke="${o.grain ?? o.ink}" stroke-width="${r1(Math.max(1, o.lw * 0.3))}" stroke-linecap="round" opacity=".8"/>`; }
-  if (o.rim) s += `<path d="${F(away, 0.13, { from: 0.06, out: 0.97 })}" fill="${o.rim}"/>`;
+  if (o.rim) s += `<path d="${F(away, 0.13, { from: 0.06, out: 0.97, bias: -0.1 })}" fill="${o.rim}"/>`;
   if (o.tip) { const L = [], R = [], i0 = Math.floor(B.n * 0.8); for (let i = i0; i < B.n; i++) { const e = i === i0 ? 0 : 0.94; L.push(off(B, i, e)); R.push(off(B, i, -e)); } if (L.length > 1 && !o.cut) s += `<path d="${bs([...L, B.C[B.n]], R.reverse())}" fill="${o.tip}"/>`; }
-  if (o.edge) s += `<path d="${F(to, det >= 1 ? 0.26 : 0.32, { wav: 0.4, bias: 0.25 })}${stub}" fill="${o.edge}"/>`;
+  if (o.edge) s += `<path d="${F(to, det > 1 ? 0.22 : det === 1 ? 0.26 : 0.32, { wav: 0.4, bias: 0.25 })}${stub}" fill="${o.edge}"/>`;
   if (o.under) s += `<path d="${F([0, 1], 0.2, { env: (u) => sm((u - 0.45) / 0.3) })}" fill="${o.under}"/>`;
   return s;
 }
@@ -124,18 +125,18 @@ export function pose(o) {
   const one = (i, b, z, sd, L, n, fork, short = 0, lead = false) => {
     const bn = Math.tanh(2.3 * (b + lean * 1.25)), start = add(add(tie, N, b * R * 0.94), D, k * (0.02 + 0.03 * z)), dz = k * deep * Math.pow(1 - z, 1.4) * (1 + 0.25 * J(sd + 8));
     const f = [0, 0.14, 0.27].map((q) => finger(t - q, i, b, crawl, seed)), tx = tie[0] + D[0] * k * 0.55 + (Math.abs(N[0]) < 0.02 ? 0.02 : N[0]) * Math.sign(b || 1) * Math.pow(Math.abs(b), 0.86) * k * wide * (0.45 + 0.55 * op) * (0.94 + 0.16 * hash(sd + 11)) + J(sd + 12, k * 0.05), target = g.floorY === null ? null : [tx, g.floorY - dz - k * 0.16 * Math.pow(Math.abs(b), 3)]; if (short && target) { const q = 0.42 + 0.34 * hash(sd + 14); target[0] = lerp(start[0], tx, q); target[1] = lerp(start[1], target[1], q); }
-    const c = { start, al: b * (0.1 + 0.96 * op) * (0.94 + 0.12 * hash(sd + 1)), bend: b * 0.42 * open + J(sd + 2, 0.12) * op, claw: claw * bn * (1.75 + 0.35 * hash(sd + 13)) * (short ? 0.45 : 1), kink: 0.17 * (0.35 + 0.65 * open), L: L * k * (1 - 0.42 * claw * Math.max(0, Math.min(1, b * lean * 1.3))), n, target, b: b || 0.01, i, z, seed: sd, f, dz, lead };
+    const c = { start, al: b * (0.1 + 0.96 * op) * (0.94 + 0.12 * hash(sd + 1)), bend: b * 0.42 * open + J(sd + 2, 0.12) * op, claw: claw * bn * (1.75 + 0.35 * hash(sd + 13)) * (short ? 0.45 : 1), kink: 0.17 * (0.35 + 0.65 * open), L: L * k * (short ? 1 - 0.35 * claw : 1 - 0.5 * claw * Math.max(0, Math.min(1, b * lean * 1.3))), n, target, b: b || 0.01, i, z, seed: sd, f, dz, lead };
     const P = chain(g, c), it = { P, b, z, w: 0, forks: [], sd, f, lead, maxY: g.floorY === null ? null : g.floorY - dz };
     if (fork) for (let q = 0; q < fork; q++) {
       const m = 3 + (hash(sd + 21 + q) > 0.5 ? 1 : 0) + (q ? 1 : 0), side = (b > 0 ? 1 : -1) * (hash(sd + 22) > 0.25 ? 1 : -1) * (q ? -1 : 1); if (m >= n) continue;
-      const v = [P[m + 1][0] - P[m][0], P[m + 1][1] - P[m][1]], al = Math.atan2(v[0] * N[0] + v[1] * N[1], v[0] * D[0] + v[1] * D[1]), LL = c.L * (0.36 - 0.06 * q) * (0.8 + 0.4 * hash(sd + 23 + q));
+      const v = [P[m + 1][0] - P[m][0], P[m + 1][1] - P[m][1]], al = Math.atan2(v[0] * N[0] + v[1] * N[1], v[0] * D[0] + v[1] * D[1]), LL = c.L * (0.36 - 0.06 * q) * (1 - 0.3 * claw * (1 - g.reach)) * (0.8 + 0.4 * hash(sd + 23 + q));
       const T2 = target && [P[n][0] + side * (N[0] < 0 ? -1 : 1) * k * (0.06 + 0.07 * hash(sd + 25 + q)), target[1] - k * 0.05 * hash(sd + 26 + q)];
       it.forks.push({ m, P: chain({ ...g, drag: drag && [drag[0] * 0.35, drag[1] * 0.35] }, { start: P[m], fk: 1, al: al + side * 0.42, bend: -side * 0.3, claw: claw * bn * 0.5, kink: 0.2 * (0.35 + 0.65 * open), L: LL, n: 3, target: T2, b, i: i + 40, z, seed: sd + 31 + q, f: f.map((v) => v * 0.6), dz }) });
     }
     return it;
   };
   const LD = [0.09, 0.29, 0.5, 0.71, 0.91].map((v) => Math.floor(v * big)); // the five fingers of the hand
-  for (let i = 0; i < big; i++) { const le = LD.indexOf(i), lead = le >= 0, u = (i + 0.5 + J(seed + i * 3.7, lead ? 0.12 : 0.32)) / big * 2 - 1, z = lead ? 1 : ((i % 3) / 2 * 0.8 + 0.2 * hash(seed + i * 9.1)) * 0.96, sd = seed * 17 + i * 41.3; fan.push(one(i, u, z, sd, len * (lead ? 1.12 * [0.9, 1.02, 1.08, 1, 0.84][le] : (0.72 + 0.34 * hash(sd)) * (1 - 0.1 * Math.abs(u))), lod ? (lead ? 7 : 6 + (hash(sd + 5) > 0.55 ? 1 : 0)) : 4, lod === 0 ? 0 : lead ? 1 : z > 0.35 ? (lod === 2 && hash(sd + 20) > 0.45 ? 2 : 1) : 0, 0, lead)); }
+  for (let i = 0; i < big; i++) { const le = LD.indexOf(i), lead = le >= 0, u = (i + 0.5 + J(seed + i * 3.7, lead ? 0.12 : 0.32)) / big * 2 - 1, z = lead ? 1 : ((i % 3) / 2 * 0.8 + 0.2 * hash(seed + i * 9.1)) * 0.96, sd = seed * 17 + i * 41.3; fan.push(one(i, u, z, sd, len * (lead ? 1.12 * [0.9, 1.02, 1.08, 1, 0.84][le] : (0.72 + 0.34 * hash(sd)) * (1 - 0.32 * Math.abs(u * u * u))), lod ? (lead ? 7 : 6 + (hash(sd + 5) > 0.55 ? 1 : 0)) : 4, lod === 0 ? 0 : lead ? 1 : z > 0.35 ? (lod === 2 && hash(sd + 20) > 0.45 ? 2 : 1) : 0, 0, lead)); }
   const tn = [16, 18, 46][lod]; for (let i = 0; i < tn; i++) { const u = (i + 0.5 + J(seed + i * 5.7, 0.45)) / tn * 2 - 1, sd = seed * 23 + i * 29.7 + 500; thin.push(one(100 + i, u, hash(sd + 4) * 0.9, sd, len * (0.34 + 0.3 * hash(sd)), lod ? 4 : 3, 0, 1)); }
   return { D, N, R, fan, thin, g };
 }
@@ -148,7 +149,7 @@ export function handleAt(tie, foot, k, u) {
 // barkless, twisted like rope by the wind, knots, thick and thin; worn dark and smooth where hands go (.45 .. 1.75 k from the tie). x = distance from the tie in k: the same wood in every shot
 const KNOTS = [[0.6, 1], [1.02, -1], [1.62, 1], [2.05, -1], [2.62, 1], [3.1, -1]], bump = (d, w) => Math.exp(-(d / w) * (d / w));
 export function handle(o) {
-  const { tie, foot, k, lod = 2, light = null, edge, rim, lw } = o, L = Math.hypot(foot[0] - tie[0], foot[1] - tie[1]) / k, n = Math.max(6, Math.round(L * [2.5, 7, 10][lod])), C = [], nr = [], base = mix(M.twigS, M.twig, 0.75), X = [];
+  const { tie, foot, k, lod = 2, light = null, edge, rim, lw } = o, L = Math.hypot(foot[0] - tie[0], foot[1] - tie[1]) / k, n = Math.max(6, Math.round(L * [2.5, 6, 10][lod])), C = [], nr = [], base = mix(M.twigS, M.twig, 0.75), X = [];
   for (let i = 0; i <= n; i++) { C.push(handleAt(tie, foot, k, i / n)); X.push(i / n * L); }
   for (let i = 0; i <= n; i++) { const a = C[Math.max(0, i - 1)], b = C[Math.min(n, i + 1)], d = unit([b[0] - a[0], b[1] - a[1]]); nr.push([-d[1], d[0]]); }
   const GP = 0.31, GL = 0.5, g0 = (j) => 0.12 + j * GP + J(j * 3.7 + 2, 0.05), hw = (x, q) => { let h = 0.053 + 0.007 * Math.sin(x * 3.3 + 1) + 0.004 * Math.sin(x * 8.1 + q * 2); for (const [c, s] of KNOTS) h += (s === q ? 0.017 : -0.004) * bump(x - c, 0.075); for (let j = 0; j * GP < L; j++) h -= 0.007 * bump(x - g0(j) - (q > 0 ? 0 : GL), 0.04); return k * h * (x > L - 0.05 ? 0.8 : 1); };
@@ -199,15 +200,15 @@ export function bow(c, r, ang, col, lw, sway = 0, lod = 2) {
 
 // ---------- fingers that come down along a line and wind round a wrist: { back, front }
 // at = the wrist, r = half its thickness, ang = where the forearm goes (deg, 0 = screen right), from = where they come out, u 0..1, n fingers, w thickness
-export function windRound({ at, r, ang = 0, from, u = 0, n = 5, w, k, lw, light = null, edge, t = 0, seed = 3, pitch = 0.62, turns = 1.35, det = 2, shiver = 0 }) {
+export function windRound({ at, r, ang = 0, from, u = 0, n = 5, w, k, lw, light = null, edge, t = 0, seed = 3, pitch = 0.62, turns = 1.8, det = 2, shiver = 0 }) {
   const a = ang * Math.PI / 180, ax = [Math.cos(a), Math.sin(a)], pr = [-ax[1], ax[0]], G = { back: "", front: "" }; if (u <= 0) return G;
   const side = (from[0] - at[0]) * pr[0] + (from[1] - at[1]) * pr[1] >= 0 ? 1 : -1, list = [];
   for (let i = 0; i < n; i++) {
     const ui = sm(clamp((u * (1 + 0.5) - 0.5 * i / Math.max(1, n - 1)) / 1)); if (ui <= 0.001) continue;
     const close = sm((ui - 0.72) / 0.28), rr = r * lerp(1.42, 1.06, close), off = (i - (n - 1) / 2) * r * pitch, sg = i % 2 ? -1 : 1, Q = [], tw = turns * (0.86 + 0.28 * hash(seed + i));
     const st = add(at, ax, off + J(seed + i, r * 0.2)), top = add(st, pr, side * rr), f0 = add(from, ax, J(seed + i * 3, r * 0.9) * 0.8), M1 = Math.max(3, Math.round(Math.hypot(top[0] - f0[0], top[1] - f0[1]) / (r * 1.15)));
-    for (let j = 0; j < M1; j++) { const v = j / M1, zig = (j % 2 ? 1 : -1) * r * 0.13 * (j ? 1 : 0) * (0.6 + hash(seed + i * 7 + j)); Q.push([...add(mid(f0, top, v), ax, zig + Math.sin(v * Math.PI) * J(seed + i * 5, r * 0.55)), 0.6 * sg * (v > 0.6 ? 1 : 1)]); }
-    const steps = Math.round(tw * 7); for (let j = 0; j <= steps; j++) { const ph = j / steps * tw * Math.PI * 2, z = Math.sin(ph) * sg, rk = rr * (1 + 0.05 * (j % 2 ? 1 : -1)); Q.push([...add(add(add(at, ax, off + r * 0.16 * ph / 6.28 + z * r * 0.2 + J(seed + i * 11 + j, r * 0.05)), pr, side * Math.cos(ph) * rk), [0, 0]), j === 0 ? 0.01 * sg : z]); }
+    for (let j = 0; j < M1; j++) { const v = j / M1, zig = (j % 2 ? 1 : -1) * r * 0.1 * (j ? 1 : 0) * (0.6 + hash(seed + i * 7 + j)); Q.push([...add(mid(f0, top, v), ax, zig + Math.sin(v * Math.PI) * J(seed + i * 5, r * 0.55)), 0.6 * sg * (v > 0.6 ? 1 : 1)]); }
+    const steps = Math.round(tw * 7); for (let j = 0; j <= steps; j++) { const ph = j / steps * tw * Math.PI * 2, z = Math.sin(ph) * sg, rk = rr * (1 + 0.05 * (j % 2 ? 1 : -1)); Q.push([...add(add(add(at, ax, off + r * 0.3 * ph / 6.28 + z * r * 0.26 + J(seed + i * 11 + j, r * 0.05)), pr, side * Math.cos(ph) * rk), [0, 0]), j === 0 ? 0.01 * sg : z]); }
     // grown so far
     const len = [0]; for (let j = 1; j < Q.length; j++) len.push(len[j - 1] + Math.hypot(Q[j][0] - Q[j - 1][0], Q[j][1] - Q[j - 1][1])); const tot = len[len.length - 1] * ui, K = [];
     for (let j = 0; j < Q.length; j++) { if (len[j] < tot - 0.5) K.push(Q[j]); else { const v = clamp((tot - len[j - 1]) / (len[j] - len[j - 1] || 1)), p = Q[j - 1]; K.push([lerp(p[0], Q[j][0], v), lerp(p[1], Q[j][1], v), lerp(p[2], Q[j][2], v)]); break; } }
@@ -216,15 +217,15 @@ export function windRound({ at, r, ang = 0, from, u = 0, n = 5, w, k, lw, light 
     const wd = K.map((_, j) => w * (0.82 + 0.3 * hash(seed + i * 2)) * Math.min(1, 0.12 + (tot - Math.min(tot, len[j])) / (r * 2.6)));
     // cut where it goes behind / comes in front
     const runs = []; let run = [0], z = K[1][2] >= 0; for (let j = 1; j < K.length; j++) { const zz = (K[j - 1][2] + K[j][2]) / 2 >= 0; if (j > 1 && zz !== z) { runs.push([run, z]); run = [j - 1]; z = zz; } run.push(j); } runs.push([run, z]);
-    runs.forEach(([ix, fr], q) => list.push([ix.map((j) => K[j]), ix.map((j) => wd[j]), fr, i, q === runs.length - 1]));
+    runs.forEach(([ix, fr], q) => list.push([ix.map((j) => K[j]), ix.map((j) => wd[j]), fr, i, q === runs.length - 1, q > 0]));
   }
-  for (const [P, wd, fr, i, end] of list) { const s = ribbonTwig(P, wd, { fill: fr ? M.twigS : mix(M.twigS, M.twigD, 0.5), dark: M.twigD, edge: fr ? edge : mix(edge, M.twigD, 0.55), ink: E.ink, lw, light, seed: seed + i, det, end }); if (fr) G.front += s; else G.back += s; }
+  for (const [P, wd, fr, i, end, mid2] of list) { const s = ribbonTwig(P, wd, { fill: fr ? mix(M.twigS, M.twig, 0.75) : mix(M.twigS, M.twigD, 0.5), dark: fr ? mix(M.twigS, M.twigD, 0.5) : M.twigD, soft: true, start: mid2, edge: fr ? edge : mix(edge, M.twigD, 0.55), ink: E.ink, lw, light, seed: seed + i, det, end }); if (fr) G.front += s; else G.back += s; }
   return G;
 }
 // a twig whose end may be cut (it goes on behind something)
 function ribbonTwig(P, w, o) {
   if (o.end) return drawTwig(P, w, { ...o, tip: M.twigD });
-  const N = P.length - 1, d = unit([P[N][0] - P[N - 1][0], P[N][1] - P[N - 1][1]]); return drawTwig([...P, add(P[N], d, w[N] * 0.4)], [...w, w[N] * 0.8], { ...o, cut: true });
+  const N = P.length - 1, d = unit([P[N][0] - P[N - 1][0], P[N][1] - P[N - 1][1]]); return drawTwig([...P, add(P[N], d, w[N] * 0.4)], [...w, w[N] * 0.8], { ...o, cut: o.start ? 2 : 1 });
 }
 
 // ---------- THE BROOM
@@ -238,9 +239,10 @@ export function broom(o) {
   const thinD = (f) => p.thin.filter(f).map((q) => wisp(q.P, W * (0.3 + 0.4 * hash(q.sd + 6)))).join("");
   crown += `<path d="${thinD((q) => q.z < 0.45)}" fill="${M.twigD}" stroke="${E.ink}" stroke-width="${r1(lw * 0.35)}"/>`;
   const by = p.fan.slice().sort((a, b) => a.z - b.z || Math.abs(b.b) - Math.abs(a.b));
+  const warm = (c) => (light ? mix(c, E.flameO, 0.07) : c);
   const fing = (q, tone) => {
-    const L = lod === 0 ? 0 : tone === 0 ? (lod > 1 ? 0.5 : 0) : lod > 1 ? (tone === 1 ? 1 : 2) : tone === 1 ? 0.5 : 1, rc = sm(o.reach ?? 0), w0 = W * (q.lead ? lerp(1.5, 1.6, rc) : lerp(0.5, 1.08, hash(q.sd + 2)) * [0.8, 0.95, lerp(1, 1.12, rc)][tone]), F = tone === 0 ? { ...T, fill: mix(M.twigS, M.twigD, 0.35), dark: M.twigD, edge: mix(M.twigS, edge, 0.3), rim: null, under: null } : { ...T, fill: tone === 1 ? mix(M.twigS, M.twig, 0.55) : mix(M.twig, M.twigL, 0.16), dark: tone === 1 ? mix(M.twigS, M.twigD, 0.4) : M.twigS, edge: tone === 1 ? mix(M.twig, edge, 0.5) : edge, rim: tone === 2 ? rim ?? (light ? mix(M.twig, E.rimIce, 0.26) : mix(M.twig, M.twigL, 0.7)) : null }, ww = wd(q.P.length - 1, w0);
-    return drawTwig(q.P, ww, { ...F, det: L, lw: [0.7, 0.85, 1][tone] * lw, seed: q.sd, maxY: q.maxY, spurs: lod > 1 ? (tone ? (q.lead ? 2 : 3) : 1) : tone ? 1 : 0, kids: tone || lod > 1 ? q.forks.map((f, i) => ({ P: f.P, w: wd(3, ww[f.m] * 0.8), seed: q.sd + 50 + i })) : [] });
+    const L = lod === 0 ? 0 : tone === 0 ? (lod > 1 ? 0.5 : 0) : lod > 1 ? (tone === 1 ? 1 : 2) : tone === 1 ? 0.5 : 1, rc = sm(o.reach ?? 0), w0 = W * (q.lead ? lerp(1.5, 1.6, rc) : lerp(0.5, 1.08, hash(q.sd + 2)) * [0.8, 0.95, lerp(1, 1.12, rc)][tone]), F = tone === 0 ? { ...T, fill: mix(M.twigS, M.twigD, 0.35), dark: M.twigD, edge: mix(M.twigS, edge, 0.42), rim: null, under: null } : { ...T, fill: warm(tone === 1 ? mix(M.twigS, M.twig, 0.55) : mix(M.twig, M.twigL, 0.16)), dark: tone === 1 ? mix(M.twigS, M.twigD, 0.4) : M.twigS, edge: tone === 1 ? mix(M.twig, edge, 0.72) : edge, rim: tone === 2 ? rim ?? (light ? mix(M.twig, E.rimIce, 0.26) : mix(M.twig, M.twigL, 0.7)) : null }, ww = wd(q.P.length - 1, w0);
+    return drawTwig(q.P, ww, { ...F, det: L, m: lod === 1 && !q.lead ? 2 : undefined, lw: [0.7, 0.85, 1][tone] * lw, seed: q.sd, maxY: q.maxY, spurs: lod > 1 ? (tone ? (q.lead ? 2 : 3) : 1) : tone > 1 ? 1 : 0, kids: tone || lod > 1 ? q.forks.map((f, i) => ({ P: f.P, w: wd(3, ww[f.m] * 0.8), seed: q.sd + 50 + i })) : [] });
   };
   const tone = (q) => (q.z < 0.3 ? 0 : q.z < 0.68 ? 1 : 2);
   if (lod === 0) crown += `<path d="${p.fan.map((q) => wisp(q.P, W * (q.lead ? 1.7 : 0.9))).join("")}" fill="${M.twig}" stroke="${E.ink}" stroke-width="${r1(lw * 0.7)}" stroke-linejoin="round"/><path d="${p.fan.filter((q) => q.z > 0.4).map((q) => bs(q.P.slice(0, -1))).join("")}" fill="none" stroke="${edge}" stroke-width="${r1(W * 0.28)}" opacity=".75"/>`;
@@ -256,11 +258,11 @@ export function broom(o) {
   // the handle, the neck: the butt ends grow into the wood like roots
   const at = (v, u) => add(add(tie, N, v), D, u), hd = handle({ tie, foot, k, lod, light, edge, rim, lw }), hx = k * 0.055; let neck = "";
   if (lod) {
-    const nk = [at(-R, 0.05 * k), at(-R * 1.02, -0.1 * k), at(-R * 0.8, -0.3 * k), at(-hx * 1.25, -0.56 * k), at(-hx * 0.5, -0.8 * k), at(-hx * 0.2, -0.62 * k), at(hx * 0.4, -0.94 * k), at(hx * 0.6, -0.66 * k), at(hx * 1.3, -0.72 * k), at(hx * 1.45, -0.5 * k), at(R * 0.82, -0.28 * k), at(R * 1.02, -0.1 * k), at(R, 0.05 * k)];
+    const Lk = Math.hypot(foot[0] - tie[0], foot[1] - tie[1]) / k, hp = (x, q) => add(handleAt(tie, foot, k, Math.min(1, x / Lk)), N, q * hx), nk = [at(-R, 0.05 * k), at(-R * 1.02, -0.1 * k), mid(at(-R * 0.86, -0.3 * k), hp(0.3, -1.2), 0.5), hp(0.5, -1), hp(0.72, -0.4), hp(0.72, 0.4), hp(0.5, 1), mid(at(R * 0.86, -0.3 * k), hp(0.3, 1.2), 0.5), at(R * 1.02, -0.1 * k), at(R, 0.05 * k)];
     neck += `<path d="${curve(nk, true, 0.7)}" fill="${M.twigS}" stroke="${E.ink}" stroke-width="${r1(lw * 1.1)}" stroke-linejoin="round"/>`;
     // the butt ends: twigs that creep up the wood like roots, each one its own length
-    const Lk = Math.hypot(foot[0] - tie[0], foot[1] - tie[1]) / k, m = lod > 1 ? 11 : 7, ord = Array.from({ length: m }, (_, i) => i).sort((x, y) => hash(x * 3.7 + 1) - hash(y * 3.7 + 1));
-    for (const i of ord) { const v = (i + 0.5) / m * 2 - 1, e = 0.42 + 0.5 * hash(seed + i * 3.1) * (1 - 0.5 * Math.abs(v)), tw = clamp(v * 0.75 + 0.45 * J(i * 2.3), -1, 1), w0 = k * lerp(0.03, 0.062, hash(i * 5.3 + 2)), hp = (x, q) => add(handleAt(tie, foot, k, Math.min(1, x / Lk)), N, q * hx); neck += drawTwig([at(v * R * 0.93, 0.03 * k), at(v * R * 0.95, -0.12 * k), mid(at(lerp(v, tw, 0.4) * R * 0.8, -0.3 * k), hp(0.3, tw), 0.45), hp(e * 0.8, tw * 0.9), hp(e, tw * 0.5)], [1, 1, 0.8, 0.5, 0.1].map((q) => q * w0), { ...T, fill: mix(M.twigS, M.twig, 0.4 + 0.5 * hash(i)), dark: mix(M.twigS, M.twigD, 0.5), edge: mix(M.twig, edge, 0.75), tip: null, under: null, det: lod > 1 ? 1 : 0.5, lw: lw * 0.75, seed: i * 7 + 2 }); }
+    const m = lod > 1 ? 11 : 6, ord = Array.from({ length: m }, (_, i) => i).sort((x, y) => hash(x * 3.7 + 1) - hash(y * 3.7 + 1));
+    for (const i of ord) { const v = (i + 0.5) / m * 2 - 1, e = 0.42 + 0.5 * hash(seed + i * 3.1) * (1 - 0.5 * Math.abs(v)), tw = clamp(v * 0.75 + 0.45 * J(i * 2.3), -1, 1), w0 = k * lerp(0.03, 0.062, hash(i * 5.3 + 2)); neck += drawTwig([at(v * R * 0.93, 0.03 * k), at(v * R * 0.95, -0.12 * k), mid(at(lerp(v, tw, 0.4) * R * 0.8, -0.3 * k), hp(0.3, tw), 0.45), hp(e * 0.8, tw * 0.9), hp(e, tw * 0.5)], [1, 1, 0.8, 0.5, 0.1].map((q) => q * w0), { ...T, fill: mix(M.twigS, M.twig, 0.4 + 0.5 * hash(i)), dark: mix(M.twigS, M.twigD, 0.5), edge: mix(M.twig, edge, 0.75), tip: null, under: null, det: lod > 1 ? 1 : 0.5, lw: lw * 0.75, seed: i * 7 + 2 }); }
   }
   // two withies, three bands each, bulging towards the ground like a ring seen from a little above
   const sag = D[1] * 0.05 * k, withy = (u, hw, seed2) => { let s = ""; const bs = lod > 1 ? [-1, 1, 0] : lod ? [-1, 0.6] : [0]; for (const b of bs) { const tl = J(seed2 + b * 3, 0.016) * k + b * 0.012 * k, c = [at(-hw * 1.08, u + b * 0.034 * k - tl), at(-hw * 0.6, u + b * 0.032 * k + sag * 0.75 - tl * 0.5), at(0, u + b * 0.034 * k + sag), at(hw * 0.6, u + b * 0.032 * k + sag * 0.75 + tl * 0.5), at(hw * 1.08, u + b * 0.034 * k + tl)], d = curve(c, false, 1), w = (lod ? 0.043 : 0.075) * k; s += `<g fill="none" stroke-linecap="round"><path d="${d}" stroke="${E.ink}" stroke-width="${r1(w + lw * 1.7)}"/><path d="${d}" stroke="${mix(M.bind, M.bindL, 0.35)}" stroke-width="${r1(w)}"/>`; if (lod) { let tw = ""; const q = lod > 1 ? 9 : 6; for (let i = 0; i < q; i++) { const v = (i + 0.5) / q * 4, j = Math.floor(v), m = mid(c[j], c[j + 1], v - j), dd = unit([c[j + 1][0] - c[j][0], c[j + 1][1] - c[j][1]]), nn = [-dd[1], dd[0]]; tw += `M${P2(add(add(m, dd, -w * 0.45), nn, w * 0.42))}L${P2(add(add(m, dd, w * 0.45), nn, -w * 0.42))}`; } s += `<path d="${curve(c.map((x) => add(x, [0, 1], w * 0.24)), false, 1)}" stroke="${M.bindS}" stroke-width="${r1(w * 0.4)}"/><path d="${curve(c.map((x) => add(x, [0, -1], w * 0.2)), false, 1)}" stroke="${M.bindL}" stroke-width="${r1(w * 0.26)}" stroke-dasharray="${r1(k * 0.05)} ${r1(k * 0.02)}"/><path d="${tw}" stroke="${E.ink}" stroke-width="${r1(lw * 0.5)}"/>`; } s += "</g>"; } return s; };

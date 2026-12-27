@@ -65,7 +65,7 @@ export function twigTips({ floor = 1240, gap = 22, k = 900, shiver = 0, up = 0, 
   front += `<path d="${d1}" fill="${E.flameL}"/><path d="${d2}" fill="${M.rakeL}"/>`;
   return { back: `<g>${back}</g>`, front: `<g>${front}</g>`, svg: `<g>${back}${front}</g>` };
 }
-export function wristGrab({ x, y, k = 540, u = 1, t = 0, r = 0.14 * k, ang = 0, from = null, n = 5, w = r * 0.42, light = null, shiver = 0, seed = 63, edge = null }) {
+export function wristGrab({ x, y, k = 540, u = 1, t = 0, r = 0.14 * k, ang = 0, from = null, n = 5, w = r * 0.36, light = null, shiver = 0, seed = 63, edge = null }) {
   const G = windRound({ at: [x, y], r, ang, from: from ?? [x, y - 2 * k], u, n, w, k, lw: Math.max(3, k * 0.0098, r * 0.05), light, edge: edge ?? (light ? mix(M.twigL, E.pool, 0.52) : mix(M.twigL, E.rimIce, 0.42)), t, seed, det: 2, shiver }); return { back: `<g>${G.back}</g>`, front: `<g>${G.front}</g>` };
 }
 
@@ -73,19 +73,19 @@ export function wristGrab({ x, y, k = 540, u = 1, t = 0, r = 0.14 * k, ang = 0, 
 const tones = (d, a, col, soft, tr = "") => `<g ${tr} style="mix-blend-mode:multiply"><g opacity="${r1(a * 3.5) / 10}"><path d="${d}" fill="${col}" stroke="${col}" stroke-width="${r1(soft)}" stroke-linejoin="round"/></g><g opacity="${r1(a * 6.5) / 10}"><path d="${d}" fill="${col}"/></g></g>`;
 // one bony hand: a wide wrist from below, a palm, five long crooked fingers that arch over the people; the longest one climbs on over the edge of the ceiling (ceil: its y)
 const FING = [ // root on the palm [x, y], first angle (deg from up, + = the way it bends), the bend at each knuckle, length, width: thumb, then from the lowest to the longest
-  { r: [0.09, 0.09], a: 88, k: [26, 34, 26], L: 0.43, w: 0.082 }, { r: [0.1, 0.0], a: 58, k: [36, 40, 32], L: 0.66, w: 0.08 }, { r: [0.05, -0.07], a: 36, k: [38, 38, 34], L: 0.9, w: 0.084 }, { r: [-0.03, -0.1], a: 14, k: [40, 34, 36], L: 1.08, w: 0.08 }, { r: [-0.1, -0.07], a: -16, k: [30, 36, 30], L: 0.98, w: 0.07 }];
+  { r: [0.05, 0.08], a: 104, k: [30, 34, 30], L: 0.4, w: 0.058 }, { r: [0.08, 0.02], a: 72, k: [34, 42, 36], L: 0.64, w: 0.06 }, { r: [0.06, -0.04], a: 50, k: [32, 42, 44], L: 0.88, w: 0.064 }, { r: [0.0, -0.07], a: 26, k: [36, 42, 46], L: 1.1, w: 0.062 }, { r: [-0.055, -0.03], a: -8, k: [30, 52, 62], L: 1.26, w: 0.055 }];
 export function clawShadow({ x, y, w, open = 1, bend = 0.75, t = 0, a = 1, foot = null, seed = 6, col = null, ceil = y - 0.455 * w } = {}) {
-  const o = sm(open), q = bend < 0 ? -1 : 1, am = 0.55 + 0.6 * Math.min(1, Math.abs(bend)), C = [x - q * 0.24 * w, y + 0.02 * w], ft = foot ?? [x - q * 0.36 * w, y + 1.15 * w], put = (u, v) => [C[0] + q * u * w, C[1] + v * w];
+  const o = sm(open), q = bend < 0 ? -1 : 1, am = 0.55 + 0.6 * Math.min(1, Math.abs(bend)), C = [x - q * 0.27 * w, y + 0.1 * w], ft = foot ?? [x - q * 1.05 * w, y + 2.4 * w], put = (u, v) => [C[0] + q * u * w, C[1] + v * w];
   // over the edge of the ceiling it runs on towards us: the way changes there
-  const fold = (p) => { const h = Math.max(0, ceil - p[1]); return h ? [p[0] + q * h * 0.75, ceil - h * 0.8] : p; };
+  const fold = (p) => { const h = Math.max(0, ceil - p[1]); return h ? [p[0] + q * h * 0.95, ceil - h * 0.3] : p; };
   let d = ""; FING.forEach((f, i) => {
     const br = Math.sin(t * 0.9 + i * 1.3) * 2.2 + Math.sin(t * 2.3 + i * 2.1) * 0.8, L = f.L * lerp(0.5, 1, o), seg = [0.36, 0.27, 0.21, 0.16], P = [], S = []; let an = lerp(f.a * 0.45 + 8, f.a, o), c = f.r.slice();
     // each bone almost straight, a swollen knuckle between two, a thin crooked end
-    seg.forEach((g, j) => { if (j) an += f.k[j - 1] * am * lerp(1.5, 1, o) + br * (0.5 + 0.4 * j); const m = 4, l = L * g; for (let e = 0; e < m; e++) { const u = e / m, r = (an + (j ? -7 : 5) * Math.sin(Math.PI * u) * 1.2) * Math.PI / 180; P.push(c.slice()); S.push(f.w * [1.05, 0.72, 0.56, 0.4][j] * (e === 0 ? (j ? 1.2 : 1.5) : e === 1 ? 0.98 : e === 2 ? 0.8 : 0.92)); c = [c[0] + Math.sin(r) * l / m, c[1] - Math.cos(r) * l / m]; } }); P.push(c);
+    seg.forEach((g, j) => { if (j) an += f.k[j - 1] * am * lerp(1.5, 1, o) + br * (0.5 + 0.4 * j); const m = 4, l = L * g; for (let e = 0; e < m; e++) { const u = e / m, r = (an + (j ? -7 : 5) * Math.sin(Math.PI * u) * 1.2) * Math.PI / 180; P.push(c.slice()); S.push(f.w * [1, 0.86, 0.68, 0.46][j] * (e === 0 ? (j ? 1.3 : 1.6) : e === 1 ? (j ? 0.86 : 1.15) : e === 2 ? 0.68 : j === 3 ? 0.45 : 0.86)); c = [c[0] + Math.sin(r) * l / m, c[1] - Math.cos(r) * l / m]; } }); P.push(c);
     const Q = P.map((p) => fold(put(p[0], p[1]))), n = Q.length - 1, l = [], r = []; for (let j = 0; j < n; j++) { const A = Q[Math.max(0, j - 1)], B = Q[j + 1], D = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, h = S[j] * w / 2; l.push([Q[j][0] - (B[1] - A[1]) / D * h, Q[j][1] + (B[0] - A[0]) / D * h]); r.push([Q[j][0] + (B[1] - A[1]) / D * h, Q[j][1] - (B[0] - A[0]) / D * h]); } d += bs(l.concat([Q[n]]), r.reverse()); });
   // palm, wrist and forearm: bony, wide, from below. Same winding as the fingers
-  const B0 = put(-0.02, 0.2), dw = unitV([ft[0] - B0[0], ft[1] - B0[1]]), nw = [dw[1], -dw[0]], arm = (u, h) => { const p = [lerp(B0[0], ft[0], u), lerp(B0[1], ft[1], u)]; return [p[0] + nw[0] * h * w, p[1] + nw[1] * h * w]; };
-  const right = [put(0.13, 0.02), put(0.16, 0.1), put(0.115, 0.17), arm(0.1, 0.09 * q), arm(0.3, 0.075 * q), arm(0.6, 0.1 * q), arm(1, 0.14 * q)], left = [arm(1, -0.14 * q), arm(0.6, -0.105 * q), arm(0.3, -0.08 * q), arm(0.1, -0.1 * q), put(-0.17, 0.13), put(-0.175, 0.0), put(-0.14, -0.09), put(-0.04, -0.135), put(0.07, -0.1)];
+  const B0 = put(-0.07, 0.16), dw = unitV([ft[0] - B0[0], ft[1] - B0[1]]), nw = [dw[1], -dw[0]], arm = (u, h) => { const p = [lerp(B0[0], ft[0], u), lerp(B0[1], ft[1], u)]; return [p[0] + nw[0] * h * w, p[1] + nw[1] * h * w]; };
+  const right = [put(0.1, 0.0), put(0.105, 0.07), put(0.05, 0.12), arm(0.03, 0.068 * q), arm(0.08, 0.052 * q), arm(0.22, 0.078 * q), arm(1, 0.2 * q)], left = [arm(1, -0.2 * q), arm(0.22, -0.082 * q), arm(0.08, -0.058 * q), arm(0.035, -0.085 * q), put(-0.12, 0.1), put(-0.118, 0.02), put(-0.085, -0.055), put(-0.0, -0.09), put(0.07, -0.065)];
   const palm = [...right, ...left], ar = palm.reduce((v, p, i) => { const n = palm[(i + 1) % palm.length]; return v + p[0] * n[1] - n[0] * p[1]; }, 0); d += curve(ar < 0 ? palm : palm.slice().reverse(), true, 0.9);
   return `<g>${tones(d, a, col ?? mix(SHADE(), "#584880", 0.25), w * 0.02)}</g>`;
 }
