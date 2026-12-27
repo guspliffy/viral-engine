@@ -33,7 +33,7 @@ const man = (who, view, R, o) => PEO.person({ who, ...V[view].who[who], light: R
 const kid = (view, o) => G.girl({ ...V[view].who.girl, at: view, ...o });
 const veil = (a, x, y, r0, r) => { if (a <= .004) return ""; const id = PC.uid("sbv"); return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"><stop offset="${r0}" stop-color="${E.vig}" stop-opacity="0"/><stop offset="${Math.min(1, r0 + .4)}" stop-color="${E.vig}" stop-opacity="${a.toFixed(3)}"/></radialGradient><rect x="-250" y="-250" width="1580" height="2420" fill="url(#${id})"/>`; };
 const pool = (x, y, rx, ry, col, a, blend = "") => { if (a <= .004) return ""; const id = PC.uid("sbg"); return `<radialGradient id="${id}"><stop offset="0" stop-color="${col}" stop-opacity="${a.toFixed(3)}"/><stop offset=".55" stop-color="${col}" stop-opacity="${(a * .5).toFixed(3)}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient><ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="url(#${id})"${blend ? ` style="mix-blend-mode:${blend}"` : ""}/>`; };
-const finger = (P, w, light, seed = 3) => drawTwig(P, P.map((_, i) => w * lerp(1, .16, (i / (P.length - 1)) ** 1.5)), { fill: M.twig, dark: M.twigS, edge: mix(M.twigL, E.pool, .5), tip: M.twigD, ink: E.ink, lw: Math.max(3.5, w * .13), light, det: 2, seed, spurs: 2 });
+const finger = (P, w, light, seed = 3) => drawTwig(P, P.map((_, i) => w * lerp(1, .26, (i / (P.length - 1)) ** 1.5)), { fill: M.twig, dark: M.twigS, edge: mix(M.twigL, E.pool, .75), tip: M.twigD, ink: E.ink, lw: Math.max(3.5, w * .13), light, det: 2, seed, spurs: 2 });
 const inside = (svg, light) => { const a = PC.uid("sbm"), b = PC.uid("sbk"); return `<g id="${a}">${svg}</g><mask id="${b}" maskUnits="userSpaceOnUse" x="-250" y="-250" width="1580" height="2420" style="mask-type:alpha"><use href="#${a}"/></mask><g style="mix-blend-mode:multiply"><g mask="url(#${b})">${light[0]}</g></g><g style="mix-blend-mode:screen"><g mask="url(#${b})">${light[1]}</g></g>`; };      // light and shade only on this body
 const LEAN = { open: .8, claw: .9, crawl: .22 };
 
@@ -69,11 +69,11 @@ FR.STARE = ({ t, s, d, x, at }) => {
 };
 // ---------------------------------------------------------------- 16 it strokes Mom's hair
 FR.CHAIR = ({ t, s, d, x, at }) => {
-  const R = RM.room("CHAIR", { t }), th = at("touch16"), lk = at("look16"), cr = at("creak16"), dn = seg(s, cr - .75, cr + .25), lift = seg(s, cr + .2, cr + .62), B0 = { tie: [875, 400], foot: [935, 1650], k: 350 };
-  const mo = man("mom", "CHAIR", R, { t, pose: "chair", expr: "warm", look: [-.7, .4], talk: x.talk("L19", t), roll: 4 - 3 * lift }), cr0 = mo.at.crown, q = [cr0[0] + 14, cr0[1] - lerp(190, 6, dn) - 46 * lift];
-  const F = [[B0.tie[0] - 4, B0.tie[1] - 40], [B0.tie[0] - 30, 250], [B0.tie[0] - 120, 200 + 40 * dn], [q[0] + 55, lerp(230, 330, dn)], [q[0] + 24, q[1] - 170], [q[0] + 34, q[1] - 74], [q[0] + 2, q[1]], [q[0] - 34, q[1] - 12 + 10 * (1 - lift)]];
+  const R = RM.room("CHAIR", { t }), th = at("touch16"), lk = at("look16"), cr = at("creak16"), dn = seg(s, cr - 1.5, cr + .25), lift = seg(s, cr + .2, cr + .62), B0 = { tie: [875, 400], foot: [935, 1650], k: 350 };
+  const mo = man("mom", "CHAIR", R, { t, pose: "chair", expr: "warm", look: [-.7, .4], talk: x.talk("L19", t), roll: 4 - 3 * lift }), cr0 = mo.at.crown, q = [cr0[0] - 2, cr0[1] - lerp(190, 6, dn) - 46 * lift];
+  const F = [[B0.tie[0] - 4, B0.tie[1] - 40], [B0.tie[0] - 30, 250], [B0.tie[0] - 120, 200 + 40 * dn], [q[0] + 34, lerp(230, 320, dn)], [q[0] + 6, q[1] - 170], [q[0] + 22, q[1] - 74], [q[0] + 2, q[1]], [q[0] - 34, q[1] - 12 + 10 * (1 - lift)]];
   const lock = lift > .01 ? `<path d="M${f1(cr0[0] - 34)} ${f1(cr0[1] + 34)}C${f1(cr0[0] - 60)} ${f1(cr0[1] - 14 * lift)} ${f1(q[0] - 60 * lift)} ${f1(q[1] + 4)} ${f1(q[0] + 2)} ${f1(q[1] - 2)}C${f1(q[0] + 34)} ${f1(q[1] + 8)} ${f1(cr0[0] + 46)} ${f1(cr0[1] - 8)} ${f1(cr0[0] + 38)} ${f1(cr0[1] + 30)}" fill="none" stroke="${INK}" stroke-width="17" stroke-linecap="round"/><path d="M${f1(cr0[0] - 34)} ${f1(cr0[1] + 34)}C${f1(cr0[0] - 60)} ${f1(cr0[1] - 14 * lift)} ${f1(q[0] - 60 * lift)} ${f1(q[1] + 4)} ${f1(q[0] + 2)} ${f1(q[1] - 2)}C${f1(q[0] + 34)} ${f1(q[1] + 8)} ${f1(cr0[0] + 46)} ${f1(cr0[1] - 8)} ${f1(cr0[0] + 38)} ${f1(cr0[1] + 30)}" fill="none" stroke="${M.honeyL}" stroke-width="9" stroke-linecap="round"/>` : "";
-  const gi = kid("CHAIR", { t, pose: "touchHair", expr: ex(s, [[0, "sweet"], [th - .4, "watch", .3]]), u: G.late(clamp((s - th + .9) / .9)), look: [.6, -.15] });
+  const gi = kid("CHAIR", { t, pose: "touchHair", expr: ex(s, [[0, "sweet"], [th - .4, "watch", .3]]), u: G.late(clamp((s - th + 1.35) / 1.35)), look: [.6, -.15] });
   const el = man("elsa", "CHAIR", R, { t, pose: "low", yaw: lerp(-20, 30, seg(s, lk - .28, lk + .06)), pitch: lerp(4, -12, seg(s, lk - .2, lk + .1)), expr: ex(s, [[0, "calm"], [lk - .1, "dread", .2]]), look: tk(s, [[0, [-.6, -.1]], [lk - .42, [-.6, -.1]], [lk - .26, [.5, -.4]], [lk, [.6, -.95]]]) });
   const b = PT.broom({ ...B0, ...LEAN, claw: 1, lean: -.8, light: R.at.fire, t });
   return cam(tk(s, [[0, 1], [lk - .12, 1.04], [d + .1, 1.42]]), [770, 600], R.back + b.svg + R.mid + mo.front + mo.hands + lock + finger(F, 40, R.at.fire, 7) + R.front + gi.svg + el.front + el.hands + R.light);
@@ -150,9 +150,9 @@ FR.BEHIND = ({ t, s, d, x, at }) => {
 // ---------------------------------------------------------------- 23 the bolt, still shut
 const moonPane = ([x, y], a) => { const q = (dx, dy) => `M${x + dx} ${y + dy}l172-34 0 250-172 34z`; return a < .01 ? "" : `<path d="${q(-215, -190)}${q(-25, -228)}${q(-215, 78)}${q(-25, 40)}${q(-215, 346)}${q(-25, 308)}" fill="${E.moon}" opacity="${(.3 * a).toFixed(3)}" style="mix-blend-mode:screen"/>`; };      // the moon through the panes, hard-edged, on the door
 FR.SHUT = ({ t, s, d, at }) => {
-  const R = RM.room("SHUT", { t }), l = at("look23"), li = seg(s, l - .15, l + .55), B = V.SHUT.bolt;
+  const R = RM.room("SHUT", { t, fire: .55 }), l = at("look23"), li = seg(s, l - .15, l + .55), B = V.SHUT.bolt;
   const el = man("elsa", "SHUT", R, { t, pose: "bust", x: 350, expr: "dread", tear: .1, idle: .5, shake: .3, look: tk(s, [[0, [.9, 0]], [.28, [.9, 0]], [.4, [-.2, .3]], [l - .1, [-.2, .3]], [l + .05, [.95, -.05]], [l + 1.0, [.95, -.05]], [l + 1.12, [.1, .1]], [l + 1.7, [.1, .1]], [l + 1.82, [.9, .2]]]), yaw: lerp(-16, 4, seg(s, l + .1, l + .8)) });
-  return cam(lerp(1, 1.16, sm(s / d)), [B[0], B[1]], R.back + moonPane(B, li) + PR.bolt({ ...R.at.bolt, u: 1 }) + R.mid + veil(.62 * (1 - li), 240, 930, .2, 900) + el.front + el.hands + R.front + R.light);
+  return cam(lerp(1, 1.16, sm(s / d)), [B[0], B[1]], R.back + moonPane(B, li) + PR.bolt({ ...R.at.bolt, u: 1 }) + R.mid + veil(.2 * (1 - li), 240, 930, .2, 900) + el.front + el.hands + R.front + R.light);
 };
 // ---------------------------------------------------------------- 24 the gown
 FR.GOWN = ({ t, s, d, x, at }) => {
@@ -162,7 +162,7 @@ FR.GOWN = ({ t, s, d, x, at }) => {
   const gi = kid("GOWN", { t, pose: "lookUp", bodyYaw: 18, expr: ex(s, [[0, "sweet"], [h + .3, "watch", .4]]), look: tk(s, [[0, [.6, -.5]], [a, [.6, -.5]], [a + .2, [.2, .5]], [h + .3, [.2, .4]], [h + .55, [.8, .15]]]), yaw: lerp(30, 20, hu), roll: 6 * hu, hands: { left: { at: [q[0] - .33 * k, q[1] + .3 * k], pose: "flat", dir: null, spread: .25, curl: .3, top: true, w: .23, elbowAt: [-.5, 1.42] }, right: { at: [q[0] + .33 * k, q[1] + .24 * k], pose: "flat", dir: null, spread: .25, curl: .3, top: true, w: .23, flip: -1, elbowAt: [.56, 1.42] } } });
   const cl = cloth({ x: c[0], y: c[1], w: k, t });
   const L0 = [c[0] + 150, c[1] + 60], R0 = [c[0] + 190, c[1] + 150];
-  const mo = man("mom", "GOWN", R, { t, pose: "layGown", expr: "warm", look: [-.7, .7], talk: x.talk("L25", t), y: V.GOWN.who.mom.y - 14 * back, hands: { L: { at: mixV(L0, [610, 1190], back), z: 1.2, pose: "relax", aim: [-.9, .25, .2], palm: "up", pole: [-.1, 1, 0], curl: .4 }, R: { at: mixV(R0, [690, 1230], back), z: 1, pose: "relax", aim: [-.85, .35, .3], palm: "up", pole: [.6, 1, 0], curl: .4 } } });
+  const mo = man("mom", "GOWN", R, { t, pose: "layGown", expr: "warm", look: [-.7, .7], talk: x.talk("L25", t), y: V.GOWN.who.mom.y - 14 * back, hands: { L: { at: mixV(L0, [628, 1262], back), z: 1.2, pose: "relax", aim: [-.9, .25, .2], palm: "up", pole: [-.1, 1, 0], curl: .4 }, R: { at: mixV(R0, [712, 1282], back), z: 1, pose: "relax", aim: [-.85, .35, .3], palm: "up", pole: [.6, 1, 0], curl: .4 } } });
   const br = PT.broom({ tie: [985, 560], foot: [930, 1700], k: 330, ...LEAN, lean: .4, light: R.at.fire, t });
   return cam(lerp(1, 1.07, sm(s / d)), [420, 960], R.back + br.svg + R.mid + mo.front + gi.back + mo.hands + cl + gi.front + gi.hands + R.front + R.light);
 };
