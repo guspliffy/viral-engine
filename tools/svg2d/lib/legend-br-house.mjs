@@ -278,7 +278,7 @@ function ground(name, o, key) {
 // ---------------------------------------------------------------- the views
 const N0 = NI.z[1], FARC = (x, y, r, h) => [x, y, r, h];
 const VW = {
-  THRESH: { kind: porch, cam: () => archCam("in", [455, 1190], 1650, 60, 700, 330, 772), candle: [95, 420], corner: -140, far: FARC(765, 560, 330, 20), flowers: null, lr: 470 },
+  THRESH: { kind: porch, cam: () => archCam("in", [455, 1190], 1650, 60, 700, 330, 772), candle: [112, 420], corner: -140, far: FARC(765, 560, 330, 20), flowers: null, lr: 470 },
   BOWL: { kind: porch, cam: () => archCam("in", [-70, 1150], 1480, -700, 470, 230, 540), lights: [{ x: -140, y: 700, r: 520 }], far: FARC(640, 470, 200, 30) },
   INTO: { kind: porch, cam: () => archCam("in", [330, 1190], 1700, 90, 820, 300, 740), lights: [{ x: -60, y: 620, r: 640 }], far: FARC(800, 760, 150, 26) },
   FRIAR: { kind: porch, cam: () => archCam("in", [545, 1250], 1600, 110, 760, 340, 860), candle: [120, 430], corner: -400, lights: [{ x: 120, y: 430, r: 520 }, { x: 560, y: 1050, r: 520, k: 0.8 }], ppl: [560, 1050, 620], ch: 110, far: FARC(960, 640, 150, 24), cross: null },
