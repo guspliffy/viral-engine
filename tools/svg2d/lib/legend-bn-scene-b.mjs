@@ -79,22 +79,24 @@ F["10B"] = (q) => {
 // =====================================================================================================================================
 // 11 FRIAR11, WAXHANDS, PIABACK
 // =====================================================================================================================================
+// his hands at work, as the pose rollWax has them; what he rolls is my own wax finger with a nail
+const rollHands = (x, y, k, t) => { const v = t * 3.4, a = 0.035 * Math.sin(v), b = 0.03 * Math.cos(v), n = (dx, dy) => [x + dx * k, y + dy * k]; return { L: { at: n(-0.17 + a, 1.6 + b), z: 1.05, pose: "pinch", aim: [0.86, -0.3, 0.25], palm: [0, 0, -1], view: "back", held: (p, w) => BH.waxStick({ x: p[0] + 0.24 * w, y: p[1] - 0.2 * w, len: 1.45 * w, w: 0.36 * w, ang: -34 + 14 * Math.sin(t * 1.7), nail: 1, t }).svg }, R: { at: n(0.24 - a, 1.6 - b), z: 1.1, pose: "pinch", aim: [-0.86, -0.28, 0.25], palm: [0, 0, -1], view: "back" } }; };
 F["11A"] = (q) => {
   const { t, s, u, mk } = q, a = mk("step11", 0), b = mk("step11", 1), w = seg(s, a - 0.12, a + 0.22) + seg(s, b - 0.12, b + 0.22), k = 330 * (1 + 0.075 * w), ph = Math.sin(Math.PI * lin(s, a - 0.12, a + 0.22)) - Math.sin(Math.PI * lin(s, b - 0.12, b + 0.22)), R = OU.chapel("FRIAR11", { t });
-  const f = P("friar", "FRIAR11", { x: 540 + 16 * ph, y: 745 - 6 * Math.abs(ph), k, yaw: -4 + 5 * ph, roll: 2.5 * ph, t, pose: "rollWax", expr: ex(s, [[0, "friendly"], [b, "satisfied", 0.3]]), look: tk(s, [[a + 0.3, [0, 0.55]], [a + 0.5, [0, 0.95]], [b + 0.05, [0, 0.95]], [b + 0.25, [0, 0.2]]]) });
+  const f = P("friar", "FRIAR11", { x: 540 + 16 * ph, y: 745 - 6 * Math.abs(ph), k, yaw: -4 + 5 * ph, roll: 2.5 * ph, t, pose: "rollWax", hands: rollHands(540 + 16 * ph, 745 - 6 * Math.abs(ph), k, t), expr: ex(s, [[0, "friendly"], [b, "satisfied", 0.3]]), look: tk(s, [[a + 0.3, [0, 0.55]], [a + 0.5, [0, 0.95]], [b + 0.05, [0, 0.95]], [b + 0.25, [0, 0.2]]]) });
   return cam(lerp(1, 1.05, u), [540, 900], R.back + f.svg + glow(540, 1290, 300, 0.24) + R.light);
 };
 F["11B"] = (q) => {
   const { t, f, u, mk } = q, g = seg(f, mk("shape11") - 0.05, mk("shape11") + 0.75), R = OU.chapel("WAXHANDS", { t });
-  const h = BH.rollWax({ t: t * 1.7, wax: [555, lerp(1040, 985, g), lerp(128, 92, g), lerp(210, 390, g)] });
+  const h = BH.rollWax({ t: t * 1.7, shape: lin(f, 0.02, q.x.f1 - q.x.f0), wax: [548, lerp(985, 930, g), lerp(150, 132, g), lerp(430, 560, g)] });
   return cam(lerp(1.12, 1.22, sm(u)), [555, 1040], R.back + glow(560, 1000, 520, 0.3) + h.svg + R.light);
 };
 F["11C"] = (q) => {
   const { t, f, u, mk } = q, B = [0, 1, 2].map((i) => mk("back11", i)), w = B.reduce((n, b) => n + seg(f, b - 0.16, b + 0.2), 0), R = OU.chapel("PIABACK", { t }), z = lerp(1.12, 0.8, w / 3);
   const p = P("pia", "PIABACK", { x: 415 + 5 * hz(w, 0.5), y: 800 + 130 * z, k: 300 * z, pose: "backAway", step: w * 0.5, t, wet: 0.6, look: tk(f, [[0, [0.8, 0.1]], [B[2] + 0.35, [0.8, 0.1]], [B[2] + 0.5, [-0.9, 0]], [B[2] + 0.85, [-0.9, 0]], [B[2] + 1.0, [0.7, -0.1]]]), expr: ex(f, [[0, "asks"], [B[1], "afraid", 0.3]]), shake: 0.4 });
   const tn = tk(f, [[0, -4], [0.7, 14], [1.3, -8], [2.0, 6]]), hx = 712 + 4 * hz(f, 0.5), hy = 1135 + 4 * hz(f, 0.7);
-  const fr = P("friar", "PIABACK", { pose: "shoulder", wax: false, t, x: 990 }, "friarBack"), W = BH.waxStick({ x: hx - 14 + tn * 0.9, y: hy - 175, len: 250, w: 66, ang: -92 + tn, warm: 0.15, t });
-  return cam(lerp(1.0, 1.06, sm(u)), [470, 880], R.back + p.svg + R.mid + R.light + glow(hx, hy - 180, 260, 0.42) + W.svg + fr.svg);
+  const fr = P("friar", "PIABACK", { pose: "shoulder", wax: false, t, x: 990, black: 0.66 }, "friarBack"), rk = 440, rp = (dx, dy) => [990 + dx * rk, 800 + dy * rk], off = (p, q, d) => { const l = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1; return [(q[1] - p[1]) / l * d, -(q[0] - p[0]) / l * d]; }, sh = fr.at.shoulderL, el = fr.at.elbowL, n0 = off(sh, el, -0.2 * rk), rimL = PR.fill(PR.brush([rp(0.02, -0.545), rp(-0.2, -0.5), rp(-0.36, -0.33), rp(-0.405, -0.1), rp(-0.41, 0.14)], 12), E.flame, 0.9) + PR.fill(PR.brush([rp(-0.24, 0.56), rp(-0.36, 0.6), [sh[0] + n0[0] * 0.95, sh[1] + n0[1] * 0.95], [lerp(sh[0], el[0], 0.55) + n0[0], lerp(sh[1], el[1], 0.55) + n0[1]], [el[0] + n0[0], el[1] + n0[1]]], 12), E.flame, 0.85), W = BH.waxStick({ x: hx - 14 + tn * 0.9, y: hy - 175, len: 262, w: 74, ang: -92 + tn, warm: 0.15, t, nail: 1, face: -0.3 });
+  return cam(lerp(1.0, 1.06, sm(u)), [470, 880], R.back + p.svg + R.mid + R.light + glow(hx, hy - 180, 260, 0.42) + W.svg + fr.svg + rimL);
 };
 
 // =====================================================================================================================================
@@ -118,8 +120,8 @@ F["12B"] = (q) => {
 // 13 COUNT, PIACOUNT, COUNT nearer
 // =====================================================================================================================================
 const countPic = (q, o) => { const R = CH.church("COUNT", { t: q.t }), b = P("bride", "COUNT", { x: 800, y: -150, k: 620, t: q.t, expr: "kind", hands: NOARMS }); return R.back + R.mid + b.svg + scrim(0.2, M.stoneD) + glow(540, 960, 620, 0.22) + BH.countHand({ t: q.t, ...o }).svg + R.front + R.light; };
-F["13A"] = (q) => { const { s, u, mk } = q, th = mk("three"); return cam(lerp(1, 1.06, sm(u)), [540, 1000], countPic(q, { u: tk(s, [[0, 0.22], [0.08, 0.3], [th + 0.12, 0.92], [th + 0.4, 1]], (v) => v), n: 3 * lin(s, th - 0.22, th + 0.32) })); };
-F["13C"] = (q) => { const { f, u, mk } = q, five = mk("five"); return cam(lerp(1.22, 1.36, sm(u)), [530, 960], countPic(q, { u: 1, amp: 2.2, n: tk(f, [[0, 0], [five + 0.62, 5], [five + 1.0, 5.9]], (v) => v) })); };
+F["13A"] = (q) => { const { s, u, mk } = q, th = mk("three"); return cam(lerp(1, 1.06, sm(u)), [540, 1000], countPic(q, { u: tk(s, [[0, 0.22], [0.08, 0.3], [0.44, 0.86], [0.6, 1]], (v) => v), away: lin(s, 0.36, 0.68), n: 3 * lin(s, th - 0.22, th + 0.32) })); };
+F["13C"] = (q) => { const { f, u, mk } = q, five = mk("five"); return cam(lerp(1.22, 1.36, sm(u)), [530, 960], countPic(q, { u: 1, away: 1, amp: 2.2, n: tk(f, [[0, 0], [five + 0.62, 5], [five + 1.0, 5.9]], (v) => v) })); };
 F["13B"] = (q) => {
   const { t, f, u, x, mk } = q, four = mk("four"), R = CH.church("PIACOUNT", { t }), up = seg(f, four + 0.32, four + 0.5);
   const p = P("pia", "PIACOUNT", { y: 815, pose: "count", macro: true, t, talk: x.talk("L16", t), hands: NOARMS, expr: ex(f, [[0, "counts"], [four + 0.35, "asks", 0.25]]), look: [lerp(0.45, 0.55, up), lerp(0.95, -0.75, up)], pitch: lerp(6, -5, up), headYaw: lerp(14, 20, up) });
@@ -147,7 +149,7 @@ F["14B"] = (q) => {
 const RING2 = (w, glint = 0) => { let r = null; const mk = (h) => { const f = h.F[2], p = f.at(0.3); return r ?? (r = PR.ringHalves({ x: p[0], y: p[1], w: h.k * w, tilt: 70, spin: f.dir(0.3) + 90, glint })); }; return { pre: { 2: (h) => mk(h).far }, post: { 2: (h) => mk(h).near } }; };
 F["15"] = (q) => {
   const { t, s, u, x, mk } = q, b = seg(s, mk("bend15") - 0.1, mk("bend15") + 0.55), n = mk("near15"), hot = seg(s, n, n + 0.8), R = CH.church("BEND", { t });
-  const C = R.at.candle, hk = 160, h = BH.drawHand({ x: 838, y: 1166 + 2 * hz(t, 0.4), k: hk, ang: 131, hand: "L", view: "back", pose: { c: [20, 16, 6, 16], p: [26, 22, 8, 18], a: [22, 11, -4, -28], th: [[-.1, .62, .1], [.14, .96, .16]], grip: [.4, 0, 0] }, gap: true, wax: true, waxTone: lerp(0.5, 0.95, hot), lt: -1, fdir: 146, ...RING2(0.34, pulse(s, 0.4, 0.5)) });
+  const C = R.at.candle, hk = 160, h = BH.drawHand({ x: 838, y: 1166 + 2 * hz(t, 0.4), k: hk, ang: 131, hand: "L", view: "back", pose: { c: [20, 16, 6, 16], p: [26, 22, 8, 18], a: [22, 11, -4, -28], th: [[-.1, .62, .1], [.14, .96, .16]], grip: [.4, 0, 0] }, gap: true, wax: true, waxTone: lerp(0.9, 1, hot), lt: -1, fdir: 146, ...RING2(0.34, pulse(s, 0.4, 0.5)) });
   const w = V.BEND.who, br = P("bride", "BEND", { x: lerp(700, w.bride.x - 20, b), y: lerp(650, w.bride.y, b), roll: lerp(6, 14, b), pose: "bendWhisper", t, talk: x.talk("L18", t), expr: "kind", look: [-0.7, 0.55], hands: { R: { at: [1290, 1150], z: 0.6, pose: "relax", aim: [0.3, 0.9, 0.2], palm: "down" }, L: { free: true } } });
   const pia = P("pia", "BEND", { pose: "near", t, expr: ex(s, [[0, "stiff"], [n - 0.1, "sideEye", 0.2], [n + 0.55, "shock", 0.35]]), look: tk(s, [[0, [0.6, -0.6]], [n, [0.6, -0.6]], [n + 0.18, [0.95, 0.35]]]), headYaw: tk(s, [[n, 46], [n + 0.4, 56]]) });
   return cam(lerp(1, 1.12, sm(u)), [660, 1080], R.back + pia.svg + br.front + br.hands + R.mid + h.svg + BH.sleeveArt({ who: "bride", from: [h.at.wrist[0] + 0.24 * hk, h.at.wrist[1] - 0.16 * hk], dir: -34, k: hk }) + tongue(C[0], C[1] - 4, 0.35 + 0.75 * hot, t) + glow(C[0], C[1] - 60, 200 + 60 * hot, 0.12 + 0.14 * hot) + R.front + R.light);
