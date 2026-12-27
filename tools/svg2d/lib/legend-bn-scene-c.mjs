@@ -118,7 +118,7 @@ const coughHands = (o, u, c) => { const a = sm(u / 0.85), y = o.y + 26 * c, p = 
 SHOT[21] = (t, x) => {
   const s = x.s, C = x.marks("cough").map((m) => m - x.t0);
   if (x.framing === "A") {
-    const R = CH.church("PIACOUGH", { t, smoke: 0.5 }), W = V.PIACOUGH.who.pia, c = C.reduce((a, b) => a + pulse(s, b, 0.24, 0.04), 0), u = seg(s, C[0] - 0.24, C[0] + 0.02);
+    const R = CH.church("PIACOUGH", { t, smoke: 0.5 }), W = V.PIACOUGH.who.pia, c = C.reduce((a, b) => a + pulse(s, b, 0.24, 0.04), 0), u = lin(s, C[0] - 0.46, C[0] + 0.02);
     const p = P("pia", { ...W, y: W.y + 26 * c, roll: 2 + 5 * c, t, pose: "cough", u, sick: 1, wet: 0, hands: coughHands(W, u, c), expr: ex(s, [[0, "asks"], [C[0] - 0.06, "coughs", 0.09], [C[1] + 0.22, "shock", 0.12]]), talk: 0.5 * pulse(s, 0.1, 0.4, 0.1), bow: 10 * c, pitch: 14 * c, look: [0.1, 0.1] });
     return cam(lerp(1, 1.06, sm(s / (x.f1 - x.t0))), [540, 1000], R.back + R.mid + p.svg + R.front + R.light, 0, 6 * c);
   }
@@ -133,7 +133,7 @@ SHOT[23] = (t, x) => {
   const s = x.s;
   if (x.framing === "A") {
     const [a, b] = x.marks("open23").map((m) => m - x.t0), o = x.mark("ringOff23") - x.t0, R = CH.church("THUMB23", { t });
-    const open = 0.5 * seg(s, a - 0.3, a + 0.25) + 0.5 * seg(s, b - 0.15, b + 0.3), off = 0.5 * seg(s, o - 0.38, o + 0.02) + 0.5 * seg(s, o + 0.02, o + 0.3);
+    const open = 0.5 * seg(s, a - 0.3, a + 0.25) + 0.5 * seg(s, b - 0.15, b + 0.3), off = 0.31 * seg(s, o - 0.5, o + 0.04) + 0.69 * seg(s, o - 0.08, o + 0.36);
     return cam(lerp(1, 1.08, sm(s / (x.f1 - x.t0))), [600, 1100], R.back + R.mid + BH.thumbOff({ open, off, t }).svg + R.front + R.light);
   }
   if (x.framing === "B") {
@@ -151,8 +151,8 @@ SHOT[23] = (t, x) => {
 SHOT[24] = (t, x) => {
   if (x.framing === "A") {
     const s = t - x.f0, W = V.DOOR24.who, R = CH.church("DOOR24", { t }), step = s / 1.6, go = s / (x.f1 - x.f0), out = (p, d = 0) => ({ ...p, x: lerp(p.x, 545, 0.1 * go), y: p.y + lerp(20, -26, go) + d, k: p.k * lerp(1.05, 0.93, go) });
-    const f = P("friar", { ...out(W.friar), t, pose: "carryBowl", step: step + 0.3 }), b = P("bride", { ...out(W.bride), t, pose: "lead", step }), l = P("luca", { ...out(W.luca), t, pose: "bentWalk", step, age: 1, bow: 20 }), p = P("pia", { ...W.piaBack, t, pose: "behind", idle: 1 });
-    return cam(lerp(1, 1.07, sm(go)), [560, 900], R.back + f.svg + b.svg + l.svg + R.mid + p.svg + R.front + R.light);
+    const F = out({ ...W.friar, x: 822 }), Bq = out(W.bride), f = P("friar", { ...F, t, pose: "carryBowl", step: step + 0.3 }), bw = PR.bowl({ x: F.x + 0.66 * F.k, y: F.y + (1.5 + 0.03 * hz(s, 1.25)) * F.k, w: 1.5 * F.k, t }), nr = (a, c) => [Bq.x + a * Bq.k, Bq.y + c * Bq.k], b = P("bride", { ...Bq, t, pose: "lead", step, hands: { L: { at: nr(-0.62, 1.72), z: -0.5, pose: "rest", aim: [-0.8, 0.2, -0.5], palm: "down", over: false }, R: { at: nr(0.62, 2.72 + 0.04 * Math.cos(step * 6.2832)), z: 0.05, pose: "relax", aim: [0.05, 0.98, 0.1], palm: [-0.8, 0, -0.2] } } }), l = P("luca", { ...out(W.luca), t, pose: "bentWalk", step, age: 1, bow: 20 }), p = P("pia", { ...W.piaBack, y: 1236, k: 308, t, pose: "behind", idle: 1 });
+    return cam(lerp(1, 1.07, sm(go)), [560, 900], R.back + bw.back + bw.front + f.svg + b.svg + l.svg + R.mid + p.svg + R.front + R.light);
   }
   const q = t - x.f0, d = x.f1 - x.f0, m = x.mark("lookBack24") - x.f0, W = V.LOOKBACK.who, R = CH.church("LOOKBACK", { t }), tn = seg(q, m - 0.25, m + 0.35), go = sm((q - m - 1.2) / 0.9);
   const b = P("bride", { ...W.bride, x: W.bride.x + 60 * go, t, pose: "lead", step: q / 1.6 }), l = P("luca", { ...W.luca, x: W.luca.x + 30 * go, t, pose: "bentWalk", age: 1, headYaw: lerp(84, -34, tn), step: 0.1 + 0.04 * hz(q, 0.4), expr: ex(q, [[0, "still"], [m + 0.3, { name: "boySmile", mo: 0.05, mw: 1.15 }, 0.45]]), look: mixV([0.5, 0.3], [-0.5, 0.1], seg(q, m - 0.35, m + 0.05)) });
