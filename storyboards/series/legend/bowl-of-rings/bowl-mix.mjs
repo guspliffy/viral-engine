@@ -57,8 +57,8 @@ const CK = MK.clink;
 hit("clink", CK[0], -4, { tag: "clink" });                                                      // 1: alone
 CK.slice(1, 4).forEach((t, i) => hit("clink", t, [-9, -12.5, -16][i], { pre: FAR + "volume=1," , tag: "clink" }));   // 27: farther, with room, softer each time
 hit("clink", CK[4], -4, { tag: "clink", len: 0.5, fo: 0.2 });                                    // 33: the same clink ...
-const spinAt = DUR - 0.04 - 1.5; hit("spin-long", spinAt, -9, { fo: 0.004 }); KEY.push(["spin33", spinAt]);       // ... then it spins out for 1.5 s, dead stop at the end
-hit("spin-short", m1("spin", 0.3, 1) - 1.2, -14, { pre: LP(6500), fo: 0.004 });                  // 2: a shorter spin, dead stop at the mark
+const spinAt = DUR - 0.04 - 1.5; hit("spin-long", spinAt, -9, { fo: 0.004 });        // ... then it spins out for 1.5 s, dead stop at the end
+hit("spin-short", m1("spin", 0, 1) - 1.2, -14, { pre: LP(6500), fo: 0.004 });                  // 2: a shorter spin, dead stop at the mark
 hit("scream", m1("scream"), -1.5, { tag: "scream" });
 
 // ---- the score, already on the board clock; steps back under every line
@@ -203,9 +203,9 @@ const NDIP = { L15: 8 }, NG = `volume='${speech.map(([a, b]) => { const id = ORD
 const O = ["-ar", "44100", "-ac", "1", "-c:a", "pcm_f32le"];
 const build = (extra) => {
   const EXTRA = Object.entries(extra).map(([id, d]) => { const l = LINE[id]; return `(1-${(1 - lin(-d)).toFixed(4)}*min(clip((t-${(l.at - 0.14).toFixed(2)})/0.12,0,1),clip((${(l.end + 0.2).toFixed(2)}-t)/0.2,0,1)))`; });
-  const graph = f.join(";") + ";" + mixbus("vo", ",acompressor=threshold=-18dB:ratio=2.2:attack=5:release=120:makeup=1.2,asplit=2[v][sc]") + ";" + mixbus("nr", `,asetnsamples=64,${NG},asplit=2[q][qo]`) + ";" + mixbus("re", "[r0]") + ";" + mixbus("bd", "[b0]") +
-    `;[r0][sc]sidechaincompress=threshold=0.03:ratio=2:attack=20:release=200:makeup=1,alimiter=limit=0.5:attack=3:release=80:level=false:latency=1,asetnsamples=64,${gate(HOLES, EXTRA)}[r];[b0]asetnsamples=64,${gate(HOLES_BD, EXTRA)}[b]` +
-    `;[v][q][r][b]amix=inputs=4:normalize=0,highpass=f=40,atrim=0:${DUR.toFixed(3)}[out];[r][b]amix=inputs=2:normalize=0,highpass=f=40,atrim=0:${DUR.toFixed(3)}[rest];[qo]atrim=0:${DUR.toFixed(3)}[near]`;
+  const graph = f.join(";") + ";" + mixbus("vo", ",acompressor=threshold=-18dB:ratio=2.2:attack=5:release=120:makeup=1.2,asplit=3[v][sc][sc2]") + ";" + mixbus("nr", `,asetnsamples=64,${NG},asplit=2[q][qo]`) + ";" + mixbus("re", "[r0]") + ";" + mixbus("bd", "[b0]") +
+    `;[r0][sc]sidechaincompress=threshold=0.03:ratio=2:attack=20:release=200:makeup=1,alimiter=limit=0.5:attack=3:release=80:level=false:latency=1,asetnsamples=64,${gate(HOLES, EXTRA)},asplit=2[r][ro];[b0][sc2]sidechaincompress=threshold=0.03:ratio=2:attack=20:release=200:makeup=1,asetnsamples=64,${gate(HOLES_BD, EXTRA)},asplit=2[b][bo]` +
+    `;[v][q][r][b]amix=inputs=4:normalize=0,highpass=f=40,atrim=0:${DUR.toFixed(3)}[out];[ro][bo]amix=inputs=2:normalize=0,highpass=f=40,atrim=0:${DUR.toFixed(3)}[rest];[qo]atrim=0:${DUR.toFixed(3)}[near]`;
   ff(...ins, "-filter_complex", graph, "-map", "[out]", ...O, pre, "-map", "[rest]", ...O, rest, "-map", "[near]", ...O, near);
 };
 const loud = (p) => { const e = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", p, "-af", "ebur128=peak=true", "-f", "null", "-"], { encoding: "utf8" }).stderr, s = e.slice(e.lastIndexOf("Summary:")); return { I: parseFloat(s.match(/I:\s+(-?[\d.]+) LUFS/)[1]), TP: parseFloat(s.match(/Peak:\s+(-?[\d.]+) dBFS/)[1]) }; };
