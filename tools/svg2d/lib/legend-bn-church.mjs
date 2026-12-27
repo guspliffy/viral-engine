@@ -1,5 +1,23 @@
 // The bride without a ring finger: THE CHURCH. One small village church in cm, every view a camera into it.
-//@@USAGE
+// ============================== USAGE ==============================
+//   import * as CH from "./legend-bn-church.mjs";   per frame: BN.resetIds(); BN.mood("church") FIRST (or "violet", "dusk", a blend BN.mood("church", "violet", u)); const R = CH.church("WAX", { t });
+//   DRAW ORDER: R.back -> who stands far back at the altar (Luca, friar) -> R.mid -> bride / monster, Pia, hands -> R.front -> R.light -> BN.vignette().   One <g transform=NP.push(..)> round it all; 120 px spare past every edge. Paper grain is inside.
+//   church(view, o) -> { back, mid, front, light, at }    view = every church name of NP.VIEWS (CH.VIEWS lists them)
+//   o   t (s)    flick 0..1 all flames (default 1)
+//       dark 0..1  every flame goes out, a thread of smoke climbs from each wick, the pale beam comes. DEFAULT: read from the mood (its share of "violet"), so a mood blend does it by itself: flames are gone by .3, smoke from .2, beam from .3. For the scream: blend u 0 -> 1 in about .5 s.
+//       side -1..1  CLOSE: the light comes back from one side first (u of the blend 1 -> 0; +1 = the LEFT candles light first, -1 = the right ones)      smoke 0..1 (default 1): let it fade in the late violet shots
+//       benches 0..1 or [per bench]   0 stand in rows, 1 thrown over (default 1 in "violet", else 0)     fall [u, u, ...] the same per bench, wins over benches: drive each LINEAR over .6 s (it tips, falls at u = .62, rocks once)
+//               OVERPIA has 5, MONSTER 5, AISLE 4, PIACOUGH 2 benches; the order in the array = far left, far right, then nearer.   DOOR24: 4, they always stand.   All other views: none
+//   at (px): flames [[x, y], ...]  altar [x, y] (middle of its top)  step [x, y] (where Luca's feet stand at the altar)  floor(z cm) -> y  cam (cam.pt(x, y, z cm) -> [x, y, distance], cam.k(z) px per cm)  dark
+//       BEND: candle [x, y] = its flame, rail (y of the top)     DOOR24, LOOKBACK: arch (path d of the opening), sill (y)
+//   WHAT IS IN mid / front:  mid = thrown benches (MONSTER, OVERPIA, AISLE, PIACOUGH), the altar rail with the candle (BEND: bride and Pia BEFORE mid, her hand AFTER it), the pews left and right (DOOR24).
+//       front = corner benches (MONSTER, OVERPIA), the back of a pew (ALTAR: after the crowd).   light = the shaft of moonlight, dust, one soft warm breath over everybody.
+//   VIEWS  altar side: ALTAR LUCA12 COUNT RINGON BRIDE14 BEND WAX TEAR CLOSE MONSTER OVERPIA AISLE LUCA20 LUCA22 CLINK | towards the big door: PIACOUNT PIACOUGH DOOR24 LOOKBACK | stone floor from above: SHOE ROLL GRAB THUMBON PALM THUMB23
+//   crowd({ view: "ALTAR", t })            7 guests from behind (they breathe): after the couple, before R.front; Pia's back after them
+//   crowd({ view: "OVERPIA", run 0..1, t }) 8 dark shapes that run out left and right: after R.mid, before the monster. run LINEAR over about 1.6 s; at 1 everybody is gone
+//   For other sets: camera box prism solids courses stones paperGrain wax flames still C (their one-line comments).
+//   VIO is the only colour that is not in M or E: the violet wash of the unlit church. Still layers are cached per view + mood (pure): a mood blend redraws them each frame (~60 ms).
+//   Sheets: node legend-bn-church-proof.mjs wax | monster | views | dark | fall | out | final
 import * as BN from "./legend-bn-look.mjs";
 import * as NP from "./legend-bn-plan.mjs";
 import * as PR from "./legend-br-props.mjs";
@@ -253,7 +271,7 @@ export function church(view, o = {}) {
   if (dark > 0.3) back += op(still(key + "b", () => moonIn(cam, has)), sm(0.3, 0.9, dark));
   back += still(key + "g", () => finish(cam, has, dark)); if (v.quiet) back += fill(FR, mix(M.ashJ, INK, 0.5), v.quiet);
   const fx = flames(cam, C0, { t, flick, dark, side, smoke, halo: v.quiet ? 1.15 : 1 }); back += fx.svg; back += edge(has.has("out") ? 0 : v.quiet ? 0.42 : 0.3);
-  const lights = [fx.light]; at.flames = fx.flames.map((q) => q.slice(0, 2)); at.altar = cam.pt(0, 112, 846).slice(0, 2); at.step = cam.pt(0, 8, 815).slice(0, 2); at.floor = (z) => cam.pt(0, 0, z)[1];
+  back += fx.light; const lights = []; at.flames = fx.flames.map((q) => q.slice(0, 2)); at.altar = cam.pt(0, 112, 846).slice(0, 2); at.step = cam.pt(0, 8, 815).slice(0, 2); at.floor = (z) => cam.pt(0, 0, z)[1];
   if (v.railAt) { const z = cam.cz + cam.f / 12.4, W = NP.VIEWS.BEND, k = cam.k(z), xa = (px) => cam.cx + (px - 540) / k, c = { x: xa(W.candle[0]), y: cam.cy - (W.candle[1] - cam.py) / k, z, h: (1500 - W.candle[1]) / k, w: 4.4, seed: 5, fh: 7 }; const yt = cam.cy - (W.rail - cam.py) / k; mid += still(key + "r", () => bigRail(cam, z, yt) + wax(cam, [{ ...c, h: c.y - yt + 0.6 }, ...[xa(980), xa(1050)].map((x, i) => ({ x, y: yt + 7 + i * 4, z: z + 2, h: 7 + i * 4, w: 4.4, seed: 8 + i }))])); const q = flames(cam, [c, ...[xa(980), xa(1050)].map((x, i) => ({ x, y: yt + 7 + i * 4, z: z + 2, w: 4.4, seed: 8 + i, fh: 6 }))], { t, flick, dark, smoke }); mid += q.svg; lights.push(q.light); at.candle = [W.candle[0], W.candle[1] - 6]; at.rail = W.rail; }
   // benches
   const bn = v.b ?? [], u0 = o.benches ?? (BN.moodNow().b === "violet" || BN.moodNow().a === "violet" ? 1 : 0), bs = bn.map(([x, z, r, to, seed, where], i) => { const u = clamp(o.fall?.[i] ?? (Array.isArray(u0) ? u0[i] ?? 0 : u0)); return { where, ...(u === 0 || u === 1 || !r ? still(`${key}b${i}${r ? u : 0}`, () => bench(cam, { x, z, r: r ?? [0, 0, 0], to: to ?? [0, 0], seed, u: r ? u : 0 })) : bench(cam, { x, z, r, to, seed, u })) }; }).sort((a, b) => b.d - a.d);
