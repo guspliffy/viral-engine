@@ -21,7 +21,7 @@
 //   expr "sweet" | "tilt" (listens) | "ask" + talk 0..1 | "wide" (3) | "watch" (15B, 16) | "still" (22) | "kind" (34, 35) | { from, to, u }        look: [x, y] -1..1      red 0..1: a red bow in each pupil (15B)      flames 0..1
 //   bodyYaw (else by pose), sway -1..1 (hair and skirt lag, for when she moves), light: { at: [x, y], warm 0..1 } | null (default: PP fireAt / the warm door), rim 0..1
 //   hands: { left | right: { at: [px, py], pose: "grip" | "flat" | "wave" | "one" | "hold" | "fire", axis: deg of the handle, dir: deg of the fingers, elbowAt: [x, y] head units } }: any fist on any place; the arm finds its elbow
-//   broom / rake: { tie, foot, k } when the tool is NOT where PP has it (3, 25A, 27: pass the same numbers to M2's broom): the fists follow the crooked handle. gripY / gripY2 (stand) = height of the broom / rake fist in head units (.80 / .84)
+//   broom / rake: { tie, foot, k } when the tool is NOT where PP has it (3, 25A, 27: pass the same numbers to M2's broom): the fists follow the crooked handle. gripY / gripY2 (stand) = height of the broom / rake fist in head units (.74 / .73; FACE0 .80 / .84)
 //   at: { head parts: crown, chin, mouth, eyeL, eyeR, cheekL, cheekR, neck, nape; neckBase, gripL, gripR, elbowL, elbowR, wood, cloth, ties (ends of the braids), floor }
 // G.girlHead({ x, y, k, yaw, pitch, roll, expr, ... }) -> { back, front, svg, at }     only the head (hair behind the body / the rest)
 // G.eyeMacro({ x: 540, y: 960, w: 560, flames, red, t }) -> svg   17B, the whole frame: put nothing behind it.
@@ -57,7 +57,7 @@ const mixHand = (p, q, u, via) => ({ ...q, ...(u < .5 ? { pose: p.pose, axis: p.
 // every pose: c = { V (its framing), g (its girl), h(px) -> head units, on(tool, y) -> grip, u, t, o } -> what the body does. Points in head units from the head centre. L / R = the arm on that side of the SCREEN.
 const hang = (g, dx = .1) => ({ at: [g * (.37 + dx), 2.17], pose: "flat", dir: 90 - g * 6, spread: .12, curl: .3, w: .2 });
 const POSES = {
-  stand: { view: "FACE0", f: (c) => ({ body: 0, L: { ...c.on("broom", c.o.gripY ?? .8), elbowAt: [-.77, 1.46] }, R: { ...c.on("rake", c.o.gripY2 ?? .84), elbowAt: [.79, 1.48] } }) },
+  stand: { view: "FACE0", f: (c) => ({ body: 0, L: { ...c.on("broom", c.o.gripY ?? (c.V === PP.VIEWS.FACE0 ? .8 : .74)), elbowAt: [-.77, 1.46] }, R: { ...c.on("rake", c.o.gripY2 ?? (c.V === PP.VIEWS.FACE0 ? .84 : .73)), elbowAt: [.79, 1.48] } }) },
   back: { view: "NEIGH", f: (c) => ({ body: c.yaw > 0 ? c.yaw + 8 : c.yaw - 8, L: c.o.finger ? { at: c.h(PP.VIEWS.WHO.hand), pose: "one", dir: -90, u: c.u, w: .24, over: true, flip: -1 } : c.o.grip === false ? hang(-1) : { ...c.on("broom", .92), under: c.g.k < 150 }, R: hang(1) }) },
   sweepLow: { view: "SWEEP", f: (c) => { const V = c.V, a = c.h(V.hands[0]), b = c.h(V.hands[1]), s = c.stroke; return { body: 52, lean: -9 - 5 * s, tw: 0, L: { ...c.on("broom", null, V.hands[0]), over: true }, R: { ...c.on("broom", null, V.hands[1]), over: true } }; } },
   wave: { view: "WINDOW", f: (c) => ({ body: 178, turn: c.o.twist ?? c.u, L: hang(-1), R: { at: [.78, .46], pose: "wave", dir: -84 + 15 * sin((c.o.wave ?? c.t * .9) * 2 * PI), spread: .6, w: .25, elbowAt: [.66, 1.24], waveArm: true } }) },
