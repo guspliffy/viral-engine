@@ -125,6 +125,7 @@ bed([["iz-birds", 0], ["iz-birds", 1]], CLINK + 0.92, E(24), -40, { pre: "highpa
 spot("fx:laugh", 0.02, -17, 1.5, { stop: CUT, fo: 0.008, pre: "highpass=f=250," }); spot("cups-clank", 0.35, -18, 0.8, { stop: CUT, fo: 0.008 }); spot("plates-clink", 0.9, -22, 0.6, { take: 1, stop: CUT, fo: 0.008 });
 // ==== 2: "Shh" is the voice's; only her glove
 cloth(m1("lips2"), -30, 2, 0.4);
+spot("iz-claw-stone", m1("lips2") + 0.35, -21, 1.7, { take: 1, fi: 0.25, fo: 0.4, pre: "highpass=f=200," });   // the claws of her shadow on the wall
 // ==== 3: the door creaks a hair, the silk glove, the hiss of the ring, THE BITE, her calm breath
 spot("door-creak-real", S(3, 0.02), -27, 0.7, { take: 1, fi: 0.04, fo: 0.3, pre: "highpass=f=250," });
 spot("vl-sheet-slide", m1("ringUp3"), -24, 0.8, { take: 1, fi: 0.1, fo: 0.3, pre: "highpass=f=1200," }); spot("dr-hair-hiss", m1("touch3", -0.55), -27, 0.5, { take: 2, fo: 0.2, pre: "highpass=f=1500," });
