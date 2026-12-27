@@ -269,7 +269,7 @@ export function room(view, o = {}) {
   }
   back += roof.s;
   if (o.shadows?.length) back += clipTo(quad(-130, -130, 1210, c.fl), `<g opacity="${o.shadowA ?? 0.62}" style="mix-blend-mode:multiply" fill="#1c1026">${o.shadows.join("")}</g>`);
-  back += cached("B" + KEY, () => withIds(id("rb"), () => floorOf(c) + (c.rug ? rug(c) : "")));
+  back += cached("B" + KEY, () => withIds(id("rb"), () => (c.dir === B && c.hearth !== undefined && !c.quiet && !c.den && !c.gap ? [[0, 17], [1, 15]].map(([i, h]) => { const p = c.pt(c.aAt(c.hang[1] + 22 + i * 62), c.ceil - 13, 40); return PR.herbs({ x: p[0], y: p[1], h: h * 2.1 * c.sAt(40), seed: 3 + i * 5 }); }).join("") : "") + floorOf(c) + (c.rug ? rug(c) : "")));
   // embers, snow and snow light on the floor
   if (open > 0.02 && hasDoor) back += fill(P([[d[0] + 8, d[1] + d[3] + 6], [d[0] + d[2] - 8, d[1] + d[3] + 6], [d[0] + d[2] + 70, 2050], [d[0] - 150, 2050]]), M.snow, 0.32 * open, "screen") + fill(C([[d[0], d[1] + d[3] + 2], [d[0] + d[2] * 0.3, d[1] + d[3] - 12], [d[0] + d[2] * 0.7, d[1] + d[3] - 8], [d[0] + d[2], d[1] + d[3] + 2], [d[0] + d[2] * 0.8, d[1] + d[3] + 34], [d[0] + d[2] * 0.45, d[1] + d[3] + 22], [d[0] + d[2] * 0.15, d[1] + d[3] + 40]]), E.flake, 0.9 * open);
   let fire = pv.fireAt ?? (isDoor ? [-60, 1350] : [40, 1100]);
