@@ -65,7 +65,7 @@ export const VIEWS = {
 };
 export const STATE = {
   hands: "EVERYBODY has five clear fingers (thumb + 4) in every size. ONLY the bride's LEFT hand has thumb, index, middle, GAP with a short healed stump, little finger. The monster's left hand has the same gap.",
-  glove: "cream gloves on both hands in 2, 5A, 12, 26, 27A; the left ring finger of the glove hangs empty. The left glove is off (she holds it in the right hand or it is tucked in the belt) in 1, 3D, 4, 5C, 8, 13-17, 22B, 27B.",
+  glove: "cream gloves on both hands in 2, 5A, 12, 26, 27A; the left ring finger of the glove hangs empty (in 12 and 13A it is FULL: the wax finger is inside). The left glove is off (she holds it in the right hand or it is tucked in the belt) in 1, 3D, 4, 5C, 8, 13-17, 22B, 27B.",
   wax: "the wax finger is on her left hand 13 to 16; from FALL on the stump again.", ring: "14 on the wax finger | 16C on the floor | 17 pushed on her LEFT THUMB, glows red hot and smokes 17B-23A | 23A Luca draws it off | CLINK (23C) in the bowl.",
   luca: "age 0 = 20 years, black curls | 4B first white locks (3 of them, one per white4) | 6, 7 the same locks | 8 half white | 12-23 sixty: all grey CURLS, stubble grey, upright, clothes a bit big | 24 ancient, snow white, bent, white beard, stick. In 1A he is black haired with NO white lock; 22B he has the first white locks, and they go on turning while the gold runs. Scarf ALWAYS.",
   pia: "sick 0..1 = pale, shadows under the eyes: 1-2 .5 | 5B .3 | after a stroke less | 9-11 wet | 21-22A 1 | 22C goes back to .2 while the gold runs in. Never two red spots at once.", oldPia: "58, scarf (Luca's), freckles, loose grey plait with red ribbon.",
