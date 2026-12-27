@@ -1,2 +1,182 @@
-export const HAS = [];
-export function draw() { return ""; }
+// The bowl of rings: SHOTS 1-12 (the ring falls, her own voice, the friar, the corridor, the hand that burns, the last curtain): the full pictures and their movement. Composer SA (Opus 5.6), 27 Dec 2026.
+// ============================== USAGE ==============================
+//   board.mjs calls draw(shot, t, x) -> svg body (set, people, light). HAS = the shots that stand. The board adds mood, grade, vignette, grain, captions.
+//   x = the board's kit: s, d, framing f0 f1, word(id, n), voEnd(id), talk(id, t), mark(name, i), marks(name). No board time and no shot length is typed below.
+//   One function per framing, FR["3B"](t, x, s): s = seconds inside the framing; at(name, i) = the second of a shared mark inside the framing.
+// ===================================================================
+import * as BR from "./legend-br-look.mjs";
+import * as BP from "./legend-br-plan.mjs";
+import * as PP from "./legend-br-people.mjs";
+import * as PR from "./legend-br-props.mjs";
+import * as HO from "./legend-br-house.mjs";
+import * as BB from "./legend-br-beast.mjs";
+import { head } from "./folklore/cast/br-heads.mjs";
+const { M, E, INK, hash, mix } = BR, V = BP.VIEWS;
+
+// ---------------------------------------------------------------- movement
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, u) => a + (b - a) * u, sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+const seg = (s, a, b) => sm((s - a) / (b - a));                                            // soft in and out
+const snap = (s, a, b) => 1 - (1 - clamp((s - a) / (b - a))) ** 3;                          // full speed at once, comes to rest
+const rush = (s, a, b) => clamp((s - a) / (b - a)) ** 2;                                    // gathers speed
+const mixV = (a, b, u) => (Array.isArray(a) ? a.map((v, i) => mixV(v, b[i], u)) : lerp(a, b, u));
+const tk = (s, K, f = sm) => { if (s <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (s < K[i][0]) return mixV(K[i - 1][1], K[i][1], f((s - K[i - 1][0]) / (K[i][0] - K[i - 1][0]))); return K[K.length - 1][1]; };
+const ex = (s, K, d = 0.22) => { let i = 0; while (i < K.length - 1 && s >= K[i + 1][0]) i++; return i === 0 ? K[0][1] : { from: K[i - 1][1], to: K[i][1], u: clamp((s - K[i][0]) / (K[i][2] ?? d)) }; };      // [[from second, expression, (blend)], ..]
+const hz = (s, f, p = 0) => Math.sin(s * f * 6.2832 + p), pulse = (s, a, len, up = 0.05) => (s < a ? 0 : clamp((s - a) / up) * Math.exp(-Math.max(0, s - a - up) / len * 3));
+const shake = (s, a, px = 8, len = 0.25) => { const q = s < a ? 0 : clamp(1 - (s - a) / len) ** 1.5; return [q * px * Math.sin((s - a) * 95 + 1), q * px * 0.8 * Math.cos((s - a) * 81)]; };
+const f1 = (v) => (+v).toFixed(1);
+// ---------------------------------------------------------------- picture
+const cam = (z, at, s, dx = 0, dy = 0) => `<g transform="${BP.push(z, at, dx, dy)}">${s}</g>`;
+const man = (who, view, slot, o) => PP.person({ who, ...V[view].who[slot], ...o });
+const tint = (svg, col) => svg.replace(/(fill|stroke|stop-color)="#[0-9a-fA-F]{6}"/g, `$1="${col}"`);              // a figure as one flat dark shape
+const op = (svg, a) => (a <= 0.004 ? "" : a > 0.996 ? svg : `<g opacity="${a.toFixed(3)}">${svg}</g>`);
+const clipR = (x, y, w, h, svg) => { const id = BR.uid("sac"); return `<clipPath id="${id}"><rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}"/></clipPath><g clip-path="url(#${id})">${svg}</g>`; };
+const pool = (x, y, rx, ry, col, a, blend = "") => { if (a <= 0.004) return ""; const id = BR.uid("sag"); return `<radialGradient id="${id}"><stop offset="0" stop-color="${col}" stop-opacity="${a.toFixed(3)}"/><stop offset=".55" stop-color="${col}" stop-opacity="${(a * 0.55).toFixed(3)}"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient><ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(rx)}" ry="${f1(ry)}" fill="url(#${id})"${blend ? ` style="mix-blend-mode:${blend}"` : ""}/>`; };
+const veil = (a, x = 540, y = 960, r0 = 0.25, r = 1300) => { if (a <= 0.004) return ""; const id = BR.uid("sav"); return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${f1(x)}" cy="${f1(y)}" r="${f1(r)}"><stop offset="${r0}" stop-color="${M.black}" stop-opacity="0"/><stop offset="${Math.min(1, r0 + 0.4)}" stop-color="${M.black}" stop-opacity="${a.toFixed(3)}"/></radialGradient><rect x="-200" y="-200" width="1480" height="2320" fill="url(#${id})"/>`; };   // the dark round a lit place
+const star = (x, y, r, a, rot = 0) => { if (a <= 0.02) return ""; const R = r * (0.4 + 0.6 * a), q = R * 0.13; let d = ""; for (let i = 0; i < 4; i++) { const A = rot + i * Math.PI / 2, B = A + Math.PI / 4, l = i % 2 ? 0.7 : 1; d += `${i ? "L" : "M"}${f1(x + Math.cos(A) * R * l)} ${f1(y + Math.sin(A) * R * l)}L${f1(x + Math.cos(B) * q)} ${f1(y + Math.sin(B) * q)}`; } return `<path d="${d}Z" fill="${E.glint}" stroke="${M.goldD}" stroke-width="${f1(R * 0.035)}"/>`; };
+const rays = (x, y, r, a, n = 7, a0 = -2.7, a1 = -0.4) => { if (a <= 0.02) return ""; let d = ""; for (let i = 0; i < n; i++) { const A = lerp(a0, a1, i / (n - 1)), l = r * (0.32 + 0.16 * (i % 2)); d += `M${f1(x + Math.cos(A) * r)} ${f1(y + Math.sin(A) * r)}L${f1(x + Math.cos(A) * (r + l * a))} ${f1(y + Math.sin(A) * (r + l * a))}`; } return `<path d="${d}" fill="none" stroke="${M.goldL}" stroke-width="${f1(r * 0.07)}" stroke-linecap="round"/>`; };
+const splash = (x, y, k, u) => { if (u <= 0 || u >= 1) return ""; let s = `<ellipse cx="${f1(x)}" cy="${f1(y)}" rx="${f1(k * (0.2 + 0.5 * u))}" ry="${f1(k * (0.05 + 0.1 * u))}" fill="none" stroke="${E.wet}" stroke-width="${f1(k * 0.03 * (1 - u) + 1)}" opacity="${(0.8 * (1 - u)).toFixed(2)}"/>`; for (let i = 0; i < 8; i++) { const q = (i - 3.5) / 3.5, h = 0.5 + 0.5 * hash(i * 3.1), X = x + q * k * 0.75 * u, Y = y - k * (0.75 * h * 4 * u * (1 - u)) * (1.2 - Math.abs(q)), r = k * 0.045 * (1 - 0.5 * u) * (0.7 + h); s += `<path d="M${f1(X)} ${f1(Y - r * 1.8)}Q${f1(X + r)} ${f1(Y)} ${f1(X)} ${f1(Y + r)}Q${f1(X - r)} ${f1(Y)} ${f1(X)} ${f1(Y - r * 1.8)}z" fill="${E.wetL}" opacity="${(1 - u * 0.6).toFixed(2)}"/>`; } return s; };
+const nicheWomen = (H, f) => (H.at.niche ?? []).map((q, i) => { if (!q || !(q.k > 26)) return ""; const o = f(i, q); return o ? PR.clipTo(q.clip, BB.pale({ x: q.x, y: q.y, k: q.k, seed: i + 1, far: q.k < 130, t: 0, ...o }).svg) : ""; }).join("");
+const HANDW = (o) => BB.paleHand({ sleeve: "gown", owner: "niche" + (o.id ?? 0), ...o }).svg;
+
+const FR = {};
+// ---------------------------------------------------------------- 1 THRESH: frame 0 is the thumbnail
+FR["1"] = (t, x, s, at) => {
+  const c = at("clink"), hit = pulse(s, c, 0.4), [px, py, w] = [...V.THRESH.ringLand, 112], u = s < c ? lerp(0.62 * 0.5, 0.62, s / c) : lerp(0.62, 1, clamp((s - c) / 0.34)), late = seg(s, c + 0.08, c + 0.4);
+  const H = HO.house("THRESH", { t, bowl: { rattle: hit * 0.6 } });
+  const b = man("bride", "THRESH", "brideDark", { t, pose: "atSleeve", dark: 1, headYaw: -52 - 5 * late, roll: 6 + 2 * late });
+  const m = man("matteo", "THRESH", "matteo", { t, pose: "dropRing", u: 1, expr: "happy", pitch: -10, blink: 0 });
+  const r = PR.ringDrop({ from: [505, 1080], to: [px, py], u, w });
+  return cam(lerp(1, 1.04, sm(s / x.d)), [540, 1230], H.back + b.front + m.front + H.mid + m.hands + b.hands + H.front + rays(r.at.x, r.at.y, 84, 1 - seg(s, c, c + 0.2)) + r.svg + star(px, py - 30, 90, hit, 0.3) + H.light);
+};
+// ---------------------------------------------------------------- 2 the bowl, then straight down
+FR["2A"] = (t, x, s, at) => {
+  const w = 190, b0 = at("boots", 0), b1 = at("boots", 1), H = HO.house("BOWL", { t }), go = seg(s, b0 - 0.35, b1 + 0.25), step = lerp(0.1, 0.62, seg(s, b0 - 0.3, b0 + 0.02)) + lerp(0, 0.5, seg(s, b1 - 0.4, b1)) + 0.2 * seg(s, b1 + 0.05, x.f1 - x.f0 + 0.3);
+  const f = { yaw: 176, idle: 0.4 }, m = PP.person({ who: "matteo", x: lerp(600, 625, go), k: lerp(300, 236, go), floor: lerp(905, 800, go), t, pose: "walk", step, ...f });
+  const b = PP.person({ who: "bride", x: lerp(800, 742, go), k: lerp(236, 200, go), floor: lerp(806, 768, go), t, pose: "walk", step: step + 0.4, dark: 1, ...f });
+  const [lx, ly] = V.BOWL.ringLand, r = PR.ringSpin({ x: lx, y: ly, w, u: clamp((t - x.mark("spin", 0)) / (x.mark("spin", 1) - x.mark("spin", 0))), glint: undefined });
+  return cam(lerp(1, 1.05, sm(s / (x.f1 - x.f0))), [560, 960], H.back + PR.clipTo(H.at.arch, b.front + b.hands + pool(700, 560, 620, 520, M.black, 0.62) + m.front + m.hands + pool(620, 420, 640, 460, M.black, 0.6)) + H.mid + H.front + r.svg + star(r.at.x + 60, r.at.y - 40, 80, pulse(s, at("spin", 1), 0.5), 0.3) + H.light);
+};
+FR["2B"] = (t, x, s, at) => {
+  const d = x.f1 - x.f0, H = HO.house("TOP", { t }), [lx, ly] = V.TOP.ringLand, r = PR.ringSpin({ x: lx, y: ly, w: 210, el: 72, u: lerp(0.86, 1, snap(s, 0, 0.45)) }), g = clamp((t - x.mark("shadow2", 0)) / (x.mark("shadow2", 1) - x.mark("shadow2", 0)));
+  const hx = lerp(1130, 470, sm(g)), hy = lerp(560, 1010, sm(g)), sh = op(tint(BB.paleHand({ x: hx, y: hy, w: 300, dir: 160 - 8 * g, from: [hx + 900, hy - 520], sleeve: "gown", curl: 0.16 + 0.1 * hz(s, 0.9), spread: 0.75, flip: -1, len: 1.25, grain: false, owner: "shadow2" }).svg, mix(M.black, M.goldX, 0.12)), 0.6);
+  const gl = [[418, 800, 0.35], [735, 1150, 0.75], [455, 1175, 1.1], [lx, ly - 60, 0.05]].map(([a, b, q], i) => star(a, b, i === 3 ? 62 : 46, pulse(s, q, 0.45, 0.12), 0.2 + i)).join("");
+  return `<g transform="rotate(${f1(lerp(-1.5, 1.5, s / d))} 540 960)">${cam(lerp(1.5, 1.58, s / d), [560, 985], H.back + H.mid + H.front + r.svg + gl + sh + H.light)}</g>`;
+};
+// ---------------------------------------------------------------- 3 she runs at us; her hand in the rings, the fingers on the rim
+FR["3A"] = (t, x, s) => {
+  const d = x.f1 - x.f0, H = HO.house("OUTLOOK", { t }), a = d - 0.72, u = clamp(s / a), z = lerp(1, 0.34, u ** 0.9), k = 100 / z + 16 * seg(s, a, d - 0.1), down = seg(s, a - 0.05, a + 0.42), step = s * 1.75 - 0.35 * down * (s - a + 0.05), hor = 860, fl = hor + 4.4 * k, X = tk(s, [[0, 690], [a * 0.55, 610], [a, 515], [d, 505]], (q) => q), Y = fl - lerp(6.0, 4.75, down) * k - 12 * pulse(s, a + 0.36, 0.3);
+  const c = man("caterina", "OUTLOOK", "caterina", { t, x: X, y: Y, k, yaw: lerp(-8, 2, u), pose: "runAt", step, expr: "run", wet: 1, pitch: lerp(-4, 14, down), look: [0, lerp(0.2, 0.8, down)], blink: 0 });
+  let sp = ""; for (let i = 0; i < 9; i++) { const ts = i * 0.2857 + 0.1, q = clamp(ts / a), kk = 100 / lerp(1, 0.34, q ** 0.9), xx = tk(ts, [[0, 690], [a * 0.55, 610], [a, 515]], (v) => v); if (ts < a) sp += splash(xx + (i % 2 ? 1 : -1) * kk * 0.35, hor + 4.4 * kk, kk, (s - ts) / 0.34); }
+  sp += splash(330, 1430, 240, (s - a - 0.12) / 0.5) + splash(720, 1430, 240, (s - a - 0.15) / 0.5);
+  const cut = H.at.cam.pt(0, 10, -46)[1], jo = shake(s, a + 0.3, 6);
+  return cam(lerp(1, 1.05, sm(s / d)), [540, 1050], H.back + PR.clipTo(H.at.arch, clipR(-200, -200, 1480, cut + 200, c.front + c.hands + sp)) + H.mid + H.front + H.light, ...jo);
+};
+const dig = (t, x, { u, z, creep = 0, touch = 0, expr, look, pitch = 14, dx = 0, dy = 0, sh = [0, 0], glow = 0, blink }) => {
+  const gap = [470, 1090], H = HO.house("DIG", { t, bowl: { gap } }), c = man("caterina", "DIG", "caterina", { t, pose: "bendBowl", u, expr, wet: 1, pitch, look, blink, x: 500 + dx, y: 640 + dy }), h = BB.creepFingers({ rim: V.DIG.bowl, u: creep, touch, t });
+  const hd = c.at.handL ?? [470, 1040];
+  return cam(z, [540, 1010], H.back + c.front + H.mid + c.hands + pool(hd[0], hd[1] + 10, 190, 150, E.pool, 0.5 * glow, "screen") + H.front + H.light + h.front, ...sh);
+};
+FR["3B"] = (t, x, s, at) => {
+  const di = at("digIn"), ring = x.word("L02", "ring") - x.f0, cr = at("creep", 0), warm = x.word("L02", "warm.") - x.f0, up = seg(s, ring + 0.25, ring + 0.65);
+  const u = tk(s, [[0, 0.3], [di + 0.2, 0.42], [ring - 0.1, 0.45], [ring + 0.12, 0.56]]), cu = tk(s, [[cr, 0], [warm - 0.06, 0.78], [warm + 0.28, 0.93]], (q) => q);
+  return dig(t, x, { u, z: lerp(1, 1.04, sm(s / (x.f1 - x.f0))), creep: cu, expr: ex(s, [[0, "run"], [ring + 0.2, "listen", 0.3]]), pitch: lerp(14, 2, up), look: [0, lerp(0.9, -0.05, up)], glow: 0.35 + 0.65 * seg(s, ring - 0.1, ring + 0.2), dy: 4 * hz(s, 1.4), blink: up > 0 ? 0 : undefined });
+};
+FR["4"] = (t, x, s, at) => {
+  const l = at("lift4"), to = at("touch4"), je = at("jerk4"), u = tk(s, [[l, 0.56], [l + 0.34, 1]]), touch = s < to ? 0.28 * rush(s, to - 0.2, to) : s < je ? 0.28 + 0.02 * (s - to) / (je - to) : Math.min(1, 0.3 + (s - je) * 1.05), fl = snap(s, je + 0.03, je + 0.2);
+  return dig(t, x, { u, z: lerp(1.12, 1.16, sm(s / x.d)), creep: 0.93 + 0.07 * seg(s, 0, to - 0.2), touch, expr: ex(s, [[0, "listen"], [je, "shock", 0.12]]), pitch: lerp(2, 10, seg(s, to - 0.1, to + 0.1)) - 8 * fl, look: [lerp(0, 0.5, seg(s, to - 0.12, to)), lerp(0, 0.8, seg(s, to - 0.12, to))], glow: 0.6, dy: -26 * fl, dx: -14 * fl, sh: shake(s, je, 9), blink: 0 });
+};
+// ---------------------------------------------------------------- 5 the dark speaks with her voice
+FR["5A"] = (t, x, s, at) => {
+  const d = x.f1 - x.f0, sp = at("smile5"), go = seg(s, sp - 0.62, sp - 0.06), H = HO.house("INTO", { t }), c = man("caterina", "INTO", "caterina", { t, pose: "behindNear", wet: 1, x: 215 + 6 * hz(s, 0.5), headYaw: 168 - 10 * seg(s, 0.2, 0.6) });
+  const g = BB.pale({ x: lerp(1010, 770, go), y: 770, k: 300, yaw: -14, seed: 1, t, smile: seg(s, sp - 0.04, sp + 0.26), tilt: -4 + 5 * seg(s, sp, d), dark: 0.86 });
+  return cam(lerp(1, 1.07, sm(s / d)), [770, 860], H.back + PR.clipTo(H.at.arch, op(g.svg, 1) + pool(770, 1500, 520, 640, M.black, 0.85)) + H.mid + H.front + H.light + c.front + c.hands);
+};
+FR["5B"] = (t, x, s, at) => {
+  const d = x.f1 - x.f0, th = at("throat"), u = seg(s, th - 0.1, th + 0.42), H = HO.house("THROAT", { t }), hy = lerp(620, 0, u) + 5 * hz(s, 0.55), sayW = clamp(seg(s, 0.12, 0.2) * (1 - seg(s, 0.56, 0.66))) * (0.2 + 0.14 * hz(s, 3.4));
+  const c = man("caterina", "THROAT", "caterina", { t, legs: false, expr: ex(s, [[0, "listen"], [0.35, "dread", 0.5]]), wet: 1, talk: sayW, look: [0.25, -0.05], blink: 0, roll: -2 * seg(s, 0.3, d), hands: { L: { at: [530 - 60 * (1 - u), 1560 + hy], wrist: true, z: 0.7 }, R: { free: true } } });
+  return cam(lerp(1, 1.06, sm(s / d)), [530, 900], H.back + H.mid + c.front + c.hands + PP.throatHand({ x: 560 - 60 * (1 - u), y: 1440 + hy, k: 260 }).svg + H.front + H.light);
+};
+// ---------------------------------------------------------------- 6 the friar
+FR["6A"] = (t, x, s, at) => {
+  const p = at("pull6"), q = snap(s, p, p + 0.3), sw = q + 0.16 * Math.sin((s - p) * 9) * Math.exp(-(s - p) * 3.2) * (s > p ? 1 : 0), fl = pulse(s, p, 0.55, 0.05), dx = lerp(-34, 0, sw), H = HO.house("FRIAR", { t, candleAt: [560 + dx, 1050], flick: 1 });
+  const c = man("caterina", "FRIAR", "caterina", { t, x: 330 + lerp(58, 0, sw), pose: "pulled", expr: "shock", wet: 1, roll: lerp(-7, 0, sw), lean: lerp(-7, 0, sw), look: [0.8, 0], blink: 0 });
+  const f = man("friar", "FRIAR", "friar", { t, x: 740 + lerp(34, 0, sw), pose: "pull", expr: "urgent", lean: lerp(-4, 0, sw), talk: x.talk("L05", t), hands: { R: { held: (o, k) => PR.candle({ x: o[0], y: o[1] - 0.62 * k, h: 1.0 * k, holder: "", t, flick: 1 - 0.45 * fl, lean: -58 * fl }).svg } } });
+  return cam(lerp(1, 1.05, sm(s / (x.f1 - x.f0))), [560, 800], H.back + H.mid + H.front + c.front + c.hands + f.front + f.hands + H.light, ...shake(s, p, 8));
+};
+FR["6B"] = (t, x, s, at) => {
+  const d = x.f1 - x.f0, g = at("ringLight", 0), y = tk(s, [[0, 620], [g, 800], [g + 0.7, 830], [d - 0.1, 1010]]), X = tk(s, [[0, 1240], [g, 760], [d, 720]]), a = seg(s, g - 0.35, g + 0.05), H = HO.house("TWORINGS", { t, candleAt: [X, y] }), fall = seg(s, d - 0.75, d - 0.1);
+  const h = PP.twoRings({ glow: [pulse(s, g, 0.9, 0.12) + 0.45 * a * (1 - fall), 0], t }), at0 = h.at.hers;
+  return cam(lerp(1.02, 1.08, sm(s / d)), [500, 1000], H.back + H.mid + h.svg + H.front + veil(0.74 * a, lerp(at0[0] + 60, h.at.his[0] + 120, fall * 0.4), lerp(at0[1], h.at.his[1], fall * 0.45), 0.1, 900) + pool(at0[0], at0[1], 330, 300, E.pool, 0.55 * a * (1 - 0.6 * fall), "screen") + star(at0[0], at0[1] - 20, 120, pulse(s, g, 0.6, 0.08), 0.25) + H.light);
+};
+FR["6C"] = (t, x, s, at) => {
+  const d = x.f1 - x.f0, g = at("ringLight", 1), a = seg(s, g - 0.3, g + 0.1), up = seg(s, g + 0.28, g + 0.55), H = HO.house("FRIARNEAR", { t, candleAt: [250, 1180] });
+  const f = man("friar", "FRIARNEAR", "friar", { t, expr: ex(s, [[0, "urgent"], [g, "resigned", 0.35]]), talk: x.talk("L05", t), look: [lerp(-0.75, -0.55, up), lerp(0.9, 0.0, up)], pitch: lerp(12, 3, up), blink: 0, hands: { L: { at: [262, 1390], z: 1.0, pose: "grip", aim: [-0.25, -0.9, 0.3], palm: [0.5, 0, -0.8], swing: 26, held: (o, k) => PR.candle({ x: o[0], y: o[1] - 0.5 * k, h: 0.78 * k, holder: "", t }).svg }, R: { free: true } } });
+  const fx = 560 + 34 * hz(s, 0.8), fy = lerp(1160, 900, a);
+  return cam(lerp(1, 1.06, sm(s / d)), [560, 860], H.back + H.mid + f.front + f.hands + H.front + pool(fx, fy, 200, 150, M.goldL, 0.62 * a, "soft-light") + pool(fx + 20, fy + 30, 110, 74, M.goldL, 0.42 * a, "screen") + H.light);
+};
+// ---------------------------------------------------------------- 7 the corridor of women
+FR["7A"] = (t, x, s, at) => {
+  const d = x.f1 - x.f0, H = HO.house("CORR", { t }), T = [0, 2, 4, 1, 3, 4], order = [0, 2, 4, 1, 3, 4];       // niche 0-2 left near..far, 3-5 right near..far
+  void T; const w = nicheWomen(H, (i) => { const u = seg(s, at("heads7", order[i]) - 0.12, at("heads7", order[i]) + 0.3); return { yaw: i < 3 ? 128 : -128, turn: u, smile: u, dark: 0.15, tilt: (i < 3 ? 6 : -6) * u, seed: [1, 4, 5, 2, 6, 3][i] }; });
+  const f = man("friar", "CORR", "friarBack", { t, pose: "shoulder", talk: 0 });
+  return cam(lerp(1, 1.08, sm(s / d)), [500, 800], H.back + w + H.mid + H.front + H.light) + cam(lerp(1, 1.14, sm(s / d)), [500, 800], f.front + f.hands);
+};
+FR["7B"] = (t, x, s, at) => {
+  const d = x.f1 - x.f0, tu = at("turn7"), u = seg(s, tu, tu + 0.62), pl = seg(s, tu + 0.5, tu + 0.72) * (1 - seg(s, tu + 1.02, tu + 1.26)), H = HO.house("WOMAN", { t }), W = V.WOMAN.woman, g = BB.pale({ ...W, yaw: lerp(-78, -72, u), turn: u, smile: seg(s, tu + 0.25, tu + 0.7), tilt: 5 * seg(s, tu + 0.4, d), seed: 1, t });
+  const h = pl > 0.01 ? head({ who: "caterina", x: W.x, y: W.y, k: W.k * 0.98, yaw: 0, roll: 5 * seg(s, tu + 0.4, d), t, expr: "calm" }) : null;
+  const crown = h ? op(`<g>${tint(h.back + h.front, M.shade).replace(/stroke="#[0-9a-f]{6}"/g, `stroke="${M.hairML}"`)}</g>` + `<ellipse cx="${W.x}" cy="${W.y + 30}" rx="${W.k * 0.3}" ry="${W.k * 0.42}" fill="${M.shade}"/>` + `<path d="M${W.x - 62} ${W.y + 128}Q${W.x} ${W.y + 200} ${W.x + 72} ${W.y + 122}Q${W.x + 6} ${W.y + 168} ${W.x - 62} ${W.y + 128}z" fill="${M.smile}"/>`, pl) : "";
+  return cam(lerp(1, 1.08, sm(s / d)), [540, 830], H.back + PR.clipTo(H.at.niche?.[0]?.clip ?? H.at.arch, g.svg + crown) + H.mid + H.front + H.light);
+};
+// ---------------------------------------------------------------- 8 over the bowl
+FR["8"] = (t, x, s, at) => {
+  const te = at("tear8"), st = at("step8"), ro = at("rock8"), ca = at("catch8"), lo = at("look8"), rock = s < ro ? 0 : tk(s, [[ro, 0], [ro + 0.12, 0.9], [ro + 0.34, -0.6], [ca + 0.02, 0.35], [ca + 0.2, 0]]), H = HO.house("INSIDE", { t, bowl: { rock, rattle: clamp(Math.abs(rock) * 0.8) } });
+  const u = tk(s, [[st - 0.15, 0], [ro + 0.05, 0.42], [ca - 0.05, 0.8], [ca + 0.25, 1]], (q) => q), out = rush(s, ca, lo), t1 = pulse(s, te, 0.4), c = man("caterina", "INSIDE", "caterina", { t, pose: "stepOver", u, expr: "fierce", wet: 1, x: 430 - 24 * snap(s, te, te + 0.2) - 640 * out, y: 660 + 60 * out, k: 270 * (1 + 0.42 * out), lean: -8 * t1 - 6 * out, blink: 0 });
+  const dn = rush(s, ca - 0.28, ca), f = man("friar", "INSIDE", "friar", { t, pose: "catchBowl", expr: ex(s, [[0, "urgent"], [ro, "despair", 0.2]]), u: dn, x: lerp(800, 790, dn), y: lerp(735, 950, dn) - 14 * pulse(s, ca, 0.3), yaw: lerp(-42, -25, dn), pitch: lerp(4, 16, dn) - 16 * seg(s, lo, lo + 0.35), look: [lerp(-0.6, 0.2, dn) - 0.9 * seg(s, lo - 0.1, lo + 0.1), lerp(0.2, 0.9, dn) - 0.8 * seg(s, lo - 0.1, lo + 0.1)] });
+  const cut = H.at.cam.pt(0, 10, -46)[1], over = u > 0.02, fr = PR.clipTo(H.at.arch, clipR(-200, -200, 1480, cut + 200, f.front)), cc = c.front + c.hands;
+  return cam(lerp(1, 1.06, sm(s / x.d)), [600, 1250], H.back + fr + (over ? "" : cc) + H.mid + H.front + f.hands + (over ? cc : "") + H.light, ...shake(s, ca, 8));
+};
+// ---------------------------------------------------------------- 9 the baker's son
+FR["9A"] = (t, x, s, at) => {
+  const d = x.f1 - x.f0, ch = at("chin9"), inn = seg(s, 0, 0.95), li = seg(s, ch, ch + 0.42), H = HO.house("NICHE", { t }), b = man("baker", "NICHE", "baker", { t, pose: "bench", expr: "bliss", x: 700 + 7 * hz(s, 0.42), roll: 6 + 2.5 * hz(s, 0.42), pitch: lerp(14, -6, li) });
+  const chn = b.at.chin, hx = tk(s, [[0, [150, 1330]], [0.8, [420, 1290]], [ch - 0.04, [chn[0] - 34, chn[1] + 34]], [ch + 0.4, [chn[0] - 34, chn[1] + 26]]]);
+  const c = man("caterina", "NICHE", "caterina", { t, pose: "bend", expr: ex(s, [[0, "run"], [ch + 0.35, "dread", 0.4]]), wet: 1, x: lerp(-60, 300, inn), y: 730 - 34 * (1 - inn) + 10 * hz(s, 1.5) * (1 - inn), bow: lerp(-9, 0, inn), look: [0.7, tk(s, [[ch + 0.3, 0.2], [ch + 0.6, 0.95], [ch + 0.95, 0.9], [ch + 1.2, 0.15]])], hands: { L: { at: hx, z: lerp(0.8, 0.62, inn), pose: "relax", aim: [0.92, -0.42, 0.05], palm: [0.1, 1, 0.35], swing: 24 } } });
+  return cam(lerp(1, 1.07, sm(s / d)), [640, 1000], H.back + b.front + b.hands + H.mid + c.front + c.hands + H.front + H.light);
+};
+FR["9B"] = (t, x, s, at) => {
+  const d = x.f1 - x.f0, a = at("stroke9"), H = HO.house("STROKE", { t }), g = seg(s, a, a + 1.35), come = seg(s, a - 0.6, a - 0.02), lv = seg(s, a + 1.6, a + 2.3), W = BB.pale({ x: 815, y: 560, k: 330, yaw: -24, seed: 1, t, smile: 0.55 + 0.45 * seg(s, a + 0.4, a + 1.2), tilt: -5 - 3 * g, dark: 0.45 });
+  const b = man("baker", "STROKE", "baker", { t, legs: false, white: lerp(0.35, 1, g), expr: "bliss", blink: seg(s, a + 0.1, a + 0.55), pitch: lerp(2, -7, g), roll: 5 + 4 * g, y: 940 + 8 * g, hands: { L: { free: true }, R: { free: true } } }), cr = b.at.crown;
+  const p = mixV(mixV([900, 420], [cr[0] - 78, cr[1] + 34], come), [cr[0] + 120, cr[1] + 62], g), q = mixV(p, [900, 560], 0.0 * lv), h = BB.paleHand({ x: q[0], y: q[1] - 26, w: 200, dir: lerp(172, 150, come) - 6 * g, from: [1130, 900], sleeve: "gown", curl: lerp(0.1, 0.42, come) + 0.05 * g, spread: 0.35, flip: -1, bend: 0.2, elbowSide: -1, t, owner: "stroke9" });
+  return cam(lerp(1, 1.08, sm(s / d)), [500, 900], H.back + PR.clipTo(H.at.niche?.[0]?.clip ?? H.at.arch ?? "M0 0H1080V1920H0z", W.svg) + H.mid + b.front + b.hands + h.front + BB.yearLight({ path: h.at.vein, u: clamp((s - a - 0.15) / 1.5), k: 200, t }) + H.front + H.light);
+};
+// ---------------------------------------------------------------- 10 her name from behind; half a face
+FR["10"] = (t, x, s, at) => {
+  const ca = at("call10"), sp = at("spin10"), u = seg(s, sp, sp + 0.42), fly = pulse(s, sp + 0.05, 0.75, 0.2), lean = seg(s, ca - 0.3, sp + 0.1), H = HO.house("HALF", { t }), W = V.HALF.who.half;
+  const c = man("caterina", "HALF", "caterina", { t, pose: "spin", expr: ex(s, [[0, "dread"], [sp + 0.15, "shock", 0.2]]), wet: 1, yaw: lerp(-120, 50, u), headYaw: lerp(-120, 50, seg(s, sp - 0.05, sp + 0.3)), x: tk(s, [[0, 262], [ca, 225], [sp + 0.5, 215]]), fly: 0.9 * fly, step: 0, bob: 0, look: [0.9, -0.1], blink: 0 });
+  const g = BB.half({ ...W, x: lerp(850, W.x, lean), y: W.y + 14 * hz(s, 0.3) * 0.4, roll: lerp(2, W.roll, lean), u: tk(s, [[ca - 0.05, 0], [ca + 0.12, 0.3], [ca + 0.75, 0.78]]), talk: x.talk("L09", t), t });
+  let dr = ""; for (let i = 0; i < 12; i++) { const a = i / 12 * 6.2832 + 0.3, q = clamp((s - sp - 0.1) / 0.55), r = lerp(90, 330 + 90 * hash(i), snap(q, 0, 1)), X = 225 + Math.cos(a) * r, Y = 1010 + 30 * (i % 3) + Math.sin(a) * r * 0.3 + 260 * q * q; if (q > 0 && q < 1) dr += `<ellipse cx="${f1(X)}" cy="${f1(Y)}" rx="${f1(5 + 4 * hash(i * 2))}" ry="${f1(9 + 5 * hash(i * 3))}" fill="${E.wetL}" opacity="${(1 - q).toFixed(2)}"/>`; }
+  return cam(lerp(1, 1.06, sm(s / x.d)), [690, 820], H.back + H.mid + c.front + c.hands + dr + g.svg + H.front + H.light);
+};
+// ---------------------------------------------------------------- 11 the hand
+FR["11"] = (t, x, s, at) => {
+  const h0 = at("hand11"), bu = at("burn11"), hw = x.word("L10", "hand.") - x.t0, H = HO.house("HANDOUT", { t }), come = seg(s, h0 - 0.2, h0 + 0.65), near = tk(s, [[h0 + 0.7, 0], [h0 + 1.0, 0.35], [hw, 0.93], [bu - 0.03, 1]]), back = snap(s, bu + 0.02, bu + 0.4), gone = snap(s, bu, bu + 0.2);
+  const hx = lerp(150, 380, come) + 4 * hz(s, 0.7), hy = 1020 + 5 * hz(s, 0.5), her = mixV(mixV([735, 1420], [hx + 262, 1128], near), [742, 1330], back);
+  const g = BB.half({ x: 120, y: 700 - 6 * near, k: 400, yaw: 24, roll: 6, u: 0.8 * (1 - seg(s, bu + 0.02, bu + 0.16)), talk: x.talk("L10", t), t, seed: 1 });
+  const c = man("caterina", "HANDOUT", "caterina", { t, pose: "reachOut", u: 1, wet: 1, expr: ex(s, [[0, "plead"], [bu, "shock", 0.1], [bu + 0.55, "tender", 0.4]]), x: 760 + 26 * back, lean: 5 * back, look: [lerp(-0.7, -0.25, seg(s, bu + 0.4, bu + 0.6)), lerp(0.5, 0.95, seg(s, bu + 0.4, bu + 0.6))], blink: 0, hands: { R: { at: her, z: 1.0, pose: "relax", aim: mixV([-0.95, -0.3, 0.12], [-0.4, -0.85, 0.2], back), palm: mixV([0, 0.75, 0.7], [-0.3, 0, -1], back), swing: 26 } } });
+  const claw = s >= bu ? BB.paleHand({ x: lerp(hx + 20, -330, gone), y: hy + 40 * gone, w: 200, dir: 6 - 14 * gone, from: [-700, hy + 60], sleeve: "gown", curl: lerp(0.5, 0.95, gone), spread: 0.6, flip: -1, t, owner: "claw11" }).svg : "", rg = [her[0] - 60, her[1] - 40];
+  const sm0 = s >= bu ? BB.smoke({ x: hx + 190, y: hy + 20, u: clamp((s - bu) / 0.95), k: 260, t, n: 3 }) : "";
+  return cam(lerp(1, 1.07, sm(s / x.d)), [560, 1030], H.back + H.mid + g.svg + c.front + (s < bu ? PP.bareHand({ x: hx, y: hy, k: 230 }).svg : claw) + c.hands + sm0 + star(rg[0], rg[1], 130, pulse(s, bu, 0.35), 0.4) + H.front + H.light, ...shake(s, bu, 10));
+};
+// ---------------------------------------------------------------- 12 the run, the last curtain
+FR["12A"] = (t, x, s) => {
+  const d = x.f1 - x.f0, wk = 0.75 * (0.25 * (s / d) + 0.75 * rush(s, -0.6, d + 0.05) / rush(d, -0.6, d + 0.05)), H = HO.house("RUN", { t, walk: wk }), w = nicheWomen(H, (i) => ({ yaw: i < 3 ? 60 : -60, turn: 1, smile: 1, dark: 0.25 }));
+  const c = man("caterina", "RUN", "caterinaBack", { t, pose: "runAway", step: s * 1.9, wet: 1, x: 510 + 16 * hz(s, 0.95) });
+  const G = [[-1, 860, 0.05, 178, 1], [1, 1010, 0.4, 190, 2], [-1, 1180, 0.8, 205, 3], [1, 800, 1.15, 200, 4], [-1, 960, 1.5, 215, 5], [1, 1200, 1.72, 220, 6]].map(([g, y, a, w0, id]) => { const u = (s - a) / 0.72; if (u <= 0 || u >= 1) return ""; const r = u < 0.45 ? sm(u / 0.45) : 1 - rush(u, 0.5, 0.95), X = 540 + g * lerp(860, 250, r), fr = [540 + g * lerp(1300, 760, r), y + 150]; return HANDW({ x: X, y: y - 40 * r, w: w0, dir: g < 0 ? 4 : 176, from: fr, curl: 0.12 + 0.6 * seg(u, 0.36, 0.55), spread: 0.75, flip: g < 0 ? 1 : -1, id, t }); });
+  return cam(1, [510, 800], H.back + w + H.mid + H.front + H.light + G[0] + G[3] + c.front + c.hands + G[1] + G[2] + G[4] + G[5], 0, 9 * hz(s, 3.8));
+};
+const curtain = (t, x, { u, z, at, dy = 0, breath = 1 }) => { const H = HO.house("CURTAIN", { t: x.mark("stop12"), sway: 0 }), c = man("caterina", "CURTAIN", "caterinaBack", { t, pose: "atCurtain", u, wet: 1, y: 880 + dy, idle: breath }); return cam(z, at, H.back + H.mid + H.front + H.light + c.front + c.hands); };
+FR["12B"] = (t, x, s) => { const d = x.f1 - x.f0; return curtain(t, x, { u: 0, z: lerp(1, 1.05, sm(s / d)), at: [560, 1100], dy: 14 * pulse(s, 0, 0.5, 0.06) + 7 * hz(s, 1.1) * (1 - s / d) }); };
+FR["12C"] = (t, x, s, at) => { const d = x.f1 - x.f0, cl = at("cloth12"); return curtain(t, x, { u: tk(s, [[0, 0.05], [cl, 0.78], [cl + 0.35, 1]]), z: lerp(1.42, 1.52, sm(s / d)), at: [640, 1010], breath: 0.5 }); };
+
+// ---------------------------------------------------------------- the board's door
+export const HAS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+export function draw(shot, t, x) { PP.resetIds(); const f0 = x.f0 ?? x.t0, k = shot + (x.framing ?? ""), F = FR[k]; if (!F) throw new Error(`scene a: no picture for ${k}`); return F(t, { ...x, f0, f1: x.f1 ?? x.t1 }, t - f0, (name, i = 0) => x.mark(name, i) - f0); }
