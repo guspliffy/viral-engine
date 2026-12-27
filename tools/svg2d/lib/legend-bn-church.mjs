@@ -5,7 +5,7 @@
 //   church(view, o) -> { back, mid, front, light, at }    view = every church name of NP.VIEWS (CH.VIEWS lists them)
 //   o   t (s)    flick 0..1 all flames (default 1)
 //       dark 0..1  every flame goes out, a thread of smoke climbs from each wick, the pale beam comes. DEFAULT: read from the mood (its share of "violet"), so a mood blend does it by itself: flames are gone by .3, smoke from .2, beam from .3. For the scream: blend u 0 -> 1 in about .5 s.
-//       side -1..1  CLOSE: the light comes back from one side first (u of the blend 1 -> 0; +1 = the LEFT candles light first, -1 = the right ones)      smoke 0..1 (default 1): let it fade in the late violet shots
+//       side -1..1  CLOSE: the light comes back from one side first (u of the blend 1 -> 0; +1 = the RIGHT candles light first, -1 = the left ones)      smoke 0..1 (default 1): let it fade in the late violet shots
 //       benches 0..1 or [per bench]   0 stand in rows, 1 thrown over (default 1 in "violet", else 0)     fall [u, u, ...] the same per bench, wins over benches: drive each LINEAR over .6 s (it tips, falls at u = .62, rocks once)
 //               OVERPIA has 5, MONSTER 5, AISLE 4, PIACOUGH 2 benches; the order in the array = far left, far right, then nearer.   DOOR24: 4, they always stand.   All other views: none
 //   at (px): flames [[x, y], ...]  altar [x, y] (middle of its top)  step [x, y] (where Luca's feet stand at the altar)  floor(z cm) -> y  cam (cam.pt(x, y, z cm) -> [x, y, distance], cam.k(z) px per cm)  dark
@@ -16,7 +16,7 @@
 //   crowd({ view: "ALTAR", t })            7 guests from behind (they breathe): after the couple, before R.front; Pia's back after them
 //   crowd({ view: "OVERPIA", run 0..1, t }) 8 dark shapes that run out left and right: after R.mid, before the monster. run LINEAR over about 1.6 s; at 1 everybody is gone
 //   For other sets: camera box prism solids courses stones paperGrain wax flames still C (their one-line comments).
-//   VIO is the only colour that is not in M or E: the violet wash of the unlit church. Still layers are cached per view + mood (pure): a mood blend redraws them each frame (~60 ms).
+//   VIO is the only colour that is not in M or E: the violet wash of the unlit church. Still layers are cached per view + mood (pure): a mood blend redraws them each frame (~10 ms).
 //   Sheets: node legend-bn-church-proof.mjs wax | monster | views | dark | fall | out | final
 import * as BN from "./legend-bn-look.mjs";
 import * as NP from "./legend-bn-plan.mjs";
