@@ -136,7 +136,7 @@ while t < mk("door8") - .12: pts.append(t); t += gap
 for k, t in enumerate(pts):
     s = Seg(f"7 pulse {k + 1}", t, .5, -24 - 1.2 * k, stop=t + .3, damp=.1, wet=.1); s.note("vcs", "A2", t, .3, g=.8, att=.04, rel=.1, hum=False); s.note("cbs", "A1", t, .3, g=.5, att=.04, rel=.1, hum=False); s.end()
 # 8: warm soft fiddle, two bars of the tune, as if all were well (fiddle + the open-string drone + a harp)
-a = mk("door8", 0, .22); tune("8", a, 1.12, ["fid", "dro", "harp"], -24, bars=range(2), damp=.08)
+a = mk("door8", 0, .22); tune("8", a, 1.12, ["fid", "dro", "harp"], -24, bars=range(2), stops=dict(fid=a + 2.7, dro=a + 2.7, harp=a + 2.7), damp=.3)
 # 9: a creeping low tremolo under the end of Mom's line, dead at the girl's first word (Shall I)
 a, z = VE("L07", -.35), VS("L08", -.05); s = Seg("9 creeping tremolo", a, 0, -26, stop=z, damp=.012, wet=.1)
 s.note("vc", "A1", a, z - a, g=.9, swell=(.12, 1.4), att=.4, rel=.005, loud=True, hum=False); s.note("cb", "A1", a + .1, z - a - .1, g=.7, swell=(.12, 1.4), att=.4, rel=.005, hum=False); s.end()
@@ -155,7 +155,7 @@ for i in range(4):
 s.end()
 # 12: the question stops everything; no music (the pot and the fire come back with the spoon)
 # 13: a tremolo under Elsa that falls to one kind fiddle note at hands13
-a, z = S(13, .05), mk("hands13", -.05); s = Seg("13 tremolo falls", a, 0, -27, stop=z, damp=.2, wet=.1); s.note("vla", "A2", a, z - a, g=.9, swell=(1.2, .1), att=.1, rel=.02, hum=False); s.note("vc", "A1", a, z - a, g=.7, swell=(1.2, .1), att=.1, rel=.02, hum=False); s.end()
+a, z = S(13, .05), mk("hands13", 0, -.05); s = Seg("13 tremolo falls", a, 0, -27, stop=z, damp=.2, wet=.1); s.note("vla", "A2", a, z - a, g=.9, swell=(1.2, .1), att=.1, rel=.02, hum=False); s.note("vc", "A1", a, z - a, g=.7, swell=(1.2, .1), att=.1, rel=.02, hum=False); s.end()
 # 13-15: from hands13 the kind note IS the first note of the tune, hummed by one fiddle very softly for Mom; it is cut in mid-phrase at stop15
 h = mk("hands13"); tune("13", h, 1.3, ["fid"], -31, bars=range(4), stops=dict(fid=mk("stop15")), damp=.02, wet=.12)
 # 14: bass pizzicato walks: three steps and a rest, the rest as long as a step
@@ -165,7 +165,7 @@ while t < z - .1:
     t += q; k += 1
 s.end()
 # 16: a warm chord (A minor, in the room) from Mom's smile; one wrong note (Bb) enters at look16 and stays
-a, z = mk("touch16", -2.2), E(16, -.03); s = Seg("16 warm chord", a, 0, -26, stop=z, damp=.08)
+a, z = mk("touch16", 0, -2.2), E(16, -.03); s = Seg("16 warm chord", a, 0, -26, stop=z, damp=.08)
 for i, n in [("vcs", "A2"), ("vcs", "E3"), ("vas", "A3"), ("vas", "C4"), ("vls", "E4")]: bows(s, i, n, a, z, step=1.6, g=.5, lo=.4, att=.3, rel=.12)
 s.end()
 w = mk("look16"); s = Seg("16 the wrong note", w, 0, -26, stop=z, damp=.05); bows(s, "vno", "Bb4", w, z, step=.7, g=.6, lo=.5, att=.06, rel=.06); s.end()
@@ -180,10 +180,10 @@ while t < z - .05:
     s.note("cbp", "A1", t, .5, g=1., att=.001, rel=.25, loud=True, hum=False); s.note("cbp", "A1", t + .2, .5, g=.7, att=.001, rel=.25, hum=False); t += .95 + .08 * (k % 2); k += 1
 s.end()
 # 19: one kind bar of the tune, in major (A major chord under it), starting after Mom's "Yes, darling"
-a = VE("L22", .05); tune("19", a, E(19) - a, ["fid", "harp", "cel"], -26, bars=[0], major=True, damp=.05)
+a = VE("L22", .05); tune("19", a, E(19) - a, ["fid", "harp", "cel"], -26, bars=[0], major=True, stops=dict(fid=E(19), harp=E(19), cel=E(19)), damp=.04)
 # 20: slam and bolt each get a low drum hit; then a rush of low strings that begins to laugh into relief; cut to nothing at see21
 HIT("20 slam", mk("slam20"), mk("slam20") + .45, -17, damp=.12, fall=.25).end(); HIT("20 bolt", mk("bolt20"), mk("bolt20") + .35, -22, low=("E2", "A2"), damp=.1, fall=.25).end()
-a, z = mk("chair20"), mk("see21", -.03); s = Seg("20 rush into relief", a, 0, -22, stop=z, damp=.02, wet=.14); n0 = midi("A2"); k = 0; t = a
+a, z = mk("chair20"), mk("see21", 0, -.03); s = Seg("20 rush into relief", a, 0, -22, stop=z, damp=.02, wet=.14); n0 = midi("A2"); k = 0; t = a
 while t < mk("laugh20"):
     s.note("spc", n0 + [0, 2, 3, 5, 7, 8, 10, 12][k % 8], t, .12, g=.8, att=.002, rel=.05, loud=True, hum=False); t += .1 - .004 * k; k += 1
 for j, (i, n) in enumerate([("vcs", "A2"), ("vcs", "E3"), ("vas", "A3"), ("vas", "C#4")]): bows(s, i, n, mk("laugh20"), z, step=.8, g=.5, lo=.4, att=.12, rel=.06)
@@ -192,10 +192,10 @@ s.end()
 a, z = mk("grab21", 0), S(22, -.03); s = Seg("21 rising scrape", a, 0, -23, stop=z, damp=.012, wet=.1)
 s.note("vln", "G4", a, z - a, g=.9, swell=(.15, 1.4), glide=9, att=.1, rel=.005, loud=True, hum=False); s.note("vla", "D3", a + .05, z - a - .05, g=.7, swell=(.15, 1.3), glide=7, att=.1, rel=.005, hum=False); s.end()
 # 22: silence at behind22; one low string enters under her line and goes on through 23, darker
-a, z = WD("L23", 4, 0), E(23, -.07); s = Seg("22-23 one low string", a, 0, -26, stop=z, damp=.3, wet=.1); bows(s, "cbs", "A1", a, z, step=1.1, g=.7, lo=.35, att=.35, rel=.12, loud=True); s.end()
+a, z = WD("L23", 3, 0), E(23, -.07); s = Seg("22-23 one low string", a, 0, -26, stop=z, damp=.3, wet=.1); bows(s, "cbs", "A1", a, z, step=1.1, g=.7, lo=.35, att=.35, rel=.12, loud=True); s.end()
 b = mk("low23"); s = Seg("23 darker", b, 0, -27, stop=z, damp=.3, wet=.1); bows(s, "vcs", "Eb2", b, z, step=1.2, g=.6, lo=.35, att=.3, rel=.12); s.end()
 # 24: the tune, very soft, on harp only
-a = S(24, .1); tune("24", a, 1.3, ["harp"], -31, bars=range(2), stops=dict(harp=E(24, -.05)), damp=.2, wet=.2)
+a = S(24, .1); tune("24", a, 1.3, ["harp"], -27, bars=range(2), stops=dict(harp=E(24, -.05)), damp=.2, wet=.2)
 # 25: the strings climb in half steps from take25, wider and wider (a low voice down, two up), a drum pulse; dead at the girl's Shall I; they come back after the question and climb on until jump26
 def climb(a, z, k0):
     s = Seg(f"25 climb {k0}", a, 0, -21 + .25 * k0, stop=z, damp=.012, wet=.1); st = .42; t = a; k = k0
@@ -208,7 +208,7 @@ def climb(a, z, k0):
 k1 = climb(mk("take25"), WD("L26", 6, -.05), 0); climb(VE("L26", .04), mk("jump26"), k1)
 # 26: all stops at jump26. 27: no music, only the sounds.
 # 28: one cello note per name she looks at; stops at who28
-z = mk("who28", -.02)
+z = mk("who28", 0, -.02)
 for k, (t, n) in enumerate(zip(M["eyes28"], ["D2", "A2"])):
     s = Seg(f"28 cello {k + 1}", t, 0, -24 - k, stop=z, damp=.012, wet=.1); bows(s, "vcs", n, t, z, step=.9, g=.7, lo=.45, att=.12, rel=.08); s.end()
 # 29: low, tender, two strings (cello and viola), under "One word, and Elsa could save herself"
