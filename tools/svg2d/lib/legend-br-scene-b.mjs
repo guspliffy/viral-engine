@@ -38,9 +38,13 @@ const SHOT = {};
 // =====================================================================================================================================
 // 13 ROOM: the curtain flies aside
 // =====================================================================================================================================
+// her arms (13-15): the stroking hand comes up from a soft low elbow beside his head, the other lies far out on his shoulder, elbow away. His hands: quiet in his lap; the right one on the screen goes to his heart with `fist`
+// =====================================================================================================================================
+const herArms = (m, s = 0, o = {}) => ({ L: { at: [m.x + lerp(0.06, 0.44, sm(s)) * m.k, m.y + lerp(-0.62, -0.46, s * s) * m.k], pole: [1, 0.72, 0.3], aim: [-0.92, lerp(-0.25, 0.05, sm(s)), 0.2], ...o.L }, R: { at: [m.x + 0.98 * m.k, m.y + 0.86 * m.k], z: 0.75, pose: "rest", aim: [-0.55, 0.75, 0.3], pole: [1, 0.45, -0.2], palm: "down", curl: 0.4, spread: 0.35, ...o.R } });
+const inLap = (m, f = 0) => ({ L: { at: [m.x - 0.42 * m.k, m.y + 2.2 * m.k], z: 1.15, pose: "rest", aim: [0.62, 0.7, 0.35], palm: "down", pole: [-0.9, 0.5, 0] }, R: { at: [m.x + lerp(0.36, 0.38, f) * m.k, m.y + lerp(2.12, 1.18, f) * m.k], z: lerp(1.25, 1.1, f), pose: "rest", to: "fist", u: f, aim: mixV([-0.66, 0.66, 0.35], [-0.25, -0.85, 0.35], f), palm: mixV([0, -1, 0.1], [0, 0, 1], f), pole: [0.9, 0.5, 0] } });
 function roomF(q) {
   const v = V.ROOM, t = q.t, H = HO.house("ROOM", { t, flick: flick(t), curtainEnd: q.open });
-  const m0 = { ...v.who.matteo, roll: q.mroll ?? 0 }, b = P("bride", { ...v.who.bride, t, pose: "standBehind", on: m0, stroke: q.stroke ?? 0, idle: 0, blink: 0, ...q.bride }), m = P("matteo", { ...m0, t, pose: "chair", age: 0.3, expr: "happy", ...q.matteo });
+  const m0 = { ...v.who.matteo, roll: q.mroll ?? 0 }, b = P("bride", { ...v.who.bride, t, pose: "standBehind", on: m0, stroke: q.stroke ?? 0, idle: 0, blink: 0, hands: herArms(m0, q.stroke ?? 0), ...q.bride }), m = P("matteo", { ...m0, t, pose: "chair", age: 0.3, expr: "happy", hands: inLap(m0), ...q.matteo });
   const c = q.back === false ? "" : P("caterina", { ...v.who.caterinaBack, t, pose: "behindNear", wet: 1, ...q.cat }).svg;
   const lit = sm((q.open - 0.1) / 0.7), ch = PR.armchair({ x: v.chair[0], y: v.chair[1], w: v.chair[2], view: "front" }).front, two = H.front.startsWith(ch);      // H.front = chair arms + the flying curtain: people's hands lie between them
   return H.back + H.mid + b.front + m.front + (two ? ch : "") + m.hands + b.hands + `<g transform="translate(0 -20) scale(1 1.2)">${two ? H.front.slice(ch.length) : H.front}</g>` + H.light + warm(560, 760, 900, 0.16 * lit) + c;
@@ -57,7 +61,7 @@ SHOT[13] = (t, x) => {
   }
   const u = (t - x.f0) / (x.f1 - x.f0), z = lerp(1.45, 1.58, sm(u)), sl = mk(x, "smile13");
   return aim(z, [730, 610], [600, lerp(765, 775, u)], roomF({ t, open: 1, back: false, stroke: 0, matteo: { look: [0.5, -0.5], roll: 3 + 2 * hz(s, 0.4), pitch: -4 },
-    bride: { talk: x.talk("L12", t), yaw: -10, headYaw: lerp(-8, -2, sm(u)), roll: tk(s, [[1.5, 0], [3.4, 5]]), look: [0, 0.02], expr: ex(s, [[0, "kind"], [sl, { name: "kind", ms: 1.4, mw: 1.55, open: 1.02, low: -0.02 }, 0.7]]) } }));
+    bride: { talk: x.talk("L12", t), yaw: -10, headYaw: lerp(-8, -2, sm(u)), roll: tk(s, [[1.5, 0], [3.4, 5]]), look: [0, 0.02], expr: ex(s, [[0, "kind"], [sl, { name: "kind", ms: 1.75, mw: 2.05, open: 1.05, low: -0.03 }, 0.75]]) } }));
 };
 
 // =====================================================================================================================================
@@ -65,7 +69,7 @@ SHOT[13] = (t, x) => {
 // =====================================================================================================================================
 function facesF(q) {
   const v = V.FACES, t = q.t, H = HO.house("FACES", { t, flick: flick(t) }), m0 = { ...v.who.matteo, ...q.at };
-  const b = P("bride", { ...v.who.bride, t, pose: "standBehind", on: { x: m0.x, y: m0.y, k: m0.k }, idle: 0, blink: 0, ...q.bride }), m = P("matteo", { ...m0, t, pose: "chair", ...q.matteo });
+  const b = P("bride", { ...v.who.bride, t, pose: "standBehind", on: { x: m0.x, y: m0.y, k: m0.k }, idle: 0, blink: 0, hands: herArms(m0, q.bride.stroke ?? 0), ...q.bride }), m = P("matteo", { ...m0, t, pose: "chair", hands: inLap(m0, q.matteo.fist ?? 0), ...q.matteo });
   const c = P("caterina", { ...v.who.caterina, t, pose: "holdOut", wet: 1, ...q.cat, hands: { L: { held: (p, k) => PR.ring({ x: p[0] + 0.06 * k, y: p[1] - 0.1 * k, w: 0.32 * k, tilt: 58, glint: q.glint ?? 0 }) } } });
   return H.back + H.mid + b.front + m.front + H.front + m.hands + b.hands + warm(b.at.handL?.[0] ?? 600, b.at.handL?.[1] ?? 830, 230, 0.34 * (q.bride.yearA ?? 0), E.year) + c.front + c.hands + H.light;
 }
@@ -189,7 +193,7 @@ SHOT[21] = (t, x) => {
   const snatchH = (a, from, to, o) => { const q = s - a, go = sm((q + 0.42) / 0.42), jk = q < 0 ? 0 : clamp(q / 0.067), p = q < 0 ? mixV(from, to, go) : mixV(to, from, jk * lerp(0.62, 1, sm((q - 0.1) / 0.6))); if (q < -0.42 || q > 0.95) return ""; return BB.paleHand({ x: p[0], y: p[1], w: o.w ?? 130, dir: o.dir, from: o.root, flip: o.flip ?? 1, elbowSide: o.es ?? 1, curl: q < 0 ? lerp(0.15, 0.35, go) : 0.8, spread: q < 0 ? 0.7 : 0.35, smoke: q < 0 ? 0 : clamp(0.06 + q / 0.95), t, sleeve: "gown", owner: "snatch" + a.toFixed(1) }).svg; };
   const F = fist, hands = [snatchH(D[1] + 0.1, [1010, 1010], [F[0] + 150, F[1] - 60], { root: [1250, 860], dir: 150, flip: -1 }), snatchH(D[2] + 0.05, [30, 1120], [F[0] - 150, F[1] + 70], { root: [-170, 1000], dir: 18, es: -1 }), snatchH(D[3] + 0.12, [1030, 1290], [F[0] + 160, F[1] + 40], { root: [1260, 1180], dir: 178, flip: -1 })].join("");
   // the niches run past us: out of each a hand shoots in from the edge, closes on nothing and is left behind
-  const reach = [[-0.6, 0.75, [165, 300], [-190, 170], 24, [-420, 60]], [-0.3, 1.15, [905, 640], [1270, 520], 152, [1480, 420]], [0.3, 1.25, [185, 1560], [-190, 1670], -18, [-430, 1760]], [0.95, 1.95, [160, 260], [-230, 140], 22, [-430, 50]], [1.3, 2.35, [900, 520], [1280, 380], 148, [1490, 270]], [1.75, 3.2, [190, 1500], [-200, 1610], -16, [-440, 1700]], [1.95, 3.4, [890, 1590], [1290, 1690], 194, [1500, 1760]]].map(([a, e, to, out, dr, rt], i) => { if (s < a || s > e) return ""; const g = seg(s, a, a + 0.42) * (1 - seg(s, e - 0.34, e)), p = mixV(out, to, g), w0 = lerp(104, 150, clamp((s - a) / (e - a))); return BB.paleHand({ x: p[0], y: p[1] + 10 * hz(s, 1.3, i), w: w0, dir: dr, from: [rt[0] + (p[0] - to[0]) * 0.6, rt[1]], flip: rt[0] > 540 ? -1 : 1, curl: lerp(0.15, 0.62, seg(s, a + 0.3, a + 0.62)), spread: 0.7, sleeve: "gown", t, owner: "reach" + i }).svg; }).join("");
+  const reach = [[-0.6, 0.75, [165, 300], [-190, 170], 24, [-420, 60]], [-0.3, 1.15, [930, 540], [1290, 420], 152, [1480, 420]], [0.3, 1.25, [185, 1560], [-190, 1670], -18, [-430, 1760]], [0.95, 1.95, [160, 260], [-230, 140], 22, [-430, 50]], [1.3, 2.35, [900, 520], [1280, 380], 148, [1490, 270]], [1.75, 3.2, [190, 1500], [-200, 1610], -16, [-440, 1700]], [1.95, 3.4, [890, 1590], [1290, 1690], 194, [1500, 1760]]].map(([a, e, to, out, dr, rt], i) => { if (s < a || s > e) return ""; const g = seg(s, a, a + 0.42) * (1 - seg(s, e - 0.34, e)), p = mixV(out, to, g), w0 = lerp(104, 150, clamp((s - a) / (e - a))); return BB.paleHand({ x: p[0], y: p[1] + 10 * hz(s, 1.3, i), w: w0, dir: dr, from: [rt[0] + (p[0] - to[0]) * 0.6, rt[1]], flip: rt[0] > 540 ? -1 : 1, curl: lerp(0.15, 0.62, seg(s, a + 0.3, a + 0.62)), spread: 0.7, sleeve: "gown", t, owner: "reach" + i }).svg; }).join("");
   // far behind in the black door she bends down to look after them
   const bd = seg(s, 0.2, 1.7), far = BB.beast({ style: "loom", t, x: 600 + 8 * hz(s, 0.3), y: lerp(560, 600, bd), k: lerp(150, 215, bd), rise: lerp(0.5, 1, bd), near: bd, arms: lerp(0.4, 1, bd), roll: 6 + 9 * bd, look: [-0.2, 0.7], talk: 0.4, haze: 0.9, light: 0.86, owner: "far" }), farS = far.back + far.front;
   const [dx, dy] = D.reduce(([a, b], q) => { const [c1, d1] = shake(s, q, 6, 0.2); return [a + c1, b + d1]; }, [0, 0]);
