@@ -9,7 +9,7 @@
 //        gap: true = THE BRIDE'S LEFT HAND: thumb, index, middle, a gap with the short healed stump, little finger. ONLY for her left hand (and the monster's).
 //        glove: true = cream glove. gap + glove = her left glove: the ring finger of the glove is empty, hangs flat and swings (swing = degrees). wax: true = the wax finger in the gap.
 //        child: true = short and round. old 0..1 = thin fingers, spots. fan = extra spread in degrees per finger. noStub: no bit of forearm under the cuff. lt 1 | -1 = the light from the right | left.
-//        hole: colour = a dark wedge in the gap (where the ground behind is too light to show it).
+//        nails: length (palm widths) = her true hand, long black nails.   hole: colour = a dark wedge in the gap (where the ground behind is too light to show it).
 //        Readable fingers from a palm of 24 px (k about 95); below that the lines between the fingers go, the outline stays.
 //   drawHand({ x, y (PALM MIDDLE), k (PALM WIDTH), ang (where the fingers point), hand "L" | "R", view, ... same }) -> { svg, under, over, at, F, T, sil }       for macros (legend-bn-hands.mjs)
 //        F[i] = finger i (0 index .. 3 little, 4 thumb): at(s) -> [x, y] on its middle line (s 0 root .. 1 tip), dir(s) deg, r px.   T(u, v, n) = a point of the hand: u along the fingers, v to the thumb, n out of the palm, palm widths.
@@ -76,7 +76,7 @@ export function rigHand(o) {
   const T3 = (u, v, n = 0) => [0, 1, 2].map((i) => (i < 2 ? (i ? y : x) : 0) + k * (u * U[i] + v * V[i] + n * N[i])), T = (u, v, n = 0) => T3(u, v, n).slice(0, 2);
   const m = o.m ?? (k < 34 ? 6 : k < 90 ? 8 : k < 170 ? 11 : 14), glove = o.glove ? .014 : 0, F = [];
   for (let i = 0; i < 4; i++) {
-    const c = (P.c[i] + (o.c?.[i] ?? 0)) * D, p = (P.p[i] + (o.p?.[i] ?? 0)) * D, ab = (P.a[i] + (o.a?.[i] ?? 0) + (o.fan ?? 0) * (1.35 - i)) * D * C(Math.min(c, 1.4)), cut = i === 2 && o.gap && !o.wax, l = LEN[i] * (1 - .14 * ch) * (o.L?.[i] ?? 1) * (o.lenAll ?? 1), pl = cut ? .15 : l, r0 = RAD[i] * (1 + .1 * ch - .1 * old) + glove; let u = BASE[i][0], v = BASE[i][1] * (1 - .05 * old), n = 0; const Q = [T3(u - .1, v * .92, 0)], R = [r0 * k];
+    const c = (P.c[i] + (o.c?.[i] ?? 0)) * D, p = (P.p[i] + (o.p?.[i] ?? 0)) * D, ab = (P.a[i] + (o.a?.[i] ?? 0) + (o.fan ?? 0) * (1.35 - i)) * D * C(Math.min(c, 1.4)), cut = i === 2 && o.gap && !o.wax && !o.full, l = LEN[i] * (1 - .14 * ch) * (o.L?.[i] ?? 1) * (o.lenAll ?? 1), pl = cut ? .15 : l, r0 = RAD[i] * (1 + .1 * ch - .1 * old) + glove; let u = BASE[i][0], v = BASE[i][1] * (1 - .05 * old), n = 0; const Q = [T3(u - .1, v * .92, 0)], R = [r0 * k];
     for (let j = 0; j <= m; j++) { const s = j / m; if (j) { const h = (j - .5) / m, g = cut ? 0 : c * ss(-.06, .14, h) + p * ss(.32, .52, h) + p * .72 * ss(.6, .8, h), d = pl / m; u += d * C(g) * C(ab); v += d * C(g) * S(ab); n += d * S(g); } Q.push(T3(u, v, n)); R.push(k * r0 * (cut ? lerp(1, .9, s) : (1 - .13 * s) * (1 + old * .07 * (Math.exp(-(((s - .45) / .1) ** 2)))))); }
     F.push(mk(i, Q, R, l));
   }
@@ -84,7 +84,7 @@ export function rigHand(o) {
   for (let j = 0; j <= m; j++) { const s = j / m; TQ.push(T3(...tq(s))); TR.push(k * (lerp(.165, .112, ss(0, .75, s)) * (1 + .06 * ch - .1 * old) + glove)); } F.push(mk(4, TQ, TR, .95));
   function mk(i, Q, R, l) { const n = Q.length - 1, off = i < 4 ? 1 : 0, at = (s, q = 0) => { const f = clamp(s) * (n - off) + off, j = Math.min(n - 1, Math.floor(f)), w = f - j, A = Q[j], B = Q[j + 1], r = lerp(R[j], R[j + 1], w), g = Math.atan2(B[1] - A[1], B[0] - A[0]); return [lerp(A[0], B[0], w) - S(g) * r * q, lerp(A[1], B[1], w) + C(g) * r * q]; }; return { i, Q, R, l, at, r: (s) => R[Math.round(clamp(s) * n)], z: (s) => Q[Math.round(clamp(s) * n)][2] / k, dir: (s) => { const A = at(Math.max(0, s - .06)), B = at(Math.min(1, s + .06)); return Math.atan2(B[1] - A[1], B[0] - A[0]) / D; } }; }
   const w = 1 - .08 * old, pc = [[-.6, .15, 0, .165], [-.6, -.15, 0, .165], [-.36, .24, .04, .2], [-.34, -.25, .02, .2], [0, -.34, .01, .15], [.33, .355 * w, 0, .13], [.4, .12, 0, .13], [.375, -.12, 0, .13], [.27, -.34 * w, 0, .125]].map((q) => [T(q[0], q[1], q[2]), (q[3] + glove) * k]);
-  const wa = tq(.52), wc = tq(.3), web = [[T(...wc), .1 * k], [T(...wa), .07 * k], [T(.16, .32, .02), .11 * k], [T(-.1, .22, .03), .14 * k]];
+  if (o.pcAdd) pc.push(...o.pcAdd); if (o.cuff) pc.push([T(-.95, .12), .3 * k], [T(-.95, -.12), .3 * k]); const wa = tq(.52), wc = tq(.3), web = [[T(...wc), .1 * k], [T(...wa), .07 * k], [T(.16, .32, .02), .11 * k], [T(-.1, .22, .03), .14 * k]];
   return { F, T, T3, U, V, N, k, x, y, pc, web, grip: T(...P.grip), wrist: T(-.62, 0), P, facing: N[2] };
 }
 // ---- the picture
@@ -97,11 +97,12 @@ export function drawHand(o) {
   // how far a finger is bent away behind the palm (0 = it grows out of it without a line, 1 = the palm's edge cuts it off)
   const beh = F.map((f, i) => (i === 4 ? ss(.36, .6, -(f.z(1) + 0)) : ss(.72, .97, (f.z(0) - f.z(.5)) / (.42 * f.l)))), zf = F.map((f, i) => (f.z(.55) + f.z(1)) / 2 + (o.zAdd?.[i] ?? 0) + (i === 4 ? .02 : i * -.012)), ord = [0, 1, 2, 3, 4].sort((a, b) => zf[a] - zf[b]), back = ord.filter((i) => beh[i] > .001), front = ord.filter((i) => beh[i] <= .001);
   const lum = (f, i, c, from = 0) => { const n = f.Q.length, P = f.Q.map((q, j) => { const e = ss(0, .3, j / (n - 1)); return [q[0] + de[0] * e * .8, q[1] + de[1] * e * .8]; }), R = f.R.map((r, j) => r - shr * .8 * ss(0, .3, j / (n - 1))); return area2(chain(P.slice(from), R.slice(from)), c.f); };
-  const fing = (i, ramp = true) => { if (!has(i)) return ""; const f = F[i], c = skins[i], n = f.Q.length, a0 = i === 4 ? .28 : .14, R2 = f.R.map((r, j) => r + (ramp ? lw * ss(a0, a0 + .24, j / (n - 1)) - 2 * (1 - ss(a0, a0 + .12, j / (n - 1))) : lw)), stumpy = i === 2 && o.gap && !o.wax;
+  const fing = (i, ramp = true) => { if (!has(i)) return ""; const f = F[i], c = skins[i], n = f.Q.length, a0 = i === 4 ? .28 : .14, R2 = f.R.map((r, j) => r + (ramp ? lw * ss(a0, a0 + .24, j / (n - 1)) - 2 * (1 - ss(a0, a0 + .12, j / (n - 1))) : lw)), stumpy = i === 2 && o.gap && !o.wax && !o.full;
     let s = o.pre?.[i]?.(h) ?? ""; s += (small && ramp ? "" : area2(stumpy ? "" : chain(f.Q, R2), INK)) + (ramp ? area2(chain(f.Q, f.R.map((r, j) => r - 1.2 * (1 - ss(a0, a0 + .12, j / (n - 1))))), c.s) : use(D0[i], c.s)) + lum(f, i, c);
     if (stumpy) { const q = n - 1; s += area2(chain(f.Q.slice(q - 2).map((p) => [p[0], p[1]]), f.R.slice(q - 2).map((r, j) => r * [.5, .9, .98][j])), mix(M.stump, c.f, clamp(1 - (o.heal ?? 1)) * 0 + .12)) + (k > 60 ? stroke([f.at(.85, -.5), f.at(1.0, -.1), f.at(.9, .45)], .03 * k, M.stumpS, .75) + stroke([f.at(.7, -.45), f.at(.8, 0), f.at(.72, .3)].map((p) => [p[0] + de[0] * .4, p[1] + de[1] * .4]), .035 * k, M.stumpL, .7) : ""); }
     else if (big && !gl) s += stroke([.34, .55, .78].map((v) => { const p = f.at(v); return [p[0] + de[0] * 1.1, p[1] + de[1] * 1.1]; }), .032 * k, c.l, i === 2 && wax ? 0 : .8);
     if (i === 2 && wax && !gl) { const q = Math.max(2, Math.round(.14 * (n - 2)) + 2); s += area2(chain(f.Q.slice(0, q), f.R.slice(0, q).map((r) => r - 1)), sk.f) + waxArt(f, k, c, o); }
+    if (o.nails && !stumpy) s += nail(f, k, lw, o.nails);
     return s + (o.post?.[i]?.(h) ?? ""); };
   let under = "", over = "";
   if (o.hole && (o.gap || o.holeAt !== undefined)) { const A = F[1], B = F[3]; under += area2(hull([A.at(.02), A.at(.6), A.at(.86), B.at(.86), B.at(.55), B.at(.02)], [.6, .5, .2, .2, .5, .6].map((v) => v * .1 * k)), o.hole, o.holeA ?? 1); }
@@ -123,6 +124,8 @@ export function drawHand(o) {
   under = `<defs>${[...ID].map(([d, i]) => `<path id="${i}" d="${d}"/>`).join("")}</defs>` + under;
   return { svg: under + over, under, over, at, F, T, sil, h, lw, sk };
 }
+// what she really has: long black nails (the monster, the hand that burns)
+function nail(f, k, lw, z) { const g = f.dir(1) * D, r = f.r(1), a = f.at(1), q = (u, v) => [a[0] + C(g) * u - S(g) * v, a[1] + S(g) * u + C(g) * v], l = z * k, sg = f.i === 4 ? -1 : 1, P = [q(-r * .75, -r * .82), q(r * .5, -r * .95), q(l * .6, -r * .5 + sg * r * .2), q(l, sg * r * .55), q(l * .55, r * .55 + sg * r * .25), q(r * .4, r * .95), q(-r * .75, r * .82), q(-r * .35, 0)], d = `M${J(...P[0])}Q${J(...P[1], ...P[2])}L${J(...P[3])}L${J(...P[4])}Q${J(...P[5], ...P[6])}Q${J(...P[7], ...P[0])}z`; return `<path d="${d}" fill="${M.tip}" stroke="${INK}" stroke-width="${N1(lw * .9)}" stroke-linejoin="round"/>` + stroke([q(-r * .1, -r * .45), q(l * .4, -r * .3), q(l * .75, sg * r * .2)], .022 * k, BN.E.rim, .75); }
 // the wax finger: one long shine, a fine seam at its root. Quiet: seen only by who knows it
 function waxArt(f, k, c, o) { const a = o.waxShow ?? 1; return k < 40 ? "" : stroke([.3, .55, .84].map((s) => f.at(s, -.42 * (o.lt ?? 1))), .05 * k, c.l, .95 * a) + stroke([f.at(.13, -.92), f.at(.165, 0), f.at(.13, .92)], Math.max(1.2, .016 * k), mix(c.s, INK, .3), .8 * a); }
 // the empty finger of her glove: flat, soft, it falls to the ground side and swings
