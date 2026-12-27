@@ -3,6 +3,7 @@ import { readFileSync, mkdirSync } from "node:fs";
 import * as BR from "./legend-br-look.mjs";
 import * as BP from "./legend-br-plan.mjs";
 import * as HO from "./legend-br-home.mjs";
+import * as OU from "./legend-br-out.mjs";
 import { snap } from "../../../storyboards/series/legend/bowl-of-rings/tools/snap.mjs";
 const root = new URL("../../../", import.meta.url).pathname, OUT = `${root}out/legend-br/R2/`, FIN = "/mnt/project-files/videos/folklore-legend/succubus-house/sheets/"; mkdirSync(OUT, { recursive: true });
 const frame = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"><defs>${BR.defs()}</defs>${body}${BR.vignette()}${BR.grain(3)}</svg>`;
@@ -13,6 +14,12 @@ export function shot(view, o = {}, pills = true) { BR.resetIds(); BR.mood(o.mood
 const S = { home31: async (p, w = 540) => { const ref = `<svg viewBox="0 0 1080 1920"><image href="data:image/jpeg;base64,${readFileSync(OUT + "key-31-v2.jpg").toString("base64")}" width="1080" height="1920"/></svg>`; await snap([{ svg: ref, label: "key-31-v2" }, { svg: shot("DOOR", { open: 0.8, moon: 1, u: 0.7, mood2: "moon", wallShadow: shadow }), label: "DOOR .8 with pills" }, { svg: shot("DOOR", { open: 0.8, moon: 1, u: 0.7, mood2: "moon" }, false), label: "DOOR empty" }].slice(0, w > 500 ? 2 : 3), p, { w, cols: 3 }); },
   home: (p) => snap([["BEDROOM", {}], ["KNOCK", { knock: 0.7 }], ["DOOR", { open: 0.25, moon: 1, u: 0.6, mood2: "moon" }], ["CATNEAR", {}], ["FEET", { mood: "moon" }], ["SLEEP", { mood: "moon", open: 0.8, moon: 1 }], ["THUMB", {}], ["RINGOFF", { mood: "moon" }]].map(([v, o]) => ({ svg: shot(v, o), label: v })), p, { w: 290, cols: 4 }),
   strip: (p) => snap([[0, 0], [0, 0.5], [0, 1], [0.12, 0], [0.25, 0], [0.5, 0], [0.8, 0], [1, 0]].map(([open, knock]) => ({ svg: shot("DOOR", { open, knock, moon: open ? 1 : 0, u: open ? 0.6 : 0, mood2: "moon" }, false), label: `open ${open} knock ${knock}` })), p, { w: 290, cols: 4 }) };
+const pale = (q) => pill(q, "#d8c8cc", 0.75), oshot = (view, o = {}, w = true) => { BR.resetIds(); BR.mood("out"); const R = OU.out(view, o), W = R.at.women ?? R.at.win?.map((x) => x.womanSpot) ?? []; return frame(R.back + (w ? W.map(pale).join("") : "") + R.front + R.light); };
+S.out = (p) => snap([["ABOVE", { grow: 0.45 }], ["ABOVE", { t: 3 }], ["CITY", {}], ["GATE", {}]].map(([v, o]) => ({ svg: oshot(v, o), label: `${v} ${JSON.stringify(o)}` })), p, { w: 290, cols: 4 });
+S.outb = (p) => snap([["ABOVE", {}], ["CITY", {}], ["GATE", {}]].map(([v, o]) => ({ svg: oshot(v, o, false), label: v })), p, { w: 396, cols: 3 });
+const wn = (a, b, c) => [a, b, c].map(([lit, u]) => ({ lit, u }));
+S.windows = (p) => snap([[0, wn([1, 0.4], [1, 0], [1, 0])], [0.5, wn([0, 1], [1, 0.62], [1, 0])], [1, wn([0, 1], [0, 1], [1, 0.95])]].map(([cam, win], i) => ({ svg: oshot("WINDOWS", { cam, win }), label: `stop ${i}` })), p, { w: 396, cols: 3 });
+S.rings = (p) => snap([0, 0.3, 0.5, 0.65, 0.8, 1].map((u, i) => ({ svg: oshot("WINDOWS", { cam: OU.STOPS[i % 3], win: wn([1, u], [1, u], [1, u]) }, false), label: `u ${u}` })), p, { w: 390, cols: 3, crop: [180, 400, 720, 900] });
 const [cmd, a, b, m] = process.argv.slice(2);
 if (cmd === "one") await snap([{ svg: shot(a, { open: b == null ? undefined : +b, moon: +(m ?? 0), mood: +m ? "moon" : "home" }, false), label: a }], `${OUT}one.jpg`, { w: 540 });
 else if (cmd === "final") { await S.home31(FIN + "home-vs-key31.jpg", 390); await S.home(FIN + "home-views.jpg"); await S.strip(FIN + "door-strip.jpg"); if (S.out) { await S.out(FIN + "out-views.jpg"); await S.windows(FIN + "windows.jpg"); } }
