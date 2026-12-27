@@ -1,2 +1,151 @@
-export const HAS = [];
-export function draw() { return ""; }
+// The bowl of rings: SHOTS 22-32 (she takes the bowl, the friar, the foot, the hands, the city, the windows, the bedroom, the knock, the door, the ring): the full pictures and their movement. Composer SC (Opus 5.6), 27 Dec 2026.
+// ============================== USAGE ==============================
+//   board.mjs calls draw(shot, t, x) -> svg body (set, people, light). HAS = the shots that stand. The board adds mood, vignette, grain, captions.
+//   x = the board's kit: s (seconds in the shot), d, framing, f0, f1 (board time), word(id, n), voEnd(id), talk(id, t), mark(name, i), marks(name). No board time and no shot length is typed below.
+//   One function per framing: SH["25B"](t, x, q)   q = seconds since the framing began.
+// ===================================================================
+import * as BR from "./legend-br-look.mjs";
+import * as BP from "./legend-br-plan.mjs";
+import * as PP from "./legend-br-people.mjs";
+import * as BB from "./legend-br-beast.mjs";
+import * as HO from "./legend-br-house.mjs";
+import * as PR from "./legend-br-props.mjs";
+import * as HM from "./legend-br-home.mjs";
+import * as OU from "./legend-br-out.mjs";
+const { M, E, INK, hash, mix } = BR, V = BP.VIEWS;
+
+// ---------------------------------------------------------------- movement
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lerp = (a, b, u) => a + (b - a) * u, sm = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+const seg = (s, a, b) => sm((s - a) / (b - a));                          // soft in and out
+const snap = (s, a, b) => 1 - (1 - clamp((s - a) / (b - a))) ** 3;        // full speed at once, comes to rest
+const mixV = (a, b, u) => (Array.isArray(a) ? a.map((v, i) => mixV(v, b[i], u)) : lerp(a, b, u));
+const tk = (s, K, f = sm) => { if (s <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (s < K[i][0]) return mixV(K[i - 1][1], K[i][1], f((s - K[i - 1][0]) / (K[i][0] - K[i - 1][0]))); return K[K.length - 1][1]; };      // [[second, value], ..]
+const ex = (s, K, d = 0.3) => { let i = 0; while (i < K.length - 1 && s >= K[i + 1][0]) i++; return i === 0 ? K[0][1] : { from: K[i - 1][1], to: K[i][1], u: sm((s - K[i][0]) / (K[i][2] ?? d)) }; };       // [[from second, face, (blend)], ..]
+const shake = (s, a, len = 0.25) => { const h = s < 0 ? 0 : (1 - clamp(s / len)) ** 2; return [h * a * Math.sin(s * 95 + 1), h * a * 0.8 * Math.cos(s * 81)]; };
+const G = (s, tr) => `<g transform="${tr}">${s}</g>`, cam = (z, at, s, d = [0, 0]) => G(s, BP.push(z, at, d[0], d[1])), f1 = (v) => (+v).toFixed(1);
+const fade = (s, a) => (a <= 0.004 ? "" : a >= 0.996 ? s : `<g opacity="${a.toFixed(3)}">${s}</g>`);
+const W = (v, w, o) => ({ ...V[v].who[w], ...o }), P = (who, o) => PP.person(who, o), smile = (e, d) => ({ name: e, ...d });
+const box = `x="-140" y="-140" width="1360" height="2200"`;
+
+const SH = {};
+// ---------------------------------------------------------------- 22 rain again, she looks back, takes the bowl
+const outside = (t, o) => HO.house("OUTSIDE", { t, ...o });
+const lean22 = (t, o = {}) => P("matteo", W("OUTSIDE", "matteo", { x: 850, y: 800, pose: "leanWall", age: 1, ring: true, expr: "asleep", t, ...o }));
+const steam = (at, t, k = 1) => { let s = ""; for (let i = 0; i < 2; i++) { const u = (t * 0.42 + i * 0.5) % 1, x = at[0] - (30 + 90 * u) * k, y = at[1] + 6 - 46 * u * k, r = (10 + 34 * u) * k; s += PR.fill(PR.oval(x, y, r * 1.3, r) + PR.oval(x - r * 0.8, y + r * 0.25, r * 0.8, r * 0.6), M.skyL, 0.3 * Math.sin(Math.PI * u)); } return s; };
+SH["22A"] = (t, x, q) => {
+  const b = x.mark("back22") - x.f0, H = outside(t), u = seg(q, b, b + 0.5), eye = seg(q, b - 0.15, b + 0.1), br = Math.sin(t * 4.4) * 5, m = lean22(t);
+  const c = P("caterina", W("OUTSIDE", "caterina", { x: 430, y: 690 + br, wet: 1, t, expr: ex(q, [[0, "tired"], [b + 0.35, "tender", 0.6]]), yaw: lerp(46, 6, u), pitch: lerp(2, -13, u) * -1, roll: lerp(3, -5, u), look: [lerp(0.6, 0.1, eye), lerp(0.1, 0.95, eye)], hands: { R: { at: [m.at.shoulderL[0] + 40, m.at.shoulderL[1] + 30 + br * 0.3], z: 0.7, pose: "rest", aim: [0.8, 0.5, 0.1], palm: "down", swing: 26 } } }));
+  // a few near rings get a glint, one after the other, like small faces
+  let gl = ""; const bw = H.at.bowl; [2, 5, 9, 14, 7].forEach((n, i) => { const g = bw?.ring?.(n); if (!g) return; const a = q - b - 0.25 - i * 0.2; if (a > 0 && a < 0.5) gl += PR.star(g.x - g.w * 0.2, g.y - g.w * 0.1, 46 * Math.sin(Math.PI * a / 0.5), E.glint, 0.95, 20 * a); });
+  return cam(lerp(1.16, 1.21, sm(q / 2.7)), [540, 560], H.back + H.mid + m.front + steam(m.at.mouth, t) + m.hands + c.front + c.hands + H.front + gl + H.light);
+};
+SH["22B"] = (t, x, q) => {
+  const k0 = x.mark("kneel22") - x.f0, l0 = x.mark("lift22") - x.f0, o0 = x.mark("out22") - x.f0, u = q < l0 ? 0.4 * snap(q, k0 - 0.1, l0) : 0.4 + 0.6 * seg(q, l0, l0 + 0.55), dn = 1 - snap(q, -0.15, k0 + 0.18), H = outside(t, { bowl: false, mark: 1 }), m = lean22(t), li = seg(q, l0, l0 + 0.55);
+  const c = P("caterina", W("OUTSIDE", "caterinaKneel", { y: V.OUTSIDE.who.caterinaKneel.y - 190 * dn, pose: "kneelTake", u, wet: 1, t, expr: ex(q, [[0, "tender"], [l0, "fierce", 0.3], [l0 + 0.6, "tender", 0.5]]), pitch: lerp(16, 9, li), look: [0.05, 0.9], roll: 8 - 5 * li })), [bx, by, bw] = V.OUTSIDE.bowl;
+  const B = PR.bowl({ x: bx + c.at.bowl[0], y: by + c.at.bowl[1], w: bw, t, rattle: Math.max(0, 1 - Math.abs(q - l0 - 0.2) * 2.2), tilt: 2.4 * Math.sin((q - l0) * 13) * (1 - li) * (q > l0 ? 1 : 0) });
+  const w = seg(q, o0, o0 + 1.1), wm = w <= 0 ? "" : BB.pale({ x: lerp(650, 640, w), y: lerp(585, 610, w), k: lerp(112, 134, w), yaw: -8, seed: 1, t, walk: 0.1 + 0.5 * w, smile: seg(q, o0 + 0.5, o0 + 0.95), dark: lerp(0.95, 0.42, w) }).svg;
+  return cam(lerp(1.08, 1.18, sm(q / 2.1)), [520, 1000], H.back + PR.clipTo(H.at.arch, wm) + H.mid + m.front + m.hands + c.front + B.svg + c.hands + H.front + H.light);
+};
+// ---------------------------------------------------------------- 23-25 the friar at the bare threshold
+const EDGE = 1590, behindStep = (s) => PR.clipTo(`M-200-200H1300V${EDGE}Q540 ${EDGE + 14} -200 ${EDGE}z`, s);     // he kneels behind the raised slab
+SH[23] = (t, x, q) => {
+  const n = x.mark("no23") - x.t0, H = HO.house("NOFRIAR", { t }), u = lerp(0.35, 1, snap(q, 0, n + 0.1)), late = seg(q, n + 0.5, x.d), f = P("friar", W("NOFRIAR", "friar", { y: 820 + 14 * late - 26 * (1 - u), pose: "kneelReach", u: u - 0.1 * late, expr: ex(q, [[0, "urgent"], [n - 0.05, "despair", 0.12]]), talk: x.talk("L17", t), pitch: -4 + 7 * late, look: [0, -0.1], shake: 0.6, t }));
+  return cam(lerp(1.03, 1.09, sm(q / x.d)), [540, 900], H.back + H.mid + behindStep(f.front) + f.hands + H.front + H.light, shake(q - n, 8, 0.3));
+};
+SH[24] = (t, x, q) => {
+  const a = x.mark("foot24", 0) - x.t0, b = x.mark("foot24", 1) - x.t0, c = x.mark("step24") - x.t0, H = HO.house("FOOT", { t });
+  const u = q < a ? 0 : q < b ? 0.2 * seg(q, a, b - 0.15) + 0.0 : q < c - 0.25 ? lerp(0.2, 0.5, (q - b) / (c - 0.25 - b)) : q < c ? lerp(0.5, 0.64, (q - c + 0.25) / 0.25) : lerp(0.64, 1, clamp((q - c) / 0.55));
+  const come = seg(q, a - 0.25, a + 0.35), F = BB.paleFoot({ x: 610 + 60 * (1 - come), y: 1010 - 150 * (1 - come), w: 420, u, t, step: [-70, 330] }), curl = seg(q, c + 0.2, c + 0.4);
+  // his hand has fallen on the stone on our side: only the arm of a big friar whose body is out of the frame
+  const f = P("friar", { x: -330, y: 380, k: 760, yaw: 30, t, expr: "despair", hands: { R: { at: [175 - 8 * curl, 1450 + 6 * curl], z: 1.2, pose: "rest", to: "fist", u: 0.45 * curl, aim: [0.75, 0.6, 0.2], palm: "down", swing: 10 }, L: { free: true } } });
+  const slab = `<rect ${box} fill="none"/>`; void slab;
+  const thud = shake(q - c - 0.34, 5, 0.2);
+  return cam(lerp(1.0, 1.06, sm(q / x.d)), [430, 1250], H.back + H.mid + fade(F.svg, seg(q, a - 0.25, a)) + f.hands + H.front + H.light, thud);
+};
+const women25 = (t, S, HD, on, dk) => [[-1, 262, 590, 188, 2, 12], [1, 822, 600, 184, 6, -12]].map(([s, wx, wy, k, seed, yaw], i) => { const c = S([wx, wy]), z = S.z, h0 = [c[0] + s * 0.42 * k * z, c[1] + 2.6 * k * z], hd = mixV(h0, HD[i], on[i]); return BB.pale({ x: c[0], y: c[1] + Math.sin(t * 1.1 + i) * 2, k: k * z, yaw, seed, t, smile: 1, dark: dk[i], hand: hd, which: s < 0 ? "L" : "R", elbow: s < 0 ? 1 : -1, handAng: lerp(90, s < 0 ? 62 : 118, on[i]) }); });
+SH["25A"] = (t, x, q) => {
+  const h = x.marks("hands25").map((m) => m - x.f0), H = HO.house("NOFRIAR", { t }), S = Object.assign((p) => p, { z: 1 }), on = [0, 1].map((i) => snap(q, h[i] - 0.4, h[i] + 0.04)), w = women25(t, S, [[318, 1118], [768, 1112]], on.map(sm), [0, 1].map((i) => lerp(0.9, 0.3, seg(q, h[i] - 0.7, h[i])))), hit = seg(q, h[0], h[0] + 0.12);
+  const f = P("friar", W("NOFRIAR", "friar", { pose: "kneelStill", y: 828 + 10 * hit, expr: ex(q, [[0, "despair"], [0.15, "resigned", 0.4], [h[0], "dread", 0.12], [h[0] + 0.35, "resigned", 0.5]]), look: [tk(q, [[0, 0], [h[0] + 0.05, 0], [h[0] + 0.2, -0.75], [h[0] + 0.6, -0.75], [h[0] + 0.9, 0]]), 0.1], talk: x.talk("L18", t), pitch: 5, t, hands: { L: { at: [262, 1600], z: 1.0, pose: "rest", aim: [-0.35, 0.55, 0.75], palm: "down", swing: 30 }, R: { at: [818, 1600], z: 1.0, pose: "rest", aim: [0.35, 0.55, 0.75], palm: "down", swing: 30 } } }));
+  return cam(lerp(1.0, 1.08, sm(q / (x.f1 - x.f0))), [540, 900], H.back + PR.clipTo(H.at.arch, w[0].back + w[1].back) + H.mid + behindStep(f.front) + w[0].front + w[1].front + f.hands + H.front + H.light);
+};
+SH["25B"] = (t, x, q) => {
+  const F = V.HANDS.who.friar, m = [2, 3, 4].map((i) => x.mark("hands25", i) - x.f0), w0 = x.mark("white25", 0) - x.f0, w1 = x.mark("white25", 1) - x.f0, L = x.f1 - x.f0, H = HO.house("HANDS", { t }), z = F.k / 420, S = Object.assign(([a, b]) => [F.x + (a - 540) * z, F.y + (b - 820) * z], { z });
+  const st = women25(t, S, [[264, 1262], [822, 1254]], [1, 1], [0.3, 0.3]), wh = tk(q, [[w0, 0], [m[1], 0.3], [m[2] + 0.3, 0.6], [Math.min(w1, L) - 0.4, 1]]), sink = seg(q, m[0], L);
+  const f = P("friar", { ...F, y: F.y + 16 * sink, roll: -4 * sink, pose: "kneelStill", white: wh, expr: ex(q, [[0, "resigned"], [L - 0.95, "asleep", 0.5]]), look: [0, 0.15], talk: x.talk("L18", t), pitch: 6 + 6 * sink, t });
+  // who walks past, behind him, out of the picture: nobody hurries
+  let go = []; [[-1, 0.0, 3], [1, 0.55, 5], [-1, 1.1, 8], [1, 1.65, 1], [-1, 2.2, 9]].forEach(([s, a, seed]) => { const u = (q + 1.3 - a) / 2.6; if (u <= 0 || u >= 1) return; const e = u ** 1.5; go.push([e, BB.pale({ x: 540 + s * (30 + 640 * e), y: lerp(600, 560, e), k: lerp(110, 235, e), yaw: s * lerp(12, 62, e), seed, t, walk: u * 2.4 + a, dark: lerp(0.88, 0.3, seg(u, 0, 0.45)), smile: seg(u, 0.1, 0.4) }).svg]); }); go = go.sort((a, b) => a[0] - b[0]).map((v) => v[1]).join("");
+  const near = [[[410, 1400], [-170, 1560], -14, 1, 172, 1], [[672, 622], [1230, 470], 196, -1, 172, -1], [[850, 1405], [1240, 1640], 200, -1, 168, -1]].map(([p, fr, dir, flip, w, es], i) => { const a = snap(q, m[i] - 0.36, m[i] + 0.05); if (a <= 0) return ""; const o = mixV([fr[0] + (p[0] - fr[0]) * 0.1, fr[1] + (p[1] - fr[1]) * 0.1], p, a), h = BB.paleHand({ x: o[0], y: o[1] + 12 * sink, w, dir, from: [fr[0] + (o[0] - p[0]) * 0.6, fr[1]], curl: lerp(0.12, 0.42, sm((a - 0.7) / 0.3)), spread: 0.4, flip, elbowSide: es, t, owner: `hand25${i}` }); return h.svg + BB.yearLight({ path: h.at.vein, u: clamp((q - m[i] - 0.05) / 1.5), k: w * 0.7, t }); });
+  let yl = ""; st.forEach((w, i) => { const a = w.at, u = clamp((q - w0 - 0.1 * i) / 1.6), sh = i ? a.shoulderR : a.shoulderL; if (a.hand && u > 0 && u < 1) yl += BB.yearLight({ path: [a.hand, [lerp(a.hand[0], sh[0], 0.4) + (i ? 60 : -60), lerp(a.hand[1], sh[1], 0.35)], [lerp(a.hand[0], sh[0], 0.8) + (i ? 40 : -40), lerp(a.hand[1], sh[1], 0.7)], sh], u, k: 100, t }); });
+  return cam(lerp(1.0, 1.07, sm(q / L)), [540, 880], H.back + PR.clipTo(H.at.arch, go + st[0].back + st[1].back) + H.mid + f.front + f.hands + st[0].front + st[1].front + yl + near.join("") + H.front + H.light);
+};
+// ---------------------------------------------------------------- 26 bare feet down to the city
+SH["26A"] = (t, x, q) => { const L = x.f1 - x.f0, R = OU.out("ABOVE", { t, grow: clamp(0.06 + 0.98 * (q / (L * 0.92)) ** 0.8) }); return cam(lerp(1.12, 1.03, sm(q / L)), [560, 700], R.back + R.front + R.light, [0, lerp(60, 0, sm(q / L))]); };
+SH["26B"] = (t, x, q) => {
+  const L = x.f1 - x.f0, R = OU.out("CITY", { t }), p = R.at.path, u = sm(q / L); const N = 20, w = [];
+  for (let i = 0; i < N; i++) { const v = 0.05 + 0.74 * ((i + 0.5 * hash(i * 3.3)) / N) ** 1.15 - 0.022 * q * (0.6 + i / N), a = p(Math.max(0.02, v)), k = a.k * (0.95 + 0.12 * hash(i * 7)); w.push([a.y, BB.pale({ x: a.x + (hash(i * 5.1) - 0.5) * 0.75 * a.w, y: a.y - 6.9 * k, k, yaw: 180 + (hash(i) - 0.5) * 34, seed: 1 + (i * 4) % 9, walk: q * 0.85 + hash(i * 3), far: true, t, rim: E.rim }).svg]); }
+  return cam(lerp(1.3, 1.07, u), [540, lerp(1500, 900, u)], R.back + w.sort((a, b) => a[0] - b[0]).map((v) => v[1]).join("") + R.front + R.light);
+};
+SH["26C"] = (t, x, q) => {
+  const L = x.f1 - x.f0, tn = x.mark("turn26") - x.f0, R = OU.out("GATE", { t }), go = q - 0.75 * Math.max(0, q - tn + 0.1), st = seg(q, tn - 0.1, tn + 0.45);
+  const wm = V.GATE.women.map((w, i) => { const f = 1.1 - (i ? 0.052 : 0.035) * go; return { ...w, x: 540 + (w.x - 540) * f, y: 720 + (w.y - 720) * f + (i ? 0 : 20), k: w.k * f }; });
+  const z = tk(q, [[0, 1.02], [tn - 0.1, 1.1], [L, 1.5]]);
+  return cam(z, [540, 700], R.back + BB.gateWomen({ t: go, turn: st, women: wm }) + R.front + R.light);
+};
+// ---------------------------------------------------------------- 27 three windows
+SH[27] = (t, x, q) => {
+  const w = x.marks("win27").map((m) => m - x.t0), c = x.marks("clink").map((m) => m - x.t0), S = OU.STOPS, cm = q < w[1] - 0.05 ? S[0] : q < w[2] - 0.05 ? lerp(S[0], S[1], seg(q, w[1] - 0.05, w[1] + 0.33)) : lerp(S[1], S[2], seg(q, w[2] - 0.05, w[2] + 0.33));
+  const win = c.map((ck, i) => { const a = i ? w[i] + 0.02 : -0.35; return { lit: 1 - clamp((q - ck) / 0.1), u: q >= ck ? 0.9 + 0.1 * clamp((q - ck) / 0.15) : lerp(0.12, 0.9, clamp((q - a) / (ck - a))), look: 0 }; });
+  const R = OU.out("WINDOWS", { t, cam: cm, win, home: 1 }); let out = "", ins = "";
+  R.at.win.forEach((o, i) => { const s = o.womanSpot, d = q - c[i], sd = s.x > o.sill[0] ? 1 : -1; if (o.sill[1] < -200 || o.sill[1] > 2600) return;
+    const gone = clamp(d / 0.1); if (gone < 1) out += fade(BB.pale({ x: s.x, y: s.y, k: s.k, yaw: s.yaw, seed: [2, 5, 1][i], t, smile: 1, hand: [o.sill[0] + sd * o.sill[2] * 0.4, o.sill[1] - 250], which: sd > 0 ? "L" : "R", dark: 0.12, rim: E.rim }).svg, 1 - gone);
+    if (d > 0.05) { const mn = o.manSpot, k = mn.k * 1.12; ins += PR.clipTo(o.clip, fade(BB.pale({ x: mn.x + sd * 0.62 * mn.k, y: mn.y - 0.36 * mn.k, k, yaw: -sd * 14, seed: [2, 5, 1][i], t, smile: seg(d, 0.08, 0.3), dark: 0.72, tilt: -sd * 9 }).svg, seg(d, 0.05, 0.2))); } });
+  const e = seg(q, c[2] + 0.25, x.d + 0.2);
+  return cam(1 + 0.1 * e, [760, 1250], R.back + ins + out + R.front + R.light);
+};
+// ---------------------------------------------------------------- 28-30 the bedroom
+const old = (v, t, o = {}) => P("matteo", W(v, "matteo", { pose: "bed", wear: "night", age: 1, ring: true, expr: "sleepTalk", t, ...o })), her = (v, w, t, o) => P("caterina", W(v, w, { wear: "home", undone: 1, t, ...o })), mumble = (q) => Math.max(0, Math.sin(q * 8.2)) * Math.max(0, Math.sin(q * 2.3 + 0.4)) * 0.4;
+SH["28A"] = (t, x, q) => {
+  const L = x.f1 - x.f0, R = HM.home("BEDROOM", { t }), o = old("BEDROOM", t, { talk: mumble(q + 0.3) }), c = her("BEDROOM", "caterina", t, { pose: "stool", expr: "tired", look: [0.8, 0.7], pitch: 7 });
+  return cam(lerp(1.0, 1.05, sm(q / L)), [560, 1100], R.out + R.leaf + R.back + R.mid + o.front + R.front + c.front + o.hands + c.hands + R.light);
+};
+SH["28B"] = (t, x, q) => {
+  const p = [0, 1, 2].map((i) => x.mark("thumb28", i) - x.f0), b = x.mark("pushRing") - x.f0, R = HM.home("THUMB", { t }), u = tk(q, [[p[0] - 0.1, 0.15], [p[0] + 0.22, 0.5], [p[1], 0.42], [p[1] + 0.22, 0.76], [p[2], 0.68], [p[2] + 0.24, 1]]), v = V.THUMB, T = PP.thumbPush({ x: v.mhand[0], y: v.mhand[1], k: v.mhand[2], chand: v.chand, u, back: 0.86 * clamp((q - b) / (x.f1 - x.f0 - b)) });
+  return cam(lerp(1.1, 1.2, sm(q / (x.f1 - x.f0))), [480, 1040], R.back + T.svg + R.light);
+};
+SH["28C"] = (t, x, q) => {
+  const k = x.word("L21", 14) - x.f0, R = HM.home("CATNEAR", { t }), n = (x.voEnd("L21") - 0.5) - x.f0, h = seg(q, n - 0.35, n + 0.35), e = seg(q, n - 0.2, n + 0.1); void k;
+  const c = her("CATNEAR", "caterina", t, { expr: ex(q, [[0, "tired"], [0.35, "plead", 0.5], [n + 0.3, "tired", 0.6]]), look: [lerp(0.75, 0.3, e), lerp(0.35, 0.95, e)], pitch: lerp(3, 14, h), roll: lerp(0, 4, h), hands: { R: { at: [lerp(700, 650, h), lerp(1900, 1330, h)], z: 1.0, pose: "relax", aim: [-0.35, -0.85, 0.3], palm: "away", swing: 24 }, L: { at: [330, 1950], z: 0.6, pose: "rest" } } });
+  return cam(lerp(1.0, 1.05, sm(q / (x.f1 - x.f0))), [520, 900], R.out + R.leaf + R.back + R.mid + c.front + c.hands + R.front + R.light);
+};
+SH[29] = (t, x, q) => {
+  const K = x.marks("KNOCK").map((m) => m - x.t0), cv = x.mark("cover29") - x.t0, kn = Math.max(0, ...K.map((a, i) => (q < a ? 0 : (q - a < 0.05 ? (q - a) / 0.05 : Math.max(0, 1 - (q - a - 0.05) / 0.2)) * [0.62, 0.82, 1][i]))), last = K.filter((a) => q >= a).pop(), du = last === undefined ? 0 : clamp((q - last) / 0.9);
+  const R = HM.home("KNOCK", { t, knock: kn, dustU: du, candle: 1 - 0.55 * kn }), u = seg(q, cv, cv + 0.42), st = seg(q, K[0], K[0] + 0.14), o = old("KNOCK", t, { expr: "asleep", x: 850 + 3 * u });
+  const c = her("KNOCK", "caterina", t, { pose: "throwOver", u, y: 960 - 36 * st * (1 - u) + 6 * u, yaw: lerp(lerp(40, 22, st), 40, u), roll: lerp(lerp(8, -3, st), 20, u), expr: ex(q, [[0, "tired"], [K[0] + 0.03, "shock", 0.1], [cv, "dread", 0.2]]), look: [lerp(lerp(0.6, -0.5, st), 0.75, seg(q, cv - 0.15, cv)), lerp(0.5, 0.35, st)], shake: 0.5 });
+  const sh = K.reduce((s, a, i) => { const v = shake(q - a, [6, 8, 11][i]); return [s[0] + v[0], s[1] + v[1]]; }, [0, 0]);
+  return cam(lerp(1.02, 1.09, sm(q / x.d)), [560, 1000], R.out + R.leaf + R.back + R.mid + o.front + R.front + c.front + o.hands + c.hands + R.light, sh);
+};
+SH[30] = (t, x, q) => {
+  const l = x.mark("lift30") - x.t0, n = x.at("L22") - x.t0, R = HM.home("CATNEAR", { t }), u = seg(q, l, l + 0.85), e = seg(q, n + 0.12, n + 0.3);
+  const c = her("CATNEAR", "caterina", t, { expr: ex(q, [[0, "dread"], [n + 0.1, "listen", 0.4], [l + 0.25, "tempted", 0.7]]), pitch: lerp(20, -3, u), roll: lerp(9, -2, u), yaw: lerp(30, 12, u), y: V.CATNEAR.who.caterina.y + 60 * (1 - u), look: [lerp(0.4, lerp(0.7, 0.15, u), e), lerp(0.85, lerp(-0.1, -0.05, u), e)] });
+  return cam(lerp(1.2, 1.32, sm(q / x.d)), [510, 850], R.out + R.leaf + R.back + R.mid + c.front + c.hands + R.front + R.light);
+};
+// ---------------------------------------------------------------- 31 Matteo at 24
+SH[31] = (t, x, q) => {
+  const o0 = x.mark("open31") - x.t0, h0 = x.mark("hand31") - x.t0, wd = x.word("L23", "wedding") - x.t0, op = seg(q, o0, o0 + 0.7), kn = Math.max(0, Math.sin(clamp((q - o0) / 0.12) * Math.PI)) * 0.15, stp = seg(q, o0 + 0.15, o0 + 0.95), sv = seg(q, wd, wd + 0.5) - 0.4 * seg(q, wd + 0.7, wd + 1.4);
+  const wall = BB.shadowOnWall({ x: 452 - 12 * sv, y: 545 + 8 * sv, k: 82 + 5 * sv, u: 0.55 + 0.45 * seg(q, o0 + 0.3, wd + 0.3), t: t + 2 * sv }), R = HM.home("DOOR", { t, open: op, knock: kn, moon: op, wallShadow: wall });
+  const u = seg(q, h0, h0 + 0.6), y = R.at.young, yg = P("young", { ...W("DOOR", "young"), x: lerp(620, 566, stp), y: y.y, k: y.k, pose: "doorway", u, expr: "warm", talk: x.talk("L23", t), roll: 2 * Math.sin(stp * 3.1) + 3 * u, look: [-0.45, 0.25], t });
+  const o = old("DOOR", t, { expr: "asleep" }), c = her("DOOR", "caterinaBack", t, { pose: "behindNear", y: V.DOOR.who.caterinaBack.y - 6 * seg(q, o0, o0 + 0.4) }), z = tk(q, [[0, 1], [o0 + 0.5, 1.02], [x.d + 0.3, 1.56]]);
+  return cam(z, [585, 640], R.out + yg.front + R.leaf + R.back + yg.hands + R.mid + o.front + c.front + c.hands + R.front + o.hands + R.light, [0, 0]);
+};
+// ---------------------------------------------------------------- 32 his feet, the old man, the ring
+const feetOf = (t, k, x, floor) => P("young", { x, y: floor - 6 * k, k, yaw: 0, floor, t, expr: "warm" });
+SH["32A"] = (t, x, q) => { const f = feetOf(t, 620, 545, 1250), R = HM.home("FEET", { t }); return cam(lerp(1.0, 1.07, sm(q / (x.f1 - x.f0))), [540, 1150], R.out + f.front + R.leaf + R.back + R.light); };
+SH["32B"] = (t, x, q) => { const R = HM.home("SLEEP", { t, open: 1, moon: 1 }), o = P("matteo", W("SLEEP", "matteo", { pose: "bed", wear: "night", age: 1, legs: false, t, expr: "sleepTalk", talk: 0.75 * Math.max(0, Math.sin(q * 11)) ** 0.7 * (1 - seg(q, 0.62, 0.72)), hands: { L: { free: true }, R: { free: true } } })); return cam(lerp(1.02, 1.05, sm(q)), [560, 930], R.out + R.leaf + R.back + R.mid + o.front + R.front + R.light); };
+SH["32C"] = (t, x, q) => {
+  const a = x.mark("turn32", 0) - x.f0, b = x.mark("turn32", 1) - x.f0, L = x.f1 - x.f0, v = V.RINGOFF, R = HM.home("RINGOFF", { t }), f = feetOf(t, 190, 620, 1420), u = q < a ? 0.1 + 0.12 * snap(q, -0.1, a) : q < b ? lerp(0.22, 0.86, tk(q, [[a, 0], [a + 0.75, 0.42], [a + 0.95, 0.42], [b - 0.25, 1]])) : lerp(0.86, 0.99, (q - b) / (L - b));
+  const T = PP.ringTurn({ x: v.lhand[0], y: v.lhand[1], k: v.lhand[2], rhand: v.rhand, u, t });
+  return cam(lerp(1.0, 1.12, sm(q / L)), [470, 1000], R.out + f.front + R.leaf + R.back + R.light + T.svg);
+};
+
+export const HAS = [22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32];
+export function draw(shot, t, x) { PP.resetIds?.(); const f = SH[`${shot}${x.framing ?? ""}`] ?? SH[shot] ?? SH[`${shot}A`]; return f(t, x, t - (x.f0 ?? x.t0)); }
