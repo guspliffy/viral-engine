@@ -119,13 +119,20 @@ SHOT[1] = (t, x) => {
 // 2 SHH + PIALIPS
 // =====================================================================================================================================
 const shhMove = (t, x, m, old) => { const s = x.s, k = s - m; return cam(lerp(1, 1.06, sm(s / 1.4)), [560, 1000], shhF({ t, old, drop: out3(s, -0.06, 0.35), up: seg(s, m - 0.05, m + 0.28), bride: { talk: x.talk(old ? "L29" : "L02", t), roll: tk(s, [[0.1, 11], [0.5, 6]]), look: tk(s, [[0, [-0.2, 0.8]], [0.5, [-0.45, 0.75]]]), past: undefined }, pia: { roll: 1.5 * bump(k, 0.1, 0.7) } }), 0, 0); };
+// the shadow of the gloved hand on the wall behind Pia: it has claws, and one finger too few. u 0 out of the picture .. 1 over her head
+function clawShadow(u, t) {
+  if (u < 0.01) return ""; const w = Math.sin(t * 5.3) * 7 + Math.sin(t * 8.9) * 4, dx = 900 * (1 - u), n = N2;
+  const finger = (b, j, e, wb) => { const nx = (p, q) => { const a = q[0] - p[0], c = q[1] - p[1], l = Math.hypot(a, c) || 1; return [-c / l, a / l]; }, A = nx(b, j), B = nx(j, e), P2 = (p, v, d) => `${n(p[0] + v[0] * d)} ${n(p[1] + v[1] * d)}`; return `M${P2(b, A, wb)}L${P2(j, A, wb * 0.86)}L${n(e[0])} ${n(e[1])}L${P2(j, B, -wb * 0.86)}L${P2(b, A, -wb)}Z`; };
+  const c = 1 + 0.12 * u, d = finger([800, 470], [560 - 40 * u, 300 + w], [250 - 60 * u, 420 + 60 * u + w], 34 * c) + finger([790, 540], [500 - 40 * u, 450 - w], [190 - 50 * u, 640 + 50 * u], 34 * c) + finger([830, 700], [640, 760 + w], [470 - 30 * u, 960], 27 * c) + finger([880, 440], [800, 250 - w], [640 - 20 * u, 130 + w], 30 * c);
+  return `<g transform="translate(${n(dx - 40)} ${n(150 + 120 * (1 - u))}) scale(1.08)" opacity=".74" fill="${mix(INK, M.scarfD ?? INK, 0.15)}" stroke="${INK}" stroke-width="26" stroke-linejoin="round"><path d="${d}M760 440C820 390 930 400 990 470L1400 700V980L960 800C880 790 800 730 770 640Z"/></g>`;
+}
 SHOT[2] = (t, x) => {
   if (x.framing === "A") return shhMove(t, x, mk(x, "shh2"), 0);
   // the glove that comes in is her LEFT one: its ring finger is empty, hangs flat and creased beside the others and swings
   const q = t - x.f0, d = x.f1 - x.f0, on = x.mark("lips2") - x.f0, W = (n) => x.word("L02", n) - x.f0, sec = W(3), lit = W(4), tap = bump(q, sec, 0.24) + bump(q, sec + 0.3, 0.24), dn = seg(q, lit - 0.04, lit + 0.14), gulp = bump(q, lit + 0.42, 0.42), inn = seg(q, on - 0.3, on + 0.06), trem = dn * (1 - seg(q, lit + 1.1, lit + 1.6));
   const R = kit("PIALIPS", t), p = P("pia", "PIALIPS", { t, pose: "near", x: 430 + 2.2 * trem * hz(t, 9), y: 868 + 7 * gulp, expr: ex(q, [[0, "afraid"], [lit, { name: "afraid", open: 1.05, low: 0.1, bi: 0.066 }, 0.2]]), sick: 0.5, blink: bump(q, 0.55, 0.16), look: tk(q, [[on, [0.8, 0.6]], [on + 0.25, [0.75, -0.75]], [lit - 0.04, [0.75, -0.75]], [lit + 0.14, [0.6, 0.98]]]), headYaw: 24 + 2.5 * hz(q, 1.7) * bump(q, on, 1.2), pitch: 6 * dn + 5 * gulp, idle: 0.5 * (1 - dn) });
   const m = p.at.mouth, k = 262, go = 1 - inn, ang = 196 - 8 * go, dir = 26, swing = (9 + 20 * pulse(q, on, 1.1, 0.02) + 12 * pulse(q, sec, 0.6) + 12 * pulse(q, sec + 0.3, 0.6)) * Math.sin(q * 7.4) + 16 * go, o = { k, ang, hand: "L", view: "back", gap: true, glove: true, swing, pose: { c: [0, 34, 40, 34], p: [3, 44, 40, 40], a: [3, 0, -6, -24], th: [[0, 0.5, 0.26], [0.3, 0.42, 0.42]], grip: [0.4, 0, 0.1] }, fdir: dir + 180 }, r0 = rigHand({ ...o, x: 0, y: 0 }).F[0].at(1), goal = [m[0] + 8 + 26 * tap + 760 * go, m[1] - 4 - 5 * tap + 300 * go], h = drawHand({ ...o, x: goal[0] - r0[0], y: goal[1] - r0[1] }), wr = h.at.wrist, cD = Math.cos(dir * PR.D2R), sD = Math.sin(dir * PR.D2R);
-  return cam(lerp(1, 1.12, sm(q / d)), [560, 1130], R.back + R.mid + p.front + p.hands + h.svg + BH.sleeveArt({ who: "bride", from: [wr[0] + cD * 0.3 * k, wr[1] + sD * 0.3 * k], dir, k }) + R.front + R.light);
+  return cam(lerp(1, 1.12, sm(q / d)), [560, 1130], R.back + clawShadow(out3(q, sec - 0.12, lit + 0.55), t) + R.mid + p.front + p.hands + h.svg + BH.sleeveArt({ who: "bride", from: [wr[0] + cD * 0.3 * k, wr[1] + sD * 0.3 * k], dir, k }) + R.front + R.light);
 };
 
 // =====================================================================================================================================
@@ -142,10 +149,10 @@ function ringNear({ x: X, y: Y, k, t, near }) {
 // half of her face is the thing (halfFace of the beast, with a jaw that drops and an eye that rolls): u the tear runs over, jaw 0..1, look of the dead eye, both in the glass
 function deadHalf({ u, t, x, y, k, yaw, jaw, eye, look, expr, roll = 0 }) {
   const e = clamp(u), a = bnHead({ who: "bride", x, y, k, yaw, expr, t, look, blink: 0, idle: 0, roll }); if (e < 0.004) return a.back + a.front;
-  const { curve, fillP, lineP, lens, clipIn, orient } = BE, C = BE.colsOf(1), b = BE.beastHead({ x: x + 0.02 * k, y: y + 0.05 * k, k: k * 1.08, roll, look: eye, open: lerp(0.34, 1.1, jaw), talk: 0.35 + 0.65 * jaw, t, C: { ...C, b: mix(C.b, C.l, 0.3) }, flowers: false }), N = 17, ed = lerp(0.62, 0.015, e);
+  const { curve, fillP, lineP, lens, clipIn, orient } = BE, gr = BE.grainDef(), C = BE.colsOf(1), b = BE.beastHead({ x: x + 0.02 * k, y: y + 0.05 * k, k: k * 1.08, roll, look: eye, open: lerp(0.34, 1.1, jaw), talk: 0.35 + 0.65 * jaw, t, C: { ...C, b: mix(C.b, C.l, 0.3) }, flowers: false }), N = 17, ed = lerp(0.62, 0.015, e);
   const Z = Array.from({ length: N + 1 }, (_, i) => { const v = i / N; return [x + k * (ed + 0.11 * (hash(i * 3.7) - 0.5) + (i % 2 ? 0.012 : -0.012) + 0.01 * Math.sin(t * 7 + i * 2) + 0.025 * Math.sin(v * 6)), y + k * lerp(-0.86, 1.08, v)]; }), cp = curve([...Z, [x + 1.7 * k, y + 1.3 * k], [x + 1.7 * k, y - 1.2 * k]], true, 0.3), In = Z.slice(4, 14), rag = In.concat([...In].reverse().map((q, i) => [q[0] - k * (0.012 + 0.03 * hash(i * 2.3)), q[1] + k * 0.01]));
   const s = 1.08 * k / 400, ex = x + 0.02 * k + (49 + eye[0] * 15) * s * 1.07, ey = y + 0.05 * k + (-51 + eye[1] * 15) * s, ball = `<circle cx="${N2(ex)}" cy="${N2(ey)}" r="${N2(0.05 * k)}" fill="${mix(C.needle, "#ffffff", 0.35)}" stroke="${INK}" stroke-width="${N2(0.008 * k)}"/><circle cx="${N2(ex + eye[0] * 0.01 * k)}" cy="${N2(ey + eye[1] * 0.01 * k)}" r="${N2(0.021 * k)}" fill="${INK}"/><circle cx="${N2(ex + 0.012 * k)}" cy="${N2(ey - 0.014 * k)}" r="${N2(0.008 * k)}" fill="#fff"/>`;
-  return BE.grainDef() + a.back + a.front + clipIn(cp, b.back + b.front + ball) + `<g opacity="${N2(seg(e, 0.05, 0.3))}">` + fillP(curve(orient(rag), true, 0.3), M.skinS) + lineP(curve(In, false, 0.3), INK, k * 0.012) + "</g>";
+  return gr + a.back + a.front + clipIn(cp, b.back + b.front + ball) + `<g opacity="${N2(seg(e, 0.05, 0.3))}">` + fillP(curve(orient(rag), true, 0.3), M.skinS) + lineP(curve(In, false, 0.3), INK, k * 0.012) + "</g>";
 }
 // her mouth with the lips drawn back, u 0..1: { back = the dark and the gums, front = the teeth, they lie over the finger }
 function bared(m, k, u) {
