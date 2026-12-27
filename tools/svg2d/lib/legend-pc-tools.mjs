@@ -23,14 +23,15 @@
 // wristGrab({ x, y, k, u, t, r, ang, from: [x, y], n }) -> { back, front }   21B / 22: x, y = the wrist, hand between the two. ang = where the forearm goes; from = where the twigs come from (default straight above).
 //     21B: u 0 -> 1 in 1.1 s; 22: u 1.   Either broom({ grab }) or wristGrab, not both.
 // gapLight({ x, y, w, gap, a }) = the line of fire light under the twigs (y = floor); a 0..1.
-// SHADOWS (one silhouette, two tones, multiply; put them on the wall / quilt, under people): clawShadow({ x, y, w, open 0..1, bend -1..1, t, foot: [x, y], a }) x, y, w = PP shadow | rakeShadow({ cx, y, w, u, folds, t, a }) -> { svg, at: { pegs: [{ x, tip, root }..6], bar } }
+// SHADOWS (one silhouette, two tones, multiply; put them on the wall / quilt, under people): clawShadow({ x, y, w, open 0..1, bend -1..1, t, foot: [x, y], a, ceil }) x, y, w = PP shadow; one bony hand, the longest finger bends over the ceiling's edge at y = ceil (default y - .455 w = right for QUESTION; -999 = none) | rakeShadow({ cx, y, w, u, folds, t, a }) -> { svg, at: { pegs: [{ x, tip, root }..6], bar } }
 //     31: y = the height of the peg TIPS at u 0; u adds -way px (way 700): keep u jerky with the scrape. cx 500, w 1180: pegs at ~20 / 213 / 406 / 598 / 790 / 983: set cx so that two pass Mom left and right.
 // sweptLine({ pts, w: px | [far, near], u 0..1, t }) the line in the snow (4, 6): pts from far to near.
 import * as PC from "./legend-pc-look.mjs";
-import { broom, braid, bow, pose, handleAt, windRound, drawTwig, strip, poly, line, curve, add, sm } from "./folklore/cast/pc-broom.mjs";
+import { broom, braid, bow, handleAt, windRound, drawTwig, strip, poly, line, curve, bs, add, sm } from "./folklore/cast/pc-broom.mjs";
 import { rake, teeth, stick } from "./folklore/cast/pc-rake.mjs";
 export { broom, braid, bow, handleAt, rake, teeth };
 const { M, E, hash, lerp, clamp, mix } = PC, J = (s, a = 1) => (hash(s) * 2 - 1) * a, r1 = (v) => Math.round(v * 10) / 10;
+const unitV = (v) => { const l = Math.hypot(v[0], v[1]) || 1; return [v[0] / l, v[1] / l]; };
 const SHADE = () => mix(M.logD ?? E.black, E.black, 0.45);
 
 // ---------- light
@@ -55,7 +56,7 @@ export function twigTips({ floor = 1240, gap = 22, k = 900, shiver = 0, up = 0, 
     const S = [0, 0.3, 0.55, 0.76, 0.9, 1], P = S.map((u, j) => [x + slant * (1 - u) + side * k * [0, 0.012, 0.05, 0.028, 0.03, 0][j] * (0.7 + 0.6 * hash(s + j)) + wv(j) * [0, 0, 2, 4, 5, 6][j], floor - gap - dz - H * (1 - u) - pull - (j > 2 ? (0.5 + 0.5 * wv(j)) * tr * 5 : 0)]);
     const rot = (m, an) => { const [ox, oy] = P[m], c = Math.cos(an), q = Math.sin(an); for (let j = m + 1; j < P.length; j++) { const dx = P[j][0] - ox, dy = P[j][1] - oy; P[j] = [ox + dx * c - dy * q, oy + dx * q + dy * c]; } };
     rot(2, cs * curl * 0.2); rot(3, cs * curl * 0.42); rot(4, cs * curl * 0.62); for (const p of P) p[1] = Math.min(p[1], floor - gap - dz);
-    list.push([z, drawTwig(P, [1, 0.94, 0.86, 0.7, 0.46, 0.1].map((v) => v * w0), { fill: mix(M.twigS, z < 0.4 ? M.twigD : M.twig, z < 0.4 ? 0.4 : 0.75), dark: z < 0.4 ? M.twigD : M.twigS, edge: z < 0.4 ? mix(M.twig, edge, 0.35) : edge, tip: M.twigD, ink: E.ink, lw: lw * lerp(0.75, 1, z), light, under: z < 0.4 ? null : under, det: 2, seed: s })]);
+    list.push([z, drawTwig(P, [1, 0.94, 0.86, 0.7, 0.46, 0.1].map((v) => v * w0), { fill: mix(M.twigS, z < 0.4 ? M.twigD : M.twig, z < 0.4 ? 0.4 : 0.75), dark: z < 0.4 ? M.twigD : M.twigS, edge: z < 0.4 ? mix(M.twig, edge, 0.35) : edge, tip: M.twigD, ink: E.ink, lw: lw * lerp(0.75, 1, z), light, under: z < 0.4 ? null : under, det: 2, seed: s, spurs: 1, maxY: floor - gap - dz })]);
     const T = P[5], hi = floor - dz - T[1], fa = clamp(1 - hi / 520); if (fa > 0) { const q = Math.sign(T[0] - light[0]) || 1, x0 = T[0] + q * hi * 0.9, y0 = floor - dz + 3; sh += `<path d="${strip([[x0 + q * k * 0.3, y0 + k * 0.05], [x0 + q * k * 0.14, y0 + k * 0.02], [x0, y0]], w0 * 0.5 * fa)}" fill="${E.black}" opacity="${r1(fa * 6) / 10}"/>`; }
   }
   back = gapLight({ x: 520, y: floor + 2, w: 1250, gap, a: a * lerp(1, 0.7, up) }) + `<g>${sh}</g>`;
@@ -70,13 +71,23 @@ export function wristGrab({ x, y, k = 540, u = 1, t = 0, r = 0.14 * k, ang = 0, 
 
 // ---------- shadows: one silhouette in two tones
 const tones = (d, a, col, soft, tr = "") => `<g ${tr} style="mix-blend-mode:multiply"><g opacity="${r1(a * 3.5) / 10}"><path d="${d}" fill="${col}" stroke="${col}" stroke-width="${r1(soft)}" stroke-linejoin="round"/></g><g opacity="${r1(a * 6.5) / 10}"><path d="${d}" fill="${col}"/></g></g>`;
-const soft = (P, w0) => { const n = P.length - 1, L = [], R = []; for (let i = 0; i <= n; i++) { const a = P[Math.max(0, i - 1)], b = P[Math.min(n, i + 1)], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, h = w0 / 2 * (1 - 0.86 * Math.pow(i / n, 1.5)); L.push([P[i][0] - (b[1] - a[1]) / l * h, P[i][1] + (b[0] - a[0]) / l * h]); R.push([P[i][0] + (b[1] - a[1]) / l * h, P[i][1] - (b[0] - a[0]) / l * h]); } return curve(L.concat(R.reverse()), true, 0.8); };
-export function clawShadow({ x, y, w, open = 1, bend = 0.75, t = 0, a = 1, foot = null, seed = 6, col = null } = {}) {
-  const k = w / 2.5, tie = [x - bend * w * 0.27, y + w * 0.3], ft = foot ?? [tie[0] - bend * k * 1.35, tie[1] + k * 2.9], p = pose({ tie, foot: ft, k, open: lerp(0.12, 0.84, sm(open)), claw: lerp(0.1, 1.3, sm(open)), lean: bend * 1.1, crawl: 0.35 * open, t, seed, lod: 1, len: lerp(1.5, 2.15, open) }), W = k * 0.105;
-  let d = ""; p.fan.forEach((q, i) => { if (i % 2) return; d += soft(q.P, W * (0.85 + 0.35 * hash(i))); q.forks.forEach((f) => { d += soft(f.P, W * 0.6); }); });
-  const at = (v, u) => add(add(tie, p.N, v), p.D, u), n = 14, H = Array.from({ length: n + 1 }, (_, i) => handleAt(tie, ft, k, i / n)), sd = (q) => H.map((c, i) => { const e = H[Math.min(n, i + 1)], b = H[Math.max(0, i - 1)], l = Math.hypot(e[0] - b[0], e[1] - b[1]) || 1, h = k * (0.06 + 0.12 * Math.max(0, 1 - i / 4)) * q; return [c[0] + (e[1] - b[1]) / l * h, c[1] - (e[0] - b[0]) / l * h]; });
-  const o1 = lerp(0.35, 1, open); d += curve([at(-p.R * 1.05, -0.05 * k), at(-p.R * 2.3 * o1, 0.4 * k), at(-p.R * 0.9, 0.5 * k), at(0, 0.72 * k), at(p.R * 0.9, 0.5 * k), at(p.R * 2.3 * o1, 0.4 * k), at(p.R * 1.05, -0.05 * k)].reverse(), true, 0.6) + curve(sd(-1).concat(sd(1).reverse()), true, 0.8);
-  return `<g>${tones(d, a, col ?? mix(SHADE(), "#584880", 0.25), k * 0.05)}</g>`;
+// one bony hand: a wide wrist from below, a palm, five long crooked fingers that arch over the people; the longest one climbs on over the edge of the ceiling (ceil: its y)
+const FING = [ // root on the palm [x, y], first angle (deg from up, + = the way it bends), the bend at each knuckle, length, width: thumb, then from the lowest to the longest
+  { r: [0.09, 0.09], a: 88, k: [26, 34, 26], L: 0.43, w: 0.082 }, { r: [0.1, 0.0], a: 58, k: [36, 40, 32], L: 0.66, w: 0.08 }, { r: [0.05, -0.07], a: 36, k: [38, 38, 34], L: 0.9, w: 0.084 }, { r: [-0.03, -0.1], a: 14, k: [40, 34, 36], L: 1.08, w: 0.08 }, { r: [-0.1, -0.07], a: -16, k: [30, 36, 30], L: 0.98, w: 0.07 }];
+export function clawShadow({ x, y, w, open = 1, bend = 0.75, t = 0, a = 1, foot = null, seed = 6, col = null, ceil = y - 0.455 * w } = {}) {
+  const o = sm(open), q = bend < 0 ? -1 : 1, am = 0.55 + 0.6 * Math.min(1, Math.abs(bend)), C = [x - q * 0.24 * w, y + 0.02 * w], ft = foot ?? [x - q * 0.36 * w, y + 1.15 * w], put = (u, v) => [C[0] + q * u * w, C[1] + v * w];
+  // over the edge of the ceiling it runs on towards us: the way changes there
+  const fold = (p) => { const h = Math.max(0, ceil - p[1]); return h ? [p[0] + q * h * 0.75, ceil - h * 0.8] : p; };
+  let d = ""; FING.forEach((f, i) => {
+    const br = Math.sin(t * 0.9 + i * 1.3) * 2.2 + Math.sin(t * 2.3 + i * 2.1) * 0.8, L = f.L * lerp(0.5, 1, o), seg = [0.36, 0.27, 0.21, 0.16], P = [], S = []; let an = lerp(f.a * 0.45 + 8, f.a, o), c = f.r.slice();
+    // each bone almost straight, a swollen knuckle between two, a thin crooked end
+    seg.forEach((g, j) => { if (j) an += f.k[j - 1] * am * lerp(1.5, 1, o) + br * (0.5 + 0.4 * j); const m = 4, l = L * g; for (let e = 0; e < m; e++) { const u = e / m, r = (an + (j ? -7 : 5) * Math.sin(Math.PI * u) * 1.2) * Math.PI / 180; P.push(c.slice()); S.push(f.w * [1.05, 0.72, 0.56, 0.4][j] * (e === 0 ? (j ? 1.2 : 1.5) : e === 1 ? 0.98 : e === 2 ? 0.8 : 0.92)); c = [c[0] + Math.sin(r) * l / m, c[1] - Math.cos(r) * l / m]; } }); P.push(c);
+    const Q = P.map((p) => fold(put(p[0], p[1]))), n = Q.length - 1, l = [], r = []; for (let j = 0; j < n; j++) { const A = Q[Math.max(0, j - 1)], B = Q[j + 1], D = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, h = S[j] * w / 2; l.push([Q[j][0] - (B[1] - A[1]) / D * h, Q[j][1] + (B[0] - A[0]) / D * h]); r.push([Q[j][0] + (B[1] - A[1]) / D * h, Q[j][1] - (B[0] - A[0]) / D * h]); } d += bs(l.concat([Q[n]]), r.reverse()); });
+  // palm, wrist and forearm: bony, wide, from below. Same winding as the fingers
+  const B0 = put(-0.02, 0.2), dw = unitV([ft[0] - B0[0], ft[1] - B0[1]]), nw = [dw[1], -dw[0]], arm = (u, h) => { const p = [lerp(B0[0], ft[0], u), lerp(B0[1], ft[1], u)]; return [p[0] + nw[0] * h * w, p[1] + nw[1] * h * w]; };
+  const right = [put(0.13, 0.02), put(0.16, 0.1), put(0.115, 0.17), arm(0.1, 0.09 * q), arm(0.3, 0.075 * q), arm(0.6, 0.1 * q), arm(1, 0.14 * q)], left = [arm(1, -0.14 * q), arm(0.6, -0.105 * q), arm(0.3, -0.08 * q), arm(0.1, -0.1 * q), put(-0.17, 0.13), put(-0.175, 0.0), put(-0.14, -0.09), put(-0.04, -0.135), put(0.07, -0.1)];
+  const palm = [...right, ...left], ar = palm.reduce((v, p, i) => { const n = palm[(i + 1) % palm.length]; return v + p[0] * n[1] - n[0] * p[1]; }, 0); d += curve(ar < 0 ? palm : palm.slice().reverse(), true, 0.9);
+  return `<g>${tones(d, a, col ?? mix(SHADE(), "#584880", 0.25), w * 0.02)}</g>`;
 }
 export function rakeShadow({ cx = 500, y = 1500, w = 1180, u = 0, way = 700, folds = 1, t = 0, a = 1, foot = 2100, col = null } = {}) {
   const Y = y - u * way, gap = w / 6, pw = w * 0.036, pl = w * 0.3, by = Y + pl, fx = (X, Q) => folds * (7 * Math.sin(Q / 88 + X / 260) + 2.5 * Math.sin(Q / 37 + X / 90 + 1)), fy = (X, Q) => folds * (9 * Math.sin(X / 118 + Q / 260) + 3 * Math.sin(X / 47 + 2)), P = (X, Q) => [X + fx(X, Q), Q + fy(X, Q)], pegs = []; let d = "";
