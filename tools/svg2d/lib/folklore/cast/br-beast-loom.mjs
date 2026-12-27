@@ -57,7 +57,7 @@ export function loomBody(o) {
   // arms. 0 = drawn in under the shoulders, 1 = out and down on both sides of the two people, a hand's width of air
   const ar = sm(0, 1, arms), bl = sin(t * .62) * 6, brr = sin(t * .57 + 1.4) * 6, jk = snatch > 0 ? sm(0, .07, snatch) * lerp(1, .5, sm(.5, 1, snatch)) : 0, mx = (a, b) => L2(a, b, ar);
   const SL = R([236, 452]), SR = R([904, 456]), EL1 = R([72 + bl * .4, 516]), ER1 = R([1004 - brr * .4, 534]);
-  const aL = limb(SL, mx([130, 760], EL1), mx([200, 940], [166 + bl * .5, 826]), mx([150, 1030], [62 + bl, 1022]), { C, out: -1, seed: 9, cloth: cl, curl: lerp(.7, .34, ar) + .04 * sin(t * .8 + 2), spread: lerp(.3, .78, ar), turn: lerp(0, -40, ar), hw: 124 });
+  const aL = limb(SL, mx([130, 760], EL1), mx([200, 940], [166 + bl * .5, 826]), mx([150, 1030], [94 + bl, 1000]), { C, out: -1, seed: 9, cloth: cl, curl: lerp(.7, .34, ar) + .04 * sin(t * .8 + 2), spread: lerp(.3, .78, ar), turn: lerp(0, -20, ar), hw: 124 });
   const aR = limb(SR, mx([980, 780], ER1), mx([900, 980], [908 - brr * .5, 906]), mx([960, 1080], [996 - brr + jk * 60, 1140 - jk * 80]), { C, out: 1, seed: 5, cloth: cl, curl: lerp(.7, .36, ar) + jk * .4 + .04 * sin(t * .9), spread: lerp(.3, .78, ar), turn: lerp(0, 42, ar), hw: 124 });
   far += [hemL, hemR].map((L, i) => B.spray(P(L).map(([x, y]) => [x + (i ? -26 : 26), y - 46]), { size: 20, seed: 4 + i, C: { ragD: cl.d, gold: mix(cl.g, cl.b, .35) }, wear: .3, n: 9 })).join("") + hem(hemL) + hem(hemR) + tf + aL.upper + aR.upper + aL.sleeve + aR.sleeve;
   // round the head a hood of wet black hair: the dark gap that lifts the face off the back
