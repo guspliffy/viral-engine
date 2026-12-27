@@ -159,7 +159,7 @@ one("kr-basket-creak", m1("shake18"), -21, 1.3, { take: 0, on: true, fo: 0.4 });
 // ==== 19: Mom nods; three small hops in the snow; the door is open
 cl(m1("nod19"), -32, 0, 0.4); one("wood-door-creak", m1("hop19", 0, 0) - 0.4, -26, 1.3, { take: 1, on: true, fo: 0.4 }); MK.hop19.forEach((t, i) => one("steps-snow-real", t, -17 - i, 0.3, { take: 2 + i, pre: "lowpass=f=3500,", fo: 0.1 }));
 // ==== 20: SLAM, the iron BOLT, the chair dragged, the bench; Elsa out of breath, almost laughing
-one("door-slam", m1("slam20"), -8, 1.0, { take: 2, near: true, fo: 0.4 }); KEY.push(["slam", m1("slam20"), "nr"]); one("ax-bolt", m1("bolt20") + 0.023, -16, 0.9, { take: 3, near: true, fo: 0.2 }); KEY.push(["bolt", m1("bolt20"), "nr"]);
+one("door-slam", m1("slam20"), -8, 0.45, { take: 2, near: true, fo: 0.15 }); KEY.push(["slam", m1("slam20"), "nr"]); one("ax-bolt", m1("bolt20"), -16, 0.35, { take: 3, near: true, fo: 0.1 }); KEY.push(["bolt", m1("bolt20"), "nr"]);
 one("chair-drag", m1("chair20"), -9, 1.0, { take: 0, near: true, fo: 0.3 }); one("chair-drag", m1("chair20") + 0.35, -17, 0.7, { take: 0, near: true, pre: rate(0.85), fo: 0.3 });
 one("breath-heavy", m1("slam20") + 0.4, -23, 1.9, { take: 0, on: true, fi: 0.1, fo: 0.4, near: true }); one("iz-noselaugh", m1("laugh20"), -27, 0.6, { take: 0, on: true, near: true });
 // ==== 21: silence, one creak; she grabs the broom; the twigs close round her wrist
