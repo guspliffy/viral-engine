@@ -19,6 +19,7 @@ const cases = [
   [{ wrist: [1500, 1180], tip: [1510, 1330] }, [], [], ""],                                     // out of shot: not judged
 ];
 let bad = 0;
+{ const h = handPx({ owner: "elsa", at: [500, 900] }), k = judge(h).map((f) => f.kind).join(" "); if (k !== "HAND_NO_WRIST" || popJudge(h, h).length) { bad++; console.error(`FAIL: a hand logged without a wrist got "${k}"`); } }   // Pesta, 28 Dec 2026: crashed before
 for (const [h, arms, heads, want] of cases) { const got = kinds(h, arms, heads); if (got !== want) { bad++; console.error(`FAIL: ${JSON.stringify(h)} got "${got}", want "${want}"`); } }
 const pk = (a, b) => popJudge(hand(a), hand(b)).map((f) => f.kind).join(" ");
 for (const [a, b, want] of [

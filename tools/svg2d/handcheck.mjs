@@ -20,6 +20,8 @@
 //   HAND_POP     the fingertip moves more than POP_PX, or the hand turns more than TURN_DEG, in 1/12 s inside one shot (hands are
 //                matched by owner and order, so only when the owner draws as many hands in both samples: give each hand an owner).
 //   HAND_SNAP    the pose changes (grip -> open) while the fingertip moves more than SNAP_PX in the same 1/12 s: a swap, not a grab.
+//   HAND_NO_WRIST a rig called logHand() without `wrist`: the hand can't be judged. Give it wrist and tip (28 Dec 2026, Pesta: one such
+//                close-up crashed this check, and with it the limb gate, for two composers at once).
 // Prints WARN lines and a summary; exit 0 (it warns, a person decides). "intended: <why>" goes in the pre-Sol list like the
 // other checks. Libs that draw hands and never log them are listed: those hands are NOT judged.
 import { resolve } from "node:path";
@@ -39,7 +41,7 @@ const first = (o) => String(o ?? "").split(/[.#:]/)[0];
 // a logged entry -> screen-space hand { owner, W, T, G, len, ... }
 export function handPx(h) {
   const W = scr(h, h.wrist), T = scr(h, h.tip ?? h.wrist), G = scr(h, h.grip ?? h.tip ?? h.wrist);
-  return { ...h, W, T, G, len: dist(W, T), headPx: h.headH ? h.headH * (h.k ?? 1) : null };
+  return { ...h, W, T, G, len: W ? dist(W, T) : 0, headPx: h.headH ? h.headH * (h.k ?? 1) : null };
 }
 export function armPx(a) {
   return { ...a, S: scr(a, a.shoulder), E: scr(a, a.elbow), Wr: scr(a, a.wrist), headPx: a.headH ? a.headH * (a.k ?? 1) : null };
@@ -78,7 +80,8 @@ export function matchArm(hand, arms) {
 // one hand in one draw -> findings [{ kind, text, v }]
 export function judge(hand, arms = [], heads = [], w = 1080, h = 1920) {
   const out = [];
-  if (!hand.W || !(inFrame(hand.W, w, h) || inFrame(hand.T, w, h))) return out;   // a hand out of shot is not judged
+  if (!hand.W) return [{ kind: "HAND_NO_WRIST", text: "logged without a wrist, so it is NOT judged: give logHand() wrist and tip", v: 1 }];
+  if (!(inFrame(hand.W, w, h) || inFrame(hand.T, w, h))) return out;   // a hand out of shot is not judged
   const arm = matchArm(hand, arms), joined = arm || hand.arm === true;
   if (!joined && !hand.cover) out.push({ kind: "HAND_ALONE", text: `no arm meets the wrist at (${f2(hand.W[0])}, ${f2(hand.W[1])}): join it to a sleeve or set cover: "<what hides the wrist>"`, v: hand.len });
   if (arm && !hand.cover && hand.len > 0) {
@@ -103,6 +106,7 @@ export function judge(hand, arms = [], heads = [], w = 1080, h = 1920) {
 
 // the same hand in two draws 1/12 s apart -> HAND_POP / HAND_SNAP
 export function popJudge(a, b) {
+  if (!a.W || !b.W) return [];
   const out = [], d = dist(a.T, b.T), tr = a.len > 0 && b.len > 0 ? turn(angOf(a.W, a.T), angOf(b.W, b.T)) : 0;
   if (d > POP_PX) out.push({ kind: "HAND_POP", text: `fingertip moves ${f2(d)} px in 1/12 s (limit ${POP_PX})`, v: d });
   else if (tr > TURN_DEG) out.push({ kind: "HAND_POP", text: `hand turns ${f2(tr)} deg in 1/12 s (limit ${TURN_DEG})`, v: tr });
@@ -140,7 +144,7 @@ export async function handcheck(boardPath, { every = 0, libs = [] } = {}) {
       const tb = popPartner(t, sh, S.CUTS);
       if (tb !== null) {
         const B = logsAt(S, tb);
-        for (const [key, a] of A.hands) { const o = key.replace(/#\d+$/, ""), b = B.count[o] === A.count[o] ? B.hands.get(key) : null; if (b && (inFrame(a.T, w, h) || inFrame(b.T, w, h))) for (const f of popJudge(tb > t ? a : b, tb > t ? b : a)) add(sh.id, Math.min(t, tb), f.kind, key, f.text, f.v); }
+        for (const [key, a] of A.hands) { const o = key.replace(/#\d+$/, ""), b = B.count[o] === A.count[o] ? B.hands.get(key) : null; if (b && a.W && b.W && (inFrame(a.T, w, h) || inFrame(b.T, w, h))) for (const f of popJudge(tb > t ? a : b, tb > t ? b : a)) add(sh.id, Math.min(t, tb), f.kind, key, f.text, f.v); }
       }
     }
   }
