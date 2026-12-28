@@ -74,20 +74,28 @@ const FR = {};
 FR["1"] = (t, x, s, at, D) => {
   const RK = { tie: [846, 560], foot: [764, 2050], k: 492 }, sw = wd(x, "L01", "sweep,"), rk = wd(x, "L01", "rake?"), SK = [[545, 890, 330], [200, 1300, 190], [800, 1340, 150]], R = OU.out("FACE0", { t: t + 0.6, our: [960, 716], skip: SK }), ti = seg(s, at("tilt1"), D);
   const look = tk(s, [[rk - 0.06, [0, -0.25]], [rk + 0.04, [0.72, -0.3]], [rk + 0.24, [0.72, -0.3]], [rk + 0.36, [0, -0.25]]]);
-  const g = girl("FACE0", { t, pose: "stand", rake: RK, expr: "sweet", talk: x.talk("L01", t), look, roll: V.FACE0.who.girl.roll - 2 * ti });
-  const b = PT.broom({ ...V.FACE0.broom, len: 2.15, open: 0.94 + 0.12 * seg(s, sw, sw + 0.35), claw: 1 - 0.14 * seg(s, sw, sw + 0.35), lean: 1, crawl: 0.25, light: [-60, 1500], rim: E.rimIce, t }), r = PT.rake({ ...RK, light: [-60, 1500] });
+  const op1 = seg(s, sw - 0.12, sw + 0.2), dn = seg(s, sw - 0.02, sw + 0.38), B0 = V.FACE0.broom, BR = { ...B0, tie: [B0.tie[0] + 105 * dn, B0.tie[1] + 30 * dn] };   // at "sweep" the hand over her opens wide and comes down: first the fingers spread, then they bend
+  const g = girl("FACE0", { t, pose: "stand", rake: RK, broom: BR, expr: "sweet", talk: x.talk("L01", t), look, roll: V.FACE0.who.girl.roll - 2 * ti });
+  const b = PT.broom({ ...BR, len: 2.15 + 0.25 * dn, open: 0.94 + 0.3 * op1, claw: 1 - 0.3 * op1 * (1 - dn) + 0.45 * dn, lean: 1, crawl: 0.25, light: [-60, 1500], rim: E.rimIce, t }), r = PT.rake({ ...RK, light: [-60, 1500] });
   // one big flake sails down and comes to rest on her lash, on one of the three that never melt
   const fu = clamp((s - 0.12) / 0.95), lx = g.at.eyeL[0] - 0.2 * V.FACE0.who.girl.k, ly = g.at.eyeL[1] - 0.012 * V.FACE0.who.girl.k, land = fu > 0 && s < 1.22 ? op(G.flake(lx + 150 * (1 - fu) * Math.cos(fu * 5) - 40 * (1 - fu), lerp(330, ly, fu ** 1.15), lerp(34, 21, fu), 40 * (1 - fu)), clamp(fu * 8) * clamp((1.22 - s) / 0.12)) : "";
-  return cam(lerp(1, 1.05, sm(s / D)), [540, 860], R.back + glow(1020, 1560, 620, 900, M.sky, 0.6, "multiply") + drift(t + 3) + g.back + b.svg + r.svg + g.front + R.mid + glow(560, 1560, 330, 330, M.shawS, 0.75, "multiply") + doorLight(10, 1430, 600, 960, 0.85) + glow(400, 1060, 260, 260, M.win, 0.4, "soft-light") + g.hands + land + R.front + R.light);
+  return cam(lerp(1, 1.12, sm(s / D)), [540, 860], R.back + glow(1020, 1560, 620, 900, M.sky, 0.6, "multiply") + drift(t + 3) + g.back + b.svg + r.svg + g.front + R.mid + glow(560, 1560, 330, 330, M.shawS, 0.75, "multiply") + doorLight(10, 1430, 600, 960, 0.85) + glow(400, 1060, 260, 260, M.win, 0.4, "soft-light") + g.hands + land + R.front + R.light);
 };
 // ---------------------------------------------------------------- 2 NEIGH: kind for one breath
-FR["2"] = (t, x, s, at, D) => {
-  const q = V.NEIGH.shadow, o = clamp((s - at("claw2", 0)) / (at("claw2", 1) - at("claw2", 0))), sh = PT.clawShadow({ x: q[0] - 20, y: q[1] - 40, w: q[2] * 1.12, open: o, bend: -0.7, t, ceil: -999 }) + PT.clawShadow({ x: q[0] - 20, y: q[1] - 40, w: q[2] * 1.12, open: o, bend: -0.7, t, ceil: -999, a: 0.5 });
-  const R = OU.out("NEIGH", { t, shadows: [sh] }), u = lerp(0.25, 1, seg(s, 0, 0.7));
-  const n = man("neighbour", "NEIGH", "neighbour", { t, pose: "bendDoor", u, expr: { from: "kind", to: "melt", u: seg(s, 0, 0.3) }, look: [-0.5, 0.6], talk: x.talk("L02", t), light: 1 });
-  const g = girl("NEIGH", { t, pose: "back" }), b = PT.broom({ ...V.NEIGH.broom, open: 0.75, claw: 0.5, lean: 0.4, crawl: 0.3, light: [600, 1000], t });
-  return cam(lerp(1, 1.05, sm(s / D)), [640, 760], R.back + n.front + n.hands + R.mid + g.back + b.svg + g.front + g.hands + R.front + R.light);
+// what stands between us and the light: nearly black, a warm thin rest of its own colours
+const backlit = (svg, k = 0.34) => { const id = PC.uid("sab"); return `<filter id="${id}" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="linear" slope="${k}"/><feFuncG type="linear" slope="${(k * 0.82).toFixed(3)}"/><feFuncB type="linear" slope="${(k * 0.95).toFixed(3)}"/></feComponentTransfer></filter><g filter="url(#${id})">${svg}</g>`; };
+// one picture for the end of 1 (she asks) and for 2 (the answer): only the camera steps nearer at the cut
+const neigh = (t, x, z, o, roll, n) => {
+  const q = V.NEIGH.shadow, c = { x: q[0] - 20, y: q[1] - 40, w: q[2] * 1.12, open: o, bend: -0.7, t, ceil: -999 }, R = OU.out("NEIGH", { t, shadows: [PT.clawShadow(c) + PT.clawShadow({ ...c, a: 0.5 })] });
+  const m = man("neighbour", "NEIGH", "neighbour", { t, pose: "bendDoor", light: 1, ...n }), RK = { tie: [350, 1080], foot: [325, 2300], k: 400 };
+  const g = girl("NEIGH", { t, pose: "back", roll }), b = PT.broom({ ...V.NEIGH.broom, open: 0.75, claw: 0.5, lean: 0.4, crawl: 0.3, light: [600, 1000], t });
+  return cam(z, [660, 1000], R.back + m.front + m.hands + R.mid + backlit(PT.rake({ ...RK, light: [700, 900] }).svg) + g.back + backlit(b.svg, 0.42) + g.front + g.hands + R.front + R.light);
 };
+FR["1B"] = (t, x, s, at, D) => {
+  const rk = wd(x, "L01", "rake?"), so = seg(s, rk - 0.1, rk + 0.35), WOW = { name: "kind", open: 1.22, low: 0, bi: 0.052, bo: 0.026, ba: 0.03, mo: 0.05, mr: 0.75, ms: 0.05, mw: 0.72, cheek: 0, fold: 0.2 };
+  return neigh(t, x, lerp(1, 1.05, sm(s / D)), 0, -7 * seg(s, 0.1, 0.8), { u: 0, expr: { from: WOW, to: "kind", u: so }, look: [-0.5, 0.6], roll: V.NEIGH.who.neighbour.roll + 7 * (1 - so) });
+};
+FR["2"] = (t, x, s, at, D) => neigh(t, x, lerp(1.16, 1.22, sm(s / D)), clamp((s - at("claw2", 0)) / (at("claw2", 1) - at("claw2", 0))), -7, { u: seg(s, at("bend2"), at("bend2") + 0.75), expr: { from: "kind", to: "melt", u: seg(s, 0, 0.3) }, look: [-0.5, 0.6], talk: x.talk("L02", t) });
 // ---------------------------------------------------------------- 3 SMILE: on, past where a mouth ends; the broom turns over
 FR["3"] = (t, x, s, at, D) => {
   const R = OU.out("SMILE", { t }), w = G.late(clamp((s - at("wide3", 0)) / (at("wide3", 1) - at("wide3", 0)))), a0 = at("turn3", 0), a1 = at("turn3", 1), u = seg(s, a0, a1) ** 1.15, ant = -5 * seg(s, a0 - 0.2, a0 + 0.12) * (1 - seg(s, a0 + 0.12, a0 + 0.4));
@@ -107,14 +115,15 @@ FR["4A"] = (t, x, s, at, D) => {
 };
 FR["4B"] = (t, x, s, at, D) => {
   const s0 = at("stroke", 1), e = seg(s, s0, s0 + 0.55), v = s > s0 && s < s0 + 0.55 ? Math.sin(Math.PI * (s - s0) / 0.55) : 0, B0 = V.HOUSE.broom, X = lerp(70, -10, e), T = { ...B0, tie: [B0.tie[0] + 20 + X, B0.tie[1] - 8 * v], foot: [B0.foot[0] + X * 0.2, B0.foot[1]] };
-  const R = OU.out("HOUSE", { t, lights: { door: OU.lightAt(t, x.mark("dark", 1)), winL: OU.lightAt(t, x.mark("dark", 2)), winR: 0 }, smoke: OU.lightAt(t, x.mark("dark", 2), 0.6) });
+  const R = OU.out("HOUSE", { t, watcher: 1, lights: { door: OU.lightAt(t, x.mark("dark", 1)), winL: OU.lightAt(t, x.mark("dark", 2)), winR: 0 }, smoke: OU.lightAt(t, x.mark("dark", 2), 0.6) });
   const p0 = V.HOUSE.who.girl, z0 = 0.62, un = ([a, c]) => [p0.x + (a - p0.x) / z0, p0.y + (c - p0.y) / z0], g = girl("HOUSE", { t, k: p0.k / z0, yaw: 180, bodyYaw: 176, pose: "back", broom: { tie: un(T.tie), foot: un(T.foot), k: T.k / z0 }, sway: v * 0.6 }), small = `<g transform="translate(${f1(p0.x * (1 - z0))} ${f1(p0.y * (1 - z0))}) scale(${z0})">${g.back}${g.front}${g.hands}</g>`, b = PT.broom({ ...T, floor: 1545, gap: 0, reach: 1, drag: [40 * v, 0], t });
   const d1 = at("dark", 1), d2 = at("dark", 2);
-  return cam(lerp(1, 1.05, sm(s / D)), [540, 1130], R.back + track([[790, 1520], [620, 1540], [430, 1546]], [46, 56], e, 9) + b.svg + small + puffs(520, 1540, clamp((s - s0 - 0.1) / 0.7), -1, 9, 0.35) + suck([540, 1080], [560, 1500], clamp((s - d1 + 0.12) / 0.45), 8, 5, [60, 110]) + suck([285, 1030], [540, 1490], clamp((s - d2 + 0.12) / 0.5), 6, 4, [36, 40]) + R.mid + R.front + R.light);
+  return cam(lerp(1.46, 1.56, sm(s / D)), [260, 1290], R.back + track([[790, 1520], [620, 1540], [430, 1546]], [46, 56], e, 9) + b.svg + small + puffs(520, 1540, clamp((s - s0 - 0.1) / 0.7), -1, 9, 0.35) + suck([540, 1080], [560, 1500], clamp((s - d1 + 0.12) / 0.45), 8, 5, [60, 110]) + suck([282, 1020], [540, 1490], clamp((s - d2 + 0.12) / 0.5), 7, 4, [48, 52]) + R.mid + R.front + R.light);
 };
 // ---------------------------------------------------------------- 5 WINDOW: Elsa sees it; the girl sees her
-const glassGirl = (o) => { const p = V.WINDOW.who.girlGlass, G0 = { x: p.x, y: 1000, k: 235 }, g = G.girl({ ...p, at: "WINDOW", pose: "wave", ...G0, ...o }); return glow(455, 1100, 190, 210, M.snowL, 0.85) + g.back + g.front + g.hands; };
-const win = (t, x, z, c, dx, dy, el, gl) => { const R = OU.out("WINDOW", { t }), e = man("elsa", "WINDOW", "elsa", { t, pose: "handsMouth", light: 1, ...el }); return cam(z, c, R.back + e.front + e.hands + R.glass({ body: glassGirl({ t, ...gl }) }) + breath(612, 1010, 120, el.fog ?? 0) + R.front + R.light, dx, dy); };
+const BW = { tie: [150, 812], foot: [168, 1640], k: 215 };   // her broom in the mirror of the panes
+const glassGirl = (o) => { const p = V.WINDOW.who.girlGlass, G0 = { x: 282, y: 1000, k: 235 }, b = PT.broom({ ...BW, open: 0.8, claw: 0.5, lean: 0.5, crawl: 0.3, t: o.t }), g = G.girl({ ...p, at: "WINDOW", pose: "wave", ...G0, ...o, hands: { left: { ...gripAt(BW, 1190), over: true }, ...o.hands } }); return glow(300, 1080, 190, 230, M.skyL, 0.7) + g.back + b.svg + g.front + g.hands; };
+const win = (t, x, z, c, dx, dy, el, gl) => { const R = OU.out("WINDOW", { t }), e = man("elsa", "WINDOW", "elsa", { t, pose: "handsMouth", light: 1, ...el }); return cam(z, c, R.back + e.front + e.hands + R.glass({ mirror: 1, near: seg(gl.u, 0.25, 0.9), body: glassGirl({ t, expr: { from: "sweet", to: "wide", u: seg(gl.u, 0.3, 1) }, ...gl }) }) + breath(612, 1010, 120, el.fog ?? 0) + R.front + R.light, dx, dy); };
 FR["5A"] = (t, x, s, at, D) => { const h = at("hands5"), u = snap(s, h, h + 0.24); return win(t, x, lerp(1, 1.05, sm(s / D)), [600, 860], 0, 0, { u, expr: { from: "frozen", to: "horror", u: seg(s, 0, 0.3) }, look: [-0.35, 0.4], pitch: -3 * pulse(s, h, 0.3), fog: clamp((s - h - 0.35) / 1.2) }, { u: 0, hands: { right: { at: [272 + 0.47 * 235, 1000 + 2.1 * 235], pose: "flat", dir: 84 } } }); };
 FR["5B"] = (t, x, s, at, D) => {
   const a = at("twist5", 0), b = at("twist5", 1), w = at("wave5"), up = seg(s, w - 0.1, w + 0.32), Z = lerp(1.2, 1.36, sm(s / 0.55));
@@ -213,7 +222,7 @@ FR["13B"] = (t, x, s, at, D) => {
 };
 
 // ---------------------------------------------------------------- the door to the board
-const BY = { 1: [["1"]], 4: { SWEEP: "4A", HOUSE: "4B" }, 5: { A: "5A", B: "5B" }, 8: { OPEN: "8A", COMEIN: "8B" }, 10: { A: "10A", B: "10B" }, 11: { A: "11A", B: "11B" }, 12: { ASK: "12A", SPOON: "12B" }, 13: { PULL: "13A", HANDS13: "13B" } };
+const BY = { 1: { FACE0: "1", ASK0: "1B" }, 4: { SWEEP: "4A", HOUSE: "4B" }, 5: { A: "5A", B: "5B" }, 8: { OPEN: "8A", COMEIN: "8B" }, 10: { A: "10A", B: "10B" }, 11: { A: "11A", B: "11B" }, 12: { ASK: "12A", SPOON: "12B" }, 13: { PULL: "13A", HANDS13: "13B" } };
 export const HAS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13];
 export function draw(shot, t, x) {
   PEO.resetIds(); const id = BY[shot]?.[x.framing] ?? String(shot), a = x.f0 ?? x.t0, b = x.f1 ?? x.t1;
