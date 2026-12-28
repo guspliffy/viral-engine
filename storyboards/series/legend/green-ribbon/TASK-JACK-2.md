@@ -17,3 +17,11 @@ design/ref/k1-first-v2.jpg (his head, asleep) and design/ref/s2-cast.jpg (his he
 5. The proof sheet: asleep, awake beside the paintings (at least 700 px each), then frightened, laughing, screaming, side, back, from below, from above, on his own left shoulder.
 ## Finished when
 match.mjs on both cuts shows colour under 12 and detail over 75 %, and no view has a loose line, a gap or a second edge. Not reached after six tries at one step: stop and report the numbers.
+## Step 6, after the first look (16:55): hair and small things
+1. Lock ends are blunt like paint brushes. Every lock must thin out and end in a soft bent point.
+2. Awake, the hair stands off the sides of the head like a mop: let it lie close at the temples and over the top half of the ears, short at the nape.
+3. The ends have black caps. Remove them: the ink outline is one line round the lock, thicker below, thin on top.
+4. Brows: no spikes along the upper edge; three or four fine hairs at the inner end only, as in the painting.
+5. Asleep: the flat brown leaf above the ear and the black step at the temple are faults. Hair swept back from a high free forehead; the ear lower and further back; closed eyes are ONE clean line each, slanting down to the outside.
+6. Nose: a thin line on one side, never a black bar.
+7. Stubble asleep: hairs denser and longer along the jaw, as in the painting; fine skin grain.
