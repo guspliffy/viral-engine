@@ -13,7 +13,8 @@ import * as G from "./legend-pc-girl.mjs";
 import * as PT from "./legend-pc-tools.mjs";
 import * as PEO from "./legend-pc-people.mjs";
 import { drawTwig } from "./folklore/cast/pc-broom.mjs";
-import { cloth } from "./folklore/cast/pc-girl-body.mjs";
+import { gownHem } from "./folklore/cast/pc-girl-body.mjs";
+import * as GH from "./folklore/cast/pc-girl-head.mjs";
 const { M, E, INK, mix, hash } = PC, V = PP.VIEWS;
 
 // ---------------------------------------------------------------- movement
@@ -76,7 +77,7 @@ FR.CHAIR = ({ t, s, d, x, at }) => {
   const F = [[B0.tie[0] - 4, B0.tie[1] - 40], [B0.tie[0] - 30, 250], [B0.tie[0] - 120, 200 + 40 * dn], [q[0] + 34, lerp(230, 320, dn)], [q[0] + 6, q[1] - 170], [q[0] + 22, q[1] - 74], [q[0] + 2, q[1]], [q[0] - 34, q[1] - 12 + 10 * (1 - lift)]];
   const lock = lift > .01 ? `<path d="M${f1(cr0[0] - 34)} ${f1(cr0[1] + 34)}C${f1(cr0[0] - 60)} ${f1(cr0[1] - 14 * lift)} ${f1(q[0] - 60 * lift)} ${f1(q[1] + 4)} ${f1(q[0] + 2)} ${f1(q[1] - 2)}C${f1(q[0] + 34)} ${f1(q[1] + 8)} ${f1(cr0[0] + 46)} ${f1(cr0[1] - 8)} ${f1(cr0[0] + 38)} ${f1(cr0[1] + 30)}" fill="none" stroke="${INK}" stroke-width="17" stroke-linecap="round"/><path d="M${f1(cr0[0] - 34)} ${f1(cr0[1] + 34)}C${f1(cr0[0] - 60)} ${f1(cr0[1] - 14 * lift)} ${f1(q[0] - 60 * lift)} ${f1(q[1] + 4)} ${f1(q[0] + 2)} ${f1(q[1] - 2)}C${f1(q[0] + 34)} ${f1(q[1] + 8)} ${f1(cr0[0] + 46)} ${f1(cr0[1] - 8)} ${f1(cr0[0] + 38)} ${f1(cr0[1] + 30)}" fill="none" stroke="${M.honeyL}" stroke-width="9" stroke-linecap="round"/>` : "";
   const gi = kid("CHAIR", { t, pose: "touchHair", expr: ex(s, [[0, "sweet"], [th - .4, "watch", .3]]), u: G.late(clamp((s - th + 1.35) / 1.35)), look: [.6, -.15] });
-  const el = man("elsa", "CHAIR", R, { t, pose: "low", yaw: lerp(-20, 30, seg(s, lk - .28, lk + .06)), pitch: lerp(4, -12, seg(s, lk - .2, lk + .1)), expr: ex(s, [[0, "calm"], [lk - .1, "dread", .2]]), look: tk(s, [[0, [-.6, -.1]], [lk - .42, [-.6, -.1]], [lk - .26, [.5, -.4]], [lk, [.6, -.95]]]) });
+  const el = man("elsa", "CHAIR", R, { t, pose: "low", yaw: lerp(-20, 30, seg(s, lk - .28, lk + .06)), pitch: lerp(4, -12, seg(s, lk - .2, lk + .1)), terror: seg(s, lk - .16, lk + .06), shake: .5 * seg(s, lk, lk + .2), expr: ex(s, [[0, { name: "calm", ms: .02, open: 1 }], [lk - .2, { name: "horror", mo: .085, bi: .075, kn: .4, ms: -.4, mw: .82 }, .2]]), look: tk(s, [[0, [-.6, -.1]], [lk - .42, [-.6, -.1]], [lk - .26, [.5, -.4]], [lk, [.6, -.95]]]) });
   const b = PT.broom({ ...B0, ...LEAN, claw: 1, lean: -.8, light: R.at.fire, t });
   return cam(tk(s, [[0, 1], [lk - .12, 1.04], [d + .1, 1.42]]), [770, 600], R.back + b.svg + R.mid + mo.front + mo.hands + lock + finger(F, 40, R.at.fire, 7) + R.front + gi.svg + el.front + el.hands + R.light);
 };
@@ -134,11 +135,13 @@ FR.SEE = ({ t, s, d, at }) => {
   return cam(lerp(1, 1.08, sm(s / d)), [300, 900], leanPic(R, el, g(br.svg, lerp(-230, 0, seg(s, -.35, .55)))));
 };
 FR.WRIST = ({ t, s, d, at }) => {
-  const g0 = at("grab21", 0), g1 = at("grab21", 1), u = clamp((s - g0) / (g1 - g0)), R = RM.room("WRIST", { t, fire: .9 }), F = V.WRIST.fireAt, held = seg(s, g0 + .5, g1);
-  const tug = tk(s, [[0, 0], [.1, .1], [g0, 1], [g0 + .5, .85], [g1, .25], [g1 + .16, .42], [d, .2]]), sh = .25 + .75 * held, H = PEO.wristHand({ u: 1, t, shake: sh * .8, x: 520, y: 1010, k: 360 });
-  const br = PT.broom({ tie: [620, -560], foot: [470, 2150], k: 900, light: F, t }), wr = PT.wristGrab({ x: H.at.wrist[0], y: H.at.wrist[1], k: 640, r: H.at.wristW * .55, ang: H.at.arm - 180, from: [630, -140], u, t, n: 5, light: F });
-  const all = br.parts.handle + H.back + br.parts.grabBack ?? ""; void all;
-  return cam(lerp(1, 1.07, sm(s / d)), [600, 1000], (R.back ?? "") + (R.mid ?? "") + g(wr.back + H.back + br.parts.handle + H.front + wr.front, -95 * tug, 26 * tug, -5 * tug, [540, 1960]) + (R.front ?? "") + (R.light ?? ""));
+  const g0 = at("grab21", 0), g1 = at("grab21", 1), R = RM.room("WRIST", { t, fire: .9 }), F = V.WRIST.fireAt, held = seg(s, g0 + .5, g1);
+  // she rams the end of the handle down into the flames, the whole picture goes with her; the first twig comes over her hand: dead stop; then one after the other
+  const u = tk(s, [[g0 - .1, 0], [g0 + .1, .4], [g0 + .3, .42], [g1, 1]], (q) => q), go = s < g0 ? tk(s, [[0, -.3], [.12, -.42]]) + 1.42 * clamp((s - .12) / (g0 - .12)) ** 2.2 : 1, tug = go - .14 * hit(s, g0 + .02, g0 + .1) - .5 * seg(s, g0 + .55, g1) + .16 * pulse(s, g1, .4, .12), stop = shake(s, g0 + .02, 13, .22), sh = .25 + .75 * held, H = PEO.wristHand({ u: 1, t, shake: sh * .8 * seg(s, g0 + .15, g0 + .4), x: 520, y: 1010, k: 360 });
+  const br = PT.broom({ tie: [640, -560], foot: [450, 1640], k: 900, light: F, t }), wr = PT.wristGrab({ x: H.at.wrist[0], y: H.at.wrist[1], k: 640, r: H.at.wristW * .55, ang: H.at.arm - 180, from: [630, -140], u, t, n: 5, light: F });
+  let sp = ""; const q = s - g0 + .1; if (q > 0 && q < 1.3) for (let i = 0; i < 22; i++) { const l = .5 + .8 * hash(i * 3.3), v = q / l; if (v >= 1) continue; const an = -Math.PI * (.12 + .76 * hash(i * 1.7)), r = (260 + 520 * hash(i * 5.1)) * (1 - (1 - v) ** 2), z = (4 + 7 * hash(i * 7.7)) * (1 - v); sp += `<circle cx="${f1(300 + Math.cos(an) * r)}" cy="${f1(1640 + Math.sin(an) * r + 160 * v * v)}" r="${f1(z)}"/>`; }      // sparks where it goes in
+  const low = PR.flames({ x: 300, y: 1940, w: 620, h: 420 + 150 * pulse(s, g0 - .06, .7, .1), t: t + 2, fire: .95, logs: false, seed: 9 });
+  return cam(lerp(1, 1.07, sm(s / d)), [600, 1000], (R.back ?? "") + (R.mid ?? "") + g(wr.back + H.back + br.parts.handle + H.front + wr.front, -150 * tug, 135 * tug, -5 * tug, [540, 1960]) + low + (sp ? `<g fill="${E.flameL}">${sp}</g>` : "") + (R.front ?? "") + (R.light ?? ""), -46 * clamp(go) * (1 - .8 * seg(s, g0 + .1, g0 + .9)) + stop[0], 30 * clamp(go) * (1 - .8 * seg(s, g0 + .1, g0 + .9)) + stop[1]);
 };
 // ---------------------------------------------------------------- 22 there
 FR.BEHIND = ({ t, s, d, x, at }) => {
@@ -146,8 +149,8 @@ FR.BEHIND = ({ t, s, d, x, at }) => {
   const gi = kid("BEHIND", { t, pose: "wood", expr: ex(s, [[0, "still"], [say0(x, "L23") - .06, "ask", .12], [v1, "still", .2]]), talk: x.talk("L23", t), look: tk(s, [[0, [-.5, 0]], [v1, [-.5, 0]], [v1 + .1, [-.1, 0]]]) }), W = gi.at.wood;
   const HH = PT.broom({ ...BB, t }).at.handle(.4), el = man("elsa", "BEHIND", R, { t, pose: "wristHeld", x: 392, hands: { L: { at: HH, z: .95, pose: "fist", aim: [-.35, -.9, .1], palm: [-.6, 0, .7], pole: [-.5, 1, 0] } }, yaw: lerp(-6, 40, he), roll: -4 * he, expr: ex(s, [[0, "frozen"], [tu, "dread", .25]]), terror: seg(s, tu, tu + .3), look: tk(s, [[0, [-.7, .3]], [tu, [-.7, .3]], [tu + .13, [.95, 0]]]) });
   const br = PT.broom({ ...BB, open: .9, claw: .5, lean: .5, crawl: .15, light: R.at.fire, t, grab: { at: el.at.wristL ?? V.BEHIND.wrist, u: 1, r: 44, ang: 25, n: 4 } });
-  const q = s - w, fall = q < 0 ? "" : PR.log({ x: W[0] + 150 + 70 * q, y: W[1] - 40 + 90 * q + 2600 * q * q, w: 300, r: 12 + 190 * q, seed: 4 });
-  return cam(lerp(1, 1.06, sm(s / d)), [560, 860], R.back + R.mid + gi.back + PR.woodArm({ x: W[0], y: W[1], w: W[2] }) + gi.front + gi.hands + fall + el.front + br.back + el.hands + br.front + R.front + R.light, ...shake(s, w + .35, 5, .2));
+  const q = s - w, fall = q < 0 ? "" : PR.log({ x: W[0] + 150 + 70 * q, y: W[1] - 40 + 90 * q + 2600 * q * q, w: 340, r: 12 + 190 * q, seed: 4, h: 100, snow: .2, birch: true });
+  return cam(lerp(1, 1.06, sm(s / d)), [560, 860], R.back + R.mid + gi.back + PR.woodArm({ x: W[0] + 6, y: W[1] - 22, w: W[2] * 1.22, birch: true }) + gi.front + gi.hands + fall + el.front + br.back + el.hands + br.front + R.front + R.light, ...shake(s, w + .35, 5, .2));
 };
 // ---------------------------------------------------------------- 23 the bolt, still shut
 const moonPane = ([x, y], a) => { const q = (dx, dy) => `M${x + dx} ${y + dy}l172-34 0 250-172 34z`; return a < .01 ? "" : `<path d="${q(-215, -190)}${q(-25, -228)}${q(-215, 78)}${q(-25, 40)}${q(-215, 346)}${q(-25, 308)}" fill="${E.moon}" opacity="${(.3 * a).toFixed(3)}" style="mix-blend-mode:screen"/>`; };      // the moon through the panes, hard-edged, on the door
@@ -157,16 +160,34 @@ FR.SHUT = ({ t, s, d, at }) => {
   return cam(lerp(1, 1.16, sm(s / d)), [B[0], B[1]], R.back + moonPane(B, li) + PR.bolt({ ...R.at.bolt, u: 1 }) + R.mid + veil(.2 * (1 - li), 240, 930, .2, 900) + el.front + el.hands + R.front + R.light);
 };
 // ---------------------------------------------------------------- 24 the gown
+// Elsa's second nightgown, empty: x, y = the middle of the neck band, k = head height of who wears it. hug 0 = it hangs unfolded from its two shoulders .. 1 = an armful pressed to a face.
+// -> { svg (all but the near sleeve), sleeve (screen right: over her arm when she hugs it), at: { L, R } the shoulders where it is held }
+const NG = {
+  body: [[[-.17, .03], [-.37, .1], [-.42, .42], [-.47, 1], [-.57, 1.5], [-.68, 1.9], [-.34, 1.97], [0, 1.92], [.34, 1.98], [.68, 1.9], [.57, 1.5], [.47, 1], [.42, .42], [.37, .1], [.17, .03]], [[-.2, -.04], [-.42, .06], [-.48, .3], [-.44, .56], [-.37, .8], [-.47, 1.14], [-.22, 1.24], [.02, 1.16], [.26, 1.27], [.5, 1.12], [.38, .8], [.44, .56], [.48, .3], [.42, .05], [.2, -.05]]],
+  sl: { [-1]: [[[-.33, .2], [-.52, .5], [-.68, .86], [-.76, 1.12]], [[-.3, .2], [-.4, .4], [-.42, .6], [-.4, .74]]], 1: [[[.33, .2], [.52, .5], [.68, .86], [.76, 1.12]], [[.32, .16], [.56, .3], [.66, .66], [.62, 1.08]]] } };
+const nightgown = ({ x, y, k, hug = 0, t = 0, sway = 0 }) => {
+  const C = [M.gown, M.gownL, M.gownS], ln = mix(C[2], INK, .4), lw = Math.max(3, .021 * k), P = ([a, b]) => [x + (a + sway * b * b * .05 + .008 * b * Math.sin(t * 1.7 + a * 3)) * k, y + b * k], mx = (q) => mixV(q[0], q[1], hug), B = mx(NG.body), f = (pts, w, c, o) => GH.swell(pts.map(P), w * k, c, o);
+  const sleeve = (g) => { const S = mx(NG.sl[g]), T = GH.tube(S.map(P), [.13, .15, .15, .115].map((v) => v * k), .1, .1), d = GH.curve(T), e = S[3], q = S[2], a = Math.atan2(e[1] - q[1], e[0] - q[0]), u = [Math.cos(a), Math.sin(a)], n = [-u[1], u[0]], at = (v, l) => P([e[0] + n[0] * v + u[0] * l, e[1] + n[1] * v + u[1] * l]);      // a gathered cuff with a small frill
+    const fr = [at(-.095, -.03)]; for (let i = 0; i <= 8; i++) fr.push(at(lerp(-.15, .15, i / 8), i % 2 ? .125 : .095)); fr.push(at(.095, -.03));
+    return GH.blob(d, C[0], lw) + GH.clip(d, f([[S[0][0], S[0][1] + .06], [S[1][0] + .02 * g, S[1][1] + .06], [S[2][0] + .03 * g, S[2][1]]], .022, ln, .8) + f([[S[1][0] - .05 * g, S[1][1]], [S[2][0] - .06 * g, S[2][1]], [S[3][0] - .03 * g, S[3][1]]], .05, C[2], .7)) + GH.blob(GH.curve(fr), C[1], lw * .8) + GH.line(GH.curve([at(-.1, -.005), at(0, .012), at(.1, -.005)], false), M.RED, .022 * k); };
+  const d = GH.curve(B.map(P)), H = B.slice(5, 10), hem = (u, v) => { const w = clamp(u) * 4, i = Math.min(3, Math.floor(w)), p = mixV(H[i], H[i + 1], sm(w - i)); return P([p[0] * (1 - .07 * v), p[1] - .03 - v * lerp(.32, .26, hug)]); };
+  let a = GH.fill(GH.curve([[.2, .1], [.12, .5], [.24, 1], [.2, 1.5], [.34, 2.1], [.9, 2.1], [.8, .1]].map((q) => P([q[0], q[1] * lerp(1, .6, hug)]))), C[2], .5);
+  [[-.13, .2, -.3, 1.8, .03], [-.05, .16, -.12, 1.2, .02], [.02, .2, .04, 1.85, .03], [.1, .16, .2, 1.4, .02], [.15, .2, .42, 1.8, .03], [-.2, .3, -.48, 1.6, .02]].forEach(([x0, y0, x1, y1, w], i) => { const v = lerp(1, .62, hug), m = [(x0 + x1) / 2 + .05 * Math.sin(i * 2.4 + 1) * (1 + 2 * hug), (y0 + y1) / 2 * v]; a += f([[x0, y0 * v], m, [x1, y1 * v]], w, ln, .8) + f([[x0 - .025, y0 * v], [m[0] - .03, m[1]], [x1 - .03, y1 * v]], w * .6, C[1], .9); });
+  if (hug > .02) a += `<g opacity="${f1(hug)}">` + [[[-.46, .22], [-.26, .36], [-.1, .66]], [[.44, .2], [.3, .34], [.1, .5]], [[-.34, .8], [-.2, .72], [-.06, .5]], [[.36, .78], [.22, .8], [.04, .7]]].map((q) => f(q, .03, ln, .8)).join("") + "</g>";
+  const N = []; for (let i = 0; i <= 12; i++) { const u = lerp(-1, 1, i / 12); N.push(P([u * .2, (i % 2 ? -.075 : -.05) + .05 * (1 - u * u)])); } for (let i = 0; i <= 6; i++) { const u = lerp(1, -1, i / 6); N.push(P([u * .18, .05 + .06 * (1 - u * u)])); }      // the frilled neck band, open
+  const pl = [P([0, .12]), P([.005, .3]), P([0, .47 * lerp(1, .7, hug)])], bt = (v) => { const p = P([.035, v * lerp(1, .7, hug)]); return `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(.018 * k)}" fill="${C[1]}" stroke="${ln}" stroke-width="${f1(.008 * k)}"/>`; }, bw = P([0, .11]);
+  const body = GH.blob(d, C[0], lw) + GH.clip(d, a + GH.grainFill(GH.RECT) + gownHem({ at: hem, n: 7, k: k * 1.25 })) + GH.line(GH.curve(pl, false), ln, .012 * k) + bt(.22) + bt(.34) + GH.blob(GH.curve([P([-.17, -.03]), P([0, -.075]), P([.17, -.03]), P([0, .03])]), mix(C[2], INK, .45), lw * .7) + GH.blob(GH.curve(N), C[1], lw * .8) + GH.bow({ x: bw[0], y: bw[1], w: .2 * k, t });
+  return { svg: sleeve(-1) + body, sleeve: sleeve(1), at: { L: P([-.32, .1]), R: P([.32, .1]) } };
+};
 FR.GOWN = ({ t, s, d, x, at }) => {
-  const R = RM.room("GOWN", { t }), W = V.GOWN.who.girl, k = W.k, a = at("gown24"), h = at("hug24"), give = seg(s, a - .34, a + .06), hu = G.late(clamp((s - h + .1) / .9)), back = seg(s, a + .45, a + 1.05), dip = 14 * pulse(s, a + .02, .3, .06);
-  // the cloth: folded on Mom's arms -> in hers -> pressed to the face
-  const q = [lerp(.1, .08, hu) * k + W.x, lerp(1.2, .52, hu) * k + W.y + dip], c = [lerp(q[0] + 175, q[0], give), lerp(q[1] - 95, q[1], give)];
-  const gi = kid("GOWN", { t, pose: "lookUp", bodyYaw: 18, expr: ex(s, [[0, "sweet"], [h + .3, "watch", .4]]), look: tk(s, [[0, [.6, -.5]], [a, [.6, -.5]], [a + .2, [.2, .5]], [h + .3, [.2, .4]], [h + .55, [.8, .15]]]), yaw: lerp(30, 20, hu), roll: 6 * hu, hands: { left: { at: [q[0] - .33 * k, q[1] + .3 * k], pose: "flat", dir: null, spread: .25, curl: .3, top: true, w: .23, elbowAt: [-.5, 1.42] }, right: { at: [q[0] + .33 * k, q[1] + .24 * k], pose: "flat", dir: null, spread: .25, curl: .3, top: true, w: .23, flip: -1, elbowAt: [.56, 1.42] } } });
-  const cl = cloth({ x: c[0], y: c[1], w: k, t });
-  const L0 = [c[0] + 150, c[1] + 60], R0 = [c[0] + 190, c[1] + 150];
-  const mo = man("mom", "GOWN", R, { t, pose: "layGown", expr: "warm", look: [-.7, .7], talk: x.talk("L25", t), y: V.GOWN.who.mom.y - 14 * back, hands: { L: { at: mixV(L0, [628, 1262], back), z: 1.2, pose: "relax", aim: [-.9, .25, .2], palm: "up", pole: [-.1, 1, 0], curl: .4 }, R: { at: mixV(R0, [712, 1282], back), z: 1, pose: "relax", aim: [-.85, .35, .3], palm: "up", pole: [.6, 1, 0], curl: .4 } } });
-  const br = PT.broom({ tie: [985, 560], foot: [930, 1700], k: 330, ...LEAN, lean: .4, light: R.at.fire, t });
-  return cam(lerp(1, 1.07, sm(s / d)), [420, 960], R.back + br.svg + R.mid + mo.front + gi.back + mo.hands + cl + gi.front + gi.hands + R.front + R.light);
+  const R = RM.room("GOWN", { t }), W = V.GOWN.who.girl, k = W.k, a = at("gown24"), h = at("hug24"), come = seg(s, -.25, a + .08), hu = G.late(clamp((s - h + .22) / .95)), take = seg(s, h - .42, h - .08), back = seg(s, h - .02, h + .6);
+  // held up against her by the shoulders, for size: a child's nightgown -> her arms close round it and press it to her face, one sleeve hangs over her arm
+  const q = [W.x + lerp(lerp(150, 34, come), 26, hu), W.y + lerp(lerp(.56, .66, come), .3, hu) * k], N = nightgown({ x: q[0], y: q[1], k, hug: hu, t, sway: 1.6 * pulse(s, a - .1, .9, .25) * Math.sin((s - a) * 6) }), side = (g) => ({ at: mixV([W.x + g * .62 * k, W.y + 2.2 * k], [q[0] + g * lerp(.36, .2, hu) * k, q[1] + lerp(1.02, .62 + .06 * g, hu) * k], take), pose: "flat", dir: null, spread: .25, curl: .3, top: true, w: .23, elbowAt: [g * .56, 1.42], ...(g > 0 ? { flip: -1 } : {}) });
+  const gi = kid("GOWN", { t, pose: "lookUp", bodyYaw: 18, expr: ex(s, [[0, "sweet"], [h + .3, "watch", .4]]), look: tk(s, [[0, [.6, -.5]], [a, [.6, -.5]], [a + .2, [.2, .5]], [h + .3, [.2, .4]], [h + .55, [.8, .15]]]), yaw: lerp(30, 20, hu), roll: 6 * hu, hands: { left: side(-1), right: side(1) } });
+  const mo = man("mom", "GOWN", R, { t, pose: "layGown", expr: "warm", look: [-.7, .7], talk: x.talk("L25", t), y: V.GOWN.who.mom.y - 14 * back, hands: { L: { at: mixV(N.at.L, [628, 1262], back), z: 1.1, pose: "fist", aim: [-.8, -.5, .15], palm: "away", pole: [-.1, 1, 0], curl: .5 }, R: { at: mixV(N.at.R, [712, 1282], back), z: 1.05, pose: "fist", aim: [-.85, -.2, .2], palm: "away", pole: [.6, 1, 0], curl: .5 } } });
+  const br = PT.broom({ tie: [985, 560], foot: [930, 1700], k: 330, ...LEAN, lean: .4, light: R.at.fire, t }), pinch = (p) => `M${f1(p[0] - 62)} ${f1(p[1])}a62 62 0 1 0 124 0a62 62 0 1 0 -124 0z`;
+  const arms = clamp((take - .1) / .3), reachS = gi.front + gi.hands, ed = 1.02 * k * (1 - arms), over = arms >= 1 ? reachS : arms > 0 ? clipP(`M-300-300H${f1(q[0] - ed)}V2300H-300zM${f1(q[0] + ed)}-300H1500V2300H${f1(q[0] + ed)}z`, reachS) : "";      // her arms come round its edges
+  return cam(lerp(1, 1.07, sm(s / d)), [420, 960], R.back + br.svg + R.mid + mo.front + gi.back + (arms < 1 ? reachS : "") + mo.hands + N.svg + (hu < .02 ? N.sleeve : "") + (back < .02 ? clipP(pinch(mo.at.handL) + pinch(mo.at.handR), mo.hands) : "") + over + (hu < .02 ? "" : N.sleeve) + R.front + R.light);
 };
 
 // ---------------------------------------------------------------- the board's door

@@ -5,7 +5,7 @@
 //   spoon({ from, to, w })                 long wooden spoon: from = end of the handle, to = its bowl. A hand lies over it
 //   bun({ x, y, w, bite, r })              one plain round dark rye bun, x, y = its middle, bite 0..1 eaten from the left (1 = half gone)
 //   basket({ x, y, w, logs, r }) -> { back, front }   wood basket, x, y = its middle, logs 0..4 (default 0 = empty). A hand on the handle: between or after
-//   woodArm({ x, y, w, r, snow, n })       an armful of birch logs with snow, x, y = its middle; draw it, then the two forearms / hands over its lower edge.     log({ x, y, w, h, r, snow, seed }) one log
+//   woodArm({ x, y, w, r, snow, n })       an armful of birch logs with snow, x, y = its middle; draw it, then the two forearms / hands over its lower edge; birch: true (22) = thicker logs, round sawn ends with rings, black bark marks, a little snow.     log({ x, y, w, h, r, snow, seed }) one log
 //   stool({ x, y, w })                     x, y = middle of the seat
 //   chair({ x, y, w }) -> { back, front }  Mom's chair with the high carved back, x, y = middle of the seat's front edge; front = the two arm rests
 //   table({ x, y, w, h, things, flick, t, dy }) -> { back, front, light, at }   x, y = middle of the top's front edge, h = down to the floor; back = the table, front = what stands on it (cloth, bowl of buns, candle, jug); things: "all" | "morning" (jug with catkins, no candle) | "candle" (jug + candle) | ""
@@ -125,18 +125,21 @@ export function spoon({ from = [300, 300], to = [500, 700], w = 0 } = {}) {
   const d = `M0 ${rnd(-q * 0.42)}Q${rnd(-q * 0.5)} 0 0 ${rnd(q * 0.42)}L${rnd(L - bl)} ${rnd(q * 0.34)}C${rnd(L - bl * 0.8)} ${rnd(q * 0.9)} ${rnd(L)} ${rnd(q * 1.35)} ${rnd(L + q * 0.6)} 0C${rnd(L)} ${rnd(-q * 1.35)} ${rnd(L - bl * 0.8)} ${rnd(-q * 0.9)} ${rnd(L - bl)} ${rnd(-q * 0.34)}z`;
   return g(cut(d, M.wood, li, fill(quad(-q, -q * 0.42, L - bl, -q * 0.08), M.woodL) + fill(oval(L - q * 0.55, 0, q * 0.9, q * 0.62), M.woodD) + fill(lens(L - q * 1.2, -q * 0.36, L, -q * 0.36, q * 0.09), M.woodL) + fill(lens(L * 0.2, q * 0.1, L * 0.6, q * 0.12, q * 0.05), M.woodD)), from[0], from[1], 1, r);
 }
-export function log({ x = 540, y = 960, w = 300, h = 0, r = 0, snow = 0.7, seed = 1, flip = false } = {}) {
-  const H = h || w * 0.24, a = w / 2, b = H / 2, li = ink(H * 0.09), er = b * 0.5; let bark = "", hi = "", sn = "";
+export function log({ x = 540, y = 960, w = 300, h = 0, r = 0, snow = 0.7, seed = 1, flip = false, birch = false } = {}) {
+  const H = h || w * 0.24, a = w / 2, b = H / 2, li = ink(H * 0.09), er = b * (birch ? 0.82 : 0.5); let bark = "", hi = "", sn = "";
   const top = [], N = 7; for (let i = 0; i <= N; i++) top.push([lerp(-a, a - er, i / N), -b + jit(seed + i, b * 0.1)]); const bot = top.map(([px], i) => [px, b + jit(seed + i + 20, b * 0.1)]).reverse();
   const body = P([...top, [a - er, -b], [a, 0], [a - er, b], ...bot, [-a - er * 0.6, b * 0.3], [-a - er * 0.5, -b * 0.5]], true, 1);
   for (let i = 0; i < 9; i++) { const px = lerp(-a, a - er * 2, hash(seed + i * 2.7)), py = jit(seed + i * 4.1, b * 0.72), l = H * (0.16 + 0.3 * hash(seed + i)); bark += lens(px, py - l / 2, px + jit(seed + i * 9, 4), py + l / 2, Math.max(1, H * 0.035), 2); }
+  let mk = ""; if (birch) for (let i = 0; i < 7; i++) { const px = lerp(-a * 0.9, a - er * 2.3, (i + 0.2 + 0.6 * hash(seed + i * 3.3)) / 7), py = [-0.35, 0.3, -0.05, 0.55, -0.5, 0.15, 0.45][(i + seed) % 7] * b, l = H * (0.13 + 0.13 * hash(seed + i * 6.1)); mk += lens(px - l, py, px + l, py + jit(seed + i, 3), H * (0.05 + 0.05 * hash(seed + i * 2.9)), 2) + (i % 3 ? "" : lens(px - l * 0.5, py - H * 0.09, px + l * 0.4, py - H * 0.08, H * 0.025, 2)); }
   for (let i = 0; i < 3; i++) hi += lens(lerp(-a, 0, hash(seed + i + 40)), -b * (0.3 + 0.35 * hash(i + seed)), lerp(0, a - er * 2, hash(seed + i + 50)), -b * (0.3 + 0.3 * hash(i + seed + 2)), H * 0.03);
-  let s = cut(body, M.birch, li, fill(P([[-a - er, b * 0.35], [0, b * 0.22], [a, b * 0.35], [a, b * 1.3], [-a - er, b * 1.3]]), mix(M.birchD, M.birch, 0.35)) + fill(hi, M.birchL) + fill(bark, M.birchD));
+  let s = cut(body, M.birch, li, fill(P([[-a - er, b * 0.35], [0, b * 0.22], [a, b * 0.35], [a, b * 1.3], [-a - er, b * 1.3]]), mix(M.birchD, M.birch, 0.35)) + fill(hi, M.birchL) + fill(bark, M.birchD) + fill(mk, mix(INK, M.birchD, 0.18)));
   s += cut(oval(a - er, 0, er, b * 0.98), M.woodL, li, fill(oval(a - er * 0.9, b * 0.1, er * 0.62, b * 0.64), M.wood) + fill(oval(a - er * 0.9, b * 0.05, er * 0.46, b * 0.48), M.woodL) + fill(oval(a - er * 0.9, b * 0.05, er * 0.2, b * 0.2), M.woodD));
+  if (birch) s += line(oval(a - er, 0, er * 0.8, b * 0.78) + oval(a - er, b * 0.02, er * 0.56, b * 0.54) + oval(a - er, b * 0.03, er * 0.32, b * 0.3), M.woodD, Math.max(1.6, H * 0.022)) + line(`M${rnd(a - er * 0.9)} ${rnd(b * 0.05)}L${rnd(a - er * 0.35)} ${rnd(-b * 0.62)}`, M.woodD, Math.max(1.6, H * 0.022));
   if (snow > 0) { const q = [[-a * 0.92, -b * 0.78]]; const n = 8; for (let i = 0; i <= n; i++) q.push([lerp(-a * 0.9, a - er * 2.2, i / n), -b - H * (0.05 + 0.17 * snow * (0.5 + 0.8 * hash(seed + i * 3 + 7))) * Math.sin(Math.PI * clamp((i + 0.5) / (n + 1), 0.12, 0.88))]); q.push([a - er * 2, -b * 0.72]); for (let i = n; i >= 0; i--) q.push([lerp(-a * 0.86, a - er * 2.4, i / n), -b * (0.72 - 0.55 * snow * hash(seed + i * 5 + 3))]); sn = cut(C(q, true, 0.9), E.flake, li * 0.7, fill(P(q.slice(n + 2).map(([px, py]) => [px, py - H * 0.09]).concat([[-a, b], [a, b]])), mix(M.snowL, E.flake, 0.25), 0.9)); }
   return g(s + sn, x, y, flip ? [-1, 1] : 1, r);
 }
-export function woodArm({ x = 540, y = 960, w = 400, r = 0, snow = 0.8, n = 5 } = {}) {
+export function woodArm({ x = 540, y = 960, w = 400, r = 0, snow = 0.8, n = 5, birch = false } = {}) {
+  if (birch) return g([[0.06, -0.27, 0.74, -7, 0, 0.5], [-0.05, -0.13, 0.9, 5, 1, 0.3], [0.05, 0.02, 0.98, -5, 0, 0], [-0.04, 0.18, 0.94, 4, 1, 0]].map(([a, b, l, q, f, sn], i) => log({ x: a * w, y: b * w, w: l * w, h: w * 0.2, r: q, snow: sn, seed: 11 + i * 13, flip: !!f, birch })).join(""), x, y, 1, r);
   const S = [[-0.02, -0.21, 0.8, -9, 1], [0.03, -0.08, 0.92, 6, 0], [-0.04, 0.03, 0.98, -13, 0], [0.05, 0.14, 0.9, 3, 1], [-0.02, 0.23, 0.86, -6, 0]]; let s = "";
   S.slice(5 - clamp(n, 1, 5)).forEach(([a, b, l, rr, f], i) => { s += log({ x: a * w, y: b * w, w: l * w, h: w * 0.165, r: rr, snow: snow * (i > 2 ? 0.75 : 1), seed: 11 + i * 13, flip: !!f }); });
   return g(s, x, y, 1, r);
