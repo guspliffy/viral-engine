@@ -1075,7 +1075,7 @@ function buildCarpetLow(o) {
 
     const floorBase = carpetBase(CARPET_LOW_POLY, { lightBox: CARPET_LOW_BOX, scale: 1.42, dense: 1.45, seed: 173 });
     const table = rearDiningTable({ x: 855, y: 275, w: 265, h: 330, scale: 0.9, tvGlow: tvGlowStatic });
-    const ch = armchair34({ x: -12, y: 28, scale: 0.88, tvGlow: tvGlowStatic, pillow: false, throwBlanket: true });
+    const ch = armchair34({ x: -12, y: 150, scale: 0.88, tvGlow: tvGlowStatic, pillow: false, throwBlanket: true });
     const bsk = wickerBasket({ x: -115, y: 425, w: 230, h: 308, scale: 0.95, tvGlow: tvGlowStatic, scissors });
     return { hall, wall, floorBase, table, chair: ch, basket: bsk };
   });

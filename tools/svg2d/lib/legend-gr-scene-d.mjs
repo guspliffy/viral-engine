@@ -99,7 +99,7 @@ function drawShot16(t, x) {
   // Continuous movement functions over the whole shot
   const pullAt = (q) => clamp(0.24 + 0.06 * sm(0, l14At + 0.4, q) + 0.18 * sm(l14At + 0.65, gr0 + 0.35, q), 0.2, 0.52);
   const breathAt = (q) => 0.35 + 0.35 * Math.sin(q * 1.9 + 0.4);
-  const gripAt = (q) => sm(gr0 - 0.14, gr0 + 0.22, q);
+  const gripAt = (q) => sm(gr0, gr0 + 10 / 30, q);
 
   const nellHandsAt = (q) => {
     const dp = pullAt(q) - 0.30;
@@ -110,36 +110,13 @@ function drawShot16(t, x) {
     };
   };
 
-  // Scissors at Jack's right hand (bottom edge of 16 B); handles sit directly inside his right fist
-  const gU = gripAt(s);
-  const sc = PR.scissors({
-    x: 436 + 6 * gU,
-    y: 1786 - 10 * gU,
-    len: 330,
-    rot: lerp(-8, -17, gU),
-    open: lerp(0.14, 0.03, gU),
-    flip: true,
-    light,
-  });
-
-  // Jack's right hand closes smoothly onto the scissors' exact handle point (zero jump from 16 A)
-  const jackHandRAt = (q) => {
-    const reach = sm(gr0 - 0.55, gr0 - 0.06, q);
-    const cl = gripAt(q);
-    const hx = sc.at.handles[0] + 6 * (cl - gU);
-    const hy = sc.at.handles[1] - 10 * (cl - gU);
-    return {
-      at: [lerp(282, hx, reach), lerp(1834, hy, reach)],
-      pose: cl > 0.35 ? "cup" : "open",
-    };
-  };
-
+  // 16 A has handR: null and no scissors; 16 B brings up the kneel-pose right fist + its own scissors at grip16
   const jackState = (q) => {
     const h = nellHandsAt(q);
     return {
       x: 660, y: 1960, k: 430, pose: "chair", mode: "tv",
       breath: breathAt(q),
-      handR: jackHandRAt(q),
+      handR: null,
       tie: { on: true, pull: pullAt(q), left: h.R, right: h.L },
       light, t: x.t0 + q,
     };
@@ -201,15 +178,44 @@ function drawShot16(t, x) {
   };
   const nl = nell(nellState(s, true));
 
-  // Glint runs along the blade from rivet to tips as his right fist closes
-  const glintU = sm(gr0 + 0.06, gr0 + 0.56, s);
-  const glintA = bell(s, gr0 + 0.04, gr0 + 0.30, gr0 + 0.58) * tvA;
-  const gx = lerp(sc.at.rivet[0], sc.at.tips[0], glintU);
-  const gy = lerp(sc.at.rivet[1], sc.at.tips[1], glintU);
-  const bladeGlint = glintA > 0.03
-    ? line(`M${r1(sc.at.rivet[0])},${r1(sc.at.rivet[1])}L${r1(sc.at.tips[0])},${r1(sc.at.tips[1])}`, "#dceeff", 3.5, glintA * 0.55)
-      + glintStar(gx, gy, 42, glintA)
-    : "";
+  // 16 B only: kneel-pose right fist with its own scissors (s16b2 in d.mjs), rising 160 px over 10 pictures at grip16;
+  // blade end masked cleanly behind Jack's green tie; glint rides that blade
+  let fistBlock = "";
+  if (x.framing === "B") {
+    const riseU = gripAt(s);
+    const dy = lerp(160, 0, riseU);
+    const kf = jack({ x: 270, y: 2214, k: 430, pose: "kneel", mode: "tv", grip: true, light, t });
+    const kfDefs = (kf.back.match(/<defs>[\s\S]*?<\/defs>/) || [""])[0];
+    const fsId = GR.uid("fs");
+    const fistLayer = `<clipPath id="${fsId}"><path d="M-80,1400H640V1716H440V2300H-80Z"/></clipPath>`
+      + `<g transform="translate(0 ${r1(dy)})"><g clip-path="url(#${fsId})">${kf.hands}</g></g>`;
+
+    let bladeGlint = "";
+    const glintU = sm(gr0 + 0.08, gr0 + 0.54, s);
+    const glintA = bell(s, gr0 + 0.06, gr0 + 0.32, gr0 + 0.58) * tvA;
+    if (glintA > 0.03) {
+      // Exact cutting edge of the kneel-pose scissors blade (local 333.3,-1256.1 -> 600,-1285 at x=270,y=2214,scale=0.43)
+      const bx0 = 413.3, by0 = 1673.9 + dy;
+      const bx1 = 528.0, by1 = 1661.5 + dy;
+      const gx = lerp(bx0, bx1, glintU);
+      const gy = lerp(by0, by1, glintU);
+      bladeGlint = line(`M${r1(bx0)},${r1(by0)}L${r1(bx1)},${r1(by1)}`, "#dceeff", 3.5, glintA * 0.55)
+        + glintStar(gx, gy, 42, glintA);
+    }
+
+    const tieM = jb.front.match(/<clipPath id="[^"]*ctb"><path d="([^"]+)"\/><\/clipPath>/);
+    if (tieM) {
+      const tmId = GR.uid("tm");
+      fistBlock = kfDefs
+        + `<mask id="${tmId}" maskUnits="userSpaceOnUse" x="-400" y="-400" width="2400" height="3200">`
+        + `<rect x="-400" y="-400" width="2400" height="3200" fill="#ffffff"/>`
+        + `<g transform="translate(660 1960) scale(0.43)"><path d="${tieM[1]}" fill="#000000" stroke="#000000" stroke-width="14"/></g>`
+        + `</mask>`
+        + `<g mask="url(#${tmId})">${fistLayer + bladeGlint}</g>`;
+    } else {
+      fistBlock = kfDefs + fistLayer + bladeGlint;
+    }
+  }
 
   // Camera: 16 A pushes 1.00 -> 1.05 toward her mouth at his ear; 16 B starts at staged 1.75 on (440, 1330) -> 1.82
   let cam;
@@ -231,10 +237,10 @@ function drawShot16(t, x) {
     x.finish.tvLight = { from: R.at.tvLight.from, a: tvA };
   }
 
-  // Layer order: R.back -> Nell body (covered at bottom by chair back!) -> clean R.mid -> R.tv -> leftChairArm -> Jack -> scissors (in his right hand) -> Jack hands -> Nell head & hands -> R.light
+  // Layer order: R.back -> Nell body (covered at bottom by chair back!) -> clean R.mid -> R.tv -> leftChairArm -> Jack -> Jack hands -> Nell head & hands -> 16 B fist (masked behind tie) & glint -> R.light
   const scene = R.back + nl.back + nl.front + cleanChairWingRim(R.mid, tvA) + R.tv + leftChairArm(R.chairFront)
-    + jb.back + jb.front + jh.back + jh.front + sc.svg + bladeGlint + jb.hands
-    + nl.head + nl.hands + R.light;
+    + jb.back + jb.front + jh.back + jh.front + jb.hands
+    + nl.head + nl.hands + fistBlock + R.light;
   return wrapCam(cam, scene);
 }
 
@@ -371,38 +377,48 @@ function drawShot17(t, x) {
   const tvBg = `<g transform="translate(540 960) scale(3) translate(-540 -960)">${R.back + (R.mid ?? "")}</g>`
     + tvSnowBackdrop(tEnv, tvA);
 
-  // Blades cross at (540, 1150); shut in 2 pictures at SNIP
-  const preClose = sm(0, snAt, s);
+  // Blades cross at (540, 1150); before SNIP they open 4 degrees wider and tremble, then shut in 2 pictures at SNIP
+  const preOpen = sm(0.08, snAt - 0.02, s);
   const snipU = clamp((s - snAt) / cutDur);
-  const tremor = s < snAt ? Math.sin(s * 54) * 0.9 * (0.4 + 0.6 * preClose) : 0;
+  const tremor = s < snAt
+    ? (Math.sin(s * 68) * 1.1 + Math.sin(s * 113 + 0.7) * 0.5) * (0.35 + 0.65 * preOpen)
+    : 0;
   const openDeg = s < snAt
-    ? lerp(24, 18, preClose) + tremor
-    : lerp(18, -1.5, snipU * snipU * (3 - 2 * snipU));
+    ? lerp(22, 26, preOpen) + tremor
+    : lerp(26, -1.5, snipU * snipU * (3 - 2 * snipU));
 
-  // Ribbon 120 wide stretched edge-to-edge across the open jaws at y = 760; ends jump apart clearly and curl past the closed blades
-  const cutU = sm(snAt + 0.02, snAt + 0.14, s);
+  // Ribbon stretched edge-to-edge across open jaws at y = 760: stretches tauter and hums (2 px shiver) before SNIP;
+  // after SNIP both cut ends recoil cleanly 60 px beside the closed blades, never lying over a blade
+  const cutU = sm(snAt, snAt + 0.10, s);
   const ribY = 760;
   let ribPre = "", ribPost = "";
   if (cutU < 0.01) {
-    ribPre = PR.ribbonTaut({ a: [-100, ribY], b: [1180, ribY], w: 120, cut: 0, t: tEnv }).svg;
+    const humEnv = sm(0.05, snAt - 0.05, s);
+    const humY = Math.sin(s * 78) * 2.0 * humEnv;
+    const ribW = lerp(120, 110, preOpen);
+    ribPre = `<g transform="translate(0 ${r1(humY)})">`
+      + PR.ribbonTaut({ a: [-100, ribY], b: [1180, ribY], w: ribW, cut: 0, t: tEnv }).svg
+      + `</g>`;
   } else {
-    // Two snapped halves jumping cleanly apart (250 px separation, >160 px, clearly visible on both sides of closed blades) with smooth silk curls
-    const gap = 125 * cutU;
-    const curl = 54 * cutU;
-    const bounce = Math.sin(clamp((s - snAt) / 0.22) * Math.PI * 1.5) * Math.exp(-Math.max(0, s - snAt) * 8) * 14;
+    // Closed blade outer edges at y ~ 736 (left) and y ~ 784 (right) sit near x = 398 and x = 696;
+    // cut ends stop 60 px beside them (left maxX ~ 338, right minX ~ 756) and sit behind the blades during recoil
+    const gapL = 203 * cutU;
+    const gapR = 222 * cutU;
+    const curl = 24 * cutU;
+    const bounce = Math.sin(clamp((s - snAt) / 0.20) * Math.PI * 1.5) * Math.exp(-Math.max(0, s - snAt) * 9) * 10;
     const leftPts = [
-      [-100, ribY + 6 * cutU],
-      [90, ribY + 14 * cutU],
-      [255 - gap * 0.25, ribY - 4 * cutU + bounce * 0.5],
-      [410 - gap * 0.65, ribY - curl * 0.55 + bounce],
-      [540 - gap, ribY - curl * 1.1 + bounce * 0.6],
+      [-100, ribY + 4 * cutU],
+      [40, ribY + 8 * cutU],
+      [165 - gapL * 0.18, ribY - 2 * cutU + bounce * 0.4],
+      [280 - gapL * 0.50, ribY - curl * 0.55 + bounce * 0.8],
+      [540 - gapL, ribY - curl + bounce * 0.5],
     ];
     const rightPts = [
-      [540 + gap, ribY + curl * 1.05 - bounce * 0.6],
-      [670 + gap * 0.65, ribY + curl * 0.52 - bounce],
-      [825 + gap * 0.25, ribY + 6 * cutU - bounce * 0.5],
-      [990, ribY - 10 * cutU],
-      [1180, ribY - 6 * cutU],
+      [540 + gapR, ribY + curl - bounce * 0.5],
+      [800 + gapR * 0.50, ribY + curl * 0.55 - bounce * 0.8],
+      [915 + gapR * 0.18, ribY + 2 * cutU - bounce * 0.4],
+      [1040, ribY - 8 * cutU],
+      [1180, ribY - 4 * cutU],
     ];
     ribPost = PR.ribbonLoose({ pts: leftPts, w: 120, t: tEnv, ends: "straight" }).svg
       + PR.ribbonLoose({ pts: rightPts, w: 120, t: tEnv, ends: "straight" }).svg;
@@ -428,12 +444,12 @@ function drawShot17(t, x) {
     x.finish.tvLight = { from: [540, 960], a: tvA * 0.72, r: 780 };
   }
 
-  // Pre-snip: ribbon sandwiched between blades; post-snip: curled ends recoil cleanly visible past the closed blades
+  // Pre-snip: ribbon sandwiched between blades; post-snip: ribPost behind both blades so zero ribbon lies over a blade
   const scene = tvBg
+    + ribPost
     + macroBlade(540, 1150, openDeg, 1, tvA)
     + ribPre
     + macroBlade(540, 1150, -openDeg, -1, tvA)
-    + ribPost
     + rivet + spark;
   return wrapCam(cam, scene);
 }
@@ -450,25 +466,17 @@ const RIBBON_REST_18 = [
   [620, 1613],
 ];
 
-// Behind the armchair in carpetLow: pink dress hem (no flowers) and one bare pale foot, completely still
-function hemAndBareFoot(tvA) {
-  const sh = `<ellipse cx="422" cy="526" rx="68" ry="14" fill="#09040b" opacity="0.68"/>`;
-  const hem = curve([[352, 474], [386, 470], [420, 486], [428, 514], [398, 526], [350, 520]], true);
-  const hemFold = curve([[362, 486], [392, 494], [416, 510]], false);
-  const hemRim = curve([[386, 472], [418, 487], [424, 510]], false);
-  const foot = curve([
-    [412, 498], [434, 491], [460, 495], [478, 504], [480, 516],
-    [464, 525], [438, 526], [414, 520],
-  ], true);
-  const footShade = curve([[416, 511], [442, 517], [472, 514], [464, 525], [414, 520]], true);
-  const toes = `M468,498Q476,502 475,508M463,503Q470,506 469,512M457,507Q464,510 463,516`;
-  return sh
-    + fill(foot, GR.M.nellSkin) + fill(footShade, GR.M.nellSkinS, 0.72)
-    + line(toes, GR.E.ink, 1.6, 0.8)
-    + line(curve([[432, 492], [460, 496], [476, 504]], false), "#9ec4f5", 2.5, 0.65 * tvA)
-    + line(foot, GR.E.ink, 3.0, 0.95)
-    + fill(hem, GR.M.pinkS) + line(hemFold, GR.M.pinkD, 3.4, 0.78)
-    + line(hemRim, "#9ec4f5", 2.6, 0.52 * tvA) + line(hem, GR.E.ink, 3.2, 0.96);
+// Behind the armchair in carpetLow (s18foot in d.mjs): Nell's own slump body clipped at x = 396 so only hem and bare foot emerge on the carpet
+function slumpedFoot(light, t) {
+  const nFoot = nell({
+    x: 330, y: 690, k: 92, pose: "slump", head: "off",
+    handL: [330, 665], crawl: 0, miss: 0, light, t,
+  });
+  const ftId = GR.uid("ft");
+  // soft out of the chair's shadow, no cut edge
+  return `<linearGradient id="${ftId}g" gradientUnits="userSpaceOnUse" x1="398" y1="0" x2="478" y2="0"><stop offset="0" stop-color="#000"/><stop offset="1" stop-color="#fff"/></linearGradient>`
+    + `<mask id="${ftId}" maskUnits="userSpaceOnUse" x="396" y="400" width="400" height="400"><rect x="396" y="400" width="400" height="400" fill="url(#${ftId}g)"/></mask>`
+    + `<g mask="url(#${ftId})">${nFoot.back + nFoot.front}</g>`;
 }
 
 // Carpet dust burst on thud18 (jumping up from the rug pile and drifting in TV light)
@@ -572,12 +580,12 @@ function drawShot18(t, x) {
   const stAt = x.mark("strand18") - f0;
   const dtDr = s - drAt;
 
-  // Jack small behind: stunned breathing, right arm hangs naturally as staged; head follows drop18 0.33 s later
+  // Jack small behind, 40 px lower so caption "ended" / "right here." clears his hair; head follows drop18 0.33 s later
   const headLate = sm(drAt + 0.27, drAt + 0.65, s);
   const jBody = jack({
-    x: 713, y: 725, k: 150, pose: "stand", yaw: 0, mode: "tv",
+    x: 713, y: 765, k: 150, pose: "stand", yaw: 0, mode: "tv",
     breath: 0.4 + 0.35 * Math.sin(s * 2.5),
-    handL: { at: [720, 527], pose: "cup" },
+    handL: { at: [720, 567], pose: "cup" },
     light, t,
   });
   const jHead = jackHead({
@@ -600,7 +608,7 @@ function drawShot18(t, x) {
     if (dtDr < fallDur) {
       const u = clamp(dtDr / fallDur), u2 = u * u;
       scX = lerp(690, 786, u);
-      scY = lerp(760, 1692, u2);
+      scY = lerp(800, 1692, u2);
       scLen = lerp(140, 490, u);
       scRot = lerp(-52, -14, u);
       scOpen = lerp(0.06, 0.14, u);
@@ -643,7 +651,7 @@ function drawShot18(t, x) {
     x.finish.tvLight = { from: light.from, a: tvA };
   }
 
-  const scene = R.back + hemAndBareFoot(tvA) + (R.mid ?? "")
+  const scene = R.back + slumpedFoot(light, t) + (R.mid ?? "")
     + jBody.back + jBody.front + jHead.back + jHead.front + jBody.hands
     + h.back + h.front + tremblingStrand(s, stAt, tvA)
     + ribShadow + rib.svg + scSvg + (R.light ?? "");
@@ -667,13 +675,10 @@ function drawShot19(t, x) {
     const w3 = sm(hAt + 0.72, hAt + 1.06, q);
     return lerp(0.72, 0.20, 0.32 * w1 + 0.36 * w2 + 0.32 * w3);
   };
-  // Eyes snap open from lids 1 -> 0 in 3 pictures (0.10 s) at eyes19
+  // Eyes snap open from lids 1 -> 0 in 3 pictures (0.10 s) at eyes19;
+  // speaks like shot 34 in scene h (face: "tender" when awake, talk drives lips, closed in pauses and after voEnd)
   const lidsAt = (q) => 1 - sm(eAt, eAt + 0.10, q);
-  const faceAt = (q) => {
-    if (q < eAt) return "tired";
-    if (q < eAt + 0.22) return { from: "tired", to: "fear", eyes: sm(eAt, eAt + 0.10, q), mouth: sm(eAt + 0.04, eAt + 0.22, q) };
-    return "fear";
-  };
+  const voEnd16 = (x.voEnd("L16") ?? x.t1) - x.t0;
 
   const isB = x.framing === "B";
   const baseX = 540;
@@ -685,7 +690,8 @@ function drawShot19(t, x) {
   const targetLook = isB ? [1000, 200] : [900, 300];
 
   const headState19 = (q, withPast = false) => {
-    const tk = x.talk("L16", x.t0 + q);
+    const aw = q >= eAt;
+    const tk = aw && q <= voEnd16 ? x.talk("L16", x.t0 + q) : 0;
     const rock = tk * 1.15 * Math.sin(q * 23) + 0.35 * Math.sin(q * 1.8);
     const gazeU = sm(eAt, eAt + 0.14, q);
     const look = [lerp(720, targetLook[0], gazeU), lerp(580, targetLook[1], gazeU)];
@@ -697,7 +703,7 @@ function drawShot19(t, x) {
       tilt: baseTilt + rock,
       hair: "floor",
       hairOver: hairOverAt(q),
-      face: faceAt(q),
+      face: aw ? "tender" : "tired",
       lids: lidsAt(q),
       talk: tk,
       look,

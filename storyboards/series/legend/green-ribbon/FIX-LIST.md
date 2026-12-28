@@ -102,3 +102,6 @@
 - **6 B, knot over her hair:** reads as a cut piece of cloth. Rounded trapezoid with a fold line, a soft dark shadow on the hair under it, and the band of the tie running into the collar at both sides. **15.2 to 15.7:** pupils go clearly to the viewer (middle of the eye, both).
 - **7 B:** the thin light bow at the bottom of the gap above the knot: out.
 - **"near":** the light on the wall has a visible oval edge at its upper left: fade it.
+
+## Scene d, 29 Dec 00:10: DONE
+Armchair in "carpetLow" and the foot of 18 B are set right by the cloud (don't touch either). Left for the last look: captions of 16 B over the faces (cloud does it in board.mjs).
