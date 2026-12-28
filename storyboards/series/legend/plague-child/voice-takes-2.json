@@ -1,0 +1,124 @@
+{
+"_about": "second voice run: more takes of the key lines",
+"voices": {
+"N": {
+"cast": "narrator"
+},
+"G": {
+"cast": "little-girl"
+},
+"E": {
+"cast": "girl"
+},
+"M": {
+"cast": "mother-2"
+},
+"A": {
+"cast": "grandma"
+}
+},
+"lines": [
+[
+"L431",
+"E",
+"Not me. Mama.",
+""
+],
+[
+"L531",
+"E",
+"You want to know who? Mama.",
+""
+],
+[
+"L631",
+"E",
+"I know who. Mama.",
+""
+],
+[
+"L731",
+"E",
+"Please. Mama.",
+""
+],
+[
+"L428",
+"E",
+"Mama, no! Rake!",
+""
+],
+[
+"L528",
+"E",
+"No, no, no! Rake!",
+""
+],
+[
+"L628",
+"E",
+"Stop! Rake!",
+""
+],
+[
+"L435",
+"G",
+"Shall I make breakfast, Mama?",
+""
+],
+[
+"L535",
+"G",
+"Shall I make breakfast, Mama?",
+""
+],
+[
+"L635",
+"G",
+"Shall I make breakfast, Mama?",
+""
+],
+[
+"L401",
+"G",
+"Shall I sweep, or shall I rake?",
+""
+],
+[
+"L501",
+"G",
+"Shall I sweep, or shall I rake?",
+""
+],
+[
+"L601",
+"G",
+"Shall I sweep, or shall I rake?",
+""
+],
+[
+"L412",
+"G",
+"Shall I...? Stir the soup?",
+""
+],
+[
+"L512",
+"G",
+"Shall I, stir the soup?",
+""
+],
+[
+"L417",
+"G",
+"Does she do that every night?",
+""
+],
+[
+"L517",
+"G",
+"Does she do that every night?",
+""
+]
+]
+}
