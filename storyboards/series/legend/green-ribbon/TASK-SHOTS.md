@@ -68,3 +68,13 @@ Finish, shot 2 and nearly all of shot 1 are accepted. Only this changes:
 3. **Shot 1, vertical edge:** a straight lighter border runs through sleeve and hand at x 879 from 1560 to 1710: the light of the set is cut off by a rectangle there. The light must fade out softly to all sides.
 4. **Shot 1, hand:** the two pale pointed pieces beside his left hand (770 to 850, 1865 and 960 to 1035, 1890) go away.
 
+
+# Tried-out staging: START FROM IT
+For every job there is `design/stage/<job>.mjs` (the exact calls and numbers of each framing, tried out by the build thread) and `design/stage/<job>.jpg` (how it looks). Copy the calls into your scene file, then add what a still doesn't have: movement, late head and hair (`past`), breathing, light, camera, the ONE VISIBLE CHANGE, the finish of board.mjs. Move a figure only when you see a fault, and say so in the report.
+
+## Job a (4, 5, 9, 10, 11): OWN legend-gr-scene-a.mjs. Pictures left to right: 4, 5, 9 A, 9 B, 11 A, 11 B (10 comes from legend-gr-props `photo`)
+- **4:** camera creeps in 4 %. The black line opens UNDER the band of the ribbon, over the skin, 0 to 14 px high, 150 wide, middle 540,905, pointed ends like an eye; the drop (#3a0a10, light point) comes out at 505,915, 26 wide, runs along the neck to the hollow above the collar, slows down there. Mouth: a small smile, corners up; no eyes in the picture.
+- **5:** starts with the tender face and hanging hands; mouth goes first (from tender to plead, mouth .25 s before eyes), then the hands come up in .5 s to "clasp". Breath lifts the shoulders. Eyes get wet.
+- **9:** his hand has the pose "collar" (new, bends the elbow down). The left collar wing is pulled 26 px down and out by his fingers and the neck there is bare skin: the red line #8c1f2a, 5 px, runs straight across his whole throat above the collar, slightly bent like the neck. `snap9`: hand off, collar back in 2 pictures with a tiny bounce. Nell in the glass stands dead still, darker than he is; she is there from the first picture of B, nobody shows her. The wall round the mirror goes almost dark in B.
+- **10:** A frame 940 wide filling the picture, both his hands at its sides, thumb wipes over her bare neck; B push to the bouquet (2.2 times), thumb stops on the ribbon.
+- **11:** A: head 0, -9, +9, then on to -20 and slowly further, never stops; hair follows .3 s late; in front at the left edge the dark blurred-by-darkness shape of his shoulder and hair from behind (flat #120c14), which goes back 60 px in B. B: starts at -30, the hand comes from below and catches the cheek at -38; the head sinks 3 degrees into the hand, then still. The tear runs over the nose straight down.

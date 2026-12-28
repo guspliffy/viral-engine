@@ -31,6 +31,7 @@ export function parseHand(h) {
 }
 
 export function solveArm2Bone(S, W0, d, pose, manual, cs, sn, turn, upper, lower) {
+  if (pose === 'collar') { upper *= .7; lower *= .74; }
   const v = sub(W0, S);
   const rawDist = len(v);
   const minDist = Math.abs(upper - lower) + 8;
@@ -44,7 +45,8 @@ export function solveArm2Bone(S, W0, d, pose, manual, cs, sn, turn, upper, lower
   const normal = [u[1], -u[0]];
 
   let pole = [outward * (320 - 180 * turn) - sn * 210, 960];
-  if (!manual) pole = [d * cs * 260 - sn * 130, 1200];
+  if (manual && pose === 'collar') pole = [outward * 420, 1300];
+  else if (!manual) pole = [d * cs * 260 - sn * 130, 1200];
   else if (outward * v[0] < -180 && W0[1] < -200 && turn < 0.6) pole = [outward * 760, 240];
   else if (pose === 'grip') pole = [outward * 380 - sn * 150, 980];
   else if (pose === 'cup') pole = [outward * 215, 1080];
