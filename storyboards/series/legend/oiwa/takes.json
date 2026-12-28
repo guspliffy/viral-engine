@@ -1,0 +1,634 @@
+{
+ "_about": "takes for the voice run: L<take><line>",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "O": {
+   "cast": "young-woman"
+  },
+  "S": {
+   "cast": "woman"
+  },
+  "R": {
+   "cast": "mother-2"
+  },
+  "L": {
+   "cast": "mother-2-loud"
+  },
+  "Q": {
+   "cast": "teen-girl"
+  },
+  "H": {
+   "cast": "father"
+  },
+  "B": {
+   "cast": "woman"
+  },
+  "C": {
+   "cast": "dark-woman"
+  }
+ },
+ "say": {
+  "L102": "Nobody would tell Oh-ee-wah.",
+  "L202": "Nobody would tell Oh-ee-wah.",
+  "L105": "Soh-deh?",
+  "L205": "Soh-deh?",
+  "L305": "Soh-deh?",
+  "L112": "The groom was Oh-ee-wah's husband.",
+  "L212": "The groom was Oh-ee-wah's husband.",
+  "L113": "Oh-ee-wah! Your husband...",
+  "L213": "Oh-ee-wah! Your husband...",
+  "L313": "Oh-ee-wah! Your husband...",
+  "L413": "Oh-ee-wah! Your husband...",
+  "L513": "Oh-ee-wah! Your husband...",
+  "L613": "Oh-ee-wah! Your husband...",
+  "L117": "Give me the mirror, Soh-deh.",
+  "L217": "Give me the mirror, Soh-deh.",
+  "L317": "Give me the mirror, Soh-deh.",
+  "L120": "In Tokyo, women still ask Oh-ee-wah to free them from a bad husband.",
+  "L220": "In Tokyo, women still ask Oh-ee-wah to free them from a bad husband.",
+  "L124": "It's me! It's Soh-deh!",
+  "L224": "It's me! It's Soh-deh!",
+  "L324": "It's me! It's Soh-deh!",
+  "L424": "It's me! It's Soh-deh!",
+  "L524": "It's me! It's Soh-deh!",
+  "L624": "It's me! It's Soh-deh!",
+  "L125": "Soh-deh?",
+  "L225": "Soh-deh?",
+  "L325": "Soh-deh?",
+  "L405": "Soh-deh? Soh-deh?"
+ },
+ "lines": [
+  [
+   "L101",
+   "O",
+   "Is there something on my face?",
+   ""
+  ],
+  [
+   "L201",
+   "O",
+   "Is there something on my face?",
+   ""
+  ],
+  [
+   "L301",
+   "O",
+   "Is there something on my face?",
+   ""
+  ],
+  [
+   "L102",
+   "N",
+   "Nobody would tell Oiwa.",
+   ""
+  ],
+  [
+   "L202",
+   "N",
+   "Nobody would tell Oiwa.",
+   ""
+  ],
+  [
+   "L103",
+   "H",
+   "No. Nothing.",
+   ""
+  ],
+  [
+   "L203",
+   "H",
+   "No. Nothing.",
+   ""
+  ],
+  [
+   "L104",
+   "O",
+   "I can't feel my cheek. Or my fingers. You said that means it's working.",
+   ""
+  ],
+  [
+   "L204",
+   "O",
+   "I can't feel my cheek. Or my fingers. You said that means it's working.",
+   ""
+  ],
+  [
+   "L304",
+   "O",
+   "I can't feel my cheek. Or my fingers. You said that means it's working.",
+   ""
+  ],
+  [
+   "L105",
+   "O",
+   "Sode?",
+   ""
+  ],
+  [
+   "L205",
+   "O",
+   "Sode?",
+   ""
+  ],
+  [
+   "L305",
+   "O",
+   "Sode?",
+   ""
+  ],
+  [
+   "L106",
+   "S",
+   "No.",
+   ""
+  ],
+  [
+   "L206",
+   "S",
+   "No.",
+   ""
+  ],
+  [
+   "L306",
+   "R",
+   "No.",
+   ""
+  ],
+  [
+   "L406",
+   "R",
+   "No.",
+   ""
+  ],
+  [
+   "L506",
+   "Q",
+   "No.",
+   ""
+  ],
+  [
+   "L107",
+   "N",
+   "Before morning, she'd ask them both again.",
+   ""
+  ],
+  [
+   "L207",
+   "N",
+   "Before morning, she'd ask them both again.",
+   ""
+  ],
+  [
+   "L108",
+   "H",
+   "I'm only next door. At the wedding.",
+   ""
+  ],
+  [
+   "L208",
+   "H",
+   "I'm only next door. At the wedding.",
+   ""
+  ],
+  [
+   "L109",
+   "O",
+   "Give the bride my love! She made my cream.",
+   ""
+  ],
+  [
+   "L209",
+   "O",
+   "Give the bride my love! She made my cream.",
+   ""
+  ],
+  [
+   "L309",
+   "O",
+   "Give the bride my love! She made my cream.",
+   ""
+  ],
+  [
+   "L110",
+   "H",
+   "Tell her, and the shock will kill her. And then who feeds the baby?",
+   ""
+  ],
+  [
+   "L210",
+   "H",
+   "Tell her, and the shock will kill her. And then who feeds the baby?",
+   ""
+  ],
+  [
+   "L111",
+   "O",
+   "Silly. Why are you crying?",
+   ""
+  ],
+  [
+   "L211",
+   "O",
+   "Silly. Why are you crying?",
+   ""
+  ],
+  [
+   "L311",
+   "O",
+   "Silly. Why are you crying?",
+   ""
+  ],
+  [
+   "L112",
+   "N",
+   "The groom was Oiwa's husband.",
+   ""
+  ],
+  [
+   "L212",
+   "N",
+   "The groom was Oiwa's husband.",
+   ""
+  ],
+  [
+   "L113",
+   "S",
+   "Oiwa! Your husband...",
+   ""
+  ],
+  [
+   "L213",
+   "S",
+   "Oiwa! Your husband...",
+   ""
+  ],
+  [
+   "L313",
+   "R",
+   "Oiwa! Your husband...",
+   ""
+  ],
+  [
+   "L413",
+   "R",
+   "Oiwa! Your husband...",
+   ""
+  ],
+  [
+   "L513",
+   "Q",
+   "Oiwa! Your husband...",
+   ""
+  ],
+  [
+   "L613",
+   "L",
+   "Oiwa! Your husband...",
+   ""
+  ],
+  [
+   "L114",
+   "O",
+   "Is he coming home?",
+   ""
+  ],
+  [
+   "L214",
+   "O",
+   "Is he coming home?",
+   ""
+  ],
+  [
+   "L314",
+   "O",
+   "Is he coming home?",
+   ""
+  ],
+  [
+   "L115",
+   "S",
+   "Yes. Soon.",
+   ""
+  ],
+  [
+   "L215",
+   "S",
+   "Yes. Soon.",
+   ""
+  ],
+  [
+   "L315",
+   "R",
+   "Yes. Soon.",
+   ""
+  ],
+  [
+   "L415",
+   "R",
+   "Yes. Soon.",
+   ""
+  ],
+  [
+   "L515",
+   "Q",
+   "Yes. Soon.",
+   ""
+  ],
+  [
+   "L116",
+   "O",
+   "Then comb my hair. I want to look nice.",
+   ""
+  ],
+  [
+   "L216",
+   "O",
+   "Then comb my hair. I want to look nice.",
+   ""
+  ],
+  [
+   "L316",
+   "O",
+   "Then comb my hair. I want to look nice.",
+   ""
+  ],
+  [
+   "L117",
+   "O",
+   "Give me the mirror, Sode.",
+   ""
+  ],
+  [
+   "L217",
+   "O",
+   "Give me the mirror, Sode.",
+   ""
+  ],
+  [
+   "L317",
+   "O",
+   "Give me the mirror, Sode.",
+   ""
+  ],
+  [
+   "L118",
+   "O",
+   "You told me no.",
+   ""
+  ],
+  [
+   "L218",
+   "O",
+   "You told me no.",
+   ""
+  ],
+  [
+   "L318",
+   "O",
+   "You told me no.",
+   ""
+  ],
+  [
+   "L119",
+   "N",
+   "The truth didn't kill her. The cream did.",
+   ""
+  ],
+  [
+   "L219",
+   "N",
+   "The truth didn't kill her. The cream did.",
+   ""
+  ],
+  [
+   "L120",
+   "N",
+   "In Tokyo, women still ask Oiwa to free them from a bad husband.",
+   ""
+  ],
+  [
+   "L220",
+   "N",
+   "In Tokyo, women still ask Oiwa to free them from a bad husband.",
+   ""
+  ],
+  [
+   "L121",
+   "N",
+   "Next door, he lifted his new bride's veil.",
+   ""
+  ],
+  [
+   "L221",
+   "N",
+   "Next door, he lifted his new bride's veil.",
+   ""
+  ],
+  [
+   "L122",
+   "B",
+   "Is there something on my face?",
+   ""
+  ],
+  [
+   "L222",
+   "B",
+   "Is there something on my face?",
+   ""
+  ],
+  [
+   "L322",
+   "C",
+   "Is there something on my face?",
+   ""
+  ],
+  [
+   "L422",
+   "C",
+   "Is there something on my face?",
+   ""
+  ],
+  [
+   "L123",
+   "H",
+   "You... you have her face!",
+   ""
+  ],
+  [
+   "L223",
+   "H",
+   "You... you have her face!",
+   ""
+  ],
+  [
+   "L124",
+   "S",
+   "It's me! It's Sode!",
+   ""
+  ],
+  [
+   "L224",
+   "S",
+   "It's me! It's Sode!",
+   ""
+  ],
+  [
+   "L324",
+   "R",
+   "It's me! It's Sode!",
+   ""
+  ],
+  [
+   "L424",
+   "R",
+   "It's me! It's Sode!",
+   ""
+  ],
+  [
+   "L524",
+   "Q",
+   "It's me! It's Sode!",
+   ""
+  ],
+  [
+   "L624",
+   "L",
+   "It's me! It's Sode!",
+   ""
+  ],
+  [
+   "L125",
+   "O",
+   "Sode?",
+   ""
+  ],
+  [
+   "L225",
+   "O",
+   "Sode?",
+   ""
+  ],
+  [
+   "L325",
+   "O",
+   "Sode?",
+   ""
+  ],
+  [
+   "L126",
+   "O",
+   "Is there something on my face?",
+   ""
+  ],
+  [
+   "L226",
+   "O",
+   "Is there something on my face?",
+   ""
+  ],
+  [
+   "L326",
+   "O",
+   "Is there something on my face?",
+   ""
+  ],
+  [
+   "L127",
+   "S",
+   "Yes. I saw it. I lied.",
+   ""
+  ],
+  [
+   "L227",
+   "S",
+   "Yes. I saw it. I lied.",
+   ""
+  ],
+  [
+   "L327",
+   "R",
+   "Yes. I saw it. I lied.",
+   ""
+  ],
+  [
+   "L427",
+   "R",
+   "Yes. I saw it. I lied.",
+   ""
+  ],
+  [
+   "L527",
+   "Q",
+   "Yes. I saw it. I lied.",
+   ""
+  ],
+  [
+   "L128",
+   "O",
+   "Silly. Why are you crying?",
+   ""
+  ],
+  [
+   "L228",
+   "O",
+   "Silly. Why are you crying?",
+   ""
+  ],
+  [
+   "L328",
+   "O",
+   "Silly. Why are you crying?",
+   ""
+  ],
+  [
+   "L129",
+   "O",
+   "There's something on your face.",
+   ""
+  ],
+  [
+   "L229",
+   "O",
+   "There's something on your face.",
+   ""
+  ],
+  [
+   "L329",
+   "O",
+   "There's something on your face.",
+   ""
+  ],
+  [
+   "L401",
+   "O",
+   "Is there something on my face?",
+   ""
+  ],
+  [
+   "L501",
+   "O",
+   "Is there... something on my face?",
+   ""
+  ],
+  [
+   "L426",
+   "O",
+   "Is there something on my face?",
+   ""
+  ],
+  [
+   "L429",
+   "O",
+   "There's something... on your face.",
+   ""
+  ],
+  [
+   "L405",
+   "O",
+   "Sode? Sode?",
+   ""
+  ]
+ ]
+}
