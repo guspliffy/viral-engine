@@ -1,0 +1,436 @@
+{
+ "_about": "voice run: extra takes (L1xx, L2xx = more takes of Lxx), picked by measurement",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "W": {
+   "cast": "woman"
+  },
+  "J": {
+   "cast": "father"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Every night, while he slept, she pulled it tighter.",
+   ""
+  ],
+  [
+   "L101",
+   "N",
+   "Every night, while he slept, she pulled it tighter.",
+   ""
+  ],
+  [
+   "L201",
+   "N",
+   "Every night, while he slept, she pulled it tighter.",
+   ""
+  ],
+  [
+   "L02",
+   "W",
+   "Your tie slipped, darling.",
+   ""
+  ],
+  [
+   "L102",
+   "W",
+   "Your tie slipped, darling.",
+   ""
+  ],
+  [
+   "L202",
+   "W",
+   "Your tie slipped, darling.",
+   ""
+  ],
+  [
+   "L03",
+   "J",
+   "What's under there?",
+   ""
+  ],
+  [
+   "L103",
+   "J",
+   "What's under there?",
+   ""
+  ],
+  [
+   "L203",
+   "J",
+   "What's under there?",
+   ""
+  ],
+  [
+   "L04",
+   "W",
+   "Please. Never untie it.",
+   ""
+  ],
+  [
+   "L104",
+   "W",
+   "Please. Never untie it.",
+   ""
+  ],
+  [
+   "L204",
+   "W",
+   "Please. Never untie it.",
+   ""
+  ],
+  [
+   "L05",
+   "J",
+   "It's too tight.",
+   ""
+  ],
+  [
+   "L105",
+   "J",
+   "It's too tight!",
+   ""
+  ],
+  [
+   "L205",
+   "J",
+   "It's too tight.",
+   ""
+  ],
+  [
+   "L06",
+   "W",
+   "Never loosen it, Jack. Never.",
+   ""
+  ],
+  [
+   "L106",
+   "W",
+   "Never loosen it, Jack... Never.",
+   ""
+  ],
+  [
+   "L206",
+   "W",
+   "Never loosen it, Jack. Never.",
+   ""
+  ],
+  [
+   "L07",
+   "N",
+   "That evening, he loosened it. Just a finger's width.",
+   ""
+  ],
+  [
+   "L107",
+   "N",
+   "That evening, he loosened it. Just a finger's width.",
+   ""
+  ],
+  [
+   "L08",
+   "W",
+   "What did I tell you, darling?",
+   ""
+  ],
+  [
+   "L108",
+   "W",
+   "What did I tell you, darling?",
+   ""
+  ],
+  [
+   "L208",
+   "W",
+   "What did I tell you, darling?",
+   ""
+  ],
+  [
+   "L09",
+   "J",
+   "What did you do to me?",
+   ""
+  ],
+  [
+   "L109",
+   "J",
+   "What did you do to me?",
+   ""
+  ],
+  [
+   "L209",
+   "J",
+   "What did you do to me?",
+   ""
+  ],
+  [
+   "L10",
+   "J",
+   "You weren't wearing it when I married you.",
+   ""
+  ],
+  [
+   "L110",
+   "J",
+   "You weren't wearing it when I married you.",
+   ""
+  ],
+  [
+   "L210",
+   "J",
+   "You weren't wearing it when I married you.",
+   ""
+  ],
+  [
+   "L11",
+   "W",
+   "It isn't my secret, Jack.",
+   ""
+  ],
+  [
+   "L111",
+   "W",
+   "It isn't my secret, Jack.",
+   ""
+  ],
+  [
+   "L211",
+   "W",
+   "It isn't my secret, Jack.",
+   ""
+  ],
+  [
+   "L12",
+   "N",
+   "Paris knew a bride with a ribbon like that.",
+   ""
+  ],
+  [
+   "L112",
+   "N",
+   "Paris knew a bride with a ribbon like that.",
+   ""
+  ],
+  [
+   "L13",
+   "N",
+   "She had already been to the guillotine.",
+   ""
+  ],
+  [
+   "L113",
+   "N",
+   "She had already been to the guillotine.",
+   ""
+  ],
+  [
+   "L14",
+   "W",
+   "Hold still, darling.",
+   ""
+  ],
+  [
+   "L114",
+   "W",
+   "Hold still, darling.",
+   ""
+  ],
+  [
+   "L214",
+   "W",
+   "Hold still, darling.",
+   ""
+  ],
+  [
+   "L15",
+   "N",
+   "For two hundred years, the story ended right here.",
+   ""
+  ],
+  [
+   "L115",
+   "N",
+   "For two hundred years, the story ended right here.",
+   ""
+  ],
+  [
+   "L215",
+   "N",
+   "For two hundred years, the story ended right here.",
+   ""
+  ],
+  [
+   "L16",
+   "W",
+   "Jack. Don't touch your tie.",
+   ""
+  ],
+  [
+   "L116",
+   "W",
+   "Jack! Don't touch your tie!",
+   ""
+  ],
+  [
+   "L216",
+   "W",
+   "Jack. Don't touch your tie!",
+   ""
+  ],
+  [
+   "L17",
+   "J",
+   "Nell... what am I?",
+   ""
+  ],
+  [
+   "L117",
+   "J",
+   "Nell? What am I?",
+   ""
+  ],
+  [
+   "L217",
+   "J",
+   "Nell... What am I?",
+   ""
+  ],
+  [
+   "L18",
+   "W",
+   "Our wedding night. We never got home.",
+   ""
+  ],
+  [
+   "L118",
+   "W",
+   "Our wedding night. We never got home.",
+   ""
+  ],
+  [
+   "L218",
+   "W",
+   "Our wedding night. We never got home.",
+   ""
+  ],
+  [
+   "L19",
+   "W",
+   "I had one ribbon. I tied you first.",
+   ""
+  ],
+  [
+   "L119",
+   "W",
+   "I had one ribbon. I tied you first.",
+   ""
+  ],
+  [
+   "L219",
+   "W",
+   "I had one ribbon. I tied you first.",
+   ""
+  ],
+  [
+   "L20",
+   "W",
+   "You opened your eyes and said: we made it. I let you believe it.",
+   ""
+  ],
+  [
+   "L120",
+   "W",
+   "You opened your eyes and said: we made it. I let you believe it.",
+   ""
+  ],
+  [
+   "L220",
+   "W",
+   "You opened your eyes and said: we made it. I let you believe it.",
+   ""
+  ],
+  [
+   "L21",
+   "N",
+   "Every night, she pulled his. Nobody ever pulled hers.",
+   ""
+  ],
+  [
+   "L121",
+   "N",
+   "Every night, she pulled his. Nobody ever pulled hers.",
+   ""
+  ],
+  [
+   "L22",
+   "N",
+   "It takes two hands to tie a ribbon.",
+   ""
+  ],
+  [
+   "L122",
+   "N",
+   "It takes two hands to tie a ribbon.",
+   ""
+  ],
+  [
+   "L23",
+   "W",
+   "It's all right, darling.",
+   ""
+  ],
+  [
+   "L123",
+   "W",
+   "It's all right, darling.",
+   ""
+  ],
+  [
+   "L223",
+   "W",
+   "It's all right, darling.",
+   ""
+  ],
+  [
+   "L24",
+   "J",
+   "Nell?",
+   ""
+  ],
+  [
+   "L124",
+   "J",
+   "Nell?",
+   ""
+  ],
+  [
+   "L224",
+   "J",
+   "Nell?",
+   ""
+  ],
+  [
+   "L25",
+   "W",
+   "Your tie slipped, darling.",
+   ""
+  ],
+  [
+   "L125",
+   "W",
+   "Your tie slipped, darling.",
+   ""
+  ],
+  [
+   "L225",
+   "W",
+   "Your tie slipped, darling.",
+   ""
+  ]
+ ]
+}
