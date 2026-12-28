@@ -49,7 +49,8 @@ export function glow(x, y, r, col = E.lamp, a = .5, o = {}) { const id = uid("gl
 export function dark(x, y, r0, r1, a = .75, col = "#05080c") { const id = uid("dk"); return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${R1(x)}" cy="${R1(y)}" r="${R1(r1)}"><stop offset="${R1(r0 / r1 * 1000) / 1000}" stop-color="${col}" stop-opacity="0"/><stop offset="1" stop-color="${col}" stop-opacity="${a}"/></radialGradient><rect x="-1200" y="-1200" width="3480" height="4320" fill="url(#${id})"/>`; }
 export const flick = (t, p = 0) => 1 + .035 * Math.sin(t * 9.1 + p) + .025 * Math.sin(t * 15.7 + p * 2) + .015 * Math.sin(t * 23.3 + p);
 export function vignette(a = .55) { return dark(540, 900, 520, 1250, a); }
-export function grade() { const u = (m) => (A === m ? 1 - U : 0) + (B === m ? U : 0), g = u("field") + u("under"); return g > .02 ? `<rect x="-1200" y="-1200" width="3480" height="4320" fill="#9fd8c4" opacity="${R1(g * .07 * 100) / 100}" style="mix-blend-mode:screen"/>` : ""; }
+export function grade() { const u = (m) => (A === m ? 1 - U : 0) + (B === m ? U : 0), g = u("field") + u("under"), all = `<rect x="-1200" y="-1200" width="3480" height="4320" `;   // + the whole picture 1.22 times brighter, blacks stay black (judges, 28 Dec 2026: too dark at phone size)
+  return (g > .02 ? `${all}fill="#9fd8c4" opacity="${R1(g * .07 * 100) / 100}" style="mix-blend-mode:screen"/>` : "") + `${all}fill="#2e2e2e" style="mix-blend-mode:color-dodge"/>`; }
 // the camera: z 1 = the picture as drawn; (x, y) = the picture point that stands in the middle of the screen
 export const cam = (x, y, z, inner, roll = 0) => `<g transform="translate(540 960)${roll ? ` rotate(${R1(roll * 10) / 10})` : ""} scale(${Math.round(z * 1e4) / 1e4}) translate(${R1(-x)} ${R1(-y)})">${inner}</g>`;
 export const grp = (a, s) => (a <= .01 || !s ? "" : a >= .995 ? s : `<g opacity="${R1(a * 100) / 100}">${s}</g>`);
