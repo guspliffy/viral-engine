@@ -185,7 +185,7 @@ function handBig(o) {
   return { sleeve: slv, body, one, thumb, T, F, svg: (o.thumbUnder ? thumb : "") + body + slv + (o.thumbUnder ? "" : thumb), w };
 }
 // both arms thrown out AT US (23): the sleeve widens toward us, out of it the big burned palm; u 0 near the body .. 1 out
-const logBig = (who, q, x, y, k, ang) => { logHand({ owner: who, at: [x, y], hidden: true }); logArm({ owner: who, shoulder: [x - Math.cos(ang * D2R) * 6 * k, y - Math.sin(ang * D2R) * 6 * k], elbow: [x - Math.cos(ang * D2R) * 3 * k, y - Math.sin(ang * D2R) * 3 * k], wrist: q.T(-0.62, 0), hand: [x, y], u: 3 * k, f: 3 * k, k: 1, w: 0.4 * k, hidden: true }); };
+const logBig = (who, q, x, y, k, ang) => { logHand({ owner: who, at: [x, y], wrist: q.T(-0.62, 0), tip: q.T(0.9, 0), hidden: true }); logArm({ owner: who, shoulder: [x - Math.cos(ang * D2R) * 6 * k, y - Math.sin(ang * D2R) * 6 * k], elbow: [x - Math.cos(ang * D2R) * 3 * k, y - Math.sin(ang * D2R) * 3 * k], wrist: q.T(-0.62, 0), hand: [x, y], u: 3 * k, f: 3 * k, k: 1, w: 0.4 * k, hidden: true }); };
 const dflt = (o, v, key, i) => { const p = i === undefined ? PP.VIEWS[v][key] : PP.VIEWS[v][key][i]; return { x: o.x ?? p[0], y: o.y ?? p[1], k: o.k ?? p[2] }; };
 // 9: the hand that pushes the bun
 export function bunHand(o = {}) {
