@@ -65,14 +65,14 @@ FR.TAKE = (t, x, s, at, L) => {
 };
 FR.QUESTION = (t, x, s, at, L) => {
   const r0 = at("reach25"), r1 = at("reach25", 1), q = V.QUESTION, reach = tk(s, [[r0 - 0.06, 0.12], [r0 + 0.5, 0.45], [r1 - 0.25, 0.9], [r1 + 0.1, 1]]), hush = seg(s, r1 - 0.2, r1 + 0.8), cl = tk(s, [[-0.2, 0.3], [r0 + 0.3, 0.42], [r1, 0.9], [L, 1]]);
-  const R = RM.room("QUESTION", { t, fire: lerp(0.42, 0.33, hush), shadows: [PT.clawShadow({ x: lerp(500, 520, cl), y: lerp(330, 356, cl), w: lerp(600, 690, cl), open: cl, bend: 1, foot: [330, 1500], ceil: 40, t }), PT.clawShadow({ x: lerp(640, 690, cl), y: lerp(420, 400, cl), w: lerp(430, 560, cl), open: cl, bend: 0.7, foot: [420, 1500], ceil: 40, seed: 11, t: t + 2 })], shadowA: 0.86 });
-  // the fire throws its light on the wall, so that the claw stands dark in it
-  R.back = R.back.replace('<g opacity="0.86" style="mix-blend-mode:multiply"', (m) => lit(600, 520, 620, 520, E.pool, 0.36) + m);
+  const R = RM.room("QUESTION", { t, fire: lerp(0.42, 0.33, hush) });
+  // the fire throws its light on wall and ceiling, and in it stands ONE huge hand: up from the broom behind the girl, over the top of the wall, down over Mom and Elsa. It falls on everything there, nothing lies in front of it
+  const shadow = lit(640, 330, 640, 470, E.pool, 0.4) + PT.handShadow({ close: cl, t, a: seg(cl, 0.1, 0.4) });
   const b = PT.broom({ ...q.broom, reach, open: lerp(0.62, 0.8, reach), claw: 0, floor: q.floor, gap: 28, under: 1, crawl: 0.1 + 0.12 * hush, shiver: 0.3 * hush, light: q.fireAt, t });
   const g = G.girl({ ...q.who.girl, at: "QUESTION", pose: "broomDown", t, expr: { from: "ask", to: "sweet", u: seg(s, x.voEnd("L26") - x.f0, x.voEnd("L26") - x.f0 + 0.2) }, roll: tk(s, [[0, 0], [r0 - 0.05, -9]]), talk: x.talk("L26", t), look: [0.35, 0.1], light: { at: q.fireAt, warm: 0.6 }, hands: { left: hold(b, 690), right: hold(b, 812) } });
   const mom = man("mom", "QUESTION", "mom", { t, x: 905, pose: "bedEdge", expr: ex(s, [[0, "soft"], [r1 + 0.15, "yawn", 0.55]]), look: [-0.6, 0], pitch: -9 * seg(s, r1 + 0.15, r1 + 0.9), roll: 4 + 4 * seg(s, r1 + 0.15, r1 + 0.9), light: { from: R.at.fire } });
   const elsa = man("elsa", "QUESTION", "elsa", { t, x: 678, y: 745, pose: "besideMom", yaw: tk(s, [[r0 + 0.1, 24], [r0 + 0.35, -20]]), turn: 20, expr: ex(s, [[0, "frozen"], [r0 + 0.35, "horror", 0.3]]), look: tk(s, [[r0, [0.2, 0.2]], [r0 + 0.12, [-0.9, 0.5]], [r1, [-0.9, 0.9]], [r1 + 0.6, [-0.9, 0.9]], [r1 + 0.75, [0.8, -0.3]]]), light: { from: R.at.fire } });
-  return cam(lerp(1, 1.06, sm(s / L)), [380, 1500], R.back + mom.front + mom.hands + elsa.front + elsa.hands + g.back + R.mid + lit(330, q.floor + 10, 760, lerp(120, 230, reach), E.flameO, lerp(0.35, 0.7, reach)) + PT.gapLight({ x: 330, y: q.floor, w: 1700, gap: 28, a: lerp(0.45, 1, reach) }) + b.back + b.front + g.front + g.hands + R.front + R.light);
+  return cam(lerp(1, 1.06, sm(s / L)), [380, 1500], R.back + shadow + mom.front + mom.hands + elsa.front + elsa.hands + g.back + R.mid + lit(330, q.floor + 10, 760, lerp(120, 230, reach), E.flameO, lerp(0.35, 0.7, reach)) + PT.gapLight({ x: 330, y: q.floor, w: 1700, gap: 28, a: lerp(0.45, 1, reach) }) + b.back + b.front + g.front + g.hands + R.front + R.light);
 };
 // ---------------------------------------------------------------- 26 Rake!
 FR.RAKE = (t, x, s, at, L) => {
@@ -106,14 +106,16 @@ FR.WHO = (t, x, s, at, L) => {
 // ---------------------------------------------------------------- 29 two on the bed
 FR.TWO = (t, x, s, at, L) => {
   const R = RM.room("TWO", { t }), la = at("laugh29"), st = at("stroke29"), lo = at("look29"), end = L - 0.62, ha = pulse(s, la, 1.1, 0.12), lk = seg(s, lo - 0.05, lo + 0.5);
-  const mom = man("mom", "TWO", "mom", { t, pose: "stroke", hands: { L: { at: tk(s, [[0, [352, 1190]], [st - 0.1, [350, 1184]], [st + 1.5, [440, 1312]], [L + 0.4, [436, 1290]]]), z: 1.15, pose: "relax", aim: [-0.92, tk(s, [[st, -0.12], [st + 1.5, 0.3]]), 0.15], palm: "away", pole: [0.5, 1, 0.2], curl: 0.35, spread: 0.15 } }, expr: ex(s, [[0, "warm"], [la, "laugh", 0.25], [la + 1.5, "loving", 0.5]]), look: [-0.75, 0.6], blink: 0, y: V.TWO.who.mom.y - 5 * ha * Math.abs(Math.sin((s - la) * 13)), roll: 8 + 2 * ha });
-  const elsa = man("elsa", "TWO", "elsa", { t, pose: "lookUp", yaw: lerp(8, 40, lk), roll: lerp(-2, -10, lk), pitch: lerp(6, -8, lk), expr: ex(s, [[0, "frozen"], [lo + 0.5, { name: "love", mo: 0.02 }, 0.6], [end, "decide", 0.35]]), tear: 0.24 * seg(s, lo + 0.4, lo + 1.6), look: tk(s, [[lo - 0.1, [-0.5, 0.2]], [lo + 0.05, [0.7, -0.8]], [1.6, [0.6, -0.7]], [1.75, [0.8, -0.45]], [2.2, [0.8, -0.45]], [2.32, [0.65, -0.9]]]), blink: 0 });
+  // Elsa's near braid lies in Mom's hand, held out between the two (as when she tied it in 15): the hand glides slowly down it. Her other arm goes round Elsa's back, unseen
+  const end2 = [676, 1300 - 6 * ha], go = tk(s, [[st - 0.1, 0], [st + 1.9, 1], [L + 0.4, 0.92]]), braid = [lerp(596, 648, go), lerp(1212, 1250, go)];
+  const mom = man("mom", "TWO", "mom", { t, pose: "stroke", hands: { L: { at: [500, 1330], z: -0.5, pose: "rest", aim: [-0.8, 0.5, 0], palm: "down", over: false }, R: { at: [braid[0] + 10, braid[1] + 16], z: 1.0, pose: "relax", aim: [-0.92, tk(s, [[st, -0.25], [st + 1.9, 0.05]]), 0.2], palm: "up", pole: [0.7, 1, 0.1], curl: 0.55, spread: 0.1 } }, expr: ex(s, [[0, "warm"], [la, "laugh", 0.25], [la + 1.5, "loving", 0.5]]), look: [-0.75, 0.6], blink: 0, y: V.TWO.who.mom.y - 5 * ha * Math.abs(Math.sin((s - la) * 13)), roll: 8 + 2 * ha });
+  const elsa = man("elsa", "TWO", "elsa", { t, pose: "lookUp", pull: { R: end2 }, tie: 1, yaw: lerp(8, 27, lk), roll: lerp(-2, -10, lk), pitch: lerp(6, -8, lk), expr: ex(s, [[0, "frozen"], [lo + 0.5, { name: "love", mo: 0.02 }, 0.6], [end, "decide", 0.35]]), tear: 0.24 * seg(s, lo + 0.4, lo + 1.6), look: tk(s, [[lo - 0.1, [-0.5, 0.2]], [lo + 0.05, [0.7, -0.8]], [1.6, [0.6, -0.7]], [1.75, [0.8, -0.45]], [2.2, [0.8, -0.45]], [2.32, [0.65, -0.9]]]), blink: 0 });
   return cam(lerp(1, 1.07, sm(s / L)), [500, 860], R.back + mom.front + R.mid + elsa.front + elsa.hands + mom.hands + R.front + R.light + lit(500, 860, 560, 520, E.pool, 0.17) + dark(0.35, 500, 900, 0.35));
 };
 // ---------------------------------------------------------------- 30 Mama
 FR.MAMA = (t, x, s, at, L) => {
   const R = RM.room("MAMA", { t }), p = at("point30"), m = at("mama30"), u = tk(s, [[p - 0.08, 0], [p + 0.1, 0.05], [p + 0.62, 1]]);
-  const e = man("elsa", "MAMA", "elsa", { t, pose: "pointMama", u, expr: ex(s, [[0, "decide"], [m - 0.1, { name: "decide", press: 0 }, 0.12], [x.voEnd("L31") - x.f0 + 0.05, "decide", 0.25]]), talk: 0.85 * x.talk("L31", t), tear: lerp(0.2, 0.3, seg(s, 0, 1)), fire: 0.8, blink: 0, idle: 0.45, hands: { R: { at: [lerp(748, 784, u), lerp(2090, 1384, u)], wrist: true, z: 1.1, pole: [-0.25, 1, 0.3] } }, look: [-0.06, 0.02], shake: 0.35 * u, roll: tk(s, [[m - 0.1, 0], [m + 0.2, -3]]) });
+  const e = man("elsa", "MAMA", "elsa", { t, pose: "pointMama", u, expr: ex(s, [[0, "decide"], [m - 0.1, { name: "decide", press: 0 }, 0.12], [x.voEnd("L31") - x.f0 + 0.05, "decide", 0.25]]), talk: 0.85 * x.talk("L31", t), tear: lerp(0.2, 0.3, seg(s, 0, 1)), fire: 0.8, blink: 0, idle: 0.45, hands: { L: { at: undefined, over: false }, R: { at: [lerp(748, 784, u), lerp(2090, 1384, u)], wrist: true, z: 1.1, pole: [-0.25, 1, 0.3] } }, look: [-0.06, 0.02], shake: 0.35 * u, roll: tk(s, [[m - 0.1, 0], [m + 0.2, -3]]) });
   return cam(lerp(1, 1.06, sm(s / L)), [500, 900], R.back + R.mid + e.front + e.hands + R.front + R.light);
 };
 FR.YES = (t, x, s, at, L) => {

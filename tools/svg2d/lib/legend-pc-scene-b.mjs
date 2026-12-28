@@ -46,12 +46,14 @@ FR.TABLE = ({ t, s, d, at }) => {
   const b = PT.broom({ ...B0, ...LEAN, lean: .8, light: R.at.fire, t }), el = man("elsa", "TABLE", R, { t, pose: "turnRound", x: 800, yaw: lerp(46, -62, tu), headYaw: lerp(30, -62, seg(s, c, see + .1)), expr: ex(s, [[0, "calm"], [see, "frozen", .2]]), look: [lerp(.2, -.85, seg(s, c - .06, c + .1)), lerp(0, .35, seg(s, see + .3, see + .7))], past: (q) => ({ x: 40 * q * pulse(s, c + .1, .5, .12), y: 0, roll: 0 }) });
   return cam(lerp(1, 1.07, sm(s / d)), [bx, by - 150], R.back + PT.rake({ tie: [985, 540], foot: [905, 1640], k: 340, size: 1.15, light: R.at.fire }).svg + R.mid + b.svg + PR.bun({ x: tip[0], y: by - 50 - 95 * up, w: 136 }) + finger(F, 42, R.at.fire) + el.front + el.hands + R.front + R.light);
 };
-// the hay rake, very big: she steps into the gap
+// the hay rake, the same one that leans in the kitchen: first its whole head on its handle, a little crooked, six worn pegs; then we go in through it until her face fills the middle gap
 FR.TEETH = ({ t, s, d, say }) => {
-  const R = RM.room("TEETH", { t }), sl = say("L16", "slip"), go = seg(s, sl - .22, sl + .3), gap = 268, k = 1000, cx = lerp(590, 634, s / d), T = PT.teeth({ cx, y: 1560, k, gap, w: 52, h: 1180, light: [540, 1900] });
-  const mid = (T.at.gaps[2][0] + T.at.gaps[2][1]) / 2, X = lerp(T.at.pegs[2].x - 62, mid, go), el = man("elsa", "TEETH", null, { t, k: 380, y: 950, x: X, pose: "bust", expr: ex(s, [[0, "frozen"], [sl + .1, "calm", .35]]), light: -1, fire: 1, roll: 5 * Math.sin(Math.PI * go), look: [lerp(.55, 0, seg(s, sl - .4, sl - .2)) * (s < sl - .2 ? seg(s, .1, .3) : 1), 0] });
-  const S = PT.stripes({ gaps: T.at.gaps, t, from: [540, 2100], u: 1 });
-  return cam(lerp(1.02, 1.07, sm(s / d)), [540, 930], R.back + R.mid + inside(el.front + el.hands, [S.shade, S.light + pool(X, 950, 260, 380, E.pool, .22 * go)]) + T.svg + (R.front ?? "") + (R.light ?? ""));
+  const R = RM.room("TEETH", { t }), sl = say("L16", "slip"), go = seg(s, sl - .2, sl + .26), e = tk(s, [[0, 0], [.5, .05], [sl + .1, .93], [d, 1]]), k = 1000 * 3.06 ** e, q = (k - 1000) / 2060, A = 9, an = A * Math.PI / 180, tie = [lerp(505, 424, q), lerp(1185, 1585, q)], D = [Math.sin(an), -Math.cos(an)];
+  const ink = lerp(1, .4, clamp(q * 1.6)), rk = PT.rake({ tie, foot: [tie[0] - D[0] * 2.2 * k, tie[1] - D[1] * 2.2 * k], k, light: [540, 2300], edge: mix(M.rakeL, E.pool, .72) }).svg.replace(/stroke-width="([\d.]+)"/g, (m, w) => `stroke-width="${f1(w * ink)}"`);
+  const G1 = .1576 * k, y = lerp(905, 885, q), h = (tie[1] - y) / -D[1], mid = (i) => tie[0] + D[0] * h + i * G1 / -D[1];      // the middle of a gap at the height of her face (0 = the middle one)
+  const X = lerp(mid(-.5), mid(0), go), el = man("elsa", "TEETH", null, { t, k: lerp(300, 480, q), y, x: X, pose: "bust", expr: ex(s, [[0, "frozen"], [sl + .06, "calm", .35]]), light: -1, fire: 1, roll: lerp(-3, A, go), look: [lerp(.6, 0, seg(s, sl - .3, sl)) * seg(s, .1, .3), 0], blink: 0 });
+  const w = .047 * k, S = PT.stripes({ gaps: [-2, -1, 0, 1, 2].map((i) => [tie[0] + (i - .5) * G1 + w / 2, tie[0] + (i + .5) * G1 - w / 2]), t, base: tie[1], y0: y - 420, y1: 1960, from: [540, 2300], u: 1 - .35 * go }), rot = (v) => `<g transform="rotate(${A} ${f1(tie[0])} ${f1(tie[1])})">${v}</g>`;
+  return cam(1.02 + .03 * s / d, [540, 930], cam(lerp(1, 1.18, q), [540, 900], R.back + R.mid) + inside(el.front + el.hands, [rot(S.shade), rot(S.light) + pool(X, y + 20, lerp(200, 330, q), lerp(240, 430, q), E.pool, .42 * go)]) + rk + (R.front ?? "") + (R.light ?? ""));
 };
 // ---------------------------------------------------------------- 15 the ribbon
 FR.RIBBON = ({ t, s, d, x, at }) => {

@@ -24,6 +24,7 @@
 //     21B: u 0 -> 1 in 1.1 s; 22: u 1.   Either broom({ grab }) or wristGrab, not both.
 // gapLight({ x, y, w, gap, a }) = the line of fire light under the twigs (y = floor); a 0..1.
 // SHADOWS (one silhouette, two tones, multiply; put them on the wall / quilt, under people): clawShadow({ x, y, w, open 0..1, bend -1..1, t, foot: [x, y], a, ceil }) x, y, w = PP shadow; one bony hand, the longest finger bends over the ceiling's edge at y = ceil (default y - .455 w = right for QUESTION; -999 = none) | rakeShadow({ cx, y, w, u, folds, t, a }) -> { svg, at: { pegs: [{ x, tip, root }..6], bar } }
+// handShadow({ x, y, s, close 0..1, t, a, foot: [x, y] }) = 25B: ONE hand you can count: palm at x, y, five thick fingers, a knuckle at every joint, that arch to the right and hang down; close bends every joint further. Lay it OVER the finished set (multiply).
 //     31: y = the height of the peg TIPS at u 0; u adds -way px (way 700): keep u jerky with the scrape. cx 500, w 1180: pegs at ~20 / 213 / 406 / 598 / 790 / 983: set cx so that two pass Mom left and right.
 // sweptLine({ pts, w: px | [far, near], u 0..1, t }) the line in the snow (4, 6): pts from far to near.
 import * as PC from "./legend-pc-look.mjs";
@@ -88,6 +89,19 @@ export function clawShadow({ x, y, w, open = 1, bend = 0.75, t = 0, a = 1, foot 
   const right = [put(0.1, 0.0), put(0.105, 0.07), put(0.05, 0.12), arm(0.03, 0.068 * q), arm(0.08, 0.052 * q), arm(0.22, 0.078 * q), arm(1, 0.2 * q)], left = [arm(1, -0.2 * q), arm(0.22, -0.082 * q), arm(0.08, -0.058 * q), arm(0.035, -0.085 * q), put(-0.12, 0.1), put(-0.118, 0.02), put(-0.085, -0.055), put(-0.0, -0.09), put(0.07, -0.065)];
   const palm = [...right, ...left], ar = palm.reduce((v, p, i) => { const n = palm[(i + 1) % palm.length]; return v + p[0] * n[1] - n[0] * p[1]; }, 0); d += curve(ar < 0 ? palm : palm.slice().reverse(), true, 0.9);
   return `<g>${tones(d, a, col ?? mix(SHADE(), "#584880", 0.25), w * 0.02)}</g>`;
+}
+const HAND = [ // the joints from the palm to the tip, px at s 1 round the palm (close 1), the width at the root
+  { P: [[46, 40], [136, 58], [184, 124], [184, 214]], w: 70 }, { P: [[62, -4], [168, -52], [254, 36], [264, 172]], w: 72 }, { P: [[46, -54], [164, -156], [316, -112], [374, 74]], w: 72 }, { P: [[12, -84], [116, -250], [346, -240], [466, 18]], w: 70 }, { P: [[-38, -82], [-12, -272], [214, -362], [572, -130]], w: 62 }];
+export function handShadow({ x = 500, y = 384, s = 1, close = 1, t = 0, a = 1, foot = [395, 1150], col = null } = {}) {
+  if (a <= 0.01) return ""; const D = [], c = clamp(close), Q = (p) => [x + p[0] * s, y + p[1] * s];
+  HAND.forEach((f, i) => {
+    let an = 0, p = f.P[0].slice(); const J0 = [p.slice()], br = Math.sin(t * 0.8 + i * 1.4) * 0.9; for (let j = 1; j < 4; j++) { const dx = f.P[j][0] - f.P[j - 1][0], dy = f.P[j][1] - f.P[j - 1][1]; an += (-(1 - c) * [5, 15, 19][j - 1] + br) * Math.PI / 180; p = [p[0] + dx * Math.cos(an) - dy * Math.sin(an), p[1] + dx * Math.sin(an) + dy * Math.cos(an)]; J0.push(p.slice()); }
+    const C = [], W = []; for (let j = 0; j < 3; j++) for (const [u, w] of [[0, j ? 1.24 : 1.1], [0.16, j ? 1.08 : 1], [0.42, 0.8], [0.7, 0.82], [0.88, 0.96]]) { if (j === 2 && u > 0.8) continue; const A = J0[j], B = J0[j + 1], bow = (j === 1 ? 7 : -5) * Math.sin(Math.PI * u), l = Math.hypot(B[0] - A[0], B[1] - A[1]); C.push([A[0] + (B[0] - A[0]) * u + (B[1] - A[1]) / l * bow, A[1] + (B[1] - A[1]) * u - (B[0] - A[0]) / l * bow]); W.push(f.w * [1, 0.86, 0.66][j] * w * (j === 2 ? 1 - 0.5 * u : 1) / 2); }
+    const L = [], R = [], n = C.length, T = J0[3]; for (let j = 0; j < n; j++) { const A = C[Math.max(0, j - 1)], B = C[j + 1] ?? T, l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1; L.push(Q([C[j][0] - (B[1] - A[1]) / l * W[j], C[j][1] + (B[0] - A[0]) / l * W[j]])); R.push(Q([C[j][0] + (B[1] - A[1]) / l * W[j], C[j][1] - (B[0] - A[0]) / l * W[j]])); } D.push(curve([...L, Q(T), ...R.reverse()], true, 0.85)); });
+  // the palm with its ball of the thumb, a bony wrist, the forearm down to the broom
+  const F = [foot[0], foot[1]]; D.push(curve([[70, -18], [92, 24], [84, 66], [52, 92], [16, 120], [10, 152]].map(Q).concat([[F[0] + 95 * s, F[1]], [F[0] - 95 * s, F[1]]], [[-74, 152], [-66, 116], [-88, 60], [-90, -10], [-74, -78], [-38, -112], [16, -112], [52, -78]].map(Q)), true, 0.85));
+  const k = col ?? mix(SHADE(), "#2a1840", 0.4), ps = D.map((d) => `<path d="${d}"/>`).join("");
+  return `<g style="mix-blend-mode:multiply" fill="${k}"><g opacity="${r1(a * 3) / 10}" stroke="${k}" stroke-width="${r1(9 * s)}" stroke-linejoin="round">${ps}</g><g opacity="${r1(a * 7.6) / 10}">${ps}</g></g>`;
 }
 export function rakeShadow({ cx = 500, y = 1500, w = 1180, u = 0, way = 700, folds = 1, t = 0, a = 1, foot = 2100, col = null } = {}) {
   const Y = y - u * way, gap = w / 6, pw = w * 0.036, pl = w * 0.3, by = Y + pl, fx = (X, Q) => folds * (7 * Math.sin(Q / 88 + X / 260) + 2.5 * Math.sin(Q / 37 + X / 90 + 1)), fy = (X, Q) => folds * (9 * Math.sin(X / 118 + Q / 260) + 3 * Math.sin(X / 47 + 2)), P = (X, Q) => [X + fx(X, Q), Q + fy(X, Q)], pegs = []; let d = "";
