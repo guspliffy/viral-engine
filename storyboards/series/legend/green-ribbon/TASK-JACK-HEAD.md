@@ -36,3 +36,10 @@ Hair, ears, sizes, sleeping face are accepted and stay letter for letter.
 6. **Nose in fear:** line from the brow stops in the middle; below it only the tip: a soft turned-up curve 36 wide with two small nostril ticks, as in k7 and k9.
 7. **Blue rim lines** on the hair lie ON the outline of a clump, never loose beside it (at the right side in tv light they float).
 **Sheet:** frightened talk 0, .3, .6, 1 · blink 0, .4, .7, 1 · warm to frightened 0, .25, .5, .75, 1 · beside k7 and k9 · all once at k 190. `purecheck`, `headcheck`.
+
+## HEAD-4. The frightened face, last run (small: about 6 minutes, one edit, one look)
+Cause of all faults: in the paintings he is seen FROM BELOW, so nose and mouth move UP the face. Measured in k7 and k9 (design/jack/fear-paintings.jpg), in units of the distance between the eyes, below the eye line: tip of the nose .36 (ours stood at .87), upper edge of the mouth .61 to .64 (ours 1.04), lower edge of the scream 1.41, width of the scream .73.
+1. A tried-out recipe lies in `design/jack/fear-recipe.txt` (changes against today's legend-gr-jack2.mjs), its picture is `design/jack/fear-target.jpg`: screaming, frightened, frightened talk .8, warm to frightened .5; below: frightened front, screaming front, turned left, warm. Build it into your file: ONE bridge line that turns from the warm nose into the fear nose (never two noses), two nostrils, the underside in shade, mouth and moustache higher with pitch, scream as a rounded box with upper teeth, broad tongue, lower teeth, small light iris, leftover of the br-heads nose fades out with fear.
+2. Make better than the recipe: the dark points of `Up` at the mouth corners of "frightened" softly rounded; three tiny dots on the forehead near the inner end of the brow (leftover of the collapsed br-heads brow) out in the same way as the nose; violet shade round the eyes 1.3 x stronger as in the paintings.
+3. warm, laughing and asleep stay shape by shape as they are. Steps of warm to frightened at .1, .2, .8, .9, 1 without a jump.
+4. Proof: same views as fear-target.jpg, k 420, beside fear-paintings.jpg. purecheck and headcheck once. STOP.
