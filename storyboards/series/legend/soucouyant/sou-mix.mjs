@@ -118,6 +118,7 @@ const STOP27 = Q.stop27, OPEN28 = Q.open28[0] - 0.012;
 to("bed");
 { const br = Q.breath1;
   inhale(0, 1.3, 1.5, -5, { start: 0.95, from: 1, soft: false });                                   // frame 0 already near the top of a breath
+  one("door-creak-real", S(1, 0) + 1.82, -17, 0.9, { take: 0, on: true, fi: 0.04, fo: 0.4, p: -0.35 });   // 1B: the boy opens the door a crack
   inhale(br - 0.35, 1.0, 1.0, -4); inhale(S(2, 0.05), 1.1, 0.8, -7); inhale(Q.crumble2[0] - 0.25, 0.7, 0.7, -8, { stop: Q.suck2[0] + 0.3 });
   inhale(S(3, 0.05), 1.2, 0.8, -11, { p: 0.15 }); inhale(Q.mark3[0] - 0.2, 0.7, 0.7, -9, { p: 0.15, stop: E(3) }); }
 const LOW = -29, lowGain = LOW - level(FX("embers"), "", 1, 2.5).mean;      // the glow under her breaths in 1-2
