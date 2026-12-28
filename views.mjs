@@ -1,10 +1,10 @@
-// Where the head stands in each picture. You may tune the numbers so that yours sits exactly where the painting has it.
+﻿// Where the head stands in each picture. You may tune the numbers so that yours sits exactly where the painting has it.
 // box = size of the painting. The four target views are measured; the others are only looked at.
 export const TARGETS = {
-  upright:  { ref: "ref/1-upright.jpg",      box: [1200, 1440], bg: "#050716", o: { x: 640, y: 470, k: 730, yaw: 8,  roll: -8,   look: [0, 0],  ribbon: "bow",   hair: "hang" } },
-  sideways: { ref: "ref/2-sideways.jpg",     box: [1230, 1830], bg: "#07060c", o: { x: 640, y: 560, k: 800, yaw: 6,  roll: -32,  look: [0, 0],  ribbon: "none",  hair: "hang" } },
-  down:     { ref: "ref/3-upside-down.jpg",  box: [1095, 1725], bg: "#050716", o: { x: 550, y: 630, k: 650, yaw: 0,  roll: 180,  look: [0, 0],  ribbon: "hang",  hair: "hang" } },
-  floor:    { ref: "ref/4-on-the-floor.jpg", box: [1510, 840],  bg: "#0a0714", o: { x: 580, y: 284, k: 480, yaw: 10, roll: -80,  look: [0, 0],  ribbon: "floor", hair: "floor", ground: 480 } },
+  upright:  { ref: "ref/1-upright.jpg",      box: [1200, 1440], bg: "#050716", o: { x: 606, y: 472, k: 717, yaw: 8,  roll: -9.5,   look: [0, 0],  ribbon: "bow",   hair: "hang" } },
+  sideways: { ref: "ref/2-sideways.jpg",     box: [1230, 1830], bg: "#07060c", o: { x: 604, y: 620, k: 876, yaw: 2,  roll: -49, talk: .18, light: { from: [1, .57], a: 1 },  look: [0, 0],  ribbon: "none",  hair: "hang" } },
+  down:     { ref: "ref/3-upside-down.jpg",  box: [1095, 1725], bg: "#050716", o: { x: 543, y: 630, k: 637, yaw: -1, pitch: -6, roll: 188, talk: .67,  look: [0, 0],  ribbon: "hang",  hair: "hang" } },
+  floor:    { ref: "ref/4-on-the-floor.jpg", box: [1510, 840],  bg: "#0a0714", o: { x: 546, y: 329, k: 470, yaw: 1, roll: -67, talk: .1,  look: [0, 0],  ribbon: "floor", hair: "floor", ground: 480 } },
 };
 // The turn sheet: every one of these happens in the film.
 const at = (o) => ({ x: 540, y: 600, k: 560, yaw: 0, pitch: 0, roll: 0, look: [0, 0], ribbon: "bow", hair: "hang", ...o });

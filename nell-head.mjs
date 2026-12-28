@@ -1,1 +1,26 @@
-export function nellHead(o){return{back:"",front:`<circle cx="${o.x}" cy="${o.y}" r="${o.k/2}" fill="#c1a0a6"/><circle cx="${o.x+Math.sin(-(o.roll||0)*Math.PI/180)*o.k*.4}" cy="${o.y+Math.cos((o.roll||0)*Math.PI/180)*o.k*.4}" r="12" fill="red"/>`,at:{}}}
+import {rad,clamp,group,place} from './ink.mjs'
+import {face} from './nell-face.mjs'
+import {hair} from './nell-hair.mjs'
+import {collar} from './ribbon.mjs'
+
+export function nellHead(o){
+  const {x,y,k,yaw=0,pitch=0,look=[0,0]}=o
+  const roll=(((o.roll||0)+180)%360+360)%360-180
+  const a=Math.abs(yaw), sign=yaw<0?-1:1
+  const rotate=([u,v],r=roll)=>{
+    const C=Math.cos(r*rad), S=Math.sin(r*rad)
+    return [C*u-S*v,S*u+C*v]
+  }
+  const screen=([u,v])=>[x+u*k/1000,y+v*k/1000]
+  const light=clamp(o.light?.a??0), [dx,dy]=o.light?.from??[1,0]
+  const d=Math.hypot(dx,dy)||1, screenLight=[dx/d,dy/d]
+  const c={o,rotate,roll,a,sign,look,light,dir:rotate(screenLight,-roll),screenLight,
+    cy:Math.cos(a*rad),sy:Math.sin(a*rad),cp:Math.cos(pitch*rad),sp:Math.sin(pitch*rad),
+    small:k<275,talk:clamp(o.talk??0),floor:o.hair==='floor',ground:((o.ground??y+.36*k)-y)*1000/k,
+    id:'nell'+[x,y,k,yaw,pitch,roll,light].join('_').replaceAll('.','d')+'-'}
+  const skull=face(c), locks=hair(c), ribbon=collar(c)
+  const at={neck:screen(ribbon.neck)}
+  for(const [name,point] of Object.entries(skull.at))at[name]=screen(rotate(point))
+  const wrap=s=>'<g stroke-linecap="round" stroke-linejoin="round" transform="translate('+x+' '+y+') scale('+k/1000+')">'+s+'</g>'
+  return {back:wrap(locks.back+ribbon.back),front:wrap(ribbon.body+place(skull.svg,0,0,1,1,roll)+locks.front+ribbon.over),at}
+}
