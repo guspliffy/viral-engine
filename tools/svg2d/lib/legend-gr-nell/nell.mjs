@@ -4,6 +4,7 @@ import {rig,add,sub,sides,rot,unit,len} from './nell-rig.mjs'
 import {colours,blouse,dress} from './nell-dress.mjs'
 import {armArt} from './nell-arms.mjs'
 import {nellHead} from './nell-head.mjs'
+import {lastPose} from './nell-last.mjs'
 
 // A delayed step response, sampled on the source motion. The alternating
 // lobes return to zero without leaving a drift on a stationary track.
@@ -115,6 +116,7 @@ function strap(c,to,slack){
   return strip(0,77,ink)+strip(0,57,'#133034')+strip(8,24,'#265449')+strip(19,5,'#568462')
 }
 export function nell(o){
+  if(o.pose==='lunge'||o.pose==='slump')return lastPose(o)
   const c=colours(rig(o)), h=o.head||{}, mode=h.mode||'off', on=mode==='on'
   const {screen,local,info}=c
   const at=Object.fromEntries(Object.entries(c.at).map(([key,p])=>[key,screen(p)]))

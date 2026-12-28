@@ -341,7 +341,79 @@ function ground(layers,roll){
   }
   return fill+web(layers[0][14],layers[1][14])
 }
+// On the table the ends are free to travel sideways. Angles are measured
+// on the table, while the two banks at the part stay on the skull.
+function tableHair(c){
+  const fall=1-(c.o.fan??1), unit=1000/230
+  // Guides run out from underneath the skull, interleaving at the crests.
+  // The short return at the end of each guide is the hook of the curl.
+  const rays=[
+    [389,1057,337,1065,305,1110,327,1155,291,1186,288,1215,314,1214,320,1194],
+    [381,1041,340,1006,309,1038,304,1083,268,1099,272,1134,254,1161,236,1141],
+    [381,1001,332,975,283,999,233,965,203,973,188,1004,209,1024,224,1007],
+    [402,971,357,919,322,917,275,937,234,908,204,913,188,945,204,957],
+    [446,977,405,925,419,885,395,842,351,836,337,813,356,794,382,800],
+    [459,970,475,921,432,885,435,843,456,817,441,789,398,786,388,808,408,810],
+    [486,983,516,933,492,891,506,840,542,817,582,834,604,814,601,796],
+    [510,997,512,936,555,907,562,859,605,829,645,851,671,843,684,820],
+    [518,990,572,944,625,949,675,926,700,888,748,888,762,915,751,931,735,920],
+    [505,1005,558,967,621,984,673,958,693,920,735,921,759,947,787,939,787,916],
+    [505,1040,571,997,624,1016,680,977,729,974,764,993,807,992,830,964,821,944],
+    [497,1059,566,1034,601,1061,650,1039,708,1024,738,1056,777,1060,806,1036,794,1017],
+    [506,1070,568,1074,601,1120,664,1127,696,1085,738,1080,768,1108,754,1129,738,1122],
+    [479,1091,523,1126,572,1127,606,1162,660,1164,687,1142,719,1149,715,1177,700,1174],
+    [453,1092,473,1145,536,1174,595,1167,624,1201,657,1219,680,1204,675,1187],
+    [427,1101,445,1163,495,1202,562,1209,587,1244,564,1274,528,1274,523,1300,545,1306],
+    [407,1105,399,1159,439,1202,492,1215,501,1254,479,1277,456,1268,456,1251],
+    [394,1062,342,1112,354,1163,391,1197,377,1223,345,1215,344,1192]
+  ]
+  const rich={...c,small:false,compact:true}
+  let back='',front=''
+  const tracks=rays.map((ray,i)=>{
+    const phase=i*2.39, track=[]
+    for(let j=0;j<ray.length;j+=2){
+      const t=j/(ray.length-2),x=ray[j]-451,y=ray[j+1]-1042
+      const lane=(i-8.5)*12+21*sin(phase)
+      const dx=lane+24*sin(phase+t*14)+13*cos(phase+t*21)
+      const dy=-57+t*(307+74*sin(phase))+21*cos(phase+t*12)
+      const w=(84+12*sin(phase+9*t))*(1-ss(.26,.96,t)*.97)
+      track.push([mix(x,dx,fall)*unit,mix(y,dy,fall)*unit,w*unit])
+    }
+    return track
+  })
+  const pool=tracks.map(p=>p[Math.round((p.length-1)*.62)])
+  back+=path(spline(pool,true),'#211114')
+  for(const p of tracks)back+=nib(p.map(([x,y,w])=>[x,y,w*1.14]),'#211114')
+  for(let i=0;i<tracks.length;i++){
+    const p=tracks[i],phase=i*2.39
+    for(const strand of [-1,1,0]){
+      const q=p.map(([x,y,w],j)=>{
+        const a=p[j-1]||p[j],b=p[j+1]||p[j]
+        const off=(strand*w*.315+sin(phase+j*1.7+strand)*w*.096)/(len(a,b)||1)
+        return [x+off*(b[1]-a[1]),y-off*(b[0]-a[0]),w*(strand?.48:.39)]
+      })
+      const tone=strand<0?1.14+.52*sin(phase):strand>0?2.12+.72*cos(phase):2.55+.45*sin(phase)
+      back+=lock({...rich,compact:strand<0},q,i+strand*26,tone,i%2?1:-1,!strand)
+    }
+  }
+  for(const side of [-1,1]){
+    const arc=[[83,-426,1],[142,-467,74],[239,-436,119],[352,-336,143],
+      [414,-209,133],[402,-88,116],[432,21,98],[489,112,83],[468,229,50],[398,321,1]]
+    for(let j=0;j<4;j++){
+      const p=arc.map(([x,y,w],i)=>{
+        const shift=(j-1)*34, t=ss(0,3,i)
+        const u=mix(85,side*(x+shift*t),ss(0,1.5,i))
+        return [...c.rotate([u,y-shift*(1-t)+16*sin(i*1.51+j*.6+side)]),w*.74]
+      })
+      const wave=lock({...rich,compact:false},p,75+j+side*9,[2.64,1.83,2.88,2.2][j],side,true)
+      if(j<2)front+=wave
+      else back+=wave
+    }
+  }
+  return {back,middle:'',front}
+}
 export function hair(c){
+  if(c.o.hair==='spread')return tableHair(c)
   if(c.floor){
     if(c.roll<=0)return onFloor(c)
     const reflected=onFloor({...c,roll:-c.roll,sign:-c.sign})
