@@ -51,6 +51,26 @@ function remapIds(svg, tag) {
     .replace(/href="#([^"]+)"/g, (m, id) => (local.has(id) ? `href="#${id}${u}"` : m));
 }
 
+function splitFront(front, tag) {
+  const cut = front.indexOf('<g data-part="lamp">');
+  if (cut >= 0) {
+    const wrapped = front.startsWith("<g transform=");
+    if (wrapped) {
+      const openEnd = front.indexOf(">") + 1;
+      const open = front.slice(0, openEnd);
+      const inner = front.slice(openEnd, -4);
+      const icut = inner.indexOf('<g data-part="lamp">');
+      if (icut >= 0) return { chairBack: open + inner.slice(0, icut) + "</g>", lampOnly: open + inner.slice(icut) + "</g>" };
+    } else {
+      return { chairBack: front.slice(0, cut), lampOnly: front.slice(cut) };
+    }
+  }
+  return {
+    chairBack: GR.clip("M-260,1380H720V2180H-260Z", remapIds(front, tag)),
+    lampOnly: GR.clip("M-260,-260H1340V760H-260Z", front),
+  };
+}
+
 function jackAll(o, h = {}) {
   const b = jack({ mode: "morning", ...o });
   const H = jackHead({
@@ -193,11 +213,11 @@ function draw6B(t, x, s, at) {
     }
   );
 
-  // Nell glides body + head together from s6push into s6kiss (14.05..kiss6); eyes open looking UP AT HIM, never a smile; from 15.2 eyes slowly turn to us
+  // Nell glides body + head together from s6push into s6kiss (14.05..kiss6); eyes open looking UP AT HIM, never a smile; from 15.2 eyes clearly turn to viewer (middle of both eyes)
   const nellState = (q, withPast = false) => {
     const pq = pushAt(q);
     const ug = seg(q, glide0, kAt);
-    const ue = seg(q, eyeTurn0, d - 0.04);
+    const ue = seg(q, eyeTurn0, d - 0.08);
     const bq = 0.5 - 0.5 * Math.cos((q * Math.PI * 2) / 2.4);
     const lookUpX = lerp(640, 800, ug), lookUpY = lerp(500, 300, ug);
     const o = {
@@ -216,7 +236,7 @@ function draw6B(t, x, s, at) {
         yaw: lerp(24, 38, ug),
         tilt: lerp(-4, -2, ug),
         pitch: lerp(0, 4, ug),
-        look: [lerp(lookUpX, 525, ue), lerp(lookUpY, 1065, ue)],
+        look: [lerp(lookUpX, 210, ue), lerp(lookUpY, 1095, ue)],
         talk: x.talk("L06", x.f0 + q) * (1 - seg(q, glide0 + 0.12, kAt - 0.08)),
       },
       light: lt,
@@ -227,12 +247,44 @@ function draw6B(t, x, s, at) {
   };
   const nl = nell(nellState(s, true));
 
-  // Function K from staging: draw knot once more over her hair as she glides into s6kiss, her hands over it
+  // Knot drawn properly over her hair as she glides into s6kiss: soft dark hair shadow, tie bands into both collar sides, rounded trapezoid with fold line
   const [kx, ky] = j.b.at.knot;
+  const [cRx, cRy] = j.b.at.collarR;
+  const [cLx, cLy] = j.b.at.collarL;
   const knotOverOp = seg(uGlide, 0.15, 0.55);
-  const knotOver = knotOverOp > 0.001
-    ? `<g opacity="${r3(knotOverOp)}">${GR.clip(`M${r1(kx - 52)},${r1(ky - 40)} l118,-8 l-22,120 l-72,0z`, remapIds(j.b.front, "k6b"))}</g>`
-    : "";
+  let knotOver = "";
+  if (knotOverOp > 0.001) {
+    const kg = GR.uid("k6g");
+    const ks = GR.uid("k6s");
+    const ink = "#0b0918";
+    const bandL = `M${r1(kx - 42)},${r1(ky - 26)} Q${r1(kx - 52)},${r1(ky - 42)} ${r1(kx - 58)},${r1(ky - 58)} `
+      + `L${r1(kx - 36)},${r1(ky - 64)} Q${r1(kx - 32)},${r1(ky - 46)} ${r1(kx - 28)},${r1(ky - 30)} Z`;
+    const bandR = `M${r1(kx + 44)},${r1(ky - 28)} Q${r1(lerp(kx + 44, cLx, 0.55))},${r1(ky - 44)} ${r1(cLx - 50)},${r1(cLy - 54)} `
+      + `L${r1(cLx - 46)},${r1(cLy - 16)} Q${r1(lerp(kx + 42, cLx, 0.52))},${r1(ky - 12)} ${r1(kx + 38)},${r1(ky + 8)} Z`;
+    const knotTrap = `M${r1(kx - 46)},${r1(ky - 34)} Q${r1(kx + 2)},${r1(ky - 46)} ${r1(kx + 50)},${r1(ky - 34)} `
+      + `Q${r1(kx + 58)},${r1(ky - 28)} ${r1(kx + 52)},${r1(ky - 8)} L${r1(kx + 36)},${r1(ky + 34)} `
+      + `Q${r1(kx + 28)},${r1(ky + 46)} ${r1(kx + 2)},${r1(ky + 47)} Q${r1(kx - 24)},${r1(ky + 46)} ${r1(kx - 34)},${r1(ky + 34)} `
+      + `L${r1(kx - 50)},${r1(ky - 8)} Q${r1(kx - 56)},${r1(ky - 28)} ${r1(kx - 46)},${r1(ky - 34)} Z`;
+    const foldSh = `M${r1(kx - 2)},${r1(ky + 44)} Q${r1(kx + 12)},${r1(ky + 12)} ${r1(kx + 8)},${r1(ky - 16)} `
+      + `Q${r1(kx + 22)},${r1(ky + 8)} ${r1(kx + 18)},${r1(ky + 42)} Z`;
+    const foldHi = `M${r1(kx - 34)},${r1(ky - 24)} Q${r1(kx - 14)},${r1(ky - 30)} ${r1(kx + 4)},${r1(ky - 22)} `
+      + `Q${r1(kx - 8)},${r1(ky + 4)} ${r1(kx - 20)},${r1(ky + 26)} Q${r1(kx - 34)},${r1(ky + 2)} ${r1(kx - 34)},${r1(ky - 24)} Z`;
+    const foldLine = `M${r1(kx + 2)},${r1(ky + 44)} Q${r1(kx + 6)},${r1(ky + 12)} ${r1(kx - 3)},${r1(ky - 18)}`
+      + ` M${r1(kx - 38)},${r1(ky - 10)} Q${r1(kx - 14)},${r1(ky - 4)} ${r1(kx - 2)},${r1(ky - 14)}`;
+    knotOver = `<g opacity="${r3(knotOverOp)}"><defs>`
+      + `<linearGradient id="${kg}" gradientUnits="userSpaceOnUse" x1="${r1(kx - 54)}" y1="${r1(ky - 40)}" x2="${r1(kx + 56)}" y2="${r1(ky + 46)}">`
+      + `<stop offset="0" stop-color="#3c7753"/><stop offset="0.48" stop-color="#25543a"/><stop offset="1" stop-color="#143222"/></linearGradient>`
+      + `<radialGradient id="${ks}" gradientUnits="userSpaceOnUse" cx="${r1(kx + 4)}" cy="${r1(ky + 14)}" r="72">`
+      + `<stop offset="0" stop-color="#0f070c" stop-opacity="0.520"/><stop offset="0.58" stop-color="#0f070c" stop-opacity="0.220"/><stop offset="1" stop-color="#0f070c" stop-opacity="0.000"/></radialGradient></defs>`
+      + `<ellipse cx="${r1(kx + 4)}" cy="${r1(ky + 14)}" rx="68" ry="52" fill="url(#${ks})"/>`
+      + `<path d="${bandL}" fill="#1b422d" stroke="${ink}" stroke-width="5.2" stroke-linejoin="round"/>`
+      + `<path d="${bandR}" fill="#183a28" stroke="${ink}" stroke-width="5.2" stroke-linejoin="round"/>`
+      + `<path d="${knotTrap}" fill="url(#${kg})" stroke="${ink}" stroke-width="5.6" stroke-linejoin="round"/>`
+      + `<path d="${foldHi}" fill="#4d8a64" opacity="0.340"/>`
+      + `<path d="${foldSh}" fill="#0f261a" opacity="0.460"/>`
+      + `<path d="${foldLine}" fill="none" stroke="${ink}" stroke-width="3.6" stroke-linecap="round" opacity="0.820"/>`
+      + `</g>`;
+  }
 
   const R = RM.room("mirrorNear", { t });
   // Gentle creep centered low so caption (y 170..330) always stays cleanly above Jack's forehead
@@ -387,10 +439,10 @@ function draw7B(t, x, s, at) {
     t,
   });
 
-  // Neck lifts 24 px cleanly above collar; in the gap ONLY pure darkness (#0b0608) and the inside of the collar
+  // Neck lifts 24 px cleanly above collar; pure darkness (#0b0608) extends behind knot so no thin light shirt bow shows above knot
   const gapPx = 24 * slipU;
   const darkGap = slipU > 0.004
-    ? `<path d="M404,1194 Q544,1172 684,1194 Q662,1274 544,1282 Q426,1274 404,1194 Z" fill="#0b0608" opacity="${r3(seg(slipU, 0, 0.25))}"/>`
+    ? `<path d="M404,1194 Q544,1172 684,1194 Q666,1318 544,1340 Q422,1318 404,1194 Z" fill="#0b0608" opacity="${r3(seg(slipU, 0, 0.25))}"/>`
     : "";
   const liftedHead = gapPx > 0.05
     ? `<g transform="translate(0 ${r1(-gapPx)}) rotate(${r1(2.2 * slipU)} 540 1160)">${j.head}</g>`
@@ -427,31 +479,33 @@ function flyPos(x0, y0, vx, vy, r0, vr, dt, tipDeg = 12, g = 1850) {
   };
 }
 
-function drawFlyingProps8A(s, p0, p1, p2, tip = 12) {
+function drawFlyingProps8A(s, p0, p1, p2, tip = 12, land = 0) {
+  // land 0..1: in the last pictures every thing glides to the place where 8B begins, so nothing on the table jumps at the cut
+  const to = (q, [x, y, rot]) => ({ x: lerp(q.x, x, land), y: lerp(q.y, y, land), rot: lerp(q.rot, rot, land) });
   const dt0 = Math.max(0, s - p0), dt1 = Math.max(0, s - p1), dt2 = Math.max(0, s - p2);
   let out = "";
 
   // Left plate jumps up on p0, tumbles down-left in the tipped room
-  const pl = flyPos(220, 825, -45, -340, -14, -105, dt0, tip, 1600);
+  const pl = to(flyPos(220, 825, -45, -340, -14, -105, dt0, tip, 1600), [205, 765, -18]);
   out += DN.plateWhole(pl.x, pl.y, 102, pl.rot);
 
   // Left wine glass & water splash on p0 (thrown wide to screen-left, clear of her face)
-  const gl = flyPos(285, 725, -105, -520, 12, 130, dt0, tip, 1650);
+  const gl = to(flyPos(285, 725, -105, -520, 12, 130, dt0, tip, 1650), [322, 592, 34]);
   out += DN.wineGlass(gl.x, gl.y, 96, gl.rot);
   if (dt0 > 0.01) {
-    const spL = flyPos(265, 645, -135, -600, 14, 48, dt0, tip, 1500);
+    const spL = to(flyPos(265, 645, -135, -600, 14, 48, dt0, tip, 1500), [372, 496, 18]);
     out += DN.waterDrops(spL.x, spL.y, 88, spL.rot);
   }
 
   // Fork & carrots on p0 (clear to the sides of the table)
-  const fk = flyPos(315, 675, -120, -560, 18, 160, dt0, tip, 1550);
+  const fk = to(flyPos(315, 675, -120, -560, 18, 160, dt0, tip, 1550), [458, 572, 36]);
   out += DN.fork(fk.x, fk.y, 92, fk.rot);
-  for (const [bx, by, vx, vy, r0, vr] of [
-    [255, 795, -95, -500, 12, -210],
-    [820, 745, 95, -540, -24, 190],
-    [235, 875, -110, -380, 30, 150],
+  for (const [bx, by, vx, vy, r0, vr, end] of [
+    [255, 795, -95, -500, 12, -210, [376, 622, 20]],
+    [820, 745, 95, -540, -24, 190, [632, 526, -35]],
+    [235, 875, -110, -380, 30, 150, [340, 722, 15]],
   ]) {
-    const c = flyPos(bx, by, vx, vy, r0, vr, dt0, tip, 1750);
+    const c = to(flyPos(bx, by, vx, vy, r0, vr, dt0, tip, 1750), end);
     out += DN.carrot(c.x, c.y, 36, c.rot);
   }
 
@@ -459,7 +513,7 @@ function drawFlyingProps8A(s, p0, p1, p2, tip = 12) {
   if (dt1 <= 0.005) {
     out += DN.plateWhole(915, 985, 104, 18);
   } else {
-    const pr = flyPos(925, 980, 55, -260, 18, 85, dt1, tip, 1700);
+    const pr = to(flyPos(925, 980, 55, -260, 18, 85, dt1, tip, 1700), [955, 965, 22]);
     out += DN.plateBroken(pr.x, pr.y, 104, pr.rot);
     const shards = [
       [855, 910, -70, -490, -32, -220, 0],
@@ -470,31 +524,32 @@ function drawFlyingProps8A(s, p0, p1, p2, tip = 12) {
       [980, 1055, 45, -350, 20, -175, 5],
     ];
     for (const [sx, sy, vx, vy, r0, vr, sh] of shards) {
-      const sp = flyPos(sx, sy, vx, vy, r0, vr, dt1, tip, 1800);
+      const sp = to(flyPos(sx, sy, vx, vy, r0, vr, dt1, tip, 1800), [[842, 856, -42], [892, 900, 22], [860, 948, -18], [930, 872, 55], [1055, 1042, -32], [1008, 1096, 18]][sh]);
       out += DN.shard(sp.x, sp.y, 88, sp.rot, sh);
     }
   }
 
   // Right wine glass & bread on p1 / p2
-  const gr = flyPos(850, 1110, 65, -390, 85, 175, dt1, tip, 1750);
+  const gr = to(flyPos(850, 1110, 65, -390, 85, 175, dt1, tip, 1750), [885, 1168, 138]);
   out += DN.wineGlass(gr.x, gr.y, 102, gr.rot);
-  const brd = flyPos(755, 1165, -30, -300, -12, -135, dt1, tip, 1850);
+  const brd = to(flyPos(755, 1165, -30, -300, -12, -135, dt1, tip, 1850), [758, 1230, -18]);
   out += DN.bread(brd.x, brd.y, 96, brd.rot);
   if (dt1 > 0.01) {
-    const spR = flyPos(905, 1075, 95, -470, 52, 65, dt1, tip, 1600);
+    const spR = to(flyPos(905, 1075, 95, -470, 52, 65, dt1, tip, 1600), [956, 1138, 62]);
     out += DN.waterDrops(spR.x, spR.y, 92, spR.rot);
   }
-  if (dt2 > 0.005) {
+  if (dt2 > 0.005 && land < 0.5) {
     const sh2 = flyPos(780, 890, -90, -420, -25, -240, dt2, tip, 1850);
     out += DN.shard(sh2.x, sh2.y, 84, sh2.rot, 2);
   }
   return out;
 }
 
-// ---------------------------------------------------------------- SHOT 8A: LUNGE (from front, jump 0..1, k 200..330, hands first, head last)
+// ---------------------------------------------------------------- SHOT 8A: LUNGE (whole lunge body from 19.55+, glow behind her, ends identically to 8B start at 20.20)
 function draw8A(t, x, s, at) {
   const d = Math.max(0.2, x.f1 - x.f0);
   const jAt = at("jump8");
+  const arriveS = Math.max(jAt + 0.3, d - 0.033);
   const plMarks = x.marks("plates8").map((q) => q - x.f0);
   const p0 = plMarks[0] ?? 0.30, p1 = plMarks[1] ?? 0.42, p2 = plMarks[2] ?? 0.70;
   const tip = 12;
@@ -504,21 +559,27 @@ function draw8A(t, x, s, at) {
   const D = DN.dinner("over", { t, tip, props: false });
   const lt = { from: D.at.bulb, a: 0.92 * flick };
 
-  // Smooth lunge across 8A: starts 80 px right of lamp (head visible from frame 1), flies IN FRONT of lamp toward Jack
-  const jumpAt = (q) => clamp(0.06 * seg(q, 0, jAt) + 0.94 * seg(q, jAt, d * 0.94));
+  // She springs up from her chair with her head upright, flies over the table, head whips down last; from arriveS on the EXACT 8B start
+  const lungeU = (q) => clamp(0.05 * seg(q, 0, jAt) + 0.95 * seg(q, jAt, arriveS));
   const nellState = (q, withPast = false) => {
-    const ju = jumpAt(q);
-    const reach = seg(q, jAt + 0.04, d * 0.9);
+    const u = lungeU(q), ju = clamp(0.05 * seg(q, 0, jAt) + 0.95 * seg(q, jAt, arriveS - 0.1));
+    const hPose = u < 0.72 ? "open" : "pull";
     const o = {
-      x: lerp(810, 730, ju),
-      y: lerp(755, 705, ju),
-      k: lerp(200, 330, ju),
+      x: lerp(845, 775, u),
+      y: lerp(700, 790, u) - 40 * Math.sin(Math.PI * u),
+      k: lerp(165, 230, u),
       pose: "lunge",
       jump: ju,
-      lean: lerp(0, 4, ju),
-      handR: { at: [lerp(490, 255, reach), lerp(990, 1345, reach)], pose: "open" },
-      handL: { at: [lerp(640, 415, reach), lerp(1025, 1395, reach)], pose: "open" },
-      head: { mode: "side", face: "tender", look: [480, 1520] },
+      lean: 0,
+      handL: { at: [lerp(690, 322, u), lerp(930, 1310, u)], pose: hPose },
+      handR: { at: [lerp(560, 234, u), lerp(900, 1266, u)], pose: hPose },
+      head: {
+        mode: "side",
+        face: "tender",
+        ...(ju > 0.995 ? { tilt: 150 } : {}),
+        look: [lerp(260, 165, u), lerp(1240, 1140, u)],
+        talk: 0,
+      },
       light: lt,
       t: x.f0 + q,
     };
@@ -526,14 +587,11 @@ function draw8A(t, x, s, at) {
     return o;
   };
   const nl = nell(nellState(s, true));
+  // While she still stands behind the table its far edge hides her skirt
+  const farEdge = "M-300,-300H1400V980L1080,862Q880,790 700,728L690,1260H-300Z";
+  const nellBody = lungeU(s) < 0.3 ? GR.clip(farEdge, nl.back + nl.front) : nl.back + nl.front;
 
-  // Until 19.55 (s = jAt + 0.067), hide everything below her belt behind the far edge of the table so no cut-off skirt sits on the cloth
-  const overTable = seg(s, jAt + 0.067, jAt + 0.22);
-  const clipDrop = 1200 * overTable;
-  const farEdgeClip = `M-300,-300H1400V${r1(960 + clipDrop)}L1080,${r1(868 + clipDrop)}Q740,${r1(718 + clipDrop)} 555,${r1(686 + clipDrop)}L520,${r1(1220 + clipDrop)}H-300Z`;
-  const nellBody = overTable < 0.999 ? GR.clip(farEdgeClip, nl.back + nl.front) : nl.back + nl.front;
-
-  // Jack's shoulder and chair back from 8B already in the lower-left foreground (same call, same place) so cut to 8B doesn't jump
+  // Jack's shoulder and chair back from 8B already in the lower-left foreground (reaches exact 8B start state by 20.20)
   const jFg = drawTieAndHead({
     x: 175,
     y: 1740,
@@ -541,28 +599,27 @@ function draw8A(t, x, s, at) {
     pose: "table",
     mode: "dinner",
     breath: 0.5 + 0.5 * Math.sin(s * 6.5),
-    tie: { on: true, pull: 0.35 * seg(s, d * 0.65, d) },
+    tie: { on: true, pull: 0.35 * seg(s, d * 0.55, arriveS) },
     expr: "frightened",
     headOpts: {
       yaw: 92,
       pitch: -16,
-      expr: { from: "frightened", to: "screaming", u: seg(s, d * 0.45, d) },
+      expr: { from: "frightened", to: "screaming", u: seg(s, d * 0.40, arriveS) },
       look: [0.55, -0.2],
     },
     light: lt,
     t,
   });
 
-  // Split D.front into chair back (foreground lower-left, same as 8B) and hanging lamp (drawn BEHIND Nell!)
-  const chairBack = GR.clip("M-260,1380H720V2180H-260Z", remapIds(D.front, "cb8a"));
-  const lampOnly = GR.clip("M-260,-260H1340V760H-260Z", D.front);
+  // Split D.front into chair back and hanging lamp (lamp + lamp glow drawn BEHIND Nell!)
+  const { chairBack, lampOnly } = splitFront(D.front, "cb8a");
   const wrapTip = (inner) => `<g transform="rotate(${r1(rotDelta)} 540 960)">${inner}</g>`;
-  const props = wrapTip(drawFlyingProps8A(s, p0, p1, p2, tip));
+  const props = wrapTip(drawFlyingProps8A(s, p0, p1, p2, tip, seg(s, d - 0.3, d - 0.033)));
 
   const [sx0, sy0] = shake(s, p0, 8, 0.24);
   const [sx1, sy1] = shake(s, p1, 7, 0.22);
   const cam = {
-    s: lerp(1.01, 1.07, sm(0, d, s)),
+    s: lerp(0.98, 1.02, sm(0, arriveS, s)),
     cx: 480,
     cy: 1020,
     tx: sx0 + sx1,
@@ -572,8 +629,8 @@ function draw8A(t, x, s, at) {
   setFinish(x, { ...cam, rot: rotDelta });
 
   const bleed = `<rect x="-360" y="-360" width="1800" height="2640" fill="${GR.M.oxbloodD}"/>`;
-  // Order: set -> lamp -> Nell flies IN FRONT of lamp -> Jack foreground shoulder -> chair back -> Nell's hands -> light
-  const scene = bleed + D.back + D.table + props + lampOnly + nellBody + nl.head + wrapTip(jFg.svg) + chairBack + nl.hands + D.light;
+  // Order: set -> lamp + glow BEHIND Nell -> Nell whole body + head + Jack foreground (same wrapTip as 8B) -> chair back -> Nell's hands
+  const scene = bleed + D.back + D.table + props + lampOnly + D.light + wrapTip(nellBody + nl.head + jFg.svg) + chairBack + wrapTip(nl.hands);
   return wrapCam(cam, scene);
 }
 
@@ -674,8 +731,7 @@ function draw8B(t, x, s, at) {
   const jShaken = `<g transform="rotate(${r1(handShakeDeg)} 240 1310)">${j.svg}</g>`;
 
   // Split D.front into chair back (behind her hands, in front of Jack) and hanging lamp (top)
-  const chairBack = GR.clip("M-260,1380H720V2180H-260Z", remapIds(D.front, "cb8b"));
-  const lampTop = GR.clip("M-260,-260H1340V760H-260Z", D.front);
+  const { chairBack, lampOnly: lampTop } = splitFront(D.front, "cb8b");
 
   const [sx, sy] = shake(s, gAt, 8, 0.25);
   const cam = { s: lerp(1.02, 1.07, sm(0, d, s)), cx: 480, cy: 1020, tx: sx, ty: sy, moves: true };
@@ -684,11 +740,10 @@ function draw8B(t, x, s, at) {
   // Exact layer order: set -> her body -> her head -> him -> chair back in front of him -> her hands -> lamp & light
   const wrapTip = (inner) => `<g transform="rotate(${r1(rotDelta)} 540 960)">${inner}</g>`;
   const bleed = `<rect x="-360" y="-360" width="1800" height="2640" fill="${GR.M.oxbloodD}"/>`;
-  const scene = bleed + D.back + D.table + settleProps
+  const scene = bleed + D.back + D.table + settleProps + lampTop + D.light
     + wrapTip(nl.back + nl.front + nl.head + jShaken)
     + chairBack
-    + wrapTip(nl.hands)
-    + lampTop + D.light;
+    + wrapTip(nl.hands);
   return wrapCam(cam, scene);
 }
 

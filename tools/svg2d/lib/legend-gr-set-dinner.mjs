@@ -59,22 +59,22 @@ const linGrad = (x1, y1, x2, y2, stops) => {
   return { id, def: `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}">${st}</linearGradient>` };
 };
 const softCone = (ox, oy, xL, xR, yBot, col, op) => {
-  // Overlapping edge-free radial blooms stepping down from bulb — zero polygon edges anywhere
+  // Overlapping edge-free radial blooms stepping down from bulb — zero polygon or ellipse edges anywhere
   const cx = (xL + xR) * 0.5, w = xR - xL, h = yBot - oy;
   const bands = [
-    [lerp(ox, cx, 0.14), oy + h * 0.14, w * 0.36, h * 0.32, op * 0.95],
-    [lerp(ox, cx, 0.38), oy + h * 0.38, w * 0.52, h * 0.44, op * 0.72],
-    [lerp(ox, cx, 0.68), oy + h * 0.66, w * 0.66, h * 0.52, op * 0.48],
+    [lerp(ox, cx, 0.14), oy + h * 0.14, w * 0.38, h * 0.34, op * 0.95],
+    [lerp(ox, cx, 0.38), oy + h * 0.38, w * 0.54, h * 0.46, op * 0.72],
+    [lerp(ox, cx, 0.68), oy + h * 0.66, w * 0.68, h * 0.54, op * 0.48],
   ];
   let defs = "", out = "";
   for (const [bx, by, rx, ry, a] of bands) {
     const id = GR.uid("sc");
-    defs += `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${r1(bx)}" cy="${r1(by)}" r="${r1(Math.max(rx, ry))}">`
+    defs += `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="100">`
       + `<stop offset="0" stop-color="${col}" stop-opacity="${r3(a)}"/>`
-      + `<stop offset="0.42" stop-color="${col}" stop-opacity="${r3(a * 0.48)}"/>`
-      + `<stop offset="0.78" stop-color="${col}" stop-opacity="${r3(a * 0.12)}"/>`
+      + `<stop offset="0.38" stop-color="${col}" stop-opacity="${r3(a * 0.46)}"/>`
+      + `<stop offset="0.72" stop-color="${col}" stop-opacity="${r3(a * 0.11)}"/>`
       + `<stop offset="1" stop-color="${col}" stop-opacity="0.000"/></radialGradient>`;
-    out += `<ellipse cx="${r1(bx)}" cy="${r1(by)}" rx="${r1(rx)}" ry="${r1(ry)}" fill="url(#${id})"/>`;
+    out += `<g transform="translate(${r1(bx)} ${r1(by)}) scale(${r1(rx / 100)} ${r1(ry / 100)})"><circle cx="0" cy="0" r="100" fill="url(#${id})"/></g>`;
   }
   return `<defs>${defs}</defs>${out}`;
 };
@@ -338,57 +338,122 @@ function simpleOverMirror(x, y, w, h) {
 }
 
 function simpleOverArmchair(x, y) {
-  const och = "#9c6d32", ochD = "#5e3d19", ochL = "#c4944e", thr = "#8a5a68", thrL = "#b4828e", lac = "#c6b7ae";
-  const backD = C([[x + 14, y + 14], [x + 92, y + 4], [x + 158, y + 26], [x + 178, y + 115], [x + 164, y + 218], [x + 24, y + 216], [x + 4, y + 110]]);
-  const armR = C([[x + 128, y + 132], [x + 184, y + 122], [x + 198, y + 155], [x + 186, y + 258], [x + 122, y + 258]]);
-  const armL = C([[x - 2, y + 126], [x + 54, y + 132], [x + 68, y + 248], [x + 6, y + 254], [x - 8, y + 178]]);
-  const seat = C([[x + 36, y + 192], [x + 146, y + 194], [x + 162, y + 250], [x + 42, y + 258]]);
-  const pil = C([[x + 44, y + 156], [x + 138, y + 150], [x + 148, y + 196], [x + 38, y + 196]]);
-  const doily = `M${r1(x + 36)} ${r1(y + 10)}Q${r1(x + 96)} ${r1(y + 4)} ${r1(x + 146)} ${r1(y + 22)}`
-    + `L${r1(x + 138)} ${r1(y + 74)}Q${r1(x + 122)} ${r1(y + 92)} ${r1(x + 106)} ${r1(y + 76)}`
-    + `Q${r1(x + 88)} ${r1(y + 94)} ${r1(x + 70)} ${r1(y + 76)}Q${r1(x + 52)} ${r1(y + 90)} ${r1(x + 36)} ${r1(y + 70)}Z`;
-  const throwD = C([[x - 10, y + 140], [x + 58, y + 148], [x + 92, y + 206], [x + 84, y + 292], [x - 6, y + 286], [x - 16, y + 210]]);
-  let fringe = "";
-  for (let i = 0; i < 8; i++) {
-    const fx = x - 2 + i * 11.5;
-    fringe += `M${r1(fx)} ${r1(y + 286)}L${r1(fx - 2)} ${r1(y + 306)}`;
+  // Film wingback armchair (s3-room / k2-table): brown-orange #6b3a17, shadow #3a1f10, wings, leaf sprigs #a8702c, lace top, cream+red blanket & pillow
+  const base = "#6b3a17", sh = "#3a1f10", hi = "#8b5022", spCol = "#a8702c";
+  const crm = "#c9a98a", crmS = "#9c7e62", red = "#8a3a35", lac = "#d8cab8";
+  const aSp = sprigDef(spCol);
+  const flId = GR.uid("bf");
+  const flDef = `<g id="${flId}" fill="${red}">`
+    + `<ellipse cx="0" cy="-7" rx="2.6" ry="5.5"/><ellipse cx="0" cy="7" rx="2.6" ry="5.5"/>`
+    + `<ellipse cx="-6.5" cy="-3.5" rx="2.6" ry="5.5" transform="rotate(-60 -6.5 -3.5)"/>`
+    + `<ellipse cx="6.5" cy="3.5" rx="2.6" ry="5.5" transform="rotate(-60 6.5 3.5)"/>`
+    + `<ellipse cx="6.5" cy="-3.5" rx="2.6" ry="5.5" transform="rotate(60 6.5 -3.5)"/>`
+    + `<ellipse cx="-6.5" cy="3.5" rx="2.6" ry="5.5" transform="rotate(60 -6.5 3.5)"/>`
+    + `<circle cx="0" cy="0" r="2.2" fill="${crm}"/></g>`;
+
+  const backD = C([[x + 22, y + 6], [x + 92, y + 2], [x + 154, y + 18], [x + 162, y + 128], [x + 152, y + 214], [x + 28, y + 212], [x + 18, y + 122]]);
+  const wingL = C([[x + 22, y + 6], [x - 8, y + 14], [x - 12, y + 68], [x + 4, y + 136], [x + 34, y + 142], [x + 30, y + 72]]);
+  const wingR = C([[x + 152, y + 18], [x + 184, y + 26], [x + 190, y + 78], [x + 174, y + 138], [x + 146, y + 142], [x + 150, y + 76]]);
+  const armR = C([[x + 130, y + 136], [x + 186, y + 128], [x + 200, y + 160], [x + 186, y + 258], [x + 122, y + 258]]);
+  const armL = C([[x - 4, y + 130], [x + 56, y + 136], [x + 68, y + 248], [x + 6, y + 254], [x - 10, y + 180]]);
+  const seat = C([[x + 36, y + 192], [x + 148, y + 194], [x + 162, y + 252], [x + 42, y + 258]]);
+  const pil = C([[x + 44, y + 152], [x + 138, y + 146], [x + 148, y + 196], [x + 40, y + 196]]);
+  const doily = `M${r1(x + 34)} ${r1(y + 6)}Q${r1(x + 92)} ${r1(y + 0)} ${r1(x + 148)} ${r1(y + 18)}`
+    + `L${r1(x + 142)} ${r1(y + 66)}Q${r1(x + 130)} ${r1(y + 88)} ${r1(x + 116)} ${r1(y + 70)}`
+    + `Q${r1(x + 102)} ${r1(y + 92)} ${r1(x + 88)} ${r1(y + 72)}Q${r1(x + 74)} ${r1(y + 92)} ${r1(x + 60)} ${r1(y + 70)}`
+    + `Q${r1(x + 46)} ${r1(y + 88)} ${r1(x + 32)} ${r1(y + 64)}Z`;
+  let doilyDots = "";
+  for (let i = 0; i < 4; i++) {
+    const dx = x + 46 + i * 28, dy = y + 66 + i * 1.5;
+    doilyDots += `<circle cx="${r1(dx)}" cy="${r1(dy)}" r="2.2" fill="${sh}" opacity="0.580"/>`;
   }
-  return woodQ([[x + 18, y + 252], [x + 38, y + 252], [x + 34, y + 322], [x + 18, y + 322]], M.walnutD, 2, 11, "v", 2.4)
+  const throwD = C([[x - 12, y + 136], [x + 60, y + 144], [x + 94, y + 206], [x + 86, y + 292], [x - 6, y + 286], [x - 18, y + 208]]);
+  let fringe = "";
+  for (let i = 0; i < 9; i++) {
+    const fx = x - 3 + i * 10.6;
+    fringe += `M${r1(fx)} ${r1(y + 286)}L${r1(fx - 2)} ${r1(y + 308)}`;
+  }
+  const backSprigs = useSprig(aSp.id, x + 56, y + 142, 0.72, -10, 0.720)
+    + useSprig(aSp.id, x + 118, y + 136, 0.72, 12, 0.720)
+    + useSprig(aSp.id, x + 86, y + 196, 0.64, 4, 0.650);
+  const blFlowers = `<use href="#${flId}" transform="translate(${r1(x + 18)} ${r1(y + 184)}) rotate(-8) scale(1.0)"/>`
+    + `<use href="#${flId}" transform="translate(${r1(x + 56)} ${r1(y + 196)}) rotate(10) scale(0.95)"/>`
+    + `<use href="#${flId}" transform="translate(${r1(x + 14)} ${r1(y + 236)}) rotate(-6) scale(1.05)"/>`
+    + `<use href="#${flId}" transform="translate(${r1(x + 58)} ${r1(y + 248)}) rotate(8) scale(1.0)"/>`;
+
+  return `<defs>${aSp.def}${flDef}</defs>`
+    + woodQ([[x + 18, y + 252], [x + 38, y + 252], [x + 34, y + 322], [x + 18, y + 322]], M.walnutD, 2, 11, "v", 2.4)
     + woodQ([[x + 148, y + 250], [x + 170, y + 250], [x + 166, y + 324], [x + 148, y + 324]], M.walnutD, 2, 13, "v", 2.4)
-    + blob(backD, och, 2.8) + clip(backD, fillA(P([[x, y + 120], [x + 190, y + 120], [x + 190, y + 230], [x, y + 230]]), ochD, 0.560) + fillA(ell(x + 86, y + 66, 60, 44), ochL, 0.360))
-    + blob(doily, lac, 1.8) + lineA(`M${r1(x + 54)} ${r1(y + 36)}Q${r1(x + 88)} ${r1(y + 44)} ${r1(x + 124)} ${r1(y + 40)}`, M.linenS, 1.4, 0.550)
-    + blob(armR, och, 2.6) + fillA(P([[x + 140, y + 150], [x + 196, y + 150], [x + 186, y + 258], [x + 132, y + 258]]), ochD, 0.450)
-    + blob(seat, och, 2.6) + fillA(P([[x + 38, y + 220], [x + 162, y + 220], [x + 162, y + 260], [x + 38, y + 260]]), ochD, 0.520)
-    + blob(pil, thrL, 2.2) + lineA(`M${r1(x + 54)} ${r1(y + 174)}Q${r1(x + 92)} ${r1(y + 168)} ${r1(x + 132)} ${r1(y + 174)}`, thr, 2.0, 0.650)
-    + blob(armL, och, 2.6)
-    + blob(throwD, thr, 2.4) + clip(throwD, fillA(P([[x + 40, y + 150], [x + 96, y + 150], [x + 96, y + 296], [x + 40, y + 296]]), INK, 0.280)
-      + lineA(`M${r1(x + 6)} ${r1(y + 178)}L${r1(x + 64)} ${r1(y + 188)}M${r1(x + 2)} ${r1(y + 224)}L${r1(x + 76)} ${r1(y + 234)}M${r1(x)} ${r1(y + 264)}L${r1(x + 80)} ${r1(y + 272)}`, thrL, 2.2, 0.550))
-    + lineA(fringe, thrL, 1.8, 0.780);
+    + blob(backD, base, 2.8)
+    + clip(backD, fillA(P([[x + 10, y + 115], [x + 175, y + 115], [x + 175, y + 225], [x + 10, y + 225]]), sh, 0.620)
+      + fillA(ell(x + 88, y + 72, 58, 46), hi, 0.420) + backSprigs)
+    + blob(wingL, base, 2.6)
+    + clip(wingL, fillA(P([[x - 16, y + 54], [x + 18, y + 54], [x + 22, y + 146], [x - 16, y + 146]]), sh, 0.460)
+      + useSprig(aSp.id, x + 8, y + 106, 0.56, -16, 0.700))
+    + blob(wingR, base, 2.6)
+    + clip(wingR, fillA(P([[x + 158, y + 54], [x + 196, y + 54], [x + 196, y + 146], [x + 158, y + 146]]), sh, 0.540)
+      + useSprig(aSp.id, x + 168, y + 108, 0.56, 18, 0.680))
+    + blob(doily, lac, 1.9)
+    + lineA(`M${r1(x + 44)} ${r1(y + 28)}Q${r1(x + 90)} ${r1(y + 40)} ${r1(x + 136)} ${r1(y + 34)}M${r1(x + 42)} ${r1(y + 48)}Q${r1(x + 90)} ${r1(y + 60)} ${r1(x + 134)} ${r1(y + 52)}`, crmS, 1.4, 0.650)
+    + doilyDots
+    + blob(armR, base, 2.6)
+    + clip(armR, fillA(P([[x + 140, y + 154], [x + 202, y + 154], [x + 190, y + 260], [x + 132, y + 260]]), sh, 0.560)
+      + useSprig(aSp.id, x + 162, y + 216, 0.54, 10, 0.640))
+    + blob(seat, base, 2.6)
+    + clip(seat, fillA(P([[x + 36, y + 218], [x + 164, y + 218], [x + 164, y + 262], [x + 36, y + 262]]), sh, 0.580)
+      + useSprig(aSp.id, x + 102, y + 244, 0.54, 0, 0.620))
+    + blob(pil, crm, 2.2)
+    + clip(pil, lineA(`M${r1(x + 52)} ${r1(y + 158)}L${r1(x + 132)} ${r1(y + 154)}L${r1(x + 138)} ${r1(y + 188)}L${r1(x + 48)} ${r1(y + 188)}Z`, red, 2.0, 0.800)
+      + `<use href="#${flId}" transform="translate(${r1(x + 94)} ${r1(y + 172)}) scale(1.05)"/>`)
+    + blob(armL, base, 2.6)
+    + blob(throwD, crm, 2.4)
+    + clip(throwD, fillA(P([[x + 44, y + 146], [x + 98, y + 146], [x + 98, y + 296], [x + 44, y + 296]]), sh, 0.340)
+      + lineA(`M${r1(x + 34)} ${r1(y + 142)}Q${r1(x + 38)} ${r1(y + 215)} ${r1(x + 36)} ${r1(y + 290)}M${r1(x - 2)} ${r1(y + 148)}Q${r1(x + 2)} ${r1(y + 215)} ${r1(x - 2)} ${r1(y + 286)}`, red, 2.2, 0.720)
+      + blFlowers)
+    + lineA(fringe, crm, 2.0, 0.850);
 }
 
 function simpleOverBasket(x, y, w, h) {
-  const wCol = "#8a5a32", wDark = "#472914", wLit = "#b4824c", lac = "#c6b7ae", band = "#5e2a34";
-  const lid = C([[x + 6, y + 48], [x + w * 0.24, y + 8], [x + w * 0.78, y + 8], [x + w - 4, y + 52], [x + w * 0.5, y + 66]]);
-  const body = C([[x + 6, y + 54], [x + w - 4, y + 54], [x + w - 14, y + h - 8], [x + w * 0.5, y + h + 4], [x + 16, y + h - 8]]);
-  const gBody = linGrad(x, y, x + w, y, [[0, wDark], [0.35, wCol], [0.72, wLit], [1, wDark]]);
-  let ribs = "";
-  for (let i = 1; i <= 7; i++) {
-    const ry = y + 54 + (h - 60) * (i / 8);
-    ribs += `M${r1(x + 8)} ${r1(ry)}Q${r1(x + w * 0.5)} ${r1(ry + 12)} ${r1(x + w - 8)} ${r1(ry)}`;
+  // Wide tapered brown wicker sewing basket with 6 horizontal woven bands (s3-room / k2-table), not a barrel
+  const wCol = "#7a4722", wDark = "#3a1e0d", wLit = "#a86e3c", lac = "#d6c6b4", band = "#5e2a34";
+  const rimY = y + 54;
+  const lid = C([[x + 10, rimY - 2], [x + w * 0.22, y + 4], [x + w * 0.78, y + 6], [x + w - 8, rimY], [x + w * 0.5, rimY + 14]]);
+  const body = C([[x + 4, rimY], [x + w - 4, rimY], [x + w - 18, y + h - 8], [x + w * 0.5, y + h + 4], [x + 20, y + h - 8]]);
+  const rimBand = C([[x + 2, rimY - 4], [x + w * 0.5, rimY + 8], [x + w - 2, rimY - 4], [x + w - 4, rimY + 12], [x + w * 0.5, rimY + 24], [x + 4, rimY + 12]]);
+  const gBody = linGrad(x, y, x + w, y, [[0, wDark], [0.28, wCol], [0.68, wLit], [1, wDark]]);
+  const bodyH = y + h - rimY - 10;
+  let bandsD = "", hiD = "", ticksD = "";
+  for (let i = 1; i <= 6; i++) {
+    const t = i / 6.5, ry = rimY + 10 + bodyH * t, inset = 4 + t * 14;
+    bandsD += `M${r1(x + inset)} ${r1(ry)}Q${r1(x + w * 0.5)} ${r1(ry + 12)} ${r1(x + w - inset)} ${r1(ry)}`;
+    hiD += `M${r1(x + inset + 4)} ${r1(ry - 5)}Q${r1(x + w * 0.5)} ${r1(ry + 7)} ${r1(x + w - inset - 4)} ${r1(ry - 5)}`;
+    const segs = 7, span = w - inset * 2;
+    for (let j = 1; j < segs; j++) {
+      const tx = x + inset + span * ((j + (i % 2) * 0.35) / segs);
+      const sag = 12 * (1 - ((tx - (x + w * 0.5)) / (w * 0.5)) ** 2);
+      ticksD += `M${r1(tx)} ${r1(ry + sag - 10)}L${r1(tx - 1)} ${r1(ry + sag + 1)}`;
+    }
   }
-  for (let i = 1; i <= 5; i++) {
-    const rx = x + w * (i / 6);
-    ribs += `M${r1(rx)} ${r1(y + 56)}L${r1(rx - 4)} ${r1(y + h - 6)}`;
-  }
-  const cloth = C([[x + 4, y + 72], [x + w * 0.52, y + 78], [x + w * 0.64, y + 138], [x + w * 0.34, y + 156], [x + 2, y + 144]]);
+  const lidWeave = `M${r1(x + 14)} ${r1(y + 22)}Q${r1(x + w * 0.5)} ${r1(y + 32)} ${r1(x + w - 14)} ${r1(y + 22)}`
+    + `M${r1(x + 10)} ${r1(y + 38)}Q${r1(x + w * 0.5)} ${r1(y + 48)} ${r1(x + w - 10)} ${r1(y + 38)}`
+    + `M${r1(x + w * 0.34)} ${r1(y + 8)}L${r1(x + w * 0.30)} ${r1(rimY + 8)}`
+    + `M${r1(x + w * 0.64)} ${r1(y + 8)}L${r1(x + w * 0.68)} ${r1(rimY + 8)}`;
+  const cloth = `M${r1(x + 2)} ${r1(rimY + 8)}Q${r1(x + w * 0.24)} ${r1(rimY + 10)} ${r1(x + w * 0.44)} ${r1(rimY + 16)}`
+    + `L${r1(x + w * 0.48)} ${r1(rimY + 64)}Q${r1(x + w * 0.38)} ${r1(rimY + 86)} ${r1(x + w * 0.30)} ${r1(rimY + 68)}`
+    + `Q${r1(x + w * 0.20)} ${r1(rimY + 90)} ${r1(x + w * 0.12)} ${r1(rimY + 70)}Q${r1(x + w * 0.04)} ${r1(rimY + 86)} ${r1(x)} ${r1(rimY + 68)}Z`;
+  const clothDots = `<circle cx="${r1(x + w * 0.12)}" cy="${r1(rimY + 64)}" r="2.1" fill="${wDark}" opacity="0.520"/>`
+    + `<circle cx="${r1(x + w * 0.26)}" cy="${r1(rimY + 66)}" r="2.1" fill="${wDark}" opacity="0.520"/>`
+    + `<circle cx="${r1(x + w * 0.38)}" cy="${r1(rimY + 62)}" r="2.1" fill="${wDark}" opacity="0.520"/>`;
   return `<defs>${gBody.def}</defs>`
+    + blob(lid, wCol, 2.6)
+    + clip(lid, fillA(ell(x + w * 0.54, y + 20, w * 0.36, 16), wLit, 0.400) + lineA(lidWeave, wDark, 2.0, 0.650))
     + blob(body, `url(#${gBody.id})`, 2.8)
-    + clip(body, lineA(ribs, wDark, 2.0, 0.580) + fillA(P([[x + 4, y + 54], [x + w, y + 54], [x + w, y + 74], [x + 4, y + 74]]), INK, 0.340))
-    + blob(lid, wCol, 2.8) + clip(lid, fillA(ell(x + w * 0.55, y + 24, w * 0.38, 18), wLit, 0.420)
-      + lineA(`M${r1(x + 12)} ${r1(y + 30)}Q${r1(x + w * 0.5)} ${r1(y + 42)} ${r1(x + w - 12)} ${r1(y + 30)}`, wDark, 2.0, 0.550))
-    + blob(cloth, lac, 2.0)
-    + lineA(`M${r1(x + 12)} ${r1(y + 108)}Q${r1(x + w * 0.55)} ${r1(y + 116)} ${r1(x + w - 10)} ${r1(y + 106)}`, band, 7, 0.880)
-    + lineA(`M${r1(x + 12)} ${r1(y + 108)}Q${r1(x + w * 0.55)} ${r1(y + 116)} ${r1(x + w - 10)} ${r1(y + 106)}`, INK, 1.8, 0.720);
+    + clip(body, lineA(hiD, wLit, 3.2, 0.520) + lineA(bandsD, wDark, 3.0, 0.820) + lineA(ticksD, wDark, 1.8, 0.640)
+      + fillA(P([[x, rimY], [x + w, rimY], [x + w, rimY + 18], [x, rimY + 18]]), INK, 0.320))
+    + blob(rimBand, wLit, 2.4)
+    + blob(cloth, lac, 1.9) + lineA(`M${r1(x + 8)} ${r1(rimY + 42)}Q${r1(x + w * 0.26)} ${r1(rimY + 48)} ${r1(x + w * 0.44)} ${r1(rimY + 44)}`, wDark, 1.2, 0.360) + clothDots
+    + lineA(`M${r1(x + 12)} ${r1(rimY + 42)}Q${r1(x + w * 0.52)} ${r1(rimY + 52)} ${r1(x + w - 10)} ${r1(rimY + 40)}`, band, 6.5, 0.860)
+    + lineA(`M${r1(x + 12)} ${r1(rimY + 42)}Q${r1(x + w * 0.52)} ${r1(rimY + 52)} ${r1(x + w - 10)} ${r1(rimY + 40)}`, INK, 1.6, 0.720);
 }
 
 function simpleOverDoily(x, y, w) {
@@ -452,9 +517,9 @@ function viewOver({ t = 0, tip = 14, props = true } = {}) {
     + woodQ([[392, 110], [430, 122], [312, 608], [274, 596]], M.walnutD, 4, 82, "v", 2.8)
     + woodQ([[392, 110], [872, 248], [860, 286], [380, 148]], M.walnutD, 4, 89, "u", 2.8);
 
-  // Simple armchair (108..308, 362..686) + simple wicker sewing basket at left edge
+  // Film wingback armchair (108..308, 362..686) + tapered brown wicker sewing basket at left edge
   back += `<g transform="rotate(8 210 530)">${simpleOverArmchair(114, 362)}</g>`;
-  back += `<g transform="rotate(8 60 692)">${simpleOverBasket(-16, 564, 156, 248)}</g>`;
+  back += `<g transform="rotate(8 60 692)">${simpleOverBasket(-22, 582, 166, 206)}</g>`;
 
   // Midnight kitchen visible at right — no lighter square, darkened to ~1/3, only thin blue moonlit door edge stands out
   const kitC = mix(E.void, M.kitchenCab, 0.20), kitW = mix(E.void, M.windowT, 0.22), kitRim = mix(E.rimMoon, M.window, 0.28);
@@ -501,17 +566,18 @@ function viewOver({ t = 0, tip = 14, props = true } = {}) {
     scCenters.push([mx - nx * 15, my - ny * 15, Math.atan2(dy, dx) * 180 / Math.PI, nx, ny]);
   }
   const clothD = `${scPath}L1340 970L1080 880Q740 730 420 660Q260 688 160 740Q134 795 126 860Z`;
-  const clothBase = "#8d7680";
-  const clothLight = radGrad(600, 815, 510, [
-    [0, "#e8c49a", 0.880 * flick], [0.28, "#c9a594", 0.620 * flick],
-    [0.58, "#9c8289", 0.240 * flick], [0.85, "#8d7680", 0.060], [1, "#8d7680", 0.000],
+  // Warmer tabletop near the lamp (#b79a86), cool dusty violet ONLY on the hanging skirt toward the hem
+  const clothBase = "#b79a86";
+  const clothLight = radGrad(600, 820, 620, [
+    [0, "#e2c3a4", 0.900 * flick], [0.32, "#cca990", 0.700 * flick],
+    [0.64, "#b79a86", 0.340 * flick], [1, "#b79a86", 0.000],
   ]);
-  const skirtShade = linGrad(540, 1080, 540, 1460, [
-    [0, "#5b4852", 0.080], [0.28, "#5b4852", 0.240], [1, "#382a34", 0.420],
+  const skirtShade = linGrad(540, 1020, 540, 1460, [
+    [0, "#8f7782", 0.140], [0.34, "#745d6d", 0.620], [0.72, "#594557", 0.840], [1, "#3f2e40", 0.940],
   ]);
   const rimBend = C([[134, 880], [225, 1020], [375, 1145], [565, 1185], [780, 1145], [1020, 1085], [1310, 1015]], false);
   const skirtShadow = P([[126, 880], [225, 1020], [375, 1145], [565, 1185], [780, 1145], [1020, 1085], [1320, 1015], [1330, 1300], [560, 1470], [110, 1320]]);
-  const foldDark = "#4c3944", foldDeep = "#34242e", foldLit = "#baa3aa", foldWarm = "#dec3ad";
+  const foldDark = "#4c3944", foldDeep = "#34242e", foldLit = "#baa3aa", foldWarm = "#dcc0a8", foldWarmD = "#7a5e52";
 
   // Helper: soft painterly curved wedge fold (narrow at top, wide at hem, layered soft dark side + soft light side + thin crease line)
   const wedgeFold = ([x0, y0], [xm, ym], [x1, y1], wDark, wLit, dOp, lOp, warm = false) => {
@@ -527,29 +593,33 @@ function viewOver({ t = 0, tip = 14, props = true } = {}) {
       [x0 + px * 1.2, y0 + py * 1.2], [xm + px * 1.5, ym + py * 1.5], [x1 + px * 2.0, y1 + py * 2.0],
       [x1 + px * (2.0 + wLit), y1 + py * (2.0 + wLit)], [xm + px * (1.5 + wLit * 0.56), ym + py * (1.5 + wLit * 0.56)], [x0 + px * 3.0, y0 + py * 3.0],
     ]);
-    return fillA(dOuter, foldDark, dOp * 0.45)
-      + fillA(dCore, foldDark, dOp * 0.55)
+    const shCol = warm ? foldWarmD : foldDark;
+    return fillA(dOuter, shCol, dOp * 0.42)
+      + fillA(dCore, shCol, dOp * 0.48)
       + fillA(lWedge, warm ? foldWarm : foldLit, lOp * flick)
-      + lineA(C([[x0, y0], [xm, ym], [x1, y1]], false), foldDeep, warm ? 1.4 : 1.7, warm ? 0.340 : 0.480);
+      + lineA(C([[x0, y0], [xm, ym], [x1, y1]], false), warm ? foldWarmD : foldDeep, warm ? 1.2 : 1.7, warm ? 0.180 : 0.460);
   };
 
   let foldSvg = fill(skirtShadow, `url(#${skirtShade.id})`)
-    + lineA(rimBend, foldWarm, 10, 0.220 * flick) + lineA(rimBend, foldDark, 3.2, 0.280);
+    + lineA(rimBend, foldWarm, 11, 0.240 * flick) + lineA(rimBend, foldDark, 2.8, 0.220);
 
-  // Organic soft tabletop creases radiating from the body (540, 900)
-  const radCreases = [
-    [[486, 878], [358, 842], [210, 795], 11, 8, 0.22],
-    [[478, 912], [344, 922], [192, 914], 13, 9, 0.24],
-    [[498, 938], [376, 1004], [248, 1054], 14, 10, 0.26],
-    [[528, 956], [452, 1054], [384, 1144], 15, 11, 0.28],
-    [[558, 958], [556, 1068], [562, 1178], 15, 11, 0.26],
-    [[586, 944], [672, 1044], [752, 1138], 14, 10, 0.24],
-    [[608, 922], [748, 990], [905, 1056], 13, 9, 0.22],
-    [[614, 896], [778, 918], [968, 956], 12, 8, 0.20],
-    [[594, 868], [736, 834], [888, 822], 10, 8, 0.18],
+  // Only 5 tabletop creases: different lengths, organically bent, soft (no even spokes!)
+  const softBentCrease = (pts, wS, wH, op) => {
+    const d = C(pts, false);
+    const hiPts = pts.map(([px, py]) => [px - 3, py - 4]);
+    return lineA(d, foldWarmD, wS, op * 0.42)
+      + lineA(d, foldWarmD, wS * 0.48, op * 0.48)
+      + lineA(C(hiPts, false), foldWarm, wH, op * 0.58 * flick);
+  };
+  const topCreases = [
+    [[[432, 854], [356, 868], [286, 846], [234, 858]], 16, 8, 0.24],
+    [[[486, 948], [418, 996], [362, 1022], [308, 1072]], 20, 10, 0.26],
+    [[[552, 998], [528, 1054], [546, 1118]], 18, 9, 0.22],
+    [[[618, 916], [696, 956], [768, 942], [858, 984]], 18, 9, 0.24],
+    [[[662, 1004], [744, 1052], [802, 1098]], 16, 8, 0.22],
   ];
-  for (const [p0, pm, p1, wd, wl, op] of radCreases) {
-    foldSvg += wedgeFold(p0, pm, p1, wd, wl, op, op * 0.72, true);
+  for (const [pts, ws, wh, op] of topCreases) {
+    foldSvg += softBentCrease(pts, ws, wh, op);
   }
 
   // Uneven skirt wedge folds — bunched tighter under body weight (x 300..650), broader on sides
@@ -616,7 +686,7 @@ function viewOver({ t = 0, tip = 14, props = true } = {}) {
   const lampPivot = [748, -32];
   const lampSvg = `<g transform="rotate(${r1(swing)} ${lampPivot[0]} ${lampPivot[1]})">`
     + hangingLamp({ x: 622, y: 262, sx: 0.90, sy: 0.87, rot: 17, chainLen: 360, flick, orange: true }) + `</g>`;
-  const front = wrap(chairFront + lampSvg);
+  const front = wrap(`<g data-part="chair">${chairFront}</g><g data-part="lamp">${lampSvg}</g>`);
 
   // ---- LIGHT: Stronger orange bulb glow halo + edge-free volumetric cone + drifting golden dust motes
   const bulbGlow = radGrad(620, 298, 340, [[0, "#ffe49c", 0.64 * flick], [0.28, "#ffc45e", 0.36 * flick], [0.62, "#e8862f", 0.14 * flick], [1, "#e8862f", 0]]);
@@ -762,18 +832,19 @@ function viewNear({ t = 0, lamp = 0 } = {}) {
   const flick = lampFlick(t), u = clamp(lamp, 0, 1);
   const spotX = 340 + u * 260, spotY = 960;
   const lx = 930 + (u - 0.5) * 32;
-  // Warm slanting light shaft (#c8783a, no white, no round grey spot): wide top-right near lamp, soft toward bottom-left
+  // Warm slanting light shaft (#c8783a, no white, no visible oval edge): scaled circle matches gradient radius so opacity hits 0.000 smoothly in every direction
   const shaftCx = lerp(690, 820, u), shaftCy = 900;
   const shaftId = GR.uid("ns");
-  const shaftDef = `<radialGradient id="${shaftId}" gradientUnits="userSpaceOnUse" cx="0" cy="0" fx="0" fy="-280" r="980">`
-    + `<stop offset="0" stop-color="#c8783a" stop-opacity="${r3(0.54 * flick)}"/>`
-    + `<stop offset="0.32" stop-color="#c8783a" stop-opacity="${r3(0.36 * flick)}"/>`
-    + `<stop offset="0.65" stop-color="#9e4e22" stop-opacity="${r3(0.14 * flick)}"/>`
+  const shaftDef = `<radialGradient id="${shaftId}" gradientUnits="userSpaceOnUse" cx="0" cy="0" fx="0" fy="-220" r="1100">`
+    + `<stop offset="0" stop-color="#c8783a" stop-opacity="${r3(0.48 * flick)}"/>`
+    + `<stop offset="0.28" stop-color="#c8783a" stop-opacity="${r3(0.30 * flick)}"/>`
+    + `<stop offset="0.56" stop-color="#9e4e22" stop-opacity="${r3(0.11 * flick)}"/>`
+    + `<stop offset="0.80" stop-color="#6e3018" stop-opacity="${r3(0.025 * flick)}"/>`
     + `<stop offset="1" stop-color="#5a2414" stop-opacity="0.000"/></radialGradient>`;
-  const topBloom = radGrad(lx - 40, 400, 620, [
-    [0, "#c8783a", 0.52 * flick], [0.42, "#b05c28", 0.24 * flick], [0.78, "#7c3518", 0.07 * flick], [1, "#5a2414", 0],
+  const topBloom = radGrad(lx - 40, 400, 740, [
+    [0, "#c8783a", 0.48 * flick], [0.38, "#b05c28", 0.22 * flick], [0.72, "#7c3518", 0.06 * flick], [1, "#5a2414", 0],
   ]);
-  const shaftEl = `<g transform="translate(${r1(shaftCx)} ${r1(shaftCy)}) rotate(32)"><ellipse cx="0" cy="0" rx="460" ry="980" fill="url(#${shaftId})"/></g>`;
+  const shaftEl = `<g transform="translate(${r1(shaftCx)} ${r1(shaftCy)}) rotate(32) scale(0.58 1)"><circle cx="0" cy="0" r="1100" fill="url(#${shaftId})"/></g>`;
   let back = fill(P([[-240, -240], [1320, -240], [1320, 2160], [-240, 2160]]), mix(M.oxbloodD, E.void, 0.58))
     + `<defs>${shaftDef}${topBloom.def}</defs>`
     + shaftEl
