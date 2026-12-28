@@ -491,9 +491,45 @@ export function televisionSet({
         + stroke(`M${P(pL[0] + 1.2 * scale, pL[1])}Q${P(cL[0] + 1.2 * scale, cL[1])} ${P(pPeak[0], pPeak[1] + 2 * scale)}Q${P(cR[0] - 1.2 * scale, cR[1])} ${P(pR[0] - 1.2 * scale, pR[1])}`, W_EDGE, 1.1 * scale, 0.44);
     }
   }
-  // Continuing upright grain across the rest of the side panel for wider shots
+  // Continuing upright grain, cabinet panel lines & repeating louvre vents (<symbol> + <use>)
+  // across the side panel (u = 0.14..0.94, revealed down to the lower-right corner when tipped 14 deg!)
   sideGrain += boardGrain([R(0.14, 0.06), R(0.98, 0.06), R(0.98, 0.93), R(0.14, 0.93)], { n: 26, seed: 479, along: "v", scale, knot: true });
-  const sideInner = sideGrain
+  const sideW = Math.hypot(rightTop[0] - frontTop[0], rightTop[1] - frontTop[1]);
+  const ventId = uid("tvv");
+  const vLen = Math.max(24 * scale, sideW * 0.24), vH = 5.4 * scale;
+  const ventDef = `<defs><symbol id="${ventId}" overflow="visible">`
+    + `<path d="M0,${r1(-vH * 0.5)}H${r1(vLen)}V${r1(vH * 0.5)}H0Z" fill="#090406" stroke="${INK}" stroke-width="${r1(1.3 * scale)}"/>`
+    + `<path d="M${r1(1.5 * scale)},${r1(vH * 0.5 + 1.1 * scale)}H${r1(vLen - 1.5 * scale)}" fill="none" stroke="#5c2e24" stroke-width="${r1(1.2 * scale)}" opacity="0.62"/>`
+    + `</symbol></defs>`;
+  let sidePanels = "";
+  // Vertical side-panel stiles & horizontal mid/lower rails down to bottom plinth
+  for (const us of [0.145, 0.47, 0.87]) {
+    sidePanels += stroke(`M${P(...R(us, 0.055))}L${P(...R(us, 0.934))}`, INK, 2.2 * scale, 0.90)
+      + stroke(`M${P(...R(us + 0.008, 0.065))}L${P(...R(us + 0.008, 0.928))}`, W_EDGE, 1.1 * scale, 0.46);
+  }
+  sidePanels += stroke(`M${P(...R(0.145, 0.505))}L${P(...R(0.87, 0.505))}`, INK, 2.4 * scale, 0.90)
+    + stroke(`M${P(...R(0.145, 0.518))}L${P(...R(0.87, 0.518))}`, W_EDGE, 1.2 * scale, 0.46)
+    + stroke(`M${P(...R(0, 0.896))}L${P(...R(1, 0.896))}`, INK, 2.2 * scale, 0.88)
+    + stroke(`M${P(...R(0, 0.908))}L${P(...R(1, 0.908))}`, W_EDGE, 1.3 * scale, 0.50)
+    + stroke(`M${P(...R(0, 0.968))}L${P(...R(1, 0.968))}`, W_EDGE, 1.2 * scale, 0.42);
+  // Two vertical vent-louvre bays (upper & lower, visible down to bottom edge in 14 deg tip) + rear bay
+  const ventAng = Math.atan2(rightTop[1] - frontTop[1], rightTop[0] - frontTop[0]) * (180 / Math.PI);
+  for (const [u0, u1, v0, v1, nSlots] of [
+    [0.17, 0.44, 0.13, 0.46, 11],
+    [0.17, 0.44, 0.55, 0.86, 11],
+    [0.52, 0.81, 0.15, 0.46, 9],
+    [0.52, 0.81, 0.55, 0.85, 9],
+  ]) {
+    const bayPts = [R(u0 - 0.014, v0 - 0.02), R(u1 + 0.014, v0 - 0.02), R(u1 + 0.014, v1 + 0.02), R(u0 - 0.014, v1 + 0.02)];
+    sidePanels += fill(absPoly(bayPts), W_DARK, 0.56)
+      + stroke(absPoly(bayPts), INK, 2.0 * scale, 0.88)
+      + stroke(`M${P(...R(u0 - 0.012, v1 + 0.025))}L${P(...R(u1 + 0.012, v1 + 0.025))}`, W_EDGE, 1.1 * scale, 0.44);
+    for (let k = 0; k < nSlots; k++) {
+      const vp = R(u0 + 0.008, lerp(v0 + 0.012, v1 - 0.012, k / Math.max(1, nSlots - 1)));
+      sidePanels += `<use href="#${ventId}" transform="translate(${r1(vp[0])} ${r1(vp[1])}) rotate(${r1(ventAng)})"/>`;
+    }
+  }
+  const sideInner = ventDef + sideGrain + sidePanels
     + fill(absPoly([R(0, 0), R(1, 0), R(1, 0.052), R(0, 0.052)]), W_PLUM, 0.72)
     + stroke(`M${P(...R(0, 0.052))}L${P(...R(1, 0.052))}`, INK, 2.8 * scale, 0.92)
     + stroke(`M${P(...R(0, 0.066))}L${P(...R(1, 0.066))}`, W_EDGE, 1.5 * scale, 0.56)

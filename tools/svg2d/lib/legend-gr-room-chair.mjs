@@ -801,34 +801,76 @@ export function armchair34({
     + stroke(armRSD, INK, 3.0 * scale)
     + pipedSeam([pt(658, 560), pt(696, 574), pt(700, 608), pt(678, 640), pt(654, 632)], 2.4 * scale);
 
-  // Lower base apron (D6-F7, tighter xMax=704) with deep cushion-under shadow & smooth icy-blue bullnose glow
+  // Reusable short velvet stroke cluster <symbol> for J2 point 4 (#838dad strokes on #653d2f seat cloth)
+  const seatStrSym = GR.uid("chst");
+  const sL = (cx, cy, L, H) => `M${r1(cx - L * 0.5)},${r1(cy)}Q${r1(cx)},${r1(cy - H * 0.5)} ${r1(cx + L * 0.5)},${r1(cy)}Q${r1(cx)},${r1(cy + H * 0.5)} ${r1(cx - L * 0.5)},${r1(cy)}Z`;
+  const seatStrDef = `<symbol id="${seatStrSym}" overflow="visible"><path d="${
+    sL(0, 0, 12 * scale, 2.0 * scale) + sL(5 * scale, -3.2 * scale, 8 * scale, 1.5 * scale) + sL(-4 * scale, 3.0 * scale, 9 * scale, 1.6 * scale)
+  }"/></symbol>`;
+  const seatStrokesOn = (quadPts, count, seedBase, edgeBoost = 1) => {
+    if (tvGlow <= 0.02) return "";
+    const mq = quadMap(quadPts, 0, 0);
+    let uses = "";
+    for (let i = 0; i < count; i++) {
+      const k = seedBase + i * 29.3;
+      const uRaw = hash(k + 1.3);
+      // Concentrate along front-right edge (u -> 1) and thin out leftward so #653d2f cloth shows cleanly between
+      const u = 1 - Math.pow(uRaw, 1.45);
+      const v = 0.08 + 0.84 * hash(k + 4.7);
+      if (u < 0.16 && hash(k + 9.1) > 0.45) continue;
+      const p = mq(u, v);
+      const p2 = mq(Math.min(1, u + 0.06), v);
+      const ang = Math.atan2(p2[1] - p[1], p2[0] - p[0]) * (180 / Math.PI) + (hash(k + 7.3) - 0.5) * 14;
+      uses += `<use href="#${seatStrSym}" transform="translate(${r1(p[0])} ${r1(p[1])}) rotate(${r1(ang)})"/>`;
+    }
+    // Crisp short strokes right along the TV-facing front-right edge (u ~ 0.90..0.98)
+    const edgeN = Math.round(6 * edgeBoost);
+    for (let i = 0; i < edgeN; i++) {
+      const k = seedBase + 500 + i * 19.7;
+      const u = 0.88 + 0.10 * hash(k + 1.1);
+      const v = (i + 0.25 + 0.5 * hash(k + 3.7)) / edgeN;
+      const p = mq(u, v);
+      const p2 = mq(u, Math.min(1, v + 0.08));
+      const ang = Math.atan2(p2[1] - p[1], p2[0] - p[0]) * (180 / Math.PI);
+      uses += `<use href="#${seatStrSym}" transform="translate(${r1(p[0])} ${r1(p[1])}) rotate(${r1(ang)})"/>`;
+    }
+    return `<g fill="#838dad" opacity="${r2(clamp(0.84 * tvGlow, 0, 0.92))}">${uses}</g>`;
+  };
+
+  // Lower base apron (D6-F7, 538..704, 706..822): cloth #653d2f with short #838dad strokes along front edge & across
   const apron = [pt(368, 728), pt(538, 738), pt(704, 706), pt(698, 770), pt(538, 822), pt(356, 794)];
   const apronD = absCurve(apron);
-  const apG = linGrad(...pt(706, 736), ...pt(540, 788), [[0, C.tvRim, 0.58 * tvGlow], [0.34, C.tvSheen, 0.24 * tvGlow], [0.72, C.velvetS, 0.08], [1, C.velvetD, 0.42]]);
-  const apCrev = linGrad(...pt(620, 712), ...pt(624, 748), [[0, C.velvetD, 0.70], [0.55, C.velvetD, 0.22], [1, C.velvetD, 0]]);
-  back += inked(apronD, C.velvetM, 3.6 * scale)
-    + velvetDamask(apronD, [pt(532, 738), pt(704, 706), pt(698, 770), pt(536, 820)], { ...spCfg, seed: 331, darkAmt: 0.34, strokeDir: "u" })
-    + clipTo(apronD, `<defs>${apG.def}${apCrev.def}</defs><path d="${apronD}" fill="url(#${apG.id})"/><path d="${apronD}" fill="url(#${apCrev.id})"/>`
-      + tvEdgeRim([pt(701, 708), pt(695, 768), pt(624, 794)], 3.8 * scale, tvGlow, 0.94))
+  const apCloth = linGrad(...pt(704, 740), ...pt(520, 788), [[0, "#653d2f", 0.95], [0.58, "#653d2f", 0.72], [0.85, C.velvetM, 0.35], [1, C.velvetD, 0.55]]);
+  const apCrev = linGrad(...pt(620, 712), ...pt(624, 748), [[0, C.velvetD, 0.68], [0.55, C.velvetD, 0.20], [1, C.velvetD, 0]]);
+  const apQuad = [pt(546, 738), pt(704, 706), pt(698, 770), pt(544, 820)];
+  back += `<defs>${seatStrDef}</defs>`
+    + inked(apronD, C.velvetM, 3.6 * scale)
+    + clipTo(apronD, `<defs>${apCloth.def}${apCrev.def}</defs><path d="${apronD}" fill="url(#${apCloth.id})"/>`)
+    + velvetDamask(apronD, [pt(532, 738), pt(704, 706), pt(698, 770), pt(536, 820)], { ...spCfg, seed: 331, darkAmt: 0.28, strokeDir: "u" })
+    + clipTo(apronD, `<path d="${apronD}" fill="url(#${apCrev.id})"/>`
+      + seatStrokesOn(apQuad, 16, 711, 1.0)
+      + tvEdgeRim([pt(701, 708), pt(695, 768), pt(624, 794)], 3.2 * scale, tvGlow, 0.66))
     + stroke(apronD, INK, 3.4 * scale)
     + pipedSeam([pt(536, 820), pt(622, 796), pt(698, 770)], 2.8 * scale);
 
-  // Plump boxed seat cushion (D5-F6, tighter xMax=712) bathed in cool icy-blue TV light across E5-F6
+  // Plump boxed seat cushion (D5-F6, 540..712, 640..740): #653d2f cloth with short #838dad strokes along front edge & over cushion
   const seatTop = [pt(418, 636), pt(564, 626), pt(708, 648), pt(544, 678)];
   const seatTopD = absCurve(seatTop);
   const seatBox = [pt(540, 676), pt(710, 648), pt(712, 698), pt(540, 740), pt(364, 714), pt(364, 662)];
   const seatBoxD = absCurve(seatBox);
-  const stTv = linGrad(...pt(710, 650), ...pt(520, 654), [[0, C.tvRim, 0.72 * tvGlow], [0.42, C.tvSheen, 0.38 * tvGlow], [0.76, C.tvSheen, 0.10 * tvGlow], [1, C.velvetD, 0.30]]);
-  const sbTv = linGrad(...pt(714, 672), ...pt(555, 718), [[0, C.tvRim, 0.68 * tvGlow], [0.36, C.tvSheen, 0.30 * tvGlow], [0.75, C.velvetS, 0.08], [1, C.velvetD, 0.36]]);
+  const stCloth = linGrad(...pt(708, 650), ...pt(510, 656), [[0, "#653d2f", 0.96], [0.62, "#653d2f", 0.78], [1, C.velvetD, 0.34]]);
+  const sbCloth = linGrad(...pt(712, 672), ...pt(540, 718), [[0, "#653d2f", 0.96], [0.60, "#653d2f", 0.74], [1, C.velvetD, 0.42]]);
+  const stQuad = [pt(540, 634), pt(704, 646), pt(706, 654), pt(544, 676)];
+  const sbQuad = [pt(546, 676), pt(710, 648), pt(712, 698), pt(546, 738)];
   back += inked(seatTopD, C.velvetM, 3.4 * scale)
-    + clipTo(seatTopD, `<defs>${stTv.def}</defs><path d="${seatTopD}" fill="url(#${stTv.id})"/>`)
-    + velvetDamask(seatTopD, [pt(476, 630), pt(672, 634), pt(708, 656), pt(542, 678)], { ...spCfg, sprigH: 52 * scale, pitchY: 46 * scale, seed: 335, litSide: "all", darkAmt: 0.20, strokeDir: "u" })
-    + clipTo(seatTopD, tvEdgeRim([pt(564, 672), pt(706, 649)], 3.8 * scale, tvGlow, 0.94))
+    + clipTo(seatTopD, `<defs>${stCloth.def}</defs><path d="${seatTopD}" fill="url(#${stCloth.id})"/>`)
+    + velvetDamask(seatTopD, [pt(476, 630), pt(672, 634), pt(708, 656), pt(542, 678)], { ...spCfg, sprigH: 52 * scale, pitchY: 46 * scale, seed: 335, litSide: "all", darkAmt: 0.18, strokeDir: "u" })
+    + clipTo(seatTopD, seatStrokesOn(stQuad, 14, 743, 0.8) + tvEdgeRim([pt(564, 672), pt(706, 649)], 3.2 * scale, tvGlow, 0.68))
     + stroke(seatTopD, INK, 3.0 * scale)
     + inked(seatBoxD, C.velvetM, 3.6 * scale)
-    + clipTo(seatBoxD, `<defs>${sbTv.def}</defs><path d="${seatBoxD}" fill="url(#${sbTv.id})"/>`)
-    + velvetDamask(seatBoxD, [pt(538, 676), pt(712, 648), pt(712, 700), pt(538, 738)], { ...spCfg, seed: 337, darkAmt: 0.28, strokeDir: "u" })
-    + clipTo(seatBoxD, tvEdgeRim([pt(610, 666), pt(709, 650), pt(710, 697), pt(648, 714)], 4.0 * scale, tvGlow, 0.94))
+    + clipTo(seatBoxD, `<defs>${sbCloth.def}</defs><path d="${seatBoxD}" fill="url(#${sbCloth.id})"/>`)
+    + velvetDamask(seatBoxD, [pt(538, 676), pt(712, 648), pt(712, 700), pt(538, 738)], { ...spCfg, seed: 337, darkAmt: 0.24, strokeDir: "u" })
+    + clipTo(seatBoxD, seatStrokesOn(sbQuad, 18, 773, 1.1) + tvEdgeRim([pt(610, 666), pt(709, 650), pt(710, 697), pt(648, 714)], 3.4 * scale, tvGlow, 0.68))
     + stroke(seatBoxD, INK, 3.4 * scale)
     + pipedSeam([pt(542, 676), pt(636, 660), pt(710, 648)], 2.8 * scale)
     + pipedSeam([pt(540, 738), pt(632, 720), pt(710, 700)], 2.6 * scale);

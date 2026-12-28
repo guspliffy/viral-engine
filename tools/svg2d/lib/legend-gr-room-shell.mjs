@@ -9,11 +9,11 @@ const rimCol = () => GR.moodRim();
 
 // Target colours calibrated directly to design/ref/s3-room.jpg (zero green!)
 export const SHELL_COL = {
-  oxBase: "#551822",
-  oxLit: "#6c212e",
-  oxDark: "#240810",
-  oxPat: "#933b4a",
-  oxPatFaint: "#712835",
+  oxBase: "#43131c",
+  oxLit: "#521a24",
+  oxDark: "#320c13",
+  oxPat: "#924a45",
+  oxPatEdge: "#5e2a2c",
   walnut: "#3f2218",
   walnutL: "#734432",
   walnutD: "#21100c",
@@ -21,14 +21,14 @@ export const SHELL_COL = {
   ceilPlank: "#341a13",
   ceilDark: "#0f0707",
   voidBlack: "#030207",
-  hallWood: "#170d11",
-  hallRail: "#2b1a20",
-  hallFrame: "#322229",
-  kitDark: "#05070c",
-  kitCab: "#0c0f18",
-  kitCurtain: "#1e2433",
-  kitGlass: "#080c16",
-  kitDoor: "#0f121b",
+  hallWood: "#120a0d",
+  hallRail: "#211419",
+  hallFrame: "#21171b",
+  kitDark: "#030508",
+  kitCab: "#080a10",
+  kitCurtain: "#141822",
+  kitGlass: "#05080f",
+  kitDoor: "#0a0c12",
 };
 
 let PRE = null, N = 0;
@@ -93,111 +93,99 @@ export function woodGrainQuad(quadPts, { lines = 9, seed = 5, along = "u", scale
     + stroke(lt, SHELL_COL.walnutL, 1.3 * scale, light);
 }
 
-// Oxblood wallpaper with dense foreshortened 4-diamond quatrefoil clusters, damask lattice & vintage ink-stipple paper grain
+// Oxblood wallpaper with crisp 4-lozenge clusters (drawn once in <symbol> with GR.uid, placed with <use>).
+// J2 measured grid: columns every 32 px, motif every 94 px, next column 47 px lower, rows sink 7 px/col right.
+// Motif 34 high x 21 wide: four 13x7 lozenges with ~3 px wall between them. #924a45 left wall, #5e2a2c right of TV.
+// Wall #43131c with fine grain #320c13 to #521a24; NO vertical stripes.
 export function oxbloodWall(quadPts, {
-  cols = 32, rows = 18, foreshorten = 0.50, sinkDir = "right",
-  seed = 11, holeD = "", scale = 1, darkTop = 0.08, darkFar = 0.86,
+  cols = 23, rows = 11, foreshorten = 0.62, sinkDir = "right",
+  seed = 11, holeD = "", holeBox = null, scale = 1, darkTop = 0, darkFar = 0.72,
+  focalPt = null, fadeRadius = 560,
+  colStep = 32, rowStep = 94, sinkPerCol = null, motifCol = SHELL_COL.oxPat,
+  phaseX = 14, phaseY = 45, farStart = 0.86,
 } = {}) {
   const [TL, TR, BR, BL] = quadPts;
-  const sgnPow = (val, p) => (val >= 0 ? val ** p : -((-val) ** p));
-  const mapUV = (u, v) => {
-    const up = foreshorten === 1 ? u : sinkDir === "right"
-      ? (1 - sgnPow(1 - u, 1 / foreshorten))
-      : sinkDir === "left" ? sgnPow(u, 1 / foreshorten) : u;
-    const top = [lerp(TL[0], TR[0], up), lerp(TL[1], TR[1], up)];
-    const bot = [lerp(BL[0], BR[0], up), lerp(BL[1], BR[1], up)];
-    return [lerp(top[0], bot[0], v), lerp(top[1], bot[1], v)];
-  };
-
   const outerD = absPoly(quadPts);
-  const Pi = (x, y) => `${Math.round(x)},${Math.round(y)}`;
-  let wearLit = "", wearDark = "", seams = "", weave = "", stippleD = "", stippleL = "";
-  let patBright = "", patMid = "", patFaint = "", patDots = "", trellis = "";
+  const r2 = (v) => { const q = Math.round(v * 100) / 100; return Object.is(q, -0) ? 0 : q; };
 
-  // Subtle vertical paper stripes & drop seams
-  for (let c = 1; c < cols * 2; c++) {
-    const a = mapUV(c / (cols * 2), 0), b = mapUV(c / (cols * 2), 1);
-    if (c % 4 === 0) seams += `M${Pi(a[0], a[1])}L${Pi(b[0], b[1])}`;
-    else weave += `M${Pi(a[0], a[1])}L${Pi(b[0], b[1])}`;
+  const cStep = colStep * scale;
+  const rStep = rowStep * scale;
+  const sink = (sinkPerCol !== null ? sinkPerCol : (sinkDir === "right" ? 7 : sinkDir === "left" ? -7 : 0)) * scale;
+
+  // One reusable 4-lozenge motif <symbol> (34 high x 21 wide: four 13x7 lozenges, ~3 px wall between them)
+  const symId = rid("dm");
+  const loz = (cx, cy, rx = 3.5, ry = 6.5) => {
+    const x = cx * scale, y = cy * scale, wx = rx * scale, wy = ry * scale;
+    return `M${r1(x)},${r1(y - wy)}L${r1(x + wx)},${r1(y)}L${r1(x)},${r1(y + wy)}L${r1(x - wx)},${r1(y)}Z`;
+  };
+  const sgn = sink < -0.1 ? -1 : 1;
+  const symD = Math.abs(sink) > 0.1
+    ? loz(-6.8 * sgn, -10.2) + loz(3.6 * sgn, -6.5) + loz(-3.6 * sgn, 6.5) + loz(6.8 * sgn, 10.2)
+    : loz(-5.2, -8.5) + loz(5.2, -8.5) + loz(-5.2, 8.5) + loz(5.2, 8.5);
+  const symDef = `<symbol id="${symId}" overflow="visible"><path d="${symD}"/></symbol>`;
+
+  // Fine paper grain <pattern> (#320c13 to #521a24, NO vertical stripes!)
+  const patId = rid("wg");
+  let gDk = "", gLt = "";
+  for (let i = 0; i < 150; i++) {
+    const gx = hash(seed + i * 7.3 + 1.1) * 64, gy = hash(seed + i * 13.7 + 2.9) * 64;
+    const ang = hash(seed + i * 19.1) * Math.PI * 2;
+    const len = 0.8 + 1.8 * hash(seed + i * 5.1);
+    const seg = `M${r1(gx)},${r1(gy)}l${r1(Math.cos(ang) * len)},${r1(Math.sin(ang) * len)}`;
+    if (i % 2 === 0) gLt += seg; else gDk += seg;
   }
-  for (let i = 0; i < 16; i++) {
-    const u = hash(seed + i * 4.3), v = hash(seed + i * 7.1);
-    const c = mapUV(u, v);
-    const rx = (38 + 70 * hash(seed + i * 2.9)) * scale, ry = (34 + 60 * hash(seed + i * 5.3)) * scale;
-    const d = ovalD(c[0], c[1], rx, ry);
-    if (i % 2 === 0) wearLit += d; else wearDark += d;
-  }
+  const patDef = `<pattern id="${patId}" width="${r1(64 * scale)}" height="${r1(64 * scale)}" patternUnits="userSpaceOnUse">`
+    + `<g transform="scale(${r2(scale)})">`
+    + `<path d="${gDk}" fill="none" stroke="${SHELL_COL.oxDark}" stroke-width="1.2" stroke-linecap="round" opacity="0.78"/>`
+    + `<path d="${gLt}" fill="none" stroke="${SHELL_COL.oxLit}" stroke-width="1.1" stroke-linecap="round" opacity="0.72"/>`
+    + `</g></pattern>`;
 
-  for (let r = -1; r <= rows; r++) {
-    for (let c = -1; c <= cols; c++) {
-      const u = (c + (r & 1) * 0.5) / cols;
-      const v = (r + 0.5) / rows;
-      if (u < -0.05 || u > 1.05 || v < -0.05 || v > 1.05) continue;
-      const h = hash(seed + r * 17.3 + c * 31.7);
-      const h2 = hash(seed + r * 41.1 + c * 13.9);
-      const o = mapUV(u, v);
-      const du = mapUV(u + 0.22 / cols, v), dv = mapUV(u, v + 0.27 / rows);
-      const ux = du[0] - o[0], uy = du[1] - o[1];
-      const vx = dv[0] - o[0], vy = dv[1] - o[1];
+  // Place motifs on the measured pixel lattice inside quadPts (skipping holeBox)
+  const xs = [TL[0], TR[0], BR[0], BL[0]], ys = [TL[1], TR[1], BR[1], BL[1]];
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  const xSpanT = (TR[0] - TL[0]) || 1, xSpanB = (BR[0] - BL[0]) || 1;
+  const topYAt = (x) => lerp(TL[1], TR[1], clamp((x - TL[0]) / xSpanT, 0, 1));
+  const botYAt = (x) => lerp(BL[1], BR[1], clamp((x - BL[0]) / xSpanB, 0, 1));
+  const padX = 16 * scale, padY = 24 * scale;
 
-      // Subtle diamond-lattice secondary ticks & drawn ink-stipple paper texture
-      for (const [su, sv] of [[0.34, 0.34], [-0.34, 0.34], [0.5, 0], [0, 0.5]]) {
-        const tp = mapUV(u + su / cols, v + sv / rows);
-        const tk = (2.2 + 2.4 * hash(seed + r * 9 + c * 5 + su * 17)) * scale;
-        if (su === 0.5 || sv === 0.5) {
-          stippleD += `M${Pi(tp[0] - tk * 0.5, tp[1] - tk * 0.9)}L${Pi(tp[0] + tk * 0.5, tp[1] + tk * 0.9)}`;
-        } else {
-          trellis += `M${Pi(tp[0] - 1.4 * scale, tp[1])}L${Pi(tp[0], tp[1] - 2.0 * scale)}L${Pi(tp[0] + 1.4 * scale, tp[1])}L${Pi(tp[0], tp[1] + 2.0 * scale)}Z`;
-        }
-      }
-      // Fine drawn vintage paper crosshatch/grain flecks (never raster noise!)
-      const g1 = mapUV(u + (h - 0.5) * 0.85 / cols, v + (h2 - 0.5) * 0.85 / rows);
-      const g2 = mapUV(u + (h2 - 0.5) * 0.78 / cols, v + (h - 0.5) * 0.78 / rows);
-      const g3 = mapUV(u + (h - 0.32) * 0.65 / cols, v - (h2 - 0.42) * 0.65 / rows);
-      const g4 = mapUV(u - (h2 - 0.38) * 0.72 / cols, v + (h - 0.28) * 0.72 / rows);
-      stippleL += `M${Pi(g1[0] - 2.4 * scale, g1[1] - 1.2 * scale)}L${Pi(g1[0] + 2.4 * scale, g1[1] + 2.6 * scale)}`
-        + `M${Pi(g4[0] - 1.6 * scale, g4[1] + 1.8 * scale)}L${Pi(g4[0] + 2.0 * scale, g4[1] - 1.4 * scale)}`;
-      stippleD += `M${Pi(g2[0] + 2.4 * scale, g2[1] - 1.8 * scale)}L${Pi(g2[0] - 2.4 * scale, g2[1] + 2.4 * scale)}`
-        + `M${Pi(g3[0], g3[1] - 3.2 * scale)}L${Pi(g3[0] + 0.9 * scale, g3[1] + 3.2 * scale)}`;
-
-      if (h < 0.04) continue;
-      // 4 crisp compact lozenge-diamonds clustered around center (exact s3-room wallpaper motif!)
-      for (const [ou, ov] of [[0, -0.54], [0.48, 0], [0, 0.54], [-0.48, 0]]) {
-        const cx = o[0] + ux * ou + vx * ov;
-        const cy = o[1] + uy * ou + vy * ov;
-        const sw = 0.31, sh = 0.39;
-        const d = `M${Pi(cx - vx * sh, cy - vy * sh)}L${Pi(cx + ux * sw, cy + uy * sw)}L${Pi(cx + vx * sh, cy + vy * sh)}L${Pi(cx - ux * sw, cy - uy * sw)}Z`;
-        if (h > 0.54) patBright += d;
-        else if (h > 0.20) patMid += d;
-        else patFaint += d;
-      }
-      patDots += `M${Pi(o[0] - 1.5 * scale, o[1])}L${Pi(o[0] + 1.5 * scale, o[1])}`;
+  const cMin = Math.floor((minX - phaseX * scale - padX) / cStep);
+  const cMax = Math.ceil((maxX - phaseX * scale + padX) / cStep);
+  let uses = "";
+  for (let c = cMin; c <= cMax; c++) {
+    const ox = phaseX * scale + c * cStep;
+    if (ox < minX - padX || ox > maxX + padX) continue;
+    const yLo = Math.max(minY, topYAt(ox)) - padY;
+    const yHi = Math.min(maxY, botYAt(ox)) + padY;
+    const yOff = phaseY * scale + ((c & 1) ? rStep * 0.5 : 0) + c * sink;
+    const rMin = Math.floor((yLo - yOff) / rStep);
+    const rMax = Math.ceil((yHi - yOff) / rStep);
+    for (let r = rMin; r <= rMax; r++) {
+      const oy = yOff + r * rStep;
+      if (oy < yLo || oy > yHi) continue;
+      if (holeBox && ox > holeBox[0] + 10 && ox < holeBox[2] - 10 && oy > holeBox[1] + 14 && oy < holeBox[3] - 10) continue;
+      uses += `<use href="#${symId}" x="${Math.round(ox)}" y="${Math.round(oy)}"/>`;
     }
   }
 
   const gFar = rid("wf"), gTop = rid("wt");
   const [f0, f1] = sinkDir === "right" ? [TL, TR] : sinkDir === "left" ? [TR, TL] : [BL, TL];
-  const patSw = r1(1.0 * scale);
-  const inner = `<linearGradient id="${gFar}" gradientUnits="userSpaceOnUse" x1="${r1(f0[0])}" y1="${r1(f0[1])}" x2="${r1(f1[0])}" y2="${r1(f1[1])}">`
-    + `<stop offset="0" stop-color="${SHELL_COL.voidBlack}" stop-opacity="0"/>`
-    + `<stop offset="0.56" stop-color="${SHELL_COL.oxDark}" stop-opacity="${r1(darkFar * 0.42)}"/>`
-    + `<stop offset="1" stop-color="${SHELL_COL.voidBlack}" stop-opacity="${r1(darkFar)}"/></linearGradient>`
-    + `<linearGradient id="${gTop}" gradientUnits="userSpaceOnUse" x1="${r1(BL[0])}" y1="${r1(lerp(TL[1], BL[1], 0.42))}" x2="${r1(TL[0])}" y2="${r1(TL[1])}">`
-    + `<stop offset="0" stop-color="${SHELL_COL.voidBlack}" stop-opacity="0"/>`
-    + `<stop offset="1" stop-color="${SHELL_COL.voidBlack}" stop-opacity="${r1(darkTop)}"/></linearGradient>`
-    + fill(wearLit, SHELL_COL.oxLit, 0.14)
-    + fill(wearDark, SHELL_COL.oxDark, 0.14)
-    + stroke(weave, SHELL_COL.oxDark, 2.0 * scale, 0.22)
-    + stroke(seams, SHELL_COL.oxDark, 1.8 * scale, 0.54)
-    + stroke(stippleD, SHELL_COL.oxDark, 1.45 * scale, 0.62)
-    + stroke(stippleL, SHELL_COL.oxLit, 1.35 * scale, 0.46)
-    + fill(trellis, SHELL_COL.oxPatFaint, 0.58)
-    + fill(patFaint, SHELL_COL.oxPatFaint, 0.62)
-    + (patMid ? `<path d="${patMid}" fill="${mix(SHELL_COL.oxPat, SHELL_COL.oxPatFaint, 0.32)}" stroke="${SHELL_COL.oxDark}" stroke-width="${patSw}" opacity="0.8"/>` : "")
-    + (patBright ? `<path d="${patBright}" fill="${SHELL_COL.oxPat}" stroke="${SHELL_COL.oxDark}" stroke-width="${patSw}" opacity="0.92"/>` : "")
-    + stroke(patDots, SHELL_COL.oxDark, 1.4 * scale, 0.72)
-    + `<path d="${outerD}" fill="url(#${gFar})"/>`
-    + `<path d="${outerD}" fill="url(#${gTop})"/>`;
+  const fs0 = clamp(farStart, 0.2, 0.96);
+  const fsMid = lerp(fs0, 1, 0.48);
+  const inner = `<defs>${symDef}${patDef}`
+    + (darkFar > 0.01 ? `<linearGradient id="${gFar}" gradientUnits="userSpaceOnUse" x1="${r1(f0[0])}" y1="${r1(f0[1])}" x2="${r1(f1[0])}" y2="${r1(f1[1])}">`
+      + `<stop offset="0" stop-color="${SHELL_COL.voidBlack}" stop-opacity="0"/>`
+      + `<stop offset="${r2(fs0)}" stop-color="${SHELL_COL.voidBlack}" stop-opacity="0"/>`
+      + `<stop offset="${r2(fsMid)}" stop-color="${SHELL_COL.oxDark}" stop-opacity="${r1(darkFar * 0.45)}"/>`
+      + `<stop offset="1" stop-color="${SHELL_COL.voidBlack}" stop-opacity="${r1(darkFar)}"/></linearGradient>` : "")
+    + (darkTop > 0.01 ? `<linearGradient id="${gTop}" gradientUnits="userSpaceOnUse" x1="${r1(BL[0])}" y1="${r1(lerp(TL[1], BL[1], 0.35))}" x2="${r1(TL[0])}" y2="${r1(TL[1])}">`
+      + `<stop offset="0" stop-color="${SHELL_COL.voidBlack}" stop-opacity="0"/>`
+      + `<stop offset="1" stop-color="${SHELL_COL.voidBlack}" stop-opacity="${r1(darkTop)}"/></linearGradient>` : "")
+    + `</defs>`
+    + `<path d="${outerD}" fill="url(#${patId})"/>`
+    + (uses ? `<g fill="${motifCol}" opacity="0.96">${uses}</g>` : "")
+    + `<path d="${outerD}" fill="url(#${patId})" opacity="0.26"/>`
+    + (darkFar > 0.01 ? `<path d="${outerD}" fill="url(#${gFar})"/>` : "")
+    + (darkTop > 0.01 ? `<path d="${outerD}" fill="url(#${gTop})"/>` : "");
 
   if (!holeD) return `<path d="${outerD}" fill="${SHELL_COL.oxBase}"/>` + clipTo(outerD, inner);
   const cid = rid("wh");
@@ -301,7 +289,7 @@ export function hallwayInterior(openPts, { side = "right", scale = 1, twoSides =
       + stroke(`M${P(xIn, yRailIn)}L${P(xOut, yRailOut)}`, SHELL_COL.hallRail, 3.6 * scale, 0.82)
       + stroke(`M${P(xIn, yRailIn + 5 * scale)}L${P(xOut, yRailOut + 5 * scale)}`, SHELL_COL.voidBlack, 2.0 * scale, 0.88);
 
-    // Two faint dark framed hallway pictures (exact s3-room.jpg C5-C6 placement!)
+    // Two faint dark framed hallway pictures (a third darker per Job J point 4)
     for (const [u0, u1, v0, v1] of [[0.18, 0.38, 0.26, 0.41], [0.46, 0.72, 0.14, 0.37]]) {
       const fx0 = lerp(xIn, xOut, u0), fx1 = lerp(xIn, xOut, u1);
       const fyTop0 = lerp(lerp(yCeilOut, yFloorIn, 0.14), yCeilOut, u0) + h * v0;
@@ -310,10 +298,10 @@ export function hallwayInterior(openPts, { side = "right", scale = 1, twoSides =
       const fh1 = h * (v1 - v0) * lerp(0.76, 1.0, u1);
       const fp = [[fx0, fyTop0], [fx1, fyTop1], [fx1, fyTop1 + fh1], [fx0, fyTop0 + fh0]];
       const mat = fp.map((p) => [lerp(p[0], (fx0 + fx1) * 0.5, 0.24), lerp(p[1], (fyTop0 + fyTop1 + fh0) * 0.5, 0.22)]);
-      out += fill(absPoly(fp), SHELL_COL.hallFrame, 0.88)
-        + stroke(absPoly(fp), mix(SHELL_COL.hallFrame, "#7c636f", 0.36), 1.8 * scale, 0.82)
-        + fill(absPoly(mat), SHELL_COL.voidBlack, 0.92)
-        + stroke(absPoly(mat), SHELL_COL.hallFrame, 1.1 * scale, 0.65);
+      out += fill(absPoly(fp), SHELL_COL.hallFrame, 0.80)
+        + stroke(absPoly(fp), "#33262c", 1.7 * scale, 0.66)
+        + fill(absPoly(mat), SHELL_COL.voidBlack, 0.94)
+        + stroke(absPoly(mat), SHELL_COL.hallFrame, 1.0 * scale, 0.52);
     }
 
     const gid = rid("hv");
@@ -436,18 +424,18 @@ export function rearKitchenDoor({ x = 1178, y = 164, w = 204, h = 444, scale = 1
       fill(absPoly(cPts), SHELL_COL.kitCurtain, 0.94) + pleats
       + stroke(`M${P(wx0, wy0 + 12 * scale)}L${P(wx1, wy0 + 12 * scale)}`, INK, 1.6 * scale, 0.8)
       + stroke(`M${P((wx0 + wx1) * 0.5, curY)}L${P((wx0 + wx1) * 0.5, wy1)}`, INK, 1.8 * scale, 0.88)
-      + stroke(`M${P(wx0 + 2 * scale, wy1 - 1 * scale)}L${P(wx1 - 2 * scale, wy1 - 1 * scale)}`, E.rimMoon, 1.5 * scale, 0.42 * op));
+      + stroke(`M${P(wx0 + 2 * scale, wy1 - 1 * scale)}L${P(wx1 - 2 * scale, wy1 - 1 * scale)}`, "#677da2", 1.4 * scale, 0.28 * op));
   }
 
   // Dark lower counter cabinet & two dim ceramic canisters
   kIn += inked(absPoly([[x + 2 * scale, cy0], [openX, cy0], [openX, y + h - 20 * scale], [x + 2 * scale, y + h - 20 * scale]]), SHELL_COL.kitCab, 2.2 * scale,
     stroke(`M${P(x + 2 * scale, cy0 + 18 * scale)}L${P(openX, cy0 + 18 * scale)}M${P(x + w * 0.28, cy0 + 18 * scale)}L${P(x + w * 0.28, y + h - 22 * scale)}`, INK, 1.8 * scale, 0.88));
   for (const [cx, cw, ch] of [[x + w * 0.10, 15, 22], [x + w * 0.22, 13, 18]]) {
-    kIn += inked(absPoly([[cx, cy0 - ch * scale], [cx + cw * scale, cy0 - ch * scale], [cx + cw * scale, cy0], [cx, cy0]]), mix(SHELL_COL.kitCurtain, SHELL_COL.kitCab, 0.48), 1.6 * scale);
+    kIn += inked(absPoly([[cx, cy0 - ch * scale], [cx + cw * scale, cy0 - ch * scale], [cx + cw * scale, cy0], [cx, cy0]]), mix(SHELL_COL.kitCurtain, SHELL_COL.kitCab, 0.56), 1.6 * scale);
   }
-  const counterRim = stroke(`M${P(x + 6 * scale, cy0 + 1 * scale)}L${P(openX - 2 * scale, cy0 + 1 * scale)}`, E.rimMoon, 1.5 * scale, 0.44 * op);
+  const counterRim = stroke(`M${P(x + 6 * scale, cy0 + 1 * scale)}L${P(openX - 2 * scale, cy0 + 1 * scale)}`, "#677da2", 1.4 * scale, 0.30 * op);
 
-  // Dark 6-panel open kitchen door leaf with crisp recessed wood panels & rim-lit doorknob
+  // Dark 6-panel open kitchen door leaf (a third darker per Job J point 4)
   const doorPts = [[openX, topY - 12 * scale], [x + w, y + 20 * scale], [x + w, y + h - 6 * scale], [openX, y + h + 4 * scale]];
   let panels = "";
   for (const [v0, v1] of [[0.07, 0.26], [0.31, 0.54], [0.60, 0.86]]) {
@@ -458,26 +446,26 @@ export function rearKitchenDoor({ x = 1178, y = 164, w = 204, h = 444, scale = 1
         [lerp(openX, x + w, u1), lerp(topY - 8 * scale, y + h, v1) + u1 * 8 * scale],
         [lerp(openX, x + w, u0), lerp(topY - 8 * scale, y + h, v1) + u0 * 8 * scale],
       ];
-      panels += fill(absPoly(pQuad), SHELL_COL.kitDark, 0.65)
+      panels += fill(absPoly(pQuad), SHELL_COL.kitDark, 0.72)
         + stroke(absPoly(pQuad), INK, 2.2 * scale, 0.92)
-        + stroke(`M${P(pQuad[0][0] + 1.5, pQuad[0][1] + 2)}L${P(pQuad[3][0] + 1.5, pQuad[3][1] - 2)}`, "#384662", 1.3 * scale, 0.44);
+        + stroke(`M${P(pQuad[0][0] + 1.5, pQuad[0][1] + 2)}L${P(pQuad[3][0] + 1.5, pQuad[3][1] - 2)}`, "#252f41", 1.2 * scale, 0.34);
     }
   }
-  panels += inked(ovalD(openX + 11 * scale, y + h * 0.49, 5.2 * scale, 6.2 * scale), SHELL_COL.walnut, 1.6 * scale,
-    fill(ovalD(openX + 9.2 * scale, y + h * 0.485, 2.2 * scale, 2.6 * scale), "#d8e9ff", 0.82 * op));
+  panels += inked(ovalD(openX + 11 * scale, y + h * 0.49, 5.2 * scale, 6.2 * scale), SHELL_COL.walnutD, 1.6 * scale,
+    fill(ovalD(openX + 9.2 * scale, y + h * 0.485, 2.2 * scale, 2.6 * scale), "#909eb2", 0.56 * op));
 
-  // Soft luminous pale-blue moonlight glow + crisp white vertical crack STRICTLY bounded to the door height (zero stray spike!)
+  // Subdued pale-blue moonlight crack (a third darker per Job J point 4)
   const gGlow = rid("kg");
   const crackY0 = topY - 10 * scale, crackY1 = y + h - 4 * scale;
   const crackGlow = `<linearGradient id="${gGlow}" gradientUnits="userSpaceOnUse" x1="${r1(openX - 11 * scale)}" y1="0" x2="${r1(openX + 8 * scale)}" y2="0">`
-    + `<stop offset="0" stop-color="#6f9ee6" stop-opacity="0"/><stop offset="0.55" stop-color="#8ec0ff" stop-opacity="${r1(0.54 * op)}"/><stop offset="1" stop-color="#6f9ee6" stop-opacity="0"/></linearGradient>`
+    + `<stop offset="0" stop-color="#4a6999" stop-opacity="0"/><stop offset="0.55" stop-color="#5f80aa" stop-opacity="${r1(0.36 * op)}"/><stop offset="1" stop-color="#4a6999" stop-opacity="0"/></linearGradient>`
     + `<rect x="${r1(openX - 11 * scale)}" y="${r1(crackY0 + 6 * scale)}" width="${r1(19 * scale)}" height="${r1(crackY1 - crackY0 - 6 * scale)}" fill="url(#${gGlow})" style="mix-blend-mode:screen"/>`
-    + stroke(`M${P(openX - 0.6 * scale, crackY0 + 4 * scale)}L${P(openX - 0.6 * scale, crackY1)}`, "#c8e3ff", 3.4 * scale, 0.90 * op)
-    + stroke(`M${P(openX - 0.6 * scale, crackY0 + 18 * scale)}L${P(openX - 0.6 * scale, crackY1 - 6 * scale)}`, "#f2f8ff", 1.7 * scale, 0.95 * op);
+    + stroke(`M${P(openX - 0.6 * scale, crackY0 + 4 * scale)}L${P(openX - 0.6 * scale, crackY1)}`, "#8698ab", 3.0 * scale, 0.60 * op)
+    + stroke(`M${P(openX - 0.6 * scale, crackY0 + 18 * scale)}L${P(openX - 0.6 * scale, crackY1 - 6 * scale)}`, "#a2a6ab", 1.5 * scale, 0.64 * op);
   const floorSliver = fill(absPoly([
     [openX - 2 * scale, y + h - 22 * scale], [openX + 5 * scale, y + h - 16 * scale],
     [x + w * 0.14, y + h + 8 * scale], [x + w * 0.02, y + h + 4 * scale],
-  ]), "#b7d5ff", 0.64 * op, "screen");
+  ]), "#7a8eaa", 0.42 * op, "screen");
 
   return clipTo(roomD, kIn + counterRim)
     + floorSliver
@@ -486,7 +474,7 @@ export function rearKitchenDoor({ x = 1178, y = 164, w = 204, h = 444, scale = 1
 }
 
 // Master s3-room shell builder (1536x1024 + full 14-degree bleed [-380..1940 x -660..2540])
-export function masterShell({ kitchenDoor = 1 } = {}) {
+export function masterShell({ kitchenDoor = 1, tvGlow = 1 } = {}) {
   const hallOpen = [[550, 141], [777, 201], [777, 623], [550, 621]];
   // Slimmer foreshortened right pilaster (811 vs 823) & sleeker lintel matching s3-room.jpg!
   const hallOuter = [[508, 92], [811, 174], [811, 624], [508, 622]];
@@ -498,22 +486,24 @@ export function masterShell({ kitchenDoor = 1 } = {}) {
   // Black backdrop with REAL evenodd cutout for hallOpen so S.hall shows cleanly through the doorway!
   let wall = `<path d="M-380,-660L1940,-660L1940,2540L-380,2540Z${hallHoleD}" fill="${SHELL_COL.voidBlack}" fill-rule="evenodd"/>`;
   wall += oxbloodWall([[-360, -227], [852, 143], [852, 624], [-360, 722]], {
-    cols: 34, rows: 19, foreshorten: 0.50, sinkDir: "right", seed: 11, holeD: hallHoleD, darkTop: 0.06, darkFar: 0.85,
+    seed: 11, holeD: hallHoleD, holeBox: [550, 141, 777, 623],
+    colStep: 32, rowStep: 94, sinkPerCol: 7, motifCol: "#924a45",
+    darkTop: 0, darkFar: 0.72, farStart: 0.88,
   });
   wall += inked(absPoly([[-360, 695], [510, 604], [510, 624], [-360, 722]]), SHELL_COL.walnutD, 3.0)
     + inked(absPoly([[809, 606], [854, 609], [854, 625], [809, 624]]), SHELL_COL.walnutD, 2.8);
 
-  // Broad planked ceiling dissolving cleanly into near-black toward the rear alcove
-  wall += plankedCeiling([[60, -640], [1900, -640], [1900, 56], [852, 146], [-240, -198]], { scale: 1 });
+  // Broad planked ceiling dissolving cleanly into near-black toward the rear alcove (extended left for 14-deg tip)
+  wall += plankedCeiling([[-380, -640], [1900, -640], [1900, 56], [852, 146], [-380, -238]], { scale: 1 });
 
   // Heavy transverse beams 1, 2, 3
-  wall += walnutBeam([[540, 35], [810, -145], [888, -145], [586, 51]], [[586, 51], [888, -145], [902, -134], [596, 56]], { seed: 201, dark: 0.08, mouldings: 1, rimEdge: [[584, 50], [848, -120]], rimA: 0.24 });
-  wall += walnutBeam([[653, 75], [1160, -175], [1262, -175], [710, 94]], [[710, 94], [1262, -175], [1276, -162], [722, 99]], { seed: 211, dark: 0.28, mouldings: 1, rimEdge: [[708, 93], [1120, -110]], rimA: 0.18 });
+  wall += walnutBeam([[540, 35], [810, -145], [888, -145], [586, 51]], [[586, 51], [888, -145], [902, -134], [596, 56]], { seed: 201, dark: 0.08, mouldings: 1, rimEdge: [[584, 50], [848, -120]], rimA: 0.24 * tvGlow });
+  wall += walnutBeam([[653, 75], [1160, -175], [1262, -175], [710, 94]], [[710, 94], [1262, -175], [1276, -162], [722, 99]], { seed: 211, dark: 0.28, mouldings: 1, rimEdge: [[708, 93], [1120, -110]], rimA: 0.18 * tvGlow });
   wall += walnutBeam([[768, 115], [1545, -155], [1665, -155], [817, 131]], [[817, 131], [1665, -155], [1678, -142], [828, 136]], { seed: 223, dark: 0.72, mouldings: 1 });
   // Very dark rear ceiling header beam (sinks into rear alcove darkness, eliminating bright E2 bar!)
   wall += walnutBeam([[852, 134], [1394, 42], [1394, 64], [852, 152]], null, { seed: 233, dark: 0.94, mouldings: 1 });
-  // Stepped carved left-wall cornice + overhanging mitered corner return cap & drop shadow at (852, 143)
-  wall += walnutBeam([[-240, -218], [852, 122], [852, 148], [-240, -184]], [[-240, -184], [852, 148], [852, 160], [-240, -170]], { seed: 241, dark: 0.22, mouldings: 3, rimEdge: [[360, -2], [730, 112]], rimA: 0.22 });
+  // Stepped carved left-wall cornice extended to -380 + overhanging mitered corner return cap & drop shadow at (852, 143)
+  wall += walnutBeam([[-380, -261], [852, 122], [852, 148], [-380, -227]], [[-380, -227], [852, 148], [852, 160], [-380, -213]], { seed: 241, dark: 0.22, mouldings: 3, rimEdge: [[360, -2], [730, 112]], rimA: 0.22 * tvGlow });
   wall += inked(absPoly([[844, 120], [862, 126], [858, 156], [844, 150]]), SHELL_COL.walnutD, 2.4)
     + fill(absPoly([[830, 152], [860, 156], [856, 174], [824, 166]]), SHELL_COL.voidBlack, 0.72);
 
@@ -528,11 +518,12 @@ export function masterShell({ kitchenDoor = 1 } = {}) {
 
   // Right foreground oxblood diamond wall & slimmer crisp fluted vertical pilaster
   wall += oxbloodWall([[1438, -620], [1920, -620], [1920, 460], [1438, 460]], {
-    cols: 10, rows: 26, foreshorten: 1, sinkDir: "left", seed: 29, darkTop: 0.06, darkFar: 0.08,
+    sinkDir: "left", seed: 29, colStep: 32, rowStep: 94, sinkPerCol: 0, motifCol: "#5e2a2c",
+    darkTop: 0.04, darkFar: 0.14, farStart: 0.85,
   });
-  wall += walnutBeam([[1390, -640], [1438, -640], [1438, 445], [1390, 445]], [[1378, -640], [1390, -640], [1390, 445], [1378, 445]], { seed: 251, dark: 0.20, along: "v", mouldings: 3, rimEdge: [[1391, 4], [1391, 435]], rimA: 0.28 });
+  wall += walnutBeam([[1390, -640], [1438, -640], [1438, 445], [1390, 445]], [[1378, -640], [1390, -640], [1390, 445], [1378, 445]], { seed: 251, dark: 0.20, along: "v", mouldings: 3, rimEdge: [[1391, 4], [1391, 435]], rimA: 0.28 * tvGlow });
 
-  wall += hallwayCasing(hallOuter, hallOpen, { scale: 1, tvSide: "right", tvGlow: 1 });
+  wall += hallwayCasing(hallOuter, hallOpen, { scale: 1, tvSide: "right", tvGlow });
   wall += rearKitchenDoor({ x: 1178, y: 164, w: 204, h: 444, scale: 1, open: kitchenDoor });
 
   return { hall, wall, hallOpenD, hallHoleD, wallClipD: "M-360,-227L852,143L852,624L-360,722Z" };

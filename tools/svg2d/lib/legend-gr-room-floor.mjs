@@ -7,19 +7,18 @@ const { clamp, lerp, hash, mix, r1 } = GR;
 const P = (x, y) => `${r1(x)},${r1(y)}`;
 const r3 = (v) => { const q = Math.round(v * 1000) / 1000; return Object.is(q, -0) ? 0 : q; };
 
-// Own carpet palette constants (TASK-ROOM-2: #4f1922 dark pile, #32111b lit pile base, #9fb2f0 brightest tips)
-const C_CREVICE = "#22080e";
-const C_DARK_BASE = "#3a1019";
-const C_DARK = "#4f1922";
-const C_DARK_MID = "#5f1f2a";
-const C_DARK_HI = "#702632";
-const C_LIT_BASE = "#32111b";
-const C_LIT_CREV = "#210a16";
-const C_TIP_MAUVE = "#684870";
-const C_TIP_DIM = "#7682ba";
-const C_TIP_MID = "#8b9edc";
-const C_TIP_HI = "#9fb2f0";
-const C_TIP_HOT = "#bfd0fb";
+// Own carpet palette constants (J2: front #43151d, bare valley #39111b, tufts #2b0c12..#62232d, no pink;
+// light tufts: near #92a8dc on #584770, half way #746291, far #572435)
+const C_CREVICE = "#2b0c12";
+const C_DARK_BASE = "#39111b";
+const C_DARK = "#43151d";
+const C_DARK_MID = "#511b25";
+const C_DARK_HI = "#62232d";
+const C_LIT_UNDER = "#584770";
+const C_LIT_NEAR = "#92a8dc";
+const C_LIT_BRIDGE = "#8385b6";
+const C_LIT_MID = "#746291";
+const C_LIT_FAR = "#572435";
 const C_BLACK = "#030207";
 
 function absPoly(pts) {
@@ -53,7 +52,7 @@ function buildPilePattern({ id, tw, th, step, lenMin, lenMax, sw, seed, scale, o
   let pCrev = "", pMain = "", pMid = "", pHi = "";
 
   const pushStroke = (bucket, x, y, dx, dy) => {
-    const seg = `M${r1(x)},${r1(y)}l${r1(dx)},${r1(dy)}`;
+    const seg = `M${r1(x)},${r1(y)}l${r1(dx)},${r1(Math.min(-0.5, dy))}`;
     if (bucket === 0) pCrev += seg;
     else if (bucket === 1) pMain += seg;
     else if (bucket === 2) pMid += seg;
@@ -101,42 +100,25 @@ function buildPilePattern({ id, tw, th, step, lenMin, lenMax, sw, seed, scale, o
     + `</pattern>`;
 }
 
-// 8 fanned soft light-patch rows from (1290, 790) out to x=700, y=690..985 (in s3 coordinates, mapped via lightBox).
-// Tighter ry on right lobes preserves dark wine-plum valleys between streaks even right next to the TV leg.
-const FAN_LOBES = [
-  // Row 1 (highest, subtle mauve-blue wisp, y ~ 694..716)
-  { x: 1170, y: 716, rx: 98,  ry: 8.8,  ang: 4.2, w: 0.24, ph: 0.4 },
-  { x: 965,  y: 704, rx: 118, ry: 8.2,  ang: 3.2, w: 0.19, ph: 1.7 },
-  // Row 2 (upper-mid, soft, y ~ 728..754)
-  { x: 1218, y: 749, rx: 88,  ry: 9.8,  ang: 2.5, w: 0.44, ph: 2.1 },
-  { x: 1030, y: 741, rx: 124, ry: 9.8,  ang: 1.8, w: 0.35, ph: 3.4 },
-  { x: 838,  y: 734, rx: 98,  ry: 8.8,  ang: 1.2, w: 0.22, ph: 4.2 },
-  // Row 3 (upper-core, distinct bright streak, y ~ 768..786)
-  { x: 1236, y: 778, rx: 78,  ry: 10.6, ang: -1.4, w: 0.80, ph: 0.9 },
-  { x: 1062, y: 776, rx: 128, ry: 11.4, ang: -1.8, w: 0.60, ph: 2.8 },
-  { x: 858,  y: 774, rx: 122, ry: 10.6, ang: -1.0, w: 0.42, ph: 5.1 },
-  { x: 744,  y: 774, rx: 56,  ry: 8.5,  ang: -0.5, w: 0.20, ph: 1.3 },
-  // Row 4 (MAIN HOT CORE, brightest #9fb2f0 at 1150..1290, 798..824)
-  { x: 1232, y: 810, rx: 84,  ry: 12.6, ang: -4.8, w: 1.04, ph: 0.2 },
-  { x: 1052, y: 819, rx: 136, ry: 13.4, ang: -4.6, w: 0.80, ph: 1.9 },
-  { x: 854,  y: 824, rx: 126, ry: 12.0, ang: -3.4, w: 0.54, ph: 3.8 },
-  { x: 740,  y: 825, rx: 56,  ry: 9.2,  ang: -2.0, w: 0.24, ph: 4.9 },
-  // Row 5 (strong mid-lower sweep down-left, cleanly separated from Row 4 by a dark wine valley!)
-  { x: 1206, y: 847, rx: 82,  ry: 11.8, ang: -9.5, w: 0.88, ph: 2.4 },
-  { x: 1020, y: 868, rx: 136, ry: 13.2, ang: -9.0, w: 0.74, ph: 0.7 },
-  { x: 826,  y: 886, rx: 120, ry: 11.8, ang: -7.8, w: 0.46, ph: 3.1 },
-  { x: 730,  y: 894, rx: 52,  ry: 9.0,  ang: -6.5, w: 0.20, ph: 5.3 },
-  // Row 6 (prominent diagonal sweep across D6 -> C7)
-  { x: 1172, y: 883, rx: 84,  ry: 11.4, ang: -13.2, w: 0.66, ph: 4.5 },
-  { x: 986,  y: 914, rx: 134, ry: 12.6, ang: -12.8, w: 0.60, ph: 1.1 },
-  { x: 814,  y: 938, rx: 104, ry: 10.8, ang: -11.4, w: 0.34, ph: 2.9 },
-  // Row 7 (lower diagonal across D7 -> C7/C8)
-  { x: 1138, y: 918, rx: 78,  ry: 10.8, ang: -15.8, w: 0.44, ph: 5.5 },
-  { x: 958,  y: 952, rx: 116, ry: 11.4, ang: -15.0, w: 0.40, ph: 0.6 },
-  { x: 828,  y: 974, rx: 76,  ry: 9.4,  ang: -13.8, w: 0.20, ph: 2.2 },
-  // Row 8 (bottom-most soft patch, y ~ 950..986)
-  { x: 1085, y: 956, rx: 80,  ry: 10.0, ang: -17.0, w: 0.28, ph: 3.6 },
-  { x: 968,  y: 978, rx: 74,  ry: 9.2,  ang: -16.2, w: 0.22, ph: 1.8 },
+// 16 long thin tufts starting together near (1290,840) and fanning out to (700,740)..(640,1010).
+// They differ in length, overlap near the set, and dissolve into bare carpet #39111b at their far ends.
+const LIGHT_TUFTS = [
+  { oy: 806, tx: 700, ty: 740, len: 0.62, w: 0.72, ph: 0.4 },
+  { oy: 810, tx: 696, ty: 756, len: 0.78, w: 0.84, ph: 1.7 },
+  { oy: 814, tx: 692, ty: 772, len: 0.90, w: 0.92, ph: 2.5 },
+  { oy: 818, tx: 688, ty: 789, len: 0.74, w: 0.96, ph: 0.9 },
+  { oy: 822, tx: 684, ty: 806, len: 0.96, w: 1.00, ph: 3.1 },
+  { oy: 826, tx: 680, ty: 824, len: 0.86, w: 1.00, ph: 1.2 },
+  { oy: 830, tx: 676, ty: 842, len: 1.00, w: 1.00, ph: 4.3 },
+  { oy: 834, tx: 672, ty: 860, len: 0.82, w: 0.98, ph: 2.0 },
+  { oy: 838, tx: 668, ty: 878, len: 0.98, w: 0.96, ph: 5.1 },
+  { oy: 842, tx: 664, ty: 896, len: 0.78, w: 0.94, ph: 0.7 },
+  { oy: 846, tx: 660, ty: 915, len: 0.94, w: 0.90, ph: 3.8 },
+  { oy: 850, tx: 656, ty: 934, len: 0.84, w: 0.86, ph: 1.5 },
+  { oy: 854, tx: 652, ty: 953, len: 0.92, w: 0.80, ph: 4.6 },
+  { oy: 858, tx: 648, ty: 972, len: 0.72, w: 0.74, ph: 2.9 },
+  { oy: 862, tx: 644, ty: 991, len: 0.80, w: 0.66, ph: 5.4 },
+  { oy: 866, tx: 640, ty: 1010, len: 0.60, w: 0.58, ph: 1.1 },
 ];
 
 // Soft radial shadow helper (multi-stop smooth falloff, zero hard edge)
@@ -156,14 +138,13 @@ function softShadow(defs, cx, cy, rx, ry, a, ang = 0) {
   return `<rect x="${r1(cx - pad)}" y="${r1(cy - pad)}" width="${r1(pad * 2)}" height="${r1(pad * 2)}" fill="url(#${id})"/>`;
 }
 
-export function rustCarpet(polyPts, {
-  tvFrom = [1355, 585],
+// Standing carpet base: deep red ground #43151d, fine plush pile (#2b0c12..#62232d, 1/3 stroke size), soft furniture shadows.
+// Built once and cached by legend-gr-room.mjs.
+export function carpetBase(polyPts, {
   lightBox = [520, 650, 1340, 995],
   scale = 1,
-  tvGlow = 1,
   dense = 1,
   seed = 101,
-  t = 0,
   shadows = null,
 } = {}) {
   const xs = polyPts.map((p) => p[0]), ys = polyPts.map((p) => p[1]);
@@ -172,59 +153,48 @@ export function rustCarpet(polyPts, {
   const lw = Math.max(120, lx1 - lx0), lh = Math.max(100, ly1 - ly0);
   const d = absPoly(polyPts);
   const defs = [];
+  const sy = lh / 355;
 
-  // Map s3 reference light coordinates (lightBox [515, 650, 1360, 1005]) onto any view's lightBox
-  const sx = lw / 845, sy = lh / 355;
-  const mapX = (rx) => lx0 + (rx - 515) * sx;
-  const mapY = (ry) => ly0 + (ry - 650) * sy;
-
-  // Perspective depth anchor: yBack (~620 in s3) to yFront (~1024 in s3), clamped gently into bleed
   const yBack = Math.min(ly0 - 30 * sy, y0 + 22 * scale);
   const yFront = ly1 + 19 * sy;
   const spanY = Math.max(120 * scale, yFront - yBack);
-  const depthAt = (y) => clamp((y - yBack) / spanY, 0, 1.15);
 
-  // Mood-aware tip highlight colour (exact #9fb2f0 in tv mood; subtle rim shift in other moods)
-  const mName = GR.moodNow().a;
-  const rim = GR.moodRim();
-  const tipTint = (hex) => (mName === "tv" ? hex : mix(hex, rim, 0.35));
-
-  // ---- 1. Base ground gradient (deep dark red-oxblood sinking toward black at back)
+  // ---- 1. Base ground gradient (#39111b bare mid -> #43151d front, sinking toward black at back)
   const bgId = GR.uid("flbg");
   defs.push(
     `<linearGradient id="${bgId}" gradientUnits="userSpaceOnUse" x1="0" y1="${r1(y0)}" x2="0" y2="${r1(yFront)}">`
     + `<stop offset="0" stop-color="#0a0308"/>`
-    + `<stop offset="0.14" stop-color="#22080e"/>`
-    + `<stop offset="0.38" stop-color="${C_DARK_BASE}"/>`
-    + `<stop offset="0.72" stop-color="#48161f"/>`
+    + `<stop offset="0.16" stop-color="#22080e"/>`
+    + `<stop offset="0.44" stop-color="${C_DARK_BASE}"/>`
+    + `<stop offset="0.78" stop-color="${C_DARK}"/>`
     + `<stop offset="1" stop-color="${C_DARK}"/></linearGradient>`
   );
   let inner = `<rect x="${r1(x0)}" y="${r1(y0)}" width="${r1(x1 - x0)}" height="${r1(y1 - y0)}" fill="url(#${bgId})"/>`;
 
-  // Subtle brushed plush-nap mottle across the carpet so the dark pile has painterly richness
-  for (let i = 0; i < 14; i++) {
+  // Subtle brushed plush-nap mottle across the carpet (strictly deep oxblood, zero pink)
+  for (let i = 0; i < 12; i++) {
     const mx = lerp(x0 + (x1 - x0) * 0.12, x1 - (x1 - x0) * 0.12, hash(seed + i * 13.7));
     const my = lerp(yBack + spanY * 0.22, Math.min(y1, yFront + 260 * scale), hash(seed + i * 29.3));
     const mrx = (90 + 130 * hash(seed + i * 7.1)) * scale;
     const mry = (26 + 38 * hash(seed + i * 19.1)) * scale;
-    const col = i % 2 === 0 ? "#24080e" : "#64202b";
+    const col = i % 2 === 0 ? "#2b0c12" : "#561d26";
     const mid = GR.uid("flm");
     defs.push(
       `<radialGradient id="${mid}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${r1(mrx)}" gradientTransform="translate(${r1(mx)} ${r1(my)}) scale(1 ${r3(mry / mrx)})">`
-      + `<stop offset="0" stop-color="${col}" stop-opacity="0.34"/>`
-      + `<stop offset="0.6" stop-color="${col}" stop-opacity="0.12"/>`
+      + `<stop offset="0" stop-color="${col}" stop-opacity="0.22"/>`
+      + `<stop offset="0.6" stop-color="${col}" stop-opacity="0.08"/>`
       + `<stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`
     );
     inner += `<rect x="${r1(mx - mrx)}" y="${r1(my - mry)}" width="${r1(mrx * 2)}" height="${r1(mry * 2)}" fill="url(#${mid})"/>`;
   }
 
-  // ---- 2. Dense perspective-scaled carpet pile (~1 stroke per 24 px², 2-4 px back -> 6-10 px front, leaning left)
+  // ---- 2. Fine perspective-scaled carpet pile (strokes a third as large as before: #2b0c12..#62232d, no pink)
   const dScale = 1 / Math.sqrt(clamp(dense, 0.7, 1.5));
   const bands = [
-    { tw: 151, th: 79,  step: 4.8 * dScale, lenMin: 2.0, lenMax: 4.0, sw: 1.25, yA: y0,                 yB: yBack + spanY * 0.30, fadeIn: null,           ox: 0,  oy: 0 },
-    { tw: 187, th: 97,  step: 5.0 * dScale, lenMin: 3.3, lenMax: 5.4, sw: 1.55, yA: yBack + spanY * 0.14, yB: yBack + spanY * 0.58, fadeIn: [0.14, 0.28], ox: 43, oy: 19 },
-    { tw: 223, th: 113, step: 5.1 * dScale, lenMin: 4.6, lenMax: 7.4, sw: 1.85, yA: yBack + spanY * 0.40, yB: yBack + spanY * 0.84, fadeIn: [0.40, 0.54], ox: 79, oy: 37 },
-    { tw: 257, th: 131, step: 5.0 * dScale, lenMin: 5.8, lenMax: 9.6, sw: 2.20, yA: yBack + spanY * 0.66, yB: y1,                   fadeIn: [0.66, 0.80], ox: 29, oy: 53 },
+    { tw: 56, th: 36, step: 3.6 * dScale, lenMin: 0.9, lenMax: 1.5, sw: 0.65, yA: y0,                 yB: yBack + spanY * 0.30, fadeIn: null,           ox: 0,  oy: 0 },
+    { tw: 64, th: 40, step: 3.8 * dScale, lenMin: 1.3, lenMax: 2.1, sw: 0.78, yA: yBack + spanY * 0.14, yB: yBack + spanY * 0.58, fadeIn: [0.14, 0.28], ox: 27, oy: 13 },
+    { tw: 72, th: 44, step: 4.0 * dScale, lenMin: 1.7, lenMax: 2.8, sw: 0.92, yA: yBack + spanY * 0.40, yB: yBack + spanY * 0.84, fadeIn: [0.40, 0.54], ox: 43, oy: 21 },
+    { tw: 80, th: 48, step: 4.1 * dScale, lenMin: 2.1, lenMax: 3.4, sw: 1.05, yA: yBack + spanY * 0.66, yB: y1,                   fadeIn: [0.66, 0.80], ox: 19, oy: 31 },
   ];
 
   bands.forEach((b, idx) => {
@@ -258,149 +228,7 @@ export function rustCarpet(polyPts, {
     }
   });
 
-  // ---- 3. Television light fan: cool #32111b pile shift, soft irregular patches, torn blue-white fibres
-  const glow = clamp(tvGlow, 0, 1.3);
-  if (glow > 0.02) {
-    // Map lobes to current view coordinates & add deterministic CRT-snow shimmer with t
-    const lobes = FAN_LOBES.map((L, i) => {
-      const pulse = 1 + 0.14 * Math.sin(t * 6.4 + L.ph) + 0.07 * Math.cos(t * 11.1 + i * 1.9);
-      const driftX = Math.sin(t * 4.3 + L.ph) * 6 * sx;
-      const driftY = Math.cos(t * 3.7 + i) * 1.8 * sy;
-      const cx = mapX(L.x) + driftX, cy = mapY(L.y) + driftY;
-      const rx = L.rx * sx, ry = L.ry * sy;
-      const rad = (L.ang * Math.PI) / 180;
-      return { cx, cy, rx, ry, ang: L.ang, cos: Math.cos(rad), sin: Math.sin(rad), w: L.w * pulse };
-    });
-
-    // 3a. Shift under-pile inside the fan from warm #4f1922 to cool deep #32111b + soft ambient mauve-blue bounce
-    const coolId = GR.uid("flcl");
-    const fanCx = mapX(1045), fanCy = mapY(842), fanRx = 415 * sx, fanRy = 186 * sy;
-    defs.push(
-      `<radialGradient id="${coolId}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${r1(fanRx)}" gradientTransform="translate(${r1(fanCx)} ${r1(fanCy)}) rotate(-9) scale(1 ${r3(fanRy / fanRx)})">`
-      + `<stop offset="0" stop-color="${C_LIT_BASE}" stop-opacity="${r3(0.58 * clamp(glow))}"/>`
-      + `<stop offset="0.56" stop-color="${C_LIT_BASE}" stop-opacity="${r3(0.36 * clamp(glow))}"/>`
-      + `<stop offset="0.86" stop-color="${C_LIT_BASE}" stop-opacity="${r3(0.12 * clamp(glow))}"/>`
-      + `<stop offset="1" stop-color="${C_LIT_BASE}" stop-opacity="0"/></radialGradient>`
-    );
-    inner += `<rect x="${r1(fanCx - fanRx * 1.1)}" y="${r1(fanCy - fanRy * 1.3)}" width="${r1(fanRx * 2.2)}" height="${r1(fanRy * 2.6)}" fill="url(#${coolId})"/>`;
-
-    // Soft ambient blue-violet fill across the core fan (wide rect so radial gradient fades naturally to zero at x=700)
-    const ambId = GR.uid("flam"), ambCol = tipTint("#58629c");
-    const ambCx = mapX(1065), ambCy = mapY(854), ambRx = 355 * sx, ambRy = 128 * sy;
-    defs.push(
-      `<radialGradient id="${ambId}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${r1(ambRx)}" gradientTransform="translate(${r1(ambCx)} ${r1(ambCy)}) rotate(-11) scale(1 ${r3(ambRy / ambRx)})">`
-      + `<stop offset="0" stop-color="${ambCol}" stop-opacity="${r3(0.30 * clamp(glow))}"/>`
-      + `<stop offset="0.46" stop-color="${ambCol}" stop-opacity="${r3(0.18 * clamp(glow))}"/>`
-      + `<stop offset="0.78" stop-color="${ambCol}" stop-opacity="${r3(0.06 * clamp(glow))}"/>`
-      + `<stop offset="1" stop-color="${ambCol}" stop-opacity="0"/></radialGradient>`
-    );
-    inner += `<rect x="${r1(ambCx - ambRx * 1.15)}" y="${r1(ambCy - ambRy * 1.8)}" width="${r1(ambRx * 2.3)}" height="${r1(ambRy * 3.6)}" fill="url(#${ambId})" style="mix-blend-mode:screen"/>`;
-
-    // 3b. Soft feathered blue-white patches for each lobe (controlled peak keeps dark valleys & true #9fb2f0 tint)
-    const colGlowOut = tipTint("#6c76b6");
-    const colGlowMid = tipTint("#8597d6");
-    const colGlowHot = tipTint(C_TIP_HI);
-    for (let i = 0; i < lobes.length; i++) {
-      const L = lobes[i];
-      const hot = sm(mapX(1080), mapX(1245), L.cx) * sm(mapY(750), mapY(790), L.cy) * (1 - sm(mapY(845), mapY(895), L.cy));
-      const midF = sm(mapX(760), mapX(1100), L.cx);
-      const col = mix(mix(colGlowOut, colGlowMid, midF), colGlowHot, hot);
-      const peak = clamp(L.w * glow * (0.40 + 0.18 * hot), 0, 0.62);
-      if (peak < 0.025) continue;
-      const gid = GR.uid("flgl");
-      const rxG = L.rx * 1.14, ryG = L.ry * 1.24;
-      defs.push(
-        `<radialGradient id="${gid}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${r1(rxG)}" gradientTransform="translate(${r1(L.cx)} ${r1(L.cy)}) rotate(${r1(L.ang)}) scale(1 ${r3(ryG / (rxG || 1))})">`
-        + `<stop offset="0" stop-color="${col}" stop-opacity="${r3(peak)}"/>`
-        + `<stop offset="0.30" stop-color="${col}" stop-opacity="${r3(peak * 0.74)}"/>`
-        + `<stop offset="0.60" stop-color="${col}" stop-opacity="${r3(peak * 0.34)}"/>`
-        + `<stop offset="0.85" stop-color="${col}" stop-opacity="${r3(peak * 0.09)}"/>`
-        + `<stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`
-      );
-      const padX = rxG * 1.15, padY = ryG * 2.2 + Math.abs(L.sin) * rxG;
-      inner += `<rect x="${r1(L.cx - padX)}" y="${r1(L.cy - padY)}" width="${r1(padX * 2)}" height="${r1(padY * 2)}" fill="url(#${gid})" style="mix-blend-mode:screen"/>`;
-    }
-
-    // 3c. Torn blue-white & mauve carpet fibres evaluated directly from the exact lobe field + organic noise breakup
-    const xMin = mapX(696), xMax = mapX(1312);
-    const yMin = mapY(684), yMax = mapY(994);
-    const fxSpan = xMax - xMin, fySpan = yMax - yMin;
-
-    const lightField = (px, py) => {
-      const envL = sm(mapX(698), mapX(772), px);
-      if (envL <= 0.002) return 0;
-      const envR = 1 - sm(mapX(1268), mapX(1312), px);
-      if (envR <= 0.002) return 0;
-      let sum = 0;
-      for (let i = 0; i < lobes.length; i++) {
-        const L = lobes[i];
-        const dx = px - L.cx, dy = py - L.cy;
-        if (Math.abs(dx) > L.rx * 1.4 || Math.abs(dy) > L.ry * 2.6 + Math.abs(L.sin) * L.rx) continue;
-        const u = (dx * L.cos + dy * L.sin) / L.rx;
-        const v = (-dx * L.sin + dy * L.cos) / L.ry;
-        const r2 = u * u + v * v;
-        if (r2 < 1.55) sum += L.w * Math.exp(-r2 * 2.2);
-      }
-      if (sum <= 0.005) return 0;
-      const breakup = 0.68 + 0.64 * noise2(px / (28 * sx), py / (11 * sy), seed * 0.13);
-      return sum * breakup * envL * envR * glow;
-    };
-
-    const gStepX = 4.9 * Math.max(0.75, scale * dScale);
-    const gStepY = 4.5 * Math.max(0.75, scale * dScale);
-    const nCols = Math.round(fxSpan / gStepX);
-    const nRows = Math.round(fySpan / gStepY);
-    const cW = fxSpan / nCols, cH = fySpan / nRows;
-
-    let fCrev = "", fMauve = "", fDim = "", fMid = "", fHi = "", fHot = "";
-    for (let r = 0; r < nRows; r++) {
-      for (let c = 0; c < nCols; c++) {
-        const k = seed * 3.1 + r * 53.7 + c * 29.1;
-        const px = xMin + (c + 0.06 + hash(k + 1.3) * 0.88) * cW;
-        const py = yMin + (r + 0.06 + hash(k + 4.7) * 0.88) * cH;
-        const I = lightField(px, py);
-        if (I < 0.045) continue;
-
-        const hPick = hash(k + 9.2);
-        const hLen = hash(k + 13.8);
-        const hLean = hash(k + 19.4);
-        const dv = depthAt(py);
-        // Short stubby plush wool tufts (not long sharp needles!) leaning slightly left
-        const len = lerp(lerp(2.0, 3.6, hLen), lerp(4.8, 8.2, hLen), clamp(dv)) * scale;
-        const lean = lerp(-0.52, 0.12, hLean);
-        const dx = lean * len;
-        const dy = -Math.sqrt(Math.max(0.32, 1 - lean * lean)) * len * lerp(0.55, 0.90, hash(k + 33.7));
-        const seg = `M${r1(px)},${r1(py)}l${r1(dx)},${r1(dy)}`;
-
-        // Interspersed dark #1d0914 wool crevices inside lit patches keep plush pile grain
-        if (I > 0.22 && hPick > 0.84) {
-          fCrev += seg;
-          continue;
-        }
-        // Torn edge breakup: low I lights only scattered single fibres
-        const prob = clamp((I - 0.03) * 1.45, 0, 0.92);
-        if (hPick > prob) continue;
-
-        const hotZone = sm(mapX(1110), mapX(1215), px) * sm(mapY(748), mapY(785), py) * (1 - sm(mapY(855), mapY(895), py));
-        const tier = I + hotZone * 0.38 + (hash(k + 27.1) - 0.5) * 0.18;
-        if (tier > 1.02) fHot += seg;
-        else if (tier > 0.64) fHi += seg;
-        else if (tier > 0.36) fMid += seg;
-        else if (tier > 0.17) fDim += seg;
-        else fMauve += seg;
-      }
-    }
-
-    const baseSw = 1.90 * scale;
-    if (fCrev)  inner += `<path d="${fCrev}" fill="none" stroke="${C_LIT_CREV}" stroke-width="${r1(baseSw * 1.10)}" stroke-linecap="round" opacity="0.64"/>`;
-    if (fMauve) inner += `<path d="${fMauve}" fill="none" stroke="${tipTint(C_TIP_MAUVE)}" stroke-width="${r1(baseSw * 1.02)}" stroke-linecap="round" opacity="0.60"/>`;
-    if (fDim)   inner += `<path d="${fDim}" fill="none" stroke="${tipTint(C_TIP_DIM)}" stroke-width="${r1(baseSw)}" stroke-linecap="round" opacity="0.66"/>`;
-    if (fMid)   inner += `<path d="${fMid}" fill="none" stroke="${tipTint(C_TIP_MID)}" stroke-width="${r1(baseSw * 0.98)}" stroke-linecap="round" opacity="0.76"/>`;
-    if (fHi)    inner += `<path d="${fHi}" fill="none" stroke="${tipTint(C_TIP_HI)}" stroke-width="${r1(baseSw * 1.02)}" stroke-linecap="round" opacity="0.82"/>`;
-    if (fHot)   inner += `<path d="${fHot}" fill="none" stroke="${tipTint(C_TIP_HOT)}" stroke-width="${r1(baseSw * 1.02)}" stroke-linecap="round" opacity="0.82"/>`;
-  }
-
-  // ---- 4. Soft near-black shadows (far under-table darkness, chair, basket, drawers, TV cabinet)
+  // ---- 3. Soft near-black furniture & back shadows
   const backShId = GR.uid("flbk");
   defs.push(
     `<linearGradient id="${backShId}" gradientUnits="userSpaceOnUse" x1="0" y1="${r1(y0)}" x2="0" y2="${r1(yBack + spanY * 0.19)}">`
@@ -411,24 +239,20 @@ export function rustCarpet(polyPts, {
   );
   inner += `<rect x="${r1(x0)}" y="${r1(y0)}" width="${r1(x1 - x0)}" height="${r1(yBack + spanY * 0.21 - y0)}" fill="url(#${backShId})"/>`;
 
-  // Default grounded furniture shadows for master room coordinate space (s3 & whole)
   const isMaster = scale <= 1.05 && lx0 >= 490 && lx0 <= 545 && lx1 >= 1320 && lx1 <= 1380;
   const shList = shadows ?? (isMaster ? [
-    // Deep shadow under table & dining chairs in far background
     [1025, 624, 245, 48, 0.86, 0],
     [640,  626, 185, 44, 0.76, 0],
-    // Soft shadow tucked under armchair belly & turned legs (leaves A6 foreground carpet warm #4f1922)
-    [455,  822, 220, 56, 0.74, -5],
-    [530,  892, 52,  14, 0.72, -2],
-    [686,  842, 46,  14, 0.76, -3],
+    [455,  816, 172, 46, 0.66, -5],
+    [530,  892, 46,  12, 0.68, -2],
+    [684,  842, 34,  11, 0.64, -3],
     [340,  855, 95,  36, 0.78, 4],
-    // Soft deep shadow under sewing basket & chest of drawers
     [198,  930, 148, 36, 0.88, 2],
     [95,   866, 160, 52, 0.86, 0],
-    // Deep shadow tucked underneath television cabinet & legs (kept right of bright light & above F8)
-    [1428, 858, 142, 74, 0.88, 16],
+    [1428, 858, 152, 78, 0.88, 16],
+    [1445, 945, 190, 96, 0.74, 8],
     [1296, 839, 26,  10, 0.78, 0],
-    [1480, 966, 34,  11, 0.84, 0],
+    [1480, 966, 38,  13, 0.86, 0],
   ] : [
     [(lx0 + lx1) * 0.52, yBack + 12 * scale, lw * 0.34, 46 * scale, 0.72, 0],
   ]);
@@ -440,4 +264,149 @@ export function rustCarpet(polyPts, {
   const clipId = GR.uid("flc");
   const defsSvg = `<defs>${defs.join("")}<clipPath id="${clipId}"><path d="${d}"/></clipPath></defs>`;
   return `${defsSvg}<path d="${d}" fill="${C_DARK_BASE}"/><g clip-path="url(#${clipId})">${inner}</g>`;
+}
+
+// Dynamic per-frame carpet television light (J2 point 2: NO flat violet strip with an edge;
+// 16 long thin tufts of short strokes 8..20 long x 1..2 high lying along each ray, drawn once in <symbol>s
+// with GR.uid and placed with <use>, starting together at 1290,840 and opening to 700,740 and 640,1010.
+// Near the set #92a8dc on #584770, half way #746291, far #572435 -> bare carpet #39111b between tufts).
+export function carpetLight(polyPts, {
+  lightBox = [520, 650, 1340, 995],
+  scale = 1,
+  tvGlow = 1,
+  dense = 1,
+  seed = 101,
+  t = 0,
+} = {}) {
+  const glow = clamp(tvGlow, 0, 1.3);
+  if (glow <= 0.02) return "";
+
+  const mName = GR.moodNow().a;
+  if (mName === "dinner" || mName === "morning" || mName === "kitchen") return "";
+
+  const [lx0, ly0, lx1, ly1] = lightBox;
+  const lw = Math.max(120, lx1 - lx0), lh = Math.max(100, ly1 - ly0);
+  const d = absPoly(polyPts);
+  const defs = [];
+
+  const sx = lw / 845, sy = lh / 355;
+  const mapX = (rx) => lx0 + (rx - 515) * sx;
+  const mapY = (ry) => ly0 + (ry - 650) * sy;
+  const sAvg = (sx + sy) * 0.5;
+
+  // Build 4 reusable ray-aligned short-stroke <symbol>s (8..20 long, 1..2 high, tapered brush strokes)
+  const strokeD = (x, y, L, H) => {
+    const hw = L * 0.5, hh = H * 0.5;
+    return `M${r1(x - hw)},${r1(y)}Q${r1(x)},${r1(y - hh)} ${r1(x + hw)},${r1(y)}Q${r1(x)},${r1(y + hh)} ${r1(x - hw)},${r1(y)}Z`;
+  };
+  const s0 = GR.uid("cs0"), s1 = GR.uid("cs1"), s2 = GR.uid("cs2"), sU = GR.uid("csu");
+  defs.push(
+    // Under-stroke cluster for #584770 near the set (soft overlapping strokes, 12..20 long, 1.8..2.4 high)
+    `<symbol id="${sU}" overflow="visible"><path d="${
+      strokeD(0, 0, 19 * sAvg, 2.3 * sAvg)
+      + strokeD(9 * sAvg, -2.4 * sAvg, 15 * sAvg, 2.0 * sAvg)
+      + strokeD(-8 * sAvg, 2.3 * sAvg, 14 * sAvg, 2.0 * sAvg)
+    }"/></symbol>`,
+    // Crisp ray-aligned 3-stroke cluster A (8..18 long, 1.2..1.8 high)
+    `<symbol id="${s0}" overflow="visible"><path d="${
+      strokeD(0, 0, 17 * sAvg, 1.6 * sAvg)
+      + strokeD(8 * sAvg, -2.1 * sAvg, 12 * sAvg, 1.3 * sAvg)
+      + strokeD(-7 * sAvg, 2.0 * sAvg, 10 * sAvg, 1.4 * sAvg)
+    }"/></symbol>`,
+    // Crisp ray-aligned 3-stroke cluster B (9..20 long, 1.1..1.9 high)
+    `<symbol id="${s1}" overflow="visible"><path d="${
+      strokeD(2 * sAvg, -0.6 * sAvg, 19 * sAvg, 1.8 * sAvg)
+      + strokeD(-8 * sAvg, -2.4 * sAvg, 11 * sAvg, 1.2 * sAvg)
+      + strokeD(10 * sAvg, 2.2 * sAvg, 13 * sAvg, 1.4 * sAvg)
+    }"/></symbol>`,
+    // Shorter dissolving 2-stroke cluster C (8..14 long, 1.0..1.5 high)
+    `<symbol id="${s2}" overflow="visible"><path d="${
+      strokeD(0, -0.8 * sAvg, 13 * sAvg, 1.4 * sAvg)
+      + strokeD(7 * sAvg, 1.8 * sAvg, 9 * sAvg, 1.1 * sAvg)
+    }"/></symbol>`
+  );
+  const syms = [s0, s1, s2];
+
+  // Tight soft convergence mist ONLY right at the overlapping origin (1278,836) so valleys stay bare #39111b
+  const origId = GR.uid("flor");
+  const oxC = mapX(1278), oyC = mapY(836), oRx = 92 * sx, oRy = 44 * sy;
+  defs.push(
+    `<radialGradient id="${origId}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${r1(oRx)}" gradientTransform="translate(${r1(oxC)} ${r1(oyC)}) rotate(-6) scale(1 ${r3(oRy / (oRx || 1))})">`
+    + `<stop offset="0" stop-color="${C_LIT_UNDER}" stop-opacity="${r3(0.46 * clamp(glow))}"/>`
+    + `<stop offset="0.55" stop-color="${C_LIT_UNDER}" stop-opacity="${r3(0.20 * clamp(glow))}"/>`
+    + `<stop offset="1" stop-color="${C_LIT_UNDER}" stop-opacity="0"/></radialGradient>`
+  );
+  let inner = `<rect x="${r1(oxC - oRx * 1.1)}" y="${r1(oyC - oRy * 1.4)}" width="${r1(oRx * 2.2)}" height="${r1(oRy * 2.8)}" fill="url(#${origId})"/>`;
+
+  const dMul = clamp(dense, 0.8, 1.35);
+  let gAll = "";
+
+  for (let i = 0; i < LIGHT_TUFTS.length; i++) {
+    const tf = LIGHT_TUFTS[i];
+    const kBase = seed + i * 53.7;
+    const ox = mapX(1290 + (hash(kBase + 1.1) - 0.5) * 14);
+    const oy = mapY(tf.oy + (hash(kBase + 2.3) - 0.5) * 6);
+    const tx = mapX(tf.tx + (hash(kBase + 3.7) - 0.5) * 14);
+    const ty = mapY(tf.ty + (hash(kBase + 5.1) - 0.5) * 6);
+
+    const dx = tx - ox, dy = ty - oy;
+    const fullL = Math.hypot(dx, dy);
+    const L = fullL * tf.len;
+    const ang = Math.atan2(dy, dx) * (180 / Math.PI);
+    const shim = Math.sin(t * 5.2 + tf.ph) * 4.5 * sAvg;
+
+    let uUnder = "", uNear = "", uBridge = "", uMid = "", uFar = "";
+
+    // 1. Soft #584770 under-tuft strokes near the set (u = 0.01..0.46), NO hard strip edge
+    const nU = Math.round(9 * dMul * tf.w);
+    for (let j = 0; j < nU; j++) {
+      const k = kBase + 100 + j * 13.1;
+      const u = lerp(0.01, 0.46, (j + 0.15 + 0.70 * hash(k + 1.7)) / nU);
+      const px = u * L + shim * 0.5;
+      const spread = lerp(2.2, 4.4, u / 0.46) * sy;
+      const py = (hash(k + 4.3) - 0.5) * 2 * spread;
+      uUnder += `<use href="#${sU}" x="${Math.round(px)}" y="${r1(py)}"/>`;
+    }
+
+    // 2. Ray-aligned short strokes from near (#92a8dc) -> bridge -> mid (#746291) -> far dissolving (#572435)
+    const nS = Math.round(24 * dMul * (0.65 + 0.35 * tf.len));
+    for (let j = 0; j < nS; j++) {
+      const k = kBase + 300 + j * 17.9;
+      // Non-uniform distribution: denser near the set, progressively sparser at the dissolving far end
+      const raw = (j + 0.12 + 0.76 * hash(k + 1.3)) / nS;
+      const u = Math.pow(raw, 1.18);
+      if (u > 0.78 && hash(k + 9.7) > (1 - u) * 3.6) continue;
+
+      const px = u * L + shim * (0.4 + 0.6 * u);
+      // Keep tufts narrow so bare carpet #39111b stays clearly visible between adjacent tufts!
+      const halfBand = lerp(2.0, 4.6, sm(0.05, 0.75, u)) * sy;
+      const py = (hash(k + 5.1) - 0.5) * 2 * halfBand;
+      const sym = u > 0.70 ? s2 : syms[Math.floor(hash(k + 7.3) * 2.99)];
+      const tag = `<use href="#${sym}" x="${Math.round(px)}" y="${r1(py)}"/>`;
+
+      const jitter = (hash(k + 11.3) - 0.5) * 0.11;
+      const uc = u + jitter;
+      if (uc < 0.32) uNear += tag;
+      else if (uc < 0.46) uBridge += tag;
+      else if (uc < 0.72) uMid += tag;
+      else uFar += tag;
+    }
+
+    const opT = r3(clamp((0.88 + 0.10 * Math.sin(t * 6.4 + tf.ph)) * tf.w * glow, 0, 1));
+    gAll += `<g transform="translate(${r1(ox)} ${r1(oy)}) rotate(${r1(ang)})" opacity="${opT}">`
+      + (uUnder  ? `<g fill="${C_LIT_UNDER}" opacity="0.76">${uUnder}</g>` : "")
+      + (uFar    ? `<g fill="${C_LIT_FAR}" opacity="0.88">${uFar}</g>` : "")
+      + (uMid    ? `<g fill="${C_LIT_MID}" opacity="0.86">${uMid}</g>` : "")
+      + (uBridge ? `<g fill="${C_LIT_BRIDGE}" opacity="0.88">${uBridge}</g>` : "")
+      + (uNear   ? `<g fill="${C_LIT_NEAR}" opacity="0.92">${uNear}</g>` : "")
+      + `</g>`;
+  }
+
+  inner += gAll;
+  const clipId = GR.uid("fllc");
+  return `<defs>${defs.join("")}<clipPath id="${clipId}"><path d="${d}"/></clipPath></defs><g clip-path="url(#${clipId})">${inner}</g>`;
+}
+
+export function rustCarpet(polyPts, opts = {}) {
+  return carpetBase(polyPts, opts) + carpetLight(polyPts, opts);
 }

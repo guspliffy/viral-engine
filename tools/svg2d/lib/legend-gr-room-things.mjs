@@ -450,18 +450,19 @@ export function weddingFrame({ x = 25, y = 264, w = 162, h = 191, scale = 1, tvG
       + stroke(`M${P(...pPt(0.656, 0.405))}L${P(...pPt(0.654, 0.432))}`, INK, 0.75 * scale, 0.72)
       + stroke(`M${P(...pPt(0.635, 0.456))}Q${P(...pPt(0.662, 0.472))} ${P(...pPt(0.691, 0.454))}`, M.nellLip, 1.1 * scale, 0.88);
 
-    // FULL WHITE BOUQUET + ONE long GREEN ribbon (#1f5a48) running down out of the picture
-    const bq = pPt(0.50, 0.80);
-    const ribA = pPt(0.50, 0.84), ribB = pPt(0.46, 0.92), ribC = pPt(0.53, 0.99), ribD = pPt(0.49, 1.09);
-    const ribDPath = `M${P(ribA[0] - 2.6 * scale, ribA[1])}C${P(ribB[0] - 2.8 * scale, ribB[1])} ${P(ribC[0] - 2.8 * scale, ribC[1])} ${P(ribD[0] - 3.0 * scale, ribD[1])}L${P(ribD[0] + 3.0 * scale, ribD[1])}C${P(ribC[0] + 2.8 * scale, ribC[1])} ${P(ribB[0] + 2.8 * scale, ribB[1])} ${P(ribA[0] + 2.6 * scale, ribA[1])}Z`;
-    portrait += inked(ribDPath, "#1f5a48", 1.2 * scale,
-      stroke(`M${P(ribA[0] + 0.6 * scale, ribA[1])}C${P(ribB[0] + 0.8 * scale, ribB[1])} ${P(ribC[0] + 0.8 * scale, ribC[1])} ${P(ribD[0] + 0.8 * scale, ribD[1])}`, "#347d64", 1.15 * scale, 0.85));
+    // FULL WHITE BOUQUET + ONE long GREEN ribbon (#1f6b45, 5 px wide) hanging to lower edge of photo (ONLY green in the room!)
+    const bq = pPt(0.57, 0.72);
     const blooms = [[-11, 2, 4.6], [11, 1, 4.6], [-6, -7, 4.8], [6, -7, 4.7], [-5, 6, 4.4], [5, 6, 4.4], [0, -1, 5.4], [0, -10, 4.2], [-12, -5, 3.8], [12, -4, 3.8], [0, 8, 4.0]];
     for (const [dx, dy, rr] of blooms) {
       const fx = bq[0] + dx * scale, fy = bq[1] + dy * scale;
       portrait += `<path d="${ovalD(fx, fy, rr * scale, rr * 0.88 * scale)}" fill="${gownHi}" stroke="${INK}" stroke-width="${r1(0.95 * scale)}"/>`
         + stroke(ovalD(fx + 0.3 * scale, fy, rr * 0.45 * scale, rr * 0.4 * scale), gownSh, 0.8 * scale, 0.72);
     }
+    const ribA = pPt(0.57, 0.76), ribB = pPt(0.54, 0.85), ribC = pPt(0.60, 0.95), ribD = pPt(0.57, 1.05);
+    const hw = 2.5 * scale;
+    const ribDPath = `M${P(ribA[0] - hw, ribA[1])}C${P(ribB[0] - hw, ribB[1])} ${P(ribC[0] - hw, ribC[1])} ${P(ribD[0] - hw, ribD[1])}L${P(ribD[0] + hw, ribD[1])}C${P(ribC[0] + hw, ribC[1])} ${P(ribB[0] + hw, ribB[1])} ${P(ribA[0] + hw, ribA[1])}Z`;
+    portrait += `<path d="${ribDPath}" fill="#1f6b45" stroke="${INK}" stroke-width="${r1(0.95 * scale)}" stroke-linejoin="round"/>`
+      + stroke(`M${P(ribA[0] + 0.7 * scale, ribA[1] + 1 * scale)}C${P(ribB[0] + 0.7 * scale, ribB[1])} ${P(ribC[0] + 0.7 * scale, ribC[1])} ${P(ribD[0] + 0.7 * scale, ribD[1])}`, "#2e8b5c", 1.1 * scale, 0.72);
   }
   portrait += fill(lens(...pPt(0.10, 0.88), ...pPt(0.86, 0.16), 4.5 * scale), E.tvL, 0.11 * tvGlow)
     + fill(lens(...pPt(0.28, 0.92), ...pPt(0.92, 0.34), 2.0 * scale), E.tvL, 0.08 * tvGlow);
