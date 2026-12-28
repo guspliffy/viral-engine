@@ -21,13 +21,13 @@ const BR_MID   = "#7e5a2b";
 const BR_HI    = "#b88d4a";
 const BR_GLINT = "#e4c47a";
 
-const SUR_TOP   = "#1b223a";
-const SUR_SIDE  = "#223253";
-const SUR_LINE  = "#364b74";
-const BEV_TOP   = "#5475a8";
-const BEV_LEFT  = "#5d7fb1";
-const BEV_BOT   = "#8fb8e1";
-const BEV_RIGHT = "#3d557d";
+const SUR_TOP   = "#202336";
+const SUR_SIDE  = "#262b40";
+const SUR_LINE  = "#3e3c5c";
+const BEV_TOP   = "#56719c";
+const BEV_LEFT  = "#6479a0";
+const BEV_BOT   = "#86a5cb";
+const BEV_RIGHT = "#46587a";
 
 const CRT_DARK = "#0c111d";
 const CRT_MID  = "#1c263c";
@@ -274,55 +274,56 @@ export function hallMirror({
       + fill(absPoly([[dx, dy], [dx + dw, dy + 4 * scale], [dx + dw, dy + dh], [dx, dy + dh]]), E.void, 0.94);
   }
 
-  // 7. Three slanting 60-degree bundles (25-45 wide, 90-140 long), each 60-90 short dashes (3-9 px, 1 px wide, #5f7fb5 at 15-60%)
+  // 7. Three slanting 60-degree bundles of dashes ONLY (no filled spindles), twice as many, silky & thinning cleanly at both ends
   const glowMix = 0.25 + 0.75 * tvGlow;
   const ux = 0.5, uy = -0.866025, nx = 0.866025, ny = 0.5;
   const bundles = [
-    { c: [320, 192], len: 132, wid: 34, n: 82, seed: 701 },
-    { c: [348, 240], len: 138, wid: 44, n: 90, seed: 733 },
-    { c: [392, 272], len: 128, wid: 36, n: 84, seed: 769 },
+    { c: [322, 196], len: 148, wid: 42, n: 172, seed: 701 },
+    { c: [350, 240], len: 162, wid: 52, n: 192, seed: 733 },
+    { c: [388, 270], len: 146, wid: 44, n: 176, seed: 769 },
   ];
   const buckets = ["", "", "", ""];
-  let softOuter = "", softCore = "";
   for (const bd of bundles) {
     const [bx, by] = M(bd.c[0], bd.c[1]);
     const hl = bd.len * 0.5 * scale, hw = bd.wid * 0.5 * scale;
-    softOuter += lens(bx - ux * hl * 0.96, by - uy * hl * 0.96, bx + ux * hl * 0.96, by + uy * hl * 0.96, hw * 0.78, 0);
-    softCore += lens(bx - ux * hl * 0.80, by - uy * hl * 0.80, bx + ux * hl * 0.80, by + uy * hl * 0.80, hw * 0.40, 0);
     for (let i = 0; i < bd.n; i++) {
       const h1 = hash(bd.seed + i * 3.13), h2 = hash(bd.seed + i * 7.51);
       const h3 = hash(bd.seed + i * 11.73), h4 = hash(bd.seed + i * 17.29);
       const h5 = hash(bd.seed + i * 23.41), h6 = hash(bd.seed + i * 29.87);
-      // Bell distribution: dense luminous core in the middle, single dashes at edges
-      const sOff = (h1 + h2 - 1) * hl;
-      const dOff = (h3 + h4 - 1) * hw;
-      const centerW = 1 - clamp(Math.abs(dOff) / (hw + 0.01)) * 0.72 - clamp(Math.abs(sOff) / (hl + 0.01)) * 0.30;
-      const dashLen = (3.0 + 4.8 * h5 * h5 + 1.2 * h5) * scale;
-      const angJit = (h6 - 0.5) * 0.06;
+      // Smoothly tapered density, width, length & opacity: silky middle, thinning out to fine wisps at both ends
+      const sNorm = h1 + h2 - 1;
+      const endFade = clamp(1 - Math.abs(sNorm), 0, 1);
+      const localHw = hw * Math.pow(0.06 + 0.94 * endFade, 0.88);
+      const sOff = sNorm * hl;
+      const dOff = (h3 + h4 - 1) * localHw;
+      const centerW = (1 - clamp(Math.abs(dOff) / (localHw + 0.01)) * 0.65) * (0.14 + 0.86 * Math.pow(endFade, 0.82));
+      const dashLen = (2.2 + (5.8 * h5 * h5 + 2.4 * h5) * (0.30 + 0.70 * endFade)) * scale;
+      const angJit = (h6 - 0.5) * 0.04;
       const ca = Math.cos(angJit), sa = Math.sin(angJit);
       const dx = (ux * ca - uy * sa) * dashLen, dy = (ux * sa + uy * ca) * dashLen;
       const px = bx + ux * sOff + nx * dOff - dx * 0.5;
       const py = by + uy * sOff + ny * dOff - dy * 0.5;
-      const bi = clamp(Math.floor((centerW * 0.78 + h6 * 0.32) * 3.99), 0, 3);
+      const bi = clamp(Math.floor((centerW * 0.84 + h6 * 0.22) * 3.99), 0, 3);
       buckets[bi] += `M${r1(px)},${r1(py)}l${r1(dx)},${r1(dy)}`;
     }
   }
-  const bucketOps = [0.15, 0.26, 0.40, 0.54];
-  let glassOver = fill(softOuter, MIR_DASH, 0.16 * glowMix) + fill(softCore, MIR_DASH, 0.18 * glowMix);
-  for (let i = 0; i < 4; i++) glassOver += stroke(buckets[i], MIR_DASH, 1.0 * scale, bucketOps[i] * glowMix);
+  const bucketOps = [0.10, 0.20, 0.34, 0.48];
+  const bucketSw = [0.8, 0.88, 0.95, 1.0];
+  let glassOver = "";
+  for (let i = 0; i < 4; i++) glassOver += stroke(buckets[i], MIR_DASH, bucketSw[i] * scale, bucketOps[i] * glowMix);
   glassOver += stroke(glassD, E.black, 7.0 * scale, 0.72);
 
-  // 6. 3 px #6a6f92 line round the whole glass inside the wood + 2 delicate bright points (278,253) & (423,277)
+  // 6. 3 px #6a6f92 line round the whole glass inside the wood + 2 bright points (14 high x 3 wide) ON the light line
   const ptL = M(278, 253), ptR = M(423, 277);
   const rimGrad = uid("mrg");
   const innerRimSvg = `<linearGradient id="${rimGrad}" gradientUnits="userSpaceOnUse" x1="${r1(gx0)}" y1="${r1(gyTop)}" x2="${r1(gx0)}" y2="${r1(gyBot)}">`
     + `<stop offset="0" stop-color="#4e5575"/><stop offset="0.32" stop-color="${MIR_LINE}"/><stop offset="1" stop-color="${MIR_LINE}"/></linearGradient>`
     + clipTo(glassD, stroke(glassD, `url(#${rimGrad})`, 6.0 * scale, 0.96))
     + stroke(glassD, INK, 2.6 * scale, 0.96)
-    + fill(ovalD(ptL[0] + 1.0 * scale, ptL[1], 1.5 * scale, 6.5 * scale), "#9ec4f6", 0.26 * glowMix)
-    + fill(ovalD(ptL[0] + 1.0 * scale, ptL[1], 0.85 * scale, 2.8 * scale), MIR_PT, 0.72 * glowMix)
-    + fill(ovalD(ptR[0] - 1.0 * scale, ptR[1], 2.2 * scale, 9.0 * scale), "#9ec4f6", 0.48 * glowMix)
-    + fill(ovalD(ptR[0] - 1.0 * scale, ptR[1], 1.15 * scale, 3.8 * scale), MIR_PT, 0.96 * glowMix);
+    + fill(ovalD(ptL[0] + 1.5 * scale, ptL[1], 1.5 * scale, 7.0 * scale), "#9ec4f6", 0.44 * glowMix)
+    + fill(ovalD(ptL[0] + 1.5 * scale, ptL[1], 0.9 * scale, 4.4 * scale), MIR_PT, 0.82 * glowMix)
+    + fill(ovalD(ptR[0] - 1.5 * scale, ptR[1], 1.5 * scale, 7.0 * scale), "#9ec4f6", 0.58 * glowMix)
+    + fill(ovalD(ptR[0] - 1.5 * scale, ptR[1], 0.95 * scale, 4.6 * scale), MIR_PT, 0.96 * glowMix);
 
   const svg = wallShadow
     + inked(outerD, W_BASE, 3.8 * scale, carving)
@@ -357,51 +358,50 @@ function s3ToUV(px, py) {
   return [u, v];
 }
 
-// Precompute exact bilinear (u,v) for D2 bevel outer corners & 9 inner glass rim points
-const UV_BO = [[1300, 468], [1417, 435], [1418, 717], [1302, 669]].map(([x, y]) => s3ToUV(x, y));
+// Precompute exact bilinear (u,v) for E2 bevel outer corners (right face 7 px visible) & 9 inner glass rim points
+const UV_BO = [[1300, 468], [1423, 433], [1424, 719], [1302, 669]].map(([x, y]) => s3ToUV(x, y));
 const UV_GI = [
   [1316, 483], [1343, 461], [1409, 457], [1415, 467],
   [1415, 689], [1409, 695], [1343, 677], [1318, 648], [1308, 566],
 ].map(([x, y]) => s3ToUV(x, y));
 
-// Build one seamless wet-rice grain <pattern> tile (fine 2-4.5 px round/oval grains touching like wet rice)
+// Build one seamless wet-rice grain <pattern> tile (grains one size smaller, half as many large blue gaps)
 function snowTileSvg(id, sz, seed, nLit, nGap, tx, ty, ang, sc) {
   const gapD = ["", ""];
-  const midD = "";
   const litD = ["", "", "", ""];
   const addSeg = (arr, bi, x, y, dx, dy) => {
     const seg = `M${r1(x)},${r1(y)}l${r1(dx)},${r1(dy)}`;
     arr[bi] += seg;
-    const ox = x < 3.5 ? sz : x > sz - 3.5 ? -sz : 0;
-    const oy = y < 3.5 ? sz : y > sz - 3.5 ? -sz : 0;
+    const ox = x < 3.0 ? sz : x > sz - 3.0 ? -sz : 0;
+    const oy = y < 3.0 ? sz : y > sz - 3.0 ? -sz : 0;
     if (ox) arr[bi] += `M${r1(x + ox)},${r1(y)}l${r1(dx)},${r1(dy)}`;
     if (oy) arr[bi] += `M${r1(x)},${r1(y + oy)}l${r1(dx)},${r1(dy)}`;
     if (ox && oy) arr[bi] += `M${r1(x + ox)},${r1(y + oy)}l${r1(dx)},${r1(dy)}`;
   };
   for (let i = 0; i < nGap; i++) {
     const gx = hash(seed + i * 5.17) * sz, gy = hash(seed + i * 9.31) * sz;
-    const a = hash(seed + i * 13.7) * Math.PI, L = 0.2 + hash(seed + i * 17.9) * 1.4;
-    addSeg(gapD, i % 2, gx, gy, Math.cos(a) * L, Math.sin(a) * L);
+    const a = hash(seed + i * 13.7) * Math.PI, L = 0.15 + hash(seed + i * 17.9) * 0.95;
+    addSeg(gapD, i % 3 === 0 ? 1 : 0, gx, gy, Math.cos(a) * L, Math.sin(a) * L);
   }
-  // Fine wet-rice clusters: pairs & triplets of touching 2-4.5 px round/oval grains
+  // Fine wet-rice clusters one size smaller
   let placed = 0;
   for (let c = 0; placed < nLit; c++) {
     const cx = hash(seed + 201 + c * 6.73) * sz, cy = hash(seed + 307 + c * 11.19) * sz;
     const cnt = hash(seed + 409 + c * 15.3) > 0.36 ? 2 : 1;
     for (let k = 0; k < cnt && placed < nLit; k++, placed++) {
       const h1 = hash(seed + 503 + placed * 4.31), h2 = hash(seed + 607 + placed * 8.17), h3 = hash(seed + 709 + placed * 12.91);
-      const px = (cx + (k ? (h1 - 0.5) * 3.4 : 0) + sz) % sz;
-      const py = (cy + (k ? (h2 - 0.5) * 3.4 : 0) + sz) % sz;
+      const px = (cx + (k ? (h1 - 0.5) * 2.5 : 0) + sz) % sz;
+      const py = (cy + (k ? (h2 - 0.5) * 2.5 : 0) + sz) % sz;
       const a = h3 * Math.PI;
       const bi = h1 < 0.26 ? 0 : h1 < 0.54 ? 1 : h1 < 0.82 ? 2 : 3;
-      const L = bi === 0 ? 0.3 + h2 * 1.3 : bi === 1 ? 0.15 + h2 * 1.1 : bi === 2 ? 0.4 + h2 * 1.5 : 0.25 + h2 * 1.2;
+      const L = bi === 0 ? 0.2 + h2 * 0.9 : bi === 1 ? 0.1 + h2 * 0.75 : bi === 2 ? 0.25 + h2 * 1.05 : 0.15 + h2 * 0.85;
       addSeg(litD, bi, px, py, Math.cos(a) * L, Math.sin(a) * L);
     }
   }
-  const swG = [1.8, 2.5], swL = [2.6, 1.85, 2.35, 2.9];
+  const swG = [1.35, 1.95], swL = [1.95, 1.35, 1.75, 2.15];
   const colL = ["#bedaf8", SN_LIT, SN_LIT, SN_LIT], opL = [0.82, 0.92, 0.97, 0.99];
   let inner = "";
-  for (let i = 0; i < 2; i++) if (gapD[i]) inner += `<path d="${gapD[i]}" fill="none" stroke="${SN_GAP}" stroke-width="${swG[i]}" stroke-linecap="round" opacity="0.72"/>`;
+  for (let i = 0; i < 2; i++) if (gapD[i]) inner += `<path d="${gapD[i]}" fill="none" stroke="${SN_GAP}" stroke-width="${swG[i]}" stroke-linecap="round" opacity="0.56"/>`;
   for (let i = 0; i < 4; i++) if (litD[i]) inner += `<path d="${litD[i]}" fill="none" stroke="${colL[i]}" stroke-width="${swL[i]}" stroke-linecap="round" opacity="${opL[i]}"/>`;
   return `<pattern id="${id}" patternUnits="userSpaceOnUse" width="${sz}" height="${sz}" patternTransform="translate(${r1(tx)} ${r1(ty)}) rotate(${r1(ang)}) scale(${r1(sc)})">${inner}</pattern>`;
 }
@@ -603,23 +603,24 @@ export function televisionSet({
     s += inked(absPoly(spkQ), "#07050a", 2.4 * scale, slatSvg, [-0.5, 0.8]);
   }
 
-  // 2. Dark wood surround board with violet sheen (#1b223a above, #223253 beside) + 2 lines of moulding
-  const uMap = (u) => (hasControls ? u : lerp(0.06, 0.94, (u - 0.048) / (0.696 - 0.048)));
+  // 2. Dark wood surround board (#262b40 with a violet sheen) + 2 lines of moulding
+  const uMap = (u) => (hasControls ? u : lerp(0.06, 0.94, (u - 0.048) / (0.712 - 0.048)));
   const FM = ([u, v]) => F(uMap(u), v);
-  const sTL = FM([0.048, 0.068]), sTR = FM([0.696, 0.062]), sBR = FM([0.696, 0.896]), sBL = FM([0.048, 0.892]);
+  const sTL = FM([0.048, 0.068]), sTR = FM([0.712, 0.062]), sBR = FM([0.712, 0.896]), sBL = FM([0.048, 0.892]);
   const [oTL, oTR, oBR, oBL] = UV_BO.map(FM);
   const surD = absPoly([sTL, sTR, sBR, sBL]);
   const mRect = (du, dv) => absPoly([
-    FM([0.048 + du, 0.068 + dv]), FM([0.696 - du * 0.45, 0.062 + dv]),
-    FM([0.696 - du * 0.45, 0.896 - dv]), FM([0.048 + du, 0.892 - dv]),
+    FM([0.048 + du, 0.068 + dv]), FM([0.710 - du * 0.16, 0.062 + dv]),
+    FM([0.710 - du * 0.16, 0.896 - dv]), FM([0.048 + du, 0.892 - dv]),
   ]);
   const surInner = fill(absPoly([sTL, sTR, oTR, oTL]), SUR_TOP, 0.98)
     + fill(absPoly([sTL, oTL, oBL, sBL]), SUR_SIDE, 0.98)
     + fill(absPoly([sBL, oBL, oBR, sBR]), SUR_SIDE, 0.96)
-    + fill(absPoly([sTR, sBR, oBR, oTR]), mix(SUR_TOP, SUR_SIDE, 0.35), 0.98)
-    + boardGrain([sTL, sTR, sBR, sBL], { n: 12, seed: 509, along: "v", scale, colD: "#0e1322", colL: SUR_LINE })
-    + stroke(mRect(0.018, 0.016), INK, 2.0 * scale, 0.92) + stroke(mRect(0.024, 0.022), SUR_LINE, 1.0 * scale, 0.36)
-    + stroke(mRect(0.042, 0.036), INK, 1.9 * scale, 0.90) + stroke(mRect(0.048, 0.042), SUR_LINE, 0.9 * scale, 0.32);
+    + fill(absPoly([sTR, sBR, oBR, oTR]), mix(SUR_TOP, SUR_SIDE, 0.45), 0.98)
+    + fill(surD, "#382a4f", 0.26)
+    + boardGrain([sTL, sTR, sBR, sBL], { n: 9, seed: 509, along: "v", scale, colD: "#161526", colL: SUR_LINE })
+    + stroke(mRect(0.018, 0.016), INK, 1.9 * scale, 0.90) + stroke(mRect(0.024, 0.022), SUR_LINE, 0.95 * scale, 0.34)
+    + stroke(mRect(0.040, 0.036), INK, 1.8 * scale, 0.88) + stroke(mRect(0.046, 0.042), SUR_LINE, 0.85 * scale, 0.30);
   s += inked(surD, SUR_SIDE, 3.0 * scale, surInner, [-0.8, 1.0]);
 
   // 2. FOUR-face bevelled CRT frame meeting in diagonal lines at corners + exact 9-point inner glass rim
@@ -648,39 +649,41 @@ export function televisionSet({
     + `Q${P(...cRt)} ${P(...gP[4])}Q${P(...cBR)} ${P(...gP[5])}Q${P(...cBot)} ${P(...gP[6])}`
     + `C${P(...cBL1)} ${P(...cBL2)} ${P(...gP[7])}C${P(...cLD1)} ${P(...cLD2)} ${P(...gP[8])}C${P(...cLU1)} ${P(...cLU2)} ${P(...gP[0])}Z`;
 
-  // Rounded outer bevel border (~5 px radius at corners) clipping the 4 sculpted bevel faces
+  // Rounded outer bevel border (corner radius 9) clipping the 4 sculpted bevel faces
   const ptAt = (a, b, d) => { const L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [a[0] + ((b[0] - a[0]) / L) * d, a[1] + ((b[1] - a[1]) / L) * d]; };
-  const br = 5.5 * scale;
+  const br = 9.0 * scale;
   const bevOuterD = `M${P(...ptAt(oTL, oTR, br))}L${P(...ptAt(oTR, oTL, br))}Q${P(...oTR)} ${P(...ptAt(oTR, oBR, br))}`
     + `L${P(...ptAt(oBR, oTR, br))}Q${P(...oBR)} ${P(...ptAt(oBR, oBL, br))}`
     + `L${P(...ptAt(oBL, oBR, br))}Q${P(...oBL)} ${P(...ptAt(oBL, oTL, br))}`
     + `L${P(...ptAt(oTL, oBL, br))}Q${P(...oTL)} ${P(...ptAt(oTL, oTR, br))}Z`;
 
-  // Exact 4 bevel faces meeting at corner diagonals with sculpted painterly gradients
+  // Exact 4 bevel faces meeting at corner diagonals with greyer painterly gradients
   const fTopD = `M${P(...oTL)}L${P(...oTR)}L${P(...iTR)}Q${P(...cTR1)} ${P(...gP[2])}Q${P(...cTop)} ${P(...gP[1])}C${P(...cTL2)} ${P(...cTL1)} ${P(...gP[0])}Z`;
   const fRightD = `M${P(...oTR)}L${P(...oBR)}L${P(...iBR)}Q${P(...cBR1)} ${P(...gP[4])}Q${P(...cRt)} ${P(...gP[3])}Q${P(...cTR2)} ${P(...iTR)}Z`;
   const fBotD = `M${P(...oBR)}L${P(...oBL)}L${P(...gP[7])}C${P(...cBL2)} ${P(...cBL1)} ${P(...gP[6])}Q${P(...cBot)} ${P(...gP[5])}Q${P(...cBR2)} ${P(...iBR)}Z`;
   const fLeftD = `M${P(...oBL)}L${P(...oTL)}L${P(...gP[0])}C${P(...cLU2)} ${P(...cLU1)} ${P(...gP[8])}C${P(...cLD2)} ${P(...cLD1)} ${P(...gP[7])}Z`;
   const dimF = 1 - clamp(snow * 0.9 + 0.1);
-  const bgT = uid("bvt"), bgL = uid("bvl"), bgB = uid("bvb");
-  const cT = mix(BEV_TOP, "#192236", dimF), cL = mix(BEV_LEFT, "#1b253b", dimF), cB = mix(BEV_BOT, "#22304a", dimF), cR = mix(BEV_RIGHT, "#141b2c", dimF);
+  const bgT = uid("bvt"), bgL = uid("bvl"), bgB = uid("bvb"), bgR = uid("bvr");
+  const cT = mix(BEV_TOP, "#1c2230", dimF), cL = mix(BEV_LEFT, "#202636", dimF), cB = mix(BEV_BOT, "#283244", dimF), cR = mix(BEV_RIGHT, "#171c29", dimF);
   const bevFaces = `<defs>`
     + `<linearGradient id="${bgT}" gradientUnits="userSpaceOnUse" x1="${r1(oTL[0])}" y1="${r1(oTR[1])}" x2="${r1(gP[2][0])}" y2="${r1(gP[0][1])}">`
-    + `<stop offset="0" stop-color="${mix(cT, "#2a3b5e", 0.35)}"/><stop offset="0.55" stop-color="${cT}"/><stop offset="1" stop-color="${mix(cT, "#92b8e4", 0.28)}"/></linearGradient>`
+    + `<stop offset="0" stop-color="${mix(cT, "#313e56", 0.30)}"/><stop offset="0.55" stop-color="${cT}"/><stop offset="1" stop-color="${mix(cT, "#7e95b5", 0.24)}"/></linearGradient>`
     + `<linearGradient id="${bgL}" gradientUnits="userSpaceOnUse" x1="${r1(oTL[0])}" y1="${r1(gP[8][1])}" x2="${r1(gP[0][0])}" y2="${r1(gP[8][1])}">`
-    + `<stop offset="0" stop-color="${mix(cL, "#344a72", 0.36)}"/><stop offset="0.55" stop-color="${cL}"/><stop offset="1" stop-color="${mix(cL, "#9ec2ea", 0.24)}"/></linearGradient>`
+    + `<stop offset="0" stop-color="${mix(cL, "#3d4c68", 0.32)}"/><stop offset="0.55" stop-color="${cL}"/><stop offset="1" stop-color="${mix(cL, "#8ca0bc", 0.22)}"/></linearGradient>`
     + `<linearGradient id="${bgB}" gradientUnits="userSpaceOnUse" x1="${r1(gP[6][0])}" y1="${r1(gP[6][1])}" x2="${r1(oBL[0])}" y2="${r1(oBR[1])}">`
-    + `<stop offset="0" stop-color="${mix(cB, "#b8daf8", 0.34)}"/><stop offset="0.72" stop-color="${cB}"/><stop offset="1" stop-color="${mix(cB, "#5c7eae", 0.38)}"/></linearGradient>`
+    + `<stop offset="0" stop-color="${mix(cB, "#adc3dc", 0.30)}"/><stop offset="0.72" stop-color="${cB}"/><stop offset="1" stop-color="${mix(cB, "#5e7494", 0.34)}"/></linearGradient>`
+    + `<linearGradient id="${bgR}" gradientUnits="userSpaceOnUse" x1="${r1(gP[3][0])}" y1="${r1(gP[8][1])}" x2="${r1(oTR[0])}" y2="${r1(gP[8][1])}">`
+    + `<stop offset="0" stop-color="${mix(cR, "#6c82a4", 0.28)}"/><stop offset="0.65" stop-color="${cR}"/><stop offset="1" stop-color="${mix(cR, "#2a354a", 0.34)}"/></linearGradient>`
     + `</defs>`
     + fill(fTopD, `url(#${bgT})`)
     + fill(fLeftD, `url(#${bgL})`)
     + fill(fBotD, `url(#${bgB})`)
-    + fill(fRightD, cR)
+    + fill(fRightD, `url(#${bgR})`)
     // Soft sculpted highlights along top/bottom bevel faces & diagonal corner creases
-    + stroke(`M${P(lerp(oTL[0], gP[0][0], 0.45), lerp(oTL[1], gP[0][1], 0.45))}L${P(lerp(oTR[0], iTR[0], 0.45), lerp(oTR[1], iTR[1], 0.45))}`, "#96bae4", 2.0 * scale, 0.28 * rimA)
-    + stroke(`M${P(...gP[7])}C${P(...cBL2)} ${P(...cBL1)} ${P(...gP[6])}Q${P(...cBot)} ${P(...gP[5])}`, "#cae4fc", 2.4 * scale, 0.48 * rimA)
-    + stroke(`M${P(...oTL)}L${P(...gP[0])}M${P(...oTR)}L${P(...iTR)}M${P(...oBR)}L${P(...iBR)}M${P(...oBL)}L${P(...gP[7])}`, "#1e2c48", 1.5 * scale, 0.68)
-    + stroke(bevOuterD, "#8cb0dc", 1.4 * scale, 0.26 * rimA);
+    + stroke(`M${P(lerp(oTL[0], gP[0][0], 0.45), lerp(oTL[1], gP[0][1], 0.45))}L${P(lerp(oTR[0], iTR[0], 0.45), lerp(oTR[1], iTR[1], 0.45))}`, "#8ea4c2", 1.8 * scale, 0.24 * rimA)
+    + stroke(`M${P(...gP[7])}C${P(...cBL2)} ${P(...cBL1)} ${P(...gP[6])}Q${P(...cBot)} ${P(...gP[5])}`, "#b9cee6", 2.2 * scale, 0.44 * rimA)
+    + stroke(`M${P(...oTL)}L${P(...gP[0])}M${P(...oTR)}L${P(...iTR)}M${P(...oBR)}L${P(...iBR)}M${P(...oBL)}L${P(...gP[7])}`, "#202a3f", 1.5 * scale, 0.68)
+    + stroke(bevOuterD, "#869ab8", 1.3 * scale, 0.24 * rimA);
   s += clipTo(bevOuterD, bevFaces) + stroke(bevOuterD, INK, 2.6 * scale, 0.96);
 
   const gx0 = gP[8][0], gx1 = gP[3][0] + 1.5 * scale;
@@ -701,9 +704,9 @@ export function televisionSet({
     const tick = freeze ? 7 : Math.floor(t * 30 + 0.0005);
     const pIds = [uid("sn1"), uid("sn2"), uid("sn3")];
     const tileSpecs = [
-      { id: pIds[0], sz: 64, seed: 811, nLit: 185, nGap: 32, k: 13.19 },
-      { id: pIds[1], sz: 73, seed: 853, nLit: 225, nGap: 38, k: 29.43 },
-      { id: pIds[2], sz: 83, seed: 887, nLit: 270, nGap: 44, k: 47.71 },
+      { id: pIds[0], sz: 64, seed: 811, nLit: 248, nGap: 16, k: 13.19 },
+      { id: pIds[1], sz: 73, seed: 853, nLit: 298, nGap: 19, k: 29.43 },
+      { id: pIds[2], sz: 83, seed: 887, nLit: 350, nGap: 22, k: 47.71 },
     ];
     let defs = "<defs>";
     for (let i = 0; i < 3; i++) {

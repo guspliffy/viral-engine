@@ -33,7 +33,7 @@ export function renderRoomS3({ tvGlow = 1 } = {}) {
   const maskDefs = `<defs><clipPath id="${wallClip}" clip-rule="evenodd">`
     + `<path d="M-400,-200L2000,-200L2000,1200L-400,1200ZM856,396L1214,396L1214,660L856,660Z"/>`
     + `</clipPath></defs>`;
-  const oldFramePatch = `<path d="M18,248L198,248L198,325L18,325Z" fill="#3a1019"/><path d="M148,315L198,315L198,452L148,452Z" fill="#3a1019"/>`;
+  const oldFramePatch = `<path d="M24,264L172,264L172,315L24,315Z" fill="#3a1019"/><path d="M150,305L188,305L188,452L150,452Z" fill="#3a1019"/>`;
 
   const inner = maskDefs
     + `<rect x="-400" y="-200" width="2400" height="1400" fill="#030207"/>`
@@ -66,7 +66,7 @@ export function draw(t) {
   const maskDefs = `<defs><clipPath id="${wallClip}" clip-rule="evenodd">`
     + `<path d="M-400,-200L2000,-200L2000,1200L-400,1200ZM856,396L1214,396L1214,660L856,660Z"/>`
     + `</clipPath></defs>`;
-  const oldFramePatch = `<path d="M18,248L198,248L198,325L18,325Z" fill="#3a1019"/><path d="M148,315L198,315L198,452L148,452Z" fill="#3a1019"/>`;
+  const oldFramePatch = `<path d="M24,264L172,264L172,315L24,315Z" fill="#3a1019"/><path d="M150,305L188,305L188,452L150,452Z" fill="#3a1019"/>`;
   const roomInner = maskDefs
     + `<rect x="-400" y="-200" width="2400" height="1400" fill="#030207"/>`
     + r.hall
