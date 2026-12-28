@@ -1,3 +1,5 @@
+STATE: DELIVERED 28 Dec 2026 22:10 Berlin, see DELIVERY.md in the project folder. Film PR 650 waits for "merge it", next fix PR 649 for "add them".
+
 # HANDOFF: legend-yuki-onna-baby ("Yuki-onna"; Japan; recipe A, all code)
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
 **STATUS 28 Dec 2026: story LOCKED by Jonny 19:27 Berlin (card "Lock it"). Look LOCKED by Jonny 20:37 Berlin (card "Lock it with the fixes"). This is the build thread's start.**
