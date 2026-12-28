@@ -28,8 +28,8 @@ function pendant(c){
   const motion=on?{x:here[0],y:here[1],roll:0}:swing(track,t)
   const k=o.k
   const roll=h.roll??(on?0:dir*49+motion.roll)
-  const x=h.x??(motion.x+k*(on?0:c.pulling?-.618:c.kneel?-.632:1.16))
-  const y=h.y??(motion.y+k*(on?-.402:c.pulling?1.224:c.kneel?1.242:.802))
+  const x=h.x??(motion.x+k*(on?(c.info.L.pose==='cheek'||c.info.R.pose==='cheek'?.39*Math.sin(roll*rad):0):c.pulling?-.618:c.kneel?-.632:1.16))
+  const y=h.y??(motion.y+k*(on?-.402-.18*ss(.8,1,c.turn):c.pulling?1.224:c.kneel?1.242:.802))
   return {x,y,roll}
 }
 // Use the bow as the pendulum bob. The head turns about that point,
@@ -121,6 +121,7 @@ export function nell(o){
   let rear='',near='',hands='',head='',behind='',cup=''
   for(const s of (c.sn>0?['L','R']:sides)){
     const a=info[s], {upper,lower,hand}=armArt(c,a)
+    if(on&&(a.pose==='clasp'||a.pose==='cheek')){near+=upper; cup+=lower+hand; continue}
     if(c.hug){near+=upper; hands+=lower+hand; continue}
     if(a.behind){rear+=upper+lower; hands+=hand; continue}
     if(c.lift)rear+=upper
@@ -150,7 +151,8 @@ export function nell(o){
       const lerp=k=>left[k]+(right[k]-left[k])*(f-i)
       return {x:lerp('x'),y:lerp('y'),roll:lerp('roll')}
     }):undefined
-    const face=nellHead({...p,k:o.k*(c.walk?.926:1),yaw,pitch:h.pitch||0,talk:h.talk||0,look,light:o.light,t:o.t,past,hair:held?'held':'hang',bodyView:true,ribbon:on||held||p.anchor?'joined':'none',cascade:c.bend?c.b:0})
+    const underJaw=c.bend&&p.anchor&&!h.behind
+    const face=nellHead({...h,...p,k:o.k*(c.walk?.926:1),yaw,pitch:h.pitch||0,talk:h.talk||0,look,light:o.light,t:o.t,past,hair:held?'held':h.hair??'hang',bodyView:true,ribbon:on||held||p.anchor?'joined':'none',cascade:c.bend?c.b:0},underJaw?wrap(hands):'')
     for(const key of ['chin','mouth','eyeL','eyeR'])at[key]=face.at[key]
     if(held){
       head=wrap(place(tails(),...local([x,y])))+face.back+face.front+wrap(hands)
@@ -159,8 +161,7 @@ export function nell(o){
       const r=suspension(c,p,face)
       const carried=wrap(r.fall)+face.back+wrap(r.join)+face.front+wrap(r.clasp)
       if(h.behind)behind=carried
-      else if(c.bend){head=carried+wrap(hands); hands=''}
-      else head=carried
+      else {head=carried; if(underJaw)hands=''}
       near+=r.shoulder+trunk.bow
     }else if(on&&c.cs>0)behind=face.back
     else {

@@ -3,7 +3,7 @@ import {face} from './nell-face.mjs'
 import {hair} from './nell-hair.mjs'
 import {collar} from './ribbon.mjs'
 
-export function nellHead(o){
+export function nellHead(o,underJaw=''){
   const {x,y,k,yaw=0,pitch=0,look=[0,0]}=o
   const roll=(((o.roll||0)+180)%360+360)%360-180
   const a=Math.abs(yaw), sign=yaw<0?-1:1
@@ -29,5 +29,8 @@ export function nellHead(o){
   const wrap=s=>'<g stroke-linecap="round" stroke-linejoin="round" transform="translate('+x+' '+y+') scale('+k/1000+')">'+s+'</g>'
   const skin=a<145?place(skull.svg,0,0,1,1,roll):''
   const ears=a<128?place(skull.ears,0,0,1,1,roll):''
-  return {back:wrap(locks.back+ribbon.back),front:wrap(ribbon.body+ears+locks.middle+skin+locks.front+ribbon.over),at}
+  // In the bend the forearms pass in front of the long hair, under the jaw.
+  const nape=ribbon.body+ears+locks.middle, portrait=skin+locks.front+ribbon.over
+  const front=underJaw?wrap(nape)+underJaw+wrap(portrait):wrap(nape+portrait)
+  return {back:wrap(locks.back+ribbon.back),front,at}
 }

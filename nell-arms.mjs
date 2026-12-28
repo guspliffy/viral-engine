@@ -6,7 +6,19 @@ function palm(c,b){
   const {shade,rim,skin}=c
   const ring=b.d===1
   let d='',s=''
-  if(b.pose==='grip'){
+  if(b.pose==='clasp'){
+    d='C-90 75 -123 199 -83 253 Q-41 308 29 346 Q82 372 89 317 Q138 317 146 258 Q184 245 170 184 Q196 144 153 108 Q102 82 92 0'
+    s=path('M-54 226 Q46 324 92 324 L97 311 Q60 323 -54 226 M-7 193 Q83 260 148 265 L153 252 Q102 264 -7 193 M27 143 Q118 201 171 191 L175 178 Q127 191 27 143 M114 68 Q113 103 151 118 Q125 97 120 79',ink)
+      +path('M91 7 Q79 90 139 121 Q177 145 163 186 Q177 248 141 255 Q136 311 81 313 Q114 297 122 250 Q157 231 145 188 Q159 145 113 128 Q76 104 91 7',shade)
+      +path('M-93 51 Q-112 267 -47 277 Q-96 232 -93 51',rim)
+    if(ring)s+=band('M79 170 Q90 202 72 237 L92 245 Q114 207 99 178Z')+oval(94,206,5,11,'#ffecbd')
+  }else if(b.pose==='cheek'){
+    d='C-118 74 -229 107 -279 202 Q-317 302 -320 392 C-321 438 -286 436 -275 402 C-281 461 -234 469 -224 421 C-220 447 -188 440 -183 399 L-164 308 Q-123 250 -74 233 C35 199 105 120 92 0'
+    s=path('M-282 406 Q-276 292 -248 226 Q-211 176 -172 151 Q-211 190 -237 233 Q-268 292 -269 405 M-230 427 Q-224 313 -196 263 Q-169 223 -123 208 Q-169 239 -185 268 Q-213 333 -217 424 M-166 312 Q-157 274 -153 250 Q-145 279 -166 312',ink)
+      +path('M-318 393 Q-306 321 -275 238 Q-244 180 -167 126 Q-257 210 -264 252 Q-292 334 -318 393 M-163 299 Q-137 246 -68 223 Q38 189 78 90 Q46 191 -67 235 Q-124 251 -163 299',shade)
+      +path('M-216 344 Q-212 278 -164 247 Q-200 284 -216 344',rim)
+    if(ring)s+=band('M-261 272 Q-243 257 -208 271 L-216 294 Q-247 281 -267 293Z')
+  }else if(b.pose==='grip'){
     // The thumb hooks round the far edge. The pads overlap one another
     // as the fingers close on the near side of the other forearm.
     d='C-100 61 -179 109 -196 203 Q-214 263 -166 314 L-166 440 Q-150 513 -80 527 Q-39 565 25 542 Q78 551 119 498 Q193 452 184 332 Q179 242 143 163 Q111 106 92 0'
@@ -75,7 +87,7 @@ function grasp(c,b){
   const point=(t,r)=>xy(add(add(e,v,t),[axis[1],-axis[0]],r))
   const start='M'+point(-.04,-133)+' C'+point(.32,-148)+' '+point(.74,-94)+' '+point(1,-91)
   const outside=' C'+point(.74,95)+' '+point(.29,152)+' '+point(-.04,133)
-  const thumb=d<0?' C-273 -326 -304 -273 -292 -215 Q-278 -164 -242 -193 Q-192 -241 -159 -129':
+  const thumb=d<0?' C-274 -382 -324 -358 -316 -319 C-308 -284 -271 -275 -238 -283 C-117 -317 -49 -194 -159 -129':
     ' Q54 -257 -88 -231 C-184 -226 -236 -127 -184 -122 L-159 -129'
   const fingers=' C-241 -92 -221 -18 -176 -15 C-220 9 -209 79 -148 82 Q-164 146 -91 161 Q-79 209 -13 203 C63 184 179 110 182 27'
   const palm=d<0?' C201 -143 -91 -210 ':' Q179 -137 218 -214 Q242 -254 '
@@ -155,6 +167,21 @@ function reaching(c,b){
   }
   return {arm:path(outline,c.skin,13)+clip(c.id+'reach'+d,outline+'Z',s)+place(hand.s,...base,d,1,a/rad),hand:''}
 }
+// The shoulder seam runs down the back. The sleeve grows from its
+// outside edge up to the cuff, which is higher on her left.
+function raised(c,E,dir){
+  const [x,y]=sub(E,c.neck), X=x*dir
+  const p=(u,v)=>xy([X+u,y+v])
+  const shape='M393 261 C485 196 '+p(-226,113)+' '+p(-149,-39)+
+    ' Q'+p(21,-138)+' '+p(171,16)+' C'+p(174,227)+' 714 412 480 773 L329 535Z'
+  const crease='M459 678 Q'+p(54,256)+' '+p(95,124)+' Q'+p(37,267)+' 459 678'+
+    ' M466 570 Q'+p(-89,169)+' '+p(-39,112)+' Q'+p(-125,166)+' 466 570'
+  return place(path(shape,c.rose,12)+path(crease,fold)+
+    path('M467 653 Q'+p(22,199)+' '+p(97,152)+' Q'+p(-32,249)+' 467 653',seam)+
+    path('M491 562 Q'+p(-81,243)+' '+p(23,105)+' Q'+p(-63,259)+' 491 562',shine)+
+    path('M486 222 Q'+p(-132,141)+' '+p(-136,-22)+' Q'+p(-157,153)+' 486 222',dir===c.lightSide?c.rim:shine),
+    ...c.neck,dir,1)
+}
 export function armArt(c,b){
   const {W,d,far}=b, E=b.cuff||b.E
   const S=c.bend?add(b.S,d<0?[95,-430]:[-90,-486],c.b):b.S
@@ -185,7 +212,7 @@ export function armArt(c,b){
   s+=path('M'+p(-155,.27)+' Q'+p(-95,.17)+' '+p(53,.13)+' Q'+p(-81,.18)+' '+p(-144,.31),fold)
   if(c.big) s+=path('M'+p(-133,.17)+' C'+p(-81,.023)+' '+p(46,-.08)+' '+p(146,.072)+' C'+p(56,-.11)+' '+p(-95,.009)+' '+p(-133,.17),seam)
     +path('M'+p(-133,.195)+' Q'+p(-30,.032)+' '+p(62,.016)+' Q'+p(-34,.006)+' '+p(-133,.195),shine)
-  const upper=place(s,...S,dir,1,angle/rad)
+  const upper=c.lift?raised(c,E,dir):place(s,...S,dir,1,angle/rad)
   // Rolled cloth seen from the bore. The top lip overlaps the forearm.
   const bore='M-185 -106 C-168 -221 81 -252 162 -140 Q236 -47 190 63 C143 171 -83 157 -155 97 Q-221 39 -185 -106Z'
   let roll=path(bore,col,12)

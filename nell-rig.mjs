@@ -49,7 +49,7 @@ function action(c){
   const phase=2*Math.PI*(o.step||0), sway=Math.sin(phase), pass=Math.cos(phase)
   const bob=-61*sway*sway, shift=walk?-68*sway:0
   const waist=walk?[shift,-4160+bob]:hug?[55-25*lean,-3990-30*lean]:
-    lift?[54,-4230]:[-152*b,-4230+1880*b]
+    lift?[54,-4230]:[-152*b,-4230+1880*b-220*Math.sin(Math.PI*b)]
   const neck=walk?[shift*.68,-5346+bob]:hug?[90-100*lean,-5360+90*lean]:
     lift?[54,-5556]:[-105*Math.sin(Math.PI*b),-5310+2319*b]
   const tiltY=walk?.036*sway:hug?.135*lean:0
@@ -160,7 +160,12 @@ export function rig(o){
   const info={}
   for(const s of sides){
     const d=sign(s), h=o['hand'+s], S=shoulder(s)
-    const pose=h?.pose||'limp', manual=!!h?.at, g=manual?local(h.at):add(S,[d*cs*195+sn*60,2605])
+    const pose=h?.pose||'limp', nearFace=pose==='cheek'||pose==='clasp'
+    const manual=!!h?.at||nearFace
+    const roll=(o.head?.roll||0)*rad
+    const g=h?.at?local(h.at):pose==='clasp'?add(neck,[d*135,339]):
+      pose==='cheek'?add(neck,[d*372+Math.sin(roll)*191,-156+d*Math.sin(roll)*267]):
+      add(S,[d*cs*195+sn*60,2605])
     const [dx,dy]=sub(g,S), r=len([dx,dy])
     // Forward is down in the palm drawing. Supplied directions use the
     // usual screen convention, zero to the right, clockwise in degrees.
@@ -172,9 +177,10 @@ export function rig(o){
     else if(dy<120&&Math.abs(dx)<540)a=d*facing*2.8
     else if(kneel&&Math.abs(dx)>900)a=-Math.sign(dx)*1.71
     else if(r<1570)a+=d*facing*.44
+    if(nearFace)a=Math.PI
     if(h?.dir!=null)a=(h.dir-90)*rad
     const reach=pose==='grip'?330:pose==='cup'?258:pose==='open'?272:209
-    const offset=rot(pose==='pull'?(d<0?[257,433]:[24,260]):[0,reach],a), W=sub(g,offset)
+    const offset=rot(pose==='clasp'?[d*50,193]:pose==='cheek'?[-d*205,267]:pose==='pull'?(d<0?[257,433]:[24,260]):[0,reach],a), W=sub(g,offset)
     info[s]={d,pose,manual,g,a,offset,W,behind:!!h?.behind}
   }
   // Move both shoulders together before limiting either arm. A change
@@ -203,6 +209,7 @@ export function rig(o){
     const normal=[u[1],-u[0]]
     let pole=[outward*(330-210*turn)-sn*238,920]
     if(!manual)pole=[d*cs*228-sn*132,1260]
+    else if(pose==='clasp'||pose==='cheek')pole=[W[0]-S[0]+outward*(pose==='cheek'?185:235),W[1]-S[1]+1060]
     else if(pulling)pole=d>0?[-319+245*effort,1394-158*effort]:[-632+7*effort,1122-180*effort]
     else if(pose==='pull')pole=d>0?[-165,1208]:[-767,1090]
     else if(pose==='cup')pole=[outward*364,1010]
@@ -215,7 +222,7 @@ export function rig(o){
     const bend=limit(dot(normal),-maxB,maxB)
     const depth=Math.sqrt(Math.max(0,lower**2-bend**2))
     along=limit(along,dist-depth,Math.sqrt(Math.max(0,upper**2-bend**2)))
-    const E=add(add(S,u,along),normal,bend)
+    const E=pose==='cheek'||pose==='clasp'?hinge(S,W,add(S,pole),upper,lower):add(add(S,u,along),normal,bend)
     Object.assign(arm,{S,E,W,grip,far:pulling?d<0:d*sn>.02,depth:d*sn})
     for(const [key,p] of Object.entries({shoulder:S,elbow:E,wrist:W,grip,hip:[waist[0]+d*cs*305,waist[1]+497],
       knee:[d*cs*190+sn*(kneel?854:12),kneel?-280:-1470],
