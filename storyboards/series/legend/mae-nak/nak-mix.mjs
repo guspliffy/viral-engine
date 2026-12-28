@@ -163,9 +163,9 @@ to("live"); one("hand-pat", Q.hush27 + 0.18, -13, 0.2, { take: 1, pre: rate(0.8)
 // ==== 28: only her: a drop. "I know."
 drip(S(28, 0.3), -21, 1, 0.1); to("re");
 // ==== 29: the night is back, very far away; the bowl is cold
-night(VE("L25", 0.5), Q.turn30, -46, { fi: 0.6 }); to("bed"); bed([["wind-grass", 0]], S(29), Q.black31, -44, { fi: 0.6, fo: 0.004 }); to("re"); drip(S(29, 0.75), -21, 2, 0.2);
-// ==== 30: the thread; bare feet turn in the grass; THE BABY THAT NEVER CRIES. 31: his toes; the foot lifts; black
-one("dr-cloth-rasp", S(30, 0.5), -15, 0.5, { take: 1 }); cloth(S(30, 1.0), -19, 4, 0.4); one("step-grass", Q.turn30 + 0.25, -15, 0.3, { take: 2 });
+night(S(29), S(30), -46, { fi: 0.6 }); to("bed"); bed([["wind-grass", 0]], S(29), Q.black31, -44, { fi: 0.6, fo: 0.004 }); to("re"); drip(S(29, 0.75), -21, 2, 0.2);
+// ==== 30: bare feet turn in the grass; THE BABY THAT NEVER CRIES. 31: his toes; the foot lifts; black
+one("step-grass", S(30, 0.12), -15, 0.3, { take: 2 });
 { const s = shelf("baby-cry", 2), a = Q.cry30, L = BLACK - a; add(s.file, a, `atrim=start=2.2,asetpts=PTS-STARTPTS,atrim=0:${L.toFixed(3)},highpass=f=250,volume='0.55+0.45*clip(t/${(L * 0.7).toFixed(2)},0,1)':eval=frame,volume=${(-2 - level(s.file, "highpass=f=250,", 2.2, L).peak).toFixed(2)}dB,afade=t=in:d=0.05`, -0.1); rows.push(["baby-cry", a.toFixed(2), "-6"]); hit("the baby", a + 0.1); }
 one("bone-crack", S(31, 0.3), -17, 0.3, { take: 0 }); creak(Q.lift31 - 0.05, -18, 0.6, { r: 0.8 }); cloth(Q.lift31 + 0.1, -17, 3, 0.5);
 

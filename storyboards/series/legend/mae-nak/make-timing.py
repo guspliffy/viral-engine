@@ -19,9 +19,9 @@ S = [
  (18, "house", 2.3, .5, [("L15", .3)], {}), (19, "house", 3.6, .45, [("L16", .5)], {}), (20, "house", 4.4, 2.4, [("L17", .2)], dict(hand20=("end", "L17", -.45))),
  (21, "house", 4.0, .55, [("L18", .3)], dict(baby21=("word", "L18", 7, -.15))), (22, "house", 5.6, .8, [("L19", .15), ("L20", .4), ("L21", .7)], dict(knot22=("at", "L20", -.2), down22=("at", "L21", -.4))),
  (23, "field", 3.0, .8, [("L22", .3)], {}), (24, "field", 2.6, 0, [], dict(head24=1.1)), (25, "field", 3.6, 0, [], dict(grab25=1.6)), (26, "gate", 3.5, .55, [("L23", 1.65)], dict(voice26=("at", "L23", 0))),
- (27, "gate", 3.1, 1.25, [("L24", .12)], dict(hush27=("end", "L24", .12))), (28, "gate", 2.3, .8, [("L25", .8)], {}), (29, "gate", 2.9, .4, [("L26", .35)], {}),
- (30, "gate", 3.0, 1.15, [("L27", 1.6)], dict(turn30=1.35, cry30=("word", "L27", 1, .1))), (31, "gate", 2.3, 0, [], dict(lift31=.75, black31=1.5))]
-CUT = ["gust3", "grave3", "hand3", "close3", "gap5", "under5", "gate6", "toys9", "button9", "stare12", "arm14", "hand20", "baby21", "knot22", "down22", "head24", "turn30", "black31"]
+ (27, "gate", 3.1, 1.25, [("L24", .12)], dict(hush27=("end", "L24", .12))), (28, "gate", 0, .12, [("L25", .8)], {}), (29, "gate", 0, .12, [("L26", .25)], {}),   # v3 (Jonny, 28 Dec): cut away on the last word, nothing here may feel like the end
+ (30, "gate", 2.0, 1.15, [("L27", .15)], dict(cry30=("word", "L27", 1, .1))), (31, "gate", 2.3, 0, [], dict(lift31=.75, black31=1.5))]
+CUT = ["gust3", "grave3", "hand3", "close3", "gap5", "under5", "gate6", "toys9", "button9", "stare12", "arm14", "hand20", "baby21", "knot22", "down22", "head24", "black31"]
 F = lambda t: round(round(t * 30) / 30, 4)
 lines = {l[0]: l for l in json.load(open(HERE + "/lines.json"))["lines"]}
 def take(i):   # -> dur, voiced runs, words (all relative to the take's start)

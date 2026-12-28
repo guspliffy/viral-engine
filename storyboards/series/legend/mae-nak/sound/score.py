@@ -4,7 +4,7 @@
 #   get them: git clone --depth 1 <address> out/instruments/{vsco,vcsl}; needs numpy, scipy
 #   nice -n 19 python3 storyboards/series/legend/mae-nak/sound/score.py [out/instruments]   -> sound/zither.ogg (THE LULLABY = MAE NAK), sound/orch.ogg, sound/drum.ogg, sound/score.json
 # THE LULLABY, own tune, five notes (D E F# A B), 4 bars:  A. B A F# | E F# E - | A. B D' B | A F# E D
-#   its first two notes that fall (A, F#) = a mother calling. 3, 4: only those two | 9: its first bar, one note wrong | 13: whole, with warm strings | 21: slow, the two notes | 29: one single note, and nothing after it
+#   its first two notes that fall (A, F#) = a mother calling. 3, 4: only those two | 9: its first bar, one note wrong | 13: whole, with warm strings | 21: slow, the two notes
 import importlib.util, json, os, subprocess, sys, warnings
 import numpy as np
 from scipy.io import wavfile
@@ -160,12 +160,10 @@ while t < B1 - .06: u = (t - B0) / (B1 - B0); n = midi(OST[k % 6]) + (0 if u < .
 for i, n, g, p in (("vln", "D5", .4, -.3), ("vln", "Ab5", .35, .3)): s.note(i, n, B0, B1 - B0, g=g, swell=(.3, 1.3), glide=5, att=.2, rel=.004, loud=True, pan=p)
 g0 = C("grab25"); [s.note(i, n, g0, .5, g=.8, swell=(1.4, .3), att=.003, rel=.1, loud=True) for i, n in (("vla", "C#4"), ("vla", "D4"), ("vc", "C2"))]; s.drum(GNG % "ff" if False else GNG % "f", g0, .6, dur=2.)
 s.end()
-# ==== 27-28: silence. 28: a glass note, almost nothing, only after "I know." 29: a sad line, ONE lullaby note, nothing after it
-s = Seg("28 after I know", VE("L25", .1), 0, -25, stop=S(29, .1), damp=.1); bows(s, "vns", "A4", VE("L25", .1), S(29, .1), g=.4, lo=.2, step=1.2); s.end()
-s = Seg("29 nobody would tell you", S(29), 0, -20.5, stop=VE("L26", .35), damp=.3); [bows(s, i, n, S(29), VE("L26", .35), step=1.2, g=g, lo=.4) for i, n, g in (("vcs", "B2", .5), ("vas", "D3", .4), ("vas", "F#3", .35), ("vns", "A4", .3))]; s.end()
-zither("29 ONE NOTE", VE("L26", .3), [("A4", 1)], .6, -21, S(30, .5), damp=.5, ring=2., grace=False)
-# ==== 30: a low note comes up under her last word and is cut with everything at black
-B = C("black31"); low("30-31 it comes up", C("turn30"), B, -17, n="D2", bend=1.5, damp=.004, g1=1.1, third="Eb4")
+# ==== 27-28: silence. 29: a sad line that runs straight into 30. No single notes after "I know." or "tell you.": they sounded like an ending (v3)
+s = Seg("29 nobody would tell you", S(29), 0, -20.5, stop=S(30, .1), damp=.15); [bows(s, i, n, S(29), S(30, .1), step=1.2, g=g, lo=.4) for i, n, g in (("vcs", "B2", .5), ("vas", "D3", .4), ("vas", "F#3", .35), ("vns", "A4", .3))]; s.end()
+# ==== 30: a low note comes up under her last line and is cut with everything at black
+B = C("black31"); low("30-31 it comes up", S(30), B, -17, n="D2", bend=1.5, damp=.004, g1=1.1, third="Eb4")
 a = C("cry30"); s = Seg("30-31 strings", a, 0, -17, stop=B, damp=.004); s.note("vln", "A5", a, B - a, g=.5, swell=(.12, 1.4), glide=2, att=.3, rel=.004, loud=True, pan=-.3); s.note("vln", "Bb5", a, B - a, g=.45, swell=(.12, 1.4), glide=2.6, att=.3, rel=.004, loud=True, pan=.3); s.end()
 
 SC = {}
