@@ -186,52 +186,23 @@ function jackNose(env, state) {
   }
   const sa = Math.sin(a * D2R) / Math.sin(35 * D2R), sp = Math.sin(clamp(o.pitch ?? 0, -30, 30) * D2R) * .85;
   const fA = sm(14, 35, a), zc = .34, pt = (x, y) => P([x, y - sp * zc], zc);
-  if (uF > 0 || (blink < .95 && pB >= .02)) {
-    const uS = Math.max(uF, pB);
-    const fX = sm(0, 35, a), rx = .195 * sa * fX;
-    const brSide = (far > .5 ? 1 : -1) * lerp(.022, .016, fX);
-    const brPts = [
-      pt(rx + brSide, -.068),
-      pt(rx + brSide * .65, -.022),
-      pt(rx + brSide * .25, .022),
-    ];
-    const side = far > .5 ? [P0[8], P0[7], P0[6], P0[5], P0[4]] : [P0[0], P0[1], P0[2], P0[3], P0[4]];
-    const thinW = Math.max(1.4, Math.min(lw * .46, li * .92));
-    let q = uS < .98 ? drawNormal(1 - uS) : "";
-    // Bridge line from brow stopping cleanly in the middle (point 6)
-    const B = brPts.map((p, i) => L2(side[i], p, uS));
-    const shIn = [L2(B[0], P0[1], .32), L2(B[1], P0[1], .3), L2(B[2], P0[2], .28)];
-    q += fillP(curve([...B, ...shIn.reverse()], [0, 2]), C.s, .22 * uS);
-    q += brush(B, [.18, .85, .14].map((v) => v * thinW), mix(INK, C.line, .12), .92 * uS);
-    // Below it: only the tip — soft turned-up curve 36 px wide at k=443 + two small nostril ticks
-    const tcX = rx + lerp(0, .024, fX), tcY = .102;
-    const tw = (36 / 443) * lerp(1, .82, sm(18, 60, a));
-    const tipPts = [
-      pt(tcX - tw * .5, tcY + .009),
-      pt(tcX - tw * .25, tcY - .007),
-      pt(tcX, tcY - .011),
-      pt(tcX + tw * .25, tcY - .007),
-      pt(tcX + tw * .5, tcY + .009),
-    ];
-    q += fillP(curve([...tipPts, pt(tcX + tw * .28, tcY + .022), pt(tcX, tcY + .024), pt(tcX - tw * .28, tcY + .022)], [0, 4]), C.s, .32 * uS);
-    if (!small) {
-      const hi = pt(tcX, tcY - .018);
-      q += oval(hi[0], hi[1], .011 * k, .007 * k, C.l, .52 * uS);
-      const drawTick = (c0, dir, op) => strokeP(lineP([
-        [c0[0] - dir * .009 * k, c0[1] + .0035 * k],
-        [c0[0], c0[1] - .0025 * k],
-        [c0[0] + dir * .009 * k, c0[1] + .002 * k],
-      ]), mix(INK, C.s, .16), Math.max(1.2, .0068 * k), .92 * op);
-      q += drawTick(pt(tcX - tw * .28, tcY + .007), 1, uS);
-      if (a < 42) q += drawTick(pt(tcX + tw * .28, tcY + .007), -1, uS * (1 - sm(26, 42, a)));
-    }
-    q += brush(tipPts, [.14, .78, 1.0, .78, .14].map((v) => v * Math.max(1.3, .006 * k)), mix(INK, C.line, .12), .94 * uS);
-    const tipCtr = pt(tcX, tcY);
-    if (state) { state.nose = L2(P0[4], tipCtr, uS); state.noseRoot = B[0]; }
-    if (o._fearMetrics) {
-      o._fearMetrics.noseLen = Math.hypot(tipCtr[0] - B[0][0], tipCtr[1] - B[0][1]);
-      o._fearMetrics.noseTipW = Math.hypot(tipPts[4][0] - tipPts[0][0], tipPts[4][1] - tipPts[0][1]);
-    }
+  if (uF > 0) {
+    // fear nose: ONE bridge line that bends round the tip + two nostrils; up = seen from below (0..1)
+    const up = sm(0, 1, pEff), sd = far > .5 ? 1 : -1, ex = .2 * sa * sm(0, 35, a) * 1.0;
+    const V = (u, vF, vU) => [ex + sd * u, -.032 + lerp(vF, vU, up)];
+    const L = [V(.058, .0, .03), V(.05, .085, .06), V(.062, .15, .085), V(.088, .195, .11), V(.078, .222, .135)];
+    const side = far > .5 ? [P0[8], P0[7], P0[6], P0[5], L2(P0[5], P0[4], .5)] : [P0[0], P0[1], P0[2], P0[3], L2(P0[3], P0[4], .5)];
+    const B = L.map((q, i) => L2(side[i], Pf(q), uF));
+    const nA0 = L2(P0[3], P0[5], far > .5 ? .24 : .76), nB0 = L2(P0[3], P0[5], far > .5 ? .76 : .24);
+    const nA = [V(-.048, .238, .135), V(-.03, .218, .112), V(-.006, .212, .104)].map((q, i) => L2([nA0[0] + (i - 1) * .012 * k, nA0[1] + .008 * k], Pf(q), uF));
+    const nB = [V(.03, .222, .118), V(.05, .208, .098), V(.056, .228, .124)].map((q, i) => L2([nB0[0] + (i - 1) * .012 * k, nB0[1] + .008 * k], Pf(q), uF));
+    const ink = mix(INK, C.line, .1), w = Math.max(1.6, .0125 * k);
+    // under side of the nose, one soft shade between bridge, tip and nostrils
+    let q = fillP(curve([B[2], B[3], B[4], nB[1], nA[2], nA[0], Pf(V(-.03, .185, .08)), Pf(V(.01, .16, .058))], [0, 2, 5]), C.s, .55 * uF);
+    q += fillP(curve([B[0], B[1], B[2], Pf(V(.02, .15, .07)), Pf(V(.025, .08, .045))], [0, 2]), C.s, .3);
+    q += brush(B, [.35, .8, 1, 1.05, .3].map((v) => v * w * .62), ink, .96);
+    q += brush(nA, [.3, 1.25, .5].map((v) => v * w), ink, .96) + brush(nB, [.4, 1.2, .4].map((v) => v * w), ink, .96);
+    if (state) { state.nose = L2(P0[4], Pf(V(.02, .2, .1)), uF); state.noseRoot = B[0]; }
     return q;
   }
   // Accepted sleeping nose (preserved verbatim)
@@ -494,11 +465,11 @@ function jackUnifiedEyes(env, state) {
     const LidTop = ALM_U.map(([u, v]) => q(u, base(u) + v * up * 1.18 - .007 * (1 - 4 * u * u) + .008 * B));
     const sockTop = ALM_U.map(([u, v]) => q(u, base(u) + v * up * 1.52 - .015 * (1 - 4 * u * u)));
     const undBot = ALM_L.map(([u, v]) => q(u, base(u) + v * lo * 1.55 + .012 * (1 - 4 * u * u)));
-    // Violet-brown socket shade above (#8a5a5c, .35) + under-eye shade
-    out += fillP(curve([...sockTop, ...LidTop.slice().reverse()], [0, 6, 7, 13]), mix(C.s, "#8a5a5c", fear), lerp(.32, .35, fear))
-      + fillP(curve([...Lo, ...undBot.slice().reverse()], [0, 6, 7, 13]), mix(C.s, "#8a5a5c", fear * .45), lerp(.24, .28, fear) * (1 - .45 * B));
+    // Violet-brown socket shade above + under-eye shade (1.3x stronger in fear, growing evenly with fear)
+    out += fillP(curve([...sockTop, ...LidTop.slice().reverse()], [0, 6, 7, 13]), mix(C.s, "#8a5a5c", fear), lerp(.32, .35 * 1.3, fear))
+      + fillP(curve([...Lo, ...undBot.slice().reverse()], [0, 6, 7, 13]), mix(C.s, "#8a5a5c", fear * .65), lerp(.24, .28 * 1.3, fear) * (1 - .45 * B));
     if (!small) out += strokeP(lineP([q(-.34, base(-.34) + lo * 1.18), q(0, lo * 1.32), q(.34, base(.34) + lo * 1.16)]), C.line, Math.max(1.0, li * .58), .58 * (1 - .4 * B));
-    const irF = lerp(13, 11, scr) / 443, prF = lerp(4, 3.5, scr) / 443;
+    const irF = lerp(12, 8, scr) / 443, prF = lerp(3.6, 3.2, scr) / 443;
     const irBase = G.irisR * (X.iris ?? 1);
     const irK = irBase * lerp(1, irF / (G.irisR * lerp(.64, .54, scr)), fear);
     const prK = lerp(irBase * .54, prF, fear);
@@ -509,12 +480,12 @@ function jackUnifiedEyes(env, state) {
       const ix = cx + clamp(look[0], -1, 1) * Math.max(.012, (ew * .5 - irK * .55) * .65);
       const iy = cy + lerp(-baseH * .06, 0, fear) + clamp(look[1], -1, 1) * Math.max(.012, (up + lo) * .22);
       const [x, y] = Pf([ix, iy]);
-      const irisCol = mix(C.iris, "#8d8078", fear);
+      const irisCol = mix(C.iris, mix(C.white, "#8d93a3", .55), fear);
       const topSh = curve([...Up, ...ALM_U.slice().reverse().map(([u, v]) => q(u, lerp(base(u) + v * up, closeY(u), B) + (up + lo) * .16 * (1 - B)))], [0, 6, 7, 13]);
       let ins = fillP(D, mix(C.white, C.s, .04)) + fillP(topSh, C.whiteS, .45)
         + oval(x, y, ir * sq, ir, irisCol)
         + (fear < .9 ? oval(x, y + ir * .28, ir * .72 * sq, ir * .58, mix(C.iris, INK, .18), (1 - fear) * .75) : "")
-        + `<ellipse cx="${R1(x)}" cy="${R1(y)}" rx="${R1(ir * sq)}" ry="${R1(ir)}" fill="none" stroke="${INK}" stroke-width="${R1(Math.max(1.2, lerp(.006, .0038, fear) * k))}"/>`
+        + `<ellipse cx="${R1(x)}" cy="${R1(y)}" rx="${R1(ir * sq)}" ry="${R1(ir)}" fill="none" stroke="${mix(INK, "#77798a", fear)}" stroke-width="${R1(Math.max(1.2, lerp(.006, .0032, fear) * k))}"/>`
         + oval(x, y, prR * sq, prR, "#0b0918")
         + oval(x + ir * .34 * sq, y - ir * .34, Math.max(1.1, ir * .24 * sq), Math.max(1.1, ir * .24), "#f8f4f0", .92);
       out += clip(D, ins);
@@ -553,9 +524,10 @@ function jackUnifiedMouth(env, state) {
   const y0 = cy0 + X.my + .008 * X.ms;
   // Fear (fear=1) anchor: frightened 14..60 px, screaming 85..120 px
   const fSc = lerp(1, .75, sm(20, 75, a));
-  const mhF = lerp(lerp(14, 60, talk), lerp(85, 120, talk), scr) / 443;
-  const mwF = lerp(lerp(68, 58, talk), lerp(112, 104, talk), scr) / 443 * fSc;
-  const yTopF = lerp(lerp(.278, .274, talk), .232, scr) + (cy0 - .29);
+  const mhF = lerp(lerp(30, 66, talk), lerp(98, 116, talk), scr) / 443;
+  const mwF = lerp(lerp(78, 64, talk), lerp(100, 96, talk), scr) / 443 * fSc;
+  const upM = sm(0, 1, pBackOf(o.pitch));
+  const yTopF = lerp(lerp(.262, .25, talk), .222, scr) - lerp(.1, .075, scr) * upM + (cy0 - .29);
   const vCornerF = lerp(1.0, .54, talk), vLoMidF = lerp(.76, 1.0, sm(0, .35, talk));
   const vNormF = Math.max(vCornerF, vLoMidF);
   const Up = [], Lo = [];
@@ -564,15 +536,16 @@ function jackUnifiedMouth(env, state) {
     const x0 = cx0 + u * (u < 0 ? wn : wf) * wide0 * (1 - X.mr * .3 * clamp(mo0 * 12));
     const b0 = y0 + bow0 * (1 - 2 * u * u), f0 = Math.max(0, 1 - u * u) ** .55;
     const up0 = [x0, b0 - f0 * mo0 * share0], lo0 = [x0 - prof * mo0 * .22 * f0, b0 + f0 * mo0 * (1 - share0)];
-    const vUpF = (vCornerF * (au ** 1.85)) / vNormF, vLoF = lerp(vLoMidF, vCornerF, u * u) / vNormF;
-    const vUpS = .64 * (au ** 1.75), vLoS = .64 + .36 * Math.sqrt(Math.max(0, 1 - u * u));
+    const vEndF = vCornerF * (1 - .07 * (1 - talk));
+    const vUpF = (vCornerF * (au ** 2.0) * (1 - .07 * (1 - talk) * (au ** 4))) / vNormF, vLoF = lerp(vLoMidF, vEndF, u * u) / vNormF;
+    const vUpS = .30 * (au ** 3.2), vLoS = .80 + .20 * (1 - au ** 3.2);
     const vUp = lerp(vUpF, vUpS, scr), vLo = lerp(vLoF, vLoS, scr);
     const xUpF = cx0 + u * mwF * .5 * (1 - .06 * scr * (1 - u * u));
     const xLoF = cx0 + u * mwF * .5 * (1 + .06 * scr * Math.sin(Math.PI * au));
     Up.push(Pf([lerp(up0[0], xUpF, fear), lerp(up0[1], yTopF + vUp * mhF, fear)]));
     Lo.push(Pf([lerp(lo0[0], xLoF, fear), lerp(lo0[1], yTopF + vLo * mhF, fear)]));
   }
-  const D = curve([...Up, ...Lo.slice(1, -1).reverse()], [0, N - 1]);
+  const D = curve([...Up, ...Lo.slice(1, -1).reverse()], scr > .5 ? [0, N - 1] : []);
   const cavC = mix(C.mouth, INK, .52), teethC = mix(C.white, C.s, .07);
   const openMid = Math.max(0, Lo[mid][1] - Up[mid][1]);
   // One soft continuous upper teeth strip, no tooth-like tip
@@ -591,14 +564,13 @@ function jackUnifiedMouth(env, state) {
   // Tongue smoothly appears when mouth opens wide
   const mhCur = lerp(mo0, mhF, fear), tOp = sm(.09, .17, mhCur) * fear;
   if (tOp > .02) {
-    const tCol = "#b5524c", tMidY = lerp(Up[mid][1], Lo[mid][1], .66);
-    const tL = [lerp(Lo[1][0], Lo[mid][0], .18), lerp(Lo[1][1], Lo[mid][1], .45)];
-    const tR = [lerp(Lo[N - 2][0], Lo[mid][0], .18), lerp(Lo[N - 2][1], Lo[mid][1], .45)];
-    const tBaseL = [Lo[1][0], Lo[mid][1] + .018 * k], tBaseR = [Lo[N - 2][0], Lo[mid][1] + .018 * k];
-    const tC = curve([tBaseL, tL, [lerp(tL[0], Lo[mid][0], .55), tMidY - .01 * k], [Lo[mid][0], tMidY], [lerp(tR[0], Lo[mid][0], .55), tMidY - .01 * k], tR, tBaseR], [0, 6]);
-    ins += fillP(tC, tCol, tOp)
-      + fillP(curve([tBaseL, [tL[0], lerp(tMidY, Lo[mid][1], .4)], [Lo[mid][0], lerp(tMidY, Lo[mid][1], .45)], [tR[0], lerp(tMidY, Lo[mid][1], .4)], tBaseR], [0, 4]), mix(tCol, INK, .35), .45 * tOp);
-    if (!small) ins += strokeP(lineP([[Lo[mid][0], tMidY + .004 * k], [Lo[mid][0], lerp(tMidY, Lo[mid][1], .72)]]), mix(tCol, INK, .45), Math.max(1.1, li * .45), .65 * tOp);
+    // broad tongue dome + lower teeth strip (k7): both follow the lower lip
+    const tCol = "#a8484a", N1 = N - 1, H = (i, f) => [lerp(Lo[i][0], Lo[mid][0], .06), lerp(Lo[i][1], Up[i][1], f)];
+    const lt0 = lerp(0, .13, scr), dome = [H(1, lt0), H(1, lt0 + .1), H(2, .3), H(3, .4), H(mid, .43), H(5, .4), H(6, .3), H(N1 - 1, lt0 + .1), H(N1 - 1, lt0)];
+    ins += fillP(curve([...dome, ...[6, 5, mid, 3, 2].map((i) => [Lo[i][0], Lo[i][1] + .01 * k])], [0, 8]), tCol, tOp)
+      + (small ? "" : strokeP(lineP([H(3, .34), H(mid, .37), H(5, .34)]), mix(tCol, "#ffffff", .22), Math.max(1.2, li * .9), .5 * tOp));
+    if (scr > .3) ins += fillP(curve([...[0, 1, 2, 3, mid, 5, 6, 7, 8].map((i) => H(i, lt0)), ...Lo.slice().reverse().map((q) => [q[0], q[1] + .01 * k])], [0, 8, 9, 17]), teethC, sm(.3, .6, scr) * tOp)
+      + strokeP(lineP([1, 2, 3, mid, 5, 6, 7].map((i) => H(i, lt0))), INK, Math.max(1.2, li * .7), .8 * tOp);
   }
   // Upper & lower lips + under-lip shadow moving with lower lip and chin
   const [lu, ll] = G.lips.map((v) => v * (1 - .1 * talk) * k);
@@ -766,7 +738,7 @@ function jackStubble(env) {
   for (let i = 0; i < Nlip; i++) {
     const u = (i + .5) / Nlip * 2 - 1, ph = u * 32 + (hash(i * 4.3 + 91) - .5);
     if (seenF(ph) < .12) continue;
-    const y0 = lerp(.23, .185, c.fear * c.scr) + .034 * (u * u) + (hash(i * 2.9 + 50) - .5) * .005;
+    const y0 = lerp(.23, lerp(lerp(.232, .19, c.scr), lerp(.115, .108, c.scr), sm(0, 1, pBackOf(env.o.pitch))), c.fear) + .034 * (u * u) + (hash(i * 2.9 + 50) - .5) * .005;
     const y1 = y0 + (.024 * (tv ? 1.2 : 1)) * (.85 + .3 * hash(i * 6.1));
     dLip += seg(jPt(ph, y0, .015), jPt(ph + u * 2.2, y1, .016));
   }
@@ -896,7 +868,14 @@ export function head(o = {}) {
       const eStart = jeIdx + 13, eEnd = clipBlockEnd(front, eStart), mEnd = clipBlockEnd(front, eEnd);
       const stripEyes = c.fear > 0 || sleepShut, stripMouth = c.fear > 0;
       const keep = (stripEyes ? "" : front.slice(eStart, eEnd)) + (stripMouth ? "" : front.slice(eEnd, mEnd));
-      front = front.slice(0, jeIdx) + "</g>" + keep + front.slice(mEnd);
+      // what br-heads still draws of its own collapsed nose and brows (incl. clipped far brow): fades out with fear, gone at 1
+      let rest = front.slice(mEnd);
+      if (c.fear > 0) {
+        const nEnd = clipBlockEnd(rest, 0), m = rest.slice(nEnd).match(/^(?:<(?:path|ellipse)[^>]*\/>)+/);
+        const bStart = nEnd + (m ? m[0].length : 0), cut = env.a < 76 ? clipBlockEnd(rest, bStart) : bStart;
+        rest = (c.fear < .98 ? `<g opacity="${R1(1 - c.fear)}">${rest.slice(0, cut)}</g>` : "") + rest.slice(cut);
+      }
+      front = front.slice(0, jeIdx) + "</g>" + keep + rest;
     }
     // Cut br-heads zero-radius ear dot(s) right before <!--jf-->; real ears are already placed at <!--jm--> and <!--jf-->
     front = front.replace(EAR_DOT_RE, "");

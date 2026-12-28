@@ -14,3 +14,17 @@
 ## legend-gr-room*.mjs
 - View "fromChairUp" (5, 11): two thin light lines on the door post (x 862, from y 363 of the room drawing) run 100 to 200 px up over the lintel and the beam. They start at the lower edge of the lintel.
 - Mirror near (9): a short thin upright light line crosses the top of the arch at 594, 50 to 110: out.
+
+## legend-gr-scene-d.mjs (seen 28 Dec 22:14; the rest is close to the staging and stays). Pictures: design/stage/d-fix.jpg, code in design/stage/d.mjs
+- **16 A:** Jack's right forearm floats beside an empty sleeve and there are scissors in the picture too early. `handR: null` as in the staging, no scissors in A.
+- **16 B:** the open hand with the ring-shaped line at the wrist and the handles behind it are wrong. Use the tried-out fist (`fist` and s16b2 in d.mjs): the right fist of the kneel pose with its own scissors, rising 160 px from the bottom edge over 10 pictures at `grip16`, blade end behind the tie; glint stays on that blade.
+- **18 A and 17 B:** ribbon shape comes with P-2. In 17 B both ends must end 60 px beside the blades, none lies over a blade.
+- **18 B:** the foot looks like a slipper stuck to the wall. Tried out as s18foot in d.mjs: her own `slump` body behind the chair, clipped at x 396, only hem and foot come out on the carpet.
+- Caption "ended" / "right here." touches Jack's hair: Jack 40 px lower or captions one line at y 210.
+
+## legend-gr-jack-parts (body)
+- Hand at a strongly bent wrist ("cup", "collar" in the stand pose, 18, 9, 23): the outlines of hand and forearm cross and leave a leaf-shaped ring at the wrist. Forearm outline ends under the hand, one closed skin shape.
+- Stand pose, his left shoulder: a small notch with a loose line end in the shirt's outline.
+
+## Jack's head
+- Shot 9 B: the nose line changes sides at yaw -4 in one step. Cure in scene a: the turn starts at yaw -5 (not -1) and never goes above it.

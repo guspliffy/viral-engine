@@ -1,4 +1,4 @@
-// Proof sheet & board harness for Jack's head (HEAD-3: the frightened face lives).
+// Proof sheet & board harness for Jack's head (HEAD-4: the frightened face, last run).
 // Board exports: W, H, FPS, DUR, TIMELINE, CUTS, draw(t) — draws nothing on import.
 // CLI usage (from repo root): node tools/svg2d/lib/legend-gr-jack2-proof.mjs
 import fs from "fs";
@@ -10,8 +10,7 @@ import { head } from "./legend-gr-jack2.mjs";
 const OUT_DIR = path.resolve("out/legend-gr/jack2");
 const CHROME = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
 const DESIGN_DIR = path.resolve("storyboards/series/legend/green-ribbon/design");
-const REF_K7 = path.join(DESIGN_DIR, "ref/k7-body.jpg");
-const REF_K9 = path.join(DESIGN_DIR, "ref/k9-last.jpg");
+const FEAR_PAINTINGS = path.join(DESIGN_DIR, "jack/fear-paintings.jpg");
 
 export const SHOT1_OPTS = { mode: "tv", expr: "asleep", yaw: 35, pitch: -15, roll: -25, light: -1 };
 const K9_BASE = { mode: "tv", expr: "frightened", yaw: 10, pitch: -22, roll: -12, light: -1, look: [-.08, -.38] };
@@ -26,19 +25,23 @@ const COMP_VIEWS = [
   ["Jack2 frightened (k9)", "#4c2c1b", { ...K9_BASE, talk: 0 }],
 ];
 
-const K190_VIEWS = [
-  ["k7 scr 0", "#2c2228", { ...K7_BASE, talk: 0 }],
-  ["k7 scr .85", "#2c2228", { ...K7_BASE, talk: .85 }],
-  ...TALK_VIEWS.map(([l, bg, o]) => [l.replace("frightened ", ""), bg, o]),
-  ...BLINK_VIEWS.map(([l, bg, o]) => [l.replace("frightened ", ""), bg, o]),
-  ...TRANS_VIEWS.map(([l, bg, o]) => [l.replace("warm → frightened ", "w→f "), bg, o]),
+const SHEET_BG = "#3a2d35";
+const SHEET_VIEWS = [
+  ["screaming", { ...K7_BASE, talk: 0 }],
+  ["frightened", { ...K9_BASE, talk: 0 }],
+  ["frightened talk .8", { ...K9_BASE, talk: .8 }],
+  ["warm to frightened .5", { mode: "tv", expr: { from: "warm", to: "frightened", u: .5 }, yaw: 0, pitch: 0, roll: 0, light: -1, look: [0, 0] }],
+  ["frightened front", { mode: "tv", expr: "frightened", yaw: 0, pitch: 0, roll: 0, light: -1, look: [0, 0] }],
+  ["screaming front", { mode: "tv", expr: "screaming", yaw: 0, pitch: 0, roll: 0, light: -1, look: [0, 0] }],
+  ["turned left", { mode: "tv", expr: "frightened", yaw: -28, pitch: -10, roll: 0, light: -1, look: [0, -.12] }],
+  ["warm", { mode: "tv", expr: "warm", yaw: 0, pitch: 0, roll: 0, light: -1, look: [0, 0] }],
 ];
 
 function renderViewSvg(bg, opts, k, dispW, dispH, reset = false) {
   if (reset) BR.resetIds();
-  const s = k / 443;
-  const vw = Math.round(520 * s), vh = Math.round(560 * s);
-  const res = head({ ...opts, x: vw * .5, y: vh * .53, k });
+  const s = k / 420;
+  const vw = Math.round(580 * s), vh = Math.round(590 * s);
+  const res = head({ ...opts, x: vw * .53, y: vh * .52, k });
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${dispW}" height="${dispH}" viewBox="0 0 ${vw} ${vh}"><rect width="${vw}" height="${vh}" fill="${bg}"/>${res.back}${res.front}</svg>`;
 }
 
@@ -82,13 +85,6 @@ function imgDataUri(imgPath) {
   return `data:image/jpeg;base64,${fs.readFileSync(imgPath).toString("base64")}`;
 }
 
-function refCropDataUri(imgPath, crop, dstW, dstH) {
-  const [cx, cy, cw, ch] = crop;
-  const sx = dstW / cw, sy = dstH / ch;
-  return `<div style="width:${dstW}px;height:${dstH}px;overflow:hidden;position:relative;background:#111">`
-    + `<img src="${imgDataUri(imgPath)}" style="position:absolute;left:${-cx * sx}px;top:${-cy * sy}px;transform-origin:0 0;transform:scale(${sx},${sy})"/></div>`;
-}
-
 function panel(title, inner) {
   return `<div style="display:flex;flex-direction:column;background:#1c202a;border:2px solid #394052;border-radius:6px;overflow:hidden">`
     + `<div style="padding:5px 8px;font:600 15px/1.2 system-ui,sans-serif;color:#eef1f6;background:#141820">${title}</div>`
@@ -97,40 +93,17 @@ function panel(title, inner) {
 
 function buildSheetHtml() {
   BR.resetIds();
-  // Row 1: beside k7 and k9 (5 large panels @ k=443)
-  const r1W = 396, r1H = 426;
-  const row1 = `<div style="display:flex;gap:12px;margin-bottom:14px;align-items:flex-start">`
-    + panel("Painting: k7-body (screaming)", refCropDataUri(REF_K7, [315, 420, 315, 338], r1W, r1H))
-    + panel("Jack2: screaming (talk 0)", renderViewSvg(COMP_VIEWS[0][1], COMP_VIEWS[0][2], 443, r1W, r1H))
-    + panel("Jack2: screaming (talk .85)", renderViewSvg(COMP_VIEWS[1][1], COMP_VIEWS[1][2], 443, r1W, r1H))
-    + panel("Painting: k9-last (frightened)", refCropDataUri(REF_K9, [305, 515, 243, 261], r1W, r1H))
-    + panel("Jack2: frightened (k9, talk 0)", renderViewSvg(COMP_VIEWS[2][1], COMP_VIEWS[2][2], 443, r1W, r1H))
+  const cellW = 472, cellH = 480;
+  const topH = 480;
+  const topBlock = `<div style="display:flex;justify-content:center;background:#141820;border:2px solid #394052;border-radius:6px;margin-bottom:14px;padding:8px">`
+    + `<img src="${imgDataUri(FEAR_PAINTINGS)}" style="height:${topH}px;width:auto;display:block"/></div>`;
+  const mkRow = (items) => `<div style="display:flex;gap:12px;margin-bottom:12px;align-items:flex-start">`
+    + items.map(([label, opts]) => panel(label, renderViewSvg(SHEET_BG, opts, 420, cellW, cellH))).join("")
     + `</div>`;
-
-  // Row 2: frightened talk 0, .3, .6, 1 (4 large panels @ k=443)
-  const r2W = 498, r2H = 440;
-  const row2 = `<div style="display:flex;gap:14px;margin-bottom:14px;align-items:flex-start">`
-    + TALK_VIEWS.map(([label, bg, opts]) => panel(label, renderViewSvg(bg, opts, 443, r2W, r2H))).join("")
-    + `</div>`;
-
-  // Row 3: frightened blink 0, .4, .7, 1 (4 large panels @ k=443)
-  const row3 = `<div style="display:flex;gap:14px;margin-bottom:14px;align-items:flex-start">`
-    + BLINK_VIEWS.map(([label, bg, opts]) => panel(label, renderViewSvg(bg, opts, 443, r2W, r2H))).join("")
-    + `</div>`;
-
-  // Row 4: warm to frightened 0, .25, .5, .75, 1 (5 large panels @ k=443)
-  const row4 = `<div style="display:flex;gap:12px;margin-bottom:14px;align-items:flex-start">`
-    + TRANS_VIEWS.map(([label, bg, opts]) => panel(label, renderViewSvg(bg, opts, 443, r1W, r1H))).join("")
-    + `</div>`;
-
-  // Row 5: all once at k=190 (15 compact panels)
-  const sW = 128, sH = 140;
-  const row5 = `<div style="display:flex;gap:6px;align-items:flex-start">`
-    + K190_VIEWS.map(([label, bg, opts]) => panel(`${label} (190)`, renderViewSvg(bg, opts, 190, sW, sH))).join("")
-    + `</div>`;
-
-  const html = `<!doctype html><html><body style="margin:0;padding:16px;background:#10131a;font-family:system-ui,sans-serif">${row1}${row2}${row3}${row4}${row5}</body></html>`;
-  return { html, w: 2080, h: 2040 };
+  const row1 = mkRow(SHEET_VIEWS.slice(0, 4));
+  const row2 = mkRow(SHEET_VIEWS.slice(4, 8));
+  const html = `<!doctype html><html><body style="margin:0;padding:16px;background:#10131a;font-family:system-ui,sans-serif">${topBlock}${row1}${row2}</body></html>`;
+  return { html, w: 1972, h: 1580 };
 }
 
 if (process.argv[1]?.replace(/\\/g, "/").endsWith("legend-gr-jack2-proof.mjs")) {
