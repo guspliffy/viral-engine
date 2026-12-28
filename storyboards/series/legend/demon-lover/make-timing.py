@@ -33,6 +33,10 @@ S = [
  (23, "THREETWOONE", "candle", 4.4, 0, [], [("A", 0), ("B", 2.0)]),
  (24, "STOPPED", "candle", 3.8, 1.35, [("L33", .8)], [("A", 0), ("B", ("after", "L33", .2))]),
  (25, "KNOCKING", "candle", 5.6, 3.9, [("L34", .7)], [("A", 0), ("BLACK", ("after", "L34", 3.3))])]
+# two endings (Jonny, 28 Dec 2026: "the bubbles stopped" feels like the end). ENDING=stopped: the film stops on that sentence. ENDING=knocking: a knock falls on her still face at once, then the last sentence.
+ENDING = os.environ.get("ENDING", "stopped")
+S = S[:23] + ([(24, "STOPPED", "candle", 0, 1.25, [("L33", .8)], [("A", 0), ("BLACK", ("after", "L33", .75))])] if ENDING == "stopped" else
+ [(24, "STOPPED", "candle", 0, .92, [("L33", .8)], [("A", 0)]), (25, "KNOCKING", "candle", 0, 2.55, [("L34", .12)], [("A", 0), ("BLACK", ("after", "L34", 2.05))])])
 F = lambda t: round(round(t * 30) / 30, 4)
 lines = {l[0]: l for l in json.load(open(HERE + "/lines.json"))["lines"]}
 def take(i):   # -> dur, voiced runs, words (all relative to the take's start)
@@ -97,7 +101,7 @@ cues = dict(knock1=kn(.0), look1=f0(1, "B") + .35, latch2=[f0(2, "B") + .15, f0(
  rip7=[T0[7] + .15, T0[7] + .65], blow7=f0(7, "D") + .45, dark7=f0(7, "D") + .55, blow8=[T0[8] + .1, f0(8, "C")], eye8=[wd("L12", 6) - .1, wd("L12", 8) + .1], crack9=f0(9, "D") + .25, go10=[T0[10] + .35, T1[10]], warm11=[f0(11, "B"), f0(11, "C")], jump12=f0(12, "B") + .25, run12=[f0(12, "C"), T1[12]],
  kiss13=[f0(13, "B") + .3, f0(13, "B") + .9], wake13=f0(13, "C") - .15, open14=[T0[14] + .1, T0[14] + .8], part14=[f0(14, "B") + .05, f0(14, "B") + 1.1], back14=[f0(14, "C") + .1, T1[14] - .1], step15=T0[15] + .45, gone15=[f0(15, "B") + .1, f0(15, "B") + .9], turn16=[T0[16] + .9, f0(16, "B") + .35] if False else [f0(16, "B") - .1, f0(16, "B") + .5], hoof16=f0(16, "B") + .62, show16=[f0(16, "C") + .05, f0(16, "C") + .75],
  rise17=[T0[17], T0[17] + 1.2], grab17=[f0(17, "B") - .55, f0(17, "B") + .1], snap17=f0(17, "B") + .3, deck17=f0(17, "C") + .05, cut17=T1[17], home18=f0(18, "B"), knock19=kn(T0[19]), tremble20=[T0[20], T1[20]], pull22=f0(22, "B") + .15,
- fist23=[T0[23] + .1, T0[23] + .75, T0[23] + 1.6, T0[23] + 2.75], bub23=[T0[23] + .35, T0[23] + 1.35, T0[23] + 2.5], last23=T0[23] + 2.5, still24=T0[24], knock25=[round(vo("L34") + .95 + .72 * i, 3) for i in range(3)], black=f0(25, "BLACK"))
+ fist23=[T0[23] + .1, T0[23] + .75, T0[23] + 1.6, T0[23] + 2.75], bub23=[T0[23] + .35, T0[23] + 1.35, T0[23] + 2.5], last23=T0[23] + 2.5, still24=T0[24], **(dict(black=f0(24, "BLACK")) if ENDING == "stopped" else dict(knock24=[vo("L33") + .36], knock25=[vo("L34") + .42, vo("L34") + 1.14], black=f0(25, "BLACK"))))
 cues = {k: [round(x, 3) for x in v] if isinstance(v, list) else round(v, 3) for k, v in cues.items()}
 json.dump(dict(_about="1x board clock; posted = 1x / 1.08. make-timing.py. Tightened takes in out/legend-dl/vo. Lines listed in draft have no voice yet: guessed.", draft=draft, end=END, black=cues["black"], cues=cues, shots=sh, lines=L), open(HERE + "/timing.json", "w"), indent=1, ensure_ascii=False)
 print("end", END, "posted", round(END/1.08, 2), "draft lines", len(draft)); print(" ".join(f"{q['shot']}:{q['t0']}({round(q['t1']-q['t0'],2)})" for q in sh))

@@ -123,7 +123,8 @@ C[23] = (t, x) => {
 };
 const still = (o = {}) => ({ expr: "drowned", look: [-.45, .55], roll: 8, ...o });
 C[24] = (t, x) => {
-  if (x.framing === "A") { const w = JANE_OUT(x.t0 + x.s * .35, still()); return cam(last(t, { out: w.svg }) + night(.6, 700, 620, 900), [752, 600], 2.7 + .25 * x.fu); }
+  if (x.framing === "A") { const w = JANE_OUT(x.t0 + x.s * .35, still()), K24 = x.cue.knock24 ?? [], kn = knock(t, K24);   // a knock while she floats still: nobody moved a hand
+    return cam(last(t, { out: w.svg, over: K24.map((k) => ST.rings([905, 800], (t - k) / .8, 1.5) + ST.rings([905, 800], (t - k - .05) / .8, 1.4)).join("") }) + night(.6, 700, 620, 900), [752, 600], 2.7 + .25 * x.fu, ...shake(t, 5 * kn.hit)); }
   const w = P({ who: "jane", x: 262, y: 800, k: 500, yaw: 80, t: x.t0 + x.s * .35, float: 1, ...still({ look: [.6, .1], roll: 0 }), flow: [-.8, -.5], legs: false, water: { m: "#fff8e8", to: "#0e4a48", a: .1 }, hands: { R: { at: [470, 1290], z: .5, pose: "flat", aim: [.15, -1, 0], palm: "us", view: "palm" }, L: { free: true } } });
   const T = P({ who: "tom", x: 800, y: 830, k: 500, yaw: -86, pitch: 16, t, expr: { name: "broken", shut: 1 }, tear: 1, legs: false, hands: { L: { at: [612, 1290], z: .5, pose: "flat", aim: [-.15, -1, 0], palm: "away", view: "back" }, R: { free: true } } });
   return cam(side(t, { left: w.svg, right: T.svg, crack: 1 }) + glow(960, 1500, 900, "#ff9c40", .36) + night(.5, 540, 850, 1200), [540, 920], 1.03 + .05 * x.fu);

@@ -1,8 +1,8 @@
 {
  "_about": "1x board clock; posted = 1x / 1.08. make-timing.py. Tightened takes in out/legend-dl/vo. Lines listed in draft have no voice yet: guessed.",
  "draft": [],
- "end": 114.4667,
- "black": 113.667,
+ "end": 108.3333,
+ "black": 107.833,
  "cues": {
   "knock1": [
    0.0,
@@ -124,12 +124,7 @@
   ],
   "last23": 103.167,
   "still24": 105.067,
-  "knock25": [
-   111.317,
-   112.037,
-   112.757
-  ],
-  "black": 113.667
+  "black": 107.833
  },
  "shots": [
   {
@@ -615,38 +610,19 @@
   {
    "shot": 24,
    "t0": 105.0667,
-   "t1": 108.8667,
+   "t1": 108.3333,
    "mood": "candle",
    "view": "STOPPED",
    "framings": [
     [
      "A",
      105.0667,
-     107.3
-    ],
-    [
-     "B",
-     107.3,
-     108.8667
-    ]
-   ]
-  },
-  {
-   "shot": 25,
-   "t0": 108.8667,
-   "t1": 114.4667,
-   "mood": "candle",
-   "view": "KNOCKING",
-   "framings": [
-    [
-     "A",
-     108.8667,
-     113.6667
+     107.8333
     ],
     [
      "BLACK",
-     113.6667,
-     114.4667
+     107.8333,
+     108.3333
     ]
    ]
   }
@@ -2361,36 +2337,6 @@
      "stopped.",
      106.545,
      107.05
-    ]
-   ]
-  },
-  "L34": {
-   "who": "N",
-   "text": "The knocking didn't.",
-   "at": 109.567,
-   "dur": 0.98,
-   "voEnd": 110.367,
-   "voiced": [
-    [
-     109.587,
-     110.367
-    ]
-   ],
-   "words": [
-    [
-     "The",
-     109.587,
-     109.724
-    ],
-    [
-     "knocking",
-     109.724,
-     110.141
-    ],
-    [
-     "didn't.",
-     110.141,
-     110.367
     ]
    ]
   }
