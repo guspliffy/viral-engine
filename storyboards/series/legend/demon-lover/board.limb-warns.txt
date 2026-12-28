@@ -5,4 +5,3 @@ intended S10 FOOT_UP jane.L feet are below the picture edge
 intended S13 WRIST_BEND tom.L asleep, both fists rest on the axe haft on his knees
 intended S14 FOOT_UP jane.L feet are below the picture edge
 intended S15 FOOT_UP jane.R feet are below the picture edge
-intended S10 FOOT_UP jane.R feet are below the picture edge
