@@ -205,7 +205,7 @@ tender(9, "L11", Q["wipe9"], -17, -27)
 # ==== 10: near, bright, through the fence; as he turns round it stumbles, THE BLOW; it goes on merry, but wrong
 t = Q["turn10"]
 def stumble(c): [c.note(i, n, t - S(10) - d, .3, g=g, glide=gl, att=.002, rel=.1, loud=True, pan=p) for i, n, d, g, gl, p in (("lut", "Ab4", .24, .8, -1.5, -.1), ("lut", "Db5", .15, .7, -2, -.2), ("flu", "Eb6", .26, .35, -3, .25), ("lut", "E4", .07, .8, -2, 0))]
-wedding("10 WEDDING, near", S(10, .005), t, [(S(10, .005), t, 0, -12.5, .004, .012)], extra=stumble)
+wedding("10 WEDDING, near", S(10, .005), t, [(S(10, .005), FR(10, "A"), 1700, -18, .004, .012), (FR(10, "A") - .008, t, 0, -12.5, .008, .012)], extra=stumble)
 HIT("10 HE TURNS ROUND", t, t + .62, -8.5, top=("Eb4", "A4", "Bb4", "E5"), damp=.3, dense=1.6)
 a = t + .42; wedding("10 it goes on, wrong", a, S(11), [(a, S(11), 0, -14, .01, .012)], bar0=4, wrong={"A": "Ab", "Bb": "B"}, sharp=.35)
 # ==== 11: she runs to tell her; a happy little run; then nothing: "...Yes. Soon."
@@ -217,7 +217,7 @@ c.note("flu", "D6", .60, .42, g=.22, swell=(.8, 1), att=.02, rel=.1, pan=.2); c.
 o, bk = Q["off12"], Q["back12"]; wedding("12 WEDDING, calm", S(12, .06), o, [(S(12, .06), o, 1400, -19, .03, .006)], q=.56, drums=.3, bells=.4)
 HIT("12 THE HAIR COMES OFF", o, o + .30, -11.5, top=("A5", "Bb5", "E5", "F5"), low=("C2", "Db2"), drum=.6, damp=.12, dense=1.6)
 s = Seg("12 high strings, wrong", o, 0, -16, stop=bk + .05, damp=.05); d = bk + .05 - o; [s.note(i, n, o, d, g=g, swell=(1.1, .8), glide=gl, loud=True, att=.004, rel=.03, hum=False, pan=p) for i, n, g, gl, p in (("vln", "Bb5", .5, 1.2, -.4), ("vln", "B5", .5, -.9, .4), ("vno", "F6", .3, .5, 0), ("psb", "E5", .3, -.6, .2))]; s.end()
-a, z = bk, Q["scream13"]; s = Seg("12 a low cello", a, 0, -16.5, stop=min(z, S(13, .25)), damp=.2, pres=1.4); d = (min(z, S(13, .25)) - a) / 3
+a, z = bk, Q["scream13"]; s = Seg("12 a low cello", a, 0, -16.5, stop=min(z, Q["scream13"] - .1), damp=.2, pres=1.4); d = (min(z, Q["scream13"] - .1) - a) / 3
 for k, (n, gl) in enumerate((("D2", -.4), ("C2", -.4), ("Db2", -1.6))): s.note("vcs", n, a + k * d, d + .08, g=.75, swell=(.6, .95), glide=gl, loud=True, att=.09, rel=.12, hum=False, pan=-.1); s.note("cbs", n, a + k * d, d + .08, g=.45, swell=(.6, .95), glide=gl, att=.1, rel=.12, hum=False, pan=.1)
 s.end(); wedding("12 WEDDING, far", bk + .3, z, [(bk + .3, z, 850, -27, .6, .006)], bar0=4, drums=.7)
 # ==== 13: the baby screams: one low blow, then nothing.  14: the wedding is over; one single pluck as she says it

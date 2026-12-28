@@ -5,30 +5,30 @@ import json, os, wave, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../..")
 SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-legend/oiwa/vo"; OUT = ROOT + "/out/legend-oi/vo"; os.makedirs(OUT, exist_ok=True)
-GAP = {"L03": [0.3], "L04": [0.4, 0.4, 0.25], "L08": [0.3], "L09": [0.35], "L10": [0.25, 0.5], "L11": [0.4], "L13": [0.4], "L15": [0.5], "L16": [0.35], "L19": [0.55], "L23": [0.4], "L24": [0.25], "L27": [0.6, 0.6], "L28": [0.45]}
+GAP = {"L03": [0.3], "L04": [0.4, 0.4, 0.25], "L08": [0.3], "L09": [0.35], "L10": [0.25, 0.5], "L11": [0.4], "L13": [0.4], "L15": [0.5], "L16": [0.35], "L19": [0.4, 0.35], "L20": [0.4], "L32": [0.2], "L34": [0.2], "L37": [0.2, 0.4], "L38": [0.4], "L23": [0.4], "L24": [0.25], "L27": [0.6, 0.6], "L28": [0.45]}
 # shot: (n, view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, d) | ("line", line, d) | ("after", line, s))])
 S = [
  (1, "FACE", "lamp", 2.1, .35, [("L01", .06)]), (2, "HIDE", "lamp", 2.1, .35, [("L02", .15)]), (3, "LIE", "lamp", 1.7, .4, [("L03", .22)]),
  (4, "RUB", "lamp", 5.0, .65, [("L04", .2)], [("A", 0), ("B", ("word", "L04", 8, -.3))]),
- (5, "NO", "lamp", 3.4, .8, [("L05", .15), ("L06", .95)], [("A", 0), ("B", ("after", "L05", .1))]),
- (6, "SHADOW", "lamp", 3.0, .6, [("L07", .3)]),
+ (5, "NO", "lamp", 3.4, .8, [("L31", .1), ("L05", .12), ("L06", .95)], [("A", 0), ("B", ("after", "L05", .1))]),
+ (6, "SHADOW", "lamp", 3.0, .45, [("L07", .3), ("L32", .3)], [("A", 0), ("B", ("line", "L32", -.1))]),
  (7, "DOOR", "lamp", 5.6, .45, [("L08", .2), ("L09", .25)], [("A", 0), ("B", ("line", "L09", -.1)), ("C", ("word", "L09", 5, -.12))]),
- (8, "THREAT", "lamp", 4.6, .6, [("L10", .35)], [("A", 0), ("B", ("word", "L10", 8, -.15))]),
+ (8, "THREAT", "lamp", 4.6, .6, [("L33", .15), ("L10", .2)], [("A", 0), ("B", ("word", "L10", 8, -.15))]),
  (9, "THUMB", "lamp", 3.8, 1.2, [("L11", .55)], [("A", 0), ("B", ("word", "L11", 1, .75))]),
- (10, "GAP", "yard", 4.4, 1.5, [("L12", 1.15)], [("A", 0), ("B", ("line", "L12", .05)), ("C", ("after", "L12", .35))]),
- (11, "TELL", "lamp", 6.0, .9, [("L13", .4), ("L14", .12), ("L15", 1.75)], [("A", 0), ("B", ("line", "L14", -.08)), ("C", ("after", "L14", .3)), ("D", ("after", "L14", 1.25))]),
+ (10, "GAP", "yard", 4.4, 1.4, [("L34", .15), ("L12", .55)], [("WIDE", 0), ("A", ("word", "L34", 6, -.12)), ("B", ("line", "L12", .05)), ("C", ("after", "L12", .35))]),
+ (11, "TELL", "lamp", 6.0, .9, [("L35", .1), ("L13", .25), ("L14", .12), ("L15", 1.75)], [("WIDE", 0), ("A", ("line", "L13", -.35)), ("B", ("line", "L14", -.08)), ("C", ("after", "L14", .3)), ("D", ("after", "L14", 1.25))]),
  (12, "COMB", "lamp", 7.4, 3.9, [("L16", .2)], [("A", 0), ("B", ("after", "L16", .75)), ("C", ("after", "L16", 2.35))]),
- (13, "BABY", "lamp", 4.4, .5, [("L17", 2.55)], [("A", 0), ("B", ("line", "L17", -.35))]),
- (14, "GLASS", "lamp", 6.2, 1.1, [("L18", 3.7)]),
- (15, "CREAM", "yard", 5.0, .8, [("L19", .7)], [("A", 0), ("B", ("word", "L19", 5, -.3))]),
- (16, "CLOTH", "blue", 5.6, .7, [("L20", .5)], [("A", 0), ("B", ("word", "L20", 5, -.1))]),
+ (13, "BABY", "lamp", 4.4, .5, [("L36", .1), ("L17", 1.75)], [("A", 0), ("B", ("line", "L17", -.35))]),
+ (14, "GLASS", "lamp", 6.2, .75, [("L18", 3.7)]),
+ (15, "CREAM", "yard", 4.6, .5, [("L19", .25)], [("A", 0), ("B", ("word", "L19", 12, -.35))]),
+ (16, "CLOTH", "blue", 4.8, .45, [("L20", .5)], [("A", 0), ("B", ("word", "L20", 5, -.12))]),
  (17, "VEIL", "red", 5.6, 1.15, [("L21", .2), ("L22", .55)], [("A", 0), ("B", ("line", "L22", -.45)), ("C", ("after", "L22", .15))]),
- (18, "SWORD", "red", 3.6, 0, [], [("A", 0), ("B", 1.0), ("C", 1.6)]),
- (19, "ONLYHIM", "blue", 5.2, 1.4, [("L23", .75), ("L24", .1)], [("A", 0), ("B", ("line", "L24", -.05)), ("C", ("after", "L24", .15))]),
+ (18, "SWORD", "red", 3.6, .4, [("L37", .1)], [("A", 0), ("B", ("word", "L37", 4, -.1)), ("C", ("word", "L37", 7, -.1))]),
+ (19, "ONLYHIM", "blue", 5.2, 1.4, [("L38", .1), ("L23", .4), ("L24", .1)], [("WIDE", 0), ("A", ("word", "L38", 3, -.12)), ("B", ("line", "L24", -.05)), ("C", ("after", "L24", .15))]),
  (20, "LANTERN", "blue", 4.6, 0, [], [("A", 0), ("B", 1.4), ("C", 3.1)]),
- (21, "AGAIN", "blue", 3.6, .75, [("L25", .12), ("L26", .6)], [("A", 0), ("B", .55)]),
- (22, "YES", "blue", 3.4, .8, [("L27", .55)]),
- (23, "THUMB2", "blue", 3.4, .85, [("L28", .6)]),
+ (21, "AGAIN", "blue", 3.3, .4, [("L25", .12), ("L26", .6)], [("A", 0), ("B", .55)]),
+ (22, "YES", "blue", 2.8, .4, [("L27", .4)]),
+ (23, "THUMB2", "blue", 2.9, .45, [("L28", .5)]),
  (24, "CHEEK", "blue", 3.4, 2.0, [("L29", .35)], [("A", 0), ("BLACK", ("after", "L29", 1.1))])]
 F = lambda t: round(round(t * 30) / 30, 4)
 lines = {l[0]: l for l in json.load(open(HERE + "/lines.json"))["lines"]}
@@ -89,9 +89,9 @@ for s in S:
 END = t0
 T0 = {q["shot"]: q["t0"] for q in sh}; T1 = {q["shot"]: q["t1"] for q in sh}; f0 = lambda n, name: next(q[1] for s_ in sh if s_["shot"] == n for q in s_["framings"] if q[0] == name); wd = lambda i, n: L[i]["words"][n][1]; vo = lambda i: L[i]["voEnd"]
 # CUES: one list for picture and sound (board seconds)
-cues = dict(hide2=[T0[2]+.35, T0[2]+1.25], slip4=T0[4]+1.3, slip4b=f0(4, "B")+.9, shake5=[f0(5, "B")+.1, T1[5]], low6=[T0[6]+.7, T0[6]+2.6], jar7=f0(7, "C")+.3, wipe9=wd("L11", 0)+.35, turn10=f0(10, "B")+.55,
- jump11=f0(11, "B")+.1, fall11=f0(11, "C")+.34, off12=f0(12, "B")+.35, back12=f0(12, "C"), scream13=T0[13]+1.05, silence14=[T0[14], L["L18"]["at"]], say14=L["L18"]["at"], fall15=T0[15]+1.6, hand15=f0(15, "B")+.34, cloth16=T0[16]+.4, crawl16=[T0[16]+.3, T1[16]],
- lift17=T0[17]+.5, stare17=f0(17, "C"), face18=T0[18], sword18=f0(18, "B"), floor18=f0(18, "C"), see19=T0[19]+.6, scream19=f0(19, "B")+.1, raise19=f0(19, "C")+.2, tear20=T0[20]+.35, grab20=f0(20, "B")+.25, eye20=f0(20, "C")+.45, dark21=[T0[21], f0(21, "B")], reach23=T0[23]+.5, slip24=T0[24]+.75, scream24=wd("L29", 4), black=f0(24, "BLACK"))
+cues = dict(hide2=[T0[2]+.35, T0[2]+1.25], slip4=T0[4]+1.3, slip4b=f0(4, "B")+.9, shake5=[f0(5, "B")+.1, T1[5]], low6=[T0[6]+.7, T0[6]+2.6], say8=L["L10"]["at"], jar7=f0(7, "C")+.3, wipe9=wd("L11", 0)+.35, turn10=f0(10, "B")+.55,
+ jump11=f0(11, "B")+.1, fall11=f0(11, "C")+.34, off12=f0(12, "B")+.35, back12=f0(12, "C"), scream13=vo("L36")+.12, silence14=[T0[14], L["L18"]["at"]], say14=L["L18"]["at"], fall15=wd("L19", 8), hand15=f0(15, "B")+.34, cloth16=T0[16]+.4, crawl16=[T0[16]+.3, T1[16]],
+ lift17=T0[17]+.5, stare17=f0(17, "C"), face18=T0[18], sword18=f0(18, "B"), floor18=f0(18, "C"), see19=max(f0(19, "A")+.6, L["L23"]["at"]-.15), scream19=f0(19, "B")+.1, raise19=f0(19, "C")+.2, tear20=T0[20]+.35, grab20=f0(20, "B")+.25, eye20=f0(20, "C")+.45, dark21=[T0[21], f0(21, "B")], reach23=T0[23]+.5, slip24=T0[24]+.75, scream24=wd("L29", 4), black=f0(24, "BLACK"))
 cues = {k: [round(x, 3) for x in v] if isinstance(v, list) else round(v, 3) for k, v in cues.items()}
 json.dump(dict(_about="1x board clock; posted = 1x / 1.08. make-timing.py. Tightened takes in out/legend-oi/vo. Lines listed in draft have no voice yet: guessed.", draft=draft, end=END, black=cues["black"], cues=cues, shots=sh, lines=L), open(HERE + "/timing.json", "w"), indent=1, ensure_ascii=False)
 print("end", END, "posted", round(END/1.08, 2), "draft lines", len(draft)); print(" ".join(f"{q['shot']}:{q['t0']}({round(q['t1']-q['t0'],2)})" for q in sh))
