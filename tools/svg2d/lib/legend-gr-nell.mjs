@@ -7,14 +7,18 @@
 //          yaw,             0 faces us, + turns to screen right, 180 from behind
 //          pose,            see POSES (what is drawn so far; any other name throws)
 //                           "walk" + step: 1 = one full stride, any number (front leg changes at .5) · "bend" + bend 0..1: from upright behind his chair to arched
-//                           over him (use 0 to .1 and .7 to 1 until the in-between is redrawn) · "hug": bent over him from behind, arms round him (shots 21, 22, 33, 34)
+//                           over him (go through .3 to .6 quickly, never hold it there: the collar stands out in two points) · "hug": bent over him from behind, arms round him (shots 21, 22, 33, 34)
 //          handL, handR,    HER left (ring) and right hand: [px, py] or { at, pose: "open" | "pull" | "cup" | "limp", dir }, null = hangs by itself.
 //                           hands: [L, R] or { L, R } works too. "grip" = closed round his wrist, dir = direction of his forearm, only in pose "hug";
-//                           elsewhere "grip", and everywhere "clasp", are drawn as "pull"
+//                           elsewhere it is drawn as "pull". Only in pose "stand" with the head on: "clasp" = both hands at the bow,
+//                           "cheek" = her head rests in this hand (tilt the head to the same side); both find their place without at
 //          lean,            degrees she leans further towards her hands
 //          head: { mode,    "on" | "side" | "held" (off the neck between her hands at x, y; shot 12) | "off" (see HEAD_MODES), or the bare string
 //                  x, y,    centre of the head in px, placed exactly; else it hangs or sits by itself
-//                  yaw, pitch, tilt (= roll, + clockwise), look: [px, py] on the screen, talk 0..1, face (see FACES), swing: { x, y, roll } },
+//                  yaw, pitch, tilt (= roll, + clockwise), look: [px, py] on the screen, talk 0..1, swing: { x, y, roll } },
+//                  face,    see FACES, or on the way between two: { from: "tender", to: "plead", mouth: 0..1, eyes: 0..1 } (let the mouth go first)
+//                  lids: 0..1 closed,   tear: { eye: "L" | "R", run: 0..1 } falls straight down on the screen, her own left or right eye
+//                  yaw of the head: 0 to 50 or 82 to 90; between them the side hair fades over and must not be held on screen
 //                  behind: true  the hanging head lies in the layer back, behind skirt and arm (shot 15 A); leave it out when it swings out beside her hip (15 B)
 //          ribbon: { slack, drop },   drop = free ribbon from collar to bow in k: 2.1 behind her hip (walk), .5 beside his ear (bend)
 //          light: { from: [px, py], a },
@@ -23,7 +27,8 @@
 //          roomTip,         degrees the room is tipped: turns the whole figure round x, y. Hands and head points are given in the untipped room
 //          owner })         name in the limb checks
 //   -> { back, front, hands, head, svg, miss, handL, handR, collar, chin, eyes, at }     back = behind him, hands = over his tie, head = head, hair, ribbon
-//   nellHead({ x, y, k, yaw, pitch, tilt, look: [px, py], talk, hair: "hang" | "floor", ribbon: "bow" | "hang" | "floor" | "none", ground, light, past, flat })
+//   nellHead({ x, y, k, yaw, pitch, tilt, look: [px, py], talk, face, lids, tear, hair: "hang" | "floor", hairOver: 0..1 (floor hair over her face, 1 = hidden),
+//              ribbon: "bow" | "hang" | "floor" | "none", ground: y of the floor (about y + .6 k at tilt -48, y + .32 k at tilt -67), light, past, flat })
 //   -> { back, front, svg, at }     swing(track, t) -> { x, y, roll }     nellRibbon({ from, to, k, slack }) -> svg
 // ===================================================================
 import * as GR from "./legend-gr-look.mjs";
@@ -34,7 +39,7 @@ import { nib } from "./legend-gr-nell/ink.mjs";
 
 export const POSES = ["stand", "kneelPull", "walk", "bend", "hug"];
 export const HEAD_MODES = ["on", "side", "held", "off"];
-export const FACES = ["tender"];
+export const FACES = ["tender", "plead", "fear", "cry", "tired", "dead"];
 export const swing = body.swing;
 
 // ---- light of the room: her colours are the paintings' under "tv"; in another mood each is multiplied by what that mood does to its material
@@ -72,14 +77,14 @@ function finish(layers, flat, tip) {
 }
 
 // ---- the film's words -> hers
-const HAND = { clasp: "pull" };
-const hand = (h, hug) => { if (!h) return null; if (Array.isArray(h)) return { at: h, pose: "open" }; const pose = h.pose ?? "open"; return { ...h, pose: pose === "grip" && !hug ? "pull" : HAND[pose] ?? pose }; };
+const checkFace = (face) => { for (const f of typeof face === "object" ? [face.from, face.to] : [face]) if (!FACES.includes(f)) throw new Error(`nell: face "${f}" is not drawn yet (${FACES.join(", ")})`); };
+const hand = (h, hug) => { if (!h) return null; if (Array.isArray(h)) return { at: h, pose: "open" }; const pose = h.pose ?? "open"; return { ...h, pose: pose === "grip" && !hug ? "pull" : pose }; };
 function translate(o) {
   const [L, R] = Array.isArray(o.hands) ? o.hands : [o.hands?.L, o.hands?.R];
   const h = typeof o.head === "string" ? { mode: o.head } : { mode: "on", ...o.head }, face = h.face ?? "tender";
   if (!POSES.includes(o.pose)) throw new Error(`nell: pose "${o.pose}" is not drawn yet (${POSES.join(", ")})`);
   if (!HEAD_MODES.includes(h.mode)) throw new Error(`nell: head mode "${h.mode}" is not drawn yet (${HEAD_MODES.join(", ")})`);
-  if (!FACES.includes(face)) throw new Error(`nell: face "${face}" is not drawn yet (${FACES.join(", ")})`);
+  checkFace(face);
   const head = { ...h, ...(h.swing ?? {}) }; delete head.swing;
   const roll = h.tilt ?? h.roll; if (roll != null) head.roll = roll;
   const light = { ...o.light, from: [o.light.from[0] - o.x, o.light.from[1] - o.y + 3 * o.k] };   // hers is a direction
@@ -105,7 +110,7 @@ function log(o, at, owner) {
   for (const s of ["L", "R"]) {
     const h = o["hand" + s], W = at["wrist" + s], G = at["grip" + s], d = s === "L" ? 1 : -1, len = Math.hypot(G[0] - W[0], G[1] - W[1]) || 1, fist = h?.pose === "pull" || h?.pose === "grip";
     // drawn length from wrist to fingertip, in head heights: her far fist in the pull is the big one, all others are small on purpose, as painted
-    const size = o.pose === "kneelPull" && fist && s === "R" ? .58 : fist ? .45 : { cup: .46, open: .41 }[h?.pose] ?? .37;
+    const size = o.pose === "kneelPull" && fist && s === "R" ? .58 : fist ? .45 : { cup: .46, open: .41, cheek: .46, clasp: .35 }[h?.pose] ?? .37;
     const tip = [0, 1].map((i) => W[i] + (G[i] - W[i]) / len * size * k);
     // no cuff and no glove: the sleeve is rolled at the elbow, forearm and hand are one bare shape
     logArm({ owner: `${owner}.${s}`, shoulder: at["shoulder" + s], elbow: at["elbow" + s], wrist: W, headH: k, headW: .8 * k, handLen: size * k, sleeveW: .27 * k, midX: at.waist[0], side, under: d * sn > .02 || !!h?.behind, holding: fist, real: [1.3, 1.21] });
@@ -129,6 +134,7 @@ export function nellHead(o0 = {}) {
     return o;
   };
   const o = conv(o0); if (o0.past) o.past = (s) => conv(o0.past(s));
+  checkFace(o.face ?? "tender");
   const h = skull.nellHead(o), [back, front] = finish([h.back, h.front], o0.flat);
   return { back, front, svg: back + front, at: h.at };
 }
