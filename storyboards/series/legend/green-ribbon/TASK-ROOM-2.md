@@ -68,3 +68,15 @@ Drawers, table, chairs, cloth, plates stay in place. Pictures: s3-room.jpg and `
 6. **Television, three small things only:** the outer corners of the bevelled frame on the right are 1423,433 and 1424,719, so that the right face is 7 px wide and visible; corner radius 9. Frame colours greyer: top #56719c, left #6479a0, bottom #86a5cb, right #46587a, surround #262b40 with a violet sheen. Snow: grains one size smaller, half as many large blue gaps.
 7. **Mirror, two small things only:** the filled spindle shapes under the dashes go, only the dashes stay, twice as many, thinning out at both ends. The two bright points are 14 high and 3 wide and lie ON the light line.
 Sheet as in E and D2. One round of corrections.
+
+## J2. The whole room, last touch, ONE edit and one look (only what J has not already solved): OWN the room files, all as J left them
+Accepted, stays: the arrangement, chair, set, mirror frame, table, all places. Numbers are pixels of s3-room.jpg (1536 by 1024), measured.
+1. **Wallpaper: our first numbers were wrong, these count.** Columns every 32 px; in one column a motif every 94 px; the next column sits half a step (47) lower, and the rows sink 7 px per column to the right. A motif is 34 high and 21 wide: four lozenges, each 13 high and 7 wide, 3 px of wall between them. Lozenge #924a45, left wall all the same strength, right of the television #5e2a2c. Wall #43131c with fine grain #320c13 to #521a24; no vertical stripes.
+2. **Carpet light: no strips with an edge.** Drop the flat violet band under the sparkles. Fourteen to eighteen long thin tufts of short strokes (each stroke 8 to 20 long, 1 to 2 high, all lying along the ray), starting together at 1290,840 and opening to 700,740 and 640,1010; they differ in length and overlap near the set, their far ends dissolve. Near the set #92a8dc on #584770, half way #746291, far #572435 = the bare carpet. Between two tufts the carpet #39111b stays visible.
+3. **Carpet in front** #43151d, tufts #2b0c12 to #62232d, strokes a third as large as now; no pink.
+4. **Chair seat, side to the set** (560,740 to 710,850): short strokes #838dad along the front edge and over the cushion, cloth #653d2f between them.
+5. **Morning**: no grey veil over the picture. Dark places stay dark (hallway #140d12, kitchen the same); only what the window would reach becomes brighter and cooler. Beige and cream things stay below #d8c4b4.
+6. **Dinner**: the round glow in the dark beside the door goes. Warm light only on table cloth, plates, chair backs and as a soft oval on the floor below the table; the source is a hanging lamp over the table, bottom edge of the shade at 1000,300, shade 90 wide, brown. No blue sparkles on the carpet in this mood.
+7. **Tipped 14 degrees**: the television's side at the lower right needs its lines and vents down to the edge of the picture.
+8. **Wedding photo**: from her white bouquet hangs ONE long ribbon #1f6b45, 5 px wide, to the lower edge of the photo, clear at first look. It is the only green in the room.
+9. Two single light dots in the dark (near 1140,300 and 1320,650) go.
