@@ -1,0 +1,445 @@
+{
+ "_about": "takes L<take><line>",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "Y": {
+   "cast": "mother"
+  },
+  "K": {
+   "cast": "father"
+  },
+  "H": {
+   "cast": "little-girl"
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "Y",
+   "Please. Hold my baby.",
+   ""
+  ],
+  [
+   "L201",
+   "Y",
+   "Please. Hold my baby.",
+   ""
+  ],
+  [
+   "L301",
+   "Y",
+   "Please. Hold my baby.",
+   ""
+  ],
+  [
+   "L102",
+   "N",
+   "This man said yes.",
+   ""
+  ],
+  [
+   "L202",
+   "N",
+   "This man said yes.",
+   ""
+  ],
+  [
+   "L103",
+   "N",
+   "This man said no.",
+   ""
+  ],
+  [
+   "L203",
+   "N",
+   "This man said no.",
+   ""
+  ],
+  [
+   "L104",
+   "N",
+   "And Kenji thought there was a third answer.",
+   ""
+  ],
+  [
+   "L204",
+   "N",
+   "And Kenji thought there was a third answer.",
+   ""
+  ],
+  [
+   "L105",
+   "N",
+   "On this night, every child had to be home before dark. His Hana wasn't.",
+   ""
+  ],
+  [
+   "L205",
+   "N",
+   "On this night, every child had to be home before dark. His Hana wasn't.",
+   ""
+  ],
+  [
+   "L106",
+   "Y",
+   "She's so cold. Take her.",
+   ""
+  ],
+  [
+   "L206",
+   "Y",
+   "She's so cold. Take her.",
+   ""
+  ],
+  [
+   "L306",
+   "Y",
+   "She's so cold. Take her.",
+   ""
+  ],
+  [
+   "L107",
+   "N",
+   "But his grandmother had taught him a trick. A knife between the teeth.",
+   ""
+  ],
+  [
+   "L207",
+   "N",
+   "But his grandmother had taught him a trick. A knife between the teeth.",
+   ""
+  ],
+  [
+   "L108",
+   "N",
+   "At first the baby was light as snow. Then heavy as a dog. Then heavier than any baby should be.",
+   ""
+  ],
+  [
+   "L208",
+   "N",
+   "At first the baby was light as snow. Then heavy as a dog. Then heavier than any baby should be.",
+   ""
+  ],
+  [
+   "L109",
+   "N",
+   "He held the blade against the blanket. And the weight stopped growing.",
+   ""
+  ],
+  [
+   "L209",
+   "N",
+   "He held the blade against the blanket. And the weight stopped growing.",
+   ""
+  ],
+  [
+   "L110",
+   "Y",
+   "No! Let her grow. Only until morning.",
+   ""
+  ],
+  [
+   "L210",
+   "Y",
+   "No! Let her grow. Only until morning.",
+   ""
+  ],
+  [
+   "L310",
+   "Y",
+   "No! Let her grow. Only until morning.",
+   ""
+  ],
+  [
+   "L111",
+   "N",
+   "In the north of Japan, they say: whoever holds Yuki-onna's baby until morning gets a gift. His grandmother never told him what.",
+   ""
+  ],
+  [
+   "L211",
+   "N",
+   "In the north of Japan, they say: whoever holds Yuki-onna's baby until morning gets a gift. His grandmother never told him what.",
+   ""
+  ],
+  [
+   "L112",
+   "N",
+   "And behind her walk the children who never made it home.",
+   ""
+  ],
+  [
+   "L212",
+   "N",
+   "And behind her walk the children who never made it home.",
+   ""
+  ],
+  [
+   "L113",
+   "N",
+   "He hummed Hana's song. And the baby stopped crying.",
+   ""
+  ],
+  [
+   "L213",
+   "N",
+   "He hummed Hana's song. And the baby stopped crying.",
+   ""
+  ],
+  [
+   "L114",
+   "H",
+   "Papa!",
+   ""
+  ],
+  [
+   "L214",
+   "H",
+   "Papa!",
+   ""
+  ],
+  [
+   "L314",
+   "H",
+   "Papa!",
+   ""
+  ],
+  [
+   "L115",
+   "K",
+   "Hana!",
+   ""
+  ],
+  [
+   "L215",
+   "K",
+   "Hana!",
+   ""
+  ],
+  [
+   "L315",
+   "K",
+   "Hana!",
+   ""
+  ],
+  [
+   "L116",
+   "H",
+   "Papa, I'm so cold!",
+   ""
+  ],
+  [
+   "L216",
+   "H",
+   "Papa, I'm so cold!",
+   ""
+  ],
+  [
+   "L316",
+   "H",
+   "Papa, I'm so cold!",
+   ""
+  ],
+  [
+   "L117",
+   "Y",
+   "Don't let go.",
+   ""
+  ],
+  [
+   "L217",
+   "Y",
+   "Don't let go.",
+   ""
+  ],
+  [
+   "L317",
+   "Y",
+   "Don't let go.",
+   ""
+  ],
+  [
+   "L118",
+   "K",
+   "I'm sorry. I'm so sorry.",
+   ""
+  ],
+  [
+   "L218",
+   "K",
+   "I'm sorry. I'm so sorry.",
+   ""
+  ],
+  [
+   "L318",
+   "K",
+   "I'm sorry. I'm so sorry.",
+   ""
+  ],
+  [
+   "L119",
+   "H",
+   "Papa.",
+   ""
+  ],
+  [
+   "L219",
+   "H",
+   "Papa.",
+   ""
+  ],
+  [
+   "L319",
+   "H",
+   "Papa.",
+   ""
+  ],
+  [
+   "L120",
+   "H",
+   "Papa. Papa. Papa.",
+   ""
+  ],
+  [
+   "L220",
+   "H",
+   "Papa. Papa. Papa.",
+   ""
+  ],
+  [
+   "L320",
+   "H",
+   "Papa. Papa. Papa.",
+   ""
+  ],
+  [
+   "L121",
+   "N",
+   "The other children wouldn't let her go.",
+   ""
+  ],
+  [
+   "L221",
+   "N",
+   "The other children wouldn't let her go.",
+   ""
+  ],
+  [
+   "L122",
+   "Y",
+   "She was almost yours again.",
+   ""
+  ],
+  [
+   "L222",
+   "Y",
+   "She was almost yours again.",
+   ""
+  ],
+  [
+   "L322",
+   "Y",
+   "She was almost yours again.",
+   ""
+  ],
+  [
+   "L123",
+   "N",
+   "Every year, on that night, he came back.",
+   ""
+  ],
+  [
+   "L223",
+   "N",
+   "Every year, on that night, he came back.",
+   ""
+  ],
+  [
+   "L124",
+   "N",
+   "And held out his arms.",
+   ""
+  ],
+  [
+   "L224",
+   "N",
+   "And held out his arms.",
+   ""
+  ],
+  [
+   "L125",
+   "N",
+   "He was an old man before she stopped in front of him again.",
+   ""
+  ],
+  [
+   "L225",
+   "N",
+   "He was an old man before she stopped in front of him again.",
+   ""
+  ],
+  [
+   "L126",
+   "Y",
+   "Please. Hold my baby.",
+   ""
+  ],
+  [
+   "L226",
+   "Y",
+   "Please. Hold my baby.",
+   ""
+  ],
+  [
+   "L326",
+   "Y",
+   "Please. Hold my baby.",
+   ""
+  ],
+  [
+   "L127",
+   "N",
+   "He held on until morning.",
+   ""
+  ],
+  [
+   "L227",
+   "N",
+   "He held on until morning.",
+   ""
+  ],
+  [
+   "L128",
+   "H",
+   "Papa?",
+   ""
+  ],
+  [
+   "L228",
+   "H",
+   "Papa?",
+   ""
+  ],
+  [
+   "L328",
+   "H",
+   "Papa?",
+   ""
+  ],
+  [
+   "L402",
+   "H",
+   "Papa! Papa! Papa!",
+   ""
+  ],
+  [
+   "L419",
+   "H",
+   "Papa... Papa...",
+   ""
+  ]
+ ]
+}
