@@ -220,3 +220,6 @@ export function makeBaker(o = {}) {
 }
 void shadeLow; void len;
 export const MAKE = { caterina: makeCaterina, bride: makeBride, matteo: makeMatteo, young: makeYoung, friar: makeFriar, baker: makeBaker };
+
+// opt-in: the tailor's tools for the next film's people (bride-no-ring.mjs); nothing above uses this
+export const TAILOR = { BODY, stroke, vline, cline, rline, round, band, ltOf, shadow, btn, foldOn, falls, seamLines, twigOn, vineOn, aline, folds, puff, lean, faces, buckle, bootFolds, dots, standCollarFull, hoodRoll, h01, sc, handFrame, onA };
