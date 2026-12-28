@@ -6,13 +6,13 @@ export function colours(r){
   const {o}=r, a=o.light?.a??0, side=(o.light?.from?.[0]??-1)<0?-1:1
   const id='nB'+[o.x,o.y,o.k,o.yaw||0,a].map(n).join('_').replaceAll('.','d')
   const tone=(x,y)=>color(x,y,a)
-  const rim=tone('#ffcab0','#9fc6ff'),shade=tone('#b57c85','#816781')
+  const rim=tone('#ffcab0','#9fc6ff'),shade=tone('#b57c85','#7f6274')
   let defs=''
   const paint=(name,stops,attr='cx="44%" cy="28%" r="80%"')=>{
     defs+=grad(id+name,stops,attr)
     return ref(id+name)
   }
-  const skin=paint('skin',[[0,tone('#edc3b4','#d4b8bd')],[.67,tone('#dfb2a7','#bda2ae')],[1,tone('#c59295','#997f98')]])
+  const skin=paint('skin',[[0,tone('#edc3b4','#cbabac')],[.67,tone('#dfb2a7','#b99899')],[1,tone('#c59295','#957780')]])
   const rose=paint('rose',[[0,tone('#bd7877','#a9676a')],[.62,tone('#a9676a','#995c61')],[1,tone('#8a505c','#70454c')]])
   const roseDark=paint('red',[[0,'#a9676a'],[.76,'#804955'],[1,'#563346']])
   const skirt=paint('skirt',[[0,tone('#ba7473','#a06069')],[.56,tone('#a9676a','#8e5561')],[1,tone('#824951','#59374a')]],'cx="50%" cy="42%" r="70%"')
@@ -256,7 +256,9 @@ function standing(c){
     const root=c.hug?272:c.lift?281:247
     const w=root+(width-root)*(1-(1-t)**(c.hug?2.16:c.lift?1.97:1.49))
     const step=c.walk?Math.sin(c.phase-.77)*57*t*t:0
-    return [waist[0]+x*w*(1-.09*c.turn)+c.sway*t*t+centre*(c.hug?1-(1-t)**2:t*t)+step,
+    // Bent over him, the cloth breaks into two soft folds at the outline.
+    const broken=c.hug?x**9*Math.sin(t*(x<0?14.5:12)+(x<0?.6:1.4))*58*ss(.12,.4,t)*ss(1.04,.86,t):0
+    return [waist[0]+broken+x*w*(1-.09*c.turn)+c.sway*t*t+centre*(c.hug?1-(1-t)**2:t*t)+step,
       y+18+(bottom-y)*t+(.54+.46*z)*t*(63*z+wave*13)
       +t*t*(c.walk?x*47*Math.cos(c.phase-.48):c.hug?112*z-92*x:0)]
   }
@@ -265,7 +267,8 @@ function standing(c){
   else if(!c.hug)for(const d of c.sn>0?[1,-1]:[-1,1])
     s+=c.lift?place(foot(c,d),-1+d*19,12):foot(c,d)
   const hem=Array.from({length:53},(_,i)=>drape((i/52-.5)*Math.PI,1))
-  const edge=[...hem,...[.68,.37,.17,0].map(t=>drape(Math.PI/2,t)),...[0,.17,.37,.68].map(t=>drape(-Math.PI/2,t))]
+  const down=c.hug?[0,.1,.2,.3,.4,.5,.6,.7,.8,.9]:[0,.17,.37,.68]
+  const edge=[...hem,...[...down].reverse().map(t=>drape(Math.PI/2,t)),...down.map(t=>drape(-Math.PI/2,t))]
   const shape=spline(edge,true,.86)
   const lining='M'+xy(hem[0])+' Q'+xy([centre+c.sway,bottom+307])+' '+xy(hem.at(-1))+' L'+xy([centre+c.sway,bottom-380])+'Z'
   s+=path(lining,deep,12)

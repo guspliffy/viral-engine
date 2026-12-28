@@ -101,19 +101,23 @@ function turned(at, [deg, x, y]) {
   return Object.fromEntries(Object.entries(at).map(([k, [a, b]]) => [k, [x + (a - x) * c - (b - y) * s, y + (a - x) * s + (b - y) * c]]));
 }
 function log(o, at, owner) {
-  const k = o.k, sn = Math.sin(o.yaw * Math.PI / 180), side = Math.abs(sn) > .7, kneels = o.pose === "kneelPull";
+  const k = o.k, sn = Math.sin(o.yaw * Math.PI / 180), side = Math.abs(sn) > .7;
   for (const s of ["L", "R"]) {
     const h = o["hand" + s], W = at["wrist" + s], G = at["grip" + s], d = s === "L" ? 1 : -1, len = Math.hypot(G[0] - W[0], G[1] - W[1]) || 1, fist = h?.pose === "pull" || h?.pose === "grip";
-    const tip = [0, 1].map((i) => W[i] + (G[i] - W[i]) / len * (fist ? .32 : .42) * k);
-    logArm({ owner: `${owner}.${s}`, shoulder: at["shoulder" + s], elbow: at["elbow" + s], wrist: W, headH: k, headW: .8 * k, handLen: (fist ? .32 : .42) * k, sleeveW: .27 * k, cuff: at["elbow" + s], glove: W, midX: at.waist[0], side, under: d * sn > .02, holding: fist, real: [1.3, 1.21] });
+    // drawn length from wrist to fingertip, in head heights: her far fist in the pull is the big one, all others are small on purpose, as painted
+    const size = o.pose === "kneelPull" && fist && s === "R" ? .58 : fist ? .45 : { cup: .46, open: .41 }[h?.pose] ?? .37;
+    const tip = [0, 1].map((i) => W[i] + (G[i] - W[i]) / len * size * k);
+    // no cuff and no glove: the sleeve is rolled at the elbow, forearm and hand are one bare shape
+    logArm({ owner: `${owner}.${s}`, shoulder: at["shoulder" + s], elbow: at["elbow" + s], wrist: W, headH: k, headW: .8 * k, handLen: size * k, sleeveW: .27 * k, midX: at.waist[0], side, under: d * sn > .02 || !!h?.behind, holding: fist, real: [1.3, 1.21] });
     logHand({ owner: `${owner}.${s}`, wrist: W, tip, grip: G, pose: fist ? "grip" : "open", headH: k, ...(h?.touch ? { touch: h.touch } : {}) });
-    if (o.pose === "bend" || o.pose === "hug") continue;   // chair and husband stand in front: no legs are drawn
-    const knee = at["knee" + s], ankle = at["ankle" + s];
-    logLeg({ owner: `${owner}.${s}`, fig: owner, hip: at["hip" + s], knee, ankle, heel: ankle, toe: [ankle[0] + sn * .25 * k, ankle[1] + .24 * k], pelvis: at.waist, headH: k, fwd: [sn, 0], planted: !kneels, ...(kneels ? { drawnFold: true } : {}) });
+    if (o.pose === "bend" || o.pose === "hug" || o.pose === "kneelPull") continue;   // no legs are drawn: skirt, chair and husband cover them
+    // the skirt hides hip and knee, so only the ankle is a drawn point; the knee is logged halfway, where it bends under the cloth
+    const hip = at["hip" + s], ankle = at["ankle" + s], knee = o.pose === "walk" ? at["knee" + s] : [0, 1].map((i) => (hip[i] + ankle[i]) / 2);
+    logLeg({ owner: `${owner}.${s}`, fig: owner, hip: o.pose === "walk" ? [0, 1].map((i) => 2 * knee[i] - ankle[i]) : hip, knee, ankle, heel: ankle, toe: [ankle[0] + sn * .25 * k, ankle[1] + .24 * k], pelvis: at.waist, headH: k, fwd: [sn, 0], planted: o.pose !== "walk" });
   }
   if (o.head.mode === "on") {
     const c = [0, 1].map((i) => (at.eyeL[i] + at.eyeR[i]) / 2), roll = o.head.roll ?? 0, yaw = Math.abs(((o.head.yaw ?? o.yaw) + 540) % 360 - 180);
-    logHead({ owner, head: c, rot: roll, headH: k, headW: .8 * k, jaw: at.chin, neckTop: at.chin, neckBase: at.neck, view: yaw > 115 ? "back" : yaw > 55 ? "side" : "front" });
+    logHead({ owner, head: c, rot: roll, headH: k, headW: .8 * k, jaw: at.chin, neckTop: at.neck, neckBase: at.collar, view: yaw > 115 ? "back" : yaw > 55 ? "side" : "front" });
   }
 }
 

@@ -67,9 +67,13 @@ function suspension(c,p,face){
   const bow=c.o.head.x!=null||c.o.head.y!=null?add(end,rot([0,88],p.roll*rad)):a
   const over=(x,y)=>add(neck,[x*(1-t),y*(1-t)])
   const ledge=over(c.bend?456:624,248), line=sub(bow,ledge)
-  const fall=silk([add(ledge,line,-.018),add(ledge,line,.25),add(ledge,line,.65),bow],87)
+  // Over the shoulder in one soft bend, then a long line that bows out a little against the swing.
+  const side=len(line)?[line[1]/len(line),-line[0]/len(line)]:[1,0], belly=c.bend?0:.035*len(line)*(1-t)
+  const hang=(u,v)=>add(add(ledge,line,u),side,v*belly)
+  const fall=silk(c.bend?[add(ledge,line,-.018),add(ledge,line,.25),add(ledge,line,.65),bow]:
+    [hang(.03,.3),hang(.09,.9),hang(.2,1.25),hang(.42,1),hang(.72,.35),bow],87)
   const shoulder=c.bend?silk([neck,over(82,92),over(234,123),over(389,173),ledge,add(ledge,line,.035)],81):
-    silk([at.collar,over(215,105),over(337,125),over(539,191),ledge,add(ledge,line,.045)],76)
+    silk([at.collar,over(170,112),over(330,112),over(480,140),over(585,196),hang(.03,.3),hang(.09,.9)],80)
   const clasp=place(knot(c,true),...bow,.96,.93,-7)
   return {fall,shoulder:t===1?'':shoulder,clasp,join:silk([bow,add(bow,sub(end,bow),2.18)],79)}
 }

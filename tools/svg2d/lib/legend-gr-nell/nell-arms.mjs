@@ -104,20 +104,25 @@ function lowerArm(c,b){
     +' C'+q(.46,109)+' '+q(.76,151)+' '+q(root,133)
   const shape=start+hand.d+end
   const split=b.behind||pose==='cup'&&!c.lift
+  // The far fist comes out from behind his collar: its back closes round instead of ending in a step.
+  const tucked=b.behind&&broad
   // Both layers use the same gradient and silhouette. Carry the forearm
   // fill into the flaring palm, leaving only the outside edges inked.
-  const fore=start+(pose==='pull'?'h-44v50H'+(wrist+44)+'v-50h-44':'v4H'+wrist+'v-4')+end
-  const fist='M'+(-wrist)+' 0 '+hand.d
+  const fore=start+(tucked?'H'+wrist:pose==='pull'?'h-44v50H'+(wrist+44)+'v-50h-44':'v4H'+wrist+'v-4')+end
+  const fist='M'+(-wrist)+' 0 '+(tucked?hand.d.replace('C175 226 110 103 110 0','C172 240 164 110 104 22 C70 -30 14 -52 -34 -50 C-82 -46 -108 -22 -110 0'):hand.d)
   const part=(outline,key,edge=outline)=>clip(c.id+key+d,outline+'Z',path(shape,skin))+path(edge,'none',12)
+  const back=tucked?path(fist+'Z',skin,12)+clip(c.id+'tuck'+d,fist+'Z',path('M-150 -160H180V120Q86 0 -20 0 Q-80 2 -150 60Z',shade,0,ink,.6)):''
   const wrap=s=>place(s,...W,flip,1,a/rad)
   const inner=(N[0]*flip*Math.cos(a)-N[1]*Math.sin(a)) * c.lightSide >=0?1:-1
   const w=-inner
   let s=split?part(fore,'fore',start+'M'+wrist+' 0'+end):path(shape,skin,12)
   s+=path('M'+q(.995,128*w)+' C'+q(.72,154*w)+' '+q(.46,100*w)+' '+q(z,89*w)+' Q'+q(.46,65*w)+' '+q(.72,96*w)+' L'+q(.51,65*w)+' Q'+q(.76,90*w)+' '+q(.99,105*w)+'Z',shade,0,ink,.65)
     +path('M'+q(.99,126*inner)+' C'+q(.76,146*inner)+' '+q(.45,98*inner)+' '+q(z,90*inner)+' Q'+q(.52,84*inner)+' '+q(.58,88*inner)+' Q'+q(.82,114*inner)+' '+q(.99,116*inner)+'Z',rim)
+  // What shows of the wrist behind his collar lies in the shadow of his head.
+  if(tucked)s+=clip(c.id+'dusk'+d,fore+'Z',path('M'+q(-.2,-300)+' L'+q(.62,-300)+' L'+q(.62,300)+' L'+q(-.2,300)+'Z','#1d1220',0,ink,.86))
   if(!split)s+=hand.s
   if(c.big)s+=path('M'+q(.85,88*inner)+' Q'+q(.76,115*inner)+' '+q(.48,86*inner)+' Q'+q(.74,109*inner)+' '+q(.85,88*inner),rim,0,ink,.68)
-  return {arm:wrap(s),hand:split?wrap(part(fist,'palm')+hand.s):''}
+  return {arm:wrap(s),hand:split?wrap((back||part(fist,'palm'))+hand.s):''}
 }
 // Perspective carries the rolled sleeve up the arm, exposing the elbow.
 // The two edges round the very same hinge. At zero bend the cuff covers it.
