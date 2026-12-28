@@ -122,8 +122,9 @@ export function lace(o) {   // one long arm in a torn lace sleeve
 }
 export function clasp(o) {   // two arms that come round his sides and lock over his belly: hers, or the girl's, at the very same place
   const { x, y, k, from } = o, t = o.t ?? 0, tg = 1 + .01 * Math.sin(t * 2), who = o.who ?? "cegua", W = [[x - .3 * k * tg, y - .05 * k], [x + .34 * k * tg, y + .06 * k]], E = o.elbow ?? [[lerp(from[0][0], W[0][0], .42), from[0][1] + .34 * k], [lerp(from[1][0], W[1][0], .42), from[1][1] + .36 * k]];
-  if (who === "luz") { const ap = (o.apart ?? 0) * k; W[0] = [W[0][0] - ap * .5, W[0][1] + ap * .1]; W[1] = [W[1][0] + ap * .55, W[1][1] + ap * .06]; }
+  if (who === "luz") { const ap = (o.apart ?? 0) * k; W[0] = [W[0][0] - ap * .34, W[0][1] + ap * .06]; W[1] = [W[1][0] + ap * .36, W[1][1] + ap * .04]; }
   if (who === "luz") return sleeveD({ kind: "dress", S: from[1], E: E[1], W: W[1], k: k * .8, a: 180 + (o.a1 ?? 6), pose: "hold", pose2: "open", u: o.u?.[0] ?? 0, flip: false, owner: "luz.hugR", w0: .46, fore: .5 }) + sleeveD({ kind: "dress", S: from[0], E: E[0], W: W[0], k: k * .8, a: o.a0 ?? 4, pose: "hold", pose2: "open", u: o.u?.[1] ?? 0, flip: true, owner: "luz.hugL", w0: .46, fore: .5 });
+  if (o.spread) { const w0 = [x - .42 * k, y + .2 * k], w1 = [x + .5 * k, y - .16 * k]; return lace({ S: from[1], E: E[1], W: w1, k, a: 184 + 3 * Math.sin(t * 2.2), pose: "flat", flip: true, hs: 1.0, owner: "cegua.R", fore: .5 }).svg + lace({ S: from[0], E: E[0], W: w0, k, a: -2 + 3 * Math.sin(t * 2.2 + 1), pose: "flat", hs: 1.0, owner: "cegua.L", fore: .5 }).svg; }
   return lace({ S: from[1], E: E[1], W: W[1], k, a: 180 + (o.a1 ?? -4), pose: o.pose ?? "lock", flip: true, owner: "cegua.R", fore: .5 }).svg + lace({ S: from[0], E: E[0], W: W[0], k, a: o.a0 ?? 4, pose: o.pose ?? "lock", owner: "cegua.L", fore: .5 }).svg;
 }
 // ---------------------------------------------------------------- HER BODY behind him, seen from the front: the high collar, one thin shoulder, the long neck that comes over him
