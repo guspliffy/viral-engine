@@ -15,7 +15,7 @@ export const INK = "#120c14", L = { amber: "#ffa53c", core: "#ffeab0", moon: "#8
 const MO = {
   lamp:   [["#fff0d8", "#5a1c4a", .05], ["#ffe0b0", "#2a0f33", .2], "#7c8fd8", 1],
   snow:   [["#eef2ff", "#4a5cb0", .08], ["#f4f7ff", "#6a7cc8", .05], "#dce9ff", 0],
-  barn:   [["#a4dce0", "#0c3a50", .16], ["#6fc0c6", "#06283c", .3], "#8ff0f0", 0],
+  barn:   [["#b2d6ea", "#0e3654", .15], ["#6fc0c6", "#06283c", .3], "#8ff0f0", 0],
   flash:  [["#f0ffff", "#1a5a68", .04], ["#d4fdff", "#0c3c48", .06], "#ffffff", 0],
   rose:   [["#ffece4", "#a05a80", .06], ["#ffdcd4", "#a8587c", .12], "#ffd4c8", 0],
   dusk:   [["#b4dccc", "#123c40", .16], ["#86c2b0", "#0a3038", .26], "#a8f0d8", 0],
@@ -29,8 +29,8 @@ const MO = {
   flash2: [["#f4f8ff", "#28306c", .04], ["#dce6ff", "#1c2460", .1], "#ffffff", .2],
 };
 const PEOPLE = { jun: "#eab890", junS: "#ad7264", junL: "#fbd9b2", fa: "#cf9870", faS: "#8a574a", faL: "#eabd92", mo: "#eebf9a", moS: "#b67c6c", moL: "#fcdcb8", hair: "#17111a", hairL: "#4c4256", wh: "#efe7d8", whS: "#b9a99e", whL: "#fffbf0", whD: "#83747c", vest: "#5e3c2b", vestS: "#38221d", vestL: "#86593a", smoke: "#80604c", smokeS: "#543c36", smokeL: "#a27f64", lip: "#c2665c", silver: "#c8d2de", silverL: "#ffffff", silverS: "#6c7688", brass: "#c08a34", brassL: "#f4cf74", brassS: "#6e4720", bam: "#b89458", bamS: "#6e5230", cow: "#c98a44", cowS: "#8a5428", cowL: "#eab46c" };
-const HER = { gi: "#f8cfae", giS: "#cc8478", giL: "#ffe9cc", red: "#d81f2c", redS: "#8a1026", redL: "#ff5a44", gold: "#ffc61e", goldS: "#c47a10", goldL: "#fff0a0", jac: "#f6c53c", jacS: "#c07a20", jacL: "#ffe88c", blood: "#a80f1c", bloodS: "#5e0814" };
-const STRIPE = ["#e02c34", "#f7c53a", "#2f9e6a", "#f4f0e4", "#2a6fc0", "#f07a9a"];
+const HER = { gi: "#f8cfae", giS: "#cc8478", giL: "#ffe9cc", red: "#d81f2c", redS: "#8a1026", redL: "#ff5a44", gold: "#ffc61e", goldS: "#c47a10", goldL: "#fff0a0", jac: "#f4e8cc", jacS: "#c6a48a", jacL: "#fffaee", blood: "#a80f1c", bloodS: "#5e0814" };
+const STRIPE = ["#6a78cc", "#98c85e", "#f4d358", "#e85a4c", "#8f7cd2", "#f08a94"];
 const FOX = { fur: "#0d0a13", furD: "#050308", furL: "#363350", tip: "#eceff6", tipS: "#9aa4c4", gum: "#3a0f1c", gumL: "#7c2a3c", tooth: "#f2e8cc", toothS: "#a89878", bone: "#241c2c" };
 export const Y = {}; export let amber = 1, rim = "#fff", NOW = ["lamp", "lamp", 0]; let PM = MO.lamp, SM = null; let ap = null, as = null;
 export const MOODS = Object.keys(MO);
