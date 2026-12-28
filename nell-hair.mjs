@@ -188,14 +188,30 @@ function turn(c,s,g,j,phase,n){
 
 // Continue along the last tangent and turn it through an open arc.
 // The radius stays independent of width as the brush lifts off.
-function hook(p,hand,phase){
+function hook(p,hand,phase,soft=0){
   const [x,y,w]=p.at(-1),a=p.at(-2)
-  const angle=Math.PI/2+.52*(a[0]-x)/(len(a,p.at(-1))||1),r=73+12*sin(phase)
+  const angle=Math.PI/2+.52*(a[0]-x)/(len(a,p.at(-1))||1),r=(73+12*sin(phase))*(1+1.1*soft)
   for(let i=1;i<=3;i++){
-    const t=i/3,b=angle+hand*t*(2.26+.29*cos(phase))
+    const t=i/3,b=angle+hand*t*(2.26+.29*cos(phase))*(1-.68*soft)
     p.push([x+r*hand*(sin(b)-sin(angle)),y+r*hand*(cos(angle)-cos(b)),w*(1-t)**.92])
   }
   return p
+}
+// Long waves shared by all lengths of a head that hangs on its side. Twice as many stations as the guide, so that every wave stays round.
+function drop(p,amount,low,phase){
+  const q=[]
+  p.forEach((b,i)=>{
+    q.push(b)
+    const d=p[i+1]
+    if(!d)return
+    const a=p[i-1]||b,e=p[i+2]||d
+    q.push(b.map((x,k)=>(x+d[k])*.5625-(a[k]+e[k])*.0625))
+  })
+  return q.map(([x,y,w],i)=>{
+    const j=i/2,f=amount*ss(3,6,j)
+    return [x+f*(x*.2*Math.abs(low)+low*(95*ss(150,750,y)+95*ss(560,1000,y))+ss(3,5,j)*(48+13*sin(phase))*sin(y/82+x/230+.6*sin(phase))),
+      y-f*ss(500,1100,y)*Math.abs(low)*(95+75*sin(phase*1.7)),w*(1-.5*f*ss(.55,1,i/(q.length-1)))]
+  })
 }
 // This smaller wave falls forward of the long one at the high temple.
 const cheekWave=[[-242,-442],[-93,-503],[47,-400],[201,-343],[307,-300],
@@ -208,7 +224,9 @@ function strand(c,s,guide,row,index){
   const rear=ss(83,161,c.a), profile=ss(24,78,c.a)*(1-rear)
   const high=ss(22,49,-s*c.roll)*ss(87,58,-s*c.roll)*ss(50,13,c.a)
   const vertical=ss(99,159,Math.abs(c.roll))
-  const nodes=guide.map(([x,y],j)=>{
+  // Head on its side, hanging: the lengths fall together in long waves that run through all of them, with soft ends.
+  const fall=ss(24,44,Math.abs(c.roll))*ss(60,20,c.a), low=Math.sign(c.roll)*ss(112,76,Math.abs(c.roll))
+  let nodes=guide.map(([x,y],j)=>{
     const [q,t]=turn(c,s,g,j,phase,n)
     if(index===23||index===21){
       const f=high*(index===23?1:.76)
@@ -217,13 +235,17 @@ function strand(c,s,guide,row,index){
     }
     return [mix(x,q[0],t),mix(y,q[1],t)]
   })
+  if(fall)for(let pass=0;pass<3;pass++)nodes=nodes.map((q,j)=>{
+    const a=nodes[j-1],b=nodes[j+1],f=fall*ss(3,6,j)*.5
+    return a&&b?[mix(q[0],(a[0]+b[0])/2,f),mix(q[1],(a[1]+b[1])/2,f)]:q
+  })
   const p=[]
   for(let j=0;j<=last;j++){
     let [x,y]=nodes[j]
     const u=j/last,a=nodes[j-1]||nodes[j],b=nodes[j+1]
     const d=len(a,b)||1
     const root=ss(0,g===0?2:3,j)
-    const drift=(sin(j*1.34+phase)*39+sin(j*.8+phase*.49)*21)*ss(0,4,j)
+    const drift=(sin(j*1.34+phase)*39+sin(j*.8+phase*.49)*21)*ss(0,4,j)*(1-.8*fall)
     let z=s*root*(offset*(1-profile*.34)+drift*(1-.46*profile))
     if(g===2&&offset>30)z+=s*up*ss(2,5,j)*(9+35*sin(1.69*j+phase))
     const w=width*(1+.11*sin(1.53*j+phase)+.26*(g===0?ss(6,1,j):0))
@@ -232,23 +254,25 @@ function strand(c,s,guide,row,index){
     x+=s*up*ss(2,7,j)*(s<0?14:-32)
     // Break the symmetry of the two hanging lengths, including at the
     // 180 degree wrap. Their twist belongs to the lock, not the camera.
-    x+=vertical*ss(1,5,j)*(sin(j*1.22+g)*64+(g===0?s*31:0))
+    x+=vertical*ss(1,5,j)*(1-.7*fall)*(sin(j*1.22+g)*64+(g===0?s*31:0))
     if(g===0&&s*c.sign<0){
       x-=c.sign*profile*root*(index===22?163:index===24?24:4)
     }
     y+=ss(4,last,j)*(54*sin(phase*.78)-up*((s>0?90:61)+(g>=3?86:0))-vertical*43+16*sin(j*1.43+phase))
     if(g===0&&s*c.sign<0)y+=profile*ss(4,last,j)*(index===22?22:index===24?-91:0)
-    p.push([x,y,w*(.045+.955*ss(0,1.45,j))*(1-.36*ss(.72,1,u))])
+    p.push([x,y,w*(1-.06*fall)*(.045+.955*ss(0,1.45,j))*(1-.36*ss(.72,1,u))])
   }
-  return trail(c,hook(p,s*hand,phase),seed)
+  return trail(c,hook(fall?drop(p,fall,low,phase):p,s*hand,phase,fall),seed)
 }
 
 
-function ground(layers){
+function ground(layers,roll){
   // Join neighbouring sections below the ink. Leave the hooks free.
   let fill=''
   const web=(a,b)=>{
-    const A=a.slice(1,-4),B=b.slice(1,-4).reverse()
+    // Lengths that hang freely have twice the stations and open into single curls earlier.
+    const cut=p=>p.slice(1,p.length>18?-Math.round(5+5*ss(24,60,roll)):-4)
+    const A=cut(a),B=cut(b).reverse()
     return path(spline(A)+spline(B).replace('M','L')+'Z','#211114')
   }
   for(const p of layers){
@@ -267,7 +291,7 @@ export function hair(c){
     const guides=sections.map((_,g)=>section(c,s,g))
     return bank.map((row,i)=>strand(c,s,guides[row[0]],row,i))
   })
-  let back=ground(layers),front='',middle='',brows='',temples=''
+  let back=ground(layers,Math.abs(roll)),front='',middle='',brows='',temples=''
   const profile=ss(41,76,a)*ss(123,97,a),rear=ss(94,138,a)
   const copy=key=>'<use href="#'+key+'"/>'
   const tag=(key,svg)=>'<g id="'+key+'">'+svg+'</g>'
