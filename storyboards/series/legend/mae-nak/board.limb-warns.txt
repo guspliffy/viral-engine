@@ -1,0 +1,57 @@
+intended S01 FOOT_UP hub.L#0 seated on the heels, feet hidden under the cloth
+intended S01 FOOT_UP hub.L#1 seated on the heels, feet hidden under the cloth
+intended S01 FOOT_UP hub.R#0 seated on the heels, feet hidden under the cloth
+intended S01 FOOT_UP hub.R#1 seated on the heels, feet hidden under the cloth
+intended S01 HAND_IN_FACE nak.L#0 her fingers lie on his cheek on purpose
+intended S01 HAND_IN_FACE nak.L#1 her fingers lie on his cheek on purpose
+intended S02 FOOT_UP hub.L#0 seated on the heels, out of the picture
+intended S02 FOOT_UP hub.L#1 seated on the heels, out of the picture
+intended S02 FOOT_UP hub.R#0 seated on the heels, out of the picture
+intended S02 FOOT_UP hub.R#1 seated on the heels, out of the picture
+intended S02 HAND_IN_FACE nak.L#0 her thumb wipes the sweat from under his eye
+intended S02 HAND_IN_FACE nak.L#1 her thumb wipes the sweat from under his eye
+intended S05 FOOT_UP hub.L#0 seated on the heels, out of the picture
+intended S05 FOOT_UP hub.L#1 seated on the heels, out of the picture
+intended S05 FOOT_UP hub.R#0 seated on the heels, out of the picture
+intended S05 FOOT_UP hub.R#1 seated on the heels, out of the picture
+intended S05 HAND_EDGE nak.L#0 her feet and lap seen through the ceiling from below, her hands are out of the picture
+intended S05 HAND_EDGE nak.L#1 her feet and lap seen through the ceiling from below, her hands are out of the picture
+intended S05 HAND_EDGE nak.R#0 her feet and lap seen through the ceiling from below, her hands are out of the picture
+intended S05 HAND_EDGE nak.R#1 her feet and lap seen through the ceiling from below, her hands are out of the picture
+intended S05 HAND_IN_FACE nak.L#0 her hand still lies on his cheek
+intended S05 HAND_IN_FACE nak.L#1 her hand still lies on his cheek
+intended S11 LEG_POP nak.L#0 the first frame of the bowl: only the mirrored face is in the picture, no legs
+intended S11 LEG_POP nak.L#1 the first frame of the bowl: only the mirrored face is in the picture, no legs
+intended S11 LEG_POP nak.R#0 the first frame of the bowl: only the mirrored face is in the picture, no legs
+intended S11 LEG_POP nak.R#1 the first frame of the bowl: only the mirrored face is in the picture, no legs
+intended S13 WRIST_BEND hub.L#0 his hand hangs over his knee
+intended S20 FOOT_UP fri.R#0 the friend walks away, back view, looked at enlarged
+intended S20 WRIST_BEND fri.L#0 the friend walks away, back view, looked at enlarged
+intended S20 WRIST_BEND fri.R#0 the friend walks away, back view, looked at enlarged
+intended S21 WRIST_BEND nak.L#0 her hand lies on the bundle
+intended S21 WRIST_BEND nak.L#1 her hand lies on the bundle
+intended S22 FOOT_UP hub.L#0 back view on the ladder; at the door the hands lie on the bundle
+intended S22 FOOT_UP hub.L#1 back view on the ladder; at the door the hands lie on the bundle
+intended S22 WRIST_BEND hub.L#0 back view on the ladder; at the door the hands lie on the bundle
+intended S22 WRIST_BEND nak.L#0 back view on the ladder; at the door the hands lie on the bundle
+intended S22 WRIST_BEND nak.L#1 back view on the ladder; at the door the hands lie on the bundle
+intended S23 LEG_POP hub.R#0 an ordinary step
+intended S24 FOOT_UP fri.L#0 kneeling, back view, feet under the cloth
+intended S24 FOOT_UP fri.R#0 kneeling, back view, feet under the cloth
+intended S25 ARM_POP hub.L#0 run cycle at 2.5 steps a second, looked at 12 fps enlarged: fists pump, nothing jumps
+intended S25 ARM_POP hub.R#0 run cycle at 2.5 steps a second, looked at 12 fps enlarged: fists pump, nothing jumps
+intended S25 HAND_POP hub.L#0 run cycle at 2.5 steps a second, looked at 12 fps enlarged: fists pump, nothing jumps
+intended S25 HAND_POP hub.R#0 run cycle at 2.5 steps a second, looked at 12 fps enlarged: fists pump, nothing jumps
+intended S25 LEG_POP hub.L#0 run cycle at 2.5 steps a second, looked at 12 fps enlarged: fists pump, nothing jumps
+intended S25 LEG_POP hub.R#0 run cycle at 2.5 steps a second, looked at 12 fps enlarged: fists pump, nothing jumps
+intended S25 WRIST_BEND hub.L#0 run cycle at 2.5 steps a second, looked at 12 fps enlarged: fists pump, nothing jumps
+intended S25 WRIST_BEND hub.R#0 run cycle at 2.5 steps a second, looked at 12 fps enlarged: fists pump, nothing jumps
+intended S26 ARM_POP hub.L#0 he falls through the gate in 0.4 s and pushes himself round, looked at enlarged
+intended S26 HAND_POP hub.L#0 he falls through the gate in 0.4 s and pushes himself round, looked at enlarged
+intended S26 LEG_POP hub.L#0 he falls through the gate in 0.4 s and pushes himself round, looked at enlarged
+intended S26 LEG_POP hub.L#1 he falls through the gate in 0.4 s and pushes himself round, looked at enlarged
+intended S26 LEG_POP hub.R#0 he falls through the gate in 0.4 s and pushes himself round, looked at enlarged
+intended S26 LEG_POP hub.R#1 he falls through the gate in 0.4 s and pushes himself round, looked at enlarged
+intended S26 WRIST_BEND hub.L#0 he falls through the gate in 0.4 s and pushes himself round, looked at enlarged
+intended S30 FOOT_UP nak.R#0 back view, standing, feet in the grass
+intended S30 FOOT_UP nak.R#1 back view, standing, feet in the grass

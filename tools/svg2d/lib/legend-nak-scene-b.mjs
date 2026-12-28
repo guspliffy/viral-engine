@@ -6,7 +6,7 @@ import * as S from "./legend-nak-sets.mjs";
 import { foot, floorTop } from "./legend-nak-kit.mjs";
 const { M, E, K, INK, hit, shake, lerp, clamp, hash, sm, glow, cam, dark, oval, brush, brushD, form, cv, curve, line, mix, rect, L2, D2R, R1, uid } = NK;
 export const HAS = [9, 10, 11, 12, 13, 14, 15, 16, 17];
-export const CUEDEF = { button9: 3.4, skin10: 2.3, stare12: 1.0, shadow13: 2.2, arm14: 1.3 };
+export const CUEDEF = { toys9: 2.4, button9: 3.4, skin10: 2.3, stare12: 1.0, shadow13: 2.2, arm14: 1.3 };
 export const DUR = { 9: 4.9, 10: 4.0, 11: 2.4, 12: 2.4, 13: 4.0, 14: 2.8, 15: 3.2, 16: 3.0, 17: 3.6 };
 export const MOODS = { 13: "whole", 15: "under", 16: "under", 17: "under" };
 const L = (a, b, u) => a.map((v, i) => lerp(v, b[i], u));
@@ -17,7 +17,9 @@ const room = (o = {}) => S.wall({ floorY: 1330, beam: 60, post: [-60], seed: 3, 
 const wet = (t, u = 1) => S.water(420, 1700, 760, u, t, { sq: .26 });
 // a hand that lies on something: the fingers over the edge
 const shots = {
-  9(s, x) { const b = x.cue("button9");
+  9(s, x) { const b = x.cue("button9"), ty = x.cue("toys9");
+    if (s >= ty && s < b) {   // the toys: nobody touches the little horse, and it rolls
+      const q = s - ty, r = K([[.3, 0], [1.15, 1]], q); return cam(540, lerp(940, 925, q), lerp(1.0, 1.07, q / (b - ty)), room({ seed: 4, floorY: 1900 }) + S.shelfWall(-95, -110, x.t, { k: 2.5, roll: -40 + 56 * r }) + S.lampLight(900, 1500, 900, x.t, 1.2) + dark(540, 960, 560, 900, .6, "#04070b")); }
     if (s < b) {   // she comes at us with his jacket; behind her everything people have brought her
       const u = sm(-.2, b + .5, s), k = lerp(215, 285, u), nx = lerp(400, 430, u), ny = lerp(700, 610, u) + 7 * Math.sin(x.t * 2.1), a = Math.sin(x.t * 2.1);
       const nak = N.nak({ x: nx, y: ny, k, t: x.t, yaw: 10, headYaw: 12, roll: 4 * a, pose: "stand", expr: "smileClosed", rot: .7, look: [.1, .1], rim: E.rimMoon, rimSide: 1, arms: { L: { points: [null, [nx - .95 * k, ny + 1.35 * k], [nx - .42 * k, ny + 1.1 * k]], at: [nx - .42 * k, ny + 1.1 * k], hand: "hold", to: -10 }, R: { points: [null, [nx + .98 * k, ny + 1.35 * k], [nx + .46 * k, ny + 1.1 * k]], at: [nx + .46 * k, ny + 1.1 * k], hand: "hold", to: 190, side: -1 } } });
