@@ -6,13 +6,13 @@ export function colours(r){
   const {o}=r, a=o.light?.a??0, side=(o.light?.from?.[0]??-1)<0?-1:1
   const id='nB'+[o.x,o.y,o.k,o.yaw||0,a].map(n).join('_').replaceAll('.','d')
   const tone=(x,y)=>color(x,y,a)
-  const rim=tone('#ffcab0','#9fc6ff'),shade=tone('#b57c85','#816781')
+  const rim=tone('#ffcab0','#9fc6ff'),shade=tone('#b57c85','#7f6274')
   let defs=''
   const paint=(name,stops,attr='cx="44%" cy="28%" r="80%"')=>{
     defs+=grad(id+name,stops,attr)
     return ref(id+name)
   }
-  const skin=paint('skin',[[0,tone('#edc3b4','#d4b8bd')],[.67,tone('#dfb2a7','#bda2ae')],[1,tone('#c59295','#997f98')]])
+  const skin=paint('skin',[[0,tone('#edc3b4','#cbabac')],[.67,tone('#dfb2a7','#b99899')],[1,tone('#c59295','#957780')]])
   const rose=paint('rose',[[0,tone('#bd7877','#a9676a')],[.62,tone('#a9676a','#995c61')],[1,tone('#8a505c','#70454c')]])
   const roseDark=paint('red',[[0,'#a9676a'],[.76,'#804955'],[1,'#563346']])
   const skirt=paint('skirt',[[0,tone('#ba7473','#a06069')],[.56,tone('#a9676a','#8e5561')],[1,tone('#824951','#59374a')]],'cx="50%" cy="42%" r="70%"')

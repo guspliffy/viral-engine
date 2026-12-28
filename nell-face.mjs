@@ -88,7 +88,7 @@ export function face(c) {
   })
   const edge=spline(pts,true,.98)
   const tone=(warm,cold)=>color(warm,cold,light)
-  const defs=grad(id+'face',[[0,tone('#ebc4b8','#d0b4ba')],[.69,tone('#ddb4ac','#bda2ae')],[1,tone('#b9828f','#87728e')]],'cx="55%" cy="48%" r="68%"')
+  const defs=grad(id+'face',[[0,tone('#ebc4b8','#cfb1b4')],[.69,tone('#ddb4ac','#bc9fa7')],[1,tone('#b9828f','#867086')]],'cx="55%" cy="48%" r="68%"')
     +grad(id+'socket',[[0,tone('#603c59','#4b375c'),.85],[.78,tone('#795277','#59446f'),.55],[1,tone('#8a5c7a','#67517a'),.31]],'cx="55%" cy="38%" r="68%"')
     +grad(id+'white',[[0,tone('#f2d5c7','#e3d2c8')],[.74,tone('#e3c2b9','#bcabb5')],[1,tone('#b9969e','#998599')]],'cx="44%" cy="65%" r="72%"')
     +grad(id+'iris',[[0,'#e8cfc0'],[.56,tone('#c9b4b1','#c4b8b5')],[.91,tone('#a8989f','#aca0ab')],[1,'#655a75',.48]])
