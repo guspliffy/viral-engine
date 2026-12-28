@@ -26,8 +26,8 @@ Painted whole in Codex, first try. Her face half alive, half dead, her hands str
 - "Who are you talking to?" and "You're dead!" were made brighter; the other lines are as recorded.
 
 ## Checks
-- Frame comparison: 1,064 of 3,192 frames looked at, none over the limit. Limb gate PASS (57 findings, all looked at, all intended: her arm is much too long on purpose). Frame check, farm safety check, licence check PASS. Words of 26 of 26 lines right.
-- Sound -14.3 LUFS, peak -1.8 dB, every line at least 6 dB over the rest.
+- Frame comparison: 1,032 of 3,095 frames looked at, none over the limit. Limb gate PASS (57 findings, all looked at, all intended: her arm is much too long on purpose). Frame check, farm safety check, licence check PASS. Words of 26 of 26 lines right.
+- Sound -14.2 LUFS, peak -1.7 dB, every line at least 6 dB over the rest.
 - Opening: no picture stands over 2.5 s. The opening check FAILS on one picture: the one at 9.7 s looks like the one at 3.9 s. Kept on purpose: we go back to the same room so that her too long arm can close the shutter.
 - A fresh viewer retold story and ending right. Read wrong and fixed: the spilled water, the gap in the floor, the red cloth. Weakest seconds in the draft: 29-33, 38-44, 51-60; tightened.
 
