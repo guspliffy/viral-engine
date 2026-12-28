@@ -87,3 +87,8 @@
 - **8 A, 19.43 to 19.75:** her head hides behind the lamp. She flies IN FRONT of the lamp (order: lamp, then her), head visible from the first picture, 80 px to the right of the lamp. Up to 19.55 her belly ends in a cut off skirt point ON the cloth: everything below her belt is hidden behind the far edge of the table until she is over it.
 - **8 A, foreground:** Jack's shoulder and the chair back from 8 B stand at the lower left already in 8 A (same call, same place), so that nothing below is empty and the cut to 8 B doesn't jump.
 - Fades with three decimals, not r1. Weight 8 B 830 KB, 8 A 731 KB: under 600 (small folds of the skirt, armchair, basket).
+
+## E-2: legend-gr-scene-e.mjs, second and last short run (seen 28 Dec 23:52; 20, 21, 23 are now good, leave them)
+- **22 A after the new staging** `design/stage/s22a.mjs` + `.jpg` (`tear(u, t)`; copy its shapes and numbers): now one sees at once that it is HIS TIE on his shirt, torn from the edge. u runs in four jerks with `tear22` (0 to .3, .55, .8, 1), each jerk opens in 3 pictures, then holds and trembles. Make it richer in our style: silk with soft folds that pull towards the tip, one broad soft light band with an uneven edge (not a straight stripe), shirt with real fold shapes and cloth grain, warm to cold light as in 22 B, threads tapering at their ends, small fibres flying off at each snap, finish as everywhere. Slow push in of 6 %.
+- **21, 60.95 to 61.05:** he gets smaller and jumps up at the hug: same scale before and after, the lift is only 60 px over 4 pictures.
+- **22 B, 63.7 to 64.1:** the falling scissors cross her dress and his cuff: they fall to the right of both, x at least 860.
