@@ -3,16 +3,16 @@ This folder: `storyboards/series/legend/green-ribbon/`. Run every command from t
 You are the only coder of this film. Story, words, voices, look and pictures are finished and locked. Don't change a line, an order, a design or the length. If two documents disagree or something is missing, stop and ask.
 ## Read first, in this order
 1. `docs/series/folklore-paper.md`, sections 3 to 7: how our films look and move.
-2. design/DESIGN.md (wins over every picture; "Wrong in the pictures" first), then the pictures in design/ref/ (use -v2 where it exists).
+2. design/DESIGN.md (story facts, clothes, what is green, "Wrong in the pictures"), then the pictures: COLOUR, LIGHT and DETAIL are decided by the pictures, k1-first-v2 first. The pictures in design/ref/ (use -v2 where it exists).
 3. STORY.md (34 shots), SHOT-SPEC.md with its state table, timing.json (made from the finished voices: the only clock).
 4. `tools/svg2d/lib/folklore/base/README.md` (people and moves), `tools/svg2d/API.md` by section.
 5. The example to measure yourself against: `storyboards/series/legend/plague-child/` with `tools/svg2d/lib/legend-pc-*.mjs`. Same finish, line, shading and care. Don't copy its characters.
 ## The bar: as good as our best films, or better
 The producer wants a result similar to or better than what we make ourselves, really close to our style, with a monster as detailed as ours. Look at the pictures in design/bar/ BEFORE you write a line: `izanami-0`, `izanami-mouth`, `succubus-beast`, `succubus-beast-rig`, `teke-first`, `teke-table` (monsters) and `succubus-people` (people, hands, room). They are all SVG from code, like yours. Read how they were made: `tools/svg2d/lib/folklore/cast/iz-izanami.mjs` (424 lines for ONE creature), `tools/svg2d/lib/legend-bn-beast.mjs`, `tools/svg2d/lib/folklore/cast/tt-teke.mjs`, and the finish in `tools/svg2d/lib/folklore/finish.mjs`. Learn the craft, never copy a face, a body part or a move: every monster of ours is unique.
-**Our style in short:** dark ink outlines that swell and thin, rich flat colours, 2 to 3 hand-cut tone patches inside EVERY shape, light paper grain, a cold or warm rim light on the edge that faces the lamp, pattern and small story things everywhere, one strong light and deep corners. Never plain vector shapes, straight tubes, perfect circles, soft gradients, or an empty wall.
+**Our style in short:** dark ink outlines that swell and thin, rich flat colours, 2 to 3 hand-cut tone patches inside EVERY shape, fine drawn lines inside the patches (hair, cloth, wood, stubble), light paper grain, a cold or warm rim light on the edge that faces the lamp, pattern and small story things everywhere, one strong light and deep corners. Never plain vector shapes, straight tubes, perfect circles, soft gradients, or an empty wall.
 **Nell gets the biggest share of your work.** She is frightening because a lovely face looks at you from the wrong place, so all the detail goes there:
-- Hair: 40 or more separate locks in at least 4 tones of copper, thick ones and single thin strands, wet-looking lights, falling by gravity from wherever the head hangs, each lock a little later than the next.
-- Face: bluish white skin with cut shadow patches, violet hollows round the eyes, fine dark veins at the temples and along the jaw towards the ribbon, dry cracked lips, half of the face in black shadow. Eyes very large, pale grey ring, dark thin rim, pinpoint pupil, faint cold glow. They never blink and always find Jack.
+- Hair: one full soft mass of copper waves, as in target-nell-face.jpg, attached to the skull in every position, falling by gravity from wherever the head hangs, its ends a little late.
+- Face: pale rose skin exactly as in k1-first-v2 (cheek #c1a0a6), clearly paler than Jack. Violet only round the eyes and in the soft shadows. Eyes very large, pale grey, thin dark rim, pinpoint pupil. They never blink and always find Jack. Mouth closed, except where SHOT-SPEC says it opens.
 - The cut: a thin dark red edge, plain black inside, skin a little grey and tight around it. No blood picture.
 - Ribbon: real silk, a light and a dark side, a fold where it turns, fine frayed threads that get more from shot to shot.
 - Dress: pleats that move, seams, stitches, the black buttons, creases at elbow and waist, a rim of television light.
@@ -30,6 +30,8 @@ One rig, one file, used by every shot. Two bodies in one: the body (upright, nea
 Jack is a person of the movement base with a new head and new clothes, never a copy of an existing one.
 ## Hands, arms, contact
 Simple hands: one clean shape, a thumb, 3 or 4 short soft fingers, no nails, no knuckles. Every hand that holds something is placed by the contact helpers on the thing, never by eye. Count in every shot: two arms per person, no more, no less, none ending in the air. Decide per frame which arm lies in front of which body.
+## Measure while you work
+After EVERY picture you make: `node storyboards/series/legend/green-ribbon/tools/match.mjs <painting> <yours> <out.jpg> x,y,w,h x,y,w,h`. Open out.jpg and look at it. Then change only the two or three worst cells and measure again. Keep a change only if it got closer; otherwise put the old version back. "too plain" means: more drawn lines, folds, strands and pattern inside the shape, never noise.
 ## Before you say "done"
 Run limbgate, headcheck, armcheck, framecheck, purecheck on the board. Make strips of 12 pictures a second at every shot with hands or two people, look at them enlarged and trace every arm from shoulder to fingertip. Compare each key moment side by side with its painting. Report: what is finished, what is not, every known fault with its second. A fault you name is fine, a fault you hide is not.
 ## Start small

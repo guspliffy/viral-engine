@@ -2,7 +2,7 @@
 Work in FOUR STEPS. After each step make the comparison picture, publish nothing as finished yourself: stop and report, the director decides. One target per step.
 ## Step A: Jack's head (stop after it)
 Target: Jack in design/ref/k1-first-v2.jpg (asleep, head back) and design/ref/s2-cast.jpg (awake). File `tools/svg2d/lib/legend-gr-jack.mjs`.
-What it should look like: a tired, kind man of thirty: broad soft jaw, straight strong nose, heavy dark brows, a full mass of dark brown hair with a side parting that falls in a few broad curls over the forehead, stubble as short fine strokes that thin out towards the cheek, grey-white skin with 2 to 3 cut shadow patches. Measure his head in k1-first-v2 (width : length, eye line, nose length, mouth width) and write the numbers into the file's head.
+What it should look like: a tired, kind man of thirty: broad soft jaw, straight strong nose, heavy dark brows, a full mass of dark brown hair with a side parting that falls in a few broad curls over the forehead, stubble as short fine strokes that thin out towards the cheek, skin as in k1-first-v2 (cheek #c78e7b) with 2 to 3 cut shadow patches. Measure his head in k1-first-v2 (width : length, eye line, nose length, mouth width) and write the numbers into the file's head.
 Wrong would be: hair as separate straps or a helmet, stubble as a grey area, a round cartoon head, a young boy.
 Compare: `out/legend-gr/trial/jack-beside.jpg` (painting left, yours right, same cut, same size; asleep, awake, frightened).
 ## Step B: frame 0 as one still (stop after it)
