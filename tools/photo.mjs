@@ -9,8 +9,9 @@ const NAMES = ["upright", "sideways", "down", "floor", "sheet", "swing", "pull",
 async function board(names, file, browser) {
   const im = (f) => "data:image/jpeg;base64," + readFileSync(f).toString("base64"), p = await browser.newPage({ viewport: { width: 1560, height: 1300 } });
   const cell = (j, h) => { const [, , w, hh] = j.opt.crop, W = Math.round(h * w / hh); return `<div style="display:inline-block;margin:0 6px 6px 0"><div style="font:14px sans-serif;color:#ccc;height:18px">${j.name}: painting | yours</div><img src="${im(j.ref)}" width="${W}" height="${h}"><div style="display:inline-block;margin-left:4px;width:${W}px;height:${h}px;overflow:hidden"><img src="${im(`out/${j.name}-mine.jpg`)}" style="width:${W}px;margin-top:${-18 * W / w}px"></div></div>`; };
-  await p.setContent(`<body style="margin:0;background:#111">${names.map((j, i) => cell(j, names.length === 4 ? 620 : i ? 610 : 1260)).join("").replace(/^(.*?<\/div><\/div>)/s, names.length === 4 ? "$1" : '<div style="float:left">$1</div>')}</body>`);
-  await p.screenshot({ path: file, type: "jpeg", quality: 90 }); await p.close();
+  const four = names.length === 4, cells = names.map((j, i) => cell(j, four ? 415 : i ? 425 : 880));
+  await p.setContent(`<body style="margin:0;background:#111"><div id="all" style="display:inline-block;white-space:nowrap">${four ? cells.slice(0, 2).join("") + "<br>" + cells.slice(2).join("") : `<div style="display:inline-block;vertical-align:top">${cells[0]}</div><div style="display:inline-block;vertical-align:top">${cells.slice(1).join("<br>")}</div>`}</div></body>`);
+  await p.locator("#all").screenshot({ path: file, type: "jpeg", quality: 90 }); await p.close();
 }
 export async function photo(jobs) {
   let say = ""; const browser = await createRequire(import.meta.url)("playwright").chromium.launch();
