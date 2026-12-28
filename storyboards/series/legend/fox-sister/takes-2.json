@@ -1,0 +1,157 @@
+{
+"_about": "voice run 2: lines that run 1 did not deliver",
+"voices": {
+"N": {
+"cast": "narrator"
+},
+"G": {
+"cast": "little-girl"
+},
+"J": {
+"cast": "boy"
+},
+"F": {
+"cast": "father"
+},
+"T": {
+"cast": "teen-boy"
+},
+"K": {
+"cast": "girl"
+}
+},
+"lines": [
+[
+"L415",
+"N",
+"They went out that gate hating her. It saved their lives.",
+""
+],
+[
+"L515",
+"N",
+"They went out that gate hating her. It saved their lives.",
+""
+],
+[
+"L615",
+"N",
+"They went out that gate hating her. It saved their lives.",
+""
+],
+[
+"L715",
+"N",
+"They went out that gate hating her. It saved their lives.",
+""
+],
+[
+"L427",
+"N",
+"Jun opened his sleeve. Just a little.",
+""
+],
+[
+"L527",
+"N",
+"Jun opened his sleeve. Just a little.",
+""
+],
+[
+"L627",
+"N",
+"Jun opened his sleeve. Just a little.",
+""
+],
+[
+"L727",
+"N",
+"Jun opened his sleeve. Just a little.",
+""
+],
+[
+"L412",
+"N",
+"Nobody loved her more than Mother.",
+""
+],
+[
+"L512",
+"N",
+"Nobody loved her more than Mother.",
+""
+],
+[
+"L612",
+"N",
+"Nobody loved her more than Mother.",
+""
+],
+[
+"L910",
+"N",
+"It was a silly lie. But Father held him, and wept, and Jun thought he was happy.",
+""
+],
+[
+"L925",
+"N",
+"Then it thundered. And she was only six.",
+""
+],
+[
+"L901",
+"N",
+"She only eats what loves her.",
+""
+],
+[
+"L406",
+"F",
+"Ten years I prayed for a daughter! Even a fox, I said! Get out!",
+""
+],
+[
+"L419",
+"F",
+"I prayed for her.",
+""
+],
+[
+"L506",
+"F",
+"Ten years I prayed for a daughter! Even a fox, I said! Get out!",
+""
+],
+[
+"L519",
+"F",
+"I prayed for her.",
+""
+],
+[
+"L729",
+"F",
+"They hate this house now. And they're alive. Both of them.",
+""
+],
+[
+"L829",
+"F",
+"They hate this house now. And they're alive. Both of them.",
+""
+],
+[
+"L826",
+"G",
+"You were so quiet, Jun. I heard that. I always hear it.",
+""
+],
+[
+"L926",
+"G",
+"You were so quiet, Jun. I heard that. I always hear it.",
+""
+]
+]
+}
