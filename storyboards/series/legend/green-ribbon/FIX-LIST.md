@@ -46,3 +46,13 @@
 - **22 B:** his kneeling legs read as bow-legged standing. Bring the group nearer (scale 1.0 instead of .8) and lower, belt at y 1560, so that knees and shoes lie below the picture. Scissors slide past at the right, y 1500 to 1800.
 - **23 B, 66.6 to 67.2:** arms across the face, open sleeves. Only HIS LEFT hand does it: from the knot to his jaw (6 pictures), pushes the head upright (its elbow stays low at the right of the picture), then back to the knot. His right arm hangs (`handR: null`) in all of 23, also at 67.6. She stays behind him and sinks.
 - 23 B weight 838 KB: draw the reflection once.
+
+## legend-gr-scene-g.mjs (seen 28 Dec 22:46; 27 A, 28 C, 29 are very good)
+- **27 B:** the caption lies on her eyes: whole picture 230 px lower, so that the eyes stand at y 480 to 560 and the bow at about 1330. Tear 60 % as wide and half see-through, with one light line (it looks like glue).
+- **28 A:** two loose green strokes lie on his hand: out. The torn thread curls up from the edge of the tie just under the fist, 90 px, light green, well visible against the shirt.
+- **28 B:** the edit turned the arm round. Exactly s28b in g-h.mjs: ONE arm from the LOWER LEFT, fist closed, no second line through it. From the fist one 60 px band goes up over her neck, behind the fist one short end hangs down; `slip28`: the band slides off to the right and lies on the carpet. The two short strips out. Left fingers with the tie in the lower right corner stay.
+- **30 A:** the opening hand has thin forked claws. Use the body's own hands: `handL` pose "collar" at the knot, at `letgo30` pose "open" (looks good at this size), then the hand sinks 200 px out of the picture. No own fingers. Green stripes inside the collar: only one band of the tie at the back of the neck, not three.
+- **30 B:** the loop is a round pipe. Flat silk band from P-2 (60 wide, light and dark side), as ONE loop round her neck, crossing in front, both ends in his fists. The shadow with hard corners on her face out; dark comes only from the edges.
+
+## Notes on weight
+- 28 to 30: 850 to 915 KB a picture. Only if the farm complains.
