@@ -1,0 +1,262 @@
+   0.00-11.13  bed fx:tv-hiss           -38
+         0.08  iz-sleepbreath           -26
+         0.15  NEAR fx:silk-strain-01   -18
+         0.50  vl-sheet-slide           -28
+         1.35  NEAR fx:silk-strain-02   -17
+         2.20  NEAR fx:silk-strain-03   -17
+         2.50  dr-hair-hiss             -19
+         2.65  iz-robe                  -24
+         3.87  NEAR fx:gasp-man         -14
+         4.05  bb-cloth                 -27
+         7.43  NEAR vl-drip             -14
+         8.67  dr-cloth-rasp            -30
+  11.13-15.73  bed iz-birds             -43
+        11.38  ax-clock                 -29
+        12.38  ax-clock                 -30
+        13.25  NEAR fx:silk-strain-01   -21
+        13.38  ax-clock                 -29
+        14.38  ax-clock                 -30
+        14.49  NEAR iz-kiss             -21
+        15.38  ax-clock                 -29
+  15.73-18.12  bed fx:tv-hiss           -43
+        16.11  spoon-cup                -24
+        17.05  wa-chain                 -25
+        18.12  NEAR dr-cloth-rasp       -23
+  18.14-20.28  bed gh-rain              -40
+        18.18  NEAR heartbeat           -14
+        18.74  NEAR bus-heart           -15
+        19.30  NEAR heartbeat           -14
+        19.48  NEAR chair-drag          -21
+        19.73  NEAR glass-break         -12
+        19.74  NEAR plates-clink        -15
+        19.85  NEAR glass-break         -13
+        19.86  NEAR bus-heart           -15
+        19.86  NEAR plates-clink        -16
+        20.13  NEAR glass-break         -14
+        20.14  NEAR plates-clink        -17
+  20.28-22.63  bed fx:tv-hiss           -41
+        20.28  NEAR fx:silk-strain-04   -11
+        20.31  NEAR dr-hair-hiss        -14
+        21.66  NEAR fx:gasp-man         -19
+  22.63-33.03  bed fx:tv-hiss           -38
+        22.88  NEAR bb-cloth            -20
+        23.06  iz-cloth                 -23
+        25.38  NEAR iz-combsnap         -17
+        25.73  glass-tap-nail           -25
+        25.77  thump-wood               -27
+        25.93  bs-nails-glass           -27
+        29.13  iz-hairfinger            -26
+        31.07  NEAR fx:wet-click        -11
+        33.35  hr-drip-drain            -23
+        34.50  NEAR iz-hairfinger       -21
+        34.56  NEAR iz-robe             -22
+        34.68  NEAR dr-hair-hiss        -23
+        34.85  hr-drip-drain            -25
+        35.98  hr-drip-drain            -23
+        36.43  NEAR fx:wet-click        -11
+  36.93-42.33  bed fx:tv-hiss           -38
+        37.13  scissors                 -24
+        37.41  metal-scrape             -28
+        40.05  heartbeat                -20
+        40.13  low-breath               -23
+        40.33  vl-sheet-slide           -27
+        40.55  bus-heart                -21
+        40.71  dr-breath                -23
+        41.05  heartbeat                -20
+        41.29  low-breath               -23
+        41.55  bus-heart                -21
+        41.87  dr-breath                -23
+        42.05  heartbeat                -20
+  42.33-45.53  bed fx:tv-hiss           -41
+        42.58  NEAR fx:step-wood-01     -18
+        42.96  iz-robe                  -26
+        43.33  NEAR fx:step-wood-02     -19
+        43.71  vl-sheet-slide           -27
+        44.08  NEAR step-carpet         -20
+        44.46  iz-robe                  -27
+        44.83  NEAR step-carpet         -21
+        45.73  vl-sheet-slide           -26
+        47.92  NEAR fx:silk-strain-02   -18
+        48.00  NEAR dr-cloth-rasp       -22
+  48.63-49.58  bed fx:tv-hiss           -38
+        48.63  scissors                 -18
+        48.75  fx:silk-strain-04        -16
+        49.58  NEAR fx:snip             -4
+        50.18  NEAR fx:thud-carpet      -11
+        52.80  NEAR fx:steel-carpet     -16
+  52.95-54.40  bed fx:tv-hiss           -44
+        53.95  dr-cloth-rasp            -29
+  54.40-68.33  bed fx:tv-hiss           -38
+        54.55  NEAR iz-hairfinger       -22
+        54.70  dr-cloth-rasp            -24
+        58.13  NEAR fx:silk-strain-03   -15
+        59.53  scissors                 -19
+        59.57  metal-scrape             -21
+        59.58  iz-robe                  -20
+        59.78  bb-cloth                 -21
+        61.07  NEAR fx:hug-hit          -7
+        61.27  NEAR scream-man          -11
+        61.27  NEAR bb-cloth            -18
+        62.33  NEAR s2-tear             -14
+        62.51  NEAR fx:thread-08        -24.4
+        62.68  NEAR s2-tear             -13.5
+        63.03  NEAR s2-tear             -13
+        63.33  NEAR s2-tear             -12.5
+        63.44  NEAR fx:thread-05        -24.7
+        63.83  NEAR chair-drag          -14
+        64.01  NEAR bb-lamp             -13
+        64.31  NEAR fx:thread-09        -24.2
+        65.08  dr-breath                -24
+        65.64  NEAR fx:thread-07        -24.4
+        66.65  iz-cloth                 -26
+        66.70  NEAR fx:thread-06        -23.7
+        67.05  NEAR fx:wet-click        -11
+        67.20  NEAR step-carpet         -18
+        67.22  NEAR sack-thump          -20
+        67.97  NEAR fx:thread-05        -24.3
+  68.33-70.47  bed rain-attic           -33
+  68.33-70.32  bed bus-bus              -37
+        68.43  pot-bang                 -21
+        68.46  bs-cups                  -24
+        68.83  pot-bang                 -22
+        69.03  NEAR fx:thread-08        -28.1
+        69.23  pot-bang                 -21
+        69.26  bs-cups                  -24
+        69.63  pot-bang                 -22
+        69.99  NEAR fx:thread-11        -28
+        70.12  NEAR hs-tyres            -15
+  70.22-81.23  bed gh-rain              -37
+        70.57  vl-sheet-slide           -24
+        70.78  NEAR fx:thread-04        -29.1
+        71.38  dr-hair-hiss             -25
+        71.67  NEAR fx:thread-09        -28.4
+        72.08  NEAR fx:rip-long         -9
+        72.38  NEAR fx:thread-12        -29
+        73.30  NEAR fx:thread-08        -29.1
+        74.00  NEAR fx:thread-04        -28.7
+        74.60  fx:silk-strain-01        -25
+        74.87  NEAR fx:thread-05        -28.9
+        75.49  NEAR fx:thread-06        -28.9
+        76.25  NEAR fx:thread-10        -28.8
+        76.94  NEAR fx:thread-06        -28.3
+        77.55  NEAR fx:thread-09        -29
+        78.18  NEAR fx:thread-04        -29.1
+        78.66  NEAR fx:thread-07        -29.5
+        79.31  NEAR fx:thread-01        -28.4
+        79.73  NEAR fx:thread-02        -28.2
+        80.43  NEAR fx:thread-03        -28.4
+        80.63  NEAR fx:silk-strain-02   -18
+        81.09  NEAR fx:thread-11        -29.1
+  81.23-91.73  bed fx:tv-hiss           -38
+        81.38  NEAR fx:silk-strain-01   -18
+        81.58  NEAR fx:thread-12        -22.4
+        81.98  NEAR fx:thread-08        -21.9
+        82.48  NEAR fx:silk-strain-02   -19
+        82.64  NEAR fx:thread-12        -21.8
+        83.20  NEAR fx:silk-strain-03   -18
+        83.22  NEAR fx:thread-01        -21.9
+        83.75  NEAR fx:thread-03        -21.1
+        84.26  NEAR bs-sob              -23
+        84.35  NEAR fx:thread-09        -21.4
+        84.78  NEAR fx:thread-05        -18
+        84.87  NEAR fx:thread-12        -21.2
+        85.19  NEAR fx:thread-03        -21.5
+        85.61  NEAR fx:thread-12        -22
+        86.12  NEAR fx:thread-05        -21.3
+        86.56  NEAR fx:thread-04        -21
+        86.88  NEAR fx:thread-11        -20.7
+        87.29  NEAR fx:thread-02        -20.9
+        87.60  NEAR dr-hair-hiss        -20
+        87.64  iz-cloth                 -23
+        87.64  NEAR fx:thread-03        -20.3
+        87.92  NEAR bs-nails-wood       -21
+        88.04  NEAR dr-cloth-rasp       -24
+        88.09  NEAR fx:thread-10        -20.3
+        88.44  NEAR fx:thread-05        -21.3
+        88.81  NEAR fx:thread-02        -20.7
+        89.08  NEAR iz-cloth            -27
+        89.20  NEAR fx:thread-01        -21.1
+        89.66  NEAR fx:thread-08        -20.5
+        89.68  dr-cloth-rasp            -29
+        90.02  NEAR fx:thread-02        -20.7
+        90.28  NEAR fx:thread-08        -21
+        90.65  NEAR fx:thread-06        -20.8
+        90.93  NEAR fx:thread-02        -20.1
+        91.27  NEAR fx:thread-12        -20.6
+        91.55  NEAR fx:thread-06        -20.4
+        91.73  NEAR fx:thread-09        -12
+        91.74  NEAR dr-cloth-rasp       -18
+  91.75-94.99  bed gh-rain              -40
+        91.81  NEAR heartbeat           -13.5
+        91.95  NEAR fx:thread-07        -20.9
+        92.27  NEAR bus-heart           -13.3
+        92.32  NEAR fx:thread-03        -20.4
+        92.71  NEAR heartbeat           -13.1
+        92.71  NEAR fx:thread-02        -20.6
+        92.73  NEAR fx:silk-strain-04   -15
+        92.98  NEAR iz-robe             -20
+        93.05  NEAR fx:thread-05        -20.1
+        93.14  NEAR bus-heart           -12.9
+        93.42  NEAR fx:thread-03        -20.7
+        93.55  NEAR heartbeat           -12.7
+        93.76  NEAR fx:thread-06        -19.7
+        93.95  NEAR bus-heart           -12.5
+        94.13  NEAR fx:thread-01        -20.5
+        94.34  NEAR heartbeat           -12.3
+        94.41  NEAR fx:thread-10        -20.5
+        94.71  NEAR bus-heart           -12.1
+        94.78  NEAR fx:thread-07        -19.8
+        94.86  NEAR bb-cloth            -19
+  95.03-97.27  bed fx:tv-hiss           -38
+        95.03  NEAR fx:breath-big       -9
+        95.12  NEAR fx:thread-10        -19.9
+        95.38  NEAR fx:thread-12        -19.8
+        95.64  NEAR fx:thread-09        -20.5
+        95.86  NEAR fx:thread-07        -19.6
+        96.13  NEAR vl-sheet-slide      -20
+        96.19  NEAR fx:thread-09        -20.5
+        96.23  NEAR fx:silk-strain-01   -21
+        96.50  NEAR fx:thread-01        -19.6
+        96.81  NEAR fx:thread-02        -19.6
+        96.99  NEAR fx:thread-09        -19.7
+        97.57  NEAR fx:thread-11        -17
+ 97.93-101.90  bed fx:tv-hiss           -38
+        97.99  NEAR fx:step-wood-03     -20
+        98.04  NEAR fx:thread-03        -18.9
+        98.32  NEAR fx:thread-09        -20.2
+        98.35  NEAR bb-cloth            -21
+        98.43  NEAR iz-cloth            -23
+        98.53  NEAR fx:step-wood-04     -20
+        98.63  NEAR fx:thread-04        -19.7
+        98.86  NEAR fx:thread-11        -19.4
+        99.09  NEAR fx:thread-02        -20.1
+        99.28  NEAR fx:thread-09        -19
+        99.53  NEAR fx:silk-strain-01   -18
+        99.58  NEAR fx:thread-06        -19.5
+        99.75  NEAR fx:thread-02        -18.6
+        99.93  dr-cloth-rasp            -29
+        99.95  NEAR fx:thread-03        -19.7
+       100.14  NEAR fx:thread-10        -19.3
+       100.33  NEAR fx:thread-05        -19.6
+       100.57  NEAR fx:thread-06        -19
+       100.75  NEAR fx:thread-04        -18.5
+       100.92  NEAR fx:thread-02        -18.4
+       101.10  NEAR fx:thread-10        -19.8
+       101.31  NEAR fx:thread-04        -19.5
+       101.50  NEAR fx:thread-08        -18.4
+       101.59  NEAR fx:silk-strain-02   -16
+       101.72  NEAR fx:thread-11        -19.6
+
+mix out/legend-gr/mix/mix-1x.wav 102.633 s (timing.end 102.6333), inputs 279 | -14.2 LUFS, true peak -2 dBTP, master gain 9.3 dB
+silent inputs: none | missing voices: none | draft (guessed) lines in timing: none
+line: voice over everything else (1-4 kHz, dB): L01 11  L02 15.6  L03 20.4  L04 8.9  L05 18.2  L06 7  L07 12.3  L08 6.3  L09 16.4  L10 10.8  L11 12.4  L12 15.6  L13 11.6  L14 145.9  L15 25.3  L16 19.3  L17 13.9  L18 10.7  L19 6.7  L20 6.8  L21 11.7  L22 15  L23 12.1  L24 17.6  L25 12.3
+under 6 dB: none
+per shot rms/peak: 1:-13/-2  2:-13/-2  3:-14/-2  4:-19/-2  5:-14/-2  6:-15/-2  7:-14/-2  8:-15/-2  9:-15/-2  10:-15/-2  11:-18/-2  12:-14/-2  13:-13/-2  14:-20/-4  15:-23/-5  16:-14/-2  17:-14/-2  18:-14/-2  19:-15/-2  20:-21/-4  21:-14/-2  22:-13/-2  23:-20/-2  24:-15/-2  25:-13/-2  26:-13/-2  27:-13/-2  28:-14/-1  29:-14/-2  30:-14/-2  31:-15/-2  32:-24/-6  33:-19/-2  34:-16/-2
+onset ms (peak dB): catch11@31.067: 10 (-0.3)  set12@36.433: 10 (-0.6)  SNIP@49.583: 3 (2.5)  hug21@61.067: 4 (-0.2)  click23@67.05: 10 (-0.4)  rip25@72.083: 5 (-0.1)  letgo30@91.733: 3 (-0.0)  breath31@95.033: 5 (-6.1)
+over 20 ms: none
+loose7@18.123: rest 40 ms before -30 dB, from +20 ms -142 dB
+SNIP@49.583: rest 40 ms before -7 dB, from +20 ms -79 dB
+tip22@63.833: rest 40 ms before -6 dB, from +20 ms -29 dB
+letgo30@91.733: rest 40 ms before -18 dB, from +20 ms -92 dB
+black@101.900: rest 40 ms before -15 dB, from +20 ms -85 dB
+silences (all but voices, dB): after SNIP 49.86-50.16: -171 | 18 storyteller 50.66-52.76: -171 | 32 pre-thread 97.31-97.52: -171 | 32 post-thread 97.69-97.89: -171 | black 101.92-102.63: -89

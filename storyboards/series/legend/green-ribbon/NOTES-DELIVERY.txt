@@ -1,0 +1,6 @@
+own code change: jack-rig.mjs pose "collar" (3 lines)
+fear face recipe (nose, mouth, iris, leftover) in design/jack/fear-recipe.txt handed to Gemini as HEAD-4
+stagings of fist in 16B and foot in 18B (design/stage/d.mjs) handed to Gemini
+- wet road recipe (glint/wet) tried out by me, given to Gemini (design/room/wet-road-recipe.mjs)
+- 6 B new staging s6b-new (two shot, kiss) by me
+- SOUND: first run of Gemini's code stopped (16 of 49 sound names; 5 of them my own mistakes in the task). I swapped names in make-fx.py + gr-mix.mjs, rewrote the bare-foot block (3 recorded single steps), waltz in 25-26: bars 1-4 + 7 instead of 1-7 at double speed (pick= in play_waltz). Everything else Gemini's; passes at once: -14.2 LUFS, all hits within 10 ms, every line > 6 dB.

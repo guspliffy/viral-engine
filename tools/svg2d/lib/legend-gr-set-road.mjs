@@ -6,22 +6,13 @@
 //   per frame: GR.resetIds(); GR.mood("road") FIRST;
 //              const R = road(view, { t, speed, skid, stop, skip });
 //   layer order:
-//     R.back  (sky, clouds, hills, trees, fence, ditch, wet asphalt, car, cans & strings, splashes, back rain)
+//     R.back  (sky, clouds, hills, trees, fence, ditch, wet asphalt, glints, car, cans & strings, splashes, back rain)
 //       -> people on the road / kneeling in the puddle (shots 25, 26)
 //     R.mid   (empty; kept for standard set contract)
 //     R.front (big foreground puddle rings from y 1720, sparse front rain drops)
-//     R.light (headlight cones, lamp blooms, skid whiteout at skid -> 1)
+//     R.light (headlight cones/glows, lamp blooms, skid whiteout at skid -> 1)
 //       -> GR.grade() + GR.vignette()
-//   Painted >= 240 px past every edge (-240..1320 x -240..2160). Static geometry cached per mood without IDs.
-//   VIEWS:
-//     "ditch"  ("crash", "k8", "25", "26")   shots 25 & 26: white car nose-up in left ditch, 4 cans, wet road
-//     "drive"  ("car", "chase", "24", "skid") shot 24 A/B: low behind car (40 cm), 6 jumping cans, JUST MARRIED
-//   OPTIONS:
-//     t      (0)     seconds; drives rain, splashes, rings, flicker, rolling/bouncing cans, road scroll
-//     speed  (1)     drive speed factor (0..2+): scales road scroll, rain, ribbon flutter & can bounce beats
-//     skid   (0)     0..1 (shot 24 B): cones swing left, car turns 35 deg & slides out left, cans fly up, whiteout
-//     stop   (false) true in shots 25/26: keeps rain, rings, lamp flicker & 1 rolling can; calms the rest
-//     skip   (null)  optional faceBoxes(...) passed straight to weather.rain to keep drops off faces
+//   Painted >= 240 px past every edge (-260..1340 x -260..2180). Static geometry cached without IDs.
 //   RETURNS { back, mid, front, light, at }:
 //     ditch at: { roadY, puddleY, jackAt, nellAt, carLamps, bumper, cans, horizon }
 //     drive at: { vanish, carCenter, carBox, tailLamps, bumper, cans, horizon }
@@ -30,17 +21,24 @@ import * as GR from "./legend-gr-look.mjs";
 import { rain, splashes } from "./folklore/elements/weather.mjs";
 import { rings } from "./folklore/elements/water.mjs";
 
-const { clamp, sm, lerp, mix, hash, r1, poly, curve, fill, line, blob, swell } = GR;
+const { clamp, sm, lerp, mix, hash, r1, poly, curve, blob, swell } = GR;
 const INK = GR.E.ink, TAU = Math.PI * 2;
 const VIEW_MAP = {
   ditch: "ditch", crash: "ditch", k8: "ditch", "25": "ditch", "26": "ditch",
   drive: "drive", car: "drive", chase: "drive", "24": "drive", skid: "drive",
 };
 
-const mkScene = (lamps) => ({
-  dark: GR.M.asphaltD || "#0d1324",
-  light: "#dce8ff",
-  mid: "#4e689c",
+const op3 = (v) => clamp(v, 0, 1).toFixed(3);
+const f3 = (d, c, o = 1) => o >= 0.9995
+  ? `<path d="${d}" fill="${c}"/>`
+  : `<path d="${d}" fill="${c}" opacity="${op3(o)}"/>`;
+const l3 = (d, c, w, o = 1) =>
+  `<path d="${d}" fill="none" stroke="${c}" stroke-width="${r1(w)}" stroke-linecap="round" stroke-linejoin="round"${o >= 0.9995 ? "" : ` opacity="${op3(o)}"`}/>`;
+
+const mkScene = (lamps, light = "#b8c7e4", mid = "#4e628c") => ({
+  dark: "#0c0d16",
+  light,
+  mid,
   lamps,
 });
 
@@ -49,21 +47,70 @@ const rotPt = (x, y, cx, cy, deg) => {
   return [cx + dx * c - dy * s, cy + dx * s + dy * c];
 };
 
-// Tapered horizontal water-reflection sliver (organic painted ripple, never a flat bar)
-const ripple = (x, y, len, h) =>
-  `M${r1(x - len * 0.5)},${r1(y)}Q${r1(x)},${r1(y - h)} ${r1(x + len * 0.5)},${r1(y)}Q${r1(x)},${r1(y + h)} ${r1(x - len * 0.5)},${r1(y)}Z`;
+// ---- Wet road recipe (from design/room/wet-road-recipe.mjs) ----
+const h = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
+const g = (a, b) => (h(a, b) + h(a, b + 0.31) + h(a, b + 0.57) + h(a, b + 0.83) - 2) / 1.15;
+const n1 = (y, s) => { const i = Math.floor(y), f = y - i, u = f * f * (3 - 2 * f); return h(i, s) * (1 - u) + h(i + 1, s) * u; };
 
-// Detailed corrugated tin can with metallic bands, open dark interior, rim and warm/red bounce.
-function tinCan(cx, cy, w, h, deg, openLeft = true, bounceCol = null, bounceAmt = 0, inkW = 2.6) {
-  const hw = w * 0.5, hh = h * 0.5, rx = Math.max(4, h * 0.24), s = openLeft ? -1 : 1;
+export function glint({ a, b, w0, w1, seed = 1, t = 0, hot = "#fff0cc", mid = "#e2ab66", low = "#8a6242", k = 1 }) {
+  const P = { hot: ["", "", ""], mid: ["", "", ""], low: ["", "", ""] };
+  let y = a[1], i = 0;
+  while (y < b[1]) {
+    const u = (y - a[1]) / (b[1] - a[1]), w = w0 + (w1 - w0) * u, step = (2.6 + 3.2 * u) * 1.0;
+    const cl = n1(y / (26 + 34 * u), seed), cl2 = n1(y / (9 + 9 * u), seed + 5);
+    const str = Math.max(0, cl * 0.75 + cl2 * 0.55 - 0.28) * (1 - 0.35 * u);
+    const cx = a[0] + (b[0] - a[0]) * u + (n1(y / 70, seed + 9) - 0.5) * w * 0.9, m = 2 + Math.round(7 * str);
+    for (let j = 0; j < m; j++) {
+      const r = g(i * 7 + j, seed), d = Math.abs(r), x = cx + r * w * (1.15 + 0.5 * (1 - str));
+      const L = w * (0.12 + 0.55 * h(i, j + seed) * (1 - 0.6 * d)) * (0.5 + str);
+      const c = d < 0.34 && str > 0.34 ? "hot" : d < 0.7 && str > 0.2 ? "mid" : "low";
+      P[c][(i + j) % 3] += `M${(x - L / 2).toFixed(0)} ${(y + h(j, i) * step).toFixed(1)}h${Math.max(2, L).toFixed(0)}`;
+    }
+    y += step; i++;
+  }
+  const sw = 2.2 * k, op = (q) => (0.82 + 0.18 * Math.sin(t * (3.1 + q * 1.7) + q * 2.1 + seed)).toFixed(3);
+  let s = "";
+  const mx = (a[0] + b[0]) / 2, id = "gw" + seed;
+  s += `<radialGradient id="${id}"><stop offset="0" stop-color="${mid}" stop-opacity="0.300"/><stop offset="1" stop-color="${mid}" stop-opacity="0.000"/></radialGradient><ellipse cx="0" cy="0" rx="1" ry="1" fill="url(#${id})" transform="translate(${mx.toFixed(1)} ${((a[1] + b[1]) / 2).toFixed(1)}) skewX(${(-Math.atan2(b[0] - a[0], b[1] - a[1]) * -57.3).toFixed(1)}) scale(${((w0 + w1) * 1.3).toFixed(1)} ${((b[1] - a[1]) * 0.56).toFixed(1)})"/>`;
+  for (const [c, col, o, z] of [["low", low, 0.55, 1], ["mid", mid, 0.8, 1.1], ["hot", hot, 0.95, 1.35]]) {
+    for (let q = 0; q < 3; q++) {
+      if (P[c][q]) s += `<path d="${P[c][q]}" stroke="${col}" stroke-width="${(sw * z).toFixed(1)}" stroke-linecap="round" fill="none" opacity="${(o * op(q)).toFixed(3)}"/>`;
+    }
+  }
+  return s;
+}
+
+export function wet({ y0, y1, x0 = 0, x1 = 1080, seed = 3 }) {
+  let d = ["", "", "", ""], v = "";
+  for (let y = y0, i = 0; y < y1; i++) {
+    const u = (y - y0) / (y1 - y0);
+    for (let j = 0; j < 7; j++) {
+      const L = 14 + 90 * h(i, j) * (0.5 + u);
+      d[(i * 3 + j) % 4] += `M${(x0 + (x1 - x0) * h(i, j + 40)).toFixed(0)} ${(y + 6 * h(j, i)).toFixed(0)}h${L.toFixed(0)}`;
+    }
+    y += 5 + 6 * u;
+  }
+  for (let i = 0; i < 150; i++) {
+    const x = x0 + (x1 - x0) * h(i, seed), y = y0 + (y1 - y0) * h(i, seed + 1);
+    v += `M${x.toFixed(0)} ${y.toFixed(0)}v${(18 + 60 * h(i, seed + 2)).toFixed(0)}`;
+  }
+  return [["#2b3452", "0.750", 2], ["#07080f", "0.800", 3], ["#4a4a5c", "0.400", 1.4], ["#05060c", "0.700", 2.4]]
+    .map(([c, o, w], q) => `<path d="${d[q]}" stroke="${c}" stroke-width="${w}" opacity="${o}" fill="none" stroke-linecap="round"/>`)
+    .join("") + `<path d="${v}" stroke="#05060c" stroke-width="2" opacity="0.500" fill="none"/>`;
+}
+
+// ---- Shared drawing helpers ----
+function tinCan(cx, cy, w, h0, deg, openLeft = true, bounceCol = null, bounceAmt = 0, inkW = 2.6) {
+  const hw = w * 0.5, hh = h0 * 0.5, rx = Math.max(4, h0 * 0.24), s = openLeft ? -1 : 1;
   const ex = s * hw * 0.88, bx = -ex;
   const body = `M${r1(bx)},${r1(-hh)}L${r1(ex)},${r1(-hh)}A${r1(rx)},${r1(hh)} 0 0 ${openLeft ? 0 : 1} ${r1(ex)},${r1(hh)}L${r1(bx)},${r1(hh)}A${r1(rx)},${r1(hh)} 0 0 ${openLeft ? 1 : 0} ${r1(bx)},${r1(-hh)}Z`;
-  let g = fill(body, "#737b8e");
-  g += fill(`M${r1(bx)},${r1(-hh)}L${r1(ex)},${r1(-hh)}L${r1(ex)},${r1(-hh * 0.25)}L${r1(bx)},${r1(-hh * 0.25)}Z`, "#b7c1d4", 0.72);
-  g += fill(`M${r1(bx)},${r1(-hh * 0.78)}L${r1(ex)},${r1(-hh * 0.78)}L${r1(ex)},${r1(-hh * 0.48)}L${r1(bx)},${r1(-hh * 0.48)}Z`, "#e4eaf6", 0.78);
-  g += fill(`M${r1(bx)},${r1(hh * 0.18)}L${r1(ex)},${r1(hh * 0.18)}L${r1(ex)},${r1(hh)}L${r1(bx)},${r1(hh)}Z`, "#2d3242", 0.82);
+  let out = f3(body, "#737b8e");
+  out += f3(`M${r1(bx)},${r1(-hh)}L${r1(ex)},${r1(-hh)}L${r1(ex)},${r1(-hh * 0.25)}L${r1(bx)},${r1(-hh * 0.25)}Z`, "#b7c1d4", 0.72);
+  out += f3(`M${r1(bx)},${r1(-hh * 0.78)}L${r1(ex)},${r1(-hh * 0.78)}L${r1(ex)},${r1(-hh * 0.48)}L${r1(bx)},${r1(-hh * 0.48)}Z`, "#e4eaf6", 0.78);
+  out += f3(`M${r1(bx)},${r1(hh * 0.18)}L${r1(ex)},${r1(hh * 0.18)}L${r1(ex)},${r1(hh)}L${r1(bx)},${r1(hh)}Z`, "#2d3242", 0.82);
   if (bounceCol && bounceAmt > 0.02) {
-    g += fill(`M${r1(bx)},${r1(-hh * 0.92)}L${r1(ex)},${r1(-hh * 0.92)}L${r1(ex)},${r1(-hh * 0.3)}L${r1(bx)},${r1(-hh * 0.3)}Z`, bounceCol, clamp(bounceAmt, 0, 0.75));
+    out += f3(`M${r1(bx)},${r1(-hh * 0.94)}L${r1(ex)},${r1(-hh * 0.94)}L${r1(ex)},${r1(-hh * 0.18)}L${r1(bx)},${r1(-hh * 0.18)}Z`, bounceCol, clamp(bounceAmt, 0, 0.75));
+    out += l3(`M${r1(bx)},${r1(-hh * 0.82)}L${r1(ex)},${r1(-hh * 0.82)}`, bounceCol, Math.max(1.8, inkW * 0.9), clamp(bounceAmt * 1.15, 0, 0.9));
   }
   let ribsD = "", ribsL = "";
   for (let i = 1; i <= 5; i++) {
@@ -71,228 +118,205 @@ function tinCan(cx, cy, w, h, deg, openLeft = true, bounceCol = null, bounceAmt 
     ribsD += `M${r1(u)},${r1(-hh * 0.92)}A${r1(rx * 0.85)},${r1(hh * 0.92)} 0 0 ${sw} ${r1(u)},${r1(hh * 0.92)}`;
     ribsL += `M${r1(u - s * 2.1)},${r1(-hh * 0.88)}A${r1(rx * 0.85)},${r1(hh * 0.88)} 0 0 ${sw} ${r1(u - s * 2.1)},${r1(hh * 0.88)}`;
   }
-  g += line(ribsD, "#1c202e", Math.max(1.2, inkW * 0.58), 0.78) + line(ribsL, "#dce3f2", Math.max(0.9, inkW * 0.4), 0.55);
-  // Open elliptical mouth + crimped back edge
-  g += `<ellipse cx="${r1(ex)}" cy="0" rx="${r1(rx)}" ry="${r1(hh)}" fill="#161926" stroke="${INK}" stroke-width="${r1(inkW)}"/>`;
-  g += `<ellipse cx="${r1(ex - s * rx * 0.18)}" cy="0" rx="${r1(rx * 0.64)}" ry="${r1(hh * 0.74)}" fill="#0c0f18" stroke="#5b6376" stroke-width="${r1(Math.max(1, inkW * 0.45))}"/>`;
-  g += line(body, INK, inkW);
+  out += l3(ribsD, "#1c202e", Math.max(1.2, inkW * 0.58), 0.78) + l3(ribsL, "#dce3f2", Math.max(0.9, inkW * 0.4), 0.55);
+  out += `<ellipse cx="${r1(ex)}" cy="0" rx="${r1(rx)}" ry="${r1(hh)}" fill="#161926" stroke="${INK}" stroke-width="${r1(inkW)}"/>`;
+  out += `<ellipse cx="${r1(ex - s * rx * 0.18)}" cy="0" rx="${r1(rx * 0.64)}" ry="${r1(hh * 0.74)}" fill="#0c0f18" stroke="#5b6376" stroke-width="${r1(Math.max(1, inkW * 0.45))}"/>`;
+  out += l3(body, INK, inkW);
   const attach = rotPt(cx + bx * 0.95, cy - hh * 0.2, cx, cy, deg);
-  return { svg: `<g transform="translate(${r1(cx)},${r1(cy)}) rotate(${r1(deg)})">${g}</g>`, attach };
+  return { svg: `<g transform="translate(${r1(cx)},${r1(cy)}) rotate(${r1(deg)})">${out}</g>`, attach };
 }
 
-// Twine string computed directly from bumper anchor [ax, ay] to can rim [bx, by].
 function twineString(ax, ay, bx, by, slack = 0.16, sway = 0, litCol = "#e3d1ae", w = 2.6) {
   const dx = bx - ax, dy = by - ay, dist = Math.hypot(dx, dy) || 1;
   const sag = dist * slack;
-  const c1x = lerp(ax, bx, 0.32) + sway * 0.65;
-  const c1y = lerp(ay, by, 0.36) + sag * 0.72;
-  const c2x = lerp(ax, bx, 0.72) + sway;
-  const c2y = lerp(ay, by, 0.76) + sag * 0.65;
+  const c1x = lerp(ax, bx, 0.32) + sway * 0.65, c1y = lerp(ay, by, 0.36) + sag * 0.72;
+  const c2x = lerp(ax, bx, 0.72) + sway, c2y = lerp(ay, by, 0.76) + sag * 0.65;
   const d = `M${r1(ax)},${r1(ay)}C${r1(c1x)},${r1(c1y)} ${r1(c2x)},${r1(c2y)} ${r1(bx)},${r1(by)}`;
-  return line(d, INK, w + 2.2, 0.88) + line(d, litCol, w, 0.94) + line(d, "#faf0d7", w * 0.45, 0.62);
+  return l3(d, INK, w + 2.2, 0.88) + l3(d, litCol, w, 0.94) + l3(d, "#faf0d7", w * 0.45, 0.62);
 }
 
-// Layered stormy night sky (#17223f -> #2a3a63) with ragged torn clouds, zero IDs (cache-safe).
-function nightSkyStatic(horizonY, seed = 1) {
-  let out = `<rect x="-260" y="-260" width="1600" height="${r1(horizonY + 420)}" fill="#17223f"/>`;
-  const bands = 9;
-  for (let i = 0; i < bands; i++) {
-    const u = i / (bands - 1), y = lerp(-180, horizonY + 40, u);
-    const col = mix("#17223f", "#304473", u ** 0.88);
-    out += `<rect x="-260" y="${r1(y)}" width="1600" height="${r1((horizonY + 280) / bands + 35)}" fill="${col}"/>`;
-  }
-  for (let i = 0; i < 18; i++) {
-    const cx = lerp(-180, 1240, hash(i, seed + 1)), cy = lerp(-40, horizonY - 20, hash(i, seed + 2));
-    const rw = 160 + 250 * hash(i, seed + 3), rh = 26 + 50 * hash(i, seed + 4);
+// Smooth night sky gradient (dynamic ID) + cacheable ragged torn storm clouds
+function skyGradSvg(horizonY, topCol, botCol) {
+  const id = GR.uid("rd");
+  return (
+    `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="-260" x2="0" y2="${r1(horizonY + 80)}">` +
+    `<stop offset="0" stop-color="${topCol}"/><stop offset="1" stop-color="${botCol}"/></linearGradient>` +
+    `<rect x="-260" y="-260" width="1600" height="${r1(horizonY + 420)}" fill="url(#${id})"/>`
+  );
+}
+
+function tornCloudsStatic(horizonY, seed, cols) {
+  let out = "";
+  for (let i = 0; i < 20; i++) {
+    const cx = lerp(-180, 1260, hash(i, seed + 1)), cy = lerp(-60, horizonY - 25, hash(i, seed + 2));
+    const rw = 150 + 260 * hash(i, seed + 3), rh = 22 + 46 * hash(i, seed + 4);
     const pts = [];
-    for (let k = 0; k < 10; k++) {
-      const a = (k / 10) * TAU, jit = 0.65 + 0.55 * hash(i * 13 + k, seed + 5);
-      pts.push([cx + Math.cos(a) * rw * jit, cy + Math.sin(a) * rh * jit - Math.cos(a) * 16]);
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * TAU, jit = 0.58 + 0.62 * hash(i * 17 + k, seed + 5);
+      pts.push([cx + Math.cos(a) * rw * jit, cy + Math.sin(a) * rh * jit - Math.cos(a * 2) * 10]);
     }
-    const dark = i % 3 === 0, col = dark ? "#141f3b" : i % 3 === 1 ? "#3e558a" : "#283963";
-    out += fill(curve(pts, true), col, dark ? 0.52 : 0.46);
+    const col = cols[i % cols.length];
+    out += f3(curve(pts, true), col, i % 3 === 0 ? 0.54 : 0.42);
   }
+  return out;
+}
+
+// Leafy uneven treeline silhouette (domed scalloped puffs, never a smooth wave)
+function leafyRidgePath(x0, x1, yFn, stepMin, stepMax, puffMin, puffMax, seed, bottomY) {
+  let x = x0, i = 0, d = `M${r1(x0)},${r1(yFn(x0))}`;
+  while (x < x1) {
+    const st = lerp(stepMin, stepMax, hash(i, seed + 1));
+    const nx = Math.min(x1, x + st);
+    const y1 = yFn(x), y2 = yFn(nx);
+    const lift = lerp(puffMin, puffMax, hash(i, seed + 2));
+    const skew = (hash(i, seed + 3) - 0.5) * st * 0.45;
+    const mx = (x + nx) * 0.5 + skew, my = Math.min(y1, y2) - lift;
+    const dip = lerp(2, 9, hash(i, seed + 4));
+    d += `Q${r1(mx)},${r1(my)} ${r1(nx)},${r1(y2 + dip)}`;
+    x = nx; i++;
+  }
+  return { top: d, closed: d + `L${r1(x1)},${r1(bottomY)}L${r1(x0)},${r1(bottomY)}Z` };
+}
+
+// Organic weed tuft: 9..14 bent tapering blades, #2b2a22..#6b5a34, zero upright sticks, zero green
+const WEED_COLS = ["#2b2a22", "#383427", "#48402b", "#594c30", "#6b5a34"];
+function weedTuft(cx, cy, count, minL, maxL, seed, litBoost = 0) {
+  const buckets = ["", "", "", "", ""];
+  for (let i = 0; i < count; i++) {
+    const u = count > 1 ? i / (count - 1) : 0.5;
+    const bx = cx + (u - 0.5) * 26 + (hash(i, seed + 1) - 0.5) * 8;
+    const by = cy + (hash(i, seed + 2) - 0.5) * 6;
+    const len = lerp(minL, maxL, hash(i, seed + 3));
+    const bw = lerp(2.6, 5.2, len / 90);
+    // Fan outward & bend gracefully so every blade curves (no vertical sticks)
+    const side = (u - 0.5) * 2 + (hash(i, seed + 4) - 0.5) * 0.55;
+    const dir = Math.abs(side) < 0.18 ? (i % 2 ? 0.34 : -0.34) : side;
+    const tipX = bx + dir * len * lerp(0.52, 0.92, hash(i, seed + 5));
+    const tipY = by - len * lerp(0.55, 0.92, 1 - Math.min(0.65, Math.abs(dir) * 0.45));
+    const ctrlX = bx + dir * len * 0.24, ctrlY = by - len * 0.62;
+    const nx = -dir * 0.15, ny = 0.2;
+    const blade =
+      `M${r1(bx - bw * 0.5)},${r1(by + 2)}` +
+      `Q${r1(ctrlX - bw * 0.28)},${r1(ctrlY)} ${r1(tipX)},${r1(tipY)}` +
+      `Q${r1(ctrlX + bw * 0.38 + nx)},${r1(ctrlY + ny)} ${r1(bx + bw * 0.5)},${r1(by + 2)}Z`;
+    const ci = Math.min(4, Math.floor(hash(i, seed + 6) * (3.6 + litBoost * 1.4)));
+    buckets[ci] += blade;
+  }
+  let out = "";
+  for (let c = 0; c < 5; c++) if (buckets[c]) out += f3(buckets[c], WEED_COLS[c], 0.94);
+  return out;
+}
+
+// Fine animated back-rain curtain (1.2..2 px, 40..110 px, #8d99b8 at 0.35..0.60, warm ONLY in lamp zone)
+function fineRain(t, { count = 240, slope = -0.23, seed = 51, skip = null, warmPts = null }) {
+  const b = ["", "", ""];
+  let warm = "";
+  const blocked = (x, y) => skip && skip.some((r) => x >= r[0] && x <= r[2] && y >= r[1] && y <= r[3]);
+  for (let i = 0; i < count; i++) {
+    const len = lerp(40, 110, hash(i, seed + 1));
+    const spd = lerp(1120, 1820, hash(i, seed + 2));
+    const y0 = (((hash(i, seed + 3) * 2320 + t * spd) % 2320) + 2320) % 2320 - 220;
+    const x0 = (((hash(i, seed + 4) * 1600 + t * spd * slope) % 1600) + 1600) % 1600 - 240;
+    if (blocked(x0, y0)) continue;
+    b[i % 3] += `M${r1(x0)} ${r1(y0)}l${r1(len * slope)} ${r1(len)}`;
+  }
+  if (warmPts) {
+    for (const [x0, y0, len] of warmPts) {
+      if (blocked(x0, y0)) continue;
+      warm += `M${r1(x0)} ${r1(y0)}l${r1(len * slope)} ${r1(len)}`;
+    }
+  }
+  const sw = [1.2, 1.55, 1.9], ops = ["0.360", "0.480", "0.580"];
+  let out = "";
+  for (let k = 0; k < 3; k++) {
+    if (b[k]) out += `<path d="${b[k]}" fill="none" stroke="#8d99b8" stroke-width="${sw[k]}" stroke-linecap="round" opacity="${ops[k]}"/>`;
+  }
+  if (warm) out += `<path d="${warm}" fill="none" stroke="#ffebc2" stroke-width="1.6" stroke-linecap="round" opacity="0.680"/>`;
   return out;
 }
 
 // ============================================================================
 // VIEW 1: "ditch" (shots 25, 26 — road-ruler.jpg / k8-road-v2.jpg)
 // ============================================================================
-const CACHE = { ditchKey: "", ditch: "", driveKey: "", drive: "" };
+const DITCH_ROAD_PATH = "M310,395Q520,392 780,435Q1040,485 1340,655L1340,2180L-260,2180L-260,880Q-40,700 85,560Q180,460 310,395Z";
+const DRIVE_ROAD_PATH = "M540,600L1640,2180L-560,2180Z";
+const CACHE = { ditchKey: "", ditchBg: "", ditchWet: "", ditchBank: "", ditchFg: "", driveKey: "", driveBg: "", driveWet: "", driveRimL: "", driveRimR: "" };
 
 function buildDitchStatic() {
-  let s = nightSkyStatic(350, 11);
+  let bg = tornCloudsStatic(350, 11, ["#131c35", "#354a7a", "#223259"]);
 
-  // Far hills behind the treeline (atmospheric slate-blue)
-  const hill1 = [[-260, 290], [80, 255], [320, 232], [540, 208], [720, 252], [960, 195], [1340, 215], [1340, 460], [-260, 460]];
-  s += fill(curve(hill1.slice(0, 7), false) + "L1340,460L-260,460Z", "#26365c");
+  // Far misty hill behind treeline
+  const hill = [[-260, 290], [80, 255], [320, 232], [540, 208], [720, 252], [960, 195], [1340, 215]];
+  bg += f3(curve(hill, false) + "L1340,460L-260,460Z", "#223052");
 
-  // Dark treeline y 200..330 (rising tall on right 780..1340 as in road-ruler.jpg)
-  const treeTop = [];
-  for (let x = -260; x <= 1340; x += 26) {
-    const idx = Math.round((x + 260) / 26);
-    const rightRise = sm(720, 960, x) * 95 + sm(980, 1200, x) * 20;
-    const midDip = Math.sin(((x - 240) / 680) * Math.PI) * 28;
-    const base = 265 - rightRise + midDip;
-    const crown = base - 38 * hash(idx, 21) - 18 * Math.sin(x * 0.045);
-    treeTop.push([x, crown]);
+  // Two-layer leafy woods with uneven scalloped crowns
+  const farY = (x) => 262 - sm(710, 970, x) * 96 - sm(980, 1200, x) * 20 + Math.sin(((x - 240) / 680) * Math.PI) * 26;
+  const nearY = (x) => 316 - sm(750, 1040, x) * 62 + Math.sin(((x - 260) / 640) * Math.PI) * 14;
+  const farWoods = leafyRidgePath(-260, 1340, farY, 18, 36, 14, 34, 21, 470);
+  const nearWoods = leafyRidgePath(-260, 1340, nearY, 16, 32, 12, 28, 29, 490);
+  bg += f3(farWoods.closed, "#172038") + l3(farWoods.top, "#3c4f7d", 2.0, 0.34);
+  bg += f3("M500,300Q860,285 1340,235L1340,385Q900,390 500,398Z", "#29395e", 0.32);
+  bg += f3(nearWoods.closed, "#0e1424");
+  let woodTrunks = "";
+  for (let i = 0; i < 40; i++) {
+    const x = lerp(-160, 1260, hash(i, 31)), y0 = lerp(225, 332, hash(i, 32));
+    woodTrunks += `M${r1(x)},${r1(y0)}L${r1(x + (hash(i, 33) - 0.5) * 12)},${r1(y0 + 52 + 42 * hash(i, 34))}`;
   }
-  s += fill(curve(treeTop, false) + "L1340,470L-260,470Z", "#192440");
-  s += line(curve(treeTop, false), "#43598c", 2.2, 0.35);
-  // Secondary nearer dark tree ridge + mist band behind right fence
-  const treeNear = [];
-  for (let x = -260; x <= 1340; x += 24) {
-    const idx = Math.round((x + 260) / 24);
-    const rightRise = sm(760, 1020, x) * 60;
-    const base = 315 - rightRise - 28 * hash(idx, 29) - 12 * Math.cos(x * 0.052);
-    treeNear.push([x, base]);
-  }
-  s += fill(curve(treeNear, false) + "L1340,490L-260,490Z", "#11192e");
-  s += fill("M520,305Q860,290 1340,240L1340,380Q900,385 520,395Z", "#314470", 0.34);
-  // Subtle dark trunk & foliage texture strokes in the distant woods
-  let woodMarks = "";
-  for (let i = 0; i < 42; i++) {
-    const x = lerp(-180, 1280, hash(i, 31)), y0 = lerp(225, 330, hash(i, 32));
-    woodMarks += `M${r1(x)},${r1(y0)}L${r1(x + (hash(i, 33) - 0.5) * 14)},${r1(y0 + 55 + 45 * hash(i, 34))}`;
-  }
-  s += line(woodMarks, "#2d3f69", 2.4, 0.38);
+  bg += l3(woodTrunks, "#243254", 2.2, 0.34);
 
-  // Right sloped grassy/weedy hillside bank (brown & blue-black, NO green)
-  const rightBank = "M360,365Q620,355 860,320L1340,260L1340,680Q980,530 700,450Q500,400 360,395Z";
-  s += fill(rightBank, "#1b2133");
+  // Right grassy/weedy hillside bank (brown & blue-black, NO green)
+  bg += f3("M360,365Q620,355 860,320L1340,260L1340,680Q980,530 700,450Q500,400 360,395Z", "#181d2c");
 
-  // Wooden fence 760,350 to 1080,300 (extended from 700 to 1300)
+  // Wooden fence 760,350 to 1080,300 (extended 690..1300)
   const fenceY = (x) => lerp(350, 300, (x - 760) / 320);
   const rail1 = `M690,${r1(fenceY(690) + 12)}Q890,${r1(fenceY(890) + 10)} 1300,${r1(fenceY(1300) + 10)}`;
   const rail2 = `M690,${r1(fenceY(690) + 36)}Q890,${r1(fenceY(890) + 34)} 1300,${r1(fenceY(1300) + 36)}`;
-  s += line(rail1, INK, 11.5, 0.96) + line(rail1, "#2f3042", 6.5) + line(rail1, "#7086b5", 2.2, 0.65);
-  s += line(rail2, INK, 10.5, 0.96) + line(rail2, "#292a3a", 5.8) + line(rail2, "#6276a3", 1.8, 0.55);
+  bg += l3(rail1, INK, 11.2, 0.96) + l3(rail1, "#2a2b3b", 6.2) + l3(rail1, "#667aa6", 2.0, 0.62);
+  bg += l3(rail2, INK, 10.2, 0.96) + l3(rail2, "#242534", 5.4) + l3(rail2, "#596b94", 1.7, 0.52);
   for (let i = 0; i < 10; i++) {
     const px = 708 + i * 64 + (hash(i, 41) - 0.5) * 10, py = fenceY(px);
     const pw = lerp(9, 17, i / 9), ph = lerp(54, 88, i / 9), lean = (hash(i, 42) - 0.5) * 5;
     const pPoly = poly([[px - pw * 0.5 + lean, py - 4], [px + pw * 0.5 + lean, py - 2], [px + pw * 0.55, py + ph], [px - pw * 0.55, py + ph]]);
-    s += blob(pPoly, "#242636", 2.5, INK);
-    s += line(`M${r1(px - pw * 0.32 + lean)},${r1(py)}L${r1(px - pw * 0.32)},${r1(py + ph - 6)}`, "#788fba", 2.4, 0.62);
+    bg += blob(pPoly, "#222332", 2.4, INK);
+    bg += l3(`M${r1(px - pw * 0.32 + lean)},${r1(py)}L${r1(px - pw * 0.32)},${r1(py + ph - 6)}`, "#6f84ad", 2.2, 0.58);
   }
-  // Right-side brown & blue-black bushes along fence & road edge
-  let rBushes = "", rBushRim = "";
-  for (let i = 0; i < 56; i++) {
-    const u = i / 55, x = lerp(540, 1310, u), y = lerp(388, 560, u ** 1.35) + (hash(i, 45) - 0.5) * 36;
-    const h = 24 + 48 * hash(i, 46), lean = (hash(i, 47) - 0.5) * 26;
-    rBushes += `M${r1(x)},${r1(y + 18)}Q${r1(x + lean * 0.5)},${r1(y - h * 0.5)} ${r1(x + lean)},${r1(y - h)}`;
-    if (i % 3 === 0) rBushRim += `M${r1(x + 2)},${r1(y + 8)}Q${r1(x + lean * 0.5)},${r1(y - h * 0.5)} ${r1(x + lean)},${r1(y - h)}`;
+  // Small bent weed tufts along fence and right verge
+  for (let i = 0; i < 16; i++) {
+    const u = i / 15, tx = lerp(590, 1260, u), ty = lerp(405, 535, u ** 1.3) + (hash(i, 45) - 0.5) * 28;
+    const cnt = 9 + Math.floor(hash(i, 46) * 5);
+    bg += weedTuft(tx, ty, cnt, 18, 42, 400 + i * 11, 0.15);
   }
-  s += line(rBushes, "#1a171c", 5.5, 0.94) + line(rBushRim, "#5e4a38", 2.4, 0.74);
 
-  // Wet asphalt road (curving from behind car at y~400 to full width down to y=2160)
-  const roadPath = "M310,395Q520,392 780,435Q1040,485 1340,655L1340,2180L-260,2180L-260,880Q-40,700 85,560Q180,460 310,395Z";
-  s += fill(roadPath, "#141d33");
-  // Wet sheen bands on asphalt: luminous cool slate-blue reflection along right curve & mid road
-  s += fill("M345,405Q660,418 960,515Q1140,585 1340,720L1340,940Q1050,670 760,555Q510,470 330,455Z", "#263961", 0.68);
-  s += fill("M410,416Q720,440 1050,565L1340,735L1340,795Q1010,590 710,485Q510,440 400,435Z", "#4c679c", 0.52);
-  s += fill("M240,540Q560,520 960,640L1160,1580L-140,1580Z", "#1c2947", 0.42);
-  // Subtle foreground wet puddle mirror zone (y >= 1640)
-  s += fill("M-260,1640L1340,1640L1340,2180L-260,2180Z", "#0a1020", 0.72);
-  // Rich wet asphalt specular streaks & ripple texture across entire road
-  let roadGrain = "", roadLit = "";
-  for (let i = 0; i < 86; i++) {
-    const y = lerp(455, 1960, hash(i, 51)), x = lerp(-120, 1180, hash(i, 52)), l = 45 + 150 * hash(i, 53);
-    const q = ripple(x, y, l, 1.4 + 1.8 * hash(i, 54));
-    if (i % 3 === 0) roadLit += q; else roadGrain += q;
-  }
-  s += fill(roadGrain, "#2c3f68", 0.42) + fill(roadLit, "#4b6599", 0.28);
+  const ditchWet = wet({ y0: 395, y1: 2140, x0: -260, x1: 1340, seed: 3 });
 
-  // Left muddy ditch bank behind & beside car
-  const leftBank = "M-260,360L255,445Q145,565 40,710Q-50,860 -150,1120L-260,1120Z";
-  s += fill(leftBank, "#141824");
+  // Left dark muddy ditch bank
+  const ditchBank = f3("M-260,360L248,446Q140,562 42,704Q-48,856 -150,1120L-260,1120Z", "#131622");
 
-  // ---- WHITE 1950s CAR IN THE DITCH (exact ruler measurements) ----
-  // Roof: 85,320 · 215,290 · 280,340 | Bonnet: 280,340 · 370,325 · 385,350 | Side to 60,500
-  // Lamps: 223,417 & 350,362
-  s += fill("M35,515Q170,545 365,435L395,392L190,468L45,495Z", "#060811", 0.86);
-  // Rear & front wheel arches + dark tires
-  s += blob("M108,492Q125,440 162,448Q182,456 176,506Q145,522 108,492Z", "#11131b", 3, INK);
-  s += `<ellipse cx="144" cy="482" rx="18" ry="26" transform="rotate(-18 144 482)" fill="#1d212e" stroke="${INK}" stroke-width="2.2"/>`;
-  s += `<ellipse cx="144" cy="482" rx="8" ry="12" transform="rotate(-18 144 482)" fill="#636d85"/>`;
-  // Main car rounded 1950s body & side + nose
-  const carBody = "M32,412L62,355Q74,330 85,320Q150,295 215,290Q242,294 280,340Q330,324 370,325Q384,332 385,350L382,384L358,404L218,468L182,480L172,444L122,456L105,502L60,500L28,478Z";
-  s += blob(carBody, "#c6ccd8", 3.4, INK);
-  // Shaded left side panel of car (weathered cool-slate)
-  const carSideShade = poly([[32, 412], [192, 378], [202, 466], [182, 480], [172, 444], [122, 456], [105, 502], [60, 500], [28, 478]]);
-  s += fill(carSideShade, "#9098aa", 0.85);
-  s += fill(poly([[36, 448], [194, 412], [198, 462], [60, 500], [30, 475]]), "#5e667a", 0.65);
-  // Bright curved bonnet top highlight & sculpted center ridge
-  const bonnetTop = "M204,382L280,340Q330,324 370,325L374,342Q300,368 220,404Z";
-  s += fill(bonnetTop, "#e3e7f0", 0.9);
-  s += line("M242,358Q298,340 350,332", "#f6f8fd", 2.6, 0.78);
-  s += line("M205,382Q288,354 368,334", "#667085", 2.2, 0.68);
-  // Roof highlight
-  s += fill(curve([[88, 324], [155, 300], [214, 294], [238, 305], [160, 315], [96, 336]], true), "#edf1f9", 0.78);
-  // Rounded 1950s wraparound windshield (dark glass + interior mirror + rain sheen)
-  const windsh = "M186,312Q206,302 224,302L268,338Q238,358 202,372Z";
-  s += blob(windsh, "#162138", 2.8, INK);
-  s += fill("M222,316L238,312L239,322L223,326Z", "#0a0e1a", 0.9); // rear-view mirror
-  s += fill(poly([[198, 314], [218, 308], [236, 352], [210, 366]]), "#566e9e", 0.45);
-  s += line("M212,366L242,334M236,356L258,332", "#9cb4de", 2, 0.56);
-  // Side windows (front & rear separated by B-pillar)
-  const winF = "M116,332Q148,318 176,313L186,368L122,392Z";
-  const winR = "M68,352Q88,340 108,335L114,394L64,412Z";
-  s += blob(winF, "#141c30", 2.5, INK) + blob(winR, "#12192b", 2.5, INK);
-  s += line("M126,386L164,324M78,402L102,344", "#556d9c", 3.4, 0.42);
-  // Door seams, chrome beltline trim & handle
-  s += line("M42,432L194,394", "#eef3fc", 3.4, 0.88) + line("M42,436L194,398", INK, 1.8, 0.78);
-  s += line("M114,394L118,468M188,376L196,464", INK, 2.2, 0.8);
-  s += line("M132,404L148,400", "#f0f5ff", 3.2, 0.9);
-  // Front face recess, crisp chrome grille & cross-mesh slats
-  const grille = poly([[212, 416], [358, 352], [364, 384], [218, 448]]);
-  s += blob(grille, "#141926", 3, INK);
-  for (let i = 1; i <= 4; i++) {
-    const u = i / 5, yL = lerp(416, 448, u), yR = lerp(352, 384, u);
-    s += line(`M218,${r1(yL)}L358,${r1(yR)}`, "#b8c3d9", 2.2, 0.88);
-  }
-  for (let i = 1; i <= 9; i++) {
-    const u = i / 10, x = lerp(234, 344, u), yT = lerp(406, 358, u);
-    s += line(`M${r1(x)},${r1(yT)}L${r1(x + 4)},${r1(yT + 28)}`, "#6f7b94", 1.5, 0.72);
-  }
-  s += line(grille, "#dce4f2", 2, 0.75);
-  // Chrome front bumper wrapping nose
-  const bumper = poly([[186, 464], [376, 378], [386, 388], [378, 404], [206, 480], [184, 476]]);
-  s += blob(bumper, "#aab4c8", 2.8, INK);
-  s += line("M192,467L376,384", "#f5f8ff", 3.6, 0.92);
-  s += line("M202,475L376,396", "#3d4456", 2.6, 0.78);
-  // Chrome headlight housings at 223,417 & 350,362 (with inner twin lamp)
-  s += `<ellipse cx="223" cy="417" rx="19" ry="22" transform="rotate(-14 223 417)" fill="#4d5569" stroke="${INK}" stroke-width="3"/>`;
-  s += `<ellipse cx="350" cy="362" rx="17" ry="19" transform="rotate(-14 350 362)" fill="#4d5569" stroke="${INK}" stroke-width="3"/>`;
-  s += `<ellipse cx="328" cy="371" rx="12" ry="14" transform="rotate(-14 328 371)" fill="#4d5569" stroke="${INK}" stroke-width="2.4"/>`;
-  // Heavy weathered brown mud splatters on fenders, lower doors & wheel arch
-  let mudD = "", mudL = "";
-  for (let i = 0; i < 74; i++) {
-    const x = lerp(34, 240, hash(i, 61)), y = lerp(416, 504, hash(i, 62)) - (x - 40) * 0.15;
-    const r = 1.6 + 5.8 * hash(i, 63) ** 1.5;
-    const q = `M${r1(x - r)},${r1(y)}a${r1(r)},${r1(r * 0.75)} 0 1 0 ${r1(r * 2)},0a${r1(r)},${r1(r * 0.75)} 0 1 0 ${r1(-r * 2)},0`;
-    if (i % 3) mudD += q; else mudL += q;
-  }
-  s += fill(mudD, "#2b1d16", 0.88) + fill(mudL, "#634936", 0.82);
-  s += swell([[62, 355], [85, 320], [155, 298], [215, 290], [248, 304], [280, 340], [370, 325], [385, 350]], 4.4, INK);
+  // Foreground left ditch weed tufts (in front of car & along left edge) + dense overhanging left tree
+  let fg = "";
+  const tuftPts = [
+    [186, 488, 1.0], [146, 506, 0.9], [102, 522, 0.85], [64, 534, 0.75], [24, 548, 0.65],
+    [136, 542, 0.8], [88, 566, 0.7], [46, 588, 0.6], [12, 616, 0.55], [-16, 650, 0.45],
+    [76, 608, 0.6], [34, 656, 0.5], [14, 704, 0.45], [-8, 754, 0.35], [-40, 560, 0.4], [-55, 620, 0.35],
+  ];
+  tuftPts.forEach(([tx, ty, lit], ti) => {
+    const cnt = 9 + Math.floor(hash(ti, 65) * 6); // 9..14 bent tapering blades, 40..90 px
+    fg += weedTuft(tx, ty, cnt, 40, 90, 600 + ti * 13, lit);
+  });
 
-  // Foreground left ditch reeds, dry brown weeds & dark bushes overlapping lower tires (warm-lit tips near car)
-  let lWeeds = "", lWeedsLit = "";
-  for (let i = 0; i < 84; i++) {
-    const u = i / 83, x = lerp(-120, 232, u), y = lerp(590, 480, u) + (hash(i, 66) - 0.5) * 105;
-    const h = 32 + 68 * hash(i, 67), lean = (hash(i, 68) - 0.42) * 40;
-    const d = `M${r1(x)},${r1(y + 18)}Q${r1(x + lean * 0.4)},${r1(y - h * 0.5)} ${r1(x + lean)},${r1(y - h)}`;
-    if (i % 3 === 0) lWeedsLit += d; else lWeeds += d;
-  }
-  s += line(lWeeds, "#171822", 4.2, 0.94) + line(lWeedsLit, "#785f44", 2.4, 0.82);
-
-  // ---- OVERHANGING LEFT TREE (trunk 0..60, rich gnarled branches, dark brown & blue-black leaves) ----
-  const trunk = "M-95,580Q-30,410 12,265Q42,160 115,75Q195,-15 310,-120L410,-120Q260,-5 170,88Q85,175 62,285Q48,390 42,560L-95,580Z";
-  s += blob(trunk, "#0a0e1a", 3.5, INK);
-  s += line("M48,260Q78,165 162,82M24,340Q36,245 78,155M6,435Q20,340 42,260", "#33456e", 2.8, 0.62);
+  // ---- OVERHANGING LEFT TREE (trunk 0..60, dense crown closing top-left corner, 78 leaves in clumps) ----
+  // Dense dark leafy canopy backdrop closing top-left corner
+  const cornerCanopy =
+    "M-260,-260L540,-260Q490,-120 420,-42Q360,24 285,32Q230,68 165,86Q108,136 62,188Q24,230 -35,280L-260,310Z";
+  fg += f3(cornerCanopy, "#0a0d16");
+  const trunk =
+    "M-95,585Q-32,415 12,265Q42,160 112,74Q192,-16 308,-120L408,-120Q256,-4 166,88Q84,176 62,285Q48,392 40,565L-95,585Z";
+  fg += blob(trunk, "#090c14", 3.4, INK);
+  fg += l3("M46,262Q76,166 158,84M22,344Q34,248 76,158M6,438Q18,342 40,262", "#2c3b5e", 2.6, 0.56);
   const branches = [
-    [[90, 125], [220, 72], [380, 48], [550, 26], [715, -26]],
-    [[64, 185], [185, 138], [325, 118], [460, 108], [605, 82]],
-    [[48, 255], [125, 222], [195, 198], [262, 174]],
+    [[90, 125], [220, 72], [380, 48], [550, 24], [715, -24]],
+    [[64, 185], [185, 138], [325, 118], [460, 106], [605, 80]],
+    [[48, 255], [125, 222], [195, 198], [258, 174]],
     [[345, 55], [425, 92], [492, 136], [555, 178]],
     [[235, 126], [305, 152], [382, 182]],
     [[480, 40], [555, 72], [640, 106]],
@@ -301,78 +325,167 @@ function buildDitchStatic() {
   ];
   const widths = [34, 24, 15, 12, 10, 11, 13, 10];
   branches.forEach((pts, bi) => {
-    s += swell(pts, widths[bi], "#090d18", 1, 0.95, 0.14);
-    s += line(curve(pts, false), "#31436b", Math.max(1.4, widths[bi] * 0.13), 0.42);
+    fg += swell(pts, widths[bi], "#090c14", 1, 0.96, 0.14);
+    fg += l3(curve(pts, false), "#2b3959", Math.max(1.4, widths[bi] * 0.13), 0.38);
   });
-  let leafDark = "", leafBrown = "";
-  const leafZones = [
-    [165, 158], [240, 122], [315, 112], [390, 135], [455, 100], [525, 140],
-    [595, 86], [485, 55], [365, 66], [285, 40], [650, 32], [198, 205],
-    [350, 178], [555, 172], [635, 104], [125, 210],
-  ];
-  leafZones.forEach(([zx, zy], zi) => {
-    for (let k = 0; k < 14; k++) {
-      const lx = zx + (hash(zi * 19 + k, 71) - 0.5) * 96;
-      const ly = zy + (hash(zi * 19 + k, 72) - 0.5) * 62;
-      const ang = hash(zi * 19 + k, 73) * TAU, r = 7.5 + 11 * hash(zi * 19 + k, 74);
-      const dx = Math.cos(ang) * r, dy = Math.sin(ang) * r, px = -dy * 0.45, py = dx * 0.45;
+  // 78 dense leaves (60..90) in natural clumps along the branches (#0c0e16, few #4a3420)
+  const leafClumps = [
+    [68, 86, 6], [132, 64, 6], [196, 48, 6], [268, 36, 6], [344, 48, 6],
+    [422, 34, 5], [500, 22, 5], [585, 14, 5], [656, 26, 4],
+    [108, 158, 5], [176, 136, 5], [250, 124, 5], [328, 126, 4],
+    [404, 112, 4], [478, 118, 3], [548, 154, 3], [612, 92, 3],
+    [138, 214, 4], [216, 194, 3], [358, 174, 3],
+  ]; // total = 91 -> cap at 82 (inside 60..90)
+  let leavesDark = "", leavesBrown = "", leafCount = 0;
+  for (let zi = 0; zi < leafClumps.length && leafCount < 82; zi++) {
+    const [zx, zy, nL] = leafClumps[zi];
+    for (let k = 0; k < nL && leafCount < 82; k++, leafCount++) {
+      const lx = zx + (hash(zi * 23 + k, 71) - 0.5) * 76;
+      const ly = zy + (hash(zi * 23 + k, 72) - 0.5) * 48;
+      const ang = hash(zi * 23 + k, 73) * TAU;
+      const r = 13 + 17 * hash(zi * 23 + k, 74);
+      const dx = Math.cos(ang) * r, dy = Math.sin(ang) * r, px = -dy * 0.54, py = dx * 0.54;
       const lf = `M${r1(lx - dx)},${r1(ly - dy)}Q${r1(lx + px)},${r1(ly + py)} ${r1(lx + dx)},${r1(ly + dy)}Q${r1(lx - px)},${r1(ly - py)} ${r1(lx - dx)},${r1(ly - dy)}Z`;
-      if (k % 3 === 0) leafBrown += lf; else leafDark += lf;
+      if (leafCount % 6 === 0 && ly > 75) leavesBrown += lf; else leavesDark += lf;
     }
-  });
-  s += fill(leafDark, "#0b101d", 0.96) + fill(leafBrown, "#422f26", 0.92);
+  }
+  fg += f3(leavesDark, "#0c0e16", 0.97) + f3(leavesBrown, "#4a3420", 0.90);
+
+  return { ditchBg: bg, ditchWet, ditchBank, ditchFg: fg };
+}
+
+// 1955 American saloon in the ditch (exact ruler points, night palette #8f8a92 / #c9bfb4 near lamps, no pure white)
+function ditchCarSvg() {
+  const gShadow = GR.uid("rd"), gBody = GR.uid("rd"), gNose = GR.uid("rd");
+  let s =
+    `<radialGradient id="${gShadow}"><stop offset="0" stop-color="#05070e" stop-opacity="0.860"/><stop offset="0.58" stop-color="#05070e" stop-opacity="0.520"/><stop offset="1" stop-color="#05070e" stop-opacity="0.000"/></radialGradient>` +
+    `<linearGradient id="${gBody}" gradientUnits="userSpaceOnUse" x1="65" y1="450" x2="360" y2="355">` +
+    `<stop offset="0" stop-color="#8f8a92"/><stop offset="0.58" stop-color="#9b949a"/><stop offset="0.86" stop-color="#bfb6ae"/><stop offset="1" stop-color="#c9bfb4"/></linearGradient>` +
+    `<linearGradient id="${gNose}" gradientUnits="userSpaceOnUse" x1="210" y1="388" x2="365" y2="338">` +
+    `<stop offset="0" stop-color="#aba3a4"/><stop offset="0.55" stop-color="#c2b8ae"/><stop offset="1" stop-color="#c9bfb4"/></linearGradient>`;
+
+  // Soft dark contact shadow in the grass (zero hard edges)
+  s += `<ellipse cx="206" cy="468" rx="186" ry="52" transform="rotate(-19 206 468)" fill="url(#${gShadow})"/>`;
+
+  // Wheel arch at 130,470 with dark wheel
+  s += blob("M96,490Q106,440 134,438Q162,438 168,488Q134,506 96,490Z", "#090b12", 2.8, INK);
+  s += `<ellipse cx="131" cy="472" rx="22" ry="27" transform="rotate(-16 131 472)" fill="#151822" stroke="${INK}" stroke-width="2.6"/>`;
+  s += `<ellipse cx="131" cy="472" rx="11" ry="14" transform="rotate(-16 131 472)" fill="#2d313d" stroke="#10121a" stroke-width="1.6"/>`;
+  s += `<ellipse cx="131" cy="472" rx="4.5" ry="6" transform="rotate(-16 131 472)" fill="#585b68"/>`;
+
+  // 1955 saloon body: rounded roof (85,320 -> 215,290 -> 280,340) falling via sloped C-pillar to long boot behind trunk
+  const carBody =
+    "M20,418Q42,396 64,382Q74,344 85,320Q148,294 215,290Q244,295 280,340" +
+    "Q330,324 370,325Q384,332 385,350L381,384L356,404L216,466L170,484" +
+    "Q166,442 134,439Q104,440 97,494L60,500L24,484Z";
+  s += blob(carBody, `url(#${gBody})`, 3.2, INK);
+
+  // Shadow side panel (#8f8a92 upper, darker #625d69 lower third)
+  const sideShadow =
+    "M22,418L192,378L198,466L170,484Q166,442 134,439Q104,440 97,494L60,500L24,484Z";
+  s += f3(sideShadow, "#8f8a92", 0.90);
+  s += f3("M24,452L194,414L196,464L170,484Q166,442 134,439Q104,440 97,494L60,500L24,484Z", "#5e5a66", 0.68);
+  // Rear boot deck slope behind C-pillar (hidden left by tree trunk)
+  s += f3("M18,416Q44,394 64,382L74,398L24,426Z", "#9e989e", 0.85);
+  s += l3("M26,412Q46,396 66,384", "#b8b0b2", 1.8, 0.70);
+
+  // Long bonnet top (lit #c9bfb4 near the lamps) + subtle centre crest
+  const bonnet = "M200,382L280,340Q330,324 370,325L374,342Q300,368 218,402Z";
+  s += f3(bonnet, `url(#${gNose})`, 0.94);
+  s += l3("M246,358Q302,340 356,332", "#cfc5b8", 2.4, 0.72);
+  s += l3("M202,382Q288,354 368,334", "#5d5863", 2.0, 0.64);
+  // Subtle rounded roof highlight (night muted, never pure white)
+  s += f3(curve([[88, 324], [154, 300], [212, 294], [234, 304], [160, 314], [96, 334]], true), "#b5aeb2", 0.72);
+
+  // Wraparound windshield
+  const windsh = "M186,312Q206,301 224,301L268,338Q238,358 202,372Z";
+  s += blob(windsh, "#121829", 2.6, INK);
+  s += f3("M222,316L238,312L239,322L223,326Z", "#090c16", 0.90);
+  s += f3(poly([[204, 314], [220, 309], [236, 352], [214, 364]]), "#4e5e80", 0.36);
+
+  // Dark side windows (front & sloped saloon rear) with ONE slanted light across them
+  const winF = "M122,324Q150,312 176,308L184,364L124,380Z";
+  const winR = "M72,366Q84,334 114,326L116,382L68,396Z";
+  s += blob(winF, "#111626", 2.4, INK) + blob(winR, "#101422", 2.4, INK);
+  // One slanted light across side windows
+  s += f3("M148,314L165,311L142,376L127,379Z", "#6c7b99", 0.36);
+  s += l3("M156,313L134,378", "#9aa6be", 2.2, 0.34);
+
+  // Chrome side strip + door seams & handle
+  s += l3("M28,434L198,392", "#c8c2c0", 3.2, 0.86) + l3("M28,438L198,396", INK, 1.8, 0.82);
+  s += l3("M116,386L119,450M188,376L195,462", INK, 2.0, 0.78);
+  s += l3("M132,402L148,398", "#cec8c6", 2.8, 0.85);
+
+  // Recessed front chrome grille & cross slats
+  const grille = poly([[212, 416], [358, 352], [364, 384], [218, 448]]);
+  s += blob(grille, "#121520", 2.8, INK);
+  for (let i = 1; i <= 4; i++) {
+    const u = i / 5;
+    s += l3(`M218,${r1(lerp(416, 448, u))}L358,${r1(lerp(352, 384, u))}`, "#b2aba8", 2.0, 0.84);
+  }
+  for (let i = 1; i <= 9; i++) {
+    const u = i / 10, x = lerp(234, 344, u), yT = lerp(406, 358, u);
+    s += l3(`M${r1(x)},${r1(yT)}L${r1(x + 4)},${r1(yT + 28)}`, "#6b6875", 1.4, 0.70);
+  }
+  s += l3(grille, "#c8c0b8", 1.8, 0.72);
+
+  // Front chrome bumper (warm catchlight near lamps)
+  const bumper = poly([[186, 464], [376, 378], [386, 388], [378, 404], [206, 480], [184, 476]]);
+  s += blob(bumper, "#9b969c", 2.6, INK);
+  s += l3("M192,467L376,384", "#d6ccc0", 3.2, 0.88) + l3("M202,475L376,396", "#393742", 2.4, 0.78);
+
+  // Headlight bezels at 223,417 & 350,362 (+ inner companion 328,371)
+  s += `<ellipse cx="223" cy="417" rx="19" ry="22" transform="rotate(-14 223 417)" fill="#4b4a56" stroke="${INK}" stroke-width="2.8"/>`;
+  s += `<ellipse cx="350" cy="362" rx="17" ry="19" transform="rotate(-14 350 362)" fill="#4b4a56" stroke="${INK}" stroke-width="2.8"/>`;
+  s += `<ellipse cx="328" cy="371" rx="12" ry="14" transform="rotate(-14 328 371)" fill="#4b4a56" stroke="${INK}" stroke-width="2.2"/>`;
+
+  // Mud spots concentrated along the lower third & around wheel arch
+  let mudD = "", mudL = "";
+  for (let i = 0; i < 68; i++) {
+    const x = lerp(30, 224, hash(i, 61)), y = lerp(432, 496, hash(i, 62)) - (x - 35) * 0.16;
+    const r = 1.6 + 5.6 * hash(i, 63) ** 1.5;
+    const q = `M${r1(x - r)},${r1(y)}a${r1(r)},${r1(r * 0.74)} 0 1 0 ${r1(r * 2)},0a${r1(r)},${r1(r * 0.74)} 0 1 0 ${r1(-r * 2)},0`;
+    if (i % 3) mudD += q; else mudL += q;
+  }
+  s += f3(mudD, "#261a14", 0.88) + f3(mudL, "#58402e", 0.82);
+  s += swell([[64, 382], [85, 320], [155, 298], [215, 290], [248, 304], [280, 340], [370, 325], [385, 350]], 4.0, INK);
   return s;
 }
 
 function renderDitch({ t, stop, skip }) {
   const key = `${GR.M.nightSky}|${GR.M.asphaltD}|${GR.M.car}`;
-  if (CACHE.ditchKey !== key) { CACHE.ditch = buildDitchStatic(); CACHE.ditchKey = key; }
+  if (CACHE.ditchKey !== key) {
+    Object.assign(CACHE, buildDitchStatic());
+    CACHE.ditchKey = key;
+  }
 
-  // Lamp flicker (stays alive even with stop: true)
   const flk = 1 + 0.045 * Math.sin(t * 17.3) + 0.025 * Math.sin(t * 31.7);
   const lampL = [223, 417], lampR = [350, 362], bumper = [248, 448];
 
-  // Warm broken reflections on wet asphalt: soft golden underglow + tapered shimmering ripples
-  // Columns: x 250 (drifting along left road), x 370 under right lamp, and x 530 & x 760 far in front
-  const gRef = GR.uid("rd"), gPud = GR.uid("rd");
-  const refGlow =
-    `<linearGradient id="${gRef}" gradientUnits="userSpaceOnUse" x1="250" y1="455" x2="90" y2="1680"><stop offset="0" stop-color="#ffe49e" stop-opacity="${r1(0.42 * flk)}"/><stop offset=".5" stop-color="#d49c4e" stop-opacity="${r1(0.24 * flk)}"/><stop offset="1" stop-color="#8a602e" stop-opacity=".08"/></linearGradient>` +
-    `<linearGradient id="${gPud}" gradientUnits="userSpaceOnUse" x1="0" y1="1640" x2="0" y2="1960"><stop offset="0" stop-color="#ffe196" stop-opacity="${r1(0.26 * flk)}"/><stop offset=".6" stop-color="#c99144" stop-opacity="${r1(0.22 * flk)}"/><stop offset="1" stop-color="#7a5324" stop-opacity="0"/></linearGradient>` +
-    fill("M215,465L310,465Q220,980 145,1680L20,1680Q115,980 215,465Z", `url(#${gRef})`) +
-    fill("M325,435L410,435L355,890L245,890Z", `url(#${gRef})`, 0.78) +
-    fill("M485,1645L580,1645L600,1965L465,1965Z", `url(#${gPud})`) +
-    fill("M715,1645L810,1645L830,1965L695,1965Z", `url(#${gPud})`);
+  // Road ground gradient (#1d2336 far -> #12141f mid -> #0c0d16 near), soft #2a3248 band behind car, wet(), & 4 glints
+  const gRoad = GR.uid("rd"), gBand = GR.uid("rd"), cRoad = GR.uid("rd");
+  const glintOp = op3(clamp(0.96 + (flk - 1) * 0.6, 0.90, 1.0));
+  const glintsSvg =
+    `<g opacity="${glintOp}">` +
+    glint({ a: [362, 470], b: [335, 1010], w0: 34, w1: 52, seed: 11, t }) +
+    glint({ a: [235, 520], b: [60, 1500], w0: 34, w1: 74, seed: 12, t }) +
+    glint({ a: [520, 1640], b: [515, 1925], w0: 42, w1: 62, seed: 13, t }) +
+    glint({ a: [762, 1660], b: [764, 1925], w0: 30, w1: 46, seed: 14, t }) +
+    `</g>`;
+  const roadSvg =
+    `<linearGradient id="${gRoad}" gradientUnits="userSpaceOnUse" x1="0" y1="395" x2="0" y2="1960">` +
+    `<stop offset="0" stop-color="#1d2336"/><stop offset="0.52" stop-color="#12141f"/><stop offset="1" stop-color="#0c0d16"/></linearGradient>` +
+    `<linearGradient id="${gBand}" gradientUnits="userSpaceOnUse" x1="760" y1="405" x2="620" y2="680">` +
+    `<stop offset="0" stop-color="#2a3248" stop-opacity="0.880"/><stop offset="0.46" stop-color="#2a3248" stop-opacity="0.420"/><stop offset="1" stop-color="#2a3248" stop-opacity="0.000"/></linearGradient>` +
+    `<clipPath id="${cRoad}"><path d="${DITCH_ROAD_PATH}"/></clipPath>` +
+    `<g clip-path="url(#${cRoad})">` +
+    `<path d="${DITCH_ROAD_PATH}" fill="url(#${gRoad})"/>` +
+    `<path d="M290,380L1360,380L1360,920L240,920Z" fill="url(#${gBand})"/>` +
+    CACHE.ditchWet +
+    glintsSvg +
+    `</g>`;
 
-  let refAmber = "", refWarm = "", refHot = "";
-  const addRip = (x, y, len, h, tier, phase) => {
-    const shim = Math.sin(t * 3.6 + phase) * 5, l = len * (0.8 + 0.25 * Math.sin(t * 5.0 + phase * 1.6));
-    const q = ripple(x + shim, y, l, h);
-    if (tier === 2) refHot += q; else if (tier === 1) refWarm += q; else refAmber += q;
-  };
-  for (let i = 0; i < 84; i++) {
-    const u = i / 83, y = lerp(468, 1675, u ** 1.12);
-    const cx = lerp(250, 76, u ** 0.85) + (hash(i, 81) - 0.5) * lerp(40, 82, u);
-    const len = lerp(26, 92, hash(i, 82)) * (0.7 + 0.45 * (1 - u * 0.25));
-    addRip(cx, y, len, lerp(1.6, 4.2, hash(i, 83)), i % 4 === 0 ? 2 : i % 2 === 0 ? 1 : 0, i * 1.3);
-  }
-  for (let i = 0; i < 46; i++) {
-    const u = i / 45, y = lerp(438, 895, u ** 1.08);
-    const cx = lerp(370, 295, u) + (hash(i, 85) - 0.5) * lerp(36, 72, u);
-    const len = lerp(24, 84, hash(i, 86)) * (1 - 0.3 * u);
-    addRip(cx, y, len, lerp(1.6, 4.0, hash(i, 87)), i % 3 === 0 ? 2 : i % 2 === 0 ? 1 : 0, i * 1.9 + 5);
-  }
-  for (const [colIdx, baseX] of [[0, 530], [1, 760]]) {
-    for (let i = 0; i < 36; i++) {
-      const u = i / 35, y = lerp(1645, 1965, u);
-      const cx = baseX + (hash(i + colIdx * 40, 91) - 0.5) * 78;
-      const len = 28 + 86 * hash(i + colIdx * 40, 92);
-      addRip(cx, y, len, lerp(1.6, 4.2, hash(i + colIdx * 40, 93)), i % 4 === 0 ? 2 : i % 2 === 0 ? 1 : 0, i * 1.7 + colIdx * 9);
-    }
-  }
-  const refSvg = refGlow + fill(refAmber, "#b88440", 0.58 * flk) + fill(refWarm, "#ffe39b", 0.72 * flk) + fill(refHot, "#fff8de", 0.88 * flk);
-
-  // Four tin cans on strings: 95,630 · 95,690 · 285,585 · 335,563
-  // With stop: true, the nearest can (95,690) STILL ROLLS; others stay still.
+  // Four tin cans on strings: 95,630 · 95,690 · 285,585 · 335,563 (nearest rolls even when stop: true)
   const roll = Math.sin(t * 2.75) * 34 + Math.sin(t * 1.37) * 8;
   const rollAng = -10 + Math.sin(t * 2.75) * 16;
   const quiver = stop ? 0 : Math.sin(t * 7.2) * 2.2;
@@ -385,36 +498,48 @@ function renderDitch({ t, stop, skip }) {
   let cansSvg = "", stringsSvg = "";
   const canPos = [];
   for (const [ci, c] of canSpecs.entries()) {
-    cansSvg += `<ellipse cx="${r1(c.x + 3)}" cy="${r1(c.y + c.h * 0.48)}" rx="${r1(c.w * 0.54)}" ry="${r1(c.h * 0.22)}" fill="#060912" opacity=".78"/>`;
+    cansSvg += `<ellipse cx="${r1(c.x + 3)}" cy="${r1(c.y + c.h * 0.48)}" rx="${r1(c.w * 0.54)}" ry="${r1(c.h * 0.22)}" fill="#060912" opacity="0.780"/>`;
     const built = tinCan(c.x, c.y, c.w, c.h, c.ang, c.openLeft, "#ffe9b0", ci < 2 ? 0.48 : 0.34, 2.3);
     stringsSvg += twineString(bumper[0] + (ci - 1.5) * 4, bumper[1] + (ci % 2) * 3, built.attach[0], built.attach[1], c.slack, c.sway, "#e4d2ad", 2.4);
     cansSvg += built.svg;
     canPos.push([r1(c.x), r1(c.y)]);
   }
 
-  // Lamp lens cores (warm #ffe9b0, crisp inside chrome bezels)
-  const gL = GR.uid("rd"), gR = GR.uid("rd");
+  // Lamp lens cores (warm #ffe9b0, 3-decimal flicker opacity)
   const lampCores =
-    `<radialGradient id="${gL}"><stop offset="0" stop-color="#fffef5"/><stop offset=".45" stop-color="#ffe9b0" stop-opacity=".75"/><stop offset="1" stop-color="#ffb854" stop-opacity="0"/></radialGradient>` +
-    `<radialGradient id="${gR}"><stop offset="0" stop-color="#fffef5"/><stop offset=".45" stop-color="#ffe9b0" stop-opacity=".75"/><stop offset="1" stop-color="#ffb854" stop-opacity="0"/></radialGradient>` +
-    `<ellipse cx="223" cy="417" rx="14" ry="17" transform="rotate(-14 223 417)" fill="#ffe9b0" opacity="${r1(clamp(0.95 * flk, 0, 1))}"/>` +
-    `<ellipse cx="223" cy="417" rx="8" ry="10" transform="rotate(-14 223 417)" fill="#fffef4"/>` +
-    `<ellipse cx="350" cy="362" rx="13" ry="15" transform="rotate(-14 350 362)" fill="#ffe9b0" opacity="${r1(clamp(0.96 * flk, 0, 1))}"/>` +
-    `<ellipse cx="350" cy="362" rx="7.5" ry="9" transform="rotate(-14 350 362)" fill="#fffef4"/>` +
-    `<ellipse cx="328" cy="371" rx="9" ry="11" transform="rotate(-14 328 371)" fill="#ffe9b0" opacity="${r1(clamp(0.9 * flk, 0, 1))}"/>`;
+    `<ellipse cx="223" cy="417" rx="14" ry="17" transform="rotate(-14 223 417)" fill="#ffe9b0" opacity="${op3(0.94 * flk)}"/>` +
+    `<ellipse cx="223" cy="417" rx="8" ry="10" transform="rotate(-14 223 417)" fill="#fffef4" opacity="${op3(0.96 * flk)}"/>` +
+    `<ellipse cx="350" cy="362" rx="13" ry="15" transform="rotate(-14 350 362)" fill="#ffe9b0" opacity="${op3(0.95 * flk)}"/>` +
+    `<ellipse cx="350" cy="362" rx="7.5" ry="9" transform="rotate(-14 350 362)" fill="#fffef4" opacity="${op3(0.97 * flk)}"/>` +
+    `<ellipse cx="328" cy="371" rx="9" ry="11" transform="rotate(-14 328 371)" fill="#ffe9b0" opacity="${op3(0.89 * flk)}"/>`;
 
-  // Scene for weather & water (ALWAYS pass dark, light, mid, lamps)
-  const sceneObj = mkScene([
-    { x: 223, y: 417, r: 165, col: "#ffe9b0" },
-    { x: 350, y: 362, r: 220, col: "#ffe9b0" },
-    { x: 545, y: 415, r: 255, col: "#ffe9b0" },
+  // Rain & splashes: twice as many splashes + dense thin #8d99b8 back rain + warm drops ONLY inside cone
+  const splashScene = mkScene([
+    { x: 223, y: 417, r: 155, col: "#ffe9b0" },
+    { x: 350, y: 362, r: 210, col: "#ffe9b0" },
+    { x: 525, y: 430, r: 220, col: "#ffe9b0" },
   ]);
+  const coolRainScene = mkScene([], "#8d99b8", "#586685");
+  const backSplashes = splashes(t, { ground: [465, 1860], power: 0.78, hits: 124, seed: 7, scene: splashScene });
+  const warmConeDrops = [];
+  for (let i = 0; i < 44; i++) {
+    const u = lerp(0.06, 0.88, hash(i, 91)), v = (hash(i, 92) - 0.5) * 2;
+    const maxSpread = lerp(16, 56, u);
+    const len = lerp(26, 56, hash(i, 93)) * (1 - 0.32 * Math.abs(v));
+    const phase = (((hash(i, 94) + t * lerp(2.2, 3.6, hash(i, 95))) % 1) + 1) % 1;
+    const bx = lerp(368, 632, u), by = lerp(364, 456, u) + v * maxSpread;
+    const x0 = bx - (phase - 0.5) * 14, y0 = by + (phase - 0.5) * 28 - len * 0.5;
+    const dx = x0 - 515, dy = y0 + len * 0.5 - 425;
+    const ca = 0.934, sa = 0.358; // cos/sin 21 deg
+    const rx = (dx * ca + dy * sa) / 172, ry = (-dx * sa + dy * ca) / 62;
+    if (x0 > 356 && rx * rx + ry * ry <= 0.95) warmConeDrops.push([x0, y0, len]);
+  }
+  const backRain =
+    rain(t, { layer: "back", power: 0.90, wind: -0.23, len: 0.95, dens: 1.55, seed: 11, scene: coolRainScene, skip }) +
+    fineRain(t, { count: 250, slope: -0.23, seed: 53, skip, warmPts: warmConeDrops });
+  const frontRain = rain(t, { layer: "front", power: 0.85, wind: -0.23, len: 1.05, dens: 0.48, seed: 19, scene: coolRainScene, skip });
 
-  const backSplashes = splashes(t, { ground: [470, 1730], power: 0.85, hits: 62, seed: 7, scene: sceneObj });
-  const backRain = rain(t, { layer: "back", power: 1.0, wind: -0.40, len: 1.32, dens: 2.1, seed: 11, scene: sceneObj, skip });
-  const frontRain = rain(t, { layer: "front", power: 0.92, wind: -0.40, len: 1.25, dens: 0.55, seed: 19, scene: sceneObj, skip });
-
-  // Big crisp foreground water rings from y 1720 (plus rolling-can ripple)
+  // Big foreground water rings from y 1720 (no puddle edge, only rings show it) + rolling-can ripple
   const puddleRings = rings(t, [
     { x: 135, y: 1855, t0: -0.4, k: 165, n: 3, every: 2.0, life: 1.8, sq: 0.26 },
     { x: 52, y: 1752, t0: -1.1, k: 102, n: 2, every: 1.8, life: 1.6, sq: 0.26 },
@@ -426,24 +551,29 @@ function renderDitch({ t, stop, skip }) {
     { x: 882, y: 1878, t0: -0.6, k: 130, n: 3, every: 1.8, life: 1.6, sq: 0.26 },
     { x: 525, y: 1898, t0: -1.0, k: 136, n: 3, every: 1.9, life: 1.7, sq: 0.26 },
     { x: canPos[3][0], y: canPos[3][1] + 20, t0: -0.3, k: 56, n: 2, every: 1.0, life: 0.9, sq: 0.28 },
-  ], { scene: sceneObj, cols: { pale: "#d8e7ff", lit: "#84a0d2" } });
+  ], { scene: splashScene, cols: { pale: "#d4e2fa", lit: "#7e98c8" } });
 
-  // Headlight cone to the right (380,345 to 720,430) — smooth gradient fading to 0 before tip, crisp internal rays
-  const gCone = GR.uid("rd"), gRay = GR.uid("rd");
-  const coneG =
-    `<linearGradient id="${gCone}" gradientUnits="userSpaceOnUse" x1="350" y1="362" x2="725" y2="480">` +
-    `<stop offset="0" stop-color="#fff5d2" stop-opacity="${r1(0.58 * flk)}"/><stop offset=".42" stop-color="#ffe9b0" stop-opacity="${r1(0.28 * flk)}"/><stop offset=".85" stop-color="#ffd580" stop-opacity="${r1(0.06 * flk)}"/><stop offset="1" stop-color="#ffd580" stop-opacity="0"/></linearGradient>` +
-    `<linearGradient id="${gRay}" gradientUnits="userSpaceOnUse" x1="355" y1="360" x2="695" y2="460"><stop offset="0" stop-color="#fff8de" stop-opacity="${r1(0.24 * flk)}"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0"/></linearGradient>`;
+  // Soft radial-gradient lamp cone: begins at lamp (350,362), ends in 0.000 on ALL sides, zero straight/cut edges
+  const gL = GR.uid("rd"), gR = GR.uid("rd"), gCone1 = GR.uid("rd"), gCone2 = GR.uid("rd"), gRay = GR.uid("rd");
   const light =
-    coneG +
-    `<path d="M352,344L775,428L715,575L336,386Z" fill="url(#${gCone})"/>` +
-    `<path d="M358,348L725,432L685,482L350,372Z" fill="url(#${gRay})"/>` +
-    line("M362,354L690,435M358,364L662,476M350,372L595,502M365,347L708,416", `url(#${gRay})`, 4.2, 0.85) +
-    `<circle cx="223" cy="417" r="${r1(48 * flk)}" fill="url(#${gL})" opacity=".62"/>` +
-    `<circle cx="350" cy="362" r="${r1(56 * flk)}" fill="url(#${gR})" opacity=".66"/>`;
+    `<radialGradient id="${gL}"><stop offset="0" stop-color="#fffef5" stop-opacity="${op3(0.88 * flk)}"/><stop offset="0.42" stop-color="#ffe9b0" stop-opacity="${op3(0.48 * flk)}"/><stop offset="1" stop-color="#ffb854" stop-opacity="0.000"/></radialGradient>` +
+    `<radialGradient id="${gR}"><stop offset="0" stop-color="#fffef5" stop-opacity="${op3(0.92 * flk)}"/><stop offset="0.42" stop-color="#ffe9b0" stop-opacity="${op3(0.52 * flk)}"/><stop offset="1" stop-color="#ffb854" stop-opacity="0.000"/></radialGradient>` +
+    `<radialGradient id="${gCone1}" cx="0.5" cy="0.5" fx="0.14" fy="0.46" r="0.5">` +
+    `<stop offset="0" stop-color="#fff6d4" stop-opacity="${op3(0.46 * flk)}"/><stop offset="0.38" stop-color="#ffe9b0" stop-opacity="${op3(0.24 * flk)}"/><stop offset="0.72" stop-color="#ffd98a" stop-opacity="${op3(0.07 * flk)}"/><stop offset="1" stop-color="#ffd580" stop-opacity="0.000"/></radialGradient>` +
+    `<radialGradient id="${gCone2}" cx="0.5" cy="0.5" fx="0.16" fy="0.45" r="0.5">` +
+    `<stop offset="0" stop-color="#fff0c2" stop-opacity="${op3(0.30 * flk)}"/><stop offset="0.48" stop-color="#ffe29c" stop-opacity="${op3(0.12 * flk)}"/><stop offset="1" stop-color="#ffd580" stop-opacity="0.000"/></radialGradient>` +
+    `<radialGradient id="${gRay}" cx="0.5" cy="0.5" fx="0.12" fy="0.5" r="0.5">` +
+    `<stop offset="0" stop-color="#fff9e2" stop-opacity="${op3(0.24 * flk)}"/><stop offset="0.55" stop-color="#ffe9b0" stop-opacity="${op3(0.08 * flk)}"/><stop offset="1" stop-color="#ffe9b0" stop-opacity="0.000"/></radialGradient>` +
+    `<ellipse cx="554" cy="436" rx="224" ry="86" transform="rotate(20 554 436)" fill="url(#${gCone1})"/>` +
+    `<ellipse cx="496" cy="456" rx="184" ry="70" transform="rotate(33 496 456)" fill="url(#${gCone2})"/>` +
+    `<ellipse cx="526" cy="414" rx="176" ry="12" transform="rotate(15 526 414)" fill="url(#${gRay})"/>` +
+    `<ellipse cx="510" cy="436" rx="164" ry="11" transform="rotate(24 510 436)" fill="url(#${gRay})"/>` +
+    `<ellipse cx="482" cy="456" rx="146" ry="10" transform="rotate(34 482 456)" fill="url(#${gRay})"/>` +
+    `<circle cx="223" cy="417" r="${r1(52 * flk)}" fill="url(#${gL})"/>` +
+    `<circle cx="350" cy="362" r="${r1(64 * flk)}" fill="url(#${gR})"/>`;
 
   return {
-    back: CACHE.ditch + refSvg + stringsSvg + cansSvg + lampCores + backSplashes + backRain,
+    back: skyGradSvg(350, "#17223f", "#2a3a63") + CACHE.ditchBg + roadSvg + CACHE.ditchBank + ditchCarSvg() + CACHE.ditchFg + stringsSvg + cansSvg + lampCores + backSplashes + backRain,
     mid: "",
     front: puddleRings + frontRain,
     light,
@@ -458,146 +588,165 @@ function renderDitch({ t, stop, skip }) {
 // VIEW 2: "drive" (shot 24 A & 24 B with skid 0..1)
 // ============================================================================
 function buildDriveStatic() {
-  let s = nightSkyStatic(610, 41);
+  let bg = tornCloudsStatic(610, 41, ["#0f1528", "#2d3b62", "#1c2642"]);
   // Distant hills dipping toward vanishing point 540,600
-  const hills = [[-260, 460], [60, 495], [320, 560], [540, 588], [760, 558], [1020, 490], [1340, 450]];
-  s += fill(curve(hills, false) + "L1340,720L-260,720Z", "#151f38");
-  // Dark flanking forest silhouettes on left & right of vanishing point
-  const lTree = [], rTree = [];
-  for (let i = 0; i <= 18; i++) {
-    const u = i / 18, x = lerp(-260, 520, u);
-    const y = lerp(240, 590, u ** 1.15) - 36 * hash(i, 101) - 18 * Math.sin(u * 14);
-    lTree.push([x, y]);
+  const hills = [[-260, 465], [60, 498], [320, 560], [540, 588], [760, 558], [1020, 492], [1340, 456]];
+  bg += f3(curve(hills, false) + "L1340,720L-260,720Z", "#131b30");
+
+  // Flanking two-layer woods with leafy uneven edges & leaf clusters along the silhouette
+  const lFarY = (x) => lerp(225, 575, clamp((x + 260) / 780) ** 1.15);
+  const rFarY = (x) => lerp(575, 220, clamp((x - 560) / 780) ** 0.88);
+  const lNearY = (x) => lerp(278, 592, clamp((x + 260) / 780) ** 1.12);
+  const rNearY = (x) => lerp(592, 272, clamp((x - 560) / 780) ** 0.90);
+  const lFar = leafyRidgePath(-260, 520, lFarY, 18, 34, 14, 34, 101, 660);
+  const rFar = leafyRidgePath(560, 1340, rFarY, 18, 34, 14, 34, 105, 660);
+  const lNear = leafyRidgePath(-260, 522, lNearY, 15, 28, 12, 28, 109, 660);
+  const rNear = leafyRidgePath(558, 1340, rNearY, 15, 28, 12, 28, 113, 660);
+  bg += f3(lFar.closed, "#121a2e") + f3(rFar.closed, "#121a2e");
+  bg += f3(lNear.closed, "#0a0e1a") + f3(rNear.closed, "#0a0e1a");
+
+  // Projecting leaf clusters along the inner woods edges
+  let edgeLeaves = "";
+  for (let side = 0; side < 2; side++) {
+    for (let i = 0; i < 34; i++) {
+      const u = i / 33;
+      const x = side === 0 ? lerp(-60, 505, u) : lerp(575, 1140, u);
+      const y = (side === 0 ? lNearY(x) : rNearY(x)) - 6 + (hash(i + side * 40, 117) - 0.5) * 26;
+      const ang = hash(i + side * 40, 118) * TAU, r = lerp(14, 6, side === 0 ? u : 1 - u);
+      const dx = Math.cos(ang) * r, dy = Math.sin(ang) * r, px = -dy * 0.52, py = dx * 0.52;
+      edgeLeaves += `M${r1(x - dx)},${r1(y - dy)}Q${r1(x + px)},${r1(y + py)} ${r1(x + dx)},${r1(y + dy)}Q${r1(x - px)},${r1(y - py)} ${r1(x - dx)},${r1(y - dy)}Z`;
+    }
   }
-  for (let i = 0; i <= 18; i++) {
-    const u = i / 18, x = lerp(560, 1340, u);
-    const y = lerp(590, 230, u ** 0.88) - 36 * hash(i, 105) - 18 * Math.cos(u * 13);
-    rTree.push([x, y]);
-  }
-  s += fill(curve(lTree, false) + "L520,660L-260,660Z", "#0b101f");
-  s += fill(curve(rTree, false) + "L1340,660L560,660Z", "#0b101f");
-  // Dark earthy shoulders / ditch verges (brown & blue-black, NO green)
-  s += fill("M-260,600L1340,600L1340,2180L-260,2180Z", "#111521");
-  // Wet asphalt perspective cone to vanishing point 540,600
-  s += fill("M540,600L1640,2180L-560,2180Z", "#0c1120");
-  // Subtle wet slate sky-sheen down middle & shoulders
-  s += fill("M540,600L1160,2180L-80,2180Z", "#151f36", 0.55);
-  s += fill("M540,600L820,2180L260,2180Z", "#1b2846", 0.36);
-  // Road curb edges
-  s += line("M540,600L-520,2180M540,600L1600,2180", "#304166", 3.5, 0.45);
-  return s;
+  bg += f3(edgeLeaves, "#0a0e1a", 0.96);
+
+  // Dark earthy shoulders / ditch verges (NO green)
+  bg += f3("M-260,600L1340,600L1340,2180L-260,2180Z", "#0f121d");
+
+  const driveWet = wet({ y0: 600, y1: 2140, x0: -260, x1: 1340, seed: 5 });
+  return { driveBg: bg, driveWet, driveRimL: lNear.top, driveRimR: rNear.top };
 }
 
 // Hand-painted brush lettering "JUST MARRIED" on cardboard sign
 const SIGN_JUST = "M-50-24L-34-24M-41-24L-42-8Q-43-3-50-5M-22-24L-21-9Q-18-3-10-5L-7-24M12-22Q4-26 2-19Q2-14 10-12Q16-9 12-5Q4-2-1-6M24-24L44-25M34-24L33-4";
 const SIGN_MARRIED = "M-74 28L-71 7L-62 20L-54 7L-52 28M-44 28L-36 7L-28 28M-41 20L-31 19M-20 28L-19 7L-8 8Q-4 13-11 17L-19 17M-12 17L-4 28M4 28L5 7L16 8Q20 13 13 17L5 17M12 17L20 28M29 8L30 28M52 8L40 8L39 28L52 27M40 17L49 17M60 28L61 8Q74 8 74 18Q73 28 60 28";
 
-// 1950s white car from behind: x 330..750, y 620..1010 (centered at 540, 825)
+// 1950s rear saloon: x 330..750, y 620..1010 (centered 540,825)
 function rearCarSvg(dist, flk, skidU) {
-  let c = "";
-  // Ground shadow under chassis
-  c += `<ellipse cx="540" cy="1008" rx="205" ry="26" fill="#04060d" opacity=".88"/>`;
+  const gBumL = GR.uid("rd"), gBumR = GR.uid("rd");
+  let c =
+    `<radialGradient id="${gBumL}"><stop offset="0" stop-color="#ff5a4d" stop-opacity="${op3(0.62 * flk)}"/><stop offset="0.55" stop-color="#ff3b30" stop-opacity="${op3(0.28 * flk)}"/><stop offset="1" stop-color="#ff3b30" stop-opacity="0.000"/></radialGradient>` +
+    `<radialGradient id="${gBumR}"><stop offset="0" stop-color="#ff5a4d" stop-opacity="${op3(0.62 * flk)}"/><stop offset="0.55" stop-color="#ff3b30" stop-opacity="${op3(0.28 * flk)}"/><stop offset="1" stop-color="#ff3b30" stop-opacity="0.000"/></radialGradient>`;
+
+  // Soft ground shadow under chassis
+  const gChas = GR.uid("rd");
+  c += `<radialGradient id="${gChas}"><stop offset="0" stop-color="#04050b" stop-opacity="0.900"/><stop offset="0.65" stop-color="#04050b" stop-opacity="0.550"/><stop offset="1" stop-color="#04050b" stop-opacity="0.000"/></radialGradient>`;
+  c += `<ellipse cx="540" cy="1008" rx="220" ry="34" fill="url(#${gChas})"/>`;
+
   // Rear rubber tires
-  c += blob("M362,932L428,932L424,1010Q395,1018 366,1008Z", "#11131b", 3, INK);
-  c += blob("M652,932L718,932L714,1008Q685,1018 656,1010Z", "#11131b", 3, INK);
-  c += line("M378,944L378,1002M408,944L408,1002M670,944L670,1002M700,944L700,1002", "#272c3c", 3, 0.7);
-  // Main rounded 1950s body silhouette (330..750, 620..960)
-  const body = "M405,642Q470,618 540,618Q610,618 675,642L708,742Q748,758 748,830L744,938Q640,956 540,956Q440,956 336,938L332,830Q332,758 372,742Z";
-  c += blob(body, "#c2c9d8", 3.8, INK);
-  // Shaded side flanks & curved roof top highlight
-  c += fill("M336,830Q336,764 374,748L396,746L392,938L338,932Z", "#828b9f", 0.85);
-  c += fill("M744,830Q744,764 706,748L684,746L688,938L742,932Z", "#7d869a", 0.85);
-  c += fill("M420,636Q540,620 660,636L652,650Q540,636 428,650Z", "#edf2fb", 0.82);
-  // Sculpted rounded boot lid + highlight crown + chrome latch
-  const boot = "M404,748Q540,738 676,748L684,904Q540,916 396,904Z";
-  c += fill(boot, "#d6dce8", 0.85) + line(boot, INK, 2.5, 0.82);
-  c += fill("M418,754Q540,746 662,754L656,772Q540,765 424,772Z", "#f2f6ff", 0.72);
-  c += blob("M494,868L586,868L582,906L498,906Z", "#3e4659", 2.2, INK); // license recess
-  c += line("M522,860L558,860", "#eef3fc", 4.5, 0.9); // chrome boot handle
-  // Small rear window with two dark heads side by side (one with a veil), NO faces
+  c += blob("M362,932L428,932L424,1008Q395,1016 366,1006Z", "#10121a", 3, INK);
+  c += blob("M652,932L718,932L714,1008Q685,1016 656,1006Z", "#10121a", 3, INK);
+  c += l3("M378,944L378,1000M408,944L408,1000M670,944L670,1000M700,944L700,1000", "#252936", 2.8, 0.70);
+
+  // Rounded 1950s body with sculpted rear side fins (#b9b3b8 upper, #77737f shadow below edge)
+  const body =
+    "M408,642Q474,616 540,616Q606,616 672,642L704,740" +
+    "Q732,732 746,752Q754,782 748,846L744,938Q640,956 540,956Q440,956 336,938" +
+    "L332,846Q326,782 334,752Q348,732 376,740Z";
+  c += blob(body, "#b9b3b8", 3.6, INK);
+
+  // One long sleek highlight along the rounded roof crown
+  c += f3("M426,634Q540,616 654,634Q642,645 540,636Q438,645 426,634Z", "#dcd6de", 0.78);
+  c += l3("M442,630Q540,618 638,630", "#eae5ed", 3.2, 0.56);
+
+  // Side fins sculpted shading & upper chrome fin crests
+  c += f3("M336,754Q348,738 378,744L394,752L390,936L338,932Z", "#8f8a94", 0.88);
+  c += f3("M744,754Q732,738 702,744L686,752L690,936L742,932Z", "#8b8690", 0.88);
+  c += l3("M340,746Q356,738 386,748M740,746Q724,738 694,748", "#dcd6de", 3.4, 0.82);
+
+  // Rounded boot lid (#b9b3b8) with shadow #77737f below the horizontal shoulder edge
+  const boot = "M402,748Q540,738 678,748L686,906Q540,918 394,906Z";
+  c += f3(boot, "#b9b3b8", 0.94);
+  c += f3("M398,828Q540,836 682,828L686,906Q540,918 394,906Z", "#77737f", 0.90);
+  c += f3("M336,838L394,832L392,936L338,932Z", "#77737f", 0.84);
+  c += f3("M744,838L686,832L688,936L742,932Z", "#77737f", 0.84);
+  c += f3("M416,752Q540,744 664,752L658,768Q540,762 422,768Z", "#d3cdd6", 0.68);
+  c += l3(boot, INK, 2.4, 0.82);
+  c += blob("M494,868L586,868L582,906L498,906Z", "#393d4d", 2.2, INK);
+  c += l3("M522,860L558,860", "#d8d3dc", 4.2, 0.88);
+
+  // Small rear window with TWO DARK HEADS CLOSE TOGETHER, hers with the veil (no faces)
   const win = "M432,652Q540,640 648,652L662,732Q540,740 418,732Z";
-  c += blob(win, "#121a2e", 3, INK);
-  // Two dark silhouettes inside rear window (left: Jack, right: Nell with veil — NO faces)
-  const jackSil = "M452,732Q456,706 472,700Q466,684 474,672Q486,662 500,670Q510,680 505,698Q520,706 524,732Z";
-  const nellSil = "M556,732Q560,708 574,702Q568,686 576,674Q588,666 600,674Q608,686 604,702Q618,708 622,732Z";
-  const veilSil = "M580,666Q618,664 634,696Q644,716 650,732L610,732Q610,702 595,678Z";
-  c += fill(jackSil, "#060810", 0.98) + fill(nellSil, "#060810", 0.98);
-  c += fill(veilSil, "#dce4f7", 0.56) + line("M584,668Q622,672 642,728M598,682Q622,698 630,730", "#f2f6ff", 2.2, 0.65);
-  c += line("M448,728L495,654M522,730L562,650M600,726L635,658", "#5870a3", 3.4, 0.32);
-  c += line(win, "#a9b5cc", 2.4, 0.78);
-  // Classic 1950s chrome fender eyebrows & exhaust tip
-  c += line("M342,786Q368,780 398,792M738,786Q712,780 682,792", "#eef3fc", 3.4, 0.84);
-  c += `<ellipse cx="424" cy="962" rx="11" ry="8" fill="#232838" stroke="${INK}" stroke-width="2.2"/>`;
-  // Mud splatters on lower rear quarters & bumper
+  c += blob(win, "#101626", 2.8, INK);
+  const jackSil = "M470,732Q474,704 492,698Q486,680 496,668Q508,658 522,668Q532,678 526,697Q542,704 548,732Z";
+  const nellSil = "M534,732Q538,706 552,698Q546,682 556,670Q568,662 580,670Q588,682 584,698Q598,706 604,732Z";
+  const veilSil = "M560,664Q598,662 616,694Q626,714 634,732L592,732Q592,702 576,676Z";
+  c += f3(jackSil, "#060810", 0.98) + f3(nellSil, "#060810", 0.98);
+  c += f3(veilSil, "#cfc9d6", 0.58) + l3("M564,666Q602,670 624,728M578,680Q602,698 612,730", "#e6e1ec", 2.2, 0.64);
+  c += l3("M452,728L494,654M598,726L632,658", "#50648f", 3.0, 0.30);
+  c += l3(win, "#9e9aa6", 2.2, 0.76);
+
+  // Tail fins housing recessed round red tail lamps (#ff3b30) at 376,846 & 704,846
+  c += blob("M346,784Q376,772 396,808L396,884Q374,894 344,876Z", "#6c6874", 2.2, INK);
+  c += blob("M734,784Q704,772 684,808L684,884Q706,894 736,876Z", "#6c6874", 2.2, INK);
+  for (const lx of [376, 704]) {
+    c += `<circle cx="${lx}" cy="846" r="24" fill="#434654" stroke="${INK}" stroke-width="2.8"/>`;
+    c += `<circle cx="${lx}" cy="846" r="19" fill="#ff3b30" opacity="${op3(0.96 * flk)}"/>`;
+    c += `<circle cx="${lx}" cy="846" r="10" fill="#ffa394" opacity="${op3(0.92 * flk)}"/>`;
+    c += `<circle cx="${lx - 4}" cy="841" r="3.8" fill="#fff4f0" opacity="${op3(0.95 * flk)}"/>`;
+  }
+  c += `<ellipse cx="424" cy="962" rx="11" ry="8" fill="#222532" stroke="${INK}" stroke-width="2.2"/>`;
+
+  // Mud splatters on lower rear quarters
   let mud = "";
-  for (let i = 0; i < 48; i++) {
-    const side = i < 24 ? 0 : 1;
-    const x = side ? lerp(665, 744, hash(i, 111)) : lerp(336, 415, hash(i, 111));
-    const y = lerp(878, 954, hash(i, 112)), r = 1.8 + 4.8 * hash(i, 113) ** 1.5;
+  for (let i = 0; i < 44; i++) {
+    const side = i < 22 ? 0 : 1;
+    const x = side ? lerp(668, 744, hash(i, 111)) : lerp(336, 412, hash(i, 111));
+    const y = lerp(880, 950, hash(i, 112)), r = 1.8 + 4.4 * hash(i, 113) ** 1.5;
     mud += `M${r1(x - r)},${r1(y)}a${r1(r)},${r1(r * 0.75)} 0 1 0 ${r1(r * 2)},0a${r1(r)},${r1(r * 0.75)} 0 1 0 ${r1(-r * 2)},0`;
   }
-  c += fill(mud, "#2e2018", 0.86);
-  // Wide curved 1950s chrome rear bumper (330..750, 906..956)
+  c += f3(mud, "#2a1d16", 0.84);
+
+  // Curved chrome rear bumper (330..750, 916..956) + RED SHINE OF LAMPS on bumper & fenders
   const bmp = "M330,916Q540,934 750,916L748,948Q540,966 332,948Z";
-  c += blob(bmp, "#9aa4b8", 3, INK);
-  c += line("M336,924Q540,941 744,924", "#f4f8ff", 4.4, 0.92);
-  c += line("M338,942Q540,958 742,942", "#3a4154", 3.5, 0.78);
-  c += blob("M452,912L470,912L472,958L450,958Z", "#c6d0e3", 2.4, INK);
-  c += blob("M610,912L628,912L630,958L608,958Z", "#c6d0e3", 2.4, INK);
-  // Two round glowing red tail lamps (#ff3b30) at 376,846 & 704,846
-  for (const lx of [376, 704]) {
-    c += `<circle cx="${lx}" cy="846" r="25" fill="#464d60" stroke="${INK}" stroke-width="3"/>`;
-    c += `<circle cx="${lx}" cy="846" r="20" fill="#ff3b30" opacity="${r1(clamp(0.96 * flk, 0, 1))}"/>`;
-    c += `<circle cx="${lx}" cy="846" r="10.5" fill="#ffa394" opacity="${r1(clamp(0.92 * flk, 0, 1))}"/>`;
-    c += `<circle cx="${lx - 4}" cy="841" r="4" fill="#fff4f0"/>`;
-  }
-  // Cardboard sign "JUST MARRIED" (unobstructed, slightly below ribbon bow, crisp hand-painted brush lettering)
+  c += blob(bmp, "#928f9c", 3, INK);
+  c += l3("M336,924Q540,941 744,924", "#d6d1dc", 4.0, 0.88) + l3("M338,942Q540,958 742,942", "#383744", 3.2, 0.78);
+  c += blob("M452,912L470,912L472,958L450,958Z", "#b8b4c2", 2.4, INK);
+  c += blob("M610,912L628,912L630,958L608,958Z", "#b8b4c2", 2.4, INK);
+  c += `<ellipse cx="384" cy="928" rx="64" ry="26" fill="url(#${gBumL})"/>`;
+  c += `<ellipse cx="696" cy="928" rx="64" ry="26" fill="url(#${gBumR})"/>`;
+  c += l3("M338,925Q388,931 446,933M742,925Q692,931 634,933", "#ff7466", 3.4, 0.72 * flk);
+
+  // Cardboard sign "JUST MARRIED" + fluttering white satin bow above it
   const signG =
     blob("M-94,-38L96,-35L93,39L-97,36Z", "#b09068", 2.8, INK) +
-    fill("M-94,-38L96,-35L95,-20L-95,-24Z", "#c9aa80", 0.58) +
-    fill("M-96,20L93,24L93,39L-97,36Z", "#785d3f", 0.55) +
-    line("M-86,-30L-74,-34M78,-32L90,-26M-88,28L-76,34M76,34L88,28", "#dcd2bc", 4, 0.72) +
-    line(SIGN_JUST, "#241311", 4.6, 0.96) + line(SIGN_MARRIED, "#241311", 4.3, 0.96) +
-    line(SIGN_JUST, "#6e1f1a", 1.9, 0.58) + line(SIGN_MARRIED, "#6e1f1a", 1.7, 0.58);
+    f3("M-94,-38L96,-35L95,-20L-95,-24Z", "#c9aa80", 0.58) +
+    f3("M-96,20L93,24L93,39L-97,36Z", "#785d3f", 0.55) +
+    l3("M-86,-30L-74,-34M78,-32L90,-26M-88,28L-76,34M76,34L88,28", "#dcd2bc", 4, 0.72) +
+    l3(SIGN_JUST, "#241311", 4.6, 0.96) + l3(SIGN_MARRIED, "#241311", 4.3, 0.96) +
+    l3(SIGN_JUST, "#6e1f1a", 1.9, 0.58) + l3(SIGN_MARRIED, "#6e1f1a", 1.7, 0.58);
   c += `<g transform="translate(540,832) rotate(-1.8)">${signG}</g>`;
-  // Fluttering white satin ribbon bow ABOVE sign (540, 756) — tails stream outward left/right, NEVER over lettering!
   const w1 = Math.sin(dist * 18) * 14 + skidU * 26, w2 = Math.cos(dist * 21 + 1) * 16 + skidU * 34;
   const tailL = `M532,758Q${r1(486 + w1 * 0.4)},${r1(754 + w1 * 0.35)} ${r1(438 + w1)},${r1(774 + w1 * 0.45)}Q${r1(448 + w1)},${r1(784 + w1 * 0.45)} ${r1(456 + w1 * 0.7)},${r1(776 + w1 * 0.35)}Q${r1(494 + w1 * 0.3)},${r1(764 + w1 * 0.25)} 538,763Z`;
   const tailR = `M548,758Q${r1(594 + w2 * 0.4)},${r1(754 + w2 * 0.35)} ${r1(642 + w2)},${r1(774 + w2 * 0.45)}Q${r1(632 + w2)},${r1(784 + w2 * 0.45)} ${r1(624 + w2 * 0.7)},${r1(776 + w2 * 0.35)}Q${r1(586 + w2 * 0.3)},${r1(764 + w2 * 0.25)} 542,763Z`;
-  c += blob(tailL, "#e8edf7", 2.2, INK) + blob(tailR, "#e0e6f2", 2.2, INK);
-  c += blob(`M540,756C504,734 ${r1(486 + w1 * 0.16)},768 536,764Z`, "#f7f9ff", 2.2, INK);
-  c += blob(`M540,756C576,734 ${r1(594 + w2 * 0.16)},768 544,764Z`, "#edf1fa", 2.2, INK);
-  c += `<ellipse cx="540" cy="758" rx="9" ry="7" fill="#ffffff" stroke="${INK}" stroke-width="2.2"/>`;
+  c += blob(tailL, "#dcd8e0", 2.2, INK) + blob(tailR, "#d2ced8", 2.2, INK);
+  c += blob(`M540,756C504,734 ${r1(486 + w1 * 0.16)},768 536,764Z`, "#e8e4ec", 2.2, INK);
+  c += blob(`M540,756C576,734 ${r1(594 + w2 * 0.16)},768 544,764Z`, "#dedae4", 2.2, INK);
+  c += `<ellipse cx="540" cy="758" rx="9" ry="7" fill="#ece8f0" stroke="${INK}" stroke-width="2.2"/>`;
   return c;
 }
 
 function renderDrive({ t, speed, skid, skip }) {
   const key = `${GR.M.nightSky}|${GR.M.asphaltD}|${GR.M.car}`;
-  if (CACHE.driveKey !== key) { CACHE.drive = buildDriveStatic(); CACHE.driveKey = key; }
+  if (CACHE.driveKey !== key) {
+    Object.assign(CACHE, buildDriveStatic());
+    CACHE.driveKey = key;
+  }
 
   const v = clamp(speed, 0, 3), u = clamp(skid, 0, 1), dist = t * Math.max(0.15, v);
   const flk = 1 + 0.04 * Math.sin(t * 19.1) + 0.02 * Math.sin(t * 33.4);
+  const rt = t * Math.max(0.45, v);
 
-  // Rushing perspective roadside fence posts (right), dark bushes (left), & wet road dashes + ripples
-  let scrollRoad = "", scrollEdge = "", scrollRim = "";
-  for (let i = 0; i < 12; i++) {
-    const p = ((i / 12 + dist * 0.95) % 1 + 1) % 1, z = p ** 2.35;
-    const y0 = lerp(612, 2060, z), y1 = lerp(612, 2060, Math.min(1, (p + 0.055) ** 2.35));
-    const hw = lerp(2.5, 22, z);
-    scrollRoad += `M${r1(540 - hw)},${r1(y0)}L${r1(540 + hw)},${r1(y0)}L${r1(540 + hw * 1.18)},${r1(y1)}L${r1(540 - hw * 1.18)},${r1(y1)}Z`;
-  }
-  for (let i = 0; i < 10; i++) {
-    const p = ((i / 10 + dist * 0.65) % 1 + 1) % 1, z = p ** 2.2;
-    const y = lerp(608, 1780, z), spread = lerp(38, 940, z), h = lerp(18, 220, z), w = lerp(3, 24, z);
-    // Right fence post with moonlight rim + left organic dark bush/tree mass
-    const rx = 540 + spread * 0.92, lx = 540 - spread * 0.96;
-    scrollEdge += `M${r1(rx)},${r1(y)}L${r1(rx + w)},${r1(y)}L${r1(rx + w * 0.9)},${r1(y - h)}L${r1(rx - w * 0.1)},${r1(y - h)}Z`;
-    scrollRim += `M${r1(rx)},${r1(y)}L${r1(rx - w * 0.1)},${r1(y - h)}`;
-    scrollEdge += `M${r1(lx + w * 2)},${r1(y + h * 0.1)}Q${r1(lx - w * 2.5)},${r1(y - h * 0.9)} ${r1(lx - w * 5)},${r1(y - h * 0.3)}Q${r1(lx - w * 7)},${r1(y + h * 0.2)} ${r1(lx + w * 2)},${r1(y + h * 0.1)}Z`;
-  }
-  let movingRoad = fill(scrollRoad, "#4a6191", 0.36) + fill(scrollEdge, "#101626", 0.92) + line(scrollRim, "#566e9c", 2.6, 0.55);
-
-  // Car transform: bounce + skid slide cleanly off left edge & 35 deg turn before whiteout
+  // Car transform (bounce + skid 35 deg & slide out left)
   const carCx = 540, carCy = 825;
   const bounceY = (5.2 * Math.sin(dist * 15.2) + 2.6 * Math.sin(dist * 24.7)) * (1 - 0.5 * u);
   const carTx = -740 * sm(0.04, 0.88, u), carTy = bounceY + 56 * Math.sin(u * Math.PI);
@@ -606,44 +755,102 @@ function renderDrive({ t, speed, skid, skip }) {
     const p = rotPt(x, y, carCx, carCy, carRot);
     return [p[0] + carTx, p[1] + carTy];
   };
+  const tailL = xform(376, 846), tailR = xform(704, 846);
 
-  // Curved dark wet tire skid marks + hydroplane spray when skidding
-  let skidSpray = "";
+  // Warm rim hugging the exact leafy edge of the flanking woods near the car (brightens left & fades right on skid)
+  const gRimL = GR.uid("rd"), gRimR = GR.uid("rd");
+  const rimLO = clamp((0.58 + 0.24 * sm(0.05, 0.45, u)) * (1 - sm(0.65, 0.92, u)) * flk, 0, 0.88);
+  const rimRO = clamp(0.56 * (1 - sm(0.06, 0.42, u)) * flk, 0, 0.78);
+  const woodsRim =
+    `<linearGradient id="${gRimL}" gradientUnits="userSpaceOnUse" x1="518" y1="590" x2="210" y2="415">` +
+    `<stop offset="0" stop-color="#ffe2b0" stop-opacity="${op3(rimLO)}"/><stop offset="0.58" stop-color="#e8b878" stop-opacity="${op3(rimLO * 0.40)}"/><stop offset="1" stop-color="#ffe2b0" stop-opacity="0.000"/></linearGradient>` +
+    `<linearGradient id="${gRimR}" gradientUnits="userSpaceOnUse" x1="562" y1="590" x2="870" y2="415">` +
+    `<stop offset="0" stop-color="#ffe2b0" stop-opacity="${op3(rimRO)}"/><stop offset="0.58" stop-color="#e8b878" stop-opacity="${op3(rimRO * 0.40)}"/><stop offset="1" stop-color="#ffe2b0" stop-opacity="0.000"/></linearGradient>` +
+    `<path d="${CACHE.driveRimL}" fill="none" stroke="url(#${gRimL})" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>` +
+    `<path d="${CACHE.driveRimR}" fill="none" stroke="url(#${gRimR})" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+  // Road ground gradient (#1d2336 -> #12141f -> #0c0d16), wet(), skid marks & red glints clipped to road
+  const gRoad = GR.uid("rd"), cRoad = GR.uid("rd");
+  let skidMarks = "", skidSpray = "";
   if (u > 0.04) {
     const tl = xform(395, 1005), tr = xform(685, 1005), skA = sm(0.04, 0.28, u);
-    movingRoad += line(`M395,1010Q${r1(lerp(395, tl[0], 0.5) + 45)},1055 ${r1(tl[0])},${r1(tl[1])}`, "#05070e", 26, 0.7 * skA);
-    movingRoad += line(`M685,1010Q${r1(lerp(685, tr[0], 0.5) + 45)},1055 ${r1(tr[0])},${r1(tr[1])}`, "#05070e", 26, 0.7 * skA);
+    skidMarks += l3(`M395,1010Q${r1(lerp(395, tl[0], 0.5) + 45)},1055 ${r1(tl[0])},${r1(tl[1])}`, "#05060c", 24, 0.72 * skA);
+    skidMarks += l3(`M685,1010Q${r1(lerp(685, tr[0], 0.5) + 45)},1055 ${r1(tr[0])},${r1(tr[1])}`, "#05060c", 24, 0.72 * skA);
     for (const tp of [tl, tr]) {
-      skidSpray += fill(`M${r1(tp[0])},${r1(tp[1])}Q${r1(tp[0] + 65)},${r1(tp[1] - 48)} ${r1(tp[0] + 130)},${r1(tp[1] - 20)}Q${r1(tp[0] + 55)},${r1(tp[1] + 22)} ${r1(tp[0])},${r1(tp[1])}Z`, "#d8e6ff", 0.42 * skA);
+      const gSp = GR.uid("rd");
+      skidSpray +=
+        `<radialGradient id="${gSp}"><stop offset="0" stop-color="#dce8ff" stop-opacity="${op3(0.42 * skA)}"/><stop offset="1" stop-color="#dce8ff" stop-opacity="0.000"/></radialGradient>` +
+        `<ellipse cx="${r1(tp[0] + 55)}" cy="${r1(tp[1] - 18)}" rx="76" ry="30" transform="rotate(-18 ${r1(tp[0] + 55)} ${r1(tp[1] - 18)})" fill="url(#${gSp})"/>`;
     }
   }
+  const fadeL = sm(-60, 110, tailL[0]) * (1 - sm(0.45, 0.78, u));
+  const fadeR = sm(-60, 110, tailR[0]) * (1 - sm(0.55, 0.82, u));
+  let redGlints = "";
+  if (fadeL > 0.005) {
+    redGlints += `<g opacity="${op3(fadeL)}">${glint({
+      a: [tailL[0], Math.max(955, tailL[1] + 115)], b: [tailL[0] - 145, 2040],
+      w0: 26, w1: 110, seed: 21, t: rt, hot: "#ffb09a", mid: "#d8352c", low: "#6d1a20",
+    })}</g>`;
+  }
+  if (fadeR > 0.005) {
+    redGlints += `<g opacity="${op3(fadeR)}">${glint({
+      a: [tailR[0], Math.max(955, tailR[1] + 115)], b: [tailR[0] + 145, 2040],
+      w0: 26, w1: 110, seed: 22, t: rt, hot: "#ffb09a", mid: "#d8352c", low: "#6d1a20",
+    })}</g>`;
+  }
+  const roadSvg =
+    `<linearGradient id="${gRoad}" gradientUnits="userSpaceOnUse" x1="0" y1="600" x2="0" y2="1960">` +
+    `<stop offset="0" stop-color="#1d2336"/><stop offset="0.52" stop-color="#12141f"/><stop offset="1" stop-color="#0c0d16"/></linearGradient>` +
+    `<clipPath id="${cRoad}"><path d="${DRIVE_ROAD_PATH}"/></clipPath>` +
+    `<g clip-path="url(#${cRoad})">` +
+    `<path d="${DRIVE_ROAD_PATH}" fill="url(#${gRoad})"/>` +
+    CACHE.driveWet +
+    skidMarks +
+    redGlints +
+    `</g>`;
 
-  // Two long red taillight reflections: soft vertical crimson glow + tapered shimmering water ripples
-  const tailL = xform(376, 846), tailR = xform(704, 846), gRefR = GR.uid("rd");
-  const redGlow =
-    `<linearGradient id="${gRefR}" gradientUnits="userSpaceOnUse" x1="0" y1="960" x2="0" y2="2020">` +
-    `<stop offset="0" stop-color="#ff3b30" stop-opacity="${r1(0.45 * flk)}"/><stop offset=".55" stop-color="#c41e1c" stop-opacity="${r1(0.28 * flk)}"/><stop offset="1" stop-color="#6e0e14" stop-opacity=".06"/></linearGradient>` +
-    fill(`M${r1(tailL[0] - 28)},${r1(Math.max(955, tailL[1] + 115))}L${r1(tailL[0] + 34)},${r1(Math.max(955, tailL[1] + 115))}L${r1(tailL[0] - 50)},2040L${r1(tailL[0] - 230)},2040Z`, `url(#${gRefR})`) +
-    fill(`M${r1(tailR[0] - 34)},${r1(Math.max(955, tailR[1] + 115))}L${r1(tailR[0] + 28)},${r1(Math.max(955, tailR[1] + 115))}L${r1(tailR[0] + 230)},2040L${r1(tailR[0] + 50)},2040Z`, `url(#${gRefR})`);
-  let redDeep = "", redBright = "", redHot = "";
-  for (const [ti, tp] of [[0, tailL], [1, tailR]]) {
-    for (let i = 0; i < 64; i++) {
-      const p = ((i / 64 + dist * 0.9) % 1 + 1) % 1, z = p ** 1.6;
-      const y = lerp(Math.max(955, tp[1] + 125), 2040, z);
-      const flare = (ti ? 1 : -1) * lerp(0, 145, z);
-      const cx = tp[0] + flare + (hash(i + ti * 70, 121) - 0.5) * lerp(34, 118, z);
-      const len = lerp(28, 155, z) * (0.65 + 0.5 * hash(i + ti * 70, 122));
-      const h = lerp(1.6, 5.2, z);
-      const q = ripple(cx, y, len, h);
-      if (i % 5 === 0) redHot += q; else if (i % 2 === 0) redBright += q; else redDeep += q;
+  // First row of roadside wooden posts (both sides) + verge shrubs passing with speed
+  let postsSvg = "", postRim = "", postShrub = "";
+  for (let i = 0; i < 11; i++) {
+    const p = ((i / 11 + dist * 0.68) % 1 + 1) % 1, z = p ** 2.25;
+    const y = lerp(608, 1860, z), spread = lerp(34, 960, z);
+    const hP = lerp(24, 240, z), wP = lerp(4.5, 28, z);
+    const rx = 540 + spread * 0.90, lx = 540 - spread * 0.90;
+    // Right wooden post
+    postsSvg += `M${r1(rx)},${r1(y)}L${r1(rx + wP)},${r1(y)}L${r1(rx + wP * 0.88)},${r1(y - hP)}L${r1(rx - wP * 0.12)},${r1(y - hP)}Z`;
+    postRim += `M${r1(rx)},${r1(y - 2)}L${r1(rx - wP * 0.12)},${r1(y - hP)}L${r1(rx + wP * 0.88)},${r1(y - hP)}`;
+    // Left wooden post
+    postsSvg += `M${r1(lx - wP)},${r1(y)}L${r1(lx)},${r1(y)}L${r1(lx + wP * 0.12)},${r1(y - hP)}L${r1(lx - wP * 0.88)},${r1(y - hP)}Z`;
+    postRim += `M${r1(lx)},${r1(y - 2)}L${r1(lx + wP * 0.12)},${r1(y - hP)}L${r1(lx - wP * 0.88)},${r1(y - hP)}`;
+    // Dark verge tuft beside every second post
+    if (i % 2 === 0) {
+      postShrub += `M${r1(rx + wP * 0.8)},${r1(y + 4)}Q${r1(rx + wP * 3.5)},${r1(y - hP * 0.55)} ${r1(rx + wP * 6.2)},${r1(y + 4)}Z`;
+      postShrub += `M${r1(lx - wP * 0.8)},${r1(y + 4)}Q${r1(lx - wP * 3.5)},${r1(y - hP * 0.55)} ${r1(lx - wP * 6.2)},${r1(y + 4)}Z`;
     }
   }
-  const redRef = redGlow + fill(redDeep, "#8c1518", 0.62) + fill(redBright, "#ff3b30", 0.74 * flk) + fill(redHot, "#ffaa96", 0.84 * flk);
+  const vergeSvg =
+    f3(postShrub, "#121520", 0.92) +
+    f3(postsSvg, "#242838", 0.98) +
+    l3(postsSvg, INK, 2.2, 0.92) +
+    l3(postRim, "#7b89ad", 2.4, 0.68);
+
+  // ONE soft glow in front of the car, rising behind its roof (centre 540,560, 330 wide, 150 high, #ffe2b0 0.35 -> 0)
+  // Swings to the left with the car in skid
+  const glowX = 540 - 660 * sm(0.02, 0.82, u), glowY = 560 + 28 * sm(0.04, 0.80, u);
+  const gAhead = GR.uid("rd");
+  const glowAlpha = clamp(0.35 * flk * (1 - sm(0.68, 0.96, u)), 0, 0.42);
+  const frontGlowSvg =
+    `<radialGradient id="${gAhead}">` +
+    `<stop offset="0" stop-color="#ffe2b0" stop-opacity="${op3(glowAlpha)}"/>` +
+    `<stop offset="0.45" stop-color="#ffe2b0" stop-opacity="${op3(glowAlpha * 0.54)}"/>` +
+    `<stop offset="0.78" stop-color="#ffd594" stop-opacity="${op3(glowAlpha * 0.16)}"/>` +
+    `<stop offset="1" stop-color="#ffe2b0" stop-opacity="0.000"/></radialGradient>` +
+    `<ellipse cx="${r1(glowX)}" cy="${r1(glowY)}" rx="330" ry="150" fill="url(#${gAhead})"/>`;
 
   // Car SVG wrapped in live transform
   const carSvg = `<g transform="translate(${r1(carTx)},${r1(carTy)}) rotate(${r1(carRot)} ${carCx} ${carCy})">${rearCarSvg(dist, flk, u)}</g>`;
 
-  // Six tin cans on strings jumping towards camera (near ones ~150 px wide), flying up on skid
+  // Six tin cans jumping towards camera with strong red tail-lamp shine, flying up on skid
   const CAN_CFG = [
     { bx: 405, x0: 295, y0: 1145, w: 78, h: 46, freq: 3.6, ph: 0.2, jump: 76, flyX: 95, flyY: -240, ol: true },
     { bx: 675, x0: 785, y0: 1185, w: 88, h: 52, freq: 4.1, ph: 1.7, jump: 84, flyX: 165, flyY: -290, ol: false },
@@ -666,9 +873,8 @@ function renderDrive({ t, speed, skid, skip }) {
     const ang = Math.sin(beat * 0.5) * 24 + (ci % 2 ? 1 : -1) * flyK * (110 + ci * 24);
 
     const shA = clamp(0.75 * (1 - (hJump + Math.abs(cfg.flyY) * flyK) / 260), 0.08, 0.75);
-    cansSvg += `<ellipse cx="${r1(cx)}" cy="${r1(groundY + cfg.h * 0.42)}" rx="${r1(cfg.w * 0.52)}" ry="${r1(cfg.h * 0.2)}" fill="#05070e" opacity="${r1(shA)}"/>`;
+    cansSvg += `<ellipse cx="${r1(cx)}" cy="${r1(groundY + cfg.h * 0.42)}" rx="${r1(cfg.w * 0.52)}" ry="${r1(cfg.h * 0.2)}" fill="#05070e" opacity="${op3(shA)}"/>`;
 
-    // Bright radial water sparks & splash fan where cans hit the wet road
     const hit = clamp(1 - bounce / 0.30) * (1 - flyK);
     if (hit > 0.04) {
       const sx = cx, sy = groundY + cfg.h * 0.34;
@@ -679,12 +885,13 @@ function renderDrive({ t, speed, skid, skip }) {
         spD += `M${r1(sx + Math.cos(a) * r0)},${r1(sy + Math.sin(a) * r0 * 0.45)}L${r1(sx + Math.cos(a) * r1p)},${r1(sy + Math.sin(a) * r1p * 0.9)}`;
         spR += `M${r1(sx + Math.cos(a) * r1p - 3.5)},${r1(sy + Math.sin(a) * r1p * 0.9)}a3.5,3.5 0 1 0 7,0a3.5,3.5 0 1 0 -7,0`;
       }
-      sparksSvg += line(spD, "#edf5ff", 3.4, 0.9 * hit) + fill(spR, "#ffffff", 0.95 * hit);
-      sparksSvg += `<ellipse cx="${r1(sx)}" cy="${r1(sy)}" rx="${r1(cfg.w * (0.62 + 0.4 * (1 - hit)))}" ry="${r1(cfg.h * 0.24)}" fill="none" stroke="#ffe0d8" stroke-width="3.2" opacity="${r1(0.75 * hit)}"/>`;
+      sparksSvg += l3(spD, "#edf5ff", 3.2, 0.88 * hit) + f3(spR, "#ffffff", 0.94 * hit);
+      sparksSvg += `<ellipse cx="${r1(sx)}" cy="${r1(sy)}" rx="${r1(cfg.w * (0.62 + 0.4 * (1 - hit)))}" ry="${r1(cfg.h * 0.24)}" fill="none" stroke="#ffccc2" stroke-width="3.0" opacity="${op3(0.75 * hit)}"/>`;
     }
     hitRings.push({ x: cx, y: groundY + cfg.h * 0.35, t0: -(cfg.ph / (cfg.freq * Math.PI)), k: cfg.w * 0.95, n: 2, every: Math.max(0.45, 1 / cfg.freq), life: 0.65, sq: 0.24 });
 
-    const built = tinCan(cx, cy, cfg.w, cfg.h, ang, cfg.ol, "#ff3b30", 0.38, 2.8);
+    const redShine = lerp(0.58, 0.44, ci / 5) * (1 - sm(0.55, 0.88, u));
+    const built = tinCan(cx, cy, cfg.w, cfg.h, ang, cfg.ol, "#ff4d42", redShine, 2.8);
     const slack = lerp(0.08, 0.01, flyK);
     const sway = Math.sin(dist * 7 + ci * 2) * 12 * (1 - flyK * 0.7);
     stringsSvg += twineString(anch[0], anch[1], built.attach[0], built.attach[1], slack, sway, "#e2d0ac", 2.8);
@@ -692,53 +899,50 @@ function renderDrive({ t, speed, skid, skip }) {
     canPos.push([r1(cx), r1(cy)]);
   }
 
-  // Two white headlight cones ahead on the rain — swing sharply left on skid
-  const swing = -64 * sm(0, 0.72, u), coneAlpha = clamp(0.48 + 0.36 * u, 0.34, 0.88) * flk;
-  const gHL = GR.uid("rd"), gRed = GR.uid("rd");
-  const hlOriginL = xform(370, 760), hlOriginR = xform(710, 760);
-  const conePath = (ox, oy, side) => {
-    const baseAng = (side < 0 ? -152 : -28) + swing;
-    const a1 = ((baseAng - 18) * Math.PI) / 180, a2 = ((baseAng + 18) * Math.PI) / 180;
-    const len = 680 + 300 * u;
-    return `M${r1(ox)},${r1(oy)}L${r1(ox + Math.cos(a1) * len)},${r1(oy + Math.sin(a1) * len)}L${r1(ox + Math.cos(a2) * len)},${r1(oy + Math.sin(a2) * len)}Z`;
-  };
-  const coneAhead =
-    `<radialGradient id="${gHL}" gradientUnits="userSpaceOnUse" cx="${r1((hlOriginL[0] + hlOriginR[0]) * 0.5)}" cy="${r1(hlOriginL[1] - 40)}" r="${r1(720 + 260 * u)}">` +
-    `<stop offset="0" stop-color="#ffffff" stop-opacity="${r1(coneAlpha)}"/><stop offset=".55" stop-color="#f2f6ff" stop-opacity="${r1(coneAlpha * 0.54)}"/><stop offset="1" stop-color="#d8e6ff" stop-opacity="0"/></radialGradient>` +
-    fill(conePath(hlOriginL[0], hlOriginL[1], -1), `url(#${gHL})`) +
-    fill(conePath(hlOriginR[0], hlOriginR[1], 1), `url(#${gHL})`);
-
-  // Scene for weather & water (ALWAYS dark, light, mid, lamps)
-  const beamMidX = 540 - 480 * sm(0, 0.75, u);
-  const sceneObj = mkScene([
-    { x: beamMidX - 240, y: 580, r: 340, col: "#f5f8ff" },
-    { x: beamMidX + 240, y: 580, r: 320, col: "#f5f8ff" },
+  // Rain & doubled splashes + warm rain sparkling strictly inside the front headlight glow ellipse
+  const splashScene = mkScene([
+    { x: glowX, y: glowY, r: 280, col: "#ffe2b0" },
     { x: tailL[0], y: tailL[1], r: 175, col: "#ff3b30" },
     { x: tailR[0], y: tailR[1], r: 175, col: "#ff3b30" },
   ]);
-  const rt = t * Math.max(0.45, v);
-  const backSplashes = splashes(rt, { ground: [620, 1920], power: 0.88, hits: 68, seed: 31, scene: sceneObj });
-  const backRain = rain(rt, { layer: "back", power: 1.0, wind: -0.18 - 0.55 * u, len: 1.3, dens: 1.85, seed: 37, scene: sceneObj, skip });
-  const frontRain = rain(rt, { layer: "front", power: 0.92, wind: -0.20 - 0.55 * u, len: 1.32, dens: 0.54, seed: 41, scene: sceneObj, skip });
-  const roadRings = rings(rt, hitRings, { scene: sceneObj, cols: { pale: "#d8e7ff", lit: "#8ca6d6" } });
+  const coolRainScene = mkScene([], "#8d99b8", "#586685");
+  const rainSlope = -0.18 - 0.38 * u;
+  const warmGlowDrops = [];
+  if (glowAlpha > 0.02) {
+    for (let i = 0; i < 40; i++) {
+      const ang = hash(i, 141) * TAU, rad = Math.sqrt(hash(i, 142)) * 0.72;
+      const len = lerp(34, 72, hash(i, 143));
+      const phase = (((hash(i, 144) + rt * lerp(2.2, 3.6, hash(i, 145))) % 1) + 1) % 1;
+      const x0 = glowX + Math.cos(ang) * 240 * rad - (phase - 0.5) * 14;
+      const y0 = glowY + Math.sin(ang) * 96 * rad + (phase - 0.5) * 30 - len * 0.5;
+      if (y0 + len < 628) warmGlowDrops.push([x0, y0, len]);
+    }
+  }
+  const backSplashes = splashes(rt, { ground: [620, 1920], power: 0.78, hits: 136, seed: 31, scene: splashScene });
+  const backRain =
+    rain(rt, { layer: "back", power: 0.90, wind: rainSlope, len: 1.0, dens: 1.45, seed: 37, scene: coolRainScene, skip }) +
+    fineRain(rt, { count: 230, slope: rainSlope, seed: 67, skip, warmPts: warmGlowDrops });
+  const frontRain = rain(rt, { layer: "front", power: 0.85, wind: rainSlope, len: 1.08, dens: 0.48, seed: 41, scene: coolRainScene, skip });
+  const roadRings = rings(rt, hitRings, { scene: splashScene, cols: { pale: "#d4e2fa", lit: "#829bc9" } });
 
-  // Red taillight blooms + skid burnout to pure white at skid === 1 (delayed so skid exit reads clearly!)
+  // Soft red taillight blooms + skid whiteout at skid -> 1 (all 3-decimal opacities)
+  const gRed = GR.uid("rd");
   const redBloom =
-    `<radialGradient id="${gRed}"><stop offset="0" stop-color="#ff5e52" stop-opacity=".78"/><stop offset=".5" stop-color="#ff3b30" stop-opacity=".3"/><stop offset="1" stop-color="#ff3b30" stop-opacity="0"/></radialGradient>` +
-    `<circle cx="${r1(tailL[0])}" cy="${r1(tailL[1])}" r="${r1(94 * flk)}" fill="url(#${gRed})"/>` +
-    `<circle cx="${r1(tailR[0])}" cy="${r1(tailR[1])}" r="${r1(94 * flk)}" fill="url(#${gRed})"/>`;
+    `<radialGradient id="${gRed}"><stop offset="0" stop-color="#ff5e52" stop-opacity="${op3(0.76 * flk)}"/><stop offset="0.48" stop-color="#ff3b30" stop-opacity="${op3(0.30 * flk)}"/><stop offset="1" stop-color="#ff3b30" stop-opacity="0.000"/></radialGradient>` +
+    (fadeL > 0.005 ? `<circle cx="${r1(tailL[0])}" cy="${r1(tailL[1])}" r="${r1(96 * flk)}" fill="url(#${gRed})" opacity="${op3(fadeL)}"/>` : "") +
+    (fadeR > 0.005 ? `<circle cx="${r1(tailR[0])}" cy="${r1(tailR[1])}" r="${r1(96 * flk)}" fill="url(#${gRed})" opacity="${op3(fadeR)}"/>` : "");
   let whiteout = "";
   if (u > 0.52) {
     const wGlare = sm(0.52, 0.96, u), wFull = sm(0.76, 1.0, u), gW = GR.uid("rd");
     whiteout =
       `<radialGradient id="${gW}" gradientUnits="userSpaceOnUse" cx="${r1(lerp(360, 540, wFull))}" cy="${r1(lerp(720, 960, wFull))}" r="${r1(lerp(480, 1850, wGlare))}">` +
-      `<stop offset="0" stop-color="#ffffff" stop-opacity="${r1(clamp(wGlare * 1.15, 0, 1))}"/><stop offset=".65" stop-color="#fffef8" stop-opacity="${r1(clamp(wGlare * 0.88, 0, 1))}"/><stop offset="1" stop-color="#ffffff" stop-opacity="${r1(wFull)}"/></radialGradient>` +
+      `<stop offset="0" stop-color="#ffffff" stop-opacity="${op3(wGlare * 1.15)}"/><stop offset="0.65" stop-color="#fffef8" stop-opacity="${op3(wGlare * 0.88)}"/><stop offset="1" stop-color="#ffffff" stop-opacity="${op3(wFull)}"/></radialGradient>` +
       `<rect x="-260" y="-260" width="1600" height="2440" fill="url(#${gW})"/>` +
       (u >= 0.995 ? `<rect x="-260" y="-260" width="1600" height="2440" fill="#ffffff"/>` : "");
   }
 
   return {
-    back: CACHE.drive + movingRoad + coneAhead + redRef + backSplashes + backRain + carSvg + skidSpray + stringsSvg + cansSvg + sparksSvg,
+    back: skyGradSvg(610, "#141a30", "#232d4c") + CACHE.driveBg + woodsRim + roadSvg + vergeSvg + frontGlowSvg + backSplashes + backRain + carSvg + skidSpray + stringsSvg + cansSvg + sparksSvg,
     mid: "",
     front: roadRings + frontRain,
     light: redBloom + whiteout,

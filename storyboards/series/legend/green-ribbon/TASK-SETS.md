@@ -63,3 +63,12 @@ Composition, cans, sign, bow, skid, tree position, car position and everything `
 8. **Drive, sky** darker as in the ditch (#141a30 to #232d4c), torn clouds; woods with leaves at their edge, first row of roadside posts that pass with `speed`.
 9. **Drive, car.** Rounded roof with one long highlight, side fins with the red lamps set in, body #b9b3b8 with shadow #77737f below the edge, red shine of the lamps on bumper and cans; window with two dark heads, close together, hers with the veil.
 10. All opacity values with three decimals (`toFixed(3)`), never r1: the flicker jumps in steps now.
+
+## R-3. Last short run on legend-gr-set-road.mjs (before scene d)
+Everything else in the file stays. One edit, one sheet (ditch, car enlarged 0,260 to 760,780 beside the painting, drive, skid strip of 6), one look after the last edit.
+1. **Rain, woods, leaves, weeds, clouds, mud stand in rows:** `GR.hash` takes ONE number, the file calls it with two. Put a hash of its own for two numbers into this file (`h(a, b)` from `design/room/wet-road-recipe.mjs`) and use it in all 53 places. Afterwards look at each of these parts: no rows, no combs, no even scales. Tree lines: leafy, uneven, two layers. Warm drops spread over the whole lamp cone.
+2. **Ditch car:** behind the rear window the roof falls to a long low boot that goes behind the tree trunk (no upright back window). Side in the shadow #7f7a84, only the bonnet near the lamps light (#c9bfb4). Mud: 40 to 60 dark brown spots and splashes along the lower third and round the wheel arch.
+3. **Tree crown:** 150 to 200 small leaves (14 to 24 px) in clumps, so that the corner above the car is closed; few single large leaves.
+4. **Grass** darker: #1d1f1c to #4a4128, only the tips near the lamp warm.
+5. **Rim light on the woods (drive):** no yellow zigzag line; only a soft glow on the leaves next to the car, 80 px wide, fading out.
+6. **Skid:** the red reflections fade to 0 between skid .15 and .4.
