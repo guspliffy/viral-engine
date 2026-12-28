@@ -1,4 +1,5 @@
 // ALL SHEETS OF A ROUND IN ONE GO: node shoot.mjs all (body) | heads (head)
+// HER NEXT POSES: node shoot.mjs poses   beside the paintings + in motion -> out/poses-all.jpg, out/moves.jpg
 // HER WHOLE BODY: node shoot.mjs nell [pull | stand | kneel]   beside the paintings -> out/<name>.jpg      node shoot.mjs turn | reach | pulls | shadow   sheets      node shoot.mjs check
 // HER HEAD: node shoot.mjs targets [name]   each painting beside yours, with the difference map and numbers -> out/<name>.jpg   (names: upright, sideways, down, floor)
 // node shoot.mjs sheet | swing    contact sheets -> out/sheet.jpg, out/swing.jpg          node shoot.mjs check   same input = same picture, size, no NaN
@@ -9,12 +10,14 @@ import { nellHead } from "./nell-head.mjs";
 import { TARGETS, SHEET, SWING } from "./views.mjs";
 import { nell } from "./nell.mjs";
 import * as N from "./views-nell.mjs";
+import * as P from "./views-poses.mjs";
 import { photo } from "./tools/photo.mjs";
 const [, , what = "targets", only] = process.argv;
 process.chdir(dirname(fileURLToPath(import.meta.url))); mkdirSync("out", { recursive: true });
 const draw = (o, w, h, bg) => { const r = nellHead(o); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${bg}"/>${r.back}${r.front}</svg>`; };
 const body = (o, w, h, bg) => { const r = nell(o); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${bg}"/>${r.back}${r.front}${r.hands}${r.head}</svg>`; };
 const jobs = [];
+if (what === "poses") { for (const [name, v] of Object.entries(P.TARGETS)) { const [w, h] = v.box; jobs.push({ name, list: [{ label: name, svg: body(v.o, w, h, v.bg) }], opt: { w: 720, cols: 1, crop: [0, 0, w, h] }, ref: v.ref }); } jobs.push({ name: "moves", list: P.MOVES.map(([label, o]) => ({ label, svg: body(o, 1080, 1920, "#0b0a18") })), opt: { w: 330, cols: 8, crop: [0, 0, 1080, 1920] } }); }
 const all = what === "all", heads = what === "heads";   // every sheet in ONE command = one Chrome, half the load for this PC
 if (what === "nell" || all) for (const [name, v] of Object.entries(N.TARGETS)) { if (only && only !== name) continue; const [w, h] = v.box; jobs.push({ name, list: [{ label: name, svg: body(v.o, w, h, v.bg) }], opt: { w, cols: 1, crop: [0, 0, w, h] }, ref: v.ref }); }
 for (const [name, list, w, cols] of [["turn", N.TURN, 420, 4], ["reach", N.REACH, 420, 4], ["pulls", N.PULL, 420, 4], ["shadow", N.SHADOW, 540, 4]]) if (what === name || all) jobs.push({ name, list: list.map(([label, o]) => ({ label, svg: body(o, 1080, 1920, "#0b0a18") })), opt: { w, cols, crop: name === "turn" || name === "reach" ? [0, 200, 1080, 1420] : [0, 0, 1080, 1920] } });
@@ -31,7 +34,7 @@ if (jobs.length) {
   } else console.log(await photo(jobs));
 }
 if (what === "check") { let bad = 0;
-  for (const [n, o] of [...Object.entries(N.TARGETS).map(([n, v]) => [n, v.o]), ...N.TURN, ...N.REACH, ...N.PULL, ...N.SHADOW]) {
+  for (const [n, o] of [...Object.entries(N.TARGETS).map(([n, v]) => [n, v.o]), ...N.TURN, ...N.REACH, ...N.PULL, ...N.SHADOW, ...Object.entries(P.TARGETS).map(([n, v]) => [n, v.o]), ...P.MOVES]) {
     const f = () => { const r = nell(o); return [r.back + r.front + r.hands + r.head, r]; }, [a, r] = f(), [b] = f(), kb = Math.round(a.length / 1024), e = [a !== b && "two calls differ", /NaN|undefined|Infinity/.test(a + JSON.stringify(r.at)) && "NaN or undefined", kb > 350 && "over 350 KB", /<image|data:|<filter|<script|<foreignObject/i.test(a) && "image, filter or script"].filter(Boolean);
     for (const s of "LR") { const d = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]), A = r.at, up = d(A["shoulder" + s], A["elbow" + s]) / o.k, lo = d(A["elbow" + s], A["wrist" + s]) / o.k, want = o["hand" + s]?.at; if (up > 1.45 || lo > 1.3) e.push(`arm ${s} stretched (${up.toFixed(2)} + ${lo.toFixed(2)} heads)`); if (want && !r.miss && d(want, A["grip" + s]) > 6) e.push(`hand ${s} is ${d(want, A["grip" + s]).toFixed(0)} px beside its point`); }
     if (e.length) bad++; if (e.length || r.miss) console.log(n, kb + " KB", r.miss ? "miss " + JSON.stringify(r.miss) : "", e.join(", ")); }
