@@ -122,7 +122,7 @@ one("fx:scoop", Q.jar7, -4, 0.36, { pre: WET, fo: 0.12 }); one("fx:squelch-1", V
 cloth(S(8, 0.12), -17, 4, 0.4, 0.15); to("live"); breath("re-gasp", 3, VE("L10", 0.06), -18, 0.45, { p: 0.2 }); to("re");
 // ==== 9: THE STROKE, alone.  23: the very same
 to("live"); breath("bs-sob", 3, S(9, 0.02), -25, 0.6, { p: 0.2 }); to("re");
-const stroke = (t) => { one("fx:wipe", t + 0.004, -1, 0.72, { pre: "equalizer=f=2400:t=o:w=1.6:g=8,", p: 0.1 }); hit(t === Q.wipe9 ? "wipe9" : "reach23", t); }; stroke(Q.wipe9);
+const stroke = (t, db = -1) => { one("fx:wipe", t + 0.004, db, 0.72, { pre: "equalizer=f=2400:t=o:w=1.6:g=8,", p: 0.1 }); hit(t === Q.wipe9 ? "wipe9" : "reach23", t); }; stroke(Q.wipe9);
 // ==== 10: the bamboo fence, night, guests; he turns round; she claps a hand over her mouth
 insects(S(10), S(11), -41, { fi: 0.02, fo: 0.02, p: -0.4 }); guests(S(10), Q.turn10, -37, LP(3500)); one("re-bamboo-creak", S(10, 0.35), -10, 0.9, { take: 2, p: -0.35 }); one("re-bamboo-creak", S(10, 0.95), -13, 1.0, { take: 4, p: 0.3 }); hit("turn10", Q.turn10); one("jg-taiko", Q.turn10, -7, 1.2, { fo: 0.8 }); one("re-gasp", F(10, "C", 0.15), -13, 0.5, { take: 1, on: true, pre: HP, p: -0.1 }); one("re-bamboo-creak", F(10, "C", 0.5), -14, 0.6, { take: 0, p: 0.2 });
 for (let t = S(10, 0.1), i = 0; t < F(10, "A", -0.25); t += 0.6, i++) one("step-grass", t, -15, 0.3, { take: [0, 3, 6, 1][i % 4], pre: rate(0.9), p: -0.3 + 0.12 * i });
@@ -165,7 +165,8 @@ guests(S(17), V0("L22", -0.12), -36, LP(4500)); one("fx:hair-2", S(17, 0.3), -14
 hit("pluck21", F(21, "B")); [0.55, 1.12, 1.9, 2.38, 2.8].forEach((d, i) => { const t = F(21, "B", d); if (t < S(22)) drip(t, -13 - 2 * (i % 2), i, 0.2 - 0.1 * (i % 3)); });
 // ==== 22: the baby whimpers, awake.  23: the same thumb
 one("fx:whimper-1", S(22, 0.02), -19, 0.5, { on: true, p: 0.25 }); one("fx:whimper-2", VE("L27", 0.05), -18, 0.75, { on: true, p: 0.25 }); drip(S(22, 0.42), -17, 1, -0.2); to("live"); breath("s2-scared", 1, S(22, 0.18), -22, 0.33, { p: 0.15 }); to("re");
-stroke(Q.reach23); one("fx:whimper-4", VE("L28", 0.35), -21, 0.9, { on: true, p: 0.25 }); drip(VE("L28", 0.62), -18, 2, -0.2);
+stroke(Q.reach23, -7);   // softer than in 9: here it lies under her "Silly."
+ one("fx:whimper-4", VE("L28", 0.35), -21, 0.9, { on: true, p: 0.25 }); drip(VE("L28", 0.62), -18, 2, -0.2);
 // ==== 24: it slips, close; the baby sees it: it begins on her last word, and with that word gone it screams at us, into the black: dead
 { const t = Q.slip24, c = Q.scream24, z = BLACK, v = Math.max(c + 0.2, VE("L29", -0.02)); cloth(S(24, 0.04), -20, 1, 0.36); one("fx:slip-3", t, 0, 1.5, { on: true, pre: WET, stop: z }); one("fx:slip-2", t + 0.12, -6, 1.1, { on: true, pre: rate(0.8) + WET, stop: z, p: -0.2 }); one("fx:squelch-1", t + 0.8, -7, 0.4, { pre: WET, p: 0.1 });
   one("fx:scream-1", c, -9, v - c + 0.12, { fo: 0.1 }); hit("scream24", c); one("fx:scream-2", v, -2, 2.1, { stop: z, fo: 0.004 }); one("fx:scream-2", v, -8, 2.1, { pre: rate(0.93) + LP(4500), stop: z, fo: 0.004, p: 0.35 }); hit("scream, full", v); }
