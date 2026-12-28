@@ -31,24 +31,24 @@ export const POSE_KEYS = {
     wStand: 1, wBent: 0, wKneel: 0, wFloor: 0,
   }),
 
-  // Exact jack-bent.jpg ruler (belt 736, 594, k=180): Point 6 — 38° forward bow, shoulders higher than collar,
-  // head hanging in front of chest, knees bent 12°, feet 1.1 head heights apart (198 px = 1100 u)
+  // Exact jack-bent.jpg ruler (belt 736, 594, k=180): Point 3 — head hangs forward 40 px below shoulder line (384 -> 424),
+  // pitch +25, chin near knot, shoulders highest line, feet 1.1 head heights apart (202 px outer-to-outer)
   bent: buildKey(736, 594, 180, {
-    neck: [732, 458], headAt: [726, 382], collarTopR: [678, 434], collarTopL: [776, 428],
-    collarR: [684, 494], collarL: [780, 488], knot: [734, 486], tieTip: [737, 688],
-    shoulderR: [626, 416], shoulderL: [828, 412], elbowR: [622, 582], elbowL: [844, 582],
-    wristR: [695, 534], wristL: [826, 744], gripR: [726, 502], gripL: [826, 804],
+    neck: [730, 466], headAt: [728, 424], collarTopR: [678, 434], collarTopL: [776, 428],
+    collarR: [684, 512], collarL: [780, 506], knot: [734, 506], tieTip: [737, 688],
+    shoulderR: [626, 386], shoulderL: [828, 382], elbowR: [622, 574], elbowL: [844, 574],
+    wristR: [695, 546], wristL: [826, 744], gripR: [726, 518], gripL: [826, 804],
     waistR: [676, 594], waistL: [802, 584], hipR: [683, 650], hipL: [789, 646],
-    kneeR: [637, 866], kneeL: [835, 865], ankleR: [637, 1080], ankleL: [835, 1084],
+    kneeR: [674, 866], kneeL: [800, 865], ankleR: [686, 1080], ankleL: [788, 1084],
   }, {
     headRoll: -3, beltTilt: -5, floorY: 3011,
     wStand: 0, wBent: 1, wKneel: 0, wFloor: 0,
   }),
 
-  // Exact jack-kneel.jpg ruler (belt 350, 1404, k=285): Point 3 fists (R 360,1070 w 300,1145; L 540,1145 w 530,1235 el 560,1440)
+  // Exact jack-kneel.jpg ruler (belt 350, 1404, k=285): Point 2 neck/collar + Point 4 left arm (el 560,1440, wr 530,1235)
   kneel: buildKey(350, 1404, 285, {
-    neck: [535, 818], headAt: [520, 688], collarTopR: [440, 868], collarTopL: [602, 896],
-    collarR: [450, 956], collarL: [598, 976], knot: [528, 950], tieTip: [400, 1406],
+    neck: [535, 818], headAt: [520, 688], collarTopR: [452, 868], collarTopL: [615, 890],
+    collarR: [446, 958], collarL: [602, 976], knot: [535, 948], tieTip: [400, 1406],
     shoulderR: [292, 938], shoulderL: [675, 1028], elbowR: [182, 1222], elbowL: [560, 1440],
     wristR: [300, 1145], wristL: [530, 1235], gripR: [360, 1070], gripL: [540, 1145],
     waistR: [204, 1362], waistL: [458, 1446], hipR: [224, 1495], hipL: [442, 1545],
@@ -58,10 +58,10 @@ export const POSE_KEYS = {
     wStand: 0, wBent: 0, wKneel: 1, wFloor: 0,
   }),
 
-  // Exact jack-floor.jpg ruler (belt 505, 1234, k=225): Point 2 legs + Point 3 fists holding tie below knot
+  // Exact jack-floor.jpg ruler (belt 505, 1234, k=225): Point 2 neck/collar V (505,905) + Point 3 fists
   floor: buildKey(505, 1234, 225, {
-    neck: [500, 855], headAt: [492, 748], collarTopR: [434, 892], collarTopL: [576, 884],
-    collarR: [455, 950], collarL: [590, 938], knot: [508, 938], tieTip: [510, 1272],
+    neck: [500, 855], headAt: [492, 748], collarTopR: [446, 892], collarTopL: [560, 886],
+    collarR: [455, 950], collarL: [584, 940], knot: [508, 932], tieTip: [510, 1272],
     shoulderR: [318, 955], shoulderL: [650, 960], elbowR: [330, 1210], elbowL: [640, 1170],
     wristR: [440, 1070], wristL: [590, 1075], gripR: [483, 1000], gripL: [553, 1003],
     waistR: [375, 1254], waistL: [608, 1230], hipR: [378, 1345], hipL: [600, 1350],
@@ -268,15 +268,26 @@ export function buildPoseRig(ctx) {
 
   const leanR = leanDeg * rad;
   const belt = [0, 0];
+  const keyRef = POSE_KEYS[pose] || POSE_KEYS.stand;
 
-  // Dynamic breath, slump, lean, tie-pull follow-through on joints
+  // Point 6: settle 0..1 on kneel and floor (arrives from 60 px higher, chest first, then head, knees stay on floor)
+  const settle = o.settle == null ? 1 : clamp(o.settle, 0, 1);
+  const settleActive = !blendActive && (pose === 'kneel' || pose === 'floor') && settle < 0.9999;
+  const dropU = settleActive ? (60 * 1000) / keyRef.rk : 0;
+  const uChest = settleActive ? soft(0, 0.78, settle) : 1;
+  const uArm = settleActive ? soft(0.04, 0.82, settle) : 1;
+  const uHead = settleActive ? soft(0.15, 0.98, settle) : 1;
+  const uPelvis = settleActive ? soft(0, 0.76, settle) : 1;
+  const settleRoll = settleActive ? (-4.5 * (1 - uHead) + 3.0 * uChest * (1 - uHead)) : 0;
+
+  // Dynamic breath, slump, lean, tie-pull, and settle follow-through on joints
   const applyDyn = (pt, zone = 'torso') => {
     if (!pt) return [0, 0];
     let [x, y] = pt;
-    if (zone !== 'leg') {
+    if (zone !== 'leg' && zone !== 'pelvis') {
       const h = clamp(-y / 1700);
       y += -24 * breath * h + 58 * slump * h;
-      if (zone === 'collar' || zone === 'knot') y -= 72 * pull;
+      if (zone === 'collar' || zone === 'knot' || zone === 'head') y -= 72 * pull;
       else if (zone === 'arm') y -= 42 * pullLate * Math.max(0.2, h) - 14 * breathLate * h;
       else y -= 36 * pullLate * h;
       if (Math.abs(leanR) > 0.0005 && h > 0) {
@@ -285,14 +296,20 @@ export function buildPoseRig(ctx) {
         y = mix(y, rp[1], h);
       }
     }
+    if (settleActive) {
+      if (zone === 'head') y -= dropU * (1 - uHead);
+      else if (zone === 'collar' || zone === 'knot' || zone === 'torso') y -= dropU * (1 - uChest);
+      else if (zone === 'arm') y -= dropU * (1 - uArm);
+      else if (zone === 'pelvis' && pose === 'kneel') y -= dropU * 0.52 * (1 - uPelvis);
+    }
     if (Math.abs(sn) > 0.001 && pose !== 'lap' && pose !== 'table') {
-      x = x * cs + sn * (zone === 'leg' ? 40 : 65);
+      x = x * cs + sn * (zone === 'leg' || zone === 'pelvis' ? 40 : 65);
     }
     return [x, y];
   };
 
-  const neck = applyDyn(base.neck, 'collar');
-  const headAt = applyDyn(base.headAt, 'collar');
+  const neck = applyDyn(base.neck, 'head');
+  const headAt = applyDyn(base.headAt, 'head');
   const collarTopR = applyDyn(base.collarTopR, 'collar');
   const collarTopL = applyDyn(base.collarTopL, 'collar');
   const collarR = applyDyn(base.collarR, 'collar');
@@ -304,10 +321,10 @@ export function buildPoseRig(ctx) {
 
   const shoulderR = applyDyn(base.shoulderR, 'arm');
   const shoulderL = applyDyn(base.shoulderL, 'arm');
-  const waistR = applyDyn(base.waistR, 'leg');
-  const waistL = applyDyn(base.waistL, 'leg');
-  const hipR = applyDyn(base.hipR, 'leg');
-  const hipL = applyDyn(base.hipL, 'leg');
+  const waistR = applyDyn(base.waistR, 'pelvis');
+  const waistL = applyDyn(base.waistL, 'pelvis');
+  const hipR = applyDyn(base.hipR, 'pelvis');
+  const hipL = applyDyn(base.hipL, 'pelvis');
   const kneeR = applyDyn(base.kneeR, 'leg');
   const kneeL = applyDyn(base.kneeL, 'leg');
   const ankleR = applyDyn(base.ankleR, 'leg');
@@ -342,8 +359,7 @@ export function buildPoseRig(ctx) {
     }
   }
 
-  // Pixel-to-local mapper for scene poses (lap, table) that carries breath, slump, lean & tie pull
-  const keyRef = POSE_KEYS[pose] || POSE_KEYS.stand;
+  // Pixel-to-local mapper for scene/ground poses that carries breath, slump, lean, settle & tie pull
   const pMap = (px, py, zone = 'torso') => {
     const u0 = kp(keyRef.ox, keyRef.oy, keyRef.rk, px, py);
     const p = applyDyn(u0, zone);
@@ -351,7 +367,7 @@ export function buildPoseRig(ctx) {
   };
   const pScale = (w) => (w * 1000) / keyRef.rk;
 
-  const headRoll = base.headRoll + leanDeg * 0.55 - 4.2 * pull - 1.2 * breath + 2.2 * slump;
+  const headRoll = base.headRoll + leanDeg * 0.55 - 4.2 * pull - 1.2 * breath + 2.2 * slump + settleRoll;
   const at = {
     belt, neck, headAt, headRoll, collarL, collarR, knot, tieTip,
     shoulderR, shoulderL,

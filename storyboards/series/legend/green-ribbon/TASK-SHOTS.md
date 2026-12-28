@@ -71,6 +71,7 @@ Finish, shot 2 and nearly all of shot 1 are accepted. Only this changes:
 
 # Tried-out staging: START FROM IT
 For every job there is `design/stage/<job>.mjs` (the exact calls and numbers of each framing, tried out by the build thread) and `design/stage/<job>.jpg` (how it looks). Copy the calls into your scene file, then add what a still doesn't have: movement, late head and hair (`past`), breathing, light, camera, the ONE VISIBLE CHANGE, the finish of board.mjs. Move a figure only when you see a fault, and say so in the report.
+Jack's poses: "bent" is NOT used in this film. In "kneel" his head sits .1 k further right than `at.headAt` and rolls 8 degrees with the neck (see e.mjs), so that the jaw covers the top of the neck. Where his head slips or the tie tears, use `drawTieAndHead` (`tieHead` in the staging) for the whole man.
 
 ## Job a (4, 5, 9, 10, 11): OWN legend-gr-scene-a.mjs. Pictures left to right: 4, 5, 9 A, 9 B, 11 A, 11 B (10 comes from legend-gr-props `photo`)
 - **4:** camera creeps in 4 %. The black line opens UNDER the band of the ribbon, over the skin, 0 to 14 px high, 150 wide, middle 540,905, pointed ends like an eye; the drop (#3a0a10, light point) comes out at 505,915, 26 wide, runs along the neck to the hollow above the collar, slows down there. Mouth: a small smile, corners up; no eyes in the picture.

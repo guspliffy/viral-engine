@@ -131,7 +131,7 @@ function resolveBodyOpts(o) {
   const slip = clamp(o.slip ?? 0), torn = clamp(o.torn ?? 0);
   const k = o.k ?? 380;
   const pose = o.pose ?? (o.collarL && !o.x ? "stand" : "stand");
-  const mode = o.mode ?? o.headOpts?.mode ?? (pose === "chair" ? "tv" : "tv");
+  const mode = o.mode ?? o.headOpts?.mode ?? (pose === "lap" ? "road" : pose === "table" ? "dinner" : "tv");
   let x = o.x, y = o.y;
   if (x == null || y == null) {
     if (o.collarL && o.collarR) {
@@ -151,7 +151,7 @@ function resolveBodyOpts(o) {
   return {
     ...o, pose, x, y, k, mode,
     yaw: o.yaw ?? o.headOpts?.yaw ?? 0,
-    wear: o.wear ?? "shirt",
+    wear: o.wear ?? (pose === "lap" ? "suit" : "shirt"),
     light: o.light && typeof o.light === "object" && "from" in o.light ? o.light : { a: mode === "morning" ? 0 : 1, from: [o.light?.side < 0 ? -1 : 1, 0] },
     tie: { ...baseTie, on: true, pull },
     t: tTag,
@@ -209,22 +209,30 @@ function bodySurface(r) {
       extraDX: 0, extraDRoll: 1.2,
     };
   }
-  // Ground / lap / fallback poses derived from rig landmarks
+  // Ground / lap / table poses derived from rig collar & shoulder landmarks
   const cR = sc(r.at.collarR), cL = sc(r.at.collarL), shL = sc(r.at.shoulderL);
   const cm = vMid(cR, cL), kSc = r.k / 380;
-  const neckL = [cR[0], cm[1] - 42 * kSc], neckM = [cm[0], cm[1] - 48 * kSc], neckR = [cL[0], cm[1] - 42 * kSc];
-  const sh1 = vMid(cL, shL);
+  const ctR = r.collarTopR ? sc(r.collarTopR) : [cR[0], cm[1] - 42 * kSc];
+  const ctL = r.collarTopL ? sc(r.collarTopL) : [cL[0], cm[1] - 42 * kSc];
+  const ctM = vMid(ctR, ctL);
+  const colW = Math.max(40 * kSc, vLen(vSub(ctL, ctR)));
+  const shExt = [Math.max(shL[0], ctL[0] + 105 * kSc), shL[1] + 8 * kSc];
+  const sh1 = vMid(ctL, shExt);
   return {
-    rim: [neckL, neckM, neckR],
-    wing: [neckR, cL],
-    shoulder: [cL, sh1, shL],
-    baseSurf: [cR, neckL, neckM, neckR, cL, sh1, shL],
-    dropIndices: [[2, 72 * kSc], [3, 42 * kSc]],
-    dentDrop: [],
-    lensRim: [neckL, neckM, neckR],
-    holeCtr: [cm[0], cm[1] - 24 * kSc],
-    holeRx: 68 * kSc, holeRy: 20 * kSc, holeAng: Math.atan2(cL[1] - cR[1], cL[0] - cR[0]) * 180 / Math.PI,
-    backFillPts: null,
+    rim: [ctR, ctM, ctL],
+    wing: [ctL, cL],
+    shoulder: [ctL, sh1, shExt],
+    baseSurf: [ctR, ctM, ctL, sh1, shExt],
+    dropIndices: [[1, 56 * kSc], [2, 34 * kSc]],
+    dentDrop: [[3, 10 * kSc], [4, 12 * kSc]],
+    lensRim: [ctR, ctM, ctL],
+    holeCtr: vMid(ctM, cm),
+    holeRx: Math.min(82 * kSc, colW * 0.44),
+    holeRy: clamp(colW * 0.16, 13 * kSc, 26 * kSc),
+    holeAng: Math.atan2(ctL[1] - ctR[1], ctL[0] - ctR[0]) * 180 / Math.PI,
+    backFillPts: [ctR, ctL, cL, cR],
+    backFillFade: true,
+    isPoseRig: true,
     extraDX: 0, extraDRoll: 0,
   };
 }
@@ -261,7 +269,8 @@ export function slipPose(o = {}) {
     if (pen > maxPen) { maxPen = pen; touchPt = [p[0], sy]; }
   }
   const targetOv = (2.0 + 2.6 * slip) * kSc; // 2.0..4.6 px at k=380 (strictly in 0..6 px!)
-  const headY = targetOv - maxPen;
+  const contactY = maxPen < -1e8 ? h0[1] + slip * 0.20 * k : targetOv - maxPen;
+  const headY = surf.isPoseRig ? lerp(h0[1], contactY, smooth(0, 0.40, slip)) : contactY;
   const gapPx = pchip([[0, 0], [0.2, 6], [0.4, 25], [0.5, 34], [1, 44]], slip) * kSc;
   return {
     r, bOpts, surf, effSurf, sc: kSc, k, slip, headX, headY, headRoll, dRoll,
@@ -294,7 +303,7 @@ function splitTopElements(str, idPrefix) {
   while (i < str.length) {
     if (str.startsWith("<clipPath", i)) {
       const end = str.indexOf("</g>", str.indexOf("</clipPath>", i)) + 4;
-      const cid = (str.slice(i, i + 90).match(/id="([^"]+)"/)?.[1] || "").replace(idPrefix, "");
+      const cid = (str.slice(i, i + 120).match(/id="([^"]+)"/)?.[1] || "").replace(idPrefix, "");
       elems.push({ clip: cid, raw: str.slice(i, end) });
       i = end;
     } else if (str[i] === "<") {
@@ -319,43 +328,85 @@ function splitBodyLayers(bodyRes, c, slip) {
 
   const frontU = unwrap(bodyRes.front);
   const elems = splitTopElements(frontU.inner, c.id);
-  const neckIdx = elems.findIndex((e) => e.clip === "cnk" || e.clip === "snk" || e.clip === "gnk");
+  const neckIdx = elems.findIndex((e) => e.clip === "cnk" || e.clip === "snk" || e.clip === "gnk" || e.clip === "lpnk" || e.clip === "tbnk");
   let shirtInner = frontU.inner, neckInner = "", collarFrontInner = "";
   if (neckIdx >= 1) {
     const neckStart = neckIdx - 1;
-    let colEnd = neckIdx + 1;
-    if (elems[neckIdx].clip === "cnk") {
-      const cwr = elems.findIndex((e, idx) => idx > neckIdx && e.clip === "cwr");
-      colEnd = cwr >= 0 ? cwr + 1 : neckIdx + 9;
-      // Suppress chair throat skin V (elems neckIdx+1..neckIdx+3) when slipped so zero skin shows in hole
-      const colSlice = slip > 0.01 ? elems.slice(neckIdx + 4, colEnd) : elems.slice(neckIdx + 1, colEnd);
-      collarFrontInner = colSlice.map((e) => e.raw).join("");
-    } else if (elems[neckIdx].clip === "snk") {
-      const nextClip = elems.findIndex((e, idx) => idx > neckIdx && e.clip);
-      colEnd = nextClip >= 0 ? Math.min(nextClip - 1, neckIdx + 5) : Math.min(elems.length, neckIdx + 5);
-      collarFrontInner = elems.slice(neckIdx + 1, colEnd).map((e) => e.raw).join("");
+    const clipName = elems[neckIdx].clip;
+    if (clipName === "lpnk" || clipName === "tbnk") {
+      neckInner = elems.slice(neckStart, neckIdx + 1).map((e) => e.raw).join("");
+      const colClip = clipName === "lpnk" ? "lpcl" : "tbcl";
+      const colIdx = elems.findIndex((e) => e.clip === colClip);
+      if (colIdx >= 1) {
+        const colStart = colIdx - 1;
+        const colEnd = clipName === "lpnk" ? Math.min(elems.length, colIdx + 3) : colIdx + 1;
+        collarFrontInner = elems.slice(colStart, colEnd).map((e) => e.raw).join("");
+        shirtInner = elems.slice(0, neckStart).map((e) => e.raw).join("")
+          + elems.slice(neckIdx + 1, colStart).map((e) => e.raw).join("")
+          + elems.slice(colEnd).map((e) => e.raw).join("");
+      } else {
+        shirtInner = elems.slice(0, neckStart).map((e) => e.raw).join("") + elems.slice(neckIdx + 1).map((e) => e.raw).join("");
+      }
     } else {
-      const gcr = elems.findIndex((e, idx) => idx > neckIdx && e.clip === "gcR");
-      colEnd = gcr >= 0 ? gcr + 1 : neckIdx + 6;
-      collarFrontInner = elems.slice(neckIdx + 1, colEnd).map((e) => e.raw).join("");
+      let colEnd = neckIdx + 1;
+      if (clipName === "cnk") {
+        const cwr = elems.findIndex((e, idx) => idx > neckIdx && e.clip === "cwr");
+        colEnd = cwr >= 0 ? cwr + 1 : neckIdx + 9;
+        // Suppress chair throat skin V (elems neckIdx+1..neckIdx+3) when slipped so zero skin shows in hole
+        const colSlice = slip > 0.01 ? elems.slice(neckIdx + 4, colEnd) : elems.slice(neckIdx + 1, colEnd);
+        collarFrontInner = colSlice.map((e) => e.raw).join("");
+      } else if (clipName === "snk") {
+        const nextClip = elems.findIndex((e, idx) => idx > neckIdx && e.clip);
+        colEnd = nextClip >= 0 ? Math.min(nextClip - 1, neckIdx + 5) : Math.min(elems.length, neckIdx + 5);
+        collarFrontInner = elems.slice(neckIdx + 1, colEnd).map((e) => e.raw).join("");
+      } else {
+        const gcr = elems.findIndex((e, idx) => idx > neckIdx && e.clip === "gcR");
+        colEnd = gcr >= 0 ? gcr + 1 : neckIdx + 5;
+        collarFrontInner = elems.slice(neckIdx + 1, colEnd).map((e) => e.raw).join("");
+      }
+      neckInner = elems.slice(neckStart, neckIdx + 1).map((e) => e.raw).join("");
+      shirtInner = elems.slice(0, neckStart).map((e) => e.raw).join("") + elems.slice(colEnd).map((e) => e.raw).join("");
     }
-    neckInner = elems.slice(neckStart, neckIdx + 1).map((e) => e.raw).join("");
-    shirtInner = elems.slice(0, neckStart).map((e) => e.raw).join("") + elems.slice(colEnd).map((e) => e.raw).join("");
   }
   const wrap = (inner) => (inner ? `${frontU.open}${inner}${frontU.close}` : "");
   return { bodyDefs, open: frontU.open, close: frontU.close, shirtInner, collarBehindInner, neckInner, collarFrontInner, wrap };
 }
 
-// Build ONE green front band inside collar (for stand/floor where body tie omits it; chairTie already has nbL/nbR)
+// Build ONE green front band inside collar (standing uses exact sPt; other poses draw from at.collarL, at.collarR, at.neck)
 function standCollarBand(c, slip) {
   if (c.pose === "chair" || Math.abs(c.cs) < 0.25 || c.cs < -0.2) return "";
   const vis = smooth(0.02, 0.14, slip);
   if (vis <= 0.005) return "";
-  const p = (x, y, z = 290) => c.sPt(x, y, z, "collar");
-  // Sits visibly along the inside front collar rim above the wings and funnels cleanly into the knot
-  const d = `M${ptS(p(250, 286))} Q${ptS(p(298, 314, 330))} ${ptS(p(346, 286))} L${ptS(p(344, 312))} Q${ptS(p(298, 342, 340))} ${ptS(p(252, 312))} Z`;
-  const crease = `M${ptS(p(256, 300))} Q${ptS(p(298, 326, 335))} ${ptS(p(340, 300))}`;
-  const hi = `M${ptS(p(262, 292))} Q${ptS(p(298, 317, 332))} ${ptS(p(334, 292))}`;
+  if (c.pose === "stand" && !c.blendActive && typeof c.sPt === "function") {
+    const p = (x, y, z = 290) => c.sPt(x, y, z, "collar");
+    // Sits visibly along the inside front collar rim above the wings and funnels cleanly into the knot
+    const d = `M${ptS(p(250, 286))} Q${ptS(p(298, 314, 330))} ${ptS(p(346, 286))} L${ptS(p(344, 312))} Q${ptS(p(298, 342, 340))} ${ptS(p(252, 312))} Z`;
+    const crease = `M${ptS(p(256, 300))} Q${ptS(p(298, 326, 335))} ${ptS(p(340, 300))}`;
+    const hi = `M${ptS(p(262, 292))} Q${ptS(p(298, 317, 332))} ${ptS(p(334, 292))}`;
+    return `<g opacity="${f(vis)}">`
+      + `<path d="${d}" fill="${c.tie}" stroke="${c.ink}" stroke-width="11" stroke-linejoin="round"/>`
+      + `<path d="${crease}" fill="none" stroke="${c.tieDeep}" stroke-width="8" opacity="0.88"/>`
+      + `<path d="${hi}" fill="none" stroke="${c.tieHi}" stroke-width="4.5" opacity="0.72"/>`
+      + `</g>`;
+  }
+  const cR = c.at?.collarR, cL = c.at?.collarL, nk = c.at?.neck;
+  if (!cR || !cL || !nk) return "";
+  const cm = vMid(cR, cL);
+  const span = vLen(vSub(cL, cR));
+  const vUp = vSub(nk, cm), hUp = vLen(vUp), uUp = vNorm(vUp);
+  const lift = Math.min(hUp * 0.44, span * 0.55);
+  const th = clamp(span * 0.24, 52, 128);
+  const tL = vAdd(cR, [uUp[0] * lift, uUp[1] * lift]);
+  const tR = vAdd(cL, [uUp[0] * lift, uUp[1] * lift]);
+  const tM = vAdd(cm, [uUp[0] * (lift * 0.22), uUp[1] * (lift * 0.22)]);
+  const bL = vAdd(tL, [-uUp[0] * th, -uUp[1] * th]);
+  const bR = vAdd(tR, [-uUp[0] * th, -uUp[1] * th]);
+  const bM = vAdd(tM, [-uUp[0] * (th * 1.15), -uUp[1] * (th * 1.15)]);
+  const mL = vMid(tL, bL), mR = vMid(tR, bR), mM = vMid(tM, bM);
+  const hL = vMid(tL, mL), hR = vMid(tR, mR), hM = vMid(tM, mM);
+  const d = `M${ptS(tL)} Q${ptS(tM)} ${ptS(tR)} L${ptS(bR)} Q${ptS(bM)} ${ptS(bL)} Z`;
+  const crease = `M${ptS(mL)} Q${ptS(mM)} ${ptS(mR)}`;
+  const hi = `M${ptS(hL)} Q${ptS(hM)} ${ptS(hR)}`;
   return `<g opacity="${f(vis)}">`
     + `<path d="${d}" fill="${c.tie}" stroke="${c.ink}" stroke-width="11" stroke-linejoin="round"/>`
     + `<path d="${crease}" fill="none" stroke="${c.tieDeep}" stroke-width="8" opacity="0.88"/>`
@@ -375,11 +426,12 @@ function buildOpening(pose, c, neckSvg) {
   const holeVis = smooth(0.43, 0.54, slip);
   const parts = [];
 
-  // Close the shaded inside of the chair collar so zero background leaks between collarBehind and collarFront
+  // Close the shaded inside of the collar so zero background leaks between collarBehind and collarFront (lining ONLY when slipped!)
   if (surf.backFillPts) {
     const bf = surf.backFillPts;
     const bfD = `M${ptS(bf[0])} L${ptS(bf[1])} L${ptS(bf[2])} L${ptS(bf[3])} Z`;
-    parts.push(`<path d="${bfD}" fill="${c.shirtDeep}" stroke="none"/>`);
+    const bfOp = surf.backFillFade ? ` opacity="${f(smooth(0.01, 0.08, slip))}"` : "";
+    parts.push(`<path d="${bfD}" fill="${c.shirtDeep}" stroke="none"${bfOp}/>`);
   }
 
   // Fade out body skin neck cleanly by slip = 0.08 (ends level with top edge of collar, never a skin strip!)
@@ -441,7 +493,8 @@ function buildWeightEffects(pose, c, uid, shirtOpen, shirtInner, shirtClose, bod
   const shStart = sh[0], shEnd = sh[sh.length - 1];
   const shDir = vNorm(vSub(shEnd, shStart));
   const shDn = [-shDir[1], shDir[0]];
-  const cx = clamp(cheekC[0], shStart[0] + 28 * sc, shEnd[0] - 42 * sc);
+  const loX = shStart[0] + 28 * sc, hiX = shEnd[0] - 42 * sc;
+  const cx = surf.isPoseRig && loX >= hiX ? (shStart[0] + shEnd[0]) * 0.5 : clamp(cheekC[0], loX, hiX);
   const cy = evalPolyY(sh, cx);
   const dentD = 6.0 * sc * wVis; // EXACT 6 px shirt dent at slip = 1!
   const span = 56 * sc;
@@ -688,10 +741,12 @@ export function drawTieAndHead(o = {}) {
 
   // 2. Jack's finished head at exact rolling pose (+ hair hanging over shoulder edge at slip -> 1)
   const headOpts = o.headOpts || {};
+  const extraHead = o.pitch != null ? { pitch: o.pitch } : (bOpts.pose === "bent" && headOpts.pitch == null ? { pitch: 25 } : {});
   const hRes = jackHead({
     mode: bOpts.mode,
     yaw: bOpts.yaw,
     expr: o.expr ?? headOpts.expr ?? (bOpts.pose === "chair" ? "asleep" : "warm"),
+    ...extraHead,
     ...headOpts,
     x: headX, y: headY, k, roll: headRoll,
   });
