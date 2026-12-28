@@ -24,6 +24,7 @@ Eyes sit where they are now, .42 k apart, middle .47 k below the crown. The whit
 | **dead** | flat, relaxed | open as in tender, no tension | .10 k, looks straight ahead and at nothing, pupil a point, NO highlight, iris a little greyer | none | .09 k wide, open .02 k, slack |
 
 - **side** (`ref/face-side.jpg`), exactly from the side, tender: one clean line from forehead over a small straight nose, lips, chin; one eye, half as wide as from the front, iris at its front edge; the ear free at .55 k behind the nose, two thin locks in front of it, all other hair behind; bow in front of the neck. Compare it with your side view of today and correct that.
+- **One old fault in the hair:** when the head rolls past 65 degrees to either side (see roll -75), the front lock over the brow is cut off in a straight line. It should slide behind the temple with a round edge.
 - The sockets stay violet in every face. No red eyes, no lines like a mask, nothing cute.
 
 The paintings were made quickly: in `side` the skin is smoother, in the lying ones the ribbon starts at the neck too thick. Where they contradict her painted head in `ref/1-upright.jpg`, that one is right.

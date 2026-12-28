@@ -142,7 +142,7 @@ function section(c,s,g){
     if(g===0){
       X+=(part[0]-s*p[0][0])*root
       Y+=(part[1]-p[0][1])*root
-      Y-=arch*ss(0,1,j)*ss(5,2,j)*43
+      Y-=arch*ss(0,1,j)*ss(5,2,j)*43*ss(30,16,r)
     }
     if(g===0||g===1){
       X+=s*ss(0,3,j)*ss(7,4,j)*arch*47
@@ -152,7 +152,9 @@ function section(c,s,g){
     const low=ss(17,48,r)*ss(92,54,r)
     const high=ss(-20,-48,r)*ss(-96,-57,r)
     X-=s*(low*ss(3,9,j)*66+high*ss(425,660,x)*58)
-    Y-=low*ss(5,1,j)*36
+    // It lies on the skull from the parting to the temple.
+    const flat=ss(16,36,r)*ss(100,70,r)*[0,1,1,.62,.2][j]||0
+    if(g<2){ Y+=flat*(g?26:58); X-=s*flat*(g?20:44) }
     if(g===0)Y-=high*ss(3,1,j)*23
     if(g===0&&s<0)X+=ss(0,2,j)*ss(5,2,j)*ss(50,0,Math.abs(r))*36
     return [X,Y]
