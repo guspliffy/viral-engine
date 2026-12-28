@@ -1,0 +1,204 @@
+{
+ "_about": "The Yellow Weasel v8, LOCKED 29 Dec 2026 00:00 Berlin. 5th value = shot. GW = Grandma's voice out of the weasel's mouth (12-21) and Grandma changed (26): same voice as G, slower, flat, no warmth in 16 and 21; warm in 12.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "M": {
+   "cast": "girl"
+  },
+  "G": {
+   "cast": "grandma"
+  },
+  "GW": {
+   "cast": "grandma"
+  },
+  "W": {
+   "cast": "grandpa"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "W",
+   "Do I look human now?",
+   "",
+   1
+  ],
+  [
+   "L02",
+   "N",
+   "Yesterday, it had no hands. The tailor did.",
+   "",
+   2
+  ],
+  [
+   "L03",
+   "M",
+   "Almost.",
+   "",
+   3
+  ],
+  [
+   "L04",
+   "W",
+   "What's missing?",
+   "",
+   4
+  ],
+  [
+   "L05",
+   "N",
+   "Last time, she had told it: hands. Nobody else ever asked Mei anything.",
+   "",
+   5
+  ],
+  [
+   "L06",
+   "M",
+   "Your voice. It scratches.",
+   "",
+   6
+  ],
+  [
+   "L07",
+   "G",
+   "Mei! Who was at the window?",
+   "",
+   7
+  ],
+  [
+   "L08",
+   "M",
+   "My friend. It only asks what's missing.",
+   "",
+   8
+  ],
+  [
+   "L09",
+   "G",
+   "That's the Yellow Weasel! It takes it from whoever touched you last!",
+   "",
+   9
+  ],
+  [
+   "L10",
+   "G",
+   "And last night, I put you to b...",
+   "",
+   10
+  ],
+  [
+   "L11",
+   "N",
+   "She had sung Mei to sleep with that voice every night of her life.",
+   "",
+   11
+  ],
+  [
+   "L12",
+   "GW",
+   "Mei. Open up, child. It's me.",
+   "",
+   12
+  ],
+  [
+   "L13",
+   "N",
+   "In the north of China, they say it asks until somebody says yes.",
+   "",
+   13
+  ],
+  [
+   "L14",
+   "N",
+   "It never left empty-handed. So Mei let the paper guard touch her last.",
+   "",
+   14
+  ],
+  [
+   "L15",
+   "M",
+   "Your eyes.",
+   "",
+   14
+  ],
+  [
+   "L16",
+   "N",
+   "He had guarded that door for sixty winters. Now he couldn't see who came in.",
+   "",
+   15
+  ],
+  [
+   "L17",
+   "GW",
+   "And now?",
+   "",
+   16
+  ],
+  [
+   "L18",
+   "M",
+   "How old are you?",
+   "",
+   17
+  ],
+  [
+   "L19",
+   "GW",
+   "A hundred winters.",
+   "",
+   17
+  ],
+  [
+   "L20",
+   "N",
+   "Mei put her hand back on the paper guard. The next thing would kill it.",
+   "",
+   18
+  ],
+  [
+   "L21",
+   "M",
+   "Humans die.",
+   "",
+   19
+  ],
+  [
+   "L22",
+   "GW",
+   "And who is holding you, Mei?",
+   "",
+   21
+  ],
+  [
+   "L23",
+   "N",
+   "The tailor got his hands back. Grandma got her voice back. But not her death.",
+   "",
+   23
+  ],
+  [
+   "L24",
+   "N",
+   "Mei grew up. Mei grew old. Grandma stayed.",
+   "",
+   24
+  ],
+  [
+   "L25",
+   "N",
+   "And Mei never told her what was missing.",
+   "",
+   25
+  ],
+  [
+   "L26",
+   "GW",
+   "Do I look human?",
+   "",
+   26
+  ]
+ ]
+}
