@@ -1,3 +1,5 @@
+STATE: DELIVERED 28 Dec 2026 ~16:10 Berlin, see DELIVERY.md. Film PR 645 waits for "merge it", next fix PR 644 for "add them".
+
 # HANDOFF: "The Demon Lover" (Child 243, England/Scotland; recipe A, all code)
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
 **STATUS 28 Dec 2026: STORY LOCKED by Jonny 13:13 Berlin (first line 1, ending 1). LOOK LOCKED by Jonny 14:10 Berlin (card). The build can start.**
