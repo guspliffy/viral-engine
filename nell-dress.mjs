@@ -29,7 +29,7 @@ export function blouse(c,on,showTie){
   const b=project(B), u=1-t*t*.33
   const p=project((x,y)=>B(x*u+sn*ss(290,720,y)*(y<750?43:20),y))
   
-  const bodice=c.pulling?'M-254 92 Q-502 53 -576 164 Q-716 350 -940 704 Q-454 859 -253 1040 Q0 1109 154 1040 L179 834 C256 624 506 375 622 244 Q541 105 244 96Z':'M-263 113 Q-480 102 -531 240 C-530 372 -378 669 -342 818 L-253 1040 Q0 1109 253 1040 L342 818 C378 669 530 372 531 240 Q480 102 263 113Z'
+  const bodice=c.pulling?'M-254 92 Q-502 53 -576 164 Q-706 330 -872 548 C-958 690 -888 838 -716 868 C-574 896 -474 900 -392 958 Q-318 1010 -262 1064 Q0 1109 154 1040 L179 834 C256 624 506 375 622 244 Q541 105 244 96Z':'M-263 113 Q-480 102 -531 240 C-530 372 -378 669 -342 818 L-253 1040 Q0 1109 253 1040 L342 818 C378 669 530 372 531 240 Q480 102 263 113Z'
   const bodiceArt=path(p(bodice),rose,12)
   let s=''
   for(const d of [-1,1]){
@@ -57,6 +57,10 @@ export function blouse(c,on,showTie){
       +path(p('M-314 798 Q-114 970 203 957 Q-103 981 -251 912Z'),deep,0,ink,c.rise)
   }
   if(c.pulling){
+    // Seen without the head in front of it: the bust hangs forward, its underside in shadow, the cloth gathered into the belt.
+    s+=path(p('M-905 640 C-930 800 -850 850 -700 872 C-560 896 -470 896 -385 965 L-262 1064 L-120 1062 Q-300 900 -462 846 C-640 800 -820 800 -905 640Z'),'#4a2c40',0,ink,.82)
+      +path(p('M-262 1052 Q-400 880 -610 800 Q-420 850 -262 1052 M-190 1058 Q-300 800 -520 640 Q-300 760 -190 1058 M-120 1056 Q-170 860 -330 700 Q-140 830 -120 1056'),seam)
+      +path(p('M-700 420 Q-770 560 -735 690 Q-690 560 -700 420'),fold,0,ink,.8)
     s+=path(p('M-557 191 Q-612 364 -472 532 Q-648 365 -557 191 M-565 326 Q-532 510 -365 650 Q-530 552 -565 326'),seam)
   }
   s=bodiceArt+(c.pulling?clip(c.id+'bodice',p(bodice),s):s)
