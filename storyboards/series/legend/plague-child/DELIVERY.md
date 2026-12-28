@@ -8,8 +8,8 @@ WATCH: final/pesta-1.08x.mp4 (102.5 s, 1080x1920, 30 fps, subtitled, posted spee
 - Caption line 2: Which one are you, the one who opens the door or the one who hides the broom?
 - Hashtags: #folklore #animation #pesta
 
-## Cover: NOT PAINTED YET
-Prompt ready: cover/cover-prompt.txt (the broom's twigs form the word PESTA over her face). The PC was asleep at 01:15 Berlin; the job is queued there and runs when it wakes.
+## Cover: cover/pesta-cover-9x16.jpg (28 Dec, morning)
+Painted whole in Codex on his PC, second of two pictures: the twigs of her broom grow into the word PESTA, she smiles up from the doorstep. In the first one (cover/cover-1-original.jpg) the handle ran across her face. Moved down 76 px here with more snowy sky on top, so the whole title stands inside the profile grid.
 
 ## Yours to judge by ear (nobody has listened yet; posted seconds, 1x in brackets)
 - Her first line at 0 s.
