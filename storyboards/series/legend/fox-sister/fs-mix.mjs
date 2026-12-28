@@ -132,7 +132,7 @@ one("paper-crumple", S(1, 0.55), -28, 0.35, { pre: rate(0.7) + "lowpass=f=3000,"
 // ==== 3: cloth; a dull cow bell on skin, dead at once; four fingers; a dry swallow
 sharp("leather-rub", Q.lay3, -19, 0.2, { from: 0.36, r: 0.85, p: -0.1 });
 one("fx:bell-one", Q.clonk3, -7, 0.26, { pre: rate(0.62) + "lowpass=f=2600,equalizer=f=320:t=o:w=1.2:g=4,", fo: 0.2 }); one("hand-pat", Q.clonk3, -16, 0.2, { take: 1, pre: "lowpass=f=1800,", fo: 0.1 }); hit("clonk3", Q.clonk3);
-const fingers = (ts, name, db) => ts.forEach((t, i) => { one(`fx:finger-${1 + (i % 3)}`, t, db + 0.5 * i, 0.13, { pre: rate(1.1 - 0.08 * i), fo: 0.06, p: -0.1 }); creak(6 + (i % 2), t + 0.02, db - 6, 0.2, { r: 1.35 - 0.08 * i, pre: "highpass=f=400,", p: -0.1 }); hit(`${name}.${i + 1}`, t); });
+const fingers = (ts, name, db) => ts.forEach((t, i) => { one(`fx:finger-${2 + (i % 2)}`, t, db + 0.5 * i, 0.13, { pre: rate(1.1 - 0.08 * i), fo: 0.06, p: -0.1 }); creak(6 + (i % 2), t + 0.02, db - 6, 0.2, { r: 1.35 - 0.08 * i, pre: "highpass=f=400,", p: -0.1 }); hit(`${name}.${i + 1}`, t); });
 fingers(Q.close3, "close3", -13);
 sharp("fx:swallow", Q.gulp3 - 0.014, -11, 0.3, { pre: "highpass=f=120,", fo: 0.12 }); hit("gulp3", Q.gulp3);
 // ==== 4: cold air, a crow far away, small bells in the brothers' hands
@@ -157,7 +157,7 @@ one("fx:gate-slam", Q.gate6[1], -1, 0.95, { pre: rate(0.72) + "equalizer=f=170:t
 air(S(7), Q.stop8, -37, { fi: 0.2, fo: 0.008 });
 straw(0, S(7, 0.3), -23, 0.6, { r: 0.8, p: -0.4 }); straw(1, F(7, "B", 0.05), -25, 0.5, { r: 0.75, p: 0.3 }); one("fx:cow-breath", S(7, 1.0), -17, 0.9, { on: true, pre: rate(0.85), fi: 0.05, p: -0.2 });
 { const n = Math.max(3, Math.round((Q.stop8 - 0.3 - S(7, 0.55)) / 1.12)), a = S(7, 0.55), z = Q.stop8 - 0.26; for (let i = 0; i <= n; i++) one("fx:bell-one", a + (z - a) * i / n, -14 - (i % 2) * 1.5, 1.1, { pre: rate(0.8 + 0.02 * (i % 2)) + "lowpass=f=3200,", fo: 0.6, p: -0.3, stop: Q.stop8 }); }
-Q.lick7.forEach((t, i) => { one(`fx:lick-${i + 1}`, t, -13, 0.42, { pre: rate([0.8, 0.9, 0.74][i]) + "highpass=f=200,", fo: 0.12, p: -0.1 }); one("tm-lick", t + 0.05, -20, 0.5, { take: i, pre: "lowpass=f=5000,", fo: 0.15, p: -0.1 }); hit(`lick7.${i + 1}`, t); });
+Q.lick7.forEach((t, i) => { one(`fx:lick-${[1, 2, 2][i]}`, t, -13, 0.42, { pre: rate([0.8, 0.9, 0.74][i]) + "highpass=f=200,", fo: 0.12, p: -0.1 }); one("tm-lick", t + 0.05, -20, 0.5, { take: i, pre: "lowpass=f=5000,", fo: 0.15, p: -0.1 }); hit(`lick7.${i + 1}`, t); });
 { const [a] = Q.rise7, z = Q.bend7; for (let i = 0; i < 5; i++) creak(i, a + 0.15 + (z - a - 0.3) * i / 4, -21 + i, 0.55, { r: 0.72 - 0.03 * i, p: 0.5 - 0.1 * i, stop: Q.stop8 }); }
 sharp("fx:creak-6", Q.bend7, -13, 0.6, { r: 0.55, from: 0.25, p: 0.2 }); one("bone-crack", Q.bend7, -15, 0.35, { take: 0, pre: rate(0.7), p: 0.2 }); hit("bend7", Q.bend7);
 // ==== 8: THE BELL STOPS. Real quiet (HOLES). Two cracks of the neck; a breath without a voice
