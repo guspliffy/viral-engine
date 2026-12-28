@@ -38,7 +38,8 @@ Paintings: scissors and ribbon in `design/ref/k6-carpet.jpg` (tips 467,1793, han
 - `ribbonLoose({ pts, w, t })`: the green silk ribbon as a band that turns (light side #3da87e, dark side #0e4632, thin ink edge), along any points; `ribbonTaut({ a, b, w, cut })` stretched, at `cut` 0 to 1 both ends spring back and curl.
 - `threads({ x, y, w, torn })`: huge close-up of tie silk, 900 px wide, weave as fine slanted lines, a blade edge in it, single threads that snap one after the other at torn .15, .3, .45, .6, curl up and shine.
 
-## P-2. One correction run on legend-gr-props.mjs (starts when Nell's pose "portrait" is in legend-gr-nell.mjs)
+## P-2. One correction run on legend-gr-props.mjs (starts NOW, 29 Dec 01:00; Nell's pose "portrait" comes later)
+As long as `POSES` of legend-gr-nell.mjs does not contain "portrait": build point 1 completely with Jack, and call Nell only inside `if (POSES.includes("portrait"))`; without it the place beside him stays empty brown ground. Draw no stand-in for her. Change only the points on this list.
 Everything else in the file stays as it is. One edit, one sheet: photo at wipe 0, .5, 1 (760 wide, plus the couple at double size), ribbonLoose, ribbonTaut at cut .2, .4, .7, 1, scissors 800 long on #2a0f16, basket.
 1. **Photo, the couple** (opening of the frame at x 540, y 960, w 760: 220 to 856, 562 to 1355). Throw away the flat necks, the loose collar triangles, the flat dress, the floating bouquet and `nellHead`, with all colour changing around them.
    - Jack: `jack({ pose: "stand", wear: "suit", mode: "warm", x: 402, y: 1360, k: 200, yaw: 12 })`, then `head` at its `at.headAt` with `k: 200, yaw: 14, tilt: 5, expr: "laughing", mode: "warm"`. Picture design/stage/s10.jpg.
