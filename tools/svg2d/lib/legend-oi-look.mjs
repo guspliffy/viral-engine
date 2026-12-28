@@ -38,7 +38,7 @@ export function mood(a = "lamp", b = a, u = 0) {
   for (const k of ["robe", "cream"]) C[k] = mix(C[k], "#f6faff", .6); for (const k of ["lamp", "lampL"]) C[k] = mix(C[k], ROOM[k], .7); return C;
 }
 mood();
-export const moodNow = () => (U < .5 ? A : B);
+export const moodNow = () => [A, B, U];   // give it back with mood(...m)
 export function glow(x, y, r, col = L.straw, a = 1, sq = 1) { if (a <= .01 || r < 1) return ""; const id = uid("w"); return `<radialGradient id="${id}"><stop offset="0" stop-color="${col}"/><stop offset=".35" stop-color="${col}" stop-opacity=".5"/><stop offset=".7" stop-color="${col}" stop-opacity=".14"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient><ellipse cx="${R1(x)}" cy="${R1(y)}" rx="${R1(r)}" ry="${R1(r * sq)}" fill="url(#${id})" opacity="${R2(clamp(a))}" style="mix-blend-mode:screen"/>`; }
 export function shade(a, [x, y, r0, r1], col = "#0a0612", sq = 1) { if (a <= .01) return ""; const id = uid("s"); return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${R1(r1)}" gradientTransform="translate(${R1(x)} ${R1(y)}) scale(1 ${sq})"><stop offset="${R2(r0 / r1)}" stop-color="${col}" stop-opacity="0"/><stop offset="${R2(lerp(r0 / r1, 1, .5))}" stop-color="${col}" stop-opacity=".55"/><stop offset="1" stop-color="${col}"/></radialGradient><rect x="-900" y="-900" width="2880" height="3720" fill="url(#${id})" opacity="${R2(clamp(a))}"/>`; }
 export const rect = (x, y, w, h, c, op = 1) => `<rect x="${R1(x)}" y="${R1(y)}" width="${R1(w)}" height="${R1(h)}" fill="${c}"${op < 1 ? ` opacity="${R2(op)}"` : ""}/>`;
