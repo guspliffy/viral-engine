@@ -92,3 +92,13 @@
 - **22 A after the new staging** `design/stage/s22a.mjs` + `.jpg` (`tear(u, t)`; copy its shapes and numbers): now one sees at once that it is HIS TIE on his shirt, torn from the edge. u runs in four jerks with `tear22` (0 to .3, .55, .8, 1), each jerk opens in 3 pictures, then holds and trembles. Make it richer in our style: silk with soft folds that pull towards the tip, one broad soft light band with an uneven edge (not a straight stripe), shirt with real fold shapes and cloth grain, warm to cold light as in 22 B, threads tapering at their ends, small fibres flying off at each snap, finish as everywhere. Slow push in of 6 %.
 - **21, 60.95 to 61.05:** he gets smaller and jumps up at the hug: same scale before and after, the lift is only 60 px over 4 pictures.
 - **22 B, 63.7 to 64.1:** the falling scissors cross her dress and his cuff: they fall to the right of both, x at least 860.
+
+## B-2: legend-gr-scene-b.mjs + legend-gr-set-dinner.mjs, second and last short run (seen 28 Dec 23:58; everything not named here is very good and stays)
+- **8 A, her body 19.55 to 19.85:** a piece of skirt stands apart, below the bust only black, at 19.62 the skirt ends in a point. The clip behind the table edge ends at 19.55; from the next picture on her WHOLE lunge body is drawn as at 19.9 (belly, belt, skirt, feet in one piece), only higher and smaller, no clip at all.
+- **8 A, glow:** the lamp's glow lies over her neck and collar at 19.75: glow behind her.
+- **8 A end = 8 B start:** her size, place, arms and head at 20.2 are exactly those of 8 B (same call); in 8 A she only gets there. No arm across his face at any time: both hands go straight to the knot.
+- **"over", armchair:** it must be THE armchair of the film: brown-orange cloth #6b3a17, shadow #3a1f10, wings, few simple leaf sprigs #a8702c, lace on top, cream blanket with red (#c9a98a / #8a3a35). Now it is yellow with pink. Basket: brown wicker with 6 bands, not a barrel.
+- **"over", cloth:** creases like even spokes: only 5, of different length, bent, soft. Colour near the lamp warmer (#b79a86), violet only at the hem.
+- **6 B, knot over her hair:** reads as a cut piece of cloth. Rounded trapezoid with a fold line, a soft dark shadow on the hair under it, and the band of the tie running into the collar at both sides. **15.2 to 15.7:** pupils go clearly to the viewer (middle of the eye, both).
+- **7 B:** the thin light bow at the bottom of the gap above the knot: out.
+- **"near":** the light on the wall has a visible oval edge at its upper left: fade it.

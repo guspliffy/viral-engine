@@ -27,11 +27,11 @@
 
 import * as GR from "./legend-gr-look.mjs";
 import { woodGrainQuad, oxbloodWall, walnutBeam } from "./legend-gr-room-shell.mjs";
-import { laceDoily, wickerBasket } from "./legend-gr-room-things.mjs";
-import { armchair34 } from "./legend-gr-room-chair.mjs";
-import { hallMirror } from "./legend-gr-room-tv.mjs";
 
 const { M, E, INK, clamp, lerp, mix, hash, r1, poly, curve, fill, line, blob, clip, swell } = GR;
+const r3 = (n) => (Math.round(clamp(n, 0, 1) * 1000) / 1000).toFixed(3);
+const fillA = (d, c, a) => `<path d="${d}" fill="${c}" opacity="${r3(a)}"/>`;
+const lineA = (d, c, w, a) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${r1(w)}" stroke-linecap="round" stroke-linejoin="round" opacity="${r3(a)}"/>`;
 const P = (pts, closed = true) => poly(pts, closed);
 const C = (pts, closed = true) => curve(pts, closed);
 const ell = (cx, cy, rx, ry, rot = 0) => {
@@ -50,12 +50,12 @@ const rotPt = ([x, y], deg, cx = 540, cy = 960) => {
 };
 const radGrad = (cx, cy, r, stops, fx = cx, fy = cy) => {
   const id = GR.uid("dr");
-  const st = stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${r1(a)}"/>`).join("");
+  const st = stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${r3(a)}"/>`).join("");
   return { id, def: `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${r1(cx)}" cy="${r1(cy)}" fx="${r1(fx)}" fy="${r1(fy)}" r="${r1(r)}">${st}</radialGradient>` };
 };
 const linGrad = (x1, y1, x2, y2, stops) => {
   const id = GR.uid("dl");
-  const st = stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${r1(a)}"/>`).join("");
+  const st = stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${r3(a)}"/>`).join("");
   return { id, def: `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}">${st}</linearGradient>` };
 };
 const softCone = (ox, oy, xL, xR, yBot, col, op) => {
@@ -70,10 +70,10 @@ const softCone = (ox, oy, xL, xR, yBot, col, op) => {
   for (const [bx, by, rx, ry, a] of bands) {
     const id = GR.uid("sc");
     defs += `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${r1(bx)}" cy="${r1(by)}" r="${r1(Math.max(rx, ry))}">`
-      + `<stop offset="0" stop-color="${col}" stop-opacity="${r1(a)}"/>`
-      + `<stop offset="0.42" stop-color="${col}" stop-opacity="${r1(a * 0.48)}"/>`
-      + `<stop offset="0.78" stop-color="${col}" stop-opacity="${r1(a * 0.12)}"/>`
-      + `<stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`;
+      + `<stop offset="0" stop-color="${col}" stop-opacity="${r3(a)}"/>`
+      + `<stop offset="0.42" stop-color="${col}" stop-opacity="${r3(a * 0.48)}"/>`
+      + `<stop offset="0.78" stop-color="${col}" stop-opacity="${r3(a * 0.12)}"/>`
+      + `<stop offset="1" stop-color="${col}" stop-opacity="0.000"/></radialGradient>`;
     out += `<ellipse cx="${r1(bx)}" cy="${r1(by)}" rx="${r1(rx)}" ry="${r1(ry)}" fill="url(#${id})"/>`;
   }
   return `<defs>${defs}</defs>${out}`;
@@ -85,7 +85,7 @@ const dustMotes = (cx, cy, rx, ry, t, count, flick, seed = 41) => {
     const x = cx + (h1 * 2 - 1) * rx + Math.sin(t * (0.45 + h3 * 0.5) + i * 2.1) * 16;
     const y = cy + ((h2 + t * (0.018 + h3 * 0.015)) % 1) * ry;
     const rad = lerp(1.4, 3.6, h3), a = (0.16 + 0.34 * Math.sin(t * 1.4 + i * 1.7) ** 2) * flick;
-    s += `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(rad)}" fill="${E.lampL}" opacity="${r1(a)}"/>`;
+    s += `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(rad)}" fill="${E.lampL}" opacity="${r3(a)}"/>`;
   }
   return s;
 };
@@ -100,7 +100,7 @@ const sprigDef = (col) => {
   };
 };
 const useSprig = (id, x, y, s = 1, rot = 0, op = 0.84) =>
-  `<use href="#${id}" transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)}) scale(${r1(s)})" opacity="${r1(op)}"/>`;
+  `<use href="#${id}" transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)}) scale(${r1(s)})" opacity="${r3(op)}"/>`;
 const lampFlick = (t) => 1 + 0.03 * (0.6 * Math.sin(t * 17.3) + 0.4 * Math.sin(t * 31.7 + 1.1));
 const lampSwing = (t, tip) => {
   const tau = Math.max(0, t - 0.3);
@@ -242,13 +242,21 @@ export function bread(x, y, k = 100, rot = 0) {
 
 export function waterDrops(x, y, k = 100, rot = 0) {
   const s = k / 100, wat = mix(E.glint, E.tear, 0.55);
-  const wisp1 = C([[-68, 32], [-50, -14], [-8, -44], [38, -34], [60, -8], [48, -22], [12, -34], [-22, -26], [-42, 4], [-58, 36]]);
-  const wisp2 = C([[-44, 38], [-22, 8], [16, -6], [46, 6], [22, -1], [-10, 12], [-34, 42]]);
-  const drops = [[-54, -22, 5.5, 3.6, -38], [-18, -52, 7.2, 4.4, -10], [22, -48, 6.2, 3.8, 22], [58, -28, 8.2, 4.8, 42], [72, -2, 6.8, 4, 68], [64, 24, 5.6, 3.6, 82], [18, 18, 6.2, 3.8, 16], [-26, 26, 5.2, 3.4, -22], [44, -16, 4.8, 3.2, 32], [-2, -22, 4.2, 2.8, 5]];
+  const wisp1 = C([[-66, 31], [-48, -12], [-8, -41], [36, -32], [58, -9], [48, -18], [14, -34], [-20, -29], [-44, -2], [-61, 33]]);
+  const wisp2 = C([[-42, 37], [-20, 9], [16, -5], [44, 5], [22, 0], [-14, 12], [-38, 39]]);
+  const drops = [
+    [-54, -22, 2.7, 1.8, -38], [-18, -52, 3.5, 2.1, -10], [22, -48, 3.1, 1.9, 22], [58, -28, 3.9, 2.3, 42],
+    [72, -2, 3.3, 1.9, 68], [64, 24, 2.8, 1.7, 82], [18, 18, 3.0, 1.8, 16], [-26, 26, 2.5, 1.6, -22],
+    [44, -16, 2.4, 1.5, 32], [-2, -22, 2.1, 1.4, 5],
+    [-64, -6, 2.0, 1.3, -52], [-40, -38, 2.3, 1.4, -28], [-28, -46, 1.7, 1.2, -18], [4, -54, 2.2, 1.4, 4],
+    [38, -46, 2.4, 1.5, 28], [50, -38, 1.8, 1.2, 36], [68, -16, 2.2, 1.4, 58], [78, 12, 1.9, 1.2, 74],
+    [54, 14, 1.8, 1.2, 48], [34, 10, 2.0, 1.3, 24], [6, 8, 1.6, 1.1, 12], [-14, 22, 1.8, 1.2, -16],
+    [-46, 16, 1.9, 1.2, -34], [-32, -8, 1.6, 1.1, -24], [12, -36, 1.7, 1.1, 14], [48, 26, 1.5, 1.0, 62],
+  ];
   return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)}) scale(${r1(s)})">`
-    + fill(wisp1, wat, 0.34) + line(wisp1, INK, 1.8, 0.84) + swell([[-60, 28], [-42, -12], [-4, -38], [36, -30], [54, -12]], 4.2, E.glint, 0.94)
-    + fill(wisp2, wat, 0.28) + line(wisp2, INK, 1.6, 0.78) + swell([[-38, 34], [-14, 10], [20, -2], [40, 4]], 3.0, E.glint, 0.88)
-    + drops.map(([dx, dy, rx, ry, dr]) => fill(ell(dx, dy, rx, ry, dr), wat, 0.42) + line(ell(dx, dy, rx, ry, dr), INK, 1.6, 0.84) + fill(ell(dx - 1, dy - 1, rx * 0.48, ry * 0.42, dr), E.glint, 0.94)).join("") + `</g>`;
+    + fillA(wisp1, wat, 0.340) + lineA(wisp1, INK, 1.1, 0.800) + swell([[-60, 28], [-42, -11], [-4, -37], [36, -29], [54, -12]], 2.1, E.glint, 0.92)
+    + fillA(wisp2, wat, 0.280) + lineA(wisp2, INK, 1.0, 0.740) + swell([[-38, 34], [-14, 10], [20, -2], [40, 4]], 1.5, E.glint, 0.86)
+    + drops.map(([dx, dy, rx, ry, dr]) => fillA(ell(dx, dy, rx, ry, dr), wat, 0.420) + lineA(ell(dx, dy, rx, ry, dr), INK, 1.0, 0.820) + fillA(ell(dx - 0.6, dy - 0.6, rx * 0.48, ry * 0.42, dr), E.glint, 0.940)).join("") + `</g>`;
 }
 
 export function carrot(x, y, k = 100, rot = 0) {
@@ -261,22 +269,33 @@ export function carrot(x, y, k = 100, rot = 0) {
 }
 
 // ===================== SHARED VINTAGE HANGING LAMP =====================
-function hangingLamp({ x = 620, y = 260, sx = 1, sy = 1, rot = 0, chainLen = 290, flick = 1, big = false } = {}) {
-  const amber = mix(E.lamp, M.foodOrange, 0.24), amberL = mix(E.lampL, E.lamp, 0.42), amberD = mix(M.foodOrange, M.foodBrown, 0.42);
-  const gDome = radGrad(0, 38, 195, [[0, E.lampL], [0.42, amberL], [0.78, amber], [1, amberD]]);
-  const gUnder = radGrad(0, 56, 165, [[0, E.lampL], [0.52, E.lamp], [1, mix(E.lamp, M.foodBrown, 0.36)]]);
-  const gBulb = radGrad(0, 56, 52, [[0, E.glint], [0.48, E.lampL], [0.84, E.lamp], [1, amber]]);
-  const lSp = sprigDef(mix(M.foodBrown, M.walnutD, 0.42));
+function hangingLamp({ x = 620, y = 260, sx = 1, sy = 1, rot = 0, chainLen = 290, flick = 1, big = false, orange = false } = {}) {
+  const amber = orange ? "#e8862f" : mix(E.lamp, M.foodOrange, 0.24);
+  const amberL = orange ? "#ffc45e" : mix(E.lampL, E.lamp, 0.42);
+  const amberD = orange ? "#b85514" : mix(M.foodOrange, M.foodBrown, 0.42);
+  const gDome = orange
+    ? radGrad(0, 42, 195, [[0, "#ffe49c"], [0.36, "#ffc45e"], [0.76, "#e8862f"], [1, "#b85514"]])
+    : radGrad(0, 38, 195, [[0, E.lampL], [0.42, amberL], [0.78, amber], [1, amberD]]);
+  const gUnder = orange
+    ? radGrad(0, 56, 165, [[0, "#fff2c0"], [0.48, "#ffc45e"], [1, "#e8862f"]])
+    : radGrad(0, 56, 165, [[0, E.lampL], [0.52, E.lamp], [1, mix(E.lamp, M.foodBrown, 0.36)]]);
+  const gBulb = orange
+    ? radGrad(0, 56, 52, [[0, "#fff9e0"], [0.44, "#ffe296"], [0.80, "#ffc45e"], [1, "#e8862f"]])
+    : radGrad(0, 56, 52, [[0, E.glint], [0.48, E.lampL], [0.84, E.lamp], [1, amber]]);
+  const gAura = orange
+    ? radGrad(0, 26, 260, [[0, "#ffc45e", 0.52 * flick], [0.42, "#e8862f", 0.30 * flick], [0.78, "#b85514", 0.09 * flick], [1, "#b85514", 0]])
+    : null;
+  const lSp = sprigDef(orange ? "#7c3410" : mix(M.foodBrown, M.walnutD, 0.42));
   let chain = "";
   const links = Math.max(4, Math.round(chainLen / 30));
   for (let i = 0; i < links; i++) {
     const cy = -126 - i * 30;
     chain += i % 2 === 0
-      ? blob(ell(0, cy, 8.5, 18), E.goldS, 2.5) + line(ell(-2, cy, 3.8, 11.5), E.goldL, 2.2, 0.82) + fill(ell(0, cy, 3.2, 9.5), E.void, 0.92)
-      : blob(P([[-4.2, cy - 16], [4.2, cy - 16], [4.2, cy + 16], [-4.2, cy + 16]]), E.gold, 2.3) + line(`M-1.5 ${r1(cy - 13)}L-1.5 ${r1(cy + 13)}`, E.goldL, 1.9, 0.86);
+      ? blob(ell(0, cy, 8.5, 18), E.goldS, 2.5) + lineA(ell(-2, cy, 3.8, 11.5), E.goldL, 2.2, 0.820) + fillA(ell(0, cy, 3.2, 9.5), E.void, 0.920)
+      : blob(P([[-4.2, cy - 16], [4.2, cy - 16], [4.2, cy + 16], [-4.2, cy + 16]]), E.gold, 2.3) + lineA(`M-1.5 ${r1(cy - 13)}L-1.5 ${r1(cy + 13)}`, E.goldL, 1.9, 0.860);
   }
   const cap = C([[-15, -126], [15, -126], [24, -104], [43, -90], [49, -78], [-49, -78], [-43, -90], [-24, -104]]);
-  const capS = fill(cap, E.goldS) + clip(cap, fill(P([[-18, -128], [6, -128], [22, -76], [-28, -76]]), E.gold, 0.9) + fill(P([[-12, -128], [-2, -128], [4, -76], [-10, -76]]), E.goldL, 0.76))
+  const capS = fill(cap, E.goldS) + clip(cap, fillA(P([[-18, -128], [6, -128], [22, -76], [-28, -76]]), E.gold, 0.900) + fillA(P([[-12, -128], [-2, -128], [4, -76], [-10, -76]]), E.goldL, 0.760))
     + line(cap, INK, 3.3) + line("M-28 -102L28 -102M-44 -84L44 -84", INK, 2.6);
   // Glowing scalloped underside + plump DOWNWARD-bulging flower-petal scallops on dome!
   const under = C([[-168, 48], [-134, 88], [-68, 108], [6, 112], [82, 104], [148, 82], [168, 48], [116, 36], [0, 30], [-118, 38]]);
@@ -285,18 +304,102 @@ function hangingLamp({ x = 620, y = 260, sx = 1, sy = 1, rot = 0, chainLen = 290
   const ribs = [[-114, 48, -112, -24], [-56, 44, -56, -42], [0, 42, 0, -52], [56, 44, 56, -42], [114, 48, 112, -24]];
   let panelArt = "";
   const sprigs = [[-132, 46, 0.82, -32], [-82, 44, 0.94, -18], [-28, 42, 1.0, -6], [28, 42, 1.0, 6], [82, 44, 0.94, 18], [132, 46, 0.82, 32]];
-  for (const [px, py, ps, pr] of sprigs) panelArt += useSprig(lSp.id, px, py, ps, pr, 0.82);
+  for (const [px, py, ps, pr] of sprigs) panelArt += useSprig(lSp.id, px, py, ps, pr, 0.820);
   for (const [bx, by, cx, cy] of ribs) {
     const rd = `M0 -82Q${cx} ${cy} ${bx} ${by}`;
-    panelArt += line(rd, M.walnutD, 6.4, 0.94) + line(rd, E.goldL, 2.2, 0.58);
+    panelArt += lineA(rd, M.walnutD, 6.4, 0.940) + lineA(rd, E.goldL, 2.2, 0.580);
   }
   const sw = big ? 3.8 : 3.4;
-  return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)}) scale(${r1(sx)} ${r1(sy)})"><defs>${gDome.def}${gUnder.def}${gBulb.def}${lSp.def}</defs>`
+  return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)}) scale(${r1(sx)} ${r1(sy)})"><defs>${gDome.def}${gUnder.def}${gBulb.def}${gAura ? gAura.def : ""}${lSp.def}</defs>`
+    + (gAura ? fill(ell(0, 26, 260, 220), `url(#${gAura.id})`) : "")
     + chain + capS
-    + blob(under, `url(#${gUnder.id})`, sw) + line(C([[-136, 70], [-66, 92], [10, 96], [86, 88], [140, 66]], false), E.lampL, 3.6, 0.65 * flick)
-    + blob(ell(0, 56, 48, 46), `url(#${gBulb.id})`, 2.6, mix(M.foodOrange, INK, 0.42)) + fill(ell(-8, 48, 24, 19), E.glint, 0.72 * flick)
+    + blob(under, `url(#${gUnder.id})`, sw) + lineA(C([[-136, 70], [-66, 92], [10, 96], [86, 88], [140, 66]], false), orange ? "#ffe49c" : E.lampL, 3.6, 0.65 * flick)
+    + blob(ell(0, 56, 48, 46), `url(#${gBulb.id})`, 2.6, mix(M.foodOrange, INK, 0.42)) + fillA(ell(-8, 48, 24, 19), E.glint, 0.72 * flick)
     + blob(dome, `url(#${gDome.id})`, sw) + clip(dome, panelArt)
     + line(dome, INK, sw) + `</g>`;
+}
+
+// ===================== LIGHTWEIGHT BACKGROUND FURNITURE FOR "OVER" =====================
+function simpleOverMirror(x, y, w, h) {
+  const cx = x + w * 0.5, r = w * 0.5, ay = y + r * 0.92;
+  const arch = (inX, inY) => `M${r1(x + inX)} ${r1(y + h - inY)}L${r1(x + inX)} ${r1(ay)}Q${r1(x + inX)} ${r1(y + inY)} ${r1(cx)} ${r1(y + inY)}Q${r1(x + w - inX)} ${r1(y + inY)} ${r1(x + w - inX)} ${r1(ay)}L${r1(x + w - inX)} ${r1(y + h - inY)}Z`;
+  const outer = arch(0, 0), mid = arch(14, 14), glass = arch(24, 24);
+  const gGlass = linGrad(x, y, x + w, y + h, [[0, "#1c2334"], [0.45, "#283248"], [0.8, "#161b2a"], [1, "#0d0f1a"]]);
+  return `<defs>${gGlass.def}</defs>`
+    + blob(outer, M.walnutD, 3.2)
+    + lineA(mid, M.walnutL, 3.0, 0.420)
+    + lineA(mid, INK, 2.0, 0.850)
+    + blob(glass, `url(#${gGlass.id})`, 2.4)
+    + clip(glass,
+      lineA(`M${r1(x + 26)} ${r1(y + h * 0.42)}L${r1(x + w - 24)} ${r1(y + h * 0.16)}`, M.window, 18, 0.140)
+      + lineA(`M${r1(x + 22)} ${r1(y + h * 0.62)}L${r1(x + w - 18)} ${r1(y + h * 0.34)}`, M.window, 10, 0.110)
+      + lineA(`M${r1(x + 30)} ${r1(y + h * 0.78)}L${r1(x + w - 26)} ${r1(y + h * 0.56)}`, M.window, 6, 0.090))
+    + fillA(ell(cx, y + 18, 22, 10), M.walnut, 0.850) + lineA(ell(cx, y + 18, 22, 10), INK, 1.8, 0.850);
+}
+
+function simpleOverArmchair(x, y) {
+  const och = "#9c6d32", ochD = "#5e3d19", ochL = "#c4944e", thr = "#8a5a68", thrL = "#b4828e", lac = "#c6b7ae";
+  const backD = C([[x + 14, y + 14], [x + 92, y + 4], [x + 158, y + 26], [x + 178, y + 115], [x + 164, y + 218], [x + 24, y + 216], [x + 4, y + 110]]);
+  const armR = C([[x + 128, y + 132], [x + 184, y + 122], [x + 198, y + 155], [x + 186, y + 258], [x + 122, y + 258]]);
+  const armL = C([[x - 2, y + 126], [x + 54, y + 132], [x + 68, y + 248], [x + 6, y + 254], [x - 8, y + 178]]);
+  const seat = C([[x + 36, y + 192], [x + 146, y + 194], [x + 162, y + 250], [x + 42, y + 258]]);
+  const pil = C([[x + 44, y + 156], [x + 138, y + 150], [x + 148, y + 196], [x + 38, y + 196]]);
+  const doily = `M${r1(x + 36)} ${r1(y + 10)}Q${r1(x + 96)} ${r1(y + 4)} ${r1(x + 146)} ${r1(y + 22)}`
+    + `L${r1(x + 138)} ${r1(y + 74)}Q${r1(x + 122)} ${r1(y + 92)} ${r1(x + 106)} ${r1(y + 76)}`
+    + `Q${r1(x + 88)} ${r1(y + 94)} ${r1(x + 70)} ${r1(y + 76)}Q${r1(x + 52)} ${r1(y + 90)} ${r1(x + 36)} ${r1(y + 70)}Z`;
+  const throwD = C([[x - 10, y + 140], [x + 58, y + 148], [x + 92, y + 206], [x + 84, y + 292], [x - 6, y + 286], [x - 16, y + 210]]);
+  let fringe = "";
+  for (let i = 0; i < 8; i++) {
+    const fx = x - 2 + i * 11.5;
+    fringe += `M${r1(fx)} ${r1(y + 286)}L${r1(fx - 2)} ${r1(y + 306)}`;
+  }
+  return woodQ([[x + 18, y + 252], [x + 38, y + 252], [x + 34, y + 322], [x + 18, y + 322]], M.walnutD, 2, 11, "v", 2.4)
+    + woodQ([[x + 148, y + 250], [x + 170, y + 250], [x + 166, y + 324], [x + 148, y + 324]], M.walnutD, 2, 13, "v", 2.4)
+    + blob(backD, och, 2.8) + clip(backD, fillA(P([[x, y + 120], [x + 190, y + 120], [x + 190, y + 230], [x, y + 230]]), ochD, 0.560) + fillA(ell(x + 86, y + 66, 60, 44), ochL, 0.360))
+    + blob(doily, lac, 1.8) + lineA(`M${r1(x + 54)} ${r1(y + 36)}Q${r1(x + 88)} ${r1(y + 44)} ${r1(x + 124)} ${r1(y + 40)}`, M.linenS, 1.4, 0.550)
+    + blob(armR, och, 2.6) + fillA(P([[x + 140, y + 150], [x + 196, y + 150], [x + 186, y + 258], [x + 132, y + 258]]), ochD, 0.450)
+    + blob(seat, och, 2.6) + fillA(P([[x + 38, y + 220], [x + 162, y + 220], [x + 162, y + 260], [x + 38, y + 260]]), ochD, 0.520)
+    + blob(pil, thrL, 2.2) + lineA(`M${r1(x + 54)} ${r1(y + 174)}Q${r1(x + 92)} ${r1(y + 168)} ${r1(x + 132)} ${r1(y + 174)}`, thr, 2.0, 0.650)
+    + blob(armL, och, 2.6)
+    + blob(throwD, thr, 2.4) + clip(throwD, fillA(P([[x + 40, y + 150], [x + 96, y + 150], [x + 96, y + 296], [x + 40, y + 296]]), INK, 0.280)
+      + lineA(`M${r1(x + 6)} ${r1(y + 178)}L${r1(x + 64)} ${r1(y + 188)}M${r1(x + 2)} ${r1(y + 224)}L${r1(x + 76)} ${r1(y + 234)}M${r1(x)} ${r1(y + 264)}L${r1(x + 80)} ${r1(y + 272)}`, thrL, 2.2, 0.550))
+    + lineA(fringe, thrL, 1.8, 0.780);
+}
+
+function simpleOverBasket(x, y, w, h) {
+  const wCol = "#8a5a32", wDark = "#472914", wLit = "#b4824c", lac = "#c6b7ae", band = "#5e2a34";
+  const lid = C([[x + 6, y + 48], [x + w * 0.24, y + 8], [x + w * 0.78, y + 8], [x + w - 4, y + 52], [x + w * 0.5, y + 66]]);
+  const body = C([[x + 6, y + 54], [x + w - 4, y + 54], [x + w - 14, y + h - 8], [x + w * 0.5, y + h + 4], [x + 16, y + h - 8]]);
+  const gBody = linGrad(x, y, x + w, y, [[0, wDark], [0.35, wCol], [0.72, wLit], [1, wDark]]);
+  let ribs = "";
+  for (let i = 1; i <= 7; i++) {
+    const ry = y + 54 + (h - 60) * (i / 8);
+    ribs += `M${r1(x + 8)} ${r1(ry)}Q${r1(x + w * 0.5)} ${r1(ry + 12)} ${r1(x + w - 8)} ${r1(ry)}`;
+  }
+  for (let i = 1; i <= 5; i++) {
+    const rx = x + w * (i / 6);
+    ribs += `M${r1(rx)} ${r1(y + 56)}L${r1(rx - 4)} ${r1(y + h - 6)}`;
+  }
+  const cloth = C([[x + 4, y + 72], [x + w * 0.52, y + 78], [x + w * 0.64, y + 138], [x + w * 0.34, y + 156], [x + 2, y + 144]]);
+  return `<defs>${gBody.def}</defs>`
+    + blob(body, `url(#${gBody.id})`, 2.8)
+    + clip(body, lineA(ribs, wDark, 2.0, 0.580) + fillA(P([[x + 4, y + 54], [x + w, y + 54], [x + w, y + 74], [x + 4, y + 74]]), INK, 0.340))
+    + blob(lid, wCol, 2.8) + clip(lid, fillA(ell(x + w * 0.55, y + 24, w * 0.38, 18), wLit, 0.420)
+      + lineA(`M${r1(x + 12)} ${r1(y + 30)}Q${r1(x + w * 0.5)} ${r1(y + 42)} ${r1(x + w - 12)} ${r1(y + 30)}`, wDark, 2.0, 0.550))
+    + blob(cloth, lac, 2.0)
+    + lineA(`M${r1(x + 12)} ${r1(y + 108)}Q${r1(x + w * 0.55)} ${r1(y + 116)} ${r1(x + w - 10)} ${r1(y + 106)}`, band, 7, 0.880)
+    + lineA(`M${r1(x + 12)} ${r1(y + 108)}Q${r1(x + w * 0.55)} ${r1(y + 116)} ${r1(x + w - 10)} ${r1(y + 106)}`, INK, 1.8, 0.720);
+}
+
+function simpleOverDoily(x, y, w) {
+  let d = `M${r1(x)} ${r1(y)}L${r1(x + w)} ${r1(y)}L${r1(x + w - 6)} ${r1(y + 24)}`;
+  const n = 6, step = (w - 12) / n;
+  for (let i = n - 1; i >= 0; i--) {
+    const x0 = x + 6 + (i + 1) * step, x1 = x + 6 + i * step, mx = (x0 + x1) * 0.5;
+    d += `Q${r1(mx)} ${r1(y + 42)} ${r1(x1)} ${r1(y + 24)}`;
+  }
+  d += "Z";
+  return blob(d, "#c6b7ae", 1.8) + lineA(`M${r1(x + 8)} ${r1(y + 14)}L${r1(x + w - 8)} ${r1(y + 14)}`, M.linenS, 1.5, 0.520);
 }
 
 // ===================== VIEW 1: "OVER" (Shot 8B, painting pre-tipped 14 deg CW) =====================
@@ -309,11 +412,10 @@ function viewOver({ t = 0, tip = 14, props = true } = {}) {
   // Left oxblood wall clipped strictly BELOW ceiling cornice & LEFT of black doorway!
   const wallClip = P([[-320, -240], [285, -18], [412, 118], [300, 630], [-320, 680]]);
   back += clip(wallClip, `<g transform="rotate(14 140 220)">`
-    + oxbloodWall([[-260, -80], [410, -80], [410, 620], [-260, 620]], { cols: 11, rows: 8, foreshorten: 0.18, darkTop: 0.25, darkFar: 0.45, scale: 0.9, seed: 19 })
+    + oxbloodWall([[-260, -80], [410, -80], [410, 620], [-260, 620]], { cols: 8, rows: 6, foreshorten: 0.18, darkTop: 0.25, darkFar: 0.45, scale: 0.9, seed: 19 })
     + `</g>`);
-  // Hall mirror (110..330, 40..400) — extract .svg!
-  const mir = hallMirror({ x: 112, y: 34, w: 204, h: 356, skewY: 22, scale: 0.92, tvGlow: 0.08 });
-  back += clip(wallClip, `<g transform="rotate(14 214 212)">${mir.svg}</g>`);
+  // Lightweight hall mirror (112..316, 34..390)
+  back += clip(wallClip, `<g transform="rotate(14 214 212)">${simpleOverMirror(112, 34, 204, 356)}</g>`);
 
   // Dark ceiling & 5 angled walnut joists drawn AFTER wall so ceiling cleanly caps the wall
   back += fill(P([[245, -260], [1360, -260], [1360, 320], [280, -10]]), mix(M.walnutD, E.void, 0.58));
@@ -326,118 +428,161 @@ function viewOver({ t = 0, tip = 14, props = true } = {}) {
   ];
   for (let i = 0; i < joists.length; i++) {
     const f = joists[i], ch = [f[3], f[2], [f[2][0] - 18, f[2][1] + 24], [f[3][0] - 18, f[3][1] + 24]];
-    back += i < 2 ? woodQ(f, mix(M.walnutD, M.walnut, 0.35), 4, 20 + i * 7, "v", 2.6) + fill(P(ch), E.void, 0.72)
+    back += i < 2 ? woodQ(f, mix(M.walnutD, M.walnut, 0.35), 3, 20 + i * 7, "v", 2.6) + fillA(P(ch), E.void, 0.720)
       : walnutBeam(f, ch, { seed: 20 + i * 7, scale: 0.85, dark: 0.56, along: "v", rimA: 0 });
   }
   back += walnutBeam([[250, -25], [970, 232], [952, 276], [232, 18]], [[232, 18], [952, 276], [934, 304], [218, 44]], { seed: 61, scale: 0.9, dark: 0.44, along: "u", rimA: 0 });
-  back += woodQ([[865, 210], [1360, 50], [1372, 92], [875, 250]], M.walnutD, 4, 73, "u", 2.8);
+  back += woodQ([[865, 210], [1360, 50], [1372, 92], [875, 250]], M.walnutD, 3, 73, "u", 2.8);
 
-  // Sideboard dresser + lace doily + wedding photo frame (0..100, 230..395)
-  back += woodQ([[-160, 345], [108, 412], [60, 620], [-200, 555]], M.walnut, 6, 31, "u", 3)
+  // Sideboard dresser + simple lace doily + wedding photo frame (0..100, 230..395)
+  back += woodQ([[-160, 345], [108, 412], [60, 620], [-200, 555]], M.walnut, 3, 31, "u", 3)
     + line("M-120 422L92 474M-140 498L74 552", INK, 2.8)
     + blob(ell(24, 452, 9, 8), E.gold, 2.2) + blob(ell(8, 524, 9, 8), E.gold, 2.2)
-    + `<g transform="rotate(14 45 395)">` + laceDoily(26, 382, 165, 62, { scale: 0.72, tvGlow: 0 }) + `</g>`;
+    + `<g transform="rotate(14 45 395)">${simpleOverDoily(-24, 376, 134)}</g>`;
   const fr = [[6, 218], [104, 242], [86, 396], [-12, 372]];
   const frIn = [[16, 234], [91, 253], [77, 381], [2, 362]];
-  back += blob(P(fr), E.gold, 3.2) + line(P([[11, 226], [98, 247], [82, 388], [-5, 367]]), E.goldL, 2.2, 0.75)
+  back += blob(P(fr), E.gold, 3.2) + lineA(P([[11, 226], [98, 247], [82, 388], [-5, 367]]), E.goldL, 2.2, 0.750)
     + blob(P(frIn), mix(M.walnutD, M.plateS, 0.35), 2.2)
-    + clip(P(frIn), fill(ell(32, 286, 12, 15, 14), M.jackSkin, 0.85) + fill(C([[10, 365], [16, 304], [46, 312], [44, 374]]), M.suit, 0.9)
-      + fill(ell(61, 298, 11, 14, 14), M.nellSkin, 0.88) + fill(C([[40, 372], [47, 314], [76, 322], [74, 382]]), M.satin, 0.88)
-      + fill(ell(46, 344, 14, 12, 14), M.satinL, 0.82));
+    + clip(P(frIn), fillA(ell(32, 286, 12, 15, 14), M.jackSkin, 0.850) + fillA(C([[10, 365], [16, 304], [46, 312], [44, 374]]), M.suit, 0.900)
+      + fillA(ell(61, 298, 11, 14, 14), M.nellSkin, 0.880) + fillA(C([[40, 372], [47, 314], [76, 322], [74, 382]]), M.satin, 0.880)
+      + fillA(ell(46, 344, 14, 12, 14), M.satinL, 0.820));
 
-  // Black doorway casing + dim warm-lit interior post (behind armchair & basket)
+  // Black doorway casing — pure black inside (no brown post behind the lamp!)
   back += fill(P([[335, 125], [870, 255], [760, 740], [260, 620]]), E.void)
     + woodQ([[392, 110], [430, 122], [312, 608], [274, 596]], M.walnutD, 4, 82, "v", 2.8)
-    + woodQ([[392, 110], [872, 248], [860, 286], [380, 148]], M.walnutD, 4, 89, "u", 2.8)
-    + fill(P([[555, 318], [625, 336], [568, 595], [498, 578]]), mix(M.walnutD, M.foodBrown, 0.32), 0.65)
-    + line("M560 322L504 576M618 338L562 592", INK, 2.4, 0.7);
+    + woodQ([[392, 110], [872, 248], [860, 286], [380, 148]], M.walnutD, 4, 89, "u", 2.8);
 
-  // Small armchair (120..310, 360..700) + wicker sewing basket at left edge (.svg!)
-  const ac = armchair34({ x: 108, y: 362, scale: 0.54, tvGlow: 0, pillow: true, throwBlanket: true });
-  back += `<g transform="rotate(8 210 530)">${ac.back}${ac.front}</g>`;
-  const bsk = wickerBasket({ x: -20, y: 564, w: 162, h: 256, scale: 0.72, tvGlow: 0, scissors: false });
-  back += `<g transform="rotate(8 60 692)">${bsk.svg}</g>`;
+  // Simple armchair (108..308, 362..686) + simple wicker sewing basket at left edge
+  back += `<g transform="rotate(8 210 530)">${simpleOverArmchair(114, 362)}</g>`;
+  back += `<g transform="rotate(8 60 692)">${simpleOverBasket(-16, 564, 156, 248)}</g>`;
 
-  // Midnight kitchen visible at right (840..1260, 250..690), deep shadow + crisp moon rim on door
-  const kitD = mix(E.void, M.nightSky, 0.52), kitC = mix(E.void, M.kitchenCab, 0.58), kitRim = mix(E.rimMoon, M.window, 0.28);
-  back += fill(P([[840, 240], [1340, 160], [1340, 760], [740, 690]]), kitD)
-    + `<g transform="rotate(14 995 450)">`
-    + blob(P([[920, 290], [1005, 290], [1005, 420], [920, 420]]), kitC, 2.4) + line("M962 294L962 416M928 302h26v106h-26zM970 302h26v106h-26z", INK, 1.8, 0.85)
-    + blob(P([[1012, 304], [1076, 304], [1076, 446], [1012, 446]]), mix(E.void, M.windowT, 0.68), 2.2)
-    + fill(C([[1012, 312], [1076, 312], [1076, 396], [1062, 412], [1048, 398], [1034, 412], [1020, 398], [1012, 408]]), mix(M.window, E.rimMoon, 0.22), 0.45)
-    + line("M1012 312L1076 312M1024 312L1024 404M1038 312L1038 408M1052 312L1052 404M1066 312L1066 408", INK, 1.5, 0.72)
-    + blob(P([[905, 495], [1055, 495], [1055, 650], [905, 650]]), kitC, 2.4) + line("M905 510L1055 510M955 514L955 645M1008 514L1008 645", INK, 2, 0.8)
-    + blob(P([[922, 456], [944, 456], [944, 494], [922, 494]]), mix(kitC, kitRim, 0.35), 1.8)
-    + blob(P([[952, 464], [972, 464], [972, 494], [952, 494]]), mix(kitC, kitRim, 0.35), 1.8)
-    + blob(P([[1055, 290], [1165, 275], [1165, 680], [1055, 655]]), mix(E.void, kitC, 0.65), 2.8)
-    + line("M1057 292L1057 654", kitRim, 3.0, 0.85) + blob(ell(1076, 512, 7, 7), M.windowT, 1.8) + `</g>`;
+  // Midnight kitchen visible at right — no lighter square, darkened to ~1/3, only thin blue moonlit door edge stands out
+  const kitC = mix(E.void, M.kitchenCab, 0.20), kitW = mix(E.void, M.windowT, 0.22), kitRim = mix(E.rimMoon, M.window, 0.28);
+  back += `<g transform="rotate(14 995 450)">`
+    + blob(P([[920, 290], [1005, 290], [1005, 420], [920, 420]]), kitC, 2.0) + lineA("M962 294L962 416M928 302h26v106h-26zM970 302h26v106h-26z", INK, 1.6, 0.800)
+    + blob(P([[1012, 304], [1076, 304], [1076, 446], [1012, 446]]), kitW, 1.8)
+    + fillA(C([[1012, 312], [1076, 312], [1076, 396], [1062, 412], [1048, 398], [1034, 412], [1020, 398], [1012, 408]]), mix(E.void, M.window, 0.24), 0.340)
+    + lineA("M1012 312L1076 312M1024 312L1024 404M1038 312L1038 408M1052 312L1052 404M1066 312L1066 408", INK, 1.4, 0.680)
+    + blob(P([[905, 495], [1055, 495], [1055, 650], [905, 650]]), kitC, 2.0) + lineA("M905 510L1055 510M955 514L955 645M1008 514L1008 645", INK, 1.8, 0.780)
+    + blob(P([[922, 456], [944, 456], [944, 494], [922, 494]]), mix(E.void, kitRim, 0.18), 1.5)
+    + blob(P([[952, 464], [972, 464], [972, 494], [952, 494]]), mix(E.void, kitRim, 0.18), 1.5)
+    + blob(P([[1055, 290], [1165, 275], [1165, 680], [1055, 655]]), mix(E.void, M.kitchenCab, 0.16), 2.4)
+    + lineA("M1057 292L1057 654", kitRim, 2.8, 0.880) + blob(ell(1076, 512, 6, 6), mix(E.void, M.windowT, 0.45), 1.6) + `</g>`;
 
   // Deep velvety burgundy-plum carpet floor + dark walnut table legs
   const carpG = radGrad(760, 1460, 620, [[0, mix(M.carpet, M.carpetD, 0.48)], [0.5, mix(M.carpetD, E.void, 0.28)], [1, mix(M.carpetD, E.void, 0.72)]]);
   let carpTex = "";
-  for (let i = 0; i < 150; i++) {
+  for (let i = 0; i < 35; i++) {
     const cx = 260 + hash(i * 5.3) * 1020, cy = 1280 + hash(i * 9.7) * 840;
     carpTex += `M${r1(cx)} ${r1(cy)}l${r1(3 + hash(i * 2.1) * 7)} ${r1(hash(i * 4.3) * 2.6 - 1.3)}`;
   }
   back += `<defs>${carpG.def}</defs>` + fill(P([[-300, 1220], [1380, 1180], [1380, 2240], [-300, 2240]]), `url(#${carpG.id})`)
-    + line(carpTex, M.carpetL, 1.5, 0.2)
-    + fill(C([[240, 1340], [1220, 1260], [1260, 1520], [340, 1600]]), E.void, 0.58);
+    + lineA(carpTex, M.carpetL, 1.5, 0.200)
+    + fillA(C([[240, 1340], [1220, 1260], [1260, 1520], [340, 1600]]), E.void, 0.580);
   for (const leg of [[[382, 1360], [412, 1368], [404, 1545], [378, 1540]], [[594, 1390], [624, 1384], [616, 1545], [590, 1542]], [[804, 1326], [832, 1320], [854, 1515], [826, 1518]], [[1006, 1282], [1034, 1276], [1082, 1495], [1054, 1500]]]) {
     back += woodQ(leg, M.walnutD, 3, leg[0][0], "v", 2.8);
   }
 
-  // ---- TABLE LAYER: Exact silhouette (pulled in on left!), dusty stone-taupe cloth, warm light UNDER folds & lace sprigs
-  const hemPts = [[126, 860], [156, 1025], [208, 1175], [292, 1308], [380, 1395], [468, 1426], [560, 1440], [652, 1412], [730, 1378], [800, 1350], [892, 1334], [986, 1316], [1080, 1300], [1185, 1276], [1320, 1246]];
+  // ---- TABLE LAYER: Dusty mauve-taupe cloth (#8d7680 in shadow, warm only near lamp), wedge folds, radiating top creases, full hem lace
+  const hemPts = [
+    [126, 860], [146, 985], [182, 1105], [234, 1218], [298, 1316], [368, 1388], [438, 1418],
+    [512, 1436], [586, 1434], [658, 1408], [728, 1378], [798, 1350], [872, 1336], [948, 1322],
+    [1024, 1308], [1102, 1294], [1182, 1276], [1260, 1260], [1324, 1244],
+  ];
   let scPath = `M${r1(hemPts[0][0])} ${r1(hemPts[0][1])}`;
+  let laceInner = "";
   const scCenters = [];
   for (let i = 0; i < hemPts.length - 1; i++) {
     const a = hemPts[i], b = hemPts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
-    const nx = -dy / l, ny = dx / l, mx = (a[0] + b[0]) * 0.5 + nx * 24, my = (a[1] + b[1]) * 0.5 + ny * 24;
+    const nx = -dy / l, ny = dx / l, mx = (a[0] + b[0]) * 0.5 + nx * 20, my = (a[1] + b[1]) * 0.5 + ny * 20;
     scPath += `Q${r1(mx)} ${r1(my)} ${r1(b[0])} ${r1(b[1])}`;
-    scCenters.push([mx - nx * 16, my - ny * 16, Math.atan2(dy, dx) * 180 / Math.PI]);
+    const lx0 = a[0] - nx * 10, ly0 = a[1] - ny * 10, lxm = mx - nx * 14, lym = my - ny * 14, lx1 = b[0] - nx * 10, ly1 = b[1] - ny * 10;
+    laceInner += `M${r1(lx0)} ${r1(ly0)}Q${r1(lxm)} ${r1(lym)} ${r1(lx1)} ${r1(ly1)}`;
+    scCenters.push([mx - nx * 15, my - ny * 15, Math.atan2(dy, dx) * 180 / Math.PI, nx, ny]);
   }
   const clothD = `${scPath}L1340 970L1080 880Q740 730 420 660Q260 688 160 740Q134 795 126 860Z`;
-  const clothBase = mix(M.linenS, M.carpetD, 0.36);
-  const clothLight = radGrad(610, 840, 620, [
-    [0, mix(M.linenL, E.lamp, 0.28), 0.9], [0.3, mix(M.linen, M.linenL, 0.35), 0.72],
-    [0.62, mix(M.linenS, M.linen, 0.42), 0.38], [0.85, M.linenS, 0.12], [1, M.linenS, 0],
+  const clothBase = "#8d7680";
+  const clothLight = radGrad(600, 815, 510, [
+    [0, "#e8c49a", 0.880 * flick], [0.28, "#c9a594", 0.620 * flick],
+    [0.58, "#9c8289", 0.240 * flick], [0.85, "#8d7680", 0.060], [1, "#8d7680", 0.000],
   ]);
-  // Tabletop-to-skirt bend shadow (separates horizontal top plane from draped hanging skirt!)
+  const skirtShade = linGrad(540, 1080, 540, 1460, [
+    [0, "#5b4852", 0.080], [0.28, "#5b4852", 0.240], [1, "#382a34", 0.420],
+  ]);
   const rimBend = C([[134, 880], [225, 1020], [375, 1145], [565, 1185], [780, 1145], [1020, 1085], [1310, 1015]], false);
   const skirtShadow = P([[126, 880], [225, 1020], [375, 1145], [565, 1185], [780, 1145], [1020, 1085], [1320, 1015], [1330, 1300], [560, 1470], [110, 1320]]);
-  const foldDark = mix(M.linenS, INK, 0.56), foldLit = mix(M.linenL, E.lampL, 0.35);
-  // Sculptural draped pleats (10 skirt folds + organic curved tabletop creases) ON TOP of lamp light
-  const folds = [
-    [[190, 960], [224, 1105], [268, 1255]], [[265, 1045], [312, 1205], [358, 1358]],
-    [[355, 1110], [408, 1268], [442, 1412]], [[455, 1152], [492, 1300], [516, 1430]],
-    [[555, 1168], [582, 1310], [595, 1432]], [[655, 1155], [680, 1285], [692, 1392]],
-    [[748, 1132], [774, 1255], [790, 1354]], [[845, 1105], [874, 1225], [898, 1332]],
-    [[945, 1075], [978, 1195], [1006, 1312]], [[1045, 1048], [1080, 1170], [1110, 1292]],
+  const foldDark = "#4c3944", foldDeep = "#34242e", foldLit = "#baa3aa", foldWarm = "#dec3ad";
+
+  // Helper: soft painterly curved wedge fold (narrow at top, wide at hem, layered soft dark side + soft light side + thin crease line)
+  const wedgeFold = ([x0, y0], [xm, ym], [x1, y1], wDark, wLit, dOp, lOp, warm = false) => {
+    const dx = x1 - x0, dy = y1 - y0, l = Math.hypot(dx, dy) || 1;
+    const px = -dy / l, py = dx / l;
+    const mkW = (s0, smW, s1, r0 = 1.2, rm = 1.5, r1w = 2.0) => C([
+      [x0 - px * s0, y0 - py * s0], [xm - px * smW, ym - py * smW], [x1 - px * s1, y1 - py * s1],
+      [x1 + px * r1w, y1 + py * r1w], [xm + px * rm, ym + py * rm], [x0 + px * r0, y0 + py * r0],
+    ]);
+    const dOuter = mkW(2.4, wDark * 0.62, wDark * 1.15);
+    const dCore = mkW(1.4, wDark * 0.34, wDark * 0.64);
+    const lWedge = C([
+      [x0 + px * 1.2, y0 + py * 1.2], [xm + px * 1.5, ym + py * 1.5], [x1 + px * 2.0, y1 + py * 2.0],
+      [x1 + px * (2.0 + wLit), y1 + py * (2.0 + wLit)], [xm + px * (1.5 + wLit * 0.56), ym + py * (1.5 + wLit * 0.56)], [x0 + px * 3.0, y0 + py * 3.0],
+    ]);
+    return fillA(dOuter, foldDark, dOp * 0.45)
+      + fillA(dCore, foldDark, dOp * 0.55)
+      + fillA(lWedge, warm ? foldWarm : foldLit, lOp * flick)
+      + lineA(C([[x0, y0], [xm, ym], [x1, y1]], false), foldDeep, warm ? 1.4 : 1.7, warm ? 0.340 : 0.480);
+  };
+
+  let foldSvg = fill(skirtShadow, `url(#${skirtShade.id})`)
+    + lineA(rimBend, foldWarm, 10, 0.220 * flick) + lineA(rimBend, foldDark, 3.2, 0.280);
+
+  // Organic soft tabletop creases radiating from the body (540, 900)
+  const radCreases = [
+    [[486, 878], [358, 842], [210, 795], 11, 8, 0.22],
+    [[478, 912], [344, 922], [192, 914], 13, 9, 0.24],
+    [[498, 938], [376, 1004], [248, 1054], 14, 10, 0.26],
+    [[528, 956], [452, 1054], [384, 1144], 15, 11, 0.28],
+    [[558, 958], [556, 1068], [562, 1178], 15, 11, 0.26],
+    [[586, 944], [672, 1044], [752, 1138], 14, 10, 0.24],
+    [[608, 922], [748, 990], [905, 1056], 13, 9, 0.22],
+    [[614, 896], [778, 918], [968, 956], 12, 8, 0.20],
+    [[594, 868], [736, 834], [888, 822], 10, 8, 0.18],
   ];
-  let foldSvg = fill(skirtShadow, foldDark, 0.26)
-    + line(rimBend, foldLit, 14, 0.24 * flick) + line(rimBend, foldDark, 6, 0.22);
-  // Soft organic tabletop cloth creases
-  for (const tc of [
-    [[245, 805], [395, 862], [535, 922], [685, 950]],
-    [[355, 735], [555, 815], [755, 882], [935, 945]],
-    [[290, 915], [465, 992], [660, 1038], [875, 1005]],
-    [[480, 692], [670, 765], [880, 845]],
-  ]) {
-    foldSvg += line(C(tc, false), foldDark, 10, 0.14) + line(C(tc.map(([fx, fy]) => [fx - 4, fy - 6]), false), foldLit, 6, 0.16 * flick);
+  for (const [p0, pm, p1, wd, wl, op] of radCreases) {
+    foldSvg += wedgeFold(p0, pm, p1, wd, wl, op, op * 0.72, true);
   }
-  for (const fp of folds) {
-    foldSvg += line(C(fp, false), foldDark, 22, 0.3)
-      + line(C(fp.map(([fx, fy]) => [fx - 12, fy - 4]), false), foldLit, 11, 0.22 * flick)
-      + line(C(fp, false), foldDark, 2.2, 0.45);
+
+  // Uneven skirt wedge folds — bunched tighter under body weight (x 300..650), broader on sides
+  const skirtFolds = [
+    [[172, 936], [192, 1068], [220, 1200], 28, 18, 0.40, 0.24],
+    [[238, 1020], [272, 1168], [308, 1320], 34, 22, 0.44, 0.26],
+    [[316, 1094], [352, 1242], [376, 1388], 26, 16, 0.46, 0.26],
+    [[368, 1134], [404, 1278], [428, 1412], 22, 14, 0.48, 0.28],
+    [[416, 1158], [446, 1300], [468, 1424], 24, 15, 0.46, 0.28],
+    [[478, 1176], [502, 1310], [520, 1435], 30, 18, 0.44, 0.28],
+    [[534, 1184], [552, 1314], [564, 1436], 24, 16, 0.48, 0.30],
+    [[586, 1180], [608, 1304], [622, 1422], 26, 16, 0.46, 0.26],
+    [[648, 1168], [674, 1288], [690, 1396], 34, 20, 0.42, 0.24],
+    [[742, 1148], [768, 1258], [788, 1356], 40, 24, 0.40, 0.22],
+    [[848, 1122], [878, 1230], [902, 1330], 44, 26, 0.38, 0.20],
+    [[968, 1094], [1002, 1204], [1032, 1308], 46, 26, 0.36, 0.18],
+    [[1104, 1062], [1142, 1172], [1174, 1278], 48, 26, 0.36, 0.18],
+  ];
+  for (const [p0, pm, p1, wd, wl, dop, lop] of skirtFolds) {
+    foldSvg += wedgeFold(p0, pm, p1, wd, wl, dop, lop, false);
   }
-  const cSp = sprigDef(mix(M.linenS, INK, 0.66));
-  let laceSvg = "";
-  for (const [sx, sy, ang] of scCenters) {
-    laceSvg += useSprig(cSp.id, sx, sy - 6, 0.96, ang, 0.84) + fill(ell(sx, sy + 14, 3.6, 3.6), E.void, 0.44);
+
+  const cSp = sprigDef(mix("#8d7680", INK, 0.64));
+  let laceSvg = lineA(laceInner, "#c8b4bc", 1.8, 0.480) + lineA(laceInner, foldDeep, 1.1, 0.340);
+  for (const [sx, sy, ang, nx, ny] of scCenters) {
+    laceSvg += useSprig(cSp.id, sx, sy - 4, 0.84, ang, 0.820)
+      + fillA(ell(sx + nx * 10, sy + ny * 10, 3.0, 3.0), E.void, 0.480)
+      + fillA(ell(sx + nx * 4 - ny * 16, sy + ny * 4 + nx * 16, 2.0, 2.0), E.void, 0.380)
+      + fillA(ell(sx + nx * 4 + ny * 16, sy + ny * 4 - nx * 16, 2.0, 2.0), E.void, 0.380);
   }
-  const table = wrap(`<defs>${clothLight.def}${cSp.def}</defs>`
+  const table = wrap(`<defs>${clothLight.def}${skirtShade.def}${cSp.def}</defs>`
     + fill(clothD, clothBase)
-    + clip(clothD, fill(clothD, `url(#${clothLight.id})`) + foldSvg + laceSvg + line(scPath, mix(M.linenL, E.lamp, 0.2), 4.5, 0.34))
+    + clip(clothD, fill(clothD, `url(#${clothLight.id})`) + foldSvg + laceSvg + lineA(scPath, "#cbb5bc", 3.6, 0.380))
     + line(clothD, INK, 3.6));
 
   // ---- PLATES & GLASSES (separate layers so hands can lie between cloth and plate!)
@@ -459,25 +604,25 @@ function viewOver({ t = 0, tip = 14, props = true } = {}) {
   for (const [sx, sy, bx, by] of [[-56, 1626, -12, 2140], [-2, 1626, 44, 2140], [52, 1632, 102, 2140], [108, 1644, 162, 2140], [164, 1664, 224, 2140], [214, 1704, 282, 2140]]) {
     const sp = [[sx - 13, sy], [sx + 13, sy], [bx + 17, by], [bx - 17, by]];
     spindles += woodQ(sp, chCol, 3, sx + 120, "v", 3.2)
-      + fill(P([[sx + 3, sy], [sx + 12, sy], [bx + 16, by], [bx + 5, by]]), M.walnutL, 0.28)
-      + fill(P([[sx - 13, sy], [sx - 4, sy], [bx - 5, by], [bx - 17, by]]), E.void, 0.48);
+      + fillA(P([[sx + 3, sy], [sx + 12, sy], [bx + 16, by], [bx + 5, by]]), M.walnutL, 0.280)
+      + fillA(P([[sx - 13, sy], [sx - 4, sy], [bx - 5, by], [bx - 17, by]]), E.void, 0.480);
   }
   const chairFront = spindles + blob(railOuter, chCol, 4)
     + clip(railOuter, woodGrainQuad([[-220, 1540], [260, 1580], [410, 2150], [-220, 2150]], { lines: 10, seed: 91, along: "u", dark: 0.78, light: 0.26 })
-      + fill(railBevel, M.walnutL, 0.36) + line(C([[0, 1544], [116, 1560], [210, 1594], [252, 1638], [270, 1702], [338, 1918]], false), E.rimWarm, 2.8, 0.34))
+      + fillA(railBevel, M.walnutL, 0.360) + lineA(C([[0, 1544], [116, 1560], [210, 1594], [252, 1638], [270, 1702], [338, 1918]], false), E.rimWarm, 2.8, 0.340))
     + line(railOuter, INK, 4.2);
 
-  // Hanging lamp matching ruler points (dome 457..782, bulb 620,315, cap 700,130, chain 740,0)
+  // Hanging lamp 15% smaller, stronger orange (#e8862f..#ffc45e) with glow around it
   const lampPivot = [748, -32];
   const lampSvg = `<g transform="rotate(${r1(swing)} ${lampPivot[0]} ${lampPivot[1]})">`
-    + hangingLamp({ x: 622, y: 262, sx: 1.06, sy: 1.02, rot: 17, chainLen: 310, flick }) + `</g>`;
+    + hangingLamp({ x: 622, y: 262, sx: 0.90, sy: 0.87, rot: 17, chainLen: 360, flick, orange: true }) + `</g>`;
   const front = wrap(chairFront + lampSvg);
 
-  // ---- LIGHT: Bulb glow halo + edge-free volumetric cone + drifting golden dust motes
-  const bulbGlow = radGrad(620, 315, 290, [[0, E.lampL, 0.62 * flick], [0.28, E.lamp, 0.3 * flick], [0.68, E.rimWarm, 0.08 * flick], [1, E.rimWarm, 0]]);
+  // ---- LIGHT: Stronger orange bulb glow halo + edge-free volumetric cone + drifting golden dust motes
+  const bulbGlow = radGrad(620, 298, 340, [[0, "#ffe49c", 0.64 * flick], [0.28, "#ffc45e", 0.36 * flick], [0.62, "#e8862f", 0.14 * flick], [1, "#e8862f", 0]]);
   const light = wrap(`<g transform="rotate(${r1(swing)} ${lampPivot[0]} ${lampPivot[1]})"><defs>${bulbGlow.def}</defs>`
-    + fill(ell(620, 315, 290, 290), `url(#${bulbGlow.id})`)
-    + softCone(620, 340, 140, 1100, 1360, E.lamp, 0.18 * flick)
+    + fill(ell(620, 298, 340, 320), `url(#${bulbGlow.id})`)
+    + softCone(620, 330, 140, 1100, 1360, "#e8862f", 0.18 * flick)
     + dustMotes(620, 380, 340, 740, t, 28, flick, 53) + `</g>`);
 
   const at = {
@@ -508,7 +653,7 @@ function sideChair(xSeat, dir, flick) {
   s += woodQ([[bx - dir * 22, 746], [bx + dir * 8, 746], [bx + dir * 14, 1192], [bx - dir * 16, 1192]], M.walnut, 4, bx + 9, "v", 3.2);
   s += blob(C([[bx - dir * 30, 738], [bx + dir * 38, 748], [bx + dir * 40, 800], [bx - dir * 26, 792]]), M.walnut, 3.2);
   s += woodQ([[bx - dir * 14, 1166], [fx + dir * 18, 1166], [fx + dir * 14, 1202], [bx - dir * 18, 1202]], M.walnut, 4, bx + 33, "u", 3.2);
-  s += line(`M${r1(bx + dir * 34)} 754L${r1(bx + dir * 38)} 1164M${r1(bx + dir * 8)} 1168L${r1(fx + dir * 14)} 1168`, rim, 2.8, 0.58 * flick);
+  s += lineA(`M${r1(bx + dir * 34)} 754L${r1(bx + dir * 38)} 1164M${r1(bx + dir * 8)} 1168L${r1(fx + dir * 14)} 1168`, rim, 2.8, 0.58 * flick);
   return s;
 }
 
@@ -520,7 +665,7 @@ function viewAcross({ t = 0, props = true } = {}) {
     + `<defs>${wallG.def}</defs>`
     + fill(P([[-240, 180], [1320, 180], [1320, 1580], [-240, 1580]]), mix(M.oxbloodD, E.void, 0.58))
     + fill(P([[-240, 180], [1320, 180], [1320, 1580], [-240, 1580]]), `url(#${wallG.id})`)
-    + `<g opacity="0.62">${oxbloodWall([[-240, 180], [1320, 180], [1320, 1580], [-240, 1580]], { cols: 20, rows: 13, foreshorten: 0.08, darkTop: 0.72, darkFar: 0.84, scale: 0.92, seed: 37 })}</g>`;
+    + `<g opacity="0.620">${oxbloodWall([[-240, 180], [1320, 180], [1320, 1580], [-240, 1580]], { cols: 20, rows: 13, foreshorten: 0.08, darkTop: 0.72, darkFar: 0.84, scale: 0.92, seed: 37 })}</g>`;
   back += fill(P([[-240, -240], [1320, -240], [1320, 230], [-240, 230]]), mix(M.walnutD, E.void, 0.78));
   for (let i = 0; i < 4; i++) {
     const x0 = -120 + i * 380;
@@ -541,8 +686,8 @@ function viewAcross({ t = 0, props = true } = {}) {
     + blob(curt, cCol, 3.2);
   for (let i = 0; i < 6; i++) {
     const fx = 936 + i * 54;
-    back += line(`M${fx} 284Q${fx - 8} 780 ${fx + 6} 1294`, cSh, 22, 0.68)
-      + line(`M${fx - 12} 288Q${fx - 20} 780 ${fx - 6} 1290`, cLit, 9, 0.34 * (1 - i * 0.12) * flick);
+    back += lineA(`M${fx} 284Q${fx - 8} 780 ${fx + 6} 1294`, cSh, 22, 0.680)
+      + lineA(`M${fx - 12} 288Q${fx - 20} 780 ${fx - 6} 1290`, cLit, 9, 0.34 * (1 - i * 0.12) * flick);
   }
 
   // Deep dark carpet floor + shadows + both chairs
@@ -572,9 +717,9 @@ function viewAcross({ t = 0, props = true } = {}) {
   let pleats = "";
   for (let i = 0; i < 9; i++) {
     const px = 192 + i * 87;
-    pleats += line(`M${px} 1158Q${px + (i - 4) * 2} 1320 ${px} 1486`, foldDark, 20, 0.36)
-      + line(`M${px - 11} 1160L${px - 11} 1484`, foldLit, 9, 0.2 * flick)
-      + line(`M${px} 1158L${px} 1486`, foldDark, 2, 0.42);
+    pleats += lineA(`M${px} 1158Q${px + (i - 4) * 2} 1320 ${px} 1486`, foldDark, 20, 0.360)
+      + lineA(`M${px - 11} 1160L${px - 11} 1484`, foldLit, 9, 0.2 * flick)
+      + lineA(`M${px} 1158L${px} 1486`, foldDark, 2, 0.420);
   }
   const aSp = sprigDef(mix(M.linenS, INK, 0.66));
   let sprigs = "";
@@ -616,26 +761,32 @@ function viewAcross({ t = 0, props = true } = {}) {
 function viewNear({ t = 0, lamp = 0 } = {}) {
   const flick = lampFlick(t), u = clamp(lamp, 0, 1);
   const spotX = 340 + u * 260, spotY = 960;
-  // Broad soft warm light spot UNDER wallpaper pattern (slides 260 px with lamp 0..1)
-  const spotG = radGrad(spotX, spotY, 580, [
-    [0, E.lampL, 0.5 * flick], [0.28, E.lamp, 0.34 * flick],
-    [0.62, M.wallWarm, 0.14 * flick], [1, M.oxbloodD, 0],
-  ]);
-  const shadeWash = radGrad(940, 390, 700, [[0, E.lamp, 0.44 * flick], [0.5, M.wallWarm, 0.16 * flick], [1, E.void, 0]]);
-  let back = fill(P([[-240, -240], [1320, -240], [1320, 2160], [-240, 2160]]), mix(M.oxbloodD, E.void, 0.56))
-    + `<defs>${spotG.def}${shadeWash.def}</defs>`
-    + fill(P([[-240, -240], [1320, -240], [1320, 2160], [-240, 2160]]), `url(#${spotG.id})`)
-    + fill(P([[-240, -240], [1320, -240], [1320, 2160], [-240, 2160]]), `url(#${shadeWash.id})`)
-    + `<g opacity="0.46">${oxbloodWall([[-240, -240], [1320, -240], [1320, 2160], [-240, 2160]], { cols: 13, rows: 11, foreshorten: 0.05, darkTop: 0.35, darkFar: 0.42, scale: 1.45, seed: 67 })}</g>`
-    + fill(P([[-240, -240], [1320, -240], [1320, 2160], [-240, 2160]]), `url(#${spotG.id})`, 0.32)
-    + fill(P([[-240, -240], [56, -240], [56, 2160], [-240, 2160]]), mix(M.walnutD, E.void, 0.72), 0.65)
-    + line("M56 -240L56 2160", INK, 5, 0.45)
-    + hangingLamp({ x: 930 + (u - 0.5) * 32, y: 270, sx: 2.05, sy: 2.0, rot: -10 + (u - 0.5) * 4, chainLen: 340, flick, big: true });
-
   const lx = 930 + (u - 0.5) * 32;
-  const bGlow = radGrad(lx, 382, 420, [[0, E.lampL, 0.56 * flick], [0.38, E.lamp, 0.24 * flick], [1, E.rimWarm, 0]]);
+  // Warm slanting light shaft (#c8783a, no white, no round grey spot): wide top-right near lamp, soft toward bottom-left
+  const shaftCx = lerp(690, 820, u), shaftCy = 900;
+  const shaftId = GR.uid("ns");
+  const shaftDef = `<radialGradient id="${shaftId}" gradientUnits="userSpaceOnUse" cx="0" cy="0" fx="0" fy="-280" r="980">`
+    + `<stop offset="0" stop-color="#c8783a" stop-opacity="${r3(0.54 * flick)}"/>`
+    + `<stop offset="0.32" stop-color="#c8783a" stop-opacity="${r3(0.36 * flick)}"/>`
+    + `<stop offset="0.65" stop-color="#9e4e22" stop-opacity="${r3(0.14 * flick)}"/>`
+    + `<stop offset="1" stop-color="#5a2414" stop-opacity="0.000"/></radialGradient>`;
+  const topBloom = radGrad(lx - 40, 400, 620, [
+    [0, "#c8783a", 0.52 * flick], [0.42, "#b05c28", 0.24 * flick], [0.78, "#7c3518", 0.07 * flick], [1, "#5a2414", 0],
+  ]);
+  const shaftEl = `<g transform="translate(${r1(shaftCx)} ${r1(shaftCy)}) rotate(32)"><ellipse cx="0" cy="0" rx="460" ry="980" fill="url(#${shaftId})"/></g>`;
+  let back = fill(P([[-240, -240], [1320, -240], [1320, 2160], [-240, 2160]]), mix(M.oxbloodD, E.void, 0.58))
+    + `<defs>${shaftDef}${topBloom.def}</defs>`
+    + shaftEl
+    + fill(P([[-240, -240], [1320, -240], [1320, 2160], [-240, 2160]]), `url(#${topBloom.id})`)
+    + `<g opacity="0.460">${oxbloodWall([[-240, -240], [1320, -240], [1320, 2160], [-240, 2160]], { cols: 13, rows: 11, foreshorten: 0.05, darkTop: 0.35, darkFar: 0.42, scale: 1.45, seed: 67 })}</g>`
+    + `<g opacity="0.300">${shaftEl}</g>`
+    + fillA(P([[-240, -240], [56, -240], [56, 2160], [-240, 2160]]), mix(M.walnutD, E.void, 0.72), 0.650)
+    + lineA("M56 -240L56 2160", INK, 5, 0.450)
+    + hangingLamp({ x: lx, y: 270, sx: 2.05, sy: 2.0, rot: -10 + (u - 0.5) * 4, chainLen: 340, flick, big: true });
+
+  const bGlow = radGrad(lx, 382, 420, [[0, "#e89242", 0.46 * flick], [0.38, "#c8783a", 0.22 * flick], [1, "#9e4e22", 0]]);
   const light = `<defs>${bGlow.def}</defs>` + fill(ell(lx, 382, 420, 420), `url(#${bGlow.id})`)
-    + softCone(lx, 410, 180, 1280, 1780, E.lamp, 0.14 * flick)
+    + softCone(lx, 410, 120, 1220, 1780, "#c8783a", 0.14 * flick)
     + dustMotes(620, 420, 380, 1080, t, 22, flick, 97);
 
   const at = {

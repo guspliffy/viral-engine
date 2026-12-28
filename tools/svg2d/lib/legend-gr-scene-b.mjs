@@ -13,6 +13,7 @@ import { head as jackHead } from "./legend-gr-jack2.mjs";
 import { drawTieAndHead } from "./legend-gr-jack-tie.mjs";
 
 const { clamp, lerp, sm, r1 } = GR;
+const r3 = (n) => (Math.round(clamp(n, 0, 1) * 1000) / 1000).toFixed(3);
 const D2R = Math.PI / 180;
 const seg = (s, a, b) => sm(a, b, s);
 const snap = (s, a, b) => 1 - (1 - clamp((s - a) / Math.max(1e-4, b - a))) ** 3;
@@ -146,114 +147,99 @@ function draw6A(t, x, s) {
   return wrapCam(cam, R.back + (R.light ?? ""));
 }
 
-// ---------------------------------------------------------------- SHOT 6B: KNOT (hands push knot up 30 px, head descends, lips ON knot)
+// ---------------------------------------------------------------- SHOT 6B: KNOT (staged from s6b-new: push6 -> glide 14.05..kiss6 -> eyes to us 15.2)
 function draw6B(t, x, s, at) {
   const d = Math.max(0.5, x.f1 - x.f0);
   const pAt = at("push6");
   const kAt = at("kiss6");
+  const glide0 = Math.max(pAt + 0.35, kAt - 0.443);
+  const eyeTurn0 = kAt + 0.707;
   const lt = { from: [200, 900], a: 0.6 };
 
-  // Push knot up 30 px on push6 (over ~0.30 s, >= 9 frames); hold briefly then settle 6 px
-  const pushU = seg(s, pAt - 0.1, pAt + 0.22) * (1 - 0.15 * seg(s, pAt + 0.45, kAt));
-  const chinJump = snap(s, pAt - 0.04, pAt + 0.34);
+  // At push6: hands & knot go 26 px up in 3 frames (0.10 s) with small damped back swing; chin jumps up 6 deg, smile stiffens
+  const pushAt = (q) => {
+    const up = seg(q, pAt, pAt + 0.10);
+    const swing = pendulum(q - (pAt + 0.10), 2.1, 5.2);
+    return { up, lift: up - 0.24 * swing, swing };
+  };
+  const pNow = pushAt(s);
+  const uGlide = seg(s, glide0, kAt);
   const br = 0.5 - 0.5 * Math.cos((s * Math.PI * 2) / 2.4);
 
-  // Jack close-up using drawTieAndHead so tie layer is cleanly separable for knot-over-chin draw (no head detachment!)
-  const jY = 2580 - 30 * pushU - 4 * br;
-  const j = drawTieAndHead({
-    x: 540,
-    y: jY,
-    k: 900,
-    mode: "morning",
-    pose: "stand",
-    yaw: 0,
-    breath: br,
-    tie: { on: true, pull: 0.65 * pushU },
-    expr: { name: "warm", ms: lerp(-0.08, -0.28, pushU), open: lerp(0.8, 1.08, pushU) },
-    headOpts: {
-      yaw: 2,
-      pitch: lerp(-8, -30, chinJump),
-      look: [0, lerp(0.75, 0.15, chinJump)],
-    },
-    light: lt,
-    t,
-  });
-  const kx = j.at.knot[0], ky = j.at.knot[1];
-
-  // Fade Jack's head cleanly as Nell's head descends over his neck/chin so his beard never pokes behind her hair
-  const jHeadFade = 1 - seg(s, pAt + 0.42, pAt + 0.72);
-  const jHeadLayer = jHeadFade > 0.01 ? `<g opacity="${r1(jHeadFade)}">${j.head}</g>` : "";
-
-  // Nell's two hands (with forearms from bottom edge, neck hole off-screen below y=1920): grip knot, push up 30 px on push6, then lower clear as her head descends
-  const nellHandsState = (q, withPast = false) => {
-    const pq = seg(q, pAt - 0.1, pAt + 0.22) * (1 - 0.12 * seg(q, pAt + 0.45, kAt));
-    const dq = seg(q, pAt + 0.34, kAt - 0.04);
-    const bq = 0.5 - 0.5 * Math.cos((q * Math.PI * 2) / 2.4);
-    const kqY = 868 - 30 * pq - 3 * bq;
-    const spread = lerp(74, 60, pq) + 195 * dq;
-    const hy = kqY + 8 + 790 * dq;
-    const o = {
-      x: 540,
-      y: 5840,
-      k: 680,
-      yaw: 0,
+  const j = jackAll(
+    {
+      x: lerp(700, 760, uGlide),
+      y: lerp(2250 - 26 * pNow.lift, 2230, uGlide) - 2.5 * br,
+      k: 640,
+      mode: "morning",
       pose: "stand",
-      head: "off",
-      handR: { at: [kx - spread, hy], pose: "pull" },
-      handL: { at: [kx + spread, hy], pose: "pull" },
+      yaw: -8,
+      breath: br,
+      tie: { on: true, pull: 0.3 * pNow.up },
+      light: lt,
+      t,
+    },
+    {
+      expr: {
+        name: "warm",
+        ms: lerp(0.42, -0.08, pNow.up),
+        kn: lerp(0.02, 0.26, pNow.up),
+        bi: lerp(0.022, 0.032, pNow.up),
+        open: lerp(0.88, 0.98, pNow.up),
+      },
+      yaw: lerp(-20, -18, uGlide),
+      pitch: lerp(-6 * pNow.up + 1.6 * pNow.swing, -8, uGlide),
+      look: [lerp(-0.18, -0.06, uGlide), lerp(0.28, 0.14, pNow.up)],
+    }
+  );
+
+  // Nell glides body + head together from s6push into s6kiss (14.05..kiss6); eyes open looking UP AT HIM, never a smile; from 15.2 eyes slowly turn to us
+  const nellState = (q, withPast = false) => {
+    const pq = pushAt(q);
+    const ug = seg(q, glide0, kAt);
+    const ue = seg(q, eyeTurn0, d - 0.04);
+    const bq = 0.5 - 0.5 * Math.cos((q * Math.PI * 2) / 2.4);
+    const lookUpX = lerp(640, 800, ug), lookUpY = lerp(500, 300, ug);
+    const o = {
+      x: lerp(250, 360, ug),
+      y: lerp(4290, 4085, ug) - 2 * bq,
+      k: 540,
+      yaw: 22,
+      pose: "stand",
+      lean: lerp(0, 10, ug),
+      bend: 0,
+      handL: { at: [lerp(722, 782, ug), lerp(1235 - 26 * pq.lift, 1240, ug)], pose: "pinch" },
+      handR: { at: [lerp(618, 690, ug), lerp(1215 - 26 * pq.lift, 1225, ug)], pose: "pinch" },
+      head: {
+        mode: "on",
+        face: "tender",
+        yaw: lerp(24, 38, ug),
+        tilt: lerp(-4, -2, ug),
+        pitch: lerp(0, 4, ug),
+        look: [lerp(lookUpX, 525, ue), lerp(lookUpY, 1065, ue)],
+        talk: x.talk("L06", x.f0 + q) * (1 - seg(q, glide0 + 0.12, kAt - 0.08)),
+      },
       light: lt,
       t: x.f0 + q,
     };
-    if (withPast) o.past = (dt) => nellHandsState(Math.max(0, q - dt), false);
+    if (withPast) o.past = (dt) => nellState(Math.max(0, q - dt), false);
     return o;
   };
-  const nHands = nell(nellHandsState(s, true));
+  const nl = nell(nellState(s, true));
 
-  // Nell's head descends during the L06 pause so her mouth clears the caption before "Never." and lands lips ON the green knot at kiss6
-  const neverAt = Math.max(pAt + 0.55, (x.word("L06", "Never.") ?? x.f0 + kAt - 0.35) - x.f0);
-  const kissY = ky - 168;
-  const headState = (q) => {
-    const uFast = seg(q, pAt + 0.38, neverAt - 0.02);
-    const uKiss = seg(q, neverAt - 0.02, kAt);
-    const settle = pendulum(q - kAt, 1.3, 4.2);
-    const hy = lerp(-470, kissY - 135, uFast) + lerp(0, 135, uKiss) + 4 * settle + 2.5 * Math.sin(q * 2.1) * uKiss;
-    const hx = lerp(550, 558, uKiss) + 2 * Math.sin(q * 1.6);
-    return {
-      x: hx,
-      y: hy,
-      k: 640,
-      yaw: lerp(4, 0, uKiss),
-      pitch: lerp(20, 30, uKiss),
-      tilt: lerp(-3, -10, uKiss) + 1.4 * settle,
-      look: [560, -600],
-      face: { from: "tender", to: "plead", mouth: 0.48, eyes: 0.25 },
-      talk: x.talk("L06", x.f0 + q) * (1 - seg(q, kAt - 0.08, kAt)),
-      ribbon: "none",
-      light: lt,
-      t: x.f0 + q,
-    };
-  };
-  const hNow = headState(s);
-  const h = nellHead({ ...hNow, past: (dt) => headState(Math.max(0, s - dt)) });
-
-  // Draw the green knot once more over her chin right below her lower lip so her lips sit ON TOP of the knot
-  const knotFade = seg(s, kAt - 0.26, kAt - 0.02);
-  let knotOverChin = "";
-  if (knotFade > 0.01) {
-    const clipD = `M${r1(kx - 102)},${r1(ky - 16)}Q${r1(kx)},${r1(ky - 28)} ${r1(kx + 102)},${r1(ky - 16)}V${r1(ky + 290)}H${r1(kx - 102)}Z`;
-    const tieCopy = remapIds(j.tie, "k6");
-    knotOverChin = `<g opacity="${r1(knotFade)}">${GR.clip(clipD, tieCopy)}</g>`;
-  }
+  // Function K from staging: draw knot once more over her hair as she glides into s6kiss, her hands over it
+  const [kx, ky] = j.b.at.knot;
+  const knotOverOp = seg(uGlide, 0.15, 0.55);
+  const knotOver = knotOverOp > 0.001
+    ? `<g opacity="${r3(knotOverOp)}">${GR.clip(`M${r1(kx - 52)},${r1(ky - 40)} l118,-8 l-22,120 l-72,0z`, remapIds(j.b.front, "k6b"))}</g>`
+    : "";
 
   const R = RM.room("mirrorNear", { t });
-  const pushBump = -24 * pulse(s, pAt, 0.34, 0.06);
-  const cam = { s: lerp(1, 1.05, sm(0, d, s)), cx: 550, cy: 740, ty: pushBump, moves: true };
+  // Gentle creep centered low so caption (y 170..330) always stays cleanly above Jack's forehead
+  const cam = { s: lerp(1.0, 1.025, sm(0, d, s)), cx: 540, cy: 1160, moves: true };
   setFinish(x, cam);
 
-  const scene = T(200, 900, 1.6, R.back)
-    + j.shirt + j.collarBehind + j.opening + j.tie + j.collarFront + jHeadLayer + j.handsSvg
-    + nHands.front + nHands.hands
-    + h.back + h.front + knotOverChin;
+  const scene = R.back + j.svg + nl.back + nl.front + nl.head + knotOver + (nl.hands ?? "");
   return wrapCam(cam, scene);
 }
 
@@ -266,6 +252,8 @@ function draw7A(t, x, s) {
   const br = 0.5 - 0.5 * Math.cos((s * Math.PI * 2) / 2.6);
 
   // Nell opposite (right chair): body settles first, head turns to window yaw 38 a third of a second later
+  // Warm lamp key on Nell matching Jack's warm lamp light (avoid deep dark violet face shadow)
+  const ltNell = { from: D.at.bulb, a: 0.26 * flick };
   const turnBody = (q) => seg(q, 0.02, 0.62);
   const turnHead = (q) => seg(Math.max(0, q - 0.33), 0.0, 0.62);
   const nellState = (q, withPast = false) => {
@@ -288,7 +276,7 @@ function draw7A(t, x, s) {
         face: "tired",
         look: [lerp(420, 1180, th), lerp(820, 740, th)],
       },
-      light: lt,
+      light: ltNell,
       t: x.f0 + q,
     };
     if (withPast) o.past = (dt) => nellState(Math.max(0, q - dt), false);
@@ -296,10 +284,9 @@ function draw7A(t, x, s) {
   };
   const nl = nell(nellState(s, true));
 
-  // Jack front-left (left chair): looks at her, then eyes drop first, then head dips to his knot, hand lifts toward tie
+  // Jack front-left (left chair): looks at her, then eyes drop first, then head dips to his knot, right hand lifts toward tie
   const eyeDrop = seg(s, 0.48, 0.78);
   const headDrop = seg(s, 0.68, 1.24);
-  const handLift = seg(s, 0.72, d);
   const jackState = (q) => {
     const hl = seg(q, 0.72, d);
     const bq = 0.5 - 0.5 * Math.cos(((q + 0.3) * Math.PI * 2) / 2.6);
@@ -311,7 +298,7 @@ function draw7A(t, x, s) {
       pose: "stand",
       yaw: lerp(28, 20, seg(q, 0.5, 1.15)),
       breath: bq,
-      handL: { at: [345, 1138 - 2 * bq], pose: "open" },
+      handL: null,
       handR: { at: [lerp(312, 290, hl), lerp(1136, 1028, hl)], pose: "open" },
       light: lt,
       t: x.f0 + q,
@@ -332,11 +319,23 @@ function draw7A(t, x, s) {
   const cam = { s: lerp(1, 1.05, sm(0, d, s)), cx: 430, cy: 960, moves: true };
   setFinish(x, cam);
 
-  // Table hides Nell cleanly from the waist down (clip below tablecloth so standing hem/feet never show under cloth)
-  const nellSeated = GR.clip("M-200,-200H1280V1450H-200Z", nl.back + nl.front + nl.head);
+  // Soft warm lamp bounce tightly on Nell's face so both faces share the same warm lamp light without halo on the wall
+  const nFx = nl.at?.chin ? (nl.at.chin[0] - 8) : 795;
+  const nFy = nl.at?.chin ? (nl.at.chin[1] - 54) : 824;
+  const nGlowId = GR.uid("nl7");
+  const nFaceWarm = `<defs><radialGradient id="${nGlowId}" gradientUnits="userSpaceOnUse" cx="${r1(nFx)}" cy="${r1(nFy)}" r="68">`
+    + `<stop offset="0" stop-color="#ffd48c" stop-opacity="${r3(0.42 * flick)}"/>`
+    + `<stop offset="0.58" stop-color="#e89c4c" stop-opacity="${r3(0.20 * flick)}"/>`
+    + `<stop offset="1" stop-color="#e89c4c" stop-opacity="0.000"/></radialGradient></defs>`
+    + `<ellipse cx="${r1(nFx)}" cy="${r1(nFy)}" rx="56" ry="68" fill="url(#${nGlowId})"/>`;
+
+  // Table hides BOTH Nell and Jack cleanly below the table edge (y 1150); chair backs behind them stay in D.back
+  const seatClip = "M-200,-200H1280V1150H-200Z";
+  const nellSeated = GR.clip(seatClip, nl.back + nl.front + nl.head + nFaceWarm);
+  const jackSeated = GR.clip(seatClip, j.b.back + j.b.front + j.H.back + j.H.front);
   const scene = D.back
     + nellSeated
-    + j.b.back + j.b.front + j.H.back + j.H.front
+    + jackSeated
     + D.table + j.b.hands + D.plates + D.glasses + D.front + D.light;
   return wrapCam(cam, scene);
 }
@@ -351,7 +350,7 @@ function draw7B(t, x, s, at) {
   const reachU = seg(s, 0.02, Math.max(0.32, l7 - 0.12));
   const looseU = seg(s, l7 - 0.05, l7 + 0.36);
   const eyeU = seg(s, l7, l7 + 0.24);
-  const slipU = seg(s, l7 + 0.18, l7 + 0.72);
+  const slipU = seg(s, l7 + 0.16, l7 + 0.50);
   const tipRaw = clamp((s - (l7 + 0.18)) / Math.max(0.25, d - (l7 + 0.18)));
   const tip = 12 * tipRaw * tipRaw * (0.45 + 0.55 * tipRaw);
 
@@ -359,11 +358,11 @@ function draw7B(t, x, s, at) {
   const lt = { from: D.at.bulb, a: 0.9 * flick };
   const br = (0.5 - 0.5 * Math.cos((s * Math.PI * 2) / 2.2)) * (1 - 0.6 * eyeU);
 
-  // Left hand (with gold ring) slides its index finger directly UNDER the green knot using pose "open" (no "collar"/"cup"!)
-  const hx = lerp(668, 582, reachU) + 38 * looseU + 3 * Math.sin(s * 24) * looseU;
-  const hy = lerp(1525, 1384, reachU) + 28 * looseU;
+  // Left hand (with gold ring) slides its index finger directly BEHIND the green knot; other fingers stay clearly in front
+  const hx = lerp(668, 566, reachU) + 16 * looseU + 3 * Math.sin(s * 24) * looseU;
+  const hy = lerp(1525, 1368, reachU) + 12 * looseU;
 
-  // Keep yaw strictly >= 0 (never crossing -4 where frightened nose flips!)
+  // Keep yaw strictly >= 0 (never crossing -4 where frightened nose flips!); slip: 0 so no red-lined disc is drawn
   const j = drawTieAndHead({
     x: 540,
     y: 2285,
@@ -372,7 +371,7 @@ function draw7B(t, x, s, at) {
     pose: "stand",
     yaw: 0,
     breath: br,
-    slip: 0.12 * slipU,
+    slip: 0,
     tie: { on: true, loose: 0.5 * looseU },
     handL: { at: [hx, hy], pose: "open" },
     expr: eyeU < 0.01
@@ -388,20 +387,30 @@ function draw7B(t, x, s, at) {
     t,
   });
 
-  // Draw the green knot itself over his index fingertip once tucked under the knot so the finger visibly hooks UNDER it
+  // Neck lifts 24 px cleanly above collar; in the gap ONLY pure darkness (#0b0608) and the inside of the collar
+  const gapPx = 24 * slipU;
+  const darkGap = slipU > 0.004
+    ? `<path d="M404,1194 Q544,1172 684,1194 Q662,1274 544,1282 Q426,1274 404,1194 Z" fill="#0b0608" opacity="${r3(seg(slipU, 0, 0.25))}"/>`
+    : "";
+  const liftedHead = gapPx > 0.05
+    ? `<g transform="translate(0 ${r1(-gapPx)}) rotate(${r1(2.2 * slipU)} 540 1160)">${j.head}</g>`
+    : j.head;
+
+  // Draw ONLY the green knot over his index fingertip (first finger behind knot, other fingers stay in front of tie)
   const kx = j.at.knot[0], ky = j.at.knot[1];
   const tuckOp = seg(reachU, 0.65, 1);
   let knotOverFinger = "";
-  if (tuckOp > 0.01) {
-    const kClip = `M${r1(kx - 48)},${r1(ky - 42)}H${r1(kx + 46)}V${r1(ky + 52)}H${r1(kx - 48)}Z`;
-    knotOverFinger = `<g opacity="${r1(tuckOp)}">${GR.clip(kClip, remapIds(j.tie, "k7"))}</g>`;
+  if (tuckOp > 0.002) {
+    const kClip = `M${r1(kx - 38)},${r1(ky - 36)}H${r1(kx + 36)}L${r1(kx + 28)},${r1(ky + 26)}H${r1(kx - 30)}Z`;
+    knotOverFinger = `<g opacity="${r3(tuckOp)}">${GR.clip(kClip, remapIds(j.tie, "k7"))}</g>`;
   }
 
   // Tip the entire picture clockwise 0 -> 12 deg; gentle zoom + dark oxblood bleed keeps every corner filled
   const cam = { s: lerp(1.01, 1.07, sm(0, d, s)), cx: 540, cy: 980, rot: tip, moves: true };
   setFinish(x, cam);
   const bleed = `<rect x="-360" y="-360" width="1800" height="2640" fill="${GR.M.oxbloodD}"/>`;
-  return wrapCam(cam, bleed + D.back + j.svg + knotOverFinger + D.light);
+  const jLayered = j.shirt + j.collarBehind + darkGap + j.tie + j.collarFront + liftedHead + j.handsSvg;
+  return wrapCam(cam, bleed + D.back + jLayered + knotOverFinger + D.light);
 }
 
 // ---------------------------------------------------------------- FLYING DINNER PROPS (gravity DOWN in the tipped room)
@@ -489,25 +498,26 @@ function draw8A(t, x, s, at) {
   const plMarks = x.marks("plates8").map((q) => q - x.f0);
   const p0 = plMarks[0] ?? 0.30, p1 = plMarks[1] ?? 0.42, p2 = plMarks[2] ?? 0.70;
   const tip = 12;
+  const rotDelta = tip - 14;
 
   const flick = lampFlick(t);
   const D = DN.dinner("over", { t, tip, props: false });
   const lt = { from: D.at.bulb, a: 0.92 * flick };
 
-  // Smooth lunge across 8A: hands shoot forward first, body surges (k 200->330, belt 640,760->700,700), head whips last (.7..1)
+  // Smooth lunge across 8A: starts 80 px right of lamp (head visible from frame 1), flies IN FRONT of lamp toward Jack
   const jumpAt = (q) => clamp(0.06 * seg(q, 0, jAt) + 0.94 * seg(q, jAt, d * 0.94));
   const nellState = (q, withPast = false) => {
     const ju = jumpAt(q);
     const reach = seg(q, jAt + 0.04, d * 0.9);
     const o = {
-      x: lerp(640, 700, ju),
-      y: lerp(760, 700, ju),
+      x: lerp(810, 730, ju),
+      y: lerp(755, 705, ju),
       k: lerp(200, 330, ju),
       pose: "lunge",
       jump: ju,
       lean: lerp(0, 4, ju),
-      handR: { at: [lerp(425, 255, reach), lerp(1030, 1365, reach)], pose: "open" },
-      handL: { at: [lerp(565, 425, reach), lerp(1060, 1415, reach)], pose: "open" },
+      handR: { at: [lerp(490, 255, reach), lerp(990, 1345, reach)], pose: "open" },
+      handL: { at: [lerp(640, 415, reach), lerp(1025, 1395, reach)], pose: "open" },
       head: { mode: "side", face: "tender", look: [480, 1520] },
       light: lt,
       t: x.f0 + q,
@@ -517,25 +527,53 @@ function draw8A(t, x, s, at) {
   };
   const nl = nell(nellState(s, true));
 
-  // Keep only the hanging lamp from D.front (no foreground Jack chair back in 8A!)
+  // Until 19.55 (s = jAt + 0.067), hide everything below her belt behind the far edge of the table so no cut-off skirt sits on the cloth
+  const overTable = seg(s, jAt + 0.067, jAt + 0.22);
+  const clipDrop = 1200 * overTable;
+  const farEdgeClip = `M-300,-300H1400V${r1(960 + clipDrop)}L1080,${r1(868 + clipDrop)}Q740,${r1(718 + clipDrop)} 555,${r1(686 + clipDrop)}L520,${r1(1220 + clipDrop)}H-300Z`;
+  const nellBody = overTable < 0.999 ? GR.clip(farEdgeClip, nl.back + nl.front) : nl.back + nl.front;
+
+  // Jack's shoulder and chair back from 8B already in the lower-left foreground (same call, same place) so cut to 8B doesn't jump
+  const jFg = drawTieAndHead({
+    x: 175,
+    y: 1740,
+    k: 420,
+    pose: "table",
+    mode: "dinner",
+    breath: 0.5 + 0.5 * Math.sin(s * 6.5),
+    tie: { on: true, pull: 0.35 * seg(s, d * 0.65, d) },
+    expr: "frightened",
+    headOpts: {
+      yaw: 92,
+      pitch: -16,
+      expr: { from: "frightened", to: "screaming", u: seg(s, d * 0.45, d) },
+      look: [0.55, -0.2],
+    },
+    light: lt,
+    t,
+  });
+
+  // Split D.front into chair back (foreground lower-left, same as 8B) and hanging lamp (drawn BEHIND Nell!)
+  const chairBack = GR.clip("M-260,1380H720V2180H-260Z", remapIds(D.front, "cb8a"));
   const lampOnly = GR.clip("M-260,-260H1340V760H-260Z", D.front);
-  const props = `<g transform="rotate(${r1(tip - 14)} 540 960)">${drawFlyingProps8A(s, p0, p1, p2, tip)}</g>`;
+  const wrapTip = (inner) => `<g transform="rotate(${r1(rotDelta)} 540 960)">${inner}</g>`;
+  const props = wrapTip(drawFlyingProps8A(s, p0, p1, p2, tip));
 
   const [sx0, sy0] = shake(s, p0, 8, 0.24);
   const [sx1, sy1] = shake(s, p1, 7, 0.22);
   const cam = {
     s: lerp(1.01, 1.07, sm(0, d, s)),
-    cx: 540,
-    cy: 960,
+    cx: 480,
+    cy: 1020,
     tx: sx0 + sx1,
     ty: sy0 + sy1,
     moves: true,
   };
-  setFinish(x, cam);
+  setFinish(x, { ...cam, rot: rotDelta });
 
   const bleed = `<rect x="-360" y="-360" width="1800" height="2640" fill="${GR.M.oxbloodD}"/>`;
-  // Flying dishes burst up from the table BEHIND Nell as she lunges over the table toward us (never blocking her face)
-  const scene = bleed + D.back + D.table + props + nl.back + nl.front + nl.head + nl.hands + lampOnly + D.light;
+  // Order: set -> lamp -> Nell flies IN FRONT of lamp -> Jack foreground shoulder -> chair back -> Nell's hands -> light
+  const scene = bleed + D.back + D.table + props + lampOnly + nellBody + nl.head + wrapTip(jFg.svg) + chairBack + nl.hands + D.light;
   return wrapCam(cam, scene);
 }
 
@@ -636,7 +674,7 @@ function draw8B(t, x, s, at) {
   const jShaken = `<g transform="rotate(${r1(handShakeDeg)} 240 1310)">${j.svg}</g>`;
 
   // Split D.front into chair back (behind her hands, in front of Jack) and hanging lamp (top)
-  const chairBack = GR.clip("M-260,1380H720V2180H-260Z", D.front);
+  const chairBack = GR.clip("M-260,1380H720V2180H-260Z", remapIds(D.front, "cb8b"));
   const lampTop = GR.clip("M-260,-260H1340V760H-260Z", D.front);
 
   const [sx, sy] = shake(s, gAt, 8, 0.25);
