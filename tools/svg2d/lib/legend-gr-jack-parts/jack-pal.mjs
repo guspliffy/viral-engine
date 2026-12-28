@@ -6,8 +6,8 @@ const TV_BRIEF = {
   shirtTone2: '#a8928a',
   shirtShade: '#8a706b',
   shirtDeep: '#5f4b4e',
-  rim: '#bcd6fa',
-  rimHi: '#bcd6fa',
+  rim: '#a9c8f5',
+  rimHi: '#a9c8f5',
   skinLit: '#c78e7b',
   skinMid: '#bd8371',
   skinShade: '#8f5d52',
@@ -37,8 +37,11 @@ const safeId = (s) => String(s).replace(/[^a-zA-Z0-9_]/g, 'd');
 export function colours(r) {
   const { o } = r;
   const chair = o.pose === 'chair';
-  const a = clamp(o.light?.a ?? (o.mode === 'morning' ? 0 : chair || o.mode === 'tv' || o.mode === 'road' ? 1 : o.mode === 'dinner' ? 0.85 : 0));
-  const mode = o.mode ?? (a > 0.5 ? 'tv' : 'morning');
+  const tvPose = chair || o.pose === 'bent' || o.pose === 'kneel' || o.pose === 'floor';
+  const lap = o.pose === 'lap';
+  const table = o.pose === 'table';
+  const a = clamp(o.light?.a ?? (o.mode === 'morning' ? 0 : tvPose || o.mode === 'tv' || lap || o.mode === 'road' ? 1 : table || o.mode === 'dinner' ? 0.85 : 0));
+  const mode = o.mode ?? (lap ? 'road' : table ? 'dinner' : a > 0.5 ? 'tv' : 'morning');
   const m = JACK_MOODS[mode === 'warm' ? 'morning' : mode] ?? JACK_MOODS.morning;
   const useBlend = !o.mode;
   const blend = (c0, c1) => (useBlend ? color(c0, c1, a) : c1);
@@ -51,13 +54,13 @@ export function colours(r) {
   }
 
   // Exact B1b TV colours when in tv / chair-blend; warm stand-ruler palette in morning; mood-harmonised otherwise
-  const isTv = mode === 'tv' || useBlend;
-  const isStandMorning = !chair && mode === 'morning' && !useBlend;
-  const shirtLit = isTv ? blend(JACK_MOODS.morning.shirt.f, TV_BRIEF.shirtLit) : isStandMorning ? '#e2be98' : m.shirt.f;
-  const shirtHi = isTv ? blend(JACK_MOODS.morning.shirt.l, '#cab3a9') : isStandMorning ? '#efd2b2' : m.shirt.l;
-  const shirtTone2 = isTv ? blend(color(JACK_MOODS.morning.shirt.f, JACK_MOODS.morning.shirt.d, 0.42), TV_BRIEF.shirtTone2) : isStandMorning ? '#cfa782' : color(m.shirt.f, m.shirt.d, 0.42);
-  const shirtShade = isTv ? blend(JACK_MOODS.morning.shirt.d, TV_BRIEF.shirtShade) : isStandMorning ? '#b68966' : m.shirt.d;
-  const shirtDeep = isTv ? blend('#8e7562', TV_BRIEF.shirtDeep) : isStandMorning ? '#8a6045' : color(m.shirt.d, '#241a24', 0.36);
+  const isTv = mode === 'tv' || (useBlend && !lap && !table);
+  const isStandMorning = !tvPose && !lap && !table && mode === 'morning' && !useBlend;
+  const shirtLit = isTv ? blend(JACK_MOODS.morning.shirt.f, TV_BRIEF.shirtLit) : table ? '#d0ac94' : isStandMorning ? '#e2be98' : m.shirt.f;
+  const shirtHi = isTv ? blend(JACK_MOODS.morning.shirt.l, '#cab3a9') : table ? '#e5c4a8' : isStandMorning ? '#efd2b2' : m.shirt.l;
+  const shirtTone2 = isTv ? blend(color(JACK_MOODS.morning.shirt.f, JACK_MOODS.morning.shirt.d, 0.42), TV_BRIEF.shirtTone2) : table ? '#ae8876' : isStandMorning ? '#cfa782' : color(m.shirt.f, m.shirt.d, 0.42);
+  const shirtShade = isTv ? blend(JACK_MOODS.morning.shirt.d, TV_BRIEF.shirtShade) : table ? '#846056' : isStandMorning ? '#b68966' : m.shirt.d;
+  const shirtDeep = isTv ? blend('#8e7562', TV_BRIEF.shirtDeep) : table ? '#5a3e3c' : isStandMorning ? '#8a6045' : color(m.shirt.d, '#241a24', 0.36);
 
   const skinLit = isTv ? blend(JACK_MOODS.morning.skin.f, TV_BRIEF.skinLit) : m.skin.f;
   const skinHi = isTv ? blend(JACK_MOODS.morning.skin.l, TV_BRIEF.skinHi) : m.skin.l;
@@ -73,20 +76,21 @@ export function colours(r) {
   const trHi = isTv ? blend(JACK_MOODS.morning.trouser.l, TV_BRIEF.trHi) : isStandMorning ? '#644432' : m.trouser.l;
   const trDeep = isTv ? blend(JACK_MOODS.morning.trouser.d, TV_BRIEF.trDeep) : isStandMorning ? '#2c1b16' : m.trouser.d;
 
-  // Standing suit uses exact B1b cloth #2a2226, folds #17121a, lit #3d3238; no sleeve shine
-  const suitLit = SUIT_B1B.cloth;
-  const suitHi = SUIT_B1B.lit;
-  const suitDeep = SUIT_B1B.fold;
-  const suitWet = null;
+  // Standing suit uses exact B1b cloth #2a2226, folds #17121a, lit #3d3238; soaked lap suit is wetter/darker
+  const suitLit = lap ? '#1e1c24' : SUIT_B1B.cloth;
+  const suitHi = lap ? '#3a3946' : SUIT_B1B.lit;
+  const suitDeep = lap ? '#0f0e15' : SUIT_B1B.fold;
+  const suitWet = lap ? '#a8c2dc' : null;
 
-  const rim = isTv ? blend('#fff0d6', TV_BRIEF.rim) : (m.shirt.rim ?? m.rim ?? '#f6ead8');
+  const rim = isTv ? blend('#fff0d6', TV_BRIEF.rim) : (table ? '#f7d9a4' : lap ? '#a8c2dc' : (m.shirt.rim ?? m.rim ?? '#f6ead8'));
   const rimHi = isTv ? blend('#fff8ea', TV_BRIEF.rimHi) : color(rim, '#ffffff', 0.45);
-  const rimOp = mode === 'morning' && !useBlend ? 0 : (useBlend ? clamp(a * 1.05) : (m.rim ? clamp(Math.max(a, 0.85)) : 0));
+  const rimOp = mode === 'morning' && !useBlend ? 0 : (useBlend ? clamp(a * 1.05) : (table || lap || m.rim ? clamp(Math.max(a, 0.85)) : 0));
 
   const hTag = (h) => (h?.at ? `${Math.round(h.at[0])}_${Math.round(h.at[1])}` : '0');
+  const pTag = (o.pose || 'st').slice(0, 2) + (o.to ? o.to.slice(0, 2) + n((o.mix || 0) * 100) : '');
   const id = 'jB' + safeId([
     n(o.x || 0), n(o.y || 0), n(o.k || 300), n(o.yaw || 0),
-    o.pose === 'chair' ? 'c' : 's', o.wear === 'suit' ? 'u' : 'h',
+    pTag, o.wear === 'suit' ? 'u' : 'h',
     mode[0], n(a * 100), lightSide > 0 ? 'r' : 'l', n((o.t || 0) * 30),
     hTag(o.handL), hTag(o.handR),
   ].join('_'));
@@ -100,14 +104,14 @@ export function colours(r) {
   const cx = lightSide > 0 ? '62%' : '38%';
   const skin = paint('skin', [[0, skinHi], [0.45, skinLit], [1, color(skinLit, skinShade, 0.55)]], `cx="${cx}" cy="28%" r="78%"`);
   // Chair shirt base is clean flat #bfa79d (with flat second tone #a8928a + solid #8a706b folds)
-  const shirt = chair && isTv
+  const shirt = tvPose && isTv
     ? shirtLit
     : paint('shirt', [[0, shirtHi], [0.55, shirtLit], [1, color(shirtLit, shirtShade, 0.48)]], `cx="${cx}" cy="34%" r="82%"`);
   const shirtFar = paint('shirtF', [[0, color(shirtLit, shirtShade, 0.35)], [0.7, shirtShade], [1, shirtDeep]], 'cx="50%" cy="40%" r="75%"');
   const trouser = paint('tr', [[0, trHi], [0.45, trLit], [1, trDeep]], `cx="${cx}" cy="35%" r="80%"`);
   const trouserFar = paint('trF', [[0, trLit], [0.6, color(trLit, trDeep, 0.55)], [1, trDeep]], 'cx="50%" cy="40%" r="75%"');
-  const suit = SUIT_B1B.cloth;
-  const suitFar = SUIT_B1B.far;
+  const suit = suitLit;
+  const suitFar = lap ? '#16141b' : SUIT_B1B.far;
   const tie = paint('tie', [[0, tieHi], [0.35, tieLit], [0.85, tieMid], [1, tieDeep]], `cx="${lightSide > 0 ? '72%' : '28%'}" cy="30%" r="82%"`);
   const shoe = o.wear === 'suit'
     ? paint('shoe', [[0, '#463a3e'], [0.45, '#2b2226'], [1, '#141016']], `cx="${cx}" cy="30%" r="78%"`)
@@ -123,7 +127,7 @@ export function colours(r) {
     belt: isStandMorning ? '#493125' : m.belt.f,
     beltDark: isStandMorning ? '#2b1b15' : m.belt.d,
     beltHi: isStandMorning ? '#644434' : m.belt.l,
-    buckle: isStandMorning ? '#5b3f30' : m.belt.buckle,
+    buckle: isStandMorning ? '#5b3f30' : tvPose ? '#6e533c' : m.belt.buckle,
     shoe, shoeSole: o.wear === 'suit' ? '#120e14' : m.shoe.sole,
     shoeHi: o.wear === 'suit' ? '#66565c' : m.shoe.l,
     shoeDark: o.wear === 'suit' ? '#17121a' : m.shoe.d,

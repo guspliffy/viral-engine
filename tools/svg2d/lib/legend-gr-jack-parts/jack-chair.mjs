@@ -46,16 +46,15 @@ const SLEEVE_R_FOLDS = [
   { pts: [[752, 1712], [780, 1662], [802, 1618]], w: 20 },
 ];
 
-// All 8 TV light shapes — TWICE AS WIDE, #bcd6fa
+// Point 0f: 7 single TV light streaks (<= 16 wide, >= 20 px cloth between them, #a9c8f5)
 const CHEST_LIGHTS = [
-  { pts: [[545, 1358], [642, 1412], [652, 1602]], w: 48, zone: 'chest' },
-  { pts: [[528, 1410], [648, 1522]], w: 40, bow: 14, zone: 'chest' },
-  { pts: [[556, 1534], [650, 1592]], w: 40, bow: 10, zone: 'chest' },
-  { pts: [[576, 1598], [692, 1662]], w: 36, bow: 12, zone: 'chest' },
-  { pts: [[686, 1348], [748, 1462], [784, 1512]], w: 68, zone: 'sleeveL' },
-  { pts: [[742, 1458], [724, 1524]], w: 28, bow: -6, zone: 'sleeveL' },
-  { pts: [[778, 1515], [852, 1546]], w: 48, bow: -10, zone: 'sleeveL' },
-  { pts: [[858, 1558], [916, 1590]], w: 40, bow: -8, zone: 'sleeveL' },
+  { pts: [[545, 1360], [638, 1408], [655, 1524]], w: 14, zone: 'chest' },
+  { pts: [[528, 1418], [614, 1512]], w: 12, bow: 10, zone: 'chest' },
+  { pts: [[556, 1544], [644, 1592]], w: 12, bow: 8, zone: 'chest' },
+  { pts: [[578, 1612], [686, 1666]], w: 10, bow: 8, zone: 'chest' },
+  { pts: [[692, 1350], [748, 1456], [778, 1502]], w: 16, zone: 'sleeveL' },
+  { pts: [[798, 1528], [852, 1548]], w: 14, bow: -6, zone: 'sleeveL' },
+  { pts: [[878, 1566], [916, 1590]], w: 12, bow: -5, zone: 'sleeveL' },
 ];
 
 function chairNeckAndCollar(c) {
@@ -152,23 +151,6 @@ function chairTorso(c) {
     [-20, 1260], [320, 1260], [295, 1375], [272, 1485], [308, 1615], [375, 1765], [-20, 1765],
   ], true, 'chest', 0.72), tone2, 0, ink, 1);
 
-  // Broad TV light planes FIRST (twice as wide, #bcd6fa) so crisp #8a706b folds cut cleanly across them!
-  if (c.rimOp > 0.02) {
-    inner += path(curve(c, [
-      [562, 1332], [656, 1330], [672, 1480], [662, 1624], [726, 1708], [716, 1768],
-      [632, 1694], [586, 1595], [560, 1485],
-    ], true, 'chest', 0.72), c.rim, 0, ink, 0.94 * c.rimOp);
-    for (const l of CHEST_LIGHTS.slice(0, mergeL ? 6 : 4)) {
-      const p = W(c, l.pts, l.zone);
-      inner += blade(p, pw(l.w), c.rim, 0.95 * c.rimOp, pw(l.bow || 0));
-    }
-    if (mergeL) {
-      inner += path(curve(c, [
-        [664, 1326], [705, 1344], [755, 1440], [802, 1502], [852, 1552], [794, 1582], [735, 1528], [712, 1422],
-      ], true, 'sleeveL', 0.72), c.rim, 0, ink, 0.95 * c.rimOp);
-    }
-  }
-
   // Common dark fold patches (#8a706b at 100%, NOT see-through) from which 3..5 fingers spread
   // 1) Left armpit common patch
   inner += path(curve(c, [
@@ -182,10 +164,6 @@ function chairTorso(c) {
   inner += path(curve(c, [
     [328, 1718], [442, 1692], [456, 1545], [516, 1605], [562, 1710], [556, 1756], [438, 1782], [340, 1752],
   ], true, 'chest', 0.72), shade, 0, ink, 1);
-  // 4) Right hip & armpit gather common patch
-  inner += path(curve(c, [
-    [624, 1678], [648, 1548], [668, 1612], [718, 1682], [734, 1755], [708, 1784], [642, 1732],
-  ], true, 'chest', 0.7), shade, 0, ink, 1);
 
   // Left sleeve drape folds (solid #8a706b at 100%)
   inner += blade(W(c, [[24, 1332], [88, 1445], [70, 1548]], 'sleeveR'), pw(30), shade, 1)
@@ -196,18 +174,19 @@ function chairTorso(c) {
   for (const f of CHEST_FOLDS) {
     inner += blade(W(c, f.pts, 'chest'), pw(f.w), shade, 1, pw(f.bow || 0));
   }
-  // Right upper sleeve folds (merged into same silhouette — no gap!)
+  // Right upper sleeve folds (merged into same silhouette — no dark patch at right armpit!)
   if (mergeL) {
     for (const f of SLEEVE_R_FOLDS.slice(0, 2)) {
       inner += blade(W(c, f.pts, 'sleeveL'), pw(f.w), shade, 1);
     }
   }
 
-  // Crisp bright TV light catches along lit belly & hip ridges (#bcd6fa)
+  // Point 0f: single crisp TV light streaks (#a9c8f5, <= 16 wide, >= 20 px cloth between them)
   if (c.rimOp > 0.02) {
-    inner += blade(W(c, [[370, 1608], [468, 1636]], 'chest'), pw(28), c.rim, 0.94 * c.rimOp)
-      + blade(W(c, [[452, 1666], [534, 1696]], 'chest'), pw(32), c.rim, 0.94 * c.rimOp)
-      + blade(W(c, [[664, 1688], [710, 1728], [716, 1764]], 'chest'), pw(30), c.rim, 0.94 * c.rimOp);
+    for (const l of CHEST_LIGHTS.slice(0, mergeL ? 5 : 4)) {
+      const p = W(c, l.pts, l.zone);
+      inner += blade(p, pw(l.w), c.rim, 0.95 * c.rimOp, pw(l.bow || 0));
+    }
   }
 
   // Left shoulder seam (exact TASK-JACK-4: 62,1325 · 120,1390 · 165,1490 · 167,1560)
@@ -236,7 +215,7 @@ function chairLeftRollAndHand(c) {
   let rolls = path(r1D, col, 14) + clip(c.id + 'crl1', r1D,
     path(curve(c, [[-8, 1572], [88, 1562], [186, 1608], [168, 1624], [88, 1600], [-8, 1618]], true, 'sleeveR'), tone2, 0, ink, 1)
     + blade(W(c, [[10, 1592], [94, 1576], [178, 1608]], 'sleeveR'), pw(24), shade, 1)
-    + (c.rimOp > 0.02 ? blade(W(c, [[56, 1546], [146, 1572], [188, 1612]], 'sleeveR'), pw(34), c.rim, 0.96 * c.rimOp) : ''));
+    + (c.rimOp > 0.02 ? blade(W(c, [[56, 1546], [146, 1572], [188, 1612]], 'sleeveR'), pw(12), c.rim, 0.92 * c.rimOp) : ''));
 
   // Second roll below it: 0,1610 · 90,1592 · 165,1615
   const r2D = curve(c, [[0, 1610], [90, 1592], [165, 1615], [174, 1625], [110, 1617], [46, 1646], [0, 1692]], true, 'sleeveR', 0.72);
@@ -257,7 +236,7 @@ function chairLeftRollAndHand(c) {
     + blade(W(c, [[418, 1812], [436, 1880]], 'handR'), pw(12), c.skinShade, 0.45);
   if (c.rimOp > 0.02) {
     hIn += band(W(c, [[155, 1618], [280, 1627], [360, 1680], [430, 1750], [456, 1826], [446, 1876]], 'handR'),
-      [0, pw(20), pw(24), pw(24), pw(18), 0], c.rim, 0.95 * c.rimOp);
+      [0, pw(8), pw(8), pw(8), pw(6), 0], c.rim, 0.92 * c.rimOp);
   }
   const hand = path(hD, c.skin, 14) + clip(c.id + 'chl', hD, hIn)
     + slit(c, [366, 1898], [345, 1772], 8, 'handR')
@@ -287,7 +266,7 @@ function chairRightRollAndHand(c) {
   }
   rIn += path(curve(c, [[708, 1648], [768, 1576], [850, 1550]], false, 'sleeveL'), 'none', 10, ink, 0.9);
   if (c.rimOp > 0.02) {
-    for (const l of CHEST_LIGHTS.slice(6, 8)) {
+    for (const l of CHEST_LIGHTS.slice(5, 7)) {
       const p = W(c, l.pts, 'sleeveL');
       rIn += blade(p, pw(l.w), c.rim, 0.96 * c.rimOp, pw(l.bow || 0));
     }
@@ -310,7 +289,7 @@ function chairRightRollAndHand(c) {
     + blade(W(c, [[924, 1806], [928, 1868]], 'handL'), pw(10), c.skinShade, 0.45);
   if (c.rimOp > 0.02) {
     hIn += band(W(c, [[848, 1610], [895, 1602], [938, 1622], [955, 1698], [961, 1786], [952, 1848]], 'handL'),
-      [0, pw(20), pw(24), pw(18), pw(14), 0], c.rim, 0.94 * c.rimOp);
+      [0, pw(8), pw(8), pw(8), pw(6), 0], c.rim, 0.92 * c.rimOp);
   }
   const rPt = W(c, [[908, 1780], [923, 1779], [938, 1782], [938, 1790], [923, 1787], [908, 1788]], 'handL');
   const rHi = W(c, [[912, 1782], [923, 1781], [935, 1784], [935, 1787], [923, 1785], [912, 1785]], 'handL');

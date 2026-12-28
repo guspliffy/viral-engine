@@ -104,9 +104,37 @@ function chairTie(c) {
 }
 
 function standTie(c) {
-  const { cs, tieOpt, tieSway, sPt } = c;
+  const { cs, sn, tieOpt, tieSway, sPt } = c;
   // Back view: blade is on front of chest, hidden behind torso
   if (cs < -0.22) return '';
+
+  // Point 0d: Side view (90, -90) — narrow tie band 14 px wide hanging in front of chest
+  if (Math.abs(cs) < 0.25) {
+    const fwd = sn >= 0 ? 1 : -1;
+    const py = (y, z = 'torso') => sPt(298, y, 0, z)[1];
+    const kPt = [fwd * 282, py(340, 'collar')];
+    const swx = tieSway * 0.3;
+    const sp = [
+      [fwd * 294, py(356, 'collar')],
+      [fwd * 362 + swx * 0.25, py(448)],
+      [fwd * 364 + swx * 0.65, py(565)],
+      [fwd * 356 + swx, py(654)],
+    ];
+    const tip = [fwd * 348 + swx, py(682)];
+    const hw = sw(7); // exact 14 px total width
+    const fEdge = sp.map(([x, y]) => [x + fwd * hw, y]);
+    const bEdge = sp.slice().reverse().map(([x, y]) => [x - fwd * hw, y]);
+    const bladeD = joinCurves([[bEdge[3], fEdge[0]], fEdge, [fEdge[3], tip], [tip, bEdge[0]], bEdge], true, 0.72);
+    const kD = spline([
+      [kPt[0] - fwd * sw(10), kPt[1] - sw(14)], [kPt[0] + fwd * sw(12), kPt[1] - sw(12)],
+      [kPt[0] + fwd * sw(10), kPt[1] + sw(16)], [kPt[0] - fwd * sw(10), kPt[1] + sw(16)],
+    ], true, 0.55);
+    let s = path(bladeD, c.tie, 11) + clip(c.id + 'stbs', bladeD,
+      blade(bEdge, sw(8), c.tieDeep, 0.8) + blade(fEdge, sw(5), c.tieHi, 0.55));
+    if (tieOpt.left) s += pulledBand(c, kPt, c.local(tieOpt.left), sw(12), sw(6), 'PSL');
+    if (tieOpt.right) s += pulledBand(c, kPt, c.local(tieOpt.right), sw(12), sw(6), 'PSR');
+    return s + path(kD, c.tie, 11);
+  }
 
   const sp = Math.max(0.24, cs);
   const kPt = c.at.knot;
@@ -170,7 +198,61 @@ function standTie(c) {
   return s;
 }
 
+function poseTie(c) {
+  const { tieOpt, at, poseKey: pk } = c;
+  const kPt = at.knot, tip = at.tieTip;
+  const v = sub(tip, kPt), l = len(v) || 1;
+  const u = unit(v), nrm = [-u[1], u[0]];
+  // Exact painting tie proportions (full widths in thousandths of k; blended smoothly across ground poses!)
+  const wS = pk?.wStand || 0, wB = pk?.wBent || 0, wK = pk?.wKneel || 0, wF = pk?.wFloor || 0;
+  const wSum = wS + wB + wK + wF;
+  let wU, wMax, kW, kH;
+  if (c.pose === 'lap') { wU = 124; wMax = 196; kW = 178; kH = 154; }
+  else if (c.pose === 'table') { wU = 90; wMax = 110; kW = 138; kH = 110; }
+  else if (wSum > 0.01) {
+    wU = (wS * 88 + wB * 132 + wK * 118 + wF * 144) / wSum;
+    wMax = (wS * 238 + wB * 192 + wK * 232 + wF * 258) / wSum;
+    kW = (wS * 190 + wB * 192 + wK * 178 + wF * 196) / wSum;
+    kH = (wS * 155 + wB * 136 + wK * 148 + wF * 166) / wSum;
+  } else { wU = 120; wMax = 215; kW = 182; kH = 148; }
+  const p = (t, w) => add(add(kPt, u, l * t), nrm, w);
+
+  let s = '';
+  if (tieOpt.left) s += pulledBand(c, add(kPt, nrm, -kW * 0.4), c.local(tieOpt.left), kH * 0.45, kH * 0.2, 'PL');
+  if (tieOpt.right) s += pulledBand(c, add(kPt, nrm, kW * 0.4), c.local(tieOpt.right), kH * 0.45, kH * 0.2, 'PR');
+
+  if (c.pose === 'table') {
+    const kD = spline([p(-0.18, -kW * 0.5), p(-0.22, kW * 0.5), p(0.22, kW * 0.42), p(0.24, -kW * 0.42)], true, 0.55);
+    const stub = spline([p(0.18, -wU * 0.5), p(0.18, wU * 0.5), p(1.0, wU * 0.65), p(1.0, -wU * 0.55)], true, 0.6);
+    return s + path(stub, c.tie, 12) + path(kD, c.tie, 13) + blade([p(0, -kW * 0.35), p(0.05, kW * 0.35)], kH * 0.22, c.tieDeep, 0.85);
+  }
+
+  const rEdge = [p(0.06, wU * 0.5), p(0.45, mix(wU, wMax, 0.48) * 0.5), p(0.87, wMax * 0.5)];
+  const lEdge = [p(0.87, -wMax * 0.5), p(0.45, -mix(wU, wMax, 0.48) * 0.5), p(0.06, -wU * 0.5)];
+  const bladeD = joinCurves([[lEdge[2], rEdge[0]], rEdge, [rEdge[2], tip], [tip, lEdge[0]], lEdge], true, 0.72);
+  const shOff = (q) => [q[0] - 16 * c.lightSide, q[1] + 12];
+  const shD = joinCurves([[shOff(lEdge[2]), shOff(rEdge[0])], rEdge.map(shOff), [shOff(rEdge[2]), shOff(tip)], [shOff(tip), shOff(lEdge[0])], lEdge.map(shOff)], true, 0.72);
+  s += path(shD, c.shirtDeep, 0, ink, 0.36);
+
+  let bIn = blade([p(0.08, 0), p(0.28, 0), p(0.45, 0)], wU * 0.36, c.tieDeep, 0.88)
+    + blade([p(0.14, -wU * 0.32), p(0.55, -wMax * 0.3), p(0.88, -wMax * 0.25)], wMax * 0.3, c.tieDeep, 0.78)
+    + blade([p(0.14, wU * 0.28), p(0.55, wMax * 0.28), p(0.86, wMax * 0.24)], wMax * 0.22, c.tieHi, 0.62);
+  if (c.rimOp > 0.02) bIn += blade([p(0.18, wU * 0.34), p(0.58, wMax * 0.34), p(0.86, wMax * 0.3)], wMax * 0.14, c.rim, 0.52 * c.rimOp);
+  s += path(bladeD, c.tie, 13) + clip(c.id + 'ptb', bladeD, bIn);
+
+  const kPts = [
+    add(add(kPt, u, -kH * 0.48), nrm, -kW * 0.54), add(add(kPt, u, -kH * 0.42), nrm, 0), add(add(kPt, u, -kH * 0.48), nrm, kW * 0.54),
+    add(add(kPt, u, kH * 0.48), nrm, kW * 0.36), add(add(kPt, u, kH * 0.56), nrm, 0), add(add(kPt, u, kH * 0.48), nrm, -kW * 0.36),
+  ];
+  const knotD = spline(kPts, true, 0.58);
+  const kIn = blade([add(kPt, nrm, -kW * 0.38), add(add(kPt, u, kH * 0.14), nrm, 0), add(kPt, nrm, kW * 0.38)], kH * 0.26, c.tieDeep, 0.85)
+    + blade([add(add(kPt, u, -kH * 0.22), nrm, -kW * 0.34), add(add(kPt, u, -kH * 0.2), nrm, kW * 0.34)], kH * 0.2, c.tieHi, 0.56);
+  return s + path(knotD, c.tie, 13) + clip(c.id + 'ptk', knotD, kIn);
+}
+
 export function drawTie(c) {
   if (!c.tieOn) return '';
-  return c.pose === 'chair' ? chairTie(c) : standTie(c);
+  if (c.pose === 'chair') return chairTie(c);
+  if (c.pose === 'stand' && !c.blendActive) return standTie(c);
+  return poseTie(c);
 }

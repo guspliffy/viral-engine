@@ -35,18 +35,17 @@ function projLegPt(c, px, py, cxRuler, zVal, rz) {
   return [xC + dir * hw, (py - 700) * 1000 / 210];
 }
 
+// Point 0a: 4 discrete drawn shoe views (front, 3/4, side, back/back-3/4), turned with a small squeeze.
+// Never mixes opposite-direction outlines; laces at ±45° lie cleanly over the sloping instep.
 function drawShoeOne(c, s) {
-  const { cs, sn, turn, shoe, shoeSole, shoeHi, shoeDark, rim, rimOp, lightSide } = c;
+  const { sn, shoe, shoeSole, shoeHi, shoeDark, rim, rimOp, lightSide } = c;
   const isR = s === 'R';
   const ank = isR ? c.ankleR : c.ankleL;
-  const back = cs < -0.15;
+  const yawN = (((c.o.yaw || 0) % 360) + 540) % 360 - 180;
+  const absY = Math.abs(yawN);
   const fwd = sn >= 0 ? 1 : -1;
-  const t = turn * turn;
-  const flipX = cs >= 0 ? 1 : -1;
 
-  // Exact B1b shoe contours in ruler offsets relative to each ankle (R=232,1650; L=356,1660)
-  // R: 105,1790 · 110,1765 · 185,1690 · 285,1700 · 283,1745 · 215,1775 · 190,1800
-  // L: 312,1685 · 390,1670 · 460,1765 · 463,1795 · 380,1800 · 335,1765 · 308,1745
+  // Exact B1b front shoe contours relative to each ankle (R=232,1650; L=356,1660)
   const faceR = [
     [-28, 2], [-47, 40], [-122, 115], [-127, 140], [-120, 150],
     [-42, 150], [-17, 125], [51, 95], [53, 50], [45, 2],
@@ -55,25 +54,58 @@ function drawShoeOne(c, s) {
     [-42, -5], [-44, 25], [-48, 85], [-21, 105], [24, 140],
     [107, 135], [104, 105], [34, 10], [36, -10],
   ];
-  const backPts = [
-    [-46, 0], [-52, 65], [-54, 125], [-38, 145], [0, 148],
-    [38, 145], [54, 125], [52, 65], [46, 0],
+  // Drawn 3/4 view (sleek low-cut Oxford collar scoop, roomy instep for spread laces)
+  const tqPts = [
+    [-36, 26], [-48, 68], [-50, 124], [-36, 144], [14, 142],
+    [74, 150], [126, 144], [134, 122], [114, 96], [70, 62], [38, 34], [24, 24],
   ];
+  // Drawn side profile (sleek low-cut Oxford)
   const sidePts = [
-    [-42, 0], [-54, 58], [-58, 124], [-48, 144], [6, 136],
-    [76, 148], [148, 142], [146, 112], [68, 46], [42, 0],
+    [-38, 26], [-52, 68], [-56, 126], [-44, 146], [8, 138],
+    [78, 148], [148, 142], [146, 114], [114, 88], [68, 56], [34, 28],
+  ];
+  // Drawn back-3/4 view (tapered ankle flaring smoothly to rounded heel, toe peeking at +x)
+  const bk34Pts = [
+    [-34, 22], [-48, 70], [-52, 126], [-38, 146], [10, 148],
+    [66, 146], [96, 134], [92, 110], [58, 72], [34, 22],
+  ];
+  // Drawn pure back view
+  const backPts = [
+    [-34, 22], [-46, 72], [-48, 126], [-36, 145], [0, 148],
+    [36, 145], [48, 126], [46, 72], [34, 22],
   ];
 
-  const baseFace = back ? backPts : (isR ? faceR : faceL);
-  const fPts = baseFace.map(([dx, dy]) => [dx * flipX, dy]);
-  const sPts = sidePts.map(([dx, dy]) => [dx * fwd, dy]);
-  const blended = fPts.map(([fx, fy], i) => {
-    const j = Math.round((i / (fPts.length - 1)) * (sPts.length - 1));
-    return [ank[0] + sw(mix(fx, sPts[j][0], t)), ank[1] + sw(mix(fy, sPts[j][1], t))];
-  });
+  let view, rawPts, sx, dirToe;
+  if (absY <= 22.5) {
+    view = 'front';
+    rawPts = isR ? faceR : faceL;
+    sx = 1 - 0.08 * (absY / 22.5);
+    dirToe = isR ? -1 : 1;
+  } else if (absY <= 67.5) {
+    view = 'tq';
+    rawPts = tqPts;
+    const turnout = (isR && fwd > 0) || (!isR && fwd < 0) ? 0.9 : 1.04;
+    sx = fwd * turnout * (1 - 0.08 * Math.abs(absY - 45) / 22.5);
+    dirToe = fwd;
+  } else if (absY <= 112.5) {
+    view = 'side';
+    rawPts = sidePts;
+    sx = fwd * (1 - 0.07 * Math.abs(absY - 90) / 22.5);
+    dirToe = fwd;
+  } else if (absY <= 157.5) {
+    view = 'bk34';
+    rawPts = bk34Pts;
+    sx = fwd * (1 - 0.08 * Math.abs(absY - 135) / 22.5);
+    dirToe = fwd;
+  } else {
+    view = 'back';
+    rawPts = backPts;
+    sx = 1 - 0.06 * ((180 - absY) / 22.5);
+    dirToe = isR ? 1 : -1;
+  }
 
-  const dShoe = spline(blended, true, 0.52);
-  const dirToe = back ? fwd : mix((isR ? -1 : 1) * flipX, fwd, t);
+  const pts = rawPts.map(([dx, dy]) => [ank[0] + sw(dx * sx), ank[1] + sw(dy)]);
+  const dShoe = spline(pts, true, 0.52);
 
   // Sole, crisp welt line, heel block & arch shadow
   const soleY = ank[1] + sw(124);
@@ -86,29 +118,35 @@ function drawShoeOne(c, s) {
       [ank[0] - dirToe * sw(18), ank[1] + sw(126)],
     ], sw(24), shoeDark, 0.78);
 
-  if (!back) {
-    // Classic Oxford eyestay seam, 4 crisp laces, curved toe-cap seam & bright specular light on cap
-    const lx0 = ank[0] + dirToe * sw(mix(isR ? 26 : 24, 34, t));
-    const lx1 = ank[0] + dirToe * sw(mix(isR ? 64 : 62, 78, t));
-    inner += path(`M${n(lx0 - dirToe * sw(14))},${n(ank[1] + sw(26))} Q${n(mix(lx0, lx1, 0.5) - dirToe * sw(16))},${n(ank[1] + sw(62))} ${n(lx1 - dirToe * sw(8))},${n(ank[1] + sw(94))}`, 'none', 7, ink, 0.75)
-      + path(`M${n(lx0 + dirToe * sw(14))},${n(ank[1] + sw(26))} Q${n(mix(lx0, lx1, 0.5) + dirToe * sw(16))},${n(ank[1] + sw(62))} ${n(lx1 + dirToe * sw(10))},${n(ank[1] + sw(94))}`, 'none', 7, ink, 0.75);
+  if (view === 'front' || view === 'tq' || view === 'side') {
+    const sc = Math.abs(sx);
+    const lx0 = ank[0] + dirToe * sw((view === 'front' ? 25 : view === 'tq' ? 24 : 32) * sc);
+    const lx1 = ank[0] + dirToe * sw((view === 'front' ? 63 : view === 'tq' ? 76 : 86) * sc);
+    const ly0 = ank[1] + sw(view === 'front' ? 30 : 44);
+    const ly1 = ank[1] + sw(view === 'front' ? 82 : 90);
+    const esW = sw(view === 'side' ? 10 : 14);
+    inner += path(`M${n(lx0 - dirToe * esW)},${n(ly0 - sw(4))} Q${n(mix(lx0, lx1, 0.5) - dirToe * esW)},${n(mix(ly0, ly1, 0.5))} ${n(lx1 - dirToe * esW * 0.7)},${n(ly1 + sw(6))}`, 'none', 7, ink, 0.75)
+      + path(`M${n(lx0 + dirToe * esW)},${n(ly0 - sw(4))} Q${n(mix(lx0, lx1, 0.5) + dirToe * esW)},${n(mix(ly0, ly1, 0.5))} ${n(lx1 + dirToe * esW * 0.7)},${n(ly1 + sw(6))}`, 'none', 7, ink, 0.75);
+    // Four distinct laces spaced cleanly along the sloping instep
     for (let i = 0; i < 4; i++) {
       const f = i / 3;
       const lx = mix(lx0, lx1, f);
-      const ly = ank[1] + sw(mix(32, 82, f));
-      inner += path(`M${n(lx - sw(15))},${n(ly - sw(3))} Q${n(lx)},${n(ly + sw(5))} ${n(lx + sw(15))},${n(ly - sw(2))}`, 'none', 9, ink, 0.92);
+      const ly = mix(ly0, ly1, f);
+      const lw = sw(view === 'side' ? 11 : 15);
+      inner += path(`M${n(lx - lw)},${n(ly - sw(3))} Q${n(lx)},${n(ly + sw(4))} ${n(lx + lw)},${n(ly - sw(2))}`, 'none', 8.5, ink, 0.92);
     }
-    const capX = ank[0] + dirToe * sw(mix(isR ? 80 : 76, 106, t));
+    const capX = ank[0] + dirToe * sw((view === 'front' ? 78 : view === 'tq' ? 96 : 108) * sc);
     const capY = ank[1] + sw(104);
-    inner += path(`M${n(capX - dirToe * sw(26))},${n(capY - sw(8))} Q${n(capX)},${n(capY - sw(18))} ${n(capX + dirToe * sw(28))},${n(capY + sw(16))}`, 'none', 9, ink, 0.85)
+    inner += path(`M${n(capX - dirToe * sw(24))},${n(capY - sw(8))} Q${n(capX)},${n(capY - sw(18))} ${n(capX + dirToe * sw(26))},${n(capY + sw(16))}`, 'none', 9, ink, 0.85)
       + blade([
-        [capX - dirToe * sw(14), capY + sw(8)],
-        [capX + dirToe * sw(14), capY + sw(6)],
-        [capX + dirToe * sw(36), capY + sw(14)],
+        [capX - dirToe * sw(12), capY + sw(8)],
+        [capX + dirToe * sw(12), capY + sw(6)],
+        [capX + dirToe * sw(32), capY + sw(14)],
       ], sw(16), shoeHi, 0.92);
   } else {
-    // Back heel counter seam
-    inner += path(`M${n(ank[0])},${n(ank[1] + sw(10))} L${n(ank[0])},${n(ank[1] + sw(122))}`, 'none', 8, ink, 0.72)
+    // Back / back-3/4 heel counter seam & welt curve
+    const seamX = view === 'bk34' ? ank[0] - dirToe * sw(26) : ank[0];
+    inner += path(`M${n(seamX)},${n(ank[1] + sw(10))} L${n(seamX - (view === 'bk34' ? dirToe * sw(6) : 0))},${n(ank[1] + sw(122))}`, 'none', 8, ink, 0.78)
       + path(`M${n(ank[0] - sw(46))},${n(ank[1] + sw(112))} Q${n(ank[0])},${n(ank[1] + sw(122))} ${n(ank[0] + sw(46))},${n(ank[1] + sw(112))}`, 'none', 8, ink, 0.75);
   }
   if (rimOp > 0.02) {
@@ -135,43 +173,45 @@ export function drawStandTrousers(c) {
   const deep = suit ? c.suitDeep : c.trDeep;
   const lit = suit ? c.suitHi : c.trHi;
 
-  // Pure side profile (|cs| < 0.25): far leg behind + ONE seamless near-leg-with-waist in front (still zero hip block!)
+  // Point 0d: Sculpted side profile (|cs| < 0.25): seat, knee slightly forward, calf back
   if (Math.abs(cs) < 0.25) {
     const fwd = sn >= 0 ? 1 : -1;
     const nearIsR = sn >= 0;
     const drawProfLeg = (isNear, legFill, tag) => {
-      const zOff = (isNear ? (nearIsR ? 1 : -1) : (nearIsR ? -1 : 1)) * 55 * fwd;
-      const topFront = isNear ? [fwd * sw(60), sw(18)] : [fwd * sw(40) + zOff, sw(210)];
-      const topBack = isNear ? [-fwd * sw(60), sw(18)] : [-fwd * sw(46) + zOff, sw(210)];
+      const zOff = (isNear ? (nearIsR ? 1 : -1) : (nearIsR ? -1 : 1)) * 62 * fwd;
+      const topFront = isNear ? [fwd * 272, sw(18)] : [fwd * 215 + zOff, sw(210)];
+      const topBack = isNear ? [-fwd * 205, sw(18)] : [-fwd * 235 + zOff, sw(210)];
       const frontEdge = [
         topFront,
-        [fwd * sw(66) + zOff * 0.4, sw(240)],
-        [fwd * sw(58) + zOff * 0.8, sw(585)],
-        [fwd * sw(46) + zOff * 0.7, sw(790)],
-        [fwd * sw(40) + zOff * 0.5, sw(955)],
+        [fwd * 296 + zOff * 0.35, sw(185)],
+        [fwd * 276 + zOff * 0.6, sw(380)],
+        [fwd * 312 + zOff * 0.8, sw(580)],
+        [fwd * 212 + zOff * 0.75, sw(780)],
+        [fwd * 176 + zOff * 0.6, sw(955)],
       ];
       const backEdge = [
-        [-fwd * sw(40) + zOff * 0.5, sw(955)],
-        [-fwd * sw(52) + zOff * 0.65, sw(790)],
-        [-fwd * sw(50) + zOff * 0.8, sw(585)],
-        [-fwd * sw(68) + zOff * 0.35, sw(240)],
+        [-fwd * 145 + zOff * 0.6, sw(955)],
+        [-fwd * 256 + zOff * 0.7, sw(740)],
+        [-fwd * 155 + zOff * 0.8, sw(585)],
+        [-fwd * 232 + zOff * 0.6, sw(430)],
+        [-fwd * 282 + zOff * 0.3, sw(255)],
+        [-fwd * 336 + zOff * 0.12, sw(135)],
         topBack,
       ];
       const dLeg = joinCurves([
         [topBack, topFront],
         frontEdge,
-        [frontEdge[4], [zOff * 0.5, sw(965)], backEdge[0]],
+        [frontEdge[5], [zOff * 0.6 + fwd * 15, sw(965)], backEdge[0]],
         backEdge,
       ], true, 0.74);
 
-      let inner = blade([backEdge[4], backEdge[3], backEdge[2], backEdge[1]], sw(28), deep, 0.82)
-        // Knee-back hollow creases & ankle break folds
-        + blade([[-fwd * sw(44) + zOff * 0.8, sw(560)], [zOff * 0.8, sw(595)], [-fwd * sw(40) + zOff * 0.8, sw(630)]], sw(16), deep, 0.85)
-        + blade([[fwd * sw(34) + zOff * 0.5, sw(890)], [-fwd * sw(24) + zOff * 0.5, sw(935)]], sw(14), deep, 0.85)
-        + blade([[-fwd * sw(30) + zOff * 0.5, sw(915)], [fwd * sw(26) + zOff * 0.5, sw(945)]], sw(12), deep, 0.78)
-        + blade([[fwd * sw(40) + zOff * 0.6, sw(180)], [fwd * sw(36) + zOff * 0.75, sw(585)], [fwd * sw(28) + zOff * 0.55, sw(930)]], sw(18), lit, suit ? 0.65 : 0.42);
+      let inner = blade([backEdge[5], backEdge[4], backEdge[3], backEdge[2], backEdge[1]], sw(28), deep, 0.8)
+        + blade([[-fwd * 148 + zOff * 0.8, sw(565)], [zOff * 0.8 + fwd * 30, sw(590)], [-fwd * 150 + zOff * 0.8, sw(625)]], sw(14), deep, 0.85)
+        + blade([[fwd * 160 + zOff * 0.6, sw(892)], [-fwd * 105 + zOff * 0.6, sw(935)]], sw(13), deep, 0.85)
+        + blade([[-fwd * 125 + zOff * 0.6, sw(915)], [fwd * 125 + zOff * 0.6, sw(945)]], sw(11), deep, 0.78)
+        + blade([[fwd * 210 + zOff * 0.5, sw(185)], [fwd * 215 + zOff * 0.75, sw(580)], [fwd * 125 + zOff * 0.6, sw(925)]], sw(18), lit, suit ? 0.65 : 0.42);
       if (isNear && c.info.R.inPocket && nearIsR) {
-        inner += path(spline([[fwd * sw(20), sw(24)], [fwd * sw(34), sw(105)], [fwd * sw(26), sw(165)]], false), 'none', 11, ink);
+        inner += path(spline([[fwd * 95, sw(24)], [fwd * 140, sw(105)], [fwd * 112, sw(165)]], false), 'none', 11, ink);
       }
       if (rimOp > 0.02 && !suit) {
         inner += blade(lightSide === fwd ? frontEdge : backEdge.slice().reverse(), sw(14), rim, 0.62 * rimOp);
@@ -247,9 +287,9 @@ export function drawStandTrousers(c) {
       + path(spline([fp(365, 730), fp(372, 1080), fp(370, 1600)], false, 0.7), 'none', 8, deep, 0.9)
       + path(spline([fp(338, 724), fp(342, 845)], false, 0.7), 'none', 7, deep, 0.72)
       + path(spline([fp(252, 724), fp(256, 835)], false, 0.7), 'none', 7, deep, 0.68);
-    // Two natural short folds at the crotch (asymmetric weight-bearing tension)
-    inner += blade([fp(293, 920), fp(266, 945), fp(244, 982)], sw(13), deep, 0.85)
-      + blade([fp(296, 916), fp(328, 902), fp(354, 916)], sw(13), deep, 0.85);
+    // Point 0e: two short clean lines at crotch (bird shape removed)
+    inner += path(spline([fp(292, 922), fp(268, 946)], false, 0.6), 'none', 7.5, deep, 0.88)
+      + path(spline([fp(298, 916), fp(326, 906)], false, 0.6), 'none', 7.5, deep, 0.88);
     // Pocket slash edge: exact B1b 195,718 over 180,755 to 152,815 (NO flap, NO fingers!)
     const pkLine = [outLeft[0], outLeft[1], outLeft[2]];
     inner += path(spline(pkLine, false, 0.7), 'none', 12, ink)
@@ -267,11 +307,11 @@ export function drawStandTrousers(c) {
     }
   }
 
-  // Two folds at each knee + two folds above each shoe (front & back!)
-  inner += blade([fp(162, 1252), fp(206, 1272), fp(248, 1264)], sw(15), deep, 0.86)
-    + blade([fp(166, 1306), fp(218, 1300), fp(266, 1312)], sw(14), deep, 0.82)
-    + blade([fp(322, 1250), fp(366, 1270), fp(410, 1262)], sw(15), deep, 0.86)
-    + blade([fp(322, 1304), fp(374, 1296), fp(418, 1308)], sw(14), deep, 0.82)
+  // Point 0e: one long soft fold from inner knee upwards, one short one below; two above each shoe
+  inner += blade([fp(276, 1296), fp(242, 1244), fp(212, 1185)], sw(12), deep, 0.38)
+    + blade([fp(274, 1324), fp(250, 1344), fp(230, 1358)], sw(8.5), deep, 0.66)
+    + blade([fp(318, 1290), fp(352, 1238), fp(382, 1182)], sw(12), deep, 0.38)
+    + blade([fp(318, 1320), fp(340, 1340), fp(360, 1354)], sw(8.5), deep, 0.66)
     + blade([fp(184, 1582), fp(226, 1606), fp(268, 1600)], sw(14), deep, 0.88)
     + blade([fp(188, 1624), fp(236, 1638), fp(278, 1634)], sw(13), deep, 0.84)
     + blade([fp(314, 1592), fp(356, 1612), fp(394, 1608)], sw(14), deep, 0.88)
@@ -289,8 +329,10 @@ export function drawStandTrousers(c) {
 export function drawStandBelt(c) {
   if (c.wear !== 'shirt') return '';
   const { cs, sn, sSlice, sPt } = c;
-  const [tL, tR] = sSlice(192, 402, 682, sw(50), 0, 'leg');
-  const [bL, bR] = sSlice(192, 402, 718, sw(50), 0, 'leg');
+  const sideProf = Math.abs(cs) < 0.25;
+  const fwd = sn >= 0 ? 1 : -1;
+  const [tL, tR] = sideProf ? [[-fwd * 205, sw(-18)], [fwd * 272, sw(-18)]] : sSlice(192, 402, 682, sw(50), 0, 'leg');
+  const [bL, bR] = sideProf ? [[-fwd * 205, sw(18)], [fwd * 272, sw(18)]] : sSlice(192, 402, 718, sw(50), 0, 'leg');
   const tM = [(tL[0] + tR[0]) * 0.5, tL[1] + sw(3)];
   const bM = [(bL[0] + bR[0]) * 0.5, bL[1] + sw(3)];
 

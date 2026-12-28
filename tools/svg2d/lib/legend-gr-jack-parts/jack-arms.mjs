@@ -1,4 +1,4 @@
-import { ink, rad, n, xy, oval, path, place, spline, clip } from '../legend-gr-nell/ink.mjs';
+import { ink, rad, n, xy, mix, oval, path, place, spline, clip } from '../legend-gr-nell/ink.mjs';
 import { add, sub, unit, len, rot, sw } from './jack-rig.mjs';
 import { blade, band, joinCurves, mid } from './jack-pal.mjs';
 
@@ -49,8 +49,14 @@ export function sleeveGeometry(c, b) {
       const inner = [bPt(S, E, outU, 0.11, -sw(20)), bPt(S, E, outU, 0.50, -sw(39)), bPt(S, E, outU, 0.89, -sw(41)), bPt(S, E, outU, 1.04, -sw(47))];
       return { outer, inner, outU, outL, sd };
     }
-    const outer = [bPt(S, E, outU, -0.09, sw(16)), bPt(S, E, outU, 0.04, sw(32)), bPt(S, E, outU, 0.48, sw(35)), bPt(S, E, outU, 0.88, sw(40)), bPt(S, E, outU, 0.99, sw(34))];
-    const inner = [bPt(S, E, outU, 0.10, -sw(20)), bPt(S, E, outU, 0.48, -sw(36)), bPt(S, E, outU, 0.88, -sw(44)), bPt(S, E, outU, 0.98, -sw(42))];
+    // Point 0b: bent elbow is 100% cloth, extending past E along forearm smoothly inside rolled cuff
+    const dotUV = uDir[0] * vDir[0] + uDir[1] * vDir[1];
+    const bend = Math.max(0, 1 - dotUV);
+    const outCap = add(add(E, uDir, sw(10 + 10 * bend)), outU, sw(28));
+    const cuffOut = add(add(E, vDir, sw(18)), outL, sw(30));
+    const cuffIn = add(add(E, vDir, sw(18)), outL, -sw(30));
+    const outer = [bPt(S, E, outU, -0.09, sw(16)), bPt(S, E, outU, 0.04, sw(32)), bPt(S, E, outU, 0.48, sw(35)), bPt(S, E, outU, 0.86, sw(36)), outCap, cuffOut];
+    const inner = [bPt(S, E, outU, 0.10, -sw(20)), bPt(S, E, outU, 0.48, -sw(34)), bPt(S, E, outU, 0.84, -sw(36)), cuffIn];
     return { outer, inner, outU, outL, sd };
   }
   if (!manual && b.s === 'R') {
@@ -99,7 +105,7 @@ export function shirtRoll(c, b) {
     hiPts = mapRoll([[82, 592], [126, 584], [164, 598]], rE, rW, -1);
     lipPts = mapRoll([[72, 655], [110, 632], [160, 655]], rE, rW, -1);
     borePts = mapRoll([[72, 655], [110, 632], [160, 655], [156, 668], [114, 660], [82, 668]], rE, rW, -1);
-  } else {
+  } else if (!manual && b.s === 'L') {
     // Exact B1b right roll: 420,705 · 432,645 · 480,635 · 528,660 · 525,712 · 490,692 · 435,705
     const rE = [476, 626], rW = [448, 864];
     poly = mapRoll([[420, 705], [432, 645], [480, 635], [528, 660], [525, 712], [490, 692], [435, 705]], rE, rW, 1);
@@ -107,6 +113,14 @@ export function shirtRoll(c, b) {
     hiPts = mapRoll([[444, 648], [484, 642], [520, 662]], rE, rW, 1);
     lipPts = mapRoll([[435, 705], [490, 692], [525, 712]], rE, rW, 1);
     borePts = mapRoll([[435, 705], [490, 692], [525, 712], [504, 722], [472, 718], [438, 716]], rE, rW, 1);
+  } else {
+    // Point 0b: manual/bent cuff sits cleanly on forearm right below E, overlapping cloth sleeve >= 12 px
+    const mp = (al, ac) => add(add(E, vDir, sw(al)), outL, sw(ac));
+    poly = [mp(48, -38), mp(-8, -40), mp(-16, 0), mp(-6, 40), mp(50, 38), mp(38, 0), mp(48, -36)];
+    midCrease = [mp(20, -38), mp(10, 0), mp(22, 38)];
+    hiPts = [mp(-4, -30), mp(-11, 0), mp(-2, 30)];
+    lipPts = [mp(48, -36), mp(38, 0), mp(50, 38)];
+    borePts = [mp(48, -36), mp(38, 0), mp(50, 38), mp(58, 20), mp(52, 0), mp(56, -20)];
   }
 
   const dRoll = spline(poly, true, 0.84);
@@ -293,16 +307,19 @@ export function manualLowerArm(c, b) {
     return place(path(hShape, skin, 13) + hand.s, W[0], W[1], flip, 1, a / rad);
   }
 
-  const shape = `M${q(1, -124)} C${q(0.72, -142)} ${q(0.46, -108)} ${q(z, -98)} C${q(z * 0.42, -96)} -98 -40 -98 0 `
+  // Point 0b: start bare forearm strictly INSIDE the cuff bore (never bulging past elbow E)
+  const tTop = Math.max(0.55, 1 - sw(28) / (l || 1));
+  const tMid = mix(z, tTop, 0.56);
+  const shape = `M${q(tTop, -118)} C${q(tMid, -126)} ${q(0.46, -104)} ${q(z, -98)} C${q(z * 0.42, -96)} -98 -40 -98 0 `
     + hand.d
-    + ` C98 -40 ${q(z * 0.44, 98)} ${q(z, 98)} C${q(0.46, 106)} ${q(0.74, 138)} ${q(1, 124)} Q${q(1.12, 0)} ${q(1, -124)}Z`;
+    + ` C98 -40 ${q(z * 0.44, 98)} ${q(z, 98)} C${q(0.46, 104)} ${q(tMid, 124)} ${q(tTop, 118)} Q${q(tTop * 0.96, 0)} ${q(tTop, -118)}Z`;
   const innerSign = (N[0] * flip * Math.cos(a) - N[1] * Math.sin(a)) * lightSide >= 0 ? 1 : -1;
   const shSign = -innerSign;
   let s = path(shape, skin, 13)
-    + path(`M${q(0.99, 118 * shSign)} C${q(0.72, 134 * shSign)} ${q(0.45, 100 * shSign)} ${q(z, 90 * shSign)} Q${q(0.48, 66 * shSign)} ${q(0.72, 92 * shSign)} L${q(0.98, 96 * shSign)}Z`, skinShade, 0, ink, 0.65)
-    + path(`M${q(1, -118)} Q${q(0.92, -12)} ${q(0.99, 118)} Q${q(0.86, 36)} ${q(0.93, -118)}Z`, skinShade, 0, ink, 0.56);
+    + path(`M${q(tTop, 114 * shSign)} C${q(tMid, 120 * shSign)} ${q(0.45, 98 * shSign)} ${q(z, 90 * shSign)} Q${q(0.48, 66 * shSign)} ${q(tMid, 88 * shSign)} L${q(tTop, 92 * shSign)}Z`, skinShade, 0, ink, 0.65)
+    + path(`M${q(tTop, -114)} Q${q(tTop * 0.92, -12)} ${q(tTop, 114)} Q${q(tTop * 0.86, 36)} ${q(tTop * 0.93, -114)}Z`, skinShade, 0, ink, 0.56);
   if (rimOp > 0.02) {
-    s += path(`M${q(0.98, 118 * innerSign)} C${q(0.74, 132 * innerSign)} ${q(0.46, 98 * innerSign)} ${q(z, 90 * innerSign)} Q${q(0.54, 82 * innerSign)} ${q(0.8, 106 * innerSign)} L${q(0.98, 108 * innerSign)}Z`, rimHi, 0, ink, 0.82 * rimOp);
+    s += path(`M${q(tTop, 114 * innerSign)} C${q(tMid, 120 * innerSign)} ${q(0.46, 98 * innerSign)} ${q(z, 90 * innerSign)} Q${q(0.54, 82 * innerSign)} ${q(tMid, 102 * innerSign)} L${q(tTop, 104 * innerSign)}Z`, rimHi, 0, ink, 0.82 * rimOp);
   }
   return place(s + hand.s, W[0], W[1], flip, 1, a / rad);
 }

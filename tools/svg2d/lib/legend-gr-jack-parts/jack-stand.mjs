@@ -24,63 +24,39 @@ function standNeckAndCollar(c) {
   const backD = spline([cbL, [cbL[0] + sw(8), cbMid[1] + sw(4)], cbMid, [cbR[0] - sw(8), cbMid[1] + sw(4)], cbR, [cbMid[0], cbL[1] + sw(16)]], true, 0.65);
   const back = path(backD, suit ? c.suitDeep : c.shirtShade, 11);
 
-  // Short slim neck rising from inside collar (y=325) up behind chin/jaw (y=222)
+  // Short slim neck: Point 0c — never drops a triangle of skin below collar from side or behind!
+  const sideProf = Math.abs(cs) <= 0.28;
+  const backView = cs < -0.28;
   const [nkTL, nkTR] = sSlice(258, 336, 224, sw(34), 20, 'collar');
-  const [nkBL, nkBR] = sSlice(254, 342, 314, sw(38), 10, 'collar');
-  const nkBot = sPt(298, 348, 220, 'collar');
+  const [nkBL, nkBR] = sSlice(254, 342, sideProf || backView ? 290 : 314, sw(38), 10, 'collar');
+  const nkBot = sPt(298, sideProf || backView ? 296 : (cs < 0.72 ? 326 : 346), sideProf || backView ? 0 : 220, 'collar');
   const nkD = joinCurves([[nkTL, nkTR], [nkTR, nkBR], [nkBR, nkBot, nkBL], [nkBL, nkTL]], true, 0.7);
-  let nkIn = path(spline([
-    [nkTL[0] - sw(6), nkTL[1]], [nkTR[0] + sw(6), nkTR[1]],
-    [nkTR[0] + sw(4), neck[1] + sw(16)], [neck[0], neck[1] + sw(28)], [nkTL[0] - sw(4), neck[1] + sw(16)],
-  ], true, 0.6), c.skinShade, 0, ink, 0.88)
-    + blade([sPt(274, 260, 140, 'collar'), sPt(295, 310, 180, 'collar')], sw(12), c.skinShade, 0.65);
-  if (rimOp > 0.02) {
-    const rx = lightSide > 0 ? nkTR : nkTL, rb = lightSide > 0 ? nkBR : nkBL;
-    nkIn += blade([[rx[0] - lightSide * sw(4), rx[1] + sw(8)], [rb[0] - lightSide * sw(4), rb[1]]], sw(10), rim, 0.8 * rimOp);
-  }
+  let nkIn = path(spline([[nkTL[0] - sw(6), nkTL[1]], [nkTR[0] + sw(6), nkTR[1]], [nkTR[0] + sw(4), neck[1] + sw(16)], [neck[0], neck[1] + sw(28)], [nkTL[0] - sw(4), neck[1] + sw(16)]], true, 0.6), c.skinShade, 0, ink, 0.88)
+    + blade([sPt(274, 260, 140, 'collar'), sPt(295, 294, 180, 'collar')], sw(12), c.skinShade, 0.65);
+  if (rimOp > 0.02) { const rx = lightSide > 0 ? nkTR : nkTL, rb = lightSide > 0 ? nkBR : nkBL; nkIn += blade([[rx[0] - lightSide * sw(4), rx[1] + sw(8)], [rb[0] - lightSide * sw(4), rb[1]]], sw(10), rim, 0.8 * rimOp); }
   let s = path(nkD, c.skin, 12) + clip(c.id + 'snk', nkD, nkIn);
 
-  if (cs >= -0.18) {
-    const sp = Math.max(0.28, cs);
-    const cp = (px, py, z = 290) => {
-      const cx = 298;
-      const dx = (px - cx) * (cs > 0.28 ? 1 : sp / Math.max(0.01, Math.abs(cs)));
-      return sPt(cx + (cs > 0.28 ? px - cx : (px - cx) * 0.28), py, z, 'collar');
-    };
-    if (openSuit) {
-      // Suit open white collar (exact B1b: starts at 250,265 and 350,265, snugger warm neck opening)
-      s += path(spline([cp(264, 274, 250), cp(298, 366, 280), cp(332, 274, 250)], true, 0.45), c.skin, 0)
-        + blade([cp(268, 284, 255), cp(286, 332, 270), cp(298, 364, 280)], sw(10), c.skinShade, 0.65);
-      const wL = [cp(250, 265, 220), cp(274, 304, 290), cp(254, 344, 310), cp(238, 302, 240)];
-      const wR = [cp(350, 265, 220), cp(324, 304, 290), cp(344, 342, 310), cp(360, 302, 240)];
-      s += path(spline(wL, true, 0.38), c.shirt, 11)
-        + blade([wL[1], wL[2]], sw(8), c.shirtShade, 0.72)
-        + path(spline(wR, true, 0.38), c.shirt, 11)
-        + blade([wR[1], wR[2]], sw(8), c.shirtShade, 0.72);
-    } else {
-      // Shirt collar wings hugging tie knot snugly (meeting shoulders cleanly at 245,298 and 370,295)
-      const wL = [cp(252, 272, 240), cp(290, 326, 320), cp(250, 352, 310), cp(236, 302, 240)];
-      const wR = [cp(348, 272, 240), cp(310, 326, 320), cp(348, 350, 310), cp(364, 300, 240)];
-      s += path(spline(wL, true, 0.4), c.shirt, 12)
-        + blade([wL[1], wL[2]], sw(9), c.shirtShade, 0.72)
-        + path(spline(wR, true, 0.4), c.shirt, 12)
-        + blade([wR[1], wR[2]], sw(9), c.shirtShade, 0.72);
-    }
+  if (sideProf) {
+    const fwd = sn >= 0 ? 1 : -1, fy = (py) => sPt(298, py, 0, 'collar')[1];
+    const bandPts = [[-fwd * 142, fy(272)], [fwd * 185, fy(292)], [fwd * 238, fy(318)], [-fwd * 150, fy(304)]];
+    const leafPts = [[-fwd * 144, fy(276)], [fwd * 85, fy(296)], [fwd * 255, fy(344)], [fwd * 142, fy(326)], [-fwd * 154, fy(312)]];
+    const leafCol = suit && !openSuit ? c.suit : c.shirt, leafSh = suit && !openSuit ? c.suitDeep : c.shirtShade;
+    s += path(spline(bandPts, true, 0.5), suit ? c.shirt : c.shirtShade, 10) + path(spline(leafPts, true, 0.48), leafCol, 12) + blade([leafPts[4], leafPts[3], leafPts[2]], sw(10), leafSh, 0.82);
+  } else if (!backView) {
+    const cp = (px, py, z = 290) => sPt(px, py, z, 'collar');
+    if (openSuit) s += path(spline([cp(264, 274, 250), cp(298, 356, 280), cp(332, 274, 250)], true, 0.45), c.skin, 0) + blade([cp(268, 284, 255), cp(286, 330, 270), cp(298, 354, 280)], sw(10), c.skinShade, 0.65);
+    const wL = openSuit ? [cp(250, 265, 220), cp(274, 304, 290), cp(254, 344, 310), cp(238, 302, 240)] : [cp(252, 272, 240), cp(290, 326, 320), cp(250, 352, 310), cp(236, 302, 240)];
+    const wR = openSuit ? [cp(350, 265, 220), cp(324, 304, 290), cp(344, 342, 310), cp(360, 302, 240)] : [cp(348, 272, 240), cp(310, 326, 320), cp(348, 350, 310), cp(364, 300, 240)];
+    s += path(spline(wL, true, 0.4), c.shirt, 12) + blade([wL[1], wL[2]], sw(9), c.shirtShade, 0.72) + path(spline(wR, true, 0.4), c.shirt, 12) + blade([wR[1], wR[2]], sw(9), c.shirtShade, 0.72);
   } else {
-    // Back collar wrapping short neck cleanly (no dark nape gap; hair covers upper half of neck)
-    const [tL, tR] = sSlice(248, 352, 272, sw(42), -8, 'collar');
-    const [bL, bR] = sSlice(236, 364, 312, sw(48), -10, 'collar');
-    const tM = sPt(298, 268, -260, 'collar');
-    const bM = sPt(298, 316, -280, 'collar');
+    const [tL, tR] = sSlice(244, 356, 266, sw(44), -8, 'collar'), [bL, bR] = sSlice(232, 368, 318, sw(50), -10, 'collar');
+    const tM = sPt(298, 264, -260, 'collar'), bM = sPt(298, 320, -280, 'collar');
     const colD = joinCurves([[tL, tM, tR], [tR, bR], [bR, bM, bL], [bL, tL]], true, 0.6);
     if (suit) {
-      const [sTL, sTR] = sSlice(254, 346, 260, sw(38), -6, 'collar');
-      const sTM = sPt(298, 258, -250, 'collar');
-      s += path(joinCurves([[sTL, sTM, sTR], [sTR, tR], [tR, tM, tL], [tL, sTL]], true, 0.6), c.shirt, 8)
-        + path(colD, c.suit, 11) + blade([bL, bM, bR], sw(10), c.suitDeep, 0.85);
-    } else {
-      s += path(colD, c.shirt, 11) + blade([bL, bM, bR], sw(10), c.shirtShade, 0.82);
+      const [sTL, sTR] = sSlice(250, 350, 256, sw(40), -6, 'collar'), sTM = sPt(298, 254, -250, 'collar');
+      s += path(joinCurves([[sTL, sTM, sTR], [sTR, tR], [tR, tM, tL], [tL, sTL]], true, 0.6), c.shirt, 8);
     }
+    s += path(colD, suit ? c.suit : c.shirt, 11) + blade([bL, bM, bR], sw(10), suit ? c.suitDeep : c.shirtShade, 0.85);
   }
   return { back, front: s };
 }
@@ -88,6 +64,20 @@ function standNeckAndCollar(c) {
 // Unified SHIRT torso + attached sleeves in ONE continuous outline (NO puff cap!)
 function standShirtUnified(c, mergeL, mergeR, geomL, geomR) {
   const { cs, sn, turn, lightSide, rim, rimOp, sPt, sSlice, tieOn } = c;
+  // Point 0d: Side view (90, -90): chest .62 k deep with curve, belly flatter, small of back hollow
+  if (Math.abs(cs) < 0.25) {
+    const fwd = sn >= 0 ? 1 : -1;
+    const py = (y, z = 'torso') => sPt(298, y, 0, z)[1];
+    const frontPts = [[fwd * 225, py(310, 'collar')], [fwd * 345, py(385)], [fwd * 368, py(450)], [fwd * 336, py(515)], [fwd * 284, py(585)], [fwd * 282, py(650)], [fwd * 272, py(682)]];
+    const backPts = [[-fwd * 205, py(682)], [-fwd * 176, py(590)], [-fwd * 242, py(485)], [-fwd * 252, py(385)], [-fwd * 148, py(292, 'collar')]];
+    const dSide = joinCurves([[backPts[4], frontPts[0]], frontPts, [frontPts[6], [fwd * 30, py(688)], backPts[0]], backPts], true, 0.72);
+    let sIn = blade([backPts[3], backPts[2], backPts[1], backPts[0]], sw(28), c.shirtShade, 0.72)
+      + blade([frontPts[6], [fwd * 40, py(668)], backPts[0]], sw(22), c.shirtShade, 0.78)
+      + blade([[fwd * 45, py(430)], [-fwd * 45, py(525)], [-fwd * 135, py(588)]], sw(14), c.shirtShade, 0.72)
+      + blade([[fwd * 240, py(560)], [fwd * 110, py(615)], [fwd * 20, py(668)]], sw(14), c.shirtShade, 0.68);
+    if (rimOp > 0.02) sIn += blade(lightSide === fwd ? frontPts.slice(1, 6) : backPts.slice(1, 4), sw(16), rim, 0.78 * rimOp);
+    return path(dSide, c.shirt, 13) + clip(c.id + 'ushs', dSide, sIn);
+  }
   const back = cs < -0.18;
 
   // Collar base corners & torso flank points (exact B1b at yaw=0; fuller profile chest/waist depth)
@@ -181,6 +171,19 @@ function standShirtUnified(c, mergeL, mergeR, geomL, geomR) {
 // Unified SUIT JACKET + attached sleeves in ONE continuous outline (EXACT B1b points & cloth #2a2226!)
 function standSuitUnified(c, mergeL, mergeR, geomL, geomR) {
   const { cs, sn, turn, sPt, sSlice } = c;
+  // Point 0d: Sculpted side profile suit jacket (.62 k+ chest, hollow back, hem over seat)
+  if (Math.abs(cs) < 0.25) {
+    const fwd = sn >= 0 ? 1 : -1;
+    const py = (y, z = 'torso') => sPt(298, y, 0, z)[1];
+    const frontPts = [[fwd * 238, py(300, 'collar')], [fwd * 356, py(388)], [fwd * 374, py(455)], [fwd * 345, py(530)], [fwd * 308, py(615)], [fwd * 304, py(750)], [fwd * 292, py(886)]];
+    const backPts = [[-fwd * 316, py(888)], [-fwd * 305, py(760)], [-fwd * 202, py(592)], [-fwd * 268, py(485)], [-fwd * 282, py(385)], [-fwd * 172, py(285, 'collar')]];
+    const dSide = joinCurves([[backPts[5], frontPts[0]], frontPts, [frontPts[6], [0, py(896)], backPts[0]], backPts], true, 0.72);
+    const sIn = blade([backPts[4], backPts[3], backPts[2], backPts[1]], sw(28), c.suitDeep, 0.9)
+      + blade([frontPts[1], frontPts[2], frontPts[3]], sw(22), c.suitHi, 0.62)
+      + path(spline([[fwd * 238, py(300, 'collar')], [fwd * 276, py(368)], [fwd * 252, py(385)], [fwd * 295, py(430)], [fwd * 305, py(575)]], false, 0.45), 'none', 10, ink)
+      + path(spline([[fwd * 40, py(706)], [fwd * 195, py(712)], [fwd * 192, py(736)], [fwd * 36, py(730)]], true, 0.25), c.suit, 9);
+    return path(dSide, c.suit, 13) + clip(c.id + 'usjs', dSide, sIn);
+  }
   const back = cs < -0.18;
 
   // Exact B1b suit silhouette anchors (fuller profile depth at ±90°)
@@ -318,8 +321,15 @@ export function drawStand(c, armArtFn, tieArt) {
 
   let rear = '', pocketSkin = '', nearFront = '', hands = '';
   const armOrder = c.sn > 0 ? ['L', 'R'] : sides;
+  // Point 0g: Crossed arms at chest height -> R hand tucks UNDER L's upper arm; L rests OVER R
+  const bothCross = armL.manual && armR.manual && isCrossing(c, armL) && isCrossing(c, armR) && Math.abs(c.cs) > 0.25;
 
-  for (const s of armOrder) {
+  if (bothCross) {
+    const aR = armArtFn(c, c.info.R, { openShoulder: true });
+    const aL = armArtFn(c, c.info.L, { openShoulder: true });
+    nearFront += aR.upper + aR.lower + aL.upper;
+    hands += aL.lower;
+  } else for (const s of armOrder) {
     const a = c.info[s];
     const isLeft = s === leftSide;
     const merged = isLeft ? mergeL : mergeR;

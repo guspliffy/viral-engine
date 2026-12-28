@@ -1,4 +1,5 @@
 import { clamp, mix, rad } from '../legend-gr-nell/ink.mjs';
+import { buildPoseRig } from './jack-poses-rig.mjs';
 
 export const add = ([x, y], [u, v], k = 1) => [x + u * k, y + v * k];
 export const sub = (p, q) => add(p, q, -1);
@@ -23,13 +24,13 @@ export const sw = (w) => (w * 1000) / SK;
 export const UPPER_LEN = 1220;
 export const LOWER_LEN = 1140;
 
-function parseHand(h) {
+export function parseHand(h) {
   if (!h) return null;
   if (Array.isArray(h)) return { at: h, pose: 'open', dir: null };
   return { at: h.at || null, pose: h.pose || 'limp', dir: h.dir ?? null };
 }
 
-function solveArm2Bone(S, W0, d, pose, manual, cs, sn, turn, upper, lower) {
+export function solveArm2Bone(S, W0, d, pose, manual, cs, sn, turn, upper, lower) {
   const v = sub(W0, S);
   const rawDist = len(v);
   const minDist = Math.abs(upper - lower) + 8;
@@ -44,13 +45,13 @@ function solveArm2Bone(S, W0, d, pose, manual, cs, sn, turn, upper, lower) {
 
   let pole = [outward * (320 - 180 * turn) - sn * 210, 960];
   if (!manual) pole = [d * cs * 260 - sn * 130, 1200];
+  else if (outward * v[0] < -180 && W0[1] < -200 && turn < 0.6) pole = [outward * 760, 240];
   else if (pose === 'grip') pole = [outward * 380 - sn * 150, 980];
   else if (pose === 'cup') pole = [outward * 215, 1080];
   else if (pose === 'limp') pole = [outward * 130, 980];
   else if (v[1] < -140 && Math.abs(v[0]) < 700) pole = [outward * 440, 860];
   else if (turn > 0.6) pole = d * sn > 0 ? [sn * 620, 160] : [sn * 440, 660];
 
-  // Exact Law-of-Cosines 2-bone IK so upper & lower arm lengths stay strictly constant
   const base = (dist * dist + upper * upper - lower * lower) / (2 * dist);
   const h = Math.sqrt(Math.max(0, upper * upper - base * base));
   const sideSign = (normal[0] * pole[0] + normal[1] * pole[1]) >= 0 ? 1 : -1;
@@ -58,7 +59,7 @@ function solveArm2Bone(S, W0, d, pose, manual, cs, sn, turn, upper, lower) {
   return { E, W, miss };
 }
 
-function handOffset(S, g, d, pose, dir, manual, cs) {
+export function handOffset(S, g, d, pose, dir, manual, cs) {
   const [dx, dy] = sub(g, S);
   const r = len([dx, dy]);
   const facing = cs >= 0 ? 1 : -1;
@@ -78,18 +79,21 @@ export function rig(o) {
   const origin = [o.x || 0, o.y || 0];
   const local = (p) => sub(p, origin).map((v) => (v * 1000) / k);
   const screen = (p) => add(origin, p, k / 1000);
-  const pose = o.pose === 'chair' ? 'chair' : 'stand';
-  const wear = o.wear === 'suit' ? 'suit' : 'shirt';
+  const pose = o.pose || 'stand';
+  const toPose = o.to || (typeof o.mix === 'object' ? o.mix?.to : null) || null;
+  const mixVal = clamp(typeof o.mix === 'object' ? (o.mix?.at ?? o.mix?.t ?? 0) : (o.mix ?? 0));
+  const blendActive = Boolean(toPose && toPose !== pose && mixVal > 0.001 && mixVal < 0.999);
+  const effPose = toPose && mixVal >= 0.999 ? toPose : pose;
+  const wear = o.wear === 'suit' || (!o.wear && effPose === 'lap') ? 'suit' : 'shirt';
   const angle = (o.yaw || 0) * rad;
   const sn = Math.sin(angle), cs = Math.cos(angle), turn = Math.abs(sn);
   const leanDeg = o.lean || 0;
   const slump = clamp(o.slump ?? 0);
   const breath = clamp(o.breath ?? 0);
   const tieOpt = o.tie || {};
-  const tieOn = wear === 'suit' ? tieOpt.on === true : tieOpt.on !== false;
+  const tieOn = wear === 'suit' && effPose !== 'lap' ? tieOpt.on === true : tieOpt.on !== false;
   const pull = clamp(tieOpt.pull ?? 0);
 
-  // Delayed follow-through sampled from o.past so shoulders & tie follow late
   const p14 = o.past ? o.past(0.14) : null;
   const p24 = o.past ? o.past(0.24) : null;
   const pullLate = p14 ? clamp(mix(p14.tie?.pull ?? pull, p24?.tie?.pull ?? pull, 0.45)) : pull;
@@ -98,16 +102,13 @@ export function rig(o) {
   const xPrev = p14?.x ?? origin[0];
   const tieSway = o.past ? limit(((xPrev - origin[0]) * 1000 / k) * 0.28 + (leanLate - leanDeg) * 7, -140, 140) : 0;
 
-  if (pose === 'chair') {
-    return buildChairRig({
-      o, k, origin, local, screen, pose, wear, angle, sn, cs, turn,
-      leanDeg, slump, breath, breathLate, tieOpt, tieOn, pull, pullLate, tieSway,
-    });
-  }
-  return buildStandRig({
-    o, k, origin, local, screen, pose, wear, angle, sn, cs, turn,
-    leanDeg, slump, breath, breathLate, tieOpt, tieOn, pull, pullLate, tieSway,
-  });
+  const ctx = {
+    o, k, origin, local, screen, pose: effPose, fromPose: pose, toPose, mixVal, blendActive,
+    wear, angle, sn, cs, turn, leanDeg, slump, breath, breathLate, tieOpt, tieOn, pull, pullLate, tieSway,
+  };
+  if (!blendActive && effPose === 'chair') return buildChairRig(ctx);
+  if (!blendActive && effPose === 'stand') return buildStandRig(ctx);
+  return buildPoseRig(ctx);
 }
 
 function buildChairRig(ctx) {
