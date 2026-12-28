@@ -25,8 +25,8 @@ function pendant(c){
   const motion=on?{x:here[0],y:here[1],roll:0}:swing(track,t)
   const k=o.k
   const roll=h.roll??(on?0:dir*49+motion.roll)
-  const x=h.x??(motion.x+k*(on?0:c.kneel?-.632:.985))
-  const y=h.y??(motion.y+k*(on?-.402:c.kneel?1.242:.79))
+  const x=h.x??(motion.x+k*(on?0:c.pulling?-.618:c.kneel?-.632:1.16))
+  const y=h.y??(motion.y+k*(on?-.402:c.pulling?1.224:c.kneel?1.242:.802))
   return {x,y,roll}
 }
 // Store long quadratic hair contours as relative spans. Coordinates are
@@ -42,29 +42,42 @@ function pack(svg){
     return s.trimEnd().replaceAll(' -','-')
   }).replace(/ d="([^"]+)"/g,(_,d)=>' d="'+d.replace(/[ ,]-/g,'-').replace(/ +([A-Za-z])/g,'$1')+'"')
 }
-function strap(from,to,slack){
-  const D=sub(to,from), v=unit(D), u=[-v[1],v[0]]
-  const pts=(w)=>[0,.25,.5,.75,1].map(t=>{
-    const p=add(add(from,D,t),[125*slack,300*slack],Math.sin(t*Math.PI))
-    return [...add(p,u,w),w===0?78:60]
-  })
-  return nib(pts(0),ink)+nib(pts(1),'#133034')+nib(pts(9).map(([x,y],i)=>[x,y,20-i*2]),'#265449')+nib(pts(21).map(([x,y],i)=>[x,y,6-i]),'#568462')
+function strap(c,to,slack){
+  const {neck,at,kneel}=c, shoulder=at.shoulderL
+  // The silk turns over the top of the sleeve before taking the load.
+  // Over the chair it hangs from the low side of the bow.
+  const ledge=kneel?add(at.collar,[-44,110]):add(shoulder,[193,-23])
+  const run=kneel?[at.collar,add(at.collar,[-32,49])]:
+    [add(neck,[167,61]),add(neck,[326,96]),add(shoulder,[10,-143]),add(shoulder,[101,-124]),add(shoulder,[168,-79])]
+  const drop=sub(to,ledge)
+  const points=[...run,ledge,...[.19,.6,1].map(t=>{
+    const p=add(ledge,drop,t)
+    return add([ledge[0]+drop[0]*t**3,p[1]],[125*slack,300*slack],Math.sin(t*Math.PI))
+  })]
+  const strip=(offset,width,col)=>nib(points.map((p,i)=>{
+    const u=unit(sub(points[Math.min(i+1,points.length-1)],points[Math.max(0,i-1)]))
+    return [...add(p,[-u[1],u[0]],offset),width*(i<run.length?.86:1)]
+  }),col)
+  return strip(0,77,ink)+strip(0,57,'#133034')+strip(8,24,'#265449')+strip(19,5,'#568462')
 }
 export function nell(o){
   const c=colours(rig(o)), h=o.head||{}, mode=h.mode||'off', on=mode==='on'
   const {screen,local,info}=c
   const at=Object.fromEntries(Object.entries(c.at).map(([key,p])=>[key,screen(p)]))
   const wrap=s=>s?'<g stroke-linecap="round" stroke-linejoin="round" transform="translate('+o.x+' '+o.y+') scale('+o.k/1000+')">'+s+'</g>':''
-  c.sway=o.past?(c.waist[0]-rig(o.past(.21)).waist[0])*.19+((o.past(.17).lean||0)-(o.lean||0))*2:0
+  c.sway=o.past&&!c.pulling?(c.waist[0]-rig(o.past(.21)).waist[0])*.19+((o.past(.17).lean||0)-(o.lean||0))*2:0
   const trunk=blouse(c,on,mode!=='off')
-  let rear='',near='',hands='',head='',behind=''
+  let rear='',near='',hands='',head='',behind='',cup=''
   for(const s of (c.sn>0?['L','R']:sides)){
-    const a=info[s], {upper,lower}=armArt(c,a)
+    const a=info[s], {upper,lower,hand}=armArt(c,a)
+    if(a.behind){rear+=upper+lower; hands+=hand; continue}
     if(a.far)rear+=upper
     else near+=upper
     if(a.far&&!a.manual)rear+=lower
     else if(a.manual)hands+=lower
     else near+=lower
+    if(a.pose==='cup'&&on)cup+=hand
+    else hands+=hand
   }
   if(mode!=='off'){
     const p=pendant(c), {x,y,roll}=p, yaw=h.yaw??(on?((o.yaw||0)+540)%360-180:2)
@@ -84,14 +97,14 @@ export function nell(o){
       const lerp=k=>left[k]+(right[k]-left[k])*(f-i)
       return {x:lerp('x'),y:lerp('y'),roll:lerp('roll')}
     }):undefined
-    const face=nellHead({...p,k:o.k,yaw,pitch:h.pitch||0,talk:h.talk||0,look,light:o.light,t:o.t,past,hair:'hang',ribbon:on?'joined':'none'})
+    const face=nellHead({...p,k:o.k,yaw,pitch:h.pitch||0,talk:h.talk||0,look,light:o.light,t:o.t,past,hair:'hang',bodyView:true,ribbon:on?'joined':'none'})
     for(const key of ['chin','mouth','eyeL','eyeR'])at[key]=face.at[key]
     if(on&&c.cs>0)behind=face.back
     else {
-      if(!on)head+=wrap(strap(c.at.collar,add(local(face.at.neck),[c.kneel?98:0,-75]),clamp(o.ribbon?.slack??0))+trunk.bow)
+      if(!on)head+=wrap(strap(c,add(local(face.at.neck),[c.kneel?98:0,-75]),clamp(o.ribbon?.slack??0))+trunk.bow)
       head+=face.back
     }
-    head+=face.front
+    head+=face.front+wrap(cup)
   }
   let back=behind+wrap('<defs>'+c.defs+'</defs>'+rear)
   const front=wrap(dress(c)+trunk.s+near+(on?trunk.bow:''))
