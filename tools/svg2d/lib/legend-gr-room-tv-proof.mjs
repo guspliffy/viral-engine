@@ -23,7 +23,8 @@ export function roomWithPart(t = 0) {
   const mgIdx = back.indexOf("mg");
   const mirClip = r.at?.mirror?.clipD;
   if (mgIdx > 0 && mirClip) {
-    const start = back.lastIndexOf("<path d=", back.lastIndexOf("M248.5,", mgIdx));
+    const anchor = back.lastIndexOf("M248.5,", mgIdx);
+    const start = anchor >= 0 ? back.lastIndexOf("<path d=", anchor) : -1;
     const endClip = back.lastIndexOf(mirClip);
     const end = endClip > start ? back.indexOf("/>", endClip) + 2 : -1;
     if (start >= 0 && end > start) back = back.slice(0, start) + mir.svg + back.slice(end);
@@ -31,6 +32,7 @@ export function roomWithPart(t = 0) {
   } else {
     back += mir.svg;
   }
+  // Remove old television completely from r.front before placing our televisionSet
   const front = r.front && r.tv && r.front.includes(r.tv)
     ? r.front.replace(r.tv, tv.svg)
     : (r.chairFront || "") + tv.svg;
@@ -60,9 +62,12 @@ export function draw(t = 0) {
       + cropPanel(full, [1240, 370, 296, 620], [550, 744, 512, 1148], "prA3");
   }
   if (t < 2) {
-    // Cut B: large television close-up with animated snow
+    // Cut B: double-size glass of television and mirror
     const full = roomWithPart(t);
-    return bg + cropPanel(full, [1240, 370, 296, 620], [90, 40, 900, 1840], "prB1");
+    return bg
+      + cropPanel(full, [1285, 425, 150, 305], [24, 30, 504, 1024], "prB1")
+      + cropPanel(full, [235, 65, 230, 255], [552, 30, 504, 560], "prB2")
+      + cropPanel(full, [1240, 370, 296, 620], [552, 614, 504, 1276], "prB3");
   }
   // Cut C: large mirror + two consecutive snow frames side by side
   const f1 = roomWithPart(t);
