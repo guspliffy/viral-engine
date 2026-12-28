@@ -148,7 +148,7 @@ sea(S(10), S(11), -31, { fi: 0.02, fo: 0.3 }); { const [a, z] = Q.go10; let i = 
 // ==== 11: only the tune; far below it the water, no danger
 sea(S(11), S(12), -44, { fi: 0.4, fo: 0.3, pre: "highpass=f=90," + LP(500), wall: null });
 // ==== 12: the glass goes through to the frame like a gun shot; water pours over the floorboards
-sea(S(12), Q.jump12, -31, { fi: 0.3, fo: 0.006 }); pane(S(12, 0.15), -17, 0, 0.2);
+sea(S(12), Q.jump12, -31, { fi: 0.3, fo: 0.006 }); pane(S(12, 0.15), -22, 0, 0.2);
 { const t = Q.jump12, [a, z] = Q.run12; one("fx:gun-glass", t, 1, 1.5, { fo: 0.6 }); one("glass-break", t, -9, 1.2, { take: 2, pre: rate(0.8), fo: 0.5, p: 0.3 }); one("fx:mast", t, -9, 0.6, { pre: rate(1.3), fo: 0.4 }); hit("jump12", t); one("water-leak-hiss", t + 0.12, -20, z - t - 0.12, { on: true, pre: HP + LP(5000), fi: 0.2, fo: 0.02, p: 0.3 });
   sea(t, z, -27, { fi: 0.2, fo: 0.01 }); one("fx:pour", a, -7, z - a, { on: true, fi: 0.01, fo: 0.02, p: 0.2 }); one("fx:boards", a, -8, z - a, { on: true, fi: 0.03, fo: 0.02, p: -0.2 }); one("water-gush", a, -13, z - a, { take: 2, on: true, pre: LP(3500), fi: 0.05, fo: 0.02 }); hit("run12", a); }
 // ==== 13: quiet: he snores, water drips, two kisses; the child stirs
