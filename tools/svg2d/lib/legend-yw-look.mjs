@@ -14,9 +14,9 @@ export const { mul, specks, cap, hatch, hand } = YK;
 export const INK = "#110c12", L = { orange: "#ff9a3c", core: "#ffe6a8", gold: "#ffc476", moon: "#b8d4ff", ice: "#d8ecff" };
 //            sky top, middle, low             field     stalk     stalkL    head      headL      room: multiply, towards, how much     people: multiply, towards, how much   rim        lamp
 const MO = {
-  night: ["#0a1030", "#14235c", "#2c4a92", "#0b1636", "#0a1024", "#1c3058", "#241830", "#4a3040", ["#ffe2bc", "#3a1c30", .12], ["#fff0dc", "#4a1c34", .06], "#8fb8f4", 1],
+  night: ["#070c20", "#0f1c42", "#21396e", "#0a1330", "#070c1c", "#1a2c4e", "#241830", "#4a3040", ["#ffe2bc", "#3a1c30", .12], ["#fff0dc", "#4a1c34", .06], "#8fb8f4", 1],
   morn:  ["#7d9cc8", "#c9cfdc", "#ffd8ac", "#a88a5c", "#8a6236", "#d0a058", "#6e4426", "#a87238", ["#eef0f8", "#6a78a8", .12], ["#fbf4f0", "#7088b8", .07], "#fff0d4", 0],
-  near:  ["#060a22", "#0e1a48", "#1e3676", "#08102a", "#070b1c", "#142444", "#200f20", "#481c2e", ["#f4bc88", "#1c0e28", .3], ["#ffe4c4", "#301430", .12], "#7ca8f0", .8],
+  near:  ["#060a22", "#0e1a48", "#1e3676", "#08102a", "#070b1c", "#142444", "#200f20", "#481c2e", ["#c89478", "#140a22", .36], ["#ffe4c8", "#301430", .1], "#7ca8f0", .8],
   stop:  ["#030a14", "#08202c", "#124650", "#06141c", "#040c12", "#0e2c34", "#160c14", "#34161e", ["#a8b8a4", "#0a1c28", .42], ["#e8e4cc", "#12303c", .17], "#8ce4e0", .35],
   after: ["#6c7cb4", "#a4b0d4", "#dcd8e4", "#7c7a94", "#585878", "#9490a8", "#54344a", "#806070", ["#b8c4e4", "#34407c", .26], ["#dfe4f6", "#3c4c88", .15], "#e4ecff", .1],
   y1:    ["#1c1a4c", "#54397c", "#c0688c", "#2c2048", "#241a38", "#54385c", "#4c2838", "#7c5048", ["#ffe0b8", "#402040", .12], ["#fff0dc", "#4a1c34", .06], "#ffc890", 1],
@@ -28,10 +28,10 @@ const MO = {
 const ROOM = { wall: "#c89a68", wallL: "#e4bc84", wallD: "#8a5c40", dado: "#3f7f78", dadoL: "#5da398", dadoD: "#285450", wood: "#6e4230", woodL: "#9c6644", woodD: "#3c2220", floor: "#8a6248", floorL: "#ac8260", floorD: "#543630", paper: "#ecd6a4", paperS: "#bc9a68", quiltA: "#b8567c", quiltB: "#3c7c94", quiltC: "#e0b458", quiltD: "#7c2c54", linen: "#ece0cc", linenS: "#b0a090", corn: "#f0b030", cornS: "#b06c1c", brick: "#9c6450", brickS: "#5c3830", brickD: "#643a34" };
 const PEOPLE = {
   skin: "#f3b98c", skinS: "#bd7058", skinL: "#ffd9ac", oskin: "#d99f76", oskinS: "#96594a", oskinL: "#f2c698", mskin: "#dca67c", mskinS: "#9a6050", mskinL: "#f2c89a", hair: "#1c141c", hairL: "#5a4a5c", grey: "#a8a4ac", greyS: "#6c6474", lip: "#b8584c",
-  mei: "#3a62a4", meiS: "#223c70", meiL: "#5c8acc", meiP: "#c8d8ec", gran: "#6a4068", granS: "#412440", granL: "#8c5c88", granP: "#c89cb4", tail: "#5c6470", tailS: "#383c48", tailL: "#828a94", blush: "#e0604c",
+  mei: "#3a62a4", meiS: "#223c70", meiL: "#5c8acc", meiP: "#c8d8ec", gran: "#7f7480", granS: "#4c4354", granL: "#a89aa4", granP: "#d0c0b8", tail: "#7a5a3c", tailS: "#4a3428", tailL: "#a07c54", blush: "#e0604c",
 };
 // he stays himself: these colours take the mood only a little
-const HIM = { fur: "#c8842c", furS: "#7c4418", furL: "#f0b858", furD: "#3c1e12", cream: "#ecd09a", red: "#b81c26", redS: "#6c0e1c", redL: "#e2443c", hat: "#4a4650", hatS: "#26232c", hatL: "#6e6a78", dead: "#cfc6b4", deadS: "#8a7c78", deadL: "#f0ead8", deadD: "#4c3c44", thread: "#120c10", tooth: "#d8c48c", toothS: "#94743c", gum: "#5c2430", hole: "#080508", paperE: "#f4ecd4" };
+const HIM = { fur: "#b5823f", furS: "#6e4524", furL: "#dcab62", furD: "#2e1a14", cream: "#d2b083", red: "#a82428", redS: "#5c121e", redL: "#cf4a3c", hat: "#5c4e46", hatS: "#2c2428", hatL: "#8a7868", dead: "#c6b4ac", deadS: "#83696e", deadL: "#efe0d0", deadD: "#46323e", hand: "#e6cbb4", handS: "#a07c74", ghost: "#8c8076", thread: "#120c10", tooth: "#d8c48c", toothS: "#94743c", gum: "#5c2430", hole: "#080508", paperE: "#f4ecd4" };
 export const Y = {}; export const MOODS = Object.keys(MO); let NOW = ["night", "night", 0];
 export function mood(a = "night", b = a, u = 0) {
   const A = MO[a], B = MO[b]; if (!A || !B) throw new Error(`yw look: no mood "${a}" / "${b}"`); u = clamp(u); NOW = [a, b, u]; OI.mood("lamp"); YK.mood("storm"); const M = (f) => (u <= 0 || a === b ? f(A) : u >= 1 ? f(B) : mix(f(A), f(B), u));

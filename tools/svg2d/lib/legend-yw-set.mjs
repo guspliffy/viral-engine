@@ -43,7 +43,7 @@ export function frost(x0, y0, x1, y1, a = 1, t = 0) {
 }
 const shadeIn = (x, y, r, c, a) => glow(x, y, r, c, a);
 export function pane(o = {}) {
-  const [x0, y0, x1, y1] = o.win ?? WIN, t = o.t ?? 0, lp = Y.lamp * YW.flick(t), W = 62, o1 = box(x0, y0, x1, y1); let s = clipTo(o1, (o.view ?? field({ t })) + (o.ice === 0 ? "" : frost(x0, y0, x1, y1, o.ice ?? 1, t)) + (o.on ?? ""));
+  const [x0, y0, x1, y1] = o.win ?? WIN, t = o.t ?? 0, lp = Y.lamp * YW.flick(t), W = 62, dk = Y.lamp > .5 ? .5 : 0, o1 = box(x0, y0, x1, y1); let s = clipTo(o1, (o.view ?? field({ t })) + (o.ice === 0 ? "" : frost(x0, y0, x1, y1, o.ice ?? 1, t)) + (o.on ?? ""));
   s += line(o1, 12, INK);
   // wall round the frame
   const hole = `M-300 -300H1400V2300H-300Z${box(x0 - W, y0 - W, x1 + W, y1 + W)}`; s += `<path d="${hole}" fill="${Y.wallD}" fill-rule="evenodd"/>`;
@@ -51,7 +51,8 @@ export function pane(o = {}) {
   s += lines([[[x0 + 3, y0], [x0 + 3, y1]], [[x1 - 3, y0], [x1 - 3, y1]]], 6, mix(Y.woodL, L.gold, .5 * lp), .8);
   // sill + the wall below
   const sy = y1 + W; s += rect(-300, sy + 60, 1700, 700, Y.wallD) + specks(-200, sy + 80, 1300, 2000, 60, 5, Y.wall, 16, .35) + plank(-60, sy - 6, 1140, sy + 70, 9, { n: 12 });
-  s += rect(-300, sy + 70, 1700, 26, INK, .5) + (lp > .05 ? `<g style="mix-blend-mode:screen">${glow(540, sy + 40, 760, "#ff8a28", .62 * lp, .5)}${glow(x0, y1 - 60, 330, "#ff7a20", .35 * lp, 1.5)}${glow(x1, y1 - 60, 330, "#ff7a20", .35 * lp, 1.5)}</g>` : "");
+  if (dk) s += `<path d="M-300 -300H1400V2300H-300Z${o1}" fill="#0c0612" fill-rule="evenodd" opacity="${dk}"/>`;
+  s += rect(-300, sy + 70, 1700, 26, INK, .5) + (lp > .05 ? `<g style="mix-blend-mode:screen">${glow(540, sy + 10, 700, "#ff8a28", .8 * lp, .42)}${glow(x0, y1 - 60, 330, "#ff7a20", .35 * lp, 1.5)}${glow(x1, y1 - 60, 330, "#ff7a20", .35 * lp, 1.5)}</g>` : "");
   return s;
 }
 export function print(x, y, S, a = 1, flip = false) { const e = flip ? -1 : 1, X = (u, v) => [x + e * u * S, y + v * S]; let d = cv([X(-.3, .1), X(-.32, -.22), X(-.1, -.4), X(.2, -.38), X(.34, -.12), X(.26, .24), X(0, .36), X(-.22, .3)]); for (const [u, v, g, l, w] of [[-.27, -.32, -104, .46, .15], [-.1, -.44, -95, .56, .16], [.08, -.45, -86, .54, .16], [.24, -.36, -74, .44, .15], [.36, .0, -30, .42, .16]]) d += brushD([X(u, v), X(u + Math.cos(g * D2R) * l * .5, v + Math.sin(g * D2R) * l * .5), X(u + Math.cos(g * D2R) * l, v + Math.sin(g * D2R) * l)], [w * S * .8, w * S, w * S * .85]); let dr = ""; for (const [u, v, l] of [[-.2, .3, .5], [.12, .34, .8], [.22, .2, .4]]) dr += brushD([X(u, v), X(u + .01, v + l * .6), X(u, v + l)], [.03 * S, .035 * S, .055 * S]); return grp(a, fillP(d, "#f4f8ff", .62) + fillP(dr, "#f4f8ff", .55) + fillP(cv([X(-.16, .06), X(-.14, -.14), X(.1, -.18), X(.16, .04), X(0, .18)]), Y.skyM, .35)); }
@@ -119,10 +120,12 @@ export function room(o = {}) {
   // brick bed with quilts
   s += bricks(880, 1230, 1400, fl + 60, Y.brick, Y.brickS) + plank(860, 1196, 1400, 1240, 8) + shp([[890, 1200], [900, 1130], [1010, 1100], [1190, 1096], [1400, 1110], [1400, 1200]], Y.quiltD ?? Y.wood, 5, brush([[900, 1160], [1100, 1130], [1400, 1140]], [8, 26, 8], Y.quiltA, .8) + brush([[900, 1190], [1100, 1176], [1400, 1180]], [6, 16, 6], Y.quiltC, .8), { cor: [0, 5] });
   // the open door leaf with the paper god, right at the wall on the left
-  s += planks(-190, 400, 400, fl + 24, 4, 31) + plank(-190, 470, 394, 510, 5, { c: Y.woodD }) + plank(-190, 1400, 394, 1440, 6, { c: Y.woodD }); const G = guard({ x: 170, y: 770, k: 92, holes: o.holes ?? 1, curl: .5 + .4 * Math.sin(t * 2.1) }); s += G.svg;
+  s += planks(-190, 400, 400, fl + 24, 4, 31) + plank(-190, 470, 394, 510, 5, { c: Y.woodD }) + plank(-190, 1400, 394, 1440, 6, { c: Y.woodD }); const G = guard({ x: 196, y: 880, k: 74, holes: o.holes ?? 1, curl: .5 + .4 * Math.sin(t * 2.1) }); s += G.svg;
   let bm = ""; bm += plank(-300, 96, 1400, 236, 13, { n: 14 }) + `<g opacity=".5">${rect(-300, 242, 1700, 46, "#120a12")}</g>`; bm += rect(-300, -300, 1700, 390, mix(Y.woodD, "#000000", .45)); for (let i = 0; i < 7; i++) bm += plank(-220 + i * 250, -300, -150 + i * 250, 92, i + 40, { c: Y.woodD, n: 4 });
   return { back: s, beam: bm, hand: G.hand, eyes: G.eyes, fl };
 }
+// its shadow on the wall, far too big (x, y = under the hat, k)
+export function bigShadow(x, y, k, t = 0, a = .5) { const X = (u, v) => [x + (u + .03 * Math.sin(t * 9 + v)) * k, y + v * k], d = cv([X(-1.9, .1), X(-.8, -.2), X(-.75, -1.1), X(0, -1.3), X(.7, -1.1), X(.8, -.25), X(1.8, -.5), X(3.4, -.6), X(4.6, .6), X(4.9, 3), X(4.4, 9), X(1.8, 9), X(2.2, 4), X(1.6, 5.4), X(1.2, 7), X(.9, 6.6), X(1.3, 3.4), X(.9, 1.8), X(-.2, 2), X(-.8, .9)]); return fillP(d, "#0a0510", a); }
 // ---------- three winters of one bench: n = 1, 2, 3 (things on the wall change, she does not)
 export function bench(o = {}) {
   const t = o.t ?? 0, n = o.n ?? 1, fl = 1650, b = [330, 330, 750, 760], view = field({ t, low: 640, moon: n === 1, near: 0 }); let s = clay(-300, -300, 1400, fl, 12) + rect(-300, 1260, 1700, fl - 1250, Y.dado) + specks(-300, 1280, 1400, fl, 40, 3, Y.dadoL, 26, .3) + rect(-300, 1254, 1700, 11, Y.dadoD);
