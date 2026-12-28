@@ -1,5 +1,5 @@
 # Mae Nak (Thailand): delivery, 28 Dec 2026
-WATCH: final/mae-nak-1.08x.mp4 (98.5 s, 1080x1920, 30 fps, subtitled, posted speed 1.08x). 1x file: final/mae-nak-1x.mp4. Clip folder: storyboards/series/legend/mae-nak. The film PR waits for "merge it".
+POST THIS FILE: final/mae-nak-v2-1.08x.mp4 (version 2, 28 Dec ~16:55 Berlin; version 1 = mae-nak-1.08x.mp4 is out of date) (98.5 s, 1080x1920, 30 fps, subtitled, posted speed 1.08x). Clip folder: storyboards/series/legend/mae-nak. The film PR waits for "merge it".
 Post text: POST-PACK.md. Not right next to Kuntilanak.
 
 ## Rating (second and last): place 3 of our unposted films, top group
@@ -8,6 +8,11 @@ Changed AFTER the rating, not judged again: all judges found seconds 8 to 10 (th
 
 ## Cover: cover/mae-nak-cover-9x16.jpg
 Painted whole in Codex, first try. Her face half alive, half dead, her hands stretch a white cord whose knots spell MAE NAK; the end is tied to the wrist of the man who runs to the temple. Title stands inside the profile grid.
+
+## Version 2 (Jonny 28 Dec 16:17: "the face of the wife is weird the mouth is open all the time and i think the other half of the afce could be more detailed and scary")
+- Her mouth is shut in a small smile and opens only to speak. The jaw falls only at "dead" (1 s), when her head has turned round, in the water, in the stare after it, in the chase and in her shadow while they laugh.
+- Dead half: cheek torn to the teeth, sunken eye with a loose lid, skin cracked like dry clay, bone at the temple, nose wing gone. No blood.
+- Two quiet cracks where the jaw falls. Farm safety check, frame check, limb gate and frame comparison run again: PASS. Not rated again (both ratings are used).
 
 ## Yours to judge by ear (nobody has listened yet)
 - Her lullaby: two notes at first, whole only while they laugh (~0:40), one note at "I know."
