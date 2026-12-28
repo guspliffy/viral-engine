@@ -55,121 +55,121 @@ const SILK = {
   greenEdge: "#74d4ac",
 };
 
-// ---- Nell: pale rose skin as in k1-first-v2 (cheek ~#c1a0a6), violet ONLY in shadow, blue ONLY in rim; 5-tone vivid copper hair; dusty pink dress; warm-white soaked satin wedding dress
+// ---- Nell: pale rose skin as in k1-first-v2 (cheek ~#c1a0a6) & target-nell-face (#d1a59d), violet ONLY in eye sockets & soft shadows, blue ONLY in rim; 5-tone vivid copper hair; warm dusty-rose dress; warm-white soaked satin wedding dress
 const NELL = {
-  nellSkin: "#cfafb5",
-  nellSkinL: "#ebd6da",
-  nellSkinS: "#8f6b86",
-  nellSkinD: "#5e405d",
-  nellHalf: "#261d36",
-  hollow: "#8a6384",
-  hollowD: "#58385a",
-  vein: "#5c4674",
-  veinR: "#66324c",
-  nellLip: "#74282e",
-  nellLipL: "#9c474c",
-  nellLipD: "#44141a",
-  eyeWhite: "#e8e2ea",
-  eyeShade: "#968aa6",
-  iris: "#c2c7d8",
-  irisL: "#eaeeff",
-  irisR: "#222338",
+  nellSkin: "#cc9fa0",
+  nellSkinL: "#e6c3be",
+  nellSkinS: "#946d7d",
+  nellSkinD: "#603e52",
+  nellHalf: "#261c32",
+  hollow: "#845d7c",
+  hollowD: "#523554",
+  vein: "#5c4268",
+  veinR: "#683048",
+  nellLip: "#76242a",
+  nellLipL: "#9e4448",
+  nellLipD: "#441218",
+  eyeWhite: "#e8e0e4",
+  eyeShade: "#96869c",
+  iris: "#c2c6d4",
+  irisL: "#eaeef8",
+  irisR: "#222134",
   cutEdge: "#5c1420",
-  cutSkin: "#a88a9a",
-  cutVoid: "#07060f",
+  cutSkin: "#ab8a92",
+  cutVoid: "#030207",
   // 5 copper tones + wet highlight (deep dark mahogany -> burnt sienna -> rich copper -> vivid orange-copper -> luminous amber-copper)
-  copD: "#3c1412",
-  copS: "#742618",
-  cop: "#b4431d",
-  copB: "#dc6428",
-  copL: "#f1924c",
-  copWet: "#fbe0c2",
-  // Dusty pink 1960 house dress (plain hem, black buttons, zero green)
-  pink: "#a66672",
-  pinkL: "#ca8a96",
-  pinkS: "#74404d",
-  pinkD: "#48222e",
-  stitch: "#cca0aa",
-  btn: "#161320",
-  btnL: "#524c68",
+  copD: "#3c1410",
+  copS: "#742516",
+  cop: "#b6421b",
+  copB: "#de6426",
+  copL: "#f29248",
+  copWet: "#fbe0c0",
+  // Dusty pink 1960 house dress as in k1-first-v2 (#bd9590, plain hem, black buttons, zero green)
+  pink: "#bd8d89",
+  pinkL: "#d6aaa5",
+  pinkS: "#8a5a59",
+  pinkD: "#583335",
+  stitch: "#deb8b3",
+  btn: "#16121c",
+  btnL: "#52495e",
   // Wedding night: heavy soaked WARM WHITE satin (contrasts clearly against Nell's pale rose skin & Jack's muted skin), real tulle veil, dark road mud at hem
   satin: "#f3ead6",
   satinL: "#fffcf2",
-  satinS: "#b5a38e",
-  satinD: "#736355",
-  veil: "#e6e8f2",
-  veilS: "#949ab2",
-  mud: "#3e2a22",
-  mudL: "#66483c",
-  mudD: "#201413",
+  satinS: "#b8a48c",
+  satinD: "#756252",
+  veil: "#ebe8ee",
+  veilS: "#9a96a6",
+  mud: "#422b20",
+  mudL: "#6a4938",
+  mudD: "#221411",
 };
 
-// ---- Jack: muted pale flesh as in k1-first-v2 (Nell is clearly paler than Jack), dark brown hair, white shirt, brown trousers, black wedding suit
+// ---- Jack: warm flesh as in k1-first-v2 (asleep #c78e7b) & s2-cast (awake #eba579) — Nell stays clearly paler; warm dark brown hair (#522d29), warm cream shirt, brown trousers, black wedding suit
 const JACK = {
-  jackSkin: "#b4948c",
-  jackSkinL: "#d6b8b0",
-  jackSkinS: "#84686a",
-  jackSkinD: "#523d46",
-  stubble: "#6e626c",
-  jackHair: "#382624",
-  jackHairL: "#624640",
-  jackHairS: "#201518",
-  jackEye: "#4c3a38",
-  throatLine: "#5e1726",
-  shirt: "#ded8d6",
-  shirtL: "#f6f2f4",
-  shirtS: "#9c94a2",
-  trouser: "#563c34",
-  trouserL: "#7a584c",
-  trouserS: "#342222",
-  suit: "#24222c",
-  suitL: "#444052",
-  suitS: "#13111a",
-  sock: "#483c42",
-  shoe: "#2e1e1c",
-  shoeL: "#543a34",
+  jackSkin: "#e5a074",
+  jackSkinL: "#f4b688",
+  jackSkinS: "#a86c56",
+  jackSkinD: "#6c4036",
+  stubble: "#6c4e46",
+  jackHair: "#58302b",
+  jackHairL: "#724036",
+  jackHairS: "#321918",
+  jackEye: "#4e3630",
+  throatLine: "#5e1724",
+  shirt: "#eee2d0",
+  shirtL: "#fcf5ea",
+  shirtS: "#b09c8e",
+  trouser: "#603e30",
+  trouserL: "#845a46",
+  trouserS: "#3a221c",
+  suit: "#262228",
+  suitL: "#48414c",
+  suitS: "#141118",
+  sock: "#4c3c3c",
+  shoe: "#36201a",
+  shoeL: "#5c3a2e",
 };
 
-// ---- Living room: oxblood diamond wallpaper, dark walnut, mustard-brown armchair, rust-red carpet, TV snow
+// ---- Living room: warm oxblood diamond wallpaper (#49141e), dark walnut, mustard-amber armchair (#5b2c14), rust-red carpet (#4f1922), chestnut wicker (#622f1e), TV snow
 const ROOM = {
-  oxblood: "#4a1c27",
-  oxbloodL: "#6c2c3a",
-  oxbloodD: "#210c16",
-  oxPat: "#602735",
-  walnut: "#4c2e26",
-  walnutL: "#784c3c",
-  walnutD: "#281718",
-  chair: "#8a602a",
-  chairL: "#b88642",
-  chairS: "#54381c",
-  chairPat: "#6e4822",
-  carpet: "#64222b",
-  carpetL: "#8e3640",
-  carpetD: "#32101a",
-  linen: "#d8d0d2",
-  linenL: "#f4eff2",
-  linenS: "#92889a",
-  plate: "#dfd8d6",
-  plateS: "#968e9c",
-  foodBrown: "#6a4028",
-  foodOrange: "#c46830",
-  wicker: "#8c6238",
-  wickerL: "#b88854",
-  wickerS: "#523622",
-  steel: "#8e98b0",
-  steelL: "#dce6f8",
-  steelD: "#464c64",
-  handle: "#1a1724",
-  mirror: "#262c48",
-  mirrorL: "#6678a8",
-  frameGold: "#a87e38",
-  frameGoldL: "#dcb464",
-  frameGoldS: "#62461e",
-  tvBox: "#462a22",
+  oxblood: "#9a2636",
+  oxbloodL: "#be3848",
+  oxbloodD: "#48101a",
+  oxPat: "#b43646",
+  walnut: "#5e3322",
+  walnutL: "#8c5238",
+  walnutD: "#321912",
+  chair: "#98561e",
+  chairL: "#ca8634",
+  chairS: "#5c3012",
+  chairPat: "#784016",
+  carpet: "#6a1d27",
+  carpetL: "#380f17",
+  carpetD: "#3c1018",
+  linen: "#e4d8ce",
+  linenL: "#f8f0e8",
+  linenS: "#a89690",
+  plate: "#e6dcd4",
+  plateS: "#a89892",
+  foodBrown: "#744428",
+  foodOrange: "#cc6c30",
+  wicker: "#ba5a34",
+  wickerL: "#de824e",
+  wickerS: "#78361e",
+  steel: "#949cb0",
+  steelL: "#e0e8f8",
+  steelD: "#4a4e62",
+  handle: "#18141e",
+  mirror: "#242840",
+  mirrorL: "#6678a4",
+  frameGold: "#b88636",
+  frameGoldL: "#e6be64",
+  frameGoldS: "#6e4c1c",
+  tvBox: "#582e20",
   tvGlass: "#86a8dc",
   tvSnow: "#dcebff",
-  kitchenCab: "#362832",
-  kitchenCabD: "#1c1520",
+  kitchenCab: "#3a282c",
+  kitchenCabD: "#1c1218",
 };
 
 // ---- Wet road at night: black-blue asphalt, white 1960 finned car, tin cans, dead brown ditch sedge (NO green)
@@ -190,44 +190,44 @@ const ROAD = {
 };
 
 // Mood transforms [multiply, toward, amount] for:
-//   0: tv       (cold blue-white low front, deep near-black corners)
-//   1: morning  (grey-rose daylight)
-//   2: dinner   (one warm hanging lamp; people/Nell retain cold identity)
-//   3: kitchen  (cold silver-blue moon through window)
-//   4: road     (rainy midnight, stark white headlights)
+//   0: tv       (people & room keep warm identity; cold TV light shows on edges as a thin bright rim, black stays black)
+//   1: morning  (grey-rose daylight; warm skin & natural clothes)
+//   2: dinner   (one warm hanging lamp; people keep warm identity, warm amber rim on edges)
+//   3: kitchen  (cold silver-blue moon through window; people keep warm colour, moon rim on edges)
+//   4: road     (rainy midnight, stark white headlights on edges; people keep warm colour)
 const T_SILK = [
-  ["#f0f6ff", "#125840", 0.04],
-  ["#fff8fa", "#1e7856", 0.04],
-  ["#fff6ea", "#186446", 0.05],
-  ["#e4eeff", "#10523c", 0.08],
-  ["#eef4ff", "#12563e", 0.06],
+  ["#f8fcff", "#125840", 0.02],
+  ["#fffaf8", "#1e7856", 0.03],
+  ["#fff6ea", "#186446", 0.04],
+  ["#eef4ff", "#10523c", 0.04],
+  ["#f4f8ff", "#12563e", 0.04],
 ];
 const T_NELL = [
-  ["#fffafc", "#3c2848", 0.03],
-  ["#fff8fa", "#8e7282", 0.06],
-  ["#fff8f2", "#6e4a5e", 0.05],
-  ["#f7f4fc", "#342854", 0.06],
-  ["#faf7fc", "#34284c", 0.04],
+  ["#ffffff", "#3a2438", 0.01],
+  ["#ffffff", "#f2dcd6", 0.14],
+  ["#fffaf2", "#e8c8c0", 0.10],
+  ["#faf7fc", "#322648", 0.04],
+  ["#fcf9fa", "#2a2238", 0.04],
 ];
 const T_JACK = [
-  ["#e2eafc", "#26305e", 0.09],
-  ["#fff2f4", "#9c7e88", 0.08],
-  ["#fff2e0", "#9c5828", 0.08],
-  ["#d4e0f8", "#1e2854", 0.14],
-  ["#e4ecff", "#20284c", 0.10],
+  ["#e0dcf6", "#583430", 0.03],
+  ["#ffffff", "#ffffff", 0.00],
+  ["#fff6ea", "#94522a", 0.05],
+  ["#f2ecf2", "#422a32", 0.05],
+  ["#f4eef2", "#3a242c", 0.05],
 ];
 const T_ROOM = [
-  ["#bcc8e8", "#121328", 0.23],
-  ["#f8eaee", "#987c86", 0.11],
-  ["#ffead0", "#8c481c", 0.08],
-  ["#aebfe8", "#141c3e", 0.26],
-  ["#aab6d6", "#101428", 0.30],
+  ["#ffffff", "#180a10", 0.00],
+  ["#fff4f2", "#9e7c82", 0.06],
+  ["#fff0dc", "#8c441c", 0.08],
+  ["#eceef8", "#16182c", 0.10],
+  ["#eaeef6", "#121424", 0.12],
 ];
 const T_ROAD = [
-  ["#dce4f8", "#141830", 0.12],
-  ["#f6eaee", "#7c6e7a", 0.22],
-  ["#f8e6d4", "#5c3c28", 0.16],
-  ["#d4e0fa", "#141e42", 0.12],
+  ["#ebeef8", "#121424", 0.08],
+  ["#f8eeec", "#7c6e76", 0.16],
+  ["#f8e8d8", "#5c3c28", 0.12],
+  ["#e4eaf8", "#141c38", 0.08],
   ["#ffffff", "#ffffff", 0.0],
 ];
 
@@ -240,20 +240,20 @@ for (const [G, T] of [[SILK, T_SILK], [NELL, T_NELL], [JACK, T_JACK], [ROOM, T_R
 
 const all = (v) => Array(5).fill(v);
 const FIX = {
-  cutVoid: all("#07060f"),
+  cutVoid: all("#030207"),
   cutEdge: all("#5c1420"),
-  nellHalf: all("#261d36"),
-  btn: all("#161320"),
-  irisR: all("#222338"),
+  nellHalf: all("#261c32"),
+  btn: all("#16121c"),
+  irisR: all("#222134"),
   tvSnow: all("#dcebff"),
 };
 for (const r of TABLE) if (FIX[r[0]]) FIX[r[0]].forEach((v, i) => { r[1 + i] = v; });
 
 export const E = {
   ink: INK,
-  black: "#07060e",
-  void: "#06050c",
-  pupil: "#090812",
+  black: "#030207",
+  void: "#020105",
+  pupil: "#06050c",
   glint: "#f4f8ff",
   eyeGlow: "#c8e0ff",
   cutRed: "#611322",
@@ -282,7 +282,7 @@ export const E = {
   headlight: "#fff8ea",
   tear: "#cde2fc",
   rain: "#b8caec",
-  vig: "#070610",
+  vig: "#030207",
 };
 
 // Override every greenish key in BASE_SRC so no non-ribbon key in M is ever green
@@ -329,7 +329,7 @@ src.vig = E.vig;
 src.ink = INK;
 
 const skyOf = (M) => [M.nightSky, M.nightSky, mix(M.nightSky, M.nightCloud, 0.4), M.nightCloud, M.nightCloud];
-const L = makeLook({ name: "greenribbon", src, sky: skyOf, vig: 0.22, grainA: 0.05 });
+const L = makeLook({ name: "greenribbon", src, sky: skyOf, vig: 0.10, grainA: 0.05 });
 const TKEYS = new Set(TABLE.map((r) => r[0]));
 
 export const M = {};
