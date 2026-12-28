@@ -88,13 +88,16 @@ const HANDS = {
 export const HAND_POSES = Object.keys(HANDS);
 const handOf = (p, to, u) => { const a = HANDS[p]; if (!a) throw new Error(`wen-kids: no hand "${p}" (have ${HAND_POSES.join(", ")})`); if (!to || !u) return a; const b = HANDS[to]; return { P: L2(a.P, b.P, u), n: L2(a.n, b.n, u), T: L2(a.T, b.T, u), w: lerp(a.w, b.w, u), g: L2(a.g, b.g, u) }; };
 const tubeOf = (C, w) => { const N = C.length, L = [], Rr = []; let a = 0; for (let i = 0; i < N; i++) { const p = C[Math.max(0, i - 1)], q = C[Math.min(N - 1, i + 1)], h = w(i / (N - 1)); a = Math.atan2(q[1] - p[1], q[0] - p[0]); L.push([C[i][0] + Math.sin(a) * h, C[i][1] - Math.cos(a) * h]); Rr.push([C[i][0] - Math.sin(a) * h, C[i][1] + Math.cos(a) * h]); } const h = w(1), e = C[N - 1], cap = [-.75, 0, .75].map((v) => [e[0] + Math.cos(a + v) * h, e[1] + Math.sin(a + v) * h]); return { L, R: Rr, cap }; };
+// st.cold 0..1 (28 Dec 2026, no false ending): her bare hands and forearms turn the giant's grey; set by kid() for one drawing
+let COLD = 0; const SKN = (f = 1) => (COLD > 0 ? mix(M.skin, M.dskin(2.4)[0], COLD * f) : M.skin), SKNS = (f = 1) => (COLD > 0 ? mix(M.skinS, M.dskin(2.4)[1], COLD * f) : M.skinS);
 export function kidHand(name, o = {}) {
+  if (o.cold !== undefined) { const was = COLD; COLD = clamp(o.cold); try { return kidHand(name, { ...o, cold: undefined }); } finally { COLD = was; } }
   const H = handOf(name, o.to, clamp(o.u ?? 0)), k = o.k ?? 200, Z = (o.size ?? .43) * k, side = o.side ?? 1, a = (o.ang ?? 0) * D, c = Math.cos(a), s = Math.sin(a), T = ([x, y]) => { const X = x * Z, Y = y * Z * side; return [o.x + X * c - Y * s, o.y + X * s + Y * c]; }, lw = lineW(k) * .92;
   const P = H.P.map(T), pts = P.map((p, i) => (i === 5 || i === 7 ? [...p, 1] : p)), d = crv(pts, false), id = uid("h"), dF = crv([T([-.1, -.13]), ...pts, T([-.1, .13])]);
-  let v = F(dF, M.skin) + `<clipPath id="${id}"><path d="${dF}"/></clipPath><g clip-path="url(#${id})">` + F(crv([[-.1, .12], [.2, .16], [.55, .17], [.85, .1], [1.1, .1], [1.1, .5], [-.1, .5]].map(T)), M.skinS, .5) + `</g>` + ink(d, lw);
+  let v = F(dF, SKN()) + `<clipPath id="${id}"><path d="${dF}"/></clipPath><g clip-path="url(#${id})">` + F(crv([[-.1, .12], [.2, .16], [.55, .17], [.85, .1], [1.1, .1], [1.1, .5], [-.1, .5]].map(T)), SKNS(), .5) + `</g>` + ink(d, lw);
   if (k >= 60) for (const [i, q] of [[5, 0], [7, 1]]) v += brush([P[i], T(L2(H.P[i], H.n[q], .5)), T(H.n[q])], [lw * .95, lw * .7, lw * .15], E.ink);
   const m = H.T.map(T), C = [0, .25, .5, .75, 1].map((u) => [0, 1].map((q) => (1 - u) ** 2 * m[0][q] + 2 * u * (1 - u) * (2 * m[1][q] - (m[0][q] + m[2][q]) / 2) + u * u * m[2][q])), t = tubeOf(C, (u) => Z * H.w * (1.12 - .2 * u));
-  v += S(crv([...t.L.slice(1), ...t.cap, ...t.R.slice(1).reverse()], false), lw) + F(crv([...t.L, ...t.cap, ...t.R.slice().reverse()]), M.skin);
+  v += S(crv([...t.L.slice(1), ...t.cap, ...t.R.slice(1).reverse()], false), lw) + F(crv([...t.L, ...t.cap, ...t.R.slice().reverse()]), SKN());
   const g = T(H.g); if (o.owner) logHand({ owner: o.owner, wrist: [o.x, o.y], tip: T([.95, 0]), grip: g, pose: name, headH: k * .9, holds: o.holds, big: false });
   return { svg: v, at: { wrist: [o.x, o.y], grip: g, tip: T([1, 0]), ang: o.ang ?? 0 } };
 }
@@ -118,7 +121,7 @@ function arm(R, who, d, o = {}, nm) {
   const seg = (A, B, ws) => { const m = ws.length - 1; return tubeOf(Array.from({ length: 6 }, (_, i) => L2(A, B, i / 5)), (s) => { const i = Math.min(m - 1, Math.floor(s * m)), v = s * m - i; return lerp(ws[i], ws[i + 1], v * v * (3 - 2 * v)) * k - slim; }); }, all = (t, A) => { const h = Math.hypot(t.L[0][0] - A[0], t.L[0][1] - A[1]), a0 = Math.atan2(t.L[0][1] - A[1], t.L[0][0] - A[0]); return [...t.L, ...t.cap, ...t.R.slice().reverse(), ...[-2.35, -1.57, -.8].map((v) => [A[0] + Math.cos(a0 + v) * h, A[1] + Math.sin(a0 + v) * h])]; };
   const Cw = L2(El, W, cov), U = seg(S0, El, wU), Ct = [Cw[0] - fv[0] * Math.min(.13 * k, cov * .4 * k), Cw[1] - fv[1] * Math.min(.13 * k, cov * .4 * k)], Fo = seg(El, Ct, [wF[0], wF[1], lerp(wF[1], wF[3], cov * .75), lerp(wF[1], wF[3], cov)]), hE = lerp(wF[1], wF[3], cov) * k, dU = crv(all(U, S0)), dFo = crv(all(Fo, El)), i1 = uid("a"), i2 = uid("a");
   // skin of the forearm
-  let s = ""; if (cov < .9) { const sk = seg(L2(El, W, cov * .6), W, [.098, .1, .088, .076]), dS = crv(all(sk, L2(El, W, cov * .6))); s += `<path d="${dS}" fill="${M.skin}" stroke="${E.ink}" stroke-width="${r1(lw * 2)}"/>` + F(dS, M.skin) + brush([L2(El, W, cov + .08), L2(El, W, (cov + 1) / 2), W].map((p) => [p[0] + n[0] * .045 * k * Math.sign(n[1] || 1), p[1] + n[1] * .045 * k * Math.sign(n[1] || 1)]), [.02 * k, .04 * k, .01 * k], M.skinS, .55); }
+  let s = ""; if (cov < .9) { const sk = seg(L2(El, W, cov * .6), W, [.098, .1, .088, .076]), dS = crv(all(sk, L2(El, W, cov * .6))); s += `<path d="${dS}" fill="${SKN(.55)}" stroke="${E.ink}" stroke-width="${r1(lw * 2)}"/>` + F(dS, SKN(.55)) + brush([L2(El, W, cov + .08), L2(El, W, (cov + 1) / 2), W].map((p) => [p[0] + n[0] * .045 * k * Math.sign(n[1] || 1), p[1] + n[1] * .045 * k * Math.sign(n[1] || 1)]), [.02 * k, .04 * k, .01 * k], SKNS(.55), .55); }
   // ink first, then cloth: the elbow is one form. The shoulder's inner edge has no line (it flows into the body)
   const bodyR = R.T([0, d.S[1] + .35]), inL = (U.L[0][0] - S0[0]) * (bodyR[0] - S0[0]) + (U.L[0][1] - S0[1]) * (bodyR[1] - S0[1]) > 0, I = inL ? U.L : U.R, O = inL ? U.R : U.L, h0 = wU[0] * k - slim, ao = Math.atan2(O[0][1] - S0[1], O[0][0] - S0[0]), sg = inL ? -1 : 1, arc = [.45, .95].map((v) => [S0[0] + Math.cos(ao - v * sg * -1) * h0, S0[1] + Math.sin(ao - v * sg * -1) * h0]);
   const uInk = c.root === "closed" ? dU : crv([...I.slice(2), ...(inL ? U.cap : U.cap.slice().reverse()), ...O.slice().reverse(), ...arc], false), col = jo ? M.swe : M.shi, sh = jo ? M.sweD : M.shiD, dark = mix(col, sh, .62);
@@ -264,7 +267,7 @@ function body(who, pose, st) {
 export const josieBody = (pose, st) => body("josie", pose, st);
 export const broBody = (pose, st) => body("brother", pose, st);
 export function kid(who, pose, st, ho = {}, prop = "") {
-  const b = body(who, pose, st), H = who === "josie" ? josieHead : broHead, a = b.at.headAt, h = H({ t: st.t ?? 0, seed: st.seed ?? 1, light: st.light, rim: st.rim, ...a, ...ho, yaw: ho.yaw ?? a.yaw + (ho.dyaw ?? 0), roll: ho.roll ?? a.roll + (ho.droll ?? 0) }), pr = typeof prop === "function" ? prop(b, h) : prop;
+  COLD = clamp(st.cold ?? 0); const b = body(who, pose, st); COLD = 0; const H = who === "josie" ? josieHead : broHead, a = b.at.headAt, h = H({ t: st.t ?? 0, seed: st.seed ?? 1, light: st.light, rim: st.rim, ...a, ...ho, yaw: ho.yaw ?? a.yaw + (ho.dyaw ?? 0), roll: ho.roll ?? a.roll + (ho.droll ?? 0) }), pr = typeof prop === "function" ? prop(b, h) : prop;
   return { b, h, back: h.back + b.back, front: b.front + h.front + pr + b.hands, svg: h.back + b.back + b.front + h.front + pr + b.hands };
 }
 // one plain wool blanket over both children in bed: folded edge at y, two soft hills

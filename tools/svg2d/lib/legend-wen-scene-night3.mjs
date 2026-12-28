@@ -131,12 +131,12 @@ const SH = 240;   // the FRAME camera moved: post x 816..958, the children's mar
 const morningRoom = (t, dx, o = {}) => WR.room("FRAME", t, { over: WP.push("FRAME", 1, [540, 960], [dx, 0]), candles: { n: 0 }, farLights: 0, door: 1, marks: { dad: 3, beam: true, josieToday: 1, josieNew: 0, old: true }, ...o });
 function f29A(s) {
   const R = morningRoom(s.t, 110), d = dad("doorLook", { x: 330, y: 2190, k: 262, light: -1, t: s.t, sink: s.sink, lean: s.lean }, { yaw: s.yaw, pitch: s.pitch, expr: s.expr, look: s.look });
-  const j = kid("josie", "standPost", { x: 770, y: 2240, k: 242, sleeve: 1, tall: 1, t: s.t, seed: 1, lean: s.jlean }, { expr: s.jexpr, look: s.jlook, blink: s.jblink, dyaw: s.jyaw });
+  const j = kid("josie", "standPost", { x: 770, y: 2240, k: 242, sleeve: 1, tall: 1, cold: 1, t: s.t, seed: 1, lean: s.jlean }, { expr: s.jexpr, look: s.jlook, blink: s.jblink, dyaw: s.jyaw });
   return cam(R.back + R.mid + j.svg + d.main + d.over + R.front + R.light, s.u, 1, 1.04, [400, 900]);
 }
 function morningFrame(s) {
   const R = morningRoom(s.t, SH, { marks: { dad: 3, beam: true, josieToday: 1, josieNew: 0, old: false } });
-  const j = kid("josie", "standPost", { x: s.jx, y: 2212, k: 239, sleeve: 1, tall: 1, t: s.t, seed: 1, breath: 0.4 }, { expr: s.jexpr, look: s.jlook, blink: s.jblink, dyaw: s.jyaw, pitch: s.jpitch, talk: 0 }), c = at2(j.b.at.crown);
+  const j = kid("josie", "standPost", { x: s.jx, y: 2212, k: 239, sleeve: 1, tall: 1, cold: 1, t: s.t, seed: 1, breath: 0.4 }, { expr: s.jexpr, look: s.jlook, blink: s.jblink, dyaw: s.jyaw, pitch: s.jpitch, talk: 0 }), c = at2(j.b.at.crown);
   const m0 = at2(R.at("today")), cutD = `M${m0[0] - 88},${m0[1] - 7}C${m0[0] - 60},${m0[1] - 15} ${m0[0] - 20},${m0[1] - 10} ${m0[0] + 6},${m0[1] - 14}L${m0[0] + 3},${m0[1] + 9}C${m0[0] - 20},${m0[1] + 13} ${m0[0] - 56},${m0[1] + 8} ${m0[0] - 88},${m0[1] + 11}Z`, old = `<path d="${cutD}" fill="${M.cutNew}" stroke="${E.ink}" stroke-width="6" stroke-linejoin="round"/>`;
   // 29B: the knife hangs low in his hand. 30: it comes down from just over her crown (the cut hides the way up), whole arm in front, left of her face
   const top = [c[0] - 44, c[1] - 8], g = s.low ?? [top[0] - 26 * (1 - s.lay), top[1] - 96 * (1 - s.lay)], ang = s.low ? s.lowAng : -13 * (1 - s.lay);

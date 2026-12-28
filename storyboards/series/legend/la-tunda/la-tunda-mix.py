@@ -106,7 +106,8 @@ fx('lt-leg-slam',T[30]+2.72,.7,slow=1.2); fx('lt-mud-fill',T[30]+3.0,.45,dur=1.6
 # 31-34 all is well: the whole song, a little too early at the end
 for i,n in enumerate(['C3','G3','E3','G3']*3): note(T[31]+i*.62,n,.16)
 [note(T[31]+a,n,.3) for a,n in [(.05,'E4'),(.67,'G4'),(1.29,'D4'),(1.76,'C4'),(2.5,'E4'),(3.12,'G4'),(3.74,'D4'),(4.36,'C4')]]
-fx('lt-wade',T[31],.45,-.4); fx('kr-growl',L['L28'][1]+.1,.26,.3,low=1200,dur=1.8); fx('lt-whisk-mud',T[32],.5,dur=2.0); tk(T[32]+1.3,.25)
+SW=T[32] if os.environ.get('OLD') else TJ['lines']['L28']['words'][1][1]+.12   # the wooden leg comes before the hug (28 Dec 2026, no false ending; board.mjs SWAP)
+fx('lt-wade',T[31],.45,-.4); fx('kr-growl',L['L28'][1]+.1 if SW==T[32] else SW+T[33]-T[32]+.25,.26 if SW==T[32] else .4,.3,low=1200,dur=1.8 if SW==T[32] else 1.7); fx('lt-whisk-mud',SW,.5,dur=2.0); tk(SW+1.3,.25 if SW==T[32] else .5)
 u=S['L29']; [note(a,n,.36) for a,n in zip(u,['E4','G4','D4','C4'])]; note(u[3],'C3',.22); fx('bs-cups',T[33]+.1,.14,.4); fx('lt-froth',L['L29'][1]+.15,.38,-.4,dur=T[34]-L['L29'][1]+.9); fx('vl-m-morning',T[33],.09,dur=T[35]-T[33],bus=A,fade=.02)
 fx('lt-hair',T[34]+.2,.25,.3,dur=.8); fx('lt-chew',T[34]+1.0,.22,dur=.25); fx('fingertip-catch',T[34]+1.7,.3)
 # hard silences: nothing survives, no tails (voices only)

@@ -104,10 +104,14 @@ export function kitAt(time) {
   const [ma, mb, mu] = moodFor(s, t);
   return { shot: s.n, t0: s.at, t1: s.end, u: clamp((t - s.at) / (s.end - s.at)), cues: TIM.cues, T, LINE, talk, word, TL, mood: ma, moodB: mb, moodU: mu };
 }
+// No false ending (28 Dec 2026): the wooden leg comes BEFORE the hug. Seconds [SWAP, T33) show shot 32 first, then the near hug of shot 31; captions and voices stay on the film's own clock.
+const SWAP = (word("L28", 1) ?? 0) + 0.12, LEG = SH[32].t1 - SH[32].t0;
+const picTime = (t) => (t < SWAP || t >= SH[33].t0 ? t : t < SWAP + LEG ? t - SWAP + SH[32].t0 : t - LEG);
 function body(time) {
-  const t = Math.min(time, DUR - 1e-6), s = shotAt(t), x = kitAt(time), head = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+  const t0 = Math.min(time, DUR - 1e-6), t = Math.min(picTime(t0), DUR - 1e-6), s = shotAt(t), x = kitAt(t), head = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
   if (time >= BLACK_AT) return { pic: `${head}<rect width="${W}" height="${H}" fill="#000"/>`, shot: s.id };
   TL.resetIds(); TL.mood(x.mood, x.moodB, x.moodU);
+  if (t !== t0) x.talk = () => 0;      // she has already called them
   const f = DRAW[s.n];
   const inner = f ? f(t, x) + TL.grade() + TL.vignette() + TL.grain(typeof s.n === "number" ? s.n : 11.5)
     : `<rect width="${W}" height="${H}" fill="${TL.M.wall}"/><text x="540" y="1000" fill="${TL.M.wallD}" font-size="140" text-anchor="middle" font-family="sans-serif">shot ${s.n}</text>` + TL.vignette();
