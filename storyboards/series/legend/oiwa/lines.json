@@ -1,0 +1,167 @@
+{
+ "_about": "Oiwa (Japan), v3, LOCKED by Jonny 28 Dec 2026 13:14 Berlin. N storyteller, O Oiwa, S her younger sister Sode, H husband, B bride.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "O": {
+   "cast": "young-woman"
+  },
+  "S": {
+   "cast": "teen-girl"
+  },
+  "H": {
+   "cast": "father"
+  },
+  "B": {
+   "cast": "girl"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "O",
+   "Is there something on my face?"
+  ],
+  [
+   "L02",
+   "N",
+   "Nobody would tell Oiwa."
+  ],
+  [
+   "L03",
+   "H",
+   "No. Nothing."
+  ],
+  [
+   "L04",
+   "O",
+   "I can't feel my cheek. Or my fingers. You said that means it's working."
+  ],
+  [
+   "L05",
+   "O",
+   "Sode?"
+  ],
+  [
+   "L06",
+   "S",
+   "...No."
+  ],
+  [
+   "L07",
+   "N",
+   "Before morning, she'd ask them both again."
+  ],
+  [
+   "L08",
+   "H",
+   "I'm only next door. At the wedding."
+  ],
+  [
+   "L09",
+   "O",
+   "Give the bride my love! She made my cream."
+  ],
+  [
+   "L10",
+   "H",
+   "Tell her, and the shock will kill her. And then who feeds the baby?"
+  ],
+  [
+   "L11",
+   "O",
+   "Silly. Why are you crying?"
+  ],
+  [
+   "L12",
+   "N",
+   "The groom was Oiwa's husband."
+  ],
+  [
+   "L13",
+   "S",
+   "Oiwa! Your husband..."
+  ],
+  [
+   "L14",
+   "O",
+   "Is he coming home?"
+  ],
+  [
+   "L15",
+   "S",
+   "...Yes. Soon."
+  ],
+  [
+   "L16",
+   "O",
+   "Then comb my hair. I want to look nice."
+  ],
+  [
+   "L17",
+   "O",
+   "Give me the mirror, Sode."
+  ],
+  [
+   "L18",
+   "O",
+   "You told me no."
+  ],
+  [
+   "L19",
+   "N",
+   "The truth didn't kill her. The cream did."
+  ],
+  [
+   "L20",
+   "N",
+   "In Tokyo, women still ask Oiwa to free them from a bad husband."
+  ],
+  [
+   "L21",
+   "N",
+   "Next door, he lifted his new bride's veil."
+  ],
+  [
+   "L22",
+   "B",
+   "Is there something on my face?"
+  ],
+  [
+   "L23",
+   "H",
+   "You... you have her face!"
+  ],
+  [
+   "L24",
+   "S",
+   "It's me! It's Sode!"
+  ],
+  [
+   "L25",
+   "O",
+   "Sode?"
+  ],
+  [
+   "L26",
+   "O",
+   "Is there something on my face?"
+  ],
+  [
+   "L27",
+   "S",
+   "Yes. I saw it. I lied."
+  ],
+  [
+   "L28",
+   "O",
+   "Silly. Why are you crying?"
+  ],
+  [
+   "L29",
+   "O",
+   "There's something on your face."
+  ]
+ ]
+}
