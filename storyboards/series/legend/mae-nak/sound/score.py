@@ -90,7 +90,7 @@ def zither(name, t, notes, q, db, stop, damp=.4, g=.6, bass=None, ring=1.6, grac
 
 # ==== 1: ONE DEEP HIT at frame 0, then only the lamp; a thin bowed note creeps up behind her smile
 HIT("1 THE HIT", 0, 1.5, -10.5, damp=.6)
-s = Seg("1-2 a thin note", .7, 0, -25, stop=S(3), damp=.12); bows(s, "psb", "A5", .7, S(3), step=.9, g=.4, lo=.3, bend=.6); bows(s, "vno", "Bb5", S(2), S(3), step=1., g=.3, lo=.2, bend=.4); s.end()
+s = Seg("1-2 a thin note", .7, 0, -22, stop=S(3), damp=.12); bows(s, "psb", "A5", .7, S(3), step=.9, g=.4, lo=.3, bend=.6); bows(s, "vno", "Bb5", S(2), S(3), step=1., g=.3, lo=.2, bend=.4); s.end()
 low("2 under her thumb", S(2), S(3), -20, n="D2", bend=-1, damp=.1)
 # ==== 3: the lullaby's two notes; the gust; two graves; the tiny hand; the arm
 zither("3 two notes", S(3, .15), [("A4", 1.5), ("F#4", 2)], .55, -17, C("gust3", .1), damp=.1)
@@ -163,7 +163,7 @@ s.end()
 # ==== 27-28: silence. 28: a glass note, almost nothing, only after "I know." 29: a sad line, ONE lullaby note, nothing after it
 s = Seg("28 after I know", VE("L25", .1), 0, -25, stop=S(29, .1), damp=.1); bows(s, "vns", "A4", VE("L25", .1), S(29, .1), g=.4, lo=.2, step=1.2); s.end()
 s = Seg("29 nobody would tell you", S(29), 0, -20.5, stop=VE("L26", .35), damp=.3); [bows(s, i, n, S(29), VE("L26", .35), step=1.2, g=g, lo=.4) for i, n, g in (("vcs", "B2", .5), ("vas", "D3", .4), ("vas", "F#3", .35), ("vns", "A4", .3))]; s.end()
-zither("29 ONE NOTE", VE("L26", .3), [("A4", 1)], .6, -16, S(30, .5), damp=.5, ring=2., grace=False)
+zither("29 ONE NOTE", VE("L26", .3), [("A4", 1)], .6, -21, S(30, .5), damp=.5, ring=2., grace=False)
 # ==== 30: a low note comes up under her last word and is cut with everything at black
 B = C("black31"); low("30-31 it comes up", C("turn30"), B, -17, n="D2", bend=1.5, damp=.004, g1=1.1, third="Eb4")
 a = C("cry30"); s = Seg("30-31 strings", a, 0, -17, stop=B, damp=.004); s.note("vln", "A5", a, B - a, g=.5, swell=(.12, 1.4), glide=2, att=.3, rel=.004, loud=True, pan=-.3); s.note("vln", "Bb5", a, B - a, g=.45, swell=(.12, 1.4), glide=2.6, att=.3, rel=.004, loud=True, pan=.3); s.end()

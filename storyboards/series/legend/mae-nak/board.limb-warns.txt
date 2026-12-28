@@ -24,7 +24,6 @@ intended S11 LEG_POP nak.L#0 the first frame of the bowl: only the mirrored face
 intended S11 LEG_POP nak.L#1 the first frame of the bowl: only the mirrored face is in the picture, no legs
 intended S11 LEG_POP nak.R#0 the first frame of the bowl: only the mirrored face is in the picture, no legs
 intended S11 LEG_POP nak.R#1 the first frame of the bowl: only the mirrored face is in the picture, no legs
-intended S13 WRIST_BEND hub.L#0 his hand hangs over his knee
 intended S20 FOOT_UP fri.R#0 the friend walks away, back view, looked at enlarged
 intended S20 WRIST_BEND fri.L#0 the friend walks away, back view, looked at enlarged
 intended S20 WRIST_BEND fri.R#0 the friend walks away, back view, looked at enlarged
@@ -35,7 +34,6 @@ intended S22 FOOT_UP hub.L#1 back view on the ladder; at the door the hands lie 
 intended S22 WRIST_BEND hub.L#0 back view on the ladder; at the door the hands lie on the bundle
 intended S22 WRIST_BEND nak.L#0 back view on the ladder; at the door the hands lie on the bundle
 intended S22 WRIST_BEND nak.L#1 back view on the ladder; at the door the hands lie on the bundle
-intended S23 LEG_POP hub.R#0 an ordinary step
 intended S24 FOOT_UP fri.L#0 kneeling, back view, feet under the cloth
 intended S24 FOOT_UP fri.R#0 kneeling, back view, feet under the cloth
 intended S25 ARM_POP hub.L#0 run cycle at 2.5 steps a second, looked at 12 fps enlarged: fists pump, nothing jumps
@@ -47,11 +45,13 @@ intended S25 LEG_POP hub.R#0 run cycle at 2.5 steps a second, looked at 12 fps e
 intended S25 WRIST_BEND hub.L#0 run cycle at 2.5 steps a second, looked at 12 fps enlarged: fists pump, nothing jumps
 intended S25 WRIST_BEND hub.R#0 run cycle at 2.5 steps a second, looked at 12 fps enlarged: fists pump, nothing jumps
 intended S26 ARM_POP hub.L#0 he falls through the gate in 0.4 s and pushes himself round, looked at enlarged
-intended S26 HAND_POP hub.L#0 he falls through the gate in 0.4 s and pushes himself round, looked at enlarged
 intended S26 LEG_POP hub.L#0 he falls through the gate in 0.4 s and pushes himself round, looked at enlarged
 intended S26 LEG_POP hub.L#1 he falls through the gate in 0.4 s and pushes himself round, looked at enlarged
 intended S26 LEG_POP hub.R#0 he falls through the gate in 0.4 s and pushes himself round, looked at enlarged
 intended S26 LEG_POP hub.R#1 he falls through the gate in 0.4 s and pushes himself round, looked at enlarged
-intended S26 WRIST_BEND hub.L#0 he falls through the gate in 0.4 s and pushes himself round, looked at enlarged
 intended S30 FOOT_UP nak.R#0 back view, standing, feet in the grass
 intended S30 FOOT_UP nak.R#1 back view, standing, feet in the grass
+intended S26 ARM_POP hub.R#0 he falls through the gate in 0.4 s, looked at enlarged: the arm stays whole
+intended S26 WRIST_BEND hub.R#0 his hand lands flat on the tiles, looked at enlarged
+intended S23 FOOT_UP hub.L#0 a walking step from the front, the foot is behind the grass
+intended S25 FOOT_UP hub.R#0 a running step, the foot is out of the picture
