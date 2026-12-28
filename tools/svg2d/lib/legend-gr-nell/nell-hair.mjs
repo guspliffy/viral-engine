@@ -305,7 +305,7 @@ function mantle(c) {
     const p=curl(nodes,i%2?1:-1,seed,.97*rise).map(([x,y,w])=>[x,y,w*rise])
     mat=lock(c,trail(c,p,seed),seed,[2.45,1.56,2.1,1.45,1.9,2.33][i],rise)+mat
   }
-  const base=place(oval((x0-506)*.5,-12,width*.485,463,'#23111c'),0,0,sign,1,c.roll)
+  const base=place(oval((x0-506)*.5,-12,width*.39,392,'#23111c'),0,0,sign,1,c.roll)
   return base+mat
 }
 // The long second layer shows between the combed wave and the neck.
@@ -336,7 +336,7 @@ export function hair(c) {
   const inverted=ss(78,163,Math.abs(roll))
   const prof=ss(28,78,a)*ss(139,91,a)
   const center=c.rotate([-(60*sy+89*prof)*sign,-88])
-  const cap=place(oval(0,0,448+34*sy,462,'#190f19')+oval(0,-32,427,417,'#38191e'),...center,1,1,roll)
+  const cap=place(oval(0,0,363+19*sy,378,'#190f19')+oval(0,-32,332,336,'#38191e'),...center,1,1,roll)
   const plain=(p,seed,tone)=>lock(c,trail(c,p,seed),seed,tone)
   let under=floor?carpet(c,plain):fall(c,plain), back='',middle='',front=''
   for(const s of [-1,1]){
@@ -346,7 +346,14 @@ export function hair(c) {
       return floor?p:curl(p,hook,j*3+s,j===0?1.27:.77)
     })
     const h=s>0?12:0
-    const draw=(p,id,tone,edge=1,thin=false)=>lock(c,trail(c,p,id+h),id+h,tone,edge,thin)
+    const draw=(p,id,tone,edge=1,thin=false)=>{
+      if(c.o.bodyView&&!floor){
+        // Keep the engraved cuts within their parent lock.
+        if(thin)return ''
+        p=p.map(([x,y,w],i)=>[x,y,i?Math.max(w,13):w])
+      }
+      return lock(c,trail(c,p,id+h),id+h,tone,edge,thin)
+    }
     const near=-s*sign,side=ss(10,85,a*near)
     const outside=s*(1-2*inverted)
     const between=layerBetween(D,C,.45,1.33,h+2)
