@@ -1,5 +1,5 @@
 // Selftest for headcheck.mjs: synthetic head entries, one per finding kind and one clean case.   node tools/svg2d/headcheck-selftest.mjs
-import { judge, popJudge, matchHeads } from "./headcheck.mjs";
+import { judge, popJudge, matchHeads, overCut } from "./headcheck.mjs";
 import { logHead, attachedNeck } from "./lib/limbs.mjs";
 const base = { owner: "t", head: [0, -100], rot: 0, headH: 40, jaw: [0, -80], neckTop: [0, -88], neckBase: [0, -70], k: 1, view: "front" };
 const kinds = (h) => judge(h).map((f) => f.kind).join(",");
@@ -24,6 +24,11 @@ const e = (o, x) => ({ h: { owner: o, head: [x, -100], neckBase: [x, -70], k: 1 
 eq("same-owner swap pairs by position", pr([e("m", 100), e("m", 800)], [e("m", 805), e("m", 102)]), "100>102 800>805");
 eq("count differs: skipped", pr([e("m", 100), e("m", 800)], [e("m", 102)]), "");
 eq("other owners pair on their own", pr([e("a", 0), e("b", 500)], [e("b", 504), e("a", 3)]), "0>3 500>504");
+// a framing cut inside the shot is no pop; a pop beside it still counts
+eq("cut between the samples", String(overCut(1, 1.083, [0.5, 1.05])), "true");
+eq("cut on the second sample", String(overCut(1, 1.083, [1.083])), "true");
+eq("cut on the first sample is over", String(overCut(1, 1.083, [1])), "false");
+eq("no CUTS on the board", String(overCut(1, 1.083, undefined)), "false");
 // the logger: nothing without __HEADLOG, an entry with it; attachedNeck logs with an owner and its svg does not change
 const svg = attachedNeck({ base: { x: 0, y: 0 }, head: { x: 0, y: -30 }, rot: 5, jaw: 12 });
 eq("logHead off", String(logHead({ owner: "x" })), "null");
