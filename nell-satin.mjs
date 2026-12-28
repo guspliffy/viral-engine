@@ -1,0 +1,114 @@
+import {ink,clamp,color,mix,grad,ref,nib,path,place,clip,spline,oval,xy,rad} from './ink.mjs'
+import {add,sub,unit,len,rot} from './nell-rig.mjs'
+import {palm} from './nell-arms.mjs'
+
+// The wedding drawings use a 240 (road) or 245 (standing) unit head.
+export function satin(c){
+  const wet=clamp(c.o.wet??0), dye=(a,b)=>color(a,b,wet)
+  const light=dye('#f3e6cb','#f5e1d3'), mid=dye('#e8dcc4','#d8bfb2')
+  const fold=dye('#c4a988','#a17c72'), dark=dye('#916f57','#58434a')
+  const pearl=dye('#fff5d8','#fff5e6')
+  const wash=(key,stops,attr)=>{
+    c.defs+=grad(c.id+key,stops,attr)
+    return ref(c.id+key)
+  }
+  const cloth=wash('satin',[[0,light],[.46,mid],[.86,fold],[1,dark]],'cx="32%" cy="28%" r="94%"')
+  const lap=wash('lap',[[0,light],[.46,mid],[.8,fold],[1,dark]],'cx="29%" cy="40%" r="79%"')
+  return Object.assign(c,{wet,light,mid,fold,dark,pearl,cloth,lap})
+}
+
+// Each glint follows the lit bank of a trough, dying out before the shadow.
+export function drape(c,rows){
+  let s=''
+  for(const row of rows){
+    const shift=(k,w)=>row.map(([x,y,r],i)=>{
+      const v=unit(sub(row[i+1]||row[i],row[i-1]||row[i]))
+      return [x+k*r*v[1],y-k*r*v[0],w*r]
+    })
+    s+=nib(row,c.fold,.84)+nib(shift(.27,.38),c.dark,.73)
+      +nib(shift(-.61,.48),c.light,.86)
+    if(c.wet)s+=nib(shift(-.81,.095),c.pearl,c.wet*.95)
+  }
+  return s
+}
+
+const gauze='#ceb19d', edging='#f5e0c7'
+export function tulle(c,outline,folds,holes=''){
+  const d=outline+holes
+  const body='<g fill-rule="evenodd">'+path(d,gauze,0,ink,.44)+'</g>'
+  let sh=''
+  for(const row of folds){
+    sh+=nib(row,edging,.34)+nib(row.map(([x,y,w])=>[x-.35*w,y,w*.14]),'#fff2d6',.81)
+  }
+  return body+clip(c.id+'net',outline,sh)+path(d,'none',2.4,edging,.95)
+}
+export function roadVeil(c,H){
+  const dx=H[0]-610,dy=H[1]-622, a=xy([483+dx,470+dy])
+  const rag='Q1020 947 1017 990 L1007 971 Q1000 976 1000 946 Q983 938 980 965 L968 948 Q958 949 950 978 L938 944'
+  const tatters='L535 948 Q527 887 508 905 L501 883 Q482 880 475 924 Q472 881 457 886 L446 852 Q425 836 420 901 L411 861 Q403 828 385 845 L395 816 Q405 794 378 792 L389 764 Q385 751 369 765'
+  const edge='M'+a+' Q787 525 978 733 Q997 778 1025 952 '+
+    (c.wet?rag:'Q1005 987 938 953')+' Q744 967 564 919 '+
+    (c.wet?tatters:'Q481 934 423 899 Q380 868 369 765')+' Q399 578 '+a+'Z'
+  const holes='M401 755 Q418 687 414 746 Q415 789 401 755Z M432 813 Q444 772 446 804 Q439 839 432 813Z M988 919 Q993 873 995 914 L993 933Z'
+  return tulle(c,edge,[[[481+dx,469+dy,1],[418,648,19],[383,794,32]],[[494+dx,480+dy,1],[439,705,29],[419,898,16]],[[504+dx,492+dy,1],[471,708,13],[451,901,34]],[[960,708,2],[988,855,18],[1011,975,6]],[[938,714,1],[967,824,14],[969,963,24]]],c.wet?holes:'')
+}
+
+function mud(c){
+  // Broken tide mark, then small irregular flecks that thin out up the skirt.
+  let s=path('M429 1522 Q449 1554 458 1543 L482 1607 L511 1584 Q523 1637 565 1602 L599 1637 L656 1606 Q715 1684 757 1621 L795 1650 L887 1604 L883 1620 Q973 1564 1055 1617 L1131 1580 V1790 H404Z','#7c5a49',0,ink,.77)
+  const noise=i=>.5+.5*Math.sin(i*37.31+Math.sin(11*i)*16)
+  for(let i=0;i<165;i++){
+    const x=436+noise(i)*682, h=noise(i+1234)
+    const y=1655+30*Math.sin(x/90)-Math.max(0,554-x)*.91-93*h*h+noise(i*3)*34
+    const r=(2+12*noise(i+73))*(1-.74*h)
+    const p=Array.from({length:9},(_,j)=>{
+      const a=j*6.283/9, u=r*(.42+.98*noise(i*21+j))
+      return [x+Math.cos(a)*u,y+Math.sin(a)*u*1.4]
+    })
+    s+=path('M'+p.map(xy).join('L')+'Z',i%3?'#57392f':'#392831',0,ink,.46+.43*noise(i+9))
+    if(i%2)s+=oval(x+7,y-12,1.8,3,'#493031',.8)
+  }
+  return s
+}
+
+export function train(c){
+  const {lap,fold,dark,light,pearl,wet}=c
+  const outline='M649 1070 Q556 1148 505 1269 C453 1305 396 1386 410 1466 Q424 1498 431 1546 Q443 1596 487 1615 Q505 1652 533 1644 Q557 1680 606 1662 Q635 1695 678 1680 Q703 1701 751 1690 Q798 1721 845 1701 C895 1704 929 1665 961 1670 Q993 1708 1023 1689 L1143 1718 L1164 1420 Q1090 1387 1004 1333 Q998 1217 868 1061Z'
+  let s=path('M471 1302 C588 1176 838 1217 904 1289 Q812 1126 858 1080 Q862 1140 913 1197 Q995 1280 998 1364 Q954 1254 849 1253 C681 1194 538 1286 471 1302',fold)
+    +path('M505 1269 C577 1180 745 1199 831 1114 C772 1196 642 1185 505 1269 M541 1275 C716 1196 843 1201 930 1283 C817 1221 680 1238 541 1275',light)
+    +path('M699 1264 C828 1243 949 1320 932 1405 Q975 1407 1004 1340 Q1061 1416 1153 1420 C1021 1378 944 1464 884 1430 Q831 1311 699 1264',dark,0,ink,.76)
+    +path('M642 1271 C768 1270 810 1427 878 1453 C963 1454 1039 1413 1136 1441 L1153 1580 C964 1473 838 1582 747 1429Z',c.mid)
+    +path('M412 1462 C432 1363 500 1279 609 1269 Q462 1321 423 1504 M460 1390 Q514 1266 690 1266 Q549 1280 460 1390',light)
+  s+=drape(c,[
+    [[662,1083,0],[610,1177,29],[511,1269,2]],
+    [[838,1083,2],[800,1151,42],[685,1210,1]],
+    [[576,1276,0],[757,1209,17],[882,1201,21],[963,1309,0]],
+    [[576,1284,0],[489,1362,14],[448,1502,30],[430,1550,0]],
+    [[524,1351,0],[485,1489,42],[487,1587,29],[506,1640,2]],
+    [[521,1409,0],[535,1521,22],[553,1607,32],[532,1648,18]],
+    [[594,1342,0],[612,1477,35],[658,1601,45],[609,1664,4]],
+    [[638,1353,0],[706,1518,55],[738,1602,40],[680,1677,4]],
+    [[701,1334,0],[791,1466,39],[916,1542,54],[1020,1505,17],[1137,1549,1]],
+    [[708,1268,0],[813,1323,27],[889,1441,46],[1024,1439,8],[1111,1458,0]],
+    [[798,1256,1],[915,1326,34],[939,1404,17],[993,1356,0]],
+    [[642,1674,1],[797,1615,31],[967,1576,40],[1105,1606,2]]
+  ])
+  s+=path('M465 1340 Q506 1269 632 1257 Q521 1277 465 1340 M494 1311 Q530 1271 599 1265 Q541 1278 494 1311 M672 1265 C813 1247 877 1382 888 1411 Q791 1238 672 1265 M742 1598 Q819 1597 928 1559 Q817 1605 742 1598 M915 1472 Q1018 1420 1105 1462 Q1044 1436 915 1472',pearl,0,ink,wet)
+  return path(outline,lap,3.8)+clip(c.id+'train',outline,s+mud(c))+path(outline,'none',2.5)
+}
+
+export function roadBody(c){
+  const {cloth,shade,skin,light,dark,fold,pearl}=c
+  const neck='M763 619 Q785 674 772 708 Q761 731 659 770 Q733 827 969 757 C918 714 866 721 838 580Z'
+  const top='M655 765 Q741 814 958 739 Q987 760 978 813 L872 1088 Q749 1121 640 1090 C636 1022 600 978 590 935 Q564 878 655 765Z'
+  const cap=oval(0,0,44,16,ink)+oval(0,-1,42,13,'#6d2934')+oval(0,1,39,10,ink)+path('M-42 -2 Q-32 -22 27 -12 Q-24 -17 -42 -2',c.rim)
+  let s=path(neck,skin,3)+path('M765 618 Q822 711 746 738 L681 767 L778 783 Q815 731 802 663Z',shade,0,ink,.59)
+    +path('M837 587 Q857 687 898 713 Q855 695 837 587',c.rim)+place(cap,800,600,1,1,-29)
+    +path(top,cloth,3)
+  const detail=path('M624 770 Q730 943 963 738 Q780 983 624 770 M591 903 Q638 969 747 939 C832 930 837 843 933 811 Q811 982 748 980 Q654 986 591 936',fold,.1,ink,.76)
+    +path('M655 773 Q734 830 931 755 Q723 855 655 773 M626 855 Q701 935 765 916 Q706 949 626 855',light)
+    +path('M923 775 Q801 968 764 1106 L877 1099Z',dark,0,ink,.64)
+    +drape(c,[[[647,786,0],[710,867,18],[777,899,4],[892,818,0]],[[648,820,0],[709,895,15],[764,921,0]],[[610,933,0],[674,978,27],[709,1026,1]],[[926,777,0],[815,929,27],[757,1066,0]],[[623,985,0],[662,1020,17],[713,1098,0]]])
+    +path('M681 790 Q788 815 912 764 Q789 822 681 790 M705 891 Q743 928 765 915 Q752 937 705 891',pearl)
+  return s+clip(c.id+'satinTop',top,detail)
+}

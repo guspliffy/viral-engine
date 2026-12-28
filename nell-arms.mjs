@@ -2,7 +2,7 @@ import {ink,rad,n,xy,oval,path,place,clip,mix,nib} from './ink.mjs'
 import {add,sub,unit,len,rot} from './nell-rig.mjs'
 const seam='#49293b', fold='#70454c', shine='#da8c83'
 const band=d=>path(d,'#d39b50',6,'#261323')
-function palm(c,b){
+export function palm(c,b){
   const {shade,rim,skin}=c
   const ring=b.d===1
   let d='',s=''

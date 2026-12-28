@@ -11,7 +11,7 @@ const limit=(a,l,h)=>Math.max(l,Math.min(h,a))
 const between=(a,b,t)=>add(a,sub(b,a),t)
 // Find the closest elbow to the acting pose inside BOTH projected bone
 // lengths. The intersections are continuous even at full extension.
-function hinge(S,W,pole,u,l){
+export function hinge(S,W,pole,u,l){
   const project=(c,r)=>add(c,unit(sub(pole,c)),Math.min(len(sub(pole,c)),r))
   const a=project(S,u), b=project(W,l)
   if(len(sub(a,W))<=l)return a

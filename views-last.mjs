@@ -6,7 +6,7 @@ export const LAST = {
   table: { ref: "ref/9-lunge.jpg", box: F, bg, o: lunge },
   slump: { ref: "ref/21-slump.jpg", box: F, bg, o: { ...slump, handL: { at: [720, 1330] }, crawl: 0 } },
 };
-const road = { x: 760, y: 1660, k: 240, yaw: -35, pose: "road", dress: "satin", wet: 1, handL: { at: [467, 1115], pose: "pull" }, handR: { at: [450, 1040], pose: "pull" }, head: { mode: "on", x: 650, y: 620, yaw: -20, roll: -48, face: "tender", look: [330, 930] }, ribbon: { none: true }, light: { from: [300, 380], a: .7 } };
+const road = { x: 760, y: 1660, k: 240, yaw: -35, pose: "road", dress: "satin", wet: 1, handL: { at: [467, 1115], pose: "pull" }, handR: { at: [450, 1040], pose: "pull" }, head: { mode: "on", x: 610, y: 622, yaw: -4, roll: -48, face: "tender", look: [330, 930] }, ribbon: { none: true }, light: { from: [300, 380], a: .7 } };
 const bust = { x: 540, y: 3560, k: 560, yaw: 0, pose: "stand", dress: "satin", wet: 1, handL: null, handR: null, head: { mode: "on", face: "tender", look: [540, 2200] }, ribbon: { none: true }, light: { from: [300, 380], a: .7 } };
 const portrait = { x: 540, y: 620, k: 300, yaw: 0, pose: "portrait", handL: null, handR: null, head: { mode: "on", face: "alive", yaw: -10, roll: -6 }, light: { from: [300, 380], a: .5 } };
 export const WEDDING = {
