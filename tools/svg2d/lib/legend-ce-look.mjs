@@ -30,14 +30,14 @@ const PEOPLE = {
   dress: "#eeb12c", dressS: "#a86a18", dressL: "#ffd866", stitch: "#8a4c14", bag: "#f2b82c", bagS: "#a8701a", bagL: "#ffdf70",
   horse: "#a6502c", horseS: "#5c2628", horseL: "#d6824a", horseD: "#3a1822", mane: "#ead9bc", maneS: "#9a8078", maneL: "#fff6e0", maneD: "#5c4850", hoof: "#4a3a40", hoofL: "#84707a", hstar: "#fbf4ea", muz: "#5c3436", rope: "#b8a48c", ropeS: "#6a5a58", blanket: "#7a2436", blanketS: "#451628", blanketL: "#a84450", leather: "#5a3024", leatherL: "#8e5638",
 };
-const HER = { bone: "#cfc3a2", boneS: "#857763", boneL: "#f1e9cc", boneD: "#463a3a", leath: "#4c3630", leathS: "#291b20", leathL: "#7a5a4a", gum: "#2c161e", gumL: "#5e2c38", tooth: "#d9bf84", toothS: "#8a6a40", toothL: "#f4e4b4", meat: "#8c2a30", meatS: "#4e1420", meatL: "#cc6a5c", lace: "#e4dfd2", laceS: "#938ca0", laceL: "#fffdf4", laceD: "#56506c", arm: "#bdb8c4", armS: "#6a6480", armL: "#e6e4ee", tip: "#17121c", tipL: "#544a5c", wet: "#0e0c1a", wetL: "#3c4470", grassB: "#9a8a60" };
+const HER = { bone: "#cdbd94", boneS: "#857763", boneL: "#efe4bd", boneD: "#463a3a", leath: "#4c3630", leathS: "#291b20", leathL: "#7a5a4a", gum: "#2c161e", gumL: "#5e2c38", tooth: "#d9bf84", toothS: "#8a6a40", toothL: "#f4e4b4", meat: "#8c2a30", meatS: "#4e1420", meatL: "#cc6a5c", lace: "#e4dfd2", laceS: "#938ca0", laceL: "#fffdf4", laceD: "#56506c", arm: "#bdb8c4", armS: "#6a6480", armL: "#e6e4ee", tip: "#17121c", tipL: "#544a5c", wet: "#0e0c1a", wetL: "#3c4470", grassB: "#9a8a60" };
 const HOME = { wall: "#d8dce8", wallS: "#8a90b0", wallL: "#ffffff", wallD: "#4c5078", blue: "#4c7cb4", blueS: "#2c4a80", blueL: "#80acd8", tile: "#a04c3a", tileS: "#5c2834", tileL: "#cc7a58", shut: "#7a4c34", shutS: "#442826", shutL: "#a87850", sill: "#b49a88", sillS: "#6c5860", sillL: "#dcc8ae", pot: "#a8543c", potS: "#64303a", leaf: "#3c6c4c", leafS: "#1c3c38", petal: "#d8506c" };
 export const C = {}; export const MOODS = Object.keys(MO); let NOW = ["ride", "ride", 0];
 export const moodNow = () => NOW;
 export function mood(a = "ride", b = a, u = 0) {
   const A = MO[a], B = MO[b]; if (!A || !B) throw new Error(`ce look: no mood "${a}" / "${b}"`); u = clamp(u); NOW = [a, b, u]; YK.mood("ring"); BR.mood("out");
   const M = (f) => (u <= 0 || a === b ? f(A) : u >= 1 ? f(B) : mix(f(A), f(B), u)), all = (S, m) => { for (const k in S) C[k] = M((q) => mix(mul(S[k], q[15]), q[16], q[17] * m)); };
-  SKY.forEach((k, i) => { C[k] = M((q) => q[i]); }); C.warm = lerp(A[18], B[18], u); all(PEOPLE, 1); all(HER, .75); all(HOME, 1);
+  SKY.forEach((k, i) => { C[k] = M((q) => q[i]); }); C.warm = lerp(A[18], B[18], u); all(PEOPLE, 1); all(HER, .55); all(HOME, 1);
   for (const k of ["dress", "dressS", "dressL", "stitch", "bag", "bagS", "bagL"]) C[k] = mix(C[k], PEOPLE[k], .35); C.ink = INK;
   // the borrowed face engine (br-heads) reads its colours from BR.M
   const m = BR.M; Object.assign(m, { skin: C.skin, skinS: C.skinS, skinL: C.skinL, blush: mix(C.skin, "#b8443c", .4), lip: C.lip, dark: C.hair, darkS: C.hairS, darkL: C.hairL, white: mix("#fbf6ea", C.sky2, .1) });
