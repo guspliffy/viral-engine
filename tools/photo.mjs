@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { match } from "./match.mjs";
 import { snap } from "./snap.mjs";
-const NAMES = ["upright", "sideways", "down", "floor", "sheet", "swing", "pull", "stand", "kneel", "turn", "reach", "pulls", "shadow", "walk", "bend", "hug", "behind", "lift", "moves", "plead", "cry", "side", "afraid", "tired", "dead", "faces-moves", "table", "slump", "road", "bride", "last-moves", "wedding-moves"], REF = /^ref\/[\w-]+\.jpg$/;
+const NAMES = ["upright", "sideways", "down", "floor", "sheet", "swing", "pull", "stand", "kneel", "turn", "reach", "pulls", "shadow", "walk", "bend", "hug", "behind", "lift", "moves", "plead", "cry", "side", "afraid", "tired", "dead", "faces-moves", "table", "slump", "road", "bride", "portrait", "bouquet", "last-moves", "wedding-moves"], REF = /^ref\/[\w-]+\.jpg$/;
 // one sheet: painting | hers for every view of a round, so that one picture shows all of it
 async function board(names, file, browser) {
   const im = (f) => "data:image/jpeg;base64," + readFileSync(f).toString("base64"), p = await browser.newPage({ viewport: { width: 1560, height: 1300 } });

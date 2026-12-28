@@ -8,9 +8,12 @@ export const LAST = {
 };
 const road = { x: 760, y: 1660, k: 240, yaw: -35, pose: "road", dress: "satin", wet: 1, handL: { at: [467, 1115], pose: "pull" }, handR: { at: [450, 1040], pose: "pull" }, head: { mode: "on", x: 650, y: 620, yaw: -20, roll: -48, face: "tender", look: [330, 930] }, ribbon: { none: true }, light: { from: [300, 380], a: .7 } };
 const bust = { x: 540, y: 3560, k: 560, yaw: 0, pose: "stand", dress: "satin", wet: 1, handL: null, handR: null, head: { mode: "on", face: "tender", look: [540, 2200] }, ribbon: { none: true }, light: { from: [300, 380], a: .7 } };
+const portrait = { x: 540, y: 620, k: 300, yaw: 0, pose: "portrait", handL: null, handR: null, head: { mode: "on", face: "alive", yaw: -10, roll: -6 }, light: { from: [300, 380], a: .5 } };
 export const WEDDING = {
   road:  { ref: "ref/12-wedding.jpg", box: F, bg, o: road },
   bride: { ref: "ref/22-bride.jpg", box: [940, 746], bg, o: { ...bust, x: 470, y: 2876, k: 440, wet: 0 } },
+  portrait: { ref: "ref/23-portrait.jpg", box: [1020, 792], bg: "#2c3243", o: { ...portrait, x: 560, y: 620, k: 517, head: { mode: "on", face: "alive", yaw: 0, roll: -13 } } },
+  bouquet: { ref: "ref/24-bouquet.jpg", box: [828, 1290], bg: "#2c3243", o: { ...portrait, x: 425, y: 310, k: 245, head: { mode: "on", face: "alive", yaw: 0, roll: -13 } } },
 };
 const lean = (a) => ({ ...lunge, lean: a });
 export const LAST_MOVES = [
@@ -23,4 +26,5 @@ export const WEDDING_MOVES = [
   ["25 A holds the ribbon", { ...road, handL: { at: [600, 1080], pose: "pull" }, handR: { at: [430, 1060], pose: "pull" } }], ["25 A torn, looks at one piece", { ...road, handL: { at: [690, 1010], pose: "pull" }, handR: { at: [360, 1000], pose: "pull" }, head: { ...road.head, look: [690, 1010] } }],
   ["25 B pats it flat", { ...road, handL: { at: [480, 1190], pose: "open" } }], ["26 A holds her head straight", { ...road, handL: { pose: "cheek" }, head: { mode: "on", face: "tender", yaw: -20, roll: -8, look: [330, 930] } }],
   ["26 B from below, tender", { ...cheek, head: { ...bust.head, pitch: -12 } }], ["26 B pulls the scrap tight", { ...cheek, handL: { at: [640, 1010], pose: "pull" }, ribbon: { scrap: 1 }, head: { ...bust.head, pitch: -12, face: { from: "tender", to: "cry", mouth: 0, eyes: .5 } } }],
+  ["10 the wedding photo", portrait], ["10 as small as in the film", { ...portrait, k: 165 }],
 ];

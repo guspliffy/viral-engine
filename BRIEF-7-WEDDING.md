@@ -1,6 +1,6 @@
 # Nell: the wedding dress in the rain
 
-The last job. Nell is finished in this folder and in the film, always in her pink house dress. In two shots we see her wedding night, years earlier: soaked through on a dark road, beside her husband. Skull, face, faces, hands and line stay hers; new are dress, veil, wet hair and one pose. Without the new options every picture must look exactly as before. 1080 x 1920, seen on a phone.
+The last job. Nell is finished in this folder and in the film, always in her pink house dress. In three shots we see her wedding, years earlier: once dry and alive in the framed wedding photo, twice at night, soaked through on a dark road beside her husband. Skull, face, faces, hands and line stay hers; new are dress, veil, wet hair, two poses and one living face. Without the new options every picture must look exactly as before. 1080 x 1920, seen on a phone.
 
 Read `nell-dress.mjs` (`colours`, `blouse`, `standing`, the outline technique of `seated`), in `nell-arms.mjs` `armArt` and `lowerArm`, in `nell-hair.mjs` `strand` and `drop`, in `nell-rig.mjs` the standing part, in `nell.mjs` the layer order.
 
@@ -24,12 +24,22 @@ All points in pixels of the 1080 x 1920 picture. x, y = the road under her hip, 
 ## 2. bride, from the front
 `ref/22-bride.jpg` is an older drawing: take ONLY the neckline, the shoulders and the way the veil falls from it. Face, hair and colours are ours. In the film we see her soaked, head to waist, from below, out of his arms: she smiles with wet eyes, one hand holds her head straight at the cheek, the other pulls the scrap of ribbon tight round her neck.
 
+## 3. portrait, the wedding photo, `ref/23-portrait.jpg` and `ref/24-bouquet.jpg`
+The only moment of the film in which she is ALIVE; two seconds later he sees her with the ribbon again, and that has to hurt. In the film k is 165 to 330, so few clear shapes, no fine engraving. New `pose: "portrait"`: seen from the front, standing, x, y = MIDDLE OF HER NECK, drawn down to 4 k below the chin, cut off there by the frame. Satin and veil by themselves, `wet` 0. `handL`, `handR`, `yaw` are ignored; `head { yaw, roll, talk }` works, default yaw -10, roll -6 (the painting has -13).
+- **Face `"alive"`** in the face file, also usable through `nellHead`. Her skull, her line, other life: skin warm #e8b088, shadow #c98a68, light warm blush, 12 to 16 freckles over nose and cheeks, NO violet round the eyes. Irises large, grey #8d93a3 with darker ring, black pupil a third of the iris, one light point; soft curved brows #6b3524. The painting only smiles; we want an OPEN LAUGH: mouth .3 k wide, corners high, one band of upper teeth without lines between them, dark inside, rose lips #c4655a, cheeks pushed up, lower lids a little raised.
+- **Neck bare and unbroken** from the jaw to the neckline: skin without a band, a line, a tear or a shadow that could be read as one. That is the point of the shot. The only shadow is the soft one right under the chin.
+- Points in ref/23 (k 517): crown 530,28, chin 575,545, eyes 443,333 and 627,290, parting 490,105, neck 490 to 632 wide at y 600, neckline from 235,740 over 570,780 to 860,740. Hair: big clean waves to just above the shoulder, outermost at 200,520 and 860,560, one curl lies on the neckline at 415,780. Flowers: two or three blossoms of five petals each, middle at 255,220 and 775,190, cream #f3e3c2 with an ochre centre. Veil from behind the flowers straight down to 5,705 and 1015,700, scalloped edge, two embroidered sprigs on each side, see-through.
+- Points in ref/24 (k 245, neck 425,310): shoulders 245,375 and 590,370, elbows 180,660 and 625,660, wrists 330,860 and 505,860, waist 270,800 to 550,800; skirt runs straight outwards to 100,1290 and 680,1290. Bouquet 250 to 575 wide, 540 to 770 high, 10 to 12 blossoms, soft grey-beige #b9a88c between them, NO green leaves: in this film only the ribbon is green. Hands close together under it, small and simple. Bow at 410,800, 200 wide; from it two ribbon ends #1f6b45, 60 wide, down to the lower end of the drawing, the longer one runs out of it: far too long for a bouquet.
+- Satin here dry and clean: light #f3e6cb, middle #e8dcc4, folds #c4a988; one broad fold from shoulder to shoulder, 6 to 8 long folds in the skirt.
+- Her ring finger is hidden under the bouquet.
+
 ## What I will look at
 1. Heavy wet cloth: it has weight, hangs and clings, and has folds with a direction. No paper, no plastic.
 2. In `road` I must see at second glance that her head is loose, and that both are happy all the same.
 3. Wet hair is still her hair: same parting, same locks, thinner and heavier.
 4. Long tight sleeves: one arm, one elbow, small folds at elbow and wrist, clean end at the hand.
-5. Raindrops and rain are drawn by the film, not by you. Two or three drops hanging from chin, strands and elbow are welcome.
+5. In `portrait` a warm, laughing young woman, clearly the same person as the dead one, and a whole neck.
+6. Raindrops and rain are drawn by the film, not by you. Two or three drops hanging from chin, strands and elbow are welcome.
 
 ## How to work
-The paintings and the present state are attached; they need no second look. Write everything completely, then `node shoot.mjs wedding`: one Chrome start, `out/wedding-all.jpg` (paintings beside yours) and `out/wedding-moves.jpg`. Collect all faults, fix them in one step, take the pictures a second time, fix what is clearly wrong, `node shoot.mjs check`, stop. Not more than two rounds of pictures: afterwards we look and correct the rest ourselves. Say in five lines what is not right yet and in which picture.
+The paintings and the present state are attached; they need no second look. Order: dress and veil, `road`, front view, then `portrait`, which uses the same dress. After the first complete picture of each, the file must run, so that nothing is lost if the usage limit stops you. Write everything completely, then `node shoot.mjs wedding`: one Chrome start, `out/wedding-all.jpg` (paintings beside yours) and `out/wedding-moves.jpg`. Collect all faults, fix them in one step, take the pictures a second time, fix what is clearly wrong, `node shoot.mjs check`, stop. Not more than two rounds of pictures: afterwards we look and correct the rest ourselves. Say in five lines what is not right yet and in which picture.
