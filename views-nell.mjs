@@ -2,8 +2,8 @@
 const night = { from: [900, -200], a: 1 };
 export const TARGETS = {
   pull:  { ref: "ref/5-kneeling-pull.jpg", box: [1080, 1919], bg: "#07060c", o: { x: 895, y: 1850, k: 335, yaw: -12, pose: "kneelPull", handL: { at: [602, 1287], pose: "pull" }, handR: { at: [306, 1298], pose: "pull" }, head: { mode: "side", x: 564, y: 817, yaw: 2, roll: -49, look: [540, 960], talk: .18 }, light: night } },
-  stand: { ref: "ref/6-standing.jpg",      box: [560, 1480],  bg: "#050716", o: { x: 282, y: 1458, k: 246, yaw: 0, pose: "stand", handL: { at: [273, 633], pose: "limp" }, handR: { at: [295, 652], pose: "limp" }, head: { mode: "off" } } },
-  kneel: { ref: "ref/7-kneeling.jpg",      box: [840, 900],   bg: "#050716", o: { x: 325, y: 860, k: 252, yaw: 65, pose: "kneelPull", handL: { at: [780, 80], pose: "open" }, handR: { at: [790, 215], pose: "open" }, head: { mode: "off" } } },
+  stand: { ref: "ref/6-standing.jpg",      box: [560, 1480],  bg: "#050716", o: { x: 282, y: 1458, k: 249, yaw: 0, pose: "stand", handL: { at: [273, 633], pose: "limp" }, handR: { at: [295, 652], pose: "limp" }, head: { mode: "off" } } },
+  kneel: { ref: "ref/7-kneeling.jpg",      box: [840, 900],   bg: "#050716", o: { x: 310, y: 868, k: 256, yaw: 65, pose: "kneelPull", handL: { at: [780, 80], pose: "open" }, handR: { at: [790, 215], pose: "open" }, head: { mode: "off" } } },
 };
 const base = { x: 540, y: 1500, k: 215, yaw: 0, pose: "stand", handL: null, handR: null, head: { mode: "off" }, light: night };
 export const TURN = [...Array.from({ length: 8 }, (_, i) => ["stand " + i * 45, { ...base, yaw: i * 45 }]), ...[0, 60, 150, 270].map((yaw) => ["kneel " + yaw, { ...base, yaw, pose: "kneelPull" }])];

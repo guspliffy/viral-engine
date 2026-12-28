@@ -1,4 +1,4 @@
-﻿import {ink,clamp,rad,n,xy,path,place,nib,ss} from './ink.mjs'
+import {ink,clamp,rad,nib} from './ink.mjs'
 import {rig,add,sub,sides,rot,unit,len} from './nell-rig.mjs'
 import {colours,blouse,dress} from './nell-dress.mjs'
 import {armArt} from './nell-arms.mjs'
@@ -25,21 +25,21 @@ function pendant(c){
   const motion=on?{x:here[0],y:here[1],roll:0}:swing(track,t)
   const k=o.k
   const roll=h.roll??(on?0:dir*49+motion.roll)
-  const x=h.x??(motion.x+k*(on?0:c.kneel?-.619:.985))
-  const y=h.y??(motion.y+k*(on?-.402:c.kneel?1.26:.79))
+  const x=h.x??(motion.x+k*(on?0:c.kneel?-.632:.985))
+  const y=h.y??(motion.y+k*(on?-.402:c.kneel?1.242:.79))
   return {x,y,roll}
 }
 // Store long quadratic hair contours as relative spans. Coordinates are
 // already integer thousandths in these paths, so the cuts stay identical.
 function pack(svg){
-  return svg.replace(/d="M(-?\d+),(-?\d+)Q([\d, -]+)"/g,(all,x,y,body)=>{
-    let a=+x,b=+y,p=body.trim().split(/[ ,]+/).map(Number),s='d="M'+x+','+y+'q'
+  return svg.replace(/([ML])(-?\d+),(-?\d+)Q([\d, -]+)/g,(all,command,x,y,body)=>{
+    let a=+x,b=+y,p=body.trim().split(/[ ,]+/).map(Number),s=command+x+','+y+'q'
     if(p.length%4)return all
     for(let i=0;i<p.length;i+=4){
       s+=[p[i]-a,p[i+1]-b,p[i+2]-a,p[i+3]-b].join(' ')+' '
       a=p[i+2]; b=p[i+3]
     }
-    return s.trimEnd().replaceAll(' -','-')+'"'
+    return s.trimEnd().replaceAll(' -','-')
   }).replace(/ d="([^"]+)"/g,(_,d)=>' d="'+d.replace(/[ ,]-/g,'-').replace(/ +([A-Za-z])/g,'$1')+'"')
 }
 function strap(from,to,slack){
@@ -70,20 +70,33 @@ export function nell(o){
     const p=pendant(c), {x,y,roll}=p, yaw=h.yaw??(on?((o.yaw||0)+540)%360-180:2)
     const v=h.look?rot(sub(h.look,[x,y]),-roll*rad):[0,0]
     const look=v.map(a=>a/Math.max(len(v),o.k*1.65))
-    const past=o.past?(time=>pendant(rig({...o.past((o.t||0)-time),past:s=>o.past((o.t||0)-time+s)}))):undefined
+    // Adjacent fibres share a history sampled at twice the film rate.
+    const cache=new Map()
+    const sample=i=>{
+      if(!cache.has(i)){
+        const past=s=>o.past(i/60+s)
+        cache.set(i,pendant(rig({...past(0),past})))
+      }
+      return cache.get(i)
+    }
+    const past=o.past?(time=>{
+      const f=((o.t||0)-time)*60, i=Math.floor(f), left=sample(i), right=sample(i+1)
+      const lerp=k=>left[k]+(right[k]-left[k])*(f-i)
+      return {x:lerp('x'),y:lerp('y'),roll:lerp('roll')}
+    }):undefined
     const face=nellHead({...p,k:o.k,yaw,pitch:h.pitch||0,talk:h.talk||0,look,light:o.light,t:o.t,past,hair:'hang',ribbon:on?'joined':'none'})
     for(const key of ['chin','mouth','eyeL','eyeR'])at[key]=face.at[key]
     if(on&&c.cs>0)behind=face.back
     else {
-      if(!on)head+=wrap(strap(c.at.collar,local(face.at.neck),clamp(o.ribbon?.slack??0))+trunk.bow)
+      if(!on)head+=wrap(strap(c.at.collar,add(local(face.at.neck),[c.kneel?98:0,-75]),clamp(o.ribbon?.slack??0))+trunk.bow)
       head+=face.back
     }
     head+=face.front
   }
-  const back=behind+wrap('<defs>'+c.defs+'</defs>'+rear)
+  let back=behind+wrap('<defs>'+c.defs+'</defs>'+rear)
   const front=wrap(dress(c)+trunk.s+near+(on?trunk.bow:''))
   const fore=wrap(hands)
   const size=back.length+front.length+fore.length+head.length
-  if(size>299000)head=pack(head)
+  if(size>299000){head=pack(head); back=pack(back)}
   return {back,front,hands:fore,head,miss:c.miss,at}
 }

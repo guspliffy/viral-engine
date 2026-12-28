@@ -1,4 +1,4 @@
-﻿import {ink,rad,ss,mix,n,xy,spline,oval,path,place,nib,ref,clip} from './ink.mjs'
+import {ink,rad,n,xy,oval,path,place} from './ink.mjs'
 import {add,sub,unit,len,rot} from './nell-rig.mjs'
 const seam='#49293b', fold='#70454c', shine='#da8c83'
 const band=d=>path(d,'#d39b50',6,'#261323')
@@ -7,11 +7,20 @@ function palm(c,b){
   const ring=b.d===1
   let d='',s=''
   if(b.pose==='pull'){
-    d='C-95 76 -171 126 -171 201 Q-166 240 -131 234 L-118 228 Q-126 306 -57 294 C-44 333 1 338 23 315 C49 338 92 325 98 296 Q151 305 156 250 C162 139 90 83 92 0'
-    s=path('M-166 179 Q-169 235 -130 213 L-96 141 L-119 229 Q-169 254 -166 179 M-113 249 Q-101 292 -57 276 Q-35 316 19 295 Q64 330 96 278 Q136 288 151 245 Q152 305 98 292 Q74 341 23 311 Q-28 340 -57 291 Q-107 302 -113 249',shade)
-      +path('M-121 231 Q-100 150 -83 129 Q-99 188 -110 235 M-63 294 Q-53 218 -41 160 Q-40 223 -51 295 M16 318 Q23 245 20 170 Q36 243 29 318 M91 299 Q100 235 85 169 Q108 212 103 300',ink)
-      +path('M-148 174 Q-121 135 -104 134 Q-135 163 -148 174 M-74 104 Q-31 76 29 95 Q-17 89 -74 104','#ffe0c4',0,ink,.42)
-    if(ring)s+=band('M25 242 Q63 252 96 237 L97 261 Q69 276 24 265Z')+path('M32 248 Q60 255 90 244 L92 251 Q53 265 32 255','#fff4c2')+oval(60,255,8,7,'#fffada')
+    // The thumb closes behind the tie. A tapered pad at the base of
+    // each finger turns into the next, with the contact inside the fist.
+    if(ring){
+      d='C-92 82 -186 136 -186 231 L-181 351 Q-176 418 -113 425 Q-89 432 -70 417 Q-40 451 4 421 Q45 447 80 411 Q131 419 145 363 C145 294 207 244 182 133 Q155 49 92 0'
+      s=path('M-178 344 Q-147 428 -75 396 Q-48 428 0 399 Q46 420 75 391 Q123 401 143 341 Q144 418 80 406 Q42 444 4 415 Q-37 446 -70 411 Q-164 442 -178 344',shade)
+        +path('M-77 421 Q-106 325 -98 207 Q-80 354 -63 420 M-3 423 Q-23 316 -18 223 L10 422 M74 413 Q54 305 62 250 L87 410',ink)
+        +path('M91 13 C188 82 195 179 167 237 Q174 91 91 13 M-166 190 Q-101 92 -91 48 Q-80 109 -166 190',rim)
+        +band('M-5 343 Q29 355 71 337 L76 365 Q43 383 0 371Z')+path('M2 350 Q32 363 65 346 L66 356 Q42 371 4 361','#fff4c2')+oval(33,359,9,7,'#fffada')
+    }else{
+      d='C-39 99 -39 161 -104 237 Q-201 347 -170 428 Q-141 471 -82 452 Q-41 499 5 471 Q49 499 88 466 Q155 496 187 408 C207 355 241 274 227 187 C224 78 205 23 92 0'
+      s=path('M-171 373 Q-152 457 -77 428 Q-43 475 2 450 Q44 478 81 446 Q139 479 181 405 Q151 501 88 460 Q45 495 5 466 Q-50 495 -82 446 Q-175 471 -171 373',shade)
+        +path('M-91 455 Q-98 368 -77 260 Q-80 390 -76 460 M-3 475 Q-6 388 9 306 L11 477 M82 468 Q71 378 78 321 L96 467',ink)
+        +path('M-105 248 Q-49 186 -37 125 Q-36 192 -105 248 M211 168 Q244 248 185 368 Q220 245 211 168',rim,0,ink,.61)
+    }
   }else if(b.pose==='cup'){
     d='C-91 74 -172 114 -170 203 Q-163 226 -143 209 L-107 162 Q-116 211 -150 289 C-159 317 -136 329 -116 306 Q-136 351 -99 353 Q-79 355 -55 322 Q-70 360 -34 362 Q8 360 44 309 Q44 331 70 321 Q138 267 126 163 C121 82 90 69 92 0'
     s=path('M-119 306 Q-70 236 -66 204 Q-78 269 -110 311 M-61 326 Q-9 254 -9 224 Q-10 278 -49 326 M39 316 Q81 244 81 207 Q83 281 50 315 M-113 170 Q-60 131 -42 142 Q-83 143 -108 184',ink)
@@ -32,18 +41,19 @@ function palm(c,b){
 }
 function lowerArm(c,b){
   const {E,W,d,a,pose}=b, {rim,shade,skin}=c
-  const flip=d*(c.cs<0&&!b.manual?-1:1)
+  const flip=c.kneel&&pose==="open"?-Math.sign(c.sn||1):d*(c.cs<0&&!b.manual?-1:1)
   const [x,y]=rot(sub(E,W),-a), e=[x*flip,y], f=unit(e), N=[-f[1],f[0]], l=len(e)
   const q=(t,w)=>xy(add(add([0,0],f,t*l),N,w))
   const z=Math.min(.48,140/(l||1))
   const hand=palm(c,b)
-  const shape='M'+q(1,-133)+' C'+q(.72,-160)+' '+q(.48,-107)+' '+q(z,-96)+' C'+q(z*.38,-91)+' -92 -41 -92 0 '+hand.d+' C92 -41 '+q(z*.48,92)+' '+q(z,96)+' C'+q(.46,105)+' '+q(.76,151)+' '+q(1,133)+' Q'+q(1.16,0)+' '+q(1,-133)+'Z'
-  const inner=flip*c.lightSide
+  const inside=pose==='pull'&&d<0?' C'+q(z*.6,-96)+' -128 -55 -92 0 ':' C'+q(z*.38,-91)+' -92 -41 -92 0 '
+  const shape='M'+q(1,-133)+' C'+q(.72,-160)+' '+q(.48,-107)+' '+q(z,-96)+inside+hand.d+' C'+(pose==='pull'&&d<0?'31 -25 ':'92 -41 ')+q(z*.48,92)+' '+q(z,96)+' C'+q(.46,105)+' '+q(.76,151)+' '+q(1,133)+' Q'+q(1.16,0)+' '+q(1,-133)+'Z'
+  const inner=(N[0]*flip*Math.cos(a)-N[1]*Math.sin(a)) * c.lightSide >=0?1:-1
   const w=-inner
   let s=path(shape,skin,12)
-  s+=path('M'+q(.995,128*w)+' C'+q(.72,154*w)+' '+q(.46,100*w)+' '+q(z,89*w)+' Q'+q(.46,65*w)+' '+q(.72,96*w)+' L'+q(.51,65*w)+' Q'+q(.76,90*w)+' '+q(.99,31*w)+'Z',shade,0,ink,.65)
-    +path('M'+q(.99,126*inner)+' C'+q(.76,146*inner)+' '+q(.45,98*inner)+' '+q(z,90*inner)+' Q'+q(.52,84*inner)+' '+q(.58,88*inner)+' Q'+q(.82,114*inner)+' '+q(.99,81*inner)+'Z',rim)
-    +path('M'+q(1,-127)+' Q'+q(.83,-55)+' '+q(.88,131)+' Q'+q(.84,80)+' '+q(.82,55)+' L'+q(.86,118)+' Q'+q(.75,41)+' '+q(.84,-132)+'Z',shade,0,ink,.56)
+  s+=path('M'+q(.995,128*w)+' C'+q(.72,154*w)+' '+q(.46,100*w)+' '+q(z,89*w)+' Q'+q(.46,65*w)+' '+q(.72,96*w)+' L'+q(.51,65*w)+' Q'+q(.76,90*w)+' '+q(.99,105*w)+'Z',shade,0,ink,.65)
+    +path('M'+q(.99,126*inner)+' C'+q(.76,146*inner)+' '+q(.45,98*inner)+' '+q(z,90*inner)+' Q'+q(.52,84*inner)+' '+q(.58,88*inner)+' Q'+q(.82,114*inner)+' '+q(.99,116*inner)+'Z',rim)
+    +path('M'+q(1,-123)+' Q'+q(.945,-18)+' '+q(.987,124)+' Q'+q(.91,45)+' '+q(.955,-124)+'Z',shade,0,ink,.48)
   s+=hand.s
   if(c.big)s+=path('M'+q(.85,88*inner)+' Q'+q(.76,115*inner)+' '+q(.48,86*inner)+' Q'+q(.74,109*inner)+' '+q(.85,88*inner),rim,0,ink,.68)
   return place(s,...W,flip,1,a/rad)
@@ -53,7 +63,7 @@ export function armArt(c,b){
   const angle=Math.atan2(-u[0],u[1]), turn=Math.atan2(-v[0],v[1])
   const dir=d*(c.cs<0?-1:1), lit=dir*Math.cos(angle)*c.lightSide>0
   const col=far?c.roseDark:c.rose
-  const width=c.size*(1-.09*Math.abs(b.depth))
+  const width=c.size*(1-.065*Math.abs(b.depth))
   const cap=138*width
   // The sleeve cap keeps its volume when the arm points at the lens.
   const p=(x,t)=>n(x*width)+' '+n(t*r)
@@ -67,6 +77,8 @@ export function armArt(c,b){
     +path('M'+p(160,.735)+' Q'+p(136,.565)+' '+p(164,.37)+' Q'+p(117,.56)+' '+p(135,.665),shine,0,ink,.57)
     +path('M3 '+n(-cap+6)+' C121 '+n(-cap*1.1)+' '+p(181,.04)+' '+p(178,.27)+' Q'+p(174,.55)+' '+p(154,.57)+' C'+p(185,.22)+' '+p(153,.18)+' '+p(130,.045)+' Q'+p(140,.117)+' '+p(85,.24)+' Q'+p(160,.02)+' 3 '+n(-cap+6),lit?c.rim:'#cd8482',0,ink,lit?.85:.57)
   if(c.big)s+=path('M'+p(-121,.29)+' Q'+p(-111,.58)+' '+p(-160,.697)+' Q'+p(-133,.57)+' '+p(-121,.29)+' M'+p(-122,.77)+' Q'+p(18,.704)+' '+p(90,.52)+' Q'+p(20,.73)+' '+p(-122,.77),seam)
+  if(c.big) s+=path('M'+p(-133,.17)+' C'+p(-81,.023)+' '+p(46,-.08)+' '+p(146,.072)+' C'+p(56,-.11)+' '+p(-95,.009)+' '+p(-133,.17),seam)
+    +path('M'+p(-133,.195)+' Q'+p(-30,.032)+' '+p(62,.016)+' Q'+p(-34,.006)+' '+p(-133,.195),shine)
   const upper=place(s,...S,dir,1,angle/rad)
   // Rolled cloth seen from the bore. The top lip overlaps the forearm.
   const bore='M-185 -106 C-168 -221 81 -252 162 -140 Q236 -47 190 63 C143 171 -83 157 -155 97 Q-221 39 -185 -106Z'
@@ -77,8 +89,9 @@ export function armArt(c,b){
     +path('M-147 79 C-177 6 -97 -76 24 -71 Q152 -63 162 44 Q95 120 -31 118 Q-128 113 -147 79Z',ink)
     +path('M163 -125 Q247 16 145 100 Q189 48 183 -21 L177 11 Q185 -56 163 -125',lit?c.rim:shine)
     +path('M-181 -81 Q-214 18 -160 79 Q-189 5 -155 -71Z',lit?fold:c.rim)
-  const cuff=place(roll,...E,dir*width,width,turn/rad)
+  const rollScale=Math.min(width,1.04)
+  const cuff=place(roll,...E,dir*rollScale,rollScale,turn/rad)
   const lip=place(path('M-160 66 C-207 -12 -107 -112 16 -103 C140 -98 196 -29 169 68 C156 -28 107 -79 8 -78 Q-142 -73 -160 66Z',col,8)
-    +path('M-125 -40 Q-84 -111 73 -87 Q-51 -95 -125 -40',shine),...E,dir*width,width,turn/rad)
+    +path('M-125 -40 Q-84 -111 73 -87 Q-51 -95 -125 -40',shine),...E,dir*rollScale,rollScale,turn/rad)
   return {upper,lower:cuff+lowerArm(c,b)+lip}
 }
