@@ -1,0 +1,18 @@
+import { snap } from "./snap.mjs";
+import * as CE from "../../../../../tools/svg2d/lib/legend-ce-look.mjs";
+import * as MA from "../../../../../tools/svg2d/lib/folklore/cast/ce-mare.mjs";
+import * as HD from "../../../../../tools/svg2d/lib/folklore/cast/ce-heads.mjs";
+import * as PE from "../../../../../tools/svg2d/lib/folklore/cast/ce-people.mjs";
+import * as SE from "../../../../../tools/svg2d/lib/legend-ce-set.mjs";
+const { C } = CE, L = [], fr = (label, mood, fn) => { CE.resetIds(); CE.mood(mood); const s = fn(); L.push({ label, svg: `<rect width="1080" height="1920" fill="${C.sky1}"/><rect y="1100" width="1080" height="820" fill="${C.mid}"/>` + s + CE.defs() }); };
+const F = (o) => { const m = MA.mareFront(o); return m.back + m.front; }, H = (o) => { const h = HD.head({ k: 400, t: 1, ...o }); return h.back + h.front; };
+const D = (b, m = "") => b.back + m + (b.front ?? "");
+fr("side", "ride", () => { const b = SE.side({ t: 1, dx: 300, heat: .8 }), m = MA.mareSide({ x: 500, y: 1060, k: 88, gait: "gallop", ph: .5, state: "panic", t: 1 }), q = m.at.seat, p = PE.tomasSide({ seat: q, k: 88, head: { expr: "terror" }, t: 1, near: { w: [q[0] + 120, q[1] - 60] } }); return D(b, m.back + p.svg + m.front); });
+fr("front", "ride", () => D(SE.front({ t: 1, run: 2, far: { x: 860 } })));
+fr("bend", "girl", () => D(SE.bend({ t: 1, left: 1 }), PE.luzStand({ x: 560, y: 1480, k: 78, head: { expr: "cries" }, t: 1 }).svg + SE.flies({ x: 540, y: 1300, rx: 380, ry: 300, t: 1 })));
+fr("fog", "fog", () => D(SE.bend({ t: 1, fogA: 1 })));
+fr("way0", "near", () => D(SE.way({ t: 1, u: .15 })));
+fr("way1", "near", () => D(SE.way({ t: 1, u: 1 })));
+fr("wall", "house", () => { const w = SE.wall({ t: 1, inner: H({ who: "luz", x: 540, y: 900, k: 420, expr: "late" }) }); return w.back + w.sill + w.pot + w.light; });
+fr("yard", "house", () => { const b = SE.yard({ t: 1 }), h = SE.house(1130, 1420, 900, { t: 1 }), m = MA.mareSide({ x: 330, y: 1180, k: 96, gait: "brace", state: "refuse", t: 1 }), q = m.at.seat, p = PE.tomasSide({ seat: q, k: 96, head: { expr: "tired" }, t: 1, near: { w: [q[0] + 130, q[1] - 60] } }); return D(b, h.svg + m.back + p.svg + m.front); });
+await snap(L, "/tmp/w/p/mare.jpg", { w: 460, cols: 4 });
