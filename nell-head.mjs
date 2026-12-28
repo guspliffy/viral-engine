@@ -1,0 +1,1 @@
+export function nellHead(o){return{back:"",front:`<circle cx="${o.x}" cy="${o.y}" r="${o.k/2}" fill="#c1a0a6"/><circle cx="${o.x+Math.sin(-(o.roll||0)*Math.PI/180)*o.k*.4}" cy="${o.y+Math.cos((o.roll||0)*Math.PI/180)*o.k*.4}" r="12" fill="red"/>`,at:{}}}
