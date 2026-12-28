@@ -28,3 +28,9 @@
 
 ## Jack's head
 - Shot 9 B: the nose line changes sides at yaw -4 in one step. Cure in scene a: the turn starts at yaw -5 (not -1) and never goes above it.
+
+## legend-gr-scene-h.mjs (seen 28 Dec 22:24; 34 is very good, 33 good)
+- **31:** the first pictures (94.87 to 95.1) are wrong: right forearm flat across the belly, sleeve like a bag, dark gap between collar and head, belly blown up. Start with the arms of 95.45 (forearms upright, elbows at the belt), only 260 px lower, fists rise in 4 pictures; head on the neck from the first picture. End: fists LEFT AND RIGHT of the knot (knot free between them, 50 px), not both on its left.
+- **32 A:** loop without corners (P-2 ribbon). One smooth band: comes out from under her hair at the neck, one half loop 190 wide, ends crossed once; it opens in 1 s, the right end slides 220 px down on the carpet. Band lies ON the carpet, not on the hair.
+- **32 B:** the black hands, the knot and the green pipe OUT completely (they read as nothing). Only her eyes. The light bars only on the two eyeballs (clip on the eye shapes), 2 thin lines each, moving; none on nose, lips, forehead.
+- **33, 98.55 to 98.95:** first hands without arms, then a body whose sleeves end in stumps, no forearms. Hands and FOREARMS come out of the dark together, up to the elbow, from the first picture of `hands33`; the body behind them comes up to light over .4 s, sleeves joined to the arms at every step.
