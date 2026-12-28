@@ -22,8 +22,12 @@ Points are pixels in `ref/5-kneeling-pull.jpg` (1080 x 1919), measured in the pa
 11. **Under the hem:** a smooth dark curve of lining instead of the ragged edge. The shadow on the shins has one smooth edge, parallel to the hem.
 12. **Blue light on the skirt** is one broad band like a ribbon. 5 to 9 px at k 215, broken by the pleats.
 13. **From behind** the feet are round stumps: heel, ankle, Achilles tendon.
+14. **Belt:** at its right end sits a square pale blue block (standing, close, from behind). The light there is a rim of 5 to 9 px like everywhere else.
+15. **Shoulder seam:** the sleeve has a full black outline round the armhole and looks stuck on (turn 0, 45, 180, close). One seam line of half the width, open under the arm, with folds of cloth running across it.
+16. **Feet from the side** (turn 90, 270): a second sole line below the foot. One foot, one outline.
 
-## Head hanging while she stands
-14. The ribbon now runs stiffly across her chest. It leaves the collar at the side, lies over the shoulder and falls straight down from its edge; the head hangs below, beside the upper arm, crown at shoulder height.
+## Movement and hanging head
+17. **The pull** (`pulls`): over the two seconds shoulders and arms hardly move. At full lean the shoulders come 45 px down towards the hands and the elbows bend outwards by about 40 px; belt and knees stay, the hands stay on the points they are given.
+18. The ribbon now runs stiffly across her chest. It leaves the collar at the side, lies over the shoulder and falls straight down from its edge; the head hangs below, beside the upper arm, crown at shoulder height.
 
-Finished when all fourteen are visibly done and `node shoot.mjs check` passes. Look at `nell`, `turn`, `reach`, `pulls` and `shadow` once after the change, repair what is still wrong, and stop there. Then name in one line each what is left.
+Finished when all eighteen are visibly done and `node shoot.mjs check` passes. Look at `nell`, `turn`, `reach`, `pulls` and `shadow` once after the change, repair what is still wrong, and stop there. Then name in one line each what is left.
