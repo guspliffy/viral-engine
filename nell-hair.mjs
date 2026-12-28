@@ -1,6 +1,7 @@
-import {mix,ss,rad,place,oval,clip,xy} from './ink.mjs'
-import {crest,temple,outer,inside,floorGuides,pose} from './flow.mjs'
+import {mix,ss,rad,place,path,spline,nib,clip,xy} from './ink.mjs'
+import {crest,temple,outer,inside,nape,centre,floorGuides,pose} from './flow.mjs'
 import {lock} from './tress.mjs'
+import {face} from './nell-face.mjs'
 
 const len=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])
 function trail(c,p,seed) {
@@ -32,135 +33,6 @@ function trail(c,p,seed) {
   }
   return q
 }
-const shapes=[crest,temple,outer,inside]
-function comb(c,index,s) {
-  let signed=c.roll*s
-  const tilt=ss(100,151,Math.abs(signed))
-  const bendAngle=mix(signed,Math.sign(signed)*180,tilt)
-  const p=pose(shapes[index],bendAngle)
-  const {a,sy,cy,sign,sp,floor}=c
-  const near=ss(0,90,-s*sign*a),turn=ss(0,105,a),far=ss(0,60,s*sign*a)
-  const inv=ss(100,162,Math.abs(signed))
-  const f=floorGuides[index][s===-1?0:1]
-  const templeTurn=ss(30,82,a)*ss(140,90,a)
-  const sweep=ss(12,48,Math.abs(signed))*ss(92,56,Math.abs(signed))
-  const part=c.rotate([(92+38*sweep)*cy+(306-91*templeTurn)*sy*sign,(-450-10*sweep+70*templeTurn)*c.cp+201*sp*cy])
-  const seed=1.6*index+5*s
-  return p.map(([x,y,w],i)=>{
-    const u=i/(p.length-1),free=ss(.1,.75,u)
-    if(floor) {
-      x=f[i*2];y=f[i*2+1]+(c.ground-340)*ss(140,365,f[i*2+1])
-      w*=.84
-    }
-    let X=x*s,Y=y
-    if(floor) {
-      // Only the roots follow a turn once the ends have settled.
-      const t=ss(.59,.04,u)
-      const fixed=c.rotate([X,Y],c.roll+67)
-      X=mix(X,fixed[0]+c.sy*sign*100,t)
-      Y=mix(Y,fixed[1]+sp*150,t)
-    }
-    if(!floor && tilt){
-      const rock=(c.roll-Math.sign(c.roll)*180)*tilt
-      const lifted=c.rotate([X,Y],rock*(1-ss(.03,.52,u)))
-      X=lifted[0]
-      Y=lifted[1]
-    }
-    const upper=1-ss(.12,.56,u)
-    if(!floor) {
-      // The centre of the mantle follows the skull. The unsupported
-      // lengths stay closer to vertical when her head is on its side.
-      const bend=(12+23*free)*Math.sin(i*1.35+seed)*ss(1,.75,u)*(1-.73*inv)
-      X+=bend*ss(0,.35,u)
-      Y-=s*((index%2?-1:1)*27+26*Math.sin(i+seed))*(1-.82*inv)*ss(.03,.4,u)
-      const profile=1-ss(93,169,a)
-      const retreat=ss(24,86,a)*far
-      const yawOffset=c.rotate([sign*(near*(index===0?387:index===1?310:26)+far*95-690*retreat-90*turn)*profile,sp*130])
-      X+=yawOffset[0]*mix(1,.73,free)
-      Y+=yawOffset[1]*(1-free*.8)
-      if(index===0 && i<3){
-        const t=[1,.52,.11][i]
-        const start=c.rotate([p[0][0]*s,p[0][1]],(c.roll-Math.sign(c.roll)*180)*tilt)
-        X+=(part[0]-start[0]-yawOffset[0])*t
-        Y+=(part[1]-start[1]-yawOffset[1])*t
-      }
-      if(index===0 && i===0){ X=part[0];Y=part[1] }
-      if(index===0 || index===1)w*=1+profile*(.23*near-.37*far)
-      const top=ss(32,50,-signed)*ss(92,59,-signed)
-      const low=ss(24,49,signed)*ss(85,55,signed)
-      const upright=ss(36,9,Math.abs(signed))
-      if(index===1){
-        X+=s*(inv*upper*89+top*(i<9?88:21)+low*63)
-      }
-      if(index===0){
-        X+=s*(top*48+low*39)*ss(1,4,i)*ss(8,5,i)
-        X+=s*upright*ss(1,5,i)*ss(8,5,i)*34
-        X+=s*upright*ss(2,5,i)*(-42*sign*sy)
-        if(i>2)X-=s*inv*ss(2,7,i)*33
-        w*=1-.15*low-.08*top
-      }
-      if(index===2)X+=s*(low*39-top*23)*ss(0,4,i)
-      if(index===0){
-        X+=s*upright*(s<0?1:.64)*[0,26,37,8,-14,18,28,-48,42,38,-42,-26,21,24][i]
-        Y+=upright*(s<0?1:.5)*[0,-5,0,-13,-23,14,41,17,28,10,-20,-24,-48,-46][i]
-        X+=s*top*[0,20,19,12,31,-13,-22,-55,-21,0,-32,-17,-38,-33][i]
-        if(i>2)X+=s*low*[0,0,0,-47,0,18,2,31,20,9,-28,18,-15,-24][i]
-        X+=s*inv*Math.sin(i*1.43+s)*30*ss(1,4,i)
-      }
-      if(index===1){
-        X+=s*upright*[0,8,-14,-13,-32,-20,42,28,15,-52,-20,-35,-42][i]
-        Y-=upright*ss(.55,1,u)*42
-        X+=s*inv*(s===1?52:30)*ss(3,8,i)
-        Y-=inv*ss(5,1,i)*103
-        X-=s*inv*ss(5,1,i)*38
-      }
-      if(index===2 || index===3)X*=1-inv*ss(.46,.93,u)*.15
-      if(index===0 && i>=5){
-        // Let the two longest points uncurl on opposite sides.
-        const tail=s>0
-          ? [[-103,928],[-203,1037],[-255,1134],[-223,1231],[-154,1332],[-137,1432],[-183,1518],[-195,1566],[-169,1610]]
-          : [[144,929],[84,1038],[82,1132],[151,1239],[226,1321],[208,1423],[131,1497],[74,1561],[68,1610]]
-        const amount=inv*ss(4,7,i)
-        const [tx,ty]=tail[i-5]
-        X=mix(X,tx+yawOffset[0]*.63,amount)
-        Y=mix(Y,ty,amount)
-      }
-      if(i>=2)Y+=low*ss(3,10,i)*58
-      if(i>=3) {
-        const trail=ss(.25,.85,u)
-        X-=s*low*trail*(index===0?102:index===2?64:32)
-        if(index===0){
-          X+=s*low*[0,0,0,-15,2,-45,-11,52,-56,-81,1,-17,27,-26][i]
-          Y+=low*ss(7,13,i)*45
-          X+=s*top*ss(6,10,i)*(-54+32*Math.sin(i*1.52))
-        }
-      }
-      if(index===0 && i>0 && i<6) {
-        const [u,v]=c.rotate([X,Y],-c.roll)
-        const R=Math.hypot(u/436,v/512)
-        const lift=ss(61,95,Math.abs(signed))*ss(152,118,Math.abs(signed))
-        const push=mix(1,Math.max(1,1/Math.max(.5,R)),lift)
-        X*=push
-        Y*=push
-      }
-      w*=(1-.08*inv)*(1-.24*retreat*profile)
-    }
-    w*=1+.09*Math.sin(seed+i*1.37)
-    return [X,Y,w]
-  })
-}
-function split(p,start,side,amount,w,phase) {
-  return p.slice(start).map(([x,y,z],i,a)=>{
-    let t=i/(a.length-1),v=Math.sin(t*Math.PI*.92)
-    return [x+side*amount*(v+.46*t+.21*Math.sin(t*8+phase)*v),y+t*amount*.32*Math.sin(phase),z*w*ss(-.2,.36,t)]
-  })
-}
-function layerBetween(p,q,t,w,phase) {
-  return p.map(([x,y,z],i)=>{
-    let point=q[Math.round(i/(p.length-1)*(q.length-1))]
-    return [mix(x,point[0],t)+Math.sin(i*1.56+phase)*38,mix(y,point[1],t),z*w]
-  })
-}
 function carpetFront(c,draw) {
   const fall=c.ground-340
   const drape=(p,id,tone)=>{
@@ -187,76 +59,10 @@ function cheek(c) {
       const u=ss(0,6,i),sk=rotate([x,y],c.roll+67)
       return [mix(sk[0],x,u)+c.sy*c.sign*70*(1-u),mix(sk[1],y,u)+fall*ss(260,429,y),w]
     })
-    return lock(c,P,seed,2.7,.84)
+    return spread(c,P,seed,2.88)
   }
   return pass([[-442,-172,6],[-436,-321,67],[-323,-476,96],[-154,-444,117],[-209,-192,111],[-151,-42,83],[46,58,66],[130,189,63],[86,325,42],[82,390,21],[135,427,1]],4)
     +pass([[90,-362,2],[205,-311,71],[245,-127,79],[395,-13,68],[464,105,63],[395,261,53],[385,368,41],[472,402,32],[601,412,23],[648,465,9],[631,485,1]],7)
-}
-// End each of the wide lengths with a bent point. Interpolate the
-// tangent rather than offsetting the tip sideways as a rigid triangle.
-function curl(p,s,seed,amount){
-  const [a,b]=p.slice(-2)
-  const r=Math.hypot(b[0]-a[0],b[1]-a[1])||1
-  const dx=(b[0]-a[0])/r,dy=(b[1]-a[1])/r
-  const reach=amount*(40+18*Math.cos(seed*9.1))
-  const P=(u,v,w)=>[b[0]+reach*(u*dx+s*v*dy),b[1]+reach*(u*dy-s*v*dx),w]
-  return [...p.slice(0,-1),[b[0],b[1],Math.min(a[2]*.74,28)],P(.67,.14,15),P(1,.58,7),P(.96,1.19,.7)]
-}
-// Nape and temple locks pass around the back of the skull. In a swing
-// the arc at the neck follows the cut, while the length hangs freely.
-function nape(c,s,draw) {
-  const turn=Math.abs(c.roll), u=ss(14,86,turn), inv=ss(84,148,turn)
-  const angle=c.roll-Math.sign(c.roll)*180
-  const p=[
-    [49,548,11],[213,501,82],[332,451,100],[391,349,109],[442,226,87],
-    [552,107,103],[585,-12,117],[526,-169,105],[533,-311,94],
-    [594,-463,85],[570,-604,68],[497,-726,45],[488,-837,29],[532,-901,14],[574,-896,1]
-  ].map(([x,y,w],i)=>{
-    const v=i/14,phi=i*1.04+s*1.15
-    const [X,Y]=c.rotate([-s*(x+28*Math.sin(i*1.41+1.9*s)*ss(0,4,i)),-y],angle*(1-ss(1,8,i)))
-    const lane=mix(229*s,-Math.sin(c.roll*rad)*262+92*s,u)
-    const regular=lane+Math.sin(phi)*42
-    const length=mix(799,1150,u)
-    const x0=regular*(.45+.55*ss(0,.27,v))
-    const y0=mix(18,length,v)+v*47*s
-    return [mix(x0,X,inv)+s*13*Math.sin(i),mix(y0,Y,inv),w*(.87+.13*u)]
-  })
-  const q=p.map(([x,y,w],i)=>{
-    let v=ss(0,4,i)
-    return [x+v*(s*80*Math.cos(c.roll*rad)+29*Math.sin(i*1.13)),y-53*v,w*1.22]
-  })
-  let hair=draw(q,31,.18+1.23*inv)+draw(p,30,.24+u*1.03+inv*1.36)
-  if(inv>.01){
-    const l=p.slice(2,12).map(([x,y,w],i)=>{
-      const h=Math.sin(i*Math.PI/9)
-      return [x-s*119*h-91*s*Math.sin(1.37*i)*h,y-39*h,w*.32*h*inv]
-    })
-    hair+=draw(l,32,2.77,.62*inv,true)
-  }
-  return hair
-}
-function fall(c,draw) {
-  const t=ss(12,52,Math.abs(c.roll)), up=ss(50,148,Math.abs(c.roll))
-  const s=Math.sin(c.roll*rad)
-  let result=''
-  for(let i=0;i<4;i++){
-    const g=i-1.5,seed=i+23
-    const lane=g*122+s*43
-    let p=[]
-    for(let j=0;j<=13;j++){
-      const v=j/13, phase=j*1.2+i*.72
-      const x=lane+Math.sin(phase)*mix(48,72,v)+v*38*Math.cos(i)
-      const bottom=mix(765,1197,t)+up*275-91*Math.abs(g)+75*Math.sin(i*5)
-      const y=mix(24,bottom,v)+Math.sin(phase*.52)*16
-      const w=(155+18*Math.cos(phase))*(1-v**4)
-      p.push([x,y,w])
-    }
-    const l=p.at(-1),d=p.at(-2),b=Math.sign(l[0]-d[0])||1
-    l[2]=30
-    p.push([l[0]+b*13,l[1]+57,14],[l[0]-b*21,l[1]+88,1])
-    result+=draw(p,seed,(i%2?.46:.76)+t*(.86+.4*(i%2)))
-  }
-  return result
 }
 function carpet(c,draw) {
   let m=''
@@ -271,152 +77,237 @@ function carpet(c,draw) {
   bunch.forEach((g,i)=>{m+=draw(g.map(([x,y,w])=>[x,y+(c.ground-340)*ss(-160,340,y),w]),41+i,[.75,1.37,1.98,2.26,2.61][i])})
   return m
 }
-function mantle(c) {
-  const {a,sign}=c
-  const spread=ss(39,141,a)
-  if(spread===0)return ''
-  let mat=''
-  const x0=mix(-506,506,spread)
-  const width=x0+506
-  const rise=ss(0,.15,spread)
-  const profile=ss(45,82,a)*ss(140,90,a)
-  const high=ss(48,142,Math.abs(c.roll))
-  const count=6
-  for(let i=0;i<count;i++){
-    const f=(sign>0?i:count-1-i)/(count-1), q=mix(-454,x0-52,f),seed=44+i
-    const g=2*f-1
-    let nodes=[]
-    const wave=(53+21*Math.sin(i*3))*ss(.01,.38,spread)
-    const lane=q*sign
-    for(let j=0;j<=12;j++){
-      const u=j/12, fan=ss(0,4.4,j)
-      const rootX=mix(-506+width*(.5+.096*g)+181*profile,q,Math.sin(Math.PI*.5*fan))
-      const rootY=-484+43*Math.abs(g)-170*Math.sin(j*.83)*ss(4,1,j)+j*104
-      const root=c.rotate([rootX*sign,rootY])
-      const sway=ss(.5,5.5,j)
-      const dx=wave*Math.sin(j*1.36+i*.86)*ss(0,3,j)
-      const yy=-522+u*(1405+400*high-116*Math.abs(g))+88*u*Math.cos(i)
-      let x=mix(root[0],lane*(1-.18*high)*Math.cos(c.roll*rad),sway)+dx
-      let y=mix(root[1],yy,sway)
-      if(c.floor)y=Math.min(y,c.ground+49*Math.sin(i))
-      const w=(1-u**3.8)*(1+.12*Math.sin(i*2+j))*(.04+.96*ss(0,2,j))*Math.max(236,width)*.233
-      nodes.push([x,y,w])
-    }
-    const p=curl(nodes,i%2?1:-1,seed,.97*rise).map(([x,y,w])=>[x,y,w*rise])
-    mat=lock(c,trail(c,p,seed),seed,[2.45,1.56,2.1,1.45,1.9,2.33][i],rise)+mat
-  }
-  const base=place(oval((x0-506)*.5,-12,width*.39,392,'#23111c'),0,0,sign,1,c.roll)
-  return base+mat
-}
-// The long second layer shows between the combed wave and the neck.
-// Raise the high side at the temple and let the other side run out.
-function cascade(c,s,draw){
-  const turn=c.roll*s, side=ss(0,51,Math.abs(turn))
-  const strength=ss(112,66,Math.abs(turn))*ss(71,33,c.a)
-  if(!strength)return ''
-  const straight=s<0?
-    [[308,-254],[399,-109],[452,62],[384,221],[333,358],[375,475],
-      [531,519],[597,636],[535,748],[434,801],[406,878],[444,908]]:
-    [[278,-308],[373,-157],[493,-31],[520,107],[414,247],[377,379],
-      [457,465],[556,534],[567,648],[512,710],[451,719],[394,685]]
-  const leaning=turn>0?
-    [[470,-288],[427,-106],[413,104],[333,211],[142,267],[7,423],
-      [63,546],[140,689],[78,862],[139,974],[89,1111],[96,1209]]:
-    [[66,-454],[231,-348],[412,-289],[491,-112],[569,31],[571,194],
-      [461,322],[458,476],[394,602],[292,681],[285,785],[341,828]]
-  const widths=[3,70,95,96,131,109,91,97,83,61,24,1]
-  const retreat=ss(25,65,c.a*s*c.sign)
-  const p=straight.map(([x,y],i)=>[
-    s*(mix(x,leaning[i][0],side)-301*retreat),mix(y,leaning[i][1],side),
-    widths[i]*strength*(s>0?1:.9)])
-  return draw(p,64,2.4,.91*strength)
-}
-export function hair(c) {
-  const {a,roll,sign,sy,floor,id}=c
-  const inverted=ss(78,163,Math.abs(roll))
-  const prof=ss(28,78,a)*ss(139,91,a)
-  const center=c.rotate([-(60*sy+89*prof)*sign,-88])
-  const cap=place(oval(0,0,363+19*sy,378,'#190f19')+oval(0,-32,332,336,'#38191e'),...center,1,1,roll)
-  const plain=(p,seed,tone)=>lock(c,trail(c,p,seed),seed,tone)
-  let under=floor?carpet(c,plain):fall(c,plain), back='',middle='',front=''
-  for(const s of [-1,1]){
-    const [A,B,C,D]=shapes.map((_,j)=>{
-      const p=comb(c,j,s)
-      const hook=(j%2?-s:s)*(j===0?1-2*inverted:1)
-      return floor?p:curl(p,hook,j*3+s,j===0?1.27:.77)
+
+// Split each of the lengths lying on the carpet along its own bends.
+function spread(c,p,seed,tone) {
+  const count=c.small?1:tone<2?3:2
+  let out=''
+  for(let j=0;j<count;j++){
+    const q=p.map(([x,y,w],i)=>{
+      const a=p[i-1]||p[i],b=p[i+1]||p[i]
+      const f=ss(0,2,i)*((j-(count-1)/2)*w*.48+j*(18*Math.sin(i*1.65+seed)+14))/(len(a,b)||1)
+      return [x+f*(b[1]-a[1]),y-f*(b[0]-a[0]),Math.min(89,w*(c.small?.88:.63))]
     })
-    const h=s>0?12:0
-    const draw=(p,id,tone,edge=1,thin=false)=>{
-      if(c.o.bodyView&&!floor){
-        // Keep the engraved cuts within their parent lock.
-        if(thin)return ''
-        p=p.map(([x,y,w],i)=>[x,y,i?Math.max(w,13):w])
-      }
-      return lock(c,trail(c,p,id+h),id+h,tone,edge,thin)
-    }
-    const near=-s*sign,side=ss(10,85,a*near)
-    const outside=s*(1-2*inverted)
-    const between=layerBetween(D,C,.45,1.33,h+2)
-    const depth=ss(64,27,a)
-    const bury=p=>p.map(([x,y,w])=>[x,y,w*depth])
-    if(!floor&&depth)under+=draw(bury(between),6,.37,.9*depth)
-    back+=draw(D,8,.64+inverted*1.16+side*.31)
-    if(!floor) back+=draw(split(C,1,outside,98-79*ss(13,52,Math.abs(roll))*ss(121,85,Math.abs(roll)),.19,2+s),7,2.41,.78,true)
-    if(!floor && a<47){
-      const rest=ss(46,8,Math.abs(roll))*ss(47,12,a)
-      if(rest>.001){
-        const spring=[[364,-298,2],[436,-188,22],[637,-53,21],[742,92,18],
-          [718,235,15],[636,336,13],[654,444,14],[752,510,18],[792,598,17],
-          [761,693,14],[693,711,10],[658,682,7],[665,647,1]]
-        const spiral=spring.map(([x,y,w],i)=>[s*(x-49*(s>0?1:0)),y-(s<0?111:29)*ss(0,7,i),w*rest])
-        back+=draw(spiral,26,2.68,.7*rest,true)
-      }
-    }
-    back+=draw(C,4,1.79+side*.12)
-    if(!floor){
-      if(depth)back+=draw(bury(layerBetween(D,C,.44,.74,h+7)),5,1.34,depth)
-      back+=draw(layerBetween(B,D,.6,1.22,5),10,1.11+inverted*.6)
-    }
-    middle+=draw(B,2,2.37)
-    if(!floor){
-      back+=nape(c,s,draw)
-      middle+=cascade(c,s,draw)
-      const shoulder=ss(19,46,s*roll)*ss(91,58,s*roll)*ss(45,18,a)
-      if(shoulder>.001){
-        const loose=[[376,-411,2],[556,-283,74],[509,-89,108],[512,80,89],
-          [376,231,96],[261,332,91],[206,511,79],[273,686,74],[267,842,61],
-          [193,977,63],[228,1104,46],[270,1192,18],[231,1260,7],[176,1247,1]]
-        const shape=loose.map(([x,y,w])=>[x*s,y,w*shoulder])
-        middle+=draw(shape,36,1.9,.92*shoulder)
-      }
-    }
-    if(!floor)middle+=draw(split(A,3,s*(1-2*inverted),73,.192,.6+s),1,2.71,.69,true)
-    const lockID=id+'crest'+h
-    middle+='<g id="'+lockID+'">'+draw(A,3,2.71)+'</g>'
-    // The part is in front at the forehead. As the hair falls past her
-    // temples, the skull occludes the roots and the eyes stay exposed.
-    const tuck=ss(56,94,Math.abs(roll))
-    const far=ss(11,54,-near*a)
-    const margin=mix(-650,540,Math.max(far,tuck))
-    const mask=[[-740,-680],[970,-680],[970,1220],[-740,1220]].map(([x,y])=>c.rotate([s*(x===-740?margin:x),y]))
-    if(!floor && a<52){
-      const turn=-s*roll, show=ss(14,47,turn)*ss(91,52,turn)*ss(52,13,a)
-      if(show>.001){
-        // A shorter, loose curl trails down the high cheek.
-        const drop=[[163,-406,1],[212,-321,61],[312,-241,74],[318,-69,76],
-          [342,51,61],[474,142,54],[515,239,43],[448,346,35],[438,453,23],
-          [495,519,14],[522,589,6],[489,622,1]]
-        const strand=drop.map(([x,y,w],i)=>{
-          const q=c.rotate([s*x,y],s*(50-turn)*ss(10,1,i))
-          return [q[0]+s*(1-show)*117,q[1],w*show]
-        })
-        front+=draw(strand,21,2.52,.85*show)
-      }
-    }
-    if(!floor)front+=clip(lockID+'c','M'+mask.map(xy).join('L')+'Z','<use href="#'+lockID+'"/>')
+    out+=lock(c,q,seed+7*j,Math.max(0,tone-(count-1-j)*.76))
   }
-  if(floor)front+=carpetFront(c,plain)+cheek(c)
-  // Seen from the side the rear curtain is entirely behind the jaw.
-  const behind=place(under+cap+back,...c.rotate([-192*prof*sign,0]),1-.25*prof,1)
-  return {back:behind,middle,front:front+mantle(c)}
+  return out
+}
+function onFloor(c){
+  let back='',middle='',front=''
+  for(const s of [-1,1])for(let i=3;i>=0;i--){
+    const a=floorGuides[i][s<0?0:1],p=[]
+    for(let j=0;j<a.length;j+=2){
+      const x=s*a[j],y=a[j+1]
+      const w=[crest,temple,outer,inside][i][0][j/2][2]
+      p.push([x,y+(c.ground-340)*ss(140,365,y),w])
+    }
+    back+=nib(p,'#211114')
+    if(!c.small||i<2){
+      const lockGroup=spread(c,p,13+i*5+s,[2.8,2.4,1.63,.88][i])
+      if(s>0&&i===1)middle+=lockGroup
+      else back+=lockGroup
+    }
+  }
+  back+=carpet(c,(p,id,tone)=>nib(p,'#211114')+(c.small&&tone<2?'':spread(c,p,id,tone)))
+  middle+=carpetFront(c,(p,id,tone)=>spread(c,p,id,tone))
+  front+=cheek(c)
+  return {back,middle,front}
+}
+
+// From the nape to the two banks above the brow. The order is also
+// the paint order. Section, distance across section, width, colour,
+// number of stations to leave off the end, curl direction, rim light.
+const sections=[crest,temple,outer,inside,nape,centre]
+const bank=[
+  [5,-74,74,0,2,-1], [4,-54,73,.3,1,1], [3,67,78,.6,2,1],
+  [5,51,78,.4,1,-1], [2,-77,73,.7,1,-1], [4,55,76,.8,2,-1], [3,-50,73,1,1,1],
+  [5,-28,68,1.35,1,1], [4,-18,68,1.45,0,-1], [2,17,77,1.7,1,-1],
+  [3,20,73,1.6,1,-1], [1,-65,66,1.85,2,1], [2,-39,70,2,2,1],
+  [0,-65,74,1.85,1,1], [5,14,71,1.72,0,-1,1], [3,-17,64,2,0,1,1],
+  [4,25,62,2.56,1,-1,1], [2,75,44,2.89,3,1], [2,42,58,2.64,1,1],
+  [1,42,70,2.55,2,1], [2,-10,67,2.79,0,-1,1], [1,-32,68,2.65,0,1,1],
+  [0,59,46,2.87,2,1], [1,7,72,2.93,1,-1], [0,-35,76,2.62,1,-1,1],
+  [0,21,71,3,0,1,1]
+]
+const sin=Math.sin,cos=Math.cos
+function section(c,s,g){
+  const r=c.roll*s,inv=ss(100,151,Math.abs(r))
+  const p=pose(sections[g],mix(r,Math.sign(r)*180,inv))
+  const part=c.rotate([94*c.cy+304*c.sy*c.sign,-456*c.cp+82*c.sp*c.cy])
+  const arch=ss(0,22,Math.abs(r))*ss(50,22,Math.abs(r))
+  return p.map(([x,y],j)=>{
+    const u=j/(p.length-1)
+    let [X,Y]=c.rotate([s*x,y],(c.roll-Math.sign(c.roll)*180)*inv*ss(.52,0,u))
+    const root=ss(3,0,j)*ss(85,48,Math.abs(r))
+    if(g===0){
+      X+=(part[0]-s*p[0][0])*root
+      Y+=(part[1]-p[0][1])*root
+      Y-=arch*ss(0,1,j)*ss(5,2,j)*43
+    }
+    if(g===0||g===1){
+      X+=s*ss(0,3,j)*ss(7,4,j)*arch*47
+    }
+    // On the low side the lengths turn in under the cheek. The high
+    // side rolls clear of the head, following the arc of the jaw.
+    const low=ss(17,48,r)*ss(92,54,r)
+    const high=ss(-20,-48,r)*ss(-96,-57,r)
+    X-=s*(low*ss(3,9,j)*66+high*ss(425,660,x)*58)
+    Y-=low*ss(5,1,j)*36
+    if(g===0)Y-=high*ss(3,1,j)*23
+    if(g===0&&s<0)X+=ss(0,2,j)*ss(5,2,j)*ss(50,0,Math.abs(r))*36
+    return [X,Y]
+  })
+}
+
+// Comb round to the ear, then fan from successively lower roots on
+// the rear parting. Distances are in the rotating skull's own frame.
+function turn(c,s,g,j,phase,n){
+  const near=s*c.sign<0
+  const side=ss(11,83,c.a),rear=ss(84,173,c.a)
+  const lane=[127,363,543,254,69,55][g]
+  const wave=sin(j*1.36+g*1.22+1.18*s)*69+sin(j*1.75+phase)*18
+  const root=ss(0,3.8,j)
+  const u=j/(n-1)
+  const swept=near&&g===0
+  const start=[238,145,59,-43,-160,-99][g]
+  const width=near?-lane-86:-lane*.59-94
+  let x=c.sign*(mix(start,width,root)+wave*root)
+  let y=-390-147*sin(Math.min(1,j/4)*Math.PI)+1250*Math.pow(u,1.43)
+  if(swept){
+    x=c.sign*([236,116,-8,-65,-29,26,10,-61,-78,-8,14,-24,-87,-135][j]+sin(j+phase)*9)
+    y=[-330,-413,-404,-310,-196,-98,2,104,219,315,416,508,578,628][j]
+  }
+  // Keep the far arch out beyond the visible orbit on a three-quarter turn.
+  if(!near)x+=c.sign*ss(81,41,c.a)*ss(0,4,j)*785
+  const crown=[-536,-490,-440,-360,-196,-290][g]
+  const rx=s*(lane*ss(0,4,j)+wave*root)
+  const ry=mix(crown,762,Math.pow(u,1.32))-sin(Math.min(1,j/5)*Math.PI)*[52,103,143,98,19,49][g]
+  const q=c.rotate([mix(x,rx,rear),mix(y,ry,rear)],c.roll*ss(.69,.06,u))
+  return [q,side]
+}
+
+// Continue along the last tangent and turn it through an open arc.
+// The radius stays independent of width as the brush lifts off.
+function hook(p,hand,phase){
+  const [x,y,w]=p.at(-1),a=p.at(-2)
+  const angle=Math.PI/2+.52*(a[0]-x)/(len(a,p.at(-1))||1),r=73+12*sin(phase)
+  for(let i=1;i<=3;i++){
+    const t=i/3,b=angle+hand*t*(2.26+.29*cos(phase))
+    p.push([x+r*hand*(sin(b)-sin(angle)),y+r*hand*(cos(angle)-cos(b)),w*(1-t)**.92])
+  }
+  return p
+}
+// This smaller wave falls forward of the long one at the high temple.
+const cheekWave=[[-242,-442],[-93,-503],[47,-400],[201,-343],[307,-300],
+  [343,-183],[311,-39],[331,47],[461,123],[514,236],[483,340],[416,423],[431,533]]
+function strand(c,s,guide,row,index){
+  const [g,offset,width,,trim,hand]=row
+  const seed=index+(s<0?37:0),phase=2.39*seed
+  const n=guide.length, last=n-2-trim
+  const up=ss(47,4,Math.abs(c.roll))*ss(65,13,c.a)
+  const rear=ss(83,161,c.a), profile=ss(24,78,c.a)*(1-rear)
+  const high=ss(22,49,-s*c.roll)*ss(87,58,-s*c.roll)*ss(50,13,c.a)
+  const vertical=ss(99,159,Math.abs(c.roll))
+  const nodes=guide.map(([x,y],j)=>{
+    const [q,t]=turn(c,s,g,j,phase,n)
+    if(index===23||index===21){
+      const f=high*(index===23?1:.76)
+      x=mix(x,s*cheekWave[j][0],f)
+      y=mix(y,cheekWave[j][1],f)
+    }
+    return [mix(x,q[0],t),mix(y,q[1],t)]
+  })
+  const p=[]
+  for(let j=0;j<=last;j++){
+    let [x,y]=nodes[j]
+    const u=j/last,a=nodes[j-1]||nodes[j],b=nodes[j+1]
+    const d=len(a,b)||1
+    const root=ss(0,g===0?2:3,j)
+    const drift=(sin(j*1.34+phase)*39+sin(j*.8+phase*.49)*21)*ss(0,4,j)
+    let z=s*root*(offset*(1-profile*.34)+drift*(1-.46*profile))
+    if(g===2&&offset>30)z+=s*up*ss(2,5,j)*(9+35*sin(1.69*j+phase))
+    const w=width*(1+.11*sin(1.53*j+phase)+.26*(g===0?ss(6,1,j):0))
+    x+=z*((b[1]-a[1])/d*.73+.27)
+    y-=z*(b[0]-a[0])/d*.8
+    x+=s*up*ss(2,7,j)*(s<0?14:-32)
+    // Break the symmetry of the two hanging lengths, including at the
+    // 180 degree wrap. Their twist belongs to the lock, not the camera.
+    x+=vertical*ss(1,5,j)*(sin(j*1.22+g)*64+(g===0?s*31:0))
+    if(g===0&&s*c.sign<0){
+      x-=c.sign*profile*root*(index===22?163:index===24?24:4)
+    }
+    y+=ss(4,last,j)*(54*sin(phase*.78)-up*((s>0?90:61)+(g>=3?86:0))-vertical*43+16*sin(j*1.43+phase))
+    if(g===0&&s*c.sign<0)y+=profile*ss(4,last,j)*(index===22?22:index===24?-91:0)
+    p.push([x,y,w*(.045+.955*ss(0,1.45,j))*(1-.36*ss(.72,1,u))])
+  }
+  return trail(c,hook(p,s*hand,phase),seed)
+}
+
+
+function ground(layers){
+  // Join neighbouring sections below the ink. Leave the hooks free.
+  let fill=''
+  const web=(a,b)=>{
+    const A=a.slice(1,-4),B=b.slice(1,-4).reverse()
+    return path(spline(A)+spline(B).replace('M','L')+'Z','#211114')
+  }
+  for(const p of layers){
+    for(const [a,b] of [[20,23],[23,15],[15,14],[14,16],[20,25],[25,23],[16,15]])
+      fill+=web(p[a],p[b])
+    for(const i of [14,15,16,20,23,25])
+      fill+=nib(p[i].slice(1,-3).map(([x,y,w],j,a)=>[x,y,Math.min(w*1.46,116)*ss(0,3,j)*ss(a.length-1,a.length-3,j)]),'#211114')
+  }
+  return fill+web(layers[0][14],layers[1][14])
+}
+export function hair(c){
+  if(c.floor)return onFloor(c)
+  const {a,roll,sign,small,id}=c
+  const sides=[-1,1]
+  const layers=sides.map(s=>{
+    const guides=sections.map((_,g)=>section(c,s,g))
+    return bank.map((row,i)=>strand(c,s,guides[row[0]],row,i))
+  })
+  let back=ground(layers),front='',middle='',brows='',temples=''
+  const profile=ss(41,76,a)*ss(123,97,a),rear=ss(94,138,a)
+  const copy=key=>'<use href="#'+key+'"/>'
+  const tag=(key,svg)=>'<g id="'+key+'">'+svg+'</g>'
+  const plane=(s,points)=>'M'+points.map(([x,y])=>xy(c.rotate([s*x,y]))).join('L')+'Z'
+  const hang=ss(13,49,Math.abs(roll))
+  for(let i=small?16:0;i<bank.length;i++)for(let k=0;k<2;k++){
+    const s=sides[k], [g,,,tone,,,lit]=bank[i],seed=i+(s<0?37:0)
+    const p=layers[k][i],near=s*sign<0
+    const key=id+'h'+seed
+    const color=tone+(g===4||g===5?(.48*hang-.46*(1-hang))*(1-rear):0)
+      -(g===3?.65*(1-hang):0)
+    // Keep detail and stacking order tied to the fibre as the colour changes.
+    const rim=lit&&s*c.screenLight[0]>=0
+    const hair=lock(c,p,seed,Math.min(3,Math.max(0,color)),i===24?s:-s,rim,tone)
+    if((g===0&&i>=22)||i===23){
+      middle+=tag(key,hair)
+      // Tuck the far lengths round the temple without a transparent
+      // double image of the face showing through the copper.
+      const tucked=i===23?1-ss(22,49,-s*roll)*ss(87,58,-s*roll)*ss(50,13,a):
+        Math.max(rear,ss(55,88,Math.abs(roll)),near?0:ss(11,33,a))
+      const m=mix(-600,510,tucked)
+      const strand=m<=-500?copy(key):m>=485?'':clip(key+'b',
+        plane(s,[[m,-980],[1800,-980],[1800,2020],[m,2020]]),copy(key))
+      if(i===22)temples+=strand
+      else brows+=strand
+    }else if(g===1||g===2||g===0)middle+=hair
+    else back+=hair
+  }
+  // Wrap the same layers over the occiput. The edge follows the hairline
+  // behind the ear, then travels past the face as the head turns away.
+  if(a>33){
+    back=tag(id+'depth',back)
+    middle=tag(id+'crown',middle)
+    const x=mix(-850,-134,ss(33,76,a))+ss(92,141,a)*800
+    const hairline=[[-1600,-1100],[x+320,-1100],[x+320,-375],[x+133,-337],
+      [x+28,-268],[x,-155],[x-34,-35],[x+14,105],[x-16,245],[x,480],[x,1900],[-1600,1900]]
+    front=copy(id+'depth')+copy(id+'crown')
+    if(a<141)front=clip(id+'scalp',plane(sign,hairline),front)
+  }
+  front+=temples
+  if(profile)front+='<g opacity="'+profile.toFixed(3)+'">'+place(face(c).ears,0,0,1,1,roll)+'</g>'
+  return {back,middle,front:front+brows}
 }
