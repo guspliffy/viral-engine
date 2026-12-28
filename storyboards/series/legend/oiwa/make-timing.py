@@ -9,7 +9,7 @@ GAP = {"L03": [0.3], "L04": [0.4, 0.4, 0.25], "L08": [0.3], "L09": [0.35], "L10"
 # shot: (n, view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, d) | ("line", line, d) | ("after", line, s))])
 S = [
  (1, "FACE", "lamp", 2.1, .35, [("L01", .06)]), (2, "HIDE", "lamp", 2.1, .35, [("L02", .15)]), (3, "LIE", "lamp", 1.7, .4, [("L03", .22)]),
- (4, "RUB", "lamp", 5.0, .65, [("L04", .2)], [("A", 0), ("B", ("word", "L04", 8, -.12))]),
+ (4, "RUB", "lamp", 5.0, .65, [("L04", .2)], [("A", 0), ("B", ("word", "L04", 8, -.3))]),
  (5, "NO", "lamp", 3.4, .8, [("L05", .15), ("L06", .95)], [("A", 0), ("B", ("after", "L05", .1))]),
  (6, "SHADOW", "lamp", 3.0, .6, [("L07", .3)]),
  (7, "DOOR", "lamp", 5.6, .45, [("L08", .2), ("L09", .25)], [("A", 0), ("B", ("line", "L09", -.1)), ("C", ("word", "L09", 5, -.12))]),
