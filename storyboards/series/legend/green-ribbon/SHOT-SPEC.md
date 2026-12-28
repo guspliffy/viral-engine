@@ -44,7 +44,7 @@ Head modes: on / side / chest / backDown / ear / held / off / floor. Tie: tight 
 | 25 | side: down on her own shoulder | torn in two: long piece to him, scrap in her left fist | black silk tie gone; the long green piece is tied like a tie | against her arm, eyes shut | 0 | - | both hers |
 | 26 | side -> on, tied with the scrap | the scrap, short, tight | long green piece, tight | in her lap, awake, laughing | 0 | - | hers: scrap round her own neck |
 | 27 | on, tilts 0 -> 12 with every pull | gives a little with every pull | tight, whole | back, asleep | 0 | - | both hers on his knot |
-| 28 | floor (she lies on her cheek, neck towards her body) | he lays it round her neck, the cut ends hardly meet, it slips off | torn .6 -> .75 | straight | 0 | on the carpet, far left | his LEFT on his knot, his right with the ribbon; her left hand crawls, closes on nothing, lies still |
+| 28 | floor (she lies on her cheek, neck towards her body) | he lays it round her neck, the cut ends hardly meet, it slips off | torn .6 -> .75 | straight | 0 | on the carpet, far left | his LEFT on his knot, his right with the ribbon; her left hand crawls, closes on nothing, sinks (cut while it moves) |
 | 29 | floor, looks at his hand | off, beside her | torn .75 | straight | 0 | - | his left on the knot |
 | 30 | floor | one loop done | torn .85, NOBODY holds it | slips to his left | 0 -> 12 | - | both his at her ribbon |
 | 31 | - | - | .85, both his hold it | set straight | 12 -> 2 | - | both his at his throat |
