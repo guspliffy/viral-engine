@@ -37,6 +37,7 @@ ten pictures they read wrong: a hand under the door as a foot, a sleeve as a ski
 twist away. No computed check sees that.
 
 `node tools/svg2d/strangerfilm.mjs <board.mjs> <out dir>` (under a minute) = the sheets + `spoken.txt`. One NEW agent
-gets the prompt above with "It is" changed to "The sheets show two pictures a second of" and one more question:
+gets the prompt above with "It is" changed to "The sheets show two pictures a second of" and two more questions:
 `5. Name every picture you had to look at twice, or first took for something else: the second, and what you saw.`
+`6. Name every second where you thought the film was over.` Any before the final picture is a fix (folklore paper 2).
 Its list goes into the one fix pass with the other findings. No second round.
