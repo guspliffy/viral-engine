@@ -1,0 +1,21 @@
+# Looked at on the film sheets and enlarged strips, 28 Dec 2026 (director)
+intended S05 WRIST_BEND girl.L  her fist on the broom in the mirrored yard, half hidden by hair and window bar
+intended S05 HAND_IN_FACE *  Elsa presses both hands on her mouth
+intended S07 ARM_SHORT elsa.L  back against the door, the bent arm is foreshortened, the hand lies flat beside her shoulder
+intended S08 FOOT_UP mom.R  she kneels, the feet are under the skirt and out of the frame
+intended S08 FOOT_UP mom.L  she kneels, the feet are under the skirt and out of the frame
+intended S09 ARM_SHORT elsa.L  bent arm behind her, foreshortened
+intended S09 ARM_POP elsa.R  the shove with the bun, one fast hit, smooth at 30 fps
+intended S09 HAND_POP elsa.R  the shove with the bun, one fast hit, smooth at 30 fps
+intended S09 LEG_POP *  she lunges with the shove; the legs are under the skirt
+intended S10 HAND_IN_FACE mom.R  Mom stands far behind Elsa at the pot, her hand is only behind Elsa's head
+intended S10 FOOT_UP *  Mom's feet are hidden behind the table
+intended S12 HAND_IN_FACE *  Mom's hands are behind Elsa's head in depth, never on it
+intended S15 ARM_RATIO mom  close-up arm, the elbow is out of the frame
+intended S20 ARM_POP *  first frames: she throws herself at the door
+intended S20 HAND_POP *  first frames: she throws herself at the door
+intended S20 LEG_POP *  first frames: she throws herself at the door
+intended S21 HAND_EDGE elsa  close-up of the fist, the sleeve runs out of the frame
+intended S26 HAND_IN_FACE *  Elsa claps both hands on Mom's mouth
+intended S28 HAND_IN_FACE girl.R  the finger in front covers first Elsa, then Mom
+intended S30 HAND_SIZE elsa  the pointing hand is further back than the very near face

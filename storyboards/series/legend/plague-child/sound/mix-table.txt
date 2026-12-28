@@ -1,4 +1,4 @@
-   0.00-18.87  bed winter-wind          -46
+   0.00-18.63  bed winter-wind          -46
          2.40  NEAR lt-root-creak       -19
          3.97  iz-cloth                 -30
          4.17  NEAR lt-joints           -16
@@ -7,112 +7,112 @@
          5.75  NEAR lt-whisk-mud        -22
          6.32  NEAR cl-breath           -22
          6.57  NEAR lt-joints           -26
-         7.32  NEAR broom-sweep         -5
-         7.32  NEAR hs-salt-grains      -17
-         7.35  NEAR lt-whisk-mud        -22
-         7.92  NEAR cl-breath           -21
-         8.12  NEAR cl-breath           -29
-         8.97  NEAR iz-handlaid         -26
-        10.77  NEAR cloth-wring         -17
-        10.89  NEAR iz-knuckle          -25
-        11.04  NEAR iz-knuckle          -24
-        11.57  bb-cloth                 -32
-        13.97  iz-cloth                 -24
-        14.01  NEAR bus-wood            -22
-        14.09  NEAR dr-knock            -16
-        14.27  iz-robe                  -33
-        14.47  NEAR dr-knock            -16
-        14.85  NEAR dr-knock            -16
-  16.17-18.97  bed kr-wind-door         -41
-        16.17  NEAR wood-door-creak     -17
-        18.15  bb-cloth                 -25
-        18.87  NEAR bus-wood            -31
-  19.17-60.30  bed winter-wind          -56
-  19.17-38.80  bed bs-fire              -45
-  19.17-57.82  bed cg-bubble            -51
-        19.47  NEAR lt-root-creak       -17
-        20.52  NEAR tm-chew             -17
-        20.74  iz-cloth                 -29
-        22.07  NEAR iz-jawclick         -25
-        22.87  NEAR iz-jawclick         -29
-        23.34  NEAR gulp                -19
-        26.27  NEAR re-bamboo-creak     -21
-        26.32  NEAR bs-nails-wood       -28
-        27.47  NEAR re-bamboo-creak     -22
-        27.52  NEAR bs-nails-wood       -29
-        28.67  NEAR re-bamboo-creak     -23
-        28.72  NEAR bs-nails-wood       -30
-  31.62-42.90  bed lt-whisk-mud         -43
-        31.77  wl-breath                -25
-        32.32  iz-robe                  -27
-        32.47  taps-wood                -30
-  33.83-38.80  bed winter-wind          -50
-        34.03  iz-cloth                 -21
-        34.73  bb-cloth                 -28
-  38.80-49.80  bed bs-fire              -48
-        39.00  NEAR lt-root-creak       -19
-        43.10  iz-robe                  -26
-        44.86  dr-hair-hiss             -28
-        48.81  dr-hair-hiss             -28
-        49.01  NEAR lt-root-creak       -17
-  49.80-52.40  bed bs-fire              -38
-        49.95  bs-coals                 -22
-        51.15  NEAR yo-frost            -24
-  52.40-60.30  bed bs-fire              -48
-        52.60  kr-basket-creak          -21
-        52.70  cage-rattle              -24
-        55.45  iz-cloth                 -32
-        56.26  wood-door-creak          -26
-  56.41-57.82  bed kr-wind-door         -39
-        56.66  steps-snow-real          -17
-        57.01  steps-snow-real          -18
-        57.36  steps-snow-real          -19
-        57.82  NEAR door-slam           -8
-        58.22  NEAR breath-heavy        -23
-        58.30  NEAR ax-bolt             -16
-        59.00  NEAR chair-drag          -9
-        59.35  NEAR chair-drag          -17
-        59.60  NEAR iz-noselaugh        -27
-        61.10  NEAR iz-cloth            -29
-        61.95  NEAR lt-root-creak       -15
-        61.95  NEAR lt-joints           -20
-        62.20  NEAR breath-scared       -30
-        63.80  NEAR wood-clatter        -16
-        63.95  NEAR dr-cloth-rasp       -27
-  69.57-77.99  bed winter-wind          -57
-  69.57-77.99  bed bs-fire              -50
-        69.92  iz-cloth                 -22
-        70.87  bb-cloth                 -25
-        72.37  NEAR tk-tik              -23
-        73.17  NEAR lt-root-creak       -17
-        77.99  NEAR bb-cloth            -19
-        78.15  NEAR iz-handlaid         -24
-        78.25  NEAR iz-dust             -30
-  79.37-89.97  bed bs-fire              -58
-        79.47  NEAR tk-tik              -22
-        80.17  NEAR lt-root-creak       -20
-        80.97  NEAR taps-wood           -20
-        81.52  NEAR taps-wood           -22
-        81.64  NEAR iz-woodtick         -30
-  86.57-89.97  bed bs-fire              -54
-        87.27  iz-hairfinger            -27
-        90.67  NEAR iz-cloth            -27
-        94.87  NEAR bs-nails-wood       -19
-        94.87  NEAR dry-rustle          -33
-        94.92  NEAR tm-hairwood         -26
-        95.73  NEAR bs-nails-wood       -16.3
-        95.73  NEAR dry-rustle          -30.7
-        95.78  NEAR tm-hairwood         -23.3
-        96.60  NEAR bs-nails-wood       -13.7
-        96.60  NEAR dry-rustle          -28.3
-        96.65  NEAR tm-hairwood         -20.7
-        97.47  NEAR bs-nails-wood       -11
-        97.47  NEAR dry-rustle          -26
-        97.52  NEAR tm-hairwood         -18
-        98.59  NEAR iz-birds            -23
-        99.59  NEAR iz-cloth            -34
-101.77-104.67  bed cg-bubble            -52
-101.77-104.67  bed lt-whisk-mud         -50
-       102.17  dr-cloth-rasp            -35
-       104.47  NEAR iz-robe             -31
-       104.67  NEAR spoon-cup           -24
+         7.27  NEAR broom-sweep         -5
+         7.27  NEAR hs-salt-grains      -17
+         7.30  NEAR lt-whisk-mud        -22
+         7.72  NEAR cl-breath           -21
+         7.92  NEAR cl-breath           -29
+         8.73  NEAR iz-handlaid         -26
+        10.53  NEAR cloth-wring         -17
+        10.65  NEAR iz-knuckle          -25
+        10.80  NEAR iz-knuckle          -24
+        11.33  bb-cloth                 -32
+        13.73  iz-cloth                 -24
+        13.77  NEAR bus-wood            -22
+        13.85  NEAR dr-knock            -16
+        14.03  iz-robe                  -33
+        14.23  NEAR dr-knock            -16
+        14.61  NEAR dr-knock            -16
+  15.93-18.73  bed kr-wind-door         -41
+        15.93  NEAR wood-door-creak     -17
+        17.91  bb-cloth                 -25
+        18.63  NEAR bus-wood            -31
+  18.93-60.03  bed winter-wind          -56
+  18.93-38.53  bed bs-fire              -45
+  18.93-57.55  bed cg-bubble            -51
+        19.23  NEAR lt-root-creak       -17
+        20.28  NEAR tm-chew             -17
+        20.50  iz-cloth                 -29
+        21.83  NEAR iz-jawclick         -25
+        22.63  NEAR iz-jawclick         -29
+        23.11  NEAR gulp                -19
+        26.03  NEAR re-bamboo-creak     -21
+        26.08  NEAR bs-nails-wood       -28
+        27.23  NEAR re-bamboo-creak     -22
+        27.28  NEAR bs-nails-wood       -29
+        28.43  NEAR re-bamboo-creak     -23
+        28.48  NEAR bs-nails-wood       -30
+  31.38-42.63  bed lt-whisk-mud         -43
+        31.53  wl-breath                -25
+        32.08  iz-robe                  -27
+        32.23  taps-wood                -30
+  33.57-38.53  bed winter-wind          -50
+        33.77  iz-cloth                 -21
+        34.47  bb-cloth                 -28
+  38.53-49.53  bed bs-fire              -48
+        38.73  NEAR lt-root-creak       -19
+        42.83  iz-robe                  -26
+        44.59  dr-hair-hiss             -28
+        48.54  dr-hair-hiss             -28
+        48.74  NEAR lt-root-creak       -17
+  49.53-52.13  bed bs-fire              -38
+        49.68  bs-coals                 -22
+        50.88  NEAR yo-frost            -24
+  52.13-60.03  bed bs-fire              -48
+        52.33  kr-basket-creak          -21
+        52.43  cage-rattle              -24
+        55.18  iz-cloth                 -32
+        55.99  wood-door-creak          -26
+  56.14-57.55  bed kr-wind-door         -39
+        56.39  steps-snow-real          -17
+        56.74  steps-snow-real          -18
+        57.09  steps-snow-real          -19
+        57.55  NEAR door-slam           -8
+        57.95  NEAR breath-heavy        -23
+        58.03  NEAR ax-bolt             -16
+        58.73  NEAR chair-drag          -9
+        59.08  NEAR chair-drag          -17
+        59.33  NEAR iz-noselaugh        -27
+        60.83  NEAR iz-cloth            -29
+        61.68  NEAR lt-root-creak       -15
+        61.68  NEAR lt-joints           -20
+        61.93  NEAR breath-scared       -30
+        63.53  NEAR wood-clatter        -16
+        63.68  NEAR dr-cloth-rasp       -27
+  69.30-77.72  bed winter-wind          -57
+  69.30-77.72  bed bs-fire              -50
+        69.65  iz-cloth                 -22
+        70.60  bb-cloth                 -25
+        72.10  NEAR tk-tik              -23
+        72.90  NEAR lt-root-creak       -17
+        77.72  NEAR bb-cloth            -19
+        77.88  NEAR iz-handlaid         -24
+        77.98  NEAR iz-dust             -30
+  79.10-89.70  bed bs-fire              -58
+        79.20  NEAR tk-tik              -22
+        79.90  NEAR lt-root-creak       -20
+        80.70  NEAR taps-wood           -20
+        81.25  NEAR taps-wood           -22
+        81.37  NEAR iz-woodtick         -30
+  86.30-89.70  bed bs-fire              -54
+        87.00  iz-hairfinger            -27
+        90.40  NEAR iz-cloth            -27
+        94.60  NEAR bs-nails-wood       -19
+        94.60  NEAR dry-rustle          -33
+        94.65  NEAR tm-hairwood         -26
+        95.47  NEAR bs-nails-wood       -16.3
+        95.47  NEAR dry-rustle          -30.7
+        95.52  NEAR tm-hairwood         -23.3
+        96.33  NEAR bs-nails-wood       -13.7
+        96.33  NEAR dry-rustle          -28.3
+        96.38  NEAR tm-hairwood         -20.7
+        97.20  NEAR bs-nails-wood       -11
+        97.20  NEAR dry-rustle          -26
+        97.25  NEAR tm-hairwood         -18
+        98.32  NEAR iz-birds            -23
+        99.32  NEAR iz-cloth            -34
+101.50-104.40  bed cg-bubble            -52
+101.50-104.40  bed lt-whisk-mud         -50
+       101.90  dr-cloth-rasp            -35
+       104.20  NEAR iz-robe             -31
+       104.40  NEAR spoon-cup           -24
