@@ -1,0 +1,14 @@
+# Every finding looked at enlarged on the limbgate --look sheets (29 Dec 2026).
+intended * ARM_SHORT * the arm is bent or comes towards us, and the padded coat hides the shoulder joint: the seen part is short, the join to coat and hand is clean
+intended * ARM_RATIO * same: the logged shoulder is inside the coat or outside the frame, sleeve and hand read as one arm
+intended S07 ARM_POP gran.c first frame of a new framing: the arm of the framing before was somewhere else
+intended S07 HAND_POP gran.c same cut, not a movement
+intended S07 WRIST_BEND gran.c a fist hanging at the hip, seen from the thumb side
+intended S09 CROSS gran.L she reaches across to hold the child beside her
+intended S25 CROSS gran.R both hands hold the scrap at her chest
+intended S04 HAND_EDGE weasel.R the hand is pressed on the glass, the arm comes from below the frame
+intended S09 HAND_EDGE * Grandma's hands on the child's arms, her grey sleeves come in from both sides
+intended S18 HAND_EDGE mei.L close-up of the palm on the paper hand, the sleeve runs out of the frame
+intended S20 HAND_EDGE mei.L same close-up: the palm slips off the paper
+intended S05 HAND_SIZE * paws, not hands: yesterday it had none
+intended * NO_LEGS * nobody walks in this film; the few standing legs are under long coats or seen in wide shots, looked at by eye
