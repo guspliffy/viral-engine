@@ -1,3 +1,4 @@
+﻿import {road} from './nell-wedding.mjs'
 import {ink,clamp,rad,nib,mix,ss,path,place} from './ink.mjs'
 import {knot} from './ribbon.mjs'
 import {rig,add,sub,sides,rot,unit,len} from './nell-rig.mjs'
@@ -116,6 +117,7 @@ function strap(c,to,slack){
   return strip(0,77,ink)+strip(0,57,'#133034')+strip(8,24,'#265449')+strip(19,5,'#568462')
 }
 export function nell(o){
+  if(o.pose==='road')return road(o)
   if(o.pose==='lunge'||o.pose==='slump')return lastPose(o)
   const c=colours(rig(o)), h=o.head||{}, mode=h.mode||'off', on=mode==='on'
   const {screen,local,info}=c
@@ -187,3 +189,4 @@ export function nell(o){
   if(size>299000){head=pack(head); back=pack(back)}
   return {back,front,hands:fore,head,miss:c.miss,at}
 }
+

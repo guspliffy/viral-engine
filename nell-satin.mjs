@@ -155,3 +155,64 @@ export function sleeve(c,b){
   return {upper:upperArt,lower:hand+lowerArt}
 }
 
+
+// The two front views share a single cut of dress. The gathers narrow as
+// the fabric gets wet. There is no separate collar piece at the neckline.
+export function bridalGown(c){
+  const {mid,light,fold,pearl,cloth,dark,wet,id}=c
+  const portrait=c.o.pose==='portrait', turn=Math.sin((c.o.yaw||0)*rad)
+  const X=425+turn*26
+  const neck='M255 375 C302 357 380 366 386 320 Q390 288 385 206 L461 208 Q456 289 462 320 C467 357 540 354 584 374 L565 436 H280Z'
+  const chin=c.at.chin?c.local(c.at.chin):c.H
+  c.defs+=grad(id+'jaw',[[0,portrait?'#b16b50':c.shade,.93],[1,portrait?'#c98a68':c.shade,0]])
+  const skin=path(neck,portrait?'#e8b088':c.skin,3.3)+clip(id+'throat',neck,oval(chin[0],chin[1]-14,76,61,ref(id+'jaw')))
+  const top='M254 375 Q'+X+' 423 584 374 C551 424 556 489 536 551 Q498 673 551 799 Q417 819 270 800 C349 620 280 578 286 485 Q282 414 254 375Z'
+  let bodice=path('M252 373 Q420 474 584 374 Q427 565 252 373',fold,0,ink,.6)
+    +path('M255 375 Q417 438 584 374 Q423 462 255 375 M277 406 Q406 537 559 403 Q443 565 277 406',pearl,0,ink,.62)
+    +nib([[290,484,0],[347,550,19],[433,560,26],[497,539,16],[549,470,0]],fold,.61)
+    +nib([[302,493,0],[363,515,17],[461,517,16],[538,481,0]],light)
+    +nib([[273,401,0],[307,529,21],[340,665,0]],fold)
+    +nib([[576,390,0],[528,518,24],[504,583,13],[498,700,0]],dark,.46)
+    +nib([[344,583,0],[330,685,18],[302,800,4]],fold)
+    +nib([[412,620,0],[474,713,22],[494,806,0]],light)
+  if(wet)bodice+='<g opacity="'+wet+'">'+drape(c,[
+    [[264,392,0],[340,468,14],[405,493,9],[483,470,0]],
+    [[596,378,0],[528,469,18],[464,501,13],[410,504,0]],
+    [[288,455,0],[326,513,10],[411,541,0]],
+    [[553,482,0],[486,570,21],[394,604,13],[308,578,0]],
+    [[313,530,0],[361,628,13],[418,691,0]],
+    [[523,554,0],[492,636,18],[428,692,12],[315,724,0]],
+    [[514,633,0],[472,707,19],[396,763,0]],[[320,660,0],[328,718,13],[389,784,0]]
+  ])+nib([[263,377,0],[327,398,3],[407,406,4],[498,398,2],[568,380,0]],pearl)+'</g>'
+  const skirt='M271 799 Q146 998 92 1340 H699 Q644 984 550 797 Q425 816 271 799Z'
+  const pleats=[[278,121],[323,182],[354,228],[386,310],[455,515],[479,584],[526,653]].map(([x,end],i)=>
+    [[x,795,3],[(x+end)*.5+(i<4?-18:16),1045,22+5*(i%3)],[end,1330,39]])
+  const base=path(skirt,mid,4)+clip(id+'gown',skirt,drape(c,pleats))
+  return {base,body:skin+path(top,cloth,3)+clip(id+'breast',top,bodice)+nib([[254,375,2],[416,399,3],[584,374,2]])}
+}
+
+export function bridalVeil(c){
+  const {wet:w,H:[x,y]}=c
+  const seam=(d,r,v)=>xy([x+d*r,y+v])
+  const side=d=>[seam(d,100,-77),seam(d,181-34*w,71),seam(d,266-52*w,242)]
+  const [a,b,e]=side(-1),[f,g,h]=side(1)
+  let holes='',folds=[],sprigs=''
+  const lace=(d)=>{
+    const tip=(r,v)=>seam(d,r-52*w,v)
+    for(const i of [0,1,2])folds.push([[x+d*(97-16*i),y-79,1],[x+d*(172-30*i-w*22),y+90,10+i*3],[x+d*(250-48*i-w*54),y+281,13+i*5]])
+    if(w>.12)for(const [r,v] of [[251,232],[207,255],[188,234]]){
+      holes+='M'+tip(r,v)+' q'+d*9*w+' '+(-45*w)+' '+d*9*w+' '+(-7*w)+' Q'+tip(r+7*w,v+11*w)+' '+tip(r,v)+'Z'
+    }
+    if(c.o.pose==='portrait')for(const [r,v,s] of [[229,225,1],[180,251,.8]]){
+      let twig=nib([[6,25,2],[0,2,2],[-8,-34,1],[-5,-54,0]],edging)
+      for(const [u,t,a] of [[0,0,72],[0,0,-75],[0,0,147],[0,0,-145],[-4,-20,42],[-7,-31,-35],[-6,-46,6]])
+        twig+=place(path('M0 0 Q-10 -16 0 -21 Q8 -15 0 0',edging),u,t,1,1,a)
+      sprigs+=place(twig,x+d*r,y+v,s*d,s,-d*11)
+    }
+  }
+  lace(1);lace(-1)
+  const edge=(d,i)=>seam(d,[266,254,241,231,218,206,194,182,163,144][i]-w*52,
+    [242,256,259,257,260,271,282,285,284,278][i]+w*[8,-29,26,-18,-9,34,-23,-43,12,-22][i])
+  const outline='M'+a+' Q'+xy([x,y-141])+' '+f+' Q'+g+' '+edge(1,0)+' Q'+edge(1,1)+' '+edge(1,2)+' L'+edge(1,3)+' Q'+edge(1,4)+' '+edge(1,5)+' L'+edge(1,6)+' Q'+edge(1,7)+' '+edge(1,8)+' L'+edge(1,9)+' H'+(x-144+w*52)+' L'+edge(-1,8)+' Q'+edge(-1,7)+' '+edge(-1,6)+' L'+edge(-1,5)+' Q'+edge(-1,4)+' '+edge(-1,3)+' L'+edge(-1,2)+' Q'+edge(-1,1)+' '+edge(-1,0)+' Q'+b+' '+a+'Z'
+  return tulle(c,outline,folds,holes)+sprigs
+}
