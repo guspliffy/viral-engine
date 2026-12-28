@@ -1,0 +1,79 @@
+{
+"_about": "voice run 3: short lines inside a sentence of the same mood",
+"voices": {
+"N": {
+"cast": "narrator"
+},
+"G": {
+"cast": "little-girl"
+},
+"J": {
+"cast": "boy"
+},
+"F": {
+"cast": "father"
+},
+"T": {
+"cast": "teen-boy"
+},
+"K": {
+"cast": "girl"
+}
+},
+"lines": [
+[
+"L619",
+"F",
+"She is my child. I prayed for her. Every single night.",
+""
+],
+[
+"L719",
+"F",
+"She is my child. I prayed for her. Every single night.",
+""
+],
+[
+"L819",
+"F",
+"I know what she is. I prayed for her. Ten long years.",
+""
+],
+[
+"L638",
+"J",
+"I'll take the little lamp. And you? What will you do, Father?",
+""
+],
+[
+"L738",
+"J",
+"I'll take the little lamp. And you? What will you do, Father?",
+""
+],
+[
+"L605",
+"G",
+"No, no, no! They're lying, Father! Don't listen to them!",
+""
+],
+[
+"L705",
+"G",
+"No, no, no! They're lying, Father! Don't listen to them!",
+""
+],
+[
+"L646",
+"G",
+"Wait. I heard that. It was very small.",
+""
+],
+[
+"L746",
+"G",
+"Wait. I heard that. It was very small.",
+""
+]
+]
+}
