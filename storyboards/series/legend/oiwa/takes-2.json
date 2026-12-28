@@ -1,0 +1,225 @@
+{
+ "_about": "version 2: takes V<take><line>",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "O": {
+   "cast": "young-woman"
+  }
+ },
+ "say": {
+  "V133": "At the door, he took Soh-deh aside.",
+  "V233": "At the door, he took Soh-deh aside.",
+  "V333": "At the door, he took Soh-deh aside.",
+  "V134": "Later, Soh-deh heard the wedding music, and looked through the fence.",
+  "V234": "Later, Soh-deh heard the wedding music, and looked through the fence.",
+  "V334": "Later, Soh-deh heard the wedding music, and looked through the fence.",
+  "V137": "He saw Oh-ee-wah, and swung his sword. But it was the bride who fell.",
+  "V237": "He saw Oh-ee-wah, and swung his sword. But it was the bride who fell.",
+  "V337": "He saw Oh-ee-wah, and swung his sword. But it was the bride who fell.",
+  "V138": "He ran home. Only Soh-deh was there.",
+  "V238": "He ran home. Only Soh-deh was there.",
+  "V338": "He ran home. Only Soh-deh was there."
+ },
+ "lines": [
+  [
+   "V104",
+   "O",
+   "I can't feel my cheek. Or my fingers. You said that means the cream is working.",
+   ""
+  ],
+  [
+   "V204",
+   "O",
+   "I can't feel my cheek. Or my fingers. You said that means the cream is working.",
+   ""
+  ],
+  [
+   "V304",
+   "O",
+   "I can't feel my cheek. Or my fingers. You said that means the cream is working.",
+   ""
+  ],
+  [
+   "V131",
+   "N",
+   "So she asked her little sister.",
+   ""
+  ],
+  [
+   "V231",
+   "N",
+   "So she asked her little sister.",
+   ""
+  ],
+  [
+   "V331",
+   "N",
+   "So she asked her little sister.",
+   ""
+  ],
+  [
+   "V132",
+   "N",
+   "In Tokyo, people still pray to her, because of that night.",
+   ""
+  ],
+  [
+   "V232",
+   "N",
+   "In Tokyo, people still pray to her, because of that night.",
+   ""
+  ],
+  [
+   "V332",
+   "N",
+   "In Tokyo, people still pray to her, because of that night.",
+   ""
+  ],
+  [
+   "V133",
+   "N",
+   "At the door, he took Sode aside.",
+   ""
+  ],
+  [
+   "V233",
+   "N",
+   "At the door, he took Sode aside.",
+   ""
+  ],
+  [
+   "V333",
+   "N",
+   "At the door, he took Sode aside.",
+   ""
+  ],
+  [
+   "V134",
+   "N",
+   "Later, Sode heard the wedding music, and looked through the fence.",
+   ""
+  ],
+  [
+   "V234",
+   "N",
+   "Later, Sode heard the wedding music, and looked through the fence.",
+   ""
+  ],
+  [
+   "V334",
+   "N",
+   "Later, Sode heard the wedding music, and looked through the fence.",
+   ""
+  ],
+  [
+   "V135",
+   "N",
+   "She ran back to tell her.",
+   ""
+  ],
+  [
+   "V235",
+   "N",
+   "She ran back to tell her.",
+   ""
+  ],
+  [
+   "V335",
+   "N",
+   "She ran back to tell her.",
+   ""
+  ],
+  [
+   "V136",
+   "N",
+   "But the baby couldn't lie.",
+   ""
+  ],
+  [
+   "V236",
+   "N",
+   "But the baby couldn't lie.",
+   ""
+  ],
+  [
+   "V336",
+   "N",
+   "But the baby couldn't lie.",
+   ""
+  ],
+  [
+   "V119",
+   "N",
+   "She went to ask her husband why. But the cream was poison. And he knew.",
+   ""
+  ],
+  [
+   "V219",
+   "N",
+   "She went to ask her husband why. But the cream was poison. And he knew.",
+   ""
+  ],
+  [
+   "V319",
+   "N",
+   "She went to ask her husband why. But the cream was poison. And he knew.",
+   ""
+  ],
+  [
+   "V120",
+   "N",
+   "She died at the fence. But she still had a question to ask.",
+   ""
+  ],
+  [
+   "V220",
+   "N",
+   "She died at the fence. But she still had a question to ask.",
+   ""
+  ],
+  [
+   "V320",
+   "N",
+   "She died at the fence. But she still had a question to ask.",
+   ""
+  ],
+  [
+   "V137",
+   "N",
+   "He saw Oiwa, and swung his sword. But it was the bride who fell.",
+   ""
+  ],
+  [
+   "V237",
+   "N",
+   "He saw Oiwa, and swung his sword. But it was the bride who fell.",
+   ""
+  ],
+  [
+   "V337",
+   "N",
+   "He saw Oiwa, and swung his sword. But it was the bride who fell.",
+   ""
+  ],
+  [
+   "V138",
+   "N",
+   "He ran home. Only Sode was there.",
+   ""
+  ],
+  [
+   "V238",
+   "N",
+   "He ran home. Only Sode was there.",
+   ""
+  ],
+  [
+   "V338",
+   "N",
+   "He ran home. Only Sode was there.",
+   ""
+  ]
+ ]
+}
