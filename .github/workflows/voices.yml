@@ -1,7 +1,8 @@
 # Synthesize all episode voice lines with VoxCPM2 + faster-whisper on free 16 GB GitHub runners (0% load on Jonny's PC).
 # Runs parallel shards (at least the number asked for, never more than 11 takes on one runner, at most 12 runners), because one slow
 # runner needs 2 min a take and stops at 45 min (Nobody touches her neck, 24 Dec 2026: 21 takes on one runner, all lost). A runner that
-# is stopped still hands over the takes it has finished; the bundle job then names the missing ones.
+# is stopped still hands over the takes it has finished; the takes it did not reach are read once more by themselves (job "again"), and
+# the bundle job names what is missing even after that.
 #
 # Trigger from Actions tab ("Cloud Voices (VoxCPM2)") or CLI:
 #   gh workflow run voices.yml --ref main -f lines=storyboards/series/legend/<ep>/lines.json -f branch=<branch>
@@ -94,7 +95,7 @@ jobs:
       fail-fast: false
       matrix:
         s: ${{ fromJSON(needs.plan.outputs.shards) }}
-    steps:
+    steps: &read
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.plan.outputs.ref_name || github.ref }}
@@ -136,8 +137,43 @@ jobs:
             !out/voices/*.raw.wav
           retention-days: 3
 
-  bundle:
+  # A runner can be so slow that it stops before its last takes (The Fox Sister, 28 Dec 2026: four of ten runners, 25 of 101 takes; two
+  # lines were left without any take, and the second run by hand cost half an hour). What is missing is read once more, on new runners,
+  # few takes each. Skipped when nothing is missing.
+  missing:
     needs: [plan, synth]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.synth.result != 'success' }}
+    runs-on: ubuntu-24.04
+    outputs:
+      shards: ${{ steps.list.outputs.shards }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.plan.outputs.ref_name || github.ref }}
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: voice-shard-*
+          merge-multiple: true
+          path: out/voices
+      - id: list
+        env:
+          WANTED: ${{ needs.plan.outputs.wanted }}
+        run: echo "shards=$(node tools/svg2d/voices-missing.mjs out/voices $WANTED)" | tee -a "$GITHUB_OUTPUT"
+
+  again:
+    needs: [plan, missing]
+    if: ${{ !cancelled() && needs.missing.result == 'success' && needs.missing.outputs.shards != '[]' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        s: ${{ fromJSON(needs.missing.outputs.shards) }}
+    steps: *read
+
+  bundle:
+    needs: [plan, synth, missing, again]
     if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-24.04
     steps:
