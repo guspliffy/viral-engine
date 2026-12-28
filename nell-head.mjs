@@ -1,4 +1,4 @@
-import {rad,clamp,group,place} from './ink.mjs'
+import {rad,clamp,place} from './ink.mjs'
 import {face} from './nell-face.mjs'
 import {hair} from './nell-hair.mjs'
 import {collar} from './ribbon.mjs'
@@ -22,5 +22,7 @@ export function nellHead(o){
   const at={neck:screen(ribbon.neck)}
   for(const [name,point] of Object.entries(skull.at))at[name]=screen(rotate(point))
   const wrap=s=>'<g stroke-linecap="round" stroke-linejoin="round" transform="translate('+x+' '+y+') scale('+k/1000+')">'+s+'</g>'
-  return {back:wrap(locks.back+ribbon.back),front:wrap(ribbon.body+place(skull.svg,0,0,1,1,roll)+locks.front+ribbon.over),at}
+  const skin=a<145?place(skull.svg,0,0,1,1,roll):''
+  const ears=a<128?place(skull.ears,0,0,1,1,roll):''
+  return {back:wrap(locks.back+ribbon.back),front:wrap(ribbon.body+ears+locks.middle+skin+locks.front+ribbon.over),at}
 }

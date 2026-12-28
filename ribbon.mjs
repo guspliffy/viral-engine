@@ -35,7 +35,7 @@ function loose() {
 export function collar(c) {
   const {o,a,roll,sign,sp,cp}=c, bow=o.ribbon==='bow', hang=o.ribbon==='hang'
   const shift=Math.sin(roll*rad)*-430, nx=shift-65*c.sy*sign
-  const neck=bow?[nx,685]:c.rotate([sign*28*c.sy,555*cp-40*sp])
+  const neck=bow?[nx,685]:c.rotate([sign*28*c.sy,(hang?619:537)*cp-40*sp])
   if(bow){
     const skin=path('M-155 154 Q-152 470 -156 669 C-161 811 -315 874 -473 927 C-326 990 -114 1086 78 1117 Q299 1065 455 931 C240 840 158 789 158 657 L155 167Z','#dcb2aa',10)
       +path('M-150 345 L155 329 L152 473 Q41 700 -151 524Z','#835e75')
@@ -53,11 +53,11 @@ export function collar(c) {
     const by=745, bx=25+91*c.sy*sign, show=1-ss(60,106,a)
     return {neck,back:'',body:place(skin+band+group(place(tails+knot(c,false),bx,by,.92-.2*c.sy,.92), 'translate(0 0)',show),nx,0),over:''}
   }
-  const cap=place(path('M-150 321 Q-175 446 -111 506 Q-13 570 119 504 Q153 468 148 318Z','#aa7983',9)
-    +oval(0,504,129,38,'#090815')+path('M-131 504 C-121 561 119 557 131 505 C103 548 -103 552 -131 504Z','#792031',3,'#4e1725'),sign*28*c.sy,-40*sp,1,cp,roll)
+  const cap=place(place(path('M-150 321 Q-175 446 -111 506 Q-13 570 119 504 Q153 468 148 318Z','#aa7983',9)
+    +oval(0,504,129,38,'#090815')+path('M-131 504 C-121 561 119 557 131 505 C103 548 -103 552 -131 504Z','#792031',3,'#4e1725'),sign*28*c.sy,-40*sp,1,cp*(hang?1.13:1)),0,0,1,1,roll)
   let back='',over=''
   if(hang){
-    const strap=path('M-40 1 L-82 -1400 L78 -1400 L39 8Z',green,11)
+    const strap=path('M-40 1 L-155 -1200 L-155 -15000 L155 -15000 L155 -1200 L39 8Z',green,11)
       +path('M-21 -12 L-55 -1400 L-29 -1400Z M23 -9 L55 -1400 L42 -1400Z',deep)
       +path('M-39 -37 L-73 -1400 L-56 -1400Z M37 -16 L68 -1400 L63 -1400Z',silk)
     let arms=''
@@ -68,7 +68,7 @@ export function collar(c) {
   }
   if(o.ribbon==='floor') {
     const s=neck[0]<0?-1:1
-    back=place(loose(),neck[0]-s*448,neck[1]-65,s,1)
+    back=place(loose(),neck[0]-s*385,c.ground-382,s*1.1,1)
   }
   return {neck,back,body:cap,over}
 }

@@ -22,7 +22,7 @@ function sample(nodes,steps) {
       let ax=x-l[0],ay=y-l[1],bx=r[0]-x,by=r[1]-y
       bend=2*(ax*by-ay*bx)/(len*Math.hypot(ax,ay)*Math.hypot(bx,by)||1)
     }
-    let half=Math.max(0,w*.5)
+    let half=Math.max(0,w*.5)*(1-.16*Math.min(1,Math.abs(bend*w)))
     return {x,y,u:dy/len,v:-dx/len,left:Math.min(half,.91/Math.max(.0001,bend)),right:Math.min(half,.91/Math.max(.0001,-bend))}
   })
 }
@@ -39,14 +39,15 @@ function curve(points,move) {
   return s
 }
 const schemes=[
-  ['#2b151d','#56231e','#190f19','#873921','#2a141c'],
-  ['#64251c','#95391e','#30141a','#c65927','#471c1c'],
-  ['#a54120','#ce5726','#51201d','#ed7937','#65241a'],
-  ['#c45322','#e57130','#732719','#ff994b','#872e18']
+  ['#180f1a','#381b20','#0f0b17','#65291e','#2a141c'],
+  ['#51201c','#88321d','#200f19','#a8411d','#39161a'],
+  ['#9b371b','#c44b20','#39141b','#ee7131','#57201c'],
+  ['#c74c1d','#df662b','#60201b','#ff9447','#812716']
 ]
 export function lock(c,nodes,seed,tone,edge=1,thin=false) {
   const sin=Math.sin, {small,screenLight:light}=c
-  const p=sample(nodes,small?3:4), end=p.length-1
+  const detail=tone>1.92&&!small&&!thin
+  const p=sample(nodes,detail?5:3), end=p.length-1
   const lo=Math.min(2,Math.floor(tone)), pal=schemes[lo].map((v,i)=>color(v,schemes[lo+1][i],tone-lo))
   let [base,copper,umber,shine,sienna]=pal
   const phase=seed*2.39, hand=sin(seed*45)>.13?1:-1
@@ -67,7 +68,7 @@ export function lock(c,nodes,seed,tone,edge=1,thin=false) {
   },0,op)
   const swell=t=>sin(t*12+phase)+.33*sin(t*19+phase*2)
   const seam=t=>.5+hand*(.19+.15*swell(t))
-  let svg=paint(0,1,base,()=>[0,1],(thin?6:11)*edge)
+  let svg=paint(0,1,base,()=>[0,1],(thin?6:13)*edge)
   if(!thin){
     svg+=paint(0,1,umber,(t)=>hand>0?[seam(t),1]:[0,seam(t)])
     svg+=paint(.01,.995,copper,(t,g)=>{
@@ -77,11 +78,19 @@ export function lock(c,nodes,seed,tone,edge=1,thin=false) {
     })
     svg+=pen(0,.43+.14*sin(phase),ink,(t,g)=>seam(g)+hand*(.15-.14*t),.18,.92)
     svg+=pen(.33+.13*sin(phase),.98,ink,(t,g)=>seam(g)-hand*(.16*t-.05),.115,.9)
-    if(!small && tone>.53){
+    if(!small && tone>.78){
       svg+=pen(.07,.67+.16*sin(seed),sienna,(t,g)=>.5-hand*(.16+.11*sin(g*12+phase+.7)),.045)
       svg+=pen(.39,.91,shine,(t,g)=>.5-hand*(.31+.087*sin(g*10+phase)),.066,.84)
       svg+=pen(.02,.31+.12*sin(phase),shine,(t)=>.5-hand*(.34-.18*t*t),.091)
       svg+=pen(.57,.98,sienna,(t,g)=>.5+hand*(.31-.093*swell(g)),.059,.95)
+      if(detail){
+        // Fine intaglio cuts sit alongside a broader dark channel.
+        svg+=pen(.02,.48,ink,(t,g)=>.5-hand*(.23-.13*sin(9*g+phase)),.049,.77)
+        svg+=pen(.19,.81,ink,(t,g)=>seam(g)+hand*(.02+.07*sin(8*t)),.053,.86)
+        svg+=pen(.44,.94,umber,(t,g)=>.5-hand*(.08+.15*sin(g*13+phase)),.065)
+        svg+=pen(.1,.38,copper,(t,g)=>.5+hand*(.31+.075*sin(10*g+phase)),.086,.86)
+        svg+=pen(.56,.98,shine,(t,g)=>.5-hand*(.19+.13*sin(g*13+phase)),.028,.77)
+      }
     }
   } else svg+=pen(0,.94,copper,.36,.38)
   if(c.light && tone>.65) {
@@ -89,7 +98,7 @@ export function lock(c,nodes,seed,tone,edge=1,thin=false) {
       const weight=p.map(({x,y,u,v},i)=>{
         let facing=(u*light[0]+v*light[1])*s
         let exposed=x*light[0]+y*light[1]
-        return ss(.08,.85,facing)*ss(130,640,exposed)*ss(.09,.4,i/end)*ss(1,.9,i/end)
+        return ss(.22,.91,facing)*ss(315,740,exposed)*ss(.21,.56,i/end)*ss(1,.88,i/end)
       })
       let i=0
       while(i<=end){
@@ -100,7 +109,7 @@ export function lock(c,nodes,seed,tone,edge=1,thin=false) {
             let a=weight[Math.round(g*end)]*w/Math.max(h.left+h.right,34)
             return s>0?[1-a,1.035]:[-.035,a]
           },0,op*c.light)
-          svg+=cut(30,'#919de0',.67)+cut(15,'#b1d6ff',1)
+          svg+=cut(21,'#919de0',.74)+cut(10,'#b1d6ff',1)
         }
         i++
       }

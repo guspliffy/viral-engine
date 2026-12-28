@@ -42,7 +42,7 @@ function sample(a,keys) {
 
 function eye(c,s,x,y,w,h,slant) {
   const {id,light,look,sign,small,a}=c, far=s>0
-  const irisX = (look[0]*sign*49 - ss(28,85,a)*34)*s, irisY=look[1]*29
+  const irisX = (look[0]*sign*49 - ss(28,85,a)*41)*s, irisY=look[1]*29
   const eyeId=id+(far?'f':'n')
   const socket='M-163 37 C-179 -48 -143 -154 -66 -174 C24 -201 127 -145 167 -69 C198 -12 153 89 74 105 C-1 122 -87 83 -123 74 Q-159 65 -163 37Z'
   const white='M-132 57 C-100 -64 31 -120 132 -22 C97 85 -24 69 -91 58 Q-117 55 -132 57Z'
@@ -52,7 +52,7 @@ function eye(c,s,x,y,w,h,slant) {
   m+=path('M-82 -69 Q-6 -127 87 -88 Q-9 -116 -82 -69Z','#f1b8b2',0,ink,.39)
   m+=path('M-75 74 Q68 124 133 18 C92 104 3 107 -75 74Z','#382339',0,ink,.63)
   m+=path('M-86 74 Q49 113 115 38 Q66 110 -86 74Z','#cc949e',0,ink,.63)
-  let iris=oval(irisX,irisY,48,49,ref(id+'iris'))
+  let iris=oval(irisX,irisY,48,49,ref(id+'iris'),1-.5*light)
   iris+=oval(irisX,irisY,19,19,ref(id+'halo'))
   iris+=place(path('M-9 -1 Q-9 -7 -2 -10 Q4 -11 10 -3 Q12 4 4 9 Q-2 12 -9 5Z','#090916')+oval(9,-10,3.8,3.3,'#fff8ee',.42+.58*light),irisX,irisY)
   m+=path(white,ref(id+'white'))+clip(eyeId,white,iris+path('M-142 42 Q-34 -126 129 -4 L151 -81 L-140 -136Z','#4a3046',0,ink,.11))
@@ -89,7 +89,7 @@ export function face(c) {
     +grad(id+'socket',[[0,tone('#603c59','#4b375c'),.85],[.78,tone('#795277','#59446f'),.55],[1,tone('#8a5c7a','#67517a'),.31]],'cx="55%" cy="38%" r="68%"')
     +grad(id+'white',[[0,tone('#f2d5c7','#e3d2c8')],[.74,tone('#e3c2b9','#bcabb5')],[1,tone('#b9969e','#998599')]],'cx="44%" cy="65%" r="72%"')
     +grad(id+'iris',[[0,'#e8cfc0'],[.56,tone('#c9b4b1','#c4b8b5')],[.91,tone('#a8989f','#aca0ab')],[1,'#655a75',.48]])
-    +grad(id+'halo',[[0,'#fffce9'],[.54,'#ffefe1',.88],[1,'#ffefdf',0]])
+    +grad(id+'halo',[[0,'#fffce9'],[.53,'#ffefe1',.83],[1,'#ffefdf',0]])
     +grad(id+'lip',[[0,tone('#ac5050','#8c4949')],[1,'#63252c']],'cx="48%" cy="58%" r="58%"')
     +grad(id+'blush',[[0,'#b36373',.29],[1,'#ae5670',0]])
   const align=(p)=>[p[0]*sign,p[1]]
@@ -98,14 +98,15 @@ export function face(c) {
   for(let s of [1,-1]){
     let far=s>0
     const e=sample(a,far?[[373,112,1],[336,89,0],[260,68,0],[149,78,0],[32,122,0]]:[[-371,113,1],[-344,101,1.1],[-124,83,1.2],[32,96,.86],[220,80,.1]])
-    ears+=place(path('M-32 -54 C16 -148 98 -108 79 -14 Q62 94 2 103 Q-41 109 -32 49Z','#c49194',10)+path('M-19 68 C68 124 99 -98 42 -87 Q4 -62 12 -40 Q68 -23 14 29Z',tone('#e6b5a8','#ac909f'))+path('M3 42 C42 24 62 -2 32 -31 Q13 -48 44 -67 C-4 -61 -5 -24 6 -13 Q36 4 3 42','#603b53',4),e[0],e[1]*cp-72*sp,s*e[2],e[2])
+    const tuck=ss(16,54,Math.abs(c.roll))*(1-side)
+    ears+=place(path('M-32 -54 C16 -148 98 -108 79 -14 Q62 94 2 103 Q-41 109 -32 49Z','#c49194',10)+path('M-19 68 C68 124 99 -98 42 -87 Q4 -62 12 -40 Q68 -23 14 29Z',tone('#e6b5a8','#ac909f'))+path('M3 42 C42 24 62 -2 32 -31 Q13 -48 44 -67 C-4 -61 -5 -24 6 -13 Q36 4 3 42','#603b53',4),e[0]-s*tuck*23,e[1]*cp-72*sp,s*e[2]*(1-.29*tuck),e[2])
     let [x,y,w,h,slant]=sample(a,far?[[221,-44,1,1,0],[330,-44,.53,.98,-6],[377,-50,0,.8,-9],[334,-50,0,1,0],[260,-50,0,1,0]]:[[-221,-44,1,1,0],[-8,-43,1.03,1,1],[243,-47,.69,.94,4],[314,-50,.19,.9,6],[272,-50,0,.9,0]])
     const z=far?310*c.cy-200*c.sy:310*c.cy+200*c.sy
     y=y*cp+sp*z
     at[s*sign>0?'eyeR':'eyeL']=align([x,y])
     if(w<.015)continue
     f+=oval(x-24*s,y+155,193*w,127,ref(id+'blush'))
-    f+=eye(c,s,x,y,w,cp*h,slant-s*sp*31)
+    f+=eye(c,s,x,y,w*(1+.055*light),cp*h*(1+.08*light+.07*ss(90,160,Math.abs(c.roll))),slant-s*sp*31)
     let [bx,by]=proj(x-107*s*w,-252,z+20)
     let brow=path('M-4 -2 C44 -28 176 -15 237 73 C169 6 54 12 0 3 Q-7 2 -4 -2Z','#21121d',3)
     if(!small)brow+=path('M5 -1 Q84 -19 159 14 Q69 -7 5 -1Z','#74423b')
@@ -118,7 +119,7 @@ export function face(c) {
     +path('M16 4 Q18 -7 31 -9 L39 -1 Q29 7 16 4Z',ink,0,ink,1-profile)
     +path('M-39 -16 Q-16 -23 -6 -20 Q-25 -17 -39 -16','#ffdbc4',0,ink,.48),nx-12*profile,ny,noseW,1)
   if(a>12) f+=place(path('M-41 -158 Q-33 -119 -5 -71 C28 -22 15 -9 -18 -3 Q8 -15 4 -33 Q-40 -114 -41 -158Z','#69394b',0,ink,ss(12,65,a)*.84),nx,ny)
-  const [mx,my]=proj(368*c.sy,271,365*c.cy)
+  const [mx,my]=proj(375*c.sy,277,365*c.cy)
   at.mouth=align([mx,my+22*c.talk])
   f+=lip(c,mx-24*profile,my,1-.48*side,cp)
   let rim=''
@@ -132,6 +133,6 @@ export function face(c) {
   const contour=(offset,w,power,col,op)=>nib(pts.slice(3).concat(pts.slice(0,4)).map(([x,y,d,u,v])=>[x-u*offset,y-v*offset,w*d**power]),col,op)
   if(light) rim+=contour(12,52,2,'#888dd3',.31*light)+contour(7,19,3,'#9cc8ff',light)+contour(4,8,4,'#dbf5ff',light)
   else rim+=nib(pts.slice(12,25).map(([x,y,d,u,v],i)=>[x-u*9,y-v*9,10*Math.sin(i*Math.PI/12)]),'#ffdfc8',.8)
-  const head=ears+path(edge,ref(id+'face'),11)+clip(id+'skull',edge,f+rim)
-  return {svg:'<defs>'+defs+'</defs>'+place(head,0,0,sign,1),at}
+  const head=path(edge,ref(id+'face'),12)+clip(id+'skull',edge,f+rim)
+  return {svg:'<defs>'+defs+'</defs>'+place(head,0,0,sign,1),ears:place(ears,0,0,sign,1),at}
 }
