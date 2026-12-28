@@ -4,6 +4,13 @@ import { ink,clamp,mix,ss,color,path } from './ink.mjs'
 // its moving normal frame, including the fine strokes at the bends.
 function sample(nodes,steps) {
   const p=[]
+  nodes=nodes.map((q,i)=>{
+    if(!i||i===nodes.length-1)return q
+    const a=nodes[i-1], b=nodes[i+1]
+    const len=Math.hypot(a[0]-q[0],a[1]-q[1]), r=Math.hypot(b[0]-q[0],b[1]-q[1])
+    const t=len/(len+r||1)
+    return q.map((x,h)=>mix(x,mix(a[h],b[h],t),h===2?.14:.18))
+  })
   for(let i=0;i<nodes.length-1;i++){
     const a=nodes[Math.max(0,i-1)], b=nodes[i], c=nodes[i+1], d=nodes[Math.min(i+2,nodes.length-1)]
     const dist=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1])
@@ -22,7 +29,7 @@ function sample(nodes,steps) {
       let ax=x-l[0],ay=y-l[1],bx=r[0]-x,by=r[1]-y
       bend=2*(ax*by-ay*bx)/(len*Math.hypot(ax,ay)*Math.hypot(bx,by)||1)
     }
-    let half=Math.max(0,w*.5)*(1-.16*Math.min(1,Math.abs(bend*w)))
+    let half=Math.max(0,w*.5)*(1-.135*Math.min(1,Math.abs(bend*w)))
     return {x,y,u:dy/len,v:-dx/len,left:Math.min(half,.91/Math.max(.0001,bend)),right:Math.min(half,.91/Math.max(.0001,-bend))}
   })
 }
@@ -31,6 +38,7 @@ function sample(nodes,steps) {
 // at a point instead of ending in a uniform SVG line cap.
 const pt=(x,y)=>Math.round(x)+','+Math.round(y)
 function curve(points,move) {
+  points=points.map((p,i)=>!i||i===points.length-1?p:p.map((x,h)=>.68*x+.16*(points[i-1][h]+points[i+1][h])))
   let s=move+pt(...points[0])+'Q'
   for(let i=1;i<points.length-1;i++){
     const [x,y]=points[i], [u,v]=points[i+1]
@@ -46,8 +54,8 @@ const schemes=[
 ]
 export function lock(c,nodes,seed,tone,edge=1,thin=false) {
   const sin=Math.sin, {small,screenLight:light}=c
-  const detail=tone>1.92&&!small&&!thin
-  const p=sample(nodes,detail?5:3), end=p.length-1
+  const detail=tone>1.92&&!small&&!thin&&(!c.compact || seed===3 || seed===15)&&(c.a<47||seed>=44||seed===3||seed===15)
+  const p=sample(nodes,detail?4:(tone<.78||small||thin?2:3)), end=p.length-1
   const lo=Math.min(2,Math.floor(tone)), pal=schemes[lo].map((v,i)=>color(v,schemes[lo+1][i],tone-lo))
   let [base,copper,umber,shine,sienna]=pal
   const phase=seed*2.39, hand=sin(seed*45)>.13?1:-1
@@ -67,7 +75,7 @@ export function lock(c,nodes,seed,tone,edge=1,thin=false) {
     return [z-w,z+w]
   },0,op)
   const swell=t=>sin(t*12+phase)+.33*sin(t*19+phase*2)
-  const seam=t=>.5+hand*(.19+.15*swell(t))
+  const seam=t=>.5+hand*(.16+.2*swell(t))
   let svg=paint(0,1,base,()=>[0,1],(thin?6:13)*edge)
   if(!thin){
     svg+=paint(0,1,umber,(t)=>hand>0?[seam(t),1]:[0,seam(t)])
@@ -78,7 +86,7 @@ export function lock(c,nodes,seed,tone,edge=1,thin=false) {
     })
     svg+=pen(0,.43+.14*sin(phase),ink,(t,g)=>seam(g)+hand*(.15-.14*t),.18,.92)
     svg+=pen(.33+.13*sin(phase),.98,ink,(t,g)=>seam(g)-hand*(.16*t-.05),.115,.9)
-    if(!small && tone>.78){
+    if(!small && tone>.78 && (c.a<48 || tone>1.7) && (!c.compact || detail)){
       svg+=pen(.07,.67+.16*sin(seed),sienna,(t,g)=>.5-hand*(.16+.11*sin(g*12+phase+.7)),.045)
       svg+=pen(.39,.91,shine,(t,g)=>.5-hand*(.31+.087*sin(g*10+phase)),.066,.84)
       svg+=pen(.02,.31+.12*sin(phase),shine,(t)=>.5-hand*(.34-.18*t*t),.091)
@@ -89,7 +97,12 @@ export function lock(c,nodes,seed,tone,edge=1,thin=false) {
         svg+=pen(.19,.81,ink,(t,g)=>seam(g)+hand*(.02+.07*sin(8*t)),.053,.86)
         svg+=pen(.44,.94,umber,(t,g)=>.5-hand*(.08+.15*sin(g*13+phase)),.065)
         svg+=pen(.1,.38,copper,(t,g)=>.5+hand*(.31+.075*sin(10*g+phase)),.086,.86)
-        svg+=pen(.56,.98,shine,(t,g)=>.5-hand*(.19+.13*sin(g*13+phase)),.028,.77)
+        svg+=pen(.56,.98,shine,(t,g)=>.5-hand*(.19+.13*sin(g*13+phase)),.034,.89)
+        if(c.a<48){
+          svg+=pen(.02,.24,shine,(t,g)=>.5-hand*(.21+.047*sin(g*21+phase)),.039,.98)
+          svg+=pen(.26,.64,sienna,(t,g)=>.5+hand*(.025+.11*sin(g*13+phase)),.033,.94)
+          svg+=pen(.64,.99,ink,(t,g)=>seam(g)+hand*(.13-.19*t),.072,.79)
+        }
       }
     }
   } else svg+=pen(0,.94,copper,.36,.38)
@@ -107,7 +120,7 @@ export function lock(c,nodes,seed,tone,edge=1,thin=false) {
         if(i-j>=3){
           const cut=(w,col,op)=>paint(j/end,(i-1)/end,col,(t,g,h)=>{
             let a=weight[Math.round(g*end)]*w/Math.max(h.left+h.right,34)
-            return s>0?[1-a,1.035]:[-.035,a]
+            return s>0?[1-a,1+a*.14]:[-a*.14,a]
           },0,op*c.light)
           svg+=cut(21,'#919de0',.74)+cut(10,'#b1d6ff',1)
         }

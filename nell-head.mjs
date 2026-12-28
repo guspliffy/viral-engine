@@ -18,7 +18,12 @@ export function nellHead(o){
     cy:Math.cos(a*rad),sy:Math.sin(a*rad),cp:Math.cos(pitch*rad),sp:Math.sin(pitch*rad),
     small:k<275,talk:clamp(o.talk??0),floor:o.hair==='floor',ground:((o.ground??y+.36*k)-y)*1000/k,
     id:'nell'+[x,y,k,yaw,pitch,roll,light].join('_').replaceAll('.','d')+'-'}
-  const skull=face(c), locks=hair(c), ribbon=collar(c)
+  const skull=face(c), ribbon=collar(c)
+  let locks=hair(c)
+  // Complex backlit turns can expose both banks of engraved hair.
+  // Drop the finest cuts in those frames before the SVG budget is hit.
+  if(locks.back.length+locks.front.length+locks.middle.length>307000)
+    locks=hair({...c,compact:true})
   const at={neck:screen(ribbon.neck)}
   for(const [name,point] of Object.entries(skull.at))at[name]=screen(rotate(point))
   const wrap=s=>'<g stroke-linecap="round" stroke-linejoin="round" transform="translate('+x+' '+y+') scale('+k/1000+')">'+s+'</g>'

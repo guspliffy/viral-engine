@@ -6,11 +6,12 @@
 import { createRequire } from "node:module";
 import { readFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-const [, , A, B, out, ca = "all", cb = "all"] = process.argv;
-if (!out) { console.error("node match.mjs <painting> <yours> <out.jpg> [x,y,w,h] [x,y,w,h]"); process.exit(2); }
+import { pathToFileURL } from "node:url";
+export async function match(A, B, out, ca = "all", cb = "all", browser) {
+const say = [];
 const url = (f) => `data:image/${f.endsWith("png") ? "png" : "jpeg"};base64,${readFileSync(f).toString("base64")}`;
 const cut = (s) => (s === "all" ? null : s.split(",").map(Number));
-const { chromium } = createRequire(import.meta.url)("playwright"), b = await chromium.launch(), p = await b.newPage();
+const b = browser ?? await createRequire(import.meta.url)("playwright").chromium.launch(), p = await b.newPage();
 const r = await p.evaluate(async ([ua, ub, ka, kb]) => {
   const load = (u) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = u; });
   const ia = await load(ua), ib = await load(ub), C = 6, R = 8, W = 720;
@@ -42,8 +43,15 @@ const r = await p.evaluate(async ([ua, ub, ka, kb]) => {
   const avg = (f) => cells.reduce((t, c) => t + f(c), 0) / n;
   return { jpg: T.toDataURL("image/jpeg", .9), ratio, colour: avg((c) => c.dE), light: avg((c) => c.dL), detail: avg((c) => Math.min(1, c.det)), worst: [...cells].sort((x, y) => y.bad - x.bad).slice(0, 6) };
 }, [url(A), url(B), cut(ca), cut(cb)]);
-await b.close();
+await p.close(); if (!browser) await b.close();
 mkdirSync(dirname(resolve(out)), { recursive: true }); writeFileSync(out, Buffer.from(r.jpg.split(",")[1], "base64"));
-if (Math.abs(r.ratio - 1) > .03) console.log(`WARNING the two cuts have different shapes (${r.ratio.toFixed(2)}): yours is stretched, cut it like the painting`);
-console.log(`colour ${r.colour.toFixed(1)} off   light ${r.light > 0 ? "+" : ""}${r.light.toFixed(1)}   detail ${Math.round(r.detail * 100)} %`);
-for (const c of r.worst) console.log(`${c.name}  painting ${c.a}  yours ${c.b}  detail x${c.det.toFixed(2)}  ${c.words.join(", ") || "close"}`);
+if (Math.abs(r.ratio - 1) > .03) say.push(`WARNING the two cuts have different shapes (${r.ratio.toFixed(2)}): yours is stretched, cut it like the painting`);
+say.push(`colour ${r.colour.toFixed(1)} off   light ${r.light > 0 ? "+" : ""}${r.light.toFixed(1)}   detail ${Math.round(r.detail * 100)} %`);
+for (const c of r.worst) say.push(`${c.name}  painting ${c.a}  yours ${c.b}  detail x${c.det.toFixed(2)}  ${c.words.join(", ") || "close"}`);
+return say.join("\n") + "\n";
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const [, , A, B, out, ca, cb] = process.argv;
+  if (!out) { console.error("node match.mjs <painting> <yours> <out.jpg> [x,y,w,h] [x,y,w,h]"); process.exit(2); }
+  process.stdout.write(await match(A, B, out, ca, cb));
+}
