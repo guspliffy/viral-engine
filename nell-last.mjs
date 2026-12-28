@@ -32,7 +32,7 @@ function sleeve(c,S,C,w,side,cap=1){
     +path(p('M-51 26 C-36 68 -11 91 23 98 Q-32 89 -51 26 M-55 59 Q-26 104 -12 130 Q-47 102 -55 59 M-56 183 Q-44 145 -8 146 Q-42 154 -56 183 M61 176 Q27 138 43 88 Q40 126 61 176'),fold)
     +path(p('M63 187 Q13 148 -35 201 Q-2 150 42 167 Q22 146 5 140 Q51 146 63 187 M-25 34 Q13 -7 54 44 Q18 6 -25 34'),seam)
     +path(p('M-42 0 Q-18 -45 15 -38 Q-14 -36 -42 0 M-12 37 Q22 1 54 53 Q23 10 -12 37 M-37 204 Q3 161 61 191 Q8 174 -37 204'),shine)
-    +path(p('M-21 -40 Q65 -62 67 52 Q60 111 59 125 L49 78 L53 94 Q63 44 43 15 L49 38 Q34 -31 -21 -40 M54 132 Q66 169 73 183 Q55 170 54 132'),light)
+    +path(p('M-21 -40 Q65 -62 67 52 Q60 111 59 125 L59 88 L61 96 Q67 46 60 20 L61 40 Q49 -43 -21 -40 M54 132 Q66 169 73 183 Q55 170 54 132'),light)
     +path(p('M-51 23 Q-39 99 -5 109 Q-31 94 -51 23 M-55 94 Q-28 141 -27 175 Q-38 138 -55 94 M59 177 Q15 139 -31 179 Q15 131 59 177'),seam)
   return place(path(cut,c.rose,3.2)+clip(c.id+'cap'+side,cut,lines),...S,side,1,turn(axis))
 }
@@ -152,7 +152,7 @@ function flight(c,B,angle,stretch,flick){
     [[765,745],[813,771],[846,812],[917,859]],
     [[744,764],[768,804],[791,830]]]
   let cloth=path('M615 651 Q711 704 738 598 Q750 555 803 545 Q758 582 764 625 Q893 630 910 588 Q913 624 850 645 L771 667 L962 682 Q879 702 788 704 L955 788 L997 869 L869 875 L712 821Z','#754151')
-    +path('M1001 660 Q1031 649 1048 651 Q1014 669 1038 711 L1078 719 L1085 653 L1020 628Z M956 841 Q992 804 1022 833 L1060 824 L1044 872 L914 871Z',deep)
+    +path('M1001 660 Q1031 649 1048 651 Q1014 669 1038 711 L1078 719 L1085 653 L1020 628Z M956 841 Q992 804 1022 833 L1060 824 L1044 872 L914 871Z','#5e3447')
   folds.forEach((f,i)=>cloth+=pleat(f,[8,10,9,13,16,14,20,19,10][i],i<5?-1:1))
   cloth+=path('M837 580 Q883 599 853 632 Q879 578 822 566 M874 686 Q1001 643 1051 780 Q995 648 874 686 M825 732 Q896 739 961 781 Q925 760 825 732 M987 636 Q1040 624 1063 665 Q1046 638 987 636',shine)
     +path('M777 698 Q858 659 902 698 Q855 679 777 698 M807 708 Q948 694 991 755 Q954 702 807 708 M886 590 Q938 569 985 630 Q936 585 886 590',seam)
@@ -243,7 +243,7 @@ function lunge(c){
   const pt=(a,b,d,e,lean=[0,0])=>add(a.map((x,i)=>key(x,b[i],d[i],e[i])),lean,tension)
   const neck=pt([630,426],[593,369],[585,547],[584,588],[24,-38])
   const B=pt([630,624],[747,436],[776,654],[776,695])
-  const cloth=flight(c,B,key(90,-36,-8,0),key(1.43,1.28,1.02,1),key(2,-28,-14,0))
+  const cloth=flight(c,B,key(62,-30,-8,0),key(1.02,1.2,1.02,1),key(2,-28,-14,0))
   Object.assign(at,{neck,collar:add(neck,[6,83]),waist:B})
   let front=cloth+flyingBlouse(c,neck,B,key(1,.32,0,0)),hands=''
   for(const side of [-1,1]){
@@ -251,7 +251,7 @@ function lunge(c){
     const S=add(neck,[side*(L?158:129),56])
     const C=L?pt([833,648],[812,635],[696,857],[661,908],[49,-73]):
       pt([430,641],[351,607],[319,825],[328,862],[33,-74])
-    const E=L?pt([823,685],[768,698],[611,1018],[590,1054],[57,-56]):
+    const E=L?pt([823,685],[768,698],[628,1024],[612,1068],[57,-56]):
       pt([419,682],[319,682],[275,941],[286,961],[41,-48])
     const target=o['hand'+id]?.at
     const G=pt(L?[731,817]:[431,794],L?[500,975]:[277,949],
@@ -263,10 +263,11 @@ function lunge(c){
   }
   let face=''
   if(h.mode!=='off'){
-    const centre=pt([872,558],[887,650],[612,880],[451,1042],[-21,32])
+    const centre=pt([806,436],[826,292],[498,838],[442,1034],[-21,32])
     const pos=screen(centre),x=h.x??pos[0],y=h.y??pos[1]
+    // The head comes last: thrown back over her shoulder on take-off, it whips down between the arms once the hands have arrived.
     // The painting measures roll from the opposite bank of the parting.
-    const roll=key(-59,-101,-132,-(h.roll??150))
+    const roll=key(-22,18,-118,-(h.roll??150))
     const look=h.look?rot(sub(h.look,[x,y]),-roll*rad):[0,0]
     const head=nellHead({...h,x,y,k:o.k,roll,yaw:h.yaw??3,light:o.light,t:o.t,
       look:look.map(v=>v/Math.max(len(look),1.65*o.k)),hair:'spread',fan:ss(.55,1,jump),ribbon:'joined'})

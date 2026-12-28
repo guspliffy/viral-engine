@@ -13,13 +13,13 @@ const digits=[
   [[607,1484],[578,1655],[653,1465],[677,1482],[553,1510],[504,1552]],
   [[786,1492],[775,1612],[720,1460],[733,1477],[611,1527],[559,1570]],
   [[899,1506],[872,1580],[783,1444],[786,1457],[677,1522],[622,1560]],
-  [[545,1310],[505,1400],[589,1347],[587,1416],[538,1410],[490,1456]]
+  [[497,1296],[432,1392],[585,1330],[545,1385],[512,1398],[462,1450]]
 ]
 function weddingBand(p,v,r){
   const band=path('M-29 9 C-37 -25 32 -30 30 6 L28 19 C21 -11 -21 -7 -28 22Z','#cd8741',2.8)
     +path('M-25 4 Q-14 -17 13 -11 Q-10 -13 -25 12 M-20 6 Q-9 -7 18 -5 Q-8 -10 -20 6','#ffdb83')
     +oval(-6,-9,6,3,'#fff6ca')
-  return place(band,...p,r/25,r/25,Math.atan2(-v[0],v[1])/rad)
+  return place(band,...p,r/28,r/29,Math.atan2(-v[0],v[1])/rad)
 }
 export function walkingHand(c,C,H){
   const {o}=c, scale=depth(H[1]), miss=o.miss||0
@@ -47,10 +47,10 @@ export function walkingHand(c,C,H){
     const reach=i<2?strain:0
     const tip=add(between(step,pose(end,held,rest),Math.max(curl,strain)),[i?-9:-40,i?67:82],reach*scale)
     const bend=add(add(pose(joint,fold,loose),sub(step,local(end)),.52*(1-curl)),[i?-16:-28,42],reach*scale)
-    const r=[25,29,27,22,21][i]*scale*(1-.12*curl), v=unit(sub(tip,bend)), n=normal(v)
-    const base=pose([636,1289],[631,1305],[629,1363])
+    const r=[34,38,36,30,31][i]*scale*(1-.12*curl), v=unit(sub(tip,bend)), n=normal(v)
+    const base=pose([640,1262],[633,1290],[631,1350])
     const start=i===4?base:roots[i]
-    const stop=i===4?pose([627,1379],[649,1389],[646,1425]):roots[i+1]
+    const stop=i===4?pose([596,1362],[640,1382],[640,1420]):roots[i+1]
     const middle=between(start,stop,.5)
     const u=unit(sub(bend,middle)), cross=normal(unit(add(u,v)))
     // Two tangent quarter arcs meet at the planted point itself.
@@ -69,7 +69,7 @@ export function walkingHand(c,C,H){
     if(i===4){
       const shape='M'+xy(base)+' C'+[add(base,[-47,16],scale),add(b,[0,-6],scale),g].map(xy).join(' ')
         +' L'+xy(j)+cap+' Q'+xy(add(h,[7,-3],scale))+' '+xy(stop)+'Z'
-      thumb=path(shape,c.skin,3.8)+path(shape,c.shade,0,ink,.44)
+      thumb=path(shape,c.skin,3.8)+path(shape,c.shade,0,ink,.3)
       continue
     }
     // Turn the contour smoothly around the soft web between adjacent fingers.

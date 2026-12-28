@@ -376,7 +376,7 @@ function tableHair(c){
       const lane=(i-8.5)*12+21*sin(phase)
       const dx=lane+24*sin(phase+t*14)+13*cos(phase+t*21)
       const dy=-57+t*(307+74*sin(phase))+21*cos(phase+t*12)
-      const w=(87+12*sin(phase+9*t))*(1-ss(.47,1,t)*.99)
+      const w=(84+12*sin(phase+9*t))*(1-ss(.26,.96,t)*.97)
       track.push([mix(x,dx,fall)*unit,mix(y,dy,fall)*unit,w*unit])
     }
     return track
