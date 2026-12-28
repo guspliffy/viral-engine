@@ -3,7 +3,7 @@
 // Kit x = { shot, t0, t1, d, s, u, framing, f0, f1, view, talk(id, t), word(id, n | "word"), voEnd(id), at(id), LINE, GR, mood,
 //   mark(name, i), marks(name), finish: { cam, tv, faces } }.
 // Job T sets the finish here once for all jobs: soft edge shade (corners 25% darker) + paperDef()/grainFill() (none on TV glass, half on faces).
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
 import * as GR from "../../../../tools/svg2d/lib/legend-gr-look.mjs";
 import { align, phrases, captionSvg, capGroups } from "../../../../tools/svg2d/lib/captions.mjs";
 
@@ -81,7 +81,9 @@ const word = (id, n) => { const ln = LINE[id]; if (!ln) return null; const i = t
 // ---------------------------------------------------------------- scenes
 import * as ST from "../../../../tools/svg2d/lib/legend-gr-scene-t.mjs";
 const DRAW = {};
-for (const m of [ST]) for (const n of m.HAS) DRAW[n] = (t, x) => m.draw(n, t, x);
+const SCENES = [ST];   // jobs a to h plug in here: tools/svg2d/lib/legend-gr-scene-<job>.mjs with HAS and draw(shot, t, x); a file that is not there yet is skipped
+for (const j of "abcdefgh") { const u = new URL(`../../../../tools/svg2d/lib/legend-gr-scene-${j}.mjs`, import.meta.url); if (existsSync(u)) SCENES.push(await import(u.href)); }
+for (const m of SCENES) for (const n of m.HAS) DRAW[n] = (t, x) => m.draw(n, t, x);
 const SH = Object.fromEntries(TIM.shots.map((s) => [s.shot, s]));
 const ALL = TIM.shots.map((s, i) => ({ id: "S" + String(s.shot).padStart(2, "0"), n: s.shot, at: s.t0, end: i === TIM.shots.length - 1 ? TIM.end : s.t1 }));
 export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));

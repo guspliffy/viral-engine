@@ -11,6 +11,7 @@ import { jack } from "./legend-gr-jackbody.mjs";
 import { head as jackHead } from "./legend-gr-jack2.mjs";
 
 const { clamp, lerp, sm, r1, line, swell, fill, curve } = GR;
+const r3 = (n) => Math.round(n * 1000) / 1000;
 
 // Smooth bell pulse (0 -> 1 -> 0) and damped pendulum follow-through (swings out twice, smaller each time)
 const bell = (u, a, pk, b) => (u <= a || u >= b ? 0 : u < pk ? sm(a, pk, u) : 1 - sm(pk, b, u));
@@ -33,6 +34,53 @@ const wrapCam = (cam, inner) => {
 const JACK_CAL = { dx: -19, dy: -29, dRoll: 4 };
 // Visible TV cabinet polygon above the right chair arm (kept dark under the radial screen light)
 const TV_FRAME_POLY = "M858,1208L1250,1042L1390,1048L1390,1640L1080,1640L900,1650L868,1678Z";
+// Shot 1 TV cabinet mask carved cleanly above Jack's left sleeve, cuff, hand and right chair arm (no straight cut through sleeve/hand)
+function tvFramePoly(br = 0) {
+  const by = -4 * br;
+  return `M862,1210L1250,1042L1390,1048L1390,1640L1080,1640L955,1645L948,1626L936,1609L926,${r1(1592 + by * 0.4)}L904,${r1(1563 + by)}L888,${r1(1551 + by)}L869,${r1(1546 + by)}Z`;
+}
+
+// Replace dotted chair-back TV rim (drawWingTvLight in legend-gr-room-chair.mjs:957-1028) with one clean 10 px band + soft inner edge
+function cleanChairWingRim(chairBack, tvA) {
+  const dottedRe = /<path\b[^>]*fill="#9cc4f2"[^>]*\/><path\b[^>]*fill="#cfe4fc"[^>]*\/><path\b[^>]*fill="#47250f"[^>]*\/><path\b[^>]*fill="#9cc4f2"[^>]*\/><path\b[^>]*fill="#9cc4f2"[^>]*\/>/;
+  const spine = [
+    [752, 1020], [776, 1095], [797, 1180], [803, 1220],
+    [785, 1345], [765, 1450], [758, 1507], [748, 1565],
+  ];
+  const sample = (t) => {
+    const f = clamp(t, 0, 1) * (spine.length - 1), i = Math.min(spine.length - 2, Math.floor(f)), u = f - i;
+    return [lerp(spine[i][0], spine[i + 1][0], u), lerp(spine[i][1], spine[i + 1][1], u)];
+  };
+  const widthAt = (y) => (y < 1180
+    ? lerp(2.0, 10.0, sm(1030, 1180, y))
+    : y > 1450
+      ? lerp(10.0, 2.0, sm(1450, 1560, y))
+      : 10.0 + 0.6 * Math.sin(((y - 1180) / 270) * Math.PI));
+  const outBand = [], inBand = [], outCore = [], inCore = [];
+  const N = 28;
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, p = sample(t), pa = sample(Math.max(0, t - 0.03)), pb = sample(Math.min(1, t + 0.03));
+    const tx = pb[0] - pa[0], ty = pb[1] - pa[1], L = Math.hypot(tx, ty) || 1;
+    const nx = -ty / L, ny = tx / L; // inward (left) normal
+    const w = widthAt(p[1]);
+    outBand.push([p[0] - nx * 6, p[1] - ny * 6]);
+    inBand.push([p[0] + nx * w, p[1] + ny * w]);
+    outCore.push([p[0] - nx * 4, p[1] - ny * 4]);
+    inCore.push([p[0] + nx * (w * 0.42), p[1] + ny * (w * 0.42)]);
+  }
+  const poly = (pts) => `M${pts.map(([px, py]) => `${r1(px)},${r1(py)}`).join("L")}Z`;
+  const fidB = GR.uid("wrb"), fidC = GR.uid("wrc");
+  const cleanRim = `<defs>`
+    + `<filter id="${fidB}" x="-45%" y="-10%" width="190%" height="120%"><feGaussianBlur stdDeviation="3.0"/></filter>`
+    + `<filter id="${fidC}" x="-45%" y="-10%" width="190%" height="120%"><feGaussianBlur stdDeviation="1.3"/></filter>`
+    + `</defs>`
+    + `<path d="${poly([...outBand, ...inBand.reverse()])}" fill="#9cc4f2" opacity="${r3(clamp(0.92 * tvA))}" filter="url(#${fidB})"/>`
+    + `<path d="${poly([...outCore, ...inCore.reverse()])}" fill="#dceeff" opacity="${r3(clamp(0.54 * tvA))}" filter="url(#${fidC})"/>`;
+  return dottedRe.test(chairBack) ? chairBack.replace(dottedRe, cleanRim) : chairBack;
+}
+
+// Remove Jack's trouser-thigh #a9c8f5 rim crescent (local y > 0) whose pointed ends poke out beside his left hand
+const stripHandThighRim = (jbFront) => jbFront.replace(/<path d="M5\d\d(?:\.\d+)?,\d+[^"]*" fill="#a9c8f5"[^>]*\/>/, "");
 
 // Rename only locally defined ids inside an SVG fragment so mirrored chair arm keeps external sprig <use> intact
 function remapLocalIds(svg, tag) {
@@ -88,11 +136,13 @@ function shirtGapPatch() {
     + line(poly, GR.E.ink, 3.0, 0.72);
 }
 
-// Strip interior hair strand ribbons & face detail clips from nellHead so the flat shadow keeps the exact silhouette without strands
+// Strip interior hair strand ribbons & face detail clips from nellHead so the flat shadow keeps the exact silhouette (including profile nose, lips & chin) without strands
 function flatHeadNoStrands(rawSvg, hex) {
   const KEEP = /fill="(?:#0b0918|#211114|#c49194|#aa7983|url\(#[^)]*-face[^)]*\))"/;
   let s = rawSvg.replace(/<path\b[^>]*\/>/g, (m) => (KEEP.test(m) ? m : ""));
+  s = s.replace(/<(?:ellipse|circle|use)\b[^>]*\/>/g, "");
   s = s.replace(/<defs>[\s\S]*?<\/defs>/g, "");
+  s = s.replace(/ clip-path="[^"]*"/g, "");
   s = s.replace(/(fill|stroke|stop-color)="(?!none)[^"]*"/g, `$1="${hex}"`).replace(/ (stop-|fill-|stroke-)?opacity="[^"]*"/g, "");
   for (let i = 0; i < 6; i++) s = s.replace(/<g\b[^>]*>\s*<\/g>/g, "");
   return s;
@@ -180,14 +230,14 @@ function drawShot1(t, x, s, at) {
   if (x.finish) {
     x.finish.cam = cam;
     x.finish.tv = R.at.tv?.clipD ? [R.at.tv.clipD] : [];
-    x.finish.tvFrame = [TV_FRAME_POLY];
+    x.finish.tvFrame = [tvFramePoly(breathAt(s))];
     x.finish.tvLight = { from: R.at.tvLight.from, a: tvA };
   }
 
-  // Layer order: room -> chair back -> Nell's body -> SET -> chair arms (right hides TV leg) -> Jack -> Nell's head & hands -> room light
-  const scene = R.back + R.mid + nl.back + nl.front + R.tv
+  // Layer order: room -> chair back (clean rim) -> Nell's body -> SET -> chair arms (right hides TV leg) -> Jack -> Nell's head & hands -> room light
+  const scene = R.back + cleanChairWingRim(R.mid, tvA) + nl.back + nl.front + R.tv
     + leftChairArm(R.chairFront) + rightChairArm(R.chairFront, tvA)
-    + jb.back + shirtGapPatch() + jb.front + jh.back + jh.front + jb.hands
+    + jb.back + shirtGapPatch() + stripHandThighRim(jb.front) + jh.back + jh.front + jb.hands
     + nl.head + nl.hands + R.light;
   return wrapCam(cam, scene);
 }
@@ -334,37 +384,37 @@ function drawShot3(t, x, s, at) {
   // Soft red wall light round the shadow (oxblood wall below ceiling beam; direct <path> so screen blend works cleanly)
   const wallPoly = "M-120,120L1200,368L1200,2140L-120,2140Z";
   const glowId = GR.uid("wg");
-  const wallLight = `<defs><radialGradient id="${glowId}" gradientUnits="userSpaceOnUse" cx="845" cy="610" r="560">`
-    + `<stop offset="0%" stop-color="#a8283a" stop-opacity="${r1(0.76 * tvA)}"/>`
-    + `<stop offset="48%" stop-color="${GR.M.oxbloodL}" stop-opacity="${r1(0.46 * tvA)}"/>`
+  const wallLight = `<defs><radialGradient id="${glowId}" gradientUnits="userSpaceOnUse" cx="820" cy="620" r="760">`
+    + `<stop offset="0%" stop-color="#c8384a" stop-opacity="${r3(clamp(0.95 * tvA))}"/>`
+    + `<stop offset="48%" stop-color="${GR.M.oxbloodL}" stop-opacity="${r3(clamp(0.70 * tvA))}"/>`
     + `<stop offset="100%" stop-color="${GR.M.oxbloodD}" stop-opacity="0"/>`
     + `</radialGradient></defs>`
     + `<path d="${wallPoly}" fill="url(#${glowId})" style="mix-blend-mode:screen"/>`;
 
-  // Shadow: 1.25x her size (k 428), #2a0911 at opacity .72, neck stump clear at 770,430, hanging head at 960,690 (k 300), flat & no strands
-  const SHADOW_COL = "#2a0911";
+  // Shadow (T3 tried-out staging): upright body x 680 y 1960 k 275 yaw 0, profile head (yaw 88) hanging at elbow, #1c050c @ 0.86
+  const SHADOW_COL = "#1c050c";
   const swingAt = (q) => Math.sin(q * 2.65 + 0.35) + 0.25 * Math.sin(q * 5.3 + 1.1);
   const shBodyState = (q) => ({
-    x: 808, y: 2510, k: 428, yaw: -68, pose: "stand",
+    x: 680, y: 1960, k: 275, yaw: 0, pose: "stand",
     lean: 0.4 * sm(l02At - 0.1, l02At + 0.4, q),
-    handR: { at: [620, 955], pose: "cup" },
-    handL: { at: [640, 1655], pose: "open" },
+    handR: { at: [600, 1190], pose: "cup" },
+    handL: { at: [700, 1060], pose: "open" },
     head: { mode: "off" },
     flat: SHADOW_COL,
     owner: "shadow",
     t: x.t0 + q,
   });
   const shBody = nell(shBodyState(s));
-  const stump = shBody.at.neck; // [770, 430]
+  const stump = shBody.at.neck;
 
   const shHeadState = (q) => {
     const sw = swingAt(q);
     return {
-      x: 960 + 16 * sw,
-      y: 690 + 7 * Math.abs(sw),
-      k: 300,
-      yaw: 4,
-      tilt: 48 + 13 * sw,
+      x: 932 + 12 * sw,
+      y: 820 + 7 * Math.abs(sw),
+      k: 235,
+      yaw: 88,
+      tilt: -6 + 13 * sw,
       ribbon: "none",
       hair: "hang",
       light,
@@ -374,9 +424,9 @@ function drawShot3(t, x, s, at) {
   const hNow = shHeadState(s);
   const shHeadRaw = nellHead({ ...hNow, past: (dt) => shHeadState(Math.max(0, s - dt)) });
   const shHeadSvg = flatHeadNoStrands(shHeadRaw.back + shHeadRaw.front, SHADOW_COL);
-  const ribTo = [hNow.x - 86, hNow.y + 72];
-  const shRibbon = nellRibbon({ from: stump, to: ribTo, k: 300, slack: 0.22, flat: SHADOW_COL });
-  const shadowOnce = GR.clip(wallPoly, `<g opacity="0.72">${shBody.svg}${shRibbon}${shHeadSvg}</g>`);
+  const ribTo = [hNow.x - 20, hNow.y - 125];
+  const shRibbon = nellRibbon({ from: stump, to: ribTo, k: 182, slack: 0.02, flat: SHADOW_COL });
+  const shadowOnce = GR.clip(wallPoly, `<g opacity="0.86">${shBody.svg}${shRibbon}${shHeadSvg}</g>`);
 
   // Nell on the left: face at 330,700 (k 342), looks down at US, small smile ("tender") before/after L02, left arm leaves at 520,1920
   const nellState = (q, withPast = false) => {
