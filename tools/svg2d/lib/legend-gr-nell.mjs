@@ -8,6 +8,8 @@
 //          pose,            see POSES (what is drawn so far; any other name throws)
 //                           "walk" + step: 1 = one full stride, any number (front leg changes at .5) · "bend" + bend 0..1: from upright behind his chair to arched
 //                           over him (go through .3 to .6 quickly, never hold it there: the collar stands out in two points) · "hug": bent over him from behind, arms round him (shots 21, 22, 33, 34)
+//                           "stand" + sink 0..1 (seen from the front, handL and handR null): she sinks onto her knees, the skirt settles, the hands fold in her lap (shot 23 B);
+//                           give sink from the first picture of the shot on, also while it is 0
 //          handL, handR,    HER left (ring) and right hand: [px, py] or { at, pose: "open" | "pull" | "cup" | "limp", dir }, null = hangs by itself.
 //                           hands: [L, R] or { L, R } works too. "grip" = closed round his wrist, dir = direction of his forearm, only in pose "hug";
 //                           elsewhere it is drawn as "pull". Only in pose "stand" with the head on: "clasp" = both hands at the bow,
@@ -30,6 +32,7 @@
 //   nellHead({ x, y, k, yaw, pitch, tilt, look: [px, py], talk, face, lids, tear, hair: "hang" | "floor", hairOver: 0..1 (floor hair over her face, 1 = hidden),
 //              ribbon: "bow" | "hang" | "floor" | "none", ground: y of the floor (about y + .6 k at tilt -48, y + .32 k at tilt -67), light, past, flat })
 //   -> { back, front, svg, at }     swing(track, t) -> { x, y, roll }     nellRibbon({ from, to, k, slack }) -> svg
+//   The kiss on the knot (6 B) needs no body: nellHead({ x, y, k, pitch: 30, tilt: -10, look: [x above him], ribbon: "none" }), chin and mouth behind the knot.
 // ===================================================================
 import * as GR from "./legend-gr-look.mjs";
 import { logArm, logHand, logHead, logLeg } from "./limbs.mjs";

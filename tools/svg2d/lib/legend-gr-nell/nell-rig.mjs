@@ -133,7 +133,9 @@ export function rig(o){
   const size=1+.205*rise, lean=(o.lean||0)*rad
   const effort=Math.sin(lean)/Math.sin(9*rad)
   const turn=Math.abs(sn), side=mean[0]<0?-1:1
-  const squat=!kneel&&targets.length?400*ss(-2200,-1550,mean[1]):0
+  // sink 0..1: from standing down onto her knees, seen from the front; the skirt settles on the floor and the hands fold in her lap.
+  const sink=o.pose==='stand'?clamp(o.sink??0):0, lap=ss(.25,1,sink)
+  const squat=sink?1900*sink:!kneel&&targets.length?400*ss(-2200,-1550,mean[1]):0
   const waist=[kneel?-181*sn*(1-rise):0,kneel?-2000-1050*rise:-4230+squat]
   const tilt=(kneel&&targets.length?limit((mean[0]-waist[0])/5800,-.34,.26):0)+side*Math.sin(lean)
   const neck=add(waist,[tilt*1200*size,(-1080-(kneel?121:0)+70*rise+145*Math.abs(tilt)+340*Math.sin(lean))*size])
@@ -165,7 +167,7 @@ export function rig(o){
     const roll=(o.head?.roll||0)*rad
     const g=h?.at?local(h.at):pose==='clasp'?add(neck,[d*135,339]):
       pose==='cheek'?add(neck,[d*372+Math.sin(roll)*191,-156+d*Math.sin(roll)*267]):
-      add(S,[d*cs*195+sn*60,2605])
+      between(add(S,[d*cs*195+sn*60,2605]),[waist[0]+d*52,waist[1]+930-d*20],lap)
     const [dx,dy]=sub(g,S), r=len([dx,dy])
     // Forward is down in the palm drawing. Supplied directions use the
     // usual screen convention, zero to the right, clockwise in degrees.
@@ -173,7 +175,7 @@ export function rig(o){
     const facing=cs>=0?1:-1
     if(pose==='pull')a=d>0?.57:0
     else if(pose==='cup')a=d*2.08
-    else if(pose==='limp')a=manual?d*facing*.67:d*facing*.085
+    else if(pose==='limp')a=manual?d*facing*.67:d*facing*mix(.085,.72,lap)
     else if(dy<120&&Math.abs(dx)<540)a=d*facing*2.8
     else if(kneel&&Math.abs(dx)>900)a=-Math.sign(dx)*1.71
     else if(r<1570)a+=d*facing*.44
@@ -208,7 +210,7 @@ export function rig(o){
     const base=limit((dist*dist+upper*upper-lower*lower)/(2*(dist||1)),0,upper)
     const normal=[u[1],-u[0]]
     let pole=[outward*(330-210*turn)-sn*238,920]
-    if(!manual)pole=[d*cs*228-sn*132,1260]
+    if(!manual)pole=[d*cs*mix(228,520,lap)-sn*132,1260]
     else if(pose==='clasp'||pose==='cheek')pole=[W[0]-S[0]+outward*(pose==='cheek'?185:235),W[1]-S[1]+1060]
     else if(pulling)pole=d>0?[-319+245*effort,1394-158*effort]:[-632+7*effort,1122-180*effort]
     else if(pose==='pull')pole=d>0?[-165,1208]:[-767,1090]
@@ -223,12 +225,12 @@ export function rig(o){
     const depth=Math.sqrt(Math.max(0,lower**2-bend**2))
     along=limit(along,dist-depth,Math.sqrt(Math.max(0,upper**2-bend**2)))
     const E=pose==='cheek'||pose==='clasp'?hinge(S,W,add(S,pole),upper,lower):add(add(S,u,along),normal,bend)
-    Object.assign(arm,{S,E,W,grip,far:pulling?d<0:d*sn>.02,depth:d*sn})
+    Object.assign(arm,{S,E,W,grip,far:pulling?d<0:o.sink==null&&d*sn>.02,depth:d*sn})
     for(const [key,p] of Object.entries({shoulder:S,elbow:E,wrist:W,grip,hip:[waist[0]+d*cs*305,waist[1]+497],
       knee:[d*cs*190+sn*(kneel?854:12),kneel?-280:-1470],
       ankle:[d*cs*(kneel?111:134)-sn*(kneel?817:0),kneel?-395:-400+d*sn*27]}))at[key+s]=p
   }
   at.collar=body(pulling?-91:sn*211-62*rise,216)
-  return {o,screen,local,at,info,body,sn,cs,angle,turn,size,tiltY,rise,kneel,pulling,waist,neck,miss:miss.L||miss.R?miss:null}
+  return {o,screen,local,at,info,body,sn,cs,angle,turn,size,tiltY,rise,kneel,pulling,sink,waist,neck,miss:miss.L||miss.R?miss:null}
 }
 

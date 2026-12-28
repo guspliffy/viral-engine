@@ -282,13 +282,13 @@ function walkingLeg(c,d){
 }
 function standing(c){
   const {angle,waist,skirt,lightSide,rim}=c, y=waist[1]
-  const width=c.hug?mix(1830,1400,c.lean):c.walk?932:c.lift?936:1042
+  const width=c.hug?mix(1830,1400,c.lean):c.walk?932:c.lift?936:c.sink?mix(1042,1330,ss(.35,1,c.sink)):1042
   const centre=c.hug?mix(-475,-540,c.lean):c.lift?-44:0
-  const bottom=c.hug?mix(-1570,-1230,c.lean):c.lift?-1415:c.walk?-1510:-1440
+  const bottom=c.hug?mix(-1570,-1230,c.lean):c.lift?-1415:c.walk?-1510:c.sink?mix(-1440,-95,ss(0,.92,c.sink)):-1440
   const drape=(a,t)=>{
     const x=Math.sin(a), z=Math.cos(a), wave=Math.cos(26*(a-angle-.08))
     const root=c.hug?272:c.lift?281:247
-    const w=root+(width-root)*(1-(1-t)**(c.hug?2.16:c.lift?1.97:1.49))
+    const w=root+(width-root)*(1-(1-t)**(c.hug?2.16:c.lift?1.97:c.sink?mix(1.49,1.9,c.sink):1.49))
     const step=c.walk?Math.sin(c.phase-.77)*57*t*t:0
     // Bent over him, the cloth breaks into two soft folds at the outline.
     const broken=c.hug?x**9*Math.sin(t*(x<0?14.5:12)+(x<0?.6:1.4))*58*ss(.12,.4,t)*ss(1.04,.86,t):0
@@ -298,7 +298,7 @@ function standing(c){
   }
   let s=''
   if(c.walk)for(const d of Math.cos(c.phase)>0?[1,-1]:[-1,1])s+=walkingLeg(c,d)
-  else if(!c.hug)for(const d of c.sn>0?[1,-1]:[-1,1])
+  else if(!c.hug&&!(c.sink>.8))for(const d of c.sn>0?[1,-1]:[-1,1])
     s+=c.lift?place(foot(c,d),-1+d*19,12):foot(c,d)
   const hem=Array.from({length:53},(_,i)=>drape((i/52-.5)*Math.PI,1))
   const down=c.hug?[0,.1,.2,.3,.4,.5,.6,.7,.8,.9]:[0,.17,.37,.68]
