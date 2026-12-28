@@ -16,12 +16,15 @@
 //              An arm logged as side: true, or without midX, was skipped without a word until 23 Dec 2026 (all 17 films of 21-22 Dec logged side: true
 //              for every arm). Now frontal() looks at both shoulders: wide apart = seen from the front, judged. What stays unjudged is counted in the summary.
 //   ARM_POP    an elbow or wrist moves more than 60 px between two samples 1/12 s apart in one shot (in the figure's own frame)
+//   ELBOW_FLIP the elbow changes to the other side of the line shoulder -> wrist between two samples 1/12 s apart, anywhere in the shot (28 Dec 2026,
+//              Oiwa: arms tangled for six frames when a sword was raised, and a comb arm flipped four times; the start/middle/end samples saw neither).
+//              Not judged over a cut (CUTS) or when the shoulder itself jumps (a figure that turns round swaps left and right).
 // Prints WARN lines and a summary; exit 0 (it warns, a person decides). "intended: <why>" goes in the pre-Sol list like the other checks.
 import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-export const RATIO_MIN = 0.75, RATIO_MAX = 1.33, LONG_HEADS = 3.1, SHORT_HEADS = 1.9, CROSS_HEADW = 0.35, CUFF_PX = 4, POP_PX = 60, POP_DT = 1 / 12;
+export const RATIO_MIN = 0.75, RATIO_MAX = 1.33, LONG_HEADS = 3.1, SHORT_HEADS = 1.9, CROSS_HEADW = 0.35, CUFF_PX = 4, POP_PX = 60, POP_DT = 1 / 12, FLIP_BEND = 0.12, FLIP_PX = 60;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const f2 = (v) => (Math.round(v * 100) / 100).toString();
 
@@ -73,6 +76,21 @@ export function popJudge(a, b) {
   return out;
 }
 
+// how far the elbow stands off the line shoulder -> wrist, in arm lengths, with the side as its sign
+export function bend(a) {
+  if (!a?.elbow || !a.wrist || a.edge) return null;
+  const { shoulder: S, elbow: E, wrist: W } = a, len = ua2(S, E, W), d = dist(S, W);
+  return len > 1e-6 && d > 1e-6 ? ((E[0] - S[0]) * (W[1] - S[1]) - (E[1] - S[1]) * (W[0] - S[0])) / d / len : null;
+}
+// the same arm in two samples 1/12 s apart -> ELBOW_FLIP: clearly bent both times, to opposite sides
+export function flipJudge(a, b) {
+  const x = bend(a), y = bend(b), k = a.k ?? 1;
+  if (x == null || y == null || x * y >= 0 || Math.min(Math.abs(x), Math.abs(y)) < FLIP_BEND) return [];
+  const d = dist(a.elbow, b.elbow) * k;
+  if (d < FLIP_PX || dist(a.shoulder, b.shoulder) > 0.9 * (a.headW ?? (a.headH ?? 100) * 0.8)) return [];
+  return [{ kind: "ELBOW_FLIP", text: `elbow jumps ${f2(d)} px to the other side of the arm in 1/12 s: fix the side for the whole move, or start the move past it`, v: d }];
+}
+
 // the arms one draw(t) logs, keyed owner#n (n-th arm of that owner in the draw)
 function armsAt(S, t) {
   globalThis.__ARMLOG = [];
@@ -92,11 +110,11 @@ export function popPartner(t, sh, cuts = [], dt = POP_DT) {
   return t - dt > sh.at + 0.005 && !cut(t - dt, t) ? t - dt : null;
 }
 
-export async function armcheck(boardPath, { every = 0, libs = [] } = {}) {
+export async function armcheck(boardPath, { every = 0, libs = [], flips = true } = {}) {
   const S = await import(pathToFileURL(resolve(boardPath)).href);
   if (typeof S.draw !== "function" || !Array.isArray(S.TIMELINE)) throw new Error("board needs draw(time) and TIMELINE");
   if (S.SUBS && "on" in S.SUBS) S.SUBS.on = false;
-  const found = new Map(), blind = new Map(); let nArms = 0, nSamples = 0;
+  const found = new Map(), blind = new Map(); let nArms = 0, nSamples = 0, nFlip = 0;
   const add = (id, t, kind, owner, text, v) => {
     const key = `${id}|${kind}|${owner}`, f = found.get(key) ?? { id, kind, owner, t0: t, t1: t, n: 0, text, v: -Infinity };
     f.t0 = Math.min(f.t0, t); f.t1 = Math.max(f.t1, t); f.n++; if (Math.abs(v) >= f.v) { f.v = Math.abs(v); f.text = text; } found.set(key, f);
@@ -113,10 +131,18 @@ export async function armcheck(boardPath, { every = 0, libs = [] } = {}) {
       if (tb !== null) { const B = armsAt(S, tb); for (const [key, a] of A) { const b = B.get(key); if (b) for (const f of popJudge(a, b)) add(sh.id, Math.min(t, tb), f.kind, key, f.text, f.v); } }
     }
   }
+  if (flips) for (const sh of S.TIMELINE) {   // every 1/12 s: a flip lasts a few frames and the samples above step over it
+    let P = null, tp = 0;
+    for (let t = sh.at + 0.02; t < sh.end - 0.02; t += POP_DT) {
+      const A = armsAt(S, t); nFlip++;
+      if (P && !(S.CUTS ?? []).some((c) => c > tp + 1e-6 && c <= t + 1e-6)) for (const [key, a] of P) { const b = A.get(key); if (b) for (const f of flipJudge(a, b)) add(sh.id, tp, f.kind, key, f.text, f.v); }
+      P = A; tp = t;
+    }
+  }
   const rows = [...found.values()].sort((a, b) => a.t0 - b.t0 || a.kind.localeCompare(b.kind));
   const lines = rows.map((f) => `${f.t0.toFixed(2)}-${f.t1.toFixed(2)} s  WARN ${f.kind}  shot ${f.id}  ${f.owner}  ${f.text}  (${f.n} sample${f.n > 1 ? "s" : ""})`);
   const mute = libs.filter((l) => { try { const src = readFileSync(l, "utf8"); return !/logArm|attachedArm/.test(src); } catch { return false; } });
-  return { rows, lines, nArms, nSamples, mute, blind };
+  return { rows, lines, nArms, nSamples, nFlip, mute, blind };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -126,7 +152,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const r = await armcheck(pos[0], { every: o.every, libs: o.lib });
   for (const l of r.lines) console.log(l);
   const shots = new Set(r.rows.map((f) => f.id)).size;
-  console.log(`armcheck: ${r.rows.length} findings in ${shots} shots (${r.nArms} arms judged in ${r.nSamples} samples${o.every ? `, every ${o.every} s` : ", start/middle/end of each shot"})`);
+  console.log(`armcheck: ${r.rows.length} findings in ${shots} shots (${r.nArms} arms judged in ${r.nSamples} samples${o.every ? `, every ${o.every} s` : ", start/middle/end of each shot"}; elbow side followed through ${r.nFlip} samples)`);
   if (!r.nArms) console.log("armcheck: NOTE no arm was logged: the board draws none through limbs.mjs (attachedArm / logArm), so nothing was judged");
   if (r.blind.size) console.log(`armcheck: NOTE not judged for CROSS: ${[...r.blind].map(([o, q]) => `${o} ${q.n}x (${q.why})`).join(", ")}. Look at these arms enlarged.`);
   for (const l of r.mute) console.log(`armcheck: NOTE ${l} calls neither attachedArm nor logArm: its own arms are NOT judged`);
