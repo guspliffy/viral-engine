@@ -83,6 +83,7 @@ c = hp(cut(342546, .36, 5.7), 300); save("crack-long", fade(c / np.sqrt(np.convo
 for k, (a, n, r) in enumerate(((.38, .75, .34), (1.22, .8, .30), (3.86, .5, .28))): save(f"pane-{k + 1}", fade(lp(rate(hp(cut(342546, a, n), 500), r), 3200), .01, .3), None)
 ice, br, bo, wd = hitat(342546, 4.52, .5, .8, 200), hitat(249549, 1.04, 1.2, .8, 300), hitat(212698, .49, .5, .7, 150), hitat(183452, .18, .4, .8, 120); ram = hitat(675970, 7.07, .5, .7, 45)
 save("gun-glass", fade(sat(mix(1.6, (ice, 0, .8), (wd, 0, .9), (bo, 0, .7), (ram, 0, .8), (br, .012, .5)), 2.4), .0005, .6), .003)
+save("glass-rattle", fade(hp(cut(872506, 2.35, 1.9), 420), .02, .3), None)      # the pane trembles in its frame
 # ==== the curtain's rings tear along an iron rod
 save("rings", fade(mix(.9, (hp(cut(547838, .34, .62), 200), 0, .8), (hp(cut(168006, 1.06, .7), 200), .03, .7)), .005, .15), .04)
 # ==== the latch: iron on iron, slow; it rattles

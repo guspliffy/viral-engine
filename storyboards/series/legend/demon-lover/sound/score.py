@@ -36,6 +36,7 @@ hc.INST.update({
 hc.PLUCK |= {"cbp", "czp", "vnp", "spa", "tbs", "tus"}; hc.PLUCK -= {"tub"}
 hc.INST = {k: hc.INST[k] for k in "psb vln vla vc cb vcs cbs spc cbp czp vnp spa vas vns vno vce tbs tus tbn horn tub".split()}
 bank = hc.Bank(INS + "/vsco")
+for k in ("vno", "vce"): bank.notes[k] = [(m + {"C4_p": .22, "G4_f": .11, "G4_p": -.08, "A5_f": -.08, "G5_f": .08}.get(p[-8:-4], 0), v, p) for m, v, p in bank.notes[k]]      # measured: these bows lie so far beside their note
 CLAVE, LOG = "Percussion/Claves1_Hit_v%d_rr1_Sum.wav", "Percussion/LogDrumLo_MedM_v%d_rr1_Sum.wav"
 STICK, HAND = "VSCO 1 Percussion/drums/other/ethnic/giant/sticks/EthnicLargeSticks_hit_%s.wav", "VSCO 1 Percussion/drums/other/ethnic/giant/hand/EthnicLargeHand_hit_%s.wav"
 VI = hc.V2 + "Idiophones/Struck Idiophones/"; BOWC, BOWI, SWELL = VI + "Suspended Cymbal 1/susCymb1_bow_%d.wav", VI + "Brake Drum/BrakeDrum%d_Bowed_rr%d_Mid.wav", VI + "Suspended Cymbal 1/susCymb1_cresc_%s.wav"
@@ -118,25 +119,25 @@ a = S(2, .10); z = Q["latch2"][0]; d = (z - a) / 3; s = Seg("2 two notes", a - .
 # ==== 3: EVERYTHING OUT; his eye moves: one low groan of bowed iron and a low bow
 a, z = Q["eye3"], S(4); s = Seg("3 a groan", a, 0, -18.5, stop=z, damp=.10, pres=1.6); s.drum(BOWI % (2, 1), a, .5, dur=z - a, rate=.42, swell=(1., .7), fade=.2); s.drum(BOWI % (1, 2), a + .05, .3, dur=z - a, rate=.33, swell=(.6, 1.1), fade=.2, pan=.3); s.note("cbs", "Db2", a, z - a, g=.7, swell=(1., .8), glide=-1.5, loud=True, att=.05, rel=.1, hum=False); s.note("vc", "G2", a + .1, z - a - .1, g=.35, swell=(.3, 1.), glide=-1, loud=True, att=.2, rel=.1, hum=False, pan=-.3); s.end()
 # ==== 4: A TOWER OF SEA CLIMBS THE HILL: low strings and brass climb, drums always faster; it leans on the house: the biggest blow so far; it presses; dead at the cut
-a, b = Q["climb4"]; z = E(4); s = Seg("4 the sea climbs", a - .008, 0, -11.5, stop=b - .012, damp=.010, dense=1.8, pres=.9); d = b - a; t, k = a, 0
+a, b = Q["climb4"]; z = E(4); s = Seg("4 the sea climbs", a - .008, 0, -13, stop=b - .012, damp=.010, dense=1.8, pres=.9); d = b - a; t, k = a, 0
 while t < b - .06:
     u = (t - a) / d; st = .20 - .09 * u; m = up("D2", 14 * u ** 1.2); s.note("spc", m, t, .3, g=.7 + .3 * u, loud=True, att=.0015, hum=False); s.note("spa", m + 24, t, .2, g=.25 + .4 * u, loud=True, att=.0015, hum=False, pan=.3)
     if k % 2 == 0: s.drum(hc.GIANT % "ff_1", t - .008, .5 + .5 * u, dur=.8, fade=.2); s.drum(hc.BD % "f_1", t - .008, .4 + .5 * u, dur=.8, fade=.2)
     t += st; k += 1
 for i, n, u0, gl, g, p in (("cbs", "D2", 0, 9, .6, 0), ("vc", "D2", 0, 12, .7, -.3), ("vc", "Ab2", .15, 12, .5, .3), ("tub", "D2", 0, 6, .6, 0), ("tbn", "D3", .25, 8, .6, -.3), ("horn", "Ab3", .4, 8, .5, .3), ("vla", "D4", .3, 12, .4, .4), ("vln", "Ab4", .5, 12, .4, -.4)): s.note(i, n, a + u0 * d, (1 - u0) * d, g=g, swell=(.12, 1.4), glide=gl, att=.12, rel=.008, loud=True, hum=False, pan=p)
 s.drum(hc.ROLL % (2, "v5"), a, .9, dur=d, swell=(.08, 1.1), fade=.008); s.end()
-HIT("4 IT LEANS ON THE HOUSE", b, min(z, b + 1.3), -9.5, top=("D4", "Eb4", "Ab4", "A4"), low=("C2", "Db2", "G2"), damp=.6, dense=1.9)
+HIT("4 IT LEANS ON THE HOUSE", b, min(z, b + 1.3), -11.5, top=("D4", "Eb4", "Ab4", "A4"), low=("C2", "Db2", "G2"), damp=.6, dense=1.9)
 s = Seg("4 it presses", b + .05, 0, -14.5, stop=z, damp=.012, pres=1.4, dense=1.2); bows(s, "cbs", "C2", b + .05, z, step=.7, g=.7, lo=.6, g1=.8, bend=-1, loud=True)
 for i, n, g, p in (("tub", "C2", .5, 0), ("tbn", "Gb2", .4, -.3), ("horn", "Db3", .35, .3)): bows(s, i, n, b + .05, z, step=1.3, g=g, lo=.5, bend=-1, loud=True, pan=p)
 [s.drum(hc.GIANT % "f_1", b + .62 * k, .6, dur=1., fade=.3) for k in range(1, 9) if b + .62 * k < z - .1]; s.drum(BOWI % (2, 1), b + .2, .3, dur=z - b - .2, rate=.5, fade=.02); s.end()
 # ==== 5: back in the room at once: a cello under his soft voice; she bursts out: the orchestra answers with one hard chord
 a, z = S(5, .06), VO0("L06", -.05); d = (z - a) / 6; s = Seg("5 a soft cello", a, 0, -20.5, stop=z + .1, damp=.10, pres=.4)
 for n, u, l in (("A3", 0, 2), ("F3", 2, 1), ("G3", 3, 2), ("E3", 5, 1)): cel(s, n, a + u * d, l * d)
-s.end(); t = VE("L06", .03); HIT("5 one hard chord", t, S(6, .05), -12.5, top=("D4", "F4", "A4", "Eb5"), low=("D2", "D2", "Ab2"), damp=.12, wood=.3, dense=1.4)
+s.end(); t = VE("L06", .03); HIT("5 one hard chord", t, S(6, .05), -14, top=("D4", "F4", "A4", "Eb5"), low=("D2", "D2", "Ab2"), damp=.12, wood=.3, dense=1.4)
 # ==== 6: one low note bends; at Tom: nothing
 a, z = Q["past6"], Q["tom6"]; s = Seg("6 a low note bends", a, 0, -18, stop=z, damp=.008, pres=2.); d = z - a; s.note("cbs", "E2", a, d, g=.9, swell=(.4, 1.1), glide=-2.5, att=.12, rel=.01, loud=True, hum=False); s.note("vce", "B2", a + .1, d - .1, g=.35, swell=(.3, 1.1), glide=-2.5, att=.15, rel=.01, hum=False, pan=-.2); s.note("vc", "E2", a, d, g=.4, swell=(.2, 1.1), glide=-2.5, att=.2, rel=.01, loud=True, hum=False, pan=.3); s.end()
 # ==== 7: "how did you know": a pulse of plucked cellos; he blows the candle out: gone; the sea right behind the cloth: one low swell, cut by the morning
-pulse(FR(7, "C"), Q["blow7"], 78, -20.5, bpm1=88, dub=.3, name="7 a cello pulse"); a, z = FR(7, "C") + .3, Q["blow7"]; s = Seg("7 over the pulse", a, 0, -24, stop=z, damp=.05, pres=.4); bows(s, "vce", "D3", a, z, step=1.1, g=.5, lo=.4, bend=1); s.end()
+pulse(FR(7, "C"), Q["blow7"] - .06, 78, -20.5, bpm1=88, dub=.3, name="7 a cello pulse"); a, z = FR(7, "C") + .3, Q["blow7"]; s = Seg("7 over the pulse", a, 0, -24, stop=z, damp=.05, pres=.4); bows(s, "vce", "D3", a, z, step=1.1, g=.5, lo=.4, bend=1); s.end()
 a, z = Q["dark7"], S(8); s = Seg("7 behind the cloth: a swell", a, 0, -14.5, stop=z, damp=.006, pres=1.8); d = z - a
 for i, n, g, p in (("cbs", "Db2", .9, 0), ("vc", "Db2", .6, -.3), ("vc", "G2", .5, .3), ("tub", "Db2", .4, 0)): s.note(i, n, a, d, g=g, swell=(.12, 1.4), glide=1, att=.1, rel=.005, loud=True, hum=False, pan=p)
 s.end()
@@ -207,15 +208,15 @@ a, b = Q["show16"]; z = VO0("L25"); s = Seg("16 his other face", a, 0, -15.5, st
 for i, n, gl, g, p in (("vln", "B4", 7, .5, -.35), ("vln", "C5", 8, .5, .35), ("vno", "F5", 7, .4, 0), ("vla", "F#4", 5, .4, .2)): s.note(i, n, a, d, g=g, swell=(.25, 1.25), glide=gl, att=.06, rel=.1, loud=True, hum=False, pan=p)
 s.drum(BOWC % 13, a, .45, dur=d, rate=.9, swell=(.3, 1.1), fade=.1); s.note("cbs", "C2", a, d, g=.7, swell=(.5, 1.1), glide=-1, att=.05, rel=.1, loud=True, hum=False); s.end(); a = max(b, z) + .1; low("16 under his line", a, S(17), -25, n="B1", damp=.02, step=.9)
 # ==== 17: HE GROWS: drums at 130, low brass, everything climbs; THE MAST BREAKS: the biggest blow of the film; the ship tears open; dead at the water
-a, z = Q["rise17"][0], Q["snap17"]; q = 60 / 130 / 4; DRIVE("17 he grows", a + .008, z - .012, -11.5, q=q, climb=(0, 1, 2, 4), drums=1.1, stabs=.7, brass=1.1, dense=1.9)
-HIT("17 THE MAST", z, Q["deck17"] + .15, -7.5, top=("D4", "Eb4", "Ab4", "A4"), low=("C2", "Db2", "F#2"), damp=.25, wood=1., dense=2.6)
-a, z = Q["deck17"], Q["cut17"]; s = Seg("17 the deck goes", a - .008, 0, -10.5, stop=z, damp=.003, dense=1.8, pres=.5); d = z - a
+a, z = Q["rise17"][0], Q["snap17"]; q = 60 / 130 / 4; DRIVE("17 he grows", a + .008, z - .06, -13.5, q=q, climb=(0, 1, 2, 4), drums=1.1, stabs=.7, brass=1.1, dense=1.9)
+HIT("17 THE MAST", z, Q["deck17"] + .15, -6.5, top=("D4", "Eb4", "Ab4", "A4"), low=("C2", "Db2", "F#2"), damp=.25, wood=1., dense=2.6)
+a, z = Q["deck17"], Q["cut17"]; s = Seg("17 the deck goes", a - .008, 0, -12.5, stop=z, damp=.003, dense=1.8, pres=.5); d = z - a
 for i, n, gl, g, p in (("vln", "E5", -14, .6, -.4), ("vln", "F5", -12, .6, .4), ("vla", "B3", -10, .6, .3), ("vla", "F4", -12, .6, -.3), ("vc", "C2", -2, .8, 0), ("tbn", "F#2", -4, .6, -.2), ("tub", "C2", -3, .7, 0), ("horn", "C#3", -5, .5, .2)): s.note(i, n, a, d, g=g, swell=(1., 1.2), glide=gl, att=.02, rel=.003, loud=True, hum=False, pan=p)
 [s.drum(hc.GIANT % "ff_1", a + .23 * k - .008, .9, dur=.8, fade=.2) for k in range(int(d / .23) + 1) if a + .23 * k < z - .1]; s.drum(hc.ROLL % (2, "v5"), a, .8, dur=d, swell=(.6, 1.1), fade=.003); s.end()
 # ==== 18: under water: one heartbeat; the fiddle far away and wrong; at her window rising strings: hope
-a, b, z = S(18), Q["home18"], S(19); s = Seg("18 one heartbeat", a + .30, 0, -14, stop=b + .4, damp=.3, stem="pulse", pres=.8); [(s.drum(hc.BD % v, t - .008, g, dur=1.1, fade=.4), s.drum(HAND % v, t - .008, g * .8, dur=.8, fade=.3)) for v, t, g in (("f_1", a + .32, .9), ("mp_1", a + .58, .9))]; s.end()
+a, b, z = S(18), Q["home18"], S(19, -.10); s = Seg("18 one heartbeat", a + .30, 0, -14, stop=b + .4, damp=.3, stem="pulse", pres=.8); [(s.drum(hc.BD % v, t - .008, g, dur=1.1, fade=.4), s.drum(HAND % v, t - .008, g * .8, dur=.8, fade=.3)) for v, t, g in (("f_1", a + .32, .9), ("mp_1", a + .58, .9))]; s.end()
 s = Seg("18 the fiddle, far and wrong", a + .5, 0, -22.5, stop=b + .5, damp=.5, stem="fiddle"); d = (b + .4 - a - .5) / 3; [s.note("vno", up(n, o), a + .5 + u * d, l * d + .2, g=.6, swell=(.4, .8), glide=gl, att=.15, rel=.25, hum=False, pan=p) for n, o, u, l, gl, p in (("A4", -.6, 0, 1.6, -1.2, -.4), ("D4", .5, 1.6, 1.4, -1.6, .4), ("Bb4", 0, .4, 1.8, -1.5, .5))]; s.end()
-s = Seg("18 her window: hope", b, 0, -15.5, stop=z, damp=.012, pres=.3); d = (z - b) / 5
+s = Seg("18 her window: hope", b, 0, -17, stop=z, damp=.012, pres=.3); d = (z - b) / 5
 for k, (n1, n2, n3) in enumerate((("D3", "A3", "D4"), ("E3", "B3", "E4"), ("F3", "C4", "G4"), ("G3", "D4", "B4"), ("A3", "E4", "C#5"))):
     for i, n, g, p in (("vcs", n1, .5, -.2), ("vas", n2, .45, .3), ("vns", n3, .5, -.3), ("vns", up(n3, 12), .25, .2)): s.note(i, n, b + k * d, d + (.08 if k < 4 else 0), g=g * (.6 + .12 * k), swell=(.8, 1.15), att=.06, rel=.08 if k < 4 else .012, loud=k > 2, hum=False, pan=p)
 s.end()

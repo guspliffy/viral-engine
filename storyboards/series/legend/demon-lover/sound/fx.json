@@ -23,6 +23,10 @@
 "hit": 0.2045,
 "sec": 1.3
 },
+"glass-rattle": {
+"hit": 0.7044,
+"sec": 1.9
+},
 "gun-glass": {
 "hit": 0.003,
 "sec": 1.6
