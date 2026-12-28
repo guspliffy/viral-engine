@@ -394,28 +394,57 @@ function buildRoomLight({
     s += coneClipD ? clipTo(coneClipD, dust) : dust;
   }
 
-  // Morning (J2 point 5): NO grey veil! Directional cool window light ONLY where the left window reaches;
-  // dark rooms behind (hallway & kitchen) stay deeply dark (~#140d12).
+  // Morning (J3 point 5): NO hard clip edge! Directional cool window light runs out smoothly to nothing
+  // well before x=530 on the wall and x=1260 on the carpet, keeping hallway & kitchen deeply dark (~#140d12).
   if (wMorn > 0.02) {
-    const gid = GR.uid("mlt"), sid = GR.uid("msd");
-    const beamX0 = bx + bw * 0.06, beamX1 = bx + bw * 0.66;
-    const beamY0 = by + bh * 0.18, beamY1 = by + bh * 0.56;
-    s += `<defs>`
-      + `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${r1(beamX0)}" y1="${r1(beamY0)}" x2="${r1(beamX1)}" y2="${r1(beamY1)}">`
-      + `<stop offset="0" stop-color="#c6d8ec" stop-opacity="${r1(0.32 * wMorn)}"/>`
-      + `<stop offset="0.52" stop-color="#c6d8ec" stop-opacity="${r1(0.14 * wMorn)}"/>`
-      + `<stop offset="1" stop-color="#c6d8ec" stop-opacity="0"/></linearGradient>`
-      + `<linearGradient id="${sid}" gradientUnits="userSpaceOnUse" x1="${r1(bx + bw * 0.44)}" y1="0" x2="${r1(bx + bw * 0.88)}" y2="0">`
-      + `<stop offset="0" stop-color="#140d12" stop-opacity="0"/>`
-      + `<stop offset="1" stop-color="#140d12" stop-opacity="${r1(0.24 * wMorn)}"/></linearGradient>`
-      + `</defs>`;
-    const beamRect = `<rect x="${r1(bx)}" y="${r1(by)}" width="${r1(bw)}" height="${r1(bh)}" fill="url(#${gid})" style="mix-blend-mode:soft-light"/>`;
-    s += (morningClipD ? clipTo(morningClipD, beamRect) : beamRect)
-      + `<rect x="${r1(bx)}" y="${r1(by)}" width="${r1(bw)}" height="${r1(bh)}" fill="url(#${sid})" style="mix-blend-mode:multiply"/>`;
+    const sid = GR.uid("msd");
+    if (dinnerScene) {
+      const pt = dinnerScene.pt;
+      const sc = dinnerScene.scale ?? scale;
+      const gW = GR.uid("mlw"), gF = GR.uid("mlf");
+      const wC = pt([80, 420]), fC = pt([340, 880]);
+      const wRx = 420 * sc, wRy = 480 * sc;
+      const fRx = 820 * sc, fRy = 250 * sc;
+      s += `<defs>`
+        + `<radialGradient id="${gW}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${r1(wRx)}" gradientTransform="translate(${r1(wC[0])} ${r1(wC[1])}) scale(1 ${r1(wRy / wRx)})">`
+        + `<stop offset="0" stop-color="#c6d8ec" stop-opacity="${r1(0.34 * wMorn)}"/>`
+        + `<stop offset="0.45" stop-color="#c6d8ec" stop-opacity="${r1(0.18 * wMorn)}"/>`
+        + `<stop offset="0.78" stop-color="#c6d8ec" stop-opacity="${r1(0.05 * wMorn)}"/>`
+        + `<stop offset="1" stop-color="#c6d8ec" stop-opacity="0"/></radialGradient>`
+        + `<radialGradient id="${gF}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${r1(fRx)}" gradientTransform="translate(${r1(fC[0])} ${r1(fC[1])}) scale(1 ${r1(fRy / fRx)})">`
+        + `<stop offset="0" stop-color="#c6d8ec" stop-opacity="${r1(0.28 * wMorn)}"/>`
+        + `<stop offset="0.48" stop-color="#c6d8ec" stop-opacity="${r1(0.14 * wMorn)}"/>`
+        + `<stop offset="0.80" stop-color="#c6d8ec" stop-opacity="${r1(0.04 * wMorn)}"/>`
+        + `<stop offset="1" stop-color="#c6d8ec" stop-opacity="0"/></radialGradient>`
+        + `<linearGradient id="${sid}" gradientUnits="userSpaceOnUse" x1="${r1(bx + bw * 0.44)}" y1="0" x2="${r1(bx + bw * 0.88)}" y2="0">`
+        + `<stop offset="0" stop-color="#140d12" stop-opacity="0"/>`
+        + `<stop offset="0.5" stop-color="#140d12" stop-opacity="${r1(0.10 * wMorn)}"/>`
+        + `<stop offset="1" stop-color="#140d12" stop-opacity="${r1(0.24 * wMorn)}"/></linearGradient>`
+        + `</defs>`
+        + `<rect x="${r1(bx)}" y="${r1(by)}" width="${r1(bw)}" height="${r1(bh)}" fill="url(#${gW})" style="mix-blend-mode:soft-light"/>`
+        + `<rect x="${r1(bx)}" y="${r1(by)}" width="${r1(bw)}" height="${r1(bh)}" fill="url(#${gF})" style="mix-blend-mode:soft-light"/>`
+        + `<rect x="${r1(bx)}" y="${r1(by)}" width="${r1(bw)}" height="${r1(bh)}" fill="url(#${sid})" style="mix-blend-mode:multiply"/>`;
+    } else {
+      const gid = GR.uid("mlt");
+      const beamX0 = bx + bw * 0.04, beamX1 = bx + bw * 0.56;
+      const beamY0 = by + bh * 0.18, beamY1 = by + bh * 0.52;
+      s += `<defs>`
+        + `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${r1(beamX0)}" y1="${r1(beamY0)}" x2="${r1(beamX1)}" y2="${r1(beamY1)}">`
+        + `<stop offset="0" stop-color="#c6d8ec" stop-opacity="${r1(0.30 * wMorn)}"/>`
+        + `<stop offset="0.48" stop-color="#c6d8ec" stop-opacity="${r1(0.14 * wMorn)}"/>`
+        + `<stop offset="0.82" stop-color="#c6d8ec" stop-opacity="${r1(0.03 * wMorn)}"/>`
+        + `<stop offset="1" stop-color="#c6d8ec" stop-opacity="0"/></linearGradient>`
+        + `<linearGradient id="${sid}" gradientUnits="userSpaceOnUse" x1="${r1(bx + bw * 0.44)}" y1="0" x2="${r1(bx + bw * 0.88)}" y2="0">`
+        + `<stop offset="0" stop-color="#140d12" stop-opacity="0"/>`
+        + `<stop offset="1" stop-color="#140d12" stop-opacity="${r1(0.24 * wMorn)}"/></linearGradient>`
+        + `</defs>`
+        + `<rect x="${r1(bx)}" y="${r1(by)}" width="${r1(bw)}" height="${r1(bh)}" fill="url(#${gid})" style="mix-blend-mode:soft-light"/>`
+        + `<rect x="${r1(bx)}" y="${r1(by)}" width="${r1(bw)}" height="${r1(bh)}" fill="url(#${sid})" style="mix-blend-mode:multiply"/>`;
+    }
   }
 
-  // Dinner (J2 point 6): NO round glow beside the door! Brown hanging lamp over table (bottom 1000,300, width 90),
-  // warm light ONLY on tablecloth, plates, chair backs, and a soft oval on the floor below the table.
+  // Dinner (J3 point 5): cloth light lies UNDER folds & sprig (injected inside S.table's cloth clipPath);
+  // here we draw only the room dim vignette, soft floor oval, chair-back & plate catch-lights, and hanging lamp.
   if (wDin > 0.02) {
     const [lx, ly] = dinnerAt;
     const lvId = GR.uid("dlv");
@@ -432,10 +461,9 @@ function buildRoomLight({
     if (dinnerScene) {
       const pt = dinnerScene.pt;
       const sc = dinnerScene.scale ?? scale;
-      const gFl = GR.uid("dfl"), gTb = GR.uid("dtb"), gCh = GR.uid("dch"), gPl = GR.uid("dpl");
-      const flC = pt([1030, 654]), tbC = pt([1032, 488]), p1 = pt([980, 455]), p2 = pt([1092, 455]);
+      const gFl = GR.uid("dfl"), gChL = GR.uid("dchl"), gChR = GR.uid("dchr"), gPl = GR.uid("dpl");
+      const flC = pt([1030, 654]), p1 = pt([980, 455]), p2 = pt([1092, 455]);
       const chLC = pt([912, 444]), chRC = pt([1156, 444]);
-      const clothD = absPoly([pt([892, 456]), pt([1178, 456]), pt([1182, 566]), pt([1035, 580]), pt([890, 564])]);
       const chLD = absPoly([pt([866, 402]), pt([948, 404]), pt([946, 515]), pt([872, 515])]);
       const chRD = absPoly([pt([1110, 404]), pt([1206, 402]), pt([1198, 515]), pt([1114, 515])]);
 
@@ -445,34 +473,30 @@ function buildRoomLight({
         + `<stop offset="0" stop-color="#f2a84c" stop-opacity="${r1(0.46 * wDin)}"/>`
         + `<stop offset="0.55" stop-color="#d88230" stop-opacity="${r1(0.24 * wDin)}"/>`
         + `<stop offset="1" stop-color="#b86022" stop-opacity="0"/></radialGradient>`
-        // Warm light pool strictly on tablecloth
-        + `<radialGradient id="${gTb}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${r1(152 * sc)}" gradientTransform="translate(${r1(tbC[0])} ${r1(tbC[1])}) scale(1 0.62)">`
-        + `<stop offset="0" stop-color="#ffd588" stop-opacity="${r1(0.66 * wDin)}"/>`
-        + `<stop offset="0.58" stop-color="#e89a42" stop-opacity="${r1(0.36 * wDin)}"/>`
-        + `<stop offset="1" stop-color="#b86022" stop-opacity="0"/></radialGradient>`
         // Warm catch-light strictly on the two plates
         + `<radialGradient id="${gPl}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${r1(44 * sc)}" gradientTransform="scale(1 0.34)">`
         + `<stop offset="0" stop-color="#ffe8b0" stop-opacity="${r1(0.76 * wDin)}"/>`
         + `<stop offset="0.65" stop-color="#f0aa4c" stop-opacity="${r1(0.32 * wDin)}"/>`
         + `<stop offset="1" stop-color="#f0aa4c" stop-opacity="0"/></radialGradient>`
-        // Warm catch-light strictly on left & right chair backs
-        + `<radialGradient id="${gCh}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${r1(62 * sc)}">`
-        + `<stop offset="0" stop-color="#f6b256" stop-opacity="${r1(0.54 * wDin)}"/>`
-        + `<stop offset="0.68" stop-color="#c8742a" stop-opacity="${r1(0.22 * wDin)}"/>`
+        // Warm catch-light strictly on left & right chair backs (fades to 0 before polygon edges)
+        + `<radialGradient id="${gChL}" gradientUnits="userSpaceOnUse" cx="${r1(chLC[0])}" cy="${r1(chLC[1])}" r="${r1(40 * sc)}">`
+        + `<stop offset="0" stop-color="#f6b256" stop-opacity="${r1(0.50 * wDin)}"/>`
+        + `<stop offset="0.62" stop-color="#c8742a" stop-opacity="${r1(0.20 * wDin)}"/>`
+        + `<stop offset="1" stop-color="#c8742a" stop-opacity="0"/></radialGradient>`
+        + `<radialGradient id="${gChR}" gradientUnits="userSpaceOnUse" cx="${r1(chRC[0])}" cy="${r1(chRC[1])}" r="${r1(42 * sc)}">`
+        + `<stop offset="0" stop-color="#f6b256" stop-opacity="${r1(0.50 * wDin)}"/>`
+        + `<stop offset="0.62" stop-color="#c8742a" stop-opacity="${r1(0.20 * wDin)}"/>`
         + `<stop offset="1" stop-color="#c8742a" stop-opacity="0"/></radialGradient>`
         + `</defs>`
         // 1. Soft oval on the floor below the table
         + `<ellipse cx="${r1(flC[0])}" cy="${r1(flC[1])}" rx="${r1(172 * sc)}" ry="${r1(47 * sc)}" fill="url(#${gFl})" style="mix-blend-mode:screen"/>`
-        // 2. Warm light on left & right chair backs (clipped strictly to chair backs)
-        + clipTo(chLD, `<circle cx="${r1(chLC[0])}" cy="${r1(chLC[1])}" r="${r1(62 * sc)}" fill="url(#${gCh})" style="mix-blend-mode:screen"/>`)
-        + clipTo(chRD, `<circle cx="${r1(chRC[0])}" cy="${r1(chRC[1])}" r="${r1(62 * sc)}" fill="url(#${gCh})" style="mix-blend-mode:screen"/>`)
-        // 3. Warm light on tablecloth (clipped strictly to tablecloth)
-        + clipTo(clothD, `<ellipse cx="${r1(tbC[0])}" cy="${r1(tbC[1])}" rx="${r1(152 * sc)}" ry="${r1(94 * sc)}" fill="url(#${gTb})" style="mix-blend-mode:soft-light"/>`
-          + `<ellipse cx="${r1(tbC[0])}" cy="${r1(tbC[1] - 10 * sc)}" rx="${r1(138 * sc)}" ry="${r1(68 * sc)}" fill="url(#${gTb})" style="mix-blend-mode:screen" opacity="0.52"/>`)
-        // 4. Warm light on the two plates
+        // 2. Warm light on left & right chair backs (clipped strictly to chair backs, fades to 0 inside)
+        + clipTo(chLD, `<circle cx="${r1(chLC[0])}" cy="${r1(chLC[1])}" r="${r1(40 * sc)}" fill="url(#${gChL})" style="mix-blend-mode:screen"/>`)
+        + clipTo(chRD, `<circle cx="${r1(chRC[0])}" cy="${r1(chRC[1])}" r="${r1(42 * sc)}" fill="url(#${gChR})" style="mix-blend-mode:screen"/>`)
+        // 3. Warm light on the two plates
         + `<g transform="translate(${r1(p1[0])} ${r1(p1[1])})" style="mix-blend-mode:screen"><ellipse cx="0" cy="0" rx="${r1(44 * sc)}" ry="${r1(15 * sc)}" fill="url(#${gPl})"/></g>`
         + `<g transform="translate(${r1(p2[0])} ${r1(p2[1])})" style="mix-blend-mode:screen"><ellipse cx="0" cy="0" rx="${r1(44 * sc)}" ry="${r1(15 * sc)}" fill="url(#${gPl})"/></g>`
-        // 5. Brown hanging lamp over the table (bottom edge at 1000,300, width 90)
+        // 4. Brown hanging lamp over the table (bottom edge at 1000,300, width 90)
         + hangingLamp(lx, ly, sc, wDin);
     }
   }
@@ -480,12 +504,36 @@ function buildRoomLight({
   return s;
 }
 
+// Inject dinner lamp light INSIDE the tablecloth clipPath, strictly UNDER the folds and sprig
+// (J3 point 5: brightest on table top, hanging part half as bright, zero box edge at lower corners).
+function injectDinnerClothLight(tableSvg, wDin) {
+  if (wDin <= 0.02 || !tableSvg) return tableSvg;
+  const m = tableSvg.match(/<defs><linearGradient id="[^"]*wgL/);
+  if (!m) return tableSvg;
+  const gHang = GR.uid("dchg"), gTop = GR.uid("dctp");
+  const lit = `<defs>`
+    + `<radialGradient id="${gHang}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="165" gradientTransform="translate(1035 476) scale(1 0.78)">`
+    + `<stop offset="0" stop-color="#f6d094" stop-opacity="${r1(0.38 * wDin)}"/>`
+    + `<stop offset="0.52" stop-color="#e5aa62" stop-opacity="${r1(0.24 * wDin)}"/>`
+    + `<stop offset="0.88" stop-color="#c47e3c" stop-opacity="${r1(0.11 * wDin)}"/>`
+    + `<stop offset="1" stop-color="#a86228" stop-opacity="0"/></radialGradient>`
+    + `<radialGradient id="${gTop}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="134" gradientTransform="translate(1035 463) scale(1 0.095)">`
+    + `<stop offset="0" stop-color="#fff0c4" stop-opacity="${r1(0.84 * wDin)}"/>`
+    + `<stop offset="0.62" stop-color="#fad082" stop-opacity="${r1(0.62 * wDin)}"/>`
+    + `<stop offset="0.92" stop-color="#e8a858" stop-opacity="${r1(0.26 * wDin)}"/>`
+    + `<stop offset="1" stop-color="#e8a858" stop-opacity="0"/></radialGradient>`
+    + `</defs>`
+    + `<rect x="880" y="448" width="310" height="150" fill="url(#${gHang})"/>`
+    + `<ellipse cx="1035" cy="463" rx="134" ry="13" fill="url(#${gTop})"/>`;
+  return tableSvg.slice(0, m.index) + lit + tableSvg.slice(m.index);
+}
+
 // ================================================================
 // 9. MASTER LIVING ROOM SCENE BUILDER (1536x1024 s3-room + extended bleed
 //    [-360..1900 x -640..2500], shared by "s3" and "whole" 1080x1920!)
 // ================================================================
 const MASTER_FLOOR_POLY = [[-360, 718], [510, 621], [852, 622], [1395, 598], [1920, 625], [1920, 2520], [-360, 2520]];
-const MASTER_LIGHT_BOX = [515, 650, 1360, 1005];
+const MASTER_LIGHT_BOX = [640, 650, 1300, 1010];
 
 function buildMasterRoom(o, transform = "") {
   const {
@@ -546,9 +594,12 @@ function buildMasterRoom(o, transform = "") {
 
   const wrap = (svg) => (transform && svg ? `<g transform="${transform}">${svg}</g>` : svg);
 
+  const wDin = (mn.a === "dinner" ? 1 - mn.u : 0) + (mn.b === "dinner" ? mn.u : 0);
+  const tableSvg = wDin > 0.02 ? injectDinnerClothLight(S.table, wDin) : S.table;
+
   const hallW = wrap(S.hall);
   const wallW = wrap(S.wall + mir.svg + shadowLayer);
-  const floorW = wrap(S.floorBase + floorDyn + S.table + S.dresser + photo);
+  const floorW = wrap(S.floorBase + floorDyn + tableSvg + S.dresser + photo);
   const backW = hallW + wallW + floorW;
   const midW = wrap(S.chair.back);
   const frontW = wrap(S.chair.front + S.basket.svg + tvObj.svg);
@@ -562,17 +613,12 @@ function buildMasterRoom(o, transform = "") {
   const coneClipD = absPoly([
     trPt([1295, 480]), trPt([1295, 875]), trPt([645, 1005]), trPt([560, 725]), trPt([1165, 695]),
   ]);
-  // Window light in morning reaches ONLY the left wall, chair & foreground carpet (keeps hallway & kitchen dark!)
-  const morningClipD = absPoly([
-    trPt([-360, -300]), trPt([530, 80]), trPt([530, 622]), trPt([1260, 660]), trPt([1260, 2200]), trPt([-360, 2200]),
-  ]);
 
   const light = buildRoomLight({
     tvAt: tvLightPt,
     dinnerAt: dinnerPt,
     coneBox: cone,
     coneClipD,
-    morningClipD,
     dinnerScene: { pt: trPt, scale: o._scale ?? 1 },
     tvGlow,
     t,

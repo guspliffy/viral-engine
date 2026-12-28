@@ -112,16 +112,13 @@ export function oxbloodWall(quadPts, {
   const rStep = rowStep * scale;
   const sink = (sinkPerCol !== null ? sinkPerCol : (sinkDir === "right" ? 7 : sinkDir === "left" ? -7 : 0)) * scale;
 
-  // One reusable 4-lozenge motif <symbol> (34 high x 21 wide: four 13x7 lozenges, ~3 px wall between them)
+  // One reusable 4-lozenge motif <symbol> (34 high x 21 wide: four 13x7 lozenges in a small cross)
   const symId = rid("dm");
   const loz = (cx, cy, rx = 3.5, ry = 6.5) => {
     const x = cx * scale, y = cy * scale, wx = rx * scale, wy = ry * scale;
     return `M${r1(x)},${r1(y - wy)}L${r1(x + wx)},${r1(y)}L${r1(x)},${r1(y + wy)}L${r1(x - wx)},${r1(y)}Z`;
   };
-  const sgn = sink < -0.1 ? -1 : 1;
-  const symD = Math.abs(sink) > 0.1
-    ? loz(-6.8 * sgn, -10.2) + loz(3.6 * sgn, -6.5) + loz(-3.6 * sgn, 6.5) + loz(6.8 * sgn, 10.2)
-    : loz(-5.2, -8.5) + loz(5.2, -8.5) + loz(-5.2, 8.5) + loz(5.2, 8.5);
+  const symD = loz(0, -10) + loz(-7, 0) + loz(7, 0) + loz(0, 10);
   const symDef = `<symbol id="${symId}" overflow="visible"><path d="${symD}"/></symbol>`;
 
   // Fine paper grain <pattern> (#320c13 to #521a24, NO vertical stripes!)
