@@ -9,7 +9,7 @@ GAP = {"L07": [0.5, 0.5], "L08": [0.3, 0.45], "L10": [0.5, 0.2], "L12": [0.2, 0.
 # shot: (n, view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, d) | ("line", line, d) | ("after", line, s))])
 S = [
  (1, "MORTAR", "coal", 3.7, .4, [("L01", .1)], [("A", 0), ("B", ("word", "L01", 9, -.1))]),
- (2, "KEYHOLE", "coal", 2.9, .7, [("L02", .3)], [("A", 0), ("B", ("after", "L02", -.35))]),
+ (2, "KEYHOLE", "coal", 2.5, .3, [("L02", .3)], [("A", 0), ("B", ("after", "L02", -.35)), ("C", ("after", "L02", .2))]),
  (3, "SLEEPER", "coal", 3.0, .75, [("L03", .3)], [("A", 0), ("B", ("word", "L03", 4, .1))]),
  (4, "SALT", "coal", 3.6, .45, [("L04", .3)], [("A", 0), ("B", ("word", "L04", 4, -.1))]),
  (5, "ALLHEHAD", "coal", 2.9, .7, [("L05", .35)], [("A", 0), ("B", ("word", "L05", 4, .05))]),
