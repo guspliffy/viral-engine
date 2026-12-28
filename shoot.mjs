@@ -1,5 +1,6 @@
 // ALL SHEETS OF A ROUND IN ONE GO: node shoot.mjs all (body) | heads (head)
 // HER NEXT POSES: node shoot.mjs poses   beside the paintings + in motion -> out/poses-all.jpg, out/moves.jpg
+// HER LAST PICTURES: node shoot.mjs last | wedding   beside the paintings + in motion -> out/last-all.jpg, out/last-moves.jpg | out/wedding-all.jpg, out/wedding-moves.jpg
 // HER FACES: node shoot.mjs faces   beside the paintings + in between -> out/faces-all.jpg, out/faces-moves.jpg
 // HER WHOLE BODY: node shoot.mjs nell [pull | stand | kneel]   beside the paintings -> out/<name>.jpg      node shoot.mjs turn | reach | pulls | shadow   sheets      node shoot.mjs check
 // HER HEAD: node shoot.mjs targets [name]   each painting beside yours, with the difference map and numbers -> out/<name>.jpg   (names: upright, sideways, down, floor)
@@ -13,6 +14,7 @@ import { nell } from "./nell.mjs";
 import * as N from "./views-nell.mjs";
 import * as P from "./views-poses.mjs";
 import * as F from "./views-faces.mjs";
+import * as Z from "./views-last.mjs";
 import { photo } from "./tools/photo.mjs";
 const [, , what = "targets", only] = process.argv;
 process.chdir(dirname(fileURLToPath(import.meta.url))); mkdirSync("out", { recursive: true });
@@ -22,6 +24,7 @@ const jobs = [];
 if (what === "poses") { for (const [name, v] of Object.entries(P.TARGETS)) { const [w, h] = v.box; jobs.push({ name, list: [{ label: name, svg: body(v.o, w, h, v.bg) }], opt: { w: 720, cols: 1, crop: [0, 0, w, h] }, ref: v.ref }); } jobs.push({ name: "moves", list: P.MOVES.map(([label, o]) => ({ label, svg: body(o, 1080, 1920, "#0b0a18") })), opt: { w: 330, cols: 8, crop: [0, 0, 1080, 1920] } }); }
 const all = what === "all", heads = what === "heads";   // every sheet in ONE command = one Chrome, half the load for this PC
 if (what === "faces") { for (const [name, v] of Object.entries(F.TARGETS)) { const [w, h] = v.box; jobs.push({ name, list: [{ label: name, svg: (v.body ? body : draw)(v.o, w, h, v.bg) }], opt: { w: 720, cols: 1, crop: [0, 0, w, h] }, ref: v.ref }); } jobs.push({ name: "faces-moves", list: F.MOVES.map(([label, kind, o]) => ({ label, svg: (kind === "body" ? body : draw)(o, 1080, 1300, "#0b0a18") })), opt: { w: 420, cols: 4, crop: [0, 0, 1080, 1300] } }); }
+for (const [mode, views, moves] of [["last", Z.LAST, Z.LAST_MOVES], ["wedding", Z.WEDDING, Z.WEDDING_MOVES]]) if (what === mode) { for (const [name, v] of Object.entries(views)) { const [w, h] = v.box; jobs.push({ name, list: [{ label: name, svg: body(v.o, w, h, v.bg) }], opt: { w: 720, cols: 1, crop: [0, 0, w, h] }, ref: v.ref }); } jobs.push({ name: mode + "-moves", list: moves.map(([label, o]) => ({ label, svg: body(o, 1080, 1920, "#0b0a18") })), opt: { w: 420, cols: 4, crop: [0, 0, 1080, 1920] } }); }
 if (what === "nell" || all) for (const [name, v] of Object.entries(N.TARGETS)) { if (only && only !== name) continue; const [w, h] = v.box; jobs.push({ name, list: [{ label: name, svg: body(v.o, w, h, v.bg) }], opt: { w, cols: 1, crop: [0, 0, w, h] }, ref: v.ref }); }
 for (const [name, list, w, cols] of [["turn", N.TURN, 420, 4], ["reach", N.REACH, 420, 4], ["pulls", N.PULL, 420, 4], ["shadow", N.SHADOW, 540, 4]]) if (what === name || all) jobs.push({ name, list: list.map(([label, o]) => ({ label, svg: body(o, 1080, 1920, "#0b0a18") })), opt: { w, cols, crop: name === "turn" || name === "reach" ? [0, 200, 1080, 1420] : [0, 0, 1080, 1920] } });
 if (what === "targets" || heads) for (const [name, v] of Object.entries(TARGETS)) { if (only && only !== name) continue; const [w, h] = v.box; jobs.push({ name, list: [{ label: name, svg: draw(v.o, w, h, v.bg) }], opt: { w, cols: 1, crop: [0, 0, w, h] }, ref: v.ref }); }

@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { readFileSync } from "node:fs";
 import { match } from "./match.mjs";
 import { snap } from "./snap.mjs";
-const NAMES = ["upright", "sideways", "down", "floor", "sheet", "swing", "pull", "stand", "kneel", "turn", "reach", "pulls", "shadow", "walk", "bend", "hug", "behind", "lift", "moves", "plead", "cry", "side", "afraid", "tired", "dead", "faces-moves"], REF = /^ref\/[\w-]+\.jpg$/;
+const NAMES = ["upright", "sideways", "down", "floor", "sheet", "swing", "pull", "stand", "kneel", "turn", "reach", "pulls", "shadow", "walk", "bend", "hug", "behind", "lift", "moves", "plead", "cry", "side", "afraid", "tired", "dead", "faces-moves", "table", "slump", "road", "bride", "last-moves", "wedding-moves"], REF = /^ref\/[\w-]+\.jpg$/;
 // one sheet: painting | hers for every view of a round, so that one picture shows all of it
 async function board(names, file, browser) {
   const im = (f) => "data:image/jpeg;base64," + readFileSync(f).toString("base64"), p = await browser.newPage({ viewport: { width: 1560, height: 1300 } });
@@ -23,7 +23,7 @@ export async function photo(jobs) {
     const { w } = j.opt, h = j.opt.crop[3]; await snap(j.list, `out/${j.name}-mine.jpg`, { ...j.opt, browser });
     say += `== ${j.name}  out/${j.name}.jpg  ` + (await match(j.ref, `out/${j.name}-mine.jpg`, `out/${j.name}.jpg`, "all", `0,18,${w},${Math.round(h * w / j.opt.crop[2])}`, browser)).split("\n").find((l) => l.startsWith("colour")) + "\n";
   }
-  const all = jobs.filter((j) => j.ref && NAMES.includes(j.name)); if (all.length > 1) { const f = all.length === 6 ? "out/faces-all.jpg" : all.length === 5 ? "out/poses-all.jpg" : all.length === 4 ? "out/head-all.jpg" : "out/nell-all.jpg"; await board(all, f, browser); say += `ALL IN ONE PICTURE: ${f}\n`; }
+  const all = jobs.filter((j) => j.ref && NAMES.includes(j.name)); if (all.length > 1) { const f = all[0].name === "table" ? "out/last-all.jpg" : all[0].name === "road" ? "out/wedding-all.jpg" : all.length === 6 ? "out/faces-all.jpg" : all.length === 5 ? "out/poses-all.jpg" : all.length === 4 ? "out/head-all.jpg" : "out/nell-all.jpg"; await board(all, f, browser); say += `ALL IN ONE PICTURE: ${f}\n`; }
   } finally { await browser.close(); }
   return say;
 }
