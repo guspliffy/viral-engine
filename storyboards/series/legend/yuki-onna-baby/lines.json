@@ -1,0 +1,187 @@
+{
+ "_about": "Yuki-onna 'Hold my baby', v5 (hook 1, ending 1 = the knock, both picked by Jonny 28 Dec 19:24 Berlin), story LOCKED by Jonny 28 Dec 19:27 Berlin. Voices = the story thread's suggestion from the voice base.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "Y": {
+   "cast": "mother"
+  },
+  "K": {
+   "cast": "father"
+  },
+  "H": {
+   "cast": "little-girl"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "Y",
+   "Please. Hold my baby.",
+   ""
+  ],
+  [
+   "L02",
+   "N",
+   "This man said yes.",
+   ""
+  ],
+  [
+   "L03",
+   "N",
+   "This man said no.",
+   ""
+  ],
+  [
+   "L04",
+   "N",
+   "And Kenji thought there was a third answer.",
+   ""
+  ],
+  [
+   "L05",
+   "N",
+   "On this night, every child had to be home before dark. His Hana wasn't.",
+   ""
+  ],
+  [
+   "L06",
+   "Y",
+   "She's so cold. Take her.",
+   ""
+  ],
+  [
+   "L07",
+   "N",
+   "But his grandmother had taught him a trick. A knife between the teeth.",
+   ""
+  ],
+  [
+   "L08",
+   "N",
+   "At first the baby was light as snow. Then heavy as a dog. Then heavier than any baby should be.",
+   ""
+  ],
+  [
+   "L09",
+   "N",
+   "He held the blade against the blanket. And the weight stopped growing.",
+   ""
+  ],
+  [
+   "L10",
+   "Y",
+   "No! Let her grow. Only until morning.",
+   ""
+  ],
+  [
+   "L11",
+   "N",
+   "In the north of Japan, they say: whoever holds Yuki-onna's baby until morning gets a gift. His grandmother never told him what.",
+   ""
+  ],
+  [
+   "L12",
+   "N",
+   "And behind her walk the children who never made it home.",
+   ""
+  ],
+  [
+   "L13",
+   "N",
+   "He hummed Hana's song. And the baby stopped crying.",
+   ""
+  ],
+  [
+   "L14",
+   "H",
+   "Papa!",
+   ""
+  ],
+  [
+   "L15",
+   "K",
+   "Hana!",
+   ""
+  ],
+  [
+   "L16",
+   "H",
+   "Papa, I'm so cold!",
+   ""
+  ],
+  [
+   "L17",
+   "Y",
+   "Don't let go.",
+   ""
+  ],
+  [
+   "L18",
+   "K",
+   "I'm sorry. I'm so sorry.",
+   ""
+  ],
+  [
+   "L19",
+   "H",
+   "Papa.",
+   ""
+  ],
+  [
+   "L20",
+   "H",
+   "Papa. Papa. Papa.",
+   ""
+  ],
+  [
+   "L21",
+   "N",
+   "The other children wouldn't let her go.",
+   ""
+  ],
+  [
+   "L22",
+   "Y",
+   "She was almost yours again.",
+   ""
+  ],
+  [
+   "L23",
+   "N",
+   "Every year, on that night, he came back.",
+   ""
+  ],
+  [
+   "L24",
+   "N",
+   "And held out his arms.",
+   ""
+  ],
+  [
+   "L25",
+   "N",
+   "He was an old man before she stopped in front of him again.",
+   ""
+  ],
+  [
+   "L26",
+   "Y",
+   "Please. Hold my baby.",
+   ""
+  ],
+  [
+   "L27",
+   "N",
+   "He held on until morning.",
+   ""
+  ],
+  [
+   "L28",
+   "H",
+   "Papa?",
+   ""
+  ]
+ ]
+}
