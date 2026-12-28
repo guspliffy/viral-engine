@@ -139,8 +139,143 @@ function raisedLeftLeg(c, trTopM, seatBot, lift) {
   return (lift > 0.2 ? path(boreD, '#140c10', 10) : '') + sockArt + lShoe + path(dFront, fill, 13) + clip(c.id + 'ftrl', dFront, fIn);
 }
 
+// Point 2: exact measured floor legs (jack-floor.jpg, ox=505, oy=1234, rk=225)
+function floorExactLegs(c) {
+  const fill = c.wear === 'suit' ? c.suit : c.trouser;
+  const deep = c.wear === 'suit' ? c.suitDeep : c.trDeep;
+  const hi = c.wear === 'suit' ? c.suitHi : c.trHi;
+  const fp = (px, py) => c.pMap(px, py, 'leg');
+  const fpts = (arr) => arr.map(([x, y]) => fp(x, y));
+
+  // Right shoe lying on its side, mostly dark, right under the folded-back shin hem at (400, 1490)
+  const rShoeD = spline(fpts([
+    [388, 1468], [435, 1474], [488, 1486], [500, 1506], [462, 1516], [406, 1508], [382, 1492],
+  ]), true, 0.55);
+  const rShoeIn = blade(fpts([[392, 1492], [456, 1508], [494, 1500]]), 34, c.shoeSole, 0.95)
+    + path(spline(fpts([[414, 1482], [462, 1492]]), false, 0.5), 'none', 8, ink, 0.88);
+  const rShoe = path(rShoeD, c.shoeDark || c.shoeSole, 12) + clip(c.id + 'fshr', rShoeD, rShoeIn);
+
+  // Right leg (picture left) + seated pelvis: ONE closed shape!
+  // Upper edge: 600,1290 · 440,1300 · 385,1272 · 300,1250 · 230,1226 · 150,1205 · knee 85,1275
+  // Lower edge: 690,1495 · 560,1507 · 420,1470 · 300,1425 · 200,1380 · 110,1345
+  const baseSegs = [
+    fpts([[375, 1254], [505, 1222], [608, 1236]]),
+    fpts([[608, 1236], [625, 1292], [690, 1495]]),
+    fpts([[690, 1495], [560, 1507], [420, 1470], [300, 1425], [200, 1380], [110, 1345]]),
+    fpts([[110, 1345], [85, 1275]]),
+    fpts([[85, 1275], [150, 1205], [230, 1226], [300, 1250], [385, 1272], [375, 1254]]),
+  ];
+  const dBase = joinCurves(baseSegs, true, 0.68);
+  const bIn = blade(fpts([[600, 1290], [440, 1300], [385, 1272]]), 48, deep, 0.84)
+    // Fold between thigh and shin from 268,1262 to 345,1385; shin comes back below it to 400,1490
+    + blade(fpts([[268, 1262], [308, 1326], [345, 1385], [398, 1478]]), 58, deep, 0.92)
+    + path(spline(fpts([[268, 1262], [308, 1326], [345, 1385]]), false, 0.62), 'none', 12, ink, 0.96)
+    + path(spline(fpts([[345, 1385], [375, 1438], [400, 1490]]), false, 0.6), 'none', 10, ink, 0.88)
+    + blade(fpts([[110, 1345], [225, 1385], [355, 1445], [400, 1490]]), 62, deep, 0.86)
+    + blade(fpts([[155, 1218], [268, 1252], [380, 1280]]), 42, hi, 0.56)
+    + path(spline(fpts([[495, 1236], [512, 1342], [538, 1455]]), false, 0.65), 'none', 10, ink, 0.88)
+    + blade(fpts([[442, 1312], [505, 1368], [562, 1485]]), 54, deep, 0.78);
+  const backLegs = rShoe + path(dBase, fill, 13) + clip(c.id + 'ftrb', dBase, bIn);
+
+  // Left leg (picture right): knee 770,978, outer edge 835,1060 · 860,1180 · 895,1350,
+  // hem 895,1350 to 765,1398, inner shin 722,1150 · 745,1260 · 765,1398;
+  // thigh underside 640,1230 · 700,1060 and 745,1290 · 690,1495. Shoe as now!
+  const boreD = spline(fpts([[765, 1398], [832, 1335], [895, 1350], [880, 1412], [770, 1416]]), true, 0.6);
+  const sockTopI = fp(778, 1358), sockTopO = fp(870, 1342);
+  const sockBotI = add(c.ankleL, [-192, 108]), sockBotO = add(c.ankleL, [192, 22]);
+  const dSock = joinCurves([[sockTopI, sockTopO], [sockTopO, sockBotO], [sockBotO, sockBotI], [sockBotI, sockTopI]], true, 0.5);
+  let sockIn = blade([sockTopI, sockBotI], 50, '#221d20', 0.85);
+  for (const f of [-0.45, -0.15, 0.18, 0.48]) {
+    sockIn += path(spline([lerp2(sockTopI, sockTopO, 0.5 + f * 0.7), lerp2(sockBotI, sockBotO, 0.5 + f * 0.7)], false), 'none', 6, '#1a1518', 0.72);
+  }
+  const sockArt = path(dSock, '#3e373a', 12) + clip(c.id + 'fsck', dSock, sockIn);
+  const lShoe = drawGroundShoe(c, c.ankleL, 1, 'floorFlat', 'FL');
+
+  const legSegs = [
+    fpts([[585, 1488], [608, 1255], [640, 1230], [700, 1060], [770, 978]]),
+    fpts([[770, 978], [835, 1060], [860, 1180], [895, 1350]]),
+    fpts([[895, 1350], [830, 1322], [765, 1398]]),
+    fpts([[765, 1398], [745, 1290], [690, 1495], [585, 1488]]),
+  ];
+  const dFront = joinCurves(legSegs, true, 0.72);
+  let fIn = blade(fpts([[722, 1150], [745, 1260], [765, 1398]]), 68, deep, 0.9)
+    + blade(fpts([[745, 1290], [715, 1395], [690, 1495]]), 74, deep, 0.88)
+    + blade(fpts([[640, 1230], [670, 1140], [700, 1060]]), 56, deep, 0.65)
+    + path(spline(fpts([[722, 1150], [745, 1260], [765, 1398]]), false, 0.65), 'none', 12, ink, 0.96)
+    + blade(fpts([[752, 1018], [695, 1225], [635, 1460]]), 46, deep, 0.68)
+    + blade(fpts([[778, 1002], [818, 1145], [846, 1315]]), 50, hi, 0.62);
+  if (c.rimOp > 0.02) fIn += blade(fpts([[700, 1060], [770, 978], [835, 1060], [860, 1180], [895, 1350]]), 38, c.rim, 0.88 * c.rimOp);
+
+  const frontLeg = path(boreD, '#140c10', 10) + sockArt + lShoe + path(dFront, fill, 13) + clip(c.id + 'ftrl', dFront, fIn);
+  return { backLegs, frontLeg, belt: drawGroundBelt(c) };
+}
+
+// Point 4: bone-perpendicular trouser legs for way-down stand -> floor so bent knees stay crisp & two legs readable
+function wayDownTrousersAndShoes(c) {
+  const { waistR: wR, waistL: wL, hipR, hipL, kneeR, kneeL, ankleR, ankleL } = c;
+  const fill = c.wear === 'suit' ? c.suit : c.trouser;
+  const deep = c.wear === 'suit' ? c.suitDeep : c.trDeep;
+  const hi = c.wear === 'suit' ? c.suitHi : c.trHi;
+  const rt = unit(sub(wL, wR)), dn = [-rt[1], rt[0]];
+  const trTopR = add(wR, dn, 108), trTopL = add(wL, dn, 108), trTopM = mid(trTopR, trTopL);
+  const crotch = add(trTopM, dn, 780);
+
+  // Build smooth perpendicular-offset outer & inner edges for a bent 2-bone leg (H -> K -> A)
+  const legBand = (H, K, A, sideSign) => {
+    const uTh = unit(sub(K, H)), uSh = unit(sub(A, K));
+    // Outward normal points away from midline (sideSign = -1 left, +1 right)
+    const nTh = [sideSign * uTh[1], -sideSign * uTh[0]];
+    const nSh = [sideSign * uSh[1], -sideSign * uSh[0]];
+    const nKn = unit(add(nTh, nSh));
+    const wH = 228, wK = 204, wA = 166;
+    const midTh = mid(H, K), midSh = mid(K, A);
+    const out = [
+      add(H, nTh, wH),
+      add(midTh, nTh, (wH + wK) * 0.5),
+      add(K, nKn, wK * 1.12),
+      add(midSh, nSh, (wK + wA) * 0.5),
+      add(A, nSh, wA),
+    ];
+    const inn = [
+      add(A, nSh, -wA),
+      add(midSh, nSh, -(wK + wA) * 0.5),
+      add(K, nKn, -wK * 0.72),
+      add(midTh, nTh, -(wH + wK) * 0.5),
+    ];
+    return { out, inn, uSh };
+  };
+
+  const bR = legBand(hipR, kneeR, ankleR, -1);
+  const bL = legBand(hipL, kneeL, ankleL, 1);
+
+  const dTr = joinCurves([
+    [trTopL, trTopM, trTopR],
+    [trTopR, ...bR.out],
+    [bR.out[4], add(ankleR, bR.uSh, 36), bR.inn[0]],
+    [...bR.inn, crotch],
+    [crotch, ...bL.inn.slice().reverse()],
+    [bL.inn[0], add(ankleL, bL.uSh, 36), bL.out[4]],
+    [...bL.out.slice().reverse(), trTopL],
+  ], true, 0.7);
+
+  let inner = blade(bR.inn, 66, deep, 0.84) + blade(bL.inn, 66, deep, 0.84)
+    + blade(bR.out.slice(1, 4), 48, deep, 0.52)
+    + blade(bL.out.slice(1, 4), 46, hi, 0.45)
+    + path(spline([trTopM, lerp2(trTopM, crotch, 0.5), crotch], false, 0.65), 'none', 10, ink, 0.9)
+    + path(spline([hipR, kneeR, ankleR], false, 0.7), 'none', 8, deep, 0.78)
+    + path(spline([hipL, kneeL, ankleL], false, 0.7), 'none', 8, deep, 0.78)
+    + blade([bR.inn[2], mid(kneeR, bR.out[2])], 38, deep, 0.76)
+    + blade([bL.inn[2], mid(kneeL, bL.out[2])], 38, deep, 0.76);
+  if (c.rimOp > 0.02) inner += blade(bL.out.slice(0, 4), 38, c.rim, 0.78 * c.rimOp);
+
+  const shoes = drawGroundShoe(c, ankleR, -1, 'stand', 'R') + drawGroundShoe(c, ankleL, 1, 'stand', 'L');
+  return { backLegs: shoes + path(dTr, fill, 13) + clip(c.id + 'gtr', dTr, inner), frontLeg: '', belt: drawGroundBelt(c) };
+}
+
 // ONE continuous trouser silhouette from belt to BOTH cuffs, smoothly lifting left knee into "floor"
 export function groundTrousersAndShoes(c) {
+  if (!c.blendActive && c.pose === 'floor') return floorExactLegs(c);
+  if (c.poseKey?.isWayDown) return wayDownTrousersAndShoes(c);
   const { waistR: wR, waistL: wL, hipR, hipL, kneeR, kneeL, ankleR, ankleL, poseKey: pk } = c;
   const fill = c.wear === 'suit' ? c.suit : c.trouser;
   const deep = c.wear === 'suit' ? c.suitDeep : c.trDeep;

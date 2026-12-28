@@ -84,3 +84,13 @@ Accepted, stays exactly: chair, front view standing, table arm with the open han
 7. **table:** seam between back and sleeve is a soft fold, not a black line across the whole back; it ends after 60 px. The back runs on below the picture.
 8. **Side view 90 / -90:** no sleeve behind the back; between cuff and belt only shirt.
 9. **Limb logs:** `logHead, logArm, logHand, logLeg` from `tools/svg2d/lib/limbs.mjs` in every pose, as `legend-gr-nell/nell-rig.mjs` does it; then headcheck, armcheck, handcheck, legcheck really judge him.
+
+# jack-7: neck and slipping head in the poses, ONE edit and one look: OWN legend-gr-jack-tie.mjs and the jack-poses-*.mjs files
+Accepted, stays: standing in all sides, shoes, chair, fists as shapes, legs in floor and lap, table. All measures at the k of the painting.
+1. **Error:** in legend-gr-jack-tie.mjs `standCollarBand` calls `c.sPt`, which only the standing body has. With slip above 0 it stops in bent, kneel, floor, lap and table. Give the collar band the three points every pose has (`at.collarL, at.collarR, at.neck`) and draw it from them. Proof: slip 0, .3, .6, 1 in ALL seven poses, 28 small pictures, none stops.
+2. **Neck in kneel and floor:** now a grey band of lining sits between chin and collar. Painted: skin. kneel (jack-kneel.jpg): neck from the jaw 480,790 and 625,835 down to the collar 535,930 and 615,890, about 120 long, 130 wide, one soft shadow under the jaw, two fine tendons. floor (jack-floor.jpg): from 450,850 and 545,850 to the V of the collar at 505,905. The lining is seen only when the head slips. Same check in bent and table.
+3. **bent:** the head hangs FORWARD: middle of the head 40 px lower than the shoulder line and in front of the chest, pitch +25, chin near the knot, hair falling forward. The shoulders are the highest line of the picture (jack-bent.jpg). Feet 1.1 head heights apart, not 1.7.
+4. **kneel, his left arm:** forearm, elbow and sleeve are one arm: elbow 560,1440, cuff right below the elbow at 610,1330 to 640,1390, forearm up to the wrist 530,1235. No gap, no dark spike beside it.
+5. **Rings** are thin round bands (8 px high at k 330, two edges, one bright spot), not square plates.
+6. **Way down:** take the twelve steps out of the sheet; the film cuts instead. `kneel` and `floor` each get `settle` 0 to 1: he arrives from 60 px higher, chest first, then the head, knees stay on the floor.
+7. The head in every sheet picture with the expression of the painting: kneel and floor fear, mouth open; bent worried; lap asleep.

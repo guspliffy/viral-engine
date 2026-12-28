@@ -32,17 +32,29 @@ export function drawLap(c, armArtFn, tieArt) {
     [242, 1086], [268, 1068], [344, 1072], [394, 1094], [380, 1126], [248, 1112],
   ], true, 'collar', 0.65), c.shirtShade, 12);
 
-  // Far left suit sleeve & seated soaked suit legs extending forward-right
-  const farSleeve = path(cv(c, [
-    [438, 1165], [496, 1204], [520, 1268], [512, 1368], [486, 1456], [438, 1438], [428, 1295],
-  ], true, 'arm', 0.72), c.suitFar, 13);
-
-  const legsD = cv(c, [
-    [248, 1545], [432, 1525], [538, 1568], [645, 1635], [645, 1685], [225, 1685],
+  // Point 5: legs go away to the right behind her skirt — TWO overlapping trouser shapes
+  // from 270,1494 to 620,1690, with three folds and a wet light edge #7f93a8, no wedge!
+  const legWet = '#7f93a8';
+  const farLegD = cv(c, [
+    [282, 1564], [385, 1554], [492, 1582], [585, 1630], [620, 1672], [612, 1690], [272, 1690],
   ], true, 'leg', 0.72);
-  const legs = path(legsD, c.suitFar, 13) + clip(c.id + 'lplg', legsD,
-    blade(P(c, [[285, 1590], [445, 1605], [595, 1658]], 'leg'), sc(c, 28), deep, 0.9)
-    + blade(P(c, [[340, 1548], [495, 1568], [615, 1626]], 'leg'), sc(c, 16), wet, 0.55));
+  const nearLegD = cv(c, [
+    [270, 1494], [358, 1502], [456, 1538], [548, 1594], [614, 1662], [560, 1690], [270, 1672],
+  ], true, 'leg', 0.72);
+  const legs = path(farLegD, c.suitFar, 13) + clip(c.id + 'lplg', farLegD,
+    blade(P(c, [[305, 1624], [462, 1636], [592, 1676]], 'leg'), sc(c, 22), deep, 0.9)
+    + blade(P(c, [[382, 1560], [496, 1588], [596, 1644]], 'leg'), sc(c, 12), legWet, 0.72))
+    + path(nearLegD, col, 13) + clip(c.id + 'lplg2', nearLegD,
+      // Three clear folds sweeping along upper thigh + crisp wet light edge #7f93a8
+      blade(P(c, [[284, 1556], [408, 1582], [534, 1644]], 'leg'), sc(c, 24), deep, 0.92)
+      + blade(P(c, [[280, 1608], [392, 1630], [504, 1676]], 'leg'), sc(c, 22), deep, 0.92)
+      + blade(P(c, [[328, 1528], [448, 1568], [568, 1642]], 'leg'), sc(c, 18), deep, 0.88)
+      + blade(P(c, [[276, 1500], [362, 1510], [456, 1544], [546, 1600], [606, 1660]], 'leg'), sc(c, 15), legWet, 0.92));
+
+  // Far left suit sleeve tucked cleanly inside the 340-wide chest silhouette (x <= 400 at y=1300)
+  const farSleeve = path(cv(c, [
+    [388, 1140], [412, 1220], [404, 1320], [392, 1410], [364, 1442], [358, 1280],
+  ], true, 'arm', 0.72), c.suitFar, 12);
 
   // Sculpted wet neck leaning back ~30°, strong jaw shadow & wet sheen
   const neckD = cv(c, [
@@ -66,44 +78,46 @@ export function drawLap(c, armArtFn, tieArt) {
     + clip(c.id + 'lpcl', colL, blade(P(c, [[252, 1098], [312, 1102], [356, 1116]], 'collar'), sc(c, 12), c.shirtShade, 0.85))
     + path(colR, c.shirt, 12) + neckBand;
 
-  // Wet open white shirt front V (with diagonal wet-cloth folds, tie lies over it!)
+  // Wet open white shirt front V fitting cleanly inside lapel edge (314,1137 · 400,1394 · 364,1501)
   const shirtVD = cv(c, [
-    [262, 1112], [406, 1114], [478, 1248], [446, 1400], [396, 1502], [344, 1496], [370, 1372], [342, 1255],
+    [262, 1106], [392, 1114], [406, 1245], [402, 1394], [364, 1501], [336, 1492], [360, 1372], [326, 1248],
   ], true, 'torso', 0.68);
   const shirtV = path(shirtVD, c.shirt, 11) + clip(c.id + 'lpsv', shirtVD,
-    blade(P(c, [[292, 1142], [348, 1184], [396, 1212]], 'torso'), sc(c, 16), c.shirtShade, 0.92)
-    + blade(P(c, [[304, 1196], [368, 1244], [435, 1286]], 'torso'), sc(c, 18), c.shirtShade, 0.9)
-    + blade(P(c, [[328, 1265], [392, 1318], [452, 1362]], 'torso'), sc(c, 18), c.shirtShade, 0.9)
-    + blade(P(c, [[348, 1352], [394, 1396], [428, 1438]], 'torso'), sc(c, 16), c.shirtShade, 0.88)
-    + blade(P(c, [[355, 1432], [386, 1468], [402, 1495]], 'torso'), sc(c, 14), c.shirtShade, 0.85)
-    + blade(P(c, [[382, 1132], [436, 1210], [468, 1295]], 'torso'), sc(c, 14), wet, 0.55));
+    blade(P(c, [[292, 1142], [348, 1184], [394, 1212]], 'torso'), sc(c, 16), c.shirtShade, 0.92)
+    + blade(P(c, [[304, 1196], [358, 1244], [400, 1286]], 'torso'), sc(c, 18), c.shirtShade, 0.9)
+    + blade(P(c, [[328, 1265], [372, 1318], [402, 1362]], 'torso'), sc(c, 18), c.shirtShade, 0.9)
+    + blade(P(c, [[348, 1352], [380, 1396], [396, 1438]], 'torso'), sc(c, 16), c.shirtShade, 0.88)
+    + blade(P(c, [[346, 1432], [364, 1468], [372, 1495]], 'torso'), sc(c, 14), c.shirtShade, 0.85)
+    + blade(P(c, [[376, 1132], [396, 1210], [400, 1295]], 'torso'), sc(c, 14), wet, 0.55));
 
-  // Unified soaked black suit jacket + near right sleeve (ONE continuous line from shoulder to wrist cuff!)
+  // Point 5: Unified soaked black suit jacket + near right sleeve (340 wide at y=1300: x=60 to x=400!)
+  // Exact left outline: 255,1090 · 136,1155 · 68,1273 · 50,1394 · 14,1559 · 146,1690
+  // Exact lapel edge: 314,1137 · 400,1394 · 364,1501
   const mergeR = !c.info.R.manual;
   const jacketPts = mergeR
     ? [
-      [248, 1108], [185, 1140], [135, 1152], [98, 1208], [72, 1315], [45, 1455],
-      [6, 1568], [18, 1625], [72, 1682], [134, 1712], [188, 1648], [246, 1588],
-      [155, 1525], [225, 1650], [345, 1666], [476, 1658], [462, 1552], [382, 1492],
-      [376, 1412], [342, 1318], [272, 1192],
+      [255, 1090], [136, 1155], [68, 1273], [60, 1300], [50, 1394],
+      [14, 1559], [46, 1632], [146, 1690], [192, 1644], [246, 1588],
+      [155, 1525], [225, 1650], [345, 1666], [428, 1648], [364, 1501],
+      [400, 1394], [388, 1300], [358, 1212], [314, 1137],
     ]
     : [
-      [248, 1108], [185, 1140], [150, 1265], [162, 1455], [218, 1648],
-      [345, 1666], [476, 1658], [462, 1552], [382, 1492], [376, 1412], [342, 1318], [272, 1192],
+      [255, 1090], [136, 1155], [140, 1275], [156, 1455], [218, 1648],
+      [345, 1666], [428, 1648], [364, 1501], [400, 1394], [388, 1300], [314, 1137],
     ];
-  const jackD = cv(c, jacketPts, true, 'torso', 0.72);
+  const jackD = cv(c, jacketPts, true, 'torso', 0.68);
   let jIn = blade(P(c, [[164, 1185], [142, 1345], [132, 1495]], 'torso'), sc(c, 28), deep, 0.92)
     + blade(P(c, [[204, 1252], [198, 1378], [190, 1472]], 'torso'), sc(c, 24), deep, 0.94)
     + blade(P(c, [[155, 1525], [96, 1575], [38, 1618]], 'arm'), sc(c, 26), deep, 0.94)
     + blade(P(c, [[172, 1558], [116, 1622], [72, 1672]], 'arm'), sc(c, 22), deep, 0.92)
-    + blade(P(c, [[94, 1265], [82, 1395], [52, 1515]], 'arm'), sc(c, 22), deep, 0.94)
+    + blade(P(c, [[82, 1273], [68, 1394], [38, 1520]], 'arm'), sc(c, 22), deep, 0.94)
     + blade(P(c, [[238, 1265], [272, 1385], [312, 1485]], 'torso'), sc(c, 22), deep, 0.9)
-    + blade(P(c, [[238, 1522], [308, 1572], [382, 1628]], 'torso'), sc(c, 26), deep, 0.9)
-    + blade(P(c, [[118, 1178], [96, 1310], [64, 1460]], 'arm'), sc(c, 24), hi, 0.85)
+    + blade(P(c, [[238, 1522], [308, 1572], [368, 1628]], 'torso'), sc(c, 26), deep, 0.9)
+    + blade(P(c, [[106, 1185], [76, 1300], [56, 1455]], 'arm'), sc(c, 24), hi, 0.85)
     + blade(P(c, [[185, 1152], [235, 1285], [288, 1425]], 'torso'), sc(c, 22), hi, 0.78)
     // Wet silver-blue specular highlights along shoulder, sleeve crest & elbow fold
-    + blade(P(c, [[132, 1154], [192, 1138], [244, 1114]], 'torso'), sc(c, 14), wet, 0.86)
-    + blade(P(c, [[114, 1182], [86, 1295], [56, 1435], [16, 1562]], 'arm'), sc(c, 12), wet, 0.76)
+    + blade(P(c, [[136, 1155], [196, 1122], [252, 1094]], 'torso'), sc(c, 14), wet, 0.86)
+    + blade(P(c, [[104, 1205], [68, 1278], [52, 1394], [18, 1556]], 'arm'), sc(c, 12), wet, 0.76)
     + blade(P(c, [[156, 1528], [202, 1562], [242, 1588]], 'arm'), sc(c, 11), wet, 0.72)
     + blade(P(c, [[52, 1520], [114, 1500], [165, 1515]], 'arm'), sc(c, 14), wet, 0.65);
 
@@ -114,21 +128,21 @@ export function drawLap(c, armArtFn, tieArt) {
   // Fine vertical rain-drip streaks clinging to wet suit shoulder, sleeve & chest
   const drips = [
     [138, 1168, 1255, 2.8], [168, 1185, 1280, 2.6], [218, 1155, 1242, 2.5],
-    [94, 1248, 1352, 2.8], [116, 1320, 1420, 2.5], [295, 1235, 1342, 2.6],
-    [325, 1340, 1435, 2.4], [58, 1455, 1545, 2.8], [186, 1555, 1635, 2.5],
+    [84, 1260, 1362, 2.8], [116, 1320, 1420, 2.5], [295, 1235, 1342, 2.6],
+    [325, 1340, 1435, 2.4], [52, 1455, 1545, 2.8], [186, 1555, 1635, 2.5],
   ];
   for (const [dx, y0, y1, dw] of drips) jIn += rainDrip(c, dx, y0, y1, dw, 'torso');
 
-  // Near notched suit lapel + far lapel + button at (358, 1425)
+  // Near notched suit lapel following exact Point 5 lapel edge (314,1137 · 400,1394 · 364,1501) + button
   const lapNearD = cv(c, [
-    [248, 1108], [214, 1166], [244, 1184], [222, 1206], [308, 1312], [374, 1412], [346, 1428], [265, 1255],
+    [255, 1090], [214, 1158], [244, 1178], [222, 1202], [312, 1318], [364, 1501], [400, 1394], [364, 1265], [314, 1137],
   ], true, 'torso', 0.42);
-  const lapFarD = cv(c, [[414, 1126], [472, 1188], [496, 1275], [462, 1285], [442, 1212]], true, 'torso', 0.45);
-  const btn = c.pMap(358, 1425, 'torso');
-  const lapels = path(lapFarD, col, 12) + clip(c.id + 'lplf', lapFarD, blade(P(c, [[428, 1142], [474, 1202], [486, 1270]], 'torso'), sc(c, 12), hi, 0.8))
+  const lapFarD = cv(c, [[382, 1126], [404, 1198], [402, 1295], [386, 1285], [380, 1205]], true, 'torso', 0.45);
+  const btn = c.pMap(364, 1438, 'torso');
+  const lapels = path(lapFarD, col, 12) + clip(c.id + 'lplf', lapFarD, blade(P(c, [[386, 1142], [398, 1205], [398, 1280]], 'torso'), sc(c, 10), hi, 0.8))
     + path(lapNearD, col, 12) + clip(c.id + 'lpln', lapNearD,
-      blade(P(c, [[242, 1122], [228, 1196], [312, 1314], [368, 1408]], 'torso'), sc(c, 14), hi, 0.88)
-      + blade(P(c, [[246, 1118], [226, 1166], [302, 1304]], 'torso'), sc(c, 8), wet, 0.72))
+      blade(P(c, [[252, 1106], [234, 1192], [326, 1318], [386, 1408]], 'torso'), sc(c, 14), hi, 0.88)
+      + blade(P(c, [[254, 1104], [228, 1162], [316, 1308]], 'torso'), sc(c, 8), wet, 0.72))
     + oval(btn[0], btn[1], sc(c, 12), sc(c, 12), ink)
     + oval(btn[0] - sc(c, 3), btn[1] - sc(c, 3), sc(c, 4.5), sc(c, 4.5), hi);
 
@@ -220,20 +234,20 @@ export function drawTable(c, armArtFn, tieArt) {
     blade(P(c, [[12, 1442], [128, 1398], [205, 1392]], 'collar'), sc(c, 18), shade, 0.92)
     + blade(P(c, [[16, 1406], [118, 1364], [208, 1344]], 'collar'), sc(c, 16), lamp, 0.85 * c.rimOp));
 
-  // Unified back of shirt + foreground right upper sleeve (ONE continuous outline over shoulder to elbow!)
+  // Unified back of shirt + foreground right upper sleeve (Point 7: back runs on cleanly below the picture!)
   const mergeR = !c.info.R.manual;
   const shirtPts = mergeR
     ? [
-      [0, 1455], [135, 1408], [225, 1396], [328, 1416], [412, 1474], [472, 1564],
+      [-40, 1468], [135, 1408], [225, 1396], [328, 1416], [412, 1474], [472, 1564],
       [552, 1646], [596, 1748], [528, 1888], [462, 1898], [385, 1796], [306, 1692],
-      [285, 1895], [0, 1920],
+      [325, 2060], [-40, 2060],
     ]
     : [
-      [0, 1455], [135, 1408], [225, 1396], [328, 1416], [395, 1525], [345, 1730], [285, 1895], [0, 1920],
+      [-40, 1468], [135, 1408], [225, 1396], [328, 1416], [395, 1525], [345, 1730], [325, 2060], [-40, 2060],
     ];
   const shirtD = cv(c, shirtPts, true, 'torso', 0.74);
   let sIn = path(cv(c, [
-    [-10, 1565], [245, 1585], [335, 1715], [472, 1898], [-10, 1925],
+    [-40, 1565], [245, 1585], [335, 1715], [472, 2060], [-40, 2060],
   ], true, 'torso', 0.7), tone2, 0, ink, 1)
     // Rich sweeping back-of-shirt & shoulder-blade folds (matching k2-table.jpg!)
     + blade(P(c, [[18, 1495], [148, 1465], [248, 1435]], 'torso'), sc(c, 26), shade, 1)
@@ -241,8 +255,8 @@ export function drawTable(c, armArtFn, tieArt) {
     + blade(P(c, [[28, 1625], [175, 1575], [295, 1518]], 'torso'), sc(c, 32), shade, 1)
     + blade(P(c, [[68, 1710], [198, 1642], [298, 1572]], 'torso'), sc(c, 34), shade, 1)
     + blade(P(c, [[125, 1792], [242, 1706], [312, 1632]], 'torso'), sc(c, 32), shade, 1)
-    // Curved shoulder yoke seam + diagonal sleeve tension folds
-    + path(cv(c, [[224, 1402], [252, 1492], [278, 1585], [308, 1688]], false, 'torso', 0.72), 'none', 12, ink, 0.9)
+    // Point 7: soft fold between back and sleeve ending after 60 px (NOT a black line across the whole back!)
+    + blade(P(c, [[224, 1402], [234, 1432], [242, 1460]], 'torso'), sc(c, 20), shade, 0.78)
     + blade(P(c, [[242, 1455], [352, 1532], [442, 1635]], 'arm'), sc(c, 28), shade, 1)
     + blade(P(c, [[262, 1538], [372, 1635], [478, 1752]], 'arm'), sc(c, 34), shade, 1)
     + blade(P(c, [[292, 1635], [392, 1732], [488, 1845]], 'arm'), sc(c, 36), shade, 1)

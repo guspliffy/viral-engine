@@ -54,25 +54,25 @@ function drawShoeOne(c, s) {
     [-42, -5], [-44, 25], [-48, 85], [-21, 105], [24, 140],
     [107, 135], [104, 105], [34, 10], [36, -10],
   ];
-  // Drawn 3/4 view (sleek low-cut Oxford collar scoop, roomy instep for spread laces)
+  // Drawn 3/4 view (collar rises sw(32) into trouser leg so hem always covers shoe cleanly, >= 14px overlap)
   const tqPts = [
-    [-36, 26], [-48, 68], [-50, 124], [-36, 144], [14, 142],
-    [74, 150], [126, 144], [134, 122], [114, 96], [70, 62], [38, 34], [24, 24],
+    [-20, -32], [-34, 22], [-48, 68], [-50, 124], [-36, 144], [14, 142],
+    [74, 150], [126, 144], [134, 122], [114, 96], [70, 62], [38, 34], [24, 16], [18, -32],
   ];
-  // Drawn side profile (sleek low-cut Oxford)
+  // Drawn side profile (sleek low-cut Oxford, collar rises sw(32) inside trouser leg)
   const sidePts = [
-    [-38, 26], [-52, 68], [-56, 126], [-44, 146], [8, 138],
-    [78, 148], [148, 142], [146, 114], [114, 88], [68, 56], [34, 28],
+    [-20, -32], [-36, 22], [-52, 68], [-56, 126], [-44, 146], [8, 138],
+    [78, 148], [148, 142], [146, 114], [114, 88], [68, 56], [34, 24], [18, -32],
   ];
-  // Drawn back-3/4 view (tapered ankle flaring smoothly to rounded heel, toe peeking at +x)
+  // Drawn back-3/4 view (tapered ankle rising sw(32) inside trouser leg, flaring to rounded heel)
   const bk34Pts = [
-    [-34, 22], [-48, 70], [-52, 126], [-38, 146], [10, 148],
-    [66, 146], [96, 134], [92, 110], [58, 72], [34, 22],
+    [-20, -32], [-34, 22], [-48, 70], [-52, 126], [-38, 146], [10, 148],
+    [66, 146], [96, 134], [92, 110], [58, 72], [34, 22], [18, -32],
   ];
-  // Drawn pure back view
+  // Drawn pure back view (rises sw(32) inside trouser leg, zero air under hem)
   const backPts = [
-    [-34, 22], [-46, 72], [-48, 126], [-36, 145], [0, 148],
-    [36, 145], [48, 126], [46, 72], [34, 22],
+    [-20, -32], [-34, 22], [-46, 72], [-48, 126], [-36, 145], [0, 148],
+    [36, 145], [48, 126], [46, 72], [34, 22], [20, -32],
   ];
 
   let view, rawPts, sx, dirToe;
@@ -179,20 +179,22 @@ export function drawStandTrousers(c) {
     const nearIsR = sn >= 0;
     const drawProfLeg = (isNear, legFill, tag) => {
       const zOff = (isNear ? (nearIsR ? 1 : -1) : (nearIsR ? -1 : 1)) * 62 * fwd;
+      const farShift = isNear ? 0 : -36 * fwd;
+      const hemY = isNear ? (nearIsR ? 956 : 966) : (nearIsR ? 966 : 956);
       const topFront = isNear ? [fwd * 272, sw(18)] : [fwd * 215 + zOff, sw(210)];
       const topBack = isNear ? [-fwd * 205, sw(18)] : [-fwd * 235 + zOff, sw(210)];
       const frontEdge = [
         topFront,
         [fwd * 296 + zOff * 0.35, sw(185)],
         [fwd * 276 + zOff * 0.6, sw(380)],
-        [fwd * 312 + zOff * 0.8, sw(580)],
-        [fwd * 212 + zOff * 0.75, sw(780)],
-        [fwd * 176 + zOff * 0.6, sw(955)],
+        [fwd * 312 + zOff * 0.8 + farShift * 0.3, sw(580)],
+        [fwd * 212 + zOff * 0.75 + farShift * 0.7, sw(780)],
+        [fwd * 176 + zOff * 0.6 + farShift, sw(hemY)],
       ];
       const backEdge = [
-        [-fwd * 145 + zOff * 0.6, sw(955)],
-        [-fwd * 256 + zOff * 0.7, sw(740)],
-        [-fwd * 155 + zOff * 0.8, sw(585)],
+        [-fwd * 145 + zOff * 0.6 + farShift, sw(hemY)],
+        [-fwd * 256 + zOff * 0.7 + farShift * 0.7, sw(740)],
+        [-fwd * 155 + zOff * 0.8 + farShift * 0.3, sw(585)],
         [-fwd * 232 + zOff * 0.6, sw(430)],
         [-fwd * 282 + zOff * 0.3, sw(255)],
         [-fwd * 336 + zOff * 0.12, sw(135)],
@@ -201,7 +203,7 @@ export function drawStandTrousers(c) {
       const dLeg = joinCurves([
         [topBack, topFront],
         frontEdge,
-        [frontEdge[5], [zOff * 0.6 + fwd * 15, sw(965)], backEdge[0]],
+        [frontEdge[5], [zOff * 0.6 + farShift + fwd * 15, sw(hemY + 10)], backEdge[0]],
         backEdge,
       ], true, 0.74);
 

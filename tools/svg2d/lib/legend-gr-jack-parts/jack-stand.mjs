@@ -297,6 +297,119 @@ function standSuitUnified(c, mergeL, mergeR, geomL, geomR) {
   return path(dSuit, c.suit, 13) + clip(c.id + 'usj', dSuit, inner);
 }
 
+// Pure side-profile near arm (yaw 90 / -90): stays strictly inside back outline,
+// zero sleeve behind the back; between cuff and belt only clean shirt.
+function sideProfileNearArm(c, a) {
+  const fwd = c.sn >= 0 ? 1 : -1;
+  const py = (y) => c.sPt(298, y, 0, 'torso')[1];
+  const suit = c.wear === 'suit';
+  const fill = suit ? c.suit : c.shirt;
+  const shade = suit ? c.suitDeep : c.shirtShade;
+  const hi = suit ? c.suitHi : c.shirtHi;
+
+  if (suit) {
+    const wristY = a.inPocket ? py(810) : py(862);
+    const wristX = a.inPocket ? fwd * 95 : fwd * 18;
+    const backPts = [[-fwd * 112, py(362)], [-fwd * 142, py(480)], [-fwd * 135, py(600)], [-fwd * 72 + wristX * 0.6, wristY]];
+    const frontPts = [[fwd * 124, py(362)], [fwd * 146, py(480)], [fwd * 142, py(600)], [fwd * 86 + wristX * 0.6, wristY]];
+    const slD = joinCurves([[backPts[0], [fwd * 6, py(332)], frontPts[0]], frontPts, [frontPts[3], backPts[3]], backPts.slice().reverse()], true, 0.72);
+    const slIn = blade(backPts, sw(20), shade, 0.9)
+      + blade([backPts[1], [fwd * 10, py(585)], frontPts[2]], sw(14), shade, 0.85)
+      + blade(frontPts.slice(0, 3), sw(14), hi, 0.55);
+    const upper = path(slD, fill, 0) + clip(c.id + 'sps' + a.s, slD, slIn)
+      + path(spline(backPts, false, 0.72), 'none', 13, ink)
+      + path(spline(frontPts, false, 0.72), 'none', 13, ink)
+      + path(spline([frontPts[3], backPts[3]], false, 0.5), 'none', 12, ink);
+    const cH = sw(20);
+    const cuffD = joinCurves([
+      [backPts[3], frontPts[3]],
+      [frontPts[3], [frontPts[3][0], wristY + cH]],
+      [[frontPts[3][0], wristY + cH], [backPts[3][0], wristY + cH]],
+      [[backPts[3][0], wristY + cH], backPts[3]],
+    ], true, 0.55);
+    const cuff = path(cuffD, c.shirt, 11) + blade([backPts[3], [backPts[3][0], wristY + cH]], sw(8), c.shirtShade, 0.7);
+    const hx = wristX;
+    let hand = '';
+    if (a.inPocket) {
+      const hD = spline([
+        [hx - fwd * 54, wristY + cH - sw(2)], [hx + fwd * 62, wristY + cH - sw(2)],
+        [hx + fwd * 86, wristY + cH + sw(36)], [hx + fwd * 50, wristY + cH + sw(68)],
+        [hx - fwd * 36, wristY + cH + sw(52)],
+      ], true, 0.65);
+      hand = path(hD, c.skin, 12);
+    } else {
+      const hy = wristY + cH - sw(4);
+      const hD = spline([
+        [hx - fwd * 58, hy], [hx + fwd * 58, hy], [hx + fwd * 86, hy + sw(55)],
+        [hx + fwd * 74, hy + sw(116)], [hx + fwd * 36, hy + sw(106)], [hx + fwd * 44, hy + sw(142)],
+        [hx + fwd * 10, hy + sw(152)], [hx - fwd * 32, hy + sw(140)], [hx - fwd * 56, hy + sw(95)],
+      ], true, 0.68);
+      const hIn = blade([[hx - fwd * 52, hy + sw(12)], [hx - fwd * 48, hy + sw(95)], [hx - fwd * 26, hy + sw(135)]], sw(14), c.skinShade, 0.7);
+      const rPts = [[hx + fwd * 4, hy + sw(98)], [hx + fwd * 28, hy + sw(98)], [hx + fwd * 28, hy + sw(108)], [hx + fwd * 4, hy + sw(108)]];
+      hand = path(hD, c.skin, 13) + clip(c.id + 'sph' + a.s, hD, hIn)
+        + (a.s === 'L' ? path(spline(rPts, true, 0.4), c.ring, 5, '#261323') : '');
+    }
+    return { upper: upper + cuff, hand };
+  }
+
+  // Shirt side profile: upper sleeve stays strictly inside back (-176..-252), rolled cuff ends at py(612),
+  // leaving clean shirt between cuff and belt (py(682)) on both sides of the near forearm.
+  const backPts = [[-fwd * 108, py(368)], [-fwd * 136, py(468)], [-fwd * 124, py(560)]];
+  const frontPts = [[fwd * 118, py(368)], [fwd * 136, py(468)], [fwd * 122, py(560)]];
+  const slD = joinCurves([[backPts[0], [fwd * 6, py(340)], frontPts[0]], frontPts, [frontPts[2], backPts[2]], backPts.slice().reverse()], true, 0.72);
+  let slIn = blade(backPts, sw(18), shade, 0.85)
+    + blade([[fwd * 4, py(395)], [-fwd * 18, py(480)], [-fwd * 10, py(556)]], sw(14), shade, 0.7)
+    + blade([backPts[2], [0, py(540)], frontPts[2]], sw(16), shade, 0.82);
+  if (c.rimOp > 0.02) slIn += blade(c.lightSide === fwd ? frontPts : backPts, sw(14), c.rim, 0.78 * c.rimOp);
+  const upper = path(slD, fill, 0) + clip(c.id + 'sps' + a.s, slD, slIn)
+    + path(spline(backPts, false, 0.72), 'none', 13, ink)
+    + path(spline(frontPts, false, 0.72), 'none', 13, ink);
+
+  // Rolled cuff compact at elbow (y = py(548)..py(614), x = ±138 — strictly inside back -176!)
+  const rollPts = [
+    [-fwd * 138, py(568)], [-fwd * 126, py(548)], [0, py(544)], [fwd * 128, py(550)],
+    [fwd * 136, py(578)], [fwd * 126, py(614)], [0, py(604)], [-fwd * 130, py(614)],
+  ];
+  const dRoll = spline(rollPts, true, 0.76);
+  const midCr = [[-fwd * 132, py(584)], [0, py(574)], [fwd * 132, py(586)]];
+  const rollIn = blade(midCr, sw(16), shade, 0.9)
+    + blade([[-fwd * 116, py(558)], [0, py(552)], [fwd * 118, py(560)]], sw(12), hi, 0.65)
+    + path(spline(midCr, false, 0.72), 'none', 7, ink, 0.78);
+  const boreD = spline([[-fwd * 120, py(608)], [0, py(598)], [fwd * 120, py(608)], [fwd * 95, py(626)], [0, py(620)], [-fwd * 95, py(626)]], true, 0.65);
+  const cuff = path(boreD, c.shirtDeep, 10) + path(dRoll, fill, 13) + clip(c.id + 'spr' + a.s, dRoll, rollIn);
+
+  // Clean bare forearm emerging from inside cuff bore down past belt
+  let armSvg = '';
+  if (a.inPocket) {
+    // Near right forearm angling smoothly from cuff bore over belt into trouser pocket slit
+    const fPts = [
+      [-fwd * 74, py(608)], [-fwd * 62, py(675)], [fwd * 10, py(745)], [fwd * 78, py(806)],
+      [fwd * 148, py(792)], [fwd * 126, py(736)], [fwd * 86, py(672)], [fwd * 76, py(608)],
+    ];
+    const dF = spline(fPts, true, 0.72);
+    const fIn = blade([[-fwd * 68, py(616)], [-fwd * 54, py(678)], [fwd * 18, py(742)]], sw(14), c.skinShade, 0.7)
+      + blade([[-fwd * 72, py(612)], [0, py(620)], [fwd * 74, py(612)]], sw(14), c.skinShade, 0.65);
+    // Trouser pocket lip cleanly overlapping hand entry below belt
+    const pkLip = path(spline([[fwd * 74, py(748)], [fwd * 158, py(764)], [fwd * 164, py(835)], [fwd * 58, py(822)]], true, 0.55), c.trouser, 0)
+      + path(spline([[fwd * 76, py(746)], [fwd * 156, py(766)], [fwd * 122, py(830)]], false, 0.6), 'none', 12, ink);
+    armSvg = path(dF, c.skin, 13) + clip(c.id + 'spf' + a.s, dF, fIn) + pkLip;
+  } else {
+    // Near left forearm & relaxed hand hanging cleanly down along thigh (gold ring on ring finger!)
+    const fPts = [
+      [-fwd * 74, py(608)], [-fwd * 78, py(725)], [-fwd * 66, py(835)], [-fwd * 58, py(910)],
+      [-fwd * 42, py(982)], [fwd * 4, py(1002)], [fwd * 42, py(988)], [fwd * 52, py(952)],
+      [fwd * 78, py(956)], [fwd * 86, py(914)], [fwd * 64, py(848)], [fwd * 72, py(728)], [fwd * 74, py(608)],
+    ];
+    const dF = spline(fPts, true, 0.72);
+    const fIn = blade([[-fwd * 70, py(618)], [-fwd * 72, py(740)], [-fwd * 58, py(895)]], sw(14), c.skinShade, 0.7)
+      + blade([[-fwd * 72, py(612)], [0, py(620)], [fwd * 74, py(612)]], sw(14), c.skinShade, 0.65);
+    const rPts = [[fwd * 6, py(954)], [fwd * 28, py(954)], [fwd * 28, py(964)], [fwd * 6, py(964)]];
+    armSvg = path(dF, c.skin, 13) + clip(c.id + 'spl' + a.s, dF, fIn)
+      + path(spline(rPts, true, 0.4), c.ring, 5, '#261323');
+  }
+  return { upper, hand: armSvg + cuff };
+}
+
 export function drawStand(c, armArtFn, tieArt) {
   const nc = standNeckAndCollar(c);
   const shoes = drawStandShoes(c);
@@ -309,6 +422,7 @@ export function drawStand(c, armArtFn, tieArt) {
   const armR = c.info[rightSide];
 
   // Decide which arms merge directly into the ONE-shape torso outline vs detached (far / crossing / profile)
+  const sideProf = Math.abs(c.cs) < 0.25;
   const canMerge = (a) => !a.far && c.turn < 0.62 && !isCrossing(c, a);
   const mergeL = canMerge(armL);
   const mergeR = canMerge(armR);
@@ -334,6 +448,16 @@ export function drawStand(c, armArtFn, tieArt) {
     const isLeft = s === leftSide;
     const merged = isLeft ? mergeL : mergeR;
     const geom = isLeft ? geomL : geomR;
+
+    if (sideProf && !a.manual) {
+      // Point 8: in pure side view (90 / -90), far arm at rest is hidden behind torso (no sleeve behind back!);
+      // near arm sits cleanly over the flank with only shirt between cuff and belt.
+      if (!a.far) {
+        const sp = sideProfileNearArm(c, a);
+        nearFront += sp.upper + sp.hand;
+      }
+      continue;
+    }
 
     if (a.far) {
       // Far arm behind torso in 3/4 or profile turn

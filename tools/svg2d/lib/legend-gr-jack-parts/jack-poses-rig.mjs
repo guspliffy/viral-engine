@@ -31,25 +31,26 @@ export const POSE_KEYS = {
     wStand: 1, wBent: 0, wKneel: 0, wFloor: 0,
   }),
 
-  // Exact jack-bent.jpg ruler (belt 736, 594, k=180; right hand at knot, left hangs over knee)
+  // Exact jack-bent.jpg ruler (belt 736, 594, k=180): Point 6 — 38° forward bow, shoulders higher than collar,
+  // head hanging in front of chest, knees bent 12°, feet 1.1 head heights apart (198 px = 1100 u)
   bent: buildKey(736, 594, 180, {
-    neck: [728, 464], headAt: [720, 380], collarTopR: [677, 422], collarTopL: [778, 412],
-    collarR: [685, 482], collarL: [780, 477], knot: [735, 477], tieTip: [737, 688],
-    shoulderR: [624, 450], shoulderL: [822, 446], elbowR: [625, 586], elbowL: [842, 585],
-    wristR: [695, 535], wristL: [818, 744], gripR: [726, 502], gripL: [818, 804],
-    waistR: [678, 594], waistL: [805, 582], hipR: [686, 650], hipL: [798, 646],
-    kneeR: [662, 868], kneeL: [808, 868], ankleR: [672, 1076], ankleL: [806, 1084],
+    neck: [732, 458], headAt: [726, 382], collarTopR: [678, 434], collarTopL: [776, 428],
+    collarR: [684, 494], collarL: [780, 488], knot: [734, 486], tieTip: [737, 688],
+    shoulderR: [626, 416], shoulderL: [828, 412], elbowR: [622, 582], elbowL: [844, 582],
+    wristR: [695, 534], wristL: [826, 744], gripR: [726, 502], gripL: [826, 804],
+    waistR: [676, 594], waistL: [802, 584], hipR: [683, 650], hipL: [789, 646],
+    kneeR: [637, 866], kneeL: [835, 865], ankleR: [637, 1080], ankleL: [835, 1084],
   }, {
     headRoll: -3, beltTilt: -5, floorY: 3011,
     wStand: 0, wBent: 1, wKneel: 0, wFloor: 0,
   }),
 
-  // Exact jack-kneel.jpg ruler (belt 350, 1404, k=285; her fists hold wrists at wristL/wristR)
+  // Exact jack-kneel.jpg ruler (belt 350, 1404, k=285): Point 3 fists (R 360,1070 w 300,1145; L 540,1145 w 530,1235 el 560,1440)
   kneel: buildKey(350, 1404, 285, {
-    neck: [535, 832], headAt: [508, 690], collarTopR: [440, 868], collarTopL: [602, 896],
+    neck: [535, 818], headAt: [520, 688], collarTopR: [440, 868], collarTopL: [602, 896],
     collarR: [450, 956], collarL: [598, 976], knot: [528, 950], tieTip: [400, 1406],
-    shoulderR: [292, 938], shoulderL: [675, 1028], elbowR: [182, 1222], elbowL: [578, 1365],
-    wristR: [286, 1170], wristL: [538, 1238], gripR: [372, 1096], gripL: [524, 1138],
+    shoulderR: [292, 938], shoulderL: [675, 1028], elbowR: [182, 1222], elbowL: [560, 1440],
+    wristR: [300, 1145], wristL: [530, 1235], gripR: [360, 1070], gripL: [540, 1145],
     waistR: [204, 1362], waistL: [458, 1446], hipR: [224, 1495], hipL: [442, 1545],
     kneeR: [255, 1785], kneeL: [455, 1795], ankleR: [175, 1815], ankleL: [525, 1820],
   }, {
@@ -57,14 +58,14 @@ export const POSE_KEYS = {
     wStand: 0, wBent: 0, wKneel: 1, wFloor: 0,
   }),
 
-  // Exact jack-floor.jpg ruler (belt 505, 1234, k=225; hands on chest NEVER on tie!)
+  // Exact jack-floor.jpg ruler (belt 505, 1234, k=225): Point 2 legs + Point 3 fists holding tie below knot
   floor: buildKey(505, 1234, 225, {
-    neck: [500, 862], headAt: [490, 750], collarTopR: [434, 892], collarTopL: [576, 884],
+    neck: [500, 855], headAt: [492, 748], collarTopR: [434, 892], collarTopL: [576, 884],
     collarR: [455, 950], collarL: [590, 938], knot: [508, 938], tieTip: [510, 1272],
-    shoulderR: [318, 955], shoulderL: [650, 960], elbowR: [314, 1188], elbowL: [624, 1188],
-    wristR: [430, 1058], wristL: [584, 1058], gripR: [442, 1004], gripL: [570, 1004],
+    shoulderR: [318, 955], shoulderL: [650, 960], elbowR: [330, 1210], elbowL: [640, 1170],
+    wristR: [440, 1070], wristL: [590, 1075], gripR: [483, 1000], gripL: [553, 1003],
     waistR: [375, 1254], waistL: [608, 1230], hipR: [378, 1345], hipL: [600, 1350],
-    kneeR: [205, 1270], kneeL: [742, 1002], ankleR: [178, 1485], ankleL: [832, 1435],
+    kneeR: [85, 1275], kneeL: [770, 978], ankleR: [400, 1490], ankleL: [832, 1435],
   }, {
     headRoll: -5, beltTilt: -5, floorY: 1116,
     wStand: 0, wBent: 0, wKneel: 0, wFloor: 1,
@@ -72,10 +73,10 @@ export const POSE_KEYS = {
 
   // Exact jack-lap.jpg ruler (belt 295, 1545, k=285; soaked suit, NO ring on right hand!)
   lap: buildKey(295, 1545, 285, {
-    neck: [318, 1020], headAt: [268, 900], collarTopR: [250, 1082], collarTopL: [386, 1080],
+    neck: [318, 1020], headAt: [276, 892], collarTopR: [255, 1086], collarTopL: [386, 1080],
     collarR: [355, 1118], collarL: [396, 1126], knot: [376, 1120], tieTip: [418, 1456],
-    shoulderR: [152, 1192], shoulderL: [476, 1205], elbowR: [68, 1545], elbowL: [488, 1435],
-    wristR: [232, 1654], wristL: [455, 1585], gripR: [352, 1702], gripL: [465, 1635],
+    shoulderR: [152, 1192], shoulderL: [425, 1205], elbowR: [58, 1545], elbowL: [440, 1435],
+    wristR: [232, 1654], wristL: [435, 1585], gripR: [352, 1702], gripL: [455, 1635],
     waistR: [220, 1545], waistL: [375, 1510], hipR: [280, 1580], hipL: [395, 1565],
     kneeR: [495, 1615], kneeL: [545, 1595], ankleR: [620, 1665], ankleL: [660, 1650],
   }, {
@@ -85,7 +86,7 @@ export const POSE_KEYS = {
 
   // Exact k2-table.jpg (belt 260, 1860, k=440; over his right shoulder, NO ring on right hand!)
   table: buildKey(260, 1860, 440, {
-    neck: [105, 1320], headAt: [80, 1080], collarTopR: [0, 1405], collarTopL: [215, 1338],
+    neck: [105, 1320], headAt: [65, 1110], collarTopR: [0, 1405], collarTopL: [215, 1338],
     collarR: [135, 1408], collarL: [206, 1402], knot: [242, 1360], tieTip: [250, 1435],
     shoulderR: [280, 1480], shoulderL: [390, 1445], elbowR: [545, 1810], elbowL: [445, 1555],
     wristR: [806, 1615], wristL: [495, 1495], gripR: [932, 1485], gripL: [525, 1475],
@@ -97,9 +98,105 @@ export const POSE_KEYS = {
   }),
 };
 
+// Exact 2-bone 2D IK for constant thigh & shin length during stand -> floor way down (Point 4)
+const STAND_HIP_Y = POSE_KEYS.stand.hipR[1];
+const STAND_FLOOR_Y = POSE_KEYS.stand.floorY;
+const STAND_HIP_H = STAND_FLOOR_Y - STAND_HIP_Y;
+const dist2 = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const L_THIGH = dist2(POSE_KEYS.stand.kneeR, POSE_KEYS.stand.hipR);
+const L_SHIN_R = dist2(POSE_KEYS.stand.ankleR, POSE_KEYS.stand.kneeR);
+const L_SHIN_L = dist2(POSE_KEYS.stand.ankleL, POSE_KEYS.stand.kneeL);
+const ANK_H_R = STAND_FLOOR_Y - POSE_KEYS.stand.ankleR[1];
+const ANK_H_L = STAND_FLOOR_Y - POSE_KEYS.stand.ankleL[1];
+
+function solveLegIK(H, A, L1, L2, bendSign) {
+  let D = sub(A, H), d = len(D) || 1;
+  const minD = Math.abs(L1 - L2) + 40, maxD = L1 + L2 - 1;
+  let Aeff = A;
+  if (d > maxD || d < minD) {
+    const dc = clamp(d, minD, maxD);
+    Aeff = add(H, [D[0] / d, D[1] / d], dc);
+    D = sub(Aeff, H);
+    d = dc;
+  }
+  const a = (L1 * L1 - L2 * L2 + d * d) / (2 * d);
+  const h = Math.sqrt(Math.max(0, L1 * L1 - a * a));
+  const uD = [D[0] / d, D[1] / d];
+  const outN = [bendSign * uD[1], -bendSign * uD[0]];
+  const K = [H[0] + uD[0] * a + outN[0] * h, H[1] + uD[1] * a + outN[1] * h];
+  return { K, A: Aeff };
+}
+
+function wayDownFloorY(uRaw) {
+  const u = clamp(uRaw / 0.98);
+  const hipFrac = mix(1.0, 0.52, soft(0, 1, u));
+  return STAND_HIP_Y + STAND_HIP_H * hipFrac;
+}
+
+function blendStandToFloor(kA, kB, mixVal) {
+  const u = clamp(mixVal / 0.98);
+  const uHip = soft(0, 1, u);
+  const uPart = soft(0.42, 0.86, u); // knees part cleanly between frames 7 and 9
+  const uTor = soft(0.08, 0.92, u);
+  const uHd = soft(0.12, 0.96, u);
+  const uHnd = soft(0.06, 0.90, u);
+  const midArc = 4 * u * (1 - u);
+  const crouchY = 48 * midArc;
+
+  const hipFrac = mix(1.0, 0.52, uHip);
+  const floorY = STAND_HIP_Y + STAND_HIP_H * hipFrac;
+  const waistR = mix2(kA.waistR, [-510, 40], uHip);
+  const waistL = mix2(kA.waistL, [500, -10], uHip);
+  const hipR = [mix(kA.hipR[0], -415, uPart), STAND_HIP_Y];
+  const hipL = [mix(kA.hipL[0], 415, uPart), STAND_HIP_Y];
+
+  // Right ankle widens gently on descent then slides inward as right knee folds out;
+  // left ankle widens cleanly on the floor so both knees stay widely parted and readable.
+  const ankRx = mix(kA.ankleR[0], -430, soft(0.05, 0.45, u)) + mix(0, 210, uPart);
+  const ankRy = floorY - ANK_H_R * mix(1, 0.80, uPart);
+  const ankLx = mix(kA.ankleL[0], 450, soft(0.05, 0.45, u)) + mix(0, 420, uPart);
+  const ankLy = floorY - ANK_H_L;
+
+  const legR = solveLegIK(hipR, [ankRx, ankRy], L_THIGH, L_SHIN_R, -1);
+  const legL = solveLegIK(hipL, [ankLx, ankLy], L_THIGH, L_SHIN_L, 1);
+
+  const out = {
+    beltTilt: mix(kA.beltTilt, kB.beltTilt, uHip),
+    headRoll: mix(kA.headRoll, kB.headRoll, uHd) - 2.5 * midArc,
+    floorY,
+    hipFrac,
+    isWayDown: true,
+    wStand: mix(1, 0, soft(0, 0.32, u)),
+    wBent: 0,
+    wKneel: 0,
+    wFloor: soft(0.55, 0.92, u),
+    waistR, waistL, hipR, hipL,
+    kneeR: legR.K, kneeL: legL.K,
+    ankleR: legR.A, ankleL: legL.A,
+  };
+
+  for (const k of ['shoulderR', 'shoulderL', 'collarTopR', 'collarTopL', 'collarR', 'collarL', 'knot', 'tieTip']) {
+    const p = mix2(kA[k], kB[k], uTor);
+    out[k] = [p[0], p[1] + crouchY];
+  }
+  out.neck = [mix(kA.neck[0], kB.neck[0], uHd), mix(kA.neck[1], kB.neck[1], uHd) + crouchY * 0.9];
+  out.headAt = [mix(kA.headAt[0], kB.headAt[0], uHd), mix(kA.headAt[1], kB.headAt[1], uHd) + crouchY * 0.9];
+
+  const viaR = [-220 * Math.sin(Math.PI * clamp(u * 1.3)), 36 * midArc];
+  const viaL = [110 * midArc, -18 * midArc];
+  out.elbowR = add(mix2(kA.elbowR, kB.elbowR, uHnd), [viaR[0] * 0.62, viaR[1] + crouchY * 0.45]);
+  out.wristR = add(mix2(kA.wristR, kB.wristR, uHnd), viaR);
+  out.gripR = add(mix2(kA.gripR, kB.gripR, uHnd), viaR);
+  out.elbowL = add(mix2(kA.elbowL, kB.elbowL, uHnd), [viaL[0] * 0.65, viaL[1] + crouchY * 0.45]);
+  out.wristL = add(mix2(kA.wristL, kB.wristL, uHnd), viaL);
+  out.gripL = add(mix2(kA.gripL, kB.gripL, uHnd), viaL);
+  return out;
+}
+
 // Movement-order pose blending (adapted from moves-ground.mjs kneel & sitFloor, moves-pair.mjs pull):
 // Knees lead -> hips settle -> torso counterbalances & follows -> head settles -> hands arc via curved paths
 function blendKeys(kA, kB, u, fromName, toName) {
+  if (fromName === 'stand' && toName === 'floor') return blendStandToFloor(kA, kB, u);
   const uLeg = soft(0.0, 0.78, u);
   const uHip = soft(0.08, 0.88, u);
   const uTor = soft(0.14, 0.94, u);
@@ -154,6 +251,7 @@ function blendKeys(kA, kB, u, fromName, toName) {
 export function poseFloorOffset(pose, toPose, mixVal = 0) {
   const kA = POSE_KEYS[pose] || POSE_KEYS.stand;
   if (!toPose || toPose === pose || mixVal <= 0.001) return kA.floorY;
+  if (pose === 'stand' && toPose === 'floor') return wayDownFloorY(mixVal);
   const kB = POSE_KEYS[toPose] || POSE_KEYS.stand;
   return mix(kA.floorY, kB.floorY, soft(0.0, 0.78, mixVal));
 }
