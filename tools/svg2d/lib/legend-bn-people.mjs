@@ -148,3 +148,5 @@ export function person(who, o) {
   if (pose === "play") hnd = instrument({ ...o, x, y }) + hnd; if (pose === "book" && o.book !== false) hnd = bookIn(near({ x, y, k: o.k }, 0, 1.62), o.k * .42) + hnd;
   const bl = o.black ?? D.black ?? 0; if (bl) { front = toBlack(front, bl); hnd = toBlack(hnd, bl); } if (r.at.over && D.plait !== false && !(o.headless)) hnd += r.at.over; delete r.at.over; const cut = "<g class='-'/>", all = short(thrift(front + cut + hnd)), at2 = all.indexOf(cut); front = all.slice(0, at2); hnd = all.slice(at2 + cut.length); return { ...r, front, hands: hnd, svg: front + hnd };
 }
+// opt-in for the next film's people (legend-dl-people.mjs): the same drawing with fewer signs
+export const PEOPLE_KIT = { thrift, short, LIKE };
