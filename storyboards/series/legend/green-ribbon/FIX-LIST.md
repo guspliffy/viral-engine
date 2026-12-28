@@ -56,3 +56,9 @@
 
 ## Notes on weight
 - 28 to 30: 850 to 915 KB a picture. Only if the farm complains.
+
+## legend-gr-scene-c.mjs (seen 28 Dec 22:54; 13 B and 15 are very good)
+- **12 A:** her forearms lie on her back at the waist at the start. First picture: both arms hang (`handL: null, handR: null`); then hands go up OUTSIDE the body, elbows out, to the jaw. `headGap` .15 (edge of the oval seen).
+- **13 A:** blade points at the pincushion: whole hand 70 px to the right, so that the tip stands in the dark gap from the first picture; his rolled sleeve in the picture at the right edge.
+- **14 B:** the front half of the blade is hidden under a straight-edged trouser patch, star and a line float alone. Whole blade visible, lying on the trousers; the glint runs along the blade and ends at its tip.
+- **14 A:** drop of sweat 2 x as large, runs from the temple over the cheek (not over hair and ear).
