@@ -3,7 +3,7 @@
 import { createRequire } from "node:module";
 import { match } from "./match.mjs";
 import { snap } from "./snap.mjs";
-const NAMES = ["upright", "sideways", "down", "floor", "sheet", "swing"], REF = /^ref\/[\w-]+\.jpg$/;
+const NAMES = ["upright", "sideways", "down", "floor", "sheet", "swing", "pull", "stand", "kneel", "turn", "reach", "pulls", "shadow"], REF = /^ref\/[\w-]+\.jpg$/;
 export async function photo(jobs) {
   let say = ""; const browser = await createRequire(import.meta.url)("playwright").chromium.launch();
   try {
