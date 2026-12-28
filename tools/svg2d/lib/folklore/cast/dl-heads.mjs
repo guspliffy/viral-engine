@@ -22,16 +22,16 @@ export const holdOf = (q) => expression(q).hold;
 const tri = (k) => ({ f: M[k], d: M[k + "S"], l: M[k + "L"] });
 // ---------- hair in water: every lock grows out of the head, bends into the pull of the water and curls at its tip. Nothing here is tied to the way the head moves.
 // it leaves the head along the skull, sweeps into the pull of the water, waves slowly and curls in at the tip
-function lock(p, c, [fx, fy], len, w, sd, am, t, N, g, h2 = hash(sd * 5.1), h3 = hash(sd * 7.9), h1 = hash(sd * 2.7)) {
+function lock(p, c, [fx, fy], len, w, sd, am, t, N, g, h2 = hash(sd * 5.1), h3 = hash(sd * 7.9), h1 = hash(sd * 2.7), root = .7) {
   const rx = p[0] - c[0], ry = p[1] - c[1], rl = Math.hypot(rx, ry) || 1, d0 = Math.atan2(ry / rl * .8 + fy * .5, rx / rl * .8 + fx * .5), d1 = Math.atan2(ry / rl * .45 + fy, rx / rl * .45 + fx), dd = Math.atan2(Math.sin(d1 - d0), Math.cos(d1 - d0)), P = [[p[0] - rx * .12, p[1] - ry * .12, p[2] ?? 0]];
   for (let j = 1; j < N; j++) { const u = j / (N - 1), a = d0 + dd * ss(u * 1.2) + am * Math.sin(u * (4.4 + 2.4 * h2) + h3 * 6 - t * (.5 + .3 * h1)) * Math.min(1, u * 2.2) + g * 2.6 * Math.max(0, u - .66) * (1.6 + 1.6 * h2), st = len / (N - 1) * (1 - .45 * Math.max(0, u - .6)), q = P[j - 1]; P.push([q[0] + Math.cos(a) * st, q[1] + Math.sin(a) * st, p[2] ?? 0]); }
-  return [P, P.map((_, j) => { const u = j / (N - 1); return w * 2 * (u < .25 ? lerp(.7, 1, u * 4) : (1 - (u - .25) / .75) ** .8); })];
+  return [P, P.map((_, j) => { const u = j / (N - 1); return w * 2 * (u < .25 ? lerp(root, 1, u * 4) : (1 - (u - .25) / .75) ** .8); })];
 }
 function drift(env, o) {   // o: n, len, w (hh), flow [x, y], lon0 lon1 (degrees round the head), y0 y1, seed, amp
   const { at3, k, t, small } = env, L = [], n = small ? Math.ceil(o.n * .6) : o.n, N = small ? 8 : 11, c = env.scr(0, -.06), fx = o.flow?.[0] ?? 0, fy = o.flow?.[1] ?? -.4;
   for (let i = 0; i < n; i++) {
     const h1 = hash(i * 2.7 + o.seed), h2 = hash(i * 5.1 + o.seed + 2), h3 = hash(i * 7.9 + o.seed), lon = lerp(o.lon0, o.lon1, (i + .2 + .6 * h1) / n), y = lerp(o.y0, o.y1, h2), p = at3(lon, y, .01), rx = p[0] - c[0], ry = p[1] - c[1], rl = Math.hypot(rx, ry) || 1, len = o.len * (.6 + .65 * h3) * k, g = h1 > .5 ? 1 : -1;
-    if (o.keep && !o.keep(p, rx / rl, ry / rl)) continue; L.push(lock(p, c, [fx, fy], len, o.w * k * (.55 + .8 * h2 * h2), i + o.seed * .37, (o.amp ?? .8) * (.7 + .6 * h2), t, N, g, h2, h3, h1));
+    if (o.keep && !o.keep(p, rx / rl, ry / rl)) continue; L.push(lock(p, c, [fx, fy], len, o.w * k * (.55 + .8 * h2 * h2), i + o.seed * .37, (o.amp ?? .8) * (.7 + .6 * h2), t, N, g, h2, h3, h1, o.root ?? .7));
   }
   return L;
 }
@@ -40,7 +40,7 @@ function janeHair(env) {
   const { o, k, a, small, at } = env, col = tri("hairJ"), fl = clamp(o.float ?? 0), out = combed(env, HEM_J, col, { puff: .05, amp: 9 }), bk = sm(96, 128, a);
   if (fl < .5) {
     // a thick loose braid: over her shoulder to the front, or down her back when we stand behind her
-    const g = o.braidSide ?? -1, P = hangP(env, a > 100 ? [[g * .04, .2, -.36], [g * .06, .42, -.44], [g * .08, .72, -.46], [g * .09, 1.05, -.46], [g * .08, 1.4, -.46], [g * .06, 1.78, -.46], [g * .05, 2.1, -.46]] : [[g * .2, .2, -.24], [g * .36, .4, -.12], [g * .42, .62, .04], [g * .4, .9, .2], [g * .36, 1.2, .26], [g * .33, 1.5, .28], [g * .31, 1.78, .28]], g), n = P.length, e = P[n - 1], q = P[n - 2], s = plait(env, P, .145 * k, col, small ? 7 : 10) + tail(env, e, .2 * k, Math.atan2(e[1] - q[1], e[0] - q[0]), col); at.braid = e; if (a > 100) out.top += s; else { out.mid += s; at.over = `<g>${s}</g>`; }
+    const g = o.braidSide ?? -1, P = hangP(env, a > 100 ? [[g * .04, .2, -.36], [g * .06, .42, -.44], [g * .08, .72, -.46], [g * .09, 1.05, -.46], [g * .08, 1.4, -.46], [g * .06, 1.78, -.46], [g * .05, 2.1, -.46]] : [[g * .45, .1, -.06], [g * .55, .32, .0], [g * .57, .6, .06], [g * .51, .9, .16], [g * .44, 1.2, .25], [g * .4, 1.5, .28], [g * .37, 1.78, .28]], g), n = P.length, e = P[n - 1], q = P[n - 2], s = plait(env, P, .145 * k, col, small ? 7 : 10) + tail(env, e, .2 * k, Math.atan2(e[1] - q[1], e[0] - q[0]), col); at.braid = e; if (a > 100) out.top += s; else { out.mid += s; at.over = `<g>${s}</g>`; }
     // soft waves that slipped out at the temples, the nape and the crown
     if (!small) { const L = [[-56, -.16, -3, .5, 0], [56, -.16, 3, .52, 1], [-70, -.05, 2, .46, 2], [72, -.05, -2, .44, 3], [-34, -.3, -14, .3, 4], [100, .12, 6, .4, 5], [-104, .12, -6, .4, 6], [150, .2, 8, .36, 7]].filter((q) => a < 70 || q[4] > 3).map(([lon, y, dth, dy, i]) => { const P1 = onShell(env, lon, y, dth, dy, .04, .15, { ph: i * 2.1 + .4, amp: 7, waves: 1.1, n: 7, curl: i % 2 ? .5 : 0 }); return [P1, prof(P1.length, .034 * k), {}]; }).filter(([P1]) => meanZ(P1) > .02 || a > 100); out.top += L.map((l) => mass(env, [l], col, { lw: 1.2 })).join(""); }
     void bk;
@@ -48,7 +48,7 @@ function janeHair(env) {
   return out;
 }
 const tail = (env, p, S, a, col) => { const c = Math.cos(a - Math.PI / 2), n = Math.sin(a - Math.PI / 2), T = ([x, y]) => [p[0] + (x * c - y * n) * S, p[1] + (x * n + y * c) * S]; return mass(env, [[-.26, -.04], [.04, .05], [.28, -.02]].map(([x, e], i) => [[[x * .3, -.1], [x * .9, .45], [x * 1.2 + e, .95], [x * .5 + e * 3, 1.5 - .2 * Math.abs(i - 1)]].map(T), [.36, .56, .4, .05].map((v) => v * S)]), col, { lw: 1.7 }) + brush([T([-.36, -.06]), T([0, .02]), T([.36, -.06])], [.2, .3, .2].map((v) => v * S), M.gownS); };
-const wisps = (env, n, f, seed, len, col, ok = () => true) => drift(env, { n, len, w: .015, flow: f, lon0: 60, lon1: 300, y0: -.5, y1: 0, seed, amp: 1 }).filter(ok).map((l) => mass(env, [l], col, { lw: 1 })).join("");
+const wisps = (env, n, f, seed, len, col, ok = () => true) => drift(env, { n, len, w: .015, flow: f, lon0: 60, lon1: 300, y0: -.5, y1: 0, seed, amp: 1, root: .04 }).filter(ok).map((l) => mass(env, [l], col, { lw: 1 })).join("");
 // ---------- Tom and Ned: sandy hair in tufts; Tom has a short beard
 const HEM_T = [[0, -.33], [18, -.335], [34, -.29], [48, -.18], [58, -.06], [70, .02], [90, .06], [112, .15], [140, .26], [180, .32]];
 function tufts(env, o) {
@@ -57,6 +57,7 @@ function tufts(env, o) {
   let i = 0; for (const [y, l0, l1, st, dy, w] of [[.08, 84, 276, 13, .2, .036], [-.06, 72, 288, 13, .24, .038], [-.2, 60, 300, 13, .26, .04], [-.34, 44, 316, 14, .28, .042]]) for (let l = l0; l <= l1; l += st) { i++; const h = hash(i * 3.3); add(l + 6 * h, y, (h - .5) * 30 + 10 * Math.sign(env.a < 90 ? DLw(l) : 1), dy * (.85 + .3 * h), .12 + .05 * h + (o.wild ?? 0) * .12 * h, w, i); }
   if (o.wild) for (const [lon, y, dx, up] of [[-34, -.44, -.16, .3], [-12, -.47, -.06, .4], [10, -.48, .06, .36], [30, -.45, .17, .3], [56, -.36, .2, .2], [-58, -.36, -.2, .22], [100, -.4, .2, .26], [-110, -.4, -.2, .24], [160, -.44, .06, .3], [70, -.2, .13, .1], [-74, -.2, -.13, .12]]) { i++; const p = at3(lon, y, -.02), d = dx * env.cy + (Math.abs(lon) > 90 ? -.1 : .08) * env.sy, sw = .02 * Math.sin(env.t * 2.2 + i); for (const [e, z] of [[-.05, .8], [.04, 1], [.0, .62]]) { const u2 = up * z * .8, P = [0, .28, .55, .8, 1].map((u) => [p[0] + (e + d * u * 1.1 + (.2 * u * u * z + sw * u) * Math.sign(d || 1)) * k, p[1] + (.05 - u2 * Math.sin(u * 2.15)) * k, p[2]]); (p[2] < -.12 ? B : F).push([p[2] + .3 + e, [P, [.07, .085, .066, .04, .004].map((v) => v * k)]]); } }
   for (const [lon, dth, dy] of [[-30, -28, .16], [-18, -22, .2], [-6, -18, .17], [6, 22, .19], [16, 24, .15], [26, 24, .2], [36, 22, .17]]) { i++; add(lon, -.47, dth, dy, .13, .044, i, { amp: 6 }); }
+  for (const [y, st, dy] of [[-.44, 22, .24], [-.5, 34, .2], [-.53, 60, .16]]) for (let l = 40; l <= 320; l += st) { i++; const h = hash(i * 2.9); add(l + 8 * h, y, (h - .5) * 60, dy, .12 + .05 * h, .046, i, { amp: 8 }); }
   const by = (L) => L.sort((p, q) => p[0] - q[0]).map((q) => q[1]); out.mid += mass(env, by(B), col, { lw: 1.6 }); const S = by(F); out.front += mass(env, S.slice(0, S.length >> 1), col, { lw: 1.5 }) + mass(env, S.slice(S.length >> 1), col, { lw: 1.3 });
   out.shade = a < 100 ? fillP(curve([...Array.from({ length: 11 }, (_, j) => { const th = clamp(lerp(-78, 78, j / 10), tR - 180, tR); return at3(th, hem(th) + .045 + .014 * (j % 2), -.02); }), ...Array.from({ length: 11 }, (_, j) => at3(clamp(lerp(78, -78, j / 10), tR - 180, tR), -.4))], [0, 10, 11, 21]), C.s, .6) : "";
   return out;
@@ -82,8 +83,8 @@ function jamesHair(env) {
     const brow = mass(env, [[-.3, 1], [-.12, 5], [.1, 2], [.27, 7]].map(([e, i]) => lock([p[0] + e * k2, p[1] - .52 * k2, 0], [p[0], p[1] - .1 * k2], [f[0] + .5 * g, f[1]], .5 * k2, .017 * k2, i, .5, t, 9, g)), col, { lw: 1.2 }); if (Math.abs(ang) < 74 || q) out.top += hd + art.svg + brow; else out.back += hd + art.svg + brow;
   }
   // two long waves beside the good face, one behind the ear
-  if (!small || k > 90) { const L = [[-50, -.2, -4, .62, 0], [50, -.2, 4, .66, 1], [-74, -.02, 2, .66, 2], [80, -.02, -2, .6, 3]].filter(([lon]) => !two || Math.abs(DLw(lon * 1 + (env.s < 0 ? -1 : 1) * 0) - FACE2 * 1) > 60 || Math.abs(ang) > 62).map(([lon, y, dth, dy, i]) => { const P = onShell(env, lon, y, dth, dy, .04, .16, { ph: i * 2.3 + t * .3, amp: 9, waves: 1.2, n: 8, curl: .4 }); return [P, prof(P.length, .042 * k), {}]; }).filter(([P]) => meanZ(P) > .0); out.top += L.map((l) => mass(env, [l], col, { lw: 1.2 })).join(""); }
-  out.top += wisps(env, small ? 4 : 8, f, 91, 1.35, col, env.clear2); return out;
+  if (!small || k > 90) { const L = [[-50, -.2, -4, .62, 0], [50, -.2, 4, .66, 1], [-74, -.02, 2, .66, 2], [80, -.02, -2, .6, 3]].filter(([lon]) => a < 66 && (!two || Math.abs(DLw(lon * 1 + (env.s < 0 ? -1 : 1) * 0) - FACE2 * 1) > 60 || Math.abs(ang) > 62)).map(([lon, y, dth, dy, i]) => { const P = onShell(env, lon, y, dth, dy, .04, .16, { ph: i * 2.3 + t * .3, amp: 9, waves: 1.2, n: 8, curl: .4 }); return [P, prof(P.length, .042 * k), {}]; }).filter(([P]) => meanZ(P) > .0); out.top += L.map((l) => mass(env, [l], col, { lw: 1.2 })).join(""); }
+  const fc = env.at3(0, .08, 0), free = (q) => q[0].every((v) => Math.hypot(v[0] - fc[0], v[1] - fc[1]) > .4 * k) && (!env.clear2 || env.clear2(q)); out.top += wisps(env, small ? 4 : 10, f, 91, 1.35, col, free); return out;
 }
 // ---------- the pale eye: like a goat's or an octopus's, the slit lies flat however the head hangs
 export function seaEye({ x, y, k, look = [0, 0], open = 1, t = 0, T, wide = 1, ink, roll = 0, slit = 1 }) {   // k = width; T maps local (x in widths, y in widths) to the screen
