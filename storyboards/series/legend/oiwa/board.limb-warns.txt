@@ -31,8 +31,6 @@ intended S10 ARM_SHORT sode.R#0 design: small body under a big head (approved pa
 intended S11 ARM_SHORT oiwa.L#0 design: small body under a big head (approved painted sheet), arm bent or turned toward us, looked at enlarged
 intended S11 ARM_SHORT oiwa.R#0 design: small body under a big head (approved painted sheet), arm bent or turned toward us, looked at enlarged
 intended S11 ARM_SHORT sode.L#0 design: small body under a big head (approved painted sheet), arm bent or turned toward us, looked at enlarged
-intended S11 CROSS sode.L#0 arm holds the baby or the hands lie folded in the lap, meant to cross the body
-intended S11 ARM_POP oiwa.L#0 one fast meant move: the fall into the hug, the comb pulled free, the dying hand that drops, he runs into the picture
 intended S11 ARM_SHORT sode.R#0 design: small body under a big head (approved painted sheet), arm bent or turned toward us, looked at enlarged
 intended S12 ARM_SHORT sode.R#0 design: small body under a big head (approved painted sheet), arm bent or turned toward us, looked at enlarged
 intended S12 ARM_SHORT oiwa.L#0 design: small body under a big head (approved painted sheet), arm bent or turned toward us, looked at enlarged
@@ -42,7 +40,6 @@ intended S12 ARM_SHORT sode.L#0 design: small body under a big head (approved pa
 intended S13 ARM_SHORT sode.R#0 design: small body under a big head (approved painted sheet), arm bent or turned toward us, looked at enlarged
 intended S15 ARM_SHORT oiwa.L#0 design: small body under a big head (approved painted sheet), arm bent or turned toward us, looked at enlarged
 intended S15 ARM_SHORT oiwa.R#0 design: small body under a big head (approved painted sheet), arm bent or turned toward us, looked at enlarged
-intended S15 ARM_POP oiwa.R#0 one fast meant move: the fall into the hug, the comb pulled free, the dying hand that drops, he runs into the picture
 intended S17 ARM_SHORT bride.L#0 design: small body under a big head (approved painted sheet), arm bent or turned toward us, looked at enlarged
 intended S17 ARM_SHORT bride.R#0 design: small body under a big head (approved painted sheet), arm bent or turned toward us, looked at enlarged
 intended S19 ARM_POP man.R#0 one fast meant move: the fall into the hug, the comb pulled free, the dying hand that drops, he runs into the picture
@@ -64,12 +61,10 @@ intended S07 HAND_SIZE oiwa.R#0 design: simple small mitten hands against the bi
 intended S08 HAND_EDGE man.L#0 close-up or the arm hangs at the picture edge, sleeve and wrist are seen, looked at enlarged
 intended S09 HAND_SIZE oiwa.R#0 design: simple small mitten hands against the big heads of the approved sheet, looked at enlarged
 intended S09 WRIST_BEND oiwa.R#0 elbow hidden in the wide sleeve; the hand lies folded, holds the comb or the mirror; reads as a hand on its arm, looked at enlarged
-intended S11 HAND_EDGE sode.R#0 close-up or the arm hangs at the picture edge, sleeve and wrist are seen, looked at enlarged
 intended S11 WRIST_BEND oiwa.L#0 elbow hidden in the wide sleeve; the hand lies folded, holds the comb or the mirror; reads as a hand on its arm, looked at enlarged
 intended S12 HAND_SIZE sode.L#0 design: simple small mitten hands against the big heads of the approved sheet, looked at enlarged
 intended S12 WRIST_BEND sode.L#0 elbow hidden in the wide sleeve; the hand lies folded, holds the comb or the mirror; reads as a hand on its arm, looked at enlarged
 intended S12 HAND_SIZE sode.R#0 design: simple small mitten hands against the big heads of the approved sheet, looked at enlarged
-intended S15 HAND_POP oiwa.R#0 the dying hand drops into the grass in one fall
 intended S17 HAND_SIZE man.L#0 design: simple small mitten hands against the big heads of the approved sheet, looked at enlarged
 intended S17 WRIST_BEND man.R#0 elbow hidden in the wide sleeve; the hand lies folded, holds the comb or the mirror; reads as a hand on its arm, looked at enlarged
 intended S19 WRIST_BEND man.R#0 elbow hidden in the wide sleeve; the hand lies folded, holds the comb or the mirror; reads as a hand on its arm, looked at enlarged
@@ -77,7 +72,11 @@ intended S19 HAND_SIZE man.L#0 design: simple small mitten hands against the big
 intended S19 HAND_SIZE man.R#0 design: simple small mitten hands against the big heads of the approved sheet, looked at enlarged
 intended S20 HAND_SIZE man.R#0 design: simple small mitten hands against the big heads of the approved sheet, looked at enlarged
 intended S20 HAND_SIZE man.L#0 design: simple small mitten hands against the big heads of the approved sheet, looked at enlarged
-intended S20 WRIST_BEND man.L#0 elbow hidden in the wide sleeve; the hand lies folded, holds the comb or the mirror; reads as a hand on its arm, looked at enlarged
 intended S23 WRIST_BEND oiwa.R#0 elbow hidden in the wide sleeve; the hand lies folded, holds the comb or the mirror; reads as a hand on its arm, looked at enlarged
 intended S23 HAND_IN_FACE oiwa.R#0 her thumb wipes Sode's far cheek, behind the face, that is the scene
 intended * NO_LEGS * long kimono, no leg is ever drawn
+# version 2, 28 Dec 2026
+intended S19 ARM_POP man.L#0 the first step of his run home, looked at frame by frame
+intended S18 HAND_SIZE man.R#0 the fist round the sword's grip, seen from the side, looked at enlarged
+intended S19 HAND_IN_FACE man.R#0 his hand is far behind Sode's head and hidden by it
+intended S20 WRIST_BEND man.R#0 his hands pull at the hair round his neck, hidden under it

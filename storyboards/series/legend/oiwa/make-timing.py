@@ -4,13 +4,13 @@
 import json, os, wave, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../..")
-SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-legend/oiwa/vo"; OUT = ROOT + "/out/legend-oi/vo"; os.makedirs(OUT, exist_ok=True)
+SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-legend/oiwa/vo-v2"; OUT = ROOT + "/out/legend-oi/vo"; os.makedirs(OUT, exist_ok=True)
 GAP = {"L03": [0.3], "L04": [0.4, 0.4, 0.25], "L08": [0.3], "L09": [0.35], "L10": [0.25, 0.5], "L11": [0.4], "L13": [0.4], "L15": [0.5], "L16": [0.35], "L19": [0.4, 0.35], "L20": [0.4], "L32": [0.2], "L34": [0.2], "L37": [0.2, 0.4], "L38": [0.4], "L23": [0.4], "L24": [0.25], "L27": [0.6, 0.6], "L28": [0.45]}
 # shot: (n, view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, d) | ("line", line, d) | ("after", line, s))])
 S = [
  (1, "FACE", "lamp", 2.1, .35, [("L01", .06)]), (2, "HIDE", "lamp", 2.1, .35, [("L02", .15)]), (3, "LIE", "lamp", 1.7, .4, [("L03", .22)]),
- (4, "RUB", "lamp", 5.0, .65, [("L04", .2)], [("A", 0), ("B", ("word", "L04", 8, -.3))]),
- (5, "NO", "lamp", 3.4, .8, [("L31", .1), ("L05", .12), ("L06", .95)], [("A", 0), ("B", ("after", "L05", .1))]),
+ (4, "RUB", "lamp", 5.0, .65, [("L04", .2)], [("A", 0), ("B", ("word", "L04", 8, -.62))]),
+ (5, "NO", "lamp", 3.4, .8, [("L31", .1), ("L05", .25), ("L06", .95)], [("A", 0), ("B", ("after", "L05", .1))]),
  (6, "SHADOW", "lamp", 3.0, .45, [("L07", .3), ("L32", .3)], [("A", 0), ("B", ("line", "L32", -.1))]),
  (7, "DOOR", "lamp", 5.6, .45, [("L08", .2), ("L09", .25)], [("A", 0), ("B", ("line", "L09", -.1)), ("C", ("word", "L09", 5, -.12))]),
  (8, "THREAT", "lamp", 4.6, .6, [("L33", .15), ("L10", .2)], [("A", 0), ("B", ("word", "L10", 8, -.15))]),
