@@ -132,7 +132,7 @@ one("paper-crumple", S(1, 0.55), -28, 0.35, { pre: rate(0.7) + "lowpass=f=3000,"
 // ==== 3: cloth; a dull cow bell on skin, dead at once; four fingers; a dry swallow
 sharp("leather-rub", Q.lay3, -19, 0.2, { from: 0.36, r: 0.85, p: -0.1 });
 one("fx:bell-one", Q.clonk3, -7, 0.26, { pre: rate(0.62) + "lowpass=f=2600,equalizer=f=320:t=o:w=1.2:g=4,", fo: 0.2 }); one("hand-pat", Q.clonk3, -16, 0.2, { take: 1, pre: "lowpass=f=1800,", fo: 0.1 }); hit("clonk3", Q.clonk3);
-const fingers = (ts, name, db) => ts.forEach((t, i) => { one(`fx:finger-${2 + (i % 2)}`, t, db + 0.5 * i, 0.13, { pre: rate(1.1 - 0.08 * i), fo: 0.06, p: -0.1 }); creak(6 + (i % 2), t + 0.02, db - 6, 0.2, { r: 1.35 - 0.08 * i, pre: "highpass=f=400,", p: -0.1 }); hit(`${name}.${i + 1}`, t); });
+const fingers = (ts, name, db) => ts.forEach((t, i) => { one(`fx:finger-${2 + (i % 2)}`, t, db + 0.5 * i, 0.13, { pre: rate(1.1 - 0.08 * i), fo: 0.06, p: -0.1 }); creak(6 + (i % 2), t + 0.03, db - 13, 0.2, { r: 1.35 - 0.08 * i, pre: "highpass=f=400,", p: -0.1 }); hit(`${name}.${i + 1}`, t); });
 fingers(Q.close3, "close3", -13);
 sharp("fx:swallow", Q.gulp3 - 0.014, -11, 0.3, { pre: "highpass=f=120,", fo: 0.12 }); hit("gulp3", Q.gulp3);
 // ==== 4: cold air, a crow far away, small bells in the brothers' hands
