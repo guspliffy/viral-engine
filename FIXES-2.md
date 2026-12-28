@@ -1,0 +1,29 @@
+# Nell's body: one round of corrections
+
+Her body (`nell.mjs`, `nell-rig.mjs`, `nell-dress.mjs`, `nell-arms.mjs`) is good and goes into the film. This list is everything that still has to change; attached are the present sheets (paintings beside yours, turn, reach, shadow). `BRIEF-2.md` holds the interface and who she is. Read it and the four files once, change everything in one go, then look at the sheets. Two rounds of pictures are planned, not more. What isn't in the list stays as it is: standing figure, proportions, hands on the point, the swing of the head, the planted skirt.
+
+Points are pixels in `ref/5-kneeling-pull.jpg` (1080 x 1919), measured in the painting. "Left" and "right" are the sides of the picture.
+
+## The first seven seconds of the film
+1. **She bends over him.** In the painting her body tilts 26 degrees: neck opening 771,407 (126 wide), belt from 848,812 to 1076,780, middle 965,800. Yours is nearly upright, with the belt in the middle of the picture at 833,820. Move belt, hips and skirt to the right, so that nothing of the skirt is left of x 780, and let the chest hang forward from there. Shoulders 567,460 and 1027,493, right cuff 920,960.
+2. **No hole between chest and left arm.** Above her hair (y under 650) the painting shows only dress between the collar and the left sleeve. The chest reaches under the armpit and the sleeve grows out of it.
+3. **Left fist.** 165 wide, 205 high, at 253,1300. The wrist is at least three quarters as wide as the forearm, no notch, no thin neck between arm and hand.
+4. **Threads.** At t 0.33 and 1.33 hair-thin lines float over both forearms. A lock ends in a full tip; nothing thinner than 4 px at k 335 is drawn.
+5. **Dark cap round the hair.** A smooth dark red shape stands out behind the locks at the crown and at the sides. Let it end 0.03 k inside the outermost locks, in every view (`nell-hair.mjs`; the rest of the hair is a job of its own).
+
+## Arms, every view
+6. **Elbows.** The forearm ends in a round cap lying on the sleeve, like a doll's joint. It has to come out of the sleeve: cuff in front of the skin, the near rim of the cuff crossing the arm, inside of the cuff dark on the far side, no outline and no shadow arc across the end of the forearm.
+7. **Hand "cup" under her chin** (`shadow`, first two pictures) is a blob. A flat palm under the jaw, three fingers side by side along it on one side, the thumb on the other, readable as black shape alone.
+
+## Dress and legs
+8. **Kneeling, seen from behind** (yaw about 100 to 260): two skirts lie half see-through over each other. One closed skirt per view: from behind it spreads over her heels, the soles show under the hem. No cross-fading anywhere, and nothing pops when she turns one degree.
+9. **Kneeling from the side:** the front of the skirt is one empty area and the fold behind ends in a black spike. Four or five long folds run from belt and hip towards the knee and the hem, as in `ref/7-kneeling.jpg`; the folds behind close softly.
+10. **Pleats standing:** 12 to 14 round the visible half instead of 8, their shadows narrow at the belt and wide at the hem, as in `ref/6-standing.jpg`. Blouse: two or three folds from armpit to belt on each side and a shadow under the chest. Sleeves: four short folds above the cuff.
+11. **Under the hem:** a smooth dark curve of lining instead of the ragged edge. The shadow on the shins has one smooth edge, parallel to the hem.
+12. **Blue light on the skirt** is one broad band like a ribbon. 5 to 9 px at k 215, broken by the pleats.
+13. **From behind** the feet are round stumps: heel, ankle, Achilles tendon.
+
+## Head hanging while she stands
+14. The ribbon now runs stiffly across her chest. It leaves the collar at the side, lies over the shoulder and falls straight down from its edge; the head hangs below, beside the upper arm, crown at shoulder height.
+
+Finished when all fourteen are visibly done and `node shoot.mjs check` passes. Look at `nell`, `turn`, `reach`, `pulls` and `shadow` once after the change, repair what is still wrong, and stop there. Then name in one line each what is left.
