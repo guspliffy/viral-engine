@@ -10,6 +10,8 @@
 - **9 A, B:** the red line runs on over the right collar wing: cut it off at the skin.
 - **10 A, B, right hand:** the hand behind the thumb is one big pink ball. Draw thumb, ball of the thumb and wrist as ONE outline (no crossing line at the joint), four fingertips behind the frame at its right edge, sleeve cuff at the picture's edge; skin as Jack's hands elsewhere under tv light, not pinker; the two bent wrinkles on the thumb out, the blue line under it out.
 - **9 B at 25.50 and 11 B at 30.97 to 31.05:** hand and arm jump (71 to 264 px in one picture). Snap over 4 pictures; the hand reaches the cheek over 8 pictures and changes from "cup" to "cheek" when it is still below the chin.
+- **10 B, 27.4 to 28.9:** stands still for 1.5 s. The picture glides 5 % nearer to her bare neck and the thumb slides slowly down the long ribbon end; at `stop10` it stops dead.
+- **9, first second:** he only stands. His fingers feel along the edge of the knot (two small moves), one swallow.
 
 ## legend-gr-room*.mjs
 - View "fromChairUp" (5, 11): two thin light lines on the door post (x 862, from y 363 of the room drawing) run 100 to 200 px up over the lintel and the beam. They start at the lower edge of the lintel.
@@ -21,6 +23,8 @@
 - **18 A and 17 B:** ribbon shape comes with P-2. In 17 B both ends must end 60 px beside the blades, none lies over a blade.
 - **18 B:** the foot looks like a slipper stuck to the wall. Tried out as s18foot in d.mjs: her own `slump` body behind the chair, clipped at x 396, only hem and foot come out on the carpet.
 - Caption "ended" / "right here." touches Jack's hair: Jack 40 px lower or captions one line at y 210.
+- **19:** her mouth is the same small round o from 55.5 to 57.4, also after the line has ended. It must speak as in shot 34 (same call and same `face` as scene h uses there, talk moves lips, closed in the pauses and after voEnd).
+- **17 B:** between 49.15 and 49.55 nothing moves: blades open a little wider (4 degrees) and tremble, the ribbon stretches until it hums (2 px shiver).
 
 ## legend-gr-jack-parts (body)
 - Hand at a strongly bent wrist ("cup", "collar" in the stand pose, 18, 9, 23): the outlines of hand and forearm cross and leave a leaf-shaped ring at the wrist. Forearm outline ends under the hand, one closed skin shape.
@@ -46,6 +50,8 @@
 - **22 B:** his kneeling legs read as bow-legged standing. Bring the group nearer (scale 1.0 instead of .8) and lower, belt at y 1560, so that knees and shoes lie below the picture. Scissors slide past at the right, y 1500 to 1800.
 - **23 B, 66.6 to 67.2:** arms across the face, open sleeves. Only HIS LEFT hand does it: from the knot to his jaw (6 pictures), pushes the head upright (its elbow stays low at the right of the picture), then back to the knot. His right arm hangs (`handR: null`) in all of 23, also at 67.6. She stays behind him and sinks.
 - 23 B weight 838 KB: draw the reflection once.
+- **20, 57.9 to 59.1:** nearly still: at `creak20` his head slips in three small jerks (4, 6, 9 px), each time his eyes go down to the tie; his fist opens and closes once.
+- **21, cut 60.95 to 61.15:** he jumps 60 px up and 40 px to the left at the hug: the pull lifts him over 4 pictures.
 
 ## legend-gr-scene-g.mjs (seen 28 Dec 22:46; 27 A, 28 C, 29 are very good)
 - **27 B:** the caption lies on her eyes: whole picture 230 px lower, so that the eyes stand at y 480 to 560 and the bow at about 1330. Tear 60 % as wide and half see-through, with one light line (it looks like glue).
@@ -62,6 +68,7 @@
 - **13 A:** blade points at the pincushion: whole hand 70 px to the right, so that the tip stands in the dark gap from the first picture; his rolled sleeve in the picture at the right edge.
 - **14 B:** the front half of the blade is hidden under a straight-edged trouser patch, star and a line float alone. Whole blade visible, lying on the trousers; the glint runs along the blade and ends at its tip.
 - **14 A:** drop of sweat 2 x as large, runs from the temple over the cheek (not over hair and ear).
+- **13 B, 39.0 to 39.9:** her head stops: it goes on swinging (one slow swing), the light runs along the blade.
 
 ## legend-gr-set-dinner.mjs (seen 28 Dec 22:56; "across", plates, bread, glass very good; run together with scene b)
 - **"over", doorway:** the brown post that hangs down behind the lamp (570,360) to (580,590) goes away: nothing but black. The kitchen on the right stands in a lighter square with hard edges (800,240) to (740,690): no visible square, everything there darkened to about a third, only the thin blue moonlit door edge stays.
