@@ -12,18 +12,18 @@ S = [
  (2, "HERSIDE", "candle", 3.0, .55, [("L02", .15)], [("A", 0), ("B", ("word", "L02", 3, .35))]),
  (3, "NEDSEES", "candle", 3.6, .75, [("L03", .45)], [("A", 0), ("B", ("word", "L03", 1, -.15))]),
  (4, "HILL", "ship", 4.4, .55, [("L04", .75)], [("A", 0), ("B", ("word", "L04", 3, -.05))]),
- (5, "WAITED", "candle", 4.2, .5, [("L05", .35), ("L06", .3)], [("A", 0), ("B", ("line", "L06", -.12))]),
- (6, "TOLD", "candle", 4.4, .6, [("L07", .3), ("L08", 1.0)], [("A", 0), ("B", ("after", "L07", .3))]),
- (7, "CURTAIN", "candle", 6.6, 1.25, [("L09", .3), ("L10", .55)], [("A", 0), ("B", ("word", "L09", 2, -.1)), ("C", ("after", "L09", .3)), ("D", ("after", "L10", .1))]),
+ (5, "WAITED", "candle", 3.6, .5, [("L05", .35), ("L06", .3)], [("A", 0), ("B", ("line", "L06", -.12))]),
+ (6, "TOLD", "candle", 3.9, .6, [("L07", .3), ("L08", 1.0)], [("A", 0), ("B", ("after", "L07", .3))]),
+ (7, "CURTAIN", "candle", 6.0, 1.25, [("L09", .3), ("L10", .55)], [("A", 0), ("B", ("word", "L09", 2, -.1)), ("C", ("after", "L09", .3)), ("D", ("after", "L10", .1))]),
  (8, "WASHTUB", "day", 6.4, .95, [("L11", .55), ("L12", .5)], [("A", 0), ("B", ("after", "L11", .25)), ("C", ("word", "L12", 5, -.3))]),
- (9, "CONFESS", "candle", 7.4, .75, [("L13", .4), ("L14", .75)], [("A", 0), ("B", ("after", "L13", .3)), ("C", ("word", "L14", 3, -.35)), ("D", ("word", "L14", 6, -.1))]),
- (10, "LETSGO", "candle", 2.6, .4, [("L15", .4)]),
- (11, "FOREHEAD", "candle", 8.0, .7, [("L16", .5), ("L17", .75), ("L18", .7)], [("A", 0), ("B", ("line", "L17", -.4)), ("C", ("line", "L18", -.3))]),
+ (9, "CONFESS", "candle", 6.6, .75, [("L13", .4), ("L14", .75)], [("A", 0), ("B", ("after", "L13", .3)), ("C", ("word", "L14", 3, -.35)), ("D", ("word", "L14", 6, -.1))]),
+ (10, "LETSGO", "candle", 2.4, .4, [("L15", .3)]),
+ (11, "FOREHEAD", "candle", 7.0, .7, [("L16", .5), ("L17", .75), ("L18", .7)], [("A", 0), ("B", ("line", "L17", -.4)), ("C", ("line", "L18", -.3))]),
  (12, "THREAT", "candle", 4.6, 1.0, [("L19", .2)], [("A", 0), ("B", ("word", "L19", 4, -.12)), ("C", ("after", "L19", -.15))]),
  (13, "KISS", "candle", 4.6, .5, [("L20", 2.6)], [("A", 0), ("B", 1.35), ("C", ("line", "L20", -.2))]),
- (14, "DOORSTEP", "candle", 7.6, .8, [("L21", .7)], [("A", 0), ("B", ("word", "L21", 6, -.15)), ("C", ("word", "L21", 13, -.15))]),
+ (14, "DOORSTEP", "candle", 6.6, .8, [("L21", .7)], [("A", 0), ("B", ("word", "L21", 6, -.15)), ("C", ("word", "L21", 13, -.15))]),
  (15, "ABOARD", "ship", 4.2, .5, [("L22", .7), ("L23", .45)], [("A", 0), ("B", ("line", "L23", -.3))]),
- (16, "NOTJAMES", "ship", 5.0, .55, [("L24", .4), ("L25", 1.95)], [("A", 0), ("B", ("after", "L24", .15)), ("C", ("after", "L24", 1.05))]),
+ (16, "NOTJAMES", "ship", 4.8, .55, [("L24", .4), ("L25", 1.95)], [("A", 0), ("B", ("after", "L24", .15)), ("C", ("after", "L24", 1.05))]),
  (17, "MAST", "ship", 4.8, 1.1, [("L26", .8)], [("A", 0), ("B", ("after", "L26", -.35)), ("C", ("after", "L26", .55))]),
  (18, "FALLS", "deep", 3.2, .3, [("L27", .3)], [("A", 0), ("B", ("word", "L27", 6, -.1))]),
  (19, "TURNED", "candle", 4.4, .5, [("L28", .95)], [("A", 0), ("B", ("word", "L28", 3, -.1))]),
@@ -54,7 +54,7 @@ def take(i):   # -> dur, voiced runs, words (all relative to the take's start)
         x = a[c0*h:c1*h].astype(float); f = min(len(x), int(.008*r)); x[:f] *= np.linspace(0, 1, f)[:, None]; x[-f:] *= np.linspace(1, 0, f)[:, None]
         mp.append((p0/100, p1/100, t + (p0 - c0)/100)); parts.append(x); t += len(x)/r
         if q < len(seg) - 1:
-            orig = (seg[q+1][0] - p1) / 100; g = max(0.0, min(orig, (GAP.get(i, []) + [0.35]*9)[q]) - 0.13); parts.append(np.zeros((int(g*r), ch))); t += int(g*r)/r
+            orig = (seg[q+1][0] - p1) / 100; G = GAP.get(i, []); g = max(0.0, (G[q] if q < len(G) else min(orig, 0.35)) - 0.13); parts.append(np.zeros((int(g*r), ch))); t += int(g*r)/r
     y = np.concatenate(parts).astype(np.int16); o = wave.open(f"{OUT}/{i}.wav", "wb"); o.setnchannels(ch); o.setsampwidth(2); o.setframerate(r); o.writeframes(y.tobytes()); o.close()
     W = []
     raw = json.load(open(f"{SRC}/{i}.words.json"))

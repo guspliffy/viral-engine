@@ -7,7 +7,7 @@ import * as PR from "./legend-dl-props.mjs";
 import { faceTwo, seaEye } from "./folklore/cast/dl-heads.mjs";
 import { drawHand } from "./folklore/cast/bn-hands.mjs";
 import { floor } from "./legend-dl-out.mjs";
-const { M, R, S, Z, INK, K, lerp, clamp, sm, ss, spring, hit, shake, glow, shade, cam, rect, line, brush, fillP, mix, cv, form, clipTo } = DL, { P, WINDOW, JAMES0, JANE0, night, TABLE, LIGHT, pane, side, roomWide, knock, palmHand, WATER, eyeGlow } = PR;
+const { M, R, S, Z, INK, K, lerp, clamp, sm, ss, spring, hit, shake, glow, shade, cam, rect, line, brush, fillP, mix, cv, form, clipTo, hash } = DL, { P, WINDOW, JAMES0, JANE0, night, TABLE, LIGHT, pane, side, roomWide, knock, palmHand, WATER, eyeGlow } = PR;
 export const HAS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 const C = {}, skin = () => ({ f: M.skin, s: M.skinS, l: M.skinL });
 C[1] = (t, x) => {
@@ -88,6 +88,8 @@ C[8] = (t, x) => {
   if (x.framing === "B") return cam(pic, [540, lerp(960, 1230, ss(x.fu))], lerp(1.02, 1.16, ss(x.fu)));
   return cam(pic, [540, 1500], lerp(1.42, 1.72, x.fu)) + eyeGlow([540, 960], .2 * eo, 700) + shade(.55 * eo, [540, 960, 380, 1150], "#04100f");
 };
+// the shadow of his drowned hair creeps over the wall behind Tom: James is still at the window
+const hairShadow = (t, u) => `<g opacity=".5">${Array.from({ length: 11 }, (_, i) => { const y0 = 180 + 118 * i, L = (330 + 420 * hash(i * 2.7)) * (.55 + .65 * u), n = 7, pt = Array.from({ length: n }, (_, j) => { const v = j / (n - 1); return [1160 - L * v, y0 - 170 * v * v + (30 + 70 * v) * Math.sin(v * 5 - t * 1.6 + i * 1.7)]; }); return brush(pt, [70, 62, 50, 38, 26, 14, 2], "#3a1624"); }).join("")}</g>`;
 C[9] = (t, x) => {
   const cu = x.cue;
   if (x.framing === "A") {
@@ -95,18 +97,18 @@ C[9] = (t, x) => {
     const w = P({ who: "jane", x: 170, y: 1080, k: 420, yaw: 52, t, expr: "turnsCold", look: [.8, 0], legs: false }), T = P({ who: "tom", x: 905, y: 1010, k: 450, yaw: -46, pitch: 8, t, expr: "guilt", look: [-.4, .7], legs: false });
     return cam(pane(t, j.svg, { y1: 1980, x0: 60, x1: 1020 }) + w.svg + T.svg + night(.5, 540, 800, 1250) + glow(540, 1800, 800, "#ff9c40", .4), [540, 940], 1 + .05 * x.fu);
   }
-  if (x.framing === "B") { const T = P({ who: "tom", x: 540, y: 790, k: 640, yaw: 14, pitch: 6, t, expr: { from: "guilt", to: "broken", u: sm(1.0, 2.2, x.fs) }, talk: x.talk("L14", t), look: [-.2, .75], legs: false }); return cam(ST.wall(t) + ST.ripples(t, .34) + T.svg + glow(100, 1300, 900, "#ff9c40", .4) + night(.55, 540, 850, 1200), [540, 940], 1 + .1 * x.fu); }
+  if (x.framing === "B") { const T = P({ who: "tom", x: 540, y: 790, k: 640, yaw: 14, pitch: 6, t, expr: { from: "guilt", to: "broken", u: sm(1.0, 2.2, x.fs) }, talk: x.talk("L14", t), look: [-.2, .75], legs: false }); return cam(ST.wall(t) + ST.ripples(t, .34) + hairShadow(t, x.fu) + T.svg + glow(100, 1300, 900, "#ff9c40", .4) + night(.55, 540, 850, 1200), [540, 940], 1 + .1 * x.fu); }
   if (x.framing === "C") {
-    const T = P({ who: "tom", x: 730, y: 760, k: 480, yaw: -34, t, expr: "broken", talk: x.talk("L14", t), look: [-.8, .2], legs: false, hands: { L: { at: [440, 1290], z: 1, pose: "flat", aim: [-1, -.2, .2], palm: "up" }, R: { free: true } } }), w = P({ who: "jane", x: 180, y: 860, k: 470, yaw: 78, t, expr: "torn", tear: .6, look: [.7, 0], legs: false });
-    return cam(ST.wall(t) + ST.ripples(t, .32) + T.front + w.svg + T.hands + glow(540, 1700, 900, "#ff9c40", .42) + night(.5, 540, 850, 1200), [540, 940], 1.02 + .04 * x.fu);
+    const T = P({ who: "tom", x: 730, y: 760, k: 480, yaw: -34, t, expr: "broken", talk: x.talk("L14", t), look: [-.8, .2], legs: false, }), w = P({ who: "jane", x: 180, y: 860, k: 470, yaw: 78, t, expr: "torn", tear: .6, look: [.7, 0], legs: false });
+    return cam(ST.wall(t) + ST.ripples(t, .32) + T.svg + w.svg + glow(540, 1700, 900, "#ff9c40", .42) + night(.5, 540, 850, 1200), [540, 940], 1.02 + .04 * x.fu);
   }
   const c = sm(cu.crack9, cu.crack9 + .8, t), sh = shake(t, 8 * hit(t, cu.crack9, .4)), j = JAMES0(t, { look2: [-.2, .4], expr: "sure" });
   const T = P({ who: "tom", x: 860, y: 1230, k: 400, yaw: -150, t, legs: false }), w = P({ who: "jane", x: 250, y: 1080, k: 400, yaw: lerp(60, 118, sm(.2, .7, x.fs)), t, expr: "torn", tear: .8, legs: false });
   return cam(WINDOW(t, { out: j.svg, crack: c, sea: { fish: [] } }) + w.svg + T.svg + night(.5, 600, 700, 1150) + glow(540, 1800, 700, "#ff9c40", .3), [540, 900], 1.06 + .05 * x.fu, ...sh);
 };
 C[10] = (t, x) => {
-  const u = sm(x.cue.go10[0], x.cue.go10[1] + .2, t), j = JAMES0(t, { look2: [-.4, .5] }), fl = floor(1290, t);
-  const w = P({ who: "jane", x: lerp(610, 420, u), y: 830, k: 205, yaw: lerp(30, -150, sm(.0, .45, u)), pose: "walk", step: u * 2.2, t, expr: "torn", tear: .7 });
+  const u = sm(x.cue.go10[0] - .5, x.cue.go10[1] + .7, t), j = JAMES0(t, { look2: [-.4, .5] }), fl = floor(1290, t);
+  const w = P({ who: "jane", x: lerp(610, 420, u), y: 830, k: 205, yaw: lerp(30, -150, sm(.0, .85, u)), pose: "walk", step: u * 1.3, t, expr: "torn", tear: .7 });
   const T = P({ who: "tom", x: 860, y: 790, k: 215, yaw: -44, t, expr: "broken", look: [-.7, .1], hands: { L: { at: [748, 1090 - 10 * u], z: .4, pose: "flat", aim: [-1, 0, .1], palm: "up" }, R: { free: true } } });
   return cam(roomWide(t, { out: j.svg, crack: 1, wx: 330, wy: 660, z: .56 }) + fl + glow(330, 1330, 420, S.bright, .3, .3) + T.svg + w.svg + ST.ripples(t, .12) + night(.6, 470, 860, 1100), [500, 940], 1.12 + .08 * x.fu);
 };
