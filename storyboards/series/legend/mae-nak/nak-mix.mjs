@@ -105,6 +105,7 @@ joint(S(2, 0.27), -11, 1, 0.1, 1.15); hit("joint2", S(2, 0.27)); one("bone-crack
 // ==== 3: the gust throws the shutters open; the night comes in; the graves; the tiny hand; her arm goes, joint after joint; BANG
 lamp(S(3), Q.grave3, -44); one("wind-gust", Q.gust3, -7, 1.5, { fo: 0.9 }); one("shutters", Q.gust3 + 0.1, -6, 1.0, { take: 2, fo: 0.4 }); one("shutters", Q.gust3 + 0.16, -10, 0.7, { take: 0, p: 0.4, pre: rate(0.9) }); hit("gust3", Q.gust3 + 0.1);
 to("bed"); bed([["iz-nightwind", 0]], Q.gust3 + 0.3, Q.close3 + 0.92, -31, { pre: "highpass=f=140,", fi: 0.6, fo: 0.05, p: 0.2 }); bed([["wind-grass", 0]], Q.grave3, Q.hand3, -34, { fi: 0.05, fo: 0.05 }); to("re");
+one("bone-crack", 1.4, -19, 0.3, { take: 1, pre: rate(0.8) }); one("bone-crack", Q.stare12 + 0.35, -18, 0.3, { take: 2, pre: rate(0.75) });   // her jaw falls
 one("dry-rustle", Q.grave3 + 0.2, -15, 1.4, { on: true, fi: 0.2, fo: 0.3 }); [0.55, 1.0, 1.4].forEach((d, i) => one("bone-crack", Q.grave3 + d, -17 + i, 0.3, { take: i, pre: rate(0.95) }));   // the shadow of her hand
 cloth(Q.hand3 + 0.08, -19, 1, 0.5); one("bone-crack", Q.hand3 + 0.45, -16, 0.3, { take: 0, pre: rate(1.7) }); breath("s2-scared", 2, Q.hand3 + 0.55, -22, 0.5, { p: -0.3 });
 [0.06, 0.24, 0.42, 0.56].forEach((d, i) => joint(Q.close3 + d, -10 + i, i, 0.1 + 0.15 * i, 0.95)); hit("joint3", Q.close3 + 0.06);
