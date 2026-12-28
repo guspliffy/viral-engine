@@ -13,7 +13,7 @@ import * as H from "./fs-heads.mjs";
 import { logArm, logLeg } from "../../limbs.mjs";
 const { cv, curve, brush, brushD, fillP, line, oval, clipTo, along, mix, lerp, clamp, hash, uid, R1, R2, ss, glow, L2, D2R, INK, L, Y, shp, tube, hand } = F;
 export const P0 = {   // half shoulder, jacket length, half hem, sleeve widths, arm lengths
-  jun: { S: 1.45, L: 4.4, W: 1.62, sl: [1.0, 1.55, 2.45], neck: 1.55, hs: .92 }, bro1: { S: 1.62, L: 4.5, W: 1.6, sl: [.95, .95, 1.1], neck: 1.55, vest: 1, hs: .95 }, bro2: { S: 1.52, L: 4.4, W: 1.55, sl: [.95, .95, 1.05], neck: 1.55, vest: 1, hs: .93 },
+  jun: { S: 1.3, L: 4.3, W: 1.5, sl: [1.0, 1.55, 2.45], neck: 1.55, hs: .92 }, bro1: { S: 1.62, L: 4.5, W: 1.6, sl: [.95, .95, 1.1], neck: 1.55, vest: 1, hs: .95 }, bro2: { S: 1.52, L: 4.4, W: 1.55, sl: [.95, .95, 1.05], neck: 1.55, vest: 1, hs: .93 },
   father: { S: 1.8, L: 4.9, W: 1.75, sl: [1.1, 1.05, 1.15], neck: 1.55, vest: 1, belt: 1, hs: 1.1 }, mother: { S: 1.55, L: 2.7, W: 1.5, sl: [1.0, 1.25, 1.15], neck: 1.55, skirt: 1, hs: .88 }, girl: { S: 1.02, L: 1.75, W: 1.0, sl: [.72, .85, 1.0], neck: 1.36, skirt: 1, hs: .66 },
 };
 const skin = (who) => (who === "girl" ? ["gi", "giS"] : who === "mother" ? ["mo", "moS"] : who === "father" ? ["fa", "faS"] : ["jun", "junS"]).map((c) => Y[c]);
