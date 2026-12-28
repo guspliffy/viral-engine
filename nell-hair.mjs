@@ -211,7 +211,7 @@ function drop(p,amount,low,phase){
   })
   return q.map(([x,y,w],i)=>{
     const j=i/2,f=amount*ss(3,6,j)
-    return [x+f*(x*.2*Math.abs(low)+low*(95*ss(150,750,y)+95*ss(560,1000,y))+ss(3,5,j)*(48+13*sin(phase))*sin(y/82+x/230+.6*sin(phase))),
+    return [x+f*(x*.2*Math.abs(low)+low*(95*ss(150,750,y)+95*ss(560,1000,y))+ss(3,5,j)*(48+34*(1-Math.abs(low))+13*sin(phase))*sin(y/82+x/230+.6*sin(phase))),
       y-f*ss(500,1100,y)*Math.abs(low)*(95+75*sin(phase*1.7)),w*(1-.5*f*ss(.55,1,i/(q.length-1)))]
   })
 }
@@ -273,9 +273,12 @@ function strand(c,s,guide,row,index){
         y*.88-47-87*ss(375,810,y)+crown*(.00054*x*x-78),w*1.22]
     })
   }else if(c.o.cascade){
-    wave=wave.map(([x,y,w])=>[x+c.o.cascade*ss(110,998,y)*(201+57*sin(y/95)+.09*x),
-      y+c.o.cascade*(ss(270,1500,y)*653+ss(944,1633,y)*(187+99*sin(phase))),
-      w*(1+.14*c.o.cascade*ss(220,690,y))])
+    wave=wave.map(([x,y,w])=>{
+      // The longer fall keeps its long waves.
+      const Y=y+c.o.cascade*(ss(270,1500,y)*653+ss(944,1633,y)*(187+99*sin(phase)))
+      return [x+c.o.cascade*(ss(110,998,y)*(201+57*sin(y/95)+.09*x)+ss(420,760,Y)*74*sin(Y/88+x/230+.6*sin(phase))),
+        Y,w*(1+.14*c.o.cascade*ss(220,690,y))]
+    })
   }
   return trail(c,wave,seed)
 }

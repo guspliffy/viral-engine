@@ -27,6 +27,12 @@ Eyes sit where they are now, .42 k apart, middle .47 k below the crown. The whit
 - **One old fault in the hair:** when the head rolls past 65 degrees to either side (see roll -75), the front lock over the brow is cut off in a straight line. It should slide behind the temple with a round edge.
 - The sockets stay violet in every face. No red eyes, no lines like a mask, nothing cute.
 
+## Three faults of the body poses, last
+Do these after the faces, all in one step; everything else in the poses stays as it is.
+- **bend at .3 to .6** (`out/moves.jpg`, pictures "bend 0.30" and "bend 0.55"): the chest squashes flat, the neck opening lies on top of the blouse and the collar gapes like a mouth. She must fold like a body: first the hips go back and the chest leans towards us, foreshortened but round, neck stump and collar stay one piece and tip forward together; the black opening turns from above, to the front, to below. The hanging head keeps in front of the sleeve or behind it, never half and half on her face.
+- **lift** (from behind): the sleeves come out from behind the back at 419,622 and 665,650 like stuck on. The sleeve must grow out of the shoulder seam: one outline from the neckline over the shoulder into the raised sleeve, two or three folds running into the armpit, as in `ref/13-from-behind.jpg`. The hair in her hands is round on top, not pointed.
+- **hug, grip hand**: her right thumb is a spur at 398,1158. A gripping hand: thumb and fingers form a C with an opening of .17 k, so that his wrist fits in between; the thumb is drawn in `hands`. The hole between chest and right sleeve at 448,638 closes: the sleeve lies against the chest down to y 700.
+
 The paintings were made quickly: in `side` the skin is smoother, in the lying ones the ribbon starts at the neck too thick. Where they contradict her painted head in `ref/1-upright.jpg`, that one is right.
 
 ## What I will look at
@@ -36,4 +42,4 @@ The paintings were made quickly: in `side` the skin is smoother, in the lying on
 4. Eyes: what is tender in her and what frightens is in them. Lids, iris and wetness belong together, drawn with the care of the present ones.
 
 ## How to work
-The paintings and the present state are attached; they need no second look. Write all faces completely, then `node shoot.mjs faces`: one Chrome start, `out/faces-all.jpg` (paintings beside yours) and `out/faces-moves.jpg` (16 in-between pictures). Collect all faults, fix them in one step, take the pictures a second time, fix what is clearly wrong, `node shoot.mjs check`, stop. Not more than two rounds of pictures: afterwards we look and write you one exact list. Say in five lines what is not right yet and in which picture.
+The paintings and the present state are attached; they need no second look. Write all faces completely, then `node shoot.mjs faces`: one Chrome start, `out/faces-all.jpg` (paintings beside yours) and `out/faces-moves.jpg` (16 in-between pictures). For the three body faults take `node shoot.mjs poses` once, together with the second round. Collect all faults, fix them in one step, take the pictures a second time, fix what is clearly wrong, `node shoot.mjs check`, stop. Not more than two rounds of pictures: afterwards we look and write you one exact list. Say in five lines what is not right yet and in which picture.
