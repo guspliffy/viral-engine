@@ -1,0 +1,22 @@
+const L=[1100,1300],lt={from:L,a:1};
+const T=(cx,cy,s,g,ox=540,oy=960,r=0)=>`<g transform="translate(${ox} ${oy}) rotate(${r}) scale(${s}) translate(${-cx} ${-cy})">${g}</g>`;
+const all=(R)=>R.back+(R.mid??'')+(R.tv??'')+(R.chairFront??'');
+const DEF=(g)=>(g.match(/<defs>[\s\S]*?<\/defs>/g)??[]).join('');
+let ci=0;const CL=(y,g)=>{const i='cl'+(ci++);return `<defs><clipPath id="${i}"><rect x="-300" y="-900" width="1700" height="${y+900}"/></clipPath></defs><g clip-path="url(#${i})">${g}</g>`;};
+const n4=(n)=>n.back+n.front+n.head+n.hands;
+export const STAGE={
+ s27a:({jackHead,nell,RM})=>{const R=RM.room('behindChair',{t:0});const n=nell({x:520,y:2760,k:410,yaw:0,pose:'stand',lean:6,handL:{at:[640,1390],pose:'pull'},handR:{at:[400,1390],pose:'pull'},head:{mode:'on',tilt:6,pitch:14,face:'cry',tear:{eye:'R',run:.5},look:[540,1300]},light:lt,t:0});const H=jackHead({x:540,y:1290,k:420,yaw:180,pitch:0,roll:8,mode:'tv',expr:'asleep',light:-1});return R.back+n4(n)+(R.mid??'')+H.back+H.front+(R.chairFront??'');},
+ s27b:({nell,RM})=>{const R=RM.room('behindChair',{t:0});const n=nell({x:540,y:7000,k:1200,yaw:0,pose:'stand',handL:null,handR:null,head:{mode:'on',tilt:10,face:'cry',look:[540,2300]},light:lt,t:0});return R.back+n4(n);},
+ s28a:({jackAll,nellHead,RM})=>{const R=RM.room('carpetLow',{t:0});const h=nellHead({x:800,y:1010,k:250,yaw:10,tilt:-65,hair:'floor',hairOver:.2,face:'tired',lids:.4,ribbon:'none',ground:1100,light:lt,t:0});const j=jackAll({x:250,y:2420,k:640,pose:'stand',handL:{at:[340,1380],pose:'collar'}},{expr:'frightened',yaw:30});return all(R)+h.back+h.front+j.svg;},
+ s29:({nellHead,RM})=>{const R=RM.room('carpetLow',{t:0});const h=nellHead({x:540,y:980,k:840,yaw:8,tilt:-65,hair:'floor',hairOver:.15,face:'tired',talk:.2,look:[900,200],ribbon:'none',ground:1290,light:lt,t:0});return T(540,1150,1.25,all(R))+h.back+h.front;},
+ s28b:({jack,nellHead,RM})=>{const R=RM.room('carpetLow',{t:0});const h=nellHead({x:400,y:900,k:620,yaw:14,tilt:-65,hair:'floor',hairOver:.1,face:'tired',lids:.45,ribbon:'none',ground:1130,light:lt,t:0});
+  const at=[720,1170],j=jack({x:at[0],y:at[1]+900,k:860,pose:'stand',mode:'tv',handR:{at,pose:'pull'},handL:{at:[4000,at[1]],pose:'limp'}});
+  return T(540,1000,1.15,all(R))+h.back+h.front+`<g transform="rotate(-40 ${at[0]} ${at[1]})">${DEF(j.back+j.front)}${j.hands}</g>`;},
+ s30b:({jack,nellHead,RM})=>{const R=RM.room('carpetLow',{t:0});const h=nellHead({x:230,y:1000,k:900,yaw:14,tilt:-65,hair:'floor',hairOver:.1,face:'tired',ribbon:'none',ground:1330,light:lt,t:0});
+  const hand=(side,at,rot,k=860)=>{const o=side==='L'?{handL:{at,pose:'pull'},handR:{at:[-3000,at[1]],pose:'limp'}}:{handR:{at,pose:'pull'},handL:{at:[4000,at[1]],pose:'limp'}};const j=jack({x:at[0],y:at[1]+900,k,pose:'stand',mode:'tv',...o});return `<g transform="rotate(${rot} ${at[0]} ${at[1]})">${DEF(j.back+j.front)}${j.hands}</g>`;};
+  return T(540,1150,1.25,all(R),540,960,8)+h.back+h.front+hand('R',[640,1350],-28)+hand('L',[850,1360],60);},
+ s31:({jackAll,RM})=>{const R=RM.room('chairNear',{t:0});const j=jackAll({x:540,y:1690,k:420,pose:'kneel'},{expr:'screaming',pitch:-12});return T(540,960,1.05,all(R),540,960,2)+j.svg;},
+ s32b:({nellHead,RM})=>{const R=RM.room('carpetLow',{t:0});const h=nellHead({x:540,y:900,k:1250,yaw:8,tilt:-67,hair:'floor',hairOver:.1,face:'dead',look:[300,2300],ribbon:'none',ground:1330,light:lt,t:0});return T(540,1150,1.25,all(R))+h.back+h.front;},
+ s33:({jackAll,nell,RM})=>{const R=RM.room('chairNear',{t:0});const n=nell({x:540,y:1900,k:330,pose:'hug',handL:{at:[690,1010],pose:'pull'},handR:{at:[400,1010],pose:'pull'},head:'off',light:lt,t:0});const j=jackAll({x:545,y:1500,k:400,pose:'floor'},{expr:'frightened',roll:14,talk:.4});return all(R)+n.back+n.front+j.svg+n.hands;},
+ s34:({jack,jackHead,nell,nellHead,RM})=>{const R=RM.room('whole',{t:0});const n=nell({x:490,y:1500,k:190,pose:'hug',handL:{at:[580,896],pose:'pull'},handR:{at:[429,896],pose:'pull'},head:'off',light:lt,t:0});const j=jack({x:505,y:1234,k:225,pose:'floor',mode:'tv'});const H=jackHead({x:j.at.headAt[0],y:j.at.headAt[1],k:215,yaw:14,pitch:-14,mode:'tv',expr:'frightened',light:-1});const h=nellHead({x:430,y:1570,k:400,yaw:30,tilt:-70,hair:'floor',hairOver:.1,face:'tender',look:[520,750],ribbon:'none',ground:1700,light:lt,t:0});return T(320,640,2.2,R.back+(R.mid??''),400,800)+T(1000,640,1.7,R.tv??'',960,960)+n.back+n.front+j.back+j.front+H.back+H.front+j.hands+n.hands+h.back+h.front;},
+};
