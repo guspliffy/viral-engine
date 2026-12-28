@@ -34,3 +34,21 @@ Moments shared with the sound come only from `marks`. No number typed twice.
 - 33, 34 (k9): x 490, y 1500, k 190, pose hug, handL [580,896] pull, handR [429,896] pull, head off; her hands sit at the ends of the knot.
 - In every moving shot pass `past`, or hair and hem stand still. Her dress has no flowers although the paintings show some: decided, stays plain.
 Only job T touches board.mjs. After T, the producer looks at seconds 0 to 4 before a to h start. Then two jobs at a time.
+
+## T2. Shots 1 to 3 and the finish, one edit and one look: OWN board.mjs, legend-gr-scene-t.mjs
+Shots 1 and 2 are good, keep places, hands, pulls, late head and camera. Only this changes:
+1. **Finish, tried out and measured. Target: `design/bar/shot1-finish-target.jpg`, right half.** Replace `paperOverlay` (the single dots) with these layers over the finished picture, in this order, one time per picture:
+   a) full rect #f4e6df, mix-blend-mode multiply;
+   b) in a group with mix-blend-mode overlay, two rects filled with two patterns: tile A 128 by 128 with 1500 strokes, tile B 178 by 178 with 2600 strokes. Each stroke: seeded random place, seeded random direction, length 1.6 to 4.2, one decimal. A quarter each: black width 1.3 opacity .20 · black 1.3 opacity .12 · white 1.2 opacity .16 · white 1.2 opacity .10. Overlay leaves black black, so no stars in the dark. Same strength everywhere, no mask for faces, only the glass of the set is left out;
+   c) full rect #7a4f8c at opacity .15, soft-light;
+   d) mood tv only: radial light at the set (`R.at.tvLight.from`), radius 560: #6f9ae8 .55 · 45 % #4a6fc0 .22 · edge #26407c 0, mix-blend-mode screen, times the flicker; it lies under the glass and frame of the set, so the frame stays dark.
+   The patterns move with the camera only when it moves (as now). Build the strokes once per process. Edge shade stays.
+2. **Shot 1, order of layers:** the set stands BEHIND him: room, chair back, Nell's body, SET, then the right chair arm, then Jack, then her hands. The right chair arm is missing: like the left one, mirrored, front from 830,1700 to 1080,1920, top edge from 800,1690 over 900,1650 to 1080,1640, bright blue edge #a9c8f5 on top. His left hand lies on it, nothing in front of his hand, no leg of the set in the picture.
+3. **Shot 1:** the dark open triangle between his left cuff and the trousers (690,1650) is filled with shirt.
+4. **Shot 1, pulls end at .45**, shot 2 starts exactly in that state (same knot height, same head) and goes to 1.0; three quarters of the climb between `knot2` and the end of the shot, not all in the first half second.
+5. **Shot 2, end:** her face stops 70 px higher and 30 px further right, so that tie and knot stay free and her chin doesn't touch her wrist; her hair falls beside the tie.
+6. **Shot 3, new arrangement: his own eyes.** No Jack in the picture at all, no head, no chest. We look up at her out of his chair.
+   Nell stands left: her face at 330,700, k 342, looks down at US, mouth closed in a small smile before and after the line. Right hand under her chin as now. Her LEFT arm reaches down towards us and leaves the picture at the bottom at 520,1920 (she is at his tie).
+   The room view moves 235 px to the right, so that red wall fills the picture from 420 to 1080 and the door frame is gone.
+   **The shadow is the picture:** draw it once (not through the room and again in the scene). Colour #2a0911, opacity .72, soft red wall light round it, never black. 1.25 times her size, standing right of her: neck stump clear and empty at 770,430, shoulders below it; the ribbon runs from the neck to the hanging head; head sideways, middle at 960,690, k 300, hair hanging down from it; at least 45 px of bright red wall between head and shoulder and round the stump. It swings as now. Check at thumbnail size: somebody who doesn't know the story sees a woman and the shadow of a woman without a head on her neck.
+7. Weight per picture under 900 KB; draw the shadow with `flat` and without strands.

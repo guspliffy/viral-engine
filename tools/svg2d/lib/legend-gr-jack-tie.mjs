@@ -1,554 +1,748 @@
-// Jack's dark green tie and slipping head (B2). Independent of any body file.
-import { head as jackHead, skinOf } from "./legend-gr-jack2.mjs";
+// Jack's slipping head and torn tie (B3) built directly on legend-gr-jackbody.mjs.
+import { jack } from "./legend-gr-jackbody.mjs";
+import { rig } from "./legend-gr-jack-parts/jack-rig.mjs";
+import { colours } from "./legend-gr-jack-parts/jack-pal.mjs";
+import { drawTie } from "./legend-gr-jack-parts/jack-tie.mjs";
+import { head as jackHead, JACK_MOODS } from "./legend-gr-jack2.mjs";
 
 export const TIE_PAL = {
-  lit: "#1f5a48",
-  mid: "#17473a",
-  shd: "#123a30",
+  lit: "#1e5645",
+  mid: "#154236",
+  shd: "#0f3028",
   deep: "#0b241d",
-  rimTv: "#428473",
-  rimWarm: "#337562",
+  rimTv: "#a9c8f5",
+  rimWarm: "#2c6c56",
   ink: "#141116",
-  gapBg: "#060407",
-  gapRim: "#781c24",
-  gapRimHi: "#a32833",
+  gapBg: "#080509",
+  gapRim: "#5a1418",
+  gapRimHi: "#7a2026",
 };
 
 const clamp = (v, lo = 0, hi = 1) => (v < lo ? lo : v > hi ? hi : v);
 const lerp = (a, b, t) => a + (b - a) * t;
 const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t); };
-const bez1 = (p0, p1, p2, p3, t) => {
-  const m = 1 - t;
-  return m * m * m * p0 + 3 * m * m * t * p1 + 3 * m * t * t * p2 + t * t * t * p3;
-};
 const f = (n) => String(Math.round(n * 10) / 10);
-const ptStr = (p) => `${f(p[0])},${f(p[1])}`;
+const ptS = (p) => `${f(p[0])},${f(p[1])}`;
 const vSub = (a, b) => [a[0] - b[0], a[1] - b[1]];
 const vAdd = (a, b) => [a[0] + b[0], a[1] + b[1]];
 const vMid = (a, b) => [(a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5];
 const vLen = (a) => Math.hypot(a[0], a[1]) || 1;
 const vNorm = (a) => { const l = vLen(a); return [a[0] / l, a[1] / l]; };
-const rotAround = (p, c, a) => {
-  const dx = p[0] - c[0], dy = p[1] - c[1], ca = Math.cos(a), sa = Math.sin(a);
+const rotPt = (p, c, rad) => {
+  const dx = p[0] - c[0], dy = p[1] - c[1], ca = Math.cos(rad), sa = Math.sin(rad);
   return [c[0] + dx * ca - dy * sa, c[1] + dx * sa + dy * ca];
 };
 
-// Monotone piecewise cubic for smooth tear progression: .6 -> .52 (mid), .85 -> .84, .95 -> .99
-const TEAR_KNOTS = [[0, 0], [0.25, 0.19], [0.6, 0.52], [0.85, 0.84], [0.95, 0.99], [1, 1]];
-function tearCutFrac(torn) {
-  const t = clamp(torn);
-  for (let i = 0; i < TEAR_KNOTS.length - 1; i++) {
-    const [x0, y0] = TEAR_KNOTS[i], [x1, y1] = TEAR_KNOTS[i + 1];
-    if (t <= x1) {
-      const u = (t - x0) / (x1 - x0);
-      return lerp(y0, y1, u * u * (3 - 2 * u));
+// Monotone cubic Hermite (Fritsch-Carlson) for C1 smooth curves through exact B3 knots
+function pchip(knots, x) {
+  const n = knots.length;
+  if (x <= knots[0][0]) return knots[0][1];
+  if (x >= knots[n - 1][0]) return knots[n - 1][1];
+  const h = [], d = [];
+  for (let i = 0; i < n - 1; i++) { h.push(knots[i + 1][0] - knots[i][0]); d.push((knots[i + 1][1] - knots[i][1]) / h[i]); }
+  const m = [d[0]];
+  for (let i = 1; i < n - 1; i++) {
+    if (d[i - 1] * d[i] <= 0) m.push(0);
+    else { const w1 = 2 * h[i] + h[i - 1], w2 = h[i] + 2 * h[i - 1]; m.push((w1 + w2) / (w1 / d[i - 1] + w2 / d[i])); }
+  }
+  m.push(d[n - 2]);
+  for (let i = 0; i < n - 1; i++) {
+    if (x <= knots[i + 1][0]) {
+      const t = (x - knots[i][0]) / h[i], t2 = t * t, t3 = t2 * t;
+      return (2 * t3 - 3 * t2 + 1) * knots[i][1] + (t3 - 2 * t2 + t) * h[i] * m[i] + (-2 * t3 + 3 * t2) * knots[i + 1][1] + (t3 - t2) * h[i] * m[i + 1];
     }
   }
-  return 1;
+  return knots[n - 1][1];
 }
 
-// Deterministic loose thread descriptors across blade width u in [0.03..0.95]
-// 14 threads have u <= 0.52 (12..16 at torn=.6), lengths 15..45 px at k=380;
-// upper & lower threads curl outward/leftward so the 3 holding threads at .95 read with 100% clarity
+// Exact jaw & cheek outline from legend-gr-jack2.mjs (JACK_G.skin[0] front, skin[1] 3/4)
+const SKIN0_H = [[.18, -.35], [.268, -.255], [.288, -.11], [.282, .0], [.284, .085], [.272, .185], [.256, .275], [.232, .352], [.15, .448], [.076, .506], [0, .515]];
+const SKIN0 = [...SKIN0_H, ...SKIN0_H.slice(0, -1).reverse().map(([x, y]) => [-x, y])];
+const SKIN1 = [[.254, -.31], [.328, -.25], [.344, -.13], [.32, -.02], [.334, .075], [.322, .17], [.308, .265], [.292, .344], [.264, .426], [.202, .494], [.108, .518], [-.048, .472], [-.172, .37], [-.21, .165], [-.194, -.06], [-.05, -.31]];
+
+function sampleJawCheek(yaw = 0) {
+  const s = yaw < 0 ? -1 : 1, a = clamp(Math.abs(yaw) / 45);
+  const raw = [];
+  if (a < 0.02) {
+    for (let i = 2; i <= SKIN0.length - 3; i++) raw.push(SKIN0[i]);
+  } else {
+    // Interpolate lower contour between front (SKIN0 indices 2..18) and 3/4 (SKIN1 indices 2..14)
+    const n = 13;
+    for (let i = 0; i < n; i++) {
+      const p0 = SKIN0[2 + Math.round((i / (n - 1)) * 16)];
+      const p1 = SKIN1[2 + i];
+      raw.push([lerp(p0[0], p1[0] * s, a), lerp(p0[1], p1[1], a)]);
+    }
+  }
+  const pts = [];
+  for (let i = 0; i < raw.length - 1; i++) {
+    for (let u = 0; u < 5; u++) pts.push([lerp(raw[i][0], raw[i + 1][0], u / 5), lerp(raw[i][1], raw[i + 1][1], u / 5)]);
+  }
+  pts.push(raw[raw.length - 1]);
+  return pts;
+}
+
+const xformJaw = (pts, hx, hy, k, deg) => {
+  const r = deg * Math.PI / 180, ca = Math.cos(r), sa = Math.sin(r);
+  return pts.map(([x, y]) => [hx + (x * ca - y * sa) * k, hy + (x * sa + y * ca) * k]);
+};
+
+// Exact B3 rolling knots: slip -> dRoll (deg) and slip -> dx (in k)
+const ROLL_KNOTS = [[0, 0], [0.2, 9], [0.4, 24], [0.6, 44], [0.8, 64], [1, 82]];
+const DX_KNOTS = [[0, 0], [0.2, 0.05], [0.4, 0.14], [0.6, 0.30], [0.8, 0.46], [1, 0.58]];
+const TEAR_KNOTS = [[0, 0], [0.25, 0.19], [0.6, 0.50], [0.85, 0.667], [0.95, 1], [1, 1]];
+
+// 14 threads in u <= 0.50 (half up from lower edge, half down from upper), lengths 15..45 px at k=380,
+// each with a distinct bend, every 3rd ending in a loose open curl (never rings, never a side tuft)
 const THREADS = [
-  { u: 0.03, side: -1, len: 39, dir: -1, curl: 1.15, sway: -22, tone: "shd" },
-  { u: 0.06, side: 1, len: 29, dir: -1, curl: 0.95, sway: -20, tone: "mid" },
-  { u: 0.10, side: -1, len: 44, dir: -1, curl: 1.25, sway: -16, tone: "mid" },
-  { u: 0.14, side: 1, len: 21, dir: -1, curl: 0.90, sway: -15, tone: "shd" },
-  { u: 0.18, side: -1, len: 31, dir: 1, curl: 1.0, sway: -12, tone: "lit" },
-  { u: 0.22, side: 1, len: 41, dir: -1, curl: 1.2, sway: -14, tone: "mid" },
-  { u: 0.26, side: -1, len: 18, dir: -1, curl: 0.85, sway: -8, tone: "shd" },
-  { u: 0.30, side: 1, len: 45, dir: -1, curl: 1.25, sway: -10, tone: "lit" },
-  { u: 0.34, side: -1, len: 27, dir: 1, curl: 0.95, sway: -6, tone: "mid" },
-  { u: 0.38, side: 1, len: 32, dir: -1, curl: 1.05, sway: -8, tone: "shd" },
-  { u: 0.42, side: -1, len: 40, dir: -1, curl: 1.15, sway: -4, tone: "mid" },
-  { u: 0.45, side: 1, len: 20, dir: 1, curl: 0.9, sway: -6, tone: "lit" },
-  { u: 0.48, side: -1, len: 33, dir: 1, curl: 1.05, sway: -5, tone: "mid" },
-  { u: 0.51, side: 1, len: 16, dir: -1, curl: 0.85, sway: -5, tone: "shd" },
-  { u: 0.55, side: -1, len: 32, dir: -1, curl: 1.1, sway: -10, tone: "lit" },
-  { u: 0.59, side: 1, len: 24, dir: -1, curl: 0.95, sway: -10, tone: "mid" },
-  { u: 0.72, side: -1, len: 19, dir: -1, curl: 0.9, sway: -9, tone: "shd" },
-  { u: 0.86, side: 1, len: 22, dir: 1, curl: 0.95, sway: 12, tone: "lit" },
+  { u: 0.035, side: -1, len: 34, lean: -0.24, bend: -9, curl: 0, tone: "mid" },
+  { u: 0.070, side: 1, len: 26, lean: 0.16, bend: 7, curl: 0, tone: "hi" },
+  { u: 0.105, side: -1, len: 43, lean: 0.08, bend: -11, curl: 1, tone: "lit" },
+  { u: 0.140, side: 1, len: 19, lean: -0.20, bend: 6, curl: 0, tone: "hi" },
+  { u: 0.175, side: -1, len: 29, lean: 0.22, bend: 9, curl: 0, tone: "hi" },
+  { u: 0.212, side: 1, len: 41, lean: -0.10, bend: -10, curl: -1, tone: "lit" },
+  { u: 0.248, side: -1, len: 16, lean: -0.14, bend: 5, curl: 0, tone: "mid" },
+  { u: 0.285, side: 1, len: 45, lean: 0.18, bend: 12, curl: 0, tone: "hi" },
+  { u: 0.322, side: -1, len: 31, lean: -0.22, bend: -8, curl: 1, tone: "hi" },
+  { u: 0.358, side: 1, len: 22, lean: 0.12, bend: -6, curl: 0, tone: "lit" },
+  { u: 0.394, side: -1, len: 38, lean: 0.17, bend: 10, curl: 0, tone: "mid" },
+  { u: 0.428, side: 1, len: 36, lean: -0.16, bend: -9, curl: -1, tone: "hi" },
+  { u: 0.460, side: -1, len: 24, lean: -0.08, bend: 7, curl: 0, tone: "lit" },
+  { u: 0.490, side: 1, len: 17, lean: 0.23, bend: -5, curl: 0, tone: "hi" },
+  { u: 0.545, side: -1, len: 28, lean: -0.18, bend: 8, curl: 1, tone: "mid" },
+  { u: 0.598, side: 1, len: 23, lean: 0.15, bend: -7, curl: 0, tone: "hi" },
+  { u: 0.648, side: -1, len: 19, lean: -0.12, bend: 6, curl: 0, tone: "lit" },
 ];
-const HOLD_U = [0.64, 0.79, 0.93]; // Three clear holding threads at torn=.95
+const HOLD_U = [0.54, 0.73, 0.91]; // Three unmistakable taut holding threads at torn = .95
 
-function resolveLight(light, mode) {
-  if (typeof light === "string") mode = light;
-  const dir = light && Array.isArray(light.dir) ? light.dir : null;
-  const side = dir ? (dir[0] >= 0 ? 1 : -1) : (light?.side ?? 1);
-  const strength = clamp(light?.strength ?? (mode === "tv" ? 0.95 : 0.75));
-  const rim = light?.color || (mode === "tv" ? TIE_PAL.rimTv : TIE_PAL.rimWarm);
-  return { side: side >= 0 ? 1 : -1, strength, rim };
+function evalPolyY(surf, x) {
+  if (x <= surf[0][0]) return surf[0][1];
+  for (let i = 0; i < surf.length - 1; i++) {
+    if (x <= surf[i + 1][0]) {
+      const t = (x - surf[i][0]) / ((surf[i + 1][0] - surf[i][0]) || 1);
+      return lerp(surf[i][1], surf[i + 1][1], t);
+    }
+  }
+  return surf[surf.length - 1][1];
 }
 
-export function slipPose(o) {
-  const collarL = o.collarL, collarR = o.collarR;
-  const head0 = o.head || o.headCenter;
-  const k = o.k ?? 380, sc = k / 380;
-  const slip = clamp(o.slip ?? 0);
-  const cm = vMid(collarL, collarR);
-  const cw = Math.max(20 * sc, vLen(vSub(collarR, collarL)));
-  const uC = vNorm(vSub(collarR, collarL)); // points to HIS left (viewer right when front)
+// Resolve body options from either B3 body call or legacy B2 collar/knot/head call
+function resolveBodyOpts(o) {
+  const slip = clamp(o.slip ?? 0), torn = clamp(o.torn ?? 0);
+  const k = o.k ?? 380;
+  const pose = o.pose ?? (o.collarL && !o.x ? "stand" : "stand");
+  const mode = o.mode ?? o.headOpts?.mode ?? (pose === "chair" ? "tv" : "tv");
+  let x = o.x, y = o.y;
+  if (x == null || y == null) {
+    if (o.collarL && o.collarR) {
+      const cm = vMid(o.collarL, o.collarR);
+      x = x ?? cm[0];
+      y = y ?? cm[1] + (pose === "chair" ? 540 : 655) * (k / 380);
+    } else {
+      x = x ?? (pose === "chair" ? 560 : 540);
+      y = y ?? (pose === "chair" ? 1800 : 1200);
+    }
+  }
+  const tight = o.tight ?? 0.5;
+  const baseTie = o.tie || {};
+  const pull = baseTie.pull ?? clamp((tight - 0.5) * 0.7, 0, 1);
+  // Deterministic unique t-tag per (slip, torn) so SVG clipPath IDs inside jack() never collide on sheets
+  const tTag = (o.t ?? 0) + Math.round(slip * 1000) * 0.13 + Math.round(torn * 1000) * 1.71;
+  return {
+    ...o, pose, x, y, k, mode,
+    yaw: o.yaw ?? o.headOpts?.yaw ?? 0,
+    wear: o.wear ?? "shirt",
+    light: o.light && typeof o.light === "object" && "from" in o.light ? o.light : { a: mode === "morning" ? 0 : 1, from: [o.light?.side < 0 ? -1 : 1, 0] },
+    tie: { ...baseTie, on: true, pull },
+    t: tTag,
+  };
+}
+
+// Build exact collar rim + left collar wing + left shoulder support geometry in screen px from body rig
+function bodySurface(r) {
+  const sc = (p) => r.screen(p);
+  if (r.pose === "chair") {
+    const neckL = sc(r.warp(235, 1160, "collar"));
+    const neckM1 = sc(r.warp(312, 1122, "collar"));
+    const neckM2 = sc(r.warp(392, 1138, "collar"));
+    const neckR = sc(r.warp(435, 1195, "collar"));
+    const wingOut = sc(r.warp(455, 1215, "collar"));
+    const wingPt = sc(r.warp(470, 1288, "collar"));
+    const sh1 = sc(r.warp(520, 1295, "chest"));
+    const sh2 = sc(r.warp(625, 1328, "chest"));
+    const sh3 = sc(r.warp(650, 1322, "chest"));
+    const sh4 = sc(r.warp(690, 1345, "chest"));
+    return {
+      rim: [neckL, neckM1, neckM2, neckR],
+      wing: [neckR, wingOut, wingPt],
+      shoulder: [wingPt, sh1, sh2, sh3, sh4],
+      baseSurf: [sc(r.warp(225, 1210, "collar")), neckL, neckM1, neckM2, neckR, wingOut, wingPt, sh1, sh2, sh3, sh4],
+      dropIndices: [[2, 148], [3, 142], [4, 90], [5, 72]],
+      dentDrop: [],
+      lensRim: [sc(r.warp(244, 1152, "collar")), sc(r.warp(336, 1142, "collar")), sc(r.warp(428, 1188, "collar"))],
+      holeCtr: sc(r.warp(340, 1204, "collar")),
+      holeRx: 74 * (r.k / 380), holeRy: 26 * (r.k / 380), holeAng: 13,
+      backFillPts: [sc(r.warp(232, 1175, "collar")), sc(r.warp(438, 1185, "collar")), sc(r.warp(460, 1286, "collar")), sc(r.warp(352, 1296, "collar"))],
+      extraDX: 108 * (r.k / 380), extraDRoll: 30,
+    };
+  }
+  if (r.pose === "stand" && !r.blendActive) {
+    const neckL = sc(r.sPt(252, 272, 240, "collar"));
+    const neckM = sc(r.sPt(298, 268, 0, "collar"));
+    const neckR = sc(r.sPt(348, 272, 240, "collar"));
+    const wingOut = sc(r.sPt(364, 300, 240, "collar"));
+    const sh0 = sc(r.sPt(370, 296, 0, "torso"));
+    const sh1 = sc(r.sPt(420, 318, 0, "torso"));
+    const sh2 = sc(r.sPt(470, 340, 0, "torso"));
+    const sh3 = sc(r.sPt(490, 370, 0, "torso"));
+    return {
+      rim: [neckL, neckM, neckR],
+      wing: [neckR, wingOut, sc(r.sPt(348, 350, 310, "collar"))],
+      shoulder: [wingOut, sh0, sh1, sh2, sh3],
+      baseSurf: [sc(r.sPt(236, 302, 240, "collar")), neckL, neckM, neckR, wingOut, sh0, sh1, sh2, sh3],
+      dropIndices: [[2, 92], [3, 48]],
+      dentDrop: [[4, 14], [5, 16]], // smooth shoulder yield so cheek presses directly into shoulder slope at slip=1
+      lensRim: [sc(r.sPt(256, 281, 240, "collar")), sc(r.sPt(298, 286, 200, "collar")), sc(r.sPt(342, 281, 240, "collar"))],
+      holeCtr: sc(r.sPt(298, 294, 40, "collar")),
+      holeRx: 72 * (r.k / 380), holeRy: 24 * (r.k / 380), holeAng: 0,
+      backFillPts: null,
+      extraDX: 0, extraDRoll: 1.2,
+    };
+  }
+  // Ground / lap / fallback poses derived from rig landmarks
+  const cR = sc(r.at.collarR), cL = sc(r.at.collarL), shL = sc(r.at.shoulderL);
+  const cm = vMid(cR, cL), kSc = r.k / 380;
+  const neckL = [cR[0], cm[1] - 42 * kSc], neckM = [cm[0], cm[1] - 48 * kSc], neckR = [cL[0], cm[1] - 42 * kSc];
+  const sh1 = vMid(cL, shL);
+  return {
+    rim: [neckL, neckM, neckR],
+    wing: [neckR, cL],
+    shoulder: [cL, sh1, shL],
+    baseSurf: [cR, neckL, neckM, neckR, cL, sh1, shL],
+    dropIndices: [[2, 72 * kSc], [3, 42 * kSc]],
+    dentDrop: [],
+    lensRim: [neckL, neckM, neckR],
+    holeCtr: [cm[0], cm[1] - 24 * kSc],
+    holeRx: 68 * kSc, holeRy: 20 * kSc, holeAng: Math.atan2(cL[1] - cR[1], cL[0] - cR[0]) * 180 / Math.PI,
+    backFillPts: null,
+    extraDX: 0, extraDRoll: 0,
+  };
+}
+
+function activeSupport(surf, slip, kSc) {
+  const smDrop = smooth(0.32, 0.74, slip);
+  const smDent = smooth(0.68, 1.0, slip);
+  const pts = surf.baseSurf.map((p) => [p[0], p[1]]);
+  for (const [idx, dy] of surf.dropIndices) pts[idx][1] += dy * kSc * smDrop;
+  for (const [idx, dy] of surf.dentDrop) pts[idx][1] += dy * kSc * smDent;
+  return pts;
+}
+
+export function slipPose(o = {}) {
+  const bOpts = resolveBodyOpts(o);
+  const r = rig(bOpts);
+  const slip = clamp(o.slip ?? 0), k = bOpts.k, kSc = k / 380;
+  const h0 = r.screen(r.at.headAt);
+  const r0 = o.headOpts?.roll ?? o.roll ?? r.at.headRoll;
+  const surf = bodySurface(r);
+  const effSurf = activeSupport(surf, slip, kSc);
+  const sm = slip * slip * (3 - 2 * slip);
+  const dx = pchip(DX_KNOTS, slip) * k + surf.extraDX * sm;
+  const dRoll = pchip(ROLL_KNOTS, slip) + surf.extraDRoll * sm;
+  const headX = h0[0] + dx;
+  const headRoll = r0 + dRoll;
+  const jawLocal = sampleJawCheek(bOpts.yaw);
+  const jaw0 = xformJaw(jawLocal, headX, 0, k, headRoll);
+  let maxPen = -1e9, touchPt = effSurf[0];
+  for (const p of jaw0) {
+    if (p[0] < effSurf[0][0] - 4 * kSc || p[0] > effSurf[effSurf.length - 1][0] + 4 * kSc) continue;
+    const sy = evalPolyY(effSurf, p[0]);
+    const pen = p[1] - sy;
+    if (pen > maxPen) { maxPen = pen; touchPt = [p[0], sy]; }
+  }
+  const targetOv = (2.0 + 2.6 * slip) * kSc; // 2.0..4.6 px at k=380 (strictly in 0..6 px!)
+  const headY = targetOv - maxPen;
+  const gapPx = pchip([[0, 0], [0.2, 6], [0.4, 25], [0.5, 34], [1, 44]], slip) * kSc;
+  return {
+    r, bOpts, surf, effSurf, sc: kSc, k, slip, headX, headY, headRoll, dRoll,
+    touchPt, gapPx, overlapPx: targetOv,
+    cm: surf.holeCtr, collarR: r.screen(r.at.collarR), collarL: r.screen(r.at.collarL),
+  };
+}
+
+export function measureSlipContact(o = {}) {
+  const pose = slipPose(o);
+  const jaw = xformJaw(sampleJawCheek(pose.bOpts.yaw), pose.headX, pose.headY, pose.k, pose.headRoll);
+  let maxPen = -1e9, minAir = 1e9, touchPt = null;
+  for (const p of jaw) {
+    if (p[0] < pose.effSurf[0][0] - 4 * pose.sc || p[0] > pose.effSurf[pose.effSurf.length - 1][0] + 4 * pose.sc) continue;
+    const sy = evalPolyY(pose.effSurf, p[0]);
+    const pen = p[1] - sy;
+    if (pen > maxPen) { maxPen = pen; touchPt = [p[0], sy]; }
+    if (sy - p[1] < minAir) minAir = sy - p[1];
+  }
+  return {
+    slip: pose.slip, headX: pose.headX, headY: pose.headY, headRoll: pose.headRoll,
+    overlapPx: maxPen, airPx: Math.max(0, -maxPen), touchPt,
+  };
+}
+
+// Parse top-level SVG elements inside body layer to cleanly separate shirt, neck, collarFront
+function splitTopElements(str, idPrefix) {
+  const elems = [];
+  let i = 0;
+  while (i < str.length) {
+    if (str.startsWith("<clipPath", i)) {
+      const end = str.indexOf("</g>", str.indexOf("</clipPath>", i)) + 4;
+      const cid = (str.slice(i, i + 90).match(/id="([^"]+)"/)?.[1] || "").replace(idPrefix, "");
+      elems.push({ clip: cid, raw: str.slice(i, end) });
+      i = end;
+    } else if (str[i] === "<") {
+      const end = str.indexOf("/>", i) + 2;
+      if (end < 2) break;
+      elems.push({ clip: "", raw: str.slice(i, end) });
+      i = end;
+    } else i++;
+  }
+  return elems;
+}
+
+function splitBodyLayers(bodyRes, c, slip) {
+  const unwrap = (s) => {
+    const m = s.match(/^(<g[^>]*>)([\s\S]*)(<\/g>)$/);
+    return m ? { open: m[1], inner: m[2], close: m[3] } : { open: "", inner: s, close: "" };
+  };
+  const backU = unwrap(bodyRes.back);
+  const defsMatch = backU.inner.match(/^(<defs>[\s\S]*?<\/defs>)/);
+  const bodyDefs = defsMatch ? defsMatch[1] : `<defs>${c.defs}</defs>`;
+  const collarBehindInner = defsMatch ? backU.inner.slice(defsMatch[1].length) : backU.inner;
+
+  const frontU = unwrap(bodyRes.front);
+  const elems = splitTopElements(frontU.inner, c.id);
+  const neckIdx = elems.findIndex((e) => e.clip === "cnk" || e.clip === "snk" || e.clip === "gnk");
+  let shirtInner = frontU.inner, neckInner = "", collarFrontInner = "";
+  if (neckIdx >= 1) {
+    const neckStart = neckIdx - 1;
+    let colEnd = neckIdx + 1;
+    if (elems[neckIdx].clip === "cnk") {
+      const cwr = elems.findIndex((e, idx) => idx > neckIdx && e.clip === "cwr");
+      colEnd = cwr >= 0 ? cwr + 1 : neckIdx + 9;
+      // Suppress chair throat skin V (elems neckIdx+1..neckIdx+3) when slipped so zero skin shows in hole
+      const colSlice = slip > 0.01 ? elems.slice(neckIdx + 4, colEnd) : elems.slice(neckIdx + 1, colEnd);
+      collarFrontInner = colSlice.map((e) => e.raw).join("");
+    } else if (elems[neckIdx].clip === "snk") {
+      const nextClip = elems.findIndex((e, idx) => idx > neckIdx && e.clip);
+      colEnd = nextClip >= 0 ? Math.min(nextClip - 1, neckIdx + 5) : Math.min(elems.length, neckIdx + 5);
+      collarFrontInner = elems.slice(neckIdx + 1, colEnd).map((e) => e.raw).join("");
+    } else {
+      const gcr = elems.findIndex((e, idx) => idx > neckIdx && e.clip === "gcR");
+      colEnd = gcr >= 0 ? gcr + 1 : neckIdx + 6;
+      collarFrontInner = elems.slice(neckIdx + 1, colEnd).map((e) => e.raw).join("");
+    }
+    neckInner = elems.slice(neckStart, neckIdx + 1).map((e) => e.raw).join("");
+    shirtInner = elems.slice(0, neckStart).map((e) => e.raw).join("") + elems.slice(colEnd).map((e) => e.raw).join("");
+  }
+  const wrap = (inner) => (inner ? `${frontU.open}${inner}${frontU.close}` : "");
+  return { bodyDefs, open: frontU.open, close: frontU.close, shirtInner, collarBehindInner, neckInner, collarFrontInner, wrap };
+}
+
+// Build ONE green front band inside collar (for stand/floor where body tie omits it; chairTie already has nbL/nbR)
+function standCollarBand(c, slip) {
+  if (c.pose === "chair" || Math.abs(c.cs) < 0.25 || c.cs < -0.2) return "";
+  const vis = smooth(0.02, 0.14, slip);
+  if (vis <= 0.005) return "";
+  const p = (x, y, z = 290) => c.sPt(x, y, z, "collar");
+  // Sits visibly along the inside front collar rim above the wings and funnels cleanly into the knot
+  const d = `M${ptS(p(250, 286))} Q${ptS(p(298, 314, 330))} ${ptS(p(346, 286))} L${ptS(p(344, 312))} Q${ptS(p(298, 342, 340))} ${ptS(p(252, 312))} Z`;
+  const crease = `M${ptS(p(256, 300))} Q${ptS(p(298, 326, 335))} ${ptS(p(340, 300))}`;
+  const hi = `M${ptS(p(262, 292))} Q${ptS(p(298, 317, 332))} ${ptS(p(334, 292))}`;
+  return `<g opacity="${f(vis)}">`
+    + `<path d="${d}" fill="${c.tie}" stroke="${c.ink}" stroke-width="11" stroke-linejoin="round"/>`
+    + `<path d="${crease}" fill="none" stroke="${c.tieDeep}" stroke-width="8" opacity="0.88"/>`
+    + `<path d="${hi}" fill="none" stroke="${c.tieHi}" stroke-width="4.5" opacity="0.72"/>`
+    + `</g>`;
+}
+
+// Build gap opening SVG (narrow lens 6px @ .2, 25px @ .4, #5a1418 3px rims -> near-black oval hole from .5 on)
+function buildOpening(pose, c, neckSvg) {
+  const { slip, sc, surf } = pose;
+  if (slip <= 0.005) return neckSvg;
+  const rimW = 3.0 * sc;
+  const [nL, nM, nR] = surf.lensRim;
+  const uC = vNorm(vSub(nR, nL));
   const upC = [uC[1], -uC[0]];
-  const dnC = [-uC[1], uC[0]];
+  const lensVis = smooth(0.01, 0.08, slip) * (1 - smooth(0.43, 0.54, slip));
+  const holeVis = smooth(0.43, 0.54, slip);
+  const parts = [];
 
-  // Smooth C-infinity trajectory: compensates for +roll swinging chin left, opens ~25px gap at .4,
-  // and settles head cleanly on its left cheek on his left shoulder at 1 (clear of neck opening)
-  const slideS = bez1(0, 74, 248, 272, slip) * sc;
-  const slideD = bez1(0, -54, -22, 108, slip) * sc;
-  const dRoll = bez1(0, 12, 54, 78, slip);
+  // Close the shaded inside of the chair collar so zero background leaks between collarBehind and collarFront
+  if (surf.backFillPts) {
+    const bf = surf.backFillPts;
+    const bfD = `M${ptS(bf[0])} L${ptS(bf[1])} L${ptS(bf[2])} L${ptS(bf[3])} Z`;
+    parts.push(`<path d="${bfD}" fill="${c.shirtDeep}" stroke="none"/>`);
+  }
 
-  const headX = head0[0] + uC[0] * slideS + dnC[0] * slideD;
-  const headY = head0[1] + uC[1] * slideS + dnC[1] * slideD;
-  const headRoll = (o.headOpts?.roll ?? o.roll ?? 0) + dRoll;
-  const gapPx = (bez1(0, 32, 72, 150, slip) * 0.62) * sc; // ~25 px at slip=.4, sc=1
-  return { cm, cw, uC, upC, dnC, sc, slip, headX, headY, headRoll, dRoll, slideS, slideD, gapPx };
+  // Fade out body skin neck cleanly by slip = 0.08 (ends level with top edge of collar, never a skin strip!)
+  if (slip < 0.08 && neckSvg) {
+    parts.push(`<g opacity="${f(1 - smooth(0.01, 0.08, slip))}">${neckSvg}</g>`);
+  }
+
+  // Phase A (0 < slip < 0.5): narrow lens open on HIS right (picture left), closed where head touches on HIS left
+  if (lensVis > 0.005) {
+    const hPx = pchip([[0, 0], [0.2, 6], [0.4, 25], [0.5, 32]], slip) * sc;
+    const pLeft = vAdd(nL, [uC[0] * 6 * sc, uC[1] * 6 * sc]); // strictly inside neck width
+    const pRight = vAdd(nR, [-uC[0] * 4 * sc, -uC[1] * 4 * sc]); // closed where head touches
+    const q1 = [lerp(pLeft[0], pRight[0], 0.28), lerp(pLeft[1], pRight[1], 0.28)];
+    const q2 = [lerp(pLeft[0], pRight[0], 0.66), lerp(pLeft[1], pRight[1], 0.66)];
+    const topL = vAdd(pLeft, [upC[0] * hPx * 0.45, upC[1] * hPx * 0.45]);
+    const top1 = vAdd(q1, [upC[0] * hPx * 0.62, upC[1] * hPx * 0.62]);
+    const top2 = vAdd(q2, [upC[0] * hPx * 0.16, upC[1] * hPx * 0.16]);
+    const botL = vAdd(pLeft, [-upC[0] * hPx * 0.45, -upC[1] * hPx * 0.45]);
+    const bot1 = vAdd(q1, [-upC[0] * hPx * 0.62, -upC[1] * hPx * 0.62]);
+    const bot2 = vAdd(q2, [-upC[0] * hPx * 0.22, -upC[1] * hPx * 0.22]);
+    const upArc = `M${ptS(topL)} C${ptS(top1)} ${ptS(top2)} ${ptS(pRight)}`;
+    const dnArc = `M${ptS(botL)} C${ptS(bot1)} ${ptS(bot2)} ${ptS(pRight)}`;
+    const lensD = `${upArc} C${ptS(bot2)} ${ptS(bot1)} ${ptS(botL)} Q${ptS(vAdd(pLeft, [-uC[0] * 3 * sc, -uC[1] * 3 * sc]))} ${ptS(topL)} Z`;
+    parts.push(
+      `<g opacity="${f(lensVis)}">`,
+      `<path d="${lensD}" fill="${TIE_PAL.gapBg}"/>`,
+      `<path d="${upArc}" fill="none" stroke="${TIE_PAL.gapRim}" stroke-width="${f(rimW)}" stroke-linecap="round"/>`,
+      `<path d="${dnArc}" fill="none" stroke="${TIE_PAL.gapRim}" stroke-width="${f(rimW)}" stroke-linecap="round"/>`,
+      `</g>`
+    );
+  }
+
+  // Phase B (slip >= 0.5): head has left the opening -> near-black oval hole inside collar, back of collar behind it
+  if (holeVis > 0.005) {
+    const { holeCtr, holeRx, holeRy, holeAng } = surf;
+    const rx = holeRx * lerp(0.88, 1.0, holeVis), ry = holeRy * lerp(0.76, 1.0, holeVis);
+    parts.push(
+      `<g transform="translate(${f(holeCtr[0])},${f(holeCtr[1])}) rotate(${f(holeAng)})" opacity="${f(holeVis)}">`,
+      `<ellipse cx="0" cy="0" rx="${f(rx)}" ry="${f(ry)}" fill="${TIE_PAL.gapBg}" stroke="${TIE_PAL.gapRim}" stroke-width="${f(rimW)}"/>`,
+      `<path d="M${f(-rx * 0.84)},${f(-ry * 0.14)} Q0,${f(-ry * 0.90)} ${f(rx * 0.84)},${f(-ry * 0.14)}" fill="none" stroke="${TIE_PAL.gapRimHi}" stroke-width="${f(1.5 * sc)}" opacity="0.62"/>`,
+      `</g>`
+    );
+  }
+  return `<g data-layer="opening">${parts.join("")}</g>`;
 }
 
-function jaggedDy(u, sc) {
-  return (Math.sin(u * 29.7 + 0.6) * 3.4 + Math.cos(u * 61.3) * 1.9) * sc;
+// Build genuine shirt dent (6px concave clip on shoulder edge + compression folds) & curved hanging hair at slip -> 1
+function buildWeightEffects(pose, c, uid, shirtOpen, shirtInner, shirtClose, bodyDefs) {
+  const { slip, sc, headX, headY, headRoll, k, surf, bOpts } = pose;
+  const wVis = smooth(0.72, 1.0, slip);
+  const plainShirt = `<g data-layer="shirt">${bodyDefs}${shirtOpen}${shirtInner}${shirtClose}</g>`;
+  if (wVis <= 0.005) return { shirtSvg: plainShirt, hairOverSvg: "" };
+
+  // Center shirt dent directly under lower-cheek / cheek contact zone on the shoulder!
+  const r = headRoll * Math.PI / 180, ca = Math.cos(r), sa = Math.sin(r);
+  const hPt = (gx, gy) => [headX + (gx * ca - gy * sa) * k, headY + (gx * sa + gy * ca) * k];
+  const cheekC = hPt(0.270, 0.21);
+  const sh = surf.shoulder;
+  const shStart = sh[0], shEnd = sh[sh.length - 1];
+  const shDir = vNorm(vSub(shEnd, shStart));
+  const shDn = [-shDir[1], shDir[0]];
+  const cx = clamp(cheekC[0], shStart[0] + 28 * sc, shEnd[0] - 42 * sc);
+  const cy = evalPolyY(sh, cx);
+  const dentD = 6.0 * sc * wVis; // EXACT 6 px shirt dent at slip = 1!
+  const span = 56 * sc;
+  const pA = [cx - shDir[0] * span, evalPolyY(sh, cx - shDir[0] * span)];
+  const pB = [cx + shDir[0] * span, evalPolyY(sh, cx + shDir[0] * span)];
+  const pMid = vAdd([cx, cy], [shDn[0] * dentD, shDn[1] * dentD]);
+
+  const dentCid = `${uid}_dent`;
+  const big = 4000;
+  const clipPoly = `M${f(pA[0])},${f(pA[1])} Q${f(pMid[0])},${f(pMid[1])} ${f(pB[0])},${f(pB[1])} L${f(pB[0] + big)},${f(pB[1] - big)} L${f(pB[0] + big)},${f(pB[1] + big)} L${f(pA[0] - big)},${f(pA[1] + big)} L${f(pA[0] - big)},${f(pA[1] - big)} Z`;
+  const foldA = `M${ptS(vAdd(pMid, [-shDir[0] * 24 * sc, shDn[1] * 4 * sc]))} Q${ptS(vAdd(pMid, [-shDir[0] * 2 * sc, shDn[1] * 16 * sc]))} ${ptS(vAdd(pMid, [shDir[0] * 32 * sc, shDn[1] * 10 * sc]))}`;
+  const foldB = `M${ptS(vAdd(pMid, [-shDir[0] * 16 * sc, shDn[1] * 11 * sc]))} Q${ptS(vAdd(pMid, [shDir[0] * 6 * sc, shDn[1] * 24 * sc]))} ${ptS(vAdd(pMid, [shDir[0] * 44 * sc, shDn[1] * 24 * sc]))}`;
+  const shadowC = `M${ptS(pA)} Q${ptS(pMid)} ${ptS(pB)} Q${ptS(vAdd(pMid, [shDn[0] * 14 * sc, shDn[1] * 14 * sc]))} ${ptS(pA)} Z`;
+
+  const shirtSvg = [
+    `<g data-layer="shirt">${bodyDefs}`,
+    `<defs><clipPath id="${dentCid}"><path d="${clipPoly}"/></clipPath></defs>`,
+    `<g clip-path="url(#${dentCid})">${shirtOpen}${shirtInner}${shirtClose}</g>`,
+    `<g opacity="${f(wVis)}">`,
+    `<path d="${shadowC}" fill="${c.shirtShade}" opacity="0.68"/>`,
+    `<path d="${foldA}" fill="none" stroke="${c.shirtDeep}" stroke-width="${f(2.2 * sc)}" stroke-linecap="round" opacity="0.78"/>`,
+    `<path d="${foldB}" fill="none" stroke="${c.shirtShade}" stroke-width="${f(1.9 * sc)}" stroke-linecap="round" opacity="0.72"/>`,
+    `<path d="M${ptS(pA)} Q${ptS(pMid)} ${ptS(pB)}" fill="none" stroke="${c.ink}" stroke-width="${f(3.0 * sc)}" stroke-linecap="round"/>`,
+    `</g></g>`,
+  ].join("");
+
+  // Soft, curved dark-brown hair waves draping naturally over the outer shoulder edge at slip -> 1
+  const hVis = smooth(0.76, 1.0, slip);
+  let hairOverSvg = "";
+  if (hVis > 0.01) {
+    const hPal = (JACK_MOODS[bOpts.mode === "warm" ? "morning" : bOpts.mode] ?? JACK_MOODS.tv).hair;
+    const locks = [
+      { gx: 0.27, gy: -0.18, dx: 16, dy: 42, sw: 14, w: 11, tone: hPal.d },
+      { gx: 0.23, gy: -0.27, dx: 24, dy: 52, sw: 18, w: 13, tone: hPal.f },
+      { gx: 0.17, gy: -0.34, dx: 30, dy: 46, sw: 16, w: 10, tone: hPal.f },
+      { gx: 0.12, gy: -0.37, dx: 26, dy: 34, sw: 12, w: 8, tone: hPal.l },
+    ];
+    const lp = locks.map((lk) => {
+      const root = hPt(lk.gx, lk.gy);
+      const tip = [root[0] + lk.dx * sc * hVis, root[1] + lk.dy * sc * hVis];
+      const w = lk.w * sc;
+      const cL1 = [root[0] - w * 0.45 + lk.sw * 0.35 * sc, root[1] + lk.dy * 0.38 * sc];
+      const cL2 = [tip[0] - lk.sw * 0.55 * sc, tip[1] - lk.dy * 0.24 * sc];
+      const cR1 = [tip[0] - lk.sw * 0.18 * sc + w * 0.45, tip[1] - lk.dy * 0.26 * sc];
+      const cR2 = [root[0] + w * 0.55 + lk.sw * 0.45 * sc, root[1] + lk.dy * 0.32 * sc];
+      const d = `M${ptS([root[0] - w * 0.4, root[1]])} C${ptS(cL1)} ${ptS(cL2)} ${ptS(tip)} C${ptS(cR1)} ${ptS(cR2)} ${ptS([root[0] + w * 0.45, root[1]])} Z`;
+      const strand = `M${ptS(root)} C${ptS([root[0] + lk.sw * 0.32 * sc, root[1] + lk.dy * 0.36 * sc])} ${ptS([tip[0] - lk.sw * 0.36 * sc, tip[1] - lk.dy * 0.22 * sc])} ${ptS(tip)}`;
+      return `<path d="${d}" fill="${lk.tone}" stroke="${TIE_PAL.ink}" stroke-width="${f(2.0 * sc)}" stroke-linejoin="round"/>`
+        + `<path d="${strand}" fill="none" stroke="${hPal.l}" stroke-width="${f(1.3 * sc)}" opacity="0.52" stroke-linecap="round"/>`;
+    });
+    hairOverSvg = `<g data-part="hair-hang" opacity="${f(hVis)}">${lp.join("")}</g>`;
+  }
+  return { shirtSvg, hairOverSvg };
 }
 
-function curledThreadPath(p0, dirV, perpV, len, curlDir, curlTight, sway, sc) {
-  const tip = vAdd(vAdd(p0, [dirV[0] * len, dirV[1] * len]), [perpV[0] * sway, perpV[1] * sway]);
-  const c1 = vAdd(vAdd(p0, [dirV[0] * len * 0.4, dirV[1] * len * 0.4]), [perpV[0] * sway * 0.35, perpV[1] * sway * 0.35]);
-  const c2 = vAdd(vAdd(p0, [dirV[0] * len * 0.78, dirV[1] * len * 0.78]), [perpV[0] * (sway + curlDir * 3.5 * sc), perpV[1] * (sway + curlDir * 3.5 * sc)]);
-  const r = (4.2 + 2.4 * curlTight) * sc;
-  const ca = vAdd(vAdd(tip, [dirV[0] * r * 0.85, dirV[1] * r * 0.85]), [perpV[0] * curlDir * r * 1.15, perpV[1] * curlDir * r * 1.15]);
-  const cb = vAdd(vAdd(tip, [-dirV[0] * r * 0.25, -dirV[1] * r * 0.25]), [perpV[0] * curlDir * r * 1.45, perpV[1] * curlDir * r * 1.45]);
-  const end = vAdd(vAdd(tip, [-dirV[0] * r * 0.45, -dirV[1] * r * 0.45]), [perpV[0] * curlDir * r * 0.55, perpV[1] * curlDir * r * 0.55]);
-  return `M${ptStr(p0)} C${ptStr(c1)} ${ptStr(c2)} ${ptStr(tip)} C${ptStr(ca)} ${ptStr(cb)} ${ptStr(end)}`;
+// Tear the genuine body tie (from drawTie(c)) without copying a second tie!
+function buildTornTie(rawTie, c, torn, uid, slip, openG, closeG) {
+  const extraBand = standCollarBand(c, slip);
+  if (torn <= 0.004 || !rawTie) {
+    return { svg: `<g data-layer="tie">${openG}${extraBand}${rawTie}${closeG}</g>`, lowerXf: (p) => p };
+  }
+  // Split drawTie(c) into bandPart, bladePart (shadow + blade + blade clip), knotPart
+  const elems = splitTopElements(rawTie, c.id);
+  const bIdx = elems.findIndex((e) => e.clip === "ctb" || e.clip === "stb" || e.clip === "stbs" || e.clip === "ptb");
+  if (bIdx < 1) return { svg: `<g data-layer="tie">${openG}${extraBand}${rawTie}${closeG}</g>`, lowerXf: (p) => p };
+  const bladeStart = bIdx >= 2 && !elems[bIdx - 2].clip && elems[bIdx - 2].raw.includes("opacity=") ? bIdx - 2 : bIdx - 1;
+  const bandPart = elems.slice(0, bladeStart).map((e) => e.raw).join("");
+  const bladePart = elems.slice(bladeStart, bIdx + 1).map((e) => e.raw).join("");
+  const knotPart = elems.slice(bIdx + 1).map((e) => e.raw).join("");
+
+  // Exact tear anchor points in body local units (1000 units = k px -> 1 px at k=380 = 2.6316 units)
+  const uPerPx = 1000 / 380;
+  let pL, pR, bDn;
+  if (c.pose === "chair") {
+    const Wb = (x, y) => {
+      const t = clamp((y - 1330) / 460);
+      const pk = c.warp(x, y, "knot"), pc = c.warp(x, y, "chest");
+      return [lerp(pk[0], pc[0], t) + c.tieSway * 0.35 * t * t, lerp(pk[1], pc[1], t) - 28 * c.pullLate * t];
+    };
+    pL = Wb(481, 1554); pR = Wb(561, 1546);
+    bDn = vNorm(vSub(Wb(632, 1793), Wb(438, 1332)));
+  } else if (c.pose === "stand" && !c.blendActive) {
+    pL = c.sPt(278, 505, 382, "torso"); pR = c.sPt(312, 505, 382, "torso");
+    bDn = vNorm(vSub(c.at.tieTip, c.at.knot));
+  } else {
+    const kPt = c.at.knot, tip = c.at.tieTip;
+    bDn = vNorm(vSub(tip, kPt));
+    const bRt = [bDn[1], -bDn[0]];
+    const midP = vAdd(kPt, [bDn[0] * vLen(vSub(tip, kPt)) * 0.45, bDn[1] * vLen(vSub(tip, kPt)) * 0.45]);
+    pL = vAdd(midP, [-bRt[0] * 92, -bRt[1] * 92]); pR = vAdd(midP, [bRt[0] * 92, bRt[1] * 92]);
+  }
+  const bRt = vNorm(vSub(pR, pL));
+  const cf = pchip(TEAR_KNOTS, torn); // .6 -> 0.50, .85 -> 0.667, .95 -> 1.0
+  // Exact B3 Point 5 kinematics: .6 = zero sag & zero kink; .85 = 6px sag & -4 deg turn; .95 = 48px gap for 3 clear taut threads
+  const sagPx = torn <= 0.6 ? 0 : pchip([[0.6, 0], [0.85, 6], [0.95, 48], [1, 62]], torn);
+  const turnDeg = torn <= 0.6 ? 0 : pchip([[0.6, 0], [0.85, -4], [0.95, -6.5], [1, -9]], torn);
+  const sagU = sagPx * uPerPx, turnRad = turnDeg * Math.PI / 180;
+  const hingeU = clamp((cf + 1) * 0.5, 0.74, 0.94);
+  const pivot = [lerp(pL[0], pR[0], hingeU), lerp(pL[1], pR[1], hingeU)];
+  const lowerXfLocal = (p) => {
+    const rp = rotPt(p, pivot, turnRad);
+    return [rp[0] + bDn[0] * sagU, rp[1] + bDn[1] * sagU];
+  };
+  const jag = (u) => (Math.sin(u * 27.3 + 0.8) * 2.4 + Math.cos(u * 53.1) * 1.3) * uPerPx;
+  const slitOpen = (u) => (cf > 0 && u < cf ? Math.pow(1 - u / cf, 0.85) * (torn <= 0.6 ? 6.2 : torn <= 0.85 ? 5.2 : 2.0) * uPerPx : 0);
+
+  // Build jagged upper & lower clip polygons cutting bladePart cleanly into two pieces
+  const nSeg = 14, upCut = [], loCut = [];
+  for (let i = 0; i <= nSeg; i++) {
+    const u = (i / nSeg) * cf;
+    const base = [lerp(pL[0], pR[0], u), lerp(pL[1], pR[1], u)];
+    const j = jag(u), sl = slitOpen(u);
+    upCut.push([base[0] + bDn[0] * (j - sl), base[1] + bDn[1] * (j - sl)]);
+    loCut.push([base[0] + bDn[0] * (j + sl), base[1] + bDn[1] * (j + sl)]);
+  }
+  const big = 3500;
+  const extL = [pL[0] - bRt[0] * big, pL[1] - bRt[1] * big];
+  const extR = [pR[0] + bRt[0] * big, pR[1] + bRt[1] * big];
+  const upPoly = [
+    ...upCut,
+    ...(cf < 0.98 ? [pR] : []),
+    extR,
+    [extR[0] - bDn[0] * big, extR[1] - bDn[1] * big],
+    [extL[0] - bDn[0] * big, extL[1] - bDn[1] * big],
+    extL,
+  ];
+  const loPoly = [
+    ...loCut,
+    ...(cf < 0.98 ? [pR] : []),
+    extR,
+    [extR[0] + bDn[0] * big, extR[1] + bDn[1] * big],
+    [extL[0] + bDn[0] * big, extL[1] + bDn[1] * big],
+    extL,
+  ];
+  const polyStr = (pts) => pts.map((p, i) => `${i === 0 ? "M" : "L"}${ptS(p)}`).join(" ") + " Z";
+  const upCid = `${uid}_tu`, loCid = `${uid}_tl`;
+
+  // Stretched right-third holding bridge at .6 < torn < .94 so sag + 4 deg turn never leaves a seam
+  let bridgeSvg = "";
+  if (cf < 0.97 && sagU > 0.5) {
+    const hA = upCut[upCut.length - 1], hB = pR;
+    const hC = lowerXfLocal(pR), hD = lowerXfLocal(loCut[loCut.length - 1]);
+    const bD = `M${ptS(hA)} L${ptS(hB)} L${ptS(hC)} L${ptS(hD)} Z`;
+    const tens = `M${ptS(vMid(hA, hB))} L${ptS(vMid(hD, hC))}`;
+    bridgeSvg = `<path d="${bD}" fill="${c.tie}" stroke="none"/>`
+      + `<path d="${tens}" fill="none" stroke="${c.tieDeep}" stroke-width="10" stroke-linecap="round" opacity="0.82"/>`
+      + `<path d="M${ptS(hB)} L${ptS(hC)}" fill="none" stroke="${c.ink}" stroke-width="13" stroke-linecap="round"/>`;
+  }
+
+  // Crisp ink tear-lip outlines along the cut portion only (never across intact fabric!)
+  const lipUpD = upCut.map((p, i) => `${i === 0 ? "M" : "L"}${ptS(p)}`).join(" ");
+  const lipLoD = loCut.map((p, i) => `${i === 0 ? "M" : "L"}${ptS(lowerXfLocal(p))}`).join(" ");
+  const lipsSvg = `<path d="${lipUpD}" fill="none" stroke="${c.ink}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`
+    + `<path d="${lipLoD}" fill="none" stroke="${c.ink}" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`;
+
+  // 14 threads at .6 (half hanging from upper edge, half standing up from lower edge, 15..45px, every 3rd loose open curl)
+  // Above torn=0.86 loose fringes shorten/curl gently along the ragged lips so the 3 taut threads at .95 read with 100% clarity
+  const toneMap = { hi: "#3c8d73", lit: "#2f7760", mid: "#24614e", deep: c.tieDeep };
+  const openRelax = smooth(0.86, 0.95, torn);
+  const thSvg = [];
+  for (const th of THREADS) {
+    if (th.u >= cf - 0.005) continue;
+    if (openRelax > 0.5 && th.u > 0.48) continue;
+    const vis = clamp((cf - th.u) / 0.055);
+    const base = [lerp(pL[0], pR[0], th.u), lerp(pL[1], pR[1], th.u)];
+    const j = jag(th.u), sl = slitOpen(th.u);
+    const isUp = th.side < 0;
+    const p0 = isUp ? [base[0] + bDn[0] * (j - sl), base[1] + bDn[1] * (j - sl)] : lowerXfLocal([base[0] + bDn[0] * (j + sl), base[1] + bDn[1] * (j + sl)]);
+    const dirSign = isUp ? 1 : -1; // upper hangs DOWN (+bDn), lower stands UP (-bDn)!
+    const leanEff = th.lean - openRelax * 0.42;
+    const dir = vNorm([bDn[0] * dirSign + bRt[0] * leanEff, bDn[1] * dirSign + bRt[1] * leanEff]);
+    const perp = [dir[1], -dir[0]];
+    const lenPx = lerp(th.len, Math.min(18, th.len * 0.52), openRelax);
+    const L = lenPx * uPerPx * vis, bnd = th.bend * uPerPx * vis;
+    const p1 = vAdd(vAdd(p0, [dir[0] * L * 0.38, dir[1] * L * 0.38]), [perp[0] * bnd, perp[1] * bnd]);
+    const p2 = vAdd(vAdd(p0, [dir[0] * L * 0.72, dir[1] * L * 0.72]), [-perp[0] * bnd * 0.55, -perp[1] * bnd * 0.55]);
+    const tip = vAdd(vAdd(p0, [dir[0] * L, dir[1] * L]), [perp[0] * bnd * 0.3, perp[1] * bnd * 0.3]);
+    let dStr = `M${ptS(p0)} C${ptS(p1)} ${ptS(p2)} ${ptS(tip)}`;
+    if (th.curl !== 0) {
+      // Open loose curl (~140 deg hook, NEVER a closed ring!)
+      const rC = 5.0 * uPerPx * vis, cs = th.curl;
+      const ca = vAdd(vAdd(tip, [dir[0] * rC * 0.75, dir[1] * rC * 0.75]), [perp[0] * cs * rC * 0.9, perp[1] * cs * rC * 0.9]);
+      const end = vAdd(vAdd(tip, [dir[0] * rC * 0.15, dir[1] * rC * 0.15]), [perp[0] * cs * rC * 1.35, perp[1] * cs * rC * 1.35]);
+      dStr += ` Q${ptS(ca)} ${ptS(end)}`;
+    }
+    thSvg.push(
+      `<path d="${dStr}" fill="none" stroke="${c.ink}" stroke-width="4.8" stroke-linecap="round"/>`,
+      `<path d="${dStr}" fill="none" stroke="${toneMap[th.tone]}" stroke-width="2.9" stroke-linecap="round"/>`
+    );
+  }
+
+  // Three unmistakable taut threads at torn = .95 (snapping past .965)
+  const holdSnap = smooth(0.965, 1, torn);
+  for (let hi = 0; hi < HOLD_U.length; hi++) {
+    const hu = HOLD_U[hi];
+    if (cf < hu + 0.04) continue;
+    const base = [lerp(pL[0], pR[0], hu), lerp(pL[1], pR[1], hu)];
+    const j = jag(hu);
+    const pA = [base[0] + bDn[0] * j, base[1] + bDn[1] * j];
+    const pB = lowerXfLocal(pA);
+    if (holdSnap < 0.5) {
+      const mid = vAdd(vMid(pA, pB), [bRt[0] * (hi - 1) * 1.4 * uPerPx, bRt[1] * (hi - 1) * 1.4 * uPerPx]);
+      const dH = `M${ptS(pA)} Q${ptS(mid)} ${ptS(pB)}`;
+      thSvg.push(`<path d="${dH}" fill="none" stroke="${c.ink}" stroke-width="6.4" stroke-linecap="round"/><path d="${dH}" fill="none" stroke="#3f967a" stroke-width="3.6" stroke-linecap="round"/>`);
+    } else {
+      const sl = 15 * uPerPx * holdSnap;
+      const d1 = `M${ptS(pA)} Q${ptS(vAdd(pA, [bRt[0] * 4 * uPerPx, bDn[1] * sl * 0.6]))} ${ptS(vAdd(pA, [bDn[0] * sl, bDn[1] * sl]))}`;
+      const d2 = `M${ptS(pB)} Q${ptS(vAdd(pB, [-bRt[0] * 4 * uPerPx, -bDn[1] * sl * 0.6]))} ${ptS(vAdd(pB, [-bDn[0] * sl, -bDn[1] * sl]))}`;
+      thSvg.push(`<path d="${d1}" fill="none" stroke="${c.ink}" stroke-width="5.2"/><path d="${d1}" fill="none" stroke="#3f967a" stroke-width="3.0"/>`);
+      thSvg.push(`<path d="${d2}" fill="none" stroke="${c.ink}" stroke-width="5.2"/><path d="${d2}" fill="none" stroke="#3f967a" stroke-width="3.0"/>`);
+    }
+  }
+
+  const lowerTxf = `translate(${f(bDn[0] * sagU)},${f(bDn[1] * sagU)}) rotate(${f(turnDeg)},${f(pivot[0])},${f(pivot[1])})`;
+  const svg = [
+    `<g data-layer="tie">${openG}`,
+    `<defs><clipPath id="${upCid}"><path d="${polyStr(upPoly)}"/></clipPath><clipPath id="${loCid}"><path d="${polyStr(loPoly)}"/></clipPath></defs>`,
+    extraBand, bandPart, bridgeSvg,
+    `<g transform="${lowerTxf}" clip-path="url(#${loCid})">${bladePart}</g>`,
+    `<g clip-path="url(#${upCid})">${bladePart}</g>`,
+    lipsSvg, `<g data-part="tie-threads">${thSvg.join("")}</g>`, knotPart,
+    `${closeG}</g>`,
+  ].join("");
+  return { svg, lowerXf: (screenPt) => c.screen(lowerXfLocal(c.local(screenPt))) };
 }
 
 export function drawTieAndHead(o = {}) {
-  const collarL = o.collarL ?? [440, 1260];
-  const collarR = o.collarR ?? [620, 1260];
-  const knot = o.knot ?? [530, 1295];
-  const tip = o.tip ?? [530, 1815];
-  const head0 = o.head || o.headCenter || [530, 1020];
-  const k = o.k ?? 380;
-  const tight = clamp(o.tight ?? 0.5);
+  const pose = slipPose(o);
+  const { r, bOpts, sc, k, slip, headX, headY, headRoll, gapPx } = pose;
   const torn = clamp(o.torn ?? 0);
+  const c = colours(r);
+  const bodyRes = jack({ ...bOpts, tie: { ...bOpts.tie, on: false } });
+  const rawTie = drawTie(c);
+  const uid = `${c.id}_s${Math.round(slip * 1000)}_t${Math.round(torn * 1000)}`;
+
+  // 1. Separate body layers cleanly into shirt, collarBehind, neck, collarFront, hands
+  const sp = splitBodyLayers(bodyRes, c, slip);
+  const { shirtSvg, hairOverSvg } = buildWeightEffects(pose, c, uid, sp.open, sp.shirtInner, sp.close, sp.bodyDefs);
+  const collarBehind = `<g data-layer="collar-behind">${sp.wrap(sp.collarBehindInner)}</g>`;
+  const opening = buildOpening(pose, c, sp.wrap(sp.neckInner));
+  const tieBuilt = buildTornTie(rawTie, c, torn, uid, slip, sp.open, sp.close);
+  const tie = tieBuilt.svg;
+  const collarFront = `<g data-layer="collar-front">${sp.wrap(sp.collarFrontInner)}</g>`;
+
+  // 2. Jack's finished head at exact rolling pose (+ hair hanging over shoulder edge at slip -> 1)
   const headOpts = o.headOpts || {};
-  const mode = headOpts.mode ?? o.mode ?? "tv";
-  const L = resolveLight(o.light, mode);
-  const pose = slipPose({ collarL, collarR, head: head0, k, slip: o.slip, headOpts, roll: o.roll });
-  const { cm, cw, uC, upC, dnC, sc, slip, headX, headY, headRoll, gapPx } = pose;
+  const hRes = jackHead({
+    mode: bOpts.mode,
+    yaw: bOpts.yaw,
+    expr: o.expr ?? headOpts.expr ?? (bOpts.pose === "chair" ? "asleep" : "warm"),
+    ...headOpts,
+    x: headX, y: headY, k, roll: headRoll,
+  });
+  const head = `<g data-layer="head">${hRes.back}${hRes.front}${hairOverSvg}</g>`;
+  const handsSvg = `<g data-layer="hands">${bodyRes.hands}</g>`;
 
-  const cPt = (rx, ry) => [cm[0] + uC[0] * rx + dnC[0] * ry, cm[1] + uC[1] * rx + dnC[1] * ry];
-  const bVec = vSub(tip, knot);
-  const bLen = Math.max(90 * sc, vLen(bVec));
-  const bDn = vNorm(bVec);
-  const bRt = [bDn[1], -bDn[0]]; // viewer's right when bDn points down
-  const kPt = (rx, ry) => [knot[0] + bRt[0] * rx + bDn[0] * ry, knot[1] + bRt[1] * rx + bDn[1] * ry];
-  const inkW = 2.7 * sc, thinW = 1.65 * sc;
-
-  // Dimensions from k1-first-v2 (at k=380, tight=.5): knot 58 top, 40 bot, 45 high; band 26; blade 30->95, tip 65, len 520
-  const kTopW = 58 * (1.10 - 0.20 * tight) * sc;
-  const kBotW = 40 * (1.10 - 0.20 * tight) * sc;
-  const kH = 45 * (1.08 - 0.16 * tight) * sc;
-  const bandH = 26 * (1.12 - 0.24 * tight) * sc;
-  const kOffY = (0.5 - tight) * 12 * sc; // loose knot drops slightly lower, tight cinches up
-  const knotEff = [knot[0] + bDn[0] * kOffY, knot[1] + bDn[1] * kOffY];
-  const kPtE = (rx, ry) => [knotEff[0] + bRt[0] * rx + bDn[0] * ry, knotEff[1] + bRt[1] * rx + bDn[1] * ry];
-  const bLenEff = Math.max(80 * sc, bLen - kOffY);
-  const y0 = 0.44 * kH;
-  const tipH = Math.min(65 * sc, bLenEff * 0.34);
-  const yWide = Math.max(y0 + 30 * sc, bLenEff - tipH);
-  const w0 = 30 * (1.08 - 0.16 * tight) * sc;
-  const wMax = 95 * sc;
-  const halfW = (y) => {
-    if (y <= yWide) {
-      const u = clamp((y - y0) / (yWide - y0));
-      return 0.5 * (w0 + (wMax - w0) * (0.90 * u + 0.10 * u * u));
-    }
-    const u = clamp((y - yWide) / Math.max(1, bLenEff - yWide));
-    return 0.5 * wMax * (1 - u);
-  };
-
-  // --- 1. BEHIND LAYER: back neck band, fixed collar neck stump, slip gap & tie through gap ---
-  const skin = skinOf(mode);
-  const neckRx = clamp(cw * 0.40, 44 * sc, 64 * sc);
-  const stumpTopY = -28 * sc; // fixed height right above collar/tie band; NEVER grows with slip
-  const neckCutCenter = cPt(0, stumpTopY);
-  const neckCutRy = (7 + 16 * smooth(0.03, 0.80, slip)) * sc;
-  const collarAng = Math.atan2(uC[1], uC[0]) * 180 / Math.PI;
-  const backParts = [];
-
-  // Back loop of tie band behind neck / curving through gap
-  const bLTop = vAdd(collarL, [upC[0] * bandH * 0.55, upC[1] * bandH * 0.55]);
-  const bRTop = vAdd(collarR, [upC[0] * bandH * 0.55, upC[1] * bandH * 0.55]);
-  const bLBot = vAdd(collarL, [dnC[0] * bandH * 0.48, dnC[1] * bandH * 0.48]);
-  const bRBot = vAdd(collarR, [dnC[0] * bandH * 0.48, dnC[1] * bandH * 0.48]);
-  const bMidTop = cPt(0, -bandH * 0.9 - 14 * sc);
-  const bMidBot = cPt(0, bandH * 0.25);
-  backParts.push(
-    `<path d="M${ptStr(bLTop)} Q${ptStr(bMidTop)} ${ptStr(bRTop)} L${ptStr(bRBot)} Q${ptStr(bMidBot)} ${ptStr(bLBot)} Z" fill="${TIE_PAL.shd}" stroke="${TIE_PAL.ink}" stroke-width="${f(inkW)}" stroke-linejoin="round"/>`,
-    `<path d="M${ptStr(vAdd(bLTop, [dnC[0] * bandH * 0.34, dnC[1] * bandH * 0.34]))} Q${ptStr(cPt(0, -bandH * 0.5 - 10 * sc))} ${ptStr(vAdd(bRTop, [dnC[0] * bandH * 0.34, dnC[1] * bandH * 0.34]))}" fill="none" stroke="${TIE_PAL.deep}" stroke-width="${f(thinW)}"/>`
-  );
-
-  // Fixed short neck stump inside collar (NEVER stretches with slip)
-  const stumpL0 = cPt(-neckRx * 0.96, 20 * sc), stumpR0 = cPt(neckRx * 0.96, 20 * sc);
-  const stumpL1 = cPt(-neckRx * 0.92, stumpTopY), stumpR1 = cPt(neckRx * 0.92, stumpTopY);
-  const stumpTopMid = cPt(0, stumpTopY - 8 * sc);
-  // At slip=0, bridge smoothly up into jaw if head0 is tilted back; smoothly retracts into cut plane as slip opens (never stretches!)
-  const headBaseDist0 = Math.max(120 * sc, Math.min(180 * sc, vLen(vSub(head0, neckCutCenter)) - 14 * sc));
-  const plugH = (1 - smooth(0, 0.16, slip)) * 32 * sc;
-  const pL = cPt(-neckRx * 0.90, stumpTopY - plugH), pR = cPt(neckRx * 0.90, stumpTopY - plugH);
-  backParts.push(
-    `<path d="M${ptStr(stumpL0)} L${ptStr(pL)} Q${ptStr(cPt(0, stumpTopY - plugH - 6 * sc))} ${ptStr(pR)} L${ptStr(stumpR0)} Z" fill="${skin.f}" stroke="${TIE_PAL.ink}" stroke-width="${f(inkW * 0.9)}"/>`,
-    `<path d="M${ptStr(stumpL0)} L${ptStr(pL)} L${ptStr(cPt(-neckRx * 0.12, stumpTopY - plugH))} L${ptStr(cPt(-neckRx * 0.18, 20 * sc))} Z" fill="${skin.s}" opacity="0.68"/>`
-  );
-
-  // Slip gap: black interior + thin dark red edge + tie running through the gap
-  const gapVis = smooth(0.01, 0.12, slip);
-  // Base point of the head's neck-cut (moves & rolls flush with jaw, never floats!)
-  const hRad = headRoll * Math.PI / 180;
-  const hDn = [-Math.sin(hRad), Math.cos(hRad)];
-  const hRt = [Math.cos(hRad), Math.sin(hRad)];
-  const hBaseDist = 148 * sc;
-  const headCutCenter = [headX + hDn[0] * hBaseDist, headY + hDn[1] * hBaseDist];
-
-  if (gapVis > 0.005) {
-    // Connecting dark gap void while head separates off collar (slip .02..0.58), curves softly inward
-    const bridgeVis = gapVis * (1 - smooth(0.38, 0.62, slip));
-    if (bridgeVis > 0.01) {
-      const cL = cPt(-neckRx * 0.88, stumpTopY);
-      const cR = cPt(neckRx * 0.88, stumpTopY);
-      const hL = vAdd(headCutCenter, [-hRt[0] * neckRx * 0.64, -hRt[1] * neckRx * 0.64]);
-      const hR = vAdd(headCutCenter, [hRt[0] * neckRx * 0.64, hRt[1] * neckRx * 0.64]);
-      const mL = vAdd(vMid(cL, hL), [uC[0] * 10 * sc, uC[1] * 10 * sc]);
-      const mR = vAdd(vMid(cR, hR), [-uC[0] * 8 * sc, -uC[1] * 8 * sc]);
-      backParts.push(
-        `<path d="M${ptStr(cL)} Q${ptStr(mL)} ${ptStr(hL)} L${ptStr(hR)} Q${ptStr(mR)} ${ptStr(cR)} Z" fill="${TIE_PAL.gapBg}" opacity="${f(bridgeVis * 0.92)}"/>`,
-        `<path d="M${ptStr(hL)} L${ptStr(hR)}" fill="none" stroke="${TIE_PAL.gapRim}" stroke-width="${f(3.0 * sc)}" opacity="${f(bridgeVis * 0.95)}" stroke-linecap="round"/>`
-      );
-    }
-
-    // Collar-side open neck hollow ON TOP of bridge shadow so crisp thin dark-red rim is always clear
-    const rimW = 4.4 * sc;
-    backParts.push(
-      `<g transform="translate(${f(neckCutCenter[0])},${f(neckCutCenter[1])}) rotate(${f(collarAng)})" opacity="${f(gapVis)}">`,
-      `<ellipse cx="0" cy="0" rx="${f(neckRx)}" ry="${f(neckCutRy)}" fill="${TIE_PAL.gapRim}" stroke="${TIE_PAL.ink}" stroke-width="${f(inkW * 0.9)}"/>`,
-      `<ellipse cx="0" cy="0" rx="${f(Math.max(4, neckRx - rimW))}" ry="${f(Math.max(2, neckCutRy - rimW * 0.68))}" fill="${TIE_PAL.gapBg}"/>`,
-      `<path d="M${f(-neckRx + rimW)} 0 A${f(neckRx - rimW)} ${f(Math.max(2, neckCutRy - rimW * 0.68))} 0 0 1 ${f(neckRx - rimW)} 0" fill="none" stroke="${TIE_PAL.gapRimHi}" stroke-width="${f(1.9 * sc)}" opacity="0.95"/>`,
-      `</g>`
-    );
-
-    // Green tie ribbon running cleanly through the gap right across the dark-red rim & hollow
-    const gL = cPt(-neckRx * 1.04, stumpTopY + neckCutRy * 0.08);
-    const gR = cPt(neckRx * 1.04, stumpTopY + neckCutRy * 0.08);
-    const gMidTop = cPt(0, stumpTopY + neckCutRy * 0.68);
-    const gMidBot = cPt(0, stumpTopY + neckCutRy * 0.68 + bandH * 0.72);
-    backParts.push(
-      `<path d="M${ptStr(gL)} Q${ptStr(gMidTop)} ${ptStr(gR)} L${ptStr(vAdd(gR, [dnC[0] * bandH * 0.68, dnC[1] * bandH * 0.68]))} Q${ptStr(gMidBot)} ${ptStr(vAdd(gL, [dnC[0] * bandH * 0.68, dnC[1] * bandH * 0.68]))} Z" fill="${TIE_PAL.mid}" stroke="${TIE_PAL.ink}" stroke-width="${f(inkW * 0.85)}" opacity="${f(gapVis)}"/>`,
-      `<path d="M${ptStr(vAdd(gL, [dnC[0] * bandH * 0.30, dnC[1] * bandH * 0.30]))} Q${ptStr(vAdd(gMidTop, [dnC[0] * bandH * 0.28, dnC[1] * bandH * 0.28]))} ${ptStr(vAdd(gR, [dnC[0] * bandH * 0.30, dnC[1] * bandH * 0.30]))}" fill="none" stroke="${TIE_PAL.shd}" stroke-width="${f(thinW)}" opacity="${f(gapVis)}"/>`
-    );
-  }
-  const behind = `<g data-layer="tie-behind">${backParts.join("")}</g>`;
-
-  // --- 2. HEAD LAYER: Jack's head at slipped pose + flush underside cut rim ---
-  const hRes = jackHead({ ...headOpts, mode, x: headX, y: headY, k, roll: headRoll });
-  let headCutSvg = "";
-  if (gapVis > 0.02) {
-    const hCutRx = neckRx * 0.74;
-    const hCutRy = (5 + 10 * smooth(0.12, 0.85, slip)) * sc;
-    const hRimW = 3.6 * sc;
-    headCutSvg =
-      `<g transform="translate(${f(headCutCenter[0])},${f(headCutCenter[1])}) rotate(${f(headRoll)})" opacity="${f(smooth(0.06, 0.25, slip))}">` +
-      `<ellipse cx="0" cy="0" rx="${f(hCutRx)}" ry="${f(hCutRy)}" fill="${TIE_PAL.gapRim}" stroke="${TIE_PAL.ink}" stroke-width="${f(inkW * 0.85)}"/>` +
-      `<ellipse cx="0" cy="0" rx="${f(Math.max(3, hCutRx - hRimW))}" ry="${f(Math.max(2, hCutRy - hRimW * 0.68))}" fill="${TIE_PAL.gapBg}"/>` +
-      `</g>`;
-  }
-  const headLayer = `<g data-layer="jack-head">${hRes.back}${headCutSvg}${hRes.front}</g>`;
-
-  // --- 3. FRONT LAYER: front neck band wings, blade (intact or torn + threads), knot ---
-  const frontParts = [];
-
-  // 3a. Front neck band wings (wrap cleanly with soft curved outer edges around the neck, no square ends)
-  const sag = (1 - tight) * 14 * sc;
-  const kLTop = kPtE(-kTopW * 0.44, -0.24 * kH), kLBot = kPtE(-kBotW * 0.44, 0.24 * kH);
-  const kRTop = kPtE(kTopW * 0.44, -0.24 * kH), kRBot = kPtE(kBotW * 0.44, 0.24 * kH);
-  const wLTop = vAdd(collarL, [upC[0] * bandH * 0.36, upC[1] * bandH * 0.36]);
-  const wLBot = vAdd(collarL, [dnC[0] * bandH * 0.56, dnC[1] * bandH * 0.56]);
-  const wRTop = vAdd(collarR, [upC[0] * bandH * 0.36, upC[1] * bandH * 0.36]);
-  const wRBot = vAdd(collarR, [dnC[0] * bandH * 0.56, dnC[1] * bandH * 0.56]);
-  const drawWing = (pOutT, pOutB, pInT, pInB, outSign, isLitSide) => {
-    const mT = vAdd(vMid(pOutT, pInT), [dnC[0] * sag * 0.55, dnC[1] * sag * 0.55]);
-    const mB = vAdd(vMid(pOutB, pInB), [dnC[0] * (sag + 3 * sc), dnC[1] * (sag + 3 * sc)]);
-    const m1 = vAdd(vMid(pOutT, pOutB), [uC[0] * outSign * 7 * sc, uC[1] * outSign * 7 * sc]);
-    const k1 = vMid(pInT, pInB);
-    const mMid = vAdd(vMid(m1, k1), [dnC[0] * sag * 0.7, dnC[1] * sag * 0.7]);
-    const fillBase = isLitSide ? TIE_PAL.mid : TIE_PAL.shd;
-    const fillHi = isLitSide ? TIE_PAL.lit : TIE_PAL.mid;
-    const wingD = `M${ptStr(pOutT)} Q${ptStr(mT)} ${ptStr(pInT)} L${ptStr(pInB)} Q${ptStr(mB)} ${ptStr(pOutB)} Q${ptStr(m1)} ${ptStr(pOutT)} Z`;
-    const out = [
-      `<path d="${wingD}" fill="${fillBase}" stroke="none"/>`,
-      `<path d="M${ptStr(pOutT)} Q${ptStr(mT)} ${ptStr(pInT)} L${ptStr(k1)} Q${ptStr(mMid)} ${ptStr(m1)} Z" fill="${fillHi}"/>`,
-      `<path d="M${ptStr(vAdd(pOutT, [dnC[0] * bandH * 0.28, dnC[1] * bandH * 0.28]))} Q${ptStr(mMid)} ${ptStr(vAdd(pInT, [bDn[0] * kH * 0.22, bDn[1] * kH * 0.22]))}" fill="none" stroke="${TIE_PAL.deep}" stroke-width="${f(thinW * 0.9)}" stroke-linecap="round"/>`,
-      `<path d="M${ptStr(vAdd(pOutB, [upC[0] * bandH * 0.26, upC[1] * bandH * 0.26]))} Q${ptStr(vAdd(mMid, [dnC[0] * bandH * 0.2, dnC[1] * bandH * 0.2]))} ${ptStr(vAdd(pInB, [-bDn[0] * kH * 0.14, -bDn[1] * kH * 0.14]))}" fill="none" stroke="${TIE_PAL.ink}" stroke-width="${f(thinW * 0.8)}" opacity="0.72" stroke-linecap="round"/>`,
-    ];
-    if (isLitSide) {
-      out.push(`<path d="M${ptStr(vAdd(pOutT, [dnC[0] * 2.2 * sc, dnC[1] * 2.2 * sc]))} Q${ptStr(vAdd(mT, [dnC[0] * 2.2 * sc, dnC[1] * 2.2 * sc]))} ${ptStr(vAdd(pInT, [dnC[0] * 2.2 * sc, dnC[1] * 2.2 * sc]))}" fill="none" stroke="${L.rim}" stroke-width="${f(2.0 * sc)}" opacity="${f(L.strength * 0.8)}" stroke-linecap="round"/>`);
-    }
-    out.push(`<path d="${wingD}" fill="none" stroke="${TIE_PAL.ink}" stroke-width="${f(inkW)}" stroke-linejoin="round"/>`);
-    return out.join("");
-  };
-  frontParts.push(drawWing(wLTop, wLBot, kLTop, kLBot, -1, L.side < 0));
-  frontParts.push(drawWing(wRTop, wRBot, kRTop, kRBot, 1, L.side > 0));
-
-  // 3b. Blade (intact or torn with curled threads & 3 holding threads at .95)
-  const cf = torn > 0.005 ? tearCutFrac(torn) : 0;
-  const yTear = y0 + (yWide - y0) * 0.42;
-  const hwT = halfW(yTear);
-  const piv = kPtE(hwT, yTear);
-  const tearAng = cf > 0 ? -(0.06 * torn + 0.22 * torn * torn) : 0; // clearly opens V-gap on left side
-  const dropT = smooth(0.75, 0.96, torn) * 38 * sc + smooth(0.96, 1.0, torn) * 14 * sc;
-  const lowerPt = (p) => {
-    const r = rotAround(p, piv, tearAng);
-    return [r[0] + bDn[0] * dropT, r[1] + bDn[1] * dropT];
-  };
-
-  // Helper to build shaded blade section over y in [ya, yb] with optional jagged top/bottom lips
-  const sampleEdge = (ya, yb, sideSign, steps, xf) => {
-    const pts = [];
-    for (let i = 0; i <= steps; i++) {
-      const y = lerp(ya, yb, i / steps);
-      pts.push(xf(kPtE(sideSign * halfW(y), y)));
-    }
-    return pts;
-  };
-  const polyD = (pts, close = true) =>
-    pts.map((p, i) => `${i === 0 ? "M" : "L"}${ptStr(p)}`).join(" ") + (close ? " Z" : "");
-
-  const renderBladeSegment = (ya, yb, xf, topLip, botLip, isUpper, isLower) => {
-    const id = (p) => xf(p);
-    const Lpts = sampleEdge(ya, yb, -1, 10, id);
-    const Rpts = sampleEdge(ya, yb, 1, 10, id);
-    const tipP = isLower ? [id(kPtE(0, bLenEff))] : [];
-    const topPts = topLip || [Lpts[0], Rpts[0]];
-    const botPts = botLip ? [...botLip].reverse() : (isLower ? [Rpts[Rpts.length - 1], ...tipP, Lpts[Lpts.length - 1]] : [Rpts[Rpts.length - 1], Lpts[Lpts.length - 1]]);
-    const outlinePts = [...topPts, ...Rpts.slice(1), ...botPts.slice(1), ...Lpts.slice(1, -1).reverse()];
-    const dOut = polyD(outlinePts, true);
-
-    const shdPts = [], litPts = [], rimPts = [];
-    const nS = 10;
-    for (let i = 0; i <= nS; i++) {
-      const y = lerp(ya, yb, i / nS), hw = halfW(y);
-      shdPts.push(id(kPtE(-L.side * hw, y)));
-    }
-    for (let i = nS; i >= 0; i--) {
-      const y = lerp(ya, yb, i / nS), hw = halfW(y);
-      shdPts.push(id(kPtE(-L.side * hw * 0.16, y)));
-    }
-    for (let i = 0; i <= nS; i++) {
-      const y = lerp(ya, yb, i / nS), hw = halfW(y);
-      litPts.push(id(kPtE(L.side * hw * 0.28, y)));
-    }
-    for (let i = nS; i >= 0; i--) {
-      const y = lerp(ya, yb, i / nS), hw = halfW(y);
-      litPts.push(id(kPtE(L.side * hw, y)));
-    }
-    for (let i = 0; i <= nS; i++) {
-      const y = lerp(ya, yb, i / nS), hw = Math.max(0, halfW(y) - 2.4 * sc);
-      rimPts.push(id(kPtE(L.side * hw, y)));
-    }
-    if (isLower) {
-      shdPts.splice(nS + 1, 0, id(kPtE(0, bLenEff)));
-      litPts.splice(nS + 1, 0, id(kPtE(0, bLenEff)));
-      rimPts.push(id(kPtE(L.side * 1.4 * sc, bLenEff - 4 * sc)));
-    }
-
-    const seg = [];
-    seg.push(`<path d="${dOut}" fill="${TIE_PAL.mid}"/>`);
-    const cid = `tc_${Math.round(knotEff[0])}_${Math.round(knotEff[1])}_${isUpper ? "u" : "l"}_${Math.round(torn * 100)}_${Math.round(slip * 100)}`;
-    seg.push(`<defs><clipPath id="${cid}"><path d="${dOut}"/></clipPath></defs>`);
-    seg.push(`<g clip-path="url(#${cid})">`);
-    seg.push(`<path d="${polyD(shdPts)}" fill="${TIE_PAL.shd}"/>`);
-    seg.push(`<path d="${polyD(litPts)}" fill="${TIE_PAL.lit}"/>`);
-    if (isUpper) {
-      // Cast shadow under knot
-      const ksL = id(kPtE(-w0 * 0.64, y0 - 2 * sc)), ksR = id(kPtE(w0 * 0.64, y0 - 2 * sc));
-      const ksM = id(kPtE(-L.side * 4 * sc, y0 + 44 * sc));
-      seg.push(`<path d="M${ptStr(ksL)} L${ptStr(ksR)} L${ptStr(id(kPtE(w0 * 0.58, y0 + 28 * sc)))} Q${ptStr(ksM)} ${ptStr(id(kPtE(-w0 * 0.58, y0 + 30 * sc)))} Z" fill="${TIE_PAL.deep}" opacity="0.72"/>`);
-    }
-    // Thin light edge on the side of the set
-    seg.push(`<path d="${polyD(rimPts, false)}" fill="none" stroke="${L.rim}" stroke-width="${f(2.2 * sc)}" stroke-linecap="round" opacity="${f(L.strength * 0.85)}"/>`);
-
-    // 4 long drawn cloth folds (organic, soft dark pine shading + fine ink lines, not black stripes)
-    const foldDef = [
-      { t0: 0.0, t1: 0.48, x0: -0.06, x1: -0.18, x2: 0.02, w: 1.5 },
-      { t0: 0.04, t1: 0.84, x0: -L.side * 0.42, x1: -L.side * 0.50, x2: -L.side * 0.30, w: 1.4 },
-      { t0: 0.06, t1: 0.74, x0: L.side * 0.26, x1: L.side * 0.40, x2: L.side * 0.20, w: 1.3 },
-      { t0: 0.36, t1: 0.92, x0: L.side * 0.04, x1: L.side * 0.16, x2: -L.side * 0.04, w: 1.25 },
-    ];
-    for (const fd of foldDef) {
-      const fy0 = lerp(y0, yWide, fd.t0), fy1 = lerp(y0, yWide, fd.t1);
-      const fm = (fy0 + fy1) * 0.5;
-      const pA = id(kPtE(fd.x0 * halfW(fy0), fy0));
-      const pM = id(kPtE(fd.x1 * halfW(fm), fm));
-      const pB = id(kPtE(fd.x2 * halfW(fy1), fy1));
-      seg.push(`<path d="M${ptStr(pA)} Q${ptStr(pM)} ${ptStr(pB)}" fill="none" stroke="${TIE_PAL.deep}" stroke-width="${f((fd.w + 2.8) * sc)}" stroke-linecap="round" opacity="0.38"/>`);
-      seg.push(`<path d="M${ptStr(pA)} Q${ptStr(pM)} ${ptStr(pB)}" fill="none" stroke="${TIE_PAL.deep}" stroke-width="${f(fd.w * sc)}" stroke-linecap="round" opacity="0.72"/>`);
-    }
-    // Delicate woven cloth twill hatching across shadow & mid cloth for rich matt fabric texture
-    const hatchDark = [], hatchLit = [];
-    for (let hi = 1; hi <= 26; hi++) {
-      const hy = lerp(y0 + 14 * sc, bLenEff - 16 * sc, hi / 27);
-      if (hy < ya - 8 * sc || hy > yb + 8 * sc) continue;
-      const hw = halfW(hy);
-      if (hw < 6 * sc) continue;
-      const hx0 = -L.side * hw * 0.90, hx1 = -L.side * hw * (0.28 + (hi % 3) * 0.12);
-      hatchDark.push(`M${ptStr(id(kPtE(hx0, hy)))} L${ptStr(id(kPtE(hx1, hy + 10 * sc)))}`);
-      const lx0 = L.side * hw * (0.18 + (hi % 2) * 0.15), lx1 = L.side * hw * 0.82;
-      hatchLit.push(`M${ptStr(id(kPtE(lx0, hy + 4 * sc)))} L${ptStr(id(kPtE(lx1, hy + 13 * sc)))}`);
-    }
-    if (hatchDark.length) {
-      seg.push(`<path d="${hatchDark.join(" ")}" fill="none" stroke="${TIE_PAL.deep}" stroke-width="${f(1.2 * sc)}" opacity="0.34" stroke-linecap="round"/>`);
-      seg.push(`<path d="${hatchLit.join(" ")}" fill="none" stroke="${TIE_PAL.lit}" stroke-width="${f(1.1 * sc)}" opacity="0.42" stroke-linecap="round"/>`);
-    }
-    if (isUpper) {
-      seg.push(`<path d="M${ptStr(id(kPtE(-6 * sc, y0 + 2 * sc)))} Q${ptStr(id(kPtE(-10 * sc, y0 + 22 * sc)))} ${ptStr(id(kPtE(-7 * sc, y0 + 42 * sc)))}" fill="none" stroke="${TIE_PAL.deep}" stroke-width="${f(1.5 * sc)}" opacity="0.82" stroke-linecap="round"/>`);
-      seg.push(`<path d="M${ptStr(id(kPtE(6 * sc, y0 + 2 * sc)))} Q${ptStr(id(kPtE(9 * sc, y0 + 20 * sc)))} ${ptStr(id(kPtE(6 * sc, y0 + 36 * sc)))}" fill="none" stroke="${TIE_PAL.deep}" stroke-width="${f(1.4 * sc)}" opacity="0.78" stroke-linecap="round"/>`);
-    }
-    seg.push(`</g>`);
-    seg.push(`<path d="${dOut}" fill="none" stroke="${TIE_PAL.ink}" stroke-width="${f(inkW)}" stroke-linejoin="round" stroke-linecap="round"/>`);
-    return seg.join("");
-  };
-
-  if (cf <= 0.005) {
-    frontParts.push(renderBladeSegment(y0, yWide, (p) => p, null, null, true, true));
-  } else {
-    const nJag = 12;
-    const upperLip = [], lowerLip = [];
-    for (let i = 0; i <= nJag; i++) {
-      const u = (i / nJag) * cf;
-      const x = lerp(-hwT, hwT, u);
-      const dy = jaggedDy(u, sc);
-      upperLip.push(kPtE(x, yTear + dy - 1.5 * sc));
-      lowerLip.push(lowerPt(kPtE(x, yTear + dy + 1.5 * sc)));
-    }
-    const intact = cf < 0.96;
-    if (intact) {
-      const upBot = [...upperLip, kPtE(hwT, yTear)];
-      const loTop = [...lowerLip, lowerPt(kPtE(hwT, yTear))];
-      frontParts.push(renderBladeSegment(yTear, yWide, lowerPt, loTop, null, false, true));
-      frontParts.push(renderBladeSegment(y0, yTear, (p) => p, null, upBot, true, false));
-      const hStart = kPtE(lerp(-hwT, hwT, cf), yTear + jaggedDy(cf, sc));
-      const hEnd = kPtE(hwT - 1.8 * sc, yTear);
-      frontParts.push(`<path d="M${ptStr(hStart)} L${ptStr(hEnd)}" fill="none" stroke="${L.side > 0 ? TIE_PAL.lit : TIE_PAL.mid}" stroke-width="${f(inkW * 1.45)}" stroke-linecap="round"/>`);
-    } else {
-      frontParts.push(renderBladeSegment(yTear, yWide, lowerPt, lowerLip, null, false, true));
-      frontParts.push(renderBladeSegment(y0, yTear, (p) => p, null, upperLip, true, false));
-    }
-
-    // Curled loose threads (12..16 at torn=.6, lengths 15..45 px; fan outward so they never mimic holding threads)
-    const threadParts = [];
-    const toneCol = { lit: "#347d68", mid: "#246653", shd: TIE_PAL.mid };
-    for (const th of THREADS) {
-      if (th.u >= cf) continue;
-      const vis = clamp((cf - th.u) / 0.07);
-      const x = lerp(-hwT, hwT, th.u);
-      const dy = jaggedDy(th.u, sc);
-      const isUp = th.side < 0;
-      const baseP = isUp ? kPtE(x, yTear + dy) : lowerPt(kPtE(x, yTear + dy));
-      // Upper threads droop down-left; lower threads splay left/down-left so gap stays clean for the 3 holding threads
-      const fanX = th.u < 0.55 ? -0.68 : (th.u > 0.8 ? 0.62 : -0.48);
-      const fanY = isUp ? 0.72 : (th.u < 0.55 ? 0.35 : -0.45);
-      const dirV = vNorm([bDn[0] * fanY + bRt[0] * fanX, bDn[1] * fanY + bRt[1] * fanX]);
-      const perpV = [dirV[1], -dirV[0]];
-      const dStr = curledThreadPath(baseP, dirV, perpV, th.len * sc * vis, th.dir, th.curl, th.sway * sc * 0.55, sc);
-      threadParts.push(`<path d="${dStr}" fill="none" stroke="${TIE_PAL.ink}" stroke-width="${f(2.0 * sc)}" stroke-linecap="round"/>`);
-      threadParts.push(`<path d="${dStr}" fill="none" stroke="${toneCol[th.tone]}" stroke-width="${f(1.25 * sc)}" stroke-linecap="round"/>`);
-    }
-
-    // Three unmistakable holding threads across the gap (intact up through torn=.95, snap toward 1.0)
-    const holdSnap = smooth(0.965, 1.0, torn);
-    for (let hi = 0; hi < HOLD_U.length; hi++) {
-      const hu = HOLD_U[hi];
-      if (cf < hu - 0.04) continue;
-      const x = lerp(-hwT, hwT, hu);
-      const dy = jaggedDy(hu, sc);
-      const pA = kPtE(x, yTear + dy);
-      const pB = lowerPt(kPtE(x, yTear + dy));
-      if (holdSnap < 0.5) {
-        const mid = vAdd(vMid(pA, pB), [bRt[0] * (hi - 1) * 3.5 * sc, bRt[1] * (hi - 1) * 3.5 * sc]);
-        const dH = `M${ptStr(pA)} Q${ptStr(mid)} ${ptStr(pB)}`;
-        threadParts.push(`<path d="${dH}" fill="none" stroke="${TIE_PAL.ink}" stroke-width="${f(2.6 * sc)}" stroke-linecap="round"/>`);
-        threadParts.push(`<path d="${dH}" fill="none" stroke="#36806b" stroke-width="${f(1.5 * sc)}" stroke-linecap="round"/>`);
-      } else {
-        const lS = 18 * sc * holdSnap;
-        const d1 = curledThreadPath(pA, bDn, bRt, lS, hi % 2 ? 1 : -1, 1.0, 2 * sc, sc);
-        const d2 = curledThreadPath(pB, [-bDn[0], -bDn[1]], bRt, lS * 0.85, hi % 2 ? -1 : 1, 1.0, -2 * sc, sc);
-        threadParts.push(`<path d="${d1}" fill="none" stroke="${TIE_PAL.ink}" stroke-width="${f(2.1 * sc)}" stroke-linecap="round"/><path d="${d1}" fill="none" stroke="#36806b" stroke-width="${f(1.3 * sc)}" stroke-linecap="round"/>`);
-        threadParts.push(`<path d="${d2}" fill="none" stroke="${TIE_PAL.ink}" stroke-width="${f(2.1 * sc)}" stroke-linecap="round"/><path d="${d2}" fill="none" stroke="#36806b" stroke-width="${f(1.3 * sc)}" stroke-linecap="round"/>`);
-      }
-    }
-    frontParts.push(`<g data-part="tie-threads">${threadParts.join("")}</g>`);
-  }
-
-  // 3c. Knot (58 wide top, 40 bottom, 45 high, plump cushion silhouette, two dents, shading & thin light edge)
-  const kT = -0.46 * kH, kB = 0.54 * kH;
-  const kPath = [
-    `M${ptStr(kPtE(-0.50 * kTopW, kT + 8 * sc))}`,
-    `C${ptStr(kPtE(-0.46 * kTopW, kT - 4 * sc))} ${ptStr(kPtE(0.46 * kTopW, kT - 4 * sc))} ${ptStr(kPtE(0.50 * kTopW, kT + 8 * sc))}`,
-    `C${ptStr(kPtE(0.56 * kTopW, kT + 18 * sc))} ${ptStr(kPtE(0.54 * kBotW + 6 * sc, kB - 8 * sc))} ${ptStr(kPtE(0.50 * kBotW, kB - 2 * sc))}`,
-    `Q${ptStr(kPtE(0, kB + 4 * sc))} ${ptStr(kPtE(-0.50 * kBotW, kB - 2 * sc))}`,
-    `C${ptStr(kPtE(-0.54 * kBotW - 6 * sc, kB - 8 * sc))} ${ptStr(kPtE(-0.56 * kTopW, kT + 18 * sc))} ${ptStr(kPtE(-0.50 * kTopW, kT + 8 * sc))} Z`,
-  ].join(" ");
-  const kCid = `tk_${Math.round(knotEff[0])}_${Math.round(knotEff[1])}_${Math.round(k)}_${Math.round(tight * 10)}`;
-  const dentStr = 0.65 + 0.35 * tight;
-  const knotSvg = [
-    `<path d="${kPath}" fill="${TIE_PAL.mid}"/>`,
-    `<defs><clipPath id="${kCid}"><path d="${kPath}"/></clipPath></defs>`,
-    `<g clip-path="url(#${kCid})">`,
-    `<path d="M${ptStr(kPtE(-L.side * 0.58 * kTopW, kT - 4 * sc))} L${ptStr(kPtE(-L.side * 0.08 * kTopW, kT - 4 * sc))} Q${ptStr(kPtE(-L.side * 0.12 * kBotW, 0.1 * kH))} ${ptStr(kPtE(L.side * 0.14 * kBotW, kB + 6 * sc))} L${ptStr(kPtE(-L.side * 0.58 * kBotW, kB + 6 * sc))} Z" fill="${TIE_PAL.shd}"/>`,
-    `<path d="M${ptStr(kPtE(L.side * 0.12 * kTopW, kT - 4 * sc))} L${ptStr(kPtE(L.side * 0.58 * kTopW, kT - 4 * sc))} L${ptStr(kPtE(L.side * 0.58 * kBotW, kB + 6 * sc))} L${ptStr(kPtE(L.side * 0.22 * kBotW, kB + 6 * sc))} Z" fill="${TIE_PAL.lit}"/>`,
-    `<path d="M${ptStr(kPtE(L.side * 0.45 * kTopW, kT + 8 * sc))} C${ptStr(kPtE(L.side * 0.50 * kTopW, kT + 17 * sc))} ${ptStr(kPtE(L.side * 0.46 * kBotW + L.side * 3 * sc, kB - 8 * sc))} ${ptStr(kPtE(L.side * 0.44 * kBotW, kB - 3 * sc))}" fill="none" stroke="${L.rim}" stroke-width="${f(2.2 * sc)}" stroke-linecap="round" opacity="${f(L.strength * 0.85)}"/>`,
-    // Two sculpted dents + horizontal cushion wrap crease (matching k1-first-v2)
-    `<path d="M${ptStr(kPtE(-0.27 * kTopW, kT + 16 * sc))} Q${ptStr(kPtE(-0.15 * kBotW, kB - 10 * sc))} ${ptStr(kPtE(-0.17 * kBotW, kB + 2 * sc))}" fill="none" stroke="${TIE_PAL.deep}" stroke-width="${f(4.4 * sc)}" stroke-linecap="round" opacity="${f(0.55 * dentStr)}"/>`,
-    `<path d="M${ptStr(kPtE(-0.25 * kTopW, kT + 17 * sc))} Q${ptStr(kPtE(-0.13 * kBotW, kB - 9 * sc))} ${ptStr(kPtE(-0.15 * kBotW, kB + 1 * sc))}" fill="none" stroke="${TIE_PAL.ink}" stroke-width="${f(1.65 * sc)}" opacity="0.82" stroke-linecap="round"/>`,
-    `<path d="M${ptStr(kPtE(0.25 * kTopW, kT + 17 * sc))} Q${ptStr(kPtE(0.13 * kBotW, kB - 9 * sc))} ${ptStr(kPtE(0.15 * kBotW, kB + 1 * sc))}" fill="none" stroke="${TIE_PAL.deep}" stroke-width="${f(4.0 * sc)}" stroke-linecap="round" opacity="${f(0.5 * dentStr)}"/>`,
-    `<path d="M${ptStr(kPtE(0.23 * kTopW, kT + 18 * sc))} Q${ptStr(kPtE(0.11 * kBotW, kB - 8 * sc))} ${ptStr(kPtE(0.13 * kBotW, kB + 1 * sc))}" fill="none" stroke="${TIE_PAL.ink}" stroke-width="${f(1.55 * sc)}" opacity="0.78" stroke-linecap="round"/>`,
-    `<path d="M${ptStr(kPtE(-0.38 * kTopW, kT + 13 * sc))} Q${ptStr(kPtE(0, kT + 19 * sc))} ${ptStr(kPtE(0.36 * kTopW, kT + 11 * sc))}" fill="none" stroke="${TIE_PAL.deep}" stroke-width="${f(1.6 * sc)}" opacity="0.72" stroke-linecap="round"/>`,
-    `</g>`,
-    `<path d="${kPath}" fill="none" stroke="${TIE_PAL.ink}" stroke-width="${f(inkW)}" stroke-linejoin="round"/>`,
-  ].join("");
-  frontParts.push(`<g data-part="tie-knot">${knotSvg}</g>`);
-
-  const front = `<g data-layer="tie-front">${frontParts.join("")}</g>`;
-
-  // Four distinct hand-hold points (left band, right band, knot, blade)
-  const hBandL = vMid(collarL, kPtE(-kTopW * 0.42, 0));
-  const hBandR = vMid(collarR, kPtE(kTopW * 0.42, 0));
-  const hBladeRaw = kPtE(0, y0 + (yWide - y0) * 0.56);
-  const hBlade = cf > 0.005 ? lowerPt(hBladeRaw) : hBladeRaw;
-  const bandAng = Math.atan2(uC[1], uC[0]) * 180 / Math.PI;
-  const bladeAng = Math.atan2(bDn[1], bDn[0]) * 180 / Math.PI;
+  // 3. Four hand-hold points (left band, right band, knot, blade) derived from body landmarks
+  const cR = bodyRes.at.collarR, cL = bodyRes.at.collarL, kn = bodyRes.at.knot, tp = bodyRes.at.tieTip;
+  const bVec = vSub(tp, kn), bAng = Math.atan2(bVec[1], bVec[0]) * 180 / Math.PI;
+  const cVec = vSub(cL, cR), cAng = Math.atan2(cVec[1], cVec[0]) * 180 / Math.PI;
+  const hBandL = vMid(cR, kn), hBandR = vMid(cL, kn);
+  const hBladeRaw = [lerp(kn[0], tp[0], 0.56), lerp(kn[1], tp[1], 0.56)];
+  const hBlade = torn > 0.004 ? tieBuilt.lowerXf(hBladeRaw) : hBladeRaw;
   const mkHand = (p, angle) => ({ x: +f(p[0]), y: +f(p[1]), angle: +f(angle), pt: [+f(p[0]), +f(p[1])] });
   const hands = {
-    bandL: mkHand(hBandL, bandAng),
-    bandR: mkHand(hBandR, bandAng + 180),
-    knot: mkHand(knotEff, bladeAng),
-    blade: mkHand(hBlade, bladeAng),
+    bandL: mkHand(hBandL, cAng),
+    bandR: mkHand(hBandR, cAng + 180),
+    knot: mkHand(kn, bAng),
+    blade: mkHand(hBlade, bAng),
   };
 
+  // Point 6 exact drawing order: shirt, collar behind, opening, tie, collar in front, head, hands
+  const parts = { shirt: shirtSvg, collarBehind, opening, tie, collarFront, head, hands: handsSvg };
+  const svg = shirtSvg + collarBehind + opening + tie + collarFront + head + handsSvg;
+
   return {
-    behind,
-    head: headLayer,
-    front,
-    svg: behind + headLayer + front,
+    shirt: shirtSvg,
+    collarBehind,
+    opening,
+    tie,
+    collarFront,
+    head,
+    handsSvg,
+    parts,
+    behind: shirtSvg + collarBehind + opening,
+    front: tie + collarFront + handsSvg,
+    svg,
     hands,
+    handPoints: hands,
     at: {
+      ...bodyRes.at,
       ...hRes.at,
       head: [+f(headX), +f(headY)],
       headRoll: +f(headRoll),
-      collarMid: [+f(cm[0]), +f(cm[1])],
-      gapCenter: [+f(neckCutCenter[0]), +f(neckCutCenter[1])],
+      collarMid: [+f(pose.cm[0]), +f(pose.cm[1])],
+      gapCenter: [+f(pose.cm[0]), +f(pose.cm[1])],
       gapPx: +f(gapPx),
-      knot: [+f(knot[0]), +f(knot[1])],
-      tip: [+f(tip[0]), +f(tip[1])],
+      knot: [+f(kn[0]), +f(kn[1])],
+      tip: [+f(tp[0]), +f(tp[1])],
     },
+    miss: bodyRes.miss,
   };
 }
 
