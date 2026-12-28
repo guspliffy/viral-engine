@@ -1,0 +1,50 @@
+{
+ "_about": "takes for the voice run: L<take><line>",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "G": {
+   "cast": "girl"
+  },
+  "T": {
+   "cast": "girl"
+  }
+ },
+ "say": {},
+ "lines": [
+  ["L104", "N", "Nobody would be home before morning.", "plain, flat, a bad thought"],
+  ["L204", "N", "Nobody would be home before morning.", "plain, flat, a bad thought"],
+  ["L304", "N", "Nobody would be home before morning.", "plain, flat, a bad thought"],
+  ["L106", "N", "Only one of them had learned that from her.", "dark, dry"],
+  ["L206", "N", "Only one of them had learned that from her.", "dark, dry"],
+  ["L306", "N", "Only one of them had learned that from her.", "dark, dry"],
+  ["L107", "N", "The other one had been listening for weeks.", "slow, dark"],
+  ["L207", "N", "The other one had been listening for weeks.", "slow, dark"],
+  ["L307", "N", "The other one had been listening for weeks.", "slow, dark"],
+  ["L108", "N", "She looked at their faces, not at the wall.", "quiet, a hint"],
+  ["L208", "N", "She looked at their faces, not at the wall.", "quiet, a hint"],
+  ["L308", "N", "She looked at their faces, not at the wall.", "quiet, a hint"],
+  ["L110", "N", "She was sure only Biscuit would bring it back.", "warm, dry"],
+  ["L210", "N", "She was sure only Biscuit would bring it back.", "warm, dry"],
+  ["L310", "N", "She was sure only Biscuit would bring it back.", "warm, dry"],
+  ["L134", "N", "Biscuit had never disobeyed her. Not once.", "sad, plain"],
+  ["L234", "N", "Biscuit had never disobeyed her. Not once.", "sad, plain"],
+  ["L334", "N", "Biscuit had never disobeyed her. Not once.", "sad, plain"],
+  ["L112", "N", "She had just locked out the only help she had.", "dark, flat"],
+  ["L212", "N", "She had just locked out the only help she had.", "dark, flat"],
+  ["L312", "N", "She had just locked out the only help she had.", "dark, flat"],
+  ["L128", "N", "Whenever she got scared, her dog licked her hand.", "warm, quiet, telling it"],
+  ["L228", "N", "Whenever she got scared, her dog licked her hand.", "warm, quiet, telling it"],
+  ["L328", "N", "Whenever she got scared, her dog licked her hand.", "warm, quiet, telling it"],
+  ["L114", "N", "And in this room, it was done being a dog.", "dark, close"],
+  ["L214", "N", "And in this room, it was done being a dog.", "dark, close"],
+  ["L314", "N", "And in this room, it was done being a dog.", "dark, close"],
+  ["L125", "N", "After all that licking, they even smelled the same.", "dry"],
+  ["L225", "N", "After all that licking, they even smelled the same.", "dry"],
+  ["L325", "N", "After all that licking, they even smelled the same.", "dry"],
+  ["L122", "N", "It had learned that word too well.", "dark, dry"],
+  ["L222", "N", "It had learned that word too well.", "dark, dry"],
+  ["L322", "N", "It had learned that word too well.", "dark, dry"]
+ ]
+}

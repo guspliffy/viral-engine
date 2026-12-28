@@ -83,7 +83,7 @@ function gape({ x, y, k, mouth, wd, op, t }) {
 export function tear(o = {}) {
   const D = V.TEAR.who.bride, { x = D.x, y = D.y, k = D.k, u = 0, smokeHand = 0, skin = 0, t = 0, bust: withBust = true, hand = V.TEAR.bhand } = o;
   const dn = 1 - sm(.05, .24, u), wd = sm(.28, .76, u) * .3 + sm(.5, .84, u) * .7, op = sm(.6, .86, u), off = sm(.83, 1, u), old = sm(.6, .95, u), tw = sin(t * 23) * .4 * sm(.6, .8, u) * (1 - off), close = 1 - sm(.0, .8, off), gr = H.grainDef();
-  const h = H.brideHead({ x, y, k, yaw: lerp(-7, 0, sm(.05, .3, u)), pitch: lerp(9, 0, sm(.05, .24, u)), roll: lerp(-4, 0, sm(.05, .3, u)) + tw, look: [lerp(-.35, 0, sm(.05, .22, u)), lerp(.95, 0, sm(.05, .22, u))], expr: "kind", t: Math.min(t, 1e3), blink: dn * .25, light: 1 });
+  const h = (o.head ?? H.brideHead)({ x, y, k, yaw: lerp(-7, 0, sm(.05, .3, u)), pitch: lerp(9, 0, sm(.05, .24, u)), roll: lerp(-4, 0, sm(.05, .3, u)) + tw, look: [lerp(-.35, 0, sm(.05, .22, u)), lerp(.95, 0, sm(.05, .22, u))], expr: "kind", t: Math.min(t, 1e3), blink: dn * .25, light: 1 });
   const m = h.at.mouth ?? [x, y + k * .28], cr = h.at.crown ?? [x, y - k * .5]; void cr; let back = gr + h.back, s = withBust ? bust({ x, y, k, old, t }) : "", front = "";
   const g = gape({ x, y, k, mouth: m, wd: wd * lerp(.25, 1, close), op: op * close, t });
   if (off <= .0005) front = h.front + g;

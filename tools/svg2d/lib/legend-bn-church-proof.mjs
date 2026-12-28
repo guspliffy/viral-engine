@@ -1,0 +1,25 @@
+// Proof sheets of C1 (church, road, chapel). USAGE: node legend-bn-church-proof.mjs <sheet> | one <VIEW,VIEW> [mood] | final      -> out/legend-bn/C1/*.jpg; "final" writes the director's sheets.
+import { readFileSync, mkdirSync, existsSync } from "node:fs";
+import * as BN from "./legend-bn-look.mjs";
+import * as NP from "./legend-bn-plan.mjs";
+import * as CH from "./legend-bn-church.mjs";
+import { snap } from "../../../storyboards/series/legend/bowl-of-rings/tools/snap.mjs";
+const root = new URL("../../../", import.meta.url).pathname, OUT = `${root}out/legend-bn/C1/`, FIN = "/mnt/project-files/videos/folklore-legend/succubus-house/new-story-2026-12-27/sheets/", REF = `${root}storyboards/series/legend/bride-no-ring/design/ref/`; mkdirSync(OUT, { recursive: true });
+const OU = existsSync(new URL("./legend-bn-out.mjs", import.meta.url)) ? await import("./legend-bn-out.mjs") : null;
+const frame = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1080 1920"><defs>${BN.defs()}</defs>${body}${BN.grade()}${BN.vignette()}${BN.grain(3)}</svg>`;
+const pill = (q, f = "#8a8a94") => { const k = q.k; return `<g fill="${f}" stroke="#17101c" stroke-width="5" opacity=".9"><path d="M${q.x - k * 0.75} ${q.y + k * 5.9}V${q.y + k * 1.4}Q${q.x - k * 0.7} ${q.y + k * 0.75} ${q.x} ${q.y + k * 0.6}Q${q.x + k * 0.7} ${q.y + k * 0.75} ${q.x + k * 0.75} ${q.y + k * 1.4}V${q.y + k * 5.9}Z"/><ellipse cx="${q.x}" cy="${q.y}" rx="${k * 0.38}" ry="${k * 0.5}"/></g>`; };
+const COL = { luca: "#7a8060", bride: "#d8ccb0", friar: "#3a3640", pia: "#4a7880", piaBack: "#4a7880" };
+const monster = (m) => `<g fill="#8d8296" stroke="#17101c" stroke-width="7" opacity=".92"><path d="M-60 900C40 420 330 120 640 110C900 110 1080 240 1160 420V700C1040 470 900 480 860 520L960 800L1000 1100L880 1420L780 1440L880 1120L800 860L700 700C560 640 420 640 330 720L240 920L120 1060L230 1400L120 1420L60 1050L190 860C100 900 0 1000 -60 1060Z"/><ellipse cx="${m.x}" cy="${m.y}" rx="${m.k * 0.36}" ry="${m.k * 0.5}"/></g>`;
+export const moodOf = (v) => { const m = NP.VIEWS[v].mood; return m.includes("->") ? m.split("->")[0].trim() : m; };
+export function shot(view, { mood, mood2, u = 0, pills = true, people, crowd, ...o } = {}) { const a = mood ?? moodOf(view); BN.resetIds(); BN.mood(a, mood2 ?? a, u); const v = NP.VIEWS[view], lib = v.set === "church" ? CH.church : v.set === "road" ? OU.road : OU.chapel, R = lib(view, { t: 1.3, ...o }), W = Object.entries(v.who).filter(([n]) => n !== "monster").sort((p, q) => p[1].k - q[1].k), far = W.filter(([, q]) => q.k < 240), near = W.filter(([, q]) => q.k >= 240), pp = (L) => (pills ? L.map(([n, q]) => pill(q, COL[n])).join("") : ""); return frame(R.back + pp(far) + R.mid + (crowd != null ? CH.crowd({ view, run: crowd, t: 1.3 }) : "") + (pills && v.who.monster ? monster(v.who.monster) : "") + pp(near) + R.front + R.light); }
+const ref = (n) => ({ label: n, svg: `<svg viewBox="0 0 1080 1920"><image href="data:image/jpeg;base64,${readFileSync(REF + n + ".jpg").toString("base64")}" width="1080" height="1920"/></svg>` }), S = {
+  wax: (p, w = 520) => snap([ref("key-wax"), { svg: shot("WAX"), label: "WAX + pills" }, { svg: shot("WAX", { pills: false }), label: "WAX empty" }], p, { w, cols: 3 }),
+  monster: (p, w = 520) => snap([ref("key-monster"), { svg: shot("MONSTER"), label: "MONSTER + pills" }, { svg: shot("MONSTER", { pills: false }), label: "MONSTER empty" }], p, { w, cols: 3 }),
+  views: (p, w = 270) => snap(CH.VIEWS.map((v) => ({ svg: shot(v, { pills: false, crowd: v === "ALTAR" ? 0 : undefined }), label: v })), p, { w, cols: 8 }),
+  dark: (p, w = 270) => snap([0, 0.12, 0.2, 0.28, 0.36, 0.5, 0.75, 1].map((u) => ({ svg: shot("TEAR", { mood: "church", mood2: "violet", u, pills: false }), label: `church -> violet ${u}` })), p, { w, cols: 4 }),
+  fall: (p, w = 270) => snap([0, 0.15, 0.3, 0.45, 0.6, 0.75, 0.9, 1].map((r) => ({ svg: shot("OVERPIA", { pills: false, crowd: r, t: 1.3 + r * 1.6, fall: [0, 1, 2, 3, 4].map((i) => Math.min(1, Math.max(0, (r - i * 0.13) / 0.4))) }), label: `run ${r}` })), p, { w, cols: 4 }),
+  out: (p, w = 300) => snap([["RUN"], ["CHAPEL", { door: 0 }], ["CHAPEL", { door: 0.5 }], ["CHAPEL", { door: 1 }], ["BOWL10"], ["FRIARNEAR"], ["FRIAR11"], ["WAXHANDS"], ["PIABACK"]].map(([v, o]) => ({ svg: shot(v, { pills: false, ...o }), label: `${v} ${JSON.stringify(o ?? {})}` })), p, { w, cols: 5 }) };
+if (process.argv[1]?.endsWith("legend-bn-church-proof.mjs")) { const [cmd, a, b, c] = process.argv.slice(2);
+  if (cmd === "one") await snap(a.split(",").map((v) => ({ svg: shot(v, { mood: b && b !== "-" ? b : undefined, pills: c === "pills" }), label: v })), `${OUT}one.jpg`, { w: a.includes(",") ? 400 : 640, cols: 4 });
+  else if (cmd === "final") { await S.wax(FIN + "church-vs-keywax.jpg", 400); await S.monster(FIN + "church-vs-keymonster.jpg", 400); await S.views(FIN + "church-views.jpg", 240); await S.dark(FIN + "dark-strip.jpg", 270); await S.fall(FIN + "fall-strip.jpg", 270); if (OU) await S.out(FIN + "out-views.jpg", 300); }
+  else await S[cmd](`${OUT}${cmd}.jpg`); }

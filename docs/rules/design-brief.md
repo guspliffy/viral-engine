@@ -84,6 +84,15 @@ Look at these before drawing a line (producer's project files, videos/folklore-l
       cracks, cloth weave, stitching, rust, wax), small story props, light falloff, atmosphere (dust, breath, mist).
 - [ ] Every room tells who lives there: at least 3 story props per set (a toy, a photo, a cup, a calendar...).
 - [ ] Three named details out of love per sheet (written under the sheet).
+- [ ] **Props without names at phone size:** before the shots are built, every object the story needs (what a hand holds, what
+      falls, what is found) stands on one sheet, each in its real shot colours, about 200 px high, no names. ONE fresh agent
+      writes what each thing is. A wrong or slow answer = redraw it now. (The Succubus, 27 Dec 2026: a fresh viewer of the
+      built film took the bowl of rings for pasta, the bloody cloth for a letter with a wax seal, the wax finger for a
+      candle; all three were redrawn in the fix pass, inside shots that already stood.)
+- [ ] **Cast line-up at phone size:** all people of the film side by side, every age and disguise, about 100 px high and without
+      names. No two share the same head shape (crown, hair outline, beard) or coat shape; a person who changes age keeps one
+      mark you still see at that size. (The bowl of rings, 27 Dec 2026: a fresh viewer took the aged baker's son for the
+      friar, both bald with a grey fringe; every computed check had passed, the head was redrawn in the fix pass.)
 
 **Simple hands (Jonny 1 Dec, PR #409; again 22 Dec after the Kuntilanak)** — the ONE exception to loving detail
 - [ ] For EVERY figure: stock people, a video's own puppets, the monster, close-up inserts. A painted reference sheet's
