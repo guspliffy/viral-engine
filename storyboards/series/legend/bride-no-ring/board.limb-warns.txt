@@ -1,0 +1,52 @@
+# looked at 28 Dec 2026 on the limb sheets, by the director
+intended S01 ARM_SHORT pia.R  far arm folded before the body, both hands seen joined
+intended S01 HAND_IN_FACE bride.L  the stroke over her hair is the picture
+intended S03 FOOT_UP bride.L  seen from behind or feet out of frame/under the skirt
+intended S04 WRIST_BEND luca.L  wrist lies under the macro hands
+intended S05 HAND_IN_FACE bride.L  she strokes the cheek; Pia then touches her own cheek
+intended S05 HAND_IN_FACE pia.L  she strokes the cheek; Pia then touches her own cheek
+intended S08 WRIST_BEND bride.R  his hand held in hers, the macro hands cover the wrist
+intended S09 WRIST_BEND pia.R  running, loose hands fall back from the wrist, looked at enlarged
+intended S09 WRIST_BEND pia.L  running, loose hands fall back from the wrist, looked at enlarged
+intended S09 FOOT_UP piaBack.L  seen from behind or feet out of frame/under the skirt
+intended S10 WRIST_BEND pia.L  hand hangs over the bowl from a raised wrist, looked at enlarged
+intended S10 WRIST_BEND friar.R  hand hangs over the bowl from a raised wrist, looked at enlarged
+intended S11 FOOT_UP pia.R  seen from behind or feet out of frame/under the skirt
+intended S11 FOOT_UP friarBack.L  seen from behind or feet out of frame/under the skirt
+intended S12 ARM_SHORT piaBack.R  arm comes toward us or lies behind the rail, looked at
+intended S12 WRIST_BEND friar.R  small hands before the body, seen from the front, looked at
+intended S12 WRIST_BEND friar.L  small hands before the body, seen from the front, looked at
+intended S12 WRIST_BEND luca.L  small hands before the body, seen from the front, looked at
+intended S12 WRIST_BEND bride.L  small hands before the body, seen from the front, looked at
+intended S15 ARM_SHORT pia.R  arm comes toward us or lies behind the rail, looked at
+intended S16 HAND_IN_FACE friar.R  the men stand behind Pia, hands hidden
+intended S16 HAND_IN_FACE luca.L  the men stand behind Pia, hands hidden
+intended S17 ARM_POP pia.L  she throws herself on the ring, .2 s
+intended S17 ARM_POP pia.R  she throws herself on the ring, .2 s
+intended S17 HAND_POP pia.L  she throws herself on the ring, .2 s
+intended S17 HAND_POP pia.R  she throws herself on the ring, .2 s
+intended S17 LEG_POP pia.L  she drops to her knees
+intended S17 LEG_POP pia.R  she drops to her knees
+intended S21 ARM_POP pia.L  hand sinks after the cough
+intended S22 WRIST_BEND luca.R  he wipes her palm, hand in hand
+intended S22 ARM_SHORT pia.R  arm comes toward us or lies behind the rail, looked at
+intended S22 HAND_IN_FACE luca.L  Luca stands behind Pia, no touch
+intended S24 WRIST_BEND bride.L  arms linked, wrist hidden behind the sleeves
+intended S24 WRIST_BEND luca.R  arms linked, wrist hidden behind the sleeves
+intended S24 FOOT_UP friar.L  seen from behind or feet out of frame/under the skirt
+intended S24 FOOT_UP bride.L  seen from behind or feet out of frame/under the skirt
+intended S24 FOOT_UP luca.L  seen from behind or feet out of frame/under the skirt
+intended S24 FOOT_UP pia.L  seen from behind or feet out of frame/under the skirt
+intended S24 ARM_POP luca.L  he turns round to us in .4 s
+intended S24 LEG_POP luca.R  he turns round to us, legs out of frame
+intended S24 HAND_EDGE bride.R  last frames, fade to white
+intended S24 FOOT_UP bride.R  seen from behind or feet out of frame/under the skirt
+intended S26 ARM_POP grandson.L  stumbles in through the door
+intended S26 ARM_POP grandson.R  stumbles in through the door
+intended S26 ARM_POP bride.L  stumbles in through the door
+intended S26 HAND_POP grandson.L  stumbles in through the door
+intended S26 HAND_POP grandson.R  stumbles in through the door
+intended S26 HAND_POP bride.L  stumbles in through the door
+intended S26 LEG_POP grandson.L  stumbles in through the door
+intended S26 LEG_POP grandson.R  stumbles in through the door
+intended S27 HAND_IN_FACE bride.L  the same stroke 50 years later

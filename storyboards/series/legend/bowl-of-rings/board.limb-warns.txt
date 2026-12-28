@@ -1,0 +1,42 @@
+# Looked at on the limbgate sheets + strips, 27 Dec 2026 (director)
+intended S02 FOOT_UP matteo.L  boots seen from behind, walking away; the picture reads as boots
+intended S02 FOOT_UP bride.R  boots seen from behind, walking away; the picture reads as boots
+intended S02 HAND_EDGE shadow2  only the shadow of a hand gliding over the rings
+intended S03 WRIST_BEND caterina.R  both hands laid flat on the ring heap, bent over it
+intended S03 WRIST_BEND caterina.L  both hands laid flat on the ring heap, bent over it
+intended S04 WRIST_BEND caterina.L  closed fist holding the ring in front of the chest
+intended S04 ARM_POP creep  the snatch: rings burn her, hit and jerk back in 3 frames each
+intended S04 HAND_POP creep  the snatch: rings burn her, hit and jerk back in 3 frames each
+intended S06 LEG_POP friar.R  the friar yanks her back; his legs are under the habit
+intended S06 LEG_POP friar.L  the friar yanks her back; his legs are under the habit
+intended S08 WRIST_BEND friar.R  hidden behind Caterina at that moment
+intended S09 HAND_EDGE caterina.R  hand is just entering the picture, on purpose
+intended S09 HAND_EDGE stroke9  hand is just entering the picture, on purpose
+intended S09 HAND_IN_FACE stroke9  the stroke over his head, the film's own touch
+intended S10 ARM_POP caterina.R  she spins round at the voice
+intended S12 FOOT_UP caterina.L  seen from behind while running
+intended S17 FOOT_UP caterina.L  kneeling, feet under the cloak or out of the picture
+intended S17 FOOT_UP caterina.R  kneeling, feet under the cloak or out of the picture
+intended S18 FOOT_UP caterina.L  kneeling, feet under the cloak or out of the picture
+intended S18 FOOT_UP caterina.R  kneeling, feet under the cloak or out of the picture
+intended S19 WRIST_BEND bride.R  her hand hangs over his shoulder, looked at enlarged
+intended S21 ARM_POP reach1  hands shoot in and are burned back in 2 frames
+intended S21 HAND_EDGE reach1  hands enter and leave at the side, single moments
+intended S21 ARM_POP snatch1.4  hands shoot in and are burned back in 2 frames
+intended S21 HAND_EDGE snatch0.8  hands enter and leave at the side, single moments
+intended S21 HAND_EDGE reach3  hands enter and leave at the side, single moments
+intended S21 HAND_POP snatch1.4  hands shoot in and are burned back in 2 frames
+intended S21 HAND_EDGE snatch2.0  hands enter and leave at the side, single moments
+intended S22 WRIST_BEND caterina.L  83 degrees, hand resting on his shoulder, looks right
+intended S24 WRIST_BEND friar.L  hand flat on the stone step beside the foot
+intended S25 WRIST_BEND friar.R  hands lying open in front of him
+intended S25 WRIST_BEND friar.L  hands lying open in front of him
+intended S25 HAND_EDGE hand250  0.48 of 0.5, sleeve and forearm are in the picture
+intended S25 HAND_EDGE hand252  0.48 of 0.5, sleeve and forearm are in the picture
+intended S26 FOOT_UP caterina.L  only the boot tip under the hem
+intended S27 WRIST_BEND pale2.L  hand laid against the window, small
+intended S27 WRIST_BEND pale1.R  hand laid against the window, small
+intended S29 ARM_POP caterina.R  she throws her hands over his at the knock
+intended S29 ARM_POP caterina.L  she throws her hands over his at the knock
+intended S29 HAND_POP caterina.R  she throws her hands over his at the knock
+intended S29 HAND_POP caterina.L  she throws her hands over his at the knock

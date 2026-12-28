@@ -16,7 +16,8 @@ the art in hand. Ask Jonny for this thread's Sol go together with the topic opti
    - The usual narrator (role N, `reaper-ref`) tells the story, also when it follows a character's side.
    - Read the first line and every name as spoken: no clumsy repeat, one spelling per name in lines, title and
      captions, a phonetic spelling in the `say` map of `lines.json` where the voice gets it wrong.
-4. `STORY.md` shot by shot (beats, must-see, times) and the image ladder (paper 2). **Same turn: Codex job 2,** the
+4. `STORY.md` shot by shot (beats, must-see, times) and the image ladder (paper 2). Every object that decides a shot
+   (spoon, key, photo) lies in sight at least one shot earlier; its must-see names that shot (The Headless Mule, 28 Dec 2026). **Same turn: Codex job 2,** the
    3-5 strongest images of the ladder, each with its build prompt. Voices: the
    `voices.yml` workflow on GitHub (~5 min; its header has the call).
 5. One fresh `reviewer` runs the swipe-risk pass once. **Same turn (folklore; Jonny, 23 Dec 2026): the stranger check**
