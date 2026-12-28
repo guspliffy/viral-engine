@@ -15,7 +15,16 @@ She throws herself flat over the dinner table at us and her husband, belly down,
 - `lean` (degrees, 0 to 9) at jump 1: she pulls at the knot. Shoulders and elbows draw back, the head slides a little towards him, the hands stay on their points.
 
 ## 2. `pose: "slump"` with `crawl` 0..1, `ref/21-slump.jpg`
-SLUMP-POINTS
+Her empty body sits on the carpet, slumped against the armchair, and its left hand goes for the ribbon alone. k 255, x, y = the carpet under her hips, 400,1290.
+- Neck opening 365,667, 92 wide, 42 high, the skin a little higher on the right. Neckline from 262,725 over its lowest point 415,765 to 520,692; buttons 383,782 · 397,829 · 411,877; belt from 350,935 to 492,900, 32 high, tipped. Shoulders 240,740 and 535,700. The whole torso tips 6 degrees to the left of the picture and hangs: tired, no tension.
+- Right arm (left in the picture), limp: sleeve to the cuff 240,985, 115 wide, forearm slim to the wrist 125,1170, hand 90,1225 open on the carpet, palm up, fingers loosely curled.
+- Skirt over folded legs: from the belt to the knee at 185,1190 on the left; a long fold from 250,1090 over the thighs to 620,1230; hem on the carpet from 112,1300 waving at y 1330 to 610,1300, on the right the skirt runs on behind the arm to 865,1150. Two bare feet, one on the other, 975,1230 and 945,1255, toes to the right.
+- Left arm (ring): sleeve from the shoulder at 535,700 to a big open cuff 575,930, 160 wide, we look into it. The bare forearm comes at the camera and grows: 95 wide at the cuff, 110 at 620,1130, 130 at the wrist 700,1260. One unbroken shape into the back of the hand.
+- **The walking hand**, 430 wide, back of the hand 720,1330 raised like a spider, seen from the front: index finger 520,1380 to the tip 465,1575, middle finger 630,1420 to 578,1655, ring finger with the gold ring 762,1430 to 775,1612, little finger 880,1440 to 872,1580. The painting forgot the thumb: short, half behind the index finger, from 625,1285 over 545,1310 to its tip 505,1400. Each finger has one clear bend and a round tip. NO nails, no knuckle lines, no sinews: smooth and simple like all her hands.
+- `handL.at` = middle of the back of the hand, 720,1330 in the painting. The hand and forearm scale with depth: full size at y 1330, .6 of it at y 1130; the arm lengthens and turns after it from the cuff. All other parts stay still, only the shoulder follows a little.
+- `crawl` = steps, any number: 1 = one full round of the fingers, in the order index, middle, ring, little finger, thumb; every finger lifts, reaches 60 px forward, is set down and then stands still on the carpet while the hand moves on. The caller moves `handL.at` 60 px per round.
+- `miss` 0..1: to .35 index and middle finger stretch forward as far as they can; to .7 the whole hand closes to a loose fist on nothing; to 1 it sinks flat onto the carpet, on its side, fingers half open.
+- Arm and hand go into `hands`, the rest into `front`. The armchair is drawn by the film.
 
 ## What I will look at
 1. The lunge must frighten: at phone size, in one glance, a headless woman flying at me with her face upside down between her arms. Force comes from the big hands and long arms in front and the small feet behind.

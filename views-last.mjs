@@ -1,18 +1,22 @@
 // Nell's last pictures, each beside its painting. TARGETS: tune the numbers until yours sits exactly where the painting has it. Points: BRIEF-6-LUNGE.md and BRIEF-7-WEDDING.md.
 const night = { from: [900, -200], a: 1 }, F = [1080, 1919], bg = "#07060c";
 const lunge = { x: 775, y: 790, k: 230, yaw: 0, pose: "lunge", jump: 1, handL: { at: [328, 1310], pose: "pull" }, handR: { at: [239, 1264], pose: "pull" }, head: { mode: "side", face: "tender", roll: 150, look: [180, 1050], talk: .3 }, light: { from: [620, 250], a: .4 } };
+const slump = { x: 400, y: 1290, k: 255, yaw: 0, pose: "slump", crawl: 0, miss: 0, handR: null, head: { mode: "off" }, light: night };
 export const LAST = {
   table: { ref: "ref/9-lunge.jpg", box: F, bg, o: lunge },
+  slump: { ref: "ref/21-slump.jpg", box: F, bg, o: { ...slump, handL: { at: [720, 1330] }, crawl: 0 } },
 };
 const road = { x: 760, y: 1660, k: 240, yaw: -35, pose: "road", dress: "satin", wet: 1, handL: { at: [467, 1115], pose: "pull" }, handR: { at: [450, 1040], pose: "pull" }, head: { mode: "on", x: 650, y: 620, yaw: -20, roll: -48, face: "tender", look: [330, 930] }, ribbon: { none: true }, light: { from: [300, 380], a: .7 } };
 const bust = { x: 540, y: 3560, k: 560, yaw: 0, pose: "stand", dress: "satin", wet: 1, handL: null, handR: null, head: { mode: "on", face: "tender", look: [540, 2200] }, ribbon: { none: true }, light: { from: [300, 380], a: .7 } };
 export const WEDDING = {
   road:  { ref: "ref/12-wedding.jpg", box: F, bg, o: road },
-  bride: { ref: "ref/22-bride.jpg", box: [940, 1100], bg, o: { ...bust, x: 470, wet: 0 } },
+  bride: { ref: "ref/22-bride.jpg", box: [940, 746], bg, o: { ...bust, x: 470, y: 2876, k: 440, wet: 0 } },
 };
 const lean = (a) => ({ ...lunge, lean: a });
 export const LAST_MOVES = [
   ["jump 0", { ...lunge, jump: 0 }], ["jump .35", { ...lunge, jump: .35 }], ["jump .7", { ...lunge, jump: .7 }], ["jump 1", lunge], ["she pulls, lean 5", lean(5)], ["lean 9", lean(9)],
+  ...[0, .25, .5, .75, 1, 2].map((c) => ["crawl " + c, { ...slump, handL: { at: [690 + 15 * c, 1210 + 60 * c] }, crawl: c }]),
+  ...[.35, .7, 1].map((m) => ["miss " + m, { ...slump, handL: { at: [720, 1330] }, crawl: 2, miss: m }]),
 ];
 const cheek = { ...bust, handR: { pose: "cheek" } };
 export const WEDDING_MOVES = [
