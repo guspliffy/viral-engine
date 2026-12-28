@@ -6,6 +6,9 @@ Post text: POST-PACK.md. Not right next to Kuntilanak.
 8 of 18 films in that group became real hits (100K+), about 44 %. Both judges put it first of 14 films. rating-2/ (one pair of judges was thrown away before any score: they had been given sheets with our own old guesses).
 Changed AFTER the rating, not judged again: all judges found seconds 8 to 10 (the two graves) dark and still. The graves are closer now, the shadow of her long hand creeps over them, and the whole film is about a fifth brighter.
 
+## Cover: cover/mae-nak-cover-9x16.jpg
+Painted whole in Codex, first try. Her face half alive, half dead, her hands stretch a white cord whose knots spell MAE NAK; the end is tied to the wrist of the man who runs to the temple. Title stands inside the profile grid.
+
 ## Yours to judge by ear (nobody has listened yet)
 - Her lullaby: two notes at first, whole only while they laugh (~0:40), one note at "I know."
 - The bamboo cracks of her arm, the full silence while the hand counts his friend's toes (~0:52), the last drum beat before "You didn't eat."
