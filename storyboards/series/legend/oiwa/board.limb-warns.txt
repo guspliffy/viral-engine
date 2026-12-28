@@ -60,13 +60,11 @@ intended S02 WRIST_BEND sode.L#0 elbow hidden in the wide sleeve; the hand lies 
 intended S07 HAND_SIZE oiwa.R#0 design: simple small mitten hands against the big heads of the approved sheet, looked at enlarged
 intended S08 HAND_EDGE man.L#0 close-up or the arm hangs at the picture edge, sleeve and wrist are seen, looked at enlarged
 intended S09 HAND_SIZE oiwa.R#0 design: simple small mitten hands against the big heads of the approved sheet, looked at enlarged
-intended S09 WRIST_BEND oiwa.R#0 elbow hidden in the wide sleeve; the hand lies folded, holds the comb or the mirror; reads as a hand on its arm, looked at enlarged
 intended S12 HAND_SIZE sode.L#0 design: simple small mitten hands against the big heads of the approved sheet, looked at enlarged
 intended S12 WRIST_BEND sode.L#0 elbow hidden in the wide sleeve; the hand lies folded, holds the comb or the mirror; reads as a hand on its arm, looked at enlarged
 intended S12 HAND_SIZE sode.R#0 design: simple small mitten hands against the big heads of the approved sheet, looked at enlarged
 intended S17 HAND_SIZE man.L#0 design: simple small mitten hands against the big heads of the approved sheet, looked at enlarged
 intended S17 WRIST_BEND man.R#0 elbow hidden in the wide sleeve; the hand lies folded, holds the comb or the mirror; reads as a hand on its arm, looked at enlarged
-intended S19 WRIST_BEND man.R#0 elbow hidden in the wide sleeve; the hand lies folded, holds the comb or the mirror; reads as a hand on its arm, looked at enlarged
 intended S19 HAND_SIZE man.L#0 design: simple small mitten hands against the big heads of the approved sheet, looked at enlarged
 intended S19 HAND_SIZE man.R#0 design: simple small mitten hands against the big heads of the approved sheet, looked at enlarged
 intended S20 HAND_SIZE man.R#0 design: simple small mitten hands against the big heads of the approved sheet, looked at enlarged
@@ -77,4 +75,3 @@ intended * NO_LEGS * long kimono, no leg is ever drawn
 # version 2, 28 Dec 2026
 intended S19 ARM_POP man.L#0 the first step of his run home, looked at frame by frame
 intended S18 HAND_SIZE man.R#0 the fist round the sword's grip, seen from the side, looked at enlarged
-intended S19 HAND_IN_FACE man.R#0 his hand is far behind Sode's head and hidden by it
