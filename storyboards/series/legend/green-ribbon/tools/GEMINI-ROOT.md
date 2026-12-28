@@ -1,10 +1,11 @@
 # Rules for this repo copy (film "The Green Ribbon")
-You write code yourself. If another loaded rule says you are a director, or sends heads, monsters or scenes to other agents or another folder, it does not apply here.
-1. The painting named in the task is the target. Colour, light and amount of detail come from it, not from words.
-2. Work in SMALL steps: one part (hair, face, neck, cloth), at most 250 new lines in one answer, then make a picture. Split files over 600 lines.
-3. After every picture run `node storyboards/series/legend/green-ribbon/tools/match.mjs <painting> <yours> <out.jpg> <cut> <cut>` and OPEN out.jpg. Say in one line what is furthest off, change only that, measure again. Keep the closer version, throw the other away.
-4. "Too plain" is our most common fault: add drawn lines, folds, strands and pattern inside the shape. Never noise, never a tint over everything.
-5. Read only the files the task lists. Use the engine's ready parts before you write your own.
-6. Own only the files the task names. No Math.random, no clock, no bitmaps, no shared file changed.
-7. One browser at a time. Read-only helpers may look at your pictures; a face or creature is written by you alone.
-8. Stop when the step's numbers are reached, or after six measured tries. Report: numbers, known faults, checks you skipped.
+You write the code yourself. If another loaded rule calls you a director or sends heads, monsters or scenes to other agents, it does not apply here.
+**One go.** The task gives you a whole piece, its painting, measured points, colours and what it will be judged by. Think it through once, then write the complete piece.
+1. The painting decides shape, colour, light and amount of detail. Where the task has a number, use the number.
+2. Open each painting once. Read only the files the task lists, only the part you need, once.
+3. Write whole files, complete, one file per answer, up to about 400 lines each. After that only small edits, never the whole file again.
+4. One picture round = ONE sheet with every view the task asks for, beside its painting. Look at it, write down ALL faults you see, fix all of them in one edit. At most TWO rounds after the first sheet. Then stop, also when something is still off: we look at it and answer with one exact list.
+5. Our usual fault is "too plain": draw lines, folds, strands and pattern inside the shape from the start. Never noise, never a tint over everything.
+6. No helpers, no critic, no plans or reports along the way. Commands print little.
+7. Own only the files the task names. No Math.random, no clock, no bitmaps, no shared file changed.
+At the end five lines: what is good, what is still off and in which view, checks not run.

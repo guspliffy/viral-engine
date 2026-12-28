@@ -1,12 +1,12 @@
 # The shots: how every job works (fresh conversation each, gemini-4-neon-high)
 The people, the room and the colours are finished files. A shot job puts them on stage and moves them. It draws no new face, body or furniture; if one is wrong, it says so in the report and does not repair it.
 ## Read only
-SHOT-SPEC.md: "Rules of the whole film", the state rows and the text of YOUR shots · timing.json: your `shots`, `marks`, `lines` · the usage block at the top of each legend-gr file you use · the key picture of each shot.
-## Work
-1. One still per shot at its most important moment. Place, size and pose come from the key picture: measure faces, hands and big edges in it, yours within 3 percent. Picture, match.mjs against the key picture, look, correct.
-2. Then the movement: body first, head a third of a second later, camera move, the ONE VISIBLE CHANGE in capitals. Everything breathes, flickers or swings from the first frame.
-3. Strips at 12 pictures a second of every shot, large. Follow every arm from shoulder to fingertip, every hand on what it holds, the ribbon from end to end.
-4. Checks on your seconds: limbgate, headcheck, armcheck, handcheck, legcheck, framecheck, purecheck. Report each finding you leave, with its second and why. List everything you skipped or loosened.
+KEYS.md: your key pictures · SHOT-SPEC.md: "Rules of the whole film", the state rows and the text of YOUR shots · timing.json: your `shots`, `marks`, `lines` · the usage block at the top of each legend-gr file you use · the key picture of each shot.
+## Work, in one go
+Start from KEYS.md: the measured points of your key pictures. Put heads, hands and big edges exactly there; a shot without a painting takes its sizes from the nearest one.
+1. Write the whole scene file with all your shots AND their movement: body first, head a third of a second later, camera move, the ONE VISIBLE CHANGE in capitals. Everything breathes, flickers or swings from the first frame.
+2. One sheet: every shot at its most important moment, beside its painting, and under it a strip of eight pictures over the shot. Follow every arm from shoulder to fingertip, every hand on what it holds, the ribbon from end to end. Write down all faults, fix them in one edit. Once more if needed, then stop.
+3. Checks once, at the end, on your seconds: purecheck, limbgate, headcheck, armcheck, handcheck, legcheck. Fix real findings in one edit, name the rest with second and reason.
 ## Faults we never accept
 A jump between two pictures · an arm that changes length or passes through a body · a hand beside the thing it holds · a head that moves with the body like one piece · a still television · any green that is not ribbon, tie or bouquet ribbon · an empty corner when the picture tips · a caption over a mouth.
 Moments shared with the sound come only from `marks`. No number typed twice.
