@@ -9,7 +9,7 @@
 //   hand / tube / limbs / shp / cap / hatch / specks as in legend-yk-look.mjs
 // ===================================================================
 import * as YK from "./legend-yk-look.mjs";
-export const { cv, curve, brush, brushD, fillP, line, oval, clipTo, along, mix, lerp, clamp, hash, uid, resetIds, defs, vignette, grain, R1, R2, ss, sm, glow, shade, rect, polyD, poly, lines, cam, grp, g, K, hit, shake, flick, L2, TAU, D2R, mul, shp, tube, limbs, specks, hatch, hand } = YK;
+export const { cv, curve, brush, brushD, fillP, line, oval, clipTo, along, mix, lerp, clamp, hash, uid, resetIds, defs, vignette, grain, R1, R2, ss, sm, glow, shade, rect, polyD, poly, lines, cam, grp, g, K, hit, shake, flick, L2, TAU, D2R, mul, shp, tube, limbs, specks, hatch, hand, cap } = YK;
 export const INK = "#120c14", L = { amber: "#ffa53c", core: "#ffeab0", moon: "#8fe6ee", ice: "#a9d4f8", tear: "#e6f4ff", bolt: "#f2fdff" };
 //          people: multiply, towards, how much     set: multiply, towards, how much      cold rim   lamp
 const MO = {
@@ -18,7 +18,7 @@ const MO = {
   barn:   [["#b2d6ea", "#0e3654", .15], ["#6fc0c6", "#06283c", .3], "#8ff0f0", 0],
   flash:  [["#f0ffff", "#1a5a68", .04], ["#d4fdff", "#0c3c48", .06], "#ffffff", 0],
   rose:   [["#ffece4", "#a05a80", .06], ["#ffdcd4", "#a8587c", .12], "#ffd4c8", 0],
-  dusk:   [["#b4dccc", "#123c40", .16], ["#86c2b0", "#0a3038", .26], "#a8f0d8", 0],
+  dusk:   [["#c6e2d8", "#143c44", .13], ["#86c2b0", "#0a3038", .26], "#a8f0d8", 0],
   warm:   [["#fff2da", "#8a3a1c", .03], ["#ffe6b0", "#5c1f1e", .08], "#c890a0", 1],
   ink:    [["#8c9ee4", "#101848", .28], ["#6474c0", "#0a0f34", .36], "#a4bcff", 0],
   last:   [["#ffe0b4", "#2a0c2c", .12], ["#f4bc84", "#1a081e", .34], "#6474c4", .85],
