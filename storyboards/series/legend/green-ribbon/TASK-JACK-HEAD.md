@@ -25,3 +25,14 @@ Closed eyes, sleeping nose and jaw are accepted and stay. The hair was my mistak
 6. **Nose** in fear and looking up as short as asleep: 75 from the root to the tip, not a line of 130.
 7. **Throat wedge** under the chin: draw it only when asked with `throat: true`; the body brings its own neck.
 **Sheet:** the nine views of the target beside the target, screaming and frightened beside k7 and k9, once more at k 190. `purecheck`, `headcheck`.
+
+# HEAD-3: the frightened face lives. ONE edit, one look: OWN legend-gr-jack2.mjs and its proof
+Hair, ears, sizes, sleeping face are accepted and stay letter for letter.
+1. **Talking in fear:** `talk` 0 to 1 opens the drawn mouth of "frightened" from 14 to 60 high (k 443), a little narrower when wide, lower lip and chin go with it; upper teeth one soft strip, no tooth-like tip. "screaming": `talk` moves its height between 85 and 120. Mouth 0 to 1 without a jump.
+2. **Blink in fear:** `blink` 0 to 1 lowers the upper lid as a skin-coloured shape with its dark edge over the white; soft in between, no jump at .95.
+3. **From "warm" to "frightened" / "screaming"** in between values: eyes grow, iris shrinks and gets paler, brows and mouth move evenly from 0 to 1. One set of eyes, one mouth, drawn from numbers that run between the two; not two sets that are swapped.
+4. **Remove, don't hide:** the old eyes and mouth that are moved up by 2 k (brown specks two head heights above him, in "asleep" too) are not drawn at all.
+5. **Shape of the eyes in fear:** now a hexagon with corners. Painted: a soft almond, upper edge a bold dark arch (7 px, thin at both ends), lower edge thin, a violet-brown shade in the socket above (#8a5a5c, .35).
+6. **Nose in fear:** line from the brow stops in the middle; below it only the tip: a soft turned-up curve 36 wide with two small nostril ticks, as in k7 and k9.
+7. **Blue rim lines** on the hair lie ON the outline of a clump, never loose beside it (at the right side in tv light they float).
+**Sheet:** frightened talk 0, .3, .6, 1 · blink 0, .4, .7, 1 · warm to frightened 0, .25, .5, .75, 1 · beside k7 and k9 · all once at k 190. `purecheck`, `headcheck`.
