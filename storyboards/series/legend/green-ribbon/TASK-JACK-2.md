@@ -25,3 +25,12 @@ match.mjs on both cuts shows colour under 12 and detail over 75 %, and no view h
 5. Asleep: the flat brown leaf above the ear and the black step at the temple are faults. Hair swept back from a high free forehead; the ear lower and further back; closed eyes are ONE clean line each, slanting down to the outside.
 6. Nose: a thin line on one side, never a black bar.
 7. Stubble asleep: hairs denser and longer along the jaw, as in the painting; fine skin grain.
+## Step 7, the last one (17:15): clean the version of step 6. ONE round
+Everything not named here stays exactly as it is.
+1. Remove the skin grain completely: it reads as a dot pattern. Plain skin tones. Also remove the dotted dark edge at the forehead and temple.
+2. Ears free of bars. Sideburns: a few short soft hairs in front of the ear, in every view, never bars or parallel strokes.
+3. Closed eyes give NaN when shut >= 0.95 (width and height become 0). Draw only the line then. purecheck must pass on all poses, eyes 0 to 1 in steps of .05.
+4. Hair from the side: the bald brown patch between the locks and the lock that stands up like a bow are faults. One full head of hair: long locks run from the forehead back over the whole skull to the nape and overlap.
+5. Hair from behind: two or three layers of long overlapping waves from the crown down, not rows of small plaits, no bare skull below them.
+6. Back collar: a normal low shirt collar, half as high, closed round the neck.
+The measured numbers may drop when the grain goes. That is fine.
