@@ -256,7 +256,9 @@ function standing(c){
     const root=c.hug?272:c.lift?281:247
     const w=root+(width-root)*(1-(1-t)**(c.hug?2.16:c.lift?1.97:1.49))
     const step=c.walk?Math.sin(c.phase-.77)*57*t*t:0
-    return [waist[0]+x*w*(1-.09*c.turn)+c.sway*t*t+centre*(c.hug?1-(1-t)**2:t*t)+step,
+    // Bent over him, the cloth breaks into two soft folds at the outline.
+    const broken=c.hug?x**9*Math.sin(t*(x<0?14.5:12)+(x<0?.6:1.4))*58*ss(.12,.4,t)*ss(1.04,.86,t):0
+    return [waist[0]+broken+x*w*(1-.09*c.turn)+c.sway*t*t+centre*(c.hug?1-(1-t)**2:t*t)+step,
       y+18+(bottom-y)*t+(.54+.46*z)*t*(63*z+wave*13)
       +t*t*(c.walk?x*47*Math.cos(c.phase-.48):c.hug?112*z-92*x:0)]
   }
@@ -265,7 +267,8 @@ function standing(c){
   else if(!c.hug)for(const d of c.sn>0?[1,-1]:[-1,1])
     s+=c.lift?place(foot(c,d),-1+d*19,12):foot(c,d)
   const hem=Array.from({length:53},(_,i)=>drape((i/52-.5)*Math.PI,1))
-  const edge=[...hem,...[.68,.37,.17,0].map(t=>drape(Math.PI/2,t)),...[0,.17,.37,.68].map(t=>drape(-Math.PI/2,t))]
+  const down=c.hug?[0,.1,.2,.3,.4,.5,.6,.7,.8,.9]:[0,.17,.37,.68]
+  const edge=[...hem,...[...down].reverse().map(t=>drape(Math.PI/2,t)),...down.map(t=>drape(-Math.PI/2,t))]
   const shape=spline(edge,true,.86)
   const lining='M'+xy(hem[0])+' Q'+xy([centre+c.sway,bottom+307])+' '+xy(hem.at(-1))+' L'+xy([centre+c.sway,bottom-380])+'Z'
   s+=path(lining,deep,12)
