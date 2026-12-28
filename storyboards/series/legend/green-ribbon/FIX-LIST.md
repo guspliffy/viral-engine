@@ -70,3 +70,4 @@
 - **"over", water:** drops thinner by half, more small drops.
 - **"near", light:** no greyish round spot: warm (#c8783a, no white) and slanting, wide at the top right near the lamp, soft to the bottom left.
 - Size of "over" under 350 KB: armchair, basket, mirror here in a simple version (no single wicker strands: they are 150 px wide).
+- Dinner file, all views: opacity values with three decimals, not r1 (the lamp flicker jumps in steps of .1).
