@@ -1,6 +1,6 @@
 # HANDOFF: legend-soucouyant ("The Soucouyant"; Trinidad; recipe A, all code)
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
-**STATUS 28 Dec 2026: Story LOCKED by Jonny 19:37 Berlin (card, hook 1). Look LOCKED by Jonny 20:11 Berlin (card "Lock the look"). This is the build thread's start.**
+**STATUS: DELIVERED 28 Dec 2026, 23:50 Berlin: 105.2 s at 1.08x, /mnt/project-files/videos/folklore-legend/soucouyant/ (DELIVERY.md, POST-PACK.md, final/, cover/). Story locked 19:37, look locked 20:11 Berlin.**
 ## What he wanted
 A story people argue about, comment on and send to someone (28 Dec, after the comment study). Danger stays in the picture, no false ending, usual storyteller, title = the legend's name. Must stay clearly different from Yuki-onna "Hold my baby".
 ## Files (/mnt/project-files/videos/folklore-legend/soucouyant/)
