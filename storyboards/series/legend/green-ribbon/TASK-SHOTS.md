@@ -2,6 +2,7 @@
 The people, the room and the colours are finished files. A shot job puts them on stage and moves them. It draws no new face, body or furniture; if one is wrong, it says so in the report and does not repair it.
 ## Read only
 KEYS.md: your key pictures · SHOT-SPEC.md: "Rules of the whole film", the state rows and the text of YOUR shots · timing.json: your `shots`, `marks`, `lines` · the usage block at the top of each legend-gr file you use · the key picture of each shot.
+**Our own example:** `tools/svg2d/lib/legend-br-scene-a.mjs` (The Succubus, a finished film of ours the producer likes): read its first shot for how body, late follow-through, camera, breathing and light run together, and open design/bar/succubus-people.jpg and design/bar/teke-first.jpg: that finish is the least we accept. Learn the way of moving, copy no pose, person or picture.
 ## Work, in one go
 Start from KEYS.md: the measured points of your key pictures. Put heads, hands and big edges exactly there; a shot without a painting takes its sizes from the nearest one.
 1. Write the whole scene file with all your shots AND their movement: body first, head a third of a second later, camera move, the ONE VISIBLE CHANGE in capitals. Everything breathes, flickers or swings from the first frame.
