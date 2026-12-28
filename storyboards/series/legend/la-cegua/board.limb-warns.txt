@@ -1,0 +1,28 @@
+# Every finding looked at on film sheets (3 fps) and strips (12 fps), 29 Dec 2026.
+intended * KNEE_BACK ce-mare.hf a horse's hock bends backwards by nature, the check knows only human legs
+intended * KNEE_BACK ce-mare.hn a horse's hock bends backwards by nature, the check knows only human legs
+intended * LEG_POP ce-mare.hf the mare bucks and gallops, 12 fps strips read as one clean gallop
+intended * LEG_POP ce-mare.hn the mare bucks and gallops, 12 fps strips read as one clean gallop
+intended * LEG_POP ce-mare.ff the mare bucks and gallops, 12 fps strips read as one clean gallop
+intended * LEG_POP ce-mare.fn the mare bucks and gallops, 12 fps strips read as one clean gallop
+intended * FOOT_BACK ce-mare.hf a hoof folds back in the gallop when it leaves the ground
+intended * FOOT_BACK ce-mare.hn a hoof folds back in the gallop when it leaves the ground
+intended * FOOT_BACK ce-mare.fn a hoof folds back in the gallop when it leaves the ground
+intended * ARM_SHORT tomas.near 1.88 against 1.9: the arm is bent towards the reins
+intended * ARM_SHORT cegua.near her bent arm round his waist, half of it lies behind him
+intended * ARM_RATIO tomas.L his forearm comes towards us (reins, belly, throw), so it is drawn shorter; the join to cuff and hand is clean
+intended * ARM_RATIO tomas.R his forearm comes towards us (reins, belly), so it is drawn shorter; the join to cuff and hand is clean
+intended S04 ARM_RATIO lovely.L folded hands in front of her, the forearm comes towards us
+intended S08 ARM_POP cegua.fall she is thrown off the horse: arms fly
+intended S08 ARM_POP tomas.near he and the horse shoot out of the picture
+intended S08 LEG_POP tomas.leg he and the horse shoot out of the picture
+intended S08 ARM_RATIO cegua.fall she is thrown off the horse: arms fly
+intended S08 ELBOW_FLIP tomas.L the throw: his hand goes from the chest over the head in a quarter of a second, looked at at 23.40-23.90 s
+intended S09 ARM_RATIO cegua.floor-1 monster on all fours: spider arms with raised elbows are her design
+intended S09 ARM_RATIO cegua.floor1 monster on all fours: spider arms with raised elbows are her design
+intended S09 ELBOW_UP cegua.floor-1 monster on all fours: spider arms with raised elbows are her design
+intended S09 ELBOW_UP cegua.floor1 monster on all fours: spider arms with raised elbows are her design
+intended S11 ARM_RATIO luz.L she hugs herself, the forearm lies across her front
+intended S20 ARM_RATIO luz.hugR her arm comes round him from behind, the upper part is hidden
+intended S22 ARM_RATIO luz.L 0.75 is the limit itself: she reaches out with both arms
+intended S22 ARM_RATIO luz.R 0.75 is the limit itself: she reaches out with both arms
