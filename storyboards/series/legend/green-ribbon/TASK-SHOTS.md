@@ -55,3 +55,16 @@ Shots 1 and 2 are good, keep places, hands, pulls, late head and camera. Only th
    The room view moves 235 px to the right, so that red wall fills the picture from 420 to 1080 and the door frame is gone.
    **The shadow is the picture:** draw it once (not through the room and again in the scene). Colour #2a0911, opacity .72, soft red wall light round it, never black. 1.25 times her size, standing right of her: neck stump clear and empty at 770,430, shoulders below it; the ribbon runs from the neck to the hanging head; head sideways, middle at 960,690, k 300, hair hanging down from it; at least 45 px of bright red wall between head and shoulder and round the stump. It swings as now. Check at thumbnail size: somebody who doesn't know the story sees a woman and the shadow of a woman without a head on her neck.
 7. Weight per picture under 900 KB; draw the shadow with `flat` and without strands.
+
+## T3. Last points in shots 1 to 3, one edit, one look: OWN legend-gr-scene-t.mjs (board.mjs only if needed)
+Finish, shot 2 and nearly all of shot 1 are accepted. Only this changes:
+1. **Shot 3, the shadow. Tried out, target `design/bar/shot3-shadow-target.jpg`.** The place was my mistake: the body turned sideways swallowed the head. Values:
+   body: x 680, y 1960, k 275, yaw 0, handR at 600,1190, handL at 700,1060, rest as now.
+   head: x 932 + 12 sw, y 820 + 7 |sw|, k 235, yaw 88 (PROFILE: nose, lips and chin against the red wall), tilt -6 + 13 sw.
+   ribbon from the stump over the shoulder to the top of the head (hNow.x - 20, hNow.y - 125), slack .02, 14 wide, seen against the wall between shoulder and head.
+   colour #1c050c, opacity .86. Wall light: middle 820,620, radius 760, stops #c8384a .95 · oxbloodL .70 · edge 0, times tvA, three decimals (r1 jumps in steps).
+   Check: at 135 by 240 pixels one sees a headless woman and a head in profile hanging at her elbow.
+2. **Shot 1, chair back:** the blue light on its right edge breaks up into dots (740 to 790, 1190 to 1440). One clean band 10 wide with a soft inner edge, no dots.
+3. **Shot 1, vertical edge:** a straight lighter border runs through sleeve and hand at x 879 from 1560 to 1710: the light of the set is cut off by a rectangle there. The light must fade out softly to all sides.
+4. **Shot 1, hand:** the two pale pointed pieces beside his left hand (770 to 850, 1865 and 960 to 1035, 1890) go away.
+

@@ -106,7 +106,51 @@ const MARKS = TIM.marks;
 export const CUTS = TIM.shots.flatMap((s) => (s.framings ?? []).slice(1).map((f) => f[1]));
 export const SUBS = { on: true };
 
-// ---------------------------------------------------------------- finish (25% edge shade below, deterministic 2-4px paper grain above)
+// ---------------------------------------------------------------- finish (edge shade below; warm multiply, dual-tile overlay strokes, violet soft-light, tv screen light)
+const r3 = (n) => Math.round(n * 1000) / 1000;
+
+function mulberry32(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+function buildGrainTile(size, count, seed) {
+  const rng = mulberry32(seed);
+  const buckets = ["", "", "", ""];
+  for (let i = 0; i < count; i++) {
+    const x = rng() * size;
+    const y = rng() * size;
+    const ang = rng() * Math.PI * 2;
+    const len = 1.6 + rng() * 2.6;
+    const dx = Math.cos(ang) * len;
+    const dy = Math.sin(ang) * len;
+    const dx1 = r1(dx), dy1 = r1(dy);
+    const b = i & 3;
+    buckets[b] += `M${r1(x)} ${r1(y)}l${dx1} ${dy1}`;
+    const ox = x + dx < 0 ? size : x + dx > size ? -size : 0;
+    const oy = y + dy < 0 ? size : y + dy > size ? -size : 0;
+    if (ox) buckets[b] += `M${r1(x + ox)} ${r1(y)}l${dx1} ${dy1}`;
+    if (oy) buckets[b] += `M${r1(x)} ${r1(y + oy)}l${dx1} ${dy1}`;
+    if (ox && oy) buckets[b] += `M${r1(x + ox)} ${r1(y + oy)}l${dx1} ${dy1}`;
+  }
+  const styles = [
+    'stroke="#000" stroke-width="1.3" stroke-opacity=".2"',
+    'stroke="#000" stroke-width="1.3" stroke-opacity=".12"',
+    'stroke="#fff" stroke-width="1.2" stroke-opacity=".16"',
+    'stroke="#fff" stroke-width="1.2" stroke-opacity=".1"',
+  ];
+  return buckets.map((d, i) => `<path d="${d}" fill="none" stroke-linecap="round" ${styles[i]}/>`).join("");
+}
+
+// Built once per process, seeded and deterministic
+const GRAIN_A = buildGrainTile(128, 1500, 0x51a7c3);
+const GRAIN_B = buildGrainTile(178, 2600, 0x9b4f21);
+
 function camTr(cam) {
   if (!cam) return "";
   const { s = 1, cx = 540, cy = 960, tx = 0, ty = 0, rot = 0 } = cam;
@@ -115,6 +159,25 @@ function camTr(cam) {
   if (Math.abs(rot) > 0.005) parts.push(`rotate(${r1(rot)} ${r1(cx)} ${r1(cy)})`);
   if (Math.abs(s - 1) > 0.0005) parts.push(`translate(${r1(cx)} ${r1(cy)}) scale(${Math.round(s * 10000) / 10000}) translate(${r1(-cx)} ${r1(-cy)})`);
   return parts.join(" ");
+}
+
+function patTr(cam) {
+  if (!cam) return "";
+  if (cam.s0) {
+    const s = (cam.s ?? 1) / cam.s0;
+    const dx = ((cam.fx0 ?? cam.cx ?? 540) - (cam.cx ?? 540)) * (cam.s ?? 1);
+    const dy = ((cam.fy0 ?? cam.cy ?? 960) - (cam.cy ?? 960)) * (cam.s ?? 1);
+    return camTr({ s, cx: 540, cy: 960, tx: dx, ty: dy, rot: cam.rot ?? 0 });
+  }
+  return camTr(cam);
+}
+
+function camPt(cam, pt) {
+  if (!cam) return { x: pt[0], y: pt[1], s: 1 };
+  const { s = 1, cx = 540, cy = 960, tx = 0, ty = 0, rot = 0 } = cam;
+  const dx = (pt[0] - cx) * s, dy = (pt[1] - cy) * s;
+  const rad = (rot * Math.PI) / 180, c = Math.cos(rad), sn = Math.sin(rad);
+  return { x: cx + tx + dx * c - dy * sn, y: cy + ty + dx * sn + dy * c, s };
 }
 
 function edgeShade() {
@@ -126,26 +189,60 @@ function edgeShade() {
     + `</radialGradient></defs><rect width="${W}" height="${H}" fill="url(#${id})"/>`;
 }
 
-function paperOverlay(fin) {
-  const pdef = GR.paperDef();
-  const mid = GR.uid("gm");
+function finishOverlay(fin, mood) {
   const cam = fin?.cam ?? null;
   const tr = camTr(cam);
   const camMoves = !!(cam && (cam.moves || Math.abs((cam.s ?? 1) - 1) >= 0.01 || Math.hypot(cam.tx ?? 0, cam.ty ?? 0) >= 11 || Math.abs(cam.rot ?? 0) >= 0.5));
-  let holes = "";
-  for (const f of fin?.faces ?? []) {
-    if (typeof f === "string") holes += `<path d="${f}" fill="#808080"/>`;
-    else holes += `<ellipse cx="${r1(f.cx)}" cy="${r1(f.cy)}" rx="${r1(f.rx)}" ry="${r1(f.ry)}"${f.rot ? ` transform="rotate(${r1(f.rot)} ${r1(f.cx)} ${r1(f.cy)})"` : ""} fill="#808080"/>`;
+  const ptr = camMoves ? patTr(cam) : "";
+  const pTrAttr = ptr ? ` patternTransform="${ptr}"` : "";
+
+  const idA = GR.uid("ga"), idB = GR.uid("gb");
+  let defs = `<pattern id="${idA}" width="128" height="128" patternUnits="userSpaceOnUse"${pTrAttr}>${GRAIN_A}</pattern>`
+    + `<pattern id="${idB}" width="178" height="178" patternUnits="userSpaceOnUse"${pTrAttr}>${GRAIN_B}</pattern>`;
+
+  // Only the glass of the set is left out of the grain (no face mask)
+  const tvPaths = (fin?.tv ?? []).filter(Boolean);
+  let tvMaskAttr = "";
+  if (tvPaths.length) {
+    const midTv = GR.uid("gm");
+    const holes = tvPaths.map((d) => `<path d="${d}" fill="#000"/>`).join("");
+    defs += `<mask id="${midTv}"><rect width="${W}" height="${H}" fill="#fff"/>${tr ? `<g transform="${tr}">${holes}</g>` : holes}</mask>`;
+    tvMaskAttr = ` mask="url(#${midTv})"`;
   }
-  for (const d of fin?.tv ?? []) if (d) holes += `<path d="${d}" fill="#000"/>`;
-  const maskInner = `<rect x="-400" y="-400" width="2000" height="2800" fill="#fff"/>${holes ? (tr ? `<g transform="${tr}">${holes}</g>` : holes) : ""}`;
-  // Layered 1x + 2x soft-light paperDef/grainFill gives crisp 2-4 px specks in dark velvet & wood without starry dots in black voids
-  const specks = GR.grainFill(GR.RECT, 0.14)
-    + `<g style="mix-blend-mode:soft-light">${GR.grainFill(GR.RECT, 0.9)}</g>`
-    + `<g transform="translate(31 47) scale(2)" style="mix-blend-mode:soft-light">${GR.grainFill(GR.RECT, 1)}</g>`;
-  GR.paperOff();
-  const moved = camMoves && tr ? `<g transform="${tr}">${specks}</g>` : specks;
-  return `${pdef}<defs><mask id="${mid}">${maskInner}</mask></defs><g mask="url(#${mid})">${moved}</g>`;
+
+  // d) mood tv only: radial screen light at the set, masked out over the set's frame & glass
+  let tvGlowRect = "";
+  const tl = mood === "tv" ? fin?.tvLight : null;
+  if (tl) {
+    const from = Array.isArray(tl) ? tl : tl.from;
+    const a = Array.isArray(tl) ? 1 : (tl.a ?? 1);
+    const r0 = Array.isArray(tl) ? 560 : (tl.r ?? 560);
+    if (from && a > 0.001) {
+      const p = camPt(cam, from);
+      const idL = GR.uid("tl");
+      defs += `<radialGradient id="${idL}" gradientUnits="userSpaceOnUse" cx="${r1(p.x)}" cy="${r1(p.y)}" r="${r1(r0 * p.s)}">`
+        + `<stop offset="0%" stop-color="#6f9ae8" stop-opacity="${r3(clamp(0.55 * a))}"/>`
+        + `<stop offset="45%" stop-color="#4a6fc0" stop-opacity="${r3(clamp(0.22 * a))}"/>`
+        + `<stop offset="100%" stop-color="#26407c" stop-opacity="0"/>`
+        + `</radialGradient>`;
+      const frPaths = (fin?.tvFrame?.length ? fin.tvFrame : tvPaths).filter(Boolean);
+      let frMaskAttr = "";
+      if (frPaths.length) {
+        const midFr = GR.uid("fm");
+        const holes = frPaths.map((d) => `<path d="${d}" fill="#000"/>`).join("");
+        defs += `<mask id="${midFr}"><rect width="${W}" height="${H}" fill="#fff"/>${tr ? `<g transform="${tr}">${holes}</g>` : holes}</mask>`;
+        frMaskAttr = ` mask="url(#${midFr})"`;
+      }
+      tvGlowRect = `<rect width="${W}" height="${H}" fill="url(#${idL})" style="mix-blend-mode:screen"${frMaskAttr}/>`;
+    }
+  }
+
+  // Direct children of <svg> so mix-blend-mode blends with the finished picture without isolation
+  return `<defs>${defs}</defs>`
+    + `<rect width="${W}" height="${H}" fill="#f4e6df" style="mix-blend-mode:multiply"/>`
+    + `<g style="mix-blend-mode:overlay"${tvMaskAttr}><rect width="${W}" height="${H}" fill="url(#${idA})"/><rect width="${W}" height="${H}" fill="url(#${idB})"/></g>`
+    + `<rect width="${W}" height="${H}" fill="#7a4f8c" opacity="0.15" style="mix-blend-mode:soft-light"/>`
+    + tvGlowRect;
 }
 
 // ---------------------------------------------------------------- kit & draw
@@ -161,7 +258,7 @@ export function kitAt(time) {
     voEnd: (id) => LINE[id]?.voEnd, at: (id) => LINE[id]?.at,
     mark: (k, i = 0) => MARKS[k][i], marks: (k) => MARKS[k].filter((q) => q >= s.at - 1e-6 && q < s.end),
     GR, mood: ma, moodB: mb, moodU: mu,
-    finish: { cam: null, tv: [], faces: [] },
+    finish: { cam: null, tv: [], tvFrame: [], tvLight: null, faces: [] },
   };
 }
 
@@ -171,7 +268,7 @@ function body(time) {
   GR.resetIds(); GR.mood(x.mood, x.moodB, x.moodU);
   const f = DRAW[s.n];
   const inner = f
-    ? f(t, x) + GR.grade() + edgeShade() + paperOverlay(x.finish)
+    ? f(t, x) + GR.grade() + edgeShade() + finishOverlay(x.finish, x.mood)
     : `<rect width="${W}" height="${H}" fill="${GR.E.black}"/><text x="540" y="1000" fill="${GR.M.shirt}" font-size="140" text-anchor="middle" font-family="sans-serif">${s.n}</text>`;
   return { pic: `${head}${GR.defs()}${inner}`, shot: s.id, n: s.n };
 }
