@@ -61,3 +61,13 @@ Sheet: slip 0, .2, .4, .6, .8, 1 on the body standing and in "floor", enlarged g
 **Turn:** the same rules from every side: sleeves grow out of the shoulder, trousers one shape, neck short (chin to collar at most .22 k; from behind the hair covers half of it).
 **Chair with Nell:** call her with `handR: { ..., behind: true }`, her arm then runs behind his neck and only the fist lies on the tie.
 Sheet as before. One round of corrections.
+
+# jack-5, point 0: leftovers of the body, in the same edit as the new poses
+Front view standing, trousers, sleeves, colours: accepted, stay.
+a) **Shoes at 135 and -45 degrees are thin sticks**: front and side outline are mixed and cancel each other out (drawShoeOne). Never mix two outlines that run in opposite directions: choose the nearer one of four drawn views (front, side, three quarters, back) and turn it with a small squeeze. At 45 the laces lie over the instep, not in one knot.
+b) **Elbow**: a round piece of skin sticks out between sleeve and cuff when the arm is bent. The cuff sits on the forearm right below the elbow and always overlaps the sleeve by 10 px; the bent elbow itself is cloth.
+c) **Collar from behind and from the side**: no triangle of skin below it; it closes round the neck.
+d) **Side view (90, -90)**: chest .62 k deep with a slight curve, belly flatter, small of the back hollow, seat, knee a little forward, calf back; the tie hangs in front of the chest as a narrow band 14 px wide.
+e) **Knees**: the two pairs of crossed leaves go. One long soft fold from the inner knee upwards, one short one below. Crotch: the bird shape goes, two short lines.
+f) **Chair, light of the set**: it became one white patch, our wording was wrong. Seven single streaks as listed under "Light of the set", each at most 16 wide, with shirt cloth of at least 20 px between them, colour #a9c8f5. The dark patch at the right armpit goes; the sleeve lies on the chest.
+g) **Crossed arms** lie at chest height, one hand under the other upper arm.
