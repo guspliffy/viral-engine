@@ -8,7 +8,7 @@ SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-
 GAP = {"L01": [0.3], "L05": [0.45], "L10": [0.55], "L11": [0.3, 0.5], "L12": [1.0], "L14": [0.25, 0.3], "L15": [0.4], "L16": [0.45], "L26": [0.55, 0.3], "L28": [0.12], "L29": [0.45, 0.6, 0.6], "L30": [0.3], "L34": [0.35], "L35": [0.25]}
 # THE LENGTH: STORY.md's table is the film, silent beats stay. shot: (n, view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, d) | ("after", line, s))])
 S = [
- (1, "FACE0", "yard", 2.2, .2, [("L01", .1)]), (2, "NEIGH", "yard", 1.4, .15, [("L02", .15)]), (3, "SMILE", "yard", 1.9, .3, [("L03", .35)]), (4, "SWEEP", "yard", 3.3, .3, [("L04", .35)], [("SWEEP", 0), ("HOUSE", 1.6)]),
+ (1, "FACE0", "yard", 2.2, .2, [("L01", .1)], [("FACE0", 0), ("ASK0", ("word", "L01", 3, -.1))]), (2, "NEIGH", "yard", 1.4, .15, [("L02", .15)]), (3, "SMILE", "yard", 1.9, .3, [("L03", .35)]), (4, "SWEEP", "yard", 2.95, .2, [("L04", .35)], [("SWEEP", 0), ("HOUSE", 1.6)]),
  (5, "WINDOW", "yard", 3.6, .35, [("L05", .35)], [("A", 0), ("B", ("word", "L05", 4, -.12))]), (6, "LINE", "yard", 1.5, 0, []), (7, "LATCH", "warm", 2.2, .1, [("L06", .45)]), (8, "OPEN", "yard", 3.0, .4, [("L07", .85)], [("OPEN", 0), ("COMEIN", ("word", "L07", 4, -.15))]),
  (9, "BUN", "warm", 2.8, .3, [("L08", .35), ("L09", .1)]), (10, "JAW", "warm", 3.5, .35, [("L10", .35)], [("A", 0), ("B", ("word", "L10", 7, -.15))]), (11, "FACE", "warm", 4.4, .35, [("L11", .3)], [("A", 0), ("B", ("word", "L11", 10, -.15))]),
  (12, "ASK", "warm", 3.6, .35, [("L12", .3), ("L13", .3)], [("ASK", 0), ("SPOON", ("word", "L12", 2, -.1))]), (13, "PULL", "warm", 4.4, .25, [("L14", .08), ("L15", .15)], [("PULL", 0), ("HANDS13", ("word", "L15", 3, -.2))]),
@@ -69,7 +69,7 @@ END = t0
 by = {q["shot"]: q for q in sh}; T = lambda n, *v: [round(by[n]["t0"] + x, 3) for x in v]; after = lambda i, *v: [round(L[i]["voEnd"] + x, 3) for x in v]; end = lambda n, v: round(by[n]["t1"] + v, 3)
 w_ = lambda i, k, v=0: round(L[i]["words"][min(k, len(L[i]["words"]) - 1)][1] + v, 3)
 marks = dict(
- breathStop=T(1, 0), creak=T(2, .2) + T(3, .5), tilt1=T(1, .1), claw2=[T(2, 0)[0], end(2, 0)], bend2=T(2, 0), wide3=[T(3, .1)[0], T(3, 1.2)[0]], turn3=[T(3, .3)[0], end(3, -.1)], stroke=[T(4, .15)[0], T(4, 1.75)[0]], dark=[T(4, .75)[0], T(4, 2.35)[0], T(4, 2.55)[0]], crawl4=T(4, 1.0),
+ breathStop=T(1, 0), creak=T(2, .2) + T(3, .5), tilt1=T(1, .1), claw2=[T(2, 0)[0], end(2, 0)], bend2=T(2, 0), wide3=[T(3, .1)[0], T(3, 1.2)[0]], turn3=[T(3, .3)[0], end(3, -.1)], stroke=[T(4, .15)[0], T(4, 1.7)[0]], dark=[T(4, .75)[0], T(4, 2.15)[0], T(4, 2.35)[0]], crawl4=T(4, 1.0),
  hands5=T(5, .1), twist5=[w_("L05", 4, .05), w_("L05", 7)], drum5=[w_("L05", 7)], wave5=[after("L05", -.1)[0]], KNOCK=T(7, .12, .5, .88), latch7=T(7, .3), slam7=T(7, 0), door8=T(8, 0), pull8=[w_("L07", 4)], sink9=[T(9, .3)[0], L["L08"]["voEnd"]], bun9=[after("L08", -.12)[0]],
  jaw10=[T(10, .1)[0], T(10, .9)[0]], gulp10=T(10, 1.35), smile10=[w_("L10", 7, .1)], feel11=T(11, .8, 2.0, 3.2), tune11=T(11, 0), stop12=[after("L12", 0)[0] - 99], breath12=[w_("L12", 2, .25)], spoon12=[w_("L12", 2)], point13=T(13, .2), hands13=[w_("L15", 3)],
  see14=T(14, .35), creak14=T(14, .2), stripes14=[w_("L16", 4, -.2)], tie15=T(15, .3), pull15=[after("L17", .3)[0]], stop15=T(15, .1), touch16=[after("L19", .1)[0]], look16=[after("L19", .4)[0]], creak16=[after("L19", .3)[0]], fire17=T(17, .15), lash17=T(17, 1.35), shake18=T(18, .2),
