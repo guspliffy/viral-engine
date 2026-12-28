@@ -4,6 +4,7 @@ Same rules as before: picture, match.mjs, look, correct.
 ## B1. Body: OWN `tools/svg2d/lib/legend-gr-jack-body.mjs`, `legend-gr-jack-body-proof.mjs`
 A person of the movement base, `fine: true`, with this head: cream shirt, sleeves rolled to the elbow, brown trousers, dark brown shoes, ONE ring on the left hand. Second set of clothes: black suit, soaked, for the road. Simple hands: one shape, a thumb, 3 or 4 short soft fingers, no nails.
 Poses: sitting back asleep in an armchair (painting: k1-first-v2) · at a table · standing · kneeling · sitting on the floor against a chair (k9-last) · lying in a lap (k8-road-v2).
+The head takes its colours from another film's look file. Give head and body ONE set of colour constants for each mood of this film (tv, morning, dinner, road), warm skin in all of them, so that he belongs into every scene.
 Log arms, legs and head as real ones (no `creature`, no `hidden`). headcheck, armcheck, handcheck, legcheck must report nothing.
 ## B2. Tie and slipping head: OWN `tools/svg2d/lib/legend-gr-jack-tie.mjs`
 - Tie: matt dark green cloth, `tight` 0..1, `torn` 0..1 (single threads part and curl), a knot that hands can hold. It returns the points for four different hands.
