@@ -110,3 +110,5 @@ Armchair in "carpetLow" and the foot of 18 B are set right by the cloud (don't t
 21 B is the FIRST version again (the second put her sleeve over his mouth), camera 12 % nearer; 22 A is the new one. Take the file from the branch.
 
 ## Scene b + dinner, 29 Dec 00:40: DONE (leap of 8 A joined by the cloud). Take both files from the branch.
+
+## Scene c, 29 Dec 00:50: DONE. Take the file from the branch.

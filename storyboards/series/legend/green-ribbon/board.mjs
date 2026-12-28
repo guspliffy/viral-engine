@@ -90,7 +90,7 @@ export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
 function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.end + 1e-9) s = q; return s ?? ALL[ALL.length - 1]; }
 
 // ---------------------------------------------------------------- captions (upper third y 200-640; gold key accent, zero green)
-const CAPY = { 2: 225, "16B": 630 };
+const CAPY = { 2: 225, "12B": 690, "16B": 630 };
 const KEY = /^(tighter|slipped|darling|under|never|untie|tight|loosen|jack|finger's|width|married|secret|paris|bride|ribbon|guillotine|still|ended|touch|tie|nell|wedding|night|home|first|believe|pulled|two|hands|right)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
 const framingAt = (n, t) => { const f = (TIM.shots.find((q) => q.shot === n)?.framings ?? []).filter((q) => t >= q[1] - 1e-4).pop(); return f ? n + f[0] : n; };

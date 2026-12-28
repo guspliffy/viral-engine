@@ -118,7 +118,6 @@ function drawShot12(t, x, s, at) {
     const bounce = bell(q, sSet + 0.24, sSet + 0.28, sSet + 0.34) * 0.045;
     return clamp(up * (1 - dn) + bounce, 0, 1);
   };
-  const raiseAt = (q) => sm(0.06, sLift - 0.12, q);
   const settleTurn = (q) => {
     const dt = q - (sSet + 0.20);
     if (dt <= 0) return 0;
@@ -129,21 +128,22 @@ function drawShot12(t, x, s, at) {
   // Measured 'on' head center for (537, 1687, k 205, yaw 180) matches neck opening at (537, 548)
   const HX0 = 537, HY0 = 492;
   const nellState = (q, withPast = false) => {
-    const up = raiseAt(q);
     const lf = liftAt(q);
     const lfLate = liftAt(Math.max(0, q - 0.14));
     const br = Math.sin(q * 1.65);
     const ant = bell(q, sLift - 0.18, sLift + 0.02, sLift + 0.26);
     const turn = settleTurn(q);
 
-    // Hands rise smoothly from sides (elbows close) to jaw in A, then up with head in B
-    const arcIn = Math.sin(up * Math.PI) * 14;
-    const hLxA = lerp(446, 437, up) - arcIn, hLyA = lerp(855, 590, up);
-    const hRxA = lerp(628, 640, up) + arcIn, hRyA = lerp(862, 606, up);
+    // Her hands are already at her jaw in the first picture and feel their way to a firm hold (two small moves), then the lift
+    const bx = 537 + 1.5 * Math.sin(q * 1.1);
+    const feel = 0.5 * sm(0.25, 0.6, q) + 0.5 * sm(0.95, 1.3, q);
+    const hLxA = lerp(424, 437, feel), hLyA = lerp(632, 590, feel);
+    const hRxA = lerp(653, 640, feel), hRyA = lerp(640, 606, feel);
     const hLx = lerp(hLxA, 480, lf) + turn * 0.9;
     const hLy = lerp(hLyA, 360, lf) - 2 * br * (1 - lf * 0.5);
     const hRx = lerp(hRxA, 667, lf) + turn * 0.9;
     const hRy = lerp(hRyA, 380, lf) - 2 * br * (1 - lf * 0.5);
+    const handPose = "cup";
 
     const hx = lerp(HX0, 580, lf) + 2 * Math.sin(q * 2.1) * lf + turn * 0.8;
     const hy = lerp(HY0, 307, lf) - 2 * br * lf;
@@ -153,14 +153,14 @@ function drawShot12(t, x, s, at) {
       : { mode: "on", yaw: 180, tilt: turn * 0.55 + 0.7 * ant, roll: turn * 0.55 + 0.7 * ant };
 
     const o = {
-      x: 537 + 1.5 * Math.sin(q * 1.1),
+      x: bx,
       y: 1687,
       k: 205,
       yaw: 180,
       pose: "stand",
       lean: 1.6 * ant + 1.2 * lfLate + 0.4 * br,
-      handL: { at: [hLx, hLy], pose: "cup" },
-      handR: { at: [hRx, hRy], pose: "cup" },
+      handL: { at: [hLx, hLy], pose: handPose },
+      handR: { at: [hRx, hRy], pose: handPose },
       head,
       light: moon,
       t: x.t0 + q,
@@ -199,7 +199,7 @@ function drawShot12(t, x, s, at) {
     t,
     push: lerp(0.06, 1, uShot),
     reflection: refSvg,
-    headGap: 0.32 * lfNow,
+    headGap: 0.15 * lfNow,
   });
 
   const cam = { s: lerp(1, 1.045, uShot), cx: 560, cy: 520, moves: true };
@@ -214,35 +214,39 @@ function drawShot12(t, x, s, at) {
 }
 
 // ---------------------------------------------------------------- SHOT 13: BASKET & BLADE
-// Rolled shirt sleeve + bare forearm extension in jack('kneel') local coordinates (+Y slant -0.28x runs straight out his wrist)
+// Rolled shirt sleeve + bare forearm in jack('kneel') local coordinates, positioned on wrist/forearm at right frame edge
 function rolledSleeveLocal(tvA) {
   const skinF = GR.M.jackSkin, skinS = GR.M.jackSkinD, rim = GR.moodRim();
   const shF = GR.M.shirt, shS = GR.M.shirtS, shL = GR.M.shirtL, ink = GR.E.ink;
-  const pt = (dx, y) => [284 - 0.28 * (y - 1780) + dx, y];
-  // Smooth bare forearm continuing straight out of wrist (~y 1785) to rolled cuff (~y 1892)
-  const armD = curve([pt(-58, 1782), pt(-60, 1838), pt(-62, 1896), pt(64, 1892), pt(60, 1835), pt(54, 1780)], true);
-  const armSh = curve([pt(14, 1782), pt(22, 1838), pt(26, 1894), pt(64, 1892), pt(60, 1835), pt(54, 1780)], true);
-  // Rolled cuff band (folded cotton) around y 1884..1948
-  const cuffD = curve([pt(-74, 1888), pt(-78, 1918), pt(-72, 1948), pt(74, 1944), pt(78, 1914), pt(70, 1884)], true);
-  const cuffHi = curve([pt(-70, 1892), pt(-74, 1918), pt(-68, 1944), pt(-26, 1942), pt(-28, 1916), pt(-32, 1890)], true);
-  const cuffSh = curve([pt(22, 1886), pt(26, 1916), pt(24, 1944), pt(74, 1944), pt(78, 1914), pt(70, 1884)], true);
-  // Crumpled shirt sleeve extending well past right frame edge (y 1942..2240)
-  const slvD = curve([pt(-72, 1942), pt(-82, 2065), pt(-90, 2240), pt(96, 2240), pt(86, 2065), pt(74, 1940)], true);
-  const slvSh = curve([pt(14, 1942), pt(24, 2065), pt(32, 2240), pt(96, 2240), pt(86, 2065), pt(74, 1940)], true);
-  const fold1 = curve([pt(-50, 1950), pt(-14, 2015), pt(-20, 2120)], false);
-  const fold2 = curve([pt(40, 1948), pt(18, 2030), pt(46, 2145)], false);
-  const fold3 = curve([pt(-70, 1918), pt(2, 1924), pt(72, 1914)], false);
-  const rimPts = [pt(-56, 1790), pt(-70, 1892), pt(-74, 1946), pt(-82, 2070), pt(-88, 2210)];
-  return fill(armD, skinF) + fill(armSh, skinS, 0.55)
-    + line(curve([pt(-58, 1782), pt(-60, 1838), pt(-62, 1896)], false), ink, 3.8)
-    + line(curve([pt(54, 1780), pt(60, 1835), pt(64, 1892)], false), ink, 3.8)
-    + fill(slvD, shF) + fill(slvSh, shS, 0.72)
-    + line(fold1, shS, 6.5, 0.58) + line(fold2, shS, 5.5, 0.52)
-    + line(fold1, ink, 2.0, 0.45) + line(fold2, ink, 1.8, 0.4)
-    + line(slvD, ink, 4.4)
-    + fill(cuffD, shF) + fill(cuffHi, shL, 0.55) + fill(cuffSh, shS, 0.7)
-    + line(fold3, ink, 2.2, 0.55) + line(cuffD, ink, 4.4)
-    + swell(rimPts, 6.5, rim, clamp(0.82 * tvA));
+  const pt = (dx, y) => [284 - 0.14 * (y - 1750) + dx, y];
+  // Bare wrist continuing cleanly from back of hand (y 1742..1780) into rolled cuff
+  const armD = curve([pt(-48, 1742), pt(-50, 1762), pt(-52, 1782), pt(50, 1780), pt(48, 1760), pt(46, 1742)], true);
+  const armSh = curve([pt(12, 1742), pt(18, 1762), pt(22, 1781), pt(50, 1780), pt(48, 1760), pt(46, 1742)], true);
+  // Rolled cotton cuff band wrapping wrist/forearm at right frame edge (y 1774..1814 -> screen x ~1034..1115)
+  const cuffD = curve([pt(-60, 1776), pt(-64, 1795), pt(-58, 1814), pt(60, 1812), pt(64, 1793), pt(58, 1774)], true);
+  const cuffHi = curve([pt(-56, 1778), pt(-60, 1795), pt(-54, 1811), pt(-18, 1810), pt(-20, 1794), pt(-24, 1777)], true);
+  const cuffSh = curve([pt(18, 1775), pt(22, 1794), pt(20, 1812), pt(60, 1812), pt(64, 1793), pt(58, 1774)], true);
+  // Crumpled shirt sleeve continuing well past right frame edge (y 1810..2050)
+  const slvD = curve([pt(-58, 1810), pt(-68, 1910), pt(-76, 2050), pt(80, 2050), pt(72, 1910), pt(60, 1808)], true);
+  const slvSh = curve([pt(12, 1810), pt(20, 1910), pt(28, 2050), pt(80, 2050), pt(72, 1910), pt(60, 1808)], true);
+  const fold1 = curve([pt(-38, 1816), pt(-10, 1868), pt(-16, 1955)], false);
+  const fold2 = curve([pt(32, 1814), pt(14, 1882), pt(38, 1970)], false);
+  const fold3 = curve([pt(-56, 1795), pt(2, 1799), pt(58, 1793)], false);
+  const cuffLip = curve([pt(-52, 1778), pt(0, 1782), pt(50, 1776)], false);
+  const rimPts = [pt(-50, 1748), pt(-58, 1778), pt(-60, 1812), pt(-68, 1910), pt(-74, 2020)];
+  return {
+    wrist: fill(armD, skinF) + fill(armSh, skinS, 0.55)
+      + line(curve([pt(-48, 1742), pt(-50, 1762), pt(-52, 1782)], false), ink, 3.6)
+      + line(curve([pt(46, 1742), pt(48, 1760), pt(50, 1780)], false), ink, 3.6),
+    cuff: fill(slvD, shF) + fill(slvSh, shS, 0.72)
+      + line(fold1, shS, 5.8, 0.58) + line(fold2, shS, 4.8, 0.52)
+      + line(fold1, ink, 2.0, 0.45) + line(fold2, ink, 1.8, 0.40)
+      + line(slvD, ink, 4.2)
+      + fill(cuffD, shF) + fill(cuffHi, shL, 0.58) + fill(cuffSh, shS, 0.70)
+      + line(cuffLip, shS, 3.8, 0.45)
+      + line(fold3, ink, 2.0, 0.52) + line(cuffD, ink, 4.2)
+      + swell(rimPts, 6.2, rim, r3(clamp(0.82 * tvA))),
+  };
 }
 
 function drawShot13A(t, x, s, at) {
@@ -252,21 +256,22 @@ function drawShot13A(t, x, s, at) {
   const R = RM.room("carpetLow", { t });
   const b = PR.basketNear({ x: 500, y: 1180, w: 900, t });
 
-  // Slow steady lift out of the dark gap, .15 k in the last half second, no jerk
+  // Whole hand shifted +70 px right so tip stands in the dark gap from frame 0; steady lift keeps rolled cuff in right edge
   const gripSettle = sm(0, sTake + 0.08, s);
   const liftU = sm(sTake - 0.05, fDur, s);
-  // Start deep in the dark gap so blades stay behind basket rim & pins on frame 0
-  const tx = lerp(854, 912, liftU) + 3 * gripSettle;
-  const ty = lerp(786, 594, liftU) - 5 * gripSettle;
-  const rot = lerp(-74.5, -80.2, liftU);
+  const tx = lerp(924, 934, liftU) + 3 * gripSettle;
+  const ty = lerp(742, 594, liftU) - 5 * gripSettle;
+  const rot = lerp(-77.8, -80.2, liftU);
 
   const j = jack({ x: 270, y: 2214, k: 430, pose: "kneel", mode: "tv", grip: true, light: { from: [1100, 1300], a: tvA }, t });
   const defs = (j.back.match(/<defs>[\s\S]*?<\/defs>/) || [""])[0];
   const cid = GR.uid("fs");
+  const slv = rolledSleeveLocal(tvA);
   const fistAndSleeve = defs
     + `<clipPath id="${cid}"><path d="M-80,1400H640V1716H440V2300H-80Z"/></clipPath>`
-    + rolledSleeveLocal(tvA)
-    + `<g clip-path="url(#${cid})">${j.hands}</g>`;
+    + slv.wrist
+    + `<g clip-path="url(#${cid})">${j.hands}</g>`
+    + slv.cuff;
 
   // Darker carpet vignette around the basket
   const vid = GR.uid("bv");
@@ -324,14 +329,16 @@ function drawShot13B(t, x, sb, bAt) {
     mode: "tv", expr: "frightened", light: -1,
   });
 
-  // Hers slides in behind him from below left on behind13, sideways, eyes locked on us
+  // Hers slides in behind him from below left on behind13, then keeps swinging in one slow arc through 39.9
   const nellRefState = (q) => {
     const uIn = sm(bAt, bAt + 0.68, q);
-    const sw = pendulum(q - (bAt + 0.42), 1.35, 2.6);
+    const swEnv = sm(bAt + 0.30, bAt + 0.85, q);
+    const ph = ((q - (bAt + 0.60)) / 0.96) * Math.PI;
+    const sw = swEnv * Math.cos(ph);
     return {
-      x: lerp(-120, 270, uIn) + 5 * sw,
-      y: lerp(1760, 1370, uIn) + 4 * Math.abs(sw),
-      k: 330, yaw: 10, tilt: 70 + 3.2 * sw,
+      x: lerp(-120, 270, uIn) + 28 * sw,
+      y: lerp(1760, 1370, uIn) + 12 * swEnv * (1 - Math.abs(Math.cos(ph))),
+      k: 330, yaw: 10, tilt: 70 + 9.5 * sw,
       face: "tender", ribbon: "none", look: [540, 960], light: lt, t: (x.f0 ?? x.t0) + q,
     };
   };
@@ -340,14 +347,27 @@ function drawShot13B(t, x, sb, bAt) {
     ? nellHead({ ...nellRefState(sb), past: (dt) => nellRefState(Math.max(0, sb - dt)) })
     : { back: "", front: "" };
 
-  const cid = GR.uid("bl"), gid = GR.uid("bg");
+  const cid = GR.uid("bl"), gid = GR.uid("bg"), egid = GR.uid("eg");
   const p = "M-80,1640L470,470Q700,60 1040,-30Q1090,200 960,560L330,1980L-80,1980Z";
-  const sweepY = lerp(1900, 120, sm(0.05, fDur, sb));
-  const sweep = `<defs><linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="0" y1="${r1(sweepY - 260)}" x2="0" y2="${r1(sweepY + 260)}">`
-    + `<stop offset="0%" stop-color="#e4eeff" stop-opacity="0"/>`
-    + `<stop offset="50%" stop-color="#e4eeff" stop-opacity="${r3(clamp(0.18 * tvA))}"/>`
-    + `<stop offset="100%" stop-color="#e4eeff" stop-opacity="0"/>`
-    + `</linearGradient></defs><path d="${p}" fill="url(#${gid})"/>`;
+  // Diagonal sheen band + cutting-edge gleam running steadily along the blade all the way through 39.9
+  const uSweep = clamp((sb - 0.08) / Math.max(0.2, fDur - 0.08), 0, 1);
+  const sx = lerp(120, 945, uSweep), sy = lerp(1880, 165, uSweep);
+  const sweep = `<defs>`
+    + `<linearGradient id="${gid}" gradientUnits="userSpaceOnUse" x1="${r1(sx - 125)}" y1="${r1(sy + 250)}" x2="${r1(sx + 125)}" y2="${r1(sy - 250)}">`
+    + `<stop offset="0%" stop-color="#e4eeff" stop-opacity="0.000"/>`
+    + `<stop offset="30%" stop-color="#dbe9ff" stop-opacity="${r3(clamp(0.14 * tvA))}"/>`
+    + `<stop offset="50%" stop-color="#f2f8ff" stop-opacity="${r3(clamp(0.36 * tvA))}"/>`
+    + `<stop offset="70%" stop-color="#dbe9ff" stop-opacity="${r3(clamp(0.14 * tvA))}"/>`
+    + `<stop offset="100%" stop-color="#e4eeff" stop-opacity="0.000"/>`
+    + `</linearGradient>`
+    + `<linearGradient id="${egid}" gradientUnits="userSpaceOnUse" x1="${r1(sx - 95)}" y1="${r1(sy + 195)}" x2="${r1(sx + 95)}" y2="${r1(sy - 195)}">`
+    + `<stop offset="0%" stop-color="#ffffff" stop-opacity="0.000"/>`
+    + `<stop offset="50%" stop-color="#ffffff" stop-opacity="${r3(clamp(0.88 * tvA))}"/>`
+    + `<stop offset="100%" stop-color="#ffffff" stop-opacity="0.000"/>`
+    + `</linearGradient>`
+    + `</defs>`
+    + `<path d="${p}" fill="url(#${gid})"/>`
+    + `<path d="M240,1980L880,560Q1000,240 1030,40L1045,40Q1040,260 915,560L290,1980Z" fill="url(#${egid})"/>`;
 
   const facesReflected = steelTint(N.back + N.front + J.back + J.front);
   const bladeSvg = `<rect x="-200" y="-200" width="1480" height="2320" fill="#07060b"/>`
@@ -378,22 +398,25 @@ function drawShot13B(t, x, sb, bAt) {
 }
 
 // ---------------------------------------------------------------- SHOT 14: WAIT (one slide down the tie to scissors)
-function sweatDrop(hx, hy, k, u) {
-  if (u <= 0.01) return "";
-  // Rolls from near temple down cheek to jaw above stubble
-  const p0 = [hx - 0.28 * k, hy - 0.07 * k];
-  const p1 = [hx - 0.22 * k, hy + 0.12 * k];
-  const p2 = [hx - 0.17 * k, hy + 0.28 * k];
+function sweatDrop(eyeL, u) {
+  if (!eyeL || u <= 0.005) return "";
+  // Runs from bare temple (left of left brow/eye) smoothly down the cheek, well clear of hair and ear
+  const p0 = [eyeL[0] - 46, eyeL[1] - 112];
+  const p1 = [eyeL[0] - 78, eyeL[1] - 4];
+  const p2 = [eyeL[0] - 34, eyeL[1] + 122];
   const v = clamp(u, 0, 1);
   const omt = 1 - v;
   const x = omt * omt * p0[0] + 2 * omt * v * p1[0] + v * v * p2[0];
   const y = omt * omt * p0[1] + 2 * omt * v * p1[1] + v * v * p2[1];
-  const rx = 6.8, ry = 11.4;
+  const rx = 13.6, ry = 22.8;
   const drop = `M${r1(x)},${r1(y - ry * 1.15)}C${r1(x + rx * 0.95)},${r1(y - ry * 0.1)} ${r1(x + rx)},${r1(y + ry * 0.7)} ${r1(x)},${r1(y + ry)}C${r1(x - rx)},${r1(y + ry * 0.7)} ${r1(x - rx * 0.95)},${r1(y - ry * 0.1)} ${r1(x)},${r1(y - ry * 1.15)}Z`;
-  const trail = `M${r1(p0[0])},${r1(p0[1])}Q${r1(lerp(p0[0], p1[0], v))},${r1(lerp(p0[1], p1[1], v))} ${r1(x)},${r1(y - ry * 0.7)}`;
-  return line(trail, "#d4e8ff", 2.6, 0.42 * sm(0.05, 0.4, v))
-    + `<path d="${drop}" fill="#d0e4fa" fill-opacity="0.92" stroke="${GR.E.ink}" stroke-width="2.0"/>`
-    + `<ellipse cx="${r1(x - rx * 0.24)}" cy="${r1(y + ry * 0.12)}" rx="2.6" ry="4.2" fill="#f6fbff" opacity="0.96"/>`;
+  const trail = `M${r1(p0[0])},${r1(p0[1])}Q${r1(lerp(p0[0], p1[0], v))},${r1(lerp(p0[1], p1[1], v))} ${r1(x)},${r1(y - ry * 0.65)}`;
+  const trOp = r3(0.30 * sm(0.10, 0.45, v));
+  return (trOp > 0.005 ? line(trail, "#d4e8ff", 2.8, trOp) : "")
+    + `<ellipse cx="${r1(x - 2)}" cy="${r1(y + ry * 0.45)}" rx="${r1(rx * 0.92)}" ry="${r1(ry * 0.72)}" fill="${GR.M.jackSkinD}" opacity="0.240"/>`
+    + `<path d="${drop}" fill="#d0e4fa" fill-opacity="0.920" stroke="${GR.E.ink}" stroke-width="2.6"/>`
+    + `<ellipse cx="${r1(x - rx * 0.24)}" cy="${r1(y + ry * 0.10)}" rx="4.8" ry="7.8" fill="#f6fbff" opacity="0.960"/>`
+    + `<circle cx="${r1(x + rx * 0.18)}" cy="${r1(y + ry * 0.56)}" r="2.2" fill="#f6fbff" opacity="0.820"/>`;
 }
 
 function lidTremble(H, t) {
@@ -434,19 +457,26 @@ function drawShot14(t, x, s, at) {
     blink: 1, light: -1,
   });
 
-  // Scissors tucked between his thigh (right edge of trousers) and the velvet cushion, below his shirt cuff
+  // Scissors lying fully visible on his trousers with grounded cast shadow beneath
   const sc = PR.scissors({ x: 722, y: 1812, len: 305, rot: -46, open: 0.08, flip: false, light: lt });
-  const scGap = fill(curve([[620, 1898], [668, 1834], [766, 1756], [802, 1778], [702, 1868], [648, 1916]], true), "#160d0e", 0.72);
-  // Subtle trouser-thigh crease lip tucking the lower blade tip cleanly into the seat gap
-  const scTuck = fill(curve([[586, 1892], [656, 1872], [678, 1916], [590, 1938]], true), "#3c231d", 0.94)
-    + line(curve([[592, 1892], [656, 1874]], false), GR.E.ink, 2.6, 0.82);
-  // One clean TV-light glint sweeps along the steel blade as the slide arrives
-  const gU = sm(sSlide + 1.25, sSlide + 1.85, s);
-  const gAmp = bell(s, sSlide + 1.25, sSlide + 1.56, sSlide + 1.92) * tvA;
+  const scShadow = fill(curve([[604, 1934], [662, 1868], [768, 1762], [818, 1784], [732, 1852], [622, 1940]], true), "#160d0e", 0.56);
+  // TV-light glint runs cleanly along the visible blade from rivet to tip and ends with a crisp flare at the tip
+  const gU = sm(sSlide + 1.15, sSlide + 1.82, s);
+  const gShow = sm(sSlide + 1.10, sSlide + 1.24, s) * tvA;
+  const gTailU = clamp(gU - 0.36, 0, 1);
+  const gA = [lerp(sc.at.rivet[0], sc.at.tipA[0], gTailU), lerp(sc.at.rivet[1], sc.at.tipA[1], gTailU)];
   const gP = [lerp(sc.at.rivet[0], sc.at.tipA[0], gU), lerp(sc.at.rivet[1], sc.at.tipA[1], gU)];
-  const glintSvg = gAmp > 0.02
-    ? line(`M${r1(sc.at.rivet[0])},${r1(sc.at.rivet[1])}L${r1(sc.at.tipA[0])},${r1(sc.at.tipA[1])}`, "#dff0ff", 4.6, 0.62 * gAmp)
-      + `<g opacity="${r3(clamp(gAmp))}"><path d="M${r1(gP[0])},${r1(gP[1] - 20)}L${r1(gP[0] + 5)},${r1(gP[1] - 5)}L${r1(gP[0] + 20)},${r1(gP[1])}L${r1(gP[0] + 5)},${r1(gP[1] + 5)}L${r1(gP[0])},${r1(gP[1] + 20)}L${r1(gP[0] - 5)},${r1(gP[1] + 5)}L${r1(gP[0] - 20)},${r1(gP[1])}L${r1(gP[0] - 5)},${r1(gP[1] - 5)}Z" fill="#eef6ff"/></g>`
+  const tipFlare = sm(0.84, 1.0, gU);
+  const starR = lerp(12, 22, tipFlare) * (1 - 0.18 * sm(sSlide + 1.86, x.d, s));
+  const starW = starR * 0.24;
+  const streakOp = r3(clamp(0.76 * gShow * (1 - 0.45 * tipFlare)));
+  const starOp = r3(clamp(gShow * lerp(0.78, 0.98, tipFlare) * (1 - 0.22 * sm(sSlide + 1.88, x.d, s))));
+  const glintSvg = gShow > 0.01
+    ? (streakOp > 0.01
+        ? line(`M${r1(gA[0])},${r1(gA[1])}L${r1(gP[0])},${r1(gP[1])}`, "#dff0ff", 5.2, streakOp)
+          + line(`M${r1(gA[0])},${r1(gA[1])}L${r1(gP[0])},${r1(gP[1])}`, "#ffffff", 2.2, r3(clamp(streakOp * 1.15)))
+        : "")
+      + `<g opacity="${starOp}"><path d="M${r1(gP[0])},${r1(gP[1] - starR)}L${r1(gP[0] + starW)},${r1(gP[1] - starW)}L${r1(gP[0] + starR)},${r1(gP[1])}L${r1(gP[0] + starW)},${r1(gP[1] + starW)}L${r1(gP[0])},${r1(gP[1] + starR)}L${r1(gP[0] - starW)},${r1(gP[1] + starW)}L${r1(gP[0] - starR)},${r1(gP[1])}L${r1(gP[0] - starW)},${r1(gP[1] - starW)}Z" fill="#eef6ff"/></g>`
     : "";
 
   // ONE continuous 1.6 s slide down along the tie (no cut)
@@ -463,10 +493,10 @@ function drawShot14(t, x, s, at) {
     x.finish.tvLight = { from: R.at.tvLight.from, a: tvA };
   }
 
-  const sweatU = sm(0.05, sSlide + 0.85, s);
+  const sweatU = lerp(0.06, 1.0, sm(0, sSlide + 0.65, s));
   const scene = R.back + cleanChairWingRim(R.mid, tvA) + (R.tv ?? "") + (R.chairFront ?? "")
-    + j.back + stripHandThighRim(j.front) + scGap + sc.svg + scTuck + glintSvg
-    + H.back + H.front + lidTremble(H, t) + sweatDrop(j.at.headAt[0], j.at.headAt[1], 443, sweatU)
+    + j.back + stripHandThighRim(j.front) + scShadow + sc.svg + glintSvg
+    + H.back + H.front + lidTremble(H, t) + sweatDrop(H.at.eyeL, sweatU)
     + j.hands + R.light;
   return wrapCam(cam, scene);
 }
