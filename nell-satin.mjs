@@ -1,4 +1,4 @@
-import {ink,clamp,color,mix,grad,ref,nib,path,place,clip,spline,oval,xy,rad} from './ink.mjs'
+﻿import {ink,clamp,color,mix,grad,ref,nib,path,place,clip,spline,oval,xy,rad} from './ink.mjs'
 import {add,sub,unit,len,rot} from './nell-rig.mjs'
 import {palm} from './nell-arms.mjs'
 
@@ -112,3 +112,46 @@ export function roadBody(c){
     +path('M681 790 Q788 815 912 764 Q789 822 681 790 M705 891 Q743 928 765 915 Q752 937 705 891',pearl)
   return s+clip(c.id+'satinTop',top,detail)
 }
+
+// In each sleeve frame +y runs down a bone. The forearm rounds the
+// upper arm's end at the same hinge, even with the arm doubled back.
+export function sleeve(c,b){
+  const {S,E,W,d,pose,a}=b,{wet,light,mid,dark,pearl,cloth,fold}=c
+  const axis=(p,q)=>Math.atan2(p[0]-q[0],q[1]-p[1])/rad
+  const upper=len(sub(E,S)), lower=len(sub(W,E))
+  const arm=(top,r)=>{
+    const P=(x,t)=>xy([x,r*t])
+    const outline=top?
+      'M-34 2 C-28 -44 29 -48 36 -2 C'+P(42,.38)+' '+P(35,.53)+' '+P(35,.66)+' Q'+P(35,.84)+' '+P(38,.93)+' C'+P(43,1.14)+' '+P(-37,1.15)+' '+P(-35,1)+' Q'+P(-32,.83)+' '+P(-39,.57)+' Q'+P(-48,.29)+' -34 2Z':
+      'M-36 1 C-35 -42 32 -49 36 0 C'+P(42,.33)+' '+P(24,.62)+' '+P(26,.89)+' Q'+P(28,.96)+' '+P(25,1)+' Q'+P(0,1.03)+' '+P(-25,1)+' C'+P(-24,.73)+' '+P(-42,.41)+' -36 1Z'
+    const stripe=(pts,col,op=1)=>nib(pts.map(([x,t,w])=>[x,r*t,w]),col,op)
+    let paint=top?
+      stripe([[-27,-.07,0],[-20,.17,21],[-30,.52,16],[-16,.84,0]],fold)+
+      stripe([[31,0,0],[32,.31,12],[23,.68,20],[34,.96,2]],dark,.46)+
+      stripe([[-35,.49,0],[-12,.39,11],[29,.18,0]],light)+
+      stripe([[-34,.72,1],[-2,.56,7+wet*8],[36,.38,0]],light)+
+      stripe([[-37,.94,0],[-15,.81,16],[29,.64,0]],fold)+
+      stripe([[-33,.96,0],[-12,.84,6],[24,.69,0]],pearl,.81)+
+      stripe([[-33,.9,1],[-3,.89,11],[29,.96,1]],dark,.75)+
+      path('M-34 27 Q-37 -24 -2 -32 Q26 -35 34 4 Q11 -50 -20 -6Z',pearl,.1,ink,.88):
+      stripe([[30,-.04,1],[23,.27,20],[23,.66,9],[24,.99,4]],dark,.55)+
+      stripe([[-30,0,2],[-24,.26,14],[-16,.65,9],[-21,1,1]],light)+
+      stripe([[-35,.23,0],[-4,.12,12],[35,.14,1]],fold)+
+      stripe([[-34,.26,2],[-4,.16,6],[28,.15,0]],pearl,.77)+
+      stripe([[-35,.32,0],[-11,.25,7],[20,.27,0]],dark,.72)+
+      stripe([[27,.68,0],[-1,.75,8],[-29,.74,0]],fold)+
+      stripe([[-27,.83,1],[-10,.87,10],[24,.8,0]],fold)+
+      stripe([[-26,.84,0],[-8,.9,5],[19,.84,0]],pearl)+
+      stripe([[-27,.95,0],[6,.94,6],[23,.89,0]],dark,.52)
+    if(wet)paint+=stripe([[-32,.12,0],[-24,.29,3],[-25,.48,1],[-21,.62,0]],pearl,wet)+stripe([[26,.31,0],[8,.43,3],[-19,.57,0]],pearl,wet)+stripe([[-30,.72,0],[-17,.76,2],[9,.77,0]],pearl,wet)
+    const line=top?outline:'M36 0 '+outline.slice(outline.indexOf(' C',9),-1)
+    return path(outline,cloth)+clip(c.id+(top?'up':'low')+d,outline,paint)+path(line,'none',2.8)
+      +(!top?path('M-36 1 C-35 -42 32 -49 36 0 Q28 -23 1 -28 Q-28 -27 -36 1',dark):'')
+  }
+  const upperArt=place(arm(true,upper),...S,d,1,axis(S,E))
+  const lowerArt=place(arm(false,lower),...E,d,1,axis(E,W))
+  const {s,d:edge}=palm({...c,hug:d<0&&pose==='pull'},b)
+  const hand=place(path('M-92 0 '+edge+' Q0 -135 -92 0Z',c.skin,12)+s,...W,d*b.scale,b.scale,a/rad)
+  return {upper:upperArt,lower:hand+lowerArt}
+}
+

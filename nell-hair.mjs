@@ -320,6 +320,21 @@ function strand(c,s,guide,row,index){
         Y,w*(1+.14*c.o.cascade*ss(220,690,y))]
     })
   }
+  if(c.o.wet){
+    // Keep the part and the first crest. Gravity draws each lower
+    // section into a separate taper, retaining a little of its wave.
+    const wet=Math.min(1,c.o.wet), lean=ss(12,46,Math.abs(c.roll))
+    const lowSide=s*c.roll>0, side=lowSide?1:-1
+    const lane=[432,485,535,350,262,170][g]+offset*.86+44*sin(phase)
+    const target=s*mix(lane,lowSide?lane+67:lane*.74,lean)
+    const tip=1130+153*sin(phase*1.7)+lean*(lowSide?449:132)-trim*40
+    wave=wave.map(([x,y,w],i)=>{
+      const u=i/(wave.length-1), f=wet*ss(.24,.62,u)
+      const fall=mix(-320,tip,Math.pow(u,1.08))
+      const waveX=target+24*sin(13*u+g*.8)+15*sin(24*u+phase)+side*16*sin(phase*3)
+      return [mix(x,waveX,.88*f),mix(y,fall,f),w*(1-f*(.29+.59*ss(.57,1,u)))]
+    })
+  }
   return trail(c,wave,seed)
 }
 
@@ -485,5 +500,19 @@ export function hair(c){
   }
   front+=temples
   if(profile)front+='<g opacity="'+profile.toFixed(3)+'">'+place(face(c).ears,0,0,1,1,roll)+'</g>'
+  if(c.o.wet){
+    const thin=[
+      [[72,-475,7],[1,-439,28],[-74,-362,24],[-68,-239,18],[-96,-181,11],[-87,-117,0]],
+      [[-273,-360,4],[-369,-227,22],[-337,-84,17],[-355,74,13],[-304,165,11],[-287,260,0]],
+      [[345,-251,2],[379,-138,32],[349,3,28],[310,98,19],[318,232,13],[280,306,0]],
+      [[385,31,9],[354,158,30],[311,267,21],[239,376,13],[260,521,9],[228,610,0]]
+    ]
+    let fly=''
+    for(const row of thin){
+      const p=row.map(([x,y,w])=>[...c.rotate([x+100*c.sy*c.sign,y]),w])
+      fly+=nib(p,'#1c0c14')+nib(p.map(([x,y,w])=>[x,y,w*.55]),'#a04420')
+    }
+    brows+='<g opacity="'+Math.min(1,c.o.wet)+'">'+fly+'</g>'
+  }
   return {back,middle,front:front+brows}
 }
