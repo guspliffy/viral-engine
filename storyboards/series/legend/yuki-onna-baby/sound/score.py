@@ -95,7 +95,7 @@ z = S(2, .5); s = Seg("1 high bows", 0, -15, z, damp=.4); s.note("vln", "E6", 0,
 # ==== 2: a small high string looks at something
 a = Q["hand2"]; s = Seg("2 a small high string", a, -24, S(3), damp=.25); s.note("vno", "B6", a, .5, g=.4, swell=(.3, 1.1), att=.12, rel=.1); s.note("vno", "C7", a + .5, S(3) - a - .5, g=.4, swell=(1, .4), att=.05, rel=.3); s.end()
 # ==== 3: one dull deep blow into snow: a soft-headed low drum, no click
-a = Q["hit3"]; s = Seg("3 the blow", a - .012, -9, a + 1.3, damp=.5, stem="pulse"); s.drum(hc.BD % "f_1", a - .012, .9, dur=1.3); s.drum(hc.GIANT % "ff_1", a - .012, .35, dur=.8, rate=.7); s.end()
+a = Q["hit3"]; s = Seg("3 the blow", a - .012, -11, a + 1.3, damp=.5, stem="pulse"); s.drum(hc.BD % "f_1", a - .012, .9, dur=1.3); s.drum(hc.GIANT % "ff_1", a - .012, .35, dur=.8, rate=.7); s.end()
 # ==== 4: low strings under the neck; at framing B a little warmth
 a, z = Q["neck4"][0], S(5); b = FR(4, "B"); s = Seg("4 low strings", a - .05, -17, z, damp=.3, pres=1.6); bows(s, "cb", "E2", a, z, g=.6, loud=True); bows(s, "vc", "F2", a, b + 1.0, g=.4); s.end()
 s = Seg("4 warm, the lantern", b + .3, -23, z, damp=.3, pres=.8); s.note("vcs", "E3", b + .3, z - b, g=.5, swell=(.3, 1), att=.5); s.note("vas", "B3", b + .6, z - b, g=.3, swell=(.3, 1), att=.6); s.end()
@@ -107,8 +107,8 @@ def pulse(name, a, b, bpm, db, heavy=0., n="E2"):
         if t + .34 * q < b - .08: s.drum(hc.BD % "mp_1", t + .34 * q, .3 + .15 * heavy, dur=.6, fade=.2)
         t += q
     s.end()
-pulse("5 pulse 84", Q["gust5"][1], Q["fist5"], 84, -17)
-a = Q["gust5"][1]; s = Seg("5 low under the pulse", a, -24, Q["fist5"], damp=.15, pres=1.6); bows(s, "vcs", "E2", a, Q["fist5"], g=.5); bows(s, "vas", "F3", a + 1, Q["fist5"], g=.25, lo=.2); s.end()
+pulse("5 pulse 84", Q["gust5"][1] + .3, Q["fist5"], 84, -17)
+a = Q["gust5"][1] + .3; s = Seg("5 low under the pulse", a, -24, Q["fist5"], damp=.15, pres=1.6); bows(s, "vcs", "E2", a, Q["fist5"], g=.5); bows(s, "vas", "F3", a + 1, Q["fist5"], g=.25, lo=.2); s.end()
 a, z = Q["fist5"], S(6, .35); s = Seg("5 one violin note", a, -21, z, damp=.35); s.note("vno", "B5", a, z - a, g=.5, swell=(.7, 1), att=.08); s.end()
 # ==== 6: one low cello line, almost tender
 a, z = S(6, .15), S(7); d = (z - a) / 5.2; s = Seg("6 cello line", a, -19, z, damp=.2, pres=1.2); t = a
@@ -127,12 +127,13 @@ for k, t in enumerate(Q["sink8"]):
     s = Seg(f"8 weight {k + 1}", t - .012, -15 + 3 * k, t + 1.6, damp=.6, stem="pulse"); s.drum(hc.BD % ("mp_1" if k == 0 else "f_1" if k == 1 else "fff_1"), t - .012, .9, dur=1.6)
     if k == 2: s.drum(hc.GIANT % "ff_1", t - .012, .7, dur=1.5, rate=.75); s.drum(hc.TIMP % (2, "v4"), t - .012, .4, dur=1.4, rate=.8)
     s.end()
+t = Q["sink14"] + .06; t -= .025; s = Seg("14 weight 4, the heaviest", t - .012, -7, t + 1.8, damp=.7, stem="pulse"); s.drum(hc.BD % "fff_1", t - .012, .9, dur=1.8); s.drum(hc.GIANT % "ff_1", t - .012, .8, dur=1.7, rate=.7); s.drum(hc.TIMP % (2, "v4"), t - .012, .5, dur=1.6, rate=.75); s.end()
 # ==== 9: the joke: one tiny plucked note (in the silence: the solo stem is not cut there)
 KP("9 the tiny pluck", Q["grin9"], pluck("B5", .7, q="mf"), -24, stem="solo")
 # ==== 10: something rises; then her ice face bursts: bowed metal screams, brass, big drum
 hit_at = min(Q["break10"], V0("L10") - .006)                                    # just before her "No!"
 a = Q["dim10"][0]; s = Seg("10 it comes back from below", a, -19, hit_at, damp=.004, pres=1.6); s.note("cb", "E2", a, hit_at - a, g=.7, swell=(.1, 1.3), att=.15); s.note("vc", "F2", a + .15, hit_at - a, g=.5, swell=(.1, 1.3), glide=1, att=.15); s.end()
-a, z = hit_at, S(11); s = Seg("10 SHE BURSTS", a - .012, -3.5, z, damp=.5, dense=2.)
+a, z = hit_at, S(11); s = Seg("10 SHE BURSTS", a - .012, -2.5, z, damp=.5, dense=2.6)
 s.drum(hc.GIANT % "ff_1", a - .012, 1.); s.drum(hc.BD % "fff_1", a - .012, 1.); s.drum(hc.TIMP % (2, "v4"), a - .012, .6)
 s.drum(hc.CYM % "FX_scrape_1", a - .012, .7, dur=z - a, fade=.5)
 for n, g, r, p in ((13, .7, 1., -.5), (20, .6, 1.3, .5)): s.drum(BOWC % n, a - .012, g, dur=z - a, rate=r, swell=(1.3, .5), fade=.4, pan=p)
@@ -161,7 +162,7 @@ s.end()
 s = Seg("14 the low weight", a, -17, S(15, 1.0), damp=.8, pres=1.8); bows(s, "cbs", "E2", a, S(15, 1.0), g=.6, loud=True); bows(s, "vcs", "F2", a, S(15, 1.0), g=.4); s.end()
 pulse("15 pulse 100", S(15), S(16), 100, -17, heavy=.4)
 # ==== 17: drum 132, running; hope in the strings
-a, b = S(17), S(18); s = Seg("17 drum 132", a - .012, -11, b, damp=.04, stem="pulse"); t = a; k = 0
+a, b = S(17), S(18); s = Seg("17 drum 132", a - .012, -15, b, damp=.04, stem="pulse"); t = a; k = 0
 while t < b - .1:
     s.drum(hc.BD % ("f_1" if k % 2 == 0 else "mp_1"), t - .012, .8 if k % 2 == 0 else .55, dur=.45, fade=.2); s.drum(hc.GIANT % "ff_1", t - .012, .3 if k % 2 == 0 else .15, dur=.35, rate=1.1, fade=.15); t += 60 / 132; k += 1
 s.end()
