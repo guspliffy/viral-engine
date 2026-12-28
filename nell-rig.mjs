@@ -7,10 +7,124 @@ export const unit=p=>len(p)?p.map(v=>v/len(p)):[0,1]
 export const rot=([x,y],a)=>[x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a)]
 export const sides=['R','L'], sign=s=>s==='L'?1:-1
 const limit=(a,l,h)=>Math.max(l,Math.min(h,a))
+
+const between=(a,b,t)=>add(a,sub(b,a),t)
+// Find the closest elbow to the acting pose inside BOTH projected bone
+// lengths. The intersections are continuous even at full extension.
+function hinge(S,W,pole,u,l){
+  const project=(c,r)=>add(c,unit(sub(pole,c)),Math.min(len(sub(pole,c)),r))
+  const a=project(S,u), b=project(W,l)
+  if(len(sub(a,W))<=l)return a
+  if(len(sub(b,S))<=u)return b
+  const v=sub(W,S), axis=unit(v), normal=[axis[1],-axis[0]]
+  const x=(len(v)**2+u*u-l*l)/(2*len(v))
+  const y=Math.sqrt(Math.max(0,u*u-x*x))
+  return add(add(S,axis,x),normal,sub(pole,S).reduce((s,z,i)=>s+z*normal[i],0)<0?-y:y)
+}
+
+// Each leg has half a cycle of support. Re-sample the ground at contact
+// in screen space, so camera advance and the changing scale cancel out.
+function stride(c,d){
+  const {o,local}=c
+  const phase=(o.step||0)+(d>0?.5:0), u=phase-Math.floor(phase)
+  const last=t=>o.past?o.past(1.2*t):{...o,y:o.y-1.10*o.k*t}
+  const contact=t=>{
+    const p=last(t)
+    return local([p.x+d*.108*p.k,p.y])
+  }
+  const swing=clamp(2*u-1), lift=Math.sin(swing*Math.PI)
+  const toe=between(contact(u),contact(0),ss(0,1,swing))
+  toe[0]+=d*lift*117
+  toe[1]-=lift*179
+  const depth=.5-.5*Math.cos(Math.PI*2*u)
+  const ankle=add(toe,[d*(-29+depth*63),-331-128*depth])
+  const knee=[d*(163+35*depth)+c.waist[0]*.68,-1550-136*lift]
+  return {toe,ankle,knee,depth,lift}
+}
+
+function action(c){
+  const {o,local,sn,cs}=c, walk=o.pose==='walk', hug=o.pose==='hug'
+  const lift=o.head?.mode==='held', bend=o.pose==='bend', b=bend?clamp(o.bend??0):0
+  const lean=hug?ss(0,8,Math.abs(o.yaw||0)):0
+  const phase=2*Math.PI*(o.step||0), sway=Math.sin(phase), pass=Math.cos(phase)
+  const bob=-61*sway*sway, shift=walk?-68*sway:0
+  const waist=walk?[shift,-4160+bob]:hug?[55-25*lean,-3990-30*lean]:
+    lift?[54,-4230]:[-152*b,-4230+1880*b]
+  const neck=walk?[shift*.68,-5346+bob]:hug?[90-100*lean,-5360+90*lean]:
+    lift?[54,-5556]:[-105*Math.sin(Math.PI*b),-5310+2319*b]
+  const tiltY=walk?.036*sway:hug?.135*lean:0
+  const body=(x,y)=>{
+    const t=clamp(y/1080)
+    const w=hug?mix(1.31,1.1,t):walk?1.06:lift?1.17:1
+    return [mix(neck[0],waist[0],t)+x*w-(hug?100*(1-lean)*Math.sin(t*Math.PI):0),
+      mix(neck[1],waist[1],t)+x*tiltY*(1-t*1.52)+y-1080*t]
+  }
+  const at={neck,waist,collar:bend?add(neck,[0,180*(1-b)]):body(walk?30:0,walk?158:224)}
+  const info={}, miss={L:0,R:0}
+  Object.assign(c,{waist,neck,body,at,info,walk,hug,lift,bend,b,lean,tiltY,phase,
+    turn:Math.abs(sn),rise:0,size:hug?1.03:1,legs:{}})
+  for(const s of sides){
+    const d=sign(s), h=o['hand'+s], side=d<0, out=lift?-d:d
+    const pose=h?.pose||(lift?'cup':'limp')
+    let S,P,a=0,offset,rest
+    if(walk){
+      S=add(neck,[d*495-13,321+d*22*sway])
+      P=add(S,[d*187,1000+d*68*pass])
+      rest=add(neck,[d*(812+48*sway)-54,2455+d*68*pass])
+      a=d*.085+.115*pass
+      offset=rot([0,202],a)
+      c.legs[s]=stride(c,d)
+    }else if(lift){
+      S=add(neck,[out*415,616])
+      P=add(neck,out<0?[-722,-73]:[873,59])
+      rest=local([o.head.x+out*o.k*.46,o.head.y+o.k*.29])
+      a=out*(Math.PI-.29)
+      offset=rot([0,224],a)
+    }else if(hug){
+      S=between(side?[-684,-5121]:[647,-5121],side?[-677,-5103]:[510,-4943],lean)
+      P=between(side?[-1000,-3963]:[790,-4037],side?[-1110,-3723]:[510,-3843],lean)
+      rest=add(P,[-d*500,1190])
+      if(pose==='grip'){
+        const resting=side?150:200
+        a=((h?.dir??resting)-resting)*rad
+        offset=rot(side?[-169,366]:[-170,353],a)
+      }else{
+        a=d*(side?.65:.42)
+        offset=rot([0,217],a)
+      }
+    }else{
+      S=add(neck,between([d*475,287],side?[-1140,-430]:[747,-160],b))
+      P=add(S,between([d*332,1208],side?[-578,1310]:[397,1380],b))
+      rest=add(S,[d*55,2480])
+      a=d*mix(.24,side?.985:1.034,b)
+      offset=between(rot([0,258],d*.24),side?[453,598]:[-667,560],b)
+    }
+    if(h?.dir!=null&&pose!=='grip'){
+      a=(h.dir-90)*rad
+      offset=rot([0,len(offset)],a)
+    }
+    const g=h?.at?local(h.at):rest
+    const upper=hug?1447:1300+b*145, lower=hug?1295:1210+b*85
+    const v=sub(sub(g,offset),S), dist=Math.min(len(v),upper+lower)
+    const W=add(S,unit(v),dist), grip=add(W,offset)
+    miss[s]=(len(v)-dist)*o.k/1000
+    const E=hinge(S,W,P,upper,lower)
+    const cuff=bend?between(E,add(neck,side?[-1485,112]:[909,554]),b):E
+    info[s]={d,pose,manual:!!h?.at||lift,g,a,offset,W,S,E,cuff,grip,far:false,behind:!!h?.behind,depth:0}
+    const leg=c.legs[s]
+    for(const [key,p] of Object.entries({shoulder:S,elbow:E,wrist:W,grip,
+      hip:add(waist,[out*305,497]),knee:leg?.knee||[out*182,-1470],
+      ankle:leg?.ankle||[out*134,-400]}))at[key+s]=p
+  }
+  c.miss=miss.L||miss.R?miss:null
+  return c
+}
 export function rig(o){
   const k=o.k, origin=[o.x,o.y], local=p=>sub(p,origin).map(v=>v*1000/k)
   const screen=p=>add(origin,p,k/1000)
   const angle=(o.yaw||0)*rad, sn=Math.sin(angle), cs=Math.cos(angle)
+  if(['walk','bend','hug'].includes(o.pose)||o.head?.mode==='held')
+    return action({o,screen,local,sn,cs,angle})
   const kneel=o.pose==='kneelPull', hands=sides.map(s=>o['hand'+s])
   const targets=hands.filter(h=>h?.at).map(h=>local(h.at))
   const mean=targets.reduce((p,q)=>add(p,q,1/targets.length),[0,0])
@@ -59,7 +173,7 @@ export function rig(o){
     else if(kneel&&Math.abs(dx)>900)a=-Math.sign(dx)*1.71
     else if(r<1570)a+=d*facing*.44
     if(h?.dir!=null)a=(h.dir-90)*rad
-    const reach=pose==='cup'?258:pose==='open'?272:209
+    const reach=pose==='grip'?330:pose==='cup'?258:pose==='open'?272:209
     const offset=rot(pose==='pull'?(d<0?[257,433]:[24,260]):[0,reach],a), W=sub(g,offset)
     info[s]={d,pose,manual,g,a,offset,W,behind:!!h?.behind}
   }
