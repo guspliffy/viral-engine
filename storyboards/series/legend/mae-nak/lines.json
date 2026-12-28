@@ -1,0 +1,182 @@
+{
+ "_about": "Mae Nak, LOCKED by Jonny 28 Dec 2026 13:08 Berlin (hook 1, ending 1). There is no L12 and shots 11, 12, 15-17, 24, 25, 28, 31 have no words.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "W": {
+   "cast": "young-woman"
+  },
+  "H": {
+   "ref": "engine/voice/targets/re-jun.wav",
+   "ref_text": "I walked home by the old lane tonight. I only wanted to see you, and to ask you something.",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "F": {
+   "ref": "engine/voice/targets/ryn-ref.wav",
+   "ref_text": "We grew up on these streets. Nobody tells me where I belong, not today, not ever.",
+   "steps": 30,
+   "cfg": 2.0,
+   "pitch": 1.5
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Never tell his wife that she's dead.",
+   ""
+  ],
+  [
+   "L02",
+   "W",
+   "Why are you shaking, my love?",
+   ""
+  ],
+  [
+   "L03",
+   "N",
+   "He came home from the war tonight. Then the wind opened the window. Two graves. Hers, and their baby's.",
+   ""
+  ],
+  [
+   "L04",
+   "W",
+   "Eat. It's still warm.",
+   ""
+  ],
+  [
+   "L05",
+   "F",
+   "Psst! Don't say it! The midwife talked. She was dead by morning.",
+   ""
+  ],
+  [
+   "L06",
+   "F",
+   "Run to the temple. The dead can't pass the gate.",
+   ""
+  ],
+  [
+   "L07",
+   "W",
+   "Who are you talking to?",
+   ""
+  ],
+  [
+   "L08",
+   "H",
+   "A rat. Just a rat.",
+   ""
+  ],
+  [
+   "L09",
+   "N",
+   "In Bangkok, people still bring Mae Nak dresses. And toys for the baby.",
+   ""
+  ],
+  [
+   "L10",
+   "H",
+   "You're... you're so beautiful.",
+   ""
+  ],
+  [
+   "L11",
+   "W",
+   "Am I?",
+   ""
+  ],
+  [
+   "L13",
+   "N",
+   "For a moment, he forgot she was dead.",
+   ""
+  ],
+  [
+   "L14",
+   "W",
+   "Oh. My lime.",
+   ""
+  ],
+  [
+   "L15",
+   "W",
+   "Your rat has five toes.",
+   ""
+  ],
+  [
+   "L16",
+   "H",
+   "Look at me. I missed you. Every single day.",
+   ""
+  ],
+  [
+   "L17",
+   "N",
+   "It was the only thing he didn't lie about.",
+   ""
+  ],
+  [
+   "L18",
+   "W",
+   "Then hold your son. He never cries. Isn't he good?",
+   ""
+  ],
+  [
+   "L19",
+   "H",
+   "He's so cold. I'll get some wood.",
+   ""
+  ],
+  [
+   "L20",
+   "W",
+   "Promise you'll come back.",
+   ""
+  ],
+  [
+   "L21",
+   "H",
+   "I promise.",
+   ""
+  ],
+  [
+   "L22",
+   "N",
+   "Don't run. Not while she's watching.",
+   ""
+  ],
+  [
+   "L23",
+   "W",
+   "You didn't eat.",
+   ""
+  ],
+  [
+   "L24",
+   "H",
+   "You're dead! You're both dead!",
+   ""
+  ],
+  [
+   "L25",
+   "W",
+   "I know.",
+   ""
+  ],
+  [
+   "L26",
+   "W",
+   "I only hoped nobody would tell you.",
+   ""
+  ],
+  [
+   "L27",
+   "W",
+   "You promised.",
+   ""
+  ]
+ ]
+}
