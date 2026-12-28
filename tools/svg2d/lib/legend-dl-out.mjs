@@ -42,7 +42,7 @@ export function hill(t, o = {}) {
   s = form(D, top, "#2c2c30", { w: 9, k: 700, off: .03, ins }) + pt + house(842, 486, 150, t, { lit: 1, win: [-.62, -.52] }) + s + harbour + foam(TOW(0)[0], 1770, 360, 40, 3) + (g > .97 ? foam(712, 420, 54, 14, 7) : foam(TOW(g)[0], TOW(g)[1] - 20, TW(g) * 1.1, 18, 9)); void o.man; return s;
 }
 // ---------- the ship: pale cold gold, silk, nobody aboard
-const G1 = "#d8cc9c", G2 = "#8c8468", G3 = "#fff6d0", SILK = "#e8e6d4", SILKD = "#a4a8b0";
+const G1 = "#dcc684", G2 = "#8e7a4c", G3 = "#fff2bc", SILK = "#f0e6c4", SILKD = "#a4a8b0";
 export function galleon(x, y, k, t, o = {}) {   // k = half its length; y = the waterline
   const T = ([u, v]) => [x + u * k, y + v * k], w = Math.max(3, .014 * k), bob = 0, sail = (u, v0, v1, w0, w1, i) => { const b = .05 + .02 * Math.sin(t * 1.4 + i); return form(cv([[u - w0, v0], [u, v0 - .01], [u + w0, v0], [u + w1 * 1.03 + b * .3, lerp(v0, v1, .6)], [u + w1, v1], [u + b, v1 - .07], [u - w1, v1], [u - w1 * .9, lerp(v0, v1, .5)]].map(T), [0, 2, 4, 6]), SILK, SILKD, { w: w * .8, k: k * .4, ins: brush([[u - w0 * .4, v0 + .02], [u - w0 * .3 + b, lerp(v0, v1, .6)], [u - w1 * .5, v1 - .05]].map(T), [1, .02 * k, 1], SILKD, .6) }); }; let s = glow(...T([0, -.7]), 1.7 * k, "#f0e4a4", (o.lit ?? 1) * .5); void bob;
   for (const [u, h] of [[-.5, -1.15], [.05, -1.5], [.55, -1.2]]) s += brush([T([u, 0]), T([u, h * .6]), T([u, h])], [.045 * k + 6, .035 * k + 6, .018 * k + 6], INK) + brush([T([u, 0]), T([u, h * .6]), T([u, h])], [.045 * k, .035 * k, .018 * k], G1);

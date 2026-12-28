@@ -47,7 +47,7 @@ C[4] = (t, x) => {
 C[5] = (t, x) => {
   if (x.framing === "A") {
     const [a, b] = x.cue.turn5, u = sm(a, b, t), j = P({ who: "james", x: 800, y: 560, k: 350, yaw: lerp(-78, -34, u), turn: lerp(66, 24, u), t, expr: { from: "charm", to: "hurt", u }, talk: x.talk("L05", t), look: [-.7, .4], look2: [-.4 - .5 * u, .6], flow: [.2, -.5], legs: false, water: WATER, hands: { R: { at: [960, 1010], z: .9, pose: "spread", aim: [.06, -1, .05], palm: "us", view: "palm", pole: [1, 1, .2] }, L: { free: true } } });
-    const w = P({ who: "jane", x: 250, y: 880, k: 385, yaw: lerp(-28, 62, sm(b - .1, b + .5, t)), turn: 0, t, expr: { from: "frozen", to: "torn", u: sm(b, b + .5, t) }, look: [lerp(-.5, .7, u), lerp(.5, -.2, u)], legs: false, hands: { R: { at: [510, 1225], z: .7, pose: "grip", aim: [.9, -.4, .1], palm: "away", view: "back" }, L: { free: true } } });
+    const w = P({ who: "jane", x: 250, y: 880, k: 385, yaw: lerp(-28, 62, sm(b - .1, b + .5, t)), turn: 0, t, expr: { from: "frozen", to: "torn", u: sm(b, b + .5, t) }, look: [lerp(-.5, .7, u), lerp(.5, -.2, u)], legs: false, hands: { R: { at: [575, 1235], z: .7, pose: "grip", aim: [.9, -.4, .1], palm: "away", view: "back" }, L: { free: true } } });
     return cam(WINDOW(t, { out: j.svg }) + w.svg + night(.6, 600, 800, 1200) + glow(860, 1700, 900, "#ff9c40", .3), [560, 860], 1.1 + .05 * x.fu);
   }
   const w = P({ who: "jane", x: 540, y: 800, k: 660, yaw: -10, pitch: -3, t, expr: { from: "torn", to: "scream", u: .45 }, talk: x.talk("L06", t), look: [-.1, -.15], tear: .7, shake: .4, legs: false });
