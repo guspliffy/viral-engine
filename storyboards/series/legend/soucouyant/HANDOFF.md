@@ -39,3 +39,6 @@ Story rated once, on v5: MIDDLE group (0.9, place 13 of 38). Two blind judges pr
 - Weakest places: 10 to 12 (the rules, 30 to 45 s; keep Gran and the marks in the picture) and 22 to 25 (feels like an ending).
 - Ask a stranger on the built film: "Why can't Eli stop?", "Why did she come back?", "What happens if he opens his hand?", "Did it feel finished before the end?"
 - PC: agree with The Green Ribbon before anything there; memory is very short, Gemini jobs take at most three reference pictures. Jonny doesn't want rendering on the PC (28 Dec, said about Gemini).
+
+## Version 2 (29 Dec, 00:10 Berlin)
+Jonny 28 Dec 23:58: "here her hair coes out of her eyes this needs fixing the rest is really good" (the neighbour's girl, 1:31). Her far braid was drawn in front of her face; it now hangs behind the head (`ladyHair` in tools/svg2d/lib/folklore/cast/sou-heads.mjs). The same fault at 0:27 (shot 9) is fixed too. Only shots 9 and 26 were redrawn; sound unchanged; limbgate, framecheck, purecheck, framematch PASS.
