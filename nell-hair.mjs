@@ -53,16 +53,45 @@ function carpetFront(c,draw) {
     +drape([[-1032,451,1],[-928,365,81],[-738,326,100],[-567,403,84],[-393,434,74],[-214,365,83],[-109,367,69],[29,457,55],[202,428,45],[317,479,32],[415,461,2]],58,2.57)
 }
 function cheek(c) {
-  const fall=c.ground-340, {rotate}=c
-  const pass=(p,seed)=>{
-    const P=p.map(([x,y,w],i)=>{
-      const u=ss(0,6,i),sk=rotate([x,y],c.roll+67)
-      return [mix(sk[0],x,u)+c.sy*c.sign*70*(1-u),mix(sk[1],y,u)+fall*ss(260,429,y),w]
-    })
-    return spread(c,P,seed,2.88)
+  // At rest the two banks curl past the temples. The inner lengths
+  // slide across first, the outer lengths following on the carpet.
+  const amt=c.o.hairOver??0, g=c.ground
+  const root=([x,y])=>c.rotate([x,y],c.roll+48)
+  // The lower her temple lies, the less height there is for the hanging lengths and the flatter the pool in front.
+  const low=ss(600,321,g), sink=y=>y>0?y*mix(1,.42,low):y
+  let m=''
+  for(let i=0;i<7;i++){
+    const u=ss(.14+i*.066,.5+i*.071,amt)
+    const lane=-440+132*i, rest=-706+i*54, phase=i*.77
+    const x=mix(rest,lane,u)
+    const wave=j=>Math.sin(phase+j*1.52)*56
+    const a=root([-116-i*11,-496+i*9])
+    const b=root([-504+i*26,-358-i*13])
+    const w=91+84*u, aside=-290*low*(1-u)
+    const points=[
+      [a[0],a[1],3],[mix(b[0],lane*.67-160,u),mix(b[1],-407+wave(1)*.5,u),w*.82],
+      [x+wave(2),-266,w],[x+wave(3),-115,w*1.13],
+      [x+wave(4),sink(35),w*1.06],[x+wave(5)-30*u,sink(187),w],
+      [x+wave(6)-15,sink(308),w*.89],[x+wave(7)-53+aside*.6,g-mix(136,96,low)-i*10,w*.77],
+      [x+45+aside,g-57-i*12,98],[x+178+aside,g-78+wave(2)-i*9,83],
+      [x+337+aside,g-62-i*11,66],[x+424+aside,g-7-i*13,36],[x+483+aside,g-25-i*10,1]
+    ]
+    m+=lock(c,points,72+i,[2.19,2.77,2.03,2.83,2.32,2.71,2.89][i],i%2?1:-1)
   }
-  return pass([[-442,-172,6],[-436,-321,67],[-323,-476,96],[-154,-444,117],[-209,-192,111],[-151,-42,83],[46,58,66],[130,189,63],[86,325,42],[82,390,21],[135,427,1]],4)
-    +pass([[90,-362,2],[205,-311,71],[245,-127,79],[395,-13,68],[464,105,63],[395,261,53],[385,368,41],[472,402,32],[601,412,23],[648,465,9],[631,485,1]],7)
+  const bank=[[-355,-301,1],[-263,-443,94],[-97,-461,121],[68,-394,137],[255,-376,129],
+    [357,-278,126],[389,-127,105],[496,-8,87],[523,131,69],[437,258,55],[444,341,39],[553,369,19],[607,421,1]]
+  m+=spread(c,bank.map(([x,y,w],i)=>{
+    const [X,Y]=root([x,y]), t=ss(2,9,i)
+    return [mix(X,x,t),mix(Y,y,t)+(g-550)*t,w]
+  }),7,2.88)
+  // Pool the longest ends in front of the jaw.
+  const ends=[
+    [[-580,-536,1],[-604,-362,91],[-522,-246,125],[-331,-209,133],[-171,-256,110],[-39,-212,106],[81,-114,95],[273,-111,85],[423,-57,58],[548,-95,49],[686,-75,29],[734,-8,1]],
+    [[-817,-143,1],[-660,-210,72],[-483,-166,102],[-341,-105,114],[-167,-151,110],[-42,-115,90],[54,-56,86],[213,-63,78],[340,12,65],[497,15,37],[573,68,24],[571,114,1]],
+    [[-627,83,1],[-601,20,45],[-505,-14,78],[-394,-6,77],[-216,-69,98],[-77,-36,101],[42,29,79],[183,4,50],[290,53,24],[334,100,1]]
+  ]
+  ends.forEach((v,i)=>{m+=lock(c,v.map(([x,y,w])=>[x,g+mix(y,y*.38+66,low),w*mix(1,.8,low)]),90+i,[2.82,2.38,2.78][i])})
+  return m
 }
 function carpet(c,draw) {
   let m=''
@@ -262,15 +291,26 @@ function strand(c,s,guide,row,index){
     }
     y+=ss(4,last,j)*(54*sin(phase*.78)-up*((s>0?90:61)+(g>=3?86:0))-vertical*43+16*sin(j*1.43+phase))
     if(g===0&&s*c.sign<0)y+=profile*ss(4,last,j)*(index===22?22:index===24?-91:0)
-    p.push([x,y,w*(1-.06*fall)*(.045+.955*ss(0,1.45,j))*(1-.36*ss(.72,1,u))])
+    const side=ss(52,87,c.a)*ss(122,95,c.a)
+    let scale=1
+    if(g===0&&s*c.sign<0&&side){
+      const loose=index===24||index===25, outer=index===24
+      const track=outer?[257,223,135,102,79,31,16,73,102,72,26,70,111,147]:
+        [265,228,162,150,108,90,64,126,180,158,121,160,197,173]
+      const [X,Y]=c.rotate([c.sign*(loose?track[j]:-136+Math.sin(j)*54),[-406,-445,-464,-373,-256,-157,-37,58,151,248,339,428,519,608][j]],c.roll*ss(.69,.06,u))
+      x=mix(x,X,side)
+      y=mix(y,Y,side)
+      scale=mix(1,loose?(outer?.54:.84):1,side)
+    }
+    p.push([x,y,w*scale*(1-.06*fall)*(.045+.955*ss(0,1.45,j))*(1-.36*ss(.72,1,u))])
   }
   let wave=hook(fall?drop(p,fall,low,phase):p,s*hand,phase,fall)
   if(c.o.hair==='held'){
     // The palms gather the long waves up from underneath the nape.
     wave=wave.map(([x,y,w])=>{
       const crown=ss(0,-521,y)
-      return [.84*x*(1-.18*ss(133,684,y)-.25*crown)+29*sin(y/81),
-        y*.88-47-87*ss(375,810,y)+crown*(.00054*x*x-78),w*1.22]
+      return [.84*x*(1-.18*ss(133,684,y)+.095*crown)+29*sin(y/81),
+        y*.88-47-87*ss(375,810,y)+crown*(.00038*x*x-66),w*1.22]
     })
   }else if(c.o.cascade){
     wave=wave.map(([x,y,w])=>{
@@ -302,7 +342,11 @@ function ground(layers,roll){
   return fill+web(layers[0][14],layers[1][14])
 }
 export function hair(c){
-  if(c.floor)return onFloor(c)
+  if(c.floor){
+    if(c.roll<=0)return onFloor(c)
+    const reflected=onFloor({...c,roll:-c.roll,sign:-c.sign})
+    return Object.fromEntries(Object.entries(reflected).map(([k,v])=>[k,place(v,0,0,-1,1)]))
+  }
   const {a,roll,sign,small,id}=c
   const sides=[-1,1]
   const layers=sides.map(s=>{
@@ -332,8 +376,18 @@ export function hair(c){
       const tucked=i===23?1-ss(22,49,-s*roll)*ss(87,58,-s*roll)*ss(50,13,a):
         Math.max(rear,ss(55,88,Math.abs(roll)),near?0:ss(11,33,a))
       const m=mix(-600,510,tucked)
-      const strand=m<=-500?copy(key):m>=485?'':clip(key+'b',
-        plane(s,[[m,-980],[1800,-980],[1800,2020],[m,2020]]),copy(key))
+      // Roll each lock into the temple by narrowing the visible end
+      // along its own tangent. A straight clipping plane would sever it.
+      let strand=''
+      if(m<=-500)strand=copy(key)
+      else if(m<485){
+        const rolled=p.map(([x,y,w])=>{
+          const u=c.rotate([x,y],-roll)[0]*s
+          return [x,y,w*ss(m-142,m+108,u)]
+        })
+        strand=lock({...c,compact:true},rolled,seed,Math.min(3,Math.max(0,color)),i===24?s:-s,rim,tone)
+      }
+      if(profile&&near&&(i===22||i===23))strand='<g opacity="'+(1-profile)+'">'+strand+'</g>'
       if(i===22)temples+=strand
       else brows+=strand
     }else if(g===1||g===2||g===0)middle+=hair
@@ -349,6 +403,13 @@ export function hair(c){
       [x+28,-268],[x,-155],[x-34,-35],[x+14,105],[x-16,245],[x,480],[x,1900],[-1600,1900]]
     front=copy(id+'depth')+copy(id+'crown')
     if(a<141)front=clip(id+'scalp',plane(sign,hairline),front)
+  }
+  const side=ss(55,88,a)*ss(123,94,a)
+  if(side){
+    const sweep=[[313,-313,1],[315,-370,45],[279,-423,83],[176,-479,103],[68,-431,121],[-38,-292,128],[-212,-187,122],[-309,-79,94],[-365,104,50],[-428,163,1]]
+    // A length behind the ear closes the cheek towards the back.
+    const behind=[[-20,-370,1],[-120,-250,74],[-184,-95,104],[-168,60,100],[-203,205,96],[-160,345,88],[-214,485,60],[-176,610,1]]
+    front+='<g opacity="'+side+'">'+lock(c,behind.map(([x,y,w])=>[...c.rotate([sign*x,y]),w]),78,2.1)+lock(c,sweep.map(([x,y,w])=>[...c.rotate([sign*x,y]),w]),77,2.77)+'</g>'
   }
   front+=temples
   if(profile)front+='<g opacity="'+profile.toFixed(3)+'">'+place(face(c).ears,0,0,1,1,roll)+'</g>'
