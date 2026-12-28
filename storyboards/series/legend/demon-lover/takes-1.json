@@ -1,0 +1,318 @@
+{
+ "_about": "voice run 1: L<take><line>",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "K": {
+   "cast": "little-boy"
+  },
+  "T": {
+   "cast": "father"
+  },
+  "W": {
+   "cast": "woman"
+  },
+  "WX": {
+   "ref": "engine/voice/targets/vb-woman.wav",
+   "steps": 30
+  },
+  "TX": {
+   "ref": "engine/voice/targets/vb-father.wav",
+   "steps": 30
+  },
+  "J": {
+   "cast": "young-man"
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "N",
+   "Her first love drowned. Tonight, he's knocking at her window.",
+   "dark, clear, certain, starts at once"
+  ],
+  [
+   "L102",
+   "J",
+   "Open up, Jane. I promised I'd come home.",
+   ""
+  ],
+  [
+   "L103",
+   "K",
+   "Mama... his other face is looking at me.",
+   ""
+  ],
+  [
+   "L104",
+   "N",
+   "If she opens, the sea takes everyone in the house.",
+   "steady, a warning"
+  ],
+  [
+   "L105",
+   "J",
+   "You promised to wait for me.",
+   ""
+  ],
+  [
+   "L106",
+   "W",
+   "I waited three years!",
+   ""
+  ],
+  [
+   "L107",
+   "J",
+   "And who told you I was dead?",
+   ""
+  ],
+  [
+   "L108",
+   "N",
+   "Her husband.",
+   "flat, two words"
+  ],
+  [
+   "L109",
+   "T",
+   "Don't open. What the sea sends back is never them.",
+   ""
+  ],
+  [
+   "L110",
+   "W",
+   "Tom... how did you know he was dead?",
+   ""
+  ],
+  [
+   "L111",
+   "K",
+   "Mama, he makes no bubbles.",
+   ""
+  ],
+  [
+   "L112",
+   "N",
+   "Only the living make bubbles. And he was listening.",
+   "plain, then lower and uneasy"
+  ],
+  [
+   "L113",
+   "J",
+   "Ask him again, Jane.",
+   ""
+  ],
+  [
+   "L114",
+   "T",
+   "I didn't know. You'd stopped eating. I wanted you to live.",
+   ""
+  ],
+  [
+   "L115",
+   "N",
+   "Then maybe it really was James.",
+   "slow, thinking it through"
+  ],
+  [
+   "L116",
+   "W",
+   "What did you tell me, the night you left?",
+   ""
+  ],
+  [
+   "L117",
+   "J",
+   "Don't cry, Jane. It's only water.",
+   ""
+  ],
+  [
+   "L118",
+   "N",
+   "Nobody else had ever heard that.",
+   "low"
+  ],
+  [
+   "L119",
+   "J",
+   "One last talk, Jane. Or I come in to the boy.",
+   ""
+  ],
+  [
+   "L120",
+   "W",
+   "I'll come home, Ned. I promise.",
+   ""
+  ],
+  [
+   "L121",
+   "N",
+   "There's an old song about her. It says she went for his gold. She went for Ned.",
+   "dry, then warm and firm"
+  ],
+  [
+   "L122",
+   "W",
+   "I'm only here to say goodbye.",
+   ""
+  ],
+  [
+   "L123",
+   "J",
+   "I know.",
+   ""
+  ],
+  [
+   "L124",
+   "W",
+   "You're not James.",
+   ""
+  ],
+  [
+   "L125",
+   "J",
+   "No. But you came.",
+   ""
+  ],
+  [
+   "L127",
+   "N",
+   "Now Jane was on the wrong side of the window.",
+   "breathless, no pause after the water"
+  ],
+  [
+   "L128",
+   "W",
+   "Open up, Tom! I promised I'd come home!",
+   ""
+  ],
+  [
+   "L129",
+   "N",
+   "If he opens, the sea takes everyone in the house.",
+   "exactly like L04, slower"
+  ],
+  [
+   "L130",
+   "T",
+   "That's not Mama.",
+   ""
+  ],
+  [
+   "L131",
+   "K",
+   "But she makes bubbles!",
+   ""
+  ],
+  [
+   "L132",
+   "T",
+   "He heard you say that, Ned.",
+   ""
+  ],
+  [
+   "L133",
+   "N",
+   "Then the bubbles stopped.",
+   "quiet, final"
+  ],
+  [
+   "L134",
+   "N",
+   "The knocking didn't.",
+   "after a long silence, plain, stop"
+  ],
+  [
+   "L328",
+   "WX",
+   "Open up, Tom! I promised I'd come home!",
+   "a woman screaming in panic, desperate, loud, clear words"
+  ],
+  [
+   "L428",
+   "WX",
+   "Open up, Tom! I promised I'd come home!",
+   "a desperate woman shouting at the top of her voice through a closed window, terrified"
+  ],
+  [
+   "L306",
+   "WX",
+   "I waited three years!",
+   "a woman bursts out in tears and anger, loud, old grief"
+  ],
+  [
+   "L330",
+   "TX",
+   "That's not Mama.",
+   "a frightened man, voice shaking, low, clear"
+  ],
+  [
+   "L332",
+   "TX",
+   "He heard you say that, Ned.",
+   "a heartbroken man, barely able to speak, trembling voice, clear words"
+  ],
+  [
+   "L314",
+   "TX",
+   "I didn't know. You'd stopped eating. I wanted you to live.",
+   "a man breaking down, honest, trembling, a long pause after the first sentence"
+  ],
+  [
+   "L202",
+   "J",
+   "Open up, Jane. I promised I'd come home.",
+   ""
+  ],
+  [
+   "L205",
+   "J",
+   "You promised to wait for me.",
+   ""
+  ],
+  [
+   "L207",
+   "J",
+   "And who told you I was dead?",
+   ""
+  ],
+  [
+   "L213",
+   "J",
+   "Ask him again, Jane.",
+   ""
+  ],
+  [
+   "L217",
+   "J",
+   "Don't cry, Jane. It's only water.",
+   ""
+  ],
+  [
+   "L219",
+   "J",
+   "One last talk, Jane. Or I come in to the boy.",
+   ""
+  ],
+  [
+   "L223",
+   "J",
+   "I know.",
+   ""
+  ],
+  [
+   "L225",
+   "J",
+   "No. But you came.",
+   ""
+  ],
+  [
+   "L226",
+   "J",
+   "Don't cry, Jane. It's only water.",
+   ""
+  ]
+ ]
+}
