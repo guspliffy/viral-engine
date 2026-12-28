@@ -56,8 +56,9 @@ function lowerArm(c,b){
     +' C'+q(.46,109)+' '+q(.76,151)+' '+q(root,133)
   const shape=start+hand.d+end
   const split=b.behind||pose==='cup'
-  // Overlap the two fills by a pixel. Ink only the continuous outside edges.
-  const fore=start+'v4H'+wrist+'v-4'+end
+  // Both layers use the same gradient and silhouette. Carry the forearm
+  // fill into the flaring palm, leaving only the outside edges inked.
+  const fore=start+(pose==='pull'?'h-44v50H'+(wrist+44)+'v-50h-44':'v4H'+wrist+'v-4')+end
   const fist='M'+(-wrist)+' 0 '+hand.d
   const part=(outline,key,edge=outline)=>clip(c.id+key+d,outline+'Z',path(shape,skin))+path(edge,'none',12)
   const wrap=s=>place(s,...W,flip,1,a/rad)

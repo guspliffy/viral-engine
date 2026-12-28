@@ -27,8 +27,9 @@ export function blouse(c,on,showTie){
   const b=project(B), u=1-t*t*.33
   const p=project((x,y)=>B(x*u+sn*ss(290,720,y)*(y<750?43:20),y))
   
-  const bodice=c.pulling?'M-254 92 Q-502 53 -576 164 Q-716 350 -940 704 Q-454 859 -253 1040 Q0 1109 253 1040 L304 834 C339 624 551 375 622 244 Q541 105 244 96Z':'M-263 113 Q-480 102 -531 240 C-530 372 -378 669 -342 818 L-253 1040 Q0 1109 253 1040 L342 818 C378 669 530 372 531 240 Q480 102 263 113Z'
-  let s=path(p(bodice),rose,12)
+  const bodice=c.pulling?'M-254 92 Q-502 53 -576 164 Q-716 350 -940 704 Q-454 859 -253 1040 Q0 1109 154 1040 L179 834 C256 624 506 375 622 244 Q541 105 244 96Z':'M-263 113 Q-480 102 -531 240 C-530 372 -378 669 -342 818 L-253 1040 Q0 1109 253 1040 L342 818 C378 669 530 372 531 240 Q480 102 263 113Z'
+  const bodiceArt=path(p(bodice),rose,12)
+  let s=''
   for(const d of [-1,1]){
     const f=project((x,y)=>B(d*x*u+sn*ss(300,740,y)*42,y))
     s+=path(f('M507 265 Q403 670 267 1005 L222 1027 L287 772 L205 856 Q340 705 382 461 L413 545Z'),fold,0,ink,.88)
@@ -56,6 +57,7 @@ export function blouse(c,on,showTie){
   if(c.pulling){
     s+=path(p('M-557 191 Q-612 364 -472 532 Q-648 365 -557 191 M-565 326 Q-532 510 -365 650 Q-530 552 -565 326'),seam)
   }
+  s=bodiceArt+(c.pulling?clip(c.id+'bodice',p(bodice),s):s)
   const placket=v=>c.pulling?
     [c.neck[0]+187+(v-580)*.215+ss(930,1100,v)*95,mix(c.neck[1],c.waist[1],v/1080)]:
     B(sn*(195+148*Math.sin((v-315)*.0046))+70*cs-2*c.rise,v)
@@ -199,7 +201,7 @@ const apron=[
   [754,1925],[986,1932],[1091,1870],[1033,1568],[873,1052],[523,437],[244,20]]
 const train=[
   [-244,20],[-694,440],[-980,959],[-1108,1515],[-1134,1810],[-1050,1878],
-  [-798,1843],[-600,1803],[-317,1709],[0,1776],[317,1709],[600,1803],
+  [-798,1843],[-582,1658],[-315,1430],[0,1560],[315,1430],[582,1658],
   [798,1843],[1050,1878],[1134,1810],[1108,1515],[980,959],[694,440],[244,20]]
 const profile=[
   [-239,20],[-581,441],[-704,988],[-522,1450],[-781,1620],[-821,1816],
@@ -209,23 +211,25 @@ function seated(c){
   if(c.pulling)return chairSkirt(c)
   const {sn,cs,turn:t,waist,skirt,rim,skin,shade}=c
   const d=sn<0?-1:1, h=-waist[1]/2000, rear=ss(.07,-.82,cs)
-  const side=ss(.035,.951,t)*(1-.36*ss(0,-.83,cs)), back=cs<0
+  const side=ss(.035,.951,t)*(1-.84*ss(0,-.83,cs)), back=cs<0
   const point=([x,y])=>[x+c.sway*d*ss(0,1850,y),y*h]
   const projectPoint=(a,b)=>point([mix(a[0],b[0],side),mix(a[1],b[1],side)])
   const edge=(back?train:apron).map((p,i)=>projectPoint(p,profile[i]))
   const outline=spline(edge,false,.89)+'Z'
   let s=''
-  // A pair of soles rotates behind the pooled cloth. The far heel
-  // disappears under the train before the near one reaches profile.
-  for(const foot of [-1,1]){
+  // A foreshortened instep connects the high heel to the shin. The
+  // toes fold under, leaving the ball and heel visible from behind.
+  for(const foot of [1,-1]){
     const near=foot<0
-    const x=mix(foot*315,near?-785:-485,side)
-    const y=mix(1618-277*(1-rear),near?1518:1340,side)
-    const sole=path('M-128 -72 Q-129 -193 -15 -198 Q122 -212 131 -79 C139 54 88 71 125 202 Q190 350 96 395 Q38 436 -80 406 Q-172 389 -143 245 C-120 116 -110 68 -128 -72Z',skin,13)
-      +path('M-98 -80 Q-122 149 -37 179 Q59 207 79 277 Q99 205 72 149 Q31 51 84 -82 Q-32 19 -98 -80',shade,0,ink,.7)
-      +path('M-142 296 Q-111 230 -20 257 Q-100 248 -142 296 M-95 400 Q-104 371 -88 332 L-82 405 M-41 410 Q-51 355 -33 331 L-28 415 M17 411 Q8 360 28 320 L29 415 M76 404 Q58 358 83 331 L88 398',ink)
-      +path('M-109 -98 Q-96 -224 61 -161 Q-66 -185 -109 -98 M-126 254 Q-100 67 -114 -13 Q-69 99 -126 254',rim)
-    s+=place(sole,x,y*h,(near?1:-1)*(1-.14*side),h,side*26)
+    const x=mix(foot*298,near?-812:-485,side)
+    const y=mix(1615-287*(1-rear),near?1505:1340,side)
+    const turn=near?side:0
+    const sole=path('M-115 -70 C-131 -161 -95 -237 -16 -239 Q69 -243 99 -169 C122 -96 71 -16 74 68 C78 142 154 200 147 281 Q140 355 96 365 C34 392 -75 386 -120 334 C-155 286 -145 218 -126 160 Q-87 53 -115 -70Z',skin,13)
+      +path('M-109 -110 C-98 -24 -34 -19 13 -46 C-35 42 -35 112 31 162 Q-22 136 -70 177 Q-112 203 -131 251 C-127 171 -74 83 -109 -110 M-131 292 Q-42 359 139 283 Q109 389 -21 369 Q-111 355 -131 292',shade,0,ink,.76)
+      +path('M-110 -139 Q-70 -280 47 -200 Q-53 -235 -110 -139 M-132 255 Q-113 163 -22 172 Q-95 186 -132 255 M64 90 Q158 230 130 272 Q139 208 64 90',rim)
+      +path('M-64 -51 Q-3 -17 40 -66 Q10 -9 -64 -51 M-82 182 Q-43 139 24 171 Q-43 151 -82 182 M-111 306 Q-55 342 52 307 Q-31 352 -111 306 M-63 116 Q-59 83 -38 53 Q-51 88 -63 116',fold)
+    if(near&&side>0)s+=path(spline([[48,-114],[169,-105],[438,-76],[397,162],[37,127],[-22,36]].map(([u,v])=>[x+u*side,(y+v)*h]),true),skin,12)
+    s+=place(sole,x,y*h,(near?1:-1)*(1-.25*turn),h,turn*25+foot*5*rear)
   }
   // Following the same seams from the belt to the floor avoids a
   // second set showing through as the skirt turns away.
