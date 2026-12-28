@@ -8,7 +8,7 @@ import * as GR from "./legend-gr-look.mjs";
 import * as RM from "./legend-gr-room.mjs";
 import * as PR from "./legend-gr-props.mjs";
 import { nell, nellHead } from "./legend-gr-nell.mjs";
-import { drawTieAndHead, TIE_PAL } from "./legend-gr-jack-tie.mjs";
+import { drawTieAndHead } from "./legend-gr-jack-tie.mjs";
 
 const { clamp, lerp, sm, r1, line, fill, curve } = GR;
 const r3 = (n) => Math.round(n * 1000) / 1000;
@@ -76,6 +76,42 @@ function cleanChairWingRim(chairBack, tvA) {
 const roomChairNear = (R, tvA) => R.back + cleanChairWingRim(R.mid ?? "", tvA) + (R.tv ?? "") + (R.chairFront ?? "");
 const roomAll = (R) => R.back + (R.mid ?? "") + (R.tv ?? "") + (R.chairFront ?? "");
 
+// Foreshorten Jack's upright forearms along their axis while keeping elbows pinned in the rolled cuffs and fists unscaled
+function lowerArmsSvg(handsSvg, dyPx, dxRPx, dxLPx, sc = 0.42) {
+  if (Math.abs(dyPx) < 0.2 && Math.abs(dxRPx) < 0.2 && Math.abs(dxLPx) < 0.2) return handsSvg;
+  const shifts = [[dxRPx, dyPx], [dxLPx, dyPx]];
+  let idx = 0;
+  return handsSvg.replace(
+    /<g transform="translate\(([^,]+),([^)]+)\) rotate\(([^)]+)\) scale\(([^)]+)\)">([\s\S]*?)<\/g>/g,
+    (full, txS, tyS, rotS, scS, inner) => {
+      const sh = shifts[idx++];
+      if (!sh) return full;
+      const dtx = sh[0] / sc, dty = sh[1] / sc;
+      const tx = parseFloat(txS) + dtx, ty = parseFloat(tyS) + dty;
+      const rad = (parseFloat(rotS) * Math.PI) / 180;
+      const sx = parseFloat(scS.split(/\s+/)[0]) || 1;
+      const c = Math.cos(rad), sn = Math.sin(rad);
+      const invX = sx * (c * -dtx + sn * -dty);
+      const invY = -sn * -dtx + c * -dty;
+      // Find elbow-end minimum local Y from the arm+hand outline path
+      const firstD = inner.match(/d="([^"]+)"/)?.[1] ?? "";
+      let minY = -800;
+      const ys = [...firstD.matchAll(/(-?\d+(?:\.\d+)?)[, ](-?\d+(?:\.\d+)?)/g)].map((m) => parseFloat(m[2]));
+      if (ys.length) minY = Math.min(-200, ...ys);
+      const mapped = inner.replace(/d="([^"]+)"/g, (_, d) => {
+        const out = d.replace(/(-?\d+(?:\.\d+)?)([, ])(-?\d+(?:\.\d+)?)/g, (__, xs, sep, ys2) => {
+          const x = parseFloat(xs), y = parseFloat(ys2);
+          if (y >= 0) return `${xs}${sep}${ys2}`;
+          const u = clamp(y / minY, 0, 1);
+          return `${r1(x + u * invX)}${sep}${r1(y + u * invY)}`;
+        });
+        return `d="${out}"`;
+      });
+      return `<g transform="translate(${r1(tx)},${r1(ty)}) rotate(${rotS}) scale(${scS})">${mapped}</g>`;
+    },
+  );
+}
+
 // ---------------------------------------------------------------- SHOT 31: AIR (grab31, breath31; tip 12 -> 2; both fists to throat)
 function drawShot31(t, x, s, at) {
   const g0 = at("grab31");
@@ -84,49 +120,52 @@ function drawShot31(t, x, s, at) {
   const R = RM.room("chairNear", { t });
   const light = { from: R.at.tvLight.from, a: tvA };
 
-  // Reach spans ~10 frames (0..br0+0.14s) so hand step stays <48 px/frame; elbows stay close to torso throughout
-  const reachEnd = br0 + 0.14;
-  const reach = sm(0, reachEnd, s);
-  const hold = sm(reachEnd, x.d, s);
+  // Fists start 260 px lower with upright forearms & elbows at the belt, rising to left & right of knot in ~4-5 frames (g0..br0)
+  const reachLin = clamp((s - g0) / Math.max(0.133, br0 - g0));
+  const reach = lerp(reachLin, sm(g0, br0, s), 0.2);
+  const hold = sm(br0, x.d, s);
   const lift = sm(g0, br0 + 0.24, s);
-  const breath = clamp(0.18 + 0.82 * sm(g0, br0 + 0.18, s) - 0.18 * sm(br0 + 0.5, x.d, s));
+  const breath = clamp(0.22 + 0.36 * sm(g0, br0 + 0.18, s) - 0.1 * sm(br0 + 0.5, x.d, s));
   const heave = Math.sin(clamp((s - br0) / Math.max(0.2, x.d - br0)) * Math.PI) * 5;
 
-  // Head follows ~0.28 s behind body grab: pulls upright from slipped state (slip -> 0 closes collar gap cleanly)
-  const headUp = sm(g0 + 0.08, br0 + 0.34, s);
-  const rawSlip = lerp(0.28, 0, headUp);
-  const slip = rawSlip < 0.005 ? 0 : rawSlip;
+  // Head sits cleanly on the neck from the very first picture (slip = 0, no collar gap)
   const jy = 1690 - 30 * lift - heave;
   const jitterX = hold * 2.5 * Math.sin(s * 34);
   const jitterY = hold * 2.0 * Math.cos(s * 29);
 
-  // Both fists travel smoothly from lower chest directly onto both sides of the knot at his throat
-  const knotY = 1018 - 30 * lift - heave;
+  // End pose: fists LEFT AND RIGHT of the knot (~50 px clear on both sides around knot at x=813), upright forearms, elbows at belt
+  const knotY = 1016 - 30 * lift - heave;
   const handR = {
-    at: [lerp(592, 652, reach) + jitterX, lerp(1300, knotY, reach) + jitterY],
+    at: [685 + jitterX, knotY + 10 + jitterY],
     pose: "pull",
+    dir: lerp(-86, -98, reach),
   };
   const handL = {
-    at: [lerp(756, 726, reach) - jitterX, lerp(1320, knotY + 8, reach) - jitterY],
+    at: [940 - jitterX, knotY + 20 - jitterY],
     pose: "pull",
+    dir: lerp(-94, -82, reach),
   };
 
   const exprU = sm(g0, br0 + 0.12, s);
   const j = drawTieAndHead({
     x: 540, y: jy, k: 420, pose: "kneel", mode: "tv",
-    yaw: lerp(6, 0, headUp),
-    slip, torn: 0.85,
+    yaw: 0,
+    slip: 0, torn: 0.85,
     tight: lerp(0.35, 0.95, reach),
     breath,
     handL, handR,
     light, t,
     headOpts: {
       expr: { from: "frightened", to: "screaming", u: exprU },
-      pitch: lerp(0, -10, headUp),
-      yaw: lerp(6, 0, headUp),
+      pitch: lerp(-4, -10, sm(g0, br0 + 0.24, s)),
+      yaw: 0,
       light: -1,
     },
   });
+  const dyArms = 260 * (1 - reach);
+  const jSvg = dyArms > 0.2 && j.handsSvg
+    ? j.svg.replace(j.handsSvg, lowerArmsSvg(j.handsSvg, dyArms, -65 * (1 - reach), -35 * (1 - reach), 0.42))
+    : j.svg;
 
   // Whole picture throws itself nearly level (12 -> 2 deg clockwise) with tiny damped settle + grab shake
   const tipU = sm(g0, br0 + 0.28, s);
@@ -141,7 +180,7 @@ function drawShot31(t, x, s, at) {
     x.finish.tvLight = { from: R.at.tvLight.from, a: tvA };
   }
 
-  return wrapCam(cam, roomChairNear(R, tvA) + j.svg + (R.light ?? ""));
+  return wrapCam(cam, roomChairNear(R, tvA) + jSvg + (R.light ?? ""));
 }
 
 // ---------------------------------------------------------------- SHOT 32 A: OPEN (the loop on her neck falls open & slides onto carpet)
@@ -225,111 +264,38 @@ function drawShot32A(t, x, s, at) {
   return wrapCam(cam, scene);
 }
 
-// ---------------------------------------------------------------- SHOT 32 B: EYES (dead stare, running snow light, dark fingers & sliding knot)
+// ---------------------------------------------------------------- SHOT 32 B: EYES (dead stare, 2 thin moving TV light bars clipped strictly to the two eyeballs)
 function snowLinesOverEyes(s, tvA) {
-  // Exact measured glossy eye positions in s32b framing: crisp bright snow bands glide across both wide-open dead eyes
-  const eyes = [[668, 762, 128, 76], [396, 1122, 128, 76]];
-  const phase = (s * 1.55) % 1;
+  // Exact eye shapes and nested transforms from nellHead(x:540, y:900, k:1250, yaw:8, tilt:-67, lids:0)
+  const eyeD = "M-132 30 C-87 -79.167 47 -105.167 132 -13C74 100.833 -21 80.833 -91 42 Q-117 33 -132 30Z";
+  // Second eye is horizontally mirrored (scale -1.074 1.09), so its bar angle is negated to stay parallel in screen space
+  const eyeDefs = [
+    { tr: "translate(245.9,-44) rotate(-1.4) scale(0.952 1.085)", ang: 52 },
+    { tr: "translate(-172.3,-43.8) rotate(0.2) scale(-1.074 1.09)", ang: -52 },
+  ];
   const fid = GR.uid("snf");
-  const fidW = GR.uid("snw");
-  let out = `<defs>`
-    + `<filter id="${fid}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.8"/></filter>`
-    + `<filter id="${fidW}" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="6.0"/></filter>`
-    + `</defs>`;
+  let inner = `<defs><filter id="${fid}" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="1.1"/></filter></defs>`;
 
-  for (const [cx, cy, rx, ry] of eyes) {
+  for (let e = 0; e < eyeDefs.length; e++) {
     const cid = GR.uid("ec");
-    const clip = `<clipPath id="${cid}"><ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" transform="rotate(-67 ${cx} ${cy})"/></clipPath>`;
-    let bars = "";
-    for (let i = 0; i < 6; i++) {
-      const p = (phase + i / 6) % 1;
-      const off = lerp(-155, 155, p);
-      const w = i % 2 === 0 ? 22 : 11;
-      const op = clamp((0.58 + 0.28 * Math.sin(s * 23 + i * 2.1)) * tvA * Math.sin(p * Math.PI));
-      bars += `<rect x="${cx - 180}" y="${r1(cy + off - w * 0.5)}" width="360" height="${w}" fill="${i % 2 === 0 ? "#eef6ff" : "#9cc8ff"}" opacity="${r3(op)}"/>`;
-    }
-    out += `<defs>${clip}</defs><g clip-path="url(#${cid})" style="mix-blend-mode:screen" filter="url(#${fid})"><g transform="rotate(-24 ${cx} ${cy})">${bars}</g></g>`;
+    const p1 = (s * 0.95 + e * 0.14) % 1;
+    const p2 = (s * 0.95 + 0.34 + e * 0.14) % 1;
+    const y1 = lerp(-76, 76, p1);
+    const y2 = lerp(-76, 76, p2);
+    const op1 = clamp((0.86 + 0.12 * Math.sin(s * 23 + e)) * tvA * (0.55 + 0.45 * Math.sin(p1 * Math.PI)));
+    const op2 = clamp((0.76 + 0.14 * Math.sin(s * 19 + 1.4 + e)) * tvA * (0.55 + 0.45 * Math.sin(p2 * Math.PI)));
+    // Clip sits outside the blur so zero glow leaks onto eyelids, nose, lips or forehead
+    const bars = `<g transform="rotate(${eyeDefs[e].ang})" filter="url(#${fid})">`
+      + `<rect x="-200" y="${r1(y1 - 3.6)}" width="400" height="7.2" fill="#ffffff" opacity="${r3(op1)}"/>`
+      + `<rect x="-200" y="${r1(y2 - 2.1)}" width="400" height="4.2" fill="#d8eeff" opacity="${r3(op2)}"/>`
+      + `</g>`;
+    inner += `<g transform="${eyeDefs[e].tr}">`
+      + `<defs><clipPath id="${cid}"><path d="${eyeD}"/></clipPath></defs>`
+      + `<g clip-path="url(#${cid})">${bars}</g>`
+      + `</g>`;
   }
 
-  // Shimmering snow scan wave drifting down across her eyes & pale skin (never stops)
-  const swY = lerp(460, 1380, (s * 0.95) % 1);
-  out += `<g style="mix-blend-mode:screen" opacity="${r3(clamp(0.28 * tvA))}" filter="url(#${fidW})">`
-    + `<rect x="20" y="${r1(swY)}" width="1040" height="46" fill="#a8cffc" transform="rotate(-16 540 ${r1(swY)})"/>`
-    + `<rect x="20" y="${r1(swY + 72)}" width="1040" height="22" fill="#eef6ff" transform="rotate(-16 540 ${r1(swY + 72)})"/>`
-    + `</g>`;
-  return out;
-}
-
-// Foreground dark wet fingers & frayed green knot sliding through at the lower edge (y 1490..1980, clear of eyes & mouth)
-function fgSlidingKnotAndFingers(u, s, tvA) {
-  const slipX = lerp(435, 605, u) + 3 * Math.sin(s * 24);
-  const slipY = lerp(1585, 1675, u) + 2 * Math.cos(s * 19);
-  const rimOp = clamp(0.82 * tvA);
-
-  // Torn green silk band + large knot + snapping/stretching threads sliding through
-  const bandPts = [[slipX - 420, slipY - 46], [slipX - 165, slipY - 18], [slipX, slipY], [slipX + 195, slipY + 14], [slipX + 460, slipY + 56]];
-  const tieBlade = curve([
-    [slipX - 48, slipY + 30], [slipX + 52, slipY + 26], [slipX + 84, slipY + 320], [slipX - 66, slipY + 320],
-  ], true);
-  const knotPoly = curve([
-    [slipX - 68, slipY - 54], [slipX + 68, slipY - 48], [slipX + 56, slipY + 54], [slipX - 54, slipY + 56],
-  ], true);
-
-  let threads = "";
-  const thData = [[-44, 48, -28, 128], [-16, 54, -4, 152], [14, 52, 32, 144], [42, 46, 62, 118]];
-  for (let i = 0; i < thData.length; i++) {
-    const [ax, ay, bx, by] = thData[i];
-    const stretch = 1 + 0.4 * u + 0.08 * Math.sin(s * 22 + i);
-    const d = `M${r1(slipX + ax)},${r1(slipY + ay)}Q${r1(slipX + (ax + bx) * 0.5 + 10)},${r1(slipY + (ay + by) * 0.5 * stretch)} ${r1(slipX + bx)},${r1(slipY + by * stretch)}`;
-    threads += line(d, TIE_PAL.ink, 6.4, 0.96) + line(d, "#48ad8b", 3.4, 0.96);
-  }
-
-  const tieSvg = `<g>`
-    + line(curve(bandPts, false), TIE_PAL.ink, 74, 0.96)
-    + line(curve(bandPts, false), TIE_PAL.deep, 62, 1)
-    + line(curve(bandPts, false), TIE_PAL.lit, 30, 0.72)
-    + line(curve(bandPts, false), "#a9c8f5", 6, rimOp * 0.55)
-    + fill(tieBlade, TIE_PAL.shd) + line(tieBlade, TIE_PAL.ink, 5.5, 0.96)
-    + threads
-    + fill(knotPoly, TIE_PAL.lit)
-    + line(curve([[slipX - 52, slipY - 40], [slipX + 50, slipY - 34]], false), "#a9c8f5", 6, rimOp)
-    + line(curve([[slipX - 38, slipY + 12], [slipX + 36, slipY - 8]], false), TIE_PAL.deep, 5, 0.75)
-    + line(knotPoly, TIE_PAL.ink, 6, 0.98)
-    + `</g>`;
-
-  // Two dark foreground hands gripping from below: each is ONE continuous outline from thumb to wrist, no wrist joint line
-  const hxR = 385 + 16 * u, hyR = 1625 + 18 * u;
-  const handRight = curve([
-    [hxR - 270, 1995], [hxR - 150, hyR + 36], [hxR - 60, hyR - 78], [hxR + 22, hyR - 94],
-    [hxR + 76, hyR - 60], [hxR + 60, hyR - 14], [hxR + 106, hyR - 24], [hxR + 128, hyR + 20],
-    [hxR + 90, hyR + 58], [hxR + 112, hyR + 96], [hxR + 60, hyR + 130], [hxR - 12, hyR + 156], [hxR - 86, 1995],
-  ], true);
-  const hxL = 705 + 22 * u, hyL = 1642 + 20 * u;
-  const handLeft = curve([
-    [hxL + 285, 1995], [hxL + 158, hyL + 26], [hxL + 66, hyL - 84], [hxL - 24, hyL - 100],
-    [hxL - 82, hyL - 62], [hxL - 64, hyL - 16], [hxL - 112, hyL - 22], [hxL - 130, hyL + 24],
-    [hxL - 88, hyL + 62], [hxL - 108, hyL + 100], [hxL - 54, hyL + 136], [hxL + 18, hyL + 164], [hxL + 102, 1995],
-  ], true);
-
-  const skinDark = "#261921", skinMid = "#3b2732", rim = "#a9c8f5";
-  const ring = `<ellipse cx="${r1(hxL - 62)}" cy="${r1(hyL + 30)}" rx="18" ry="11" transform="rotate(-22 ${r1(hxL - 62)} ${r1(hyL + 30)})" fill="#d8a446" stroke="${GR.E.ink}" stroke-width="3.6"/>`
-    + `<ellipse cx="${r1(hxL - 60)}" cy="${r1(hyL + 26)}" rx="7" ry="3.5" fill="#fae298" opacity="0.95"/>`;
-
-  const handsSvg = `<g>`
-    + fill(handRight, skinDark)
-    + line(curve([[hxR - 54, hyR - 72], [hxR + 22, hyR - 88], [hxR + 70, hyR - 54]], false), rim, 6, rimOp)
-    + line(curve([[hxR + 58, hyR - 12], [hxR + 106, hyR - 16]], false), skinMid, 6, 0.9)
-    + line(curve([[hxR + 78, hyR + 26], [hxR + 120, hyR + 22]], false), rim, 3.5, rimOp * 0.6)
-    + line(handRight, GR.E.ink, 6.5, 0.98)
-    + fill(handLeft, skinDark)
-    + line(curve([[hxL + 62, hyL - 78], [hxL - 22, hyL - 94], [hxL - 76, hyL - 56]], false), rim, 6, rimOp)
-    + line(curve([[hxL - 60, hyL - 14], [hxL - 110, hyL - 16]], false), skinMid, 6, 0.9)
-    + line(curve([[hxL - 80, hyL + 26], [hxL - 122, hyL + 24]], false), rim, 3.5, rimOp * 0.6)
-    + ring
-    + line(handLeft, GR.E.ink, 6.5, 0.98)
-    + `</g>`;
-
-  return tieSvg + handsSvg;
+  return `<g transform="translate(540 900) scale(1.25)"><g transform="rotate(-67)">${inner}</g></g>`;
 }
 
 function drawShot32B(t, x, s, at) {
@@ -357,7 +323,6 @@ function drawShot32B(t, x, s, at) {
   const scene = T(540, 1150, 1.25, roomAll(R))
     + h.back + h.front
     + snowLinesOverEyes(s, tvA)
-    + fgSlidingKnotAndFingers(u, s, tvA)
     + (R.light ?? "");
   return wrapCam(cam, scene);
 }
@@ -390,49 +355,31 @@ function drawShot33(t, x, s, at) {
     },
   });
 
-  // NOTHING of Nell is visible before hands33; then white hands emerge from the dark behind him, and ONLY THEN her headless body rises out of black
+  // NOTHING of Nell is visible before hands33; from the first picture of hands33, hands AND forearms up to the elbow
+  // emerge out of the dark together, and her body behind them comes up to light over 0.4 s with sleeves joined at every step.
   let nellBack = "", nellHands = "";
   if (s >= h0) {
-    const handA = sm(h0, h0 + 0.16, s);
-    const litU = sm(h0 + 0.22, h0 + 0.78, s);
-    const bodyA = sm(h0 + 0.16, h0 + 0.34, s);
+    const bodyLit = sm(h0 + 0.12, h0 + 0.55, s);
     const nellState = (q, withPast = false) => {
       const rq = sm(h0, h0 + 0.38, q);
-      const bq = sm(h0 + 0.22, h0 + 0.78, q);
+      const bq = sm(h0, h0 + 0.40, q);
       const hp = rq < 0.52 ? "open" : "pull";
       const o = {
-        x: 540, y: lerp(1932, 1900, bq), k: 330, pose: "hug",
+        x: 540, y: lerp(1928, 1900, bq), k: 330, pose: "hug",
         lean: lerp(-1, 2, rq),
-        handL: { at: [lerp(742, 676, rq), lerp(972, 1022, rq)], pose: hp },
-        handR: { at: [lerp(348, 416, rq), lerp(972, 1022, rq)], pose: hp },
+        handL: { at: [lerp(790, 676, rq), lerp(930, 1022, rq)], pose: hp },
+        handR: { at: [lerp(300, 416, rq), lerp(930, 1022, rq)], pose: hp },
         head: "off", light, t: x.t0 + q,
       };
       if (withPast) o.past = (dt) => nellState(Math.max(h0, q - dt), false);
       return o;
     };
     const n = nell(nellState(s, true));
-    if (bodyA > 0.005) {
-      if (litU < 0.99) {
-        const fid = GR.uid("nb");
-        const sl = r3(lerp(0.06, 1, litU));
-        nellBack = `<defs><filter id="${fid}"><feComponentTransfer>`
-          + `<feFuncR type="linear" slope="${sl}"/><feFuncG type="linear" slope="${sl}"/><feFuncB type="linear" slope="${sl}"/>`
-          + `</feComponentTransfer></filter></defs>`
-          + `<g opacity="${r3(bodyA)}" filter="url(#${fid})">${n.back}${n.front}</g>`;
-      } else {
-        nellBack = n.back + n.front;
-      }
-    }
-    if (handA > 0.005) {
-      // Clip stray upper-arm highlight slivers inside n.hands until the body emerges into the light
-      if (litU < 0.75) {
-        const cid = GR.uid("hc");
-        nellHands = `<defs><clipPath id="${cid}"><rect x="180" y="948" width="720" height="420"/></clipPath></defs>`
-          + `<g clip-path="url(#${cid})" opacity="${r3(handA)}">${n.hands}</g>`;
-      } else {
-        nellHands = `<g opacity="${r3(handA)}">${n.hands}</g>`;
-      }
-    }
+    // The pale hands are there at once; body and sleeves stand behind them as a black shape that comes up to light a moment later
+    const fid = GR.uid("nb"), sl = r3(lerp(0.05, 1, bodyLit)), op = r3(sm(h0 - 0.02, h0 + 0.12, s));
+    const dark = (g) => (bodyLit < 0.995 ? `<g filter="url(#${fid})" opacity="${op}">${g}</g>` : g);
+    nellBack = (bodyLit < 0.995 ? `<defs><filter id="${fid}"><feComponentTransfer><feFuncR type="linear" slope="${sl}"/><feFuncG type="linear" slope="${sl}"/><feFuncB type="linear" slope="${sl}"/></feComponentTransfer></filter></defs>` : "") + dark(n.back + n.front);
+    nellHands = n.hands.replace(/<g transform="[^"]+">[\s\S]*?<\/g>/g, (blk) => (/#da8c83|#70454c/.test(blk) ? dark(blk) : blk));
   }
 
   // Whole picture tips 4 -> 9 clockwise with his slipping head
