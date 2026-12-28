@@ -3,7 +3,7 @@
 //   makeYoung({ id, size, jacket: true | false })      off-white open shirt, rust-red jacket with rolled sleeves, dark rolled trousers, rope belt, bare feet
 //   makeRosa({ id, size, jacket: false | true })       deep blue dress with small white flowers, short sleeves, bare feet; jacket: true = HIS jacket round her (22)
 //   makeOld({ id, size, wear: "night" | "day" })       nightshirt to the shins, short wide sleeves | cream shirt, braces, trousers
-//   makeRosaOld({ id, size, wear: "shawl" | "black" })  dark dress; brown shawl | black shawl (mourning)
+//   makeRosaOld({ id, size, wear: "shawl" | "black" | "gown" })  dark dress; brown shawl | black shawl (mourning) | the NEW film's Grandma: cream nightdress, high collar, small blue flowers, black shawl (colours M.gown gownS gownL flow shw shwS shwL, set by legend-hs-look.mjs)
 //   makeGirl({ id, size, wear: "night" | "check" })    mustard nightdress to the shins, round collar | green check day dress, short sleeves
 //   Colours come from HM.M at the moment of the call: HM.mood(..) first, then make a new person in every frame (cheap; legend-hm-people.mjs does it).
 //   size = world size (1 = one head is one hh of the camera).      st.face goes to the head as it is (cast/hm-heads.mjs), + pitch, roll, yaw = overrides of what the skeleton says; st.noLegs = the legs are left out.
@@ -102,6 +102,7 @@ export function makeOld(o = {}) {
 }
 
 export function makeRosaOld(o = {}) {
+  if (o.wear === "gown") return makeGown(o);
   const { M, z, SK, prop } = base(o, "skinO", "rosaOld"), mo = o.wear === "black", dr = colour(M.black, M.blackS, M.blackL), dk = mixc(M.blackS, INK, 0.5), sw = mo ? colour(mixc(M.black, M.blackS, 0.45), M.blackS, M.blackL) : colour(M.shawl, M.shawlS, M.shawlL), pat = mo ? mixc(M.blackL, M.black, 0.45) : M.shawlL;
   return lean(person({
     id: o.id ?? "rosaOld", kind: "woman", prop, handLen: 0.47 * z, headSize: z, skin: SK, hangOut: 0.27 * z, neckR: 0.145 * z, rings: ringsFor(prop, BODY.rosaOld, { w: z, d: z, n: 15 }), faces: faces(), waist: prop.hip + 0.38 * z, skirtLen: 2.3 * z, onePiece: true,
@@ -109,6 +110,23 @@ export function makeRosaOld(o = {}) {
     skirt: { rings: skirtOf(sc([[0, 0.44, 0.38], [0.18, 0.52, 0.45], [0.45, 0.6, 0.53], [0.75, 0.67, 0.6], [1, 0.72, 0.65]], z).map(([a, b, e]) => [a / z, b, e]), 13), c: dr, marks: (q) => shadeLow(q.Q, q.m, M.blackS, 0.6) + folds(q.Q, q.m, M.blackS, [-150, 150, 72, -74, 34, -38], 0.85, 0.12) + bothSides(q.Q, q.m, [[20, 0.05, 22, 0.55], [50, 0.1, 54, 0.8], [160, 0.05, 154, 0.7]], M.blackL, q.w * 0.6) }, seamArt: (q, X) => shadeLow(X, X.n, M.blackS, 0.6),
     collar: (q) => { const { T, n, cam, w } = q; void T; void n; void w; return { front: roundish(q, dr) + (cam ? "" : "") }; },
     arm: { widths: sc([0.17, 0.172, 0.158, 0.122], z), cloth: () => dr, cuff: 0.07 * z, ...sleeve({ ...dr, d: M.blackS }), over: { ...shawlArm(sw, pat, { to: 0.94, widths: sc([0.2, 0.225, 0.235, 0.24], z) }) } },
+    ...legs(z, prop, [0.15, 0.12, 0.092], SK), foot: bare(z, 0.12, 0.17, SK), head: headOf("rosaOld"),
+  }));
+}
+// Grandma of "The Headless Mule" (new story, 27 Dec 2026): a cream nightdress with a high collar and small blue flowers, a black shawl
+function makeGown(o) {
+  const { M, z, SK, prop } = base(o, "skinO", "rosaOld"), c = colour(M.gown ?? M.nshirt, M.gownS ?? M.nshirtS, M.gownL ?? M.white), dk = mixc(c.d, INK, 0.3), sw = colour(M.shw ?? M.black, M.shwS ?? M.blackS, M.shwL ?? M.blackL), pat = mixc(sw.l, sw.f, 0.55), blue = M.flow ?? "#5478b0";
+  const flower = (X, f, i, r) => { if (X.seen(f, i) < 0.12 || X.folded(f, i)) return ""; const p = X.pt(f, i); return [0, 1, 2, 3, 4].map((j) => `<circle cx="${f1(p[0] + Math.cos(j * 1.257 - 1.57) * r * 0.62)}" cy="${f1(p[1] + Math.sin(j * 1.257 - 1.57) * r * 0.62)}" r="${f1(r * 0.42)}" fill="${blue}"/>`).join("") + `<circle cx="${f1(p[0])}" cy="${f1(p[1])}" r="${f1(r * 0.24)}" fill="${c.l}"/>`; };
+  const top = (q) => shade(q.S, q.n, c.d, 0.45) + fold(q.S, 0, q.n * 0.2, 0, q.n * 0.94, dk, q.w * 0.7, { a: 1, b: 1 }) + bothSides(q.S, q.n, [[7, 0.34, 7, 0.92], [26, 0.1, 20, 0.4], [50, 0.08, 42, 0.42]], dk, q.w * 0.55) + [[-17, 0.84], [17, 0.84], [-21, 0.68], [21, 0.68], [-31, 0.78], [31, 0.78], [-15, 0.54], [15, 0.54]].map(([f, v]) => flower(q.S, f, q.n * v, 0.05 * q.k * z)).join("") + buttons(q, q.S, 0, [0.4, 0.56, 0.72, 0.87].map((v) => v * q.n), mixc(c.l, blue, 0.18), 0.024 * z);
+  // the shawl hangs open: the nightdress shows between its two edges
+  const opened = (q) => { const { S, n, w } = q, e = (v) => lerp(30, 17, v), i0 = q.iOf(lerp(prop.hip, prop.shoulder, 0.3)), d = S.patch((v) => -e(v), (v) => e(v), i0, n, 10); if (!d) return ""; const id = HM.uid("sh"), ed = [-1, 1].map((g) => { const L = Array.from({ length: 8 }, (_, i) => [g * e(i / 7), lerp(i0, n * 0.99, i / 7)]).filter(([a, b]) => S.seen(a, b) > 0.02); return L.length > 2 ? taper(L.map(([a, b]) => S.pt(a, b)), w * 1.5, { a: 0.8, b: 0.8 }) : ""; }).join(""); return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${c.f}"/><g clip-path="url(#${id})">${top(q)}</g>${ed}`; };
+  const collar = (q) => { const { S, n, w, k } = q, A = [], B = []; for (let i = 0; i <= 12; i++) { const f = -96 + 16 * i; if (S.seen(f, n * 0.97) < 0) continue; const p = S.pt(f, n * 0.96), u = S.pt(f, n); A.push([p[0], p[1] + 0.02 * k * z]); B.push([lerp(u[0], p[0], 0.35), u[1] - 0.075 * k * z]); } if (A.length < 3) return ""; const d = `M${[...A, ...B.slice().reverse()].map((p) => `${f1(p[0])} ${f1(p[1])}`).join("L")}Z`; return `<path d="${d}" fill="${mixc(c.f, c.l, 0.5)}" stroke="${INK}" stroke-width="${f1(w * 0.85)}" stroke-linejoin="round"/>` + taper(B.map((p, i) => [lerp(p[0], A[i][0], 0.3), lerp(p[1], A[i][1], 0.3)]), w * 0.7, { a: 0.6, b: 0.6, col: blue }); };
+  return lean(person({
+    id: o.id ?? "rosaOld", kind: "woman", prop, handLen: 0.47 * z, headSize: z, skin: SK, hangOut: 0.27 * z, neckR: 0.145 * z, rings: ringsFor(prop, BODY.rosaOld, { w: z, d: z, n: 15 }), faces: faces(), waist: prop.hip + 0.38 * z, skirtLen: 2.3 * z, onePiece: true,
+    top: { c, marks: top, ...(o.shawl === false ? {} : { over: (q) => shawl(q, { front: lerp(prop.hip, prop.shoulder, 0.42), back: lerp(prop.hip, prop.shoulder, 0.02), side: lerp(prop.hip, prop.shoulder, 0.5), c: sw, pat, zigzag: false }) + opened(q) }) },
+    skirt: { rings: skirtOf(sc([[0, 0.44, 0.38], [0.18, 0.5, 0.43], [0.45, 0.56, 0.49], [0.75, 0.61, 0.54], [1, 0.65, 0.58]], z).map(([a, b, e]) => [a / z, b, e]), 13), c, marks: (q) => shadeLow(q.Q, q.m, c.d, 0.45) + folds(q.Q, q.m, c.d, [-150, 150, 72, -74, 34, -38], 0.8, 0.08) + bothSides(q.Q, q.m, [[20, 0.05, 22, 0.55], [50, 0.1, 54, 0.75], [160, 0.05, 154, 0.7]], dk, q.w * 0.5) + hline(q.Q, q.m * 0.82, blue, q.w * 0.5) + Array.from({ length: 16 }, (_, i) => flower(q.Q, -180 + 22.5 * i, q.m * 0.89, 0.062 * q.k * z)).join("") }, seamArt: (q, X) => shadeLow(X, X.n, c.d, 0.45),
+    collar: (q) => ({ front: collar(q) }),
+    arm: { widths: sc([0.168, 0.178, 0.172, 0.13], z), cloth: () => c, cuff: 0.07 * z, ...sleeve(c, (A, q) => armBandArt(A, q, 1.86, 2.04, mixc(c.f, c.l, 0.5))), ...(o.shawl === false ? {} : { over: { ...shawlArm(sw, pat, { to: 0.8, widths: sc([0.2, 0.225, 0.235, 0.24], z) }) } }) },
     ...legs(z, prop, [0.15, 0.12, 0.092], SK), foot: bare(z, 0.12, 0.17, SK), head: headOf("rosaOld"),
   }));
 }
