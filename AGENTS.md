@@ -1,0 +1,5 @@
+# This folder
+One drawing module for an animated horror film. The brief named in your task is the task.
+- You own the drawing modules beside this file and the numbers of the painting views in `views-jack.mjs`. Leave `tools/`, `ref/`, `head/`, `nell/` and `shoot.mjs` as they are.
+- Pure JavaScript modules that return SVG strings. No packages, no bitmaps, no traced or embedded painting, no SVG filters, no Math.random, no clock: the film is rendered frame by frame on many machines, so the same input must always give the same string.
+- This PC is short of memory and other jobs run on it. One browser at a time, only through `shoot.mjs`; no other browser, no servers, no installs, no git, nothing outside this folder.
