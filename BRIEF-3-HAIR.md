@@ -4,9 +4,9 @@ Her head is in the film: the producer chose it over another version. Her face, e
 
 What we see, in the order it bothers us:
 1. The locks are too few, too wide and too parallel. In the paintings a lock is about a third as wide, swings out in an S and ends in one soft curl, and many of them cross. Between them it is nearly black. Upright, the outline of the hair is lively with loose curls.
-2. A dark see-through band stands around the outside of the hair like a shadow (upside down, tilted 60 and -120, upright on the left). Hair has a drawn edge and then the background.
-3. Some ends finish in tiny hooks or knots (upright, bottom left and right; sideways, bottom).
-4. Tilted 60, one lock on the upper right starts with a blunt cut end. From behind, the locks are wide flat ribbons that start at one point like a palm tree.
+2. A dark see-through band stands around the outside of the hair like a cap or shadow (crown and sides, upside down, tilted 60 and -120, upright on the left). Hair has a drawn edge and then the background.
+3. Some ends finish in tiny hooks or knots, or run out as thin wires (upright, bottom left and right; sideways, bottom). The painting ends them in a short, thick curl.
+4. Tilted 60, one lock on the upper right starts with a blunt cut end. Tilted, the hair gathers at one point like a ponytail and leaves the skull bare round the ear. She tilts slowly from 0 to 38 degrees in the film, so at every angle the hair stays rooted along the whole parting. From behind, the locks are wide flat ribbons that start at one point like a palm tree.
 5. In the side view the cheek is a large empty area: her ear and a few loose strands belong there.
 6. Sideways, the cold light should catch only the outermost edges of a few locks, thin.
 

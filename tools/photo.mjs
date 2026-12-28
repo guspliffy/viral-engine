@@ -1,9 +1,17 @@
 // Turns finished svg text into pictures and compares them with the paintings. Never runs code from a job.
 // One Chrome for the whole command: in the Codex sandbox on Windows ten Chrome starts in one command lock the sandbox account (error 1909).
 import { createRequire } from "node:module";
+import { readFileSync } from "node:fs";
 import { match } from "./match.mjs";
 import { snap } from "./snap.mjs";
 const NAMES = ["upright", "sideways", "down", "floor", "sheet", "swing", "pull", "stand", "kneel", "turn", "reach", "pulls", "shadow"], REF = /^ref\/[\w-]+\.jpg$/;
+// one sheet: painting | hers for every view of a round, so that one picture shows all of it
+async function board(names, file, browser) {
+  const im = (f) => "data:image/jpeg;base64," + readFileSync(f).toString("base64"), p = await browser.newPage({ viewport: { width: 1560, height: 1300 } });
+  const cell = (j, h) => { const [, , w, hh] = j.opt.crop, W = Math.round(h * w / hh); return `<div style="display:inline-block;margin:0 6px 6px 0"><div style="font:14px sans-serif;color:#ccc;height:18px">${j.name}: painting | yours</div><img src="${im(j.ref)}" width="${W}" height="${h}"><div style="display:inline-block;margin-left:4px;width:${W}px;height:${h}px;overflow:hidden"><img src="${im(`out/${j.name}-mine.jpg`)}" style="width:${W}px;margin-top:${-18 * W / w}px"></div></div>`; };
+  await p.setContent(`<body style="margin:0;background:#111">${names.map((j, i) => cell(j, names.length === 4 ? 620 : i ? 610 : 1260)).join("").replace(/^(.*?<\/div><\/div>)/s, names.length === 4 ? "$1" : '<div style="float:left">$1</div>')}</body>`);
+  await p.screenshot({ path: file, type: "jpeg", quality: 90 }); await p.close();
+}
 export async function photo(jobs) {
   let say = ""; const browser = await createRequire(import.meta.url)("playwright").chromium.launch();
   try {
@@ -12,8 +20,9 @@ export async function photo(jobs) {
     if (j.list.some((q) => /<script|<foreignObject|<iframe|<image|<body|<meta|<link|javascript:|\son\w+\s*=|https?:\/\/(?!www\.w3\.org)|<\/svg>.*\S/is.test(q.svg))) { say += `refused ${j.name}: plain svg shapes only\n`; continue; }
     if (!j.ref) { await snap(j.list, `out/${j.name}.jpg`, { ...j.opt, browser }); say += `out/${j.name}.jpg\n`; continue; }
     const { w } = j.opt, h = j.opt.crop[3]; await snap(j.list, `out/${j.name}-mine.jpg`, { ...j.opt, browser });
-    say += `== ${j.name}  out/${j.name}.jpg\n` + await match(j.ref, `out/${j.name}-mine.jpg`, `out/${j.name}.jpg`, "all", `0,18,${w},${h}`, browser);
+    say += `== ${j.name}  out/${j.name}.jpg  ` + (await match(j.ref, `out/${j.name}-mine.jpg`, `out/${j.name}.jpg`, "all", `0,18,${w},${h}`, browser)).split("\n").find((l) => l.startsWith("colour")) + "\n";
   }
+  const all = jobs.filter((j) => j.ref && NAMES.includes(j.name)); if (all.length > 1) { const f = all.length === 4 ? "out/head-all.jpg" : "out/nell-all.jpg"; await board(all, f, browser); say += `ALL IN ONE PICTURE: ${f}\n`; }
   } finally { await browser.close(); }
   return say;
 }

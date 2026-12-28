@@ -48,6 +48,8 @@ All of it pure functions of their input, at most 300 KB per picture, fewer fine 
 ## How to check
 `node shoot.mjs nell` puts her beside the paintings, `node shoot.mjs turn` shows the headless body from twelve sides, `reach` eight hand positions, `pulls` twelve pictures of the two pulls, `shadow` standing with her head on and a hand under her chin, straight and from below, `check` the technical side. The numbers under the paintings count the husband and the room too, so only your eyes can judge.
 
-`views-nell.mjs` holds the positions; the ones beside the paintings are yours to tune. Take pictures only when you want to see something new, and open the one you need: the ChatGPT limit is shared with other work.
+`views-nell.mjs` holds the positions; the ones beside the paintings are yours to tune.
+
+The ChatGPT limit is shared with other work and every step reads the whole conversation again, so prefer few, large steps: write whole modules at once, collect all the faults you see in a round and fix them together, read only the parts of a file you need. `nell` puts all paintings beside yours in one picture, `out/nell-all.jpg`; the paintings attached to this task need no second look unless you want a detail enlarged.
 
 Finished when painting 5 is matched as closely as you can get, the turn, reach, pulls and shadow sheets are clean when you look at them enlarged, and `check` passes. Get a complete body into painting 5 early, then improve. Work on your own until then. If something can't be reached, finish the rest and say what is missing and in which view.
