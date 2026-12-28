@@ -1,3 +1,4 @@
+// ALL SHEETS OF A ROUND IN ONE GO: node shoot.mjs all (body) | heads (head)
 // HER WHOLE BODY: node shoot.mjs nell [pull | stand | kneel]   beside the paintings -> out/<name>.jpg      node shoot.mjs turn | reach | pulls | shadow   sheets      node shoot.mjs check
 // HER HEAD: node shoot.mjs targets [name]   each painting beside yours, with the difference map and numbers -> out/<name>.jpg   (names: upright, sideways, down, floor)
 // node shoot.mjs sheet | swing    contact sheets -> out/sheet.jpg, out/swing.jpg          node shoot.mjs check   same input = same picture, size, no NaN
@@ -14,11 +15,12 @@ process.chdir(dirname(fileURLToPath(import.meta.url))); mkdirSync("out", { recur
 const draw = (o, w, h, bg) => { const r = nellHead(o); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${bg}"/>${r.back}${r.front}</svg>`; };
 const body = (o, w, h, bg) => { const r = nell(o); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${bg}"/>${r.back}${r.front}${r.hands}${r.head}</svg>`; };
 const jobs = [];
-if (what === "nell") for (const [name, v] of Object.entries(N.TARGETS)) { if (only && only !== name) continue; const [w, h] = v.box; jobs.push({ name, list: [{ label: name, svg: body(v.o, w, h, v.bg) }], opt: { w, cols: 1, crop: [0, 0, w, h] }, ref: v.ref }); }
-for (const [name, list, w, cols] of [["turn", N.TURN, 420, 4], ["reach", N.REACH, 420, 4], ["pulls", N.PULL, 420, 4], ["shadow", N.SHADOW, 540, 4]]) if (what === name) jobs.push({ name, list: list.map(([label, o]) => ({ label, svg: body(o, 1080, 1920, "#0b0a18") })), opt: { w, cols, crop: name === "turn" || name === "reach" ? [0, 200, 1080, 1420] : [0, 0, 1080, 1920] } });
-if (what === "targets") for (const [name, v] of Object.entries(TARGETS)) { if (only && only !== name) continue; const [w, h] = v.box; jobs.push({ name, list: [{ label: name, svg: draw(v.o, w, h, v.bg) }], opt: { w, cols: 1, crop: [0, 0, w, h] }, ref: v.ref }); }
-if (what === "sheet") jobs.push({ name: "sheet", list: Object.entries(SHEET).map(([label, o]) => ({ label, svg: draw(o, 1080, 1300, "#0b0a18") })), opt: { w: 420, cols: 4, crop: [0, 0, 1080, 1300] } });
-if (what === "swing") jobs.push({ name: "swing", list: SWING.map((o) => ({ label: `t ${o.t.toFixed(2)}`, svg: draw(o, 1080, 1500, "#0b0a18") })), opt: { w: 300, cols: 6, crop: [0, 0, 1080, 1500] } });
+const all = what === "all", heads = what === "heads";   // every sheet in ONE command = one Chrome, half the load for this PC
+if (what === "nell" || all) for (const [name, v] of Object.entries(N.TARGETS)) { if (only && only !== name) continue; const [w, h] = v.box; jobs.push({ name, list: [{ label: name, svg: body(v.o, w, h, v.bg) }], opt: { w, cols: 1, crop: [0, 0, w, h] }, ref: v.ref }); }
+for (const [name, list, w, cols] of [["turn", N.TURN, 420, 4], ["reach", N.REACH, 420, 4], ["pulls", N.PULL, 420, 4], ["shadow", N.SHADOW, 540, 4]]) if (what === name || all) jobs.push({ name, list: list.map(([label, o]) => ({ label, svg: body(o, 1080, 1920, "#0b0a18") })), opt: { w, cols, crop: name === "turn" || name === "reach" ? [0, 200, 1080, 1420] : [0, 0, 1080, 1920] } });
+if (what === "targets" || heads) for (const [name, v] of Object.entries(TARGETS)) { if (only && only !== name) continue; const [w, h] = v.box; jobs.push({ name, list: [{ label: name, svg: draw(v.o, w, h, v.bg) }], opt: { w, cols: 1, crop: [0, 0, w, h] }, ref: v.ref }); }
+if (what === "sheet" || heads) jobs.push({ name: "sheet", list: Object.entries(SHEET).map(([label, o]) => ({ label, svg: draw(o, 1080, 1300, "#0b0a18") })), opt: { w: 420, cols: 4, crop: [0, 0, 1080, 1300] } });
+if (what === "swing" || heads) jobs.push({ name: "swing", list: SWING.map((o) => ({ label: `t ${o.t.toFixed(2)}`, svg: draw(o, 1080, 1500, "#0b0a18") })), opt: { w: 300, cols: 6, crop: [0, 0, 1080, 1500] } });
 if (jobs.length) {
   const end = process.env.PICTURES_UNTIL;
   if (end && Date.now() > Date.parse(end)) { console.log(`PICTURES CLOSED since ${end}: other jobs need the memory. Finish up without new pictures.`); process.exit(3); }
