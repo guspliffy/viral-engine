@@ -1,9 +1,9 @@
-// Where Nell stands in each picture. TARGETS: tune the numbers until yours sits exactly where the painting has it. In the sheets you may move a hand point to where your proportions need it (under the chin means under the chin), but not to make it easier.
+﻿// Where Nell stands in each picture. TARGETS: tune the numbers until yours sits exactly where the painting has it. In the sheets you may move a hand point to where your proportions need it (under the chin means under the chin), but not to make it easier.
 const night = { from: [900, -200], a: 1 };
 export const TARGETS = {
-  pull:  { ref: "ref/5-kneeling-pull.jpg", box: [1080, 1919], bg: "#07060c", o: { x: 820, y: 1850, k: 335, yaw: -12, pose: "kneelPull", handL: { at: [602, 1287], pose: "pull" }, handR: { at: [306, 1298], pose: "pull" }, head: { mode: "side", x: 564, y: 817, yaw: 2, roll: -49, look: [540, 960], talk: .18 }, light: night } },
-  stand: { ref: "ref/6-standing.jpg",      box: [560, 1480],  bg: "#050716", o: { x: 275, y: 1440, k: 246, yaw: 0, pose: "stand", handL: { at: [300, 660], pose: "limp" }, handR: { at: [275, 640], pose: "limp" }, head: { mode: "off" } } },
-  kneel: { ref: "ref/7-kneeling.jpg",      box: [840, 900],   bg: "#050716", o: { x: 330, y: 860, k: 240, yaw: 65, pose: "kneelPull", handL: { at: [780, 80], pose: "open" }, handR: { at: [790, 215], pose: "open" }, head: { mode: "off" } } },
+  pull:  { ref: "ref/5-kneeling-pull.jpg", box: [1080, 1919], bg: "#07060c", o: { x: 895, y: 1850, k: 335, yaw: -12, pose: "kneelPull", handL: { at: [602, 1287], pose: "pull" }, handR: { at: [306, 1298], pose: "pull" }, head: { mode: "side", x: 564, y: 817, yaw: 2, roll: -49, look: [540, 960], talk: .18 }, light: night } },
+  stand: { ref: "ref/6-standing.jpg",      box: [560, 1480],  bg: "#050716", o: { x: 282, y: 1458, k: 246, yaw: 0, pose: "stand", handL: { at: [273, 633], pose: "limp" }, handR: { at: [295, 652], pose: "limp" }, head: { mode: "off" } } },
+  kneel: { ref: "ref/7-kneeling.jpg",      box: [840, 900],   bg: "#050716", o: { x: 325, y: 860, k: 252, yaw: 65, pose: "kneelPull", handL: { at: [780, 80], pose: "open" }, handR: { at: [790, 215], pose: "open" }, head: { mode: "off" } } },
 };
 const base = { x: 540, y: 1500, k: 215, yaw: 0, pose: "stand", handL: null, handR: null, head: { mode: "off" }, light: night };
 export const TURN = [...Array.from({ length: 8 }, (_, i) => ["stand " + i * 45, { ...base, yaw: i * 45 }]), ...[0, 60, 150, 270].map((yaw) => ["kneel " + yaw, { ...base, yaw, pose: "kneelPull" }])];
@@ -14,3 +14,4 @@ const pull = (t) => { const p = (u) => { u = Math.max(0, Math.min(1, u)); return
 export const PULL = Array.from({ length: 12 }, (_, i) => { const t = i / 6; return ["t " + t.toFixed(2), { ...pull(t), past: (s) => pull(t - s) }]; });
 const talk = { ...base, y: 1820, k: 270, yaw: -8, handR: { at: [525, 430], pose: "cup" }, head: { mode: "on", look: [420, 1500], talk: .4 } };
 export const SHADOW = [["head on, hand under her chin", talk], ["close", { ...talk, y: 3600, k: 560, handR: { at: [510, 690], pose: "cup" } }], ["head hangs", { ...talk, head: { mode: "side" }, handR: null }], ["head on, from behind", { ...talk, yaw: 180, handR: null, head: { mode: "on" } }]];
+

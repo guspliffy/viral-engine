@@ -1,6 +1,6 @@
-import {ink,path,place,ss,rad,n,clip,oval} from './ink.mjs'
+﻿import {ink,path,place,ss,rad,n,clip,oval} from './ink.mjs'
 const velvet='#133034', green='#265449', silk='#568462', deep='#101f2a'
-function knot(c,hanging) {
+export function knot(c,hanging) {
   let s=''
   for(let side of [-1,1]){
     let loop=path('M0 -9 C56 -38 151 -43 162 -19 Q178 23 161 59 Q134 95 17 20Z',green,9)
@@ -66,6 +66,7 @@ export function collar(c) {
     const tie=show?place(tails+knot(c,false),bx,by,(1.01-.28*c.sy)*show,.99):''
     return {neck,back:'',body:place(skin+band+tie,nx,0),over:''}
   }
+  if(o.ribbon==="joined")return {neck,back:"",body:"",over:""}
   const cap=place(place(path('M-150 321 Q-175 446 -111 506 Q-13 570 119 504 Q153 468 148 318Z','#aa7983',9)
     +oval(0,504,129,38,'#090815')+path('M-131 504 C-121 561 119 557 131 505 C103 548 -103 552 -131 504Z','#792031',3,'#4e1725'),sign*28*c.sy,-40*sp,1,cp*(hang?1.13:1)),0,0,1,1,roll)
   let back='',over=''
@@ -86,3 +87,4 @@ export function collar(c) {
   }
   return {neck,back,body:cap,over}
 }
+
