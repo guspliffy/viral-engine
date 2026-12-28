@@ -9,7 +9,7 @@
 import importlib.util, json, os, subprocess, sys
 import numpy as np
 from scipy.io import wavfile
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../../..")
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../../.."); HERE = ROOT + "/storyboards/series/legend/" + os.environ.get("CUT", "licked-hand") + "/sound"      # CUT=licked-hand-told: the second cut
 spec = importlib.util.spec_from_file_location("hc", ROOT + "/tools/sound/horror-cues.py"); hc = importlib.util.module_from_spec(spec); spec.loader.exec_module(hc)
 SR, midi = hc.SR, hc.midi
 TJ = json.load(open(HERE + "/../timing.json")); SH = {s["shot"]: s for s in TJ["shots"]}; END, M, LN = TJ["end"], TJ["marks"], TJ["lines"]

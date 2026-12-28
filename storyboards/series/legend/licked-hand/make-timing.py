@@ -3,8 +3,9 @@
 # a missing take is guessed from its text ("draft": true). Pauses inside a take are cut to GAP. Writes tightened wavs + words to out/legend-lh/vo and timing.json.
 import json, os, wave, sys
 import numpy as np
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../..")
-SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-legend/licked-hand/vo"; OUT = ROOT + "/out/legend-lh/vo"; os.makedirs(OUT, exist_ok=True)
+# CUT=licked-hand-told: the second cut (its own lines.json, timing.json, shots.json = the rows of S that differ); the same in score.py and licked-mix.mjs.
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../.."); CUT = os.environ.get("CUT", "licked-hand"); HERE = ROOT + "/storyboards/series/legend/" + CUT; TOLD = CUT != "licked-hand"
+SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-legend/licked-hand/" + ("told/vo" if TOLD else "vo"); OUT = ROOT + ("/out/legend-lh-told/vo" if TOLD else "/out/legend-lh/vo"); os.makedirs(OUT, exist_ok=True)
 GAP = {"L01": [0.5], "L05": [0.45], "L15": [0.5], "L11": [0.25, 0.25], "L18": [0.3], "L19": [0.3], "L16": [0.4], "L24": [0.45], "L23": [0.6, 0.6], "L29": [0.6], "L30": [0.45]}
 # THE LENGTH IS LOCKED (STORY.md, ~100 s): min seconds = the table's times, silent beats stay. shot: (n, view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, d) | ("after", line, s))])
 # tail = ("word", line, n, d): the shot ends ON that word and the line runs on into the next picture (1 -> 2)
@@ -21,6 +22,9 @@ S = [
  (30, "TWOGIRLS", "open", 3.8, 1.1, [("L18", .75)]), (31, "DOGFACE", "open", 2.6, .6, [("L20", .3)]), (32, "SNIFF", "open", 3.0, .7, [("L25", .75)]), (33, "TWOFACES", "open", 2.6, .85, [("L21", 1.0)]), (34, "DOORDOG", "open", 1.2, 0, []),
  (35, "TWOGIRLS", "open", 2.8, .7, [("L22", 1.25)]), (36, "DOGFACE", "open", 2.0, 0, [], [("A", 0), ("B", .85)]), (37, "SMILE", "open", 3.0, .45, [("L23", .3)]), (38, "DOGFACE", "open", 2.7, 0, [], [("A", 0), ("B", .75), ("C", 1.75)]),
  (39, "HALLEND", "hall", 3.7, 0, [], [("A", 0), ("BLACK", 2.9)])]
+if TOLD:
+    R = json.load(open(HERE + "/shots.json")); GAP.update(R["gap"])
+    for k, r in R["shots"].items(): j = next(j for j, s in enumerate(S) if s[0] == int(k)); S[j] = S[j][:3] + (r["min"], r["tail"], [tuple(q) for q in r["lines"]]) + (([(a, tuple(b) if isinstance(b, list) else b) for a, b in r["framings"]],) if "framings" in r else S[j][6:])
 F = lambda t: round(round(t * 30) / 30, 4)
 lines = {l[0]: l for l in json.load(open(HERE + "/lines.json"))["lines"]}
 def take(i):   # -> dur, voiced runs, words (all relative to the take's start)

@@ -6,8 +6,8 @@
 import json, os, subprocess, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../../.."); SRC = sys.argv[1] if len(sys.argv) > 1 else ROOT + "/out/legend-lh/takes"
-OUT = "/mnt/project-files/videos/folklore-legend/licked-hand/vo"; os.makedirs(OUT, exist_ok=True); SR = 44100
-P = json.load(open(HERE + "/../voice-picks.json"))["picks"]; TEXT = {l[0]: l[2] for l in json.load(open(HERE + "/../lines.json"))["lines"]}
+CUT = os.environ.get("CUT", "licked-hand"); TOLD = CUT != "licked-hand"; OUT = "/mnt/project-files/videos/folklore-legend/licked-hand/" + ("told/vo" if TOLD else "vo"); CD = ROOT + "/storyboards/series/legend/" + CUT; os.makedirs(OUT, exist_ok=True); SR = 44100
+P = json.load(open(CD + "/voice-picks.json"))["picks"]; TEXT = {l[0]: l[2] for l in json.load(open(CD + "/lines.json"))["lines"]}
 def load(p, af="anull"): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-af", af, "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).astype(float)
 def fade(x, a=.004, b=.02): x = x.copy(); n, m = int(a * SR), int(b * SR); x[:n] *= np.linspace(0, 1, n); x[-m:] *= np.linspace(1, 0, m); return x
 def save(p, x): subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "1", "-i", "-", "-c:a", "pcm_s16le", p], input=x.astype(np.float32).tobytes(), check=True)
