@@ -58,10 +58,11 @@ def knock():
     y = mix(2.4, (fade(body, .0005, .2), 0, .85), (fade(low, .0005, .3), 0, .35), (fade(bp(fist, 140, 3500, 1), .0005, .08), 0, .75), (fade(rate(bp(fist, 1800, 5000), .9), .0003, .06), 0, .8), (fade(bp(pane, 150, 1200, 1), .0005, .08), 0, .45), (fade(bp(hand, 140, 420, 1), .0005, .35), 0, .8), (fade(hand, .0005, .4), 0, .35), (fade(wet, .0003, .06), .002, .5), (fade(tap, .0003, .07), 0, .55))
     # the pane answers: the recorded blow itself, sent through the pane's own low tones (they die within a second)
     kick = np.concatenate([nrm(fist + 0 * fist)[:int(.03 * SR)], np.zeros(int(1.6 * SR))]); ring = np.zeros(len(kick))
-    for f, d, g in ((147, .32, .8), (211, .42, 1.), (287, .36, .9), (391, .28, .6), (548, .2, .3), (1130, .12, .10), (2380, .16, .10), (3240, .10, .07)): r = np.exp(-1 / (d * SR)); w = 2 * np.pi * f / SR; z = lfilter([1], [1, -2 * r * np.cos(w), r * r], kick); ring += g * z / np.abs(z).max()
+    for f, d, g in ((147, .32, .8), (211, .42, 1.), (287, .36, .9), (391, .28, .6), (548, .2, .3), (1130, .12, .10), (2380, .16, .10), (3240, .10, .07)): r = np.exp(-1 / (1.35 * d * SR)); w = 2 * np.pi * f / SR; z = lfilter([1], [1, -2 * r * np.cos(w), r * r], kick); ring += g * z / np.abs(z).max()
     slosh = rate(hp(cut(637956, 5.75, 1.6), 250), .75); swell = hp(cut(484187, 6.35, 1.8), 110); n = np.arange(len(swell)) / SR; swell = swell * (.55 + .45 * np.sin(2 * np.pi * (9 * n - 1.6 * n * n)))      # the water behind it shivers, slower and slower
-    y = sat(y, 2.3); L = len(y); tail = mix(2.4, (fade(ring, .002, .6), 0, .30), (fade(swell, .05, .8), .05, .20), (fade(slosh, .03, .8), .07, .10))
-    return fade(y + tail, .0005, .7)
+    y = sat(y, 3.2); L = len(y); tail = mix(2.4, (fade(ring, .002, .6), 0, .50), (fade(swell, .05, .8), .05, .26), (fade(slosh, .03, .8), .07, .14))
+    edge = mix(2.4, (fade(rate(bp(fist, 1700, 5200), .9), .0003, .05), 0, .8), (fade(bp(tap, 1700, 5200), .0003, .06), 0, .7), (fade(bp(wet, 900, 4200), .0003, .05), .002, .5))      # its glass edge, over everything
+    return fade(y + .55 * nrm(edge) + tail, .0005, .7)
 save("knock", knock(), .003)
 
 # ==== THE SEA: waves that go by under water (they come and go, never a tone); the surf from far off, heard through a wall; the tower that climbs; the roar
