@@ -1,22 +1,80 @@
 // The Green Ribbon: JACK'S HEAD (built on br-heads.mjs face engine).
-// Exports: head, JACK_EXPR, JACK_PAL, castOf, skinOf, neckCollarTie
-import * as BR from "./legend-br-look.mjs";
+// Exports: head, JACK_EXPR, JACK_MOODS, JACK_PAL, moodPal, castOf, skinOf
+import * as GR from "./legend-gr-look.mjs";
 import * as BH from "./folklore/cast/br-heads.mjs";
 
-const { INK, lerp, clamp, hash, mix } = BR;
+const { INK, lerp, clamp, hash, mix } = GR;
 const { curve, fillP, oval, brush, brushD, sm, KIT, B0, BR_EXPR } = BH;
-const { thin, clip, meanZ, tab, MAN, nrm, wrap, L2 } = KIT;
+const { thin, clip, meanZ, MAN, nrm, wrap, L2 } = KIT;
 const D2R = Math.PI / 180;
 const R1 = (v) => { const q = Math.round(v * 10) / 10; return Object.is(q, -0) ? 0 : q; };
 
 export const blinkAt = BH.blinkAt;
 
+// ONE set of colour constants for head and body across all 4 moods of this film (warm skin in all of them)
+export const JACK_MOODS = {
+  morning: {
+    skin: { f: "#eba579", s: "#bf7852", l: "#f6c69e" },
+    iris: "#432d21", brow: "#231512", rim: null,
+    hair: { f: "#522d29", d: "#2c1917", l: "#7a4938" },
+    shirt: { f: "#ead8be", d: "#bfa688", l: "#f6ead8", rim: null },
+    trouser: { f: "#5c3b2c", d: "#392219", l: "#7d533f" },
+    belt: { f: "#2d1a14", d: "#1a0f0c", l: "#4a2e23", buckle: "#c99c46" },
+    sock: { f: "#3c2f2d", d: "#221a1a" },
+    shoe: { f: "#3c2219", d: "#22120e", l: "#5e392b", sole: "#180f0d" },
+    suit: { f: "#221e24", d: "#121016", l: "#3b3540", wet: null },
+    ring: { f: "#d8a848", l: "#fae094", s: "#886020" },
+    tie: { f: "#264632", d: "#162c1e", l: "#3b654a" },
+  },
+  tv: {
+    skin: { f: "#c78e7b", s: "#926054", l: "#d9a998" },
+    iris: "#3b261d", brow: "#211414", rim: "#8eb0d6",
+    hair: { f: "#522d29", d: "#2b191a", l: "#76463b" },
+    shirt: { f: "#b49f9c", d: "#6c5b6a", l: "#cec0c2", rim: "#8eb0d8" },
+    trouser: { f: "#492c24", d: "#241413", l: "#684234" },
+    belt: { f: "#291713", d: "#150c0b", l: "#422820", buckle: "#c29242" },
+    sock: { f: "#3c3236", d: "#221b20" },
+    shoe: { f: "#39221c", d: "#1f110f", l: "#5a362c", sole: "#150e0e" },
+    suit: { f: "#211e26", d: "#100e16", l: "#3a3544", wet: null },
+    ring: { f: "#d8a446", l: "#fae094", s: "#885d1e" },
+    tie: { f: "#224835", d: "#122a1e", l: "#36694e" },
+  },
+  dinner: {
+    skin: { f: "#e59d6e", s: "#b36c45", l: "#f6c192" },
+    iris: "#422a1e", brow: "#231410", rim: "#f5ba6e",
+    hair: { f: "#542c24", d: "#2c1714", l: "#7e4a34" },
+    shirt: { f: "#e8cfa9", d: "#b4916a", l: "#f7e6c9", rim: "#f5c47c" },
+    trouser: { f: "#5a3827", d: "#361f16", l: "#7b4f39" },
+    belt: { f: "#2e1a13", d: "#1a0e0a", l: "#4b2c20", buckle: "#d4a044" },
+    sock: { f: "#3b2c27", d: "#221816" },
+    shoe: { f: "#3a2117", d: "#20110c", l: "#5b3626", sole: "#170e0b" },
+    suit: { f: "#231e21", d: "#131013", l: "#3c3438", wet: null },
+    ring: { f: "#dfa842", l: "#fbe294", s: "#8a5e1a" },
+    tie: { f: "#25442e", d: "#152a1b", l: "#386244" },
+  },
+  road: {
+    skin: { f: "#c89179", s: "#8e5d4e", l: "#ddb099" },
+    iris: "#39251e", brow: "#201313", rim: "#c8d6e6",
+    hair: { f: "#4a2926", d: "#251516", l: "#6e4238" },
+    shirt: { f: "#d2c0b0", d: "#8a7870", l: "#ebe0d4", rim: "#d4dee8" },
+    trouser: { f: "#27252d", d: "#131218", l: "#42404c" },
+    belt: { f: "#1a171c", d: "#0e0c10", l: "#2e2a32", buckle: "#b89652" },
+    sock: { f: "#222026", d: "#121016" },
+    shoe: { f: "#201a1b", d: "#100d0e", l: "#3e363a", sole: "#0e0c0d" },
+    suit: { f: "#2b2a32", d: "#15141c", l: "#4c4c5a", wet: "#a8b6c8" },
+    ring: { f: "#d9a644", l: "#fae298", s: "#875c1c" },
+    tie: { f: "#1f4732", d: "#11281c", l: "#34664a" },
+  },
+};
+
+export const moodPal = (mode = "morning") => JACK_MOODS[mode === "warm" ? "morning" : mode] ?? JACK_MOODS.morning;
+
 export const JACK_PAL = {
-  warm: { f: "#eba579", s: "#bf7852", l: "#f6c69e", iris: "#432d21", brow: "#231512", hair: { f: "#522d29", d: "#2c1917", l: "#7a4938" } },
-  tv: { f: "#c78e7b", s: "#926054", l: "#d9a998", iris: "#3b261d", brow: "#211414", rim: "#8eb0d6", hair: { f: "#522d29", d: "#2b191a", l: "#76463b" } },
-  shirt: { f: "#ebd0b0", s: "#c7a180", l: "#f5e0c6" },
-  shirtTv: { f: "#c7b1a6", s: "#967d76", l: "#d8c7be" },
-  tie: { f: "#2d4230", s: "#1c2b1e", l: "#3b543f" },
+  warm: { ...JACK_MOODS.morning.skin, iris: JACK_MOODS.morning.iris, brow: JACK_MOODS.morning.brow, hair: JACK_MOODS.morning.hair },
+  tv: { ...JACK_MOODS.tv.skin, iris: JACK_MOODS.tv.iris, brow: JACK_MOODS.tv.brow, rim: JACK_MOODS.tv.rim, hair: JACK_MOODS.tv.hair },
+  shirt: { f: JACK_MOODS.morning.shirt.f, s: JACK_MOODS.morning.shirt.d, l: JACK_MOODS.morning.shirt.l },
+  shirtTv: { f: JACK_MOODS.tv.shirt.f, s: JACK_MOODS.tv.shirt.d, l: JACK_MOODS.tv.shirt.l },
+  tie: { f: JACK_MOODS.morning.tie.f, s: JACK_MOODS.morning.tie.d, l: JACK_MOODS.morning.tie.l },
 };
 
 export const JACK_EXPR = {
@@ -63,7 +121,9 @@ const JACK_G = {
     full([[.18, -.35], [.268, -.255], [.288, -.11], [.282, .0], [.284, .085], [.272, .185], [.256, .275], [.232, .352], [.15, .448], [.076, .506], [0, .515]]),
     [[.254, -.31], [.328, -.25], [.344, -.13], [.32, -.02], [.334, .075], [.322, .17], [.308, .265], [.292, .344], [.264, .426], [.202, .494], [.108, .518], [-.048, .472], [-.172, .37], [-.21, .165], [-.194, -.06], [-.05, -.31]],
     [[.24, -.32], [.316, -.28], [.354, -.145], [.328, -.045], [.324, .075], [.328, .18], [.348, .244], [.33, .298], [.34, .356], [.33, .454], [.236, .514], [.078, .47], [-.042, .376], [-.076, .175], [-.048, -.05], [.06, -.32]],
-    ...MAN.skin.slice(3),
+    // Back-3/4 (yaw 130) & back (yaw 180) tucked strictly inside hair envelope so no see-through half circles protrude beside the neck from behind
+    [[.16, -.34], [.20, -.2], [.20, -.08], [.19, .0], [.18, .05], [.16, .08], [.14, .10], [.12, .11], [.10, .11], [.08, .10], [.06, .08], [.05, .05], [.05, .0], [.06, -.08], [.08, -.18], [.12, -.34]],
+    MAN.skin[4],
   ],
   ...JACK_EYES, nose: NULL_NOSE,
   mouth: [[0, .29, .128, .128], [.21, .292, .112, .076], [.326, .28, .092, .012], [.36, .282, .02, .01], [.3, .282, .02, .01]],
@@ -71,11 +131,11 @@ const JACK_G = {
   ear: [[-.314, .108, .96], [-.258, .148, 1.08], [-.06, .095, 1.1], [.15, .09, 1.02], [.34, .09, .9]],
   earR: .084, browY: -.106, brow: NULL_BROW, irisR: .046, lash: .019, neckW: .154, RF: .325,
 };
-// When shut/blink >= 0.95: keep non-zero width (1e-4, never 0 -> avoids 0/0 NaN in br-heads brow!) and lash: 0 so only jackClosedEyes draws
+// When shut/blink >= 0.95: place dummy eyes outside face clip (y = -2) so br-heads draws zero tiny dark specks/lid slivers above closed eyes
 const JACK_G_SHUT = {
   ...JACK_G,
-  eyeN: JACK_EYES.eyeN.map(([x, y, , , pr]) => [x, y, 1e-4, 0, pr]),
-  eyeF: JACK_EYES.eyeF.map(([x, y, , , pr]) => [x, y, 1e-4, 0, pr]),
+  eyeN: JACK_EYES.eyeN.map(([x, , , , pr]) => [x, -2, 1e-4, 0, pr]),
+  eyeF: JACK_EYES.eyeF.map(([x, , , , pr]) => [x, -2, 1e-4, 0, pr]),
   lash: 0,
 };
 
@@ -156,12 +216,13 @@ function hairMass(env, locks, col) {
   return s;
 }
 
-function wavePts(env, { lon0, y0, dlon, dy, o0 = .03, o1 = .09, arch = 0, amp = 5, wv = .75, ph = 0, flare = 0, flipY = 0, bend = 0, n = 10 }) {
+function wavePts(env, { lon0, y0, dlon, dy, o0 = .03, o1 = .09, arch = 0, amp = 5, wv = .75, ph = 0, flare = 0, flipY = 0, bend = 0, late = 0, n = 10 }) {
   const { at3, k, lag, t } = env, asleep = env.X.shut > .5 ? 1 : 0;
   return Array.from({ length: n }, (_, i) => {
     const u = i / (n - 1);
     const wave = amp * Math.sin(ph + u * 6.283 * wv) * Math.sin(u * Math.PI);
-    const out = lerp(o0, o1, Math.sin(u * 1.57)) + flare * (u ** 1.7) + asleep * .055 * (u ** 1.4) * (lon0 < 20 ? 1 : .12);
+    const rise = late ? u * u : Math.sin(u * 1.57);
+    const out = lerp(o0, o1, rise) + flare * (u ** 1.7) + asleep * .055 * (u ** 1.4) * (lon0 < 20 ? 1 : .12);
     const y = y0 + dy * u - arch * Math.sin(u * Math.PI) + flipY * (u ** 2.4) + .003 * Math.sin(t * 1.3 + ph) * u * u;
     const p = at3(lon0 + dlon * u + wave + bend * (u ** 3.2), y, out);
     p[0] += lag * u * u * k;
@@ -211,41 +272,63 @@ function jackHair(env) {
     push({ lon0: lon, y0: -.49, dlon: g * 14, dy: .76 + .04 * ((i + 1) % 2), o0: .058, o1: .092, arch: .02, amp: 9, wv: .72, ph: i * 1.45 + .6, bend: g * 8 }, .082, "auto", i % 2 ? "l" : "m");
   }
 
-  // 2. Full-skull side sweep locks (Point 4): long overlapping locks running from forehead/crown back across the ENTIRE skull to the nape (zero bald side/crown patch!)
+  // 1b. Crown dome cover: flush overlapping waves sweeping directly over the north pole of the skull (eliminates bare brown patch from above and side strip without changing front silhouette)
+  const domePt = (x0, z0, x1, z1, archY, wavX, ph, n = 9) => Array.from({ length: n }, (_, i) => {
+    const u = i / (n - 1), ux = lerp(x0, x1, u) + wavX * Math.sin(ph + u * 4.2) * Math.sin(u * Math.PI);
+    const uz = lerp(z0, z1, u);
+    const r2 = Math.min(.96, (ux / .405) ** 2 + ((uz + .05) / .45) ** 2);
+    const y = -.006 - .492 * Math.sqrt(Math.max(.02, 1 - r2)) - archY * Math.sin(u * Math.PI);
+    return env.P3(ux, y, uz);
+  });
+  for (const [x0, z0, x1, z1, ay, wx, ph, w0, tone] of [
+    [.13, .14, -.26, -.28, .004, .026, .2, .082, "m"],
+    [.11, .06, -.16, -.36, .005, .024, .9, .084, "l"],
+    [.12, -.02, -.02, -.39, .005, .022, 1.6, .084, "m"],
+    [.14, .10, .14, -.37, .004, .022, 2.3, .082, "d"],
+    [.16, .12, .27, -.28, .004, .022, 3.0, .078, "l"],
+    [.06, .16, -.28, -.16, .003, .024, 3.7, .076, "m"],
+    [-.02, .12, -.24, -.32, .004, .022, 4.4, .078, "d"],
+  ]) {
+    const P = domePt(x0, z0, x1, z1, ay, wx, ph), ws = taperProf(P.length, w0 * k * (small ? 1.08 : 1)), z = meanZ(P.slice(1));
+    const item = [z, [P, ws, { tone }]];
+    if (z < -.08) B.push(item); else F.push(item);
+  }
+
+  // 2. Full-skull side sweep locks (Point 4): long overlapping locks running from forehead/crown back across the ENTIRE skull to the nape
   for (const g of [-1, 1]) {
     for (const l of [
-      { lon0: g * 16, y0: -.48, dlon: g * 132, dy: .16, o0: .062, o1: .088, arch: .015, amp: 5, wv: .65, ph: .3 + g, bend: g * 7, w: .078, tone: "l" },
-      { lon0: g * 22, y0: -.45, dlon: g * 126, dy: .28, o0: .058, o1: .086, arch: .015, amp: 5.5, wv: .68, ph: 1.1 + g, bend: g * 8, w: .076, tone: "m" },
-      { lon0: g * 28, y0: -.42, dlon: g * 112, dy: .42, o0: .054, o1: .084, arch: .012, amp: 6, wv: .7, ph: .8 + g, bend: g * 8, w: .076, tone: "l" },
-      { lon0: g * 38, y0: -.36, dlon: g * 102, dy: .52, o0: .048, o1: .08, arch: .01, amp: 6.5, wv: .72, ph: 1.7 + g, bend: g * 7, w: .074, tone: "m" },
+      { lon0: g * 18, y0: -.49, dlon: g * 130, dy: .17, o0: .018, o1: .080, arch: .004, late: 1, amp: 5, wv: .65, ph: .3 + g, bend: g * 7, w: .078, tone: "l" },
+      { lon0: g * 24, y0: -.46, dlon: g * 124, dy: .29, o0: .020, o1: .080, arch: .004, late: 1, amp: 5.5, wv: .68, ph: 1.1 + g, bend: g * 8, w: .076, tone: "m" },
+      { lon0: g * 28, y0: -.42, dlon: g * 112, dy: .42, o0: .026, o1: .080, arch: .005, late: 1, amp: 6, wv: .7, ph: .8 + g, bend: g * 8, w: .076, tone: "l" },
+      { lon0: g * 38, y0: -.36, dlon: g * 102, dy: .52, o0: .036, o1: .08, arch: .006, amp: 6.5, wv: .72, ph: 1.7 + g, bend: g * 7, w: .074, tone: "m" },
       { lon0: g * 50, y0: -.25, dlon: g * 88, dy: .50, o0: .04, o1: .074, arch: .008, amp: 6, wv: .7, ph: 2.5 + g, bend: g * 6, w: .068, tone: "d" },
       { lon0: g * 64, y0: -.12, dlon: g * 70, dy: .44, o0: .035, o1: .068, amp: 5, wv: .68, ph: .4 + g, bend: g * 5, w: .058, tone: "m" },
     ]) push(l, l.w, "auto", l.tone);
   }
 
-  // 3. Crown crest & left swept waves: smooth crown arch (NO standing bow in side profile!), sleek over temples/upper ear, 2 pointed flicks into A2-A3
+  // 3. Crown crest & left swept waves: flush forehead profile (late: 1 keeps roots close in profile, no curled lump), identical front sweep & 2 pointed flicks
   for (const l of [
-    { lon0: 32, y0: -.46, dlon: -78, dy: .08, o0: .068, o1: .125, arch: .018, amp: 5, wv: .65, ph: .3, flare: .04, flipY: -.01, bend: -7, w: .074, tone: "l" },
-    { lon0: 26, y0: -.42, dlon: -96, dy: .16, o0: .068, o1: .145, arch: .018, amp: 6, wv: .7, ph: .9, flare: .14, flipY: -.05, bend: -12, w: .068, tone: "m" },
-    { lon0: 10, y0: -.39, dlon: -108, dy: .23, o0: .065, o1: .155, arch: .016, amp: 7, wv: .72, ph: 1.5, flare: .26, flipY: -.08, bend: -16, w: .058, tone: "l" },
-    { lon0: -32, y0: -.30, dlon: -80, dy: .27, o0: .052, o1: .135, arch: .012, amp: 6, wv: .7, ph: 2.1, flare: .20, flipY: -.04, bend: -12, w: .052, tone: "m" },
+    { lon0: 34, y0: -.472, dlon: -80, dy: .095, o0: .018, o1: .122, arch: .004, late: 1, amp: 5, wv: .65, ph: .3, flare: .04, flipY: -.01, bend: -7, w: .074, tone: "l" },
+    { lon0: 28, y0: -.435, dlon: -98, dy: .178, o0: .018, o1: .142, arch: .004, late: 1, amp: 6, wv: .7, ph: .9, flare: .14, flipY: -.05, bend: -12, w: .068, tone: "m" },
+    { lon0: 14, y0: -.402, dlon: -112, dy: .245, o0: .018, o1: .152, arch: .004, late: 1, amp: 7, wv: .72, ph: 1.5, flare: .26, flipY: -.08, bend: -16, w: .058, tone: "l" },
+    { lon0: -32, y0: -.30, dlon: -80, dy: .27, o0: .042, o1: .135, arch: .008, amp: 6, wv: .7, ph: 2.1, flare: .20, flipY: -.04, bend: -12, w: .052, tone: "m" },
     { lon0: -52, y0: -.19, dlon: -48, dy: .24, o0: .038, o1: .08, arch: .008, amp: 4.5, wv: .68, ph: 2.7, flare: .03, flipY: .01, bend: -6, w: .046, tone: "d" },
     { lon0: -92, y0: .07, dlon: -18, dy: .14, o0: .028, o1: .065, amp: 3.5, wv: .65, ph: 1.2, flare: .04, flipY: .02, bend: -6, w: .03, tone: "d" },
   ]) push(l, l.w, "auto", l.tone);
 
-  // 4. Right side waves: close at left temple, over top half of left ear, short at nape
+  // 4. Right side waves: interlocks cleanly at parting root (no bare brown triangle), close at left temple, over top half of left ear
   for (const l of [
-    { lon0: 30, y0: -.44, dlon: 64, dy: .13, o0: .066, o1: .115, arch: .018, amp: 5, wv: .65, ph: 2.1, flare: .05, flipY: -.01, bend: 6, w: .066, tone: "l" },
-    { lon0: 42, y0: -.36, dlon: 60, dy: .24, o0: .052, o1: .108, arch: .015, amp: 6, wv: .72, ph: 1.2, flare: .06, flipY: .0, bend: 8, w: .058, tone: "m" },
+    { lon0: 18, y0: -.442, dlon: 76, dy: .135, o0: .018, o1: .112, arch: .004, late: 1, amp: 5, wv: .65, ph: 2.1, flare: .05, flipY: -.01, bend: 6, w: .068, tone: "l" },
+    { lon0: 30, y0: -.372, dlon: 72, dy: .252, o0: .022, o1: .108, arch: .005, late: 1, amp: 6, wv: .72, ph: 1.2, flare: .06, flipY: .0, bend: 8, w: .062, tone: "m" },
     { lon0: 56, y0: -.21, dlon: 42, dy: .25, o0: .038, o1: .08, arch: .008, amp: 4.5, wv: .68, ph: .4, flare: .03, flipY: .01, bend: 6, w: .046, tone: "d" },
     { lon0: 92, y0: .08, dlon: 14, dy: .13, o0: .028, o1: .062, amp: 3, wv: .65, ph: 1.9, flare: .03, flipY: .02, bend: 5, w: .028, tone: "d" },
   ]) push(l, l.w, "auto", l.tone);
 
-  // 5. Foreground locks: high free forehead, swept cleanly back without standing up like a bow
+  // 5. Foreground locks: high free forehead, parting root tucked flush so no curled lump in profile & no bare triangle at parting
   for (const l of [
-    { lon0: 14, y0: -.44, dlon: -56, dy: .28, o0: .055, o1: .09, arch: .018, amp: 5.5, wv: .8, ph: .4, flare: .03, bend: -9, w: .045, tone: "l" },
-    { lon0: -24, y0: -.36, dlon: -42, dy: .30, o0: .042, o1: .08, arch: .014, amp: 4.5, wv: .75, ph: 1.5, flare: .02, bend: -7, w: .04, tone: "m" },
-    { lon0: 32, y0: -.43, dlon: 36, dy: .14, o0: .055, o1: .09, arch: .016, amp: 4, wv: .7, ph: 1.0, flare: .02, bend: 6, w: .045, tone: "m" },
+    { lon0: 24, y0: -.446, dlon: -66, dy: .288, o0: .016, o1: .082, arch: .003, late: 1, amp: 5.5, wv: .8, ph: .4, flare: .03, bend: -9, w: .048, tone: "l" },
+    { lon0: -24, y0: -.36, dlon: -42, dy: .30, o0: .032, o1: .08, arch: .008, amp: 4.5, wv: .75, ph: 1.5, flare: .02, bend: -7, w: .04, tone: "m" },
+    { lon0: 22, y0: -.436, dlon: 46, dy: .148, o0: .016, o1: .082, arch: .003, late: 1, amp: 4, wv: .7, ph: 1.0, flare: .02, bend: 6, w: .048, tone: "m" },
   ]) {
     const P = wavePts(env, l);
     if (meanZ(P) > .02) T.push([meanZ(P), [P, taperProf(P.length, l.w * k), { tone: l.tone }]]);
@@ -269,8 +352,7 @@ function jackBrows(env) {
   let out = "";
   for (const [key, side] of [["eyeN", -1], ["eyeF", 1]]) {
     if (side > 0 && a > 68) continue;
-    const [cx, cy] = env.K2(key);
-    const baseW = KIT.keyed(JACK_EYES[key], a)[2];
+    const [cx, cy, baseW] = KIT.keyed(JACK_EYES[key], a);
     const f = baseW / JACK_EYES.eyeN[0][2] * lerp(1, .92, sm(20, 80, a));
     const pt = ([x, y], l, kn = 0) => [cx - side * (x + kn * .026 * X.kn) * f, cy + G.browY + y - l - lift - X.cheek * .004 + X.shut * .016];
     const oP = pt(b.o, X.bo * 1.3), mP = pt(b.m, X.ba + (X.bi + X.bo) * .4), iP = pt(b.i, X.bi * 1.3, 1);
@@ -417,7 +499,7 @@ function jackShadowsAndRim(env, W2) {
   const lipSh = [[-13, .332], [0, .348], [13, .332], [9, .368], [0, .378], [-9, .368]].map(([p, y]) => Pf(FM(p, y)));
   out += fillP(curve(lipSh, [0, 2]), C.s, .5) + (small ? "" : W2([[-10, .352], [0, .36], [10, .352]], .65, .65));
 
-  if (c.mode === "warm" && !small) {
+  if ((c.mode === "warm" || c.mode === "morning" || c.mode === "dinner") && !small) {
     let fd = "";
     for (const [p, y, r] of [[-44, .11, 1], [-36, .14, .85], [-31, .09, .9], [-24, .135, .8], [-40, .17, .75], [26, .13, .85], [34, .1, 1], [41, .145, .85], [37, .175, .75]]) {
       const sv = seenF(p); if (sv < .18) continue;
@@ -438,114 +520,41 @@ function jackShadowsAndRim(env, W2) {
 const jackMarks = (env, W2) => jackShadowsAndRim(env, W2) + jackSoftSideburns(env) + jackStubble(env) + jackClosedEyes(env) + jackBrows(env);
 
 export function castOf(o = {}) {
-  const mode = o.mode ?? "warm", pal = mode === "tv" ? JACK_PAL.tv : JACK_PAL.warm;
+  const mode = o.mode ?? "morning", pal = moodPal(mode);
   const X = expression(o.expr ?? (mode === "tv" ? "asleep" : "warm"));
   const shutVal = clamp(Math.max(o.blink ?? 0, X.shut ?? 0));
   return {
     who: "jack", mode, G: shutVal >= .95 ? JACK_G_SHUT : JACK_G, A: 0, old: 0, sk: 0, ear: 1, straight: 1,
-    tones: { f: pal.f, s: pal.s, l: pal.l }, iris: pal.iris, browA: 0, browC: pal.brow, browW: 1.0,
+    tones: { f: pal.skin.f, s: pal.skin.s, l: pal.skin.l }, iris: pal.iris, browA: 0, browC: pal.brow, browW: 1.0,
     hairPal: pal.hair, tvRim: o.tvRim !== undefined ? o.tvRim : (mode === "tv" ? pal.rim : null), hair: jackHair, marks: jackMarks,
   };
 }
 
-export const skinOf = (mode = "warm") => { const p = mode === "tv" ? JACK_PAL.tv : JACK_PAL.warm; return { f: p.f, s: p.s, l: p.l }; };
+export const skinOf = (mode = "morning") => { const s = moodPal(mode).skin; return { f: s.f, s: s.s, l: s.l }; };
 
-// ---------- Neck, normal low closed back collar (Point 6), front collar, and matt dark green tie
-export function neckCollarTie(o = {}) {
-  const mode = o.mode ?? "warm", pal = mode === "tv" ? JACK_PAL.tv : JACK_PAL.warm, sh = mode === "tv" ? JACK_PAL.shirtTv : JACK_PAL.shirt, tie = JACK_PAL.tie;
-  const k = o.k ?? 300, yaw = wrap(o.yaw ?? 0), s = yaw < 0 ? -1 : 1, a = Math.abs(yaw), pitch = clamp(o.pitch ?? 0, -30, 30);
-  const roll = o.roll ?? 0, neckRoll = o.neckRoll ?? roll * .42, cr = Math.cos(neckRoll * D2R), sr = Math.sin(neckRoll * D2R);
-  const hcr = Math.cos(roll * D2R), hsr = Math.sin(roll * D2R), sp = Math.sin(pitch * D2R) * .85;
-  const lw = Math.max(3.2, .021 * k * lerp(1, .72, clamp((k - 350) / 400))), li = Math.max(1.4, .54 * lw), lt = (o.light ?? 1) >= 0 ? 1 : -1, small = k < 150;
-  const ncx = tab([[0, 0], [40, -.035], [85, -.085], [130, -.035], [180, 0]], a);
-  const pivotX = o.x + (ncx * s * hcr - .4 * hsr) * k, pivotY = o.y + (ncx * s * hsr + .4 * hcr) * k;
-  const Np = (x, y) => [pivotX + (x * cr - y * sr) * k, pivotY + (x * sr + y * cr) * k];
-  const shift = tab([[0, 0], [40, .06], [85, .13], [130, .06], [180, 0]], a) * s;
-  const nw = lerp(.208, .178, sm(20, 85, a)), backView = a > 100, prof = sm(50, 90, a);
-
-  const yTop = -.22 - sp * .06, yBot = .48;
-  const neckD = curve([Np(-nw * .96, yTop), Np(-nw * .94, .06), Np(-nw * 1.0, .25), Np(-nw * 1.12, yBot), Np(nw * 1.12, yBot), Np(nw * 1.0, .25), Np(nw * .94, .06), Np(nw * .96, yTop)], [0, 3, 4, 7]);
-  let neckIn = "";
-  if (!backView) {
-    const chinSh = curve([Np(-nw * 1.15, -.18), Np(nw * 1.15, -.18), Np(nw * 1.1, .06), Np(shift * .5 + nw * .42, .18 - sp * .12), Np(shift * .5, .23 - sp * .12), Np(shift * .5 - nw * .42, .18 - sp * .12), Np(-nw * 1.1, .06)], [0, 1]);
-    neckIn += fillP(chinSh, mix(pal.s, INK, mode === "tv" ? .52 : .24), mode === "tv" ? .9 : .72);
-    if (mode === "tv" && !small) {
-      let hd = "";
-      for (let i = 0; i < 24; i++) {
-        const u = lerp(-.95, .98, i / 23), p0 = Np(u * nw, -.08 + .04 * (1 - u * u)), p1 = Np(u * nw - .045, .22 + .06 * (1 - u * u));
-        hd += `M${R1(p0[0])} ${R1(p0[1])}L${R1(p1[0])} ${R1(p1[1])}`;
-      }
-      neckIn += `<path d="${hd}" stroke="${mix(pal.s, INK, .8)}" stroke-width="${R1(Math.max(1.2, li * .78))}" stroke-linecap="round" opacity=".82"/>`;
-    }
-    const sdPts = lt > 0
-      ? [Np(-nw * 1.2, -.2), Np(-nw * .34, -.2), Np(-nw * .28, .18), Np(-nw * .44, .5), Np(-nw * 1.2, .5)]
-      : [Np(nw * 1.2, -.2), Np(nw * .34, -.2), Np(nw * .28, .18), Np(nw * .44, .5), Np(nw * 1.2, .5)];
-    neckIn += fillP(curve(sdPts, [0, 3, 4]), pal.s, .36);
-    if (!small) {
-      neckIn += strokeP(lineP([Np(-nw * .56, .14), Np(-nw * .44, .28), Np(-nw * .28, .42)]), mix(pal.s, INK, .45), li * .72, .48)
-        + strokeP(lineP([Np(nw * .56, .14), Np(nw * .44, .28), Np(nw * .28, .42)]), mix(pal.s, INK, .45), li * .72, .48);
-    }
-    if (mode === "tv") {
-      const rEdge = [Np(nw * .96, -.02), Np(nw * 1.0, .16), Np(nw * 1.06, .34), Np(nw * 1.12, .48)];
-      neckIn += fillP(curve([...rEdge, ...rEdge.map(([x, y]) => [x - .038 * k, y]).reverse()], [0, 3, 4, 7]), pal.rim, .86);
-    }
-  } else {
-    neckIn += fillP(curve([Np(-nw * 1.2, -.2), Np(nw * 1.2, -.2), Np(nw * 1.1, .02), Np(0, .08), Np(-nw * 1.1, .02)], [0, 1]), pal.s, .72);
-    if (!small) neckIn += strokeP(lineP([Np(-nw * .35, .06), Np(-nw * .38, .22), Np(-nw * .42, .34)]) + lineP([Np(nw * .35, .06), Np(nw * .38, .22), Np(nw * .42, .34)]), mix(pal.s, INK, .42), li * .7, .45);
-  }
-  const neckSvg = `<path d="${neckD}" fill="${pal.f}" stroke="${INK}" stroke-width="${R1(lw * 1.15)}" stroke-linejoin="round"/>` + clip(neckD, neckIn);
-  if (o.collar === false) return { under: backView ? "" : neckSvg, over: backView ? neckSvg : "" };
-
-  const shW = lerp(.58, .44, prof);
-  const shD = curve([Np(-nw * 1.18, .26), Np(-shW * .56, .42), Np(-shW, .6), Np(-shW * .94, .78), Np(0, .86), Np(shW * .94, .78), Np(shW, .6), Np(shW * .56, .42), Np(nw * 1.18, .26)], [2, 6]);
-  let shIn = fillP(curve([Np(-shW, .56), Np(0, .48), Np(shW, .56), Np(shW, .92), Np(-shW, .92)]), sh.s, .24);
-  if (!small) shIn += strokeP(lineP([Np(-shW * .58, .46), Np(-shW * .44, .6), Np(-shW * .34, .74)]) + lineP([Np(shW * .58, .46), Np(shW * .44, .6), Np(shW * .34, .74)]), mix(sh.s, INK, .38), li * .85, .58);
-  const shirtSvg = `<path d="${shD}" fill="${sh.f}" stroke="${INK}" stroke-width="${R1(lw * 1.1)}" stroke-linejoin="round"/>` + clip(shD, shIn);
-
-  if (backView) {
-    // Normal low folded shirt collar (half as high as before: y = .16 -> .34), closed round the neck, covering br-heads nape seam cleanly
-    const cleanNape = curve([Np(-nw * 1.04, -.06), Np(nw * 1.04, -.06), Np(nw * 1.06, .24), Np(-nw * 1.06, .24)], [0, 1, 2, 3]);
-    const cleanNapeSvg = `<path d="${cleanNape}" fill="${pal.f}"/>`
-      + fillP(curve([Np(-nw * 1.04, -.06), Np(nw * 1.04, -.06), Np(nw * 1.04, .06), Np(0, .10), Np(-nw * 1.04, .06)]), pal.s, .52)
-      + strokeP(lineP([Np(-nw * 1.04, -.06), Np(-nw * 1.06, .22)]) + lineP([Np(nw * 1.04, -.06), Np(nw * 1.06, .22)]), INK, lw * 1.12);
-    const cb = curve([Np(-nw * 1.14, .17), Np(-nw * .5, .20), Np(0, .21), Np(nw * .5, .20), Np(nw * 1.14, .17), Np(nw * 1.32, .33), Np(nw * .6, .375), Np(0, .385), Np(-nw * .6, .375), Np(-nw * 1.32, .33)], [0, 4, 5, 9]);
-    const cbSh = fillP(curve([Np(-nw * 1.32, .28), Np(0, .32), Np(nw * 1.32, .28), Np(nw * 1.36, .42), Np(-nw * 1.36, .42)]), sh.s, .46);
-    const seam = strokeP(lineP([Np(-nw * 1.08, .245), Np(0, .28), Np(nw * 1.08, .245)]), mix(sh.s, INK, .45), li * .78, .62);
-    return { under: neckSvg, over: cleanNapeSvg + shirtSvg + `<path d="${cb}" fill="${sh.f}" stroke="${INK}" stroke-width="${R1(lw * 1.05)}" stroke-linejoin="round"/>` + clip(cb, cbSh + seam) };
-  }
-
-  const kx = shift * .95, tieW = lerp(.095, .058, prof);
-  const tieBand = curve([Np(-nw * .96, .34), Np(kx, .45), Np(nw * .96, .34), Np(nw * .96, .45), Np(kx, .56), Np(-nw * .96, .45)], [0, 2, 3, 5]);
-  const blade = curve([Np(kx - tieW * .66, .58), Np(kx + tieW * .66, .58), Np(kx + tieW * 1.05, .9), Np(kx - tieW * 1.05, .9)], [0, 1, 2, 3]);
-  const knot = curve([Np(kx - tieW * .96, .44), Np(kx, .425), Np(kx + tieW * .96, .44), Np(kx + tieW * .78, .6), Np(kx, .635), Np(kx - tieW * .78, .6)], [0, 2, 3, 5]);
-  const knotIn = fillP(curve([Np(kx, .42), Np(kx + tieW * 1.1, .42), Np(kx + tieW, .65), Np(kx + tieW * .14, .65)]), tie.s, .58)
-    + (small ? "" : strokeP(lineP([Np(kx - tieW * .42, .47), Np(kx - tieW * .25, .58)]), tie.l, li * .78, .5) + strokeP(lineP([Np(kx + tieW * .18, .48), Np(kx + tieW * .08, .6)]), mix(tie.s, INK, .45), li * .75, .62));
-  const bladeIn = fillP(curve([Np(kx + tieW * .15, .57), Np(kx + tieW * 1.1, .57), Np(kx + tieW * 1.1, .92), Np(kx + tieW * .22, .92)]), tie.s, .56)
-    + (small ? "" : strokeP(lineP([Np(kx - tieW * .28, .62), Np(kx - tieW * .35, .84)]), tie.l, li * .78, .45));
-  const tieSvg = `<path d="${tieBand}" fill="${tie.s}" stroke="${INK}" stroke-width="${R1(lw * .85)}" stroke-linejoin="round"/>`
-    + `<path d="${blade}" fill="${tie.f}" stroke="${INK}" stroke-width="${R1(lw * 1.0)}" stroke-linejoin="round"/>` + clip(blade, bladeIn)
-    + `<path d="${knot}" fill="${tie.f}" stroke="${INK}" stroke-width="${R1(lw * 1.05)}" stroke-linejoin="round"/>` + clip(knot, knotIn);
-
-  const drawFlap = (side) => {
-    const d = curve([Np(side * nw * 1.04, .18), Np(side * nw * .96, .34), Np(kx + side * tieW * .84, .46), Np(kx + side * tieW * 1.9, .7), Np(side * nw * 1.62, .44)], [0, 2, 3, 4]);
-    const shP = [Np(side * nw * 1.05, .26), Np(kx + side * tieW * .95, .48), Np(kx + side * tieW * 1.9, .7), Np(side * nw * 1.35, .45)];
-    return `<path d="${d}" fill="${sh.f}" stroke="${INK}" stroke-width="${R1(lw * 1.08)}" stroke-linejoin="round"/>`
-      + clip(d, fillP(curve(shP), sh.s, .42) + (small ? "" : strokeP(lineP([Np(side * nw * 1.15, .28), Np(side * nw * 1.36, .48)]), mix(sh.s, INK, .38), li * .72, .52)));
-  };
-  const showFarFlap = a < 74;
-  return { under: shirtSvg + neckSvg + tieSvg + (s > 0 ? drawFlap(-1) + (showFarFlap ? drawFlap(1) : "") : drawFlap(1) + (showFarFlap ? drawFlap(-1) : "")), over: "" };
-}
+// Strip br-heads built-in back nape rectangle (4 paths right after H.mid when a > 100) since neck & collar now belong to the body
+const stripBackNape = (front) => front.replace(/<!--jn0-->(?:<path[^>]*\/>){4}/, "");
 
 export function head(o = {}) {
-  const mode = o.mode ?? "warm";
+  const mode = o.mode ?? "morning";
   const X = expression(o.expr ?? (mode === "tv" ? "asleep" : "warm"));
   const shutVal = clamp(Math.max(o.blink ?? 0, X.shut ?? 0));
+  const c = castOf(o);
+  const origHair = c.hair;
+  c.hair = (env) => { const h = origHair(env); if (env.a > 100) h.mid = (h.mid ?? "") + "<!--jn0-->"; return h; };
   const res = BH.head({
     seed: 7, ...o, who: "jack", rim: null,
     blink: shutVal >= .95 ? 1 : o.blink,
-    cast: castOf(o), X: shutVal >= .95 ? { ...X, shut: 1 } : X,
+    cast: c, X: shutVal >= .95 ? { ...X, shut: 1 } : X,
   });
-  if (o.neck === false) return res;
-  const nc = neckCollarTie(o);
-  return { back: res.back + nc.under, front: res.front + nc.over, at: res.at };
+  let front = stripBackNape(res.front);
+  if (shutVal >= .95) {
+    const yaw = wrap(o.yaw ?? 0), s = yaw < 0 ? -1 : 1, a = Math.abs(yaw), k = o.k ?? 300;
+    const roll = (o.roll ?? 0) * D2R, cr = Math.cos(roll), sr = Math.sin(roll);
+    const pt = ([ex, ey]) => [o.x + (ex * s * cr - ey * sr) * k, o.y + (ex * s * sr + ey * cr) * k];
+    const eN = KIT.keyed(JACK_EYES.eyeN, a), eF = KIT.keyed(JACK_EYES.eyeF, a);
+    res.at.eyeL = pt(s > 0 ? eN : eF);
+    res.at.eyeR = pt(s > 0 ? eF : eN);
+  }
+  return { back: res.back, front, at: res.at };
 }

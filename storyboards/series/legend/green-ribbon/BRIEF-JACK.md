@@ -19,6 +19,8 @@ Colours, television night: cloth lit #c7b1a6, shadow #967d76, deep #6b5658, ligh
 3. Cloth with weight: it hangs from the shoulders, gathers at the belt, pulls towards the knot when somebody pulls.
 4. Breath asleep, slow; two pulls on the tie: collar and knot rise a finger's width, his chin lifts, shoulders follow a little late, hands on the chair arms stay.
 
+Reuse `nell-rig.mjs`, `nell-arms.mjs` and `ink.mjs` (copy what must differ into files of his own; hers stay as they are). In k1 the chair hides him below y 1850 and left of the arm roll; Nell's head covers his right shoulder from x 460 to 600. The chest leans back to the left by about 12 degrees, the belt sits right of the neck.
+
 ## The interface
 ```js
 export function jack(o) // -> { back, front, hands, at, miss }
