@@ -163,6 +163,7 @@ Q.sink8.forEach((t, k) => { const r = [0.82, 0.7, 0.62][k], db = [-12, -9.5, -1.
   if (k) step(1 + k, t + 0.26 + 0.08 * k, db - 6, { r: r * 0.85, pre: BELLY + "lowpass=f=2500,", len: len * 0.9, on: true, p: 0.2 });
   if (k === 2) { straw(1, t + 0.15, -9, 1.3, { r: 0.55, pre: BELLY }); cloth(t + 0.3, -13, 1.2, { r: 0.5, pre: "highpass=f=120," + BELLY }); }
   hit(`sink8.${k + 1}`, t); });
+Q.creep8.forEach((t, i) => { step(2 + i, t, -13 + i, { r: 0.6, len: 0.6, pre: "lowpass=f=2600," }); splinter(3 + i, t + 0.05, -24, { len: 0.4 }); });   // she is nearer, he is deeper
 cloth(Q.strain8, -14, 0.9, { r: 0.6 }); straw(2, Q.strain8 + 0.3, -17, 0.7, { r: 0.7 });
 breath("breath-slow", S(8, 0.3), -23, Q.sink8[0] - S(8) - 0.4, { p: 0.1 }); Q.sink8.forEach((t, k) => breath("breath-heavy", t + 0.28, -17 + 2 * k, k < 2 ? 0.55 : 1.6, { take: 1, r: 0.95 - 0.05 * k, p: 0.1 })); breath("breath-panic", Q.strain8 + 0.25, -20, Math.max(0.3, Q.sink8[2] - Q.strain8 - 0.35), { r: 0.85, p: 0.1 });
 for (let t = Q.sink8[2] + 1.7; t < Q.touch9 - 1.0; t += 0.95) breath("breath-heavy", t, -19, 0.8, { take: 1, r: 0.88, p: 0.1 });
