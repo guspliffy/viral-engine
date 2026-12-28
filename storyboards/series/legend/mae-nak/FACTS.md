@@ -1,0 +1,6 @@
+# FACTS (28 Dec 2026)
+READ: Wikipedia Mae Nak Phra Khanong (reign of Rama IV = 1851-68, house on the Phra Khanong canal, husband at war, wife + baby die in childbirth, neighbours who warn him die, lime + impossibly long arm, he flees into Wat Mahabut, holy ground; shrine with her statue + baby, dresses, toys; three different endings). Nang Nak (1999), Pee Mak (2013).
+From search summaries only (pages not opened): white cotton thread at Thai weddings (sai monkhon on the heads, sai sin on the wrists; theknot, Remitly); the same white string round ankles and wrists of the dead (Wikipedia Thai funeral); women of central Siam wore short cropped hair and betel made teeth black (picture captions, Siam Society 1994, a travel account); planks about 1 cm apart on the open veranda of a Thai house.
+OURS: gaps as wide as a hand (an old, broken floor), the water jar inside the house, bride's thread that joins both wrists, the friend with the lime, she always knew, "I know", the baby's cry, the open end.
+Never claim: that she "hates it when lovers are parted" as fact (visitors say it), that a midwife dies in every telling (film 1999), one true ending.
+Respect: a living shrine, people pray to her. Terrifying is fine, comic or mocking is not. No joke about the baby.
