@@ -80,6 +80,15 @@ STATE[33] = (s, t, x) => {
 
 // ================================================================ 28, 29 FROMDOOR: all four in one knot; the one boot has its heel to us
 const arms = (q) => ({ R: { at: [q.x + 1.02 * q.k, q.y + .98 * q.k], z: 1.0, pose: "flat", palm: "away", aim: [.95, -.35, 0], pole: [.1, 1, .2] }, L: { at: [q.x + .55 * q.k, q.y + 1.25 * q.k], z: .1, pose: "flat", palm: "away", aim: [.9, -.3, 0], pole: [0, 1, 0] } });       // she stands at his side: the near arm lies across his coat
+// 27B-29 (28 Dec 2026, no false ending): the shadow the candle throws behind him does not stay his. It climbs the wall to the ceiling, bends over them, and its arms come down on both sides. u 0 = a man's shadow, 1 = all of it
+const wrongShadow = (u, t) => {
+  if (u <= 0) return ""; const e = (a, b) => seg(u, a, b), q = (A, B, v) => A.map((p, i) => [lerp(p[0], B[i][0], v), lerp(p[1], B[i][1], v)]), w = (i) => 7 * Math.sin(t * 1.7 + i * 1.9) * u;
+  const B = q([[700, 1250], [716, 1040], [722, 860], [716, 720], [700, 640], [690, 600]], [[690, 1250], [748, 940], [742, 560], [640, 300], [440, 262], [300, 470]], e(0, .8)), H = B[5];
+  const L = q([[716, 720], [640, 800], [600, 920], [590, 1010]], [[690, 420], [430, 660], [120, 690], [196, 930]], e(.2, 1)), Rr = q([[716, 720], [800, 800], [836, 920], [846, 1010]], [[740, 420], [985, 330], [930, 640], [1010, 840]], e(.2, 1));
+  const line = (P, W) => `<path d="${"M" + P.map((p, i) => `${f1(p[0] + (i > 1 ? w(i) : 0))} ${f1(p[1])}`).join("L")}" fill="none" stroke-width="${W}" stroke-linejoin="round" stroke-linecap="round"/>`, smooth = (P, W) => `<path d="${O(P.map((p, i) => [p[0] + (i > 1 ? w(i) : 0), p[1]]))}" fill="none" stroke-width="${W}" stroke-linecap="round"/>`;
+  const hx = H[0] + w(5), hy = H[1], tilt = lerp(0, -38, e(.2, .9)), boot = (p, i, f) => `<path transform="translate(${f1(p[0] + w(i))} ${f1(p[1])}) scale(${f} 1)" d="M-26 -34L26 -34L30 20Q70 26 74 52L-30 52Z" stroke="none"/>`;
+  return `<g opacity="${(.62 * seg(u, 0, .12)).toFixed(3)}" fill="#1b0f1c" stroke="#1b0f1c">${smooth(B, lerp(150, 104, u))}<g transform="translate(${f1(hx)} ${f1(hy)}) rotate(${f1(tilt)})" stroke="none"><ellipse rx="66" ry="84"/><path d="M-58 20Q-46 128 0 136Q46 128 58 20Z"/></g>${line(L, 46)}${line(Rr, 46)}${boot(L[3], 3, -1)}${boot(Rr[3], 3, 1)}</g>`;
+};
 FRAME.HUG = (s) => {
   const t = s.t, R = VN.kitchen("FROMDOOR", { t, open: s.open, nailLeft: false, stove: .3 * (1 - s.cold) }), as = { x: 440 + s.sway, y: 962, k: 162 }, LT = { from: [330, 1100], col: E.candlePool, a: .4 };
   const g = PP.hugAll({ t, x: 610, light: LT, dad: { expr: "joy", stance: 1.15, backToe: null, ...s.dad }, astrid: { ...as, yaw: 78, hands: arms(as), ...s.astrid }, mother: { x: 790 + s.come + s.sway, ...s.mother }, nils: { x: 879, hands: { L: { at: [690, 1306], z: .95, pose: "flat", palm: "away", aim: [-1, .1, .2], pole: [0, 1, .3] }, R: { at: [700, 1352], z: 1.0, pose: "flat", palm: "away", aim: [-1, .1, .1], pole: [.4, 1, .3] } }, ...s.nils } });
@@ -87,16 +96,16 @@ FRAME.HUG = (s) => {
   // the backward boot: its knot is on the far side, two loose ends come round the ankle from there
   const LC = [[[646, 1482], [626, 1486], [614, 1506], [617, 1534], [606 + 2 * hz(t, .4), 1562]], [[698, 1480], [722, 1484], [738, 1506], [735, 1538], [750 + 2 * hz(t, .4, 1), 1566]]].map((L) => { const e = L[4], q = L[3], v = Math.hypot(e[0] - q[0], e[1] - q[1]), n = [e[0] + (e[0] - q[0]) / v * 9, e[1] + (e[1] - q[1]) / v * 9]; return line(O(L), INK, 14) + line(O([e, n]), INK, 11) + line(O(L), M.lace, 7) + line(O(L.map(([x, y]) => [x - 1.5, y - 1])), M.laceL, 2.6); }), id = VD.uid("lc"), lace = LC.join(""), over = `<clipPath id="${id}"><rect x="713" y="1440" width="80" height="150"/></clipPath><g clip-path="url(#${id})">${LC[1]}</g>`;
   const patch = pool(676, 1580, 300, .5 * (1 - .6 * s.cold), 110) + fill(oval(690, 1586, 150, 34), E.flameCore, .3 * (1 - .7 * s.cold)) + contact({ x: 690, y: 1584, w: 170, h: 30, a: .5 });
-  return pushed(s.push, [620, 1260], R.back + R.table + R.things + patch + g.svg + `<clipPath id="${cl}"><rect x="400" y="1361" width="420" height="320"/></clipPath><g clip-path="url(#${cl})">${lace}${feet}${over}</g>` + R.front + R.light);
+  return pushed(s.push, [620, 1260], R.back + `<clipPath id="${cl}w"><rect x="-200" y="-200" width="1500" height="1462"/></clipPath><g clip-path="url(#${cl}w)">${wrongShadow(s.wrong ?? 0, t)}</g>` + R.table + R.things + patch + g.svg + `<clipPath id="${cl}"><rect x="400" y="1361" width="420" height="320"/></clipPath><g clip-path="url(#${cl})">${lace}${feet}${over}</g>` + R.front + R.light);
 };
 STATE[28] = (s, t, x) => {
   const sh = x.EV.doorShut[1] - x.t0, sw = 5 * hz(s, .36), tl = x.talk("L22", t);
-  return { t, push: 1.06 + .03 * seg(s, 0, 2.6), cold: 0, open: .3 * (1 - seg(s, sh - .3, sh)), sway: sw, come: 46 * (1 - seg(s, .1, .62)), dad: { lean: .9 * hz(s, .36), roll: 2 * hz(s, .36, -.5), pitch: 5, headYaw: tk(s, [[0, -16], [1.2, -10], [2.2, -4]]), look: tk(s, [[0, [-.4, .5]], [1.3, [-.1, .2]], [2.2, [.1, .1]]]), blink: 0 },
+  return { t, wrong: lerp(.1, .86, seg(s, .1, 2.3)), push: 1.06 + .03 * seg(s, 0, 2.6), cold: 0, open: .3 * (1 - seg(s, sh - .3, sh)), sway: sw, come: 46 * (1 - seg(s, .1, .62)), dad: { lean: .9 * hz(s, .36), roll: 2 * hz(s, .36, -.5), pitch: 5, headYaw: tk(s, [[0, -16], [1.2, -10], [2.2, -4]]), look: tk(s, [[0, [-.4, .5]], [1.3, [-.1, .2]], [2.2, [.1, .1]]]), blink: 0 },
     astrid: { headYaw: 66 + 3 * hz(s, .36, .4), roll: 3 + 2 * hz(s, .36), expr: "relief" }, mother: { expr: "smile", talk: tl, blink: tk(s, [[.5, 0], [.75, 1], [2.1, 1], [2.3, .9]]), roll: -6 + 2 * hz(s, .36, .3) }, nils: { roll: -8 + 4 * hz(s, .5), lean: -7 + 1.5 * hz(s, .5), expr: "joy" } };
 };
 STATE[29] = (s) => {
   const c = seg(s, .1, .9), st = 1 - seg(s, .1, .5), a = seg(s, .2, .5), m = seg(s, .5, .8), n = seg(s, .8, 1.1);
-  return { t: s + 2.5, push: 1.09 + .02 * seg(s, 0, 1.5), cold: c, open: 0, sway: 5 * hz(s + 2.5, .36) * st, come: 0, dad: { lean: .9 * hz(s + 2.5, .36) * st, roll: 2 * hz(s + 2.5, .36, -.5) * st, pitch: lerp(5, 0, seg(s, .9, 1.4)), headYaw: -4, look: [.1, .1], blink: 0, expr: ex(s, [[0, "joy"], [1.2, "blank"]], .2) },
+  return { t: s + 2.5, wrong: lerp(.86, 1, seg(s, 0, .8)), push: 1.09 + .02 * seg(s, 0, 1.5), cold: c, open: 0, sway: 5 * hz(s + 2.5, .36) * st, come: 0, dad: { lean: .9 * hz(s + 2.5, .36) * st, roll: 2 * hz(s + 2.5, .36, -.5) * st, pitch: lerp(5, 0, seg(s, .9, 1.4)), headYaw: -4, look: [.1, .1], blink: 0, expr: ex(s, [[0, "joy"], [1.2, "blank"]], .2) },
     astrid: { headYaw: lerp(66, 18, seg(s, .24, .5)), roll: 3 * (1 - a), look: [lerp(0, .1, seg(s, .16, .26)), -.1], expr: ex(s, [[0, "relief"], [.2, "listen"], [1, "afraid"]], .2) }, mother: { headYaw: lerp(-50, -8, seg(s, .56, .84)), roll: -6 * (1 - m), blink: 1 - seg(s, .46, .56), look: [0, 0], expr: ex(s, [[0, "smile"], [.5, "stare"], [1.1, "afraid"]], .2) }, nils: { headYaw: lerp(-26, 0, seg(s, .84, 1.06)), roll: -8 * (1 - n), lean: -7, look: [0, -.1], expr: ex(s, [[0, "joy"], [.8, "listen"]], .2) } };
 };
 

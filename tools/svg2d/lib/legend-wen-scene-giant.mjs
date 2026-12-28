@@ -10,7 +10,7 @@ import * as WX from "./legend-wen-props.mjs";
 import * as WO from "./legend-wen-outside.mjs";
 import * as B from "./folklore/cast/wendigo.mjs";
 import { dadHead, blinkAt as dadBlink } from "./folklore/cast/wen-dad-head.mjs";
-import { kid } from "./folklore/cast/wen-kids.mjs";
+import { kidHand, kid } from "./folklore/cast/wen-kids.mjs";
 import { blinkAt } from "./folklore/cast/wen-kids-heads.mjs";
 const { M, E, mix, lerp, clamp, hash, smoothPath } = WL, TAU = Math.PI * 2, r1 = (v) => Math.round(v * 10) / 10;
 export const SHOTS = [8, 24, 25, 26, 27, 28];
@@ -170,15 +170,17 @@ function s28(t, x) {
   if (x.framing === "A") {
     const S = WO.snowField({ t }), f = S.at.hollow, hu = rng(t, c.hug - 0.45, c.hug + 0.4), sq = ring(t, c.hug + 0.35, 1, 0.9, 2.4), nm = x.word(L, 0);
     const d = dad("hug", { x: f.x - 96, y: f.y + 60, k: 236, light: 1, t, u: hu, lean: 1.5 * sq + 0.7 * Math.sin(t * 1.5 - 0.3) }, { expr: { from: "dazed", to: "human", u: ss(t, nm - 0.3, nm + 0.2) }, look: [keys(t, [[nm - 0.5, -0.5], [nm - 0.2, 0.7]]), keys(t, [[nm - 0.5, 0.2], [nm - 0.2, -0.1]])], talk: x.talk(L, t), blink: dadBlink(t, 2) });
-    const n = d.b.at.neck, j = kid("josie", "hugged", { x: f.x + 214 + 5 * sq, y: f.y + 78, k: 187, sleeve: 0.8, t, flip: true, lean: 1.2 * Math.sin(t * 1.6), near: { grip: [n[0] - 60, n[1] + 84] }, far: { hide: true } }, { expr: "relieved", blink: blinkAt(t, 5) });
+    const n = d.b.at.neck, j = kid("josie", "hugged", { x: f.x + 214 + 5 * sq, y: f.y + 78, k: 187, sleeve: 0.8, cold: 0.45 + 0.55 * ss(t, x.f0 + 0.3, x.f0 + 1.5), t, flip: true, lean: 1.2 * Math.sin(t * 1.6), near: { grip: [n[0] - 60, n[1] + 84] }, far: { hide: true } }, { expr: "relieved", blink: blinkAt(t, 5) });
     return cam(S.back + d.body + d.under + j.svg + d.head + d.over + S.front, 1.02 + 0.045 * u, 540, 1000) + WO.powder(t, 0.35, { seed: 12, n: 40, v: 0.6 });
   }
   // 28B: her arm goes round BEHIND his neck, so his own hand has his chest to itself: it draws the wick down out of his lips in one slow pull and holds it, white on the red shirt
   const w0 = c.wick, S = WO.snowField({ t, hor: 760, second: false }), P = { x: 170, y: 2262, k: 430 }, m = B.dadBody("hug", { ...P, u: 1, t: x.f0 }).at.mouth, off = ease(rng(t, w0 - 0.1, w0 + 0.75)), g = [m[0] - 6 + 8 * off, m[1] + 74 + 290 * off];
   const d = dad("hug", { ...P, light: 1, t: x.f0, u: 1, lean: 0.35 * Math.sin((t - x.f0) * 1.6), near: { pose: "hold", grip: g, ang: -52, l: [lerp(0.62, 0.74, off), lerp(0.6, 0.7, off)], sw: [0.215, 0.18, 0.165, 0.16] }, far: { grip: [738, 1430], ang: 40, l: [0.72, 0.68] } }, { expr: { from: "human", to: "dazed", u: ss(t, w0 + 0.2, w0 + 0.7) }, look: [lerp(0.35, 0.05, off), lerp(0.1, 0.75, ss(t, w0 + 0.1, w0 + 0.5))], blink: dadBlink(t, 4) * (1 - ss(t, w0 - 0.4, w0 - 0.25) * (1 - ss(t, w0 + 0.9, w0 + 1.05))), dpitch: 5 * off });
   const j = kid("josie", "hugged", { x: P.x + 548, y: P.y + 55, k: 341, sleeve: 0, t, flip: true, near: { grip: [m[0] - 170, m[1] + 40], ang: 184, noPatch: 1 }, far: { hide: true } }, { expr: "relieved", plaitLen: 0.5 });
+  // her hand comes round his neck onto his shoulder, already the giant's grey (28 Dec 2026, no false ending: only we see it)
+  const grey = kidHand("flat", { x: 322, y: 985, ang: 146 + 1.5 * Math.sin(t * 1.6), side: -1, k: 341, size: 0.5, cold: 1 }).svg;
   const id = WL.uid("wk"), free = off > 0.5, W = WX.wick({ x: g[0] + 2, y: g[1] - 34, k: 50, ang: -84 }).svg, wick = free ? W : `<clipPath id="${id}"><path d="M0 ${m[1] + 14}H1080V1920H0Z"/></clipPath><g clip-path="url(#${id})">${W}</g>`;
-  return cam(`<g transform="translate(-16 0)">${S.back}</g>` + d.under + j.svg + d.body + d.head + wick + d.over, 1 + 0.04 * u, 430, 900) + WO.powder(t, 0.3, { seed: 14, n: 40, v: 0.6 });
+  return cam(`<g transform="translate(-16 0)">${S.back}</g>` + d.under + j.svg + d.body + grey + d.head + wick + d.over, 1 + 0.04 * u, 430, 900) + WO.powder(t, 0.3, { seed: 14, n: 40, v: 0.6 });
 }
 
 const DRAW = { 8: s8, 24: s24, 25: s25, 26: s26, 27: s27, 28: s28 };

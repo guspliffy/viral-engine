@@ -153,7 +153,7 @@ function stateOf(shot, t, x) {
     }
     case 24: {   // she walks, he is simply there
       const nr = seg(s, w("L23", "that") - 0.1, d), mk = lerp(232, 268, nr), mp = [lerp(772, 768, nr), lerp(655, 640, nr)];
-      return { f: "street", t, z: 1.02 + 0.03 * u, at: [560, 760], set: { go: 1000 * s }, man: { x: mp[0], y: mp[1], k: mk, expr: "still", idle: 0, beads: 1, look: [-0.5, 0.4], pitch: 4, pose: "stand" },   // no step: he glides behind her
+      return { f: "street", t, z: 1.02 + 0.03 * u, at: [560, 760], set: { go: 1000 * s }, man: { x: mp[0], y: mp[1], k: mk, expr: "still", porcelain: seg(s, w("L23", "warm.") - 0.15, w("L23", "warm.") + 0.55), idle: 0, beads: 1, look: [-0.5, 0.4], pitch: 4, pose: "stand" },   // no step: he glides behind her
         kid: { x: 440 + 7 * Math.sin(s * 5.6), y: 860 + 6 * Math.cos(s * 11.2), k: 290 + 10 * u, pose: "walk", step: s * 0.89, expr: "blissful", pitch: tk(s, [[0, 6], [1.2, -4], [d, 2]]), roll: tk(s, [[0, 3], [1.6, -5], [d, 2]]), beads: 1 }, coat: { sway: 0.05 * Math.sin(s * 5.6) }, breath: { t: s * 0.9 + 0.5, dir: [-1, -0.05] } };
     }
     case 25: {   // out of the dark into the edge of the light; it climbs
