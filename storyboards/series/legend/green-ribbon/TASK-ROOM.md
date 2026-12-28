@@ -1,0 +1,12 @@
+# The living room, then the road
+You are one of several coders of this film working side by side. OWN: `tools/svg2d/lib/legend-gr-room.mjs`, `legend-gr-road.mjs`, `legend-gr-props.mjs`, `legend-gr-set-proof.mjs`, out/legend-gr/set/. Never touch another legend-gr file: colours come from `legend-gr-look.mjs`; a colour it lacks is a constant in your own file.
+Read: design/DESIGN.md, SHOT-SPEC.md (rules, state table, all shots: which view each needs), `tools/svg2d/lib/folklore/finish.mjs` (dressSet, lightRoom, castShadow, motes), `tools/svg2d/lib/legend-pc-room.mjs` as an example of the craft.
+## Step A: the room (stop after it)
+Target: design/ref/s3-room.jpg and the background of k1-first-v2.jpg. MEASURE where chair, mirror, hallway, television and beams lie and write it into the file's head; yours within 3 percent.
+It should look like: one lived-in room at night where only the television is lit: cold blue-white from low in front lies on every edge that faces it, oxblood wallpaper with faded diamonds and mustard velvet with a woven leaf pattern sink into black, dark carved walnut, lace, rust red carpet with real pile, a wicker sewing basket, a wedding picture in a gold frame. Pattern and small worn places everywhere, hand-drawn lines that swell and thin.
+Wrong would be: flat rectangles, an even light, an empty wall, a pattern that lies on top like a sticker, any green at all, straight computer lines.
+Painted 200 px past every edge (the picture tips up to 14 degrees). In layers, so that people sit IN the chair, stand behind it, come out of the hallway. Television: moving snow, soft flicker, dark glass with a white dot, a reflection that a scene can fill. Views: whole room, chair near, from the chair up, hallway, mirror near (with a place for reflections), carpet low, from behind the chair. The scenes ask for a view by name.
+Show `out/legend-gr/set/room-beside.jpg`: painting left, yours right, at least 700 px each, and a sheet of all views.
+## Step B: dinner table, kitchen, road, props
+k2-table.jpg (lamp, cloth, two plates, brown and orange food), k3-kitchen-v2.jpg (door crack, window, moon), k8-road-v2.jpg (rain, car with TWO headlights, tin cans on strings, wet asphalt; no green grass: brown and blue-black), scissors open and shut 0..1, plates and glass that break and fly, bouquet with ribbon, wedding picture with room for two faces, ribbon that floats down.
+Show a sheet, each beside its painting. Report: files, known faults, every check you skipped or loosened and why.
