@@ -19,7 +19,7 @@ Colours, television night: cloth lit #c7b1a6, shadow #967d76, deep #6b5658, ligh
 3. Cloth with weight: it hangs from the shoulders, gathers at the belt, pulls towards the knot when somebody pulls.
 4. Breath asleep, slow; two pulls on the tie: collar and knot rise a finger's width, his chin lifts, shoulders follow a little late, hands on the chair arms stay.
 
-Standing (`ref/2`, k 195): belt middle 300,702, head centre 300,150, shoulders 105 and 520 at y 390, cuffs roll at the elbow y 620, his own right hand in the pocket at 158,800, left hand hanging to 430,975, shoe soles at y 1810. Arms 1.3 + 1.2 k.
+Standing (`ref/2`, k 195): belt middle 300,702, head centre 300,150, shoulders 125 and 495 at y 350, cuffs roll at the elbow y 620, his own right hand in the pocket at 158,800, left hand hanging to 430,975, shoe soles at y 1810. Arms 1.3 + 1.2 k.
 
 Reuse `nell/nell-rig.mjs`, `nell/nell-arms.mjs` and `nell/ink.mjs` (copy what must differ into files of his own beside `jack.mjs`; hers stay as they are). In the painting the chair hides him below y 1850 and left of the arm roll; Nell's head covers his right shoulder from x 460 to 600. The chest leans back to the left by about 12 degrees, the belt sits right of the neck.
 
