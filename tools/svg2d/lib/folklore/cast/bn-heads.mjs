@@ -229,3 +229,5 @@ export function castOf(o) {
 export const skinOf = (who, age = 0, sick = 0) => { const c = castOf({ who, age, sick }); return c.tones ?? tones(c.sk); };
 export function head(o) { return BH.head({ seed: 3, ...o, cast: castOf(o), X: expression(o.expr), dark: o.dark }); }
 void E; void op;
+// opt-in tools for the next film's heads (cast/dl-heads.mjs): hair as one mass, combed hair, plaits; nothing above changes without them
+export const HAIR_KIT = { mass, combed, plait, combOf, hangP, thinP, strokeP, lineP, dbl, freckles, gapTooth, CHILD, LADY, LUCA, HEM_B, HEM_L };

@@ -1,0 +1,102 @@
+{
+ "_about": "voice run 1: L<take><line>",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "K": {
+   "cast": "little-boy"
+  },
+  "T": {
+   "cast": "father"
+  },
+  "W": {
+   "cast": "woman"
+  },
+  "WX": {
+   "ref": "engine/voice/targets/vb-woman.wav",
+   "steps": 30
+  },
+  "TX": {
+   "ref": "engine/voice/targets/vb-father.wav",
+   "steps": 30
+  },
+  "J": {
+   "cast": "young-man"
+  }
+ },
+ "lines": [
+  [
+   "L515",
+   "N",
+   "Then maybe it really was James.",
+   "clear, wondering, natural pace"
+  ],
+  [
+   "L518",
+   "N",
+   "Nobody else had ever heard that.",
+   "clear, low, natural pace"
+  ],
+  [
+   "L534",
+   "N",
+   "Then the bubbles stopped. The knocking didn't.",
+   "quiet, final, plain"
+  ],
+  [
+   "L512",
+   "N",
+   "Only the living make bubbles. And he was listening.",
+   "clear, then lower and uneasy"
+  ],
+  [
+   "L531",
+   "K",
+   "Papa, look! But she makes bubbles!",
+   "a small boy, pleading, clear"
+  ],
+  [
+   "L529",
+   "N",
+   "If he opens, the sea takes everyone in the house.",
+   "a grave warning, clear"
+  ],
+  [
+   "L615",
+   "N",
+   "Then maybe it really was James.",
+   "clear, wondering, natural pace"
+  ],
+  [
+   "L618",
+   "N",
+   "Nobody else had ever heard that.",
+   "clear, low, natural pace"
+  ],
+  [
+   "L634",
+   "N",
+   "Then the bubbles stopped. The knocking didn't.",
+   "quiet, final, plain"
+  ],
+  [
+   "L612",
+   "N",
+   "Only the living make bubbles. And he was listening.",
+   "clear, then lower and uneasy"
+  ],
+  [
+   "L631",
+   "K",
+   "Papa, look! But she makes bubbles!",
+   "a small boy, pleading, clear"
+  ],
+  [
+   "L629",
+   "N",
+   "If he opens, the sea takes everyone in the house.",
+   "a grave warning, clear"
+  ]
+ ]
+}
