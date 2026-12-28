@@ -104,4 +104,4 @@
 - **"near":** the light on the wall has a visible oval edge at its upper left: fade it.
 
 ## Scene d, 29 Dec 00:10: DONE
-Armchair in "carpetLow" and the foot of 18 B are set right by the cloud (don't touch either). Left for the last look: captions of 16 B over the faces (cloud does it in board.mjs).
+Armchair in "carpetLow" and the foot of 18 B are set right by the cloud (don't touch either). Left for the last look: captions of 16 B: done in board.mjs (CAPY "16B").

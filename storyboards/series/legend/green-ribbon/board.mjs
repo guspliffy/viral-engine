@@ -90,10 +90,11 @@ export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
 function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.end + 1e-9) s = q; return s ?? ALL[ALL.length - 1]; }
 
 // ---------------------------------------------------------------- captions (upper third y 200-640; gold key accent, zero green)
-const CAPY = { 2: 225 };
+const CAPY = { 2: 225, "16B": 630 };
 const KEY = /^(tighter|slipped|darling|under|never|untie|tight|loosen|jack|finger's|width|married|secret|paris|bride|ribbon|guillotine|still|ended|touch|tie|nell|wedding|night|home|first|believe|pulled|two|hands|right)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
-const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
+const framingAt = (n, t) => { const f = (TIM.shots.find((q) => q.shot === n)?.framings ?? []).filter((q) => t >= q[1] - 1e-4).pop(); return f ? n + f[0] : n; };
+const optAt = (n, t) => { const y = CAPY[framingAt(n, t)] ?? CAPY[n]; return y ? { ...OPT, y } : OPT; };
 const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, ...TIM.shots.filter((q) => q.t0 >= LINE[ORDER[i]].end - 0.06).map((q) => q.t0));
 const lineAt = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; if (t >= ln.at - 0.04 && t < holdEnd(i)) k = ln; }); return k; };
 function phraseAt(t) { const ln = lineAt(t); if (!ln) return null; const u = t - ln.at; let pi = -1; for (let i = 0; i < ln.phrases.length; i++) if (u >= ln.phrases[i].at - 0.04) pi = i; return pi < 0 ? null : { ln, u, pi }; }
@@ -275,10 +276,10 @@ function body(time) {
   return { pic: `${head}${GR.defs()}${inner}`, shot: s.id, n: s.n };
 }
 
-export function parts(time) { const b = body(time), p = phraseAt(time); return { pic: b.pic, cap: p ? captionSvg(p.ln.phrases, p.u, optAt(shotAt(time).n)) : "", shot: b.shot, faces: [] }; }
+export function parts(time) { const b = body(time), p = phraseAt(time); return { pic: b.pic, cap: p ? captionSvg(p.ln.phrases, p.u, optAt(shotAt(time).n, time)) : "", shot: b.shot, faces: [] }; }
 export function probe(time) {
   const p = parts(time), q = phraseAt(time); let caption = null, captionLine = null;
-  if (SUBS.on && q && p.cap) { caption = capBox(q.ln.phrases[q.pi], optAt(shotAt(time).n).y); captionLine = q.ln.id; }
+  if (SUBS.on && q && p.cap) { caption = capBox(q.ln.phrases[q.pi], optAt(shotAt(time).n, time).y); captionLine = q.ln.id; }
   const talks = Object.fromEntries(ORDER.map((id) => [id, talk(id, time)]));
   return { shot: p.shot, faces: [], props: [], caption, captionLine, talks };
 }

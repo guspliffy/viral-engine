@@ -6,3 +6,4 @@ stagings of fist in 16B and foot in 18B (design/stage/d.mjs) handed to Gemini
 - SOUND: first run of Gemini's code stopped (16 of 49 sound names; 5 of them my own mistakes in the task). I swapped names in make-fx.py + gr-mix.mjs, rewrote the bare-foot block (3 recorded single steps), waltz in 25-26: bars 1-4 + 7 instead of 1-7 at double speed (pick= in play_waltz). Everything else Gemini's; passes at once: -14.2 LUFS, all hits within 10 ms, every line > 6 dB.
 - 22 A new staging s22a (torn tie on shirt) by me, given to Gemini
 - 29 Dec 00:10, changed by me (not Gemini): room view "carpetLow": the armchair floated on the wallpaper, 122 px lower (one number); shot 18 B: her foot moved with it, 105 px lower, and comes softly out of the chair's shadow instead of a cut edge.
+- 29 Dec: caption of 16 B set below the faces by me (board.mjs, CAPY per framing).
