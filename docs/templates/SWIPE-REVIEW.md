@@ -10,7 +10,8 @@ every spot where you would swipe away or stop caring. Ask these at every shot, a
 2. Ahead of the character: do I already know what the character is about to learn? That is dead time unless I see
    a danger she does not (then say what she should miss on screen).
 3. Stake: is what can be lost said aloud by ~30 % of the video? Name the line or say it is missing.
-4. Hope beats: does each hope carry real doubt for me, or do I already know it is false?
+4. Hope beats: does each hope carry real doubt for me, or do I already know it is false? And name every second where
+   the film feels over (a hug, a laugh, a morning, a closing line, a black screen) although more comes.
 5. Logic and time: can each action really happen in the time the shot gives (heating, walking, waking)? Does any
    object appear, vanish or change without a cause shown?
 6. Repeats: does any beat only confirm what I already know (a list of signs, a second explanation)?
