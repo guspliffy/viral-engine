@@ -1,0 +1,8 @@
+# Every finding looked at enlarged on limbgate --look sheets (28 Dec 2026).
+intended * ARM_SHORT * the shoulder sits under the straw cape and the arms are bent or come towards us: the seen part is short, the join to cape and hand is clean
+intended * ARM_RATIO * same: the logged shoulder is inside the cape, the elbow lies at its hem, sleeve and hand read as one arm
+intended S05 LEG_POP * the cut into the shot: he takes one step back
+intended S07 ARM_POP kenji.R one quick pull of the knife out of the belt
+intended S17 ARM_POP * he runs: arms swing fast, first frame after the cut
+intended S17 ELBOW_FLIP * running from behind: the elbow stays outside, the swing passes the straight arm
+intended S17 LEG_POP * he runs, 1.85 strides a second

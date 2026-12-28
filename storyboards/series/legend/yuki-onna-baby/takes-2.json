@@ -1,0 +1,178 @@
+{
+ "_about": "second run: Papa inside a longer sentence, cut out afterwards",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "H": {
+   "cast": "little-girl"
+  },
+  "G": {
+   "cast": "girl"
+  }
+ },
+ "lines": [
+  [
+   "L514",
+   "H",
+   "It's so dark out here. Papa! Papa, I'm over here!",
+   ""
+  ],
+  [
+   "L614",
+   "H",
+   "It's so dark out here. Papa! Papa, I'm over here!",
+   ""
+  ],
+  [
+   "L714",
+   "G",
+   "It's so dark out here. Papa! Papa, I'm over here!",
+   ""
+  ],
+  [
+   "L814",
+   "G",
+   "It's so dark out here. Papa! Papa, I'm over here!",
+   ""
+  ],
+  [
+   "L516",
+   "H",
+   "I can't feel my feet anymore. Papa, I'm so cold! Please come and get me.",
+   ""
+  ],
+  [
+   "L616",
+   "H",
+   "I can't feel my feet anymore. Papa, I'm so cold! Please come and get me.",
+   ""
+  ],
+  [
+   "L716",
+   "G",
+   "I can't feel my feet anymore. Papa, I'm so cold! Please come and get me.",
+   ""
+  ],
+  [
+   "L816",
+   "G",
+   "I can't feel my feet anymore. Papa, I'm so cold! Please come and get me.",
+   ""
+  ],
+  [
+   "L519",
+   "H",
+   "I am right here. Papa. I am right here, Papa.",
+   ""
+  ],
+  [
+   "L619",
+   "H",
+   "I am right here. Papa. I am right here, Papa.",
+   ""
+  ],
+  [
+   "L719",
+   "G",
+   "I am right here. Papa. I am right here, Papa.",
+   ""
+  ],
+  [
+   "L819",
+   "G",
+   "I am right here. Papa. I am right here, Papa.",
+   ""
+  ],
+  [
+   "L528",
+   "H",
+   "I walked all the way home. Papa? Papa, are you there?",
+   ""
+  ],
+  [
+   "L628",
+   "H",
+   "I walked all the way home. Papa? Papa, are you there?",
+   ""
+  ],
+  [
+   "L728",
+   "G",
+   "I walked all the way home. Papa? Papa, are you there?",
+   ""
+  ],
+  [
+   "L828",
+   "G",
+   "I walked all the way home. Papa? Papa, are you there?",
+   ""
+  ],
+  [
+   "L520",
+   "H",
+   "Papa. Papa. Papa. Can you hear me, Papa?",
+   ""
+  ],
+  [
+   "L720",
+   "G",
+   "Papa. Papa. Papa. Can you hear me, Papa?",
+   ""
+  ],
+  [
+   "L513",
+   "N",
+   "He hummed Hana's song. And the baby stopped crying.",
+   ""
+  ],
+  [
+   "L613",
+   "N",
+   "He hummed Hana's song. And the baby stopped crying.",
+   ""
+  ],
+  [
+   "L523",
+   "N",
+   "Every year, on that night, he came back.",
+   ""
+  ],
+  [
+   "L623",
+   "N",
+   "Every year, on that night, he came back.",
+   ""
+  ],
+  [
+   "L524",
+   "N",
+   "And held out his arms.",
+   ""
+  ],
+  [
+   "L624",
+   "N",
+   "And held out his arms.",
+   ""
+  ],
+  [
+   "L527",
+   "N",
+   "He held on until morning.",
+   ""
+  ],
+  [
+   "L627",
+   "N",
+   "He held on until morning.",
+   ""
+  ],
+  [
+   "L724",
+   "N",
+   "Every year, on that night, he came back. And held out his arms.",
+   ""
+  ]
+ ]
+}
