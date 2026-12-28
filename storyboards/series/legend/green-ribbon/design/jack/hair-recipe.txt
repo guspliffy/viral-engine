@@ -1,0 +1,72 @@
+// RECIPE, tried out by the build thread, not imported by the film: build it into tools/svg2d/lib/legend-gr-jack2.mjs in place of HAIR_SPECS, lockPts3D and jackHair.
+// ---------- Jack's hair: big soft clumps, nodes [x, y, z, w] in head heights (x = picture right from the front, y down, z towards us)
+const HEM_J = [[0, -.335], [25, -.33], [40, -.29], [50, -.21], [58, -.10], [70, -.03], [84, -.06], [98, -.03], [108, .12], [125, .24], [150, .29], [180, .30]];
+const CL = [
+ // top waves, from the parting (+.13,-.34) over the crest to his right (picture left)
+ { id: "T1", t: 1, p: [[.15,-.33,.34,.05],[.17,-.46,.24,.12],[.05,-.55,.12,.16],[-.13,-.53,.06,.17],[-.30,-.47,.02,.15],[-.42,-.40,-.02,.10],[-.485,-.35,-.04,.03]] },
+ { id: "T2", t: 2, p: [[.13,-.34,.37,.05],[.10,-.45,.33,.12],[-.03,-.48,.29,.15],[-.18,-.41,.24,.15],[-.34,-.33,.17,.13],[-.49,-.29,.10,.08],[-.60,-.335,.06,.02]] },
+ { id: "T3", t: 1, p: [[.05,-.42,.37,.05],[-.06,-.42,.36,.12],[-.18,-.33,.32,.14],[-.33,-.25,.25,.14],[-.49,-.20,.16,.12],[-.59,-.12,.10,.07],[-.625,-.02,.07,.015]] },
+ { id: "T4", t: 2, p: [[.02,-.40,.40,.05],[-.06,-.37,.40,.09],[-.13,-.28,.37,.11],[-.25,-.20,.29,.115],[-.40,-.15,.17,.10],[-.51,-.07,.08,.075],[-.565,.03,.04,.02]] },
+ { id: "T5", t: 1, p: [[.01,-.39,.41,.03],[-.05,-.33,.42,.06],[-.08,-.25,.42,.06],[-.115,-.18,.41,.045],[-.16,-.13,.40,.015]] },
+ { id: "T6", t: 0, p: [[-.22,-.25,.28,.06],[-.33,-.18,.20,.11],[-.43,-.09,.12,.12],[-.485,.0,.06,.085],[-.55,.07,.02,.02]] },
+ // his left (picture right)
+ { id: "L1", t: 1, p: [[.14,-.33,.35,.05],[.23,-.42,.26,.12],[.35,-.38,.16,.14],[.43,-.27,.10,.13],[.485,-.14,.07,.09],[.47,-.03,.06,.02]] },
+ { id: "L2", t: 2, p: [[.15,-.33,.38,.05],[.25,-.35,.32,.09],[.35,-.27,.21,.115],[.42,-.16,.12,.105],[.455,-.03,.05,.07],[.43,.05,.03,.02]] },
+ { id: "L3", t: 1, p: [[.19,-.32,.37,.04],[.27,-.27,.31,.07],[.335,-.17,.22,.085],[.39,-.06,.12,.08],[.41,.03,.06,.055],[.385,.10,.03,.02]] },
+ { id: "L4", t: 0, p: [[.31,-.20,.24,.04],[.345,-.09,.18,.055],[.355,.02,.135,.055],[.35,.10,.11,.04],[.335,.17,.10,.015]] },
+ { id: "R4", t: 0, p: [[-.32,-.20,.23,.04],[-.35,-.09,.17,.055],[-.355,.02,.13,.055],[-.35,.10,.11,.04],[-.335,.17,.10,.015]] },
+ // crown, runs back from the parting
+ { id: "K1", t: 1, m: 1, p: [[-.02,-.49,.22,.05],[-.10,-.535,.08,.15],[-.19,-.51,-.07,.18],[-.28,-.42,-.21,.16],[-.33,-.30,-.31,.09],[-.37,-.22,-.37,.02]] },
+ // sides: over and behind the ear, running back and down, hooked ends
+ { id: "S1", t: 1, m: 1, p: [[-.30,-.38,.14,.05],[-.40,-.30,.03,.13],[-.44,-.19,-.10,.15],[-.445,-.06,-.21,.14],[-.44,.05,-.30,.09],[-.46,.12,-.37,.02]] },
+ { id: "S2", t: 2, m: 1, p: [[-.26,-.43,.02,.05],[-.36,-.36,-.11,.14],[-.39,-.23,-.25,.16],[-.375,-.09,-.35,.14],[-.35,.03,-.42,.09],[-.37,.10,-.48,.02]] },
+ { id: "S3", t: 0, m: 1, p: [[-.41,-.12,-.04,.05],[-.42,-.03,-.13,.10],[-.41,.08,-.18,.12],[-.385,.18,-.20,.085],[-.41,.26,-.23,.02]] },
+ { id: "S4", t: 1, m: 1, p: [[-.40,-.06,-.18,.05],[-.385,.05,-.25,.12],[-.34,.16,-.28,.12],[-.30,.25,-.28,.08],[-.32,.33,-.31,.02]] },
+ // back: from the whorl
+ { id: "B1", t: 1, m: 1, p: [[-.05,-.51,-.12,.05],[-.17,-.47,-.24,.14],[-.27,-.35,-.37,.17],[-.30,-.20,-.45,.17],[-.26,-.06,-.48,.11],[-.28,.04,-.51,.03]] },
+ { id: "B2", t: 2, p: [[.0,-.51,-.14,.05],[-.05,-.46,-.30,.15],[-.12,-.32,-.45,.18],[-.10,-.16,-.51,.17],[-.03,-.02,-.51,.12],[-.05,.09,-.52,.03]] },
+ { id: "B3", t: 1, p: [[.02,-.51,-.14,.05],[.09,-.45,-.30,.15],[.12,-.30,-.45,.18],[.17,-.14,-.50,.16],[.14,.0,-.50,.11],[.18,.08,-.51,.03]] },
+ { id: "N1", t: 0, m: 1, p: [[-.28,-.08,-.41,.06],[-.28,.04,-.41,.14],[-.23,.15,-.37,.13],[-.21,.24,-.32,.08],[-.25,.31,-.31,.02]] },
+ { id: "N2", t: 1, m: 1, p: [[-.15,-.04,-.48,.06],[-.13,.07,-.45,.15],[-.08,.18,-.39,.13],[-.10,.27,-.33,.08],[-.06,.34,-.31,.02]] },
+ { id: "N3", t: 2, p: [[.03,-.02,-.49,.06],[.05,.08,-.46,.13],[.0,.20,-.39,.11],[.03,.28,-.33,.07],[-.01,.35,-.31,.02]] },
+];
+const CLUMPS = CL.flatMap((q) => q.m ? [q, { ...q, id: q.id + "m", p: q.p.map(([x, y, z, w]) => [-x, y + .012, z, w]) }] : [q]);
+function clump(P, W, k, col, seed, small, rim, lt) {
+  // dense centre line (Catmull-Rom) with widths, then edges
+  const Q = [], n = P.length - 1;
+  for (let i = 0; i < n; i++) for (let j = 0; j < 6; j++) {
+    const u = j / 6, g = (f) => { const a = f(Math.max(0, i - 1)), b = f(i), c = f(i + 1), d = f(Math.min(n, i + 2)); return .5 * (2 * b + (c - a) * u + (2 * a - 5 * b + 4 * c - d) * u * u + (3 * b - a - 3 * c + d) * u * u * u); };
+    Q.push([g((q) => P[q][0]), g((q) => P[q][1]), Math.max(.004, g((q) => W[q]))]);
+  }
+  Q.push([P[n][0], P[n][1], .001]);
+  Q.forEach((q, i) => { const u = i / (Q.length - 1); q[2] *= Math.sqrt(Math.min(1, u / .07 + .02)) * Math.min(1, Math.pow((1 - u) / .16, .8)); });
+  const E = (off) => Q.map((q, i) => { const a = Q[Math.max(0, i - 1)], b = Q[Math.min(Q.length - 1, i + 1)], L = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [q[0] - (b[1] - a[1]) / L * off * q[2] * k * .5, q[1] + (b[0] - a[0]) / L * off * q[2] * k * .5]; });
+  const poly = (A, B) => "M" + [...A, ...B.slice().reverse()].map((p) => R1(p[0]) + " " + R1(p[1])).join("L") + "Z";
+  const sm2 = (A) => curve(A.filter((_, i) => i % 2 === 0 || i === A.length - 1), [], false);
+  const top = E(1), bot = E(-1), d = poly(top, bot), up = top.reduce((s, p) => s + p[1] * 1 + p[0] * -lt * .35, 0) < bot.reduce((s, p) => s + p[1] + p[0] * -lt * .35, 0) ? 1 : -1;
+  const N = Q.length, cut = (A, a, b) => A.slice(Math.round(a * N), Math.round(b * N));
+  const band = (o1, o2, a, b, f) => { const A = cut(E(o1 * up), a, b), B = cut(E(o2 * up), a, b), M = A.length; return `<path d="${poly(A, B.map((p, i) => { const t = Math.sin(Math.PI * i / (M - 1)); return [lerp(A[i][0], p[0], t), lerp(A[i][1], p[1], t)]; }))}" fill="${f}"/>`; };
+  const ow = Math.max(1.6, .0085 * k);
+  let s = `<path d="${d}" fill="${col.f}" stroke="${CREV}" stroke-width="${R1(ow * 2)}" stroke-linejoin="round" paint-order="stroke"/>`;
+  s += band(-1, -.25, .12, .98, col.d) + band(.78, .30, .16, .62 + .1 * hash(seed), col.l);
+  const line = (o, a, b, w) => { const L = cut(E(o * up), a, b); return brush(L, L.map((_, i) => w * Math.sin(Math.PI * (.12 + .88 * i / (L.length - 1)))), CREV, .85); };
+  s += line(.12, .10, .80, ow * .8);
+  if (!small) s += line(-.45, .28, .95, ow * .65) + line(.52, .35, .74, ow * .5);
+  if (rim) s += `<path d="${sm2(cut(up > 0 ? E(.9) : E(-.9), .2, .8))}" fill="none" stroke="${rim}" stroke-width="${R1(ow * .8)}" stroke-linecap="round" opacity=".55"/>`;
+  return s;
+}
+function jackHair(env, state) {
+  const { C, k, a, at3, P3, tR, capOf, hemOf, lt, lag, t, o } = env; state.env = env;
+  const col = env.c.hairPal, hem = hemOf(HEM_J), small = k < 220;
+  const mixes = [{ f: mix(col.f, col.d, .45), d: mix(col.d, CREV, .25), l: mix(col.f, col.d, .1) }, { f: mix(col.f, col.d, .12), d: mix(col.d, col.f, .12), l: mix(col.f, col.l, .55) }, { f: mix(col.f, col.l, .22), d: mix(col.d, col.f, .3), l: mix(col.f, col.l, .95) }];
+  const it = CLUMPS.map((q, i) => { const n = q.p.length - 1, P = q.p.map(([x, y, z], j) => { const p = P3(x, y, z), u = j / n; return [p[0] + lag * u * u * k, p[1] + .002 * Math.sin(t * 1.3 + i) * u * u * k, p[2]]; });
+    const z = P.reduce((s, p) => s + p[2], 0) / P.length; return { q, z, s: clump(P, q.p.map((p) => p[3]), k, mixes[q.t], 7 + i, small, null, lt) }; }).sort((x, y) => x.z - y.z);
+  const cap = capOf(hem, .01), capS = `<path d="${cap}" fill="${mix(col.f, col.d, .75)}" stroke="${CREV}" stroke-width="${R1(.012 * k)}" stroke-linejoin="round"/>`;
+  const out = { back: "", mid: "", front: "", top: "", shade: "" };
+  const far = it.filter((x) => x.z < -.06).map((x) => x.s).join(""), near = it.filter((x) => x.z >= -.06).map((x) => x.s).join("");
+  out.mid = far + "<!--jm-->" + (typeof jackUnderJaw === "function" ? jackUnderJaw(env) : "");
+  out.front = "<!--jf-->" + jackNose(env, state) + capS; out.top = near;
+  out.shade = a < 100 ? fillP(curve([...Array.from({ length: 11 }, (_, i) => { const th = clamp(lerp(-74, 74, i / 10), tR - 180, tR); return at3(th, hem(th) + .024, -.02); }), ...Array.from({ length: 11 }, (_, i) => at3(clamp(lerp(74, -74, i / 10), tR - 180, tR), -.42))], [0, 10, 11, 21]), C.s, .38) : "";
+  return out;
+}
+

@@ -1,68 +1,51 @@
-// The Green Ribbon: JACK'S HEAD (built on br-heads.mjs face engine).
-// Exports: head, JACK_EXPR, JACK_MOODS, JACK_PAL, moodPal, castOf, skinOf
+// The Green Ribbon: JACK'S HEAD (built on br-heads.mjs face engine + tress.mjs hair locks).
+// Exports: blinkAt, JACK_MOODS, moodPal, JACK_PAL, JACK_EXPR, expression, castOf, skinOf, head
 import * as GR from "./legend-gr-look.mjs";
 import * as BH from "./folklore/cast/br-heads.mjs";
+import { lock as tressLock } from "./legend-gr-nell/tress.mjs";
 
 const { INK, lerp, clamp, hash, mix } = GR;
-const { curve, fillP, oval, brush, brushD, sm, KIT, B0, BR_EXPR } = BH;
-const { thin, clip, meanZ, MAN, nrm, wrap, L2 } = KIT;
-const D2R = Math.PI / 180;
+const { curve, fillP, oval, brush, sm, KIT, B0, BR_EXPR } = BH;
+const { thin, clip, meanZ, MAN, wrap, L2 } = KIT;
+const D2R = Math.PI / 180, CREV = "#1a1016";
 const R1 = (v) => { const q = Math.round(v * 10) / 10; return Object.is(q, -0) ? 0 : q; };
+const R4 = (v) => Math.round(v * 10000) / 10000;
+const lineP = (P) => curve(P, [], false);
+const strokeP = (d, c, w, op = 1) => (d ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${R1(w)}" stroke-linecap="round"${op < 1 ? ` opacity="${R1(op)}"` : ""}/>` : "");
 
 export const blinkAt = BH.blinkAt;
 
-// ONE set of colour constants for head and body across all 4 moods of this film (warm skin in all of them)
 export const JACK_MOODS = {
   morning: {
-    skin: { f: "#eba579", s: "#bf7852", l: "#f6c69e" },
-    iris: "#432d21", brow: "#231512", rim: null,
-    hair: { f: "#522d29", d: "#2c1917", l: "#7a4938" },
-    shirt: { f: "#ead8be", d: "#bfa688", l: "#f6ead8", rim: null },
-    trouser: { f: "#5c3b2c", d: "#392219", l: "#7d533f" },
-    belt: { f: "#2d1a14", d: "#1a0f0c", l: "#4a2e23", buckle: "#c99c46" },
-    sock: { f: "#3c2f2d", d: "#221a1a" },
-    shoe: { f: "#3c2219", d: "#22120e", l: "#5e392b", sole: "#180f0d" },
-    suit: { f: "#221e24", d: "#121016", l: "#3b3540", wet: null },
-    ring: { f: "#d8a848", l: "#fae094", s: "#886020" },
+    skin: { f: "#eba579", s: "#bf7852", l: "#f6c69e" }, iris: "#432d21", brow: "#231512", rim: null,
+    hair: { f: "#522d29", d: "#2c1917", l: "#7a4938" }, shirt: { f: "#ead8be", d: "#bfa688", l: "#f6ead8", rim: null },
+    trouser: { f: "#5c3b2c", d: "#392219", l: "#7d533f" }, belt: { f: "#2d1a14", d: "#1a0f0c", l: "#4a2e23", buckle: "#c99c46" },
+    sock: { f: "#3c2f2d", d: "#221a1a" }, shoe: { f: "#3c2219", d: "#22120e", l: "#5e392b", sole: "#180f0d" },
+    suit: { f: "#221e24", d: "#121016", l: "#3b3540", wet: null }, ring: { f: "#d8a848", l: "#fae094", s: "#886020" },
     tie: { f: "#264632", d: "#162c1e", l: "#3b654a" },
   },
   tv: {
-    skin: { f: "#c78e7b", s: "#926054", l: "#d9a998" },
-    iris: "#3b261d", brow: "#211414", rim: "#8eb0d6",
-    hair: { f: "#522d29", d: "#2b191a", l: "#76463b" },
-    shirt: { f: "#b49f9c", d: "#6c5b6a", l: "#cec0c2", rim: "#8eb0d8" },
-    trouser: { f: "#492c24", d: "#241413", l: "#684234" },
-    belt: { f: "#291713", d: "#150c0b", l: "#422820", buckle: "#c29242" },
-    sock: { f: "#3c3236", d: "#221b20" },
-    shoe: { f: "#39221c", d: "#1f110f", l: "#5a362c", sole: "#150e0e" },
-    suit: { f: "#211e26", d: "#100e16", l: "#3a3544", wet: null },
-    ring: { f: "#d8a446", l: "#fae094", s: "#885d1e" },
+    skin: { f: "#c78e7b", s: "#926054", l: "#d9a998" }, iris: "#3b261d", brow: "#211414", rim: "#8eb0d6",
+    hair: { f: "#522d29", d: "#2b191a", l: "#76463b" }, shirt: { f: "#b49f9c", d: "#6c5b6a", l: "#cec0c2", rim: "#8eb0d8" },
+    trouser: { f: "#492c24", d: "#241413", l: "#684234" }, belt: { f: "#291713", d: "#150c0b", l: "#422820", buckle: "#c29242" },
+    sock: { f: "#3c3236", d: "#221b20" }, shoe: { f: "#39221c", d: "#1f110f", l: "#5a362c", sole: "#150e0e" },
+    suit: { f: "#211e26", d: "#100e16", l: "#3a3544", wet: null }, ring: { f: "#d8a446", l: "#fae094", s: "#885d1e" },
     tie: { f: "#224835", d: "#122a1e", l: "#36694e" },
   },
   dinner: {
-    skin: { f: "#e59d6e", s: "#b36c45", l: "#f6c192" },
-    iris: "#422a1e", brow: "#231410", rim: "#f5ba6e",
-    hair: { f: "#542c24", d: "#2c1714", l: "#7e4a34" },
-    shirt: { f: "#e8cfa9", d: "#b4916a", l: "#f7e6c9", rim: "#f5c47c" },
-    trouser: { f: "#5a3827", d: "#361f16", l: "#7b4f39" },
-    belt: { f: "#2e1a13", d: "#1a0e0a", l: "#4b2c20", buckle: "#d4a044" },
-    sock: { f: "#3b2c27", d: "#221816" },
-    shoe: { f: "#3a2117", d: "#20110c", l: "#5b3626", sole: "#170e0b" },
-    suit: { f: "#231e21", d: "#131013", l: "#3c3438", wet: null },
-    ring: { f: "#dfa842", l: "#fbe294", s: "#8a5e1a" },
+    skin: { f: "#e59d6e", s: "#b36c45", l: "#f6c192" }, iris: "#422a1e", brow: "#231410", rim: "#f5ba6e",
+    hair: { f: "#542c24", d: "#2c1714", l: "#7e4a34" }, shirt: { f: "#e8cfa9", d: "#b4916a", l: "#f7e6c9", rim: "#f5c47c" },
+    trouser: { f: "#5a3827", d: "#361f16", l: "#7b4f39" }, belt: { f: "#2e1a13", d: "#1a0e0a", l: "#4b2c20", buckle: "#d4a044" },
+    sock: { f: "#3b2c27", d: "#221816" }, shoe: { f: "#3a2117", d: "#20110c", l: "#5b3626", sole: "#170e0b" },
+    suit: { f: "#231e21", d: "#131013", l: "#3c3438", wet: null }, ring: { f: "#dfa842", l: "#fbe294", s: "#8a5e1a" },
     tie: { f: "#25442e", d: "#152a1b", l: "#386244" },
   },
   road: {
-    skin: { f: "#c89179", s: "#8e5d4e", l: "#ddb099" },
-    iris: "#39251e", brow: "#201313", rim: "#c8d6e6",
-    hair: { f: "#4a2926", d: "#251516", l: "#6e4238" },
-    shirt: { f: "#d2c0b0", d: "#8a7870", l: "#ebe0d4", rim: "#d4dee8" },
-    trouser: { f: "#27252d", d: "#131218", l: "#42404c" },
-    belt: { f: "#1a171c", d: "#0e0c10", l: "#2e2a32", buckle: "#b89652" },
-    sock: { f: "#222026", d: "#121016" },
-    shoe: { f: "#201a1b", d: "#100d0e", l: "#3e363a", sole: "#0e0c0d" },
-    suit: { f: "#2b2a32", d: "#15141c", l: "#4c4c5a", wet: "#a8b6c8" },
-    ring: { f: "#d9a644", l: "#fae298", s: "#875c1c" },
+    skin: { f: "#c89179", s: "#8e5d4e", l: "#ddb099" }, iris: "#39251e", brow: "#201313", rim: "#c8d6e6",
+    hair: { f: "#4a2926", d: "#251516", l: "#6e4238" }, shirt: { f: "#d2c0b0", d: "#8a7870", l: "#ebe0d4", rim: "#d4dee8" },
+    trouser: { f: "#27252d", d: "#131218", l: "#42404c" }, belt: { f: "#1a171c", d: "#0e0c10", l: "#2e2a32", buckle: "#b89652" },
+    sock: { f: "#222026", d: "#121016" }, shoe: { f: "#201a1b", d: "#100d0e", l: "#3e363a", sole: "#0e0c0d" },
+    suit: { f: "#2b2a32", d: "#15141c", l: "#4c4c5a", wet: "#a8b6c8" }, ring: { f: "#d9a644", l: "#fae298", s: "#875c1c" },
     tie: { f: "#1f4732", d: "#11281c", l: "#34664a" },
   },
 };
@@ -100,6 +83,14 @@ export const expression = (q) => {
   return { ...expression(q.name ?? "warm"), ...q };
 };
 
+// Smooth pitch-back factor: 0 for pitch >= 0, 1.0 at pitch -15, ~1.71 at pitch -30 (continuous, no break)
+const pBackOf = (pitch = 0) => {
+  const p = clamp(-(pitch ?? 0), 0, 30);
+  if (p <= 0) return 0;
+  const r = Math.sin(p * D2R) / Math.sin(15 * D2R);
+  return r / (1 + .14 * Math.max(0, r - 1));
+};
+
 const full = (H) => H.concat([[-H[9][0], H[9][1]], [-H[7][0], H[7][1]], [-H[4][0], H[4][1]], [-H[2][0], H[2][1]], [-H[0][0], H[0][1]]]);
 const JACK_NOSE_KEY = [
   [[-.028, -.11], [-.024, .035], [-.052, .148], [-.046, .186], [0, .204], [.046, .186], [.052, .148], [.024, .035], [.028, -.11]],
@@ -115,236 +106,306 @@ const JACK_EYES = {
 const NULL_NOSE = JACK_NOSE_KEY.map((T) => Array(9).fill(T[4]));
 const NULL_BROW = { o: [0, 0], m: [0, 0], i: [0, 0], w: 0 };
 
+const BASE_SKIN = [
+  full([[.18, -.35], [.268, -.255], [.288, -.11], [.282, .0], [.284, .085], [.272, .185], [.256, .275], [.232, .352], [.15, .448], [.076, .506], [0, .515]]),
+  [[.254, -.31], [.328, -.25], [.344, -.13], [.32, -.02], [.334, .075], [.322, .17], [.308, .265], [.292, .344], [.264, .426], [.202, .494], [.108, .518], [-.048, .472], [-.172, .37], [-.21, .165], [-.194, -.06], [-.05, -.31]],
+  [[.24, -.32], [.316, -.28], [.354, -.145], [.328, -.045], [.324, .075], [.328, .18], [.348, .244], [.33, .298], [.34, .356], [.33, .454], [.236, .514], [.078, .47], [-.042, .376], [-.076, .175], [-.048, -.05], [.06, -.32]],
+  [[.16, -.34], [.2, -.2], [.2, -.08], [.19, 0], [.18, .05], [.16, .08], [.14, .1], [.12, .11], [.1, .11], [.08, .1], [.06, .08], [.05, .05], [.05, 0], [.06, -.08], [.08, -.18], [.12, -.34]],
+  MAN.skin[4],
+];
+
+// 3D pitch-back jaw/chin projection so chin thrusts forward along sin(yaw) and jaw hits exact painting path (point 7)
+const PITCH_SKIN_D = {
+  0: { 8: [0, -.018], 9: [0, -.024], 10: [0, -.028], 11: [0, -.024], 12: [0, -.008] },
+  1: { 5: [.024, -.01], 6: [.042, -.015], 7: [.068, -.018], 8: [.105, -.028], 9: [.165, -.044], 10: [.245, -.036], 11: [.102, -.022], 12: [.078, .048], 13: [.082, .142] },
+  2: { 5: [.028, -.01], 6: [.048, -.015], 7: [.078, -.018], 8: [.125, -.032], 9: [.195, -.048], 10: [.272, -.042], 11: [.122, -.025], 12: [.09, .045], 13: [.088, .125] },
+};
+function skinForPitch(pEff) {
+  if (pEff <= 0) return BASE_SKIN;
+  return BASE_SKIN.map((K, ki) => {
+    const D = PITCH_SKIN_D[ki];
+    if (!D) return K;
+    return K.map(([x, y], i) => (D[i] ? [x + D[i][0] * pEff, y + D[i][1] * pEff] : [x, y]));
+  });
+}
+
 const JACK_G = {
-  ...MAN,
-  skin: [
-    full([[.18, -.35], [.268, -.255], [.288, -.11], [.282, .0], [.284, .085], [.272, .185], [.256, .275], [.232, .352], [.15, .448], [.076, .506], [0, .515]]),
-    [[.254, -.31], [.328, -.25], [.344, -.13], [.32, -.02], [.334, .075], [.322, .17], [.308, .265], [.292, .344], [.264, .426], [.202, .494], [.108, .518], [-.048, .472], [-.172, .37], [-.21, .165], [-.194, -.06], [-.05, -.31]],
-    [[.24, -.32], [.316, -.28], [.354, -.145], [.328, -.045], [.324, .075], [.328, .18], [.348, .244], [.33, .298], [.34, .356], [.33, .454], [.236, .514], [.078, .47], [-.042, .376], [-.076, .175], [-.048, -.05], [.06, -.32]],
-    // Back-3/4 (yaw 130) & back (yaw 180) tucked strictly inside hair envelope so no see-through half circles protrude beside the neck from behind
-    [[.16, -.34], [.20, -.2], [.20, -.08], [.19, .0], [.18, .05], [.16, .08], [.14, .10], [.12, .11], [.10, .11], [.08, .10], [.06, .08], [.05, .05], [.05, .0], [.06, -.08], [.08, -.18], [.12, -.34]],
-    MAN.skin[4],
-  ],
-  ...JACK_EYES, nose: NULL_NOSE,
+  ...MAN, skin: BASE_SKIN, ...JACK_EYES, nose: NULL_NOSE,
   mouth: [[0, .29, .128, .128], [.21, .292, .112, .076], [.326, .28, .092, .012], [.36, .282, .02, .01], [.3, .282, .02, .01]],
   lips: [.011, .021],
   ear: [[-.314, .108, .96], [-.258, .148, 1.08], [-.06, .095, 1.1], [.15, .09, 1.02], [.34, .09, .9]],
   earR: .084, browY: -.106, brow: NULL_BROW, irisR: .046, lash: .019, neckW: .154, RF: .325,
 };
-// When shut/blink >= 0.95: place dummy eyes outside face clip (y = -2) so br-heads draws zero tiny dark specks/lid slivers above closed eyes
-const JACK_G_SHUT = {
-  ...JACK_G,
-  eyeN: JACK_EYES.eyeN.map(([x, , , , pr]) => [x, -2, 1e-4, 0, pr]),
-  eyeF: JACK_EYES.eyeF.map(([x, , , , pr]) => [x, -2, 1e-4, 0, pr]),
-  lash: 0,
+const buildG = (shut, pEff) => {
+  const skin = skinForPitch(pEff);
+  const mouth = pEff > 0 ? JACK_G.mouth.map((m, i) => [m[0] + (i === 1 ? .022 : i === 2 ? .03 : 0) * pEff, m[1] + .006 * pEff, m[2], m[3]]) : JACK_G.mouth;
+  if (!shut) return { ...JACK_G, skin, mouth };
+  return {
+    ...JACK_G, skin, mouth, lash: 0,
+    eyeN: JACK_EYES.eyeN.map(([x, , , , pr]) => [x, -2, 1e-4, 0, pr]),
+    eyeF: JACK_EYES.eyeF.map(([x, , , , pr]) => [x, -2, 1e-4, 0, pr]),
+  };
 };
 
-const lineP = (P) => curve(P, [], false);
-const strokeP = (d, c, w, op = 1) => (d ? `<path d="${d}" fill="none" stroke="${c}" stroke-width="${R1(w)}" stroke-linecap="round"${op < 1 ? ` opacity="${R1(op)}"` : ""}/>` : "");
-
-// ---------- Nose: one thin line on one side, never a thick black bar
-function jackNose(env) {
-  const { Pf, k, C, lw, li, small, lt, a, s, o } = env;
+// ---------- Nose: front nose preserved; pitched-back (sleeping / looking up) shorter & softer, one small nostril tick (point 6)
+function jackNose(env, atOut) {
+  const { Pf, P, k, C, lw, li, small, lt, a, s, o } = env;
   if (a > 106) return "";
-  const yaw = wrap(o.yaw ?? 0);
+  const pEff = pBackOf(o.pitch), pB = sm(0, 1, pEff), yaw = wrap(o.yaw ?? 0);
   const raw = s < 0
     ? KIT.keyed([JACK_NOSE_KEY[0].slice().reverse().map(([x, y]) => [-x, y]), ...JACK_NOSE_KEY.slice(1)], a)
     : KIT.keyed(JACK_NOSE_KEY, a);
-  const P = raw.map(Pf), D = curve(P, [0, 8]);
-  const rr = sm(-11, 3, yaw), far = s > 0 ? rr : 1 - rr, lite = 1 - sm(0, 26, a);
-
-  let q = clip(D,
-    fillP(D, C.f, sm(36, 56, a))
-    + fillP(curve([L2(P[2], P[3], .22), P[3], P[4], P[5], P[6], L2(P[5], P[4], .36), L2(P[4], P[6], .32), L2(P[3], P[2], .32)], [0, 4]), C.s, .76)
-    + (lt * s < 0 || a < 30 ? fillP(curve((far > .5 ? [P[8], P[7], P[6], P[5], L2(P[6], P[2], .3), L2(P[7], P[1], .32), L2(P[8], P[0], .35)] : [P[0], P[1], P[2], P[3], L2(P[2], P[6], .3), L2(P[1], P[7], .32), L2(P[0], P[8], .35)]), [0]), C.s, .42 * lite + .18) : "")
-  );
-  const tip = L2(P[6], P[2], .34);
-  if (!small) {
-    q += thin([L2(P[7], P[1], .4), L2(L2(P[7], P[6], .55), L2(P[1], P[2], .55), .36), L2(P[6], P[2], .4)], .012 * k, C.l, .75)
-      + oval(tip[0], tip[1], .011 * k, .008 * k, C.l, .68);
-    for (const [u, v] of [[.24, 1 - .45 * sm(30, 80, a)], [.76, 1 - sm(24, 52, a)]]) {
-      const e = L2(P[3], P[5], u), z = .015 * k * v;
-      if (z > 1) q += strokeP(lineP([[e[0] - z * .9, e[1] + .011 * k + z * .25], [e[0], e[1] + .004 * k], [e[0] + z * .9, e[1] + .011 * k + z * .25]]), mix(C.s, INK, .82), Math.max(1.2, li * 1.15), .92);
+  const P0 = raw.map(Pf), rr = sm(-11, 3, yaw), far = s > 0 ? rr : 1 - rr, lite = 1 - sm(0, 26, a);
+  if (pB < .02) {
+    const D = curve(P0, [0, 8]);
+    let q = clip(D, fillP(D, C.f, sm(36, 56, a))
+      + fillP(curve([L2(P0[2], P0[3], .22), P0[3], P0[4], P0[5], P0[6], L2(P0[5], P0[4], .36), L2(P0[4], P0[6], .32), L2(P0[3], P0[2], .32)], [0, 4]), C.s, .76)
+      + (lt * s < 0 || a < 30 ? fillP(curve((far > .5 ? [P0[8], P0[7], P0[6], P0[5], L2(P0[6], P0[2], .3), L2(P0[7], P0[1], .32), L2(P0[8], P0[0], .35)] : [P0[0], P0[1], P0[2], P0[3], L2(P0[2], P0[6], .3), L2(P0[1], P0[7], .32), L2(P0[0], P0[8], .35)]), [0]), C.s, .42 * lite + .18) : ""));
+    const tip = L2(P0[6], P0[2], .34);
+    if (!small) {
+      q += thin([L2(P0[7], P0[1], .4), L2(L2(P0[7], P0[6], .55), L2(P0[1], P0[2], .55), .36), L2(P0[6], P0[2], .4)], .012 * k, C.l, .75) + oval(tip[0], tip[1], .011 * k, .008 * k, C.l, .68);
+      for (const [u, v] of [[.24, 1 - .45 * sm(30, 80, a)], [.76, 1 - sm(24, 52, a)]]) {
+        const e = L2(P0[3], P0[5], u), z = .015 * k * v;
+        if (z > 1) q += strokeP(lineP([[e[0] - z * .9, e[1] + .011 * k + z * .25], [e[0], e[1] + .004 * k], [e[0] + z * .9, e[1] + .011 * k + z * .25]]), mix(C.s, INK, .82), Math.max(1.2, li * 1.15), .92);
+      }
     }
+    const sidePts = far > .5 ? [P0[8], P0[7], P0[6], P0[5], P0[4], P0[3]] : [P0[0], P0[1], P0[2], P0[3], P0[4], P0[5]];
+    const thinW = Math.max(1.4, Math.min(lw * .46, li * .92));
+    if (atOut) atOut.nose = P0[4];
+    return q + brush(sidePts, [.25, .82, .95, 1.05, .9, .22].map((v) => v * thinW * (a > 55 ? 1.15 : 1)), mix(INK, C.line, .15), .95);
   }
-  const sidePts = far > .5 ? [P[8], P[7], P[6], P[5], P[4], P[3]] : [P[0], P[1], P[2], P[3], P[4], P[5]];
-  const thinW = Math.max(1.4, Math.min(lw * .46, li * .92));
-  return q + brush(sidePts, [.25, .82, .95, 1.05, .9, .22].map((v) => v * thinW * (a > 55 ? 1.15 : 1)), mix(INK, C.line, .15), .95);
+  // Pitched-back shorter, softer nose: bridge -> dip -> ridge -> tip apex -> tip drop (stops cleanly, no under-line!)
+  const sa = Math.sin(a * D2R) / Math.sin(35 * D2R), sp = Math.sin(clamp(o.pitch ?? 0, -30, 30) * D2R) * .85;
+  const fA = sm(14, 35, a), zc = .34, pt = (x, y) => P([x, y - sp * zc], zc);
+  const side = far > .5 ? [P0[8], P0[7], P0[6], P0[5], P0[4]] : [P0[0], P0[1], P0[2], P0[3], P0[4]];
+  const tgt = [
+    pt(lerp(.026, .206 * sa, fA), -.121),
+    pt(lerp(.024, .197 * sa, fA), -.065),
+    pt(lerp(.04, .236 * sa, fA), .013),
+    pt(lerp(.044, .293 * sa, fA), .092),
+    pt(lerp(.006, .263 * sa, fA), .14),
+  ];
+  const B = side.map((p, i) => L2(p, tgt[i], pB));
+  const shIn = [L2(B[0], P0[0], .42), L2(B[1], P0[1], .44), L2(B[2], P0[2], .4), L2(B[4], P0[3], .44)];
+  const thinW = Math.max(1.5, Math.min(lw * .52, li * 1.02));
+  let q = fillP(curve([...B, ...shIn.reverse()], [0, 4]), C.s, .28);
+  if (!small) {
+    q += thin([L2(B[1], shIn[1], .3), L2(B[2], shIn[2], .26), L2(B[3], shIn[3], .3)], .011 * k, C.l, .58);
+    const n0 = L2(L2(P0[3], P0[5], .28), pt(lerp(-.022, .192 * sa, fA), .132), pB);
+    const n1 = L2(L2(P0[3], P0[5], .55), pt(lerp(.014, .231 * sa, fA), .113), pB);
+    const nm = [lerp(n0[0], n1[0], .42) + .004 * k * s, lerp(n0[1], n1[1], .42) - .007 * k];
+    q += brush([n0, nm, n1], [.35, 1, .28].map((v) => v * Math.max(1.4, .01 * k)), mix(INK, C.s, .2), .92);
+  }
+  if (atOut) atOut.nose = B[4];
+  return q + brush(B, [.2, .74, .98, 1.08, .48].map((v) => v * thinW * (a > 55 ? 1.1 : 1)), mix(INK, C.line, .1), .96);
 }
 
-// ---------- Jack's hair: Step 7 clean continuous overlapping waves from forehead over whole skull to nape & behind
-const HEM_J = [[0, -.362], [20, -.36], [38, -.322], [56, -.205], [68, -.06], [80, .03], [98, .09], [124, .18], [154, .25], [180, .28]];
-const taperProf = (n, w) => Array.from({ length: n }, (_, i) => {
-  if (i === n - 1) return 0;
-  const u = i / (n - 1);
-  return w * lerp(.32, 1, sm(0, .28, u)) * (u > .38 ? Math.max(0, 1 - ((u - .38) / .62) ** 1.45) : 1);
-});
+// ---------- Jack's hair: 37 lush cohesive S-curved locks on at3 rendered via tress.mjs lock() (points 1..4)
+const HEM_SKULL = [[0, -.37], [22, -.36], [42, -.31], [58, -.18], [72, -.04], [88, .08], [116, .18], [150, .25], [180, .27]];
+const makeLockPal = (col, tvRim) => [0, 1, 2].map((t) => ({
+  "#401c18": t === 0 ? mix(col.f, col.d, .42) : t === 2 ? mix(col.f, col.l, .26) : col.f,
+  "#291419": t === 0 ? mix(col.d, CREV, .38) : col.d,
+  "#60291c": t === 0 ? col.f : t === 2 ? col.l : mix(col.f, col.l, .76),
+  "#190e16": t === 2 ? mix(col.d, CREV, .48) : mix(col.d, CREV, .75),
+  "#0b0918": CREV,
+  "#accfff": tvRim ?? "#accfff",
+}));
+const RECOL_RE = /#(?:401c18|291419|60291c|190e16|0b0918|accfff)/g;
 
-function hairMass(env, locks, col) {
-  if (!locks.length) return "";
-  const { lw, li, k, small } = env, dk = mix(col.d, INK, .66), hi2 = mix(col.l, "#b47b5f", .38);
-  const off = (P, ws, e, i0, i1) => P.slice(i0, i1).map((p, j) => { const n = nrm(P, j + i0); return [p[0] + n[0] * ws[j + i0] * e, p[1] + n[1] * ws[j + i0] * e]; });
-  let s = "";
-  locks.forEach(([P, ws, o = {}], idx) => {
-    const N = P.length, W = Math.max(...ws);
-    if (W < 2.2) return;
-    const A = [], B = [];
-    for (let i = 0; i < N - 1; i++) {
-      const n = nrm(P, i);
-      A.push([P[i][0] + n[0] * ws[i], P[i][1] + n[1] * ws[i]]);
-      B.push([P[i][0] - n[0] * ws[i], P[i][1] - n[1] * ws[i]]);
-    }
-    const tip = P[N - 1], mid = N >> 1, aIsLower = A[mid][1] > B[mid][1];
-    const loRail = aIsLower ? [...A, tip] : [...B, tip], hiRail = aIsLower ? [...B, tip] : [...A, tip], gLo = aIsLower ? 1 : -1;
-    const D = curve([...A, tip, ...B.slice().reverse()], [N - 1]);
-    const baseC = o.tone === "d" ? mix(col.f, col.d, .28) : o.tone === "l" ? mix(col.f, col.l, .2) : col.f;
+// 37 locks: 7 top-right (A1..A7) + 5 top-left (B1..B5) + 8 right-side (C1..C8) + 8 left-side (D1..D8) + 9 back-nape (E1..E9)
+const HAIR_SPECS = [
+  // Group A: 7 cohesive top waves from parting to his right (-lon), high crown volume + iconic left flick (25,805)
+  { id: "A1", pts: [[-15, -.395, .085], [-36, -.44, .148], [-58, -.40, .158], [-76, -.355, .17], [-85, -.348, .212], [-92, -.345, .255]], w: 66, t: 2, e: 1, L: "top" },
+  { id: "A2", l0: -12, y0: -.44, l1: -96, y1: -.25, o0: .09, o1: .175, arch: .044, amp: 7, fr: .9, ph: .3, bL: -8, bY: -.02, fl: .055, w: 68, t: 1, e: 1, L: "auto" },
+  { id: "A3", l0: -18, y0: -.375, l1: -90, y1: -.18, o0: .072, o1: .158, arch: .032, amp: 7, fr: .95, ph: .7, bL: -7, bY: -.015, fl: .048, w: 64, t: 2, e: 1, L: "top" },
+  { id: "A4", l0: -10, y0: -.475, l1: -112, y1: -.14, o0: .088, o1: .142, arch: .03, amp: 8, fr: .9, ph: 1.1, bL: -6, bY: .01, fl: .03, w: 68, t: 1, e: 1, L: "auto" },
+  { id: "A5", l0: -8, y0: -.495, l1: -130, y1: -.06, o0: .082, o1: .125, arch: .025, amp: 8, fr: .9, ph: 1.5, bL: -5, bY: .02, fl: .02, w: 68, t: 2, e: 1, L: "auto" },
+  { id: "A6", l0: -24, y0: -.36, l1: -88, y1: -.06, o0: .065, o1: .132, arch: .018, amp: 7, fr: .95, ph: 1.0, bL: -6, bY: .01, fl: .025, w: 62, t: 1, e: 1, L: "auto" },
+  { id: "A7", l0: -2, y0: -.502, l1: -148, y1: -.04, o0: .078, o1: .115, arch: .02, amp: 8, fr: .85, ph: 1.9, bL: -4, bY: .02, fl: .01, w: 68, t: 0, e: 1, L: "auto" },
 
-    const shP = off(P, ws, .42 * gLo, 0, N);
-    let inner = fillP(brushD(shP, ws.map((v) => v * .78)), col.d, .78);
-    if (!(small && idx % 2)) {
-      const dStr = lineP(off(P, ws, .66 * gLo, 0, N - 1)) + lineP(off(P, ws, .28 * gLo, 0, N - 1)) + lineP(off(P, ws, -.16 * gLo, 1, N - 1)) + lineP(off(P, ws, -.52 * gLo, 1, N - 1));
-      const lStr = lineP(off(P, ws, -.46 * gLo, 0, N - 1)) + lineP(off(P, ws, -.04 * gLo, 1, N - 1)) + lineP(off(P, ws, .44 * gLo, 1, N - 1));
-      const hStr = W > .018 * k ? lineP(off(P, ws, -.68 * gLo, 1, N - 2)) + lineP(off(P, ws, .14 * gLo, 1, N - 2)) : "";
-      inner += strokeP(dStr, dk, Math.max(1.2, li * .92), .94)
-        + strokeP(lStr, col.l, Math.max(1.3, .0088 * k), .92)
-        + strokeP(hStr, hi2, Math.max(1.0, .0056 * k), .84);
-    }
-    const wLo = loRail.map((_, i) => { const u = i / (N - 1); return lw * 1.08 * lerp(.35, 1, sm(0, .2, u)) * lerp(1, .15, sm(.65, 1, u)); });
-    const wHi = hiRail.map((_, i) => { const u = i / (N - 1); return lw * .45 * lerp(.25, 1, sm(0, .2, u)) * lerp(1, .09, sm(.65, 1, u)); });
-    s += fillP(D, baseC) + clip(D, inner) + brush(loRail, wLo, INK) + brush(hiRail, wHi, INK);
-  });
-  return s;
-}
+  // Group B: 5 cohesive top waves from parting to his left (+lon): B1 = forelock, B2 = high crest (230,677)
+  { id: "B1", pts: [[-14, -.365, .06], [-4, -.405, .12], [10, -.402, .142], [24, -.355, .126], [35, -.29, .095], [43, -.222, .068]], w: 68, t: 2, e: -1, L: "top", lit: 1 },
+  { id: "B2", pts: [[-12, -.39, .082], [6, -.434, .16], [26, -.395, .142], [46, -.335, .125], [62, -.26, .115], [74, -.18, .115]], w: 68, t: 1, e: -1, L: "top", lit: 1 },
+  { id: "B3", l0: -6, y0: -.44, l1: 82, y1: -.14, o0: .082, o1: .112, arch: .038, amp: 7, fr: .9, ph: .5, bL: 6, bY: .01, fl: .02, w: 66, t: 2, e: -1, L: "auto", lit: 1 },
+  { id: "B4", l0: -2, y0: -.488, l1: 108, y1: -.10, o0: .08, o1: .112, arch: .028, amp: 8, fr: .9, ph: .9, bL: 6, bY: .01, fl: .02, w: 68, t: 1, e: -1, L: "auto" },
+  { id: "B5", l0: 4, y0: -.502, l1: 138, y1: -.06, o0: .078, o1: .108, arch: .02, amp: 8, fr: .85, ph: 1.3, bL: 5, bY: .02, fl: .01, w: 68, t: 0, e: -1, L: "auto" },
 
-function wavePts(env, { lon0, y0, dlon, dy, o0 = .03, o1 = .09, arch = 0, amp = 5, wv = .75, ph = 0, flare = 0, flipY = 0, bend = 0, late = 0, n = 10 }) {
-  const { at3, k, lag, t } = env, asleep = env.X.shut > .5 ? 1 : 0;
-  return Array.from({ length: n }, (_, i) => {
+  // Group C: 8 right-side locks (-lon) down to ear: C1 frames forehead cleanly outside brow, C7/C8 pre-ear, C3..C6 outline
+  { id: "C1", pts: [[-18, -.36, .052], [-31, -.285, .054], [-34, -.185, .054], [-42, -.115, .05], [-49, -.055, .044], [-56, .018, .034]], w: 46, t: 2, e: 1, L: "top" },
+  { id: "C2", l0: -38, y0: -.34, l1: -74, y1: .05, o0: .068, o1: .08, arch: .01, amp: 6, fr: .95, ph: .4, bL: -4, bY: .02, fl: .01, w: 58, t: 1, e: 1, L: "front" },
+  { id: "C3", l0: -52, y0: -.30, l1: -96, y1: -.04, o0: .095, o1: .145, arch: .014, amp: 7, fr: .95, ph: .8, bL: -7, bY: .01, fl: .045, w: 62, t: 2, e: 1, L: "auto" },
+  { id: "C4", l0: -64, y0: -.22, l1: -106, y1: .11, o0: .095, o1: .135, arch: .01, amp: 7, fr: .95, ph: 1.2, bL: -6, bY: .02, fl: .035, w: 64, t: 1, e: 1, L: "auto" },
+  { id: "C5", l0: -78, y0: -.16, l1: -114, y1: .25, o0: .088, o1: .12, arch: .008, amp: 7, fr: .95, ph: 1.6, bL: -8, bY: .015, fl: .04, w: 62, t: 0, e: 1, L: "behindEar" },
+  { id: "C6", l0: -96, y0: -.12, l1: -126, y1: .31, o0: .082, o1: .108, arch: .006, amp: 7, fr: .9, ph: 2.0, bL: -8, bY: .01, fl: .038, w: 62, t: 1, e: 1, L: "behindEar" },
+  { id: "C7", pts: [[-72, -.01, .052], [-67, .055, .052], [-64, .105, .048], [-60, .155, .044], [-52, .182, .034]], w: 40, t: 1, e: 1, L: "front" },
+  { id: "C8", pts: [[-74, .05, .052], [-69, .12, .052], [-66, .175, .046], [-62, .225, .042], [-57, .268, .034]], w: 38, t: 0, e: 1, L: "front" },
+
+  // Group D: 8 left-side locks (+lon) down to ear (tucked neatly at far side so zero floating lock at yaw 35, lush from front)
+  { id: "D1", l0: 34, y0: -.30, l1: 58, y1: .01, o0: .058, o1: .046, arch: .01, amp: 6, fr: .95, ph: .4, bL: -3, bY: .015, fl: .005, w: 48, t: 2, e: -1, L: "front", lit: 1 },
+  { id: "D2", l0: 46, y0: -.31, l1: 88, y1: -.10, o0: .082, o1: .115, arch: .014, amp: 7, fr: .95, ph: .8, bL: 7, bY: -.01, fl: .032, w: 60, t: 2, e: -1, L: "auto", lit: 1 },
+  { id: "D3", l0: 58, y0: -.24, l1: 96, y1: .04, o0: .082, o1: .112, arch: .01, amp: 7, fr: .95, ph: 1.2, bL: 6, bY: .01, fl: .028, w: 62, t: 1, e: -1, L: "auto", lit: 1 },
+  { id: "D4", l0: 72, y0: -.18, l1: 106, y1: .14, o0: .082, o1: .11, arch: .008, amp: 7, fr: .95, ph: 1.6, bL: 6, bY: .015, fl: .028, w: 62, t: 2, e: -1, L: "auto" },
+  { id: "D5", l0: 82, y0: -.14, l1: 114, y1: .25, o0: .08, o1: .11, arch: .006, amp: 7, fr: .95, ph: 2.0, bL: 8, bY: .015, fl: .035, w: 62, t: 0, e: -1, L: "behindEar" },
+  { id: "D6", l0: 98, y0: -.12, l1: 126, y1: .31, o0: .078, o1: .105, arch: .006, amp: 7, fr: .9, ph: 2.4, bL: 8, bY: .01, fl: .038, w: 62, t: 1, e: -1, L: "behindEar" },
+  { id: "D7", pts: [[72, -.01, .052], [67, .055, .052], [64, .10, .048], [60, .145, .044], [53, .172, .034]], w: 40, t: 1, e: -1, L: "front" },
+  { id: "D8", pts: [[74, .05, .052], [69, .118, .052], [66, .168, .046], [62, .215, .042], [57, .255, .034]], w: 38, t: 0, e: -1, L: "front" },
+
+  // Group E: 9 back locks from high crown to nape (wide synchronized overlapping waves -> lush gap-free back & nape curls)
+  { id: "E1", l0: -120, y0: -.42, l1: -130, y1: .33, o0: .082, o1: .108, arch: .014, amp: 8, fr: .95, ph: .2, bL: -9, bY: .01, fl: .045, w: 68, t: 1, e: 1, L: "back" },
+  { id: "E2", l0: -136, y0: -.45, l1: -146, y1: .35, o0: .082, o1: .104, arch: .012, amp: 8, fr: .95, ph: .65, bL: -7, bY: .01, fl: .035, w: 70, t: 2, e: 1, L: "back" },
+  { id: "E3", l0: -152, y0: -.46, l1: -160, y1: .33, o0: .084, o1: .102, arch: .012, amp: 7.5, fr: .95, ph: 1.1, bL: -5, bY: .01, fl: .022, w: 72, t: 0, e: 1, L: "back" },
+  { id: "E4", l0: -166, y0: -.46, l1: -172, y1: .35, o0: .082, o1: .10, arch: .012, amp: 7.5, fr: .95, ph: 1.55, bL: -3, bY: .01, fl: .018, w: 72, t: 1, e: 1, L: "back" },
+  { id: "E5", l0: 180, y0: -.47, l1: 180, y1: .34, o0: .085, o1: .102, arch: .012, amp: 8, fr: .95, ph: 2.0, bL: 4, bY: .01, fl: .022, w: 72, t: 2, e: -1, L: "back" },
+  { id: "E6", l0: 166, y0: -.46, l1: 172, y1: .35, o0: .082, o1: .10, arch: .012, amp: 7.5, fr: .95, ph: 2.45, bL: 3, bY: .01, fl: .018, w: 72, t: 0, e: -1, L: "back" },
+  { id: "E7", l0: 152, y0: -.46, l1: 160, y1: .33, o0: .084, o1: .102, arch: .012, amp: 7.5, fr: .95, ph: 2.9, bL: 5, bY: .01, fl: .022, w: 72, t: 1, e: -1, L: "back" },
+  { id: "E8", l0: 136, y0: -.45, l1: 146, y1: .35, o0: .082, o1: .104, arch: .012, amp: 8, fr: .95, ph: 3.35, bL: 7, bY: .01, fl: .035, w: 70, t: 2, e: -1, L: "back" },
+  { id: "E9", l0: 120, y0: -.42, l1: 130, y1: .33, o0: .082, o1: .108, arch: .014, amp: 8, fr: .95, ph: 3.8, bL: 9, bY: .01, fl: .045, w: 68, t: 0, e: -1, L: "back" },
+];
+
+function lockPts3D(env, sp, idx) {
+  const { at3, k, lag, t } = env;
+  const n = sp.pts ? sp.pts.length : (sp.n ?? 6);
+  const P = Array.from({ length: n }, (_, i) => {
     const u = i / (n - 1);
-    const wave = amp * Math.sin(ph + u * 6.283 * wv) * Math.sin(u * Math.PI);
-    const rise = late ? u * u : Math.sin(u * 1.57);
-    const out = lerp(o0, o1, rise) + flare * (u ** 1.7) + asleep * .055 * (u ** 1.4) * (lon0 < 20 ? 1 : .12);
-    const y = y0 + dy * u - arch * Math.sin(u * Math.PI) + flipY * (u ** 2.4) + .003 * Math.sin(t * 1.3 + ph) * u * u;
-    const p = at3(lon0 + dlon * u + wave + bend * (u ** 3.2), y, out);
+    let lon, y, out;
+    if (sp.pts) [lon, y, out] = sp.pts[i];
+    else {
+      lon = lerp(sp.l0, sp.l1, u) + sp.amp * Math.sin(u * Math.PI * 2 * sp.fr + sp.ph) * Math.sin(u * Math.PI * .92) + sp.bL * (u ** 2.6);
+      y = Math.max(-.512, lerp(sp.y0, sp.y1, u) - sp.arch * Math.sin(u * Math.PI) + sp.bY * (u ** 2.6));
+      out = lerp(sp.o0, sp.o1, Math.sin(u * Math.PI * .5)) + sp.fl * (u ** 2.2);
+    }
+    const p = at3(lon, y, out);
     p[0] += lag * u * u * k;
+    p[1] += .0025 * Math.sin(t * 1.3 + idx * 1.1) * u * u * k;
     return p;
   });
+  const W = sp.w;
+  const nodes = P.map((p, i) => {
+    const u = i / (n - 1);
+    const wi = i === n - 1 ? Math.max(2.5, W * .055) : W * lerp(.28, 1, sm(0, .3, u)) * lerp(1, .22, sm(.52, 1, u) ** 1.35);
+    return [(p[0] - env.o.x) * (1000 / k), (p[1] - env.o.y) * (1000 / k), wi];
+  });
+  return { P, nodes, z: meanZ(P.slice(1)) };
 }
 
-function jackHair(env) {
-  const { c, C, k, a, at3, tR, capOf, hemOf, form, small, li } = env;
-  const col = c.hairPal, hem = hemOf(HEM_J), dk = mix(col.d, INK, .65);
-  const out = { back: "", mid: "", front: "", top: "", shade: "" }, B = [], F = [], T = [];
-
-  // Smooth under-cap with ZERO outline (ow = 0) and strands ending inside the hairline so there is NO dotted dark edge at forehead/temple!
-  const cap = capOf(hem, .03);
-  let capStr = "";
-  const capN = small ? 10 : 20;
-  for (let i = 0; i < capN; i++) {
-    const lon = lerp(-165, 165, (i + .5) / capN);
-    const P = [.08, .38, .68, .92].map((u) => at3(lon + 7 * Math.sin(u * 3 + i), lerp(-.47, hem(lon) - .03, u), .036));
-    if (meanZ(P) > -.05) capStr += strokeP(lineP(P), i % 3 === 0 ? col.l : dk, li * (i % 3 === 0 ? .8 : .9), .72);
-  }
-  out.mid = `<path d="${capOf(hem, .02)}" fill="${col.d}"/>`;
-  out.front = jackNose(env) + form(cap, col.f, col.d, .035, capStr, 0);
-  // Smooth clean hairline shadow (no sawtooth / dotted edge!)
-  out.shade = a < 100 ? fillP(curve([
-    ...Array.from({ length: 11 }, (_, i) => { const th = clamp(lerp(-74, 74, i / 10), tR - 180, tR); return at3(th, hem(th) + .026, -.02); }),
-    ...Array.from({ length: 11 }, (_, i) => at3(clamp(lerp(74, -74, i / 10), tR - 180, tR), -.42)),
-  ], [0, 10, 11, 21]), C.s, .42) : "";
-
-  const push = (spec, w0, layer = "auto", tone = "m") => {
-    const P = wavePts(env, spec), ws = taperProf(P.length, w0 * k * (small ? 1.08 : 1)), z = meanZ(P.slice(1));
-    const item = [z, [P, ws, { tone }]];
-    if (layer === "top") T.push(item);
-    else if (layer === "back" || (layer === "auto" && z < -.05)) B.push(item);
-    else F.push(item);
+function jackHair(env, state) {
+  const { c, C, k, a, at3, tR, capOf, hemOf, lt, o } = env;
+  state.env = env;
+  const col = c.hairPal, hem = hemOf(HEM_SKULL), pals = makeLockPal(col, c.tvRim);
+  const hairSmall = k < 220;
+  const tc = { small: hairSmall, compact: false, screenLight: [lt >= 0 ? .88 : -.88, -.47], light: c.tvRim ? .55 : 0 };
+  const sc = k / 1000, gOpen = `<g transform="translate(${R1(o.x)},${R1(o.y)}) scale(${R4(sc)})">`;
+  const renderBucket = (arr) => {
+    if (!arr.length) return "";
+    arr.sort((x, y) => x.z - y.z);
+    return gOpen + arr.map(({ sp, nodes, seed }) => {
+      const grade = sp.t === 2 ? 2.4 : sp.t === 1 ? 1.8 : 1.1;
+      const svg = tressLock(tc, nodes, seed, 0, sp.e, !!(sp.lit && c.tvRim), grade);
+      const pal = pals[sp.t];
+      return svg.replace(RECOL_RE, (m) => pal[m]);
+    }).join("") + "</g>";
   };
 
-  // 1. Hair from behind (Point 5): TWO lush layers of LONG overlapping waves from crown down past the nape (no small plait rows, no bare skull below!)
-  // Inner deeper layer reaching cleanly to y = +.32 across the entire nape
-  for (let i = 0; i < 9; i++) {
-    const lon = lerp(108, 252, i / 8), g = wrap(lon) < 0 ? -1 : 1;
-    push({ lon0: lon, y0: -.36, dlon: g * 10, dy: .68 + .04 * (i % 2), o0: .032, o1: .072, amp: 8, wv: .7, ph: i * 1.15, bend: g * 7 }, .078, "auto", i % 2 ? "d" : "m");
-  }
-  // Outer overlapping long crown waves sweeping down over the inner layer to y = +.28
-  for (let i = 0; i < 8; i++) {
-    const lon = lerp(114, 246, i / 7), g = wrap(lon) < 0 ? -1 : 1;
-    push({ lon0: lon, y0: -.49, dlon: g * 14, dy: .76 + .04 * ((i + 1) % 2), o0: .058, o1: .092, arch: .02, amp: 9, wv: .72, ph: i * 1.45 + .6, bend: g * 8 }, .082, "auto", i % 2 ? "l" : "m");
-  }
-
-  // 1b. Crown dome cover: flush overlapping waves sweeping directly over the north pole of the skull (eliminates bare brown patch from above and side strip without changing front silhouette)
-  const domePt = (x0, z0, x1, z1, archY, wavX, ph, n = 9) => Array.from({ length: n }, (_, i) => {
-    const u = i / (n - 1), ux = lerp(x0, x1, u) + wavX * Math.sin(ph + u * 4.2) * Math.sin(u * Math.PI);
-    const uz = lerp(z0, z1, u);
-    const r2 = Math.min(.96, (ux / .405) ** 2 + ((uz + .05) / .45) ** 2);
-    const y = -.006 - .492 * Math.sqrt(Math.max(.02, 1 - r2)) - archY * Math.sin(u * Math.PI);
-    return env.P3(ux, y, uz);
+  const midB = [], frontB = [], topB = [];
+  HAIR_SPECS.forEach((sp, i) => {
+    const { P, nodes, z } = lockPts3D(env, sp, i);
+    if (o._probe) o._probe.push({ id: sp.id, root: [P[0][0], P[0][1]], tip: [P[P.length - 1][0], P[P.length - 1][1]] });
+    const item = { sp, nodes, z, seed: 11 + i * 3 };
+    if (a > 105) {
+      if (z < -.05) midB.push(item); else frontB.push(item);
+    } else if (sp.L === "behindEar" || sp.L === "back") {
+      midB.push(item);
+    } else if (sp.L === "top" && z > .02) {
+      topB.push(item);
+    } else if (z < -.03 && sp.L !== "front") {
+      midB.push(item);
+    } else {
+      frontB.push(item);
+    }
   });
-  for (const [x0, z0, x1, z1, ay, wx, ph, w0, tone] of [
-    [.13, .14, -.26, -.28, .004, .026, .2, .082, "m"],
-    [.11, .06, -.16, -.36, .005, .024, .9, .084, "l"],
-    [.12, -.02, -.02, -.39, .005, .022, 1.6, .084, "m"],
-    [.14, .10, .14, -.37, .004, .022, 2.3, .082, "d"],
-    [.16, .12, .27, -.28, .004, .022, 3.0, .078, "l"],
-    [.06, .16, -.28, -.16, .003, .024, 3.7, .076, "m"],
-    [-.02, .12, -.24, -.32, .004, .022, 4.4, .078, "d"],
-  ]) {
-    const P = domePt(x0, z0, x1, z1, ay, wx, ph), ws = taperProf(P.length, w0 * k * (small ? 1.08 : 1)), z = meanZ(P.slice(1));
-    const item = [z, [P, ws, { tone }]];
-    if (z < -.08) B.push(item); else F.push(item);
-  }
 
-  // 2. Full-skull side sweep locks (Point 4): long overlapping locks running from forehead/crown back across the ENTIRE skull to the nape
-  for (const g of [-1, 1]) {
-    for (const l of [
-      { lon0: g * 18, y0: -.49, dlon: g * 130, dy: .17, o0: .018, o1: .080, arch: .004, late: 1, amp: 5, wv: .65, ph: .3 + g, bend: g * 7, w: .078, tone: "l" },
-      { lon0: g * 24, y0: -.46, dlon: g * 124, dy: .29, o0: .020, o1: .080, arch: .004, late: 1, amp: 5.5, wv: .68, ph: 1.1 + g, bend: g * 8, w: .076, tone: "m" },
-      { lon0: g * 28, y0: -.42, dlon: g * 112, dy: .42, o0: .026, o1: .080, arch: .005, late: 1, amp: 6, wv: .7, ph: .8 + g, bend: g * 8, w: .076, tone: "l" },
-      { lon0: g * 38, y0: -.36, dlon: g * 102, dy: .52, o0: .036, o1: .08, arch: .006, amp: 6.5, wv: .72, ph: 1.7 + g, bend: g * 7, w: .074, tone: "m" },
-      { lon0: g * 50, y0: -.25, dlon: g * 88, dy: .50, o0: .04, o1: .074, arch: .008, amp: 6, wv: .7, ph: 2.5 + g, bend: g * 6, w: .068, tone: "d" },
-      { lon0: g * 64, y0: -.12, dlon: g * 70, dy: .44, o0: .035, o1: .068, amp: 5, wv: .68, ph: .4 + g, bend: g * 5, w: .058, tone: "m" },
-    ]) push(l, l.w, "auto", l.tone);
-  }
-
-  // 3. Crown crest & left swept waves: flush forehead profile (late: 1 keeps roots close in profile, no curled lump), identical front sweep & 2 pointed flicks
-  for (const l of [
-    { lon0: 34, y0: -.472, dlon: -80, dy: .095, o0: .018, o1: .122, arch: .004, late: 1, amp: 5, wv: .65, ph: .3, flare: .04, flipY: -.01, bend: -7, w: .074, tone: "l" },
-    { lon0: 28, y0: -.435, dlon: -98, dy: .178, o0: .018, o1: .142, arch: .004, late: 1, amp: 6, wv: .7, ph: .9, flare: .14, flipY: -.05, bend: -12, w: .068, tone: "m" },
-    { lon0: 14, y0: -.402, dlon: -112, dy: .245, o0: .018, o1: .152, arch: .004, late: 1, amp: 7, wv: .72, ph: 1.5, flare: .26, flipY: -.08, bend: -16, w: .058, tone: "l" },
-    { lon0: -32, y0: -.30, dlon: -80, dy: .27, o0: .042, o1: .135, arch: .008, amp: 6, wv: .7, ph: 2.1, flare: .20, flipY: -.04, bend: -12, w: .052, tone: "m" },
-    { lon0: -52, y0: -.19, dlon: -48, dy: .24, o0: .038, o1: .08, arch: .008, amp: 4.5, wv: .68, ph: 2.7, flare: .03, flipY: .01, bend: -6, w: .046, tone: "d" },
-    { lon0: -92, y0: .07, dlon: -18, dy: .14, o0: .028, o1: .065, amp: 3.5, wv: .65, ph: 1.2, flare: .04, flipY: .02, bend: -6, w: .03, tone: "d" },
-  ]) push(l, l.w, "auto", l.tone);
-
-  // 4. Right side waves: interlocks cleanly at parting root (no bare brown triangle), close at left temple, over top half of left ear
-  for (const l of [
-    { lon0: 18, y0: -.442, dlon: 76, dy: .135, o0: .018, o1: .112, arch: .004, late: 1, amp: 5, wv: .65, ph: 2.1, flare: .05, flipY: -.01, bend: 6, w: .068, tone: "l" },
-    { lon0: 30, y0: -.372, dlon: 72, dy: .252, o0: .022, o1: .108, arch: .005, late: 1, amp: 6, wv: .72, ph: 1.2, flare: .06, flipY: .0, bend: 8, w: .062, tone: "m" },
-    { lon0: 56, y0: -.21, dlon: 42, dy: .25, o0: .038, o1: .08, arch: .008, amp: 4.5, wv: .68, ph: .4, flare: .03, flipY: .01, bend: 6, w: .046, tone: "d" },
-    { lon0: 92, y0: .08, dlon: 14, dy: .13, o0: .028, o1: .062, amp: 3, wv: .65, ph: 1.9, flare: .03, flipY: .02, bend: 5, w: .028, tone: "d" },
-  ]) push(l, l.w, "auto", l.tone);
-
-  // 5. Foreground locks: high free forehead, parting root tucked flush so no curled lump in profile & no bare triangle at parting
-  for (const l of [
-    { lon0: 24, y0: -.446, dlon: -66, dy: .288, o0: .016, o1: .082, arch: .003, late: 1, amp: 5.5, wv: .8, ph: .4, flare: .03, bend: -9, w: .048, tone: "l" },
-    { lon0: -24, y0: -.36, dlon: -42, dy: .30, o0: .032, o1: .08, arch: .008, amp: 4.5, wv: .75, ph: 1.5, flare: .02, bend: -7, w: .04, tone: "m" },
-    { lon0: 22, y0: -.436, dlon: 46, dy: .148, o0: .016, o1: .082, arch: .003, late: 1, amp: 4, wv: .7, ph: 1.0, flare: .02, bend: 6, w: .048, tone: "m" },
-  ]) {
-    const P = wavePts(env, l);
-    if (meanZ(P) > .02) T.push([meanZ(P), [P, taperProf(P.length, l.w * k), { tone: l.tone }]]);
-  }
-
-  const byZ = (arr) => arr.sort((x, y) => x[0] - y[0]).map((x) => x[1]);
-  if (a > 102) out.front += hairMass(env, byZ([...B, ...F]), col);
-  else {
-    out.mid += hairMass(env, byZ(B), { f: mix(col.f, col.d, .24), d: mix(col.d, INK, .2), l: mix(col.l, col.f, .3) });
-    out.front += hairMass(env, byZ(F), col);
-  }
-  out.top += hairMass(env, byZ(T), col);
+  // Tucked-in inner hair mass (ZERO cap outline! Recessed well inside the wavy locks so silhouette is 100% locks)
+  const skullFill = `<path d="${capOf(hem, .018)}" fill="${mix(col.d, CREV, .55)}"/>`;
+  const underJaw = jackUnderJaw(env);
+  const out = { back: "", mid: "", front: "", top: "", shade: "" };
+  out.mid = (a > 105 ? renderBucket(midB) + skullFill : skullFill + renderBucket(midB)) + "<!--jm-->" + underJaw;
+  out.front = "<!--jf-->" + jackNose(env, state) + renderBucket(frontB);
+  out.top = renderBucket(topB);
+  out.shade = a < 100 ? fillP(curve([
+    ...Array.from({ length: 11 }, (_, i) => { const th = clamp(lerp(-74, 74, i / 10), tR - 180, tR); return at3(th, hem(th) + .024, -.02); }),
+    ...Array.from({ length: 11 }, (_, i) => at3(clamp(lerp(74, -74, i / 10), tR - 180, tR), -.42)),
+  ], [0, 10, 11, 21]), C.s, .38) : "";
   return out;
 }
 
-// ---------- Smooth brows: ZERO spikes along upper edge; 4 crisp fine hairs at the INNER end only
+// ---------- Underside of jaw: shallow dark finely hatched wedge tucked under jaw, hits (385,1118) at shot 1 (point 7)
+function jackUnderJaw(env) {
+  const { sk, P, C, k, a, small, c, o } = env;
+  const pEff = pBackOf(o.pitch);
+  if (pEff < .12 || a > 106) return "";
+  const sp = Math.sin(clamp(o.pitch ?? 0, -30, 30) * D2R) * .85;
+  const skz = [.34, .28, .16, .14, .13, .13, .14, .15, .16, .18, .22, .26, .2, .1, .02, .28];
+  const pt = (i) => P(sk[i], skz[i]);
+  const j1 = pt(12), j2 = pt(11), j3 = pt(10), j4 = pt(9);
+  const depth = .098 * sm(.12, 1, pEff) * lerp(1, 1.24, clamp(pEff - 1));
+  const mx = lerp(sk[11][0], sk[10][0], .3);
+  const yBase = Math.max(sk[11][1], sk[10][1]) + sp * .22;
+  const throat = P([mx, yBase + depth - sp * .22], .22);
+  const bL = L2(L2(j1, throat, .55), j2, .18), bR = L2(L2(j4, throat, .52), j3, .12);
+  const D = curve([j1, j2, j3, j4, bR, throat, bL], [0, 3]);
+  const baseC = mix(C.s, INK, .32), deepC = mix(C.s, INK, .56);
+  const nH = small ? 8 : 20;
+  let hd = "";
+  for (let i = 1; i < nH; i++) {
+    const u = i / nH;
+    const topP = u < .45 ? L2(j1, j2, u / .45) : u < .88 ? L2(j2, j3, (u - .45) / .43) : L2(j3, j4, (u - .88) / .12);
+    const botP = u < .55 ? L2(j1, throat, u / .55) : L2(throat, j4, (u - .55) / .45);
+    const aP = L2(topP, botP, -.05), bP = L2(topP, botP, 1.05);
+    hd += `M${R1(aP[0])} ${R1(aP[1])}L${R1(bP[0])} ${R1(bP[1])}`;
+  }
+  const crease = fillP(curve([j1, j2, j3, j4, L2(j3, throat, .36), L2(j2, throat, .36), L2(j1, throat, .28)], [0, 3]), deepC, .54);
+  const rim = c.tvRim ? strokeP(lineP([j4, bR, throat]), c.tvRim, Math.max(1.8, .009 * k), .72) : "";
+  const hatch = strokeP(hd, mix(INK, C.s, .24), Math.max(1.0, .0034 * k), .72);
+  const edge = strokeP(lineP([j4, bR, throat]), mix(INK, C.s, .35), Math.max(1.2, .0048 * k), .75);
+  return fillP(D, baseC, sm(.12, .45, pEff)) + clip(D, crease + hatch + rim) + edge;
+}
+
+// ---------- Custom ear: upright & half-free in front view, lies back smoothly with negative pitch (point 8: 95x62 at 180,1040)
+function jackEars(env, state) {
+  const { K2, P, C, c, k, a, s, small, li, o } = env;
+  const pEff = pBackOf(o.pitch), jawOw = Math.max(2.3, .0105 * k);
+  const drawOne = (far) => {
+    if (far && a > 26 && a < 140) return "";
+    const [e0, ey0, es] = K2("ear");
+    const ex0 = far ? (a < 90 ? lerp(-e0, .36, sm(0, 40, a)) : -e0) : e0;
+    const sa = Math.sin(a * D2R) / Math.sin(35 * D2R);
+    const ex = ex0 + (!far ? .018 * pEff * Math.min(1.2, sa) : 0);
+    const ey = ey0 + .046 * pEff * (1 - sm(110, 160, a));
+    const center = P([ex, ey], -.05);
+    if (!far) state.earAt = center;
+    const fSc = far ? 1 - .5 * sm(4, 26, a) * (a < 90 ? 1 : 0) : 1;
+    const tilt = (!far ? (10 + 30 * pEff) * sm(8, 35, a) * (1 - sm(115, 160, a)) : 0) * D2R;
+    const rollRad = (o.roll ?? 0) * D2R;
+    const q = (a > 100 ? -1 : 1) * (far ? 1 : -1) * s;
+    const ang = rollRad + q * tilt;
+    const ca = Math.cos(ang), sa2 = Math.sin(ang);
+    const r = env.G.earR * es * c.ear * fSc * k;
+    const rx = r * lerp(.74, .63, sm(10, 35, a) * sm(0, 1, pEff));
+    const ry = r * lerp(1.0, 1.18, sm(10, 35, a) * sm(0, 1, pEff));
+    const Q = ([ux, uy]) => {
+      const lx = q * ux * rx, ly = uy * ry;
+      return [center[0] + lx * ca - ly * sa2, center[1] + lx * sa2 + ly * ca];
+    };
+    const D = curve([[-.55, -.55], [0, -1.02], [.62, -.92], [1, -.3], [.8, .38], [.36, .9], [.1, 1.14], [-.3, .98], [-.6, .4]].map(Q));
+    const warm = mix(C.f, C.blush, .2);
+    const inner = fillP(curve([[-.55, -.35], [0, -.66], [.5, -.52], [.58, 0], [.28, .42], [0, .58], [-.48, .66]].map(Q)), mix(C.s, C.blush, .25), .82)
+      + (small ? "" : brush([[.58, -.38], [.16, -.6], [-.18, -.28], [.14, .04], [0, .44]].map(Q), [.2, 1, 1, .8, .12].map((v) => v * li * .95), C.line));
+    return fillP(D, warm) + clip(D, inner) + `<path d="${D}" fill="none" stroke="${INK}" stroke-width="${R1(jawOw)}" stroke-linejoin="round"/>`;
+  };
+  return drawOne(true) + drawOne(false);
+}
+
+// ---------- Smooth brows: preserved from front face
 function jackBrows(env) {
   const { Pf, k, a, small, c, X, G, li } = env;
   if (a > 82) return "";
@@ -379,67 +440,79 @@ function jackBrows(env) {
   return out;
 }
 
-// ---------- Closed eyes (blink/shut >= 0.95): ONE clean slanting line per eye, zero NaN
-function jackClosedEyes(env) {
-  const { Pf, k, a, small, C, li, blink } = env;
+// ---------- Closed eyes (point 5): ONE downward-bent line, thin at ends, 8 px thickest at k=443, only soft socket fold above
+function jackClosedEyes(env, state) {
+  const { Pf, P, k, a, s, small, C, li, blink, o } = env;
   if (blink < .95 || a > 105) return "";
+  const pEff = pBackOf(o.pitch), pB = sm(0, 1, pEff), sp = Math.sin(clamp(o.pitch ?? 0, -30, 30) * D2R) * .85;
+  const fA = sm(10, 35, a), sa = Math.sin(a * D2R) / Math.sin(35 * D2R);
+  const pt = (x, y) => P([x, y - sp * .35], .35);
   let out = "";
+  const maxW = .01806 * k; // 8.0 px at k = 443
   for (const [key, side] of [["eyeN", -1], ["eyeF", 1]]) {
     if (side > 0 && a > 72) continue;
-    const [cx, cy, w, h, pr] = KIT.keyed(JACK_EYES[key], a);
-    const q = (u, v) => Pf([cx + side * u * w, cy + u * .032 + v * h]);
-    out += fillP(curve([q(-.44, -.08), q(-.1, -.56), q(.32, -.4), q(.48, .02), q(.12, .12), q(-.3, .12)], [0, 3]), C.s, .3);
-    out += brush([q(-.48 + .04 * pr, .04), q(-.16, .16), q(.16, .18), q(.52, .12)], [.2, 1.0, 1.05, .26].map((v) => v * .021 * k), INK);
-    if (!small) {
-      out += strokeP(lineP([q(-.36, -.44), q(.0, -.62), q(.36, -.36)]), C.line, Math.max(1.0, li * .55), .5);
-      out += strokeP(lineP([q(-.28, .58), q(.06, .78), q(.38, .52)]), C.line, Math.max(1.0, li * .62), .6);
-    }
+    const [cx, cy, w, h] = KIT.keyed(JACK_EYES[key], a);
+    const q0 = (u, v) => Pf([cx + side * u * w, cy + v * h]);
+    const def = [q0(-.48, .08), q0(0, .28), q0(.48, .04)];
+    const tgt = side < 0
+      ? [pt(lerp(-.22, -.092, fA), -.016), pt(lerp(-.144, .007, fA), -.004), pt(lerp(-.068, .096, fA), -.030)]
+      : [pt(lerp(.068, .223 * sa, fA), -.030), pt(lerp(.144, .289 * sa, fA), -.005), pt(lerp(.22, .355 * sa, fA), .003)];
+    const [p0, pm, p2] = def.map((d, i) => L2(d, tgt[i], pB));
+    const q1 = L2(L2(p0, pm, .52), [pm[0], pm[1] + .003 * k], .25);
+    const q3 = L2(L2(pm, p2, .48), [pm[0], pm[1] + .003 * k], .25);
+    // Soft socket fold ABOVE the shut lid only (zero line under lid)
+    const upV = (p, dy) => [p[0] + Math.sin((o.roll ?? 0) * D2R) * dy * k, p[1] - Math.cos((o.roll ?? 0) * D2R) * dy * k];
+    out += fillP(curve([upV(p0, .005), upV(q1, .036), upV(pm, .048), upV(q3, .038), upV(p2, .008), q3, pm, q1], [0, 4]), C.s, .24);
+    if (!small) out += strokeP(lineP([upV(q1, .034), upV(pm, .048), upV(q3, .035)]), C.line, Math.max(1.0, li * .48), .45);
+    out += brush([p0, q1, pm, q3, p2], [.1, .82, 1.0, .82, .1].map((v) => v * maxW), INK);
+    if (side < 0) state.eyeN = pm; else state.eyeF = pm;
   }
   return out;
 }
 
-// ---------- Soft short sideburn hairs strictly inside skin in front of each ear (Point 2: never bars or parallel strokes, ears free of bars!)
+// ---------- Soft short sideburn hairs strictly inside skin in front of ear
 function jackSoftSideburns(env) {
   const { FM, seenF, Pf, k, a, small, c, C } = env;
   if (a > 105 || small) return "";
   const col = mix(c.hairPal.d, C.s, .32);
   let out = "";
-  const specs = [
-    [68, -.03, .034, -1.6], [73, -.01, .038, -.8], [66, .025, .03, -2.0],
-    [72, .04, .034, -1.0], [77, .01, .032, -.4], [70, .075, .028, -1.2],
-  ];
+  const specs = [[68, -.03, .034, -1.6], [73, -.01, .038, -.8], [66, .025, .03, -2], [72, .04, .034, -1], [77, .01, .032, -.4], [70, .075, .028, -1.2]];
   for (const g of [-1, 1]) {
     if (seenF(g * 68) < .08) continue;
-    for (let i = 0; i < specs.length; i++) {
-      const [ph, y0, len, bend] = specs[i];
-      const p0 = Pf(FM(g * ph, y0, .008));
-      const p1 = Pf(FM(g * (ph + bend * .55), y0 + len * .52, .008));
-      const p2 = Pf(FM(g * (ph + bend), y0 + len, .008));
-      out += brush([p0, p1, p2], [.0052, .0036, .0008].map((v) => v * k), col, .74);
+    for (const [ph, y0, len, bend] of specs) {
+      out += brush([Pf(FM(g * ph, y0, .008)), Pf(FM(g * (ph + bend * .55), y0 + len * .52, .008)), Pf(FM(g * (ph + bend), y0 + len, .008))], [.0052, .0036, .0008].map((v) => v * k), col, .74);
     }
   }
   return out;
 }
 
-// ---------- Stubble (longer & denser along jaw asleep, clean cheeks above)
+// ---------- Stubble (front preserved; tracks pitched-back jaw/chin smoothly when pitch < 0)
 function jackStubble(env) {
-  const { FM, seenF, Pf, C, k, small, jaw, a, c } = env;
+  const { FM, seenF, Pf, C, k, small, jaw, a, c, o } = env;
   if (a > 105) return "";
-  const tv = c.mode === "tv", hairC = mix(C.s, INK, tv ? .82 : .78), washC = mix(C.s, "#3a2521", .42), dj = (y) => jaw * sm(.26, .46, y);
+  const tv = c.mode === "tv", hairC = mix(C.s, INK, tv ? .82 : .78), washC = mix(C.s, "#3a2521", .42);
+  const pEff = pBackOf(o.pitch), pSin = pEff * Math.sin(a * D2R) / Math.sin(35 * D2R);
+  const dj = (y) => jaw * sm(.26, .46, y);
   const jawEdge = (ph) => lerp(.585, .21, (Math.abs(ph) / 84) ** 2.6);
   const bandH = (ph) => lerp(tv ? .27 : .22, tv ? .20 : .15, clamp(Math.abs(ph) / 82));
+  const jPt = (ph, y, b, yRef = y) => {
+    const p = FM(ph, y + dj(y), b);
+    const dxJaw = Math.sign(ph) * sm(16, 68, Math.abs(ph)) * sm(.24, .52, yRef) * .064;
+    const dxPitch = pSin * sm(.18, .50, yRef) * lerp(.09, .18, sm(-40, 40, ph));
+    const dyPitch = -pEff * .032 * sm(.22, .52, yRef);
+    return Pf([p[0] + dxJaw + dxPitch, p[1] + dyPitch]);
+  };
   const topBand = [], botBand = [];
   for (let i = 0; i <= 14; i++) {
     const ph = lerp(-82, 82, i / 14), yb = jawEdge(ph);
-    topBand.push(Pf(FM(ph, yb - bandH(ph) + dj(yb - .08), .015)));
-    botBand.push(Pf(FM(ph, yb + .06 + dj(yb), .02)));
+    topBand.push(jPt(ph, yb - bandH(ph), .015));
+    botBand.push(jPt(ph, yb + .06, .02));
   }
-  let s = fillP(curve([...topBand, ...botBand.reverse()], [0, 14, 15, 29]), washC, .24);
+  let s = fillP(curve([...topBand, ...botBand.reverse()], [0, 14, 15, 29]), washC, .14);
   if (small) return s;
 
   let d = "", d2 = "", dLip = "";
   const seg = (p0, p1) => `M${R1(p0[0])} ${R1(p0[1])}L${R1(p1[0])} ${R1(p1[1])}`;
-  const jPt = (ph, y, b) => { const p = FM(ph, y + dj(y), b); return Pf([p[0] + Math.sign(ph) * sm(16, 68, Math.abs(ph)) * sm(.24, .52, y) * .064, p[1]]); };
   const Lscale = tv ? 1.2 : 1.0;
   const rows = [
     { frac: -.14, n: tv ? 62 : 58, len: .048 * Lscale, heavy: 1 }, { frac: .02, n: tv ? 64 : 60, len: .046 * Lscale, heavy: 1 },
@@ -450,27 +523,27 @@ function jackStubble(env) {
   for (let r = 0; r < rows.length; r++) {
     const { frac, n, len, heavy } = rows[r];
     for (let i = 0; i <= n; i++) {
-      const ph = lerp(-80, 80, (i + (r % 2) * .45) / (n + .5)) + (hash(i * 3.7 + r * 19) - .5) * 1.0;
+      const ph = lerp(-80, 80, (i + (r % 2) * .45) / (n + .5)) + (hash(i * 3.7 + r * 19) - .5);
       if (Math.abs(ph) > 81 || seenF(ph) < .05) continue;
       const yb = jawEdge(ph), y0 = yb - bandH(ph) * frac + (hash(i * 5.1 + r * 7) - .5) * .01;
       if (Math.abs(ph) > 54 && y0 < .14) continue;
       const y1 = y0 + len * (.84 + .32 * hash(i * 2.3 + r)), tilt = -Math.sign(ph) * sm(18, 78, Math.abs(ph)) * 1.8;
-      const p0 = jPt(ph, y0, .012), p1 = jPt(ph + tilt, y1, .014);
+      const p0 = jPt(ph, y0, .012, y0), p1 = jPt(ph + tilt, y1, .014, y0);
       if (heavy) d += seg(p0, p1); else d2 += seg(p0, p1);
     }
   }
   const Nlip = tv ? 28 : 24;
   for (let i = 0; i < Nlip; i++) {
-    const u = (i + .5) / Nlip * 2 - 1, ph = u * 32 + (hash(i * 4.3 + 91) - .5) * 1.0;
+    const u = (i + .5) / Nlip * 2 - 1, ph = u * 32 + (hash(i * 4.3 + 91) - .5);
     if (seenF(ph) < .12) continue;
     const y0 = .23 + .034 * (u * u) + (hash(i * 2.9 + 50) - .5) * .005, y1 = y0 + (.024 * (tv ? 1.2 : 1)) * (.85 + .3 * hash(i * 6.1));
-    dLip += seg(Pf(FM(ph, y0, .015)), Pf(FM(ph + u * 2.2, y1, .016)));
+    dLip += seg(jPt(ph, y0, .015), jPt(ph + u * 2.2, y1, .016));
   }
   for (let i = 0; i < 9; i++) {
     const u = (i / 8) * 2 - 1, ph = u * 11;
     if (seenF(ph) < .15) continue;
     const y0 = .34 + .005 * (u * u) + dj(.35), y1 = y0 + .027 * (1 - .25 * Math.abs(u));
-    d += seg(Pf(FM(ph, y0, .015)), Pf(FM(ph, y1, .016)));
+    d += seg(jPt(ph, y0, .015), jPt(ph, y1, .016));
   }
   const w1 = Math.max(1.2, .0058 * k), w2 = Math.max(1.0, .0046 * k);
   return s + `<path d="${d}" stroke="${hairC}" stroke-width="${R1(w1)}" stroke-linecap="round" opacity="${tv ? ".85" : ".92"}"/>`
@@ -478,7 +551,7 @@ function jackStubble(env) {
     + `<path d="${dLip}" stroke="${hairC}" stroke-width="${R1(w2)}" stroke-linecap="round" opacity="${tv ? ".86" : ".72"}"/>`;
 }
 
-// ---------- Hand-cut shadows + warm awake freckles + thin cold TV rim (ZERO skin grain!)
+// ---------- Hand-cut shadows + warm awake freckles + thin cold TV rim
 function jackShadowsAndRim(env, W2) {
   const { FM, seenF, Pf, P, C, k, a, small, c, li, sk, blink } = env;
   if (a > 105) return "";
@@ -489,16 +562,14 @@ function jackShadowsAndRim(env, W2) {
       const [cx, cy, w, h] = env.K2(key), q = (u, v) => Pf([cx + side * u * w, cy + v * h]);
       out += fillP(curve([q(-.54, -.95), q(-.15, -1.18), q(.38, -.82), q(.18, -.32), q(-.48, -.3)], [0, 2]), C.s, .36)
         + fillP(curve([q(-.46, .32), q(-.04, .64), q(.44, .36), q(.32, .96), q(-.12, 1.1), q(-.44, .78)], [0, 2]), C.s, .26);
-      if (!small) out += strokeP(lineP([q(-.38, .66), q(.0, .92), q(.38, .58)]), C.line, Math.max(1.1, li * .72), .68);
+      if (!small) out += strokeP(lineP([q(-.38, .66), q(0, .92), q(.38, .58)]), C.line, Math.max(1.1, li * .72), .68);
     }
   }
-  const noseSh = [[4, -.09], [16, -.06], [19, .08], [13, .19], [4, .18]].map(([p, y]) => Pf(FM(p, y)));
-  if (a < 65) out += fillP(curve(noseSh, [0, 3]), C.s, .34);
-  const cheekSh = [[-74, .06], [-56, .16], [-44, .28], [-58, .38], [-76, .28]].map(([p, y]) => Pf(FM(p, y)));
-  if (seenF(-58) > .12) out += fillP(curve(cheekSh), C.s, .28);
-  const lipSh = [[-13, .332], [0, .348], [13, .332], [9, .368], [0, .378], [-9, .368]].map(([p, y]) => Pf(FM(p, y)));
-  out += fillP(curve(lipSh, [0, 2]), C.s, .5) + (small ? "" : W2([[-10, .352], [0, .36], [10, .352]], .65, .65));
-
+  if (a < 65) out += fillP(curve([[4, -.09], [16, -.06], [19, .08], [13, .19], [4, .18]].map(([p, y]) => Pf(FM(p, y))), [0, 3]), C.s, .34);
+  if (seenF(-58) > .12) out += fillP(curve([[-74, .06], [-56, .16], [-44, .28], [-58, .38], [-76, .28]].map(([p, y]) => Pf(FM(p, y)))), C.s, .28);
+  const lipOp = blink >= .95 ? .22 : .5;
+  out += fillP(curve([[-13, .332], [0, .348], [13, .332], [9, .368], [0, .378], [-9, .368]].map(([p, y]) => Pf(FM(p, y))), [0, 2]), C.s, lipOp)
+    + (small || blink >= .95 ? "" : W2([[-10, .352], [0, .36], [10, .352]], .65, .65));
   if ((c.mode === "warm" || c.mode === "morning" || c.mode === "dinner") && !small) {
     let fd = "";
     for (const [p, y, r] of [[-44, .11, 1], [-36, .14, .85], [-31, .09, .9], [-24, .135, .8], [-40, .17, .75], [26, .13, .85], [34, .1, 1], [41, .145, .85], [37, .175, .75]]) {
@@ -517,44 +588,68 @@ function jackShadowsAndRim(env, W2) {
   return out;
 }
 
-const jackMarks = (env, W2) => jackShadowsAndRim(env, W2) + jackSoftSideburns(env) + jackStubble(env) + jackClosedEyes(env) + jackBrows(env);
+const makeMarks = (state) => (env, W2) => jackShadowsAndRim(env, W2) + jackSoftSideburns(env) + jackStubble(env) + jackClosedEyes(env, state) + jackBrows(env);
 
 export function castOf(o = {}) {
   const mode = o.mode ?? "morning", pal = moodPal(mode);
   const X = expression(o.expr ?? (mode === "tv" ? "asleep" : "warm"));
   const shutVal = clamp(Math.max(o.blink ?? 0, X.shut ?? 0));
+  const pEff = pBackOf(o.pitch);
+  const state = {};
   return {
-    who: "jack", mode, G: shutVal >= .95 ? JACK_G_SHUT : JACK_G, A: 0, old: 0, sk: 0, ear: 1, straight: 1,
+    who: "jack", mode, G: buildG(shutVal >= .95, pEff), A: 0, old: 0, sk: 0, ear: 1, straight: 1,
     tones: { f: pal.skin.f, s: pal.skin.s, l: pal.skin.l }, iris: pal.iris, browA: 0, browC: pal.brow, browW: 1.0,
-    hairPal: pal.hair, tvRim: o.tvRim !== undefined ? o.tvRim : (mode === "tv" ? pal.rim : null), hair: jackHair, marks: jackMarks,
+    hairPal: pal.hair, tvRim: o.tvRim !== undefined ? o.tvRim : (mode === "tv" ? pal.rim : null),
+    hair: (env) => jackHair(env, state), marks: makeMarks(state),
   };
 }
 
 export const skinOf = (mode = "morning") => { const s = moodPal(mode).skin; return { f: s.f, s: s.s, l: s.l }; };
 
-// Strip br-heads built-in back nape rectangle (4 paths right after H.mid when a > 100) since neck & collar now belong to the body
-const stripBackNape = (front) => front.replace(/<!--jn0-->(?:<path[^>]*\/>){4}/, "");
+const EAR_BLOCK_RE = /(?:<defs><path id="s\d+"[^>]*\/><\/defs><clipPath id="s\d+c">[\s\S]*?<\/clipPath><use[^>]*\/><g clip-path="url\(#s\d+c\)">[\s\S]*?<\/g>){1,2}(?=<!--jf-->)/;
 
 export function head(o = {}) {
-  const mode = o.mode ?? "morning";
+  const mode = o.mode ?? "morning", pal = moodPal(mode);
   const X = expression(o.expr ?? (mode === "tv" ? "asleep" : "warm"));
   const shutVal = clamp(Math.max(o.blink ?? 0, X.shut ?? 0));
-  const c = castOf(o);
-  const origHair = c.hair;
-  c.hair = (env) => { const h = origHair(env); if (env.a > 100) h.mid = (h.mid ?? "") + "<!--jn0-->"; return h; };
+  const pEff = pBackOf(o.pitch), state = {};
+  const c = {
+    who: "jack", mode, G: buildG(shutVal >= .95, pEff), A: 0, old: 0, sk: 0, ear: 1, straight: 1,
+    tones: { f: pal.skin.f, s: pal.skin.s, l: pal.skin.l }, iris: pal.iris, browA: 0, browC: pal.brow, browW: 1.0,
+    hairPal: pal.hair, tvRim: o.tvRim !== undefined ? o.tvRim : (mode === "tv" ? pal.rim : null),
+    hair: (env) => jackHair(env, state), marks: makeMarks(state),
+  };
   const res = BH.head({
     seed: 7, ...o, who: "jack", rim: null,
     blink: shutVal >= .95 ? 1 : o.blink,
     cast: c, X: shutVal >= .95 ? { ...X, shut: 1 } : X,
   });
-  let front = stripBackNape(res.front);
-  if (shutVal >= .95) {
-    const yaw = wrap(o.yaw ?? 0), s = yaw < 0 ? -1 : 1, a = Math.abs(yaw), k = o.k ?? 300;
-    const roll = (o.roll ?? 0) * D2R, cr = Math.cos(roll), sr = Math.sin(roll);
-    const pt = ([ex, ey]) => [o.x + (ex * s * cr - ey * sr) * k, o.y + (ex * s * sr + ey * cr) * k];
-    const eN = KIT.keyed(JACK_EYES.eyeN, a), eF = KIT.keyed(JACK_EYES.eyeF, a);
-    res.at.eyeL = pt(s > 0 ? eN : eF);
-    res.at.eyeR = pt(s > 0 ? eF : eN);
+  let front = res.front;
+  const env = state.env;
+  if (env) {
+    // Strip br-heads back nape rectangle when a > 100
+    if (env.a > 100) front = front.replace(/<!--jm-->(?:<path[^>]*\/>){4}/, "<!--jm-->");
+    // Point 9: jaw/skin outline = 5 px at k=443 (never thick black band), plus tighten shadow-band shift when pitched back
+    const jawOw = Math.max(2.4, .0113 * env.k);
+    const oldSw = `stroke-width="${R1(env.lw * 2)}"`;
+    const newSw = `stroke-width="${R1(jawOw * 2)}"`;
+    const jmIdx = front.indexOf("<!--jm-->");
+    if (jmIdx >= 0 && env.a < 146) {
+      const pre = front.slice(0, jmIdx), post = front.slice(jmIdx);
+      let fixed = post.replace(oldSw, newSw);
+      if (pEff > .15) fixed = fixed.replace(/(<g clip-path="url\(#s\d+c\)"><use href="#s\d+") x="[^"]*" y="[^"]*"/, "$1");
+      front = pre + fixed;
+    }
+    // Point 8: replace br-heads default ear(s) with Jack's smooth pitch-aware lying-back ear(s)
+    const customEars = jackEars(env, state);
+    front = front.replace(EAR_BLOCK_RE, customEars);
+    if (state.earAt) res.at.ear = state.earAt;
+    if (state.nose) res.at.nose = state.nose;
+    if (shutVal >= .95 && state.eyeN) {
+      res.at.eyeL = env.s > 0 ? state.eyeN : (state.eyeF ?? state.eyeN);
+      res.at.eyeR = env.s > 0 ? (state.eyeF ?? state.eyeN) : state.eyeN;
+    }
   }
+  front = front.replace("<!--jm-->", "").replace("<!--jf-->", "");
   return { back: res.back, front, at: res.at };
 }

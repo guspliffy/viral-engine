@@ -14,3 +14,14 @@
 8. Ear 95 wide and 62 high, lying back, middle 180,1040.
 9. Outline of the jaw 5 px, never the thick black band as now.
 **Sheet:** asleep beside the painting at the same size · front warm beside s2-cast · yaw -90 -45 45 90 135 180 · fear and "looks up" beside k7 and k9 · everything once at k 443 and once at k 190. `purecheck` and `headcheck`. Under 130 KB at k 443, fewer inner lines below k 220.
+
+# HEAD-2: hair from big clumps, the ear, fear. ONE edit, one look: OWN legend-gr-jack2.mjs and its proof
+Closed eyes, sleeping nose and jaw are accepted and stay. The hair was my mistake: "30 to 40 locks, 16 to 30 px wide" gives straw. The painting (s2-cast.jpg) has about 14 BIG soft clumps that one sees, each 40 to 75 px wide at k 443, with only two or three lines inside and a bent, pointed tip.
+1. **Hair:** `design/jack/hair-recipe.txt` holds it, tried out: clumps as points [x, y, z, width] in head heights, put through `env.P3`, so they turn right from every side; drawn as one shape with a dark lower band, a light upper band and lines. `design/jack/hair-target.jpg` shows how it must look in the nine views. Build it in instead of HAIR_SPECS, lockPts3D and jackHair and delete what is no longer used, tress.mjs too. Then make it better where you see it: tips lie on the head, not on the brow; from behind the nape has uneven tips; the sideburn ends in the stubble.
+2. **Smaller code:** the recipe gives 150 KB at k 443 and 100 KB at k 190. Edges as one smooth curve through every second point, whole numbers: at most 100 KB and 55 KB. Below k 220 one line per clump.
+3. **Moods:** warm and morning hair is browner than now: middle #4a2c22, light #6f4a38, dark #22130f. tv stays. In tv light a rim #8eb0d8, 3 px, only on the outline of the clumps on the side of the light.
+4. **Ear:** your new ear never appears: EAR_BLOCK_RE looks for ids like "s6", the real ones are "brs6"; the jaw shadow replacement has the same fault. Don't repair the pattern: with cast.ear near 0 the old ear disappears (cut its left-over dot at the ear too), draw the far ear right after `<!--jm-->` and the near one right after `<!--jf-->`. As in the target picture.
+5. **Fear as painted** (k 443): screaming: each eye 82 wide and 56 high, iris only 22 wide (#8d8078, pupil 7) in the middle of the white; mouth 110 wide and 115 high, upper teeth one strip 18 high, tongue #b5524c below. frightened: eyes 78 by 62, iris 26, mouth 65 by 35 with upper teeth. Brows steep: inner ends 30 higher than the outer ones.
+6. **Nose** in fear and looking up as short as asleep: 75 from the root to the tip, not a line of 130.
+7. **Throat wedge** under the chin: draw it only when asked with `throat: true`; the body brings its own neck.
+**Sheet:** the nine views of the target beside the target, screaming and frightened beside k7 and k9, once more at k 190. `purecheck`, `headcheck`.

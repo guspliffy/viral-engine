@@ -1,6 +1,6 @@
-// Proof sheet & board harness for Jack's head (second way).
+// Proof sheet & board harness for Jack's head (second pass).
 // Board exports: W, H, FPS, DUR, TIMELINE, CUTS, draw(t) — draws nothing on import.
-// CLI usage (from repo root): node tools/svg2d/lib/legend-gr-jack2-proof.mjs [step|proof]
+// CLI usage (from repo root): node tools/svg2d/lib/legend-gr-jack2-proof.mjs
 import fs from "fs";
 import path from "path";
 import { chromium } from "playwright";
@@ -9,60 +9,48 @@ import { head } from "./legend-gr-jack2.mjs";
 
 const OUT_DIR = path.resolve("out/legend-gr/jack2");
 const CHROME = "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe";
-const REF_ASLEEP = path.resolve("storyboards/series/legend/green-ribbon/design/ref/k1-first-v2.jpg");
-const REF_AWAKE = path.resolve("storyboards/series/legend/green-ribbon/design/ref/s2-cast.jpg");
+const REF_DIR = path.resolve("storyboards/series/legend/green-ribbon/design/ref");
+const REF_ASLEEP = path.join(REF_DIR, "k1-first-v2.jpg");
+const REF_AWAKE = path.join(REF_DIR, "s2-cast.jpg");
+const REF_K7 = path.join(REF_DIR, "k7-body.jpg");
+const REF_K9 = path.join(REF_DIR, "k9-last.jpg");
 
-function svgWrap(w, h, bg, body) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="${bg}"/>${body}</svg>`;
-}
+// Shot 1 sleeping pose: exact film coordinates x=243, y=915, k=443, yaw=35, pitch=-15, roll=-25
+export const SHOT1_OPTS = { mode: "tv", expr: "asleep", yaw: 35, pitch: -15, roll: -25, light: -1 };
 
-export function renderAsleepSvg(w = 720, h = 816, reset = true) {
-  if (reset) BR.resetIds();
-  const res = head({
-    mode: "tv", expr: "asleep",
-    x: w * 0.505, y: h * 0.578, k: h * 1.03,
-    yaw: 29, pitch: -20, roll: -31, light: -1,
-  });
-  return svgWrap(w, h, "#4c2c1b", res.back + res.front);
-}
-
-export function renderAwakeSvg(w = 702, h = 832, reset = true) {
-  if (reset) BR.resetIds();
-  const res = head({
-    mode: "warm", expr: "warm",
-    x: w * 0.535, y: h * 0.382, k: h * 0.625,
-    yaw: 6, pitch: 2, roll: 3.5, light: -1, look: [0.04, 0.06],
-  });
-  return svgWrap(w, h, "#2c3242", res.back + res.front);
-}
-
-const PROOF_POSES = [
-  ["Asleep", "#4c2c1b", { mode: "tv", expr: "asleep", yaw: 29, pitch: -20, roll: -31 }],
-  ["Awake", "#2c3242", { mode: "warm", expr: "warm", yaw: 6, pitch: 2, roll: 3.5, look: [0.04, 0.06] }],
-  ["Frightened", "#272d3c", { expr: "frightened", yaw: -14, pitch: -4, roll: 2, look: [0.22, -0.06] }],
-  ["Laughing", "#2c3242", { expr: "laughing", yaw: 16, pitch: -5, roll: -5, look: [-0.08, 0] }],
-  ["Screaming", "#252936", { expr: "screaming", yaw: -8, pitch: -10, roll: 4, talk: 0.4, look: [0, -0.14] }],
-  ["Side (yaw +84)", "#2c3242", { expr: "warm", yaw: 84, pitch: 0, roll: 0, dx: -0.02 }],
-  ["Back (yaw 176)", "#2c3242", { expr: "warm", yaw: 176, pitch: 0, roll: 0 }],
-  ["From below (pitch -28)", "#2c3242", { expr: "warm", yaw: 14, pitch: -28, roll: 0, dy: 0.03, look: [0, 0.25] }],
-  ["From above (pitch +26)", "#2c3242", { expr: "warm", yaw: -16, pitch: 26, roll: 0, dy: -0.02, look: [0.1, -0.25] }],
-  ["On his own left shoulder (roll +34)", "#322828", { mode: "tv", expr: "asleep", yaw: 14, pitch: -6, roll: 34, dx: 0.04, dy: 0.03 }],
+const VIEWS = [
+  ["Asleep (shot 1)", "#4c2c1b", SHOT1_OPTS, "asleep"],
+  ["Front warm", "#2c3242", { mode: "warm", expr: "warm", yaw: 0, pitch: 0, roll: 0, light: -1, look: [0, 0] }],
+  ["Fear (k7)", "#2c2228", { mode: "tv", expr: "screaming", yaw: 12, pitch: -14, roll: -18, light: -1, look: [-.14, -.32] }],
+  ["Looks up (k9)", "#261f28", { mode: "tv", expr: "frightened", yaw: 10, pitch: -22, roll: -12, light: -1, look: [-.08, -.38] }],
+  ["yaw -90", "#2c3242", { mode: "warm", expr: "warm", yaw: -90, pitch: 0, roll: 0, light: -1 }],
+  ["yaw -45", "#2c3242", { mode: "warm", expr: "warm", yaw: -45, pitch: 0, roll: 0, light: -1 }],
+  ["yaw 45", "#2c3242", { mode: "warm", expr: "warm", yaw: 45, pitch: 0, roll: 0, light: -1 }],
+  ["yaw 90", "#2c3242", { mode: "warm", expr: "warm", yaw: 90, pitch: 0, roll: 0, light: -1 }],
+  ["yaw 135", "#2c3242", { mode: "warm", expr: "warm", yaw: 135, pitch: 0, roll: 0, light: -1 }],
+  ["yaw 180", "#2c3242", { mode: "warm", expr: "warm", yaw: 180, pitch: 0, roll: 0, light: -1 }],
 ];
 
-function renderPoseInner(w, h, bg, opts, kFrac = 0.54) {
-  const { dx = 0, dy = 0, ...rest } = opts;
-  const res = head({
-    mode: "warm",
-    x: w * (0.5 + dx), y: h * (0.42 + dy), k: h * kFrac,
-    light: -1, ...rest,
-  });
-  return `<rect width="${w}" height="${h}" fill="${bg}"/>` + res.back + res.front;
+function renderAsleepSvg(k = 443, reset = true) {
+  if (reset) BR.resetIds();
+  const s = k / 443;
+  const w = Math.round(450 * s), h = Math.round(500 * s);
+  const res = head({ ...SHOT1_OPTS, x: 243 * s, y: 265 * s, k });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#4c2c1b"/>${res.back}${res.front}</svg>`;
 }
 
-// ---- Board-compatible exports for purecheck / headcheck (10 proof views @ 1s each + 1s eyes closing 0 -> 1 = 11s)
+function renderViewSvg(bg, opts, k, dispW, dispH, reset = false) {
+  if (reset) BR.resetIds();
+  const s = k / 443;
+  const vw = Math.round(520 * s), vh = Math.round(560 * s);
+  const res = head({ ...opts, x: vw * .5, y: vh * .52, k });
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${dispW}" height="${dispH}" viewBox="0 0 ${vw} ${vh}"><rect width="${vw}" height="${vh}" fill="${bg}"/>${res.back}${res.front}</svg>`;
+}
+
+// ---- Board-compatible exports for purecheck / headcheck (10 views @ 1s each + 1s blink = 11s)
 export const W = 1080, H = 1920, FPS = 30, DUR = 11;
 export const TIMELINE = [
-  ...PROOF_POSES.map(([label], i) => ({ id: `V${i + 1}`, label, at: i, end: i + 1 })),
+  ...VIEWS.map(([label], i) => ({ id: `V${i + 1}`, label, at: i, end: i + 1 })),
   { id: "BLINK", label: "Eyes closing 0..1", at: 10, end: 11 },
 ];
 export const CUTS = TIMELINE.map((s) => s.at);
@@ -71,27 +59,13 @@ export function draw(t) {
   BR.resetIds();
   if (t >= 10) {
     const u = BR.clamp(t - 10, 0, 1);
-    return renderPoseInner(W, H, "#2c3242", { mode: "warm", expr: "warm", yaw: 6, pitch: 2, roll: 3.5, look: [0.04, 0.06], blink: u, t }, 0.36);
+    const res = head({ mode: "warm", expr: "warm", x: W * .5, y: H * .44, k: 443, yaw: 6, pitch: 2, roll: 3.5, look: [.04, .06], blink: u, light: -1, t });
+    return `<rect width="${W}" height="${H}" fill="#2c3242"/>${res.back}${res.front}`;
   }
-  const idx = Math.min(PROOF_POSES.length - 1, Math.max(0, Math.floor(t)));
-  const [, bg, opts] = PROOF_POSES[idx];
-  return renderPoseInner(W, H, bg, { ...opts, t }, 0.36);
-}
-
-// ---- Proof sheet rendering (CLI only)
-async function renderSvgsToJpg(jobs) {
-  fs.mkdirSync(OUT_DIR, { recursive: true });
-  const browser = await chromium.launch({ executablePath: CHROME });
-  try {
-    const page = await browser.newPage();
-    for (const { svg, html, w, h, out } of jobs) {
-      await page.setViewportSize({ width: w, height: h });
-      await page.setContent(html ?? `<!doctype html><html><body style="margin:0;padding:0;overflow:hidden;background:#000">${svg}</body></html>`);
-      await page.screenshot({ path: out, type: "jpeg", quality: 94 });
-    }
-  } finally {
-    await browser.close();
-  }
+  const idx = Math.min(VIEWS.length - 1, Math.max(0, Math.floor(t)));
+  const [, bg, opts] = VIEWS[idx];
+  const res = head({ ...opts, x: W * .5, y: H * .46, k: 443, t });
+  return `<rect width="${W}" height="${H}" fill="${bg}"/>${res.back}${res.front}`;
 }
 
 function refCropDataUri(imgPath, crop, dstW, dstH) {
@@ -99,70 +73,59 @@ function refCropDataUri(imgPath, crop, dstW, dstH) {
   const [cx, cy, cw, ch] = crop;
   const sx = dstW / cw, sy = dstH / ch;
   return `<div style="width:${dstW}px;height:${dstH}px;overflow:hidden;position:relative;background:#111">`
-    + `<img src="data:image/jpeg;base64,${b64}" style="position:absolute;left:${-cx * sx}px;top:${-cy * sy}px;transform-origin:0 0;transform:scale(${sx},${sy});image-rendering:auto"/></div>`;
+    + `<img src="data:image/jpeg;base64,${b64}" style="position:absolute;left:${-cx * sx}px;top:${-cy * sy}px;transform-origin:0 0;transform:scale(${sx},${sy})"/></div>`;
 }
 
-function panelHtml(title, contentHtml) {
-  return `<div style="display:flex;flex-direction:column;background:#1c202a;border:2px solid #394052;border-radius:8px;overflow:hidden">`
-    + `<div style="padding:10px 14px;font:600 20px/1.2 system-ui,sans-serif;color:#eef1f6;background:#141820">${title}</div>`
-    + `<div>${contentHtml}</div></div>`;
+function panel(title, inner) {
+  return `<div style="display:flex;flex-direction:column;background:#1c202a;border:2px solid #394052;border-radius:6px;overflow:hidden">`
+    + `<div style="padding:6px 10px;font:600 16px/1.2 system-ui,sans-serif;color:#eef1f6;background:#141820">${title}</div>`
+    + `<div>${inner}</div></div>`;
 }
 
-function buildProofHtml() {
+function buildSheetHtml() {
   BR.resetIds();
-  const asleepPainting = refCropDataUri(REF_ASLEEP, [90, 610, 300, 340], 720, 816);
-  const awakePainting = refCropDataUri(REF_AWAKE, [206, 4, 216, 256], 702, 832);
-  const asleepOurs = renderAsleepSvg(720, 816, false);
-  const awakeOurs = renderAwakeSvg(702, 832, false);
-
+  const asleep443 = renderAsleepSvg(443, false);
   const row1 = [
-    panelHtml("Painting: Asleep (k1-first-v2, 720x816)", asleepPainting),
-    panelHtml("Jack2: Asleep (720x816)", asleepOurs),
-    panelHtml("Painting: Awake (s2-cast, 702x832)", awakePainting),
-    panelHtml("Jack2: Awake (702x832)", awakeOurs),
+    panel("Painting: Asleep (k1, 450x500)", refCropDataUri(REF_ASLEEP, [0, 566, 392, 435], 450, 500)),
+    panel("Jack2: Asleep k=443 (450x500)", asleep443),
+    panel("Painting: Front (s2-cast)", refCropDataUri(REF_AWAKE, [195, 0, 225, 250], 450, 500)),
+    panel("Jack2: Front warm k=443", renderViewSvg("#2c3242", VIEWS[1][2], 443, 450, 500)),
   ];
-
-  const pw = 700, ph = 740;
-  const mkRow = (specs) => specs.map(([label, bg, opts]) =>
-    panelHtml(label, `<svg xmlns="http://www.w3.org/2000/svg" width="${pw}" height="${ph}" viewBox="0 0 ${pw} ${ph}">${renderPoseInner(pw, ph, bg, opts, 0.54)}</svg>`)
+  const row2 = [
+    panel("Painting: Fear (k7-body)", refCropDataUri(REF_K7, [315, 420, 315, 350], 450, 500)),
+    panel("Jack2: Fear k=443", renderViewSvg("#2c2228", VIEWS[2][2], 443, 450, 500)),
+    panel("Painting: Looks up (k9-last)", refCropDataUri(REF_K9, [305, 515, 243, 270], 450, 500)),
+    panel("Jack2: Looks up k=443", renderViewSvg("#261f28", VIEWS[3][2], 443, 450, 500)),
+  ];
+  const row3 = VIEWS.slice(4).map(([label, bg, opts]) =>
+    panel(`${label} (k=443)`, renderViewSvg(bg, opts, 443, 296, 320))
   );
-  const row2 = mkRow(PROOF_POSES.slice(2, 6));
-  const row3 = mkRow(PROOF_POSES.slice(6, 10));
-
-  const wrapPage = (rowsHtml) => `<!doctype html><html><body style="margin:0;padding:24px;background:#10131a;font-family:system-ui,sans-serif">`
-    + rowsHtml.map((r) => `<div style="display:flex;gap:20px;margin-bottom:24px;align-items:flex-start">${r.join("")}</div>`).join("")
-    + `</body></html>`;
-
-  return {
-    full: { html: wrapPage([row1, row2, row3]), w: 2980, h: 2560 },
-    r1: { html: wrapPage([row1]), w: 2980, h: 920 },
-    r2: { html: wrapPage([row2]), w: 2940, h: 830 },
-    r3: { html: wrapPage([row3]), w: 2940, h: 830 },
-    asleepSvg: asleepOurs,
-    awakeSvg: awakeOurs,
-  };
+  const row4 = VIEWS.map(([label, bg, opts, kind]) => {
+    const svg = kind === "asleep"
+      ? renderAsleepSvg(190, false).replace(/width="\d+" height="\d+"/, 'width="174" height="193"')
+      : renderViewSvg(bg, opts, 190, 174, 193);
+    return panel(`${label} k=190`, svg);
+  });
+  const mkRow = (arr) => `<div style="display:flex;gap:14px;margin-bottom:16px;align-items:flex-start">${arr.join("")}</div>`;
+  const html = `<!doctype html><html><body style="margin:0;padding:18px;background:#10131a;font-family:system-ui,sans-serif">`
+    + mkRow(row1) + mkRow(row2) + mkRow(row3) + mkRow(row4) + `</body></html>`;
+  return { html, w: 1920, h: 1760, asleepSvg: asleep443 };
 }
 
 if (process.argv[1]?.replace(/\\/g, "/").endsWith("legend-gr-jack2-proof.mjs")) {
-  const cmd = process.argv[2] ?? "proof";
-  if (cmd === "step") {
-    const asleepSvg = renderAsleepSvg(600, 680);
-    const awakeSvg = renderAwakeSvg(648, 768);
-    await renderSvgsToJpg([
-      { svg: asleepSvg, w: 600, h: 680, out: path.join(OUT_DIR, "step-asleep.jpg") },
-      { svg: awakeSvg, w: 648, h: 768, out: path.join(OUT_DIR, "step-awake.jpg") },
-    ]);
-    console.log("Rendered step-asleep.jpg and step-awake.jpg");
-  } else if (cmd === "proof") {
-    const P = buildProofHtml();
-    await renderSvgsToJpg([
-      { svg: P.asleepSvg, w: 720, h: 816, out: path.join(OUT_DIR, "asleep.jpg") },
-      { svg: P.awakeSvg, w: 702, h: 832, out: path.join(OUT_DIR, "awake.jpg") },
-      { html: P.r1.html, w: P.r1.w, h: P.r1.h, out: path.join(OUT_DIR, "proof-row1.jpg") },
-      { html: P.r2.html, w: P.r2.w, h: P.r2.h, out: path.join(OUT_DIR, "proof-row2.jpg") },
-      { html: P.r3.html, w: P.r3.w, h: P.r3.h, out: path.join(OUT_DIR, "proof-row3.jpg") },
-      { html: P.full.html, w: P.full.w, h: P.full.h, out: path.join(OUT_DIR, "proof-sheet.jpg") },
-    ]);
-    console.log("Rendered full proof sheet and row crops in out/legend-gr/jack2/");
+  fs.mkdirSync(OUT_DIR, { recursive: true });
+  const P = buildSheetHtml();
+  const browser = await chromium.launch({ executablePath: CHROME });
+  try {
+    const page = await browser.newPage();
+    await page.setViewportSize({ width: 450, height: 500 });
+    await page.setContent(`<!doctype html><html><body style="margin:0;overflow:hidden">${P.asleepSvg}</body></html>`);
+    await page.screenshot({ path: path.join(OUT_DIR, "asleep.jpg"), type: "jpeg", quality: 94 });
+    await page.setViewportSize({ width: P.w, height: P.h });
+    await page.setContent(P.html);
+    await page.screenshot({ path: path.join(OUT_DIR, "proof-sheet.jpg"), type: "jpeg", quality: 92 });
+  } finally {
+    await browser.close();
   }
+  console.log("Rendered proof-sheet.jpg and asleep.jpg");
 }
