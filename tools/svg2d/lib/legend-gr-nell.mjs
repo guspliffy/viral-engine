@@ -10,6 +10,11 @@
 //                           over him (go through .3 to .6 quickly, never hold it there: the collar stands out in two points) · "hug": bent over him from behind, arms round him (shots 21, 22, 33, 34)
 //                           "stand" + sink 0..1 (seen from the front, handL and handR null): she sinks onto her knees, the skirt settles, the hands fold in her lap (shot 23 B);
 //                           give sink from the first picture of the shot on, also while it is 0
+//                           "lunge" + jump 0..1 (shot 8): she springs from her chair over the table; the head flies up behind her and whips down between her arms at .7 to 1.
+//                           x, y = her belt, k about 230, handL and handR = the two ends of the ribbon she pulls (they count from jump .35 on), lean 0 to 9 = she pulls harder,
+//                           head { mode: "side" } falls into place by itself. She is drawn already tipped, as painted: no roomTip
+//                           "slump" (shot 28): sitting without her head, x, y = floor under her, k about 255; handL: [px, py] walks on its fingers: crawl = steps taken, any number,
+//                           crawlBy: [dx, dy] = way of the hand per step in px (default 15, 60 at k 255; move handL by the same); miss 0..1 = reaches out (.35), closes on nothing (.7), drops (1)
 //          handL, handR,    HER left (ring) and right hand: [px, py] or { at, pose: "open" | "pull" | "cup" | "limp", dir }, null = hangs by itself.
 //                           hands: [L, R] or { L, R } works too. "grip" = closed round his wrist, dir = direction of his forearm, only in pose "hug";
 //                           elsewhere it is drawn as "pull". Only in pose "stand" with the head on: "clasp" = both hands at the bow,
@@ -40,7 +45,7 @@ import * as body from "./legend-gr-nell/nell.mjs";
 import * as skull from "./legend-gr-nell/nell-head.mjs";
 import { nib } from "./legend-gr-nell/ink.mjs";
 
-export const POSES = ["stand", "kneelPull", "walk", "bend", "hug"];
+export const POSES = ["stand", "kneelPull", "walk", "bend", "hug", "lunge", "slump"];
 export const HEAD_MODES = ["on", "side", "held", "off"];
 export const FACES = ["tender", "plead", "fear", "cry", "tired", "dead"];
 export const swing = body.swing;
@@ -118,7 +123,7 @@ function log(o, at, owner) {
     // no cuff and no glove: the sleeve is rolled at the elbow, forearm and hand are one bare shape
     logArm({ owner: `${owner}.${s}`, shoulder: at["shoulder" + s], elbow: at["elbow" + s], wrist: W, headH: k, headW: .8 * k, handLen: size * k, sleeveW: .27 * k, midX: at.waist[0], side, under: d * sn > .02 || !!h?.behind, holding: fist, real: [1.3, 1.21] });
     logHand({ owner: `${owner}.${s}`, wrist: W, tip, grip: G, pose: fist ? "grip" : "open", headH: k, ...(h?.touch ? { touch: h.touch } : {}) });
-    if (o.pose === "bend" || o.pose === "hug" || o.pose === "kneelPull") continue;   // no legs are drawn: skirt, chair and husband cover them
+    if (["bend", "hug", "kneelPull", "lunge", "slump"].includes(o.pose)) continue;   // no leg to measure: skirt, chair and husband cover them, or they lie under the skirt
     // the skirt hides hip and knee, so only the ankle is a drawn point; the knee is logged halfway, where it bends under the cloth
     const hip = at["hip" + s], ankle = at["ankle" + s], knee = o.pose === "walk" ? at["knee" + s] : [0, 1].map((i) => (hip[i] + ankle[i]) / 2);
     logLeg({ owner: `${owner}.${s}`, fig: owner, hip: o.pose === "walk" ? [0, 1].map((i) => 2 * knee[i] - ankle[i]) : hip, knee, ankle, heel: ankle, toe: [ankle[0] + sn * .25 * k, ankle[1] + .24 * k], pelvis: at.waist, headH: k, fwd: [sn, 0], planted: o.pose !== "walk" });
