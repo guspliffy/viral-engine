@@ -13,15 +13,15 @@ S = [
  (3, "OLDMAN", "ward", 2.3, .35, [("L03", .3)], [("A", 0)]),
  (4, "STROKE1", "ward", 2.0, .95, [("L04", .2)], [("A", 0)]),
  (5, "STROKE2", "ward", 1.9, 0, [], [("A", 0), ("B", 1.0)]),
- (6, "FLATBED", "cold", 5.4, 1.35, [("L05", .5), ("L06", .5)], [("A", 0), ("B", ("line", "L06", -.12))]),
+ (6, "FLATBED", "cold", 5.4, 1.35, [("L05", .5), ("L06", .5)], [("A", 0), ("M", ("word", "L05", 7, -.08)), ("B", ("line", "L06", -.12))]),
  (7, "UNFOLD", "ward", 5.6, .7, [("L07", .35), ("L08", .5)], [("A", 0), ("B", ("word", "L07", 6, -.05)), ("C", ("line", "L08", -.12))]),
  (8, "WAKES", "lamp", 2.6, .75, [("L09", .55)], [("A", 0)]),
- (9, "FEELS", "ward", 4.6, .7, [("L10", .35)], [("A", 0), ("B", ("word", "L10", 6, -.1))]),
+ (9, "FEELS", "ward", 4.3, .7, [("L10", .35)], [("A", 0), ("B", ("word", "L10", 6, -.1))]),
  (10, "PROUD", "ward", 4.0, .35, [("L11", .25), ("L12", .4), ("L13", .35)], [("A", 0), ("B", ("line", "L12", -.2)), ("C", ("line", "L13", -.1))]),
  (11, "OPENS1", "cold", 2.7, 1.25, [("L14", .35)], [("A", 0), ("B", ("after", "L14", .12))]),
- (12, "BELLS", "cold", 8.0, .6, [("L15", .4), ("L16", .4)], [("A", 0), ("B", ("word", "L15", 2, -.1)), ("C", ("word", "L15", 9, -.35)), ("D", ("line", "L16", -.15)), ("E", ("word", "L16", 5, -.12))]),
+ (12, "BELLS", "cold", 7.2, .5, [("L15", .4), ("L16", .4)], [("A", 0), ("B", ("word", "L15", 2, -.1)), ("C", ("word", "L15", 9, -.35)), ("D", ("line", "L16", -.15)), ("E", ("word", "L16", 5, -.12))]),
  (13, "STROKE3", "cold", 2.4, .85, [("L17", .15)], [("A", 0)]),
- (14, "THIN", "ward", 4.6, .75, [("L18", .9)], [("A", 0), ("B", ("line", "L18", -.12)), ("C", ("word", "L18", 5, -.1))]),
+ (14, "THIN", "ward", 4.2, .6, [("L18", .7)], [("A", 0), ("B", ("line", "L18", -.12)), ("C", ("word", "L18", 5, -.1))]),
  (15, "RUN", "run", 4.2, .5, [("L19", .35)], [("A", 0), ("B", 1.0), ("C", 1.95), ("D", 2.9)]),
  (16, "WATER", "ward", 4.2, .3, [("L20", .1), ("L21", .75)], [("A", 0), ("B", ("line", "L21", -.45))]),
  (17, "TRUE", "cold", 3.0, .85, [("L22", .2), ("L23", .35), ("L24", .4)], [("A", 0), ("B", ("line", "L23", -.1)), ("C", ("line", "L24", -.15))]),
@@ -30,13 +30,13 @@ S = [
  (20, "UNDER", "low", 2.4, .5, [("L29", .3), ("L30", .5)], [("A", 0)]),
  (21, "POINTS", "low", 5.0, 1.35, [("L31", .2)], [("A", 0), ("B", ("after", "L31", .02))]),
  (22, "WHERE", "ward", 2.3, .7, [("L32", .55)], [("A", 0)]),
- (23, "EYES", "cold", 4.0, .75, [("L33", .25)], [("A", 0), ("B", ("word", "L33", 4, -.15)), ("C", ("word", "L33", 10, .0))]),
+ (23, "EYES", "cold", 4.0, .75, [("L33", .25)], [("A", 0), ("B", ("word", "L33", 4, -.32)), ("C", ("word", "L33", 10, .16))]),
  (24, "AGAIN", "ward", 2.2, .3, [("L34", .12)], [("A", 0)]),
  (25, "OPENS2", "cold", 5.4, 1.3, [("L35", .15), ("L36", .4), ("L37", .55), ("L38", .6)], [("A", 0), ("B", ("line", "L36", -.1)), ("C", ("line", "L37", -.12)), ("D", ("line", "L38", -.12))]),
  (26, "DROP", "cold", 3.0, .7, [("L39", .3)], [("A", 0), ("B", ("word", "L39", 4, -.05))]),
  (27, "WHO", "cold", 2.1, 1.05, [("L40", .35)], [("A", 0)]),
  (28, "NOBODY", "ward", 2.0, .75, [("L41", .55)], [("A", 0)]),
- (29, "PALM", "cold", 2.6, 1.15, [("L42", .2)], [("A", 0), ("BLACK", ("after", "L42", .3))])]
+ (29, "PALM", "cold", 2.0, 1.1, [("L42", .2)], [("A", 0), ("BLACK", ("after", "L42", .3))])]
 F = lambda t: round(round(t * 30) / 30, 4)
 lines = {l[0]: l for l in json.load(open(HERE + "/lines.json"))["lines"]}
 def take(i):   # -> dur, voiced runs, words (all relative to the take's start)
@@ -101,7 +101,7 @@ cues = dict(ring1=[0, T0[5] + 1.32], stop5=T0[5] + 1.32, crackle1=.05, hiss2=A(2
  unfold7=[A(7) + .1, A(7) + .5, A(7) + .95], glide7=[fr(7, "B"), fr(7, "C") + .2], lamp7=fr(7, "C") + .35, off7=vo("L08") + .1, wake8=A(8) + .5, bend8=A(8) + 1.5, touch9=A(9) + .8, breath9=vo("L10") + .1, step10=A(10) + .2, eyes11=A(11) + .2, open11=fr(11, "B") + .1,
  hang12=A(12), ring12=fr(12, "B") + .1, bare12=fr(12, "C") + .15, bells12=[round(fr(12, "D") + .1 + .38 * i, 3) for i in range(5)], stroke13=vo("L17") + .05, thin14=[A(14) + .12, A(14) + .5], look14=fr(14, "C"), steps15=[round(A(15) + .29 * i, 3) for i in range(15)], cloth15=fr(15, "B") + .3, pillow15=fr(15, "C") + .3, water15=fr(15, "D") + .3,
  open16=[fr(16, "B") + .02, fr(16, "B") + .32, fr(16, "B") + .62], drop16=vo("L21") - .1, hand17=A(17), lift17=vo("L24") + .15, turn18=[A(18) + .15, A(18) + .45, fr(18, "B") + .1], hands19=fr(19, "B") + .2, hem20=A(20), point21=wd("L31", 9), slide21=[fr(21, "B") + .1, fr(21, "B") + .85],
- gone22=A(22), eyes23=[wd("L33", 5) + .1, wd("L33", 6) + .1, wd("L33", 7) + .15], fold24=A(24) + .03, open25=fr(25, "D") + .35, hang25=fr(25, "D"), eyes26=fr(26, "A") + .3, drop26=[fr(26, "B") + .1, fr(26, "B") + .45, fr(26, "B") + .8], lips27=vo("L40") + .25, mouth28=L["L41"]["at"], bell28=A(28) + .22, palm29=[vo("L42") - .35, fr(29, "BLACK")], black=fr(29, "BLACK"))
+ gone22=A(22), eyes23=[round(fr(23, "B") + (fr(23, "C") - fr(23, "B")) * i / 3 + .13, 3) for i in range(3)], fold24=A(24) + .03, open25=fr(25, "D") + .35, hang25=fr(25, "D"), eyes26=fr(26, "A") + .3, drop26=[round(fr(26, "B") + (A(27) - fr(26, "B")) * i / 3 + .22, 3) for i in range(3)], lips27=vo("L40") + .25, mouth28=L["L41"]["at"], bell28=A(28) + .22, palm29=[vo("L42") - .35, fr(29, "BLACK")], black=fr(29, "BLACK"))
 cues = {k: [round(x, 3) for x in v] if isinstance(v, list) else round(v, 3) for k, v in cues.items()}
 json.dump(dict(_about="1x board clock; posted = 1x / 1.08. make-timing.py. Tightened takes in out/legend-lp/vo. Lines listed in draft have no voice yet: guessed.", draft=draft, end=END, black=cues["black"], cues=cues, shots=sh, lines=L), open(HERE + "/timing.json", "w"), indent=1, ensure_ascii=False)
 print("end", END, "posted", round(END/1.08, 2), "draft lines", len(draft)); print(" ".join(f"{q['shot']}:{q['t0']}({round(q['t1']-q['t0'],2)})" for q in sh))
