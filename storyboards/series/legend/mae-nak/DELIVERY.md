@@ -1,5 +1,5 @@
 # Mae Nak (Thailand): delivery, 28 Dec 2026
-POST THIS FILE: final/mae-nak-v2-1.08x.mp4 (version 2, 28 Dec ~16:55 Berlin; version 1 = mae-nak-1.08x.mp4 is out of date) (98.5 s, 1080x1920, 30 fps, subtitled, posted speed 1.08x). Clip folder: storyboards/series/legend/mae-nak. The film PR waits for "merge it".
+POST THIS FILE: final/mae-nak-v3-1.08x.mp4 (version 3, 28 Dec, the faster ending; versions 1 and 2 are out of date) (95.5 s, 1080x1920, 30 fps, subtitled, posted speed 1.08x). Clip folder: storyboards/series/legend/mae-nak. The film PR waits for "merge it".
 Post text: POST-PACK.md. Not right next to Kuntilanak.
 
 ## Rating (second and last): place 3 of our unposted films, top group
@@ -14,8 +14,14 @@ Painted whole in Codex, first try. Her face half alive, half dead, her hands str
 - Dead half: cheek torn to the teeth, sunken eye with a loose lid, skin cracked like dry clay, bone at the temple, nose wing gone. No blood.
 - Two quiet cracks where the jaw falls. Farm safety check, frame check, limb gate and frame comparison run again: PASS. Not rated again (both ratings are used).
 
+## Version 3 (Jonny 28 Dec 16:53: cut away faster after "I know." and after "I only hoped nobody would tell you", "cut the scene with the rope because this could be a potential end aswell")
+- After "I know." the picture changes 0.1 s after the word (before: 0.9 s). The same after "nobody would tell you." (before: 0.9 s).
+- The scene where she unties the thread is out. "You promised." and the crying baby follow at once. The loose thread next to his foot at the end is out too, because nobody sees it fall any more.
+- The two single notes after those lines are out: they sounded like an ending as well. A low tone now rises straight through to the black.
+- Everything before "I know." is the same picture as in version 2. Not rated again.
+
 ## Yours to judge by ear (nobody has listened yet)
-- Her lullaby: two notes at first, whole only while they laugh (~0:40), one note at "I know."
+- Her lullaby: two notes at first, whole only while they laugh (~0:40)
 - The bamboo cracks of her arm, the full silence while the hand counts his friend's toes (~0:52), the last drum beat before "You didn't eat."
 - "Who are you talking to?" and "You're dead!" were made brighter; the other lines are as recorded.
 
@@ -32,9 +38,9 @@ Painted whole in Codex, first try. Her face half alive, half dead, her hands str
 
 ## Improvement loop
 - On test: "a fresh viewer names every object at phone size before the shots" (#635). NOT done as written: here the fresh viewer came after the draft, and three things had to be redrawn. No verdict on the fix, it stays on test.
-- Next fix: PR 643 (voices: weak takes are named, only missing takes make the run red). Waits for "add them".
+- Next fix: PR 643 (voices: weak takes are named, only missing takes make the run red). MERGED 28 Dec ~17:15 Berlin on his "add". The new check has not run on GitHub yet; the next film with new voices is its test.
 
 ## Cost and time
 Build ordered ~14:05, film finished ~15:55 Berlin. Cost not readable (the session tool shows no amount).
 ## Branches that can be deleted afterwards
-voices/mae-nak, render/mae-nak-06faac844, render/mae-nak-e3a6d20f4
+voices/mae-nak, render/mae-nak-06faac844, render/mae-nak-e3a6d20f4, render/mae-nak-5737cbb70, render/mae-nak-31b3ec220

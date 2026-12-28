@@ -68,3 +68,6 @@ To check before the build: white cotton thread at Thai weddings, short hair + bl
 ## Film rater (the one story rating, v3, 28 Dec; the finished film gets the second and last)
 Turn 2.59, judge A 1.60, judge B 1.69 (anchored) = top group, place 3 of the unposted. Say "8 of 18 films in that group became real hits (about 44 %)". Both judges put it first of 14. Held back by the turn: plainly a monster from second 0 (his wish). Judge notes: set-up at 4-16 s is crowded; the Bangkok line cools the fear a bit. Raw: rating/.
 Doc for Jonny: https://claude.ai/artifact/CMu7hrMvoWGkaTA4kSQBnd
+
+## Changed after the finished film (Jonny, 28 Dec 16:53 Berlin)
+Shot 30 has no knot any more and shot 31 no loose thread; 28 and 29 end on their last word. Reason: each of these places could be taken for the end of the film.
