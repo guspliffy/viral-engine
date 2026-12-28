@@ -1,5 +1,5 @@
 # Mae Nak (Thailand): delivery, 28 Dec 2026
-POST THIS FILE: final/mae-nak-v3-1.08x.mp4 (version 3, 28 Dec, the faster ending; versions 1 and 2 are out of date) (95.5 s, 1080x1920, 30 fps, subtitled, posted speed 1.08x). Clip folder: storyboards/series/legend/mae-nak. The film PR waits for "merge it".
+POST THIS FILE: final/mae-nak-v3-1.08x.mp4 (version 3, 28 Dec, the faster ending; versions 1 and 2 are out of date) (95.5 s, 1080x1920, 30 fps, subtitled, posted speed 1.08x). Clip folder: storyboards/series/legend/mae-nak. Film PR 646: Jonny said "good merge it" on version 3, 28 Dec 17:26 Berlin.
 Post text: POST-PACK.md. Not right next to Kuntilanak.
 
 ## Rating (second and last): place 3 of our unposted films, top group
