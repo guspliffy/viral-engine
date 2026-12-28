@@ -1,0 +1,226 @@
+{
+ "_about": "The Demon Lover, v3, LOCKED 28 Dec 2026 13:13 Berlin. N storyteller, J James, W Jane, T Tom, K Ned (5).",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "K": {
+   "cast": "little-boy"
+  },
+  "T": {
+   "cast": "father"
+  },
+  "W": {
+   "cast": "woman"
+  },
+  "J": {
+   "cast": "young-man"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Her first love drowned. Tonight, he's knocking at her window.",
+   "dark, clear, certain, starts at once"
+  ],
+  [
+   "L02",
+   "J",
+   "Open up, Jane. I promised I'd come home.",
+   "tender, warm, relieved"
+  ],
+  [
+   "L03",
+   "K",
+   "Mama... his other face is looking at me.",
+   "sleepy, then frightened, clear"
+  ],
+  [
+   "L04",
+   "N",
+   "If she opens, the sea takes everyone in the house.",
+   "steady, a warning"
+  ],
+  [
+   "L05",
+   "J",
+   "You promised to wait for me.",
+   "gentle, a little hurt"
+  ],
+  [
+   "L06",
+   "W",
+   "I waited three years!",
+   "bursts out, old grief"
+  ],
+  [
+   "L07",
+   "J",
+   "And who told you I was dead?",
+   "soft, dangerous, slow"
+  ],
+  [
+   "L08",
+   "N",
+   "Her husband.",
+   "flat, two words"
+  ],
+  [
+   "L09",
+   "T",
+   "Don't open. What the sea sends back is never them.",
+   "low, too quick"
+  ],
+  [
+   "L10",
+   "W",
+   "Tom... how did you know he was dead?",
+   "slow, a thought that has just come"
+  ],
+  [
+   "L11",
+   "K",
+   "Mama, he makes no bubbles.",
+   "cheerful, a discovery"
+  ],
+  [
+   "L12",
+   "N",
+   "Only the living make bubbles. And he was listening.",
+   "plain, then lower and uneasy"
+  ],
+  [
+   "L13",
+   "J",
+   "Ask him again, Jane.",
+   "friendly, almost amused"
+  ],
+  [
+   "L14",
+   "T",
+   "I didn't know. You'd stopped eating. I wanted you to live.",
+   "broken, honest, a long stop after 'know'"
+  ],
+  [
+   "L15",
+   "N",
+   "Then maybe it really was James.",
+   "slow, thinking it through"
+  ],
+  [
+   "L16",
+   "W",
+   "What did you tell me, the night you left?",
+   "quiet, a test, afraid of the answer"
+  ],
+  [
+   "L17",
+   "J",
+   "Don't cry, Jane. It's only water.",
+   "very tender, a memory"
+  ],
+  [
+   "L18",
+   "N",
+   "Nobody else had ever heard that.",
+   "low"
+  ],
+  [
+   "L19",
+   "J",
+   "One last talk, Jane. Or I come in to the boy.",
+   "reasonable, loving, that is the horror"
+  ],
+  [
+   "L20",
+   "W",
+   "I'll come home, Ned. I promise.",
+   "close, brave, a smile she doesn't feel"
+  ],
+  [
+   "L21",
+   "N",
+   "There's an old song about her. It says she went for his gold. She went for Ned.",
+   "dry, then warm and firm"
+  ],
+  [
+   "L22",
+   "W",
+   "I'm only here to say goodbye.",
+   "firm, afraid"
+  ],
+  [
+   "L23",
+   "J",
+   "I know.",
+   "tender, amused"
+  ],
+  [
+   "L24",
+   "W",
+   "You're not James.",
+   "a breath, certain"
+  ],
+  [
+   "L25",
+   "J",
+   "No. But you came.",
+   "the same tender voice"
+  ],
+  [
+   "L26",
+   "J",
+   "Don't cry, Jane. It's only water.",
+   "exactly like L17"
+  ],
+  [
+   "L27",
+   "N",
+   "Now Jane was on the wrong side of the window.",
+   "breathless, no pause after the water"
+  ],
+  [
+   "L28",
+   "W",
+   "Open up, Tom! I promised I'd come home!",
+   "screaming, through glass and water, clear words"
+  ],
+  [
+   "L29",
+   "N",
+   "If he opens, the sea takes everyone in the house.",
+   "exactly like L04, slower"
+  ],
+  [
+   "L30",
+   "T",
+   "That's not Mama.",
+   "shaking"
+  ],
+  [
+   "L31",
+   "K",
+   "But she makes bubbles!",
+   "pleading, sure"
+  ],
+  [
+   "L32",
+   "T",
+   "He heard you say that, Ned.",
+   "barely able to say it, clear"
+  ],
+  [
+   "L33",
+   "N",
+   "Then the bubbles stopped.",
+   "quiet, final"
+  ],
+  [
+   "L34",
+   "N",
+   "The knocking didn't.",
+   "after a long silence, plain, stop"
+  ]
+ ]
+}

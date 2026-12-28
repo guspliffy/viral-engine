@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Runs voicebright and voicecut over every take in a folder and writes <folder>/TAKES.txt: first the takes not to pick, then every number.
+#   bash qa/voicetakes.sh out/voices      exit 0 also with weak takes (they are for the picker), exit 1 when a check itself breaks
+set -uo pipefail
+dir="$1"; here="$(cd "$(dirname "$0")" && pwd)"; all="$(mktemp)"
+for check in voicebright voicecut; do
+  python3 "$here/$check.py" "$dir"/*.wav > "$all.$check" 2> "$all.err"; code=$?
+  if [ "$code" -gt 1 ] || [ -s "$all.err" ]; then cat "$all.err"; echo "::error::$check broke (exit $code)"; exit 1; fi
+  cat "$all.$check" >> "$all"
+done
+weak="$(grep -E '  (MUFFLED|CUT) ' "$all" || true)"
+{ if [ -n "$weak" ]; then echo "DON'T PICK (or fix first):"; echo "$weak"; else echo "No muffled and no cut take."; fi; echo; echo "ALL:"; cat "$all"; } | sed "s#$dir/##g" > "$dir/TAKES.txt"
+cat "$dir/TAKES.txt"
+if [ -n "$weak" ]; then while IFS= read -r l; do echo "::warning::${l#"$dir"/}"; done <<< "$weak"; fi
+exit 0
