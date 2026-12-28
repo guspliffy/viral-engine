@@ -34,3 +34,7 @@
 - **32 A:** loop without corners (P-2 ribbon). One smooth band: comes out from under her hair at the neck, one half loop 190 wide, ends crossed once; it opens in 1 s, the right end slides 220 px down on the carpet. Band lies ON the carpet, not on the hair.
 - **32 B:** the black hands, the knot and the green pipe OUT completely (they read as nothing). Only her eyes. The light bars only on the two eyeballs (clip on the eye shapes), 2 thin lines each, moving; none on nose, lips, forehead.
 - **33, 98.55 to 98.95:** first hands without arms, then a body whose sleeves end in stumps, no forearms. Hands and FOREARMS come out of the dark together, up to the elbow, from the first picture of `hands33`; the body behind them comes up to light over .4 s, sleeves joined to the arms at every step.
+
+## legend-gr-set-kitchen.mjs (seen 28 Dec 22:32 with Nell in it: very close to k3)
+- Curtain: soft violet lace (#8f86a8, folds #5d5676), each scallop one cut-out flower with 6 petals and small leaves as DARK holes (as in k3), not blue flowers printed on grey.
+- Knob rounder and browner (#5e3a2a, light #8d6a4c). Branches: one thick bough from the upper right with 12 to 15 side twigs. Floor one step lighter and violet (#231a2c), plank lines at a third of today's strength.
