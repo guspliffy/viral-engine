@@ -23,4 +23,6 @@ Moments shared with the sound come only from `marks`. No number typed twice.
 | f | 24, 25, 26 | 68.3 to 81.2 | k8-road-v2 |
 | g | 27, 28, 29, 30 | 81.2 to 94.8 | k1-first-v2 from behind, k6-carpet |
 | h | 31, 32, 33, 34 | 94.8 to the end | k9-last |
+**Job T sets the finish for all jobs, in board.mjs, once:** the paintings have one paper grain over EVERYTHING (cloth, skin, wood, walls), our parts are smooth next to them. Lay it over the finished picture with `paperDef()` and `grainFill()` from legend-gr-look.mjs: dark and light specks of 2 to 4 px, clearly seen in the dark velvet and wood, half as strong on faces, none on the television glass; it stands still while the camera moves less than 1 %, otherwise it moves with the picture; never new noise in each frame. Below it a soft edge shade (corners 25 % darker). Compare with k1-first-v2 at full size.
+**Who stands where in shots 1 to 3 and 27:** Nell with `handR: { ..., behind: true }`: her arm runs behind his neck, only the fist lies on the tie. Jack's head beside his painting: x 243, y 915, k 443, yaw 35, pitch -15, roll -25, mode "tv", "asleep".
 Only job T touches board.mjs. After T, the producer looks at seconds 0 to 4 before a to h start. Then three jobs at a time.
