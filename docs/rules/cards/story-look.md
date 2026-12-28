@@ -14,6 +14,9 @@ the art in hand. Ask Jonny for this thread's Sol go together with the topic opti
 3. Hook, anchor and ending options (3-4, one starred; no "PASS" of our own, `OPENING-CHECK.md` judges in T2); script; `node tools/svg2d/hookcheck.mjs` passes.
    **Read-through before any voice is recorded** (folklore; Jonny, 22 Dec 2026), hookcheck prints what to look at:
    - The usual narrator (role N, `reaper-ref`) tells the story, also when it follows a character's side.
+   - He tells, he does not describe (Jonny, 26 Dec 2026): cover the picture column; a narrator line that only says what the
+     shot shows goes out or is rewritten into a reason, a rule, something from before or something at stake. Then read only
+     his lines in a row: they tell the story on their own.
    - Read the first line and every name as spoken: no clumsy repeat, one spelling per name in lines, title and
      captions, a phonetic spelling in the `say` map of `lines.json` where the voice gets it wrong.
 4. `STORY.md` shot by shot (beats, must-see, times) and the image ladder (paper 2). Every object that decides a shot
