@@ -105,3 +105,6 @@
 
 ## Scene d, 29 Dec 00:10: DONE
 Armchair in "carpetLow" and the foot of 18 B are set right by the cloud (don't touch either). Left for the last look: captions of 16 B: done in board.mjs (CAPY "16B").
+
+## Scene e, 29 Dec 00:20: DONE
+21 B is the FIRST version again (the second put her sleeve over his mouth), camera 12 % nearer; 22 A is the new one. Take the file from the branch.

@@ -206,228 +206,413 @@ function rotateKneelRightArm(jb, rotDeg, jx, jy, jk) {
   return { ...jb, front, hands };
 }
 
-// Full-frame macro green tie silk + advancing steel scissor blade + 3-line thread bundles (4-6 px) snapping into small open spirals
+// 22 A: His green tie on his shirt, torn from the left edge (after design/stage/s22a.mjs + k7-body.jpg lighting)
+const h2 = (a, b = 0) => hash(a * 7.3 + b * 131.7);
+
+function taperRibbon(pts, wStart, wEnd, p) {
+  const n = pts.length;
+  if (n < 2) return "";
+  const left = [], right = [];
+  for (let i = 0; i < n; i++) {
+    const u = i / (n - 1);
+    const prev = pts[Math.max(0, i - 1)];
+    const next = pts[Math.min(n - 1, i + 1)];
+    let tx = next[0] - prev[0], ty = next[1] - prev[1];
+    const L = Math.hypot(tx, ty) || 1;
+    tx /= L; ty /= L;
+    const nx = -ty, ny = tx;
+    const hw = lerp(wStart, wEnd, u) * 0.5;
+    left.push([pts[i][0] + nx * hw, pts[i][1] + ny * hw]);
+    right.push([pts[i][0] - nx * hw, pts[i][1] - ny * hw]);
+  }
+  let d = `M${p(...left[0])}`;
+  for (let i = 1; i < n; i++) d += `L${p(...left[i])}`;
+  for (let i = n - 1; i >= 0; i--) d += `L${p(...right[i])}`;
+  return d + "Z";
+}
+
+function tautRibbon(x0, y0, cx, cy, x1, y1, wEnd, wMid, p) {
+  const pts = [];
+  const N = 8;
+  for (let i = 0; i <= N; i++) {
+    const u = i / N, m = 1 - u;
+    pts.push([
+      m * m * x0 + 2 * m * u * cx + u * u * x1,
+      m * m * y0 + 2 * m * u * cy + u * u * y1,
+    ]);
+  }
+  const left = [], right = [];
+  for (let i = 0; i <= N; i++) {
+    const u = i / N;
+    const prev = pts[Math.max(0, i - 1)];
+    const next = pts[Math.min(N, i + 1)];
+    let tx = next[0] - prev[0], ty = next[1] - prev[1];
+    const L = Math.hypot(tx, ty) || 1;
+    tx /= L; ty /= L;
+    const nx = -ty, ny = tx;
+    const pinch = Math.sin(u * Math.PI);
+    const hw = lerp(wEnd, wMid, pinch) * 0.5;
+    left.push([pts[i][0] + nx * hw, pts[i][1] + ny * hw]);
+    right.push([pts[i][0] - nx * hw, pts[i][1] - ny * hw]);
+  }
+  let d = `M${p(...left[0])}`;
+  for (let i = 1; i <= N; i++) d += `L${p(...left[i])}`;
+  for (let i = N; i >= 0; i--) d += `L${p(...right[i])}`;
+  return d + "Z";
+}
+
 function drawThreadsMacro(s, t, tears, tvA) {
   const [t0, t1, t2, t3] = tears;
   const p = (x, y) => `${r1(x)},${r1(y)}`;
-  const cutY = 960;
 
-  // Tear progression driven strictly by the four tear22 marks
-  const prog0 = sm(t0, t0 + 0.16, s);
-  const prog1 = sm(t1, t1 + 0.16, s);
-  const prog2 = sm(t2, t2 + 0.16, s);
-  const prog3 = sm(t3, t3 + 0.18, s);
-  const cutU = 0.08 + 0.19 * prog0 + 0.21 * prog1 + 0.21 * prog2 + 0.23 * prog3;
-
-  // Blade shakes 3 px with every tear
-  let bshX = 0, bshY = 0;
-  for (const tm of tears) {
-    if (s >= tm && s <= tm + 0.18) {
-      const q = clamp(1 - (s - tm) / 0.18) ** 1.4;
+  // u runs in four jerks with tear22 (0 -> 0.30 -> 0.55 -> 0.80 -> 1.00), each opening in 3 pictures (3/30 s), then holds & trembles
+  const jerk = (tm) => sm(tm, tm + 3 / 30, s);
+  const uBase = 0.30 * jerk(t0) + 0.25 * jerk(t1) + 0.25 * jerk(t2) + 0.20 * jerk(t3);
+  let holdTremble = 0.0022 * Math.sin(t * 44);
+  let bladeKick = 0;
+  for (let k = 0; k < 4; k++) {
+    const tm = tears[k];
+    if (s >= tm) {
       const dt = s - tm;
-      bshX += q * 3.0 * Math.sin(dt * 145 + 0.6);
-      bshY += q * 3.0 * Math.cos(dt * 128);
+      bladeKick += 3.0 * Math.exp(-dt * 11) * Math.sin(dt * 92 + k * 1.7);
+      if (dt >= 0.08) {
+        const dh = dt - 0.08;
+        holdTremble += 0.0065 * Math.exp(-dh * 4.2) * Math.sin(dh * 58 + k * 2.3);
+      }
     }
   }
+  const u = clamp(uBase + holdTremble, 0, 1);
 
-  const apexX = lerp(230, 965, cutU);
-  const slitHalf = lerp(115, 355, cutU);
+  // Staging constants & tear profile from design/stage/s22a.mjs
+  const X0 = 230, X1 = 900, cy = 1010;
+  const tip = X0 + (X1 - X0) * (0.10 + 0.72 * u);
+  const op = 60 + 230 * u;
+  const topY = (x) => cy - op * Math.pow(clamp((tip - x) / Math.max(1, tip - X0)), 0.8);
+  const botY = (x) => cy + op * 0.92 * Math.pow(clamp((tip - x) / Math.max(1, tip - X0)), 0.8);
 
-  const patId = GR.uid("mWv"), gTop = GR.uid("mGt"), gBot = GR.uid("mGb"), gBl = GR.uid("mBl"), gTv = GR.uid("mTv");
+  // Build tie silhouette with subtle natural silk tooth along the torn V-lip so every thread anchors cleanly
+  let topLipStr = "";
+  for (let i = 1; i <= 10; i++) {
+    const f = i / 10;
+    const x = lerp(X0, tip, f);
+    const tooth = i < 10 ? (i % 2 ? 3.2 : -2.6) * (1 - f) : 0;
+    topLipStr += ` L${p(x, topY(x) + tooth)}`;
+  }
+  let botLipStr = "";
+  for (let i = 9; i >= 0; i--) {
+    const f = i / 10;
+    const x = lerp(X0, tip, f);
+    const tooth = i > 0 ? (i % 2 ? -2.8 : 3.0) * (1 - f) : 0;
+    botLipStr += ` L${p(x, botY(x) + tooth)}`;
+  }
+  const tieD = `M${X0 + 70},-80 C${X0 + 40},500 ${X0 + 6},800 ${X0},${r1(cy - op)}`
+    + topLipStr + botLipStr
+    + ` C${X0 - 10},1350 ${X0 - 40},1700 ${X0 - 60},2020 L${X1 + 60},2020 C${X1 + 30},1500 ${X1 - 10},700 ${X1 - 60},-80 Z`;
+
+  // Unique IDs for defs
+  const idTieClip = GR.uid("t22c");
+  const idBlClip = GR.uid("b22c");
+  const idShGrad = GR.uid("s22g");
+  const idShGrain = GR.uid("s22p");
+  const idTieGrad = GR.uid("t22g");
+  const idTieTwill = GR.uid("t22w");
+  const idHiBand = GR.uid("t22h");
+  const idHiBlur = GR.uid("t22b");
+  const idShdBlur = GR.uid("t22s");
+  const idBlGrad = GR.uid("b22g");
+  const idWarmGlow = GR.uid("w22l");
+  const idTvGlow = GR.uid("c22l");
+
   const defs = `<defs>`
-    + `<pattern id="${patId}" width="34" height="34" patternUnits="userSpaceOnUse" patternTransform="rotate(-36)">`
-    + `<rect width="34" height="34" fill="${TIE_PAL.mid}"/>`
-    + `<path d="M0,7.5H34M0,24.5H34" stroke="${TIE_PAL.rimWarm}" stroke-width="5.6" opacity="0.820"/>`
-    + `<path d="M0,16H34M0,33H34" stroke="${TIE_PAL.deep}" stroke-width="5.2" opacity="0.880"/>`
-    + `<path d="M6,0V34M23,0V34" stroke="${TIE_PAL.shd}" stroke-width="2.4" opacity="0.560"/>`
-    + `<path d="M3,7.5H14M20,24.5H31" stroke="#3da87e" stroke-width="2.6" opacity="0.580"/>`
+    // Warm-to-cold shirt base gradient (k7-body.jpg: warm cream-ochre left -> cool blue-lavender cream right)
+    + `<linearGradient id="${idShGrad}" x1="0" y1="0" x2="1080" y2="1920" gradientUnits="userSpaceOnUse">`
+    + `<stop offset="0.00" stop-color="#decbb2"/>`
+    + `<stop offset="0.38" stop-color="#cdbba4"/>`
+    + `<stop offset="0.72" stop-color="#b8bdd0"/>`
+    + `<stop offset="1.00" stop-color="#9fb0cf"/>`
+    + `</linearGradient>`
+    // Fine cotton shirt cloth grain (warp & weft cross-weave + subtle slub threads)
+    + `<pattern id="${idShGrain}" width="20" height="20" patternUnits="userSpaceOnUse">`
+    + `<path d="M0,4H20M0,10H20M0,16H20" stroke="#78685c" stroke-width="0.9" opacity="0.160"/>`
+    + `<path d="M4,0V20M11,0V20M17,0V20" stroke="#5d5868" stroke-width="0.8" opacity="0.140"/>`
+    + `<path d="M2,7H9M12,13H19" stroke="#f5eee4" stroke-width="0.8" opacity="0.180"/>`
     + `</pattern>`
-    + `<linearGradient id="${gTop}" x1="0" y1="-160" x2="0" y2="${r1(cutY + 20)}" gradientUnits="userSpaceOnUse">`
-    + `<stop offset="0" stop-color="${TIE_PAL.deep}" stop-opacity="0.720"/>`
-    + `<stop offset="0.55" stop-color="${TIE_PAL.mid}" stop-opacity="0.000"/>`
-    + `<stop offset="1" stop-color="${TIE_PAL.deep}" stop-opacity="0.460"/>`
+    // Tie base silk gradient: warm deep forest left -> rich emerald mid -> cool TV-lit teal right
+    + `<linearGradient id="${idTieGrad}" x1="180" y1="200" x2="960" y2="1700" gradientUnits="userSpaceOnUse">`
+    + `<stop offset="0.00" stop-color="#0d3c28"/>`
+    + `<stop offset="0.28" stop-color="#155338"/>`
+    + `<stop offset="0.68" stop-color="#1d6548"/>`
+    + `<stop offset="1.00" stop-color="#124738"/>`
     + `</linearGradient>`
-    + `<linearGradient id="${gBot}" x1="0" y1="${r1(cutY - 20)}" x2="0" y2="2080" gradientUnits="userSpaceOnUse">`
-    + `<stop offset="0" stop-color="${TIE_PAL.deep}" stop-opacity="0.500"/>`
-    + `<stop offset="0.42" stop-color="${TIE_PAL.mid}" stop-opacity="0.000"/>`
-    + `<stop offset="1" stop-color="${TIE_PAL.deep}" stop-opacity="0.780"/>`
+    // Diagonal silk twill weave pattern (matches s22a.mjs diagonal pitch, lightweight)
+    + `<pattern id="${idTieTwill}" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(-24)">`
+    + `<path d="M0,5H24M0,17H24" stroke="#0c3625" stroke-width="4.2" opacity="0.780"/>`
+    + `<path d="M0,11H24" stroke="#2c8460" stroke-width="2.4" opacity="0.460"/>`
+    + `<path d="M3,11H12M15,23H22" stroke="#4fb088" stroke-width="1.4" opacity="0.320"/>`
+    + `<path d="M6,0V24M18,0V24" stroke="#09291c" stroke-width="1.2" opacity="0.240"/>`
+    + `</pattern>`
+    // Broad soft uneven light band gradient on silk
+    + `<linearGradient id="${idHiBand}" x1="600" y1="0" x2="880" y2="0" gradientUnits="userSpaceOnUse">`
+    + `<stop offset="0.00" stop-color="#58b58f" stop-opacity="0.000"/>`
+    + `<stop offset="0.36" stop-color="#6ac7a3" stop-opacity="0.440"/>`
+    + `<stop offset="0.62" stop-color="#8cdbc0" stop-opacity="0.480"/>`
+    + `<stop offset="1.00" stop-color="#58b58f" stop-opacity="0.000"/>`
     + `</linearGradient>`
-    + `<linearGradient id="${gBl}" x1="-220" y1="${r1(cutY - 140)}" x2="-220" y2="${r1(cutY + 80)}" gradientUnits="userSpaceOnUse">`
-    + `<stop offset="0" stop-color="#171b27"/>`
-    + `<stop offset="0.46" stop-color="#48526a"/>`
-    + `<stop offset="0.78" stop-color="#c6d7f2"/>`
-    + `<stop offset="1" stop-color="#f0f7ff"/>`
+    + `<filter id="${idHiBlur}" x="-20%" y="-8%" width="140%" height="116%"><feGaussianBlur stdDeviation="14"/></filter>`
+    + `<filter id="${idShdBlur}" x="-18%" y="-8%" width="136%" height="116%"><feGaussianBlur stdDeviation="8"/></filter>`
+    // Advancing scissor blade metallic gradient
+    + `<linearGradient id="${idBlGrad}" x1="-80" y1="${r1(cy - 90)}" x2="-80" y2="${r1(cy + 75)}" gradientUnits="userSpaceOnUse">`
+    + `<stop offset="0.00" stop-color="#3c3c4b"/>`
+    + `<stop offset="0.45" stop-color="#6d7186"/>`
+    + `<stop offset="0.76" stop-color="#c3d3ec"/>`
+    + `<stop offset="1.00" stop-color="#ebf3ff"/>`
     + `</linearGradient>`
-    + `<radialGradient id="${gTv}" cx="86%" cy="74%" r="74%">`
-    + `<stop offset="0%" stop-color="#8eb8f0" stop-opacity="${r3(0.22 * tvA)}"/>`
-    + `<stop offset="100%" stop-color="#1b2a4d" stop-opacity="0.000"/>`
+    // Warm-to-cold environmental light overlays (warm lamp upper-left, cold CRT TV lower-right)
+    + `<radialGradient id="${idWarmGlow}" cx="8%" cy="14%" r="68%">`
+    + `<stop offset="0.00" stop-color="#ffd59e" stop-opacity="0.180"/>`
+    + `<stop offset="0.55" stop-color="#e3a96f" stop-opacity="0.060"/>`
+    + `<stop offset="1.00" stop-color="#b87e4c" stop-opacity="0.000"/>`
     + `</radialGradient>`
+    + `<radialGradient id="${idTvGlow}" cx="95%" cy="82%" r="76%">`
+    + `<stop offset="0.00" stop-color="#8fc1ff" stop-opacity="${r3(0.32 * tvA)}"/>`
+    + `<stop offset="0.46" stop-color="#5888d4" stop-opacity="${r3(0.14 * tvA)}"/>`
+    + `<stop offset="1.00" stop-color="#1b2a4d" stop-opacity="0.000"/>`
+    + `</radialGradient>`
+    + `<clipPath id="${idTieClip}"><path d="${tieD}"/></clipPath>`
     + `</defs>`;
 
-  // Torn slit contour opening left -> apexX
-  const slitYAt = (xPos) => {
-    if (xPos >= apexX) return 0;
-    const u = clamp((xPos + 180) / Math.max(1, apexX + 180));
-    return slitHalf * (1 - u ** 1.15);
-  };
-  const topLip = [
-    [-180, cutY - slitYAt(-180)],
-    [lerp(-180, apexX, 0.36), cutY - slitYAt(lerp(-180, apexX, 0.36)) - 6],
-    [lerp(-180, apexX, 0.72), cutY - slitYAt(lerp(-180, apexX, 0.72)) + 4],
-    [apexX, cutY],
+  // ---- LAYER 1: SHIRT WITH REAL FOLD SHAPES & CLOTH GRAIN (k7-body.jpg style) ----
+  let shirtSvg = `<rect x="-120" y="-120" width="1320" height="2160" fill="url(#${idShGrad})"/>`;
+  // Organic tapered cloth fold troughs (warm brown-taupe on left, cool blue-slate on right, plus subtle chest folds peeking inside tear gap)
+  const shirtFolds = [
+    // Left warm folds curving softly around torso
+    { d: "M24,-80 C68,360 112,720 84,1160 C62,1500 32,1780 6,2040 L92,2040 C118,1730 144,1420 142,1080 C140,680 112,320 82,-80 Z", fill: "#9e836b", op: "0.480" },
+    { d: "M142,-80 C158,340 132,760 162,1180 C178,1440 156,1740 128,2040 L198,2040 C216,1720 222,1410 198,1130 C172,760 196,360 184,-80 Z", fill: "#8c715c", op: "0.420" },
+    { d: "M-40,420 C34,640 76,920 56,1260 C42,1480 2,1740 -36,1960 L18,1960 C56,1720 90,1450 96,1210 C102,890 66,620 4,400 Z", fill: "#7d6250", op: "0.340" },
+    // Soft bright warm fold crests on left
+    { d: "M96,-80 C124,350 146,740 138,1120 C130,1480 104,1760 80,2040 L122,2040 C148,1740 166,1440 160,1110 C154,730 146,340 126,-80 Z", fill: "#efe1cf", op: "0.360" },
+    // Center shirt folds visible right inside the torn notch gap
+    { d: "M390,620 C412,820 388,1040 426,1360 L474,1360 C444,1040 462,820 438,620 Z", fill: "#9a8980", op: "0.360" },
+    { d: "M588,740 C566,940 592,1120 572,1340 L626,1340 C642,1120 618,940 634,740 Z", fill: "#878ea8", op: "0.340" },
+    // Right cool TV-lit folds
+    { d: "M908,-80 C892,380 942,840 932,1280 C924,1580 956,1810 976,2040 L1038,2040 C1018,1790 988,1540 996,1240 C1006,810 964,370 966,-80 Z", fill: "#7884a3", op: "0.460" },
+    { d: "M1012,-80 C992,410 1038,890 1024,1380 C1016,1640 1046,1860 1068,2040 L1140,2040 C1120,1830 1094,1600 1098,1340 C1106,870 1064,400 1076,-80 Z", fill: "#5f6c8e", op: "0.420" },
+    // Cool TV rim crests on right folds
+    { d: "M872,-80 C868,380 906,830 904,1270 C902,1580 928,1810 946,2040 L976,2040 C958,1810 934,1580 940,1260 C948,830 912,380 908,-80 Z", fill: "#dce8fc", op: "0.380" },
+    { d: "M984,-80 C970,400 1010,880 1002,1350 C996,1620 1022,1850 1042,2040 L1068,2040 C1048,1840 1026,1610 1030,1340 C1038,870 1002,390 1012,-80 Z", fill: "#cde0fc", op: "0.320" },
   ];
-  const botLip = [
-    [apexX, cutY],
-    [lerp(-180, apexX, 0.72), cutY + slitYAt(lerp(-180, apexX, 0.72)) * 1.04 - 3],
-    [lerp(-180, apexX, 0.36), cutY + slitYAt(lerp(-180, apexX, 0.36)) * 1.04 + 6],
-    [-180, cutY + slitYAt(-180) * 1.04],
-  ];
-  const slitD = `M${p(...topLip[0])} C${p(...topLip[1])} ${p(...topLip[2])} ${p(...topLip[3])} `
-    + `C${p(...botLip[1])} ${p(...botLip[2])} ${p(...botLip[3])} Z`;
-  const topEdgeD = `M${p(...topLip[0])} C${p(...topLip[1])} ${p(...topLip[2])} ${p(...topLip[3])}`;
-  const botEdgeD = `M${p(...botLip[3])} C${p(...botLip[2])} ${p(...botLip[1])} ${p(...botLip[0])}`;
+  for (const f of shirtFolds) {
+    shirtSvg += `<path d="${f.d}" fill="${f.fill}" opacity="${f.op}"/>`;
+  }
+  // Subtle shirt placket / stitch line behind the tie gap + comic-ink shirt crease strokes (k7-body.jpg inkwork)
+  shirtSvg += `<rect x="-120" y="-120" width="1320" height="2160" fill="url(#${idShGrain})"/>`
+    + `<path d="M510,640 Q518,1010 504,1380" fill="none" stroke="#6d646b" stroke-width="2.6" opacity="0.280"/>`
+    + `<path d="M524,640 Q532,1010 518,1380" fill="none" stroke="#857c85" stroke-width="1.6" stroke-dasharray="9 7" opacity="0.340"/>`
+    + `<path d="M74,110 C106,520 116,890 88,1340 C74,1560 56,1740 42,1910" fill="none" stroke="#261c1c" stroke-width="3.4" stroke-linecap="round" opacity="0.460"/>`
+    + `<path d="M164,190 C152,580 184,960 176,1380" fill="none" stroke="#261c1c" stroke-width="2.6" stroke-linecap="round" opacity="0.380"/>`
+    + `<path d="M40,860 C68,1040 54,1260 22,1520" fill="none" stroke="#261c1c" stroke-width="2.4" stroke-linecap="round" opacity="0.340"/>`
+    + `<path d="M942,160 C954,560 982,920 964,1380 C954,1620 976,1790 996,1930" fill="none" stroke="#181c2c" stroke-width="3.4" stroke-linecap="round" opacity="0.480"/>`
+    + `<path d="M1032,340 C1054,740 1046,1180 1058,1660" fill="none" stroke="#181c2c" stroke-width="2.6" stroke-linecap="round" opacity="0.380"/>`;
 
-  // Fine frayed silk micro-fibers along torn edges
+  // ---- LAYER 2: TIE CAST SHADOW ON SHIRT ----
+  const tieShadow = `<path d="${tieD}" transform="translate(20 16)" fill="#2e242a" opacity="0.440" filter="url(#${idShdBlur})"/>`
+    + `<path d="${tieD}" transform="translate(12 10)" fill="#241c24" opacity="0.280"/>`;
+
+  // ---- LAYER 3: TIE SILK, TWILL, UNEVEN SOFT LIGHT BAND & SCULPTED PULL FOLDS ----
+  // Sparse brighter diagonal twill ribs matching s22a.mjs cadence
+  let wAccent = "";
+  for (let i = -4; i < 24; i++) {
+    const y = i * 114;
+    wAccent += `M80,${y + 266}L1020,${y - 154}`;
+  }
+
+  // ONE broad soft light band with an uneven organic edge (NOT a straight stripe!)
+  const pullIn = 26 * u;
+  const unevenBandD = `M${X1 - 220},-80`
+    + ` C${X1 - 178},260 ${X1 - 214},560 ${X1 - 186 - pullIn * 0.4},820`
+    + ` C${X1 - 156 - pullIn},970 ${X1 - 196 - pullIn * 0.6},1140 ${X1 - 164},1420`
+    + ` C${X1 - 138},1660 ${X1 - 166},1840 ${X1 - 122},2040`
+    + ` L${X1 - 30},2040`
+    + ` C${X1 - 54},1780 ${X1 - 24},1520 ${X1 - 56},1220`
+    + ` C${X1 - 78},980 ${X1 - 42},720 ${X1 - 76},400`
+    + ` C${X1 - 98},200 ${X1 - 102},40 ${X1 - 118},-80 Z`;
+  const unevenCoreD = `M${X1 - 168},-80`
+    + ` C${X1 - 138},300 ${X1 - 164},620 ${X1 - 136 - pullIn * 0.5},920`
+    + ` C${X1 - 116 - pullIn * 0.6},1110 ${X1 - 144},1460 ${X1 - 92},2040`
+    + ` L${X1 - 56},2040`
+    + ` C${X1 - 86},1480 ${X1 - 72},1120 ${X1 - 92},860`
+    + ` C${X1 - 112},580 ${X1 - 96},280 ${X1 - 122},-80 Z`;
+
+  // Soft folds that pull towards the tip (shadowed valleys + lit silk ridges + gentle core creases)
+  const foldStrength = 0.55 + 0.45 * u;
+  let pullSoftSvg = "";
+  let pullCreaseSvg = "";
+  const foldAngles = [-0.66, -0.42, -0.20, 0.00, 0.22, 0.44, 0.66];
+  for (let i = 0; i < foldAngles.length; i++) {
+    const a = foldAngles[i];
+    const centerW = 1 - Math.abs(i - 3) * 0.16;
+    const len = lerp(250, 410, centerW) * (0.82 + 0.18 * u);
+    const spread = (24 + 20 * centerW) * foldStrength;
+    const xA = tip + 8, yA = cy + (i - 3) * 5.0;
+    const xM = tip + len * 0.48, yM = cy + a * len * 0.44;
+    const xE = tip + len, yE = cy + a * len * 1.15;
+    // Soft shadowed fold valley wedge
+    const valD = `M${p(xA, yA - 2)} Q${p(xM, yM - spread * 0.48)} ${p(xE, yE - spread)} L${p(xE + 20, yE + spread * 0.62)} Q${p(xM, yM + spread * 0.44)} ${p(xA, yA + 3)} Z`;
+    pullSoftSvg += `<path d="${valD}" fill="#072217" opacity="${r3(0.46 * centerW * foldStrength)}"/>`;
+    // Soft lit silk ridge beside the valley
+    const ridOff = a < 0 ? -spread * 0.85 : spread * 0.85;
+    const ridD = `M${p(xA + 12, yA + ridOff * 0.18)} Q${p(xM, yM + ridOff * 0.65)} ${p(xE - 10, yE + ridOff * 1.08)} L${p(xE - 24, yE + ridOff * 1.50)} Q${p(xM, yM + ridOff * 0.98)} ${p(xA + 14, yA + ridOff * 0.30)} Z`;
+    pullSoftSvg += `<path d="${ridD}" fill="#58bd94" opacity="${r3(0.32 * centerW * foldStrength)}"/>`;
+    // Gentle core crease only along inner silk tension zone
+    const crD = `M${p(xA + 4, yA)} Q${p(xM, yM)} ${p(lerp(xM, xE, 0.72), lerp(yM, yE, 0.72))}`;
+    pullCreaseSvg += `<path d="${crD}" fill="none" stroke="#082419" stroke-width="${r1((4.6 - Math.abs(i - 3) * 0.6) * foldStrength)}" stroke-linecap="round" opacity="${r3(0.42 * foldStrength)}"/>`;
+  }
+  // Secondary soft folds pulling up & down along the torn notch lips
+  pullSoftSvg += `<path d="M${p(lerp(X0, tip, 0.45), topY(lerp(X0, tip, 0.45)) - 6)} Q${p(tip + 40, cy - op * 0.85)} ${p(X1 - 60, cy - op * 1.75)}" fill="none" stroke="#08281c" stroke-width="10" stroke-linecap="round" opacity="0.400"/>`
+    + `<path d="M${p(lerp(X0, tip, 0.45), botY(lerp(X0, tip, 0.45)) + 6)} Q${p(tip + 36, cy + op * 0.82)} ${p(X1 - 45, cy + op * 1.65)}" fill="none" stroke="#08281c" stroke-width="10" stroke-linecap="round" opacity="0.420"/>`
+    + `<ellipse cx="${r1(tip + 10)}" cy="${cy}" rx="20" ry="12" fill="#061d14" opacity="0.460"/>`;
+
+  // Fine frayed silk micro-fibres along the top and bottom torn edges
   let frayD = "";
-  for (let i = 0; i < 32; i++) {
-    const u = i / 31;
-    const fx = lerp(-120, apexX - 16, u);
-    const sy = slitYAt(fx);
-    const fl = 14 + hash(701 + i * 3.7) * 24;
-    const slant = (hash(733 + i * 2.3) - 0.5) * 14;
-    frayD += `M${p(fx, cutY - sy)}L${p(fx + slant, cutY - sy + fl)}M${p(fx, cutY + sy * 1.04)}L${p(fx + slant, cutY + sy * 1.04 - fl)}`;
+  for (let i = 0; i < 20; i++) {
+    const f = (i + 0.4) / 20;
+    const fx = lerp(X0 + 8, tip - 8, f);
+    const fl = (10 + 16 * h2(i, 5)) * (0.4 + 0.6 * (1 - f));
+    const sl = (h2(i, 9) - 0.5) * 10;
+    frayD += `M${p(fx, topY(fx))}L${p(fx + sl, topY(fx) + fl)}M${p(fx, botY(fx))}L${p(fx + sl, botY(fx) - fl)}`;
   }
 
-  // Full-frame green silk fabric + diagonal drape folds + silk sheen highlights + dark tear gap
-  const silkSvg = `<rect x="-240" y="-240" width="1560" height="2400" fill="url(#${patId})"/>`
-    + `<rect x="-240" y="-240" width="1560" height="${r1(cutY + 260)}" fill="url(#${gTop})"/>`
-    + `<rect x="-240" y="${r1(cutY - 20)}" width="1560" height="${r1(2180 - cutY)}" fill="url(#${gBot})"/>`
-    + `<path d="M-240,360 Q440,270 1320,430 L1320,570 Q480,430 -240,520 Z" fill="${TIE_PAL.deep}" opacity="0.280"/>`
-    + `<path d="M-240,1380 Q520,1490 1320,1330 L1320,1500 Q500,1640 -240,1530 Z" fill="${TIE_PAL.deep}" opacity="0.340"/>`
-    + `<path d="M-240,540 Q480,450 1320,580" fill="none" stroke="#3da87e" stroke-width="18" opacity="0.240"/>`
-    + `<path d="M-240,1310 Q540,1410 1320,1270" fill="none" stroke="${TIE_PAL.rimTv}" stroke-width="10" opacity="0.180"/>`
-    + `<path d="${slitD}" fill="${TIE_PAL.gapBg}"/>`
-    + `<path d="${frayD}" fill="none" stroke="${TIE_PAL.rimWarm}" stroke-width="2.6" opacity="0.680" stroke-linecap="round"/>`
-    + `<path d="${topEdgeD}" fill="none" stroke="${TIE_PAL.ink}" stroke-width="6.5" stroke-linecap="round"/>`
-    + `<path d="${botEdgeD}" fill="none" stroke="${TIE_PAL.ink}" stroke-width="6.5" stroke-linecap="round"/>`
-    + `<path d="${topEdgeD}" fill="none" stroke="#3da87e" stroke-width="2.4" opacity="0.650" stroke-linecap="round"/>`
-    + `<path d="${botEdgeD}" fill="none" stroke="${TIE_PAL.rimWarm}" stroke-width="2.4" opacity="0.560" stroke-linecap="round"/>`;
-
-  // Sleek advancing pointed steel scissor blade (ONLY the blade, NO handle/rod/hand/cuff), shaking 3 px per tear
-  const tipX = apexX - 18, tipY = cutY + 2;
-  const blD = `M-240,${r1(cutY - 122)} L${r1(lerp(-240, tipX, 0.64))},${r1(cutY - 62)} L${p(tipX, tipY)} L${r1(lerp(-240, tipX, 0.66))},${r1(cutY + 34)} L-240,${r1(cutY + 58)} Z`;
-  const bevD = `M-240,${r1(cutY + 2)} L${r1(lerp(-240, tipX, 0.62))},${r1(cutY - 6)} L${p(tipX, tipY)} L${r1(lerp(-240, tipX, 0.66))},${r1(cutY + 34)} L-240,${r1(cutY + 58)} Z`;
-  const blClip = GR.uid("mBc");
-  let scrD = "";
-  for (let i = 0; i < 24; i++) {
-    const sx = lerp(-200, tipX - 50, hash(501 + i * 3.7));
-    const sy = lerp(cutY - 76, cutY + 38, hash(541 + i * 5.3));
-    scrD += `M${p(sx, sy)}L${p(sx + 88, sy - 14)}`;
-  }
-  const bladeSvg = `<g transform="translate(${r1(bshX)} ${r1(bshY)})">`
-    + `<defs><clipPath id="${blClip}"><path d="${blD}"/></clipPath></defs>`
-    + `<path d="${blD}" fill="url(#${gBl})"/>`
-    + `<g clip-path="url(#${blClip})">`
-    + `<path d="${bevD}" fill="#d6e4fa" opacity="0.740"/>`
-    + `<path d="${scrD}" fill="none" stroke="#283044" stroke-width="2.2" opacity="0.460"/>`
+  const tieSvg = `<path d="${tieD}" fill="url(#${idTieGrad})"/>`
+    + `<g clip-path="url(#${idTieClip})">`
+    + `<rect x="120" y="-100" width="900" height="2160" fill="url(#${idTieTwill})"/>`
+    + `<path d="${wAccent}" stroke="#33946c" stroke-width="4.2" fill="none" opacity="0.480"/>`
+    // Soft deep shadow along left edge of tie
+    + `<path d="M${X0 - 90},-80 L${X0 + 170},-80 C${X0 + 106},680 ${X0 + 98},1380 ${X0 + 48},2040 L${X0 - 110},2040 Z" fill="#062217" opacity="0.540" filter="url(#${idShdBlur})"/>`
+    // Broad soft uneven light band + shimmering inner silk core
+    + `<path d="${unevenBandD}" fill="url(#${idHiBand})" filter="url(#${idHiBlur})"/>`
+    + `<path d="${unevenCoreD}" fill="#9ce5cb" opacity="${r3(0.24 + 0.08 * tvA)}" filter="url(#${idShdBlur})"/>`
+    // Soft folds pulling towards the tear tip
+    + `<g filter="url(#${idShdBlur})">${pullSoftSvg}</g>`
+    + pullCreaseSvg
+    // Subtle dark edge roll along right border of tie
+    + `<path d="M${X1 - 24},-80 C${X1 + 8},700 ${X1 + 42},1500 ${X1 + 68},2040 L${X1 + 120},2040 L${X1 + 120},-80 Z" fill="#061e16" opacity="0.460" filter="url(#${idShdBlur})"/>`
     + `</g>`
-    + `<path d="M-220,${r1(cutY + 55)} L${r1(lerp(-240, tipX, 0.66))},${r1(cutY + 32)} L${p(tipX, tipY)}" fill="none" stroke="#f2f8ff" stroke-width="4.2" opacity="0.950" stroke-linecap="round"/>`
-    + `<path d="${blD}" fill="none" stroke="${TIE_PAL.ink}" stroke-width="5.2" stroke-linejoin="round"/>`
+    + `<path d="${frayD}" fill="none" stroke="#5cc498" stroke-width="2.2" stroke-linecap="round" opacity="0.680"/>`
+    + `<path d="${tieD}" fill="none" stroke="#100d14" stroke-width="9" stroke-linejoin="round"/>`;
+
+  // ---- LAYER 4: ADVANCING STEEL SCISSOR BLADE (from left, trembling) ----
+  const q = 2.5 * Math.sin(t * 46) + bladeKick;
+  const bx = tip - 26;
+  const blD = `M-120,${cy - 92} L${r1(bx - 120)},${cy - 40} Q${r1(bx - 20)},${cy - 22} ${r1(bx)},${cy + 4} L${r1(bx - 210)},${cy + 34} L-120,${cy + 78} Z`;
+  const bevD = `M-120,${cy + 22} L${r1(bx - 8)},${cy + 4} L${r1(bx - 210)},${cy + 34} L-120,${cy + 78} Z`;
+  let blScr = "";
+  for (let i = 0; i < 12; i++) {
+    const sx = lerp(-90, bx - 65, h2(i, 21));
+    const sy = lerp(cy - 54, cy + 28, h2(i, 27));
+    blScr += `M${p(sx, sy)}L${p(sx + 78, sy - 6)}`;
+  }
+  const bladeSvg = `<g transform="translate(0 ${r1(q)})">`
+    + `<defs><clipPath id="${idBlClip}"><path d="${blD}"/></clipPath></defs>`
+    // Soft drop shadow cast by blade onto shirt
+    + `<path d="${blD}" transform="translate(8 14)" fill="#201820" opacity="0.340" filter="url(#${idShdBlur})"/>`
+    + `<path d="${blD}" fill="url(#${idBlGrad})"/>`
+    + `<g clip-path="url(#${idBlClip})">`
+    + `<path d="${bevD}" fill="#d2e0f5" opacity="0.860"/>`
+    + `<path d="${blScr}" fill="none" stroke="#303448" stroke-width="1.8" opacity="0.380"/>`
+    + `<path d="M-120,${cy - 68} L${r1(bx - 145)},${cy - 26}" stroke="#a6b5cf" stroke-width="6" opacity="0.680"/>`
+    + `<path d="M-120,${cy + 74} L${r1(bx - 210)},${cy + 32} L${r1(bx - 4)},${cy + 4}" fill="none" stroke="#f5faff" stroke-width="3.6" opacity="0.920" stroke-linecap="round"/>`
+    + `</g>`
+    + `<path d="${blD}" fill="none" stroke="#100d14" stroke-width="8" stroke-linejoin="round"/>`
     + `</g>`;
 
-  // Thread bundles: each is a bundle of 3 thin lines (4 to 6 px), snapping one after another with spring recoil into a small open spiral
-  const bundles = [
-    { x: 210, snap: t0, dir: 1, seed: 11 },
-    { x: 400, snap: t1, dir: -1, seed: 29 },
-    { x: 600, snap: t2, dir: 1, seed: 47 },
-    { x: 790, snap: t3, dir: -1, seed: 67 },
-    { x: 920, snap: t3 + 0.55, dir: 1, seed: 89 },
-  ];
-  const strandWidths = [5.8, 4.4, 5.0];
-  const strandOffsets = [-12, 0, 12];
-  const strandCols = ["#2d8666", "#3ea882", "#257358"];
-
+  // ---- LAYER 5: TAPERED THREADS ACROSS THE GAP & SNAPPED CURLS + FLYING FIBRES ----
+  // Fixed cloth x-positions along the tear path so threads stay rooted in the silk, stretch tight near the tip, then snap & curl out
+  const N_THREADS = 16;
+  const xMin = X0 + 14;
+  const xMax = X0 + (X1 - X0) * 0.80;
+  const snapDist = lerp(92, 26, u * u);
   let threadsSvg = "";
-  for (const b of bundles) {
-    if (b.x > apexX - 6) continue;
-    const sy = slitYAt(b.x);
-    const yT = cutY - sy;
-    const yB = cutY + sy * 1.04;
+  for (let i = 0; i < N_THREADS; i++) {
+    const f = (i + 0.35) / N_THREADS;
+    const x = lerp(xMin, xMax, Math.pow(f, 1.06));
+    if (x > tip - 8) continue;
+    const y0 = topY(x), y1 = botY(x);
+    const col = i % 3 ? "#48c090" : "#92e5c1";
+    const wBase = i % 2 ? 8.6 : 11.0;
+    // Thread stays taut ahead of the blade, then snaps cleanly once tip moves snapDist past its cloth anchor
+    const sn = clamp((tip - x - snapDist) / 42);
 
-    for (let si = 0; si < 3; si++) {
-      const bx = b.x + strandOffsets[si];
-      const sw = strandWidths[si];
-      const col = strandCols[si];
-      const snapT = b.snap + si * 0.018;
-      const snapped = s >= snapT;
-
-      if (!snapped) {
-        const strainU = sm(snapT - 0.24, snapT, s);
-        const vib = Math.sin(s * 92 + b.seed + si * 2.1) * (1.2 + 3.4 * strainU);
-        const bow = (22 + 72 * strainU) + (si - 1) * 8 + vib;
-        const my = cutY + (si - 1) * 16;
-        const d = `M${p(bx, yT - 8)} Q${p(bx + bow, my)} ${p(bx, yB + 8)}`;
-        threadsSvg += `<path d="${d}" fill="none" stroke="${TIE_PAL.ink}" stroke-width="${r1(sw + 2.4)}" stroke-linecap="round" opacity="0.920"/>`
-          + `<path d="${d}" fill="none" stroke="${col}" stroke-width="${r1(sw)}" stroke-linecap="round"/>`
-          + `<path d="${d}" fill="none" stroke="#c8f2e0" stroke-width="1.8" opacity="${r3(0.62 + 0.32 * strainU)}" stroke-linecap="round"/>`;
-      } else {
-        const dt = s - snapT;
-        const recoil = 1 - Math.exp(-dt * 14) * Math.cos(dt * 36);
-        const quiver = Math.exp(-dt * 5.5) * Math.sin(dt * 28 + si * 1.7);
-        const curlProg = clamp(recoil, 0, 1.18);
-
-        const drawOpenSpiral = (ax, ay, dirY, curlDir) => {
-          const pts = [[ax, ay - dirY * 10]];
-          const stemLen = lerp(sy * 0.58, 52 + si * 12, clamp(curlProg)) + quiver * 12;
-          const baseAng = (dirY > 0 ? Math.PI * 0.5 : -Math.PI * 0.5) + curlDir * (0.16 + si * 0.09) + quiver * 0.14;
-          const s1x = ax + Math.cos(baseAng) * stemLen * 0.55;
-          const s1y = ay + Math.sin(baseAng) * stemLen * 0.55;
-          let cx = ax + Math.cos(baseAng) * stemLen;
-          let cy = ay + Math.sin(baseAng) * stemLen;
-          pts.push([s1x, s1y], [cx, cy]);
-
-          const turns = lerp(0.25, 1.22 + (si % 2) * 0.16, clamp(curlProg));
-          const steps = 14;
-          let ang = baseAng;
-          const rStart = 24 + si * 4.0;
-          const rEnd = 8.5 + si * 1.4;
-          for (let k = 1; k <= steps; k++) {
-            const u = k / steps;
-            const dAng = (turns * Math.PI * 2 * curlDir) / steps;
-            ang += dAng;
-            const stepLen = lerp(rStart, rEnd, u) * Math.abs(dAng);
-            cx += Math.cos(ang) * stepLen;
-            cy += Math.sin(ang) * stepLen;
-            pts.push([cx, cy]);
-          }
-          let d = `M${p(...pts[0])}`;
-          for (let i = 1; i < pts.length - 1; i++) {
-            const mx = (pts[i][0] + pts[i + 1][0]) * 0.5;
-            const my = (pts[i][1] + pts[i + 1][1]) * 0.5;
-            d += ` Q${p(...pts[i])} ${p(mx, my)}`;
-          }
-          d += ` L${p(...pts[pts.length - 1])}`;
-
-          const hiPts = pts.slice(3, pts.length - 1);
-          let hd = `M${p(...hiPts[0])}`;
-          for (let i = 1; i < hiPts.length - 1; i++) {
-            const mx = (hiPts[i][0] + hiPts[i + 1][0]) * 0.5;
-            const my = (hiPts[i][1] + hiPts[i + 1][1]) * 0.5;
-            hd += ` Q${p(...hiPts[i])} ${p(mx, my)}`;
-          }
-          hd += ` L${p(...hiPts[hiPts.length - 1])}`;
-
-          return `<path d="${d}" fill="none" stroke="${TIE_PAL.ink}" stroke-width="${r1(sw + 2.2)}" stroke-linecap="round" opacity="0.900"/>`
-            + `<path d="${d}" fill="none" stroke="${col}" stroke-width="${r1(sw)}" stroke-linecap="round"/>`
-            + `<path d="${hd}" fill="none" stroke="#c8f2e0" stroke-width="1.8" opacity="0.860" stroke-linecap="round"/>`;
+    if (sn <= 0.001) {
+      const strain = clamp((tip - x) / Math.max(1, snapDist));
+      const vib = (7 + 6 * strain) * Math.sin(t * 36 + i * 2.1);
+      const td = tautRibbon(x - 4, y0 - 5, x + vib, cy, x + 5, y1 + 5, wBase, wBase * 0.56, p);
+      threadsSvg += `<path d="${td}" fill="${col}" stroke="#082418" stroke-width="3.2" stroke-linejoin="round"/>`
+        + `<path d="M${p(x - 2, y0 + 2)} Q${p(x + vib * 0.85, cy)} ${p(x + 3, y1 - 2)}" fill="none" stroke="#dcfaec" stroke-width="1.8" opacity="0.780" stroke-linecap="round"/>`;
+    } else {
+      for (const [yy, d] of [[y0, 1], [y1, -1]]) {
+        const L = (46 + 48 * h2(i, d + 4)) * (0.55 + 0.45 * sn);
+        const dir = h2(i, d + 11) < 0.5 ? -1 : 1;
+        const wob = Math.sin(t * 24 + i * 3.1 + d) * 3.8 * (1 - 0.5 * sn);
+        // Open curl sweeping clearly out into the V-gap, tapering smoothly from thick cloth anchor down to fine 1.0 px tip
+        const p0 = [x, yy - d * 4];
+        const c1 = [x + dir * (8 + L * 0.14), yy + d * L * 0.58];
+        const c2 = [x + dir * (L * 0.30 + wob), yy + d * L * 1.04];
+        const p1 = [x + dir * (L * 0.62 + wob), yy + d * L * 0.90];
+        const c3 = [p1[0] + dir * L * 0.38, p1[1] - d * L * 0.16];
+        const c4 = [p1[0] + dir * L * 0.24, p1[1] - d * L * 0.58];
+        const p2 = [p1[0] - dir * L * 0.06, p1[1] - d * L * 0.44];
+        const evalC = (a, b, c, e, u0) => {
+          const m = 1 - u0;
+          return [
+            m * m * m * a[0] + 3 * m * m * u0 * b[0] + 3 * m * u0 * u0 * c[0] + u0 * u0 * u0 * e[0],
+            m * m * m * a[1] + 3 * m * m * u0 * b[1] + 3 * m * u0 * u0 * c[1] + u0 * u0 * u0 * e[1],
+          ];
         };
-        threadsSvg += drawOpenSpiral(bx, yT, 1, b.dir) + drawOpenSpiral(bx, yB, -1, -b.dir);
+        const pts = [];
+        for (let k = 0; k <= 6; k++) pts.push(evalC(p0, c1, c2, p1, k / 6));
+        for (let k = 1; k <= 6; k++) pts.push(evalC(p1, c3, c4, p2, k / 6));
+        const rd = taperRibbon(pts, wBase * 0.94, 1.0, p);
+        threadsSvg += `<path d="${rd}" fill="${col}" stroke="#082418" stroke-width="2.8" stroke-linejoin="round"/>`
+          + `<path d="M${p(...pts[1])}L${p(...pts[4])}L${p(...pts[7])}" fill="none" stroke="#dcfaec" stroke-width="1.6" stroke-linecap="round" opacity="0.760"/>`;
       }
     }
   }
 
-  const tvWash = `<rect x="-240" y="-240" width="1560" height="2400" fill="url(#${gTv})" style="mix-blend-mode:screen"/>`;
-  return defs + `<g transform="rotate(-5 540 960)">${silkSvg}${bladeSvg}${threadsSvg}</g>` + tvWash;
+  // Small tapered silk fibres flying off at each of the 4 tear22 snaps
+  const jerkU = [0.00, 0.30, 0.55, 0.80, 1.00];
+  let fibresSvg = "";
+  for (let k = 0; k < 4; k++) {
+    const dt = s - (tears[k] + 0.02);
+    if (dt <= 0 || dt > 0.86) continue;
+    const xA = X0 + (X1 - X0) * (0.10 + 0.72 * jerkU[k]);
+    const xB = X0 + (X1 - X0) * (0.10 + 0.72 * jerkU[k + 1]);
+    const fade = 1 - sm(0.52, 0.86, dt);
+    const drag = (1 - Math.exp(-dt * 4.2)) / 4.2;
+    for (let j = 0; j < 10; j++) {
+      const seed = k * 23 + j;
+      const sx0 = lerp(xA, xB, h2(seed, 1));
+      const sy0 = cy + (h2(seed, 2) - 0.5) * 110;
+      const ang = (h2(seed, 3) - 0.5) * Math.PI * 1.55 + (j % 2 ? -0.52 : 0.52);
+      const spd = 290 + 500 * h2(seed, 4);
+      const fx = sx0 + Math.cos(ang) * spd * drag;
+      const fy = sy0 + Math.sin(ang) * spd * drag + 170 * dt * dt;
+      const fLen = 22 + 26 * h2(seed, 5);
+      const fW = 3.6 + 1.8 * h2(seed, 10);
+      const fRot = (h2(seed, 6) * 360) + (h2(seed, 7) - 0.5) * 360 * dt;
+      const fCurv = (h2(seed, 8) - 0.5) * 18;
+      const fCol = j % 3 === 0 ? "#a2eccf" : j % 3 === 1 ? "#58cc9d" : "#389c74";
+      const opF = r3(clamp(fade * (0.82 + 0.18 * h2(seed, 9))));
+      fibresSvg += `<g transform="translate(${r1(fx)} ${r1(fy)}) rotate(${r1(fRot)})" opacity="${opF}">`
+        + `<path d="M${r1(-fLen * 0.5)},0 Q0,${r1(fCurv - fW * 0.5)} ${r1(fLen * 0.5)},0 Q0,${r1(fCurv + fW * 0.5)} ${r1(-fLen * 0.5)},0 Z" fill="${fCol}" stroke="#082418" stroke-width="1.8" stroke-linejoin="round"/>`
+        + `</g>`;
+    }
+  }
+
+  // ---- LAYER 6: WARM-TO-COLD LIGHT AS IN 22 B ----
+  const lightWash = `<rect x="-120" y="-120" width="1320" height="2160" fill="url(#${idWarmGlow})"/>`
+    + `<rect x="-120" y="-120" width="1320" height="2160" fill="url(#${idTvGlow})" style="mix-blend-mode:screen"/>`;
+
+  return defs + shirtSvg + tieShadow + tieSvg + bladeSvg + threadsSvg + fibresSvg + lightWash;
 }
 
 // ---------------------------------------------------------------- SHOT 20: FINGER UNDER THE KNOT
@@ -600,7 +785,7 @@ function drawShot21A(t, x, s, at) {
   return wrapCam(cam, scene);
 }
 
-// ---------------------------------------------------------------- SHOT 21 B: HUG (k7-body — arms round, fists on wrists, press down 60 px, scream)
+// ---------------------------------------------------------------- SHOT 21 B: HUG (same scale & anchor as 21 A end, lift ONLY 60 px over 4 pictures, arms round, press down, scream)
 function drawShot21B(t, x, s, at) {
   const hg = at("hug21");
   const sc = at("scream21");
@@ -685,7 +870,7 @@ function drawShot21B(t, x, s, at) {
   const [shx, shy] = shake(s, hg + 0.32, 7.5, 0.25);
   // Outer cam rotates the already-14-deg staged k7 group by (tipDeg - 14) so whole picture tips smoothly 3 -> 14 deg as ONE piece
   const cam = {
-    s: lerp(1.02, 1.07, sm(0, dur, s)),
+    s: lerp(1.14, 1.19, sm(0, dur, s)),
     cx: 500, cy: 980,
     tx: shx, ty: shy,
     rot: tipDeg - 14,
@@ -794,12 +979,14 @@ function drawShot22B(t, x, s, at) {
   };
   const nl = nell(nellState(s, true));
 
-  // Scissors slide past cleanly at the right on the carpet, y 1500 to 1800
-  const slideU = clamp((s - tp) / Math.max(0.5, dur - tp)) ** 1.35;
-  const scisX = lerp(765, 1190, slideU);
-  const scisY = lerp(1500, 1800, slideU);
-  const scisRot = lerp(22, 52, slideU);
-  const scisSvg = PR.scissors({ x: scisX, y: scisY, len: 215, rot: scisRot, open: 0.18, flip: true, light }).svg;
+  // Falling scissors stay strictly to the right of her dress and his cuff (screen x >= 860 at every frame)
+  const fallU = clamp(s / Math.max(0.55, dur)) ** 1.3;
+  const scisX = lerp(875, 1175, fallU);
+  const scisY = lerp(1340, 1900, fallU);
+  const scisRot = lerp(66, 108, fallU);
+  const scisSvg = scisX < 1150
+    ? PR.scissors({ x: scisX, y: scisY, len: 215, rot: scisRot, open: 0.18, flip: true, light }).svg
+    : "";
 
   const [shx, shy] = shake(s, tp + 0.02, 6.5, 0.24);
   const cam = {

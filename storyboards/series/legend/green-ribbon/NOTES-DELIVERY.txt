@@ -7,3 +7,4 @@ stagings of fist in 16B and foot in 18B (design/stage/d.mjs) handed to Gemini
 - 22 A new staging s22a (torn tie on shirt) by me, given to Gemini
 - 29 Dec 00:10, changed by me (not Gemini): room view "carpetLow": the armchair floated on the wallpaper, 122 px lower (one number); shot 18 B: her foot moved with it, 105 px lower, and comes softly out of the chair's shadow instead of a cut edge.
 - 29 Dec: caption of 16 B set below the faces by me (board.mjs, CAPY per framing).
+- 29 Dec 00:20, shot 21 B: Gemini's second run rebuilt it and put her sleeve into his mouth. I took its first version back and only brought the picture 12 % nearer, so that he keeps his size at the cut. 22 A (tearing tie) is Gemini's new one.
