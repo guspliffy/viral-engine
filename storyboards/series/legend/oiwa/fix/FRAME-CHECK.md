@@ -15,3 +15,7 @@ One fresh viewer (knew nothing): why Sode lied = understood; cheek = "started wh
 - 2: the bronze mirror's back reads as a lid until "Give me the mirror" (locked staging: the glass must not face Oiwa).
 - 62 to 72 s sounds like an outro to a stranger (locked line "In Tokyo, women still ask Oiwa..."); the picture and the sound now rise under it.
 - 11: the hug is a knot of arms for a second.
+
+## After the check (before the final render)
+- 19 C: the elbows changed sides while he raised the sword (six frames, arms in a knot). Found by the new ELBOW_FLIP check, not by eye. The shot now opens with the sword over his head.
+- Jonny on Mae Nak ("the mouth is open all the time", "the other half could be more detailed and scary") used here too: slack folds, veins, blisters and the hollow of the slid eye in `oi-head.mjs`; `unsure`, `warm`, `beam` have closed mouths, only talk opens them; Sode closes her mouth 0.7 s after the shock in 12.

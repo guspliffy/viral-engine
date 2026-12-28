@@ -38,3 +38,5 @@ Story rated once, on v2 (top group, judges 1.25 and 1.22, turn 3.53, code Oiwa i
 - PC: a thread may not end its own painting session without Jonny's yes; put that into a card. After ending it the folder tools come back in the next turn. Fetch two pictures per call, his upload is slow.
 - Codex mixes up her left and right: write "the half on the RIGHT side of the picture" in every prompt (also for the cover).
 - Weakest places: 17-27 s (talk at the door, keep Oiwa's face in the picture) and ~88 s.
+
+DELIVERED 28 Dec 2026: see DELIVERY.md in the project folder videos/folklore-legend/oiwa/.
