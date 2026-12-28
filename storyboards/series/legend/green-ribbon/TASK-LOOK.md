@@ -14,7 +14,7 @@ Cause: the base skin colours are blue, and the mood `tv` multiplies people and r
 |---|---|---|
 | Nell, cheek, shot 1 | #c1a0a6 | #c0b7cc |
 | Nell, cheek, bust | #d1a59d | #c8bfd3 |
-| Nell, dress | #bd9590 | #9f6271 |
+| Nell, dress (corrected 17:30; #bd9590 was her skin) | #a9676a | #9f6271 |
 | Jack, cheek asleep | #c78e7b | #a2a3b7 |
 | Jack, cheek awake | #eba579 | #c2afb6 |
 | Jack, hair | #522d29 | #4d3b3d |

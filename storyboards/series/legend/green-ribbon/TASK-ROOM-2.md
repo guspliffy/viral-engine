@@ -12,7 +12,7 @@ Read only: the part of legend-gr-room.mjs you replace, `tools/svg2d/lib/folklore
 | D set and mirror | legend-gr-room-tv.mjs | 1240,370,296,620 | heavy walnut set, bulging glass, hard bright snow, slatted speaker, round knobs, brass feet; and the mirror (cut 230,30,240,310): stepped carved arch, shell on top, dark old glass |
 | E small things | legend-gr-room-things.mjs | 0,270,330,700 | drawers with grain and brass, carved gold frame with the wedding photo, basket of woven rows, heavy black scissors, thread; and the table (cut 850,400,360,280) with cloth in folds and two whole chairs |
 
-**Job A also removes the haze:** in legend-gr-room.mjs three light layers lie over the whole picture (about lines 633-637, 1710-1720, 1724-1727). The room without them is the start for everybody, so A runs before or beside C, never after B.
+**Job A also removes the haze:** in legend-gr-room.mjs three light layers lie over the whole picture (about lines 633-637, 1710-1720, 1724-1727). The room without them is the start for everybody, so A may change exactly those lines in that file, nothing else in it; C leaves the file alone. A runs before or beside C, never after B.
 **Job B and the colours:** `carpetL` in legend-gr-look.mjs was made dark (#380f17) to fight that haze. Take your own constants: pile in the dark #4f1922, in the light #32111b with blue-white tips.
 
 Steps in every job: 1 big shapes and colours, 2 pattern and drawn lines inside the shapes, 3 light on the edges. After each: picture, match.mjs on the cut, look, correct.
