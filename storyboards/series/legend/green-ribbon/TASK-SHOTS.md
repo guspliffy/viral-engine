@@ -12,6 +12,9 @@ Start from KEYS.md: the measured points of your key pictures. Put heads, hands a
 ## Faults we never accept
 A jump between two pictures · an arm that changes length or passes through a body · a hand beside the thing it holds · a head that moves with the body like one piece · a still television · any green that is not ribbon, tie or bouquet ribbon · an empty corner when the picture tips · a caption over a mouth.
 Moments shared with the sound come only from `marks`. No number typed twice.
+## Finished pieces you may use
+Sets: `room(view)` in legend-gr-room.mjs · `kitchen` in legend-gr-set-kitchen.mjs (12) · `dinner(view)` in legend-gr-set-dinner.mjs (7, 8) · `road(view)` in legend-gr-set-road.mjs (24 to 26) · scissors, basket, photo, ribbon, threads in legend-gr-props.mjs. Nell's faces: tender, plead, fear, cry, tired, dead, or `{ from, to, mouth, eyes }`; hands "clasp" (5), "cheek" (11). Jack's head: expressions at the top of legend-gr-jack2.mjs; the slipping head and torn tie: legend-gr-jack-tie.mjs.
+Limits: Nell's head never held between yaw 50 and 82; bend .3 to .6 only in passing; Jack's head yaw may differ from his chest by at most 70 degrees (never a face from behind on a chest from the front). Shadows on a wall are a dark tone of the wall (#2a0911, opacity .7), never black, and stand free on a lit wall. Light is never drawn as single hairs or dots.
 ## The jobs. Each OWNS one scene file `tools/svg2d/lib/legend-gr-scene-<x>.mjs`: draw(shot, t, x) => svg body
 | job | shots | seconds | key pictures |
 |---|---|---|---|
