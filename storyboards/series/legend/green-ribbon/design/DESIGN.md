@@ -32,3 +32,12 @@ Ring 2, 81, 85, 98 · scissors 37, 40, 48, 61 · plates 15, 19 · tin cans 67 ·
 - s1-nell: skin reads pinkish in warm light. In the film bluish white under the television. In (D) she walks towards us, we need her back only in shot 12.
 - Jack wears shoes in the pictures. Keep the shoes, dark brown.
 - Very good, build from these: k2 (table), k4 (hallway), k6 (carpet), k7 (body), k9 (last), s3 (room).
+## The four -v2 pictures (28 Dec): build from them, except
+- Nell's neck, arms and hands are the same bluish white as her face, everywhere (k1-v2 and k8-v2 show them beige).
+- One wedding ring each, on the left hand (k1-v2 gives Jack two).
+- k3-v2: ONE faint reflection, right behind the window glass in front of her head, not two faces.
+- k5-v2: her body goes on behind his shoulder (waist, skirt), it doesn't stop; her lips are AT his ear.
+- k8-v2: the car has two headlights (one on each side); Jack's head and shoulders lie in her lap.
+- k5-v2: take the head, the eyes and the two long arms. NOT the dress: it ends like a cap with the neck coming out of the hem. Draw the normal wide collar of k1-v2, seen from above, neck stump in the collar, the back of the dress going up and away behind the chair. The chin end of the head needs its cut edge (dark, thin), the ribbon comes out of there.
+- k1-v2 is the best picture of the film: head height, tilt, eyes, hands, ribbon. This is the measure for seconds 0 to 4.
+All twelve + four checked enlarged, 28 Dec. Sheet of the four: design/look-sheet-2.jpg. No more repaints.
