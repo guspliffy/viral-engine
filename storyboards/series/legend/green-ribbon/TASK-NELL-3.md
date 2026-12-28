@@ -1,5 +1,5 @@
-# Nell, last steps: four small jobs, one after the other, each a fresh conversation
-Start from `tools/svg2d/lib/legend-gr-nell.mjs` as it stands. Skin, face shape, bow round the neck and the turning head are good now and stay. Each job OWNS one new file and the lines in legend-gr-nell.mjs that call it. Read only the functions named here and the files named here.
+# Nell, last steps: five small jobs, one after the other, each a fresh conversation
+Start from `tools/svg2d/lib/legend-gr-nell.mjs` as it stands. Skin, face shape, bow round the neck and the turning head are good now and stay; the body is built new. Each job OWNS one new file and the lines in legend-gr-nell.mjs that call it. Read only the functions named here and the files named here.
 After every picture: match.mjs on the job's cuts, look, correct the worst thing. The proof makes the pictures: `legend-gr-nell-proof.mjs`.
 Cuts: FACE = design/ref/target-nell-face.jpg (all) · SHOT1 = design/ref/target-nell-shot1.jpg (all) · DOWN = design/ref/s1-nell.jpg 870,0,365,575 · CARPET = design/ref/s1-nell.jpg 775,598,755,420
 
@@ -11,7 +11,13 @@ Wanted: loose curling waves. Every lock starts at the parting, swings out in an 
 Now: pale blue irises, big flat light patches with hard edges, wide heavy lips. Wanted: grey irises with a fine dark rim, lashes at the outer corner, a small closed mouth with one raised corner, violet hollows that fade into the skin, a breath of rose on the cheeks. No light patch on the forehead.
 ## R. Ribbon: `legend-gr-nell-ribbon.mjs` (drawSilkBow, drawSilkStrip, drawFloorRibbon)
 Now: shiny hard plastic. Wanted: soft matt cloth, #1f5a48 to #123a30, thin at the edge, folds at the knot, two loops of different size, ends that hang and turn. In SHOT1 the long end is no wider than a third of her neck.
-## B. Body in shot 1: `legend-gr-nell-body.mjs` (drawCollar, drawDress, drawArm)
-Now: a black gap between bodice and sleeve, the arm sits on the body like a separate tube, the neck is too narrow and high. Wanted, as in SHOT1: broad soft shoulders under a wide round collar, a low short neck stump, the sleeve grows out of the shoulder with folds, a rolled cuff at the elbow, a round bust and a narrow waist with three buttons, cloth weave and fold lines.
+## B1. Body, built new: `legend-gr-nell-body.mjs` (replaces makeBodyFrame, the legs, drawCollar, drawDress, drawArm, solveArmIK)
+Look at sheet views 1 to 14: the body is a flat paper doll. Tube arms hang beside the shoulders, there is a black gap between bodice and sleeve, seen from behind her hands are drawn ON the skirt (view 3), bent over she is a dome with a hole (view 7).
+Give her a real body in three dimensions: joints from `tools/svg2d/lib/kit/skeleton.mjs`, round rings for chest, waist, hips and skirt, every arm laid in front of or behind the body by its real depth. `tools/svg2d/lib/folklore/base/figure.mjs` shows the method. Read it, don't import it: she is the creature of this film, her body and her way of moving are her own (upright, neat, too smooth; the body moves first, the head swings after).
+Look, as in SHOT1: broad soft shoulders under a wide round collar, a low short neck stump, sleeves that grow out of the shoulder with folds, rolled cuffs at the elbow, a round bust, narrow waist, three black buttons, cloth weave and fold lines, a pleated skirt with weight, bare feet with simple toes. Simple hands: one shape, a thumb, 3 or 4 short soft fingers, ONE ring.
+Proof: standing without a head from 12 sides, walking (4 steps, front and back), kneeling, SHOT1.
+## B2. Her six poses: `legend-gr-nell-poses.mjs`, each beside its painting
+SHOT1 pull (k1-first-v2) · 8 lunge across the table, hands first, body, head last (k2-table): a cat, not a balloon with feet · 16 bent over him from behind, head upside down at his ear (k5-ear-v2): we see collar, black opening, the curve of her back · 21 arms round him from behind, no head (k7-body) · 25 wedding dress in the rain, ribbon in both hands (k8-road-v2); the loose green piece on the dress in view 12 is a fault · 28 body leaning at the armchair, one hand crawling.
+Both hands always reach the given points at constant arm length; the body comes closer when a point is too far. In the swing strip no fingers may stick out of the hair.
 
 Finished when match.mjs shows colour under 12 and detail over 80 % on the job's cuts, and nothing is loose, doubled or open in any view of the proof. Last step of every job: ONE read-only helper lists the ten worst differences to the painting; fix those you agree with. After six tries at one step: stop and report the numbers.
