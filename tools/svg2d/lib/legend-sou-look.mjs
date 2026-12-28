@@ -32,11 +32,11 @@ const ROOM = {
   ...T3("road", "#a8714a", "#734832", "#c99166"), ...T3("grass", "#6f8f44", "#425a30", "#98b45c"), ...T3("leafT", "#4f7a3c", "#2c4c2c", "#7ba352"), ...T3("bark", "#7c5a40", "#4a3429", "#a68058"), ...T3("tin", "#a68c80", "#6a5652", "#ccb4a2"), ...T3("rust", "#a4573a", "#6a3528", "#c97e54"), ...T3("hA", "#c98a58", "#8a5438", "#e8b27c"), ...T3("hB", "#7f9a6a", "#4e6447", "#a6bd8a"), ...T3("hC", "#b0688a", "#713f5c", "#d190aa"), ...T3("hD", "#d2a84e", "#8c692f", "#f0ce7a"), ...T3("trim", "#ecd3a6", "#a88b6a", "#fbe8c4"), ...T3("sack", "#b99a6a", "#7a6044", "#dcc090"),
   win: "#5e3a30", skyT: "#f0a860", skyM: "#f8c880", skyB: "#fbe2a4", hill: "#7e9a5c", hillF: "#b8b070", dark: "#241820" };
 export const C = { coal: "#34302f", coalL: "#6a6462", coalD: "#191618", crust: "#474241", edge: "#8d8683", ember: "#ff6a1c", emberL: "#ffd066", emberD: "#a82a12", white: "#fff7d8", hole: "#050305", smoke: "#8a8484", ash: "#aaa29c", throat: "#d8261a" };
-export const F = { salt: "#f6f7f4", saltS: "#c3cacc", saltL: "#ffffff", mark: "#3a44a0", markD: "#232a68", markL: "#5c68c8", flame: "#ffa838", flameL: "#fff0b0", flameD: "#d8601c" };
+export const F = { salt: "#f6f7f4", saltS: "#c3cacc", saltL: "#ffffff", mark: "#343b8a", markD: "#1f255c", markL: "#525cb0", flame: "#ffa838", flameL: "#fff0b0", flameD: "#d8601c" };
 //                 coal                        morning                    dusk                         night                        low
 export const MOODS = { coal: 0, morning: 1, dusk: 2, night: 3, low: 4 };
 const T_PEO = [["#f2d2b4", "#38180e", .1], ["#ffffff", "#ffd890", .06], ["#f0cdb4", "#6c2c34", .1], ["#d2bca6", "#1c1e24", .2], ["#e2c6a8", "#20191c", .14]];
-const T_ROOM = [["#b08c74", "#180f12", .27], ["#fff4e0", "#ffd48c", .12], ["#c89a8a", "#4c2436", .22], ["#94826f", "#101a1b", .33], ["#8e7a66", "#0e1819", .33]];
+const T_ROOM = [["#b08c74", "#180f12", .27], ["#fff4e0", "#ffd48c", .12], ["#c4a48c", "#3e2632", .22], ["#94826f", "#101a1b", .33], ["#8e7a66", "#0e1819", .33]];
 const SKY = [["#0a0c0c", "#0e1212", "#141414", "#0c100e", "#101412"], null, ["#4c2c40", "#b04c40", "#f08a4c", "#4a3a34", "#6c4038"], ["#0a1414", "#12201e", "#2c2428", "#0e1a18", "#142220"], ["#080f10", "#0e1a19", "#1a2020", "#0b1615", "#101c1b"]];
 const WIN = ["#2a1a16", "#6a4430", "#ffb450", "#ffb04a", "#ffac44"];
 export const R = {};
