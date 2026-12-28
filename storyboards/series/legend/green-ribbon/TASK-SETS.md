@@ -37,3 +37,16 @@ Paintings: scissors and ribbon in `design/ref/k6-carpet.jpg` (tips 467,1793, han
 - `photo({ x, y, w, hand })`: gold frame 760 px wide with carved leaves, glass with one slanted reflection, dust layer that `wipe` 0 to 1 clears along the path of a thumb. Inside: Jack in the black suit, open white collar, and Nell, red wavy hair, white flowers and veil, bare neck, both laughing, use `head` from legend-gr-jack2.mjs and `nellHead` from legend-gr-nell.mjs with warm skin in slightly faded colours; bouquet of white flowers without green leaves, one long ribbon #1f6b45 with a bow, down over the lower edge of the photo.
 - `ribbonLoose({ pts, w, t })`: the green silk ribbon as a band that turns (light side #3da87e, dark side #0e4632, thin ink edge), along any points; `ribbonTaut({ a, b, w, cut })` stretched, at `cut` 0 to 1 both ends spring back and curl.
 - `threads({ x, y, w, torn })`: huge close-up of tie silk, 900 px wide, weave as fine slanted lines, a blade edge in it, single threads that snap one after the other at torn .15, .3, .45, .6, curl up and shine.
+
+## P-2. One correction run on legend-gr-props.mjs (starts when Nell's pose "portrait" is in legend-gr-nell.mjs)
+Everything else in the file stays as it is. One edit, one sheet: photo at wipe 0, .5, 1 (760 wide, plus the couple at double size), ribbonLoose, ribbonTaut at cut .2, .4, .7, 1, scissors 800 long on #2a0f16, basket.
+1. **Photo, the couple** (opening of the frame at x 540, y 960, w 760: 220 to 856, 562 to 1355). Throw away the flat necks, the loose collar triangles, the flat dress, the floating bouquet and `nellHead`, with all colour changing around them.
+   - Jack: `jack({ pose: "stand", wear: "suit", mode: "warm", x: 402, y: 1360, k: 200, yaw: 12 })`, then `head` at its `at.headAt` with `k: 200, yaw: 14, tilt: 5, expr: "laughing", mode: "warm"`. Picture design/stage/s10.jpg.
+   - Nell: `nell({ pose: "portrait", ... })` in front of his shoulder, her box 560 to 790, crown at 690, cut off by the frame below. She brings face, veil, dress, hands, bouquet and long ribbon with her; draw none of it yourself.
+   - Faded print: ONE flat layer #c9a878 at opacity .16 over both, no other colour change. Both stand clearly before the brown ground.
+2. **Dust:** `wipe` clears a band 150 wide from 470,1010 over HER NECK (about 675,905) to 800,860, then down to the bouquet; at 1 both faces, her neck and the bouquet are free of dust, only the corners stay dusty.
+3. **Frame:** a thin upright line stands at x about 918 over the whole height, above and below the frame: find it, take it out.
+4. **ribbonLoose:** soft bends: put a smooth curve (Catmull-Rom, 24 steps per piece) through the points before the band is built, width narrows to .25 only over 60 px at a turn. No corner anywhere.
+5. **ribbonTaut:** from cut .15 on there are TWO ends with a gap: at .4 the gap is 160 px, each end curls up 70 px, threads fray at both; never one common peak.
+6. **Scissors:** handles #2b2a33 instead of nearly black, ring thickness 1.5 x, one broad dull light along the upper outside; blades browner and darker as in k6 (#6f6a78, ground edge #c9d2e6).
+7. **Basket lace:** cloth, not wire: fill #d8bfa0 under the pattern, small round holes, scalloped edge, two folds.
