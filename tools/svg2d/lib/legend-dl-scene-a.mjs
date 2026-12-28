@@ -115,13 +115,13 @@ C[10] = (t, x) => {
 const boy = (t, o = {}) => P({ who: "james", t, two: false, legs: false, flow: [-.35, -.5], water: WATER, ...o });
 C[11] = (t, x) => {
   const [a, b] = x.cue.warm11, sway = 5 * Math.sin(t * .9);
-  const jane = (o = {}) => P({ who: "jane", x: 822, y: 830 + sway * .4, k: 500, yaw: -84, pitch: 6, t, braidSide: 1, expr: { name: "love", tear: .7 }, look: [-.7, .1], legs: false, hands: { L: { at: [575, 1290], z: .5, pose: "flat", aim: [-.15, -1, 0], palm: "away", view: "back" }, R: { free: true } }, ...o });
+  const jane = (o = {}) => P({ who: "jane", x: 822, y: 830 + sway * .4, k: 500, yaw: -84, pitch: 6, t, braidSide: 1, expr: { name: "love", tear: .7 }, look: [-.7, .1], legs: false, hands: { L: { at: [612, 1290], z: .5, pose: "flat", aim: [-.15, -1, 0], palm: "away", view: "back" }, R: { free: true } }, ...o });
   if (x.framing === "B") {   // his reflection: for one line he is the living boy he was
     const w = sm(a, a + .55, t) * (1 - sm(b - .35, b, t)), j = boy(t, { x: 470, y: 770, k: 640, yaw: 30, pitch: 4, expr: { from: "charm", to: "boyish", u: w }, talk: x.talk("L17", t), look: [.5, .1], flow: [lerp(-.35, -.05, w), lerp(-.5, .55, w)], water: { m: mix("#fffcf0", "#ffffff", w), to: "#ffb468", a: .03 + .05 * w } });
     return cam(pane(t, glow(520, 800, 1000, "#ffb050", .75 * w) + j.svg, { y1: 1980, x0: -40, x1: 1000, sea: { stops: [[0, mix(S.light, "#8c5c34", w * .7)], [.5, mix(S.mid, "#6c4430", w * .7)], [1, mix(S.deep, "#3c2422", w * .6)]] } }) + glow(900, 1500, 800, "#ff9c40", .3) + night(.42, 500, 850, 1300), [510, 930], 1.02 + .06 * x.fu);
   }
   if (x.framing === "C") return cam(side(t, { gx: 250, right: P({ who: "jane", x: 640, y: 800, k: 640, yaw: -42, t, braidSide: 1, expr: { name: "torn", ms: .1, tear: 1 }, tear: 1, look: [-.6, .1], legs: false }).svg }) + glow(1000, 1500, 900, "#ff9c40", .42) + night(.42, 560, 850, 1250), [540, 930], 1.02 + .06 * x.fu);
-  const j = boy(t, { x: 258, y: 800 + sway, k: 510, yaw: 84, pitch: 4, expr: "charm", look: [.7, .1], hands: { R: { at: [505, 1290], z: .5, pose: "flat", aim: [.15, -1, 0], palm: "us", view: "palm" }, L: { free: true } } });
+  const j = boy(t, { x: 258, y: 800 + sway, k: 510, yaw: 84, pitch: 4, expr: "charm", look: [.7, .1], hands: { R: { at: [470, 1290], z: .5, pose: "flat", aim: [.15, -1, 0], palm: "us", view: "palm" }, L: { free: true } } });
   return cam(side(t, { left: j.svg, right: jane({ talk: x.talk("L16", t) }).svg }) + glow(960, 1500, 900, "#ff9c40", .42) + glow(180, 500, 800, S.bright, .16) + night(.45, 540, 850, 1250), [540, 920], 1.03 + .1 * x.fu);
 };
 C[12] = (t, x) => {
