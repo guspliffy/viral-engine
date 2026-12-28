@@ -1,4 +1,4 @@
-﻿import {ink,clamp,color,mix,grad,ref,nib,path,place,clip,spline,oval,xy,rad} from './ink.mjs'
+import {ink,clamp,color,mix,grad,ref,nib,path,place,clip,spline,oval,xy,rad} from './ink.mjs'
 import {add,sub,unit,len,rot} from './nell-rig.mjs'
 import {palm} from './nell-arms.mjs'
 
@@ -25,9 +25,9 @@ export function drape(c,rows){
       const v=unit(sub(row[i+1]||row[i],row[i-1]||row[i]))
       return [x+k*r*v[1],y-k*r*v[0],w*r]
     })
-    s+=nib(row,c.fold,.84)+nib(shift(.27,.38),c.dark,.73)
-      +nib(shift(-.61,.48),c.light,.86)
-    if(c.wet)s+=nib(shift(-.81,.095),c.pearl,c.wet*.95)
+    s+=nib(shift(.08,1.52),c.fold,.21)+nib(row,c.fold,.56)+nib(shift(.31,.24),c.dark,.64)
+      +nib(shift(-.61,.5),c.light,.69)
+    if(c.wet)s+=nib(shift(-.81,.092),c.pearl,c.wet*.95)
   }
   return s
 }
@@ -40,35 +40,41 @@ export function tulle(c,outline,folds,holes=''){
   for(const row of folds){
     sh+=nib(row,edging,.34)+nib(row.map(([x,y,w])=>[x-.35*w,y,w*.14]),'#fff2d6',.81)
   }
-  return body+clip(c.id+'net',outline,sh)+path(d,'none',2.4,edging,.95)
+  const net='<clipPath id="'+c.id+'mesh"><path clip-rule="evenodd" d="'+d+'"/></clipPath>'
+  return clip(c.id+'net',outline,body+net+'<g clip-path="url(#'+c.id+'mesh)">'+sh+'</g>'
+    +(holes?path(holes,'none',2.4,edging,.95):''))+path(outline,'none',2.4,edging,.95)
 }
 export function roadVeil(c,H){
-  const dx=H[0]-610,dy=H[1]-622, a=xy([483+dx,470+dy])
+  const dx=H[0]-614,dy=H[1]-622, a=xy([520+dx,508+dy])
   const rag='Q1020 947 1017 990 L1007 971 Q1000 976 1000 946 Q983 938 980 965 L968 948 Q958 949 950 978 L938 944'
   const tatters='L535 948 Q527 887 508 905 L501 883 Q482 880 475 924 Q472 881 457 886 L446 852 Q425 836 420 901 L411 861 Q403 828 385 845 L395 816 Q405 794 378 792 L389 764 Q385 751 369 765'
-  const edge='M'+a+' Q787 525 978 733 Q997 778 1025 952 '+
-    (c.wet?rag:'Q1005 987 938 953')+' Q744 967 564 919 '+
-    (c.wet?tatters:'Q481 934 423 899 Q380 868 369 765')+' Q399 578 '+a+'Z'
-  const holes='M401 755 Q418 687 414 746 Q415 789 401 755Z M432 813 Q444 772 446 804 Q439 839 432 813Z M988 919 Q993 873 995 914 L993 933Z'
-  return tulle(c,edge,[[[481+dx,469+dy,1],[418,648,19],[383,794,32]],[[494+dx,480+dy,1],[439,705,29],[419,898,16]],[[504+dx,492+dy,1],[471,708,13],[451,901,34]],[[960,708,2],[988,855,18],[1011,975,6]],[[938,714,1],[967,824,14],[969,963,24]]],c.wet?holes:'')
+  const fray=(d,hem)=>d.replace(/(\d+) (\d+)/g,(_,x,y)=>xy([+x,mix(hem(+x),+y,c.wet)]))
+  const edge='M'+a+' Q'+xy([753+dx*.6,562+dy*.6])+' 978 733 Q997 778 1025 952 '+
+    fray(rag,x=>952+12*Math.sin((x-938)/87*Math.PI))+' Q744 967 564 919 '+
+    fray(tatters,x=>765+155*(1-Math.exp((369-x)/46)))+' C435 653 '+xy([420+dx,530+dy])+' '+a+'Z'
+  const holes=fray('M412 755 Q429 687 425 746 Q426 789 412 755Z M432 813 Q444 772 446 804 Q439 839 432 813Z M988 919 Q993 873 995 914 L993 933Z',x=>x<430?755:x<500?813:919)
+  return tulle(c,edge,[[[515+dx,493+dy,1],[441+dx*.32,648,19],[383,794,32]],[[531+dx,507+dy,1],[439+dx*.24,705,29],[419,898,16]],[[555+dx,512+dy,1],[471+dx*.22,708,13],[451,901,34]],[[960,708,2],[988,855,18],[1011,975,6]],[[938,714,1],[967,824,14],[969,963,24]]],c.wet?holes:'')
 }
 
 function mud(c){
   // Broken tide mark, then small irregular flecks that thin out up the skirt.
   let s=path('M429 1522 Q449 1554 458 1543 L482 1607 L511 1584 Q523 1637 565 1602 L599 1637 L656 1606 Q715 1684 757 1621 L795 1650 L887 1604 L883 1620 Q973 1564 1055 1617 L1131 1580 V1790 H404Z','#7c5a49',0,ink,.77)
   const noise=i=>.5+.5*Math.sin(i*37.31+Math.sin(11*i)*16)
-  for(let i=0;i<165;i++){
+  const flecks=Array(12).fill('')
+  let grit=''
+  for(let i=0;i<225;i++){
     const x=436+noise(i)*682, h=noise(i+1234)
     const y=1655+30*Math.sin(x/90)-Math.max(0,554-x)*.91-93*h*h+noise(i*3)*34
-    const r=(2+12*noise(i+73))*(1-.74*h)
+    const r=(2+15*noise(i+73))*(1-.74*h)
     const p=Array.from({length:9},(_,j)=>{
       const a=j*6.283/9, u=r*(.42+.98*noise(i*21+j))
       return [x+Math.cos(a)*u,y+Math.sin(a)*u*1.4]
     })
-    s+=path('M'+p.map(xy).join('L')+'Z',i%3?'#57392f':'#392831',0,ink,.46+.43*noise(i+9))
-    if(i%2)s+=oval(x+7,y-12,1.8,3,'#493031',.8)
+    flecks[(i%3?0:6)+Math.floor(5.99*noise(i+9))]+='M'+p.map(v=>v.map(Math.round).join(' ')).join(' ')+'Z'
+    if(i%2)grit+='M'+xy([x+7,y-15])+'q4 4 0 6q-4-3 0-6Z'
   }
-  return s
+  for(let i=0;i<12;i++)s+=path(flecks[i],i<6?'#57392f':'#392831',0,ink,.46+.086*(i%6))
+  return s+path(grit,'#493031',0,ink,.8)
 }
 
 export function train(c){
@@ -94,6 +100,14 @@ export function train(c){
     [[642,1674,1],[797,1615,31],[967,1576,40],[1105,1606,2]]
   ])
   s+=path('M465 1340 Q506 1269 632 1257 Q521 1277 465 1340 M494 1311 Q530 1271 599 1265 Q541 1278 494 1311 M672 1265 C813 1247 877 1382 888 1411 Q791 1238 672 1265 M742 1598 Q819 1597 928 1559 Q817 1605 742 1598 M915 1472 Q1018 1420 1105 1462 Q1044 1436 915 1472',pearl,0,ink,wet)
+  // Broken glints along the turn over the knee and the underside of the train.
+  s+=nib([[492,1294,0],[563,1260,6],[640,1262,2],[703,1287,0]],pearl)
+    +nib([[450,1483,0],[468,1391,7],[500,1336,0]],pearl)
+    +nib([[604,1280,0],[645,1311,5],[666,1381,0]],pearl)
+    +nib([[730,1365,0],[791,1447,8],[833,1480,0]],pearl)
+    +nib([[771,1625,0],[874,1583,12],[946,1570,1],[1053,1586,0]],pearl)
+    +nib([[411,1469,0],[413,1417,7],[446,1343,4],[505,1273,0]],'#fff9e7')
+    +path('M483 1584 Q490 1630 535 1644 Q557 1680 606 1662 Q653 1707 701 1671 Q765 1649 802 1657 Q927 1644 953 1613 Q995 1681 1103 1661 V1755 H430Z',dark,0,ink,.68)
   return path(outline,lap,3.8)+clip(c.id+'train',outline,s+mud(c))+path(outline,'none',2.5)
 }
 
@@ -144,12 +158,15 @@ export function sleeve(c,b){
       stripe([[-26,.84,0],[-8,.9,5],[19,.84,0]],pearl)+
       stripe([[-27,.95,0],[6,.94,6],[23,.89,0]],dark,.52)
     if(wet)paint+=stripe([[-32,.12,0],[-24,.29,3],[-25,.48,1],[-21,.62,0]],pearl,wet)+stripe([[26,.31,0],[8,.43,3],[-19,.57,0]],pearl,wet)+stripe([[-30,.72,0],[-17,.76,2],[9,.77,0]],pearl,wet)
+    if(wet)paint+=stripe([[-29,.05,0],[-13,.11,4],[12,.12,0]],pearl,wet)+stripe([[25,.9,1],[1,.93,3],[-19,.9,0]],pearl,wet)
     const line=top?outline:'M36 0 '+outline.slice(outline.indexOf(' C',9),-1)
     return path(outline,cloth)+clip(c.id+(top?'up':'low')+d,outline,paint)+path(line,'none',2.8)
       +(!top?path('M-36 1 C-35 -42 32 -49 36 0 Q28 -23 1 -28 Q-28 -27 -36 1',dark):'')
   }
-  const upperArt=place(arm(true,upper),...S,d,1,axis(S,E))
-  const lowerArt=place(arm(false,lower),...E,d,1,axis(E,W))
+  const width=c.o.pose==='road'?1.24:1
+  const upperArt=place(arm(true,upper),...S,d*width,1,axis(S,E))
+  const lowerArt=place(arm(false,lower),...E,d*width,1,axis(E,W))
+  if(b.bouquet)return {upper:upperArt,lower:lowerArt}
   const {s,d:edge}=palm({...c,hug:d<0&&pose==='pull'},b)
   const hand=place(path('M-92 0 '+edge+' Q0 -135 -92 0Z',c.skin,12)+s,...W,d*b.scale,b.scale,a/rad)
   return {upper:upperArt,lower:hand+lowerArt}
@@ -214,5 +231,7 @@ export function bridalVeil(c){
   const edge=(d,i)=>seam(d,[266,254,241,231,218,206,194,182,163,144][i]-w*52,
     [242,256,259,257,260,271,282,285,284,278][i]+w*[8,-29,26,-18,-9,34,-23,-43,12,-22][i])
   const outline='M'+a+' Q'+xy([x,y-141])+' '+f+' Q'+g+' '+edge(1,0)+' Q'+edge(1,1)+' '+edge(1,2)+' L'+edge(1,3)+' Q'+edge(1,4)+' '+edge(1,5)+' L'+edge(1,6)+' Q'+edge(1,7)+' '+edge(1,8)+' L'+edge(1,9)+' H'+(x-144+w*52)+' L'+edge(-1,8)+' Q'+edge(-1,7)+' '+edge(-1,6)+' L'+edge(-1,5)+' Q'+edge(-1,4)+' '+edge(-1,3)+' L'+edge(-1,2)+' Q'+edge(-1,1)+' '+edge(-1,0)+' Q'+b+' '+a+'Z'
-  return tulle(c,outline,folds,holes)+sprigs
+  const short=c.o.pose==='portrait'?.81:.89
+  const breadth=c.o.pose==='portrait'?.886:.96
+  return place(tulle(c,outline,folds,holes)+sprigs,x*(1-breadth),(y-79)*(1-short),breadth,short)
 }

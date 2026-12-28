@@ -1,4 +1,4 @@
-﻿import {road} from './nell-wedding.mjs'
+import {road,bride,neckScrap} from './nell-wedding.mjs'
 import {ink,clamp,rad,nib,mix,ss,path,place} from './ink.mjs'
 import {knot} from './ribbon.mjs'
 import {rig,add,sub,sides,rot,unit,len} from './nell-rig.mjs'
@@ -118,6 +118,7 @@ function strap(c,to,slack){
 }
 export function nell(o){
   if(o.pose==='road')return road(o)
+  if(o.pose==='portrait'||o.dress==='satin'&&(!o.pose||o.pose==='stand'))return bride(o)
   if(o.pose==='lunge'||o.pose==='slump')return lastPose(o)
   const c=colours(rig(o)), h=o.head||{}, mode=h.mode||'off', on=mode==='on'
   const {screen,local,info}=c
@@ -125,7 +126,9 @@ export function nell(o){
   const wrap=s=>s?'<g stroke-linecap="round" stroke-linejoin="round" transform="translate('+o.x+' '+o.y+') scale('+o.k/1000+')">'+s+'</g>':''
   c.sway=o.past&&!c.pulling?(c.waist[0]-rig(o.past(.21)).waist[0])*.19+((o.past(.17).lean||0)-(o.lean||0))*2:0
   const held=mode==='held'
-  const trunk=blouse(c,on,mode!=='off'&&!held)
+  const bare=o.ribbon?.none||o.ribbon?.scrap!=null
+  const trunk=blouse(c,on,mode!=='off'&&!held&&!bare)
+  if(o.ribbon?.scrap!=null)trunk.bow=neckScrap(c,sides.map(s=>info[s]),c.neck,4.4*c.size)
   let rear='',near='',hands='',head='',behind='',cup=''
   for(const s of (c.sn>0?['L','R']:sides)){
     const a=info[s], {upper,lower,hand}=armArt(c,a)
@@ -160,7 +163,7 @@ export function nell(o){
       return {x:lerp('x'),y:lerp('y'),roll:lerp('roll')}
     }):undefined
     const underJaw=c.bend&&p.anchor&&!h.behind
-    const face=nellHead({...h,...p,k:o.k*(c.walk?.926:1),yaw,pitch:h.pitch||0,talk:h.talk||0,look,light:o.light,t:o.t,past,hair:held?'held':h.hair??'hang',bodyView:true,ribbon:on||held||p.anchor?'joined':'none',cascade:c.bend?c.b:0},underJaw?wrap(hands):'')
+    const face=nellHead({...h,...p,wet:o.wet??h.wet,veil:o.veil??h.veil,k:o.k*(c.walk?.926:1),yaw,pitch:h.pitch||0,talk:h.talk||0,look,light:o.light,t:o.t,past,hair:held?'held':h.hair??'hang',bodyView:true,ribbon:on||held||p.anchor||bare?'joined':'none',cascade:c.bend?c.b:0},underJaw?wrap(hands):'')
     for(const key of ['chin','mouth','eyeL','eyeR'])at[key]=face.at[key]
     if(held){
       head=wrap(place(tails(),...local([x,y])))+face.back+face.front+wrap(hands)
@@ -173,7 +176,7 @@ export function nell(o){
       near+=r.shoulder+trunk.bow
     }else if(on&&c.cs>0)behind=face.back
     else {
-      if(!on)head+=wrap(strap(c,add(local(face.at.neck),[c.kneel?98:0,-75]),clamp(o.ribbon?.slack??0))+trunk.bow)
+      if(!on&&!bare)head+=wrap(strap(c,add(local(face.at.neck),[c.kneel?98:0,-75]),clamp(o.ribbon?.slack??0))+trunk.bow)
       head+=face.back
     }
     if(!held&&!p.anchor){
