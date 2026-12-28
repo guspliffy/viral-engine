@@ -1,5 +1,5 @@
 // Self-test for tools/svg2d/armcheck.mjs: synthetic arms with known faults.  node tools/svg2d/armcheck-selftest.mjs
-import { judge, popJudge, frontal, popPartner } from "./armcheck.mjs";
+import { judge, popJudge, flipJudge, frontal, popPartner } from "./armcheck.mjs";
 const base = { k: 1, headH: 100, headW: 80, midX: 0, side: false, holding: false, shoulder: [40, 0], elbow: [50, 140], wrist: [60, 280], sleeveW: 50 };
 const kinds = (a) => judge({ ...base, ...a }).map((f) => f.kind).join(" ");
 const cases = [
@@ -31,5 +31,9 @@ if (pair(12) !== "|") { bad++; console.error(`FAIL: profile pair got "${pair(12)
 // a pop pair never reaches over the shot's end or over a cut inside the shot (CUTS)
 const near = (a, b) => (a === null || b === null ? a === b : Math.abs(a - b) < 1e-9), sh = { at: 0, end: 2 }, d = 1 / 12;
 for (const [t, cuts, want] of [[0.5, [], 0.5 + d], [1.95, [], 1.95 - d], [1, [1.05], 1 - d], [1.05, [1.05], 1.05 + d], [1.95, [1.9], null], [1, undefined, 1 + d]]) { const got = popPartner(t, sh, cuts); if (!near(got, want)) { bad++; console.error(`FAIL: popPartner(${t}, cuts ${cuts}) got ${got}, want ${want}`); } }
+// the elbow on the other side a moment later (Oiwa, the raised sword); a slow pass through straight, a turning figure and a straight arm are fine
+const arm = (S, E, W, o) => ({ ...base, shoulder: S, elbow: E, wrist: W, ...o }), flip = (a, b) => flipJudge(a, b).map((f) => f.kind).join(" "), L = arm([0, 0], [-90, 100], [0, 200]), R = arm([0, 0], [90, 100], [0, 200]);
+for (const [name, a, b, want] of [["flip", L, R, "ELBOW_FLIP"], ["same side", L, arm([5, 0], [-80, 100], [10, 200]), ""], ["through straight", arm([0, 0], [-15, 100], [0, 200]), arm([0, 0], [15, 100], [0, 200]), ""],
+  ["turning round", L, arm([200, 0], [290, 100], [200, 200]), ""], ["off frame", arm([0, 0], null, [0, 200], { edge: true }), R, ""], ["tiny figure", { ...L, k: 0.2 }, { ...R, k: 0.2 }, ""]]) { const got = flip(a, b); if (got !== want) { bad++; console.error(`FAIL: ${name} got "${got}", want "${want}"`); } }
 console.log(bad ? `armcheck selftest: ${bad} FAIL` : "armcheck selftest ok");
 process.exit(bad ? 1 : 0);
