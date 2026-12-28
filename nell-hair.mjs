@@ -262,7 +262,20 @@ function strand(c,s,guide,row,index){
     if(g===0&&s*c.sign<0)y+=profile*ss(4,last,j)*(index===22?22:index===24?-91:0)
     p.push([x,y,w*(1-.06*fall)*(.045+.955*ss(0,1.45,j))*(1-.36*ss(.72,1,u))])
   }
-  return trail(c,hook(fall?drop(p,fall,low,phase):p,s*hand,phase,fall),seed)
+  let wave=hook(fall?drop(p,fall,low,phase):p,s*hand,phase,fall)
+  if(c.o.hair==='held'){
+    // The palms gather the long waves up from underneath the nape.
+    wave=wave.map(([x,y,w])=>{
+      const crown=ss(0,-521,y)
+      return [.84*x*(1-.18*ss(133,684,y)-.25*crown)+29*sin(y/81),
+        y*.88-47-87*ss(375,810,y)+crown*(.00054*x*x-78),w*1.22]
+    })
+  }else if(c.o.cascade){
+    wave=wave.map(([x,y,w])=>[x+c.o.cascade*ss(110,998,y)*(201+57*sin(y/95)+.09*x),
+      y+c.o.cascade*(ss(270,1500,y)*653+ss(944,1633,y)*(187+99*sin(phase))),
+      w*(1+.14*c.o.cascade*ss(220,690,y))])
+  }
+  return trail(c,wave,seed)
 }
 
 
@@ -292,12 +305,13 @@ export function hair(c){
     return bank.map((row,i)=>strand(c,s,guides[row[0]],row,i))
   })
   let back=ground(layers,Math.abs(roll)),front='',middle='',brows='',temples=''
+  if(c.o.hair==='held')back=path('M-29 -577 C-296 -562 -394 -264 -478 -83 C-572 204 -422 461 -289 514 Q-46 595 273 485 C492 403 516 120 459 -127 Q318 -583 -29 -577','#281318',13)+back
   const profile=ss(41,76,a)*ss(123,97,a),rear=ss(94,138,a)
   const copy=key=>'<use href="#'+key+'"/>'
   const tag=(key,svg)=>'<g id="'+key+'">'+svg+'</g>'
   const plane=(s,points)=>'M'+points.map(([x,y])=>xy(c.rotate([s*x,y]))).join('L')+'Z'
   const hang=ss(13,49,Math.abs(roll))
-  for(let i=small?16:0;i<bank.length;i++)for(let k=0;k<2;k++){
+  for(let i=c.o.hair==='held'?5:small?(c.o.anchor?6:16):0;i<bank.length;i++)for(let k=0;k<2;k++){
     const s=sides[k], [g,,,tone,,,lit]=bank[i],seed=i+(s<0?37:0)
     const p=layers[k][i],near=s*sign<0
     const key=id+'h'+seed

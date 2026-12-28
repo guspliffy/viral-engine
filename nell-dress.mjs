@@ -23,6 +23,8 @@ function project(fn){
   return d=>d.replace(/(-?[\d.]+) +(-?[\d.]+)/g,(_,x,y)=>xy(fn(+x,+y)))
 }
 export function blouse(c,on,showTie){
+  if(c.bend)return bridge(c)
+  if(c.lift)showTie=false
   const {sn,cs,body:B,turn:t,rose,skin,shade,lightSide,rim,at,tiltY,size}=c
   const b=project(B), u=1-t*t*.33
   const p=project((x,y)=>B(x*u+sn*ss(290,720,y)*(y<750?43:20),y))
@@ -77,13 +79,28 @@ export function blouse(c,on,showTie){
   s+=path(round(collar),'#ac686c',11)
     +path(round('M-450 145 Q-346 252 3 322 Q-268 307 -450 145 M451 144 Q382 258 26 321 Q299 302 451 144'),fold)
     +path(round('M-442 163 Q-329 336 -182 372 Q-320 329 -442 163 M442 160 Q329 334 182 369 Q320 330 442 160'),shine)
-  const rot=Math.atan(tiltY)/rad, tilt=c.pulling?-5:sn*10+rot*.33-7*c.rise, rx=c.pulling?.953:size*(1-.11*t-.17*c.rise)
+  if(c.lift){
+    // Plain back neckline, cut in one piece with the bodice.
+    s=path(b('M-425 181 Q-535 184 -517 412 C-496 574 -334 785 -249 1040 Q0 1090 249 1040 C334 785 496 574 517 412 Q535 184 425 181 Q-2 282 -425 181Z'),rose,11)
+    for(const d of [-1,1]){
+      const f=project((x,y)=>B(d*x,y))
+      s+=path(f('M409 183 C495 297 345 748 169 1014 Q354 592 409 183 M329 563 Q263 787 110 1009 Q225 763 329 563'),fold)
+        +path(f('M408 186 C478 319 362 656 178 1007 M330 565 L111 1004'),'none',7,seam)
+        +path(f('M415 262 Q440 516 287 774 Q408 482 415 262'),shine)
+    }
+  }
+  const rot=Math.atan(tiltY)/rad, tilt=c.hug?10*c.lean:c.pulling?-5:sn*10+rot*.33-7*c.rise, rx=c.walk?.83:c.hug?.84:c.lift?.93:c.pulling?.953:size*(1-.11*t-.17*c.rise)
   const lip=x=>xy(add(c.neck,rotate([x*rx,0],tilt*rad)))
-  const throat='M'+lip(-184)+round(c.pulling?' Q-193 62 -242 79 L-443 126 C-500 280 -252 456 -93 450 C140 450 175 329 462 135 L242 79 Q184 61 ':' Q-193 62 -242 79 L-446 135 Q-284 236 0 328 Q291 238 444 135 L242 79 Q184 61 ')+lip(184)+'Z'
+  const throat='M'+lip(-184)+round(c.lift?' C-147 149 -183 182 -425 181 Q-15 394 425 181 C183 182 147 149 ':c.pulling?' Q-193 62 -242 79 L-443 126 C-500 280 -252 456 -93 450 C140 450 175 329 462 135 L242 79 Q184 61 ':' Q-193 62 -242 79 L-446 135 Q-284 236 0 328 Q291 238 444 135 L242 79 Q184 61 ')+lip(184)+'Z'
   s+=path(throat,skin,10)
-    +path(round('M-319 175 Q-191 231 -87 214 Q-190 209 -319 175 M294 171 Q151 218 74 203 Q158 246 294 171'),shade)
-    +path(round('M-178 9 Q-130 78 141 66 Q-39 108 -180 61Z'),shade,0,ink,.63)
-    +path(round(lightSide<0?'M-185 26 Q-200 79 -421 138 L-327 166 Q-336 146 -217 106Z':'M185 26 Q200 79 421 138 L327 166 Q336 146 217 106Z'),rim)
+  if(c.lift)s+=path(round('M-145 12 Q-105 159 -251 178 Q-30 131 149 175 Q121 100 145 12 Q-6 68 -145 12'),'#976e81',0,ink,.44)
+    +path(round('M141 26 Q138 168 370 184 L308 203 Q119 172 141 26'),rim)
+  else {
+    const accents=path(round('M-319 175 Q-191 231 -87 214 Q-190 209 -319 175 M294 171 Q151 218 74 203 Q158 246 294 171'),shade)
+      +path(round('M-178 9 Q-130 78 141 66 Q-39 108 -180 61Z'),shade,0,ink,.63)
+      +path(round(lightSide<0?'M-185 26 Q-200 79 -421 138 L-327 166 Q-336 146 -217 106Z':'M185 26 Q200 79 421 138 L327 166 Q336 146 217 106Z'),rim)
+    s+=c.hug||c.walk?clip(c.id+'throatEdge',throat,accents):accents
+  }
   if(on){
     s+=path(b('M-188 15 L-152 -396 L152 -396 L188 15 Q13 161 -188 15Z'),skin,10)
       +path(b('M-178 -299 L170 -299 L182 13 Q-29 122 -184 17Z'),'#654761')
@@ -99,10 +116,77 @@ export function blouse(c,on,showTie){
     if(cs>0){
       const tail=path('M-8 7 Q48 111 53 234 L87 201 L123 220 Q105 92 19 -3Z','#265449',10)
         +path('M11 20 Q73 95 59 213 Q50 94 11 20','#11272a')
-      bow=place(tail+(on?place(tail,0,0,-1,1):'')+knot(c,false),...at.collar,size*(1-.35*t)*.86,size*.89,rot)
+      bow=place(tail+(on||c.walk?place(tail,0,0,-1,1):'')+knot(c,false),...at.collar,size*(1-.35*t)*.86,size*.89,rot)
     }
   }
   return {s,bow}
+}
+// The back rises behind the ribcage as the front turns under. Corresponding
+// Bezier handles stay attached to the same seam throughout the turn.
+function bridge(c){
+  const {b,rose,skin,shade,rim}=c, arch=Math.sin(Math.PI*b)
+  const curve=(a,z,arc=0)=>{
+    const digits=/-?[\d.]+/g, end=z.match(digits)
+    let i=0
+    return a.replace(digits,x=>n(mix(+x,+end[i++],b)+(i%2?0:arc*arch)))
+  }
+  const loin=curve('M-246 1056 Q-507 690 -526 260 Q-471 126 -321 128 Q-15 148 343 126 Q469 153 526 260 Q476 680 246 1056 Q0 1101 -246 1056Z',
+    'M-1256 -557 Q-1299 -952 -1008 -1091 Q-842 -1210 -622 -1115 Q-365 -1194 235 -1128 Q665 -1119 786 -630 Q507 -367 93 -220 Q-676 -142 -1256 -557Z',-240)
+  let art=path(loin,rose,13)
+  const ridges=[
+    'M-982 -1081 Q-648 -1002 -750 -551 Q-691 -971 -982 -1081',
+    'M-764 -1110 Q-429 -953 -513 -605 Q-356 -950 -764 -1110',
+    'M-581 -1113 Q-347 -1082 -231 -769 Q-324 -1109 -581 -1113',
+    'M-278 -1141 Q-121 -1042 -118 -768 Q-89 -1063 -278 -1141',
+    'M-65 -1150 Q26 -1033 -12 -740 Q86 -1029 -65 -1150',
+    'M144 -1117 Q193 -1038 75 -715 Q251 -1036 144 -1117',
+    'M412 -1044 Q318 -894 86 -710 Q212 -854 412 -1044']
+  const pleats=ridges.map(d=>path(d,fold,0,ink,ss(.03,.52,b))+path(d.split(' Q')[0]+' Q'+d.split(' Q')[1],'none',7,seam,ss(.09,.6,b))).join('')
+  art+=clip(c.id+'arch',loin,place(pleats,0,1260*(1-b)-240*arch,.58+.42*b,1))
+  const chest=curve('M-498 249 C-342 147 302 145 499 249 Q460 621 247 1038 Q0 1082 -247 1038 Q-466 670 -498 249Z',
+    'M-980 -362 C-452 -895 -95 -952 295 -635 Q508 -449 468 55 Q-426 -95 -723 -174 Q-873 -236 -980 -362Z',-100)
+  art+=path(chest,rose,12)
+  for(const d of [-1,1]){
+    const crease=curve('M414 318 Q401 645 198 1015 L282 803 Q324 753 414 318',
+      d>0?'M353 -419 Q405 -11 459 29 L406 -169 Q418 -195 353 -419':
+        'M963 -362 Q793 -363 560 -572 L703 -406 Q795 -333 963 -362',-120)
+    art+=place(path(crease,fold)+path(crease.split(' L')[0],'none',7,seam),0,0,d,1)
+  }
+  const placket=curve('M66 331 Q74 727 60 1050','M-65 -784 Q-65 -492 -53 -180',-127)
+  art+=path(placket,'none',9,seam)
+  for(let i=0;i<3;i++){
+    const x=mix(7,21+i*12,b), y=mix(445+i*222,-703+i*173,b)-127*arch
+    art+=place(oval(0,6,46,46,seam)+oval(0,0,43,42,ink)+oval(-2,-4,30,30,'#171423')+
+      path('M-26 -9 Q-13 -37 18 -25 Q-9 -30 -26 -9','#594051'),x,y)
+  }
+  const flap=curve('M-485 151 Q-307 87 -167 102 Q3 132 183 94 Q346 97 484 151 Q272 384 132 378 Q42 380 0 339 Q-51 395 -167 373 Q-375 330 -485 151Z',
+    'M-968 -355 Q-888 -268 -753 -315 Q-423 -527 -203 -412 Q35 -285 216 -244 Q408 -190 463 51 Q323 -58 47 -9 Q-202 95 -684 -155 Q-868 -208 -968 -355Z',-30)
+  art+=path(flap,rose,12)
+  const inside=curve('M-419 138 Q-117 121 35 191 Q227 151 410 136 Q91 370 -419 138Z',
+    'M-696 -188 Q-466 -348 -140 -211 Q21 -161 316 -53 Q40 142 -696 -188Z')
+  art+=path(inside,'#5e3d52',11)
+  const throat=curve('M-174 0 Q-172 92 -422 140 Q-181 266 0 308 Q232 233 422 140 Q198 100 174 0Z',
+    'M-236 0 Q-251 -56 -290 -91 Q-185 -230 6 -160 Q154 -93 273 -65 Q244 -44 236 0Z')
+  art+=path(throat,skin,11)
+  const rx=mix(178,241,b), ry=mix(55,113,b)
+  art+=oval(0,1,rx+7,ry+8,ink)+oval(0,0,rx,ry,'#e1aea6')+
+    oval(0,2,rx-12,ry-10,'#672634')+oval(0,3,rx-16,ry-15,'#07060e')
+  return {s:place(art,...c.neck),bow:''}
+}
+
+function receding(c){
+  const {b,waist}=c, seamY=c.neck[1]+1060-1360*b-137*Math.sin(Math.PI*b), top=seamY-127
+  const f=(u,t)=>[waist[0]+u*(260+705*(1-(1-t)**1.68)),top*(1-t)]
+  const edge=[0,.18,.4,.7,1]
+  const shape=spline(edge.map(t=>f(-1,t)))+' Q-70 27 '+xy(f(1,1))+
+    spline(edge.slice().reverse().map(t=>f(1,t))).replace('M','L')+'Z'
+  let s=path(shape,c.skirt,13)
+  for(let j=-4;j<=4;j++){
+    const line=edge.map(t=>f(j/4.75,t))
+    s+=nib(line.map(([x,y],i)=>[x,y,8+i*12]),fold)+path(spline(line),'none',9,deep)
+  }
+  return s+path(shape,'#0e0919',0,ink,.12+.81*ss(0,.92,b))
+    +place(path('M-268 -84 Q0 -53 268 -84 L268 50 Q0 92 -268 50Z',c.rose,11,ink,1-ss(.03,.24,b)),waist[0],seamY)
 }
 function belt(c){
   const {body:B,turn,rose,lightSide,rim}=c
@@ -142,19 +226,48 @@ function foot(c,d){
   if(t>.5)toes=place(path('M341 -136 Q383 -117 421 -104 Q394 -118 372 -116 M405 -121 Q440 -102 448 -75 Q410 -118 405 -121',ink),0,0,fwd*t*t,1)
   return place(path(shape,skin,13)+clip(c.id+'leg'+d,shape,shadow)+toes,d*134*cs,side*27*(1-ss(.7,1,t)),1,1)
 }
+function walkingLeg(c,d){
+  const {toe,ankle,knee,depth,lift}=c.legs[d<0?'R':'L']
+  const {skin,rim,shade}=c
+  const [x,y]=toe, a=(ankle[0]-x)*d, h=ankle[1]-y
+  const k=(knee[0]-x)*d, v=knee[1]-y
+  const p=(u,w)=>xy([u,w])
+  const m=mix(a,k,.55)+depth*64
+  const calf='M'+p(k-178,v-380)+' C'+p(k-215,v+420)+' '+p(a-48,h-341)+' '+p(a-81,h)+
+    ' Q'+p(a-110,h+67)+' -102 -62 Q-80 23 71 -16 Q177 -17 174 -81 C156 -149 '+p(a+72,h+124)+' '+p(a+78,h)+
+    ' C'+p(a+92,h-315)+' '+p(m+218,v+378)+' '+p(k+177,v-380)+'Z'
+  const toes='M-102 -68 Q-105 1 -59 0 Q-28 4 -14 -19 Q21 7 45 -16 Q73 4 95 -22 Q130 -10 137 -36 Q172 -28 174 -81'
+  let s=path(calf,skin,12)+path(toes+' L140 -121 L-88 -122Z',skin)+path(toes,'none',12)
+    +path('M-19 -16 Q-23 -65 -5 -104 L-11 -15 M40 -15 Q39 -73 46 -103 L51 -15 M89 -20 L81 -105 Q98 -72 100 -20 M131 -31 L119 -103 Q141 -59 141 -31',ink)
+  s+=clip(c.id+'calf'+d,calf,
+    path('M-520 -2350H552V'+n(-1460-y)+' Q-44 '+n(-1200-y)+' -520 '+n(-1410-y)+'Z','#38223e',0,ink,.56)
+    +path('M'+p(k+164,v-157)+' Q'+p(m+186,v+512)+' '+p(a+54,h)+' Q'+p(m+122,v+448)+' '+p(k+164,v-157),d>0?rim:shade)
+    +path('M'+p(a-81,h-190)+' Q'+p(a-21,h+92)+' -102 -65 Q'+p(a-112,h)+' '+p(a-81,h-190),d<0?rim:shade)
+    +path(calf,'#35203b',0,ink,.49*depth+.1*lift))
+  return place(s,x,y,d*(1-.18*depth),1)
+}
 function standing(c){
-  const {angle,waist,body:B,skirt,lightSide,rim}=c, y=waist[1], h=-1440-y
+  const {angle,waist,skirt,lightSide,rim}=c, y=waist[1]
+  const width=c.hug?mix(1830,1400,c.lean):c.walk?932:c.lift?936:1042
+  const centre=c.hug?mix(-475,-540,c.lean):c.lift?-44:0
+  const bottom=c.hug?mix(-1570,-1230,c.lean):c.lift?-1415:c.walk?-1510:-1440
   const drape=(a,t)=>{
     const x=Math.sin(a), z=Math.cos(a), wave=Math.cos(26*(a-angle-.08))
-    const w=247+795*(1-(1-t)**1.49)
-    return [x*w*(1-.09*c.turn)+c.sway*t*t,y+18+h*t+(.54+.46*z)*t*(63*z+wave*13)]
+    const root=c.hug?272:c.lift?281:247
+    const w=root+(width-root)*(1-(1-t)**(c.hug?2.16:c.lift?1.97:1.49))
+    const step=c.walk?Math.sin(c.phase-.77)*57*t*t:0
+    return [waist[0]+x*w*(1-.09*c.turn)+c.sway*t*t+centre*(c.hug?1-(1-t)**2:t*t)+step,
+      y+18+(bottom-y)*t+(.54+.46*z)*t*(63*z+wave*13)
+      +t*t*(c.walk?x*47*Math.cos(c.phase-.48):c.hug?112*z-92*x:0)]
   }
   let s=''
-  for(const d of c.sn>0?[1,-1]:[-1,1])s+=foot(c,d)
+  if(c.walk)for(const d of Math.cos(c.phase)>0?[1,-1]:[-1,1])s+=walkingLeg(c,d)
+  else if(!c.hug)for(const d of c.sn>0?[1,-1]:[-1,1])
+    s+=c.lift?place(foot(c,d),-1+d*19,12):foot(c,d)
   const hem=Array.from({length:53},(_,i)=>drape((i/52-.5)*Math.PI,1))
   const edge=[...hem,...[.68,.37,.17,0].map(t=>drape(Math.PI/2,t)),...[0,.17,.37,.68].map(t=>drape(-Math.PI/2,t))]
   const shape=spline(edge,true,.86)
-  const lining='M'+xy(hem[0])+' Q'+xy([c.sway,y+h+307])+' '+xy(hem.at(-1))+' L'+xy([c.sway,y+h-380])+'Z'
+  const lining='M'+xy(hem[0])+' Q'+xy([centre+c.sway,bottom+307])+' '+xy(hem.at(-1))+' L'+xy([centre+c.sway,bottom-380])+'Z'
   s+=path(lining,deep,12)
   let cloth=''
   for(let i=0;i<26;i++){
@@ -277,4 +390,4 @@ function seated(c){
   s+=path(outline,skirt,14)+clip(c.id+'pool',outline,cloth)
   return place(s,waist[0],waist[1],d,1)+belt(c)
 }
-export const dress=c=>c.kneel?seated(c):standing(c)
+export const dress=c=>c.bend?receding(c):c.kneel?seated(c):standing(c)
