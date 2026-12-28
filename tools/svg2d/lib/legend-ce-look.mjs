@@ -10,7 +10,7 @@
 import * as YK from "./legend-yk-look.mjs";
 import * as BR from "./legend-br-look.mjs";
 export const { cv, curve, brush, brushD, fillP, line, oval, clipTo, along, mix, lerp, clamp, hash, uid, vignette, grain, R1, R2, ss, sm, glow, shade, rect, polyD, poly, lines, cam, grp, g, K, hit, shake, flick, L2, TAU, D2R, mul, shp, tube, limbs, specks, hatch, hand } = YK;
-export const INK = "#0d0b16", L = { ember: "#ff5a1c", emberL: "#ffb070", core: "#ffe9a8", win: "#ffc23a", winL: "#fff0b0", seed: "#ffc928", seedL: "#fff0a0", seedS: "#b9780e", fly: "#ffe46a" };
+export const INK = "#0d0b16", L = { ember: "#ff5a1c", emberL: "#ffb070", core: "#ffe9a8", win: "#ffc23a", winL: "#fff0b0", seed: "#eab32e", seedL: "#f6cf62", seedS: "#9c6716", fly: "#ffe46a" };
 export const resetIds = () => { YK.resetIds(); BR.resetIds(); }, defs = () => YK.defs() + BR.defs();
 const SKY = ["sky0", "sky1", "sky2", "star", "far", "mid", "gD", "gM", "gL", "tree", "road", "roadL", "roadD", "rim", "fogC"];
 //           sky top, middle, low       stars      far, mid plain        grass dark, mid, light          trees      road, light, dark                rim        fog            people: multiply, towards, how much, warm
@@ -26,11 +26,11 @@ const MO = {
 };
 const PEOPLE = {
   skin: "#b87850", skinS: "#6e3f38", skinL: "#dda06e", kid: "#c08258", kidS: "#7c4840", kidL: "#e4aa78", lip: "#8c4440", hair: "#221820", hairS: "#120c14", hairL: "#5e4650",
-  shirt: "#e6e2dc", shirtS: "#8e8ca4", shirtL: "#fffdf6", shirtD: "#5c5a7c", neck: "#9c1f2c", neckS: "#560f24", neckL: "#cc4a4c", hat: "#cfc4ae", hatS: "#837a78", hatL: "#efe8d8", band: "#5c2430", belt: "#4c2c24", trou: "#4c4a68", trouS: "#2a2844", trouL: "#6e6c90", boot: "#5a3426", bootS: "#301a1c", bootL: "#8a5a3e",
+  shirt: "#f2deb2", shirtS: "#a4876e", shirtL: "#fff2cc", shirtD: "#6c5250", neck: "#9c1f2c", neckS: "#560f24", neckL: "#cc4a4c", hat: "#cfc4ae", hatS: "#837a78", hatL: "#efe8d8", band: "#5c2430", belt: "#4c2c24", trou: "#4c4a68", trouS: "#2a2844", trouL: "#6e6c90", boot: "#5a3426", bootS: "#301a1c", bootL: "#8a5a3e",
   dress: "#eeb12c", dressS: "#a86a18", dressL: "#ffd866", stitch: "#8a4c14", bag: "#f2b82c", bagS: "#a8701a", bagL: "#ffdf70",
   horse: "#a6502c", horseS: "#5c2628", horseL: "#d6824a", horseD: "#3a1822", mane: "#ead9bc", maneS: "#9a8078", maneL: "#fff6e0", maneD: "#5c4850", hoof: "#4a3a40", hoofL: "#84707a", hstar: "#fbf4ea", muz: "#5c3436", rope: "#b8a48c", ropeS: "#6a5a58", blanket: "#7a2436", blanketS: "#451628", blanketL: "#a84450", leather: "#5a3024", leatherL: "#8e5638",
 };
-const HER = { bone: "#cdbd94", boneS: "#857763", boneL: "#efe4bd", boneD: "#463a3a", leath: "#4c3630", leathS: "#291b20", leathL: "#7a5a4a", gum: "#2c161e", gumL: "#5e2c38", tooth: "#d9bf84", toothS: "#8a6a40", toothL: "#f4e4b4", meat: "#8c2a30", meatS: "#4e1420", meatL: "#cc6a5c", lace: "#e4dfd2", laceS: "#938ca0", laceL: "#fffdf4", laceD: "#56506c", arm: "#98a59c", armS: "#4c5663", armL: "#c9d6c6", tip: "#17121c", tipL: "#544a5c", wet: "#0e0c1a", wetL: "#3c4470", grassB: "#9a8a60" };
+const HER = { bone: "#cdbd94", boneS: "#857763", boneL: "#efe4bd", boneD: "#463a3a", leath: "#4c3630", leathS: "#291b20", leathL: "#7a5a4a", gum: "#2c161e", gumL: "#5e2c38", tooth: "#d9bf84", toothS: "#8a6a40", toothL: "#f4e4b4", meat: "#8c2a30", meatS: "#4e1420", meatL: "#cc6a5c", lace: "#d6e4f2", laceS: "#7688aa", laceL: "#f8fdff", laceD: "#2c3856", arm: "#98a59c", armS: "#4c5663", armL: "#c9d6c6", tip: "#17121c", tipL: "#544a5c", wet: "#0e0c1a", wetL: "#3c4470", grassB: "#9a8a60" };
 const HOME = { wall: "#d8dce8", wallS: "#8a90b0", wallL: "#ffffff", wallD: "#4c5078", blue: "#4c7cb4", blueS: "#2c4a80", blueL: "#80acd8", tile: "#a04c3a", tileS: "#5c2834", tileL: "#cc7a58", shut: "#7a4c34", shutS: "#442826", shutL: "#a87850", sill: "#b49a88", sillS: "#6c5860", sillL: "#dcc8ae", pot: "#a8543c", potS: "#64303a", leaf: "#3c6c4c", leafS: "#1c3c38", petal: "#d8506c" };
 export const C = {}; export const MOODS = Object.keys(MO); let NOW = ["ride", "ride", 0];
 export const moodNow = () => NOW;
