@@ -38,3 +38,11 @@
 ## legend-gr-set-kitchen.mjs (seen 28 Dec 22:32 with Nell in it: very close to k3)
 - Curtain: soft violet lace (#8f86a8, folds #5d5676), each scallop one cut-out flower with 6 petals and small leaves as DARK holes (as in k3), not blue flowers printed on grey.
 - Knob rounder and browner (#5e3a2a, light #8d6a4c). Branches: one thick bough from the upper right with 12 to 15 side twigs. Floor one step lighter and violet (#231a2c), plank lines at a third of today's strength.
+
+## legend-gr-scene-e.mjs (seen 28 Dec 22:38; 21 B, 22 B, 23 A are very good)
+- **20 at 59.3:** the neck is see-through while the head slips (two necks drawn over each other at half strength). One solid neck that stretches, no fading.
+- **21 A, 59.43 to 60.2:** the snatch has a twisted right arm and tiny scissors. From the FIRST picture use the grip pose (kneel, grip true) of 60.2 with the fist 240 px lower; it comes up in 8 pictures to its place. No other hand pose in this shot.
+- **22 A:** take ALL hands, sleeves, cuffs and rods out. Only silk, blade and threads, full frame, slowly pushing in 6 %. Threads: each one a bundle of 3 thin lines (4 to 6 px), one after the other tears with a spring and curls into a small open spiral; no thick hooks, no white balls at their ends; a thin light on the curl. Blade shakes 3 px with every tear.
+- **22 B:** his kneeling legs read as bow-legged standing. Bring the group nearer (scale 1.0 instead of .8) and lower, belt at y 1560, so that knees and shoes lie below the picture. Scissors slide past at the right, y 1500 to 1800.
+- **23 B, 66.6 to 67.2:** arms across the face, open sleeves. Only HIS LEFT hand does it: from the knot to his jaw (6 pictures), pushes the head upright (its elbow stays low at the right of the picture), then back to the knot. His right arm hangs (`handR: null`) in all of 23, also at 67.6. She stays behind him and sinks.
+- 23 B weight 838 KB: draw the reflection once.
