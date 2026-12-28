@@ -62,3 +62,11 @@
 - **13 A:** blade points at the pincushion: whole hand 70 px to the right, so that the tip stands in the dark gap from the first picture; his rolled sleeve in the picture at the right edge.
 - **14 B:** the front half of the blade is hidden under a straight-edged trouser patch, star and a line float alone. Whole blade visible, lying on the trousers; the glint runs along the blade and ends at its tip.
 - **14 A:** drop of sweat 2 x as large, runs from the temple over the cheek (not over hair and ear).
+
+## legend-gr-set-dinner.mjs (seen 28 Dec 22:56; "across", plates, bread, glass very good; run together with scene b)
+- **"over", doorway:** the brown post that hangs down behind the lamp (570,360) to (580,590) goes away: nothing but black. The kitchen on the right stands in a lighter square with hard edges (800,240) to (740,690): no visible square, everything there darkened to about a third, only the thin blue moonlit door edge stays.
+- **"over", cloth:** the folds are even grey stripes with round ends. As in the painting: soft wedge-shaped folds, narrow at the table edge and wide at the hem, each with one dark and one light side and a thin line, uneven distances, some pushed together under the weight of the body; lace edge along the whole hem; creases on the top radiate from the body (540,900). Colour #8d7680 in shadow, warm only near the lamp.
+- **"over", lamp:** stronger orange (#e8862f to #ffc45e), 15 % smaller, glow around it.
+- **"over", water:** drops thinner by half, more small drops.
+- **"near", light:** no greyish round spot: warm (#c8783a, no white) and slanting, wide at the top right near the lamp, soft to the bottom left.
+- Size of "over" under 350 KB: armchair, basket, mirror here in a simple version (no single wicker strands: they are 150 px wide).

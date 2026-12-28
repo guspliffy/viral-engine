@@ -1,0 +1,655 @@
+// The Green Ribbon — Set D: The Dinner Table (shots 7A, 7B, 8B) + flying dinner props.
+// Truth: storyboards/series/legend/green-ribbon/design/room/table-ruler.jpg, design/ref/k2-table.jpg, design/ref/s3-room.jpg.
+// GREEN EXISTS ONLY ON RIBBON AND TIE — zero green anywhere here (no peas, no green leaves, no green bow).
+// ============================== USAGE ==============================
+//   import * as DN from "./legend-gr-set-dinner.mjs";
+//   per frame: GR.resetIds(); GR.mood("dinner") FIRST; const D = DN.dinner("over", { t, tip: 14 });
+//   VIEWS:
+//     "over"   (shot 8B)  1080x1920 painting view, pre-tipped 14 deg CW; tip 0..14 rotates round 540,960
+//     "across" (shot 7A)  1080x1920 level side view at plate height (y 1150), chairs left/right, lamp centered
+//     "near"   (shot 7B)  1080x1920 soft warm dark wall + large lamp upper-right; lamp 0..1 slides wall spot 260 px
+//   OPTIONS: { t = 0, tip = 14, lamp = 0, props = true }
+//     t      seconds (bulb flickers 3%, dust drifts; in "over" lamp swings late by 0.3s, twice, smaller)
+//     tip    degrees in "over" (14 = painting, 0 = level, 8..14 = shot 8B tip)
+//     lamp   0..1 in "near", slides warm wall light spot right by 260 px
+//     props  true (default) populates plates/glasses; false leaves them empty so shots can fly props alone
+//   LAYERS RETURNED: { back, table, plates, glasses, mid, front, light, at }
+//     Standard 4-layer:   D.back -> people -> D.mid -> people -> D.front -> D.light
+//     Hands under plates: D.back -> D.table -> hands/people -> D.plates -> D.glasses -> D.front -> D.light
+//     ("mid" equals D.table + D.plates + D.glasses; in "near" wall & lamp sit in D.back, mid/front empty.)
+//   POINTS (D.at):
+//     plateL, plateR, glassL, glassR, fork, bread, chairL, chairR, lamp, bulb, tableTop  (plus lightSpot in "near")
+//   SINGLE PROPS (each built round its own middle 0,0; k = 100 table scale, k = 200 enlarged 2x):
+//     plateWhole(x, y, k, rot)   plateBroken(x, y, k, rot)   shard(x, y, k, rot, shape 0..5)
+//     wineGlass(x, y, k, rot)    fork(x, y, k, rot)          bread(x, y, k, rot)
+//     waterDrops(x, y, k, rot)   carrot(x, y, k, rot)
+// ===================================================================
+
+import * as GR from "./legend-gr-look.mjs";
+import { woodGrainQuad, oxbloodWall, walnutBeam } from "./legend-gr-room-shell.mjs";
+import { laceDoily, wickerBasket } from "./legend-gr-room-things.mjs";
+import { armchair34 } from "./legend-gr-room-chair.mjs";
+import { hallMirror } from "./legend-gr-room-tv.mjs";
+
+const { M, E, INK, clamp, lerp, mix, hash, r1, poly, curve, fill, line, blob, clip, swell } = GR;
+const P = (pts, closed = true) => poly(pts, closed);
+const C = (pts, closed = true) => curve(pts, closed);
+const ell = (cx, cy, rx, ry, rot = 0) => {
+  const pts = [];
+  const a = rot * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a);
+  for (let i = 0; i < 16; i++) {
+    const t = i / 16 * Math.PI * 2, ex = Math.cos(t) * rx, ey = Math.sin(t) * ry;
+    pts.push([cx + ex * ca - ey * sa, cy + ex * sa + ey * ca]);
+  }
+  return C(pts, true);
+};
+const rotPt = ([x, y], deg, cx = 540, cy = 960) => {
+  if (!deg) return [r1(x), r1(y)];
+  const a = deg * Math.PI / 180, ca = Math.cos(a), sa = Math.sin(a), dx = x - cx, dy = y - cy;
+  return [r1(cx + dx * ca - dy * sa), r1(cy + dx * sa + dy * ca)];
+};
+const radGrad = (cx, cy, r, stops, fx = cx, fy = cy) => {
+  const id = GR.uid("dr");
+  const st = stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${r1(a)}"/>`).join("");
+  return { id, def: `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${r1(cx)}" cy="${r1(cy)}" fx="${r1(fx)}" fy="${r1(fy)}" r="${r1(r)}">${st}</radialGradient>` };
+};
+const linGrad = (x1, y1, x2, y2, stops) => {
+  const id = GR.uid("dl");
+  const st = stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${r1(a)}"/>`).join("");
+  return { id, def: `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}">${st}</linearGradient>` };
+};
+const softCone = (ox, oy, xL, xR, yBot, col, op) => {
+  // Overlapping edge-free radial blooms stepping down from bulb — zero polygon edges anywhere
+  const cx = (xL + xR) * 0.5, w = xR - xL, h = yBot - oy;
+  const bands = [
+    [lerp(ox, cx, 0.14), oy + h * 0.14, w * 0.36, h * 0.32, op * 0.95],
+    [lerp(ox, cx, 0.38), oy + h * 0.38, w * 0.52, h * 0.44, op * 0.72],
+    [lerp(ox, cx, 0.68), oy + h * 0.66, w * 0.66, h * 0.52, op * 0.48],
+  ];
+  let defs = "", out = "";
+  for (const [bx, by, rx, ry, a] of bands) {
+    const id = GR.uid("sc");
+    defs += `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="${r1(bx)}" cy="${r1(by)}" r="${r1(Math.max(rx, ry))}">`
+      + `<stop offset="0" stop-color="${col}" stop-opacity="${r1(a)}"/>`
+      + `<stop offset="0.42" stop-color="${col}" stop-opacity="${r1(a * 0.48)}"/>`
+      + `<stop offset="0.78" stop-color="${col}" stop-opacity="${r1(a * 0.12)}"/>`
+      + `<stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient>`;
+    out += `<ellipse cx="${r1(bx)}" cy="${r1(by)}" rx="${r1(rx)}" ry="${r1(ry)}" fill="url(#${id})"/>`;
+  }
+  return `<defs>${defs}</defs>${out}`;
+};
+const dustMotes = (cx, cy, rx, ry, t, count, flick, seed = 41) => {
+  let s = "";
+  for (let i = 0; i < count; i++) {
+    const h1 = hash(seed + i * 3.1), h2 = hash(seed + i * 7.7), h3 = hash(seed + i * 13.3);
+    const x = cx + (h1 * 2 - 1) * rx + Math.sin(t * (0.45 + h3 * 0.5) + i * 2.1) * 16;
+    const y = cy + ((h2 + t * (0.018 + h3 * 0.015)) % 1) * ry;
+    const rad = lerp(1.4, 3.6, h3), a = (0.16 + 0.34 * Math.sin(t * 1.4 + i * 1.7) ** 2) * flick;
+    s += `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(rad)}" fill="${E.lampL}" opacity="${r1(a)}"/>`;
+  }
+  return s;
+};
+const sprigDef = (col) => {
+  const id = GR.uid("sp");
+  const lf = (lx, ly, lr, sc = 1) => `<ellipse cx="${r1(lx)}" cy="${r1(ly)}" rx="${r1(4.4 * sc)}" ry="${r1(10.5 * sc)}" transform="rotate(${r1(lr)} ${r1(lx)} ${r1(ly)})"/>`;
+  return {
+    id,
+    def: `<g id="${id}" fill="${col}"><path d="M0 0Q-2 -28 0 -62M0 -18Q-16 -24 -22 -14M0 -18Q16 -24 22 -14" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round"/>`
+      + lf(0, -68, 0, 1.08) + lf(-12, -50, -40, 0.96) + lf(12, -50, 40, 0.96)
+      + lf(-16, -32, -52, 1.06) + lf(16, -32, 52, 1.06) + lf(-13, -15, -62, 0.85) + lf(13, -15, 62, 0.85) + `</g>`,
+  };
+};
+const useSprig = (id, x, y, s = 1, rot = 0, op = 0.84) =>
+  `<use href="#${id}" transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)}) scale(${r1(s)})" opacity="${r1(op)}"/>`;
+const lampFlick = (t) => 1 + 0.03 * (0.6 * Math.sin(t * 17.3) + 0.4 * Math.sin(t * 31.7 + 1.1));
+const lampSwing = (t, tip) => {
+  const tau = Math.max(0, t - 0.3);
+  if (tau <= 0) return 0;
+  const amp = lerp(11.5, 16.5, clamp((tip - 8) / 6));
+  return amp * Math.exp(-1.72 * tau) * Math.sin(2 * Math.PI * tau / 0.96);
+};
+const woodQ = (quad, col, lines = 5, seed = 7, along = "u", sw = 2.6) =>
+  fill(P(quad), col) + clip(P(quad), woodGrainQuad(quad, { lines, seed, along, dark: 0.78, light: 0.34 })) + line(P(quad), INK, sw);
+
+// ===================== SINGLE FLYING PROPS (centered 0,0; k=100 normal, k=200 enlarged) =====================
+const rimFiligree = (rx, ry, col, step = 12) => {
+  let d = "", dots = "";
+  for (let i = 0; i < step; i++) {
+    const a0 = i / step * Math.PI * 2, a1 = (i + 0.38) / step * Math.PI * 2, a2 = (i + 0.76) / step * Math.PI * 2, am = (i + 0.5) / step * Math.PI * 2;
+    const p = (a, f) => [Math.cos(a) * rx * f, Math.sin(a) * ry * f];
+    const [x0, y0] = p(a0, 0.96), [x1, y1] = p(a1, 1.07), [x2, y2] = p(a2, 0.96), [xm, ym] = p(am, 0.91);
+    d += `M${r1(x0)} ${r1(y0)}Q${r1(x1)} ${r1(y1)} ${r1(x2)} ${r1(y2)}`;
+    dots += `<circle cx="${r1(xm)}" cy="${r1(ym)}" r="2.2"/>`;
+  }
+  return line(d, col, 2.5, 0.85) + line(ell(0, 0, rx * 1.09, ry * 1.09), col, 1.4, 0.55) + `<g fill="${col}" opacity="0.8">${dots}</g>`;
+};
+const foodCluster = (broken = false) => {
+  const meat = M.foodBrown, meatD = mix(M.foodBrown, INK, 0.55), meatL = mix(M.foodBrown, E.lamp, 0.38);
+  const pot = mix(M.plate, E.lampL, 0.34), potS = mix(M.plateS, M.foodBrown, 0.35), car = M.foodOrange, carL = mix(M.foodOrange, E.lampL, 0.44), carD = mix(M.foodOrange, M.foodBrown, 0.52);
+  let s = fill(ell(0, 7, 58, 25, -4), meatD, 0.48);
+  // Fluffy lumpy mashed & roasted potatoes
+  s += blob(C([[-48, 12], [-58, -2], [-44, -18], [-24, -18], [-12, -8], [-10, 8], [-26, 20]]), pot, 2.5)
+    + fill(C([[-46, 12], [-26, 18], [-11, 6], [-22, 7], [-38, 5]]), potS, 0.68)
+    + fill(ell(-39, -8, 11, 5.5, -18), E.lampL, 0.62) + fill(ell(-23, -10, 8, 4.5, 10), E.lampL, 0.48)
+    + line("M-42 2Q-31 7 -22 0M-36 -8Q-27 -3 -19 -8M-46 -4Q-40 2 -34 1", potS, 1.8, 0.72);
+  if (!broken) {
+    const mp = C([[-22, 15], [-16, -12], [12, -24], [39, -13], [46, 6], [24, 19], [-4, 21]]);
+    s += blob(mp, meat, 2.9) + clip(mp, fill(C([[-22, 15], [44, 10], [46, 26], [-22, 26]]), meatD, 0.72)
+      + fill(C([[-10, -14], [14, -22], [35, -11], [22, -4], [0, -6]]), meatL, 0.58)
+      + line("M-10 4Q10 -6 32 -2M-4 13Q16 5 36 7M2 -13Q18 -15 30 -8M16 -20Q26 -10 24 14", meatD, 2.2, 0.78)
+      + line("M-4 -14Q12 -18 28 -10", E.lampL, 1.6, 0.42));
+  } else {
+    s += blob(C([[-20, -18], [6, -24], [24, -12], [12, 2], [-16, -2]]), meat, 2.6)
+      + fill(C([[-12, -16], [6, -20], [16, -11], [2, -8]]), meatL, 0.56)
+      + line("M-10 -8Q4 -12 16 -6", meatD, 1.8, 0.75);
+  }
+  // Glazed carrot slices (NO green peas!)
+  const cs = broken ? [[20, 10, 14, 9.5], [38, -4, 12, 8.5], [-6, 15, 13, 8.5], [26, -16, 11, 7.5], [-30, -4, 10, 7]] : [[43, -2, 12, 8], [28, 13, 13, 8.5], [53, 9, 10.5, 7], [-50, 10, 9.5, 6.5]];
+  for (const [cx, cy, rx, ry] of cs) {
+    s += blob(ell(cx, cy, rx, ry, 14), car, 2.2) + fill(ell(cx - 1, cy - 1, rx * 0.56, ry * 0.52, 14), carL, 0.76)
+      + line(ell(cx, cy, rx * 0.54, ry * 0.5, 14), carD, 1.3, 0.7) + fill(ell(cx - rx * 0.35, cy - ry * 0.35, rx * 0.24, ry * 0.2, -18), E.lampL, 0.65);
+  }
+  return s;
+};
+
+export function plateWhole(x, y, k = 100, rot = 0) {
+  const s = k / 100, g = radGrad(-26, -18, 126, [[0, mix(M.plate, E.lampL, 0.45)], [0.55, M.plate], [1, M.plateS]]);
+  const rust = mix(M.oxbloodL, M.foodBrown, 0.42), rim = ell(0, 0, 112, 60), well = ell(0, 2, 76, 37);
+  return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)}) scale(${r1(s)})"><defs>${g.def}</defs>`
+    + fill(ell(2, 7, 110, 58), mix(M.plateS, INK, 0.55), 0.75)
+    + blob(rim, `url(#${g.id})`, 3.2) + rimFiligree(94, 48, rust, 14)
+    + fill(well, mix(M.plateS, M.plate, 0.55), 0.75) + line(well, mix(M.plateS, INK, 0.42), 1.8, 0.7)
+    + foodCluster(false) + line(C([[-92, -22], [-56, -46], [4, -52]]), E.lampL, 2.6, 0.62) + `</g>`;
+}
+
+export function plateBroken(x, y, k = 100, rot = 0) {
+  const s = k / 100, rust = mix(M.oxbloodL, M.foodBrown, 0.42), g = radGrad(-20, -16, 122, [[0, mix(M.plate, E.lampL, 0.42)], [0.6, M.plate], [1, M.plateS]]);
+  const L = C([[-112, 4], [-104, -34], [-58, -56], [-6, -60], [-14, -22], [8, -4], [-16, 18], [5, 42], [-14, 59], [-72, 52], [-106, 30]]);
+  const R = C([[10, -59], [70, -52], [108, -28], [112, 8], [94, 42], [44, 58], [4, 59], [24, 38], [5, 16], [26, -6], [4, -26]]);
+  const bevL = P([[-6, -60], [-14, -22], [8, -4], [-16, 18], [5, 42], [-14, 59], [-5, 61], [12, 42], [-7, 18], [15, -4], [-5, -22], [2, -59]]);
+  const bevR = P([[10, -59], [4, -26], [26, -6], [5, 16], [24, 38], [4, 59], [13, 61], [32, 38], [13, 16], [34, -6], [12, -26], [18, -58]]);
+  return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)}) scale(${r1(s)})"><defs>${g.def}</defs>`
+    + `<g transform="translate(-8 -3) rotate(-6)">` + fill(bevL, mix(M.plateS, INK, 0.36)) + blob(L, `url(#${g.id})`, 3.1)
+    + clip(L, rimFiligree(94, 48, rust, 14) + line(ell(0, 2, 74, 36), mix(M.plateS, INK, 0.4), 1.8, 0.65))
+    + line(P([[-6, -60], [-14, -22], [8, -4], [-16, 18], [5, 42], [-14, 59]], false), E.lampL, 2, 0.72) + `</g>`
+    + `<g transform="translate(9 4) rotate(5)">` + fill(bevR, mix(M.plateS, INK, 0.38)) + blob(R, `url(#${g.id})`, 3.1)
+    + clip(R, rimFiligree(94, 48, rust, 14) + line(ell(0, 2, 74, 36), mix(M.plateS, INK, 0.4), 1.8, 0.65))
+    + line(P([[10, -59], [4, -26], [26, -6], [5, 16], [24, 38], [4, 59]], false), E.lampL, 2, 0.68) + `</g>`
+    + foodCluster(true) + blob(P([[-4, -14], [7, -18], [10, -7], [-1, -5]]), M.plate, 2) + blob(P([[-10, 26], [2, 22], [5, 32], [-6, 35]]), M.plateS, 1.8) + `</g>`;
+}
+
+const SHARDS = [
+  "M-38 14Q-34 -14 -18 -26L10 -14L26 -24L38 4Q16 14 4 24L-14 10Z",
+  "M-34 -6L-4 -28L12 -10L34 -6L14 26L-18 16L-8 4Z",
+  "M-42 6Q-24 -22 14 -24L38 -8L18 10L24 22Q-8 24 -22 16Z",
+  "M-28 -16L18 -24L8 -2L30 14L-10 26L-18 4Z",
+  "M-36 12Q-20 -18 4 -26L34 -6L12 12L18 24Q-12 26 -36 12Z",
+  "M-30 -12L8 -22L36 4L10 14L2 24L-28 12L-12 2Z",
+];
+export function shard(x, y, k = 100, rot = 0, shape = 0) {
+  const s = k / 100, idx = ((Math.round(shape) % 6) + 6) % 6, d = SHARDS[idx];
+  const rust = mix(M.oxbloodL, M.foodBrown, 0.42), g = linGrad(-34, -22, 34, 24, [[0, mix(M.plate, E.lampL, 0.35)], [0.6, M.plate], [1, M.plateS]]);
+  const rimDec = idx % 2 === 0 ? clip(d, line("M-34 8Q-18 -16 16 -18", rust, 3.6, 0.84) + line("M-30 12Q-14 -10 18 -12", rust, 1.6, 0.55)) : clip(d, line("M-12 -14L4 8M6 -8L18 6", mix(M.plateS, INK, 0.45), 1.4, 0.55));
+  return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)}) scale(${r1(s)})"><defs>${g.def}</defs>`
+    + `<g transform="translate(4 5)">` + blob(d, mix(M.plateS, INK, 0.38), 2.1) + `</g>`
+    + blob(d, `url(#${g.id})`, 2.5) + rimDec + line("M-24 -6Q0 -14 22 -4", E.lampL, 1.8, 0.62) + `</g>`;
+}
+
+export function wineGlass(x, y, k = 100, rot = 0) {
+  const s = k / 100, glass = mix(E.glint, M.linenL, 0.42), rimG = mix(E.glint, E.tear, 0.4);
+  const bowl = C([[-35, -82], [-41, -36], [-23, -3], [0, 7], [23, -3], [41, -36], [35, -82]], false);
+  const bowlFill = `${bowl}A35 9.5 0 0 1 -35 -82Z`;
+  const stem = P([[-4.2, 5], [4.2, 5], [5.2, 68], [-5.2, 68]]);
+  const foot = ell(0, 74, 34, 10.5);
+  return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)}) scale(${r1(s)})">`
+    + fill(foot, glass, 0.24) + line(foot, INK, 2.4, 0.88) + line(ell(0, 73, 25, 6.5), E.glint, 2, 0.72)
+    + fill(stem, glass, 0.34) + line(stem, INK, 2.2, 0.88) + line("M-1.5 10L-2 64", E.glint, 2.2, 0.88)
+    + fill(ell(0, 8, 9, 4.2), glass, 0.44) + line(ell(0, 8, 9, 4.2), INK, 1.9, 0.85)
+    + fill(bowlFill, glass, 0.16) + fill(C([[-28, -26], [0, -18], [28, -26], [19, -4], [0, 5], [-19, -4]]), rimG, 0.18)
+    + line(bowl, INK, 2.4, 0.9) + fill(ell(0, -82, 35, 9.2), glass, 0.14) + line(ell(0, -82, 35, 9.2), INK, 2.1, 0.88)
+    // Two crisp tapered bright specular lines along the glass bowl
+    + swell([[-27, -73], [-32, -46], [-26, -24], [-15, -7]], 6.2, E.glint, 0.95)
+    + swell([[23, -72], [26, -44], [20, -24], [12, -10]], 3.6, E.glint, 0.78)
+    + line(C([[-27, -77], [0, -72], [25, -77]], false), E.glint, 2.2, 0.78) + `</g>`;
+}
+
+export function fork(x, y, k = 100, rot = 0) {
+  const s = k / 100, g = linGrad(-18, 0, 18, 0, [[0, M.steelL], [0.42, M.steel], [0.85, M.steelD], [1, M.steel]]);
+  const body = "M-17 -82L-14 -34L-10 -34L-9 -82L-4 -82L-4 -34L4 -34L4 -82L9 -82L10 -34L14 -34L17 -82L20 -82L18 -24Q17 -11 7 -5L6 20Q12 56 13 73Q10 86 0 86Q-10 86 -13 73Q-12 56 -6 20L-7 -5Q-17 -11 -18 -24L-20 -82Z";
+  return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)}) scale(${r1(s)})"><defs>${g.def}</defs>`
+    + blob(body, `url(#${g.id})`, 2.5)
+    + line("M-16 -76L-15 -24Q-13 -13 -5 -8M-6 -76L-6 -32M6 -76L6 -32M-3 -4L-3 22Q-8 56 -6 76", E.glint, 2, 0.82)
+    + line("M-6 18L6 18M-8 66Q0 72 8 66", INK, 1.5, 0.45)
+    + line("M2 22Q6 54 6 76", M.steelD, 2, 0.68) + `</g>`;
+}
+
+export function bread(x, y, k = 100, rot = 0) {
+  const s = k / 100, crust = mix(M.foodBrown, M.wickerL, 0.56), crustL = mix(crust, E.lamp, 0.48), crustD = mix(M.foodBrown, INK, 0.48);
+  const crumb = mix(M.plate, E.lampL, 0.36), crumbS = mix(M.plateS, crust, 0.38);
+  const outer = C([[-46, 12], [-44, -18], [-18, -35], [20, -30], [47, -8], [44, 18], [16, 33], [-24, 30]]);
+  const torn = C([[6, -24], [14, -16], [28, -18], [45, -6], [42, 18], [18, 30], [2, 22], [10, 10], [0, 0], [8, -10]]);
+  const pores = [[18, -8, 3.8], [30, 1, 4.8], [20, 12, 3.6], [35, 11, 3.0], [14, 21, 2.8], [27, 21, 2.6], [12, 2, 2.4]];
+  const crumbs = [[-56, 24, 3.4], [55, 16, 4.4], [64, 5, 2.8], [48, 31, 3.2], [35, 39, 2.6], [59, 27, 2.4], [52, -4, 2.2]];
+  return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)}) scale(${r1(s)})">`
+    + blob(outer, crust, 3.1) + clip(outer, fill(C([[-48, 10], [18, 15], [48, 24], [48, 42], [-48, 42]]), crustD, 0.68)
+      + fill(C([[-38, -14], [-16, -31], [16, -27], [8, -10], [-22, -8]]), crustL, 0.64)
+      + line("M-26 -25Q-10 -14 -4 -2M-36 -8Q-18 2 -10 14M-14 -30Q-2 -22 4 -14", crustD, 2.4, 0.72)
+      + line("M-24 -27Q-12 -18 -7 -8", E.lampL, 1.6, 0.45))
+    + blob(torn, crumb, 2.3) + fill(C([[8, 6], [38, 8], [41, 20], [18, 29], [4, 20]]), crumbS, 0.52)
+    + pores.map(([px, py, pr]) => fill(ell(px, py, pr, pr * 0.7, px * 3), crumbS, 0.88)).join("")
+    + crumbs.map(([cx, cy, cr]) => blob(ell(cx, cy, cr, cr * 0.75, cx), crumb, 1.5)).join("") + `</g>`;
+}
+
+export function waterDrops(x, y, k = 100, rot = 0) {
+  const s = k / 100, wat = mix(E.glint, E.tear, 0.55);
+  const wisp1 = C([[-68, 32], [-50, -14], [-8, -44], [38, -34], [60, -8], [48, -22], [12, -34], [-22, -26], [-42, 4], [-58, 36]]);
+  const wisp2 = C([[-44, 38], [-22, 8], [16, -6], [46, 6], [22, -1], [-10, 12], [-34, 42]]);
+  const drops = [[-54, -22, 5.5, 3.6, -38], [-18, -52, 7.2, 4.4, -10], [22, -48, 6.2, 3.8, 22], [58, -28, 8.2, 4.8, 42], [72, -2, 6.8, 4, 68], [64, 24, 5.6, 3.6, 82], [18, 18, 6.2, 3.8, 16], [-26, 26, 5.2, 3.4, -22], [44, -16, 4.8, 3.2, 32], [-2, -22, 4.2, 2.8, 5]];
+  return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)}) scale(${r1(s)})">`
+    + fill(wisp1, wat, 0.34) + line(wisp1, INK, 1.8, 0.84) + swell([[-60, 28], [-42, -12], [-4, -38], [36, -30], [54, -12]], 4.2, E.glint, 0.94)
+    + fill(wisp2, wat, 0.28) + line(wisp2, INK, 1.6, 0.78) + swell([[-38, 34], [-14, 10], [20, -2], [40, 4]], 3.0, E.glint, 0.88)
+    + drops.map(([dx, dy, rx, ry, dr]) => fill(ell(dx, dy, rx, ry, dr), wat, 0.42) + line(ell(dx, dy, rx, ry, dr), INK, 1.6, 0.84) + fill(ell(dx - 1, dy - 1, rx * 0.48, ry * 0.42, dr), E.glint, 0.94)).join("") + `</g>`;
+}
+
+export function carrot(x, y, k = 100, rot = 0) {
+  const s = (k / 100) * 1.42, car = M.foodOrange, carD = mix(M.foodOrange, M.foodBrown, 0.54), carL = mix(M.foodOrange, E.lampL, 0.44);
+  return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)}) scale(${r1(s)})">`
+    + blob(ell(0, 7, 27, 19, -8), carD, 2.5) + blob(ell(0, -1, 27, 19, -8), car, 2.7)
+    + fill(ell(-1, -2, 15, 10.5, -8), carL, 0.78) + line(ell(-1, -2, 15, 10.5, -8), carD, 1.8, 0.75)
+    + line("M-12 -2L10 -2M-1 -9L-1 6M-8 -7L6 4M6 -7L-8 4", carD, 1.2, 0.46)
+    + fill(ell(-10, -8, 7.5, 3.6, -24), E.lampL, 0.82) + `</g>`;
+}
+
+// ===================== SHARED VINTAGE HANGING LAMP =====================
+function hangingLamp({ x = 620, y = 260, sx = 1, sy = 1, rot = 0, chainLen = 290, flick = 1, big = false } = {}) {
+  const amber = mix(E.lamp, M.foodOrange, 0.24), amberL = mix(E.lampL, E.lamp, 0.42), amberD = mix(M.foodOrange, M.foodBrown, 0.42);
+  const gDome = radGrad(0, 38, 195, [[0, E.lampL], [0.42, amberL], [0.78, amber], [1, amberD]]);
+  const gUnder = radGrad(0, 56, 165, [[0, E.lampL], [0.52, E.lamp], [1, mix(E.lamp, M.foodBrown, 0.36)]]);
+  const gBulb = radGrad(0, 56, 52, [[0, E.glint], [0.48, E.lampL], [0.84, E.lamp], [1, amber]]);
+  const lSp = sprigDef(mix(M.foodBrown, M.walnutD, 0.42));
+  let chain = "";
+  const links = Math.max(4, Math.round(chainLen / 30));
+  for (let i = 0; i < links; i++) {
+    const cy = -126 - i * 30;
+    chain += i % 2 === 0
+      ? blob(ell(0, cy, 8.5, 18), E.goldS, 2.5) + line(ell(-2, cy, 3.8, 11.5), E.goldL, 2.2, 0.82) + fill(ell(0, cy, 3.2, 9.5), E.void, 0.92)
+      : blob(P([[-4.2, cy - 16], [4.2, cy - 16], [4.2, cy + 16], [-4.2, cy + 16]]), E.gold, 2.3) + line(`M-1.5 ${r1(cy - 13)}L-1.5 ${r1(cy + 13)}`, E.goldL, 1.9, 0.86);
+  }
+  const cap = C([[-15, -126], [15, -126], [24, -104], [43, -90], [49, -78], [-49, -78], [-43, -90], [-24, -104]]);
+  const capS = fill(cap, E.goldS) + clip(cap, fill(P([[-18, -128], [6, -128], [22, -76], [-28, -76]]), E.gold, 0.9) + fill(P([[-12, -128], [-2, -128], [4, -76], [-10, -76]]), E.goldL, 0.76))
+    + line(cap, INK, 3.3) + line("M-28 -102L28 -102M-44 -84L44 -84", INK, 2.6);
+  // Glowing scalloped underside + plump DOWNWARD-bulging flower-petal scallops on dome!
+  const under = C([[-168, 48], [-134, 88], [-68, 108], [6, 112], [82, 104], [148, 82], [168, 48], [116, 36], [0, 30], [-118, 38]]);
+  const dome = "M-168 48Q-156 -28 -86 -66Q-48 -82 0 -84Q48 -82 86 -66Q156 -28 168 48"
+    + "Q142 74 114 48Q86 76 56 44Q28 74 0 42Q-28 74 -56 44Q-86 76 -114 48Q-142 74 -168 48Z";
+  const ribs = [[-114, 48, -112, -24], [-56, 44, -56, -42], [0, 42, 0, -52], [56, 44, 56, -42], [114, 48, 112, -24]];
+  let panelArt = "";
+  const sprigs = [[-132, 46, 0.82, -32], [-82, 44, 0.94, -18], [-28, 42, 1.0, -6], [28, 42, 1.0, 6], [82, 44, 0.94, 18], [132, 46, 0.82, 32]];
+  for (const [px, py, ps, pr] of sprigs) panelArt += useSprig(lSp.id, px, py, ps, pr, 0.82);
+  for (const [bx, by, cx, cy] of ribs) {
+    const rd = `M0 -82Q${cx} ${cy} ${bx} ${by}`;
+    panelArt += line(rd, M.walnutD, 6.4, 0.94) + line(rd, E.goldL, 2.2, 0.58);
+  }
+  const sw = big ? 3.8 : 3.4;
+  return `<g transform="translate(${r1(x)} ${r1(y)}) rotate(${r1(rot)}) scale(${r1(sx)} ${r1(sy)})"><defs>${gDome.def}${gUnder.def}${gBulb.def}${lSp.def}</defs>`
+    + chain + capS
+    + blob(under, `url(#${gUnder.id})`, sw) + line(C([[-136, 70], [-66, 92], [10, 96], [86, 88], [140, 66]], false), E.lampL, 3.6, 0.65 * flick)
+    + blob(ell(0, 56, 48, 46), `url(#${gBulb.id})`, 2.6, mix(M.foodOrange, INK, 0.42)) + fill(ell(-8, 48, 24, 19), E.glint, 0.72 * flick)
+    + blob(dome, `url(#${gDome.id})`, sw) + clip(dome, panelArt)
+    + line(dome, INK, sw) + `</g>`;
+}
+
+// ===================== VIEW 1: "OVER" (Shot 8B, painting pre-tipped 14 deg CW) =====================
+function viewOver({ t = 0, tip = 14, props = true } = {}) {
+  const rot = tip - 14, flick = lampFlick(t), swing = lampSwing(t, tip);
+  const wrap = (s) => (rot ? `<g transform="rotate(${r1(rot)} 540 960)">${s}</g>` : s);
+
+  // ---- BACK: Wall (clipped cleanly under cornice!), mirror, photo, dresser, armchair, basket, ceiling beams, hallway, kitchen, carpet
+  let back = fill(P([[-320, -320], [1400, -320], [1400, 2240], [-320, 2240]]), E.void);
+  // Left oxblood wall clipped strictly BELOW ceiling cornice & LEFT of black doorway!
+  const wallClip = P([[-320, -240], [285, -18], [412, 118], [300, 630], [-320, 680]]);
+  back += clip(wallClip, `<g transform="rotate(14 140 220)">`
+    + oxbloodWall([[-260, -80], [410, -80], [410, 620], [-260, 620]], { cols: 11, rows: 8, foreshorten: 0.18, darkTop: 0.25, darkFar: 0.45, scale: 0.9, seed: 19 })
+    + `</g>`);
+  // Hall mirror (110..330, 40..400) — extract .svg!
+  const mir = hallMirror({ x: 112, y: 34, w: 204, h: 356, skewY: 22, scale: 0.92, tvGlow: 0.08 });
+  back += clip(wallClip, `<g transform="rotate(14 214 212)">${mir.svg}</g>`);
+
+  // Dark ceiling & 5 angled walnut joists drawn AFTER wall so ceiling cleanly caps the wall
+  back += fill(P([[245, -260], [1360, -260], [1360, 320], [280, -10]]), mix(M.walnutD, E.void, 0.58));
+  const joists = [
+    [[430, -160], [490, -145], [375, 22], [320, 6]],
+    [[615, -160], [685, -140], [525, 68], [465, 50]],
+    [[820, -160], [895, -135], [665, 118], [600, 96]],
+    [[1050, -140], [1130, -110], [805, 174], [735, 148]],
+    [[1280, -40], [1345, 20], [930, 226], [860, 198]],
+  ];
+  for (let i = 0; i < joists.length; i++) {
+    const f = joists[i], ch = [f[3], f[2], [f[2][0] - 18, f[2][1] + 24], [f[3][0] - 18, f[3][1] + 24]];
+    back += i < 2 ? woodQ(f, mix(M.walnutD, M.walnut, 0.35), 4, 20 + i * 7, "v", 2.6) + fill(P(ch), E.void, 0.72)
+      : walnutBeam(f, ch, { seed: 20 + i * 7, scale: 0.85, dark: 0.56, along: "v", rimA: 0 });
+  }
+  back += walnutBeam([[250, -25], [970, 232], [952, 276], [232, 18]], [[232, 18], [952, 276], [934, 304], [218, 44]], { seed: 61, scale: 0.9, dark: 0.44, along: "u", rimA: 0 });
+  back += woodQ([[865, 210], [1360, 50], [1372, 92], [875, 250]], M.walnutD, 4, 73, "u", 2.8);
+
+  // Sideboard dresser + lace doily + wedding photo frame (0..100, 230..395)
+  back += woodQ([[-160, 345], [108, 412], [60, 620], [-200, 555]], M.walnut, 6, 31, "u", 3)
+    + line("M-120 422L92 474M-140 498L74 552", INK, 2.8)
+    + blob(ell(24, 452, 9, 8), E.gold, 2.2) + blob(ell(8, 524, 9, 8), E.gold, 2.2)
+    + `<g transform="rotate(14 45 395)">` + laceDoily(26, 382, 165, 62, { scale: 0.72, tvGlow: 0 }) + `</g>`;
+  const fr = [[6, 218], [104, 242], [86, 396], [-12, 372]];
+  const frIn = [[16, 234], [91, 253], [77, 381], [2, 362]];
+  back += blob(P(fr), E.gold, 3.2) + line(P([[11, 226], [98, 247], [82, 388], [-5, 367]]), E.goldL, 2.2, 0.75)
+    + blob(P(frIn), mix(M.walnutD, M.plateS, 0.35), 2.2)
+    + clip(P(frIn), fill(ell(32, 286, 12, 15, 14), M.jackSkin, 0.85) + fill(C([[10, 365], [16, 304], [46, 312], [44, 374]]), M.suit, 0.9)
+      + fill(ell(61, 298, 11, 14, 14), M.nellSkin, 0.88) + fill(C([[40, 372], [47, 314], [76, 322], [74, 382]]), M.satin, 0.88)
+      + fill(ell(46, 344, 14, 12, 14), M.satinL, 0.82));
+
+  // Black doorway casing + dim warm-lit interior post (behind armchair & basket)
+  back += fill(P([[335, 125], [870, 255], [760, 740], [260, 620]]), E.void)
+    + woodQ([[392, 110], [430, 122], [312, 608], [274, 596]], M.walnutD, 4, 82, "v", 2.8)
+    + woodQ([[392, 110], [872, 248], [860, 286], [380, 148]], M.walnutD, 4, 89, "u", 2.8)
+    + fill(P([[555, 318], [625, 336], [568, 595], [498, 578]]), mix(M.walnutD, M.foodBrown, 0.32), 0.65)
+    + line("M560 322L504 576M618 338L562 592", INK, 2.4, 0.7);
+
+  // Small armchair (120..310, 360..700) + wicker sewing basket at left edge (.svg!)
+  const ac = armchair34({ x: 108, y: 362, scale: 0.54, tvGlow: 0, pillow: true, throwBlanket: true });
+  back += `<g transform="rotate(8 210 530)">${ac.back}${ac.front}</g>`;
+  const bsk = wickerBasket({ x: -20, y: 564, w: 162, h: 256, scale: 0.72, tvGlow: 0, scissors: false });
+  back += `<g transform="rotate(8 60 692)">${bsk.svg}</g>`;
+
+  // Midnight kitchen visible at right (840..1260, 250..690), deep shadow + crisp moon rim on door
+  const kitD = mix(E.void, M.nightSky, 0.52), kitC = mix(E.void, M.kitchenCab, 0.58), kitRim = mix(E.rimMoon, M.window, 0.28);
+  back += fill(P([[840, 240], [1340, 160], [1340, 760], [740, 690]]), kitD)
+    + `<g transform="rotate(14 995 450)">`
+    + blob(P([[920, 290], [1005, 290], [1005, 420], [920, 420]]), kitC, 2.4) + line("M962 294L962 416M928 302h26v106h-26zM970 302h26v106h-26z", INK, 1.8, 0.85)
+    + blob(P([[1012, 304], [1076, 304], [1076, 446], [1012, 446]]), mix(E.void, M.windowT, 0.68), 2.2)
+    + fill(C([[1012, 312], [1076, 312], [1076, 396], [1062, 412], [1048, 398], [1034, 412], [1020, 398], [1012, 408]]), mix(M.window, E.rimMoon, 0.22), 0.45)
+    + line("M1012 312L1076 312M1024 312L1024 404M1038 312L1038 408M1052 312L1052 404M1066 312L1066 408", INK, 1.5, 0.72)
+    + blob(P([[905, 495], [1055, 495], [1055, 650], [905, 650]]), kitC, 2.4) + line("M905 510L1055 510M955 514L955 645M1008 514L1008 645", INK, 2, 0.8)
+    + blob(P([[922, 456], [944, 456], [944, 494], [922, 494]]), mix(kitC, kitRim, 0.35), 1.8)
+    + blob(P([[952, 464], [972, 464], [972, 494], [952, 494]]), mix(kitC, kitRim, 0.35), 1.8)
+    + blob(P([[1055, 290], [1165, 275], [1165, 680], [1055, 655]]), mix(E.void, kitC, 0.65), 2.8)
+    + line("M1057 292L1057 654", kitRim, 3.0, 0.85) + blob(ell(1076, 512, 7, 7), M.windowT, 1.8) + `</g>`;
+
+  // Deep velvety burgundy-plum carpet floor + dark walnut table legs
+  const carpG = radGrad(760, 1460, 620, [[0, mix(M.carpet, M.carpetD, 0.48)], [0.5, mix(M.carpetD, E.void, 0.28)], [1, mix(M.carpetD, E.void, 0.72)]]);
+  let carpTex = "";
+  for (let i = 0; i < 150; i++) {
+    const cx = 260 + hash(i * 5.3) * 1020, cy = 1280 + hash(i * 9.7) * 840;
+    carpTex += `M${r1(cx)} ${r1(cy)}l${r1(3 + hash(i * 2.1) * 7)} ${r1(hash(i * 4.3) * 2.6 - 1.3)}`;
+  }
+  back += `<defs>${carpG.def}</defs>` + fill(P([[-300, 1220], [1380, 1180], [1380, 2240], [-300, 2240]]), `url(#${carpG.id})`)
+    + line(carpTex, M.carpetL, 1.5, 0.2)
+    + fill(C([[240, 1340], [1220, 1260], [1260, 1520], [340, 1600]]), E.void, 0.58);
+  for (const leg of [[[382, 1360], [412, 1368], [404, 1545], [378, 1540]], [[594, 1390], [624, 1384], [616, 1545], [590, 1542]], [[804, 1326], [832, 1320], [854, 1515], [826, 1518]], [[1006, 1282], [1034, 1276], [1082, 1495], [1054, 1500]]]) {
+    back += woodQ(leg, M.walnutD, 3, leg[0][0], "v", 2.8);
+  }
+
+  // ---- TABLE LAYER: Exact silhouette (pulled in on left!), dusty stone-taupe cloth, warm light UNDER folds & lace sprigs
+  const hemPts = [[126, 860], [156, 1025], [208, 1175], [292, 1308], [380, 1395], [468, 1426], [560, 1440], [652, 1412], [730, 1378], [800, 1350], [892, 1334], [986, 1316], [1080, 1300], [1185, 1276], [1320, 1246]];
+  let scPath = `M${r1(hemPts[0][0])} ${r1(hemPts[0][1])}`;
+  const scCenters = [];
+  for (let i = 0; i < hemPts.length - 1; i++) {
+    const a = hemPts[i], b = hemPts[i + 1], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1;
+    const nx = -dy / l, ny = dx / l, mx = (a[0] + b[0]) * 0.5 + nx * 24, my = (a[1] + b[1]) * 0.5 + ny * 24;
+    scPath += `Q${r1(mx)} ${r1(my)} ${r1(b[0])} ${r1(b[1])}`;
+    scCenters.push([mx - nx * 16, my - ny * 16, Math.atan2(dy, dx) * 180 / Math.PI]);
+  }
+  const clothD = `${scPath}L1340 970L1080 880Q740 730 420 660Q260 688 160 740Q134 795 126 860Z`;
+  const clothBase = mix(M.linenS, M.carpetD, 0.36);
+  const clothLight = radGrad(610, 840, 620, [
+    [0, mix(M.linenL, E.lamp, 0.28), 0.9], [0.3, mix(M.linen, M.linenL, 0.35), 0.72],
+    [0.62, mix(M.linenS, M.linen, 0.42), 0.38], [0.85, M.linenS, 0.12], [1, M.linenS, 0],
+  ]);
+  // Tabletop-to-skirt bend shadow (separates horizontal top plane from draped hanging skirt!)
+  const rimBend = C([[134, 880], [225, 1020], [375, 1145], [565, 1185], [780, 1145], [1020, 1085], [1310, 1015]], false);
+  const skirtShadow = P([[126, 880], [225, 1020], [375, 1145], [565, 1185], [780, 1145], [1020, 1085], [1320, 1015], [1330, 1300], [560, 1470], [110, 1320]]);
+  const foldDark = mix(M.linenS, INK, 0.56), foldLit = mix(M.linenL, E.lampL, 0.35);
+  // Sculptural draped pleats (10 skirt folds + organic curved tabletop creases) ON TOP of lamp light
+  const folds = [
+    [[190, 960], [224, 1105], [268, 1255]], [[265, 1045], [312, 1205], [358, 1358]],
+    [[355, 1110], [408, 1268], [442, 1412]], [[455, 1152], [492, 1300], [516, 1430]],
+    [[555, 1168], [582, 1310], [595, 1432]], [[655, 1155], [680, 1285], [692, 1392]],
+    [[748, 1132], [774, 1255], [790, 1354]], [[845, 1105], [874, 1225], [898, 1332]],
+    [[945, 1075], [978, 1195], [1006, 1312]], [[1045, 1048], [1080, 1170], [1110, 1292]],
+  ];
+  let foldSvg = fill(skirtShadow, foldDark, 0.26)
+    + line(rimBend, foldLit, 14, 0.24 * flick) + line(rimBend, foldDark, 6, 0.22);
+  // Soft organic tabletop cloth creases
+  for (const tc of [
+    [[245, 805], [395, 862], [535, 922], [685, 950]],
+    [[355, 735], [555, 815], [755, 882], [935, 945]],
+    [[290, 915], [465, 992], [660, 1038], [875, 1005]],
+    [[480, 692], [670, 765], [880, 845]],
+  ]) {
+    foldSvg += line(C(tc, false), foldDark, 10, 0.14) + line(C(tc.map(([fx, fy]) => [fx - 4, fy - 6]), false), foldLit, 6, 0.16 * flick);
+  }
+  for (const fp of folds) {
+    foldSvg += line(C(fp, false), foldDark, 22, 0.3)
+      + line(C(fp.map(([fx, fy]) => [fx - 12, fy - 4]), false), foldLit, 11, 0.22 * flick)
+      + line(C(fp, false), foldDark, 2.2, 0.45);
+  }
+  const cSp = sprigDef(mix(M.linenS, INK, 0.66));
+  let laceSvg = "";
+  for (const [sx, sy, ang] of scCenters) {
+    laceSvg += useSprig(cSp.id, sx, sy - 6, 0.96, ang, 0.84) + fill(ell(sx, sy + 14, 3.6, 3.6), E.void, 0.44);
+  }
+  const table = wrap(`<defs>${clothLight.def}${cSp.def}</defs>`
+    + fill(clothD, clothBase)
+    + clip(clothD, fill(clothD, `url(#${clothLight.id})`) + foldSvg + laceSvg + line(scPath, mix(M.linenL, E.lamp, 0.2), 4.5, 0.34))
+    + line(clothD, INK, 3.6));
+
+  // ---- PLATES & GLASSES (separate layers so hands can lie between cloth and plate!)
+  const plates = props ? wrap(plateWhole(205, 765, 102, -26) + plateBroken(955, 965, 104, -30)) : "";
+  const glasses = props ? wrap(
+    wineGlass(322, 592, 98, 34) + waterDrops(372, 496, 86, 18)
+    + wineGlass(885, 1168, 105, 138) + waterDrops(956, 1138, 92, 62)
+    + fork(458, 572, 92, 36) + bread(758, 1230, 96, -18)
+    + shard(842, 856, 86, -42, 0) + shard(892, 900, 92, 22, 1) + shard(860, 948, 98, -18, 2)
+    + shard(930, 872, 72, 55, 3) + shard(1055, 1042, 78, -32, 4) + shard(1008, 1096, 86, 18, 5)
+    + carrot(376, 622, 34, 20) + carrot(632, 526, 32, -35) + carrot(340, 722, 34, 15)
+  ) : "";
+
+  // ---- FRONT: Jack's dark walnut spindle chair (0,1540 · 210,1590 · 270,1700 · 340,1920) + swinging hanging lamp
+  const railOuter = C([[-220, 1554], [0, 1540], [116, 1556], [210, 1590], [252, 1636], [270, 1700], [340, 1920], [410, 2150], [318, 2150], [250, 1935], [198, 1738], [172, 1668], [90, 1638], [-18, 1632], [-220, 1650]]);
+  const railBevel = C([[-180, 1550], [0, 1542], [116, 1558], [210, 1592], [250, 1636], [268, 1700], [336, 1916], [318, 1922], [252, 1706], [234, 1646], [194, 1606], [108, 1574], [-4, 1560], [-180, 1570]]);
+  const chCol = mix(M.walnut, M.walnutD, 0.45);
+  let spindles = "";
+  for (const [sx, sy, bx, by] of [[-56, 1626, -12, 2140], [-2, 1626, 44, 2140], [52, 1632, 102, 2140], [108, 1644, 162, 2140], [164, 1664, 224, 2140], [214, 1704, 282, 2140]]) {
+    const sp = [[sx - 13, sy], [sx + 13, sy], [bx + 17, by], [bx - 17, by]];
+    spindles += woodQ(sp, chCol, 3, sx + 120, "v", 3.2)
+      + fill(P([[sx + 3, sy], [sx + 12, sy], [bx + 16, by], [bx + 5, by]]), M.walnutL, 0.28)
+      + fill(P([[sx - 13, sy], [sx - 4, sy], [bx - 5, by], [bx - 17, by]]), E.void, 0.48);
+  }
+  const chairFront = spindles + blob(railOuter, chCol, 4)
+    + clip(railOuter, woodGrainQuad([[-220, 1540], [260, 1580], [410, 2150], [-220, 2150]], { lines: 10, seed: 91, along: "u", dark: 0.78, light: 0.26 })
+      + fill(railBevel, M.walnutL, 0.36) + line(C([[0, 1544], [116, 1560], [210, 1594], [252, 1638], [270, 1702], [338, 1918]], false), E.rimWarm, 2.8, 0.34))
+    + line(railOuter, INK, 4.2);
+
+  // Hanging lamp matching ruler points (dome 457..782, bulb 620,315, cap 700,130, chain 740,0)
+  const lampPivot = [748, -32];
+  const lampSvg = `<g transform="rotate(${r1(swing)} ${lampPivot[0]} ${lampPivot[1]})">`
+    + hangingLamp({ x: 622, y: 262, sx: 1.06, sy: 1.02, rot: 17, chainLen: 310, flick }) + `</g>`;
+  const front = wrap(chairFront + lampSvg);
+
+  // ---- LIGHT: Bulb glow halo + edge-free volumetric cone + drifting golden dust motes
+  const bulbGlow = radGrad(620, 315, 290, [[0, E.lampL, 0.62 * flick], [0.28, E.lamp, 0.3 * flick], [0.68, E.rimWarm, 0.08 * flick], [1, E.rimWarm, 0]]);
+  const light = wrap(`<g transform="rotate(${r1(swing)} ${lampPivot[0]} ${lampPivot[1]})"><defs>${bulbGlow.def}</defs>`
+    + fill(ell(620, 315, 290, 290), `url(#${bulbGlow.id})`)
+    + softCone(620, 340, 140, 1100, 1360, E.lamp, 0.18 * flick)
+    + dustMotes(620, 380, 340, 740, t, 28, flick, 53) + `</g>`);
+
+  const at = {
+    plateL: rotPt([205, 765], rot), plateR: rotPt([955, 965], rot),
+    glassL: rotPt([322, 592], rot), glassR: rotPt([885, 1168], rot),
+    fork: rotPt([458, 572], rot), bread: rotPt([758, 1230], rot),
+    chairL: rotPt([170, 1700], rot), chairR: rotPt([620, 640], rot),
+    lamp: rotPt(rotPt([622, 262], swing, ...lampPivot), rot),
+    bulb: rotPt(rotPt([620, 315], swing, ...lampPivot), rot),
+    tableTop: rotPt([560, 960], rot),
+  };
+  return { back: wrap(back), table, plates, glasses, mid: table + plates + glasses, front, light, at };
+}
+
+// ===================== VIEW 2: "ACROSS" (Shot 7A, side view, level, plate height y=1150) =====================
+function sideChair(xSeat, dir, flick) {
+  const bx = xSeat - dir * 124, fx = xSeat + dir * 72, rim = mix(E.rimWarm, M.walnutL, 0.42);
+  const leg = (x0, y0, x1, y1, w, col) => woodQ([[x0 - w, y0], [x0 + w, y0], [x1 + w * 0.78, y1], [x1 - w * 0.78, y1]], col, 3, Math.abs(x0), "v", 2.8);
+  let s = leg(bx + dir * 24, 1190, bx + dir * 14, 1650, 12, M.walnutD) + leg(fx - dir * 16, 1195, fx - dir * 24, 1645, 11, M.walnutD);
+  // Far backrest stile + inner spindles (3/4 profile depth like s3-room!)
+  s += woodQ([[bx + dir * 14, 756], [bx + dir * 32, 756], [bx + dir * 36, 1188], [bx + dir * 18, 1188]], M.walnutD, 3, bx + 5, "v", 2.6);
+  for (let i = 0; i < 3; i++) {
+    const sx = bx - dir * 2 + dir * i * 10;
+    s += woodQ([[sx - 4, 795], [sx + 4, 795], [sx + 6, 1172], [sx - 2, 1172]], mix(M.walnut, M.walnutD, 0.5), 2, sx + 40, "v", 2);
+  }
+  s += leg(bx, 1185, bx - dir * 16, 1690, 15, M.walnut) + leg(fx, 1190, fx + dir * 8, 1685, 14, M.walnut);
+  s += woodQ([[bx - dir * 8, 1465], [fx + dir * 2, 1465], [fx + dir * 2, 1488], [bx - dir * 8, 1488]], M.walnutD, 3, bx, "u", 2.4);
+  s += woodQ([[bx - dir * 22, 746], [bx + dir * 8, 746], [bx + dir * 14, 1192], [bx - dir * 16, 1192]], M.walnut, 4, bx + 9, "v", 3.2);
+  s += blob(C([[bx - dir * 30, 738], [bx + dir * 38, 748], [bx + dir * 40, 800], [bx - dir * 26, 792]]), M.walnut, 3.2);
+  s += woodQ([[bx - dir * 14, 1166], [fx + dir * 18, 1166], [fx + dir * 14, 1202], [bx - dir * 18, 1202]], M.walnut, 4, bx + 33, "u", 3.2);
+  s += line(`M${r1(bx + dir * 34)} 754L${r1(bx + dir * 38)} 1164M${r1(bx + dir * 8)} 1168L${r1(fx + dir * 14)} 1168`, rim, 2.8, 0.58 * flick);
+  return s;
+}
+
+function viewAcross({ t = 0, props = true } = {}) {
+  const flick = lampFlick(t), sway = Math.sin(t * 2.1) * 1.4;
+  // ---- BACK: Very dark beams, oxblood wall with warm glow UNDER pattern, wainscot, window+curtain right, carpet, both chairs
+  const wallG = radGrad(540, 740, 620, [[0, E.lamp, 0.28 * flick], [0.45, M.wallWarm, 0.14 * flick], [1, E.void, 0]]);
+  let back = fill(P([[-240, -240], [1320, -240], [1320, 2160], [-240, 2160]]), E.void)
+    + `<defs>${wallG.def}</defs>`
+    + fill(P([[-240, 180], [1320, 180], [1320, 1580], [-240, 1580]]), mix(M.oxbloodD, E.void, 0.58))
+    + fill(P([[-240, 180], [1320, 180], [1320, 1580], [-240, 1580]]), `url(#${wallG.id})`)
+    + `<g opacity="0.62">${oxbloodWall([[-240, 180], [1320, 180], [1320, 1580], [-240, 1580]], { cols: 20, rows: 13, foreshorten: 0.08, darkTop: 0.72, darkFar: 0.84, scale: 0.92, seed: 37 })}</g>`;
+  back += fill(P([[-240, -240], [1320, -240], [1320, 230], [-240, 230]]), mix(M.walnutD, E.void, 0.78));
+  for (let i = 0; i < 4; i++) {
+    const x0 = -120 + i * 380;
+    back += walnutBeam([[x0, -220], [x0 + 90, -220], [x0 + 40, 210], [x0 - 40, 210]], null, { seed: 40 + i * 9, dark: 0.78, along: "v", rimA: 0 });
+  }
+  back += walnutBeam([[-240, 175], [1320, 175], [1320, 240], [-240, 240]], [[-240, 240], [1320, 240], [1320, 266], [-240, 266]], { seed: 55, dark: 0.72, along: "u", rimA: 0 });
+  back += woodQ([[-240, 1255], [1320, 1255], [1320, 1286], [-240, 1286]], M.walnutD, 4, 17, "u", 2.6)
+    + fill(P([[-240, 1286], [1320, 1286], [1320, 1580], [-240, 1580]]), mix(M.walnutD, E.void, 0.65));
+
+  // Window with drawn dark curtain at right edge (x: 845..1280, y: 265..1295)
+  back += woodQ([[850, 285], [1220, 285], [1220, 1225], [850, 1225]], M.walnutD, 4, 63, "v", 3)
+    + fill(P([[874, 312], [1195, 312], [1195, 1196], [874, 1196]]), mix(M.nightSky, M.windowT, 0.5))
+    + line("M874 610L1195 610M874 900L1195 900M1035 312L1035 1196", M.walnutD, 10)
+    + line("M878 314L878 1194M878 606L912 606M878 896L912 896", E.rimMoon, 2.4, 0.42);
+  const cCol = mix(M.oxbloodD, E.void, 0.52), cLit = mix(M.oxblood, M.walnut, 0.35), cSh = mix(E.void, M.oxbloodD, 0.3);
+  const curt = C([[908, 278], [1260, 278], [1280, 1295], [1180, 1308], [1080, 1292], [985, 1306], [916, 1292], [924, 820]]);
+  back += blob(P([[838, 268], [1270, 268], [1270, 282], [838, 282]]), E.goldS, 2.4)
+    + blob(curt, cCol, 3.2);
+  for (let i = 0; i < 6; i++) {
+    const fx = 936 + i * 54;
+    back += line(`M${fx} 284Q${fx - 8} 780 ${fx + 6} 1294`, cSh, 22, 0.68)
+      + line(`M${fx - 12} 288Q${fx - 20} 780 ${fx - 6} 1290`, cLit, 9, 0.34 * (1 - i * 0.12) * flick);
+  }
+
+  // Deep dark carpet floor + shadows + both chairs
+  const carp = radGrad(540, 1680, 560, [[0, mix(M.carpet, M.carpetD, 0.4)], [0.5, mix(M.carpetD, E.void, 0.3)], [1, mix(M.carpetD, E.void, 0.78)]]);
+  back += `<defs>${carp.def}</defs>` + fill(P([[-240, 1560], [1320, 1560], [1320, 2160], [-240, 2160]]), `url(#${carp.id})`)
+    + fill(ell(540, 1690, 440, 62), E.void, 0.68)
+    + sideChair(230, 1, flick) + sideChair(850, -1, flick);
+
+  // ---- TABLE LAYER: Legs + tabletop y=1150 (150..930) + pleated taupe cloth down to 1500
+  let table = woodQ([[206, 1460], [238, 1460], [232, 1712], [202, 1712]], M.walnutD, 3, 21, "v", 2.8)
+    + woodQ([[842, 1460], [874, 1460], [878, 1712], [848, 1712]], M.walnutD, 3, 29, "v", 2.8)
+    + woodQ([[275, 1460], [302, 1460], [298, 1650], [272, 1650]], mix(M.walnutD, E.void, 0.45), 2, 33, "v", 2.4)
+    + woodQ([[778, 1460], [805, 1460], [808, 1650], [782, 1650]], mix(M.walnutD, E.void, 0.45), 2, 39, "v", 2.4);
+
+  const hemX = [142, 220, 300, 380, 460, 540, 620, 700, 780, 860, 938];
+  const hemY = [1512, 1492, 1482, 1494, 1484, 1496, 1484, 1494, 1482, 1492, 1512];
+  let sc = `M${hemX[0]} ${hemY[0]}`;
+  const scPts = [];
+  for (let i = 0; i < hemX.length - 1; i++) {
+    const mx = (hemX[i] + hemX[i + 1]) * 0.5, my = (hemY[i] + hemY[i + 1]) * 0.5 + 18;
+    sc += `Q${r1(mx)} ${r1(my)} ${hemX[i + 1]} ${hemY[i + 1]}`;
+    scPts.push([mx, my - 14]);
+  }
+  const skirtD = `${sc}L934 1150L146 1150Z`, topD = C([[146, 1150], [185, 1126], [540, 1120], [895, 1126], [934, 1150], [540, 1160]]);
+  const clG = radGrad(540, 1120, 480, [[0, mix(M.linenL, E.lamp, 0.34), 0.92], [0.38, mix(M.linen, M.linenL, 0.38), 0.72], [0.74, M.linenS, 0.32], [1, M.linenS, 0]]);
+  const foldDark = mix(M.linenS, INK, 0.54), foldLit = mix(M.linenL, E.lampL, 0.32);
+  let pleats = "";
+  for (let i = 0; i < 9; i++) {
+    const px = 192 + i * 87;
+    pleats += line(`M${px} 1158Q${px + (i - 4) * 2} 1320 ${px} 1486`, foldDark, 20, 0.36)
+      + line(`M${px - 11} 1160L${px - 11} 1484`, foldLit, 9, 0.2 * flick)
+      + line(`M${px} 1158L${px} 1486`, foldDark, 2, 0.42);
+  }
+  const aSp = sprigDef(mix(M.linenS, INK, 0.66));
+  let sprigs = "";
+  for (const [sx, sy] of scPts) sprigs += useSprig(aSp.id, sx, sy - 4, 0.86, 0, 0.84) + fill(ell(sx, sy + 12, 3, 3), E.void, 0.44);
+  table += `<defs>${clG.def}${aSp.def}</defs>`
+    + fill(skirtD, mix(M.linenS, M.carpetD, 0.38))
+    + clip(skirtD, fill(skirtD, `url(#${clG.id})`) + pleats + sprigs) + line(skirtD, INK, 3.4)
+    + fill(topD, mix(M.linen, E.lampL, 0.34)) + clip(topD, fill(topD, `url(#${clG.id})`)) + line(topD, INK, 3);
+
+  const plates = props
+    ? `<g transform="translate(310 1132) scale(0.92 0.52)">${plateWhole(0, 0, 100, 0)}</g>`
+      + `<g transform="translate(770 1132) scale(0.92 0.52)">${plateWhole(0, 0, 100, 180)}</g>`
+    : "";
+  const glasses = props
+    ? wineGlass(415, 1084, 64, 0) + wineGlass(665, 1084, 64, 0)
+      + `<g transform="translate(540 1125) scale(0.78 0.65)">${bread(0, 0, 100, -8)}</g>`
+      + `<g transform="translate(226 1140) scale(0.56 0.32)">${fork(0, 0, 100, 86)}</g>`
+      + `<g transform="translate(854 1140) scale(0.56 0.32)">${fork(0, 0, 100, -86)}</g>`
+    : "";
+
+  const front = `<g transform="rotate(${r1(sway)} 540 -220)">`
+    + hangingLamp({ x: 540, y: 452, sx: 0.86, sy: 1.04, rot: 0, chainLen: 560, flick }) + `</g>`;
+
+  const bGlow = radGrad(540, 508, 260, [[0, E.lampL, 0.62 * flick], [0.35, E.lamp, 0.28 * flick], [1, E.rimWarm, 0]]);
+  const light = `<g transform="rotate(${r1(sway)} 540 -220)"><defs>${bGlow.def}</defs>`
+    + fill(ell(540, 508, 260, 260), `url(#${bGlow.id})`)
+    + softCone(540, 535, 130, 950, 1460, E.lamp, 0.22 * flick)
+    + dustMotes(540, 560, 280, 620, t, 26, flick, 79) + `</g>`;
+
+  const at = {
+    plateL: [310, 1132], plateR: [770, 1132], glassL: [415, 1084], glassR: [665, 1084],
+    fork: [226, 1140], bread: [540, 1125], chairL: [230, 1180], chairR: [850, 1180],
+    lamp: [540, 452], bulb: [540, 508], tableTop: [540, 1150],
+  };
+  return { back, table, plates, glasses, mid: table + plates + glasses, front, light, at };
+}
+
+// ===================== VIEW 3: "NEAR" (Shot 7B, soft dark warm bg for throat close-up) =====================
+function viewNear({ t = 0, lamp = 0 } = {}) {
+  const flick = lampFlick(t), u = clamp(lamp, 0, 1);
+  const spotX = 340 + u * 260, spotY = 960;
+  // Broad soft warm light spot UNDER wallpaper pattern (slides 260 px with lamp 0..1)
+  const spotG = radGrad(spotX, spotY, 580, [
+    [0, E.lampL, 0.5 * flick], [0.28, E.lamp, 0.34 * flick],
+    [0.62, M.wallWarm, 0.14 * flick], [1, M.oxbloodD, 0],
+  ]);
+  const shadeWash = radGrad(940, 390, 700, [[0, E.lamp, 0.44 * flick], [0.5, M.wallWarm, 0.16 * flick], [1, E.void, 0]]);
+  let back = fill(P([[-240, -240], [1320, -240], [1320, 2160], [-240, 2160]]), mix(M.oxbloodD, E.void, 0.56))
+    + `<defs>${spotG.def}${shadeWash.def}</defs>`
+    + fill(P([[-240, -240], [1320, -240], [1320, 2160], [-240, 2160]]), `url(#${spotG.id})`)
+    + fill(P([[-240, -240], [1320, -240], [1320, 2160], [-240, 2160]]), `url(#${shadeWash.id})`)
+    + `<g opacity="0.46">${oxbloodWall([[-240, -240], [1320, -240], [1320, 2160], [-240, 2160]], { cols: 13, rows: 11, foreshorten: 0.05, darkTop: 0.35, darkFar: 0.42, scale: 1.45, seed: 67 })}</g>`
+    + fill(P([[-240, -240], [1320, -240], [1320, 2160], [-240, 2160]]), `url(#${spotG.id})`, 0.32)
+    + fill(P([[-240, -240], [56, -240], [56, 2160], [-240, 2160]]), mix(M.walnutD, E.void, 0.72), 0.65)
+    + line("M56 -240L56 2160", INK, 5, 0.45)
+    + hangingLamp({ x: 930 + (u - 0.5) * 32, y: 270, sx: 2.05, sy: 2.0, rot: -10 + (u - 0.5) * 4, chainLen: 340, flick, big: true });
+
+  const lx = 930 + (u - 0.5) * 32;
+  const bGlow = radGrad(lx, 382, 420, [[0, E.lampL, 0.56 * flick], [0.38, E.lamp, 0.24 * flick], [1, E.rimWarm, 0]]);
+  const light = `<defs>${bGlow.def}</defs>` + fill(ell(lx, 382, 420, 420), `url(#${bGlow.id})`)
+    + softCone(lx, 410, 180, 1280, 1780, E.lamp, 0.14 * flick)
+    + dustMotes(620, 420, 380, 1080, t, 22, flick, 97);
+
+  const at = {
+    plateL: [340, 1680], plateR: [740, 1680], glassL: [420, 1600], glassR: [680, 1600],
+    fork: [300, 1700], bread: [540, 1680], chairL: [240, 1650], chairR: [840, 1650],
+    lamp: [r1(lx), 270], bulb: [r1(lx), 382],
+    tableTop: [540, 1720], lightSpot: [r1(spotX), spotY],
+  };
+  return { back, table: "", plates: "", glasses: "", mid: "", front: "", light, at };
+}
+
+export function dinner(view = "over", opts = {}) {
+  const v = String(view || "over").toLowerCase();
+  if (v === "across" || v === "side" || v === "7a") return viewAcross(opts);
+  if (v === "near" || v === "close" || v === "throat" || v === "7b") return viewNear(opts);
+  return viewOver(opts);
+}
