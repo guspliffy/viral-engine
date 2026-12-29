@@ -4,6 +4,8 @@
 // Reads the loudness of every take (20 ms steps) and reports, per line:
 //   PAST_END  the last word ends more than 0.12 s after the voice does
 //   STRETCH   a word lies over a pause of 0.2 s or more and goes on behind it
+//   CRAMMED   a word starts before the one in front of it is over (29 Dec 2026, The Green Ribbon: in 13 of 25 lines the speech tool packed 2-5
+//             words into the same 0.1 s, so one word stood alone for 0.8 s and the rest came at once, captions and mouths up to 0.6 s late)
 // --fix rewrites the words of the reported lines only: the words are laid over the spoken stretches by their length in letters, a pause always
 // falls between two words (nearest to where a comma, full stop or dots stand). Lines without a finding are not touched. Exit 1 on findings
 // without --fix.
@@ -30,6 +32,7 @@ export function judge(words, runs) {
   const F = []; if (!words.length || !runs.length) return F;
   const end = runs[runs.length - 1][1], last = words[words.length - 1];
   if (last[2] > end + 0.12) F.push({ kind: "PAST_END", word: last[0], by: +(last[2] - end).toFixed(2) });
+  for (let i = 1; i < words.length; i++) { const over = words[i - 1][2] - words[i][1]; if (over > 0.02) { F.push({ kind: "CRAMMED", word: words[i][0], by: +over.toFixed(2) }); break; } }
   for (const [w, a, b] of words) for (let i = 1; i < runs.length; i++) if (a < runs[i - 1][1] - 0.06 && b > runs[i][0] + 0.08) { F.push({ kind: "STRETCH", word: w, by: +(b - runs[i - 1][1]).toFixed(2) }); break; }
   return F;
 }
