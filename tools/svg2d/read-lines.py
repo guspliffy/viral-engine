@@ -9,7 +9,7 @@ Deterministic: each line's seed is fixed; a take Whisper hears wrong is retried 
 LENGTH GUARD (4 Dec 2026, from the Adze: L29's first take ran 24 s of noise after 7 words and Whisper still passed it):
 a take whose sound runs on more than JUNK_S past its last heard word, and more than as long again as the words, is
 retried with the next seed; if every seed runs on, the best one is cut at the first quiet point after its last word."""
-import json, os, re, subprocess, sys
+import json, os, re, subprocess, sys, time
 import numpy as np, soundfile as sf, torch
 from voxcpm import VoxCPM
 from faster_whisper import WhisperModel
@@ -52,13 +52,14 @@ def hear(w):
     a = np.interp(np.arange(0, len(w) * 16000 // sr) * sr / 16000, np.arange(len(w)), w).astype(np.float32)
     segs, _ = asr.transcribe(a, word_timestamps=True, beam_size=5, condition_on_previous_text=False)
     return [[x.word.strip(), x.start, x.end] for s in segs for x in s.words]
-for lid, who, text, tone in spec["lines"]:
-    if only and lid not in only: continue
+SLOW_S = float(os.environ.get("SLOW_S") or 0)   # cloud only (voices.yml): stop after a take whose one reading took longer than this; other runners read the rest. 0 = never
+todo = [l for l in spec["lines"] if not only or l[0] in only]
+for n, (lid, who, text, tone) in enumerate(todo):
     said = spec.get("say", {}).get(lid, text)   # spoken spelling (e.g. Hawaiian words) when it differs from the subtitle
     v = voice(spec["voices"][who]); style = ", ".join(s for s in [v.get("style", ""), tone] if s)
     if "gain_db" not in v and "whisper" in style.lower():   # a whisper at the narrator's -16 LUFS still sounds too quiet over music (Jonny 29 Nov, The Watcher: "the whisper needs to be 150% louder")
         v = {**v, "gain_db": 8}; print(f"  {lid}: whispered line, +8 dB over the narrator (set the voice's gain_db to change it)", flush=True)
-    best = None
+    best = None; t0 = time.monotonic()
     for k in range(4):
         seed = 1000 + int(re.sub(r"\D", "", lid)) * 7 + (50 if re.search(r"[a-z]$", lid) else 0) + k * 101   # ids like L03b (Hand of Glory, 10 Dec)
         torch.manual_seed(seed); np.random.seed(seed)
@@ -71,6 +72,7 @@ for lid, who, text, tone in spec["lines"]:
         score = miss + (100 if junk else 0)   # a run-on take is picked only when every seed runs on
         if best is None or score < best[0]: best = (score, w, words, seed)
         if not junk and miss <= 1 and abs(len(want) - len(got)) <= 1: break
+    each = (time.monotonic() - t0) / (k + 1)
     score, w, words, seed = best; miss = score % 100
     raw = f"{out}/{lid}.raw.wav"; sf.write(raw, w, sr)
     if score >= 100 and words:   # every seed ran on: keep the words, cut at the first quiet point after the last one
@@ -90,3 +92,5 @@ for lid, who, text, tone in spec["lines"]:
         print(f"  MUFFLED: {lid} ({who}) has {hi:.2f} % above 3 kHz (limit {voicebright.LIMIT}); give the voice an \"af\" EQ (see qa/voicebright.py) or a new read before anyone listens", flush=True)
     if voicecut.tail_db(f"{out}/{lid}.wav") > voicecut.LIMIT:
         print(f"  CUT: {lid} ({who}) ends while the voice still sounds; re-read it (qa/voicecut.py), and end any later trim at voicecut.quiet_after()", flush=True)
+    if SLOW_S and each > SLOW_S and n < len(todo) - 1:   # a slow runner needs 4 to 7 min a reading, a normal one 40 s (La Cegua, 28 Dec 2026)
+        print(f"SLOW runner: {each:.0f} s for one reading; it hands over what it has, left for others: " + " ".join(l[0] for l in todo[n + 1:]), flush=True); sys.exit(3)
