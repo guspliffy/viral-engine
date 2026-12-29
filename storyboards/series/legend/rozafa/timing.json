@@ -1,7 +1,7 @@
 {
  "_about": "1x board clock; posted = 1x / 1.08. make-timing.py. Tightened takes in out/legend-roz/vo. Lines listed in draft have no voice yet: guessed.",
  "draft": [],
- "end": 116.8,
+ "end": 117.5,
  "cues": {
   "no3": 5.283,
   "tick4": [
@@ -92,7 +92,7 @@
   "tear33": 106.5,
   "close33": 107.367,
   "no34": 109.26,
-  "stone36": 115.56
+  "stone36": 116.26
  },
  "shots": [
   {
@@ -749,28 +749,28 @@
   {
    "shot": 35,
    "t0": 111.4,
-   "t1": 113.4,
+   "t1": 114.1,
    "mood": "last",
    "view": "THINKS",
    "framings": [
     [
      "A",
      111.4,
-     113.4
+     114.1
     ]
    ]
   },
   {
    "shot": 36,
-   "t0": 113.4,
-   "t1": 116.8,
+   "t0": 114.1,
+   "t1": 117.5,
    "mood": "last",
    "view": "YES",
    "framings": [
     [
      "A",
-     113.4,
-     116.8
+     114.1,
+     117.5
     ]
    ]
   }
@@ -2426,20 +2426,20 @@
   "L34": {
    "who": "J",
    "text": "Yes.",
-   "at": 113.75,
+   "at": 114.45,
    "dur": 0.55,
-   "voEnd": 114.21,
+   "voEnd": 114.91,
    "voiced": [
     [
-     113.77,
-     114.21
+     114.47,
+     114.91
     ]
    ],
    "words": [
     [
      "Yes.",
-     113.77,
-     114.21
+     114.47,
+     114.91
     ]
    ]
   }

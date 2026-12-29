@@ -61,7 +61,7 @@ export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
 function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.end + 1e-9) s = q; return s ?? ALL[ALL.length - 1]; }
 
 // ---------------------------------------------------------------- captions (band y 150-420; CAPY per shot, default 285)
-const CAPY = {};   // default 285
+const CAPY = Object.fromEntries([1, 2, 3, 5, 10, 11, 12, 13, 16, 17, 18, 20].map((n) => [n, 205]));   // default 285; over her face as high as it goes: on her forehead, never on eyes and mouth
 const KEY = /^(mother|wall|father|home|no|chair|warm|stone|further|alone|never|door|castle|breathing|me|breath|air|tomorrow|see|eye|closed|who|scrape|milk|hers|knew|fell|wife|inside|lunch|warned|didn't|shout|let|nobody|word|looking|reach|big|yes)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc23c", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);

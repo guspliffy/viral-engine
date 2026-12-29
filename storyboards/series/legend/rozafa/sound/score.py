@@ -162,9 +162,9 @@ for k, d in enumerate((.62, .5, .85, .55, .95, .7, 1.1, .8, .9)):
 for t, d, rt, g in ((0, .75, .72, .45), (.95, .5, .61, .3), (1.75, .9, .8, .35)):                                 # the metal: three single scrapes, never one long tone
     if t + d < z: s.drum(BOWI % (2, 1), t, g, dur=d, rate=rt, swell=(1.2, .3), fade=.3, pan=.3)
 s.drum(BOWC % 13, 0, .22, dur=z, rate=.62, swell=(1., .8), fade=.02, pan=-.4); s.end()
-a, z = S(2, .05), S(3); s = Seg("2 one high string", a, -27, z, damp=.02, pres=.2); s.add(a, thin(88, z - a), 1.); s.end()
+a, z = S(2, .05), S(3); s = Seg("2 one high string", a, -30, z, damp=.02, pres=.2); s.add(a, thin(64, z - a), 1.); s.end()
 # ==== 3: he shakes his head.  4: every step of the fingers = one step up; at sit4 nothing
-shake("3", Q["no3"], .22, -26)
+shake("3", Q["no3"], .22, -31)
 a, z = Q["tick4"][0], Q["sit4"]; s = Seg("4 a step with each finger", a - .02, -20, z, damp=.006, pres=.9); T = Q["tick4"] + [z]
 for k, (t, v) in enumerate(zip(T, T[1:])):
     for inst, n, g, p in (("vla", 50 + k, .6, -.3), ("vc", 38 + k, .6, .2), ("vln", 63 + k, .1 + .05 * k, .35)): s.note(inst, n, t, v - t + .03, g=g * (.5 + .1 * k), swell=(1.1, .8 if k < len(T) - 2 else 1.4), att=.008, rel=.03 if k < len(T) - 2 else .004, loud=True, pan=p)

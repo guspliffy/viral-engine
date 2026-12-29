@@ -42,7 +42,7 @@ S = [
  (32, "OPEN", "last", 3.8, .5, [("L31", .8)], [("A", 0)]),
  (33, "ITSME", "last", 3.3, 1.95, [("L32", .45)], [("A", 0), ("B", ("after", "L32", .25)), ("C", ("after", "L32", 1.1))]),
  (34, "NO", "last", 3.0, 1.35, [("L33", .15)], [("A", 0), ("B", ("after", "L33", .0))]),
- (35, "THINKS", "last", 2.0, 0, [], [("A", 0)]),
+ (35, "THINKS", "last", 2.7, 0, [], [("A", 0)]),
  (36, "YES", "last", 3.0, 2.6, [("L34", .35)], [("A", 0)])]
 F = lambda t: round(round(t * 30) / 30, 4)
 lines = {l[0]: l for l in json.load(open(HERE + "/lines.json"))["lines"]}
