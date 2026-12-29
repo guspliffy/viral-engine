@@ -52,7 +52,9 @@ export function logArm(e) {
 //            length when seen side-on, shorter as it turns to the camera, [0, 0] front or back), fore (1 = full length; < 1 = the leg
 //            points at the camera), planted (the sole is on the floor), pelvis: [x, y] (the body's centre over the feet),
 //            creature: true (no human length limits), toeFwd: [x, y] (where the toes face, when not fwd: a beast's front leg
-//            bends backwards, fwd is reversed for it), edge (the hip is off frame) })
+//            bends backwards, fwd is reversed for it), edge (the hip is off frame),
+//            kind: "hock" (a horse's hind leg: "knee" = the hock, it must bend back), swing: true (the hoof is in the air in a run and may
+//            fold back), popPx (screen px a leg may move in 1/12 s in a gallop, instead of 60) })
 // tools/svg2d/lib/folklimbs.mjs logs every leg it solves; a rig with its own legs calls this.
 export function logLeg(e) {
   const L = globalThis.__LEGLOG;
