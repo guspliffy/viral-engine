@@ -1,0 +1,17 @@
+# Every finding looked at enlarged (30 Dec 2026). The same warnings had shown seven real dangling hands (3, 12, 13, 14, 17, 18, 23) that were redrawn first.
+intended S17 ELBOW_FLIP sari.L the raised arm sinks past her shoulder in a quarter of a second, followed picture by picture: smooth
+intended S18 ARM_SHORT bima.R the small boy far away holds both hands out towards us, foreshortened
+intended S18 WRIST_BEND bima.L the same, the pleading hand is held out open
+intended S18 HAND_IN_FACE sari.R her hand over her own mouth, that is the picture
+intended S13 HAND_IN_FACE dead* one of the drowned stands far behind her, nothing touches
+intended S04 WRIST_BEND * two hands holding each other, both forearms point at us
+intended S05 WRIST_BEND * the same two hands, small in the picture
+intended S06 WRIST_BEND * she pulls at Mama's hand with both hands, forearms towards us
+intended S08 WRIST_BEND * Mama's hand lies loosely in hers, seen close in the next picture
+intended S12 WRIST_BEND sari.R Mama holds her hand from above
+intended S13 WRIST_BEND * Mama's arms go round her; Sari's hands are up in fright
+intended S14 WRIST_BEND * the same embrace, small in front of the Queen
+intended S16 WRIST_BEND * one hand works at the thread, Mama's hands are up in fright
+intended S19 WRIST_BEND mama.L Mama takes Sari's wrist, forearm towards us
+intended S21 WRIST_BEND bima.L his hands on his belly, he chokes on water
+intended S23 WRIST_BEND bima.L he lifts his open hands and looks at them
