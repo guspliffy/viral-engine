@@ -53,10 +53,10 @@ const rate = (r) => `asetrate=${Math.round(44100 * r)},aresample=44100,`, HP = "
 
 // ---- voices: N, M, G close, full, equally loud. The weasel's own voice (W) dry and clear. Grandma's voice out of its mouth (GW): 12 through a wooden door, warm; 17, 19, 22 near and dry, no room at all; 26 behind a pane
 const FULL = "equalizer=f=300:t=o:w=1.4:g=1.2,equalizer=f=2800:t=o:w=1.4:g=1.5,";
-const VFX = { L12: "highshelf=f=4200:g=-6,equalizer=f=320:t=o:w=1.4:g=2.5,equalizer=f=2300:t=o:w=1.4:g=1.5,", L17: "equalizer=f=220:t=o:w=1.4:g=1.5,", L19: "equalizer=f=220:t=o:w=1.4:g=1.5,", L22: "equalizer=f=220:t=o:w=1.4:g=1.5,", L26: "highshelf=f=5000:g=-4,equalizer=f=2600:t=o:w=1.4:g=1.5," };
+const VFX = { L01: "equalizer=f=300:t=o:w=1.4:g=1.2,equalizer=f=2600:t=o:w=1.6:g=3.5,", L12: "highshelf=f=4200:g=-6,equalizer=f=320:t=o:w=1.4:g=2.5,equalizer=f=2300:t=o:w=1.4:g=1.5,", L17: "equalizer=f=220:t=o:w=1.4:g=1.5,", L19: "equalizer=f=220:t=o:w=1.4:g=1.5,", L22: "equalizer=f=220:t=o:w=1.4:g=1.5,", L26: "highshelf=f=5000:g=-4,equalizer=f=2600:t=o:w=1.4:g=1.5," };
 const lufs = (file, pre) => { const k = `I|${stamp(file)}|${pre}`; if (lv.has(k)) return lv.get(k); const e = spawnSync("ffmpeg", ["-hide_banner", "-nostats", "-i", file, "-af", `aformat=channel_layouts=mono,${pre}apad=pad_dur=0.5,ebur128`, "-f", "null", "-"], { encoding: "utf8" }).stderr, v = parseFloat(e.slice(e.lastIndexOf("Summary:")).match(/I:\s+(-?[\d.]+) LUFS/)[1]); lv.set(k, v); return v; };
 const voice = (p, t, pre, I, post = "", pan = 0) => add(p, t, `${pre}volume=${(I - lufs(p, pre)).toFixed(2)}dB,${post}alimiter=limit=0.9:level=false`, pan);
-for (const id of HAVE) voice(TAKE(id), LINE[id].at, `highpass=f=75,${VFX[id] ?? FULL}`, -19 - (LINE[id].end - LINE[id].at < 0.6 ? 1.6 : 0));   // a single short word reads louder than a sentence at the same LUFS
+for (const id of HAVE) voice(TAKE(id), LINE[id].at, `highpass=f=75,${VFX[id] ?? FULL}`, -19 + (id === "L01" ? 2.2 : 0) - (LINE[id].end - LINE[id].at < 0.6 ? 1.6 : 0));   // a single short word reads louder than a sentence at the same LUFS
 const MEI = `${VO}/L627.wav`, HASMEI = existsSync(MEI); if (HASMEI) voice(MEI, Q.mei23, `highpass=f=75,${FULL}`, -23, "", 0.25);
 
 const speech = ORDER.flatMap((id) => TJ.lines[id].voiced.map(([a, b]) => [a, b])).reduce((o, [a, b]) => { const l = o.at(-1); if (l && a - l[1] < 0.45) l[1] = Math.max(l[1], b); else o.push([a, b]); return o; }, []);
@@ -122,8 +122,8 @@ const AIR = [["wind-window", 0], ["wind-howl", 2]], HOWL = [["wind-howl", 0], ["
 // ==== 1: second 0.00 LOUD: two palms flat on the glass, the pane rattles. His throat: a nail in a dry pipe, under and after his words only
 const TAIL = 0.1, throat = (id, db) => TJ.lines[id].words.forEach(([, a, b], i) => one("fx:rasp", a, db - (i % 2) * 2, Math.max(0.16, b - a + 0.06), { on: true, pre: `atrim=start=${(0.55 * i) % 3},asetpts=PTS-STARTPTS,`, fi: 0.03, fo: 0.08 }));
 one("fx:palms", Q.palms1, 1.5, 1.15, { fo: 0.4 }); hit("palms1", Q.palms1);
-throat("L01", -21); one("fx:rasp", VE("L01", 0.04), -21, 0.5, { on: true, fi: 0.03, fo: 0.3 });
-stalk(1, 0.35, -21, 1.5, { p: 0.5, pre: "lowpass=f=5000," }); one("fx:creak-glass", VE("L01", 0.25), -16, 0.6, { on: true, p: -0.2 }); wind(0, S(2), -33); mei(VE("L01", 0.35), -23, { i: 0 });
+throat("L01", -24); one("fx:rasp", VE("L01", 0.04), -23, 0.5, { on: true, fi: 0.03, fo: 0.3 });
+stalk(1, 0.35, -25, 1.5, { p: 0.5, pre: "lowpass=f=5000," }); one("fx:creak-glass", VE("L01", 0.25), -19, 0.6, { on: true, p: -0.2 }); wind(0, S(2), -33); mei(VE("L01", 0.35), -23, { i: 0 });
 // ==== 2: thread pulled tight in leather, twice, close; the tailor: a cold morning, wind, cloth
 wind(S(2), Q.tailor2, -44, { pre: "lowpass=f=2500," });
 Q.creak2.forEach((t, i) => { one(`fx:thread-${i + 1}`, t, -6 + i, 0.6, { p: i ? 0.12 : -0.12 }); one("fx:felt", t + 0.05, -26, 0.5, { on: true }); hit(`creak2.${i + 1}`, t); });
@@ -191,7 +191,7 @@ one("fx:neck", Q.look21[0], -10, 0.85, { on: true, pre: rate(1.05) }); one("fx:n
 cough(Q.cough21, -7, "", { p: 0.2 }); hit("cough21", Q.cough21[0]); hit("cough21.2", Q.cough21[1]); one("fx:coat", Q.cough21[0] - 0.05, -22, 0.5, { on: true, p: 0.2 });
 // ==== 22: the jaw; THE COUGH out of its mouth, the scariest hit; its one breath, long and wet; cloth and fur let go; a heap of empty clothes, light
 one("fx:jaw", Q.open22, -5, 0.8, { fo: 0.3 }); joint(0, Q.open22 + 0.2, -11); hit("open22", Q.open22); wind(S(22), S(23), -44, { src: HOWL, pre: "lowpass=f=900," });
-cough(Q.cough22, 0); cough(Q.cough22, -3, rate(0.5) + "lowpass=f=1600,", { fo: 0.2 }); cough(Q.cough22, -7, "aecho=1:0.7:19|37|61:0.5|0.4|0.25,lowpass=f=3000,", { fo: 0.05 }); hit("cough22", Q.cough22[0]); hit("cough22.2", Q.cough22[1]);
+cough(Q.cough22, 3); cough(Q.cough22, -1, rate(0.5) + "lowpass=f=1600,", { fo: 0.2 }); cough(Q.cough22, -7, "aecho=1:0.7:19|37|61:0.5|0.4|0.25,lowpass=f=3000,", { fo: 0.05 }); hit("cough22", Q.cough22[0]); hit("cough22.2", Q.cough22[1]);
 one("gurgle-throat", Q.cough22[0] + 0.02, -10, 0.7, { on: true, pre: rate(0.7) + "atrim=start=2.6,asetpts=PTS-STARTPTS,lowpass=f=2500,", fo: 0.3 }); { const a = Q.cough22[1] + 0.3; to("live"); one("sigh-ghost", a, -4, Math.min(1.6, Q.land22 - a + 0.1), { take: 1, on: true, fi: 0.12, pre: rate(0.75) + "highpass=f=180,lowpass=f=5200,", fo: 0.5 }); one("breath-dark", a + 0.05, -12, 1.0, { on: true, fi: 0.08, pre: rate(0.7), fo: 0.4 }); to("re"); }
 sharp("fx:coat", Q.fall22, -10, 0.55, { r: 0.8 }); fur(Q.fall22 + 0.06, -14, 0.7); one("cloth-flap", Q.fall22 + 0.12, -14, 0.45, { on: true, fi: 0.05, pre: rate(0.85) + "highpass=f=200," }); hit("fall22", Q.fall22); one("fx:heap", Q.land22, -8, 0.95, { fo: 0.3 }); hit("land22", Q.land22);
 // ==== 23: the felt hat rolls on its brim, slower and slower, and stops against a shoe. Only the child is heard to breathe
