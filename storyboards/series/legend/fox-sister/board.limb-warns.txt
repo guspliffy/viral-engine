@@ -1,0 +1,10 @@
+# Every finding looked at enlarged on limbgate --look sheets (29 Dec 2026).
+intended * ARM_SHORT * big heads on small people: measured in head heights every arm is short; bent or hanging in a wide sleeve, joins clean
+intended * ARM_RATIO * sharp elbows (hands over ears, holding, pointing) or an arm behind a body: sleeve and hand read as one arm
+intended S09 CROSS girl.R she runs in with both arms stretched to him
+intended S09 LEG_RATIO jun.L he sits cross-legged on the quilt, the knee points at us
+intended S09 LEG_SHORT * he sits cross-legged on the quilt, the knee points at us
+intended S20 LEG_RATIO jun.L he sits cross-legged on the floor, the knee points at us
+intended S20 LEG_SHORT * he sits cross-legged on the floor, the knee points at us
+intended S16 LEG_SHORT * trousers under a long jacket, the hip is hidden by the hem
+intended S05 LEG_SHORT * held by the collar, knees bent, the hip is hidden by the hem
