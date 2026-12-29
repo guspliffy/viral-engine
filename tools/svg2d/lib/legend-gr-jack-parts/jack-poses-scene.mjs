@@ -76,7 +76,7 @@ export function drawLap(c, armArtFn, tieArt) {
   ], true, 'collar', 0.6), c.tie, 10);
   const collar = path(colL, c.shirt, 12)
     + clip(c.id + 'lpcl', colL, blade(P(c, [[252, 1098], [312, 1102], [356, 1116]], 'collar'), sc(c, 12), c.shirtShade, 0.85))
-    + path(colR, c.shirt, 12) + neckBand;
+    + path(colR, c.shirt, 12) + (c.tieOn ? neckBand : "");
 
   // Wet open white shirt front V fitting cleanly inside lapel edge (314,1137 · 400,1394 · 364,1501)
   const shirtVD = cv(c, [
@@ -147,7 +147,7 @@ export function drawLap(c, armArtFn, tieArt) {
     + oval(btn[0] - sc(c, 3), btn[1] - sc(c, 3), sc(c, 4.5), sc(c, 4.5), hi);
 
   const jacket = path(jackD, col, 14) + clip(c.id + 'lpjk', jackD, jIn) + lapels;
-  const tieDrips = rainDrip(c, 404, 1175, 1255, 3.8, 'torso') + rainDrip(c, 418, 1295, 1372, 3.8, 'torso');
+  const tieDrips = !c.tieOn ? "" : rainDrip(c, 404, 1175, 1255, 3.8, 'torso') + rainDrip(c, 418, 1295, 1372, 3.8, 'torso');
 
   // White soaked shirt cuff + resting RIGHT hand on wet road (ZERO RING — it is HIS right hand!)
   let hands = '';
