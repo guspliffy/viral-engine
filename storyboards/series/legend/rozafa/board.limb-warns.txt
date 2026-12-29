@@ -17,3 +17,6 @@ intended S08 ARM_POP father.L cut inside the shot: from both hands on the boy to
 intended S08 HAND_POP father.L cut inside the shot, the same
 intended S25 ARM_SHORT luan.L his hand goes to his mouth, the arm is folded
 intended S36 ARM_POP luan.* he steps aside in half a second, the arms go with him
+intended S25 HAND_IN_FACE luan.R his hand over his own mouth
+intended S27 ARM_POP luan.* cut inside the shot from the room to his close face
+intended S27 HAND_POP luan.* cut inside the shot, the same
