@@ -1,0 +1,196 @@
+{
+ "_about": "The Sin-Eater (England/Wales), DRAFT, not locked. M = Mama's voice, out of the sin-eater's mouth. Third field empty on purpose: style text spoils the voice.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "G": {
+   "cast": "girl"
+  },
+  "F": {
+   "cast": "father"
+  },
+  "M": {
+   "cast": "mother"
+  },
+  "S": {
+   "cast": "grandpa"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "He's eating every bad thing her mother ever did.",
+   ""
+  ],
+  [
+   "L02",
+   "M",
+   "Don't cry, darling. I'm nearly home.",
+   ""
+  ],
+  [
+   "L03",
+   "G",
+   "Mama?",
+   ""
+  ],
+  [
+   "L04",
+   "F",
+   "That's the sin-eater, Tess! Don't answer him!",
+   ""
+  ],
+  [
+   "L05",
+   "N",
+   "The first bite gave him her voice.",
+   ""
+  ],
+  [
+   "L06",
+   "N",
+   "Never give him the black piece. Or her mother stays.",
+   ""
+  ],
+  [
+   "L07",
+   "S",
+   "Your dog didn't run away, child.",
+   ""
+  ],
+  [
+   "L08",
+   "S",
+   "She wished you dead, Tom. Twice.",
+   ""
+  ],
+  [
+   "L09",
+   "F",
+   "Eat. Just eat!",
+   ""
+  ],
+  [
+   "L10",
+   "N",
+   "Sixpence a body, all along the Welsh border. So the dead would stay dead.",
+   ""
+  ],
+  [
+   "L11",
+   "G",
+   "Sing to me, Mama. Just once more.",
+   ""
+  ],
+  [
+   "L12",
+   "M",
+   "Stop crying, Tess.",
+   ""
+  ],
+  [
+   "L13",
+   "G",
+   "It's her! It's really her!",
+   ""
+  ],
+  [
+   "L14",
+   "S",
+   "Take it away! I won't come back!",
+   ""
+  ],
+  [
+   "L15",
+   "M",
+   "One more bite, darling. Just one.",
+   ""
+  ],
+  [
+   "L16",
+   "F",
+   "Into the fire with it, Tess!",
+   ""
+  ],
+  [
+   "L17",
+   "N",
+   "She burned a crust. Not the black one.",
+   ""
+  ],
+  [
+   "L18",
+   "M",
+   "Tom! Tom, it's me!",
+   ""
+  ],
+  [
+   "L19",
+   "N",
+   "That's why they beat a sin-eater out with sticks. So nobody stops to listen.",
+   ""
+  ],
+  [
+   "L20",
+   "M",
+   "Darling? It's cold out here.",
+   ""
+  ],
+  [
+   "L21",
+   "G",
+   "If you're Mama... what was my dog called?",
+   ""
+  ],
+  [
+   "L22",
+   "M",
+   "Bramble. He never stopped barking.",
+   ""
+  ],
+  [
+   "L23",
+   "S",
+   "Burn it, child! It's what she wanted to do to you!",
+   ""
+  ],
+  [
+   "L24",
+   "M",
+   "He's pushing me out, Tess. Quick!",
+   ""
+  ],
+  [
+   "L25",
+   "G",
+   "One more bite, Mama. Then you can stay.",
+   ""
+  ],
+  [
+   "L26",
+   "M",
+   "There you are.",
+   ""
+  ],
+  [
+   "L27",
+   "G",
+   "Sing our song, Mama.",
+   ""
+  ],
+  [
+   "L28",
+   "M",
+   "What song?",
+   ""
+  ],
+  [
+   "L29",
+   "N",
+   "He had only eaten the bad things.",
+   ""
+  ]
+ ]
+}
