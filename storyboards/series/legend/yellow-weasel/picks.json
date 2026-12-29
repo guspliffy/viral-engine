@@ -1,4 +1,4 @@
-{ "_": "29 Dec 2026, first real use of cuts out of longer takes: L03, L21, mei23 (kept as L627). L03/L103/L303 read alone came out as noise. L10 is cut dead inside 'bed' by tools/cut10.py after this.",
+{ "_": "29 Dec 2026, first real use of cuts out of longer takes: L03, L21, mei23 (kept as L627). L03/L103/L303 read alone came out as noise (two takes) or dull (one). L10 is cut dead inside 'bed' by tools/cut10.py after this.",
   "L01": "L201", "L02": "L102", "L03": ["L603", [2.0, 2.6]], "L04": "L204", "L05": "L105", "L06": "L106", "L07": "L207", "L08": "L308", "L09": "L209", "L10": "L310",
   "L11": "L111", "L12": "L212", "L13": "L113", "L14": "L214", "L15": "L215", "L16": "L216", "L17": "L217", "L18": "L218", "L19": "L219", "L20": "L120",
   "L21": ["L621", [1.43, 2.12]], "L22": "L322", "L23": "L123", "L24": "L124", "L25": "L125", "L26": "L226" }

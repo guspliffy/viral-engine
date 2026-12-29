@@ -17,5 +17,5 @@ Must hold: hats nearer 7, 8, 9 yes; cut dead in "bed" + silence yes; shut mouth 
 | 17, 24, 25 | pauses too long, near the end it felt finished | 0.6 + 0.7 + 0.8 s shorter |
 | 23 | "the tailor got his hands back" over the hat | the tailor looks at his hands first, then the hat rolls to Grandma |
 | 25 | the bent neck read as a hook | flatter, thicker neck |
-| voices | "Almost." read alone came out as noise in all three takes | cut out of a longer sentence |
+| voices | "Almost." read alone came out as noise in two of three takes, dull in the third | cut out of a longer sentence |
 Kept: nobody says that the grave is Mei's; the animal under the hat looks like a dog or bear until its name at 25 s; "The next thing would kill it" (locked words).
