@@ -14,6 +14,7 @@ import * as PR from "./legend-gr-props.mjs";
 
 const { clamp, lerp, sm, r1, line, swell, fill, curve, uid } = GR;
 const r3 = (n) => Math.round(n * 1000) / 1000;
+const op3 = (n) => clamp(n).toFixed(3);
 const P = (x, y) => `${r1(x)},${r1(y)}`;
 const pendulum = (dt, freq = 1.55, decay = 2.8) => (dt <= 0 ? 0 : Math.exp(-dt * decay) * Math.sin(dt * Math.PI * 2 * freq));
 const tvFlicker = (t) => 0.85 + 0.08 * Math.sin(t * 27.3 + 0.4) + 0.05 * Math.sin(t * 59.1 + 1.9) + 0.02 * Math.sin(t * 103.7);
@@ -73,23 +74,68 @@ function bowGiveAndThread(cx, cy, givePx, popU, t) {
   return out;
 }
 
-// 28 A: one green silk thread stretching and snapping clearly over his light shirt beside his fist
-function snappingThread28(x, y, u, t) {
-  if (u <= 0) return "";
-  const snap = sm(0.28, 0.62, u);
-  const vib = Math.sin(t * 48) * 4.0 * (1 - snap);
-  if (snap < 0.35) {
-    const a = [x - 52, y - 6], b = [x + 68, y + 26];
-    const mid = [(a[0] + b[0]) * 0.5, (a[1] + b[1]) * 0.5 - 8 * u + vib];
-    const d = curve([a, mid, b], false);
-    return line(d, GR.E.ink, 9.5, 0.96) + line(d, "#3ca37c", 5.4, 1) + line(d, "#a9c8f5", 2.2, 0.8);
+// 27 B: delicate translucent tear (60% width, half see-through, one light line) falling straight down from her right eye
+function tear27B(nl, tiltDeg, run, k = 1200) {
+  const r = clamp(run);
+  if (r <= 0.01) return "";
+  const eye = nl.eyes?.[0] ?? [400, 520];
+  const rad = (tiltDeg * Math.PI) / 180;
+  const dx0 = 118 * (k / 1000), dy0 = 37 * (k / 1000);
+  const sx = eye[0] + dx0 * Math.cos(rad) - dy0 * Math.sin(rad);
+  const sy = eye[1] + dx0 * Math.sin(rad) + dy0 * Math.cos(rad);
+  const chinY = nl.chin?.[1] ?? (sy + 480);
+  const extent = clamp(chinY - sy - 42, 60, 520);
+  const end = r * extent;
+  if (end < 8) return "";
+
+  const bead = sm(0, 36, end);
+  const z = Math.max(4, end - 10 * bead);
+  const nSeg = 9;
+  const ctr = [], L = [], R = [], hiPts = [];
+  for (let i = 0; i <= nSeg; i++) {
+    const u = i / nSeg;
+    const yy = u * z;
+    const wx = 2.6 * Math.sin(yy / 42) * sm(0, 70, yy);
+    // 60% of original 15.6 px tear width -> ~4.5 px half-width tapering smoothly
+    const hw = lerp(2.8, 4.6, u) * (0.92 + 0.14 * Math.cos(yy / 24));
+    ctr.push([sx + wx, sy + yy]);
+    L.push([sx + wx - hw, sy + yy]);
+    R.push([sx + wx + hw, sy + yy]);
+    hiPts.push([sx + wx - hw * 0.34, sy + yy]);
   }
-  const c = sm(0.30, 1, u);
-  const wv = Math.sin(t * 28) * 3.0 * (1 - c * 0.5);
-  const dL = curve([[x - 52, y - 6], [x - 16 - 14 * c, y - 8 - 22 * c], [x - 4 - 24 * c, y - 34 * c + wv], [x - 22 - 18 * c, y - 24 * c]], false);
-  const dR = curve([[x + 68, y + 26], [x + 30 + 14 * c, y + 28 + 22 * c], [x + 18 + 24 * c, y + 52 * c - wv], [x + 36 + 16 * c, y + 42 * c]], false);
-  return line(dL, GR.E.ink, 9.0, 0.96) + line(dL, "#3ca37c", 5.0, 1) + line(dL, "#a9c8f5", 2.0, 0.78)
-    + line(dR, GR.E.ink, 9.0, 0.96) + line(dR, "#2f8a67", 5.0, 1) + line(dR, "#6cd4aa", 1.8, 0.7);
+  const bodyD = curve([...L, ...R.reverse()], true);
+  const hiD = curve(hiPts, false);
+  const bx = sx + 2.6 * Math.sin(z / 42) * sm(0, 70, z);
+  const by = sy + end;
+  const rx = 6.8 * bead, ry = 11.5 * bead;
+  const dropD = `M${P(bx, by - ry * 1.45)} Q${P(bx - rx * 1.15, by - ry * 0.15)} ${P(bx - rx * 0.92, by + ry * 0.42)} `
+    + `C${P(bx - rx * 0.65, by + ry * 1.12)} ${P(bx + rx * 0.65, by + ry * 1.12)} ${P(bx + rx * 0.92, by + ry * 0.42)} `
+    + `Q${P(bx + rx * 1.15, by - ry * 0.15)} ${P(bx, by - ry * 1.45)} Z`;
+  const dropHi = `M${P(bx - rx * 0.32, by - ry * 0.55)} Q${P(bx - rx * 0.52, by + ry * 0.25)} ${P(bx - rx * 0.12, by + ry * 0.68)}`;
+  return `<path d="${bodyD}" fill="#745168" opacity="${op3(0.22)}"/>`
+    + `<path d="${bodyD}" fill="#e6edf8" opacity="${op3(0.46)}"/>`
+    + `<path d="${hiD}" fill="none" stroke="#fffdf8" stroke-width="2.2" stroke-linecap="round" opacity="${op3(0.84)}"/>`
+    + (bead > 0.02
+      ? `<path d="${dropD}" fill="#745168" opacity="${op3(0.24 * bead)}"/>`
+        + `<path d="${dropD}" fill="#e6edf8" opacity="${op3(0.48 * bead)}"/>`
+        + `<path d="${dropHi}" fill="none" stroke="#fffdf8" stroke-width="2.1" stroke-linecap="round" opacity="${op3(0.86 * bead)}"/>`
+      : "");
+}
+
+// 28 A: one torn light-green thread curling up ~90 px from the right edge of the tie just under his fist against the pale shirt
+function tornThread28A(ax, ay, u, t) {
+  const c = sm(0.0, 1.0, u);
+  const vib = Math.sin(t * 32) * 2.4 * (1 - 0.55 * c);
+  // Root sits flush on the right edge of the green tie cleanly below his fist; curls ~95 px up-right onto the bright cream shirt
+  const p0 = [ax, ay];
+  const p1 = [ax + lerp(16, 26, c), ay + lerp(2, 4, c) + vib * 0.3];
+  const p2 = [ax + lerp(34, 58, c), ay - lerp(6, 14, c) + vib * 0.7];
+  const p3 = [ax + lerp(44, 72, c) + vib, ay - lerp(18, 42, c)];
+  const p4 = [ax + lerp(36, 56, c) + vib * 0.8, ay - lerp(24, 58, c)];
+  const d = curve(c > 0.10 ? [p0, p1, p2, p3, p4] : [p0, p1, p2], false);
+  return `<path d="${d}" fill="none" stroke="${GR.E.ink}" stroke-width="8.4" stroke-linecap="round" opacity="${op3(0.95)}"/>`
+    + `<path d="${d}" fill="none" stroke="#64dfaa" stroke-width="5.0" stroke-linecap="round" opacity="${op3(1.0)}"/>`
+    + `<path d="${d}" fill="none" stroke="#b6fae0" stroke-width="2.0" stroke-linecap="round" opacity="${op3(0.90)}"/>`;
 }
 
 // 28 B: lower-right corner — his green tie tail clutched by two fingers of his left hand (gold ring!)
@@ -131,112 +177,38 @@ function tieTailCorner28(t) {
   return tieSvg + handSvg;
 }
 
-// 30 A: Jack's left forearm + opening hand (ONE continuous outline from thumb to wrist, NO wrist crossing line, gold ring)
-function openingLeftHand30(kx, ky, uF, uT, pullBack, tremor) {
-  const sk = JACK_MOODS.tv.skin, rg = JACK_MOODS.tv.ring, sh = JACK_MOODS.tv.shirt, rimC = JACK_MOODS.tv.rim;
-  const wx = kx + 315 + 195 * pullBack + tremor[0];
-  const wy = ky + 215 + 135 * pullBack + tremor[1];
-  const pX = kx + 128 + 185 * pullBack + tremor[0];
-  const pY = ky + 52 + 115 * pullBack + tremor[1];
+// 28 B: ONE continuous 60 px flat emerald silk band (short end behind fist -> up over her neck -> slides off right onto carpet)
+function flatBand28B(pts, w = 60) {
+  const n = pts.length;
+  const L = [], R = [], mid = [], hi = [];
+  for (let i = 0; i < n; i++) {
+    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
+    const nx = -dy / len, ny = dx / len;
+    const hw = w * 0.5;
+    L.push([pts[i][0] + nx * hw, pts[i][1] + ny * hw]);
+    R.push([pts[i][0] - nx * hw, pts[i][1] - ny * hw]);
+    mid.push([pts[i][0] - nx * hw * 0.08, pts[i][1] - ny * hw * 0.08]);
+    hi.push([pts[i][0] + nx * hw * 0.44, pts[i][1] + ny * hw * 0.44]);
+  }
+  const d = curve([...L, ...R.slice().reverse()], true);
+  const shD = curve([...mid, ...R.slice().reverse()], true);
+  const hiD = curve(hi, false);
+  const rimD = curve(L, false);
+  const castD = curve(pts, false);
+  return `<path d="${castD}" fill="none" stroke="#10060b" stroke-width="${r1(w + 10)}" stroke-linecap="butt" opacity="${op3(0.32)}"/>`
+    + fill(d, "#1e6e50")
+    + GR.clip(d, `<path d="${shD}" fill="#0d3b2a" opacity="${op3(0.76)}"/>`
+      + `<path d="${hiD}" fill="none" stroke="#45b88a" stroke-width="${r1(w * 0.24)}" stroke-linecap="round" opacity="${op3(0.74)}"/>`
+      + `<path d="${rimD}" fill="none" stroke="#a9c8f5" stroke-width="4.2" stroke-linecap="round" opacity="${op3(0.56)}"/>`)
+    + `<path d="${d}" fill="none" stroke="${GR.E.ink}" stroke-width="4.6" stroke-linejoin="round" opacity="${op3(0.96)}"/>`;
+}
 
-  // Finger helper: curls tightly over knot (u=0) -> extends straight & spreads cleanly open (u=1)
-  const finger = (idx, u) => {
-    const baseY = pY - 140 + idx * 90;
-    const baseX = pX + Math.abs(idx - 1.5) * 16;
-    const reach = [245, 275, 255, 205][idx];
-    const spreadAng = (-24 + idx * 17) * (0.20 + 0.80 * u) * Math.PI / 180;
-    const curl = 1 - u;
-    const midX = baseX - Math.cos(spreadAng) * reach * lerp(0.50, 0.56, u) - 18 * curl;
-    const midY = baseY + Math.sin(spreadAng) * reach * lerp(0.25, 0.56, u) - 24 * curl;
-    const tipX = midX - Math.cos(spreadAng) * reach * lerp(0.16, 0.54, u) + 78 * curl;
-    const tipY = midY + Math.sin(spreadAng) * reach * lerp(0.12, 0.50, u) + 52 * curl;
-    const w0 = [38, 40, 38, 32][idx], w1 = w0 * 0.84, w2 = w0 * 0.64;
-    const dx = tipX - baseX, dy = tipY - baseY, L = Math.hypot(dx, dy) || 1;
-    const nx = -dy / L, ny = dx / L;
-    const poly = [
-      [baseX + 36, baseY + ny * w0],
-      [baseX + nx * w0, baseY + ny * w0],
-      [midX + nx * w1, midY + ny * w1],
-      [tipX + nx * w2, tipY + ny * w2],
-      [tipX - dy / L * w2 * 0.2 - dx / L * 14, tipY + dx / L * w2 * 0.2 - dy / L * 14],
-      [tipX - nx * w2, tipY - ny * w2],
-      [midX - nx * w1, midY - ny * w1],
-      [baseX - nx * w0, baseY - ny * w0],
-      [baseX + 36, baseY - ny * w0],
-    ];
-    const d = curve(poly, true);
-    const shF = curve([[baseX - nx * w0 * 0.1, baseY - ny * w0 * 0.1], [midX - nx * w1 * 0.2, midY - ny * w1 * 0.2], [tipX - nx * w2, tipY - ny * w2], [midX - nx * w1, midY - ny * w1], [baseX - nx * w0, baseY - ny * w0]], true);
-    const kn1 = line(curve([[midX + nx * w1 * 0.55, midY + ny * w1 * 0.55], [midX - nx * w1 * 0.45, midY - ny * w1 * 0.45]], false), GR.E.ink, 3.2, 0.48);
-    const rimF = line(curve([[baseX + nx * (w0 - 3), baseY + ny * (w0 - 3)], [midX + nx * (w1 - 3), midY + ny * (w1 - 3)], [tipX + nx * (w2 - 2), tipY + ny * (w2 - 2)]], false), rimC, 5.2, 0.70);
-    let ringSvg = "";
-    if (idx === 2) {
-      // Gold wedding ring on Jack's LEFT ring finger!
-      const rx = lerp(baseX, midX, 0.46), ry = lerp(baseY, midY, 0.46);
-      const rw = w0 * 0.94, rt = 20;
-      const rd = curve([
-        [rx + nx * rw + dx / L * rt, ry + ny * rw + dy / L * rt],
-        [rx + nx * rw - dx / L * rt, ry + ny * rw - dy / L * rt],
-        [rx - nx * rw - dx / L * rt, ry - ny * rw - dy / L * rt],
-        [rx - nx * rw + dx / L * rt, ry - ny * rw + dy / L * rt],
-      ], true);
-      ringSvg = fill(rd, rg.f)
-        + line(curve([[rx + nx * rw * 0.7, ry + ny * rw * 0.7], [rx, ry], [rx - nx * rw * 0.65, ry - ny * rw * 0.65]], false), rg.l, 8.5, 0.92)
-        + line(rd, GR.E.ink, 3.6, 0.95);
-    }
-    return fill(d, sk.f) + GR.clip(d, fill(shF, sk.s, 0.66) + rimF) + kn1 + ringSvg + line(d, GR.E.ink, 5.4, 0.96);
-  };
-
-  // Rolled shirt cuff & sleeve entering continuously from bottom-right edge (never a stump!)
-  const slX = wx + 250, slY = wy + 380;
-  const sleeveD = curve([
-    [slX - 135, slY + 95], [slX + 105, slY - 105], [1420, 1780], [1420, 2240], [920, 2240],
-  ], true);
-  const cuffD = curve([
-    [slX - 144, slY + 106], [slX - 24, slY + 16], [slX + 112, slY - 112],
-    [slX + 172, slY - 42], [slX + 44, slY + 86], [slX - 78, slY + 172],
-  ], true);
-
-  // ONE continuous outline from thumb tip -> thumb web -> back of hand -> wrist -> forearm -> lower wrist -> heel of palm
-  const thX = pX - lerp(155, 65, uT), thY = pY - lerp(195, 295, uT);
-  const bodyPts = [
-    [pX + 22, pY + 165],
-    [pX + 10, pY + 62],
-    [pX + 8, pY - 50],
-    [pX + 18, pY - 155],
-    [pX - 24, pY - 184],
-    [thX + 18, thY + 32],
-    [thX, thY],
-    [thX + 44, thY - 30],
-    [pX + 74, pY - 228],
-    [wx + 24, wy - 138],
-    [slX + 94, slY - 88],
-    [slX - 118, slY + 82],
-    [wx - 108, wy + 154],
-    [pX + 88, pY + 216],
-  ];
-  const bodyD = curve(bodyPts, true);
-  // Open outer contour (skips knuckle seam so palm merges cleanly into fingers with ZERO harsh vertical cut!)
-  const outerContour = curve(bodyPts.slice(3), false);
-  const shBody = curve([
-    [pX + 36, pY + 24], [wx - 16, wy + 52], [slX - 16, slY + 8],
-    [slX - 124, slY + 88], [wx - 112, wy + 162], [pX + 92, pY + 222], [pX + 20, pY + 168],
-  ], true);
-  const rimBody = curve([[thX + 40, thY - 22], [pX + 72, pY - 220], [wx + 22, wy - 130], [slX + 86, slY - 84]], false);
-  const tend1 = line(curve([[pX + 56, pY - 76], [wx - 18, wy - 20]], false), sk.s, 4.8, 0.42);
-  const tend2 = line(curve([[pX + 68, pY + 28], [wx - 32, wy + 52]], false), sk.s, 4.8, 0.42);
-
-  const fingersSvg = finger(3, uF[0]) + finger(2, uF[1]) + finger(1, uF[2]) + finger(0, uF[3]);
-  const palmForearmSvg = fill(bodyD, sk.f)
-    + GR.clip(bodyD, fill(shBody, sk.s, 0.68) + line(rimBody, rimC, 8.0, 0.74) + tend1 + tend2)
-    + line(outerContour, GR.E.ink, 6.2, 0.96);
-  const cuffSvg = fill(sleeveD, sh.f)
-    + GR.clip(sleeveD, line(curve([[slX + 45, slY + 22], [1200, 2020]], false), sh.d, 44, 0.55))
-    + line(sleeveD, GR.E.ink, 6.0, 0.96)
-    + fill(cuffD, sh.l)
-    + GR.clip(cuffD, line(curve([[slX - 102, slY + 136], [slX + 136, slY - 68]], false), sh.d, 24, 0.48))
-    + line(cuffD, GR.E.ink, 6.0, 0.96);
-
-  return fingersSvg + palmForearmSvg + cuffSvg;
+// 30 A: keep only ONE clean green tie band inside the collar (strip the extra inner highlight/crease stripes)
+function cleanCollarTie30A(tieSvg) {
+  return tieSvg
+    .replace(/<path d="[^"]*" fill="none" stroke="[^"]*" stroke-width="8" opacity="0\.88"\/>/g, "")
+    .replace(/<path d="[^"]*" fill="none" stroke="[^"]*" stroke-width="4\.5" opacity="0\.72"\/>/g, "");
 }
 
 // 30 B: crisp lightweight emerald silk strip helper (same palette as PR.ribbonLoose, keeps KB weight low)
@@ -322,34 +294,16 @@ function tiedLoop30(u, atR, atL, t) {
   return shLoop + loopBand + underEnd + crossShadow + overEnd + knotSvg;
 }
 
-// 30 B: slipping shadow of Jack's head sliding across carpet from top to right + darkening tunnel vignette
-function headShadowAndDark30(u) {
-  const sx = lerp(340, 890, sm(0.0, 1.0, u));
-  const sy = lerp(240, 860, sm(0.0, 1.0, u));
-  const rot = lerp(6, 80, sm(0.04, 1.0, u));
-  const op = 0.78 * sm(0.0, 0.22, u);
-  const fid = uid("shb");
-  const shD = curve([
-    [-210, -255], [-105, -340], [45, -330], [180, -245], [235, -110], [210, 65],
-    [145, 200], [42, 275], [-92, 255], [-190, 155], [-228, -18], [-240, -155],
-  ], true);
-  const shadowSvg = op > 0.01
-    ? `<defs><filter id="${fid}" x="-35%" y="-35%" width="170%" height="170%"><feGaussianBlur stdDeviation="14"/></filter></defs>`
-      + `<g transform="translate(${r1(sx)} ${r1(sy)}) rotate(${r1(rot)})" opacity="${r3(op)}" filter="url(#${fid})">`
-      + `<path d="${shD}" fill="#0a0308"/>`
-      + `<path d="M-105,235 L95,240 L145,490 L-150,490 Z" fill="#0a0308"/></g>`
-    : "";
-
+// 30 B: darkening tunnel vignette closing in ONLY from the edges (no hard-cornered shadow on her face)
+function edgeDark30(u) {
   const darkA = 0.92 * sm(0.14, 1.0, u);
+  if (darkA <= 0.01) return "";
   const vid = uid("dk");
-  const darkSvg = darkA > 0.01
-    ? `<defs><radialGradient id="${vid}" gradientUnits="userSpaceOnUse" cx="620" cy="1170" r="${r1(lerp(1280, 620, u))}">`
-      + `<stop offset="28%" stop-color="#060309" stop-opacity="0"/>`
-      + `<stop offset="68%" stop-color="#060309" stop-opacity="${r3(darkA * 0.62)}"/>`
-      + `<stop offset="100%" stop-color="#060309" stop-opacity="${r3(darkA)}"/>`
-      + `</radialGradient></defs><rect x="-320" y="-320" width="1720" height="2560" fill="url(#${vid})"/>`
-    : "";
-  return { shadowSvg, darkSvg };
+  return `<defs><radialGradient id="${vid}" gradientUnits="userSpaceOnUse" cx="620" cy="1170" r="${r1(lerp(1280, 620, u))}">`
+    + `<stop offset="28%" stop-color="#060309" stop-opacity="${op3(0)}"/>`
+    + `<stop offset="68%" stop-color="#060309" stop-opacity="${op3(darkA * 0.62)}"/>`
+    + `<stop offset="100%" stop-color="#060309" stop-opacity="${op3(darkA)}"/>`
+    + `</radialGradient></defs><rect x="-320" y="-320" width="1720" height="2560" fill="url(#${vid})"/>`;
 }
 
 // ---------------------------------------------------------------- SHOT 27: OTHER SIDE (A) & GIVES (B)
@@ -420,21 +374,22 @@ function drawShot27(t, x, s) {
     return wrapCam(cam, scene);
   }
 
-  // Framing B: close on her neck/bow — ribbon gives 6 px per pull, head sinks 18 px, one thread stands up at bow
+  // Framing B: close on her neck/bow — 230 px lower so eyes sit at y 480..560 and bow at ~1330; delicate translucent tear
   const fDur = x.f1 - x.f0;
   const ch = cumHeadAt(q);
   const p2 = pulls[2] ?? (x.f0 - x.t0 + 0.4);
+  const tiltB = 4 * ch + 1.4 * pendAt(q);
+  const tearRun = clamp(lerp(0.55, 1.0, q / Math.max(0.5, x.d)));
   const nellStateB = (u, withPast = false) => {
     const b = bodyPullAt(u), c = cumHeadAt(u), w = pendAt(u), br = breathAt(u);
     const o = {
-      x: 540 + 4 * b, y: 7240 + 12 * b - 5 * br, k: 1200, yaw: 0, pose: "stand",
+      x: 540 + 4 * b, y: 7470 + 12 * b - 5 * br, k: 1200, yaw: 0, pose: "stand",
       handL: null, handR: null,
       head: {
         mode: "on",
         tilt: 4 * c + 1.4 * w,
         face: "cry",
-        tear: { eye: "R", run: clamp(lerp(0.55, 1.0, u / Math.max(0.5, x.d))) },
-        look: [540, 2300],
+        look: [540, 2530],
       },
       light, t: x.t0 + u,
     };
@@ -445,10 +400,11 @@ function drawShot27(t, x, s) {
   const givePx = 6 * ch; // 6 px per pull -> 18 px total
   const sinkPx = clamp(18 * (ch - 1) * 0.5 + 6, 0, 18); // sinks 18 px
   const popU = sm(p2 + 0.04, p2 + 0.36, q);
-  const bowPt = nl.collar ?? [540, 1100];
+  const bowPt = nl.collar ?? [540, 1330];
   const detailSvg = bowGiveAndThread(bowPt[0], bowPt[1] + 24, givePx, popU, t);
-  const headSvg = `<g transform="translate(0 ${r1(sinkPx)})">${nl.head}</g>`;
-  const cam = { s: lerp(1, 1.05, sm(0, fDur, s)), cx: 540, cy: 1020, moves: true };
+  const tearSvg = tear27B(nl, tiltB, tearRun, 1200);
+  const headSvg = `<g transform="translate(0 ${r1(sinkPx)})">${nl.head}${tearSvg}</g>`;
+  const cam = { s: lerp(1, 1.05, sm(0, fDur, s)), cx: 540, cy: 1250, moves: true };
   if (x.finish) {
     x.finish.cam = cam;
     x.finish.tv = [];
@@ -491,8 +447,9 @@ function drawShot28(t, x, s, at) {
       expr: "frightened",
       headOpts: { yaw: lerp(30, 26, headLag), pitch: lerp(0, 5, headLag), look: [480, 1350] },
     });
-    const kn = j.at.knot ?? [330, 1340];
-    const threadSvg = snappingThread28(kn[0] + 68, kn[1] + 44, snapU, t);
+    const kn = j.at.knot ?? [253, 1329];
+    // Root flush on the right edge of the green tie cleanly below his fist, curling up ~90 px against the pale shirt
+    const threadSvg = tornThread28A(kn[0] + 18, kn[1] + 245, snapU, t);
     const cam = { s: lerp(1, 1.04, sm(0, fDur, s)), cx: 430, cy: 1120, tx: jolt, moves: true };
     if (x.finish) {
       x.finish.cam = cam;
@@ -503,12 +460,12 @@ function drawShot28(t, x, s, at) {
   }
 
   if (x.framing === "B") {
-    // HIS OWN EYES: right arm lays cut ribbon (60 wide) round her neck; cut ends hardly meet; slip28 slips off right
+    // HIS OWN EYES: exact s28b arm from lower-left (k=860, rot=-40); ONE 60 px band from fist up over her neck, short end behind fist; slides off right on slip28
     const slAt = at("slip28");
-    const placeU = sm(0.0, 0.78, s);
-    const tryU = sm(0.78, slAt - 0.08, s);
-    const slipU = sm(slAt - 0.03, fDur + 0.04, s);
-    const trem = Math.sin(s * 34) * 3.2 * tryU * (1 - slipU * 0.5);
+    const placeU = sm(0.0, 0.72, s);
+    const tryU = sm(0.72, slAt - 0.08, s);
+    const slipU = sm(slAt - 0.02, fDur, s);
+    const trem = Math.sin(s * 34) * 2.6 * tryU * (1 - slipU * 0.5);
 
     const nhState = (q) => ({
       x: 400, y: 900, k: 620, yaw: 14, tilt: -65,
@@ -518,32 +475,33 @@ function drawShot28(t, x, s, at) {
     });
     const h = nellHead({ ...nhState(s), past: (dt) => nhState(Math.max(0, s - dt)) });
 
-    // Right hand smoothly enters from lower-left (<= 15 px/frame), holds lower cut end clear below the neck gap, recoils on slip28
-    const hx = lerp(555, 718, placeU) + 16 * Math.sin(tryU * Math.PI) + 75 * slipU + trem;
-    const hy = lerp(1415, 1278, placeU) - 10 * Math.sin(tryU * Math.PI) + 55 * slipU + trem * 0.6;
-    const hRot = lerp(-30, -37, placeU) - 5 * slipU;
-    const rightArm = povHand("R", [hx, hy], hRot, 780);
+    // Exact s28b arm from g-h.mjs: ONE arm from lower-left, closed fist around [720, 1170], k=860, rot=-40
+    const hx = lerp(668, 720, placeU) + 10 * Math.sin(tryU * Math.PI) + 32 * slipU + trem;
+    const hy = lerp(1206, 1170, placeU) - 6 * Math.sin(tryU * Math.PI) + 24 * slipU + trem * 0.6;
+    const hRot = lerp(-38, -40, placeU) - 2 * slipU;
+    const rightArm = povHand("R", [hx, hy], hRot, 860);
 
-    // Ribbon (60 wide, from props): wraps visibly round her neck; two cut ends barely fail to meet ABOVE his fist, then slip off right
-    const sDx = 215 * slipU, sDy = 135 * slipU;
-    const lay = placeU;
-    const ribPts = [
-      [lerp(330, 388, lay) + sDx * 0.60, lerp(1245, 1188, lay) + sDy * 0.65],
-      [lerp(425, 495, lay) + sDx * 0.72, lerp(1175, 1112, lay) + sDy * 0.75],
-      [lerp(545, 610, lay) + sDx * 0.85, lerp(1122, 1055, lay) + sDy * 0.84],
-      [lerp(660, 724, lay) + sDx * 0.96, lerp(1110, 1068, lay) + sDy * 0.92],
+    // ONE continuous 60 px silk band: visible short end hanging behind fist -> through fist -> arches clearly up over her neck; slips off right onto carpet at slip28
+    const heldPts = [
+      [hx + 52, hy + 215],
+      [hx + 26, hy + 118],
+      [hx - 2, hy + 6],
+      [lerp(hx + 2, 704, placeU), lerp(hy - 70, 1088, placeU)],
+      [lerp(hx - 48, 650, placeU), lerp(hy - 122, 1012, placeU)],
+      [lerp(hx - 126, 570, placeU), lerp(hy - 128, 1018, placeU)],
+      [lerp(hx - 208, 488, placeU), lerp(hy - 84, 1076, placeU)],
     ];
-    const rib2Pts = [
-      [lerp(465, 508, lay) + sDx * 0.78, lerp(1295, 1235, lay) + sDy * 0.82],
-      [lerp(565, 616, lay) + sDx * 0.88, lerp(1258, 1192, lay) + sDy * 0.92],
-      [lerp(650, 704, lay) + sDx * 1.02, lerp(1208, 1140, lay) + sDy * 1.02],
+    const carpetPts = [
+      [1046, 1500],
+      [1006, 1442],
+      [956, 1392],
+      [896, 1352],
+      [830, 1326],
+      [762, 1318],
+      [696, 1326],
     ];
-    const rib = PR.ribbonLoose({ pts: ribPts, w: 60, t, ends: "flat" });
-    const rib2 = silkRibbon(rib2Pts, 58, t + 0.4);
-    // Crisp frayed cut threads right at the two barely-missing cut ends (clearly readable in the open!)
-    const cutA = rib.at.end, cutB = rib2Pts[rib2Pts.length - 1];
-    const cutHint = line(curve([cutA, [cutA[0] + 10, cutA[1] + 14]], false), "#5ee0aa", 3.8, 0.92)
-      + line(curve([cutB, [cutB[0] + 8, cutB[1] - 14]], false), "#5ee0aa", 3.8, 0.92);
+    const bandPts = heldPts.map((p, i) => [lerp(p[0], carpetPts[i][0], slipU), lerp(p[1], carpetPts[i][1], slipU)]);
+    const bandSvg = flatBand28B(bandPts, 60);
 
     const cam = { s: lerp(1, 1.04, sm(0, fDur, s)), cx: 560, cy: 1120, tx: Math.sin((s - slAt) * 65) * 4 * (s > slAt ? 1 - slipU : 0), moves: true };
     if (x.finish) {
@@ -551,7 +509,7 @@ function drawShot28(t, x, s, at) {
       x.finish.tv = [];
       x.finish.tvLight = { from: [1100, 1300], a: tvA };
     }
-    return wrapCam(cam, T(540, 1000, 1.15, allRoom(R)) + h.back + h.front + rib.svg + rib2 + cutHint + rightArm + tieTailCorner28(t) + (R.light ?? ""));
+    return wrapCam(cam, T(540, 1000, 1.15, allRoom(R)) + h.back + h.front + bandSvg + rightArm + tieTailCorner28(t) + (R.light ?? ""));
   }
 
   // Framing C: slumped headless body on carpet, handL crawls by crawlBy (15, 60) per step (crawl 0 -> 3.4), misses ribbon at y 1800
@@ -639,42 +597,40 @@ function drawShot30(t, x, s, at) {
   const fDur = x.f1 - x.f0;
 
   if (x.framing === "A") {
-    // Close (1.9x on the green knot, k=620): left hand opens finger by finger (pinky -> ring -> middle -> index -> thumb)
+    // Close (1.9x on the green knot, k=620): body's own handL ("collar" at knot -> "open" at letgo30, then sinks cleanly out of the picture)
     const lg = at("letgo30");
-    const uF = [
-      sm(lg, lg + 0.26, s),
-      sm(lg + 0.12, lg + 0.40, s),
-      sm(lg + 0.24, lg + 0.54, s),
-      sm(lg + 0.36, lg + 0.68, s),
-    ];
-    const uT = sm(lg + 0.42, lg + 0.78, s);
-    const pullBack = sm(lg + 0.12, fDur + 0.04, s);
-    const slipU = sm(lg + 0.30, fDur, s);
-    const tremor = [Math.sin(s * 42) * 3.0 * (0.4 + 0.6 * pullBack), Math.cos(s * 53) * 2.4 * (0.4 + 0.6 * pullBack)];
+    const isOpen = s >= lg;
+    const uRaw = clamp((s - lg) / Math.max(0.1, fDur - lg));
+    const sinkU = 0.35 * uRaw + 0.65 * sm(0, 1, uRaw);
+    const slipU = sm(lg + 0.25, fDur, s);
+    const tremor = [Math.sin(s * 42) * 2.2 * (0.4 + 0.6 * sinkU), Math.cos(s * 53) * 1.8 * (0.4 + 0.6 * sinkU)];
+    const handAt = isOpen
+      ? [lerp(645, 735, sinkU) + tremor[0], lerp(1365, 1855, sinkU) + tremor[1]]
+      : [625 + tremor[0], 1300 + tremor[1]];
 
     const j = drawTieAndHead({
       x: 540, y: 2350 - 4 * Math.sin(s * 3.1), k: 620,
       pose: "stand", mode: "tv", yaw: 4,
-      handL: { at: [1060, 2320], pose: "limp" },
-      handR: { at: [20, 2320], pose: "limp" },
+      handL: { at: handAt, pose: isOpen ? "open" : "collar" },
+      handR: null,
       torn: lerp(0.75, 0.85, slipU),
       slip: lerp(0.02, 0.14, slipU),
       expr: "frightened",
       headOpts: { yaw: 14, pitch: 8 },
     });
-    const kn = j.at.knot ?? [540, 1340];
-    const zoomedJack = T(kn[0] + 10, kn[1] + 55, 1.9, j.svg, 435, 960);
-    const handSvg = openingLeftHand30(415, 910, uF, uT, pullBack, tremor);
+    const kn = j.at.knot ?? [558, 1293];
+    const jackSvg = j.shirt + j.collarBehind + j.opening + cleanCollarTie30A(j.tie) + j.collarFront + j.head + j.handsSvg;
+    const zoomedJack = T(kn[0] + 10, kn[1] + 55, 1.9, jackSvg, 435, 960);
     const cam = { s: lerp(1, 1.05, sm(0, fDur, s)), cx: 480, cy: 940, rot: lerp(0, 2.5, slipU), moves: true };
     if (x.finish) {
       x.finish.cam = cam;
       x.finish.tv = [];
       x.finish.tvLight = { from: [1100, 1300], a: tvA };
     }
-    return wrapCam(cam, T(540, 960, 1.35, allRoom(R)) + zoomedJack + handSvg + (R.light ?? ""));
+    return wrapCam(cam, T(540, 960, 1.35, allRoom(R)) + zoomedJack + (R.light ?? ""));
   }
 
-  // Framing B (HIS OWN EYES): both hands tie ONE closed loop on her neck; tips 0 -> 12; shadow slips; darkness closes in
+  // Framing B (HIS OWN EYES): both hands tie ONE closed loop on her neck (loop waits for P-2); tips 0 -> 12; edge darkness closes in
   const l0 = at("loop30");
   const u = clamp((s - l0) / Math.max(0.4, fDur - l0));
   const cross = sm(0.0, 0.35, u);
@@ -703,7 +659,7 @@ function drawShot30(t, x, s, at) {
   });
   const h = nellHead({ ...nhState(s), past: (dt) => nhState(Math.max(0, s - dt)) });
   const loopSvg = tiedLoop30(u, atR, atL, t);
-  const { shadowSvg, darkSvg } = headShadowAndDark30(u);
+  const darkSvg = edgeDark30(u);
   const handR = povHand("R", atR, rotR, 860);
   const handL = povHand("L", atL, rotL, 860);
 
@@ -715,7 +671,7 @@ function drawShot30(t, x, s, at) {
     x.finish.tv = [];
     x.finish.tvLight = { from: [1100, 1300], a: tvA };
   }
-  const scene = T(540, 1150, 1.25, allRoom(R)) + h.back + h.front + shadowSvg + loopSvg + handR + handL + (R.light ?? "") + darkSvg;
+  const scene = T(540, 1150, 1.25, allRoom(R)) + h.back + h.front + loopSvg + handR + handL + (R.light ?? "") + darkSvg;
   return wrapCam(cam, scene);
 }
 
