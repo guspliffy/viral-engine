@@ -231,7 +231,8 @@ export function neckPoints(o = {}) {
 // places its own head calls logHead() once per head drawn, in ITS OWN units, with k = screen px per unit (1 = already px):
 //   logHead({ owner: "mama", head: [x, y] (the head's origin), rot (deg, 0 = upright, + = clockwise on screen), headH, headW (head height / width,
 //             same units), jaw: [x, y] (where the neck enters the head), neckTop: [x, y], neckBase: [x, y], k, view: 'front' | 'side' | 'back',
-//             hidden (the neck is covered by a collar / hair / hood on purpose: no neck length is judged) })
+//             hidden (the neck is covered by a collar / hair / hood on purpose: no neck length is judged),
+//             o: [x, y] (screen point of the rig's 0,0 when k is not 1; legcheck's LEGLESS needs it), creature: true (LEGLESS leaves it out) })
 export function logHead(e) {
   const L = globalThis.__HEADLOG;
   if (!Array.isArray(L)) return null;

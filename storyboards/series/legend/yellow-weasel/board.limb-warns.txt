@@ -15,3 +15,18 @@ intended S05 HAND_SIZE * paws, not hands: yesterday it had none
 intended * NO_LEGS * nobody walks in this film; the few standing legs are under long coats or seen in wide shots, looked at by eye
 intended S07 ELBOW_FLIP gran.c the coughing hand comes up from the hip: the elbow stays outside, the swing passes the straight arm
 intended S21 ARM_POP gran.c a sudden cough, the fist jumps to the mouth in two frames
+# LEGLESS (legcheck, 29 Dec 2026, after the delivery). Coats end in the picture with nothing under them; Jonny: "in this video its okay and it can stay like this"
+intended S02 LEGLESS tailor  coat ends in the picture, Jonny lets it stay in this film
+intended S07 LEGLESS *  coats end in the picture, Jonny lets it stay in this film
+intended S09 LEGLESS *  coats end in the picture, Jonny lets it stay in this film
+intended S10 LEGLESS mei  close picture, her coat runs out of the frame
+intended S12 LEGLESS *  coats end in the picture, Jonny lets it stay in this film
+intended S14 LEGLESS *  coats end in the picture, Jonny lets it stay in this film
+intended S16 LEGLESS mei  trousers and shoes are drawn, the rig does not log them
+intended S20 LEGLESS *  coats end in the picture, Jonny lets it stay in this film
+intended S21 LEGLESS *  coats end in the picture, Jonny lets it stay in this film
+intended S22 LEGLESS *  trousers and shoes are drawn, the rig does not log them
+intended S23 LEGLESS tailor  coat ends in the picture, Jonny lets it stay in this film
+intended S24 LEGLESS *  trousers and shoes are drawn, the rig does not log them
+intended S25 LEGLESS gran  the long coat ends on the snow, Jonny lets it stay in this film
+intended S26 LEGLESS gran  she stands behind the window wall
