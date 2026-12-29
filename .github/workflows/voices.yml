@@ -124,6 +124,7 @@ jobs:
           PYTHONUTF8: "1"
           LINES_PATH: ${{ needs.plan.outputs.lines_path }}
           SHARD_IDS: ${{ matrix.s.ids }}
+          SLOW_S: ${{ startsWith(matrix.s.i, 'again') && '0' || '150' }}   # a runner this slow (seconds a reading) stops after its first take
         run: |
           read -r -a IDS <<< "$SHARD_IDS"
           engine/voice/.venv-vox/bin/python tools/svg2d/read-lines.py "$LINES_PATH" out/voices "${IDS[@]}"
@@ -139,7 +140,7 @@ jobs:
 
   # A runner can be so slow that it stops before its last takes (The Fox Sister, 28 Dec 2026: four of ten runners, 25 of 101 takes; two
   # lines were left without any take, and the second run by hand cost half an hour). What is missing is read once more, on new runners,
-  # few takes each. Skipped when nothing is missing.
+  # few takes each. A slow runner says so after its first take (SLOW_S), so this starts after minutes, not after 38. Skipped when nothing is missing.
   missing:
     needs: [plan, synth]
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.synth.result != 'success' }}
