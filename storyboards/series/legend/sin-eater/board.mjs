@@ -66,7 +66,9 @@ const KEY = /^(bad|mama|home|sin-eater|voice|black|stays|dog|dead|twice|eat|sixp
 const OPT = { key: KEY, keyColor: "#ffc23c", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
 const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, ...TIM.shots.flatMap((q) => [q.t0, ...(q.framings ?? []).map((f) => f[1])]).filter((v) => v >= LINE[ORDER[i]].end - 0.06));
-const lineAt = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; if (t >= ln.at - 0.04 && t < holdEnd(i)) k = ln; }); return k; };
+// a voice that starts just before the cut (L02 over his eye): its words come with their own picture
+const EARLY = Object.fromEntries(ORDER.map((id) => [id, TIM.shots.map((q) => q.t0).find((v) => v > LINE[id].at && v < LINE[id].at + 0.5)]).filter((q) => q[1]));
+const lineAt = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; if (t >= Math.max(ln.at - 0.04, EARLY[id] ?? 0) && t < holdEnd(i)) k = ln; }); return k; };
 function phraseAt(t) { const ln = lineAt(t); if (!ln) return null; const u = t - ln.at; let pi = -1; for (let i = 0; i < ln.phrases.length; i++) if (u >= ln.phrases[i].at - 0.04) pi = i; return pi < 0 ? null : { ln, u, pi }; }
 function capBox(ph, y) {
   const ws = ph.ws.map((q) => q[0]), len = (a) => a.join(" ").length; let k = ws.length;

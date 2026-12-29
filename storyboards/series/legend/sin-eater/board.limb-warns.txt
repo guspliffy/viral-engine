@@ -3,7 +3,6 @@ intended * ARM_SHORT * the look: big heads on lean bodies; arms measured against
 intended * ARM_RATIO * forearm or upper arm points at the viewer (table, hug, raised arms), looked at: elbow and cuff sit right
 intended * HAND_SIZE tess* a child's small hands
 intended S01 ELBOW_UP eater* he hunches over the loaf, elbows up beside his ears
-intended S01 HAND_EDGE eater.R his right wrist sits at the picture edge, the sleeve shows above it
 intended S04 WRIST_BEND tess.R she lays her palm up to his chin
 intended S05 ARM_POP eater* his hands fly up over his mouth (hit clap5)
 intended S05 HAND_POP eater* his hands fly up over his mouth (hit clap5)
