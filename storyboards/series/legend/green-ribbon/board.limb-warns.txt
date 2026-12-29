@@ -1,0 +1,27 @@
+# Looked at on stills at full size and on 0.2 s strips of the whole film (29 Dec 2026).
+intended * CUFF_GAP jack.R#0 his sleeves are rolled to the elbow: the gate measures hand to sleeve edge, the bare forearm between them is drawn
+intended * CUFF_GAP jack.L#0 same: rolled sleeve, bare forearm drawn in one piece with the hand
+intended * CUFF_GAP jack.R#1 same, second layer of the same arm
+intended * CUFF_GAP jack.L#1 same, second layer of the same arm
+intended * HAND_SIZE * small simple hands are the approved design (Jonny, look lock 28 Dec)
+intended S06 CROSS nell.R#0 she reaches across to his knot with both hands
+intended S06 ARM_SHORT * arms bent towards his knot, clean from sleeve to hand
+intended S08 ARM_LONG nell.L#0 the lunge as painted in k2: arms stretched to their full length at his tie
+intended S08 ARM_SHORT * first picture of the leap: arms come towards us
+intended S09 ARM_SHORT jack.R#0 arm bent at the knot, elbow outside the picture
+intended S12 WRIST_BEND * her hands lie flat under her jaw from outside, as in k3
+intended S12 ARM_SHORT * lifting: forearms come towards us for four pictures
+intended S15 ARM_SHORT nell.R#0 1.9 at a limit of 1.9, arm hangs
+intended S18 ARM_SHORT nell.R#0 her body lies behind the armchair, only the foot is seen
+intended S18 WRIST_BEND jack.L#0 his fist closed at his own knot, seen small, clean
+intended S23 ARM_SHORT jack.L#0 arm bent at the knot
+intended S23 HAND_IN_FACE nell.R#0 headless body behind him reaches for his head: story
+intended S27 ARM_SHORT nell.L#0 arm goes behind the back of the chair
+intended S28 ARM_SHORT nell.R#0 hangs, seen from above
+intended S31 CROSS jack.R#0 both fists go to his own collar
+intended S34 ARM_SHORT nell.L#0 bent arm at his knot, second pull
+intended S15 LEG_SHORT nell.L#0 her feet lie in the dark lid at the lower edge
+intended S15 LEG_POP nell.R#0 foot hidden behind skirt and lid, nothing of it is seen
+intended S23 LEG_SHORT * she sinks onto her knees, the skirt covers the legs
+intended S27 ARM_POP nell.R#0 60.06 at a limit of 60: the first pull at his tie, wanted jerk
+intended S30 HAND_EDGE jack.L#1 his own hands seen with his own eyes: forearm leaves the picture at the lower right

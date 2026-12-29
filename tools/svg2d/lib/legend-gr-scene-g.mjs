@@ -554,19 +554,17 @@ function drawShot30(t, x, s, at) {
   if (x.framing === "A") {
     // Close (1.9x on the green knot, k=620): body's own handL ("collar" at knot -> "open" at letgo30, then sinks cleanly out of the picture)
     const lg = at("letgo30");
-    const isOpen = s >= lg;
     const uRaw = clamp((s - lg) / Math.max(0.1, fDur - lg));
     const sinkU = 0.35 * uRaw + 0.65 * sm(0, 1, uRaw);
     const slipU = sm(lg + 0.25, fDur, s);
     const tremor = [Math.sin(s * 42) * 2.2 * (0.4 + 0.6 * sinkU), Math.cos(s * 53) * 1.8 * (0.4 + 0.6 * sinkU)];
-    const handAt = isOpen
-      ? [lerp(645, 735, sinkU) + tremor[0], lerp(1365, 1855, sinkU) + tremor[1]]
-      : [625 + tremor[0], 1300 + tremor[1]];
+    // One pose for the whole picture (collar -> open jumped at the elbow): the opening hand still lies on the knot, then sinks
+    const handAt = [lerp(612, 745, sinkU) + tremor[0], lerp(1318, 1905, sinkU) + tremor[1]];
 
     const j = drawTieAndHead({
       x: 540, y: 2350 - 4 * Math.sin(s * 3.1), k: 620,
       pose: "stand", mode: "tv", yaw: 4,
-      handL: { at: handAt, pose: isOpen ? "open" : "collar" },
+      handL: { at: handAt, pose: "open" },
       handR: null,
       torn: lerp(0.75, 0.85, slipU),
       slip: lerp(0.02, 0.14, slipU),
