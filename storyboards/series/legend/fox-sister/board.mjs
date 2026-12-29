@@ -1,6 +1,6 @@
 // The Fox Sister (Yeou nui, Korea), board core (28 Dec 2026), from Yuki-onna's. Times are 1x board seconds (timing.json; posted = 1x / 1.08).
 // draw(shot, t, x) of the two scene libs draws and moves every shot. Kit x = { shot, t0, t1, d, s (seconds since the shot's start), framing, f0, f1, talk(id, t), word(id, n), voEnd(id), LINE, cue }.
-// The board does resetIds, mood, vignette, grain, captions. Framing BLACK of shot 26 = black.
+// The board does resetIds, mood, vignette, grain, captions.
 import { readFileSync, existsSync } from "node:fs";
 import * as TL from "../../../../tools/svg2d/lib/legend-fs-look.mjs";
 import { align, phrases, captionSvg, capGroups } from "../../../../tools/svg2d/lib/captions.mjs";
@@ -53,8 +53,9 @@ const word = (id, n) => { const ln = LINE[id]; if (!ln) return null; const i = t
 // ---------------------------------------------------------------- scenes
 import * as SA from "../../../../tools/svg2d/lib/legend-fs-scene-a.mjs";   // literal imports: the render snapshot follows only these
 import * as SB from "../../../../tools/svg2d/lib/legend-fs-scene-b.mjs";
+import * as SO from "../../../../tools/svg2d/lib/legend-fs-opening.mjs";
 const DRAW = {};
-for (const m of [SA, SB]) for (const n of m.HAS) DRAW[n] = (t, x) => m.draw(n, t, x);
+for (const m of [SO, SA, SB]) for (const n of m.HAS) DRAW[n] = (t, x) => m.draw(n, t, x);
 const SH = Object.fromEntries(TIM.shots.map((s) => [s.shot, s]));
 const ALL = TIM.shots.map((s, i) => ({ id: "S" + String(s.shot).padStart(2, "0"), n: s.shot, at: s.t0, end: i === TIM.shots.length - 1 ? TIM.end : s.t1 }));
 export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
@@ -94,7 +95,6 @@ export function kitAt(time) {
 }
 function body(time) {
   const t = Math.min(time, DUR - 1e-6), s = shotAt(t), x = kitAt(time), head = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
-  if (x.framing === "BLACK") return { pic: `${head}<rect width="${W}" height="${H}" fill="#000"/>`, shot: s.id, n: s.n };
   TL.resetIds(); TL.mood(x.mood, x.moodB, x.moodU);
   const f = DRAW[s.n];
   const inner = f ? f(t, x) + TL.vignette() + TL.grain(s.n)
