@@ -1,0 +1,70 @@
+{
+ "_about": "voice run 2: L28 and L30 again, inside longer sentences",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "M": {
+   "cast": "mother"
+  },
+  "J": {
+   "cast": "boy"
+  },
+  "F": {
+   "cast": "father"
+  },
+  "A": {
+   "cast": "mother-2-loud"
+  }
+ },
+ "lines": [
+  [
+   "L128",
+   "J",
+   "You closed it with your thumb. And her eye? What about her eye?",
+   ""
+  ],
+  [
+   "L228",
+   "J",
+   "So you kept your word. And her eye? Tell me.",
+   ""
+  ],
+  [
+   "L328",
+   "J",
+   "They all knew. And her eye? Who did that?",
+   ""
+  ],
+  [
+   "L428",
+   "J",
+   "You told nobody. And her eye? I want to know.",
+   ""
+  ],
+  [
+   "L530",
+   "N",
+   "And that night, she could reach him.",
+   ""
+  ],
+  [
+   "L630",
+   "N",
+   "There was only one step left. And that night, she could reach him.",
+   ""
+  ],
+  [
+   "L730",
+   "N",
+   "He had nowhere left to stand. And that night, she could reach him.",
+   ""
+  ],
+  [
+   "L830",
+   "N",
+   "And that night... she could reach him.",
+   ""
+  ]
+ ]
+}

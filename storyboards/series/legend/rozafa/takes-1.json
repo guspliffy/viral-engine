@@ -1,0 +1,688 @@
+{
+"_about": "voice run 1: L<take><line>; 5-6 = the line inside a longer sentence",
+"voices": {
+"N": {
+"cast": "narrator"
+},
+"M": {
+"cast": "mother"
+},
+"J": {
+"cast": "boy"
+},
+"F": {
+"cast": "father"
+},
+"A": {
+"cast": "mother-2-loud"
+}
+},
+"lines": [
+[
+"L101",
+"N",
+"Every night, his mother reaches out of the wall.",
+""
+],
+[
+"L201",
+"N",
+"Every night, his mother reaches out of the wall.",
+""
+],
+[
+"L102",
+"M",
+"Is your father home?",
+""
+],
+[
+"L202",
+"M",
+"Is your father home?",
+""
+],
+[
+"L302",
+"M",
+"Is your father home?",
+""
+],
+[
+"L402",
+"M",
+"Is your father home?",
+""
+],
+[
+"L103",
+"J",
+"No.",
+""
+],
+[
+"L104",
+"M",
+"Then why is his chair warm?",
+""
+],
+[
+"L204",
+"M",
+"Then why is his chair warm?",
+""
+],
+[
+"L304",
+"M",
+"Then why is his chair warm?",
+""
+],
+[
+"L105",
+"J",
+"I sat there.",
+""
+],
+[
+"L205",
+"J",
+"I sat there.",
+""
+],
+[
+"L305",
+"J",
+"I sat there.",
+""
+],
+[
+"L106",
+"N",
+"By day, she was stone. But every morning, her arm lay one step further into the room.",
+""
+],
+[
+"L206",
+"N",
+"By day, she was stone. But every morning, her arm lay one step further into the room.",
+""
+],
+[
+"L107",
+"F",
+"I won't leave you alone with her, Luan. Just never tell her I'm here.",
+""
+],
+[
+"L207",
+"F",
+"I won't leave you alone with her, Luan. Just never tell her I'm here.",
+""
+],
+[
+"L307",
+"F",
+"I won't leave you alone with her, Luan. Just never tell her I'm here.",
+""
+],
+[
+"L108",
+"N",
+"And every evening, his uncles locked the door. If Luan slept anywhere else, the castle came down.",
+""
+],
+[
+"L208",
+"N",
+"And every evening, his uncles locked the door. If Luan slept anywhere else, the castle came down.",
+""
+],
+[
+"L110",
+"J",
+"No.",
+""
+],
+[
+"L111",
+"M",
+"Then who is breathing?",
+""
+],
+[
+"L211",
+"M",
+"Then who is breathing?",
+""
+],
+[
+"L311",
+"M",
+"Then who is breathing?",
+""
+],
+[
+"L112",
+"J",
+"Me.",
+""
+],
+[
+"L113",
+"M",
+"Hold your breath, my love.",
+""
+],
+[
+"L213",
+"M",
+"Hold your breath, my love.",
+""
+],
+[
+"L313",
+"M",
+"Hold your breath, my love.",
+""
+],
+[
+"L114",
+"N",
+"Father had no air left.",
+""
+],
+[
+"L214",
+"N",
+"Father had no air left.",
+""
+],
+[
+"L115",
+"M",
+"Tomorrow, then.",
+""
+],
+[
+"L116",
+"J",
+"Can't you see me?",
+""
+],
+[
+"L216",
+"J",
+"Can't you see me?",
+""
+],
+[
+"L316",
+"J",
+"Can't you see me?",
+""
+],
+[
+"L117",
+"M",
+"They left me a hole for my eye. Somebody closed it.",
+""
+],
+[
+"L217",
+"M",
+"They left me a hole for my eye. Somebody closed it.",
+""
+],
+[
+"L317",
+"M",
+"They left me a hole for my eye. Somebody closed it.",
+""
+],
+[
+"L118",
+"J",
+"Who?",
+""
+],
+[
+"L119",
+"M",
+"Ask your father.",
+""
+],
+[
+"L219",
+"M",
+"Ask your father.",
+""
+],
+[
+"L319",
+"M",
+"Ask your father.",
+""
+],
+[
+"L120",
+"N",
+"At dawn, his aunt came to scrape the wall. In Shkodër, Albania, mothers did that when they had no milk. They said the wall still had hers.",
+""
+],
+[
+"L220",
+"N",
+"At dawn, his aunt came to scrape the wall. In Shkodra, Albania, mothers did that when they had no milk. They said the wall still had hers.",
+""
+],
+[
+"L121",
+"M",
+"You knew.",
+""
+],
+[
+"L122",
+"A",
+"The castle fell down every night, until they put a wife inside!",
+""
+],
+[
+"L222",
+"A",
+"The castle fell down every night, until they put a wife inside!",
+""
+],
+[
+"L322",
+"A",
+"The castle fell down every night, until they put a wife inside!",
+""
+],
+[
+"L123",
+"A",
+"Whichever wife brought the lunch! My husband warned me!",
+""
+],
+[
+"L223",
+"A",
+"Whichever wife brought the lunch! My husband warned me!",
+""
+],
+[
+"L323",
+"A",
+"Whichever wife brought the lunch! My husband warned me!",
+""
+],
+[
+"L124",
+"M",
+"Mine didn't.",
+""
+],
+[
+"L125",
+"N",
+"Father saw her coming up the hill. He only had to shout.",
+""
+],
+[
+"L225",
+"N",
+"Father saw her coming up the hill. He only had to shout.",
+""
+],
+[
+"L126",
+"J",
+"You let her come.",
+""
+],
+[
+"L226",
+"J",
+"You let her come.",
+""
+],
+[
+"L326",
+"J",
+"You let her come.",
+""
+],
+[
+"L127",
+"F",
+"We swore to tell nobody. I kept my word.",
+""
+],
+[
+"L227",
+"F",
+"We swore to tell nobody. I kept my word.",
+""
+],
+[
+"L327",
+"F",
+"We swore to tell nobody. I kept my word.",
+""
+],
+[
+"L128",
+"J",
+"And her eye?",
+""
+],
+[
+"L228",
+"J",
+"And her eye?",
+""
+],
+[
+"L328",
+"J",
+"And her eye?",
+""
+],
+[
+"L129",
+"F",
+"She wouldn't stop looking at me.",
+""
+],
+[
+"L229",
+"F",
+"She wouldn't stop looking at me.",
+""
+],
+[
+"L329",
+"F",
+"She wouldn't stop looking at me.",
+""
+],
+[
+"L130",
+"N",
+"And that night, she could reach him.",
+""
+],
+[
+"L230",
+"N",
+"And that night, she could reach him.",
+""
+],
+[
+"L131",
+"N",
+"She had never seen how big her boy was.",
+""
+],
+[
+"L231",
+"N",
+"She had never seen how big her boy was.",
+""
+],
+[
+"L132",
+"J",
+"It's me.",
+""
+],
+[
+"L134",
+"J",
+"Yes.",
+""
+],
+[
+"L501",
+"J",
+"Please don't. No. He went away.",
+""
+],
+[
+"L601",
+"J",
+"Please don't. No. He went away.",
+""
+],
+[
+"L502",
+"J",
+"I'm all alone here. No. No, he isn't.",
+""
+],
+[
+"L602",
+"J",
+"I'm all alone here. No. No, he isn't.",
+""
+],
+[
+"L503",
+"J",
+"Who's breathing? Me. It's only me.",
+""
+],
+[
+"L603",
+"J",
+"Who's breathing? Me. It's only me.",
+""
+],
+[
+"L504",
+"J",
+"Is it him? Me. That was just me.",
+""
+],
+[
+"L604",
+"J",
+"Is it him? Me. That was just me.",
+""
+],
+[
+"L505",
+"J",
+"He said it was somebody. Who? Who was it?",
+""
+],
+[
+"L605",
+"J",
+"He said it was somebody. Who? Who was it?",
+""
+],
+[
+"L506",
+"J",
+"Somebody closed your eye? Who? Tell me.",
+""
+],
+[
+"L606",
+"J",
+"Somebody closed your eye? Who? Tell me.",
+""
+],
+[
+"L507",
+"J",
+"Don't be scared, Mama. It's me. It's Luan.",
+""
+],
+[
+"L607",
+"J",
+"Don't be scared, Mama. It's me. It's Luan.",
+""
+],
+[
+"L508",
+"J",
+"Look, Mama. Look at me. It's me. I'm here.",
+""
+],
+[
+"L608",
+"J",
+"Look, Mama. Look at me. It's me. I'm here.",
+""
+],
+[
+"L509",
+"J",
+"I won't lie to you again. Yes. He's home.",
+""
+],
+[
+"L609",
+"J",
+"I won't lie to you again. Yes. He's home.",
+""
+],
+[
+"L510",
+"J",
+"You asked me every night. Yes. He is right here.",
+""
+],
+[
+"L610",
+"J",
+"You asked me every night. Yes. He is right here.",
+""
+],
+[
+"L511",
+"M",
+"It's almost light. Tomorrow, then. Sleep now, my love.",
+""
+],
+[
+"L611",
+"M",
+"It's almost light. Tomorrow, then. Sleep now, my love.",
+""
+],
+[
+"L512",
+"M",
+"You held my little boy that day. You knew. You all knew.",
+""
+],
+[
+"L612",
+"M",
+"You held my little boy that day. You knew. You all knew.",
+""
+],
+[
+"L513",
+"M",
+"Your husband told you. You knew. And you said nothing.",
+""
+],
+[
+"L613",
+"M",
+"Your husband told you. You knew. And you said nothing.",
+""
+],
+[
+"L514",
+"M",
+"Yours told you to stay home. Mine didn't. He never said a word.",
+""
+],
+[
+"L614",
+"M",
+"Yours told you to stay home. Mine didn't. He never said a word.",
+""
+],
+[
+"L515",
+"M",
+"Your husband warned you. Mine didn't. Did he?",
+""
+],
+[
+"L615",
+"M",
+"Your husband warned you. Mine didn't. Did he?",
+""
+],
+[
+"L516",
+"M",
+"Come here, sweetheart. Is your father home? I only want to know.",
+""
+],
+[
+"L616",
+"M",
+"Come here, sweetheart. Is your father home? I only want to know.",
+""
+],
+[
+"L517",
+"M",
+"You're so warm tonight. Is your father home? Tell me, my love.",
+""
+],
+[
+"L617",
+"M",
+"You're so warm tonight. Is your father home? Tell me, my love.",
+""
+],
+[
+"L518",
+"F",
+"She was still alive in there. She wouldn't stop looking at me. I couldn't bear it.",
+""
+],
+[
+"L618",
+"F",
+"She was still alive in there. She wouldn't stop looking at me. I couldn't bear it.",
+""
+],
+[
+"L519",
+"J",
+"I waited for you every night. Can't you see me? I'm right here.",
+""
+],
+[
+"L619",
+"J",
+"I waited for you every night. Can't you see me? I'm right here.",
+""
+],
+[
+"L520",
+"J",
+"You saw her. You let her come. You didn't say anything.",
+""
+],
+[
+"L620",
+"J",
+"You saw her. You let her come. You didn't say anything.",
+""
+]
+]
+}
