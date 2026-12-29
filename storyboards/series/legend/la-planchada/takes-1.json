@@ -1,0 +1,733 @@
+{
+"_about": "takes L<take><line> (1, 2); L5nn/L6nn = short lines inside a longer sentence, cut out by qa/pickvoices.py",
+"voices": {
+"N": {
+"cast": "narrator"
+},
+"P": {
+"cast": "mother"
+},
+"L": {
+"cast": "young-woman"
+},
+"A": {
+"cast": "grandpa"
+},
+"B": {
+"cast": "father"
+},
+"C": {
+"cast": "grandma"
+}
+},
+"lines": [
+[
+"L101",
+"P",
+"Has anyone taken care of you?",
+""
+],
+[
+"L201",
+"P",
+"Has anyone taken care of you?",
+""
+],
+[
+"L102",
+"N",
+"Say no, and she will.",
+""
+],
+[
+"L202",
+"N",
+"Say no, and she will.",
+""
+],
+[
+"L103",
+"A",
+"No. I rang all night.",
+""
+],
+[
+"L203",
+"A",
+"No. I rang all night.",
+""
+],
+[
+"L104",
+"P",
+"Then I will.",
+""
+],
+[
+"L204",
+"P",
+"Then I will.",
+""
+],
+[
+"L105",
+"N",
+"When she let go, the bed was made without a single crease.",
+""
+],
+[
+"L205",
+"N",
+"When she let go, the bed was made without a single crease.",
+""
+],
+[
+"L106",
+"N",
+"He was still in it.",
+""
+],
+[
+"L206",
+"N",
+"He was still in it.",
+""
+],
+[
+"L107",
+"N",
+"In Mexico, they say she's the kindest nurse you'll ever meet.",
+""
+],
+[
+"L207",
+"N",
+"In Mexico, they say she's the kindest nurse you'll ever meet.",
+""
+],
+[
+"L108",
+"N",
+"La Planchada. The ironed one.",
+""
+],
+[
+"L208",
+"N",
+"La Planchada. The ironed one.",
+""
+],
+[
+"L109",
+"N",
+"It was the silence that woke Lucía.",
+""
+],
+[
+"L209",
+"N",
+"It was the silence that woke Lucía.",
+""
+],
+[
+"L110",
+"N",
+"Her third night in a row. Just five minutes, she had told herself.",
+""
+],
+[
+"L210",
+"N",
+"Her third night in a row. Just five minutes, she had told herself.",
+""
+],
+[
+"L111",
+"P",
+"Has anyone taken care of you?",
+""
+],
+[
+"L211",
+"P",
+"Has anyone taken care of you?",
+""
+],
+[
+"L112",
+"B",
+"Yes.",
+""
+],
+[
+"L212",
+"B",
+"Yes.",
+""
+],
+[
+"L113",
+"P",
+"Who?",
+""
+],
+[
+"L213",
+"P",
+"Who?",
+""
+],
+[
+"L114",
+"B",
+"The... the doctor.",
+""
+],
+[
+"L214",
+"B",
+"The... the doctor.",
+""
+],
+[
+"L115",
+"N",
+"A doctor had promised to marry her. He married someone else.",
+""
+],
+[
+"L215",
+"N",
+"A doctor had promised to marry her. He married someone else.",
+""
+],
+[
+"L116",
+"N",
+"She stopped hearing the bells. And her patients died waiting.",
+""
+],
+[
+"L216",
+"N",
+"She stopped hearing the bells. And her patients died waiting.",
+""
+],
+[
+"L117",
+"P",
+"The doctor went home.",
+""
+],
+[
+"L217",
+"P",
+"The doctor went home.",
+""
+],
+[
+"L118",
+"N",
+"Lucía could have run. But three beds were still breathing.",
+""
+],
+[
+"L218",
+"N",
+"Lucía could have run. But three beds were still breathing.",
+""
+],
+[
+"L119",
+"N",
+"And only a true name could save them.",
+""
+],
+[
+"L219",
+"N",
+"And only a true name could save them.",
+""
+],
+[
+"L120",
+"L",
+"I'm here. I'm here.",
+""
+],
+[
+"L220",
+"L",
+"I'm here. I'm here.",
+""
+],
+[
+"L121",
+"P",
+"Has anyone taken care of you?",
+""
+],
+[
+"L221",
+"P",
+"Has anyone taken care of you?",
+""
+],
+[
+"L122",
+"C",
+"Yes.",
+""
+],
+[
+"L222",
+"C",
+"Yes.",
+""
+],
+[
+"L123",
+"P",
+"Who?",
+""
+],
+[
+"L223",
+"P",
+"Who?",
+""
+],
+[
+"L124",
+"C",
+"Lucía.",
+""
+],
+[
+"L224",
+"C",
+"Lucía.",
+""
+],
+[
+"L125",
+"P",
+"Lucía. Bed one rang for you all night.",
+""
+],
+[
+"L225",
+"P",
+"Lucía. Bed one rang for you all night.",
+""
+],
+[
+"L126",
+"N",
+"Every patient she saved gave away her name.",
+""
+],
+[
+"L226",
+"N",
+"Every patient she saved gave away her name.",
+""
+],
+[
+"L127",
+"N",
+"Bed four couldn't speak. So Lucía answered for him.",
+""
+],
+[
+"L227",
+"N",
+"Bed four couldn't speak. So Lucía answered for him.",
+""
+],
+[
+"L128",
+"P",
+"Anyone?",
+""
+],
+[
+"L228",
+"P",
+"Anyone?",
+""
+],
+[
+"L129",
+"L",
+"Yes.",
+""
+],
+[
+"L229",
+"L",
+"Yes.",
+""
+],
+[
+"L130",
+"P",
+"Who?",
+""
+],
+[
+"L230",
+"P",
+"Who?",
+""
+],
+[
+"L131",
+"N",
+"He only wanted to thank her. So he pointed under the bed.",
+""
+],
+[
+"L231",
+"N",
+"He only wanted to thank her. So he pointed under the bed.",
+""
+],
+[
+"L132",
+"P",
+"Where is Lucía?",
+""
+],
+[
+"L232",
+"P",
+"Where is Lucía?",
+""
+],
+[
+"L133",
+"N",
+"They didn't tell her. But they all looked at the last bed.",
+""
+],
+[
+"L233",
+"N",
+"They didn't tell her. But they all looked at the last bed.",
+""
+],
+[
+"L134",
+"P",
+"Has anyone taken care of you?",
+""
+],
+[
+"L234",
+"P",
+"Has anyone taken care of you?",
+""
+],
+[
+"L135",
+"L",
+"Yes.",
+""
+],
+[
+"L235",
+"L",
+"Yes.",
+""
+],
+[
+"L136",
+"P",
+"Who?",
+""
+],
+[
+"L236",
+"P",
+"Who?",
+""
+],
+[
+"L137",
+"L",
+"Lucía.",
+""
+],
+[
+"L237",
+"L",
+"Lucía.",
+""
+],
+[
+"L138",
+"P",
+"Lucía was asleep.",
+""
+],
+[
+"L238",
+"P",
+"Lucía was asleep.",
+""
+],
+[
+"L139",
+"N",
+"Everyone in that room could name her.",
+""
+],
+[
+"L239",
+"N",
+"Everyone in that room could name her.",
+""
+],
+[
+"L140",
+"P",
+"Who?",
+""
+],
+[
+"L240",
+"P",
+"Who?",
+""
+],
+[
+"L141",
+"A",
+"Nobody.",
+""
+],
+[
+"L241",
+"A",
+"Nobody.",
+""
+],
+[
+"L142",
+"P",
+"Then I will.",
+""
+],
+[
+"L242",
+"P",
+"Then I will.",
+""
+],
+[
+"L501",
+"P",
+"Somebody came to you. Who? I would like to know.",
+""
+],
+[
+"L601",
+"P",
+"Somebody came to you. Who? I would like to know.",
+""
+],
+[
+"L502",
+"P",
+"Oh, good. Who? Tell me, sweetheart. Who?",
+""
+],
+[
+"L602",
+"P",
+"Oh, good. Who? Tell me, sweetheart. Who?",
+""
+],
+[
+"L503",
+"P",
+"Yes? Who? Who was it?",
+""
+],
+[
+"L603",
+"P",
+"Yes? Who? Who was it?",
+""
+],
+[
+"L504",
+"P",
+"Nobody came? Then I will. Lie still, sweetheart.",
+""
+],
+[
+"L604",
+"P",
+"Nobody came? Then I will. Lie still, sweetheart.",
+""
+],
+[
+"L505",
+"P",
+"Oh, you poor man. Then I will. I always do.",
+""
+],
+[
+"L605",
+"P",
+"Oh, you poor man. Then I will. I always do.",
+""
+],
+[
+"L506",
+"P",
+"Has nobody been here? Anyone? Don't be afraid.",
+""
+],
+[
+"L606",
+"P",
+"Has nobody been here? Anyone? Don't be afraid.",
+""
+],
+[
+"L507",
+"P",
+"Tell me, sweetheart. Where is Lucía? I only want to help her.",
+""
+],
+[
+"L607",
+"P",
+"Tell me, sweetheart. Where is Lucía? I only want to help her.",
+""
+],
+[
+"L508",
+"P",
+"You were ringing. Lucía was asleep. I heard the bell.",
+""
+],
+[
+"L608",
+"P",
+"You were ringing. Lucía was asleep. I heard the bell.",
+""
+],
+[
+"L509",
+"L",
+"Please don't come closer. Yes. Yes, somebody did.",
+""
+],
+[
+"L609",
+"L",
+"Please don't come closer. Yes. Yes, somebody did.",
+""
+],
+[
+"L510",
+"L",
+"Is it my turn? Yes. Yes, of course.",
+""
+],
+[
+"L610",
+"L",
+"Is it my turn? Yes. Yes, of course.",
+""
+],
+[
+"L511",
+"L",
+"My name is Lucía. Lucía. That's me.",
+""
+],
+[
+"L611",
+"L",
+"My name is Lucía. Lucía. That's me.",
+""
+],
+[
+"L512",
+"C",
+"Oh, yes, dear. Yes. She gave me water. Lucía. She's a good girl.",
+""
+],
+[
+"L612",
+"C",
+"Oh, yes, dear. Yes. She gave me water. Lucía. She's a good girl.",
+""
+],
+[
+"L513",
+"C",
+"She held my hand. Lucía. Her name is Lucía.",
+""
+],
+[
+"L613",
+"C",
+"She held my hand. Lucía. Her name is Lucía.",
+""
+],
+[
+"L514",
+"B",
+"I don't need you. Yes. Of course they did.",
+""
+],
+[
+"L614",
+"B",
+"I don't need you. Yes. Of course they did.",
+""
+],
+[
+"L515",
+"B",
+"Who was it? The... the doctor. Yes, the doctor.",
+""
+],
+[
+"L615",
+"B",
+"Who was it? The... the doctor. Yes, the doctor.",
+""
+],
+[
+"L516",
+"A",
+"I rang all night long. Nobody. Nobody came.",
+""
+],
+[
+"L616",
+"A",
+"I rang all night long. Nobody. Nobody came.",
+""
+],
+[
+"L517",
+"A",
+"Who came to help me? Nobody. I was alone.",
+""
+],
+[
+"L617",
+"A",
+"Who came to help me? Nobody. I was alone.",
+""
+]
+]
+}
