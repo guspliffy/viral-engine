@@ -1,5 +1,5 @@
 // Self-test for tools/svg2d/armcheck.mjs: synthetic arms with known faults.  node tools/svg2d/armcheck-selftest.mjs
-import { judge, popJudge, flipJudge, frontal, popPartner } from "./armcheck.mjs";
+import { judge, popJudge, flipJudge, frontal, usualArm, armHeads, popPartner } from "./armcheck.mjs";
 const base = { k: 1, headH: 100, headW: 80, midX: 0, side: false, holding: false, shoulder: [40, 0], elbow: [50, 140], wrist: [60, 280], sleeveW: 50 };
 const kinds = (a) => judge({ ...base, ...a }).map((f) => f.kind).join(" ");
 const cases = [
@@ -35,5 +35,9 @@ for (const [t, cuts, want] of [[0.5, [], 0.5 + d], [1.95, [], 1.95 - d], [1, [1.
 const arm = (S, E, W, o) => ({ ...base, shoulder: S, elbow: E, wrist: W, ...o }), flip = (a, b) => flipJudge(a, b).map((f) => f.kind).join(" "), L = arm([0, 0], [-90, 100], [0, 200]), R = arm([0, 0], [90, 100], [0, 200]);
 for (const [name, a, b, want] of [["flip", L, R, "ELBOW_FLIP"], ["same side", L, arm([5, 0], [-80, 100], [10, 200]), ""], ["through straight", arm([0, 0], [-15, 100], [0, 200]), arm([0, 0], [15, 100], [0, 200]), ""],
   ["turning round", L, arm([200, 0], [290, 100], [200, 200]), ""], ["off frame", arm([0, 0], null, [0, 200], { edge: true }), R, ""], ["tiny figure", { ...L, k: 0.2 }, { ...R, k: 0.2 }, ""]]) { const got = flip(a, b); if (got !== want) { bad++; console.error(`FAIL: ${name} got "${got}", want "${want}"`); } }
+// what a figure's arms usually measure: needs 6 measured arms in 2 shots; bent moments don't pull it down
+const us = (h, ids) => usualArm(h.map((v, i) => ({ h: v, id: ids[i % ids.length] })));
+for (const [name, got, want] of [["usual", us([1.34, 1.34, 1.34, 1.34, .6, .7], ["a", "b"]), 1.34], ["too few", us([1.3, 1.3], ["a", "b"]), null], ["one shot", us([1, 1, 1, 1, 1, 1], ["a"]), null]]) if (got !== want) { bad++; console.error(`FAIL: usualArm ${name} got ${got}`); }
+if (armHeads({ shoulder: [0, 0], elbow: [0, 100], wrist: [0, 200], headH: 100 }) !== 2 || armHeads({ shoulder: [0, 0], elbow: [0, 100], wrist: [0, 200], headH: 100, creature: true }) !== null) { bad++; console.error("FAIL: armHeads"); }
 console.log(bad ? `armcheck selftest: ${bad} FAIL` : "armcheck selftest ok");
 process.exit(bad ? 1 : 0);
