@@ -5,6 +5,7 @@ intended S07 ARM_POP gran.c first frame of a new framing: the arm of the framing
 intended S07 HAND_POP gran.c same cut, not a movement
 intended S07 WRIST_BEND gran.c a fist hanging at the hip, seen from the thumb side
 intended S09 CROSS gran.L she reaches across to hold the child beside her
+intended S09 WRIST_BEND gran.* both hands lie over the child's shoulders from behind, looked at enlarged
 intended S25 CROSS gran.R both hands hold the scrap at her chest
 intended S04 HAND_EDGE weasel.R the hand is pressed on the glass, the arm comes from below the frame
 intended S09 HAND_EDGE * Grandma's hands on the child's arms, her grey sleeves come in from both sides
