@@ -5,7 +5,7 @@ import json, os, wave, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../..")
 SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-legend/rozafa/vo"; OUT = ROOT + "/out/legend-roz/vo"; os.makedirs(OUT, exist_ok=True)
-GAP = {"L06": [0.15, 0.32], "L08": [0.15, 0.4], "L27": [0.5]}
+GAP = {"L06": [0.15, 0.32], "L08": [0.15, 0.4], "L27": [0.5], "L30": [0.42]}
 # shot: (n, view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, d) | ("line", line, d) | ("after", line, s))])
 S = [
  (1, "BED", "night", 2.4, .3, [("L01", .08)], [("A", 0), ("B", ("word", "L01", 4, -.05))]),
