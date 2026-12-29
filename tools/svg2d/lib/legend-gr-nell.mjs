@@ -15,6 +15,13 @@
 //                           head { mode: "side" } falls into place by itself. She is drawn already tipped, as painted: no roomTip
 //                           "slump" (shot 28): sitting without her head, x, y = floor under her, k about 255; handL: [px, py] walks on its fingers: crawl = steps taken, any number,
 //                           crawlBy: [dx, dy] = way of the hand per step in px (default 15, 60 at k 255; move handL by the same); miss 0..1 = reaches out (.35), closes on nothing (.7), drops (1)
+//                           "road" (shots 25, 26 A): the wedding night, sitting on the wet road and bent over him, in soaked satin; x, y = road under her hip, painted 760, 1660 at k 240.
+//                           Her head lies on her shoulder beside the open neck by itself (tilt -48); with one hand { pose: "cheek" } she holds it upright on the neck.
+//                           Hands free, "pull" or "open" (painted: handL 467,1115, handR 450,1040; torn apart up to 330 px)
+//                           "portrait" (shot 10, the photo): alive, x, y = MIDDLE OF HER NECK, drawn down to 4 k below the chin; face "alive", tilt -6, yaw -10 by themselves; only head { yaw, tilt, talk } counts.
+//                           Its colours are fixed and ignore the mood of the room: toning the photo is up to the photo
+//          wear: "bride"    the soaked satin dress also for pose "stand", from the front and from the waist up (26 B: k 560, x 540, y 3670). wet 1..0 = soaked to dry, veil: false = without it.
+//                           Usual for 26 B: handR { pose: "cheek" }, handL { at, pose: "pull" }, ribbon: { scrap: 0..1 } = the short piece round her own neck, loose to pulled tight in handL (also on the road)
 //          handL, handR,    HER left (ring) and right hand: [px, py] or { at, pose: "open" | "pull" | "cup" | "limp", dir }, null = hangs by itself.
 //                           hands: [L, R] or { L, R } works too. "grip" = closed round his wrist, dir = direction of his forearm, only in pose "hug";
 //                           elsewhere it is drawn as "pull". Only in pose "stand" with the head on: "clasp" = both hands at the bow,
@@ -45,9 +52,9 @@ import * as body from "./legend-gr-nell/nell.mjs";
 import * as skull from "./legend-gr-nell/nell-head.mjs";
 import { nib } from "./legend-gr-nell/ink.mjs";
 
-export const POSES = ["stand", "kneelPull", "walk", "bend", "hug", "lunge", "slump"];
+export const POSES = ["stand", "kneelPull", "walk", "bend", "hug", "lunge", "slump", "road", "portrait"];
 export const HEAD_MODES = ["on", "side", "held", "off"];
-export const FACES = ["tender", "plead", "fear", "cry", "tired", "dead"];
+export const FACES = ["tender", "plead", "fear", "cry", "tired", "dead", "alive"];
 export const swing = body.swing;
 
 // ---- light of the room: her colours are the paintings' under "tv"; in another mood each is multiplied by what that mood does to its material
@@ -74,12 +81,12 @@ function relight(svg) {
 }
 const flatten = (svg, hex) => svg.replace(/(fill|stroke|stop-color)="(?!none)[^"]*"/g, `$1="${hex}"`).replace(/ (stop-|fill-|stroke-)?opacity="[^"]*"/g, "");
 // Every drawing gets its own ids, so that she can stand in a picture twice (mirror, wall shadow).
-function finish(layers, flat, tip) {
+function finish(layers, flat, tip, fixed) {
   const u = GR.uid("n");
   return layers.map((s) => {
     if (!s) return "";
     s = s.replace(/\bid="([^"]+)"/g, `id="$1${u}"`).replace(/url\(#([^)]+)\)/g, `url(#$1${u})`);
-    s = flat ? flatten(s, flat) : relight(s);
+    s = flat ? flatten(s, flat) : fixed ? s : relight(s);
     return tip ? `<g transform="rotate(${tip.join(" ")})">${s}</g>` : s;
   });
 }
@@ -96,7 +103,9 @@ function translate(o) {
   const head = { ...h, ...(h.swing ?? {}) }; delete head.swing;
   const roll = h.tilt ?? h.roll; if (roll != null) head.roll = roll;
   const light = { ...o.light, from: [o.light.from[0] - o.x, o.light.from[1] - o.y + 3 * o.k] };   // hers is a direction
-  return { ...o, light, handL: hand(o.handL ?? L, o.pose === "hug"), handR: hand(o.handR ?? R, o.pose === "hug"), head };
+  const bride = o.wear === "bride" || o.pose === "road" ? { dress: "satin", wet: o.wet ?? 1 } : o.pose === "portrait" ? { head: { ...head, face: "alive" } } : {};
+  if (bride.dress && !["stand", "road"].includes(o.pose)) throw new Error(`nell: the wedding dress is drawn for "stand" and "road", not for "${o.pose}"`);
+  return { ...o, light, handL: hand(o.handL ?? L, o.pose === "hug"), handR: hand(o.handR ?? R, o.pose === "hug"), head, ...bride };
 }
 const DEF = { x: 540, y: 1680, k: 220, yaw: 0, pose: "stand", light: { from: [120, 1520], a: .9 }, ribbon: {}, t: 0, owner: "nell" };
 const full = (o) => ({ ...DEF, ...o, light: { ...DEF.light, ...o.light } });
@@ -105,8 +114,8 @@ export function nell(o0 = {}) {
   const f = full(o0), o = translate(f);
   if (f.past) o.past = (s) => translate(full(f.past(s)));
   const n = body.nell(o), tip = f.roomTip ? [f.roomTip, f.x, f.y] : null, at = tip ? turned(n.at, tip) : n.at;
-  const [back, front, hands, head] = finish([n.back, n.front, n.hands, n.head], f.flat, tip);
-  if (!f.flat) log(o, at, f.owner);
+  const [back, front, hands, head] = finish([n.back, n.front, n.hands, n.head], f.flat, tip, f.pose === "portrait");
+  if (!f.flat && f.pose !== "portrait") log(o, at, f.owner);
   return { back, front, hands, head, svg: back + front + hands + head, miss: n.miss, handL: at.gripL, handR: at.gripR, collar: at.collar, chin: at.chin, eyes: [at.eyeL, at.eyeR], at };
 }
 function turned(at, [deg, x, y]) {
@@ -123,12 +132,13 @@ function log(o, at, owner) {
     // no cuff and no glove: the sleeve is rolled at the elbow, forearm and hand are one bare shape
     logArm({ owner: `${owner}.${s}`, shoulder: at["shoulder" + s], elbow: at["elbow" + s], wrist: W, headH: k, headW: .8 * k, handLen: size * k, sleeveW: .27 * k, midX: at.waist[0], side, under: d * sn > .02 || !!h?.behind, holding: fist, real: [1.3, 1.21] });
     logHand({ owner: `${owner}.${s}`, wrist: W, tip, grip: G, pose: fist ? "grip" : "open", headH: k, ...(h?.touch ? { touch: h.touch } : {}) });
-    if (["bend", "hug", "kneelPull", "lunge", "slump"].includes(o.pose)) continue;   // no leg to measure: skirt, chair and husband cover them, or they lie under the skirt
+    if (["bend", "hug", "kneelPull", "lunge", "slump", "road"].includes(o.pose) || o.dress) continue;   // no leg to measure: skirt, chair and husband cover them, or they lie under the skirt
     // the skirt hides hip and knee, so only the ankle is a drawn point; the knee is logged halfway, where it bends under the cloth
     const hip = at["hip" + s], ankle = at["ankle" + s], knee = o.pose === "walk" ? at["knee" + s] : [0, 1].map((i) => (hip[i] + ankle[i]) / 2);
     logLeg({ owner: `${owner}.${s}`, fig: owner, hip: o.pose === "walk" ? [0, 1].map((i) => 2 * knee[i] - ankle[i]) : hip, knee, ankle, heel: ankle, toe: [ankle[0] + sn * .25 * k, ankle[1] + .24 * k], pelvis: at.waist, headH: k, fwd: [sn, 0], planted: o.pose !== "walk" });
   }
-  if (o.head.mode === "on") {
+  const loose = o.pose === "road" && ![o.handL, o.handR].some((h) => h?.pose === "cheek");   // on the road her head lies beside the neck on purpose
+  if (o.head.mode === "on" && !loose) {
     const c = [0, 1].map((i) => (at.eyeL[i] + at.eyeR[i]) / 2), roll = o.head.roll ?? 0, yaw = Math.abs(((o.head.yaw ?? o.yaw) + 540) % 360 - 180);
     logHead({ owner, head: c, rot: roll, headH: k, headW: .8 * k, jaw: at.chin, neckTop: at.neck, neckBase: at.collar, view: yaw > 115 ? "back" : yaw > 55 ? "side" : "front" });
   }

@@ -69,7 +69,28 @@ function tween(a,b,t){
   let i=0
   return a.replace(re,x=>n(mix(+x,+end[i++],t)))
 }
+function laughingEye(c,s,x,y,w,h,slant){
+  const shut=c.acting.shut
+  const bottom='C76 52 -33 30 -130 42'
+  const arch=tween('M-130 42 C-84 -74 36 -108 132 -26','M-130 42 C-33 42 76 64 132 -26',shut)
+  const white=arch+bottom+'Z'
+  const iris=oval(0,0,70,72,'#30242b')+oval(0,0,61,63,'#8f9195')
+    +path('M-53 16 Q-6 69 55 14 Q18 104 -53 16','#c8bcac',0,ink,.74)
+    +oval(0,-5,24,24,ink)+oval(-23*s*c.sign,-27,11,11,'#fffae7')
+  let m=path('M-114 -35 C-64 -143 66 -144 122 -71 C61 -130 -61 -131 -114 -35','#945337')
+  if(shut<1)m+=path(white,'#fff2d6')+clip(c.id+'laugh'+s,white,
+    place(iris,(-7+35*c.look[0]*c.sign*s),-14+22*c.look[1])
+    +path(arch+' L140 -180 H-160Z','#713638',34,'#713638',.16))
+  m+=path('M132 -26 '+bottom+' Q80 70 136 -21Z')
+    +path(arch,'none',10)
+    +path(tween('M-130 42 C-90 -58 44 -129 129 -52 Q157 -32 185 -50 Q171 -23 129 -17 C47 -97 -74 -69 -130 42',
+      'M-130 42 C-49 32 75 54 129 -47 Q157 -32 185 -50 Q171 -23 129 -17 C59 71 -44 52 -130 42',shut))
+    +path('M92 -56 Q123 -53 147 -87 Q143 -66 122 -53 Q145 -53 166 -72 Q157 -51 134 -42Z M117 -5 Q132 5 152 -1 Q137 11 109 5 M96 13 Q105 26 126 26 L88 22Z')
+    +nib([[-76,67,0],[4,65,6],[82,42,0]],'#b96d50')
+  return place(m,x,y,s*w,h,slant)
+}
 function eye(c,s,x,y,w,h,slant) {
+  if(c.alive)return laughingEye(c,s,x,y,w,h,slant)
   const {id,light,look,sign,small,a,acting}=c, far=s>0
   const [arch,sill,r,p,wet,dead,,,,,change]=acting.eyes, blink=acting.shut
   const profile=ss(53,88,a)*ss(123,94,a), gaze=(1-dead)
@@ -102,6 +123,7 @@ function eye(c,s,x,y,w,h,slant) {
     +oval(9,-10,3.8,3.3,'#fff8ee',(.42+.58*light)*(1-dead))
   if(wet)iris+=oval(-14,-18,14,12,'#fff7eb',.92*wet)+oval(15,9,6,6,'#fff9ef',wet)
   iris=place(iris,irisX,irisY,r/48*(1-.39*profile),r/48)
+  if(c.o.wet)iris+=oval(irisX-14*s*sign,irisY-15,10,9,'#fff8ed',clamp(c.o.wet)*(1-dead))
   const shadow=tween('M-142 42 Q-34 -126 129 -4 L151 -81 L-140 -136Z',`M-142 ${I+24} Q-34 ${2*A+28} 129 ${O+18} L151 -163 L-140 -172Z`,change)
   if(blink<1)m+=path(white,ref(id+'white'))+clip(eyeId,white,iris+place(path(shadow,'#4a3046',0,ink,.11),0,blink*(B-A)))
   const upper=tween('M-134 59 C-122 -39 -16 -128 94 -71 Q119 -58 140 -41 Q159 -27 185 -36 Q161 -12 136 -10 L127 -14 C41 -112 -96 -58 -129 59Z',
@@ -112,6 +134,7 @@ function eye(c,s,x,y,w,h,slant) {
   const lid=tween(upper,'M-134 -37 C-85 -84 -17 -80 94 -41 Q119 -32 140 -32 Q159 -24 185 -43 Q161 -7 136 -4 L127 -8 C47 -25 -44 -70 -134 -34Z',profile)
   const line=tween(lower,'M-103 61 C-45 54 78 35 126 -21 L147 -19 C110 41 -58 73 -103 64Z',profile)
   m+=path(tween(lid,closed,blink))+path(line)
+  if(c.o.wet)m+=place(nib([[-106,55,0],[-45,61,6],[24,56,4],[99,20,0]],'#fff9ef',clamp(c.o.wet)*(1-blink)*(1-ss(0,.3,wet))),0,B-64)
   const lashes=path('M63 -73 Q111 -60 139 -85 Q132 -67 111 -59 Q143 -53 165 -65 Q161 -51 134 -45 L109 -38Z')
     +(!small?path('M93 -62 Q113 -68 117 -90 Q107 -72 82 -72Z',ink,0,ink,1-.7*light):'')
   // The upper lashes ride on the lid: they swing out over the corner as it closes.
@@ -123,12 +146,33 @@ function eye(c,s,x,y,w,h,slant) {
       +path('M-126 29 C-99 15 -47 41 6 31 C66 22 108 -11 132 -4 C148 2 146 29 121 41 C84 63 48 53 24 61 Q-56 70 -126 29Z','#efdad5',0,ink,.66)
       +path('M-125 30 Q-111 16 -64 29 Q-111 25 -125 38 M-55 33 Q26 42 92 6 Q17 51 -55 33 M111 3 Q152 -14 134 20 Q134 5 111 10 M68 54 Q117 43 122 31 Q115 52 68 54','#fff6e8')
       +oval(104,21,14,7,'#fff9ee',.93)+oval(-75,37,8,4,'#fff7e9')
-    m+='<g opacity="'+wet+'">'+place(water,0,I-30,1,(B-I+30)/62)+'</g>'
+    // The meniscus rises from the lower lid instead of fading in across the eye.
+    const rise=(B-I+30)/62*(.3+.7*wet)
+    m+='<g opacity="'+ss(0,.3,wet)+'">'+place(water,0,B-62*rise,1,rise)+'</g>'
   }
   return place(m,x,y,s*w,h,slant)
 }
 
 function lip(c,x,y,width,h) {
+  if(c.alive){
+    const grin='M-146 -45 C-80 -8 48 -9 145 -53 Q69 80 0 74 Q-71 77 -146 -45Z'
+    const rose=path('M-151 -52 C-75 -25 -37 -48 1 -34 Q59 -54 150 -59 C105 6 76 98 0 95 Q-74 97 -151 -52','#c4655a',4,'#833832')
+    const smile=path(grin,'#441820',8,'#451a1e')+clip(c.id+'laugh',grin,
+      path('M-122 -79 H130 L102 -3 Q-3 36 -101 1Z','#fff2d9')+
+      path('M-82 89 Q-38 15 13 44 Q52 34 71 75Z','#b64d4d'))
+      +path('M-140 -39 Q-158 -43 -163 -64 Q-153 -55 -132 -51 M135 -53 Q158 -59 164 -77 Q164 -56 140 -44','#612524')
+      +nib([[-51,74,0],[-8,84,8],[42,76,0]],'#f9977b')
+    return place(rose+smile,x,y,width,h*(.87+.34*c.talk))
+  }
+  if(c.o.wedding&&!c.acting.mouth[7]){
+    const t=c.talk
+    const smile=path('M-128 -25 C-74 5 -51 -37 0 -18 C38 -40 78 2 126 -33 Q60 24 0 15 Q-64 19 -128 -25','#773034',3,'#451826')
+      +place(path('M-123 -23 C-60 12 50 9 124 -31 Q69 41 4 46 Q-62 49 -123 -23',ref(c.id+'lip'),3,'#49202b')
+        +path('M-132 -29 Q-38 12 35 -5 Q109 -16 134 -39 C89 15 -43 42 -132 -29')
+        +nib([[-49,24,0],[-12,35,5],[29,32,0]],'#ed9480'),0,0,1,1+t)
+      +path('M-81 -9 Q-5 9 84 -16 Q23 19 -81 -9','#f8ddc8',0,ink,t)
+    return place(smile,x,y,width,h,-1.3)
+  }
   const t=c.talk, g=t*55, d=3+g, q=ss(28,80,c.a), l=-125+q*19, r=125+q*9, peak=26*q
   const [radius,D,gap,top,base,wave,tooth,f]=c.acting.mouth
   const L=-radius+q*10,R=radius+q*6, P=q*radius*.21
@@ -190,7 +234,7 @@ function stream(c,source,pts){
 }
 
 export function face(c) {
-  c={...c,acting:expression(c.o)}
+  c={...c,acting:expression(c.o),alive:c.o.face==='alive'}
   let source
   const [, , , , , , browY,browEnd,browWidth,pull,change]=c.acting.eyes
   const {id,sign,a,sp,cp,light,dir,small}=c, profile=ss(37,80,a), side=ss(0,76,a)
@@ -204,7 +248,9 @@ export function face(c) {
   })
   const edge=spline(pts,true,.98)
   const tone=(warm,cold)=>color(warm,cold,light)
-  const defs=grad(id+'face',[[0,tone('#ebc4b8','#cfb1b4')],[.69,tone('#ddb4ac','#bc9fa7')],[1,tone('#b9828f','#867086')]],'cx="55%" cy="48%" r="68%"')
+  const defs=c.alive?grad(id+'face',[[0,'#f2bd92'],[.7,'#e8b088'],[1,'#c98a68']],'cx="52%" cy="50%" r="65%"')
+    +grad(id+'blush',[[0,'#d65645',.45],[1,'#dc6c4a',0]]):
+    grad(id+'face',[[0,tone('#ebc4b8','#cfb1b4')],[.69,tone('#ddb4ac','#bc9fa7')],[1,tone('#b9828f','#867086')]],'cx="55%" cy="48%" r="68%"')
     +grad(id+'socket',[[0,tone('#603c59','#4b375c'),.85],[.78,tone('#795277','#59446f'),.55],[1,tone('#8a5c7a','#67517a'),.31]],'cx="55%" cy="38%" r="68%"')
     +grad(id+'white',[[0,tone('#f2d5c7','#e3d2c8')],[.74,tone('#e3c2b9','#bcabb5')],[1,tone('#b9969e','#998599')]],'cx="44%" cy="65%" r="72%"')
     +grad(id+'iris',[[0,'#e8cfc0'],[.56,tone('#c9b4b1','#c4b8b5')],[.91,tone('#a8989f','#aca0ab')],[1,'#655a75',.48]])
@@ -215,7 +261,7 @@ export function face(c) {
   const chin=pts[23], at={chin:align(chin)}
   let f='',ears=''
   // The cast shadow travels with the temple when Nell nods.
-  const shade=c.floor?.55:.29+.2*light
+  const shade=c.alive?0:c.floor?.55:.29+.2*light
   f+=path('M-422 -110 Q-302 -463 -2 -475 C-218 -478 -316 -283 -339 -176 Q-371 -63 -413 -31Z','#623553',0,ink,shade)
   f+=path('M197 -459 C308 -374 307 -252 389 -148 L433 -432Z','#4e2f4d',0,ink,shade)
   f+=path('M-359 122 Q-307 335 -130 458 Q-352 372 -359 122Z','#a45a6d',0,ink,.21)
@@ -253,7 +299,11 @@ export function face(c) {
       `M-4 -2 C32 ${rise*.56-25} 145 ${rise-48} 237 ${rise} C156 ${rise-22} 43 ${rise*.53+12} 0 3 Q-7 2 -4 -2Z`,change)
     let brow=path(shape,'#21121d',3)
     if(!small)brow+=path('M5 -1 Q84 -19 159 14 Q69 -7 5 -1Z','#74423b',0,ink,1-change)
-    f+=place(brow,bx,by,s*w*browWidth/237,cp,slant-s*sp*29+exact*14)
+    if(c.alive){
+      f+=place(path('M-5 5 C29 -65 175 -55 231 7 Q118 -39 7 9Z','#6b3524',4,'#391d1b'),x-99*s*w,y-136*cp,s*w,cp,angle)
+      for(const [u,v,r] of [[-174,121,4],[-126,116,6],[-85,135,4],[-59,107,5],[-10,153,5],[18,116,4],[54,142,6]])
+        f+=oval(x+u*s*w,y+(v+5*s*Math.cos(u))*cp,r*w,r,'#a25236',.58)
+    }else f+=place(brow,bx,by,s*w*browWidth/237,cp,slant-s*sp*29+exact*14)
   }
   const [nx,ny]=proj(442*c.sy,155,432*c.cy)
   const noseW=1-.58*profile
@@ -278,5 +328,6 @@ export function face(c) {
   if(light) rim+=contour(12,52,2,'#888dd3',.31*light)+contour(7,19,3,'#9cc8ff',light)+contour(4,8,4,'#dbf5ff',light)
   else rim+=nib(pts.slice(12,25).map(([x,y,d,u,v],i)=>[x-u*9,y-v*9,10*Math.sin(i*Math.PI/12)*(1-exact)]),'#ffdfc8',.8)
   const head=path(edge,ref(id+'face'),12)+clip(id+'skull',edge,f+rim)
+  if(c.alive)ears=ears.replaceAll('#c49194','#c98a68').replaceAll('#e6b5a8','#e8b088').replaceAll('#603b53','#8d4737')
   return {svg:'<defs>'+defs+'</defs>'+place(head,0,0,sign,1),ears:place(ears,0,0,sign,1),at}
 }

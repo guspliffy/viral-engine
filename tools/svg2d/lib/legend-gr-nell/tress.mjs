@@ -54,7 +54,10 @@ export function lock(c,nodes,seed,tone,edge=1,lit=false,grade=tone) {
   const depth=grade<1.46, rich=grade>=2.36
   const p=frames(nodes,!small&&!depth&&!c.compact), end=p.length-1
   const lo=Math.min(2,Math.floor(tone))
-  const [body,lower,bright,brown]=inks[lo].map((x,i)=>color(x,inks[lo+1][i],tone-lo))
+  const [body,lower,bright,brown]=inks[lo].map((x,i)=>{
+    const copper=color(x,inks[lo+1][i],tone-lo)
+    return c.o.wet?color(copper,'#100913',c.o.wet*(i===2?.18:.34)):copper
+  })
   const phase=seed*2.39
   // Select the lit bank once per tress. The cuts drift across the
   // changing plane of the lock as it turns towards and away from us.

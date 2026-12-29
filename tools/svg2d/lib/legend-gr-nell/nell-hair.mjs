@@ -1,6 +1,7 @@
 import {mix,ss,rad,place,path,spline,nib,clip,xy} from './ink.mjs'
 import {crest,temple,outer,inside,nape,centre,floorGuides,pose} from './flow.mjs'
 import {lock} from './tress.mjs'
+import {photoHair} from './nell-photo.mjs'
 import {face} from './nell-face.mjs'
 
 const len=(p,q)=>Math.hypot(p[0]-q[0],p[1]-q[1])
@@ -320,6 +321,21 @@ function strand(c,s,guide,row,index){
         Y,w*(1+.14*c.o.cascade*ss(220,690,y))]
     })
   }
+  if(c.o.wet){
+    // Keep the part and the first crest. Gravity draws each lower
+    // section into a separate taper, retaining a little of its wave.
+    const wet=Math.min(1,c.o.wet), lean=ss(12,46,Math.abs(c.roll))
+    const lowSide=s*c.roll>0, side=lowSide?1:-1
+    const lane=[432,485,535,350,262,170][g]+offset*.86+44*sin(phase)
+    const target=s*mix(lane,lowSide?lane+43:lane*.82,lean)
+    const tip=1130+153*sin(phase*1.7)+lean*(lowSide?449:132)-trim*40
+    wave=wave.map(([x,y,w],i)=>{
+      const u=i/(wave.length-1), f=wet*ss(.24,.62,u)
+      const fall=mix(-320,tip,Math.pow(u,1.08))
+      const waveX=target+36*sin(13*u+g*.8)+24*sin(24*u+phase)+side*20*sin(phase*3)
+      return [mix(x,waveX,.83*f),mix(y,fall,f),w*(1-f*(.22+.61*ss(.62,1,u)))]
+    })
+  }
   return trail(c,wave,seed)
 }
 
@@ -413,6 +429,7 @@ function tableHair(c){
   return {back,middle:'',front}
 }
 export function hair(c){
+  if(c.o.portrait)return photoHair(c)
   if(c.o.hair==='spread')return tableHair(c)
   if(c.floor){
     if(c.roll<=0)return onFloor(c)
@@ -432,7 +449,7 @@ export function hair(c){
   const tag=(key,svg)=>'<g id="'+key+'">'+svg+'</g>'
   const plane=(s,points)=>'M'+points.map(([x,y])=>xy(c.rotate([s*x,y]))).join('L')+'Z'
   const hang=ss(13,49,Math.abs(roll))
-  for(let i=c.o.hair==='held'?5:small?(c.o.anchor?6:16):0;i<bank.length;i++)for(let k=0;k<2;k++){
+  for(let i=c.o.hair==='held'?5:small?(c.o.wet?0:c.o.anchor?6:16):0;i<bank.length;i++)for(let k=0;k<2;k++){
     const s=sides[k], [g,,,tone,,,lit]=bank[i],seed=i+(s<0?37:0)
     const p=layers[k][i],near=s*sign<0
     const key=id+'h'+seed
@@ -440,7 +457,9 @@ export function hair(c){
       -(g===3?.65*(1-hang):0)
     // Keep detail and stacking order tied to the fibre as the colour changes.
     const rim=lit&&s*c.screenLight[0]>=0
-    const hair=lock(c,p,seed,Math.min(3,Math.max(0,color)),i===24?s:-s,rim,tone)
+    let hair=lock(c,p,seed,Math.min(3,Math.max(0,color)),i===24?s:-s,rim,tone)
+    if(small&&c.o.wet&&i<(c.o.anchor?6:16)&&c.o.wet<1)
+      hair='<g opacity="'+ss(0,.63,c.o.wet)+'">'+hair+'</g>'
     if((g===0&&i>=22)||i===23){
       middle+=tag(key,hair)
       // Tuck the far lengths round the temple without a transparent
@@ -485,5 +504,36 @@ export function hair(c){
   }
   front+=temples
   if(profile)front+='<g opacity="'+profile.toFixed(3)+'">'+place(face(c).ears,0,0,1,1,roll)+'</g>'
+  if(c.o.wet){
+    // At a deep tilt the underside of the nape opens out under the jaw.
+    // These inner lengths are behind the cheek but spill over the far sleeve.
+    const lean=ss(17,45,Math.abs(roll))*ss(92,53,Math.abs(roll))
+    if(lean){
+      let lengths=''
+      for(let i=0;i<11;i++){
+        const x=-417+73*i, phase=i*1.745, sign=roll<0?1:-1
+        const tip=1440+238*Math.cos(phase)-25*i
+        const row=Array.from({length:15},(_,j)=>{
+          const t=j/14, y=mix(125,tip,t)
+          const u=x-55*Math.sin(t*5+phase)-31*Math.cos(t*14+.72*i)+24*Math.sin(t*23+phase)
+          return [sign*(u+65*t),y,(103+29*Math.sin(phase))*ss(0,.1,t)*ss(1,.34,t)*(1+.12*Math.sin(j))]
+        })
+        lengths+=lock({...c,compact:true,small:i%3===0},row,38+i,1.56+.86*(i%3)*.65,sign)
+      }
+      middle='<g opacity="'+lean*c.o.wet+'">'+lengths+'</g>'+middle
+    }
+    const thin=[
+      [[72,-475,7],[1,-439,28],[-74,-362,24],[-68,-239,18],[-96,-181,11],[-87,-117,0]],
+      [[-273,-360,4],[-369,-227,22],[-337,-84,17],[-355,74,13],[-304,165,11],[-287,260,0]],
+      [[345,-251,2],[379,-138,32],[349,3,28],[310,98,19],[318,232,13],[280,306,0]],
+      [[385,31,9],[354,158,30],[311,267,21],[239,376,13],[260,521,9],[228,610,0]]
+    ]
+    let fly=''
+    for(const row of thin){
+      const p=row.map(([x,y,w])=>[...c.rotate([x+100*c.sy*c.sign,y]),w])
+      fly+=nib(p,'#1c0c14')+nib(p.map(([x,y,w])=>[x,y,w*.55]),'#a04420')
+    }
+    brows+='<g opacity="'+Math.min(1,c.o.wet)+'">'+fly+'</g>'
+  }
   return {back,middle,front:front+brows}
 }
