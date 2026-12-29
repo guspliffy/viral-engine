@@ -2,7 +2,7 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { armcheck, judge, popJudge, flipJudge, frontal, usualArm, armHeads, popPartner } from "./armcheck.mjs";
+import { armcheck, armless, judge, popJudge, flipJudge, frontal, usualArm, armHeads, popPartner } from "./armcheck.mjs";
 const base = { k: 1, headH: 100, headW: 80, midX: 0, side: false, holding: false, shoulder: [40, 0], elbow: [50, 140], wrist: [60, 280], sleeveW: 50 };
 const kinds = (a) => judge({ ...base, ...a }).map((f) => f.kind).join(" ");
 const cases = [
@@ -42,6 +42,10 @@ for (const [name, a, b, want] of [["flip", L, R, "ELBOW_FLIP"], ["same side", L,
 const us = (h, ids) => usualArm(h.map((v, i) => ({ h: v, id: ids[i % ids.length] })));
 for (const [name, got, want] of [["usual", us([1.34, 1.34, 1.34, 1.34, .6, .7], ["a", "b"]), 1.34], ["too few", us([1.3, 1.3], ["a", "b"]), null], ["one shot", us([1, 1, 1, 1, 1, 1], ["a"]), null]]) if (got !== want) { bad++; console.error(`FAIL: usualArm ${name} got ${got}`); }
 if (armHeads({ shoulder: [0, 0], elbow: [0, 100], wrist: [0, 200], headH: 100 }) !== 2 || armHeads({ shoulder: [0, 0], elbow: [0, 100], wrist: [0, 200], headH: 100, creature: true }) !== null) { bad++; console.error("FAIL: armHeads"); }
+// a body without arms: her own arm clears her, somebody else's does not; close-ups, creatures and far figures are left alone
+const hd = (o = {}) => ({ owner: "jun", head: [500, 600], jaw: [500, 700], ...o }), less = (h, a = []) => armless(h, a).map((f) => f.owner).join(" ");
+for (const [name, got, want] of [["no arm", less([hd()]), "jun"], ["own arm", less([hd()], [{ owner: "jun.L" }]), ""], ["another's arm", less([hd()], [{ owner: "father.L" }]), "jun"], ["close-up", less([hd({ head: [500, 1400], jaw: [500, 1700] })]), ""],
+  ["creature", less([hd({ creature: true })]), ""], ["far", less([hd({ head: [500, 690], jaw: [500, 700] })]), ""]]) if (got !== want) { bad++; console.error(`FAIL: armless, ${name}: got "${got}", want "${want}"`); }
 // limbgate.mjs runs the samples and the flips in parts, side by side: together they must find exactly what one run finds
 const dir = mkdtempSync(join(tmpdir(), "armparts-")), board = join(dir, "board.mjs");
 writeFileSync(board, `export const TIMELINE = [0, 1, 2, 3, 4].map((i) => ({ id: "S" + i, at: i, end: i + 1 }));

@@ -22,12 +22,16 @@
 //   ELBOW_FLIP the elbow changes to the other side of the line shoulder -> wrist between two samples 1/12 s apart, anywhere in the shot (28 Dec 2026,
 //              Oiwa: arms tangled for six frames when a sword was raised, and a comb arm flipped four times; the start/middle/end samples saw neither).
 //              Not judged over a cut (CUTS) or when the shoulder itself jumps (a figure that turns round swaps left and right).
+//   ARMLESS    a head stands in the frame with more than 1.2 head heights of picture below its chin and no arm is logged for that figure: a body
+//              like a bottle. The findings above judge arms that are logged, an arm that is not there logs nothing (30 Dec 2026: The Fox Sister had
+//              gone out with Jun like that at 103 s, Nyi Roro Kidul had three such pictures left after every check had passed). One look per framing
+//              (CUTS). A rig that draws a big arm of its own beside the figure logs it: logArm({ owner: "mama.big", shoulder, wrist, edge: true }).
 // Prints WARN lines and a summary; exit 0 (it warns, a person decides). "intended: <why>" goes in the pre-Sol list like the other checks.
 import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-export const RATIO_MIN = 0.75, RATIO_MAX = 1.33, LONG_HEADS = 3.1, SHORT_HEADS = 1.9, CROSS_HEADW = 0.35, CUFF_PX = 4, OWN_SHORT = 0.85, POP_PX = 60, POP_DT = 1 / 12, FLIP_BEND = 0.12, FLIP_PX = 60;
+export const RATIO_MIN = 0.75, RATIO_MAX = 1.33, LONG_HEADS = 3.1, SHORT_HEADS = 1.9, CROSS_HEADW = 0.35, CUFF_PX = 4, OWN_SHORT = 0.85, POP_PX = 60, POP_DT = 1 / 12, FLIP_BEND = 0.12, FLIP_PX = 60, ARM_ROOM = 1.2, SMALL_HEAD = 60;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const f2 = (v) => (Math.round(v * 100) / 100).toString();
 
@@ -99,6 +103,19 @@ export function flipJudge(a, b) {
   return [{ kind: "ELBOW_FLIP", text: `elbow jumps ${f2(d)} px to the other side of the arm in 1/12 s: fix the side for the whole move, or start the move past it`, v: d }];
 }
 
+// the figures of one picture that show their body and no arm (heads / arms = what one draw logged; sizes and names as in legcheck's legless)
+export function armless(heads, arms, { w = 1080, h = 1920 } = {}) {
+  const out = [], base = (o) => String(o ?? "").split(/[.#]/)[0].toLowerCase(), figs = arms.map((a) => base(a.fig ?? a.owner));
+  for (const e of heads) {
+    if (e.creature || !e.head || !e.jaw) continue;
+    const k = e.k ?? 1; if (k !== 1 && !e.o) continue;
+    const at = (p) => (e.o ? [e.o[0] + p[0] * k, e.o[1] + p[1] * k] : p), H = at(e.head), J = at(e.jaw), u = 2 * dist(H, J), me = base(e.owner), room = (h - J[1]) / u;
+    if (u < SMALL_HEAD || Math.abs(e.rot ?? 0) > 50 || H[0] < 0 || H[0] > w || H[1] < 0 || room < ARM_ROOM || figs.some((f) => f && me && (f.startsWith(me) || me.startsWith(f)))) continue;
+    out.push({ kind: "ARMLESS", owner: String(e.owner ?? "head"), text: `${f2(room)} head heights of picture below the chin and no arm logged (limit ${ARM_ROOM}): draw the arms, or log the arm that is drawn beside the figure`, v: room });
+  }
+  return out;
+}
+
 // the arms one draw(t) logs, keyed owner#n (n-th arm of that owner in the draw)
 function armsAt(S, t) {
   globalThis.__ARMLOG = [];
@@ -131,6 +148,12 @@ export async function armcheck(boardPath, { every = 0, libs = [], flips = true }
   };
   const part = Array.isArray(flips) ? flips : null;
   if (!part) for (const sh of S.TIMELINE) {
+    const edges = [sh.at, ...(S.CUTS ?? []).filter((c) => c > sh.at + 0.05 && c < sh.end - 0.05).sort((a, b) => a - b), sh.end];
+    for (let i = 1; i < edges.length; i++) {   // one look per framing, a little after its middle
+      const t = edges[i - 1] + (edges[i] - edges[i - 1]) * 0.6; globalThis.__HEADLOG = []; globalThis.__ARMLOG = []; S.draw(t);
+      const r = armless(globalThis.__HEADLOG, globalThis.__ARMLOG, { w: S.W ?? 1080, h: S.H ?? 1920 }); globalThis.__HEADLOG = globalThis.__ARMLOG = null;
+      for (const f of r) add(sh.id, t, f.kind, `${f.owner}#${i - 1}`, f.text, f.v);   // #n = the framing
+    }
     const t0 = sh.at + 0.02, t1 = sh.end - 0.05, ts = [];
     if (t1 <= t0) ts.push((sh.at + sh.end) / 2);
     else if (every > 0) for (let t = t0; t <= t1 + 1e-9; t += every) ts.push(t); else ts.push(t0, (t0 + t1) / 2, t1);
