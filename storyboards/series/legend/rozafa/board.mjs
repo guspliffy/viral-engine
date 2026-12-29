@@ -80,7 +80,7 @@ export const CUTS = TIM.shots.flatMap((q) => (q.framings ?? []).slice(1).map((f)
 export const CUE = TIM.cues;
 export const SUBS = { on: true };
 
-const MOODF = { "23B": "torch", "24A": "sun" };   // the two flashes inside the milk morning
+const MOODF = { "23B": "torch", "24A": "sun", "21F": "hill" };   // the two flashes inside the milk morning
 const moodFor = (s, t, f) => { const m = MOODF[s.n + (f ?? "")] ?? SH[s.n].mood; return [m, m, 0]; };
 export function kitAt(time) {
   const t = Math.min(time, DUR - 1e-6), s = shotAt(t), sh = SH[s.n];
