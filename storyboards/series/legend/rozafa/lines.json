@@ -1,0 +1,226 @@
+{
+ "_about": "Rozafa (Shkodër), v6, LOCKED 29 Dec 2026. Shot order = order in this list. Third field empty on purpose: style text spoils the voice.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "M": {
+   "cast": "mother"
+  },
+  "J": {
+   "cast": "boy"
+  },
+  "F": {
+   "cast": "father"
+  },
+  "A": {
+   "cast": "mother-2-loud"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Every night, his mother reaches out of the wall.",
+   ""
+  ],
+  [
+   "L02",
+   "M",
+   "Is your father home?",
+   ""
+  ],
+  [
+   "L03",
+   "J",
+   "No.",
+   ""
+  ],
+  [
+   "L04",
+   "M",
+   "Then why is his chair warm?",
+   ""
+  ],
+  [
+   "L05",
+   "J",
+   "I sat there.",
+   ""
+  ],
+  [
+   "L06",
+   "N",
+   "By day, she was stone. But every morning, her arm lay one step further into the room.",
+   ""
+  ],
+  [
+   "L07",
+   "F",
+   "I won't leave you alone with her, Luan. Just never tell her I'm here.",
+   ""
+  ],
+  [
+   "L08",
+   "N",
+   "And every evening, his uncles locked the door. If Luan slept anywhere else, the castle came down.",
+   ""
+  ],
+  [
+   "L09",
+   "M",
+   "Is your father home?",
+   ""
+  ],
+  [
+   "L10",
+   "J",
+   "No.",
+   ""
+  ],
+  [
+   "L11",
+   "M",
+   "Then who is breathing?",
+   ""
+  ],
+  [
+   "L12",
+   "J",
+   "Me.",
+   ""
+  ],
+  [
+   "L13",
+   "M",
+   "Hold your breath, my love.",
+   ""
+  ],
+  [
+   "L14",
+   "N",
+   "Father had no air left.",
+   ""
+  ],
+  [
+   "L15",
+   "M",
+   "Tomorrow, then.",
+   ""
+  ],
+  [
+   "L16",
+   "J",
+   "Can't you see me?",
+   ""
+  ],
+  [
+   "L17",
+   "M",
+   "They left me a hole for my eye. Somebody closed it.",
+   ""
+  ],
+  [
+   "L18",
+   "J",
+   "Who?",
+   ""
+  ],
+  [
+   "L19",
+   "M",
+   "Ask your father.",
+   ""
+  ],
+  [
+   "L20",
+   "N",
+   "At dawn, his aunt came to scrape the wall. In Shkodër, Albania, mothers did that when they had no milk. They said the wall still had hers.",
+   ""
+  ],
+  [
+   "L21",
+   "M",
+   "You knew.",
+   ""
+  ],
+  [
+   "L22",
+   "A",
+   "The castle fell down every night, until they put a wife inside!",
+   ""
+  ],
+  [
+   "L23",
+   "A",
+   "Whichever wife brought the lunch! My husband warned me!",
+   ""
+  ],
+  [
+   "L24",
+   "M",
+   "Mine didn't.",
+   ""
+  ],
+  [
+   "L25",
+   "N",
+   "Father saw her coming up the hill. He only had to shout.",
+   ""
+  ],
+  [
+   "L26",
+   "J",
+   "You let her come.",
+   ""
+  ],
+  [
+   "L27",
+   "F",
+   "We swore to tell nobody. I kept my word.",
+   ""
+  ],
+  [
+   "L28",
+   "J",
+   "And her eye?",
+   ""
+  ],
+  [
+   "L29",
+   "F",
+   "She wouldn't stop looking at me.",
+   ""
+  ],
+  [
+   "L30",
+   "N",
+   "And that night, she could reach him.",
+   ""
+  ],
+  [
+   "L31",
+   "N",
+   "She had never seen how big her boy was.",
+   ""
+  ],
+  [
+   "L32",
+   "J",
+   "It's me.",
+   ""
+  ],
+  [
+   "L33",
+   "M",
+   "Is your father home?",
+   ""
+  ],
+  [
+   "L34",
+   "J",
+   "Yes.",
+   ""
+  ]
+ ]
+}

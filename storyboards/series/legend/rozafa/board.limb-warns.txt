@@ -1,0 +1,22 @@
+# Every finding looked at enlarged on contact sheets (29 Dec 2026).
+intended S08 ARM_SHORT luan.R the arm hangs behind his father's arm, measured in head heights a boy's arm is short
+intended * HAND_IN_FACE father.R his hand presses over his own mouth, that is the picture
+intended S08 HAND_IN_FACE father.L he holds the boy's face
+intended S26 HAND_IN_FACE mo.R she waves far away, he stands in front of her
+intended S36 HAND_IN_FACE luan.L the hand is below the picture
+intended * WRIST_BEND * hands holding a basket, a key or hidden behind the back: sleeve and hand read as one arm
+intended S24 HAND_POP * the first moment of the basket being pushed away
+intended S25 HAND_POP aunt.R cut inside the shot from the wall to the running aunt
+intended S09 FOOT_UP * seen from behind, the toes point away from us
+intended S26 FOOT_UP mo.R she climbs, the foot is in the air
+intended S10 LEGLESS luan he lies in bed under the blanket
+intended S15 LEGLESS luan he lies in bed under the blanket
+intended S33 LEGLESS luan his reflection in her eye
+intended S34 LEGLESS luan his reflection in her eye
+intended S08 ARM_POP father.L cut inside the shot: from both hands on the boy to the finger on his lips
+intended S08 HAND_POP father.L cut inside the shot, the same
+intended S25 ARM_SHORT luan.L his hand goes to his mouth, the arm is folded
+intended S36 ARM_POP luan.* he steps aside in half a second, the arms go with him
+intended S25 HAND_IN_FACE luan.R his hand over his own mouth
+intended S27 ARM_POP luan.* cut inside the shot from the room to his close face
+intended S27 HAND_POP luan.* cut inside the shot, the same
