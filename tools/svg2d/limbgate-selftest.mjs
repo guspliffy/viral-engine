@@ -42,6 +42,7 @@ t("knee pop", () => assert.deepEqual(kinds(popJudge(leg(), leg({ knee: [80, 50] 
 // a head of 100 px (eyes 50 above the chin) whose chin is at y = 900: ten head heights of picture below it
 const hd = (o = {}) => ({ owner: "gran", head: [500, 850], jaw: [500, 900], headH: 50, k: 1, rot: 0, ...o }), who = (r) => r.out.map((f) => f.owner);
 t("LEGLESS: room below the head and no leg logged", () => assert.deepEqual(who(legless([hd()], [])), ["gran"]));
+t("LEGLESS: a body that ends at the belt (Rozafa's aunt, 2.92), not one framed above it (2.0)", () => { assert.deepEqual(who(legless([hd({ head: [500, 552], jaw: [500, 752] })], [])), ["gran"]); assert.deepEqual(who(legless([hd({ head: [500, 920], jaw: [500, 1120] })], [])), []); });
 t("LEGLESS: her own legs clear her, somebody else's do not", () => { assert.deepEqual(who(legless([hd()], [leg({ owner: "gran.L" })])), []); assert.deepEqual(who(legless([hd()], [leg({ owner: "mei.L" })])), ["gran"]); assert.deepEqual(who(legless([hd({ owner: "kenji-old" })], [leg({ owner: "kenji.L" })])), []); });
 t("LEGLESS: close-up, out of the picture, lying, tiny, creature", () => assert.deepEqual(who(legless([hd({ head: [500, 1400], jaw: [500, 1650] }), hd({ head: [500, -80], jaw: [500, 20] }), hd({ rot: 90 }), hd({ jaw: [500, 860] }), hd({ creature: true })], [])), []));
 t("LEGLESS: own units need o, else NOT PLACED", () => { const e = hd({ head: [0, -5], jaw: [0, 0], k: 10 }); assert.equal(legless([e], []).unplaced, 1); assert.deepEqual(who(legless([{ ...e, o: [500, 900] }], [])), ["gran"]); });

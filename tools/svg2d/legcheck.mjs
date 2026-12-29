@@ -12,9 +12,10 @@
 //   FOOT_OFF    both feet planted and the pelvis more than 0.35 head heights outside them: the body is not over its feet
 //   LEG_RATIO   thigh / shin outside 0.75-1.35 (full-length legs only; creature legs only with their own band g.ratio [min, max])
 //   LEG_LONG / LEG_SHORT   thigh + shin over 4.8 or under 2.0 head heights (full-length legs only; not for creatures)
-//   LEGLESS     a head stands in the frame with room for more than 3 head heights below its chin and no leg is logged for that figure: its coat
+//   LEGLESS     a head stands in the frame with room for more than 2.6 head heights below its chin and no leg is logged for that figure: its coat
 //               or skirt probably ends in mid-air (The Yellow Weasel, 29 Dec 2026: nine pictures, seen only by Jonny; The Fox Sister had one too.
 //               The other findings judge the legs that are logged, a leg that is not there logged nothing). Looked at once per framing (CUTS).
+//               2.6 since 29 Dec 2026 (was 3): Rozafa's aunt ended at her belt in five framings, room 2.92, seen only by Gemini
 //               Heads whose place on the screen is not known (k other than 1 and no o: [x, y]) are counted as NOT PLACED, creatures are left out
 //   LEG_POP     a knee or ankle moves more than 60 px between two samples 1/12 s apart in one shot (a rig may allow a run more: popPx, screen px)
 // Exit 0 (it warns); the limb gate (limbgate.mjs) makes every finding a decision before a render.
@@ -23,7 +24,7 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { popPartner } from "./armcheck.mjs";
 
-export const RATIO_MIN = 0.75, RATIO_MAX = 1.35, LONG_HEADS = 4.8, SHORT_HEADS = 2.0, BACK_HEADS = 0.1, ANKLE_MIN = 55, TOE_UP = 0.33, OFF_HEADS = 0.35, POP_PX = 60, POP_DT = 1 / 12, SIDE = 0.85, HEM_ROOM = 3, SMALL_HEAD = 30;
+export const RATIO_MIN = 0.75, RATIO_MAX = 1.35, LONG_HEADS = 4.8, SHORT_HEADS = 2.0, BACK_HEADS = 0.1, ANKLE_MIN = 55, TOE_UP = 0.33, OFF_HEADS = 0.35, POP_PX = 60, POP_DT = 1 / 12, SIDE = 0.85, HEM_ROOM = 2.6, SMALL_HEAD = 30;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const f2 = (v) => (Math.round(v * 100) / 100).toString();
 const D = (a, b) => [b[0] - a[0], b[1] - a[1]];
