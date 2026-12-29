@@ -1,0 +1,29 @@
+# every picture looked at on the limb sheets, 28 Dec 2026
+intended S04 WRIST_BEND eli.R hand at his chest in fear, simple mitten hand, reads right
+intended S06 WRIST_BEND eli.R open palm turned up, salt falls out of it
+intended S07 WRIST_BEND gran.R strokes the blanket, wrist hidden by the cuff
+intended S08 WRIST_BEND gran.R does up his collar
+intended S09 WRIST_BEND mother.R shows the bruise on her wrist
+intended S09 WRIST_BEND girl.L reaches for her mother's sleeve
+intended S10 WRIST_BEND gran.R arm held across Eli
+intended S12 WRIST_BEND oldwoman.R hand on her waist
+intended S14 WRIST_BEND eli.L holds Gran's hand
+intended S16 WRIST_BEND gran.R hand on her stomach, worried
+intended S17 WRIST_BEND eli.R left hand picks in the rice
+intended S17 WRIST_BEND gran.R small in the dark behind him
+intended S18 WRIST_BEND eli.R picks rice, fingers down
+intended S18 WRIST_BEND eli.L picks rice, fingers down
+intended S19 WRIST_BEND eli.R holds his own wrist to stop it
+intended S22 WRIST_BEND gran.R her hands folded at rest
+intended S22 WRIST_BEND eli.L picks rice, fingers down
+intended S23 WRIST_BEND baker.R arm hangs at the picture edge
+intended S26 WRIST_BEND mother.L rests on the rice, bruise shown
+intended S27 WRIST_BEND teacher.L hand outside the picture
+intended S27 WRIST_BEND man.R hand outside the picture
+intended S27 WRIST_BEND mother.L hand at the lower edge, on the ground
+intended S27 WRIST_BEND baker.R hand at the lower edge, on the ground
+intended S28 WRIST_BEND eli.L hangs at his side
+intended S29 WRIST_BEND gran.L the arm hidden behind the offered hand
+intended S29 WRIST_BEND gran.R holds Eli's wrist
+intended S05 FOOT_UP eli.L feet below the picture
+intended S21 FOOT_UP gran.L feet below the picture

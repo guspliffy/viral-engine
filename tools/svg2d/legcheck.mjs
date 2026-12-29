@@ -5,13 +5,14 @@
 // reads what limbs.mjs's logLeg() collected (lib/folklimbs.mjs logs every leg it solves). Sizes are units times k = screen px.
 // Findings (one line per shot + kind + leg; thresholds are the constants below):
 //   KNEE_BACK   the knee sits behind the hip-ankle line (seen side-on, |fwd| >= 0.85: closer to the camera the projection bends angles): the knee bends the wrong way
+//   HOCK_FRONT  the same for a horse's hind leg (kind "hock"): its middle joint bends backwards by nature, in front of the line is the fault
 //   FOOT_UP     the toes point up toward the shin (ankle angle under 55 deg), or a planted foot has its toe a third of a foot above the heel
 //   FOOT_BACK   seen side-on, the foot points backwards (heel -> toe against the way the figure faces; toeFwd when the toes face
 //               another way than the knee bends, e.g. a beast's front leg)
 //   FOOT_OFF    both feet planted and the pelvis more than 0.35 head heights outside them: the body is not over its feet
 //   LEG_RATIO   thigh / shin outside 0.75-1.35 (full-length legs only; creature legs only with their own band g.ratio [min, max])
 //   LEG_LONG / LEG_SHORT   thigh + shin over 4.8 or under 2.0 head heights (full-length legs only; not for creatures)
-//   LEG_POP     a knee or ankle moves more than 60 px between two samples 1/12 s apart in one shot
+//   LEG_POP     a knee or ankle moves more than 60 px between two samples 1/12 s apart in one shot (a rig may allow a run more: popPx, screen px)
 // Exit 0 (it warns); the limb gate (limbgate.mjs) makes every finding a decision before a render.
 import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
@@ -46,8 +47,10 @@ export function judge(g) {
     const u = [fw[0] / side, fw[1] / side], L = D(H, A), l2 = L[0] * L[0] + L[1] * L[1] || 1, s = ((K[0] - H[0]) * L[0] + (K[1] - H[1]) * L[1]) / l2;
     const P = [H[0] + L[0] * s, H[1] + L[1] * s], off = ((K[0] - P[0]) * u[0] + (K[1] - P[1]) * u[1]) / hh;
     const back = g.creature ? 0.06 * (th + sh) / hh : BACK_HEADS;   // creature: 6 % of the leg length (a horse fetlock bulges)
-    if (off < -back) out.push({ kind: "KNEE_BACK", text: `knee ${f2(-off)} head heights behind the hip-ankle line (limit ${f2(back)})`, v: -off });
-    if (heel && toe) {
+    // kind "hock" (La Cegua, 29 Dec 2026): a horse's hind leg, "knee" = the hock, which must bend BACK: the test is turned round
+    if (g.kind === "hock") { if (off > back) out.push({ kind: "HOCK_FRONT", text: `hock ${f2(off)} head heights in front of the hip-ankle line (limit ${f2(back)})`, v: off }); }
+    else if (off < -back) out.push({ kind: "KNEE_BACK", text: `knee ${f2(-off)} head heights behind the hip-ankle line (limit ${f2(back)})`, v: -off });
+    if (heel && toe && !g.swing) {   // swing: the hoof is in the air in a run and folds back
       const tf = g.toeFwd ? [g.toeFwd[0] / (Math.hypot(...g.toeFwd) || 1), g.toeFwd[1] / (Math.hypot(...g.toeFwd) || 1)] : u, ft = D(heel, toe), along = (ft[0] * tf[0] + ft[1] * tf[1]) / (Math.hypot(...ft) || 1);
       if (along < -0.3) out.push({ kind: "FOOT_BACK", text: `the foot points backwards (${f2(along)} along the facing)`, v: -along });
     }
@@ -74,7 +77,7 @@ export function pairJudge(legs) {
 
 export function popJudge(a, b) {
   const out = [], k = a.k ?? 1;
-  for (const name of ["knee", "ankle"]) if (a[name] && b[name]) { const d = dist(a[name], b[name]) * k; if (d > POP_PX) out.push({ kind: "LEG_POP", text: `${name} moves ${f2(d)} px in 1/12 s (limit ${POP_PX})`, v: d }); }
+  for (const name of ["knee", "ankle"]) if (a[name] && b[name]) { const d = dist(a[name], b[name]) * k, lim = Math.max(POP_PX, a.popPx ?? 0); if (d > lim) out.push({ kind: "LEG_POP", text: `${name} moves ${f2(d)} px in 1/12 s (limit ${f2(lim)})`, v: d }); }
   return out;
 }
 

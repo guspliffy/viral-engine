@@ -1,0 +1,199 @@
+{
+ "_about": "The Soucouyant v7, LOCKED 28 Dec 2026 19:37 Berlin. N storyteller, E Eli, G Gran, B baker, K little girl, C the street (several voices together).",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "E": {
+   "cast": "boy"
+  },
+  "G": {
+   "cast": "grandma"
+  },
+  "B": {
+   "cast": "father"
+  },
+  "K": {
+   "cast": "little-girl"
+  },
+  "C": {
+   "cast": "mother"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "The nicest old lady in this street takes her skin off every night.",
+   "calm, intimate, a dark secret, starts at once"
+  ],
+  [
+   "L02",
+   "N",
+   "Then she flies out to drink.",
+   "lower, matter of fact, uneasy"
+  ],
+  [
+   "L03",
+   "N",
+   "They call her the Soucouyant.",
+   "slow, the name weighs"
+  ],
+  [
+   "L04",
+   "N",
+   "Salt in the skin, and she can never put it back on.",
+   "plain, a rule"
+  ],
+  [
+   "L05",
+   "N",
+   "But she was all Eli had.",
+   "softer, sad"
+  ],
+  [
+   "L06",
+   "N",
+   "He couldn't do it.",
+   "quiet, final"
+  ],
+  [
+   "L07",
+   "G",
+   "One for the moon. Two for the sea.",
+   "sings"
+  ],
+  [
+   "L08",
+   "G",
+   "Eat, child. No salt. You know it makes you sick.",
+   ""
+  ],
+  [
+   "L09",
+   "K",
+   "Mama, what's that on your arm?",
+   ""
+  ],
+  [
+   "L10",
+   "N",
+   "In Trinidad, everybody knows what a blue mark means. If she drinks from you, one day you'll be like her.",
+   "serious, low, slower on the last sentence"
+  ],
+  [
+   "L11",
+   "N",
+   "So that evening, they poured out the rice.",
+   "dark, certain"
+  ],
+  [
+   "L12",
+   "N",
+   "One look at the rice, and a Soucouyant has to count it. She can't get up before the last grain.",
+   "clear, a rule, then lower"
+  ],
+  [
+   "L13",
+   "B",
+   "Next!",
+   ""
+  ],
+  [
+   "L14",
+   "G",
+   "Don't look down, child.",
+   "low"
+  ],
+  [
+   "L15",
+   "B",
+   "Come, Granny. One step.",
+   ""
+  ],
+  [
+   "L16",
+   "N",
+   "So Eli knelt down first.",
+   "tense, quick"
+  ],
+  [
+   "L17",
+   "E",
+   "One! Two! Three!",
+   "loud"
+  ],
+  [
+   "L18",
+   "E",
+   "Run, Gran.",
+   "under his breath"
+  ],
+  [
+   "L19",
+   "B",
+   "Get up, boy. Stop playing.",
+   "laughs"
+  ],
+  [
+   "L20",
+   "E",
+   "Gran? I can't stop.",
+   ""
+  ],
+  [
+   "L21",
+   "N",
+   "Nobody was looking at her any more. She could have run.",
+   "slow, low, surprised"
+  ],
+  [
+   "L22",
+   "G",
+   "That was me, child. I was so hungry.",
+   ""
+  ],
+  [
+   "L23",
+   "B",
+   "...One.",
+   ""
+  ],
+  [
+   "L24",
+   "G",
+   "And you. And you. And you.",
+   "quiet"
+  ],
+  [
+   "L25",
+   "C",
+   "Two hundred and six. Two hundred and seven.",
+   "one voice"
+  ],
+  [
+   "L26",
+   "K",
+   "Mama?",
+   ""
+  ],
+  [
+   "L27",
+   "C",
+   "Nine hundred and ninety-nine.",
+   ""
+  ],
+  [
+   "L28",
+   "N",
+   "And as long as one grain was missing, nobody could get up.",
+   "slow, heavy"
+  ],
+  [
+   "L29",
+   "G",
+   "Open your hand, child.",
+   "tender"
+  ]
+ ]
+}

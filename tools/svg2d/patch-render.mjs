@@ -13,6 +13,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, existsSync } from 
 import { tmpdir } from "node:os";
 import { join, resolve, relative, dirname } from "node:path";
 import { pathToFileURL, fileURLToPath } from "node:url";
+import { plain } from "./purecheck.mjs";   // running id numbers don't count (28 Dec 2026, the Soucouyant: one gradient more in the first shot shifted every id after it, and 20 of 20 chunks counted as changed)
 
 const self = fileURLToPath(import.meta.url), sh = (c, a, o = {}) => execFileSync(c, a, { encoding: "utf8", maxBuffer: 1 << 29, ...o });
 const argv = process.argv.slice(2);
@@ -20,7 +21,7 @@ if (argv[0] === "--hash") {   // child: one version, cwd = its own tree -> { hea
   const [, board, plan] = argv, S = await import(pathToFileURL(resolve(board)).href), out = [];
   for (const { from, to } of JSON.parse(plan)) {
     const h = createHash("sha256");
-    for (let f = Math.round(from * S.FPS); f < Math.min(Math.round(S.DUR * S.FPS), Math.round(to * S.FPS)); f++) { const p = S.parts ? S.parts(f / S.FPS) : { pic: S.draw(f / S.FPS), cap: "" }; h.update(p.pic).update("\0").update(p.cap || "").update("\0"); }
+    for (let f = Math.round(from * S.FPS); f < Math.min(Math.round(S.DUR * S.FPS), Math.round(to * S.FPS)); f++) { const p = S.parts ? S.parts(f / S.FPS) : { pic: S.draw(f / S.FPS), cap: "" }; h.update(plain(p.pic)).update("\0").update(p.cap || "").update("\0"); }
     if (!(Math.round(to * S.FPS) > Math.round(from * S.FPS))) throw new Error(`empty chunk ${from}-${to}`);   // an empty chunk would always count as unchanged
     out.push(h.digest("hex"));
   }

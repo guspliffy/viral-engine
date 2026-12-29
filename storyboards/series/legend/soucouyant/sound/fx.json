@@ -1,0 +1,134 @@
+{
+ "embers": {
+  "hit": 0.1922,
+  "sec": 25.0
+ },
+ "crack0": {
+  "hit": 0.01,
+  "sec": 0.75
+ },
+ "crack1": {
+  "hit": 0.01,
+  "sec": 0.75
+ },
+ "crack2": {
+  "hit": 0.01,
+  "sec": 0.75
+ },
+ "crack3": {
+  "hit": 0.01,
+  "sec": 0.75
+ },
+ "spray": {
+  "hit": 0.1088,
+  "sec": 1.3
+ },
+ "suck": {
+  "hit": 1.15,
+  "sec": 1.15
+ },
+ "rice-pour": {
+  "hit": 0.5,
+  "sec": 9.4
+ },
+ "rice-trickle": {
+  "hit": 0.5,
+  "sec": 14.0
+ },
+ "rice-splash": {
+  "hit": 0.05,
+  "sec": 1.4
+ },
+ "grain0": {
+  "hit": 0.004,
+  "sec": 0.07
+ },
+ "grain1": {
+  "hit": 0.004,
+  "sec": 0.07
+ },
+ "grain2": {
+  "hit": 0.004,
+  "sec": 0.07
+ },
+ "grain3": {
+  "hit": 0.004,
+  "sec": 0.07
+ },
+ "grain4": {
+  "hit": 0.004,
+  "sec": 0.07
+ },
+ "grain5": {
+  "hit": 0.004,
+  "sec": 0.07
+ },
+ "grain6": {
+  "hit": 0.004,
+  "sec": 0.07
+ },
+ "grain7": {
+  "hit": 0.004,
+  "sec": 0.07
+ },
+ "knuckle": {
+  "hit": 0.005,
+  "sec": 0.11
+ },
+ "salt-hiss": {
+  "hit": 0.05,
+  "sec": 2.6
+ },
+ "crickets": {
+  "hit": 10.032,
+  "sec": 22.0
+ },
+ "night": {
+  "hit": 21.9367,
+  "sec": 22.0
+ },
+ "rooster": {
+  "hit": 1.1338,
+  "sec": 2.6
+ },
+ "street-far": {
+  "hit": 11.6375,
+  "sec": 14.0
+ },
+ "growl": {
+  "hit": 3.1257,
+  "sec": 4.5
+ },
+ "breath-crowd": {
+  "hit": 0.5785,
+  "sec": 1.8
+ },
+ "lantern-creak": {
+  "hit": 0.4475,
+  "sec": 0.9
+ },
+ "button-snap": {
+  "hit": 0.006,
+  "sec": 0.35
+ },
+ "sip": {
+  "hit": 0.12,
+  "sec": 0.55
+ },
+ "breath0": {
+  "hit": 1.5581,
+  "sec": 4.066
+ },
+ "breath1": {
+  "hit": 1.7059,
+  "sec": 2.808
+ },
+ "breath2": {
+  "hit": 0.2629,
+  "sec": 0.917
+ },
+ "breath3": {
+  "hit": 2.1497,
+  "sec": 4.301
+ }
+}
