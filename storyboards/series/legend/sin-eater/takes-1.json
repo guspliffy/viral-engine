@@ -1,0 +1,556 @@
+{
+"_about": "voice run 1: L<take><line>; 6-7 = the line inside a longer sentence",
+"voices": {
+"N": {
+"cast": "narrator"
+},
+"G": {
+"cast": "girl"
+},
+"F": {
+"cast": "father"
+},
+"M": {
+"cast": "mother"
+},
+"S": {
+"cast": "grandpa"
+}
+},
+"lines": [
+[
+"L101",
+"N",
+"He's eating every bad thing her mother ever did.",
+""
+],
+[
+"L201",
+"N",
+"He's eating every bad thing her mother ever did.",
+""
+],
+[
+"L301",
+"N",
+"He's eating every bad thing her mother ever did.",
+""
+],
+[
+"L102",
+"M",
+"Don't cry, darling. I'm nearly home.",
+""
+],
+[
+"L202",
+"M",
+"Don't cry, darling. I'm nearly home.",
+""
+],
+[
+"L302",
+"M",
+"Don't cry, darling. I'm nearly home.",
+""
+],
+[
+"L103",
+"G",
+"Mama?",
+""
+],
+[
+"L203",
+"G",
+"Mama?",
+""
+],
+[
+"L303",
+"G",
+"Mama?",
+""
+],
+[
+"L104",
+"F",
+"That's the sin-eater, Tess! Don't answer him!",
+""
+],
+[
+"L204",
+"F",
+"That's the sin-eater, Tess! Don't answer him!",
+""
+],
+[
+"L105",
+"N",
+"The first bite gave him her voice.",
+""
+],
+[
+"L205",
+"N",
+"The first bite gave him her voice.",
+""
+],
+[
+"L106",
+"N",
+"Never give him the black piece. Or her mother stays.",
+""
+],
+[
+"L206",
+"N",
+"Never give him the black piece. Or her mother stays.",
+""
+],
+[
+"L306",
+"N",
+"Never give him the black piece. Or her mother stays.",
+""
+],
+[
+"L107",
+"S",
+"Your dog didn't run away, child.",
+""
+],
+[
+"L207",
+"S",
+"Your dog didn't run away, child.",
+""
+],
+[
+"L108",
+"S",
+"She wished you dead, Tom. Twice.",
+""
+],
+[
+"L208",
+"S",
+"She wished you dead, Tom. Twice.",
+""
+],
+[
+"L109",
+"F",
+"Eat. Just eat!",
+""
+],
+[
+"L209",
+"F",
+"Eat. Just eat!",
+""
+],
+[
+"L309",
+"F",
+"Eat. Just eat!",
+""
+],
+[
+"L110",
+"N",
+"Sixpence a body, all along the Welsh border. So the dead would stay dead.",
+""
+],
+[
+"L210",
+"N",
+"Sixpence a body, all along the Welsh border. So the dead would stay dead.",
+""
+],
+[
+"L111",
+"G",
+"Sing to me, Mama. Just once more.",
+""
+],
+[
+"L211",
+"G",
+"Sing to me, Mama. Just once more.",
+""
+],
+[
+"L112",
+"M",
+"Stop crying, Tess.",
+""
+],
+[
+"L212",
+"M",
+"Stop crying, Tess.",
+""
+],
+[
+"L312",
+"M",
+"Stop crying, Tess.",
+""
+],
+[
+"L113",
+"G",
+"It's her! It's really her!",
+""
+],
+[
+"L213",
+"G",
+"It's her! It's really her!",
+""
+],
+[
+"L114",
+"S",
+"Take it away! I won't come back!",
+""
+],
+[
+"L214",
+"S",
+"Take it away! I won't come back!",
+""
+],
+[
+"L314",
+"S",
+"Take it away! I won't come back!",
+""
+],
+[
+"L115",
+"M",
+"One more bite, darling. Just one.",
+""
+],
+[
+"L215",
+"M",
+"One more bite, darling. Just one.",
+""
+],
+[
+"L315",
+"M",
+"One more bite, darling. Just one.",
+""
+],
+[
+"L116",
+"F",
+"Into the fire with it, Tess!",
+""
+],
+[
+"L216",
+"F",
+"Into the fire with it, Tess!",
+""
+],
+[
+"L117",
+"N",
+"She burned a crust. Not the black one.",
+""
+],
+[
+"L217",
+"N",
+"She burned a crust. Not the black one.",
+""
+],
+[
+"L118",
+"M",
+"Tom! Tom, it's me!",
+""
+],
+[
+"L218",
+"M",
+"Tom! Tom, it's me!",
+""
+],
+[
+"L318",
+"M",
+"Tom! Tom, it's me!",
+""
+],
+[
+"L119",
+"N",
+"That's why they beat a sin-eater out with sticks. So nobody stops to listen.",
+""
+],
+[
+"L219",
+"N",
+"That's why they beat a sin-eater out with sticks. So nobody stops to listen.",
+""
+],
+[
+"L120",
+"M",
+"Darling? It's cold out here.",
+""
+],
+[
+"L220",
+"M",
+"Darling? It's cold out here.",
+""
+],
+[
+"L121",
+"G",
+"If you're Mama... what was my dog called?",
+""
+],
+[
+"L221",
+"G",
+"If you're Mama... what was my dog called?",
+""
+],
+[
+"L122",
+"M",
+"Bramble. He never stopped barking.",
+""
+],
+[
+"L222",
+"M",
+"Bramble. He never stopped barking.",
+""
+],
+[
+"L123",
+"S",
+"Burn it, child! It's what she wanted to do to you!",
+""
+],
+[
+"L223",
+"S",
+"Burn it, child! It's what she wanted to do to you!",
+""
+],
+[
+"L323",
+"S",
+"Burn it, child! It's what she wanted to do to you!",
+""
+],
+[
+"L124",
+"M",
+"He's pushing me out, Tess. Quick!",
+""
+],
+[
+"L224",
+"M",
+"He's pushing me out, Tess. Quick!",
+""
+],
+[
+"L125",
+"G",
+"One more bite, Mama. Then you can stay.",
+""
+],
+[
+"L225",
+"G",
+"One more bite, Mama. Then you can stay.",
+""
+],
+[
+"L126",
+"M",
+"There you are.",
+""
+],
+[
+"L226",
+"M",
+"There you are.",
+""
+],
+[
+"L326",
+"M",
+"There you are.",
+""
+],
+[
+"L127",
+"G",
+"Sing our song, Mama.",
+""
+],
+[
+"L227",
+"G",
+"Sing our song, Mama.",
+""
+],
+[
+"L327",
+"G",
+"Sing our song, Mama.",
+""
+],
+[
+"L128",
+"M",
+"What song?",
+""
+],
+[
+"L228",
+"M",
+"What song?",
+""
+],
+[
+"L328",
+"M",
+"What song?",
+""
+],
+[
+"L129",
+"N",
+"He had only eaten the bad things.",
+""
+],
+[
+"L229",
+"N",
+"He had only eaten the bad things.",
+""
+],
+[
+"L329",
+"N",
+"He had only eaten the bad things.",
+""
+],
+[
+"L603",
+"G",
+"I heard you. Mama? Is that you?",
+""
+],
+[
+"L703",
+"G",
+"It's so cold in here. Mama? I'm here, Mama!",
+""
+],
+[
+"L609",
+"F",
+"I don't want to hear it. Eat. Just eat! And then get out of my house!",
+""
+],
+[
+"L709",
+"F",
+"Say nothing more, old man. Eat. Just eat! Take the bread!",
+""
+],
+[
+"L612",
+"M",
+"Look at me. Stop crying, Tess. That's enough now.",
+""
+],
+[
+"L712",
+"M",
+"I told you before. Stop crying, Tess. Come here to me.",
+""
+],
+[
+"L618",
+"M",
+"Don't hit me! Tom! Tom, it's me! Open the door!",
+""
+],
+[
+"L718",
+"M",
+"Leave me alone! Tom! Tom, it's me! Please, Tom!",
+""
+],
+[
+"L626",
+"M",
+"I was so far away. There you are. Now I can hold you again.",
+""
+],
+[
+"L726",
+"M",
+"Come here, my darling. There you are. Oh, you're so warm.",
+""
+],
+[
+"L628",
+"M",
+"I'm listening, darling. What song? I don't remember.",
+""
+],
+[
+"L728",
+"M",
+"Hush now, sweetheart. What song? Tell me.",
+""
+],
+[
+"L620",
+"M",
+"Are you awake in there? Darling? It's cold out here. Won't you open the door?",
+""
+],
+[
+"L627",
+"G",
+"Don't let go. Sing our song, Mama. Please.",
+""
+],
+[
+"L613",
+"G",
+"Look at her hand! It's her! It's really her! She came back!",
+""
+],
+[
+"L616",
+"F",
+"Quickly now! Into the fire with it, Tess! Go on!",
+""
+],
+[
+"L622",
+"M",
+"Of course I remember. Bramble. He never stopped barking. All night long.",
+""
+]
+]
+}
