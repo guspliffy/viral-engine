@@ -1,0 +1,1 @@
+intended S15 LEG_POP lucia.R#0 back leg swings forward in the first running step, looked at in single frames, legs whole and smooth
