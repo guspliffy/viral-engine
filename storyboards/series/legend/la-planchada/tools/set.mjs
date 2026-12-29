@@ -1,0 +1,12 @@
+import * as LP from "../../../../../tools/svg2d/lib/legend-lp-look.mjs"; import * as S from "../../../../../tools/svg2d/lib/legend-lp-set.mjs"; import { head } from "../../../../../tools/svg2d/lib/folklore/cast/lp-heads.mjs"; import { snap } from "./snap.mjs";
+const L = [], q = (label, mood, f) => { LP.resetIds(); LP.mood(mood); try { L.push({ label, svg: `<svg>${LP.defs()}${f()}${LP.vignette()}${LP.grain(1)}</svg>` }); } catch (e) { console.log(label, e.stack.split("\n").slice(0, 4).join("\n")); } };
+const hd = (who, yaw = 62) => (p, k, t) => { const h = head({ who, x: p[0], y: p[1], k, yaw, roll: -82, expr: "asleep", t, plait: false }); return h.back + h.front; };
+q("row", "ward", () => S.row(1, { beds: [{ st: 1, relief: 1 }, { st: 1 }, { head: hd("oldwoman") }, { head: hd("young") }, { head: hd("five") }, { empty: 1 }] }));
+q("row live", "lamp", () => S.row(1, { corr: 1, beds: [{ head: hd("old"), lamp: 1 }, { head: hd("proud") }, { head: hd("oldwoman") }, { head: hd("young") }, { head: hd("five") }, { empty: 1 }] }));
+for (const [who, st, iron, n] of [["proud", 0, 0, 2], ["old", 0, .5, 1], [null, 1, 1, 1]]) q("bed " + n + st, "ward", () => { const b = S.bed({ x: 540, y: 900, k: 210, st, iron, relief: 1, seed: n, br: .5 }), h = who ? head({ who, x: 540, y: 900, k: 210 * 1.05, expr: "tucked", look: [.4, -.2], t: 1 }) : { back: "", front: "" }; return S.wall({ x: 540, k: 210, n, mid: 640, lamp: 1, t: .1, niche: n === 2 ? "R" : null }) + S.curtain(1, -60, 120, 210, 1500, 2) + b.back + h.back + h.front + b.front; });
+q("above", "cold", () => S.above(1, { relief: 1, eyes: [.5, 0], eye: 1, k: 380 }));
+q("above live", "ward", () => S.above(1, { st: 0, iron: .4, person: head({ who: "proud", x: 540, y: 760, k: 320, expr: "dread", t: 1 }) }));
+q("desk", "lamp", () => S.deskEnd(1, { x: 700, y: 1000, k: 190 }));
+q("win", "ward", () => S.winEnd(1, { x: 700, y: 1000, k: 190 }));
+q("under", "low", () => S.under(1)); q("ceil", "cold", () => S.ceil(1));
+await snap(L, "/tmp/lp/set.jpg", { w: 330, cols: 6 });
