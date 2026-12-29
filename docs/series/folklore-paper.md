@@ -141,7 +141,7 @@ detail"). Reference sheets (project files): `videos/folklore-legend/ep02/ep02-le
   in the phone band.
 - Voices come from the voice base by name (`"cast": "girl"`, `engine/voice/cast.json`); no new voice when one fits the age.
 - Voices: the usual narrator (role N) in every film, also when a character carries the story, on nearly every scene,
-  read 15 % faster, clean (denoised), one tone per character; never two at once; never cut except in measured silence. Claude can't hear: Jonny judges sound at the `qa/risky.mjs` times.
+  read 15 % faster, clean (denoised), one tone per character; never two at once; never cut except in measured silence. Claude can't hear: Gemini listens before the render (`tools/filmcheck/README.md`), Jonny judges sound at the `qa/risky.mjs` times.
 - Captions: upper third (y ~200-640), never over a face, word by word in the fixed layout of a 2-4 word phrase,
   timed from the FINAL voice files. No call to action, no cast names on screen, no freeze, no reaction symbols.
   Line breaks: `capGroups(text)` from `lib/captions.mjs`, never a copied splitter (it cut one word before a sentence end).
