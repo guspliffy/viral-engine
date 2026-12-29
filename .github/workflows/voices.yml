@@ -91,6 +91,7 @@ jobs:
     needs: plan
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+    continue-on-error: true   # a slow or lost runner alone doesn't make the run red: "again" reads its takes, bundle says what is still missing
     strategy:
       fail-fast: false
       matrix:
@@ -140,10 +141,10 @@ jobs:
 
   # A runner can be so slow that it stops before its last takes (The Fox Sister, 28 Dec 2026: four of ten runners, 25 of 101 takes; two
   # lines were left without any take, and the second run by hand cost half an hour). What is missing is read once more, on new runners,
-  # few takes each. A slow runner says so after its first take (SLOW_S), so this starts after minutes, not after 38. Skipped when nothing is missing.
+  # few takes each. A slow runner says so after its first take (SLOW_S), so this starts after minutes, not after 38. Nothing missing: "again" is skipped.
   missing:
     needs: [plan, synth]
-    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.synth.result != 'success' }}
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-24.04
     outputs:
       shards: ${{ steps.list.outputs.shards }}
