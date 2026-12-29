@@ -1,0 +1,616 @@
+{
+ "_about": "voice run 1: L<take><line>, L4xx = read inside a longer sentence, L5xx and C.. = extra voices",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "E": {
+   "cast": "boy"
+  },
+  "G": {
+   "cast": "grandma"
+  },
+  "B": {
+   "cast": "father"
+  },
+  "K": {
+   "cast": "little-girl"
+  },
+  "C1": {
+   "cast": "mother"
+  },
+  "C2": {
+   "cast": "father"
+  },
+  "C3": {
+   "cast": "young-woman"
+  },
+  "C4": {
+   "cast": "grandpa"
+  },
+  "C5": {
+   "cast": "young-man"
+  },
+  "C6": {
+   "cast": "woman"
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "N",
+   "The nicest old lady in this street takes her skin off every night.",
+   "calm, intimate, a dark secret, starts at once"
+  ],
+  [
+   "L201",
+   "N",
+   "The nicest old lady in this street takes her skin off every night.",
+   "calm, intimate, a dark secret, starts at once"
+  ],
+  [
+   "L102",
+   "N",
+   "Then she flies out to drink.",
+   "lower, matter of fact, uneasy"
+  ],
+  [
+   "L202",
+   "N",
+   "Then she flies out to drink.",
+   "lower, matter of fact, uneasy"
+  ],
+  [
+   "L103",
+   "N",
+   "They call her the Soucouyant.",
+   "slow, the name weighs"
+  ],
+  [
+   "L203",
+   "N",
+   "They call her the Soucouyant.",
+   "slow, the name weighs"
+  ],
+  [
+   "L104",
+   "N",
+   "Salt in the skin, and she can never put it back on.",
+   "plain, a rule"
+  ],
+  [
+   "L204",
+   "N",
+   "Salt in the skin, and she can never put it back on.",
+   "plain, a rule"
+  ],
+  [
+   "L105",
+   "N",
+   "But she was all Eli had.",
+   "softer, sad"
+  ],
+  [
+   "L205",
+   "N",
+   "But she was all Eli had.",
+   "softer, sad"
+  ],
+  [
+   "L106",
+   "N",
+   "He couldn't do it.",
+   "quiet, final"
+  ],
+  [
+   "L206",
+   "N",
+   "He couldn't do it.",
+   "quiet, final"
+  ],
+  [
+   "L107",
+   "G",
+   "One for the moon. Two for the sea.",
+   ""
+  ],
+  [
+   "L207",
+   "G",
+   "One for the moon. Two for the sea.",
+   ""
+  ],
+  [
+   "L307",
+   "G",
+   "One for the moon. Two for the sea.",
+   ""
+  ],
+  [
+   "L108",
+   "G",
+   "Eat, child. No salt. You know it makes you sick.",
+   ""
+  ],
+  [
+   "L208",
+   "G",
+   "Eat, child. No salt. You know it makes you sick.",
+   ""
+  ],
+  [
+   "L308",
+   "G",
+   "Eat, child. No salt. You know it makes you sick.",
+   ""
+  ],
+  [
+   "L109",
+   "K",
+   "Mama, what's that on your arm?",
+   ""
+  ],
+  [
+   "L209",
+   "K",
+   "Mama, what's that on your arm?",
+   ""
+  ],
+  [
+   "L309",
+   "K",
+   "Mama, what's that on your arm?",
+   ""
+  ],
+  [
+   "L110",
+   "N",
+   "In Trinidad, everybody knows what a blue mark means. If she drinks from you, one day you'll be like her.",
+   "serious, low, slower on the last sentence"
+  ],
+  [
+   "L210",
+   "N",
+   "In Trinidad, everybody knows what a blue mark means. If she drinks from you, one day you'll be like her.",
+   "serious, low, slower on the last sentence"
+  ],
+  [
+   "L111",
+   "N",
+   "So that evening, they poured out the rice.",
+   "dark, certain"
+  ],
+  [
+   "L211",
+   "N",
+   "So that evening, they poured out the rice.",
+   "dark, certain"
+  ],
+  [
+   "L112",
+   "N",
+   "One look at the rice, and a Soucouyant has to count it. She can't get up before the last grain.",
+   "clear, a rule, then lower"
+  ],
+  [
+   "L212",
+   "N",
+   "One look at the rice, and a Soucouyant has to count it. She can't get up before the last grain.",
+   "clear, a rule, then lower"
+  ],
+  [
+   "L113",
+   "B",
+   "Next!",
+   ""
+  ],
+  [
+   "L213",
+   "B",
+   "Next!",
+   ""
+  ],
+  [
+   "L313",
+   "B",
+   "Next!",
+   ""
+  ],
+  [
+   "L114",
+   "G",
+   "Don't look down, child.",
+   ""
+  ],
+  [
+   "L214",
+   "G",
+   "Don't look down, child.",
+   ""
+  ],
+  [
+   "L314",
+   "G",
+   "Don't look down, child.",
+   ""
+  ],
+  [
+   "L115",
+   "B",
+   "Come, Granny. One step.",
+   ""
+  ],
+  [
+   "L215",
+   "B",
+   "Come, Granny. One step.",
+   ""
+  ],
+  [
+   "L315",
+   "B",
+   "Come, Granny. One step.",
+   ""
+  ],
+  [
+   "L116",
+   "N",
+   "So Eli knelt down first.",
+   "tense, quick"
+  ],
+  [
+   "L216",
+   "N",
+   "So Eli knelt down first.",
+   "tense, quick"
+  ],
+  [
+   "L117",
+   "E",
+   "One! Two! Three!",
+   ""
+  ],
+  [
+   "L217",
+   "E",
+   "One! Two! Three!",
+   ""
+  ],
+  [
+   "L317",
+   "E",
+   "One! Two! Three!",
+   ""
+  ],
+  [
+   "L118",
+   "E",
+   "Run, Gran.",
+   ""
+  ],
+  [
+   "L218",
+   "E",
+   "Run, Gran.",
+   ""
+  ],
+  [
+   "L318",
+   "E",
+   "Run, Gran.",
+   ""
+  ],
+  [
+   "L119",
+   "B",
+   "Get up, boy. Stop playing.",
+   ""
+  ],
+  [
+   "L219",
+   "B",
+   "Get up, boy. Stop playing.",
+   ""
+  ],
+  [
+   "L319",
+   "B",
+   "Get up, boy. Stop playing.",
+   ""
+  ],
+  [
+   "L120",
+   "E",
+   "Gran? I can't stop.",
+   ""
+  ],
+  [
+   "L220",
+   "E",
+   "Gran? I can't stop.",
+   ""
+  ],
+  [
+   "L320",
+   "E",
+   "Gran? I can't stop.",
+   ""
+  ],
+  [
+   "L121",
+   "N",
+   "Nobody was looking at her any more. She could have run.",
+   "slow, low, surprised"
+  ],
+  [
+   "L221",
+   "N",
+   "Nobody was looking at her any more. She could have run.",
+   "slow, low, surprised"
+  ],
+  [
+   "L122",
+   "G",
+   "That was me, child. I was so hungry.",
+   ""
+  ],
+  [
+   "L222",
+   "G",
+   "That was me, child. I was so hungry.",
+   ""
+  ],
+  [
+   "L322",
+   "G",
+   "That was me, child. I was so hungry.",
+   ""
+  ],
+  [
+   "L123",
+   "B",
+   "...One.",
+   ""
+  ],
+  [
+   "L223",
+   "B",
+   "...One.",
+   ""
+  ],
+  [
+   "L323",
+   "B",
+   "...One.",
+   ""
+  ],
+  [
+   "L124",
+   "G",
+   "And you. And you. And you.",
+   ""
+  ],
+  [
+   "L224",
+   "G",
+   "And you. And you. And you.",
+   ""
+  ],
+  [
+   "L324",
+   "G",
+   "And you. And you. And you.",
+   ""
+  ],
+  [
+   "L126",
+   "K",
+   "Mama?",
+   ""
+  ],
+  [
+   "L226",
+   "K",
+   "Mama?",
+   ""
+  ],
+  [
+   "L326",
+   "K",
+   "Mama?",
+   ""
+  ],
+  [
+   "L128",
+   "N",
+   "And as long as one grain was missing, nobody could get up.",
+   "slow, heavy"
+  ],
+  [
+   "L228",
+   "N",
+   "And as long as one grain was missing, nobody could get up.",
+   "slow, heavy"
+  ],
+  [
+   "L129",
+   "G",
+   "Open your hand, child.",
+   ""
+  ],
+  [
+   "L229",
+   "G",
+   "Open your hand, child.",
+   ""
+  ],
+  [
+   "L329",
+   "G",
+   "Open your hand, child.",
+   ""
+  ],
+  [
+   "L407",
+   "G",
+   "One, for the moon. Two, for the sea. Three, for the child who is sleeping by me.",
+   ""
+  ],
+  [
+   "L413",
+   "B",
+   "Next! Come on, who's next?",
+   ""
+  ],
+  [
+   "L414",
+   "G",
+   "Shh. Don't look down, child. Look at me.",
+   ""
+  ],
+  [
+   "L423",
+   "B",
+   "One. Two. Three. Four.",
+   ""
+  ],
+  [
+   "L426",
+   "K",
+   "Mama? Mama, why are you on the floor?",
+   ""
+  ],
+  [
+   "L417",
+   "E",
+   "One! Two! Three! Four! Five!",
+   ""
+  ],
+  [
+   "L418",
+   "E",
+   "Run, Gran. Please, run!",
+   ""
+  ],
+  [
+   "L506",
+   "E",
+   "Ah! Ow!",
+   ""
+  ],
+  [
+   "L520",
+   "E",
+   "Four, five, six, seven, eight, nine, ten, eleven, twelve, thirteen, fourteen, fifteen.",
+   ""
+  ],
+  [
+   "L521",
+   "E",
+   "Sixteen, seventeen, eighteen, nineteen, twenty, twenty-one, twenty-two, twenty-three.",
+   ""
+  ],
+  [
+   "L522",
+   "G",
+   "One. Two. Three. Four. Five. Six. Seven.",
+   ""
+  ],
+  [
+   "C125",
+   "C1",
+   "Two hundred and six. Two hundred and seven. Two hundred and eight.",
+   ""
+  ],
+  [
+   "C127",
+   "C1",
+   "Nine hundred and ninety-eight. Nine hundred and ninety-nine.",
+   ""
+  ],
+  [
+   "C124",
+   "C1",
+   "One. Two. Three. Four. Five. Six. Seven. Eight.",
+   ""
+  ],
+  [
+   "C225",
+   "C2",
+   "Two hundred and six. Two hundred and seven. Two hundred and eight.",
+   ""
+  ],
+  [
+   "C227",
+   "C2",
+   "Nine hundred and ninety-eight. Nine hundred and ninety-nine.",
+   ""
+  ],
+  [
+   "C224",
+   "C2",
+   "One. Two. Three. Four. Five. Six. Seven. Eight.",
+   ""
+  ],
+  [
+   "C325",
+   "C3",
+   "Two hundred and six. Two hundred and seven. Two hundred and eight.",
+   ""
+  ],
+  [
+   "C327",
+   "C3",
+   "Nine hundred and ninety-eight. Nine hundred and ninety-nine.",
+   ""
+  ],
+  [
+   "C324",
+   "C3",
+   "One. Two. Three. Four. Five. Six. Seven. Eight.",
+   ""
+  ],
+  [
+   "C425",
+   "C4",
+   "Two hundred and six. Two hundred and seven. Two hundred and eight.",
+   ""
+  ],
+  [
+   "C427",
+   "C4",
+   "Nine hundred and ninety-eight. Nine hundred and ninety-nine.",
+   ""
+  ],
+  [
+   "C525",
+   "C5",
+   "Two hundred and six. Two hundred and seven. Two hundred and eight.",
+   ""
+  ],
+  [
+   "C527",
+   "C5",
+   "Nine hundred and ninety-eight. Nine hundred and ninety-nine.",
+   ""
+  ],
+  [
+   "C625",
+   "C6",
+   "Two hundred and six. Two hundred and seven. Two hundred and eight.",
+   ""
+  ],
+  [
+   "C627",
+   "C6",
+   "Nine hundred and ninety-eight. Nine hundred and ninety-nine.",
+   ""
+  ],
+  [
+   "C624",
+   "C6",
+   "One. Two. Three. Four. Five. Six. Seven. Eight.",
+   ""
+  ]
+ ]
+}
