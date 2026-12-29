@@ -31,7 +31,7 @@ export const MOODS = Object.keys(NIGHT), N = {};
 let NOW = { a: "night", b: "night", u: 0 }; export const moodNow = () => NOW;
 export function mood(a = "night", b = a, u = 0) {
   if (!NIGHT[a] || !NIGHT[b]) throw new Error(`rk look: no mood "${a}" / "${b}" (have ${MOODS.join(", ")})`); u = clamp(u); NOW = { a, b, u }; BN.mood("feast", "feast", 0);
-  const f = (hex, q, z) => mix(hex, mix(mul(hex, TINT[q][0]), TINT[q][1], TINT[q][2]), z); for (const k in PEOPLE) { const z = /^(dress|white)/.test(k) ? (a === "under" ? .3 : .45) : 1; M[k] = u > 0 && a !== b ? mix(f(PEOPLE[k], a, z), f(PEOPLE[k], b, z), u) : f(PEOPLE[k], a, z); }   // the white dress stays the brightest thing
+  const f = (hex, q, z) => mix(hex, mix(mul(hex, TINT[q][0]), TINT[q][1], TINT[q][2]), z); for (const k in PEOPLE) { const z = /^(dress|white)/.test(k) ? (a === "under" ? .3 : .45) : /^sk/.test(k) ? (a === "under" ? .4 : a === "glass" ? .5 : 1) : 1; M[k] = u > 0 && a !== b ? mix(f(PEOPLE[k], a, z), f(PEOPLE[k], b, z), u) : f(PEOPLE[k], a, z); }   // the white dress stays the brightest thing
   NK.forEach((k, i) => { N[k] = u > 0 ? mix(NIGHT[a][i], NIGHT[b][i], u) : NIGHT[a][i]; }); N.lamp = lerp(NIGHT[a][12], NIGHT[b][12], u); return M;
 }
 mood();

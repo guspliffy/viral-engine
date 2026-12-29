@@ -161,7 +161,8 @@ one("bodies", Q.aside14, -9, S(15) - Q.aside14, { on: true, fi: 0.03, fo: 0.1 })
 // ==== 15: storm wind; cloth in her teeth; every stitch pops; wet sleeves
 { const k = BUS; to("sea"); bed("wind", S(15), Q.snap17 + 0.11, -24, { fi: 0.03, fo: 0.008, pre: "highpass=f=150," }); to(k); }
 one("tear-3", Q.bite15, -17, 0.5, { r: 0.85 }); hit("bite15", Q.bite15, "re");
-SC.pops.forEach((t, i) => { one(`pop-${[1, 2, 6, 3, 1, 2, 6, 3][i % 8]}`, t, -9 + 0.5 * i, 0.07, { p: -0.1 + 0.05 * (i % 4), fo: 0.02 }); hit(`stitch.${i + 1}`, t, "re"); });
+const T18 = JSON.parse(readFileSync(new URL("./timing.json", import.meta.url), "utf8")).lines.L18.voiced;   // under Mama's "Please!" the pops step back
+SC.pops.forEach((t, i) => { one(`pop-${[1, 2, 6, 3, 1, 2, 6, 3][i % 8]}`, t, -9 + 0.5 * i - (T18.some(([q, w]) => t > q - .12 && t < w + .05) ? 9 : 0), 0.07, { p: -0.1 + 0.05 * (i % 4), fo: 0.02 }); hit(`stitch.${i + 1}`, t, "re"); });
 one("pat-1", Q.grab15, -10, 0.4, { p: -0.3, r: 0.9 }); one("pat-3", Q.grab15 + 0.11, -12, 0.4, { p: 0.3 }); one("wring", Q.grab15, -20, 0.7, { on: true, from: 2.5 });
 // ==== 16: the sea rises like a wall: a growing low roar (no whoosh); shove; tear
 { const L = Math.min(FI.roar.sec, Q.snap17 - Q.sea16); to("sea"); one("roar", Q.sea16, -8, L, { on: true, from: FI.roar.sec - L, fi: 0.3, fo: 0.008 }); to("re"); }
