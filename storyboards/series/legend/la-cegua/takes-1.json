@@ -1,0 +1,454 @@
+{
+ "_about": "takes L<take><line>; K = the girl read by the younger voice",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "C": {
+   "cast": "mother-2"
+  },
+  "R": {
+   "cast": "father"
+  },
+  "G": {
+   "cast": "girl"
+  },
+  "K": {
+   "cast": "little-girl"
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "C",
+   "Will you take me home?",
+   ""
+  ],
+  [
+   "L201",
+   "C",
+   "Will you take me home?",
+   ""
+  ],
+  [
+   "L301",
+   "C",
+   "Will you take me home?",
+   ""
+  ],
+  [
+   "L102",
+   "N",
+   "His horse said no. He said yes.",
+   ""
+  ],
+  [
+   "L202",
+   "N",
+   "His horse said no. He said yes.",
+   ""
+  ],
+  [
+   "L103",
+   "C",
+   "And your little girl is there... all alone?",
+   ""
+  ],
+  [
+   "L203",
+   "C",
+   "And your little girl is there... all alone?",
+   ""
+  ],
+  [
+   "L303",
+   "C",
+   "And your little girl is there... all alone?",
+   ""
+  ],
+  [
+   "L104",
+   "N",
+   "She had such a kind voice. He told her everything, before he saw her face.",
+   ""
+  ],
+  [
+   "L204",
+   "N",
+   "She had such a kind voice. He told her everything, before he saw her face.",
+   ""
+  ],
+  [
+   "L105",
+   "N",
+   "A horse always knows her. A man never does.",
+   ""
+  ],
+  [
+   "L205",
+   "N",
+   "A horse always knows her. A man never does.",
+   ""
+  ],
+  [
+   "L106",
+   "N",
+   "In Costa Rica, riders carry mustard seeds for La Segua.",
+   ""
+  ],
+  [
+   "L206",
+   "N",
+   "In Costa Rica, riders carry mustard seeds for La Say-gwah.",
+   ""
+  ],
+  [
+   "L107",
+   "N",
+   "If you throw them, she has to pick up every one.",
+   ""
+  ],
+  [
+   "L207",
+   "N",
+   "If you throw them, she has to pick up every one.",
+   ""
+  ],
+  [
+   "L108",
+   "N",
+   "It took him half the night to find the road again. There wasn't one seed left on it.",
+   ""
+  ],
+  [
+   "L208",
+   "N",
+   "It took him half the night to find the road again. There wasn't one seed left on it.",
+   ""
+  ],
+  [
+   "L110",
+   "N",
+   "La Segua can do that voice, too.",
+   ""
+  ],
+  [
+   "L210",
+   "N",
+   "La Say-gwah can do that voice, too.",
+   ""
+  ],
+  [
+   "L111",
+   "N",
+   "If it's his daughter, he can't leave her here. If it's not, he can't take her home.",
+   ""
+  ],
+  [
+   "L211",
+   "N",
+   "If it's his daughter, he can't leave her here. If it's not, he can't take her home.",
+   ""
+  ],
+  [
+   "L112",
+   "G",
+   "You promised you'd be home before dark.",
+   ""
+  ],
+  [
+   "L212",
+   "G",
+   "You promised you'd be home before dark.",
+   ""
+  ],
+  [
+   "L312",
+   "K",
+   "You promised you'd be home before dark.",
+   ""
+  ],
+  [
+   "L113",
+   "R",
+   "What do I call you when you can't sleep?",
+   ""
+  ],
+  [
+   "L213",
+   "R",
+   "What do I call you when you can't sleep?",
+   ""
+  ],
+  [
+   "L313",
+   "R",
+   "What do I call you when you can't sleep?",
+   ""
+  ],
+  [
+   "L114",
+   "G",
+   "Little firefly.",
+   ""
+  ],
+  [
+   "L214",
+   "G",
+   "Little firefly.",
+   ""
+  ],
+  [
+   "L314",
+   "K",
+   "Little firefly.",
+   ""
+  ],
+  [
+   "L115",
+   "N",
+   "He'd told her that, too.",
+   ""
+  ],
+  [
+   "L215",
+   "N",
+   "He'd told her that, too.",
+   ""
+  ],
+  [
+   "L116",
+   "G",
+   "Papá... don't take me home.",
+   ""
+  ],
+  [
+   "L216",
+   "G",
+   "Papa... don't take me home.",
+   ""
+  ],
+  [
+   "L316",
+   "K",
+   "Papá... don't take me home.",
+   ""
+  ],
+  [
+   "L117",
+   "R",
+   "Why not?",
+   ""
+  ],
+  [
+   "L217",
+   "R",
+   "Why not?",
+   ""
+  ],
+  [
+   "L317",
+   "R",
+   "Why not?",
+   ""
+  ],
+  [
+   "L118",
+   "G",
+   "There's somebody in my window. I ran away.",
+   ""
+  ],
+  [
+   "L218",
+   "G",
+   "There's somebody in my window. I ran away.",
+   ""
+  ],
+  [
+   "L318",
+   "K",
+   "There's somebody in my window. I ran away.",
+   ""
+  ],
+  [
+   "L119",
+   "N",
+   "Only one person ever waited in that window.",
+   ""
+  ],
+  [
+   "L219",
+   "N",
+   "Only one person ever waited in that window.",
+   ""
+  ],
+  [
+   "L120",
+   "N",
+   "He set her down. She didn't fight him.",
+   ""
+  ],
+  [
+   "L220",
+   "N",
+   "He set her down. She didn't fight him.",
+   ""
+  ],
+  [
+   "L121",
+   "G",
+   "Papá? I'm scared of the dark.",
+   ""
+  ],
+  [
+   "L221",
+   "G",
+   "Papa? I'm scared of the dark.",
+   ""
+  ],
+  [
+   "L321",
+   "K",
+   "Papá? I'm scared of the dark.",
+   ""
+  ],
+  [
+   "L122",
+   "N",
+   "He had to kick the horse to make it leave her.",
+   ""
+  ],
+  [
+   "L222",
+   "N",
+   "He had to kick the horse to make it leave her.",
+   ""
+  ],
+  [
+   "L123",
+   "N",
+   "At his own door, the horse said no again.",
+   ""
+  ],
+  [
+   "L223",
+   "N",
+   "At his own door, the horse said no again.",
+   ""
+  ],
+  [
+   "L124",
+   "G",
+   "You're so late, Papá.",
+   ""
+  ],
+  [
+   "L224",
+   "G",
+   "You're so late, Papa.",
+   ""
+  ],
+  [
+   "L324",
+   "K",
+   "You're so late, Papá.",
+   ""
+  ],
+  [
+   "L125",
+   "R",
+   "There was something on the road. It had your voice.",
+   ""
+  ],
+  [
+   "L225",
+   "R",
+   "There was something on the road. It had your voice.",
+   ""
+  ],
+  [
+   "L325",
+   "R",
+   "There was something on the road. It had your voice.",
+   ""
+  ],
+  [
+   "L126",
+   "G",
+   "You dropped these.",
+   ""
+  ],
+  [
+   "L226",
+   "G",
+   "You dropped these.",
+   ""
+  ],
+  [
+   "L326",
+   "K",
+   "You dropped these.",
+   ""
+  ],
+  [
+   "L127",
+   "C",
+   "And your little girl is out there... all alone?",
+   ""
+  ],
+  [
+   "L227",
+   "C",
+   "And your little girl is out there... all alone?",
+   ""
+  ],
+  [
+   "L327",
+   "C",
+   "And your little girl is out there... all alone?",
+   ""
+  ],
+  [
+   "L109",
+   "G",
+   "It's so dark out here. Papá? Papá, is that you?",
+   ""
+  ],
+  [
+   "L209",
+   "G",
+   "It's so dark out here. Papa? Papa, is that you?",
+   ""
+  ],
+  [
+   "L309",
+   "K",
+   "It's so dark out here. Papá? Papá, is that you?",
+   ""
+  ],
+  [
+   "L409",
+   "K",
+   "I'm so scared. Papa? Please come back.",
+   ""
+  ],
+  [
+   "L128",
+   "G",
+   "Please don't leave me here. Papá? Papá! Come back!",
+   ""
+  ],
+  [
+   "L228",
+   "G",
+   "Please don't leave me here. Papa? Papa! Come back!",
+   ""
+  ],
+  [
+   "L328",
+   "K",
+   "Please don't leave me here. Papá? Papá! Come back!",
+   ""
+  ]
+ ]
+}

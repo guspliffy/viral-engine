@@ -1,0 +1,5 @@
+# La Cegua: the one check of the whole film (29 Dec 2026, before the render)
+Looked at: the whole film at 3 pictures a second, moves at 12 a second, hands and arms enlarged; one fresh viewer who saw only pictures and words.
+Fresh viewer: retold the story right; the real girl is the one on the road (suspected at the door, sure at the seeds); saw the seeds and the horse as "lie detector". Slow or swipe spots named: 31-36 s, 48-55 s, 68-73 s.
+Fixed in one go: captions lay on his forehead (20 s, 24 s) and over his mouth (72 s); the girl on the road sank behind his shoulder (82 s); his fingers like claws while he opens her hands (70-73 s); her arms beside the skull read as pipes, now hands with horn tips stand on the road (29-31 s); two shots in a row with the same picture of him (50-53 s), now closer; mare and rider at the house cut off (84 s, 92 s); road and fingers shots shortened.
+Left as they are: 0-2 s many hands on his chest at once (hers grey with black tips, his at the reins); the fall off the horse (25-27 s) is quick and wild.
