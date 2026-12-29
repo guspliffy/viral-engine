@@ -1,0 +1,508 @@
+{
+ "_about": "takes L<take><line>; 6xx = the line inside a longer sentence",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "M": {
+   "cast": "girl"
+  },
+  "G": {
+   "cast": "grandma"
+  },
+  "GW": {
+   "cast": "grandma"
+  },
+  "W": {
+   "cast": "grandpa"
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "W",
+   "Do I look human now?",
+   ""
+  ],
+  [
+   "L201",
+   "W",
+   "Do I look human now?",
+   ""
+  ],
+  [
+   "L301",
+   "W",
+   "Do I look human now?",
+   ""
+  ],
+  [
+   "L102",
+   "N",
+   "Yesterday, it had no hands. The tailor did.",
+   ""
+  ],
+  [
+   "L202",
+   "N",
+   "Yesterday, it had no hands. The tailor did.",
+   ""
+  ],
+  [
+   "L103",
+   "M",
+   "Almost.",
+   ""
+  ],
+  [
+   "L203",
+   "M",
+   "Almost.",
+   ""
+  ],
+  [
+   "L303",
+   "M",
+   "Almost.",
+   ""
+  ],
+  [
+   "L104",
+   "W",
+   "What's missing?",
+   ""
+  ],
+  [
+   "L204",
+   "W",
+   "What's missing?",
+   ""
+  ],
+  [
+   "L304",
+   "W",
+   "What's missing?",
+   ""
+  ],
+  [
+   "L105",
+   "N",
+   "Last time, she had told it: hands. Nobody else ever asked Mei anything.",
+   ""
+  ],
+  [
+   "L205",
+   "N",
+   "Last time, she had told it: hands. Nobody else ever asked Mei anything.",
+   ""
+  ],
+  [
+   "L106",
+   "M",
+   "Your voice. It scratches.",
+   ""
+  ],
+  [
+   "L206",
+   "M",
+   "Your voice. It scratches.",
+   ""
+  ],
+  [
+   "L306",
+   "M",
+   "Your voice. It scratches.",
+   ""
+  ],
+  [
+   "L107",
+   "G",
+   "Mei! Who was at the window?",
+   ""
+  ],
+  [
+   "L207",
+   "G",
+   "Mei! Who was at the window?",
+   ""
+  ],
+  [
+   "L307",
+   "G",
+   "Mei! Who was at the window?",
+   ""
+  ],
+  [
+   "L108",
+   "M",
+   "My friend. It only asks what's missing.",
+   ""
+  ],
+  [
+   "L208",
+   "M",
+   "My friend. It only asks what's missing.",
+   ""
+  ],
+  [
+   "L308",
+   "M",
+   "My friend. It only asks what's missing.",
+   ""
+  ],
+  [
+   "L109",
+   "G",
+   "That's the Yellow Weasel! It takes it from whoever touched you last!",
+   ""
+  ],
+  [
+   "L209",
+   "G",
+   "That's the Yellow Weasel! It takes it from whoever touched you last!",
+   ""
+  ],
+  [
+   "L309",
+   "G",
+   "That's the Yellow Weasel! It takes it from whoever touched you last!",
+   ""
+  ],
+  [
+   "L110",
+   "G",
+   "And last night, I put you to bed.",
+   ""
+  ],
+  [
+   "L210",
+   "G",
+   "And last night, I put you to bed.",
+   ""
+  ],
+  [
+   "L310",
+   "G",
+   "And last night, I put you to bed.",
+   ""
+  ],
+  [
+   "L111",
+   "N",
+   "She had sung Mei to sleep with that voice every night of her life.",
+   ""
+  ],
+  [
+   "L211",
+   "N",
+   "She had sung Mei to sleep with that voice every night of her life.",
+   ""
+  ],
+  [
+   "L112",
+   "GW",
+   "Mei. Open up, child. It's me.",
+   ""
+  ],
+  [
+   "L212",
+   "GW",
+   "Mei. Open up, child. It's me.",
+   ""
+  ],
+  [
+   "L312",
+   "GW",
+   "Mei. Open up, child. It's me.",
+   ""
+  ],
+  [
+   "L113",
+   "N",
+   "In the north of China, they say it asks until somebody says yes.",
+   ""
+  ],
+  [
+   "L213",
+   "N",
+   "In the north of China, they say it asks until somebody says yes.",
+   ""
+  ],
+  [
+   "L114",
+   "N",
+   "It never left empty-handed. So Mei let the paper guard touch her last.",
+   ""
+  ],
+  [
+   "L214",
+   "N",
+   "It never left empty-handed. So Mei let the paper guard touch her last.",
+   ""
+  ],
+  [
+   "L115",
+   "M",
+   "Your eyes.",
+   ""
+  ],
+  [
+   "L215",
+   "M",
+   "Your eyes.",
+   ""
+  ],
+  [
+   "L315",
+   "M",
+   "Your eyes.",
+   ""
+  ],
+  [
+   "L116",
+   "N",
+   "He had guarded that door for sixty winters. Now he couldn't see who came in.",
+   ""
+  ],
+  [
+   "L216",
+   "N",
+   "He had guarded that door for sixty winters. Now he couldn't see who came in.",
+   ""
+  ],
+  [
+   "L117",
+   "GW",
+   "And now?",
+   ""
+  ],
+  [
+   "L217",
+   "GW",
+   "And now?",
+   ""
+  ],
+  [
+   "L317",
+   "GW",
+   "And now?",
+   ""
+  ],
+  [
+   "L118",
+   "M",
+   "How old are you?",
+   ""
+  ],
+  [
+   "L218",
+   "M",
+   "How old are you?",
+   ""
+  ],
+  [
+   "L318",
+   "M",
+   "How old are you?",
+   ""
+  ],
+  [
+   "L119",
+   "GW",
+   "A hundred winters.",
+   ""
+  ],
+  [
+   "L219",
+   "GW",
+   "A hundred winters.",
+   ""
+  ],
+  [
+   "L319",
+   "GW",
+   "A hundred winters.",
+   ""
+  ],
+  [
+   "L120",
+   "N",
+   "Mei put her hand back on the paper guard. The next thing would kill it.",
+   ""
+  ],
+  [
+   "L220",
+   "N",
+   "Mei put her hand back on the paper guard. The next thing would kill it.",
+   ""
+  ],
+  [
+   "L121",
+   "M",
+   "Humans die.",
+   ""
+  ],
+  [
+   "L221",
+   "M",
+   "Humans die.",
+   ""
+  ],
+  [
+   "L321",
+   "M",
+   "Humans die.",
+   ""
+  ],
+  [
+   "L122",
+   "GW",
+   "And who is holding you, Mei?",
+   ""
+  ],
+  [
+   "L222",
+   "GW",
+   "And who is holding you, Mei?",
+   ""
+  ],
+  [
+   "L322",
+   "GW",
+   "And who is holding you, Mei?",
+   ""
+  ],
+  [
+   "L123",
+   "N",
+   "The tailor got his hands back. Grandma got her voice back. But not her death.",
+   ""
+  ],
+  [
+   "L223",
+   "N",
+   "The tailor got his hands back. Grandma got her voice back. But not her death.",
+   ""
+  ],
+  [
+   "L124",
+   "N",
+   "Mei grew up. Mei grew old. Grandma stayed.",
+   ""
+  ],
+  [
+   "L224",
+   "N",
+   "Mei grew up. Mei grew old. Grandma stayed.",
+   ""
+  ],
+  [
+   "L125",
+   "N",
+   "And Mei never told her what was missing.",
+   ""
+  ],
+  [
+   "L225",
+   "N",
+   "And Mei never told her what was missing.",
+   ""
+  ],
+  [
+   "L126",
+   "GW",
+   "Do I look human?",
+   ""
+  ],
+  [
+   "L226",
+   "GW",
+   "Do I look human?",
+   ""
+  ],
+  [
+   "L326",
+   "GW",
+   "Do I look human?",
+   ""
+  ],
+  [
+   "L601",
+   "W",
+   "Hello, child. Do I look human now? Look at me.",
+   ""
+  ],
+  [
+   "L603",
+   "M",
+   "Is it human? Hmm. Almost. But not quite.",
+   ""
+  ],
+  [
+   "L604",
+   "W",
+   "Look at me, child. What's missing? Tell me what's missing.",
+   ""
+  ],
+  [
+   "L610",
+   "G",
+   "And last night, I put you to bed, and I sang for you.",
+   ""
+  ],
+  [
+   "L615",
+   "M",
+   "What's missing? Your eyes. That's what is missing.",
+   ""
+  ],
+  [
+   "L617",
+   "GW",
+   "Open the door. And now? Do I look human?",
+   ""
+  ],
+  [
+   "L618",
+   "M",
+   "Wait. How old are you? Tell me.",
+   ""
+  ],
+  [
+   "L619",
+   "GW",
+   "How old I am? A hundred winters. A hundred long winters.",
+   ""
+  ],
+  [
+   "L621",
+   "M",
+   "I know what's missing. Humans die. Every one of them.",
+   ""
+  ],
+  [
+   "L622",
+   "GW",
+   "Look down. And who is holding you, Mei? Look down.",
+   ""
+  ],
+  [
+   "L626",
+   "GW",
+   "Hello, little one. Do I look human? Tell me.",
+   ""
+  ],
+  [
+   "L627",
+   "G",
+   "Who's there? Mei? Is that you, Mei?",
+   ""
+  ],
+  [
+   "L606",
+   "M",
+   "I know it. Your voice. It scratches. Yes, your voice.",
+   ""
+  ]
+ ]
+}
