@@ -1,5 +1,6 @@
 # HANDOFF: legend-fox-sister ("The Fox Sister"; Korea; recipe A, all code)
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
+**STATUS 29 Dec 2026 01:45 Berlin: FILM DELIVERED (104.9 s posted). Everything is in /mnt/project-files/videos/folklore-legend/fox-sister/DELIVERY.md; what follows is the brief it was built from.**
 **STATUS 28 Dec 2026 23:55 Berlin: STORY LOCKED (v5, hook 1, ending "I heard that."). LOOK: design/DESIGN.md is fixed; the paintings follow tonight (design/google/RESULTS.md says which are done and what never to copy).**
 **START NOW, no picture needed: voices, timing, the three places, stock people. WAIT for s1-fox + s2-cast before coding her face, the fox and the final clothes; for k1-first before the first render.**
 ## His words

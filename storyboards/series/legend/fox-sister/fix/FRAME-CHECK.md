@@ -15,3 +15,5 @@ Fixed in one batch:
 11. 26: both gold eyes open, nine tails from every edge, black directly after the last word.
 Not changed, on purpose: whether her tears were real; "two bowls" + the pipe as the only word on Father's death.
 Checks after the fixes: limbgate, headcheck, framecheck, openinghold, purecheck PASS.
+
+After the render (looked at the finished film): 14A, her shoes stood below the skirt with an empty gap between. Skirt lengthened, only chunk 09 (50.3-58.5 s) drawn again with patch-render.mjs. patch-render stops with "3399 frames, the board 3400"; the farm's own file has the same 3399 (the last black frame), framematch passes on the joined film.
