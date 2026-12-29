@@ -2,7 +2,7 @@
 // draw(shot, t, x) of the two scene libs draws and moves every shot. Kit x = { shot, t0, t1, d, s (seconds since the shot's start), framing, f0, f1, talk(id, t), word(id, n), voEnd(id), LINE, cue }.
 // The board does resetIds, mood, vignette, grain, captions. Framing BLACK of shot 26 = black.
 import { readFileSync, existsSync } from "node:fs";
-import * as TL from "../../../../tools/svg2d/lib/legend-yw-look.mjs";
+import * as TL from "../../../../tools/svg2d/lib/legend-yel-look.mjs";
 import { align, phrases, captionSvg, capGroups } from "../../../../tools/svg2d/lib/captions.mjs";
 
 export const W = 1080, H = 1920, FPS = 30;
@@ -51,8 +51,8 @@ const talk = (id, t) => talkAt(id, t);
 const word = (id, n) => { const ln = LINE[id]; if (!ln) return null; const i = typeof n === "number" ? n : ln.abs.findIndex((q) => q[0] === n); return ln.abs[i]?.[1] ?? null; };
 
 // ---------------------------------------------------------------- scenes
-import * as SA from "../../../../tools/svg2d/lib/legend-yw-scene-a.mjs";   // literal imports: the render snapshot follows only these
-import * as SB from "../../../../tools/svg2d/lib/legend-yw-scene-b.mjs";
+import * as SA from "../../../../tools/svg2d/lib/legend-yel-scene-a.mjs";   // literal imports: the render snapshot follows only these
+import * as SB from "../../../../tools/svg2d/lib/legend-yel-scene-b.mjs";
 const DRAW = {};
 for (const m of [SA, SB]) for (const n of m.HAS) DRAW[n] = (t, x) => m.draw(n, t, x);
 const SH = Object.fromEntries(TIM.shots.map((s) => [s.shot, s]));

@@ -6,7 +6,7 @@
 // door({ t, holes 0..1, bar 0..1 (1 = slid open), gap px, lift px, sleeping })  -> { svg, hand: [x, y] (his painted hand), bar(…) }      guard({ x, y, k, holes, curl })   the paper god alone, k = half a face
 // room({ t, holes }) -> { back, beam, hand }   the inside: open door left with the paper god, night outside, brick bed right, one thick beam      lamp(x, y, k, t)  the oil lamp
 // bench({ n })   grave({ t, ribbon }) -> { back, front }   tailorDoor({ t, inner })   cityPane({ t, view })   snowfall(t, n, a)
-import * as YW from "./legend-yw-look.mjs";
+import * as YW from "./legend-yel-look.mjs";
 const poly = (P, c, a = 1) => fillP(polyD(P), c, a), shp = (P, f, w, inn, o = {}) => YW.shp(P, f, w, inn, o);
 const { cv, curve, brush, brushD, fillP, line, oval, clipTo, along, lerp, clamp, mix, hash, sm, D2R, R1, R2, INK, Y, L, rect, polyD, lines, glow, shade, grp, grad, tube, specks, hatch, L2 } = YW;
 export const WIN = [78, 84, 1002, 1520];

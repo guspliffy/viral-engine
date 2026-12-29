@@ -1,12 +1,12 @@
-// "The Yellow Weasel": THE PEOPLE, bodies + arms round the heads of yw-heads.mjs. Opus 5.6, 28 Dec 2026.
+// "The Yellow Weasel": THE PEOPLE, bodies + arms round the heads of yel-heads.mjs. Opus 5.6, 28 Dec 2026.
 // ============================== USAGE ==============================
 //   const p = person({ who, x, y, k, yaw .. (all of head()), body: { yaw, dy, wide, down }, noBody }) -> { back, body, head, svg, sh: { L, R }, at }     svg = back + body + head (no arms); sh = the shoulders on the screen (left / right)
 //   arm({ who, S, W, k, bend: 1 | -1, el, hand: { pose, a, flip, S, u, pose2 } | false, len })   sleeve in two pieces from S to the wrist W; the elbow is worked out (bend = which side it goes to), or el = [x, y]
 //   paw hands come from mhand({ who, x, y, a, S, pose, .. })      k = eyes to chin of the owner
 //   sewn(o)   the tailor's empty sleeve: rolled end sewn shut with black thread      tape(..) his measuring tape
 // ===================================================================
-import * as YW from "../../legend-yw-look.mjs";
-import { head } from "./yw-heads.mjs";
+import * as YW from "../../legend-yel-look.mjs";
+import { head } from "./yel-heads.mjs";
 import { logArm, logHand } from "../../limbs.mjs";
 const { cv, curve, brush, brushD, fillP, line, oval, clipTo, along, lerp, clamp, mix, hash, sm, D2R, R1, INK, Y, L2, shp, tube, hand } = YW;
 export { head };

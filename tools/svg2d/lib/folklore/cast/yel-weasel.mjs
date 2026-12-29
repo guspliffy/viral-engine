@@ -9,9 +9,9 @@
 //   wBody({ hip, sh0, neck: [x, y] (from wHead), k, feet: [[x, y], [x, y]], tail: [[x, y] ..], t }) -> { back, svg, sh }   the whole long body indoors, folded under the beam
 //   jawAt(talk, t)   how far the jaw hangs while it speaks: it drops and shuts a little late
 // ===================================================================
-import * as YW from "../../legend-yw-look.mjs";
+import * as YW from "../../legend-yel-look.mjs";
 import { logArm, logHand } from "../../limbs.mjs";
-import { elbow } from "./yw-people.mjs";
+import { elbow } from "./yel-people.mjs";
 const { cv, curve, brush, brushD, fillP, line, oval, clipTo, along, lerp, clamp, mix, hash, sm, ss, D2R, R1, R2, INK, Y, L, L2, polyD, glow, under } = YW;
 const st = (a, b) => [a[0] + b[0], a[1] + b[1]];
 export const jawAt = (f, t) => clamp(Math.max(f(t - .05), .85 * f(t - .13), .5 * f(t - .2)));

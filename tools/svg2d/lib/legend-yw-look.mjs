@@ -1,53 +1,79 @@
-// "The Yellow Weasel" (Huang Pizi, Northeast China): THE LOOK. Opus 5.6, 28 Dec 2026. Truth = the project folder's huang-daxian/STORY.md + design/.
-// THE HOUSE IS LAMP ORANGE, THE FIELD IS DEEP BLUE. RED BELONGS TO MEI'S OLD JACKET ONLY (the weasel wears it) and to the paper god.
+// The empty seat (the year walk, Sweden): THE LOOK. Director, 24 Dec 2026. Truth = design/DESIGN.md + design/ref/*.jpg; on folklore/look.mjs makeLook.
 // ============================== USAGE ==============================
-//   import * as YW from "./legend-yw-look.mjs";   per frame: YW.resetIds(); YW.mood("night") FIRST; draw; one <svg viewBox="0 0 1080 1920"> with YW.defs(); then YW.vignette() + YW.grain(seed)
-//   mood(a, b = a, u = 0)   night (lamp in the room, blue field) morn (cold early sun) near (the last lamplight, he is in the room) stop (everything holds its breath) after (thin blue morning) y1 y2 y3 (the bench: warm, faded, cold) snow (the grave) city (electric light)
-//   Y   the shot's colours: sky skyM skyL field stalk stalkL head headL · wall wallL wallD dado dadoL dadoD wood woodL woodD floor floorL floorD paper paperS · quilt[] · lamp 0..1 (how much lamplight) rim (cold edge)
-//       people: skin skinS skinL (child) oskin oskinS oskinL (old) hair hairL grey greyS lip · mei meiS meiL meiP (blue jacket) gran granS granL granP (plum) · fur furS furL furD cream · red redS redL · hat hatS hatL · dead deadS deadL (the sewn hands, the man's jaw) · thread
-//   kit from the older looks: tube limbs shp cap specks hatch hand cam K glow shade grp ...    fog(x, y, r, a, seed) breath on glass    puff(x, y, k, u, dir, a) white breath in the air, u 0..1    under(d, y0, y1, a) lamplight from below on a closed form d
-// ===================================================================
-import * as OI from "./legend-oi-look.mjs";
-import * as YK from "./legend-yk-look.mjs";
-export const { cv, curve, brush, brushD, fillP, line, oval, clipTo, along, mix, lerp, clamp, hash, uid, resetIds, defs, vignette, grain, R1, R2, ss, sm, glow, shade, rect, polyD, poly, lines, cam, grp, g, K, hit, shake, flick, L2, TAU, D2R } = OI;
-export const { mul, specks, cap, hatch, hand } = YK;
-export const INK = "#110c12", L = { orange: "#ff9a3c", core: "#ffe6a8", gold: "#ffc476", moon: "#b8d4ff", ice: "#d8ecff" };
-//            sky top, middle, low             field     stalk     stalkL    head      headL      room: multiply, towards, how much     people: multiply, towards, how much   rim        lamp
-const MO = {
-  night: ["#070c20", "#0f1c42", "#21396e", "#0a1330", "#070c1c", "#1a2c4e", "#241830", "#4a3040", ["#ffe2bc", "#3a1c30", .12], ["#fff0dc", "#4a1c34", .06], "#8fb8f4", 1],
-  morn:  ["#7d9cc8", "#c9cfdc", "#ffd8ac", "#a88a5c", "#8a6236", "#d0a058", "#6e4426", "#a87238", ["#eef0f8", "#6a78a8", .12], ["#fbf4f0", "#7088b8", .07], "#fff0d4", 0],
-  near:  ["#060a22", "#0e1a48", "#1e3676", "#08102a", "#070b1c", "#142444", "#200f20", "#481c2e", ["#c89478", "#140a22", .36], ["#ffe4c8", "#301430", .1], "#7ca8f0", .8],
-  stop:  ["#030a14", "#08202c", "#124650", "#06141c", "#040c12", "#0e2c34", "#160c14", "#34161e", ["#a8b8a4", "#0a1c28", .42], ["#e8e4cc", "#12303c", .17], "#8ce4e0", .35],
-  after: ["#6c7cb4", "#a4b0d4", "#dcd8e4", "#7c7a94", "#585878", "#9490a8", "#54344a", "#806070", ["#b8c4e4", "#34407c", .26], ["#dfe4f6", "#3c4c88", .15], "#e4ecff", .1],
-  y1:    ["#1c1a4c", "#54397c", "#c0688c", "#2c2048", "#241a38", "#54385c", "#4c2838", "#7c5048", ["#ffe0b8", "#402040", .12], ["#fff0dc", "#4a1c34", .06], "#ffc890", 1],
-  y2:    ["#14304c", "#2c6474", "#8caf9c", "#1c3c44", "#182c34", "#3c5c5c", "#44242c", "#744440", ["#dce4c8", "#243c48", .2], ["#eeeadc", "#2c4450", .13], "#c4ecd8", .7],
-  y3:    ["#0a0e28", "#182450", "#34488c", "#10183c", "#0c1228", "#20305c", "#241428", "#442438", ["#98a8dc", "#141c44", .34], ["#ccd4f0", "#1c2850", .22], "#a4c4ff", .3],
-  snow:  ["#8c9cc4", "#c4cce0", "#eee4e4", "#c4cce4", "#5c6080", "#8c8ca8", "#5c4450", "#8c7070", ["#dce4f8", "#5868a0", .2], ["#e8ecfa", "#5868a0", .14], "#ffffff", 0],
-  city:  ["#080c1c", "#141c3c", "#2c3c70", "#0c1228", "#0a0e1e", "#1c2848", "#281420", "#4c2030", ["#e4f0ff", "#1c2c58", .16], ["#f0f4ff", "#24305c", .1], "#a8c8ff", .6],
-};
-const ROOM = { wall: "#c89a68", wallL: "#e4bc84", wallD: "#8a5c40", dado: "#3f7f78", dadoL: "#5da398", dadoD: "#285450", wood: "#6e4230", woodL: "#9c6644", woodD: "#3c2220", floor: "#8a6248", floorL: "#ac8260", floorD: "#543630", paper: "#ecd6a4", paperS: "#bc9a68", quiltA: "#b8567c", quiltB: "#3c7c94", quiltC: "#e0b458", quiltD: "#7c2c54", linen: "#ece0cc", linenS: "#b0a090", corn: "#f0b030", cornS: "#b06c1c", brick: "#9c6450", brickS: "#5c3830", brickD: "#643a34" };
-const PEOPLE = {
-  skin: "#f3b98c", skinS: "#bd7058", skinL: "#ffd9ac", oskin: "#d99f76", oskinS: "#96594a", oskinL: "#f2c698", mskin: "#dca67c", mskinS: "#9a6050", mskinL: "#f2c89a", hair: "#1c141c", hairL: "#5a4a5c", grey: "#a8a4ac", greyS: "#6c6474", lip: "#b8584c",
-  mei: "#3a62a4", meiS: "#223c70", meiL: "#5c8acc", meiP: "#c8d8ec", gran: "#7f7480", granS: "#4c4354", granL: "#a89aa4", granP: "#d0c0b8", tail: "#7a5a3c", tailS: "#4a3428", tailL: "#a07c54", blush: "#e0604c",
-};
-// he stays himself: these colours take the mood only a little
-const HIM = { fur: "#b5823f", furS: "#6e4524", furL: "#dcab62", furD: "#2e1a14", cream: "#d2b083", red: "#a82428", redS: "#5c121e", redL: "#cf4a3c", hat: "#5c4e46", hatS: "#2c2428", hatL: "#8a7868", dead: "#c6b4ac", deadS: "#83696e", deadL: "#efe0d0", deadD: "#46323e", hand: "#e6cbb4", handS: "#a07c74", ghost: "#8c8076", thread: "#120c10", tooth: "#d8c48c", toothS: "#94743c", gum: "#5c2430", hole: "#080508", paperE: "#f4ecd4" };
-export const Y = {}; export const MOODS = Object.keys(MO); let NOW = ["night", "night", 0];
+//   import * as YW from "./legend-yw-look.mjs";   per frame: YW.resetIds(); YW.mood("night") FIRST; ... set back, people, set front, light ...; one <svg viewBox="0 0 1080 1920"> with YW.defs(); then YW.grade() + YW.vignette() + YW.grain(seed)
+//   mood(a, b = a, u = 0)   "night" (outside: deep blue, moon, snow glows) | "church" (the church at midnight: cold green candles inside, OUTSIDE KEYS STAY NIGHT BLUE: the cut-open picture needs both) | "home" (kitchen, one warm stove) |
+//                           "sow" (night, darker, her embers are the only warmth) | "morning" (outside: gold sun on snow) | "gold" (the church in the morning, warm; outside keys = morning).  u 0..1 = the way from a to b. Returns M.
+//   M  colours after the last mood(), always the same object. Every colour comes from M or E; no hex anywhere else.
+//      OUTSIDE: sky sky2 cloud snow snowS (shadow) snowD (deep) snowL fir firD firL trunk trunkD | red-brown church boards: ext extS extD extL roof | door doorS doorD doorL iron ironS ironL (ring, lock, hinges) step
+//      INSIDE THE CHURCH: wall wallS wallD wallL (blue-green painted boards) ceil ceilS vine vine2 (faded painted flowers) beam beamS beamL floor floorS floorL bench benchS benchD benchL post postS postL (the pillar) candle altar
+//      KITCHEN: plas plasS plasL (white-washed) log logS logL stove stoveS stoveL soot bedw bedwS bedwL (blue painted bed) rose leaf (its flowers) sheet sheetS sheetL quilt quiltS quiltL quilt2 rug rug2 chair chairS chairL deck deckS deckL (floor) win
+//      ELIN + AXEL: skin skinS skinL blush lip white lash freck eye (grey) | hair hairS hairL (straw) scarf scarfS scarfL (pale yellow) coat coatS coatL (grey wool) skirt skirtS boot bootS | night nightS nightL (nightshirt) jack jackS jackL (blue jacket) cap capS capL (THE BLUE CAP with tassel) blanket blanketS
+//      THE HERO: red redS redL star (mittens, white star; the same red in every light; nothing else in the film is red)
+//      CONGREGATION (night AND morning, the same clothes): bake bakeS bakeL flour (baker) teach teachS teachL lace glass (teacher) shawl shawlS shawlL clasp claspS claspL plait plaitS plaitL gdress gdressS (Grandma) bell bellS bellL (ringer's coat) | c1 c1S c2 c2S c3 c3S c4 c4S c5 c5S (the others) kerch kerch2 hairD hairDS hairG hairGS
+//            living skin of the old people: old oldS oldL  | DEAD skin: tal talS talD talL (candle tallow) dlip frost frostL ice (frosted eyeball) iceD
+//      SOW (BONE-PALE): hide hideS hideD hideL hole (torn open, black inside) bristle raw (badly healed skin at the saw) rust rustS rustD rustL edge (bare iron at the teeth) snout snoutS snoutL gum tooth toothS tusk tuskS
+//   E  constants: ink, mouth (black hole), pin (pinpoint pupil), ember emberL emberD emberCore, green greenL (church flame) greenCore, gold goldL goldCore (candle, stove), breath, moonRim, sunRay, tear, glint, vig
+//   ink, lightBlobs, wob, patches, dabs, blades, smoothPath, taperPts, taper, paint, compact, hash, mix, mul, lerp, clamp, n, uid(prefix)   the painter's marks (folklore/look.mjs headers)
+// COLOUR RULES: strong red = the mittens only. Embers = the sow only. Green light = the dead only. White breath = the LIVING only (never at a dead mouth). Clothes identical at night and in the morning.
+// LINE RULE: one dark ink round every shape, 0.022 of the head's height wide (6-9 px at k 300, min 3.5), swelling and thinning; inner lines half of that. Flat tones: base + one hard-edged shadow shape + few light strokes + fine grain. Gradients only for light.
+import { makeLook, BASE_SRC, W, H, n, lerp, hash, mix } from "./folklore/look.mjs";
+import { PAL } from "./legend.mjs";
+const clamp = (u, a = 0, b = 1) => Math.min(b, Math.max(a, u));
+export const INK = "#14121e";
+export const MOODS = { night: 0, church: 1, home: 2, sow: 3, morning: 4, gold: 5 };
+const TH = [0.6, 0.85, 0.3, 0.95, 0.05, 0.1];
+const GRADE = ["#ffffff", "#f8fff8", "#fff8ea", "#ffffff", "#ffffff", "#fffaf0"];
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const hex = (a) => "#" + a.map((v) => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, "0")).join("");
+export const mul = (a, b) => { const p = rgb(a), q = rgb(b); return hex(p.map((v, i) => v * q[i] / 255)); };
+const OUT = { sky: "#5a78c8", sky2: "#a8c4ee", cloud: "#dfe8fa", snow: "#eef3ff", snowS: "#b4c2ea", snowD: "#8494cc", snowL: "#ffffff", fir: "#3a6458", firD: "#1e3a3e", firL: "#6a9a80", trunk: "#6a5248", trunkD: "#3c3034", ext: "#a8493a", extS: "#7a3230", extD: "#4a2026", extL: "#cc6a50", roof: "#5c4a50", door: "#7a5a44", doorS: "#543c34", doorD: "#32242a", doorL: "#a47e5c", iron: "#5a5c6c", ironS: "#34343f", ironL: "#a4acc0", step: "#8a8c9c" };
+const IN = { wall: "#6aa6a0", wallS: "#47807e", wallD: "#2c5558", wallL: "#96ccc0", ceil: "#c8d4bc", ceilS: "#94a894", vine: "#7a9a5c", vine2: "#c08a5a", beam: "#7e5c44", beamS: "#543c34", beamL: "#aa8260", floor: "#92745a", floorS: "#665046", floorL: "#b8987a", bench: "#a87c54", benchS: "#7a563e", benchD: "#4c362e", benchL: "#d2a878", post: "#b49a78", postS: "#806a58", postL: "#dcc6a0", candle: "#f2ead2", altar: "#d8ccb0" };
+const HOME = { plas: "#e8dcc6", plasS: "#b8a694", plasL: "#fff6e4", log: "#8a5e42", logS: "#5e3e32", logL: "#b48460", stove: "#f0e6d4", stoveS: "#bcaa9a", stoveL: "#ffffff", soot: "#35272a", bedw: "#4a78a4", bedwS: "#305478", bedwL: "#78a4c8", rose: "#d89a6a", leaf: "#7aa070", sheet: "#f4ecdc", sheetS: "#c0b2ac", sheetL: "#ffffff", quilt: "#c89a50", quiltS: "#946a3c", quiltL: "#ecc47c", quilt2: "#6c8c78", rug: "#7c6a94", rug2: "#c8a468", chair: "#6e4a38", chairS: "#48302a", chairL: "#9a6e50", deck: "#a07a58", deckS: "#705240", deckL: "#c8a07a", win: "#3c5ca8" };
+const PEOPLE = { skin: "#f6c4a4", skinS: "#cc8a78", skinL: "#ffe0c6", blush: "#ec8c78", lip: "#b8584e", white: "#fcf6ec", lash: "#3a2a30", freck: "#cc8862", eye: "#7490a4", hair: "#ecc46c", hairS: "#b88a44", hairL: "#fce8a4", scarf: "#f2e09a", scarfS: "#bca468", scarfL: "#fff6cc", coat: "#8c90a0", coatS: "#5e6076", coatL: "#b8bcca", skirt: "#3c4a7c", skirtS: "#262f56", boot: "#6a4636", bootS: "#422c2a", night: "#f4eee2", nightS: "#b8b0bc", nightL: "#ffffff", jack: "#4a70a8", jackS: "#304a78", jackL: "#749ace", cap: "#3c64a4", capS: "#264272", capL: "#6c94d0", blanket: "#c0a478", blanketS: "#8a7058" };
+const HERO = { red: "#d8262e", redS: "#961a2c", redL: "#f4584e", star: "#fff4ea" };
+const CONG = { bake: "#4c4450", bakeS: "#302a38", bakeL: "#746a78", flour: "#efe8dc", teach: "#47506a", teachS: "#2c3248", teachL: "#6c7894", lace: "#e8e4da", glass: "#cfe4ea", shawl: "#7c92aa", shawlS: "#54667e", shawlL: "#aabccc", clasp: "#d4dce6", claspS: "#7c8698", claspL: "#ffffff", plait: "#f0ece4", plaitS: "#b4aeb4", plaitL: "#ffffff", gdress: "#3e3a50", gdressS: "#282438", bell: "#5e5644", bellS: "#3e382e", bellL: "#867c62",
+  c1: "#56485e", c1S: "#382e42", c2: "#3e5660", c2S: "#283a44", c3: "#6a5444", c3S: "#46362e", c4: "#4c5a44", c4S: "#323c30", c5: "#625a70", c5S: "#423c4e", kerch: "#c8b89c", kerch2: "#8c8aa8", hairD: "#54403a", hairDS: "#362a2c", hairG: "#b0aaa8", hairGS: "#7c767c", old: "#eab494", oldS: "#bc7e6c", oldL: "#ffd6b6" };
+const DEAD = { tal: "#d8d4a8", talS: "#98a084", talD: "#5c6c62", talL: "#f4f2d0", dlip: "#5a5a5c", frost: "#dff4f2", frostL: "#ffffff", ice: "#eef8f6", iceD: "#a4c8c8" };
+const SOW = { hide: "#fff0b0", hideS: "#c8a468", hideD: "#5e4638", hideL: "#ffffff", hole: "#171018", bristle: "#efe8da", raw: "#6a4448", rust: "#a4583a", rustS: "#6e3a30", rustD: "#40242a", rustL: "#d4885a", edge: "#c8ccd4", snout: "#b46c50", snoutS: "#643630", snoutL: "#ecb498", gum: "#8a3a3e", tooth: "#e0d2a8", toothS: "#a08e6c", tusk: "#d8c496", tuskS: "#8c7452" };
+//             night                    church                   home                     sow                      morning                  gold
+const N_O = ["#8ea2ea", "#1a2c78", .12], T_OUT = [N_O, N_O, N_O, ["#8294e0", "#182666", .16], ["#fff4e0", "#ffd890", .07], ["#fff4e0", "#ffd890", .07]];
+const N_I = ["#a2d2b4", "#1c5648", .18], G_I = ["#fff0d2", "#ffc864", .12], T_IN = [N_I, N_I, N_I, N_I, G_I, G_I];
+const T_HOM = [["#ffdcb0", "#a8481c", .12], ["#ffdcb0", "#a8481c", .12], ["#ffdcb0", "#a8481c", .12], ["#ffdcb0", "#a8481c", .12], ["#fff8ea", "#ffe4ac", .08], ["#fff8ea", "#ffe4ac", .08]];
+const T_PEO = [["#c8d0f8", "#2a3c94", .12], ["#c8d0f8", "#2a3c94", .12], ["#ffeace", "#e08438", .06], ["#c4c8f0", "#283480", .12], ["#ffffff", "#ffe8b8", .05], ["#ffffff", "#ffe8b8", .05]];
+const T_RED = [["#f4e4f4", "#ffffff", 0], ["#f4e4f4", "#ffffff", 0], ["#ffffff", "#ffffff", 0], ["#f0e0f0", "#ffffff", 0], ["#ffffff", "#ffffff", 0], ["#ffffff", "#ffffff", 0]];
+const N_C = ["#b6d6c2", "#1c4844", .14], G_C = ["#fff8ea", "#ffd47c", .05], T_CON = [N_C, N_C, ["#ffe8ca", "#d87830", .07], N_C, G_C, G_C];
+const N_D = ["#f0f0de", "#56705e", .06], T_DEA = [N_D, N_D, N_D, N_D, N_D, N_D];
+const N_S = ["#c4c8f0", "#1a2a72", .1], T_SOW = [N_S, N_S, N_S, N_S, N_S, N_S];
+const TABLE = [];
+for (const [G, T] of [[OUT, T_OUT], [IN, T_IN], [HOME, T_HOM], [PEOPLE, T_PEO], [HERO, T_RED], [CONG, T_CON], [DEAD, T_DEA], [SOW, T_SOW]]) for (const [k, v] of Object.entries(G)) TABLE.push([k, ...T.map(([m, to, a]) => mix(mul(v, m), to, a))]);
+const FIX = { sky: { night: "#1b3066", church: "#1b3066", sow: "#152552", morning: "#7ab4e8", gold: "#7ab4e8" }, sky2: { night: "#456399", church: "#456399", sow: "#38538c", morning: "#ffe2a8", gold: "#ffe2a8" }, win: { morning: "#bfe0f8", gold: "#bfe0f8" } };
+for (const r of TABLE) if (FIX[r[0]]) for (const [m, v] of Object.entries(FIX[r[0]])) r[1 + MOODS[m]] = v;
+export const E = { ink: INK, mouth: "#0a080e", pin: "#10141c", ember: "#ff7a24", emberL: "#ffb84a", emberD: "#a82e18", emberCore: "#fff0b0", green: "#7ef0b0", greenL: "#c8ffdc", greenCore: "#f4fff4", gold: "#ffb648", goldL: "#ffdc8c", goldCore: "#fff6d0", breath: "#f4f8ff", moonRim: "#a8d0ff", sunRay: "#ffe9a8", tear: "#dff2ff", glint: "#ffffff", vig: "#0e1230" };
+const src = { ...BASE_SRC };
+for (const [k, ...v] of TABLE) src[k] = [v[5], v[0], v[3]];
+src.vig = E.vig; src.ink = INK;
+const skyOf = (M) => [M.sky, M.sky, mix(M.sky, M.sky2, 0.4), mix(M.sky, M.sky2, 0.7), M.sky2];
+const L = makeLook({ name: "yearwalk", src, sky: skyOf, vig: 0.12 });
+export const snowN = (day = 0) => ({ snow: mix("#8fa8cc", M.snow, day), snowS: mix("#5772a1", M.snowS, day), snowD: mix("#46608f", M.snowD, day), snowL: mix("#c6dcf4", M.snowL, day) });
+const TKEYS = new Set(TABLE.map((r) => r[0]));
+export const M = {}; let A = 0, B = 0, U = 0;
+const idx = (k) => { const i = typeof k === "number" ? k : MOODS[k]; if (i === undefined) throw new Error(`year walk look: no mood "${k}" (have ${Object.keys(MOODS).join(", ")})`); return i; };
+export const threat = () => lerp(TH[A], TH[B], U);
+export const moodNow = () => ({ a: Object.keys(MOODS)[A], b: Object.keys(MOODS)[B], u: U });
 export function mood(a = "night", b = a, u = 0) {
-  const A = MO[a], B = MO[b]; if (!A || !B) throw new Error(`yw look: no mood "${a}" / "${b}"`); u = clamp(u); NOW = [a, b, u]; OI.mood("lamp"); YK.mood("storm"); const M = (f) => (u <= 0 || a === b ? f(A) : u >= 1 ? f(B) : mix(f(A), f(B), u));
-  ["sky", "skyM", "skyL", "field", "stalk", "stalkL", "head", "headL"].forEach((k, i) => { Y[k] = M((q) => q[i]); }); Y.rim = M((q) => q[10]); Y.lamp = lerp(A[11], B[11], u);
-  for (const k in ROOM) Y[k] = M((q) => mix(mul(ROOM[k], q[8][0]), q[8][1], q[8][2])); for (const k in PEOPLE) Y[k] = M((q) => mix(mul(PEOPLE[k], q[9][0]), q[9][1], q[9][2])); for (const k in HIM) Y[k] = M((q) => mix(mul(HIM[k], mix("#ffffff", q[9][0], .6)), q[9][1], q[9][2] * .7));
-  Y.quilt = [Y.quiltA, Y.quiltB, Y.quiltC, Y.quiltD]; Y.ink = INK; return Y;
+  A = idx(a); B = idx(b); U = clamp(u);
+  L.mood(threat() * 0.7);
+  for (const [k, ...v] of TABLE) M[k] = mix(v[A], v[B], U);
+  for (const k of L.keys) if (!TKEYS.has(k)) M[k] = L.M[k];
+  M.vig = E.vig; M.ink = INK;
+  PAL.yearwalk = { sky: skyOf(M), fog: M.sky2, fogC: M.sky2, hills: [M.firD, M.sky], pag: [M.firD, M.sky], moon: false, stars: false };
+  return M;
 }
 mood();
-export const moodNow = () => NOW;
-// ---------- forms with OUR ink
-export const shp = (P, f, w = 5, inner = "", o = {}) => YK.shp(P, f, w, inner, { ink: INK, ...o });
-export const tube = (P, Ws, f, o = {}) => YK.tube(P, Ws, f, { ink: INK, ...o });
-export const limbs = (T, f, w = 5, over = "") => YK.limbs(T, f, w, over, INK);
-export const grad = (P, y0, y1, x0 = 0, x1 = 0) => { const id = uid("gr"); return [`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${R1(x0)}" y1="${R1(y0)}" x2="${R1(x1)}" y2="${R1(y1)}">${P.map(([u, c, a]) => `<stop offset="${u}" stop-color="${c}"${a === undefined ? "" : ` stop-opacity="${R2(a)}"`}/>`).join("")}</linearGradient>`, `url(#${id})`]; };
-export const under = (d, y0, y1, a = 1) => { if (a <= .02) return ""; const [q, f] = grad([[0, "#160a2c", .62 * a], [.45, "#160a2c", .2 * a], [.62, "#160a2c", 0], [1, "#160a2c", 0]], y0, y1), [q2, f2] = grad([[0, "#ff8c2c", 0], [.55, "#ff8c2c", 0], [1, "#ffa23c", .5 * a]], y0, y1), h = y1 - y0; return clipTo(d, q + rect(-600, y0 - h, 2300, 3 * h, f) + q2 + `<g style="mix-blend-mode:screen">${rect(-600, y0 - h, 2300, 3 * h, f2)}</g>`); };
-export function fog(x, y, r, a = 1, seed = 1) { if (a <= .02) return ""; const id = uid("fg"); let s = `<radialGradient id="${id}"><stop offset="0" stop-color="#e8f2ff" stop-opacity=".78"/><stop offset=".55" stop-color="#dceaff" stop-opacity=".5"/><stop offset="1" stop-color="#cfe2ff" stop-opacity="0"/></radialGradient>`; for (let i = 0; i < 6; i++) { const q = i / 6 * TAU + hash(seed + i), e = .32 * r * (i ? 1 : 0); s += `<ellipse cx="${R1(x + Math.cos(q) * e)}" cy="${R1(y + Math.sin(q) * e * .8)}" rx="${R1(r * (.62 + .3 * hash(i + seed * 2)))}" ry="${R1(r * (.52 + .25 * hash(i * 3 + seed)))}" fill="url(#${id})" opacity="${R2(.42 * a)}"/>`; } return s; }
-export function puff(x, y, k, u, dir = 1, a = 1) { if (u <= 0 || u >= 1 || a <= .02) return ""; const o = Math.sin(Math.PI * u ** .55) * .62 * a; let s = ""; for (let i = 0; i < 7; i++) { const v = u * (.65 + .5 * hash(i * 2.1)), r = k * (.09 + .4 * v) * (.6 + .6 * hash(i)); s += `<ellipse cx="${R1(x + dir * k * (.12 + 1.15 * v * (.5 + .6 * hash(i * 1.7))))}" cy="${R1(y - k * (.06 + .5 * v * hash(i * 3.1)) + .08 * k * Math.sin(i * 2))}" rx="${R1(r * 1.15)}" ry="${R1(r * .84)}" fill="${i % 3 ? "#f4f8ff" : "#d4e2f8"}" opacity="${R2(o * (.55 + .4 * hash(i * 5)))}"/>`; } return s; }
-// the living breathe: white puffs again and again, from the mouth at x, y
-export const breathing = (t, x, y, k, dir = 1, a = 1, per = 2.3, ph = 0) => puff(x, y, k, (((t + ph) % per) + per) % per / (per * .72), dir, a);
+export const defs = L.defs, vignette = L.vignette, grain = L.grain, keys = L.keys;
+export const grade = () => { const c = mix(GRADE[A], GRADE[B], U); return c.toLowerCase() === "#ffffff" ? "" : `<rect width="${W}" height="${H}" fill="${c}" style="mix-blend-mode:multiply"/>`; };
+export const { ink, lightBlobs, wob, patches, dabs, blades, smoothPath, taperPts, taper, paint, compact } = L;
+export { W, H, n, lerp, clamp, hash, mix };
+let UID = 0;
+export const resetIds = () => { UID = 0; };
+export const uid = (p = "") => `yw${p}${UID++}`;
