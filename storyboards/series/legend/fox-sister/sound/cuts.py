@@ -59,7 +59,10 @@ def beat(t, r, db, dr, hard=3., press=0.):
     x = speed(cut(831630, t - .1, .5, 25), r); h = int(max(0, rise(x) - .012) * SR); x = x[h:]; x = x / np.abs(x).max(); x = np.tanh(hard * x) / np.tanh(hard); x = x + 1.6 * bp(x, 110, 320); x = x / np.abs(x).max()
     d = lp(drum(*db), 900); n = int(.3 * SR); y = np.zeros(n); y[:min(n, len(x))] += x[:n]; m = min(n, len(d)); y[:m] += dr * d[:m]; y = np.tanh(press * y / np.abs(y).max()) if press else y; return fade(hp(lp(y, 1400), 45), .003, .14)
 for k, (a, b) in enumerate(((.16, .45), (1.02, 1.29), (1.92, 2.2))): save(f"lub-{k + 1}", beat(a, 1.55, (("Hand_rr1", "HitMuted_v2_rr1", "Hand_rr1")[k], .95), .8)); save(f"dub-{k + 1}", beat(b, 1.75, (("Hand_rr1", "HitMuted_v2_rr1", "Hand_rr1")[k], 1.15), .7))
-save("BEAT-lub", beat(3.13, 1.35, ("Hit_v3_rr1", .8), 1., 6., 2.6)); save("BEAT-dub", beat(4.94, 1.5, ("Hit_v3_rr2", .95), 1., 6., 2.6))
+def big(f, r, n): s, a = wavfile.read(ROOT + "/out/instruments/vsco/VSCO 1 Percussion/drums/" + f); a = a.astype(float) / np.iinfo(a.dtype).max; a = a.mean(1) if a.ndim > 1 else a; a = speed(a, s / SR * r); a = a[int(max(0, rise(a[:SR]) - .012) * SR):][:int(n * SR)]; return a / np.abs(a).max()
+def BEAT(x, f, r, n, g):                                    # the ONE beat: the heart itself + the biggest drum far down (VSCO 2 CE, CC0), pressed together
+    d = lp(big(f, r, n), 420); y = np.zeros(int(n * SR)); y[:min(len(y), len(x))] += x[:len(y)] / np.abs(x).max(); y[:len(d)] += g * d; y /= np.abs(y).max(); y = np.tanh(5 * y) + .5 * bp(y, 110, 320); return fade(hp(lp(y, 1500), 38), .002, .6 * n)
+save("BEAT-lub", BEAT(beat(3.13, 1.35, ("Hit_v3_rr1", .8), 1., 6.), "other/ethnic/giant/mallet/EthnicLargeMallet_hit_ff_1.wav", .72, .5, .9), .014); save("BEAT-dub", BEAT(beat(4.94, 1.5, ("Hit_v3_rr2", .95), 1., 6.), "bass/bdrum_fff_1.wav", .8, .75, .9), .014)
 # ---- the girl cries. cry: 15.7 s up to raw 29.75; a gap without a sound at raw 27.0-28.75, then a new sob that is at its loudest at raw 29.6 = `mid`: the mix lays THAT on stop25
 x = cut(684941, 13.95, 15.8, 180); save("cry", fade(x, .05, .02), .05, q="5", mid=round(29.6 - 13.95, 3)); save("cry-a", fade(cut(684941, 4.85, 2.4, 180), .02, .2)); save("cry-b", fade(cut(684941, 7.45, 5.4, 180), .03, .5))
 W = clean(hp(raw(877224), 200))

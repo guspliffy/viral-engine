@@ -7,7 +7,7 @@
 # -> sound/{orch,pluck,pulse,tune}.ogg + score.json. EVERY position comes from timing.json; then run ../fs-mix.mjs.
 # MOTHER'S TUNE (our own, 3/4, 63 bpm, on A: A C D E G): A . C | D - - | E D C | A - - | G A C | D - C | A - - . Sung by a real voice (three hummed notes, fx/hum-*, CC0), bent from note to note.
 #   13: Mother, from hum13, cut in the middle of a note at stop14 | 19: the girl: the same voice a fifth higher, quicker, slightly off the beat. Nowhere else.
-# After 15 nothing resolves; from 23 on there is no music at all.
+# After 15 nothing resolves; 22 has only two thin wrong strings after "nothing"; from 23 on there is no music at all.
 import importlib.util, json, os, subprocess, sys, warnings
 import numpy as np
 from scipy.io import wavfile
@@ -131,7 +131,7 @@ s.add(a, st(slide([(69, 0, .32 * d), (72, .32 * d, .22 * d), (76, .54 * d, .2 * 
 # ==== 3: under the bell a low string that waits; close3: four plucks, each one tone lower
 a, z = S(3), Q["gulp3"] - .1; s = Seg("3 low, waiting", a, -24, z, damp=.25, pres=1.8); bows(s, "cbs", "E2", a, z, step=1.3, g=.5); bows(s, "vcs", "F2", a + 1.2, z, step=1.5, g=.3, lo=.2); s.end()
 def fingers(name, ts, top, db):
-    for k, t in enumerate(ts): KP(f"{name} finger {k + 1}", t + .001, pluck(midi(top) - 2 * k, 1.0 if k == 3 else .5, bend=-.5 if k == 3 else 0, b0=.15, b1=.7, body=.35), db + (1.5 if k == 3 else 0))
+    for k, t in enumerate(ts): KP(f"{name} finger {k + 1}", t + (.001 if k < 3 else -.007), pluck(midi(top) - 2 * k, 1.0 if k == 3 else .5, bend=-.5 if k == 3 else 0, b0=.15, b1=.7, body=.35), db + (1.5 if k == 3 else 0))
 fingers("3", Q["close3"], "A4", -17)
 # ==== 4: the low strings begin to walk.  peep4: one tiny high pluck
 def walk(name, a, z, step, ns, db, damp=.1, rise=0., g=.55, bass=True):
@@ -180,14 +180,17 @@ s = Seg("11 THE CELLO, his tears", a - .02, -14, z + .04, damp=.05, pres=1.3); L
 line = [(midi(n), u * d, k * d) for n, u, k in ns] + [(midi("A3") - .55, b - a, .3 * (z - b) + .1), (midi("A3") - .8, b - a + .3 * (z - b) + .1, z - b)]
 s.add(a, st(slide(line, pick_vno("v1", "vcs"), L, porta=.22, vib=.12, dip=.22)), 1.); s.note("vcs", "D3", a, 3 * d, g=.05, swell=(.7, 1), att=.2, rel=.2, pan=.3); s.note("vcs", "F2", a + 3 * d, 3 * d, g=.05, swell=(.8, 1), att=.2, rel=.2, pan=.3); s.note("vas", "A3", b, z - b, g=.035, swell=(.3, 1.2), att=.3, rel=.02, pan=-.4); s.end()
 # ==== 12: empty ropes: a little bowed metal; the growl stands alone; from turn12 the low strings walk to the house
-a, z = S(12, .3), Q["growl12"] - .1; s = Seg("12 bowed metal, far", a, -27, z, damp=.25); s.drum(BOWC % 7, a, .5, dur=z - a, rate=.8, swell=(.15, 1.1), fade=.3, pan=-.3); s.note("cbs", "E2", a, z - a, g=.3, swell=(.2, 1), att=.8, rel=.2); s.end()
-walk("12 it walks to the house", Q["turn12"][0] + .02, E(12), .5, ("E2", "F2", "G2", "A2", "A#2", "B2"), -16, damp=.03, rise=1.)
+a, z = S(12, .15), Q["growl12"] - .1; s = Seg("12 nine shadows grow", a, -22, z, damp=.12, pres=1.); s.drum(BOWC % 7, a, .4, dur=z - a, rate=.8, swell=(.15, 1.1), fade=.1, pan=-.3)
+for inst, n, gl, g, p in (("vcs", "E2", 1, .5, -.2), ("cbs", "E2", 0, .4, .1), ("vla", "A#2", 3, .3, .3)): s.note(inst, n, a, z - a, g=g, swell=(.12, 1.2), glide=gl, att=.5, rel=.1, pan=p)
+s.end()
+a, z = Q["turn12"][0] + .02, E(12); walk("12 it walks to the house", a, z, max(.26, (z - a) / 4), ("E2", "F2", "G2", "G#2", "A2", "A#2"), -14, damp=.02, rise=1.4)      # no last chord: it is cut on its way up, and the next picture is Mother
+s = Seg("12 next: Mother", a, -20, z, damp=.02, pres=.3); s.note("vla", "D#4", a, z - a, g=.45, swell=(.15, 1.4), glide=1, att=.25, rel=.01, loud=True, pan=-.3); s.note("vln", "E4", a, z - a, g=.45, swell=(.15, 1.4), glide=2, att=.25, rel=.01, loud=True, pan=.3); s.end()
 # ==== 13: MOTHER HUMS. Nothing else.  14: cut off in the middle of a note
 sing("13 MOTHER", Q["hum13"][0] + .12, Q["stop14"], 63, -20)
 fingers("14", Q["close14"], "D4", -18)
 # ==== 15: pulse 92; the strings press; it STOPS half a second before "And they're alive": one long quiet string stays
 a, h, z = S(15), V0("L29") - .5, E(15); pulse("15 pulse 92", Q["grab15"], h, 92, -17, heavy=.3, n="E2")
-s = Seg("15 the quarrel presses", a, -19, h, damp=.02, pres=1.5); s.note("vc", "E2", a, h - a, g=.5, swell=(.25, 1.2), att=.3, rel=.01, pan=-.2); s.note("vla", "B3", Q["push15"] - 1.5, h - Q["push15"] + 1.5, g=.4, swell=(.1, 1.3), glide=1, att=.4, rel=.01, pan=.3); s.note("tbn", "E2", Q["push15"], h - Q["push15"], g=.45, swell=(.5, 1.2), att=.03, rel=.01, loud=True, pan=.1); s.end()
+s = Seg("15 the quarrel presses", a, -19, h, damp=.02, pres=1.5); s.note("vc", "E2", a, h - a, g=.5, swell=(.25, 1.2), att=.3, rel=.01, pan=-.2); s.note("vla", "B3", Q["push15"] - 1.5, h - Q["push15"] + 1.5, g=.4, swell=(.1, 1.3), glide=1, att=.4, rel=.01, pan=.3); s.note("tbn", "E2", Q["push15"] - .015, h - Q["push15"], g=.45, swell=(.5, 1.2), att=.03, rel=.01, loud=True, pan=.1); s.end()
 s = Seg("15 ONE STRING STAYS", h - .6, -22, z + .15, damp=.3, pres=.5); s.note("vno", "E4", h - .6, z + .15 - h + .6, g=.5, swell=(.55, .9), att=.35, rel=.3); s.end()
 # ==== 16: the solo string: her tune, turned to snow. It ends on the wrong note
 a, z = S(16, .2), E(16, .1); d = (z - a) / 9.5; ns = [("A4", 0, 1.6), ("C5", 1.6, .9), ("D5", 2.5, 1.8), ("C5", 4.5, .7), ("A4", 5.2, .8), ("G4", 6, 1.3), ("A4", 7.3, .5), ("D#4", 7.8, 1.7)]
@@ -217,7 +220,8 @@ s.end()
 # ==== 21: picture 1 again: the same low slide, but far down and falling; it is gone when his heart is alone (22)
 a, z = S(21, .1), Q["tails21"][1]; s = Seg("21 the low slide, falling", a, -24, z, damp=.5, pres=1.8); s.note("vcs", "F2", a, z - a, g=.5, swell=(.5, 1), glide=-3, att=.3, rel=.4); s.note("cbs", "F2", a, z - a, g=.5, swell=(.4, 1), glide=-3, att=.4, rel=.4); s.end()
 s = Seg("21 the tails open", Q["tails21"][0], -27, z, damp=.4); s.drum(BOWC % 13, Q["tails21"][0], .4, dur=z - Q["tails21"][0], rate=.7, swell=(.1, 1.1), fade=.4, pan=.3); s.end()
-# ==== 22 to 26: no music
+# ==== 22: only the heart. In the hold after "nothing" something small and wrong: two thin strings a quarter tone apart, hardly there, that draw closer; dead at the thunder.  23 to 26: no music
+a, z = VE("L24") + .1, Q["thunder23"]; s = Seg("22 small and wrong", a, -33, z, damp=.004, pres=.3); s.note("vno", 88., a, z - a, g=.4, swell=(.2, 1.2), glide=.35, att=.5, rel=.004, pan=-.35); s.note("vno", 88.9, a, z - a, g=.35, swell=(.15, 1.2), glide=-.3, att=.7, rel=.004, pan=.35); s.end()
 
 SC = {}; TMP = f"{ROOT}/out/legend-fs/a1"; os.makedirs(TMP, exist_ok=True)
 for k, o in STEMS.items():
