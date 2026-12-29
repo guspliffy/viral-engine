@@ -12,8 +12,8 @@ function feast(t, x) {
   const h = him({ ...o, arms: [{ s: "L", W: [lx - 338, ly - 34], el: [lx - 268, ly - 172], hand: { pose: "claw", a: 38, flip: false, S: .98 }, last: true }, { s: "R", W: [lx + 330, ly - 34], el: [lx + 380, ly - 190], hand: { pose: "claw", a: 142, flip: true, S: .98 }, last: true }] }), m = h.at.mouth;
   const tess = P.fig({ who: "tess", x: 168 + sw(t, 3), y: 1000, k: 146, yaw: 34, pitch: -8, roll: 5, expr: "wonder", look: [.7, -.7], t, blink: 0, arms: [] });
   const b = board({ t, dead: { x: 262, y: 1500, k: 186, top: 1400, soft: 0 } }), lf = S.loaf(lx, ly, 300, { bite: .5 + .3 * u, at: [m[0] + 10, ly - 175] });
-  const armsv = h.arms[0].over + h.arms[1].over, noArm = P.person(o), str = u > .05 ? strands([m[0], m[1] + 20], [m[0] + 14, ly - 150], 5, 110, 40, t) : "";
-  const pic = room(t, { z: 1.12, cx: 520, cy: 900 }) + S.beamLight(110, 440, 440, 860, 700, 760, .4) + noArm.svg + tess.svg + b.svg + lf + str + bite(noArm.h, { sink: .24 }) + armsv + crumbs(t, .02, m[0], m[1] + 60, 16, 10, 1) + crumbs(t, .75, m[0], m[1] + 60, 14, 10, 5) + (B ? crumbs(t, 1.75, m[0], m[1] + 40, 10, 9, 9) + crumbs(t, 2.35, m[0], m[1] + 40, 10, 9, 13) : "");
+  const armsv = h.arms[0].over + h.arms[1].over, noArm = P.person(o), str = u > .01 ? strands([m[0], m[1] + 20], [m[0] + 14, ly - 150], 5, 110, 40, t) : "";
+  const pic = room(t, { z: 1.12, cx: 520, cy: 900 }) + S.beamLight(110, 440, 440, 860, 700, 760, .4) + noArm.svg + `<g style="mix-blend-mode:screen">${glow(noArm.h.at?.eyeR?.[0] ?? h.at.eyeR[0], noArm.h.at?.eyeR?.[1] ?? h.at.eyeR[1], 150, Y.green, .5 + .16 * Math.sin(t * 7))}</g>` + tess.svg + b.svg + lf + str + bite(noArm.h, { sink: .24 }) + armsv + crumbs(t, .02, m[0], m[1] + 60, 16, 10, 1) + crumbs(t, .75, m[0], m[1] + 60, 14, 10, 5) + (B ? crumbs(t, 1.75, m[0], m[1] + 40, 10, 9, 9) + crumbs(t, 2.35, m[0], m[1] + 40, 10, 9, 13) : "");
   return B ? cam(lerp(500, 490, x.fu), lerp(1120, 1140, x.fu), lerp(1.4, 1.52, x.fu), pic) : cam(540, 960, K([[0, 1], [1.67, 1.06]], x.fs), pic);
 }
 const TESSB = (t, o) => P.fig({ who: "tess", yaw: 158, t, arms: [], ...o });
