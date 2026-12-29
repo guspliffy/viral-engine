@@ -1,5 +1,7 @@
 # The Green Ribbon: delivery, 29 Dec 2026
-POST THIS FILE: final/green-ribbon-1.08x.mp4 (95 s, 1080x1920, 30 fps, subtitled, posted speed 1.08x). Clip folder: storyboards/series/legend/green-ribbon, branch green-ribbon-video.
+**DROPPED by Jonny, 29 Dec 2026 08:52 Berlin. DO NOT POST. "for the gren ribbon its more like the images feel its a bit weird and feels diced together. just take this as failed experiment". PR 662 closed without merging, branch green-ribbon-video and all files kept.**
+
+Film file (not for posting): final/green-ribbon-1.08x.mp4 (95 s, 1080x1920, 30 fps, subtitled, posted speed 1.08x). Clip folder: storyboards/series/legend/green-ribbon, branch green-ribbon-video.
 Post text: POST-PACK.md. Not on the same day as Mae Nak, The Demon Lover, Oiwa or Yuki-onna. TikTok's AI label stays off.
 
 ## Cover: cover/green-ribbon-cover-9x16.jpg
