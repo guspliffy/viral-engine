@@ -8,11 +8,13 @@
 // the frame is a character out of shot, not a framing fault, so it is not reported.
 // Optional export LINES = [{ id, t0, t1 }] (when each line is spoken) turns on CAPTION_CARRY.
 // Prints one line per finding (time range, FAIL/WARN, kind, detail), then a summary; exit 1 on any FAIL.
-// Checks: FACE_EDGE, CAPTION_FACE, PROP_JUMP, COUNT_BACK, CAPTION_CARRY, CAPTION_EARLY, CAPTION_TAIL (fail); HOLDER_SWITCH, CAPTION_TORN (warn). Thresholds below.
+// Checks: FACE_EDGE, CAPTION_FACE, PROP_JUMP, COUNT_BACK, CAPTION_CARRY, CAPTION_EARLY, CAPTION_TAIL, END_BLANK (fail); HOLDER_SWITCH, CAPTION_TORN (warn). Thresholds below.
 // CAPTION_EARLY: a line's first caption appears less than CAPTION_EARLY_S before a cut, so it flashes over the outgoing
 // shot (Drude, 29 Nov: Sol listed it in both rounds, 8 cuts). Start that shot a little earlier, or the line later.
 // CAPTION_TAIL: the last word is still spoken for less than CAPTION_TAIL_S after a cut, so the old caption flashes over the
 // new picture (The Wendigo, 22 Dec 2026: 3 of 33 lines, found by eye). Start the new shot when the word ends. Needs LINES.
+// END_BLANK: the film's last frame is an empty (black) picture. Viewers leave there (Pesta, 28 Dec 2026), so a film stops on its last
+// real picture. Give the black framing's time back: end the last shot there and DUR with it. Needs draw(t).
 // CAPTION_TORN (warn): one caption shows the last words of a sentence and the start of the next ("key. And nobody there."), because the
 // board still splits its lines by length (He is already home, 24 Dec 2026: 4 of 24 lines, found by eye). Use capGroups() of
 // lib/captions.mjs, or breaks by hand. Needs the export LINE = { id: { phrases: [{ ws: [[word, t0, t1], ..], at }], at } }.
@@ -43,6 +45,18 @@ function outsideFrac(f, w, h) {
 function boxIntoCircle(b, f) {
   const cx = Math.max(b.x0, Math.min(f.x, b.x1)), cy = Math.max(b.y0, Math.min(f.y, b.y1));
   return f.r - Math.hypot(f.x - cx, f.y - cy);
+}
+
+// is this drawn frame empty: at most one flat <rect> and nothing else (that is how every board draws its black shot)
+export function isBlank(svg) {
+  const s = String(svg).replace(/<(defs|style)\b[\s\S]*?<\/\1>/g, "");
+  return !/<(path|circle|ellipse|polygon|polyline|line|image|use|text)\b/.test(s) && (s.match(/<rect\b/g) ?? []).length <= 1;
+}
+// seconds of empty picture at the end of the film (0 = it ends on a real picture)
+export function blankTail(S) {
+  const fps = S.FPS || 30, n = Math.round(S.DUR * fps); let k = 0;
+  while (k < n && isBlank(S.draw((n - 1 - k) / fps))) k++;
+  return k / fps;
 }
 
 const ENDS = /[.!?\u2026]["\u201d\u2019']?$/;
@@ -137,6 +151,12 @@ export function checkScene(S, { fps = 10 } = {}) {
   if (!S.LINE) skipped.push("CAPTION_TORN (the scene exports no LINE)");
   else for (const [id, l] of Object.entries(S.LINE)) for (const m of tornCaptions(l.phrases)) {
     const t = (l.at ?? 0) + m.at; found.push({ t0: tt(t), t1: tt(t), level: "WARN", kind: "CAPTION_TORN", id, shot: smp.findLast((q) => q.t <= t + 1e-9)?.shot ?? "?", msg: `${id} "${m.text}" holds the end of one sentence and the start of the next: split at the full stop` });
+  }
+  // the film's end: a real picture, not a black tail
+  if (typeof S.draw !== "function") skipped.push("END_BLANK (the scene exports no draw)");
+  else {
+    const b = blankTail(S);
+    if (b > 0) found.push({ t0: tt(S.DUR - b), t1: tt(S.DUR), level: "FAIL", kind: "END_BLANK", id: "end", shot: smp.at(-1)?.shot ?? "?", msg: `the film ends on ${tt(b)} s of empty picture: stop at ${tt(S.DUR - b)} s, on the last real one` });
   }
   found.sort((a, b) => a.t0 - b.t0 || a.kind.localeCompare(b.kind));
   return { findings: found.map(({ worst, ...f }) => f), samples: smp.length, skipped };

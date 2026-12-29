@@ -12,7 +12,7 @@ Grip rules by number: `docs/rules/characters-grips.md`. Hands and timing: "Hands
   strip of every grab, release, raise and hand-on-table. Look at every character, not only what you changed.
 - Code-drawn (svg2d) clips: export `probe(t)` from the scene and run `node tools/svg2d/framecheck.mjs <scene.mjs>`
   (seconds) before stills or Sol: faces cut by the edge, captions on faces, props jumping or switching hands, finger
-  counts going back. Sol's round 2 on The Monkey's Paw (16 glitches) had 4 it would have caught.
+  counts going back, a film that ends on black (29 Dec 2026). Sol's round 2 on The Monkey's Paw (16 glitches) had 4 it would have caught.
   A full `tools/svg2d/render.mjs` run does this itself and stops on a FAIL or a scene with no probe(t), unless
   `--force "<reason>"` (Cried Wolf draft 1 had no probe, so captions over faces reached Jonny).
 - svg2d scale factors use `ns()`, never `n()` (0.1 steps make a push-in jump 10 % in one frame; 9 of Sol's 62 bus
