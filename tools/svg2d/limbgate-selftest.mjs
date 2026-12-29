@@ -34,6 +34,9 @@ t("pelvis outside both planted feet", () => {
   assert.deepEqual(pairJudge([leg({ pelvis: [10, 0] }), leg({ owner: "a.R", pelvis: [10, 0] })]), []);
   assert.deepEqual(kinds(pairJudge([leg({ pelvis: [60, 0] }), leg({ owner: "a.R", pelvis: [60, 0] })])), ["FOOT_OFF"]);
 });
+t("horse hind leg: the hock bends back, in front is the fault", () => { const h = { creature: true, kind: "hock" }; assert.deepEqual(kinds(judge(leg({ knee: [-20, 50], ...h }))), []); assert.deepEqual(kinds(judge(leg({ knee: [20, 50], ...h }))), ["HOCK_FRONT"]); });
+t("a hoof in the air may fold back", () => { const g = leg({ heel: [6, 108], toe: [-24, 108] }); assert.ok(!kinds(judge({ ...g, swing: true })).includes("FOOT_BACK")); });
+t("a gallop has its own pop limit", () => { assert.deepEqual(popJudge(leg({ popPx: 200 }), leg({ knee: [80, 50] })), []); assert.deepEqual(kinds(popJudge(leg({ popPx: 70 }), leg({ knee: [80, 50] }))), ["LEG_POP"]); });
 t("knee pop", () => assert.deepEqual(kinds(popJudge(leg(), leg({ knee: [80, 50] }))), ["LEG_POP"]));
 
 t("triage: intended, real, untriaged, stale, bad lines", () => {
