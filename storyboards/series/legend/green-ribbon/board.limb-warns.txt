@@ -25,3 +25,5 @@ intended S15 LEG_POP nell.R#0 foot hidden behind skirt and lid, nothing of it is
 intended S23 LEG_SHORT * she sinks onto her knees, the skirt covers the legs
 intended S27 ARM_POP nell.R#0 60.06 at a limit of 60: the first pull at his tie, wanted jerk
 intended S30 HAND_EDGE jack.L#1 his own hands seen with his own eyes: forearm leaves the picture at the lower right
+intended S25 ARM_SHORT * arms bent over his collar, clean from sleeve to hand
+intended S26 ARM_SHORT nell.L#0 1.9 at a limit of 1.9, arm bent at her own knot
