@@ -1,0 +1,679 @@
+{
+"_about": "voice run 1: L<take><line>; 6-9 = the line inside a longer sentence; T = teen-boy, K = girl as spare",
+"voices": {
+"N": {
+"cast": "narrator"
+},
+"G": {
+"cast": "little-girl"
+},
+"J": {
+"cast": "boy"
+},
+"F": {
+"cast": "father"
+},
+"T": {
+"cast": "teen-boy"
+},
+"K": {
+"cast": "girl"
+}
+},
+"lines": [
+[
+"L101",
+"N",
+"She only eats what loves her.",
+""
+],
+[
+"L201",
+"N",
+"She only eats what loves her.",
+""
+],
+[
+"L102",
+"G",
+"You're my favourite, Jun.",
+""
+],
+[
+"L202",
+"G",
+"You're my favourite, Jun.",
+""
+],
+[
+"L302",
+"G",
+"You're my favourite, Jun.",
+""
+],
+[
+"L402",
+"K",
+"You're my favourite, Jun.",
+""
+],
+[
+"L103",
+"N",
+"Tonight, she ate the cow that always licked her hand.",
+""
+],
+[
+"L203",
+"N",
+"Tonight, she ate the cow that always licked her hand.",
+""
+],
+[
+"L104",
+"N",
+"In the morning, his two big brothers told Father what she was.",
+""
+],
+[
+"L204",
+"N",
+"In the morning, his two big brothers told Father what she was.",
+""
+],
+[
+"L105",
+"G",
+"They're lying, Father!",
+""
+],
+[
+"L205",
+"G",
+"They're lying, Father!",
+""
+],
+[
+"L305",
+"G",
+"They're lying, Father!",
+""
+],
+[
+"L405",
+"K",
+"They're lying, Father!",
+""
+],
+[
+"L106",
+"F",
+"Ten years I prayed for a daughter! Even a fox, I said! Get out!",
+""
+],
+[
+"L206",
+"F",
+"Ten years I prayed for a daughter! Even a fox, I said! Get out!",
+""
+],
+[
+"L306",
+"F",
+"Ten years I prayed for a daughter! Even a fox, I said! Get out!",
+""
+],
+[
+"L107",
+"N",
+"So that night, it was Jun's turn to guard the cows.",
+""
+],
+[
+"L207",
+"N",
+"So that night, it was Jun's turn to guard the cows.",
+""
+],
+[
+"L108",
+"N",
+"She was six. And when it thundered, she hid in Jun's sleeve.",
+""
+],
+[
+"L208",
+"N",
+"She was six. And when it thundered, she hid in Jun's sleeve.",
+""
+],
+[
+"L109",
+"J",
+"The cow saw the moon, Father. It died of fright.",
+""
+],
+[
+"L209",
+"J",
+"The cow saw the moon, Father. It died of fright.",
+""
+],
+[
+"L409",
+"T",
+"The cow saw the moon, Father. It died of fright.",
+""
+],
+[
+"L509",
+"T",
+"The cow saw the moon, Father. It died of fright.",
+""
+],
+[
+"L110",
+"N",
+"It was a silly lie. But Father held him, and wept, and Jun thought he was happy.",
+""
+],
+[
+"L210",
+"N",
+"It was a silly lie. But Father held him, and wept, and Jun thought he was happy.",
+""
+],
+[
+"L111",
+"N",
+"In Korea, they tell children about the Fox Sister. And what she eats when the cows are gone.",
+""
+],
+[
+"L211",
+"N",
+"In Korea, they tell children about the Fox Sister. And what she eats when the cows are gone.",
+""
+],
+[
+"L112",
+"N",
+"Nobody loved her more than Mother.",
+""
+],
+[
+"L212",
+"N",
+"Nobody loved her more than Mother.",
+""
+],
+[
+"L113",
+"G",
+"For you.",
+""
+],
+[
+"L213",
+"G",
+"For you.",
+""
+],
+[
+"L313",
+"G",
+"For you.",
+""
+],
+[
+"L114",
+"F",
+"You have to hate her, Jun. Your mother couldn't.",
+""
+],
+[
+"L214",
+"F",
+"You have to hate her, Jun. Your mother couldn't.",
+""
+],
+[
+"L314",
+"F",
+"You have to hate her, Jun. Your mother couldn't.",
+""
+],
+[
+"L128",
+"J",
+"You threw my brothers out!",
+""
+],
+[
+"L228",
+"J",
+"You threw my brothers out!",
+""
+],
+[
+"L428",
+"T",
+"You threw my brothers out!",
+""
+],
+[
+"L528",
+"T",
+"You threw my brothers out!",
+""
+],
+[
+"L129",
+"F",
+"And they're alive.",
+""
+],
+[
+"L229",
+"F",
+"And they're alive.",
+""
+],
+[
+"L329",
+"F",
+"And they're alive.",
+""
+],
+[
+"L115",
+"N",
+"They went out that gate hating her. It saved their lives.",
+""
+],
+[
+"L215",
+"N",
+"They went out that gate hating her. It saved their lives.",
+""
+],
+[
+"L116",
+"J",
+"Then we'll run!",
+""
+],
+[
+"L216",
+"J",
+"Then we'll run!",
+""
+],
+[
+"L416",
+"T",
+"Then we'll run!",
+""
+],
+[
+"L516",
+"T",
+"Then we'll run!",
+""
+],
+[
+"L117",
+"F",
+"She hears every heart that loves her. However far you go.",
+""
+],
+[
+"L217",
+"F",
+"She hears every heart that loves her. However far you go.",
+""
+],
+[
+"L317",
+"F",
+"She hears every heart that loves her. However far you go.",
+""
+],
+[
+"L118",
+"J",
+"And you?",
+""
+],
+[
+"L218",
+"J",
+"And you?",
+""
+],
+[
+"L418",
+"T",
+"And you?",
+""
+],
+[
+"L518",
+"T",
+"And you?",
+""
+],
+[
+"L119",
+"F",
+"I prayed for her.",
+""
+],
+[
+"L219",
+"F",
+"I prayed for her.",
+""
+],
+[
+"L319",
+"F",
+"I prayed for her.",
+""
+],
+[
+"L120",
+"N",
+"In the morning, there were two bowls.",
+""
+],
+[
+"L220",
+"N",
+"In the morning, there were two bowls.",
+""
+],
+[
+"L121",
+"N",
+"All that day, Jun practised hating her.",
+""
+],
+[
+"L221",
+"N",
+"All that day, Jun practised hating her.",
+""
+],
+[
+"L122",
+"G",
+"Do you love me, Jun?",
+""
+],
+[
+"L222",
+"G",
+"Do you love me, Jun?",
+""
+],
+[
+"L322",
+"G",
+"Do you love me, Jun?",
+""
+],
+[
+"L123",
+"J",
+"No.",
+""
+],
+[
+"L223",
+"J",
+"No.",
+""
+],
+[
+"L423",
+"T",
+"No.",
+""
+],
+[
+"L523",
+"T",
+"No.",
+""
+],
+[
+"L124",
+"N",
+"She listened to his heart. And she heard nothing.",
+""
+],
+[
+"L224",
+"N",
+"She listened to his heart. And she heard nothing.",
+""
+],
+[
+"L125",
+"N",
+"Then it thundered. And she was only six.",
+""
+],
+[
+"L225",
+"N",
+"Then it thundered. And she was only six.",
+""
+],
+[
+"L127",
+"N",
+"Jun opened his sleeve. Just a little.",
+""
+],
+[
+"L227",
+"N",
+"Jun opened his sleeve. Just a little.",
+""
+],
+[
+"L126",
+"G",
+"I heard that.",
+""
+],
+[
+"L226",
+"G",
+"I heard that.",
+""
+],
+[
+"L326",
+"G",
+"I heard that.",
+""
+],
+[
+"L426",
+"K",
+"I heard that.",
+""
+],
+[
+"L613",
+"G",
+"Close your eyes, Jun. For you. Now hold it tight.",
+""
+],
+[
+"L713",
+"G",
+"Close your eyes, Jun. For you. Now hold it tight.",
+""
+],
+[
+"L623",
+"J",
+"He asked me again. No. I never did.",
+""
+],
+[
+"L723",
+"J",
+"He asked me again. No. I never did.",
+""
+],
+[
+"L823",
+"T",
+"He asked me again. No. I never did.",
+""
+],
+[
+"L923",
+"T",
+"He asked me again. No. I never did.",
+""
+],
+[
+"L618",
+"J",
+"Then who stays here with her? And you? Who saves you?",
+""
+],
+[
+"L718",
+"J",
+"Then who stays here with her? And you? Who saves you?",
+""
+],
+[
+"L818",
+"T",
+"Then who stays here with her? And you? Who saves you?",
+""
+],
+[
+"L918",
+"T",
+"Then who stays here with her? And you? Who saves you?",
+""
+],
+[
+"L626",
+"G",
+"You were so quiet, Jun. I heard that. I always hear it.",
+""
+],
+[
+"L726",
+"G",
+"You were so quiet, Jun. I heard that. I always hear it.",
+""
+],
+[
+"L619",
+"F",
+"She is my child. I prayed for her. Every single night.",
+""
+],
+[
+"L719",
+"F",
+"She is my child. I prayed for her. Every single night.",
+""
+],
+[
+"L629",
+"F",
+"They hate this house now. And they're alive. Both of them.",
+""
+],
+[
+"L729",
+"F",
+"They hate this house now. And they're alive. Both of them.",
+""
+],
+[
+"L602",
+"G",
+"I like the cows, and I like Mother. You're my favourite, Jun. You are.",
+""
+],
+[
+"L702",
+"G",
+"I like the cows, and I like Mother. You're my favourite, Jun. You are.",
+""
+],
+[
+"L622",
+"G",
+"I have a question. Do you love me, Jun? You can tell me.",
+""
+],
+[
+"L722",
+"G",
+"I have a question. Do you love me, Jun? You can tell me.",
+""
+],
+[
+"L616",
+"J",
+"She will come for us tonight. Then we'll run! We'll take the road!",
+""
+],
+[
+"L716",
+"J",
+"She will come for us tonight. Then we'll run! We'll take the road!",
+""
+],
+[
+"L816",
+"T",
+"She will come for us tonight. Then we'll run! We'll take the road!",
+""
+],
+[
+"L916",
+"T",
+"She will come for us tonight. Then we'll run! We'll take the road!",
+""
+],
+[
+"L617",
+"F",
+"It doesn't matter where you hide. She hears every heart that loves her. However far you go.",
+""
+],
+[
+"L717",
+"F",
+"It doesn't matter where you hide. She hears every heart that loves her. However far you go.",
+""
+],
+[
+"L614",
+"F",
+"Listen to me. You have to hate her, Jun. Your mother couldn't.",
+""
+],
+[
+"L714",
+"F",
+"Listen to me. You have to hate her, Jun. Your mother couldn't.",
+""
+]
+]
+}

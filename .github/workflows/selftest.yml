@@ -20,3 +20,4 @@ jobs:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
       - run: node qa/selftest.mjs
+      - run: python3 qa/pickvoices-selftest.py
