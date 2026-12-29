@@ -22,3 +22,4 @@ jobs:
       - run: node qa/selftest.mjs
       - run: python3 qa/pickvoices-selftest.py
       - run: node tools/svg2d/voices-missing-selftest.mjs
+      - run: node tools/svg2d/gapcheck-selftest.mjs

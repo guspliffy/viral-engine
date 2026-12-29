@@ -1,0 +1,187 @@
+{
+ "_about": "La Cegua v5 (opening 1 + ending 'All alone', ending picked by Jonny 28 Dec 23:48 Berlin; story and look approval handed to us 23:50). G = the real daughter AND the thing in the window: one and the same voice.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "C": {
+   "cast": "mother-2"
+  },
+  "R": {
+   "cast": "father"
+  },
+  "G": {
+   "cast": "girl"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "C",
+   "Will you take me home?",
+   ""
+  ],
+  [
+   "L02",
+   "N",
+   "His horse said no. He said yes.",
+   ""
+  ],
+  [
+   "L03",
+   "C",
+   "And your little girl is there... all alone?",
+   ""
+  ],
+  [
+   "L04",
+   "N",
+   "She had such a kind voice. He told her everything, before he saw her face.",
+   ""
+  ],
+  [
+   "L05",
+   "N",
+   "A horse always knows her. A man never does.",
+   ""
+  ],
+  [
+   "L06",
+   "N",
+   "In Costa Rica, riders carry mustard seeds for La Cegua.",
+   ""
+  ],
+  [
+   "L07",
+   "N",
+   "If you throw them, she has to pick up every one.",
+   ""
+  ],
+  [
+   "L08",
+   "N",
+   "It took him half the night to find the road again. There wasn't one seed left on it.",
+   ""
+  ],
+  [
+   "L09",
+   "G",
+   "Papá?",
+   ""
+  ],
+  [
+   "L10",
+   "N",
+   "La Cegua can do that voice, too.",
+   ""
+  ],
+  [
+   "L11",
+   "N",
+   "If it's his daughter, he can't leave her here. If it's not, he can't take her home.",
+   ""
+  ],
+  [
+   "L12",
+   "G",
+   "You promised you'd be home before dark.",
+   ""
+  ],
+  [
+   "L13",
+   "R",
+   "What do I call you when you can't sleep?",
+   ""
+  ],
+  [
+   "L14",
+   "G",
+   "Little firefly.",
+   ""
+  ],
+  [
+   "L15",
+   "N",
+   "He'd told her that, too.",
+   ""
+  ],
+  [
+   "L16",
+   "G",
+   "Papá... don't take me home.",
+   ""
+  ],
+  [
+   "L17",
+   "R",
+   "Why not?",
+   ""
+  ],
+  [
+   "L18",
+   "G",
+   "There's somebody in my window. I ran away.",
+   ""
+  ],
+  [
+   "L19",
+   "N",
+   "Only one person ever waited in that window.",
+   ""
+  ],
+  [
+   "L20",
+   "N",
+   "He set her down. She didn't fight him.",
+   ""
+  ],
+  [
+   "L21",
+   "G",
+   "Papá? I'm scared of the dark.",
+   ""
+  ],
+  [
+   "L22",
+   "N",
+   "He had to kick the horse to make it leave her.",
+   ""
+  ],
+  [
+   "L23",
+   "N",
+   "At his own door, the horse said no again.",
+   ""
+  ],
+  [
+   "L24",
+   "G",
+   "You're so late, Papá.",
+   ""
+  ],
+  [
+   "L25",
+   "R",
+   "There was something on the road. It had your voice.",
+   ""
+  ],
+  [
+   "L26",
+   "G",
+   "You dropped these.",
+   ""
+  ],
+  [
+   "L27",
+   "C",
+   "And your little girl is out there... all alone?",
+   ""
+  ],
+  [
+   "L28",
+   "G",
+   "Papá?",
+   ""
+  ]
+ ]
+}
