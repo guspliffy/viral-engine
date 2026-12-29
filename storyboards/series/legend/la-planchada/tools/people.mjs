@@ -1,0 +1,5 @@
+import * as LP from "../../../../../tools/svg2d/lib/legend-lp-look.mjs"; import * as PP from "../../../../../tools/svg2d/lib/legend-lp-people.mjs"; import { snap } from "./snap.mjs";
+const L = [], q = (label, o) => { LP.resetIds(); PP.resetIds(); LP.mood("ward"); try { const p = PP.person({ x: 540, y: 420, k: 230, t: 1, yaw: 0, expr: "tired", ...o }); L.push({ label, svg: `<svg>${LP.defs()}<rect x="-100" width="1400" height="1920" fill="${LP.R.plas}"/>${p.svg}</svg>` }); } catch (e) { console.log(label, e.stack.split("\n").slice(0, 4).join("\n")); } };
+for (const who of ["lucia", "old", "proud", "oldwoman", "young", "five"]) q(who, { who });
+q("lucia walk", { who: "lucia", yaw: 50, pose: "walk", step: .3, expr: "dread" }); q("lucia hands", { who: "lucia", yaw: -30, expr: "begs", hands: { L: { p: [-.9, 1.5], z: .5, pose: "open", palm: "up" }, R: { p: [.3, 1.6], z: .5, pose: "hold" } } }); q("lucia back", { who: "lucia", yaw: 160 }); q("lucia kneel", { who: "lucia", yaw: 70, pose: "kneel", low: 0 }); q("lucia sit", { who: "lucia", yaw: -40, pose: "sit" });
+await snap(L, "/tmp/lp/people.jpg", { w: 260, cols: 6 });
