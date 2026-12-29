@@ -211,9 +211,9 @@ export function hallMirror({
     carving += stroke(absPoly(cq), INK, 2.2 * scale, 0.96);
   }
 
-  // Thin hard blue-white TV rim on right-facing arch & pilaster edge
-  carving += swell(archCurve(365, 451, 30, 149, 13, 10), 1.8 * scale, rimCol(), 0.34 * tvGlow)
-    + swell([M(449, 189), M(449, 320)], 2.0 * scale, rimCol(), 0.42 * tvGlow);
+  // Thin hard blue-white TV rim on right-facing arch & pilaster edge (follows outerArch right half, zero arch-top crossing)
+  carving += swell(outerArch.slice(14), 1.8 * scale, rimCol(), 0.34 * tvGlow)
+    + swell([M(449, 189), M(449, 232), M(449, 276), M(449, 320)], 2.0 * scale, rimCol(), 0.42 * tvGlow);
 
   // 5. Closed architectural capitals (drawn cleanly on top of shaft: slab, smaller slab, 3-leaf bell, thin ring)
   // Left: slab 240..286, 100..120, bell to y 146, ring to 151. Right: slab 424..460, 142..160, bell to y 184, ring to 189.

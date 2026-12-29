@@ -67,9 +67,10 @@ function pal() {
     frost: mix(E.rimMoon, E.glint, 0.32),
     branch: mix(E.black, M.nightSky, 0.24),
     branchFar: mix(M.nightSky, M.windowT, 0.42),
-    laceHi: mix(M.linen, M.wallMoon, 0.34),         // moody moonlit lavender-grey
-    laceMid: mix(M.linenS, M.windowT, 0.42),        // dusty mauve-slate
-    laceShad: mix(M.kitchenCabD, M.nightSky, 0.52), // deep soft pleat shadow
+    laceHi: "#a69ec0",                              // soft violet ridge highlight
+    laceMid: "#8f86a8",                             // soft violet lace (k3)
+    laceShad: "#5d5676",                            // soft violet pleat folds (k3)
+    laceHole: "#130f22",                            // dark cut-out eyelet hole (k3)
     laceWarm: mix(M.linen, M.pink, 0.16),           // warm cream-rose corner cloth
     laceWarmS: mix(M.linenS, M.kitchenCab, 0.48),
     counterTop: mix(M.steelD, M.tin, 0.56),
@@ -78,9 +79,12 @@ function pal() {
     tinDark: mix(M.kitchenCabD, M.steelD, 0.45),
     tinMid: mix(M.steelD, M.tin, 0.56),
     tinHi: mix(M.tin, E.rimMoon, 0.34),
-    floorDark: mix(E.black, M.kitchenCabD, 0.55),
-    floorBoard: mix(M.kitchenCabD, M.nightSky, 0.34),
-    floorSeam: mix(E.black, M.kitchenCabD, 0.28),
+    floorDark: "#231a2c",                           // violet floor one step lighter (k3)
+    floorBoard: "#2a2035",
+    floorSeam: "#140e1c",
+    knobBody: "#5e3a2a",                            // warm brown round doorknob (k3)
+    knobLight: "#8d6a4c",
+    knobDark: "#321d15",
     moonLo: mix(M.wallMoon, E.tvBlue, 0.56),        // ~#5b74c4
     moonHi: mix(M.wallMoon, E.rimMoon, 0.68),       // ~#7f97dc
     moonCore: mix(E.rimMoon, E.glint, 0.18),
@@ -267,40 +271,53 @@ function buildStatic(C) {
       + `C${P(xm - scW * 0.18, ym + 4)} ${P(xL + scW * 0.08, ym + 4)} ${P(xL, yL)}`;
   }
   curtD += "Z";
-  // Semi-translucent dark dusty-lavender lace body so night window glows softly through
-  curtain += fill(curtD, C.laceMid, 0.86);
-  // Soft organic curved drapery folds + delicate floral eyelet motifs per scallop
-  const holeCol = mix(C.glassMid, C.barEdge, 0.42);
+  // Soft violet lace valance body (#8f86a8, folds #5d5676) with dark cut-out floral eyelet lace (k3)
+  curtain += fill(curtD, C.laceMid, 0.840);
+  const holeCol = C.laceHole;
+  let cutHoles = "";
   for (let i = 0; i < nSc; i++) {
     const x0 = 366 + i * scW, x1 = x0 + scW, xm = (x0 + x1) * 0.5;
     const yt0 = railY(x0), yt1 = railY(x1), ytm = railY(xm);
     const yb0 = hemY(x0) - 16, yb1 = hemY(x1) - 16, ybm = hemY(xm) + 15;
-    // Soft shadow under top gather + curved valley fold on left & right of scallop
-    curtain += fill(curve([[x0, yt0 - 4], [x0 + scW * 0.24, ytm + 12], [x0 + scW * 0.18, (ytm + ybm) * 0.52], [x0 + scW * 0.08, yb0 + 4], [x0 - 2, yb0 - 2]]), C.laceShad, 0.62)
-      + fill(curve([[x1 - scW * 0.20, ytm + 10], [x1, yt1 - 4], [x1 + 2, yb1 - 2], [x1 - scW * 0.08, yb1 + 6], [x1 - scW * 0.18, (ytm + ybm) * 0.54]]), C.laceShad, 0.54)
-      // Soft rounded moonlit ridge curving gently down center of scallop (low contrast, painterly!)
-      + fill(curve([[x0 + scW * 0.28, ytm + 18], [x0 + scW * 0.64, ytm + 14], [x0 + scW * 0.76, ybm - 8], [xm, ybm + 10], [x0 + scW * 0.24, ybm - 8]]), C.laceHi, 0.34)
-      // Delicate curved pleat ink creases
-      + line(curve([[x0 + 2, yt0 + 2], [x0 + 6, (yt0 + yb0) * 0.52], [x0, yb0]], false), C.ink, 1.8, 0.72)
-      + line(curve([[x0 + scW * 0.25, ytm + 14], [x0 + scW * 0.22, (ytm + ybm) * 0.56], [x0 + scW * 0.18, ybm - 16]], false), C.ink, 1.1, 0.38)
-      + line(curve([[x0 + scW * 0.75, ytm + 12], [x0 + scW * 0.78, (ytm + ybm) * 0.56], [x0 + scW * 0.82, ybm - 16]], false), C.ink, 1.1, 0.34);
-    // Top puffy gathered heading ruffles along rail
-    curtain += fill(curve([[x0 + 2, yt0 - 10], [xm, ytm - 12], [x1 - 2, yt1 - 10], [x1 - 2, yt1 + 18], [xm, ytm + 22], [x0 + 2, yt0 + 18]]), C.laceShad, 0.42)
-      + fill(curve([[x0 + scW * 0.22, ytm - 8], [x0 + scW * 0.66, ytm - 9], [x0 + scW * 0.72, ytm + 16], [x0 + scW * 0.22, ytm + 16]]), C.laceHi, 0.30);
-    // Eyelet floral motif (fleur-de-lis / diamond petals letting cold blue night shine through)
+    // Rich violet valley folds (#5d5676) on left & right of each scallop + gentle lit ridge
+    curtain += fill(curve([[x0, yt0 - 4], [x0 + scW * 0.28, ytm + 10], [x0 + scW * 0.22, (ytm + ybm) * 0.52], [x0 + scW * 0.10, yb0 + 6], [x0 - 2, yb0 - 2]]), C.laceShad, 0.860)
+      + fill(curve([[x1 - scW * 0.24, ytm + 10], [x1, yt1 - 4], [x1 + 2, yb1 - 2], [x1 - scW * 0.10, yb1 + 6], [x1 - scW * 0.20, (ytm + ybm) * 0.54]]), C.laceShad, 0.780)
+      + fill(curve([[x0 + scW * 0.30, ytm + 18], [x0 + scW * 0.62, ytm + 14], [x0 + scW * 0.70, ybm - 8], [xm, ybm + 10], [x0 + scW * 0.28, ybm - 8]]), C.laceHi, 0.220)
+      + line(curve([[x0 + 2, yt0 + 2], [x0 + 6, (yt0 + yb0) * 0.52], [x0, yb0]], false), C.ink, 1.8, 0.740)
+      + line(curve([[x0 + scW * 0.26, ytm + 14], [x0 + scW * 0.23, (ytm + ybm) * 0.56], [x0 + scW * 0.19, ybm - 14]], false), C.laceShad, 1.6, 0.680)
+      + line(curve([[x0 + scW * 0.74, ytm + 12], [x0 + scW * 0.77, (ytm + ybm) * 0.56], [x0 + scW * 0.81, ybm - 14]], false), C.laceShad, 1.6, 0.620);
+    // Top gathered heading ruffles along rail
+    curtain += fill(curve([[x0 + 2, yt0 - 10], [xm, ytm - 12], [x1 - 2, yt1 - 10], [x1 - 2, yt1 + 18], [xm, ytm + 22], [x0 + 2, yt0 + 18]]), C.laceShad, 0.680)
+      + fill(curve([[x0 + scW * 0.22, ytm - 8], [x0 + scW * 0.66, ytm - 9], [x0 + scW * 0.72, ytm + 16], [x0 + scW * 0.22, ytm + 16]]), C.laceHi, 0.220);
+    // Bold cut-out flower with 6 radiating dark petals + small dark cut-out leaves in each scallop (k3)
     const fcx = xm, fcy = ybm - 28;
-    curtain += `<circle cx="${r1(fcx)}" cy="${r1(fcy)}" r="2.6" fill="${holeCol}" stroke="${C.ink}" stroke-width="0.7"/>`;
-    for (let p = 0; p < 5; p++) {
-      const a = -Math.PI * 0.5 + (p - 2) * 0.62;
-      const px = fcx + Math.cos(a) * 11.5, py = fcy + Math.sin(a) * 12.5;
-      curtain += `<ellipse cx="${r1(px)}" cy="${r1(py)}" rx="2.7" ry="6.2" transform="rotate(${r1(a * 57.3 + 90)} ${r1(px)} ${r1(py)})" fill="${holeCol}" stroke="${C.ink}" stroke-width="0.7"/>`;
+    const leafD = (cx, cy, ang, len, wid) => {
+      const ca = Math.cos(ang), sa = Math.sin(ang);
+      const tx = cx + ca * len, ty = cy + sa * len;
+      const bx = cx - ca * len * 0.30, by = cy - sa * len * 0.30;
+      const mx = (cx + tx) * 0.5, my = (cy + ty) * 0.5;
+      const nx = -sa * wid, ny = ca * wid;
+      return `M${P(bx, by)}Q${P(mx + nx, my + ny)} ${P(tx, ty)}Q${P(mx - nx, my - ny)} ${P(bx, by)}Z`;
+    };
+    // Center pinhole + 6 radiating dark cut-out petals (scaled generously to read as real eyelet lace like k3)
+    cutHoles += `M${P(fcx - 2.2, fcy)}a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0`;
+    for (let p = 0; p < 6; p++) {
+      const a = -Math.PI * 0.5 + (p * Math.PI) / 3;
+      cutHoles += leafD(fcx + Math.cos(a) * 6.2, fcy + Math.sin(a) * 6.2, a, 12.6, 3.8);
     }
-    // Flanking eyelet pinholes & lacy scalloped bottom edge highlight
-    curtain += `<circle cx="${r1(fcx - 16)}" cy="${r1(fcy + 8)}" r="2.2" fill="${holeCol}" opacity="0.92"/>`
-      + `<circle cx="${r1(fcx + 16)}" cy="${r1(fcy + 8)}" r="2.2" fill="${holeCol}" opacity="0.92"/>`
-      + `<circle cx="${r1(fcx)}" cy="${r1(fcy + 15)}" r="2.4" fill="${holeCol}" opacity="0.92"/>`
-      + line(`M${P(x0 + 5, yb0 + 2)}C${P(x0 + scW * 0.22, ybm + 1)} ${P(x1 - scW * 0.22, ybm + 1)} ${P(x1 - 5, yb1 + 2)}`, C.laceHi, 2.0, 0.45);
+    // Flanking dark leaf cut-outs + upper crown sprig & scallop-edge eyelet dots (as in k3)
+    cutHoles += leafD(fcx - 16, fcy + 6, Math.PI * 0.86, 11.4, 3.2)
+      + leafD(fcx + 16, fcy + 6, Math.PI * 0.14, 11.4, 3.2)
+      + leafD(fcx - 13, fcy - 12, -Math.PI * 0.72, 10.2, 2.9)
+      + leafD(fcx + 13, fcy - 12, -Math.PI * 0.28, 10.2, 2.9)
+      + leafD(fcx, fcy - 22, -Math.PI * 0.5, 9.6, 2.8)
+      + `M${P(fcx - 24, fcy - 2)}a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0`
+      + `M${P(fcx + 19.6, fcy - 2)}a2.2,2.2 0 1,0 4.4,0a2.2,2.2 0 1,0 -4.4,0`
+      + `M${P(fcx - 10, fcy + 20)}a2.0,2.0 0 1,0 4.0,0a2.0,2.0 0 1,0 -4.0,0`
+      + `M${P(fcx + 6, fcy + 20)}a2.0,2.0 0 1,0 4.0,0a2.0,2.0 0 1,0 -4.0,0`;
+    curtain += line(`M${P(x0 + 5, yb0 + 2)}C${P(x0 + scW * 0.22, ybm + 1)} ${P(x1 - scW * 0.22, ybm + 1)} ${P(x1 - 5, yb1 + 2)}`, C.laceHi, 1.8, 0.380);
   }
+  curtain += `<path d="${cutHoles}" fill="${holeCol}" opacity="0.940"/>`;
   // Ruffled heading tape along rod & crisp bottom lace hem stroke
   curtain += line(curve(curtTop.map(([x, y]) => [x, y + 24]), false), C.ink, 1.9, 0.68)
     + line(curve(curtTop.map(([x, y]) => [x, y + 21]), false), C.laceHi, 1.8, 0.42)
@@ -374,8 +391,8 @@ function buildStatic(C) {
     + line(poly([[95, 1542], [975, 1542]], false), C.ink, 2.4, 0.95)
     + line(poly([[95, 1568], [975, 1568]], false), C.ink, 2.6, 0.96);
 
-  // 8. Dark wooden floorboards (y 1580..2120)
-  let floor = fill(Q([-200, 1580], [1280, 1580], [1280, 2120], [-200, 2120]), C.floorBoard);
+  // 8. Soft violet wooden floorboards (#231a2c, subtle plank lines at a third strength)
+  let floor = fill(Q([-200, 1580], [1280, 1580], [1280, 2120], [-200, 2120]), C.floorDark);
   // Perspective boards radiating gently from vanishing point (540, 860)
   const nB = 15;
   for (let i = -2; i <= nB + 2; i++) {
@@ -386,24 +403,24 @@ function buildStatic(C) {
     const xBot2 = 540 + (xTop2 - 540) * sF;
     const quad = [[xTop, 1580], [xTop2, 1580], [xBot2, 2120], [xBot, 2120]];
     const tone = i % 2 === 0 ? C.floorDark : C.floorBoard;
-    floor += fill(Q(...quad), tone, 0.75 + 0.2 * hash(i * 13 + 7))
-      + woodGrainQuad(quad, { lines: 3, seed: 401 + i * 7, along: "v", scale: 0.75, dark: 0.84, light: 0.10 })
-      + line(poly([[xTop, 1580], [xBot, 2120]], false), C.floorSeam, 2.2, 0.88);
+    floor += fill(Q(...quad), tone, +(0.72 + 0.16 * hash(i * 13 + 7)).toFixed(3))
+      + woodGrainQuad(quad, { lines: 2, seed: 401 + i * 7, along: "v", scale: 0.75, dark: 0.28, light: 0.05 })
+      + line(poly([[xTop, 1580], [xBot, 2120]], false), C.floorSeam, 1.4, 0.290);
     // Plank cross joint
     const jy = 1660 + hash(i * 19 + 5) * 280;
     const uJ = (jy - 1580) / (2120 - 1580);
-    floor += line(poly([[lerp(xTop, xBot, uJ), jy], [lerp(xTop2, xBot2, uJ), jy]], false), C.floorSeam, 1.8, 0.65);
+    floor += line(poly([[lerp(xTop, xBot, uJ), jy], [lerp(xTop2, xBot2, uJ), jy]], false), C.floorSeam, 1.2, 0.215);
   }
-  // Deep shadow band under cabinets (1580..1665)
-  floor += fill(Q([-200, 1580], [1280, 1580], [1280, 1658], [-200, 1658]), E.black, 0.64)
-    + fill(Q([-200, 1658], [1280, 1658], [1280, 1682], [-200, 1682]), E.black, 0.30);
+  // Soft shadow band under cabinets (1580..1665)
+  floor += fill(Q([-200, 1580], [1280, 1580], [1280, 1658], [-200, 1658]), E.black, 0.520)
+    + fill(Q([-200, 1658], [1280, 1658], [1280, 1682], [-200, 1682]), E.black, 0.220);
 
-  // Subtle floorboard seam overlay (drawn over floor moonlight so moonlight sits ON the planks)
+  // Subtle floorboard seam overlay at a third strength (drawn over floor moonlight)
   let floorSeams = "";
   for (let i = -1; i <= nB + 1; i++) {
     const xTop = lerp(80, 1000, i / nB);
     const xBot = 540 + (xTop - 540) * ((2120 - 860) / (1580 - 860));
-    floorSeams += line(poly([[xTop, 1580], [xBot, 2120]], false), C.floorSeam, 1.8, 0.42);
+    floorSeams += line(poly([[xTop, 1580], [xBot, 2120]], false), C.floorSeam, 1.2, 0.140);
   }
 
   // 9. Right corner lace cloth base silhouette & shadow (770,970 to 887,1120, extended to 955 for push=1)
@@ -451,17 +468,17 @@ function buildStatic(C) {
     // Keyhole (1000,1440)
     + fill(keyholeD, E.void)
     + line(poly([[1006, 1434], [1010, 1468], [990, 1468]], false), C.brassL, 1.6, 0.42)
-    // Cast shadow of doorknob onto brass plate
-    + `<ellipse cx="964" cy="1282" rx="52" ry="74" fill="${E.black}" opacity="0.72"/>`
-    // Turned dark bronze neck stem
-    + `<ellipse cx="984" cy="1250" rx="26" ry="42" fill="${C.brassD}" stroke="${C.ink}" stroke-width="2.4"/>`;
+    // Cast shadow of rounder doorknob onto brass plate
+    + `<ellipse cx="964" cy="1276" rx="56" ry="64" fill="${E.black}" opacity="0.720"/>`
+    // Turned dark brown neck stem
+    + `<ellipse cx="984" cy="1250" rx="26" ry="38" fill="${C.knobDark}" stroke="${C.ink}" stroke-width="2.4"/>`;
 
   const res = { wall, hangCab, winBars, curtain, counter, tins, lowCab, floor, floorSeams, laceCorner, leftDoorBase, rightDoorBase, hardware };
   STATIC_CACHE.set(key, res);
   return res;
 }
 
-// Dynamic swaying bare branches from upper right (+ lower right & distant twigs, sway ~4 px over 5 s)
+// Dynamic swaying bare branches: ONE thick bough from upper right with 14 side twigs (+ soft lower-right silhouette, sway ~4 px over 5 s)
 function drawBranches(C, sway) {
   const S = (pts, w, col, op = 1) => swell(pts, w, col, op, 0.10, 0.95);
   const b = (arr, k) => arr.map(([x, y], i) => {
@@ -469,28 +486,42 @@ function drawBranches(C, sway) {
     return [x + sway * f, y + sway * 0.35 * f];
   });
   let s = "";
-  // Distant hazy twigs (upper-left & lower-left behind where person stands)
-  s += S(b([[470, 180], [508, 224], [552, 260], [596, 294]], 0.55), 5.5, C.branchFar, 0.55)
-    + S(b([[508, 224], [486, 275], [462, 318]], 0.65), 3.6, C.branchFar, 0.50)
-    + S(b([[550, 725], [510, 765], [468, 804], [432, 835]], 0.5), 6.0, C.branchFar, 0.45)
-    + S(b([[615, 760], [575, 800], [536, 845]], 0.45), 4.8, C.branchFar, 0.42);
-  // Main gnarled upper-right winter branches (rooted near right frame x=890..940)
-  s += S(b([[925, 160], [848, 204], [782, 255], [718, 296], [656, 326]], 1.0), 14, C.branch, 0.95)
-    + S(b([[848, 204], [802, 210], [750, 192], [696, 210]], 0.95), 8.8, C.branch, 0.92)
-    + S(b([[802, 210], [774, 174], [744, 152]], 0.95), 5.2, C.branch, 0.88)
-    + S(b([[782, 255], [768, 298], [736, 336], [705, 355]], 0.92), 7.8, C.branch, 0.90)
-    + S(b([[835, 224], [818, 278], [794, 325], [778, 352]], 0.85), 6.4, C.branch, 0.88)
-    + S(b([[818, 278], [844, 312], [860, 336]], 0.72), 4.2, C.branch, 0.84)
-    + S(b([[740, 282], [692, 272], [648, 286]], 1.05), 4.8, C.branch, 0.85)
-    + S(b([[718, 296], [685, 325], [642, 344]], 1.05), 4.2, C.branch, 0.82)
-    + S(b([[895, 222], [855, 274], [826, 316]], 0.7), 6.8, C.branch, 0.88)
-    + S(b([[855, 274], [815, 290], [784, 304]], 0.82), 3.8, C.branch, 0.84);
-  // Lower-right tangled dark branches silhouetted against misty blue night (y 640..855)
-  s += S(b([[895, 650], [830, 694], [768, 748], [712, 815], [680, 855]], 0.85), 11.0, C.branch, 0.70)
-    + S(b([[830, 694], [775, 704], [728, 732], [696, 756]], 0.9), 6.4, C.branch, 0.62)
-    + S(b([[768, 748], [790, 795], [760, 845]], 0.8), 5.8, C.branch, 0.58)
-    + S(b([[865, 745], [816, 790], [776, 848]], 0.7), 7.0, C.branch, 0.60)
-    + S(b([[816, 790], [764, 796], [718, 822]], 0.78), 4.4, C.branch, 0.54);
+  // ONE thick gnarled main bough sweeping diagonally across upper-right pane below curtain (rooted at 925,175)
+  s += S(b([[925, 175], [858, 220], [794, 270], [730, 314], [662, 344], [602, 362]], 1.0), 25, C.branch, 0.960)
+    // 14 gnarled side twigs branching off the main bough (matching k3 upper-right tree silhouette)
+    // 1. Upper fork curving up-left toward curtain edge
+    + S(b([[858, 220], [822, 184], [782, 168], [740, 182]], 0.90), 11.2, C.branch, 0.940)
+    // 2. Fine upper-left sub-twig off #1
+    + S(b([[822, 184], [802, 152], [782, 134]], 0.88), 5.6, C.branch, 0.880)
+    // 3. Upper-mid left reach
+    + S(b([[830, 240], [782, 232], [734, 214], [688, 224]], 0.95), 9.6, C.branch, 0.920)
+    // 4. Upward fork off #3
+    + S(b([[782, 232], [756, 198], [726, 176]], 0.95), 5.4, C.branch, 0.880)
+    // 5. Lower-left sub-twig off #3
+    + S(b([[734, 214], [708, 244], [676, 260]], 0.98), 4.4, C.branch, 0.860)
+    // 6. Strong downward-right bough arm into pane corner
+    + S(b([[882, 202], [856, 258], [828, 306], [802, 344]], 0.72), 10.6, C.branch, 0.920)
+    // 7. Side fork off #6 reaching left
+    + S(b([[856, 258], [818, 282], [782, 296]], 0.80), 5.4, C.branch, 0.860)
+    // 8. Downward fork off #6 toward crossbar
+    + S(b([[828, 306], [848, 336], [838, 366]], 0.75), 4.6, C.branch, 0.840)
+    // 9. Mid-bough downward limb
+    + S(b([[794, 270], [776, 316], [748, 354], [722, 382]], 0.88), 8.4, C.branch, 0.900)
+    // 10. Right offshoot of #9
+    + S(b([[776, 316], [798, 346], [794, 376]], 0.78), 4.4, C.branch, 0.840)
+    // 11. Mid-lower sweeping twig
+    + S(b([[756, 296], [736, 338], [706, 368], [676, 388]], 0.94), 7.4, C.branch, 0.900)
+    // 12. Upper fine twig off lower bough
+    + S(b([[730, 314], [688, 290], [648, 290]], 1.02), 5.2, C.branch, 0.860)
+    // 13. Tip-area downward fork
+    + S(b([[694, 332], [662, 358], [628, 376]], 1.04), 4.8, C.branch, 0.840)
+    // 14. Tip-area upward delicate twig
+    + S(b([[662, 344], [628, 326], [596, 322]], 1.05), 3.8, C.branch, 0.820);
+  // Subtle lower-right tangled silhouette behind lower pane (y 650..855, matching k3)
+  s += S(b([[895, 650], [830, 694], [768, 748], [712, 815], [680, 855]], 0.85), 11.0, C.branch, 0.680)
+    + S(b([[830, 694], [775, 704], [728, 732], [696, 756]], 0.90), 6.2, C.branch, 0.600)
+    + S(b([[768, 748], [790, 795], [760, 845]], 0.80), 5.6, C.branch, 0.560)
+    + S(b([[865, 745], [816, 790], [776, 848]], 0.70), 6.8, C.branch, 0.580);
   return s;
 }
 
@@ -574,10 +605,10 @@ export function kitchen({ t = 0, push = 0, reflection = null, headGap = 0 } = {}
     + `<stop offset="80%" stop-color="${C.doorWarmLo}" stop-opacity="0.68"/>`
     + `<stop offset="100%" stop-color="${C.doorDark}" stop-opacity="0"/>`
     + `</linearGradient>`
-    + `<radialGradient id="${knobGrad}" cx="0.22" cy="0.34" r="0.76">`
-    + `<stop offset="0%" stop-color="${C.brassL}"/>`
-    + `<stop offset="28%" stop-color="${C.brassM}"/>`
-    + `<stop offset="65%" stop-color="${C.brassD}"/>`
+    + `<radialGradient id="${knobGrad}" cx="0.16" cy="0.40" r="0.70">`
+    + `<stop offset="0%" stop-color="${C.knobLight}"/>`
+    + `<stop offset="24%" stop-color="${C.knobBody}"/>`
+    + `<stop offset="64%" stop-color="${C.knobDark}"/>`
     + `<stop offset="100%" stop-color="${E.black}"/>`
     + `</radialGradient>`
     + `<linearGradient id="${shaftGrad}" x1="0.85" y1="0.05" x2="0.15" y2="0.95">`
@@ -649,10 +680,10 @@ export function kitchen({ t = 0, push = 0, reflection = null, headGap = 0 } = {}
     + ST.rightDoorBase
     + `<g filter="url(#${doorBlur})">`
     + ST.hardware
-    // Round tarnished bronze doorknob (955,1250, 115 wide) softly out of focus in foreground
-    + `<ellipse cx="944" cy="1250" rx="57.5" ry="72" fill="url(#${knobGrad})" stroke="${C.ink}" stroke-width="2.6"/>`
-    + `<path d="${curve([[896, 1214], [906, 1190], [928, 1180], [946, 1184]], false)}" fill="none" stroke="${C.doorWarmHi}" stroke-width="4.2" opacity="0.56" stroke-linecap="round"/>`
-    + `<path d="${curve([[892, 1236], [895, 1272], [912, 1298]], false)}" fill="none" stroke="${C.brassL}" stroke-width="2.8" opacity="0.42" stroke-linecap="round"/>`
+    // Rounder warm-brown doorknob (#5e3a2a, light #8d6a4c, k3) softly out of focus in foreground
+    + `<ellipse cx="944" cy="1250" rx="62" ry="66" fill="url(#${knobGrad})" stroke="${C.ink}" stroke-width="2.6"/>`
+    + `<path d="${curve([[892, 1218], [904, 1196], [928, 1188], [948, 1192]], false)}" fill="none" stroke="${C.knobLight}" stroke-width="4.4" opacity="0.620" stroke-linecap="round"/>`
+    + `<path d="${curve([[889, 1240], [894, 1272], [912, 1296]], false)}" fill="none" stroke="${C.knobLight}" stroke-width="3.0" opacity="0.460" stroke-linecap="round"/>`
     + `</g>`
     + `</g>`;
 

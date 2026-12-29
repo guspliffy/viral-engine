@@ -801,94 +801,101 @@ export function armchair34({
     + stroke(armRSD, INK, 3.0 * scale)
     + pipedSeam([pt(658, 560), pt(696, 574), pt(700, 608), pt(678, 640), pt(654, 632)], 2.4 * scale);
 
-  // Six curved bands of parallel strokes following the cushion's front (J3 point 4: NO crossing hairs;
-  // each band 8..14 wide, 12..20 parallel strokes 1.5 wide, 20..45 long, #838dad, opacity .75, thinning left after 110 px)
-  const seatLightBands = (bands, seedBase) => {
+  // Five broad soft slanted TV light streaks sweeping across the seat top and running down over the front edge (s3-room.jpg)
+  const r3 = (v) => clamp(v, 0, 1).toFixed(3);
+  const seatBlurId = GR.uid("csb");
+  const seatBlurDef = `<defs><filter id="${seatBlurId}" x="-25%" y="-25%" width="150%" height="150%"><feGaussianBlur stdDeviation="${r1(5.4 * scale)}"/></filter></defs>`;
+  const seatSoftStreaks = (streaks, partGain = 1) => {
     if (tvGlow <= 0.02) return "";
-    let dAll = "";
-    const qPt = (p0, p1, p2, u) => {
-      const m = 1 - u;
-      return [m * m * p0[0] + 2 * m * u * p1[0] + u * u * p2[0], m * m * p0[1] + 2 * m * u * p1[1] + u * u * p2[1]];
+    const ribbon = (p0, p1, p2, w0, w1, w2) => {
+      const nAt = (a, b) => {
+        const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy) || 1;
+        return [-dy / L, dx / L];
+      };
+      const n0 = nAt(p0, p1), n2 = nAt(p1, p2), n1 = nAt(p0, p2);
+      const l0 = [p0[0] + n0[0] * w0, p0[1] + n0[1] * w0];
+      const l1 = [p1[0] + n1[0] * w1, p1[1] + n1[1] * w1];
+      const l2 = [p2[0] + n2[0] * w2, p2[1] + n2[1] * w2];
+      const r2p = [p2[0] - n2[0] * w2, p2[1] - n2[1] * w2];
+      const r1p = [p1[0] - n1[0] * w1, p1[1] - n1[1] * w1];
+      const r0 = [p0[0] - n0[0] * w0, p0[1] - n0[1] * w0];
+      return `M${P(...l0)}Q${P(...l1)} ${P(...l2)}L${P(...r2p)}Q${P(...r1p)} ${P(...r0)}Z`;
     };
-    const qNorm = (p0, p1, p2, u) => {
-      const tx = 2 * (1 - u) * (p1[0] - p0[0]) + 2 * u * (p2[0] - p1[0]);
-      const ty = 2 * (1 - u) * (p1[1] - p0[1]) + 2 * u * (p2[1] - p1[1]);
-      const L = Math.hypot(tx, ty) || 1;
-      return [-ty / L, tx / L];
-    };
-    for (let bi = 0; bi < bands.length; bi++) {
-      const { pts: [p0, p1, p2], width, count } = bands[bi];
-      const bw = width * scale;
-      const arcL = Math.hypot(p1[0] - p0[0], p1[1] - p0[1]) + Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
-      const thinAt = 110 * scale;
-      for (let i = 0; i < count; i++) {
-        const k = seedBase + bi * 131.7 + i * 23.9;
-        const len = (20 + 25 * hash(k + 1.3)) * scale;
-        // Dense within 0..110 px from the right edge; only sparse tail strokes continue past 110 px
-        const isTail = i >= Math.round(count * 0.78);
-        const d0 = isTail
-          ? lerp(thinAt - 18 * scale, Math.max(thinAt, arcL - len), hash(k + 2.9))
-          : lerp(0, Math.max(8 * scale, thinAt - len * 0.45), Math.pow(hash(k + 2.9), 1.15));
-        const d1 = Math.min(arcL, d0 + len);
-        const dM = (d0 + d1) * 0.5;
-        const u0 = clamp(d0 / arcL, 0, 1), uM = clamp(dM / arcL, 0, 1), u1 = clamp(d1 / arcL, 0, 1);
-        const lane = ((i + 0.5) / count - 0.5) + (hash(k + 5.1) - 0.5) * 0.22;
-        const off = clamp(lane, -0.5, 0.5) * bw;
-        const a0 = qPt(p0, p1, p2, u0), n0 = qNorm(p0, p1, p2, u0);
-        const aM = qPt(p0, p1, p2, uM), nM = qNorm(p0, p1, p2, uM);
-        const a1 = qPt(p0, p1, p2, u1), n1 = qNorm(p0, p1, p2, u1);
-        const sx = a0[0] + n0[0] * off, sy = a0[1] + n0[1] * off;
-        const mx = aM[0] + nM[0] * off, my = aM[1] + nM[1] * off;
-        const ex = a1[0] + n1[0] * off, ey = a1[1] + n1[1] * off;
-        const qx = 2 * mx - 0.5 * (sx + ex), qy = 2 * my - 0.5 * (sy + ey);
-        dAll += `M${r1(sx)},${r1(sy)}Q${r1(qx)},${r1(qy)} ${r1(ex)},${r1(ey)}`;
-      }
+    const g = clamp(tvGlow * partGain, 0, 1);
+    let out = "";
+    for (let bi = 0; bi < streaks.length; bi++) {
+      const { pts: [p0, p1, p2], w, gain } = streaks[bi];
+      const bw = w * scale;
+      const aBase = r3(0.34 * gain * g);
+      const aCore = r3(0.24 * gain * g);
+      out += `<path d="${ribbon(p0, p1, p2, bw * 0.48, bw * 0.58, bw * 0.44)}" fill="#9bb2dc" opacity="${aBase}"/>`
+        + `<path d="${ribbon(p0, p1, p2, bw * 0.22, bw * 0.28, bw * 0.18)}" fill="#c8daf5" opacity="${aCore}"/>`;
     }
-    return `<path d="${dAll}" fill="none" stroke="#838dad" stroke-width="${r1(1.5 * scale)}" stroke-linecap="round" opacity="${r2(clamp(0.75 * tvGlow, 0, 0.75))}"/>`;
+    return `<g filter="url(#${seatBlurId})">${out}</g>`;
   };
 
-  // Lower base apron (D6-F7, 538..704, 706..822): cloth #653d2f with 3 curved parallel stroke bands
+  // Five slanted broad streak anchors spaced along the front lip of the seat cushion (544,678 -> 708,648)
+  const streakSpecs = [
+    { u: 0.16, w: 22, gain: 0.34 },
+    { u: 0.34, w: 26, gain: 0.56 },
+    { u: 0.54, w: 28, gain: 0.78 },
+    { u: 0.74, w: 30, gain: 0.94 },
+    { u: 0.92, w: 28, gain: 1.00 },
+  ];
+  const lipAt = (u) => [lerp(544, 708, u), lerp(678, 648, u)];
+  const seatTopStreaks = streakSpecs.map(({ u, w, gain }) => {
+    const [lx, ly] = lipAt(u);
+    return {
+      pts: [pt(lx - 72, ly - 16), pt(lx - 34, ly - 8), pt(lx + 4, ly + 4)],
+      w, gain,
+    };
+  });
+  const seatBoxStreaks = streakSpecs.map(({ u, w, gain }) => {
+    const [lx, ly] = lipAt(u);
+    return {
+      pts: [pt(lx + 4, ly - 4), pt(lx - 8, ly + 28), pt(lx - 22, ly + 66)],
+      w: w * 0.94, gain,
+    };
+  });
+  const apronStreaks = streakSpecs.map(({ u, w, gain }) => {
+    const [lx, ly] = lipAt(u);
+    return {
+      pts: [pt(lx - 20, ly + 58), pt(lx - 34, ly + 96), pt(lx - 50, ly + 136)],
+      w: w * 0.88, gain: gain * 0.78,
+    };
+  });
+
+  // Lower base apron (D6-F7, 538..704, 706..822): cloth #653d2f with 5 broad soft slanted streaks
   const apron = [pt(368, 728), pt(538, 738), pt(704, 706), pt(698, 770), pt(538, 822), pt(356, 794)];
   const apronD = absCurve(apron);
   const apCloth = linGrad(...pt(704, 740), ...pt(520, 788), [[0, "#653d2f", 0.95], [0.58, "#653d2f", 0.72], [0.85, C.velvetM, 0.35], [1, C.velvetD, 0.55]]);
   const apCrev = linGrad(...pt(620, 712), ...pt(624, 748), [[0, C.velvetD, 0.68], [0.55, C.velvetD, 0.20], [1, C.velvetD, 0]]);
-  const apronBands = [
-    { pts: [pt(702, 722), pt(634, 742), pt(546, 762)], width: 12, count: 16 },
-    { pts: [pt(700, 746), pt(632, 768), pt(546, 788)], width: 13, count: 18 },
-    { pts: [pt(697, 767), pt(628, 792), pt(544, 812)], width: 10, count: 14 },
-  ];
-  back += inked(apronD, C.velvetM, 3.6 * scale)
+  back += seatBlurDef
+    + inked(apronD, C.velvetM, 3.6 * scale)
     + clipTo(apronD, `<defs>${apCloth.def}${apCrev.def}</defs><path d="${apronD}" fill="url(#${apCloth.id})"/>`)
     + velvetDamask(apronD, [pt(532, 738), pt(704, 706), pt(698, 770), pt(536, 820)], { ...spCfg, seed: 331, darkAmt: 0.28, strokeDir: "u" })
     + clipTo(apronD, `<path d="${apronD}" fill="url(#${apCrev.id})"/>`
-      + seatLightBands(apronBands, 711)
+      + seatSoftStreaks(apronStreaks, 0.74)
       + tvEdgeRim([pt(701, 708), pt(695, 768), pt(624, 794)], 3.2 * scale, tvGlow, 0.66))
     + stroke(apronD, INK, 3.4 * scale)
     + pipedSeam([pt(536, 820), pt(622, 796), pt(698, 770)], 2.8 * scale);
 
-  // Plump boxed seat cushion (D5-F6, 540..712, 640..740): #653d2f cloth with 3 curved parallel stroke bands
+  // Plump boxed seat cushion (D5-F6, 540..712, 640..740): #653d2f cloth with 5 broad soft slanted streaks rolling over the front edge
   const seatTop = [pt(418, 636), pt(564, 626), pt(708, 648), pt(544, 678)];
   const seatTopD = absCurve(seatTop);
   const seatBox = [pt(540, 676), pt(710, 648), pt(712, 698), pt(540, 740), pt(364, 714), pt(364, 662)];
   const seatBoxD = absCurve(seatBox);
   const stCloth = linGrad(...pt(708, 650), ...pt(510, 656), [[0, "#653d2f", 0.96], [0.62, "#653d2f", 0.78], [1, C.velvetD, 0.34]]);
   const sbCloth = linGrad(...pt(712, 672), ...pt(540, 718), [[0, "#653d2f", 0.96], [0.60, "#653d2f", 0.74], [1, C.velvetD, 0.42]]);
-  const seatTopBands = [
-    { pts: [pt(706, 647), pt(632, 657), pt(548, 674)], width: 10, count: 15 },
-  ];
-  const seatBoxBands = [
-    { pts: [pt(711, 662), pt(638, 678), pt(548, 698)], width: 13, count: 18 },
-    { pts: [pt(711, 687), pt(638, 707), pt(548, 728)], width: 11, count: 16 },
-  ];
   back += inked(seatTopD, C.velvetM, 3.4 * scale)
     + clipTo(seatTopD, `<defs>${stCloth.def}</defs><path d="${seatTopD}" fill="url(#${stCloth.id})"/>`)
     + velvetDamask(seatTopD, [pt(476, 630), pt(672, 634), pt(708, 656), pt(542, 678)], { ...spCfg, sprigH: 52 * scale, pitchY: 46 * scale, seed: 335, litSide: "all", darkAmt: 0.18, strokeDir: "u" })
-    + clipTo(seatTopD, seatLightBands(seatTopBands, 743) + tvEdgeRim([pt(564, 672), pt(706, 649)], 3.2 * scale, tvGlow, 0.68))
+    + clipTo(seatTopD, seatSoftStreaks(seatTopStreaks, 0.92) + tvEdgeRim([pt(564, 672), pt(706, 649)], 3.2 * scale, tvGlow, 0.68))
     + stroke(seatTopD, INK, 3.0 * scale)
     + inked(seatBoxD, C.velvetM, 3.6 * scale)
     + clipTo(seatBoxD, `<defs>${sbCloth.def}</defs><path d="${seatBoxD}" fill="url(#${sbCloth.id})"/>`)
     + velvetDamask(seatBoxD, [pt(538, 676), pt(712, 648), pt(712, 700), pt(538, 738)], { ...spCfg, seed: 337, darkAmt: 0.24, strokeDir: "u" })
-    + clipTo(seatBoxD, seatLightBands(seatBoxBands, 773) + tvEdgeRim([pt(610, 666), pt(709, 650), pt(710, 697), pt(648, 714)], 3.4 * scale, tvGlow, 0.68))
+    + clipTo(seatBoxD, seatSoftStreaks(seatBoxStreaks, 0.88) + tvEdgeRim([pt(610, 666), pt(709, 650), pt(710, 697), pt(648, 714)], 3.4 * scale, tvGlow, 0.68))
     + stroke(seatBoxD, INK, 3.4 * scale)
     + pipedSeam([pt(542, 676), pt(636, 660), pt(710, 648)], 2.8 * scale)
     + pipedSeam([pt(540, 738), pt(632, 720), pt(710, 700)], 2.6 * scale);

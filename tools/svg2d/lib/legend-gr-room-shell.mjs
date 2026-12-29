@@ -386,9 +386,17 @@ export function hallwayCasing(outerPts, innerPts, { scale = 1, tvSide = "right",
   s += cornerBlock(ITR[0], OTR[1], OTR[0], ITR[1], 0.48);
 
   if (tvSide === "right" && tvGlow > 0.02) {
-    s += swell([[ITL[0] - 1.5 * scale, ITL[1] + 6 * scale], [IBL[0] - 1.5 * scale, IBL[1] - 4 * scale]], 2.2 * scale, rimCol(), 0.48 * tvGlow)
-      + swell([[ITL[0] + 1.5 * scale, OTL[1] + 4 * scale], [ITL[0] + 1.5 * scale, ITL[1] - 2 * scale]], 1.7 * scale, rimCol(), 0.34 * tvGlow)
-      + swell([[ITR[0] - 1.2 * scale, ITR[1] + 14 * scale], [IBR[0] - 1.2 * scale, IBR[1] - 6 * scale]], 1.6 * scale, rimCol(), 0.24 * tvGlow);
+    // Tapered quadratic lens rim (exact endpoints, zero Catmull-Rom overshoot past lintel or beam)
+    const taperRim = (p0, p1, w, op) => {
+      const dx = p1[0] - p0[0], dy = p1[1] - p0[1], L = Math.hypot(dx, dy) || 1;
+      const nx = (-dy / L) * w, ny = (dx / L) * w;
+      const mx = (p0[0] + p1[0]) * 0.5, my = (p0[1] + p1[1]) * 0.5;
+      const a3 = clamp(op).toFixed(3);
+      return `<path d="M${P(p0[0], p0[1])}Q${P(mx + nx, my + ny)} ${P(p1[0], p1[1])}Q${P(mx - nx, my - ny)} ${P(p0[0], p0[1])}Z" fill="${rimCol()}" opacity="${a3}"/>`;
+    };
+    s += taperRim([ITL[0] - 1.5 * scale, ITL[1] + 6 * scale], [IBL[0] - 1.5 * scale, IBL[1] - 4 * scale], 2.2 * scale, 0.48 * tvGlow)
+      + taperRim([ITL[0] + 1.5 * scale, OTL[1] + 4 * scale], [ITL[0] + 1.5 * scale, ITL[1] - 2 * scale], 1.7 * scale, 0.34 * tvGlow)
+      + taperRim([ITR[0] - 1.2 * scale, ITR[1] + 14 * scale], [IBR[0] - 1.2 * scale, IBR[1] - 6 * scale], 1.6 * scale, 0.24 * tvGlow);
   }
   return s;
 }

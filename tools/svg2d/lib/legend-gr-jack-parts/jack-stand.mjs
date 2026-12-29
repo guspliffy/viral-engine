@@ -81,9 +81,9 @@ function standShirtUnified(c, mergeL, mergeR, geomL, geomR) {
   const back = cs < -0.18;
 
   // Collar base corners & torso flank points (exact B1b at yaw=0; fuller profile chest/waist depth)
-  const [colL, colR] = sSlice(245, 370, 296, sw(50), 0, 'collar');
+  const [colL, colR] = sSlice(245, 354, 296, sw(50), 0, 'collar');
   const colMid = sPt(305, 312, back ? -240 : 240, 'collar');
-  const [shL, shR] = sSlice(160, 470, 340, sw(66), 10, 'torso');
+  const [shL, shR] = sSlice(160, 456, 340, sw(66), 10, 'torso');
   const [pitL, pitR] = sSlice(170, 435, 395, sw(76), 24, 'torso');
   const [ribL, ribR] = sSlice(176, 425, 500, sw(72), 20, 'torso');
   const [lowL, lowR] = sSlice(185, 425, 600, sw(64), 12, 'torso');

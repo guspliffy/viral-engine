@@ -1053,7 +1053,7 @@ function buildMirrorNear(o) {
 // 14. VIEW: "carpetLow" (Shots 18-19, 28-32)
 // ================================================================
 const CARPET_LOW_POLY = [[-300, 646], [445, 595], [855, 595], [1380, 588], [1380, 2220], [-300, 2220]];
-const CARPET_LOW_BOX = [140, 690, 1140, 1880];
+const CARPET_LOW_BOX = [140, 505, 1140, 1745];
 
 function buildCarpetLow(o) {
   const { t, freeze, snow, dot, flick, tvGlow, tvGlowStatic, scissors } = o;

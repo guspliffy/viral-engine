@@ -310,16 +310,35 @@ export function manualLowerArm(c, b) {
   // Point 0b: start bare forearm strictly INSIDE the cuff bore (never bulging past elbow E)
   const tTop = Math.max(0.55, 1 - sw(28) / (l || 1));
   const tMid = mix(z, tTop, 0.56);
-  const shape = `M${q(tTop, -118)} C${q(tMid, -126)} ${q(0.46, -104)} ${q(z, -98)} C${q(z * 0.42, -96)} -98 -40 -98 0 `
-    + hand.d
-    + ` C98 -40 ${q(z * 0.44, 98)} ${q(z, 98)} C${q(0.46, 104)} ${q(tMid, 124)} ${q(tTop, 118)} Q${q(tTop * 0.96, 0)} ${q(tTop, -118)}Z`;
   const innerSign = (N[0] * flip * Math.cos(a) - N[1] * Math.sin(a)) * lightSide >= 0 ? 1 : -1;
   const shSign = -innerSign;
-  let s = path(shape, skin, 13)
-    + path(`M${q(tTop, 114 * shSign)} C${q(tMid, 120 * shSign)} ${q(0.45, 98 * shSign)} ${q(z, 90 * shSign)} Q${q(0.48, 66 * shSign)} ${q(tMid, 88 * shSign)} L${q(tTop, 92 * shSign)}Z`, skinShade, 0, ink, 0.65)
-    + path(`M${q(tTop, -114)} Q${q(tTop * 0.92, -12)} ${q(tTop, 114)} Q${q(tTop * 0.86, 36)} ${q(tTop * 0.93, -114)}Z`, skinShade, 0, ink, 0.56);
-  if (rimOp > 0.02) {
-    s += path(`M${q(tTop, 114 * innerSign)} C${q(tMid, 120 * innerSign)} ${q(0.46, 98 * innerSign)} ${q(z, 90 * innerSign)} Q${q(0.54, 82 * innerSign)} ${q(tMid, 102 * innerSign)} L${q(tTop, 104 * innerSign)}Z`, rimHi, 0, ink, 0.82 * rimOp);
+  const op3 = (v) => +(Math.round(v * 1000) / 1000).toFixed(3);
+  const armShade = path(`M${q(tTop, 114 * shSign)} C${q(tMid, 120 * shSign)} ${q(0.45, 98 * shSign)} ${q(z, 90 * shSign)} Q${q(0.48, 66 * shSign)} ${q(tMid, 88 * shSign)} L${q(tTop, 92 * shSign)}Z`, skinShade, 0, ink, 0.650)
+    + path(`M${q(tTop, -114)} Q${q(tTop * 0.92, -12)} ${q(tTop, 114)} Q${q(tTop * 0.86, 36)} ${q(tTop * 0.93, -114)}Z`, skinShade, 0, ink, 0.560)
+    + (rimOp > 0.02
+      ? path(`M${q(tTop, 114 * innerSign)} C${q(tMid, 120 * innerSign)} ${q(0.46, 98 * innerSign)} ${q(z, 90 * innerSign)} Q${q(0.54, 82 * innerSign)} ${q(tMid, 102 * innerSign)} L${q(tTop, 104 * innerSign)}Z`, rimHi, 0, ink, op3(0.82 * rimOp))
+      : '');
+
+  let s;
+  if (f[1] <= -0.78) {
+    // Straight or gently angled wrist: single continuous outline (preserves Shot 31 kneel path order)
+    const shape = `M${q(tTop, -118)} C${q(tMid, -126)} ${q(0.46, -104)} ${q(z, -98)} C${q(z * 0.42, -96)} -98 -40 -98 0 `
+      + hand.d
+      + ` C98 -40 ${q(z * 0.44, 98)} ${q(z, 98)} C${q(0.46, 104)} ${q(tMid, 124)} ${q(tTop, 118)} Q${q(tTop * 0.96, 0)} ${q(tTop, -118)}Z`;
+    s = path(shape, skin, 13) + armShade;
+  } else {
+    // Strongly bent wrist ("collar", "cup", >38 deg): true boolean silhouette union — forearm ends cleanly under hand, one closed skin shape, zero joint crossing
+    const armD = `M${q(tTop, -118)} C${q(tMid, -126)} ${q(0.46, -104)} ${q(0, -98)} A98 98 0 0 0 ${q(0, 98)} C${q(0.46, 104)} ${q(tMid, 124)} ${q(tTop, 118)} Q${q(tTop * 0.96, 0)} ${q(tTop, -118)}Z`;
+    const handD = `M-98 0 ${hand.d} Q0 -26 -98 0Z`;
+    s = path(armD, 'none', 22, ink)
+      + path(handD, 'none', 22, ink)
+      + path(armD, skin, 0)
+      + armShade
+      + (f[1] > 0.35 ? path('M-118 278 Q-12 396 106 330 Q10 422 -118 320Z', skinShade, 0, ink, 0.420) : '')
+      + path(handD, skin, 0);
+    if (f[1] > 0.35 && b.pose === 'cup') {
+      s += path('M-140 300 C-146 334 -120 348 -96 322 Q-112 370 -74 374 Q-48 376 -28 342 Q-36 382 -2 384 Q40 382 72 332 Q76 354 102 338', 'none', 11, ink);
+    }
   }
   return place(s + hand.s, W[0], W[1], flip, 1, a / rad);
 }
@@ -333,13 +352,16 @@ export function armArt(c, b, { openShoulder = false } = {}) {
   const fill = suit ? (b.far ? c.suitFar : c.suit) : (b.far ? c.shirtFar : c.shirt);
   const shade = suit ? c.suitDeep : (b.far ? c.shirtDeep : c.shirtShade);
 
-  const shCrown = add(b.S, [0, -sw(26)]);
-  const ring = [shCrown, ...outer, ...inner.slice().reverse()];
+  const shScale = Math.max(0.3, Math.abs(c.cs));
+  const shCrown = openShoulder
+    ? add(b.S, [geom.sd * sw(4) * shScale, -sw(30)])
+    : add(b.S, [0, -sw(26)]);
+  const shBack = add(b.S, [-geom.sd * sw(22) * shScale, -sw(18)]);
   const slD = joinCurves([
     [shCrown, ...outer],
     [outer[outer.length - 1], inner[inner.length - 1]],
     inner.slice().reverse(),
-    [inner[0], shCrown],
+    openShoulder ? [inner[0], shBack, shCrown] : [inner[0], shCrown],
   ], true, 0.72);
 
   let slIn = blade([inner[0], inner[Math.floor(inner.length / 2)], inner[inner.length - 1]], sw(20), shade, 0.88);
