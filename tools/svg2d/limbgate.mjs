@@ -14,6 +14,8 @@
 // Owners match exactly, or by prefix up to "#" ("girl.R" matches "girl.R#0"), "*" anywhere is a wildcard. "#" starts a comment.
 // A board that logs no arm or no leg at all gets a NO_ARMS / NO_LEGS finding: a line says why (e.g. "intended * NO_LEGS * only
 // heads and hands in this video"), so a rig that is silent to the checks can't slip through.
+// LEGLESS (a figure with room below it and no legs) needs a line per shot: "intended * ..." does not count for it. The Yellow Weasel (29 Dec
+// 2026) went out with nine such pictures behind one "intended * NO_LEGS *" line.
 // Result: PASS when every finding has an "intended" line and no "real" line matches; otherwise FAIL with the untriaged list and
 // the strips command to look at them. REMEMBERS (24 Dec 2026, Egle: the same 8 minutes ran three times, the last time inside farm.mjs):
 // the findings are kept in out/.limbgate/ under a fingerprint of every source file the board can reach (tools/svg2d + the board's
@@ -53,7 +55,7 @@ export function parseWarns(text) {
     const m = l.match(/^(intended|real)\s+(\S+)\s+(\S+)\s+(\S+)\s*(.*)$/);
     if (!m) { bad.push(`line ${i + 1}: "${raw.trim()}" (want: intended|real <shot> <KIND> <owner> <why>)`); return; }
     if (m[1] === "intended" && m[5].trim().split(/\s+/).filter(Boolean).length < 3) { bad.push(`line ${i + 1}: an intended line needs a why of 3+ words`); return; }
-    out.push({ verdict: m[1], shot: shotGlob(m[2]), kind: glob(m[3]), owner: m[4], why: m[5].trim(), line: i + 1, used: 0 });
+    out.push({ verdict: m[1], shot: shotGlob(m[2]), kind: glob(m[3]), owner: m[4], everywhere: m[2] === "*", why: m[5].trim(), line: i + 1, used: 0 });
   });
   return { rules: out, bad };
 }
@@ -61,7 +63,7 @@ const ownerHit = (rule, owner) => { const o = String(owner); return rule.owner =
 export function triage(rows, rules) {
   const untriaged = [], real = [], intended = [];
   for (const r of rows) {
-    const hits = rules.filter((x) => x.shot.test(String(r.id)) && x.kind.test(r.kind) && ownerHit(x, r.owner));
+    const hits = rules.filter((x) => !(r.kind === "LEGLESS" && x.everywhere && x.verdict === "intended") && x.shot.test(String(r.id)) && x.kind.test(r.kind) && ownerHit(x, r.owner));
     hits.forEach((x) => x.used++);
     if (hits.some((x) => x.verdict === "real")) real.push(r); else if (hits.length) intended.push(r); else untriaged.push(r);
   }
@@ -71,7 +73,7 @@ export function triage(rows, rules) {
 // what --look draws: one cell per shot + limb, at the middle of its first finding; the label carries every kind it was let through for
 export function lookCells(intended) {
   const M = new Map();
-  for (const r of intended) { if (r.id === "*") continue; const o = String(r.owner).split("#")[0], k = `${r.id} ${o}`, c = M.get(k); if (!c) M.set(k, { t: +((r.t0 + r.t1) / 2).toFixed(3), label: k, kinds: [r.kind], ...(r.open ? { open: true } : {}) }); else if (!c.kinds.includes(r.kind)) c.kinds.push(r.kind); if (c && r.open) c.open = true; }
+  for (const r of intended) { if (r.id === "*") continue; const o = String(r.owner).split("#")[0], k = `${r.id} ${o}${r.kind === "LEGLESS" ? " " + r.t0.toFixed(1) + " s" : ""}`, c = M.get(k); if (!c) M.set(k, { t: +((r.t0 + r.t1) / 2).toFixed(3), label: k, kinds: [r.kind], ...(r.open ? { open: true } : {}) }); else if (!c.kinds.includes(r.kind)) c.kinds.push(r.kind); if (c && r.open) c.open = true; }
   return [...M.values()].sort((a, b) => !!b.open - !!a.open || a.t - b.t);
 }
 export async function look(board, cells, out, { w = 236, cols = 5, rows = 2 } = {}) {

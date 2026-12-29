@@ -5,7 +5,7 @@ import { mkdtempSync, writeFileSync, rmSync } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
-import { judge, pairJudge, popJudge } from "./legcheck.mjs";
+import { judge, pairJudge, popJudge, legless } from "./legcheck.mjs";
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { gate, parseWarns, triage, lookCells, openList, fingerprint, codeTree, passKey, writePass, readPass, stampFile } from "./limbgate.mjs";
@@ -38,6 +38,18 @@ t("horse hind leg: the hock bends back, in front is the fault", () => { const h 
 t("a hoof in the air may fold back", () => { const g = leg({ heel: [6, 108], toe: [-24, 108] }); assert.ok(!kinds(judge({ ...g, swing: true })).includes("FOOT_BACK")); });
 t("a gallop has its own pop limit", () => { assert.deepEqual(popJudge(leg({ popPx: 200 }), leg({ knee: [80, 50] })), []); assert.deepEqual(kinds(popJudge(leg({ popPx: 70 }), leg({ knee: [80, 50] }))), ["LEG_POP"]); });
 t("knee pop", () => assert.deepEqual(kinds(popJudge(leg(), leg({ knee: [80, 50] }))), ["LEG_POP"]));
+
+// a head of 100 px (eyes 50 above the chin) whose chin is at y = 900: ten head heights of picture below it
+const hd = (o = {}) => ({ owner: "gran", head: [500, 850], jaw: [500, 900], headH: 50, k: 1, rot: 0, ...o }), who = (r) => r.out.map((f) => f.owner);
+t("LEGLESS: room below the head and no leg logged", () => assert.deepEqual(who(legless([hd()], [])), ["gran"]));
+t("LEGLESS: her own legs clear her, somebody else's do not", () => { assert.deepEqual(who(legless([hd()], [leg({ owner: "gran.L" })])), []); assert.deepEqual(who(legless([hd()], [leg({ owner: "mei.L" })])), ["gran"]); assert.deepEqual(who(legless([hd({ owner: "kenji-old" })], [leg({ owner: "kenji.L" })])), []); });
+t("LEGLESS: close-up, out of the picture, lying, tiny, creature", () => assert.deepEqual(who(legless([hd({ head: [500, 1400], jaw: [500, 1650] }), hd({ head: [500, -80], jaw: [500, 20] }), hd({ rot: 90 }), hd({ jaw: [500, 860] }), hd({ creature: true })], [])), []));
+t("LEGLESS: own units need o, else NOT PLACED", () => { const e = hd({ head: [0, -5], jaw: [0, 0], k: 10 }); assert.equal(legless([e], []).unplaced, 1); assert.deepEqual(who(legless([{ ...e, o: [500, 900] }], [])), ["gran"]); });
+t("LEGLESS: a line for all shots does not count, one per shot does", () => {
+  const row = { id: "S07", kind: "LEGLESS", owner: "gran#0", t0: 1, t1: 1 }, n = (x) => triage([row], parseWarns(x).rules).untriaged.length;
+  assert.equal(n("intended * * * nobody walks in this film\n"), 1); assert.equal(n("intended S7 LEGLESS gran she sits behind the table\n"), 0);
+});
+t("LEGLESS: --look draws every framing", () => assert.equal(lookCells([{ id: "S07", kind: "LEGLESS", owner: "gran#0", t0: 1, t1: 1 }, { id: "S07", kind: "LEGLESS", owner: "gran#1", t0: 3, t1: 3 }]).length, 2));
 
 t("triage: intended, real, untriaged, stale, bad lines", () => {
   const { rules, bad } = parseWarns("intended S1 ARM_SHORT girl.R  the arm points at the camera\nreal S2 KNEE_BACK * fix in lib\nintended S9 * * nothing here any more\nintended S3 * * too short\n# comment\n");

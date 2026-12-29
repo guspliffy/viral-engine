@@ -12,6 +12,10 @@
 //   FOOT_OFF    both feet planted and the pelvis more than 0.35 head heights outside them: the body is not over its feet
 //   LEG_RATIO   thigh / shin outside 0.75-1.35 (full-length legs only; creature legs only with their own band g.ratio [min, max])
 //   LEG_LONG / LEG_SHORT   thigh + shin over 4.8 or under 2.0 head heights (full-length legs only; not for creatures)
+//   LEGLESS     a head stands in the frame with room for more than 3 head heights below its chin and no leg is logged for that figure: its coat
+//               or skirt probably ends in mid-air (The Yellow Weasel, 29 Dec 2026: nine pictures, seen only by Jonny; The Fox Sister had one too.
+//               The other findings judge the legs that are logged, a leg that is not there logged nothing). Looked at once per framing (CUTS).
+//               Heads whose place on the screen is not known (k other than 1 and no o: [x, y]) are counted as NOT PLACED, creatures are left out
 //   LEG_POP     a knee or ankle moves more than 60 px between two samples 1/12 s apart in one shot (a rig may allow a run more: popPx, screen px)
 // Exit 0 (it warns); the limb gate (limbgate.mjs) makes every finding a decision before a render.
 import { resolve } from "node:path";
@@ -19,7 +23,7 @@ import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { popPartner } from "./armcheck.mjs";
 
-export const RATIO_MIN = 0.75, RATIO_MAX = 1.35, LONG_HEADS = 4.8, SHORT_HEADS = 2.0, BACK_HEADS = 0.1, ANKLE_MIN = 55, TOE_UP = 0.33, OFF_HEADS = 0.35, POP_PX = 60, POP_DT = 1 / 12, SIDE = 0.85;
+export const RATIO_MIN = 0.75, RATIO_MAX = 1.35, LONG_HEADS = 4.8, SHORT_HEADS = 2.0, BACK_HEADS = 0.1, ANKLE_MIN = 55, TOE_UP = 0.33, OFF_HEADS = 0.35, POP_PX = 60, POP_DT = 1 / 12, SIDE = 0.85, HEM_ROOM = 3, SMALL_HEAD = 30;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const f2 = (v) => (Math.round(v * 100) / 100).toString();
 const D = (a, b) => [b[0] - a[0], b[1] - a[1]];
@@ -81,6 +85,22 @@ export function popJudge(a, b) {
   return out;
 }
 
+// the figures of one picture that show their whole coat and no leg. heads / legs = what one draw logged. One head height = twice eyes-or-middle
+// to chin, so rigs that log headH as eyes-to-chin and rigs that log the whole head measure the same.
+export function legless(heads, legs, { w = 1080, h = 1920 } = {}) {
+  const out = [], base = (o) => String(o ?? "").split(/[.#]/)[0].toLowerCase(), figs = legs.map((g) => base(g.fig ?? g.owner)); let unplaced = 0;
+  for (const e of heads) {
+    if (e.creature || !e.head || !e.jaw) continue;
+    const k = e.k ?? 1; if (k !== 1 && !e.o) { unplaced++; continue; }
+    const at = (p) => (e.o ? [e.o[0] + p[0] * k, e.o[1] + p[1] * k] : p), H = at(e.head), J = at(e.jaw), u = 2 * dist(H, J), me = base(e.owner);
+    if (u < SMALL_HEAD || Math.abs(e.rot ?? 0) > 50 || H[0] < 0 || H[0] > w || H[1] < 0 || J[1] > h) continue;   // a far, tiny figure, someone lying down, a head out of the picture
+    const room = (h - J[1]) / u;
+    if (room < HEM_ROOM || figs.some((f) => f && me && (f.startsWith(me) || me.startsWith(f)))) continue;
+    out.push({ kind: "LEGLESS", owner: String(e.owner ?? "head"), text: `${f2(room)} head heights of picture below the chin and no leg logged (limit ${HEM_ROOM}): draw legs and shoes (logLeg), put something in front, or frame it closer`, v: room });
+  }
+  return { out, unplaced };
+}
+
 const figOf = (g) => g.fig ?? String(g.owner ?? "leg").replace(/\.(L|R)$/, "");
 function legsAt(S, t) {
   globalThis.__LEGLOG = [];
@@ -95,12 +115,19 @@ export async function legcheck(boardPath, { every = 0, libs = [] } = {}) {
   const S = await import(pathToFileURL(resolve(boardPath)).href);
   if (typeof S.draw !== "function" || !Array.isArray(S.TIMELINE)) throw new Error("board needs draw(time) and TIMELINE");
   if (S.SUBS && "on" in S.SUBS) S.SUBS.on = false;
-  const found = new Map(); let nLegs = 0, nSamples = 0;
+  const found = new Map(); let nLegs = 0, nSamples = 0, nUnplaced = 0;
   const add = (id, t, kind, owner, text, v) => {
     const key = `${id}|${kind}|${owner}`, f = found.get(key) ?? { id, kind, owner, t0: t, t1: t, n: 0, text, v: -Infinity };
     f.t0 = Math.min(f.t0, t); f.t1 = Math.max(f.t1, t); f.n++; if (Math.abs(v) >= f.v) { f.v = Math.abs(v); f.text = text; } found.set(key, f);
   };
   for (const sh of S.TIMELINE) {
+    const edges = [sh.at, ...(S.CUTS ?? []).filter((c) => c > sh.at + 0.05 && c < sh.end - 0.05).sort((a, b) => a - b), sh.end];
+    for (let i = 1; i < edges.length; i++) {   // one look per framing, a little after its middle
+      const t = edges[i - 1] + (edges[i] - edges[i - 1]) * 0.6;
+      globalThis.__HEADLOG = []; globalThis.__LEGLOG = []; S.draw(t);
+      const r = legless(globalThis.__HEADLOG, globalThis.__LEGLOG, { w: S.W ?? 1080, h: S.H ?? 1920 }); globalThis.__HEADLOG = globalThis.__LEGLOG = null;
+      nUnplaced += r.unplaced; for (const f of r.out) add(sh.id, t, f.kind, `${f.owner}#${i - 1}`, f.text, f.v);   // #n = the framing
+    }
     const t0 = sh.at + 0.02, t1 = sh.end - 0.05, ts = [];
     if (t1 <= t0) ts.push((sh.at + sh.end) / 2);
     else if (every > 0) for (let t = t0; t <= t1 + 1e-9; t += every) ts.push(t); else ts.push(t0, (t0 + t1) / 2, t1);
@@ -116,7 +143,7 @@ export async function legcheck(boardPath, { every = 0, libs = [] } = {}) {
   const rows = [...found.values()].sort((a, b) => a.t0 - b.t0 || a.kind.localeCompare(b.kind));
   const lines = rows.map((f) => `${f.t0.toFixed(2)}-${f.t1.toFixed(2)} s  WARN ${f.kind}  shot ${f.id}  ${f.owner}  ${f.text}  (${f.n} sample${f.n > 1 ? "s" : ""})`);
   const mute = libs.filter((l) => { try { const src = readFileSync(l, "utf8"); return /\b(leg|knee|shin|thigh|foot|feet)\w*/i.test(src) && !/logLeg|folklimbs/.test(src); } catch { return false; } });
-  return { rows, lines, nLegs, nSamples, mute };
+  return { rows, lines, nLegs, nSamples, nUnplaced, mute };
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -127,6 +154,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   for (const l of r.lines) console.log(l);
   console.log(`legcheck: ${r.rows.length} findings in ${new Set(r.rows.map((f) => f.id)).size} shots (${r.nLegs} legs judged in ${r.nSamples} samples)`);
   if (!r.nLegs) console.log("legcheck: NOTE no leg was logged (logLeg / lib/folklimbs.mjs), so nothing was judged");
+  if (r.nUnplaced) console.log(`legcheck: NOT PLACED ${r.nUnplaced} heads log no screen position (logHead with o: [x, y] or k 1): LEGLESS did not look at them`);
   for (const l of r.mute) console.log(`legcheck: NOTE ${l} draws legs or feet but never calls logLeg: its legs are NOT judged`);
   process.exit(0);
 }
