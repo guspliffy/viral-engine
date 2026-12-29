@@ -9,6 +9,9 @@
 // Findings (one line per shot + kind + arm; the sample times are the range; thresholds are the constants below):
 //   ARM_RATIO  upper arm / forearm outside 0.75-1.33 (true lengths when the figure logs them as real: [upper, fore], as the movement base does)
 //   ARM_LONG / ARM_SHORT  upper + forearm over 3.1 or under 1.9 head heights (only when the head height is known, arm not foreshortened)
+//              A figure whose arms are short in the whole film (big head on a lean body) is ONE finding, shot "*": its proportions, looked at once.
+//              In a shot its arm is then only named when it is shorter than 85 % of what that figure's arms usually measure (29 Dec 2026, The
+//              Sin-Eater: 101 ARM_SHORT findings, 26 with this rule; nearly all the drawing style, and one line "intended * ARM_SHORT *" waved the real ones through too).
 //   ELBOW_UP   the elbow above the shoulder while the wrist is below it
 //   CROSS      the forearm or sleeve over the torso midline by more than 0.35 head widths, the hand not holding a prop at the chest
 //              (not judged for an arm drawn behind the torso: logArm's entry.under)
@@ -24,7 +27,7 @@ import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-export const RATIO_MIN = 0.75, RATIO_MAX = 1.33, LONG_HEADS = 3.1, SHORT_HEADS = 1.9, CROSS_HEADW = 0.35, CUFF_PX = 4, POP_PX = 60, POP_DT = 1 / 12, FLIP_BEND = 0.12, FLIP_PX = 60;
+export const RATIO_MIN = 0.75, RATIO_MAX = 1.33, LONG_HEADS = 3.1, SHORT_HEADS = 1.9, CROSS_HEADW = 0.35, CUFF_PX = 4, OWN_SHORT = 0.85, POP_PX = 60, POP_DT = 1 / 12, FLIP_BEND = 0.12, FLIP_PX = 60;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const f2 = (v) => (Math.round(v * 100) / 100).toString();
 
@@ -67,6 +70,11 @@ export function frontal(arms) {
   const out = new Map(); for (const g of by.values()) { const [a, b] = g, wide = g.length === 2 && a.shoulder && b.shoulder && a.headH && (a.k ?? 1) === (b.k ?? 1) && Math.abs(a.shoulder[0] - b.shoulder[0]) >= 0.9 * (a.headW ?? a.headH * 0.8); for (const x of g) out.set(x, wide && (x.side || x.midX == null) ? { ...x, side: false, midX: (a.shoulder[0] + b.shoulder[0]) / 2 } : x); }
   return arms.map((a) => out.get(a));
 }
+// arm length in head heights, or null when it is not judged for length (off frame, foreshortened, a measured creature)
+export const armHeads = (a) => (a.elbow && !a.edge && a.headH && (a.fore ?? 1) >= 0.999 && !a.creature ? (dist(a.shoulder, a.elbow) + dist(a.elbow, a.wrist)) / a.headH : null);
+// what a figure's arms usually measure: the 80th percentile of the whole film, so bent and foreshortened moments don't pull it down.
+// Under 6 measured arms or 2 shots there is no "usual" -> null, and the fixed limit stays.
+export function usualArm(list) { const h = list.map((q) => q.h).sort((a, b) => a - b); return h.length >= 6 && new Set(list.map((q) => q.id)).size >= 2 ? h[Math.floor(0.8 * (h.length - 1))] : null; }
 const ua2 = (S, E, W) => dist(S, E) + dist(E, W);
 
 // the same arm in two samples 1/12 s apart -> ARM_POP findings
@@ -114,7 +122,7 @@ export async function armcheck(boardPath, { every = 0, libs = [], flips = true }
   const S = await import(pathToFileURL(resolve(boardPath)).href);
   if (typeof S.draw !== "function" || !Array.isArray(S.TIMELINE)) throw new Error("board needs draw(time) and TIMELINE");
   if (S.SUBS && "on" in S.SUBS) S.SUBS.on = false;
-  const found = new Map(), blind = new Map(); let nArms = 0, nSamples = 0, nFlip = 0;
+  const found = new Map(), blind = new Map(), heads = new Map(); let nArms = 0, nSamples = 0, nFlip = 0;
   const add = (id, t, kind, owner, text, v) => {
     const key = `${id}|${kind}|${owner}`, f = found.get(key) ?? { id, kind, owner, t0: t, t1: t, n: 0, text, v: -Infinity };
     f.t0 = Math.min(f.t0, t); f.t1 = Math.max(f.t1, t); f.n++; if (Math.abs(v) >= f.v) { f.v = Math.abs(v); f.text = text; } found.set(key, f);
@@ -126,7 +134,7 @@ export async function armcheck(boardPath, { every = 0, libs = [], flips = true }
     for (const t of ts) {
       const A = armsAt(S, t); nSamples++;
       const keys = [...A.keys()], F = frontal([...A.values()]);
-      for (const [i, a] of F.entries()) { const key = keys[i]; nArms++; if (a.elbow && !a.edge && (a.side || a.midX == null)) { const o = blind.get(figOf(a)) ?? { n: 0, why: a.side ? "side view" : "no midX" }; o.n++; blind.set(figOf(a), o); } for (const f of judge(a)) add(sh.id, t, f.kind, key, f.text, f.v); }
+      for (const [i, a] of F.entries()) { const key = keys[i]; nArms++; if (a.elbow && !a.edge && (a.side || a.midX == null)) { const o = blind.get(figOf(a)) ?? { n: 0, why: a.side ? "side view" : "no midX" }; o.n++; blind.set(figOf(a), o); } const hh = armHeads(a); if (hh != null) heads.set(figOf(a), [...(heads.get(figOf(a)) ?? []), { h: hh, id: sh.id }]); for (const f of judge(a)) add(sh.id, t, f.kind, key, f.text, f.v); }
       const tb = popPartner(t, sh, S.CUTS);
       if (tb !== null) { const B = armsAt(S, tb); for (const [key, a] of A) { const b = B.get(key); if (b) for (const f of popJudge(a, b)) add(sh.id, Math.min(t, tb), f.kind, key, f.text, f.v); } }
     }
@@ -138,6 +146,12 @@ export async function armcheck(boardPath, { every = 0, libs = [], flips = true }
       if (P && !(S.CUTS ?? []).some((c) => c > tp + 1e-6 && c <= t + 1e-6)) for (const [key, a] of P) { const b = A.get(key); if (b) for (const f of flipJudge(a, b)) add(sh.id, tp, f.kind, key, f.text, f.v); }
       P = A; tp = t;
     }
+  }
+  // short in the whole film = this figure's own proportions: one finding for the film, and per shot only an arm well under its own usual length
+  for (const [fig, list] of heads) {
+    const u = usualArm(list); if (u == null || u >= SHORT_HEADS) continue;
+    for (const [key, f] of found) if (f.kind === "ARM_SHORT" && figOf({ owner: f.owner.split("#")[0] }) === fig) { if (f.v <= OWN_SHORT * u) f.text += `, this figure's arms usually measure ${f2(u)}`; else found.delete(key); }
+    found.set(`*|ARM_SHORT|${fig}`, { id: "*", kind: "ARM_SHORT", owner: fig, t0: S.TIMELINE[0].at, t1: S.TIMELINE.at(-1).end, n: list.length, text: `arms of ${f2(u)} head heights in the whole film (limit ${SHORT_HEADS}): is that this figure's drawing style?`, v: u });
   }
   const rows = [...found.values()].sort((a, b) => a.t0 - b.t0 || a.kind.localeCompare(b.kind));
   const lines = rows.map((f) => `${f.t0.toFixed(2)}-${f.t1.toFixed(2)} s  WARN ${f.kind}  shot ${f.id}  ${f.owner}  ${f.text}  (${f.n} sample${f.n > 1 ? "s" : ""})`);
