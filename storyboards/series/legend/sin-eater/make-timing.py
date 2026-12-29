@@ -9,9 +9,9 @@ GAP = {"L02": [0.18, 0.3], "L04": [0.2, 0.25], "L06": [0.42], "L07": [0.2], "L08
 # shot: (n, view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, d) | ("line", line, d) | ("after", line, s))])
 S = [
  (1, "BITE", "snow", 2.9, .35, [("L01", .1)], [("A", 0), ("B", ("word", "L01", 5, -.06))]),
- (2, "SWALLOW", "snow", 1.75, 0, [], [("A", 0)]),
+ (2, "SWALLOW", "snow", 1.3, 0, [], [("A", 0)]),
  (3, "HOME", "snow", 2.4, .4, [("L02", .3)], [("A", 0)]),
- (4, "REACH", "snow", 3.6, .35, [("L03", .35), ("L04", .4)], [("A", 0), ("B", ("line", "L04", -.22))]),
+ (4, "REACH", "snow", 3.6, .35, [("L03", .35), ("L04", .4)], [("A", 0), ("B", ("line", "L04", -.22)), ("C", ("word", "L04", 4, -.1))]),
  (5, "HANDS", "snow", 3.3, 1.0, [("L05", .4)], [("A", 0), ("B", ("word", "L05", 5, -.05))]),
  (6, "BLACK", "snow", 5.0, .55, [("L06", .75)], [("A", 0), ("B", ("word", "L06", 3, -.1)), ("C", ("word", "L06", 6, -.1))]),
  (7, "DOG", "fire1", 4.0, 1.3, [("L07", .85)], [("A", 0), ("B", ("after", "L07", .08))]),
@@ -30,7 +30,7 @@ S = [
  (20, "KNEES", "pre", 4.8, 1.0, [("L23", .75)], [("A", 0), ("B", ("word", "L23", 3, -.1)), ("C", ("after", "L23", -.12))]),
  (21, "PUSH", "pre", 6.4, 1.15, [("L24", .3), ("L25", .55)], [("A", 0), ("B", ("line", "L25", -.4)), ("C", ("after", "L25", .08))]),
  (22, "SWALLOW", "pre", 2.4, 0, [], [("A", 0)]),
- (23, "WHOLE", "sun", 6.6, 1.5, [("L26", 1.0), ("L27", .8)], [("A", 0), ("B", ("line", "L27", -.35)), ("C", ("after", "L27", .15))]),
+ (23, "WHOLE", "sun", 6.6, 1.5, [("L26", .7), ("L27", .8)], [("A", 0), ("B", ("line", "L27", -.35)), ("C", ("after", "L27", .15))]),
  (24, "WHATSONG", "sun", 2.5, .85, [("L28", .7)], [("A", 0)]),
  (25, "LAST", "sun", 6.2, 1.5, [("L29", 2.6)], [("A", 0), ("B", 1.9)])]
 F = lambda t: round(round(t * 30) / 30, 4)
@@ -94,10 +94,10 @@ T0 = {q["shot"]: q["t0"] for q in sh}; T1 = {q["shot"]: q["t1"] for q in sh}; f0
 # CUES: one list for picture and sound (board seconds)
 fr = f0; A = lambda n: T0[n]
 def notes(t, d=.36): return [round(t + d * i + (.16 if i == 4 else 0), 3) for i in range(5)]   # the five notes: four even, the fifth a little late
-cues = dict(tear1=[.03, 1.05], chew1=fr(1, "B") + .1, gulp2=A(2) + .35, green2=A(2) + .8, turn3=A(3), reach4=A(4) + .15, grab4=fr(4, "B") + .1, clap5=A(5) + .12, red5=fr(5, "B") + .1, step5=A(5) + .9,
+cues = dict(tear1=[.03, 1.05], chew1=fr(1, "B") + .1, gulp2=A(2) + .16, green2=A(2) + .5, turn3=A(3), reach4=A(4) + .15, grab4=fr(4, "B") + .1, clap5=A(5) + .12, red5=fr(5, "B") + .1, step5=A(5) + .9,
  break6=[A(6) + .15, A(6) + .5], push6=[fr(6, "B") + .25, fr(6, "B") + 1.2], bite7=A(7) + .1, collar7=fr(7, "B") + .2, white8=fr(8, "B") + .1, slide8=L["L09"]["at"] + .1, bite8=fr(8, "C") + .2, coin9=[A(9) + .1, A(9) + .55], grab9=A(9) + .75, scar9=fr(9, "B") + .2, see9=fr(9, "C") + .3,
  hum10=notes(A(10) + .3), stop10=fr(10, "C") + .15, stroke11=[A(11) + .3, A(11) + 1.7], twist11=L["L12"]["voEnd"] + .12, beam11=fr(11, "B"), tearoff12=A(12) + .1, split12=[A(12) + .15, A(12) + .9], hits13=[A(13) + .45, A(13) + .95], crust13=fr(13, "B") + .35, fist13=fr(13, "C") + .2,
- shove14=A(14) + .1, air14=fr(14, "B"), strike14=[fr(14, "C") + .12, fr(14, "C") + .85], out14=fr(14, "D") + .2, slam15=A(15) + .22, bolt15=A(15) + .7, eye15=fr(15, "B") + 1.15, hum16=notes(A(16) + .35), silent16=[fr(16, "B") - .1, T1[16]], breath17=[A(17) + .1, fr(17, "B") + .3], grey17=fr(17, "B") + .4, collar18=fr(18, "B") + .1,
+ shove14=A(14) + .1, air14=fr(14, "B"), strike14=[fr(14, "C") + .12, fr(14, "C") + .85], out14=fr(14, "D") + .2, slam15=A(15) + .22, bolt15=A(15) + .7, eye15=fr(15, "B") + .45, hum16=notes(A(16) + .35), silent16=[fr(16, "B") - .1, T1[16]], breath17=[A(17) + .1, fr(17, "B") + .3], grey17=fr(17, "B") + .4, collar18=fr(18, "B") + .1,
  climb19=[A(19) + .3, A(19) + 1.1], bolt19=[round(fr(19, "B") + .2 + .4 * i, 3) for i in range(4)], twitch19=[fr(19, "C") + .25, fr(19, "C") + .7], fall20=A(20) + .4, clamp20=fr(20, "C") + .1, crust21=[A(21) + .2, fr(21, "B")], fist21=fr(21, "B") + .15, feed21=fr(21, "C") + .35, tear22=A(22) + .3, gulp22=A(22) + 1.1, green22=A(22) + 1.45,
  sun23=A(23), lock23=[round(fr(23, "B") + .25 + .28 * i, 3) for i in range(5)], wake23=fr(23, "C") + .15, table23=fr(23, "C") + .8, eyes24=A(24) + .25, hum25=notes(A(25) + .25, .4), tear25=A(25) + .7, lift25=fr(25, "B") + .5, veins25=[fr(25, "B"), T1[25]], close25=T1[25] - 1.25, last25=T1[25])
 cues = {k: [round(x, 3) for x in v] if isinstance(v, list) else round(v, 3) for k, v in cues.items()}
