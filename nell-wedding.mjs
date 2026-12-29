@@ -43,7 +43,7 @@ function arm(c,s,S,pole,rest,dir){
   const target=sub(g,offset), reach=sub(target,S), over=Math.max(0,len(reach)-2.745*k)
   const W=add(target,unit(reach),-over), grip=add(W,offset)
   c.miss[s]=over*c.scale
-  if(cheek)pole=add(W,[d*48,288])
+  if(cheek)pole=add(W,o.pose==='road'?[d*48,288]:[d*165,330])
   const E=hinge(S,W,pole,k*1.448,k*1.298)
   points(c,{shoulder:S,elbow:E,wrist:W,grip},s)
   return {...sleeve(c,{S,E,W,d,a,pose,scale}),cheek,grip,E}
@@ -91,7 +91,7 @@ function scrap(c,arms){
   let s=silk([[382,301+5*t,11],[394,319-8*t,14],[425,y+1,15],[453,319-8*t,14],[466,301+5*t,10]])
   s+=silk([knot.concat(11),[x-d*11,y+28,16],[x-d*24,y+53-13*t,11]])
   const end=[mix(x+d*21,p[0],t),mix(y+65,p[1],t)]
-  s+=silk([[x,y,13],[(x+end[0])*.5+d*(1-t)*9,(y+end[1])*.5,15],end.concat(13)])
+  s+=silk([[x,y,13],[(x+end[0])*.5+d*(9-3*t),(y+end[1])*.5+4*t,15-2*t],end.concat(13)])
   return s+place(path('M-10 -6 Q-2 -15 10 -6 L8 9 Q0 14 -8 8Z','#13372e',2.6)+path('M-7 5 Q-8 -10 8 -6 Q-3 -3 -7 5','#598666'),x,y,d,1,18*d)
 }
 export function bride(o){

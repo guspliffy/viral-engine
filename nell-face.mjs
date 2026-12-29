@@ -71,10 +71,10 @@ function tween(a,b,t){
 }
 function laughingEye(c,s,x,y,w,h,slant){
   const shut=c.acting.shut
-  const bottom='C76 64 -33 42 -130 42'
-  const arch=tween('M-130 42 C-84 -95 36 -132 132 -26','M-130 42 C-33 42 76 64 132 -26',shut)
+  const bottom='C76 52 -33 30 -130 42'
+  const arch=tween('M-130 42 C-84 -74 36 -108 132 -26','M-130 42 C-33 42 76 64 132 -26',shut)
   const white=arch+bottom+'Z'
-  const iris=oval(0,0,70,72,'#30242b')+oval(0,0,61,63,'#8d93a3')
+  const iris=oval(0,0,70,72,'#30242b')+oval(0,0,61,63,'#8f9195')
     +path('M-53 16 Q-6 69 55 14 Q18 104 -53 16','#c8bcac',0,ink,.74)
     +oval(0,-5,24,24,ink)+oval(-23*s*c.sign,-27,11,11,'#fffae7')
   let m=path('M-114 -35 C-64 -143 66 -144 122 -71 C61 -130 -61 -131 -114 -35','#945337')
@@ -83,7 +83,7 @@ function laughingEye(c,s,x,y,w,h,slant){
     +path(arch+' L140 -180 H-160Z','#713638',34,'#713638',.16))
   m+=path('M132 -26 '+bottom+' Q80 70 136 -21Z')
     +path(arch,'none',10)
-    +path(tween('M-130 42 C-90 -79 44 -153 129 -52 Q157 -32 185 -50 Q171 -23 129 -17 C47 -119 -74 -90 -130 42',
+    +path(tween('M-130 42 C-90 -58 44 -129 129 -52 Q157 -32 185 -50 Q171 -23 129 -17 C47 -97 -74 -69 -130 42',
       'M-130 42 C-49 32 75 54 129 -47 Q157 -32 185 -50 Q171 -23 129 -17 C59 71 -44 52 -130 42',shut))
     +path('M92 -56 Q123 -53 147 -87 Q143 -66 122 -53 Q145 -53 166 -72 Q157 -51 134 -42Z M117 -5 Q132 5 152 -1 Q137 11 109 5 M96 13 Q105 26 126 26 L88 22Z')
     +nib([[-76,67,0],[4,65,6],[82,42,0]],'#b96d50')
@@ -134,7 +134,7 @@ function eye(c,s,x,y,w,h,slant) {
   const lid=tween(upper,'M-134 -37 C-85 -84 -17 -80 94 -41 Q119 -32 140 -32 Q159 -24 185 -43 Q161 -7 136 -4 L127 -8 C47 -25 -44 -70 -134 -34Z',profile)
   const line=tween(lower,'M-103 61 C-45 54 78 35 126 -21 L147 -19 C110 41 -58 73 -103 64Z',profile)
   m+=path(tween(lid,closed,blink))+path(line)
-  if(c.o.wet)m+=place(nib([[-106,55,0],[-45,61,6],[24,56,4],[99,20,0]],'#fff9ef',clamp(c.o.wet)*(1-blink)),0,B-64)
+  if(c.o.wet)m+=place(nib([[-106,55,0],[-45,61,6],[24,56,4],[99,20,0]],'#fff9ef',clamp(c.o.wet)*(1-blink)*(1-ss(0,.3,wet))),0,B-64)
   const lashes=path('M63 -73 Q111 -60 139 -85 Q132 -67 111 -59 Q143 -53 165 -65 Q161 -51 134 -45 L109 -38Z')
     +(!small?path('M93 -62 Q113 -68 117 -90 Q107 -72 82 -72Z',ink,0,ink,1-.7*light):'')
   // The upper lashes ride on the lid: they swing out over the corner as it closes.
@@ -146,7 +146,9 @@ function eye(c,s,x,y,w,h,slant) {
       +path('M-126 29 C-99 15 -47 41 6 31 C66 22 108 -11 132 -4 C148 2 146 29 121 41 C84 63 48 53 24 61 Q-56 70 -126 29Z','#efdad5',0,ink,.66)
       +path('M-125 30 Q-111 16 -64 29 Q-111 25 -125 38 M-55 33 Q26 42 92 6 Q17 51 -55 33 M111 3 Q152 -14 134 20 Q134 5 111 10 M68 54 Q117 43 122 31 Q115 52 68 54','#fff6e8')
       +oval(104,21,14,7,'#fff9ee',.93)+oval(-75,37,8,4,'#fff7e9')
-    m+='<g opacity="'+wet+'">'+place(water,0,I-30,1,(B-I+30)/62)+'</g>'
+    // The meniscus rises from the lower lid instead of fading in across the eye.
+    const rise=(B-I+30)/62*(.3+.7*wet)
+    m+='<g opacity="'+ss(0,.3,wet)+'">'+place(water,0,B-62*rise,1,rise)+'</g>'
   }
   return place(m,x,y,s*w,h,slant)
 }

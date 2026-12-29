@@ -48,17 +48,19 @@ export function roadVeil(c,H){
   const dx=H[0]-614,dy=H[1]-622, a=xy([520+dx,508+dy])
   const rag='Q1020 947 1017 990 L1007 971 Q1000 976 1000 946 Q983 938 980 965 L968 948 Q958 949 950 978 L938 944'
   const tatters='L535 948 Q527 887 508 905 L501 883 Q482 880 475 924 Q472 881 457 886 L446 852 Q425 836 420 901 L411 861 Q403 828 385 845 L395 816 Q405 794 378 792 L389 764 Q385 751 369 765'
+  const drift=[Math.max(0,dx)*.72,Math.min(0,dy)*.25]
+  const follow=d=>d.replace(/([\d.]+)[ ,]([\d.]+)/g,(_,x,y)=>+x<600?xy(add([+x,+y],drift)):x+' '+y)
   const fray=(d,hem)=>d.replace(/(\d+) (\d+)/g,(_,x,y)=>xy([+x,mix(hem(+x),+y,c.wet)]))
   const edge='M'+a+' Q'+xy([753+dx*.6,562+dy*.6])+' 978 733 Q997 778 1025 952 '+
-    fray(rag,x=>952+12*Math.sin((x-938)/87*Math.PI))+' Q744 967 564 919 '+
-    fray(tatters,x=>765+155*(1-Math.exp((369-x)/46)))+' C435 653 '+xy([420+dx,530+dy])+' '+a+'Z'
-  const holes=fray('M412 755 Q429 687 425 746 Q426 789 412 755Z M432 813 Q444 772 446 804 Q439 839 432 813Z M988 919 Q993 873 995 914 L993 933Z',x=>x<430?755:x<500?813:919)
-  return tulle(c,edge,[[[515+dx,493+dy,1],[441+dx*.32,648,19],[383,794,32]],[[531+dx,507+dy,1],[439+dx*.24,705,29],[419,898,16]],[[555+dx,512+dy,1],[471+dx*.22,708,13],[451,901,34]],[[960,708,2],[988,855,18],[1011,975,6]],[[938,714,1],[967,824,14],[969,963,24]]],c.wet?holes:'')
+    fray(rag,x=>952+12*Math.sin((x-938)/87*Math.PI))+' Q744 967 '+xy(add([564,919],drift))+' '+
+    follow(fray(tatters,x=>765+155*(1-Math.exp((369-x)/46))))+' C'+xy(add([435,653],drift))+' '+xy([420+dx,530+dy])+' '+a+'Z'
+  const holes=follow(fray('M412 755 Q429 687 425 746 Q426 789 412 755Z M432 813 Q444 772 446 804 Q439 839 432 813Z M988 919 Q993 873 995 914 L993 933Z',x=>x<430?755:x<500?813:919))
+  return tulle(c,edge,[[[515+dx,493+dy,1],[441+dx*.5,648,19],[383+drift[0],794+drift[1],32]],[[531+dx,507+dy,1],[439+dx*.6,705,29],[419+drift[0],898+drift[1],16]],[[555+dx,512+dy,1],[471+dx*.6,708,13],[451+drift[0],901+drift[1],34]],[[960,708,2],[988,855,18],[1011,975,6]],[[938,714,1],[967,824,14],[969,963,24]]],c.wet?holes:'')
 }
 
 function mud(c){
   // Broken tide mark, then small irregular flecks that thin out up the skirt.
-  let s=path('M429 1522 Q449 1554 458 1543 L482 1607 L511 1584 Q523 1637 565 1602 L599 1637 L656 1606 Q715 1684 757 1621 L795 1650 L887 1604 L883 1620 Q973 1564 1055 1617 L1131 1580 V1790 H404Z','#7c5a49',0,ink,.77)
+  let s=path('M429 1522 Q449 1554 458 1543 L482 1607 L511 1584 Q523 1637 565 1602 L599 1637 L656 1606 Q715 1684 757 1621 L795 1650 L887 1604 L883 1620 Q973 1564 1055 1617 L1131 1580 V1790 H404Z','#7c5a49',0,ink,.5)
   const noise=i=>.5+.5*Math.sin(i*37.31+Math.sin(11*i)*16)
   const flecks=Array(12).fill('')
   let grit=''
@@ -116,7 +118,7 @@ export function roadBody(c){
   const neck='M763 619 Q785 674 772 708 Q761 731 659 770 Q733 827 969 757 C918 714 866 721 838 580Z'
   const top='M655 765 Q741 814 958 739 Q987 760 978 813 L872 1088 Q749 1121 640 1090 C636 1022 600 978 590 935 Q564 878 655 765Z'
   const cap=oval(0,0,44,16,ink)+oval(0,-1,42,13,'#6d2934')+oval(0,1,39,10,ink)+path('M-42 -2 Q-32 -22 27 -12 Q-24 -17 -42 -2',c.rim)
-  let s=path(neck,skin,3)+path('M765 618 Q822 711 746 738 L681 767 L778 783 Q815 731 802 663Z',shade,0,ink,.59)
+  let s=path(neck,skin,3)+path('M765 618 Q822 711 746 738 L681 767 L778 783 Q815 731 802 663Z',shade,0,ink,.59)+path(neck,shade,0,ink,.42)
     +path('M837 587 Q857 687 898 713 Q855 695 837 587',c.rim)+place(cap,800,600,1,1,-29)
     +path(top,cloth,3)
   const detail=path('M624 770 Q730 943 963 738 Q780 983 624 770 M591 903 Q638 969 747 939 C832 930 837 843 933 811 Q811 982 748 980 Q654 986 591 936',fold,.1,ink,.76)
@@ -161,15 +163,17 @@ export function sleeve(c,b){
     if(wet)paint+=stripe([[-29,.05,0],[-13,.11,4],[12,.12,0]],pearl,wet)+stripe([[25,.9,1],[1,.93,3],[-19,.9,0]],pearl,wet)
     const line=top?outline:'M36 0 '+outline.slice(outline.indexOf(' C',9),-1)
     return path(outline,cloth)+clip(c.id+(top?'up':'low')+d,outline,paint)+path(line,'none',2.8)
-      +(!top?path('M-36 1 C-35 -42 32 -49 36 0 Q28 -23 1 -28 Q-28 -27 -36 1',dark):'')
   }
+  // The turned elbow is inked from behind, so that no seam crosses the sleeve.
+  const heel=path('M-36 1 C-35 -42 32 -49 36 0','none',5.6)
   const width=c.o.pose==='road'?1.24:1
   const upperArt=place(arm(true,upper),...S,d*width,1,axis(S,E))
   const lowerArt=place(arm(false,lower),...E,d*width,1,axis(E,W))
-  if(b.bouquet)return {upper:upperArt,lower:lowerArt}
+  const outer=place(heel,...E,d*width,1,axis(E,W))
+  if(b.bouquet)return {upper:outer+upperArt,lower:lowerArt}
   const {s,d:edge}=palm({...c,hug:d<0&&pose==='pull'},b)
   const hand=place(path('M-92 0 '+edge+' Q0 -135 -92 0Z',c.skin,12)+s,...W,d*b.scale,b.scale,a/rad)
-  return {upper:upperArt,lower:hand+lowerArt}
+  return {upper:outer+upperArt,lower:hand+lowerArt}
 }
 
 
@@ -179,7 +183,7 @@ export function bridalGown(c){
   const {mid,light,fold,pearl,cloth,dark,wet,id}=c
   const portrait=c.o.pose==='portrait', turn=Math.sin((c.o.yaw||0)*rad)
   const X=425+turn*26
-  const neck='M255 375 C302 357 380 366 386 320 Q390 288 385 206 L461 208 Q456 289 462 320 C467 357 540 354 584 374 L565 436 H280Z'
+  const neck='M255 375 C302 357 380 366 386 320 Q390 288 385 206 L461 208 Q456 289 462 320 C467 357 540 354 584 374 L536 402 H302Z'
   const chin=c.at.chin?c.local(c.at.chin):c.H
   c.defs+=grad(id+'jaw',[[0,portrait?'#b16b50':c.shade,.93],[1,portrait?'#c98a68':c.shade,0]])
   const skin=path(neck,portrait?'#e8b088':c.skin,3.3)+clip(id+'throat',neck,oval(chin[0],chin[1]-14,76,61,ref(id+'jaw')))
@@ -205,7 +209,7 @@ export function bridalGown(c){
   const pleats=[[278,121],[323,182],[354,228],[386,310],[455,515],[479,584],[526,653]].map(([x,end],i)=>
     [[x,795,3],[(x+end)*.5+(i<4?-18:16),1045,22+5*(i%3)],[end,1330,39]])
   const base=path(skirt,mid,4)+clip(id+'gown',skirt,drape(c,pleats))
-  return {base,body:skin+path(top,cloth,3)+clip(id+'breast',top,bodice)+nib([[254,375,2],[416,399,3],[584,374,2]])}
+  return {base,body:skin+path(top,cloth,3)+clip(id+'breast',top,bodice)+path('M254 375 Q'+X+' 423 584 374','none',3.8)}
 }
 
 export function bridalVeil(c){
