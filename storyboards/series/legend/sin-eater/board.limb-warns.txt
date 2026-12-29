@@ -18,7 +18,6 @@ intended S16 WRIST_BEND tess.R palm flat on the cold glass
 intended S19 WRIST_BEND tess* arms spread for balance while she climbs over his legs
 intended S20 WRIST_BEND eater.L hand flat on the floor, he kneels
 intended S14 LEG_SHORT tom* walking away from us, cut by the picture edge
-intended S14 LEG_SHORT eater* he sits in the snow, legs folded towards us
 intended S16 LEG_RATIO tom* he sits, thighs point at us
 intended S16 LEG_SHORT tom* he sits, thighs point at us
 intended S16 LEG_SHORT tess* a child's legs under a big head
@@ -27,7 +26,6 @@ intended S19 LEG_RATIO tom* he sits, thighs point at us
 intended S20 LEG_SHORT tess* a child's legs under a big head
 intended S25 LEG_SHORT tess* a child's legs, lifted off the floor
 intended S01 LEGLESS tess* stands behind the table
-intended S04 LEGLESS tom* the picture ends at his hip, Tess stands before him
 intended S08 LEGLESS tom* sits behind the table
 intended S09 LEGLESS eater* the picture ends above his hem
 intended S10 LEGLESS eater* stands behind the table
@@ -35,9 +33,11 @@ intended S10 LEGLESS tess* the picture ends at her skirt
 intended S11 LEGLESS eater* the picture ends above his hem, Tess stands before him
 intended S13 LEGLESS eater* the picture ends above his hem
 intended S13 LEGLESS nb2* hidden behind the two men
-intended S13 LEGLESS tom* the picture ends at his hip
 intended S13 LEGLESS tess* the picture ends at her skirt
 intended S14 LEGLESS eater* the picture ends above his hem
 intended S16 LEGLESS eater* outside, behind the window wall
-intended S20 LEGLESS eater* kneels, the coat lies in a pool round him, feet show in 20A
 intended S23 LEGLESS her* the picture ends above her hem
+intended S13 LEG_SHORT tom.R#0 only the top of his trousers is in the picture, the legs run out of the frame
+intended S13 LEG_SHORT tom.L#0 only the top of his trousers is in the picture, the legs run out of the frame
+intended S20 LEG_SHORT eater.R#0 his long coat hides the legs, only the boots show under the hem
+intended S20 LEG_SHORT eater.L#0 his long coat hides the legs, only the boots show under the hem

@@ -126,7 +126,7 @@ HITS.push(["stop10 (chewing stops)", Q.stop10, "stop:re"]);
 child(4, S(10, 0.05), -28, { len: 0.4 }); child(5, VE("L11") + 0.08, -26, { len: 0.45 });
 // ==== 11: her hair; then the ear twisted: skin, a small gasp; then nothing
 cloth(Q.stroke11[0], -24, 0.9, { r: 1.2, pre: "highpass=f=1800", p: 0.2 }); cloth(Q.stroke11[1], -24, 0.9, { r: 1.25, pre: "highpass=f=1800", p: 0.2 });
-one("fx:rope-4", Q.twist11, -9, { r: 1.9, len: 0.3, pre: "highpass=f=500", hit: "twist11" }); one("leather-rub", Q.twist11, -13, { from: 0.36, len: 0.28, r: 1.4 }); child(1, Q.twist11 + 0.16, -10, { from: 0, len: 0.45, pre: "highpass=f=300" });
+one("fx:rope-4", Q.twist11, -9, { r: 1.9, len: 0.3, pre: "highpass=f=500", hit: "twist11" }); one("leather-rub", Q.twist11, -13, { from: 0.36, len: 0.28, r: 1.4 });
 // ==== 12: cloth rips; his body splits: many cracks, at the end one deep one like a bone; he pants
 one("cloth-tear", Q.tearoff12, -5, { len: 0.7, fo: 0.2, hit: "tearoff12" });
 { const [a, z] = Q.split12, n = 9; for (let i = 0; i < n; i++) { const t = a + (z - a - 0.07) * Math.pow(i / n, 0.8); crack([0, 3, 1, 4, 2, 0, 5, 1, 3][i], t, -8 + 0.6 * i, { p: 0.25 * ((i % 3) - 1), hit: i ? undefined : "split12" }); tick(i, t + 0.04, -16); } one("fx:crack-deep", z, -2, { hit: "split12 bone" }); }
@@ -148,12 +148,12 @@ one("lock-turn", Q.bolt15, -5, { from: 4.27, len: 0.35, r: 0.75, hit: "bolt15" }
 bed(HOWL, Q.slam15, S(16), -35, { fi: 0.6, fo: 0.3, pre: "lowpass=f=1800" });
 one("ice-crack-real", Q.eye15, -16, { from: 2.73, len: 0.22, r: 1.1, p: 0.3, hit: "eye15" }); tick(1, Q.eye15 + 0.13, -24, { p: 0.3 });
 // ==== 16: night: the candle flickers, Father sleeps, the fire ticks; the child hums (score); one full second where nothing answers but far wind
-bed(HEARTH, S(16), Q.fall20, -48, { pre: "highpass=f=300,lowpass=f=6000" }); bed(WIND, S(16), Q.fall20, -46, { pre: "highpass=f=100,lowpass=f=900" });
+bed(HEARTH, S(16), Q.silent16[0], -48, { pre: "highpass=f=300,lowpass=f=6000" }); bed(HEARTH, S(19), Q.fall20, -48, { pre: "highpass=f=300,lowpass=f=6000" }); bed(WIND, S(16), Q.fall20, -46, { pre: "highpass=f=100,lowpass=f=900" });
 for (let t = S(16, 0.1), i = 0; t < S(17) - 0.5; t += 2.55, i++) breath("snore-man", t, -24, { take: 1, from: 0.3, len: 1.6, p: 0.5, pre: "lowpass=f=2200", fo: 0.4 });
 [0.2, 1.75].forEach((d, i) => one("fire-whoosh", S(16, d), -29, { from: 0.5 + i, len: 0.35, at: "start", fi: 0.12, fo: 0.2, pre: "lowpass=f=1500", p: -0.3 }));
 // ==== 17: two breaths on the glass, a finger squeaks on it; dry hair ticks; he sleeps on
 Q.breath17.forEach((t, i) => { breath("breath-slow", t, -15 - i * 2, { from: 2.35, len: 0.75, pre: "highpass=f=350,lowpass=f=6000", p: i ? 0.2 : -0.2, hit: `breath17.${i + 1}` }); });
-one("fx:squeak-glass", Q.breath17[0] + 0.75, -16, { len: 0.3, p: 0.1, stop: V0("L20") }); one("fx:squeak-glass-2", Q.breath17[1] - 0.1, -18, { p: 0.15 });
+one("fx:squeak-glass", Q.breath17[0] + 0.75, -16, { len: 0.3, p: 0.1, stop: V0("L20") });
 [0, 0.13, 0.31, 0.38, 0.6].forEach((d, i) => tick(i + 2, Q.grey17 + d, -24 - (i % 2) * 3, { pre: "highpass=f=2500", p: 0.15, hit: i ? undefined : "grey17" }));
 breath("snore-man", S(17, 2.6), -30, { take: 1, from: 0.3, len: 1.6, p: 0.55, pre: "lowpass=f=1800" }); child(3, VE("L21") + 0.1, -25, { len: 0.45 });
 // ==== 18: nothing under "Bramble."; after "barking" very far away one dog barks twice; the brass ring
