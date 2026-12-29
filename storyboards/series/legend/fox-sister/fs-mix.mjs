@@ -137,6 +137,10 @@ lamp(0, S(4), -42);
 Q.heart1.forEach((t, i) => { const I = Q.heart1[1] - Q.heart1[0]; heart(i, t, -4 - 0.35 * Math.max(0, i - 3), 0.36 * I); }); hit("heart1", Q.heart1[0], "heart"); hit("heart1.4", Q.heart1[3], "heart");
 one("paper-crumple", S(1, 0.55), -28, 0.35, { pre: rate(0.7) + "lowpass=f=3000,", p: 0.6 });
 { const a = S(1, 0.3), z = S(2, -0.12); for (let i = 0; i < 9; i++) tick(i, a + (z - a) * i / 8, -23 + 0.5 * i, -0.8 + 0.2 * i); hit("nine tails", a); }
+// her face stands open: a wet low growl from the first moment, the jaw, then both halves shut like a paper door; her eyes open with the same tiny wet sound as in 26
+sharp("lion-growl", 0.03, -11, Q.shut1 - 0.05, { take: 1, from: 2.0, r: 0.66, pre: "equalizer=f=170:t=o:w=1.4:g=3,", fo: 0.15, p: 0.3 }); one("fx:lick-2", 0.5, -20, 0.35, { pre: rate(0.6) + "highpass=f=200,", fo: 0.12, p: 0.3 });
+sharp("hs-paper-tap", Q.shut1 + 0.1, -9, 0.2, { r: 0.62, p: 0.3 }); one("fx:teeth-1", Q.shut1 + 0.1, -13, 0.25, { pre: rate(0.8), fo: 0.08, p: 0.3 }); sharp("fx:creak-3", Q.shut1 + 0.1, -13, 0.25, { from: 0.08, r: 0.7, p: 0.3 }); hit("shut1", Q.shut1 + 0.1);
+one("tm-smack", Q.peek1 + 0.04, -20, 0.12, { take: 1, pre: rate(1.1) + "highpass=f=300,", fo: 0.06, p: 0.3 });
 // ==== 3: cloth; a dull cow bell on skin, dead at once; four fingers; a dry swallow
 sharp("leather-rub", Q.lay3, -19, 0.2, { from: 0.36, r: 0.85, p: -0.1 });
 one("fx:bell-one", Q.clonk3, -7, 0.26, { pre: rate(0.62) + "lowpass=f=2600,equalizer=f=320:t=o:w=1.2:g=4,", fo: 0.2 }); one("hand-pat", Q.clonk3, -16, 0.2, { take: 1, pre: "lowpass=f=1800,", fo: 0.1 }); hit("clonk3", Q.clonk3);
@@ -148,7 +152,7 @@ wind(S(4), S(5), -31, { pre: "lowpass=f=4000,", fi: 0.05 });
 one("raven", S(4, 0.5), -25, 1.4, { take: 1, pre: "lowpass=f=2200,aecho=0.8:0.8:190|370:0.3|0.18,", fo: 0.5, p: -0.7 });
 [0.18, 0.95, 1.12, FR4B() - S(4) + 0.95].forEach((d, i) => one("fx:bell-one", S(4, d), -20 - 2 * (i % 2), 0.45, { pre: rate([1.0, 1.12, 0.92, 1.05][i]) + "highpass=f=400,", fo: 0.3, p: i % 2 ? 0.45 : -0.45 }));
 function FR4B() { return F(4, "B"); }
-step(2, S(4, 0.62), -24, { r: 0.9, p: 0.4 }); step(5, F(4, "B", 0.12), -23, { r: 1.4, len: 0.25, p: 0.1 });
+sharp("cloth-flap", Q.ears4, -15, 0.2, { from: 2.3, r: 1.5, pre: "highpass=f=300,", p: 0.1, fo: 0.1 }); one("fx:lick-1", Q.lick4 + 0.1, -13, 0.36, { pre: rate(0.95) + "highpass=f=200,", fo: 0.1, stop: S(5) }); hit("ears4", Q.ears4); step(2, S(4, 0.62), -24, { r: 0.9, p: 0.4 }); step(5, F(4, "B", 0.12), -23, { r: 1.4, len: 0.25, p: 0.1 });
 // ==== 5: a real child cries beside her own line and behind Father's shouting; dragged feet, cloth; two bodies into snow
 wind(S(5), S(6), -31);
 { const b = BUS; to("cry"); add(FX("cry-a"), Q.cry5[0], `atrim=0:${(Q.cry5[1] - Q.cry5[0] + 0.05).toFixed(3)},afade=t=in:d=0.02,afade=t=out:st=${(Q.cry5[1] - Q.cry5[0] - 0.05).toFixed(3)}:d=0.1,volume=${(-13 - level(FX("cry-a"), "").peak).toFixed(2)}dB`, 0.1); rows.push(["fx:cry-a", Q.cry5[0].toFixed(2), "-13"]);
@@ -250,7 +254,7 @@ air(S(23, 0.3), Q.heart24 - 0.2, -46, { fi: 0.5, fo: 0.15 }); air(Q.heart24 - 0.
 breath("gasp", Q.fight24, -20, 0.35, { take: 2, r: 0.85, pre: "lowpass=f=3000,", fo: 0.04 });
 sharp("leather-rub", Q.open24[0], -11, Math.max(0.4, Q.open24[1] - Q.open24[0]), { from: 1.14, r: 0.6, p: -0.1 }); cloth(Q.open24[0] + 0.1, -14, Math.max(0.5, Q.heart24 - Q.open24[0] - 0.35), { r: 0.6, p: -0.1, stop: Q.heart24 - 0.12 }); hit("open24", Q.open24[0]);
 { const b = BUS, t = Q.heart24; to("heart"); one("fx:BEAT-lub", t, 3, 0.5, { fo: 0.25 }); one("fx:BEAT-dub", t + 0.16, 3, 0.75, { fo: 0.4 }); one("fx:lub-1", t + 0.001, -4, 0.3, { pre: rate(0.8), fo: 0.1 }); to(b); hit("heart24", t, "heart"); }
-// ==== 25: nothing. 26: one tiny wet sound; her words; black
+// ==== 25: nothing. 26: one tiny wet sound; her words; the film stops on the picture
 air(Q.stop25, BLACK, -60, { fi: 0.05, fo: 0.01 });
 one("tm-smack", Q.eye26, -19, 0.12, { take: 1, pre: rate(1.1) + "highpass=f=300,", fo: 0.06 }); hit("eye26", Q.eye26);
 
@@ -317,7 +321,7 @@ console.log(`first 3 s: ${rms(fm, 0, 3).toFixed(1)} dB, whole film ${rms(fm, 0, 
 const HZ = 44100, SX = {}, sx = (b) => (SX[b] ??= pcm(`${TMP}/${b}.wav`, b === "re" ? ["-af", "highpass=f=200"] : [], HZ)), env = (a, t, n = a === SX.heart ? 529 : 132) => { let s = 0; const i0 = Math.round(t * HZ); for (let i = i0; i < i0 + n; i++) s += (a[i] ?? 0) ** 2; return Math.sqrt(s / n); };
 const onset = (a, t, w = 0.03) => { let best = 0, at = 0, top = 0; for (let d = -w; d <= w; d += 0.001) top = Math.max(top, env(a, t + d)); for (let d = -w; d <= w; d += 0.001) { const g = env(a, t + d) - env(a, t + d - 0.004); if (g > best) { best = g; at = d; } } return [Math.round(at * 1000) + 1, Math.round(dB(top) + gain)]; };
 const ho = HITS.map(([n, t, b]) => [n, t, ...onset(sx(b), t)]); console.log("hits: name@cue steepest rise ms (level dB):", ho.map(([n, t, d, l]) => `${n}@${t.toFixed(2)} ${d}(${l})`).join("  ")); console.log("hits over 15 ms:", ho.filter((h) => Math.abs(h[2]) > 15).map((h) => h[0]).join(", ") || "none", "| hits under -45 dB:", ho.filter((h) => h[3] < -45).map((h) => h[0]).join(", ") || "none");
-console.log("score blows and plucks, ms from the cue:", [...Q.close3.map((t, i) => [`close3.${i + 1}`, t]), ["peep4", Q.peep4], ["shove5", Q.shove5], ["fall5", Q.fall5], ["wave6", Q.wave6], ["gate6", Q.gate6[1]], ...Q.close14.map((t, i) => [`close14.${i + 1}`, t]), ["push15", Q.push15]].map(([n, t]) => `${n} ${onset(sx("mus"), t)[0]}`).join("  "));
+console.log("score blows and plucks, ms from the cue:", [...Q.close3.map((t, i) => [`close3.${i + 1}`, t]), ["ears4", Q.ears4], ["shove5", Q.shove5], ["fall5", Q.fall5], ["wave6", Q.wave6], ["gate6", Q.gate6[1]], ...Q.close14.map((t, i) => [`close14.${i + 1}`, t]), ["push15", Q.push15]].map(([n, t]) => `${n} ${onset(sx("mus"), t)[0]}`).join("  "));
 const downIn = (t) => { const ref = Math.max(rms(rf, t - 0.12, t), -60); let d = 0; while (d < 0.2 && rms(rf, t + d, t + d + 0.006) > ref - 25 && rms(rf, t + d, t + d + 0.006) > -58) d += 0.002; return Math.round(d * 1000); };
 console.log("stops, ms until everything but the voice is down:", [["8 the bell stops", Q.stop8], ["14 the humming stops", Q.stop14], ["25 the crying stops", Q.stop25]].map(([n, t]) => `${n} ${downIn(t)} (${(rms(rf, t - 0.1, t) + gain).toFixed(0)} -> ${(rms(rf, t + 0.02, t + 0.12) + gain).toFixed(0)} dB)`).join("  "), "| 20 cut into 21:", (rms(rf, S(21) - 0.1, S(21)) + gain).toFixed(0), "->", (rms(rf, S(21) + 0.03, S(21) + 0.1) + gain).toFixed(0), "| pulse stops before L29:", ((s) => (V0("L29") - s[2]).toFixed(2))(SC.segments.find((s) => s[0].startsWith("15 pulse"))), "s", "| black", rms(fm, BLACK + 0.02, DUR - TAIL - 0.01).toFixed(0), "dB");
 console.log("the tune (cut inside a note):", Object.entries(SC.sung).map(([n, l]) => `${n}: ${l.map(([a, b, m]) => `${m}@${a.toFixed(2)}-${b.toFixed(2)}`).join(" ")}`).join("  |  "));

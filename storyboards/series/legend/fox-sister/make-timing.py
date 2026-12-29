@@ -33,7 +33,7 @@ S = [
  (23, "ONLYSIX", "flash2", 5.2, 1.0, [("L25", .7)], [("A", 0), ("B", ("word", "L25", 2, .2)), ("C", ("word", "L25", 3, -.1))]),
  (24, "OPEN", "end3", 4.0, .95, [("L27", .45)], [("A", 0), ("B", ("word", "L27", 1, -.05)), ("C", ("word", "L27", 4, -.05))]),
  (25, "STOPS", "end3", 1.7, 0, [], [("A", 0)]),
- (26, "HEARD", "end3", 3.0, .5, [("L26", 1.3)], [("A", 0), ("BLACK", ("after", "L26", .12))])]
+ (26, "HEARD", "end3", 2.0, .36, [("L26", 1.3)], [("A", 0)])]   # no black at the end: the film stops on its last picture (Jonny, 29 Dec 2026)
 F = lambda t: round(round(t * 30) / 30, 4)
 lines = {l[0]: l for l in json.load(open(HERE + "/lines.json"))["lines"]}
 def take(i):   # -> dur, voiced runs, words (all relative to the take's start)
@@ -94,14 +94,14 @@ END = t0
 T0 = {q["shot"]: q["t0"] for q in sh}; T1 = {q["shot"]: q["t1"] for q in sh}; f0 = lambda n, name: next(q[1] for s_ in sh if s_["shot"] == n for q in s_["framings"] if q[0] == name); wd = lambda i, n: L[i]["words"][n][1]; vo = lambda i: L[i]["voEnd"]
 # CUES: one list for picture and sound (board seconds)
 fr = f0; A = lambda n: T0[n]
-cues = dict(lay3=A(3) + .5, clonk3=A(3) + .75, close3=[round(fr(3, "B") + .15 + .28 * i, 3) for i in range(4)], gulp3=fr(3, "C") + .45, peep4=fr(4, "B") + .3, cry5=[A(5), fr(5, "B")], shove5=fr(5, "C") + .35, fall5=fr(5, "D") + .3, gate6=[fr(6, "B") + .5, T1[6] - .05], wave6=A(6) + .25,
+cues = dict(shut1=1.04, peek1=1.78, ears4=wd("L04", 9) + .017, lick4=vo("L04") - .06, lay3=A(3) + .5, clonk3=A(3) + .75, close3=[round(fr(3, "B") + .15 + .28 * i, 3) for i in range(4)], gulp3=fr(3, "C") + .45, cry5=[A(5), fr(5, "B")], shove5=fr(5, "C") + .35, fall5=fr(5, "D") + .3, gate6=[fr(6, "B") + .5, T1[6] - .05], wave6=A(6) + .25,
  lick7=[round(fr(7, "B") + .2 + .55 * i, 3) for i in range(3)], rise7=[fr(7, "B") + .4, fr(7, "C") + .9], bend7=fr(7, "C") + .5, stop8=A(8), turn8=[A(8) + .55, A(8) + 1.25], shh8=fr(8, "B") + .45, thunder9=A(9), run9=A(9) + .2, crawl9=fr(9, "B"), stroke9=fr(9, "C") + 1.3,
  hug11=fr(11, "B") + .15, tears11=fr(11, "C"), sees11=fr(11, "E") + .3, growl12=fr(12, "B") + .25, turn12=[fr(12, "C") + .35, fr(12, "C") + 1.1], hum13=[A(13), T1[13]], ear13=fr(13, "B") + .35, stop14=A(14), feet14=[round(A(14) + .35 + .42 * i, 3) for i in range(4)], pin14=fr(14, "B") + .3, close14=[round(fr(14, "B") + .75 + .2 * i, 3) for i in range(4)],
  grab15=A(15) + .1, push15=fr(15, "C") + .05, walk16=fr(16, "B"), hand17=fr(17, "C") + .2, ears18=fr(18, "C") + .7, bowl19=[A(19) + .35, A(19) + 1.15], pipe19=fr(19, "B") + .7, skip20=[round(fr(20, "B") + .1 + .5 * i, 3) for i in range(12) if fr(20, "B") + .1 + .5 * i < T1[20]], tails21=[A(21) + .6, T1[21]],
- cage22=[fr(22, "B") + .1, fr(22, "B") + 2.4], thunder23=A(23), letgo23=A(23) + .15, sob23=[fr(23, "C") + .1, T1[25] - .75], fight24=A(24) + .2, open24=[fr(24, "C") - .1, fr(24, "C") + .55], heart24=T1[24] - .5, stop25=T1[25] - .75, eye26=L["L26"]["at"] - .25, black=fr(26, "BLACK"))
+ cage22=[fr(22, "B") + .1, fr(22, "B") + 2.4], thunder23=A(23), letgo23=A(23) + .15, sob23=[fr(23, "C") + .1, T1[25] - .75], fight24=A(24) + .2, open24=[fr(24, "C") - .1, fr(24, "C") + .55], heart24=T1[24] - .5, stop25=T1[25] - .75, eye26=L["L26"]["at"] - .25)
 B0 = 60 / 72   # his heart: 72 a minute in 1 (scared), 58 and even in 21-22
 cues["heart1"] = [round(.02 + 60 / 104 * i, 3) for i in range(20) if .02 + 60 / 104 * i < T1[2]]
 cues["heart22"] = [round(A(21) + 60 / 58 * i, 3) for i in range(20) if A(21) + 60 / 58 * i < T1[22] - .1]
 cues = {k: [round(x, 3) for x in v] if isinstance(v, list) else round(v, 3) for k, v in cues.items()}
-json.dump(dict(_about="1x board clock; posted = 1x / 1.08. make-timing.py. Tightened takes in out/legend-fs/vo. Lines listed in draft have no voice yet: guessed.", draft=draft, end=END, black=cues["black"], cues=cues, shots=sh, lines=L), open(HERE + "/timing.json", "w"), indent=1, ensure_ascii=False)
+json.dump(dict(_about="1x board clock; posted = 1x / 1.08. make-timing.py. Tightened takes in out/legend-fs/vo. Lines listed in draft have no voice yet: guessed.", draft=draft, end=END, black=END, cues=cues, shots=sh, lines=L), open(HERE + "/timing.json", "w"), indent=1, ensure_ascii=False)
 print("end", END, "posted", round(END/1.08, 2), "draft lines", len(draft)); print(" ".join(f"{q['shot']}:{q['t0']}({round(q['t1']-q['t0'],2)})" for q in sh))
