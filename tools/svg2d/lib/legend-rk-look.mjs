@@ -12,7 +12,7 @@ const T3 = (n, f, s, l) => ({ [n]: f, [n + "S"]: s, [n + "L"]: l });
 const PEOPLE = {
   ...T3("skSa", "#c98a5e", "#8a5440", "#e8b285"), ...T3("skMa", "#bd7f56", "#7f4d3b", "#dda779"), ...T3("skBi", "#cf9264", "#93593f", "#efbc8e"), ...T3("skPa", "#8fa09c", "#5b6c70", "#bccac4"),
   ...T3("black", "#1c1b28", "#0e0d16", "#4c5a80"), ...T3("hairM", "#25222c", "#131119", "#5c5c74"), ...T3("silver", "#b9bcc4", "#80838e", "#e6e8ee"),
-  ...T3("dress", "#f2ead8", "#a9a6a4", "#fffcf2"), ...T3("blouse", "#8f4d2c", "#552a20", "#c07a48"), ...T3("under", "#4a2c26", "#2c1a1a", "#6e4638"), ...T3("batik", "#2c3358", "#171a36", "#4c5684"), ...T3("batikP", "#a8623a", "#6e3c28", "#d8955a"),
+  ...T3("dress", "#f7f0e0", "#a5a8b4", "#ffffff"), ...T3("blouse", "#8f4d2c", "#552a20", "#c07a48"), ...T3("under", "#4a2c26", "#2c1a1a", "#6e4638"), ...T3("batik", "#2c3358", "#171a36", "#4c5684"), ...T3("batikP", "#a8623a", "#6e3c28", "#d8955a"),
   ...T3("shawl", "#c0862e", "#7c4f20", "#e8b65a"), ...T3("shirt", "#efe6d2", "#a39a90", "#fffaec"), ...T3("short", "#6b452e", "#40281e", "#94664a"), ...T3("iron", "#5c5550", "#332e30", "#988c80"), ...T3("plast", "#f6efe2", "#b8aea2", "#ffffff"),
   lip: "#9a4a42", mouth: "#3a141c", blush: "#c0604a", white: "#f8f4ea", lash: "#120c12", iris: "#4a2a1a", spot: "#3a2018", skin: "#c98a5e", skinS: "#8a5440", skinL: "#e8b285", oldskin: "#bd7f56", oldskinS: "#7f4d3b", oldskinL: "#dda779" };
 // hers: bottle green water with the moon in it, gold that has lain in the sea
@@ -26,12 +26,12 @@ const NIGHT = {
   silver: ["#101a36", "#45628a", "#f8f6ea", "#c8ccd0", "#0a1630", "#1d3a5e", "#4c7698", "#b0cede", "#ffffff", "#4c5678", "#262c4a", "#8c9abc", .9], warm: ["#120e20", "#3a2a40", "#fff0d0", "#d8c0a0", "#0a0c20", "#1a2644", "#40506c", "#a09aa0", "#ffe8bc", "#b87442", "#5a3230", "#f6bc70", 1.1],
   last: ["#050e22", "#1c4458", "#f6f2da", "#c4ccbc", "#030e18", "#0b2c3a", "#1f6068", "#80c4bc", "#f0fff4", "#404e6c", "#1c2440", "#8aa6b8", 1] };
 const NK = ["top", "low", "moon", "moonS", "deep", "body", "lit", "pale", "glint", "sand", "sandS", "sandL"];
-const TINT = { night: ["#e6ecff", "#1c2c60", .06], amber: ["#fff0dc", "#7a3c20", .04], under: ["#9cd8c4", "#04302e", .3], sand: ["#ffe2b8", "#8a3c18", .1], glass: ["#c8ecd8", "#0a3c34", .16], black: ["#b8c4e4", "#0a1230", .22], silver: ["#eef2ff", "#4a6088", .08], warm: ["#ffe8c4", "#c0602a", .08], last: ["#e4eeff", "#1a3c58", .07] };
+const TINT = { night: ["#e6ecff", "#1c2c60", .06], amber: ["#fff0dc", "#7a3c20", .04], under: ["#9cd8c4", "#04302e", .3], sand: ["#ffe2b8", "#8a3c18", .1], glass: ["#c8ecd8", "#0a3c34", .16], black: ["#ccd4ec", "#0a1230", .1], silver: ["#eef2ff", "#4a6088", .08], warm: ["#ffe8c4", "#c0602a", .08], last: ["#e4eeff", "#1a3c58", .07] };
 export const MOODS = Object.keys(NIGHT), N = {};
 let NOW = { a: "night", b: "night", u: 0 }; export const moodNow = () => NOW;
 export function mood(a = "night", b = a, u = 0) {
   if (!NIGHT[a] || !NIGHT[b]) throw new Error(`rk look: no mood "${a}" / "${b}" (have ${MOODS.join(", ")})`); u = clamp(u); NOW = { a, b, u }; BN.mood("feast", "feast", 0);
-  const f = (hex, q) => mix(mul(hex, TINT[q][0]), TINT[q][1], TINT[q][2]); for (const k in PEOPLE) M[k] = u > 0 && a !== b ? mix(f(PEOPLE[k], a), f(PEOPLE[k], b), u) : f(PEOPLE[k], a);
+  const f = (hex, q, z) => mix(hex, mix(mul(hex, TINT[q][0]), TINT[q][1], TINT[q][2]), z); for (const k in PEOPLE) { const z = /^(dress|white)/.test(k) ? (a === "under" ? .3 : .45) : 1; M[k] = u > 0 && a !== b ? mix(f(PEOPLE[k], a, z), f(PEOPLE[k], b, z), u) : f(PEOPLE[k], a, z); }   // the white dress stays the brightest thing
   NK.forEach((k, i) => { N[k] = u > 0 ? mix(NIGHT[a][i], NIGHT[b][i], u) : NIGHT[a][i]; }); N.lamp = lerp(NIGHT[a][12], NIGHT[b][12], u); return M;
 }
 mood();
