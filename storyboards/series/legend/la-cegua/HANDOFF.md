@@ -1,6 +1,6 @@
 # HANDOFF: legend-la-cegua ("La Cegua"; Costa Rica; recipe A, all code)
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
-**STATUS 29 Dec 2026: story LOCKED (v5), voices may be recorded. Look: DESIGN.md is valid, waits only for the check of the first paintings.**
+**STATUS 29 Dec 2026: BUILT and rendered, 96.2 s posted. What was checked and left: DELIVERY.md and fix/FRAME-CHECK.md in the video folder. Rebuild: picks.json -> qa/pickvoices.py -> make-timing.py -> sound/score.py + ce-mix.mjs -> farm.mjs.**
 ## Jonny's words and picks (28 Dec, Berlin)
 23:25 "the videos should score very high with our tool ... very good proffesional storytelling by the narrator combined with strong scenes" · 23:35 "a bit creepier with more potential for a very strong first frame" · 23:41 "lets do 1,2,4" (2 = this) · 23:48 ending "All alone" (card) · 23:50 "you can pick the stories and approve the looks yourself ill go to sleep now and id like to wake up to finished videos".
 ## Files (/mnt/project-files/videos/folklore-legend/la-cegua/)
@@ -36,5 +36,4 @@ Title and cover "La Cegua" (title painted into the scene, own idea, not frame 0;
 Both used. v5 = 1.33, top group at its lower edge, 24 % hit, words only. The finished film gets NO rating; the delivery says so. Tell Jonny "8 of 18 films in that group became real hits", and that it is at the edge.
 Both judges: the start (4 to 8) is the weakest place. So shots 5 to 9 need the strongest movement of the film, no still picture there, the teeth stay on his cheek while the storyteller talks.
 ## OPEN
-- Voices not made, all times are estimates.
-- Ask the fresh viewer of the built film: "Which girl was real, and when did you know?", "What was in her hand?", "Did it feel finished before the end?", "Did you notice the horse?"
+- Done (answers in fix/FRAME-CHECK.md): ask the fresh viewer of the built film: "Which girl was real, and when did you know?", "What was in her hand?", "Did it feel finished before the end?", "Did you notice the horse?"
