@@ -6,5 +6,14 @@ intended S09 LEG_RATIO jun.L he sits cross-legged on the quilt, the knee points 
 intended S09 LEG_SHORT * he sits cross-legged on the quilt, the knee points at us
 intended S20 LEG_RATIO jun.L he sits cross-legged on the floor, the knee points at us
 intended S20 LEG_SHORT * he sits cross-legged on the floor, the knee points at us
-intended S16 LEG_SHORT * trousers under a long jacket, the hip is hidden by the hem
 intended S05 LEG_SHORT * held by the collar, knees bent, the hip is hidden by the hem
+intended S07 LEGLESS girl#2 floor-length skirt, both shoes drawn under the hem (looked at 24.5 s)
+intended S09 LEGLESS girl#0 floor-length skirt, both shoes drawn under the hem (30.2 s)
+intended S10 LEGLESS girl#0 floor-length skirt, both shoes drawn, half behind Father (35.4 s)
+intended S12 LEGLESS girl#0 floor-length skirt, both shoes drawn under the hem (46.8 s)
+intended S13 LEGLESS mother#0 she sits, the wide skirt lies on the floor (51.3 s)
+intended S19 LEGLESS girl#0 she sits behind the low table, the skirt shows under it (82.3 s)
+intended S20 LEGLESS girl#0 floor-length skirt, both shoes drawn under the hem (86.0 s)
+intended S20 LEGLESS girl#1 floor-length skirt, both shoes drawn under the hem (88.2 s)
+intended S23 LEGLESS girl#2 she crouches, the skirt lies round her (103.3 s)
+intended S24 LEGLESS girl#1 she crouches, the skirt lies round her (105.9 s)

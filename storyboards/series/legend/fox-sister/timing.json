@@ -1,9 +1,13 @@
 {
  "_about": "1x board clock; posted = 1x / 1.08. make-timing.py. Tightened takes in out/legend-fs/vo. Lines listed in draft have no voice yet: guessed.",
  "draft": [],
- "end": 113.3333,
- "black": 112.5,
+ "end": 112.7333,
+ "black": 112.7333,
  "cues": {
+  "shut1": 1.04,
+  "peek1": 1.78,
+  "ears4": 11.3,
+  "lick4": 11.98,
   "lay3": 4.7,
   "clonk3": 4.95,
   "close3": [
@@ -13,7 +17,6 @@
    7.157
   ],
   "gulp3": 8.05,
-  "peep4": 10.867,
   "cry5": [
    12.4,
    13.667
@@ -113,7 +116,6 @@
   "heart24": 108.133,
   "stop25": 109.583,
   "eye26": 111.383,
-  "black": 112.5,
   "heart1": [
    0.02,
    0.597,
@@ -691,19 +693,14 @@
   {
    "shot": 26,
    "t0": 110.3333,
-   "t1": 113.3333,
+   "t1": 112.7333,
    "mood": "end3",
    "view": "HEARD",
    "framings": [
     [
      "A",
      110.3333,
-     112.5
-    ],
-    [
-     "BLACK",
-     112.5,
-     113.3333
+     112.7333
     ]
    ]
   }

@@ -133,14 +133,14 @@ a, z = S(3), Q["gulp3"] - .1; s = Seg("3 low, waiting", a, -24, z, damp=.25, pre
 def fingers(name, ts, top, db):
     for k, t in enumerate(ts): KP(f"{name} finger {k + 1}", t + (.001 if k < 3 else -.007), pluck(midi(top) - 2 * k, 1.0 if k == 3 else .5, bend=-.5 if k == 3 else 0, b0=.15, b1=.7, body=.35), db + (1.5 if k == 3 else 0))
 fingers("3", Q["close3"], "A4", -17)
-# ==== 4: the low strings begin to walk.  peep4: one tiny high pluck
+# ==== 4: the low strings begin to walk.  ears4: one tiny high pluck
 def walk(name, a, z, step, ns, db, damp=.1, rise=0., g=.55, bass=True):
     s = Seg(name, a, db, z, damp=damp, pres=1.7); t, k, n = a, 0, max(1, int((z - a) / step))
     while t < z - .15:
         m = ns[k % len(ns)]; v = g * (1 + rise * k / n); s.note("vcs", m, t, min(step * 1.05, z - t), g=v, swell=(1.05, .6), att=.05, rel=.12, loud=True, pan=-.1); bass and s.note("cbp", midi(m) - (0 if midi(m) < 43 else 12), t, min(step, .9), g=.5 * v, att=.001, rel=.2, loud=True); t += step; k += 1
     s.end()
 walk("4 low strings walk", S(4, .15), E(4), .62, ("A2", "B2", "C3", "A2", "F2", "E2", "G2", "G#2"), -19, rise=.5)
-KP("4 peep", Q["peep4"], pluck("E5", .6, q="mf"), -23)
+KP("4 ears", Q["ears4"], pluck("E5", .6, q="mf"), -23)
 # ==== 5: under her crying nearly nothing; from B on the drum, 104, dragging; strings climb over it; two bodies fall
 a, z = S(5), FR(5, "B"); s = Seg("5 under her crying", a, -25, z, damp=.05, pres=1.); bows(s, "vas", "A3", a, z, g=.4); bows(s, "vas", "A#3", a + .3, z, g=.25, lo=.2); s.end()
 def pulse(name, a, b, bpm, db, heavy=0., n="E2", soft=False):
