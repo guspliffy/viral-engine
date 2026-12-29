@@ -1,0 +1,44 @@
+# The Sin-Eater: every shot looked at enlarged on 29 Dec 2026 (all 55 framings, 400-700 px wide), then decided.
+intended * ARM_SHORT * the look: big heads on lean bodies; arms measured against a big head read short, on the picture the hands reach the hip or the table
+intended * ARM_RATIO * forearm or upper arm points at the viewer (table, hug, raised arms), looked at: elbow and cuff sit right
+intended * HAND_SIZE tess* a child's small hands
+intended S01 ELBOW_UP eater* he hunches over the loaf, elbows up beside his ears
+intended S01 HAND_EDGE eater.R his right wrist sits at the picture edge, the sleeve shows above it
+intended S04 WRIST_BEND tess.R she lays her palm up to his chin
+intended S05 ARM_POP eater* his hands fly up over his mouth (hit clap5)
+intended S05 HAND_POP eater* his hands fly up over his mouth (hit clap5)
+intended S09 HAND_EDGE eater.R the hand slides in from the edge with the coin
+intended S11 WRIST_BEND eater.R mother's stroking hand from above
+intended S12 HAND_IN_FACE eater.R her hand strokes Tess's hair from behind
+intended S13 WRIST_BEND tess.R she flings the crust, wrist loose
+intended S14 HAND_IN_FACE eater* he shields his face from the stick
+intended S14 ARM_POP tom.R the stick comes down
+intended S14 HAND_POP tom.R the stick comes down
+intended S14 WRIST_BEND tom.R the stick comes down
+intended S16 WRIST_BEND tess.R palm flat on the cold glass
+intended S19 WRIST_BEND tess* arms spread for balance while she climbs over his legs
+intended S20 WRIST_BEND eater.L hand flat on the floor, he kneels
+intended S14 LEG_SHORT tom* walking away from us, cut by the picture edge
+intended S14 LEG_SHORT eater* he sits in the snow, legs folded towards us
+intended S16 LEG_RATIO tom* he sits, thighs point at us
+intended S16 LEG_SHORT tom* he sits, thighs point at us
+intended S16 LEG_SHORT tess* a child's legs under a big head
+intended S19 LEG_POP tess.R the quick step over her father's legs
+intended S19 LEG_RATIO tom* he sits, thighs point at us
+intended S20 LEG_SHORT tess* a child's legs under a big head
+intended S25 LEG_SHORT tess* a child's legs, lifted off the floor
+intended S01 LEGLESS tess* stands behind the table
+intended S04 LEGLESS tom* the picture ends at his hip, Tess stands before him
+intended S08 LEGLESS tom* sits behind the table
+intended S09 LEGLESS eater* the picture ends above his hem
+intended S10 LEGLESS eater* stands behind the table
+intended S10 LEGLESS tess* the picture ends at her skirt
+intended S11 LEGLESS eater* the picture ends above his hem, Tess stands before him
+intended S13 LEGLESS eater* the picture ends above his hem
+intended S13 LEGLESS nb2* hidden behind the two men
+intended S13 LEGLESS tom* the picture ends at his hip
+intended S13 LEGLESS tess* the picture ends at her skirt
+intended S14 LEGLESS eater* the picture ends above his hem
+intended S16 LEGLESS eater* outside, behind the window wall
+intended S20 LEGLESS eater* kneels, the coat lies in a pool round him, feet show in 20A
+intended S23 LEGLESS her* the picture ends above her hem
