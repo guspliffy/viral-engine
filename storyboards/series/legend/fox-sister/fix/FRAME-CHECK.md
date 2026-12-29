@@ -17,3 +17,8 @@ Not changed, on purpose: whether her tears were real; "two bowls" + the pipe as 
 Checks after the fixes: limbgate, headcheck, framecheck, openinghold, purecheck PASS.
 
 After the render (looked at the finished film): 14A, her shoes stood below the skirt with an empty gap between. Skirt lengthened, only chunk 09 (50.3-58.5 s) drawn again with patch-render.mjs. patch-render stops with "3399 frames, the board 3400"; the farm's own file has the same 3399 (the last black frame), framematch passes on the joined film.
+
+## Version 2 (29 Dec 2026, new opening)
+- Pictures 1-4 new; looked at enlarged, 6 a second for the first 13 s: her ear lay over Jun's mouth (turned), captions over white tail tips (tips lifted), a blood drop that read as a nosebleed (moved to the corner of her mouth), red hand in 4 but clean in 5 (clean now, and she licks the drop away before "They're lying, Father!"), Jun's brow in 2 looked angry (raised).
+- LEGLESS (new check from The Yellow Weasel): ten findings, all skirts to the floor with shoes, or sitting. Written down as intended after a look.
+- limbgate, headcheck, framecheck, openinghold, purecheck, gapcheck PASS.
