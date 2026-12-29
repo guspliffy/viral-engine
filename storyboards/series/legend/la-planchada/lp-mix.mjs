@@ -55,7 +55,7 @@ const under = (dip, rel = 0.2) => `(1-${(1 - lin(-dip)).toFixed(4)}*min(1,${spee
 // ---- the score
 BUS = "mus"; add(`${D}sound/mus.ogg`, 0, `volume='${(1 / SC.scale.mus).toFixed(4)}*${under(4)}':eval=frame`, "st");
 BUS = "hit"; add(`${D}sound/hit.ogg`, 0, `volume=${(1 / SC.scale.hit).toFixed(4)}`, "st");
-BUS = "box"; add(`${D}sound/box.ogg`, 0, `volume='${(1 / SC.scale.box).toFixed(4)}*${under(2)}':eval=frame`, "st"); add(`${D}sound/gtr.ogg`, 0, `volume='${(1 / SC.scale.gtr).toFixed(4)}*${under(3)}':eval=frame`, "st");
+BUS = "box"; add(`${D}sound/box.ogg`, 0, `volume='${(.86 / SC.scale.box).toFixed(4)}*${under(2)}':eval=frame`, "st"); add(`${D}sound/gtr.ogg`, 0, `volume='${(1 / SC.scale.gtr).toFixed(4)}*${under(3)}':eval=frame`, "st");
 
 const to = (b) => { BUS = b; }; to("re");
 const src = (id, take) => id.startsWith("fx:") ? { file: FX(id.slice(3)), skip: 0, hit: FI[id.slice(3)].hit, sec: FI[id.slice(3)].sec } : shelf(id, take);
