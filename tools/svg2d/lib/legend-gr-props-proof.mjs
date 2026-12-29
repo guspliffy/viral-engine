@@ -78,7 +78,9 @@ export function draw(t = 0) {
   return wrapSvg(th.svg, "#0c0a10");
 }
 
-// Build ONE single review sheet HTML containing every requested view beside its reference painting.
+// Build ONE single P-2 review sheet HTML:
+// photo at wipe 0, .5, 1 (760 wide, plus the couple at double size beside s10.jpg),
+// ribbonLoose, ribbonTaut at cut 0, .2, .4, .7, 1, scissors 800 long on #2a0f16, basket beside s3-room.jpg.
 // Reset IDs ONCE for the whole HTML document so inline SVGs never collide on clipPath/mask/gradient IDs!
 export function sheetHtml(refs) {
   GR.resetIds();
@@ -87,52 +89,30 @@ export function sheetHtml(refs) {
   const svgBox = (w, h, inner, bg = "#150f18", vb = `0 0 ${w} ${h}`) =>
     `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="${vb}" style="display:block;width:100%;height:auto;background:${bg}">${inner}</svg>`;
 
-  // Row 1: Scissors 120 & 500 px (closed & half open) + Blade strip with reflection
-  const sc120c = PR.scissors({ x: 110, y: 75, len: 120, rot: -10, open: 0 });
-  const sc120o = PR.scissors({ x: 270, y: 75, len: 120, rot: -10, open: 0.5 });
-  const sc500c = PR.scissors({ x: 300, y: 240, len: 500, rot: -6, open: 0 });
-  const sc500o = PR.scissors({ x: 860, y: 240, len: 500, rot: -6, open: 0.5 });
-  const scSizeSvg = svgBox(1180, 410, sc120c.svg + sc120o.svg + sc500c.svg + sc500o.svg);
-
-  const refFace = nellHead({ x: 540, y: 185, k: 210, yaw: 8, face: "plead", ribbon: "none", hair: "hang" });
-  const scBlade = PR.scissors({ x: 540, y: 180, blade: true, reflection: refFace.svg });
-  const bladeSvg = svgBox(1080, 360, scBlade.svg, "#07060b");
-
-  // Row 1b: Scissors 1900 px long (full handles + blades visible!)
-  const sc1900 = PR.scissors({ x: 1020, y: 340, len: 1900, rot: 0, open: 0.20 });
-  const sc1900Svg = svgBox(2040, 680, sc1900.svg, "#150f18");
-
-  // Row 2: Beside paintings k6 and k7 at the SAME size
-  const scK6 = PR.scissors({ x: 746, y: 1672, len: 604, rot: -19, open: 0.21, light: { col: GR.E.rimTv, a: 0.95 } });
-  const k6YoursSvg = svgBox(700, 400, `<rect x="380" y="1480" width="700" height="400" fill="#3a1019"/>${scK6.svg}`, "#3a1019", "380 1480 700 400");
-
-  const scK7 = PR.scissors({ x: 416, y: 1044, len: 235, rot: -10, open: 0.22, flip: true, light: { col: GR.E.rimTv, a: 0.9 } });
-  const k7YoursSvg = svgBox(320, 210, `<rect x="260" y="940" width="320" height="210" fill="#2a1a1d"/>${scK7.svg}`, "#2a1a1d", "260 940 320 210");
-
-  // Row 3: basketNear (900 wide)
-  const bk = PR.basketNear({ x: 500, y: 500, w: 900, t: 0 });
-  const bkSvg = svgBox(1000, 920, bk.svg, "#180e10");
-
-  // Row 4: photo with wipe 0, 0.5, 1 beside s3-room photo & s2-cast couple
+  // 1. Photo at wipe 0, 0.5, 1 (760 wide, shown whole) + couple at double size beside s10.jpg
   const photoCard = (wp) => {
-    const ph = PR.photo({ x: 430, y: 540, w: 760, wipe: wp });
-    return svgBox(860, 1060, ph.svg, "#191014");
+    const ph = PR.photo({ x: 430, y: 550, w: 760, wipe: wp });
+    return svgBox(860, 1080, ph.svg, "#191014");
   };
+  const couplePh = PR.photo({ x: 540, y: 960, w: 760, wipe: 1 });
+  const couple2xSvg = svgBox(636, 793, couplePh.svg, "#191014", "222 562 636 793");
 
-  // Row 5: ribbonLoose + ribbonTaut cut 0, 0.4, 1
+  // 2. ribbonLoose & ribbonTaut at cut 0, .2, .4, .7, 1
   const rbL = PR.ribbonLoose({ pts: [[70, 180], [180, 115], [310, 110], [420, 175], [550, 165], [650, 95], [780, 88], [910, 115]], w: 54, t: 0 });
   const rbLooseSvg = svgBox(980, 260, rbL.svg, "#240c14");
 
   const tautCard = (cutVal) => {
-    const rt = PR.ribbonTaut({ a: [55, 130], b: [625, 130], w: 42, cut: cutVal });
-    return svgBox(680, 260, rt.svg, "#170e16");
+    const rt = PR.ribbonTaut({ a: [55, 155], b: [625, 155], w: 42, cut: cutVal });
+    return svgBox(680, 275, rt.svg, "#170e16");
   };
 
-  // Row 6: threads with torn 0, .15, .3, .45, .6
-  const thrCard = (tn) => {
-    const th = PR.threads({ x: 460, y: 325, w: 900, torn: tn });
-    return svgBox(920, 650, th.svg, "#0c0a10");
-  };
+  // 3. Scissors 800 long on #2a0f16 (shown whole) beside k6-carpet.jpg
+  const sc800 = PR.scissors({ x: 485, y: 215, len: 800, rot: -12, open: 0.22, light: { col: GR.E.rimTv, a: 0.9 } });
+  const sc800Svg = svgBox(980, 430, sc800.svg, "#2a0f16");
+
+  // 4. basketNear (900 wide, shown whole) beside s3-room.jpg basket
+  const bk = PR.basketNear({ x: 500, y: 515, w: 900, t: 0 });
+  const bkSvg = svgBox(1000, 950, bk.svg, "#180e10");
 
   const cropImg = (src, imgW, imgH, cx, cy, cw, ch) =>
     `<div style="position:relative;width:100%;aspect-ratio:${cw}/${ch};overflow:hidden;background:#09070c">`
@@ -147,51 +127,42 @@ export function sheetHtml(refs) {
     .card { background: #19131e; border: 1px solid #34293c; border-radius: 6px; overflow: hidden; }
     .cap { padding: 5px 9px; font-size: 14px; color: #cbbec8; background: #130e17; }
   </style></head><body>
-    <h2>1. Scissors: 120, 500, 1900 px (closed &amp; half open) + Blade Reflection</h2>
-    <div class="row" style="grid-template-columns: 1.12fr 1fr">
-      <div class="card"><div class="cap">120 px (closed / open 0.5) &amp; 500 px (closed / open 0.5)</div>${scSizeSvg}</div>
-      <div class="card"><div class="cap">blade: true (300 px high strip + stretched dark reflection)</div>${bladeSvg}</div>
-    </div>
-    <div class="card" style="margin-bottom:12px"><div class="cap">1900 px long (open 0.20)</div>${sc1900Svg}</div>
-
-    <h2>2. Scissors beside k6-carpet.jpg &amp; k7-body.jpg (same size)</h2>
-    <div class="row" style="grid-template-columns: 1.35fr 1.35fr 0.8fr 0.8fr">
-      <div class="card"><div class="cap">k6-carpet.jpg painting (380..1080, 1480..1880)</div>${cropImg(refs.k6, 1080, 1920, 380, 1480, 700, 400)}</div>
-      <div class="card"><div class="cap">Yours k6 (len 604, rot -19, open 0.21)</div>${k6YoursSvg}</div>
-      <div class="card"><div class="cap">k7-body.jpg painting</div>${cropImg(refs.k7, 1080, 1920, 260, 940, 320, 210)}</div>
-      <div class="card"><div class="cap">Yours k7 (len 235, flip, rot -10)</div>${k7YoursSvg}</div>
+    <h2>1. Photo (w=760) at wipe 0, 0.5, 1 + s3-room photo ref</h2>
+    <div class="row" style="grid-template-columns: 0.72fr 1fr 1fr 1fr">
+      <div class="card"><div class="cap">s3-room.jpg photo ref</div>${cropImg(refs.s3, 1536, 1024, 15, 250, 185, 225)}</div>
+      <div class="card"><div class="cap">photo wipe = 0 (whole)</div>${photoCard(0)}</div>
+      <div class="card"><div class="cap">photo wipe = 0.5 (whole)</div>${photoCard(0.5)}</div>
+      <div class="card"><div class="cap">photo wipe = 1 (whole)</div>${photoCard(1)}</div>
     </div>
 
-    <h2>3. basketNear (900 px wide from above, open lid, no bow, no green) &amp; s3-room basket ref</h2>
+    <h2>2. Photo Couple at Double Size (wipe = 1) beside s10.jpg</h2>
+    <div class="row" style="grid-template-columns: 1fr 1fr">
+      <div class="card"><div class="cap">design/stage/s10.jpg (Jack reference + Nell box)</div><img src="${refs.s10}" style="display:block;width:100%;height:auto"/></div>
+      <div class="card"><div class="cap">Photo opening 2x (Jack + empty brown ground for Nell, #c9a878 @ .16)</div>${couple2xSvg}</div>
+    </div>
+
+    <h2>3. ribbonLoose &amp; ribbonTaut (cut = 0, 0.2, 0.4, 0.7, 1)</h2>
+    <div class="row" style="grid-template-columns: 1.45fr 1fr 1fr">
+      <div class="card"><div class="cap">ribbonLoose (Catmull-Rom 24 steps/piece, .25 width over 60 px at turns)</div>${rbLooseSvg}</div>
+      <div class="card"><div class="cap">ribbonTaut cut = 0 (start)</div>${tautCard(0)}</div>
+      <div class="card"><div class="cap">ribbonTaut cut = 0.2</div>${tautCard(0.2)}</div>
+    </div>
+    <div class="row" style="grid-template-columns: 1fr 1fr 1fr">
+      <div class="card"><div class="cap">ribbonTaut cut = 0.4 (gap 160 px, curl 70 px)</div>${tautCard(0.4)}</div>
+      <div class="card"><div class="cap">ribbonTaut cut = 0.7</div>${tautCard(0.7)}</div>
+      <div class="card"><div class="cap">ribbonTaut cut = 1 (end)</div>${tautCard(1)}</div>
+    </div>
+
+    <h2>4. Scissors (800 long on #2a0f16) beside k6-carpet.jpg</h2>
+    <div class="row" style="grid-template-columns: 1.2fr 1fr">
+      <div class="card"><div class="cap">Scissors len = 800 on #2a0f16 (handles #2b2a33, 1.5x ring, blades #6f6a78 / #c9d2e6)</div>${sc800Svg}</div>
+      <div class="card"><div class="cap">k6-carpet.jpg scissors painting</div>${cropImg(refs.k6, 1080, 1920, 380, 1480, 700, 400)}</div>
+    </div>
+
+    <h2>5. Basket (900 wide, cloth lace #d8bfa0) beside s3-room.jpg</h2>
     <div class="row" style="grid-template-columns: 1.35fr 0.85fr">
-      <div class="card"><div class="cap">basketNear (red, cream, black reels, lace, pins, dark gap right)</div>${bkSvg}</div>
-      <div class="card"><div class="cap">s3-room.jpg basket ref (note: bow removed per spec)</div>${cropImg(refs.s3, 1536, 1024, 50, 610, 310, 360)}</div>
-    </div>
-
-    <h2>4. photo (w=760) with wipe 0, 0.5, 1 beside s3-room photo &amp; s2-cast couple</h2>
-    <div class="row" style="grid-template-columns: repeat(5, 1fr)">
-      <div class="card"><div class="cap">s3-room.jpg photo</div>${cropImg(refs.s3, 1536, 1024, 15, 250, 185, 225)}</div>
-      <div class="card"><div class="cap">s2-cast.jpg groom &amp; bride</div>${cropImg(refs.s2, 1536, 1024, 580, 0, 900, 980)}</div>
-      <div class="card"><div class="cap">photo wipe = 0</div>${photoCard(0)}</div>
-      <div class="card"><div class="cap">photo wipe = 0.5</div>${photoCard(0.5)}</div>
-      <div class="card"><div class="cap">photo wipe = 1</div>${photoCard(1)}</div>
-    </div>
-
-    <h2>5. ribbonLoose &amp; ribbonTaut (cut 0, 0.4, 1)</h2>
-    <div class="row" style="grid-template-columns: 1.3fr 1fr 1fr 1fr">
-      <div class="card"><div class="cap">ribbonLoose</div>${rbLooseSvg}</div>
-      <div class="card"><div class="cap">ribbonTaut cut = 0</div>${tautCard(0)}</div>
-      <div class="card"><div class="cap">ribbonTaut cut = 0.4</div>${tautCard(0.4)}</div>
-      <div class="card"><div class="cap">ribbonTaut cut = 1</div>${tautCard(1)}</div>
-    </div>
-
-    <h2>6. threads (900 px wide, TIE_PAL) with torn = 0, 0.15, 0.30, 0.45, 0.60</h2>
-    <div class="row" style="grid-template-columns: repeat(5, 1fr)">
-      <div class="card"><div class="cap">torn = 0</div>${thrCard(0)}</div>
-      <div class="card"><div class="cap">torn = 0.15</div>${thrCard(0.15)}</div>
-      <div class="card"><div class="cap">torn = 0.30</div>${thrCard(0.30)}</div>
-      <div class="card"><div class="cap">torn = 0.45</div>${thrCard(0.45)}</div>
-      <div class="card"><div class="cap">torn = 0.60</div>${thrCard(0.60)}</div>
+      <div class="card"><div class="cap">basketNear (cloth lace #d8bfa0, round holes, scalloped edge, two folds)</div>${bkSvg}</div>
+      <div class="card"><div class="cap">s3-room.jpg basket painting</div>${cropImg(refs.s3, 1536, 1024, 50, 610, 310, 360)}</div>
     </div>
   </body></html>`;
 }

@@ -177,33 +177,6 @@ function tieTailCorner28(t) {
   return tieSvg + handSvg;
 }
 
-// 28 B: ONE continuous 60 px flat emerald silk band (short end behind fist -> up over her neck -> slides off right onto carpet)
-function flatBand28B(pts, w = 60) {
-  const n = pts.length;
-  const L = [], R = [], mid = [], hi = [];
-  for (let i = 0; i < n; i++) {
-    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
-    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
-    const nx = -dy / len, ny = dx / len;
-    const hw = w * 0.5;
-    L.push([pts[i][0] + nx * hw, pts[i][1] + ny * hw]);
-    R.push([pts[i][0] - nx * hw, pts[i][1] - ny * hw]);
-    mid.push([pts[i][0] - nx * hw * 0.08, pts[i][1] - ny * hw * 0.08]);
-    hi.push([pts[i][0] + nx * hw * 0.44, pts[i][1] + ny * hw * 0.44]);
-  }
-  const d = curve([...L, ...R.slice().reverse()], true);
-  const shD = curve([...mid, ...R.slice().reverse()], true);
-  const hiD = curve(hi, false);
-  const rimD = curve(L, false);
-  const castD = curve(pts, false);
-  return `<path d="${castD}" fill="none" stroke="#10060b" stroke-width="${r1(w + 10)}" stroke-linecap="butt" opacity="${op3(0.32)}"/>`
-    + fill(d, "#1e6e50")
-    + GR.clip(d, `<path d="${shD}" fill="#0d3b2a" opacity="${op3(0.76)}"/>`
-      + `<path d="${hiD}" fill="none" stroke="#45b88a" stroke-width="${r1(w * 0.24)}" stroke-linecap="round" opacity="${op3(0.74)}"/>`
-      + `<path d="${rimD}" fill="none" stroke="#a9c8f5" stroke-width="4.2" stroke-linecap="round" opacity="${op3(0.56)}"/>`)
-    + `<path d="${d}" fill="none" stroke="${GR.E.ink}" stroke-width="4.6" stroke-linejoin="round" opacity="${op3(0.96)}"/>`;
-}
-
 // 30 A: keep only ONE clean green tie band inside the collar (strip the extra inner highlight/crease stripes)
 function cleanCollarTie30A(tieSvg) {
   return tieSvg
@@ -212,26 +185,8 @@ function cleanCollarTie30A(tieSvg) {
 }
 
 // 30 B: crisp lightweight emerald silk strip helper (same palette as PR.ribbonLoose, keeps KB weight low)
-function silkRibbon(pts, w, t) {
-  const n = pts.length;
-  const L = [], R = [], mid = [];
-  for (let i = 0; i < n; i++) {
-    const a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
-    const dx = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dx, dy) || 1;
-    const nx = -dy / len, ny = dx / len;
-    const hw = w * (0.46 + 0.06 * Math.sin(i * 1.4 + t * 0.4));
-    L.push([pts[i][0] + nx * hw, pts[i][1] + ny * hw]);
-    R.push([pts[i][0] - nx * hw, pts[i][1] - ny * hw]);
-    mid.push([pts[i][0] + nx * hw * 0.28, pts[i][1] + ny * hw * 0.28]);
-  }
-  const poly = [...L, ...R.reverse()];
-  const d = curve(poly, true);
-  const shD = curve([...pts, ...R], true);
-  const hiD = curve(mid, false);
-  const edgeD = curve(L, false);
-  return fill(d, "#1d6a4d")
-    + GR.clip(d, fill(shD, "#0d3d2b", 0.72) + line(hiD, "#46b88b", w * 0.26, 0.72) + line(edgeD, "#a9c8f5", 4.5, 0.58))
-    + line(d, GR.E.ink, 4.6, 0.96);
+function silkRibbon(pts, w) {
+  return PR.ribbonLoose({ pts, w: w * 1.08, twists: 0, phase: 0, ends: "flat" }).svg;
 }
 
 // 30 B: ONE closed loop round her neck, over/under crossing + BOTH cut ends clearly seen above his fists!
@@ -501,7 +456,7 @@ function drawShot28(t, x, s, at) {
       [696, 1326],
     ];
     const bandPts = heldPts.map((p, i) => [lerp(p[0], carpetPts[i][0], slipU), lerp(p[1], carpetPts[i][1], slipU)]);
-    const bandSvg = flatBand28B(bandPts, 60);
+    const bandSvg = line(curve(bandPts, false), "#12070d", 72, 0.34) + PR.ribbonLoose({ pts: bandPts, w: 64, twists: 1.0, phase: 1.05 }).svg;
 
     const cam = { s: lerp(1, 1.04, sm(0, fDur, s)), cx: 560, cy: 1120, tx: Math.sin((s - slAt) * 65) * 4 * (s > slAt ? 1 - slipU : 0), moves: true };
     if (x.finish) {

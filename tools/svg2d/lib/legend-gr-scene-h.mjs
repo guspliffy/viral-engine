@@ -212,8 +212,8 @@ function fallingLoop(u, t) {
   const sh1 = `<path d="${curve(pass1, false)}" fill="none" stroke="#16050a" stroke-width="58" stroke-linecap="round" opacity="0.44" transform="translate(8 14)" filter="url(#${fid})"/>`;
   const sh2 = `<path d="${curve(pass2, false)}" fill="none" stroke="#16050a" stroke-width="58" stroke-linecap="round" opacity="0.46" transform="translate(8 14)" filter="url(#${fid})"/>`;
 
-  const r1Svg = PR.ribbonLoose({ pts: pass1, w: 56, t, ends: "notch" }).svg;
-  const r2Svg = PR.ribbonLoose({ pts: pass2, w: 56, t, ends: "notch" }).svg;
+  const r1Svg = PR.ribbonLoose({ pts: pass1, w: 58, ends: "notch", twists: 1, phase: 0.9 }).svg;
+  const r2Svg = PR.ribbonLoose({ pts: pass2, w: 58, ends: "notch", twists: 1, phase: 0.9 }).svg;
 
   // Soft knot-pinch crease where the loop holds until u ~ 0.48
   const kOp = clamp(1 - sm(0.22, 0.56, u));

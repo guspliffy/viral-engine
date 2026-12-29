@@ -114,3 +114,5 @@ Armchair in "carpetLow" and the foot of 18 B are set right by the cloud (don't t
 ## Scene c, 29 Dec 00:50: DONE. Take the file from the branch.
 
 ## Scene h, 29 Dec 01:00: DONE except the ribbon of 32 A (P-2). Take the file from the branch.
+
+## Props, scenes g and h, 29 Dec 01:25: DONE. The ribbon is `PR.ribbonLoose({ pts, w, twists, phase, ends })` from the branch in every shot.
