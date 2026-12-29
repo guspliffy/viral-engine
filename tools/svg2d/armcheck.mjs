@@ -118,6 +118,8 @@ export function popPartner(t, sh, cuts = [], dt = POP_DT) {
   return t - dt > sh.at + 0.005 && !cut(t - dt, t) ? t - dt : null;
 }
 
+// flips: true = follow the elbows through every shot (the slow part), false = leave that out, [i, n] = ONLY that, for the shots i, i + n, i + 2n ...
+// (limbgate.mjs runs the samples and the flips side by side; a flip belongs to its shot, so the parts add up to the same findings)
 export async function armcheck(boardPath, { every = 0, libs = [], flips = true } = {}) {
   const S = await import(pathToFileURL(resolve(boardPath)).href);
   if (typeof S.draw !== "function" || !Array.isArray(S.TIMELINE)) throw new Error("board needs draw(time) and TIMELINE");
@@ -127,7 +129,8 @@ export async function armcheck(boardPath, { every = 0, libs = [], flips = true }
     const key = `${id}|${kind}|${owner}`, f = found.get(key) ?? { id, kind, owner, t0: t, t1: t, n: 0, text, v: -Infinity };
     f.t0 = Math.min(f.t0, t); f.t1 = Math.max(f.t1, t); f.n++; if (Math.abs(v) >= f.v) { f.v = Math.abs(v); f.text = text; } found.set(key, f);
   };
-  for (const sh of S.TIMELINE) {
+  const part = Array.isArray(flips) ? flips : null;
+  if (!part) for (const sh of S.TIMELINE) {
     const t0 = sh.at + 0.02, t1 = sh.end - 0.05, ts = [];
     if (t1 <= t0) ts.push((sh.at + sh.end) / 2);
     else if (every > 0) for (let t = t0; t <= t1 + 1e-9; t += every) ts.push(t); else ts.push(t0, (t0 + t1) / 2, t1);
@@ -139,7 +142,7 @@ export async function armcheck(boardPath, { every = 0, libs = [], flips = true }
       if (tb !== null) { const B = armsAt(S, tb); for (const [key, a] of A) { const b = B.get(key); if (b) for (const f of popJudge(a, b)) add(sh.id, Math.min(t, tb), f.kind, key, f.text, f.v); } }
     }
   }
-  if (flips) for (const sh of S.TIMELINE) {   // every 1/12 s: a flip lasts a few frames and the samples above step over it
+  if (flips) for (const sh of part ? S.TIMELINE.filter((_, i) => i % part[1] === part[0]) : S.TIMELINE) {   // every 1/12 s: a flip lasts a few frames and the samples above step over it
     let P = null, tp = 0;
     for (let t = sh.at + 0.02; t < sh.end - 0.02; t += POP_DT) {
       const A = armsAt(S, t); nFlip++;
