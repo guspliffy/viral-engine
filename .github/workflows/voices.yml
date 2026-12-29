@@ -124,7 +124,7 @@ jobs:
           PYTHONUTF8: "1"
           LINES_PATH: ${{ needs.plan.outputs.lines_path }}
           SHARD_IDS: ${{ matrix.s.ids }}
-          SLOW_S: ${{ startsWith(matrix.s.i, 'again') && '0' || '150' }}   # a runner this slow (seconds a reading) stops after its first take
+          SLOW_S: ${{ startsWith(matrix.s.i, 'again') && '0' || '1' }}   # a runner this slow (seconds a reading) stops after its first take
         run: |
           read -r -a IDS <<< "$SHARD_IDS"
           engine/voice/.venv-vox/bin/python tools/svg2d/read-lines.py "$LINES_PATH" out/voices "${IDS[@]}"
