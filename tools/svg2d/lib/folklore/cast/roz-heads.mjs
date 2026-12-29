@@ -91,7 +91,7 @@ function mop(env) {
   if (a > 100) out.top = bk + (out.top ?? ""); else { out.mid = bk + (out.mid ?? ""); out.top = (out.top ?? "") + fr; } return nape(env, out, .08, col);
 }
 // ---------- the round white felt cap, close on the skull, over short hair
-const HEM_C = [[0, -.33], [20, -.33], [36, -.3], [48, -.18], [57, -.06], [66, -.03], [84, -.02], [108, -.01], [142, .02], [180, .04]];
+const HEM_C = [[0, -.33], [20, -.33], [36, -.3], [48, -.18], [57, -.06], [66, -.03], [84, -.02], [108, .0], [142, .12], [180, .17]];
 function feltCap(env, o = {}) {
   const { at3, k, capOf, hemOf, tR, form, lw, small, a } = env, out = combed(env, HEM_C, tri(o.col ?? "black"), { puff: -.03, amp: 2 }), c = tri("felt"), H = hemOf([[0, -.285], [40, -.27], [80, -.23], [120, -.19], [180, -.17]]), E = []; for (let j = 0; j <= 18; j++) { const th = lerp(tR - 180, tR, j / 18); E.push(at3(th, H(th), .02)); }
   const top = [], n = 14; for (let j = 0; j <= n; j++) { const q = j / n * Math.PI, e0 = E[18], e1 = E[0], cx = (e0[0] + e1[0]) / 2, cy_ = (e0[1] + e1[1]) / 2, rx = (e0[0] - e1[0]) / 2, U = env.P3(0, -.5, -.03), up = Math.hypot(U[0] - cx, U[1] - cy_) + .15 * k, hh = up + .11 * k, ax = [(U[0] - cx) / (up || 1), (U[1] - cy_) / (up || 1)]; top.push([cx + Math.cos(q) * rx * (1 - .06 * Math.sin(q)) + ax[0] * hh * Math.sin(q) ** .72, cy_ + Math.cos(q) * (e0[1] - e1[1]) / 2 + ax[1] * hh * Math.sin(q) ** .72]); }
