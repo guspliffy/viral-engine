@@ -175,7 +175,7 @@ function drawShot31(t, x, s, at) {
 
   if (x.finish) {
     x.finish.cam = cam;
-    x.finish.tv = R.at.tv?.clipD ? [R.at.tv.clipD] : [];
+    x.finish.tv = []; // his shirt stands in front of the screen
     x.finish.tvFrame = [];
     x.finish.tvLight = { from: R.at.tvLight.from, a: tvA };
   }
@@ -388,7 +388,7 @@ function drawShot33(t, x, s, at) {
 
   if (x.finish) {
     x.finish.cam = cam;
-    x.finish.tv = R.at.tv?.clipD ? [R.at.tv.clipD] : [];
+    x.finish.tv = []; // his knee stands in front of the screen: no clean cut-out here
     x.finish.tvFrame = [];
     x.finish.tvLight = { from: R.at.tvLight.from, a: tvA };
   }
