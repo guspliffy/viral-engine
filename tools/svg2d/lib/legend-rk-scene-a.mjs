@@ -1,6 +1,6 @@
 // "Nyi Roro Kidul", shots 1-12 (the first wave, the loose hand, the thread, the boy). Opus 5.6, 29 Dec 2026. draw(shot, t, x): x = the board's kit (s, d, fs, fu, framing, talk, cue). Plan: LEFT = land, RIGHT = open sea.
 // Exports for scene b: night() the sea, call() = the one camera of 5, 14, 24 (the Queen calls a wave), bigArm() a sleeve + hand close, blinkOf, push, rp, farLand.
-import * as RK from "./legend-rk-look.mjs"; import * as S from "./legend-rk-set.mjs"; import * as QU from "./folklore/cast/rk-queen.mjs"; import * as PP from "./legend-rk-people.mjs"; import { bodyHand } from "./folklore/cast/bn-hands.mjs";
+import * as RK from "./legend-rk-look.mjs"; import * as S from "./legend-rk-set.mjs"; import * as QU from "./folklore/cast/rk-queen.mjs"; import * as PP from "./legend-rk-people.mjs"; import { bodyHand } from "./folklore/cast/bn-hands.mjs"; import { logArm } from "./limbs.mjs";
 const TH = RK.TH; const { cv, brush, fillP, oval, clipTo, mix, lerp, clamp, hash, uid, ss, sm, glow, shade, ln, INK, M, N, Q, R1, R2, TAU, K, cam, hit, shake, thread, drops, sway, smooth, tube, gradV } = RK, D2R = Math.PI / 180;
 export const HAS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
 export const rp = (t, a, b) => ss(clamp((t - a) / (b - a)));
@@ -19,6 +19,7 @@ export function bigArm(o) {
   g = brush(A.map((p, i) => { const a = Math.atan2(to[1] - from[1], to[0] - from[0]); return [p[0] - Math.sin(a) * wd[i] * .36 * (o.lt ?? 1), p[1] + Math.cos(a) * wd[i] * .36 * (o.lt ?? 1)]; }), wd.map((v, i) => v * .34 * sm(0, .3, i / n)), M[c + "S"], .6) + g; s += clipTo(RK.brushD(A, wd), g);
   const h = bodyHand({ x: to[0], y: to[1], ang: ang - (side < 0 ? 180 : 0), side, k: len, len: 1, pose: o.pose ?? "relax", to: o.topose, u: o.u, view: o.view ?? "back", skin: PP.skinOf(who), fdir: fg / D2R, w: lw * .8, child: who === "bima", ...(o.more ?? {}) }), pl = o.plaster ? PP.plaster(h.F, len, lw) : "";
   const cuff = `<path d="M${T(4, -w * .54).map(R1).join(" ")}Q${T(18, 0).map(R1).join(" ")} ${T(4, w * .54).map(R1).join(" ")}L${T(-w * .34, w * .56).map(R1).join(" ")}Q${T(-w * .2, 0).map(R1).join(" ")} ${T(-w * .34, -w * .56).map(R1).join(" ")}Z" fill="${mix(M[c], M[c + "L"], .3)}" stroke="${INK}" stroke-width="${R1(lw)}" stroke-linejoin="round"/>`, kn = o.knot !== undefined ? knotBig(T, w, o.knot, o.t ?? 0) : "";
+  logArm({ owner: `${who}.big`, shoulder: from, wrist: to, edge: true });   // so the arm check knows this person has an arm here
   return { arm: s, fingers: h.over, under: h.under + s, over: h.over + pl + cuff + kn, svg: h.svg + pl + s + cuff + kn, at: h.at, F: h.F };
 }
 // ---------- her hair lies round somebody by itself: bands that cross in front. u 0..1 how far
@@ -132,7 +133,7 @@ const thumbOver = () => "";
 // ================= 7: the loose hand strokes the hair, two faces fill the picture
 function s7(t, x) {
   const s = x.s, st = (s - .6) / 2.4, ph = clamp(st), sl = ss(ph), Ma = { x: 300, y: 800, k: 500 }, Sa = { x: 800, y: 870, k: 470 }; let o = two(t, { queen: [560, 400, 120], moon: [560, 400, 190], hz: 1040, land: { x: 60, y: 1050, x1: 260, k: 40 } });
-  const A = P({ who: "sari", ...Sa, t, yaw: -46, roll: 3, expr: F("pushes", "puzzled", rp(s, 0, .5)), look: [-1, -.1], blink: blinkOf(t, 1), wetU: 1, plaitLoose: true, hands: { L: { free: true }, R: { free: true } } }), B = P({ who: "mama", ...Ma, t, yaw: 44, roll: 6, pitch: 4, expr: "tenderM", look: [1, .15], blink: blinkOf(t + 1, 2), talk: x.talk("L08", t), wetU: .8, hands: { L: { free: true }, R: { free: true } } });
+  const A = P({ who: "sari", ...Sa, t, yaw: -46, roll: 3, expr: F("pushes", "puzzled", rp(s, 0, .5)), look: [-1, -.1], blink: blinkOf(t, 1), wetU: 1, plaitLoose: true, idle: .1 }), B = P({ who: "mama", ...Ma, t, yaw: 44, roll: 6, pitch: 4, expr: "tenderM", look: [1, .15], blink: blinkOf(t + 1, 2), talk: x.talk("L08", t), wetU: .8, hands: { L: { free: true }, R: { free: true } } });
   o += A.front + B.front + glow(-80, 900, 900, "#ff9a48", .42);
   // the lock of wet hair she puts behind the ear, then the hand: from below, loose, the plaster on the index finger
   const hx = lerp(948, 985, sl) + 5 * Math.sin(t * 1.4), hy = lerp(800, 985, sl), lk = [[790, 620], [lerp(800, 880, sl), 740], [lerp(790, 948, sl), 880], [lerp(812, 960, sl), 1060]]; o += brush(lk, [30, 40, 30, 4], INK) + brush(lk, [20, 30, 20, 1], M.black) + brush(lk.map((p) => [p[0] - 5, p[1]]), [2, 6, 4, 1], M.blackL, .9);
@@ -185,7 +186,7 @@ function s10(t, x) {
 }
 // 10B, 11A: Mama holds the girl's face with both hands, turned away from the thread
 function cheeks(t, x, o) {
-  const tn = o.turn, Ma = { x: 235, y: 770, k: 440 }, Sa = { x: 770, y: 830, k: 460 }; let s = faces(t, 1, {}); const A = P({ who: "sari", ...Sa, t, yaw: lerp(-22, -44, tn), roll: lerp(4, -2, tn), pitch: lerp(10, -3, tn), expr: o.expr ?? "doubt", look: o.look ?? [lerp(-.2, -.9, tn), lerp(1, -.15, tn)], blink: 0, wetU: 1, plaitLoose: true, hands: { L: { free: true }, R: { free: true } } }), B = P({ who: "mama", ...Ma, t, yaw: 46, expr: "tenderM", look: [1, .1], blink: 0, talk: o.talk ?? 0, wetU: .8, hands: { L: { free: true }, R: { free: true } } });
+  const tn = o.turn, Ma = { x: 235, y: 770, k: 440 }, Sa = { x: 770, y: 830, k: 460 }; let s = faces(t, 1, {}); const A = P({ who: "sari", ...Sa, t, yaw: lerp(-22, -44, tn), roll: lerp(4, -2, tn), pitch: lerp(10, -3, tn), expr: o.expr ?? "doubt", look: o.look ?? [lerp(-.2, -.9, tn), lerp(1, -.15, tn)], blink: 0, wetU: 1, plaitLoose: true, idle: .1 }), B = P({ who: "mama", ...Ma, t, yaw: 46, expr: "tenderM", look: [1, .1], blink: 0, talk: o.talk ?? 0, wetU: .8, hands: { L: { free: true }, R: { free: true } } });
   const hL = bigArm({ who: "mama", root: true, from: [330, 1330], el: [450, 1600], to: [558, 1250], w: 140, len: 255, pose: "flat", side: -1, ang: -78, view: "palm", t }), hR = bigArm({ who: "mama", root: true, from: [215, 1370], el: [620, 1800], to: [905, 1270], w: 150, len: 275, pose: "stroke", side: 1, ang: -94, view: "back", plaster: true, t }); s += hL.svg + A.front + B.front + glow(-80, 900, 900, "#ff9a48", .36) + hR.svg + drops(t, [[700, 1090, 1.2, 9, 300], [330, 1010, 1.5, 9, 300, .4]]); return cam(s, [540, 960], o.z ?? 1);
 }
 // ================= 11: the boy who came back
