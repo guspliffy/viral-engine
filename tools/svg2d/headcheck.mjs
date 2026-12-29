@@ -14,6 +14,8 @@
 //   NECK_POP   the neck base moves more than 60 px between two samples 1/12 s apart in one shot
 // Pop pairs: each head is paired with the same owner's head in the previous sample by nearest neck base (greedy); an owner whose head count differs
 // between the two samples is skipped. A move over half the frame width (540 px) is a planned swap or a hard cut: one NOTE POSE_SWAP line per shot, no WARN.
+// Cuts inside one shot (framings A / B): the board's export CUTS = [seconds], as in limbgate; no pop is measured over them (28 Dec 2026, The Demon
+// Lover: all 9 warnings were framing cuts). Without CUTS nothing changes.
 // Prints WARN lines and a summary; exit 0 (it warns, a person decides). "intended: <why>" goes in the pre-Sol list like the other checks.
 import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
@@ -67,6 +69,9 @@ export function matchHeads(A, B) {
   return out;
 }
 
+// does a cut lie between the two samples (after the first, up to and with the second)?
+export const overCut = (a, b, cuts) => (cuts ?? []).some((c) => c > a && c <= b + 1e-9);
+
 // the heads one draw(t) logs, keyed owner#n (n-th head of that owner in the draw)
 function headsAt(S, t) {
   globalThis.__HEADLOG = [];
@@ -94,7 +99,7 @@ export async function headcheck(boardPath, { fps = 12, libs = [], frameW = FRAME
     for (const t of ts) {
       const A = headsAt(S, t); nSamples++;
       for (const [key, h] of A) { nHeads++; for (const f of judge(h)) add(sh.id, t, f.kind, key, f.text, f.v); }
-      if (prev && t - prev.t < dt * 1.5) for (const [x, y] of matchHeads([...prev.A].map(([key, h]) => ({ key, h })), [...A].map(([key, h]) => ({ key, h })))) {
+      if (prev && t - prev.t < dt * 1.5 && !overCut(prev.t, t, S.CUTS)) for (const [x, y] of matchHeads([...prev.A].map(([key, h]) => ({ key, h })), [...A].map(([key, h]) => ({ key, h })))) {
         const key = y.key, p = x.h, h = y.h, k = h.k ?? 1, mv = Math.max(h.neckBase && p.neckBase ? dist(p.neckBase, h.neckBase) * k : 0, h.head && p.head ? dist(p.head, h.head) * k : 0);
         if (mv > SWAP_FRAC * frameW) { const n = swaps.get(sh.id) ?? swaps.set(sh.id, { t0: prev.t, t1: t, owners: new Set(), v: 0 }).get(sh.id); n.t0 = Math.min(n.t0, prev.t); n.t1 = Math.max(n.t1, t); n.owners.add(h.owner ?? key); n.v = Math.max(n.v, mv); continue; }
         for (const f of popJudge(p, h)) { add(sh.id, prev.t, f.kind, key, f.text, f.v); add(sh.id, t, f.kind, key, f.text, f.v); }

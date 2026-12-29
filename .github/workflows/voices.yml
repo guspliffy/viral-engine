@@ -7,7 +7,7 @@
 #   gh workflow run voices.yml --ref main -f lines=storyboards/series/legend/<ep>/lines.json -f branch=<branch>
 # Or push a throwaway branch named voices/<episode> with a voice-job.json:
 #   { "lines": "storyboards/series/legend/<ep>/lines.json", "shards": 4, "ids": [] }
-# Download result artifact "voices" -> L01..L28.wav + L01..L28.words.json.
+# Download result artifact "voices" -> L01..L28.wav + L01..L28.words.json + TAKES.txt (muffled or cut takes, by name).
 name: Cloud Voices (VoxCPM2)
 run-name: "Voices ${{ inputs.lines || github.ref_name }}"
 on:
@@ -149,23 +149,26 @@ jobs:
           pattern: voice-shard-*
           merge-multiple: true
           path: out/voices
+      # Both checks always run and name each weak take; they don't fail the run. A line has several takes, so a muffled or
+      # cut one is for whoever picks. The list travels with the voices as TAKES.txt. Only missing takes make the run red.
+      - name: Name the muffled and cut takes (TAKES.txt)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg python3-numpy > /dev/null
+          bash qa/voicetakes.sh out/voices
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with:
           name: voices
           path: |
             out/voices/*.wav
             out/voices/*.words.json
+            out/voices/TAKES.txt
           retention-days: 7
       - name: Name the takes that are missing
+        if: ${{ !cancelled() }}
         env:
           WANTED: ${{ needs.plan.outputs.wanted }}
         run: |
           missing=""
           for id in $WANTED; do [ -s "out/voices/$id.wav" ] && [ -s "out/voices/$id.words.json" ] || missing="$missing $id"; done
           if [ -n "$missing" ]; then echo "::error::missing takes, run them again with ids:$missing"; exit 1; fi
-      - name: Verify all WAVs with voicebright & voicecut
-        run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg python3-numpy > /dev/null
-          ls -la out/voices
-          python3 qa/voicebright.py out/voices/*.wav
-          python3 qa/voicecut.py out/voices/*.wav

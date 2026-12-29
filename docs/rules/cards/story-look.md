@@ -22,7 +22,8 @@ the art in hand. Ask Jonny for this thread's Sol go together with the topic opti
 4. `STORY.md` shot by shot (beats, must-see, times) and the image ladder (paper 2). Every object that decides a shot
    (spoon, key, photo) lies in sight at least one shot earlier; its must-see names that shot (The Headless Mule, 28 Dec 2026). **Same turn: Codex job 2,** the
    3-5 strongest images of the ladder, each with its build prompt. Voices: the
-   `voices.yml` workflow on GitHub (~5 min; its header has the call).
+   `voices.yml` workflow on GitHub (~5 min; its header has the call; `TAKES.txt` in the download names muffled and cut takes: pick others).
+   A line of one or two words also goes in as part of a longer sentence of the same mood; `qa/pickvoices.py` cuts it out in the silence.
 5. One fresh `reviewer` runs the swipe-risk pass once. **Same turn (folklore; Jonny, 23 Dec 2026): the stranger check**
    (`docs/templates/STRANGER-CHECK.md`): a fresh agent gets only what is seen and heard, and must be able to say what
    the ending means. **And seconds 5 to 10** (Jonny, 25 Dec 2026; `SECONDS-5-10.md`, first look, a hint): same people, same
