@@ -1,6 +1,6 @@
 # T2 build + delivery (card)
 
-Story lock to delivery in one thread. **Read at start:** the clip's
+**Read at start:** the clip's
 `HANDOFF.md` + this card. When a step needs it: the channel's paper 4-5 (design), 5 and 7 (board), 8 (delivery);
 `docs/templates/SHOT-SPEC.md`, `OPENING-CHECK.md`, `BRIEF.md`, `SOL-PROMPT.md`; `docs/rules/design-guide.md` Part B (goes to every
 builder); the findings file `storyboards/series/<series>/FINDINGS-<series>.md`. Effort, spend:
@@ -30,7 +30,7 @@ wave. **All shots + sound in ONE wave** on one clock (`make-timing.py`); look 1 
 `headcheck`, `framecheck`, `gapcheck`, `armcheck`) run on the whole board. The director reads the film at 4 fps
 (`film.mjs`), and ENLARGED (`--w 290`) at every shot with a limb finding or two people close together:
 trace each arm to the fingertip, each foot to the ground. A new agent watches
-the film (`STRANGER-CHECK.md`, part 2).
+the film (`STRANGER-CHECK.md`, part 2). **Gemini listens, looks** (`tools/filmcheck/README.md`).
 Only the director writes `intended` in `.limb-warns.txt`, after a look. Items + how
 go into `fix/FRAME-CHECK.md`; one fresh `creative-director` (`stage: fix`) adds the fast moves (12 fps), fixes all, proves the gates. Look at
 the changes, then look 2 of the opening check; a left-over: hidden or on the
@@ -42,7 +42,7 @@ slices: ONE Opus builder fixes the helper (`opus-rule: lib-root`).
 `framematch.mjs` clean; `tools/svg2d/speed.mjs <final-1x.mp4>` (1.08x). Jonny's card: video, the
 opening guess, named departures, taste items.
 
-**6. Delivery** (the `clerk` does the chores from a checklist): the Codex cover with the title painted into the scene,
+**6. Delivery** (`clerk`, from a checklist): the Codex cover with the title painted into the scene,
 no lettering after, `covers/INDEX.md`; post pack (`docs/rules/posting.md`); gate report (at most 200 words, the rest
 in `DELIVERY.md`); ledger row (`node tools/ledger.mjs add`, cost of BOTH threads from `get_session`) + `DELIVERY.md`'s
 cost table per phase (target, actual, why); the clip PR. No fix PR or rule change per video.
