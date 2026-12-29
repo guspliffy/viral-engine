@@ -77,49 +77,44 @@ function neckLineAndDrop(s, lAt, dAt, d, breathY) {
   const wU = sm(lAt, lAt + 0.26, s);
   let out = "";
 
-  // Black slit opening like an eye on bare pale neck skin directly below the green ribbon band (never on ribbon or dress)
-  // Curves parallel to the lower edge of the green neck band: (292,896) -> (362,948) -> (430,978), ~155 px wide, 0..14 px high
+  // Black slit on bare neck skin left of the bow, along lower edge of green band: (170,868) -> (262,915) -> (345,948), opening to 14 px high with #5a141a 3 px lower lip
   if (openU > 0.005) {
-    const cx = 362, cy = 946 + breathY;
-    const x0 = lerp(cx, 290, wU), y0 = lerp(cy, 898 + breathY, wU);
-    const x1 = lerp(cx, 434, wU), y1 = lerp(cy, 978 + breathY, wU);
-    // Perpendicular normal to the slit direction (pointing down-left along skin)
-    const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy) || 1;
-    const nx = -dy / L, ny = dx / L;
-    const hh = 7.2 * openU;
-    const uxTop = cx - nx * hh, uyTop = cy - ny * hh;
-    const uxBot = cx + nx * hh, uyBot = cy + ny * hh;
-    const slit = `M${r1(x0)},${r1(y0)}Q${r1(uxTop)},${r1(uyTop)} ${r1(x1)},${r1(y1)}Q${r1(uxBot)},${r1(uyBot)} ${r1(x0)},${r1(y0)}Z`;
-    const core = `M${r1(lerp(cx, x0, 0.9))},${r1(lerp(cy, y0, 0.9))}Q${r1(cx - nx * hh * 0.72)},${r1(cy - ny * hh * 0.72)} ${r1(lerp(cx, x1, 0.9))},${r1(lerp(cy, y1, 0.9))}Q${r1(cx + nx * hh * 0.72)},${r1(cy + ny * hh * 0.72)} ${r1(lerp(cx, x0, 0.9))},${r1(lerp(cy, y0, 0.9))}Z`;
-    const rimBot = `M${r1(lerp(cx, x0, 0.78) + nx * 2.5)},${r1(lerp(cy, y0, 0.78) + ny * 2.5)}Q${r1(cx + nx * (hh + 3.5))},${r1(cy + ny * (hh + 3.5))} ${r1(lerp(cx, x1, 0.78) + nx * 2.5)},${r1(lerp(cy, y1, 0.78) + ny * 2.5)}`;
-    out += fill(slit, "#280811", r3(0.76 * openU))
-      + fill(core, "#080205", r3(0.98 * openU))
-      + line(rimBot, "#e2c5cc", 2.4, r3(0.36 * openU));
+    const p0 = [170, 868 + breathY], p1 = [345, 948 + breathY], mid = [262, 915 + breathY];
+    const a0 = mix2(mid, p0, wU), a1 = mix2(mid, p1, wU);
+    const cFull = [2 * mid[0] - 0.5 * (p0[0] + p1[0]), 2 * mid[1] - 0.5 * (p0[1] + p1[1])];
+    const cm = mix2(mid, cFull, wU);
+    const dx = p1[0] - p0[0], dy = p1[1] - p0[1], L = Math.hypot(dx, dy) || 1;
+    const nx = -dy / L, ny = dx / L; // down-left normal onto bare skin
+    const h = 14 * openU; // quadratic control offset = h gives exact h px opening at t=0.5
+    const ct = [cm[0] - nx * h, cm[1] - ny * h];
+    const cb = [cm[0] + nx * h, cm[1] + ny * h];
+    const slit = `M${r1(a0[0])},${r1(a0[1])}Q${r1(ct[0])},${r1(ct[1])} ${r1(a1[0])},${r1(a1[1])}Q${r1(cb[0])},${r1(cb[1])} ${r1(a0[0])},${r1(a0[1])}Z`;
+    const lip = `M${r1(a0[0] + nx * 1.5)},${r1(a0[1] + ny * 1.5)}Q${r1(cb[0] + nx * 3.0)},${r1(cb[1] + ny * 3.0)} ${r1(a1[0] + nx * 1.5)},${r1(a1[1] + ny * 1.5)}`;
+    out += fill(slit, "#060204", r3(0.99 * openU))
+      + line(lip, "#5a141a", 3.2, r3(0.98 * openU));
   }
 
-  // Dark drop (#3a0a10 + crisp light point) emerges from the slit at (354,956), 26 wide, glides down bare neck skin to just above dress collar, slows down
+  // Dark drop (30 wide, 42 high) emerges from middle of slit at (262,915), runs down bare skin to 262,1035 just above collar and stops there; no thin trail line
   if (s > dAt) {
     const swellU = sm(dAt, dAt + 0.22, s);
-    const runLin = clamp((s - (dAt + 0.16)) / Math.max(0.35, d - (dAt + 0.16)));
-    const runU = 1 - (1 - runLin) ** 2.35;
-    const x0 = 354, y0 = 954 + breathY;
-    const dx = lerp(x0, 344, runU) + 3.5 * Math.sin(runU * Math.PI);
-    const dy = lerp(y0, 1054 + breathY, runU);
-    const rw = 13 * swellU * (1 + 0.08 * sm(0.75, 1, runU)); // 26 px wide
-    const rh = rw * lerp(1.25, 1.55, Math.sin(runU * Math.PI * 0.85)) * (1 - 0.18 * sm(0.8, 1, runU));
-    const tailY = Math.max(y0 - 4, dy - rh * lerp(1.35, 2.25, runU * (1 - 0.45 * runU)));
-    const dropD = `M${r1(dx)},${r1(tailY)}C${r1(dx + rw * 0.32)},${r1(dy - rh * 0.6)} ${r1(dx + rw)},${r1(dy - rh * 0.05)} ${r1(dx + rw)},${r1(dy + rh * 0.36)}C${r1(dx + rw)},${r1(dy + rh * 0.92)} ${r1(dx + rw * 0.48)},${r1(dy + rh)} ${r1(dx)},${r1(dy + rh)}C${r1(dx - rw * 0.48)},${r1(dy + rh)} ${r1(dx - rw)},${r1(dy + rh * 0.92)} ${r1(dx - rw)},${r1(dy + rh * 0.36)}C${r1(dx - rw)},${r1(dy - rh * 0.05)} ${r1(dx - rw * 0.32)},${r1(dy - rh * 0.6)} ${r1(dx)},${r1(tailY)}Z`;
-    const trailD = `M${r1(x0)},${r1(y0)}Q${r1(lerp(x0, dx, 0.52) + 3)},${r1(lerp(y0, dy, 0.52))} ${r1(dx)},${r1(dy)}`;
-    const shadeD = `M${r1(dx - rw * 0.78)},${r1(dy + rh * 0.25)}Q${r1(dx - rw * 0.1)},${r1(dy + rh * 0.94)} ${r1(dx + rw * 0.62)},${r1(dy + rh * 0.55)}Q${r1(dx)},${r1(dy + rh * 0.64)} ${r1(dx - rw * 0.78)},${r1(dy + rh * 0.25)}Z`;
+    const stopS = Math.max(dAt + 0.52, d - 0.20);
+    const runLin = clamp((s - (dAt + 0.14)) / Math.max(0.35, stopS - (dAt + 0.14)));
+    const runU = 1 - (1 - runLin) ** 2.4;
+    const dx = 262;
+    const rw = 15 * swellU; // 30 px wide
+    const topH = 26 * swellU, botH = 16 * swellU; // 42 px total height; bottom stops at y=1035 cleanly above collar
+    const dy = lerp(915 + 18 * swellU, 1019, runU) + breathY;
+    const topY = dy - topH;
+    const dropD = `M${r1(dx)},${r1(topY)}C${r1(dx + rw * 0.34)},${r1(dy - topH * 0.42)} ${r1(dx + rw)},${r1(dy - botH * 0.12)} ${r1(dx + rw)},${r1(dy + botH * 0.32)}C${r1(dx + rw)},${r1(dy + botH * 0.88)} ${r1(dx + rw * 0.52)},${r1(dy + botH)} ${r1(dx)},${r1(dy + botH)}C${r1(dx - rw * 0.52)},${r1(dy + botH)} ${r1(dx - rw)},${r1(dy + botH * 0.88)} ${r1(dx - rw)},${r1(dy + botH * 0.32)}C${r1(dx - rw)},${r1(dy - botH * 0.12)} ${r1(dx - rw * 0.34)},${r1(dy - topH * 0.42)} ${r1(dx)},${r1(topY)}Z`;
+    const shadeD = `M${r1(dx - rw * 0.78)},${r1(dy + botH * 0.22)}Q${r1(dx - rw * 0.08)},${r1(dy + botH * 0.94)} ${r1(dx + rw * 0.62)},${r1(dy + botH * 0.52)}Q${r1(dx)},${r1(dy + botH * 0.64)} ${r1(dx - rw * 0.78)},${r1(dy + botH * 0.22)}Z`;
     const gid = GR.uid("drp");
     out += `<defs><radialGradient id="${gid}" cx="64%" cy="56%" r="65%">`
       + `<stop offset="0%" stop-color="#6e1824"/><stop offset="55%" stop-color="#3a0a10"/><stop offset="100%" stop-color="#190408"/>`
-      + `</radialGradient></defs>`;
-    if (runU > 0.04) out += line(trailD, "#3a0a10", 4.2 * (1 - 0.3 * runU), r3(0.32 * swellU));
-    out += `<path d="${dropD}" fill="url(#${gid})" stroke="${GR.E.ink}" stroke-width="2.1" stroke-linejoin="round" opacity="${r3(swellU)}"/>`
+      + `</radialGradient></defs>`
+      + `<path d="${dropD}" fill="url(#${gid})" stroke="${GR.E.ink}" stroke-width="2.2" stroke-linejoin="round" opacity="${r3(swellU)}"/>`
       + fill(shadeD, "#160307", r3(0.55 * swellU))
-      + `<ellipse cx="${r1(dx + rw * 0.36)}" cy="${r1(dy + rh * 0.26)}" rx="${r1(rw * 0.28)}" ry="${r1(rh * 0.22)}" transform="rotate(-18 ${r1(dx + rw * 0.36)} ${r1(dy + rh * 0.26)})" fill="#e8cfd8" opacity="${r3(0.86 * swellU)}"/>`
-      + `<circle cx="${r1(dx + rw * 0.44)}" cy="${r1(dy + rh * 0.12)}" r="${r1(Math.max(1.4, rw * 0.13))}" fill="#ffffff" opacity="${r3(0.95 * swellU)}"/>`;
+      + `<ellipse cx="${r1(dx + rw * 0.36)}" cy="${r1(dy + botH * 0.22)}" rx="${r1(rw * 0.28)}" ry="${r1(botH * 0.24)}" transform="rotate(-18 ${r1(dx + rw * 0.36)} ${r1(dy + botH * 0.22)})" fill="#e8cfd8" opacity="${r3(0.86 * swellU)}"/>`
+      + `<circle cx="${r1(dx + rw * 0.44)}" cy="${r1(dy + botH * 0.06)}" r="${r1(Math.max(1.6, rw * 0.14))}" fill="#ffffff" opacity="${r3(0.95 * swellU)}"/>`;
   }
   return out;
 }
@@ -175,13 +170,13 @@ function drawShot5(t, x, s, at) {
   const R = RM.room("fromChairUp", { t });
   const light = { from: L_TV, a: tvA };
 
-  const hStart = smAt + 0.22;
-  const hEnd = hStart + 0.5;
+  const hStart = smAt + 0.16;
+  const hEnd = hStart + 0.94;
   const wetU = sm(smAt + 0.55, x.d - 0.2, s);
 
   // Exact clasp landing points at k=640, x=540, y=4260 (matched to pose:"clasp")
-  const CLASP_L = [626, 1079];
-  const CLASP_R = [454, 1079];
+  const CLASP_L = [626.4, 1078.6];
+  const CLASP_R = [453.6, 1078.6];
 
   const breathLift = (q) => {
     const base = 0.5 - 0.5 * Math.cos(q * 2.15);
@@ -193,19 +188,27 @@ function drawShot5(t, x, s, at) {
     const lift = breathLift(q);
     const mouthU = sm(smAt, smAt + 0.32, q);
     const eyesU = sm(smAt + 0.25, smAt + 0.62, q);
-    const hU = sm(hStart, hEnd, q);
+    const lin = clamp((q - hStart) / (hEnd - hStart));
+    const hU = lerp(lin, sm(0, 1, lin), 0.35);
     const qH = Math.max(0, q - 0.33);
     const headSettle = sm(hStart + 0.33, hEnd + 0.38, q);
     const sw = pendulum(q - (hEnd + 0.14), 1.35, 2.7);
 
-    let handL = null, handR = null;
-    if (hU >= 0.96) {
+    // Fists rise close to the body from skirt straight to bow, passing through (470,1350) & (610,1350) at halfway; elbows stay inside shoulders
+    let handL, handR;
+    if (hU >= 0.995) {
       handL = { pose: "clasp" };
       handR = { pose: "clasp" };
-    } else if (hU > 0.01) {
-      const arc = Math.sin(hU * Math.PI);
-      handL = { at: [lerp(720, CLASP_L[0], hU) + 34 * arc, lerp(1960, CLASP_L[1] - lift, hU)], pose: "cup" };
-      handR = { at: [lerp(360, CLASP_R[0], hU) - 34 * arc, lerp(1960, CLASP_R[1] - lift, hU)], pose: "cup" };
+    } else {
+      const preLift = 18 * sm(0, hStart, q);
+      const y0 = 1656 - preLift - lift;
+      const y1 = CLASP_L[1] - lift;
+      const cy = 2 * 1350 - 0.5 * (y0 + y1);
+      const yCur = (1 - hU) * (1 - hU) * y0 + 2 * (1 - hU) * hU * cy + hU * hU * y1;
+      const xL = lerp(593.6, CLASP_L[0], hU);
+      const xR = lerp(486.4, CLASP_R[0], hU);
+      handL = { at: [xL, yCur], pose: "clasp" };
+      handR = { at: [xR, yCur], pose: "clasp" };
     }
 
     const o = {
@@ -241,7 +244,7 @@ function drawShot5(t, x, s, at) {
 }
 
 // ---------------------------------------------------------------- SHOT 9: GLASS9 (A & B: collar red line, Nell in glass, snap shut)
-function collarPullAndRedLine(at, k, pullVal) {
+function collarPullAndRedLine(at, k, pullVal, swLift = 0, swVis = 0) {
   const kn = at.knot;
   if (!kn) return "";
   const sc = k / 380;
@@ -270,16 +273,30 @@ function collarPullAndRedLine(at, k, pullVal) {
       + line(`M${r1(kx - 58 * sc)},${r1(ky - 82 * sc)}Q${r1(kx - 56 * sc)},${r1(ky - 54 * sc)} ${r1(kx - 46 * sc)},${r1(ky - 28 * sc)}`, "#8d5b4f", 2.2 * sc, r3(0.45 * pPos));
   }
 
-  // 2. Dark red line (#8c1f2a, 5 px) straight across the ENTIRE bare throat ABOVE the collar & tie knot, slightly curved like the neck
+  // 1b. Swallow (Adam's apple lift & throat tension clearly visible on bare throat below beard in first second)
+  if (swVis > 0.01) {
+    const ay = ky - 72 * sc - 12 * sc * swLift;
+    const ax = kx - 4 * sc;
+    const swSh = `M${r1(ax - 17 * sc)},${r1(ay)}Q${r1(ax)},${r1(ay + 10 * sc)} ${r1(ax + 16 * sc)},${r1(ay - 1 * sc)}`;
+    const swHi = `M${r1(ax - 12 * sc)},${r1(ay - 5 * sc)}Q${r1(ax)},${r1(ay - 10 * sc)} ${r1(ax + 11 * sc)},${r1(ay - 5 * sc)}`;
+    const tenL = `M${r1(kx - 34 * sc)},${r1(ky - 96 * sc)}Q${r1(kx - 28 * sc)},${r1(ky - 72 * sc)} ${r1(kx - 20 * sc)},${r1(ky - 48 * sc)}`;
+    const tenR = `M${r1(kx + 22 * sc)},${r1(ky - 96 * sc)}Q${r1(kx + 18 * sc)},${r1(ky - 74 * sc)} ${r1(kx + 14 * sc)},${r1(ky - 52 * sc)}`;
+    svg += line(swSh, "#6b423a", 4.6 * sc, r3(0.72 * swVis))
+      + line(swHi, "#e4c3b4", 2.8 * sc, r3(0.62 * swVis))
+      + line(tenL, "#7d5248", 2.5 * sc, r3(0.42 * swVis * (0.4 + 0.6 * swLift)))
+      + line(tenR, "#7d5248", 2.2 * sc, r3(0.38 * swVis * (0.4 + 0.6 * swLift)));
+  }
+
+  // 2. Dark red line (#8c1f2a, 5 px) across bare throat ABOVE collar & tie knot, cut off strictly at bare skin before right collar wing
   const lineA = clamp(0.5 + 0.5 * sm(0.05, 0.32, pPos));
-  const ly = ky - 64 * sc + 3 * pPos * sc;
-  const lx0 = kx - 58 * sc;
-  const lx1 = kx + 54 * sc;
-  const lMidY = ly + 10 * sc;
-  const redPath = `M${r1(lx0)},${r1(ly)}Q${r1(kx - 2 * sc)},${r1(lMidY)} ${r1(lx1)},${r1(ly - 2 * sc)}`;
-  svg += line(redPath, "#520e17", 6.2 * sc, r3(0.36 * lineA))
-    + line(redPath, "#8c1f2a", 5.0 * sc, r3(0.96 * lineA))
-    + line(redPath, "#b43440", 1.5 * sc, r3(0.35 * lineA));
+  const ly = ky - 64 * sc + 2 * pPos * sc;
+  const lx0 = kx - 56 * sc;
+  const lx1 = kx + 33 * sc;
+  const lMidY = ly + 9 * sc;
+  const redPath = `M${r1(lx0)},${r1(ly)}Q${r1(kx - 10 * sc)},${r1(lMidY)} ${r1(lx1)},${r1(ly - 4 * sc)}`;
+  svg += `<path d="${redPath}" fill="none" stroke="#520e17" stroke-width="${r1(6.2 * sc)}" stroke-linecap="butt" opacity="${r3(0.36 * lineA)}"/>`
+    + `<path d="${redPath}" fill="none" stroke="#8c1f2a" stroke-width="${r1(5.0 * sc)}" stroke-linecap="butt" opacity="${r3(0.96 * lineA)}"/>`
+    + `<path d="${redPath}" fill="none" stroke="#b43440" stroke-width="${r1(1.5 * sc)}" stroke-linecap="butt" opacity="${r3(0.35 * lineA)}"/>`;
 
   // 3. Pulled left collar wing folded 26 px down & out beneath his fingertips
   if (Math.abs(p) > 0.015) {
@@ -338,19 +355,28 @@ function drawShot9(t, x) {
   const l09End = x.voEnd("L09") ?? (bAt + 0.14);
   const tvA = tvFlicker(t);
 
-  // Unified continuous collar pull & snap across A and B (zero jump at border)
+  // Unified continuous collar pull & snap across A and B (zero jump at border; snaps shut over 4 pictures)
+  const snapDur = 4 / 30;
   const pullAt = (tt) => {
     const up = lerp(0.12, 1, sm(cAt - 0.05, cAt + 0.28, tt));
     const trem = 0.018 * Math.sin(tt * 23) * sm(cAt + 0.3, sAt - 0.1, tt);
     if (tt < sAt) return up + trem;
     const dt = tt - sAt;
-    const back = 1 - sm(0, 0.067, dt); // snaps shut in 2 pictures
-    const bounce = dt < 0.067 ? 0 : -0.09 * Math.exp(-(dt - 0.067) * 24) * Math.sin((dt - 0.067) * 52);
+    const back = 1 - sm(0, snapDur, dt); // snaps shut in 4 pictures
+    const bounce = dt < snapDur ? 0 : -0.07 * Math.exp(-(dt - snapDur) * 20) * Math.sin((dt - snapDur) * 44);
     return back + bounce;
   };
   const pull = pullAt(t);
-  const handDrop = sm(sAt, sAt + 0.22, t);
-  const breath = 0.5 + 0.5 * Math.sin((t - x.t0) * 2.9);
+  const handDrop = sm(sAt, sAt + 0.25, t);
+  const s0 = t - x.t0;
+  const breath = 0.5 + 0.5 * Math.sin(s0 * 2.9);
+
+  // First second: two small feeling moves along the knot edge + one swallow
+  const bell = (a, b, u) => { const p = clamp((u - a) / (b - a)); return Math.sin(p * Math.PI) ** 1.4; };
+  const feel1 = bell(0.06, 0.46, s0);
+  const feel2 = bell(0.50, 0.96, s0);
+  const swLift = sm(0.24, 0.48, s0) * (1 - sm(0.56, 0.82, s0));
+  const swVis = sm(0.20, 0.34, s0) * (1 - sm(0.68, 0.86, s0));
 
   // Unified head & eyes: continuous across A/B border; in B eyes flick left first, head turns ~0.30s later
   const headDropU = sm(cAt + 0.28, cAt + 0.62, t);
@@ -358,20 +384,20 @@ function drawShot9(t, x) {
   const headTurnU = sm(l09End + 0.32, l09End + 0.78, t);
 
   const jYaw = lerp(-1, -4, headDropU) + lerp(0, -16, headTurnU);
-  const jPitch = lerp(2, 8, headDropU) * (1 - headTurnU);
-  const jRoll = -2.2 * headTurnU + 0.6 * Math.sin((t - x.t0) * 2.9 - 0.9);
+  const jPitch = lerp(2, 8, headDropU) * (1 - headTurnU) - 4.5 * swLift;
+  const jRoll = -2.2 * headTurnU + 0.6 * Math.sin(s0 * 2.9 - 0.9);
   const jLook = [lerp(0, -0.62, eyeSpotU), lerp(0.18, 0.62, sm(cAt + 0.05, cAt + 0.3, t)) * (1 - eyeSpotU)];
   const jTalk = x.talk("L09", t);
 
   if (!isB) {
     // Framing A
-    const hx = 522 - 10 * Math.max(0, pull) - 42 * handDrop;
-    const hy = 960 + 18 * Math.max(0, pull) + 95 * handDrop - 3 * breath;
+    const hx = 522 - 10 * Math.max(0, pull) + 20 * feel1 - 19 * feel2;
+    const hy = 960 + 18 * Math.max(0, pull) + 13 * feel1 - 14 * feel2 - 3 * breath - 3.0 * swLift;
     const j = jackAll(
-      { x: 565, y: 1590 - 4 * breath, k: 330, pose: "stand", yaw: 0, breath, handR: { at: [hx, hy], pose: "collar" }, handL: null, t },
+      { x: 565, y: 1590 - 4 * breath - 2.5 * swLift, k: 330, pose: "stand", yaw: 0, breath, handR: { at: [hx, hy], pose: "collar" }, handL: null, t },
       { expr: "frightened", yaw: jYaw, pitch: jPitch, roll: jRoll, look: jLook, talk: jTalk }
     );
-    const colSvg = collarPullAndRedLine(j.b.at, 330, pull);
+    const colSvg = collarPullAndRedLine(j.b.at, 330, pull, swLift, swVis);
     const refl = j.b.back + j.b.front + j.H.back + j.H.front + colSvg + j.b.hands;
     const R = RM.room("mirrorNear", { t, reflection: refl });
     const cam = { s: lerp(1, 1.05, sm(0, dF, sF)), cx: 550, cy: 880, moves: true };
@@ -392,15 +418,15 @@ function drawShot9(t, x) {
     return o;
   };
   const n = nell(nellStateB(t, true));
-  const floorAndNell = mirrorFloorUnderNell(338, 1500) + `<g opacity="0.62">${n.svg}</g>`;
+  const floorAndNell = mirrorFloorUnderNell(338, 1500) + `<g opacity="0.620">${n.svg}</g>`;
 
-  const hx = 566 - 12 * Math.max(0, pull) - 52 * handDrop;
-  const hy = 985 + 22 * Math.max(0, pull) + 120 * handDrop - 4 * breath;
+  const hx = 566 - 8 * Math.max(0, pull) - 16 * handDrop;
+  const hy = 985 + 14 * Math.max(0, pull) + 42 * handDrop - 4 * breath;
   const j = jackAll(
     { x: 620, y: 1700 - 5 * breath, k: 380, pose: "stand", yaw: 0, breath, handR: { at: [hx, hy], pose: "collar" }, handL: null, t },
     { expr: "frightened", yaw: jYaw, pitch: jPitch, roll: jRoll, look: jLook, talk: jTalk }
   );
-  const colSvg = collarPullAndRedLine(j.b.at, 380, pull);
+  const colSvg = collarPullAndRedLine(j.b.at, 380, pull, 0, 0);
   const refl = floorAndNell + j.b.back + j.b.front + j.H.back + j.H.front + colSvg + j.b.hands;
   const R = RM.room("mirrorNear", { t, reflection: refl });
 
@@ -411,20 +437,28 @@ function drawShot9(t, x) {
   return wrapCam(cam, R.back + wallDark + R.light);
 }
 
-// ---------------------------------------------------------------- SHOT 10: PHOTO (A: 940px frame + both hands + thumb wipes bare neck; B: 2.2x push to bouquet, thumb stops on ribbon)
+// ---------------------------------------------------------------- SHOT 10: PHOTO (A: 940px frame + both hands; B: glides 5% nearer to bare neck, thumb slides down ribbon & stops dead at stop10)
 function frameHandsBack(px, py, rot, w) {
   const hw = w * 0.5;
-  const c = "#7b4e44", ink = GR.E.ink;
+  const c = "#a9705c", cS = "#6e463c", ink = GR.E.ink;
   const fL = `<path d="M${r1(-hw + 18)},65C${r1(-hw - 42)},75 ${r1(-hw - 58)},190 ${r1(-hw - 35)},290L${r1(-hw + 22)},275Z" fill="${c}" stroke="${ink}" stroke-width="5"/>`;
-  const fR = `<path d="M${r1(hw - 18)},35C${r1(hw + 44)},55 ${r1(hw + 58)},175 ${r1(hw + 35)},285L${r1(hw - 22)},265Z" fill="${c}" stroke="${ink}" stroke-width="5"/>`;
+  // Four distinct curled fingertips gripping behind the frame's right edge
+  const tipR = (fy, ext, h) => {
+    const x0 = hw - 14, x1 = hw + ext;
+    const d = `M${r1(x0)},${r1(fy - h)}C${r1(x0 + ext * 0.65)},${r1(fy - h * 1.05)} ${r1(x1)},${r1(fy - h * 0.65)} ${r1(x1)},${r1(fy)}C${r1(x1)},${r1(fy + h * 0.68)} ${r1(x0 + ext * 0.65)},${r1(fy + h * 1.02)} ${r1(x0)},${r1(fy + h)}Z`;
+    const sh = `M${r1(x0 + 6)},${r1(fy + h * 0.2)}Q${r1(x0 + ext * 0.58)},${r1(fy + h * 0.85)} ${r1(x1 - 4)},${r1(fy + h * 0.2)}Q${r1(x0 + ext * 0.55)},${r1(fy + h * 0.45)} ${r1(x0 + 6)},${r1(fy + h * 0.2)}Z`;
+    return `<path d="${d}" fill="${c}" stroke="${ink}" stroke-width="4.6" stroke-linejoin="round"/>` + fill(sh, cS, 0.550);
+  };
+  const fR = tipR(46, 46, 22) + tipR(93, 52, 23) + tipR(140, 47, 22) + tipR(184, 38, 19);
   return `<g transform="translate(${r1(px)} ${r1(py)}) rotate(${r1(rot)})">${fL}${fR}</g>`;
 }
 
-function frameHandsFront(px, py, rot, w, thumbTip, tvA) {
+function frameHandsFront(px, py, rot, w, thumbTip) {
   const hw = w * 0.5;
   const ink = GR.E.ink;
-  const skinF = "#c78e7b", skinS = "#926054", skinL = "#d9a998", rim = "#8eb0d6";
-  const shF = "#b49f9c", shS = "#6c5b6a";
+  // Skin tones matched to Jack's hands elsewhere under TV light (muted tan, not pinker)
+  const skinF = "#a98275", skinS = "#7c5a50", skinL = "#c4a092";
+  const shF = "#bfa79d", shM = "#8a706b", shS = "#5f4b4e";
   const gL = GR.uid("hl10"), gR = GR.uid("hr10"), gP = GR.uid("hp10");
 
   // Left hand (viewer's left, gripping left rail with four distinct fingers + thumb + GOLD WEDDING RING)
@@ -440,84 +474,111 @@ function frameHandsFront(px, py, rot, w, thumbTip, tvA) {
     [lx - 28, ly - 52], [lx + 24, ly - 108], [lx + 68, ly - 98], [lx + 72, ly - 56], [lx + 24, ly - 24],
   ], true);
   const ringBand = `<path d="M${r1(lx + 4)},${r1(ly + 45)}Q${r1(lx + 20)},${r1(ly + 57)} ${r1(lx + 34)},${r1(ly + 44)}L${r1(lx + 34)},${r1(ly + 64)}Q${r1(lx + 20)},${r1(ly + 76)} ${r1(lx + 2)},${r1(ly + 64)}Z" fill="#d8a446" stroke="${ink}" stroke-width="2.6" stroke-linejoin="round"/>`
-    + line(`M${r1(lx + 8)},${r1(ly + 52)}Q${r1(lx + 20)},${r1(ly + 60)} ${r1(lx + 31)},${r1(ly + 50)}`, "#fae094", 3.2, 0.92);
-  const leftThumbNail = `<path d="M${r1(lx + 36)},${r1(ly - 96)}Q${r1(lx + 62)},${r1(ly - 92)} ${r1(lx + 64)},${r1(ly - 68)}Q${r1(lx + 46)},${r1(ly - 64)} ${r1(lx + 34)},${r1(ly - 78)}Z" fill="#deb6a6" stroke="${ink}" stroke-width="2.1"/>`;
+    + line(`M${r1(lx + 8)},${r1(ly + 52)}Q${r1(lx + 20)},${r1(ly + 60)} ${r1(lx + 31)},${r1(ly + 50)}`, "#fae094", 3.2, 0.920);
+  const leftThumbNail = `<path d="M${r1(lx + 36)},${r1(ly - 96)}Q${r1(lx + 62)},${r1(ly - 92)} ${r1(lx + 64)},${r1(ly - 68)}Q${r1(lx + 46)},${r1(ly - 64)} ${r1(lx + 34)},${r1(ly - 78)}Z" fill="#c8aba0" stroke="${ink}" stroke-width="2.1"/>`;
 
   const leftHand = `<g transform="translate(${r1(px)} ${r1(py)}) rotate(${r1(rot)})">`
     + `<path d="${leftCuff}" fill="${shF}" stroke="${ink}" stroke-width="5.5" stroke-linejoin="round"/>`
-    + line(`M${r1(lx - 175)},${r1(ly + 250)}L${r1(lx - 65)},${r1(ly + 225)}`, shS, 6, 0.75)
+    + line(`M${r1(lx - 175)},${r1(ly + 250)}L${r1(lx - 65)},${r1(ly + 225)}`, shS, 6, 0.750)
     + `<path d="${leftPalm}" fill="url(#${gL})" stroke="${ink}" stroke-width="5.0" stroke-linejoin="round"/>`
     + leftFingers + ringBand
     + `<path d="${leftThumb}" fill="url(#${gL})" stroke="${ink}" stroke-width="4.6" stroke-linejoin="round"/>`
     + leftThumbNail
     + `</g>`;
 
-  // Right hand: palm & thenar mound slide naturally inward so thumb stays anatomically proportional (~148 px) with real knuckle curve!
-  const kBase = [thumbTip[0] + 132, thumbTip[1] + 58];
-  const palmCenter = [kBase[0] + 72, kBase[1] + 64];
+  // Right hand: thumb, ball of the thumb (thenar eminence) and wrist as ONE outline running continuously into sleeve cuff at bottom-right picture edge
+  // No crossing line at any joint, no thumb wrinkles, no blue line under thumb
+  const wristAnchor = [1042, Math.max(thumbTip[1] + 245, 1605)];
+  const wDx = wristAnchor[0] - thumbTip[0], wDy = wristAnchor[1] - thumbTip[1];
+  const wDist = Math.hypot(wDx, wDy) || 340;
+  // Natural thumb length (~142 px) from thumb knuckle base to tip, angling gently up-left from wrist
+  const thLen = Math.min(148, wDist * 0.40);
+  const kBase = [thumbTip[0] + (wDx / wDist) * thLen, thumbTip[1] + (wDy / wDist) * thLen * 0.72];
   const dx = thumbTip[0] - kBase[0], dy = thumbTip[1] - kBase[1];
-  const dist = Math.hypot(dx, dy) || 144;
+  const dist = Math.hypot(dx, dy) || 140;
   const ang = Math.atan2(dy, dx);
-  const ux = Math.cos(ang), uy = Math.sin(ang), nx = -uy, ny = ux;
-  const pt = (along, side) => [kBase[0] + ux * along + nx * side, kBase[1] + uy * along + ny * side];
-  const tW = 35;
+  const ux = Math.cos(ang), uy = Math.sin(ang);
+  let upx = uy, upy = -ux;
+  if (upy > 0) { upx = -upx; upy = -upy; }
+  const pt = (along, up) => [kBase[0] + ux * along + upx * up, kBase[1] + uy * along + upy * up];
+  const tW = 34;
 
-  // Soft cast shadow on the photo glass beneath thumb and thenar pad
+  // Soft cast shadow on the photo glass beneath thumb & thenar pad
   const shPoly = curve([
-    [kBase[0] + 30, kBase[1] + 85],
-    [pt(dist * 0.45, -tW * 0.85)[0] + 10, pt(dist * 0.45, -tW * 0.85)[1] + 18],
-    [pt(dist + 18, 4)[0] + 10, pt(dist + 18, 4)[1] + 18],
-    [pt(dist * 0.52, tW * 1.1)[0] + 12, pt(dist * 0.52, tW * 1.1)[1] + 20],
+    [wristAnchor[0] - 52, wristAnchor[1] + 24],
+    [pt(dist * 0.36, -tW * 1.18)[0] + 10, pt(dist * 0.36, -tW * 1.18)[1] + 18],
+    [pt(dist + 16, -4)[0] + 10, pt(dist + 16, -4)[1] + 16],
+    [pt(dist * 0.55, tW * 0.85)[0] + 10, pt(dist * 0.55, tW * 0.85)[1] + 16],
   ], true);
 
-  // Curved anatomical thumb + thenar pad merging smoothly into palm & wrist exiting bottom-right
+  // Single unified contour: upper wrist -> outer edge of hand -> upper thumb -> thumb tip -> lower thumb -> gently curved ball of thumb -> tapered wrist
+  const cuffTop = [wristAnchor[0] + 58, wristAnchor[1] - 66];
+  const cuffBot = [wristAnchor[0] - 68, wristAnchor[1] + 72];
+  const thenarMid = [lerp(kBase[0], cuffBot[0], 0.36) - 34, lerp(kBase[1], cuffBot[1], 0.36) + 52];
+  const thenarLow = [lerp(kBase[0], cuffBot[0], 0.72) - 22, lerp(kBase[1], cuffBot[1], 0.72) + 32];
   const handPoly = curve([
-    [palmCenter[0] + 240, palmCenter[1] + 180],
-    [palmCenter[0] + 110, palmCenter[1] - 78],
-    [kBase[0] + 38, kBase[1] - 58],
-    pt(dist * 0.32, -tW * 0.96),
-    pt(dist * 0.68, -tW * 0.82),
-    pt(dist + 18, -tW * 0.34),
-    pt(dist + 22, tW * 0.24),
-    pt(dist * 0.72, tW * 0.78),
-    pt(dist * 0.34, tW * 1.05),
-    [kBase[0] - 8, kBase[1] + 68],
-    [palmCenter[0] + 16, palmCenter[1] + 138],
-    [palmCenter[0] + 175, palmCenter[1] + 280],
+    [cuffTop[0] + 95, cuffTop[1] + 85],
+    cuffTop,
+    [lerp(kBase[0], cuffTop[0], 0.60) + 20, lerp(kBase[1], cuffTop[1], 0.60) - 44],
+    pt(-dist * 0.24, tW * 1.52), // knuckle
+    pt(dist * 0.16, tW * 0.92),
+    pt(dist * 0.62, tW * 1.02),
+    pt(dist + 6, tW * 0.72),
+    pt(dist + 20, tW * 0.02),
+    pt(dist + 4, -tW * 0.70),
+    pt(dist * 0.58, -tW * 0.98),
+    pt(dist * 0.14, -tW * 0.90),
+    pt(-dist * 0.26, -tW * 1.75), // ball of the thumb
+    pt(-dist * 0.78, -tW * 2.35),
+    [cuffBot[0] - 6, cuffBot[1] - 34],
+    cuffBot,
+    [cuffBot[0] + 125, cuffBot[1] + 160],
   ], true);
+  const creases = line(curve([pt(dist * 0.42, tW * 0.72), pt(dist * 0.38, tW * 0.18), pt(dist * 0.42, -tW * 0.30)], false), skinS, 3.2, 0.800)
+    + line(curve([pt(dist * 0.32, tW * 0.62), pt(dist * 0.29, tW * 0.20), pt(dist * 0.32, -tW * 0.16)], false), skinS, 2.6, 0.600)
+    + line(curve([pt(-dist * 0.02, -tW * 0.72), pt(-dist * 0.26, -tW * 0.62), pt(-dist * 0.62, -tW * 0.95)], false), skinS, 3.6, 0.700);
+
+  // Soft interior shading along lower edge of ball of thumb (no crossing line)
+  const lowerShade = curve([
+    cuffBot,
+    pt(-dist * 0.78, -tW * 2.20),
+    pt(-dist * 0.26, -tW * 1.62),
+    pt(dist * 0.14, -tW * 0.80),
+    pt(dist * 0.62, -tW * 0.86),
+    pt(dist * 0.30, -tW * 0.42),
+    pt(-dist * 0.24, -tW * 0.95),
+    pt(-dist * 0.70, -tW * 1.45),
+    [cuffBot[0] + 45, cuffBot[1] - 28],
+  ], true);
+
   const nailPoly = curve([
-    pt(dist - 22, -tW * 0.5),
-    pt(dist + 11, -tW * 0.34),
-    pt(dist + 15, tW * 0.2),
-    pt(dist - 19, tW * 0.38),
-    pt(dist - 28, -tW * 0.06),
+    pt(dist - 30, tW * 0.66), pt(dist - 4, tW * 0.66), pt(dist + 13, tW * 0.22), pt(dist + 4, -tW * 0.22), pt(dist - 28, -tW * 0.20), pt(dist - 38, tW * 0.22),
   ], true);
-  const lunula = curve([pt(dist - 22, -tW * 0.28), pt(dist - 14, -tW * 0.04), pt(dist - 20, tW * 0.2)], false);
-  const knuck1 = curve([pt(dist * 0.48, -tW * 0.54), pt(dist * 0.53, 0), pt(dist * 0.46, tW * 0.5)], false);
-  const knuck2 = curve([pt(dist * 0.39, -tW * 0.44), pt(dist * 0.43, 0), pt(dist * 0.38, tW * 0.42)], false);
-  const thenarCrease = curve([[kBase[0] + 18, kBase[1] + 20], [kBase[0] + 54, kBase[1] + 64], [palmCenter[0] + 45, palmCenter[1] + 108]], false);
-  const thumbRim = curve([pt(dist * 0.14, -tW * 0.86), pt(dist * 0.62, -tW * 0.74), pt(dist + 8, -tW * 0.3)], false);
+  const lunula = curve([pt(dist - 27, tW * 0.52), pt(dist - 21, tW * 0.22), pt(dist - 26, -tW * 0.08)], false);
+
+  // Sleeve cuff anchored right at the bottom-right picture edge (x=1080, y=1920)
   const cuffPoly = curve([
-    [palmCenter[0] + 130, palmCenter[1] + 85],
-    [palmCenter[0] + 340, palmCenter[1] + 145],
-    [palmCenter[0] + 320, palmCenter[1] + 390],
-    [palmCenter[0] + 105, palmCenter[1] + 295],
+    [cuffTop[0] - 8, cuffTop[1] - 12],
+    [cuffTop[0] + 220, cuffTop[1] + 115],
+    [cuffBot[0] + 270, cuffBot[1] + 320],
+    [cuffBot[0] - 14, cuffBot[1] + 16],
   ], true);
+  const cuffHem = `M${r1(cuffTop[0] + 24)},${r1(cuffTop[1] + 18)}Q${r1(wristAnchor[0] + 24)},${r1(wristAnchor[1] + 22)} ${r1(cuffBot[0] + 22)},${r1(cuffBot[1] + 30)}`;
 
   const defs = `<defs>`
     + `<linearGradient id="${gL}" x1="-100" y1="0" x2="100" y2="180" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="${skinL}"/><stop offset="55%" stop-color="${skinF}"/><stop offset="100%" stop-color="${skinS}"/></linearGradient>`
-    + `<linearGradient id="${gR}" x1="${r1(palmCenter[0])}" y1="${r1(palmCenter[1] + 80)}" x2="${r1(thumbTip[0])}" y2="${r1(thumbTip[1] - 30)}" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="${skinS}"/><stop offset="52%" stop-color="${skinF}"/><stop offset="100%" stop-color="${skinL}"/></linearGradient>`
-    + `<linearGradient id="${gP}" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${shF}"/><stop offset="100%" stop-color="${shS}"/></linearGradient>`
+    + `<linearGradient id="${gR}" x1="${r1(wristAnchor[0] - 30)}" y1="${r1(wristAnchor[1] + 40)}" x2="${r1(thumbTip[0])}" y2="${r1(thumbTip[1] - 20)}" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="${skinS}"/><stop offset="52%" stop-color="${skinF}"/><stop offset="100%" stop-color="${skinL}"/></linearGradient>`
+    + `<linearGradient id="${gP}" x1="${r1(cuffTop[0])}" y1="${r1(cuffTop[1])}" x2="${r1(cuffBot[0] + 160)}" y2="${r1(cuffBot[1] + 180)}" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="${shF}"/><stop offset="58%" stop-color="${shM}"/><stop offset="100%" stop-color="${shS}"/></linearGradient>`
     + `</defs>`;
 
-  const rightHand = fill(shPoly, "#12080e", 0.38)
+  const rightHand = fill(shPoly, "#12080e", 0.360)
     + `<path d="${handPoly}" fill="url(#${gR})" stroke="${ink}" stroke-width="4.8" stroke-linejoin="round"/>`
-    + `<path d="${nailPoly}" fill="#e2beb0" stroke="${ink}" stroke-width="2.3" stroke-linejoin="round"/>`
-    + line(lunula, "#f5dcd0", 2.2, 0.72)
-    + line(knuck1, skinS, 4.0, 0.72) + line(knuck2, ink, 1.8, 0.42)
-    + line(thenarCrease, skinS, 5.2, 0.62)
-    + line(thumbRim, rim, 3.8, r3(0.45 * tvA))
-    + `<path d="${cuffPoly}" fill="url(#${gP})" stroke="${ink}" stroke-width="5.2" stroke-linejoin="round"/>`;
+    + fill(lowerShade, skinS, 0.420)
+    + creases
+    + `<path d="${nailPoly}" fill="#c8aba0" stroke="${ink}" stroke-width="2.2" stroke-linejoin="round"/>`
+    + line(lunula, "#dec6bc", 2.0, 0.650)
+    + `<path d="${cuffPoly}" fill="url(#${gP})" stroke="${ink}" stroke-width="5.2" stroke-linejoin="round"/>`
+    + line(cuffHem, shS, 4.5, 0.550);
 
   return defs + leftHand + rightHand;
 }
@@ -530,33 +591,46 @@ function drawShot10(t, x) {
   const stAt = x.mark("stop10");
   const tvA = tvFlicker(t);
 
-  // Continuous wipe & thumb trajectory across A and B (zero jump at border)
+  // Continuous dust wipe across A and into B, finishing at stop10
   const wipe = t < thAt
     ? lerp(0.54, 0.58, sm(x.t0, thAt, t))
     : lerp(0.58, 1.0, sm(thAt, stAt, t));
 
-  // Handheld frame sway freezes into shock at stop10
-  const still = sm(stAt - 0.12, stAt + 0.08, t);
-  const tremor = still * 1.1 * Math.sin(t * 38) * Math.exp(-Math.max(0, t - stAt) * 1.8);
-  const px = 540 + (1 - still) * 3.5 * Math.sin(t * 1.2) + tremor;
+  // Handheld frame sway stops dead at stop10
+  const still = sm(stAt - 0.10, stAt, t);
+  const px = 540 + (1 - still) * 3.5 * Math.sin(t * 1.2);
   const py = 1075 + (1 - still) * 4.5 * Math.cos(t * 1.5);
   const rot = -1.2 + (1 - still) * 0.45 * Math.sin(t * 1.35);
 
   const P = PR.photo({ x: px, y: py, w: 940, wipe, rot });
 
-  // Guide thumb tip seamlessly from P.at.thumbAt onto the emerald bouquet ribbon by stop10
-  const ribTarget = [P.at.bow[0] + 16, P.at.bow[1] + 44];
-  const toRib = sm(stAt - 0.36, stAt, t);
-  const thumbTip = [
-    lerp(P.at.thumbAt[0], ribTarget[0], toRib) + tremor * 1.2,
-    lerp(P.at.thumbAt[1], ribTarget[1], toRib),
-  ];
+  // Thumb NEVER covers her bare neck (~706,1004), her face, or Jack's face:
+  // In A: wipes gently below her bare neck toward top of bouquet bow;
+  // In B: slides slowly down the long green ribbon end and stops dead at stop10.
+  const bStart = isB ? x.f0 : x.f1;
+  const ribStart = [P.at.bow[0] + 16, P.at.bow[1] + 8];
+  const ribStop = [P.at.bow[0] + 14, P.at.bow[1] + 96];
+  let thumbTip;
+  if (t < bStart) {
+    const uPre = sm(x.t0, thAt, t);
+    const uA = sm(thAt, bStart, t);
+    const pStart = [lerp(846, 826, uPre), lerp(1196, 1212, uPre)];
+    const ctrlA = [780, 1295];
+    thumbTip = [
+      (1 - uA) * (1 - uA) * pStart[0] + 2 * (1 - uA) * uA * ctrlA[0] + uA * uA * ribStart[0],
+      (1 - uA) * (1 - uA) * pStart[1] + 2 * (1 - uA) * uA * ctrlA[1] + uA * uA * ribStart[1],
+    ];
+  } else {
+    const uLin = clamp((t - bStart) / Math.max(0.05, stAt - bStart));
+    const uRib = lerp(uLin, sm(0, 1, uLin), 0.35);
+    thumbTip = mix2(ribStart, ribStop, uRib);
+  }
 
   // Dark interior behind the handheld frame
   const R = RM.room("mirrorNear", { t });
-  const bg = R.back + `<rect x="-320" y="-320" width="1720" height="2560" fill="#0c060c" opacity="0.72"/>`;
+  const bg = R.back + `<rect x="-320" y="-320" width="1720" height="2560" fill="#0c060c" opacity="0.720"/>`;
 
-  const photoScene = bg + frameHandsBack(px, py, rot, 940) + P.svg + frameHandsFront(px, py, rot, 940, thumbTip, tvA) + R.light;
+  const photoScene = bg + frameHandsBack(px, py, rot, 940) + P.svg + frameHandsFront(px, py, rot, 940, thumbTip) + R.light;
 
   if (!isB) {
     const cam = { s: lerp(1, 1.05, sm(0, dF, sF)), cx: 650, cy: 1080, moves: true };
@@ -564,10 +638,12 @@ function drawShot10(t, x) {
     return wrapCam(cam, photoScene);
   }
 
-  // Framing B: push 2.2x to the bouquet & long green ribbon running straight down out of the picture
-  const zB = lerp(2.20, 2.34, sm(0, dF, sF));
-  const fx = P.at.bow[0] + 6, fy = P.at.bow[1] - 155;
-  const cam = { s: zB, cx: fx, cy: fy, tx: 540 - fx, ty: 1185 - fy, moves: true, s0: 2.20, fx0: fx, fy0: fy };
+  // Framing B: picture glides 5.5% nearer toward her bare neck (~706,1004) across 27.4..28.9, eyes well below caption zone (170..330), thumb stopped dead on long ribbon end at stop10
+  const uCam = clamp(sF / Math.max(0.1, dF));
+  const zB = lerp(2.06, 2.22, uCam);
+  const fx = lerp(P.at.bow[0] + 12, P.at.bow[0] + 30, uCam);
+  const fy = lerp(P.at.bow[1] - 175, P.at.bow[1] - 208, uCam);
+  const cam = { s: zB, cx: fx, cy: fy, tx: 540 - fx, ty: 1195 - fy, moves: true, s0: 2.06, fx0: P.at.bow[0] + 12, fy0: P.at.bow[1] - 175 };
   setFinish(x, cam, L_TV, tvA * 0.48);
   return wrapCam(cam, photoScene);
 }
@@ -667,20 +743,20 @@ function drawShot11(t, x) {
     return wrapCam(cam, R.back + n.back + n.front + n.head + n.hands + fgJack + R.light);
   }
 
-  // Framing B: starts at -30, hand comes from below & catches cheek at -38, head sinks 3 deg into hand, tear runs over nose straight down, Jack backs away 60 px
-  const CHEEK_R = [314, 912];
+  // Framing B: starts at -30, hand rises smoothly from below chin in "cheek" pose over 9 pictures (no jump at catch11), head sinks 3 deg into hand, tear runs over nose straight down, Jack backs away 60 px
+  const CHEEK_R = [310.9, 879.5];
   const tearRun = sm(caQ + 0.1, x.d - 0.18, q);
   const wetU = sm(bQ, caQ + 0.35, q);
 
   const nellStateB = (qq, withPast = false) => {
     const br = Math.sin(qq * 2.0) * (1 - 0.45 * sm(caQ + 0.2, caQ + 0.9, qq));
-    const hU = sm(bQ, caQ, qq);
-    let handR = null;
-    if (hU >= 0.96) {
+    const lin = clamp((qq - bQ) / Math.max(8 / 30, caQ - bQ));
+    const hU = lerp(lin, sm(0, 1, lin), 0.20);
+    let handR;
+    if (hU >= 0.995) {
       handR = { pose: "cheek" };
-    } else if (hU > 0.01) {
-      const arc = Math.sin(hU * Math.PI);
-      handR = { at: [lerp(245, CHEEK_R[0], hU) - 24 * arc, lerp(1860, CHEEK_R[1], hU)], pose: "cup" };
+    } else {
+      handR = { at: [lerp(322, CHEEK_R[0], hU), lerp(1055, CHEEK_R[1] - 6 * br, hU)], pose: "cheek" };
     }
     const o = {
       x: 612 + 2 * bodySwayAt(qq),

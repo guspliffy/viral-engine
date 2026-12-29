@@ -27,3 +27,4 @@ intended S27 ARM_POP nell.R#0 60.06 at a limit of 60: the first pull at his tie,
 intended S30 HAND_EDGE jack.L#1 his own hands seen with his own eyes: forearm leaves the picture at the lower right
 intended S25 ARM_SHORT * arms bent over his collar, clean from sleeve to hand
 intended S26 ARM_SHORT nell.L#0 1.9 at a limit of 1.9, arm bent at her own knot
+intended S05 ARM_SHORT * fists together in front of the breast, forearms come towards us
