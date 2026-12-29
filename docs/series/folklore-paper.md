@@ -1,4 +1,4 @@
-# Building paper: folklore channel (v8, 28 Dec 2026)
+# Building paper: folklore channel (v9, 29 Dec 2026)
 
 The one paper a folklore video is built from, with the run card of its thread (`docs/rules/cards/README.md`). It
 replaces every older rule line for folklore (the old texts are in `docs/archive/`, never read for a video).
@@ -41,6 +41,8 @@ started with. A finding that would also help crime (limbs, props, cuts, light, c
   morning or a "she's gone" keeps the danger in the SAME shot, seen or heard; no black, no white-out, no closing line.
 - Image ladder: 8-10 signature images (hooking or touching) with one moment worth sending; the strongest 2-3 in the
   first 10 s, one just before every point viewers could get bored. A title line a stranger can picture.
+- The film stops on its last picture (Jonny, 29 Dec 2026: viewers left in the black last second of Pesta): no black shot,
+  no fade to black, no empty tail. The last move or word is the end; the last sound rings out under that picture.
 - Ending: fast, on the payoff, inside the same story, a bit unexpected; no turn to another time or place, no "you"
   moment, no epilogue. Someone who doesn't know the story can say what it means (`docs/templates/STRANGER-CHECK.md`).
 - Lock: a fresh reviewer (not the writer) runs the swipe-risk pass on this section (`docs/templates/SWIPE-REVIEW.md`);

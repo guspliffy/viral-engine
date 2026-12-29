@@ -66,7 +66,17 @@ const F = {
   },
 };
 
+// G: the last 0.5 s is one black rect (END_BLANK); H: the same film stopped on its last picture, I: a single painted plate is a picture (clean)
+const still = { LINES: [], LINE: {}, FPS: 10, probe: () => ({ shot: "a", faces: [], props: [], caption: null, captionLine: null }) };
+const PIC = `<svg><defs><path d="M0 0"/></defs><rect/><path d="M1 1"/></svg>`, BLACK = `<svg><defs><path d="M0 0"/></defs><rect fill="#000"/></svg>`;
+const G = { ...still, DUR: 4, draw: (t) => (t < 3.5 - 1e-9 ? PIC : BLACK) };
+const H = { ...still, DUR: 3.5, draw: G.draw };
+const I = { ...still, DUR: 4, draw: () => `<svg><image href="x"/></svg>` };
+
 const want = {
+  G: ["END_BLANK end"],
+  H: [],
+  I: [],
   F: ["CAPTION_TORN L1"],
   A: ["CAPTION_FACE pal", "HOLDER_SWITCH paw", "FACE_EDGE hero", "COUNT_BACK paw"],
   B: [],
@@ -75,11 +85,11 @@ const want = {
   E: ["CAPTION_TAIL L1"],
 };
 let bad = 0;
-for (const [name, S] of Object.entries({ A, B, C, D, E, F })) {
+for (const [name, S] of Object.entries({ A, B, C, D, E, F, G, H, I })) {
   const r = checkScene(S, { fps: 10 }), got = r.findings.map((f) => `${f.kind} ${f.id}`);
   const ok = got.length === want[name].length && got.every((g, i) => g === want[name][i]);
   console.log(`--- scene ${name}: ${ok ? "ok" : "MISMATCH"}\n${report(r, name).text}`);
   if (!ok) { bad++; console.log(`  wanted: ${want[name].join(", ") || "(none)"}\n  got:    ${got.join(", ") || "(none)"}`); }
 }
-console.log(bad ? `framecheck selftest: ${bad} scene(s) differ` : "framecheck selftest: all 6 scenes as expected");
+console.log(bad ? `framecheck selftest: ${bad} scene(s) differ` : "framecheck selftest: all 9 scenes as expected");
 process.exit(bad ? 1 : 0);
