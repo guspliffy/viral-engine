@@ -108,7 +108,7 @@ The first look we found: the dancing plague test and Hinterkaifeck (29 Nov). Ref
 - Realistic sounds only; ambience ~0.06 under a voice; -14 LUFS, peak at or below -1 dBTP, lines 6 dB+ over the rest
   in the phone band.
 - Voices: narrator on nearly every scene, read 15 % faster, clean (denoised), one tone per character; never two at
-  once; never cut except in measured silence. Claude can't hear: Jonny judges sound at the `qa/risky.mjs` times.
+  once; never cut except in measured silence. Claude can't hear: Gemini listens before the render (`tools/filmcheck/README.md`), Jonny judges sound at the `qa/risky.mjs` times.
 - Captions: upper third (y ~200-640), never over a face, word by word in the fixed layout of a 2-4 word phrase,
   timed from the FINAL voice files. No call to action, no cast names on screen, no freeze, no reaction symbols.
 
