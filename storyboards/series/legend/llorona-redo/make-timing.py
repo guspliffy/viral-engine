@@ -41,7 +41,7 @@ S = [
  (29, "LEAVES", "last", 4.0, .5, [("L32", .2)], [("A", 0), ("B", w("L32", 5)), ("C", w("L32", 8, .1))]),
  (30, "THERE", "gold", 2.6, .35, [("L33", .3)], [("A", 0), ("B", w("L33", 1))]),
  (31, "NOTHIM", "gold", 3.0, .5, [("L34", .3)], [("A", 0), ("B", w("L34", 2))]),
- (32, "HISHAND", "gold", 5.0, .55, [("L35", .1), ("L36", .75)], [("A", 0), ("B", w("L35", 4)), ("C", ("after", "L35", .12))])]
+ (32, "HISHAND", "gold", 5.0, .55, [("L35", .1), ("L36", .75)], [("A", 0), ("B", w("L35", 4, -.12)), ("C", ("after", "L35", .3))])]
 F = lambda t: round(round(t * 30) / 30, 4)
 lines = {l[0]: l for l in json.load(open(HERE + "/lines.json"))["lines"]}
 def take(i):   # -> dur, voiced runs, words (all relative to the take's start)
