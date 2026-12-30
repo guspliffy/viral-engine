@@ -141,13 +141,20 @@ s.end()
 s = Seg("18 one thin note", z + .1, -30, S(19, -.15), damp=.7, pres=.2); s.note("gls", "F5", z + .1, S(19) - z, g=.4, swell=(1, .4), att=.4, rel=.6); s.note("vns", "B5", z + .3, S(19) - z - .4, g=.2, att=.6, rel=.8); s.end()
 # ==== 19, 20, 21: NOTHING but rain.  22: the tune very quietly, once; its last note falls on "Yes"; then nothing (23)
 q = (V0("L24") - .05 - Q["doubt22"] - .25) / 5; cradle("22 cradle", Q["doubt22"] + .25, q, Q["push22"] + .35, -29, low=False, damp=.5)
-# ==== 24: leaves: the harp opens up, warm bows, a breath of spring; when she invites Mama, the bass goes a half step down and stays
-a = S(24); b = TJ["lines"]["L25"]["voiced"][-1][0]; s = Seg("24 leaves", a, -21, S(25), damp=.08, pres=.3)
-for k, n in enumerate(("E3", "B3", "E4", "G4", "B4", "E5", "G5", "F#5")): hp(s, n, a + .02 + .11 * k, .5)
-for i, n, g in (("vcs", "E2", .5), ("vas", "B3", .3), ("vns", "G4", .28), ("vns", "E5", .2)): bows(s, i, n, a, Q["spit24"] - .05, 1.5, g, lo=.5, att=.3)
-for k, n in enumerate(TUNE): hp(s, midi(n) + 12, Q["spit24"] + .1 + .19 * k, .45)
-for i, n, g in (("cbs", "D#2", .6), ("vcs", "D#3", .4), ("vas", "B3", .25), ("vas", "G3", .25)): bows(s, i, n, b - .1, S(25), 1.4, g, lo=.6, g1=g * 1.4)
+# ==== 24 (ending A): snow: one cold high note over a low one, nothing opens.  B: they carry her: a slow funeral step, two a second; it breaks off when he stumbles.  C: the apple: her four notes, bare; the bass goes a half step down and stays until the knocks
+a, z, e = S(24), FR(24, "B"), S(30); s = Seg("24 snow", a, -27, z + .3, damp=.2, pres=.3); bows(s, "vns", "B5", a, z + .2, 1.6, .22, att=.4); bows(s, "vas", "E4", a, z + .2, 1.6, .28, att=.3); bows(s, "vcs", "E2", a, z + .2, 1.6, .4, att=.3); hp(s, "E5", a + .5, .35); hp(s, "B4", a + 1.3, .3); s.end()
+b = Q["trip24"]; s = Seg("24 carried", z, -20, b + .05, damp=.02, stem="pulse", pres=.6); k = 0; t = np.ceil(z * 2) / 2
+while t < b - .1: s.drum(hc.TIMP % (2, "v4") if k % 2 == 0 else hc.BD % "mp_1", t, (.5, .3)[k % 2], dur=.9, fade=.3); s.note("cbs", ("E2", "E2", "F2", "E2")[k % 4], t, .4, g=.6, att=.01, rel=.15); t += .5; k += 1
+bows(s, "vcs", "E3", z, b, 1.0, .5, bend=1); bows(s, "vas", "B3", z, b, 1.0, .4); s.end(); blow("24 he stumbles", b + .1, FR(24, "C"), -19, ("E1", "F1"), ("B4", "F5"), big=.8)
+c = FR(24, "C"); s = Seg("24 the apple", c, -26, e, damp=.02, pres=.3)
+for k, n in enumerate(TUNE): hp(s, midi(n) + 12, Q["spit24"] + .1 + .3 * k, .5)
+for i, n, g in (("cbs", "D#2", .5), ("vcs", "D#3", .35), ("vas", "B3", .2)): bows(s, i, n, Q["spit24"] + .5, e, 1.4, g, lo=.4, g1=g * 1.7, att=.5)
 s.end()
+# ==== 30: as 13: only knocks; a low bow under the bar; the door; then her own cradle tune, because now SHE says it kindly
+a, z = Q["bar30"][0], Q["open30"]; s = Seg("30 the bar", a, -28, z, damp=.02, pres=.8); bows(s, "vcs", "E2", a, z, 1.2, .3, g1=.7); s.end()
+blow("30 the face", z + .28, FR(30, "C"), -17.5, ("D#1", "E1"), ("A4", "A#4", "E5"))
+s = Seg("30 she stands there", z + .3, -23, S(25), damp=.02, pres=.7); bows(s, "vc", "E3", z + .3, S(25), 1.4, .45, bend=1); bows(s, "vc", "F2", z + .5, S(25), 1.4, .4); s.end()
+cradle("30 cradle", FR(30, "C") + .1, .27, S(25), -26, low=False, damp=.02)
 # ==== 25: a slow procession: timpani, low brass, one half step; it swells into the dance
 a, z = S(25), S(26); s = Seg("25 procession", a, -17, z, damp=.012, stem="pulse", pres=.7); n = 5
 for k in range(n): t = a + k * (z - a) / n; s.drum(hc.TIMP % (2, "v4"), t, .5 + .08 * k, dur=1.2, fade=.3); s.drum(hc.BD % "mp_1", t, .4, dur=1., fade=.2)

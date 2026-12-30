@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-# Snow White: timing (1x board clock; posted = 1x / 1.08), from Rozafa's. Shots are laid one after the other: a shot lasts max(MIN, its lines + tail). Voice takes come from SRC (vo/Lxx.wav + .words.json);
+# Snow White: timing (1x board clock; posted = 1x / 1.08), from Rozafa's. Shots are laid one after the other (30 = her own door, between 24 and 25): a shot lasts max(MIN, its lines + tail). Voice takes come from SRC (vo/Lxx.wav + .words.json);
 # a missing take is guessed from its text ("draft": true). Pauses inside a take are cut to GAP. Writes tightened wavs + words to out/legend-sw/vo and timing.json (shots, framings, lines, cues).
 import json, os, wave, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../..")
 SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-legend/snow-white/vo"; OUT = ROOT + "/out/legend-sw/vo"; os.makedirs(OUT, exist_ok=True)
-GAP = {"L11": [0.32], "L16": [0.3], "L18": [0.28], "L22": [0.3], "L25": [0.3], "L27": [0.3, 0.42]}
+GAP = {"L11": [0.32], "L16": [0.3], "L18": [0.28], "L22": [0.3], "L25": [0.28], "L27": [0.3], "L34": [0.3]}
 # shot: (n, view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, d) | ("line", line, d) | ("after", line, s))])
 S = [
  (1, "C1", "candle", 1.9, .15, [("L01", .06)], [("A", 0)]),
@@ -31,9 +31,10 @@ S = [
  (21, "HAND", "rain", 5.6, .8, [("L21", .45), ("L22", 1.6)], [("A", 0), ("B", ("line", "L22", -.12))]),
  (22, "ASK", "rain", 6.0, 1.1, [("L23", .35), ("L24", 1.75)], [("A", 0), ("B", ("after", "L23", .3)), ("C", ("after", "L24", .18))]),
  (23, "FINGER", "rain", 2.45, 0, [], [("A", 0)]),
- (24, "GLASS", "autumn", 4.6, .4, [("L25", -.2)], [("A", 0), ("B", ("word", "L25", 4, -.1))]),
- (25, "SHOES", "coals", 3.8, .7, [("L26", .5)], [("A", 0)]),
- (26, "DANCE", "coals", 6.0, .55, [("L27", .15)], [("A", 0), ("B", ("word", "L27", 12, -.12))]),
+ (24, "GLASS", "autumn", 6.0, 1.25, [("L25", -.2), ("L31", .22)], [("A", 0), ("B", ("word", "L25", 8, -.12)), ("C", ("word", "L31", 4, -.05))]),
+ (30, "HERDOOR", "ice", 4.6, .4, [("L32", 1.05), ("L33", .75)], [("A", 0), ("B", ("word", "L32", 3, -.1)), ("C", ("line", "L33", -.28))]),
+ (25, "SHOES", "coals", 2.9, .75, [("L26", .5)], [("A", 0)]),
+ (26, "DANCE", "coals", 8.0, .55, [("L27", .15), ("L34", .5)], [("A", 0), ("C", ("word", "L27", 10, -.1)), ("B", ("line", "L34", -.3))]),
  (27, "MIRROR", "ice", 3.2, .6, [("L28", .25)], [("A", 0)]),
  (28, "C1", "candle", 2.4, .35, [("L29", .7)], [("A", 0)]),
  (29, "C1", "candle", 3.4, 1.25, [("L30", .55)], [("A", 0)])]
@@ -97,7 +98,7 @@ END = t0
 T0 = {q["shot"]: q["t0"] for q in sh}; T1 = {q["shot"]: q["t1"] for q in sh}; f0 = lambda n, name: next(q[1] for s_ in sh if s_["shot"] == n for q in s_["framings"] if q[0] == name); wd = lambda i, n: L[i]["words"][n][1]; vo = lambda i: L[i]["voEnd"]
 # CUES: one list for picture and sound (board seconds)
 fr = f0; A = lambda n: T0[n]; we = lambda i, n: L[i]["words"][n][2]
-cues = dict(pull1=[A(1) + .02, A(1) + .62, A(1) + 1.2], pull3=L["L03"]["at"] + .7, off5=A(5) + .04, pull5=A(5) + 1.15, boots6=[A(6), T1[6]], gasp7=A(7) + .12, bar8=A(8) + .75, peel9=[A(9) + .35, A(9) + 1.3], palm10=vo("L10") - .05, nod11=A(11) + 1.3, cup12=[A(12) + .72, A(12) + 1.3], knock13=[A(13) + .08, A(13) + .33, A(13) + .58], bar13=[wd("L13", 1), vo("L13") + .15], open13=fr(13, "B") + .05, comb14=[A(14), vo("L14") + .2], push15=A(15) + .36, cup15=[fr(15, "B"), fr(15, "B") + .55], eyes15=fr(15, "B") + .9, fire16=A(16) + .74, nail17=[A(17) + .15, A(17) + .62, A(17) + 1.1, A(17) + 1.58], out17=fr(17, "B") + .6, cut18=L["L19"]["at"] - .28, bite18=wd("L19", 5) - .17, crack20=[A(20) + .55, A(20) + 1.85], slide21=vo("L21") + .1, wipe21=L["L22"]["at"] - .1, doubt22=fr(22, "B"), push22=fr(22, "C") + .2, bite23=A(23) + .02, tug23=[A(23) + .62, A(23) + 1.3], roll23=A(23) + 1.5, wipe24=A(24) + .55, spit24=fr(24, "B") + .5, shoe25=A(25) + .4, dance26=[A(26), fr(26, "B")], palm27=vo("L28") - .1, pull28=[A(28) + .05, A(28) + .7], wind29=[L["L30"]["at"] + .7, vo("L30") + .25], END=END)
+cues = dict(pull1=[A(1) + .02, A(1) + .62, A(1) + 1.2], pull3=L["L03"]["at"] + .7, off5=A(5) + .04, pull5=A(5) + 1.15, boots6=[A(6), T1[6]], gasp7=A(7) + .12, bar8=A(8) + .75, peel9=[A(9) + .35, A(9) + 1.3], palm10=vo("L10") - .05, nod11=A(11) + 1.3, cup12=[A(12) + .72, A(12) + 1.3], knock13=[A(13) + .08, A(13) + .33, A(13) + .58], bar13=[wd("L13", 1), vo("L13") + .15], open13=fr(13, "B") + .05, comb14=[A(14), vo("L14") + .2], push15=A(15) + .36, cup15=[fr(15, "B"), fr(15, "B") + .55], eyes15=fr(15, "B") + .9, fire16=A(16) + .74, nail17=[A(17) + .15, A(17) + .62, A(17) + 1.1, A(17) + 1.58], out17=fr(17, "B") + .6, cut18=L["L19"]["at"] - .28, bite18=wd("L19", 5) - .17, crack20=[A(20) + .55, A(20) + 1.85], slide21=vo("L21") + .1, wipe21=L["L22"]["at"] - .1, doubt22=fr(22, "B"), push22=fr(22, "C") + .2, bite23=A(23) + .02, tug23=[A(23) + .62, A(23) + 1.3], roll23=A(23) + 1.5, wipe24=A(24) + .55, spit24=fr(24, "C") + .5, carry24=fr(24, "B"), trip24=wd("L31", 3) + .04, knock30=[A(30) + .08, A(30) + .33, A(30) + .58], bar30=[fr(30, "B") - .75, fr(30, "B") - .1], open30=fr(30, "B") + .03, piece30=fr(30, "C"), shoe25=A(25) + .4, dance26=[A(26), fr(26, "B")], palm27=vo("L28") - .1, pull28=[A(28) + .05, A(28) + .7], wind29=[L["L30"]["at"] + .7, vo("L30") + .25], END=END)
 cues = {k: [round(x, 3) for x in v] if isinstance(v, list) else round(v, 3) for k, v in cues.items()}
 json.dump(dict(_about="1x board clock; posted = 1x / 1.08. make-timing.py. Tightened takes in out/legend-sw/vo. Lines listed in draft have no voice yet: guessed.", draft=draft, end=END, cues=cues, shots=sh, lines=L), open(HERE + "/timing.json", "w"), indent=1, ensure_ascii=False)
 print("end", END, "posted", round(END/1.08, 2), "draft lines", len(draft)); print(" ".join(f"{q['shot']}:{q['t0']}({round(q['t1']-q['t0'],2)})" for q in sh))

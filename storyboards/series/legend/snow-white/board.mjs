@@ -15,7 +15,7 @@ const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
-const BREAKS = { "L01": "Snow White|let her killer in.", "L02": "Three times.", "L03": "Breathe out,|my treasure.", "L04": "Your hands|are so soft.", "L05": "The seven dwarfs|came just in time.", "L06": "Who did this?", "L07": "Nobody.", "L08": "Don't open|that door again.|Promise me.", "L09": "Who is|the most beautiful?", "L10": "You were.|Now it's|Snow White.", "L11": "The next evening,|her guard fell asleep.|Snow White|didn't wake him.", "L12": "She was|expecting someone.", "L13": "I'm not allowed|to open.", "L14": "Do you have|a little girl?", "L15": "Not anymore.", "L16": "Poison!|Why do you keep|letting her in?", "L17": "She was so gentle|with my hair.", "L18": "So they nailed up|the window.|Snow White|pulled out the nails.", "L19": "The white half|for me.|The red half|for you.", "L20": "You always gave me|the red half,|Mama.", "L21": "You knew?", "L22": "The whole time.|I thought you'd come|to take me home.", "L23": "If I eat it,|can I come home?", "L24": "Yes,|my treasure.", "L25": "Years later,|the apple fell|out of her throat.|She invited Mama|to her wedding.", "L26": "Put these shoes on,|Mama.|Then you can|come home.", "L27": "In 1812,|there was|no stepmother yet.|Mama danced|until she died.|But Snow White|kept the mirror.", "L28": "You were.|Now it's|your daughter.", "L29": "Mama?|That's too tight.", "L30": "Breathe out,|my treasure." };
+const BREAKS = { "L01": "Snow White|let her killer in.", "L02": "Three times.", "L03": "Breathe out,|my treasure.", "L04": "Your hands|are so soft.", "L05": "The seven dwarfs|came just in time.", "L06": "Who did this?", "L07": "Nobody.", "L08": "Don't open|that door again.|Promise me.", "L09": "Who is|the most beautiful?", "L10": "You were.|Now it's|Snow White.", "L11": "The next evening,|her guard fell asleep.|Snow White|didn't wake him.", "L12": "She was|expecting someone.", "L13": "I'm not allowed|to open.", "L14": "Do you have|a little girl?", "L15": "Not anymore.", "L16": "Poison!|Why do you keep|letting her in?", "L17": "She was so gentle|with my hair.", "L18": "So they nailed up|the window.|Snow White|pulled out the nails.", "L19": "The white half|for me.|The red half|for you.", "L20": "You always gave me|the red half,|Mama.", "L21": "You knew?", "L22": "The whole time.|I thought you'd come|to take me home.", "L23": "If I eat it,|can I come home?", "L24": "Yes,|my treasure.", "L25": "For years,|nobody came|to take her home.|So the dwarfs|carried her.", "L31": "One of them stumbled,|and the apple fell|out of her throat.", "L32": "This time,|Mama let|her killer in.", "L33": "You said|I could come home.", "L26": "Put these shoes on,|Mama.", "L27": "In the first version,|from 1812,|it was|her own mother.|She danced|in those shoes|until she died.", "L34": "Now the castle was|Snow White's.|And so was|the mirror.", "L28": "You were.|Now it's|your daughter.", "L29": "Mama?|That's too tight.", "L30": "Breathe out,|my treasure." };
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
 for (const [id, who, text] of rows) {
@@ -55,8 +55,9 @@ import * as SA from "../../../../tools/svg2d/lib/legend-sw-scene-a.mjs";   // li
 import * as SB from "../../../../tools/svg2d/lib/legend-sw-scene-b.mjs";
 import * as SC from "../../../../tools/svg2d/lib/legend-sw-scene-c.mjs";
 import * as SD from "../../../../tools/svg2d/lib/legend-sw-scene-d.mjs";
+import * as SE from "../../../../tools/svg2d/lib/legend-sw-scene-e.mjs";
 const DRAW = {};
-for (const m of [SA, SB, SC, SD]) for (const n of m.HAS) DRAW[n] = (t, x) => m.draw(n, t, x);
+for (const m of [SA, SB, SC, SD, SE]) for (const n of m.HAS) DRAW[n] = (t, x) => m.draw(n, t, x);
 const SH = Object.fromEntries(TIM.shots.map((s) => [s.shot, s]));
 const ALL = TIM.shots.map((s, i) => ({ id: "S" + String(s.shot).padStart(2, "0"), n: s.shot, at: s.t0, end: i === TIM.shots.length - 1 ? TIM.end : s.t1 }));
 export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
@@ -64,7 +65,7 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 
 // ---------------------------------------------------------------- captions (band y 150-420; CAPY per shot, default 285)
 const CAPY = { 1: 205, 2: 205, 3: 205, 4: 205, 14: 170, 18: 205, 29: 215 };   // default 285; over a face that fills the picture as high as it goes: on the forehead, never on eyes and mouth
-const KEY = /^(killer|three|times|treasure|soft|hands|dwarfs|nobody|door|promise|beautiful|white|asleep|wake|expecting|allowed|girl|anymore|poison|gentle|nails|half|red|mama|knew|home|eat|yes|throat|wedding|shoes|stepmother|died|mirror|daughter|tight)\W*$/i;
+const KEY = /^(killer|three|times|treasure|soft|hands|dwarfs|nobody|door|promise|beautiful|white|asleep|wake|expecting|allowed|girl|anymore|poison|gentle|nails|half|red|mama|knew|home|eat|yes|throat|carried|stumbled|castle|shoes|mother|died|mirror|daughter|tight)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc23c", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
 const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, ...TIM.shots.flatMap((q) => [q.t0, ...(q.framings ?? []).map((f) => f[1])]).filter((v) => v >= LINE[ORDER[i]].end - 0.06));
