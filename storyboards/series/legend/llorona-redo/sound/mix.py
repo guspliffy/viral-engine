@@ -68,7 +68,8 @@ def fx(t, x, d, pan=0., hit=False, room=.25, a=.004, b=.08, far=0.):  # hit: its
 HAVE = [k for k in LN if os.path.exists(VO + k + ".wav")]; LV = dict(N=-20., B=-20.5, L=-20.5, M=-21., X=-19.5, W=-24.)
 UP = dict(L20=1.5, L21=3.5, L01=1., L03=.5, L26=1., L25=.5, L29=0., L30=.5)
 for k in HAVE:
-    l = LN[k]; x = hp(rd(VO + k + ".wav"), 75); vs = np.concatenate([x[int((a - l["at"]) * SR):int((b - l["at"]) * SR)] for a, b in l["voiced"]]) if l["voiced"] else x
+    l = LN[k]; x = rd(VO + k + ".wav"); x = np.concatenate([x[:int(3.212 * SR)], np.zeros_like(x[int(3.212 * SR):int(3.272 * SR)]), x[int(3.272 * SR):]]) if k == "L15" else x; x = hp(x, 75);  # L15: the take says "k-quieter", its first k (3.21-3.27 s) is taken out
+    vs = np.concatenate([x[int((a - l["at"]) * SR):int((b - l["at"]) * SR)] for a, b in l["voiced"]]) if l["voiced"] else x
     P = np.abs(np.fft.rfft(vs)) ** 2; f = np.fft.rfftfreq(len(vs), 1 / SR); air = 10 * np.log10(P[(f > 2500) & (f < 8000)].sum() / P[(f > 200) & (f < 2500)].sum()); up = float(np.clip(-15 - air, 0, 7))   # a dull take gets the treble the others have
     if up > .5: x = x + (db(up) - 1) * bp(x, 2500, 9000, 1); vs = np.concatenate([x[int((a - l["at"]) * SR):int((b - l["at"]) * SR)] for a, b in l["voiced"]])
     x = x * db(LV[l["who"]] + UP.get(k, 0)) / np.sqrt((vs ** 2).mean()); pk = db(-6); x = np.where(np.abs(x) > pk, np.sign(x) * (pk + (1 - pk) * np.tanh((np.abs(x) - pk) / (1 - pk))), x)
@@ -160,7 +161,7 @@ for i, t in enumerate((S(12, 3.0), S(12, 3.7), S(13, .6), S(13, 1.5))): fx(t, cu
 for i, t in enumerate(Q["muffle15"]): fx(t, cut("breath-panic-01", .4 + 1.3 * i, .6, 150, 1100), -24, .1, a=.03, b=.15)          # Mateo behind her hand: breath only
 fx(Q["press15"], cut("hand-pat-02"), -23, 0, True); fx(Q["press15"], cut("cloth-wring-01", 5, .5, 200), -27)
 a, z = Q["rise16"]; fx(a, cut("drain-gurgle-01", .5, z - a, 60, 1600), -31, .3, a=.8, b=.3); fx(a + .3, cut("stream-02", 1, z - a, 300, r=1.5), -33, .3, a=.9, b=.12)  # her two streams, close behind them
-fx(Q["nothing16"] + .9, cut("water-plop-01"), -27, .3, True); fx(FR(16, "B") + 1.7, cut("breath-scared-01", 0, 1.1, 200), -31, -.2, a=.05, b=.4)
+fx(S(17) + .75, cut("water-plop-01"), -27, .3, True)  # "Then nothing" stays empty; the river closes over her when the picture shows it
 for i in range(3): fx(Q["out17"] + .45 * i, cut("steps-mud-02", 1 + 1.1 * i, .55), -29, -.2 + .1 * i, True)
 fx(Q["take17"], tow[4], -25, 0, True); fx(Q["slide19"], cut("cloth-wring-01", 2.8, .9, 200), -30, 0, a=.05)
 fx(Q["leap20"], cut("splash-small-01"), -20, -.1, True); fx(Q["leap20"] + .25, cut("run-wet-grass-01", 0, 1.1), -25, -.15); fx(Q["ears20"], cut("hand-pat-03"), -25, .3, True)
