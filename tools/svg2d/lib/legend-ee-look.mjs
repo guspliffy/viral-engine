@@ -1,0 +1,60 @@
+// The Evil Eye (Mexico, highlands): THE LOOK. Opus 5.6, 30 Dec 2026. Truth = the project folder's evil-eye/design/DESIGN.md and design/google/. Light + helpers from Rozafa's look.
+// WHITE IS LOVE (flowers, gown, blanket), BLACK IS THE EYE, and Elena is the only yellow thing in a deep red room.
+// ============================== USAGE ==============================
+//   import * as EL from "./legend-ee-look.mjs";   per frame: EL.resetIds(); EL.mood("gold") FIRST; draw; EL.defs(); then EL.vignette() + EL.grain(seed)
+//   mood(a, b = a, u = 0)   gold (1) | hard (2-5) | door (6, 7) | walk (8) | night (9) | day (9, one rose breath) | deep (10-14) | smile (15) | red (16-18) | gold2 (19, 20) | blue (21-23)
+//   M people: skEl skMa skGr skBa skG1 skG2 skG3 (+S +L), hair black greyH hoarH, clothes yel ivory petrol lace shawl stripe skirtG apronG gown greenD vestM shirt trouM straw ribbon gold ..
+//   R room: wR (cochineal) wO (old rose) beam wood dark tile tileB paper clay flower leaf ..      LIT() = { cool, warm, dark, key } of the mood
+// ===================================================================
+import * as BN from "./legend-bn-look.mjs";
+import { cv, brush, brushD, fillP, form, line, oval, clipTo, curve } from "./folklore/cast/hm-heads.mjs";
+export { cv, brush, brushD, fillP, form, line, oval, clipTo, curve };
+export const { M, INK, W, H, mix, mul, lerp, clamp, hash, uid, resetIds, defs, vignette, grain, wob } = BN;
+export const R1 = (v) => Math.round(v * 10) / 10, R2 = (v) => Math.round(v * 100) / 100;
+export const ss = (u) => { u = clamp(u); return u * u * (3 - 2 * u); }, sm = (a, b, v) => ss((v - a) / (b - a)), TAU = Math.PI * 2;
+const mixV = (a, b, u) => (Array.isArray(a) ? a.map((v, i) => lerp(v, b[i], u)) : lerp(a, b, u));
+export const K = (s, L) => { if (s <= L[0][0]) return L[0][1]; for (let i = 1; i < L.length; i++) if (s < L[i][0]) return mixV(L[i - 1][1], L[i][1], ss((s - L[i - 1][0]) / (L[i][0] - L[i - 1][0]))); return L[L.length - 1][1]; };
+
+const T3 = (n, f, s, l) => ({ [n]: f, [n + "S"]: s, [n + "L"]: l });
+const PEOPLE = {
+  ...T3("skEl", "#cf8c60", "#935640", "#efb888"), ...T3("skMa", "#d08e64", "#925642", "#efba8c"), ...T3("skGr", "#bd7f5a", "#814d3d", "#dfa882"), ...T3("skBa", "#e0a076", "#a8664c", "#fbcda2"), ...T3("skG1", "#d6966c", "#985c48", "#f2c092"), ...T3("skG2", "#b97b55", "#7c4a38", "#dba47a"), ...T3("skG3", "#b07a5c", "#754a3d", "#d3a382"),
+  ...T3("black", "#231b26", "#100b14", "#5a4a60"), ...T3("grey", "#9a948e", "#615d60", "#cfc9be"), ...T3("hoarH", "#cdc6ba", "#8d8785", "#ebe4d8"), ...T3("brownH", "#3f2a28", "#22161a", "#7a5548"),
+  ...T3("yel", "#eeb52c", "#a8701c", "#ffdb68"), ...T3("ivory", "#f0e6d0", "#a99a8c", "#fffaec"), ...T3("petrol", "#1f6070", "#103645", "#4a93a0"), ...T3("lace", "#f6efe0", "#b5a898", "#ffffff"), ...T3("shawl", "#2f2935", "#17131c", "#5a5162"), ...T3("stripe", "#e8dfd0", "#a09688", "#ffffff"), ...T3("skirtG", "#7a4830", "#472820", "#a66e4a"), ...T3("apronG", "#d8c4a0", "#937e64", "#f0e2c4"), ...T3("gown", "#f8f3e8", "#b9aca6", "#ffffff"),
+  ...T3("greenD", "#3c7a4a", "#1f4730", "#6aa66c"), ...T3("vestM", "#6e4630", "#402720", "#9a6a4a"), ...T3("shirt", "#efe6d2", "#a89a88", "#fffaec"), ...T3("trouM", "#54483e", "#2f2826", "#7c6c5c"), ...T3("straw", "#dcb662", "#94713a", "#f6da92"), ...T3("ribbon", "#fbf7ee", "#b8aeb0", "#ffffff"), ...T3("gold", "#e2a83a", "#8a5a20", "#ffe48a"), ...T3("lin", "#e4d8c0", "#a09280", "#f8f0de"),
+  ...T3("shoeB", "#4a3028", "#2a1a1a", "#74503e"), ...T3("oak", "#6e4028", "#3c2220", "#9a6240"), ...T3("brass", "#d9a03a", "#8a5a20", "#ffe08a"), ...T3("wick", "#c08a4c", "#7a5230", "#e2b474"), ...T3("iron", "#4a4a56", "#24242e", "#7e8292"), ...T3("clay", "#b8643c", "#74382a", "#e08e5a"), ...T3("wax", "#f2e4c4", "#b39a78", "#fff8e4"), ...T3("egg", "#f4e6d0", "#b89c88", "#fffaf0"), ...T3("must", "#cf9a35", "#895c21", "#eec060"), ...T3("vest", "#6e4630", "#402720", "#9a6a4a"), ...T3("wool", "#ddd0b6", "#988a78", "#f4ead4"), ...T3("sash", "#8e2430", "#541420", "#bb4844"), ...T3("wine", "#842b42", "#501a2c", "#b3506a"), ...T3("braidB", "#2c2430", "#17121b", "#544858"),
+  ...T3("viol", "#5d4270", "#35224a", "#8f72a6"),
+  lip: "#a44c44", mouth: "#3c141c", blush: "#d0644a", white: "#f8f2e6", lash: "#1a1014", iris: "#6a3a18", spot: "#3a2018", skin: "#cf8c60", skinS: "#935640", skinL: "#efb888", oldskin: "#bd7f5a", oldskinS: "#814d3d", oldskinL: "#dfa882" };
+const ROOM = {
+  ...T3("wR", "#b0302c", "#701c28", "#d65440"), ...T3("wO", "#d08468", "#94504c", "#eeae88"), ...T3("beam", "#54332a", "#2a1820", "#7e5240"), ...T3("wood", "#7c4a2e", "#462622", "#aa7048"), ...T3("tile", "#b4523a", "#6e2c2a", "#d87c56"), ...T3("tileB", "#3e78ac", "#234a78", "#74b0d6"), ...T3("paper", "#f2e8dc", "#b8a4a0", "#ffffff"), ...T3("pot", "#b8643c", "#74382a", "#e08e5a"), ...T3("flow", "#fdf8ea", "#c4b6ae", "#ffffff"), ...T3("leaf", "#5a7a4a", "#33482f", "#86a468"), ...T3("wilt", "#b49a7c", "#7a6456", "#d4bc9a"), ...T3("cloth", "#f2ebde", "#b3a49c", "#ffffff"), ...T3("glass", "#c4d6d8", "#7e949c", "#ffffff"), joint: "#5c2224", dark: "#140a18", crack: "#6a2028" };
+export const MOODS = { gold: 0, hard: 1, door: 2, walk: 3, night: 4, day: 5, deep: 6, smile: 7, red: 8, gold2: 9, blue: 10 };
+//             people: multiply, mix to, amount                                room
+const T_PEO = [["#fff2d8", "#d88030", .06], ["#ffe8cc", "#7a2430", .09], ["#e6dcee", "#2c3a7c", .14], ["#ffeed2", "#b05a2c", .08], ["#c2c4ec", "#1e2866", .2], ["#ffe4dc", "#d08a80", .1], ["#a9a4dc", "#1c1a5a", .24], ["#e2cfd4", "#4a2c58", .14], ["#ffd6b8", "#7a1420", .13], ["#fff4da", "#eea040", .07], ["#9aa0dc", "#141a56", .26]];
+const T_ROOM = [["#eec8a8", "#5a1420", .14], ["#d6a08c", "#3a0c1c", .26], ["#a898c0", "#1c1c54", .3], ["#e8b890", "#5a1a20", .16], ["#7a7cb8", "#10164a", .38], ["#f6d2c4", "#c07a7c", .14], ["#6a62a8", "#0e0c3c", .42], ["#8c6a90", "#1c0f3a", .34], ["#e08468", "#4a0410", .28], ["#ffdab0", "#b8642c", .1], ["#6470b4", "#0a0e3c", .42]];
+const LI = [
+  { key: "#ffc468", cool: "#7a3448", dark: "#1a060e", sky: ["#0c1440", "#1e2f74"], amb: .30 }, { key: "#ff9a48", cool: "#5a1c38", dark: "#14040c", sky: ["#0a1038", "#1a2868"], amb: .42 }, { key: "#ffb45c", cool: "#3c58b4", dark: "#080a26", sky: ["#0a1444", "#2a4c9c"], amb: .40 }, { key: "#ffbc60", cool: "#6a2c40", dark: "#18060e", sky: ["#0c1440", "#1e2f74"], amb: .32 }, { key: "#f0a858", cool: "#3450a8", dark: "#06081e", sky: ["#0a1444", "#24409a"], amb: .46 }, { key: "#ffd2b0", cool: "#e09a98", dark: "#4a2838", sky: ["#e88a88", "#ffd6b0"], amb: .1 },
+  { key: "#e89a58", cool: "#3a38a0", dark: "#05041a", sky: ["#060a30", "#16266c"], amb: .52 }, { key: "#ffb870", cool: "#4a3088", dark: "#0a0418", sky: ["#060a30", "#16266c"], amb: .46 }, { key: "#ff6a34", cool: "#7a1428", dark: "#120208", sky: ["#0a0a30", "#241c50"], amb: .44 }, { key: "#ffd07a", cool: "#b05a44", dark: "#2a0c10", sky: ["#101c54", "#2a4490"], amb: .18 }, { key: "#ffb868", cool: "#2c44a8", dark: "#04061c", sky: ["#070c38", "#182c7c"], amb: .52 }];
+export const R = {}; let NOW = { a: "gold", b: "gold", u: 0 }; export const moodNow = () => NOW;
+export const LIT = () => { const a = LI[MOODS[NOW.a]], b = LI[MOODS[NOW.b]], u = NOW.u, m = (p, q) => (u > 0 ? mix(p, q, u) : p); return { key: m(a.key, b.key), cool: m(a.cool, b.cool), dark: m(a.dark, b.dark), sky: a.sky.map((c, i) => m(c, b.sky[i])), amb: lerp(a.amb, b.amb, u) }; };
+export function mood(a = "gold", b = a, u = 0) {
+  const i = MOODS[a], j = MOODS[b]; if (i === undefined || j === undefined) throw new Error(`ee look: no mood "${a}" / "${b}" (have ${Object.keys(MOODS).join(", ")})`); u = clamp(u); NOW = { a, b, u };
+  BN.mood("feast", "feast", 0); const at = (hex, T) => { const f = (q) => mix(mul(hex, T[q][0]), T[q][1], T[q][2]); return u > 0 && i !== j ? mix(f(i), f(j), u) : f(u >= 1 ? j : i); };
+  for (const k in PEOPLE) M[k] = at(PEOPLE[k], T_PEO); for (const k in ROOM) R[k] = at(ROOM[k], T_ROOM);
+  return M;
+}
+mood();
+export function tinted(q, fn) { if (!q || !(q.a > 0 || q.m)) return fn(); const keep = {}, L = Object.keys(PEOPLE); for (const k of L) { keep[k] = M[k]; M[k] = mix(mul(M[k], q.m ?? "#ffffff"), q.to ?? "#000000", q.a ?? 0); } try { return fn(); } finally { for (const k of L) M[k] = keep[k]; } }
+// ---------- light and dark
+export function glow(x, y, r, col, a = 1, sq = 1) { if (a <= .01) return ""; const id = uid("w"); return `<radialGradient id="${id}"><stop offset="0" stop-color="${col}"/><stop offset=".35" stop-color="${col}" stop-opacity=".55"/><stop offset=".7" stop-color="${col}" stop-opacity=".16"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></radialGradient><ellipse cx="${R1(x)}" cy="${R1(y)}" rx="${R1(r)}" ry="${R1(r * sq)}" fill="url(#${id})" opacity="${R2(clamp(a))}" style="mix-blend-mode:screen"/>`; }
+export function shade(a, [x, y, r0, r1], col = "#080614", sq = 1) { if (a <= .01) return ""; const id = uid("s"); return `<radialGradient id="${id}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="${R1(r1)}" gradientTransform="translate(${R1(x)} ${R1(y)}) scale(1 ${sq})"><stop offset="${R2(r0 / r1)}" stop-color="${col}" stop-opacity="0"/><stop offset="${R2(lerp(r0 / r1, 1, .5))}" stop-color="${col}" stop-opacity=".55"/><stop offset="1" stop-color="${col}"/></radialGradient><rect x="-400" y="-400" width="1880" height="2720" fill="url(#${id})" opacity="${R2(clamp(a))}"/>`; }
+export function gradV(y0, y1, stops, x = -400, w = 1880) { const id = uid("g"); return `<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="0" y1="${R1(y0)}" x2="0" y2="${R1(y1)}">${stops.map(([o, c, a = 1]) => `<stop offset="${o}" stop-color="${c}" stop-opacity="${a}"/>`).join("")}</linearGradient><rect x="${R1(x)}" y="${R1(y0)}" width="${R1(w)}" height="${R1(y1 - y0)}" fill="url(#${id})"/>`; }
+export const cam = (svg, [cx, cy], z = 1, dx = 0, dy = 0, rot = 0) => `<g transform="translate(${R1(540 + dx)} ${R1(960 + dy)}) scale(${z.toFixed(4)})${rot ? ` rotate(${rot.toFixed(3)})` : ""} translate(${R1(-cx)} ${R1(-cy)})">${svg}</g>`;
+export const rect = (x, y, w, h, f, more = "") => `<rect x="${R1(x)}" y="${R1(y)}" width="${R1(w)}" height="${R1(h)}" fill="${f}"${more}/>`;
+export const spring = (s, a, d, over = .12) => { const u = (s - a) / d; if (u <= 0) return 0; return u < 1 ? (1 + over) * ss(u) : 1 + over * Math.exp(-(u - 1) * 3.2) * Math.cos((u - 1) * 4.6); };
+export const hit = (s, a, d = .35) => (s < a || s > a + d ? 0 : (1 - (s - a) / d) ** 2);
+export const shake = (t, a) => [a * (Math.sin(t * 71) * .6 + Math.sin(t * 113 + 1) * .4), a * (Math.sin(t * 83 + 2) * .6 + Math.sin(t * 127) * .4)];
+// one closed form with ink behind; one thick line with ink
+export const shp = (P, f, w = 5, inner = "", cor = []) => { const d = typeof P === "string" ? P : cv(P, cor); return (w ? `<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="${R1(w * 1.7)}" stroke-linejoin="round"/>` : "") + fillP(d, f) + (inner ? clipTo(d, inner) : ""); };
+export const poly = (P, f, w = 4, inner = "", ink = INK) => { const d = "M" + P.map((p) => `${R1(p[0])} ${R1(p[1])}`).join("L") + "Z"; return (w ? `<path d="${d}" fill="${ink}" stroke="${ink}" stroke-width="${R1(w * 1.7)}" stroke-linejoin="round"/>` : "") + `<path d="${d}" fill="${f}"/>` + (inner ? clipTo(d, inner) : ""); };
+export const ln = (P, w, c = INK, a = 1) => `<path d="M${P.map((p) => `${R1(p[0])} ${R1(p[1])}`).join("L")}" fill="none" stroke="${c}" stroke-width="${R1(w)}" stroke-linecap="round" stroke-linejoin="round"${a < 1 ? ` opacity="${R2(a)}"` : ""}/>`;
+export const L2 = (a, b, u) => a.map((v, i) => v + (b[i] - v) * u);
+export function tube(P, Ws, f, o = {}) { const w = o.w ?? 5, d = brushD(P, Ws), e = P[P.length - 1], b = P[0], r1 = Ws[Ws.length - 1] / 2, r0 = Ws[0] / 2, all = `<path d="${d}" fill="@"/>` + (o.cap === false ? "" : oval(e[0], e[1], r1, r1, "@")) + (o.cap0 ? oval(b[0], b[1], r0, r0, "@") : ""), ink = o.ink ?? INK; return (w ? `<g stroke="${ink}" stroke-width="${R1(w * 1.8)}" stroke-linejoin="round">${all.replace(/@/g, ink)}</g>` : "") + all.replace(/@/g, f) + (o.inner ? clipTo(d, o.inner) : ""); }
