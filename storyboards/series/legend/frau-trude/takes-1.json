@@ -1,0 +1,925 @@
+{
+ "_about": "voice run 1: L<take><line>; 1-3 plain, 4 one more, 5-8 the short line inside a longer sentence or the name spelled otherwise",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "T": {
+   "cast": "grandma"
+  },
+  "L": {
+   "cast": "girl"
+  },
+  "W": {
+   "cast": "deep-monster"
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "T",
+   "Why so pale, darling?",
+   ""
+  ],
+  [
+   "L201",
+   "T",
+   "Why so pale, darling?",
+   ""
+  ],
+  [
+   "L301",
+   "T",
+   "Why so pale, darling?",
+   ""
+  ],
+  [
+   "L102",
+   "L",
+   "There was a man on your stairs. Covered in soot.",
+   ""
+  ],
+  [
+   "L202",
+   "L",
+   "There was a man on your stairs. Covered in soot.",
+   ""
+  ],
+  [
+   "L302",
+   "L",
+   "There was a man on your stairs. Covered in soot.",
+   ""
+  ],
+  [
+   "L103",
+   "T",
+   "Only the coal man.",
+   ""
+  ],
+  [
+   "L203",
+   "T",
+   "Only the coal man.",
+   ""
+  ],
+  [
+   "L303",
+   "T",
+   "Only the coal man.",
+   ""
+  ],
+  [
+   "L104",
+   "L",
+   "Frow Trooda! How did he get in?",
+   ""
+  ],
+  [
+   "L204",
+   "L",
+   "Frow Trooda! How did he get in?",
+   ""
+  ],
+  [
+   "L304",
+   "L",
+   "Frow Trooda! How did he get in?",
+   ""
+  ],
+  [
+   "L105",
+   "T",
+   "You told me about him, darling. Who else did you see?",
+   ""
+  ],
+  [
+   "L205",
+   "T",
+   "You told me about him, darling. Who else did you see?",
+   ""
+  ],
+  [
+   "L305",
+   "T",
+   "You told me about him, darling. Who else did you see?",
+   ""
+  ],
+  [
+   "L106",
+   "L",
+   "A green one.",
+   ""
+  ],
+  [
+   "L206",
+   "L",
+   "A green one.",
+   ""
+  ],
+  [
+   "L306",
+   "L",
+   "A green one.",
+   ""
+  ],
+  [
+   "L107",
+   "T",
+   "Only the hunter.",
+   ""
+  ],
+  [
+   "L207",
+   "T",
+   "Only the hunter.",
+   ""
+  ],
+  [
+   "L307",
+   "T",
+   "Only the hunter.",
+   ""
+  ],
+  [
+   "L108",
+   "N",
+   "Whatever Layna said, came in. Now two of the three doors were blocked.",
+   ""
+  ],
+  [
+   "L208",
+   "N",
+   "Whatever Layna said, came in. Now two of the three doors were blocked.",
+   ""
+  ],
+  [
+   "L308",
+   "N",
+   "Whatever Layna said, came in. Now two of the three doors were blocked.",
+   ""
+  ],
+  [
+   "L109",
+   "N",
+   "One was left.",
+   ""
+  ],
+  [
+   "L209",
+   "N",
+   "One was left.",
+   ""
+  ],
+  [
+   "L309",
+   "N",
+   "One was left.",
+   ""
+  ],
+  [
+   "L110",
+   "T",
+   "Did you see the red one, too?",
+   ""
+  ],
+  [
+   "L210",
+   "T",
+   "Did you see the red one, too?",
+   ""
+  ],
+  [
+   "L310",
+   "T",
+   "Did you see the red one, too?",
+   ""
+  ],
+  [
+   "L111",
+   "L",
+   "No! There's no red one!",
+   ""
+  ],
+  [
+   "L211",
+   "L",
+   "No! There's no red one!",
+   ""
+  ],
+  [
+   "L311",
+   "L",
+   "No! There's no red one!",
+   ""
+  ],
+  [
+   "L112",
+   "T",
+   "Now there is. Only the butcher.",
+   ""
+  ],
+  [
+   "L212",
+   "T",
+   "Now there is. Only the butcher.",
+   ""
+  ],
+  [
+   "L312",
+   "T",
+   "Now there is. Only the butcher.",
+   ""
+  ],
+  [
+   "L113",
+   "L",
+   "I want to go home!",
+   ""
+  ],
+  [
+   "L213",
+   "L",
+   "I want to go home!",
+   ""
+  ],
+  [
+   "L313",
+   "L",
+   "I want to go home!",
+   ""
+  ],
+  [
+   "L114",
+   "T",
+   "Don't drip snow on me, darling.",
+   ""
+  ],
+  [
+   "L214",
+   "T",
+   "Don't drip snow on me, darling.",
+   ""
+  ],
+  [
+   "L314",
+   "T",
+   "Don't drip snow on me, darling.",
+   ""
+  ],
+  [
+   "L115",
+   "N",
+   "The drop hissed on Frow Trooda's skin.",
+   ""
+  ],
+  [
+   "L215",
+   "N",
+   "The drop hissed on Frow Trooda's skin.",
+   ""
+  ],
+  [
+   "L315",
+   "N",
+   "The drop hissed on Frow Trooda's skin.",
+   ""
+  ],
+  [
+   "L116",
+   "T",
+   "What did your parents tell you?",
+   ""
+  ],
+  [
+   "L216",
+   "T",
+   "What did your parents tell you?",
+   ""
+  ],
+  [
+   "L316",
+   "T",
+   "What did your parents tell you?",
+   ""
+  ],
+  [
+   "L117",
+   "L",
+   "Look in her window, and you're not our child any more.",
+   ""
+  ],
+  [
+   "L217",
+   "L",
+   "Look in her window, and you're not our child any more.",
+   ""
+  ],
+  [
+   "L317",
+   "L",
+   "Look in her window, and you're not our child any more.",
+   ""
+  ],
+  [
+   "L118",
+   "T",
+   "And you looked. So nobody's coming for you.",
+   ""
+  ],
+  [
+   "L218",
+   "T",
+   "And you looked. So nobody's coming for you.",
+   ""
+  ],
+  [
+   "L318",
+   "T",
+   "And you looked. So nobody's coming for you.",
+   ""
+  ],
+  [
+   "L119",
+   "T",
+   "What did you see in there, darling?",
+   ""
+  ],
+  [
+   "L219",
+   "T",
+   "What did you see in there, darling?",
+   ""
+  ],
+  [
+   "L319",
+   "T",
+   "What did you see in there, darling?",
+   ""
+  ],
+  [
+   "L120",
+   "N",
+   "In the window, Frow Trooda's head was on fire.",
+   ""
+  ],
+  [
+   "L220",
+   "N",
+   "In the window, Frow Trooda's head was on fire.",
+   ""
+  ],
+  [
+   "L320",
+   "N",
+   "In the window, Frow Trooda's head was on fire.",
+   ""
+  ],
+  [
+   "L121",
+   "N",
+   "As long as Layna said nothing, she had to play the kind old lady.",
+   ""
+  ],
+  [
+   "L221",
+   "N",
+   "As long as Layna said nothing, she had to play the kind old lady.",
+   ""
+  ],
+  [
+   "L321",
+   "N",
+   "As long as Layna said nothing, she had to play the kind old lady.",
+   ""
+  ],
+  [
+   "L122",
+   "L",
+   "Nothing.",
+   ""
+  ],
+  [
+   "L222",
+   "L",
+   "Nothing.",
+   ""
+  ],
+  [
+   "L322",
+   "L",
+   "Nothing.",
+   ""
+  ],
+  [
+   "L123",
+   "N",
+   "The last girl did say it. The Brothers Grimm wrote it down.",
+   ""
+  ],
+  [
+   "L223",
+   "N",
+   "The last girl did say it. The Brothers Grimm wrote it down.",
+   ""
+  ],
+  [
+   "L323",
+   "N",
+   "The last girl did say it. The Brothers Grimm wrote it down.",
+   ""
+  ],
+  [
+   "L124",
+   "N",
+   "Frow Trooda had turned her into firewood.",
+   ""
+  ],
+  [
+   "L224",
+   "N",
+   "Frow Trooda had turned her into firewood.",
+   ""
+  ],
+  [
+   "L324",
+   "N",
+   "Frow Trooda had turned her into firewood.",
+   ""
+  ],
+  [
+   "L125",
+   "T",
+   "She burned so brightly. And now I'm cold. Say it, darling.",
+   ""
+  ],
+  [
+   "L225",
+   "T",
+   "She burned so brightly. And now I'm cold. Say it, darling.",
+   ""
+  ],
+  [
+   "L325",
+   "T",
+   "She burned so brightly. And now I'm cold. Say it, darling.",
+   ""
+  ],
+  [
+   "L126",
+   "L",
+   "There was... one more man on your stairs.",
+   ""
+  ],
+  [
+   "L226",
+   "L",
+   "There was... one more man on your stairs.",
+   ""
+  ],
+  [
+   "L326",
+   "L",
+   "There was... one more man on your stairs.",
+   ""
+  ],
+  [
+   "L127",
+   "T",
+   "There are only three.",
+   ""
+  ],
+  [
+   "L227",
+   "T",
+   "There are only three.",
+   ""
+  ],
+  [
+   "L327",
+   "T",
+   "There are only three.",
+   ""
+  ],
+  [
+   "L128",
+   "L",
+   "He was tall. And blue. And dripping wet.",
+   ""
+  ],
+  [
+   "L228",
+   "L",
+   "He was tall. And blue. And dripping wet.",
+   ""
+  ],
+  [
+   "L328",
+   "L",
+   "He was tall. And blue. And dripping wet.",
+   ""
+  ],
+  [
+   "L129",
+   "T",
+   "Who is that?",
+   ""
+  ],
+  [
+   "L229",
+   "T",
+   "Who is that?",
+   ""
+  ],
+  [
+   "L329",
+   "T",
+   "Who is that?",
+   ""
+  ],
+  [
+   "L130",
+   "L",
+   "I don't know. I made him up.",
+   ""
+  ],
+  [
+   "L230",
+   "L",
+   "I don't know. I made him up.",
+   ""
+  ],
+  [
+   "L330",
+   "L",
+   "I don't know. I made him up.",
+   ""
+  ],
+  [
+   "L131",
+   "N",
+   "He put Frow Trooda out like a candle.",
+   ""
+  ],
+  [
+   "L231",
+   "N",
+   "He put Frow Trooda out like a candle.",
+   ""
+  ],
+  [
+   "L331",
+   "N",
+   "He put Frow Trooda out like a candle.",
+   ""
+  ],
+  [
+   "L132",
+   "N",
+   "But Layna forgot to make him kind.",
+   ""
+  ],
+  [
+   "L232",
+   "N",
+   "But Layna forgot to make him kind.",
+   ""
+  ],
+  [
+   "L332",
+   "N",
+   "But Layna forgot to make him kind.",
+   ""
+  ],
+  [
+   "L133",
+   "W",
+   "Why so pale, darling?",
+   ""
+  ],
+  [
+   "L233",
+   "W",
+   "Why so pale, darling?",
+   ""
+  ],
+  [
+   "L333",
+   "W",
+   "Why so pale, darling?",
+   ""
+  ],
+  [
+   "L401",
+   "T",
+   "Why so pale, darling?",
+   ""
+  ],
+  [
+   "L411",
+   "L",
+   "No! There's no red one!",
+   ""
+  ],
+  [
+   "L417",
+   "L",
+   "Look in her window, and you're not our child any more.",
+   ""
+  ],
+  [
+   "L425",
+   "T",
+   "She burned so brightly. And now I'm cold. Say it, darling.",
+   ""
+  ],
+  [
+   "L433",
+   "W",
+   "Why so pale, darling?",
+   ""
+  ],
+  [
+   "L428",
+   "L",
+   "He was tall. And blue. And dripping wet.",
+   ""
+  ],
+  [
+   "L503",
+   "T",
+   "Don't be afraid, darling. Only the coal man.",
+   ""
+  ],
+  [
+   "L603",
+   "T",
+   "Don't be afraid, darling. Only the coal man.",
+   ""
+  ],
+  [
+   "L703",
+   "T",
+   "Oh, him. Only the coal man.",
+   ""
+  ],
+  [
+   "L803",
+   "T",
+   "Oh, him. Only the coal man.",
+   ""
+  ],
+  [
+   "L506",
+   "L",
+   "There was somebody else. A green one.",
+   ""
+  ],
+  [
+   "L606",
+   "L",
+   "There was somebody else. A green one.",
+   ""
+  ],
+  [
+   "L706",
+   "L",
+   "I don't know. A green one.",
+   ""
+  ],
+  [
+   "L806",
+   "L",
+   "I don't know. A green one.",
+   ""
+  ],
+  [
+   "L507",
+   "T",
+   "Don't be afraid, darling. Only the hunter.",
+   ""
+  ],
+  [
+   "L607",
+   "T",
+   "Don't be afraid, darling. Only the hunter.",
+   ""
+  ],
+  [
+   "L707",
+   "T",
+   "Oh, him. Only the hunter.",
+   ""
+  ],
+  [
+   "L807",
+   "T",
+   "Oh, him. Only the hunter.",
+   ""
+  ],
+  [
+   "L509",
+   "N",
+   "There had been three doors. One was left.",
+   ""
+  ],
+  [
+   "L609",
+   "N",
+   "There had been three doors. One was left.",
+   ""
+  ],
+  [
+   "L522",
+   "L",
+   "I didn't see anything. Nothing.",
+   ""
+  ],
+  [
+   "L622",
+   "L",
+   "I didn't see anything. Nothing.",
+   ""
+  ],
+  [
+   "L722",
+   "L",
+   "I told you. Nothing.",
+   ""
+  ],
+  [
+   "L822",
+   "L",
+   "I told you. Nothing.",
+   ""
+  ],
+  [
+   "L527",
+   "T",
+   "No, darling. There are only three.",
+   ""
+  ],
+  [
+   "L627",
+   "T",
+   "No, darling. There are only three.",
+   ""
+  ],
+  [
+   "L727",
+   "T",
+   "What do you mean? There are only three.",
+   ""
+  ],
+  [
+   "L827",
+   "T",
+   "What do you mean? There are only three.",
+   ""
+  ],
+  [
+   "L529",
+   "T",
+   "Wait. Who is that?",
+   ""
+  ],
+  [
+   "L629",
+   "T",
+   "Wait. Who is that?",
+   ""
+  ],
+  [
+   "L729",
+   "T",
+   "I don't know him. Who is that?",
+   ""
+  ],
+  [
+   "L829",
+   "T",
+   "I don't know him. Who is that?",
+   ""
+  ],
+  [
+   "L530",
+   "L",
+   "He isn't real. I don't know. I made him up.",
+   ""
+  ],
+  [
+   "L630",
+   "L",
+   "He isn't real. I don't know. I made him up.",
+   ""
+  ],
+  [
+   "L526",
+   "L",
+   "I saw somebody else. There was... one more man on your stairs.",
+   ""
+  ],
+  [
+   "L626",
+   "L",
+   "I saw somebody else. There was... one more man on your stairs.",
+   ""
+  ],
+  [
+   "L511",
+   "L",
+   "Please don't! No! There's no red one!",
+   ""
+  ],
+  [
+   "L611",
+   "L",
+   "Please don't! No! There's no red one!",
+   ""
+  ],
+  [
+   "L513",
+   "L",
+   "Let me go! I want to go home!",
+   ""
+  ],
+  [
+   "L613",
+   "L",
+   "Let me go! I want to go home!",
+   ""
+  ],
+  [
+   "L504",
+   "L",
+   "Frau Trude! How did he get in?",
+   ""
+  ],
+  [
+   "L604",
+   "L",
+   "Frow Troodeh! How did he get in?",
+   ""
+  ],
+  [
+   "L520",
+   "N",
+   "In the window, Frau Trude's head was on fire.",
+   ""
+  ],
+  [
+   "L620",
+   "N",
+   "In the window, Frow Troodeh's head was on fire.",
+   ""
+  ],
+  [
+   "L508",
+   "N",
+   "Whatever Lene said, came in. Now two of the three doors were blocked.",
+   ""
+  ],
+  [
+   "L608",
+   "N",
+   "Whatever Lehna said, came in. Now two of the three doors were blocked.",
+   ""
+  ],
+  [
+   "L524",
+   "N",
+   "Frau Trude had turned her into firewood.",
+   ""
+  ],
+  [
+   "L624",
+   "N",
+   "Frow Troodeh had turned her into firewood.",
+   ""
+  ],
+  [
+   "L515",
+   "N",
+   "The drop hissed on Frau Trude's skin.",
+   ""
+  ],
+  [
+   "L531",
+   "N",
+   "He put Frau Trude out like a candle.",
+   ""
+  ],
+  [
+   "L532",
+   "N",
+   "But Lene forgot to make him kind.",
+   ""
+  ],
+  [
+   "L521",
+   "N",
+   "As long as Lene said nothing, she had to play the kind old lady.",
+   ""
+  ]
+ ]
+}
