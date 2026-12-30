@@ -1,0 +1,4 @@
+You are the sound checker of a short animated horror film. Open these three clips one after the other with your built-in file viewer, SOUND ONLY (audio layer): W\swf-1.mp4, W\swf-2.mp4, W\swf-3.mp4. Listen to each twice. Don't open the pictures or other files, no terminal, no web search, write no files.
+For every clip say what you HEAR, with the second it happens: every noise and what it sounds like in the real world, what instruments play and what kind of music it is, where voices speak, how it ends. Never guess from the story. Then name faults a sound editor would repair, or none.
+Answer ONLY with one JSON object, no other text:
+{"clips": [{"clip": 1, "heard": "what you hear, in order, with seconds", "music": "kind of music or none", "ending": "how the clip's sound ends", "faults": [{"t": second, "what": "one plain sentence", "sure": 0 to 100}]}]}
