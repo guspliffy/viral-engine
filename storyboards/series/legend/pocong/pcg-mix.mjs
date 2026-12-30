@@ -122,7 +122,7 @@ rain(0, S(7), "tin", -33, { fi: 0.02, fo: 0.25 }); rain(S(9), Q.stop23, "tin", -
 rain(Q.stop23 - 0.05, S(26), "dull", -34, { fi: 0.2, fo: 0.02 }); rain(S(26), S(28), "dull", -52, { fi: 0.02, fo: 0.2 }); rain(S(28), S(29), "earth", -37, { fi: 0.5, fo: 0.4 });
 BEDDIP.push([Q.knock28[0] - 0.55, Q.knock28[0] - 0.02, 16]);
 rain(S(29), F(31, "B"), "dull", -34, { fi: 0.15, fo: 0.02 }); BEDDIP.push([Q.rip29 + 0.5, Q.breath30 - 0.05, 22], [Q.breath30, S(31), 13]);
-rain(F(31, "B") - 0.02, DUR, "leaves", -32, { fi: 0.02, fo: 0.02 }); BEDDIP.push([S(33), E(33) + 0.9, 7], [VE("L33") + 0.5, VE("L33") + 1.05, 9]);
+rain(F(31, "B") - 0.02, DUR, "leaves", -32, { fi: 0.02, fo: 0.02 }); BEDDIP.push([S(33), E(33) + 0.9, 7], [VE("L33") + 0.5, VE("L33") + 1.05, 2]);
 // dusk without rain: insects, one far night bird, earth
 to("bed"); bed([["night-insects", 0], ["crickets-one", 0], ["crickets", 1], ["crickets-one", 1]], S(7) - 0.02, S(9) + 0.05, -34, { pre: "highpass=f=700,lowpass=f=9000,", fi: 0.3, fo: 0.3 }); bed([["fog-air", 0], ["fog-air", 1]], S(7) - 0.02, S(9), -46, { pre: "lowpass=f=700,", fi: 0.3, fo: 0.3 });
 one("nightjar", S(7, 0.9), -37, 3.2, { on: true, fi: 0.4, fo: 0.8, pre: "highpass=f=700,lowpass=f=3200,aecho=0.8:0.6:140|290:0.3|0.15,", p: 0.5 }); one("nightjar", S(8, 1.1), -41, 2.2, { take: 0, on: true, fi: 0.4, fo: 0.8, pre: "highpass=f=700,lowpass=f=3000,aecho=0.8:0.6:160|330:0.3|0.15,", p: 0.55 });
@@ -191,7 +191,7 @@ one("drip-bowl", F(25, "B", 0.05), -25, 0.9, { take: 1, pre: "lowpass=f=4500,", 
 // ==== 27: tuck27 a finger strokes hair behind an ear, that is all
 Q.tuck27.slice(0, 1).forEach((t) => cloth("dr-hair-hiss", t - 0.05, -31, 0.8, { take: 3, p: 0.3, fo: 0.3, pre: "highpass=f=500," }));
 // ==== 28: the three knocks from under wet earth: THE SAME recording, low-passed at 500 Hz, earth in front (dirt); smooth28 a hand pats and smooths the wet earth, slowly, tenderly
-Q.knock28.forEach((t, i) => { KNOCK(i, t, -3, "lowpass=f=1100,volume=1.0,", 0, "knock28"); one("bus-dust", t - 0.01, -37, 0.7, { take: 1, on: true, fi: 0.02, fo: 0.3, pre: "highpass=f=250,lowpass=f=2500,", p: 0.1 }); });
+Q.knock28.forEach((t, i) => { KNOCK(i, t, -3, "lowpass=f=850,volume=1.0,", 0, "knock28"); one("bus-dust", t - 0.01, -37, 0.7, { take: 1, on: true, fi: 0.02, fo: 0.3, pre: "highpass=f=250,lowpass=f=2500,", p: 0.1 }); });
 one("golem-clay-squelch", Q.smooth28, -20, 1.9, { take: 0, on: true, fi: 0.05, fo: 0.5, pre: rate(0.82) + "lowpass=f=3500,", p: 0.1 }); [0.9, 1.7].forEach((d) => one("hand-pat", Q.smooth28 + d, -24, 0.3, { take: 0, pre: rate(0.8) + "lowpass=f=1500,", p: -0.1 }));
 // ==== 29: pull29 cloth pulled tight, twice; rip29 = cloth ripped open with one long tear (+ drum, brass, strings = the score); then everything falls away at once
 Q.pull29.forEach((t, i) => { strain(4, t, -9 + 2 * i, 1.4, { on: true, fi: 0.02, fo: 0.3, r: 1.0 + 0.2 * i, p: 0.1 }); hit(`pull29.${i + 1}`, t + 0.1, "her"); });
