@@ -12,6 +12,9 @@
 //   HEAD_POP   the head origin moves more than 45 px between two samples 1/12 s apart in one shot while the neck base moves less than a third of
 //              that (the head jumps alone)
 //   NECK_POP   the neck base moves more than 60 px between two samples 1/12 s apart in one shot
+//   HEAD_FRONT (whole film, one line per person) the body is turned 20 deg or more, but the face looks straight out of the picture in over 60 % of
+//              those samples, in 3 shots or more. `headYaw` in legend-br-people.mjs is ABSOLUTE, not added to the body's turn: a small headYaw
+//              meant as "a little further" turns every face to the viewer. La Llorona (30 Dec 2026) lost a farm render to it; on El Silbon every head faced the viewer
 // Pop pairs: each head is paired with the same owner's head in the previous sample by nearest neck base (greedy); an owner whose head count differs
 // between the two samples is skipped. A move over half the frame width (540 px) is a planned swap or a hard cut: one NOTE POSE_SWAP line per shot, no WARN.
 // Cuts inside one shot (framings A / B): the board's export CUTS = [seconds], as in limbgate; no pop is measured over them (28 Dec 2026, The Demon
@@ -55,6 +58,17 @@ export function popJudge(a, b) {
   return out;
 }
 
+// people whose body is turned while the face looks out of the picture: A = [{ id: shot, who, yaw, head }] -> [{ who, share, shots, n }]
+export const TURNED = 20, FRONT = 1 / 3, FRONT_SHARE = 0.6, FRONT_SHOTS = 3;
+export function frontJudge(A) {
+  const by = new Map();
+  for (const e of A) if (Math.abs(e.yaw) >= TURNED && Math.abs(e.yaw) <= 90) {
+    const p = by.get(e.who) ?? by.set(e.who, { n: 0, f: 0, shots: new Set() }).get(e.who), front = Math.abs(e.head) < FRONT * Math.abs(e.yaw);
+    p.n++; if (front) { p.f++; p.shots.add(e.id); }
+  }
+  return [...by].map(([who, p]) => ({ who, share: p.f / p.n, shots: p.shots.size, n: p.n })).filter((r) => r.share > FRONT_SHARE && r.shots >= FRONT_SHOTS);
+}
+
 // pair the heads of two samples: per owner, greedy by nearest neck base (so two instances of one owner swapping draw order still pair right);
 // an owner whose count differs between the samples is skipped (a figure came or went). A = [{ key, h }] lists, one per sample.
 export function matchHeads(A, B) {
@@ -74,11 +88,11 @@ export const overCut = (a, b, cuts) => (cuts ?? []).some((c) => c > a && c <= b 
 
 // the heads one draw(t) logs, keyed owner#n (n-th head of that owner in the draw)
 function headsAt(S, t) {
-  globalThis.__HEADLOG = [];
+  globalThis.__HEADLOG = []; globalThis.__FACELOG = [];
   S.draw(t);
   const seen = {}, m = new Map();
   for (const h of globalThis.__HEADLOG) { const o = h.owner ?? "head", n = seen[o] = (seen[o] ?? -1) + 1; m.set(`${o}#${n}`, h); }
-  globalThis.__HEADLOG = null;
+  m.faces = globalThis.__FACELOG; globalThis.__HEADLOG = globalThis.__FACELOG = null;
   return m;
 }
 
@@ -86,7 +100,7 @@ export async function headcheck(boardPath, { fps = 12, libs = [], frameW = FRAME
   const S = await import(pathToFileURL(resolve(boardPath)).href);
   if (typeof S.draw !== "function" || !Array.isArray(S.TIMELINE)) throw new Error("board needs draw(time) and TIMELINE");
   if (S.SUBS && "on" in S.SUBS) S.SUBS.on = false;
-  const found = new Map(), swaps = new Map(); let nHeads = 0, nSamples = 0;
+  const found = new Map(), swaps = new Map(), faces = []; let nHeads = 0, nSamples = 0;
   const add = (id, t, kind, owner, text, v) => {
     const key = `${id}|${kind}|${owner}`, f = found.get(key) ?? { id, kind, owner, t0: t, t1: t, n: 0, text, v: -Infinity };
     f.t0 = Math.min(f.t0, t); f.t1 = Math.max(f.t1, t); f.n++; if (Math.abs(v) >= f.v) { f.v = Math.abs(v); f.text = text; } found.set(key, f);
@@ -97,7 +111,7 @@ export async function headcheck(boardPath, { fps = 12, libs = [], frameW = FRAME
     if (t1 <= t0) ts.push((sh.at + sh.end) / 2); else for (let t = t0; t <= t1 + 1e-9; t += dt) ts.push(t);
     let prev = null;
     for (const t of ts) {
-      const A = headsAt(S, t); nSamples++;
+      const A = headsAt(S, t); nSamples++; for (const e of A.faces) faces.push({ id: sh.id, ...e });
       for (const [key, h] of A) { nHeads++; for (const f of judge(h)) add(sh.id, t, f.kind, key, f.text, f.v); }
       if (prev && t - prev.t < dt * 1.5 && !overCut(prev.t, t, S.CUTS)) for (const [x, y] of matchHeads([...prev.A].map(([key, h]) => ({ key, h })), [...A].map(([key, h]) => ({ key, h })))) {
         const key = y.key, p = x.h, h = y.h, k = h.k ?? 1, mv = Math.max(h.neckBase && p.neckBase ? dist(p.neckBase, h.neckBase) * k : 0, h.head && p.head ? dist(p.head, h.head) * k : 0);
@@ -107,6 +121,8 @@ export async function headcheck(boardPath, { fps = 12, libs = [], frameW = FRAME
       prev = { t, A };
     }
   }
+  for (const f of frontJudge(faces)) found.set(`*|HEAD_FRONT|${f.who}`, { id: "*", kind: "HEAD_FRONT", owner: f.who, t0: S.TIMELINE[0].at, t1: S.TIMELINE.at(-1).end, n: f.n, v: f.share,
+    text: `turned body, but the face looks out of the picture in ${Math.round(f.share * 100)} % of the samples (${f.shots} shots): headYaw is absolute, add the body's yaw` });
   const rows = [...found.values()].sort((a, b) => a.t0 - b.t0 || a.kind.localeCompare(b.kind));
   const lines = rows.map((f) => `${f.t0.toFixed(2)}-${f.t1.toFixed(2)} s  WARN ${f.kind}  shot ${f.id}  ${f.owner}  ${f.text}  (${f.n} sample${f.n > 1 ? "s" : ""})`);
   const notes = [...swaps].map(([id, n]) => `${n.t0.toFixed(2)}-${n.t1.toFixed(2)} s  NOTE POSE_SWAP  shot ${id}  ${[...n.owners].join(", ")}  moves up to ${f2(n.v)} px in 1/12 s (over ${SWAP_FRAC} frame width = ${frameW * SWAP_FRAC}): a planned swap or a hard cut inside the shot, not judged as a pop`);

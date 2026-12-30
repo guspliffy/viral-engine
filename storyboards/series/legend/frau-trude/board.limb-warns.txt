@@ -1,0 +1,31 @@
+# Frau Trude, 30 Dec 2026. All 69 framings looked at enlarged (tools/look.mjs, 440 px), every arm traced to the fingertip.
+intended * HAND_SIZE * the look sheet's small simple hands and mittens (approved 30 Dec)
+intended * LEG_SHORT * a child of ten in a long coat: short legs are her drawing (look sheet)
+intended * ARM_SHORT * Lene is a child, Frau Trude's upper arms sit under the shawl: the check measures from the shawl's edge
+intended * ARM_RATIO * the upper arm starts under shawl, scarf or blanket, only the lower part is seen
+intended * ARMLESS lene arms under the tied blanket or below the close-up; hands come out where they are needed
+intended * ARMLESS trude arms under the closed shawl in the close-ups
+intended S34 ARMLESS wet his arm of water comes in from the right and holds her chin (drawn beside the figure)
+intended S22 ARMLESS last the last girl: her pointing arm and hanging arm are drawn by hand in legend-ft-scene-b.mjs, seen at 440 px
+intended S22 LEGLESS last boots and stockings drawn by hand under the coat, seen at 440 px
+intended S13 LEGLESS lene seen from behind on the chair: the chair's back and the lower edge of the picture cover the legs
+intended S10 ELBOW_UP * pressed to the wall, the mitten goes to her mouth
+intended S10 CROSS * the hand reaches across to Lene's shoulder
+intended S11 ELBOW_UP * she runs, arm thrown forward to the latch
+intended S12 ELBOW_UP * she shrinks back with the arm up
+intended S14 CROSS * both her hands take Lene's one hand
+intended S14 WRIST_BEND * her hand is held and turned up by the old woman
+intended S15 HAND_IN_FACE * she strokes Lene's hair
+intended S25 WRIST_BEND * the fist hangs over the lap, seen from the front
+intended S28 WRIST_BEND * she lifts the wet mitten beside her face
+intended S33 WRIST_BEND * her hands pull at the rope from below
+intended S10 LEG_POP * first steps of the run
+intended S11 LEG_POP * the running step across the cut, looked at in a strip
+intended S29 ARM_POP * the three men turn round to the door with a jerk, one after the other
+intended S31 ARM_LONG * a man of water, arms down to the floor (look sheet)
+intended S32 ARM_LONG * a man of water, long arms (look sheet)
+intended S33 ARM_LONG * a man of water, long arms (look sheet)
+intended S32 ARM_RATIO * water arm, bends where it likes
+intended S32 ARM_SHORT * the first moment of the reach, seen from the front
+intended S32 ELBOW_UP * he reaches down on her from above
+intended S33 ARM_RATIO * water arm, bends where it likes
