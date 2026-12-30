@@ -26,7 +26,7 @@ const KP = [[[0, 0, -14, 4, 0, 0], [-.18, -.2, -44, 26, 14, .5], [.1, .1, 6, -26
 export function kick(t, i, wild = 1) { const T = B / 2, q = t / T + (i ? .5 : 0), n = Math.floor(q), u = ss(clamp((q - n) * 1.45)), a = KP[i][((n % 8) + 8) % 8], b = KP[i][(((n + 1) % 8) + 8) % 8], v = a.map((x, j) => lerp(x, b[j], u) * wild); return { dx: v[0], dy: v[1], roll: v[2], tip: v[3], yaw: v[4], curl: v[5], n, u }; }
 // his tune: eight notes in eight beats (4 s), [beat, length in beats, semitones above the first note]
 export const TUNE = [[0, 1, 0], [1, .5, 4], [1.5, .5, 7], [2, 1, 9], [3, 1, 7], [4, 1, 4], [5, 1, 5], [6, 2, -1]];
-export const hum = (t, off = 0) => { const q = ((((t - off) / B) % 8) + 8) % 8, n = TUNE.filter((v) => v[0] <= q + 1e-6).pop(), u = (q - n[0]) / n[1]; return u > .82 ? 0 : .42 * Math.sin(Math.PI * clamp(u / .82)) ** .6; };   // the mouth of somebody who hums it
+export const hum = (t, off0 = 0) => { const off = Math.ceil(off0 / B - .02) * B; if (t < off) return 0; const q = ((((t - off) / B) % 8) + 8) % 8, n = TUNE.filter((v) => v[0] <= q + 1e-6).pop(), u = (q - n[0]) / n[1]; return u > .82 ? 0 : .42 * Math.sin(Math.PI * clamp(u / .82)) ** .6; };   // the mouth of somebody who hums it
 export const cloth = (P, c, w, folds = [], cor = []) => shp(cv(P, cor), M[c] ?? c, w, folds.map(([a, b, d, ww, li]) => tap3([a, b, d], ww, li ? M[c + "L"] : M[c + "S"], li ? .7 : .85)).join(""));
 export const hemBand = (P, w) => `<path d="${curve(P, [], false)}" fill="none" stroke="${M.blueE}" stroke-width="${R1(w)}"/>`;
 void person; void sm; void mix; void clipTo; void TAU;
@@ -46,5 +46,5 @@ export function carry(o) {
   void seat; void lk;
   // Mama's far arm lies round Lena's back: only its fingers come round her side
   const fh = bodyHand({ x: n(1.0, 1.1)[0], y: n(1.0, 1.1)[1], k, len: .5, ang: 176 - 180, side: -1, pose: "cover", skin: skinOf("ma"), view: "back", fdir: 180 }), wrap = clipTo(`M${[n(-1, .3), n(.61, .3), n(.68, 1.0), n(.68, 1.7), n(-1, 1.7)].map((p) => p.map(R1).join(" ")).join("L")}Z`, fh.under + fh.over);
-  return { front: pm.front, feet: F.map((f) => f.svg).join(""), body: gown, collar, head: h, a1: A1.svg, a2: A2.svg, hands: pm.hands + wrap, N, at: pm.at, svg: (mode === "neck" ? A1.svg : "") + h.back + pm.front + (o.over ?? "") + F.map((f) => f.svg).join("") + (mode === "hang" ? A1.svg : "") + gown + collar + (mode === "face" ? h.front + pm.hands + wrap + A1.svg + A2.svg : h.front + pm.hands + wrap + A2.svg + (mode === "mouth" ? A1.svg : "")) };
+  return { front: pm.front, feet: F.map((f) => f.svg).join(""), body: gown, collar, head: h, a1: A1.svg, a2: A2.svg, hands: pm.hands + wrap, N, at: pm.at, svg: (mode === "neck" ? A1.svg : "") + h.back + (o.clipY ? clipTo(`M-600 -600L1700 -600L1700 ${R1(o.clipY)}L-600 ${R1(o.clipY)}Z`, pm.front) : pm.front) + (o.over ?? "") + F.map((f) => f.svg).join("") + (mode === "hang" ? A1.svg : "") + gown + collar + (mode === "face" ? h.front + pm.hands + wrap + A1.svg + A2.svg : h.front + pm.hands + wrap + A2.svg + (mode === "mouth" ? A1.svg : "")) };
 }
