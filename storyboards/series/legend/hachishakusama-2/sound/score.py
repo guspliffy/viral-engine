@@ -291,7 +291,7 @@ for k, (c, top) in enumerate(CH):
 s = Seg("24 low drum under it", r0, -25, hold, damp=.15, stem="drum", pres=.8); T, q = grid(r0, hold - .1, L / 8)
 for i, t in enumerate(T): s.drum(hc.BD % "mp_1", t - .008, .35 + .5 * i / len(T), dur=.7, fade=.3)
 s.end()
-s = Seg("24 the strings hold their breath", hold - .05, -33, sm + .25, damp=.25, pres=1.); s.note("vcs", "A2", hold - .05, sm + .3 - hold, g=.4, swell=(.8, .8), att=.08, pan=-.2); s.note("vns", "C#5", hold - .05, sm + .3 - hold, g=.25, swell=(.9, .7), att=.05, pan=.3); s.note("vas", "F3", hold - .05, sm + .3 - hold, g=.25, swell=(.8, .7), att=.05, pan=.2); s.end()
+s = Seg("24 the strings hold their breath", hold - .05, -27, sm + .25, damp=.25, pres=1.); s.note("vcs", "A2", hold - .05, sm + .3 - hold, g=.4, swell=(.8, .8), att=.08, pan=-.2); s.note("vns", "C#5", hold - .05, sm + .3 - hold, g=.25, swell=(.9, .7), att=.05, pan=.3); s.note("vas", "F3", hold - .05, sm + .3 - hold, g=.25, swell=(.8, .7), att=.05, pan=.2); s.end()
 s = Seg("24 the open fifth", sm - .02, -24, e25 + .3, damp=.3, pres=1.3)
 for n, i, g, p in (("D2", "vcs", .55, -.2), ("A2", "vcs", .5, .2), ("D2", "cbs", .5, .05), ("A3", "vas", .28, .3)): s.note(i, n, sm, e25 + .3 - sm, g=g, swell=(.9, .7), att=.14, rel=.3, loud=True, pan=p)
 s.end()

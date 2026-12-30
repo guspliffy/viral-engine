@@ -141,3 +141,11 @@ intended S22 HAND_SIZE haru.R small simple mitts, the approved cast; looked at
 intended S22 LEGLESS gran she stands in the closet behind quilt, rabbit and Haru
 intended S24 HAND_SIZE gran.F small simple mitts, the approved cast; looked at
 intended S24 HAND_SIZE gran.N small simple mitts, the approved cast; looked at
+intended * HAND_SIZE haru small simple mitts, the approved cast (Jonny: simple hands)
+intended * HAND_SIZE gran.F small simple mitts, the approved cast (Jonny: simple hands)
+intended * HAND_SIZE gran.N small simple mitts, the approved cast (Jonny: simple hands)
+intended * LEG_SHORT haru big head, short legs: the approved child figure
+intended S11 ARM_SHORT girl.L folded in front of her, seen from the front
+intended S11 ARM_SHORT girl.R folded in front of her, seen from the front
+intended S11 HAND_SIZE girl.L small simple mitts, the approved cast
+intended S11 HAND_SIZE girl.R small simple mitts, the approved cast
