@@ -12,6 +12,7 @@
 //   HEAD_POP   the head origin moves more than 45 px between two samples 1/12 s apart in one shot while the neck base moves less than a third of
 //              that (the head jumps alone)
 //   NECK_POP   the neck base moves more than 60 px between two samples 1/12 s apart in one shot
+//   HAIR_OVER_EYE  a plait or loose strand in the front layer lies over an eye (only for rigs that call limbs.mjs's logHair())
 // Pop pairs: each head is paired with the same owner's head in the previous sample by nearest neck base (greedy); an owner whose head count differs
 // between the two samples is skipped. A move over half the frame width (540 px) is a planned swap or a hard cut: one NOTE POSE_SWAP line per shot, no WARN.
 // Cuts inside one shot (framings A / B): the board's export CUTS = [seconds], as in limbgate; no pop is measured over them (28 Dec 2026, The Demon
@@ -21,8 +22,9 @@ import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-export const FRAME_W = 1080, SWAP_FRAC = 0.5, NECK_GAP = 0.12, NECK_LONG = 0.8, NECK_SHORT = 0.05, HEAD_TILT = 40, HEAD_POP = 45, NECK_POP = 60, POP_DT = 1 / 12;
+export const FRAME_W = 1080, SWAP_FRAC = 0.5, NECK_GAP = 0.12, NECK_LONG = 0.8, NECK_SHORT = 0.05, HEAD_TILT = 40, HEAD_POP = 45, NECK_POP = 60, HAIR_EYE = 0.03, POP_DT = 1 / 12;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const segDist = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, u = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)) : 0; return dist(p, [a[0] + dx * u, a[1] + dy * u]); };
 const f2 = (v) => (Math.round(v * 100) / 100).toString();
 
 // one head entry -> findings [{ kind, text, v }]
@@ -43,6 +45,11 @@ export function judge(h) {
     const d = Math.abs(((h.rot - nd + 540) % 360) - 180);
     if (d > HEAD_TILT) out.push({ kind: "HEAD_TILT", text: `head ${f2(h.rot)} deg, neck ${f2(nd)} deg: ${f2(d)} deg apart (limit ${HEAD_TILT})`, v: d });
   }
+  let near = null;
+  for (const s of h.strands ?? []) for (const e of s.eyes) if (e) for (let i = 0; i < s.pts.length; i++) {
+    const d = segDist(e, s.pts[Math.max(0, i - 1)], s.pts[i]) * k - s.w * k; if (H && d < HAIR_EYE * H && (near === null || d < near)) near = d;
+  }
+  if (near !== null) out.push({ kind: "HAIR_OVER_EYE", text: `a plait or strand in front of the face lies ${near < 0 ? "over" : f2(near) + " px from"} the middle of an eye (limit ${HAIR_EYE} head heights): draw it behind the cheek when the head turns`, v: -near });
   return out;
 }
 
