@@ -82,7 +82,6 @@ intended S12 HAND_SIZE gran.N small simple mitts, the approved cast; looked at
 intended S12 HAND_SIZE haru.L small simple mitts, the approved cast; looked at
 intended S12 HAND_SIZE haru.R small simple mitts, the approved cast; looked at
 intended S12 HAND_SIZE gran.F small simple mitts, the approved cast; looked at
-intended S12 WRIST_BEND haru.R he strokes her back; looked at enlarged
 intended S13 HAND_SIZE gran.F small simple mitts, the approved cast; looked at
 intended S13 HAND_SIZE gran.N small simple mitts, the approved cast; looked at
 intended S13 HAND_SIZE haru.L small simple mitts, the approved cast; looked at
