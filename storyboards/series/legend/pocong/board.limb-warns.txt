@@ -1,0 +1,19 @@
+# Every finding looked at enlarged on contact sheets and in frame strips (30 Dec 2026, Opus).
+intended * ARM_SHORT ayu a seven-year-old with a big head: measured in head heights her arms are short in every approved picture
+intended * WRIST_BEND * hands that hold cloth, a knot, a glass, a shoulder or are clasped: hand and forearm read as one arm on every sheet
+intended S01 ARM_POP ayu.R she jerks the blanket up in the first frames, the elbow is behind the blanket
+intended S04 ARM_POP ayu.* the cut to behind her back, her hands lock there
+intended S04 HAND_POP ayu.L the cut to behind her back
+intended S04 FOOT_UP ayu.* seen from behind, the feet are below the picture
+intended S07 HAND_EDGE g1.R his sleeve goes out at the edge of the picture, arm and hand are joined
+intended S07 LEGLESS g1 looked at enlarged: he kneels in the grave behind the wrapped body, which covers him from side to side
+intended S07 LEGLESS g2 looked at enlarged: she kneels in the grave behind the wrapped body, which covers her from side to side
+intended S08 HAND_EDGE g4.L a small figure far behind Mama, her folded hands are at the edge
+intended S24 HAND_EDGE mama.L Mama's arm comes in from the right edge to hold the child
+intended S31 ARM_POP ayu.* she runs, the arms pump (every frame looked at)
+intended S31 HAND_POP ayu.* she runs, the fists swing (every frame looked at)
+intended S31 LEG_POP ayu.* she runs, and the cut from the room to the grove
+intended S31 ELBOW_FLIP ayu.R she runs, the back arm swings past her side (ten frames looked at)
+intended S33 ARM_POP ayu.* she screams, her hands jerk up beside her mouth
+intended S33 HAND_EDGE ayu.* the forearms go behind the leaves in front of her
+intended S34 FOOT_UP mama.L she walks far away, the foot is in the air

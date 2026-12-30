@@ -17,6 +17,8 @@
 //               The other findings judge the legs that are logged, a leg that is not there logged nothing). Looked at once per framing (CUTS).
 //               2.6 since 29 Dec 2026 (was 3): Rozafa's aunt ended at her belt in five framings, room 2.92, seen only by Gemini
 //               Heads whose place on the screen is not known (k other than 1 and no o: [x, y]) are counted as NOT PLACED, creatures are left out
+//   ONE_FOOT    the figure logs feet only (logFeet, a rig whose legs stay under a gown) and just one of them: the other was never drawn (The Pied
+//               Piper, 30 Dec 2026: Mama on one leg, seen only by Gemini, because that film's own feet logged nothing and every figure was LEGLESS)
 //   LEG_POP     a knee or ankle moves more than 60 px between two samples 1/12 s apart in one shot (a rig may allow a run more: popPx, screen px)
 // Exit 0 (it warns); the limb gate (limbgate.mjs) makes every finding a decision before a render.
 import { resolve } from "node:path";
@@ -96,8 +98,11 @@ export function legless(heads, legs, { w = 1080, h = 1920 } = {}) {
     const at = (p) => (e.o ? [e.o[0] + p[0] * k, e.o[1] + p[1] * k] : p), H = at(e.head), J = at(e.jaw), u = 2 * dist(H, J), me = base(e.owner);
     if (u < SMALL_HEAD || Math.abs(e.rot ?? 0) > 50 || H[0] < 0 || H[0] > w || H[1] < 0 || J[1] > h) continue;   // a far, tiny figure, someone lying down, a head out of the picture
     const room = (h - J[1]) / u;
-    if (room < HEM_ROOM || figs.some((f) => f && me && (f.startsWith(me) || me.startsWith(f)))) continue;
-    out.push({ kind: "LEGLESS", owner: String(e.owner ?? "head"), text: `${f2(room)} head heights of picture below the chin and no leg logged (limit ${HEM_ROOM}): draw legs and shoes (logLeg), put something in front, or frame it closer`, v: room });
+    if (room < HEM_ROOM) continue;
+    const mine = legs.filter((_, i) => figs[i] && me && (figs[i].startsWith(me) || me.startsWith(figs[i]))), said = String(e.owner ?? "head");
+    if (mine.length === 1 && mine[0].foot && !mine[0].alone) out.push({ kind: "ONE_FOOT", owner: said, text: `one bare foot logged and ${f2(room)} head heights of picture below the chin: where is the other one? Draw it, or log the one with alone: true when something in front hides it`, v: room });
+    if (mine.length) continue;
+    out.push({ kind: "LEGLESS", owner: String(e.owner ?? "head"), text: `${f2(room)} head heights of picture below the chin and no leg logged (limit ${HEM_ROOM}): draw legs and shoes (logLeg; feet under a gown: logFeet), put something in front, or frame it closer`, v: room });
   }
   return { out, unplaced };
 }
