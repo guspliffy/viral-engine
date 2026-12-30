@@ -15,3 +15,5 @@ intended S16 WRIST_BEND * one hand works at the thread, Mama's hands are up in f
 intended S19 WRIST_BEND mama.L Mama takes Sari's wrist, forearm towards us
 intended S21 WRIST_BEND bima.L his hands on his belly, he chokes on water
 intended S23 WRIST_BEND bima.L he lifts his open hands and looks at them
+intended S10 ARM_POP sari.big she tears the hem up into the picture in 0.4 s
+intended S12 ARM_POP mama.big her arm shoots out towards the boy on the land
