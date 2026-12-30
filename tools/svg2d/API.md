@@ -200,7 +200,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - lengthcheck.mjs: node tools/svg2d/lengthcheck.mjs <board.mjs> <video.mp4> [--from s --to s] [--speed 1]
 - limbgate.mjs: node tools/svg2d/limbgate.mjs <board.mjs> [--lib <lib.mjs> ...] [--warns <file>] [--look <out prefix>] [--list <file>] [--fresh]
 - moodcheck.mjs: node tools/svg2d/moodcheck.mjs <look.mjs> --keys hair,gown,skin,hide,stone [--moods lamp,moon,...]
-- motioncheck.mjs: node tools/svg2d/motioncheck.mjs <video.mp4> [--board <board.mjs>] [--speed 1.05] [--fps 30] [--hold 1.5] [--snap 4] (its last line but one, MOVEMENT, says how much of the picture moves; WARN under 12 %)
+- motioncheck.mjs: node tools/svg2d/motioncheck.mjs <video.mp4> [--board <board.mjs>] [--speed 1.05] [--fps 30] [--hold 1.5] [--snap 4]
 - oldcel-finish.mjs: node tools/svg2d/oldcel-finish.mjs <in.mp4> <out.mp4>
 - openinghold.mjs: node tools/svg2d/openinghold.mjs <board.mjs> by hand, seconds after a new timing.json: prints every such shot, exit 1 if there is one
 - patch-render.mjs: node tools/svg2d/patch-render.mjs <board.mjs> --run <farm run id> --out <final.mp4> [--jobs 4] [--repo owner/name] [--dry]
@@ -773,6 +773,11 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - lib/legend-oi-scene-a.mjs: 27 KB, 8 exports. Oiwa, scene A: shots 1-12 (the question, the two lies, the thumb, the wedding, the comb). Opus 5.6, 28 Dec 2026.
 - lib/legend-oi-scene-b.mjs: 27 KB, 3 exports. Oiwa, scene B: shots 13-24 (the mirror, the fence, the veil, the lantern, the question again). Opus 5.6, 28 Dec 2026. S…
 - lib/legend-oi-set.mjs: 24 KB, 26 exports. Oiwa: THE PLACES AND THINGS (28 Dec 2026, Opus 5.6). Everything reaches past the picture (-260 .. 1340, -260 .. 2180), …
+- lib/legend-ok-look.mjs: 7 KB, 14 exports. Okiku (the doll, Hokkaido, Japan): THE LOOK. Director + coder: Opus 5.6, 30 Dec 2026. Truth = storyboards/series/legend…
+- lib/legend-ok-people.mjs: 5 KB, 2 exports. Okiku: THE LIVING, posed. Opus 5.6, 30 Dec 2026. Same machine as Rozafa's people.
+- lib/legend-ok-scene-a.mjs: 44 KB, 24 exports. "Okiku", shots 1-16 (the nights, the morning, the hair that hurts). Opus 5.6, 30 Dec 2026. draw(shot, t, x): x = the bo…
+- lib/legend-ok-scene-b.mjs: 44 KB, 5 exports. "Okiku", shots 17-31 (the hair, the last cut, the doll's eyes, the snow, the temple). Opus 5.6, 30 Dec 2026. Same kit a…
+- lib/legend-ok-set.mjs: 34 KB, 28 exports. Okiku: SETS + PROPS. Opus 5.6, 30 Dec 2026. Own house, own temple: nothing from the real ones. No writing, no names, no…
 - lib/legend-pandora-title.mjs: 29 KB, 4 exports. Legend channel, "Pandora's jar": the opening story banner, three styles for Jonny to pick from.
 - lib/legend-pandora.mjs: 154 KB, 36 exports. Legend channel, "Pandora's jar" (Hesiod, Works and Days 42-105): sets, cast, the pithos, the evils, Hope.
 - lib/legend-paw.mjs: 152 KB, 29 exports. Legend channel, "The Monkey's Paw" (W. W. Jacobs, 1902): the sets, the paw and the told-story cast, drawn in code on
