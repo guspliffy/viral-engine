@@ -1,0 +1,751 @@
+{
+ "_about": "voice run 1: L<take><line>; 7-9 = the line inside a longer sentence or read another way",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "G": {
+   "cast": "grandma"
+  },
+  "A": {
+   "cast": "girl"
+  },
+  "M": {
+   "cast": "mother"
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "G",
+   "Untie me, darling. I can't breathe.",
+   ""
+  ],
+  [
+   "L201",
+   "G",
+   "Untie me, darling. I can't breathe.",
+   ""
+  ],
+  [
+   "L301",
+   "G",
+   "Untie me, darling. I can't breathe.",
+   ""
+  ],
+  [
+   "L102",
+   "A",
+   "Grandma? But... we buried you.",
+   ""
+  ],
+  [
+   "L202",
+   "A",
+   "Grandma? But... we buried you.",
+   ""
+  ],
+  [
+   "L302",
+   "A",
+   "Grandma? But... we buried you.",
+   ""
+  ],
+  [
+   "L103",
+   "N",
+   "A pocong. The dead, still tied into their white cloth.",
+   ""
+  ],
+  [
+   "L203",
+   "N",
+   "A pocong. The dead, still tied into their white cloth.",
+   ""
+  ],
+  [
+   "L104",
+   "A",
+   "Mama said, never touch the knots.",
+   ""
+  ],
+  [
+   "L204",
+   "A",
+   "Mama said, never touch the knots.",
+   ""
+  ],
+  [
+   "L304",
+   "A",
+   "Mama said, never touch the knots.",
+   ""
+  ],
+  [
+   "L105",
+   "G",
+   "Is Mama asleep? Then help me, darling. It hurts.",
+   ""
+  ],
+  [
+   "L205",
+   "G",
+   "Is Mama asleep? Then help me, darling. It hurts.",
+   ""
+  ],
+  [
+   "L305",
+   "G",
+   "Is Mama asleep? Then help me, darling. It hurts.",
+   ""
+  ],
+  [
+   "L106",
+   "N",
+   "Five knots. The first. Her feet came free.",
+   ""
+  ],
+  [
+   "L206",
+   "N",
+   "Five knots. The first. Her feet came free.",
+   ""
+  ],
+  [
+   "L107",
+   "N",
+   "In Indonesia, the family opens them in the grave.",
+   ""
+  ],
+  [
+   "L207",
+   "N",
+   "In Indonesia, the family opens them in the grave.",
+   ""
+  ],
+  [
+   "L108",
+   "N",
+   "If they forget, the dead come home.",
+   ""
+  ],
+  [
+   "L208",
+   "N",
+   "If they forget, the dead come home.",
+   ""
+  ],
+  [
+   "L109",
+   "A",
+   "Mama said she forgot.",
+   ""
+  ],
+  [
+   "L209",
+   "A",
+   "Mama said she forgot.",
+   ""
+  ],
+  [
+   "L309",
+   "A",
+   "Mama said she forgot.",
+   ""
+  ],
+  [
+   "L110",
+   "G",
+   "Did she?",
+   ""
+  ],
+  [
+   "L210",
+   "G",
+   "Did she?",
+   ""
+  ],
+  [
+   "L310",
+   "G",
+   "Did she?",
+   ""
+  ],
+  [
+   "L111",
+   "N",
+   "The second. The third. Her hands came free. And closed round Ayu's.",
+   ""
+  ],
+  [
+   "L211",
+   "N",
+   "The second. The third. Her hands came free. And closed round Ayu's.",
+   ""
+  ],
+  [
+   "L112",
+   "G",
+   "You're coming with me, darling.",
+   ""
+  ],
+  [
+   "L212",
+   "G",
+   "You're coming with me, darling.",
+   ""
+  ],
+  [
+   "L312",
+   "G",
+   "You're coming with me, darling.",
+   ""
+  ],
+  [
+   "L113",
+   "A",
+   "Grandma, you're hurting me!",
+   ""
+  ],
+  [
+   "L213",
+   "A",
+   "Grandma, you're hurting me!",
+   ""
+  ],
+  [
+   "L313",
+   "A",
+   "Grandma, you're hurting me!",
+   ""
+  ],
+  [
+   "L114",
+   "G",
+   "Sorry, darling. We have to hurry.",
+   ""
+  ],
+  [
+   "L214",
+   "G",
+   "Sorry, darling. We have to hurry.",
+   ""
+  ],
+  [
+   "L314",
+   "G",
+   "Sorry, darling. We have to hurry.",
+   ""
+  ],
+  [
+   "L115",
+   "A",
+   "What happened to your forehead?",
+   ""
+  ],
+  [
+   "L215",
+   "A",
+   "What happened to your forehead?",
+   ""
+  ],
+  [
+   "L315",
+   "A",
+   "What happened to your forehead?",
+   ""
+  ],
+  [
+   "L116",
+   "G",
+   "I was knocking. Nobody opened.",
+   ""
+  ],
+  [
+   "L216",
+   "G",
+   "I was knocking. Nobody opened.",
+   ""
+  ],
+  [
+   "L316",
+   "G",
+   "I was knocking. Nobody opened.",
+   ""
+  ],
+  [
+   "L117",
+   "M",
+   "Ayu? Who are you talking to, my angel?",
+   ""
+  ],
+  [
+   "L217",
+   "M",
+   "Ayu? Who are you talking to, my angel?",
+   ""
+  ],
+  [
+   "L317",
+   "M",
+   "Ayu? Who are you talking to, my angel?",
+   ""
+  ],
+  [
+   "L118",
+   "A",
+   "Nobody, Mama!",
+   ""
+  ],
+  [
+   "L218",
+   "A",
+   "Nobody, Mama!",
+   ""
+  ],
+  [
+   "L318",
+   "A",
+   "Nobody, Mama!",
+   ""
+  ],
+  [
+   "L119",
+   "G",
+   "Ssh. Never call her at night.",
+   ""
+  ],
+  [
+   "L219",
+   "G",
+   "Ssh. Never call her at night.",
+   ""
+  ],
+  [
+   "L319",
+   "G",
+   "Ssh. Never call her at night.",
+   ""
+  ],
+  [
+   "L120",
+   "A",
+   "Why? She always comes.",
+   ""
+  ],
+  [
+   "L220",
+   "A",
+   "Why? She always comes.",
+   ""
+  ],
+  [
+   "L320",
+   "A",
+   "Why? She always comes.",
+   ""
+  ],
+  [
+   "L121",
+   "N",
+   "The fourth. Only one left, round her throat.",
+   ""
+  ],
+  [
+   "L221",
+   "N",
+   "The fourth. Only one left, round her throat.",
+   ""
+  ],
+  [
+   "L122",
+   "A",
+   "Who tied it so tight?",
+   ""
+  ],
+  [
+   "L222",
+   "A",
+   "Who tied it so tight?",
+   ""
+  ],
+  [
+   "L322",
+   "A",
+   "Who tied it so tight?",
+   ""
+  ],
+  [
+   "L123",
+   "N",
+   "It wasn't Grandma who answered.",
+   ""
+  ],
+  [
+   "L223",
+   "N",
+   "It wasn't Grandma who answered.",
+   ""
+  ],
+  [
+   "L124",
+   "M",
+   "I did, my angel. She wouldn't stop calling me.",
+   ""
+  ],
+  [
+   "L224",
+   "M",
+   "I did, my angel. She wouldn't stop calling me.",
+   ""
+  ],
+  [
+   "L324",
+   "M",
+   "I did, my angel. She wouldn't stop calling me.",
+   ""
+  ],
+  [
+   "L125",
+   "M",
+   "Eleven years in that bed. Every night. Water. Blanket. Come here.",
+   ""
+  ],
+  [
+   "L225",
+   "M",
+   "Eleven years in that bed. Every night. Water. Blanket. Come here.",
+   ""
+  ],
+  [
+   "L325",
+   "M",
+   "Eleven years in that bed. Every night. Water. Blanket. Come here.",
+   ""
+  ],
+  [
+   "L126",
+   "A",
+   "But she was dead, Mama. Wasn't she?",
+   ""
+  ],
+  [
+   "L226",
+   "A",
+   "But she was dead, Mama. Wasn't she?",
+   ""
+  ],
+  [
+   "L326",
+   "A",
+   "But she was dead, Mama. Wasn't she?",
+   ""
+  ],
+  [
+   "L127",
+   "M",
+   "Nearly.",
+   ""
+  ],
+  [
+   "L227",
+   "M",
+   "Nearly.",
+   ""
+  ],
+  [
+   "L327",
+   "M",
+   "Nearly.",
+   ""
+  ],
+  [
+   "L128",
+   "M",
+   "I heard her knocking.",
+   ""
+  ],
+  [
+   "L228",
+   "M",
+   "I heard her knocking.",
+   ""
+  ],
+  [
+   "L328",
+   "M",
+   "I heard her knocking.",
+   ""
+  ],
+  [
+   "L129",
+   "N",
+   "Mama reached to tie it tighter. Ayu pulled it open first.",
+   ""
+  ],
+  [
+   "L229",
+   "N",
+   "Mama reached to tie it tighter. Ayu pulled it open first.",
+   ""
+  ],
+  [
+   "L130",
+   "G",
+   "Run, Ayu. And don't call her!",
+   ""
+  ],
+  [
+   "L230",
+   "G",
+   "Run, Ayu. And don't call her!",
+   ""
+  ],
+  [
+   "L330",
+   "G",
+   "Run, Ayu. And don't call her!",
+   ""
+  ],
+  [
+   "L131",
+   "N",
+   "The cloth fell empty. Ayu ran into the dark.",
+   ""
+  ],
+  [
+   "L231",
+   "N",
+   "The cloth fell empty. Ayu ran into the dark.",
+   ""
+  ],
+  [
+   "L132",
+   "N",
+   "But she was seven. And when she was scared, she called her mother.",
+   ""
+  ],
+  [
+   "L232",
+   "N",
+   "But she was seven. And when she was scared, she called her mother.",
+   ""
+  ],
+  [
+   "L133",
+   "A",
+   "Mama! Mama! Mama!",
+   ""
+  ],
+  [
+   "L233",
+   "A",
+   "Mama! Mama! Mama!",
+   ""
+  ],
+  [
+   "L333",
+   "A",
+   "Mama! Mama! Mama!",
+   ""
+  ],
+  [
+   "L433",
+   "A",
+   "Mama! Mama! Mama!",
+   ""
+  ],
+  [
+   "L533",
+   "A",
+   "Mama! Mama! Mama!",
+   ""
+  ],
+  [
+   "L134",
+   "N",
+   "And Mama always comes.",
+   ""
+  ],
+  [
+   "L234",
+   "N",
+   "And Mama always comes.",
+   ""
+  ],
+  [
+   "L135",
+   "M",
+   "Ssh. Not you, too.",
+   ""
+  ],
+  [
+   "L235",
+   "M",
+   "Ssh. Not you, too.",
+   ""
+  ],
+  [
+   "L335",
+   "M",
+   "Ssh. Not you, too.",
+   ""
+  ],
+  [
+   "L710",
+   "G",
+   "She told you that? Did she? I see.",
+   ""
+  ],
+  [
+   "L810",
+   "G",
+   "So she forgot. Did she? Is that what she said?",
+   ""
+  ],
+  [
+   "L718",
+   "A",
+   "It's nothing. Nobody, Mama! I'm sleeping!",
+   ""
+  ],
+  [
+   "L818",
+   "A",
+   "I'm in bed. Nobody, Mama! Go back to sleep.",
+   ""
+  ],
+  [
+   "L719",
+   "G",
+   "Quiet now. Shh. Never call her at night. Never.",
+   ""
+  ],
+  [
+   "L819",
+   "G",
+   "Don't say a word. Ssh... Never call her at night. Promise me.",
+   ""
+  ],
+  [
+   "L727",
+   "M",
+   "She was very quiet by then. Nearly. Go to sleep now.",
+   ""
+  ],
+  [
+   "L827",
+   "M",
+   "Was she dead? Nearly. She was nearly gone, my angel.",
+   ""
+  ],
+  [
+   "L927",
+   "M",
+   "I waited a long time. Nearly. It was very late.",
+   ""
+  ],
+  [
+   "L735",
+   "M",
+   "There you are. Shh. Not you, too. Come home.",
+   ""
+  ],
+  [
+   "L835",
+   "M",
+   "I heard you, my angel. Ssh... Not you, too. It's all right.",
+   ""
+  ],
+  [
+   "L935",
+   "M",
+   "Don't cry, sweetheart. Shh. Not you, too. Come here.",
+   ""
+  ],
+  [
+   "L720",
+   "A",
+   "Why? She always comes. Every single time.",
+   ""
+  ],
+  [
+   "L820",
+   "A",
+   "But why? She always comes. She's my mama.",
+   ""
+  ],
+  [
+   "L709",
+   "A",
+   "It's all right, Grandma. Mama said she forgot. Hold still.",
+   ""
+  ],
+  [
+   "L809",
+   "A",
+   "This one's hard. Mama said she forgot. I can do it.",
+   ""
+  ],
+  [
+   "L726",
+   "A",
+   "I saw you cry. But she was dead, Mama. Wasn't she? Mama?",
+   ""
+  ],
+  [
+   "L826",
+   "A",
+   "But she was dead, Mama... Wasn't she?",
+   ""
+  ],
+  [
+   "L722",
+   "A",
+   "I can't get it open. Who tied it so tight? It won't move.",
+   ""
+  ],
+  [
+   "L730",
+   "G",
+   "Run, Ayu! And don't call her!",
+   ""
+  ],
+  [
+   "L830",
+   "G",
+   "Go, child! Run, Ayu. And don't call her! Whatever you hear.",
+   ""
+  ],
+  [
+   "L716",
+   "G",
+   "I was knocking... Nobody opened.",
+   ""
+  ],
+  [
+   "L728",
+   "M",
+   "I sat with her until it got dark. I heard her knocking. She was always so loud.",
+   ""
+  ],
+  [
+   "L701",
+   "G",
+   "Untie me, darling... I can't breathe.",
+   ""
+  ],
+  [
+   "L723",
+   "N",
+   "It wasn't Grandma... who answered.",
+   ""
+  ],
+  [
+   "L713",
+   "A",
+   "Let go! Grandma, you're hurting me! Let go of me!",
+   ""
+  ]
+ ]
+}
