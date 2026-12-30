@@ -1,0 +1,35 @@
+{
+ "_": "take per line, chosen with qa/voicenatural.py + words + the silence round it, 29 Dec 2026. L924 = L224 brightened (equalizer 350 Hz -4, treble +10 from 2200, 4500 Hz +5): all three takes of L24 were muffled. 30 Dec 2026, after Gemini's film check: L03 = L503 (L303 spelled the name as the letters N, Y), L19 = \"It's out!\" of L119 (L419 swallowed \"It's\") + \"No more green!\" of L419.",
+ "L01": "L201",
+ "L02": "L302",
+ "L03": "L503",
+ "L04": "L204",
+ "L05": "L205",
+ "L06": "L206",
+ "L07": [
+  "L607",
+  [
+   1.41,
+   1.95
+  ]
+ ],
+ "L08": "L208",
+ "L09": "L109",
+ "L10": "L110",
+ "L11": "L111",
+ "L12": "L212",
+ "L13": "L113",
+ "L14": "L214",
+ "L15": "L415",
+ "L16": "L316",
+ "L17": "L217",
+ "L18": "L318",
+ "L19": "L119 0-0.44 + 0.10 s + L419 from 0.55",
+ "L20": "L120",
+ "L21": "L221",
+ "L22": "L322",
+ "L23": "L123",
+ "L24": "L924",
+ "L25": "L425",
+ "L26": "L426"
+}
