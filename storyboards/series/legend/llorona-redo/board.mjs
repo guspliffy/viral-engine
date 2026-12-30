@@ -15,7 +15,7 @@ const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
-const BREAKS = {"L01": "Ssh!|That's my mom.", "L02": "Why are you hiding|from your mom?", "L03": "Because she|drowned me.", "L04": "Three children|under that bridge.|Only two of them|were breathing.", "L05": "Mateo,|we're going home.", "L06": "She's right|up there.|Every night she|comes for me.|Unless she's holding|another boy's hand.", "L07": "If she sees him,|she'll take him.|Stay.|I'll hide you.", "L08": "The river|was so loud,|they couldn't|hear her words.|Only the crying.", "L09": "She sounds|like Mama.", "L10": "She always does.", "L11": "Then a hand|came down|through the planks.", "L12": "Mateo was five.|He wanted|to take it.|Lucía held|him back.", "L13": "The hand|found nobody.|It dropped something,|and was gone.", "L14": "She's getting|quieter.", "L15": "And every child|in Mexico knows|what that means.|The quieter|La Llorona cries,|the closer she is.", "L16": "So Lucía held|Mateo's mouth shut.|He was trying|to tell her|something.|She pressed harder.", "L17": "Quieter.|Quieter.|Then nothing.", "L18": "Then Lucía saw|what the hand|had dropped.|A little|yellow jacket.", "L19": "In the collar,|in their mother's|handwriting:|Mateo.", "L20": "I tried|to tell you.|That was Mama.", "L21": "Mama!|Come back!|We're down here!", "L22": "And somebody|came back.|No crying.|Even the river|was silent.", "L23": "The hand|came down again.", "L24": "Mateo.|You forgot your jacket.|Give me your hand.", "L25": "Lucía...|that's not Mama.", "L26": "Of course it is.|Take it!", "L27": "So Mateo did|what his big sister|told him.|He took it.", "L28": "And then,|far down the river:", "L29": "Lucía! Mateo!|Where are you?", "L30": "That one's|your mom.|This one's mine."};
+const BREAKS = {"L01": "Ssh!|That's my mom.", "L02": "Why are you hiding|from your mom?", "L03": "Because she|drowned me.", "L04": "His mother is|the one who cries|at the river|every night.|She drowned|her own children,|and she can't|stop looking|for them.", "L05": "Mateo,|we're going home.", "L06": "She's right|up there.|Every night she|comes for me.|Unless she's holding|another boy's hand.", "L07": "If she sees him,|she'll take him.|Stay.|I'll hide you.", "L08": "The river|was so loud,|they couldn't|hear her words.|Only the crying.", "L09": "She sounds|like Mama.", "L10": "She always does.", "L11": "People say|she takes|any child she finds|near the water.", "L12": "But Mateo|was five.|At five,|you take every hand|that's held out|to you.", "L13": "It let|something fall,|and was gone.|Only Mateo|saw what.", "L14": "She's getting|quieter.", "L15": "And every child|in Mexico knows|what that means.|The quieter|La Llorona cries,|the closer she is.", "L16": "Mateo tried|to tell his sister|something.|She should have|let him.", "L17": "Quieter.|Quieter.|Then nothing.", "L18": "What had fallen|was a little|yellow jacket.", "L19": "In the collar,|in their mother's|handwriting:|Mateo.", "L20": "I tried|to tell you.|That was Mama.", "L21": "Mama!|Come back!|We're down here!", "L22": "And somebody|came back.|No crying.|Even the river|was silent.", "L24": "Mateo.|You forgot your jacket.|Give me your hand.", "L25": "Lucía...|that's not Mama.", "L26": "Of course it is.|Take it!", "L27": "So Mateo did|what his big sister|told him.", "L29": "Lucía! Mateo!|Where are you?", "L30": "That one's|your mom.|This one's mine.", "L31": "La Llorona|had a son again.|She stopped crying.", "L32": "And the boy|she drowned|could finally|leave the river.", "L33": "Mateo!|There you are.", "L34": "Mama...|that's not Mateo.", "L35": "Of course it is.|Take his hand!", "L36": "Ssh!"};
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
 for (const [id, who, text] of rows) {
@@ -53,8 +53,10 @@ const word = (id, n) => { const ln = LINE[id]; if (!ln) return null; const i = t
 // ---------------------------------------------------------------- scenes
 import * as SA from "../../../../tools/svg2d/lib/legend-llr-scene-a.mjs";   // literal imports: the render snapshot follows only these
 import * as SB from "../../../../tools/svg2d/lib/legend-llr-scene-b.mjs";
+import { live } from "../../../../tools/svg2d/lib/legend-llr-kit.mjs";
+import * as SC from "../../../../tools/svg2d/lib/legend-llr-scene-c.mjs";
 const DRAW = {};
-for (const m of [SA, SB]) for (const n of m.HAS) DRAW[n] = (t, x) => m.draw(n, t, x);
+for (const m of [SA, SB, SC]) for (const n of m.HAS) DRAW[n] = (t, x) => m.draw(n, t, x);
 const SH = Object.fromEntries(TIM.shots.map((s) => [s.shot, s]));
 const ALL = TIM.shots.map((s, i) => ({ id: "S" + String(s.shot).padStart(2, "0"), n: s.shot, at: s.t0, end: i === TIM.shots.length - 1 ? TIM.end : s.t1 }));
 export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
@@ -63,7 +65,7 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 // ---------------------------------------------------------------- captions (band y 150-420; CAPY per shot, default 285)
 const CAPY = { 16: 215, 27: 172 };   // default 285
 const CAPF = { "21A": 615 };
-const KEY = /^(mom|hiding|drowned|breathing|home|every|night|hand|take|stay|hide|crying|mama|always|planks|five|dropped|gone|quieter|closer|llorona|mexico|mouth|harder|nothing|yellow|jacket|mateo|back|silent|again|not|course|took|river|lucía|where|yours?|mine)\W*$/i;
+const KEY = /^(mom|cries|children|looking|child|water|fall|son|stopped|leave|jacket|hiding|drowned|breathing|home|every|night|hand|take|stay|hide|crying|mama|always|planks|five|dropped|gone|quieter|closer|llorona|mexico|mouth|harder|nothing|yellow|jacket|mateo|back|silent|again|not|course|took|river|lucía|where|yours?|mine)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc23c", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
 const optAt = (n, t) => { const q = SH[n]?.framings?.find(([k, a, b]) => t >= a - 1e-9 && t < b)?.[0], y = CAPF[n + q] ?? CAPY[n]; return y ? { ...OPT, y } : OPT; };
 const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, ...TIM.shots.flatMap((q) => [q.t0, ...(q.framings ?? []).map((f) => f[1])]).filter((v) => v >= LINE[ORDER[i]].end - 0.06));
@@ -81,20 +83,21 @@ export const CUTS = TIM.shots.flatMap((q) => (q.framings ?? []).slice(1).map((f)
 export const CUE = TIM.cues;
 export const SUBS = { on: true };
 
-const MOODF = {};
+const MOODF = { "4B": "glass", "4C": "blue" };
 const moodFor = (s, t, f) => { const m = MOODF[s.n + (f ?? "")] ?? SH[s.n].mood; return [m, m, 0]; };
 export function kitAt(time) {
   const t = Math.min(time, DUR - 1e-6), s = shotAt(t), sh = SH[s.n];
   let framing = null, f0 = null, f1 = null;
   for (const [k, a, b] of sh.framings ?? []) if (t >= a - 1e-9 && t < b) { framing = k; f0 = a; f1 = b; }
+  const cut = framing ?? "A", c0 = f0 ?? s.at, c1 = f1 ?? s.end, G = (sh.framings ?? []).filter((f) => f[0][0] === cut[0]); if (G.length) { framing = cut[0]; f0 = G[0][1]; f1 = G[G.length - 1][2]; }      // "A2" = the picture A goes on, another camera (CROP)
   const [ma, mb, mu] = moodFor(s, t, framing);
-  return { shot: s.n, fB: (sh.framings ?? []).find((q) => q[0] === "B")?.[1], t0: s.at, t1: s.end, u: clamp((t - s.at) / (s.end - s.at)), framing, f0: f0 ?? s.at, f1: f1 ?? s.end, fs: t - (f0 ?? s.at), fu: clamp((t - (f0 ?? s.at)) / ((f1 ?? s.end) - (f0 ?? s.at))), view: sh.view, T, LINE, talk, word, d: s.end - s.at, s: t - s.at, voEnd: (id) => LINE[id]?.voEnd, at: (id) => LINE[id]?.at, cue: CUE, TL, mood: ma, moodB: mb, moodU: mu };
+  return { shot: s.n, fB: (sh.framings ?? []).find((q) => q[0] === "B")?.[1], t0: s.at, t1: s.end, u: clamp((t - s.at) / (s.end - s.at)), framing, cut, c0, c1, f0: f0 ?? s.at, f1: f1 ?? s.end, fs: t - (f0 ?? s.at), fu: clamp((t - (f0 ?? s.at)) / ((f1 ?? s.end) - (f0 ?? s.at))), view: sh.view, T, LINE, talk, word, d: s.end - s.at, s: t - s.at, voEnd: (id) => LINE[id]?.voEnd, at: (id) => LINE[id]?.at, cue: CUE, TL, mood: ma, moodB: mb, moodU: mu };
 }
 function body(time) {
   const t = Math.min(time, DUR - 1e-6), s = shotAt(t), x = kitAt(time), head = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
   TL.resetIds(); TL.mood(x.mood, x.moodB, x.moodU);
   const f = DRAW[s.n];
-  const inner = f ? f(t, x) + TL.vignette() + TL.grain(s.n)
+  const inner = f ? live(f(t, x), t, x) + TL.vignette() + TL.grain(s.n)
     : `<rect width="${W}" height="${H}" fill="#223"/><text x="540" y="1000" fill="#eef" font-size="140" text-anchor="middle" font-family="sans-serif">shot ${s.n}</text>` + TL.vignette();
   return { pic: `${head}${TL.defs()}${inner}`, shot: s.id, n: s.n };
 }

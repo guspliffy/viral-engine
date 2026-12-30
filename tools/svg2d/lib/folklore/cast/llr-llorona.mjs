@@ -4,6 +4,7 @@
 //   face({ x, y, k, roll, t, flow, half, lit, back: false }) -> { back, front, at }     x, y = the middle of the face, k = px from hairline to chin (picture 16: k ~ 560).  t = REAL time: the two streams NEVER stop, also when the world stands still.   flow 1 (2 = faster, she sees a child)
 //       hair: { t: world time or t, len (in k), n, fall: [x, y] = the way it hangs in the picture, default [0, 1]; spread, front: 0..1 }     roll 180 = upside down: the streams run UP into the mouth; the hair falls down from the scalp
 //       half 0..1 = the side away from the light sinks into black.     lit "below" | "left" | "none"     bare: true = no hair
+//       dry 0..1 = her crying ends: the two streams run out from the top down
 //       at: { chin, mouth, crown, nose, holeL, holeR } screen px
 //   bust({ x, y, k, t, wt, water })    face + neck + stone shoulders in rotten lace, standing in the river; water = y of the surface       -> { back, front, at }
 //   figure({ x, y, k, t, wt, foot, arms, a, bow })   whole, k = px of the FACE (small: 8 .. 120); the dress melts into the water at foot; the hands of the children press from inside      -> { svg, at }
@@ -90,7 +91,7 @@ export function face(o) {
   let f = "";
   if (!o.bare) for (const g of [-1, 1]) { const ex = g < 0 ? 196 : 510; f += `<path d="${cv([[ex, 300], [ex + g * 22, 282], [ex + g * 34, 312], [ex + g * 24, 356], [ex + g * 8, 392], [ex - g * 6, 372]], [])}" fill="${g < 0 ? L.stoneM : L.stoneS}" stroke="${INK}" stroke-width="${R1(3.4 * ow)}"/>` + brush([[ex + g * 6, 306], [ex + g * 22, 306], [ex + g * 16, 344]], [1, 5, 1], L.stoneK, .8); }
   f += `<path d="${FD}" fill="${L.stoneM}" stroke="${INK}" stroke-width="${R1(4.2 * ow)}" stroke-linejoin="round"/>` + clipTo(FD, A.stone);
-  f += clipTo(HD, A.hole + streams(t, o.flow ?? 1)) + `<clipPath id="${uid("ho")}"/>`;
+  f += clipTo(HD, A.hole + (o.dry > 0 ? (o.dry >= 1 ? "" : (() => { const q = uid("dy"); return `<clipPath id="${q}"><rect x="150" y="${R1(lerp(250, 712, o.dry))}" width="420" height="520"/></clipPath><g clip-path="url(#${q})">${streams(t, o.flow ?? 1)}</g>`; })()) : streams(t, o.flow ?? 1))) + `<clipPath id="${uid("ho")}"/>`;
   // the worn wet rim
   const cid = uid("rim"); f += `<clipPath id="${cid}"><path d="${OUTSIDE}" clip-rule="evenodd"/></clipPath><g clip-path="url(#${cid})">${st(HD, L.stoneL, 11, .9)}${st(HD, "#eef4ea", 3.4, .55, ` stroke-dasharray="70 46 24 90"`)}</g>` + st(HD, "#05090b", 4.4 * Math.min(ow, 1.5)) + A.over;
   // wet shine that creeps down the skin

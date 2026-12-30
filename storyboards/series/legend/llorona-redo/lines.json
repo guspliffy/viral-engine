@@ -23,14 +23,18 @@
   "L20": 19,
   "L21": 20,
   "L22": 21,
-  "L23": 22,
   "L24": 22,
   "L25": 23,
   "L26": 24,
   "L27": 25,
-  "L28": 26,
   "L29": 26,
-  "L30": 27
+  "L30": 27,
+  "L31": 28,
+  "L32": 29,
+  "L33": 30,
+  "L34": 31,
+  "L35": 32,
+  "L36": 32
  },
  "voices": {
   "N": {
@@ -74,7 +78,7 @@
   [
    "L04",
    "N",
-   "Three children under that bridge. Only two of them were breathing.",
+   "His mother is the one who cries at the river every night. She drowned her own children, and she can't stop looking for them.",
    ""
   ],
   [
@@ -116,19 +120,19 @@
   [
    "L11",
    "N",
-   "Then a hand came down through the planks.",
+   "People say she takes any child she finds near the water.",
    ""
   ],
   [
    "L12",
    "N",
-   "Mateo was five. He wanted to take it. Lucía held him back.",
+   "But Mateo was five. At five, you take every hand that's held out to you.",
    ""
   ],
   [
    "L13",
    "N",
-   "The hand found nobody. It dropped something, and was gone.",
+   "It let something fall, and was gone. Only Mateo saw what.",
    ""
   ],
   [
@@ -146,7 +150,7 @@
   [
    "L16",
    "N",
-   "So Lucía held Mateo's mouth shut. He was trying to tell her something. She pressed harder.",
+   "Mateo tried to tell his sister something. She should have let him.",
    ""
   ],
   [
@@ -158,7 +162,7 @@
   [
    "L18",
    "N",
-   "Then Lucía saw what the hand had dropped. A little yellow jacket.",
+   "What had fallen was a little yellow jacket.",
    ""
   ],
   [
@@ -186,12 +190,6 @@
    ""
   ],
   [
-   "L23",
-   "N",
-   "The hand came down again.",
-   ""
-  ],
-  [
    "L24",
    "X",
    "Mateo. You forgot your jacket. Give me your hand.",
@@ -212,13 +210,7 @@
   [
    "L27",
    "N",
-   "So Mateo did what his big sister told him. He took it.",
-   ""
-  ],
-  [
-   "L28",
-   "N",
-   "And then, far down the river:",
+   "So Mateo did what his big sister told him.",
    ""
   ],
   [
@@ -231,6 +223,42 @@
    "L30",
    "B",
    "That one's your mom. This one's mine.",
+   ""
+  ],
+  [
+   "L31",
+   "N",
+   "La Llorona had a son again. She stopped crying.",
+   ""
+  ],
+  [
+   "L32",
+   "N",
+   "And the boy she drowned could finally leave the river.",
+   ""
+  ],
+  [
+   "L33",
+   "W",
+   "Mateo! There you are.",
+   ""
+  ],
+  [
+   "L34",
+   "L",
+   "Mama... that's not Mateo.",
+   ""
+  ],
+  [
+   "L35",
+   "W",
+   "Of course it is. Take his hand!",
+   ""
+  ],
+  [
+   "L36",
+   "B",
+   "Ssh!",
    ""
   ]
  ]

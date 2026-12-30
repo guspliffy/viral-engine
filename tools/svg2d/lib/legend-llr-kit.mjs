@@ -2,19 +2,30 @@
 import * as LL from "./legend-llr-look.mjs"; import * as PP from "./legend-llr-people.mjs"; import * as S from "./legend-llr-set.mjs"; import * as H from "./folklore/cast/llr-llorona.mjs"; import { logArm } from "./limbs.mjs";
 export { LL, PP, S, H };
 export const { M, INK, lerp, clamp, mix, hash, R1, R2, oval, brush, brushD, fillP, cv, cam, push, glow, smooth, rp, ln, clipTo, uid, drops, rect } = LL;
-// world time: everything but her two streams stands still from the stop in 21 until the river starts again under 27
-export const wtOf = (t, x) => { const c = x.cue; return t < c.stop21 ? t : c.stop21 + Math.max(0, t - c.flow27); };
+// world time. Second cut (Jonny: too many still pictures): when she stops, the world is SILENT, not frozen: river, petals and drops go on at a third of their speed, the rain climbs. It runs again when her crying has dried up (28)
+export const wtOf = (t, x) => { const c = x.cue, a = Math.min(t, c.stop21), b = clamp(t - c.stop21, 0, c.flow27 - c.stop21), d = Math.max(0, t - c.flow27); S.setStop(d > 0 ? Infinity : c.stop21); return a + b * .34 + d; };
+// THE LIVING CAMERA: every picture is held by a hand and always travels a little; "A2" = the same picture from nearer: [x, y, zoom at the start, zoom at the end]
+export const CROP = {
+  "1A2": [545, 330, 2.05, 2.25], "2A2": [905, 1140, 1.9, 2.05], "4A2": [560, 980, 1.6, 1.85], "4B2": [470, 1190, 1.35, 1.5], "5A2": [720, 1330, 1.6, 1.72], "6A2": [560, 330, 2.0, 2.2], "6C2": [330, 1560, 1.65, 1.8], "7A2": [230, 1290, 1.8, 1.95],
+  "10A2": [330, 1060, 2.0, 2.15], "10A3": [620, 830, 1.75, 1.95], "11A2": [420, 1080, 2.1, 2.3], "12B2": [420, 1100, 2.5, 2.9], "13A2": [815, 1330, 1.7, 1.85], "14A2": [655, 960, 1.6, 1.8], "14B2": [555, 900, 1.6, 1.8], "15C2": [650, 1310, 1.65, 1.8],
+  "16A2": [600, 1290, 1.75, 1.95], "18A2": [560, 640, 1.35, 1.5], "20A2": [500, 1130, 1.6, 1.75], "22A2": [610, 900, 1.8, 2.0], "25A2": [560, 960, 1.6, 1.85], "27A2": [905, 1230, 1.75, 1.9] };
+const CALMER = { 18: .5, 21: .6, 22: .6, 23: .6, 24: .8, 25: .7 }, WILDER = { 20: 1.8, 8: 1.7, 5: 1.4, 11: 1.3, 15: 1.4 };
+export function live(svg, t, x) {
+  const q = CROP[x.shot + x.cut], a = CALMER[x.shot] ?? WILDER[x.shot] ?? 1, n = (f, p) => Math.sin(t * f + p) * .6 + Math.sin(t * f * 2.13 + p * 1.7) * .3 + Math.sin(t * f * 3.7 + p * 2.9) * .12, i = a * 9, dx = i * n(1.05, x.shot), dy = i * 1.1 * n(.87, x.shot * 2 + 1), r = a * .32 * n(.7, x.shot + 4), u = clamp((t - x.c0) / Math.max(.1, x.c1 - x.c0)), z0 = 1.034 + .008 * a;
+  if (!q) return cam(svg, [540, 960], z0 + .02 * u, dx, dy, r);
+  const z = lerp(q[2], q[3], u), hx = 540 / z, hy = 960 / z; return cam(svg, [clamp(q[0], hx - 40, 1120 - hx), clamp(q[1], hy - 40, 1960 - hy)], z, dx, dy, r);
+}
 export const stopped = (t, x) => t >= x.cue.stop21;
 export const still = (t, x) => (stopped(t, x) ? { calm: 1, hang: 1 } : {});
-export const P = (who, x, y, k, t, o = {}) => PP.person({ who, x, y, k, t, blink: o.blink ?? LL.blinkOf(t, { lucia: 1, mateo: 2, boy: 3, mama: 4 }[who]), ...o });
+export const P = (who, x, y, k, t, o = {}) => { const h = { lucia: 1, mateo: 2, boy: 3, mama: 4 }[who], a = o.still ?? 1, g = k * .007 * a, cold = who === "boy" ? 0 : k * .0011 * a * Math.max(0, Math.sin(t * 1.3 + h * 2.2)); return PP.person({ who, k, t, blink: o.blink ?? LL.blinkOf(t, h), ...o, x: x + g * Math.sin(t * 1.25 + h * 1.9) + cold * Math.sin(t * 47 + h), y: y + g * 1.3 * Math.sin(t * 2.1 + h * 2.7), roll: (o.roll ?? 0) + 1.5 * a * Math.sin(t * 1.15 + h * 2.3) + .7 * a * Math.sin(t * 2.7 + h), yaw: (o.yaw ?? 0) + 2.2 * a * Math.sin(t * .8 + h * 3.1) }); };
 export const all = (...ps) => ps.map((p) => (typeof p === "string" ? p : p.svg)).join("");
 // a cloud of breath: born at the mouth, grows, thins out. dir 1 = to the right
-export function breath(x, y, t, t0, k, dir = 1, a = .5) { const u = (t - t0) / 1.5; if (u <= 0 || u >= 1) return ""; let s = ""; const f = Math.sin(Math.PI * Math.min(1, u * 1.25 + .08)) ** .7 * (1 - u) ** .5; for (let i = 0; i < 9; i++) { const q = hash(i * 3.3 + t0), r = k * (.05 + .13 * u ** .6) * (.7 + .7 * hash(i * 5.1 + t0)); s += glow(x + dir * k * (.08 + .52 * u ** .6 * (.4 + .9 * q)), y - k * (.02 + .22 * u * hash(i * 7.7)) + k * .1 * (hash(i * 2.1) - .5), r * 1.7, "#e2eef2", a * f, 1); } return s; }
+export function breath(x, y, t, t0, k, dir = 1, a = .5) { const u = (t - t0) / 1.5; if (u <= 0 || u >= 1) return ""; let s = ""; const f = Math.sin(Math.PI * Math.min(1, u * 1.25 + .08)) ** .7 * (1 - u) ** .5; for (let i = 0; i < 9; i++) { const q = hash(i * 3.3 + t0), r = k * (.05 + .13 * u ** .6) * (.7 + .7 * hash(i * 5.1 + t0)); s += glow(x + dir * k * (.08 + .52 * u ** .6 * (.4 + .9 * q)), y - k * (.02 + .22 * u * hash(i * 7.7)) + k * .1 * (hash(i * 2.1) - .5), r * 1.7, "#e2eef2", a * .5 * f, 1); } return s; }
 // a hand flat over a mouth. from 1 = it comes from the right, -1 = from the left; k = the head it covers; who owns it
 export function cover(who, m, k, t, o = {}) { const g = o.from ?? 1, z = (o.z ?? k / 470), w = [m[0] + g * 176 * z + (o.dx ?? 0), m[1] + 74 * z + (o.dy ?? 0)]; return PP.bigArm({ who, from: o.sh ?? [w[0] + g * 410 * z, w[1] + 540 * z], el: o.el ?? [w[0] + g * 230 * z, w[1] + 470 * z], to: w, w: 92 * z, len: 245 * z, side: -g, ang: g > 0 ? 199 : -19, pose: "cover", t, thread: who === "boy" ? 0 : 1, ...o.more }); }
 export function hush(m, k, t, o = {}) { const z = (o.z ?? k / 430), g = o.from ?? 1, w = [m[0] + g * 58 * z, m[1] + 176 * z]; return PP.bigArm({ who: "boy", from: o.sh ?? [w[0] + g * 250 * z, w[1] + 610 * z], el: o.el ?? [w[0] + g * 100 * z, w[1] + 500 * z], to: w, w: 84 * z, len: 190 * z, side: -g, ang: g > 0 ? -106 : -74, pose: "hush", t, warm: o.warm, wt: o.wt }); }
 // the bridge from below, zoomed, WITHOUT people; people come on top in screen px
-export const far = (wt, o, at, z, slots = {}) => cam(S.under(wt, o).all(slots), at, z);
+export const far = (wt, o, at, z, slots = {}) => cam(S.under(wt, o).all(slots), [at[0] + 13 * Math.sin(wt * .45 + at[0]), at[1] + 7 * Math.sin(wt * .6 + at[1])], z);        // it drifts against the people: depth
 // the pale thing on the river, always the same shape, only nearer. k = her face in px
 export const pale = (x, foot, k, t, wt, a = 1) => H.figure({ x, y: foot - 5.7 * k, k, foot, t, wt, a, hairLen: 1.5 }).svg + `<g opacity="${R2(.34 * Math.max(0, 1 - k / 90))}">${oval(x, foot - 3 * k, k * 1.5, k * 3.6, LL.N?.low ?? "#1b3a48")}</g>`;
 export const feetOf = (who, x, t, wt, o = {}) => H.feet({ who, x, y: o.y ?? 468, k: o.k ?? 128, t, wt, top: -150, gap: o.gap ?? .62, lift: o.lift, hands: o.hands });
