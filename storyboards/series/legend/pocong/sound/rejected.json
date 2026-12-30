@@ -1,1 +1,7 @@
-{}
+{
+"assets/sfx/ai/drip/drip-03.wav": "speech 0.50 s, whisper ''",
+"assets/sfx/ai/mp-rustle/mp-rustle-04.wav": "speech 0.74 s, whisper ''",
+"assets/sfx/real/chair-drag/chair-drag-01.ogg": "speech 3.00 s, whisper 'The'",
+"assets/sfx/real/drip-bowl/drip-bowl-02.ogg": "speech 0.90 s, whisper ''",
+"assets/sfx/real/drip-ceiling/drip-ceiling-02.ogg": "speech 1.06 s, whisper \"I'm going to make a little bit of the wa\""
+}
