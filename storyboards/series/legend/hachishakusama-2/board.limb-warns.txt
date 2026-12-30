@@ -5,8 +5,6 @@ intended * ARM_SHORT gran.N the cast has big heads and short arms on purpose (de
 intended S01 ARM_RATIO tall.L the tall one: arms far too long with extra joints, the monster design
 intended S01 ARM_RATIO tall.R the tall one: arms far too long with extra joints, the monster design
 intended S02 ARMLESS tall close-up: her head hangs in from the edge, body outside the picture, her hand is in the picture
-intended S02 ARM_RATIO tall.L the tall one: arms far too long with extra joints, the monster design
-intended S02 ARM_RATIO tall.R the tall one: arms far too long with extra joints, the monster design
 intended S03 ARMLESS tall close-up: her head hangs in from the edge, body outside the picture
 intended S04 ARM_SHORT kid0.L the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
 intended S04 ARM_SHORT kid0.R the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
@@ -143,3 +141,6 @@ intended S11 LEG_SHORT haru.L the cast has big heads and short legs on purpose (
 intended S11 LEG_SHORT haru.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
 intended S12 LEG_SHORT haru.L the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
 intended S12 LEG_SHORT haru.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S09 ARMLESS tall 2008: only her head goes by above the tall hedge, that is the legend; body behind the hedge
+intended S03 HAND_SIZE haru.R his tiny mirror picture in her eye, simple mitts
+intended S24 LEGLESS gran she looks out of the closet, Haru stands in front of her legs
