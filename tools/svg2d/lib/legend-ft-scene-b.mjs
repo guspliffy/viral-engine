@@ -78,7 +78,7 @@ function s22(t, x) {
 }
 function s23(t, x) {
   if (x.framing === "A") return mv(x, [540, 960, 1.0], [510, 930, 1.18], fill("M-300 -300H1400V2300H-300Z", T("#2a0e08", 1)) + glow(540, 1100, 1100, "#ff7a1c", .7) + F.flames([[-100, 1900], [1180, 1900]], (v) => 1200 + 260 * Math.sin(v * 8), t, { n: 10, seed: 5, w: 5 }) + F.log({ x: 540, y: 1060, s: 1.55, t, glow: .9 }) + `<g opacity=".9">${F.flames([[-80, 1960], [1160, 1960]], (v) => 420 + 180 * Math.sin(v * 11 + 2), t + 3, { n: 9, seed: 15, w: 4 })}</g>` + F.sparks(540, 1700, 1000, 1400, 20, t));
-  const u = go(x.fs, .15, .35), g = go(x.fs, .05, .3), Le = P.sat({ x: 520, y: 850, k: 420, t, dir: 0, up: u, mit: null, armsOver: true, armL: { x: lerp(250, 262, g), y: lerp(1560, 1370, g), pose: "hold", ang: 206, elbow: [150, 1640] }, head: { yaw: -6, pitch: 6, expr: "self", look: [.2, .8] } });
+  const u = go(x.fs, .15, .35), g = go(x.fs, .05, .3), Le = P.sat({ x: 520, y: 850, k: 420, t, dir: 0, up: u, mit: null, armsOver: true, armR: { x: lerp(470, 372, g), y: lerp(1500, 1352, g), pose: "hold", ang: 112, elbow: [690, 1500] }, head: { yaw: -6, pitch: 6, expr: "self", look: [.2, .8] } });
   return mv(x, [540, 960, 1.0], [520, 980, 1.08], bg(t, [430, 860, 1.7], { blur: 2 }, { x: 640, y: 1900, dark: .34 }) + glow(540, 1900, 1000, "#ff8a2c", .4) + Le.all);
 }
 function s24(t, x) {

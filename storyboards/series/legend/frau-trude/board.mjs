@@ -63,11 +63,12 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 
 // ---------------------------------------------------------------- captions (band y 150-420; CAPY per shot, default 285)
 const CAPY = { 1: 104, 15: 170, 16: 200, 34: 104 };
+const CAPX = { "33A": [300, 520] };   // [x, width]: beside a face
 const ONEROW = { 1: 1, 34: 1 };   // the line stands in one row above the head
 const KEY = /^(pale|soot|coal|green|hunter|doors|three|blocked|one|red|butcher|home|hissed|parents|child|nobody|window|fire|nothing|grimm|firewood|burned|cold|man|tall|blue|dripping|wet|who|made|candle|forgot|kind|trude|trude's)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc23c", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
 const CAPF = { "17B": 170 };
-const optAt = (n, t) => { const q = t === undefined ? null : TIM.shots.find((v) => v.shot === n), f = q && (q.framings ?? []).filter((v) => t >= v[1] - 1e-6).pop(), y = (f && CAPF[n + f[0]]) ?? CAPY[n]; return { ...OPT, ...(y ? { y } : {}), ...(ONEROW[n] ? { wrapAt: 40 } : {}) }; };
+const optAt = (n, t) => { const q = t === undefined ? null : TIM.shots.find((v) => v.shot === n), f = q && (q.framings ?? []).filter((v) => t >= v[1] - 1e-6).pop(), y = (f && CAPF[n + f[0]]) ?? CAPY[n]; const cx = f && CAPX[n + f[0]]; return { ...OPT, ...(cx ? { x: cx[0], width: cx[1] } : {}), ...(y ? { y } : {}), ...(ONEROW[n] ? { wrapAt: 40 } : {}) }; };
 const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, ...TIM.shots.flatMap((q) => [q.t0, ...(q.framings ?? []).map((f) => f[1])]).filter((v) => v >= LINE[ORDER[i]].end - 0.06));
 const lineAt = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; if (t >= ln.at - 0.04 && t < holdEnd(i)) k = ln; }); return k; };
 function phraseAt(t) { const ln = lineAt(t); if (!ln) return null; const u = t - ln.at; let pi = -1; for (let i = 0; i < ln.phrases.length; i++) if (u >= ln.phrases[i].at - 0.04) pi = i; return pi < 0 ? null : { ln, u, pi }; }
