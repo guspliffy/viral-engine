@@ -1,0 +1,748 @@
+{
+ "_about": "voice run 1: L<take><line>; 5-8 = the line inside a longer sentence (H = mother-2-loud); 901/902 humming",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "L": {
+   "cast": "girl"
+  },
+  "M": {
+   "cast": "mother"
+  },
+  "G": {
+   "cast": "grandma"
+  },
+  "H": {
+   "cast": "mother-2-loud"
+  },
+  "E1": {
+   "cast": "girl"
+  },
+  "E2": {
+   "cast": "mother"
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "L",
+   "You're so beautiful...",
+   ""
+  ],
+  [
+   "L201",
+   "L",
+   "You're so beautiful...",
+   ""
+  ],
+  [
+   "L301",
+   "L",
+   "You're so beautiful...",
+   ""
+  ],
+  [
+   "L401",
+   "L",
+   "You're so beautiful...",
+   ""
+  ],
+  [
+   "L102",
+   "M",
+   "Elena! Don't wake him!",
+   ""
+  ],
+  [
+   "L202",
+   "M",
+   "Elena! Don't wake him!",
+   ""
+  ],
+  [
+   "L302",
+   "M",
+   "Elena! Don't wake him!",
+   ""
+  ],
+  [
+   "L104",
+   "G",
+   "The evil eye! Somebody praised him and didn't touch him!",
+   ""
+  ],
+  [
+   "L204",
+   "G",
+   "The evil eye! Somebody praised him and didn't touch him!",
+   ""
+  ],
+  [
+   "L304",
+   "G",
+   "The evil eye! Somebody praised him and didn't touch him!",
+   ""
+  ],
+  [
+   "L105",
+   "M",
+   "Everybody praised him today!",
+   ""
+  ],
+  [
+   "L205",
+   "M",
+   "Everybody praised him today!",
+   ""
+  ],
+  [
+   "L305",
+   "M",
+   "Everybody praised him today!",
+   ""
+  ],
+  [
+   "L106",
+   "G",
+   "It's eating his eyes! If they close, he's dead!",
+   ""
+  ],
+  [
+   "L206",
+   "G",
+   "It's eating his eyes! If they close, he's dead!",
+   ""
+  ],
+  [
+   "L306",
+   "G",
+   "It's eating his eyes! If they close, he's dead!",
+   ""
+  ],
+  [
+   "L107",
+   "N",
+   "Only Elena knew who it was. And she was too scared to say it.",
+   ""
+  ],
+  [
+   "L207",
+   "N",
+   "Only Elena knew who it was. And she was too scared to say it.",
+   ""
+  ],
+  [
+   "L108",
+   "G",
+   "Only the one who said it can save him! With one touch!",
+   ""
+  ],
+  [
+   "L208",
+   "G",
+   "Only the one who said it can save him! With one touch!",
+   ""
+  ],
+  [
+   "L308",
+   "G",
+   "Only the one who said it can save him! With one touch!",
+   ""
+  ],
+  [
+   "L109",
+   "M",
+   "Please! Touch him!",
+   ""
+  ],
+  [
+   "L209",
+   "M",
+   "Please! Touch him!",
+   ""
+  ],
+  [
+   "L110",
+   "N",
+   "That's why, in Mexico, mothers still ask strangers to touch their baby.",
+   ""
+  ],
+  [
+   "L210",
+   "N",
+   "That's why, in Mexico, mothers still ask strangers to touch their baby.",
+   ""
+  ],
+  [
+   "L111",
+   "G",
+   "It was another guest! I'll find them!",
+   ""
+  ],
+  [
+   "L211",
+   "G",
+   "It was another guest! I'll find them!",
+   ""
+  ],
+  [
+   "L311",
+   "G",
+   "It was another guest! I'll find them!",
+   ""
+  ],
+  [
+   "L112",
+   "L",
+   "Mama? Hold my hand. I have to tell you something.",
+   ""
+  ],
+  [
+   "L212",
+   "L",
+   "Mama? Hold my hand. I have to tell you something.",
+   ""
+  ],
+  [
+   "L312",
+   "L",
+   "Mama? Hold my hand. I have to tell you something.",
+   ""
+  ],
+  [
+   "L113",
+   "M",
+   "In a minute, Elena!",
+   ""
+  ],
+  [
+   "L213",
+   "M",
+   "In a minute, Elena!",
+   ""
+  ],
+  [
+   "L313",
+   "M",
+   "In a minute, Elena!",
+   ""
+  ],
+  [
+   "L114",
+   "M",
+   "Stay awake, my love...",
+   ""
+  ],
+  [
+   "L214",
+   "M",
+   "Stay awake, my love...",
+   ""
+  ],
+  [
+   "L115",
+   "N",
+   "By the second night, Mama couldn't stay awake herself.",
+   ""
+  ],
+  [
+   "L215",
+   "N",
+   "By the second night, Mama couldn't stay awake herself.",
+   ""
+  ],
+  [
+   "L116",
+   "N",
+   "Then the evil eye spoke. And only Elena could hear it.",
+   ""
+  ],
+  [
+   "L216",
+   "N",
+   "Then the evil eye spoke. And only Elena could hear it.",
+   ""
+  ],
+  [
+   "L117",
+   "E1",
+   "If you tell her, she'll hate you.",
+   ""
+  ],
+  [
+   "L217",
+   "E1",
+   "If you tell her, she'll hate you.",
+   ""
+  ],
+  [
+   "L317",
+   "E1",
+   "If you tell her, she'll hate you.",
+   ""
+  ],
+  [
+   "L118",
+   "E1",
+   "If he lives, Mama stays with him. Sing him to sleep... and she's yours again.",
+   ""
+  ],
+  [
+   "L218",
+   "E1",
+   "If he lives, Mama stays with him. Sing him to sleep... and she's yours again.",
+   ""
+  ],
+  [
+   "L318",
+   "E1",
+   "If he lives, Mama stays with him. Sing him to sleep... and she's yours again.",
+   ""
+  ],
+  [
+   "L119",
+   "L",
+   "Close your eyes, my love... close your eyes...",
+   ""
+  ],
+  [
+   "L219",
+   "L",
+   "Close your eyes, my love... close your eyes...",
+   ""
+  ],
+  [
+   "L319",
+   "L",
+   "Close your eyes, my love... close your eyes...",
+   ""
+  ],
+  [
+   "L419",
+   "L",
+   "Close your eyes, my love... close your eyes...",
+   ""
+  ],
+  [
+   "L519",
+   "L",
+   "Close your eyes, my love... close your eyes...",
+   ""
+  ],
+  [
+   "L120",
+   "N",
+   "Mama used to sing that to Elena. Until her brother was born.",
+   ""
+  ],
+  [
+   "L220",
+   "N",
+   "Mama used to sing that to Elena. Until her brother was born.",
+   ""
+  ],
+  [
+   "L121",
+   "N",
+   "But then he smiled at her. And she couldn't do it.",
+   ""
+  ],
+  [
+   "L221",
+   "N",
+   "But then he smiled at her. And she couldn't do it.",
+   ""
+  ],
+  [
+   "L122",
+   "L",
+   "No! Don't sleep!",
+   ""
+  ],
+  [
+   "L222",
+   "L",
+   "No! Don't sleep!",
+   ""
+  ],
+  [
+   "L123",
+   "M",
+   "Elena! Get away from him!",
+   ""
+  ],
+  [
+   "L223",
+   "M",
+   "Elena! Get away from him!",
+   ""
+  ],
+  [
+   "L124",
+   "L",
+   "It was me! I said he was beautiful!",
+   ""
+  ],
+  [
+   "L224",
+   "L",
+   "It was me! I said he was beautiful!",
+   ""
+  ],
+  [
+   "L324",
+   "L",
+   "It was me! I said he was beautiful!",
+   ""
+  ],
+  [
+   "L125",
+   "M",
+   "Then touch him! Now!",
+   ""
+  ],
+  [
+   "L225",
+   "M",
+   "Then touch him! Now!",
+   ""
+  ],
+  [
+   "L126",
+   "L",
+   "I only wanted you back, Mama.",
+   ""
+  ],
+  [
+   "L226",
+   "L",
+   "I only wanted you back, Mama.",
+   ""
+  ],
+  [
+   "L326",
+   "L",
+   "I only wanted you back, Mama.",
+   ""
+  ],
+  [
+   "L127",
+   "G",
+   "He's back... but where did the eye go?",
+   ""
+  ],
+  [
+   "L227",
+   "G",
+   "He's back... but where did the eye go?",
+   ""
+  ],
+  [
+   "L327",
+   "G",
+   "He's back... but where did the eye go?",
+   ""
+  ],
+  [
+   "L128",
+   "M",
+   "You saved him... my beautiful girl.",
+   ""
+  ],
+  [
+   "L228",
+   "M",
+   "You saved him... my beautiful girl.",
+   ""
+  ],
+  [
+   "L328",
+   "M",
+   "You saved him... my beautiful girl.",
+   ""
+  ],
+  [
+   "L129",
+   "E2",
+   "She called you beautiful, Elena. She didn't touch you. Close your eyes, and you're mine.",
+   ""
+  ],
+  [
+   "L229",
+   "E2",
+   "She called you beautiful, Elena. She didn't touch you. Close your eyes, and you're mine.",
+   ""
+  ],
+  [
+   "L329",
+   "E2",
+   "She called you beautiful, Elena. She didn't touch you. Close your eyes, and you're mine.",
+   ""
+  ],
+  [
+   "L130",
+   "L",
+   "Mama... I'm so tired. Hold my hand.",
+   ""
+  ],
+  [
+   "L230",
+   "L",
+   "Mama... I'm so tired. Hold my hand.",
+   ""
+  ],
+  [
+   "L330",
+   "L",
+   "Mama... I'm so tired. Hold my hand.",
+   ""
+  ],
+  [
+   "L132",
+   "M",
+   "Close your eyes, my love... close your eyes...",
+   ""
+  ],
+  [
+   "L232",
+   "M",
+   "Close your eyes, my love... close your eyes...",
+   ""
+  ],
+  [
+   "L332",
+   "M",
+   "Close your eyes, my love... close your eyes...",
+   ""
+  ],
+  [
+   "L432",
+   "M",
+   "Close your eyes, my love... close your eyes...",
+   ""
+  ],
+  [
+   "L532",
+   "M",
+   "Close your eyes, my love... close your eyes...",
+   ""
+  ],
+  [
+   "L501",
+   "L",
+   "Look at you. You're so beautiful... You really are.",
+   ""
+  ],
+  [
+   "L601",
+   "L",
+   "Hello, little one. You're so beautiful... so beautiful.",
+   ""
+  ],
+  [
+   "L503",
+   "M",
+   "Give him to me. What is that? Mother, what is it?",
+   ""
+  ],
+  [
+   "L603",
+   "M",
+   "Oh no. What is that? Look at his face!",
+   ""
+  ],
+  [
+   "L703",
+   "M",
+   "What is that? What is that on his face?",
+   ""
+  ],
+  [
+   "L509",
+   "M",
+   "He's dying. Please! Touch him! Just touch him!",
+   ""
+  ],
+  [
+   "L609",
+   "M",
+   "You were all here. Please! Touch him! I beg you!",
+   ""
+  ],
+  [
+   "L513",
+   "M",
+   "Not now. In a minute, Elena! I can't now.",
+   ""
+  ],
+  [
+   "L613",
+   "M",
+   "He's falling asleep. In a minute, Elena! Stay awake, stay awake.",
+   ""
+  ],
+  [
+   "L514",
+   "M",
+   "Look at me. Stay awake, my love... stay awake.",
+   ""
+  ],
+  [
+   "L516",
+   "N",
+   "It was the second night. Then the evil eye spoke. And only Elena could hear it.",
+   ""
+  ],
+  [
+   "L519",
+   "L",
+   "Hush now. Close your eyes, my love... close your eyes... go to sleep.",
+   ""
+  ],
+  [
+   "L619",
+   "L",
+   "Close your eyes, my love. Close your eyes.",
+   ""
+  ],
+  [
+   "L719",
+   "L",
+   "La, la, la... Close your eyes, my love... close your eyes...",
+   ""
+  ],
+  [
+   "L522",
+   "L",
+   "Wake up! No! Don't sleep! Please, wake up!",
+   ""
+  ],
+  [
+   "L622",
+   "L",
+   "He's going to sleep! No! Don't sleep! Mama!",
+   ""
+  ],
+  [
+   "L523",
+   "M",
+   "What are you doing? Elena! Get away from him! Get away!",
+   ""
+  ],
+  [
+   "L723",
+   "H",
+   "Elena! Get away from him!",
+   ""
+  ],
+  [
+   "L823",
+   "H",
+   "Elena! Get away from him!",
+   ""
+  ],
+  [
+   "L524",
+   "L",
+   "Mama, stop! It was me! I said he was beautiful! It was me!",
+   ""
+  ],
+  [
+   "L624",
+   "L",
+   "You have to listen! It was me! I said he was beautiful!",
+   ""
+  ],
+  [
+   "L525",
+   "M",
+   "It was you? Then touch him! Now! Quickly!",
+   ""
+  ],
+  [
+   "L625",
+   "H",
+   "Then touch him! Now!",
+   ""
+  ],
+  [
+   "L725",
+   "H",
+   "Then touch him! Now!",
+   ""
+  ],
+  [
+   "L526",
+   "L",
+   "I'm sorry. I only wanted you back, Mama. That's all.",
+   ""
+  ],
+  [
+   "L528",
+   "M",
+   "He's breathing. You saved him... my beautiful girl. You saved him.",
+   ""
+  ],
+  [
+   "L530",
+   "L",
+   "Mama... I'm so tired. Hold my hand. Please, Mama.",
+   ""
+  ],
+  [
+   "L531",
+   "M",
+   "Shh, shh. In a minute, Elena. He's almost asleep.",
+   ""
+  ],
+  [
+   "L631",
+   "M",
+   "He's so tired. In a minute, Elena. Mama is busy.",
+   ""
+  ],
+  [
+   "L731",
+   "M",
+   "Yes, sweetheart. In a minute, Elena. Sleep now, my love.",
+   ""
+  ],
+  [
+   "L532",
+   "M",
+   "Hush now. Close your eyes, my love... close your eyes... go to sleep.",
+   ""
+  ],
+  [
+   "L632",
+   "M",
+   "Close your eyes, my love. Close your eyes.",
+   ""
+  ],
+  [
+   "L732",
+   "M",
+   "La, la, la... Close your eyes, my love... close your eyes...",
+   ""
+  ],
+  [
+   "L517",
+   "L",
+   "Don't tell Mama. If you tell her, she'll hate you. She'll hate you.",
+   ""
+  ],
+  [
+   "L901",
+   "L",
+   "Mm, mm, mm, mm. Mm, mm, mm, mm.",
+   ""
+  ],
+  [
+   "L902",
+   "M",
+   "Mm, mm, mm, mm. Mm, mm, mm, mm.",
+   ""
+  ]
+ ]
+}
