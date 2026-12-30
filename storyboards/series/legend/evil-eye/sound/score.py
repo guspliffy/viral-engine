@@ -114,7 +114,7 @@ KEYS = {}                                                            # moments t
 GP = lambda name, t, n, sec, db, soft=.3, rel=.4: KP(name, t, st(LU.guitar(n, sec, 1., soft, rel), .009, .12), db)          # a single nylon string
 
 # ==== 1: from the first sample one high soft string (the last picture ends on the same one).  split1: HIT ONE
-a, z = 0., Q["split1"] - .012; y = slide([(88, 0, z)], pick_fid("p"), z, dip=.1, att=.004); u = np.arange(len(y)) / SR; y *= np.interp(u, [0, Q["call1"] - .05, Q["call1"] + .1, z], [1., .75, 1.0, 1.7]); s = Seg("1 one high string", 0, -28, z, damp=.008, pres=.3); s.add(0, st(y, .007, .1), 1.); s.end()
+a, z = 0., Q["split1"] - .012; y = slide([(88, 0, z)], pick_fid("p"), z, dip=.1, att=.004); u = np.arange(len(y)) / SR; y *= np.interp(u, [0, .35 * z, .7 * z, z], [1., .8, 1.0, 1.7]); s = Seg("1 one high string", 0, -28, z, damp=.008, pres=.3); s.add(0, st(y, .007, .1), 1.); s.end()
 hitone("1 HIT ONE", Q["split1"], S(2) - .03, -9, ("D1", "D#1"), ("D1", "G#2", "D2"), ("D#3", "A3"), big=1.1)
 # ==== 2: low strings push, 138; the ball stops and everything stops with it for .3 s; then a low shiver under the last line
 def push(name, a, z, bpm, up, db, pat=("D2", "D2", "D#2", "D2", "G#2", "D2", "F2", "D#2"), high=None, drum=.7, grow=1.):

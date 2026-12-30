@@ -136,7 +136,7 @@ const LEAD = 0.1, LUMP = FX("lump"), LG = -3 - level(LUMP, "", LEAD, 1.2).peak, 
 to("eye"); { const L = Math.min(FI.lump.sec - LEAD, z1); add(LUMP, 0, `atrim=start=${LEAD}:duration=${L.toFixed(3)},asetpts=PTS-STARTPTS,afade=t=out:st=${(L - 0.05).toFixed(3)}:d=0.05,volume=${LG.toFixed(2)}dB,volume='1-0.45*min(clip((t-${V0("L01", -0.05).toFixed(3)})/0.1,0,1),clip((${VE("L01", 0.1).toFixed(3)}-t)/0.15,0,1))':eval=frame`, 0.08); if (z1 - L > 0.2) add(LUMP, L - 0.15, `atrim=start=0.4:duration=${(z1 - L + 0.15).toFixed(3)},asetpts=PTS-STARTPTS,afade=t=in:d=0.15,volume=${LG.toFixed(2)}dB`, 0.08); }
 to("loop"); add(LUMP, DUR - LEAD, `atrim=start=0:duration=${LEAD},asetpts=PTS-STARTPTS,afade=t=in:d=${LEAD}:curve=qsin,volume=${LG.toFixed(2)}dB`, 0.08); to("re"); rows.push(["fx:lump", "0.00", "-3"]);
 candle(0, S(6), -44); air(0, S(6), -50, { fi: 0.02 });
-cloth(Q.call1 + 0.35, -20, 0.4, { r: 1.1, p: -0.3 }); live("fx:child-1", Q.call1 + 0.16, -17, 0.28, { r: 1.05, p: -0.2 });
+cloth(Q.face1 + 0.15, -18, 0.4, { r: 1.1, p: -0.3 }); live("fx:child-1", Q.face1 + 0.04, -17, 0.28, { r: 1.05, p: -0.2 });
 // split1: HIT ONE: wet tear (blow: the score); then the baby screams, until Mama speaks
 eye(() => one("fx:split", Q.split1, 0, 1.0, { p: 0.05 })); hit("split1", Q.split1, "eye"); child("fx:scream-1", Q.scream1, -3, Math.min(1.95, V0("L03", -0.04) - Q.scream1 + FI["scream-1"].hit), { p: 0.05, stop: V0("L03", -0.02), fo: 0.12 }); hit("scream1", Q.scream1, "cry");
 // ==== 2: she runs in, cloth, a hand on the door frame; the wet ball rolls; stop2: everything stops with it for .3 s

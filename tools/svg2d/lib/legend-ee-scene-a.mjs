@@ -20,23 +20,23 @@ function cradleNear(t, o) { // the one close camera of 1A / 1B
   s += E.hands + ES.railFront(-60, 1770, 1140, 1850, 96, { n: 7, len: 400 });
   return { s, E, B, V };
 }
-SH[1] = (t, x) => {
+SH[1] = (t, x) => {   // A she whispers · B it tears open, he makes no sound · C she sees it (Mama calls from the next room) · D he screams
   const f = x.framing, c = x.cue;
-  if (f === "A" || f === "B") {
-    const pull = rp(t, c.call1 + .16, c.call1 + .5), reach = rp(t, -.4, 1.15), flin = hit(t, c.call1 + .12, .5), look = lerp(0, 1, pull);
-    const tip = [lerp(820, 676, reach) + 74 * pull, lerp(1170, 1336, reach) - 250 * pull];
-    const p = cradleNear(t, { baby: { yaw: 22, pitch: -12, roll: -10, expr: "coo", look: [.55, -.6], blink: blinkOf(t, 5) * .8, eye3: { lump: LUMP(t), seam: 0 } },
-      el: { x: 690 + 30 * pull, y: 640 - 26 * pull + 6 * Math.sin(t * 1.6), yaw: lerp(-26, 16, pull), pitch: lerp(16, 2, pull), roll: lerp(-6, 2, pull), lean: 10, expr: pull > .4 ? "caught" : "adore", look: pull > .3 ? [.8, -.1] : [-.45, .75], talk: x.talk("L01", t),
+  if (f === "A" || f === "C") {
+    const C = f === "C", pull = C ? rp(t, c.face1 - .08, c.face1 + .26) : 0, reach = rp(t, -.4, .95);
+    const tip = [lerp(820, 676, reach) + 84 * pull, lerp(1170, 1336, reach) - 250 * pull];
+    const p = cradleNear(t, { baby: { yaw: 22, pitch: -12, roll: -10, expr: C ? "peep" : "coo", look: [.55, -.6], blink: C ? 0 : blinkOf(t, 5) * .8, eye3: C ? { size: 1.12, open: .95, look: [K(t, [[c.face1, .1], [c.face1 + .3, .75]]), -.55], dead: .5, veins: 0 } : { lump: LUMP(t), seam: 0 } },
+      el: { x: 690 + 40 * pull, y: 640 - 34 * pull + 6 * Math.sin(t * 1.6), yaw: lerp(-26, -12, pull), pitch: lerp(16, 10, pull), roll: lerp(-6, 3, pull), lean: 10, expr: C ? "terror" : "adore", look: [-.45, .75], talk: x.talk("L01", t), ...(C ? { blink: 0 } : {}),
         hands: { L: { at: tip, z: 1.7, pose: "point", to: "fist", u: pull, aim: [lerp(-.85, -.7, pull), lerp(.5, -.5, pull), .2], pole: [1, -.2, .4] }, R: { at: [890, 1290], z: .3, pose: "rest", over: false } } } });
     let s = p.s + dust(t, 14, [0, 300, 1080, 1200], .4);
-    s = f === "A" ? push(s, t / 1.6, 1.0, 1.05, [420, 1220]) : cam(s, [600, 1020], 1.42 + .05 * x.fu, 0, 0);
-    void flin; return s + shade(.45, [500, 1050, 500, 1300], LIT().dark);
+    s = C ? cam(s, [560, 1040], 1.3 + .06 * x.fu, 0, 0) : push(s, t / 1.2, 1.0, 1.08, [420, 1220]);
+    return s + shade(.45, [500, 1050, 500, 1300], LIT().dark);
   }
-  const T0 = c.split1, sq = t < c.scream1 + .02, op = K(t, [[T0 + .16, 0], [T0 + .34, .3], [T0 + .62, .78], [T0 + 1.3, .92]]), sh = t > T0 + .16 ? shake(t, 7 * (1 - rp(t, T0 + .3, T0 + 1.2)) + 2) : [0, 0];
-  const press = rp(t, T0 - .2, T0 + .16) * (1 - rp(t, T0 + .3, T0 + .4)), seam = rp(t, T0 - .02, T0 + .18) * (1 - rp(t, T0 + .3, T0 + .42));
-  let s = ES.cradleIn({ x: 540, y: 1040, k: 1250, t }) ;
-  const B = baby({ x: 540, y: 1130, k: 1290, ang: 80, len: 2.1, wrap: 1, armL: false, armR: false, t, yaw: 6, pitch: 2, roll: -4 + 3 * Math.sin(t * 9) * op, expr: sq ? "peep" : "wail", exprB: null, talk: sq ? 0 : .7 + .3 * Math.sin(t * 24), look: [.1, -.9], eye3: { size: 1.12, open: op, look: [K(t, [[T0 + .5, 0], [T0 + .8, .35], [T0 + 1.2, .1]]), K(t, [[T0 + .4, .9], [T0 + .75, 0]])], press, seam, lump: { x: 6 * Math.sin(t * 20), y: 0, r: 50 + 14 * press, a: 1 - rp(t, T0 + .2, T0 + .36) }, dead: op * .8, veins: 0 } });
-  s += B.svg; return cam(s, [540, 940], 1.0 + .06 * x.fu, sh[0], sh[1]) + shade(.5, [540, 900, 520, 1200], LIT().dark);
+  const T0 = c.split1, D = f === "D", op = D ? K(t, [[c.scream1, .95], [c.scream1 + .25, 1]]) : K(t, [[T0 + .06, 0], [T0 + .18, .4], [T0 + .36, .86], [T0 + .9, .95]]), sh = D ? shake(t, 6 * hit(t, c.scream1, .6) + 2) : t > T0 + .06 ? shake(t, 7 * (1 - rp(t, T0 + .15, T0 + .9)) + 1) : [0, 0];
+  const press = D ? 0 : 1 - rp(t, T0 + .16, T0 + .26), seam = D ? 0 : rp(t, T0 - .04, T0 + .08) * (1 - rp(t, T0 + .16, T0 + .28));
+  let s = ES.cradleIn({ x: 540, y: 1040, k: 1250, t });
+  const B = baby({ x: 540, y: 1130, k: 1290, ang: 80, len: 2.1, wrap: 1, armL: false, armR: false, t, yaw: 6, pitch: 2, roll: -4 + 3 * Math.sin(t * 9) * (D ? 1 : .25), expr: D ? "wail" : "peep", exprB: null, talk: D ? .7 + .3 * Math.sin(t * 24) : 0, look: [.1, -.9], eye3: { size: 1.12, open: op, look: D ? [K(t, [[x.f0, .1], [x.f0 + .4, .5]]), 0] : [K(t, [[T0 + .4, 0], [T0 + .75, .4], [T0 + 1.15, -.35]]), K(t, [[T0 + .3, .9], [T0 + .6, 0]])], press, seam, lump: { x: 6 * Math.sin(t * 20), y: 0, r: 50 + 14 * press, a: D ? 0 : 1 - rp(t, T0 + .1, T0 + .24) }, dead: op * .8, veins: 0 } });
+  s += B.svg; return cam(s, [540, D ? 1010 : 940], D ? 1.09 + .06 * x.fu : 1.0 + .07 * x.fu, sh[0], sh[1]) + shade(.5, [540, 900, 520, 1200], LIT().dark);
 };
 
 
