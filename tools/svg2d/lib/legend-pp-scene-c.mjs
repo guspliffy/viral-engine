@@ -43,10 +43,10 @@ function s12(t, x) {
 function s13(t, x) {
   const on = x.voEnd("L14A") ?? 0; void on; const z = lerp(1.0, 1.08, ss(x.s / x.d)), a = x.talk("L13", t), b = x.talk("L14", t), chill = ss((x.s - 1.2) / 1.6), tr = 3 * Math.sin(t * 23) * (.4 + .6 * b);
   let s = near(t, { brim: 0 }); s = cam(s, [540, 900], 1.25) + `<rect x="-50" y="-50" width="1180" height="2020" fill="#3a1608" opacity=".28"/>`;
-  const P = person({ who: "ma", x: 352, y: 850, k: 372, yaw: 36, headYaw: 40, bow: 6, t, expr: { from: "worry", to: "taken", u: 0 }, look: [.75, .35], talk: a, plaitSide: [-1], plaitLen: 1.1, feet: { mode: "none" }, hands: { L: { at: [600, 1620], z: 1.6, pose: "cover", aim: [1, -.15, .2], palm: "down" }, R: { at: [700, 1400], z: .4, pose: "cover", aim: [1, -.3, .2], palm: "down" } } });
-  void P; const P2 = person({ who: "ma", x: 352, y: 850, k: 372, yaw: 36, headYaw: 40, bow: 6, t, expr: { from: "love", to: "caught", u: .25 + .7 * chill }, look: [.75, .4], talk: a, plaitSide: [-1], plaitLen: 1.1, feet: { mode: "none" }, hands: { L: { at: [610, 1610], z: 1.6, pose: "cover", aim: [1, -.15, .2], palm: "down" }, R: { at: [700, 1400], z: .4, pose: "cover", aim: [1, -.3, .2], palm: "down" } } });
+  const mh = { L: { at: [610, 1610], z: 1.6, pose: "cover", aim: [1, -.15, .2], palm: "down" }, R: { at: [724, 1390], z: .4, pose: "cover", aim: [1, -.3, .2], palm: "down" } };
+  const mama = (h) => person({ who: "ma", x: 352, y: 850, k: 372, yaw: 36, headYaw: 40, bow: 6, t, expr: { from: "love", to: "caught", u: .25 + .7 * chill }, look: [.75, .4], talk: a, plaitSide: [-1], plaitLen: 1.1, feet: { mode: "none" }, hands: h }), P2 = mama({ L: mh.L, R: { free: true } }), far = mama({ L: { free: true }, R: mh.R }); // her far arm goes round behind Lena
   const L = person({ who: "le", x: 762 + tr, y: 1010, k: 342, yaw: -34, headYaw: -30, pitch: 14, bow: 4, roll: -5, t, expr: "shame", look: [-.25, 1], talk: b, tear: .9, feet: { mode: "none" }, hands: { L: { at: [462, 1500], z: 1.5, pose: "grip", aim: [-1, .1, .2], palm: "down" }, R: { at: [560, 1740], z: 1.7, pose: "grip", aim: [-1, .05, .2], palm: "down" } } });
-  s += P2.front + L.front + P2.hands + L.hands;
+  s += P2.front + far.hands + L.front + P2.hands + L.hands;
   return cam(s, [560, 1000], z) + shade(.34, [540, 980, 620, 1300], "#2a1004");
 }
 function s14(t, x) {

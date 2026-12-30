@@ -1,0 +1,66 @@
+# every line was looked at enlarged on 30 Dec 2026 (contact sheets of all 20 pictures)
+intended * NO_LEGS * feet come from pp-feet, which logs none; every picture looked at by eye
+intended S01 LEGLESS le lies in bed or kneels behind the footboard, both soles are drawn in front
+intended S01 LEGLESS ma lies in bed or kneels behind the footboard, both soles are drawn in front
+intended S02 WRIST_BEND ma.R looked at enlarged: the hand lies flat on what it holds, reads right
+intended S02 LEGLESS le Lena lies in bed with both feet drawn, Mama has both bare feet drawn on the floor
+intended S02 LEGLESS ma Lena lies in bed with both feet drawn, Mama has both bare feet drawn on the floor
+intended S03 ARM_SHORT k2.L child in the dancing row, arm bent toward us and foreshortened
+intended S03 ARM_SHORT k2.R child in the dancing row, arm bent toward us and foreshortened
+intended S03 ARM_SHORT k1.R child in the dancing row, arm bent toward us and foreshortened
+intended S03 ARM_SHORT k4.L child in the dancing row, arm bent toward us and foreshortened
+intended S03 ARM_SHORT k4.R child in the dancing row, arm bent toward us and foreshortened
+intended S03 ARM_SHORT k3.L child in the dancing row, arm bent toward us and foreshortened
+intended S03 ARM_SHORT k5.R child in the dancing row, arm bent toward us and foreshortened
+intended S03 ARM_SHORT k1.L child in the dancing row, arm bent toward us and foreshortened
+intended S03 CROSS k3.R child reaches for the next one in the dance, arm across on purpose
+intended S03 CROSS k4.L child reaches for the next one in the dance, arm across on purpose
+intended S03 CROSS k2.R child reaches for the next one in the dance, arm across on purpose
+intended S03 HAND_IN_FACE k4.L the child behind, its hand passes in front of nobody we see
+intended S03 WRIST_BEND nw.L looked at enlarged: the hand lies flat on what it holds, reads right
+intended S03 WRIST_BEND n3.L looked at enlarged: the hand lies flat on what it holds, reads right
+intended S03 LEGLESS k2 both feet are drawn under every gown by pp-feet, which logs none
+intended S03 LEGLESS k1 both feet are drawn under every gown by pp-feet, which logs none
+intended S03 LEGLESS k4 both feet are drawn under every gown by pp-feet, which logs none
+intended S03 LEGLESS k3 both feet are drawn under every gown by pp-feet, which logs none
+intended S03 LEGLESS k5 both feet are drawn under every gown by pp-feet, which logs none
+intended S03 LEGLESS n3 both feet are drawn under every gown by pp-feet, which logs none
+intended S03 LEGLESS nw both feet are drawn under every gown by pp-feet, which logs none
+intended S03 LEGLESS le both feet are drawn under every gown by pp-feet, which logs none
+intended S04 LEGLESS le sits behind the table, the table edge covers the legs
+intended S06 WRIST_BEND le.L looked at enlarged: the hand lies flat on what it holds, reads right
+intended S06 LEGLESS ma both bare feet are drawn under the gown, pp-feet logs none
+intended S06 LEGLESS le both bare feet are drawn under the gown, pp-feet logs none
+intended S07 LEGLESS ma both feet are drawn or the bed frame edge cuts the gown
+intended S07 LEGLESS le both feet are drawn or the bed frame edge cuts the gown
+intended S09 WRIST_BEND ma.R looked at enlarged: the hand lies flat on what it holds, reads right
+intended S09 WRIST_BEND ma.L looked at enlarged: the hand lies flat on what it holds, reads right
+intended S09 LEGLESS le the window sill covers everything below the waist
+intended S09 LEGLESS ma the window sill covers everything below the waist
+intended S10 LEGLESS le lies under the quilt up to the chest
+intended S11 LEGLESS le Mama kneels with one sole drawn, Lena stands with both feet
+intended S11 LEGLESS ma Mama kneels with one sole drawn, Lena stands with both feet
+intended S12 WRIST_BEND ma.L looked at enlarged: the hand lies flat on what it holds, reads right
+intended S12 LEGLESS ma kneeling soles are drawn behind Mama, Lena has both feet
+intended S12 LEGLESS le kneeling soles are drawn behind Mama, Lena has both feet
+intended S13 LEGLESS ma close picture, the frame ends at the gown
+intended S13 LEGLESS le close picture, the frame ends at the gown
+intended S14 WRIST_BEND ma.L looked at enlarged: the hand lies flat on what it holds, reads right
+intended S14 WRIST_BEND le.L looked at enlarged: the hand lies flat on what it holds, reads right
+intended S14 LEGLESS ma feet are drawn in the wide picture, the close one ends at the gown
+intended S14 LEGLESS le feet are drawn in the wide picture, the close one ends at the gown
+intended S15 LEGLESS le both feet are drawn under every gown by pp-feet
+intended S15 LEGLESS ma both feet are drawn under every gown by pp-feet
+intended S16 LEGLESS ma Lena is carried with both feet drawn, the frame cuts Mama at the gown
+intended S16 LEGLESS le Lena is carried with both feet drawn, the frame cuts Mama at the gown
+intended S18 LEGLESS n3 passers-by stand behind the two in front
+intended S18 LEGLESS nw passers-by stand behind the two in front
+intended S19 LEGLESS n3 feet are drawn, fog and the frame edge cover the rest
+intended S19 LEGLESS nw feet are drawn, fog and the frame edge cover the rest
+intended S19 LEGLESS n4 feet are drawn, fog and the frame edge cover the rest
+intended S19 LEGLESS nm feet are drawn, fog and the frame edge cover the rest
+intended S19 LEGLESS ma feet are drawn, fog and the frame edge cover the rest
+intended S19 LEGLESS le feet are drawn, fog and the frame edge cover the rest
+intended S19 HAND_EDGE n4.R one last frame, passer-by leaves the picture
+intended S20 LEGLESS ma both feet are drawn large, that is the picture
+intended S20 LEGLESS le both feet are drawn large, that is the picture
