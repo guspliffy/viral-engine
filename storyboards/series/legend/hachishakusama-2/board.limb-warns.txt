@@ -44,8 +44,6 @@ intended S01 HAND_SIZE haru.L small simple mitts, the approved cast; looked at
 intended S01 HAND_SIZE haru.R small simple mitts, the approved cast; looked at
 intended S01 HAND_IN_FACE tall.R her hand lies on his hair and presses it down: that is the measuring
 intended S02 HAND_IN_FACE tall.R her hand lies on his hair and presses it down: that is the measuring
-intended S02 HAND_SIZE haru.L small simple mitts, the approved cast; looked at
-intended S02 HAND_SIZE haru.R small simple mitts, the approved cast; looked at
 intended S04 HAND_SIZE kid0.R small simple mitts, the approved cast; looked at
 intended S04 HAND_SIZE kid1.L small simple mitts, the approved cast; looked at
 intended S04 HAND_SIZE kid1.R small simple mitts, the approved cast; looked at
