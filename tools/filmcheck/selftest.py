@@ -5,6 +5,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import filmcheck as f
 
 assert f.starts(30) == [0] and f.starts(95) == [0, 38, 76] and all(d - f.starts(d)[-1] >= 10 for d in range(30, 200))
+assert all((f.rate(d) + 128) * 1000 / 8 * d < f.FIT for d in (20, 40, 49, 120, 150)) and f.rate(150) > 60
 assert f.parse('Here: {"x": 1} and {"faults": [{"t": 1}], "lines": []} done')["faults"] == [{"t": 1}] and f.parse("no json") is None
 m = f.misheard(["She only eats.", "Mei. Open up, child."], ["she only eats", "me open up child"])
 assert m == {1: [("mei", "me")]}, m

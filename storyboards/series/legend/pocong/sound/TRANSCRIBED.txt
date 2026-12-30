@@ -1,0 +1,4 @@
+# The Pocong: every effect cut / shelf recording used and the stem without the voices, through faster_whisper base (vad off) + Silero VAD. 'none' = no word heard; sp = seconds of speech the voice detector finds.
+out/legend-pcg/mix/novoice.wav: words but no speech in the file (whisper on noise): kept | sp 0.00 s | en: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA' auto: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA'
+out/legend-pcg/mix/rest.wav: words but no speech in the file (whisper on noise): kept | sp 0.00 s | en: "I'm going to get you. I'm going to get you. I'm going to get you. I'm " auto: "I'm going to get you. I'm going to get you. I'm going to get you. I'm "
+# 2 files, 0 thrown away: 

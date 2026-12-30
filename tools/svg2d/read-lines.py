@@ -47,9 +47,17 @@ def run_on(words, dur):
     end = words[-1][2] if words else 0.0
     tail = dur - end
     return tail if tail > JUNK_S and tail > end else 0.0
+def finished_times(words, done, tempo):
+    """([[word, from, to]], counted back?): the times heard in the finished file when it holds the same words, else the raw take's, counted back"""
+    k = lambda x: re.sub(r"[^a-z0-9]", "", x[0].lower())
+    if words and [k(x) for x in words] == [k(x) for x in done]:
+        return [[a[0], round(b[1], 3), round(b[2], 3)] for a, b in zip(words, done)], False
+    lead = words[0][1] if words else 0
+    return [[x[0], round(max(0, x[1] - lead) / tempo, 3), round(max(0, x[2] - lead) / tempo, 3)] for x in words], True
 norm = lambda s: re.sub(r"[^a-z0-9 ]", "", s.lower().replace("1979", "nineteen seventy nine").replace("—", " ").replace("–", " ").replace("-", " ")).split()
-def hear(w):
-    a = np.interp(np.arange(0, len(w) * 16000 // sr) * sr / 16000, np.arange(len(w)), w).astype(np.float32)
+def hear(w, rate=None):
+    rate = rate or sr
+    a = np.interp(np.arange(0, len(w) * 16000 // rate) * rate / 16000, np.arange(len(w)), w).astype(np.float32)
     segs, _ = asr.transcribe(a, word_timestamps=True, beam_size=5, condition_on_previous_text=False)
     return [[x.word.strip(), x.start, x.end] for s in segs for x in s.words]
 SLOW_S = float(os.environ.get("SLOW_S") or 0)   # cloud only (voices.yml): stop after a take whose one reading took longer than this; other runners read the rest. 0 = never
@@ -82,9 +90,12 @@ for n, (lid, who, text, tone) in enumerate(todo):
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", raw, "-af", (v["af"] + "," if v.get("af") else "") + (f"rubberband=pitch={2 ** (v['pitch'] / 12):.5f}," if v.get("pitch") else "") + f"atempo={TEMPO},loudnorm=I=-16:TP=-2," + (f"volume={v['gain_db']}dB,alimiter=limit=0.95," if v.get("gain_db") else "") + "silenceremove=start_periods=1:start_threshold=-50dB",
                     "-ar", "44100", "-ac", "1", f"{out}/{lid}.wav"], check=True)
     os.remove(raw)
-    # word times after the tempo change and the trimmed lead-in
-    lead = words[0][1] if words else 0
-    json.dump([[x[0], round(max(0, (x[1] - lead)) / TEMPO, 3), round(max(0, (x[2] - lead)) / TEMPO, 3)] for x in words], open(f"{out}/{lid}.words.json", "w"))
+    # word times are heard in the finished file. Counting them back from the raw take put the words up to 0.74 s off (The Evil Eye, 30 Dec 2026:
+    # median 0.39 s over 40 takes), because the trim cuts only silence and keeps the breath in front of the first word.
+    done = hear(*sf.read(f"{out}/{lid}.wav", dtype="float32"))
+    times = finished_times(words, done, TEMPO)
+    if times[1]: print(f"  WORDS: {lid} was heard differently in the finished file; its times are counted back from the raw take, run wordcheck.mjs", flush=True)
+    json.dump(times[0], open(f"{out}/{lid}.words.json", "w"))
     dur = sf.info(f"{out}/{lid}.wav").duration
     hi = voicebright.share(f"{out}/{lid}.wav")
     print(lid, who, f"{dur:.2f}s", "seed", seed, "miss", miss, f"hi {hi:.2f}%" if hi is not None else "", "|", " ".join(x[0] for x in words), flush=True)

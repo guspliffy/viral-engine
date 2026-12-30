@@ -1,0 +1,730 @@
+{
+"_about": "voice run 1: L<take><line>; 5-8 = the short line inside a longer sentence",
+"voices": {
+"N": {
+"cast": "narrator"
+},
+"D": {
+"cast": "little-girl"
+},
+"H": {
+"cast": "girl"
+},
+"M": {
+"cast": "mother"
+},
+"G": {
+"cast": "girl"
+},
+"X": {
+"cast": "girl"
+},
+"T": {
+"cast": "little-girl"
+}
+},
+"lines": [
+[
+"L101",
+"D",
+"Cut my hair, please. And then it's my turn.",
+""
+],
+[
+"L201",
+"D",
+"Cut my hair, please. And then it's my turn.",
+""
+],
+[
+"L301",
+"D",
+"Cut my hair, please. And then it's my turn.",
+""
+],
+[
+"L401",
+"D",
+"Cut my hair, please. And then it's my turn.",
+""
+],
+[
+"L102",
+"H",
+"Your turn for what?",
+""
+],
+[
+"L202",
+"H",
+"Your turn for what?",
+""
+],
+[
+"L302",
+"H",
+"Your turn for what?",
+""
+],
+[
+"L103",
+"D",
+"That's a secret. Don't tell Mama.",
+""
+],
+[
+"L203",
+"D",
+"That's a secret. Don't tell Mama.",
+""
+],
+[
+"L303",
+"D",
+"That's a secret. Don't tell Mama.",
+""
+],
+[
+"L403",
+"D",
+"That's a secret. Don't tell Mama.",
+""
+],
+[
+"L104",
+"N",
+"Okiku was only a doll. But she had the voice of Hana's dead little sister.",
+""
+],
+[
+"L204",
+"N",
+"Okiku was only a doll. But she had the voice of Hana's dead little sister.",
+""
+],
+[
+"L304",
+"N",
+"Okeekoo was only a doll. But she had the voice of Hana's dead little sister.",
+""
+],
+[
+"L105",
+"N",
+"So every night, Hana cut her hair. Just to hear her say:",
+""
+],
+[
+"L205",
+"N",
+"So every night, Hana cut her hair. Just to hear her say:",
+""
+],
+[
+"L305",
+"N",
+"So every night, Hana cut her hair. Just to hear her say:",
+""
+],
+[
+"L106",
+"D",
+"Thank you, Hana.",
+""
+],
+[
+"L206",
+"D",
+"Thank you, Hana.",
+""
+],
+[
+"L306",
+"D",
+"Thank you, Hana.",
+""
+],
+[
+"L406",
+"D",
+"Thank you, Hana.",
+""
+],
+[
+"L107",
+"N",
+"And every morning, it was longer.",
+""
+],
+[
+"L207",
+"N",
+"And every morning, it was longer.",
+""
+],
+[
+"L108",
+"M",
+"Hana? Who cut your plait?",
+""
+],
+[
+"L208",
+"M",
+"Hana? Who cut your plait?",
+""
+],
+[
+"L308",
+"M",
+"Hana? Who cut your platt?",
+""
+],
+[
+"L109",
+"H",
+"Nobody. I only cut Okiku's.",
+""
+],
+[
+"L209",
+"H",
+"Nobody. I only cut Okiku's.",
+""
+],
+[
+"L309",
+"H",
+"Nobody. I only cut Okeekoo's.",
+""
+],
+[
+"L110",
+"M",
+"Give me those scissors.",
+""
+],
+[
+"L210",
+"M",
+"Give me those scissors.",
+""
+],
+[
+"L310",
+"M",
+"Give me those scissors.",
+""
+],
+[
+"L111",
+"N",
+"That night, the doll's hair smelled of Hana's shampoo.",
+""
+],
+[
+"L211",
+"N",
+"That night, the doll's hair smelled of Hana's shampoo.",
+""
+],
+[
+"L112",
+"N",
+"Hana pulled out a single hair. And her own head hurt.",
+""
+],
+[
+"L212",
+"N",
+"Hana pulled out a single hair. And her own head hurt.",
+""
+],
+[
+"L113",
+"H",
+"That's my hair!",
+""
+],
+[
+"L213",
+"H",
+"That's my hair!",
+""
+],
+[
+"L313",
+"H",
+"That's my hair!",
+""
+],
+[
+"L114",
+"D",
+"Every cut makes me more like you. One more, and I'm Hana.",
+""
+],
+[
+"L214",
+"D",
+"Every cut makes me more like you. One more, and I'm Hana.",
+""
+],
+[
+"L314",
+"D",
+"Every cut makes me more like you. One more, and I'm Hana.",
+""
+],
+[
+"L414",
+"D",
+"Every cut makes me more like you. One more, and I'm Hana.",
+""
+],
+[
+"L115",
+"H",
+"No! Mama has the scissors.",
+""
+],
+[
+"L215",
+"H",
+"No! Mama has the scissors.",
+""
+],
+[
+"L315",
+"H",
+"No! Mama has the scissors.",
+""
+],
+[
+"L116",
+"D",
+"I know.",
+""
+],
+[
+"L216",
+"D",
+"I know.",
+""
+],
+[
+"L316",
+"D",
+"I know.",
+""
+],
+[
+"L416",
+"D",
+"I know.",
+""
+],
+[
+"L117",
+"D",
+"You've had nine years. I only had three.",
+""
+],
+[
+"L217",
+"D",
+"You've had nine years. I only had three.",
+""
+],
+[
+"L317",
+"D",
+"You've had nine years. I only had three.",
+""
+],
+[
+"L417",
+"D",
+"You've had nine years. I only had three.",
+""
+],
+[
+"L118",
+"H",
+"Mama! Her hair's round my neck!",
+""
+],
+[
+"L218",
+"H",
+"Mama! Her hair's round my neck!",
+""
+],
+[
+"L318",
+"H",
+"Mama! Her hair's round my neck!",
+""
+],
+[
+"L119",
+"M",
+"Hold still!",
+""
+],
+[
+"L219",
+"M",
+"Hold still!",
+""
+],
+[
+"L319",
+"M",
+"Hold still!",
+""
+],
+[
+"L120",
+"H",
+"No! Don't cut it!",
+""
+],
+[
+"L220",
+"H",
+"No! Don't cut it!",
+""
+],
+[
+"L320",
+"H",
+"No! Don't cut it!",
+""
+],
+[
+"L121",
+"N",
+"Mama cut her free.",
+""
+],
+[
+"L221",
+"N",
+"Mama cut her free.",
+""
+],
+[
+"L122",
+"G",
+"Thank you, Mama.",
+""
+],
+[
+"L222",
+"G",
+"Thank you, Mama.",
+""
+],
+[
+"L322",
+"G",
+"Thank you, Mama.",
+""
+],
+[
+"L123",
+"N",
+"And Hana was looking up at herself. Out of the doll's eyes.",
+""
+],
+[
+"L223",
+"N",
+"And Hana was looking up at herself. Out of the doll's eyes.",
+""
+],
+[
+"L323",
+"N",
+"And Hana was looking up at herself. Out of the doll's eyes.",
+""
+],
+[
+"L124",
+"N",
+"That same night, Mama took the doll to the temple.",
+""
+],
+[
+"L224",
+"N",
+"That same night, Mama took the doll to the temple.",
+""
+],
+[
+"L125",
+"X",
+"Mama! It's me! It's Hana!",
+""
+],
+[
+"L225",
+"X",
+"Mama! It's me! It's Hana!",
+""
+],
+[
+"L325",
+"X",
+"Mama! It's me! It's Hana!",
+""
+],
+[
+"L126",
+"G",
+"She's just doing my voice, Mama.",
+""
+],
+[
+"L226",
+"G",
+"She's just doing my voice, Mama.",
+""
+],
+[
+"L326",
+"G",
+"She's just doing my voice, Mama.",
+""
+],
+[
+"L127",
+"N",
+"Mama stopped.",
+""
+],
+[
+"L227",
+"N",
+"Mama stopped.",
+""
+],
+[
+"L128",
+"M",
+"How old are you, my love?",
+""
+],
+[
+"L228",
+"M",
+"How old are you, my love?",
+""
+],
+[
+"L328",
+"M",
+"How old are you, my love?",
+""
+],
+[
+"L129",
+"T",
+"Three.",
+""
+],
+[
+"L229",
+"T",
+"Three.",
+""
+],
+[
+"L329",
+"T",
+"Three.",
+""
+],
+[
+"L130",
+"N",
+"Mama had buried that little hand once. Now it was warm. She walked faster.",
+""
+],
+[
+"L230",
+"N",
+"Mama had buried that little hand once. Now it was warm. She walked faster.",
+""
+],
+[
+"L330",
+"N",
+"Mama had buried that little hand once. Now it was warm. She walked faster.",
+""
+],
+[
+"L131",
+"N",
+"In a temple in Japan, they say, the doll's hair still grows.",
+""
+],
+[
+"L231",
+"N",
+"In a temple in Japan, they say, the doll's hair still grows.",
+""
+],
+[
+"L331",
+"N",
+"In a temple in Japan, they say, the doll's hair still grows.",
+""
+],
+[
+"L132",
+"X",
+"Cut my hair, please. And then it's my turn.",
+""
+],
+[
+"L232",
+"X",
+"Cut my hair, please. And then it's my turn.",
+""
+],
+[
+"L332",
+"X",
+"Cut my hair, please. And then it's my turn.",
+""
+],
+[
+"L506",
+"D",
+"Now it's nice and short. Thank you, Hana. I like it when you do it.",
+""
+],
+[
+"L606",
+"D",
+"You are so kind to me. Thank you, Hana. Good night.",
+""
+],
+[
+"L513",
+"H",
+"Wait. That hurts. That's my hair! Why is it yours?",
+""
+],
+[
+"L613",
+"H",
+"Ow! That's my hair! Give it back!",
+""
+],
+[
+"L516",
+"D",
+"You think she will not come? I know. She will come.",
+""
+],
+[
+"L616",
+"D",
+"Mama has them in her pocket. I know. We can wait for her.",
+""
+],
+[
+"L716",
+"D",
+"It is all right. I know. I know that.",
+""
+],
+[
+"L519",
+"M",
+"Don't move, my love. Hold still! I have you.",
+""
+],
+[
+"L619",
+"M",
+"I'm here, I'm here! Hold still! Don't move!",
+""
+],
+[
+"L520",
+"H",
+"Mama, please listen. No! Don't cut it! Please!",
+""
+],
+[
+"L522",
+"G",
+"It's all gone now. Thank you, Mama. I love you.",
+""
+],
+[
+"L622",
+"G",
+"You came. Thank you, Mama. You are so warm.",
+""
+],
+[
+"L527",
+"N",
+"The snow fell on the steps. Mama stopped. Nobody said a word.",
+""
+],
+[
+"L627",
+"N",
+"And then she heard it. Mama stopped. It was very quiet.",
+""
+],
+[
+"L529",
+"T",
+"How old am I? Three. I am three years old.",
+""
+],
+[
+"L629",
+"T",
+"One, two. Three. Look, that's my fingers.",
+""
+],
+[
+"L729",
+"T",
+"I can count it for you. Three. That's how old I am.",
+""
+],
+[
+"L829",
+"T",
+"I'm not nine. I am three. Three. See?",
+""
+],
+[
+"L525",
+"X",
+"Please open it! Mama! It's me! It's Hana! Please!",
+""
+],
+[
+"L508",
+"M",
+"Good morning, my love. Hana? Who cut your plait? Look at me.",
+""
+],
+[
+"L513b",
+"H",
+"That's my hair! That's my hair!",
+""
+]
+]
+}

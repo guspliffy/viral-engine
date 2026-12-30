@@ -58,6 +58,6 @@ export function door30(t, x) { const kn = KN(x), sh = kn.reduce((a, q) => a + (t
   // C: what Mama sees. She holds out the red half's piece, as Mama did
   const sp = x.talk("L33", t), k = 330, X = 540, Y = 760, off = rp(x.fs, .1, .7), hd = [700, lerp(1560, 1330, off)], b = PP.person({ who: "br", x: X, y: Y, k, t, yaw: 0, headYaw: 2, pitch: 4, roll: 3 * off, wreath: false, expr: "warmCold", look: [.02, .02], talk: sp, idle: .4, hands: { L: { p: [-.62, 2.7], pose: "relax", z: .1 }, R: { at: hd, pose: "flat", palm: "up", aim: [-.8, -.1, .5], z: .9 } } });
   const men = seven(t, [[120, 620, 62, -1], [310, 500, 46, -1], [150, 905, 92, -1], [960, 620, 62, 1], [800, 520, 46, 1], [930, 905, 92, 1], [215, 498, 34, -1]]);
-  return push(tr(outside(t), 140, -250) + rect(-200, 1300, 1500, 800, "#182a42") + men + b.front + b.hands + applePiece(hd[0] - 26, hd[1] - 44, 1.05, -8) + shade(.5, [540, 950, 560, 1150], "#03040c"), x.fu, 1.0, 1.1, [540, 960], [540, 860]); }
+  return push(tr(outside(t), 140, -250) + rect(-200, 1200, 1500, 900, "#20344e") + men + b.front + b.hands + applePiece(hd[0] - 26, hd[1] - 44, 1.05, -8) + shade(.5, [540, 950, 560, 1150], "#03040c"), x.fu, 1.0, 1.1, [540, 960], [540, 860]); }
 export const HAS = [30]; export const draw = (n, t, x) => door30(t, x);
 void HP; void ss;
