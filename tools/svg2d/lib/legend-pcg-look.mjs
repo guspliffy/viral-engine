@@ -36,7 +36,7 @@ export const G = { ...GR };
 export const INKG = "#0b0a10";
 //                     m = multiplied by, to + a = pulled toward
 export const MOODS = { moon: 0, burial: 1, warm: 2, sick: 3, rain: 4, white: 5, leaves: 6, lamp: 7, deep: 8 };
-const T_PEO = [["#f2f2f0", "#1c5478", .1], ["#f0d8d8", "#583068", .2], ["#fff2dc", "#e08030", .07], ["#ffe4b0", "#c86a14", .16], ["#ccdcea", "#143a64", .24], ["#f4fafc", "#7aa4bc", .08], ["#b8d0e4", "#0e2e5a", .3], ["#ffe8cc", "#d06a1c", .1], ["#c4dce8", "#0c3052", .26]];
+const T_PEO = [["#f2f2f0", "#1c5478", .1], ["#f0d8d8", "#583068", .2], ["#fff2dc", "#e08030", .07], ["#ffe4b0", "#c86a14", .16], ["#e6e2e4", "#1c4470", .13], ["#f4fafc", "#7aa4bc", .08], ["#dcdce4", "#1a3c6c", .14], ["#ffe8cc", "#d06a1c", .1], ["#e6e8ea", "#1a4c70", .12]];
 const T_ROOM = [["#b8d4e0", "#0c3454", .28], ["#d8b4c8", "#3a2058", .3], ["#f4dcb4", "#8a4c20", .14], ["#ffcc80", "#a04c10", .26], ["#9cbcd4", "#0a2444", .4], ["#dce8ec", "#4a7488", .2], ["#7ca4c0", "#041c3c", .48], ["#d8b48c", "#1a2440", .3], ["#8cb0c4", "#062440", .42]];
 const T_GRA = [["#f8f8f2", "#2c6484", .05], ["#e8d8dc", "#5a3a70", .14], ["#fff0d4", "#d08038", .12], ["#ffe4b0", "#c86a14", .16], ["#ccdcea", "#143a64", .22], ["#ffffff", "#e8f4fa", .1], ["#b8d0e4", "#0e2e5a", .28], ["#ffe8cc", "#d06a1c", .1], ["#d4e6ee", "#143e60", .18]];
 export const R = {};
