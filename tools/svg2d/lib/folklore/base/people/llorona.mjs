@@ -39,7 +39,7 @@ function neckband(r, c, o) { const { T, n, s, cam, k, w } = r, C0 = T[n].c, R = 
 const laceOn = (P, c, k, w) => { let d = "", h = ""; for (const p of P) { const a = .046 * k; d += `M${f1(p[0] - a)} ${f1(p[1] - a * .3)}A${f1(a)} ${f1(a)} 0 0 0 ${f1(p[0] + a)} ${f1(p[1] - a * .3)}Z`; h += `<circle cx="${f1(p[0])}" cy="${f1(p[1] + a * .25)}" r="${f1(Math.max(.8, .008 * k))}"/>`; } return `<path d="${d}" fill="${c.l}" stroke="${INK}" stroke-width="${f1(w * .55)}" stroke-linejoin="round"/><g fill="${mixc(c.d, INK, .4)}">${h}</g>`; };
 const ribBand = (r, X, a, b, c, n = 30) => band(r, X, a, b, mixc(c.f, c.d, .22), { ink: false }) + round(X, b, mixc(c.d, INK, .25), r.w * .6) + ribs({ ...r, w: r.w * .8 }, X, a, b, mixc(c.d, INK, .1), n);
 // ===================================================================  LUCÍA
-const P9 = { H: 4.95, hip: 2.2, knee: 1.18, ankle: .2, shoulder: 3.52, neck: 3.72, head: 4.42, sw: .37, hw: .18, ua: .8, fa: .72, hand: .4, foot: .5, hunch: 0 };
+const P9 = { H: 4.95, hip: 2.2, knee: 1.18, ankle: .2, shoulder: 3.52, neck: 3.72, head: 4.3, sw: .37, hw: .18, ua: .8, fa: .72, hand: .4, foot: .5, hunch: 0 };
 function lucia(o) {
   const z = o.size ?? 1, prop = grow({ ...WOMAN_PROP, ...P9 }, z), SK = skinOf("lucia"), c = tri("knit"), sk = tri("skirt"), sa = tri("sandal"), dk = mixc(sk.d, INK, .3), foot = bareFoot(z, .125, .15, SK, { sole: sa.d });
   return Object.assign(lean(person({
@@ -51,7 +51,7 @@ function lucia(o) {
   })), { who: "lucia", wears: "lucia" }); void dk;
 }
 // ===================================================================  MATEO
-const P5 = { H: 4.0, hip: 1.62, knee: .9, ankle: .17, shoulder: 2.74, neck: 2.92, head: 3.52, sw: .335, hw: .17, ua: .66, fa: .58, hand: .36, foot: .44, hunch: 0 };
+const P5 = { H: 4.0, hip: 1.62, knee: .9, ankle: .17, shoulder: 2.74, neck: 2.92, head: 3.38, sw: .335, hw: .17, ua: .66, fa: .58, hand: .36, foot: .44, hunch: 0 };
 function mateo(o) {
   const z = o.size ?? 1, prop = grow({ ...MAN_PROP, ...P5 }, z), SK = skinOf("mateo"), c = tri("tee"), sh = tri("short"), skc = { f: SK.f, d: SK.s, l: SK.l };
   return Object.assign(lean(person({
@@ -62,7 +62,7 @@ function mateo(o) {
   })), { who: "mateo", wears: "mateo" });
 }
 // ===================================================================  THE BOY: old cotton, too big, torn at neck and hems
-const P7 = { H: 4.5, hip: 1.94, knee: 1.06, ankle: .18, shoulder: 3.16, neck: 3.35, head: 3.98, sw: .345, hw: .175, ua: .76, fa: .69, hand: .4, foot: .48, hunch: 2 };
+const P7 = { H: 4.5, hip: 1.94, knee: 1.06, ankle: .18, shoulder: 3.16, neck: 3.35, head: 3.86, sw: .345, hw: .175, ua: .76, fa: .69, hand: .4, foot: .48, hunch: 2 };
 // a torn edge: teeth of cloth that hang under a hem
 const torn = (X, i, k, h, n = 18, seed = 0) => { const L = []; for (let j = 0; j <= n * 2; j++) { const f = X.at(i).mid - 88 + 176 * j / (n * 2), p = X.pt(f, i), l = j % 2 ? h * (.35 + .9 * h01(j + seed)) : -h * .25; L.push([p[0], p[1] + l * k]); } const top = Array.from({ length: 9 }, (_, j) => X.pt(X.at(i).mid - 88 + 176 * j / 8, i)); return `M${pathOf([...top.map((p) => [p[0], p[1] - .05 * k]), ...L.reverse()])}Z`; };
 function boy(o) {
@@ -75,7 +75,7 @@ function boy(o) {
   })), { who: "boy", wears: "boy" });
 }
 // ===================================================================  MAMA: the nightdress
-const P32 = { H: 5.8, hip: 2.94, knee: 1.6, ankle: .21, shoulder: 4.36, neck: 4.56, head: 5.28, sw: .41, hw: .19, ua: 1.0, fa: .9, hand: .47, foot: .58, hunch: 0 };
+const P32 = { H: 5.8, hip: 2.94, knee: 1.6, ankle: .21, shoulder: 4.36, neck: 4.56, head: 5.2, sw: .41, hw: .19, ua: 1.0, fa: .9, hand: .47, foot: .58, hunch: 0 };
 function mama(o) {
   const z = o.size ?? 1, prop = grow({ ...WOMAN_PROP, ...P32 }, z), SK = skinOf("mama"), c = tri("gown"), dk = mixc(c.d, INK, .35);
   return Object.assign(lean(person({
