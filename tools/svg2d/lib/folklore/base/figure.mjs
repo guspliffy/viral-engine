@@ -13,6 +13,7 @@
 // ===================================================================
 import { propOf, solve, add, sub, mul, dot, len, unit, Ry, mm, mv, lerp, clamp, D2R } from "../../kit/skeleton.mjs";
 import { logArm, logHand, logLeg } from "../../limbs.mjs";
+import { softSleeve } from "./soft-sleeve.mjs";
 import { INK, uid, resetIds, hand, arm, gripOf, lineW, taperLine, ink, path, mixc, f1 } from "./limbs.mjs";
 export { resetIds, lerp, clamp };
 export const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -136,6 +137,8 @@ export function within(st, S, r, soft = 0.985) {
 }
 // a forearm that points at us or away from us, or lies folded on the upper arm: two soft pieces, the nearer one on top, so nothing crumples at the elbow
 function foldedSleeve(q) {
+  if (q.A.soft) { const { k, cam, a3, e3, w3, sh, el, wr, A, st, S, root, face, toward } = q, c = A.cloth(st), hp = unit(sub(w3, e3)), O = { A, st, S, k, cam, sh, el, root, face, behind: q.behind };   // the soft sleeve: soft-sleeve.mjs
+    return softSleeve({ k, sh, el, wr, widths: A.widths, cloth: c, lt: cam.lt ?? 1, under: !toward, handTop: false, overSleeve: overSleeve(O), upper: (o) => arm({ k, cloth: c, root, face, inside: (z) => (A.inside ? A.inside({ ...z, S, st, k, upper: true }) : ""), lt: cam.lt ?? 1, behind: q.behind, ...o }), foreInside: A.foreInside ? (z) => A.foreInside({ ...z, S, st }) : null }); }
   const { k, cam, a3, e3, w3, sh, el, wr, A, st, S, root, face, toward } = q, w = lineW(k), c = A.cloth(st), ws = A.widths, rE = (ws[1] + ws[2]) / 2, ins = (z) => (A.inside ? A.inside({ ...z, S, st, k, upper: true }) : "");
   const u2 = [el[0] - sh[0], el[1] - sh[1]], ul = Math.hypot(...u2) || 1, u = [u2[0] / ul, u2[1] / ul], f2 = [wr[0] - el[0], wr[1] - el[1]], fl = Math.hypot(...f2) || 1, f = [f2[0] / fl, f2[1] / fl];
   const U = arm({ from: sh, to: el, elbow: [(sh[0] + el[0]) / 2, (sh[1] + el[1]) / 2], k, widths: [ws[0], lerp(ws[0], ws[1], 0.6), rE, rE], cloth: c, root, face, inside: ins, lt: cam.lt ?? 1, cuff: 0, behind: q.behind }); U.svg += overSleeve(q);

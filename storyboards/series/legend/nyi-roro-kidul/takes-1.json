@@ -1,0 +1,583 @@
+{
+"_about": "voice run 1: L<take><line>; 5-7 = the line inside a longer sentence, or the Queen's name spelled by ear",
+"voices": {
+"N": {
+"cast": "narrator"
+},
+"S": {
+"cast": "teen-girl"
+},
+"M": {
+"cast": "mother"
+},
+"Q": {
+"cast": "dark-woman"
+}
+},
+"lines": [
+[
+"L109",
+"N",
+"The third wave never gives anybody back.",
+""
+],
+[
+"L209",
+"N",
+"The third wave never gives anybody back.",
+""
+],
+[
+"L309",
+"N",
+"The third wave never gives anybody back.",
+""
+],
+[
+"L110",
+"N",
+"One green thread. Sewn in where she would never look.",
+""
+],
+[
+"L210",
+"N",
+"One green thread. Sewn in where she would never look.",
+""
+],
+[
+"L310",
+"N",
+"One green thread. Sewn in where she would never look.",
+""
+],
+[
+"L113",
+"N",
+"Three days ago, this sea took her little brother, in his green shirt. This morning, he sat at breakfast again.",
+""
+],
+[
+"L213",
+"N",
+"Three days ago, this sea took her little brother, in his green shirt. This morning, he sat at breakfast again.",
+""
+],
+[
+"L313",
+"N",
+"Three days ago, this sea took her little brother, in his green shirt. This morning, he sat at breakfast again.",
+""
+],
+[
+"L116",
+"N",
+"On this beach in Java, nobody wears green to this day.",
+""
+],
+[
+"L216",
+"N",
+"On this beach in Java, nobody wears green to this day.",
+""
+],
+[
+"L316",
+"N",
+"On this beach in Java, nobody wears green to this day.",
+""
+],
+[
+"L112",
+"M",
+"Look at me. Only at me.",
+""
+],
+[
+"L212",
+"M",
+"Look at me. Only at me.",
+""
+],
+[
+"L312",
+"M",
+"Look at me. Only at me.",
+""
+],
+[
+"L120",
+"Q",
+"Then I'll take the boy back. One of you is mine.",
+""
+],
+[
+"L220",
+"Q",
+"Then I'll take the boy back. One of you is mine.",
+""
+],
+[
+"L320",
+"Q",
+"Then I'll take the boy back. One of you is mine.",
+""
+],
+[
+"L105",
+"M",
+"I'm here, my love. Hold on to me.",
+""
+],
+[
+"L205",
+"M",
+"I'm here, my love. Hold on to me.",
+""
+],
+[
+"L305",
+"M",
+"I'm here, my love. Hold on to me.",
+""
+],
+[
+"L121",
+"M",
+"Put it back on. For him.",
+""
+],
+[
+"L221",
+"M",
+"Put it back on. For him.",
+""
+],
+[
+"L321",
+"M",
+"Put it back on. For him.",
+""
+],
+[
+"L122",
+"S",
+"You'd let her have me?",
+""
+],
+[
+"L222",
+"S",
+"You'd let her have me?",
+""
+],
+[
+"L322",
+"S",
+"You'd let her have me?",
+""
+],
+[
+"L101",
+"N",
+"Never wear green on this beach.",
+""
+],
+[
+"L201",
+"N",
+"Never wear green on this beach.",
+""
+],
+[
+"L301",
+"N",
+"Never wear green on this beach.",
+""
+],
+[
+"L103",
+"N",
+"Nyee Raw-raw Kee-dool, the Queen of the South Sea, takes whoever wears her colour.",
+""
+],
+[
+"L203",
+"N",
+"Nyee Raw-raw Kee-dool, the Queen of the South Sea, takes whoever wears her colour.",
+""
+],
+[
+"L303",
+"N",
+"Nyi Roro Kidool, the Queen of the South Sea, takes whoever wears her color.",
+""
+],
+[
+"L403",
+"N",
+"Nyi Roro Kidool, the Queen of the South Sea, takes whoever wears her color.",
+""
+],
+[
+"L503",
+"N",
+"Nyee Roro Kidool, the Queen of the South Sea, takes whoever wears her colour.",
+""
+],
+[
+"L102",
+"S",
+"I'm not! It's white! Mama made it!",
+""
+],
+[
+"L202",
+"S",
+"I'm not! It's white! Mama made it!",
+""
+],
+[
+"L302",
+"S",
+"I'm not! It's white! Mama made it!",
+""
+],
+[
+"L402",
+"S",
+"I'm not! It's white! Mama made it!",
+""
+],
+[
+"L115",
+"M",
+"He's only five, Sari!",
+""
+],
+[
+"L215",
+"M",
+"He's only five, Sari!",
+""
+],
+[
+"L315",
+"M",
+"He's only five, Sari!",
+""
+],
+[
+"L415",
+"M",
+"He's only five, Sari!",
+""
+],
+[
+"L118",
+"M",
+"Leave it in! Sari! Please!",
+""
+],
+[
+"L218",
+"M",
+"Leave it in! Sari! Please!",
+""
+],
+[
+"L318",
+"M",
+"Leave it in! Sari! Please!",
+""
+],
+[
+"L418",
+"M",
+"Leave it in! Sari! Please!",
+""
+],
+[
+"L119",
+"S",
+"It's out! No more green!",
+""
+],
+[
+"L219",
+"S",
+"It's out! No more green!",
+""
+],
+[
+"L319",
+"S",
+"It's out! No more green!",
+""
+],
+[
+"L419",
+"S",
+"It's out! No more green!",
+""
+],
+[
+"L125",
+"M",
+"Sari... what did you tie on me?",
+""
+],
+[
+"L225",
+"M",
+"Sari... what did you tie on me?",
+""
+],
+[
+"L325",
+"M",
+"Sari... what did you tie on me?",
+""
+],
+[
+"L425",
+"M",
+"Sari... what did you tie on me?",
+""
+],
+[
+"L126",
+"S",
+"He's only five, Mama.",
+""
+],
+[
+"L226",
+"S",
+"He's only five, Mama.",
+""
+],
+[
+"L326",
+"S",
+"He's only five, Mama.",
+""
+],
+[
+"L426",
+"S",
+"He's only five, Mama.",
+""
+],
+[
+"L104",
+"S",
+"Mama! Pull me out!",
+""
+],
+[
+"L204",
+"S",
+"Mama! Pull me out!",
+""
+],
+[
+"L504",
+"S",
+"I can't get out! Mama! Pull me out! Please!",
+""
+],
+[
+"L604",
+"S",
+"Mama! Mama! Pull me out! She's got me!",
+""
+],
+[
+"L107",
+"S",
+"Pull, Mama!",
+""
+],
+[
+"L207",
+"S",
+"Pull, Mama!",
+""
+],
+[
+"L507",
+"S",
+"It's so strong! Pull, Mama! Pull harder!",
+""
+],
+[
+"L607",
+"S",
+"We're nearly there! Pull, Mama! Come on!",
+""
+],
+[
+"L106",
+"Q",
+"The first wave.",
+""
+],
+[
+"L206",
+"Q",
+"The first wave.",
+""
+],
+[
+"L506",
+"Q",
+"I am the sea. The first wave. And then the next.",
+""
+],
+[
+"L117",
+"Q",
+"The second wave.",
+""
+],
+[
+"L217",
+"Q",
+"The second wave.",
+""
+],
+[
+"L517",
+"Q",
+"I am the sea. The second wave. And then the next.",
+""
+],
+[
+"L124",
+"Q",
+"The third wave.",
+""
+],
+[
+"L224",
+"Q",
+"The third wave.",
+""
+],
+[
+"L524",
+"Q",
+"I am the sea. The third wave. And then nothing.",
+""
+],
+[
+"L108",
+"M",
+"Ssh. Only two more.",
+""
+],
+[
+"L208",
+"M",
+"Ssh. Only two more.",
+""
+],
+[
+"L308",
+"M",
+"Ssh. Only two more.",
+""
+],
+[
+"L508",
+"M",
+"It's all right, my love. Ssh. Only two more. Then we go home.",
+""
+],
+[
+"L111",
+"S",
+"Mama... what is this?",
+""
+],
+[
+"L211",
+"S",
+"Mama... what is this?",
+""
+],
+[
+"L311",
+"S",
+"Mama... what is this?",
+""
+],
+[
+"L511",
+"S",
+"There's something in my dress. Mama... what is this? Did you see it?",
+""
+],
+[
+"L114",
+"S",
+"What did you promise her?",
+""
+],
+[
+"L214",
+"S",
+"What did you promise her?",
+""
+],
+[
+"L314",
+"S",
+"What did you promise her?",
+""
+],
+[
+"L123",
+"M",
+"My good girl.",
+""
+],
+[
+"L223",
+"M",
+"My good girl.",
+""
+],
+[
+"L523",
+"M",
+"Thank you, my love. My good girl. I'm so sorry.",
+""
+],
+[
+"L623",
+"M",
+"Come here. My good girl. Oh, my love.",
+""
+],
+[
+"L726",
+"S",
+"I'm sorry. He's only five, Mama. He's only five.",
+""
+],
+[
+"L725",
+"M",
+"My love. Sari... what did you tie on me? Sari?",
+""
+],
+[
+"L722",
+"S",
+"Mama, look at me. You'd let her have me? Me?",
+""
+]
+]
+}

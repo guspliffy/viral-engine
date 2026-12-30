@@ -1,0 +1,175 @@
+{
+ "_about": "Nyi Roro Kidul (Java), version j, LOCKED 29 Dec 2026. Shot order = order in this list. Fourth field empty on purpose: style text spoils the voice.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "S": {
+   "cast": "teen-girl"
+  },
+  "M": {
+   "cast": "mother"
+  },
+  "Q": {
+   "cast": "dark-woman"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Never wear green on this beach.",
+   ""
+  ],
+  [
+   "L02",
+   "S",
+   "I'm not! It's white! Mama made it!",
+   ""
+  ],
+  [
+   "L03",
+   "N",
+   "Nyi Roro Kidul, the Queen of the South Sea, takes whoever wears her colour.",
+   ""
+  ],
+  [
+   "L04",
+   "S",
+   "Mama! Pull me out!",
+   ""
+  ],
+  [
+   "L05",
+   "M",
+   "I'm here, my love. Hold on to me.",
+   ""
+  ],
+  [
+   "L06",
+   "Q",
+   "The first wave.",
+   ""
+  ],
+  [
+   "L07",
+   "S",
+   "Pull, Mama!",
+   ""
+  ],
+  [
+   "L08",
+   "M",
+   "Ssh. Only two more.",
+   ""
+  ],
+  [
+   "L09",
+   "N",
+   "The third wave never gives anybody back.",
+   ""
+  ],
+  [
+   "L10",
+   "N",
+   "One green thread. Sewn in where she would never look.",
+   ""
+  ],
+  [
+   "L11",
+   "S",
+   "Mama... what is this?",
+   ""
+  ],
+  [
+   "L12",
+   "M",
+   "Look at me. Only at me.",
+   ""
+  ],
+  [
+   "L13",
+   "N",
+   "Three days ago, this sea took her little brother, in his green shirt. This morning, he sat at breakfast again.",
+   ""
+  ],
+  [
+   "L14",
+   "S",
+   "What did you promise her?",
+   ""
+  ],
+  [
+   "L15",
+   "M",
+   "He's only five, Sari!",
+   ""
+  ],
+  [
+   "L16",
+   "N",
+   "On this beach in Java, nobody wears green to this day.",
+   ""
+  ],
+  [
+   "L17",
+   "Q",
+   "The second wave.",
+   ""
+  ],
+  [
+   "L18",
+   "M",
+   "Leave it in! Sari! Please!",
+   ""
+  ],
+  [
+   "L19",
+   "S",
+   "It's out! No more green!",
+   ""
+  ],
+  [
+   "L20",
+   "Q",
+   "Then I'll take the boy back. One of you is mine.",
+   ""
+  ],
+  [
+   "L21",
+   "M",
+   "Put it back on. For him.",
+   ""
+  ],
+  [
+   "L22",
+   "S",
+   "You'd let her have me?",
+   ""
+  ],
+  [
+   "L23",
+   "M",
+   "My good girl.",
+   ""
+  ],
+  [
+   "L24",
+   "Q",
+   "The third wave.",
+   ""
+  ],
+  [
+   "L25",
+   "M",
+   "Sari... what did you tie on me?",
+   ""
+  ],
+  [
+   "L26",
+   "S",
+   "He's only five, Mama.",
+   ""
+  ]
+ ]
+}
