@@ -53,8 +53,9 @@ const word = (id, n) => { const ln = LINE[id]; if (!ln) return null; const i = t
 // ---------------------------------------------------------------- scenes
 import * as SA from "../../../../tools/svg2d/lib/legend-hn-scene-a.mjs";   // literal imports: the render snapshot follows only these
 import * as SB from "../../../../tools/svg2d/lib/legend-hn-scene-b.mjs";
+import * as SC from "../../../../tools/svg2d/lib/legend-hn-scene-c.mjs";
 const DRAW = {};
-for (const m of [SA, SB]) for (const n of m.HAS) DRAW[n] = (t, x) => m.draw(n, t, x);
+for (const m of [SA, SB, SC]) for (const n of m.HAS) DRAW[n] = (t, x) => m.draw(n, t, x);
 const SH = Object.fromEntries(TIM.shots.map((s) => [s.shot, s]));
 const ALL = TIM.shots.map((s, i) => ({ id: "S" + String(s.shot).padStart(2, "0"), n: s.shot, at: s.t0, end: i === TIM.shots.length - 1 ? TIM.end : s.t1 }));
 export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
@@ -64,7 +65,7 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 const CAPY = {};   // default 285
 const KEY = /^(play|statues|standing|hide|seek|hiding|you|nobody|over|five|quiet|longest|third|bombs|forgot|speak|stays|breathe|hide|there|yes|tune|five|everybody|run|eighty|hanako|four|house|clock)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc23c", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
-const CAPF = {};   // a face at the top: the words go elsewhere
+const CAPF = { "18C": 215, "20B": 200 };   // a face at the top: the words go elsewhere
 const optAt = (n, t) => { const q = t === undefined ? null : TIM.shots.find((v) => v.shot === n), f = q && (q.framings ?? []).filter((v) => t >= v[1] - 1e-6).pop(), y = (f && CAPF[n + f[0]]) ?? CAPY[n]; return y ? { ...OPT, y } : OPT; };
 const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, ...TIM.shots.flatMap((q) => [q.t0, ...(q.framings ?? []).map((f) => f[1])]).filter((v) => v >= LINE[ORDER[i]].end - 0.06));
 const lineAt = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; if (t >= ln.at - 0.04 && t < holdEnd(i)) k = ln; }); return k; };

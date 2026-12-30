@@ -15,7 +15,7 @@ export function bag(tr, k, vw, bh, t, F) {
 }
 export function strapPath(k, P, F, w) { const d = sp(P, false); return line(d, .1 * k + w * 2) + line(d, .1 * k, F[2]) + line(d, .062 * k, F[3]) + line(sp(P.map(([x, y]) => [x - .022 * k, y]), false), .012 * k, F[4]); }
 export function person(o = {}) {
-  const who = o.who ?? "mio", W = WEAR[who], F = FIT(), k = o.k ?? 160, t = o.t ?? 0, vw = o.vw ?? 0, av = Math.abs(vw), bh = !!o.behind, w = o.ink ?? Math.max(3, k / 36), lit = o.lit ?? 1, kn = o.kneel, S = F[W.skin], x = o.x ?? 540, y = o.y ?? 1500, tl = .98 * k, ll = (o.legLen ?? 1.32) * k;
+  const who = o.who ?? "mio", W = WEAR[who], F = o.pal ? { ...FIT(), ...o.pal } : FIT(), k = o.k ?? 160, t = o.t ?? 0, vw = o.vw ?? 0, av = Math.abs(vw), bh = !!o.behind, w = o.ink ?? Math.max(3, k / 36), lit = o.lit ?? 1, kn = o.kneel, S = F[W.skin], x = o.x ?? 540, y = o.y ?? 1500, tl = .98 * k, ll = (o.legLen ?? 1.32) * k;
   const H = o.H ?? [x, y - (kn !== undefined ? .4 * k : ll) - (o.up ?? 0) * k], N = o.N ?? [H[0] + (o.lean ?? 0) * k, H[1] - tl + .5 * Math.abs(o.lean ?? 0) ** 2 * k], tr = trunk({ N, H, k, mid: o.mid, sw: lerp(.35, .25, av), ww: lerp(.3, .24, av), hw: lerp(.33, .27, av) }), q = tr.q, c0 = vw * .62;
   // head
   const hd = o.head ?? {}, u = tr.up, hc = [N[0] + u[0] * .5 * k + (hd.dx ?? vw * .05) * k, N[1] + u[1] * .5 * k + (hd.dy ?? 0) * k], h = o.head === null ? { back: "", front: "", at: { neckTop: hc } } : HEAD({ k, t, yaw: vw * 60 + (bh ? 180 : 0), ...hd, x: hc[0], y: hc[1], who, stone: o.stone, owner: o.owner ?? who }), nt = h.at.neckTop, nk = limb([q(0, .08), [lerp(N[0], nt[0], .4), lerp(N[1], nt[1], .4)], [lerp(N[0], nt[0], 1.25), lerp(N[1], nt[1], 1.25)]], [[0, .14 * k], [1, .125 * k]], { S, side: lit, w, cap: 0, step: 8 });
