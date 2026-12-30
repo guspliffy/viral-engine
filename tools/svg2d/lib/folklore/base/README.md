@@ -74,7 +74,7 @@ svg += scene(f.people, f.solids, cam).svg;
 
 For another film change colours, clothes and head: the same person must not walk through two legends unchanged.
 
-**A new person:** write a spec for `person()` in `wardrobe.mjs` (copy the nearest file in `people/`): proportions, head, clothes and marks; marks sit on the body by angle (0 = front, 180 = back) and ring. **A new move:** say where hands and feet touch and when; do not draw arms by hand.
+**A new person:** write a spec for `person()` in `wardrobe.mjs` (copy the nearest file in `people/`): proportions, head, clothes and marks; marks sit on the body by angle (0 = front, 180 = back) and ring. **Feet of your own** (bare feet under a gown): call `logFeet(who, feet)` from `lib/limbs.mjs` once per figure, else the leg check calls everybody legless and a real missing leg gets lost. **A new move:** say where hands and feet touch and when; do not draw arms by hand.
 
 ## When you add a person
 - Heads come from the films' own head files. Look at the head from 8 sides first; a film often never drew the back (Tom has his in `grave.mjs`), and a thing worn on one side (comb) must stay on that side when the head turns.
