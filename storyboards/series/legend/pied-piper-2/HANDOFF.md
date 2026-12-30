@@ -1,5 +1,6 @@
 # HANDOFF: legend-pied-piper-2 ("The Pied Piper", Germany; recipe A, all code). A NEW film, not an edit of the old one.
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
+**DELIVERED 30 Dec 2026 (film, cover, rating: see DELIVERY.md in the project folder). Waits for Jonny: "merge it".**
 **STATUS 30 Dec 2026: STORY LOCKED by the coordinator for Jonny, 03:46 Berlin, final text version t. LOOK APPROVED by the coordinator for Jonny, 30 Dec 04:35 Berlin (design/look-sheet.jpg + design/RESULTS.md). BUILD MAY START. Jonny is asleep and hasn't seen story or look; he asked for all films to be finished without him.**
 ## His words
 30 Dec 01:17 Berlin: "lets work out pied piper aswell". 00:52: "we should learn from what worked and what didint fro the old version". 01:55: "pick the story yourself and build the entire video. keep in mind they should score really high % in our rating system optimally first place". 29 Dec: "a banger rich in detail and look like made with love"; "the storytellign and acting is a bit weird sometimes this needs to be clean relatable and understandable for the viewer".
