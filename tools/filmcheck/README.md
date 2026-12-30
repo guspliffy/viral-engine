@@ -11,7 +11,10 @@ It runs on Jonny's PC with his normal Google sign-in. Never paid, never Claude's
    `filmcheck.py` from here when they changed). `device_commit_files` the film files, then ONE Remote Control session:
    "Add-on viral-engine off? (`agy.exe plugin list`, else `plugin disable viral-engine`.) In that folder, in the
    background: `bash run.sh <name>`. When it ends send me the whole printed list word for word, and delete `<name>*.mp4`."
-   10 to 20 minutes; go on building meanwhile. Three agy jobs run at once: no Codex or second film check beside it.
+   No folder access, or files too big for it (Snow White, 30 Dec 2026): put film, skill files and the cover references
+   on an orphan branch `voices/<name>-check`, let the PC session pull it with git and push the report and the cover back
+   on `results/`; no copy thread, no second approval. Name the branch in `DELIVERY.md` as deletable.
+   10 to 25 minutes; go on building meanwhile. Three agy jobs run at once: no Codex or second film check beside it.
 3. Cloud, after `stop_remote_control`: fetch `<name>.check.json`, then `python3 tools/filmcheck/filmcheck.py report
    <check.json> <film> <lines.json> <out dir>`: `REPORT.md` + `faults-1.jpg` ... (six pictures per picture fault).
 4. LOOK at the rows before you believe one: real ones go into the fix pass, the rest is dropped without a word. "NO ANSWER"
@@ -24,6 +27,12 @@ It runs on Jonny's PC with his normal Google sign-in. Never paid, never Claude's
 | picture: face upside down, black picture, hand gone, second hand, floating hand, freeze, slipped head | 7 of 7 | 6 of 7 (slipped head, 0.3 s) |
 | captions: words swapped, 0.9 s late | 2 of 2 | 2 of 2 |
 | sound: muffled, cut off, telephone, sped-up voice, word twice, line drowned, hole, crackle | 6 of 8 | 6 of 8 (hole, crackle) |
+
+## Read the finds by cause, not one by one (Snow White, 30 Dec 2026: 49 finds, about 32 led to a change)
+Group the rows by cause before you code: seven "sleeve" rows were ONE line of code (the cuff turned with the hand instead
+of the forearm). A sound it names as something else ("applause", "cart", "disco") is believed even at 50: it is what a
+stranger hears; shorten it or take layers away, a quieter copy still sounds like applause. A design it can't know (a mask
+with two faces) comes back once per part: that is one row.
 
 The report now measures holes itself. A crackle of 0.04 s was found by nobody. The whole film in one job ran into the
 time limit in 3 of 5 runs, so don't go back to that. On the untouched film this way named 5 picture faults: one real (a loose arm at
