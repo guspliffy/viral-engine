@@ -11,7 +11,7 @@ export function bigClock(t, x, m, o = {}) { const V = S.view({ x: .5, z: 4.6, y:
 function s13(t, x) {
   if (x.framing === "B") return mv(x, [540, 860, 1.12, -1], [540, 880, 1.24, .8], bigClock(t, x, 56, { ticks: [x.cue.tick13], sec: 21 }) + ash(t, [200, 1500, 880, 1900], 20, 1100, { s: 1.3, seed: 19 })) + S.vign(.55);
   if (x.framing === "A") { const V = S.view({ x: .25, z: 1.15, y: .8, f: 1150, hy: 1180 }), q = S.at(V, .22, 2.95), k = q.k, br2 = .012 * Math.sin(t * 5);
-    const h = H({ x: q.x - .84 * k, y: q.y, k: k * 1.04, t, kneel: .8, vw: .5, L: { d: [.34, .74], pose: "rest", bend: 1 }, R: { d: [.42, .72], pose: "rest", bend: -1 }, face: { yaw: 54, mouth: "none", push: .5, look: [.6, 0], roll: 3 } });
+    const h = H({ x: q.x - .84 * k, y: q.y, k: k * 1.04, t, kneel: .8, vw: .5, L: { d: [.34, .74], pose: "rest", bend: 1 }, R: { d: [.4, .98], pose: "rest", fold: .3, drop: .5 }, face: { yaw: 54, mouth: "none", push: .5, look: [.6, 0], roll: 3 } });
     const m = per({ who: "mio", x: q.x + .84 * k, y: q.y, k, t, kneel: -.8, vw: -.5, up: br2, L: { d: [-.42, .72], pose: "rest", bend: 1 }, R: { d: [-.34, .74], pose: "rest", bend: -1 }, head: { expr: "hold", yaw: -50, look: [-.6, 0], dy: -br2 } });
     return mv(x, [540, 800, 1.3, 1], [540, 1080, 1.12, -.6], S.room(V, { t, h: 4, m: 56, bar: .62, sun: .55, clockGlow: .5 }) + shade(q.x, q.y, 2 * k, 24) + m.all + h.all + ash(t, [q.x - 1.4 * k, q.y - 2 * k, q.x - .3 * k, q.y - k], 26, 520, { seed: 20 })) + S.vign(.6); }
   // the faces: one breathes very flat through the nose, the other not at all and never blinks
