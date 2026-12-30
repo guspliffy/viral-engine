@@ -63,7 +63,7 @@ export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
 function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.end + 1e-9) s = q; return s ?? ALL[ALL.length - 1]; }
 
 // ---------------------------------------------------------------- captions (band y 150-420; CAPY per shot, default 285)
-const CAPY = { 1: 205, 2: 205, 3: 205, 4: 205, 18: 205, 29: 215 };   // default 285; over a face that fills the picture as high as it goes: on the forehead, never on eyes and mouth
+const CAPY = { 1: 205, 2: 205, 3: 205, 4: 205, 14: 170, 18: 205, 29: 215 };   // default 285; over a face that fills the picture as high as it goes: on the forehead, never on eyes and mouth
 const KEY = /^(killer|three|times|treasure|soft|hands|dwarfs|nobody|door|promise|beautiful|white|asleep|wake|expecting|allowed|girl|anymore|poison|gentle|nails|half|red|mama|knew|home|eat|yes|throat|wedding|shoes|stepmother|died|mirror|daughter|tight)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc23c", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
