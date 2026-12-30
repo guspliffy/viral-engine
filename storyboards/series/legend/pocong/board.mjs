@@ -61,7 +61,7 @@ export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
 function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.end + 1e-9) s = q; return s ?? ALL[ALL.length - 1]; }
 
 // ---------------------------------------------------------------- captions (band y 150-420; CAPY per shot, default 285)
-const CAPY = Object.fromEntries([1, 2, 10, 12, 13, 15, 16, 22, 26, 27, 30, 33, 34, 35].map((n) => [n, 205]));   // default 285; over a face as high as it goes: never on eyes and mouth
+const CAPY = Object.fromEntries([1, 2, 10, 12, 13, 15, 16, 22, 26, 27, 30, 33, 34, 35].map((n) => [n, 205]).concat([[3, 160]]));   // default 285; over a face as high as it goes: never on eyes and mouth
 const KEY = /^(untie|breathe|buried|pocong|dead|tied|never|knots|asleep|hurts|five|first|free|family|grave|forget|home|forgot|did|second|third|hands|closed|coming|hurting|sorry|hurry|forehead|knocking|nobody|who|angel|ssh|night|always|fourth|one|throat|tight|answered|eleven|water|blanket|nearly|tighter|pulled|run|empty|dark|seven|scared|mother|mama!|comes|not|you)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc23c", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
