@@ -1,0 +1,107 @@
+// The Pied Piper (new film): pictures 15 to 20. Opus 5.6, 30 Dec 2026. Feet can't run on air. The feet that carry her can.
+import * as PP from "./legend-pp-look.mjs";
+import * as S from "./legend-pp-set.mjs";
+import * as A from "./legend-pp-acts.mjs";
+import { piper } from "./folklore/cast/pp-piper.mjs";
+const { M, R, INK, lerp, clamp, mix, brush, ln, ss, B, L2, glow, shade, cam, rect, TAU, hit, shake, oval, poly, gradV, hash } = PP, { person, head, armTo, steps, cloth, carry } = A;
+export const HAS = [15, 16, 17, 18, 19, 20];
+export const draw = (n, t, x) => ({ 15: (t, x) => (x.framing === "B" ? s15b(t, x) : s15a(t, x)), 16: s16, 17: s17, 18: (t, x) => (x.framing === "B" ? s18b(t, x) : s18a(t, x)), 19: s19, 20: s20 })[n](t, x);
+const STEP = B * 2, walk = (t) => Math.abs(Math.sin(t * TAU / STEP / 2)), side = (t) => Math.sin(t * TAU / STEP / 2);   // her soft, even step: one per second, in his beat
+// the front room at night: the door is where he waits
+function hall(t, P, o = {}) {
+  const zb = 3.6, q = (a, b) => P(a, b, zb), dx = o.doorX ?? -.9, H = 2.75; let s = S.plaster([q(-3, 0), q(3, 0), q(3, 4.4), q(-3, 4.4)], { seed: 31, n: 12, cracks: 5 }) + S.floorOf(P, { x0: -2.6, x1: 2.6, z0: .8, z1: zb, n: 13, seed: 15 }) + S.beam(q(-3, H), q(3, H), 80, { seed: 32 }) + S.beam(q(-3, .04), q(3, .04), 26, { seed: 38 }) + S.beam(q(dx + 1.02, 0), q(dx + 1.02, H), 60, { seed: 33 }) + S.beam(q(2.0, 0), q(2.0, H), 60, { seed: 34 });
+  const a = q(dx - .52, 2.2), b = q(dx + .52, 0), w = b[0] - a[0]; s += rect(a[0] - 28, a[1] - 28, w + 56, b[1] - a[1] + 28, R.beamS, ` stroke="${INK}" stroke-width="7"`) + rect(a[0], a[1], w, b[1] - a[1], "#5fb0b8") + [0, 1, 2, 3].map((i) => S.beam([a[0] + w * (i + .5) / 4, a[1] + 6], [a[0] + w * (i + .5) / 4, b[1] - 10], w / 4 - 7, { seed: 35 + i, grain: 5 })).join("") + [.2, .8].map((v) => S.beam([a[0], lerp(a[1], b[1], v)], [b[0], lerp(a[1], b[1], v)], 34, { seed: 41 + v })).join("") + oval(b[0] - 34, lerp(a[1], b[1], .52), 17, 17, INK) + oval(b[0] - 34, lerp(a[1], b[1], .52), 12, 12, M.iron) + glow((a[0] + b[0]) / 2, b[1], w * 1.1, "#7fd0d8", .6, .35);
+  return s + (o.more ?? "");
+}
+const lampOn = (t, x, y) => S.lantern(x, y, 150, t) + glow(x, y + 60, 900, "#ffb450", .42 + .03 * Math.sin(t * 9));
+function s15a(t, x) {
+  const u = clamp(x.fu), P = S.view({ cx: 600, hy: 760, s: 1080, eye: 1.6 }), run = ss(clamp(u * 1.12)), j = shake(t, 4), k = 196, lx = lerp(900, 372, run), ly = 960 - 22 * Math.abs(Math.sin(t * 13)), late = ss((u - .25) / .75), mx = lerp(1240, 806, late), z = lerp(1.0, 1.1, u);
+  let s = hall(t, P, { doorX: -1.1 }) + S.candle(985, 900, 120, t) + S.beam([900, 912], [1140, 912], 30, { seed: 44 }) + glow(985, 800, 760, "#ffb450", .45 + .03 * Math.sin(t * 9));
+  const M0 = person({ who: "ma", x: mx, y: 760 - 40 * Math.sin(Math.PI * late), k: 206, yaw: -58, headYaw: -62, bow: 30, pitch: -6, t, pose: "walk", step: .2 + 2.2 * late, stride: 1.25, expr: "panic", look: [-1, .3], plaitSide: [1], plaitLen: 1.2, hands: { L: { at: [mx - 236, 1040], z: 1.2, pose: "spread", aim: [-1, .1, .2], palm: "down" }, R: { at: [mx - 190, 1130], z: 1.0, pose: "spread", aim: [-1, .25, .2], palm: "down" } } });
+  const L = person({ who: "le", x: lx + 96, y: ly, k, yaw: -46, headYaw: 40, lean: 26, bow: -8, t, expr: "gasp", look: [.8, -.1], roll: 14, tear: .4, feet: { mode: "dance", wild: 1.25, t: t * 1.5, dx: -.45, yaw: -62, hop: .6 }, hands: { L: { at: [lx + 262, ly + 170], z: 1.1, pose: "spread", aim: [1, -.3, .2], palm: "down" }, R: { at: [lx + 300, ly + 262], z: 1.2, pose: "spread", aim: [1, 0, .2], palm: "down" } } });
+  // dust and scratches where the heels hammer
+  const dust = Array.from({ length: 9 }, (_, i) => { const v = (t * 2.2 + i / 9) % 1; return oval(lx - 40 + 260 * v + 40 * hash(i), 1800 - 90 * v * hash(i * 3) - 10, 14 + 40 * v, 9 + 24 * v, "#d8b48c", .4 * (1 - v)); }).join("");
+  s += M0.front + M0.hands + oval(lx - 30, 1806, 150, 26, "#140604", .5) + dust + L.svg + dust.slice(0, 0);
+  return cam(s, [540, 1080], z, j[0] - 30 * run + 20, j[1]) + shade(.45, [540, 1060, 560, 1280], "#140604");
+}
+function s15b(t, x) {
+  const up = PP.spring(x.fs, .05, .4, .1), P = S.view({ cx: 420, hy: 820, s: 1500, eye: 1.55 }), z = lerp(1.06, 1.0, ss(x.fu)), y = lerp(840, 612, Math.min(up, 1.05)), jl = 7 * Math.sin(t * TAU * 3);
+  const c = carry({ x: 372 + jl * .4, y, k: 288, t, ma: { yaw: 26, headYaw: 34, pitch: -4, roll: 3, expr: { from: "panic", to: "laughs", u: ss((x.fs - .35) / .4) }, look: [.75, .25], talk: 0, feet: { mode: "none" } }, lena: { dx: 1.12, dy: 1.0, yaw: -14, roll: 5, pitch: 8, expr: x.fs < 1.2 ? "gasp" : "worry", look: [-.1, 1], kick: 1, arm: "neck", low: .45 } });
+  return cam(hall(t, P, { doorX: -1.35 }) + lampOn(t, 930, 300) + c.svg, [540, 1010], z, jl, 0) + shade(.4, [540, 1000, 580, 1300], "#140604");
+}
+function s16(t, x) {
+  const c = x.cue, stl = ss((t - c.still16[0]) / (c.still16[1] - c.still16[0])), joy = ss((t - c.joy16) / .35), P = S.view({ cx: 300, hy: 820, s: 1700, eye: 1.55 }), z = lerp(1.16, 1.0, ss((t - c.joy16 + .4) / .7)), yb = 9 * walk(t) * ss(x.s / 2), kk = 1 - stl;
+  const q = carry({ x: 270, y: 610 - yb, k: 300, t: t, ma: { yaw: 30, headYaw: 40, pitch: 6, roll: 4, expr: { from: "relieved", to: "bliss", u: joy }, look: [.8, .5], feet: { mode: "none" } }, lena: { dx: 1.26, dy: 1.06, yaw: lerp(-6, -40, joy), pitch: lerp(20, -3, joy), roll: lerp(3, -5, joy), expr: { from: "hush", to: "laugh", u: joy }, look: [lerp(-.1, -.8, joy), lerp(1, -.1, joy)], talk: x.talk("L17", t), kick: kk * .9, swing: .05, arm: "neck", low: .62 } });
+  return cam(hall(t, P, { doorX: -1.35 }) + lampOn(t, 980, 250) + q.svg, [560, lerp(1260, 1000, ss((t - c.joy16 + .4) / .7)) - (z - 1) * 0], z) + shade(.4, [560, 1000, 580, 1300], "#140604");
+}
+function s17(t, x) {
+  const y = -16 * walk(t), sx = 6 * side(t), z = lerp(1.0, 1.06, x.fu), say = x.talk("L18", t), out = ss(x.s / x.d);
+  // behind her the warm wall slides away, a door post passes: she is already walking
+  let s = rect(-100, -100, 1300, 2200, R.wall) + S.plaster([[-600 + 900 * out, -200], [1500 + 900 * out, -200], [1500 + 900 * out, 2100], [-600 + 900 * out, 2100]], { seed: 71, n: 14, cracks: 3, k: 2 }) + S.beam([-340 + 760 * out, -60], [-340 + 760 * out, 2000], 190, { seed: 72 }) + rect(-1500 + 760 * out, -100, 1068, 2200, "#1d4a56") + S.beam([-520 + 760 * out, -60], [-520 + 760 * out, 2000], 60, { seed: 73 }) + rect(-100, -100, 1300, 2200, "#2a0e06", ` opacity=".38"`) + glow(900, 500, 900, "#ffb450", .5);
+  const L = head({ who: "le", x: 800 + sx, y: 1034 + y, k: 400, yaw: -52, pitch: 6, roll: -20, expr: "bliss", look: [0, .5], blink: 1, t, plaitLen: .9 }), H = head({ who: "ma", x: 420 + sx, y: 832 + y, k: 470, yaw: 30, pitch: 8, roll: 8, expr: "love", look: [.7, .6], blink: 0, talk: say, tear: .85, t, plaitSide: [-1], plaitLen: 1 });
+  s += H.back + L.back + cloth([[600, 1330 + y], [760, 1250 + y], [930, 1260 + y], [1080, 1360 + y], [1190, 2050], [520, 2050]], "cream", 7, [[[700, 1300 + y], [680, 1500], [670, 1990], 34], [[930, 1290 + y], [990, 1500], [1010, 1990], 38]], [4, 5]) + cloth([[-160, 1480 + y], [60, 1270 + y], [250, 1180 + y], [420, 1150 + y], [590, 1190 + y], [700, 1330 + y], [740, 1600], [760, 2050], [-200, 2050]], "moss", 8, [[[200, 1220 + y], [120, 1500], [100, 1990], 44], [[400, 1190 + y], [390, 1500], [400, 1990], 50], [[580, 1230 + y], [640, 1500], [650, 1990], 40], [[300, 1210 + y], [260, 1500], [270, 1990], 24, 1]], [7, 8]) + A.heart(190, 1560 + y, 62, 4, -8);
+  const a = armTo({ who: "le", a: [880, 1400 + y], b: [330, 1390 + y], k: 400, round: true, elbow: [660, 1560 + y], sleeve: 1, hand: { ang: 188, pose: "cover", view: "back", side: -1 } });
+  s += L.front + H.front + a.svg;
+  return cam(s, [530, 1010], z) + shade(.42, [520, 960, 540, 1250], "#1c0a04");
+}
+// ---------- the street
+const NIGHT = "#1b5058";
+function street(t, o = {}) {
+  const P = o.P ?? S.view({ cx: 540, hy: o.hy ?? 880, s: 900, eye: 1.7 }), u = o.go ?? 0; let s = gradV(-400, 1100, [[0, "#071c26"], [.7, "#174650"], [1, "#2c6a70"]]) + rect(-400, (o.hy ?? 880) + 20, 1880, 1600, "#173a42") + (o.hill ? S.hillOf(...o.hill) : "") + S.cobbles(P, { z0: .9, far: 10, x0: -5, x1: 5, move: u });
+  return s;
+}
+const nb = (who, X, Y, k, yaw, t, ph, o = {}) => person({ who, x: X + 6 * side(t + ph), y: Y - .1 * k * walk(t + ph), k, yaw, t, expr: "sleepwalk", pose: "stand", roll: 4 * side(t + ph), feet: { mode: "dance", wild: .8, t: t + ph, yaw }, hands: { L: { p: [-.62, 2.0], z: .2, pose: "relax", aim: [-.1, 1, .1] }, R: { p: [.62, 2.0], z: .2, pose: "relax", aim: [.1, 1, .1] } }, lamp: { to: NIGHT, a: o.fog ?? .3 }, ...o.p });
+function s18a(t, x) {
+  const y = -18 * walk(t), sx = 7 * side(t), z = lerp(1.0, 1.08, ss(x.fu)), op = ss((t - x.cue.open18) / .3), again = ss((t - x.cue.open18 - .5) / .4), bk = t > x.cue.open18 + .35 && t < x.cue.open18 + .5 ? 1 : 0, g = x.fu * .8;
+  let s = street(t, { hy: 900, go: g }) + S.house(110 - 60 * g, 1060, 105 * (1 + .1 * g), { seed: 21, lean: .3 }) + S.house(1010 + 60 * g, 1060, 105 * (1 + .1 * g), { seed: 22, lean: -.3 }) + S.fogBand(1000, 380, NIGHT, .85, t, 3);
+  s += nb("n3", 120, 1130, 74, 20, t, .1, { fog: .6 }).svg + nb("nw", 992, 1110, 78, -16, t, .1, { fog: .6 }).svg + S.fogBand(1500, 460, NIGHT, .9, t, 5);
+  const H = head({ who: "ma", x: 330 + sx, y: 800 + y, k: 470, yaw: 124, pitch: 6, roll: 5, expr: "bliss", blink: 0, t, plaitSide: [-1], plaitLen: 1.25 }), L = head({ who: "le", x: 742 + sx * .8, y: 940 + y, k: 408, yaw: lerp(-26, -3, op), pitch: lerp(8, 0, op), roll: lerp(-12, -3, op), expr: { from: "laugh", to: "horror", u: ss((t - x.cue.open18 - .2) / .5) }, look: [lerp(-.3, .05, op), lerp(.3, .05, again)], blink: bk, t, tear: .3 });
+  s += L.back + cloth([[560, 1290 + y], [660, 1180 + y], [860, 1180 + y], [990, 1320 + y], [1060, 1560 + y], [1090, 2050], [560, 2050]], "cream", 7, [[[720, 1250 + y], [740, 1500], [720, 1990], 30], [[860, 1250 + y], [930, 1480], [950, 1990], 34]], [5, 6]) + cloth([[-220, 1560 + y], [-60, 1330 + y], [130, 1190 + y], [320, 1120 + y], [520, 1190 + y], [650, 1330 + y], [716, 1560 + y], [760, 1800 + y], [800, 2080], [-240, 2060]], "moss", 8, [[[60, 1300 + y], [-20, 1600], [0, 1990], 46], [[260, 1240 + y], [240, 1560], [300, 1990], 50], [[500, 1270 + y], [560, 1500], [600, 1820], 44], [[380, 1230 + y], [400, 1500], [450, 1980], 24, 1]], [0, 7, 8, 9]) + A.heart(480, 1690 + y, 66, 5, 8);
+  s += L.front + H.back + H.front;
+  const a1 = armTo({ who: "le", a: [900, 1420 + y], b: [470, 1420 + y], k: 408, round: true, elbow: [760, 1600 + y], sleeve: 1, patch: true, hand: { ang: 186, pose: op > .5 ? "grip" : "cover", view: "back", side: -1 } }); s += a1.svg;
+  return cam(s, [540, 1010], z) + shade(.42, [560, 960, 560, 1250], "#021218") + glow(740, 930, 460, "#bfe8e4", .12);
+}
+function s18b(t, x) {
+  const u = x.fu, n = (t - x.f0) / STEP * 2, st = Math.floor(n) + ss(clamp((n - Math.floor(n)) * 1.5)), far = 1 + st * .34, y = 22 * walk(t), sx = 14 * side(t), k = 250 / far, hy = 900, gy = hy + 520 / far, P = S.view({ cx: 540, hy, s: 900, eye: 1.7 });
+  let s = gradV(-400, 1100, [[0, "#071c26"], [.7, "#174650"], [1, "#2c6a70"]]) + rect(-400, hy + 16, 1880, 1600, "#173a42") + S.cobbles(P, { z0: .9, far: 10, x0: -5, x1: 5, move: -st * .6 });
+  // neighbours' houses slide past on both sides; ours stands at the end with its door open
+  const rows = [3.2, 2.3, 1.6, 1.05, .62].map((d, i) => { const f = d * far / 1.0; return [f, i]; }).filter(([f]) => f > .5 && f < 9);
+  s += S.fogBand(hy + 30, 160, NIGHT, .7, t, 2) + S.house(540, gy, k, { lit: [0, 1], open: true, inside: "#ffd98c", doorU: .5, seed: 11, w: 3 }) + glow(540, gy - k * .5, k * 2.1, "#ffcf7a", .6) + poly([[540 - k * .3, gy], [540 + k * .3, gy], [540 + k * .75, gy + k * 1.1], [540 - k * .75, gy + k * 1.1]], "#ffd98c", 0).replace("<path", `<path opacity=".34"`);
+  for (const [f, i] of [...rows].sort((a, b) => b[0] - a[0])) { const kk = 430 / f, g2 = hy + 900 / f; s += S.house(540 - 1500 / f, g2, kk, { seed: 40 + i, lean: .3, w: 3.4 }) + S.house(540 + 1500 / f, g2, kk, { seed: 50 + i, lean: -.3, w: 3.4 }) + S.fogBand(g2, 120, NIGHT, .3, t, i + 5); }
+  s = cam(s, [540 + sx, 960 + y], 1.04 + .0 * u);
+  // Mama's shoulder and plait at the lower edge: we look over it
+  const sh = cloth([[430, 2060], [520, 1800 - y], [660, 1690 - y], [830, 1640 - y], [1000, 1640 - y], [1180, 1700 - y], [1240, 2060]], "moss", 9, [[[700, 1720 - y], [650, 1860], [640, 2040], 40], [[880, 1680 - y], [870, 1850], [860, 2040], 46], [[1010, 1680 - y], [1040, 1850], [1040, 2040], 40]], [0, 6]), ph = cloth([[20, 2060], [70, 1880 - y], [180, 1810 - y], [330, 1800 - y], [440, 1870 - y], [560, 1840 - y], [640, 1880 - y], [560, 1960 - y], [460, 2060]], "cream", 9, [[[200, 1850 - y], [170, 1950], [160, 2050], 30], [[400, 1880 - y], [380, 1960], [360, 2050], 28]], [0, 8]);
+  const h = PP.oval; void h; s += sh + ph + A.bodyHand({ x: 600, y: 1880 - y, k: 420, ang: -14, len: .47, pose: "grip", child: true, skin: A.skinOf("le"), side: 1, view: "back" }).under + A.bodyHand({ x: 600, y: 1880 - y, k: 420, ang: -14, len: .47, pose: "grip", child: true, skin: A.skinOf("le"), side: 1, view: "back" }).over;
+  return s + shade(.45, [540, 1000, 520, 1280], "#021218");
+}
+// HIM, bent over everything
+export function him(t, o = {}) {
+  const k = 400, p = piper({ x: 620, y: 1560, k, t, coat: { w: 1.95, h: 3.1, lean: 0 }, neck: [[680, 500], [600, 470], [500, 530], [440, 650], [400, 760]], neckW: .4, play: o.play ?? 0, head: { x: 320 + (o.hx ?? 0), y: 900 + (o.hy ?? 0), yaw: o.yaw ?? -14, pitch: 4 + (o.pitch ?? 0), roll: -16, hatRoll: -10, pipe: { yaw: -40, drop: 50 } }, look: o.look ?? [.5, .6], puff: o.puff ?? .25, jaw: .6, lap: [[-.22, -.42, 30, 0], [.16, -.46, -6, 1], [.42, -.2, -26, 3]], fog: o.fog,
+    arms: [{ P: [[880, 760], [930, 1060], [800, 1090], [690, 900], [585, 690]], W: .36, sleeve: .45, top: true, hand: { ang: -140, view: "back", pose: "relax", hand: "R" } }, { P: [[400, 1100], [260, 1180], [170, 1300], [150, 1420]], back: true, W: .36, sleeve: .4, hand: { ang: 100, view: "back", pose: "spread", hand: "L" } }] });
+  return p.svg;
+}
+function s19(t, x) {
+  const c = x.cue, f = ss((t - c.face19) / .35), y = -16 * walk(t), sx = 6 * side(t), z = lerp(1.0, 1.08, ss(x.s / x.d)), g = x.s * .24, k = 268;
+  let s = street(t, { hy: 860, go: g }) + S.fogBand(880, 300, NIGHT, .9, t, 1) + `<g transform="translate(250 -330) scale(.86)">` + him(t, { fog: [NIGHT, .66], play: .6 }) + "</g>" + S.fogBand(1010, 420, NIGHT, .92, t, 3);
+  const pass = (who, sd, ph) => { const v = ((x.s * .21 + ph) % 1), d = lerp(3.4, 1.0, v), kk = 200 / d, X = 540 + sd * 640 / d, gy = 860 + 1130 / d; return [d, nb(who, X, gy - 4.5 * kk, kk, -sd * 14, t, 0, { fog: lerp(.72, .22, v) }).svg]; };
+  const PS = [["n3", -1, .1], ["nw", 1, .3], ["n4", -1, .62], ["nm", 1, .84]].map((q) => pass(...q)).sort((a, b) => b[0] - a[0]); s += PS.filter((q) => q[0] > 1.5).map((q) => q[1]).join("") + S.fogBand(1330, 260, NIGHT, .5, t, 8) + PS.filter((q) => q[0] <= 1.5).map((q) => q[1]).join("");
+  const say = x.talk("L20", t), ma = x.talk("L21", t), sm = ss((t - x.at("L21") + .3) / .5), q = carry({ x: 380 + sx, y: 760 + y, k, t, ma: { yaw: 30, headYaw: lerp(20, 48, f), pitch: 5, roll: 3, expr: { from: "bliss", to: "love", u: sm }, look: [.8, .3], talk: ma, feet: { mode: "none" } }, lena: { dx: 1.3, dy: 1.02, yaw: -50, pitch: -2, roll: 2, expr: "begs", look: [-.9, -.3], talk: say, tear: .8, arm: f > .4 ? "face" : "neck", low: .2, kick: 0 } });
+  s += q.svg + S.fogBand(1830, 260, NIGHT, .85, t, 12);
+  return cam(s, [540, 1000], z) + shade(.42, [540, 940, 560, 1250], "#021218") + glow(560, 860, 520, "#bfe8e4", .12);
+}
+function s20(t, x) {
+  const c = x.cue, lk = ss((t - x.t0 - .5) / 2.0), sk = ss((t - c.sink20) / 1.5), say = x.talk("L22", t), y = -9 * walk(t), sx = 5 * side(t), k = 148, G = 1640, X = 560;
+  let s = street(t, { hy: 940, go: 0, hill: [960, 960, 560, 420, 1, { crack: .16, ink: 4 }] }) + S.house(20, 1130, 96, { seed: 21, lean: .3, lit: [1] }) + S.house(1090, 1130, 84, { seed: 22, lean: -.3 }) + S.fogBand(1090, 320, NIGHT, .85, t, 3);
+  s += `<g transform="translate(-18 -230) scale(1.0)">` + him(t, { play: 1, hy: 20 * lk, look: [.6, 1] }) + "</g>" + S.fogBand(1360, 160, NIGHT, .45, t, 7) + glow(540, 1640, 640, "#ffca78", .4, .36);
+  s += glow(560, 1180, 620, "#06222a", .75, 1.1);
+  const w = 24 * Math.sin(t * TAU / B / 2), W0 = X + sx - 40, Yw = 800 + y + 2.5 * k, hem = 1546 + y, over = cloth([[W0 - 62, Yw], [W0 + 70, Yw], [W0 + 140, Yw + 130], [W0 + 236 + w, hem - 14], [W0 + 150 + w, hem + 26], [W0 + 50 + w * .6, hem + 2], [W0 - 70 + w, hem + 30], [W0 - 196 + w, hem - 8], [W0 - 120, Yw + 130]], "lin", 5, [[[W0 - 40, Yw + 10], [W0 - 80, Yw + 150], [W0 - 130 + w, hem], 26], [[W0, Yw + 10], [W0 - 10, Yw + 150], [W0 - 20 + w, hem + 10], 22], [[W0 + 34, Yw + 10], [W0 + 60, Yw + 150], [W0 + 90 + w, hem], 26], [[W0 + 56, Yw + 10], [W0 + 120, Yw + 150], [W0 + 180 + w, hem], 20], [[W0 - 20, Yw + 10], [W0 - 44, Yw + 150], [W0 - 74 + w, hem + 10], 13, 1], [[W0 + 20, Yw + 10], [W0 + 30, Yw + 150], [W0 + 44 + w, hem], 12, 1]], [0, 1, 3, 7]) + Array.from({ length: 20 }, (_, i) => { const a = hash(i * 3.3), b = hash(i * 7.1); return oval(W0 - 170 + 380 * a + w, hem - 14 - 80 * b * b, 6 + 11 * hash(i), 4 + 8 * hash(i), "#6a5a44", .7); }).join("");
+  const q = carry({ x: X + sx - 40, y: 800 + y, k, t, over, ma: { yaw: 14, headYaw: 34, pitch: 14, roll: 6, expr: "love", look: [.7, .8], mud: .9, feet: { mode: "none" } }, lena: { dx: 1.02, dy: 1.0, hx: lerp(0, .3, lk), hy: .16 * lk, yaw: lerp(-46, 10, lk), pitch: lerp(0, 34, lk), roll: lerp(-2, 16, lk), expr: { from: "begs", to: "horror", u: ss((t - c.look20 + 1.4) / .8) }, look: [lerp(-.7, .1, lk), lerp(-.2, 1, lk)], talk: say, tear: .5, arm: lk > .35 ? "hang" : "neck", low: .5 } });
+  const ft = steps({ x: X + sx, y: G + 60, k: 250, t, yaw: 10, tilt: 22, wild: 1.25, gap: .95, dust: 1, hem: 1420, knee: .9, kneeR: .17, hop: .46, light: [-.3, -.9] });
+  s += oval(X, G + 74, 300, 44, "#04080c", .55) + ft.svg;
+  s += q.svg;
+  // drops that fly up from the stones
+  s += Array.from({ length: 10 }, (_, i) => { const v = (t / B + i / 10) % 1, a = -2.6 + 2.1 * hash(i * 5); return oval(X + 60 * (i % 2 ? 1 : -1) + 190 * v * Math.cos(a), G + 60 + 150 * v * Math.sin(a) + 190 * v * v, 6 * (1 - v) + 2, 8 * (1 - v) + 2, "#d8efef", .85 * (1 - v)); }).join("");
+  const z = lerp(lerp(1.0, 1.06, lk), 2.3, sk), cy = lerp(960, 1450, sk);
+  return cam(s, [lerp(540, X, sk), cy], z) + shade(lerp(.32, .42, sk), [540, 980, 600, 1280], "#021218");
+}
+void mix; void ln; void brush; void L2; void hit;

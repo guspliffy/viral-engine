@@ -1,0 +1,6 @@
+import * as PP from "../../../../../tools/svg2d/lib/legend-pp-look.mjs"; import * as S from "../../../../../tools/svg2d/lib/legend-pp-set.mjs"; import { snap } from "./snap.mjs";
+const F = []; const add = (label, m, fn) => { PP.resetIds(); PP.mood(m); const s = fn(); F.push({ label, svg: `<rect width="1080" height="1920" fill="#10202a"/>` + PP.defs() + s + PP.vignette() }); };
+add("attic", "moon", () => S.attic({ t: 1 })); add("kitchen", "morn", () => S.kitchen({ t: 1 }) + S.tableTop(120, 960, 1300, 190) + S.cup(360, 1260, 150, { shiver: 1, t: .2 }) + S.loaf(700, 1240, 190) + S.jug(540, 1200, 170)); add("kitchen gold", "gold", () => S.kitchen({ t: 1, brim: .8 }));
+add("street", "street", () => { const P = S.view({ hy: 820, s: 900, eye: 1.6 }); let s = PP.gradV(-10, 1000, [[0, "#0a1c26"], [1, "#2c5a62"]]); s += S.hillOf(540, 900, 700, 420, 1); s += S.cobbles(P, { z0: 1.1 }); s += S.house(130, 900, 60, { lit: [0], seed: 2, lean: .3 }) + S.house(930, 900, 60, { seed: 3, open: true, lean: -.3 }) + S.fogBand(900, 200, "#4a7a80", .8, 1); return s; });
+add("window", "teal", () => S.windowOn(240, 480, 600, 800, { rain: 30, t: 1, out: PP.rect(0, 0, 1080, 1920, "#1c4a58") }));
+await snap(F, process.argv[2], { w: 540, cols: 3 });

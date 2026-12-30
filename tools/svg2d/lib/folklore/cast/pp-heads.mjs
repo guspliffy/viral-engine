@@ -58,7 +58,7 @@ const wisps = (env, col, L) => { const { a, small, k } = env; if (small || a > 4
 
 const shortHair = (env, key) => { const col = tri(key), out = combed(env, [[0, -.31], [16, -.32], [32, -.28], [46, -.17], [56, -.05], [68, .0], [86, .04], [110, .13], [140, .22], [180, .27]], col, { puff: .035, amp: 6 }); return out; };
 Object.assign(PP_EXPR, {
-  feet: { open: 1.3, low: -.06, bi: .085, bo: -.012, kn: .55, mo: .016, ms: -.42, mw: .8, iris: .84, tear: .3, bl: .2, hold: 1 }, grips: { open: .56, low: .32, bi: .05, bo: -.008, kn: .9, mo: .012, te: 1, ms: -.5, mw: 1.04, bl: .5, hold: .5, tr: .3 },
+  feet: { open: 1.3, low: -.06, bi: .085, bo: -.012, kn: .55, mo: .016, ms: -.42, mw: .8, iris: .84, tear: .3, bl: .2, hold: 1 }, grips: { open: .3, low: .42, bi: .055, bo: -.012, kn: 1, mo: .035, te: 1, ms: -.45, mw: 1.04, bl: .5, hold: .5, tr: .3 },
   dreamy: { open: .5, low: .24, bi: .05, bo: .006, ms: .8, mw: 1.06, bl: 1, cheek: .4, hold: .6 }, taken: { open: 1.06, low: .06, bi: .044, bo: .01, ms: .9, mw: 1.12, bl: .9, cheek: .2, iris: 1.12, hold: 1 },
   melt: { open: .84, low: .16, bi: .07, bo: -.01, kn: .1, ms: .4, mw: .96, bl: .6, tear: .5, hold: .7 }, sleepwalk: { open: 0, low: .2, shut: 1, bi: .03, bo: .0, ms: .16, mw: .86, bl: 0, hold: 1 }, numb: { open: .9, low: .1, bi: .05, bo: -.024, ms: -.3, mw: .8, bl: .2, hold: 1 },
 });
