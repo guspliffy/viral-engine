@@ -1,5 +1,5 @@
 // Selftest for headcheck.mjs: synthetic head entries, one per finding kind and one clean case.   node tools/svg2d/headcheck-selftest.mjs
-import { judge, popJudge, matchHeads, overCut } from "./headcheck.mjs";
+import { judge, popJudge, matchHeads, overCut, frontJudge } from "./headcheck.mjs";
 import { logHead, attachedNeck } from "./lib/limbs.mjs";
 const base = { owner: "t", head: [0, -100], rot: 0, headH: 40, jaw: [0, -80], neckTop: [0, -88], neckBase: [0, -70], k: 1, view: "front" };
 const kinds = (h) => judge(h).map((f) => f.kind).join(",");
@@ -31,6 +31,12 @@ eq("cut between the samples", String(overCut(1, 1.083, [0.5, 1.05])), "true");
 eq("cut on the second sample", String(overCut(1, 1.083, [1.083])), "true");
 eq("cut on the first sample is over", String(overCut(1, 1.083, [1])), "false");
 eq("no CUTS on the board", String(overCut(1, 1.083, undefined)), "false");
+// HEAD_FRONT: a body turned 40 deg with the face at 5 in three shots; two shots are staging; a face that follows is clean
+const F = (ids, yaw, head) => ids.map((id) => ({ id, who: "rosa", yaw, head })), who = (A) => frontJudge(A).map((r) => r.who).join(",");
+eq("HEAD_FRONT", who(F(["1", "2", "3"], 40, 5)), "rosa");
+eq("HEAD_FRONT, two shots only: staging", who(F(["1", "2"], 40, 5)), "");
+eq("the face follows the body", who(F(["1", "2", "3"], 40, 31)), "");
+eq("body to the front is not judged", who(F(["1", "2", "3"], 10, 0)), "");
 // the logger: nothing without __HEADLOG, an entry with it; attachedNeck logs with an owner and its svg does not change
 const svg = attachedNeck({ base: { x: 0, y: 0 }, head: { x: 0, y: -30 }, rot: 5, jaw: 12 });
 eq("logHead off", String(logHead({ owner: "x" })), "null");
