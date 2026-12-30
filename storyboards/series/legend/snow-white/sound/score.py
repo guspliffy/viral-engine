@@ -161,7 +161,7 @@ for k in range(n): t = a + k * (z - a) / n; s.drum(hc.TIMP % (2, "v4"), t, .5 + 
 for k, (i, m) in enumerate((("tuba", "E1"), ("tbn", "E2"), ("tbn", "B2"), ("horn", "F3"))): t = a + .4 * k; s.note(i, m if i != "tuba" else "E2", t, z - t, g=.3, swell=(.3, 1.2), att=.3, rel=.01, loud=k > 1, pan=(0, -.3, .3, .1)[k])
 s.note("vla", "E4", z - 1.4, 1.4, g=.35, swell=(.05, 1.3), glide=1, att=.2, rel=.004, loud=True); s.end()
 # ==== 26: THE WALTZ: Mama's four notes, one fiddle, 4.4 beats a second = the steps of the shadow; every two bars a half step higher; it breaks off
-BT = 4.4; a, z = S(26), Q["dance26"][1]; s = Seg("26 waltz", a, -15, z, damp=.004, stem="tune", pres=.9); k0 = int(np.ceil(a * BT)); BE = []; W0 = "E5 G5 F#5 B4 F#5 G5".split()
+BT = 4.4; a, z = S(26), Q["dance26"][1]; s = Seg("26 waltz", a, -17, z, damp=.004, stem="tune", pres=.9); k0 = int(np.ceil(a * BT)); BE = []; W0 = "E5 G5 F#5 B4 F#5 G5".split()
 for i in range(k0, int(z * BT) + 1):
     t = i / BT; j = i - k0; up = j // 6; m = midi(W0[j % 6]) + up
     if t >= z - .03: break
