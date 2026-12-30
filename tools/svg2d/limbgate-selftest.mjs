@@ -6,6 +6,7 @@ import { join, dirname, resolve } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { judge, pairJudge, popJudge, legless } from "./legcheck.mjs";
+import { logFeet } from "./lib/limbs.mjs";
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
 import { gate, parseWarns, triage, lookCells, openList, fingerprint, codeTree, passKey, writePass, readPass, stampFile } from "./limbgate.mjs";
@@ -46,6 +47,12 @@ t("LEGLESS: a body that ends at the belt (Rozafa's aunt, 2.92), not one framed a
 t("LEGLESS: her own legs clear her, somebody else's do not", () => { assert.deepEqual(who(legless([hd()], [leg({ owner: "gran.L" })])), []); assert.deepEqual(who(legless([hd()], [leg({ owner: "mei.L" })])), ["gran"]); assert.deepEqual(who(legless([hd({ owner: "kenji-old" })], [leg({ owner: "kenji.L" })])), []); });
 t("LEGLESS: close-up, out of the picture, lying, tiny, creature", () => assert.deepEqual(who(legless([hd({ head: [500, 1400], jaw: [500, 1650] }), hd({ head: [500, -80], jaw: [500, 20] }), hd({ rot: 90 }), hd({ jaw: [500, 860] }), hd({ creature: true })], [])), []));
 t("LEGLESS: own units need o, else NOT PLACED", () => { const e = hd({ head: [0, -5], jaw: [0, 0], k: 10 }); assert.equal(legless([e], []).unplaced, 1); assert.deepEqual(who(legless([{ ...e, o: [500, 900] }], [])), ["gran"]); });
+t("feet under a gown (logFeet): two clear the figure, one alone is ONE_FOOT, unless it says so", () => {
+  const log = (feet, o) => { globalThis.__LEGLOG = []; logFeet("gran", feet, o); const l = globalThis.__LEGLOG; globalThis.__LEGLOG = null; return l; }, f = { ankle: [480, 1700], heel: [470, 1730], tip: [520, 1735] }, k = (l) => legless([hd()], l).out.map((q) => q.kind);
+  assert.deepEqual(k(log([f, f])), []); assert.deepEqual(k(log([f])), ["ONE_FOOT"]); assert.deepEqual(k(log([f], { alone: true })), []); assert.deepEqual(k([]), ["LEGLESS"]);
+  assert.deepEqual(log([f, f]).flatMap(judge), []);
+  assert.equal(triage([{ id: "S07", kind: "ONE_FOOT", owner: "gran#0", t0: 1, t1: 1 }], parseWarns("intended * * * nobody walks in this film\n").rules).untriaged.length, 1);
+});
 t("LEGLESS: a line for all shots does not count, one per shot does", () => {
   const row = { id: "S07", kind: "LEGLESS", owner: "gran#0", t0: 1, t1: 1 }, n = (x) => triage([row], parseWarns(x).rules).untriaged.length;
   assert.equal(n("intended * * * nobody walks in this film\n"), 1); assert.equal(n("intended S7 LEGLESS gran she sits behind the table\n"), 0);
