@@ -73,7 +73,15 @@ const G = { ...still, DUR: 4, draw: (t) => (t < 3.5 - 1e-9 ? PIC : BLACK) };
 const H = { ...still, DUR: 3.5, draw: G.draw };
 const I = { ...still, DUR: 4, draw: () => `<svg><image href="x"/></svg>` };
 
+// J: no faces handed over, but the drawing logs a head and the caption lies on it (warns); K: the same head from behind, and one the caption clears
+const cap = { x0: 300, x1: 780, y0: 500, y1: 590 }, told = { ...still, DUR: 1, probe: () => ({ shot: "a", faces: [], props: [], caption: cap, captionLine: "L1" }) };
+const drawHeads = (...hs) => () => { if (globalThis.__HEADLOG) globalThis.__HEADLOG.push(...hs); return PIC; };
+const J = { ...told, draw: drawHeads({ owner: "doll", head: [540, 520], rot: 0, headH: 400, k: 1, view: "front" }) };
+const K = { ...told, draw: drawHeads({ owner: "doll", head: [540, 520], rot: 0, headH: 400, k: 1, view: "back" }, { owner: "mama", head: [540, 1100], rot: 0, headH: 400, k: 1, view: "front" }) };
+
 const want = {
+  J: ["CAPTION_FACE doll"],
+  K: [],
   G: ["END_BLANK end"],
   H: [],
   I: [],
@@ -85,11 +93,11 @@ const want = {
   E: ["CAPTION_TAIL L1"],
 };
 let bad = 0;
-for (const [name, S] of Object.entries({ A, B, C, D, E, F, G, H, I })) {
+for (const [name, S] of Object.entries({ A, B, C, D, E, F, G, H, I, J, K })) {
   const r = checkScene(S, { fps: 10 }), got = r.findings.map((f) => `${f.kind} ${f.id}`);
   const ok = got.length === want[name].length && got.every((g, i) => g === want[name][i]);
   console.log(`--- scene ${name}: ${ok ? "ok" : "MISMATCH"}\n${report(r, name).text}`);
   if (!ok) { bad++; console.log(`  wanted: ${want[name].join(", ") || "(none)"}\n  got:    ${got.join(", ") || "(none)"}`); }
 }
-console.log(bad ? `framecheck selftest: ${bad} scene(s) differ` : "framecheck selftest: all 9 scenes as expected");
+console.log(bad ? `framecheck selftest: ${bad} scene(s) differ` : "framecheck selftest: all 11 scenes as expected");
 process.exit(bad ? 1 : 0);

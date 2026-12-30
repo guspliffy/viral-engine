@@ -384,3 +384,5 @@ function hatArt(F, o, g) {
   let back = ""; if (under) { back = fillP(rimD, M.hatD) + clipped(rimD, fillP(rimD, mix(M.hatD, E.ink, 0.3)) + (fine ? `<path d="${rays(0.3, 0.99, 60, 3)}" stroke="${M.hatD}" stroke-width="${R1(Math.max(1.4, 0.011 * k))}" fill="none"/>` : "") + lineP(loop(0.9), Math.max(1.6, 0.012 * k), mix(M.hatD, E.ink, 0.5))) + inkP(rimD, lw); }
   return { back, front: out + snow, at: { hatTop: P2(H3(0, 0, HAT.top)), hatL: P2(H3(HAT.R, -90 - F.yaw, HAT.y)), hatR: P2(H3(HAT.R, 90 - F.yaw, HAT.y)) } };
 }
+// the inner parts, for heads of other films (ok-heads.mjs)
+export { frameOf, faceArt, expression, hairPt, lockArt, locksSvg, rimOf, lagOf, snowClumps, hull, mapT, cheek, keyed, MIO_FACE, FEAT, HR };

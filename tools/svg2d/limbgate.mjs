@@ -22,12 +22,13 @@
 // folder), so a second run on the same code only reads the triage file again; one changed letter measures anew. --fresh measures anyway.
 // render.mjs (full render) and farm.mjs call gate() and stop on FAIL (--force "<why>" over it).
 import { resolve, dirname, basename, join } from "node:path";
-import { tmpdir } from "node:os";
+import { availableParallelism, tmpdir } from "node:os";
 import { createHash } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { createRequire } from "node:module";
 import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { Worker, isMainThread, parentPort, workerData } from "node:worker_threads";
 import { armcheck } from "./armcheck.mjs";
 import { handcheck } from "./handcheck.mjs";
 import { legcheck } from "./legcheck.mjs";
@@ -63,7 +64,7 @@ const ownerHit = (rule, owner) => { const o = String(owner); return rule.owner =
 export function triage(rows, rules) {
   const untriaged = [], real = [], intended = [];
   for (const r of rows) {
-    const hits = rules.filter((x) => !(r.kind === "LEGLESS" && x.everywhere && x.verdict === "intended") && x.shot.test(String(r.id)) && x.kind.test(r.kind) && ownerHit(x, r.owner));
+    const hits = rules.filter((x) => !(/^(LEGLESS|ONE_FOOT)$/.test(r.kind) && x.everywhere && x.verdict === "intended") && x.shot.test(String(r.id)) && x.kind.test(r.kind) && ownerHit(x, r.owner));
     hits.forEach((x) => x.used++);
     if (hits.some((x) => x.verdict === "real")) real.push(r); else if (hits.length) intended.push(r); else untriaged.push(r);
   }
@@ -76,7 +77,9 @@ export function lookCells(intended) {
   for (const r of intended) { if (r.id === "*") continue; const o = String(r.owner).split("#")[0], k = `${r.id} ${o}${r.kind === "LEGLESS" ? " " + r.t0.toFixed(1) + " s" : ""}`, c = M.get(k); if (!c) M.set(k, { t: +((r.t0 + r.t1) / 2).toFixed(3), label: k, kinds: [r.kind], ...(r.open ? { open: true } : {}) }); else if (!c.kinds.includes(r.kind)) c.kinds.push(r.kind); if (c && r.open) c.open = true; }
   return [...M.values()].sort((a, b) => !!b.open - !!a.open || a.t - b.t);
 }
-export async function look(board, cells, out, { w = 236, cols = 5, rows = 2 } = {}) {
+// 380 px a cell (La Llorona, 30 Dec 2026): at 236 px a hand is about 25 px, and three hands bent the wrong way + a wrist thread in
+// pieces went past the reader; drawn at 380 px all four were seen at once
+export async function look(board, cells, out, { w = 380, cols = 4, rows = 2 } = {}) {
   const B = await import(pathToFileURL(resolve(board)).href), h = Math.round(w * (B.H ?? 1920) / (B.W ?? 1080)), n = cols * rows, files = [];
   mkdirSync(dirname(resolve(out)), { recursive: true });
   const { chromium } = createRequire(import.meta.url)("playwright"), b = await chromium.launch();
@@ -121,8 +124,21 @@ export function fingerprint(board, libs = []) {
   h.update(resolve(board) + "\0" + libs.join("\0") + "\0"); walk(SVG2D); walk(dirname(resolve(board))); add(resolve(board)); libs.forEach((l) => add(resolve(l)));
   return h.digest("hex").slice(0, 24);
 }
+// The checks don't need each other, so they run in threads side by side, the slow one (armcheck's walk along every elbow) in parts (30 Dec 2026,
+// Nyi Roro Kidul: one after the other the gate took 3 min 43, and it runs again after every change of the drawing). Each thread loads the
+// board itself: the same moments, the same findings.
+const CHECKS = { armcheck, handcheck, legcheck, contactcheck };
+const aside = ([check, opts]) => new Promise((ok, no) => {
+  const w = new Worker(new URL(import.meta.url), { workerData: { limbgate: { check, opts } }, execArgv: [] });
+  w.once("message", (json) => ok(JSON.parse(json))); w.once("error", no); w.once("exit", () => no(new Error(`limbgate: ${check} ended without an answer`)));
+});
+if (!isMainThread && workerData?.limbgate) { const { check, opts: { board, ...o } } = workerData.limbgate; parentPort.postMessage(JSON.stringify(await CHECKS[check](board, o))); }
+
 async function measure(board, libs) {
-  const [A, H, L, C] = [await armcheck(board, { libs }), await handcheck(board, { libs }), await legcheck(board, { libs }), await contactcheck(board, { libs })];
+  const n = Math.max(1, Math.min(6, availableParallelism())), jobs = [["handcheck", { libs }], ["contactcheck", { libs }], ["armcheck", { libs, flips: false }], ["legcheck", { libs }], ...Array.from({ length: n }, (_, i) => ["armcheck", { libs, flips: [i, n] }])], got = [];
+  const next = async () => { while (got.length < jobs.length) { const i = got.push(null) - 1; got[i] = await aside([jobs[i][0], { board, ...jobs[i][1] }]); } };
+  await Promise.all(Array.from({ length: n }, next));
+  const [H, C, A, L, ...flips] = got; A.rows = [...A.rows, ...flips.flatMap((f) => f.rows)].sort((a, b) => a.t0 - b.t0 || a.kind.localeCompare(b.kind));
   const rows = [
     ...A.rows.map((r) => ({ ...r, check: "armcheck" })), ...H.rows.map((r) => ({ ...r, check: "handcheck" })), ...L.rows.map((r) => ({ ...r, check: "legcheck" })),
     ...C.rows.filter((r) => FOOT_KINDS.test(r.kind)).map((r) => ({ ...r, owner: r.key, check: "contactcheck" })),
@@ -155,7 +171,7 @@ export async function gate(board, { libs = [], warns = null, fresh = false, keep
   return { pass, rows, ...T, bad, file, text, known };
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (isMainThread && import.meta.url === pathToFileURL(process.argv[1]).href) {   // a thread of measure() sees the same argv
   const a = process.argv.slice(2), o = { lib: [], warns: null, look: null, list: null, fresh: false }, pos = [];
   for (let i = 0; i < a.length; i++) { if (a[i] === "--lib") o.lib.push(a[++i]); else if (a[i] === "--warns") o.warns = a[++i]; else if (a[i] === "--look") o.look = a[++i]; else if (a[i] === "--list") o.list = a[++i]; else if (a[i] === "--fresh") o.fresh = true;
     else if (a[i].startsWith("--")) { console.error(`limbgate: unknown option ${a[i]} (this gate always checks the whole film; for a few shots: node tools/svg2d/slicecheck.mjs <board.mjs> --shots 3,4)`); process.exit(2); } else pos.push(a[i]); }
