@@ -58,6 +58,8 @@ LEV = {"L01": 1, "L07": -1, "L14": -1.5, "L17": 0, "L19": .5, "L23": 2, "L24": -
 for i, l in LN.items():
     if not os.path.exists(f"out/legend-ph/vo/{i}.wav") or i in TJ["draft"]: continue
     x = rd(f"out/legend-ph/vo/{i}.wav")[:, 0]; x = flt(x, 75, "high"); g = np.concatenate([x[int((a - l["at"]) * SR):int((b - l["at"]) * SR)] for a, b in l["voiced"]]); x = x * 10 ** ((-19.5 + LEV.get(i, 0)) / 20) / np.sqrt((g ** 2).mean()); x = np.tanh(x * 1.6) / 1.6
+    if i == "L11":   # the take swallows "It" (two listeners heard "Sounds like you"): the word from another take of the same voice stands before it
+        q = rd(f"{HERE}/L11-it.flac")[:, 0].copy(); q = flt(q, 75, "high"); q[-200:] *= np.linspace(1, 0, 200); q *= .42 * np.abs(x).max() / np.abs(q).max(); put("vo", q, l["at"] - len(q) / SR + .008)
     if i in ("L17", "L20", "L24"): w = np.zeros(len(x) + SR); w[:len(x)] = x; ir = np.random.RandomState(3).randn(SR) * np.exp(-np.arange(SR) / SR * 5); x = w + (.3 if i == "L24" else .16) * fftconvolve(w, ir / np.sqrt((ir ** 2).sum()))[:len(w)]   # the piper has a room of his own in him; the last line lies inside the hill
     put("vo", x, l["at"])
 def wood(t, db, k=0, pan=0.): snd(("wood-crack", "branch-crack", "lt-joints")[k % 3], t, db, rate=.85 + .1 * (k % 2), pan=pan)
