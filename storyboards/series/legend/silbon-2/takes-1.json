@@ -1,0 +1,700 @@
+{
+ "_about": "voice run 1: L<take><line>. B lines: 1-3 young-man, 4-5 teen-boy, 6 father; 7-8 = other spelling or the short line inside a longer one",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "R": {
+   "cast": "girl"
+  },
+  "Y": {
+   "cast": "young-man"
+  },
+  "B": {
+   "cast": "teen-boy"
+  },
+  "P": {
+   "cast": "father"
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "Y",
+   "Get in the sack, little one. El Silbón is here.",
+   ""
+  ],
+  [
+   "L201",
+   "Y",
+   "Get in the sack, little one. El Silbón is here.",
+   ""
+  ],
+  [
+   "L301",
+   "Y",
+   "Get in the sack, little one. El Silbón is here.",
+   ""
+  ],
+  [
+   "L401",
+   "B",
+   "Get in the sack, little one. El Silbón is here.",
+   ""
+  ],
+  [
+   "L501",
+   "B",
+   "Get in the sack, little one. El Silbón is here.",
+   ""
+  ],
+  [
+   "L601",
+   "P",
+   "Get in the sack, little one. El Silbón is here.",
+   ""
+  ],
+  [
+   "L102",
+   "R",
+   "But he sounds so far away!",
+   ""
+  ],
+  [
+   "L202",
+   "R",
+   "But he sounds so far away!",
+   ""
+  ],
+  [
+   "L302",
+   "R",
+   "But he sounds so far away!",
+   ""
+  ],
+  [
+   "L103",
+   "Y",
+   "That means he's right beside you.",
+   ""
+  ],
+  [
+   "L203",
+   "Y",
+   "That means he's right beside you.",
+   ""
+  ],
+  [
+   "L303",
+   "Y",
+   "That means he's right beside you.",
+   ""
+  ],
+  [
+   "L403",
+   "B",
+   "That means he's right beside you.",
+   ""
+  ],
+  [
+   "L503",
+   "B",
+   "That means he's right beside you.",
+   ""
+  ],
+  [
+   "L603",
+   "P",
+   "That means he's right beside you.",
+   ""
+  ],
+  [
+   "L104",
+   "N",
+   "On the plains of Venezuela, they warn you: the further away he whistles, the closer he is.",
+   ""
+  ],
+  [
+   "L204",
+   "N",
+   "On the plains of Venezuela, they warn you: the further away he whistles, the closer he is.",
+   ""
+  ],
+  [
+   "L304",
+   "N",
+   "On the plains of Venezuela, they warn you: the further away he whistles, the closer he is.",
+   ""
+  ],
+  [
+   "L105",
+   "R",
+   "But Papa's still out there!",
+   ""
+  ],
+  [
+   "L205",
+   "R",
+   "But Papa's still out there!",
+   ""
+  ],
+  [
+   "L305",
+   "R",
+   "But Papa's still out there!",
+   ""
+  ],
+  [
+   "L106",
+   "Y",
+   "I'll carry you to him.",
+   ""
+  ],
+  [
+   "L206",
+   "Y",
+   "I'll carry you to him.",
+   ""
+  ],
+  [
+   "L306",
+   "Y",
+   "I'll carry you to him.",
+   ""
+  ],
+  [
+   "L406",
+   "B",
+   "I'll carry you to him.",
+   ""
+  ],
+  [
+   "L506",
+   "B",
+   "I'll carry you to him.",
+   ""
+  ],
+  [
+   "L606",
+   "P",
+   "I'll carry you to him.",
+   ""
+  ],
+  [
+   "L107",
+   "N",
+   "Her big brother had carried her all her life. So Rosa climbed in.",
+   ""
+  ],
+  [
+   "L207",
+   "N",
+   "Her big brother had carried her all her life. So Rosa climbed in.",
+   ""
+  ],
+  [
+   "L307",
+   "N",
+   "Her big brother had carried her all her life. So Rosa climbed in.",
+   ""
+  ],
+  [
+   "L108",
+   "N",
+   "Only the dog wouldn't let go of her.",
+   ""
+  ],
+  [
+   "L208",
+   "N",
+   "Only the dog wouldn't let go of her.",
+   ""
+  ],
+  [
+   "L308",
+   "N",
+   "Only the dog wouldn't let go of her.",
+   ""
+  ],
+  [
+   "L109",
+   "R",
+   "It's full of sticks.",
+   ""
+  ],
+  [
+   "L209",
+   "R",
+   "It's full of sticks.",
+   ""
+  ],
+  [
+   "L309",
+   "R",
+   "It's full of sticks.",
+   ""
+  ],
+  [
+   "L110",
+   "Y",
+   "Make yourself small.",
+   ""
+  ],
+  [
+   "L210",
+   "Y",
+   "Make yourself small.",
+   ""
+  ],
+  [
+   "L310",
+   "Y",
+   "Make yourself small.",
+   ""
+  ],
+  [
+   "L410",
+   "B",
+   "Make yourself small.",
+   ""
+  ],
+  [
+   "L510",
+   "B",
+   "Make yourself small.",
+   ""
+  ],
+  [
+   "L610",
+   "P",
+   "Make yourself small.",
+   ""
+  ],
+  [
+   "L111",
+   "N",
+   "He tied it shut, and ran.",
+   ""
+  ],
+  [
+   "L211",
+   "N",
+   "He tied it shut, and ran.",
+   ""
+  ],
+  [
+   "L311",
+   "N",
+   "He tied it shut, and ran.",
+   ""
+  ],
+  [
+   "L112",
+   "R",
+   "Faster! He still sounds so far away!",
+   ""
+  ],
+  [
+   "L212",
+   "R",
+   "Faster! He still sounds so far away!",
+   ""
+  ],
+  [
+   "L312",
+   "R",
+   "Faster! He still sounds so far away!",
+   ""
+  ],
+  [
+   "L113",
+   "N",
+   "Then teeth came through the sack.",
+   ""
+  ],
+  [
+   "L213",
+   "N",
+   "Then teeth came through the sack.",
+   ""
+  ],
+  [
+   "L313",
+   "N",
+   "Then teeth came through the sack.",
+   ""
+  ],
+  [
+   "L114",
+   "R",
+   "He's got me! He's got me!",
+   ""
+  ],
+  [
+   "L214",
+   "R",
+   "He's got me! He's got me!",
+   ""
+  ],
+  [
+   "L314",
+   "R",
+   "He's got me! He's got me!",
+   ""
+  ],
+  [
+   "L115",
+   "R",
+   "That was our dog! You kicked our dog!",
+   ""
+  ],
+  [
+   "L215",
+   "R",
+   "That was our dog! You kicked our dog!",
+   ""
+  ],
+  [
+   "L315",
+   "R",
+   "That was our dog! You kicked our dog!",
+   ""
+  ],
+  [
+   "L116",
+   "N",
+   "They say El Silbón runs from dogs.",
+   ""
+  ],
+  [
+   "L216",
+   "N",
+   "They say El Silbón runs from dogs.",
+   ""
+  ],
+  [
+   "L316",
+   "N",
+   "They say El Silbón runs from dogs.",
+   ""
+  ],
+  [
+   "L117",
+   "Y",
+   "He wanted to take you home.",
+   ""
+  ],
+  [
+   "L217",
+   "Y",
+   "He wanted to take you home.",
+   ""
+  ],
+  [
+   "L317",
+   "Y",
+   "He wanted to take you home.",
+   ""
+  ],
+  [
+   "L417",
+   "B",
+   "He wanted to take you home.",
+   ""
+  ],
+  [
+   "L517",
+   "B",
+   "He wanted to take you home.",
+   ""
+  ],
+  [
+   "L617",
+   "P",
+   "He wanted to take you home.",
+   ""
+  ],
+  [
+   "L118",
+   "R",
+   "Put me down. Please.",
+   ""
+  ],
+  [
+   "L218",
+   "R",
+   "Put me down. Please.",
+   ""
+  ],
+  [
+   "L318",
+   "R",
+   "Put me down. Please.",
+   ""
+  ],
+  [
+   "L119",
+   "Y",
+   "I can't, little one. I can never put him down.",
+   ""
+  ],
+  [
+   "L219",
+   "Y",
+   "I can't, little one. I can never put him down.",
+   ""
+  ],
+  [
+   "L319",
+   "Y",
+   "I can't, little one. I can never put him down.",
+   ""
+  ],
+  [
+   "L419",
+   "B",
+   "I can't, little one. I can never put him down.",
+   ""
+  ],
+  [
+   "L519",
+   "B",
+   "I can't, little one. I can never put him down.",
+   ""
+  ],
+  [
+   "L619",
+   "P",
+   "I can't, little one. I can never put him down.",
+   ""
+  ],
+  [
+   "L120",
+   "R",
+   "Put who down?",
+   ""
+  ],
+  [
+   "L220",
+   "R",
+   "Put who down?",
+   ""
+  ],
+  [
+   "L320",
+   "R",
+   "Put who down?",
+   ""
+  ],
+  [
+   "L121",
+   "N",
+   "They say he killed his own father, over a deer. So his grandfather cursed him to carry him, forever.",
+   ""
+  ],
+  [
+   "L221",
+   "N",
+   "They say he killed his own father, over a deer. So his grandfather cursed him to carry him, forever.",
+   ""
+  ],
+  [
+   "L321",
+   "N",
+   "They say he killed his own father, over a deer. So his grandfather cursed him to carry him, forever.",
+   ""
+  ],
+  [
+   "L122",
+   "N",
+   "Rosa wanted to see how far they had run. But the palm trees were far below her.",
+   ""
+  ],
+  [
+   "L222",
+   "N",
+   "Rosa wanted to see how far they had run. But the palm trees were far below her.",
+   ""
+  ],
+  [
+   "L322",
+   "N",
+   "Rosa wanted to see how far they had run. But the palm trees were far below her.",
+   ""
+  ],
+  [
+   "L123",
+   "N",
+   "Then she looked up. Her brother was whistling.",
+   ""
+  ],
+  [
+   "L223",
+   "N",
+   "Then she looked up. Her brother was whistling.",
+   ""
+  ],
+  [
+   "L323",
+   "N",
+   "Then she looked up. Her brother was whistling.",
+   ""
+  ],
+  [
+   "L124",
+   "R",
+   "You said you'd carry me to Papa.",
+   ""
+  ],
+  [
+   "L224",
+   "R",
+   "You said you'd carry me to Papa.",
+   ""
+  ],
+  [
+   "L324",
+   "R",
+   "You said you'd carry me to Papa.",
+   ""
+  ],
+  [
+   "L125",
+   "Y",
+   "I did, little one. He kept asking for you. He's right beside you.",
+   ""
+  ],
+  [
+   "L225",
+   "Y",
+   "I did, little one. He kept asking for you. He's right beside you.",
+   ""
+  ],
+  [
+   "L325",
+   "Y",
+   "I did, little one. He kept asking for you. He's right beside you.",
+   ""
+  ],
+  [
+   "L425",
+   "B",
+   "I did, little one. He kept asking for you. He's right beside you.",
+   ""
+  ],
+  [
+   "L525",
+   "B",
+   "I did, little one. He kept asking for you. He's right beside you.",
+   ""
+  ],
+  [
+   "L625",
+   "P",
+   "I did, little one. He kept asking for you. He's right beside you.",
+   ""
+  ],
+  [
+   "L126",
+   "N",
+   "And the sticks were wearing Papa's shirt.",
+   ""
+  ],
+  [
+   "L226",
+   "N",
+   "And the sticks were wearing Papa's shirt.",
+   ""
+  ],
+  [
+   "L326",
+   "N",
+   "And the sticks were wearing Papa's shirt.",
+   ""
+  ],
+  [
+   "L701",
+   "Y",
+   "Get in the sack, little one. El Seel-bone is here.",
+   ""
+  ],
+  [
+   "L801",
+   "Y",
+   "Get in the sack, little one. El Silbohn is here.",
+   ""
+  ],
+  [
+   "L702",
+   "R",
+   "But he sounds so far away! He's so far away!",
+   ""
+  ],
+  [
+   "L709",
+   "R",
+   "It's full of sticks. Why is it full of sticks?",
+   ""
+  ],
+  [
+   "L712",
+   "R",
+   "Faster! Faster! He still sounds so far away!",
+   ""
+  ],
+  [
+   "L714",
+   "R",
+   "He's got me! He's got me! Help me!",
+   ""
+  ],
+  [
+   "L716",
+   "N",
+   "They say El Seel-bone runs from dogs.",
+   ""
+  ],
+  [
+   "L816",
+   "N",
+   "They say El Silbohn runs from dogs.",
+   ""
+  ],
+  [
+   "L718",
+   "R",
+   "Put me down, please. Put me down. Please.",
+   ""
+  ],
+  [
+   "L720",
+   "R",
+   "What do you mean? Put who down?",
+   ""
+  ],
+  [
+   "L820",
+   "R",
+   "Who? Put who down? Who is it?",
+   ""
+  ],
+  [
+   "L724",
+   "R",
+   "But you said... You said you'd carry me to Papa.",
+   ""
+  ],
+  [
+   "L710",
+   "Y",
+   "Make yourself small, little one. Make yourself small.",
+   ""
+  ],
+  [
+   "L706",
+   "Y",
+   "Don't be afraid. I'll carry you to him.",
+   ""
+  ]
+ ]
+}
