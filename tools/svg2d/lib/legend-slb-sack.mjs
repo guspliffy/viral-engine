@@ -27,7 +27,7 @@ export const swayOf = (step = 0, wt = 0) => { const f = step - Math.floor(step),
 export const ride = (svg, w, k = 1) => `<g transform="translate(${R1(w[0] * k)} ${R1(w[1] * k)}) rotate(${R2(w[2] * k)} 540 -100)">${svg}</g>`;
 
 export function inside(wt, o = {}) {
-  const sw = o.sway ?? swayOf(o.step ?? wt * .7, wt), op0 = o.open ?? 0, gl = o.glow ?? 1, warm = o.warm ?? 0, base = mix(mix(M.sack, M.sackS, .62), INK, .22), K = [540 + sw[0] * .3, -90];
+  const sw = o.sway ?? swayOf(o.step ?? wt * .7, wt), op0 = o.open ?? 0, gl = o.glow ?? 1, warm = o.warm ?? 0, base = mix(mix(M.sack, M.sackS, .5), INK, .1), K = [540 + sw[0] * .3, -90];
   const press = (x, y) => { let dx = 0, dy = 0; for (const [px, py, r, a = 1] of o.push ?? []) { const u = Math.exp(-(((x - px) ** 2 + (y - py) ** 2) / (r * r))); dx += (px < 540 ? -1 : 1) * 70 * a * u; dy -= 14 * a * u; } if (o.back) { const u = Math.exp(-(((y - 900) / 520) ** 2)) * clamp((560 - x) / 600); dx += 150 * o.back * u; } return [x + dx, y + dy]; };
   // folds: from the knot outward and down, hanging a little, sagging at the bottom
   const NF = 15, fold = (i) => { const u = i / (NF - 1), top = lerp(-150, 1230, .5 + (u - .5) * lerp(.16, .55, op0)), bot = lerp(-420, 1500, u), lag = 1 + .5 * Math.sin(i * 2.1); return LL.smooth([0, .12, .3, .5, .72, 1].map((v, j) => { const y = lerp(-150, 1640, v), x = lerp(top, bot, v ** .62) + sw[0] * lag * v * 1.6 + 8 * Math.sin(wt * 1.3 + i * 1.7 + v * 3) * v + jit(i * 9 + j, 18) * v; return press(x, y + 60 * v * v * Math.cos((u - .5) * 3) * .4); }), 5); }, FO = Array.from({ length: NF }, (_, i) => fold(i));
@@ -99,7 +99,7 @@ function shirtArt(wt, o) {
   return s;
 }
 export function shirt(x, y, k, wt, o = {}) {
-  const [hx, hy, hr] = o.hat ?? [0, 0, 0], T = (q) => `<g transform="translate(${R1(x)} ${R1(y)}) rotate(${R2(o.tilt ?? 0)} 0 ${R1(660 * k)}) scale(${k.toFixed(4)})">${q}</g>`, hat = () => { const h = hatOnly({ x: 6 + hx, y: 10 + hy, k: 372, yaw: -14, pitch: -16, roll: -5 + hr, who: "papa" }); return h.back + h.inside + h.front; };
+  const [hx, hy, hr] = o.hat ?? [0, 0, 0], T = (q) => `<g transform="translate(${R1(x)} ${R1(y)}) rotate(${R2(o.tilt ?? 0)} 0 ${R1(660 * k)}) scale(${k.toFixed(4)})">${q}</g>`, hat = () => { const h = hatOnly({ x: 6 + hx, y: 46 + hy, k: 372, yaw: -14, pitch: -16, roll: -5 + hr, who: "papa" }); return h.back + h.inside + h.front; };
   const dk = o.dark ?? .86, dark = LL.tinted({ m: "#4a4668", to: "#0a0812", a: dk * .82 }, () => shirtArt(wt, o) + hat()); let s = T(dark);
   if (o.lit) { const [cx, cy, rx, ry = rx, a = 1] = o.lit, id = uid("lt"), g = uid("lg"); s += `<radialGradient id="${g}"><stop offset="0" stop-color="#fff"/><stop offset=".72" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="${id}" maskUnits="userSpaceOnUse" x="-200" y="-200" width="1480" height="2320"><ellipse cx="${R1(cx)}" cy="${R1(cy)}" rx="${R1(rx)}" ry="${R1(ry)}" fill="url(#${g})" opacity="${R2(a)}"/></mask><g mask="url(#${id})">${T(shirtArt(wt, o) + hat())}</g>`; }
   return s;

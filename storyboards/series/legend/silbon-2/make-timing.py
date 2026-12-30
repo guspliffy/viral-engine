@@ -27,10 +27,10 @@ S = [
  (15, "WHO", "sack", 3.0, 1.1, [("L20", .5)], [("A", 0), ("A2", ("after", "L20", .1))]),
  (16, "CURSE", "wall", 7.8, 1.2, [("L21", .5)], [("A", 0)]),
  (17, "BELOW", "high", 7.4, 1.4, [("L22", .7)], [("A", 0), ("A2", w("L22", 4)), ("B", w("L22", 9)), ("B2", w("L22", 14))]),
- (18, "GIANT", "giant", 8.6, 3.4, [("L23", .4)], [("A", 0), ("B", w("L23", 4)), ("C", ("after", "L23", .1)), ("B2", ("after", "L23", 2.3))]),
+ (18, "GIANT", "giant", 8.6, 5.9, [("L23", .4)], [("A", 0), ("B", w("L23", 4)), ("C", ("after", "L23", .1)), ("B2", ("after", "L23", 3.35))]),
  (19, "CORNER", "dark", 4.8, .9, [("L24", 1.3)], [("A", 0), ("A2", ("line", "L24", -.12))]),
  (20, "EYE", "dark", 6.6, .6, [("L25", 1.0)], [("A", 0), ("A2", w("L25", 4)), ("B", w("L25", 9)), ])  ,
- (21, "SHIRT", "red", 8.4, 3.9, [("L26", .75)], [("A", 0), ("B", w("L26", 4)), ("C", ("after", "L26", 1.0))])]
+ (21, "SHIRT", "red", 8.4, 3.9, [("L26", .75)], [("A", 0), ("A2", w("L26", 4)), ("A3", ("after", "L26", 1.3))])]
 F = lambda t: round(round(t * 30) / 30, 4)
 lines = {l[0]: l for l in json.load(open(HERE + "/lines.json"))["lines"]}
 def take(i):   # -> dur, voiced runs, words (all relative to the take's start)
@@ -96,6 +96,7 @@ steps = []; t = fr(8, "B") + .05
 while t < A(12) + .1: steps.append(t); t += .4 if t < A(11) + .5 else .34
 t = A(12) + .55
 while t < A(21) - .2: steps.append(t); t += 1.95
+hold = [(wd("L18", 3) + .3, A(14) + 3.6), (A(19) + 2.6, A(21))]; steps = [q for q in steps if not any(a < q < b for a, b in hold)]   # he stands still here
 steps += [A(21) + .3, A(21) + 2.6, T1[21] - 1.5]
 cues = dict(steps=steps, far=[A(1) + .02, A(2) + .1, A(3) + .1, vo("L04") + .25, fr(8, "B2") + .35, A(9) + 1.25, A(10) - .3, A(13) + .1, vo("L21") + .1, vo("L23") + .15, T1[21] - 2.6], growl1=fr(1, "B"), listen2=A(2) + .5, point2=fr(2, "A2") + .05, bend2=fr(2, "B"), stare3=fr(3, "B"), grab4=A(4) + .1, down4=fr(4, "B") + .05, hand4=wd("L06", 0) + .2, glow5=A(5) + .05, foot5=[fr(5, "E") + .15, wd("L07", 11)], pull6=A(6) + .1, jaw6=fr(6, "A2") + .1, rip6=fr(6, "B") + .35, feel7=A(7) + .35, knock7=A(7) + .75, shut7=vo("L10") - .15, swing8=A(8) + .25, hold9=A(9) + .4, drum9=[round(fr(9, "B") + .05 + .24 * i, 3) for i in range(3)] + [round(fr(9, "B2") + .02 + .24 * i, 3) for i in range(4)], teeth10=fr(10, "B"), shake10=fr(10, "B") + .55, throw10=fr(10, "C"), bite11=A(11), kick11=A(11) + .42, yelp11=A(11) + .5, hands11=A(11) + 1.5, anger11=L["L15"]["at"] - .25, slow12=A(12) + .3, got12=fr(12, "B") + .1, press13=fr(13, "B") + .05, stop13=wd("L18", 3), sink14=A(14) + .2, lift14=fr(14, "B") + .15, knock14=fr(14, "B") + .45, side15=fr(15, "A2") + .05, cover16=A(16) + .5, creep17=A(17) + .2, see17=fr(17, "B"), up18=A(18) + .1, whistle18=vo("L23") + .1, back19=A(19) + .1, dark20=A(20) + .1, eye20=A(20) + .55, blink20=wd("L25", 4) - .5, lit21=[A(21) + .1, wd("L26", 4), wd("L26", 5), vo("L26") + .9], touch21=vo("L26") + 1.0, turn21=vo("L26") + 2.0, tilt21=T1[21] - 1.5)
 rd = lambda v: [rd(x) for x in v] if isinstance(v, list) else round(v, 3)
