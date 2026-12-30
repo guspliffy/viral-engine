@@ -1,0 +1,299 @@
+{
+ "_about": "Rumpelstiltskin, version l, LOCKED 31 Dec 2026. Order = order in this list. Fourth field empty on purpose: style text spoils the voice. R is KIND in every line until 36, like a favourite uncle, never whispery, never growling. X = Rumpelstiltskin with the queen's voice: same cast and the same reading as her line before it, two semitones deeper and a little too slow. K is charming in every line, also the worst; the last line = the reading of the first, without the threat behind it. Names: KAS-par, MEL-kee-or, RUM-pel-STILT-skin.",
+ "shot_of_line": {
+  "L01": 1,
+  "L02": 2,
+  "L03": 3,
+  "L04": 4,
+  "L05": 5,
+  "L06": 6,
+  "L07": 7,
+  "L08": 9,
+  "L09": 11,
+  "L10": 12,
+  "L11": 13,
+  "L12": 14,
+  "L13": 15,
+  "L14": 16,
+  "L15": 17,
+  "L16": 18,
+  "L17": 19,
+  "L18": 20,
+  "L19": 20,
+  "L20": 21,
+  "L21": 22,
+  "L22": 24,
+  "L23": 25,
+  "L24": 26,
+  "L25": 27,
+  "L26": 28,
+  "L27": 29,
+  "L28": 30,
+  "L29": 31,
+  "L30": 32,
+  "L31": 33,
+  "L32": 34,
+  "L33": 35,
+  "L34": 36,
+  "L35": 37,
+  "L36": 38,
+  "L37": 40,
+  "L38": 42,
+  "L39": 43
+ },
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "R": {
+   "cast": "grandpa",
+   "_note": "small, old, tender; if he sounds like a real grandfather, take a drier take, not an effect"
+  },
+  "X": {
+   "cast": "young-woman"
+  },
+  "G": {
+   "cast": "young-woman"
+  },
+  "K": {
+   "cast": "father",
+   "_note": "must sound about 30, warm, amused"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "K",
+   "Gold by morning, my dear. Or you die.",
+   ""
+  ],
+  [
+   "L02",
+   "G",
+   "My father lied! I can't spin gold!",
+   ""
+  ],
+  [
+   "L03",
+   "R",
+   "I can. What will you give me tonight?",
+   ""
+  ],
+  [
+   "L04",
+   "G",
+   "You have my necklace. You have my ring. I have nothing left.",
+   ""
+  ],
+  [
+   "L05",
+   "R",
+   "Then give me your first child.",
+   ""
+  ],
+  [
+   "L06",
+   "G",
+   "I have no child!",
+   ""
+  ],
+  [
+   "L07",
+   "R",
+   "Not yet.",
+   ""
+  ],
+  [
+   "L08",
+   "G",
+   "Yes! Just spin!",
+   ""
+  ],
+  [
+   "L09",
+   "N",
+   "The king got his gold, and she became his queen.",
+   ""
+  ],
+  [
+   "L10",
+   "N",
+   "A year later, she had a son.",
+   ""
+  ],
+  [
+   "L11",
+   "R",
+   "He has your eyes. He's mine.",
+   ""
+  ],
+  [
+   "L12",
+   "G",
+   "Take the gold! Take all of it!",
+   ""
+  ],
+  [
+   "L13",
+   "R",
+   "I can make gold. I can't make something warm.",
+   ""
+  ],
+  [
+   "L14",
+   "R",
+   "Don't cry. Three days. Find out my name, and you can keep him.",
+   ""
+  ],
+  [
+   "L15",
+   "G",
+   "Hush, my darling. Mama's here.",
+   ""
+  ],
+  [
+   "L16",
+   "X",
+   "Hush, my darling. Mama's here.",
+   ""
+  ],
+  [
+   "L17",
+   "R",
+   "I'm practising. Found my name yet?",
+   ""
+  ],
+  [
+   "L18",
+   "G",
+   "Caspar? Melchior?",
+   ""
+  ],
+  [
+   "L19",
+   "R",
+   "No. Two days left.",
+   ""
+  ],
+  [
+   "L20",
+   "G",
+   "Every door is locked, my darling. Give me your hand.",
+   ""
+  ],
+  [
+   "L21",
+   "G",
+   "You're so cold.",
+   ""
+  ],
+  [
+   "L22",
+   "R",
+   "That's my hand.",
+   ""
+  ],
+  [
+   "L23",
+   "G",
+   "Where's my baby?",
+   ""
+  ],
+  [
+   "L24",
+   "R",
+   "Right beside you. One day left.",
+   ""
+  ],
+  [
+   "L25",
+   "K",
+   "I saw a funny little man in the forest, my dear. Dancing round a fire.",
+   ""
+  ],
+  [
+   "L26",
+   "K",
+   "He sang: tomorrow I fetch my child!",
+   ""
+  ],
+  [
+   "L27",
+   "G",
+   "What else did he sing?",
+   ""
+  ],
+  [
+   "L28",
+   "K",
+   "His own name! Why are you so pale, my dear?",
+   ""
+  ],
+  [
+   "L29",
+   "N",
+   "She couldn't tell him. He still thought she could spin.",
+   ""
+  ],
+  [
+   "L30",
+   "R",
+   "What's my name, my queen?",
+   ""
+  ],
+  [
+   "L31",
+   "G",
+   "I don't know. Let me say goodbye.",
+   ""
+  ],
+  [
+   "L32",
+   "R",
+   "Be quick.",
+   ""
+  ],
+  [
+   "L33",
+   "G",
+   "Rumpelstiltskin.",
+   ""
+  ],
+  [
+   "L34",
+   "R",
+   "The devil told you that!",
+   ""
+  ],
+  [
+   "L35",
+   "N",
+   "He never came back. That's where the Brothers Grimm end the story.",
+   ""
+  ],
+  [
+   "L36",
+   "K",
+   "All the gold is spent, my dear.",
+   ""
+  ],
+  [
+   "L37",
+   "G",
+   "Rumpelstiltskin?",
+   ""
+  ],
+  [
+   "L38",
+   "G",
+   "Rumpelstiltskin, please!",
+   ""
+  ],
+  [
+   "L39",
+   "K",
+   "Gold by morning, my dear.",
+   ""
+  ]
+ ]
+}
