@@ -61,10 +61,11 @@ export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
 function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.end + 1e-9) s = q; return s ?? ALL[ALL.length - 1]; }
 
 // ---------------------------------------------------------------- captions (band y 150-420; CAPY per shot, default 285)
-const CAPY = Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 10, 12, 14, 17, 18, 19, 22, 24, 26].map((n) => [n, 205]));   // default 285; over a face that fills the picture as high as it goes
+const CAPY = Object.fromEntries([1, 2, 3, 4, 5, 6, 7, 8, 10, 11, 12, 14, 17, 18, 19, 22, 24, 26].map((n) => [n, 205]));   // default 285; over a face that fills the picture as high as it goes
+const CAPF = { "3B": 345 };   // one framing alone: here the Queen's collar, her mouth is above it
 const KEY = /^(never|green|white|mama|roro|kidul|queen|sea|takes|colour|pull|here|hold|first|wave|two|third|anybody|thread|sewn|look|this|me|took|brother|shirt|breakfast|promise|five|nobody|java|second|leave|please|out|no|boy|mine|him|let|good|sari|tie)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc23c", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
-const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
+const optAt = (n, t) => { const q = SH[n]?.framings?.find(([k, a, b]) => t >= a - 1e-9 && t < b)?.[0], y = CAPF[n + q] ?? CAPY[n]; return y ? { ...OPT, y } : OPT; };
 const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, ...TIM.shots.flatMap((q) => [q.t0, ...(q.framings ?? []).map((f) => f[1])]).filter((v) => v >= LINE[ORDER[i]].end - 0.06));
 const lineAt = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; if (t >= ln.at - 0.04 && t < holdEnd(i)) k = ln; }); return k; };
 function phraseAt(t) { const ln = lineAt(t); if (!ln) return null; const u = t - ln.at; let pi = -1; for (let i = 0; i < ln.phrases.length; i++) if (u >= ln.phrases[i].at - 0.04) pi = i; return pi < 0 ? null : { ln, u, pi }; }
@@ -87,7 +88,7 @@ export function kitAt(time) {
   let framing = null, f0 = null, f1 = null;
   for (const [k, a, b] of sh.framings ?? []) if (t >= a - 1e-9 && t < b) { framing = k; f0 = a; f1 = b; }
   const [ma, mb, mu] = moodFor(s, t, framing);
-  return { shot: s.n, t0: s.at, t1: s.end, u: clamp((t - s.at) / (s.end - s.at)), framing, f0: f0 ?? s.at, f1: f1 ?? s.end, fs: t - (f0 ?? s.at), fu: clamp((t - (f0 ?? s.at)) / ((f1 ?? s.end) - (f0 ?? s.at))), view: sh.view, T, LINE, talk, word, d: s.end - s.at, s: t - s.at, voEnd: (id) => LINE[id]?.voEnd, at: (id) => LINE[id]?.at, cue: CUE, TL, mood: ma, moodB: mb, moodU: mu };
+  return { shot: s.n, fB: (sh.framings ?? []).find((q) => q[0] === "B")?.[1], t0: s.at, t1: s.end, u: clamp((t - s.at) / (s.end - s.at)), framing, f0: f0 ?? s.at, f1: f1 ?? s.end, fs: t - (f0 ?? s.at), fu: clamp((t - (f0 ?? s.at)) / ((f1 ?? s.end) - (f0 ?? s.at))), view: sh.view, T, LINE, talk, word, d: s.end - s.at, s: t - s.at, voEnd: (id) => LINE[id]?.voEnd, at: (id) => LINE[id]?.at, cue: CUE, TL, mood: ma, moodB: mb, moodU: mu };
 }
 function body(time) {
   const t = Math.min(time, DUR - 1e-6), s = shotAt(t), x = kitAt(time), head = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
@@ -97,10 +98,10 @@ function body(time) {
     : `<rect width="${W}" height="${H}" fill="#223"/><text x="540" y="1000" fill="#eef" font-size="140" text-anchor="middle" font-family="sans-serif">shot ${s.n}</text>` + TL.vignette();
   return { pic: `${head}${TL.defs()}${inner}`, shot: s.id, n: s.n };
 }
-export function parts(time) { const b = body(time), p = phraseAt(time); return { pic: b.pic, cap: p ? captionSvg(p.ln.phrases, p.u, optAt(shotAt(time).n)) : "", shot: b.shot, faces: [] }; }
+export function parts(time) { const b = body(time), p = phraseAt(time); return { pic: b.pic, cap: p ? captionSvg(p.ln.phrases, p.u, optAt(shotAt(time).n, time)) : "", shot: b.shot, faces: [] }; }
 export function probe(time) {
   const p = parts(time), q = phraseAt(time); let caption = null, captionLine = null;
-  if (SUBS.on && q && p.cap) { caption = capBox(q.ln.phrases[q.pi], optAt(shotAt(time).n).y); captionLine = q.ln.id; }
+  if (SUBS.on && q && p.cap) { caption = capBox(q.ln.phrases[q.pi], optAt(shotAt(time).n, time).y); captionLine = q.ln.id; }
   const talks = Object.fromEntries(ORDER.map((id) => [id, talk(id, time)]));
   return { shot: p.shot, faces: [], props: [], caption, captionLine, talks };
 }

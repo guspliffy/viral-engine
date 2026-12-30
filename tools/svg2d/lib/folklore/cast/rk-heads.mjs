@@ -69,7 +69,7 @@ export function castOf(o) {
   const who = o.who, k = (n) => ({ tones: skin(n) }), brown = M.iris;
   if (who === "sari") return { ...wm, who, G: SARF, ...k("skSa"), wing: .5, lashes: [[5, .12, -.005], [4, .09, -.02]], browC: mix(M.black, INK, .4), browW: 1.12, hair: (e) => sariHair(e, o), iris: brown, smallK: 90 };
   if (who === "mama") return { ...wm, who, G: MAMF, ...k("skMa"), old: .22, hollow: .35, wing: .5, lashes: [[5, .1, -.004]], browC: mix(M.hairM, INK, .4), browW: 1.12, hair: mamaHair, iris: brown, marks: mamaMarks, smallK: 90 };
-  if (who === "bima") return { ...mn, who, G: BIMF, ...k("skBi"), old: 0, ear: 1.14, browC: mix(M.black, INK, .4), browW: .86, hair: bimaHair, iris: brown, smallK: 80 };
+  if (who === "bima") return { ...mn, who, G: BIMF, ...k("skBi"), old: 0, ear: 1.14, earsBack: 1.1, browC: mix(M.black, INK, .4), browW: .86, hair: bimaHair, iris: brown, smallK: 80 };
   const n = +(/^dead(\d)$/.exec(who)?.[1] ?? 0); if (!n) throw new Error(`rk heads: nobody called "${who}"`);
   return { ...(n % 2 ? wm : mn), who, G: DEADF[n - 1], ...k("dead"), hollow: .5, wing: .4, browC: Q.hair, browW: .9, hair: deadHair(n), iris: Q.pale, marks: tiredMarks(1), smallK: 110 };
 }

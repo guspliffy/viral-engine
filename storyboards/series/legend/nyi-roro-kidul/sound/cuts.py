@@ -74,7 +74,7 @@ for k in (1, 2): x = cut(f"splash-small/splash-small-0{k}.ogg", 0, 1.2, 150); sa
 # ---- water
 save("pour", fade(cut(508178, 1.0, 6.0, 150), .1, .8), .15)
 save("wring", fade(cut("cloth-wring/cloth-wring-01.ogg", .1, 5.6, 200), .03, .6))
-for k, t in enumerate((.40, 1.82, 3.26, 6.12, 23.28, 24.68)): save(f"drip-{k + 1}", onset(34267, t, .11, 350, .002, .07, .15))
+for k, t in enumerate((.40, 1.82, 3.26, 6.12, 23.28, 24.68)): x = lp(clean(onset(34267, t, .42, 250, .004, .05, .1)), 3200); n = len(x); save(f"drip-{k + 1}", fade(mix(.5, (0, 1., x * np.exp(-np.arange(n) / SR / .11)), (.055, .22, lp(x, 1400)), (.12, .1, lp(x, 1000))), .002, .2))   # rounded and left to ring in the room: cut short it was a dry click
 # ---- things
 for k, (a, n) in enumerate(((31.7, 2.2), (24.9, 3.0))): save(f"rope-{k + 1}", fade(cut(145721, a, n, 120), .05, .3))
 save("snap", fade(cut(540266, 0, .88, 120), .001, .3))
