@@ -1,0 +1,400 @@
+{
+ "faults": [
+  {
+   "by": "eye+ear",
+   "t": 17.0,
+   "to": 19.3,
+   "kind": "picture",
+   "what": "While the boy hangs from the beam, his raised blue sleeves sit detached in front of his cheeks and ears with separate rounded shoulders drawn below them.",
+   "sure": 78.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 32.7,
+   "to": 33.5,
+   "kind": "picture",
+   "what": "When the boy bends his right arm at the breakfast table, the brown patch on his elbow pokes straight out past the top outline of his green sleeve.",
+   "sure": 45.0
+  },
+  {
+   "by": "ear",
+   "t": 39.0,
+   "to": 42.0,
+   "kind": "sound",
+   "what": "Two sharp impact hits during grandma's explanation sit noticeably louder than her voice and crowd the ends of those phrases.",
+   "sure": 50.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 42.8,
+   "to": 44.3,
+   "kind": "caption",
+   "what": "The captions sit directly on top of the monster's face, covering her forehead and eye.",
+   "sure": 90.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 66.4,
+   "to": 66.9,
+   "kind": "picture",
+   "what": "Grandma's hands split awkwardly with a thumb poking out by her mouth and a loose flesh-colored strip appearing along her sleeve before snapping back in one frame.",
+   "sure": 75.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 68.6,
+   "to": 69.5,
+   "kind": "picture",
+   "what": "The boy's right arm bends sharply straight down at the elbow from a horizontal upper arm with the hand bent sideways at an unnatural angle.",
+   "sure": 60.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 86.9,
+   "to": 87.0,
+   "kind": "picture",
+   "what": "As the monster tilts her head sideways, the long black hair hanging across her face abruptly disappears from in front of her face and jumps behind her head in a single frame.",
+   "sure": 65.0
+  },
+  {
+   "by": "ear",
+   "t": 89.0,
+   "to": 91.0,
+   "kind": "sound",
+   "what": "Haru's line comes out sounding like 'I didn't need my rice' with the words running together so 'eat' is unclear or replaced by 'need'.",
+   "sure": 75.0
+  }
+ ],
+ "lines": {
+  "ear": [
+   {
+    "t": 0.0,
+    "words": "Grandma, why are you so tall at night?"
+   },
+   {
+    "t": 3.0,
+    "words": "So I can measure you darling. Stand up straight. One more finger, and I can take you with me."
+   },
+   {
+    "t": 9.0,
+    "words": "Where to?"
+   },
+   {
+    "t": 10.0,
+    "words": "Where nobody calls you small."
+   },
+   {
+    "t": 12.0,
+    "words": "Haru was the smallest in his class. Every night grandma drew a new line on his door, and he couldn't wait to reach the last one."
+   },
+   {
+    "t": 19.0,
+    "words": "By breakfast he was almost tall enough to go."
+   },
+   {
+    "t": 22.0,
+    "words": "Look grandma, only one more finger!"
+   },
+   {
+    "t": 24.0,
+    "words": "Until what darling?"
+   },
+   {
+    "t": 26.0,
+    "words": "Until I reach your line upstairs."
+   },
+   {
+    "t": 28.0,
+    "words": "Haru, I haven't been up those stairs in three years."
+   },
+   {
+    "t": 32.0,
+    "words": "Then who comes every night?"
+   },
+   {
+    "t": 34.0,
+    "words": "Hachishakusama. All over Japan, people write about her online. Eight feet tall. She calls children in a voice they love."
+   },
+   {
+    "t": 42.0,
+    "words": "She lost a child once, exactly as tall as that line. Now she takes every child who fits it. She came to us too with mama's voice. My brother reached the line. We never found him."
+   },
+   {
+    "t": 54.0,
+    "words": "And you?"
+   },
+   {
+    "t": 55.0,
+    "words": "I bent my knees. Stay small, and she can't take you."
+   },
+   {
+    "t": 59.0,
+    "words": "So grandma had stayed small all her life. She would find him wherever he slept. So that night, grandma climbed the stairs. It took her an hour. She hid in the closet and held Haru's hand through the gap."
+   },
+   {
+    "t": 72.0,
+    "words": "Stay small darling."
+   },
+   {
+    "t": 74.0,
+    "words": "At midnight, something bent down to get through the door."
+   },
+   {
+    "t": 79.0,
+    "words": "Stand up straight darling."
+   },
+   {
+    "t": 81.0,
+    "words": "So Haru bent his knees, just like she had, seventy years ago."
+   },
+   {
+    "t": 87.0,
+    "words": "You've shrunk."
+   },
+   {
+    "t": 89.0,
+    "words": "I didn't need my rice."
+   },
+   {
+    "t": 93.0,
+    "words": "The steps went back to the door, and stopped."
+   },
+   {
+    "t": 96.0,
+    "words": "And you darling, you never grew."
+   },
+   {
+    "t": 99.0,
+    "words": "Every year, her back had bent a little lower. And now she was exactly as tall as the line."
+   },
+   {
+    "t": 105.0,
+    "words": "Grandma, stand up straight!"
+   },
+   {
+    "t": 107.0,
+    "words": "And for the first time in seventy years, grandma stood up straight."
+   },
+   {
+    "t": 111.0,
+    "words": "I'm not a child anymore. I grew up."
+   },
+   {
+    "t": 116.0,
+    "words": "And nobody ever measured Haru again."
+   }
+  ],
+  "parts": [
+   {
+    "t": 0.1,
+    "words": "Grandma? Why are you so tall at night?"
+   },
+   {
+    "t": 3.4,
+    "words": "So I can measure you, darling."
+   },
+   {
+    "t": 5.2,
+    "words": "Stand up straight."
+   },
+   {
+    "t": 6.4,
+    "words": "One more finger, and I can take you with me."
+   },
+   {
+    "t": 9.4,
+    "words": "Where to?"
+   },
+   {
+    "t": 10.4,
+    "words": "Where nobody calls you small."
+   },
+   {
+    "t": 12.4,
+    "words": "Haru was the smallest in his class."
+   },
+   {
+    "t": 14.6,
+    "words": "Every night, Grandma drew a new line on his door,"
+   },
+   {
+    "t": 17.1,
+    "words": "and he couldn't wait to reach the last one."
+   },
+   {
+    "t": 19.4,
+    "words": "By breakfast, he was almost tall enough to go."
+   },
+   {
+    "t": 22.1,
+    "words": "Look, Grandma! Only one more finger!"
+   },
+   {
+    "t": 24.5,
+    "words": "Until what, darling?"
+   },
+   {
+    "t": 25.9,
+    "words": "Until I reach your line upstairs."
+   },
+   {
+    "t": 28.0,
+    "words": "Haru,"
+   },
+   {
+    "t": 29.2,
+    "words": "I haven't been up those stairs in three years."
+   },
+   {
+    "t": 32.3,
+    "words": "Then who comes every night?"
+   },
+   {
+    "t": 34.6,
+    "words": "Hachishakusama."
+   },
+   {
+    "t": 35.6,
+    "words": "All over Japan, people write about her online."
+   },
+   {
+    "t": 38.4,
+    "words": "Eight feet tall."
+   },
+   {
+    "t": 39.5,
+    "words": "She calls ch-"
+   },
+   {
+    "t": 38.0,
+    "words": "her online."
+   },
+   {
+    "t": 38.5,
+    "words": "Eight feet tall."
+   },
+   {
+    "t": 39.5,
+    "words": "She calls children in a voice they love."
+   },
+   {
+    "t": 42.7,
+    "words": "She lost a child once, exactly as tall as that line."
+   },
+   {
+    "t": 46.3,
+    "words": "Now she takes every child who fits it."
+   },
+   {
+    "t": 48.5,
+    "words": "She came to us too, with Mama's voice."
+   },
+   {
+    "t": 50.9,
+    "words": "My brother reached the line."
+   },
+   {
+    "t": 52.5,
+    "words": "We never found him."
+   },
+   {
+    "t": 54.4,
+    "words": "And you?"
+   },
+   {
+    "t": 55.5,
+    "words": "I bent my knees."
+   },
+   {
+    "t": 56.7,
+    "words": "Stay small, and she can't take you."
+   },
+   {
+    "t": 59.1,
+    "words": "So Grandma had stayed small."
+   },
+   {
+    "t": 60.9,
+    "words": "All her life."
+   },
+   {
+    "t": 62.2,
+    "words": "She would find him wherever he slept."
+   },
+   {
+    "t": 64.4,
+    "words": "So that night, Grandma climbed the stairs."
+   },
+   {
+    "t": 67.1,
+    "words": "It took her an hour."
+   },
+   {
+    "t": 68.7,
+    "words": "She hid in the closet and held Haru's hand through the gap."
+   },
+   {
+    "t": 72.4,
+    "words": "Stay small, darling."
+   },
+   {
+    "t": 74.7,
+    "words": "At midnight, something bent down to get through the door."
+   },
+   {
+    "t": 76.0,
+    "words": "thing bent down to get through the door."
+   },
+   {
+    "t": 79.5,
+    "words": "Stand up straight, darling."
+   },
+   {
+    "t": 81.2,
+    "words": "So Haru bent his knees, just like she had, seventy years ago."
+   },
+   {
+    "t": 87.0,
+    "words": "You've shrunk."
+   },
+   {
+    "t": 89.7,
+    "words": "I didn't eat my rice."
+   },
+   {
+    "t": 93.1,
+    "words": "The steps went back to the door, and stopped."
+   },
+   {
+    "t": 96.7,
+    "words": "And you, darling, you never grew."
+   },
+   {
+    "t": 99.7,
+    "words": "Every year, her back had bent a little lower, and now she was exactly as tall as the line."
+   },
+   {
+    "t": 105.2,
+    "words": "Grandma, stand up straight!"
+   },
+   {
+    "t": 107.0,
+    "words": "And for the first time in seventy years, Grandma stood up straight."
+   },
+   {
+    "t": 110.9,
+    "words": "I'm not a child anymore."
+   },
+   {
+    "t": 112.6,
+    "words": "I grew up."
+   },
+   {
+    "t": 116.1,
+    "words": "And nobody ever measured Haru again."
+   }
+  ]
+ },
+ "tokens": 1078656,
+ "missing": []
+}
