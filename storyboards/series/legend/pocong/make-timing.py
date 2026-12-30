@@ -5,12 +5,12 @@ import json, os, wave, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../..")
 SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-legend/pocong/vo"; OUT = ROOT + "/out/legend-pcg/vo"; os.makedirs(OUT, exist_ok=True)
-GAP = {"L02": [0.22, 0.4], "L06": [0.3, 0.3], "L11": [0.55, 0.45, 0.4], "L25": [0.3, 0.3, 0.3, 0.3], "L32": [0.35]}
+GAP = {"L26": [0.12, 0.3, 0.42], "L19": [0.55], "L20": [0.45], "L33": [0.45, 0.4], "L02": [0.22, 0.4], "L06": [0.3, 0.3], "L11": [0.55, 0.45, 0.4], "L25": [0.3, 0.3, 0.3, 0.3], "L32": [0.35]}
 # shot: (n, view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, d) | ("line", line, d) | ("after", line, s))])
 S = [
  (1, "FACE", "moon", 2.45, .3, [("L01", .2)], [("A", 0)]),
  (2, "CHEEK", "moon", 2.6, .4, [("L02", .3)], [("A", 0), ("B", ("word", "L02", 1, -.1))]),
- (3, "BUNDLE", "moon", 3.9, .45, [("L03", .35)], [("A", 0), ("B", ("word", "L03", 2, -.1))]),
+ (3, "BUNDLE", "moon", 3.75, .3, [("L03", .25)], [("A", 0), ("B", ("word", "L03", 2, -.1))]),
  (4, "NEVER", "moon", 2.5, .4, [("L04", .3)], [("A", 0), ("B", ("word", "L04", 2, -.05))]),
  (5, "HELP", "moon", 4.0, .35, [("L05", .5)], [("A", 0), ("B", ("word", "L05", 3, -.12)), ("C", ("word", "L05", 7, -.1))]),
  (6, "FEET", "moon", 3.9, .75, [("L06", .1)], [("A", 0), ("B", ("word", "L06", 4, -.35))]),
