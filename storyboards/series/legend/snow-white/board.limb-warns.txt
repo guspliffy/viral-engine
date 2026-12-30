@@ -1,0 +1,85 @@
+# looked at enlarged, 30 Dec 2026
+intended * ARM_SHORT d1 the cast of this film has this drawing style: short arms with wide sleeves, the same on every person
+intended * ARM_SHORT sw the cast of this film has this drawing style: short arms with wide sleeves, the same on every person
+intended S05 ARM_POP sw.R her hands fly up when the lace is pulled
+intended S05 ARM_POP sw.L her hands fly up when the lace is pulled
+intended S05 HAND_POP sw.R her hands fly up when the lace is pulled
+intended S05 HAND_POP sw.L her hands fly up when the lace is pulled
+intended S06 HAND_POP qm.L the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 WRIST_BEND d1.R the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 WRIST_BEND d2.R the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 WRIST_BEND d3.R the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 WRIST_BEND d4.L the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 WRIST_BEND d5.R the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 WRIST_BEND d6.L the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 WRIST_BEND d7.R the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 FOOT_UP d2.R the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 FOOT_UP d6.L the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 LEG_POP qm.L the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 ARM_POP d6.R the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 HAND_IN_FACE d5.L the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 HAND_POP d2.R the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 HAND_POP d2.L the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 HAND_POP d3.L the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 HAND_POP d3.R the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 HAND_POP qm.R the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 HAND_SNAP d3.R the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 WRIST_BEND d1.L the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 WRIST_BEND d2.L the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 WRIST_BEND qm.R the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 FOOT_UP d7.L the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 LEG_POP d5.R the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 LEG_POP d6.L the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 ARM_POP d3.R the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 ARM_POP d3.L the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 LEG_POP d3.R the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 LEG_POP d5.L the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 HAND_IN_FACE d6.R the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S06 WRIST_BEND d3.L the dwarfs run downhill 60 to 150 px high, the running arms and boots swing fast; read at 8 fps, clean
+intended S07 WRIST_BEND sw.L he puts the cut lace down and lifts her: read enlarged, the hand reaches her shoulder
+intended S07 ARM_POP d1.L he puts the cut lace down and lifts her: read enlarged, the hand reaches her shoulder
+intended S07 HAND_POP d1.L he puts the cut lace down and lifts her: read enlarged, the hand reaches her shoulder
+intended S08 FOOT_UP d2.R boots under the picture edge or behind the table, not seen
+intended S08 FOOT_UP d5.L boots under the picture edge or behind the table, not seen
+intended S09 WRIST_BEND qu.R the dressing table stands in front of her
+intended S09 LEGLESS qu the dressing table stands in front of her
+intended S10 LEGLESS sw she lies in bed under the blanket in the mirror
+intended S11 HAND_IN_FACE sw.R finger on her own lips: be quiet
+intended S12 WRIST_BEND sw.R the hand rests on her hip, elbow out
+intended S17 FOOT_UP d2.R seen from behind, boots flat on the ground in the drawing; read enlarged
+intended S17 FOOT_UP d5.L seen from behind, boots flat on the ground in the drawing; read enlarged
+intended S17 FOOT_UP d6.R seen from behind, boots flat on the ground in the drawing; read enlarged
+intended S17 FOOT_UP d7.L seen from behind, boots flat on the ground in the drawing; read enlarged
+intended S17 FOOT_UP d3.R seen from behind, boots flat on the ground in the drawing; read enlarged
+intended S17 FOOT_UP d3.L seen from behind, boots flat on the ground in the drawing; read enlarged
+intended S17 FOOT_UP d4.L seen from behind, boots flat on the ground in the drawing; read enlarged
+intended S17 FOOT_UP d4.R seen from behind, boots flat on the ground in the drawing; read enlarged
+intended S17 FOOT_UP d1.L seen from behind, boots flat on the ground in the drawing; read enlarged
+intended S17 FOOT_UP d1.R seen from behind, boots flat on the ground in the drawing; read enlarged
+intended S17 WRIST_BEND sw.L seen from behind, boots flat on the ground in the drawing; read enlarged
+intended S21 LEGLESS qu the window sill is in front of her
+intended S23 LEGLESS qu the window sill is in front of her
+intended S24 LEGLESS br she sits up in the glass coffin
+intended S25 WRIST_BEND d1.L fists closed round her arms from behind
+intended S25 WRIST_BEND d4.R fists closed round her arms from behind
+intended S26 ARM_POP qu.R the shadow dances wildly on purpose; the seven hold their hands before their eyes; the sill of the mirror frame cuts the reflection
+intended S26 HAND_POP qu.R the shadow dances wildly on purpose; the seven hold their hands before their eyes; the sill of the mirror frame cuts the reflection
+intended S26 LEG_POP qu.L the shadow dances wildly on purpose; the seven hold their hands before their eyes; the sill of the mirror frame cuts the reflection
+intended S26 LEG_POP qu.R the shadow dances wildly on purpose; the seven hold their hands before their eyes; the sill of the mirror frame cuts the reflection
+intended S26 ARM_POP qu.L the shadow dances wildly on purpose; the seven hold their hands before their eyes; the sill of the mirror frame cuts the reflection
+intended S26 LEGLESS br the shadow dances wildly on purpose; the seven hold their hands before their eyes; the sill of the mirror frame cuts the reflection
+intended S27 LEGLESS da the girl in the mirror ends at the frame
+intended S08 ARM_SHORT d5.R bent arm at the door bar, hidden behind the old miner's head
+intended S24 ARM_SHORT d5.R both arms straight up under the glass coffin, hand flat on the bottom; looked at enlarged
+intended S24 ARM_SHORT d6.R both arms straight up under the glass coffin, hand flat on the bottom; looked at enlarged
+intended S24 ARM_SHORT d2.R both arms straight up under the glass coffin, hand flat on the bottom; looked at enlarged
+intended S24 ARM_SHORT d4.R both arms straight up under the glass coffin, hand flat on the bottom; looked at enlarged
+intended S24 FOOT_UP d4.R he trips over the root on purpose
+intended S26 ARM_SHORT d4.L turned away, forearm toward us; looked at enlarged
+intended S26 HAND_IN_FACE d7.R the seven hold their hands before their eyes on purpose
+intended S26 HAND_IN_FACE d7.L the seven hold their hands before their eyes on purpose
+intended S26 HAND_IN_FACE d6.R the seven hold their hands before their eyes on purpose
+intended S26 HAND_IN_FACE d6.L the seven hold their hands before their eyes on purpose
+intended S26 HAND_POP qu.L the shadow dances wildly on purpose
+intended S30 HAND_IN_FACE d1.R a lantern man far behind her head, not touching her
+intended S25 WRIST_BEND br.L first moment of the lift: her hand hangs under the heavy tongs at her hip; looked at enlarged
