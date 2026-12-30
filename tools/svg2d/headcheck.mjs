@@ -12,6 +12,9 @@
 //   HEAD_POP   the head origin moves more than 45 px between two samples 1/12 s apart in one shot while the neck base moves less than a third of
 //              that (the head jumps alone)
 //   NECK_POP   the neck base moves more than 60 px between two samples 1/12 s apart in one shot
+//   HEAD_GHOST a head turned away (112 to 146 deg) STANDS there for 4 samples or more: the shared heads fade the face out over that turn, so a
+//              head that stops half way shows a see-through face beside its ear (Bloody Mary, 30 Dec 2026: 4 pictures, no check named it).
+//              Turn it to 112 deg or less (the face is there) or 146 and more (only hair). Heads that log `fade` 0..1 are judged
 // Pop pairs: each head is paired with the same owner's head in the previous sample by nearest neck base (greedy); an owner whose head count differs
 // between the two samples is skipped. A move over half the frame width (540 px) is a planned swap or a hard cut: one NOTE POSE_SWAP line per shot, no WARN.
 // Cuts inside one shot (framings A / B): the board's export CUTS = [seconds], as in limbgate; no pop is measured over them (28 Dec 2026, The Demon
@@ -21,7 +24,7 @@ import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-export const FRAME_W = 1080, SWAP_FRAC = 0.5, NECK_GAP = 0.12, NECK_LONG = 0.8, NECK_SHORT = 0.05, HEAD_TILT = 40, HEAD_POP = 45, NECK_POP = 60, POP_DT = 1 / 12;
+export const FRAME_W = 1080, SWAP_FRAC = 0.5, NECK_GAP = 0.12, NECK_LONG = 0.8, NECK_SHORT = 0.05, HEAD_TILT = 40, HEAD_POP = 45, NECK_POP = 60, GHOST = [0.08, 0.92], GHOST_N = 4, POP_DT = 1 / 12;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
 const f2 = (v) => (Math.round(v * 100) / 100).toString();
 
@@ -33,6 +36,7 @@ export function judge(h) {
     const along = dx * ux + dy * uy, perp = Math.abs(dx * uy - dy * ux), gap = Math.hypot(perp, Math.max(0, -along)) * k;
     if (gap > NECK_GAP * H) out.push({ kind: "NECK_GAP", text: `neck top ${f2(gap)} px from the jaw = ${f2(gap / H)} head heights (limit ${NECK_GAP})`, v: gap / H });
   }
+  if (h.fade > GHOST[0] && h.fade < GHOST[1]) out.push({ kind: "HEAD_GHOST", text: `a face ${Math.round(100 * h.fade)} % see-through stands beside the ear of a head turned away: turn it to 112 deg or less, or 146 and more`, v: h.fade });
   if (H && jaw && neckBase && !h.hidden) {
     const len = dist(neckBase, jaw) * k;
     if (len > NECK_LONG * H) out.push({ kind: "NECK_LONG", text: `neck ${f2(len)} px = ${f2(len / H)} head heights (limit ${NECK_LONG})`, v: len / H });
@@ -107,7 +111,7 @@ export async function headcheck(boardPath, { fps = 12, libs = [], frameW = FRAME
       prev = { t, A };
     }
   }
-  const rows = [...found.values()].sort((a, b) => a.t0 - b.t0 || a.kind.localeCompare(b.kind));
+  const rows = [...found.values()].filter((f) => f.kind !== "HEAD_GHOST" || f.n >= GHOST_N).sort((a, b) => a.t0 - b.t0 || a.kind.localeCompare(b.kind));
   const lines = rows.map((f) => `${f.t0.toFixed(2)}-${f.t1.toFixed(2)} s  WARN ${f.kind}  shot ${f.id}  ${f.owner}  ${f.text}  (${f.n} sample${f.n > 1 ? "s" : ""})`);
   const notes = [...swaps].map(([id, n]) => `${n.t0.toFixed(2)}-${n.t1.toFixed(2)} s  NOTE POSE_SWAP  shot ${id}  ${[...n.owners].join(", ")}  moves up to ${f2(n.v)} px in 1/12 s (over ${SWAP_FRAC} frame width = ${frameW * SWAP_FRAC}): a planned swap or a hard cut inside the shot, not judged as a pop`);
   const drawsHead = /function\s+\w*[hH]ead\w*|\b\w*[hH]ead\w*\s*=\s*(?:async\s*)?(?:\(|function|\w+\s*=>)/;

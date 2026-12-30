@@ -173,7 +173,7 @@ export function head(o) {
   }
   at.chin = skP[10]; at.mouth ??= P([mx0, .3]); at.eyeL ??= P([0, 0]); at.eyeR ??= P([0, 0]); at.nose ??= at.mouth;
   const ncx = keyed([0, -.03, -.08, -.03, 0], a); at.neckTop = P([ncx, .42], -.02); at.neckL = scr(ncx * s - G.neckW, .56); at.neckR = scr(ncx * s + G.neckW, .56);
-  logHead({ owner: o.owner ?? o.who, head: [o.x, o.y], rot: roll, headH: k, headW: .84 * k, jaw: at.neckTop, neckTop: at.neckTop, neckBase: P([ncx, .84], -.05), k: 1, view: a < 60 ? "front" : a < 110 ? "side" : "back", hidden: true });
+  logHead({ owner: o.owner ?? o.who, fade: clamp(sm(112, 146, a)), head: [o.x, o.y], rot: roll, headH: k, headW: .84 * k, jaw: at.neckTop, neckTop: at.neckTop, neckBase: P([ncx, .84], -.05), k: 1, view: a < 60 ? "front" : a < 110 ? "side" : "back", hidden: true });
   let nape = ""; if (a > 100) { const q = sm(100, 125, a), w = G.neckW * 1.08 * q, x0 = -.02, D = [[x0 - w, -.05], [x0 - w, .25], [x0 - w * 1.02, .5], [x0 + w * 1.02, .5], [x0 + w, .25], [x0 + w, -.05]].map((p) => P(p, -.05)); nape = fillP(curve(D, [0, 2, 3, 5]), mix(C.f, C.s, .45)) + fillP(curve([[x0 - w, .1], [x0 + w, .1], [x0 + w, .3], [x0, .36], [x0 - w, .3]].map((p) => P(p, -.05)), [0, 1]), C.s) + [-1, 1].map((g) => brush([[x0 + g * w, .05], [x0 + g * w, .28], [x0 + g * w * 1.02, .5]].map((p) => P(p, -.05)), [1, 1, 1].map((v) => v * lw), INK)).join(""); }
   const E2 = ear(true) + ear(false), body = a > 112 ? (H.mid ?? "") + nape + f + E2 + H.front + (H.top ?? "") : (H.mid ?? "") + (H.far ?? "") + E2 + f + (H.near ?? "") + H.front + (H.top ?? "");
   return { back: H.back ?? "", front: body, at };
