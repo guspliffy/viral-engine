@@ -1,0 +1,727 @@
+{
+"_about": "voice run 1: L<take><line>, 4-6 = other spelling or the line inside a longer one",
+"voices": {
+"N": {
+"cast": "narrator"
+},
+"B": {
+"cast": "boy"
+},
+"L": {
+"cast": "girl"
+},
+"M": {
+"cast": "little-boy"
+},
+"W": {
+"cast": "mother"
+},
+"X": {
+"cast": "mother"
+}
+},
+"lines": [
+[
+"L101",
+"B",
+"Ssh! That's my mom.",
+""
+],
+[
+"L201",
+"B",
+"Ssh! That's my mom.",
+""
+],
+[
+"L301",
+"B",
+"Ssh! That's my mom.",
+""
+],
+[
+"L102",
+"L",
+"Why are you hiding from your mom?",
+""
+],
+[
+"L202",
+"L",
+"Why are you hiding from your mom?",
+""
+],
+[
+"L302",
+"L",
+"Why are you hiding from your mom?",
+""
+],
+[
+"L103",
+"B",
+"Because she drowned me.",
+""
+],
+[
+"L203",
+"B",
+"Because she drowned me.",
+""
+],
+[
+"L303",
+"B",
+"Because she drowned me.",
+""
+],
+[
+"L104",
+"N",
+"Three children under that bridge. Only two of them were breathing.",
+""
+],
+[
+"L204",
+"N",
+"Three children under that bridge. Only two of them were breathing.",
+""
+],
+[
+"L304",
+"N",
+"Three children under that bridge. Only two of them were breathing.",
+""
+],
+[
+"L105",
+"L",
+"Mateo, we're going home.",
+""
+],
+[
+"L205",
+"L",
+"Mateo, we're going home.",
+""
+],
+[
+"L305",
+"L",
+"Mateo, we're going home.",
+""
+],
+[
+"L106",
+"B",
+"She's right up there. Every night she comes for me. Unless she's holding another boy's hand.",
+""
+],
+[
+"L206",
+"B",
+"She's right up there. Every night she comes for me. Unless she's holding another boy's hand.",
+""
+],
+[
+"L306",
+"B",
+"She's right up there. Every night she comes for me. Unless she's holding another boy's hand.",
+""
+],
+[
+"L107",
+"B",
+"If she sees him, she'll take him. Stay. I'll hide you.",
+""
+],
+[
+"L207",
+"B",
+"If she sees him, she'll take him. Stay. I'll hide you.",
+""
+],
+[
+"L307",
+"B",
+"If she sees him, she'll take him. Stay. I'll hide you.",
+""
+],
+[
+"L108",
+"N",
+"The river was so loud, they couldn't hear her words. Only the crying.",
+""
+],
+[
+"L208",
+"N",
+"The river was so loud, they couldn't hear her words. Only the crying.",
+""
+],
+[
+"L308",
+"N",
+"The river was so loud, they couldn't hear her words. Only the crying.",
+""
+],
+[
+"L109",
+"M",
+"She sounds like Mama.",
+""
+],
+[
+"L209",
+"M",
+"She sounds like Mama.",
+""
+],
+[
+"L309",
+"M",
+"She sounds like Mama.",
+""
+],
+[
+"L110",
+"B",
+"She always does.",
+""
+],
+[
+"L210",
+"B",
+"She always does.",
+""
+],
+[
+"L310",
+"B",
+"She always does.",
+""
+],
+[
+"L111",
+"N",
+"Then a hand came down through the planks.",
+""
+],
+[
+"L211",
+"N",
+"Then a hand came down through the planks.",
+""
+],
+[
+"L311",
+"N",
+"Then a hand came down through the planks.",
+""
+],
+[
+"L112",
+"N",
+"Mateo was five. He wanted to take it. Lucía held him back.",
+""
+],
+[
+"L212",
+"N",
+"Mateo was five. He wanted to take it. Lucía held him back.",
+""
+],
+[
+"L312",
+"N",
+"Mateo was five. He wanted to take it. Lucía held him back.",
+""
+],
+[
+"L113",
+"N",
+"The hand found nobody. It dropped something, and was gone.",
+""
+],
+[
+"L213",
+"N",
+"The hand found nobody. It dropped something, and was gone.",
+""
+],
+[
+"L313",
+"N",
+"The hand found nobody. It dropped something, and was gone.",
+""
+],
+[
+"L114",
+"L",
+"She's getting quieter.",
+""
+],
+[
+"L214",
+"L",
+"She's getting quieter.",
+""
+],
+[
+"L314",
+"L",
+"She's getting quieter.",
+""
+],
+[
+"L115",
+"N",
+"And every child in Mexico knows what that means. The quieter La Llorona cries, the closer she is.",
+""
+],
+[
+"L215",
+"N",
+"And every child in Mexico knows what that means. The quieter La Llorona cries, the closer she is.",
+""
+],
+[
+"L315",
+"N",
+"And every child in Mexico knows what that means. The quieter La Llorona cries, the closer she is.",
+""
+],
+[
+"L116",
+"N",
+"So Lucía held Mateo's mouth shut. He was trying to tell her something. She pressed harder.",
+""
+],
+[
+"L216",
+"N",
+"So Lucía held Mateo's mouth shut. He was trying to tell her something. She pressed harder.",
+""
+],
+[
+"L316",
+"N",
+"So Lucía held Mateo's mouth shut. He was trying to tell her something. She pressed harder.",
+""
+],
+[
+"L117",
+"N",
+"Quieter. Quieter. Then nothing.",
+""
+],
+[
+"L217",
+"N",
+"Quieter. Quieter. Then nothing.",
+""
+],
+[
+"L317",
+"N",
+"Quieter. Quieter. Then nothing.",
+""
+],
+[
+"L118",
+"N",
+"Then Lucía saw what the hand had dropped. A little yellow jacket.",
+""
+],
+[
+"L218",
+"N",
+"Then Lucía saw what the hand had dropped. A little yellow jacket.",
+""
+],
+[
+"L318",
+"N",
+"Then Lucía saw what the hand had dropped. A little yellow jacket.",
+""
+],
+[
+"L119",
+"N",
+"In the collar, in their mother's handwriting: Mateo.",
+""
+],
+[
+"L219",
+"N",
+"In the collar, in their mother's handwriting: Mateo.",
+""
+],
+[
+"L319",
+"N",
+"In the collar, in their mother's handwriting: Mateo.",
+""
+],
+[
+"L120",
+"M",
+"I tried to tell you. That was Mama.",
+""
+],
+[
+"L220",
+"M",
+"I tried to tell you. That was Mama.",
+""
+],
+[
+"L320",
+"M",
+"I tried to tell you. That was Mama.",
+""
+],
+[
+"L121",
+"L",
+"Mama! Come back! We're down here!",
+""
+],
+[
+"L221",
+"L",
+"Mama! Come back! We're down here!",
+""
+],
+[
+"L321",
+"L",
+"Mama! Come back! We're down here!",
+""
+],
+[
+"L122",
+"N",
+"And somebody came back. No crying. Even the river was silent.",
+""
+],
+[
+"L222",
+"N",
+"And somebody came back. No crying. Even the river was silent.",
+""
+],
+[
+"L322",
+"N",
+"And somebody came back. No crying. Even the river was silent.",
+""
+],
+[
+"L123",
+"N",
+"The hand came down again.",
+""
+],
+[
+"L223",
+"N",
+"The hand came down again.",
+""
+],
+[
+"L323",
+"N",
+"The hand came down again.",
+""
+],
+[
+"L124",
+"X",
+"Mateo. You forgot your jacket. Give me your hand.",
+""
+],
+[
+"L224",
+"X",
+"Mateo. You forgot your jacket. Give me your hand.",
+""
+],
+[
+"L324",
+"X",
+"Mateo. You forgot your jacket. Give me your hand.",
+""
+],
+[
+"L125",
+"M",
+"Lucía... that's not Mama.",
+""
+],
+[
+"L225",
+"M",
+"Lucía... that's not Mama.",
+""
+],
+[
+"L325",
+"M",
+"Lucía... that's not Mama.",
+""
+],
+[
+"L126",
+"L",
+"Of course it is. Take it!",
+""
+],
+[
+"L226",
+"L",
+"Of course it is. Take it!",
+""
+],
+[
+"L326",
+"L",
+"Of course it is. Take it!",
+""
+],
+[
+"L127",
+"N",
+"So Mateo did what his big sister told him. He took it.",
+""
+],
+[
+"L227",
+"N",
+"So Mateo did what his big sister told him. He took it.",
+""
+],
+[
+"L327",
+"N",
+"So Mateo did what his big sister told him. He took it.",
+""
+],
+[
+"L128",
+"N",
+"And then, far down the river:",
+""
+],
+[
+"L228",
+"N",
+"And then, far down the river:",
+""
+],
+[
+"L328",
+"N",
+"And then, far down the river:",
+""
+],
+[
+"L129",
+"W",
+"Lucía! Mateo! Where are you?",
+""
+],
+[
+"L229",
+"W",
+"Lucía! Mateo! Where are you?",
+""
+],
+[
+"L329",
+"W",
+"Lucía! Mateo! Where are you?",
+""
+],
+[
+"L130",
+"B",
+"That one's your mom. This one's mine.",
+""
+],
+[
+"L230",
+"B",
+"That one's your mom. This one's mine.",
+""
+],
+[
+"L330",
+"B",
+"That one's your mom. This one's mine.",
+""
+],
+[
+"L401",
+"B",
+"Shhh! That's my mom.",
+""
+],
+[
+"L501",
+"B",
+"Shh. Be quiet. That's my mom.",
+""
+],
+[
+"L601",
+"B",
+"Shush! That's my mom.",
+""
+],
+[
+"L403",
+"B",
+"Because she drowned me.",
+""
+],
+[
+"L410",
+"B",
+"She always does. Every night.",
+""
+],
+[
+"L406",
+"B",
+"She's right up there. Every night, she comes for me. Unless she's holding another boy's hand.",
+""
+],
+[
+"L414",
+"L",
+"Listen, Mateo. She's getting quieter.",
+""
+],
+[
+"L514",
+"L",
+"She's getting quieter! Mateo, listen.",
+""
+],
+[
+"L415",
+"N",
+"And every child in Mexico knows what that means. The quieter La Yorona cries, the closer she is.",
+""
+],
+[
+"L515",
+"N",
+"And every child in Mexico knows what that means. The quieter La Yoh-roh-nah cries, the closer she is.",
+""
+],
+[
+"L615",
+"N",
+"And every child in Mexico knows what that means. The quieter Lah Yorohna cries, the closer she is.",
+""
+],
+[
+"L417",
+"N",
+"Quieter... Quieter... Then, nothing.",
+""
+],
+[
+"L517",
+"N",
+"It got quieter. Quieter. Then nothing.",
+""
+],
+[
+"L419",
+"N",
+"In the collar, in their mother's handwriting: Mateo. That was the name.",
+""
+],
+[
+"L421",
+"L",
+"Mama! Mama, come back! We're down here!",
+""
+],
+[
+"L521",
+"L",
+"Mama! Come back! We're down here! Mama!",
+""
+],
+[
+"L424",
+"X",
+"Mateo. You forgot your jacket. Give me your hand.",
+""
+],
+[
+"L524",
+"X",
+"Mateo... You forgot your jacket, sweetheart. Give me your hand.",
+""
+],
+[
+"L425",
+"M",
+"Lucia... that's not Mama.",
+""
+],
+[
+"L525",
+"M",
+"Lucía, that's not Mama.",
+""
+],
+[
+"L426",
+"L",
+"Of course it is! Take it!",
+""
+],
+[
+"L526",
+"L",
+"Of course it is. Go on. Take it!",
+""
+],
+[
+"L427",
+"N",
+"So Mateo did what his big sister told him. He took it.",
+""
+],
+[
+"L429",
+"W",
+"Lucia! Mateo! Where are you?",
+""
+],
+[
+"L529",
+"W",
+"Lucía! Mateo! Where are you? Lucía!",
+""
+],
+[
+"L430",
+"B",
+"That one's your mom. This one's mine.",
+""
+],
+[
+"L530",
+"B",
+"That one is your mom. This one is mine.",
+""
+]
+]
+}

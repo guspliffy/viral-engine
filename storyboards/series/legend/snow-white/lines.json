@@ -1,0 +1,267 @@
+{
+ "_about": "Snow White (Grimm, first printed version 1812), version n, LOCKED 29 Dec 2026 22:40 Berlin. Order = order in this list. Fourth field empty on purpose: style text spoils the voice. O = the queen behind a wax face; Q = her own voice ('Not anymore.' is Q on purpose: her real voice slips out). I = the mirror, W = Snow White grown up, G = her daughter.",
+ "shot_of_line": {
+  "L01": 1,
+  "L02": 2,
+  "L03": 3,
+  "L04": 4,
+  "L05": 6,
+  "L06": 7,
+  "L07": 7,
+  "L08": 8,
+  "L09": 9,
+  "L10": 10,
+  "L11": 11,
+  "L12": 12,
+  "L13": 13,
+  "L14": 14,
+  "L15": 14,
+  "L16": 16,
+  "L17": 16,
+  "L18": 17,
+  "L19": 18,
+  "L20": 19,
+  "L21": 21,
+  "L22": 21,
+  "L23": 22,
+  "L24": 22,
+  "L25": 24,
+  "L26": 25,
+  "L27": 26,
+  "L28": 27,
+  "L29": 28,
+  "L30": 29
+ },
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "S": {
+   "cast": "girl"
+  },
+  "O": {
+   "cast": "grandma"
+  },
+  "Q": {
+   "cast": "dark-woman"
+  },
+  "D": {
+   "cast": "grandpa"
+  },
+  "I": {
+   "cast": "woman"
+  },
+  "G": {
+   "cast": "little-girl"
+  },
+  "W": {
+   "cast": "young-woman"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Snow White let her killer in.",
+   ""
+  ],
+  [
+   "L02",
+   "N",
+   "Three times.",
+   ""
+  ],
+  [
+   "L03",
+   "O",
+   "Breathe out, my treasure.",
+   ""
+  ],
+  [
+   "L04",
+   "S",
+   "Your hands are so soft.",
+   ""
+  ],
+  [
+   "L05",
+   "N",
+   "The seven dwarfs came just in time.",
+   ""
+  ],
+  [
+   "L06",
+   "D",
+   "Who did this?",
+   ""
+  ],
+  [
+   "L07",
+   "S",
+   "Nobody.",
+   ""
+  ],
+  [
+   "L08",
+   "D",
+   "Don't open that door again. Promise me.",
+   ""
+  ],
+  [
+   "L09",
+   "Q",
+   "Who is the most beautiful?",
+   ""
+  ],
+  [
+   "L10",
+   "I",
+   "You were. Now it's Snow White.",
+   ""
+  ],
+  [
+   "L11",
+   "N",
+   "The next evening, her guard fell asleep. Snow White didn't wake him.",
+   ""
+  ],
+  [
+   "L12",
+   "N",
+   "She was expecting someone.",
+   ""
+  ],
+  [
+   "L13",
+   "S",
+   "I'm not allowed to open.",
+   ""
+  ],
+  [
+   "L14",
+   "S",
+   "Do you have a little girl?",
+   ""
+  ],
+  [
+   "L15",
+   "Q",
+   "Not anymore.",
+   ""
+  ],
+  [
+   "L16",
+   "D",
+   "Poison! Why do you keep letting her in?",
+   ""
+  ],
+  [
+   "L17",
+   "S",
+   "She was so gentle with my hair.",
+   ""
+  ],
+  [
+   "L18",
+   "N",
+   "So they nailed up the window. Snow White pulled out the nails.",
+   ""
+  ],
+  [
+   "L19",
+   "O",
+   "The white half for me. The red half for you.",
+   ""
+  ],
+  [
+   "L20",
+   "S",
+   "You always gave me the red half, Mama.",
+   ""
+  ],
+  [
+   "L21",
+   "Q",
+   "You knew?",
+   ""
+  ],
+  [
+   "L22",
+   "S",
+   "The whole time. I thought you'd come to take me home.",
+   ""
+  ],
+  [
+   "L23",
+   "S",
+   "If I eat it, can I come home?",
+   ""
+  ],
+  [
+   "L24",
+   "Q",
+   "Yes, my treasure.",
+   ""
+  ],
+  [
+   "L25",
+   "N",
+   "For years, nobody came to take her home. So the dwarfs carried her.",
+   ""
+  ],
+  [
+   "L31",
+   "N",
+   "One of them stumbled, and the apple fell out of her throat.",
+   ""
+  ],
+  [
+   "L32",
+   "N",
+   "This time, Mama let her killer in.",
+   ""
+  ],
+  [
+   "L33",
+   "W",
+   "You said I could come home.",
+   ""
+  ],
+  [
+   "L26",
+   "W",
+   "Put these shoes on, Mama.",
+   ""
+  ],
+  [
+   "L27",
+   "N",
+   "In the first version, from 1812, it was her own mother. She danced in those shoes until she died.",
+   ""
+  ],
+  [
+   "L34",
+   "N",
+   "Now the castle was Snow White's. And so was the mirror.",
+   ""
+  ],
+  [
+   "L28",
+   "I",
+   "You were. Now it's your daughter.",
+   ""
+  ],
+  [
+   "L29",
+   "G",
+   "Mama? That's too tight.",
+   ""
+  ],
+  [
+   "L30",
+   "W",
+   "Breathe out, my treasure.",
+   ""
+  ]
+ ]
+}

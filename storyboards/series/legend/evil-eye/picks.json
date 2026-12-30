@@ -1,0 +1,7 @@
+{
+ "_": "take per line, chosen with qa/voicenatural.py + the silence round it (qa/pickvoices.py --show), 30 Dec 2026. mother-2-loud (H takes) not used: 347 Hz against 190, another woman to the ear.",
+ "L01": "L301", "L02": "L102", "L03": ["L603", [0.94, 1.56]], "L04": "L104", "L05": "L105", "L06": "L106", "L07": "L207", "L08": "L308", "L09": "L109", "L10": "L210",
+ "L11": "L211", "L12": "L312", "L13": ["L513", [0.74, 1.66]], "L14": "L114", "L15": "L215", "L16": ["L516", [1.53, 4.60]], "L17": ["L517", [1.18, 2.84]], "L18": "L118", "L19": "L219", "L20": "L220",
+ "L21": "L221", "L22": ["L622", [1.39, 2.82]], "L23": "L223", "L24": ["L624", [1.98, 4.68]], "L25": "L125", "L26": ["L526", [1.30, 2.74]], "L27": "L127", "L28": "L228", "L29": "L229", "L30": "L330",
+ "L31": ["L731", [0.66, 1.43, "atempo 0.88, padded to 0.97 s: the first pick jumped to 250 Hz between lines at 180-200 Hz"]], "L32": "L632"
+}
