@@ -5,14 +5,14 @@ import json, os, wave, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../..")
 SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-legend/evil-eye/vo"; OUT = ROOT + "/out/legend-ee/vo"; os.makedirs(OUT, exist_ok=True)
-GAP = {"L19": [.5, .5], "L32": [.5, .5], "L17": [.3], "L18": [.3, .45], "L29": [.35, .5, .3]}
+GAP = {"L08": [.55], "L19": [.7, .5], "L32": [.75, .5], "L17": [.3], "L18": [.3, .45], "L29": [.35, .5, .3]}
 # shot: (n, view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, d) | ("line", line, d) | ("after", line, s))])
 S = [
  (1, "CRADLE", "gold", 4.2, .75, [("L01", .1), ("L02", .28)], [("A", 0), ("B", ("line", "L02", -.12)), ("C", ("after", "L02", -.3))]),
  (2, "SNATCH", "hard", 6.0, .35, [("L03", .35), ("L04", .22), ("L05", .3)], [("A", 0), ("B", ("line", "L04", -.1)), ("C", ("word", "L04", 3, -.1)), ("D", ("line", "L05", -.12))]),
  (3, "LIDS", "hard", 3.6, .45, [("L06", .3)], [("A", 0), ("B", ("word", "L06", 4, -.12))]),
  (4, "SKIRTS", "hard", 4.4, .75, [("L07", .25)], [("A", 0), ("B", ("word", "L07", 6, -.1))]),
- (5, "EGG", "hard", 4.4, .6, [("L08", .25)], [("A", 0), ("B", ("word", "L08", 7, -.1)), ("C", ("word", "L08", 10, -.45))]),
+ (5, "EGG", "hard", 4.4, .6, [("L08", .25)], [("A", 0), ("B", ("word", "L08", 7, -.1)), ("C", ("word", "L08", 9, -.38))]),
  (6, "TOUCH", "door", 6.0, .5, [("L09", .15), ("L10", .15)], [("A", 0), ("B", ("line", "L10", -.05)), ("C", ("word", "L10", 4, -.08)), ("D", ("word", "L10", 7, -.08)), ("E", ("word", "L10", 10, -.1))]),
  (7, "LANTERN", "door", 3.6, 1.0, [("L11", .2)], [("A", 0), ("B", ("word", "L11", 4, -.15))]),
  (8, "HOLDMY", "walk", 5.4, .95, [("L12", .25), ("L13", .2)], [("A", 0), ("B", ("line", "L13", -.2)), ("C", ("after", "L13", -.15))]),
