@@ -27,10 +27,10 @@ wave. **All shots + sound in ONE wave** on one clock (`make-timing.py`); look 1 
 `lib/mouthtime.mjs`. `svg2d/film.mjs`: one design check judges it in motion. Slice builders only for a stock cast (`BRIEF.md`).
 
 **3 + 4. ONE check pass and ONE fix pass, in one run.** `svg2d/quickdraft.mjs` (motion) and gates (`limbgate`,
-`headcheck`, `framecheck`, `gapcheck`, `armcheck`) run on the whole board. The director reads the film at 4 fps
+`headcheck`, `framecheck`, `gapcheck`, `armcheck`, `emptycheck`) on the whole board. The director reads it at 4 fps
 (`film.mjs`), and ENLARGED (`--w 290`) at every shot with a limb finding or two people close together:
 trace each arm to the fingertip, each foot to the ground. A new agent watches
-the film (`STRANGER-CHECK.md`, part 2). **Gemini listens, looks** (`tools/filmcheck/README.md`).
+it (`STRANGER-CHECK.md`, part 2). **Gemini listens, looks** (`tools/filmcheck/README.md`).
 Only the director writes `intended` in `.limb-warns.txt`, after a look. Items + how
 go into `fix/FRAME-CHECK.md`; one fresh `creative-director` (`stage: fix`) adds the fast moves (12 fps), fixes all, proves the gates. Look at
 the changes, then look 2 of the opening check; a left-over: hidden or on the

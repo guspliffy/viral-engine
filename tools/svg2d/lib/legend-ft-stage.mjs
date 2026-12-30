@@ -1,0 +1,23 @@
+// Frau Trude: small helpers for the scenes. Opus 5.6, 30 Dec 2026.
+import { lerp, clamp, ss, cam, pl, sp, fill, br, line, soft, mix, T, hash, R1, R2, INK, glow } from "./legend-ft-ink.mjs"; import * as S from "./legend-ft-set.mjs";
+// the hand-held camera: from and to = [x, y, zoom, roll]; it always travels and breathes a little
+export const mv = (x, a, b, inner, o = {}) => { const u = o.u ?? (o.ease ? ss(x.fu) : x.fu), t = x.t0 + x.s, k = o.k ?? 1, q = (i, d) => lerp(a[i] ?? d, b[i] ?? d, u); return cam(q(0, 540) + k * (6 * Math.sin(t * 1.3) + 3 * Math.sin(t * 2.9)) / q(2, 1), q(1, 960) + k * (6 * Math.sin(t * 1.7 + 1) + 3 * Math.sin(t * 3.3)) / q(2, 1), q(2, 1), inner, q(3, 0) + k * .28 * Math.sin(t * 1.1)); };
+// the kitchen behind the people: c = [x, y, zoom] = the place in the room that stands in the middle of the picture
+export const bg = (t, c, o = {}, l = {}) => { const [cx, cy, z] = c, m = 1.22, v = [cx - 540 * m / z, cy - 960 * m / z, cx + 540 * m / z, cy + 960 * m / z], r = `<g transform="translate(540 960) scale(${R2(z * 100) / 100}) translate(${R1(-cx)} ${R1(-cy)})">${S.room({ t, view: v, ...o })}</g>`; return (o.blur ? soft(r, o.blur) : r) + (l === null ? "" : S.light({ t, fire: o.fire ?? 1, x: 540 + (580 - cx) * z, y: 960 + (1080 - cy) * z, r: 900 * Math.max(1, z * .8), r0: 420, r1: 1500, dark: .42, ...l })); };
+export const at = (c, p) => [540 + (p[0] - c[0]) * c[2], 960 + (p[1] - c[1]) * c[2]];
+export const veil = (c, a) => (a <= .01 ? "" : `<rect x="-600" y="-600" width="2300" height="3200" fill="${c}" opacity="${R2(a)}"/>`);
+export const pulse = (t, a, d = .3) => (t < a || t > a + d ? 0 : Math.sin(Math.PI * (t - a) / d));
+export const go = (t, a, d = .4) => ss(clamp((t - a) / d));
+export const thru = (t, ...K) => { if (t <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (t <= K[i][0]) { const u = ss((t - K[i - 1][0]) / (K[i][0] - K[i - 1][0])), a = K[i - 1][1], b = K[i][1]; return Array.isArray(a) ? a.map((v, j) => lerp(v, b[j], u)) : lerp(a, b, u); } return K[K.length - 1][1]; };
+export const blinkAt = (t, ...A) => Math.max(0, ...A.map((a) => pulse(t, a, .16)));
+// a drop on hot skin: u = seconds since it hit. It dances, breaks up, steam goes up
+export function hiss(x, y, s, u) {
+  if (u < 0) return ""; const w = T("#e6f4ff", 1), st = "#fbf4ea"; let q = "", v = clamp(u / 1.5), d = clamp(u / .75);
+  // thin wisps that climb and curl, not balls: it must read as steam at first sight
+  for (let i = 0; i < 6; i++) { const z = clamp(v * 2.1 - i * .1), fo = 1 - clamp((v - .55) / .45); if (z <= 0 || fo <= 0) continue; const x0 = x + (i - 2.5) * 34 * s, H = (300 + 210 * hash(i * 3)) * s * z, A = [], B = []; for (let j = 0; j <= 14; j++) { const q0 = j / 14, X = x0 + ((i - 2.5) * 26 * s * q0 + Math.sin(q0 * 7 + i * 1.7 - u * 5) * 34 * s * q0) * z, Y = y - 6 * s - H * q0, w0 = (7 + 26 * q0 * z) * s * Math.sin(Math.PI * Math.min(1, .12 + q0 * .88)) + s; A.push([X - w0, Y]); B.push([X + w0, Y]); } q += `<g opacity="${R2(.82 * fo)}">` + fill(sp([...A, ...B.reverse()]), st) + `</g>`; }
+  let b = ""; if (d < 1) for (let i = 0; i < 11; i++) { const g = i % 2 ? 1 : -1, sp0 = 60 + 190 * hash(i * 7), hop = Math.abs(Math.sin(u * (17 + 9 * hash(i)) + i)), X = x + g * sp0 * s * d ** .7, Y = y - (10 + 70 * hash(i * 3)) * s * hop * (1 - d * .5), r = (15 * (1 - d) + 3) * s * (.6 + .7 * hash(i * 5)); b += `<ellipse cx="${R1(X)}" cy="${R1(Y)}" rx="${R1(r * 1.15)}" ry="${R1(r)}" fill="${w}" stroke="${INK}" stroke-width="${R1(2.2 * s)}"/><circle cx="${R1(X - r * .3)}" cy="${R1(Y - r * .3)}" r="${R1(r * .28)}" fill="#ffffff"/>`; }
+  return (d < 1 ? glow(x, y, 210 * s, "#ff9a3a", .8 * (1 - d)) : "") + soft(q, 3.4 * s) + b;
+}
+export const bead = (x, y, s, l = 0) => { const c = T("#cfe8fb", 1); return fill(sp([[x, y - (34 + 40 * l) * s], [x - 15 * s, y - 4 * s], [x - 13 * s, y + 13 * s], [x, y + 20 * s], [x + 13 * s, y + 13 * s], [x + 15 * s, y - 4 * s]]), c) + line(sp([[x, y - (34 + 40 * l) * s], [x - 15 * s, y - 4 * s], [x - 13 * s, y + 13 * s], [x, y + 20 * s], [x + 13 * s, y + 13 * s], [x + 15 * s, y - 4 * s]]), 3.4 * s) + `<ellipse cx="${R1(x - 5 * s)}" cy="${R1(y + 3 * s)}" rx="${R1(3.4 * s)}" ry="${R1(6 * s)}" fill="#ffffff"/>`; };
+export const steam = (x, y, w, h, t, a = .6, n = 14) => { const st = T("#eef2f6", 1); let q = ""; for (let i = 0; i < n; i++) { const z = (t * (.35 + .3 * hash(i)) + hash(i * 7)) % 1, X = x + (hash(i * 3) - .5) * w * (.6 + z) + 30 * Math.sin(z * 5 + i), Y = y - h * z, r = (.12 + .22 * z) * w; q += `<ellipse cx="${R1(X)}" cy="${R1(Y)}" rx="${R1(r)}" ry="${R1(r * .8)}" fill="${st}" opacity="${R2(a * Math.sin(Math.PI * z))}"/>`; } return soft(q, w * .05); };
+void br; void pl; void mix;
