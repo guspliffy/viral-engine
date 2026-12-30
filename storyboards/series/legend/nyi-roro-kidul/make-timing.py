@@ -18,7 +18,7 @@ S = [
  (8, "CLOSES", "amber", 2.8, .6, [("L09", .15)], [("A", 0), ("B", ("word", "L09", 3, -.1))]),
  (9, "HEM", "under", 4.4, .6, [("L10", .5)], [("A", 0), ("B", ("word", "L10", 3, -.15))]),
  (10, "WHATIS", "amber", 4.0, .5, [("L11", .45), ("L12", .75)], [("A", 0), ("B", ("line", "L12", -.15))]),
- (11, "BOY", "sand", 7.0, .85, [("L13", .3)], [("A", 0), ("B", ("word", "L13", 3, -.06)), ("C", ("word", "L13", 9, -.06)), ("D", ("word", "L13", 13, -.1))]),
+ (11, "BOY", "sand", 4.6, .45, [("L13", .3)], [("A", 0), ("B", ("word", "L13", 3, -.06)), ("C", ("word", "L13", 9, -.06)), ("D", ("word", "L13", 13, -.1))]),
  (12, "PROMISE", "amber", 3.8, .45, [("L14", .4), ("L15", .5)], [("A", 0), ("B", ("line", "L15", -.12))]),
  (13, "DEAD", "glass", 5.2, .9, [("L16", .9)], [("A", 0), ("B", ("word", "L16", 7, -.1))]),
  (14, "EMPTY", "glass", 4.2, 2.6, [("L17", .55)], [("A", 0), ("B", ("after", "L17", .12))]),
@@ -95,7 +95,7 @@ T0 = {q["shot"]: q["t0"] for q in sh}; T1 = {q["shot"]: q["t1"] for q in sh}; f0
 # CUES: one list for picture and sound (board seconds)
 fr = f0; A = lambda n: T0[n]; we = lambda i, n: L[i]["words"][n][2]
 cues = dict(still=[[A(1), wd("L01", 0) + .1], [wd("L06", 0) - .5, vo("L06") + .1], [wd("L17", 0) - .5, vo("L17") + .1], [wd("L24", 0) - .55, vo("L24") + .15]], tear2=A(2) + .35, hair3=A(3) + .4, pull3=fr(3, "B") + .55, reach4=A(4) + .25, run4=[fr(4, "B"), fr(4, "C")], catch4=fr(4, "C") + .3, break5=fr(5, "B") + .25, up6=A(6), strain6=vo("L07") - .15, loose6=fr(6, "B"), stroke7=[A(7) + .5, T1[7] - .3], tug8=A(8) + .55, close8=fr(8, "B") + .35, hem9=A(9) + .3, lift10=A(10) + .1, hide10=vo("L11") + .15, turn10=fr(10, "B") + .3,
- look11=A(11), boy11=fr(11, "B"), shirt11=fr(11, "C"), drip11=[fr(11, "B") + .4, fr(11, "B") + 1.3, fr(11, "D") + .5, fr(11, "D") + 1.4, fr(11, "D") + 2.3], wrists12=A(12) + .2, point12=fr(12, "B") + .15, rise13=A(13), step13=fr(13, "B") + .15, under14=fr(14, "B") + .25, aside14=fr(14, "B") + .95, bite15=A(15) + .15, stitch15=[A(15) + .5, T1[15]], grab15=wd("L18", 0) - .1, sea16=A(16), shove16=A(16) + 1.0, tear16=[fr(16, "B"), T1[16]], snap17=A(17) + .22, sink17=A(17) + .5, cough17=fr(17, "B") + .1, turn17=fr(17, "C") + .1,
+ look11=A(11), boy11=fr(11, "B"), shirt11=fr(11, "C"), drip11=[fr(11, "B") + .4, fr(11, "B") + 1.3, fr(11, "D") + .5, fr(11, "D") + 1.4], wrists12=A(12) + .2, point12=fr(12, "B") + .15, rise13=A(13), step13=fr(13, "B") + .15, under14=fr(14, "B") + .25, aside14=fr(14, "B") + .95, bite15=A(15) + .15, stitch15=[A(15) + .5, T1[15]], grab15=wd("L18", 0) - .1, sea16=A(16), shove16=A(16) + 1.0, tear16=[fr(16, "B"), T1[16]], snap17=A(17) + .22, sink17=A(17) + .5, cough17=fr(17, "B") + .1, turn17=fr(17, "C") + .1,
  grey18=fr(18, "B"), cough18=fr(18, "B") + .3, run18=fr(18, "C") + .1, stop18=fr(18, "C") + .95, press19=A(19) + .35, nowords20=A(20), close20=[round(fr(20, "B") + .25 + .36 * i, 3) for i in range(4)], kneel21=A(21) + .15, breath21=fr(21, "B") + .35, fist21=fr(21, "B") + 1.15, hug22=A(22) + .1, breath23=A(23) + .35, joy23=fr(23, "B") + .3, open24=A(24) + .15, back24=fr(24, "B") + .2, lift24=fr(24, "B") + 1.35, see25=A(25) + .45, pull25=[A(25) + 1.0, fr(25, "B") + .7], wave26=A(26), arms26=A(26) + .3)
 rd = lambda v: [rd(x) for x in v] if isinstance(v, list) else round(v, 3)
 cues = {k: rd(v) for k, v in cues.items()}

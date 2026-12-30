@@ -34,7 +34,7 @@ function dressed(o, q) {
     top: { c, marks: (r) => { const { S, n, k, w, cam } = r; return deep(c, S, cam, n) + [-1, 1].map((g) => foldOn(S, g * 58, n * .72, g * 30, n * .1, .05 * k * z, w, c, ltOf(cam), { light: 1 }) + foldOn(S, g * 22, n * .5, g * 12, n * .02, .045 * k * z, w, c, ltOf(cam))).join("") + round(S, n * .965, dk, w * .7); } },
     skirt: { rings: scale(skirtOf([[0, .37, .31], [.12, .43, .36], [.35, .5, .42], [.65, .58, .49], [1, .68, .58]], 12), z, W), c, marks: (r) => shadow(r.Q, r.cam, 0, r.m, c.d, .45) + falls(r.Q, r.m, r.k, r.w, c, [[-8, .04, 1, 8], [18, .1, 1, 7], [-36, .05, 1, 8], [44, .08, 1, 7], [68, .05, 1, 8], [-66, .06, 1, 8], [96], [-98], [128], [-130], [160], [-164]]) + round(r.Q, r.m * .955, dk, r.w * .7) },
     seamArt: seamFold(c), collar: (r) => ({ front: roundCollar(r, c, { y: .0 * z, h: .05 * z }) }),
-    arm: { widths: sc([.17, .185, .19, .15], z), cloth: () => c, cuff: .07 * z, ...plainSleeve(c) }, leg: { top: { h: prop.hip + .1 * z, w: .28 * z, d: .24 * z }, r: [.15 * z, .112 * z, .082 * z], hem: .99 }, foot: bareFoot(z, .135, .16, SK), bareLegs: true, legOver: ankle(SK), legC: { f: SK.f, d: SK.s }, head: headOf(q.who),
+    arm: { soft: true, widths: sc([.17, .185, .19, .15], z), cloth: () => c, cuff: .07 * z, ...plainSleeve(c) }, leg: { top: { h: prop.hip + .1 * z, w: .28 * z, d: .24 * z }, r: [.15 * z, .112 * z, .082 * z], hem: .99 }, foot: bareFoot(z, .135, .16, SK), bareLegs: true, legOver: ankle(SK), legC: { f: SK.f, d: SK.s }, head: headOf(q.who),
   })), { who: q.who, wears: q.who });
 }
 // ---------- Mama: kebaya over a batik wrap
@@ -45,7 +45,7 @@ function mother(o, q) {
     top: { c, marks: (r) => { const { S, n, k, w, cam } = r; return deep(c, S, cam, n) + [-1, 1].map((g) => foldOn(S, g * 60, n * .74, g * 34, n * .12, .055 * k * z, w, c, ltOf(cam), { light: 1 }) + foldOn(S, g * 26, n * .46, g * 15, n * .03, .05 * k * z, w, c, ltOf(cam))).join("") + vNeck(r, NECK) + vline(S, 0, 0, n * .7, dk, w * .9) + btn(S, 3, [n * .56, n * .4, n * .22], c.l, k * .028, w * .5); } },
     skirt: { rings: scale(skirtOf([[0, .4, .33], [.1, .5, .42], [.25, .53, .44], [.6, .5, .42], [1, .5, .43]], 12), z, W), c: sa, marks: (r) => (q.sa ? "" : batikOn(r, sa, z)) + shadow(r.Q, r.cam, 0, r.m, sa.d, .5) + falls(r.Q, r.m, r.k, r.w, sa, [[-28, .1, 1, 8], [40, .2, 1, 7], [80], [-80], [120], [-130]]), over: (r) => peplum(r, c, z) },
     collar: (r) => ({ front: throat(r, { w: 24, skin: SK, up: .12 * z }) }),
-    arm: { widths: sc([.2, .2, .185, .145], z), cloth: () => c, cuff: .07 * z, ...plainSleeve(c) }, leg: { top: { h: prop.hip + .1 * z, w: .3 * z, d: .26 * z }, r: [.16 * z, .12 * z, .088 * z], hem: .99 }, foot: bareFoot(z, .14, .165, SK), bareLegs: true, legOver: ankle(SK), legC: { f: SK.f, d: SK.s }, head: headOf(q.who),
+    arm: { soft: true, widths: sc([.2, .2, .185, .145], z), cloth: () => c, cuff: .07 * z, ...plainSleeve(c) }, leg: { top: { h: prop.hip + .1 * z, w: .3 * z, d: .26 * z }, r: [.16 * z, .12 * z, .088 * z], hem: .99 }, foot: bareFoot(z, .14, .165, SK), bareLegs: true, legOver: ankle(SK), legC: { f: SK.f, d: SK.s }, head: headOf(q.who),
   })), { who: q.who, wears: q.who });
 }
 // the blouse hangs over the hips: a strip of its cloth over the top of the wrap
@@ -59,7 +59,7 @@ function boy(o, q) {
     top: { c, marks: (r) => { const { S, n, k, w, cam } = r; return deep(c, S, cam, n) + vNeck(r, NECK) + vline(S, 0, n * .02, n * .72, dk, w * .7) + [-1, 1].map((g) => foldOn(S, g * 30, n * .55, g * 16, n * .1, .05 * k * z, w, c, ltOf(cam))).join(""); }, ...(cape ? { over: (r) => wrapOn(r, { c: wl, front: prop.hip + .05 * z, back: prop.hip - .1 * z, side: prop.hip + .2 * z, drop: .3 * z }) } : {}) },
     skirt: { rings: scale(skirtOf([[0, .4, .34], [.5, .43, .36], [1, .45, .38]], 5), z, 1), c, marks: (r) => shadow(r.Q, r.cam, 0, r.m, c.d, .45) + vline(r.Q, 0, 0, r.m, dk, r.w * .6) + falls(r.Q, r.m, r.k, r.w, c, [[-30, .1, 1, 5], [34, .1, 1, 5], [80], [-80]]) },
     seamArt: seamFold(c, [-34, 34]), collar: (r) => ({ front: throat(r, { w: 14, skin: SK, up: .1 * z }) }),
-    arm: cape ? { widths: sc([.2, .24, .24, .22], z), cloth: () => c, cuff: .06 * z, ...plainSleeve(c), over: wrapArm(wl, { to: 1.35, widths: sc([.24, .29, .31, .32], z) }) } : { widths: sc([.18, .2, .19, .15], z), cloth: () => c, cuff: .07 * z, ...plainSleeve(c) },
+    arm: cape ? { soft: true, widths: sc([.2, .24, .24, .22], z), cloth: () => c, cuff: .06 * z, ...plainSleeve(c), over: wrapArm(wl, { to: 1.35, widths: sc([.24, .29, .31, .32], z) }) } : { soft: true, widths: sc([.18, .2, .19, .15], z), cloth: () => c, cuff: .07 * z, ...plainSleeve(c) },
     leg: { top: { h: prop.hip + .1 * z, w: .33 * z, d: .3 * z }, r: [.15 * z, .108 * z, .08 * z], hem: .99 }, bareLegs: true, shorts: { c: { f: sh.f, d: sh.d }, from: 0, to: .58, skin: .36, wide: 1.36 }, legOver: ankle(SK), legC: { f: SK.f, d: SK.s }, foot: bareFoot(z, .125, .15, SK), head: headOf(q.who),
   })), { who: q.who, wears: q.who });
 }

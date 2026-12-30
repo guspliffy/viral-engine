@@ -1,20 +1,33 @@
-# Every finding looked at enlarged (30 Dec 2026). The same warnings had shown seven real dangling hands (3, 12, 13, 14, 17, 18, 23) that were redrawn first.
-intended S17 ELBOW_FLIP sari.L the raised arm sinks past her shoulder in a quarter of a second, followed picture by picture: smooth
+# Every picture looked at enlarged and in strips (30 Dec 2026, second round: Jonny saw broken sleeves and odd postures; all arms redrawn with the soft sleeve).
 intended S18 ARM_SHORT bima.R the small boy far away holds both hands out towards us, foreshortened
 intended S18 WRIST_BEND bima.L the same, the pleading hand is held out open
 intended S18 HAND_IN_FACE sari.R her hand over her own mouth, that is the picture
 intended S13 HAND_IN_FACE dead* one of the drowned stands far behind her, nothing touches
-intended S04 WRIST_BEND * two hands holding each other, both forearms point at us
 intended S05 WRIST_BEND * the same two hands, small in the picture
-intended S06 WRIST_BEND * she pulls at Mama's hand with both hands, forearms towards us
-intended S08 WRIST_BEND * Mama's hand lies loosely in hers, seen close in the next picture
-intended S12 WRIST_BEND sari.R Mama holds her hand from above
 intended S13 WRIST_BEND * Mama's arms go round her; Sari's hands are up in fright
-intended S14 WRIST_BEND * the same embrace, small in front of the Queen
 intended S16 WRIST_BEND * one hand works at the thread, Mama's hands are up in fright
 intended S19 WRIST_BEND mama.L Mama takes Sari's wrist, forearm towards us
 intended S21 WRIST_BEND bima.L his hands on his belly, he chokes on water
-intended S23 WRIST_BEND bima.L he lifts his open hands and looks at them
-intended S10 ARM_POP sari.big she tears the hem up into the picture in 0.4 s
-intended S12 ARM_POP mama.big her arm shoots out towards the boy on the land
-intended S12 ARM_POP sari.big she grabs Mama's wrists in 0.3 s and pulls the hands off her face, looked at frame by frame
+intended S02 ARM_SHORT * the arms are set 8 to 20 % shorter on purpose (armLen), so that a near target needs no deep fold
+intended S04 ARM_SHORT * the arms are set 8 to 20 % shorter on purpose (armLen), so that a near target needs no deep fold
+intended S05 ARM_SHORT * the arms are set 8 to 20 % shorter on purpose (armLen), so that a near target needs no deep fold
+intended S06 ARM_SHORT * the arms are set 8 to 20 % shorter on purpose (armLen), so that a near target needs no deep fold
+intended S07 ARM_SHORT * the arms are set 8 to 20 % shorter on purpose (armLen), so that a near target needs no deep fold
+intended S08 ARM_SHORT * the arms are set 8 to 20 % shorter on purpose (armLen), so that a near target needs no deep fold
+intended S10 ARM_SHORT * the arms are set 8 to 20 % shorter on purpose (armLen), so that a near target needs no deep fold
+intended S11 ARM_SHORT * the arms are set 8 to 20 % shorter on purpose (armLen), so that a near target needs no deep fold
+intended S12 ARM_SHORT * the arms are set 8 to 20 % shorter on purpose (armLen), so that a near target needs no deep fold
+intended S13 ARM_SHORT * the arms are set 8 to 20 % shorter on purpose (armLen), so that a near target needs no deep fold
+intended S14 ARM_SHORT * the arms are set 8 to 20 % shorter on purpose (armLen), so that a near target needs no deep fold
+intended S15 ARM_SHORT * the arms are set 8 to 20 % shorter on purpose (armLen), so that a near target needs no deep fold
+intended S16 ARM_SHORT * the arms are set 8 to 20 % shorter on purpose (armLen), so that a near target needs no deep fold
+intended S18 ARM_SHORT * the arms are set 8 to 20 % shorter on purpose (armLen), so that a near target needs no deep fold
+intended S19 ARM_SHORT * the arms are set 8 to 20 % shorter on purpose (armLen), so that a near target needs no deep fold
+intended S21 ARM_SHORT * the arms are set 8 to 20 % shorter on purpose (armLen), so that a near target needs no deep fold
+intended S25 ARM_SHORT * the arms are set 8 to 20 % shorter on purpose (armLen), so that a near target needs no deep fold
+intended S26 ARM_SHORT * the arms are set 8 to 20 % shorter on purpose (armLen), so that a near target needs no deep fold
+intended S07 HAND_IN_FACE mama.L Mama's hand lies on Sari's hair and cheek, that is the picture
+intended S10 HAND_IN_FACE mama.L Mama's hand lies on Sari's hair and cheek, that is the picture
+intended S11 HAND_IN_FACE mama.L Mama's hand lies on Sari's hair and cheek, that is the picture
+intended S12 HAND_POP mama.L she swings her arm up to point at the boy, half a second, followed picture by picture: smooth
+intended S12 HAND_POP mama.R the same gesture
