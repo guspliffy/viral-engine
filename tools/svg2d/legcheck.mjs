@@ -11,7 +11,8 @@
 //               another way than the knee bends, e.g. a beast's front leg)
 //   FOOT_OFF    both feet planted and the pelvis more than 0.35 head heights outside them: the body is not over its feet
 //   LEG_RATIO   thigh / shin outside 0.75-1.35 (full-length legs only; creature legs only with their own band g.ratio [min, max])
-//   LEG_LONG / LEG_SHORT   thigh + shin over 4.8 or under 2.0 head heights (full-length legs only; not for creatures)
+//   LEG_LONG / LEG_SHORT   thigh + shin over 4.8 or under 2.0 head heights (full-length legs only; not for creatures; a figure outside in the whole
+//                          film is ONE finding, shot "*": ownSize in armcheck.mjs)
 //   LEGLESS     a head stands in the frame with room for more than 2.6 head heights below its chin and no leg is logged for that figure: its coat
 //               or skirt probably ends in mid-air (The Yellow Weasel, 29 Dec 2026: nine pictures, seen only by Jonny; The Fox Sister had one too.
 //               The other findings judge the legs that are logged, a leg that is not there logged nothing). Looked at once per framing (CUTS).
@@ -24,7 +25,7 @@
 import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
-import { popPartner } from "./armcheck.mjs";
+import { ownSize, popPartner } from "./armcheck.mjs";
 
 export const RATIO_MIN = 0.75, RATIO_MAX = 1.35, LONG_HEADS = 4.8, SHORT_HEADS = 2.0, BACK_HEADS = 0.1, ANKLE_MIN = 55, TOE_UP = 0.33, OFF_HEADS = 0.35, POP_PX = 60, POP_DT = 1 / 12, SIDE = 0.85, HEM_ROOM = 2.6, SMALL_HEAD = 30;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
@@ -32,6 +33,8 @@ const f2 = (v) => (Math.round(v * 100) / 100).toString();
 const D = (a, b) => [b[0] - a[0], b[1] - a[1]];
 const angle = (u, v) => { const c = (u[0] * v[0] + u[1] * v[1]) / ((Math.hypot(...u) * Math.hypot(...v)) || 1); return Math.acos(Math.max(-1, Math.min(1, c))) * 180 / Math.PI; };
 
+// leg length in head heights, or null when it is not judged for length
+export const legHeads = (g) => (g.hip && g.knee && g.ankle && !g.edge && (g.fore ?? 1) >= 0.999 && g.headH && !g.creature ? (dist(g.hip, g.knee) + dist(g.knee, g.ankle)) / g.headH : null);
 // one leg entry -> findings [{ kind, text, v }]
 export function judge(g) {
   const out = [], { hip: H, knee: K, ankle: A, heel, toe, headH } = g, fw = g.fwd ?? [0, 0], side = Math.hypot(fw[0], fw[1]);
@@ -121,7 +124,7 @@ export async function legcheck(boardPath, { every = 0, libs = [] } = {}) {
   const S = await import(pathToFileURL(resolve(boardPath)).href);
   if (typeof S.draw !== "function" || !Array.isArray(S.TIMELINE)) throw new Error("board needs draw(time) and TIMELINE");
   if (S.SUBS && "on" in S.SUBS) S.SUBS.on = false;
-  const found = new Map(); let nLegs = 0, nSamples = 0, nUnplaced = 0;
+  const found = new Map(), sizes = new Map(); let nLegs = 0, nSamples = 0, nUnplaced = 0;
   const add = (id, t, kind, owner, text, v) => {
     const key = `${id}|${kind}|${owner}`, f = found.get(key) ?? { id, kind, owner, t0: t, t1: t, n: 0, text, v: -Infinity };
     f.t0 = Math.min(f.t0, t); f.t1 = Math.max(f.t1, t); f.n++; if (Math.abs(v) >= f.v) { f.v = Math.abs(v); f.text = text; } found.set(key, f);
@@ -140,12 +143,13 @@ export async function legcheck(boardPath, { every = 0, libs = [] } = {}) {
     for (const t of ts) {
       const A = legsAt(S, t); nSamples++;
       const figs = new Map();
-      for (const [key, g] of A) { nLegs++; for (const f of judge(g)) add(sh.id, t, f.kind, key, f.text, f.v); const F = figOf(g); figs.set(F, [...(figs.get(F) ?? []), g]); }
+      for (const [key, g] of A) { nLegs++; const u = legHeads(g), fig = figOf(g); if (u != null) sizes.set(fig, [...(sizes.get(fig) ?? []), { h: u, id: sh.id, key, t }]); for (const f of judge(g)) add(sh.id, t, f.kind, key, f.text, f.v); const F = figOf(g); figs.set(F, [...(figs.get(F) ?? []), g]); }
       for (const [F, legs] of figs) for (const f of pairJudge(legs)) add(sh.id, t, f.kind, F, f.text, f.v);
       const tb = popPartner(t, sh, S.CUTS);
       if (tb !== null) { const B = legsAt(S, tb); for (const [key, a] of A) { const b = B.get(key); if (b) for (const f of popJudge(a, b)) add(sh.id, Math.min(t, tb), f.kind, key, f.text, f.v); } }
     }
   }
+  ownSize(found, sizes, { min: SHORT_HEADS, max: LONG_HEADS, kind: (u) => (u < SHORT_HEADS ? "LEG_SHORT" : "LEG_LONG"), what: "legs of", span: [S.TIMELINE[0]?.at ?? 0, S.TIMELINE.at(-1)?.end ?? 0] });
   const rows = [...found.values()].sort((a, b) => a.t0 - b.t0 || a.kind.localeCompare(b.kind));
   const lines = rows.map((f) => `${f.t0.toFixed(2)}-${f.t1.toFixed(2)} s  WARN ${f.kind}  shot ${f.id}  ${f.owner}  ${f.text}  (${f.n} sample${f.n > 1 ? "s" : ""})`);
   const mute = libs.filter((l) => { try { const src = readFileSync(l, "utf8"); return /\b(leg|knee|shin|thigh|foot|feet)\w*/i.test(src) && !/logLeg|folklimbs/.test(src); } catch { return false; } });
