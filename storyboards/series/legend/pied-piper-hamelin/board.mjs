@@ -64,7 +64,7 @@ export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
 function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.end + 1e-9) s = q; return s ?? ALL[ALL.length - 1]; }
 
 // ---------------------------------------------------------------- captions (band y 150-420; CAPY per shot, default 285)
-const CAPY = {};   // default 285
+const CAPY = { 7: 180, 8: 185, 13: 185, 16: 150 };   // default 285: over no face and no hat
 const CAPX = {};
 const KEY = /^(hold|holding|hand|fingers|pulling|move|wood|dance|take|drowned|rat|thousand|coins|coin|one|later|counting|pay|mouth|mama's|nicer|ribbon|stopped|over|missing|finger|moved|back|closed|hill|run)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc23c", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };

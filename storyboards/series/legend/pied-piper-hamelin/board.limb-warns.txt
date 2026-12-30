@@ -1,0 +1,91 @@
+intended * NO_LEGS * the film draws its own legs (fly, person, folk), looked at in the sheets of 30 Dec
+intended S01 ARMLESS le Lena's sleeves are drawn by fly() / armTo() / bodice(), not logged; seen enlarged, both arms traced shoulder to hand
+intended S01 ARMLESS pa Papa's arms are drawn by papa() (coat sleeve + the big wooden hand), not through the logged limb code; seen enlarged in every picture
+intended S01 LEGLESS le Lena: fly() draws her two bare feet itself, or the picture ends above her hem; seen enlarged
+intended S01 LEGLESS n3 wooden townspeople: long skirt to the ground or boots drawn by folk(), or hidden behind Papa; seen enlarged
+intended S01 LEGLESS nw wooden townspeople: long skirt to the ground or boots drawn by folk(), or hidden behind Papa; seen enlarged
+intended S01 LEGLESS pa Papa: breeches and boots are drawn by papa(), or the picture ends at his belt / the table / the rock stands before him; seen enlarged
+intended S02 ARMLESS pa Papa's arms are drawn by papa() (coat sleeve + the big wooden hand), not through the logged limb code; seen enlarged in every picture
+intended S02 LEGLESS n3 wooden townspeople: long skirt to the ground or boots drawn by folk(), or hidden behind Papa; seen enlarged
+intended S02 LEGLESS n4 wooden townspeople: long skirt to the ground or boots drawn by folk(), or hidden behind Papa; seen enlarged
+intended S02 LEGLESS nm wooden townspeople: long skirt to the ground or boots drawn by folk(), or hidden behind Papa; seen enlarged
+intended S03 ARMLESS nw wooden townspeople: folk() draws both arms itself; seen enlarged
+intended S03 ARM_POP k3.L the child dances through the picture from left to right in one second; the whole body moves, not the arm
+intended S03 HAND_IN_FACE k3.L a neighbour's hand passes in front of a child in the crowd for a moment, both dance; seen enlarged
+intended S03 HAND_IN_FACE k4.R a neighbour's hand passes in front of a child in the crowd for a moment, both dance; seen enlarged
+intended S03 HAND_IN_FACE k5.L a neighbour's hand passes in front of a child in the crowd for a moment, both dance; seen enlarged
+intended S03 LEGLESS k1 dancing child near the camera: the picture ends above the hem, the children behind show their feet; seen enlarged
+intended S03 LEGLESS k2 dancing child near the camera: the picture ends above the hem, the children behind show their feet; seen enlarged
+intended S03 LEGLESS k3 dancing child near the camera: the picture ends above the hem, the children behind show their feet; seen enlarged
+intended S03 LEGLESS k4 dancing child near the camera: the picture ends above the hem, the children behind show their feet; seen enlarged
+intended S03 LEGLESS k5 dancing child near the camera: the picture ends above the hem, the children behind show their feet; seen enlarged
+intended S03 LEGLESS nm wooden townspeople: long skirt to the ground or boots drawn by folk(), or hidden behind Papa; seen enlarged
+intended S03 LEGLESS nw wooden townspeople: long skirt to the ground or boots drawn by folk(), or hidden behind Papa; seen enlarged
+intended S03 WRIST_BEND k1.L a small loose hand that hangs or waves out of a wide sleeve; seen enlarged, reads as a wave / a hanging hand
+intended S03 WRIST_BEND k3.R a small loose hand that hangs or waves out of a wide sleeve; seen enlarged, reads as a wave / a hanging hand
+intended S03 WRIST_BEND k5.L a small loose hand that hangs or waves out of a wide sleeve; seen enlarged, reads as a wave / a hanging hand
+intended S04 ARMLESS le Lena's sleeves are drawn by fly() / armTo() / bodice(), not logged; seen enlarged, both arms traced shoulder to hand
+intended S04 ARMLESS pa Papa's arms are drawn by papa() (coat sleeve + the big wooden hand), not through the logged limb code; seen enlarged in every picture
+intended S04 LEGLESS le Lena: fly() draws her two bare feet itself, or the picture ends above her hem; seen enlarged
+intended S04 LEGLESS pa Papa: breeches and boots are drawn by papa(), or the picture ends at his belt / the table / the rock stands before him; seen enlarged
+intended S05 ARMLESS pa Papa's arms are drawn by papa() (coat sleeve + the big wooden hand), not through the logged limb code; seen enlarged in every picture
+intended S05 LEGLESS pa Papa: breeches and boots are drawn by papa(), or the picture ends at his belt / the table / the rock stands before him; seen enlarged
+intended S06 ARMLESS pa Papa's arms are drawn by papa() (coat sleeve + the big wooden hand), not through the logged limb code; seen enlarged in every picture
+intended S06 LEGLESS le Lena: fly() draws her two bare feet itself, or the picture ends above her hem; seen enlarged
+intended S06 LEGLESS pa Papa: breeches and boots are drawn by papa(), or the picture ends at his belt / the table / the rock stands before him; seen enlarged
+intended S07 ARMLESS le Lena's sleeves are drawn by fly() / armTo() / bodice(), not logged; seen enlarged, both arms traced shoulder to hand
+intended S07 ARMLESS pa Papa's arms are drawn by papa() (coat sleeve + the big wooden hand), not through the logged limb code; seen enlarged in every picture
+intended S07 ARM_POP k3.L the child dances through the picture from left to right in one second; the whole body moves, not the arm
+intended S07 ARM_POP k3.R the child dances through the picture from left to right in one second; the whole body moves, not the arm
+intended S07 HAND_POP k3.L the child dances through the picture from left to right in one second; the whole body moves, not the arm
+intended S07 LEGLESS le Lena: fly() draws her two bare feet itself, or the picture ends above her hem; seen enlarged
+intended S07 LEGLESS n3 wooden townspeople: long skirt to the ground or boots drawn by folk(), or hidden behind Papa; seen enlarged
+intended S07 LEGLESS pa Papa: breeches and boots are drawn by papa(), or the picture ends at his belt / the table / the rock stands before him; seen enlarged
+intended S08 ARMLESS le Lena's sleeves are drawn by fly() / armTo() / bodice(), not logged; seen enlarged, both arms traced shoulder to hand
+intended S08 ARMLESS nw wooden townspeople: folk() draws both arms itself; seen enlarged
+intended S08 LEGLESS k3 dancing child near the camera: the picture ends above the hem, the children behind show their feet; seen enlarged
+intended S08 LEGLESS le Lena: fly() draws her two bare feet itself, or the picture ends above her hem; seen enlarged
+intended S08 LEGLESS nw wooden townspeople: long skirt to the ground or boots drawn by folk(), or hidden behind Papa; seen enlarged
+intended S09 ARMLESS le Lena's sleeves are drawn by fly() / armTo() / bodice(), not logged; seen enlarged, both arms traced shoulder to hand
+intended S10 ARMLESS le Lena's sleeves are drawn by fly() / armTo() / bodice(), not logged; seen enlarged, both arms traced shoulder to hand
+intended S10 ARMLESS pa Papa's arms are drawn by papa() (coat sleeve + the big wooden hand), not through the logged limb code; seen enlarged in every picture
+intended S10 LEGLESS le Lena: fly() draws her two bare feet itself, or the picture ends above her hem; seen enlarged
+intended S10 LEGLESS n4 wooden townspeople: long skirt to the ground or boots drawn by folk(), or hidden behind Papa; seen enlarged
+intended S10 LEGLESS nw wooden townspeople: long skirt to the ground or boots drawn by folk(), or hidden behind Papa; seen enlarged
+intended S10 LEGLESS pa Papa: breeches and boots are drawn by papa(), or the picture ends at his belt / the table / the rock stands before him; seen enlarged
+intended S11 ARMLESS le Lena's sleeves are drawn by fly() / armTo() / bodice(), not logged; seen enlarged, both arms traced shoulder to hand
+intended S11 ARMLESS pa Papa's arms are drawn by papa() (coat sleeve + the big wooden hand), not through the logged limb code; seen enlarged in every picture
+intended S11 LEGLESS le Lena: fly() draws her two bare feet itself, or the picture ends above her hem; seen enlarged
+intended S11 LEGLESS nm wooden townspeople: long skirt to the ground or boots drawn by folk(), or hidden behind Papa; seen enlarged
+intended S11 LEGLESS pa Papa: breeches and boots are drawn by papa(), or the picture ends at his belt / the table / the rock stands before him; seen enlarged
+intended S12 ARMLESS pa Papa's arms are drawn by papa() (coat sleeve + the big wooden hand), not through the logged limb code; seen enlarged in every picture
+intended S12 LEGLESS le Lena: fly() draws her two bare feet itself, or the picture ends above her hem; seen enlarged
+intended S12 LEGLESS pa Papa: breeches and boots are drawn by papa(), or the picture ends at his belt / the table / the rock stands before him; seen enlarged
+intended S12 WRIST_BEND le.R a small loose hand that hangs or waves out of a wide sleeve; seen enlarged, reads as a wave / a hanging hand
+intended S13 LEGLESS nm wooden townspeople: long skirt to the ground or boots drawn by folk(), or hidden behind Papa; seen enlarged
+intended S13 LEGLESS nw wooden townspeople: long skirt to the ground or boots drawn by folk(), or hidden behind Papa; seen enlarged
+intended S14 ARMLESS le Lena's sleeves are drawn by fly() / armTo() / bodice(), not logged; seen enlarged, both arms traced shoulder to hand
+intended S14 ARMLESS pa Papa's arms are drawn by papa() (coat sleeve + the big wooden hand), not through the logged limb code; seen enlarged in every picture
+intended S14 LEGLESS le Lena: fly() draws her two bare feet itself, or the picture ends above her hem; seen enlarged
+intended S14 LEGLESS pa Papa: breeches and boots are drawn by papa(), or the picture ends at his belt / the table / the rock stands before him; seen enlarged
+intended S14 WRIST_BEND le.R a small loose hand that hangs or waves out of a wide sleeve; seen enlarged, reads as a wave / a hanging hand
+intended S15 ARMLESS le Lena's sleeves are drawn by fly() / armTo() / bodice(), not logged; seen enlarged, both arms traced shoulder to hand
+intended S15 LEGLESS le Lena: fly() draws her two bare feet itself, or the picture ends above her hem; seen enlarged
+intended S16 LEGLESS le Lena: fly() draws her two bare feet itself, or the picture ends above her hem; seen enlarged
+intended S16 WRIST_BEND le.R a small loose hand that hangs or waves out of a wide sleeve; seen enlarged, reads as a wave / a hanging hand
+intended S17 ARMLESS le Lena's sleeves are drawn by fly() / armTo() / bodice(), not logged; seen enlarged, both arms traced shoulder to hand
+intended S17 ARMLESS pa Papa's arms are drawn by papa() (coat sleeve + the big wooden hand), not through the logged limb code; seen enlarged in every picture
+intended S17 LEGLESS pa Papa: breeches and boots are drawn by papa(), or the picture ends at his belt / the table / the rock stands before him; seen enlarged
+intended S18 ARMLESS n4 wooden townspeople: folk() draws both arms itself; seen enlarged
+intended S18 ARMLESS nw wooden townspeople: folk() draws both arms itself; seen enlarged
+intended S18 ARMLESS pa Papa's arms are drawn by papa() (coat sleeve + the big wooden hand), not through the logged limb code; seen enlarged in every picture
+intended S18 LEGLESS le Lena: fly() draws her two bare feet itself, or the picture ends above her hem; seen enlarged
+intended S18 LEGLESS n4 wooden townspeople: long skirt to the ground or boots drawn by folk(), or hidden behind Papa; seen enlarged
+intended S18 LEGLESS nw wooden townspeople: long skirt to the ground or boots drawn by folk(), or hidden behind Papa; seen enlarged
+intended S19 ARMLESS pa Papa's arms are drawn by papa() (coat sleeve + the big wooden hand), not through the logged limb code; seen enlarged in every picture
+intended S19 LEGLESS pa Papa: breeches and boots are drawn by papa(), or the picture ends at his belt / the table / the rock stands before him; seen enlarged
+intended S20 ARMLESS pa Papa's arms are drawn by papa() (coat sleeve + the big wooden hand), not through the logged limb code; seen enlarged in every picture
+intended S20 LEGLESS le Lena: fly() draws her two bare feet itself, or the picture ends above her hem; seen enlarged
+intended S20 LEGLESS pa Papa: breeches and boots are drawn by papa(), or the picture ends at his belt / the table / the rock stands before him; seen enlarged
+intended S20 WRIST_BEND le.L a small loose hand that hangs or waves out of a wide sleeve; seen enlarged, reads as a wave / a hanging hand
+intended S20 WRIST_BEND le.R a small loose hand that hangs or waves out of a wide sleeve; seen enlarged, reads as a wave / a hanging hand
