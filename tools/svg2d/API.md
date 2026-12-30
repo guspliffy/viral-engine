@@ -187,6 +187,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - boardscan.mjs: node tools/svg2d/boardscan.mjs <board.mjs> <t0> <t1> [--fps 30] [--out <dir>] [--snap 4] (run from the repo root)
 - contactcheck.mjs: node tools/svg2d/contactcheck.mjs <board.mjs> [--lib <lib.mjs> ...] [--every 0.25] (run from the repo root)
 - cutcheck.mjs: node tools/svg2d/cutcheck.mjs <board.mjs> (run from the repo root, like the board)
+- emptycheck.mjs: node tools/svg2d/emptycheck.mjs <board.mjs> a few seconds; prints one line per such stretch of 1 s and more (posted speed); never blocks
 - farm.mjs: node tools/svg2d/farm.mjs <board.mjs> --name <video> [--n 20] [--extra out/<video>/vo] [--extra ...] [--dry] [--force "<why>"]
 - farmtree.mjs: The throwaway branch and worktree of one farm job (farm.mjs), also after a run that was stopped half way (24 Dec 2026, Until one o'clock).
 - film.mjs: node tools/svg2d/film.mjs <board.mjs> <out prefix> [--fps 3] [--from 0] [--to DUR] [--w 147] [--cols 8] [--rows 4] [--part 0/1] [--at 0.02,23B:.5] [-…

@@ -16,6 +16,7 @@ import { writeFileSync, mkdtempSync, cpSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { gate as limbGate, codeTree, readPass, writePass } from "./limbgate.mjs";
 import { longHolds } from "./openinghold.mjs";
+import { report as emptyReport } from "./emptycheck.mjs";
 import { openTree, closeTree } from "./farmtree.mjs";
 
 const a = process.argv.slice(2), o = { n: 20, extra: [], name: "", dry: false, scale: null, preview: false };
@@ -45,6 +46,8 @@ if (holds.length) {
   console.log(holds.map((h) => `farm: opening HOLD ${h.s.toFixed(2)} s > 2.5 (shot at ${h.at.toFixed(2)} s, posted speed)`).join("\n"));
   if (!o.dry && !o.force) { console.error("farm: STOP, a picture in the first 10 s stands too long. Cut inside it (a cut that is already there: export CUTS = [seconds] in the board), or add --force \"<why>\"."); process.exit(1); }
 }
+// nobody to be seen for 1 s and more in the opening (30 Dec 2026, Frau Trude): said, never stopped
+console.log(emptyReport(S).map((l) => l.replace(/^emptycheck/, "farm: emptycheck")).join("\n"));
 const snap = (t) => Math.round(t * FPS) / FPS, chunks = [];
 let lo = 0;
 for (let k = 1; k < o.n; k++) {
