@@ -67,7 +67,6 @@ export function up(wt, o = {}) {
   const R = { back: back + rainUp(150, 3, 1, 1.5) + railS + flags, front: bd + spill + dark + faces + beams + wet + rainUp(26, 11, 1.25, 3.2) };
   return { ...R, all: (s = {}) => R.back + (s.woman ?? s.gap ?? "") + R.front + (s.front ?? "") };
 }
-const gradBand = null;
 // drops that hang on the cut edges of the boards and come down on us, growing
 const edgeDrops = (wt, bm) => { let a = "", h = ""; [[362, 420, .2], [300, 760, .7], [225, 1180, .45], [170, 1480, .9], [712, 480, .35], [790, 960, .05], [872, 1400, .6]].forEach(([x, y, ph], i) => { const T0 = 1.6 + hash(i), u = (wt / T0 + ph) % 1, g = clamp(u / .6), f = clamp((u - .6) / .4), V = UP.vp, r = 6 + 6 * g + 22 * f * f, X = lerp(x, V[0] + (x - V[0]) * 1.5, f * f), Y = lerp(y, V[1] + (y - V[1]) * 1.5, f * f); a += cv(Array.from({ length: 9 }, (_, j) => { const e = j / 9 * 6.283; return [X + Math.cos(e) * r * (1 + .08 * jit(i * 9 + j)), Y + Math.sin(e) * r * 1.12]; })); h += leaf(X - r * .5, Y - r * .5, r * .8, .4, .35) + st([[X + r * .62, Y - r * .4], [X + r * .74, Y + r * .05], [X + r * .55, Y + r * .5]], r * .2); }); void bm; return `<path d="${a}" fill="${mix(N.lit, N.glint, .5)}" fill-opacity=".45" stroke="${mix(N.glint, "#ffffff", .3)}" stroke-width="2"/>` + fillP(h, "#ffffff", .9); };
 // ================================================================ MUD. The ground close, seen from above and in front. Slot for the jacket at MUD.at
