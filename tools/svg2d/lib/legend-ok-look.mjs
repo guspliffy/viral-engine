@@ -22,7 +22,7 @@ const PEOPLE = {
   indigo: "#33508a", indigoS: "#1f3058", indigoL: "#5274b2", apron: "#f1ebdf", apronS: "#b2a8b0", shawl: "#93877f", shawlS: "#5f565a", scarf: "#a2452f", scarfS: "#6a2a22", boot: "#c39a55", bootS: "#7d5a30",
   coat: "#86b4d6", coatS: "#4f7ba6", coatL: "#b4d6ec", jeans: "#36446e", jeansS: "#222b4a",
 };
-const DOLL = { red: "#8e1f2e", redS: "#51101f", redL: "#b83a44", mum: "#e8cfae", mumS: "#b98a72", collar: "#ece0c4", collarS: "#a8967e", obi: "#b98a3a", obiS: "#6f4c20", obiL: "#e0b75c", porc: "#eee6d4", porcS: "#b9ab9c", porcL: "#fffaf0", porcD: "#786a68", stain: "#9a7440", crack: "#1a1218", lipR: "#b4202c", lipS: "#6c1220", tooth: "#e6dab8", toothS: "#a08c66" };
+const DOLL = { red: "#8e1f2e", redS: "#51101f", redL: "#b83a44", mum: "#e8cfae", mumS: "#b98a72", collar: "#ece0c4", collarS: "#a8967e", obi: "#b98a3a", obiS: "#6f4c20", obiL: "#e0b75c", porc: "#dfe3e6", porcS: "#98a0b0", porcL: "#f2f7fd", porcD: "#4e5468", stain: "#7d7566", crack: "#1a1218", lipR: "#b4202c", lipS: "#6c1220", tooth: "#e6dab8", toothS: "#a08c66" };
 const ROOM = {
   wall: "#8a8274", wallL: "#a79c86", wallD: "#5a5458", wood: "#6a4430", woodL: "#94643f", woodD: "#3c2620", floor: "#b39a5c", floorL: "#cfb878", floorD: "#7f6a42", hem: "#4b6a48", paper: "#e6d2a6", paperS: "#b59c78", paperL: "#fbeec6", patch: "#cfae86",
   quilt: "#2d4f86", quiltS: "#1a2f5a", wave: "#dfe8ee", sheet: "#ece6da", sheetS: "#aaa6b2", night: "#152a5c", nightL: "#2f5490", frost: "#cfe4f8", iron: "#5d5a68", ironL: "#a09cac", ironD: "#2a2632", steel: "#8d93a2", steelL: "#eef3fb", thread: "#b02c30",
@@ -30,10 +30,10 @@ const ROOM = {
 };
 //            people: multiply, towards, how much          doll                          room
 const T = {
-  lamp: [["#fff2e2", "#3a3a78", .06], ["#fff0e0", "#262a5c", .08], ["#dcc3b0", "#1a2050", .24]],
+  lamp: [["#fbeadd", "#2e3474", .1], ["#eceaf2", "#20265c", .12], ["#a8a0b4", "#121b4c", .38]],
   morning: [["#ffffff", "#dfe9ff", .08], ["#ffffff", "#dfe9ff", .06], ["#fbf8f4", "#e6eeff", .16]],
-  low: [["#e6d4e0", "#232a68", .16], ["#e6d2da", "#1a1e50", .16], ["#8f8cb4", "#0e1540", .42]],
-  hair: [["#ffe6da", "#3a1430", .1], ["#f6e2dc", "#200c22", .12], ["#7a5a72", "#120a20", .56]],
+  low: [["#e2d2e2", "#232a68", .16], ["#d8d4e4", "#1a1e50", .16], ["#7f82ae", "#0c133c", .46]],
+  hair: [["#ffe8dc", "#3a1430", .08], ["#e8e2ea", "#1a0e24", .12], ["#7a5a72", "#120a20", .56]],
   gold: [["#fff3d8", "#ffb84c", .06], ["#f6e2d0", "#50304c", .1], ["#ffe6b6", "#ff9e3c", .1]],
   snow: [["#e4e6f8", "#2a3f8c", .1], ["#b9c4ee", "#16245c", .18], ["#b6c4f0", "#14235e", .22]],
   temple: [["#f4e4d2", "#4a3440", .1], ["#f2e2d4", "#3a2432", .1], ["#b89c8c", "#2a1a24", .32]],
