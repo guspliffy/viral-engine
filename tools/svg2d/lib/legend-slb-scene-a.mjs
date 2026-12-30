@@ -25,7 +25,7 @@ const F = {
       return cam(H.corner(t, {}).all({ noHammock: true }), [560, 700], 1.6) + hm.back + hm.front + b.front + b.hands + all(r) + inFront(hm.front, 765);
     }
     const sag = 95, c = H.corner(t, { sag, wx: 545, swing: 9 * Math.sin(t * 1.9) }), f = c.at.feet, k = 196, pt = rp(t, x.cue.point2, x.cue.point2 + .3), ey = f[1] - 4.0 * k + 4 * Math.sin(t * 3);
-    const r = P_("rosa", f[0], ey, k, t, { floor: f[1], pose: "stand", yaw: lerp(18, 40, pt), roll: lerp(9, 2, pt), expr: LL.F("listens", "pointsOut", pt), look: [.9, -.1], talk: x.talk("L02", t), hands: { R: { at: [lerp(f[0] + .56 * k, f[0] + 1.5 * k, pt), lerp(ey + .3 * k, ey + .75 * k, pt)], z: .5, pose: pt < .5 ? "cover" : "point", aim: [lerp(-.2, 1, pt), lerp(-.95, -.12, pt), .15], palm: pt < .5 ? "away" : "down", pole: [.8, 1, -.1] } } });
+    const r = P_("rosa", f[0], ey, k, t, { floor: f[1], pose: "stand", yaw: lerp(18, 40, pt), roll: lerp(9, 2, pt), expr: LL.F("listens", "pointsOut", pt), look: [.9, -.1], talk: x.talk("L02", t), hands: { R: { at: [lerp(f[0] + .56 * k, f[0] + 1.02 * k, pt), lerp(ey + .3 * k, ey - .02 * k, pt)], z: .5, pose: pt < .5 ? "cover" : "point", aim: [lerp(-.2, 1, pt), lerp(-.95, -.42, pt), .15], palm: pt < .5 ? "away" : "down", pole: [.8, 1, -.1] } } });
     const b = P_("bro", 850, 640, 205, t, { floor: 1660, pose: "stand", yaw: -30, expr: "gentle", look: [-.8, .3], hands: {} });
     return c.all({ shadow: wallShadow(t, 560, 1290, 430, 1130), inHammock: r.front + r.hands, people: all(b) });
   },
@@ -55,7 +55,7 @@ const F = {
     }
     const a = x.cue.foot5, u = rp(t, a[0], a[0] + .6), v = rp(t, a[1] - .1, a[1] + .7), w = rp(t, a[1] + .7, a[1] + 1.4), sx = 640, sy = 1650, k = 205, S0 = 640, ry = lerp(760, 905, v) + 55 * w;
     const sk = (part) => H.sackEmpty(sx, sy, S0, { kind: "stand", part, full: .55 }), r = P_("rosa", lerp(400, 630, clamp(u * .5 + v * .5)), ry, k, t, { pose: "stand", yaw: 40, expr: "trust", look: [.7, lerp(-.2, .5, u)], hem: false, hands: { R: { at: [lerp(520, 740, v), lerp(1080, 1130, v) + 60 * w], z: .8, pose: "grip", aim: [.5, .8, .3] }, L: { at: [lerp(360, 545, v), lerp(1150, 1150, v) + 60 * w], z: .7, pose: "grip", aim: [.2, .95, .3] } } });
-    const b = P_("bro", 850, 610, 232, t, { pose: "offer", yaw: -30, bow: 26, pitch: 10, expr: "gentle", look: [-.7, .6], hands: { L: { at: [505, 1090], z: 1.2, pose: "grip", aim: [-.2, .9, .3] }, R: { at: [812, 1062], z: 1.1, pose: "grip", aim: [.1, .95, .3] } } });
+    const b = P_("bro", 850, 560, 232, t, { pose: "offer", yaw: -30, bow: 14, pitch: 12, expr: "gentle", look: [-.7, .6], hands: { L: { at: [505, 1090], z: 1.0, pose: "grip", aim: [-.35, .9, .2], pole: [.35, 1, -.2] }, R: { at: [812, 1062], z: 1.1, pose: "grip", aim: [.1, .95, .3] } } });
     return push(cam(H.room(t, { lamp: [930, 1500, 230] }).all({ shadow: wallShadow(t, 300, 1200, 560, 1230) }), [540, 960], 1.12) + b.front + sk("back") + b.hands + (() => { const id = LL.uid("fc"); return `<clipPath id="${id}"><rect x="-200" y="-200" width="1500" height="1815"/></clipPath><g clip-path="url(#${id})">${r.front}${r.hands}</g>`; })() + sk("front"), x.fu, 1, 1.06, [600, 1000]);
   },
   6(t, x) {
@@ -83,7 +83,7 @@ const F = {
   8(t, x) {
     const c = x.cue;
     if (x.framing === "A") {
-      const u = rp(t, c.swing8, c.swing8 + .55), a = lerp(-10, 1, u), b = P_("bro", 560, 600, 215, t, { floor: 1640, pose: "stand", yaw: lerp(10, 38, u), lean: lerp(-8, 7, u), expr: "hurry", sweat: 1, look: [.7, 0], hands: { L: { at: [lerp(330, 430, u), lerp(1150, 800, u)], z: lerp(.9, .5, u), pose: "fist", aim: [lerp(0, .4, u), lerp(1, -.8, u), .3] }, R: { at: [lerp(520, 545, u), lerp(1130, 850, u)], z: .9, pose: "fist", aim: [lerp(-.2, -.6, u), lerp(1, -.7, u), .3] } } });
+      const u = rp(t, c.swing8, c.swing8 + .55), a = lerp(-10, 1, u), b = P_("bro", 560, 600, 215, t, { floor: 1640, pose: "stand", yaw: lerp(10, 38, u), lean: lerp(-8, 7, u), expr: "hurry", sweat: 1, look: [.7, 0], hands: { L: { at: [lerp(330, 430, u), lerp(1150, 800, u)], z: lerp(.9, .5, u), pose: "fist", aim: [lerp(0, .4, u), lerp(1, -.8, u), .3] }, R: { at: [lerp(385, 462, u), lerp(1118, 872, u)], z: 1.05, pose: "fist", aim: [lerp(-.6, -.8, u), lerp(.8, -.35, u), .3] } } });
       const kx = lerp(290, 395, u), ky = lerp(1150, 815, u) - 190 * Math.sin(Math.PI * u) * .5, s = H.sackEmpty(kx, ky, 620, { kind: "tied", swing: lerp(16, -4, u) + 9 * Math.sin((t - c.swing8) * 6) * u * (1 - rp(t, c.swing8 + .6, x.f1)) + 14 * Math.sin(Math.PI * u) });
       return push(H.room(t, {}).all({ shadow: wallShadow(t, 420, 1240, 560, 1230), people: s + all(b) }), x.fu, 1, 1.07, [560, 1000]);
     }
