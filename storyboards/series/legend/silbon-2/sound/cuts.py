@@ -14,10 +14,10 @@ import numpy as np
 from scipy.signal import butter, sosfiltfilt, sosfilt, fftconvolve
 warnings.filterwarnings("ignore")
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../../.."); os.chdir(ROOT)
-W = "out/legend-slb-sound/"; RAW = W + "fs/"; INST = W + "inst/"; VO = "out/legend-slb/vo/"; os.makedirs(RAW, exist_ok=True)
+W = "out/legend-slb-sound/"; RAW = W + "fs/"; INST = W + "inst/"; W = W + "test/" if os.environ.get("SLB_TIMING") else W; os.makedirs(W, exist_ok=True); VO = "out/legend-slb/vo/"; os.makedirs(RAW, exist_ok=True)
 spec = importlib.util.spec_from_file_location("hc", "tools/sound/horror-cues.py"); hc = importlib.util.module_from_spec(spec); spec.loader.exec_module(hc)
 SR, midi = hc.SR, hc.midi
-TJ = json.load(open(HERE + "/../timing.json")); Q, LN, END = TJ["cues"], TJ["lines"], TJ["end"]; SH = {s["shot"]: s for s in TJ["shots"]}
+TJ = json.load(open(os.environ.get("SLB_TIMING") or HERE + "/../timing.json")); Q, LN, END = TJ["cues"], TJ["lines"], TJ["end"]; SH = {s["shot"]: s for s in TJ["shots"]}
 S = lambda n, d=0.: SH[n]["t0"] + d
 E = lambda n, d=0.: SH[n]["t1"] + d
 FR = lambda n, k: next(f[1] for f in SH[n]["framings"] if f[0] == k)
@@ -95,8 +95,8 @@ def onsets(i, n, gap=.16, lo=60, a=0., b=None):                    # the n stron
 def many(i, n, d, gap=.16, a=0., b=None, **k): return [cut(i, t, d, **k) for t in onsets(i, n, gap, a=a, b=b)]
 def stick(r=1.): a = cut("taps-wood-01", 0, .16, 260, r=.86 * r); b = cut("taps-wood-01", .92, .2, 260, r=.93 * r); a, b = a / np.abs(a).max(), b / np.abs(b).max(); d = int((.052 - rise(b) + rise(a)) * SR); y = np.zeros(d + len(b) + len(a)); y[:len(a)] += a; y[d:d + len(b)] += b * .55; return y
 def build():
-    C = dict(stick=stick(), growl=cut("growl-dog-01", 3, 3.4, 70), growl2=cut("growl-dog-03", 3.55, 1.0, 70), growl3=cut("growl-dog-01", 0, 2.1, 70), tug=cut("dog-tug-01", 3.9, 2.0, 70), tug2=cut("dog-tug-01", 1.5, 1.3, 70),
-        whine=cut("dog-whine-01", 1.45, 1.25, 200), whine2=cut("dog-whine-02", 2.35, .7, 200), whine3=cut("dog-whine-03", 0, 1.0, 200), bark=cut("dog-bark-close-02", 0, 1.35, 120), bark2=cut("dog-bark-close-01", 0, .6, 120), bark3=cut("dog-bark-close-02", 2.8, 1.2, 120),
+    C = dict(stick=stick(), growl=cut("growl-dog-01", 3, 3.4, 70), growl2=cut("growl-dog-02", 4.15, .95, 70), growl3=cut("growl-dog-01", 0, 2.1, 70), tug=cut("dog-tug-01", 3.9, 2.0, 70), tug2=cut("dog-tug-01", 1.5, 1.3, 70),
+        whine=cut("dog-whine-01", 1.45, 1.25, 200), whine2=cut("dog-whine-02", 2.35, .7, 200), whine3=cut("dog-whine-01", .2, 1.05, 200), bark=cut("dog-bark-close-02", 0, 1.35, 120), bark2=cut("dog-bark-close-01", 0, .6, 120), bark3=cut("dog-bark-close-02", 2.8, 1.2, 120),
         barkfar=cut("dog-bark-far-01", 2.45, .6, 200), pant=cut("dog-pant-01", .2, 2.6, 120), sniff=cut("dog-sniff-01", .75, .9, 120), snarl=cut("growl-throat-02", .5, 2.2, 90), snarl2=cut("growl-throat-02", 2.4, 2.2, 90, r=1.12), snap=cut("growl-throat-01", 0, .45, 80, r=1.15),
         yelp=cut(452180, .84, .62, 250), cry=cut(635114, .08, .85, 250), cry2=cut(635114, 2.5, .9, 250),
         rip=cut("cloth-tear-02", .2, 1.2, 150), rip2=cut("cloth-tear-01", 1.3, .55, 150), ripshort=cut("cloth-tear-03", .42, .5, 150), ripbig=cut(757519, 2.2, 1.6, 90), riplong=cut(449126, 6.0, .8, 100),
@@ -112,9 +112,9 @@ def build():
 def wav(p, x): subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", str(1 if x.ndim == 1 else 2), "-i", "-", "-c:a", "pcm_s24le", p], input=x.astype(np.float32).tobytes(), check=True)
 def ears(name="small.en"):
     sys.path.insert(0, "/tmp/a1py"); from faster_whisper import WhisperModel; return WhisperModel(name, device="cpu", compute_type="int8", cpu_threads=2, download_root=W + "asr")
-def check():
+def check(only=()):
     m = ears(); bad = 0
-    for k, x in list(build().items()) + [("whistle", far(0)[:int(3 * SR)].mean(1))]:
+    for k, x in [q for q in build().items() if not only or q[0] in only] + [("whistle", far(0)[:int(3 * SR)].mean(1))]:
         y = np.interp(np.arange(int(max(1.2, len(x) / SR) * 16000)) / 16000, np.arange(len(x)) / SR, lp(x, 7500), right=0); y = (y / np.abs(y).max() * .5).astype(np.float32)
         s = [(q.text.strip(), round(q.no_speech_prob, 2), round(q.avg_logprob, 2)) for q in m.transcribe(y, language="en", vad_filter=True, beam_size=1)[0]]
         if s: bad += 1; print("HEARD", k, s)
@@ -123,4 +123,4 @@ if __name__ == "__main__":
     a = sys.argv[1] if len(sys.argv) > 1 else ""
     if a == "setup": print("clone github.com/sgossner/vsco-2-ce and github.com/freepats/ukulele1, unpack freepats.zenvoid.org SpanishClassicalGuitar SFZ+FLAC into", INST, "(vsco, uke, guitar)")
     if a in ("setup", "check"): C = build(); print(len(C), "cuts"); 
-    if a == "check": check()
+    if a == "check": check(sys.argv[2:])

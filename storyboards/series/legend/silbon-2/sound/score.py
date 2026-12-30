@@ -39,7 +39,7 @@ UK, GT = load_plucks([f for f in glob.glob(INST + "uke/samples/*.flac") if "tap"
 def pluck(m, dur, g, loose=False, bank_=None):
     B = bank_ or (UK if m >= 58 else GT); k0 = min(B, key=lambda z: abs(z - m)); m = m - (.22 if loose else 0); a = B[k0]; r = 2 ** ((m - k0) / 12); n = min(int(dur * SR), int((len(a) - 2) / r)); y = np.interp(np.arange(n) * r, np.arange(len(a)), a) * g; z = min(n, int(.12 * SR)); y[-z:] *= np.linspace(1, 0, z)
     if loose:                                                          # the loose string rattles on the wood: only the peaks of each swing touch it
-        e = np.sqrt(np.convolve(y * y, np.ones(1323) / 1323, "same")) + 1e-9; b = np.maximum(0, y / e - .9); b = hp(b * e, 1300); y = y + b * 1.5
+        e = np.sqrt(np.convolve(y * y, np.ones(1323) / 1323, "same")) + 1e-9; b = np.maximum(0, y / e - .9); b = hp(b * e, 1300); y = y + b * .9
     return y
 LOOSE = {59, 71}                                                       # the B string
 def cuatro(name, t0, q, notes, d, z, room=.16, pan=-.12, loose=True, bank_=None):   # (beat, note, beats, strength)
@@ -145,7 +145,7 @@ drums("18 drum", [(b, hc.BD % "fff_1", 1.), (b + .02, hc.GONG % "f", .5)], -20, 
 orch("18 room for the whistle", w - .05, b2 + .1, -31, [Z("cb", "G1", w - .05, b2 + .1, .8, (.7, .9), dict(att=.3)), Z("vc", "D2", w - .05, b2 + .1, .4, (.6, .9), dict(att=.3, pan=-.2))], .1, 420)
 m = (b2 + z) / 2
 SAD = [("cb", "E1", .9), ("tu", "E1", .5), ("hn", "B2", .5), ("vc", "E2", .5), ("vc", "B2", .5), ("va", "G3", .5), ("va", "D4", .45), ("vn", "F#4", .4)]; SA2 = [("cb", "C#2", .9), ("hn", "G2", .5), ("vc", "C#3", .5), ("vc", "G2", .5), ("va", "B3", .5), ("va", "E4", .45), ("vn", "G4", .4)]
-orch("18 second swell, sad", b2, z, -17, [Z(i, n, b2, m + .3, g, (.45, 1.15), dict(att=.45, rel=.4, pan=(-.3, .3, 0)[j % 3])) for j, (i, n, g) in enumerate(SAD)] + [Z(i, n, m, z, g, (1.1, .16), dict(att=.35, rel=.5, pan=(-.3, .3, 0)[j % 3])) for j, (i, n, g) in enumerate(SA2)] + [Z("vn", "D5", b2 + .2, m, .5, (.5, 1.2), dict(att=.3, pan=.2)), Z("vn", "C#5", m, m + .9, .5, (1.1, .9), dict(att=.12, pan=.2)), Z("vn", "B4", m + .9, z, .5, (.95, .15), dict(att=.12, pan=.2))], .4, 7500, .15)
+orch("18 second swell, sad", b2, z, -15.5, [Z(i, n, b2, m + .3, g, (.45, 1.15), dict(att=.45, rel=.4, pan=(-.3, .3, 0)[j % 3])) for j, (i, n, g) in enumerate(SAD)] + [Z(i, n, m, z, g, (1.1, .16), dict(att=.35, rel=.5, pan=(-.3, .3, 0)[j % 3])) for j, (i, n, g) in enumerate(SA2)] + [Z("vn", "D5", b2 + .2, m, .5, (.5, 1.2), dict(att=.3, pan=.2)), Z("vn", "C#5", m, m + .9, .5, (1.1, .9), dict(att=.12, pan=.2)), Z("vn", "B4", m + .9, z, .5, (.95, .15), dict(att=.12, pan=.2))], .4, 7500, .15)
 # ---- 19 to 21: the lullaby again, slow, half of it missing. Its D never comes; at the word "shirt" D sharp comes. No end: the lowest string stays, thinner, under the knock and the whistle
 SHT = word("L26", "shirt"); a = S(19, .55); q19 = (SHT - a) / 21 if .42 < (SHT - a) / 21 < .85 else .62; gone = {2.5, 5, 7, 8.5, 13, 14, 16.5, 19}
 left = [(t, n, k * 1.6, .95 if t % 3 == 0 else .8) for t, n, k in TUNE if t < 21 and t not in gone] + [(3 * i, c, 2.8, .5) for i, c in enumerate(("D3", "B2", "G2", "D3", "E3", "B2", "A2")) if i != 3]
@@ -155,6 +155,6 @@ orch("19-21 a breath of strings", S(19, .1), SHT + .1, -30, [Z("vc", "D3", S(19,
 orch("21 it stays", SHT, END, -31, [Z("cb", "E2", SHT, END, .8, (.9, .55), dict(att=.1, rel=.02)), Z("vc", "D#3", SHT + .2, Q["tilt21"] - .3, .35, (.6, .3), dict(att=.4, rel=.8, pan=.2)), Z("vc", "B2", SHT + 1.2, END, .3, (.3, .5), dict(att=1., rel=.02, pan=-.2))], .02, 1500)
 if __name__ == "__main__":
     M = CU + OR; np.save(W + "music.npy", M.astype(np.float32))
-    for n, x in (("cuatro", CU), ("orchestra", OR)): subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-c:a", "libvorbis", "-q:a", "4", f"{HERE}/music-{n}.ogg"], input=np.clip(x, -1, 1).astype(np.float32).tobytes(), check=True)
+    for n, x in (("cuatro", CU), ("orchestra", OR)) if not os.environ.get("SLB_TIMING") else (): subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-c:a", "libvorbis", "-q:a", "4", f"{HERE}/music-{n}.ogg"], input=np.clip(x, -1, 1).astype(np.float32).tobytes(), check=True)
     h = SR // 4; m = M[:len(M) // h * h].reshape(-1, h, 2); r = 20 * np.log10(np.sqrt((m ** 2).mean((1, 2))) + 1e-9); r2 = np.array([max(r[i], r[i + 1]) for i in range(len(r) - 1)]); print("music: thinnest half second", round(float(r2.min()), 1), "dBFS at", int(np.argmin(r2)) / 4, "s | windows under -60:", int((r2 < -60).sum()))
     print("  ".join(f"{n} {a}-{b} {d}" for n, a, b, d in ROWS)); print("beat 1-4", round(q, 3), "5", round(q5, 3), "6", round(q6, 3), "16", round(q16, 3), "19-21", round(q19, 3))
