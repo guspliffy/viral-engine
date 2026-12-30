@@ -375,3 +375,8 @@ intended S25 LEG_SHORT hanako.L the cast has big heads and short legs on purpose
 intended S25 LEG_SHORT hanako.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
 intended S25 LEG_SHORT ken.L the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
 intended S25 LEG_SHORT ken.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S14 ARM_RATIO hanako.R arm bent towards us or pressed on the glass, foreshortened; looked at enlarged
+intended S15 ARM_RATIO aiko.L arm bent towards us or pressed on the glass, foreshortened; looked at enlarged
+intended S15 ARM_RATIO aiko.R arm bent towards us or pressed on the glass, foreshortened; looked at enlarged
+intended S16 ARM_RATIO aiko.L arm bent towards us or pressed on the glass, foreshortened; looked at enlarged
+intended S16 ARM_RATIO aiko.R arm bent towards us or pressed on the glass, foreshortened; looked at enlarged
