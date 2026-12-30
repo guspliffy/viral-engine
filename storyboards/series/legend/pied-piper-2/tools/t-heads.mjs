@@ -1,0 +1,5 @@
+import * as PP from "../../../../../tools/svg2d/lib/legend-pp-look.mjs"; import { head } from "../../../../../tools/svg2d/lib/folklore/cast/pp-heads.mjs"; import { snap } from "./snap.mjs";
+PP.resetIds(); PP.mood("teal"); let s = `<rect width="1080" height="1920" fill="#38505c"/>`;
+const L = [["le", 0, "feet"], ["le", 30, "panic"], ["le", -40, "small"], ["le", 20, "asleep"], ["ma", 0, "tender"], ["ma", 30, "grips"], ["ma", -30, "dreamy"], ["ma", 0, "taken"], ["ma", -75, "bliss"], ["ma", 150, "calm"], ["le", -150, "calm"], ["ma", 0, "horror"], ["nm", 10, "sleepwalk"], ["nw", -10, "sleepwalk"], ["n3", 10, "sleepwalk"], ["n4", 0, "sleepwalk"], ["k1", 20, "sleepwalk"], ["k2", 0, "sleepwalk"], ["k3", -30, "sleepwalk"], ["k4", 30, "sleepwalk"]];
+L.forEach(([who, yaw, expr], i) => { const h = head({ who, x: 140 + (i % 4) * 265, y: 180 + Math.floor(i / 4) * 370, k: 200, yaw, expr, t: 0 }); s += h.back + h.front; });
+await snap([{ svg: s, label: "heads" }], process.argv[2], { w: 1080, cols: 1 });

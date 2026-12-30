@@ -1,0 +1,175 @@
+{
+ "_about": "The Pied Piper (new film), final text of 30 Dec 2026. Order = order in this list. Fourth field empty on purpose: style text spoils the voice. L = Lena, 7. M = Mama. P = the piper, one line, warm and polite; compare one take with the voice father and keep the friendlier one. Both girls' key lines (L01, last line) in the same quiet voice.",
+ "shot_of_line": {
+  "L01": 1,
+  "L02": 2,
+  "L03": 3,
+  "L04": 4,
+  "L05": 6,
+  "L06": 7,
+  "L07": 8,
+  "L08": 9,
+  "L09": 9,
+  "L10": 11,
+  "L11": 11,
+  "L12": 12,
+  "L13": 13,
+  "L14": 13,
+  "L15": 14,
+  "L16": 15,
+  "L17": 16,
+  "L18": 17,
+  "L19": 18,
+  "L20": 19,
+  "L21": 19,
+  "L22": 20
+ },
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "L": {
+   "cast": "girl"
+  },
+  "M": {
+   "cast": "mother"
+  },
+  "P": {
+   "cast": "deep-monster"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "L",
+   "Hold my feet, Mama. They want to go back.",
+   ""
+  ],
+  [
+   "L02",
+   "M",
+   "I've got you. I won't let go.",
+   ""
+  ],
+  [
+   "L03",
+   "N",
+   "The town never paid the Pied Piper. So he took every child. Only Lena came home.",
+   ""
+  ],
+  [
+   "L04",
+   "L",
+   "His tune is still in my head. It starts with one toe, tapping.",
+   ""
+  ],
+  [
+   "L05",
+   "N",
+   "Then both feet. Then they dance you into the hill.",
+   ""
+  ],
+  [
+   "L06",
+   "N",
+   "The first night, Mama tied Lena's feet to the bed. By morning, the bed stood at the door.",
+   ""
+  ],
+  [
+   "L07",
+   "N",
+   "The second night, the Piper stood outside their window.",
+   ""
+  ],
+  [
+   "L08",
+   "M",
+   "I'll pay you! Just leave her!",
+   ""
+  ],
+  [
+   "L09",
+   "P",
+   "You're paying already.",
+   ""
+  ],
+  [
+   "L10",
+   "L",
+   "Mama? What are you humming?",
+   ""
+  ],
+  [
+   "L11",
+   "M",
+   "Was I humming?",
+   ""
+  ],
+  [
+   "L12",
+   "L",
+   "He only let me go so I'd sing it to you.",
+   ""
+  ],
+  [
+   "L13",
+   "M",
+   "Did you?",
+   ""
+  ],
+  [
+   "L14",
+   "L",
+   "Only in my sleep.",
+   ""
+  ],
+  [
+   "L15",
+   "M",
+   "Then we must run! We must... It's only a little tune, my darling.",
+   ""
+  ],
+  [
+   "L16",
+   "N",
+   "The third night, Lena's feet ran for the door. So Mama picked her up. Feet can't run on air.",
+   ""
+  ],
+  [
+   "L17",
+   "L",
+   "They've stopped, Mama! They've stopped!",
+   ""
+  ],
+  [
+   "L18",
+   "M",
+   "You see? I won't let go.",
+   ""
+  ],
+  [
+   "L19",
+   "N",
+   "Lena looked over Mama's shoulder. Their house was getting smaller.",
+   ""
+  ],
+  [
+   "L20",
+   "L",
+   "Please stop walking.",
+   ""
+  ],
+  [
+   "L21",
+   "M",
+   "I'm not walking, my darling.",
+   ""
+  ],
+  [
+   "L22",
+   "L",
+   "Mama? Who is holding your feet?",
+   ""
+  ]
+ ]
+}
