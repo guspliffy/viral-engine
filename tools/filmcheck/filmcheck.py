@@ -6,6 +6,7 @@
   report <check.json> <film.mp4> <lines.json> <out dir>   faults-1.jpg ... (six pictures per picture fault) + REPORT.md (cloud)"""
 import glob, json, os, re, subprocess, sys
 PART, LAP = 40, 2
+FIT = 3_900_000   # bytes a file: the private artifact hands a session at most 4,194,304 (The Pocong, 30 Dec 2026: parts of 7-11 MB could not be fetched)
 
 def run(*a): subprocess.run(["ffmpeg", "-v", "error", "-y", *a], check=True)
 
@@ -17,6 +18,15 @@ def starts(dur):
     while s[-1] + PART < dur - 10: s.append(s[-1] + PART - LAP)
     return s
 
+def rate(dur, audio=128): return int(FIT * 8 / dur / 1000 * .97 - audio)   # kbit/s of picture so that dur seconds stay under FIT
+
+def fit(path):
+    """Over FIT: encoded once more in two passes to a size that fits; picture size and length stay."""
+    if os.path.getsize(path) <= FIT: return
+    dur, tmp, log = seconds(path), path + ".fit.mp4", path + ".pass"; v = ["-c:v", "libx264", "-preset", "medium", "-b:v", f"{rate(dur)}k", "-passlogfile", log]
+    run("-i", path, *v, "-pass", "1", "-an", "-f", "null", os.devnull); run("-i", path, *v, "-pass", "2", "-c:a", "aac", "-b:a", "128k", tmp)
+    os.replace(tmp, path); [os.remove(p) for p in glob.glob(log + "*")]
+
 def prep(src, out, name, mix=None):
     os.makedirs(out, exist_ok=True); dur = seconds(src); s = starts(dur); small = os.path.join(out, f"{name}.mp4")
     snd = ["-i", mix, "-map", "0:v", "-map", "1:a", "-shortest"] if mix else []
@@ -26,8 +36,10 @@ def prep(src, out, name, mix=None):
     for i, t in enumerate(s):
         end = dur if i == len(s) - 1 else t + PART
         run("-i", src, *snd, "-ss", str(t), "-t", f"{end - t:.3f}", "-vf", "scale='min(720,iw)':-2", "-crf", "21", *enc, os.path.join(out, f"{name}-{t}.mp4"))
-    big = [f for f in glob.glob(os.path.join(out, f"{name}*.mp4")) if os.path.getsize(f) > 24e6]
-    if big: sys.exit(f"over 24 MB, the copy to the PC refuses them: {big}")
+    made = [small] + [os.path.join(out, f"{name}-{t}.mp4") for t in s]
+    for f in made: fit(f)
+    big = [f for f in made if os.path.getsize(f) > 4194304]
+    if big: sys.exit(f"over 4 MB, the PC can't fetch them: {big}")
     print(f"{name}: {dur:.1f} s, parts from {s}")
 
 def answer(path):
