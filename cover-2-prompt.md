@@ -1,0 +1,15 @@
+Size: 9:16 upright
+Refs in order: ref-piper-2.jpg ref-coat-2.jpg
+PROMPT START
+9:16 upright. References: reference 1 = drawing style and the piper's face, hat and bone flute (copy this face exactly; ignore the window and the two heads); reference 2 = drawing style, his long white hands, his coat of small nightshirts and the small bare feet (ignore the woman and the girl).
+Paint ONE new picture: a video cover. We look straight down from high above onto a dark street of wet blue-black cobblestones at night. The stones fill the whole picture from edge to edge, no houses, no sky.
+THE TITLE IS DANCED INTO THE STREET. Hundreds of small bare children's footprints in bright white flour dust lie close beside each other on the dark stones and together form three words in huge capital letters, three rows, the lower two rows running nearly from edge to edge:
+THE
+PIED
+PIPER
+(Exactly this spelling: T H E, then P I E D, then P I P E R.) IMPORTANT, THE TOP: the uppermost sixth of the picture is only dark empty wet stones, no letter and no footprint there. The word THE begins below that sixth and is smaller than the other two; the three rows end just above the middle of the picture. Every letter is a thick solid band of white footprints, so dense and bright that it can be read instantly on a phone; only at the edges of the bands do you see that it is made of little feet with five toes. Nothing covers a letter.
+THE PIPER: below the title, very big, between about 52 and 90 percent of the height, the piper of reference 1 seen from above. His wide flat blood-red hat is a huge red shape, and he has laid his head far back and looks straight up at us from under the brim: the long chalk-white face, two deep black eye hollows with one tiny white glint in each, the long black open mouth, and in its corner the straight pale bone flute with round finger holes, a plain straight bone, held by one very long white hand. His other hand is not seen. Round his shoulders spreads his coat of little nightshirts, white, pale blue and pale pink, like a wide wheel on the stones, and under its hem all the way round small bare feet stick out, toes outward, as if they were dancing.
+THE TRAIL: from the foot of the last letter R one single line of small white footprints runs down close to the right edge in a curve and disappears UNDER the hem of his coat, between the small bare feet; it does not end at a hand.
+LIGHT AND COLOUR: cold teal moonlight on wet stones, the red hat as the only strong colour, the white letters and the white face the brightest things. Beautiful and quiet, and something is terribly wrong.
+Drawing style: exactly like the references (only the style and the piper): 2D animated folklore horror film, clean dark ink outlines, flat rich colours with one or two hard-edged darker tones, real deep shadows, never a muted grey. Truly menacing, never cute. No child's body, no other person, no rats, no blood, no other text, no numbers, no signature, no logo, no frame.
+The words stay below the top 16 percent of the picture; the face stays above the lowest 8 percent; all letters keep clear of the left and right edges.
