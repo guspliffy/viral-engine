@@ -1,0 +1,35 @@
+STORY LOCKED by the coordinator for Jonny 30 Dec 2026, 03:46 Berlin (he sleeps and asked for all films to be finished without him; he hasn't read it yet). Text final 03:55 Berlin, version t. Never rate the text again.
+
+# The Pied Piper, version t (LOCKED text)
+Rule: the tune starts with one toe, tapping. Big question: can Mama keep Lena's feet from dancing back? Smaller ones: sung what, what is Mama humming?
+Small want: Mama wants to keep the child she got back.
+Believes / truth: Lena is the one in danger / Mama has caught the tune herself; nobody is holding HER feet.
+Meter: first night, second night, third night.
+Hidden in plain sight, for the second viewing: from picture 2 on, Mama's own bare toe taps along at the edge of the frame. Nobody ever mentions it.
+Comes back changed: "Hold my feet, Mama" / "Who is holding your feet?"; "I won't let go" = she carries her to him; "I'll pay you" / he takes her feet.
+(183 words, 73 % of lines by characters, 20 pictures, film 101 s, posted at 1.08x 94 s)
+
+| # | t | line | picture | sound |
+|---|---|---|---|---|
+| 1 | 0.0 | **L:** Hold my feet, Mama. They want to go back. | Night, an attic room, moonlight. We are at the foot of the bed: Lena's two bare feet, huge and nearest to us, dance in the air on their own, fast, kicking and stamping, the ankles bending much too far. Mama has thrown herself across Lena's shins and holds the ankles with both hands, hair flying, and is shaken by every kick. Behind them, small on the pillow, Lena's face, quite still, staring at her own feet. Far down the street, under the lantern, small: a flat red hat. | a sweet little tune, small heels drumming on wood |
+| 2 | 3.6 | **M:** I've got you. I won't let go. | Mama presses the feet against her chest with all her weight, looks up at Lena and smiles at her, out of breath. (At the lower right edge, in a patch of light, her own bare toe taps on the floorboards.) |  |
+| 3 | 6.8 | **N:** The town never paid the Pied Piper. So he took every child. Only Lena came home. | The street in the morning fog: a line of children with their eyes shut dances after a long thin man in a red hat into a black crack in a hill. In every door behind them a mother with an empty nightshirt. The hill shuts. One small girl stands alone in front of it. | the same tune, then stone on stone |
+| 4 | 13.2 | **L:** His tune is still in my head. It starts with one toe, tapping. | Lena at the kitchen table, hands on her ears. The milk in her cup trembles in time. She looks down past the edge of the table. | the tune, muffled, as if inside a head |
+| 5 | 18.4 | - | Under the table: ten small toes on the cold floor. One of them taps. Then its neighbour. | tap. tap. tap-tap |
+| 6 | 20.2 | **N:** Then both feet. Then they dance you into the hill. | The toes, the feet, the knees: Lena is pulled off the chair and dances through the kitchen with wide terrified eyes, her fingers clawed into the tablecloth. Mama throws herself after her. | cups fall, heels |
+| 7 | 25.0 | **N:** The first night, Mama tied Lena's feet to the bed. By morning, the bed stood at the door. | Mama ties the last knot round Lena's ankles and the bedpost. Cut, morning: the bed, with Lena's feet still roped to it, stands on end against the front door like something that wants out. Four deep scratches run across the floorboards. | rope creaks; wood scraping over wood, then silence |
+| 8 | 32.4 | **N:** The second night, the Piper stood outside their window. | Night. The curtain. Behind it, right up against the glass, a tall thin shape bends down, and further down, until a red brim and a long chalky face fill the window. | the tune stops. A bone pipe drawn slowly along the glass |
+| 9 | 37.0 | **M:** I'll pay you! Just leave her! / **P:** You're paying already. | Mama throws herself in front of Lena and holds out all she has: a purse, her ring. The piper doesn't look at the coins. His pin-point eyes go slowly down her, to the floor, to her feet. (Her toes tap.) | coins fall on the sill |
+| 10 | 42.6 | - | Later. Lena asleep, her mouth a little open. Her lips move. Mama's ear lies right next to them on the pillow; she is asleep too. | a child hums the tune, tiny, out of tune |
+| 11 | 46.2 | **L:** Mama? What are you humming? / **M:** Was I humming? | Evening. Mama scrubs the scratches in the floor and hums. Lena stands in the door and has gone quite white. | a warm voice hums the tune |
+| 12 | 50.8 | **L:** He only let me go so I'd sing it to you. | Lena runs to her and grabs her by both sleeves. It bursts out of her. |  |
+| 13 | 55.6 | **M:** Did you? / **L:** Only in my sleep. | Mama's smile stays where it is, but her eyes don't. Lena's chin trembles. |  |
+| 14 | 60.4 | **M:** Then we must run! We must... It's only a little tune, my darling. | Terror in Mama's face. She drops the brush, jumps up, grabs Lena's hand and turns to the door. In the middle of the step the fear goes out of her face like a candle. She smiles, strokes Lena's cheek and kneels down again. | the tune, two voices now: hers and a pipe |
+| 15 | 66.8 | **N:** The third night, Lena's feet ran for the door. So Mama picked her up. Feet can't run on air. | Night, storm of feet: Lena is torn off the bed, across the floor to the door. Mama catches her at the last moment and lifts her high up on her arm. The feet kick wildly in the air. | heels like a drum roll, then only cloth |
+| 16 | 74.2 | **L:** They've stopped, Mama! They've stopped! | The small feet kick slower, and slower, and hang down. Lena holds her breath and looks at them. | quiet. Somewhere a soft, even step |
+| 17 | 78.8 | **M:** You see? I won't let go. | Mama's face, close, warm, with tears of relief. It goes up and down a little, as if she were rocking her. | the soft, even step |
+| 18 | 82.0 | **N:** Lena looked over Mama's shoulder. Their house was getting smaller. | Over Mama's shoulder, with Lena's eyes: the open front door, the light in the window, the whole house, far down the street. With every bob it gets smaller. | wind, the soft, even step |
+| 19 | 87.6 | **L:** Please stop walking. / **M:** I'm not walking, my darling. | Lena grabs Mama's face with both hands. Left and right of them, in the fog, other grown-ups in nightdresses move past, up and down, all in time. Mama smiles at her with all her love. | many steps, all in time; the pipe, very near |
+| 20 | 93.4 | **L:** Mama? Who is holding your feet? | Lena slowly looks down. Mama's bare feet, dusty and red from the stones, dance under her on their own, fast, the ankles bending much too far, huge and nearest to us: the feet of the first picture, only grown up. Right behind them, high as the houses, the piper bends over both; under the hem of his nightshirt coat there are no legs, only dozens of small bare children's feet, in exactly the same step. The hill stands open. The film stops on this picture. | the tune breaks off. One small voice, quite clear |
+
+Real: the unpaid piper, red hat, the children in the hill, a few came back, eyes like pins (Browning). Ours: the dancing feet, the tune that is catching, Mama's nights. See facts/FACTS.md.
