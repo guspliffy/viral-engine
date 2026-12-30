@@ -1,7 +1,7 @@
 // La Llorona: THE PLACE, part 2: under() = picture 1's camera (and its open version for the huge face), up() = straight up through the gap. Opus 5.6, 30 Dec 2026. USAGE: legend-llr-set.mjs
 import * as LL from "./legend-llr-look.mjs";
 import * as T from "./legend-llr-set-things.mjs";
-const { N, cv, fillP, oval, mix, lerp, clamp, hash, R1, R2, rect, gradV } = LL, { INK, X0, X1, Y0, Y1, keep, clipS, P2, op, st, sl, bag, grad, pool, wood, bark, forks, mass, clump, tuft, reeds, stone, mudBank, river, rain, drips, jit, leaf } = T;
+const { N, cv, fillP, oval, mix, lerp, clamp, hash, R1, R2, rect, gradV } = LL, { INK, X0, X1, Y0, Y1, keep, clipS, P2, op, st, sl, bag, grad, pool, wood, bark, forks, mass, clump, tuft, reeds, stone, mudBank, river, rain, drips, jit, leaf, mirrorOf } = T;
 const named = (id, s) => `<g id="${id}">${s}</g>`;
 const mir = (P) => P.map(([x, ...r]) => [1080 - x, ...r]);
 // light on a beam: a slanting patch with a hot upper edge and a soft second tone. at(u, v) of the beam
@@ -62,8 +62,6 @@ export function under(wt, o = {}) {
   const L = { far, water: water + mirror, banks, mist, gapBack: gapBack + sides, roof: roof + sideDark, drip, top: top + topDark + dripTop, bank: o.bank ? frontBank(wt, o) : "" };
   return { ...L, all: (s = {}) => L.far + (s.lampSlot ?? "") + L.water + (s.pale ?? "") + L.mist + L.banks + (s.near ?? "") + L.gapBack + (s.gap ?? "") + L.roof + L.drip + (s.hang ?? "") + L.top + (s.people ?? "") + L.bank + (s.front ?? "") };
 }
-// still water shows the wood and the roots upside down, darker and darker towards us
-const mirrorOf = (c, A, ya, B, yb, h = 280) => { if (c < .05) return ""; const [g, gu] = grad(0, ya, 0, ya + h, [[0, N.deep, .12], [.4, N.deep, .5], [1, N.deep, 1]]), f = (s, y) => `<use href="#${s}" transform="translate(0 ${2 * y}) scale(1 -1)"/>`, id = LL.uid("mr"); return `<clipPath id="${id}"><rect x="${X0}" y="${ya + 3}" width="${X1 - X0}" height="900"/></clipPath>` + op(c * .85, `<g clip-path="url(#${id})">` + f(A, ya) + f(B, yb) + g + rect(X0, ya, X1 - X0, 960, gu) + "</g>"); };
 // clear water running down a beam's face
 export function film(P, y) { const L = P[0], R = P[P.length - 1], q = [(L[0] + R[0]) / 2 - 4, y], run = (a, k, b) => [a, [lerp(a[0], q[0], .3) + 9 * jit(k), lerp(a[1], y, .22)], [lerp(a[0], q[0], .68) + 8 * jit(k * 3), lerp(a[1], y, .42)], [lerp(a[0], q[0], .9) + 5 * jit(k * 5), lerp(a[1], y, .7)], [q[0] + b, y]], S = [run(L, L[0], -5), run([lerp(L[0], R[0], .4), P[1][1] - 26], R[0], 0), run(R, L[0] + 2, 6)], c = mix(N.glint, N.lit, .35); return fillP(S.map((p) => st(p, 15, [.5, .7, .55, .7, .9])).join(""), c, .2) + fillP(S.map((p, i) => st(p.map(([x, y]) => [x - 5, y]), 2.6, [.4, 1, .5, 1, .8]) + (i ? st(p.slice(1).map(([x, y]) => [x + 5, y]), 2, [.2, 1, .8, .6]) : "")).join(""), mix(N.glint, "#ffffff", .15), .5); }
 const rippleRound = (wt, calm) => { if (calm > .96) return ""; let d = ""; [[70, 1012, 70], [150, 1034, 40], [256, 1012, 34], [332, 992, 34], [1000, 1010, 60], [905, 1012, 40], [748, 975, 30], [820, 1004, 34]].forEach(([x, y, w], i) => { for (let j = 0; j < 3; j++) { const u = (wt * .5 + j / 3 + hash(i)) % 1; d += sl(x + 5 * Math.sin(wt * 2 + i + j), y + 4 + 14 * u, w * (.6 + .8 * u), 3.4 * Math.sin(Math.PI * u), 2); } }); return op((1 - calm) * .75, fillP(d, N.glint)); };
