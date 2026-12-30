@@ -158,7 +158,8 @@ for (let t = Q.over7 + 0.7, i = 0; t < S(8) - 0.15; t += 0.29 + 0.13 * (i % 3), 
 // ==== 8: he comes down off his toes; upstairs ONE floorboard, from above; dust
 STEP(Q.sink8, -21, 3, { r: 1.2, pre: "lowpass=f=2500," }); on("floorboards", Q.board8, -12, 1.0, { take: 0, r: 0.78, pre: "atrim=start=0.45,asetpts=PTS-STARTPTS,lowpass=f=1700,", fi: 0.01, fo: 0.3, p: 0.35 }); at("thump-wood", Q.board8, -14, 0.3, { take: 0, r: 0.7, pre: "lowpass=f=700,", p: 0.35 }); hit("board8", Q.board8); on("sand-hiss", Q.board8 + 0.25, -31, 0.7, { pre: "highpass=f=2500,", fi: 0.1, fo: 0.4, p: 0.3 });
 // ==== 9: she comes down the stairs on her hands: a flat dry palm and a joint each time; wet cloth; po
-night(S(9), S(10), -47, { fi: 0.03, fo: 0.02 }); on("ax-creak", S(9, 0.5), -21, 0.7, { take: 3, r: 0.7, p: 0.3 });
+night(S(9), S(10), -47, { fi: 0.03, fo: 0.02 }); for (let t = S(9) + 0.06, i = 0; t < S(9) + 2.35; t += [0.13, 0.1, 0.17, 0.11, 0.31, 0.12, 0.09, 0.15][i % 8], i++) at("taps-wood", t, -27 - (i % 3) * 2, 0.05, { take: i % 2, r: 1.9 + 0.12 * (i % 4), pre: "highpass=f=1300,lowpass=f=6500,", p: -0.25, fo: 0.02 });   // he types
+ on("ax-creak", S(9, 0.5), -21, 0.7, { take: 3, r: 0.7, p: 0.3 });
 HER("fx:wetdrag", Q.head9, -15, 1.6, { p: 0.3, fi: 0.1, fo: 0.4 }); JOINT(1, Q.head9 + 0.45, -12); JOINT(4, Q.head9 + 1.1, -13);
 Q.palm9.forEach((t, i) => { HERAT("fx:palm", t, -5 + 0.4 * i, 0.45, { p: i % 2 ? 0.3 : -0.3, fo: 0.2 }); JOINT(i * 2, t + 0.13, -9, { p: i % 2 ? 0.3 : -0.3 }); at("ax-creak", t + 0.03, -20, 0.6, { take: [0, 3, 1][i % 3], r: 0.8, p: 0.1 }); hit(`palm9.${i + 1}`, t, "her"); });
 for (let i = 0; i < 2; i++) HER(`fx:wet-${1 + i}`, Q.palm9[1 + i] + 0.3, -17, 0.45, { p: 0.2 - 0.4 * i });

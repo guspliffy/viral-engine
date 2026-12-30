@@ -31,7 +31,7 @@ S = [
  (21, "STEPS", "cold", 4.6, .75, [("L25", .1)], [("A", 0), ("B", ("word", "L25", 5, -.12)), ("C", ("word", "L25", 12, -.12))]),
  (22, "PENCIL", "cold", 3.4, 1.0, [("L26", .1)], [("A", 0), ("B", ("after", "L26", -.35))]),
  (23, "KNEW", "cold", 3.4, .3, [("L27", .15)], [("A", 0), ("B", ("word", "L27", 5, -.1))]),
- (24, "MOVED", "out", 4.6, .75, [("L28", .7)], [("A", 0), ("B", ("line", "L28", -.1)), ("C", ("word", "L28", 3, -.1)), ("D", ("word", "L28", 6, -.12))]),
+ (24, "MOVED", "out", 4.4, .4, [("L28", .7)], [("A", 0), ("B", ("line", "L28", -.1)), ("C", ("word", "L28", 3, -.1)), ("D", ("word", "L28", 6, -.12))]),
  (25, "STRAIGHT", "out", 7.0, 2.1, [("L29", .1), ("L30", .55)], [("A", 0), ("B", ("word", "L29", 5, -.05)), ("C", ("line", "L30", -.12))])]
 F = lambda t: round(round(t * 30) / 30, 4)
 lines = {l[0]: l for l in json.load(open(HERE + "/lines.json"))["lines"]}
@@ -99,7 +99,7 @@ cues = dict(po1=[A(1) + .05, vo("L01") + .1], pencil1=fr(1, "B") + .1, stroke2=A
  head9=fr(9, "B") + .2, palm9=[fr(9, "C") + .15, fr(9, "C") + .85, fr(9, "D") + .3, fr(9, "D") + 1.0], lift9=fr(9, "E") + .25, po9=[fr(9, "B") + .3, fr(9, "C") + .5, fr(9, "D") + .7], hand10=A(10) + .5, take10=fr(10, "C") + .7, sandals10=[fr(10, "D") + .12, fr(10, "D") + .3], box10=fr(10, "B"), glass11=fr(11, "B"),
  rise12=A(12) + .3, stop12=A(12) + 1.4, steps13=[A(13) + .25, A(13) + 1.05, fr(13, "B") + .2, fr(13, "B") + .95], slide14=A(14) + .35, take14=fr(14, "B") + .35, thumb15=A(15) + .5, nod15=fr(15, "B") + .1, hands16=[A(16) + .45, A(16) + .8], under16=fr(16, "B") + .2, po16=[A(16) + .1, A(16) + .95, fr(16, "B") + .7], back16=fr(16, "C"),
  joints17=[round(A(17) + .08 * i, 3) for i in range(8)], face17=A(17) + .3, bend18=fr(18, "B") + .05, down18=[fr(18, "D"), T1[18] - .5], touch18=T1[18] - .35, turn19=A(19) + .1, hole19=[A(19) + 1.4, T1[19]], swallow20=A(20) + .12, shut20=fr(20, "B") + .1, press21=A(21) + .3, steps21=[fr(21, "B") + .25, fr(21, "B") + .95, fr(21, "B") + 1.6], stop21=fr(21, "C"),
- scratch22=[A(22) + .1, fr(22, "B") - .05], new22=[fr(22, "B") + .55, T1[22]], sob23=fr(23, "B") + .5, po24=[A(24) + .05, A(24) + .35], drop24=fr(24, "C") + .1, slide25=A(25) + .1, push25=A(25) + .8, rise25=[fr(25, "B") - .1, vo("L29") + .15], smile25=[vo("L30") - .2, vo("L30") + .6], note25=vo("L30") + .45)
+ scratch22=[A(22) + .1, fr(22, "B") - .05], new22=[fr(22, "B") + .55, T1[22]], sob23=fr(23, "B") + .5, po24=[A(24) + .05, A(24) + .35], drop24=fr(24, "C") + .1, slide25=A(25) + .1, push25=A(25) + .45, rise25=[fr(25, "B") - .1, vo("L29") + .15], smile25=[vo("L30") - .2, vo("L30") + .6], note25=vo("L30") + .45)
 cues = {k: [round(x, 3) for x in v] if isinstance(v, list) else round(v, 3) for k, v in cues.items()}
 json.dump(dict(_about="1x board clock; posted = 1x / 1.08. make-timing.py. Tightened takes in out/legend-ha/vo. Lines listed in draft have no voice yet: guessed.", draft=draft, end=END, cues=cues, shots=sh, lines=L), open(HERE + "/timing.json", "w"), indent=1, ensure_ascii=False)
 print("end", END, "posted", round(END/1.08, 2), "draft lines", len(draft)); print(" ".join(f"{q['shot']}:{q['t0']}({round(q['t1']-q['t0'],2)})" for q in sh))
