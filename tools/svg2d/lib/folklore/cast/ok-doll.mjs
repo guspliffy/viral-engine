@@ -12,6 +12,7 @@
 // ===================================================================
 import * as OK from "../../legend-ok-look.mjs";
 import { drawHand } from "./bn-hands.mjs";
+import { logHead } from "../../limbs.mjs";
 const { C, HAIR, INK, mix, lerp, clamp, hash, uid, R1, R2, sm, D2R, polyD, cv, clipTo, line, fillP, glow, grp } = OK;
 const S = Math.sin, Co = Math.cos, cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 // ---------------------------------------------------------------- a lock of hair
@@ -52,6 +53,7 @@ const dOf = (y) => .36 * (y < 0 ? Math.sqrt(cl(1 - y * y / .26)) : lerp(1, .72, 
 const HOLE = [[-.05, -.42], [.02, -.31], [-.045, -.225], [.028, -.14], [-.022, -.05], [.052, .02], [.012, .11], [.092, .17], [.07, .25], [.15, .345], [.205, .295], [.262, .262], [.29, .14], [.332, .05], [.322, -.06], [.345, -.17], [.32, -.27], [.29, -.42]];
 const SKEW = [[.02, 0], [0, .02]];
 export function dollHead(o) {
+  const EYE = [];
   const { x, y, k, t = 0, seed = 1, lt = 1 } = o, ya = (o.yaw ?? 0) * D2R, pa = (o.pitch ?? 0) * D2R, ra = (o.roll ?? 0) * D2R, jaw = cl(o.jaw ?? 0), h = HAIR(), du = o.dull ?? 0, dark = o.dark ?? 0, lw = cl(k * .0098, 1.6, 11);
   const cy = Co(ya), sy = S(ya), cp = Co(pa), sp = S(pa), cr = Co(ra), sr = S(ra);
   const P = (a, b, c) => { const X = a * cy + c * sy, Z = -a * sy + c * cy, Y = b * cp - Z * sp, q = 1 + (b * sp + Z * cp) * .12; return [x + (X * cr - Y * sr) * k * q, y + (X * sr + Y * cr) * k * q]; };
@@ -120,6 +122,7 @@ export function dollHead(o) {
     inside += `<radialGradient id="${e2}"><stop offset="0" stop-color="${c3}"/><stop offset=".42" stop-color="${c2}"/><stop offset=".74" stop-color="${c1}"/><stop offset=".9" stop-color="${c2}"/><stop offset="1" stop-color="${c3}"/></radialGradient><ellipse cx="${R1(ix)}" cy="${R1(iy)}" rx="${R1(ir * sq * 1.05)}" ry="${R1(ir * 1.05)}" fill="${c3}" opacity=".55"/><ellipse cx="${R1(ix)}" cy="${R1(iy)}" rx="${R1(ir * sq)}" ry="${R1(ir)}" fill="url(#${e2})"/>` + st(f1, mix(c1, "#ffd08a", .45), er * .022, .8) + st(f2, c3, er * .022, .7) + `<ellipse cx="${R1(ix)}" cy="${R1(iy)}" rx="${R1(ir * sp2 * (ha ? 1.2 : .82) * sq)}" ry="${R1(ir * sp2 * (ha ? 1.2 : .82))}" fill="#020104"/>`;
     // wet: a big soft window, a small hard one, a line of water below
     inside += `<ellipse cx="${R1(ix + lt * ir * .38)}" cy="${R1(iy - ir * .42)}" rx="${R1(ir * .24)}" ry="${R1(ir * .3)}" fill="#ffffff" transform="rotate(${lt * 24} ${R1(ix + lt * ir * .38)} ${R1(iy - ir * .42)})"/><circle cx="${R1(ix - lt * ir * .36)}" cy="${R1(iy + ir * .46)}" r="${R1(ir * .11)}" fill="#ffffff" opacity=".85"/>` + st(`M${R1(ex - er * .66)} ${R1(ey + er * .5)}Q${R1(ex)} ${R1(ey + er * 1.04)} ${R1(ex + er * .66)} ${R1(ey + er * .5)}`, "#ffffff", er * .07, .7) + st(`M${R1(ex + lt * er * .6)} ${R1(ey - er * .36)}Q${R1(ex + lt * er * .78)} ${R1(ey)} ${R1(ex + lt * er * .62)} ${R1(ey + er * .34)}`, "#ffffff", er * .05, .55);
+    EYE.push([ex, ey, er]);
     inside += `<radialGradient id="${e3}" gradientUnits="userSpaceOnUse" cx="${R1(ex)}" cy="${R1(ey + er * .14)}" r="${R1(er * 1.24)}"><stop offset=".72" stop-color="#020106" stop-opacity="0"/><stop offset=".81" stop-color="#020106" stop-opacity=".3"/><stop offset=".82" stop-color="#020106" stop-opacity=".9"/><stop offset="1" stop-color="#010103" stop-opacity="0"/></radialGradient><circle cx="${R1(ex)}" cy="${R1(ey)}" r="${R1(er * 1.24)}" fill="url(#${e3})"/>`;
   }
   // locks in front of the ball: they make the lid (top + bottom), some thin ones cross it
@@ -183,6 +186,7 @@ export function dollHead(o) {
   // neck
   const n1 = sil(.36, -1), n2 = sil(.36, 1), nm = (n1[0] + n2[0]) / 2, nw = k * .13, ny = y + k * .34; const neck = `<path d="M${R1(nm - nw)} ${R1(ny)}L${R1(nm - nw * 1.05)} ${R1(ny + k * .34)}L${R1(nm + nw * 1.05)} ${R1(ny + k * .34)}L${R1(nm + nw)} ${R1(ny)}Z" fill="${pS}" stroke="${INK}" stroke-width="${R1(lw * .8)}"/><path d="M${R1(nm - nw)} ${R1(ny)}h${R1(nw * 2)}v${R1(k * .2)}q${R1(-nw)} ${R1(k * .06)} ${R1(-nw * 2)} 0z" fill="${mix(pD, "#0a0814", .5)}" opacity=".8"/>` + st(`M${R1(nm - nw * 1.02)} ${R1(ny + k * .21)}q${R1(nw)} ${R1(k * .05)} ${R1(nw * 2.04)} 0M${R1(nm - nw * .3)} ${R1(ny + k * .22)}l${R1(nw * .2)} ${R1(k * .05)}l${R1(-nw * .16)} ${R1(k * .05)}`, INK, lw * .5);
   Object.assign(at, { painted: F(-.165, -.035), mouth: F(0, .262), chin: jaw > .02 ? at.jaw : P(0, .5, .2), hole: [hx, hy], crown: P(0, -.58, 0), ear: P(.4, 0, 0) });
+  logHead({ owner: "doll", head: [x, y], rot: o.roll ?? 0, headH: k, eyes: EYE, creature: true });   // so that framecheck sees a caption over her face
   return { back, neck, front: face + front, side, at };
 }
 // ---------------------------------------------------------------- hands: small, white, a ball joint at the wrist and a line at every finger root
