@@ -160,4 +160,9 @@ export function waxFace(n, o) {
   const D = DEF[n], z = o.k / D.h, roll = o.roll ?? 0, tr = `<g transform="translate(${R1(o.x)} ${R1(o.y)}) rotate(${R2(roll)}) scale(${(z * (o.wide ?? 1)).toFixed(4)} ${z.toFixed(4)}) translate(${-D.m[0]} ${-D.m[1]})">`, q = D.f({ t: 0, ...o, tr: o.tremble ?? 0 }), c = Math.cos(roll * D2R), s = Math.sin(roll * D2R), pt = ([a, b]) => { const u = (a - D.m[0]) * z, v = (b - D.m[1]) * z; return [o.x + u * c - v * s, o.y + u * s + v * c]; };
   return { back: tr + q.back + "</g>", svg: tr + q.svg + "</g>", eye: pt(q.eye), chin: pt([D.m[0], D.chin]) };
 }
+// what is left on her own face after the crack (21): the grandmother's half of face 3, a thick edge, an empty hole; o = { x, y, k, roll, t }
+export function halfShell(o) {
+  const D = DEF[3], z = o.k / D.h, cut = cv([...CUT, ...SH3.slice(15)], [0, CUT.length - 1]), id = uid("hs"), f = face3({ t: 0, look: [0, 0], ...o, alive: false, tr: 0 }).svg, E = CUT.map(([a, b], i) => [a + (i % 2 ? 5 : -3), b]);
+  return `<g transform="translate(${R1(o.x)} ${R1(o.y)}) rotate(${R2(o.roll ?? 0)}) scale(${z.toFixed(4)}) translate(${-D.m[0]} ${-D.m[1]})"><clipPath id="${id}"><path d="${cut}"/></clipPath><path d="${cut}" fill="${INK}" stroke="${INK}" stroke-width="12" stroke-linejoin="round"/><g clip-path="url(#${id})">${f}</g>` + brush(E, E.map((_, i) => 9 + 5 * hash(i)), INK) + brush(E.map(([a, b]) => [a - 1, b]), E.map((_, i) => 5 + 4 * hash(i)), C.hi) + runS(372, 560, 54 + 4 * Math.sin(o.t ?? 0), 9, { shadow: false }) + runS(330, 546, 34, 7, { shadow: false }) + "</g>";
+}
 void brushD; void ss;
