@@ -1,0 +1,9 @@
+// Proof sheets of the hut (S1). node hut-proof.mjs <name> [w] [crop x,y,w,h]   names: room, tight, sack, corner, things, peg, post, floorDog, cane, all, time
+import * as LL from "../../../../../tools/svg2d/lib/legend-slb-look.mjs"; import * as S from "../../../../../tools/svg2d/lib/legend-slb-hut.mjs"; import { snap } from "../tools/snap.mjs";
+const pic = (m, fn) => { LL.resetIds(); LL.mood(m); const s = fn(); return s + LL.defs() + LL.vignette() + LL.grain(3); }, [name = "room", w, crop] = process.argv.slice(2), o = { ...(w ? { w: +w } : {}), ...(crop ? { crop: crop.split(",").map(Number) } : {}) };
+const HAT = () => `<path fill="#3a1c1c" d="M40 330C70 290 120 300 130 260C140 200 240 200 262 262C280 290 330 270 372 296C330 340 300 350 262 352C262 400 270 420 330 440C420 470 470 520 480 640L300 640L200 900L90 900C150 700 140 560 190 440C180 400 176 370 170 350C120 360 70 350 40 330Z"/>`;
+const man = (x, y, h) => `<path fill="#2a1c28" d="M${x - h * .1} ${y}L${x - h * .12} ${y - h * .5}L${x - h * .14} ${y - h * .78}L${x} ${y - h * .85}L${x + h * .14} ${y - h * .78}L${x + h * .12} ${y - h * .5}L${x + h * .1} ${y}Z"/><circle cx="${x}" cy="${y - h * .92}" r="${h * .075}" fill="#7a4a34"/>`;
+export const SHEETS = {
+  room: () => [{ label: "room", svg: pic("lamp", () => S.room(.4).all()) }, { label: "shadow", svg: pic("lamp", () => S.room(1.3).all({ shadow: HAT() })) }, { label: "door .4", svg: pic("lamp", () => S.room(2.1, { doorOpen: .4 }).all()) }],
+};
+if (process.argv[1]?.endsWith("hut-proof.mjs")) { const N = name === "all" ? Object.keys(SHEETS) : [name]; for (const n of N) { const L = SHEETS[n](); await snap(L, `out/slb/hut-${n}${crop ? "-crop" : ""}.jpg`, { w: 420, cols: 3, ...o }); console.log(n, L.map((q) => `${q.label} ${Math.round(q.svg.length / 1024)}KB`).join(", ")); } }
