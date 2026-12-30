@@ -1,0 +1,200 @@
+{
+ "_about": "Hanako-san. Order = order in this list. Fourth field empty on purpose: style text spoils the voice. H = Hanako: a real, clear, polite little girl who is having a lovely time; never evil, never whispery, no effect on the voice. Aiko (A) from the wall in L15 and L16: the same clean voice, only the room is different (behind glass). Say Ha-na-ko, even, three beats; Mi-o.",
+ "shot_of_line": {
+  "L01": 1,
+  "L02": 2,
+  "L03": 3,
+  "L04": 4,
+  "L05": 5,
+  "L06": 6,
+  "L07": 7,
+  "L08": 8,
+  "L09": 8,
+  "L10": 9,
+  "L11": 10,
+  "L12": 11,
+  "L13": 12,
+  "L14": 14,
+  "L15": 15,
+  "L16": 16,
+  "L17": 16,
+  "L18": 18,
+  "L19": 19,
+  "L20": 20,
+  "L21": 21,
+  "L22": 22,
+  "L23": 23,
+  "L24": 24,
+  "L25": 25
+ },
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "H": {
+   "cast": "little-girl"
+  },
+  "M": {
+   "cast": "girl"
+  },
+  "K": {
+   "cast": "boy"
+  },
+  "A": {
+   "cast": "teen-girl",
+   "_note": "must sound 8 and different from Mio: test teen-girl against girl raised by 2 semitones, take the more childlike one"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "H",
+   "What shall we play?",
+   ""
+  ],
+  [
+   "L02",
+   "K",
+   "Statues!",
+   ""
+  ],
+  [
+   "L03",
+   "N",
+   "Ken is still standing there.",
+   ""
+  ],
+  [
+   "L04",
+   "H",
+   "What shall we play?",
+   ""
+  ],
+  [
+   "L05",
+   "A",
+   "Hide and seek!",
+   ""
+  ],
+  [
+   "L06",
+   "N",
+   "Aiko is still hiding.",
+   ""
+  ],
+  [
+   "L07",
+   "H",
+   "And you, Mio?",
+   ""
+  ],
+  [
+   "L08",
+   "M",
+   "Let them go, Hanako!",
+   ""
+  ],
+  [
+   "L09",
+   "H",
+   "Nobody goes home until the game is over.",
+   ""
+  ],
+  [
+   "L10",
+   "N",
+   "Mio looked at the clock. Five minutes to five. She only had to last until five.",
+   ""
+  ],
+  [
+   "L11",
+   "M",
+   "Let's play... who can be quiet the longest.",
+   ""
+  ],
+  [
+   "L12",
+   "H",
+   "Oh, I'm good at that! I hid in here, behind the third door, when the bombs came. I was so quiet that everybody forgot me.",
+   ""
+  ],
+  [
+   "L13",
+   "H",
+   "Ready? First one to speak stays.",
+   ""
+  ],
+  [
+   "L14",
+   "N",
+   "Hanako didn't even need to breathe.",
+   ""
+  ],
+  [
+   "L15",
+   "A",
+   "Mio? I don't want to hide anymore.",
+   ""
+  ],
+  [
+   "L16",
+   "A",
+   "Mio? Are you still there?",
+   ""
+  ],
+  [
+   "L17",
+   "N",
+   "Mio couldn't say yes.",
+   ""
+  ],
+  [
+   "L18",
+   "N",
+   "And then, over the rooftops, a tune.",
+   ""
+  ],
+  [
+   "L19",
+   "N",
+   "All over Japan, at five o'clock, it tells the children: the game is over.",
+   ""
+  ],
+  [
+   "L20",
+   "M",
+   "The game is over! Everybody goes home!",
+   ""
+  ],
+  [
+   "L21",
+   "K",
+   "Run!",
+   ""
+  ],
+  [
+   "L22",
+   "H",
+   "Everybody?",
+   ""
+  ],
+  [
+   "L23",
+   "N",
+   "In eighty years, nobody had ever said that to Hanako.",
+   ""
+  ],
+  [
+   "L24",
+   "N",
+   "Three children had knocked on the third door. Four went home.",
+   ""
+  ],
+  [
+   "L25",
+   "H",
+   "What shall we play at your house?",
+   ""
+  ]
+ ]
+}
