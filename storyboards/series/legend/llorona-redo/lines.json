@@ -1,0 +1,265 @@
+{
+ "_about": "La Llorona, new film. Order = order in this list. Fourth field empty on purpose: style text spoils the voice. B = the dead boy (7), friendly, never spooky. W = Mama, far away, real. X = La Llorona speaking with MAMA'S voice, so the same cast as W: very close, soft, no echo, no effect that gives it away.",
+ "shot_of_line": {
+  "L01": 1,
+  "L02": 2,
+  "L03": 3,
+  "L04": 4,
+  "L05": 5,
+  "L06": 6,
+  "L07": 7,
+  "L08": 8,
+  "L09": 9,
+  "L10": 9,
+  "L11": 10,
+  "L12": 11,
+  "L13": 12,
+  "L14": 13,
+  "L15": 14,
+  "L16": 15,
+  "L17": 16,
+  "L18": 17,
+  "L19": 18,
+  "L20": 19,
+  "L21": 20,
+  "L22": 21,
+  "L24": 22,
+  "L25": 23,
+  "L26": 24,
+  "L27": 25,
+  "L29": 26,
+  "L30": 27,
+  "L31": 28,
+  "L32": 29,
+  "L33": 30,
+  "L34": 31,
+  "L35": 32,
+  "L36": 32
+ },
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "B": {
+   "cast": "boy"
+  },
+  "L": {
+   "cast": "girl"
+  },
+  "M": {
+   "cast": "little-boy"
+  },
+  "W": {
+   "cast": "mother"
+  },
+  "X": {
+   "cast": "mother"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "B",
+   "Ssh! That's my mom.",
+   ""
+  ],
+  [
+   "L02",
+   "L",
+   "Why are you hiding from your mom?",
+   ""
+  ],
+  [
+   "L03",
+   "B",
+   "Because she drowned me.",
+   ""
+  ],
+  [
+   "L04",
+   "N",
+   "His mother is the one who cries at the river every night. She drowned her own children, and she can't stop looking for them.",
+   ""
+  ],
+  [
+   "L05",
+   "L",
+   "Mateo, we're going home.",
+   ""
+  ],
+  [
+   "L06",
+   "B",
+   "She's right up there. Every night she comes for me. Unless she's holding another boy's hand.",
+   ""
+  ],
+  [
+   "L07",
+   "B",
+   "If she sees him, she'll take him. Stay. I'll hide you.",
+   ""
+  ],
+  [
+   "L08",
+   "N",
+   "The river was so loud, they couldn't hear her words. Only the crying.",
+   ""
+  ],
+  [
+   "L09",
+   "M",
+   "She sounds like Mama.",
+   ""
+  ],
+  [
+   "L10",
+   "B",
+   "She always does.",
+   ""
+  ],
+  [
+   "L11",
+   "N",
+   "People say she takes any child she finds near the water.",
+   ""
+  ],
+  [
+   "L12",
+   "N",
+   "But Mateo was five. At five, you take every hand that's held out to you.",
+   ""
+  ],
+  [
+   "L13",
+   "N",
+   "It let something fall, and was gone. Only Mateo saw what.",
+   ""
+  ],
+  [
+   "L14",
+   "L",
+   "She's getting quieter.",
+   ""
+  ],
+  [
+   "L15",
+   "N",
+   "And every child in Mexico knows what that means. The quieter La Llorona cries, the closer she is.",
+   ""
+  ],
+  [
+   "L16",
+   "N",
+   "Mateo tried to tell his sister something. She should have let him.",
+   ""
+  ],
+  [
+   "L17",
+   "N",
+   "Quieter. Quieter. Then nothing.",
+   ""
+  ],
+  [
+   "L18",
+   "N",
+   "What had fallen was a little yellow jacket.",
+   ""
+  ],
+  [
+   "L19",
+   "N",
+   "In the collar, in their mother's handwriting: Mateo.",
+   ""
+  ],
+  [
+   "L20",
+   "M",
+   "I tried to tell you. That was Mama.",
+   ""
+  ],
+  [
+   "L21",
+   "L",
+   "Mama! Come back! We're down here!",
+   ""
+  ],
+  [
+   "L22",
+   "N",
+   "And somebody came back. No crying. Even the river was silent.",
+   ""
+  ],
+  [
+   "L24",
+   "X",
+   "Mateo. You forgot your jacket. Give me your hand.",
+   ""
+  ],
+  [
+   "L25",
+   "M",
+   "Lucía... that's not Mama.",
+   ""
+  ],
+  [
+   "L26",
+   "L",
+   "Of course it is. Take it!",
+   ""
+  ],
+  [
+   "L27",
+   "N",
+   "So Mateo did what his big sister told him.",
+   ""
+  ],
+  [
+   "L29",
+   "W",
+   "Lucía! Mateo! Where are you?",
+   ""
+  ],
+  [
+   "L30",
+   "B",
+   "That one's your mom. This one's mine.",
+   ""
+  ],
+  [
+   "L31",
+   "N",
+   "La Llorona had a son again. She stopped crying.",
+   ""
+  ],
+  [
+   "L32",
+   "N",
+   "And the boy she drowned could finally leave the river.",
+   ""
+  ],
+  [
+   "L33",
+   "W",
+   "Mateo! There you are.",
+   ""
+  ],
+  [
+   "L34",
+   "L",
+   "Mama... that's not Mateo.",
+   ""
+  ],
+  [
+   "L35",
+   "W",
+   "Of course it is. Take his hand!",
+   ""
+  ],
+  [
+   "L36",
+   "B",
+   "Ssh!",
+   ""
+  ]
+ ]
+}

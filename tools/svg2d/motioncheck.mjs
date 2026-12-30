@@ -43,6 +43,21 @@ export function diffs(buf) {
 }
 const median = (xs) => { const s = [...xs].sort((x, y) => x - y); return s.length ? s[s.length >> 1] : 0; };
 
+// MOVEMENT: how much of the picture moves. Per second the median share (%) of pixels that change by more than 6 gray levels within
+// 0.1 s, below the captions. DEAD_HOLD only sees a frozen picture; a film can blink and drizzle in every frame and still feel still.
+// Measured 30 Dec 2026: La Llorona's first cut 9.6 (Jonny: "too many still scenes"), her second cut 21.2; Kuntilanak 16.6, Okiku 16.3, Pocong 13.9 (all liked).
+export const MOVE_FILM = 12, MOVE_SECOND = 3, MOVE_GRAY = 6;
+export function movement(buf, fps = 30) {
+  const F = W * H, n = Math.floor(buf.length / F), a = TOP_SKIP * W, st = Math.max(1, Math.round(fps / 10)), per = [];
+  for (let s = 0; (s + 1) * fps < n; s++) {
+    const v = [];
+    for (let i = s * fps; i < (s + 1) * fps; i += st) { let c = 0; const o = i * F, q = Math.min(n - 1, i + st) * F; for (let p = a; p < F; p++) if (Math.abs(buf[o + p] - buf[q + p]) > MOVE_GRAY) c++; v.push(100 * c / (F - a)); }
+    per.push(median(v));
+  }
+  const still = []; per.forEach((v, i) => { if (v >= MOVE_SECOND) return; const l = still.at(-1); l && l[1] === i ? (l[1] = i + 1) : still.push([i, i + 1]); });
+  return { film: median(per), per, still };
+}
+
 // a shot with cuts inside it -> one piece per picture, same id; a time on or outside the shot's own ends changes nothing
 export function splitAtCuts(shots, cuts = []) {
   return shots.flatMap((s) => { const c = [...new Set(cuts)].filter((t) => t > s.at && t < s.end).sort((x, y) => x - y), e = [s.at, ...c, s.end]; return e.slice(1).map((end, i) => ({ ...s, at: e[i], end })); });
@@ -135,9 +150,10 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
     const sp = +(o.speed || 1); // a posted-speed render: board times shrink by the speed
     if (sp !== 1) TIMELINE = TIMELINE.map((s) => ({ ...s, at: s.at / sp, end: s.end / sp }));
   }
-  const t0 = Date.now(), fps = +o.fps, d = diffs(await decode(video, fps));
+  const t0 = Date.now(), fps = +o.fps, raw = await decode(video, fps), d = diffs(raw), mv = movement(raw, fps);
   const found = [...check(d, TIMELINE, { fps, hold: +o.hold, snap: +o.snap }), ...cutPops(d, { fps })].sort((x, y) => x.t0 - y.t0);
   for (const f of found) console.log(`${f.t0.toFixed(2)}-${f.t1.toFixed(2)} s  WARN ${f.kind}  shot ${f.id}  ${f.msg}`);
   const n = (k) => found.filter((f) => f.kind === k).length;
+  console.log(`${mv.film < MOVE_FILM ? "WARN" : "ok  "} MOVEMENT  ${mv.film.toFixed(1)} % of the picture moves (median second; under ${MOVE_FILM} % the film feels like still pictures: travelling camera, idle sway, water, wind)${mv.still.length ? `; nearly still seconds: ${mv.still.map(([p, q]) => (q - p > 1 ? `${p}-${q}` : p)).join(", ")}` : ""}`);
   console.log(`motioncheck: ${found.length} findings (${n("SNAP")} SNAP, ${n("DEAD_HOLD")} DEAD_HOLD, ${n("CUT_POP")} CUT_POP) over ${(d.length / fps).toFixed(1)} s, ${shotN} shots${TIMELINE.length > shotN ? ` + ${TIMELINE.length - shotN} cuts inside them` : ""}, ${((Date.now() - t0) / 1000).toFixed(1)} s`);
 }
