@@ -1,0 +1,736 @@
+{
+ "_about": "voice run 1: L<take><line>; 4-5 = little-girl for J; 6-9 = short line inside a longer sentence",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "M": {
+   "cast": "grandma"
+  },
+  "G": {
+   "cast": "grandma"
+  },
+  "X": {
+   "cast": "mother"
+  },
+  "Q": {
+   "cast": "mother"
+  },
+  "J": {
+   "cast": "girl"
+  },
+  "K": {
+   "cast": "little-girl"
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "M",
+   "Say it again, sweetie. I can't hear you.",
+   ""
+  ],
+  [
+   "L201",
+   "M",
+   "Say it again, sweetie. I can't hear you.",
+   ""
+  ],
+  [
+   "L301",
+   "M",
+   "Say it again, sweetie. I can't hear you.",
+   ""
+  ],
+  [
+   "L102",
+   "J",
+   "Bloody Mary.",
+   ""
+  ],
+  [
+   "L202",
+   "J",
+   "Bloody Mary.",
+   ""
+  ],
+  [
+   "L302",
+   "J",
+   "Bloody Mary.",
+   ""
+  ],
+  [
+   "L103",
+   "N",
+   "That was two.",
+   ""
+  ],
+  [
+   "L203",
+   "N",
+   "That was two.",
+   ""
+  ],
+  [
+   "L303",
+   "N",
+   "That was two.",
+   ""
+  ],
+  [
+   "L104",
+   "M",
+   "So close.",
+   ""
+  ],
+  [
+   "L204",
+   "M",
+   "So close.",
+   ""
+  ],
+  [
+   "L304",
+   "M",
+   "So close.",
+   ""
+  ],
+  [
+   "L105",
+   "N",
+   "I was holding the door shut. Josie is my little sister.",
+   ""
+  ],
+  [
+   "L205",
+   "N",
+   "I was holding the door shut. Josie is my little sister.",
+   ""
+  ],
+  [
+   "L305",
+   "N",
+   "I was holding the door shut. Josie is my little sister.",
+   ""
+  ],
+  [
+   "L106",
+   "J",
+   "Let me out! She's not copying me!",
+   ""
+  ],
+  [
+   "L206",
+   "J",
+   "Let me out! She's not copying me!",
+   ""
+  ],
+  [
+   "L306",
+   "J",
+   "Let me out! She's not copying me!",
+   ""
+  ],
+  [
+   "L107",
+   "N",
+   "Every kid in America knows this game. I just wanted to hear her scream.",
+   ""
+  ],
+  [
+   "L207",
+   "N",
+   "Every kid in America knows this game. I just wanted to hear her scream.",
+   ""
+  ],
+  [
+   "L307",
+   "N",
+   "Every kid in America knows this game. I just wanted to hear her scream.",
+   ""
+  ],
+  [
+   "L108",
+   "M",
+   "One more, sweetie. Just one.",
+   ""
+  ],
+  [
+   "L208",
+   "M",
+   "One more, sweetie. Just one.",
+   ""
+  ],
+  [
+   "L308",
+   "M",
+   "One more, sweetie. Just one.",
+   ""
+  ],
+  [
+   "L109",
+   "N",
+   "Josie was alone in there.",
+   ""
+  ],
+  [
+   "L209",
+   "N",
+   "Josie was alone in there.",
+   ""
+  ],
+  [
+   "L309",
+   "N",
+   "Josie was alone in there.",
+   ""
+  ],
+  [
+   "L110",
+   "N",
+   "I ran in. Josie hugged me. Her reflection didn't.",
+   ""
+  ],
+  [
+   "L210",
+   "N",
+   "I ran in. Josie hugged me. Her reflection didn't.",
+   ""
+  ],
+  [
+   "L310",
+   "N",
+   "I ran in. Josie hugged me. Her reflection didn't.",
+   ""
+  ],
+  [
+   "L111",
+   "N",
+   "The door wouldn't open. In the mirror, I was still holding it shut.",
+   ""
+  ],
+  [
+   "L211",
+   "N",
+   "The door wouldn't open. In the mirror, I was still holding it shut.",
+   ""
+  ],
+  [
+   "L311",
+   "N",
+   "The door wouldn't open. In the mirror, I was still holding it shut.",
+   ""
+  ],
+  [
+   "L112",
+   "N",
+   "Say it once, and she can talk. Say it twice, and she can knock. And three? Nobody at school could tell me.",
+   ""
+  ],
+  [
+   "L212",
+   "N",
+   "Say it once, and she can talk. Say it twice, and she can knock. And three? Nobody at school could tell me.",
+   ""
+  ],
+  [
+   "L312",
+   "N",
+   "Say it once, and she can talk. Say it twice, and she can knock. And three? Nobody at school could tell me.",
+   ""
+  ],
+  [
+   "L113",
+   "M",
+   "Girls used to come to me with a candle, to see who they would marry.",
+   ""
+  ],
+  [
+   "L213",
+   "M",
+   "Girls used to come to me with a candle, to see who they would marry.",
+   ""
+  ],
+  [
+   "L313",
+   "M",
+   "Girls used to come to me with a candle, to see who they would marry.",
+   ""
+  ],
+  [
+   "L114",
+   "M",
+   "One of them said it three times. It was a lovely wedding.",
+   ""
+  ],
+  [
+   "L214",
+   "M",
+   "One of them said it three times. It was a lovely wedding.",
+   ""
+  ],
+  [
+   "L314",
+   "M",
+   "One of them said it three times. It was a lovely wedding.",
+   ""
+  ],
+  [
+   "L115",
+   "M",
+   "Want to see yours?",
+   ""
+  ],
+  [
+   "L215",
+   "M",
+   "Want to see yours?",
+   ""
+  ],
+  [
+   "L315",
+   "M",
+   "Want to see yours?",
+   ""
+  ],
+  [
+   "L116",
+   "J",
+   "I don't want a husband!",
+   ""
+  ],
+  [
+   "L216",
+   "J",
+   "I don't want a husband!",
+   ""
+  ],
+  [
+   "L316",
+   "J",
+   "I don't want a husband!",
+   ""
+  ],
+  [
+   "L117",
+   "X",
+   "Josie? Who's in there with you, sweetie?",
+   ""
+  ],
+  [
+   "L217",
+   "X",
+   "Josie? Who's in there with you, sweetie?",
+   ""
+  ],
+  [
+   "L317",
+   "X",
+   "Josie? Who's in there with you, sweetie?",
+   ""
+  ],
+  [
+   "L118",
+   "J",
+   "Mama! It's Bloody M...",
+   ""
+  ],
+  [
+   "L218",
+   "J",
+   "Mama! It's Bloody M...",
+   ""
+  ],
+  [
+   "L318",
+   "J",
+   "Mama! It's Bloody M...",
+   ""
+  ],
+  [
+   "L119",
+   "N",
+   "I covered her mouth. Mama never called us sweetie. She called us monkeys.",
+   ""
+  ],
+  [
+   "L219",
+   "N",
+   "I covered her mouth. Mama never called us sweetie. She called us monkeys.",
+   ""
+  ],
+  [
+   "L319",
+   "N",
+   "I covered her mouth. Mama never called us sweetie. She called us monkeys.",
+   ""
+  ],
+  [
+   "L120",
+   "Q",
+   "What are you two monkeys doing in the dark?",
+   ""
+  ],
+  [
+   "L220",
+   "Q",
+   "What are you two monkeys doing in the dark?",
+   ""
+  ],
+  [
+   "L320",
+   "Q",
+   "What are you two monkeys doing in the dark?",
+   ""
+  ],
+  [
+   "L121",
+   "N",
+   "Monkeys. It was really her.",
+   ""
+  ],
+  [
+   "L221",
+   "N",
+   "Monkeys. It was really her.",
+   ""
+  ],
+  [
+   "L321",
+   "N",
+   "Monkeys. It was really her.",
+   ""
+  ],
+  [
+   "L122",
+   "Q",
+   "Oh no. You're playing Bloody Mary?",
+   ""
+  ],
+  [
+   "L222",
+   "Q",
+   "Oh no. You're playing Bloody Mary?",
+   ""
+  ],
+  [
+   "L322",
+   "Q",
+   "Oh no. You're playing Bloody Mary?",
+   ""
+  ],
+  [
+   "L123",
+   "N",
+   "That was three. I had my hand on the wrong mouth.",
+   ""
+  ],
+  [
+   "L223",
+   "N",
+   "That was three. I had my hand on the wrong mouth.",
+   ""
+  ],
+  [
+   "L323",
+   "N",
+   "That was three. I had my hand on the wrong mouth.",
+   ""
+  ],
+  [
+   "L124",
+   "N",
+   "Nothing happened.",
+   ""
+  ],
+  [
+   "L224",
+   "N",
+   "Nothing happened.",
+   ""
+  ],
+  [
+   "L324",
+   "N",
+   "Nothing happened.",
+   ""
+  ],
+  [
+   "L125",
+   "Q",
+   "Come to bed, sweetie.",
+   ""
+  ],
+  [
+   "L225",
+   "Q",
+   "Come to bed, sweetie.",
+   ""
+  ],
+  [
+   "L325",
+   "Q",
+   "Come to bed, sweetie.",
+   ""
+  ],
+  [
+   "L126",
+   "N",
+   "Our mama never came out of that bathroom.",
+   ""
+  ],
+  [
+   "L226",
+   "N",
+   "Our mama never came out of that bathroom.",
+   ""
+  ],
+  [
+   "L326",
+   "N",
+   "Our mama never came out of that bathroom.",
+   ""
+  ],
+  [
+   "L127",
+   "N",
+   "That was thirty years ago. She's old now. She needs somebody new.",
+   ""
+  ],
+  [
+   "L227",
+   "N",
+   "That was thirty years ago. She's old now. She needs somebody new.",
+   ""
+  ],
+  [
+   "L327",
+   "N",
+   "That was thirty years ago. She's old now. She needs somebody new.",
+   ""
+  ],
+  [
+   "L128",
+   "N",
+   "Josie says we dreamed it. Tonight her girl is at Grandma's. And nobody picks up the phone.",
+   ""
+  ],
+  [
+   "L228",
+   "N",
+   "Josie says we dreamed it. Tonight her girl is at Grandma's. And nobody picks up the phone.",
+   ""
+  ],
+  [
+   "L328",
+   "N",
+   "Josie says we dreamed it. Tonight her girl is at Grandma's. And nobody picks up the phone.",
+   ""
+  ],
+  [
+   "L401",
+   "M",
+   "Say it again, sweetie. I can't hear you.",
+   ""
+  ],
+  [
+   "L425",
+   "Q",
+   "Come to bed, sweetie.",
+   ""
+  ],
+  [
+   "L417",
+   "X",
+   "Josie? Who's in there with you, sweetie?",
+   ""
+  ],
+  [
+   "L408",
+   "M",
+   "One more, sweetie. Just one.",
+   ""
+  ],
+  [
+   "L402",
+   "K",
+   "Bloody Mary.",
+   ""
+  ],
+  [
+   "L502",
+   "K",
+   "Bloody Mary.",
+   ""
+  ],
+  [
+   "L406",
+   "K",
+   "Let me out! She's not copying me!",
+   ""
+  ],
+  [
+   "L506",
+   "K",
+   "Let me out! She's not copying me!",
+   ""
+  ],
+  [
+   "L416",
+   "K",
+   "I don't want a husband!",
+   ""
+  ],
+  [
+   "L516",
+   "K",
+   "I don't want a husband!",
+   ""
+  ],
+  [
+   "L418",
+   "K",
+   "Mama! It's Bloody M...",
+   ""
+  ],
+  [
+   "L518",
+   "K",
+   "Mama! It's Bloody M...",
+   ""
+  ],
+  [
+   "L602",
+   "J",
+   "Um, okay. Bloody Mary. Is that right?",
+   ""
+  ],
+  [
+   "L802",
+   "J",
+   "Um, okay. Bloody Mary. Is that right?",
+   ""
+  ],
+  [
+   "L702",
+   "K",
+   "I say it now. Bloody Mary. I said it.",
+   ""
+  ],
+  [
+   "L902",
+   "K",
+   "I say it now. Bloody Mary. I said it.",
+   ""
+  ],
+  [
+   "L603",
+   "N",
+   "She said it again. That was two. Only one more to go.",
+   ""
+  ],
+  [
+   "L803",
+   "N",
+   "She said it again. That was two. Only one more to go.",
+   ""
+  ],
+  [
+   "L604",
+   "M",
+   "Oh, that was good, sweetie. So close. Just one more.",
+   ""
+  ],
+  [
+   "L804",
+   "M",
+   "Oh, that was good, sweetie. So close. Just one more.",
+   ""
+  ],
+  [
+   "L704",
+   "M",
+   "You are nearly there. So close.",
+   ""
+  ],
+  [
+   "L904",
+   "M",
+   "You are nearly there. So close.",
+   ""
+  ],
+  [
+   "L618",
+   "J",
+   "Mama! It's Bloody Mary! She's in the mirror!",
+   ""
+  ],
+  [
+   "L818",
+   "J",
+   "Mama! It's Bloody Mary! She's in the mirror!",
+   ""
+  ],
+  [
+   "L718",
+   "K",
+   "Mama! It's Bloody Mary! She's in the mirror!",
+   ""
+  ],
+  [
+   "L918",
+   "K",
+   "Mama! It's Bloody Mary! She's in the mirror!",
+   ""
+  ],
+  [
+   "L624",
+   "N",
+   "We waited in the dark. Nothing happened. Not a sound.",
+   ""
+  ],
+  [
+   "L824",
+   "N",
+   "We waited in the dark. Nothing happened. Not a sound.",
+   ""
+  ],
+  [
+   "L625",
+   "Q",
+   "It's late now. Come to bed, sweetie. It's all right.",
+   ""
+  ],
+  [
+   "L825",
+   "Q",
+   "It's late now. Come to bed, sweetie. It's all right.",
+   ""
+  ],
+  [
+   "L621",
+   "N",
+   "Monkeys! It was really her.",
+   ""
+  ],
+  [
+   "L821",
+   "N",
+   "Monkeys! It was really her.",
+   ""
+  ],
+  [
+   "L615",
+   "M",
+   "Would you like to look, sweetie? Want to see yours?",
+   ""
+  ],
+  [
+   "L815",
+   "M",
+   "Would you like to look, sweetie? Want to see yours?",
+   ""
+  ]
+ ]
+}
