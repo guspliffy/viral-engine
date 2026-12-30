@@ -189,7 +189,7 @@ export function dollHead(o) {
 export function porcHand(o) {
   const { x, y, k } = o, sk = { f: C.porc, s: C.porcS, l: C.porcL }, q = drawHand({ child: true, ...o, k, skin: sk, noStub: true }), a = (o.ang ?? 0) * D2R, bx = x - Co(a) * k * .62, by = y - S(a) * k * .62, r = k * .24;
   const j = `<circle cx="${R1(bx)}" cy="${R1(by)}" r="${R1(r)}" fill="${C.porcS}" stroke="${INK}" stroke-width="${R1(cl(k * .035, 1.2, 7))}"/><path d="M${R1(bx - S(a) * r)} ${R1(by + Co(a) * r)}L${R1(bx + S(a) * r)} ${R1(by - Co(a) * r)}" stroke="${INK}" stroke-width="${R1(cl(k * .025, 1, 5))}"/>`;
-  let jl = ""; if (q.F) for (let i = 0; i < 5; i++) { const f = q.F[i]; if (!f) continue; for (const s of [.34, .68]) { const [px, py] = f.at(s), d = (f.dir(s) + 90) * D2R, w = f.r * (f.r < 3 ? 1 : .8); jl += `M${R1(px - Co(d) * w)} ${R1(py - S(d) * w)}L${R1(px + Co(d) * w)} ${R1(py + S(d) * w)}`; } }
+  let jl = ""; if (q.F) for (let i = 0; i < 5; i++) { const f = q.F[i]; if (!f) continue; for (const s of [.34, .68]) { const [px, py] = f.at(s), d = (f.dir(s) + 90) * D2R, w = f.r * (f.r < 3 ? 1 : .8); if (!Number.isFinite(px + d + w)) continue; jl += `M${R1(px - Co(d) * w)} ${R1(py - S(d) * w)}L${R1(px + Co(d) * w)} ${R1(py + S(d) * w)}`; } }
   const jw = jl && k > 26 ? `<path d="${jl}" stroke="${C.porcD}" stroke-width="${R1(cl(k * .018, .8, 4))}" fill="none" opacity=".75"/>` : "";
   return { ...q, svg: j + q.svg + jw, under: j + q.under, over: q.over + jw };
 }
