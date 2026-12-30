@@ -7,6 +7,7 @@
 import { INK, R1, mix, lerp, clamp, hash, ss, T, sp, pts, pl, fill, line, clip, br, shp, limb, soft, uid } from "./legend-ha-ink.mjs";
 import { head as HEAD } from "./folklore/cast/ha-heads.mjs"; import { fish as FISH } from "./legend-ha-set.mjs";
 import { logArm, logHand, logLeg, logFeet } from "./limbs.mjs";
+export { HEAD as HEADS };
 const c = (h) => T(h, 0), D = Math.PI / 180;
 export const ik = (a, b, l1, l2, bend) => { const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.min(l1 + l2 - 1, Math.max(Math.abs(l1 - l2) + 1, Math.hypot(dx, dy))), q = (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), A = Math.atan2(dy, dx) + bend * Math.acos(clamp(q, -1, 1)); return [a[0] + Math.cos(A) * l1, a[1] + Math.sin(A) * l1]; };
 const tones = (b, s, l) => { const B = c(b), S = c(s), Z = c(l); return [mix(S, INK, .25), S, mix(S, B, .6), B, mix(B, Z, .55)]; };
@@ -49,7 +50,7 @@ export function night(o = {}) {
   if (who !== "girl") s += fishOn((u, v) => at(u * (vw ? 1 : 1), .1 + v * .9), k)(o.seed ?? 3, 21);
   // folds; the button line
   for (const [u, v0, v1, w2] of [[-.5, .5, 1, 6], [.45, .46, 1, 6], [-.16, .66, 1.0, 5], [.2, .7, 1, 5], [-.75, .75, 1, 5], [.78, .7, 1, 5]]) s += br([at(u * .8, v0), at(u * .95, (v0 + v1) / 2), at(u * 1.02, v1)], w2 * k / 150, F[0], .75);
-  if (b > .05) for (const sd of [-1, 1]) { const q = (u, v) => { const p = at(sd * u, v); return [p[0] + tr * sd, p[1]]; }; s += grpOp(b, soft(fill(sp([q(.1, .53), q(.42, .49), q(.72, .55), q(.66, .65), q(.36, .67), q(.1, .62)]), F[4], .95), .025 * k) + br([q(.06, .56), q(.36, .475), q(.8, .55)], 5 * k / 150, F[0], .55) + br([q(.05, .64), q(.4, .7), q(.8, .63)], 11 * k / 150, F[0], .85) + br([q(.4, .72), q(.5, .85), q(.62, .99)], 8 * k / 150, F[0], .7)); }
+  if (b > .05) for (const sd of [-1, 1]) { const q = (u, v) => { const p = at(sd * u, v); return [p[0] + tr * sd, p[1]]; }; s += grpOp(b, soft(fill(sp([q(.1, .53), q(.42, .49), q(.72, .55), q(.66, .65), q(.36, .67), q(.1, .62)]), F[4], .95), .025 * k) + br([q(.06, .57), q(.36, .475), q(.82, .56)], 8 * k / 150, F[0], .9) + br([q(.05, .64), q(.4, .7), q(.8, .63)], 11 * k / 150, F[0], .85) + br([q(.4, .72), q(.5, .85), q(.62, .99)], 8 * k / 150, F[0], .7)); }
   const cx = nx + vw * dir * .1 * k; if (vw < .6) { s += br([[cx, ny + .1 * k], [x + .015 * k, yy(.4)], [x, yy(.9)]], 4 * k / 150, F[0], .9, .5); for (const v of [.15, .27, .39, .52, .66]) { const p = at(.03, v); s += `<circle cx="${R1(p[0] + .02 * k)}" cy="${R1(p[1])}" r="${R1(.02 * k)}" fill="${F[1]}" stroke="${INK}" stroke-width="${R1(w * .5)}"/>`; } }
   // feet in socks, only the tips
   const sk = tones(...FIT.sock), ft = (dx, i) => { const P = [[x + (dx - .12) * k, y + .03 * k], [x + (dx - .09) * k, y - .04 * k], [x + (dx + .09) * k, y - .04 * k], [x + (dx + .12 + .06 * vw * dir) * k, y + .035 * k], [x + dx * k, y + .075 * k]]; void i; return who === "girl" ? "" : shp(P, sk[3], w, fill(sp([[x + (dx - .14) * k, y + .03 * k], [x + (dx + .16) * k, y + .03 * k], [x + (dx + .1) * k, y + .1 * k], [x + (dx - .1) * k, y + .1 * k]]), sk[1], .8)); }, feet = ft(-.2 + vw * dir * .06, 0) + ft(.2 + vw * dir * .1, 1);
