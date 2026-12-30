@@ -10,7 +10,7 @@ export function trio(t, o = {}) {
 }
 const F = {
   1(t, x, wt) {
-    const { g, Mt, b } = trio(t, { l: { cover: true, talk: 0 }, b: { talk: x.talk("L01", t) * .7 }, m: { thread: false } }), c = x.cue.step1, u = [rp(t, c[0], c[0] + .3), rp(t, c[1], c[1] + .3)], X = 500 + 42 * u[0] + 42 * u[1], up = (v) => .32 * Math.sin(Math.PI * v);
+    const { g, Mt, b } = trio(t, { l: { cover: true, talk: 0 }, b: { talk: x.talk("L01", t) * .7 }, m: { hands: {}, thread: false } }), c = x.cue.step1, u = [rp(t, c[0], c[0] + .3), rp(t, c[1], c[1] + .3)], X = 500 + 42 * u[0] + 42 * u[1], up = (v) => .32 * Math.sin(Math.PI * v);
     const ft = feetOf("mama", X, t, wt, { lift: [up(u[0]), up(u[1])] });
     return push(S.under(wt, { stripes: 1 }).all({ gap: ft, pale: pale(700, 922, 17, t, wt), people: g.front + g.hands + Mt.front + Mt.hands + b.svg + cover("boy", g.at.mouth, 470, t, { sh: [1130, 1820], el: [960, 1740] }).svg + hush(b.at.mouth, 430, t, { sh: [1190, 2010], el: [1010, 1900] }).svg }), x.u, 1, 1.05, [540, 700]);
   },
@@ -122,7 +122,7 @@ const L_ = LL.L, hash_ = LL.hash;
 // the three on the mud in the side view: camera of 10, 11, 12, 22, 25
 export function sideKids(t, wt, o = {}) {
   const l = P("lucia", 238, 950, 160, t, { yaw: 34, ...o.l }), m = P("mateo", 400, 1075, 165, t, { yaw: 38, ...o.m }), b = o.b === false ? null : P("boy", 842, 985, 172, t, { yaw: -34, ...o.b }); if (b && !(o.b?.dry)) b.svg += waterFeet(842, 1700, wt);
-  return (b ? b.svg : "") + l.svg + m.svg;
+  return (b ? b.svg : "") + (o.between ? l.front + o.between + l.hands : l.svg) + m.svg;
 }
 export function waterFeet(x, y, wt) { let s = ""; for (let i = 0; i < 3; i++) { const u = (wt * .5 + i / 3) % 1; s += `<ellipse cx="${x}" cy="${y}" rx="${(60 + 90 * u).toFixed(1)}" ry="${(14 + 22 * u).toFixed(1)}" fill="none" stroke="${LL.N.glint ?? "#9fc4cc"}" stroke-width="3" opacity="${(.7 * (1 - u)).toFixed(2)}"/>`; } return s; }
 export function draw(shot, t, x) { PP.resetIds(); return F[shot](t, x, wtOf(t, x)); }
