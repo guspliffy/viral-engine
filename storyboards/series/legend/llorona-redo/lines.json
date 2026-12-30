@@ -1,0 +1,237 @@
+{
+ "_about": "La Llorona, new film. Order = order in this list. Fourth field empty on purpose: style text spoils the voice. B = the dead boy (7), friendly, never spooky. W = Mama, far away, real. X = La Llorona speaking with MAMA'S voice, so the same cast as W: very close, soft, no echo, no effect that gives it away.",
+ "shot_of_line": {
+  "L01": 1,
+  "L02": 2,
+  "L03": 3,
+  "L04": 4,
+  "L05": 5,
+  "L06": 6,
+  "L07": 7,
+  "L08": 8,
+  "L09": 9,
+  "L10": 9,
+  "L11": 10,
+  "L12": 11,
+  "L13": 12,
+  "L14": 13,
+  "L15": 14,
+  "L16": 15,
+  "L17": 16,
+  "L18": 17,
+  "L19": 18,
+  "L20": 19,
+  "L21": 20,
+  "L22": 21,
+  "L23": 22,
+  "L24": 22,
+  "L25": 23,
+  "L26": 24,
+  "L27": 25,
+  "L28": 26,
+  "L29": 26,
+  "L30": 27
+ },
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "B": {
+   "cast": "boy"
+  },
+  "L": {
+   "cast": "girl"
+  },
+  "M": {
+   "cast": "little-boy"
+  },
+  "W": {
+   "cast": "mother"
+  },
+  "X": {
+   "cast": "mother"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "B",
+   "Ssh! That's my mom.",
+   ""
+  ],
+  [
+   "L02",
+   "L",
+   "Why are you hiding from your mom?",
+   ""
+  ],
+  [
+   "L03",
+   "B",
+   "Because she drowned me.",
+   ""
+  ],
+  [
+   "L04",
+   "N",
+   "Three children under that bridge. Only two of them were breathing.",
+   ""
+  ],
+  [
+   "L05",
+   "L",
+   "Mateo, we're going home.",
+   ""
+  ],
+  [
+   "L06",
+   "B",
+   "She's right up there. Every night she comes for me. Unless she's holding another boy's hand.",
+   ""
+  ],
+  [
+   "L07",
+   "B",
+   "If she sees him, she'll take him. Stay. I'll hide you.",
+   ""
+  ],
+  [
+   "L08",
+   "N",
+   "The river was so loud, they couldn't hear her words. Only the crying.",
+   ""
+  ],
+  [
+   "L09",
+   "M",
+   "She sounds like Mama.",
+   ""
+  ],
+  [
+   "L10",
+   "B",
+   "She always does.",
+   ""
+  ],
+  [
+   "L11",
+   "N",
+   "Then a hand came down through the planks.",
+   ""
+  ],
+  [
+   "L12",
+   "N",
+   "Mateo was five. He wanted to take it. Lucía held him back.",
+   ""
+  ],
+  [
+   "L13",
+   "N",
+   "The hand found nobody. It dropped something, and was gone.",
+   ""
+  ],
+  [
+   "L14",
+   "L",
+   "She's getting quieter.",
+   ""
+  ],
+  [
+   "L15",
+   "N",
+   "And every child in Mexico knows what that means. The quieter La Llorona cries, the closer she is.",
+   ""
+  ],
+  [
+   "L16",
+   "N",
+   "So Lucía held Mateo's mouth shut. He was trying to tell her something. She pressed harder.",
+   ""
+  ],
+  [
+   "L17",
+   "N",
+   "Quieter. Quieter. Then nothing.",
+   ""
+  ],
+  [
+   "L18",
+   "N",
+   "Then Lucía saw what the hand had dropped. A little yellow jacket.",
+   ""
+  ],
+  [
+   "L19",
+   "N",
+   "In the collar, in their mother's handwriting: Mateo.",
+   ""
+  ],
+  [
+   "L20",
+   "M",
+   "I tried to tell you. That was Mama.",
+   ""
+  ],
+  [
+   "L21",
+   "L",
+   "Mama! Come back! We're down here!",
+   ""
+  ],
+  [
+   "L22",
+   "N",
+   "And somebody came back. No crying. Even the river was silent.",
+   ""
+  ],
+  [
+   "L23",
+   "N",
+   "The hand came down again.",
+   ""
+  ],
+  [
+   "L24",
+   "X",
+   "Mateo. You forgot your jacket. Give me your hand.",
+   ""
+  ],
+  [
+   "L25",
+   "M",
+   "Lucía... that's not Mama.",
+   ""
+  ],
+  [
+   "L26",
+   "L",
+   "Of course it is. Take it!",
+   ""
+  ],
+  [
+   "L27",
+   "N",
+   "So Mateo did what his big sister told him. He took it.",
+   ""
+  ],
+  [
+   "L28",
+   "N",
+   "And then, far down the river:",
+   ""
+  ],
+  [
+   "L29",
+   "W",
+   "Lucía! Mateo! Where are you?",
+   ""
+  ],
+  [
+   "L30",
+   "B",
+   "That one's your mom. This one's mine.",
+   ""
+  ]
+ ]
+}
