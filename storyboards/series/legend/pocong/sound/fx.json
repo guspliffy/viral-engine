@@ -180,5 +180,9 @@
 "hit": 0.3582,
 "sec": 0.866,
 "src": "breath-slow:0"
+},
+"strapdry-1": {
+"hit": 0.3712,
+"sec": 1.246
 }
 }

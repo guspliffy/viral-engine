@@ -113,16 +113,16 @@ const far = (pre = "") => `highpass=f=120,lowpass=f=2200,aecho=0.8:0.6:90|170:0.
 
 // ==== RAIN, four of them, and the dusk (7-8: no rain); the bed bus. Levels are MEANS.
 const TIN = [["rain-attic", 0], ["rain-window", 0], ["rain-attic", 0], ["rain-window", 1]], WIN = [["rain-window", 1], ["rain-window", 0]], DULL = [["window-rain", 0], ["window-rain", 1]], EARTH = [["gh-rain", 0], ["gh-rain", 1], ["gh-rain", 2]], LEAF = [["rain-leaves", 0]];
-const rain = (a, b, kind, db, o = {}) => { to("bed"); const k = { tin: () => { bed(TIN, a, b, db, { pre: "highpass=f=450,lowpass=f=6500,", ...o }); bed(WIN, a, b, db - 6, { pre: "highpass=f=250,lowpass=f=5000,", p: -0.3, ...o }); },
+const rain = (a, b, kind, db, o = {}) => { to("bed"); const k = { tin: () => { bed(TIN, a, b, db, { pre: "highpass=f=350,lowpass=f=4200,", ...o }); bed(WIN, a, b, db - 4, { pre: "highpass=f=250,lowpass=f=3500,", p: -0.3, ...o }); },
   dull: () => { bed(DULL, a, b, db, { pre: "highpass=f=90,lowpass=f=950,", ...o }); bed([["rain-canvas", 0]], a, b, db - 5, { pre: "lowpass=f=700,", p: 0.2, ...o }); },
-  earth: () => bed(EARTH, a, b, db, { pre: "highpass=f=200,lowpass=f=6500,", ...o }), leaves: () => { bed(LEAF, a, b, db, { pre: "highpass=f=350,", ...o }); bed([["rain-canvas", 1]], a, b, db - 8, { pre: "highpass=f=500,lowpass=f=6000,", p: 0.3, ...o }); } }[kind]; k(); };
+  earth: () => { bed(EARTH, a, b, db, { pre: "highpass=f=200,lowpass=f=3200,", ...o }); bed([["rain-canvas", 1]], a, b, db - 5, { pre: "highpass=f=300,lowpass=f=3000,", ...o }); }, leaves: () => { bed(LEAF, a, b, db, { pre: "highpass=f=350,", ...o }); bed([["rain-canvas", 1]], a, b, db - 8, { pre: "highpass=f=500,lowpass=f=6000,", p: 0.3, ...o }); } }[kind]; k(); };
 const BEDDIP = [];
-rain(0, S(7), "tin", -33, { fi: 0.02, fo: 0.25 }); rain(S(9), Q.stop23, "tin", -36, { fi: 0.25, fo: 0.2 });
+rain(0, S(7), "tin", -33, { fi: 0.02, fo: 0.25 }); rain(S(9), Q.stop23, "tin", -37, { fi: 0.25, fo: 0.2 });
 // 23: from stop23 all rain gets duller (behind the wood of the door); 24-25 the warm room; 26-27 almost none; 28 on wet earth (it thins out for half a second before knock28); 29 the room again; 30 wide and quiet
-rain(Q.stop23 - 0.05, S(26), "dull", -34, { fi: 0.2, fo: 0.02 }); rain(S(26), S(28), "dull", -52, { fi: 0.02, fo: 0.2 }); rain(S(28), S(29), "earth", -37, { fi: 0.25, fo: 0.15 });
+rain(Q.stop23 - 0.05, S(26), "dull", -34, { fi: 0.2, fo: 0.02 }); rain(S(26), S(28), "dull", -52, { fi: 0.02, fo: 0.2 }); rain(S(28), S(29), "earth", -37, { fi: 0.5, fo: 0.4 });
 BEDDIP.push([Q.knock28[0] - 0.55, Q.knock28[0] - 0.02, 16]);
 rain(S(29), F(31, "B"), "dull", -34, { fi: 0.15, fo: 0.02 }); BEDDIP.push([Q.rip29 + 0.5, Q.breath30 - 0.05, 22], [Q.breath30, S(31), 13]);
-rain(F(31, "B") - 0.02, DUR, "leaves", -32, { fi: 0.02, fo: 0.02 }); BEDDIP.push([S(33), E(33) + 0.9, 7], [VE("L33") + 0.5, VE("L33") + 1.05, 40]);
+rain(F(31, "B") - 0.02, DUR, "leaves", -32, { fi: 0.02, fo: 0.02 }); BEDDIP.push([S(33), E(33) + 0.9, 7], [VE("L33") + 0.5, VE("L33") + 1.05, 9]);
 // dusk without rain: insects, one far night bird, earth
 to("bed"); bed([["night-insects", 0], ["crickets-one", 0], ["crickets", 1], ["crickets-one", 1]], S(7) - 0.02, S(9) + 0.05, -34, { pre: "highpass=f=700,lowpass=f=9000,", fi: 0.3, fo: 0.3 }); bed([["fog-air", 0], ["fog-air", 1]], S(7) - 0.02, S(9), -46, { pre: "lowpass=f=700,", fi: 0.3, fo: 0.3 });
 one("nightjar", S(7, 0.9), -37, 3.2, { on: true, fi: 0.4, fo: 0.8, pre: "highpass=f=700,lowpass=f=3200,aecho=0.8:0.6:140|290:0.3|0.15,", p: 0.5 }); one("nightjar", S(8, 1.1), -41, 2.2, { take: 0, on: true, fi: 0.4, fo: 0.8, pre: "highpass=f=700,lowpass=f=3000,aecho=0.8:0.6:160|330:0.3|0.15,", p: 0.55 });
@@ -186,12 +186,12 @@ STEPS.forEach((t, i) => { one("wl-steps", t, -27 + 3 * i, 0.45, { take: i, pre: 
 one("door-creak-real", Q.stop23 + 0.1, -14, 3.4, { take: 1, on: true, fi: 0.1, fo: 0.9, pre: "highpass=f=70,", p: 0.55 }); hit("stop23", Q.stop23, "none");
 // ==== 24: hug24 cloth of the arms (the music box is the score).  25: the hand bell: every ring a little faster, higher and harder; the last two double; a jug, cloth, a bed; everything dead at the first frame of 26
 cloth("mp-rustle", Q.hug24 - 0.05, -22, 1.2, { take: 3, p: -0.2 });
-Q.bell25.forEach((t, k) => { const r = 1 + 0.025 * k, db = -16.5 + 1.0 * k, e = S(26) - 0.003; one("bell-hand", t, db, 3.5, { pre: rate(r) + "lowpass=f=6000,", p: 0.35, fo: 0.02, stop: e }); hit(`bell25.${k + 1}`, t); if (k >= 4) one("bell-hand", t + 0.095, db - 3, 3.5, { pre: rate(r * 1.06), p: -0.25, fo: 0.02, stop: e }); });
+Q.bell25.forEach((t, k) => { const r = 1 + 0.025 * k, db = -17 + 0.8 * k, e = S(26) - 0.003; one("bell-hand", t, db, 3.5, { pre: rate(r) + "lowpass=f=6000,", p: 0.35, fo: 0.02, stop: e }); hit(`bell25.${k + 1}`, t); if (k >= 4) one("bell-hand", t + 0.095, db - 3, 3.5, { pre: rate(r * 1.06), p: -0.25, fo: 0.02, stop: e }); });
 one("drip-bowl", F(25, "B", 0.05), -25, 0.9, { take: 1, pre: "lowpass=f=4500,", p: 0.3, fo: 0.2, stop: S(26) - 0.003 }); cloth("mp-rustle", F(25, "C", 0.05), -25, 0.6, { take: 0, p: -0.2, stop: S(26) - 0.003 }); one("dr-mattress-creak", F(25, "E", 0.0), -25, 0.8, { take: 2, pre: "highpass=f=100,", p: -0.1, fo: 0.2, stop: S(26) - 0.003 });
 // ==== 27: tuck27 a finger strokes hair behind an ear, that is all
 Q.tuck27.slice(0, 1).forEach((t) => cloth("dr-hair-hiss", t - 0.05, -31, 0.8, { take: 3, p: 0.3, fo: 0.3, pre: "highpass=f=500," }));
 // ==== 28: the three knocks from under wet earth: THE SAME recording, low-passed at 500 Hz, earth in front (dirt); smooth28 a hand pats and smooths the wet earth, slowly, tenderly
-Q.knock28.forEach((t, i) => { KNOCK(i, t, -3, "lowpass=f=500,lowpass=f=700,volume=1.0,", 0, "knock28"); one("bus-dust", t - 0.01, -37, 0.7, { take: 1, on: true, fi: 0.02, fo: 0.3, pre: "highpass=f=250,lowpass=f=2500,", p: 0.1 }); });
+Q.knock28.forEach((t, i) => { KNOCK(i, t, -3, "lowpass=f=1100,volume=1.0,", 0, "knock28"); one("bus-dust", t - 0.01, -37, 0.7, { take: 1, on: true, fi: 0.02, fo: 0.3, pre: "highpass=f=250,lowpass=f=2500,", p: 0.1 }); });
 one("golem-clay-squelch", Q.smooth28, -20, 1.9, { take: 0, on: true, fi: 0.05, fo: 0.5, pre: rate(0.82) + "lowpass=f=3500,", p: 0.1 }); [0.9, 1.7].forEach((d) => one("hand-pat", Q.smooth28 + d, -24, 0.3, { take: 0, pre: rate(0.8) + "lowpass=f=1500,", p: -0.1 }));
 // ==== 29: pull29 cloth pulled tight, twice; rip29 = cloth ripped open with one long tear (+ drum, brass, strings = the score); then everything falls away at once
 Q.pull29.forEach((t, i) => { strain(4, t, -9 + 2 * i, 1.4, { on: true, fi: 0.02, fo: 0.3, r: 1.0 + 0.2 * i, p: 0.1 }); hit(`pull29.${i + 1}`, t + 0.1, "her"); });
@@ -212,7 +212,7 @@ cloth("dr-cloth-rasp", Q.down32, -29, 0.6, { take: 3, p: 0.1, r: 0.9 });
 { const a = Math.max(VE("L33") + 1.05, S(34) + 0.6); for (let t = a, i = 0; t < S(35) - 0.1; t += 0.66, i++) { one("gh-wetstep", t, -36 + 1.6 * i, 0.3, { take: i, pre: rate(0.78) + "lowpass=f=1800," + (i < 3 ? "aecho=0.8:0.5:120:0.3," : ""), p: 0.4 - 0.15 * i, fo: 0.1 }); if (i % 2) one("ax-hook", t + 0.3, -37 + 1.5 * i, 0.6, { take: i % 4, pre: "highpass=f=500,lowpass=f=3500,", p: 0.5 - 0.2 * i, fo: 0.3 }); } }
 // ==== 35: finger35 the box breaks off (score); then only rain on leaves, ONE drop, her cloth strip at strip35 (THE SAME wet-cloth strain as Grandma's in shot 1: strain-3), and it rings out under the last picture
 one("drip", Q.finger35 + 0.75, -20, 0.5, { take: 0, pre: rate(1.08) + "lowpass=f=4500,", p: 0.3, fo: 0.2 });
-strain(3, Q.strip35, -11, 1.0, { on: true, fi: 0.02, fo: 0.5, p: 0.1, pre: "highpass=f=250," }); hit("strip35", Q.strip35 + 0.1, "her");
+her(() => one("fx:strapdry-1", Q.strip35, -13, 1.2, { on: true, fi: 0.02, fo: 0.4, p: 0.1 })); hit("strip35", Q.strip35 + 0.1, "her");
 // ---- her breath: short, pressed, hoarse sucks of air through cloth, close, between her lines while she is in the picture until 28; a breath sucked in before each of her lines
 const GL = ORDER.filter((id) => HAVE.includes(id) && isG28(id)), vox = ORDER.flatMap((id) => TJ.lines[id].voiced.map(([a, b]) => [a - 0.32, b + 0.15]));
 for (const id of GL) { const t = Math.max(0.03, V0(id) - 0.25); if (id !== "L01") { suck(t, -13); hit(`breath-in ${id}`, t, "her"); } }

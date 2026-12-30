@@ -83,6 +83,9 @@ def strain():
         seg = w[int((.3 + n * 1.3) * SR):][:int(1.7 * SR)]
         y = mixin((lp(seg, 2600), 0, .5), (lp(r[0], 2400), .0, 1.), (lp(r[1], 2200), .55 + .08 * n, .9), (lp(r[2], 2000), 1.0, .8))
         save(f"strain-{n + 1}", fade(y, .05, .5))
+def strapdry():   # the same rope as in strain, WITHOUT the wrung wet cloth (Gemini heard that one alone in 35 as water poured from a jug, twice)
+    r = [speed(rope(1 + (4 + j) % 7), .8) for j in range(2)]; s = rdp(OUT + "/slip-2.ogg")
+    save("strapdry-1", fade(hp(mixin((lp(r[0], 2600), 0, 1.), (lp(r[1], 2400), .5, .7), (s, .28, .35)), 140), .03, .4))
 def slip():
     s = sh("tk-wet-slide"); h = sh("dr-hair-hiss", 0); v = sh("vl-sheet-slide", 1)
     for n in range(9):
@@ -118,6 +121,6 @@ def wetsheet():
     save("wetsheet", fade(mixin((lp(f[:int(1.2 * SR)], 3000), 0, .5), (lp(s, 600), .25, 1.), (lp(q, 2500), .27, .7), (hp(sh("dry-rustle", 0)[:int(1.3 * SR)], 250), .3, .35)), .01, .8))
 def squeak():                                                      # the rope creaks of The Fox Sister (CC0), unchanged: wood / cloth squeals (heels12)
     for n in range(1, 8): save(f"squeak-{n}", rope(n))
-for fn in (squeak, suck, free, strain, slip, hops, knocks, tear, bone, earth, wetsheet): print(fn.__name__, fn())
+for fn in (squeak, suck, free, strain, strapdry, slip, hops, knocks, tear, bone, earth, wetsheet): print(fn.__name__, fn())
 json.dump(INFO, open(HERE + "/fx.json", "w"), indent=0)
 print(len(INFO), "cuts")
