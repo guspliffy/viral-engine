@@ -23,3 +23,5 @@ intended S22 WRIST_BEND lucia.L she is small in the wide picture, hand on Mateo'
 intended S22 ARM_POP lucia.L she snatches the jacket up
 intended S22 HAND_POP lucia.L she snatches the jacket up
 intended S24 WRIST_BEND lucia.L she holds Mateo's arm, forearm comes at us
+intended S06 ARM_POP boy.L he lifts his arm from his side to point up in 0.3 s
+intended S06 WRIST_BEND boy.L first frames of the same lift, the finger leads
