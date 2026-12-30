@@ -1,0 +1,289 @@
+{
+ "_about": "voice run 2: new narrator lines and ending 1 (30 Dec 2026). L<take><line>",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "B": {
+   "cast": "boy"
+  },
+  "L": {
+   "cast": "girl"
+  },
+  "M": {
+   "cast": "little-boy"
+  },
+  "W": {
+   "cast": "mother"
+  },
+  "X": {
+   "cast": "mother"
+  }
+ },
+ "lines": [
+  [
+   "L104",
+   "N",
+   "His mother is the one who cries at the river every night. She drowned her own children, and she can't stop looking for them.",
+   ""
+  ],
+  [
+   "L111",
+   "N",
+   "People say she takes any child she finds near the water.",
+   ""
+  ],
+  [
+   "L112",
+   "N",
+   "But Mateo was five. At five, you take every hand that's held out to you.",
+   ""
+  ],
+  [
+   "L113",
+   "N",
+   "It let something fall, and was gone. Only Mateo saw what.",
+   ""
+  ],
+  [
+   "L116",
+   "N",
+   "Mateo tried to tell his sister something. She should have let him.",
+   ""
+  ],
+  [
+   "L118",
+   "N",
+   "What had fallen was a little yellow jacket.",
+   ""
+  ],
+  [
+   "L131",
+   "N",
+   "La Llorona had a son again. She stopped crying.",
+   ""
+  ],
+  [
+   "L132",
+   "N",
+   "And the boy she drowned could finally leave the river.",
+   ""
+  ],
+  [
+   "L133",
+   "W",
+   "Mateo! There you are.",
+   ""
+  ],
+  [
+   "L134",
+   "L",
+   "Mama... that's not Mateo.",
+   ""
+  ],
+  [
+   "L135",
+   "W",
+   "Of course it is. Take his hand!",
+   ""
+  ],
+  [
+   "L204",
+   "N",
+   "His mother is the one who cries at the river every night. She drowned her own children, and she can't stop looking for them.",
+   ""
+  ],
+  [
+   "L211",
+   "N",
+   "People say she takes any child she finds near the water.",
+   ""
+  ],
+  [
+   "L212",
+   "N",
+   "But Mateo was five. At five, you take every hand that's held out to you.",
+   ""
+  ],
+  [
+   "L213",
+   "N",
+   "It let something fall, and was gone. Only Mateo saw what.",
+   ""
+  ],
+  [
+   "L216",
+   "N",
+   "Mateo tried to tell his sister something. She should have let him.",
+   ""
+  ],
+  [
+   "L218",
+   "N",
+   "What had fallen was a little yellow jacket.",
+   ""
+  ],
+  [
+   "L231",
+   "N",
+   "La Llorona had a son again. She stopped crying.",
+   ""
+  ],
+  [
+   "L232",
+   "N",
+   "And the boy she drowned could finally leave the river.",
+   ""
+  ],
+  [
+   "L233",
+   "W",
+   "Mateo! There you are.",
+   ""
+  ],
+  [
+   "L234",
+   "L",
+   "Mama... that's not Mateo.",
+   ""
+  ],
+  [
+   "L235",
+   "W",
+   "Of course it is. Take his hand!",
+   ""
+  ],
+  [
+   "L304",
+   "N",
+   "His mother is the one who cries at the river every night. She drowned her own children, and she can't stop looking for them.",
+   ""
+  ],
+  [
+   "L311",
+   "N",
+   "People say she takes any child she finds near the water.",
+   ""
+  ],
+  [
+   "L312",
+   "N",
+   "But Mateo was five. At five, you take every hand that's held out to you.",
+   ""
+  ],
+  [
+   "L313",
+   "N",
+   "It let something fall, and was gone. Only Mateo saw what.",
+   ""
+  ],
+  [
+   "L316",
+   "N",
+   "Mateo tried to tell his sister something. She should have let him.",
+   ""
+  ],
+  [
+   "L318",
+   "N",
+   "What had fallen was a little yellow jacket.",
+   ""
+  ],
+  [
+   "L331",
+   "N",
+   "La Llorona had a son again. She stopped crying.",
+   ""
+  ],
+  [
+   "L332",
+   "N",
+   "And the boy she drowned could finally leave the river.",
+   ""
+  ],
+  [
+   "L333",
+   "W",
+   "Mateo! There you are.",
+   ""
+  ],
+  [
+   "L334",
+   "L",
+   "Mama... that's not Mateo.",
+   ""
+  ],
+  [
+   "L335",
+   "W",
+   "Of course it is. Take his hand!",
+   ""
+  ],
+  [
+   "L404",
+   "N",
+   "His mother is the one who cries at the river every night. She drowned her own children, and she can't stop looking for them.",
+   ""
+  ],
+  [
+   "L411",
+   "N",
+   "People say she takes any child she finds near the water.",
+   ""
+  ],
+  [
+   "L412",
+   "N",
+   "But Mateo was five. At five, you take every hand that's held out to you.",
+   ""
+  ],
+  [
+   "L413",
+   "N",
+   "It let something fall, and was gone. Only Mateo saw what.",
+   ""
+  ],
+  [
+   "L416",
+   "N",
+   "Mateo tried to tell his sister something. She should have let him.",
+   ""
+  ],
+  [
+   "L418",
+   "N",
+   "What had fallen was a little yellow jacket.",
+   ""
+  ],
+  [
+   "L431",
+   "N",
+   "La Llorona had a son again. She stopped crying.",
+   ""
+  ],
+  [
+   "L432",
+   "N",
+   "And the boy she drowned could finally leave the river.",
+   ""
+  ],
+  [
+   "L433",
+   "W",
+   "Mateo! There you are.",
+   ""
+  ],
+  [
+   "L434",
+   "L",
+   "Mama... that's not Mateo.",
+   ""
+  ],
+  [
+   "L435",
+   "W",
+   "Of course it is. Take his hand!",
+   ""
+  ]
+ ]
+}
