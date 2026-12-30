@@ -1,0 +1,14 @@
+Size: 9:16 upright
+Refs in order: ref-face.jpg ref-kids.jpg
+PROMPT START
+9:16 upright. References: reference 1 = drawing style and the woman's face (grey wet stone skin, NO eyes: where eyes should be, two streams of river water pour out, run down the cheeks and into her wide open black mouth); reference 2 = drawing style and the small child's hand.
+Paint ONE new picture: a video cover. We look STRAIGHT DOWN from above onto a wide, fast river at night in the rain, pale moonlit blue-green silver water with long clean current lines. The river fills the whole picture.
+THE WOMAN lies on her back just at the surface, seen from above, in the middle of the picture, between about 52 and 80 percent of the height: only her big grey stone face of reference 1 comes out of the water, tilted a little, no eyes at all, two thick streams of water run from the empty eye places across her cheeks into her open black mouth. Everything else of her is under the water and dark.
+THE TITLE IS HER HAIR: from her head her very long, thick, wet, glossy black hair streams up the picture in the current, and the hair itself lies on the bright water in the shape of big handwritten letters, two lines, every line as wide as possible, very bold and instantly readable on a phone, between about 14 and 48 percent of the height:
+La
+Llorona
+(Exactly this spelling: L a, then L l o r o n a, with TWO letters L at the beginning: a capital L and a small l.) Each letter is one thick shining black rope of wet hair with a few blue moonlight streaks, thin loose hairs trail off its ends. The water behind the letters is bright and calm enough that every letter stands out very strongly. Nothing crosses a letter. A few glowing orange marigold petals are caught in the hair beside the letters.
+THE CHILD: from the lower right corner one small warm child's arm in a bright yellow rain jacket sleeve reaches down over the water, the little hand open, almost touching the woman's cheek. From the water beside her face her own large grey dripping hand comes up towards the little hand, palm open, the fingertips not touching yet. Simple hands, five fingers each, no fingernails.
+LIGHT AND COLOUR: cold silver blue-green water, deep black hair and mouth, grey stone face, and only two warm things: the yellow sleeve and the orange petals.
+Drawing style: exactly like the references (only the style, her face and the child's hand): 2D animated folklore horror film, clean dark ink outlines, flat rich saturated colours with one or two hard-edged darker tones, real deep shadows, never a muted grey picture. Sad, beautiful and truly frightening, never cute. No other person, no blood, no skull, no cross, no other text, no numbers, no signature, no logo, no frame.
+The title stays below the top 12 percent of the picture; hands stay above the lowest 6 percent; all letters keep clear of the left and right edges.
