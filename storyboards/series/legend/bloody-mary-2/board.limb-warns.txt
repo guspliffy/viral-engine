@@ -45,3 +45,4 @@ intended S26 WRIST_BEND man.R#0 grip on a knob, wheel or hand; reads right enlar
 intended S27 HAND_EDGE gran.L#0 the arm is in the picture, its cuff at the edge
 intended S27 HAND_IN_FACE mama.L#0 the hand over the mouth is the story (looked at enlarged)
 intended S10 ARM_SHORT josie.R#0 her fist is folded up to her chest, looked at enlarged
+intended S03 ARM_SHORT josie.L#0 her far arm hangs behind her body, looked at enlarged
