@@ -1,0 +1,262 @@
+{
+ "_about": "Frau Trude (Germany), version g, LOCKED 30 Dec 2026. Order = order in this list. Fourth field empty on purpose: style text spoils the voice. T is kind in EVERY line, also the worst. W says the first line again in his own wet, deep voice, same rhythm as T in L01: every word clear. \"say\" = spoken spelling per line, NOT yet heard: read L04, L08 and L20 first and change the spelling if the names come out wrong (Frau like \"frow\", TROO-da, LAY-na).",
+ "shot_of_line": {
+  "L01": 1,
+  "L02": 2,
+  "L03": 4,
+  "L04": 5,
+  "L05": 6,
+  "L06": 7,
+  "L07": 8,
+  "L08": 9,
+  "L09": 10,
+  "L10": 11,
+  "L11": 11,
+  "L12": 12,
+  "L13": 13,
+  "L14": 14,
+  "L15": 14,
+  "L16": 15,
+  "L17": 16,
+  "L18": 17,
+  "L19": 18,
+  "L20": 19,
+  "L21": 20,
+  "L22": 21,
+  "L23": 22,
+  "L24": 23,
+  "L25": 24,
+  "L26": 26,
+  "L27": 27,
+  "L28": 28,
+  "L29": 29,
+  "L30": 30,
+  "L31": 32,
+  "L32": 33,
+  "L33": 34
+ },
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "T": {
+   "cast": "grandma"
+  },
+  "L": {
+   "cast": "girl"
+  },
+  "W": {
+   "cast": "deep-monster"
+  }
+ },
+ "say": {
+  "L04": "Frow Trooda! How did he get in?",
+  "L08": "Whatever Layna said, came in. Now two of the three doors were blocked.",
+  "L15": "The drop hissed on Frow Trooda's skin.",
+  "L20": "In the window, Frow Trooda's head was on fire.",
+  "L21": "As long as Layna said nothing, she had to play the kind old lady.",
+  "L24": "Frow Trooda had turned her into firewood.",
+  "L31": "He put Frow Trooda out like a candle.",
+  "L32": "But Layna forgot to make him kind."
+ },
+ "lines": [
+  [
+   "L01",
+   "T",
+   "Why so pale, darling?",
+   ""
+  ],
+  [
+   "L02",
+   "L",
+   "There was a man on your stairs. Covered in soot.",
+   ""
+  ],
+  [
+   "L03",
+   "T",
+   "Only the coal man.",
+   ""
+  ],
+  [
+   "L04",
+   "L",
+   "Frau Trude! How did he get in?",
+   ""
+  ],
+  [
+   "L05",
+   "T",
+   "You told me about him, darling. Who else did you see?",
+   ""
+  ],
+  [
+   "L06",
+   "L",
+   "A green one.",
+   ""
+  ],
+  [
+   "L07",
+   "T",
+   "Only the hunter.",
+   ""
+  ],
+  [
+   "L08",
+   "N",
+   "Whatever Lene said, came in. Now two of the three doors were blocked.",
+   ""
+  ],
+  [
+   "L09",
+   "N",
+   "One was left.",
+   ""
+  ],
+  [
+   "L10",
+   "T",
+   "Did you see the red one, too?",
+   ""
+  ],
+  [
+   "L11",
+   "L",
+   "No! There's no red one!",
+   ""
+  ],
+  [
+   "L12",
+   "T",
+   "Now there is. Only the butcher.",
+   ""
+  ],
+  [
+   "L13",
+   "L",
+   "I want to go home!",
+   ""
+  ],
+  [
+   "L14",
+   "T",
+   "Don't drip snow on me, darling.",
+   ""
+  ],
+  [
+   "L15",
+   "N",
+   "The drop hissed on Frau Trude's skin.",
+   ""
+  ],
+  [
+   "L16",
+   "T",
+   "What did your parents tell you?",
+   ""
+  ],
+  [
+   "L17",
+   "L",
+   "Look in her window, and you're not our child any more.",
+   ""
+  ],
+  [
+   "L18",
+   "T",
+   "And you looked. So nobody's coming for you.",
+   ""
+  ],
+  [
+   "L19",
+   "T",
+   "What did you see in there, darling?",
+   ""
+  ],
+  [
+   "L20",
+   "N",
+   "In the window, Frau Trude's head was on fire.",
+   ""
+  ],
+  [
+   "L21",
+   "N",
+   "As long as Lene said nothing, she had to play the kind old lady.",
+   ""
+  ],
+  [
+   "L22",
+   "L",
+   "Nothing.",
+   ""
+  ],
+  [
+   "L23",
+   "N",
+   "The last girl did say it. The Brothers Grimm wrote it down.",
+   ""
+  ],
+  [
+   "L24",
+   "N",
+   "Frau Trude had turned her into firewood.",
+   ""
+  ],
+  [
+   "L25",
+   "T",
+   "She burned so brightly. And now I'm cold. Say it, darling.",
+   ""
+  ],
+  [
+   "L26",
+   "L",
+   "There was... one more man on your stairs.",
+   ""
+  ],
+  [
+   "L27",
+   "T",
+   "There are only three.",
+   ""
+  ],
+  [
+   "L28",
+   "L",
+   "He was tall. And blue. And dripping wet.",
+   ""
+  ],
+  [
+   "L29",
+   "T",
+   "Who is that?",
+   ""
+  ],
+  [
+   "L30",
+   "L",
+   "I don't know. I made him up.",
+   ""
+  ],
+  [
+   "L31",
+   "N",
+   "He put Frau Trude out like a candle.",
+   ""
+  ],
+  [
+   "L32",
+   "N",
+   "But Lene forgot to make him kind.",
+   ""
+  ],
+  [
+   "L33",
+   "W",
+   "Why so pale, darling?",
+   ""
+  ]
+ ]
+}

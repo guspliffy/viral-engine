@@ -1,0 +1,9 @@
+Size: 9:16 upright
+Refs in order: cov-ref-people.jpg ref-style.jpg
+PROMPT START
+9:16 upright. References: reference 1 = the two people of the film (their exact faces and clothes) in the film's own drawing style; reference 2 = drawing style only.
+The COVER of a horror fairy tale film. Night, snow, seen from OUTSIDE through a small old window into a warm kitchen. The window frame of dark wood fills the picture; the panes are framed by ice flowers.
+IN THE GLASS, very large, filling the upper two thirds: what the window shows of the old woman FRAU TRUDE: the left half of her face is the kind old lady of reference 1 (white frilled bonnet, wrinkled smile, gap teeth), the right half is her true face: black burnt wood with glowing cracks, an eye socket with a small flame, the bonnet on that side burning brightly. One single face, sharply split, smiling at us. In front of her, lower, outside in the snow with her nose almost at the glass: LENE from the side and behind, a girl with a braid, red scarf and yellow coat (exactly like in reference 1), her horrified face turned half to us, orange light on her cheek.
+AT THE BOTTOM, big, the title is melted into the thick ice on the lower window pane and the sill by the heat from inside, glowing orange through the ice, thick, perfectly readable, in two rows: FRAU and under it TRUDE. Exactly these two words, spelled F-R-A-U and T-R-U-D-E, no other text anywhere.
+Drawing style: exactly like reference 1 and 2: 2D animated folklore horror film, clean thin dark ink outlines, flat rich saturated colours with one or two hard-edged darker tones, loving drawn detail, real black shadows, strong contrast of firelight and cold night. Not a photo, not 3D, no soft painting. Exactly one girl, one old woman; every hand has four fingers and a thumb. Keep the upper 8 % and the lower 8 % of the picture free of letters and faces. No border, no logo, no signature.
+
