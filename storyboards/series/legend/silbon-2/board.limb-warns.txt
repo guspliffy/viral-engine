@@ -3,7 +3,6 @@ intended * ARM_SHORT rosa the children have big heads like the painted keys: arm
 intended S08 ARM_POP bro.* he runs flat out, the free arm swings
 intended S08 HAND_POP bro.* he runs flat out, the free arm swings
 intended S08 LEG_POP bro.* he runs flat out
-intended S02 HAND_IN_FACE rosa.L she points past him, her hand is behind his hat brim, not on his face
 intended S02 WRIST_BEND rosa.* she sits in the hammock and holds its edge
 intended S04 WRIST_BEND rosa.* she holds the hammock's edge, then lays her hand in his
 intended S04 WRIST_BEND bro.R his arm hangs, the hand reads as one with the cuff
@@ -14,8 +13,6 @@ intended S11 WRIST_BEND rosa.* fists against the sack floor, forearm comes at us
 intended S16 WRIST_BEND mom.* she holds the child, forearm comes at us
 intended S16 WRIST_BEND kid.* he sits, hands on his knees
 intended S18 WRIST_BEND rosa.L both hands hold the torn edge
-intended S02 LEGLESS bro#2 cut at his thighs by the picture's edge, trousers and rope belt visible
-intended S04 LEGLESS bro he stands behind the hammock, trousers go out of the picture
 intended S04 LEGLESS rosa she sits in the hammock, its cloth is in front of her legs
 intended S05 LEGLESS rosaUp her legs are drawn by the carry (over his shoulders, round his hips); looked at
 intended S07 LEGLESS bro#2 seen through the round mouth of the sack

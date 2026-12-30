@@ -82,7 +82,7 @@ for t, n in ((FR(8, "B") + .5, "run"), (S(9, .05), "run2"), (FR(9, "A3"), "run")
 for t in (S(12, .9), ve("L17") + .3, S(14, .1), S(15, .2)): fx(t, "slow", -33, 0, hi=900, a=.25, b=.7)                         # his breath, slower and bigger
 
 # ==== THE STICKS: always the same two dry sticks, once
-for n, t, d, hi in (("open1", Q["growl1"] + .9, -33, 3500), ("knock7", Q["knock7"], -21, 7000), ("knock14", Q["knock14"], -21, 7000), ("tilt21", Q["tilt21"], -20, 7000)): fx(t, "stick", d, .06, True, .05, .001, .06, name=n, hi=hi)
+for n, t, d, hi in (("open1", Q["growl1"] + .9, -33, 3500), ("knock7", Q["knock7"], -21, 7000), ("knock14", Q["knock14"], -21, 7000), ("tilt21", Q["tilt21"], -23, 4500)): fx(t, "stick", d, .06, True, .05, .001, .06, name=n, hi=hi)
 fx(Q["feel7"], "stick", -27, -.05, True, .03, .001, .05, name="feel7", hi=2600); fx(Q["feel7"], "rustle", -31, 0, a=.05, b=.3); fx(Q["feel7"] + .75, "leather2", -35, .1, a=.05, b=.3)
 
 # ==== THE DOG
