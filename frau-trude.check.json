@@ -1,0 +1,460 @@
+{
+ "faults": [
+  {
+   "by": "eye+ear",
+   "t": 13.2,
+   "to": 13.9,
+   "kind": "picture",
+   "what": "The girl's braid suddenly pops in over the front of her face right on top of her right eye and stays there until the cut.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 20.9,
+   "to": 22.4,
+   "kind": "picture",
+   "what": "The girl's braid pops in front of her face directly over her right eye as she turns and stays stuck over her right eye from 21.6 seconds until the cut.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 21.6,
+   "to": 22.4,
+   "kind": "picture",
+   "what": "The girl's left forearm and mitten detach completely from her upper arm and float loosely across her chest and mouth.",
+   "sure": 98.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 28.4,
+   "to": 28.8,
+   "kind": "picture",
+   "what": "The old woman's head rises loose from her neck, leaving a gap on the left and exposing the flat horizontal top edge of her neck.",
+   "sure": 85.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 35.2,
+   "to": 35.4,
+   "kind": "picture",
+   "what": "The girl's braid suddenly pops in front of her face directly over her right eye as she turns her head.",
+   "sure": 85.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 37.7,
+   "to": 39.3,
+   "kind": "picture",
+   "what": "The right side of the old woman's cream shawl is abruptly clipped off along a straight horizontal line above her purple sleeve, missing its border and fringe.",
+   "sure": 65.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 38.0,
+   "to": 39.3,
+   "kind": "picture",
+   "what": "The right side of the old woman's beige shawl is cut off in a sharp straight horizontal line with no outline or fringe.",
+   "sure": 75.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 44.5,
+   "to": 45.3,
+   "kind": "picture",
+   "what": "The top of the girl's braid sits in front of her face and covers her right eye.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 52.4,
+   "to": 52.6,
+   "kind": "picture",
+   "what": "As the girl's head tilts up, her braid slides onto her face and overlaps her right eye.",
+   "sure": 70.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 62.9,
+   "to": 63.3,
+   "kind": "picture",
+   "what": "As the girl moves her head, her braid shifts across her face and covers part of her right eye.",
+   "sure": 85.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 64.6,
+   "to": 65.5,
+   "kind": "picture",
+   "what": "The girl in the fire has her pointing right arm bending sharply upward above her shoulder and down at an unnatural angle.",
+   "sure": 70.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 70.5,
+   "to": 71.3,
+   "kind": "picture",
+   "what": "The top of the girl's braid sits in front of her face and covers her right eye for the entire shot.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 73.1,
+   "to": 74.4,
+   "kind": "picture",
+   "what": "The old woman's right arm enters from the bottom-left edge of the screen, completely detached from her body on the right.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 79.7,
+   "to": 80.0,
+   "kind": "picture",
+   "what": "As the girl turns her head, her braid slides across the front of her eye and nose before snapping behind her head.",
+   "sure": 98.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 85.5,
+   "to": 85.8,
+   "kind": "picture",
+   "what": "As the girl turns her head, her braid slides across the front of her eye and cheek before snapping behind her head.",
+   "sure": 98.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 86.3,
+   "to": 86.5,
+   "kind": "picture",
+   "what": "Blue water drops appear and fall down the front of the girl's red scarf from empty air before her wet mitten reaches it.",
+   "sure": 85.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 86.4,
+   "to": 86.6,
+   "kind": "picture",
+   "what": "As the girl raises her left arm, her grey mitten jumps behind her brown coat and then pops back in front of her coat and scarf.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 95.2,
+   "to": 95.3,
+   "kind": "picture",
+   "what": "A tall blue wave suddenly pops into the bottom of the frame in one frame before the closed door behind it starts to open.",
+   "sure": 78.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 96.6,
+   "to": 97.2,
+   "kind": "picture",
+   "what": "Four detached twigs from the wooden man remain frozen and floating in midair in front of the grey stone man after the wooden man collapses into the wave.",
+   "sure": 96.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 96.9,
+   "to": 97.2,
+   "kind": "picture",
+   "what": "A brown hanging frying pan from the back kitchen wall appears in front of the grey stone man's right arm instead of behind him.",
+   "sure": 92.0
+  }
+ ],
+ "lines": {
+  "ear": [
+   {
+    "t": 0.0,
+    "words": "Why so pale, darling?"
+   },
+   {
+    "t": 2.0,
+    "words": "There was a man on your stairs covered in soot."
+   },
+   {
+    "t": 7.0,
+    "words": "Only the coal man."
+   },
+   {
+    "t": 10.0,
+    "words": "Frau Trude, how did he get in?"
+   },
+   {
+    "t": 12.0,
+    "words": "You told me about him, darling. Who else did you see?"
+   },
+   {
+    "t": 16.0,
+    "words": "A green one."
+   },
+   {
+    "t": 18.0,
+    "words": "Only the hunter."
+   },
+   {
+    "t": 20.0,
+    "words": "Whatever Lena said, came in. Now two of the three doors were blocked. One was left."
+   },
+   {
+    "t": 27.0,
+    "words": "Did you see the red one too?"
+   },
+   {
+    "t": 29.0,
+    "words": "No, there's no red one."
+   },
+   {
+    "t": 31.0,
+    "words": "Now there is only the butcher."
+   },
+   {
+    "t": 35.0,
+    "words": "I want to go home."
+   },
+   {
+    "t": 37.0,
+    "words": "Don't drip snow on me, darling."
+   },
+   {
+    "t": 39.0,
+    "words": "The drop hissed on Frau Truda's skin."
+   },
+   {
+    "t": 42.0,
+    "words": "What did your parents tell you?"
+   },
+   {
+    "t": 44.0,
+    "words": "Look in her window, and you're not our child anymore."
+   },
+   {
+    "t": 48.0,
+    "words": "And you looked, so nobody's coming for you."
+   },
+   {
+    "t": 51.0,
+    "words": "What did you see in there, darling?"
+   },
+   {
+    "t": 54.0,
+    "words": "In the window, Frau Truda's head was on fire."
+   },
+   {
+    "t": 58.0,
+    "words": "As long as Lena said nothing, she had to play the kind old lady."
+   },
+   {
+    "t": 62.0,
+    "words": "Nothing."
+   },
+   {
+    "t": 64.0,
+    "words": "The last girl did say it. The Brothers Grimm wrote it down."
+   },
+   {
+    "t": 68.0,
+    "words": "Frau Truda had turned her into firewood."
+   },
+   {
+    "t": 71.0,
+    "words": "She burned so brightly, and now I'm cold. Say it, darling."
+   },
+   {
+    "t": 79.0,
+    "words": "There was one more man on your stairs."
+   },
+   {
+    "t": 82.0,
+    "words": "There are only three."
+   },
+   {
+    "t": 84.0,
+    "words": "He was tall, and blue, and dripping wet."
+   },
+   {
+    "t": 88.0,
+    "words": "Who is that?"
+   },
+   {
+    "t": 92.0,
+    "words": "I don't know. I made him up."
+   },
+   {
+    "t": 99.0,
+    "words": "He put Frau Truda out like a candle."
+   },
+   {
+    "t": 102.0,
+    "words": "But Lena forgot to make him kind."
+   },
+   {
+    "t": 106.0,
+    "words": "Why so pale, darling."
+   }
+  ],
+  "parts": [
+   {
+    "t": 0.0,
+    "words": "Why so pale, darling?"
+   },
+   {
+    "t": 2.2,
+    "words": "There was a man on your stairs, covered in soot."
+   },
+   {
+    "t": 7.3,
+    "words": "Only the coal man."
+   },
+   {
+    "t": 10.0,
+    "words": "Frau Trude, how did he get in?"
+   },
+   {
+    "t": 12.3,
+    "words": "You told me about him, darling."
+   },
+   {
+    "t": 14.0,
+    "words": "Who else did you see?"
+   },
+   {
+    "t": 16.5,
+    "words": "A green one."
+   },
+   {
+    "t": 18.3,
+    "words": "Only the hunter."
+   },
+   {
+    "t": 20.4,
+    "words": "Whatever Lene said came in."
+   },
+   {
+    "t": 22.5,
+    "words": "Now two of the three doors were blocked."
+   },
+   {
+    "t": 24.9,
+    "words": "One was left."
+   },
+   {
+    "t": 27.5,
+    "words": "Did you see the red one, too?"
+   },
+   {
+    "t": 28.8,
+    "words": "No, there's no red one."
+   },
+   {
+    "t": 31.9,
+    "words": "Now there is. Only the butcher."
+   },
+   {
+    "t": 35.1,
+    "words": "I wanna go home."
+   },
+   {
+    "t": 37.8,
+    "words": "Don't drip snow on me, darling."
+   },
+   {
+    "t": 39.7,
+    "words": "The drop"
+   },
+   {
+    "t": 38.0,
+    "words": "drip snow on me, darling."
+   },
+   {
+    "t": 39.7,
+    "words": "The drop hissed on Frau Trude's skin."
+   },
+   {
+    "t": 42.6,
+    "words": "What did your parents tell you?"
+   },
+   {
+    "t": 44.6,
+    "words": "Look in her window, and you're not our child anymore."
+   },
+   {
+    "t": 48.6,
+    "words": "And you looked, so nobody's coming for you."
+   },
+   {
+    "t": 52.1,
+    "words": "What did you see in there, darling?"
+   },
+   {
+    "t": 54.6,
+    "words": "In the window, Frau Trude's head was on fire."
+   },
+   {
+    "t": 58.0,
+    "words": "As long as Lene said nothing, she had to play the kind old lady."
+   },
+   {
+    "t": 62.7,
+    "words": "Nothing."
+   },
+   {
+    "t": 64.1,
+    "words": "The last girl did say it."
+   },
+   {
+    "t": 65.6,
+    "words": "The Brothers Grimm wrote it down."
+   },
+   {
+    "t": 68.4,
+    "words": "Frau Trude had turned her into firewood."
+   },
+   {
+    "t": 71.7,
+    "words": "She burned so brightly,"
+   },
+   {
+    "t": 73.2,
+    "words": "and now I'm cold."
+   },
+   {
+    "t": 74.5,
+    "words": "Say it, darling."
+   },
+   {
+    "t": 79.7,
+    "words": "There was one more man on your stairs."
+   },
+   {
+    "t": 83.0,
+    "words": "There are only three."
+   },
+   {
+    "t": 85.1,
+    "words": "He was tall, and blue, and dripping wet."
+   },
+   {
+    "t": 88.9,
+    "words": "Who is that?"
+   },
+   {
+    "t": 92.1,
+    "words": "I don't know. I made him up."
+   },
+   {
+    "t": 99.5,
+    "words": "He put Frau Trude out like a candle."
+   },
+   {
+    "t": 102.7,
+    "words": "But Lene forgot to make him kind."
+   },
+   {
+    "t": 106.6,
+    "words": "Why so pale, darling?"
+   }
+  ]
+ },
+ "tokens": 896695,
+ "missing": []
+}

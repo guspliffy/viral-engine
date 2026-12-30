@@ -1,0 +1,25 @@
+job ear try 1 exit 0 138 s
+job 38 try 1 exit 0 701 s
+job 0 try 1 exit 0 815 s
+job 76 try 1 exit 0 707 s
+13.2-13.9 picture [eye+ear 95] The girl's braid suddenly pops in over the front of her face right on top of her right eye and stays there until the cut.
+20.9-22.4 picture [eye+ear 95] The girl's braid pops in front of her face directly over her right eye as she turns and stays stuck over her right eye from 21.6 seconds until the cut.
+21.6-22.4 picture [eye+ear 98] The girl's left forearm and mitten detach completely from her upper arm and float loosely across her chest and mouth.
+28.4-28.8 picture [eye+ear 85] The old woman's head rises loose from her neck, leaving a gap on the left and exposing the flat horizontal top edge of her neck.
+35.2-35.4 picture [eye+ear 85] The girl's braid suddenly pops in front of her face directly over her right eye as she turns her head.
+37.7-39.3 picture [eye+ear 65] The right side of the old woman's cream shawl is abruptly clipped off along a straight horizontal line above her purple sleeve, missing its border and fringe.
+38.0-39.3 picture [eye+ear 75] The right side of the old woman's beige shawl is cut off in a sharp straight horizontal line with no outline or fringe.
+44.5-45.3 picture [eye+ear 95] The top of the girl's braid sits in front of her face and covers her right eye.
+52.4-52.6 picture [eye+ear 70] As the girl's head tilts up, her braid slides onto her face and overlaps her right eye.
+62.9-63.3 picture [eye+ear 85] As the girl moves her head, her braid shifts across her face and covers part of her right eye.
+64.6-65.5 picture [eye+ear 70] The girl in the fire has her pointing right arm bending sharply upward above her shoulder and down at an unnatural angle.
+70.5-71.3 picture [eye+ear 95] The top of the girl's braid sits in front of her face and covers her right eye for the entire shot.
+73.1-74.4 picture [eye+ear 95] The old woman's right arm enters from the bottom-left edge of the screen, completely detached from her body on the right.
+79.7-80.0 picture [eye+ear 98] As the girl turns her head, her braid slides across the front of her eye and nose before snapping behind her head.
+85.5-85.8 picture [eye+ear 98] As the girl turns her head, her braid slides across the front of her eye and cheek before snapping behind her head.
+86.3-86.5 picture [eye+ear 85] Blue water drops appear and fall down the front of the girl's red scarf from empty air before her wet mitten reaches it.
+86.4-86.6 picture [eye+ear 95] As the girl raises her left arm, her grey mitten jumps behind her brown coat and then pops back in front of her coat and scarf.
+95.2-95.3 picture [eye+ear 78] A tall blue wave suddenly pops into the bottom of the frame in one frame before the closed door behind it starts to open.
+96.6-97.2 picture [eye+ear 96] Four detached twigs from the wooden man remain frozen and floating in midair in front of the grey stone man after the wooden man collapses into the wave.
+96.9-97.2 picture [eye+ear 92] A brown hanging frying pan from the back kitchen wall appears in front of the grey stone man's right arm instead of behind him.
+tokens 896695 -> frau-trude.check.json
