@@ -137,7 +137,7 @@ s.end(); s = Seg("17 alone", FR(17, "B"), -27, S(18), damp=.1, pres=.4); bows(s,
 a, z = S(18), Q["bite18"]; s = Seg("18 the rise", a, -23.5, z, damp=.008, pres=.7)
 for k, (i, n) in enumerate((("vc", "E2"), ("vc", "F2"), ("vla", "B3"), ("vla", "C4"), ("vln", "F#4"), ("vln", "G4"))):
     t = a + k * (z - a) / 7; s.note(i, n, t, z - t, g=.42, swell=(.06, 1.1), glide=1.2, loud=k > 2, att=.3, rel=.004, pan=(-.3, .3)[k % 2])
-s.drum(hc.ROLL % (2, "v5"), z - 1.3, .45, dur=1.3, swell=(.05, 1.), fade=.006); s.end()
+s.end()
 s = Seg("18 one thin note", z + .1, -30, S(19, -.15), damp=.7, pres=.2); s.note("gls", "F5", z + .1, S(19) - z, g=.4, swell=(1, .4), att=.4, rel=.6); s.note("vns", "B5", z + .3, S(19) - z - .4, g=.2, att=.6, rel=.8); s.end()
 # ==== 19, 20, 21: NOTHING but rain.  22: the tune very quietly, once; its last note falls on "Yes"; then nothing (23)
 q = (V0("L24") - .05 - Q["doubt22"] - .25) / 5; cradle("22 cradle", Q["doubt22"] + .25, q, Q["push22"] + .35, -29, low=False, damp=.5)
@@ -154,15 +154,17 @@ for k in range(n): t = a + k * (z - a) / n; s.drum(hc.TIMP % (2, "v4"), t, .5 + 
 for k, (i, m) in enumerate((("tuba", "E1"), ("tbn", "E2"), ("tbn", "B2"), ("horn", "F3"))): t = a + .4 * k; s.note(i, m if i != "tuba" else "E2", t, z - t, g=.3, swell=(.3, 1.2), att=.3, rel=.01, loud=k > 1, pan=(0, -.3, .3, .1)[k])
 s.note("vla", "E4", z - 1.4, 1.4, g=.35, swell=(.05, 1.3), glide=1, att=.2, rel=.004, loud=True); s.end()
 # ==== 26: THE WALTZ: Mama's four notes, one fiddle, 4.4 beats a second = the steps of the shadow; every two bars a half step higher; it breaks off
-BT = 4.4; a, z = S(26), Q["dance26"][1]; s = Seg("26 waltz", a, -13.5, z, damp=.004, stem="tune", pres=.9); k0 = int(np.ceil(a * BT)); BE = []; W0 = "E5 G5 F#5 B4 F#5 G5".split()
+BT = 4.4; a, z = S(26), Q["dance26"][1]; s = Seg("26 waltz", a, -15, z, damp=.004, stem="tune", pres=.9); k0 = int(np.ceil(a * BT)); BE = []; W0 = "E5 G5 F#5 B4 F#5 G5".split()
 for i in range(k0, int(z * BT) + 1):
     t = i / BT; j = i - k0; up = j // 6; m = midi(W0[j % 6]) + up
     if t >= z - .03: break
-    BE.append(round(t, 4)); e = min(z - t, 1 / BT); s.note("vno", m, t, e * (1.0 if j % 3 == 0 else .72), g=.8 if j % 3 == 0 else .62, swell=(1.2, .8), att=.012, rel=.03, loud=True)
-    if j % 3 == 0: s.note("vno", m - (9 if j % 6 else 5), t, e * .9, g=.35, att=.012, rel=.03, loud=True, pan=.2); s.note("cbs", (40 if j % 6 == 0 else 35) + up, t, e * 1.9, g=.6, swell=(1.2, .7), att=.03, rel=.12)
-    else: [s.note("vns_s", n + up, t, .22, g=.2, att=.004, pan=-.3) for n in ((59, 64) if j % 6 < 3 else (59, 66))]
-s.note("vc", "E2", a, z - a, g=.4, swell=(.25, 1.3), att=.5, rel=.004); s.note("vc", "F2", a + 1.2, z - a - 1.2, g=.4, swell=(.1, 1.3), att=.8, rel=.004, pan=.2)   # no plucked bass here: with the iron steps it read as funk (Gemini, 30 Dec)
-if a * BT < k0 - .1: s.note("vno", "D#5", a, k0 / BT - a, g=.6, att=.01, rel=.02, loud=True, glide=1)
+    BE.append(round(t, 4))
+    if j % 3: continue   # one note a bar over the iron steps: fast notes and plucked chords read as a cheerful dance (Gemini twice, 30 Dec)
+    v = j // 3; m = midi(W0[v % 6]) - 12 + v // 6; e = min(z - t, 3 / BT + .05)
+    s.note("vno", m, t, e, g=.8, swell=(.8, 1.25), att=.05, rel=.03, loud=True, glide=-1 if v % 2 else 0); s.note("vno", m - 1, t + .06, e - .06, g=.34, swell=(.5, 1.3), att=.12, rel=.03, loud=True, pan=.25)
+    s.note("cbs", (28 if v % 2 == 0 else 29) + 12, t, e, g=.75, swell=(1.4, .8), att=.02, rel=.08, loud=True); s.note("vcs", 40 if v % 2 == 0 else 41, t, e, g=.5, swell=(1.3, .8), att=.03, rel=.08, loud=True, pan=-.25)
+s.note("vc", "E2", a, z - a, g=.4, swell=(.25, 1.4), att=.5, rel=.004); s.note("vc", "F2", a + 1.2, z - a - 1.2, g=.4, swell=(.1, 1.5), att=.8, rel=.004, pan=.2); s.note("vla", "A#3", a + 2.4, z - a - 2.4, g=.35, swell=(.05, 1.5), att=1., rel=.004, loud=True, pan=-.3)
+if a * BT < k0 - .1: s.note("vno", "D#4", a, k0 / BT - a, g=.6, att=.01, rel=.02, loud=True, glide=1)
 s.end()
 # ==== 26 B: the mirror stays: wet glasses, one low bow.  27: as 10
 a = Q["dance26"][1] + .25; s = Seg("26 the mirror", a, -27, S(27), damp=.1, pres=.3); s.note("gls", "E5", a, S(27) - a, g=.4, att=.5, rel=.1); s.note("gls", "F5", a + .7, S(27) - a - .7, g=.35, att=.5, rel=.1); bows(s, "cbs", "E2", a, S(27), 1.3, .4); s.end()
