@@ -54,7 +54,7 @@ def crowd(a, b, db, kind="stone", n=5, step=.5, spread=.05, lp=None, acc=None):
         for i in range(n): snd(f"{kind}-{hsh(0, 6)}", t + abs(rs.randn()) * spread, db - 5 * rs.rand() + (acc(t) if acc else 0), rate=.8 + .35 * rs.rand(), pan=rs.rand() * 1.4 - .7, lp=lp, bus="steps")
         t += step
 # ---- voices: every line equally loud; the father in 6 is absent, in 19 he shouts; the last line is as soft as his was
-LEV = {"L07": -1, "L14": -1.5, "L17": 0, "L19": .5, "L23": 1, "L24": -1}
+LEV = {"L01": 1, "L07": -1, "L14": -1.5, "L17": 0, "L19": .5, "L23": 2, "L24": -1}
 for i, l in LN.items():
     if not os.path.exists(f"out/legend-ph/vo/{i}.wav") or i in TJ["draft"]: continue
     x = rd(f"out/legend-ph/vo/{i}.wav")[:, 0]; x = flt(x, 75, "high"); g = np.concatenate([x[int((a - l["at"]) * SR):int((b - l["at"]) * SR)] for a, b in l["voiced"]]); x = x * 10 ** ((-19.5 + LEV.get(i, 0)) / 20) / np.sqrt((g ** 2).mean()); x = np.tanh(x * 1.6) / 1.6
@@ -62,7 +62,9 @@ for i, l in LN.items():
     put("vo", x, l["at"])
 def wood(t, db, k=0, pan=0.): snd(("wood-crack", "branch-crack", "lt-joints")[k % 3], t, db, rate=.85 + .1 * (k % 2), pan=pan)
 def kids(a, b, db, n=6, acc=None, lp=None): crowd(a, b, db, n=n, step=.25, spread=.07, acc=acc, lp=lp); crowd(a, b, db - 3, kind="heel", n=2, step=.5, spread=.06, acc=acc, lp=lp)
-def laugh(t, db, k=0, pan=0., wet=.3, lp=None): voc(*((("H105", .02, 1.2), ("H205", .05, .95), ("H205", 1.02, 1.8))[k % 3]), t, db, rate=(1.0, 1.06, 1.12)[k % 3], pan=pan, wet=wet, lp=lp)
+def laugh(t, db, k=0, pan=0., wet=.3, lp=None):   # never H205 before 1.0 s: it says "come on, come on" (Gemini heard it as a voice after the boy's line)
+    if k % 3 == 1: return snd("giggle-child", t, db - 1, take=1, pan=pan, lp=lp, n=1.1, fo=.3, at="start")
+    voc(*(("H105", .02, 1.2) if k % 3 == 0 else ("H205", 1.2, 1.8)), t, db, rate=1.0 if k % 3 == 0 else 1.12, pan=pan, wet=wet, lp=lp)
 # ---- 1 her feet are off the ground, a hand of wood creaks; 2 the grown-ups; everything alive goes on
 snd("vl-cloth-throw", .03, -9, take=1); snd("ho-peg", .02, -9, n=1.1, fo=.3); kids(0, S(2), -17, n=5); snd("cloth-flap", .4, -17, a=.7, n=1.6, fo=.4, rate=1.2); snd("gasp", .02, -13, take=1, rate=1.2); snd("lt-root-creak", FR(1, "B"), -12, n=1.2, fo=.3); laugh(1.1, -24, 1, .6)
 bed("wind-gust", S(2), S(3), -34, fi=.1); snd("wood-door-creak", S(2, .1), -13, n=1.8, fo=.5, rate=.8); kids(S(2), S(3), -26, n=4, lp=2400); snd("ho-peg", FR(2, "B"), -12, take=1, n=1.4, fo=.3); snd("house-creak", FR(2, "B", .9), -15, n=1.1, a=.3, fo=.3)
