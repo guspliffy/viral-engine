@@ -70,11 +70,6 @@ intended S03 LEG_SHORT mio.R the cast has big heads and short legs on purpose (d
 intended S03 LEG_SHORT aiko.L the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
 intended S03 LEG_SHORT aiko.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
 intended S04 ARM_POP hanako.L fast run, jump or grab, looked at frame by frame
-intended S04 ARM_POP hanako.R fast run, jump or grab, looked at frame by frame
-intended S04 ELBOW_UP hanako.L arm lifted on purpose (statue pose, key, palm on the glass, pointing); looked at enlarged
-intended S04 ELBOW_UP hanako.R arm lifted on purpose (statue pose, key, palm on the glass, pointing); looked at enlarged
-intended S04 HAND_POP hanako.R fast run, jump or grab, looked at frame by frame
-intended S04 HAND_SIZE hanako.L simple small hands, the approved look; looked at enlarged
 intended S04 HAND_SIZE hanako.R simple small hands, the approved look; looked at enlarged
 intended S04 HAND_SIZE ken.L simple small hands, the approved look; looked at enlarged
 intended S04 HAND_SIZE ken.R simple small hands, the approved look; looked at enlarged
@@ -112,8 +107,6 @@ intended S05 WRIST_BEND aiko.L hand folded at the strap, on the hip or pressed o
 intended S05 WRIST_BEND aiko.R hand folded at the strap, on the hip or pressed on the glass, reads right enlarged
 intended S06 ARM_POP aiko.L fast run, jump or grab, looked at frame by frame
 intended S06 ARM_POP aiko.R fast run, jump or grab, looked at frame by frame
-intended S06 ARM_SHORT aiko.L the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
-intended S06 ARM_SHORT aiko.R the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
 intended S06 HAND_POP aiko.R fast run, jump or grab, looked at frame by frame
 intended S06 HAND_SIZE aiko.R simple small hands, the approved look; looked at enlarged
 intended S06 HAND_SIZE hanako.L simple small hands, the approved look; looked at enlarged
@@ -131,8 +124,6 @@ intended S06 WRIST_BEND mio.L hand folded at the strap, on the hip or pressed on
 intended S06 LEG_SHORT mio.L the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
 intended S06 LEG_SHORT mio.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
 intended S06 HAND_SIZE aiko.L simple small hands, the approved look; looked at enlarged
-intended S06 WRIST_BEND aiko.L hand folded at the strap, on the hip or pressed on the glass, reads right enlarged
-intended S06 WRIST_BEND aiko.R hand folded at the strap, on the hip or pressed on the glass, reads right enlarged
 intended S07 HAND_SIZE hanako.L simple small hands, the approved look; looked at enlarged
 intended S07 HAND_SIZE hanako.R simple small hands, the approved look; looked at enlarged
 intended S07 HAND_SIZE ken.L simple small hands, the approved look; looked at enlarged
@@ -217,7 +208,6 @@ intended S14 LEG_SHORT hanako.L the cast has big heads and short legs on purpose
 intended S14 LEG_SHORT hanako.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
 intended S15 ARM_SHORT aiko.L the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
 intended S15 ARM_SHORT aiko.R the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
-intended S15 ELBOW_UP aiko.R arm lifted on purpose (statue pose, key, palm on the glass, pointing); looked at enlarged
 intended S15 HAND_SIZE aiko.R simple small hands, the approved look; looked at enlarged
 intended S15 HAND_SIZE mio.L simple small hands, the approved look; looked at enlarged
 intended S15 HAND_SIZE mio.R simple small hands, the approved look; looked at enlarged
@@ -226,14 +216,10 @@ intended S15 LEG_SHORT aiko.L the cast has big heads and short legs on purpose (
 intended S15 LEG_SHORT aiko.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
 intended S15 HAND_SIZE hanako.L simple small hands, the approved look; looked at enlarged
 intended S15 HAND_SIZE hanako.R simple small hands, the approved look; looked at enlarged
-intended S16 ARM_SHORT aiko.L the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
 intended S16 ARM_SHORT aiko.R the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
-intended S16 ELBOW_UP aiko.L arm lifted on purpose (statue pose, key, palm on the glass, pointing); looked at enlarged
-intended S16 ELBOW_UP aiko.R arm lifted on purpose (statue pose, key, palm on the glass, pointing); looked at enlarged
 intended S16 HAND_SIZE aiko.R simple small hands, the approved look; looked at enlarged
 intended S16 HAND_SIZE mio.L simple small hands, the approved look; looked at enlarged
 intended S16 HAND_SIZE mio.R simple small hands, the approved look; looked at enlarged
-intended S16 WRIST_BEND aiko.R hand folded at the strap, on the hip or pressed on the glass, reads right enlarged
 intended S16 LEG_SHORT aiko.L the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
 intended S16 LEG_SHORT aiko.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
 intended S16 HAND_EDGE hanako.R the arm comes down behind the other figure, reads right enlarged
@@ -317,15 +303,11 @@ intended S21 LEG_SHORT ken.L the cast has big heads and short legs on purpose (d
 intended S21 LEG_SHORT ken.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
 intended S21 ARM_SHORT aiko.L the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
 intended S21 ARM_SHORT aiko.R the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
-intended S21 ELBOW_UP aiko.R arm lifted on purpose (statue pose, key, palm on the glass, pointing); looked at enlarged
 intended S21 HAND_SIZE aiko.L simple small hands, the approved look; looked at enlarged
 intended S21 HAND_SIZE aiko.R simple small hands, the approved look; looked at enlarged
-intended S21 WRIST_BEND aiko.R hand folded at the strap, on the hip or pressed on the glass, reads right enlarged
-intended S21 ELBOW_UP hanako.L arm lifted on purpose (statue pose, key, palm on the glass, pointing); looked at enlarged
 intended S21 HAND_SIZE hanako.L simple small hands, the approved look; looked at enlarged
 intended S21 HAND_SIZE mio.L simple small hands, the approved look; looked at enlarged
 intended S21 HAND_SIZE mio.R simple small hands, the approved look; looked at enlarged
-intended S21 WRIST_BEND hanako.L hand folded at the strap, on the hip or pressed on the glass, reads right enlarged
 intended S21 LEG_RATIO aiko.L a bent running or hopping leg, foreshortened; looked at enlarged
 intended S21 LEG_SHORT hanako.L the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
 intended S21 LEG_SHORT hanako.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
@@ -375,8 +357,10 @@ intended S25 LEG_SHORT hanako.L the cast has big heads and short legs on purpose
 intended S25 LEG_SHORT hanako.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
 intended S25 LEG_SHORT ken.L the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
 intended S25 LEG_SHORT ken.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
-intended S14 ARM_RATIO hanako.R arm bent towards us or pressed on the glass, foreshortened; looked at enlarged
 intended S15 ARM_RATIO aiko.L arm bent towards us or pressed on the glass, foreshortened; looked at enlarged
 intended S15 ARM_RATIO aiko.R arm bent towards us or pressed on the glass, foreshortened; looked at enlarged
 intended S16 ARM_RATIO aiko.L arm bent towards us or pressed on the glass, foreshortened; looked at enlarged
 intended S16 ARM_RATIO aiko.R arm bent towards us or pressed on the glass, foreshortened; looked at enlarged
+intended S11 ARM_RATIO hana.L forearm folded towards us to the lips, foreshortened; looked at enlarged 30 Dec
+intended S06 HAND_POP aiko.L she runs into the picture past the camera, fast on purpose; looked at frame by frame
+intended S21 WRIST_BEND ken.L he bends his wrist to pull Aiko up by the hand; looked at enlarged

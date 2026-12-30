@@ -144,6 +144,8 @@ HER(4, Q.turn7, -13, 0.85); BARE(2, Q.turn7 + 0.05, -19); PALM(3, Q.back7, -9, {
 { const [a, z] = Q.key8; for (let i = 0; i < 4; i++) { const t = a + ((z - a) * (i + 0.1)) / 4; at("keys-jingle", t, -21 - (i % 2) * 2, 0.45, { take: i % 4, p: i % 2 ? 0.4 : 0.1, fo: 0.25 }); } HER(0, a + 0.2, -21, 0.7); }
 // ==== 9: the clock over the door, dry; from here it runs on in the ear until the tune
 HER(1, S(9, 0.1), -23, 0.6);
+// 9 D, what happens at five: the town, children running home
+bus_("bed", () => bed([["fx:evening", 0]], F(9, "D"), F(9, "E"), -33, { pre: "highpass=f=250,", fi: 0.04, fo: 0.08 })); for (let i = 0; i < 6; i++) SHOE(i, F(9, "D", 0.06 + 0.21 * i), -22, { p: -0.4 + 0.15 * i, pre: "highpass=f=160," }); on("giggle-child", F(9, "D", 0.15), -25, 0.9, { take: 0, p: 0.2, fi: 0.1, fo: 0.3 });
 { const [a, b] = Q.tick9, step = b - a, STOP = Q.jump18; for (let t = a, i = 0; t < STOP - 0.05; t += step, i++) { const big = t < F(9, "C") || (t > S(13) && t < S(18)); if (t > S(11) && t < S(12)) continue; if (Q.tick13 && t > S(17) - 0.05) break; TICK(t, big ? -13 : -21); if (i < 2) hit(`tick9.${i + 1}`, t); } }
 // ==== 10: a trembling breath.  11: a clap of paper hands, she sits; the war, dull, as if under water: siren, engines; then only the two knees
 HER(3, F(10, "B"), -19, 0.9); on("bb-cloth", F(10, "C"), -23, 0.6, { take: 0 });

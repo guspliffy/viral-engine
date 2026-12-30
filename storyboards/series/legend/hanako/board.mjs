@@ -82,7 +82,7 @@ export const CUTS = TIM.shots.flatMap((q) => (q.framings ?? []).slice(1).map((f)
 export const CUE = TIM.cues;
 export const SUBS = { on: true };
 
-const MOODF = {};
+const MOODF = { "9D": "town" };
 const moodFor = (s, t, f) => { if (s.n === 18) return f === "A" ? ["dark", "dark", 0] : ["dark", "tune", f === "B" ? ease((t - CUE.five18) / 1.2) * .5 : lerp2(.5, 1, ease((t - CUE.turn18) / 1.4))]; const m = MOODF[s.n + (f ?? "")] ?? SH[s.n].mood; return [m, m, 0]; };
 const lerp2 = (a, b, u) => a + (b - a) * u;
 export function kitAt(time) {
@@ -95,7 +95,7 @@ export function kitAt(time) {
 function body(time) {
   const t = Math.min(time, DUR - 1e-6), s = shotAt(t), x = kitAt(time), head = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
   TL.resetIds(); TL.mood(x.mood, x.moodB, x.moodU);
-  const f = DRAW[s.n];
+  const f = s.n === 9 && x.framing === "D" ? SC.memory5 : DRAW[s.n];
   const inner = f ? f(t, x) + TL.grain(s.n)
     : `<rect width="${W}" height="${H}" fill="#223"/><text x="540" y="1000" fill="#eef" font-size="140" text-anchor="middle" font-family="sans-serif">shot ${s.n}</text>` + TL.vignette();
   return { pic: `${head}${TL.defs()}${inner}`, shot: s.id, n: s.n };

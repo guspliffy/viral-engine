@@ -155,15 +155,15 @@ for i, n, g, p in (("vc", "D2", .8, -.2), ("cb", "D2", .7, .1), ("vla", "D#3", .
 for i, n, g, p in (("vcs", "D2", .6, -.2), ("cbs", "D2", .55, .1), ("vas", "D#3", .3, .3), ("vas", "A3", .25, -.3)): s.note(i, n, b1, S(4) - b1 + .1, g=g, swell=(1.2, .5), att=.02, rel=.3, pan=p)
 s.end(); thin("3 thin string over the stone", b1, S(4, .1), "D#6", -33, bend=-.4)
 # ==== 4, 5: the game again, one voice poorer; a hop is a note
-game("4-5 the game again, thinner", S(4, .05), S(6) + .02, -23, (Dm, Gm, Bb, A7), answer=True)
+game("4-5 the game again, thinner", S(4, .05), S(5) + .35, -23, (Dm, Gm, Bb), answer=True)   # it breaks off when Aiko starts to cry
 for k, t in enumerate(Q["hop4"]): PL(t, ("A5", "C6")[k], -23, 1., "glk", .1, 0., None, "medium")
 PL(Q["tap4"], "D6", -21, 1.4, "glk", 0., 0., None, "medium")
 chords("4-5 cellos under it", S(4), S(6), -29, [(1, LO("D2", "A2")), (1, LO("A#1", "F2")), (1, LO("A1", "E2"))], pres=1.2)
 # ==== 6: she runs: strings scurry, the door cuts them off; then low, and two notes where the palms land
 t0, sl = S(6), Q["slam6"]
-s = Seg("6 scurry", t0 - .02, -18, sl, damp=.02, pres=1.)
-for k, t in enumerate(grid(t0, sl, .12)[0]): s.note("spc", ("D3", "F3", "A3", "D4", "F3", "A3")[k % 6], t, .2, g=.6, loud=True, pan=(-.3, .3)[k % 2])
-s.end(); s = Seg("6 the door", sl - .01, -14, sl + 1.6, damp=.5, stem="drum"); s.drum(hc.BD % "fff_1", sl, .9, dur=1.5, fade=.5); s.drum(hc.TIMP % (1, "v3"), sl, .5, dur=1.4, fade=.5); s.end()
+s = Seg("6 scurry", t0 - .02, -21, sl, damp=.02, pres=1.)   # low and in half steps, a heartbeat that runs: a broken chord up here sounded like a jazz band
+for k, t in enumerate(grid(t0, sl, .12)[0]): s.note("spc", ("D2", "D2", "D#2", "D2", "D2", "C#2")[k % 6], t, .2, g=.6, loud=True, pan=(-.3, .3)[k % 2])
+s.end(); s = Seg("6 the door", sl - .01, -18, sl + 1.6, damp=.5, stem="drum"); s.drum(hc.BD % "ff_1", sl, .7, dur=1.3, fade=.5); s.end()
 chords("6 the wall", sl + .1, S(7), -24, [(1, LO("D2", "A2") + CB("D2")), (1.2, LO("D#2", "A#2") + CB("D#2") + MD("G3")), (1, LO("D2", "A2") + CB("D2") + MD("F3"))], pres=1.3)
 thin("6 thin string", sl + .4, S(7), "A5", -33, bend=.5)
 for k, t in enumerate(Q["palms6"]): PL(t, ("A5", "C6")[k], -25, 1.8, "glk", .2, 0., None, "medium")
@@ -180,6 +180,7 @@ chords("9 the clock", a, z, -25, [(id9 - a, LO("D2", "A2") + CB("D2") + MD("F3")
 ts, _ = grid(a + .05, z, .5)
 for i, t in enumerate(ts): PL(t, "D3" if t < id9 else "F3", -25 if i % 2 else -23, .45, "vcp", -.1 if i % 2 else .1, 0., None, "v2")
 thin("9 thin string, the idea", id9 - .1, z + .1, "C6", -31, att=.4)
+motif("9 what five o'clock means: the first three notes of the tune", Q["home9"], -21, dur=1.8)
 chords("10 quiet the longest", S(10), S(11), -24, [(1, LO("A#1", "F2") + CB("A#1") + MD("D3")), (1, LO("G2", "D3") + CB("G1") + MD("A#3")), (1, LO("A1", "E2") + CB("A1") + MD("C#3"))], pres=1.2)
 f10 = Q["finger10"]; motif("10 a finger on her lips", [f10, f10 + .32, f10 + .64], -26)
 # 11: she is delighted; then the war behind her: tremolo far away, a drum like something falling very far off; it thins to one viola at "forgot me"
