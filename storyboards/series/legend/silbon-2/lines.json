@@ -1,0 +1,200 @@
+{
+ "_about": "New El Silbón film, final text q of 30 Dec 2026. Order = order in this list. Fourth field empty on purpose: style text spoils the voice. B = Rosa's big brother, 19, ALWAYS warm, never evil, never a monster voice: compare teen-boy with father and keep the warmer one that still sounds young. R = Rosa, 7. Say the name Sil-BON.",
+ "shot_of_line": {
+  "L01": 1,
+  "L02": 2,
+  "L03": 2,
+  "L04": 3,
+  "L05": 4,
+  "L06": 4,
+  "L07": 5,
+  "L08": 6,
+  "L09": 7,
+  "L10": 7,
+  "L11": 8,
+  "L12": 9,
+  "L13": 10,
+  "L14": 10,
+  "L15": 11,
+  "L16": 11,
+  "L17": 12,
+  "L18": 13,
+  "L19": 14,
+  "L20": 15,
+  "L21": 16,
+  "L22": 17,
+  "L23": 18,
+  "L24": 19,
+  "L25": 20,
+  "L26": 21
+ },
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "B": {
+   "cast": "teen-boy"
+  },
+  "R": {
+   "cast": "girl"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "B",
+   "Get in the sack, little one. El Silbón is here.",
+   ""
+  ],
+  [
+   "L02",
+   "R",
+   "But he sounds so far away!",
+   ""
+  ],
+  [
+   "L03",
+   "B",
+   "That means he's right beside you.",
+   ""
+  ],
+  [
+   "L04",
+   "N",
+   "On the plains of Venezuela, they warn you: the further away he whistles, the closer he is.",
+   ""
+  ],
+  [
+   "L05",
+   "R",
+   "But Papa's still out there!",
+   ""
+  ],
+  [
+   "L06",
+   "B",
+   "I'll carry you to him.",
+   ""
+  ],
+  [
+   "L07",
+   "N",
+   "Her big brother had carried her all her life. So Rosa climbed in.",
+   ""
+  ],
+  [
+   "L08",
+   "N",
+   "Only the dog wouldn't let go of her.",
+   ""
+  ],
+  [
+   "L09",
+   "R",
+   "It's full of sticks.",
+   ""
+  ],
+  [
+   "L10",
+   "B",
+   "Make yourself small.",
+   ""
+  ],
+  [
+   "L11",
+   "N",
+   "He tied it shut, and ran.",
+   ""
+  ],
+  [
+   "L12",
+   "R",
+   "Faster! He still sounds so far away!",
+   ""
+  ],
+  [
+   "L13",
+   "N",
+   "Then teeth came through the sack.",
+   ""
+  ],
+  [
+   "L14",
+   "R",
+   "He's got me! He's got me!",
+   ""
+  ],
+  [
+   "L15",
+   "R",
+   "That was our dog! You kicked our dog!",
+   ""
+  ],
+  [
+   "L16",
+   "N",
+   "They say El Silbón runs from dogs.",
+   ""
+  ],
+  [
+   "L17",
+   "B",
+   "He wanted to take you home.",
+   ""
+  ],
+  [
+   "L18",
+   "R",
+   "Put me down. Please.",
+   ""
+  ],
+  [
+   "L19",
+   "B",
+   "I can't, little one. I can never put him down.",
+   ""
+  ],
+  [
+   "L20",
+   "R",
+   "Put who down?",
+   ""
+  ],
+  [
+   "L21",
+   "N",
+   "They say he killed his own father, over a deer. So his grandfather cursed him to carry him, forever.",
+   ""
+  ],
+  [
+   "L22",
+   "N",
+   "Rosa wanted to see how far they had run. But the palm trees were far below her.",
+   ""
+  ],
+  [
+   "L23",
+   "N",
+   "Then she looked up. Her brother was whistling.",
+   ""
+  ],
+  [
+   "L24",
+   "R",
+   "You said you'd carry me to Papa.",
+   ""
+  ],
+  [
+   "L25",
+   "B",
+   "I did, little one. He kept asking for you. He's right beside you.",
+   ""
+  ],
+  [
+   "L26",
+   "N",
+   "And the sticks were wearing Papa's shirt.",
+   ""
+  ]
+ ]
+}
