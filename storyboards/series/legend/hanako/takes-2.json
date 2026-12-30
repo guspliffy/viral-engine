@@ -1,0 +1,58 @@
+{
+ "_about": "voice run 2: Hanako's one more sentence in picture 8 (ready in case Jonny says yes); 6 whole lines, 2 only the new sentence",
+ "voices": {
+  "H": {
+   "cast": "little-girl"
+  }
+ },
+ "lines": [
+  [
+   "L1109",
+   "H",
+   "Nobody goes home until the game is over. And at five, every game is over.",
+   ""
+  ],
+  [
+   "L1209",
+   "H",
+   "Nobody goes home until the game is over. And at five, every game is over.",
+   ""
+  ],
+  [
+   "L1309",
+   "H",
+   "Nobody goes home until the game is over. And at five, every game is over.",
+   ""
+  ],
+  [
+   "L1409",
+   "H",
+   "Nobody goes home until the game is over. And at five, every game is over.",
+   ""
+  ],
+  [
+   "L1509",
+   "H",
+   "Nobody goes home until the game is over. And at five, every game is over.",
+   ""
+  ],
+  [
+   "L1609",
+   "H",
+   "Nobody goes home until the game is over. And at five, every game is over.",
+   ""
+  ],
+  [
+   "L1709",
+   "H",
+   "And at five, every game is over.",
+   ""
+  ],
+  [
+   "L1809",
+   "H",
+   "And at five, every game is over.",
+   ""
+  ]
+ ]
+}
