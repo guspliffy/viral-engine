@@ -6,13 +6,11 @@ intended S05 HAND_IN_FACE elena.R Elena stands behind, the baby's head is in fro
 intended S08 CROSS elena.R she reaches up across herself for Mama's hand, that is the picture
 intended S10 ARM_POP elena.R she grabs the door frame in fright
 intended S10 HAND_POP elena.R she grabs the door frame in fright
-intended S12 ARM_SHORT elena.R a child's arm, measured in head heights it is short; she points at the eye
-intended S13 ARM_SHORT elena.R a child's arm, most of it is outside the picture
 intended S21 HAND_IN_FACE elena.L she feels for the eye on her own forehead
+intended S14 HAND_IN_FACE elena.R she lays Mama's sleeping hand on her own head and holds it there
 intended S23 HAND_IN_FACE * Elena's own hand under her cheek; Mama's hands are far behind her
 intended * FOOT_UP mama.L seen from behind, the toes point away from us
 intended S07 FOOT_UP gran.L she runs down the steps
-intended S07 LEG_POP gran.* she runs down the steps
 intended S02 LEGLESS baby a baby in a christening gown on the arm, both bare feet under the hem
 intended S05 LEGLESS baby a baby in a christening gown on the arm, both bare feet under the hem
 intended S06 LEGLESS baby a baby in a christening gown on the arm, both bare feet under the hem
@@ -27,3 +25,6 @@ intended S19 LEGLESS baby a baby in a christening gown on the arm, both bare fee
 intended S21 LEGLESS baby asleep on Mama's shoulder or arm, the gown runs down behind her or Elena
 intended S22 LEGLESS baby asleep on Mama's shoulder or arm, the gown runs down behind her or Elena
 intended S23 LEGLESS baby asleep on Mama's shoulder or arm, the gown runs down behind her or Elena
+intended * ARM_SHORT elena an eight-year-old's arm, short in head heights; looked at in every shot
+intended S09 ARM_POP mama.R one quick lift of the hand to her chin, she is thinking
+intended S09 HAND_POP mama.R one quick lift of the hand to her chin, she is thinking
