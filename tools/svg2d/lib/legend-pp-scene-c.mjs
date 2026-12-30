@@ -4,7 +4,7 @@ import * as S from "./legend-pp-set.mjs";
 import * as A from "./legend-pp-acts.mjs";
 const { M, R, INK, lerp, clamp, brush, ln, ss, B, L2, glow, shade, cam, K, TAU, hit, shake, oval, hash } = PP, { person, foot, tapU, hum } = A;
 export const HAS = [11, 12, 13, 14];
-export const draw = (n, t, x) => ({ 11: s11, 12: s12, 13: s13, 14: s14 })[n](t, x);
+export const draw = (n, t, x) => ({ 11: s11, 12: s12, 13: s13, 14: (t, x) => (x.framing === "B" ? cam(s14(t, x), [560, 830], 1.5 + .06 * x.fu) : s14(t, x)) })[n](t, x);
 const VIEW = { cx: 520, hy: 700, s: 1080, eye: 1.75 };
 const SCR = [[[330, 1500], [300, 1640], [190, 2140]], [[410, 1510], [400, 1650], [352, 2140]], [[490, 1510], [510, 1650], [530, 2140]], [[570, 1500], [620, 1640], [740, 2140]]];
 const foam = (x, y, w, t, sd = 1) => Array.from({ length: 16 }, (_, i) => { const a = hash(sd + i * 3) * TAU, r = Math.sqrt(hash(sd + i * 7)), X = x + w * r * Math.cos(a), Y = y + w * .28 * r * Math.sin(a), q = 9 + 17 * hash(sd + i * 5) + 1.5 * Math.sin(t * 3 + i); return oval(X, Y, q + 3, q * .7 + 3, INK, .5) + oval(X, Y, q, q * .7, "#f4efe2") + oval(X - q * .25, Y - q * .2, q * .35, q * .2, "#ffffff"); }).join("");

@@ -2,10 +2,11 @@
 import * as PP from "./legend-pp-look.mjs";
 import * as S from "./legend-pp-set.mjs";
 import * as A from "./legend-pp-acts.mjs";
-import { piper } from "./folklore/cast/pp-piper.mjs";
-const { M, R, INK, lerp, clamp, mix, brush, ln, ss, B, L2, glow, shade, cam, rect, TAU, hit, shake, oval, poly, gradV, hash } = PP, { person, head, armTo, steps, cloth, carry } = A;
+import * as H from "./folklore/cast/pp-him.mjs";
+import * as PF from "./folklore/cast/pp-feet.mjs";
+const { M, R, INK, lerp, clamp, mix, brush, ln, ss, B, L2, glow, shade, cam, rect, TAU, hit, shake, oval, poly, gradV, hash } = PP, { person, head, armTo, cloth, carry } = A;
 export const HAS = [15, 16, 17, 18, 19, 20];
-export const draw = (n, t, x) => ({ 15: (t, x) => (x.framing === "B" ? s15b(t, x) : s15a(t, x)), 16: s16, 17: s17, 18: (t, x) => (x.framing === "B" ? s18b(t, x) : s18a(t, x)), 19: s19, 20: s20 })[n](t, x);
+export const draw = (n, t, x) => ({ 15: (t, x) => (x.framing === "B" ? s15b(t, x) : s15a(t, x)), 16: s16, 17: s17, 18: (t, x) => (x.framing === "B" ? s18b(t, x) : s18a(t, x)), 19: (t, x) => (x.framing === "B" ? cam(s19(t, x), [560, 800], 1.45 + .07 * x.fu) : s19(t, x)), 20: s20 })[n](t, x);
 const STEP = B * 2, walk = (t) => Math.abs(Math.sin(t * TAU / STEP / 2)), side = (t) => Math.sin(t * TAU / STEP / 2);   // her soft, even step: one per second, in his beat
 // the front room at night: the door is where he waits
 function hall(t, P, o = {}) {
@@ -45,7 +46,7 @@ function s17(t, x) {
   return cam(s, [530, 1010], z) + shade(.42, [520, 960, 540, 1250], "#1c0a04");
 }
 // ---------- the street
-const NIGHT = "#1b5058";
+const stand = PF.stand, NIGHT = "#1b5058";
 function street(t, o = {}) {
   const P = o.P ?? S.view({ cx: 540, hy: o.hy ?? 880, s: 900, eye: 1.7 }), u = o.go ?? 0; let s = gradV(-400, 1100, [[0, "#071c26"], [.7, "#174650"], [1, "#2c6a70"]]) + rect(-400, (o.hy ?? 880) + 20, 1880, 1600, "#173a42") + (o.hill ? S.hillOf(...o.hill) : "") + S.cobbles(P, { z0: .9, far: 10, x0: -5, x1: 5, move: u });
   return s;
@@ -75,33 +76,47 @@ function s18b(t, x) {
   return s + shade(.45, [540, 1000, 520, 1280], "#021218");
 }
 // HIM, bent over everything
+// all of him, as in the painting k22-last, mirrored: his head hangs over Lena (right), the long bent throat runs up to the left into the coat, one hand plays its holes
 export function him(t, o = {}) {
-  const k = 400, p = piper({ x: 620, y: 1560, k, t, coat: { w: 1.95, h: 3.1, lean: 0 }, neck: [[680, 500], [600, 470], [500, 530], [440, 650], [400, 760]], neckW: .4, play: o.play ?? 0, head: { x: 320 + (o.hx ?? 0), y: 900 + (o.hy ?? 0), yaw: o.yaw ?? -14, pitch: 4 + (o.pitch ?? 0), roll: -16, hatRoll: -10, pipe: { yaw: -40, drop: 50 } }, look: o.look ?? [.5, .6], puff: o.puff ?? .25, jaw: .6, lap: [[-.22, -.42, 30, 0], [.16, -.46, -6, 1], [.42, -.2, -26, 3]], fog: o.fog,
-    arms: [{ P: [[880, 760], [930, 1060], [800, 1090], [690, 900], [585, 690]], W: .36, sleeve: .45, top: true, hand: { ang: -140, view: "back", pose: "relax", hand: "R" } }, { P: [[400, 1100], [260, 1180], [170, 1300], [150, 1420]], back: true, W: .36, sleeve: .4, hand: { ang: 100, view: "back", pose: "spread", hand: "L" } }] });
-  return p.svg;
+  const f = o.fog, sw = 8 * Math.sin(t * TAU / B / 2), hx = 790 + (o.hx ?? 0) + sw, hy = 610 + (o.hy ?? 0), k = o.k ?? 250, N = [[258, 570], [256, 440], [330, 352], [470, 348], [610, 440 + (o.hy ?? 0) * .4], [hx - 60, hy + 10]];
+  const hd = H.phead({ x: hx, y: hy, k, dir: 1, roll: 16 + (o.roll ?? 0), look: o.look ?? [-.2, .7], jaw: o.jaw ?? .85, puff: o.puff ?? 0, t, fog: f, pipe: { drop: 38, len: .8 }, dark: o.dark ?? .8 }), th = H.throat(N, 178, { play: o.play ?? 0, t, side: .05, fog: f, dn: 1, h0: .32, h1: .76 });
+  const FG = (c) => (f ? mix(c, f[0], f[1]) : c), lap = (L) => L.map(([x, y, r, c, z, d = .02]) => H.shirt(x, y, z, { rot: r + 2 * Math.sin(t * 1.4 + x), c, sy: .84, tw: .12, dk: d, fog: f })).join("");
+  // his throat grows out of the collar of the biggest nightshirt
+  const body = H.coat({ x: 500 + sw * .5, y: 1420, w: 1000, h: 1300, t, fog: f, seed: 3, dk: f ? 0 : .13 }) + lap([[120, 470, 12, 5, 330, .3], [430, 560, -14, 3, 330, .12]]) + H.shirt(268, 500, 520, { rot: 3, c: 0, sy: .9, sq: .92, tw: .1, dk: .04, fog: f }), hole = `<ellipse cx="262" cy="512" rx="96" ry="34" transform="rotate(4 262 512)" fill="${FG("#0b1016")}" stroke="${FG(INK)}" stroke-width="5"/>`;
+  const front = [-1, 1].map((z) => { const d = PP.curve([[264, 556], [264 + z * 22, 600], [264 + z * 84, 604], [264 + z * 112, 548], [264 + z * 96, 510], [264 + z * 60, 540]], [0, 2, 4]); return `<path d="${d}" fill="${FG(z < 0 ? "#efe7d4" : "#d9d0bc")}" stroke="${FG(INK)}" stroke-width="5" stroke-linejoin="round"/>`; }).join("");
+  const over = lap([[84, 690, 16, 1, 300, .2], [930, 740, -18, 2, 300, .28]]);
+  const pr = [0, 1, 2, 3].map((i) => (o.play ? Math.max(0, Math.sin(t * TAU / B * .5 + i * 1.9)) * o.play : 0)), a1 = H.arm([[110, 760], [120, 960], [330, 900], [470, 640]], 220, { k: 200, ang: -72, bend: .55, side: -1, spread: 1.1, press: pr }, { sleeve: .5, fog: f, joint: .8, hang: .7 }), a2 = H.arm([[900, 800], [990, 960], [1000, 1120], [940, 1240]], 220, { k: 180, ang: 120, bend: .25, side: 1, spread: 1.2, view: "palm" }, { sleeve: .5, fog: f, joint: .8, dn: -1 });
+  return (o.feet === false ? "" : H.small({ x: 500 + sw * .5, y: 1585, w: 900, k: 150, t, fog: f })) + body + hole + th.svg + front + a2.svg + a1.svg + over + hd.svg;
 }
 function s19(t, x) {
   const c = x.cue, f = ss((t - c.face19) / .35), y = -16 * walk(t), sx = 6 * side(t), z = lerp(1.0, 1.08, ss(x.s / x.d)), g = x.s * .24, k = 268;
-  let s = street(t, { hy: 860, go: g }) + S.fogBand(880, 300, NIGHT, .9, t, 1) + `<g transform="translate(250 -330) scale(.86)">` + him(t, { fog: [NIGHT, .66], play: .6 }) + "</g>" + S.fogBand(1010, 420, NIGHT, .92, t, 3);
+  let s = street(t, { hy: 860, go: g }) + S.fogBand(880, 300, NIGHT, .9, t, 1) + `<g transform="translate(80 -105) scale(.86)">` + him(t, { fog: [NIGHT, .66], play: .6 }) + "</g>" + S.fogBand(1010, 420, NIGHT, .92, t, 3);
   const pass = (who, sd, ph) => { const v = ((x.s * .21 + ph) % 1), d = lerp(3.4, 1.0, v), kk = 200 / d, X = 540 + sd * 640 / d, gy = 860 + 1130 / d; return [d, nb(who, X, gy - 4.5 * kk, kk, -sd * 14, t, 0, { fog: lerp(.72, .22, v) }).svg]; };
   const PS = [["n3", -1, .1], ["nw", 1, .3], ["n4", -1, .62], ["nm", 1, .84]].map((q) => pass(...q)).sort((a, b) => b[0] - a[0]); s += PS.filter((q) => q[0] > 1.5).map((q) => q[1]).join("") + S.fogBand(1330, 260, NIGHT, .5, t, 8) + PS.filter((q) => q[0] <= 1.5).map((q) => q[1]).join("");
   const say = x.talk("L20", t), ma = x.talk("L21", t), sm = ss((t - x.at("L21") + .3) / .5), q = carry({ x: 380 + sx, y: 760 + y, k, t, ma: { yaw: 30, headYaw: lerp(20, 48, f), pitch: 5, roll: 3, expr: { from: "bliss", to: "love", u: sm }, look: [.8, .3], talk: ma, feet: { mode: "none" } }, lena: { dx: 1.3, dy: 1.02, yaw: -50, pitch: -2, roll: 2, expr: "begs", look: [-.9, -.3], talk: say, tear: .8, arm: f > .4 ? "face" : "neck", low: .2, kick: 0 } });
   s += q.svg + S.fogBand(1830, 260, NIGHT, .85, t, 12);
   return cam(s, [540, 1000], z) + shade(.42, [540, 940, 560, 1250], "#021218") + glow(560, 860, 520, "#bfe8e4", .12);
 }
+// a wet, muddy hem: soft, uneven, darkest at the edge. H = points along the hem, h = how high the mud has climbed
+function mud(H, h, seed = 1) {
+  const n = 30, at = (u) => { const q = u * (H.length - 1), i = Math.min(H.length - 2, Math.floor(q)), f = q - i, e = f * f * (3 - 2 * f); return [lerp(H[i][0], H[i + 1][0], f), lerp(H[i][1], H[i + 1][1], e)]; };
+  return [[1, .26], [.68, .34], [.36, .5]].map(([a, op], l) => { const up = [], dn = []; for (let i = 0; i <= n; i++) { const u = .012 + .976 * i / n, p = at(u), v = h * a * (.5 + .34 * Math.sin(u * 17 + seed + l) * Math.sin(u * 7.3 + seed * 2) + .42 * hash(i * 3.7 + seed) ** 2), ed = Math.min(1, 6 * u * (1 - u) + .25); up.push([p[0] + (.5 - u) * v * .55, p[1] - 3 - v * ed]); dn.push([p[0], p[1] - 3]); } return `<path d="${PP.curve([...up, ...dn.reverse()], [0, n, n + 1, 2 * n + 1])}" fill="#4f3f2e" opacity="${op}"/>`; }).join("");
+}
 function s20(t, x) {
   const c = x.cue, lk = ss((t - x.t0 - .5) / 2.0), sk = ss((t - c.sink20) / 1.5), say = x.talk("L22", t), y = -9 * walk(t), sx = 5 * side(t), k = 148, G = 1640, X = 560;
   let s = street(t, { hy: 940, go: 0, hill: [960, 960, 560, 420, 1, { crack: .16, ink: 4 }] }) + S.house(20, 1130, 96, { seed: 21, lean: .3, lit: [1] }) + S.house(1090, 1130, 84, { seed: 22, lean: -.3 }) + S.fogBand(1090, 320, NIGHT, .85, t, 3);
-  s += `<g transform="translate(-18 -230) scale(1.0)">` + him(t, { play: 1, hy: 20 * lk, look: [.6, 1] }) + "</g>" + S.fogBand(1360, 160, NIGHT, .45, t, 7) + glow(540, 1640, 640, "#ffca78", .4, .36);
-  const ft = steps({ x: X + sx - 30, y: G + 60, k: 262, t, yaw: 10, tilt: 22, wild: 1.25, gap: .95, dust: 1, hem: 1420, knee: .9, kneeR: .17, hop: .25, light: [-.3, -.9] });
-  s += oval(X - 20, G + 74, 300, 44, "#04080c", .55) + glow(560, 1180, 620, "#06222a", .75, 1.1);
-  const w = 24 * Math.sin(t * TAU / B / 2), W0 = X + sx - 40, Yw = 800 + y + 2.34 * k, hem = 1512 + y, over = ft.svg + cloth([[W0 - 82, Yw], [W0 + 76, Yw], [W0 + 140, Yw + 130], [W0 + 236 + w, hem - 14], [W0 + 150 + w, hem + 26], [W0 + 50 + w * .6, hem + 2], [W0 - 70 + w, hem + 30], [W0 - 196 + w, hem - 8], [W0 - 120, Yw + 130]], "lin", 5, [[[W0 - 40, Yw + 10], [W0 - 80, Yw + 150], [W0 - 130 + w, hem], 26], [[W0, Yw + 10], [W0 - 10, Yw + 150], [W0 - 20 + w, hem + 10], 22], [[W0 + 34, Yw + 10], [W0 + 60, Yw + 150], [W0 + 90 + w, hem], 26], [[W0 + 56, Yw + 10], [W0 + 120, Yw + 150], [W0 + 180 + w, hem], 20], [[W0 - 20, Yw + 10], [W0 - 44, Yw + 150], [W0 - 74 + w, hem + 10], 13, 1], [[W0 + 20, Yw + 10], [W0 + 30, Yw + 150], [W0 + 44 + w, hem], 12, 1]], [0, 1, 3, 7]) + brush([[W0 - 78, Yw + 1], [W0, Yw + 1], [W0 + 72, Yw + 1]], [9, 9, 9], M.lin) + [-1.6, -1, -.5, .1, .6, 1.2, 1.7].map((u) => A.tap3([[W0 + 40 * u, Yw - 2], [W0 + 62 * u, Yw + 150], [W0 + 106 * u + 14 + w, hem - 16]], 5, mix(M.linS, INK, .45), .8)).join("") + Array.from({ length: 20 }, (_, i) => { const a = hash(i * 3.3), b = hash(i * 7.1); return oval(W0 - 170 + 380 * a + w, hem - 14 - 80 * b * b, 6 + 11 * hash(i), 4 + 8 * hash(i), "#6a5a44", .7); }).join("");
+  s += `<g transform="translate(-18 -230) scale(1.0)">` + him(t, { play: 1, hy: 20 * lk, look: [.6, 1] }) + "</g>" + glow(540, 1740, 700, "#ffac3c", .62, .42);
+  // HER FEET, his beat: one stands, the other flies; heel, ball, five toes, both always whole in the picture
+  const pose = { L: [stand(-16, { tilt: 30 }), { toe: [-.5, .5, .62], sole: [.1, .7, -.6] }], R: [stand(20, { tilt: 30 }), { toe: [.8, -.42, .36], sole: [.42, .62, .66] }] }, FX = X + sx - 30, foot2 = (n, u, x0, y0, x1, y1, sd) => { const e = u, mixV = (a, b) => a.map((v, i) => lerp(v, b[i], e)), [a, b] = pose[n]; return PF.foot({ x: lerp(x0, x1, e), y: lerp(y0, y1, e), k: 236, toe: mixV(a.toe, b.toe), sole: mixV(a.sole, b.sole), side: sd, pin: "ankle", dust: .8, curl: .25 * (1 - e) - .3 * e, light: [-.3, -.9], knee: [FX + (n === "L" ? -58 : 66), 1420], kneeR: .17, spread: .3 * e }); };
+  const ph = ((x.t1 - .12 - t) / (2 * B) % 1 + 1) % 1, fly = (p) => { const a = Math.max(0, Math.cos(p * TAU)); return a ** .7; }, uR = fly(ph), uL = fly(ph + .5), FL = foot2("L", uL, FX - 74, G + 6, FX - 84, G - 60, 1), FR = foot2("R", uR, FX + 84, G + 2, FX + 62, G - 44, -1), ft = { svg: (uL > uR ? FL.svg + FR.svg : FR.svg + FL.svg) };
+  let splash = ""; { const land = ((ph * 2 + .5) % 1 + 1) % 1, on = Math.min(1, land * 1.6), left = ((ph + .25) % 1) < .5; void left; for (const sd of [-1, 1]) { const fx = sd < 0 ? FX - 118 : FX + 138, a = sd < 0 ? 1 - uL : 1 - uR; if (a < .4) continue; for (let i = 0; i < 7; i++) { const g = (-160 + 140 * i / 6) * Math.PI / 180, r0 = 62 + 60 * on + 26 * hash(i * 3 + sd), x1 = fx + Math.cos(g) * r0 * 1.25, y1 = G + 128 + Math.sin(g) * r0 * .8, al = (a - .4) / .6 * (1 - on * .55); splash += `<g opacity="${al.toFixed(2)}">` + brush([[x1, y1], [x1 - Math.cos(g) * 11, y1 - Math.sin(g) * 9], [x1 - Math.cos(g) * 26, y1 - Math.sin(g) * 20]], [8, 6, 1], "#cfe9ea") + "</g>"; } } }
+  s += glow(X - 20, G + 118, 330, "#04080c", .8, .2) + glow(560, 1180, 620, "#06222a", .75, 1.1);
+  const w = 24 * Math.sin(t * TAU / B / 2), W0 = X + sx - 40, Yw = 800 + y + 2.34 * k, hem = 1512 + y, over = splash + ft.svg + cloth([[W0 - 82, Yw], [W0 + 76, Yw], [W0 + 140, Yw + 130], [W0 + 236 + w, hem - 14], [W0 + 150 + w, hem + 26], [W0 + 50 + w * .6, hem + 2], [W0 - 70 + w, hem + 30], [W0 - 196 + w, hem - 8], [W0 - 120, Yw + 130]], "lin", 5, [[[W0 - 40, Yw + 10], [W0 - 80, Yw + 150], [W0 - 130 + w, hem], 26], [[W0, Yw + 10], [W0 - 10, Yw + 150], [W0 - 20 + w, hem + 10], 22], [[W0 + 34, Yw + 10], [W0 + 60, Yw + 150], [W0 + 90 + w, hem], 26], [[W0 + 56, Yw + 10], [W0 + 120, Yw + 150], [W0 + 180 + w, hem], 20], [[W0 - 20, Yw + 10], [W0 - 44, Yw + 150], [W0 - 74 + w, hem + 10], 13, 1], [[W0 + 20, Yw + 10], [W0 + 30, Yw + 150], [W0 + 44 + w, hem], 12, 1]], [0, 1, 3, 7]) + brush([[W0 - 78, Yw + 1], [W0, Yw + 1], [W0 + 72, Yw + 1]], [9, 9, 9], M.lin) + [-1.6, -1, -.5, .1, .6, 1.2, 1.7].map((u) => A.tap3([[W0 + 40 * u, Yw - 2], [W0 + 62 * u, Yw + 150], [W0 + 106 * u + 14 + w, hem - 16]], 5, mix(M.linS, INK, .45), .8)).join("") + mud([[W0 - 196 + w, hem - 8], [W0 - 70 + w, hem + 30], [W0 + 50 + w * .6, hem + 2], [W0 + 150 + w, hem + 26], [W0 + 236 + w, hem - 14]], 92, 5);
   const q = carry({ x: X + sx - 40, y: 800 + y, k, t, over, clipY: 1490 + y, ma: { yaw: 14, headYaw: 34, pitch: 14, roll: 6, expr: "love", look: [.7, .8], mud: .9, feet: { mode: "none" } }, lena: { dx: 1.02, dy: 1.0, hx: lerp(0, .3, lk), hy: .16 * lk, yaw: lerp(-46, 10, lk), pitch: lerp(0, 34, lk), roll: lerp(-2, 16, lk), expr: { from: "begs", to: "horror", u: ss((t - c.look20 + 1.4) / .8) }, look: [lerp(-.7, .1, lk), lerp(-.2, 1, lk)], talk: say, tear: .5, arm: lk > .35 ? "hang" : "neck", low: .5 } });
   s += "";
   s += q.svg;
   // drops that fly up from the stones
-  s += Array.from({ length: 10 }, (_, i) => { const v = (t / B + i / 10) % 1, a = -2.6 + 2.1 * hash(i * 5); return oval(X + 60 * (i % 2 ? 1 : -1) + 190 * v * Math.cos(a), G + 60 + 150 * v * Math.sin(a) + 190 * v * v, 6 * (1 - v) + 2, 8 * (1 - v) + 2, "#d8efef", .85 * (1 - v)); }).join("");
-  const z = lerp(lerp(1.0, 1.06, lk), 2.3, sk), cy = lerp(960, 1450, sk);
+  const z = lerp(lerp(1.0, 1.06, lk), 2.0, sk), cy = lerp(960, 1450, sk);
   return cam(s, [lerp(540, X, sk), cy], z) + shade(lerp(.32, .42, sk), [540, 980, 600, 1280], "#021218");
 }
 void mix; void ln; void brush; void L2; void hit;
