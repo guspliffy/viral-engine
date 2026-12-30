@@ -1,27 +1,42 @@
 #!/tmp/vv/bin/python3
 # The Pocong: stray voices. Every effect cut the mix uses (sound/fx/*.ogg and the shelf recordings listed in out/legend-pcg/mix/used.txt) and the finished stem WITHOUT the voices
-# (out/legend-pcg/mix/rest.wav = music + effects + rain) go through faster_whisper ("base", vad off, English and automatic). A cut in which it hears a word is thrown away.
-#   /tmp/vv/bin/python3 storyboards/series/legend/pocong/sound/transcribe.py [--stem-only]   -> sound/TRANSCRIBED.txt
-import os, sys, glob, warnings
+# (out/legend-pcg/mix/rest.wav = music + effects + rain) go through faster_whisper ("base", vad off, English and automatic) AND the Silero voice detector that comes with it.
+# whisper alone invents phrases on rain and breath ("I'm sorry", "Applause", "1.5%": measured on the shelf's rain), so:
+#   OUR OWN CUTS (sound/fx): a word in either run (two letters or more) throws the cut away (--prune deletes the file and its fx.json entry);
+#   SHELF RECORDINGS: thrown away (sound/rejected.json, the mix then takes another take) only when a word is heard AND the voice detector finds speech (0.3 s or more) in the file.
+#   /tmp/vv/bin/python3 storyboards/series/legend/pocong/sound/transcribe.py [--prune] [--stem-only] [name-part ...]   -> sound/TRANSCRIBED.txt, sound/rejected.json
+import os, re, sys, glob, json, subprocess, warnings
+import numpy as np
 warnings.filterwarnings("ignore")
 from faster_whisper import WhisperModel
+from faster_whisper.vad import get_speech_timestamps, VadOptions
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../../..")
 m = WhisperModel("base", device="cpu", compute_type="int8")
-def words(p, lang=None):
-    seg, _ = m.transcribe(p, vad_filter=False, language=lang, beam_size=1, condition_on_previous_text=False, temperature=0.0)
+def load(p): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", p, "-ac", "1", "-ar", "16000", "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32)
+def words(x, lang):
+    seg, _ = m.transcribe(x, vad_filter=False, language=lang, beam_size=1, condition_on_previous_text=False, temperature=0.0)
     return " ".join(s.text.strip() for s in seg).strip()
+def speech(x): return sum(t["end"] - t["start"] for t in get_speech_timestamps(x, VadOptions(threshold=0.5))) / 16000
 files = [] if "--stem-only" in sys.argv else sorted(glob.glob(HERE + "/fx/*.ogg"))
 used = ROOT + "/out/legend-pcg/mix/used.txt"
-if not sys.argv[1:] and os.path.exists(used): files += [ROOT + "/" + l for l in open(used).read().split("\n") if l and "/sound/fx/" not in l and l.startswith("assets")]
+if "--stem-only" not in sys.argv and os.path.exists(used): files += [ROOT + "/" + l for l in open(used).read().split("\n") if l.startswith("assets")]
 files += [ROOT + "/out/legend-pcg/mix/rest.wav"]
-out = ["# The Pocong: every effect cut / shelf recording used and the stem without the voices, through faster_whisper base (vad off). 'none' = no word heard."]
-bad = []
+ONLY = [a for a in sys.argv[1:] if not a.startswith("--")]
+if ONLY: files = [p for p in files if any(o in os.path.basename(p) for o in ONLY)]
+out = ["# The Pocong: every effect cut / shelf recording used and the stem without the voices, through faster_whisper base (vad off) + Silero VAD. 'none' = no word heard; sp = seconds of speech the voice detector finds."]
+rej = json.load(open(HERE + "/rejected.json")) if os.path.exists(HERE + "/rejected.json") else {}
+bad = []; fx = json.load(open(HERE + "/fx.json"))
 for p in files:
-    try: a, b = words(p, "en"), words(p, None)
-    except Exception as e: a = b = f"ERROR {e}"
-    t = "none" if not (a or b) else f"en: {a!r} auto: {b!r}"
-    if t != "none": bad.append((p, t))
-    out.append(f"{os.path.relpath(p, ROOT)}: {t}"); print(out[-1], flush=True)
-out.append(f"# {len(files)} files, {len(bad)} with words heard")
-open(HERE + "/TRANSCRIBED.txt", "w").write("\n".join(out) + "\n")
-print("WORDS HEARD IN:", *[f"{os.path.relpath(p, ROOT)} {t}" for p, t in bad], sep="\n  ")
+    x = load(p); a, b, sp = words(x, "en"), words(x, None), speech(x); rel = os.path.relpath(p, ROOT)
+    w = bool(re.search(r"[A-Za-z']{2,}", a + " " + b)); own = "/sound/fx/" in p
+    verdict = "none" if not w else ("THROWN AWAY" if own or sp >= 0.3 else "words but no speech in the file (whisper on noise): kept")
+    out.append(f"{rel}: {verdict} | sp {sp:.2f} s | en: {a[:70]!r} auto: {b[:70]!r}" if w else f"{rel}: none | sp {sp:.2f} s"); print(out[-1], flush=True)
+    if verdict == "THROWN AWAY":
+        bad.append(rel)
+        if own and "--prune" in sys.argv: os.remove(p); fx.pop(os.path.basename(p)[:-4], None)
+        elif not own and rel.startswith("assets"): rej[rel] = f"words {a[:40]!r}, speech {sp:.2f} s"
+out.append(f"# {len(files)} files, {len(bad)} thrown away: " + ", ".join(bad))
+if not ONLY: open(HERE + "/TRANSCRIBED.txt", "w").write("\n".join(out) + "\n")
+json.dump(rej, open(HERE + "/rejected.json", "w"), indent=0)
+if "--prune" in sys.argv: json.dump(fx, open(HERE + "/fx.json", "w"), indent=0)
+print("THROWN AWAY:", *bad, sep="\n  ")

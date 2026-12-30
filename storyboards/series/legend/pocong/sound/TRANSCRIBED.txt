@@ -1,0 +1,62 @@
+# The Pocong: every effect cut / shelf recording used and the stem without the voices, through faster_whisper base (vad off) + Silero VAD. 'none' = no word heard; sp = seconds of speech the voice detector finds.
+storyboards/series/legend/pocong/sound/fx/bone.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/earth-1.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/earth-2.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/free-1.ogg: THROWN AWAY | sp 0.00 s | en: 'FUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU' auto: 'FUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU'
+storyboards/series/legend/pocong/sound/fx/free-2.ogg: THROWN AWAY | sp 0.00 s | en: 'FUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU' auto: 'FUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUUU'
+storyboards/series/legend/pocong/sound/fx/free-3.ogg: THROWN AWAY | sp 0.00 s | en: 'AHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH' auto: 'AHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHHH'
+storyboards/series/legend/pocong/sound/fx/hop-1.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/hop-2.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/knock-1.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/knock-2.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/knock-3.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/slip-1.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/slip-2.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/slip-3.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/slip-4.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/slip-5.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/slip-6.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/slip-7.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/slip-8.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/slip-9.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/squeak-1.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/squeak-2.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/squeak-3.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/squeak-4.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/squeak-5.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/squeak-6.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/squeak-7.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/strain-1.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/strain-2.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/strain-3.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/strain-4.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/suck-1.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/suck-10.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/suck-11.ogg: THROWN AWAY | sp 0.00 s | en: "I'm sorry." auto: "I'm sorry."
+storyboards/series/legend/pocong/sound/fx/suck-12.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/suck-13.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/suck-14.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/suck-15.ogg: THROWN AWAY | sp 0.00 s | en: "I'm not gonna let you go." auto: "I'm not gonna let you go."
+storyboards/series/legend/pocong/sound/fx/suck-16.ogg: THROWN AWAY | sp 0.00 s | en: "I'm not gonna let you go." auto: "I'm not gonna let you go."
+storyboards/series/legend/pocong/sound/fx/suck-17.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/suck-18.ogg: THROWN AWAY | sp 0.00 s | en: "I'm sorry." auto: "I'm sorry."
+storyboards/series/legend/pocong/sound/fx/suck-19.ogg: THROWN AWAY | sp 0.00 s | en: "I'm sorry." auto: "I'm sorry."
+storyboards/series/legend/pocong/sound/fx/suck-2.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/suck-20.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/suck-21.ogg: THROWN AWAY | sp 0.00 s | en: 'AHHHHH' auto: 'AHHHHH'
+storyboards/series/legend/pocong/sound/fx/suck-22.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/suck-23.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/suck-24.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/suck-25.ogg: THROWN AWAY | sp 0.00 s | en: "I'm gonna have to go back to the other side." auto: "I'm gonna have to go back to the other side."
+storyboards/series/legend/pocong/sound/fx/suck-26.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/suck-3.ogg: THROWN AWAY | sp 0.00 s | en: 'Pfft!' auto: 'Pfft!'
+storyboards/series/legend/pocong/sound/fx/suck-4.ogg: THROWN AWAY | sp 0.00 s | en: "I'm sorry." auto: "I'm sorry."
+storyboards/series/legend/pocong/sound/fx/suck-5.ogg: THROWN AWAY | sp 0.00 s | en: "I'm sorry." auto: "I'm sorry."
+storyboards/series/legend/pocong/sound/fx/suck-6.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/suck-7.ogg: THROWN AWAY | sp 0.00 s | en: "I'm sorry." auto: "I'm sorry."
+storyboards/series/legend/pocong/sound/fx/suck-8.ogg: THROWN AWAY | sp 0.00 s | en: "I'm not gonna let you go." auto: "I'm not gonna let you go."
+storyboards/series/legend/pocong/sound/fx/suck-9.ogg: THROWN AWAY | sp 0.00 s | en: "I'm not gonna let you go." auto: "I'm not gonna let you go."
+storyboards/series/legend/pocong/sound/fx/tear.ogg: none | sp 0.00 s
+storyboards/series/legend/pocong/sound/fx/wetsheet.ogg: none | sp 0.00 s
+out/legend-pcg/mix/rest.wav: THROWN AWAY | sp 0.86 s | en: "I'm going to get you. I'm going to get you. I'm going to get you. I'm " auto: "I'm going to get you. I'm going to get you. I'm going to get you. I'm "
+# 60 files, 17 thrown away: storyboards/series/legend/pocong/sound/fx/free-1.ogg, storyboards/series/legend/pocong/sound/fx/free-2.ogg, storyboards/series/legend/pocong/sound/fx/free-3.ogg, storyboards/series/legend/pocong/sound/fx/suck-11.ogg, storyboards/series/legend/pocong/sound/fx/suck-15.ogg, storyboards/series/legend/pocong/sound/fx/suck-16.ogg, storyboards/series/legend/pocong/sound/fx/suck-18.ogg, storyboards/series/legend/pocong/sound/fx/suck-19.ogg, storyboards/series/legend/pocong/sound/fx/suck-21.ogg, storyboards/series/legend/pocong/sound/fx/suck-25.ogg, storyboards/series/legend/pocong/sound/fx/suck-3.ogg, storyboards/series/legend/pocong/sound/fx/suck-4.ogg, storyboards/series/legend/pocong/sound/fx/suck-5.ogg, storyboards/series/legend/pocong/sound/fx/suck-7.ogg, storyboards/series/legend/pocong/sound/fx/suck-8.ogg, storyboards/series/legend/pocong/sound/fx/suck-9.ogg, out/legend-pcg/mix/rest.wav

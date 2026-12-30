@@ -2,11 +2,11 @@
 # The Pocong: the effect cuts made for this film -> sound/fx/*.ogg + sound/fx.json (committed; run again only to change a cut).
 #   nice -n 19 python3 storyboards/series/legend/pocong/sound/cuts.py [name ...]        (needs numpy, scipy, ffmpeg)
 # Sources: the horror shelf (assets/sfx/horror-shelf.json: CC0 recordings of FSD50K and our own generated effects; the
-# old PotatoBrawl sounds, thud, cushion-poof, put-down-glass, latch-click, kenney, hero-hit, warm-resolve, freesound 877224 and 437111 are never used) and the
+# old PotatoBrawl sounds, thud, cushion-poof, put-down-glass, latch-click, kenney, hero-hit, warm-resolve, the two freesound files in which a voice hides are never used) and the
 # rope creaks of The Fox Sister (rozafa/sound/fx/rope-*, CC0, freesound 831630 / 862995). Licence: all CC0 (the shelf says so; SOURCES in assets/sfx).
 # fx.json: name -> hit = where in the file its loudest rise lies (s): the mix puts THAT on the cue; sec = length.
 #   suck-1..N   HER BREATH: short pressed hoarse sucks of air THROUGH CLOTH (bursts cut out of wheeze, breath-panic, dr-breath; band 380-3600 Hz, a touch of saturation)
-#   free        one long, free, open breath in (the longest inhale of breath-slow / dr-breath, full band): breath30, nothing on it
+#   free-1..5   one long, free, open breath in (the longest inhale of breath-slow / dr-breath, full band): breath30, nothing on it
 #   strain-1..4 WET CLOTH UNDER STRAIN: a wet rope pulled (rope-*, pitched down) over a wrung wet cloth
 #   slip-1..5   cloth slips through cloth (0.35 s, close): a wet slide over a dry hair-on-cotton rasp
 #   hop-1,2     one heavy wet hop on hollow boards: a deep muffled step above, a wet squelch, a board that creaks after it
@@ -64,17 +64,17 @@ def suck():
             k = int(.015 * SR); y[:k] *= np.linspace(0, 1, k); out.append(y)
     # keep the ones that start fast (a sucked-in breath is steep in front, slow behind): rank by the front-to-body ratio
     def steep(y): e = env(y, .01); return e[:int(.08 * SR)].max() / (e.max() + 1e-9)
-    out = sorted(out, key=lambda y: -steep(y))[:10]
+    out = sorted(out, key=lambda y: -steep(y))[:26]
     for n, y in enumerate(out): save(f"suck-{n + 1}", fade(y, .006, .12))
     return len(out)
 def free():
-    best = None
-    for i, t in (("breath-slow", 0), ("breath-slow", 1), ("dr-breath", 0), ("dr-breath", 1), ("dr-breath", 2), ("dr-breath", 3), ("yo-breath", 0)):
+    cand = []
+    for i, t in (("breath-slow", 0), ("breath-slow", 1), ("dr-breath", 0), ("dr-breath", 1), ("dr-breath", 2), ("dr-breath", 3), ("yo-breath", 0), ("yo-breath", 1), ("cl-breath", 0), ("cl-breath", 1), ("wl-breath", 0), ("wl-breath", 1), ("low-breath", 0), ("low-breath", 1), ("bb-breath", 0), ("bb-breath", 2), ("sigh-man", 0), ("sigh-man", 1)):
         x = sh(i, t)
-        for a, b in bursts(x, -14, .9, 2.6, .12, .06):
+        for a, b in bursts(x, -14, .7, 2.6, .12, .06):
             q = (b - a) * env(x[a:b]).mean()
-            if best is None or q > best[0]: best = (q, x[a:b], i, t)
-    y = best[1]; y = lp(hp(y, 70), 9000); save("free", fade(y, .12, .5), src=f"{best[2]}:{best[3]}")
+            cand.append((q, x[a:b], i, t))
+    for n, (q, y, i, t) in enumerate(sorted(cand, key=lambda c: -c[0])[:14]): save(f"free-{n + 1}", fade(lp(hp(y, 70), 9000), .12, .5), src=f"{i}:{t}")
 # ---- CLOTH UNDER STRAIN, CLOTH THROUGH CLOTH
 def strain():
     w = sh("cloth-wring"); e = env(w, .05); k = int(np.argmax(e > e.max() * .3)); w = hp(w[k:], 120)
@@ -85,10 +85,10 @@ def strain():
         save(f"strain-{n + 1}", fade(y, .05, .5))
 def slip():
     s = sh("tk-wet-slide"); h = sh("dr-hair-hiss", 0); v = sh("vl-sheet-slide", 1)
-    for n in range(5):
-        a = int((.2 + .5 * n) * SR); y = s[a:a + int(.35 * SR)] * 1.0; z = h[:len(y)] if len(h) >= len(y) else np.pad(h, (0, len(y) - len(h))); u = v[int((.5 + .4 * n) * SR):][:len(y)]
+    for n in range(9):
+        a = int((.2 + .3 * n) * SR); y = s[a:a + int(.35 * SR)] * 1.0; z = h[:len(y)] if len(h) >= len(y) else np.pad(h, (0, len(y) - len(h))); u = v[int((.5 + .25 * n) * SR):][:len(y)]
         m = hp(y, 180) + .5 * hp(z, 300) + .35 * hp(u[:len(y)] if len(u) >= len(y) else np.pad(u, (0, len(y) - len(u))), 250)
-        x = m * np.sin(np.linspace(.15, np.pi * .9, len(m))) ** 1.2; save(f"slip-{n + 1}", fade(x, .012, .1), hit=.04)
+        x = m * np.sin(np.linspace(.15, np.pi * .9, len(m))) ** 1.2; x[:int(.012 * SR)] *= np.linspace(0, 1, int(.012 * SR)); x = np.concatenate([x[:int(.1 * SR)] * 1.0, x[int(.1 * SR):]]); save(f"slip-{n + 1}", fade(x, .004, .1))
 # ---- HOP, THE KNOCKS, TEAR, BONE, EARTH, SHEET
 def hops():
     for n in range(2):
@@ -108,11 +108,11 @@ def tear():
     save("tear", fade(mixin((y, 0, .8), (r, .0, .9), (speed(r, .7), .5, .6)), .004, .4))
 def bone():
     b = sh("bony-clap", 0)[:int(.25 * SR)]; w = sh("splat"); c = sh("gh-wetstep", 5)
-    save("bone", fade(mixin((hp(b, 300), 0, 1.), (lp(w, 3000), .015, .6), (lp(speed(c, .8), 1500), .03, .5)), .001, .2), hit=.0)
+    save("bone", fade(mixin((hp(b, 300), 0, 1.), (lp(w, 3000), .015, .6), (lp(speed(c, .8), 1500), .03, .5)), .001, .2))
 def earth():
     for n in range(2):
         s = lp(sh("sack-thump", n), 900); d = hp(sh("bus-dust", n)[:int(1.2 * SR)], 400); m = lp(sh("mortar-thud", 2 + n), 500)
-        save(f"earth-{n + 1}", fade(mixin((s, 0, 1.), (m, .01, .6), (d * .6, .05, .5)), .002, .5), hit=.0)
+        save(f"earth-{n + 1}", fade(mixin((s, 0, 1.), (m, .01, .6), (d * .6, .05, .5)), .002, .5))
 def wetsheet():
     f = sh("cloth-flap"); s = sh("sack-thump", 2); q = sh("splat")
     save("wetsheet", fade(mixin((lp(f[:int(1.2 * SR)], 3000), 0, .5), (lp(s, 600), .25, 1.), (lp(q, 2500), .27, .7), (hp(sh("dry-rustle", 0)[:int(1.3 * SR)], 250), .3, .35)), .01, .8))

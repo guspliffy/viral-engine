@@ -27,6 +27,9 @@ const F = (n, k, s = 0) => { const f = SH[n].framings?.find((f) => f[0] === k); 
 const V0 = (id, s = 0) => TJ.lines[id].voiced[0][0] + s, VE = (id, s = 0) => TJ.lines[id].voEnd + s;
 const WD = (id, w, k = 0) => TJ.lines[id].words.filter((x) => x[0].toLowerCase().replace(/[.,?!'"]/g, "").startsWith(w))[k][1];
 const FX = (n) => `${D}sound/fx/${n}.ogg`;
+// the cuts that survived the transcriber (sound/fx.json) and the shelf takes it threw out (sound/rejected.json)
+const FXN = (pre, i) => { const a = Object.keys(FI).filter((k) => k.startsWith(pre + "-")).sort((x, y) => parseInt(x.split("-")[1]) - parseInt(y.split("-")[1])); if (!a.length) throw new Error(`no cut ${pre}-*`); return `fx:${a[((i % a.length) + a.length) % a.length]}`; };
+const REJ = existsSync(D + "sound/rejected.json") ? J("sound/rejected.json") : {};
 const dur = (p) => parseFloat(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", p], { encoding: "utf8" }));
 const ff = (...a) => execFileSync("ffmpeg", ["-v", "error", "-y", ...a], { maxBuffer: 1 << 28 });
 const lin = (d) => Math.pow(10, d / 20), silent = new Set(), USED = new Set();
@@ -74,7 +77,7 @@ const under = (dip, rel = 0.2) => `(1-${(1 - lin(-dip)).toFixed(4)}*min(1,${spee
 BUS = "mus"; for (const [k, dip] of [["orch", 3], ["pluck", 2], ["pulse", 2]]) add(`${D}sound/${k}.ogg`, 0, `volume='${(1 / SC.scale[k]).toFixed(4)}*${under(dip)}':eval=frame`, "st");
 BUS = "solo"; add(`${D}sound/tune.ogg`, 0, `volume=${(1 / SC.scale.tune).toFixed(4)}`, "st");      // held 14 dB under any words (HUMDIP below)
 to("re");
-const src = (id, take) => { const s = id.startsWith("fx:") ? { file: FX(id.slice(3)), skip: 0, hit: FI[id.slice(3)].hit, sec: FI[id.slice(3)].sec } : shelf(id, take); USED.add(s.file); return s; };
+const src = (id, take) => { let s = id.startsWith("fx:") ? { file: FX(id.slice(3)), skip: 0, hit: FI[id.slice(3)].hit, sec: FI[id.slice(3)].sec } : shelf(id, take); if (!id.startsWith("fx:")) { for (let i = 0; REJ[s.file] && i < 12; i++) s = shelf(id, take + 1 + i); if (REJ[s.file]) throw new Error(`every take of ${id} is thrown out`); } USED.add(s.file); return s; };
 const missed = [], late = [];
 const one = (id, t, db, len = 1.5, { take = 0, pre = "", fo = 0.25, fi = 0, stop = 0, on = false, p = 0, lead = Math.min(0.07, 0.25 * len) } = {}) => {
   const s = src(id, take), file = s.file, r = pre.match(/asetrate=(\d+)/), sp = r ? r[1] / 44100 : 1; let skip = s.skip;
@@ -103,8 +106,8 @@ const HITS = [], hit = (name, t, b = "re") => HITS.push([name, t, b]);
 const pick = (a, i) => a[((i % a.length) + a.length) % a.length];
 const her = (g) => { const b = BUS; to("her"); g(); to(b); };
 let nsuck = 0;
-const suck = (t, db = -14, o = {}) => her(() => one(`fx:suck-${1 + (nsuck++ * 3) % 10}`, t, db, 0.5, { fo: 0.1, p: o.p ?? -0.1, stop: o.stop ?? 0, pre: o.pre ?? "" }));
-const strain = (n, t, db, len, o = {}) => her(() => one(`fx:strain-${n}`, t, db, len, { on: o.on ?? false, fi: o.fi ?? 0.02, fo: o.fo ?? 0.3, pre: (o.r ? rate(o.r) : "") + (o.pre ?? ""), p: o.p ?? 0, stop: o.stop ?? 0 }));
+const suck = (t, db = -14, o = {}) => her(() => one(FXN("suck", nsuck++ * 7), t, db, 0.5, { fo: 0.1, p: o.p ?? -0.1, stop: o.stop ?? 0, pre: o.pre ?? "" }));
+const strain = (n, t, db, len, o = {}) => her(() => one(FXN("strain", n - 1), t, db, len, { on: o.on ?? false, fi: o.fi ?? 0.02, fo: o.fo ?? 0.3, pre: (o.r ? rate(o.r) : "") + (o.pre ?? ""), p: o.p ?? 0, stop: o.stop ?? 0 }));
 const cloth = (id, t, db, len, o = {}) => one(id, t, db, len, { take: o.take ?? 0, on: true, fi: o.fi ?? 0.03, fo: Math.min(o.fo ?? 0.2, len / 2), pre: (o.r ? rate(o.r) : "") + (o.pre ?? "highpass=f=150,"), p: o.p ?? 0, stop: o.stop ?? 0 });
 const far = (pre = "") => `highpass=f=120,lowpass=f=2200,aecho=0.8:0.6:90|170:0.35|0.2,${pre}`;
 
@@ -127,12 +130,12 @@ one("nightjar", S(7, 0.9), -37, 3.2, { on: true, fi: 0.4, fo: 0.8, pre: "highpas
 to("bed"); bed([["cl-room", 0], ["cl-room", 1], ["hk-room", 0]], 0, S(7), -53, { pre: "highpass=f=90,lowpass=f=1800,", fi: 0.01, fo: 0.2 }); bed([["cl-room", 1], ["cl-room", 0]], S(9), DUR, -53, { pre: "highpass=f=90,lowpass=f=1800,", fi: 0.2, fo: 0.01 }); to("re");
 
 // ==== 1: second 0.00 LOUD: wet cloth under strain + her sucked breath (the cluster and the gong are the score). 2: drops on the pillow, Ayu's small breath
-strain(3, 0, -5, 1.8, { on: true, fi: 0.005, fo: 0.4, p: 0.1 }); her(() => one("fx:suck-1", 0.0, -7, 0.3, { on: true, fi: 0.004, fo: 0.08, p: -0.15 })); hit("breath1", 0.0, "her");
+strain(3, 0, -5, 1.8, { on: true, fi: 0.005, fo: 0.4, p: 0.1 }); her(() => one(FXN("suck", 0), 0.0, -7, 0.3, { on: true, fi: 0.004, fo: 0.08, p: -0.15 })); hit("breath1", 0.0, "her");
 one("sand-hiss", 0.9, -30, 0.35, { take: 1, on: true, fi: 0.02, pre: "highpass=f=1500,", p: 0.3 });
 [0.5, 1.25, 2.0].forEach((d, i) => one("drip", S(2, d), -19 - i, 0.5, { take: i, pre: "lowpass=f=3500,", p: 0.3 + 0.1 * i, fo: 0.2 }));
 one("bb-breath", VE("L02") + 0.12, -26, 1.0, { take: 1, on: true, fi: 0.05, pre: "highpass=f=250,lowpass=f=4500,", p: -0.3 });
 // ==== 3: each hop3 = one heavy wet hop on hollow boards with a creak (hop-1, hop-2) + water that falls from the hem
-Q.hop3.forEach((t, i) => { one(`fx:hop-${1 + i % 2}`, t, -3, 1.3, { fo: 0.35, p: 0.1 }); hit(`hop3.${i + 1}`, t); one("splat", t + 0.07, -17, 0.5, { take: 0, pre: "lowpass=f=3500,", p: -0.2 }); one("drip-ceiling", t + 0.5 + 0.25 * i, -24, 0.5, { take: i, p: 0.3 + 0.1 * i }); });
+Q.hop3.forEach((t, i) => { one(FXN("hop", i), t, -3, 1.3, { fo: 0.35, p: 0.1 }); hit(`hop3.${i + 1}`, t); one("splat", t + 0.07, -17, 0.5, { take: 0, pre: "lowpass=f=3500,", p: -0.2 }); one("drip-ceiling", t + 0.5 + 0.25 * i, -24, 0.5, { take: i, p: 0.3 + 0.1 * i }); });
 // ==== 4: her cloth a little. 5: listen5: everything stops; a far floor board; tip5: cloth creaks like a rope about to go; ankle5: pulled tight
 cloth("mp-fringe", S(4, 0.3), -29, 0.8, { r: 1.0, p: 0.4 });
 one("ax-creak", Q.listen5 + 0.7, -26, 0.9, { take: 1, pre: far(), p: -0.5, fo: 0.4 });
@@ -140,22 +143,22 @@ strain(1, Q.tip5, -13, 2.1, { on: true, fi: 0.05, fo: 0.4, r: 0.9, p: 0.1, stop:
 strain(4, Q.ankle5, -8, 1.7, { fo: 0.3, r: 1.15, p: 0.05 }); hit("ankle5", Q.ankle5, "her");
 // ==== 6: tug6 three tugs of cloth; knot1 (slip + the score's drum); step6 two wet bare feet slap on the boards
 Q.tug6.forEach((t, i) => { strain(2, t, -15 + i, 0.5, { on: true, fi: 0.02, fo: 0.2, r: 1.1 + 0.1 * i, p: 0.2 }); hit(`tug6.${i + 1}`, t + 0.12, "her"); });
-one("fx:slip-1", Q.knot1, -10, 0.35, { fo: 0.1, p: 0.1 }); hit("knot1", Q.knot1);
+one(FXN("slip", 0), Q.knot1, -10, 0.35, { fo: 0.1, p: 0.1 }); hit("knot1", Q.knot1);
 [0, 0.34].forEach((d, i) => { one("gh-wetstep", Q.step6 + d, -6, 0.3, { take: 2 + i, pre: rate(0.9) + "equalizer=f=140:t=o:w=1.5:g=4,", p: -0.2 + 0.4 * i, fo: 0.1 }); hit(`step6.${i + 1}`, Q.step6 + d); });
 // ==== 7: each tie falls open softly (the gentle slip), a wooden spade.  8: palm8, earth8: earth falls on the cloth, dull, twice
-Q.ties7.forEach((t, i) => { one(`fx:slip-${2 + i}`, t, -21, 0.35, { pre: "lowpass=f=3200,", p: 0.3, fo: 0.1 }); hit(`ties7.${i + 1}`, t); });
+Q.ties7.forEach((t, i) => { one(FXN("slip", 1 + i), t, -21, 0.35, { pre: "lowpass=f=3200,", p: 0.3, fo: 0.1 }); hit(`ties7.${i + 1}`, t); });
 one("wood-clatter", S(7, 0.45), -22, 0.7, { take: 1, pre: rate(0.8) + "lowpass=f=2500,", p: -0.2 }); one("bus-dust", S(7, 1.2), -30, 1.2, { take: 0, on: true, fi: 0.1, pre: "highpass=f=400,", p: -0.3 });
 one("hand-pat", Q.palm8, -27, 0.3, { take: 1, pre: "lowpass=f=1800,", p: 0.1 });
 one("fx:earth-1", Q.earth8, -8, 1.1, { p: 0.15, fo: 0.4 }); one("fx:earth-2", Q.earth8 + 0.52, -7, 1.1, { p: 0.2, fo: 0.4 }); hit("earth8", Q.earth8);
 // ==== 10: creak10 one slow neck / cloth creak; behind the wall a bed creaks; her breath stops
 strain(2, Q.creak10, -12, 1.5, { on: true, fi: 0.05, fo: 0.4, r: 0.78, p: 0.1 }); hit("creak10", Q.creak10 + 0.1, "her"); one("dr-mattress-creak", S(10, 0.75), -26, 1.0, { take: 1, pre: "highpass=f=100,lowpass=f=900,", p: 0.6 });
 // ==== 11: knot2, knot3 (two knots), out11 dry fingers slide out of the cloth; shut11 HIT: hands snap shut (dry bone + wet cloth; the drum and the brass are the score)
-one("fx:slip-3", Q.knot2, -9, 0.35, { fo: 0.1, p: -0.2 }); hit("knot2", Q.knot2); one("fx:slip-4", Q.knot3, -8, 0.35, { fo: 0.1, p: 0.2 }); one("fx:slip-5", Q.knot3 + 0.21, -7, 0.35, { fo: 0.1, p: 0.3 }); hit("knot3", Q.knot3);
+one(FXN("slip", 3), Q.knot2, -9, 0.35, { fo: 0.1, p: -0.2 }); hit("knot2", Q.knot2); one(FXN("slip", 4), Q.knot3, -8, 0.35, { fo: 0.1, p: 0.2 }); one(FXN("slip", 5), Q.knot3 + 0.21, -7, 0.35, { fo: 0.1, p: 0.3 }); hit("knot3", Q.knot3);
 cloth("dr-cloth-rasp", Q.out11, -16, 0.7, { take: 1, p: 0.1 }); cloth("dr-hair-hiss", Q.out11 - 0.1, -22, 0.9, { take: 0, p: -0.1 });
 one("fx:bone", Q.shut11, -3, 0.75, { fo: 0.3, p: 0 }); hit("shut11", Q.shut11); one("hand-pat", Q.shut11 + 0.01, -10, 0.3, { take: 2, pre: "highpass=f=400,", p: -0.1 }); one("bb-cloth", Q.shut11 + 0.05, -17, 0.6, { take: 2, p: 0.1 });
 // ==== 12: pull12 dragging, heels12 squeak on boards.  13: twist13 the bed frame scrapes
 one("foot-drag", Q.pull12, -15, E(12) - Q.pull12 - 0.05, { on: true, fi: 0.1, fo: 0.15, pre: "highpass=f=120,lowpass=f=4500,", p: 0.1 });
-Q.heels12.forEach((t, i) => { one(`fx:squeak-${3 + 2 * i}`, t, -9, 0.7, { p: -0.2 + 0.4 * i, fo: 0.2, pre: rate(0.85 + 0.1 * i) }); hit(`heels12.${i + 1}`, t); });
+Q.heels12.forEach((t, i) => { one(FXN("squeak", 2 + 2 * i), t, -9, 0.7, { p: -0.2 + 0.4 * i, fo: 0.2, pre: rate(0.85 + 0.1 * i) }); hit(`heels12.${i + 1}`, t); });
 one("chair-drag", Q.twist13 - 0.02, -9, 1.4, { on: true, fi: 0.01, fo: 0.3, pre: "highpass=f=100,", p: -0.2 }); hit("twist13", Q.twist13 + 0.05);
 // ==== 14: letgo14 everything stops but rain and her breath; stroke14 a cold hand strokes hair, very softly
 suck(Q.letgo14 + 0.18, -11); suck(Q.letgo14 + 1.0, -15);
@@ -172,11 +175,11 @@ one("wa-chain", Q.light17, -26, 0.4, { take: 0, pre: far("volume=1,"), p: 0.5, f
 cloth("mp-rustle", Q.arms18 - 0.1, -22, 0.8, { take: 2, p: -0.1 }); one("drip-ceiling", Q.finger19, -13, 0.5, { take: 1, pre: "lowpass=f=4500,", p: 0.1, fo: 0.2 }); hit("finger19", Q.finger19);
 // ==== 20: the finger pushed away.  21: knot4 (biggest slip yet), hair21 long wet hair falls, touch21 a rope under a finger
 cloth("dr-cloth-rasp", Q.push20, -27, 0.5, { take: 0, p: 0.2 });
-one("fx:slip-5", Q.knot4, -6, 0.35, { fo: 0.1, p: 0, pre: "volume=1," }); one("fx:slip-2", Q.knot4 + 0.06, -9, 0.35, { fo: 0.1, p: -0.2, pre: rate(0.9) }); hit("knot4", Q.knot4);
+one(FXN("slip", 6), Q.knot4, -6, 0.35, { fo: 0.1, p: 0, pre: "volume=1," }); one(FXN("slip", 7), Q.knot4 + 0.06, -9, 0.35, { fo: 0.1, p: -0.2, pre: rate(0.9) }); hit("knot4", Q.knot4);
 one("tk-wet-slide", Q.hair21, -14, 1.3, { take: 1, on: true, fi: 0.04, fo: 0.4, pre: "highpass=f=200,lowpass=f=5000,", p: -0.1 }); one("splat", Q.hair21 + 0.6, -22, 0.4, { take: 0, pre: "lowpass=f=3000,", p: 0.2 });
 strain(2, Q.touch21, -13, 1.3, { on: true, fi: 0.03, fo: 0.3, r: 0.92, p: 0.1 }); hit("touch21", Q.touch21 + 0.1, "her");
 // ==== 22: dig22 nails scratching on tight wet cloth, faster; step22 three steps come nearer behind the door, then stop23
-{ let t = Q.dig22, g = 0.34, i = 0; while (t < Q.step22 + 0.55) { cloth("dr-cloth-rasp", t, -23 + Math.min(8, i * 0.7), 0.25, { take: i % 4, p: 0.15, r: 1.15 + 0.03 * i, fi: 0.006, fo: 0.08, pre: "highpass=f=700," }); t += g; g = Math.max(0.1, g * 0.86); i++; } hit("dig22", Q.dig22 + 0.1); }
+{ let t = Q.dig22, g = 0.34, i = 0; while (t < Q.step22 - 0.12) { cloth("dr-cloth-rasp", t, -23 + Math.min(8, i * 0.7), 0.25, { take: i % 4, p: 0.15, r: 1.15 + 0.03 * i, fi: 0.006, fo: 0.08, pre: "highpass=f=700," }); t += g; g = Math.max(0.1, g * 0.86); i++; } hit("dig22", Q.dig22 + 0.1); }
 const STEPS = [Q.step22, (Q.step22 + Q.stop23) / 2 - 0.02, Q.stop23 - 0.28];
 STEPS.forEach((t, i) => { one("wl-steps", t, -27 + 3 * i, 0.45, { take: i, pre: "highpass=f=90,lowpass=f=1400,", p: 0.6 - 0.2 * i, fo: 0.2 }); hit(`step22.${i + 1}`, t); });
 // ==== 23: stop23 the steps stop; the door opens (a real old wooden door, slow); the rain gets duller
@@ -194,9 +197,9 @@ one("golem-clay-squelch", Q.smooth28, -20, 1.9, { take: 0, on: true, fi: 0.05, f
 Q.pull29.forEach((t, i) => { strain(4, t, -9 + 2 * i, 1.4, { on: true, fi: 0.02, fo: 0.3, r: 1.0 + 0.2 * i, p: 0.1 }); hit(`pull29.${i + 1}`, t + 0.1, "her"); });
 one("fx:tear", Q.rip29, -1.5, 1.95, { fo: 0.3, p: 0 }); hit("rip29", Q.rip29);
 // ==== 30: breath30 ONE long free open breath in, no cloth in it; the room gets wide and quiet; wrists30
-her(() => one("fx:free", Q.breath30, -4, 1.7, { fi: 0.03, fo: 0.25, p: 0 })); hit("breath30", Q.breath30, "her"); cloth("hand-pat", Q.wrists30, -17, 0.3, { take: 1, p: -0.1, pre: "highpass=f=300," }); cloth("bb-cloth", Q.wrists30 - 0.03, -21, 0.6, { take: 3, p: 0.1 });
-{ const w = `${TMP}/room30.wav`; ff("-f", "lavfi", "-i", "anoisesrc=c=white:r=44100:seed=21:a=0.5:d=1.4", "-af", "highpass=f=250,lowpass=f=3500,volume='if(lt(t,0.02),0,exp(-4.2*t))':eval=frame", "-ac", "1", w); BUS = "wet"; const s = src("fx:free"); const wf = `${TMP}/free-wet.wav`;
-  ff("-i", s.file, "-i", w, "-filter_complex", `[0:a]aformat=channel_layouts=mono,aresample=44100,apad=pad_dur=1.3[d];[d][1:a]afir=dry=0:wet=1:gtype=gn[o]`, "-map", "[o]", "-ar", "44100", "-c:a", "pcm_f32le", wf); add(wf, Q.breath30 - s.hit + (FI.free.hit - FI.free.hit), `atrim=0:2.6,afade=t=out:st=2.1:d=0.5,volume=${(-18 - level(wf, "", 0, 2.6).peak).toFixed(1)}dB`, 0); to("re"); }
+hit("breath30", Q.breath30, "wet"); cloth("hand-pat", Q.wrists30, -17, 0.3, { take: 1, p: -0.1, pre: "highpass=f=300," }); cloth("bb-cloth", Q.wrists30 - 0.03, -21, 0.6, { take: 3, p: 0.1 });
+{ const w = `${TMP}/room30.wav`; ff("-f", "lavfi", "-i", "anoisesrc=c=white:r=44100:seed=21:a=0.5:d=1.4", "-af", "highpass=f=250,lowpass=f=3500,volume='if(lt(t,0.02),0,exp(-4.2*t))':eval=frame", "-ac", "1", w); BUS = "wet"; const fxn = FXN("free", 0), s = src(fxn), wf = `${TMP}/free-wet.wav`;
+  ff("-i", s.file, "-i", w, "-filter_complex", `[0:a]aformat=channel_layouts=mono,aresample=44100,apad=pad_dur=1.3[d];[d][1:a]afir=dry=1:wet=1:gtype=gn[o]`, "-map", "[o]", "-ar", "44100", "-c:a", "pcm_f32le", wf); add(wf, Q.breath30 - s.hit, `atrim=0:2.6,afade=t=in:d=0.02,afade=t=out:st=2.1:d=0.5,volume=${(-4 - level(wf, "", 0, 2.6).peak).toFixed(1)}dB`, 0); rows.push([fxn, Q.breath30.toFixed(2), "-4 (+ the room of 30)"]); to("re"); }
 // ==== 31: fall31 a big wet sheet collapses on the boards (NO closing chord); run31 bare feet through mud, leaves whip, a running child's breath
 one("fx:wetsheet", Q.fall31, -2, 1.7, { fo: 0.4, p: -0.1 }); hit("fall31", Q.fall31);
 { const a = Q.run31, z = Q.crack32 - 0.012; to("re"); bed([["steps-mud", 0], ["steps-mud", 1], ["barefoot-run", 0]], a, z, -23, { pre: "highpass=f=120,lowpass=f=6000,", fi: 0.02, fo: 0.015, p: 0.1 });
@@ -241,17 +244,17 @@ const pk = (a, t0, t1, sr = SR) => { let v = 0; for (let i = Math.max(0, Math.ro
 const bp = ["-af", "highpass=f=1000,lowpass=f=4000"], over = (x, id) => { let s = 0, n = 0; for (const [a, b] of TJ.lines[id].voiced) for (let i = Math.round(a * SR); i < Math.min(x.length, Math.round(b * SR)); i++) { s += x[i] * x[i]; n++; } return dB(Math.sqrt(s / Math.max(1, n))); };
 // THE TUNE DIP: per voiced run, as much as it takes to lie 14 dB under the voice
 const HUMDIP = (() => { const xs = pcm(`${TMP}/solo.wav`), xv0 = pcm(`${TMP}/vo.wav`), out = [];
-  for (const id of ORDER) for (const [a, b] of TJ.lines[id].voiced) { const v = HAVE.includes(id) ? rms(xv0, a, b) : -20; let top = -200; for (let t = a; t < b - 0.01; t += 0.2) top = Math.max(top, rms(xs, t, Math.min(b, t + 0.4))); const d = top - (v - 12.3); if (d > 0 && top > -70) out.push([a, b, d, id]); }
+  for (const id of ORDER) for (const [a, b] of TJ.lines[id].voiced) { const v = HAVE.includes(id) ? rms(xv0, a, b) : -20; let top = -200; for (let t = a; t < b - 0.01; t += 0.2) top = Math.max(top, rms(xs, t, Math.min(b, t + 0.4))); const d = top - (v - 14.8); if (d > 0 && top > -70) out.push([a, b, d, id]); }
   return out; })();
 const humVol = HUMDIP.length ? `volume='${HUMDIP.map(([a, b, d]) => `(1-${(1 - lin(-d)).toFixed(4)}*min(clip((t-${Math.max(0, a - 0.2).toFixed(3)})/0.15,0,1),clip((${(b + 0.3).toFixed(3)}-t)/0.25,0,1)))`).join("*")}':eval=frame` : "anull";
 const EXTRA = Object.fromEntries(ORDER.map((id) => [id, 3])), WX = {}, rest = `${TMP}/rest.wav`;
-const KEEP = [Q.rip29, Q.shut11, Q.hop3[0], Q.hop3[1]], kept = (a, b) => KEEP.some((t) => a < t + 0.1 && b > t - 0.02);
+const KEEP = [Q.rip29, Q.shut11, Q.hop3[0], Q.hop3[1], Q.crack32, Q.fall31], kept = (a, b) => KEEP.some((t) => a < t + 0.1 && b > t - 0.02);
 const dipAt = (a, b, d, x, y) => `(1-${(1 - lin(-d)).toFixed(4)}*min(clip((t-${Math.max(0, a - x).toFixed(3)})/${(x * 0.8).toFixed(3)},0,1),clip((${(b + y).toFixed(3)}-t)/${(y * 0.8).toFixed(3)},0,1)))`;
 const duck = (part) => `volume='${[...ORDER.flatMap((id) => TJ.lines[id].voiced.reduce((o, [a, b]) => { const l = o.at(-1); if (l && a - l[1] < 0.3) l[1] = b; else o.push([a, b]); return o; }, []).map(([a, b]) => dipAt(a, b, EXTRA[id] * part, 0.06, 0.08))), ...Object.values(WX).map(([a, b, d]) => dipAt(a, b, d * part, 0.025, 0.025))].join("*")}':eval=frame`;
 const carve = (n) => `asetnsamples=128,acrossover=split=900 5000:order=4th[${n}1][${n}2][${n}3];[${n}2]${duck(1)}[${n}4];[${n}1]${duck(0.33)}[${n}5];[${n}3]${duck(0.33)}[${n}6];[${n}5][${n}4][${n}6]amix=inputs=3:normalize=0`;
 let M = {}; for (let r = 0; r < 6; r++) {
-  const P = `${TMP}/graph.txt`; writeFileSync(P, `[0:a]asplit=2[v][sc];[2:a][3:a][4:a]amix=inputs=3:normalize=0[m0];[m0][sc]sidechaincompress=threshold=0.03:ratio=1.7:attack=20:release=200:makeup=1[m1];[5:a]asetnsamples=128,${humVol}[s];[m1][1:a][s]amix=inputs=3:normalize=0,acompressor=threshold=-10dB:ratio=2:attack=6:release=140:makeup=1,${carve("m")}[rc];[rc]asplit=2[r][ro];[v][r][6:a]amix=inputs=3:normalize=0,${END}[out];[ro]${END}[rest]`);
-  ff(...STEMS.flatMap((b) => ["-i", `${TMP}/${b}.wav`]), "-filter_complex_script", P, "-map", "[out]", ...O, pre, "-map", "[rest]", ...O, rest);
+  const P = `${TMP}/graph.txt`; writeFileSync(P, `[0:a]asplit=2[v][sc];[2:a][3:a][4:a]amix=inputs=3:normalize=0[m0];[m0][sc]sidechaincompress=threshold=0.03:ratio=1.7:attack=20:release=200:makeup=1[m1];[5:a]asetnsamples=128,${humVol},asplit=2[s][so];[so]${END}[hum];[m1][1:a][s]amix=inputs=3:normalize=0,acompressor=threshold=-10dB:ratio=2:attack=6:release=140:makeup=1,${carve("m")}[rc];[rc]asplit=2[r][ro];[v][r][6:a]amix=inputs=3:normalize=0,${END}[out];[ro]${END}[rest]`);
+  ff(...STEMS.flatMap((b) => ["-i", `${TMP}/${b}.wav`]), "-filter_complex_script", P, "-map", "[out]", ...O, pre, "-map", "[rest]", ...O, rest, "-map", "[hum]", ...O, `${TMP}/hum.wav`);
   const xv = pcm(`${TMP}/vo.wav`, bp), xr = pcm(rest, bp); for (const id of HAVE) M[id] = over(xv, id) - over(xr, id);
   const bad = HAVE.filter((id) => M[id] < 6.2 && EXTRA[id] < 18), low = HAVE.flatMap((id) => TJ.lines[id].words.map(([w, a, b], i) => [`${id}:${i}`, a, b, rms(xv, a, b) - rms(xr, a, b)])).filter(([k, a, b, v]) => !kept(a, b) && v < 2.6 && (WX[k]?.[2] ?? 0) < 14);
   if ((!bad.length && !low.length) || r === 4) break; bad.forEach((id) => { EXTRA[id] = Math.min(18, EXTRA[id] + (6.8 - M[id]) * 1.25); }); low.forEach(([k, a, b, v]) => { WX[k] = [a, b, Math.min(14, (WX[k]?.[2] ?? 0) + 4.2 - v)]; });
@@ -268,7 +271,7 @@ lap("master");
 // ---- checks
 console.log("mix", mixPath, `${dur(mixPath).toFixed(3)} s (timing.end ${DUR}), inputs ${k} | ${m.I} LUFS, true peak ${m.TP} dBTP, master gain ${gain.toFixed(1)} dB${TEST ? " | TEST VOICES from " + TEST : ""}`);
 console.log("silent inputs:", [...silent].join(" ") || "none", "| begun later so that their hit is heard:", late.join(" ") || "none", "| still cut before it:", missed.join(" ") || "none", "|", MISSING.length ? `NO RECORDING (left out): ${MISSING.join(" ")}` : "every line has its take");
-const fm = pcm(mixPath), xv = pcm(`${TMP}/vo.wav`, bp), xr = pcm(rest, bp), rf = pcm(rest), allv = pcm(`${TMP}/vo.wav`), xh = pcm(`${TMP}/solo.wav`);
+const fm = pcm(mixPath), xv = pcm(`${TMP}/vo.wav`, bp), xr = pcm(rest, bp), rf = pcm(rest), allv = pcm(`${TMP}/vo.wav`), xh = pcm(`${TMP}/hum.wav`);
 const rows_ = HAVE.filter((id) => TJ.lines[id].voiced.length);
 console.log("line: dB over all the rest (1-4 kHz) / level in the mix / carve:", rows_.map((id) => `${id} ${M[id].toFixed(1)}/${over(fm, id).toFixed(1)}/${EXTRA[id].toFixed(0)}`).join("  ") || "no voices");
 console.log("under 6 dB:", rows_.filter((id) => M[id] < 6).join(" ") || "none", "| voices alone, full band:", rows_.map((id) => `${id} ${(over(allv, id) + gain).toFixed(1)}`).join(" "));
@@ -282,8 +285,8 @@ const ho = HITS.filter((h) => !["none"].includes(h[2])).filter((h) => !/^(breath
 console.log("hits: name@cue steepest rise ms (level dB):", ho.map(([n, t, d, l]) => `${n}@${t.toFixed(2)} ${d}(${l})`).join("  ")); console.log("hits over 15 ms:", ho.filter((h) => Math.abs(h[2]) > 15).map((h) => `${h[0]} ${h[2]}`).join(", ") || "none", "| hits under -50 dB:", ho.filter((h) => h[3] < -50).map((h) => h[0]).join(", ") || "none");
 const MU = pcm(`${TMP}/mus.wav`, ["-af", "highpass=f=200"], HZ); console.log("score blows (above 200 Hz), ms from the cue:", [["hop3.1", Q.hop3[0]], ["hop3.2", Q.hop3[1]], ["knot1", Q.knot1], ["knot2", Q.knot2], ["knot3", Q.knot3], ["shut11", Q.shut11], ["twist13", Q.twist13], ["knot4", Q.knot4], ["rip29", Q.rip29], ["hide4", Q.hide4]].map(([n, t]) => `${n} ${onset(MU, t)[0]}`).join("  "), "| music box notes (solo bus):", (() => { const X = sx("solo"); return [["box24", Q.box24], ["box35", SC.box35]].map(([n, t]) => `${n} ${onset(X, t, 0.05)[0]}`).join(" "); })());
 { const X = sx("mus"), Z = sx("solo"), Rr = sx("re"), rr = (a, t0, t1) => rms(a, t0, t1, HZ), stop = (n, a, t) => { const r = rr(a, t - 0.1, t - 0.01); let d = -0.012; while (d < 0.3 && rr(a, t + d, t + d + 0.006) > r - 20) d += 0.002; return `${n} ${Math.round(d * 1000)}`; };
-  console.log("stops, ms until 20 dB down:", [stop("letgo14 music", X, Q.letgo14), stop("listen5 music", X, Q.listen5), stop("stop23 music", X, Q.stop23), stop("26 box + bell", Z, S(26)), stop("26 bell", Rr, S(26)), stop("crack32 run", Rr, Q.crack32), stop("finger35 box", Z, Q.finger35), stop("32 string", X, S(33))].join("  ")); }
-console.log("quiet places, dB without the voices:", [["16 rain only", Q.knock16[2] + 0.6, V0("L16") - 0.35], ["27", S(27, 0.2), E(27) - 0.2], ["33 real quiet", VE("L33") + 0.6, VE("L33") + 1.0], ["30", Q.breath30 + 1.9, S(31) - 0.05], ["35 after the box", Q.finger35 + 0.2, Q.strip35 - 0.1]].map(([n, a, b]) => b - a > 0.05 ? `${n} ${(rms(rf, a, b) + gain).toFixed(0)}` : `${n} -`).join("  "));
+  console.log("stops, ms until 20 dB down:", [stop("letgo14 music", X, Q.letgo14), stop("listen5 music", X, Q.listen5), stop("stop23 music", X, Q.stop23), stop("26 box + bell", Z, S(26)), stop("26 bell", Rr, S(26)), stop("crack32 drum", X, Q.crack32), stop("finger35 box", Z, Q.finger35), stop("32 string", X, S(33))].join("  ")); }
+console.log("quiet places, dB without the voices:", [["16 rain only", Q.knock16[2] + 0.15, V0("L16") - 0.05], ["27", S(27, 0.2), E(27) - 0.2], ["33 real quiet", VE("L33") + 0.6, VE("L33") + 1.0], ["30", Q.breath30 + 1.9, S(31) - 0.05], ["35 after the box", Q.finger35 + 0.2, Q.strip35 - 0.1]].map(([n, a, b]) => b - a > 0.05 ? `${n} ${(rms(rf, a, b) + gain).toFixed(0)}` : `${n} -`).join("  "));
 { const L = [], sh = (t) => TJ.shots.find((s) => t < s.t1 - 1e-6)?.shot; for (let t = 0; t < DUR - 0.08; t += 0.02) L.push([t, rms(fm, t, t + 0.08)]); L.sort((a, b) => b[1] - a[1]); const top = []; for (const [t, v] of L) if (top.every(([u]) => Math.abs(u - t) > 0.6)) { top.push([t, v]); if (top.length === 12) break; } console.log("the twelve loudest places (80 ms):", top.map(([t, v]) => `${t.toFixed(2)} (shot ${sh(t)}) ${v.toFixed(1)}`).join("  ")); }
 const f44 = pcm(mixPath, [], HZ, 2), nX = f44.length / 2; let jump = 0; for (let i = nX - 200; i < nX - 1; i++) jump = Math.max(jump, Math.abs(f44[2 * i + 2] - f44[2 * i]));
 console.log(`loop: step from the last sample to the first ${Math.abs(f44[0] - f44[2 * (nX - 1)]).toFixed(4)} (biggest step in the last 5 ms ${jump.toFixed(4)}), level last 100 ms ${rms(fm, DUR - 0.1, DUR).toFixed(0)}, first 100 ms ${rms(fm, 0, 0.1).toFixed(0)}`);
