@@ -1,0 +1,13 @@
+# RESULTS (30 Dec 2026). STORY.md, ACTING.md and DESIGN.md win over every picture
+design/look-sheet.jpg = all of it. People, bridge and river painted by Gemini on the PC. La Llorona's face is OURS: Gemini painted eyes three times, so it is drawn in code on top of its hair (design/look/face.js: drawFace(ctx,{t,shade,hair}), HOLE = the one opening, t moves the streams; sheet.html + p.html show how it is used, shot.sh renders). The build can start from that code. She is coded by Opus, once.
+| picture | take | NOT |
+|---|---|---|
+| **google/s1-llorona-v4.jpg** | THE FACE, upright, upside down, small; hair, moss, petals, dress that melts into water | arms get TWO elbows; the children's hands press from INSIDE the cloth (bumps), not painted on it; hair next to the jaw softer, not a blue brush |
+| **google/k16-behind-v4.jpg** | PICTURE 16, exactly this: size, light, roots, black water, nobody has noticed her. The strongest picture of the film | the boy looks at Mateo, not at us; red thread on Lucía; jacket with TWO buttons; children crouch on the bank |
+| **look/k01-look.jpg** | PICTURE 1 / FRAME 0: three big faces, feet right above, pale thing on the river | the boy's arm comes from HIS side (right), in front of her; Lucía looks UP; stripes of lantern light over the faces; he has NO thread |
+| google/k11-hand.jpg | PICTURES 10, 11: camera, gap, warm light, bunting, petals, both threads | the two hands only a finger apart; thread thicker; Lucía holds his WRIST with both hands; the boy's trousers white |
+| look/k25-look.jpg | PICTURES 22 to 25: same camera as 11, black mirror river, grey arm, boy looks at his own hand | in 22 and 23 she stays in the dark, only the arm is seen; the face comes in 25 at the earliest and only half; Mateo leans back and looks at us, his hand vanishes in hers; two elbows; rain = hanging glass beads; no rings on the water |
+| google/k27-last-v4.jpg | PICTURE 27: size, upside down, streams run UP into the mouth, Lucía's eyes to the left, the boy alive with a cloud of breath | the grey hand comes down FROM HER in front of the children and holds Mateo's hand, no thread, no nails; lantern tiny on a far hill, with Mama; no falling rain, no warm stripes; Lucía's head turned, frozen smile; the boy is DRY; the eye channels as long as in 16, no round eye holes |
+| google/s2-cast-v2.jpg | faces and clothes of everybody, white trousers, threads | jacket TWO wooden buttons; hands without nails and lines; the dead hand one and a half times as long; Mateo's hair wet |
+Out of date (don't use): s1-llorona, -v2, -v3, k01-first, -v3, k15-mouth, k25-takes, k28-last.
+Everywhere: hands without nails and lines, no writing except the label, no religious signs.
