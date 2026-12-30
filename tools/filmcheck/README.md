@@ -8,7 +8,9 @@ It runs on Jonny's PC with his normal Google sign-in. Never paid, never Claude's
    Times are then 1x board seconds. A finished film works too (no mix argument). If something looks odd on purpose (a bent
    nail, a borrowed jaw), write it in ONE line into `<name>.purpose.txt` beside it; never the plot, never where to look.
 2. PC folder: `D:\viral engine\gemini-home\.agents\skills\check-finished-film\` (copy `run.sh`, `SKILL.md`, `ear.md`,
-   `filmcheck.py` from here when they changed). `device_commit_files` the film files, then ONE Remote Control session:
+   `filmcheck.py` from here when they changed). Folder access there: `device_commit_files` the film files. None (it needs Jonny's
+   tap): `publish_files` them into a private artifact, the session on the PC fetches them one by one with `read_file`
+   (`max_bytes` 4194304) and puts `<name>.check.json` back the same way. Then ONE Remote Control session:
    "Add-on viral-engine off? (`agy.exe plugin list`, else `plugin disable viral-engine`.) In that folder, in the
    background: `bash run.sh <name>`. When it ends send me the whole printed list word for word, and delete `<name>*.mp4`."
    10 to 20 minutes; go on building meanwhile. Three agy jobs run at once: no Codex or second film check beside it.
