@@ -14,3 +14,10 @@ Not faults: "I'm here, my love" without caption (it is there); "Sari" heard as "
 ## Gemini, second look at second 37 to 76 (asked twice before without an answer), 22 finds
 Real, fixed: 12A Sari's sleeves came from outside the picture, Mama's cuff stood off; 12B a patch of sleeve on Sari's hand; 15A a white mound over her mouth and an arm from the edge of the picture; 16A her hand gone in the sleeve; 18B the boy's hand gone in his sleeve; 19A Mama's arm broken, the thread floating behind a flat hand (now she folds Sari's fist round it); 19B the thread on the back of the hand (now in the palm); single drips like hollow clicks (now a very soft calm water); the five notes under water in 14 like a cheerful bell (now an octave lower, 8 dB softer); a tick where the sound stops dead (softer edge).
 Not faults: "me?" said twice (once, a pause inside "have me"); "He's only five, Mama." under the wave (7.9 dB over it); the swell that breaks off before "It's out!" (meant); the boy's wide sleeve ends; Mama's arm round Sari in 13.
+
+## Jonny's note on the first version (30 Dec, 10:34 Berlin), one round
+"the arms in this video have quite a lot of glitches and weird postures the shoulders are a bit weird aswell sometimes", second 39 cuts away too late, the rest is good.
+- Causes: close-up arms were separate balloons with a ball shoulder; folded sleeves broke at elbow and cuff; hands knotted at the chest.
+- Done: one soft sleeve from shoulder to cuff (tools/svg2d/lib/folklore/base/soft-sleeve.mjs), all 26 pictures looked at enlarged and in motion strips, arms hang or clasp low, the cuff always covers the wrist, the plaster stays on one hand. 11D ends 0.45 s after "breakfast again" (film 1.1 s shorter).
+- Checks: framecheck, gapcheck, headcheck, openinghold, purecheck, limbgate PASS (48 limb findings, all looked at and meant, three of them hugs found by the new arm check).
+- Every check, Gemini and the fresh viewer had passed the old arms: posture is judged by eye only.
