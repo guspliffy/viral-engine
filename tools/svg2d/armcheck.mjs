@@ -68,7 +68,7 @@ export function judge(a) {
   return out;
 }
 // both arms of one figure in one sample: shoulders at least 0.9 head widths apart are no profile, whatever the log says -> the arms, with side off and the midline between them
-const figOf = (a) => String(a.owner ?? "arm").replace(/[.\-_ ]?(L|R|left|right|near|far)$/i, "");
+export const figOf = (a) => String(a.owner ?? "arm").replace(/[.\-_ ]?(L|R|left|right|near|far)$/i, "");
 export function frontal(arms) {
   const by = new Map(); for (const a of arms) by.set(figOf(a), [...(by.get(figOf(a)) ?? []), a]);
   const out = new Map(); for (const g of by.values()) { const [a, b] = g, wide = g.length === 2 && a.shoulder && b.shoulder && a.headH && (a.k ?? 1) === (b.k ?? 1) && Math.abs(a.shoulder[0] - b.shoulder[0]) >= 0.9 * (a.headW ?? a.headH * 0.8); for (const x of g) out.set(x, wide && (x.side || x.midX == null) ? { ...x, side: false, midX: (a.shoulder[0] + b.shoulder[0]) / 2 } : x); }
@@ -79,6 +79,23 @@ export const armHeads = (a) => (a.elbow && !a.edge && a.headH && (a.fore ?? 1) >
 // what a figure's arms usually measure: the 80th percentile of the whole film, so bent and foreshortened moments don't pull it down.
 // Under 6 measured arms or 2 shots there is no "usual" -> null, and the fixed limit stays.
 export function usualArm(list) { const h = list.map((q) => q.h).sort((a, b) => a - b); return h.length >= 6 && new Set(list.map((q) => q.id)).size >= 2 ? h[Math.floor(0.8 * (h.length - 1))] : null; }
+// The same question for hands and legs (Hachishakusama, 30 Dec 2026: 66 HAND_SIZE and 26 LEG_SHORT lines, all of them the cast's own drawing style,
+// one per shot and limb): a figure whose hands or legs are outside the limits in the whole film (median; same 6 samples in 2 shots) is ONE finding,
+// shot "*", and per shot only a limb more than OWN_OFF times off its own usual size stays. list = [{ h, id, key, t }], every measured limb of the film.
+export const OWN_OFF = 1.3;
+export function ownSize(found, lists, { min, max, kind, what, span }) {
+  for (const [fig, list] of lists) {
+    const h = list.map((q) => q.h).sort((a, b) => a - b); if (h.length < 6 || new Set(list.map((q) => q.id)).size < 2) continue;
+    const u = h[Math.floor(0.5 * (h.length - 1))], K = kind(u); if (u >= min && u <= max) continue;
+    for (const q of list) found.delete(`${q.id}|${K}|${q.key}`);
+    for (const q of list) {
+      const off = Math.abs(Math.log(q.h / u)); if ((q.h >= min && q.h <= max) || off <= Math.log(OWN_OFF)) continue;
+      const k = `${q.id}|${kind(q.h)}|${q.key}`, f = found.get(k) ?? { id: q.id, kind: kind(q.h), owner: q.key, t0: q.t, t1: q.t, n: 0, v: -1 };
+      f.t0 = Math.min(f.t0, q.t); f.t1 = Math.max(f.t1, q.t); f.n++; if (off > f.v) { f.v = off; f.text = `${what} ${f2(q.h)} head heights, this figure's usually measure ${f2(u)}`; } found.set(k, f);
+    }
+    found.set(`*|${K}|${fig}`, { id: "*", kind: K, owner: fig, t0: span[0], t1: span[1], n: list.length, text: `${what} ${f2(u)} head heights in the whole film (limit ${min}-${max}): is that this figure's drawing style?`, v: u });
+  }
+}
 const ua2 = (S, E, W) => dist(S, E) + dist(E, W);
 
 // the same arm in two samples 1/12 s apart -> ARM_POP findings
