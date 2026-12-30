@@ -35,7 +35,7 @@ function s1(t, x) {
   // soles in front of her hands
   const toes = [0, 1].map((i) => foot({ x: F[i][0], y: F[i][1], k: kz * (1 + .06 * q[i].tip / 30), ...up(q[i].roll, q[i].tip, q[i].yaw), pin: "ankle", side: i ? 1 : -1, curl: q[i].curl, spread: .5, child: true, dust: .8, light: [-.6, -.7], persp: .3 })); s += toes[0].svg + toes[1].svg; void hemL;
   // the bed's foot board, nearest to us
-  s += S.beam([-80, 1868], [1160, 1868], 150, { seed: 60, grain: 10 });
+  s += S.beam([-80, 1980], [1160, 1980], 120, { seed: 61 }) + S.beam([-80, 1868], [1160, 1868], 150, { seed: 60, grain: 10 });
   const m0 = legs[0].at.ball, m1 = legs[1].at.ball; s = cam(s, [540, 1010], z, j[0] * .7, j[1] * .7);
   return night() + s + shade(.3, [500, 1300, 620, 1350], "#04101c") + glow(360, 1330, 760, PP.LIT.cool, .42) + glow(985, 830, 420, PP.LIT.warm, .5) + (void m0, void m1, "");
 }
@@ -94,8 +94,8 @@ function s6(t, x) {
   s += P.front; s += cloth(cl, "cloth", 5, [[[hx + 30, hy + 10], [lerp(700, 640, sl), 1260 + 60 * sl], [lerp(900, 760, sl), 1300 + 60 * sl], 24], [[hx + 20, hy + 40], [600, 1380], [lerp(800, 640, sl), 1420 + 60 * sl], 20], [[hx + 40, hy], [700, 1210], [880, 1230], 14, 1]]);
   // what stood on it falls
   const fall = (a, x0, y0, x1, y1, fn) => { const v = clamp((t - a + .45) / .45), w = clamp((t - a) / .5), X = lerp(x0, x1, v) + 40 * w * (1 - (1 - w)), Y = t < a - .45 ? y0 : lerp(y0, y1, v * v) - (t > a ? 26 * Math.sin(Math.PI * clamp(w * 1.6)) * (1 - w) : 0); return fn(X, Y, v); };
-  s += L.svg + P.hands; s += fall(c.crash6[0], 700, 1240, 520, 1640, (X, Y, v) => S.cup(X, Y, 120, { roll: -115 * v, empty: v > .3 }) + (v > .3 ? brush([[X - 20, Y - 60], [X - 60 - 60 * v, Y - 40 + 40 * v], [X - 90 - 70 * v, Y + 6]], [20, 26, 8], M.milk) : "")) + fall(c.crash6[1], 850, 1230, 760, 1700, (X, Y, v) => S.jug(X, Y, 150 * (1 + .1 * v))) + fall(c.crash6[2], 960, 1230, 900, 1650, (X, Y, v) => S.loaf(X, Y - 20 * Math.sin(v * 3), 150));
-  if (t > c.crash6[0]) s += oval(470, 1650, 110 * ss((t - c.crash6[0]) / .4), 22, M.milk) + oval(450, 1646, 50, 9, M.milkL);
+  s += L.svg + P.hands; s += fall(c.crash6[0], 700, 1240, 400, 1800, (X, Y, v) => S.cup(X, Y, 120, { roll: -115 * v, empty: v > .3 }) + (v > .3 && t < c.crash6[0] + .2 ? brush([[X - 20, Y - 60], [X - 60 - 60 * v, Y - 40 + 40 * v], [X - 90 - 70 * v, Y + 6]], [20, 26, 8], M.milk) : "")) + fall(c.crash6[1], 850, 1230, 800, 1860, (X, Y, v) => `<g transform="rotate(${R1(-84 * v)} ${R1(X)} ${R1(Y - 60)}) translate(0 ${R1(-28 * v)})">` + S.jug(X, Y, 150 * (1 + .1 * v)) + "</g>") + fall(c.crash6[2], 960, 1230, 960, 1790, (X, Y, v) => S.loaf(X, Y - 20 * Math.sin(v * 3), 150));
+  if (t > c.crash6[0]) s += oval(350, 1812, 110 * ss((t - c.crash6[0]) / .4), 22, M.milk) + oval(330, 1808, 50, 9, M.milkL);
   return cam(s, [540, 1060], z, j[0], j[1]) + shade(.4, [480, 1080, 560, 1300], "#2a1206");
 }
 void spring; void K; void TAU; void tube; void L2; void tapU; void steps; void R1;
