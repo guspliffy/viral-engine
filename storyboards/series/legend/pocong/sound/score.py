@@ -254,7 +254,7 @@ def panic(name, a, z, db, bpm=140):
     s.end()
 panic("31 the run, 140", Q["run31"], Q["crack32"] - .015, -15)
 # ==== 32: crack32: everything holds still; one high string, a quarter tone at a time until down32; stops dead before the scream.  33: NOTHING under her voice
-a, z = Q["crack32"] + .08, S(33) - .03; K = max(3, int((z - a) / .45)); y = slide([(88 + .5 * k, k * (z - a) / K, (z - a) / K) for k in range(K)], pick_fid("p"), z - a, porta=.12, dip=.05, att=.3) * np.geomspace(.1, 1, int((z - a) * SR)); s = Seg("32 one high string", a, -25, z, damp=.006, pres=.2); s.add(a, st(y, .007, .1), 1.); s.end()
+a, z = Q["crack32"] + .08, S(33) - .03; K = max(3, int((z - a) / .45)); y = slide([(76 + .5 * k, k * (z - a) / K, (z - a) / K) for k in range(K)], pick_fid("p"), z - a, porta=.12, dip=.05, att=.3) * np.geomspace(.1, 1, int((z - a) * SR)); s = Seg("32 one high string", a, -28, z, damp=.006, pres=.2); s.add(a, st(y, .007, .1), 1.); s.end()
 # ==== 34: hummed far away (the fiddle, wet), the two cello notes of 20 come back an octave lower, the second wrong.  35: the box again, broken off at finger35, then nothing
 hum0 = max(S(34) + .6, VE("L33") + .5 + .5)
 a, z = hum0, Q["rise34"] - .01; hs = Seg("34 hummed far away", a, -34, z + .4, damp=.5, stem="tune", pres=0.); hd = .36

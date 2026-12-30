@@ -46,19 +46,25 @@ S[2] = (t, x) => {
   const gx = 760 - 44 * lean, gy = 640 + 40 * lean, g = ST.bust(gx, gy, 1.42, { face: -1, nod: -.12 - .13 * lean, open: TIED, t, head: { yaw: -.92, pitch: .12, look: [-.75 + .2 * lean, .5], open: .74 - .3 * lean, blink: .62 * lean, dark: .3, bulge: 1 - .5 * lean } });
   o += g.back + g.svg;
   // Ayu, from behind her shoulder; the small hand stops a finger's width away
-  const wx = lerp(120, 292 + 14 * lean, r) + tr, wy = lerp(1420, 1150, r) + tr * .5, W = [wx, wy], el = [150, 1520]; o += arm([el[0], el[1]], W, 104, "ayu", { el: -.05, sh: 1 });
-  const h = hnd({ who: "ayu", x: wx, y: wy, a: -.62, s: 1, k: 300, pose: "relax", to: "stroke", u: r, view: "back", t }); o += h.svg;
-  const a = person({ who: "ayu", x: 70, y: 1440, k: 640, yaw: 62, pitch: -16, roll: -6, expr: "knows", look: [.7, -.55], talk: x.talk("L02", t), t, legs: false, hands: {} }); o += a.front; return o + shade(.4, [600, 850, 560, 1080], "#020812");
+  const wx = lerp(430, 408 + 14 * lean, r) + tr, wy = lerp(1560, 1268, r) + tr * .5, W = [wx, wy];
+  const a = person({ who: "ayu", x: 70, y: 1440, k: 640, yaw: 62, pitch: -16, roll: -6, expr: "knows", look: [.7, -.55], talk: x.talk("L02", t), t, legs: false, hands: {} }); o += a.front + arm([420, 2010], W, 112, "ayu", { el: .05, sh: 1 }) + hnd({ who: "ayu", x: wx, y: wy, a: -1.12, s: 1, k: 300, pose: "relax", to: "stroke", u: r, view: "back", t }).svg; return o + shade(.4, [600, 850, 560, 1080], "#020812");
 };
 // ---------------------------------------------------------------- 3: all of her
 S[3] = (t, x) => {
   if (x.framing === "A") {
-    const V = RM.view({ at: [3.36, .62, 2.62], to: [.2, 1.4, .86], f: 1290 }), c = x.cue.hop3[0], u = lin(t, c - .3, .38), air = t > c - .3 && t < c + .08 ? sin(u * PI) : 0, sq = t < c - .3 ? go(t, c - .55, .22) : t > c + .08 ? Math.exp(-(t - c - .08) * 7) * cos((t - c - .08) * 26) : 0, px = lerp(1.1, 2.02, ss(u)); let o = RM.room(V, t, { blanket: false });
+    const V = RM.view({ at: [3.36, .62, 2.62], to: [.62, 1.36, .86], f: 1290 }), c = x.cue.hop3[0], u = lin(t, c - .3, .38), air = t > c - .3 && t < c + .08 ? sin(u * PI) : 0, sq = t < c - .3 ? go(t, c - .55, .22) : t > c + .08 ? Math.exp(-(t - c - .08) * 7) * cos((t - c - .08) * 26) : 0, px = lerp(1.1, 2.02, ss(u)); let o = RM.room(V, t, { blanket: false });
     const a = ST.at3("ayu", V, [1.75, 1.0, .5], { yaw: -28, pitch: -18, expr: "scared", look: [-.5, -.5], t, legs: false, hands: { L: { p: [-.3, .95], z: .5, pose: "fist" }, R: { p: [.35, .95], z: .5, pose: "fist" } } }), q = (X, Y, Z) => V.P(X, Y, Z).slice(0, 2);
     o += a.front + ST.heap([q(1.5, .8, .35), q(1.62, .9, .5), q(1.75, .9, .62), q(1.95, .88, .7), q(2.2, .66, .75), q(2.6, .56, .8), q(3.0, .55, .85)], V.P(2.4, .3, 1.02)[1], { folds: 10 }) + a.hands;
     const g = gra(V, px, 1.78, { face: 1, lean: .05 * sin(t * 2.1) - .05 * sq + .05 * air, nod: -.12 + .22 * sq, open: TIED, t, head: { yaw: .12, pitch: .16, look: [.15, .45], open: .8, dark: .35, sway: sq * .3 } }), fy = g.Y; o += g.sh.replace("fill-opacity=\".6\"", `fill-opacity="${R1(6 - 3 * air) / 10}"`) + `<g transform="translate(0 ${R1(-150 * air * g.s)}) translate(${R1(g.X)} ${R1(fy)}) scale(${1 + .035 * sq} ${1 - .05 * sq}) translate(${R1(-g.X)} ${R1(-fy)})">${g.all}</g>`;
     const l = t - c - .06; if (l > 0 && l < .6) for (let i = 0; i < 16; i++) { const an = PI + (i / 15) * PI, v = 240 + 260 * hash(i * 3), X = g.X + cos(an) * (90 + v * l) , Y = fy + sin(an) * v * l * 1.1 + 900 * l * l; o += i % 3 ? oval(X, Y, 7 * (1 - l), 10 * (1 - l), "#cfeaf4", .9) : crumb(X, Y, 11, i); }
     return o + moved("", 0, 0) + shade(.42, [g.X, 860, 520, 1050], "#020812");
+  }
+  if (x.framing === "C") {
+    // the knot at her throat: she tries to breathe, the wet cloth strains, small fingers almost touch it
+    const s = x.fs, br = .5 - .5 * cos(s * 4.6), V = RM.view({ at: [1.9, 1.2, 1.5], to: [2.2, 1.3, 0], f: 1300 }), r = out(s, .1, .8), z = 1 + .07 * go(s, 0, 2); let o = RM.room(V, t, { blanket: false, net: false }) + dark(.4);
+    const g = ST.bust(500, 300 - 16 * br, 2.05 + .03 * br, { face: 1, nod: -.05 * br, open: TIED, t, head: { yaw: .34, pitch: .06, look: [.35, .8], open: .55 + .4 * br, bulge: .8 + .2 * br, dark: .3 } }), th = g.at.throat; o += g.back + g.svg + g.over;
+    const W = [lerp(1130, th[0] + 372, r) + 4 * sin(t * 21), lerp(1700, th[1] + 300, r) + 3 * sin(t * 17)]; o += arm([1230, 1990], W, 150, "ayu", { el: .06, sh: 1 }) + hnd({ who: "ayu", x: W[0], y: W[1], a: -2.45, s: -1, k: 350, pose: "relax", to: "stroke", u: r, view: "back", t }).svg;
+    return moved(o, 0, 0, z, th[0], th[1]) + shade(.42, [th[0], th[1] - 120, 560, 900], "#020812");
   }
   // over the window sill: this is how she came
   const s = x.fs, z = 1 + .05 * go(s, 0, 3), w = [R.wood, R.woodS, R.woodL]; let o = OUT.grad(-60, 900, [[0, "#081c3c"], [.6, "#1c4a74"], [1, "#2c6484"]]);
@@ -115,7 +121,7 @@ S[6] = (t, x) => {
     const p = person({ who: "ayu", x: hx, y: hy - 60 * end, k: 480, yaw: -40, pitch: lerp(24, 12, teeth) - 20 * end, roll: lerp(4, 16, teeth) + 8 * tug - 16 * end, bow: 10 + 14 * teeth, look: [-.6, .7], expr: { from: "tugs", to: "hurt", u: teeth * .5 }, t, legs: true, hands: { L: { at: G0, z: .75, pose: "fist", aim: [-1, 0, .2], palm: "down" }, R: { at: [G0[0] + 120, G0[1] + 60], z: .7, pose: "fist", aim: [-1, 0, .2], palm: "down" } } }), mo = ST.mouthOf({ who: "ayu", x: hx, y: hy - 60 * end, k: 480, yaw: -40, pitch: 12, roll: 16 });
     o += shadowAt(300, 1730, 520, 90) + g.back + g.svg + p.front;
     o += strip(teeth > .5 ? [[380, 1370], [(380 + G0[0]) / 2, 1370 - 10 * tug], G0, [G0[0] + 60, G0[1] - 60], mo, [mo[0] + 90, mo[1] + 60]] : [[380, 1370], [(380 + G0[0]) / 2, 1380 - 14 * tug], G0, [G0[0] + 130, G0[1] + 50], [G0[0] + 170, G0[1] + 190]], 48, { seed: 7, twist: 1, lw: 5 }) + p.hands;
-    return o + shade(.3, [540, 1050, 620, 1050], "#020812");
+    return moved(o, 0, 0, 1.24, 640, 1560) + shade(.3, [540, 1050, 620, 1050], "#020812");
   }
   // two feet step apart, the toes stretch like after a long sleep
   const V = RM.view({ at: [1.6, .34, 2.4], to: [1.75, .3, 0], f: 1500 }), f1 = go(s, .3, .4), f2 = go(s, .72, .42), l1 = sin(f1 * PI), l2 = sin(f2 * PI), cu = go(s, 1.25, .35) * (.5 + .5 * sin((s - 1.25) * 5)); let o = RM.room(V, t, { blanket: "back" }) + dark(.08);
@@ -132,7 +138,7 @@ S[7] = (t, x) => {
   const s = x.fs; if (x.framing === "A") {
     const z = 1 + .035 * go(s, 0, 2); let o = OUT.burial(t, { tree: 720 }); const lan = (X, Y, k, p) => tap([[X, -40], [X + 4 * sin(t + p), Y * .5], [X + 14 * sin(t * 1.2 + p), Y - 70 * k]], 5, INK) + OUT.lantern(X + 14 * sin(t * 1.2 + p), Y, k, t, { on: 1 });
     o += lan(150, 380, .9, 0) + lan(900, 300, .8, 2);
-    const g3 = person({ who: "g3", x: 120, y: 790, k: 112, yaw: 38, pitch: 18, expr: "sad", t, hands: { L: { p: [.1, 2.1], z: .5, pose: "relax" }, R: { p: [.45, 2.15], z: .5, pose: "relax" } } }), g4 = person({ who: "g4", x: 640, y: 800, k: 108, yaw: -20, pitch: 22, expr: "looksdown", t, hands: { L: { p: [-.15, 1.9], z: .6, pose: "relax" }, R: { p: [.15, 1.95], z: .6, pose: "relax" } } }); o += shadowAt(120, 1480, 120, 22, .4) + g3.svg + shadowAt(640, 1430, 110, 20, .4) + g4.svg;
+    const g3 = person({ who: "g3", x: 120, y: 850, k: 112, yaw: 38, pitch: 18, expr: "sad", t, hands: { L: { p: [.1, 2.1], z: .5, pose: "relax" }, R: { p: [.45, 2.15], z: .5, pose: "relax" } } }), g4 = person({ who: "g4", x: 640, y: 880, k: 108, yaw: -20, pitch: 22, expr: "looksdown", t, hands: { L: { p: [-.15, 1.9], z: .6, pose: "relax" }, R: { p: [.15, 1.95], z: .6, pose: "relax" } } }); o += shadowAt(120, 1530, 120, 22, .4) + g3.svg + shadowAt(640, 1500, 110, 20, .4) + g4.svg;
     // the open grave, red earth heaped round it
     o += form(cv([[-60, 1420], [60, 1360], [300, 1330], [560, 1336], [800, 1360], [880, 1440], [900, 1560], [820, 1690], [560, 1740], [240, 1730], [20, 1690], [-60, 1600]]), "#a04a36", 6, OUT.clods(-40, 880, 1350, 1720, 40, 3, .9), INK) + pit([[30, 1470], [120, 1420], [420, 1400], [720, 1420], [810, 1480], [800, 1590], [700, 1650], [380, 1672], [110, 1650], [36, 1580]]);
     o += ST.shroud(110, 1560, 640, 74, { open: [go(t, x.t0 + 1.0, .5), 0, 0, 0, 0] });
@@ -187,8 +193,8 @@ S[11] = (t, x) => {
     o += shadowAt(290, 2090, 500, 60) + g.back + g.svg + p.front; if (k3 < 1) o += strip([[400, Y + 60], [470, Y + 66 + 6 * w], [560, Y + 110], [620, Y + 250]], 44, { seed: 5, lw: 5, twist: 1 }); return o + p.hands + flyStrip(t - c2, 330, 1290, 2) + flyStrip(t - c3, 330, 610, 3) + shade(.32, [560, 950, 620, 1050], "#020812");
   }
   if (x.framing === "B") {
-    const c = x.cue.out11 - .2, r = out(t, c, .62), r2 = out(t, c + .16, .62), op = go(t, c + .5, .4), mt = go(t, c + .55, .5), tr = sin(t * 17) * 4; const g = ST.grandma({ x: 280, y: 2260, s: 3.4, face: 1, open: [1, 1, 1, 0, 0], blow: .1 * sin(t * 2), t, gap: .25 + .75 * r, arms: r > .02 ? [{ to: [lerp(380, 520, r), lerp(760, 900, r) + tr], pose: "loose", to2: "open", u: op, k: .84, a: .35 - .4 * op }, { to: [lerp(380, 480, r2), lerp(860, 1180, r2) - tr], pose: "loose", to2: "open", u: op, k: .84, flip: -1, a: .3 - .2 * op }] : [] });
-    const p = person({ who: "ayu", x: 950, y: 580, k: 390, yaw: -36, pitch: 14, expr: { from: "wonders", to: "relief", u: go(t, c + .25, .4) }, look: [-.7, .6], t, legs: true, hands: { L: { at: [lerp(960, 740, mt), lerp(1290, 1030, mt)], z: .75, pose: "relax", to: "spread", u: mt, aim: [-1, -.1, .2], palm: "up" }, R: { at: [lerp(1040, 750, mt), lerp(1330, 1250, mt)], z: .7, pose: "relax", to: "spread", u: mt, aim: [-1, 0, .2], palm: "up" } } });
+    const c = x.cue.out11 - .2, r = out(t, c, .62), r2 = out(t, c + .16, .62), op = go(t, c + .5, .4), mt = go(t, c + .55, .5), tr = sin(t * 17) * 4; const g = ST.grandma({ x: 280, y: 2260, s: 3.4, face: 1, open: [1, 1, 1, 0, 0], blow: .1 * sin(t * 2), t, gap: .25 + .75 * r, arms: r > .02 ? [{ to: [lerp(380, 520, r), lerp(760, 900, r) + tr], pose: "loose", to2: "open", u: op, k: lerp(.3, .84, clamp(r * 1.5)), a: .35 - .4 * op }, { to: [lerp(380, 480, r2), lerp(860, 1180, r2) - tr], pose: "loose", to2: "open", u: op, k: lerp(.3, .84, clamp(r2 * 1.5)), flip: -1, a: .3 - .2 * op }] : [] });
+    const p = person({ who: "ayu", x: 950, y: 580, k: 390, yaw: -36, pitch: 14, expr: { from: "wonders", to: "relief", u: go(t, c + .25, .4) }, look: [-.7, .6], t, legs: true, hands: { L: { at: [lerp(880, 690, mt), lerp(1330, 1120, mt)], z: .8, pose: "relax", to: "spread", u: mt, aim: [-1, -.1, .2], palm: "up" }, R: { at: [lerp(1060, 780, mt), lerp(1380, 1340, mt)], z: .85, pose: "relax", to: "spread", u: mt, aim: [-1, 0, .2], palm: "up" } } });
     o += p.front + g.back + g.svg + p.hands + g.over; return o + shade(.34, [560, 950, 600, 1050], "#020812");
   }
   // they shut
@@ -230,7 +236,7 @@ S[14] = (t, x) => {
   // one crooked finger on the red marks
   o += dark(.22); const st = .5 - .5 * cos(clamp((t - x.cue.stroke14[0]) / 1.9) * PI * 4), eye2 = go(t, x.cue.stroke14[1], .2); const g = ST.bust(330, 520 + 8 * sin(t), 1.12, { face: 1, nod: .2, open: [1, 1, 1, 0, 0], t, head: { yaw: .6, pitch: lerp(.42, .1, eye2), look: [lerp(.6, .98, eye2), lerp(.9, .1, eye2)], open: .5 + .3 * x.talk("L14", t), bulge: .75, dark: .35 } }); o += g.back + g.svg;
   const a = person({ who: "ayu", x: 890, y: 830, k: 520, yaw: -40, pitch: 16, expr: "sorry", look: [-.6, .8], t, legs: false, hands: { L: { free: true }, R: { free: true } } }); o += a.front;
-  const W = [560, 1440], h0 = gHand({ x: 230, y: 1590, a: -.14, k: 3.7, pose: "flat", t, lw: 2.4 }); o += gArm([-200, 1760], [230, 1590], { w: 130, el: .04, lw: 9 }) + h0.under + arm([1160, 1560], W, 178, "ayu", { el: .05, sh: 1 }) + ST.marks(745, 1468, .1, 170, .75) + hnd({ who: "ayu", x: W[0], y: W[1], a: PI + .1, s: -1, k: 330, pose: "relax", view: "back", t }).svg;
+  const W = [560, 1440], h0 = gHand({ x: 230, y: 1590, a: -.14, k: 3.7, pose: "flat", t, lw: 2.4 }); void h0; o += arm([1010, 1600], W, 138, "ayu", { el: .1, sh: 1 }) + form(cv([[930, 1420], [1030, 1370], [1150, 1420], [1160, 1700], [1040, 1730], [940, 1680]], [0, 5]), "#d6b43a", 8, tap([[1000, 1440], [1030, 1560], [1020, 1690]], 8, "#8a6a1c", .8), INK) + ST.marks(762, 1508, .3, 118, .75) + hnd({ who: "ayu", x: W[0], y: W[1], a: PI + .1, s: -1, k: 330, pose: "relax", view: "back", t }).svg;
   const fx = lerp(560, 700, st), h1 = gHand({ x: fx - 250, y: 1230 + 14 * st, a: .42, k: 3.3, pose: "point", t, lw: 2.4 }); o += gArm([-160, 1130], [fx - 250, 1230 + 14 * st], { w: 112, el: -.05, lw: 8 }) + h1.under + h1.over; return o + shade(.4, [560, 1050, 580, 1000], "#020812");
 };
 // ---------------------------------------------------------------- 15: what happened to your forehead
@@ -240,16 +246,16 @@ S[15] = (t, x) => {
     const pu = go(t, x.cue.lift15, .8), bow = go(s, .0, .5), up = go(t, x.cue.lift15 - .45, .4), g = ST.bust(370, 840 + 40 * bow, 1.2, { face: 1, nod: .16 + .06 * bow, open: [1, 1, 1, 0, 0], t, head: { yaw: .42, pitch: .3, look: [.5, lerp(.5, .95, pu)], open: .5, bulge: .8, push: pu, dark: .3 } }); o += g.back + g.svg;
     const w = [lerp(700, 596, up), lerp(1240, 800, up) - 80 * pu], p = person({ who: "ayu", x: 920, y: 1180, k: 480, yaw: -44, pitch: -14, expr: { from: "sorry", to: "asks", u: go(s, .2, .4) }, look: [-.65, -.7], talk: x.talk("L15", t), t, hands: { L: { at: w, z: .9, pose: "relax", to: "pinch", u: go(t, x.cue.lift15 - .2, .2), aim: [-.5, -.85, .2], palm: "away", pole: [-.5, .8, .3] }, R: { free: true } } }); return o + p.front + p.hands + shade(.38, [560, 880, 580, 1050], "#020812");
   }
-  const dn = go(s, .5, .4), pb = out(s, 0, .3), g = graHead({ x: 500, y: 1010, k: 1.95, roll: .1 + .03 * dn, yaw: .16, pitch: .1 + .1 * dn, look: [lerp(.45, .1, dn), lerp(.3, .98, dn)], open: .45, bulge: .8 - .2 * dn, push: 1, lit: -1, dark: .25, t, blink: .35 * dn }); o += g.back + g.svg;
+  const dn = go(s, .5, .4), pb = out(s, 0, .3), g = ST.bust(500, 860, 1.95, { face: 1, nod: .06 + .04 * dn, open: [1, 1, 1, 0, 0], t, head: { yaw: .16, pitch: .1 + .1 * dn, look: [lerp(.45, .1, dn), lerp(.3, .98, dn)], open: .45, bulge: .8 - .2 * dn, push: 1, dark: .25, blink: .35 * dn } }); o += g.back + g.svg + g.over;
   const W = [lerp(900, 1130, pb), lerp(560, 860, pb)]; o += arm([1240, 1500], W, 150, "ayu", { el: .05, sh: 1 }) + hnd({ who: "ayu", x: W[0], y: W[1], a: -2.2, s: -1, k: 340, pose: "pinch", to: "spread", u: pb, t }).svg; return o + shade(.35, [520, 800, 600, 1000], "#020812");
 };
 // ---------------------------------------------------------------- 16: I was knocking
 S[16] = (t, x) => {
   const s = x.fs; if (x.framing === "A") {
     const V = RM.view({ at: [3.2, 1.2, 5.0], to: [4.36, .98, 0], f: 2100 }), ln = go(s, .05, .5), kc = x.cue.knock16.reduce((q, c) => q - (t > c - .16 && t < c ? go(t, c - .16, .09) * (1 - into(t, c - .06, .06)) : 0) + damp(t, c, 8, 12) * .15, 0); let o = RM.room(V, t, { blanket: "back", strips: STR.slice(0, 3) });
-    const g = gra(V, 3.93, 2.3, { face: 1, lean: .1 * ln + .035 * kc, bend: 118 * ln, nod: .2 * ln + .12 * kc, open: [1, 1, 1, 0, 0], t, blow: .05, arms: [{ to: [912, 960], pose: "flat", k: 1.05, a: -1.35, el: -.2 }], head: { yaw: .95, pitch: .22, look: [.6, .7], open: .4 + .3 * x.talk("L16", t), blink: .55 * ln, push: 1, dark: .3 } }), a = ayu(V, 3.42, 2.2, { yaw: 40, pitch: -12, look: [.7, -.5], expr: { from: "asks", to: "sorry", u: go(s, .9, .4) }, t, hands: { L: { p: [-.3, 1.7], z: .3, pose: "relax" }, R: { p: [.22, 1.35], z: .6, pose: "fist" } } });
+    const g = gra(V, 3.93, 2.3, { face: 1, lean: .1 * ln + .035 * kc, bend: 118 * ln, nod: .2 * ln + .12 * kc, open: [1, 1, 1, 0, 0], t, blow: .05, arms: [{ to: [912, 960], pose: "flat", k: 1.05, a: -1.35, el: -.2 }], head: { yaw: .95, pitch: .22, look: [.6, .7], open: .4 + .3 * x.talk("L16", t), blink: .55 * ln, push: 1, dark: .3 } }), a = ayu(V, 3.42, 2.2, { yaw: 40, pitch: -12, look: [.7, -.5], expr: { from: "asks", to: "sorry", u: go(s, .9, .4) }, t, hands: { L: { p: [-.06, 1.02], z: .8, pose: "fist" }, R: { p: [.16, 1.16], z: .75, pose: "fist" } } });
     for (const c of x.cue.knock16) { const u = (t - c) / .34; if (u > 0 && u < 1) for (let i = 0; i < 6; i++) { const an = PI * .62 + i * .3; o += tap([[934 + cos(an) * (40 + 60 * u), 640 + sin(an - 1.4) * (90 + 90 * u)], [934 + cos(an) * (70 + 90 * u), 640 + sin(an - 1.4) * (120 + 140 * u)], [934 + cos(an) * (90 + 120 * u), 640 + sin(an - 1.4) * (140 + 180 * u)]], 9 * (1 - u), "#dff0f2", 1 - u); } }
-    return o + g.sh + a.sh + a.svg + g.all + shade(.32, [620, 960, 620, 1150], "#020812");
+    return moved(o + g.sh + a.sh + a.svg + g.all, 0, 0, 1 + .16 * go(s, .4, 2.6), 760, 760) + shade(.32, [620, 960, 620, 1150], "#020812");
   }
   const V = RM.view({ at: [3.9, 1.2, 2.0], to: [2.2, 1.25, .2], f: 1300 }), bk = go(t, x.cue.away16, .7), lk = go(s, .05, .2); let o = RM.room(V, t, { blanket: "back", net: false, strips: STR.slice(0, 3) }) + dark(.22);
   const g = ST.grandma({ x: 480 - 60 * bk, y: 3060, s: 2.75 - .12 * bk, face: 1, bend: 30, nod: .06 - .08 * bk, open: [1, 1, 1, 0, 0], t, arms: [{ to: [840 - 70 * bk, 1090 + 60 * bk], a: -.7 + .2 * bk, pose: "flat", to2: "loose", u: bk, k: .95 }], head: { yaw: lerp(.55, .3, bk), pitch: .02, look: [.85, .05 + .1 * lk], open: .4 + .35 * x.talk("L16", t) + .15 * bk, push: 1, dark: .25, bulge: .8 + .2 * bk } });
