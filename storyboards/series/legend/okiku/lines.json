@@ -1,0 +1,254 @@
+{
+ "_about": "Okiku, version o, LOCKED 29 Dec 2026 23:53 Berlin. Order = order in this list. Fourth field empty on purpose: style text spoils the voice. D = the doll with the dead little sister's voice (3). G = Hana's body after the swap: still HANA'S voice. X = Hana inside the doll: Hana's voice too, muffled by the box in the mix (behind glass in the last line). T = only L29 'Three.': for this one word the LITTLE SISTER'S voice comes out of Hana's mouth; that is how Mama knows.",
+ "shot_of_line": {
+  "L01": 1,
+  "L02": 2,
+  "L03": 3,
+  "L04": 4,
+  "L05": 5,
+  "L06": 6,
+  "L07": 7,
+  "L08": 8,
+  "L09": 9,
+  "L10": 10,
+  "L11": 11,
+  "L12": 12,
+  "L13": 13,
+  "L14": 14,
+  "L15": 15,
+  "L16": 16,
+  "L17": 17,
+  "L18": 18,
+  "L19": 19,
+  "L20": 20,
+  "L21": 21,
+  "L22": 22,
+  "L23": 23,
+  "L24": 24,
+  "L25": 25,
+  "L26": 26,
+  "L27": 27,
+  "L28": 27,
+  "L29": 28,
+  "L30": 29,
+  "L31": 30,
+  "L32": 31
+ },
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "D": {
+   "cast": "little-girl"
+  },
+  "H": {
+   "cast": "girl"
+  },
+  "M": {
+   "cast": "mother"
+  },
+  "G": {
+   "cast": "girl"
+  },
+  "X": {
+   "cast": "girl"
+  },
+  "T": {
+   "cast": "little-girl"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "D",
+   "Cut my hair, please. And then it's my turn.",
+   ""
+  ],
+  [
+   "L02",
+   "H",
+   "Your turn for what?",
+   ""
+  ],
+  [
+   "L03",
+   "D",
+   "That's a secret. Don't tell Mama.",
+   ""
+  ],
+  [
+   "L04",
+   "N",
+   "Okiku was only a doll. But she had the voice of Hana's dead little sister.",
+   ""
+  ],
+  [
+   "L05",
+   "N",
+   "So every night, Hana cut her hair. Just to hear her say:",
+   ""
+  ],
+  [
+   "L06",
+   "D",
+   "Thank you, Hana.",
+   ""
+  ],
+  [
+   "L07",
+   "N",
+   "And every morning, it was longer.",
+   ""
+  ],
+  [
+   "L08",
+   "M",
+   "Hana? Who cut your plait?",
+   ""
+  ],
+  [
+   "L09",
+   "H",
+   "Nobody. I only cut Okiku's.",
+   ""
+  ],
+  [
+   "L10",
+   "M",
+   "Give me those scissors.",
+   ""
+  ],
+  [
+   "L11",
+   "N",
+   "That night, the doll's hair smelled of Hana's shampoo.",
+   ""
+  ],
+  [
+   "L12",
+   "N",
+   "Hana pulled out a single hair. And her own head hurt.",
+   ""
+  ],
+  [
+   "L13",
+   "H",
+   "That's my hair!",
+   ""
+  ],
+  [
+   "L14",
+   "D",
+   "Every cut makes me more like you. One more, and I'm Hana.",
+   ""
+  ],
+  [
+   "L15",
+   "H",
+   "No! Mama has the scissors.",
+   ""
+  ],
+  [
+   "L16",
+   "D",
+   "I know.",
+   ""
+  ],
+  [
+   "L17",
+   "D",
+   "You've had nine years. I only had three.",
+   ""
+  ],
+  [
+   "L18",
+   "H",
+   "Mama! Her hair's round my neck!",
+   ""
+  ],
+  [
+   "L19",
+   "M",
+   "Hold still!",
+   ""
+  ],
+  [
+   "L20",
+   "H",
+   "No! Don't cut it!",
+   ""
+  ],
+  [
+   "L21",
+   "N",
+   "Mama cut her free.",
+   ""
+  ],
+  [
+   "L22",
+   "G",
+   "Thank you, Mama.",
+   ""
+  ],
+  [
+   "L23",
+   "N",
+   "And Hana was looking up at herself. Out of the doll's eyes.",
+   ""
+  ],
+  [
+   "L24",
+   "N",
+   "That same night, Mama took the doll to the temple.",
+   ""
+  ],
+  [
+   "L25",
+   "X",
+   "Mama! It's me! It's Hana!",
+   ""
+  ],
+  [
+   "L26",
+   "G",
+   "She's just doing my voice, Mama.",
+   ""
+  ],
+  [
+   "L27",
+   "N",
+   "Mama stopped.",
+   ""
+  ],
+  [
+   "L28",
+   "M",
+   "How old are you, my love?",
+   ""
+  ],
+  [
+   "L29",
+   "T",
+   "Three.",
+   ""
+  ],
+  [
+   "L30",
+   "N",
+   "Mama had buried that little hand once. Now it was warm. She walked faster.",
+   ""
+  ],
+  [
+   "L31",
+   "N",
+   "In a temple in Japan, they say, the doll's hair still grows.",
+   ""
+  ],
+  [
+   "L32",
+   "X",
+   "Cut my hair, please. And then it's my turn.",
+   ""
+  ]
+ ]
+}
