@@ -127,14 +127,14 @@ s = Seg("13 she bends down", Q["open13"] + .3, -20, S(14), damp=.15, pres=.9); b
 cradle("14 cradle", S(14, .1), .3, S(15), -23, bars=4, damp=.012)
 s = Seg("14 a low bow", S(14, .4), -29, S(15), damp=.012, pres=.6); bows(s, "vcs", "E2", S(14, .4), S(15), 1.8, .35); bows(s, "vas", "F3", V0("L15"), S(15), 1.2, .15, lo=.3, g1=.6); s.end()
 # ==== 16: one tutti blow on his word; then a warm cello for her
-blow("16 poison", S(16, .1), FR(16, "B"), -13, ("E1", "A#1"), ("A#4", "E5"))
+blow("16 poison", S(16, .1), FR(16, "B"), -15.5, ("E1", "A#1"), ("A#4", "E5"))
 a = V0("L17") - .25; s = Seg("16 gentle", a, -28, S(17), damp=.05, pres=.4); bows(s, "vcs", "E3", a, S(17), 1.6, .4); bows(s, "vas", "B3", a, S(17), 1.4, .25); hp(s, "G4", a + .2, .4); hp(s, "F#4", a + 1.1, .4); s.end()
 # ==== 17: a bow on every hammer blow; when she is alone, one viola.  18: the longest rise of the film: strings one after the other, until she bites; then one thin note, and it goes out before the girl speaks
 s = Seg("17 nails", S(17), -17, FR(17, "B"), damp=.02, stem="pulse", pres=1.)
 for k, t in enumerate(Q["nail17"]):
     if t < FR(17, "B"): [s.note("spc", m, t - .008, .35, g=.8, att=.001, loud=True) for m in (40, 41 + k, 52)]
 s.end(); s = Seg("17 alone", FR(17, "B"), -27, S(18), damp=.1, pres=.4); bows(s, "vas", "E3", FR(17, "B"), S(18), 1.4, .4, bend=1); bows(s, "vns", "B4", FR(17, "B", 1.), S(18), 1.2, .15, g1=.4); s.end()
-a, z = S(18), Q["bite18"]; s = Seg("18 the rise", a, -21.5, z, damp=.008, pres=.7)
+a, z = S(18), Q["bite18"]; s = Seg("18 the rise", a, -23.5, z, damp=.008, pres=.7)
 for k, (i, n) in enumerate((("vc", "E2"), ("vc", "F2"), ("vla", "B3"), ("vla", "C4"), ("vln", "F#4"), ("vln", "G4"))):
     t = a + k * (z - a) / 7; s.note(i, n, t, z - t, g=.42, swell=(.06, 1.1), glide=1.2, loud=k > 2, att=.3, rel=.004, pan=(-.3, .3)[k % 2])
 s.drum(hc.ROLL % (2, "v5"), z - 1.3, .45, dur=1.3, swell=(.05, 1.), fade=.006); s.end()
@@ -159,8 +159,9 @@ for i in range(k0, int(z * BT) + 1):
     t = i / BT; j = i - k0; up = j // 6; m = midi(W0[j % 6]) + up
     if t >= z - .03: break
     BE.append(round(t, 4)); e = min(z - t, 1 / BT); s.note("vno", m, t, e * (1.0 if j % 3 == 0 else .72), g=.8 if j % 3 == 0 else .62, swell=(1.2, .8), att=.012, rel=.03, loud=True)
-    if j % 3 == 0: s.note("vno", m - (9 if j % 6 else 5), t, e * .9, g=.35, att=.012, rel=.03, loud=True, pan=.2); s.note("cbp", (40 if j % 6 == 0 else 35) + up, t, .5, g=.8, att=.001, loud=True); s.note("spc", (40 if j % 6 == 0 else 35) + up, t, .4, g=.5, att=.001, loud=True)
-    else: [s.note("vns_s", n + up, t, .22, g=.32, att=.001, loud=True, pan=-.3) for n in ((59, 64) if j % 6 < 3 else (59, 66))]
+    if j % 3 == 0: s.note("vno", m - (9 if j % 6 else 5), t, e * .9, g=.35, att=.012, rel=.03, loud=True, pan=.2); s.note("cbs", (40 if j % 6 == 0 else 35) + up, t, e * 1.9, g=.6, swell=(1.2, .7), att=.03, rel=.12)
+    else: [s.note("vns_s", n + up, t, .22, g=.2, att=.004, pan=-.3) for n in ((59, 64) if j % 6 < 3 else (59, 66))]
+s.note("vc", "E2", a, z - a, g=.4, swell=(.25, 1.3), att=.5, rel=.004); s.note("vc", "F2", a + 1.2, z - a - 1.2, g=.4, swell=(.1, 1.3), att=.8, rel=.004, pan=.2)   # no plucked bass here: with the iron steps it read as funk (Gemini, 30 Dec)
 if a * BT < k0 - .1: s.note("vno", "D#5", a, k0 / BT - a, g=.6, att=.01, rel=.02, loud=True, glide=1)
 s.end()
 # ==== 26 B: the mirror stays: wet glasses, one low bow.  27: as 10

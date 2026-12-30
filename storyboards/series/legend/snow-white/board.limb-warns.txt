@@ -46,7 +46,6 @@ intended S09 LEGLESS qu the dressing table stands in front of her
 intended S10 LEGLESS sw she lies in bed under the blanket in the mirror
 intended S11 HAND_IN_FACE sw.R finger on her own lips: be quiet
 intended S12 WRIST_BEND sw.R the hand rests on her hip, elbow out
-intended S16 CROSS d1.L he winds up to throw the comb: the arm crosses his body on purpose
 intended S17 FOOT_UP d2.R seen from behind, boots flat on the ground in the drawing; read enlarged
 intended S17 FOOT_UP d5.L seen from behind, boots flat on the ground in the drawing; read enlarged
 intended S17 FOOT_UP d6.R seen from behind, boots flat on the ground in the drawing; read enlarged
@@ -71,6 +70,6 @@ intended S26 HAND_POP qu.R the shadow dances wildly on purpose; guests hold thei
 intended S26 LEG_POP qu.L the shadow dances wildly on purpose; guests hold their hands before their eyes; the sill of the mirror frame cuts the reflection
 intended S26 LEG_POP qu.R the shadow dances wildly on purpose; guests hold their hands before their eyes; the sill of the mirror frame cuts the reflection
 intended S26 ARM_POP qu.L the shadow dances wildly on purpose; guests hold their hands before their eyes; the sill of the mirror frame cuts the reflection
-intended S26 HAND_POP qu.L the shadow dances wildly on purpose; guests hold their hands before their eyes; the sill of the mirror frame cuts the reflection
 intended S26 LEGLESS br the shadow dances wildly on purpose; guests hold their hands before their eyes; the sill of the mirror frame cuts the reflection
 intended S27 LEGLESS da the girl in the mirror ends at the frame
+intended S08 ARM_SHORT d5.R bent arm at the door bar, hidden behind the old miner's head

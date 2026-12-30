@@ -120,7 +120,7 @@ const lace = (n, t, db, len = 1.1, o = {}) => her(() => one(`fx:lace-${n}`, t - 
 const drop = (t, db, p = 0) => her(() => one("water-plop", t, db, 0.3, { pre: rate(0.62) + "lowpass=f=1800,", p }));                    // a thick drop of wax
 const tear = (i, t, db, len = 1.1, o = {}) => her(() => one(`fx:tear-${1 + (i % 4)}`, t, db, len, { on: true, fi: 0.05, fo: 0.2, pre: o.r ? rate(o.r) : "", p: o.p ?? 0, stop: o.stop ?? 0 }));
 const palm = (n, t, z, db) => { her(() => one(`fx:${n}`, t + 0.06, db, 1.2, { on: true, fi: 0.02, fo: 0.3, p: -0.2, stop: z })); one("hand-pat", t, db + 5, 0.25, { pre: rate(0.85), p: -0.2 }); hit(`palm ${n}`, t); };
-const RAIN = (a, b, db, o = {}) => wind(a, b, db, { src: [["rain-window", 0], ["rain-attic", 0]], pre: "highpass=f=140,", fi: 0.04, fo: 0.04, ...o });
+const RAIN = (a, b, db, o = {}) => wind(a, b, db, { src: [["rain-window", 0], ["rain-attic", 0]], pre: "highpass=f=420,lowpass=f=7000,", fi: 0.04, fo: 0.04, ...o });
 const fire = (a, b, db) => wind(a, b, db, { src: [["fire-crackle", 0], ["fire-crackle", 1]], pre: "highpass=f=200,", fi: 0.02, fo: 0.02 });
 
 // ==== 1 to 3: LACE. second 0.00 LOUD: the lace is pulled tight; three pulls, one harder than the other; wax drops
@@ -150,7 +150,7 @@ one("fx:cup-1", Q.cup12[0], -13, 0.4, { p: -0.1 }); one("fx:cup-2", Q.cup12[1], 
 // ==== 13: knock, knock, knock; the bar slides out; the door; something wet and heavy bends down
 Q.knock13.forEach((t, i) => { one("fx:knock", t, -4 + 0.5 * i, 0.3, { pre: rate(0.8), p: -0.5 }); hit(`knock13.${i + 1}`, t); });
 one("drawer-old", Q.bar13[0], -13, 1.0, { take: 0, on: true, fi: 0.1, pre: rate(0.62), stop: Q.bar13[1] + 0.05 }); one("metal-clank", Q.bar13[1] - 0.05, -17, 0.4, { pre: rate(0.75), stop: Q.open13 + 0.1 });
-one("door-creak-real", Q.open13, -7, 1.5, { on: true, fi: 0.02, pre: rate(0.88), p: 0.2, stop: S(14) }); wind(Q.open13, S(14), -31, { src: [["wind-howl", 1], ["wind-window", 0]], pre: "highpass=f=180,lowpass=f=3000,", fi: 0.15 }); tear(1, Q.open13 + 0.75, -10, 1.2, { r: 0.8, p: 0.1 }); drop(Q.open13 + 1.3, -14); drop(Q.open13 + 1.9, -17);
+one("door-creak-real", Q.open13, -13, 1.5, { on: true, fi: 0.02, pre: rate(0.88), p: 0.2, stop: S(14) }); wind(Q.open13, S(14), -31, { src: [["wind-howl", 1], ["wind-window", 0]], pre: "highpass=f=180,lowpass=f=3000,", fi: 0.15 }); tear(1, Q.open13 + 0.75, -10, 1.2, { r: 0.8, p: 0.1 }); drop(Q.open13 + 1.3, -14); drop(Q.open13 + 1.9, -17);
 // ==== 14: a comb through long hair, stroke after stroke (the picture's own strokes)
 fire(S(14), S(15), -42); air(S(14), S(16), -51);
 { const st = []; for (let t = S(14); t < F(14, "B"); t += 1 / 0.62) st.push([t, 1.2]); for (let t = F(14, "B"); t < VE("L14") + 0.3; t += 1 / 0.55) st.push([t, 1.35]); st.forEach(([t, l], i) => one(`fx:comb-${1 + (i % 4)}`, t + 0.05, -11, 1.0, { on: true, fi: 0.05, fo: 0.2, p: 0.25, pre: rate(0.9) })); hit("comb14", S(14, 0.2), "slow"); } drop(V0("L15") - 0.3, -20, 0.2);
@@ -158,31 +158,31 @@ fire(S(14), S(15), -42); air(S(14), S(16), -51);
 one("fx:tear-4", Q.push15, -16, 0.4, { pre: rate(1.3) }); live("fx:inhale", Q.push15 + 0.02, -10, 0.5, { fo: 0.02 }); cloth(Q.push15 + 0.35, -18, 0.6, { r: 0.8 });
 one("fx:cup-1", Q.cup15[0] - 0.1, -4, 0.4); one("fx:roll", Q.cup15[0], -5, 1.0, { on: true, fi: 0.01, p: 0.1, stop: Q.cup15[1] - 0.03 }); one("fx:cup-2", Q.cup15[1], -5, 0.45, { pre: rate(0.8), p: 0.2 }); hit("cup stops", Q.cup15[1]); one("snore-man", F(15, "B"), -27, 0.5, { take: 1, on: true, fi: 0.1, p: -0.2 }); live("fx:inhale", Q.eyes15, -15, 0.45, { r: 0.7, fo: 0.05, p: -0.1 });
 // ==== 16: the comb flies into the fire
-fire(S(16), S(17), -36); one("fx:whip", S(16, 0.32), -13, 0.5, { p: 0.2 }); one("fire-whoosh", Q.fire16, -5, 1.2, { p: 0.5 }); one("sizzle", Q.fire16 + 0.02, -9, 1.4, { p: 0.5, fo: 0.6 }); hit("fire16", Q.fire16);
+fire(S(16), S(17), -36); one("fx:whip", S(16, 0.32), -20, 0.5, { p: 0.2 }); one("fire-whoosh", Q.fire16, -5, 1.2, { p: 0.5 }); one("sizzle", Q.fire16 + 0.02, -9, 1.4, { p: 0.5, fo: 0.6 }); hit("fire16", Q.fire16);
 // ==== 17: rain from here to 23; hammer; nails come out of the wood, one after the other
-wind(S(17), F(17, "B"), -24, { src: [["rain-leaves", 0], ["rain-window", 0]], pre: "highpass=f=140,", fi: 0.02, fo: 0.02 }); RAIN(F(17, "B"), S(20), -30); RAIN(S(20), S(22), -28); RAIN(S(22), S(24), -29);
+wind(S(17), F(17, "B"), -24, { src: [["rain-leaves", 0], ["rain-window", 0]], pre: "highpass=f=140,", fi: 0.02, fo: 0.02 }); RAIN(F(17, "B"), S(20), -36); RAIN(S(20), S(21), -40); RAIN(S(21), S(24), -36);
 Q.nail17.filter((t) => t < F(17, "B") + 0.02).forEach((t, i) => { one("hammer-nail", t, -2.5 - (i % 2), 0.35, { take: 1, p: 0.15 }); one("thump-wood", t, -8, 0.3, { pre: rate(0.8) }); hit(`nail17.${i + 1}`, t); });
-[0, 0.75, 1.35].forEach((d, i) => { const t = Q.out17 + d; if (t > S(18) - 0.5) return; one("hinge-squeal", t, -13 - i, 0.42, { on: true, fi: 0.03, fo: 0.05, pre: rate(1.25 + 0.12 * i) + "highpass=f=400,", p: -0.4 }); one("fx:bit-2", t + 0.44, -15, 0.12, { p: -0.4 }); one("coin-wood", t + 0.7, -21, 0.3, { p: -0.3 }); });
+[0].forEach((d, i) => { const t = Q.out17 + d; if (t > S(18) - 0.5) return; one("hinge-squeal", t, -13 - i, 0.42, { on: true, fi: 0.03, fo: 0.05, pre: rate(1.25 + 0.12 * i) + "highpass=f=400,", p: -0.4 }); one("fx:bit-2", t + 0.44, -15, 0.12, { p: -0.4 }); one("coin-wood", t + 0.7, -21, 0.3, { p: -0.3 }); });
 // ==== 18: the knife goes through the apple; the bite of the white half
-one("fx:knife-1", Q.cut18 - 0.12, -7, 0.4); one("knife-board", Q.cut18 + 0.1, -9, 0.25, { on: true, pre: rate(0.9), fo: 0.1 }); one("thump-wood", Q.cut18 + 0.1, -10, 0.25); hit("cut18", Q.cut18 + 0.1, "slow"); one("fx:bite", Q.bite18, -4, 0.8, { on: true, fi: 0.005, pre: rate(0.92) }); hit("bite18", Q.bite18 + 0.04, "slow"); drop(S(18, 0.5), -19, -0.2); drop(E(18, -0.9), -18, 0.2); tear(2, E(18, -1.5), -22, 1.0, { r: 0.8 });
+one("fx:knife-1", Q.cut18 - 0.12, -7, 0.4); one("knife-board", Q.cut18 + 0.1, -9, 0.25, { on: true, pre: rate(0.9), fo: 0.1 }); one("thump-wood", Q.cut18 + 0.1, -10, 0.25); hit("cut18", Q.cut18 + 0.1, "slow"); one("fx:bite", Q.bite18, -4, 0.8, { on: true, fi: 0.005, pre: rate(0.92) }); hit("bite18", Q.bite18 + 0.04, "slow"); drop(S(18, 0.5), -19, -0.2); drop(E(18, -0.9), -18, 0.2); 
 // ==== 20: THE WAX CRACKS: one deep blow without music, then pieces fall.  21: the other half slides off her face; a hand wipes
-her(() => { one("fx:crack-1", Q.crack20[0], -2, 1.4); one("fx:crack-2", Q.crack20[1], -0.5, 1.7); [0.25, 0.5, 0.72, 0.95].forEach((d, i) => one(`fx:bit-${1 + (i % 3)}`, Q.crack20[0] + d, -11 - i, 0.12, { p: 0.15 * i - 0.2 })); [0.28, 0.45, 0.6].forEach((d, i) => one("taps-wood", Q.crack20[1] + d + 0.2, -15 - i, 0.15, { pre: rate(1.3), p: 0.2 * i })); });
+her(() => { one("fx:crack-1", Q.crack20[0], -2, 0.42, { fo: 0.3 }); one("fx:crack-2", Q.crack20[1], -0.5, 0.55, { fo: 0.4 }); one("fx:bit-1", Q.crack20[0] + 0.7, -13, 0.12, { p: -0.2 }); one("fx:bit-3", Q.crack20[1] + 0.75, -15, 0.12, { p: 0.25 }); });
 hit("crack20.1", Q.crack20[0], "stone"); hit("crack20.2", Q.crack20[1], "stone"); tear(3, Q.slide21 - 0.05, -12, 1.2, { r: 0.8, p: 0.4 }); one("splat", Q.slide21 + 0.62, -13, 0.5, { pre: rate(0.7), p: 0.4 }); one("hands-rub-real", Q.wipe21, -22, 1.2, { on: true, fi: 0.1, pre: "lowpass=f=3500,", p: 0.3 }); live("fx:inhale", S(21, 0.2), -21, 0.5, { r: 0.85, p: 0.4 });
 // ==== 22: rain only; the fingertip on the apple.  23: a bite; two tugs of cloth; the apple rolls, drops
 one("iz-handlaid", Q.push22 - 0.05, -21, 0.5); one("fx:bite", Q.bite23, -7, 0.8, { on: true, fi: 0.005 }); hit("bite23", Q.bite23 + 0.04, "slow"); Q.tug23.forEach((t, i) => cloth(t, -17 + 2 * i, 0.4, { r: 0.85, p: 0.2 })); one("body-fall", Q.tug23[1] + 0.1, -13, 0.5, { pre: "lowpass=f=1600,", p: -0.2 });
-one("fx:roll", Q.roll23, -13, 0.6, { on: true, fi: 0.02, pre: rate(0.8), p: 0.3 }); one("thump-wood", S(23, 2.55), -18, 0.3, { p: 0.5, stop: S(24, 0.1) });
+one("thump-wood", Q.roll23, -19, 0.2, { p: 0.2 });
 // ==== 24: leaves, birds; a hand on the glass; one long breath in; the bit of apple
 wind(S(24), S(25), -31, { src: [["iz-birds", 0], ["iz-birds", 1]], pre: "highpass=f=1500,lowpass=f=7500,", fi: 0.02, fo: 0.05, p: 0.3 }); wind(S(24), S(25), -34, { src: [["wind-leaves", 0]], pre: "highpass=f=300,", fi: 0.02, fo: 0.03 });
 her(() => one("fx:palm-2", Q.wipe24 - 0.1, -13, 1.0, { on: true, fi: 0.05 })); one("s2-ring", Q.wipe24, -22, 1.0, { on: true, fi: 0.02, pre: rate(0.7) }); one("chest-lid", F(24, "B", -0.05), -14, 0.8, { pre: rate(0.9) }); live("fx:inhale-long", F(24, "B", 0.02), -7, 0.6, { r: 1.1, fo: 0.05 }); one("splat", Q.spit24, -12, 0.3, { pre: rate(1.3) }); one("fx:bit-3", Q.spit24 + 0.35, -15, 0.12); hit("spit24", Q.spit24);
 // ==== 25: glowing iron: it hisses, tongs, coals; dwarfs hold her fast
 wind(S(25), S(27), -33, { src: [["coals", 0], ["fire-big", 0]], pre: "highpass=f=120,", fi: 0.03, fo: 0.03 }); one("fx:quench", S(25, 0.05), -9, 1.6, { on: true, fi: 0.04, fo: 0.8, p: -0.2 }); one("fx:quench", V0("L26", 1.5), -14, 1.9, { on: true, fi: 0.4, fo: 0.4, pre: rate(0.85), p: -0.1, stop: S(26) }); one("metal-clank", S(25, 0.12), -11, 0.5, { pre: rate(1.1), p: -0.3 }); cloth(S(25, 0.3), -17, 0.6, { r: 0.8, p: 0.3 }); one("chair-drag", S(25, 0.6), -17, 0.6, { on: true, p: 0.3 }); hit("shoe25", S(25, 0.1), "slow");
 // ==== 26: IRON ON STONE on every step of the shadow (4.4 a second), the first of three heavy; it breaks off with the fiddle
-SC.beats26.forEach((t, i) => { const h = i % 3 === 0; one("metal-clank", t, h ? -6 : -12, 0.24, { pre: rate(h ? 0.62 : 0.8 + 0.06 * (i % 2)) + "lowpass=f=6000,", fo: 0.1, p: i % 2 ? 0.25 : -0.25, stop: Q.dance26[1] }); if (h) one("rock-scrape", t + 0.02, -17, 0.2, { on: true, pre: rate(0.9), stop: Q.dance26[1] }); one("thump-wood", t, h ? -8 : -14, 0.2, { pre: rate(0.7), stop: Q.dance26[1] }); if (i % 6 === 0) one("sizzle", t, -17, 0.5, { stop: Q.dance26[1], p: -0.2 }); }); hit("first step 26", SC.beats26[0]);
+SC.beats26.forEach((t, i) => { const h = i % 3 === 0; one("metal-clank", t, h ? -7 : -21, 0.24, { pre: rate(h ? 0.62 : 0.8 + 0.06 * (i % 2)) + "lowpass=f=6000,", fo: 0.1, p: i % 2 ? 0.25 : -0.25, stop: Q.dance26[1] }); if (h) one("rock-scrape", t + 0.02, -17, 0.2, { on: true, pre: rate(0.9), stop: Q.dance26[1] }); one("thump-wood", t, h ? -8 : -22, 0.2, { pre: rate(0.7), stop: Q.dance26[1] }); if (i % 6 === 0) one("sizzle", t, -17, 0.5, { stop: Q.dance26[1], p: -0.2 }); }); hit("first step 26", SC.beats26[0]);
 air(Q.dance26[1] + 0.05, S(28), -47, { fi: 0.1 });
 // ==== 27: the palm again.  28, 29: the very same lace as in 1; the last creak rings out under the last picture
 palm("palm", Q.palm27, S(28), -11); fire(S(28), DUR, -45); air(S(28), DUR, -51);
 lace(1, Q.pull28[0], -6, 1.3); lace(4, Q.pull28[1], -7, 1.0, { p: -0.15 }); lace(3, S(29, 0.05), -13, 0.6); cloth(S(29, 0.1), -20, 0.8, { r: 0.6 });
-lace(5, Q.wind29[0] - 0.15, -10, 1.1); her(() => one("fx:lace-long", Q.wind29[1], -2.5, 2.4, { on: true, fi: 0.01, fo: 0.7, stop: DUR })); hit("wind29", Q.wind29[1] + 0.02, "slow");
+lace(5, Q.wind29[0] - 0.15, -10, 1.1); her(() => one("fx:lace-long", Q.wind29[1], -4, 2.4, { on: true, fi: 0.01, fo: 1.3, stop: DUR })); hit("wind29", Q.wind29[1] + 0.02, "slow");
 to("loop"); add(FX("lace-1"), DUR - 0.1, "atrim=start=0:duration=0.1,volume=-90dB", 0); to("re");
 const HOLES = [["23 only rain, score", S(23, 0.1), S(24)]], HUSH = [["never", DUR + 1, DUR + 2]];
 
