@@ -86,7 +86,7 @@ for n, t, d, hi in (("knock7", Q["knock7"], -21, 7000), ("knock14", Q["knock14"]
 fx(Q["feel7"], "stick", -27, -.05, True, .03, .001, .05, name="feel7", hi=2600); fx(Q["feel7"], "rustle", -31, 0, a=.05, b=.3); fx(Q["feel7"] + .75, "leather2", -35, .1, a=.05, b=.3)
 
 # ==== THE DOG
-fx(0, "growl3", -27, -.45, a=.003, b=.4, hi=3000); fx(S(2, .05), "tree", -24, .1, a=.02, b=.8, plain=.3, r=.62, name="over2"); fx(S(2, .75), "tree2", -29, -.2, a=.1, b=.5, plain=.3, r=.7)
+fx(0, "growl3", -27, -.45, a=.003, b=.4, hi=3000); fx(S(2, .05), speed(C["tree"], .62)[int(2.3 * SR):int(4.0 * SR)], -25, .1, a=.15, b=.6, plain=.3)   # one creak as he stands there, gone before he comes in
 fx(FR(3, "B"), "growl3", -25, -.3, a=.02, b=.3); fx(FR(3, "B"), "tug2", -26, -.25, a=.003, b=.3); fx(FR(3, "B") + .05, "sack", -25, .1); fx(FR(3, "B") + .5, "sack2", -28, .2); fx(Q["growl1"], "growl", -20.5, -.3, a=.03, b=.4, name="growl1"); fx(Q["growl1"] + .1, "tug2", -27, .1, a=.01, b=.3)
 fx(FR(4, "A") + .1, "whine3", -33, -.5, a=.05, b=.3)
 fx(Q["pull6"], "tug", -23, -.15, a=.02, b=.3); fx(Q["pull6"] + .1, "rustle3", -27, 0, a=.03, b=.3); fx(FR(6, "A2") - .1, "whine", -25, -.1, a=.04, b=.25); fx(Q["jaw6"], "jaw", -31, -.1, True); fx(Q["jaw6"] + .25, "growl2", -28, -.1, a=.1, b=.4, r=1.05); fx(Q["rip6"] + .75, "whine2", -26, -.2, a=.03, b=.25); fx(Q["rip6"] + 1.6, "whine3", -28, -.25, a=.03, b=.3)
