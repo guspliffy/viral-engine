@@ -63,8 +63,8 @@ export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
 function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.end + 1e-9) s = q; return s ?? ALL[ALL.length - 1]; }
 
 // ---------------------------------------------------------------- captions (band y 150-420; CAPY per shot, default 285)
-const CAPY = {};   // default 285
-const CAPF = {};
+const CAPY = { 8: 200 };   // default 285
+const CAPF = { "7B": 1420, "8B": 285 };
 const KEY = /^(sack|silbón|far|beside|further|closer|whistles|papa's|papa|carry|carried|dog|sticks|small|ran|faster|teeth|got|kicked|dogs|home|down|please|never|who|killed|father|deer|cursed|forever|palm|below|up|whistling|asking|right|shirt)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc23c", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
 const optAt = (n, t) => { const q = SH[n]?.framings?.find(([k, a, b]) => t >= a - 1e-9 && t < b)?.[0], y = CAPF[n + q] ?? CAPY[n]; return y ? { ...OPT, y } : OPT; };

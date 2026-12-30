@@ -3,6 +3,9 @@ import { LL, PP, H, P, SK, GI, M, N, INK, lerp, clamp, mix, cam, push, glow, rp,
 export const HAS = [1, 2, 3, 4, 5, 6, 7, 8];
 // his shadow on the wall behind him: longer than he is, with a second bend in the leg (nobody says a word about it)
 const wallShadow = (t, x0, y0, w, h, st0 = .2) => `<path d="${GI.shadowBody((u, v) => [x0 + u * w + 14 * Math.sin(t * 1.3 + v * 3), y0 - v * h], { step: st0 + .03 * Math.sin(t), sack: false })}" fill="#000"/>`;
+// she SITS in the hammock: its cloth behind her and in front of her lap, big
+const inHam = (t, x, y, z) => { const c = H.corner(t, { sag: 46, wx: 440, swing: 5 * Math.sin(t * 1.4) }), f = c.at.feet, g = (s) => `<g transform="translate(${x} ${y}) scale(${z}) translate(${-f[0]} ${-f[1]})">${s}</g>`; return { back: g(c.hammockBack), front: g(c.hammockFront) }; };
+const inFront = (s, x) => { const id = LL.uid("ih"); return `<clipPath id="${id}"><rect x="-300" y="-200" width="${x + 300}" height="2400"/></clipPath><g clip-path="url(#${id})">${s}</g>`; };
 const F = {
   1(t, x) {
     if (x.framing === "B") {   // the dog: teeth in his shirt, eyes on him
@@ -18,8 +21,8 @@ const F = {
   },
   2(t, x) {
     if (x.framing === "B") {
-      const u = rp(t, x.cue.bend2, x.cue.bend2 + .5), k = 430, r = P_("rosa", 345, 1010, 395, t, { yaw: 22, expr: LL.F("listens", "puzzled", rp(t, x.at("L03") + .6, x.at("L03") + 1)), look: [.8, -.1], legs: false }), b = P_("bro", lerp(860, 790, u), lerp(640, 740, u), k, t, { yaw: -34, roll: lerp(-2, -9, u), bow: 12, pitch: 6, expr: "bends", look: [-.85, .25], talk: x.talk("L03", t), legs: false, hands: { L: { at: [r.at.shoulderR[0] + 34, r.at.shoulderR[1] + 40], z: .95, pose: "flat", aim: [-.75, .45, .3], palm: "down" } } });
-      return cam(H.corner(t, {}).all(), [560, 700], 1.6) + b.front + all(r) + b.hands;
+      const u = rp(t, x.cue.bend2, x.cue.bend2 + .5), k = 430, r = P_("rosa", 345, 1010, 395, t, { yaw: 22, expr: LL.F("listens", "puzzled", rp(t, x.at("L03") + .6, x.at("L03") + 1)), look: [.8, -.1], legs: false, hands: { L: { at: [150, 1490], z: .6, pose: "grip", aim: [-.2, .9, .3] } } }), b = P_("bro", lerp(860, 790, u), lerp(640, 740, u), k, t, { yaw: -34, roll: lerp(-2, -9, u), bow: 12, pitch: 6, expr: "bends", look: [-.85, .25], talk: x.talk("L03", t), legs: false, hands: { L: { at: [r.at.shoulderR[0] + 20, r.at.shoulderR[1] + 250], z: -.2, pose: "relax", aim: [-.6, .75, .1], palm: "down" } } }), hm = inHam(t, 345, 1800, 2.1);
+      return cam(H.corner(t, {}).all({ noHammock: true }), [560, 700], 1.6) + hm.back + hm.front + b.front + b.hands + all(r) + inFront(hm.front, 765);
     }
     const sag = 95, c = H.corner(t, { sag, wx: 545, swing: 9 * Math.sin(t * 1.9) }), f = c.at.feet, k = 196, pt = rp(t, x.cue.point2, x.cue.point2 + .3), ey = f[1] - 4.0 * k + 4 * Math.sin(t * 3);
     const r = P_("rosa", f[0], ey, k, t, { floor: f[1], pose: "stand", yaw: lerp(18, 40, pt), roll: lerp(9, 2, pt), expr: LL.F("listens", "pointsOut", pt), look: [.9, -.1], talk: x.talk("L02", t), hands: { R: { at: [lerp(f[0] + .56 * k, f[0] + 1.5 * k, pt), lerp(ey + .3 * k, ey + .75 * k, pt)], z: .5, pose: pt < .5 ? "cover" : "point", aim: [lerp(-.2, 1, pt), lerp(-.95, -.12, pt), .15], palm: pt < .5 ? "away" : "down", pole: [.8, 1, -.1] } } });
@@ -37,8 +40,8 @@ const F = {
     if (x.framing === "B") { const dn = rp(t, c.down4, c.down4 + .22) , b = P_("bro", 560, 760, 560, t, { yaw: -18, roll: 5 * dn, pitch: 8 * dn, expr: "lookDown", look: [lerp(-.6, -.15, dn), lerp(.3, .95, dn)], blink: .1, legs: false }); return cam(H.corner(t, {}).all(), [600, 700], 1.7) + push(all(b), x.fu, 1, 1.05, [560, 800]); }
     const A = x.framing === "A", u = rp(t, c.grab4, c.grab4 + .22), h = A ? 0 : rp(t, c.hand4, c.hand4 + .45), g = A ? 0 : rp(t, c.hand4 + .65, c.hand4 + 1.0), hx = lerp(560, 430, h), hy = lerp(1560, 1385, h), tug = A ? 6 * Math.sin(t * 15) * u : 0;
     const b = P_("bro", 760, 610, 385, t, { yaw: -30, bow: 10, pitch: 6, expr: A ? "bends" : "gentle", look: [-.85, .45], talk: x.talk("L06", t), legs: false, hands: A ? { L: { at: [560 + tug, 1500], z: .7, pose: "relax", aim: [-.15, 1, .1] } } : { L: { at: [hx, hy], z: 1.0, pose: "palm", view: "palm", aim: [-.95, .12, .3], palm: [0, -.8, .6] } } });
-    const r = P_("rosa", 300, 930, 345, t, { yaw: 30, expr: A ? "afraidPapa" : LL.F("afraidPapa", "trust", g), look: [A ? .9 : lerp(.8, .5, g), A ? -.7 : lerp(-.7, .3, g)], talk: x.talk("L05", t), legs: false, hands: A ? { L: { at: [lerp(330, 500, u) + tug, lerp(1500, 1300, u)], z: 1.05, pose: "fist", aim: [.75, -.4, .4] }, R: { at: [lerp(470, 575, u) + tug, lerp(1480, 1215, u)], z: 1.0, pose: "fist", aim: [.6, -.7, .3] } } : { R: { at: [lerp(480, hx - 40, g), lerp(1540, hy - 10, g)], z: 1.12, pose: "flat", aim: [.9, lerp(.4, .15, g), .2], palm: "down" } } });
-    return cam(H.corner(t, {}).all(), [620, 760], 1.35) + b.front + b.hands + all(r);
+    const r = P_("rosa", 300, 930, 345, t, { yaw: 30, expr: A ? "afraidPapa" : LL.F("afraidPapa", "trust", g), look: [A ? .9 : lerp(.8, .5, g), A ? -.7 : lerp(-.7, .3, g)], talk: x.talk("L05", t), legs: false, hands: A ? { L: { at: [lerp(330, 500, u) + tug, lerp(1500, 1300, u)], z: 1.05, pose: "fist", aim: [.75, -.4, .4] }, R: { at: [lerp(470, 575, u) + tug, lerp(1480, 1215, u)], z: 1.0, pose: "fist", aim: [.6, -.7, .3] } } : { L: { at: [185, 1450], z: .6, pose: "grip", aim: [-.2, .9, .3] }, R: { at: [lerp(480, hx - 40, g), lerp(1540, hy - 10, g)], z: 1.12, pose: "flat", aim: [.9, lerp(.4, .15, g), .2], palm: "down" } } });
+    const hm = inHam(t, 300, 1640, 1.75); return cam(H.corner(t, {}).all({ noHammock: true }), [620, 760], 1.35) + hm.back + hm.front + b.front + b.hands + r.front + inFront(hm.front, 690) + r.hands;
   },
   5(t, x) {
     if (x.framing === "A") return push(H.post(t, { glow: .62 * rp(t, x.cue.glow5 + .1, x.f1 + .05) ** 1.4, which: 0 }).all(), x.fu, 1, 1.25, [470, 1450]);
@@ -84,8 +87,8 @@ const F = {
       const kx = lerp(290, 395, u), ky = lerp(1150, 815, u) - 190 * Math.sin(Math.PI * u) * .5, s = H.sackEmpty(kx, ky, 620, { kind: "tied", swing: lerp(16, -4, u) + 9 * Math.sin((t - c.swing8) * 6) * u * (1 - rp(t, c.swing8 + .6, x.f1)) + 14 * Math.sin(Math.PI * u) });
       return push(H.room(t, {}).all({ shadow: wallShadow(t, 420, 1240, 560, 1230), people: s + all(b) }), x.fu, 1, 1.07, [560, 1000]);
     }
-    const q = t - x.f0, far = x.cut === "B2", s = stepOf(t, x) / 2, bob = 22 * Math.abs(Math.sin(Math.PI * s * 2)), u = clamp((t - x.f0) / (x.t1 - x.f0)), k = 176, bx = 600 + 30 * Math.sin(q), by = 690 - bob, b = PP.person({ who: "bro", x: bx, y: by, k, t, pose: "run", step: s, stride: 1.95, lean: 6, yaw: 62, expr: "hurry", sweat: 1, look: [.9, .1], blink: 0, hands: { L: { at: [bx - .1 * k, by + 1.0 * k], z: .7, pose: "fist", aim: [-.5, -.8, .3] } } });
-    const sw = 9 * Math.sin(s * Math.PI * 2), sk = H.sackEmpty(bx - .66 * k, by + .9 * k, 470, { kind: "tied", swing: 20 + sw }), dx = -60 - 190 * u, d = dog("d8", { x: 0, y: 0, k: 5.4, yaw: 84, script: [{ at: 0, do: "run", dist: 4000, enter: true, exit: true }] }), dp = d.at(q).head, D = moved(d.svg(q, { shadow: false }), 330 + dx - (dp?.[0] ?? 0), 1615);
+    const q = t - x.f0, far = x.cut === "B2", s = stepOf(t, x) / 2, bob = 22 * Math.abs(Math.sin(Math.PI * s * 2)), u = clamp((t - x.f0) / (x.t1 - x.f0)), k = 176, bx = 600 + 30 * Math.sin(q), by = 690 - bob, b = PP.person({ who: "bro", x: bx, y: by, k, t, pose: "run", step: s, stride: 2.5, bow: 30, yaw: 62, expr: "hurry", sweat: 1, look: [.9, .1], blink: 0, hands: { L: { at: [bx - .1 * k, by + 1.0 * k], z: .7, pose: "fist", aim: [-.5, -.8, .3] } } });
+    const sw = 9 * Math.sin(s * Math.PI * 2), sk = H.sackEmpty(bx - .8 * k, by + .74 * k, 470, { kind: "tied", swing: 30 + sw }), dx = -60 - 190 * u, d = dog("d8", { x: 0, y: 0, k: 5.4, yaw: 84, script: [{ at: 0, do: "run", dist: 4000, enter: true, exit: true }] }), dp = d.at(q).head, D = moved(d.svg(q, { shadow: false }), 330 + dx - (dp?.[0] ?? 0), 1555);
     return P.run(t, { hut: lerp(1, .16, LL.ss(clamp(u * 1.15))), speed: 620, scroll: 620 * q }).all({ runner: D + sk + all(b) });
   },
 };

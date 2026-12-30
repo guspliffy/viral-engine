@@ -58,7 +58,7 @@ const F = {
     return moved(I.all({ behind: SK.hole(905, 560, 125, t, { seed: 5 }), people: SK.beam([890, 580, 62], [600, 1260, 210], t, .6) + r.svg }), 5 * Math.sin(k * Math.PI), dy);
   },
   15(t, x) {
-    const { s, w } = sit(t, x), u = rp(t, x.cue.side15, x.cue.side15 + .7), I = SK.inside(t, { step: s, back: .3, lump: 1 }), r = rosa(t, w, { x: 520, y: 900, k: 470, pose: "kneel", low: 1, yaw: lerp(-4, 10, u), expr: LL.F("asks", "understands", u), look: [lerp(-.35, .95, u), lerp(-.45, .4, u)], blink: 0, talk: x.talk("L20", t), hands: { L: { at: [360, 1720], z: .7, pose: "rest", aim: [.6, .7, .2] }, R: { at: [680, 1730], z: .7, pose: "rest", aim: [-.6, .7, .2] } } });
+    const { s, w } = sit(t, x), u = rp(t, x.cue.side15, x.cue.side15 + .7), I = SK.inside(t, { step: s, back: .3, lump: 1 }), r = rosa(t, w, { x: 520, y: 900, k: 470, pose: "kneel", low: 1, yaw: lerp(-4, 10, u), expr: LL.F("asks", "understands", u), look: [lerp(-.35, .95, u), lerp(-.45, .4, u)], blink: 0, talk: x.talk("L20", t), hands: { L: { at: [405, 1850], z: .8, pose: "rest", aim: [.6, .7, .2] }, R: { at: [630, 1860], z: .8, pose: "rest", aim: [-.6, .7, .2] } } });
     return I.all({ people: SK.beam([1010, 120, 90], [560, 1300, 420], t, .5) + r.svg });
   },
 };

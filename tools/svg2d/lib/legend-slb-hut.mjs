@@ -122,7 +122,7 @@ export function corner(wt = 0, o = {}) {
   const light = breath("cornerWarm", [P2([[X0, 100], [960, 100], [960, 1290], [1100, 1340], [X1, 1360], [X1, Y1], [X0, Y1]])], [lx + 200, ly - 332, 860], wt), dark = bigDark("cornerDark", [lx + 260, ly - 372, 420, 1500]);
   const floorL = op(.55, poolOf(300, 1716, 196, wt)), back = keep("cornerBack", cornerBack), front = dust(wt, [X0, 300, X1, 1600], 26, N.lamp, .5);
   const L = { back, things, hammockBack: h1.back, hammockFront: h1.front, front, light, dark, outside: out, at: h1.at };
-  L.all = (q = {}) => out(q.outside) + back + (q.shadow ? `<g opacity="${q.shadowA ?? .5}" style="mix-blend-mode:multiply">${q.shadow}</g>` : "") + things + h2.back + h2.front + light + dark + (q.behind ?? "") + shadowH + floorL + hang + h1.back + (q.inHammock ?? "") + h1.front + dry + sv + lamp + hs + (q.people ?? "") + front + (q.front ?? ""); return L;
+  L.all = (q = {}) => out(q.outside) + back + (q.shadow ? `<g opacity="${q.shadowA ?? .5}" style="mix-blend-mode:multiply">${q.shadow}</g>` : "") + things + h2.back + h2.front + light + dark + (q.behind ?? "") + shadowH + floorL + (q.noHammock ? "" : hang + h1.back + (q.inHammock ?? "") + h1.front) + dry + sv + lamp + hs + (q.people ?? "") + front + (q.front ?? ""); return L;
 }
 
 // ===================== 3. THE EMPTY PEG, close =====================
