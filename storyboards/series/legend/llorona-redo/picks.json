@@ -27,7 +27,7 @@
  ],
  "L20": "L320",
  "L21": "L321",
- "L22": "L322",
+ "L22": "L122",
  "L24": "L324",
  "L25": "L425",
  "L26": "L326",
@@ -39,5 +39,6 @@
  "L32": "run2:L332",
  "L33": "run2:L333",
  "L34": "run2:L134",
- "L35": "run2:L335"
+ "L35": "run2:L335",
+ "_L22": "played at 0.88 speed, pitch kept: Gemini heard the old take as faster and higher than the rest"
 }

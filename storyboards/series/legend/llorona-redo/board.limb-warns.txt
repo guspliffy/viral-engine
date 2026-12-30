@@ -26,3 +26,5 @@ intended S20 HAND_POP boy.* cut to him clapping both hands over his ears
 intended S25 WRIST_BEND lucia.L she holds Mateo's arm, 82 of 80 degrees, hand and cuff read as one
 intended S28 FOOT_UP mateo.* seen from behind, walking away through the water, the heel lifts at each step
 intended S29 ARM_SHORT boy.L his arm swings towards us while he walks, only his legs are the picture
+intended * ARM_SHORT lucia the children have big heads like the painted keys: arms of 1.5 head heights are their build
+intended S29 ELBOW_FLIP boy.* he lifts both hands from the buttons to the hood, both elbows swing out once

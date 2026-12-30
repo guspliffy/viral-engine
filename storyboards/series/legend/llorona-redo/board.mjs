@@ -64,7 +64,7 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 
 // ---------------------------------------------------------------- captions (band y 150-420; CAPY per shot, default 285)
 const CAPY = { 16: 215, 27: 172 };   // default 285
-const CAPF = { "21A": 615 };
+const CAPF = { "21A": 615, "15C2": 700 };
 const KEY = /^(mom|cries|children|looking|child|water|fall|son|stopped|leave|jacket|hiding|drowned|breathing|home|every|night|hand|take|stay|hide|crying|mama|always|planks|five|dropped|gone|quieter|closer|llorona|mexico|mouth|harder|nothing|yellow|jacket|mateo|back|silent|again|not|course|took|river|lucía|where|yours?|mine)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc23c", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
 const optAt = (n, t) => { const q = SH[n]?.framings?.find(([k, a, b]) => t >= a - 1e-9 && t < b)?.[0], y = CAPF[n + q] ?? CAPY[n]; return y ? { ...OPT, y } : OPT; };
