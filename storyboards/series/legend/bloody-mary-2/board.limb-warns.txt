@@ -1,0 +1,47 @@
+# looked at one by one, enlarged, 30 Dec 2026
+intended S01 ARM_POP josie.L#0 wrist outside or at the edge of the picture at a cut
+intended S01 HAND_EDGE josie.R#1 the arm is in the picture, its cuff at the edge
+intended S01 HAND_IN_FACE josie.R#0 the hand over the mouth is the story (looked at enlarged)
+intended S01 HAND_POP josie.L#0 at a cut, looked at frame by frame
+intended S01 WRIST_BEND josie.L#0 grip on a knob, wheel or hand; reads right enlarged
+intended S04 ARM_POP josie.L#1 wrist outside or at the edge of the picture at a cut
+intended S04 ARM_POP josie.R#1 wrist outside or at the edge of the picture at a cut
+intended S04 HAND_IN_FACE josie.R#0 the hand over the mouth is the story (looked at enlarged)
+intended S04 WRIST_BEND josie.L#0 grip on a knob, wheel or hand; reads right enlarged
+intended S05 HAND_EDGE bro.L#0 the arm is in the picture, its cuff at the edge
+intended S09 FOOT_UP josie.L#0 heel lifts in a step or a figure seen from behind, looked at enlarged
+intended S09 FOOT_UP josie.R#0 heel lifts in a step or a figure seen from behind, looked at enlarged
+intended S09 HAND_POP josie.R#0 at a cut, looked at frame by frame
+intended S09 WRIST_BEND josie.R#0 grip on a knob, wheel or hand; reads right enlarged
+intended S12 FOOT_UP maid.L#0 heel lifts in a step or a figure seen from behind, looked at enlarged
+intended S13 HAND_IN_FACE maid.L#0 the hand over the mouth is the story (looked at enlarged)
+intended S13 HAND_IN_FACE maid.R#0 the hand over the mouth is the story (looked at enlarged)
+intended S15 HAND_IN_FACE bro.L#0 the hand over the mouth is the story (looked at enlarged)
+intended S16 HAND_IN_FACE bro.L#0 the hand over the mouth is the story (looked at enlarged)
+intended S18 HAND_IN_FACE bro.L#0 the hand over the mouth is the story (looked at enlarged)
+intended S19 HAND_IN_FACE bro.L#0 the hand over the mouth is the story (looked at enlarged)
+intended S19 HAND_IN_FACE mama.L#0 the hand over the mouth is the story (looked at enlarged)
+intended S20 HAND_IN_FACE bro.L#0 the hand over the mouth is the story (looked at enlarged)
+intended S20 WRIST_BEND mama.L#0 grip on a knob, wheel or hand; reads right enlarged
+intended S21 HAND_IN_FACE bro.L#0 the hand over the mouth is the story (looked at enlarged)
+intended S21 WRIST_BEND bro.L#0 grip on a knob, wheel or hand; reads right enlarged
+intended S22 ARM_SHORT josie.R#0 arm points away from us
+intended S22 FOOT_UP mama.L#0 heel lifts in a step or a figure seen from behind, looked at enlarged
+intended S22 FOOT_UP mama.R#0 heel lifts in a step or a figure seen from behind, looked at enlarged
+intended S22 LEG_POP mama.L#0 legs far below the picture edge while the camera goes in
+intended S22 LEG_POP mama.R#0 legs far below the picture edge while the camera goes in
+intended S23 FOOT_UP josie.L#0 heel lifts in a step or a figure seen from behind, looked at enlarged
+intended S23 FOOT_UP josie.R#0 heel lifts in a step or a figure seen from behind, looked at enlarged
+intended S23 FOOT_UP mama.L#0 heel lifts in a step or a figure seen from behind, looked at enlarged
+intended S23 FOOT_UP mama.R#0 heel lifts in a step or a figure seen from behind, looked at enlarged
+intended S23 WRIST_BEND mama.L#0 grip on a knob, wheel or hand; reads right enlarged
+intended S24 FOOT_UP bro.L#0 heel lifts in a step or a figure seen from behind, looked at enlarged
+intended S24 HAND_IN_FACE mama.L#0 the hand over the mouth is the story (looked at enlarged)
+intended S25 FOOT_UP girl.R#0 heel lifts in a step or a figure seen from behind, looked at enlarged
+intended S25 FOOT_UP gran.R#0 heel lifts in a step or a figure seen from behind, looked at enlarged
+intended S26 LEGLESS man#0 he sits in the car behind the wheel and the dashboard
+intended S26 WRIST_BEND man.L#0 grip on a knob, wheel or hand; reads right enlarged
+intended S26 WRIST_BEND man.R#0 grip on a knob, wheel or hand; reads right enlarged
+intended S27 HAND_EDGE gran.L#0 the arm is in the picture, its cuff at the edge
+intended S27 HAND_IN_FACE mama.L#0 the hand over the mouth is the story (looked at enlarged)
+intended S10 ARM_SHORT josie.R#0 her fist is folded up to her chest, looked at enlarged
