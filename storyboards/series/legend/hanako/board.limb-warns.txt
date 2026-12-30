@@ -364,3 +364,20 @@ intended S16 ARM_RATIO aiko.R arm bent towards us or pressed on the glass, fores
 intended S11 ARM_RATIO hana.L forearm folded towards us to the lips, foreshortened; looked at enlarged 30 Dec
 intended S06 HAND_POP aiko.L she runs into the picture past the camera, fast on purpose; looked at frame by frame
 intended S21 WRIST_BEND ken.L he bends his wrist to pull Aiko up by the hand; looked at enlarged
+intended * HAND_SIZE ken simple small hands, the approved look (design/look-sheet.jpg); looked at enlarged
+intended * LEG_SHORT ken big heads and short legs on purpose, the approved look (design/look-sheet.jpg); looked at
+intended * HAND_SIZE mio simple small hands, the approved look (design/look-sheet.jpg); looked at enlarged
+intended * LEG_SHORT mio big heads and short legs on purpose, the approved look (design/look-sheet.jpg); looked at
+intended * HAND_SIZE aiko simple small hands, the approved look (design/look-sheet.jpg); looked at enlarged
+intended * LEG_SHORT aiko big heads and short legs on purpose, the approved look (design/look-sheet.jpg); looked at
+intended * HAND_SIZE hanako simple small hands, the approved look (design/look-sheet.jpg); looked at enlarged
+intended * LEG_SHORT hanako big heads and short legs on purpose, the approved look (design/look-sheet.jpg); looked at
+intended S08 ARM_RATIO hanako.R she points up at the clock, upper arm comes towards us; looked at enlarged
+intended S24 ELBOW_UP ken.L running hand in hand, arm swings; looked at enlarged
+intended S24 ELBOW_UP mio.R running with the fourth hand, arm held out on purpose; looked at enlarged
+intended S21 LEG_RATIO ken.R tiny in the far door, running away; looked at
+intended S24 LEG_RATIO ken.R knee comes towards us in the run; looked at enlarged
+intended S25 LEG_POP mio.L first frames of the run after the cut; looked at
+intended S25 LEG_POP mio.foot0 first frames of the run after the cut; looked at
+intended S25 LEG_POP ken.L first frames of the run after the cut; looked at
+intended S25 LEG_POP ken.foot0 first frames of the run after the cut; looked at

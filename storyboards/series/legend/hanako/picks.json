@@ -2,6 +2,6 @@
  "_words": { "L15": [["Mio?", 0, 0.3], ["I", 0.8, 0.9], ["don't", 0.882, 1.065], ["want", 1.065, 1.249], ["to", 1.249, 1.351], ["hide", 1.351, 1.534], ["anymore.", 1.534, 1.82]] },
  "_tails": { "L12": ["L312", 17] },
  "_about": "take per line, chosen with qa/voicenatural.py (natural, clean, pitch near the voice's own); [take, first word] = the line is cut out of a longer sentence. Aiko = teen-girl (the raised second voice B1-B3 scored weak). H L01 and L25 lie at the same pitch.",
- "L01": ["L801", 2], "L02": ["L502", 5], "L03": "L303", "L04": ["L701", 1], "L05": "L305", "L06": "L206", "L07": ["L707", 3], "L08": "L208", "L09": "L109", "L10": "L210", "L11": "L311", "L12": "L212", "L13": "L313",
+ "L01": ["L801", 2], "L02": ["L502", 5], "L03": "L303", "L04": ["L701", 1], "L05": "L305", "L06": "L206", "L07": ["L707", 3], "L08": "L208", "L09": "L1309", "L10": "L210", "L11": "L311", "L12": "L212", "L13": "L313",
  "L14": "L314", "L15": "L315", "L16": ["L516", 4, -0.12], "L17": "L317", "L18": "L318", "L19": "L119", "L20": "L320", "L21": ["L621", 4], "L22": ["L722", 1], "L23": "L323", "L24": "L324", "L25": "L125"
 }

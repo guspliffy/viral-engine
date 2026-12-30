@@ -5,7 +5,7 @@ import json, os, wave, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../..")
 SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-legend/hanako/vo"; OUT = ROOT + "/out/legend-hn/vo"; os.makedirs(OUT, exist_ok=True)
-GAP = {"L09": [.32], "L10": [.55, .5], "L11": [.4], "L12": [.4, .22, .25, .45], "L13": [.45], "L15": [.5], "L16": [.45], "L20": [.35], "L24": [1.0]}
+GAP = {"L09": [.5, .28], "L10": [.55, .5], "L11": [.4], "L12": [.4, .22, .25, .45], "L13": [.45], "L15": [.5], "L16": [.45], "L20": [.35], "L24": [1.0]}
 # shot: (n, view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, d) | ("line", line, d) | ("after", line, s) | ("end", line, n, d))])
 S = [
  (1, "HANGS", "gold", 2.0, .35, [("L01", .1)], [("A", 0), ("B", ("word", "L01", 3, .05))]),
