@@ -111,7 +111,7 @@ SH[14] = (t, x) => {
 SH[15] = (t, x) => {
   const f = x.framing, c = x.cue;
   if (f === "A") { const pl = Math.sin(clamp((t - c.tug15) / .5) * Math.PI * 2) ** 2, op = rp(t, c.tug15 + .15, c.tug15 + .4);
-    const s = handOnHair(t, { b: { armL: false, lids: [1, .82] }, e: { expr: op > .5 ? "awe" : "bliss", look: [.5, .5], yaw: lerp(16, 26, op), hands: { R: { p: [.8, .92], z: 1.1, pose: "rest", aim: [.8, -.3, .1], pole: [-.2, 1, .2] } } }, arm: () => "" }) + (() => { const p = [664 + 26 * pl, 1420 - 26 * pl]; return armSmall([820, 1190], p, 470); })();
+    const s = handOnHair(t, { b: { armL: false, lids: [1, .82] }, e: { expr: op > .5 ? "awe" : "bliss", look: [.5, .5], headYaw: lerp(16, 26, op), hands: { R: { p: [.8, .92], z: 1.1, pose: "rest", aim: [.8, -.3, .1], pole: [-.2, 1, .2] } } }, arm: () => "" }) + (() => { const p = [664 + 26 * pl, 1420 - 26 * pl]; return armSmall([820, 1190], p, 470); })();
     return cam(s, [600, 1230], 1.5) + shade(.6, [540, 900, 420, 1100], dk()); }
   if (f === "B") { // one slit finds her, and he smiles
     const V = ES.view({ at: [2.75, 1.0, 3.0], to: [2.62, .9, 0], f: 1500 }), sm1 = rp(t, x.f0 + .2, c.smile15 + .25), z = rp(t, x.f0, x.f1); let s = back(t, V, { ...NIGHT, chair: "none", cradle: false }, .45) + person({ who: "mama", x: 700, y: -80, k: 860, t, yaw: 6, pitch: 30, roll: 8, expr: "asleep", blink: 1, undone: .55 }).front;
@@ -235,8 +235,9 @@ SH[21] = (t, x) => {
   const D = f === "D", gone = D ? rp(t, x.f0 + .1, x.f0 + .6) : 0, fe = D ? rp(t, x.f0 + .7, x.f0 + 1.25) : 0, z = f === "A" ? 0 : 1;
   const px = { x: 430, y: lerp(900, 930, z), k: lerp(620, 700, z) }, H = { ...N, ...px, t, yaw: D ? 6 : lerp(26, 12, rp(t, x.t0, x.t0 + .7)), pitch: -2, roll: lerp(-7, 0, rp(t, x.t0, x.t0 + 1.2)), expr: D ? (gone > .5 ? "terror" : "hopeful") : "hopeful", look: D ? [lerp(.3, 0, gone), lerp(0, -.95, gone)] : [K(t, [[x.t0, .1], [x.t0 + .45, .8], [x.t0 + 1.5, .5]]), .05], tear: 0,
     eye3: E3({ size: 1.12, open: op, lump, press, seam, look: [K(t, [[x.f0, .2], [x.f0 + .8, 0]]), lerp(0, .85, op)], ...sp, dead: op, veins: D ? lerp(.55, .85, x.fu) : .5 * rp(t, c.split21 + .8, c.split21 + 2.4), lid: D ? .5 : .1 }) };
-  const e0 = [px.x + 110, px.y - .1 * px.k]; if (D) H.hands = { R: { at: [lerp(900, e0[0] + 60, fe), lerp(1700, e0[1] - 40, fe) + 5 * Math.sin(t * 17) * fe], z: 1.3, pose: "point", to: "point", aim: [-.85, -.5, .1], palm: "away", pole: [.8, 1, .2] } };
-  s += person(H).svg; return push(s, x.fu, 1, 1.06, [460, 860]) + shade(.6, [480, 880, 480, 1160], dk());
+  const e0 = [px.x + 110, px.y - .1 * px.k]; if (D) H.hands = { R: { at: [1500, lerp(1950, 1560, fe)], z: .1, pose: "rest", over: false } };   // the elbow leaves the picture, the forearm comes back in (armIn)
+  s += person(H).svg; if (D) s += armIn({ who: "elenaN", from: [1240, 1560], to: [lerp(1200, e0[0] + 205, fe), lerp(1700, e0[1] + 92, fe) + 5 * Math.sin(t * 17) * fe], k: 640, pose: "point", ang: -142, side: -1, t }).svg;
+  return push(s, x.fu, 1, 1.06, [460, 860]) + shade(.6, [480, 880, 480, 1160], dk());
 };
 
 SH[22] = (t, x) => {

@@ -16,5 +16,7 @@ From the fresh viewer (stills + words, retold story and ending right), Gemini (3
 | 22 | Elena's hand seemed to touch Mama | it closes on air, clear gap |
 | 23 | plait ran into the baby's hair; two still holds | hair loose, empty hand reaches and falls, slow push to the eye |
 | 23 | "In a minute, Elena." sounded like another, higher person | another take (184 Hz, neighbours 180-200) |
+| 15A | after the render: collar and buttons jumped as her eyes open (Gemini, second listen) | the body stays, only the head turns |
+| 21D | after the render: her sleeve ended in a square patch | the elbow leaves the picture, the forearm comes back in |
 
 Left alone, meant: chair and crib uncovered by the fall; the crackle of the skin at 96-98 s.
