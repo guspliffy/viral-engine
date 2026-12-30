@@ -250,7 +250,7 @@ function wrinkles(env, W) {
   for (const g of [-1, 1]) {
     if (seenF(g * 40) < .06) continue; const cf = clamp(v + X.cheek * .5), ey = G.eyeN[0][1];
     if (cf > .2) s += W([[g * 47, ey - .012], [g * 53, ey - .026], [g * 58, ey - .046]], .75 * cf + .2, cf) + W([[g * 47.5, ey + .012], [g * 54, ey + .014], [g * 60, ey + .006]], .75 * cf + .2, cf) + (cf > .5 ? W([[g * 46, ey + .034], [g * 52, ey + .05], [g * 58, ey + .054]], .7 * cf, cf) : "");
-    const nl = c.who === "bride" || c.young ? 0 : clamp(v * .95 + X.cheek * .55 + (X.ms > .4 ? .25 * X.ms : 0)); if (nl > .12) s += W([[g * 12, .158], [g * 20, .205], [g * 27, .27], [g * 27, .335]], .5 + .75 * nl, clamp(nl * 1.4));   // from the nose to the corner of the mouth
+    const nl = c.who === "bride" || c.smooth || c.young ? 0 : clamp(v * .95 + X.cheek * .55 + (X.ms > .4 ? .25 * X.ms : 0)); if (nl > .12) s += W([[g * 12, .158], [g * 20, .205], [g * 27, .27], [g * 27, .335]], .5 + .75 * nl, clamp(nl * 1.4));   // from the nose to the corner of the mouth
     if (v > .6) s += W([[g * 40, .15], [g * 45, .22], [g * 42, .3]], .9 * v, .75 * sm(.55, 1, v)) + W([[g * 17, .37], [g * 20, .41], [g * 18, .45]], .8 * v, .7 * sm(.55, 1, v)) + W([[g * 52, .2], [g * 55, .26], [g * 51, .33]], .7 * v, .6 * sm(.6, 1, v));
   }
   if (c.who === "friar") s += W([[-5, -.17], [-6, -.13], [-4, -.1]], .8, .8) + W([[5, -.17], [6, -.13], [4, -.1]], .8, .8);

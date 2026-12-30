@@ -1,0 +1,163 @@
+{
+"_about": "voice run 2: the new ending (Jonny 30 Dec, ending A): L8<take><line>",
+"voices": {
+"N": {
+"cast": "narrator"
+},
+"S": {
+"cast": "girl"
+},
+"O": {
+"cast": "grandma"
+},
+"Q": {
+"cast": "dark-woman"
+},
+"D": {
+"cast": "grandpa"
+},
+"I": {
+"cast": "woman"
+},
+"G": {
+"cast": "little-girl"
+},
+"W": {
+"cast": "young-woman"
+}
+},
+"lines": [
+[
+"L8025",
+"N",
+"For years, nobody came to take her home. So the dwarfs carried her.",
+""
+],
+[
+"L8125",
+"N",
+"For years, nobody came to take her home. So the dwarfs carried her.",
+""
+],
+[
+"L8225",
+"N",
+"For years, nobody came to take her home. So the dwarfs carried her.",
+""
+],
+[
+"L8031",
+"N",
+"One of them stumbled, and the apple fell out of her throat.",
+""
+],
+[
+"L8131",
+"N",
+"One of them stumbled, and the apple fell out of her throat.",
+""
+],
+[
+"L8231",
+"N",
+"One of them stumbled, and the apple fell out of her throat.",
+""
+],
+[
+"L8032",
+"N",
+"This time, Mama let her killer in.",
+""
+],
+[
+"L8132",
+"N",
+"This time, Mama let her killer in.",
+""
+],
+[
+"L8232",
+"N",
+"This time, Mama let her killer in.",
+""
+],
+[
+"L8033",
+"W",
+"You said I could come home.",
+""
+],
+[
+"L8133",
+"W",
+"You said I could come home.",
+""
+],
+[
+"L8233",
+"W",
+"You said I could come home.",
+""
+],
+[
+"L8333",
+"W",
+"You said I could come home.",
+""
+],
+[
+"L8026",
+"W",
+"Put these shoes on, Mama.",
+""
+],
+[
+"L8126",
+"W",
+"Put these shoes on, Mama.",
+""
+],
+[
+"L8226",
+"W",
+"Put these shoes on, Mama.",
+""
+],
+[
+"L8027",
+"N",
+"In the first version, from 1812, it was her own mother. She danced in those shoes until she died.",
+""
+],
+[
+"L8127",
+"N",
+"In the first version, from 1812, it was her own mother. She danced in those shoes until she died.",
+""
+],
+[
+"L8227",
+"N",
+"In the first version, from 1812, it was her own mother. She danced in those shoes until she died.",
+""
+],
+[
+"L8034",
+"N",
+"Now the castle was Snow White's. And so was the mirror.",
+""
+],
+[
+"L8134",
+"N",
+"Now the castle was Snow White's. And so was the mirror.",
+""
+],
+[
+"L8234",
+"N",
+"Now the castle was Snow White's. And so was the mirror.",
+""
+]
+]
+}
