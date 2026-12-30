@@ -28,4 +28,4 @@ intended S33 ARM_LONG * a man of water, long arms (look sheet)
 intended S32 ARM_RATIO * water arm, bends where it likes
 intended S32 ARM_SHORT * the first moment of the reach, seen from the front
 intended S32 ELBOW_UP * he reaches down on her from above
-intended S33 ARM_RATIO * water arm
+intended S33 ARM_RATIO * water arm, bends where it likes

@@ -21,7 +21,8 @@ function s2(t, x) {
   const c = [-520, 900, 1.62], g = at(c, [-404, 520]), H = P.hand(700, 1500, 128, 3.3, "rest", { mitten: true }), sl = limb([[1300, 1880], [1010, 1740], [760, 1560]], [[0, 170], [1, 150]], { S: five("coat"), side: 1, w: 13, step: 14, cap: 0 });
   const so = Array.from({ length: 70 }, (_, i) => { const u = (t * .7 + hash(i * 3)) % 1; return `<ellipse cx="${R1(g[0] - 14 + 26 * hash(i * 7) - 120 * u * hash(i))}" cy="${R1(g[1] + 1130 * u * u)}" rx="${R1(3 + 6 * hash(i))}" ry="${R1(4 + 8 * hash(i))}" fill="#0d0b0e"/>`; }).join(""), prints = [0, 1, 2].map((i) => { const q = at(c, [-560 + 62 * i, 1258 + 22 * (i % 2)]); return soft(`<ellipse cx="${R1(q[0])}" cy="${R1(q[1])}" rx="86" ry="22" fill="#0d0b0e" opacity=".75"/>`, 5); }).join("");
   // the door she points at opens on the word "soot": he already stands there (she does not look round)
-  const op = go(t, x.cue.open2, .75), stp = go(t, x.cue.open2 + .1, 1.1), over = op > .01 ? glow(-540, 850, 300, "#4f86d8", .7) + M.coal({ x: -505, y: lerp(1300, 1262, stp), k: 122, t, turn: .25, bow: .35 }).svg + `<rect x="-700" y="500" width="300" height="740" fill="#050a18" opacity=".42"/>` : "";
+  const op = go(t, x.cue.open2, .75), stp = go(t, x.cue.open2 + .1, 1.1), over = op > .01 ? glow(-540, 850, 300, "#4f86d8", .7) + M.coal({ x: -505, y: lerp(1300, 1262, stp), k: 122, t, turn: .25, bow: .35 }).svg + `<rect x="-700" y="500" width="300" height="740" fill="#050a18" opacity=".3"/>` : "";
+  const hl = globalThis.__HEADLOG?.at(-1); if (op > .01 && hl?.owner === "coal") { hl.o = at(c, [0, 0]); hl.k = c[2]; }   // he is drawn in the room's own places
   return mv(x, [540, 960, 1.0], [500, 930, 1.14], bg(t, c, { front: .76 * op, stairs: S.stairs(t, { over }) }, { x: 1100, y: 1300, r: 1700, dark: .3 }) + (op < .02 ? so : "") + prints + soft(sl.ink + sl.body, 1.5) + H.ink + H.body + W.drop(622, 1712, t, { s: 1.9, per: .9 }));
 }
 // the hot hand, very big: which = apron (3), wrist (14)
