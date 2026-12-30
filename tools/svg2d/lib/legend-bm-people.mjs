@@ -2,7 +2,7 @@
 // ============================== USAGE ==============================
 //   person({ who, x, y, k, yaw, t, pose, hands, expr, .. }) -> { front, hands, svg, at, miss }      who: josie girl bro man mama gran maid bride groom.   x, y = middle of the head, k = px per head height. Draw front, then what lies between body and arms, then hands.
 //   pose: stand | walk (step) | sit | kneel (low 0..1) | cross (ankles crossed) | brace (one foot far forward)      yaw, headYaw (ABSOLUTE; left out = the body's), turn, roll, pitch, bow (forward), lean, legs false
-//   hands: { L, R } = SCREEN side: { at: [x, y] px  or  p: [x, y] head heights from the head, z (toward us), pose, aim, palm "us" | "away" | "up" | "down", view, over false, held(p, k), scale } | { free: true }
+//   hands: { L, R } = SCREEN side: { at: [x, y] px  or  p: [x, y] head heights from the head, z (toward us), pose, aim, palm "us" | "away" | "up" | "down", view, over false, held(p, k), scale } | { free: true } = hangs down by itself | { none: true } = not drawn
 //   her: { flame, rot, near } = it is SHE who wears this face (bm-heads.mjs): flames, blooms, black fingertips      plaitZ, veil, wetU: head options      lamp: { m, to, a } = in another light
 // ===================================================================
 import * as BL from "./legend-bm-look.mjs";
@@ -34,9 +34,9 @@ function dress(st, o, over = {}) {
 export function person(o) {
   if (o.lamp) { const { lamp, ...r } = o; return BL.tinted(lamp, () => person(r)); }
   const who = o.who, make = MAKE[who]; if (!make) throw new Error(`bm people: nobody called "${who}"`); const pose = o.pose ?? "stand", D = { ...(POSES[pose] ?? {}) }; if (!POSES[pose]) throw new Error(`bm people: no pose "${pose}"`);
-  let hands; if (o.hands) { hands = {}; for (const S in o.hands) { const h = o.hands[S]; if (!h) continue; if (h.free) { hands[S] = h; continue; } const at = h.at ?? [o.x + h.p[0] * o.k, o.y + h.p[1] * o.k]; hands[S] = { ...h, at, ...(h.pose ? { pose: LIKE[h.pose] ?? h.pose } : {}), ...(h.to ? { to: LIKE[h.to] ?? h.to } : {}), opts: { pose: h.pose, to: h.to, ...(h.view ? { view: h.view } : {}), scale: h.scale, more: h.more } }; } }
+  let hands; if (o.hands) { hands = {}; for (const S in o.hands) { const h = o.hands[S]; if (!h) continue; if (h.free) continue; if (h.none) { hands[S] = { free: true }; continue; } const at = h.at ?? [o.x + h.p[0] * o.k, o.y + h.p[1] * o.k]; hands[S] = { ...h, at, ...(h.pose ? { pose: LIKE[h.pose] ?? h.pose } : {}), ...(h.to ? { to: LIKE[h.to] ?? h.to } : {}), opts: { pose: h.pose, to: h.to, ...(h.view ? { view: h.view } : {}), scale: h.scale, more: h.more } }; } }
   if (D.swing && !hands) D.hands = () => ({});
-  const headOpts = {}; for (const q of ["plaitZ", "plaits", "her", "veil", "wetU"]) if (o[q] !== undefined) headOpts[q] = o[q];
+  const headOpts = {}; for (const q of ["plaitZ", "plaits", "her", "veil", "wetU", "wink"]) if (o[q] !== undefined) headOpts[q] = o[q];
   const z = { ...o, who, poseDef: D, make, makeOpts: {}, headOpts, hold: holdOf(o.expr), dress, hands, seed: o.seed ?? SEED[who] ?? 3, bob: 0, idle: o.idle ?? 1, drape: "none" };
   const r = BP.person(z), cut = "<g class='-'/>", ov = r.at.over ?? ""; delete r.at.over; const all = short(thrift(r.front + ov + cut + r.hands)), i = all.indexOf(cut), front = all.slice(0, i), hnd = all.slice(i + cut.length); return { front, hands: hnd, svg: front + hnd, at: r.at, miss: r.miss };
 }

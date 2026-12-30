@@ -6,7 +6,7 @@
 //   x, y = head centre (px), k = px per head height (crown to chin). yaw + = faces screen right, -90..90 and 130..180 from behind. pitch + = looks down (-26..26). roll + = clockwise (loose hair keeps hanging down).
 //   expr: a name | { from, to, u } (a blend: ALWAYS for a change) | { name, ...fields of B0 }.  Everybody may use every name; made for:
 //     caterina run listen shock plead fierce tender tired dread tempted | bride kind | matteo happy refuse lost sees asleep sleepTalk pain | friar urgent despair resigned | baker bliss | young warm | all calm
-//   look [x, y] SCREEN directions -1..1; talk 0..1 opens the mouth of every expression; blink 0..1; tear 0..1 (.3 stands in the eye, from .8 on drop after drop)
+//   wink 0..1 shuts one eye only.  look [x, y] SCREEN directions -1..1; talk 0..1 opens the mouth of every expression; blink 0..1; tear 0..1 (.3 stands in the eye, from .8 on drop after drop)
 //   caterina: wet 0..1 (drops that run, hair stuck to the face), undone 0..1 (at home: plaits loosened)
 //   bride: dark 0..1 = face black in shadow, only the smile; hairLen, veilLen = how far hair and veil fall, hh under the head centre (1.75, 2.4; 0 = none); veil: false, flowers: false
 //   matteo: age 0..1 (BP.STATE.ageWhat; -0.x is not used, "young" is his 24); white 0..1 = the hair whitens lock by lock from the brow over the crown to the back, behind a stroking hand.     friar, baker: white 0..1
@@ -168,7 +168,7 @@ export function head(o) {
 function tabS(T, f) { let i = 0; while (i < T.length - 2 && f > T[i + 1][0]) i++; const g = (j) => T[clamp(j, 0, T.length - 1)], [x0, y0] = g(i), [x1, y1] = g(i + 1), u = clamp((f - x0) / (x1 - x0)), m0 = i ? (y1 - g(i - 1)[1]) / (x1 - g(i - 1)[0]) * (x1 - x0) : (y1 - y0) * .5, m1 = (g(i + 2)[1] - y0) / ((g(i + 2)[0] - x0) || 1) * (x1 - x0), u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * y0 + (u3 - 2 * u2 + u) * m0 + (3 * u2 - 2 * u3) * y1 + (u3 - u2) * m1; }
 // ---------- the eye: a long almond, a heavy upper lid that runs out in a wing, a big dark iris
 function eye([cx, cy, w, h, pr], side, env) {
-  const { Pf, k, C, c, li, small, big, X, G, lt, look, blink } = env, B = blink, wm = c.woman, up = h * .5 * X.open * (1 - .12 * c.old * (wm ? .7 : 1)) * (c.wide ? 1.12 : 1), lo = h * .44 * (1 - X.low), dr = .02 * (c.droop ?? 0), q = (u, v) => [cx + side * u * w, cy + v + (u > .1 ? dr * (u - .1) * 1.6 : 0)], tilt = wm ? -.014 : -.005, base = (u) => tilt * u;
+  const { Pf, k, C, c, li, small, big, X, G, lt, look, blink } = env, B = Math.max(blink, side > 0 ? env.o.wink ?? 0 : 0), wm = c.woman, up = h * .5 * X.open * (1 - .12 * c.old * (wm ? .7 : 1)) * (c.wide ? 1.12 : 1), lo = h * .44 * (1 - X.low), dr = .02 * (c.droop ?? 0), q = (u, v) => [cx + side * u * w, cy + v + (u > .1 ? dr * (u - .1) * 1.6 : 0)], tilt = wm ? -.014 : -.005, base = (u) => tilt * u;
   const U = [[-.5 + .05 * pr, .012], [-.36, -.62 - pr * .2], [-.1, -1.0], [.18, -.96], [.38, -.55], [.5, 0]], L = [[.5, 0], [.3, .62], [0, .98], [-.3, .74 + pr * .1], [-.5 + .05 * pr, .012]], dip = Math.max(h, .09), close = (u) => base(u) + dip * .3 * (1 - 4 * u * u);
   const Up = U.map(([u, v]) => q(u, lerp(base(u) + v * up, close(u), B))), Lo = L.map(([u, v]) => q(u, lerp(base(u) + v * lo, close(u), B * .92))); let s = "";
   const lid = U.slice().reverse().map(([u, v]) => q(u, base(u) + v * h * .56 * 1.18 - .012 * (1 - 4 * u * u) - .006)); s += fillP(curve(Up.concat(lid).map(Pf), [0, 5, 6, 11]), mix(C.f, C.s, wm ? .38 : .3), .9);   // the lid between lash and fold
