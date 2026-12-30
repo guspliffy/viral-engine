@@ -5,7 +5,7 @@ import json, os, wave, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../..")
 SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-legend/hanako/vo"; OUT = ROOT + "/out/legend-hn/vo"; os.makedirs(OUT, exist_ok=True)
-GAP = {"L10": [.55, .5], "L11": [.4], "L12": [.4, .22, .25, .45], "L13": [.45], "L15": [.5], "L16": [.45], "L20": [.35], "L24": [1.0]}
+GAP = {"L09": [.32], "L10": [.55, .5], "L11": [.4], "L12": [.4, .22, .25, .45], "L13": [.45], "L15": [.5], "L16": [.45], "L20": [.35], "L24": [1.0]}
 # shot: (n, view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, d) | ("line", line, d) | ("after", line, s) | ("end", line, n, d))])
 S = [
  (1, "HANGS", "gold", 2.0, .35, [("L01", .1)], [("A", 0), ("B", ("word", "L01", 3, .05))]),
@@ -15,7 +15,7 @@ S = [
  (5, "BLURTS", "gold", 1.6, .4, [("L05", .2)], [("A", 0)]),
  (6, "HIDING", "gold", 3.8, 1.0, [("L06", 1.0)], [("A", 0), ("B", .95), ("C", ("after", "L06", -.35))]),
  (7, "ANDYOU", "teal", 2.6, .8, [("L07", .45)], [("A", 0), ("B", ("word", "L07", 2, .1))]),
- (8, "KEY", "teal", 5.6, .55, [("L08", .35), ("L09", .5)], [("A", 0), ("B", ("line", "L09", -.3)), ("C", ("word", "L09", 4, -.05))]),
+ (8, "KEY", "teal", 5.6, .4, [("L08", .35), ("L09", .5)], [("A", 0), ("B", ("line", "L09", -.3)), ("C", ("word", "L09", 4, -.05)), ("D", ("word", "L09", 8, -.1))]),
  (9, "CLOCK", "teal", 5.6, .7, [("L10", .15)], [("A", 0), ("B", ("word", "L10", 4, .0)), ("C", ("word", "L10", 8, -.1)), ("D", ("word", "L10", 12, -.08)), ("E", ("word", "L10", 15, .7))]),
  (10, "QUIET", "teal", 4.4, .8, [("L11", .55)], [("A", 0), ("B", ("word", "L11", 2, -.25)), ("C", ("word", "L11", 5, -.05))]),
  (11, "FORGOT", "teal", 8.0, .55, [("L12", .3)], [("A", 0), ("B", ("word", "L12", 5, -.1)), ("C", ("word", "L12", 13, -.1)), ("D", ("word", "L12", 17, -.08))]),
