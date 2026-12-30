@@ -1,0 +1,4 @@
+{
+ "_": "take per line: qa/voicenatural.py + even pitch per voice + recogniser, 30 Dec 2026. [take, n] = the line starts at word n of a longer sentence. L18: the voice hums into the M, his hand is on her mouth.",
+ "L01": "L301", "L02": "L302", "L03": "L303", "L04": "L304", "L05": "L105", "L06": "L306", "L07": "L307", "L08": "L408", "L09": "L109", "L10": "L310", "L11": "L311", "L12": "L212", "L13": "L213", "L14": "L314", "L15": "L115", "L16": "L216", "L17": "L117", "L18": "L118", "L19": "L119", "L20": "L320", "L21": "L121", "L22": "L122", "L23": "L223", "L24": ["L824", 5], "L25": "L225", "L26": "L126", "L27": "L227", "L28": "L328", "L29": "L301"
+}
