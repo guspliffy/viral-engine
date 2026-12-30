@@ -1,0 +1,11 @@
+import * as EL from "../../../../../tools/svg2d/lib/legend-ee-look.mjs"; import { head } from "../../../../../tools/svg2d/lib/folklore/cast/ee-heads.mjs"; import { snap } from "./snap.mjs";
+const [out, mood = "gold", set = "all"] = process.argv.slice(2), stage = { 2: { open: .55, look: [.6, .2], veins: .8, lid: .6 }, 3: { open: .85, look: [-.5, .3], veins: 1, lid: .9 }, 4: { open: 1, look: [0, .4], veins: 1, lid: 1, size: 1.06 } };
+const L = { all: [
+  { who: "elena", yaw: -24, expr: "adore", look: [-.4, .6] }, { who: "elena", yaw: 30, expr: "terror", look: [.4, .3] }, { who: "elena", hair: "night", yaw: 0, expr: "confess", talk: .6 }, { who: "elena", hair: "night", yaw: -20, roll: -14, expr: "heavy", lids: [.7, .7], eye3: { ...stage[4], size: 1.12 } },
+  { who: "mama", yaw: 28, expr: "warm", undone: .1, pitch: 6 }, { who: "mama", yaw: -30, expr: "beg", undone: .6 }, { who: "mama", yaw: -28, expr: "tender", undone: .95 }, { who: "gran", yaw: -26, expr: "grim" },
+  { who: "g1", yaw: 24, expr: "warm" }, { who: "g2", yaw: -26, expr: "warm" }, { who: "g3", yaw: 26, expr: "warm" }, { who: "mama", yaw: 0, expr: "mirrorMama", fresh: 1, undone: 0 } ],
+  baby: [ { expr: "coo", yaw: -18, eye3: { lump: { x: 0, y: 0, r: 44, a: 1 } } }, { expr: "coo", yaw: 0, eye3: { lump: { x: 0, y: 0, r: 52, a: .7 }, press: 1, seam: .7 } }, { expr: "wail", yaw: 14, roll: 20, eye3: { open: .34, a: .8, look: [.5, 0] } }, { expr: "sick", lids: .5, yaw: -24, roll: -60, eye3: stage[2] },
+    { expr: "sick", lids: .68, yaw: 20, roll: 12, eye3: stage[3] }, { expr: "sick", lids: .85, yaw: 0, eye3: { ...stage[4], speak: 1, talk: .4 } }, { expr: "milk", teeth: 1, lids: [1, .6], yaw: 22, eye3: stage[4] }, { expr: "sick", lids: .9, yaw: 40, pitch: 8, eye3: { ...stage[4], blink: .98 } },
+    { expr: "wail", yaw: -10, eye3: { open: .5, squeeze: .8, veins: .5, lid: .4 } }, { expr: "coo", yaw: 30 }, { expr: "peep", yaw: -40 }, { expr: "asleep", yaw: 70, roll: 20 } ].map((q) => ({ who: "baby", ...q })) }[set];
+let o = ""; EL.resetIds(); EL.mood(mood); L.forEach((q, i) => { const h = head({ x: 250 + (i % 4) * 500, y: 290 + Math.floor(i / 4) * 560, k: 330, t: 1, ...q }); o += h.back + h.front; });
+await snap([{ svg: `<rect width="2000" height="1700" fill="${EL.R.wO}"/>` + o + EL.defs() }], out, { w: 1500, crop: [0, 0, 2000, 1700] });
