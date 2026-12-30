@@ -1,26 +1,25 @@
 # Looked at on sheets every 0.3-0.5 s and enlarged at each moment below (Opus 5.6, 30 Dec 2026)
-intended * ARM_SHORT lucia the children have big heads like the painted keys: arms of 1.5 head heights are their build
-intended * ARM_SHORT mama same house build, 1.89 of 1.9
 intended S02 WRIST_BEND lucia.L she holds the boy's arm: elbow down, forearm comes at us, cuff and hand read as one
-intended S04 WRIST_BEND lucia.R she holds Mateo back with a flat hand, elbow at her side
-intended S05 WRIST_BEND lucia.L her hand is on her hip, only the back of it shows
 intended S05 WRIST_BEND mateo.R his arm hangs in her grip, hand down
-intended S07 WRIST_BEND lucia.R her hand lies on Mateo behind her, elbow at the lower edge
 intended S07 WRIST_BEND lucia.L she sits, hands on her knees, forearm comes at us
 intended S07 WRIST_BEND mateo.* he sits, hands on his knees, forearm comes at us
 intended S07 WRIST_BEND boy.R he sits, hands on his knees, forearm comes at us
 intended S08 WRIST_BEND mama.R she holds the jacket against her chest with a bent wrist
-intended S13 WRIST_BEND mateo.R he pulls at her sweater, fist closed on the wool
 intended S15 HAND_IN_FACE lucia.R her hand is over his mouth, that is the picture
 intended S16 HAND_IN_FACE lucia.R her hand is over his mouth, that is the picture
 intended S20 ARM_POP lucia.* cut to her leaping up, both arms thrown up in three frames
 intended S20 HAND_POP lucia.* cut to her leaping up, both arms thrown up in three frames
 intended S20 HAND_IN_FACE lucia.L Mateo stands behind her raised hand for three frames
 intended S20 HAND_IN_FACE boy.R he covers his ears
-intended S22 ARM_POP lucia.L she snatches the jacket up
-intended S22 HAND_POP lucia.L she snatches the jacket up
-intended S24 WRIST_BEND lucia.L she holds Mateo's arm, forearm comes at us
-intended S06 ARM_POP boy.L he lifts his arm from his side to point up in 0.3 s
 intended S06 WRIST_BEND boy.L first frames of the same lift, the finger leads
 intended S19 HAND_IN_FACE lucia.R she takes her hand off his mouth, the fingers start on his lips
 intended S11 WRIST_BEND lucia.L she grips his arm close to her own elbow, the short forearm lies behind the cuff; looked at 640 px, hand and cuff in one line
+# Second cut, looked at 30 Dec 2026 at every moment below, enlarged
+intended * ARM_SHORT lucia.* the children have big heads like the painted keys: arms of 1.5 head heights are their build
+intended * ARM_SHORT mama.* same house build, 1.85-1.9 of 1.9
+intended S06 ELBOW_FLIP boy.L first frames: he lifts his arm to point up at her feet, elbow swings out once
+intended S20 ARM_POP boy.* cut to him clapping both hands over his ears
+intended S20 HAND_POP boy.* cut to him clapping both hands over his ears
+intended S25 WRIST_BEND lucia.L she holds Mateo's arm, 82 of 80 degrees, hand and cuff read as one
+intended S28 FOOT_UP mateo.* seen from behind, walking away through the water, the heel lifts at each step
+intended S29 ARM_SHORT boy.L his arm swings towards us while he walks, only his legs are the picture
