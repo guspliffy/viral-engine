@@ -92,13 +92,13 @@ export function pelt(P, r, o = {}) { const c = o.c ?? furC(), lw = o.lw ?? 5, d0
 // the arm of the coat: from the wrist back along dir (deg, away from the hand)
 export function sleeve(o) {
   const { h } = o, k = h.k, a = (o.dir ?? h.ang + 180) * D, w0 = (o.w ?? .2) * k, L = (o.len ?? 1.2) * k, p0 = h.at.wrist, ux = Math.cos(a), uy = Math.sin(a), nx = -uy, ny = ux, q = (u, v) => [p0[0] + ux * u * k + nx * v * k, p0[1] + uy * u * k + ny * v * k], sg = ny < 0 ? 1 : -1 /* sg*v up */, lw = h.lw, c = { f: M.coat, s: M.coatS, l: M.coatL }, w = w0 / k, l = L / k, up = (u, v) => q(u, v * sg);
-  const bow = o.bow ?? 0, body = [up(.16, w * 1.12), up(.45, w * 1.32 + bow), up(l * .7, w * 1.5 + bow), up(l, w * 1.6), up(l, -w * 1.75), up(l * .6, -w * 1.72 + bow), up(.4, -w * 1.5 + bow), up(.16, -w * 1.22)], d = curve(body, [0, 3, 4, 7]);
+  const bow = o.bow ?? 0, body = [up(.16, w * 1.12), up(.45, w * 1.32 + bow), up(l * .7, w * 1.55 + bow), up(l * .94, w * 1.3), up(l + w * .7, w * .2), up(l * .96, -w * 1.2), up(l * .6, -w * 1.72 + bow), up(.4, -w * 1.5 + bow), up(.16, -w * 1.22)], cf = o.cuff ?? .78, d = curve(body, [0, 8]);
   const fold = (L0, ww, col, al) => tap(L0.map(([u, v]) => up(u, v * w)), ww * k, col, al);
   let s = inkd(d, lw) + area(d, c.f) + clipTo(d, brush([up(.1, -w * 1.25), up(.5, -w * 1.2), up(l, -w * 1.3)], [w * k * .9, w * k * 1.1, w * k * 1.3], c.s, .85) + fold([[.2, .9], [.5, 1.0], [l * .9, 1.15]], .03, c.l, .75) + [[.36, .9, .5, -.4, .44, -1.2], [.62, 1.2, .74, 0, .66, -1.1], [.92, 1.2, 1.04, .1, .98, -1]].map(([u0, v0, u1, v1, u2, v2]) => fold([[u0, v0], [u1, v1], [u2, v2]], .026, c.s, .95) + fold([[u0 + .04, v0], [u1 + .035, v1], [u2 + .03, v2 * .4]], .011, c.l, .7)).join(""));
   if (o.shirt) return { under: s, over: "", svg: s + h.svg };
   // linen that looks out, then the fur
   const li = curve([up(-.005, w * .74), up(.1, w * .86), up(.1, -w * .9), up(-.005, -w * .78), up(.018, 0)], [0, 1, 2, 3]); s = s + inkd(li, lw * .9) + area(li, M.lin) + clipTo(li, tap([up(.02, -w * .5), up(.06, -w * .55), up(.1, -w * .5)], .05 * k, M.linS));
-  const F = [[-.02, .98], [-.035, .45], [-.03, -.1], [-.035, -.62], [-.02, -1.12], [.1, -1.46], [.25, -1.5], [.36, -1.2], [.375, -.5], [.37, .2], [.355, .95], [.25, 1.34], [.09, 1.3]].map(([u, v]) => up(u, v * w));
+  const F = [[-.02, .98], [-.035, .45], [-.03, -.1], [-.035, -.62], [-.02, -1.12], [.1, -1.46], [.25, -1.5], [.36, -1.2], [.375, -.5], [.37, .2], [.355, .95], [.25, 1.34], [.09, 1.3]].map(([u, v]) => up(u * cf, v * w));
   const P2 = pelt(F, .042 * k, { n: 54, hairs: 110, seed: 4, lw, t: o.t, flow: [-ux * .6 + .1, .9], shade: curve([up(.0, -w * .55), up(.2, -w * .5), up(.42, -w * .6), up(.42, -w * 1.7), up(.0, -w * 1.6)], []) });
   return { under: s, over: P2, svg: s + h.svg + P2 };
 }

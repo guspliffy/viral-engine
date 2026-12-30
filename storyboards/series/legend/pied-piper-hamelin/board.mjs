@@ -1,4 +1,4 @@
-// The Pied Piper (new film), board core (30 Dec 2026), from Snow White's. Times are 1x board seconds (timing.json; posted = 1x / 1.08).
+// The Pied Piper of Hamelin, board core (30 Dec 2026), from Snow White's. Times are 1x board seconds (timing.json; posted = 1x / 1.08).
 // draw(shot, t, x) of the four scene libs draws and moves every shot. Kit x = { shot, t0, t1, d, s (seconds since the shot's start), framing, f0, f1, talk(id, t), word(id, n), voEnd(id), LINE, cue }.
 // The board does resetIds, mood, vignette, grain, captions. The film ends on its last picture, never on black.
 import { readFileSync, existsSync } from "node:fs";
@@ -8,14 +8,14 @@ import { align, phrases, captionSvg, capGroups } from "../../../../tools/svg2d/l
 export const W = 1080, H = 1920, FPS = 30;
 // The farm has no Inter: without this the captions fall back to a serif face and the page gets a black line on top.
 export const HEAD = `<style>@font-face { font-family: Inter; font-weight: 900; src: url(data:font/otf;base64,${readFileSync("assets/fonts/Inter-Black.otf").toString("base64")}); }</style>`;
-const DIR = "storyboards/series/legend/pied-piper-2";
+const DIR = "storyboards/series/legend/pied-piper-hamelin";
 const TIM = JSON.parse(readFileSync(`${DIR}/timing.json`, "utf8")), SPEC = JSON.parse(readFileSync(`${DIR}/lines.json`, "utf8"));
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
-const BREAKS = { L01: "Hold my feet,|Mama.|They want|to go back.", L02: "I've got you.|I won't let go.", L03: "The town|never paid|the Pied Piper.|So he took|every child.|Only Lena|came home.", L04: "His tune|is still|in my head.|It starts|with one toe,|tapping.", L05: "Then both feet.|Then they|dance you|into the hill.", L06: "The first night,|Mama tied|Lena's feet|to the bed.|By morning,|the bed stood|at the door.", L07: "The second night,|the Piper stood|outside|their window.", L08: "I'll pay you!|Just leave her!", L09: "You're paying|already.", L10: "Mama?|What are you|humming?", L11: "Was I humming?", L12: "He only|let me go|so I'd sing it|to you.", L13: "Did you?", L14: "Only|in my sleep.", L15: "Then we|must run!|We must...|It's only|a little tune,|my darling.", L16: "The third night,|Lena's feet|ran for the door.|So Mama|picked her up.|Feet can't run|on air.", L17: "They've stopped,|Mama!|They've stopped!", L18: "You see?|I won't let go.", L19: "Lena looked over|Mama's shoulder.|Their house|was getting|smaller.", L20: "Please|stop walking.", L21: "I'm not walking,|my darling.", L22: "Mama?|Who is holding|your feet?" };
+const BREAKS = { L01: "Hold my hand,|Papa!|He's pulling me!", L02: "But Papa|couldn't close|his fingers.|No grown-up|in town|could move.", L03: "When the|Pied Piper plays,|parents|turn to wood.|And children|dance.", L04: "He can't|take me|if you hold me,|Papa.|You just have|to hold me!", L05: "The piper|had drowned|every rat|in town,|for a thousand|coins.|Papa was|the mayor.|He paid him|one.", L06: "Papa,|will you hold|my hand?", L07: "Later, Lena.|I'm counting.", L08: "Pay him, Papa!|Please!", L09: "He'd have given|everything now.|But he couldn't|open his mouth.", L10: "Come on, Lena!|My mama's|calling us!", L11: "It sounds|like you, Papa.|Only nicer.", L12: "I'll tie|my ribbon|to your fingers.|Now you're|holding me.", L13: "The ribbon held.|A hundred and|twenty-nine children|danced|past them.|Then the music|stopped.", L14: "Is it over,|Papa?", L15: "The piper|had counted them.|One was|missing.", L16: "You can't|have me.|Papa's|holding me.", L17: "Is he?", L18: "And then|Papa's little finger|moved.", L19: "Papa!|You can do it!", L20: "I brought|your coin|back.", L21: "And Papa's hand|did what|it always did.|It closed|around|the coin.", L22: "The hill|at Hamelin|opened for|a hundred and|thirty children.|And only then|could Papa run.", L23: "Lena!|Take my hand!", L24: "Later, Papa." };
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
 for (const [id, who, text] of rows) {
@@ -55,17 +55,18 @@ import * as SA from "../../../../tools/svg2d/lib/legend-ph-scene-a.mjs";   // li
 import * as SB from "../../../../tools/svg2d/lib/legend-ph-scene-b.mjs";
 import * as SC from "../../../../tools/svg2d/lib/legend-ph-scene-c.mjs";
 import * as SD from "../../../../tools/svg2d/lib/legend-ph-scene-d.mjs";
+import * as SE from "../../../../tools/svg2d/lib/legend-ph-scene-e.mjs";
 const DRAW = {};
-for (const m of [SA, SB, SC, SD]) for (const n of m.HAS) DRAW[n] = (t, x) => m.draw(n, t, x);
+for (const m of [SA, SB, SC, SD, SE]) for (const n of m.HAS) DRAW[n] = (t, x) => m.draw(n, t, x);
 const SH = Object.fromEntries(TIM.shots.map((s) => [s.shot, s]));
 const ALL = TIM.shots.map((s, i) => ({ id: "S" + String(s.shot).padStart(2, "0"), n: s.shot, at: s.t0, end: i === TIM.shots.length - 1 ? TIM.end : s.t1 }));
 export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
 function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.end + 1e-9) s = q; return s ?? ALL[ALL.length - 1]; }
 
 // ---------------------------------------------------------------- captions (band y 150-420; CAPY per shot, default 285)
-const CAPY = { 19: 175 };   // default 285
-const CAPX = { 20: -215 };   // picture 20: beside the piper's face, not over it
-const KEY = /^(feet|back|let|go|piper|child|lena|tune|toe|tapping|dance|hill|tied|bed|door|window|pay|paying|leave|already|humming|sing|sleep|run|little|darling|air|stopped|shoulder|smaller|stop|walking|holding)\W*$/i;
+const CAPY = {};   // default 285
+const CAPX = {};
+const KEY = /^(hold|holding|hand|fingers|pulling|move|wood|dance|take|drowned|rat|thousand|coins|coin|one|later|counting|pay|mouth|mama's|nicer|ribbon|stopped|over|missing|finger|moved|back|closed|hill|run)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc23c", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
 const capX = (n, svg) => (CAPX[n] ? `<g transform="translate(${CAPX[n]},0)">${svg}</g>` : svg);
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
@@ -84,7 +85,7 @@ export const CUTS = TIM.shots.flatMap((q) => (q.framings ?? []).slice(1).map((f)
 export const CUE = TIM.cues;
 export const SUBS = { on: true };
 
-const MOODF = { "7B": "dawn" };
+const MOODF = { "5A": "gold", "5D": "room", "5E": "room", "18C": "gold" };
 const moodFor = (s, t, f) => { const m = MOODF[s.n + (f ?? "")] ?? SH[s.n].mood; return [m, m, 0]; };
 export function kitAt(time) {
   const t = Math.min(time, DUR - 1e-6), s = shotAt(t), sh = SH[s.n];
