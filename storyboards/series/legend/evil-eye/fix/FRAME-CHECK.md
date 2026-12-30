@@ -18,5 +18,6 @@ From the fresh viewer (stills + words, retold story and ending right), Gemini (3
 | 23 | "In a minute, Elena." sounded like another, higher person | another take (184 Hz, neighbours 180-200) |
 | 15A | after the render: collar and buttons jumped as her eyes open (Gemini, second listen) | the body stays, only the head turns |
 | 21D | after the render: her sleeve ended in a square patch | the elbow leaves the picture, the forearm comes back in |
+| 1 | Jonny, 30 Dec: the eye must show itself right after "You're so beautiful" | tear at 1.0 s posted, wide open at 1.3 s; then Mama's call, Elena sees it, he screams |
 
 Left alone, meant: chair and crib uncovered by the fall; the crackle of the skin at 96-98 s.
