@@ -99,5 +99,5 @@ export function castOf(o) {
 }
 export const skinOf = (who) => castOf({ who }).tones;
 const HK = ["grey", "brown", "darkH", "blond", "redH", "black", "brownH"];
-// wood: hair and skin turned to carved lime wood for the time of this call
-export function head(o) { if (!o.wood) return BH.head({ seed: 3, ...o, cast: castOf(o), X: expression(o.expr) }); const keep = {}; for (const h of HK) for (const z of ["", "S", "L"]) { keep[h + z] = M[h + z]; M[h + z] = mix(M["wdH" + z], M[h + z], .1); } try { return BH.head({ seed: 3, blink: 0, ...o, cast: castOf(o), X: expression(o.expr) }); } finally { Object.assign(M, keep); } }
+// wood: the skin is lime wood, the hair dark walnut in the colour it had alive (Jonny, 30 Dec 2026: brown in one scene, blond in the next = another man)
+export function head(o) { if (!o.wood) return BH.head({ seed: 3, ...o, cast: castOf(o), X: expression(o.expr) }); const keep = {}; for (const h of HK) for (const z of ["", "S", "L"]) { keep[h + z] = M[h + z]; M[h + z] = mix(M["wdH" + z], M[h + z], .5); } try { return BH.head({ seed: 3, blink: 0, ...o, cast: castOf(o), X: expression(o.expr) }); } finally { Object.assign(M, keep); } }
