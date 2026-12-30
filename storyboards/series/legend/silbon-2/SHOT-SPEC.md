@@ -16,7 +16,7 @@ NEVER: what is in the sack (no bones, no hand, no foot); a mean look on the brot
 
 | shot | place, picture | who does what | camera / cuts |
 |---|---|---|---|
-| 1 | hut, open door behind Rosa (opening A, 30 Dec 22:17) | she listens; outside the door two endless legs, she does not see them | A |
+| 1 | hut, open door behind Rosa (opening A, 30 Dec 22:17) | "Don't turn around": she freezes, only her eyes move; outside the door two endless legs | A |
 | 2 | plain from below, tiny hut | he stands over the hut, head out of the picture | A, travelling out |
 | 3 | door / sack mouth right in front / dog | brother stoops in with the sack, smiles; holds the rim; the dog pulls his shirt | A, B, B2, C |
 | 4 | hammock, empty peg | she pulls at his arm; he looks down; she lays her hand in his | A, peg, face, B |

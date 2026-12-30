@@ -7,13 +7,13 @@ const wallShadow = (t, x0, y0, w, h, st0 = .2) => `<path d="${GI.shadowBody((u, 
 const inHam = (t, x, y, z) => { const c = H.corner(t, { sag: 46, wx: 440, swing: 5 * Math.sin(t * 1.4) }), f = c.at.feet, g = (s) => `<g transform="translate(${x} ${y}) scale(${z}) translate(${-f[0]} ${-f[1]})">${s}</g>`; return { back: g(c.hammockBack), front: g(c.hammockFront) }; };
 const inFront = (s, x) => { const id = LL.uid("ih"); return `<clipPath id="${id}"><rect x="-300" y="-200" width="${x + 300}" height="2400"/></clipPath><g clip-path="url(#${id})">${s}</g>`; };
 const F = {
-  // THE NEW OPENING (Jonny, 30 Dec 2026: "A: Legs outside the door"). 1: she says he sounds far away; right outside the door behind her stand two legs that are far too long
+  // THE NEW OPENING (Jonny, 30 Dec 2026: "A: Legs outside the door"). 1: "Don't turn around, little one." Right outside the door behind her stand two legs that are far too long. She only dares to move her eyes
   1(t, x) {
-    const u = x.fu, r = P_("rosa", 300, 1240, 500, t, { yaw: 14, headYaw: lerp(-10, 12, rp(t, x.at("L02") + .5, x.at("L02") + 1.3)), roll: -3 * rp(t, x.at("L02") + .5, x.at("L02") + 1.3), expr: "listens", look: [lerp(-.85, -.75, u), lerp(-.3, -.45, u)], legs: false, talk: x.talk("L02", t), hands: { L: { at: [190, 2050], z: .4, pose: "relax", aim: [0, 1, .1] }, R: { at: [420, 2050], z: .4, pose: "relax", aim: [0, 1, .1] } } });
+    const u = x.fu, pk = rp(t, .75, 1.15), r = P_("rosa", 300, 1240, 500, t, { yaw: 14, headYaw: lerp(-10, 2, pk), roll: -2 * pk, expr: LL.F("listens", "holdsBreath", rp(t, .55, .95)), look: [lerp(-.85, .95, pk), lerp(-.3, -.1, pk)], blink: 0, legs: false, hands: { L: { at: [190, 2050], z: .4, pose: "relax", aim: [0, 1, .1] }, R: { at: [420, 2050], z: .4, pose: "relax", aim: [0, 1, .1] } } });
     const g = GI.giant(878, 268 + 5 * Math.sin(t * 1.7), .8, { t, step: .06 + .05 * Math.sin(t * .9), apart: [-78, 66], sack: false });
     return push(cam(H.room(t, { lamp: [300, 1290, 100] }).all({ outside: g.svg }), [835, 720], 1.78), u, 1, 1.07, [700, 900]) + all(r);
   },
-  // 2: from outside. He stands over the hut; we never see his face. Nobody speaks, only the whistle
+  // 2: from outside. He stands over the hut; we never see his face. The whistle, and her voice from inside: "But he sounds so far away!"
   2(t, x) {
     const u = LL.ss(x.fu), g = GI.giant(560, 960, .95, { t, step: .1 + .05 * Math.sin(t * .8), apart: [-120, 96], purse: 1 });
     return cam(P.giantGround(t, { hut: true, hutAt: [500, 1800, 330] }).all({ giant: g.svg }), [540, lerp(1500, 1262, u)], lerp(1.72, 1.36, u));

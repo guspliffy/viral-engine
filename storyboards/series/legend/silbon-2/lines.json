@@ -1,8 +1,9 @@
 {
- "_about": "New El Silbón film, final text q of 30 Dec 2026 with opening A (Jonny, 30 Dec 22:17 Berlin: \"A: Legs outside the door\"): L02 is new and comes first, L01 lost its second sentence, L04 moved into the run (picture 9). Order = order in this list. Fourth field empty on purpose: style text spoils the voice. B = Rosa's big brother, 19, ALWAYS warm, never evil, never a monster voice: compare teen-boy with father and keep the warmer one that still sounds young. R = Rosa, 7. Say the name Sil-BON.",
+ "_about": "New El Silbón film, final text q of 30 Dec 2026 with opening A (Jonny, 30 Dec 22:17 Berlin: \"A: Legs outside the door\"): L00 is new and comes first (his second note, 31 Dec 00:17: the first line has to grab), L01 lost its second sentence, L04 moved into the run (picture 9). Order = order in this list. Fourth field empty on purpose: style text spoils the voice. B = Rosa's big brother, 19, ALWAYS warm, never evil, never a monster voice: compare teen-boy with father and keep the warmer one that still sounds young. R = Rosa, 7. Say the name Sil-BON.",
  "shot_of_line": {
+  "L00": 1,
   "L01": 3,
-  "L02": 1,
+  "L02": 2,
   "L03": 3,
   "L04": 9,
   "L05": 4,
@@ -41,9 +42,15 @@
  },
  "lines": [
   [
+   "L00",
+   "B",
+   "Don't turn around, little one.",
+   ""
+  ],
+  [
    "L02",
    "R",
-   "El Silbón sounds so far away.",
+   "But he sounds so far away!",
    ""
   ],
   [

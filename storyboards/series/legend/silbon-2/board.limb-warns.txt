@@ -18,4 +18,5 @@ intended S05 LEGLESS rosaUp her legs are drawn by the carry (over his shoulders,
 intended S07 LEGLESS bro#2 seen through the round mouth of the sack
 intended S17 FOOT_UP rosa.* she kneels up on her toes, feet under the dress
 intended S18 LEGLESS rosa#2 only her face in the hole of the sack
-intended S13 KNEE_BACK rosa.L she lies on her side, the knee is under the dress (exactly at the limit)
+intended S10 LEG_POP rosa.* she is thrown about in the sack
+intended S13 KNEE_BACK rosa.* she lies on her side, the knees are under the dress (exactly at the limit)
