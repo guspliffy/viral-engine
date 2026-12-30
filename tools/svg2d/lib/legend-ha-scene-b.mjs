@@ -1,5 +1,5 @@
 // Hachishakusama, pictures 13 to 25. Opus 5.6, 30 Dec 2026. draw(shot, t, x): x = the kit of board.mjs.
-import * as I from "./legend-ha-ink.mjs"; import * as TA from "./legend-ha-tall.mjs"; import * as SE from "./legend-ha-set.mjs"; import * as P from "./legend-ha-people.mjs"; import { mv, reach, veil, pulse, penArm } from "./legend-ha-stage.mjs"; import { room1, nearPost, lampUp, above, silh } from "./legend-ha-scene-a.mjs";
+import * as I from "./legend-ha-ink.mjs"; import * as TA from "./legend-ha-tall.mjs"; import * as SE from "./legend-ha-set.mjs"; import * as P from "./legend-ha-people.mjs"; import { mv, reach, veil, pulse, penArm } from "./legend-ha-stage.mjs"; import { room1, nearPost, lampUp, above, silh, pastGirl } from "./legend-ha-scene-a.mjs";
 const { K, lerp, clamp, ss, sm, T, sp, pl, fill, line, br, shp, soft, clip, hash, hit, INK, mix, cam } = I;
 const c = (h) => T(h, 2), p0 = (h) => T(h, 0);
 export const NEWL = 1246;   // the new last line: exactly at Haru's hair with bent knees
@@ -37,7 +37,7 @@ function s14(t, x) {
   if (x.framing === "A") { const cl = lerp(.98, .34, ss((t - x.cue.slide14) / 1.0)), G = P.gran({ x: lerp(300, 262, ss(x.fs)), y: 1672, k: 150, dir: 1, t, up: .1, armF: null, armN: { x: 470, y: 1500, pose: "flat", ang: -80 }, head: { yaw: 40, expr: "g_fear", look: [.8, -.4] } });
     const inside = G.all + fill("M60 938H600V1690H60Z", "#060a14", lerp(.0, .3, ss(x.fs / 1.2))), A = SE.attic({ t, closet: cl, inside: clip("M60 938H600V1690H60Z", inside) }), H = P.night({ x: 742, y: 1764, k: 171, t, dir: -1, view: .3, head: { yaw: -48, pitch: 6, expr: "brave", look: [-.9, .2] }, armL: { x: 610, y: 1500, pose: "flat", ang: 70 } });
     return mv(x, [540, 1330, 1.5, 1], [530, 1370, 1.78, -1], A.back + H.all + A.lamp + SE.night({ t })); }
-  const g = ss((t - x.cue.take14 + .35) / .35); return mv(x, [600, 1040, 1.0, -2], [570, 1140, 1.18, 1], gapClose(t, { ...EYE, her: { expr: "g_whisper", look: [.7, .4], tears: .2 }, cx: 700, thumb: 0, hy: lerp(1560, 1430, g), shake: .15 }));
+  const g = ss((t - x.cue.take14 + .35) / .35); if (x.framing === "C") { const q = pulse(t, x.f0 + .35, .5); return mv(x, [690, 1420, 1.7, 1], [700, 1400, 2.0, -1], gapClose(t, { ...EYE, her: { expr: "g_whisper", look: [.7, .4] }, cx: 700, thumb: q, hy: 1430 + 14 * q, shake: .4 })); } return mv(x, [600, 1040, 1.0, -2], [570, 1140, 1.18, 1], gapClose(t, { ...EYE, her: { expr: "g_whisper", look: [.7, .4] }, cx: 700, thumb: 0, hy: lerp(1560, 1430, g), shake: .15 }));
 }
 function s15(t, x) {
   const n = pulse(t, x.cue.nod15, .4) + .6 * pulse(t, x.cue.nod15 + .4, .3);
@@ -70,6 +70,7 @@ function s18(t, x) {
   const u = x.fu;
   if (x.framing === "A") { const H = P.night({ x: 580, y: 2560, k: 480, t, view: .06, dir: -1, tremble: .25, head: { yaw: -14, pitch: -5, expr: { from: "dread", to: "mask", u: ss(x.fs / .7) }, look: [-.3, -.8], blink: pulse(t, x.f0 + .8, .16) }, armL: { x: 330, y: 2010, pose: "fist" } }); return mv(x, [570, 1060, 1.06, 1], [580, 1030, 1.2, -1], nearPost(t, 780, 340, { lines: [1130, 1240, 1350, 1460, 1570, 1680], last: 850 }) + H.all + lampUp(t, .6)); }
   if (x.framing === "B") { const b = ss(x.fs / .9), H = P.night({ x: 540, y: 1560, k: 470, t, bend: b, tremble: 1.6 * b, head: { expr: "mask" }, armL: { x: 340, y: 1100, pose: "fist" }, armR: { x: 740, y: 1100, pose: "fist" } }); return mv(x, [540, 1330, 1.12, -1], [540, 1330, 1.36, 1], fill("M-400 -400H1500V1500H-400Z", c("#3b4a49")) + SE.board([[770, -400], [1060, -400], [1060, 1520], [770, 1520]], { b: "#a98a5c", l: "#d0b07c", k: "#5e4527", seed: 42, n: 60, knots: 3, w: 8 }) + SE.board([[60, -400], [150, -400], [150, 1520], [60, 1520]], { seed: 25, n: 20, w: 8 }) + fill("M-400 -400H60V1520H-400Z", "#040609") + SE.tatami([[-400, 1490], [1500, 1490], [1500, 2400], [-400, 2400]], 0) + H.all + SE.lantern(190, 1740, 150, .7, t) + SE.night({ t, k: .9, x: 190, y: 1740, r: 1300, dark: .3 })); }
+  if (x.framing === "C") return mv(x, [530, 1120, 1.24, -1], [520, 1100, 1.4, 1], pastGirl(t, x.fs + .35, 1));   // just like she had
   // the pencil goes down past the last line, past yesterday, until it finds hair
   const [d0, d1] = [x.f0, x.cue.touch18], dn = ss((t - d0) / Math.max(.4, x.t1 - .3 - d0)), y = lerp(560, 1180, dn), H = P.night({ x: 600, y: 2640, k: 480, t, bend: 1, tremble: .8, view: .06, dir: -1, head: { yaw: -14, pitch: -6, expr: "mask", look: [.1, -1], press: sm(.85, 1, dn) } }), pen = penArm(t, 610, y - 40, 1.9); void d1;
   return mv(x, [580, 900, 1.06, 1.5], [590, 1060, 1.2, -1], nearPost(t, 720, 340, { lines: [860, 960, 1060, 1160, 1260, 1360, 1460, 1560], last: 640 }) + H.all + pen.svg + lampUp(t, .6));
@@ -91,7 +92,7 @@ function s20(t, x) {
 }
 // ---------- 21
 function s21(t, x) {
-  if (x.framing === "A") { const p = pulse(t, x.cue.press21, .5), r = ss((x.fs - .5) / .4); return mv(x, [570, 1090, 1.12, 1], [560, 1060, 1.26, -1], gapClose(t, { ...EYE, her: { expr: { from: "g_fear", to: "g_relief", u: r }, look: [.6, .3], tears: .3 }, thumb: p, hy: 1440 + 10 * p, shake: .5 * (1 - r), lampK: .5 })); }
+  if (x.framing === "A") { const p = pulse(t, x.cue.press21, .5), r = ss((x.fs - .5) / .4); return mv(x, [570, 1090, 1.12, 1], [560, 1060, 1.26, -1], gapClose(t, { ...EYE, her: { expr: { from: "g_fear", to: "g_relief", u: r }, look: [.6, .3] }, thumb: p, hy: 1440 + 10 * p, shake: .5 * (1 - r), lampK: .5 })); }
   if (x.framing === "B") {   // low over the mats: two bare feet and wet white cloth go away from him to the door
     const st = x.cue.steps21, a = st.map((q) => ss((t - q + .34) / .34)), L = [[300, 640], [470, 900]], fx = [lerp(L[0][0], L[0][1], a[0]) + 330 * a[2], lerp(440, 740, a[1])], lf = [pulse(t, st[0] - .34, .34) + pulse(t, st[2] - .34, .34), pulse(t, st[1] - .34, .34)], hip = (fx[0] + fx[1]) / 2 + 20;
     const leg = (X, l, q) => { const L2 = TA.longLimb([[hip + q * 24, 380], [hip + q * 24 + 80, 760], [X - 6, 1130 - 90 * l], [X, 1330 - 110 * l]], [56, 40], { J: [[.44, 1.45]], side: -1 }), F = TA.foot(X, 1352 - 110 * l, 1.7, 1, { lift: l }); return L2.ink + F.ink + L2.body + F.body; }, sw = 14 * Math.sin(t * 3);
@@ -119,7 +120,8 @@ function s24(t, x) {
   const R = room1(t, { set: { lampK: .5, closet: .56, last: NEWL, old: 1062, lines: 7, inside: eyeIn(t) }, night: { ...night2, dark: .38 }, pdx: 4, pdy: 86, haru: { bend: 1, tremble: .7, head: { expr: "brave", yaw: -30, pitch: -10, look: [-.6, -.8], press: 1 } }, tall: { warm: .3, strands: 12, head: { x: 326 + 8 * nd, y: 1240 + 6 * Math.sin(t * 1.1), k: .82, roll: lerp(-6, -12, ss(x.s / 3)), turn: .85, nod: .1, look: [1, .2], po }, aL: { x: 150, y: 1610, wave: .8 }, aR: { y: 1098, x: 744, wave: .5 } } });
   if (A) return mv(x, [540, 965, 1.02, .4], [530, 1010, 1.1, -.4], R);
   if (x.framing === "B") return mv(x, [440, 1290, 2.0, -1], [450, 1300, 2.3, 1.5], R);
-  return mv(x, [660, 1260, 2.1, 1.5], [690, 1230, 1.62, -1], R);
+  if (x.framing === "D") return mv(x, [716, 1200, 3.1, -1], [706, 1210, 3.6, 1], R);   // the new line, exactly at his hair
+  return mv(x, [660, 1260, 2.1, 1.5], [690, 1230, 1.72, -1], R);
 }
 function s25(t, x) {
   const [r0, r1] = x.cue.rise25, rv = clamp((t - r0) / (r1 - r0)), n = 7, st = Math.floor(rv * n), up = rv >= 1 ? 1 : (st + ss((rv * n - st) / .62)) / n, sl = ss((t - x.cue.slide25) / .5), out = ss((t - x.cue.slide25 - .25) / .9), ps = ss((t - x.cue.push25) / .45), [m0, m1] = x.cue.smile25, sm1 = ss((t - m0) / (m1 - m0)), back = ss((t - m0 - .1) / .8), jt = rv > 0 && rv < 1 ? Math.sin(t * 40) * 1.4 : 0;

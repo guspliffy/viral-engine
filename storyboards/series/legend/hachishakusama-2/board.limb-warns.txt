@@ -1,0 +1,145 @@
+# every one looked at on 3 fps sheets and enlarged stills, 30 Dec 2026, director
+intended * ARM_SHORT haru the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
+intended * ARM_SHORT gran.F the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
+intended * ARM_SHORT gran.N the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
+intended S01 ARM_RATIO tall.L the tall one: arms far too long with extra joints, the monster design
+intended S01 ARM_RATIO tall.R the tall one: arms far too long with extra joints, the monster design
+intended S02 ARMLESS tall close-up: her head hangs in from the edge, body outside the picture, her hand is in the picture
+intended S02 ARM_RATIO tall.L the tall one: arms far too long with extra joints, the monster design
+intended S02 ARM_RATIO tall.R the tall one: arms far too long with extra joints, the monster design
+intended S03 ARMLESS tall close-up: her head hangs in from the edge, body outside the picture
+intended S04 ARM_SHORT kid0.L the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
+intended S04 ARM_SHORT kid0.R the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
+intended S04 ARM_SHORT kid1.L the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
+intended S04 ARM_SHORT kid1.R the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
+intended S04 ARM_SHORT kid2.L the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
+intended S04 ARM_SHORT kid2.R the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
+intended S04 ARM_SHORT kid3.L the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
+intended S04 ARM_SHORT kid3.R the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
+intended S04 ARMLESS haru he hangs from the beam, both arms drawn beside the figure (haru.hang)
+intended S09 ARM_RATIO tall.L the tall one: arms far too long with extra joints, the monster design
+intended S09 ARM_RATIO tall.R the tall one: arms far too long with extra joints, the monster design
+intended S10 ARMLESS bro three heads in one bed, the blanket covers them to the chin
+intended S10 ARMLESS kid three heads in one bed, the blanket covers them to the chin
+intended S10 ARMLESS girl three heads in one bed, the blanket covers them to the chin
+intended S10 ARM_SHORT bro.L the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
+intended S10 ARM_SHORT bro.R the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
+intended S11 ARM_SHORT girl.L the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
+intended S11 ARM_SHORT girl.R the cast has big heads and short arms on purpose (design/look-sheet.jpg); looked at
+intended S14 ARMLESS gran in the closet gap: her arm comes out below and holds his hand (gran.hand)
+intended S15 ARMLESS gran in the closet gap: her arm holds his hand (gran.hand)
+intended S16 ARMLESS tall both arms hold the door frame, drawn beside the figure
+intended S17 ARM_RATIO tall.L the tall one: arms far too long with extra joints, the monster design
+intended S17 ARM_RATIO tall.R the tall one: arms far too long with extra joints, the monster design
+intended S19 ARM_RATIO tall.L the tall one: arms far too long with extra joints, the monster design
+intended S19 ARM_RATIO tall.R the tall one: arms far too long with extra joints, the monster design
+intended S20 ARM_RATIO tall.L the tall one: arms far too long with extra joints, the monster design
+intended S20 ARM_RATIO tall.R the tall one: arms far too long with extra joints, the monster design
+intended S21 ARMLESS gran in the closet gap: her arm holds his hand (gran.hand)
+intended S23 ARMLESS gran in the closet gap, hands below the picture, then the hand at her mouth
+intended S24 ARM_RATIO tall.L the tall one: arms far too long with extra joints, the monster design
+intended S24 ARM_RATIO tall.R the tall one: arms far too long with extra joints, the monster design
+intended S24 ARMLESS gran only her face looks out of the closet behind his shoulder
+intended S25 ARM_RATIO tall.L the tall one: arms far too long with extra joints, the monster design
+intended S25 ARM_RATIO tall.R the tall one: arms far too long with extra joints, the monster design
+intended S01 HAND_SIZE haru.L small simple mitts, the approved cast; looked at
+intended S01 HAND_SIZE haru.R small simple mitts, the approved cast; looked at
+intended S01 HAND_IN_FACE tall.R her hand lies on his hair and presses it down: that is the measuring
+intended S02 HAND_IN_FACE tall.R her hand lies on his hair and presses it down: that is the measuring
+intended S02 HAND_SIZE haru.L small simple mitts, the approved cast; looked at
+intended S02 HAND_SIZE haru.R small simple mitts, the approved cast; looked at
+intended S04 HAND_SIZE kid0.R small simple mitts, the approved cast; looked at
+intended S04 HAND_SIZE kid1.L small simple mitts, the approved cast; looked at
+intended S04 HAND_SIZE kid1.R small simple mitts, the approved cast; looked at
+intended S04 HAND_SIZE kid2.L small simple mitts, the approved cast; looked at
+intended S04 HAND_SIZE kid2.R small simple mitts, the approved cast; looked at
+intended S04 HAND_SIZE kid3.L small simple mitts, the approved cast; looked at
+intended S04 HAND_SIZE kid3.R small simple mitts, the approved cast; looked at
+intended S04 HAND_SIZE haru.L small simple mitts, the approved cast; looked at
+intended S04 HAND_SIZE haru.R small simple mitts, the approved cast; looked at
+intended S04 HAND_SIZE haru.hang-1 small simple mitts, the approved cast; looked at
+intended S04 HAND_SIZE haru.hang1 small simple mitts, the approved cast; looked at
+intended S05 HAND_POP haru.L he swings his arms while he walks up; looked at 12 fps
+intended S05 HAND_SIZE gran.F small simple mitts, the approved cast; looked at
+intended S05 HAND_SIZE gran.N small simple mitts, the approved cast; looked at
+intended S05 HAND_SIZE haru.L small simple mitts, the approved cast; looked at
+intended S05 HAND_SIZE haru.R small simple mitts, the approved cast; looked at
+intended S06 HAND_SIZE gran.F small simple mitts, the approved cast; looked at
+intended S06 HAND_SIZE gran.N small simple mitts, the approved cast; looked at
+intended S06 HAND_SIZE haru.L small simple mitts, the approved cast; looked at
+intended S06 HAND_SIZE haru.R small simple mitts, the approved cast; looked at
+intended S07 HAND_SIZE gran.F small simple mitts, the approved cast; looked at
+intended S07 HAND_SIZE gran.N small simple mitts, the approved cast; looked at
+intended S07 HAND_SIZE haru.L small simple mitts, the approved cast; looked at
+intended S07 HAND_SIZE haru.R small simple mitts, the approved cast; looked at
+intended S08 HAND_SIZE gran.F small simple mitts, the approved cast; looked at
+intended S08 HAND_SIZE gran.N small simple mitts, the approved cast; looked at
+intended S08 HAND_SIZE haru.L small simple mitts, the approved cast; looked at
+intended S08 HAND_SIZE haru.R small simple mitts, the approved cast; looked at
+intended S10 HAND_SIZE gran.N small simple mitts, the approved cast; looked at
+intended S10 HAND_SIZE haru.L small simple mitts, the approved cast; looked at
+intended S10 HAND_SIZE bro.L small simple mitts, the approved cast; looked at
+intended S10 HAND_SIZE bro.R small simple mitts, the approved cast; looked at
+intended S11 HAND_SIZE girl.L small simple mitts, the approved cast; looked at
+intended S11 HAND_SIZE girl.R small simple mitts, the approved cast; looked at
+intended S12 HAND_SIZE gran.N small simple mitts, the approved cast; looked at
+intended S12 HAND_SIZE haru.L small simple mitts, the approved cast; looked at
+intended S12 HAND_SIZE haru.R small simple mitts, the approved cast; looked at
+intended S12 HAND_SIZE gran.F small simple mitts, the approved cast; looked at
+intended S12 WRIST_BEND haru.R he strokes her back; looked at enlarged
+intended S13 HAND_SIZE gran.F small simple mitts, the approved cast; looked at
+intended S13 HAND_SIZE gran.N small simple mitts, the approved cast; looked at
+intended S13 HAND_SIZE haru.L small simple mitts, the approved cast; looked at
+intended S13 HAND_SIZE haru.R small simple mitts, the approved cast; looked at
+intended S14 HAND_SIZE gran.N small simple mitts, the approved cast; looked at
+intended S14 HAND_SIZE haru.L small simple mitts, the approved cast; looked at
+intended S14 HAND_SIZE haru.R small simple mitts, the approved cast; looked at
+intended S14 HAND_SIZE gran.hand small simple mitts, the approved cast; looked at
+intended S15 HAND_SIZE gran.hand small simple mitts, the approved cast; looked at
+intended S17 HAND_SIZE haru.L small simple mitts, the approved cast; looked at
+intended S17 HAND_SIZE haru.R small simple mitts, the approved cast; looked at
+intended S18 HAND_IN_FACE tall.R her hand lies on his hair and presses it down: that is the measuring
+intended S19 HAND_SIZE haru.L small simple mitts, the approved cast; looked at
+intended S19 HAND_SIZE haru.R small simple mitts, the approved cast; looked at
+intended S20 HAND_SIZE haru.L small simple mitts, the approved cast; looked at
+intended S20 HAND_SIZE haru.R small simple mitts, the approved cast; looked at
+intended S21 HAND_SIZE gran.hand small simple mitts, the approved cast; looked at
+intended S21 HAND_SIZE haru.R small simple mitts, the approved cast; looked at
+intended S23 HAND_SIZE gran.mouth small simple mitts, the approved cast; looked at
+intended S24 HAND_IN_FACE tall.R her hand lies on his hair and presses it down: that is the measuring
+intended S24 HAND_SIZE haru.L small simple mitts, the approved cast; looked at
+intended S24 HAND_SIZE haru.R small simple mitts, the approved cast; looked at
+intended S25 HAND_IN_FACE tall.R her hand lies on his hair and presses it down: that is the measuring
+intended S25 HAND_SIZE gran.F small simple mitts, the approved cast; looked at
+intended S25 HAND_SIZE gran.N small simple mitts, the approved cast; looked at
+intended S25 HAND_SIZE haru.L small simple mitts, the approved cast; looked at
+intended S25 HAND_SIZE haru.R small simple mitts, the approved cast; looked at
+intended S04 LEG_SHORT kid0.L the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S04 LEG_SHORT kid0.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S04 LEG_SHORT kid1.L the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S04 LEG_SHORT kid1.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S04 LEG_SHORT kid2.L the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S04 LEG_SHORT kid2.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S04 LEG_SHORT kid3.L the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S04 LEG_SHORT kid3.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S04 LEG_SHORT haru.L the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S04 LEG_SHORT haru.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S05 LEG_SHORT haru.L the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S05 LEG_SHORT haru.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S06 LEG_SHORT haru.L the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S06 LEG_SHORT haru.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S07 LEG_SHORT haru.L the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S07 LEG_SHORT haru.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S08 LEG_SHORT haru.L the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S08 LEG_SHORT haru.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S10 LEG_SHORT haru.L the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S10 LEG_SHORT haru.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S10 LEGLESS bro three heads in one bed, the blanket covers them to the chin
+intended S10 LEGLESS kid three heads in one bed, the blanket covers them to the chin
+intended S10 LEGLESS girl three heads in one bed, the blanket covers them to the chin
+intended S10 LEG_SHORT bro.L the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S10 LEG_SHORT bro.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S11 LEG_SHORT haru.L the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S11 LEG_SHORT haru.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S12 LEG_SHORT haru.L the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at
+intended S12 LEG_SHORT haru.R the cast has big heads and short legs on purpose (design/look-sheet.jpg); looked at

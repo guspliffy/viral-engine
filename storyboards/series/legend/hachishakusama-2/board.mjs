@@ -81,7 +81,7 @@ export const CUTS = TIM.shots.flatMap((q) => (q.framings ?? []).slice(1).map((f)
 export const CUE = TIM.cues;
 export const SUBS = { on: true };
 
-const MOODF = { "4B": "warm", "4C": "warm", "10B": "past", "10C": "past", "10D": "past", "11A": "gold", "7C": "school" };
+const MOODF = { "4B": "warm", "4C": "warm", "10B": "past", "10C": "past", "10D": "past", "11A": "gold", "18C": "past", "7C": "school" };
 const moodFor = (s, t, f) => { const m = MOODF[s.n + (f ?? "")] ?? SH[s.n].mood; if (s.n === 13) return ["dusk", "cold", ease((t - s.at) / (s.end - s.at)) * .8]; return [m, m, 0]; };
 export function kitAt(time) {
   const t = Math.min(time, DUR - 1e-6), s = shotAt(t), sh = SH[s.n];

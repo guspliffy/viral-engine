@@ -56,8 +56,8 @@ function s4(t, x) {
     const ln = Array.from({ length: n + 3 }, (_, i) => y0 + 46 + (n + 2 - i) * 86 - 20), pen = reach([1330, y0 - 260], [lerp(640, 905, dr) + 196, y0 - 128], 62, 1.35, "pencil", { t, side: -1, flip: true, over: TA.pencil(lerp(640, 905, dr) - 40, y0 - 14, 176, 230, { w: 32 }) }); void up; void y; void px;
     return mv(x, [560, 1130, 1.06, 1.5], [600, 1000, 1.2, -1.5], nearPost(t, 700, 330, { lines: ln, last: y0 - 100 - (5 - n) * 60 }) + H.all + pen.svg + lampUp(t, 1 - .5 * (n % 2 ? .5 : 0)) + veil("#0a1c34", n % 2 ? .08 : 0) + veil("#fff0c8", fl)); }
   // he hangs from the beam and stretches his toes towards the floor
-  const e = ss(x.fs / .5), sw = Math.sin(t * 2.3) * 3, k = 205, X = 500, A = SE.attic({ t, closet: .04, lines: 10 }), fy = 1645 + 12 * e, hy = 868;
-  const H = P.night({ x: X + sw * 3, y: fy, k, t, stretch: e, lean: -.02 * sw, tremble: .6 * e, head: { yaw: 24, pitch: 10 - 18 * e, roll: sw * .8, expr: "pull", look: [.9, .7 - .5 * e], press: 0 }, armL: null, armR: null });
+  const e = ss(x.fs / .5), sw = Math.sin(t * 2.3) * 3, k = 205, X = 596, A = SE.attic({ t, closet: .04, lines: 10 }), fy = 1645 + 12 * e, hy = 868;
+  const H = P.night({ x: X + sw * 3, y: fy, k, t, hang: .42 + .05 * e, stretch: e, lean: -.02 * sw, tremble: .6 * e, head: { yaw: 24, pitch: 10 - 18 * e, roll: sw * .8, expr: "pull", look: [.9, .7 - .5 * e], press: 0 }, armL: null, armR: null });
   const arm = (sd) => { const s0 = [X + sw * 3 + sd * .33 * k, hy + 236], w = [X + sd * 92, hy + 24], l = I.limb([s0, [lerp(s0[0], w[0], .5) + sd * 20, lerp(s0[1], w[1], .5)], w], [[0, .16 * k], [.5, .15 * k], [1, .15 * k]], { S: ["#1f3760", "#2a4672", "#33588e", "#33588e", "#4e7ab4"].map((h) => T(h, 0)), side: -1, cap: 0, w: 7 }), m = P.mitt(w[0], w[1] - 6, 180, .95, "fist", { flip: sd > 0, owner: "haru.hang" + sd }); return [l.ink + l.body + clip(l.D, [.25, .6, .85].map((v, i) => { const p = l.at(v, i % 2 ? .3 : -.3); return SE.fish(p[0], p[1], 38, 1.2, T("#d9e4ea", 0)); }).join("")) + line(pl([l.at(1, 1), l.at(1, -1)], false), 7), m.ink + m.body]; };
   const aL = arm(-1), aR = arm(1), beam = SE.board([[-300, hy - 78], [-300, hy - 4], [1380, hy - 4], [1380, hy - 78]], { b: "#6b5136", l: "#8f7048", seed: 87, n: 30, w: 7 });
   return mv(x, [560, 1180, 1.28, 2], [600, 1270, 1.5, -2], A.back + H.all + beam + aL[0] + aR[0] + aL[1] + aR[1] + A.lamp + SE.night({ t }));
@@ -154,15 +154,18 @@ function s10(t, x) {
   return mv(x, [540, 1010, 1.36, 3], [540, 1020, 1.12, -2], woodVision(t, s + soft(fill(sp([[-200, 300], [500, 700], [900, 1500], [300, 2000], [-200, 1700]]), "#ffb45a", .16), 90) + dust(t, 20), x.fs));
 }
 // ---------- 11, 12
-function s11(t, x) {
-  if (x.framing === "A") { const u = ss(x.fs / .4), H = P.kid({ x: 610, y: 2350, k: 420, who: "haru", fit: "day", t, dir: -1, owner: "haru", head: { yaw: lerp(8, -34, u), pitch: lerp(-10, 8, u), expr: "sink", talk: x.talk("L14", t), look: [lerp(.6, -.7, u), lerp(-.8, .5, u)] } }); return mv(x, [580, 1080, 1.1, 1], [560, 1060, 1.24, -1], `<g transform="translate(-900 -900) scale(2)">${SE.kitchen({ t, sun: .3 })}</g>` + SE.kitPost(800, 1090, -100, 2300, { base: 2240, sc: 1.7 }) + H.all + veil("#1a2438", .1)); }
+// the girl Grandma was, behind the window glass (11B, and for a second in 18)
+export function pastGirl(t, fs, a) {
   // the window glass: Grandma as she is, and the girl she was
-  const a = ss((t - x.cue.glass11) / .4), tr = Math.sin(t * 34) * 2, h = ss((x.fs - .1) / .9); let s = fill("M-400 -400H1500V2400H-400Z", c("#4a3a2c")) + fill("M60 180H1020V1760H60Z", c("#22384c")) + soft(fill(sp([[100, 1200], [500, 1100], [1000, 1250], [1000, 1760], [60, 1760]]), c("#5a7288"), .7), 60) + I.shp([[60, 1640], [400, 1600], [760, 1650], [1020, 1610], [1020, 1760, 1], [60, 1760, 1]], c("#b8c8d8"), 0);
-  const G = P.night({ x: 520, y: 1640, k: 290, who: "girl", t, bend: ss(x.fs / .5), tremble: 1, head: { yaw: 8, pitch: 10, expr: "q_shut", roll: tr * .3, tears: .3 }, armL: { x: 452, y: 1270, pose: "fist", ang: -30 }, armR: { x: 588, y: 1270, pose: "fist", ang: 30 } }), hd = reach([860, -80], [lerp(800, 742, h), lerp(330, 540, h)], 58, 1.3, ["hang", "tap", .5], { t, side: -1, flip: true, wave: .5 });
+  const tr = Math.sin(t * 34) * 2, h = ss((fs - .1) / .9); let s = fill("M-400 -400H1500V2400H-400Z", c("#4a3a2c")) + fill("M60 180H1020V1760H60Z", c("#22384c")) + soft(fill(sp([[100, 1200], [500, 1100], [1000, 1250], [1000, 1760], [60, 1760]]), c("#5a7288"), .7), 60) + I.shp([[60, 1640], [400, 1600], [760, 1650], [1020, 1610], [1020, 1760, 1], [60, 1760, 1]], c("#b8c8d8"), 0);
+  const G = P.night({ x: 520, y: 1640, k: 290, who: "girl", t, bend: ss(fs / .5), tremble: 1, head: { yaw: 8, pitch: 10, expr: "q_shut", roll: tr * .3, tears: .3 }, armL: { x: 452, y: 1270, pose: "fist", ang: -30 }, armR: { x: 588, y: 1270, pose: "fist", ang: 30 } }), hd = reach([860, -80], [lerp(800, 742, h), lerp(330, 540, h)], 58, 1.3, ["hang", "tap", .5], { t, side: -1, flip: true, wave: .5 });
   s += I.grp(.35 + .65 * a, SE.board([[180, 180], [290, 180], [290, 1700], [180, 1700]], { b: "#8a7450", l: "#a99468", k: "#4a3824", seed: 44, n: 30, w: 6 }) + SE.dbl(186, 284, 640, 1, 1, 12) + Array.from({ length: 7 }, (_, i) => br([[190, 930 + i * 60], [230, 926 + i * 60], [270, 931 + i * 60]], 9, SE.red(), .9, .5)).join("") + G.all + hd.svg) + SE.snowfall(t, [60, 180, 960, 1580], 40, 7, "#e8f0fa", 80) + soft(fill(sp([[120, 200], [420, 200], [180, 1100], [60, 1100], [60, 300]]), "#dfeaf4", .13), 24) + veil("#4a6a86", .1);
   for (const X of [60, 540, 1020]) s += SE.board([[X - 24, 120], [X + 24, 120], [X + 24, 1820], [X - 24, 1820]], { b: "#6e4e32", seed: X, n: 12, w: 7 }).replace(X === 540 ? /[\s\S]+/ : /^$/, ""); for (const Y of [170, 1770]) s += SE.board([[-300, Y - 34], [-300, Y + 34], [1400, Y + 34], [1400, Y - 34]], { b: "#6e4e32", seed: Y, n: 22, w: 7 });
-  const gr = P.gran({ x: 840, y: 2560, k: 520, dir: -1, t, armN: null, armF: null, head: { yaw: -112, expr: "g_shame", talk: x.talk("L15", t), pitch: 6, dy: .1 } }); void gr;
-  return mv(x, [540, 1020, 1.06, -1.5], [530, 1010, 1.26, 1], s, { ease: true });
+  return s;
+}
+function s11(t, x) {
+  if (x.framing === "A") { const u = ss(x.fs / .4), H = P.kid({ x: 610, y: 2350, k: 420, who: "haru", fit: "day", t, dir: -1, owner: "haru", head: { yaw: lerp(8, -34, u), pitch: lerp(-10, 8, u), expr: "sink", talk: x.talk("L14", t), look: [lerp(.6, -.7, u), lerp(-.8, .5, u)] } }); return mv(x, [580, 1080, 1.1, 1], [560, 1060, 1.24, -1], `<g transform="translate(-900 -900) scale(2)">${SE.kitchen({ t, sun: .3 })}</g>` + SE.kitPost(800, 1090, -100, 2300, { base: 2240, sc: 1.7 }) + H.all + veil("#1a2438", .1)); }
+  return mv(x, [540, 1020, 1.06, -1.5], [530, 1010, 1.26, 1], pastGirl(t, x.fs, ss((t - x.cue.glass11) / .4)), { ease: true });
 }
 function s12(t, x) {
   const s = x.s, r = K([[x.cue.rise12, 0], [x.cue.stop12, .42], [x.cue.stop12 + .16, .34], [x.cue.stop12 + .5, .36]], t), hs = Math.sin(t * 22) * 2 * (r > .3 ? 1 : 0);

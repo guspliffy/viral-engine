@@ -262,11 +262,10 @@ a, z = S(19), S(20); thin("19 the string bends", a, z + .15, "D#6", -27, bend=-3
 s = Seg("19 deep", a, -26, z + XF, damp=XF, pres=1.8); s.note("cbs", "D2", a, .55 * (z - a), g=.55, swell=(.6, 1.), att=.15, loud=True); s.note("cbs", "D#2", a + .5 * (z - a), .5 * (z - a) + XF, g=.55, swell=(.6, 1.2), att=.15, loud=True); s.note("vcs", "D2", a + .5 * (z - a), .5 * (z - a) + XF, g=.35, swell=(.3, 1.2), glide=.5, att=.2, loud=True); s.end()
 pizz("19-20 pulse, far apart", grid(a + .15, S(21), 1.4)[0], ("D2", "A1"), -23, 1.0)
 a, z = S(20), S(21); solo("20 one cello note", a - .05, [("A2", a - .05, z - a + .05 + XF, 1.)], -25, pres=1.2)
-# ==== 21: relief, happy for real; at stop21 everything stops but one very high string: it waits
+# ==== 21: NOT relief yet (no false ending): an open fifth that is only held, a dark step under "went back", the pulse goes on; at stop21 all of it stops but one very high string
 a, h, z = S(21), Q["stop21"], Q["new22"][0]; w = max(.8, h - a)
-chords("21 warm, happy", a, h, -21, [(1, LO("F2", "C3") + MD("A3", "F4") + HI("C5")), (1, LO("A#2", "F3") + MD("A#3", "F4") + HI("A#4")), (1, LO("C3") + MD("G3", "E4") + HI("G4")), (1, LO("F2", "C3") + MD("A3", "F4") + HI("A4"))], pres=.6, over=.02, damp=.03)
-walk("21 plucks", a + .05, h - .1, -25, (F_, Bb, C_, F_), .34, dur=.8)
-pizz("21 the pulse does not let go", grid(a + .1, h - .2, 1.1)[0], ("F2", "C2"), -25, .9)
+chords("21 held, uneasy", a, h, -22, [(1, LO("D2", "A2") + MD("D3", "A3")), (1, LO("D2", "A2") + MD("D3", "G3")), (.9, LO("D2", "A#2") + MD("D3", "G3"))], pres=.6, over=.02, damp=.03)
+pizz("21 the pulse does not let go", grid(a + .1, h - .2, 1.1)[0], ("D2", "A1"), -22, .9)
 thin("21C-22 one very high string, it waits", h - .4, z + .3, "A6", -26, damp=.6, att=.35, step=2.2)
 # ==== 22: only the music box, it climbs DOWN with the pencil: C# A G F E, not home.  A breath of bass so that the music doesn't end
 q = .46; T = [z + .1 + i * q for i in range(5)]; phrase("22 music box climbs down", T, ("C#6", "A5", "G5", "F5", "E5"), -20)
