@@ -9,7 +9,7 @@ const inFront = (s, x) => { const id = LL.uid("ih"); return `<clipPath id="${id}
 const F = {
   // THE NEW OPENING (Jonny, 30 Dec 2026: "A: Legs outside the door"). 1: she says he sounds far away; right outside the door behind her stand two legs that are far too long
   1(t, x) {
-    const u = x.fu, r = P_("rosa", 300, 1240, 500, t, { yaw: 14, headYaw: 4 - 10, expr: "listens", look: [lerp(-.85, -.7, u), -.35], legs: false, talk: x.talk("L02", t), hands: { L: { at: [190, 2050], z: .4, pose: "relax", aim: [0, 1, .1] }, R: { at: [420, 2050], z: .4, pose: "relax", aim: [0, 1, .1] } } });
+    const u = x.fu, r = P_("rosa", 300, 1240, 500, t, { yaw: 14, headYaw: lerp(-10, 12, rp(t, x.at("L02") + .5, x.at("L02") + 1.3)), roll: -3 * rp(t, x.at("L02") + .5, x.at("L02") + 1.3), expr: "listens", look: [lerp(-.85, -.75, u), lerp(-.3, -.45, u)], legs: false, talk: x.talk("L02", t), hands: { L: { at: [190, 2050], z: .4, pose: "relax", aim: [0, 1, .1] }, R: { at: [420, 2050], z: .4, pose: "relax", aim: [0, 1, .1] } } });
     const g = GI.giant(878, 268 + 5 * Math.sin(t * 1.7), .8, { t, step: .06 + .05 * Math.sin(t * .9), apart: [-78, 66], sack: false });
     return push(cam(H.room(t, { lamp: [300, 1290, 100] }).all({ outside: g.svg }), [835, 720], 1.78), u, 1, 1.07, [700, 900]) + all(r);
   },
