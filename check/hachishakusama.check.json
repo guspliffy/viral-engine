@@ -1,0 +1,536 @@
+{
+ "faults": [
+  {
+   "by": "eye+ear",
+   "t": 6.7,
+   "to": 6.8,
+   "kind": "picture",
+   "what": "The red pencil abruptly turns into the monster's pointing finger over two frames, leaving a loose red piece of the pencil sitting on top of the finger for one frame.",
+   "sure": 70.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 19.3,
+   "to": 22.0,
+   "kind": "picture",
+   "what": "Grandma's body ends flat below her blue skirt in the open on the floor with no legs or feet at all.",
+   "sure": 98.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 22.2,
+   "to": 22.3,
+   "kind": "picture",
+   "what": "As the boy raises his left arm, his green sleeve briefly distorts into a lumpy shape bent the wrong way before snapping into his raised pointing hand.",
+   "sure": 70.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 24.3,
+   "to": 24.9,
+   "kind": "picture",
+   "what": "Grandma's body again ends below her blue skirt in the open at the bottom left with no legs or feet below it.",
+   "sure": 90.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 24.3,
+   "to": 25.9,
+   "kind": "picture",
+   "what": "A thin skin-colored strip sticks horizontally out from under Grandma's chin between two overlapping blue sleeves on the left of her head.",
+   "sure": 65.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 27.8,
+   "to": 28.5,
+   "kind": "picture",
+   "what": "The same misplaced horizontal skin-colored strip appears under Grandma's chin between two overlapping blue sleeves in the close-up.",
+   "sure": 65.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 28.6,
+   "to": 29.7,
+   "kind": "picture",
+   "what": "The stream of tea starts in mid-air well above the teapot spout and runs down behind the spout tip instead of coming out of it.",
+   "sure": 99.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 28.6,
+   "to": 29.7,
+   "kind": "picture",
+   "what": "The teapot floats in mid-air with its whole handle visible inside the frame and no hand holding it.",
+   "sure": 92.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 38.6,
+   "to": 39.0,
+   "kind": "picture",
+   "what": "While the monster crawls down the stairs, the picture freezes for nearly half a second and then abruptly jumps backward up the stairs in the same pose.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 44.3,
+   "to": 44.4,
+   "kind": "picture",
+   "what": "The shot abruptly jumps wider and the monster's arms and hands teleport to completely different positions from one frame to the next.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 45.9,
+   "to": 47.0,
+   "kind": "picture",
+   "what": "Grandma stands in the open beside the height post with no legs or feet below her blue skirt.",
+   "sure": 98.0
+  },
+  {
+   "by": "ear",
+   "t": 52.0,
+   "to": 53.0,
+   "kind": "sound",
+   "what": "The boy's line comes out as 'Ma, and you?' with the opening syllable of 'Grandma' missing or cut off right after the hit at 51 seconds.",
+   "sure": 80.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 52.0,
+   "to": 52.5,
+   "kind": "sound",
+   "what": "The boy's line starts with a cut-off syllable 'Ma' before 'and you?', as if the start of 'Grandma' was clipped.",
+   "sure": 90.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 52.0,
+   "to": 53.2,
+   "kind": "caption",
+   "what": "The caption reads 'And you?' and leaves out the spoken word 'Ma' at the start of the line.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 55.0,
+   "to": 56.2,
+   "kind": "picture",
+   "what": "Grandma bends over the tea table in the open with no legs or feet below her blue skirt.",
+   "sure": 98.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 56.2,
+   "to": 58.2,
+   "kind": "picture",
+   "what": "Grandma stands bent over in front of the yellow wall in the open with no legs or feet below her blue skirt.",
+   "sure": 98.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 56.2,
+   "to": 56.8,
+   "kind": "picture",
+   "what": "Haru's left arm bends backwards at the elbow with his hand awkwardly angled out from his waist before folding up onto Grandma's back.",
+   "sure": 90.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 58.2,
+   "to": 60.8,
+   "kind": "picture",
+   "what": "Grandma climbs the stairs in the open with no legs or feet below her blue skirt.",
+   "sure": 98.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 58.2,
+   "to": 62.4,
+   "kind": "picture",
+   "what": "Grandma's walking cane stands upright on its own beneath her chest while both of her hands rest empty on the stairs.",
+   "sure": 70.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 60.8,
+   "to": 62.4,
+   "kind": "picture",
+   "what": "In the closer stair shot, Grandma's blue skirt ends flat on the step in the open with no legs or feet below it.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 64.3,
+   "to": 65.5,
+   "kind": "caption",
+   "what": "The captions 'Haru's hand' and 'through the gap.' sit directly across Grandma's nose and cheek.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 69.6,
+   "to": 69.6,
+   "kind": "picture",
+   "what": "After holding still, the shot of the monster standing in the doorway abruptly jumps to a closer framing.",
+   "sure": 85.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 69.8,
+   "to": 69.9,
+   "kind": "picture",
+   "what": "The monster's entire head, long hair, coiled neck, and bent shoulders suddenly pop into the doorway in a single frame.",
+   "sure": 98.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 83.0,
+   "to": 83.0,
+   "kind": "picture",
+   "what": "In the same shot of the boy and the open-mouthed monster, the whole picture abruptly jumps right and slightly outward, making the boy's ear and feet pop back in while the monster's bun jumps off the right edge.",
+   "sure": 75.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 90.8,
+   "to": 91.3,
+   "kind": "picture",
+   "what": "While the monster's hand scribbles over the top red lines, the freshly drawn red scribble strokes on the left pop out and vanish for several frames before reappearing.",
+   "sure": 55.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 96.0,
+   "to": 96.0,
+   "kind": "picture",
+   "what": "The close-up of Grandma abruptly snaps slightly wider in a single frame as her crying expression, full tear trails, and raised hand pop in at once.",
+   "sure": 65.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 105.9,
+   "to": 105.9,
+   "kind": "picture",
+   "what": "While Grandma and the monster hold still facing each other, the whole picture abruptly jumps downward, cutting off the boy's sleeve on the right and making a falling drool droplet vanish.",
+   "sure": 85.0
+  }
+ ],
+ "lines": {
+  "ear": [
+   {
+    "t": 0.0,
+    "words": "Grandma, why are you so tall at night?"
+   },
+   {
+    "t": 3.0,
+    "words": "So I can measure you, darling. Stand up straight. One more finger, and I can take you with me."
+   },
+   {
+    "t": 9.0,
+    "words": "Where to?"
+   },
+   {
+    "t": 10.0,
+    "words": "Where nobody calls you small."
+   },
+   {
+    "t": 13.0,
+    "words": "Haru was the smallest in his class. Every night, Grandma drew a new line on his door, and he couldn't wait to reach the last one. By breakfast, he was almost tall enough to go."
+   },
+   {
+    "t": 22.0,
+    "words": "Look, Grandma! Only one more finger!"
+   },
+   {
+    "t": 25.0,
+    "words": "Until what, darling?"
+   },
+   {
+    "t": 26.0,
+    "words": "Until I reach your line upstairs!"
+   },
+   {
+    "t": 28.0,
+    "words": "Haru, I haven't been up those stairs in three years."
+   },
+   {
+    "t": 32.0,
+    "words": "Then who comes every night?"
+   },
+   {
+    "t": 35.0,
+    "words": "In 2008, somebody in Japan wrote online about the thing that came for him as a boy. Eight feet tall, it called him in his grandfather's voice. They call her Hachishakusama, and she takes children."
+   },
+   {
+    "t": 46.0,
+    "words": "She came to us too, with Mama's voice. My brother reached the line. We never found him."
+   },
+   {
+    "t": 52.0,
+    "words": "Ma, and you?"
+   },
+   {
+    "t": 53.0,
+    "words": "I bent my knees."
+   },
+   {
+    "t": 55.0,
+    "words": "And she had never dared to stand up straight again."
+   },
+   {
+    "t": 58.0,
+    "words": "That night, Grandma climbed the stairs. It took her an hour. She hid in the closet and held Haru's hand through the gap."
+   },
+   {
+    "t": 66.0,
+    "words": "Stay small, darling."
+   },
+   {
+    "t": 68.0,
+    "words": "At midnight, something bent down to get through the door."
+   },
+   {
+    "t": 73.0,
+    "words": "Stand up straight, darling."
+   },
+   {
+    "t": 75.0,
+    "words": "So Haru bent his knees, just like she had, seventy years ago."
+   },
+   {
+    "t": 81.0,
+    "words": "You've shrunk."
+   },
+   {
+    "t": 83.0,
+    "words": "I didn't eat my rice."
+   },
+   {
+    "t": 85.0,
+    "words": "That trick had saved Grandma. The steps went back to the door, and stopped."
+   },
+   {
+    "t": 90.0,
+    "words": "Then they heard the pencil again."
+   },
+   {
+    "t": 94.0,
+    "words": "Grandma knew what that meant. She began to cry."
+   },
+   {
+    "t": 98.0,
+    "words": "Don't cry, darling. This time, I've moved the line."
+   },
+   {
+    "t": 102.0,
+    "words": "And for the first time in seventy years, Grandma stood up straight."
+   },
+   {
+    "t": 106.0,
+    "words": "Then measure me."
+   }
+  ],
+  "parts": [
+   {
+    "t": 0.1,
+    "words": "Grandma? Why are you so tall at night?"
+   },
+   {
+    "t": 3.4,
+    "words": "So I can measure you, darling."
+   },
+   {
+    "t": 5.2,
+    "words": "Stand up straight."
+   },
+   {
+    "t": 6.4,
+    "words": "One more finger, and I can take you with me."
+   },
+   {
+    "t": 9.4,
+    "words": "Where to?"
+   },
+   {
+    "t": 10.4,
+    "words": "Where nobody calls you small."
+   },
+   {
+    "t": 12.4,
+    "words": "Haru was the smallest in his class."
+   },
+   {
+    "t": 14.6,
+    "words": "Every night, Grandma drew a new line on his door,"
+   },
+   {
+    "t": 17.1,
+    "words": "and he couldn't wait to reach the last one."
+   },
+   {
+    "t": 19.4,
+    "words": "By breakfast, he was almost tall enough to go."
+   },
+   {
+    "t": 22.1,
+    "words": "Look, Grandma! Only one more finger!"
+   },
+   {
+    "t": 24.6,
+    "words": "Until what, darling?"
+   },
+   {
+    "t": 25.9,
+    "words": "Until I reach your line upstairs."
+   },
+   {
+    "t": 28.1,
+    "words": "Haru..."
+   },
+   {
+    "t": 29.2,
+    "words": "I haven't been up those stairs in three years."
+   },
+   {
+    "t": 32.3,
+    "words": "Then who comes every night?"
+   },
+   {
+    "t": 34.6,
+    "words": "In 2008, somebody in Japan wrote online about the thing that came for him as a boy."
+   },
+   {
+    "t": 39.1,
+    "words": "Eight feet tall."
+   },
+   {
+    "t": 38.0,
+    "words": "came for him as a boy."
+   },
+   {
+    "t": 39.1,
+    "words": "Eight feet tall."
+   },
+   {
+    "t": 40.1,
+    "words": "It called him in his grandfather's voice."
+   },
+   {
+    "t": 42.0,
+    "words": "They call her Hachishakusama."
+   },
+   {
+    "t": 44.4,
+    "words": "And she takes children."
+   },
+   {
+    "t": 46.1,
+    "words": "She came to us, too."
+   },
+   {
+    "t": 47.2,
+    "words": "With Mama's voice."
+   },
+   {
+    "t": 48.5,
+    "words": "My brother reached the line."
+   },
+   {
+    "t": 50.1,
+    "words": "We never found him."
+   },
+   {
+    "t": 52.0,
+    "words": "Ma, and you?"
+   },
+   {
+    "t": 53.5,
+    "words": "I bent my knees."
+   },
+   {
+    "t": 55.1,
+    "words": "And she had never dared to stand up straight again."
+   },
+   {
+    "t": 58.3,
+    "words": "That night, Grandma climbed the stairs."
+   },
+   {
+    "t": 60.9,
+    "words": "It took her an hour."
+   },
+   {
+    "t": 62.5,
+    "words": "She hid in the closet and held Haru's hand through the gap."
+   },
+   {
+    "t": 66.1,
+    "words": "Stay small, darling."
+   },
+   {
+    "t": 68.5,
+    "words": "At midnight, something bent down to get through the door."
+   },
+   {
+    "t": 73.3,
+    "words": "Stand up straight, darling."
+   },
+   {
+    "t": 75.0,
+    "words": "So Haru bent his knees, just like she had, seventy years"
+   },
+   {
+    "t": 76.0,
+    "words": "...ees, just like she had, seventy years ago."
+   },
+   {
+    "t": 80.8,
+    "words": "You've shrunk."
+   },
+   {
+    "t": 83.4,
+    "words": "I didn't eat my rice."
+   },
+   {
+    "t": 85.6,
+    "words": "That trick had saved Grandma."
+   },
+   {
+    "t": 87.4,
+    "words": "The steps went back to the door, and stopped."
+   },
+   {
+    "t": 90.8,
+    "words": "Then they heard the pencil again."
+   },
+   {
+    "t": 94.2,
+    "words": "Grandma knew what that meant."
+   },
+   {
+    "t": 96.0,
+    "words": "She began to cry."
+   },
+   {
+    "t": 98.2,
+    "words": "Don't cry, darling."
+   },
+   {
+    "t": 99.6,
+    "words": "This time, I've moved the line."
+   },
+   {
+    "t": 102.1,
+    "words": "And for the first time in seventy years, Grandma stood up straight."
+   },
+   {
+    "t": 106.0,
+    "words": "Then measure me."
+   }
+  ]
+ },
+ "tokens": 1522956,
+ "missing": []
+}
