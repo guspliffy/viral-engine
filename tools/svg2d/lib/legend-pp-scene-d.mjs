@@ -19,10 +19,12 @@ function s15a(t, x) {
   const u = clamp(x.fu), P = S.view({ cx: 600, hy: 760, s: 1080, eye: 1.6 }), run = ss(clamp(u * 1.12)), j = shake(t, 4), k = 196, lx = lerp(900, 372, run), ly = 960 - 22 * Math.abs(Math.sin(t * 13)), late = ss((u - .25) / .75), mx = lerp(1240, 806, late), z = lerp(1.0, 1.1, u);
   let s = hall(t, P, { doorX: -1.1 }) + S.candle(985, 900, 120, t) + S.beam([900, 912], [1140, 912], 30, { seed: 44 }) + glow(985, 800, 760, "#ffb450", .45 + .03 * Math.sin(t * 9));
   const M0 = person({ who: "ma", x: mx, y: 760 - 40 * Math.sin(Math.PI * late), k: 206, yaw: -58, headYaw: -62, bow: 30, pitch: -6, t, pose: "walk", step: .2 + 2.2 * late, stride: 1.25, expr: "panic", look: [-1, .3], plaitSide: [1], plaitLen: 1.2, hands: { L: { at: [mx - 236, 1040], z: 1.2, pose: "spread", aim: [-1, .1, .2], palm: "down" }, R: { at: [mx - 190, 1130], z: 1.0, pose: "spread", aim: [-1, .25, .2], palm: "down" } } });
-  const L = person({ who: "le", x: lx + 96, y: ly, k, yaw: -46, headYaw: 40, lean: 26, bow: -8, t, expr: "gasp", look: [.8, -.1], roll: 14, tear: .4, feet: { mode: "dance", wild: 1.25, t: t * 1.5, dx: -.45, yaw: -62, hop: .6 }, hands: { L: { at: [lx + 262, ly + 170], z: 1.1, pose: "spread", aim: [1, -.3, .2], palm: "down" }, R: { at: [lx + 300, ly + 262], z: 1.2, pose: "spread", aim: [1, 0, .2], palm: "down" } } });
+  const L = person({ who: "le", x: lx + 96, y: ly, k, yaw: -46, headYaw: 40, lean: 26, bow: -8, t, expr: "gasp", look: [.8, -.1], roll: 14, tear: .4, feet: { mode: "none" }, hands: { L: { at: [lx + 262, ly + 170], z: 1.1, pose: "spread", aim: [1, -.3, .2], palm: "down" }, R: { at: [lx + 300, ly + 262], z: 1.2, pose: "spread", aim: [1, 0, .2], palm: "down" } } });
   // dust and scratches where the heels hammer
   const dust = Array.from({ length: 9 }, (_, i) => { const v = (t * 2.2 + i / 9) % 1; return oval(lx - 40 + 260 * v + 40 * hash(i), 1800 - 90 * v * hash(i * 3) - 10, 14 + 40 * v, 9 + 24 * v, "#d8b48c", .4 * (1 - v)); }).join("");
-  s += M0.front + M0.hands + oval(lx - 30, 1806, 150, 26, "#140604", .5) + dust + L.svg + dust.slice(0, 0);
+  // both legs run ahead of her, to the door: two whole feet, never one behind the other
+  const run2 = [0, 1].map((i) => { const a = t * TAU * 2.6 + i * Math.PI, c = Math.cos(a), sn = Math.max(0, Math.sin(a)), ax = lx - 120 + 118 * c + i * 20, ay = 1716 - 120 * sn - i * 8; return PF.foot({ x: ax, y: ay, k: 176, toe: [-.9, .28 + .5 * sn - .2 * c, .4], sole: [.1 - .4 * sn, .85, -.3], side: i ? 1 : -1, child: true, dust: .8, curl: .3 * sn, knee: [lx - 96 + 34 * c + i * 16, 1510], kneeR: .2 }).svg; }).join("");
+  s += M0.front + M0.hands + run2 + oval(lx - 110, 1806, 170, 26, "#140604", .5) + dust + L.svg + dust.slice(0, 0);
   return cam(s, [540, 1080], z, j[0] - 30 * run + 20, j[1]) + shade(.45, [540, 1060, 560, 1280], "#140604");
 }
 function s15b(t, x) {

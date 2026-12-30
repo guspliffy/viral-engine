@@ -4,7 +4,7 @@ import * as S from "./legend-pp-set.mjs";
 import * as A from "./legend-pp-acts.mjs";
 const { M, R, INK, lerp, clamp, brush, ln, ss, B, L2, glow, shade, cam, K, TAU, hit, shake, oval, hash } = PP, { person, foot, tapU, hum } = A;
 export const HAS = [11, 12, 13, 14];
-export const draw = (n, t, x) => ({ 11: s11, 12: s12, 13: s13, 14: (t, x) => (x.framing === "B" ? cam(s14(t, x), [560, 830], 1.5 + .06 * x.fu) : s14(t, x)) })[n](t, x);
+export const draw = (n, t, x) => ({ 11: s11, 12: s12, 13: s13, 14: (t, x) => (x.framing === "B" ? cam(s14(t, x), [560, 780], 1.42 + .06 * x.fu) : s14(t, x)) })[n](t, x);
 const VIEW = { cx: 520, hy: 700, s: 1080, eye: 1.75 };
 const SCR = [[[330, 1500], [300, 1640], [190, 2140]], [[410, 1510], [400, 1650], [352, 2140]], [[490, 1510], [510, 1650], [530, 2140]], [[570, 1500], [620, 1640], [740, 2140]]];
 const foam = (x, y, w, t, sd = 1) => Array.from({ length: 16 }, (_, i) => { const a = hash(sd + i * 3) * TAU, r = Math.sqrt(hash(sd + i * 7)), X = x + w * r * Math.cos(a), Y = y + w * .28 * r * Math.sin(a), q = 9 + 17 * hash(sd + i * 5) + 1.5 * Math.sin(t * 3 + i); return oval(X, Y, q + 3, q * .7 + 3, INK, .5) + oval(X, Y, q, q * .7, "#f4efe2") + oval(X - q * .25, Y - q * .2, q * .35, q * .2, "#ffffff"); }).join("");
@@ -30,19 +30,21 @@ function s11(t, x) {
 }
 // the room again, closer; Mama left, Lena right
 const near = (t, o = {}) => S.kitchen({ t, P: S.view({ cx: 560, hy: 720, s: 1150, eye: 1.7 }), doorX: 1.18, hearthX: -1.3, shelfX: .02, ...o }) + fire(t);
+// she kneels: behind her hem lie her shins, and her two feet drum on the boards. dir = where they point (-1 = left)
+function drum(x, y, k, t, dir) { return [1, 0].map((i) => { const b = i ? tapU(t) : tapU(t + B); return oval(x + dir * (i * 26 + 10), y + 66 - i * 18, 80, 14, "#1c0a04", .4) + foot({ x: x + dir * i * 34, y: y - i * 30 - 58 * b, k, toe: [dir * (.35 + .5 * b), .95 - .5 * b, .12], sole: [dir * .9, -.3 - .3 * b, .3], side: i ? 1 : -1, curl: -.15 * b, dust: .5, knee: [x - dir * 190, y + 20 - i * 22], kneeR: .2 }).svg; }).join(""); }
 function s12(t, x) {
   const c = x.cue, g = ss((x.s) / Math.max(.2, c.grab12 - x.t0)), got = ss((t - c.grab12) / .25), j = shake(t, 7 * hit(t, c.grab12, .4)), z = lerp(1.0, 1.1, ss(x.s / x.d)), k = 210, lx = lerp(960, 690, g), say = x.talk("L12", t), kM = 218, my = 850;
   let s = near(t, { brim: .5 }) + S.scratches(SCR.map((q) => q.map(([a, b]) => [a - 60, b + 40])), 24) + foam(300, 1760, 160, t, 3);
   const pull = 10 * Math.sin(t * 9) * say * got, P = person({ who: "ma", x: 372 + 8 * got + pull * .5, y: my, k: kM, yaw: 46, headYaw: 52, bow: 4, pitch: -2, t, pose: "kneel", low: .12, expr: { from: "caught", to: "worry", u: got }, look: [.8, .1], plaitSide: [-1], plaitLen: 1.2, feet: { mode: "none" }, hands: { L: { at: [lerp(420, 590, got), lerp(1330, 1330, got)], z: 1.4, pose: got > .5 ? "cover" : "relax", aim: [1, -.1, .2], palm: "down" }, R: { at: [lerp(520, 640, got), lerp(1290, 1200, got)], z: .7, pose: got > .5 ? "cover" : "relax", aim: [1, -.3, .2], palm: "down" } } });
   const L = person({ who: "le", x: lx + pull, y: 760 + 60 * got - 30 * Math.sin(Math.PI * clamp(g)) * (g < 1 ? 1 : 0), k, yaw: -48, headYaw: lerp(-54, -40, got), lean: -10 * (1 - got) * g, bow: lerp(16, 8, got), pitch: lerp(0, 12, got), roll: -4 * got, t, pose: got < .05 ? "walk" : "stand", step: g * 1.6, expr: got > .4 ? "begs" : "panic", look: [lerp(-.9, -.4, got), lerp(0, .9, got)], talk: say, tear: .7 * got, feet: { mode: got < .05 ? "walk" : "stand", yaw: -48 }, hands: { L: { at: [lerp(lx - 240, 470, got), lerp(1080, 1170, got)], z: 1.3, pose: "grip", aim: [-1, .1, .2], palm: "down" }, R: { at: [lerp(lx - 170, 545, got), lerp(1160, 1260, got)], z: 1.5, pose: "grip", aim: [-1, .1, .2], palm: "down" } } });
-  s += oval(700, 1760, 170, 26, "#1c0a04", .4) + P.front + L.front + P.hands + L.hands + S.scrub(200, 1800, 150, -8);
-  return cam(s, [540, 1090], z, j[0], j[1]) + shade(.36, [540, 1000, 600, 1300], "#2a1004");
+  s += oval(700, 1760, 170, 26, "#1c0a04", .4) + drum(128, 1640, 178, t, -1) + P.front + L.front + P.hands + L.hands + S.scrub(250, 1830, 150, -8);
+  return cam(s, [470, 1090], z, j[0], j[1]) + shade(.36, [540, 1000, 600, 1300], "#2a1004");
 }
 function s13(t, x) {
   const on = x.voEnd("L14A") ?? 0; void on; const z = lerp(1.0, 1.08, ss(x.s / x.d)), a = x.talk("L13", t), b = x.talk("L14", t), chill = ss((x.s - 1.2) / 1.6), tr = 3 * Math.sin(t * 23) * (.4 + .6 * b);
   let s = near(t, { brim: 0 }); s = cam(s, [540, 900], 1.25) + `<rect x="-50" y="-50" width="1180" height="2020" fill="#3a1608" opacity=".28"/>`;
   const P = person({ who: "ma", x: 352, y: 850, k: 372, yaw: 36, headYaw: 40, bow: 6, t, expr: { from: "worry", to: "taken", u: 0 }, look: [.75, .35], talk: a, plaitSide: [-1], plaitLen: 1.1, feet: { mode: "none" }, hands: { L: { at: [600, 1620], z: 1.6, pose: "cover", aim: [1, -.15, .2], palm: "down" }, R: { at: [700, 1400], z: .4, pose: "cover", aim: [1, -.3, .2], palm: "down" } } });
-  void P; const P2 = person({ who: "ma", x: 352, y: 850, k: 372, yaw: 36, headYaw: 40, bow: 6, t, expr: { from: "bliss", to: "caught", u: .25 + .6 * chill }, look: [.75, .4], talk: a, plaitSide: [-1], plaitLen: 1.1, feet: { mode: "none" }, hands: { L: { at: [610, 1610], z: 1.6, pose: "cover", aim: [1, -.15, .2], palm: "down" }, R: { at: [700, 1400], z: .4, pose: "cover", aim: [1, -.3, .2], palm: "down" } } });
+  void P; const P2 = person({ who: "ma", x: 352, y: 850, k: 372, yaw: 36, headYaw: 40, bow: 6, t, expr: { from: "love", to: "caught", u: .25 + .7 * chill }, look: [.75, .4], talk: a, plaitSide: [-1], plaitLen: 1.1, feet: { mode: "none" }, hands: { L: { at: [610, 1610], z: 1.6, pose: "cover", aim: [1, -.15, .2], palm: "down" }, R: { at: [700, 1400], z: .4, pose: "cover", aim: [1, -.3, .2], palm: "down" } } });
   const L = person({ who: "le", x: 762 + tr, y: 1010, k: 342, yaw: -34, headYaw: -30, pitch: 14, bow: 4, roll: -5, t, expr: "shame", look: [-.25, 1], talk: b, tear: .9, feet: { mode: "none" }, hands: { L: { at: [462, 1500], z: 1.5, pose: "grip", aim: [-1, .1, .2], palm: "down" }, R: { at: [560, 1740], z: 1.7, pose: "grip", aim: [-1, .05, .2], palm: "down" } } });
   s += P2.front + L.front + P2.hands + L.hands;
   return cam(s, [560, 1000], z) + shade(.34, [540, 980, 620, 1300], "#2a1004");

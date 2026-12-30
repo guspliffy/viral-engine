@@ -28,7 +28,7 @@ const waistFolds = (c) => (r, X) => shadow(X, r.cam, 0, X.n, c.d, .45) + [-8, 18
 // ---------- a child in a nightshirt
 const KID = { H: 4.9, hip: 2.2, knee: 1.2, ankle: .2, shoulder: 3.6, neck: 3.78, head: 4.4, sw: .38, hw: .17, ua: .9, fa: .8, hand: .46, foot: .56, hunch: 0 };
 function kid(o, q) {
-  const z = o.size ?? 1, prop = grow({ ...WOMAN_PROP, ...KID }, z), SK = skinOf(q.who), c = tri(q.wear), hm = tri("blueE"), pa = tri("clay"), dk = mixc(c.d, INK, .35), NECK = { h0: prop.shoulder - .06 * z, w: 20, pow: .8, skin: SK }, P0 = { footK: .64 * z, SK, child: true, gap: .6 };
+  const z = o.size ?? 1, prop = grow({ ...WOMAN_PROP, ...KID }, z), SK = skinOf(q.who), c = tri(q.wear), hm = tri("blueE"), pa = { ...tri("clay"), f: mixc(tri("clay").f, c.f, .42) }, dk = mixc(c.d, INK, .35), NECK = { h0: prop.shoulder - .06 * z, w: 20, pow: .8, skin: SK }, P0 = { footK: .64 * z, SK, child: true, gap: .6 };
   return Object.assign(lean(person({
     id: o.id ?? q.who, kind: "child", prop, handLen: .47 * z, headSize: z, skin: SK, hangOut: .2 * z, neckR: .12 * z, rings: ringsFor(prop, BODY.man, { w: .82 * z, d: .86 * z, n: 13 }), waist: prop.hip + .42 * z, skirtLen: (q.len ?? 1.86) * z, onePiece: true, faces: faces(),
     top: { c, marks: smockMarks(c, NECK) },
