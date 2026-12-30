@@ -16,7 +16,7 @@ def fx(t, x, d, pan=0., hit=False, room=.12, a=.004, b=.08, plain=0., stem="fx",
     if name: HITS.append((name, t, x, t0, rise(x)))
 
 # ==== THE VOICES: all equally loud. Rosa in the sack close and dry; the brother in 12 and 14 through the cloth; in 20 right at our ear
-IN = S(7), S(8); inside = lambda t: Q["shut7"] <= t < S(8) or S(9) <= t < S(16) or S(17) <= t < S(18) or t >= S(19)
+IN = S(7), S(8); inside = lambda t: Q["shut7"] <= t < S(8) or S(9) <= t < FR(9, "C") or FR(9, "D") <= t < S(16) or S(17) <= t < S(18) or t >= S(19)
 KV = {}
 for k, l in LN.items():
     if not os.path.exists(VO + k + ".wav"): continue
@@ -33,7 +33,7 @@ for k, l in LN.items():
 # ==== THE WHISTLE. cues.far, and once more in 19, where it breaks off in the middle when she speaks to him
 WL = -33.5; w = STEMS["whistle"]; R = at("L24"); far_at = list(Q["far"]) + ([R - 1.18] if R - 1.18 > max([t for t in Q["far"] if t < R]) + WLEN + .3 else []); phrases = []
 for k, t in enumerate(sorted(far_at)):
-    x = far(k) * db(WL + 3); stop = R if S(19) <= t < R else Q["teeth10"] if t < Q["teeth10"] < t + WLEN else None
+    x = far(k) * db(WL + 3); stop = R if S(19) <= t < R else Q["teeth10"] if t < Q["teeth10"] < t + WLEN else next((u - .05 for u in far_at if t < u < t + WLEN), None)
     if stop: n = int((stop - t) * SR); x = x.copy(); x[n:] *= np.exp(-np.arange(len(x) - n) / SR * 9)[:, None]
     lay(w, t, x); phrases.append((t, min(END, stop or t + WLEN)))
 gate = np.ones(N)
@@ -43,19 +43,19 @@ gate[int(S(20) * SR):int(S(21) * SR)] *= 0; w *= gate[:, None]
 
 # ==== THE WORLD: night, wind, lamp. Inside the sack it goes dull the moment the mouth closes
 d7, ins = Q["shut7"], -9
-night = curve([(0, -1), (S(3), 0), (S(3) + .1, 4), (S(4), 0), (S(5) - .05, -1), (S(5), -14), (FR(5, "E") - .05, -14), (FR(5, "E"), -1), (S(8), 0), (S(8) + .1, 4), (S(9), 3), (S(12), -2), (S(16) - .02, -4), (S(16), 0), (E(16), -2), (S(17, 1.), -12), (S(18), -16), (S(19), -16), (S(20), -20), (END, -18)])
+night = curve([(0, -1), (S(2), 0), (S(2) + .1, 4), (S(3), 0), (S(5) - .05, -1), (S(5), -14), (FR(5, "E") - .05, -14), (FR(5, "E"), -1), (S(8), 0), (S(8) + .1, 4), (S(9), 3), (S(12), -2), (S(16) - .02, -4), (S(16), 0), (E(16), -2), (S(17, 1.), -12), (S(18), -16), (S(19), -16), (S(20), -20), (END, -18)])
 B1 = bed("crickets-01", 0, None, 900, 9000) * .8 + bed("cicada-01", 0, None, 900, 8000) * .3
-wind = curve([(0, -11), (S(3) - .03, -11), (S(3), -2), (S(4), -6), (S(4) + .1, -13), (S(8) - .02, -14), (S(8), 1), (S(9), 0), (KQ := Q["kick11"], 0), (KQ + .1, 3), (KQ + 3, 0), (S(12, 1), -5), (S(16) - .02, -6), (S(16), -3), (S(17), -6), (Q["creep17"], -5), (Q["see17"] - .05, 0), (Q["see17"] + .1, 5), (S(18), 4), (FR(18, "B"), 7), (Q["whistle18"], 1), (S(19), 0), (S(19) + .1, -6), (Q["dark20"] - .1, -6), (Q["dark20"] + .3, -16), (E(20) - .2, -16), (S(21, .2), -5), (END, -5)])
+wind = curve([(0, -11), (S(2) - .03, -11), (S(2), -2), (S(3), -6), (S(3) + .1, -13), (S(8) - .02, -14), (S(8), 1), (S(9), 0), (KQ := Q["kick11"], 0), (KQ + .1, 3), (KQ + 3, 0), (S(12, 1), -5), (S(16) - .02, -6), (S(16), -3), (S(17), -6), (Q["creep17"], -5), (Q["see17"] - .05, 0), (Q["see17"] + .1, 5), (S(18), 4), (FR(18, "B"), 7), (Q["whistle18"], 1), (S(19), 0), (S(19) + .1, -6), (Q["dark20"] - .1, -6), (Q["dark20"] + .3, -16), (E(20) - .2, -16), (S(21, .2), -5), (END, -5)])
 B2 = bed("wind-grass-01", 1, 9, 90, 7000)
 hc_ = curve([(0, None), (Q["creep17"] - .02, None), (Q["creep17"], -26), (Q["see17"], -8), (Q["see17"] + .15, 0), (S(18), 0), (FR(18, "B"), 2), (Q["whistle18"], -9), (S(19), -8), (S(19) + .1, -16), (Q["dark20"], -16), (Q["dark20"] + .3, -34), (E(20), -34), (S(21, .3), -15), (END, -14)])
 B3 = bed("wind-howl-02", .8, 7, 200, 5000)
 world = B1 * db(-46) * night[:, None] + B2 * db(-40) * wind[:, None] + B3 * db(-33) * hc_[:, None]
 m_in = np.zeros(N)
-for a, z in ((d7, S(8)), (S(9), S(16)), (S(17), S(18)), (S(19), END)): m_in = np.maximum(m_in, np.clip(np.minimum((T - a + .02) / .04, (z + .01 - T) / .02), 0, 1))
+for a, z in ((d7, S(8)), (S(9), FR(9, "C")), (FR(9, "D"), S(16)), (S(17), S(18)), (S(19), END)): m_in = np.maximum(m_in, np.clip(np.minimum((T - a + .02) / .04, (z + .01 - T) / .02), 0, 1))
 hole = np.clip((T - Q["teeth10"]) / .3, 0, 1) * (T < S(16)) * .25 + (T >= S(17)) * .5                                        # after the bite a little of the night comes through the hole
 STEMS["world"] += world * (1 - m_in * (1 - hole))[:, None] + lp(world, 420) * (m_in * (1 - hole) * 1.3)[:, None]
-lamp = bed(826338, 0, 1.2, 90, 5000) * db(-46) + bed("fire-crackle-01", 0, None, 1200, 9000) * db(-54); lg = curve([(0, 0), (S(3), 0), (S(3) + .1, -8), (S(4), 0), (S(5), 0), (S(5) + .05, -30), (FR(5, "E"), -3), (S(7), 0), (d7, -4), (d7 + .1, -14), (S(8), -6), (FR(8, "B"), -30), (S(16) - .02, None), (S(16), 0), (E(16) - .02, 0), (E(16), None), (END, None)]); STEMS["world"] += lamp * lg[:, None]
-gf = bed("fire-crackle-01", 1, None, 200, 2500) * db(-52); STEMS["world"] += gf * curve([(0, None), (S(3) - .02, None), (S(3), 0), (S(4), 0), (S(4) + .02, None), (S(16) - .02, None), (S(16), 0), (E(16), 0), (E(16) + .02, None), (S(18, 1), None), (FR(18, "B"), 4), (S(19), 2), (S(19) + .02, None), (END, None)])[:, None]
+lamp = bed(826338, 0, 1.2, 90, 5000) * db(-46) + bed("fire-crackle-01", 0, None, 1200, 9000) * db(-54); lg = curve([(0, 0), (S(2), 0), (S(2) + .1, -8), (S(3), 0), (S(5), 0), (S(5) + .05, -30), (FR(5, "E"), -3), (S(7), 0), (d7, -4), (d7 + .1, -14), (S(8), -6), (FR(8, "B"), -30), (S(16) - .02, None), (S(16), 0), (E(16) - .02, 0), (E(16), None), (END, None)]); STEMS["world"] += lamp * lg[:, None]
+gf = bed("fire-crackle-01", 1, None, 200, 2500) * db(-52); STEMS["world"] += gf * curve([(0, None), (S(2) - .02, None), (S(2), 0), (S(3), 0), (S(3) + .02, None), (S(16) - .02, None), (S(16), 0), (E(16), 0), (E(16) + .02, None), (S(18, 1), None), (FR(18, "B"), 4), (S(19), 2), (S(19) + .02, None), (END, None)])[:, None]
 
 # ==== HIS STEPS. 8 to 11: bare feet on dry earth and grass, heavier from step to step. From slow12: a tower that walks. Quiet from stop13 until he has lifted the sack, from the moment she speaks to him, and while his face is at the hole
 DR = {k: hp(hc.wavfile.read(INST + f"vsco/VSCO 1 Percussion/drums/{p}.wav")[1].astype(float).reshape(-1, 2).mean(1), 24) for k, p in (("soft", "bass/bdrum_f_1"), ("big", "bass/bdrum_fff_1"), ("skin", "bass/bdrum_muted_ff_1"))}; DR = {k: v / np.abs(v).max() for k, v in DR.items()}
@@ -72,7 +72,7 @@ def tower(t, i, p, soft=0., bare=False):                            # deep, far 
     fx(t + .5, ("tree", "dead", "tree2", "dead2")[i % 4], -35 + 3 * p - soft, (.25, -.2)[i % 2], r=.8, a=.15, b=.6, stem="steps", room=0, plain=.25)
     if inside(t): fx(t + .12, ("rope", "leather3", "rope2")[i % 3], -33, -.2, stem="steps", room=0, a=.05, b=.4)
 KI = Q["kick11"]; R16 = E(16) - .1; fast = [t for t in Q["steps"] if t < Q["slow12"]]; big = [t for t in Q["steps"] if t >= Q["slow12"]]; lifted = Q["lift14"] + .9
-for i, t in enumerate(fast): run_step(t, i, i / max(1, len(fast) - 1), t >= S(9) - .05)
+for i, t in enumerate(fast): run_step(t, i, i / max(1, len(fast) - 1), inside(t + .05))
 silent = []
 for i, t in enumerate(big):
     if Q["stop13"] <= t < lifted or R <= t < S(21) or any(abs(t - Q[k]) < .06 for k in ("tilt21",)): silent.append(round(t, 2)); continue
@@ -82,12 +82,13 @@ for t, n in ((FR(8, "B") + .5, "run"), (S(9, .05), "run2"), (FR(9, "A3"), "run")
 for t in (S(12, .9), ve("L17") + .3, S(14, .1), S(15, .2)): fx(t, "slow", -33, 0, hi=900, a=.25, b=.7)                         # his breath, slower and bigger
 
 # ==== THE STICKS: always the same two dry sticks, once
-for n, t, d, hi in (("open1", Q["growl1"] + .9, -33, 3500), ("knock7", Q["knock7"], -21, 7000), ("knock14", Q["knock14"], -21, 7000), ("tilt21", Q["tilt21"], -23, 4500)): fx(t, "stick", d, .06, True, .05, .001, .06, name=n, hi=hi)
+for n, t, d, hi in (("knock7", Q["knock7"], -21, 7000), ("knock14", Q["knock14"], -21, 7000), ("tilt21", Q["tilt21"], -23, 4500)): fx(t, "stick", d, .06, True, .05, .001, .06, name=n, hi=hi)
 fx(Q["feel7"], "stick", -27, -.05, True, .03, .001, .05, name="feel7", hi=2600); fx(Q["feel7"], "rustle", -31, 0, a=.05, b=.3); fx(Q["feel7"] + .75, "leather2", -35, .1, a=.05, b=.3)
 
 # ==== THE DOG
-fx(0, "growl3", -22.5, -.3, a=.003, b=.3); fx(0, "tug2", -25, -.25, a=.003, b=.3); fx(Q["growl1"], "growl", -20.5, -.3, a=.03, b=.5, name="growl1"); fx(.0, "sack", -25, .1); fx(Q["growl1"] + .55, "sack2", -27, .2); fx(1.7, "rope", -33, .3, a=.05, b=.3)
-fx(at("L02") - 1.02, "growl2", -31, -.5, b=.3); fx(Q["stare3"] + .1, "growl3", -28, -.35, a=.2, b=.5); fx(FR(4, "A") + .1, "whine3", -33, -.5, a=.05, b=.3)
+fx(0, "growl3", -27, -.45, a=.003, b=.4, hi=3000); fx(S(2, .05), "tree", -24, .1, a=.02, b=.8, plain=.3, r=.62, name="over2"); fx(S(2, .75), "tree2", -29, -.2, a=.1, b=.5, plain=.3, r=.7)
+fx(FR(3, "B"), "growl3", -25, -.3, a=.02, b=.3); fx(FR(3, "B"), "tug2", -26, -.25, a=.003, b=.3); fx(FR(3, "B") + .05, "sack", -25, .1); fx(FR(3, "B") + .5, "sack2", -28, .2); fx(Q["growl1"], "growl", -20.5, -.3, a=.03, b=.4, name="growl1"); fx(Q["growl1"] + .1, "tug2", -27, .1, a=.01, b=.3)
+fx(FR(4, "A") + .1, "whine3", -33, -.5, a=.05, b=.3)
 fx(Q["pull6"], "tug", -23, -.15, a=.02, b=.3); fx(Q["pull6"] + .1, "rustle3", -27, 0, a=.03, b=.3); fx(FR(6, "A2") - .1, "whine", -25, -.1, a=.04, b=.25); fx(Q["jaw6"], "jaw", -31, -.1, True); fx(Q["jaw6"] + .25, "growl2", -28, -.1, a=.1, b=.4, r=1.05); fx(Q["rip6"] + .75, "whine2", -26, -.2, a=.03, b=.25); fx(Q["rip6"] + 1.6, "whine3", -28, -.25, a=.03, b=.3)
 fx(FR(8, "A") + .3, "bark2", -25, -.4, True, .1, plain=.1); fx(FR(8, "B") + .2, "bark", -24.5, -.45, True, .05, plain=.2); fx(ve("L11") + .1, "bark3", -26, -.5, True, .05, plain=.3); fx(S(9, .55), "bark", -30, -.5, True, .0, plain=.35, hi=1100); fx(FR(9, "B2") + .7, "bark2", -28, -.45, True, 0, plain=.25, hi=1300)
 fx(S(10) - .5, "pant", -27, -.35, a=.3, b=.1, hi=2600); [fx(S(10, .12) + .17 * i, "straw", -29, -.3 + .1 * i, a=.01, b=.1, lo=300, hi=4000, r=1.25) for i in range(3)]
@@ -102,7 +103,7 @@ for i, (dt, n, d, r, hi) in enumerate(((0, "yelp", -17, 1., 6000), (.55, "cry", 
 fx(Y + .2, "gust", -30, -.2, a=.8, b=1.4, hi=1500); fx(FR(18, "B") + .35, "barkfar", -37, -.35, True, 0, plain=.3, hi=2600, r=1.15, name="bark18")
 
 # ==== THE THINGS IN THE PICTURES
-fx(.02, "rustle2", -26, .1, a=.01, b=.3); fx(S(2, .02), "hammock", -30, .3, a=.05, b=.4); fx(FR(2, "A2") - .1, "rope", -31, .3, a=.05, b=.3); fx(Q["bend2"], "rustle3", -31, .15, a=.05, b=.3); fx(S(3, .1), "door", -33, .4, a=.1, b=.5, r=.9)
+fx(.02, "rustle3", -33, -.1, a=.03, b=.3); fx(S(3, .02), "door", -31, .3, a=.05, b=.5, r=.9); fx(S(3, .15), "rustle2", -28, .15, a=.05, b=.3); fx(S(3, .62), "sack", -25, .25, True); fx(S(3, 1.5), "rope", -34, .25, a=.05, b=.3); fx(S(4, .15), "hammock", -33, -.2, a=.05, b=.4)
 fx(Q["grab4"], "sack2", -28, 0, True); fx(Q["grab4"] + .1, "rustle", -30, 0, a=.03, b=.3); fx(FR(4, "P") + .1, "cup", -36, .5, True, .3); fx(Q["down4"], "leather2", -34, .1, a=.05, b=.3); fx(Q["hand4"], "rustle3", -33, .1, a=.05, b=.3)
 C5 = FR(5, "C"); D5 = FR(5, "D"); birds = bed("birds-bush-01", 0, None, 1200, 9000); g = curve([(0, None), (S(5) - .02, None), (S(5) + .15, 0), (FR(5, "E") - .1, 0), (FR(5, "E"), None), (END, None)]); STEMS["world"] += birds * db(-45) * g[:, None]
 river = bed("stream-01", 1, 14, 150, 9000); STEMS["world"] += river * db(-37) * curve([(0, None), (C5, None), (C5 + .01, -14), (D5 - .03, -10), (D5, 0), (FR(5, "E") - .06, 0), (FR(5, "E"), None), (END, None)])[:, None]
@@ -144,7 +145,7 @@ rest = rest * duck(low); hi_ = rest - lp(rest, 700); rest = rest - hi_ + hi_ * d
 wg = np.zeros(N)
 alone = np.zeros(N); talk = np.zeros(N); [bump(talk, a, b, .15, .2, 1.) for l in LN.values() for a, b in l["voiced"]]
 for a, b in phrases: bump(wg, a, b, .2, .35, 1.)
-wg *= 1 - 0 * talk; quiet = db(-wg * (1 - talk) * np.where(T < S(4), 9, 5))[:, None]; mus = mus * quiet; rest = rest * np.where(T < S(4), db(-wg * (1 - talk) * 8), 1)[:, None]   # in 1 to 3 the rule must be heard: everything steps back
+wg *= 1 - 0 * talk; quiet = db(-wg * (1 - talk) * np.where(T < S(3), 9, 5))[:, None]; mus = mus * quiet; rest = rest * np.where(T < S(3), db(-wg * (1 - talk) * 8), 1)[:, None]   # in 1 and 2 the rule must be heard: everything steps back
 sel = np.where((T > Q["whistle18"] - .3) & (T < FR(18, "B2") + .2), .93, .88)
 gap = lambda x: x - bp(x, 760, 1950, 1) * (wg * sel)[:, None]
 GM, GR = gap(mus), gap(rest)

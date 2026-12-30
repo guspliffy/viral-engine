@@ -57,13 +57,13 @@ def sing(inst, octv, t0, q, a=0, b=8, g=.8, tr=0, **ex): return [(inst, midi(n) 
 CH = dict(D=("D2", "A2", "F#3"), Bm=("B1", "F#2", "D3"), G=("G1", "D2", "B2"), Em=("E2", "B2", "G3"), A=("A1", "E2", "C#3"), Fs=("F#1", "C#2", "A#2"))
 def pads(t0, q, bars, g=.42, w=("cb", "vc", "va"), up=0, **ex): return [(w[j], midi(n) + up, t0 + 3 * q * i, t0 + 3 * q * (i + 1) + .25, g * (1.1 if j == 0 else 1.), (.65, 1.), {**dict(att=.35, rel=.4, pan=(0, -.25, .25)[j]), **ex}) for i, c in enumerate(bars) for j, n in enumerate(CH[c])]
 
-# ---- 1 to 4: he smiles. The cuatro begins with the picture; the lullaby once, then its second half again until 5. Under it something leans
-bars = 13 if S(5) < 21.5 else 14; q = S(5) / (3 * bars); a = 0.
-nt = lull(0, 7) + [(t + 21, n, k, g) for t, n, k, g in lull(0, 1, .7, .5, bars=[("B2", "F#3", "D4")])] + [(t + 24, n, k, g) for t, n, k, g in lull(8 - (bars - 8), 8, .85, .5, skip=(21,))]
-cuatro("1-4 the lullaby", 0., q, nt, -21.5, S(5, .3))
-orch("1-4 worry", 0., S(3), -28, [Z("cb", "D2", 0, 6 * q, .7, (.8, .9), dict(att=.03)), Z("vc", "A2", 0, 6 * q, .45, (.5, .9), dict(att=.1, pan=-.2)), Z("cb", "B1", 6 * q, S(3), .7, (.8, .9), {}), Z("vc", "F#2", 6 * q, S(3), .45, (.6, .9), dict(pan=-.2)), Z("va", "C#4", FR(2, "B"), S(3), .25, (.2, 1.1), dict(att=.6, pan=.3))], .2, 5000)
-orch("3 the plain", S(3) - .1, FR(3, "B") + .05, -29, [Z("cb", "G1", S(3), FR(3, "B"), .7, (.6, .9), {}), Z("vc", "D2", S(3), FR(3, "B"), .4, (.5, .8), dict(pan=-.2)), Z("va", "B3", S(3, .4), FR(3, "B"), .22, (.2, .9), dict(att=.8, pan=.3))], .1, 4500)
-orch("3B the dog stares", FR(3, "B"), S(4, .1), -23.5, [Z("cb", "D#2", FR(3, "B"), S(4, .1), .9, (1.15, .7), dict(att=.02, rel=.5)), Z("vct", "D#3", FR(3, "B"), FR(3, "C"), .3, (.7, .3), dict(att=.04, pan=.2)), Z("va", "A3", FR(3, "B2"), S(4, .1), .25, (.2, .8), dict(att=.7, pan=-.3))], .4)
+# ---- 1 to 4, the new opening: the cuatro begins with the picture, the lullaby exactly once until 5. Under it something leans; in 2 it stands there
+q = S(5) / 24; a = 0.
+cuatro("1-4 the lullaby", 0., q, lull(0, 8, skip=(21,)), -21.5, S(5, .3))
+orch("1 worry", 0., S(2, .1), -28, [Z("cb", "D2", 0, S(2, .1), .7, (.8, .9), dict(att=.03)), Z("vc", "A2", 0, S(2, .1), .45, (.5, .9), dict(att=.1, pan=-.2)), Z("va", "C#4", .9, S(2, .1), .25, (.2, 1.1), dict(att=.5, pan=.3))], .2, 5000)
+orch("2 he stands over the hut", S(2), S(3, .15), -20.5, [Z("cb", "B1", S(2), S(3, .15), .9, (.8, 1.3), dict(att=.02, rel=.3)), Z("vct", "F#2", S(2), S(3, .15), .5, (.5, 1.3), dict(att=.05, pan=-.2, rel=.3)), Z("vct", "C3", S(2, .5), S(3, .15), .35, (.2, 1.3), dict(att=.4, pan=.25, rel=.3))], .35, 3500)
+orch("3 he stands in the door", S(3), FR(3, "C") + .05, -28, [Z("cb", "G1", S(3), FR(3, "B"), .7, (.6, .9), {}), Z("vc", "D2", S(3), FR(3, "B"), .4, (.5, .8), dict(pan=-.2)), Z("va", "B3", S(3, .4), FR(3, "B"), .22, (.2, .9), dict(att=.8, pan=.3)), Z("cb", "A1", FR(3, "B"), FR(3, "C"), .7, (.7, 1.), {}), Z("vc", "E2", FR(3, "B"), FR(3, "C"), .4, (.6, 1.), dict(pan=-.2)), Z("va", "A#3", FR(3, "B2"), FR(3, "C"), .3, (.2, 1.1), dict(att=.3, pan=.3))], .1, 4500)
+orch("3C the dog holds him", FR(3, "C"), S(4, .1), -23.5, [Z("cb", "D#2", FR(3, "C"), S(4, .1), .9, (1.15, .7), dict(att=.02, rel=.5)), Z("vct", "D#3", FR(3, "C"), S(4, .05), .3, (.7, .3), dict(att=.04, pan=.2)), Z("va", "A3", FR(3, "C") + .2, S(4, .1), .25, (.2, .8), dict(att=.4, pan=-.3))], .4)
 orch("4 the empty peg", S(4), S(5, .2), -26, [Z("cb", "E2", S(4), FR(4, "B"), .7, (.6, 1.), {}), Z("vc", "B2", S(4), FR(4, "B"), .45, (.5, 1.), dict(pan=-.2)), Z("va", "F#3", FR(4, "P"), FR(4, "B"), .4, (.3, 1.1), dict(att=.3, pan=.3)), Z("cb", "A1", FR(4, "B"), S(5, .2), .7, (.7, .9), {}), Z("vc", "E2", FR(4, "B"), S(5, .2), .45, (.6, 1.), dict(pan=-.2)), Z("va", "C#4", FR(4, "B"), S(5, .2), .35, (.4, 1.), dict(att=.3, pan=.25)), Z("vno", "E5", FR(4, "C"), S(5, .2), .3, (.2, 1.), dict(att=.6, pan=.2))], .25, 6500, .08)
 # ---- 5: golden. Everybody plays: tune on cuatro and violins, second guitar in eighths, harp, light maracas
 q5 = (S(6) - S(5)) / 12; a = S(5); BR = ("Em", "D", "A", "D")
@@ -92,7 +92,7 @@ def strum(x, t, c, g, up=False, long=.5, k=0):
     for j, n in enumerate(ns): y = pluck(midi(n), long, g * (.9 if j else 1.) * (.8 if up else 1.), midi(n) in LOOSE); lay(x, t + .009 * j, st(fade(y, .001, .08), -.2 + .1 * j))
     if not up and long > .3: y = real(c, k); lay(x, t, st(fade(y[:int((long + .15) * SR)], .001, .1) * g * .42, .15))
 PROG = ["Bm", "Bm", "Em", "Fs", "Bm", "G", "A", "Fs"]                   # one chord per bar (two feet)
-x = np.zeros((N, 2)); low, hits, drum = [], [], []; LV = lambda t: 0 if t < p0 - .01 else 1 if t < S(9) else 2 if t < FR(9, "B") else 3 if t < S(10) else 4 if t < Q["teeth10"] else 5 if t < FR(10, "B2") else 6
+x = np.zeros((N, 2)); low, hits, drum = [], [], []; LV = lambda t: 0 if t < p0 - .01 else 1 if t < S(9) else 2 if t < FR(9, "B") else 3 if t < FR(9, "C") else 2 if t < FR(9, "E") else 3 if t < S(10) else 4 if t < Q["teeth10"] else 5 if t < FR(10, "B2") else 6
 for i, t in enumerate(ft):
     c = PROG[(i // 2) % 8]; e = f / 3; l = LV(t); g = .55 + .075 * l; dn = i % 2 == 0; root = CH[c][0]; fifth = CH[c][1]
     if l >= 1 or dn:
@@ -109,7 +109,7 @@ for i, t in enumerate(ft):
     if l >= 4 and dn: drum.append(t)
 a, z = S(8), KI; i0, i1 = int(a * SR), int((z + .25) * SR); x[int(KI * SR):] *= np.exp(-np.arange(N - int(KI * SR)) / SR * 14)[:, None]; seg = lv(x[i0:i1], -18.5); lay(CU, a, seg); lay(CU, a, wet(seg, HUT, .1)); ROWS.append(("8-11 joropo cuatro", round(a, 2), round(z, 2), -18.5))
 low = [Z(i, n, u, min(v, KI), g, s, e) for i, n, u, v, g, s, e in low]; orch("8-11 low strings, joropo", a, z, -18.5, low, .02)
-orch("8-10 long bows under it", S(8), Q["teeth10"], -25, [Z("vct", "B2", S(8), S(9), .4, (.3, .9), dict(pan=-.2)), Z("vct", "D3", S(9), FR(9, "B"), .4, (.6, 1.), dict(pan=-.2)), Z("vct", "E3", FR(9, "B"), S(10), .4, (.6, 1.1), dict(pan=.2)), Z("va", "F#4", S(10) - .4, Q["teeth10"], .4, (.2, 1.4), dict(glide=1, pan=.3)), Z("vct", "F#3", S(10), Q["teeth10"], .4, (.5, 1.3), {})], .006)
+orch("8-10 long bows under it", S(8), Q["teeth10"], -25, [Z("vct", "B2", S(8), S(9), .4, (.3, .9), dict(pan=-.2)), Z("vct", "D3", S(9), FR(9, "B"), .4, (.6, 1.), dict(pan=-.2)), Z("vct", "E3", FR(9, "B"), FR(9, "C"), .4, (.6, 1.), dict(pan=.2)), Z("vct", "D3", FR(9, "C"), FR(9, "E"), .4, (.7, .9), dict(pan=-.2)), Z("vct", "E3", FR(9, "E"), S(10), .4, (.6, 1.2), dict(pan=.2)), Z("va", "F#4", S(10) - .4, Q["teeth10"], .4, (.2, 1.4), dict(glide=1, pan=.3)), Z("vct", "F#3", S(10), Q["teeth10"], .4, (.5, 1.3), {})], .006)
 maracas("8-11 maracas", [h for h in hits if h[0] < KI - .03], -26)
 def drums(name, hits, d, z, dur=1.2, rate=1.):
     a = max(0, hits[0][0] - .05); cu = hc.Cue(bank, z - a); [cu.drum(p, t - a, g, dur, rate) for t, p, g in hits]; X = cu.done(True); X = lv(fade(X, .001, .1), d); lay(OR, a, X); ROWS.append((name, round(a, 2), round(z, 2), d))

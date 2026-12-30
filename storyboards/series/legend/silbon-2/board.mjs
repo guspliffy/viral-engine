@@ -15,7 +15,7 @@ const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
-const BREAKS = { L01: "Get in the sack,|little one.|El Silbón is here.", L02: "But he sounds|so far away!", L03: "That means|he's right beside you.", L04: "On the plains|of Venezuela,|they warn you:|the further away|he whistles,|the closer he is.", L05: "But Papa's|still out there!", L06: "I'll carry you|to him.", L07: "Her big brother|had carried her|all her life.|So Rosa|climbed in.", L08: "Only the dog|wouldn't let go|of her.", L09: "It's full|of sticks.", L10: "Make yourself small.", L11: "He tied it shut,|and ran.", L12: "Faster!|He still sounds|so far away!", L13: "Then teeth|came through|the sack.", L14: "He's got me!|He's got me!", L15: "That was our dog!|You kicked our dog!", L16: "They say El Silbón|runs from dogs.", L17: "He wanted|to take you home.", L18: "Put me down.|Please.", L19: "I can't, little one.|I can never|put him down.", L20: "Put who down?", L21: "They say he killed|his own father,|over a deer.|So his grandfather|cursed him|to carry him,|forever.", L22: "Rosa wanted to see|how far they had run.|But the palm trees|were far below her.", L23: "Then she looked up.|Her brother|was whistling.", L24: "You said you'd|carry me to Papa.", L25: "I did, little one.|He kept asking|for you.|He's right beside you.", L26: "And the sticks|were wearing|Papa's shirt." };
+const BREAKS = { L01: "Get in the sack,|little one.", L02: "El Silbón sounds|so far away.", L03: "That means|he's right beside you.", L04: "On the plains|of Venezuela,|they warn you:|the further away|he whistles,|the closer he is.", L05: "But Papa's|still out there!", L06: "I'll carry you|to him.", L07: "Her big brother|had carried her|all her life.|So Rosa|climbed in.", L08: "Only the dog|wouldn't let go|of her.", L09: "It's full|of sticks.", L10: "Make yourself small.", L11: "He tied it shut,|and ran.", L12: "Faster!|He still sounds|so far away!", L13: "Then teeth|came through|the sack.", L14: "He's got me!|He's got me!", L15: "That was our dog!|You kicked our dog!", L16: "They say El Silbón|runs from dogs.", L17: "He wanted|to take you home.", L18: "Put me down.|Please.", L19: "I can't, little one.|I can never|put him down.", L20: "Put who down?", L21: "They say he killed|his own father,|over a deer.|So his grandfather|cursed him|to carry him,|forever.", L22: "Rosa wanted to see|how far they had run.|But the palm trees|were far below her.", L23: "Then she looked up.|Her brother|was whistling.", L24: "You said you'd|carry me to Papa.", L25: "I did, little one.|He kept asking|for you.|He's right beside you.", L26: "And the sticks|were wearing|Papa's shirt." };
 const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
 export const LINE = {};
 for (const [id, who, text] of rows) {
@@ -83,7 +83,7 @@ export const CUTS = TIM.shots.flatMap((q) => (q.framings ?? []).slice(1).map((f)
 export const CUE = TIM.cues;
 export const SUBS = { on: true };
 
-const MOODF = { "5B": "gold", "5C": "gold", "5D": "gold", "8A": "lamp", "17A": "sack", "3A": "plain", "3C": "plain", "18A": "giant" };
+const MOODF = { "5B": "gold", "5C": "gold", "5D": "gold", "8A": "lamp", "17A": "sack", "9C": "plain", "18A": "giant" };
 const moodFor = (s, t, f) => { const m = MOODF[s.n + (f ?? "")] ?? SH[s.n].mood; return [m, m, 0]; };
 export function kitAt(time) {
   const t = Math.min(time, DUR - 1e-6), s = shotAt(t), sh = SH[s.n];

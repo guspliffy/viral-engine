@@ -127,7 +127,8 @@ export function giant(x, y, k, o = {}) {
   // one long step: 0..1. a = the leg that travels, b = the leg that stands
   const lift = Math.sin(Math.PI * clamp(f)) ** 1.1, go = ss(clamp((f - .12) / .76)), sway = Math.sin(Math.PI * f) * 14, sink = -10 * lift;
   const leg = (tr) => tr ? { hip: [-72 + sway, 8 + sink], k1: [lerp(-70, -330, lift) + 160 * go * .2, lerp(300, 190, lift)], k2: [lerp(-190, -205, lift) - 30 * go, lerp(560, 440, lift)], an: [lerp(40, -190, go) - 50 * lift, lerp(842, 690, lift)], fa: 1.05 * lift - .1 } : { hip: [66 + sway, 6 + sink], k1: [lerp(44, 86, go), 296], k2: [lerp(150, 236, go), 566], an: [lerp(60, 176, go), 846], fa: 0 };
-  const A = leg(true), B = leg(false), chest = [-20 + sway * 1.3, -350 + sink], ro = (o.lean ?? -3) + 2 * Math.sin(Math.PI * f);
+  const A = leg(true), B = leg(false); if (o.apart) { A.an[0] = o.apart[0]; B.an[0] = o.apart[1]; A.fa = 0; } // apart: he stands, one foot beside the other
+  const chest = [-20 + sway * 1.3, -350 + sink], ro = (o.lean ?? -3) + 2 * Math.sin(Math.PI * f);
   const legSvg = (q, seed, lit) => { const L = limb([q.hip, q.k1, q.k2, q.an], [104, 84, 66, 44], { bow: [.03, -.06, .05], seed, lit, lw }); return foot(q.an[0] + 2, q.an[1] + 40, 170, q.fa, -1, lw) + L.svg; };
   let s = "";
   // right arm (screen right): hangs, two elbows, swings late

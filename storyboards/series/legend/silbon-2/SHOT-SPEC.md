@@ -16,15 +16,15 @@ NEVER: what is in the sack (no bones, no hand, no foot); a mean look on the brot
 
 | shot | place, picture | who does what | camera / cuts |
 |---|---|---|---|
-| 1 | hut, sack mouth right in front | brother holds the rim, smiles, out of breath; the dog has his shirt in its teeth | A, dog close, A nearer |
-| 2 | corner with the hammock | Rosa stands in it, hand behind her ear, points far away; he bends down to her | A, nearer, both close |
-| 3 | plain, empty / hut / plain | the dog looks up at HIM while the rule is told | 5 pictures |
+| 1 | hut, open door behind Rosa (opening A, 30 Dec 22:17) | she listens; outside the door two endless legs, she does not see them | A |
+| 2 | plain from below, tiny hut | he stands over the hut, head out of the picture | A, travelling out |
+| 3 | door / sack mouth right in front / dog | brother stoops in with the sack, smiles; holds the rim; the dog pulls his shirt | A, B, B2, C |
 | 4 | hammock, empty peg | she pulls at his arm; he looks down; she lays her hand in his | A, peg, face, B |
 | 5 | door post, three memories, sack | he carries her: 2, 4, 6 years old; Papa in red in the river; she climbs in | 6 pictures |
 | 6 | floor by the door | the dog drags at her hem, it rips | 4 pictures |
 | 7 | in the sack | she feels an edge under the blanket, a dry knock; his face in the round opening, shut | 3 pictures |
 | 8 | hut, plain with moon | swings the sack up, runs; the dog after him | 3 pictures |
-| 9-10 | in the sack | drums on his back; teeth through the cloth, she is thrown about | 5 + 5 pictures |
+| 9-10 | in the sack; 9C the plain | drums on his back; the Venezuela rule: he runs past the moon, her face, his back beside her; teeth through the cloth | 8 + 5 pictures |
 | 11 | in the sack | kick, yelp, hole; hands off her ears, anger | 5 pictures |
 | 12-15 | in the sack | his back through the cloth, his head sinks; she pushes with both feet; "Put who down?" | 2-3 pictures each |
 | 16 | another family's cane wall | a man with hat and sack walks past, grows, his legs don't end; mother covers the child's mouth | ONE picture |
