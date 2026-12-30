@@ -1,4 +1,5 @@
 # HANDOFF: legend-snow-white ("Snow White"; Grimm, first printed version 1812, Germany; recipe A, all code)
+**ENDING CHANGED 30 Dec 2026 (Jonny's pick "A: She comes home, and she knocks"): 24 to 26 + the new 30 as in STORY.md, no wedding, no wreath, no guests; where this file or SHOT-SPEC / ACTING say otherwise for 24 to 26, STORY.md wins.**
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
 **STATUS: READY TO BUILD. STORY LOCKED by Jonny 29 Dec 2026, 22:40 Berlin (version n). LOOK APPROVED by Jonny 30 Dec 2026, 00:31 Berlin (card "Approve, build it", after his "Make the wax faces scarier first").** Promised to him with it: she has two arms, not four; the apple has a real white half and a real red half; a whole iron shoe; all seven dwarfs at the wedding, shorter than painted.
 ## His words
@@ -28,7 +29,7 @@ SHOT-SPEC.md from docs/templates before coding shots (LOOKS and ACTING from ACTI
 17. The daughter must not be mistaken for young Snow White: round cheeks, pale eyes, yellow dress, gap in the teeth.
 18. Nothing from the famous cartoon: clothes, colours, dwarf caps, mirror mask, songs, names. No dwarf has a name.
 19. The dwarfs are grown men, small and strong, never a joke. All seven are there in 6, 17, 25.
-20. Simple hands, no nails. Every person has legs and feet: 6, 7, 11, 12, 13, 17, 25, 26 (the guests too).
+20. Simple hands, no nails. Every person has legs and feet: 6, 7, 11, 12, 13, 17, 24, 25, 26, 30.
 ## Voices (voice base, by name; no style text)
 N narrator · S girl · O grandma = the queen behind the wax, kind and warm, a dull wax room round it · Q dark-woman = her own voice; **"Not anymore." (14) is Q on purpose: her real voice slips out for one line** · D grandpa (the old miner; 16 loud: check with qa/voicenatural.py) · I woman = the mirror: calm, dry, no echo temple, a little glass · W young-woman · G little-girl. First listen to 3 beside 29: the same words, the same melody and the same tempo, that's the ending. If grandma and dark-woman don't sound like one person pretending, read O with dark-woman lower and slower instead.
 ## Sound

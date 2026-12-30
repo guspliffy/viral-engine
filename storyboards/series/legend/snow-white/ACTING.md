@@ -1,4 +1,5 @@
 # ACTING, shot by shot (trial "clear acting + clear story", points 5 to 8 of analytics/2026-12-29-acting/TRIAL.md)
+**24 to 26 and 30: see STORY.md (new ending, 30 Dec 2026): no wedding, no wreath, no guests; the seven turn away in 26; 30 = 13 the other way round.**
 **Rules for every shot**
 1. ONE feeling per person per shot, and one thing the body does because of it. No idle waving, nodding or swaying.
 2. See it, a short nothing, THEN react, then speak. The listener reacts within about 6 frames.

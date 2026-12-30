@@ -1,4 +1,5 @@
 # SHOT SPEC, Snow White (Opus 5.6, 30 Dec 2026). One thread draws everything, so each block holds only what must not be guessed.
+**24 to 26 and 30: see STORY.md (new ending, 30 Dec 2026): no wedding, no wreath, no guests; the seven turn away in 26; 30 = 13 the other way round.**
 Trial "clear acting + clear story", point 5: LOOKS (who looks at what and why) and ACTING (what the body does) for every shot. `*` = big moment: must be readable with the faces covered. u = 0..1 of the shot.
 Girl = GIRL, old woman = MASK 1 / 2 / 3, the queen = QUEEN, the old miner = MINER, grown Snow White = BRIDE (20) / WOMAN (30), her daughter = DAUGHTER.
 

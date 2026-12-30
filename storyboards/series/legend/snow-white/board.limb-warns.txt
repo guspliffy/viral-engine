@@ -62,14 +62,23 @@ intended S23 LEGLESS qu the window sill is in front of her
 intended S24 LEGLESS br she sits up in the glass coffin
 intended S25 WRIST_BEND d1.L fists closed round her arms from behind
 intended S25 WRIST_BEND d4.R fists closed round her arms from behind
-intended S26 ARM_POP qu.R the shadow dances wildly on purpose; guests hold their hands before their eyes; the sill of the mirror frame cuts the reflection
-intended S26 HAND_EDGE g3.L the shadow dances wildly on purpose; guests hold their hands before their eyes; the sill of the mirror frame cuts the reflection
-intended S26 HAND_IN_FACE gr.R the shadow dances wildly on purpose; guests hold their hands before their eyes; the sill of the mirror frame cuts the reflection
-intended S26 HAND_IN_FACE gr.L the shadow dances wildly on purpose; guests hold their hands before their eyes; the sill of the mirror frame cuts the reflection
-intended S26 HAND_POP qu.R the shadow dances wildly on purpose; guests hold their hands before their eyes; the sill of the mirror frame cuts the reflection
-intended S26 LEG_POP qu.L the shadow dances wildly on purpose; guests hold their hands before their eyes; the sill of the mirror frame cuts the reflection
-intended S26 LEG_POP qu.R the shadow dances wildly on purpose; guests hold their hands before their eyes; the sill of the mirror frame cuts the reflection
-intended S26 ARM_POP qu.L the shadow dances wildly on purpose; guests hold their hands before their eyes; the sill of the mirror frame cuts the reflection
-intended S26 LEGLESS br the shadow dances wildly on purpose; guests hold their hands before their eyes; the sill of the mirror frame cuts the reflection
+intended S26 ARM_POP qu.R the shadow dances wildly on purpose; the seven hold their hands before their eyes; the sill of the mirror frame cuts the reflection
+intended S26 HAND_POP qu.R the shadow dances wildly on purpose; the seven hold their hands before their eyes; the sill of the mirror frame cuts the reflection
+intended S26 LEG_POP qu.L the shadow dances wildly on purpose; the seven hold their hands before their eyes; the sill of the mirror frame cuts the reflection
+intended S26 LEG_POP qu.R the shadow dances wildly on purpose; the seven hold their hands before their eyes; the sill of the mirror frame cuts the reflection
+intended S26 ARM_POP qu.L the shadow dances wildly on purpose; the seven hold their hands before their eyes; the sill of the mirror frame cuts the reflection
+intended S26 LEGLESS br the shadow dances wildly on purpose; the seven hold their hands before their eyes; the sill of the mirror frame cuts the reflection
 intended S27 LEGLESS da the girl in the mirror ends at the frame
 intended S08 ARM_SHORT d5.R bent arm at the door bar, hidden behind the old miner's head
+intended S24 ARM_SHORT d5.R both arms straight up under the glass coffin, hand flat on the bottom; looked at enlarged
+intended S24 ARM_SHORT d6.R both arms straight up under the glass coffin, hand flat on the bottom; looked at enlarged
+intended S24 ARM_SHORT d2.R both arms straight up under the glass coffin, hand flat on the bottom; looked at enlarged
+intended S24 ARM_SHORT d4.R both arms straight up under the glass coffin, hand flat on the bottom; looked at enlarged
+intended S24 FOOT_UP d4.R he trips over the root on purpose
+intended S26 ARM_SHORT d4.L turned away, forearm toward us; looked at enlarged
+intended S26 HAND_IN_FACE d7.R the seven hold their hands before their eyes on purpose
+intended S26 HAND_IN_FACE d7.L the seven hold their hands before their eyes on purpose
+intended S26 HAND_IN_FACE d6.R the seven hold their hands before their eyes on purpose
+intended S26 HAND_IN_FACE d6.L the seven hold their hands before their eyes on purpose
+intended S26 HAND_POP qu.L the shadow dances wildly on purpose
+intended S30 HAND_IN_FACE d1.R a lantern man far behind her head, not touching her
