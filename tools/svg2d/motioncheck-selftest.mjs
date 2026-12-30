@@ -33,4 +33,9 @@ const one = [{ id: "x", at: 0, end: 4 }], snaps = (c) => check(diffs(b2), splitA
 if (snaps([]) !== 1 || snaps([2]) !== 0) { console.error(`FAIL: CUTS: ${snaps([])} SNAP without, ${snaps([2])} with the cut (want 1 and 0)`); process.exit(1); }
 const sp = JSON.stringify(splitAtCuts([{ id: "a", at: 0, end: 4 }, { id: "b", at: 4, end: 8 }], [6, 4, 0, 9, 6, 5]).map((q) => [q.id, q.at, q.end]));
 if (sp !== '[["a",0,4],["b",4,5],["b",5,6],["b",6,8]]') { console.error(`FAIL: splitAtCuts ${sp}`); process.exit(1); }
+// MOVEMENT: 2 s in which a quarter of the picture flips by 40 every 0.1 s, then 2 s where only the last grey level twitches
+import { movement } from "./motioncheck.mjs";
+const b3 = Buffer.alloc((4 * fps + 1) * F); for (let i = 0; i <= 4 * fps; i++) for (let p = 0; p < F; p++) b3[i * F + p] = 100 + (i < 60 && p % 4 === 0 ? 40 * (Math.floor(i / 3) % 2) : i % 2);
+const mv = movement(b3, fps), ms = JSON.stringify([mv.per.map(Math.round), mv.still]);
+if (ms !== "[[25,25,0,0],[[2,4]]]") { console.error(`FAIL: movement ${ms}`); process.exit(1); }
 console.log("motioncheck selftest ok");
