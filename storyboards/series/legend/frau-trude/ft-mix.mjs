@@ -125,6 +125,8 @@ const CRACK = (t, db, take, r = 0.7, o = {}) => at("wood-crack", t, db, 0.6, { t
 // ==== 1-3: the fire, a flare over her head on the first frame; his soot; the drop
 fire(0, S(4), -33); on("fire-whoosh", 0, -11, 1.3, { fi: 0.004, fo: 0.7, r: 0.85 }); on("bb-cloth", S(1, 0.9), -27, 0.6, { take: 1, fi: 0.1 });
 on("bb-cloth", S(2, 0.05), -22, 0.5, { take: 2, fi: 0.05 }); DRIP(S(2, 0.9), 1, -25, 0.3); DRIP(F(2, "B", 0.5), 2, -26, 0.3);
+// the front door opens on "soot": he is there, coal grinds on coal
+on("door-creak-real", Q.open2 - 0.05, -13, 0.95, { take: 0, r: 0.8, fi: 0.02, fo: 0.3 }); on("stone-crush", Q.open2 + 0.35, -17, 0.8, { r: 0.7, fi: 0.05, fo: 0.4 }); hit("open2", Q.open2, "slow");
 HISS(Q.drop3, -7, 0.95); on("bb-cloth", Q.drop3 + 0.35, -17, 0.5, { take: 0, fi: 0.02 });
 // ==== 4-6: the coal man: dry coal, crumbs; the key turns; her heels
 fire(S(4), S(8), -36); on("stone-crush", F(4, "B"), -13, 1.0, { r: 0.7, fi: 0.01, fo: 0.4 }); on("sand-hiss", F(4, "B", 0.35), -23, 0.9, { fi: 0.1, fo: 0.4 });

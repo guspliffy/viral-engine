@@ -63,7 +63,7 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 
 // ---------------------------------------------------------------- captions (band y 150-420; CAPY per shot, default 285)
 const CAPY = { 1: 104, 15: 170, 16: 200, 34: 104 };
-const CAPX = { "33A": [300, 520], "9A": [400, 560] };   // [x, width]: beside a face
+const CAPX = { "33A": [300, 520], "9A": [400, 560], "32B": [345, 610] };   // [x, width]: beside a face
 const ONEROW = { 1: 1, 34: 1 };   // the line stands in one row above the head
 const KEY = /^(pale|soot|coal|green|hunter|doors|three|blocked|one|red|butcher|home|hissed|parents|child|nobody|window|fire|nothing|grimm|firewood|burned|cold|man|tall|blue|dripping|wet|who|made|candle|forgot|kind|trude|trude's)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc23c", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };

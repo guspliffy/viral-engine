@@ -10,7 +10,7 @@ GAP = {}
 S = [
  (1, "PALE", "gold", 2.1, .3, [("L01", .12)], [("A", 0)]),
  (2, "STAIRS", "gold", 3.4, .25, [("L02", .15)], [("A", 0), ("B", ("word", "L02", 7, -.15))]),
- (3, "DROP", "gold", 1.7, 0, [], [("A", 0)]),
+ (3, "DROP", "gold", 1.6, 0, [], [("A", 0)]),
  (4, "COAL", "gold", 2.5, .85, [("L03", .15)], [("A", 0), ("B", ("word", "L03", 2, -.1))]),
  (5, "HOWIN", "gold", 2.5, .25, [("L04", .35)], [("A", 0), ("B", ("word", "L04", 2, -.1))]),
  (6, "TOLD", "gold", 4.0, .2, [("L05", .15)], [("A", 0), ("B", ("word", "L05", 6, -.15))]),
@@ -39,8 +39,8 @@ S = [
  (29, "WHO", "ember", 3.2, 1.75, [("L29", .3)], [("A", 0), ("B", ("after", "L29", .15))]),
  (30, "MADEUP", "ember", 3.2, .75, [("L30", .25)], [("A", 0), ("B", ("after", "L30", -.02))]),
  (31, "WAVE", "cold", 3.7, 0, [], [("A", 0), ("B", 1.0), ("C", 2.05)]),
- (32, "CANDLE", "cold", 3.6, .55, [("L31", .75)], [("A", 0), ("B", ("word", "L31", 5, .0))]),
- (33, "KIND", "cold", 3.4, .75, [("L32", .35)], [("A", 0), ("B", ("word", "L32", 5, -.15))]),
+ (32, "CANDLE", "cold", 3.4, .4, [("L31", .75)], [("A", 0), ("B", ("word", "L31", 5, .0))]),
+ (33, "KIND", "cold", 3.4, .75, [("L32", .2)], [("A", 0), ("B", ("word", "L32", 5, -.15))]),
  (34, "PALEAGAIN", "cold", 3.4, 1.35, [("L33", .8)], [("A", 0)])]
 F = lambda t: round(round(t * 30) / 30, 4)
 lines = {l[0]: l for l in json.load(open(HERE + "/lines.json"))["lines"]}
@@ -103,7 +103,7 @@ END = t0
 T0 = {q["shot"]: q["t0"] for q in sh}; T1 = {q["shot"]: q["t1"] for q in sh}; f0 = lambda n, name: next(q[1] for s_ in sh if s_["shot"] == n for q in s_["framings"] if q[0] == name); wd = lambda i, n: L[i]["words"][n][1]; vo = lambda i: L[i]["voEnd"]
 # CUES: one list for picture and sound (board seconds)
 fr = f0; A = lambda n: T0[n]; we = lambda i, n: L[i]["words"][n][2]
-cues = dict(drop3=A(3) + .42, drop14=fr(14, "B") + .35, drop25=fr(25, "B") + .4, key4=fr(4, "B") + .55, turn5=A(5) + .2, latch8=fr(8, "B") + .3, clap9=A(9) + 1.0, run10=fr(10, "B"), pull11=A(11) + .1, red12=A(12) + .1, hand12=A(12) + .55, bend12=fr(12, "B"), shut12=T1[12] - .3,
+cues = dict(open2=wd("L02", 9) + .12, drop3=A(3) + .42, drop14=fr(14, "B") + .35, drop25=fr(25, "B") + .4, key4=fr(4, "B") + .55, turn5=A(5) + .2, latch8=fr(8, "B") + .3, clap9=A(9) + 1.0, run10=fr(10, "B"), pull11=A(11) + .1, red12=A(12) + .1, hand12=A(12) + .55, bend12=fr(12, "B"), shut12=T1[12] - .3,
  knot13=fr(13, "B") + .45, step15=A(15) + .9, step17=fr(17, "B") + .25, touch20=fr(20, "C") + .2, break24=vo("L25") if False else A(24) + .25, bend24=fr(24, "C"), squeeze25=A(25) + .3, slap29=[fr(29, "B") + .3, fr(29, "B") + 1.05], slap30=[fr(30, "A") + .1, fr(30, "B") + .3], burst31=A(31) + .12, in31=fr(31, "C"),
  hand32=A(32) + .5, sink32=fr(32, "B"), out34=T1[34] - .5, mouth34=L["L33"]["at"] - .45)
 cues = {k: [round(x, 3) for x in v] if isinstance(v, list) else round(v, 3) for k, v in cues.items()}
