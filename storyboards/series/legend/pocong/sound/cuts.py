@@ -13,6 +13,7 @@
 #   knock-1..3  THE THREE KNOCKS: one recording (thump-three), cut at its three onsets; dull, dry, close. knock16 = knock28
 #   tear        one long tear of cloth (rip29); bone = dry bone snap + a wet slap (shut11); earth-1,2 = earth falling on cloth
 #   wetsheet    a big wet sheet collapsing on boards (fall31)
+#   squeak-1..7 the rope creaks of rozafa/sound/fx (CC0, Fox Sister), unchanged
 import json, os, subprocess, sys, warnings
 import numpy as np
 from scipy.signal import butter, sosfiltfilt
@@ -115,6 +116,8 @@ def earth():
 def wetsheet():
     f = sh("cloth-flap"); s = sh("sack-thump", 2); q = sh("splat")
     save("wetsheet", fade(mixin((lp(f[:int(1.2 * SR)], 3000), 0, .5), (lp(s, 600), .25, 1.), (lp(q, 2500), .27, .7), (hp(sh("dry-rustle", 0)[:int(1.3 * SR)], 250), .3, .35)), .01, .8))
-for fn in (suck, free, strain, slip, hops, knocks, tear, bone, earth, wetsheet): print(fn.__name__, fn())
+def squeak():                                                      # the rope creaks of The Fox Sister (CC0), unchanged: wood / cloth squeals (heels12)
+    for n in range(1, 8): save(f"squeak-{n}", rope(n))
+for fn in (squeak, suck, free, strain, slip, hops, knocks, tear, bone, earth, wetsheet): print(fn.__name__, fn())
 json.dump(INFO, open(HERE + "/fx.json", "w"), indent=0)
 print(len(INFO), "cuts")
