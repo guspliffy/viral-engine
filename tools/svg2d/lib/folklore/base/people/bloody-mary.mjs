@@ -43,7 +43,7 @@ function boy(o, q) {
     id: o.id ?? q.who, kind: "child", prop, handLen: .5 * z, headSize: z, skin: SK, hangOut: .19 * z, neckR: .14 * z, rings: ringsFor(prop, SHAPE, { w: 1.12 * z, d: 1.08 * z, n: 18 }), faces: faces(),
     top: { c, marks: (r) => { const { S, n, k, w, cam } = r; let s = ""; for (let j = 0; j < 8; j++) s += band(S, n * (.03 + j * .118), n * (.03 + j * .118 + .062)); return s + deep(c, S, cam, n) + [-1, 1].map((g) => foldOn(S, g * 60, n * .74, g * 36, n * .14, .04 * k * z, w, { ...c, d: nv.d }, ltOf(cam)) + foldOn(S, g * 84, n * .4, g * 40, n * .3, .035 * k * z, w, { ...c, d: nv.d }, ltOf(cam))).join("") + round(S, n * .04, dk, w * .6); } },
     collar: (r) => ({ front: throat(r, { w: 20, skin: SK, up: .06 * z }) + roundCollar(r, nv, { y: -.0 * z, h: .055 * z }) }),
-    arm: { soft: true, widths: sc([.185, .19, .175, .14], z), cloth: () => c, cuff: .07 * z, ...sleeveArt((A, r) => armBands(A) + folds(A, r, { ...c, d: nv.d }, .5)) },
+    arm: { soft: true, widths: sc([.185, .19, .175, .14], z), cloth: () => ({ ...c, bands: true }), cuff: .07 * z, ...sleeveArt((A, r) => armBands(A) + folds(A, r, { ...c, d: nv.d }, .5)) },
     leg: trousers(prop, { up: .14 * z, w: .47 * z, d: .37 * z, r: sc([.26, .2, .17], z), hem: .86 }), legC: { f: jo.f, d: jo.d }, legMarks: legFolds(jo),
     foot: bareFoot(z, .13, .165, SK), head: headOf(q.who),
   })), { who: q.who, wears: q.who });
