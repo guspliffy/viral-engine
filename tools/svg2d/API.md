@@ -200,7 +200,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 - lengthcheck.mjs: node tools/svg2d/lengthcheck.mjs <board.mjs> <video.mp4> [--from s --to s] [--speed 1]
 - limbgate.mjs: node tools/svg2d/limbgate.mjs <board.mjs> [--lib <lib.mjs> ...] [--warns <file>] [--look <out prefix>] [--list <file>] [--fresh]
 - moodcheck.mjs: node tools/svg2d/moodcheck.mjs <look.mjs> --keys hair,gown,skin,hide,stone [--moods lamp,moon,...]
-- motioncheck.mjs: node tools/svg2d/motioncheck.mjs <video.mp4> [--board <board.mjs>] [--speed 1.05] [--fps 30] [--hold 1.5] [--snap 4]
+- motioncheck.mjs: node tools/svg2d/motioncheck.mjs <video.mp4> [--board <board.mjs>] [--speed 1.05] [--fps 30] [--hold 1.5] [--snap 4] (its last line but one, MOVEMENT, says how much of the picture moves; WARN under 12 %)
 - oldcel-finish.mjs: node tools/svg2d/oldcel-finish.mjs <in.mp4> <out.mp4>
 - openinghold.mjs: node tools/svg2d/openinghold.mjs <board.mjs> by hand, seconds after a new timing.json: prints every such shot, exit 1 if there is one
 - patch-render.mjs: node tools/svg2d/patch-render.mjs <board.mjs> --run <farm run id> --out <final.mp4> [--jobs 4] [--repo owner/name] [--dry]
