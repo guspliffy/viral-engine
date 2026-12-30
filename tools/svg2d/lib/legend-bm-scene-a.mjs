@@ -8,7 +8,7 @@ const lit = (V, o = {}) => BS.light(V, { warm: [[1.79, 1.5, .1, .9, .2], ...(o.w
 export const EXAM = [[.98, 1.36, 1.98, 1.62, 1.16, 0, 1560], [1.04, 1.36, 1.86, 1.65, 1.18, 0, 1580]];
 export function exam(t, x, o = {}) {
   const V = eye(x, ...(o.path ?? EXAM)), b = BS.bath(t, V, { rot: o.rot ?? ROT(1), candle: 1, inner: o.inner, fog: o.fog });
-  const el = o.heel ?? 0, c = kid(o.who ?? "josie", V, 1.33, .76, { yaw: 128, headYaw: 108, t, expr: "exam", blink: blink(t, 1), lift: .02 * el, bow: .06 + .05 * el, talk: 0, hands: { L: { at: V.P(1.44, .855, .46).slice(0, 2), z: -.5, over: false, pose: "flat", aim: [.8, .1, -.5], palm: "down" }, R: { at: V.P(1.76, .85, .51).slice(0, 2), z: -.25, pose: "flat", aim: [.8, -.1, -.5], palm: "down" } }, ...o.child });
+  const el = o.heel ?? 0, c = kid(o.who ?? "josie", V, 1.33, .76, { yaw: 128, headYaw: 108, t, expr: "exam", blink: blink(t, 1), lift: .02 * el, bow: .06 + .05 * el, talk: 0, hands: { L: { free: true }, R: { at: V.P(1.62, .87, .52).slice(0, 2), z: -.1, pose: "rest", aim: [.9, .25, -.2], palm: "down" } }, ...o.child });
   const q = o.behind ? o.behind(V) : { front: "", hands: "" }; return b.back + b.sink + q.front + c.svg + q.hands + BS.light(V, { warm: [[BS.JAR[0], .95, .2, .8, .5]], dark: .72, focus: [640, 820, 420, 1350] });
 }
 export const earHand = (u, x, y, k, t) => ({ p: [lerp(1.0, .56, u), lerp(1.5, .02, u)], z: .55, pose: "relax", aim: [lerp(.2, -.34, u), -1, .1], palm: "us", scale: 1.05 });
@@ -29,8 +29,8 @@ function s2(t, x) {
 }
 function s3(t, x) {
   if (x.framing === "A") { const u = rp(t, x.cue.look3, x.cue.look3 + .22); return outOfGlass(t, x, [1.8, 1.32, .12, 1.72, 1.24, 2, 1050], [1.8, 1.34, .04, 1.72, 1.24, 2, 1050], { people: () => person({ who: "josie", x: 500, y: 930 + 26 * rp(x.s, .1, .8), k: 600, yaw: -6, headYaw: lerp(14, -6, u), pitch: lerp(9, -3, u), t, expr: { from: "doubt", to: "fright", u }, look: [lerp(.7, -.1, u), lerp(.7, -.1, u)], hands: { L: { free: true }, R: { free: true } } }).svg, front: () => BS.jarArt(850, 1820, 3000, t, 0, 1), warm: .55 }); }
-  const inn = glassInside(t, her(t, { x: 350, y: 250, k: 560, expr: "sugar", roll: 2, hands: { L: { free: true }, R: { free: true } } }).svg);
-  return atGlass(t, x, [2.0, 1.2, .82, 2.02, 1.1, 0, 1900], [2.04, 1.18, .7, 2.05, 1.09, 0, 1950], inn, { set: { smoke: 1 }, warm: .42, dark: .7 });
+  const u = ss(x.fu), inn = glassInside(t, her(t, { x: lerp(346, 352, u), y: lerp(420, 470, u), k: lerp(440, 640, u), expr: "sugar", roll: lerp(-4, 5, u), look: [.1, .12], hands: { L: { free: true }, R: { free: true } } }).svg);   // she comes close until her breath stands on the glass
+  return atGlass(t, x, [1.9, 1.34, 1.2, 1.86, 1.3, 0, 1560], [1.88, 1.4, .98, 1.83, 1.38, 0, 1600], inn, { set: { smoke: 1, fog: [[350, 690, 60 + 150 * u, .65 * u]] }, warm: .42, dark: .6 });
 }
 const fist = (x, y, k, t, more = {}) => bodyHand({ x, y, ang: -96, side: 1, k, len: .56, pose: "fist", skin: { f: M.skJo, s: M.skJoS, l: M.skJoL }, fdir: -96, view: "palm", child: true, t, ...more }).svg;
 function s4(t, x) {
@@ -47,7 +47,7 @@ function holder(t, V, X, Z, o = {}) { const h = HV(V), sh = o.sh ?? 0; return ki
 function s5(t, x) {
   const r = hard(t, x.cue.rattle5, .3), sh = 5 * r * Math.sin(t * 60);
   if (x.framing === "A") { const V = eye(x, [1.95, 1.18, 3.25, 1.62, .96, 0, 1500], [1.85, 1.18, 2.9, 1.6, .98, 0, 1500]); return BS.hall(t, V, { feet: [.5 + .1 * Math.sin(t * 2), 1], shake: sh }) + holder(t, V, 1.92, .62, { sh: sh + 4 * Math.sin(t * 13), p: { expr: "giggle", roll: 3 } }).svg + BS.light(V, { warm: [[1.42, .05, .3, .9, .5]], dark: .55, focus: [560, 1000, 520, 1400] }); }
-  if (x.framing === "B") { const V = eye(x, [1.52, .5, 1.75, 1.5, .3, 0, 1500], [1.45, .46, 1.5, 1.46, .28, 0, 1500]); return BS.hall(t, V, { feet: [.42 + .16 * Math.sin(t * 3.1), 1.1], shake: sh }) + holder(t, V, 1.92, .55, {}).svg + BS.light(V, { warm: [[1.42, .05, .3, .8, .45]], dark: .6, focus: [500, 1100, 480, 1300] }); }
+  if (x.framing === "B") { const V = eye(x, [1.52, .5, 1.75, 1.5, .3, 0, 1500], [1.45, .46, 1.5, 1.46, .28, 0, 1500]); return BS.hall(t, V, { feet: [.42 + .16 * Math.sin(t * 3.1), 1.1], shake: sh }) + holder(t, V, 1.74, .42, { p: { lift: -.12 } }).svg + BS.light(V, { warm: [[1.42, .05, .3, .8, .45]], dark: .6, focus: [500, 1100, 480, 1300] }); }
   const V = eye(x, [1.75, 1.4, 1.3, 1.64, 1.34, 0, 1500], [1.76, 1.42, 1.14, 1.74, 1.36, 0, 1500]); return BS.hall(t, V, { shake: sh }) + dark(.12) + holder(t, V, 1.86, .4, { p: { headYaw: -14, roll: -5, expr: "grin", yaw: -60, lean: 14 } }).svg + BS.light(V, { warm: [[1.2, .5, .3, 1.0, .35]], dark: .55, focus: [600, 860, 460, 1300] });
 }
 // ---------- Josie at the door
@@ -83,7 +83,7 @@ function s10(t, x) {
   const gg = Math.abs(Math.sin(t * 11)) * 5; return atGlass(t, x, [1.72, 1.52, 1.02, 1.77, 1.52, 0, 1600], [1.75, 1.53, .9, 1.78, 1.53, 0, 1640], glassInside(t, DBL(t, { x: 350, y: 400 + gg, k: 330, expr: "grin", roll: -5 + 2 * Math.sin(t * 5) }), { room: { ...room, doorX: 20, doorW: 640, doorY: -300 }, jar: false }), { warm: .4, dark: .65 });
 }
 // the two of them pressed against the door; o.f = flinch 0..1
-export function pair(t, V, o = {}) { const f = o.f ?? 0, bx = V.man(.3, 1.3, "bro"), jx = V.man(.26, 1.62, "josie"); const j = person({ who: "josie", x: jx.x - 6 * f, y: jx.y + 14 * f, k: jx.k, yaw: 30, headYaw: 34, t, expr: "fright", ...o.j, hands: { L: { free: true }, R: { p: [.55, 1.0], z: .7, pose: "fist", aim: [.6, -.6, .2] }, ...o.j?.hands } }), b = person({ who: "bro", x: bx.x - 4 * f, y: bx.y + 12 * f, k: bx.k, yaw: 22, headYaw: 30, t, expr: "dread", ...o.b, hands: { L: { p: [-1.0, 1.72], z: .3, pose: "flat", aim: [-1, .2, .1], palm: "down", pole: [.6, 1, .1] }, R: { free: true }, ...o.b?.hands } }); return j.front + j.hands + b.svg; }
+export function pair(t, V, o = {}) { const f = o.f ?? 0, bx = V.man(.3, 1.3, "bro"), jx = V.man(.26, 1.62, "josie"), HH = [bx.x - 4 * f - .74 * bx.k, bx.y + 12 * f + 2.62 * bx.k]; const j = person({ who: "josie", x: jx.x - 6 * f, y: jx.y + 14 * f, k: jx.k, yaw: 30, headYaw: 34, t, expr: "fright", ...o.j, hands: { L: { free: true }, R: { at: [HH[0] - .02 * bx.k, HH[1] + .06 * bx.k], z: .2, pose: "grip", aim: [.5, .8, .1], palm: "away" }, ...o.j?.hands } }), b = person({ who: "bro", x: bx.x - 4 * f, y: bx.y + 12 * f, k: bx.k, yaw: 22, headYaw: 30, t, expr: "dread", ...o.b, hands: { L: { at: HH, z: .3, pose: "grip", aim: [-.3, 1, .1], palm: "away" }, R: { free: true }, ...o.b?.hands } }); return j.front + j.hands + b.svg; }
 function s11(t, x) {
   if (x.framing === "C") { const f = hard(t, x.cue.flinch11, .5), V = eye(x, [2.05, 1.28, 1.2, .2, 1.05, 1.42, 1250], [1.85, 1.28, 1.22, .2, 1.07, 1.42, 1250]), b = BS.bath(t, V, {}); return b.back + pair(t, V, { f, j: { blink: f > .5 ? 1 : 0 } }) + lit(V, { warm: [[1.2, 1.2, .8, 1.1, .32]], dark: .55, focus: [540, 880, 480, 1350] }); }
   if (x.framing === "B") { const [k0, k1] = x.cue.knock11, b = hard(t, [k0, k1], .2), jab = Math.max(hard(t, k0 - .04, .09), hard(t, k1 - .04, .09)), sh = 7 * b * Math.sin(t * 71); return g(atGlass(t, x, [1.72, 1.5, 1.05, 1.76, 1.48, 0, 1560], [1.74, 1.52, .92, 1.77, 1.5, 0, 1600], glassInside(t, her(t, { x: 440, y: 430, k: 500, roll: -5, expr: "sugar", her: { rot: .55 }, hands: { R: { free: true }, L: { p: [-.66, .62 - .05 * jab], z: 1.3, pose: "fist", aim: [.1, -1, .4], palm: "us", scale: 1.25 + .3 * jab } } }).svg, { jar: false }), { set: { bulge: t >= k0 - .02 ? { x: 130, y: 610, u: Math.max(.16, b) } : null } }), sh, sh * .6); }

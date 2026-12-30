@@ -182,9 +182,10 @@ on("bb-cloth", Q.turn23, -16, 0.7, { take: 0, r: 0.85, fi: 0.05 }); DRIP(S(23, 0
 // ==== 24: rain, very far away, inside the glass
 rain(S(24), S(25) - 0.02, -38, { pre: "highpass=f=300,lowpass=f=1100,", fi: 0.5, fo: 0.05, p: 0.1 }); STRAIN(0, F(24, "B"), -20); HER("fx:strain-3", Q.shake24, -21, 1.2, { r: 0.8, fi: 0.1 }); at("whimper-woman", Q.shake24 + 0.1, -29, 1.0, { pre: "lowpass=f=1200,", fo: 0.4 });
 // ==== 25: two pairs of steps, one of them slow and heavy; a flame; old boards
+[[-1.24, 0], [-0.62, 1]].forEach(([d, i]) => at("wl-steps", Q.steps25[0] + d, -19, 0.45, { take: i, r: i ? 0.85 : 1, p: i ? 0.1 : -0.1 }));   // the steps are heard before their picture: no resting place at the dark mirror
 room(S(25), S(26), -52); flame(S(25), S(26), -46); Q.steps25.forEach((t, i) => { at("wl-steps", t, -14, 0.45, { take: i, r: i % 2 ? 0.85 : 1, p: i % 2 ? 0.1 : -0.1 }); hit(`steps25.${i + 1}`, t); if (i % 2) FEET(t + 0.14, -22, i, { p: -0.2 }); }); on("floorboards", F(25, "C", -0.4), -20, 1.4, { take: 0, r: 0.9, fi: 0.05, fo: 0.4 });
 // ==== 26: rain on the roof, the wipers, a call that nobody takes; the last ring runs into the bathroom
-bus_("bed", () => bed([["fx:wipers", 0]], S(26), S(27), -25, { fi: 0.02, fo: 0.015 })); bus_("bed", () => bed([["bus-bus", 0], ["bus-bus", 1]], S(26), S(27), -33, { pre: "lowpass=f=420,", fi: 0.02, fo: 0.015 }));
+bus_("bed", () => bed([["fx:wipers", 0]], S(26) - 0.5, S(27), -25, { fi: 0.3, fo: 0.015 })); bus_("bed", () => bed([["bus-bus", 0], ["bus-bus", 1]], S(26), S(27), -33, { pre: "lowpass=f=420,", fi: 0.02, fo: 0.015 }));
 Q.ring26.forEach((t, i) => { on("fx:tone", t, -17 + (i === 1 ? 1 : 0), i === 2 ? 1.05 : 1.0, { fi: 0.01, fo: 0.03, p: 0.25 }); hit(`ring26.${i + 1}`, t, "slow"); });
 // ==== 27: the same room, the same flame; the telephone rings, far away in the house; two knocks into silence
 room(S(27), DUR, -52, { fo: 0.3 }); flame(S(27), DUR, -46, { fo: 0.3 }); [0.03, 1.2].forEach((d, i) => DRIP(S(27) + d, -14, i));
