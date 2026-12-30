@@ -12,11 +12,9 @@ intended S23 LEGLESS mama seen from the floor, Mama has the girl in her arms, bo
 intended S24 ARM_SHORT girl.R one hand in Mamas hand, the other up for the snowflakes
 intended S24 LEG_POP mama.R almost running, quick steps
 intended S24 LEG_POP girl.L almost running, quick steps
-intended S26 LEG_POP mama.R walking step
 intended S27 FOOT_UP girl.L first frame of a walking step
-intended S29 FOOT_UP mama.L walking away, heel up in the step
-intended S29 FOOT_UP girl.R walking away, heel up in the step
-intended S30 FOOT_UP now.L walking step
-intended S29 ARM_SHORT girl.L back view, arm swings in the walk
-intended S29 FOOT_UP girl.L walking away, heel up in the step
+intended S26 LEG_POP mama.R quick walking step, looked at in motion
+intended S30 FOOT_UP now.L she walks away from us, heel up in the step
+intended S29 ARM_SHORT girl.L seen from behind, arm swings in the walk
 intended S29 FOOT_UP mama.R walking away, heel up in the step
+intended S29 FOOT_UP girl.L walking away, heel up in the step
