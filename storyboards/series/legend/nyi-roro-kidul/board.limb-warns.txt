@@ -29,5 +29,7 @@ intended S26 ARM_SHORT * the arms are set 8 to 20 % shorter on purpose (armLen),
 intended S07 HAND_IN_FACE mama.L Mama's hand lies on Sari's hair and cheek, that is the picture
 intended S10 HAND_IN_FACE mama.L Mama's hand lies on Sari's hair and cheek, that is the picture
 intended S11 HAND_IN_FACE mama.L Mama's hand lies on Sari's hair and cheek, that is the picture
-intended S12 HAND_POP mama.L she swings her arm up to point at the boy, half a second, followed picture by picture: smooth
 intended S12 HAND_POP mama.R the same gesture
+intended S22 ARMLESS sari*  hug from behind Mama's back: Sari's arms are round Mama, below the picture, where she ties the thread (looked at enlarged, 86.2 s)
+intended S22 ARMLESS mama*  hug seen from behind, close: her back fills the picture, both arms are in front of her round Sari (looked at enlarged, 86.2 s)
+intended S23 ARMLESS sari*  seen from behind in the hug: her arms are round Mama, hidden by her own back; the hand on her back is Mama's (looked at enlarged, 90.1 s)
