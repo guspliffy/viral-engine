@@ -88,7 +88,7 @@ export function face(o = {}) {
   const knot = shp(M([[392, 536], [408, 530], [430, 530], [440, 540], [436, 562], [428, 572], [402, 572], [394, 556]]), C.l, lw * .9, B([[396, 566], [414, 548], [432, 536]], 4.5, C.d) + B([[412, 570], [424, 556], [436, 550]], 3.6, C.d) + F([[396, 540], [410, 536], [400, 566]], C.s, .7));
   const cloth = shp(M(band), C.b, lw, F([[300, 580], [380, 552], [450, 552], [540, 590], [450, 574], [380, 574]], C.h, .7) + bandIn) + ear2(-1) + ear2(1) + knot;
   const hl = Array.from({ length: 12 }, (_, i) => { const u = (i - 5.5) / 5.5; return B([[415 + u * 62, 582 + Math.abs(u) * 8], [415 + u * 78, 606 + Math.abs(u) * 14]], 3.4, i % 2 ? g2 : g1, .8); }).join("");
-  const dropP = w([415, 1096]), front = bun + hair + skin + hl + cloth + (Math.abs(o.roll ?? 0) > 45 ? "" : strandsOf(Math.round(2 + nst * .6), true));
+  const dropP = w([415, 1096]), front = bun + hair + skin + hl + cloth + (Math.abs(o.roll ?? 0) > 62 ? "" : `<g opacity="${(1 - ss(clamp((Math.abs(o.roll ?? 0) - 28) / 34))).toFixed(3)}">${strandsOf(Math.round(2 + nst * .6), true)}</g>`);
   logHead({ owner: "tall", head: [o.x, o.y], rot: o.roll ?? 0, headH: 560 * k, headW: 300 * k, jaw: w([430, 1050]), neckTop: w([440, 1040]), neckBase: w([440, 1140]), k: 1, view: "front", hidden: true });
   return { back, front, jaw: w([470, 1040]), chin: dropP, map: w };
 }

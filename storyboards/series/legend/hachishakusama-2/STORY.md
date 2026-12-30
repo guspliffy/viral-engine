@@ -29,7 +29,7 @@ A cold reader (words + three picture notes): told rule, reason and winner back c
 | 21 | **N:** The steps went back to the door. And stopped. | Relief in the closet; bare feet go to the door; stop |
 | 22 | **G:** And you, darling? You never grew. / **N:** Every year, her back had bent a little lower. And now she was exactly as tall as the line. | The face at the closet beside Grandma's; Grandma bent at the post, the pencil on her headcloth, exactly at the line |
 | 23 | **H:** Grandma! Stand up straight! | Haru, knees bent, sees it and shouts |
-| 24 | **N:** And for the first time in seventy years, Grandma stood up straight. / **R:** I grew up. | Her back comes up bone by bone, far above the line; the pencil falls; the smile goes out |
+| 24 | **N:** And for the first time in seventy years, Grandma stood up straight. / **R:** I'm not a child anymore. I grew up. | Her back comes up bone by bone, far above the line; the pencil falls; the smile goes out |
 | 25 | **N:** And nobody ever measured Haru again. | She folds back into the dark; the thick line crumbles off the post; Haru stands straight beside straight Grandma |
 
 ---

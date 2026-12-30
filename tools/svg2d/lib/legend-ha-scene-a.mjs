@@ -63,9 +63,9 @@ function s4(t, x) {
   // he hangs from the beam and stretches his toes towards the floor
   const e = ss(x.fs / .5), sw = Math.sin(t * 2.3) * 3, k = 205, X = 596, A = SE.attic({ t, closet: .04, lines: 10 }), fy = 1645 + 12 * e, hy = 868;
   const H = P.night({ x: X + sw * 3, y: fy, k, t, hang: .42 + .05 * e, stretch: e, lean: -.02 * sw, tremble: .6 * e, head: { yaw: 24, pitch: 10 - 18 * e, roll: sw * .8, expr: "pull", look: [.9, .7 - .5 * e], press: 0 }, armL: null, armR: null });
-  const arm = (sd) => { const s0 = [X + sw * 3 + sd * .33 * k, hy + 236], w = [X + sd * 92, hy + 24], l = I.limb([s0, [lerp(s0[0], w[0], .5) + sd * 20, lerp(s0[1], w[1], .5)], w], [[0, .16 * k], [.5, .15 * k], [1, .15 * k]], { S: ["#1f3760", "#2a4672", "#33588e", "#33588e", "#4e7ab4"].map((h) => T(h, 0)), side: -1, cap: 0, w: 7 }), m = P.mitt(w[0], w[1] - 6, 180, .95, "fist", { flip: sd > 0, owner: "haru.hang" + sd }); return [l.ink + l.body + clip(l.D, [.25, .6, .85].map((v, i) => { const p = l.at(v, i % 2 ? .3 : -.3); return SE.fish(p[0], p[1], 38, 1.2, T("#d9e4ea", 0)); }).join("")) + line(pl([l.at(1, 1), l.at(1, -1)], false), 7), m.ink + m.body]; };
+  const arm = (sd) => { const s0 = [X + sw * 3 + sd * .27 * k, hy + 262], w = [X + sd * 168, hy + 24], l = I.limb([s0, [lerp(s0[0], w[0], .5) + sd * 20, lerp(s0[1], w[1], .5)], w], [[0, .16 * k], [.5, .15 * k], [1, .15 * k]], { S: ["#1f3760", "#2a4672", "#33588e", "#33588e", "#4e7ab4"].map((h) => T(h, 0)), side: -1, cap: 0, w: 7 }), m = P.mitt(w[0], w[1] - 6, 180, .95, "fist", { flip: sd > 0, owner: "haru.hang" + sd }); return [l.ink + l.body + clip(l.D, [.25, .6, .85].map((v, i) => { const p = l.at(v, i % 2 ? .3 : -.3); return SE.fish(p[0], p[1], 38, 1.2, T("#d9e4ea", 0)); }).join("")) + line(pl([l.at(1, 1), l.at(1, -1)], false), 7), m.ink + m.body]; };
   const aL = arm(-1), aR = arm(1), beam = SE.board([[-300, hy - 78], [-300, hy - 4], [1380, hy - 4], [1380, hy - 78]], { b: "#6b5136", l: "#8f7048", seed: 87, n: 30, w: 7 });
-  return mv(x, [560, 1180, 1.28, 2], [600, 1270, 1.5, -2], A.back + H.all + beam + aL[0] + aR[0] + aL[1] + aR[1] + A.lamp + SE.night({ t }));
+  return mv(x, [560, 1180, 1.28, 2], [600, 1270, 1.5, -2], A.back + aL[0] + aR[0] + H.all + beam + aL[1] + aR[1] + A.lamp + SE.night({ t }));
 }
 // ---------- the kitchen: Grandma at the left, the table, Haru at the right before the open stairs
 const KIT = { gx: 205, gy: 1712, tx: 520, ty: 1545, hx: 842, hy: 1752 };
@@ -148,7 +148,7 @@ function lostChild(t, x) {
   const u = ss(x.fu), LY = 990, f = TA.face({ x: 300, y: 640 + 14 * Math.sin(t * .9), k: 1.0, roll: lerp(16, 24, u), turn: .55, look: [.8, 1], t, warm: .25, strands: 9, smile: lerp(-.2, -.7, u), brow: .1, lid: .34 }), n = TA.neck([[40, 80], [150, 40], [330, 60], [520, 200], [560, 420], [lerp(560, f.jaw[0], .5) + 60, 640], [f.jaw[0] + 24, f.jaw[1] - 40]], 78, 58, { t, side: -1, knob: 1.02 });
   const back = nearPost(t, 545, 420, { last: LY }) + SE.tatami([[-400, 1860], [1500, 1860], [1500, 2500], [-400, 2500]], 0), a1 = reach([-120, 1300], [430, 1090], 62, 1.15, "grip", { t, side: 1, wave: .4, owner: "tall.L", mid: [180, 1300] }), a2 = reach([1300, 420], [1046, 960], 20, 1.15, "grip", { t, side: -1, flip: true, wave: .4, owner: "tall.R", mid: [1190, 640] });
   const cl = TA.cloth([[-300, -100], [420, -100], [520, 60], [420, 170], [200, 210], [-20, 330], [-300, 420]], { stains: [[100, 80, 70, 40]], folds: [[[[380, -40], [160, 60], [-60, 220]], 10], [[[460, 60], [260, 110], [60, 200]], 9]], y0: -100, y1: 420 });
-  return mv(x, [600, 1320, 1.0, 1.5], [560, 960, 1.16, -1.5], back + n.ink + n.body + cl + kimono(752, LY + 66, 800, t) + a1.svg + a2.svg + f.back + f.front + lampUp(t, .9, 760, 1900, 1700), { ease: true });
+  return mv(x, [600, 1000, 1.0, 1.5], [570, 900, 1.16, -1.5], back + n.ink + n.body + cl + kimono(752, LY + 66, 800, t) + a1.svg + a2.svg + f.back + f.front + lampUp(t, .9, 760, 1900, 1700), { ease: true });
 }
 function s10(t, x) {
   const k = x.framing, u = x.fu, tk = x.talk("L13", t);

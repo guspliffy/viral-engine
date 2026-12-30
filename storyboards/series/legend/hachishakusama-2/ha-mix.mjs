@@ -161,7 +161,7 @@ STEP(Q.sink8, -21, 3, { r: 1.2, pre: "lowpass=f=2500," }); on("floorboards", Q.b
 night(S(9), S(10), -47, { fi: 0.03, fo: 0.02 }); for (let t = F(9, "A", 0.06), i = 0; t < F(9, "B", -0.1); t += [0.13, 0.1, 0.17, 0.11, 0.31, 0.12, 0.09, 0.15][i % 8], i++) at("taps-wood", t, -27 - (i % 3) * 2, 0.05, { take: i % 2, r: 1.9 + 0.12 * (i % 4), pre: "highpass=f=1300,lowpass=f=6500,", p: -0.25, fo: 0.02 });   // he types
  on("ax-creak", F(9, "A", 0.5), -21, 0.7, { take: 3, r: 0.7, p: 0.3 });
 HER("fx:wetdrag", Q.head9, -15, 1.6, { p: 0.3, fi: 0.1, fo: 0.4 }); JOINT(1, Q.head9 + 0.45, -12); JOINT(4, Q.head9 + 1.1, -13);
-Q.palm9.forEach((t, i) => { HERAT("fx:palm", t, -5 + 0.4 * i, 0.45, { p: i % 2 ? 0.3 : -0.3, fo: 0.2 }); JOINT(i * 2, t + 0.13, -9, { p: i % 2 ? 0.3 : -0.3 }); at("ax-creak", t + 0.03, -20, 0.6, { take: [0, 3, 1][i % 3], r: 0.8, p: 0.1 }); hit(`palm9.${i + 1}`, t, "her"); });
+Q.palm9.forEach((t, i) => { HERAT("fx:palm", t, -9 + 0.4 * i, 0.45, { p: i % 2 ? 0.3 : -0.3, fo: 0.2 }); JOINT(i * 2, t + 0.13, -13, { p: i % 2 ? 0.3 : -0.3 }); at("ax-creak", t + 0.03, -20, 0.6, { take: [0, 3, 1][i % 3], r: 0.8, p: 0.1 }); hit(`palm9.${i + 1}`, t, "her"); });
 for (let i = 0; i < 2; i++) HER(`fx:wet-${1 + i}`, Q.palm9[1 + i] + 0.3, -17, 0.45, { p: 0.2 - 0.4 * i });
 Q.po9.forEach((t, i) => PO(`po9.${i + 1}`, t)); JOINT(6, Q.lift9, -11); JOINT(2, Q.lift9 + 0.3, -13); HER("fx:wetdrag", Q.lift9 + 0.1, -18, 1.2, { r: 0.85, fi: 0.1, fo: 0.4 });
 // ==== 10: her hand on the old post; a clasp of skin; two wooden sandals fall, dry, one after the other
