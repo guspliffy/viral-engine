@@ -8,6 +8,8 @@
 // the frame is a character out of shot, not a framing fault, so it is not reported.
 // Optional export LINES = [{ id, t0, t1 }] (when each line is spoken) turns on CAPTION_CARRY.
 // Prints one line per finding (time range, FAIL/WARN, kind, detail), then a summary; exit 1 on any FAIL.
+// A board whose faces lists are all empty gets its faces read from the heads it draws (limbs.mjs logHead): CAPTION_FACE then WARNS. A monster with
+// its own head only counts when its rig calls logHead({ owner, head, rot, headH, k, eyes: [[x, y, r]] }).
 // Checks: FACE_EDGE, CAPTION_FACE, PROP_JUMP, COUNT_BACK, CAPTION_CARRY, CAPTION_EARLY, CAPTION_TAIL, END_BLANK (fail); HOLDER_SWITCH, CAPTION_TORN (warn). Thresholds below.
 // CAPTION_EARLY: a line's first caption appears less than CAPTION_EARLY_S before a cut, so it flashes over the outgoing
 // shot (Drude, 29 Nov: Sol listed it in both rounds, 8 cuts). Start that shot a little earlier, or the line later.
@@ -23,6 +25,8 @@ import { pathToFileURL } from "node:url";
 
 export const FRAME_W = 1080, FRAME_H = 1920;
 export const FACE_EDGE_FRAC = 0.15;        // FACE_EDGE: share of a face circle's area outside the frame
+export const FACE_R = 0.3, FACE_DOWN = 0.1; // a head read from the drawing: face circle radius and how far it sits under the head's origin, in head heights
+export const DRAWN_FACE_PAD = 12;           // the same for a face read from the drawing (its circle is a guess)
 export const CAPTION_FACE_PAD = 0;         // CAPTION_FACE: px the caption box may come into a face circle
 export const PROP_JUMP_FRAC = 0.08;        // PROP_JUMP: move between two samples in one shot, holder unchanged (x frame height)
 export const COUNT_EPS = 0.01;             // COUNT_BACK: fingers may not drop below their running max by more than this
@@ -71,6 +75,21 @@ export function tornCaptions(phrases) {
   return out;
 }
 
+// The faces a board draws, read from its own head log (limbs.mjs logHead, as headcheck does) -> [{ id, x, y, r }]. Heads seen from behind and heads
+// without a height are left out. 30 Dec 2026, Okiku: 65 of 78 folklore boards hand over an empty faces list, so CAPTION_FACE had nothing to judge.
+export function drawnFaces(S, t) {
+  const seen = {}, out = [], old = globalThis.__HEADLOG, log = globalThis.__HEADLOG = [];
+  try { S.draw(t); } finally { globalThis.__HEADLOG = old; }
+  for (const h of log) {
+    const o = h.owner ?? "head", n = seen[o] = (seen[o] ?? -1) + 1, H = h.headH ? h.headH * (h.k ?? 1) : 0;
+    if (!H || !h.head || h.view === "back") continue;
+    (h.eyes ?? []).forEach(([x, y, r], i) => out.push({ id: `${o} eye${i ? i + 1 : ""}`, x, y, r: r * (h.k ?? 1) }));   // a monster's own eyes, in screen px
+    const a = (h.rot ?? 0) * Math.PI / 180;
+    out.push({ id: n ? `${o}#${n}` : o, x: h.head[0] - Math.sin(a) * FACE_DOWN * H, y: h.head[1] + Math.cos(a) * FACE_DOWN * H, r: FACE_R * H });
+  }
+  return out;
+}
+
 // S = the scene module (needs DUR and probe). Returns { findings: [{ t0, t1, level, kind, id, msg }], samples, skipped: [] }
 export function checkScene(S, { fps = 10 } = {}) {
   const W = S.W || FRAME_W, H = S.H || FRAME_H, N = Math.max(1, Math.floor(S.DUR * fps - 1e-9) + 1);
@@ -86,6 +105,15 @@ export function checkScene(S, { fps = 10 } = {}) {
     found.push(f); open.set(key, { last: s.i, f });
   };
   smp.forEach((s, i) => { s.i = i; s.faces ||= []; s.props ||= []; });
+  // a board that hands over no faces at all: read them from the drawing, only where a caption stands. They WARN (a person looks), they never block.
+  const own = smp.some((s) => s.faces.length); let read = 0;
+  if (!own && typeof S.draw === "function") {
+    for (const s of smp) if (s.caption) for (const f of drawnFaces(S, s.t)) {
+      read++; const d = boxIntoCircle(s.caption, f);
+      if (d > DRAWN_FACE_PAD) hit(`cap:${f.id}:${s.shot}`, s, "WARN", "CAPTION_FACE", f.id, { v: d, fmt: (v) => `caption ${s.captionLine ?? ""} over ${f.id}'s face (up to ${Math.round(v)} px in, face read from the drawing)` });
+    }
+    if (!read && smp.some((s) => s.caption)) skipped.push("CAPTION_FACE (the board hands over no faces and logs no heads)");
+  }
   // shot start times (each contiguous run of one shot id)
   let shotStart = 0;
   for (const s of smp) { if (s.i === 0 || s.shot !== smp[s.i - 1].shot) shotStart = s.t; s.shotStart = shotStart; }

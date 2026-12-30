@@ -77,7 +77,9 @@ export function lookCells(intended) {
   for (const r of intended) { if (r.id === "*") continue; const o = String(r.owner).split("#")[0], k = `${r.id} ${o}${r.kind === "LEGLESS" ? " " + r.t0.toFixed(1) + " s" : ""}`, c = M.get(k); if (!c) M.set(k, { t: +((r.t0 + r.t1) / 2).toFixed(3), label: k, kinds: [r.kind], ...(r.open ? { open: true } : {}) }); else if (!c.kinds.includes(r.kind)) c.kinds.push(r.kind); if (c && r.open) c.open = true; }
   return [...M.values()].sort((a, b) => !!b.open - !!a.open || a.t - b.t);
 }
-export async function look(board, cells, out, { w = 236, cols = 5, rows = 2 } = {}) {
+// 380 px a cell (La Llorona, 30 Dec 2026): at 236 px a hand is about 25 px, and three hands bent the wrong way + a wrist thread in
+// pieces went past the reader; drawn at 380 px all four were seen at once
+export async function look(board, cells, out, { w = 380, cols = 4, rows = 2 } = {}) {
   const B = await import(pathToFileURL(resolve(board)).href), h = Math.round(w * (B.H ?? 1920) / (B.W ?? 1080)), n = cols * rows, files = [];
   mkdirSync(dirname(resolve(out)), { recursive: true });
   const { chromium } = createRequire(import.meta.url)("playwright"), b = await chromium.launch();
