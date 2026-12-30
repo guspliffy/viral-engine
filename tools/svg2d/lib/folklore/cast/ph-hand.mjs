@@ -3,7 +3,7 @@
 //   hand({ x, y (WRIST px), k (px wrist to middle finger tip), ang (deg, where the fingers point), pitch (+ = tips toward us), turn (roll round its long axis), persp 0..1, pose, to, u, c, p, a (extra bend per finger), th 0..1 (thumb folds), wood 0..1, lt 1 | -1, t, seed })
 //     -> { under, mid, over, svg, T(u, v, n) -> px, at: { palm, tips [4], thumb, web, wrist }, scale }      draw under, then what lies IN the palm (coin, ribbon in front), then over (bent fingers, thumb)
 //     we look into the palm, thumb up (ang 0 = fingers to the right). flip: true = mirrored.   poses: open (stiff, spread) | half | fist | coin (shut round a coin) | reach | flat | hold
-//   sleeve({ h, len, dir, w, wood }) -> svg     the fur cuff and the dark coat arm that belong to it (h = the result of hand()); shirt: true = rolled linen
+//   sleeve({ h, len, dir, w }) -> { under, over, svg }     fur cuff + dark coat arm of this hand (h); svg = all three in order; else under, h.under, .., h.over, over
 //   coin(x, y, r, o) -> svg      THE coin: thick, gold, lying (sq), standing (sq 1), turn
 //   No nails, no knuckle lines on the living hand; joints of the wooden one are fine cuts.
 // ===================================================================
@@ -23,28 +23,28 @@ const TH = [[[.12, .13, .02], [.235, .275, .03], [.345, .395, .035], [.445, .5, 
 const tap = (P, w, c, a = 1) => brush(P, P.map((_, i) => (i === 0 || i === P.length - 1 ? .08 : 1) * w), c, a);
 const area = (d, c, a = 1) => (d && a > .01 ? `<path d="${d}" fill="${c}"${a < .995 ? ` opacity="${Math.round(a * 100) / 100}"` : ""}/>` : ""), inkd = (d, w) => `<path d="${d}" fill="${INK}" stroke="${INK}" stroke-width="${R1(w * 2)}" stroke-linejoin="round"/>`;
 export function hand(o) {
-  const { x, y, k } = o, P0 = POSE[o.pose ?? "open"], P = o.to ? mixP(P0, POSE[o.to], clamp(o.u ?? 0)) : P0, wood = o.wood ?? 1, lt = o.lt ?? 1, fl = o.flip ? -1 : 1, S = o.seed ?? 3, small = k < 150, lw = o.lw ?? clamp(2 + k * .0105, 2.2, 8.5), pr = o.persp ?? 0;
-  const live = o.skin ?? { f: M.skNm, s: M.skNmS, l: M.skNmL }, W0 = o.woodC ?? WOOD, C = { f: mix(live.f, W0.f, wood), s: mix(live.s, W0.s, wood), l: mix(live.l, W0.l, wood), d: mix(mix(live.s, INK, .3), W0.d, wood), c: mix(mix(live.s, INK, .55), W0.c, wood) };
+  const { x, y, k } = o, fat = o.fat ?? 1, P0 = POSE[o.pose ?? "open"], P = o.to ? mixP(P0, POSE[o.to], clamp(o.u ?? 0)) : P0, wood = o.wood ?? 1, lt = o.lt ?? 1, fl = o.flip ? -1 : 1, S = o.seed ?? 3, small = k < 150, lw = o.lw ?? clamp(2 + k * .0105, 2.2, 8.5), pr = o.persp ?? 0;
+  const live = o.skin ?? { f: M.skNm, s: M.skNmS, l: M.skNmL }, W0 = o.woodC ?? { f: M.skWd, s: M.skWdS, l: M.skWdL, d: WOOD.d, c: WOOD.c }, C = { f: mix(live.f, W0.f, wood), s: mix(live.s, W0.s, wood), l: mix(live.l, W0.l, wood), d: mix(mix(live.s, INK, .3), W0.d, wood), c: mix(mix(live.s, INK, .55), W0.c, wood) };
   const a = (o.ang ?? 0) * D, pt = (o.pitch ?? 0) * D, tn = (o.turn ?? 0) * D, ca = Math.cos(a), sa = Math.sin(a);
   // hand space: u along the fingers, v to the thumb, n out of the palm (toward us)
   const T3 = (u, v, n = 0) => { const v1 = v * Math.cos(tn) - n * Math.sin(tn), n1 = v * Math.sin(tn) + n * Math.cos(tn), u1 = u * Math.cos(pt) - n1 * Math.sin(pt), z = u * Math.sin(pt) + n1 * Math.cos(pt), g = 1 / Math.max(.25, 1 - pr * z), X = u1 * g * k, Y = -v1 * fl * g * k; return [x + X * ca - Y * sa, y + X * sa + Y * ca, z, g]; }, T = (u, v, n = 0) => T3(u, v, n).slice(0, 2);
   const m = 15, F = [];
   for (let i = 0; i < 4; i++) {
-    const c = (P.c[i] + (o.c?.[i] ?? 0)) * D, p = (P.p[i] + (o.p?.[i] ?? 0)) * D, q = (P.q[i] + (o.q?.[i] ?? 0)) * D, ab = (P.a[i] + (o.a?.[i] ?? 0)) * D * Math.cos(clamp(c, 0, 1.45)); let [u, v] = ROOT[i], n = 0; const Q = [T3(u - .07, v * .96, 0)], R = [RAD[i] * k * T3(u, v, 0)[3]], L3 = [[u - .07, v, 0]];
-    for (let j = 0; j <= m; j++) { const s = j / m; if (j) { const h = (j - .5) / m, g = c * ss(clamp((h + .08) / .22)) + p * ss(clamp((h - .36) / .2)) + q * ss(clamp((h - .68) / .16)), d = LEN[i] / m; u += d * Math.cos(g) * Math.cos(ab); v += d * Math.cos(g) * Math.sin(ab); n += d * Math.sin(g); } const w = T3(u, v, n), bump = 1 + .055 * Math.exp(-(((s - .46) / .07) ** 2)) + .035 * Math.exp(-(((s - .76) / .06) ** 2)) - .03 * Math.exp(-(((s - .25) / .12) ** 2)); Q.push(w); R.push(RAD[i] * k * w[3] * lerp(1, .8, s) * bump); L3.push([u, v, n]); }
+    const c = (P.c[i] + (o.c?.[i] ?? 0)) * D, p = (P.p[i] + (o.p?.[i] ?? 0)) * D, q = (P.q[i] + (o.q?.[i] ?? 0)) * D, ab = (P.a[i] + (o.a?.[i] ?? 0)) * D * Math.cos(clamp(c, 0, 1.45)); let [u, v] = ROOT[i], n = 0; const Q = [T3(u - .07, v * .96, 0)], R = [fat * RAD[i] * k * T3(u, v, 0)[3]], L3 = [[u - .07, v, 0]];
+    for (let j = 0; j <= m; j++) { const s = j / m; if (j) { const h = (j - .5) / m, g = c * ss(clamp((h + .08) / .22)) + p * ss(clamp((h - .36) / .2)) + q * ss(clamp((h - .68) / .16)), d = LEN[i] / m; u += d * Math.cos(g) * Math.cos(ab); v += d * Math.cos(g) * Math.sin(ab); n += d * Math.sin(g); } const w = T3(u, v, n), bump = 1 + .055 * Math.exp(-(((s - .46) / .07) ** 2)) + .035 * Math.exp(-(((s - .76) / .06) ** 2)) - .03 * Math.exp(-(((s - .25) / .12) ** 2)); Q.push(w); R.push(fat * RAD[i] * k * w[3] * lerp(1, .8, s) * bump); L3.push([u, v, n]); }
     F.push(mk(i, Q, R, c + p));
   }
-  { const th = clamp(P.th + (o.th ?? 0), -.2, 1), A = TH[0], B = TH[1], C4 = A.map((q, i) => q.map((v, j) => lerp(v, B[i][j], th))), Q = [], R = []; if (th < 0) C4[3][1] += -.2 * th; for (let j = 0; j <= m; j++) { const s = j / m * 3, i = Math.min(2, Math.floor(s)), w = s - i, g = (e) => { const p0 = C4[Math.max(0, i - 1)][e], p1 = C4[i][e], p2 = C4[i + 1][e], p3 = C4[Math.min(3, i + 2)][e]; return .5 * (2 * p1 + (p2 - p0) * w + (2 * p0 - 5 * p1 + 4 * p2 - p3) * w * w + (3 * p1 - p0 - 3 * p2 + p3) * w ** 3); }, q = T3(g(0), g(1), g(2)); Q.push(q); R.push(lerp(TR[i], TR[i + 1], w) * k * q[3] * (1 + .05 * Math.exp(-(((s - 1.95) / .3) ** 2)))); } F.push(mk(4, Q, R, th * 2)); }
+  { const th = clamp(P.th + (o.th ?? 0), -.2, 1), A = TH[0], B = TH[1], C4 = A.map((q, i) => q.map((v, j) => lerp(v, B[i][j], th))), Q = [], R = []; if (th < 0) C4[3][1] += -.2 * th; for (let j = 0; j <= m; j++) { const s = j / m * 3, i = Math.min(2, Math.floor(s)), w = s - i, g = (e) => { const p0 = C4[Math.max(0, i - 1)][e], p1 = C4[i][e], p2 = C4[i + 1][e], p3 = C4[Math.min(3, i + 2)][e]; return .5 * (2 * p1 + (p2 - p0) * w + (2 * p0 - 5 * p1 + 4 * p2 - p3) * w * w + (3 * p1 - p0 - 3 * p2 + p3) * w ** 3); }, q = T3(g(0), g(1), g(2)); Q.push(q); R.push(fat * lerp(TR[i], TR[i + 1], w) * k * q[3] * (1 + .05 * Math.exp(-(((s - 1.95) / .3) ** 2)))); } F.push(mk(4, Q, R, th * 2)); }
   function mk(i, Q, R, bend) { const N = Q.length - 1, off = i < 4 ? 1 : 0, at = (s, q = 0) => { const f = clamp(s) * (N - off) + off, j = Math.min(N - 1, Math.floor(f)), w = f - j, A = Q[j], B = Q[j + 1], l = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1, r = lerp(R[j], R[j + 1], w); return [lerp(A[0], B[0], w) - (B[1] - A[1]) / l * r * q, lerp(A[1], B[1], w) + (B[0] - A[0]) / l * r * q]; }; return { i, Q, R, bend, at, z: (s) => Q[Math.round(clamp(s) * N)][2], r: (s) => R[Math.round(clamp(s) * N)] }; }
   // ---------- the palm: one hand-drawn outline
   const cup = (u, v) => .035 * Math.max(0, 1 - ((u - .3) / .32) ** 2) * (Math.abs(v) / .2) ** 2, out = [[-.16, .128], [-.02, .13], [.05, .165], [.13, .215], [.22, .235], [.31, .213], [.4, .195], [.48, .212], [.535, .2], [.565, .11], [.578, .0], [.555, -.1], [.52, -.2], [.46, -.226], [.34, -.236], [.2, -.232], [.08, -.196], [-.02, -.142], [-.16, -.132]], pal = curve(out.map(([u, v]) => T(u, v, cup(u, v))), [0, 18]);
   const web = hull([T(.2, .18, .01), T(.32, .27 * (1 - .3 * P.th), .02 + .08 * Math.max(0, P.th)), T(.42, .17, 0)], [.07, .045, .05].map((v) => v * k), 12);
-  const lx = -lt * .02 * k, up = -.026 * k, de = [-lx, up];   // the light comes from above, a little from the side
-  const shiftC = (f, e0 = 0) => { const n = f.Q.length; return chain(f.Q.map((q, j) => { const e = lerp(e0, 1, ss(clamp(j / n / .25))); return [q[0] + de[0] * e * .72, q[1] + de[1] * e * .72]; }), f.R.map((r, j) => Math.max(1, r - .021 * k * ss(clamp(j / n / .25))))); };
+  const lx = -lt * .02 * k, up = -.026 * k, de = o.de ? [o.de[0] * k, o.de[1] * k] : [-lx, up];   // the light comes from above, a little from the side
+  const shiftC = (f, e0 = 0) => { const n = f.Q.length; return [f.Q.map((q, j) => { const e = lerp(e0, 1, ss(clamp(j / n / .25))); return [q[0] + de[0] * e * .72, q[1] + de[1] * e * .72]; }), f.R.map((r, j) => Math.max(1, r - .021 * k * ss(clamp(j / n / .25))))]; };
   const g3 = (i, j) => hash(S * 7.3 + i * 13.7 + j * 3.1);
-  const fing = (f) => {   // one finger or the thumb: ink that swells from the root, shadow tone, light tone, grain, joints
-    const n = f.Q.length - 1, a0 = f.i === 4 ? .34 : .12, ramp = (j) => ss(clamp((j / n - a0) / .16)), d = chain(f.Q, f.R), id = uid("f"); let s = area(chain(f.Q.map((q) => q.slice(0, 2)), f.R.map((r, j) => r + lw * ramp(j) - 1.5 * (1 - ramp(j)))), INK);
-    s += area(chain(f.Q, f.R.map((r, j) => r - 1.6 * (1 - ramp(j)))), C.s) + area(shiftC(f), C.f);
+  const fing = (f, from = 0, to = 1) => {   // one finger or the thumb: ink that swells from the root, shadow tone, light tone, grain, joints
+    const n = f.Q.length - 1, th4 = f.i === 4, a0 = th4 ? .34 : -.2, ramp = (j) => ss(clamp((j / n - a0) / .16)), cutF = (P) => P.filter((_, j) => j / n >= from - .001 && j / n <= to + .001), d = chain(cutF(f.Q), cutF(f.R)), id = uid("f"); let s = area(chain(cutF(f.Q), cutF(f.R.map((r, j) => r + lw * ramp(j) - 1.5 * (1 - ramp(j))))), INK);
+    s += area(chain(cutF(f.Q), cutF(f.R.map((r, j) => r - 1.6 * (1 - ramp(j))))), C.s) + area(chain(...shiftC(f).map(cutF)), C.f);
     let e = ""; const open = 1 - clamp(f.bend / 1.6);
     if (!small) {
       e += tap([.36, .5, .64].map((v) => f.at(v, f.i === 4 ? -.42 : -.46)), .02 * k, C.l, .95) + tap([.8, .88, .95].map((v) => f.at(v, -.36)), .022 * k, C.l, .95);
@@ -74,10 +74,11 @@ export function hand(o) {
   let under = inkd(pal, lw) + (web0 ? inkd(web0, lw) : "") + F.map((f) => inkd(chain(f.Q, f.R), lw)).join("");
   // cast shadow of bent fingers on the palm
   const sh = F.filter(lifted).map((f) => area(chain(f.Q.map((q, j) => [q[0] + lt * .02 * k + .12 * k * Math.max(0, q[2] - f.Q[1][2]) * lt, q[1] + .035 * k + .2 * k * Math.max(0, q[2] - f.Q[1][2])]), f.R), C.d, .42)).join("");
+  under += ord.slice(0, 4).map((i) => F[i]).map((f) => lifted(f) ? fing(f, 0, .34) : fing(f)).join("");
   under += area(pal, C.s) + (web0 ? area(web0, C.s) : "") + `<clipPath id="${id}"><path d="${pal}"/>${web0 ? `<path d="${web0}"/>` : ""}</clipPath><g clip-path="url(#${id})">` + (web0 ? area(hull([T(.2, .18), T(.32, .26), T(.42, .17)].map((p) => [p[0] + de[0] * .4, p[1] + de[1] * .5]), [.065, .04, .045].map((v) => v * k), 12), C.f) : "") + area(curve(out.map(([u, v], i) => { const p = T(u, v, cup(u, v)); return [p[0] + de[0], p[1] + de[1] * 1.1]; }), [0, 18]), C.f) + mid + sh + "</g>";
-  const downs = ord.map((i) => F[i]).filter((f) => !lifted(f)), ups = ord.map((i) => F[i]).filter(lifted).sort((p, q) => p.i === 4 ? 1 : q.i === 4 ? -1 : q.i - p.i); under += downs.map(fing).join("");
+  const ups = ord.map((i) => F[i]).filter(lifted).sort((p, q) => p.i === 4 ? 1 : q.i === 4 ? -1 : q.i - p.i); if (!lifted(F[4])) under += fing(F[4]);
   // the root of a bent finger melts into the palm
-  const over = ups.map(fing).join("");
+  const over = ups.map((f) => fing(f, f.i === 4 ? 0 : .27)).join("");
   return { under, over, svg: under + over, T, T3, k, ang: o.ang ?? 0, fl, wood, lw, C, lt, at: { palm: T(.27, -.01, .02), wrist: [x, y], tips: F.slice(0, 4).map((f) => f.at(1)), thumb: F[4].at(1), web: T(.36, .2, .02), finger: (i, s, q) => F[i].at(s, q) }, F };
 }
 const furC = () => ({ f: "#7a5236", s: "#452b1f", l: "#a87a50", d: "#2c1a16" });
@@ -94,11 +95,12 @@ export function sleeve(o) {
   const bow = o.bow ?? 0, body = [up(.16, w * 1.12), up(.45, w * 1.32 + bow), up(l * .7, w * 1.5 + bow), up(l, w * 1.6), up(l, -w * 1.75), up(l * .6, -w * 1.72 + bow), up(.4, -w * 1.5 + bow), up(.16, -w * 1.22)], d = curve(body, [0, 3, 4, 7]);
   const fold = (L0, ww, col, al) => tap(L0.map(([u, v]) => up(u, v * w)), ww * k, col, al);
   let s = inkd(d, lw) + area(d, c.f) + clipTo(d, brush([up(.1, -w * 1.25), up(.5, -w * 1.2), up(l, -w * 1.3)], [w * k * .9, w * k * 1.1, w * k * 1.3], c.s, .85) + fold([[.2, .9], [.5, 1.0], [l * .9, 1.15]], .03, c.l, .75) + [[.36, .9, .5, -.4, .44, -1.2], [.62, 1.2, .74, 0, .66, -1.1], [.92, 1.2, 1.04, .1, .98, -1]].map(([u0, v0, u1, v1, u2, v2]) => fold([[u0, v0], [u1, v1], [u2, v2]], .026, c.s, .95) + fold([[u0 + .04, v0], [u1 + .035, v1], [u2 + .03, v2 * .4]], .011, c.l, .7)).join(""));
-  if (o.shirt) return s;
+  if (o.shirt) return { under: s, over: "", svg: s + h.svg };
   // linen that looks out, then the fur
   const li = curve([up(-.005, w * .74), up(.1, w * .86), up(.1, -w * .9), up(-.005, -w * .78), up(.018, 0)], [0, 1, 2, 3]); s = s + inkd(li, lw * .9) + area(li, M.lin) + clipTo(li, tap([up(.02, -w * .5), up(.06, -w * .55), up(.1, -w * .5)], .05 * k, M.linS));
-  const F = [[.045, .98], [.03, .45], [.04, -.1], [.035, -.62], [.05, -1.12], [.16, -1.42], [.29, -1.46], [.36, -1.2], [.375, -.5], [.37, .2], [.355, .95], [.27, 1.3], [.14, 1.26]].map(([u, v]) => up(u, v * w));
-  return s + pelt(F, .042 * k, { n: 54, hairs: 110, seed: 4, lw, t: o.t, flow: [-ux * .6 + .1, .9], shade: curve([up(.0, -w * .55), up(.2, -w * .5), up(.42, -w * .6), up(.42, -w * 1.7), up(.0, -w * 1.6)], []) });
+  const F = [[-.02, .98], [-.035, .45], [-.03, -.1], [-.035, -.62], [-.02, -1.12], [.1, -1.46], [.25, -1.5], [.36, -1.2], [.375, -.5], [.37, .2], [.355, .95], [.25, 1.34], [.09, 1.3]].map(([u, v]) => up(u, v * w));
+  const P2 = pelt(F, .042 * k, { n: 54, hairs: 110, seed: 4, lw, t: o.t, flow: [-ux * .6 + .1, .9], shade: curve([up(.0, -w * .55), up(.2, -w * .5), up(.42, -w * .6), up(.42, -w * 1.7), up(.0, -w * 1.6)], []) });
+  return { under: s, over: P2, svg: s + h.svg + P2 };
 }
 export function coin(x, y, r, o = {}) {
   const sq = o.sq ?? .5, rot = o.rot ?? 0, th = (o.th ?? .16) * r, lw = o.lw ?? clamp(r * .06, 1.6, 6), G = o.c ?? { f: "#eab93c", s: "#a86f1e", l: "#fff0a8", d: "#7a4a16" }, e = (R, dy, c, a) => oval(x, y + dy, R, R * sq, c, a); let s = oval(x, y + th, r + lw, r * sq + lw, INK) + oval(x, y, r + lw, r * sq + lw, INK) + e(r, th, G.s) + e(r, 0, G.f) + `<rect x="${R1(x - r)}" y="${R1(y)}" width="${R1(2 * r)}" height="${R1(th)}" fill="${G.s}"/>` + e(r, 0, G.f);
