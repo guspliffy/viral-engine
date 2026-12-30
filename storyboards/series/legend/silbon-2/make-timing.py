@@ -30,7 +30,7 @@ S = [
  (18, "GIANT", "giant", 7.6, 5.0, [("L23", .4)], [("A", 0), ("B", w("L23", 4)), ("C", ("after", "L23", .1)), ("B2", ("after", "L23", 2.9))]),
  (19, "CORNER", "dark", 4.5, .6, [("L24", 1.3)], [("A", 0), ("A2", ("line", "L24", -.12)), ("A3", ("after", "L24", .25))]),
  (20, "EYE", "dark", 6.6, .6, [("L25", 1.0)], [("A", 0), ("A2", w("L25", 4)), ("B", w("L25", 9)), ("B2", ("after", "L25", .45))])  ,
- (21, "SHIRT", "red", 8.0, 3.5, [("L26", .75)], [("A", 0), ("A2", w("L26", 4)), ("A3", ("after", "L26", 1.3))])]
+ (21, "SHIRT", "red", 8.0, 3.5, [("L26", .75)], [("A", 0), ("A2", w("L26", 4)), ("A3", ("after", "L26", 1.3)), ("A4", ("after", "L26", 3.1))])]
 F = lambda t: round(round(t * 30) / 30, 4)
 lines = {l[0]: l for l in json.load(open(HERE + "/lines.json"))["lines"]}
 def take(i):   # -> dur, voiced runs, words (all relative to the take's start)

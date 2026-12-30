@@ -1,5 +1,5 @@
 // El Silbón, pictures 1 to 8: the hut, the memories, into the sack, away. Opus 5.6, 30 Dec 2026. Every shot: STORY.md, ACTING.md.
-import { LL, PP, H, P, SK, GI, M, N, INK, lerp, clamp, mix, cam, push, glow, rp, P_, all, dog, strip, stepOf, st, fillP, moved } from "./legend-slb-kit.mjs";
+import { LL, PP, H, P, SK, GI, M, N, INK, lerp, clamp, mix, cam, push, glow, rp, P_, all, dog, DOG, strip, stepOf, st, fillP, moved } from "./legend-slb-kit.mjs";
 export const HAS = [1, 2, 3, 4, 5, 6, 7, 8];
 // his shadow on the wall behind him: longer than he is, with a second bend in the leg (nobody says a word about it)
 const wallShadow = (t, x0, y0, w, h, st0 = .2) => `<path d="${GI.shadowBody((u, v) => [x0 + u * w + 14 * Math.sin(t * 1.3 + v * 3), y0 - v * h], { step: st0 + .03 * Math.sin(t), sack: false })}" fill="#000"/>`;
@@ -21,7 +21,7 @@ const F = {
   },
   2(t, x) {
     if (x.framing === "B") {
-      const u = rp(t, x.cue.bend2, x.cue.bend2 + .5), k = 430, r = P_("rosa", 345, 1010, 395, t, { yaw: 22, expr: LL.F("listens", "puzzled", rp(t, x.at("L03") + .6, x.at("L03") + 1)), look: [.8, -.1], legs: false, hands: { L: { at: [150, 1490], z: .6, pose: "grip", aim: [-.2, .9, .3] } } }), b = P_("bro", lerp(860, 790, u), lerp(640, 740, u), k, t, { yaw: -14, headYaw: -18, roll: lerp(-2, -9, u), bow: 3, pitch: 6, expr: "bends", look: [-.85, .25], talk: x.talk("L03", t), legs: false, hands: { L: { at: [505, 1640], z: .55, pose: "relax", aim: [-.25, .95, .1] } } }), hm = inHam(t, 345, 1800, 2.1);
+      const u = rp(t, x.cue.bend2, x.cue.bend2 + .5), k = 430, r = P_("rosa", 345, 1010, 395, t, { yaw: 22, expr: LL.F("listens", "puzzled", rp(t, x.at("L03") + .6, x.at("L03") + 1)), look: [.8, -.1], legs: false, hands: { L: { at: [150, 1490], z: .6, pose: "grip", aim: [-.2, .9, .3] } } }), b = P_("bro", lerp(860, 790, u), lerp(640, 740, u), k, t, { yaw: -14, headYaw: -18, roll: lerp(-2, -9, u), bow: 3, pitch: 6, expr: "bends", look: [-.85, .25], talk: x.talk("L03", t), hands: { L: { at: [505, 1640], z: .55, pose: "relax", aim: [-.25, .95, .1] } } }), hm = inHam(t, 345, 1800, 2.1);
       return cam(H.corner(t, {}).all({ noHammock: true }), [560, 700], 1.6) + hm.back + hm.front + b.front + b.hands + all(r) + inFront(hm.front, 765);
     }
     const sag = 95, c = H.corner(t, { sag, wx: 545, swing: 9 * Math.sin(t * 1.9) }), f = c.at.feet, k = 196, pt = rp(t, x.cue.point2, x.cue.point2 + .3), ey = f[1] - 4.0 * k + 4 * Math.sin(t * 3);
@@ -39,7 +39,7 @@ const F = {
     if (x.framing === "P") return push(H.peg(t, {}).all(), x.fu, 1, 1.18, [545, 960]);
     if (x.framing === "B") { const dn = rp(t, c.down4, c.down4 + .22) , b = P_("bro", 560, 760, 560, t, { yaw: -18, roll: 5 * dn, pitch: 8 * dn, expr: "lookDown", look: [lerp(-.6, -.15, dn), lerp(.3, .95, dn)], blink: .1, legs: false }); return cam(H.corner(t, {}).all(), [600, 700], 1.7) + push(all(b), x.fu, 1, 1.05, [560, 800]); }
     const A = x.framing === "A", u = rp(t, c.grab4, c.grab4 + .22), h = A ? 0 : rp(t, c.hand4, c.hand4 + .45), g = A ? 0 : rp(t, c.hand4 + .65, c.hand4 + 1.0), hx = lerp(560, 430, h), hy = lerp(1560, 1385, h), tug = A ? 6 * Math.sin(t * 15) * u : 0;
-    const b = P_("bro", 760, 610, 385, t, { yaw: -13, headYaw: -16, bow: 2, pitch: 6, expr: A ? "bends" : "gentle", look: [-.85, .45], talk: x.talk("L06", t), legs: false, hands: A ? { L: { at: [560 + tug, 1500], z: .7, pose: "relax", aim: [-.15, 1, .1] } } : { L: { at: [hx, hy], z: 1.0, pose: "palm", view: "palm", aim: [-.95, .12, .3], palm: [0, -.8, .6] } } });
+    const b = P_("bro", 760, 610, 385, t, { yaw: -13, headYaw: -16, bow: 2, pitch: 6, expr: A ? "bends" : "gentle", look: [-.85, .45], talk: x.talk("L06", t), hands: A ? { L: { at: [560 + tug, 1500], z: .7, pose: "relax", aim: [-.15, 1, .1] } } : { L: { at: [hx, hy], z: 1.0, pose: "palm", view: "palm", aim: [-.95, .12, .3], palm: [0, -.8, .6] } } });
     const r = P_("rosa", 300, 930, 345, t, { yaw: 30, expr: A ? "afraidPapa" : LL.F("afraidPapa", "trust", g), look: [A ? .9 : lerp(.8, .5, g), A ? -.7 : lerp(-.7, .3, g)], talk: x.talk("L05", t), legs: false, hands: A ? { L: { at: [lerp(330, 500, u) + tug, lerp(1500, 1300, u)], z: 1.05, pose: "fist", aim: [.75, -.4, .4] }, R: { at: [lerp(470, 575, u) + tug, lerp(1480, 1215, u)], z: 1.0, pose: "fist", aim: [.6, -.7, .3] } } : { L: { at: [185, 1450], z: .6, pose: "grip", aim: [-.2, .9, .3] }, R: { at: [lerp(480, hx - 40, g), lerp(1540, hy - 10, g)], z: 1.12, pose: "flat", aim: [.9, lerp(.4, .15, g), .2], palm: "down" } } });
     const hm = inHam(t, 300, 1640, 1.75); return cam(H.corner(t, {}).all({ noHammock: true }), [620, 760], 1.35) + hm.back + hm.front + b.front + b.hands + r.front + inFront(hm.front, 690) + r.hands;
   },
@@ -49,14 +49,14 @@ const F = {
     if (x.framing === "B") return push(P.goldDay(t).all({ people: PP.carry({ kind: "shoulders", x: 520 + 40 * x.fu, y: 760, k: 150, yaw: 34, t, step: s, floor: 1610 }).svg }), x.fu, 1.1, 1.18, [540, 1000]);
     if (x.framing === "C") return push(P.goldGrass(t, { scroll: 160 * (t - x.f0) }).all({ people: PP.carry({ kind: "back", x: 560, y: 660, k: 158, yaw: 38, t, step: s, floor: 1560, age: 4 }).svg }), x.fu, 1.1, 1.18, [560, 1000]);
     if (x.framing === "D") {
-      const wy = 1395, q = PP.carry({ kind: "back", x: 690 - 26 * x.fu, y: 730, k: 158, yaw: -46, t, step: s * .8, water: wy, age: 6 }), pw = 1290, px = 300 - 34 * x.fu, lk = rp(t, x.f0 + .15, x.f0 + .5), pa = P_("papa", px, 640, 152, t, { pose: "walk", step: s * .8, yaw: -40 + 82 * lk, expr: LL.F("looksBack", "laugh", lk), look: [.8, .1], hands: { R: { at: [px + 1.05 * 152, 640 + 1.1 * 152], z: .4, pose: "flat", aim: [.6, -.75, .2], palm: "away" } } });
+      const wy = 1395, q = PP.carry({ kind: "back", x: 690 - 26 * x.fu, y: 730, k: 158, yaw: -46, t, step: s * .8, water: wy, age: 6 }), pw = 1290, px = 300 - 34 * x.fu, lk = rp(t, x.f0 - .3, x.f0 + .22), pa = P_("papa", px, 640, 152, t, { pose: "walk", step: s * .8, yaw: -40 + 82 * lk, expr: LL.F("looksBack", "laugh", lk), look: [.8, .1], hands: { R: { at: [px + 1.05 * 152, 640 + 1.1 * 152], z: .4, pose: "flat", aim: [.6, -.75, .2], palm: "away" } } });
       const id = LL.uid("pw"), pcut = `<clipPath id="${id}"><rect x="-200" y="-200" width="1500" height="${pw + 200}"/></clipPath><g clip-path="url(#${id})">${pa.front}</g>${pa.hands}`, L = [[px - 30, pw, 62], [px + 44, pw, 62]], legs = [[...q.at.waterL, 60], [...q.at.waterR, 60]], fo = P.ford(t, { legs: [...L, ...legs] });
       return push(fo.all({ people: pcut + fo.frontOf(L) + q.svg }), x.fu, 1.06, 1.12, [500, 1000]);
     }
     const a = x.cue.foot5, u = rp(t, a[0], a[0] + .6), v = rp(t, a[1] - .1, a[1] + .7), w = rp(t, a[1] + .7, a[1] + 1.4), sx = 640, sy = 1650, k = 205, S0 = 640, ry = lerp(760, 905, v) + 55 * w;
     const sk = (part) => H.sackEmpty(sx, sy, S0, { kind: "stand", part, full: .55 }), r = P_("rosa", lerp(400, 630, clamp(u * .5 + v * .5)), ry, k, t, { pose: "stand", yaw: 40, expr: "trust", look: [.7, lerp(-.2, .5, u)], hem: false, hands: { R: { at: [lerp(520, 740, v), lerp(1080, 1130, v) + 60 * w], z: .8, pose: "grip", aim: [.5, .8, .3] }, L: { at: [lerp(360, 545, v), lerp(1150, 1150, v) + 60 * w], z: .7, pose: "grip", aim: [.2, .95, .3] } } });
     const b = P_("bro", 850, 560, 232, t, { pose: "offer", yaw: -30, bow: 14, pitch: 12, expr: "gentle", look: [-.7, .6], hands: { L: { at: [505, 1090], z: 1.0, pose: "grip", aim: [-.35, .9, .2], pole: [.35, 1, -.2] }, R: { at: [812, 1062], z: 1.1, pose: "grip", aim: [.1, .95, .3] } } });
-    return push(cam(H.room(t, { lamp: [930, 1500, 230] }).all({ shadow: wallShadow(t, 300, 1200, 560, 1230) }), [540, 960], 1.12) + b.front + sk("back") + b.hands + (() => { const id = LL.uid("fc"); return `<clipPath id="${id}"><rect x="-200" y="-200" width="1500" height="1815"/></clipPath><g clip-path="url(#${id})">${r.front}${r.hands}</g>`; })() + sk("front"), x.fu, 1, 1.06, [600, 1000]);
+    return push(cam(H.room(t, { lamp: [150, 1470, 215] }).all({ shadow: wallShadow(t, 300, 1200, 560, 1230) }), [540, 960], 1.12) + b.front + sk("back") + b.hands + (() => { const id = LL.uid("fc"); return `<clipPath id="${id}"><rect x="-200" y="-200" width="1500" height="1815"/></clipPath><g clip-path="url(#${id})">${r.front}${r.hands}</g>`; })() + sk("front"), x.fu, 1, 1.06, [600, 1000]);
   },
   6(t, x) {
     const c = x.cue, w = Math.sin(t * 11);
@@ -88,7 +88,7 @@ const F = {
       return push(H.room(t, {}).all({ shadow: wallShadow(t, 420, 1240, 560, 1230), people: s + all(b) }), x.fu, 1, 1.07, [560, 1000]);
     }
     const q = t - x.f0, far = x.cut === "B2", s = stepOf(t, x) / 2, bob = 22 * Math.abs(Math.sin(Math.PI * s * 2)), u = clamp((t - x.f0) / (x.t1 - x.f0)), k = 176, bx = 600 + 30 * Math.sin(q), by = 690 - bob, b = PP.person({ who: "bro", x: bx, y: by, k, t, pose: "run", step: s, stride: 2.5, bow: 30, yaw: 62, expr: "hurry", sweat: 1, look: [.9, .1], blink: 0, hands: { L: { at: [bx - .1 * k, by + 1.0 * k], z: .7, pose: "fist", aim: [-.5, -.8, .3] } } });
-    const sw = 9 * Math.sin(s * Math.PI * 2), sk = H.sackEmpty(bx - .8 * k, by + .74 * k, 470, { kind: "tied", swing: 30 + sw }), dx = -60 - 190 * u, d = dog("d8", { x: 0, y: 0, k: 5.4, yaw: 84, script: [{ at: 0, do: "run", dist: 4000, enter: true, exit: true }] }), dp = d.at(q).head, D = moved(d.svg(q, { shadow: false }), 330 + dx - (dp?.[0] ?? 0), 1555);
+    const sw = 9 * Math.sin(s * Math.PI * 2), sk = H.sackEmpty(bx - .8 * k, by + .74 * k, 470, { kind: "tied", swing: 30 + sw }), dx = -60 - 190 * u, d = dog("d8", { x: 0, y: 0, k: 5.4, yaw: 84, coat: { ...DOG.coat, fur: "#3f3b52", muzzle: "#2b2838", socks: .3 }, script: [{ at: 0, do: "run", dist: 4000, enter: true, exit: true }] }), dp = d.at(q).head, D = moved(d.svg(q, { shadow: false }), 330 + dx - (dp?.[0] ?? 0), 1555);
     return P.run(t, { hut: lerp(1, .16, LL.ss(clamp(u * 1.15))), speed: 620, scroll: 620 * q }).all({ runner: D + sk + all(b) });
   },
 };

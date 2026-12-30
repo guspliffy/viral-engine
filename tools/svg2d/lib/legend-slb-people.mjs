@@ -100,7 +100,13 @@ export function person(o) {
   if ((pose === "sit" || pose === "hug") && !hands) { const q = BP.person({ ...z, legs: true }).at, f = Math.cos((o.yaw ?? 0) * D2R), g = Math.sin((o.yaw ?? 0) * D2R) >= 0 ? 1 : -1; if (f > -.2 && q.kneeL && q.kneeR) { const s = SZ[who], fz = Math.max(.35, f);
     if (pose === "sit") z.hands = conv(o, Object.fromEntries(["L", "R"].map((S) => [S, { at: [q["knee" + S][0], q["knee" + S][1] - .06 * o.k], z: .55 * s * fz, pose: "rest", aim: [S === "L" ? .25 : -.25, .75, .55], palm: "down" }])));
     else { const m = [(q.kneeL[0] + q.kneeR[0]) / 2, (q.kneeL[1] + q.kneeR[1]) / 2], N = g > 0 ? "L" : "R", F = g > 0 ? "R" : "L"; z.hands = conv(o, { [N]: { at: [m[0] + g * .3 * o.k, m[1] + .3 * o.k], z: 1.0 * s * fz, pose: "rest", aim: [g * .95, .12, .1], palm: [0, .2, -1], pole: [-g * .5, 1, .3] }, [F]: { at: [m[0] - g * .02 * o.k, m[1] + .46 * o.k], z: 1.12 * s * fz, pose: "rest", aim: [-g * .95, .1, .15], palm: [0, .2, -1], pole: [g * .6, 1, .3] } }); } } }
-  const r = BP.person(z), cut = "<g class='-'/>", ov = r.at.over ?? ""; delete r.at.over; const all = short(slim(o.k, r.front + ov + cut + r.hands)), i = all.indexOf(cut), front = all.slice(0, i), hnd = all.slice(i + cut.length); return { front, hands: hnd, svg: front + hnd, at: r.at, miss: r.miss };
+  const r = BP.person(z), cut = "<g class='-'/>", ov = r.at.over ?? ""; delete r.at.over; const all = short(slim(o.k, r.front + ov + cut + r.hands)), i = all.indexOf(cut), front = all.slice(0, i), hnd = all.slice(i + cut.length) + (o.straps === false || (!ov && !r.hands) ? "" : strapsOver(o, r, front)); return { front, hands: hnd, svg: front + hnd, at: r.at, miss: r.miss };
+}
+// an arm that lies over the clothes starts with a round cap on the chest and reads as stuck on: neckline, strap and collar are drawn once more over that cap
+function strapsOver(o, r, front) {
+  const A = r.at.shoulderL, B = r.at.shoulderR; if (!A || !B || !front) return ""; const M = L2(A, B, .5), id = LL.uid("sv");
+  const c = [A, B].map((S) => { const d = Math.hypot(M[0] - S[0], M[1] - S[1]), C = L2(S, M, o.strapAt ?? .72); return `<circle cx="${Math.round(C[0])}" cy="${Math.round(C[1] + (o.strapDy ?? .11) * o.k)}" r="${Math.round(d * (o.strapR ?? .46))}"/>`; }).join("");
+  return `<clipPath id="${id}">${c}</clipPath><g clip-path="url(#${id})"><g opacity=".999">${front}</g></g>`;
 }
 // ===================================================================  HE CARRIES HER: hands that really hold
 // a bare child's leg that hangs over him: hip, knee, ankle in px, the foot points along dir (rad); the skirt covers it as far as `cloth` (0..1 of the thigh, over 1 = past the knee)

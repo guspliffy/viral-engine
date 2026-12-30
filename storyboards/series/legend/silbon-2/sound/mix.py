@@ -82,7 +82,7 @@ for t, n in ((FR(8, "B") + .5, "run"), (S(9, .05), "run2"), (FR(9, "A3"), "run")
 for t in (S(12, .9), ve("L17") + .3, S(14, .1), S(15, .2)): fx(t, "slow", -33, 0, hi=900, a=.25, b=.7)                         # his breath, slower and bigger
 
 # ==== THE STICKS: always the same two dry sticks, once
-for n, t, d, hi in (("open1", Q["growl1"] + .9, -33, 3500), ("knock7", Q["knock7"], -21, 7000), ("knock14", Q["knock14"], -21, 7000), ("tilt21", Q["tilt21"], -17, None)): fx(t, "stick", d, .06, True, .05, .001, .06, name=n, hi=hi)
+for n, t, d, hi in (("open1", Q["growl1"] + .9, -33, 3500), ("knock7", Q["knock7"], -21, 7000), ("knock14", Q["knock14"], -21, 7000), ("tilt21", Q["tilt21"], -20, 7000)): fx(t, "stick", d, .06, True, .05, .001, .06, name=n, hi=hi)
 fx(Q["feel7"], "stick", -27, -.05, True, .03, .001, .05, name="feel7", hi=2600); fx(Q["feel7"], "rustle", -31, 0, a=.05, b=.3); fx(Q["feel7"] + .75, "leather2", -35, .1, a=.05, b=.3)
 
 # ==== THE DOG
@@ -109,7 +109,7 @@ river = bed("stream-01", 1, 14, 150, 9000); STEMS["world"] += river * db(-37) * 
 fx(FR(5, "B") - .32, "laugh", -23, .1, a=.02, b=.12, plain=.1, name="laugh5"); fx(D5 + .02, "wade", -25, 0, a=.05, b=.5)
 fx(FR(5, "E"), "rustle", -29, 0, a=.03, b=.3); [(fx(t, "sack", -26 - i, (-.15, .15)[i], True, name=f"foot5{'ab'[i]}"), fx(t + .05, "rustle2", -29, .1, a=.02, b=.4)) for i, t in enumerate(Q["foot5"])]
 fx(Q["rip6"], "ripshort", -21, 0, True, .1, .002, name="rip6"); fx(Q["rip6"] + .1, "ripshort", -26, .1, r=.9); fx(E(6) - .5, "sack2", -28, .1, a=.02, b=.2)
-fx(S(7), "rustle", -28, 0, a=.02, b=.3); fx(d7 - .28, "rope2", -26, 0, a=.03, b=.2); fx(d7, "sack", -20, 0, True, .02, name="shut7"); fx(d7 + .3, "rope", -26, .1, a=.03, b=.3); fx(d7 + .6, "small", -33, 0, a=.1, b=.4)
+fx(S(7), "rustle", -28, 0, a=.02, b=.3); fx(d7 - .12, "draw", -25, 0, a=.03, b=.2); fx(d7 + .3, "draw", -25, .1, a=.03, b=.2, r=1.12); fx(d7 + .62, "cinch", -21, 0, True, .02, name="shut7"); fx(d7 + .6, "small", -33, 0, a=.1, b=.4)
 SW = Q["swing8"]; fx(SW, "flap", -20, .2, True, .08, name="swing8"); fx(SW + .05, "rope2", -24, .1, a=.02, b=.3); fx(SW + .3, "kick2", -23, .1, True, r=.8); fx(SW + .35, "door", -27, -.3, a=.02, b=.5, r=1.15); [fx(FR(8, "B") + .3 + .4 * i, "whip", -30, (.4, -.4)[i % 2], a=.05, b=.2) for i in range(int((S(9) - FR(8, "B") - .3) / .4))]
 fx(Q["hold9"] - .05, "held", -26, 0, a=.02, b=.15, room=.02); fx(LN["L12"]["voEnd"] + .1, "shiver", -29, 0, a=.05, b=.3, room=.02)
 for i, t in enumerate(Q["drum9"]): fx(t, "drum1", -20 - .4 * (i % 3), (-.12, .12)[i % 2], True, .03, .002, name="drum9", r=.85); fx(t, "pat", -26, (-.12, .12)[i % 2], True, .03)
@@ -122,7 +122,7 @@ fx(Q["up18"], "rustle", -32, 0, a=.05, b=.3); fx(FR(18, "B") - .5, "tree", -27, 
 fx(Q["back19"], "rustle2", -26, 0, a=.03, b=.4, room=.02); fx(Q["back19"] + .1, "stick", -34, .1, hi=2200); fx(Q["back19"] + .5, "small", -31, 0, a=.1, b=.4, room=.02)
 DK = Q["dark20"]; fx(DK, "flap", -20, .1, a=.12, b=.5, r=.6, name="dark20"); fx(DK + .02, "tree", -25, -.1, a=.15, b=.7, r=.6); fx(DK + .15, "rope2", -29, .2, a=.05, b=.4, r=.7)
 fx(Q["eye20"] - .1, C["slow"][:int(max(.4, at("L25") - Q["eye20"] + .05) * SR)], -23, 0, a=.2, b=.25, r=1., hi=2600, room=.0); fx(ve("L25") + .15, "slow", -26, 0, a=.2, b=.7, hi=2400, room=0); fx(Q["blink20"], "wetlid", -33, 0, True, .0, name="blink20", hi=3500)
-fx(S(21) - .05, "flap", -26, 0, a=.1, b=.5, r=.7); fx(Q["lit21"][0] + .3, "rustle", -34, 0, a=.1, b=.4, room=.02); fx(Q["touch21"], "leather2", -31, 0, a=.06, b=.4, room=.02); fx(Q["turn21"] + .1, "straw", -31, .12, a=.03, b=.2, r=.7, room=.02); fx(Q["turn21"] + .35, "leather", -33, .1, a=.03, b=.2, r=.8, room=.02); fx(Q["turn21"] - .4, "held", -32, 0, a=.03, b=.15, room=.02)
+fx(S(21) - .05, "flap", -26, 0, a=.1, b=.5, r=.7); fx(Q["lit21"][0] + .3, "rustle", -34, 0, a=.1, b=.4, room=.02); fx(Q["touch21"] + .1, "rustle3", -31, 0, a=.03, b=.2, room=.02);
 
 # ==== TOGETHER. The music sits 8.5 dB under every voice (K-weighted, line by line); every effect gives way in the voice's own band; music, wind and steps open a gap where the whistle is
 MUS = np.load(W + "music.npy").astype(float); MUS = np.concatenate([MUS, np.zeros((max(0, N - len(MUS)), 2))])[:N]; vo = STEMS["vo"]; gd = np.zeros(N)

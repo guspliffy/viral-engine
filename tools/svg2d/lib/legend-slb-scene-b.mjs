@@ -29,7 +29,7 @@ const F = {
       const r = rosa(t, w, { x: 235 - 20 * u, y: 1010, k: 330, yaw: 34, roll: -12 * u, expr: "terror", look: [.95, -.3], blink: 0, pose: "kneel", low: 1, talk: x.talk("L13", t) * 0 + x.talk("L14", t), hands: { L: { at: [150, 1420], z: .8, pose: "fist", aim: [.2, -.9, .3] }, R: { at: [lerp(420, 330, u), 1400], z: .9, pose: "spread", view: "palm", aim: [.4, -.9, .2], palm: "away" } } });
       return moved(I.back + I.holes + SK.hole(jx + 170, jy + 10, 235, t, { ry: 190, view: `<rect width="1080" height="1920" fill="#07060c"/>`, seed: 5 }) + SK.jaws(jx + 40, jy, 1.62, t, { open: clamp(op), flip: true, a: -4 + 5 * Math.sin(t * 21) * sh }) + fires(t) + I.floor + r.svg + I.front, dx * .5, dy * .5, .6 * Math.sin(t * 19) * sh); }
     const [dx, dy] = shakeOf(t, 10), u = rp(t, c.throw10 - .05, c.throw10 + .22), I = SK.inside(t, { step: s, push: [[170, 1000, 260, u], [980, 700, 230, .6 + .4 * Math.sin(t * 22)]] }), r = rosa(t, w, { x: lerp(620, 430, u) + dx, y: lerp(820, 1010, u) - 60 * Math.sin(Math.PI * u) + dy, k: 285, pose: "tumble", side: "R", kick: 1, roll: -8 + 6 * Math.sin(t * 9), expr: "terror", look: [.8, -.2], blink: 0, talk: x.talk("L14", t) });
-    return moved(I.all({ behind: SK.hole(900, 640, 130, t, { seed: 5, view: `<rect width="1080" height="1920" fill="#07060c"/>` + (x.cut === "C" ? SK.jaws(1000, 650, .85, t, { open: .5 + .5 * Math.sin(t * 19), flip: true }) : `<circle cx="880" cy="600" r="30" fill="${N.moon}"/>`) }), people: r.svg }), dx * .4, dy * .4, 1.2 * Math.sin(t * 15));
+    return moved(I.all({ behind: SK.hole(900, 640, 130, t, { seed: 5, view: `<rect width="1080" height="1920" fill="#07060c"/>` + SK.jaws(1000, 650, .85, t, { open: .5 + .5 * Math.sin(t * 19), flip: true }) }), people: r.svg }), dx * .4, dy * .4, 1.2 * Math.sin(t * 15));
   },
   11(t, x) {
     const { s, w } = sit(t, x), c = x.cue;
@@ -49,8 +49,8 @@ const F = {
   },
   13(t, x) {
     const { s, w } = sit(t, x), c = x.cue;
-    if (x.framing === "A") { const I = SK.inside(t, { step: s, back: .6 }), r = rosa(t, w, { x: 560, y: 900, k: 330, pose: "hug", yaw: -14, expr: "still", look: [-.5, -.5], talk: x.talk("L18", t) }); return I.all({ behind: SK.hole(905, 520, 125, t, { seed: 5 }), people: SK.beam([890, 540, 62], [580, 1300, 220], t, .6) + r.svg }); }
-    const p = rp(t, c.press13, c.press13 + .55), q = p * (.86 + .14 * Math.sin(t * 13) * (1 - rp(t, x.t1 - .8, x.t1))), k = 262, r = rosa(t, w, { x: 700, y: 985, k, pose: "push", side: "L", press: .35 + .6 * q, expr: "pleading", look: [-.8, -.4], talk: x.talk("L18", t) }), so = r.at.soleL ?? [240, 1300], I = SK.inside(t, { step: s, push: [[so[0] - 20, so[1], 230, q]] });
+    if (x.framing === "A") { const I = SK.inside(t, { step: s, back: .6 }), r = rosa(t, w, { x: 560, y: 900, k: 330, pose: "hug", yaw: -14, tear: .8 * rp(t, x.t0 + .1, x.t0 + .5), expr: "still", look: [-.5, -.5], talk: x.talk("L18", t) }); return I.all({ behind: SK.hole(905, 520, 125, t, { seed: 5 }), people: SK.beam([890, 540, 62], [580, 1300, 220], t, .6) + r.svg }); }
+    const p = rp(t, c.press13, c.press13 + .55), q = p * (.86 + .14 * Math.sin(t * 13) * (1 - rp(t, x.t1 - .8, x.t1))), k = 262, r = rosa(t, w, { x: 700, y: 985, k, straps: false, pose: "push", side: "L", press: .35 + .6 * q, expr: "pleading", look: [-.8, -.4], talk: x.talk("L18", t) }), so = r.at.soleL ?? [240, 1300], I = SK.inside(t, { step: s, push: [[so[0] - 20, so[1], 230, q]] });
     return I.all({ behind: SK.hole(905, 520, 125, t, { seed: 5 }), people: SK.beam([890, 540, 62], [690, 1300, 220], t, .6) + r.svg });
   },
   14(t, x) {
