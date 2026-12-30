@@ -1,0 +1,700 @@
+{
+ "faults": [
+  {
+   "by": "eye+ear",
+   "t": 6.3,
+   "to": 7.7,
+   "kind": "caption",
+   "what": "The captions sit directly on the old woman's face across her cheek and under her eye.",
+   "sure": 85.0
+  },
+  {
+   "by": "ear",
+   "t": 8.0,
+   "to": 10.0,
+   "kind": "sound",
+   "what": "Right after a choke or gasp, there is a harsh dry crackling and paper-tearing crunch that sounds artificial and noisy.",
+   "sure": 65.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 15.5,
+   "to": 17.4,
+   "kind": "picture",
+   "what": "A red ribbon suddenly pops into the dwarf's left hand on Snow White's apron while her right hand vanishes and both the bodice lacing and the cut ribbon on the floor remain unchanged.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 17.4,
+   "to": 20.6,
+   "kind": "picture",
+   "what": "The two dwarfs standing in the open doorway behind the foreground dwarf's outstretched arms have no legs or feet below their coats, leaving only empty wooden planks visible underneath.",
+   "sure": 98.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 23.9,
+   "to": 25.4,
+   "kind": "caption",
+   "what": "The caption puts a period after 'You were.' and shows 'Now' late, while the voice runs 'You were now' together and pauses after 'now'.",
+   "sure": 70.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 25.4,
+   "to": 27.2,
+   "kind": "picture",
+   "what": "The queen's raised left hand touching the mirror has its thumb on the outer left side like a right hand and is sharply cut off across the wrist by a dark line.",
+   "sure": 80.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 27.2,
+   "to": 31.4,
+   "kind": "picture",
+   "what": "A small dark ring resembling a detached ear floats beside the sleeping dwarf's left eye and drifts upward onto his eyebrow as his head tilts down.",
+   "sure": 80.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 27.8,
+   "to": 31.4,
+   "kind": "picture",
+   "what": "As the sleeping dwarf guard slumps forward, his bulky left sleeve shifts in front of his white beard and covers the right half of his beard and chin.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 31.4,
+   "to": 33.8,
+   "kind": "picture",
+   "what": "Snow White's sleeves and forearms break apart into detached boxy pieces pointing upward above her hands and disconnected from her elbows as she reaches across the table.",
+   "sure": 98.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 34.9,
+   "to": 35.9,
+   "kind": "picture",
+   "what": "When Snow White lifts the wooden door bar, the two narrow grey door brackets suddenly morph into much taller vertical grey blocks beneath the bar.",
+   "sure": 85.0
+  },
+  {
+   "by": "ear",
+   "t": 35.0,
+   "to": 37.0,
+   "kind": "sound",
+   "what": "A piercing metallic screech hits much louder and harsher than the quiet dialogue right before it.",
+   "sure": 50.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 35.9,
+   "to": 37.5,
+   "kind": "picture",
+   "what": "A detached dark chunk of hair floats loose on Snow White's back and shoulder as she turns toward the open doorway.",
+   "sure": 90.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 37.0,
+   "to": 38.2,
+   "kind": "picture",
+   "what": "Snow White's raised arm bends backward awkwardly at the elbow with a detached sleeve cuff and skin patch jutting out over her side.",
+   "sure": 85.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 40.1,
+   "to": 41.4,
+   "kind": "caption",
+   "what": "The caption 'Do you have a little girl?' sits directly across the old woman's forehead and eyes.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 42.5,
+   "to": 43.4,
+   "kind": "caption",
+   "what": "The caption 'Not anymore.' sits directly across the old woman's forehead and eyes.",
+   "sure": 95.0
+  },
+  {
+   "by": "ear",
+   "t": 44.0,
+   "to": 46.0,
+   "kind": "sound",
+   "what": "Between two sharp gasps there is a rapid hollow wooden clattering sound that feels artificial and out of place.",
+   "sure": 55.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 45.1,
+   "to": 46.2,
+   "kind": "picture",
+   "what": "The sleeping dwarf's left sleeve sticks straight up in front of his mouth and beard even though his left hand is down in his lap holding the axe.",
+   "sure": 85.0
+  },
+  {
+   "by": "ear",
+   "t": 46.0,
+   "to": 47.0,
+   "kind": "sound",
+   "what": "A loud low impact hit overlaps the word Poison and partially crowds the start of it.",
+   "sure": 45.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 46.1,
+   "to": 46.3,
+   "kind": "picture",
+   "what": "When the dwarf wakes up, his left boot clips straight into the fallen mug on the floor.",
+   "sure": 70.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 47.7,
+   "to": 49.5,
+   "kind": "picture",
+   "what": "While the dwarf holds Snow White's shoulders, his far upper sleeve overlaps in front of his near forearm and sticks into his beard.",
+   "sure": 75.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 51.8,
+   "to": 53.3,
+   "kind": "picture",
+   "what": "The center dwarf's hammer repeatedly floats in mid-air completely detached above his raised right hand on every upward swing.",
+   "sure": 100.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 54.2,
+   "to": 54.4,
+   "kind": "picture",
+   "what": "As Snow White turns her head straight backward over her back-facing body, a loose extra braid stays stuck on the middle of her back while two other braids appear on her head.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 54.6,
+   "to": 54.7,
+   "kind": "picture",
+   "what": "The pincers and nail sitting beside the lantern behind Snow White's elbow suddenly vanish into thin air as she lifts her left arm.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 54.7,
+   "to": 56.2,
+   "kind": "picture",
+   "what": "Snow White's left arm bends unnaturally forward across her back to grip her braid while her torso faces away.",
+   "sure": 80.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 55.0,
+   "to": 56.6,
+   "kind": "sound",
+   "what": "The loud metallic screeching of pulling nails plays more than a second after Snow White stops pulling nails and continues past the cut to the old woman at the window.",
+   "sure": 85.0
+  },
+  {
+   "by": "ear",
+   "t": 56.0,
+   "to": 82.0,
+   "kind": "sound",
+   "what": "A continuous loud rumbling, roaring noise resembling wind or heavy static runs persistently behind the quiet dialogue.",
+   "sure": 50.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 56.2,
+   "to": 61.4,
+   "kind": "picture",
+   "what": "The old woman's wax mask shows a doubled face with three eye holes, two noses, and two mouths instead of a single face.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 57.1,
+   "to": 57.6,
+   "kind": "picture",
+   "what": "After slicing the apple, the knife floats upright in mid-air between the two halves with nobody holding it, then instantly jumps onto the windowsill behind Snow White.",
+   "sure": 100.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 58.7,
+   "to": 61.4,
+   "kind": "picture",
+   "what": "After the old woman bites the white apple half, her right fingers holding it turn solid white like the apple instead of skin-colored like her wrist and other hand.",
+   "sure": 70.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 59.8,
+   "to": 62.0,
+   "kind": "sound",
+   "what": "A loud mechanical rattling and engine-like grinding noise plays over the quiet scene of the old woman holding the apple and Snow White looking at it.",
+   "sure": 80.0
+  },
+  {
+   "by": "ear",
+   "t": 65.0,
+   "to": 67.0,
+   "kind": "sound",
+   "what": "A loud crackling and crunching burst that sounds like harsh applause, crumpling paper, or static plays unexpectedly between two lines.",
+   "sure": 75.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 65.0,
+   "to": 68.0,
+   "kind": "picture",
+   "what": "In the close-up of the cracking mask, the old woman's wax mask still has a doubled face with three eye holes, two noses, and two mouths.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 65.3,
+   "to": 68.0,
+   "kind": "sound",
+   "what": "Loud crowd applause and hand-clapping plays during the close-up of the wax mask cracking.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 68.1,
+   "to": 69.6,
+   "kind": "picture",
+   "what": "The half-mask left on the left side of the queen's face still has two eye holes, a nose, and a mouth alongside her real eye, giving her three eyes.",
+   "sure": 85.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 68.1,
+   "to": 70.5,
+   "kind": "picture",
+   "what": "Snow White's body ends at her knees on the wooden stool with no lower legs or feet in the open space below the seat.",
+   "sure": 100.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 79.1,
+   "to": 82.7,
+   "kind": "sound",
+   "what": "A loud rumbling and rattling sound like a heavy rolling wooden cart plays while Snow White bites the apple and lies still, starting well before the apple drops and sounding far too heavy for it.",
+   "sure": 85.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 84.1,
+   "to": 87.4,
+   "kind": "picture",
+   "what": "Snow White's right sleeve cuff stands straight up as a detached vertical block above her wrist while her bare hand hangs straight down out of the bottom onto the coffin rim.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 85.9,
+   "to": 86.1,
+   "kind": "picture",
+   "what": "The red piece of apple resting on top of Snow White's left hand vanishes instantaneously in a single frame as her hand snaps into a closed fist.",
+   "sure": 75.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 87.4,
+   "to": 91.2,
+   "kind": "picture",
+   "what": "The white-bearded dwarf holding the mother's right arm has no legs or feet below his tunic and the chair armrest, with only empty orange floor visible underneath him.",
+   "sure": 92.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 87.4,
+   "to": 88.1,
+   "kind": "picture",
+   "what": "Snow White's right sleeve cuff pops straight up as a detached vertical block above the tongs while she holds the glowing iron shoe.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 87.4,
+   "to": 91.2,
+   "kind": "picture",
+   "what": "The white-bearded dwarf's second arm is detached and bent backwards across the mother's right upper arm, emerging from her chest with the hand pointing left instead of reaching from his body.",
+   "sure": 88.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 88.1,
+   "to": 91.2,
+   "kind": "picture",
+   "what": "Snow White's left arm extends straight down from directly beneath the tongs and glowing iron shoe without connecting properly to her left shoulder.",
+   "sure": 90.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 91.1,
+   "to": 96.0,
+   "kind": "sound",
+   "what": "Upbeat modern funk and disco drum-and-slap-bass dance music plays over the dark 1812 horror scene, clashing starkly with the rest of the film.",
+   "sure": 70.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 91.2,
+   "to": 96.1,
+   "kind": "picture",
+   "what": "Both of Snow White's sleeve cuffs point straight up like detached vertical tubes while her bare hands hang straight down beneath them.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 96.1,
+   "to": 98.1,
+   "kind": "picture",
+   "what": "Snow White's mirror reflection has both hands down at her hips even though she is holding her right hand raised high in front of the mirror.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 96.1,
+   "to": 98.1,
+   "kind": "picture",
+   "what": "Snow White's raised bare forearm sticks out through an open gap in her sleeve with a flat cut-off bottom floating over the cloth and a hard black seam cutting across her wrist.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 96.1,
+   "to": 98.1,
+   "kind": "picture",
+   "what": "The hair at the back of Snow White's head cuts off in a flat horizontal line, leaving an unnatural empty notch behind her straight-edged neck.",
+   "sure": 80.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 98.1,
+   "to": 101.3,
+   "kind": "picture",
+   "what": "The hair at the back of older Snow White's head cuts off in a flat horizontal line, leaving an unnatural empty notch behind her straight-edged neck.",
+   "sure": 80.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 99.9,
+   "to": 101.3,
+   "kind": "picture",
+   "what": "Older Snow White's raised left hand pressed against the mirror is backwards, with the thumb on the outer left side like a right hand.",
+   "sure": 95.0
+  },
+  {
+   "by": "ear",
+   "t": 105.0,
+   "to": 107.0,
+   "kind": "sound",
+   "what": "The harsh crackling and tearing sound after the final line cuts off abruptly when the audio ends instead of finishing or fading cleanly.",
+   "sure": 60.0
+  }
+ ],
+ "lines": {
+  "ear": [
+   {
+    "t": 0.0,
+    "words": "Snow White let her killer in."
+   },
+   {
+    "t": 2.0,
+    "words": "Three times."
+   },
+   {
+    "t": 3.0,
+    "words": "Breathe out, my treasure."
+   },
+   {
+    "t": 6.0,
+    "words": "Your hands are so soft."
+   },
+   {
+    "t": 11.0,
+    "words": "The seven dwarfs came just in time."
+   },
+   {
+    "t": 14.0,
+    "words": "Who did this?"
+   },
+   {
+    "t": 15.0,
+    "words": "Nobody."
+   },
+   {
+    "t": 17.0,
+    "words": "Don't open that door again. Promise me."
+   },
+   {
+    "t": 22.0,
+    "words": "Who is the most beautiful?"
+   },
+   {
+    "t": 23.0,
+    "words": "You were. Now, it's Snow White."
+   },
+   {
+    "t": 27.0,
+    "words": "The next evening, her guard fell asleep. Snow White didn't wake him. She was expecting someone."
+   },
+   {
+    "t": 34.0,
+    "words": "I'm not allowed to open."
+   },
+   {
+    "t": 40.0,
+    "words": "Do you have a little girl?"
+   },
+   {
+    "t": 42.0,
+    "words": "Not anymore."
+   },
+   {
+    "t": 46.0,
+    "words": "Poison. Why do you keep letting her in?"
+   },
+   {
+    "t": 49.0,
+    "words": "She was so gentle with my hair."
+   },
+   {
+    "t": 51.0,
+    "words": "So they nailed up the window."
+   },
+   {
+    "t": 53.0,
+    "words": "Snow White pulled out the nails."
+   },
+   {
+    "t": 57.0,
+    "words": "The white half for me. The red half for you."
+   },
+   {
+    "t": 62.0,
+    "words": "You always gave me the red half, Mama."
+   },
+   {
+    "t": 68.0,
+    "words": "You knew?"
+   },
+   {
+    "t": 70.0,
+    "words": "The whole time, I thought you'd come to take me home."
+   },
+   {
+    "t": 74.0,
+    "words": "If I eat it, can I come home?"
+   },
+   {
+    "t": 77.0,
+    "words": "Yes, my treasure."
+   },
+   {
+    "t": 83.0,
+    "words": "Years later, the apple fell out of her throat. She invited Mama to her wedding."
+   },
+   {
+    "t": 87.0,
+    "words": "Put these shoes on, Mama. Then you can come home."
+   },
+   {
+    "t": 91.0,
+    "words": "In 1812, there was no stepmother yet. Mama danced until she died, but Snow White kept the mirror."
+   },
+   {
+    "t": 98.0,
+    "words": "You were. Now, it's your daughter."
+   },
+   {
+    "t": 102.0,
+    "words": "Mama, that's too tight!"
+   },
+   {
+    "t": 104.0,
+    "words": "Breathe out, my treasure."
+   }
+  ],
+  "parts": [
+   {
+    "t": 0.0,
+    "words": "Snow White let her killer in."
+   },
+   {
+    "t": 2.0,
+    "words": "Three times."
+   },
+   {
+    "t": 3.7,
+    "words": "Breathe out, my treasure."
+   },
+   {
+    "t": 6.3,
+    "words": "Your hands are so soft."
+   },
+   {
+    "t": 11.1,
+    "words": "The seven dwarfs came just in time."
+   },
+   {
+    "t": 14.5,
+    "words": "Who did this?"
+   },
+   {
+    "t": 15.8,
+    "words": "Nobody."
+   },
+   {
+    "t": 17.5,
+    "words": "Don't open that door again."
+   },
+   {
+    "t": 19.2,
+    "words": "Promise me."
+   },
+   {
+    "t": 21.9,
+    "words": "Who is the most beautiful?"
+   },
+   {
+    "t": 23.9,
+    "words": "You were now, it's Snow White."
+   },
+   {
+    "t": 27.3,
+    "words": "The next evening, her guard fell asleep."
+   },
+   {
+    "t": 29.8,
+    "words": "Snow White didn't wake him."
+   },
+   {
+    "t": 31.7,
+    "words": "She was expecting someone."
+   },
+   {
+    "t": 34.5,
+    "words": "I'm not allowed to open."
+   },
+   {
+    "t": 40.0,
+    "words": "Do you have a little girl?"
+   },
+   {
+    "t": 42.3,
+    "words": "Not anymore."
+   },
+   {
+    "t": 46.9,
+    "words": "Poison!"
+   },
+   {
+    "t": 47.7,
+    "words": "Why do you keep letting her in?"
+   },
+   {
+    "t": 49.6,
+    "words": "She was so gentle with my hair."
+   },
+   {
+    "t": 51.9,
+    "words": "So they nailed up the window."
+   },
+   {
+    "t": 53.4,
+    "words": "Snow White pulled out the nails."
+   },
+   {
+    "t": 57.3,
+    "words": "The white half for me."
+   },
+   {
+    "t": 58.7,
+    "words": "The red half for you."
+   },
+   {
+    "t": 62.1,
+    "words": "You always gave me the red half, Mama."
+   },
+   {
+    "t": 68.5,
+    "words": "You knew?"
+   },
+   {
+    "t": 70.6,
+    "words": "The whole time."
+   },
+   {
+    "t": 71.7,
+    "words": "I thought you'd come to take me home."
+   },
+   {
+    "t": 74.2,
+    "words": "If I eat it, can I come home?"
+   },
+   {
+    "t": 77.4,
+    "words": "Yes."
+   },
+   {
+    "t": 77.4,
+    "words": "Yes, my treasure."
+   },
+   {
+    "t": 82.8,
+    "words": "Years later, the apple fell out of her throat."
+   },
+   {
+    "t": 85.5,
+    "words": "She invited Mama to her wedding."
+   },
+   {
+    "t": 87.8,
+    "words": "Put these shoes on, Mama."
+   },
+   {
+    "t": 89.3,
+    "words": "Then you can come home."
+   },
+   {
+    "t": 91.3,
+    "words": "In 1812, there was no stepmother yet."
+   },
+   {
+    "t": 94.4,
+    "words": "Mama danced until she died."
+   },
+   {
+    "t": 96.1,
+    "words": "But Snow White kept the mirror."
+   },
+   {
+    "t": 98.4,
+    "words": "You were."
+   },
+   {
+    "t": 99.2,
+    "words": "Now it's your daughter."
+   },
+   {
+    "t": 102.0,
+    "words": "Mama, that's too tight!"
+   },
+   {
+    "t": 104.4,
+    "words": "Breathe out, my treasure."
+   }
+  ]
+ },
+ "tokens": 1209010,
+ "missing": []
+}

@@ -1,0 +1,57 @@
+job 38 try 1 exit 0 489 s
+job 0 try 1 exit 0 904 s
+job ear try 1 exit 3 1203 s
+job ear try 2 exit 0 154 s
+job 76 try 1 exit 0 976 s
+6.3-7.7 caption [eye+ear 85] The captions sit directly on the old woman's face across her cheek and under her eye.
+8.0-10.0 sound [ear 65] Right after a choke or gasp, there is a harsh dry crackling and paper-tearing crunch that sounds artificial and noisy.
+15.5-17.4 picture [eye+ear 95] A red ribbon suddenly pops into the dwarf's left hand on Snow White's apron while her right hand vanishes and both the bodice lacing and the cut ribbon on the floor remain unchanged.
+17.4-20.6 picture [eye+ear 98] The two dwarfs standing in the open doorway behind the foreground dwarf's outstretched arms have no legs or feet below their coats, leaving only empty wooden planks visible underneath.
+23.9-25.4 caption [eye+ear 70] The caption puts a period after 'You were.' and shows 'Now' late, while the voice runs 'You were now' together and pauses after 'now'.
+25.4-27.2 picture [eye+ear 80] The queen's raised left hand touching the mirror has its thumb on the outer left side like a right hand and is sharply cut off across the wrist by a dark line.
+27.2-31.4 picture [eye+ear 80] A small dark ring resembling a detached ear floats beside the sleeping dwarf's left eye and drifts upward onto his eyebrow as his head tilts down.
+27.8-31.4 picture [eye+ear 95] As the sleeping dwarf guard slumps forward, his bulky left sleeve shifts in front of his white beard and covers the right half of his beard and chin.
+31.4-33.8 picture [eye+ear 98] Snow White's sleeves and forearms break apart into detached boxy pieces pointing upward above her hands and disconnected from her elbows as she reaches across the table.
+34.9-35.9 picture [eye+ear 85] When Snow White lifts the wooden door bar, the two narrow grey door brackets suddenly morph into much taller vertical grey blocks beneath the bar.
+35.0-37.0 sound [ear 50] A piercing metallic screech hits much louder and harsher than the quiet dialogue right before it.
+35.9-37.5 picture [eye+ear 90] A detached dark chunk of hair floats loose on Snow White's back and shoulder as she turns toward the open doorway.
+37.0-38.2 picture [eye+ear 85] Snow White's raised arm bends backward awkwardly at the elbow with a detached sleeve cuff and skin patch jutting out over her side.
+40.1-41.4 caption [eye+ear 95] The caption 'Do you have a little girl?' sits directly across the old woman's forehead and eyes.
+42.5-43.4 caption [eye+ear 95] The caption 'Not anymore.' sits directly across the old woman's forehead and eyes.
+44.0-46.0 sound [ear 55] Between two sharp gasps there is a rapid hollow wooden clattering sound that feels artificial and out of place.
+45.1-46.2 picture [eye+ear 85] The sleeping dwarf's left sleeve sticks straight up in front of his mouth and beard even though his left hand is down in his lap holding the axe.
+46.0-47.0 sound [ear 45] A loud low impact hit overlaps the word Poison and partially crowds the start of it.
+46.1-46.3 picture [eye+ear 70] When the dwarf wakes up, his left boot clips straight into the fallen mug on the floor.
+47.7-49.5 picture [eye+ear 75] While the dwarf holds Snow White's shoulders, his far upper sleeve overlaps in front of his near forearm and sticks into his beard.
+51.8-53.3 picture [eye+ear 100] The center dwarf's hammer repeatedly floats in mid-air completely detached above his raised right hand on every upward swing.
+54.2-54.4 picture [eye+ear 95] As Snow White turns her head straight backward over her back-facing body, a loose extra braid stays stuck on the middle of her back while two other braids appear on her head.
+54.6-54.7 picture [eye+ear 95] The pincers and nail sitting beside the lantern behind Snow White's elbow suddenly vanish into thin air as she lifts her left arm.
+54.7-56.2 picture [eye+ear 80] Snow White's left arm bends unnaturally forward across her back to grip her braid while her torso faces away.
+55.0-56.6 sound [eye+ear 85] The loud metallic screeching of pulling nails plays more than a second after Snow White stops pulling nails and continues past the cut to the old woman at the window.
+56.0-82.0 sound [ear 50] A continuous loud rumbling, roaring noise resembling wind or heavy static runs persistently behind the quiet dialogue.
+56.2-61.4 picture [eye+ear 95] The old woman's wax mask shows a doubled face with three eye holes, two noses, and two mouths instead of a single face.
+57.1-57.6 picture [eye+ear 100] After slicing the apple, the knife floats upright in mid-air between the two halves with nobody holding it, then instantly jumps onto the windowsill behind Snow White.
+58.7-61.4 picture [eye+ear 70] After the old woman bites the white apple half, her right fingers holding it turn solid white like the apple instead of skin-colored like her wrist and other hand.
+59.8-62.0 sound [eye+ear 80] A loud mechanical rattling and engine-like grinding noise plays over the quiet scene of the old woman holding the apple and Snow White looking at it.
+65.0-67.0 sound [ear 75] A loud crackling and crunching burst that sounds like harsh applause, crumpling paper, or static plays unexpectedly between two lines.
+65.0-68.0 picture [eye+ear 95] In the close-up of the cracking mask, the old woman's wax mask still has a doubled face with three eye holes, two noses, and two mouths.
+65.3-68.0 sound [eye+ear 95] Loud crowd applause and hand-clapping plays during the close-up of the wax mask cracking.
+68.1-69.6 picture [eye+ear 85] The half-mask left on the left side of the queen's face still has two eye holes, a nose, and a mouth alongside her real eye, giving her three eyes.
+68.1-70.5 picture [eye+ear 100] Snow White's body ends at her knees on the wooden stool with no lower legs or feet in the open space below the seat.
+79.1-82.7 sound [eye+ear 85] A loud rumbling and rattling sound like a heavy rolling wooden cart plays while Snow White bites the apple and lies still, starting well before the apple drops and sounding far too heavy for it.
+84.1-87.4 picture [eye+ear 95] Snow White's right sleeve cuff stands straight up as a detached vertical block above her wrist while her bare hand hangs straight down out of the bottom onto the coffin rim.
+85.9-86.1 picture [eye+ear 75] The red piece of apple resting on top of Snow White's left hand vanishes instantaneously in a single frame as her hand snaps into a closed fist.
+87.4-91.2 picture [eye+ear 92] The white-bearded dwarf holding the mother's right arm has no legs or feet below his tunic and the chair armrest, with only empty orange floor visible underneath him.
+87.4-88.1 picture [eye+ear 95] Snow White's right sleeve cuff pops straight up as a detached vertical block above the tongs while she holds the glowing iron shoe.
+87.4-91.2 picture [eye+ear 88] The white-bearded dwarf's second arm is detached and bent backwards across the mother's right upper arm, emerging from her chest with the hand pointing left instead of reaching from his body.
+88.1-91.2 picture [eye+ear 90] Snow White's left arm extends straight down from directly beneath the tongs and glowing iron shoe without connecting properly to her left shoulder.
+91.1-96.0 sound [eye+ear 70] Upbeat modern funk and disco drum-and-slap-bass dance music plays over the dark 1812 horror scene, clashing starkly with the rest of the film.
+91.2-96.1 picture [eye+ear 95] Both of Snow White's sleeve cuffs point straight up like detached vertical tubes while her bare hands hang straight down beneath them.
+96.1-98.1 picture [eye+ear 95] Snow White's mirror reflection has both hands down at her hips even though she is holding her right hand raised high in front of the mirror.
+96.1-98.1 picture [eye+ear 95] Snow White's raised bare forearm sticks out through an open gap in her sleeve with a flat cut-off bottom floating over the cloth and a hard black seam cutting across her wrist.
+96.1-98.1 picture [eye+ear 80] The hair at the back of Snow White's head cuts off in a flat horizontal line, leaving an unnatural empty notch behind her straight-edged neck.
+98.1-101.3 picture [eye+ear 80] The hair at the back of older Snow White's head cuts off in a flat horizontal line, leaving an unnatural empty notch behind her straight-edged neck.
+99.9-101.3 picture [eye+ear 95] Older Snow White's raised left hand pressed against the mirror is backwards, with the thumb on the outer left side like a right hand.
+105.0-107.0 sound [ear 60] The harsh crackling and tearing sound after the final line cuts off abruptly when the audio ends instead of finishing or fading cleanly.
+tokens 1209010 -> snow-white.check.json
+film check exit 0, 24 min
