@@ -24,7 +24,7 @@ export function head(o = {}) {
   return h;
 }
 function mio(o) {
-  if (o.who === "hana") heads(); else heads("#4b2b1d", "#1d100c", "#80543a", "#80543a"); const q = mioHead({ ...o, expr: nums(o.expr, "mio"), owner: o.owner ?? "mio" }), F = frameOf(o), { k } = F; heads();
+  if (o.who === "hana") heads("#15131a", "#050408", "#34323f", "#34323f"); else heads("#4b2b1d", "#1d100c", "#80543a", "#80543a"); const q = mioHead({ ...o, expr: nums(o.expr, "mio"), owner: o.owner ?? "mio" }), F = frameOf(o), { k } = F; heads();
   if (o.tears && Math.abs(F.yaw) < 100) q.front += tearsOn(q.at, F, o);
   // the clip in her hair, and wet tracks where they are asked for
   const c = [-46, -52, -58].map((p, i) => F.P3(hairPt(HR, p, .6 + .05 * i, .36, .1, .03))); if (o.who !== "hana" && c[1].d > .02) q.front += stroke([c[0], c[1], c[2]].map((p) => p.slice(0, 2)), .062 * k, INK) + stroke([c[0], c[1], c[2]].map((p) => p.slice(0, 2)), .04 * k, p0("#e8604a")) + stroke([c[0], c[1]].map((p) => [p[0], p[1] - .006 * k]), .012 * k, p0("#ffc0a8")); return q;
