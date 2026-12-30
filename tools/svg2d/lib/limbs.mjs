@@ -64,6 +64,14 @@ export function logLeg(e) {
   return entry;
 }
 
+// Feet that stick out under a gown, coat or quilt, for a rig that solves no whole leg: one call per figure with the feet it really drew
+// (The Pied Piper, 30 Dec 2026: its own feet logged nothing, so the leg check called all 63 figures legless and the one that stood on
+// one leg was lost among them).   logFeet("ma", [{ ankle: [x, y], tip: [x, y] }, ...])   {alone: true} when the other foot is hidden on purpose
+export function logFeet(who, feet, o = {}) {
+  if (!Array.isArray(globalThis.__LEGLOG)) return;
+  feet.forEach((f, i) => logLeg({ owner: `${who}.foot${i}`, fig: who, ankle: f.ankle, heel: f.heel, toe: f.tip ?? f.toe, foot: true, ...o }));
+}
+
 // Hand log for tools/svg2d/handcheck.mjs (3 Dec 2026, from the Sol lists of 17 videos: hands were in 36 % of round-1 items, most
 // often a hand with no wrist or arm joined to it, fingertips at the frame edge with the arm out of shot, an oversized hand, a claw
 // sinking into a face, a hand that jumps and changes shape at once). Same pattern as logArm: only when globalThis.__HANDLOG is an

@@ -64,7 +64,7 @@ const ownerHit = (rule, owner) => { const o = String(owner); return rule.owner =
 export function triage(rows, rules) {
   const untriaged = [], real = [], intended = [];
   for (const r of rows) {
-    const hits = rules.filter((x) => !(r.kind === "LEGLESS" && x.everywhere && x.verdict === "intended") && x.shot.test(String(r.id)) && x.kind.test(r.kind) && ownerHit(x, r.owner));
+    const hits = rules.filter((x) => !(/^(LEGLESS|ONE_FOOT)$/.test(r.kind) && x.everywhere && x.verdict === "intended") && x.shot.test(String(r.id)) && x.kind.test(r.kind) && ownerHit(x, r.owner));
     hits.forEach((x) => x.used++);
     if (hits.some((x) => x.verdict === "real")) real.push(r); else if (hits.length) intended.push(r); else untriaged.push(r);
   }
