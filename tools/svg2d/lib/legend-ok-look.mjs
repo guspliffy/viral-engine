@@ -25,7 +25,7 @@ const PEOPLE = {
 const DOLL = { red: "#8e1f2e", redS: "#51101f", redL: "#b83a44", mum: "#e8cfae", mumS: "#b98a72", collar: "#ece0c4", collarS: "#a8967e", obi: "#b98a3a", obiS: "#6f4c20", obiL: "#e0b75c", porc: "#eee6d4", porcS: "#b9ab9c", porcL: "#fffaf0", porcD: "#786a68", stain: "#9a7440", crack: "#1a1218", lipR: "#b4202c", lipS: "#6c1220", tooth: "#e6dab8", toothS: "#a08c66" };
 const ROOM = {
   wall: "#8a8274", wallL: "#a79c86", wallD: "#5a5458", wood: "#6a4430", woodL: "#94643f", woodD: "#3c2620", floor: "#b39a5c", floorL: "#cfb878", floorD: "#7f6a42", hem: "#4b6a48", paper: "#e6d2a6", paperS: "#b59c78", paperL: "#fbeec6", patch: "#cfae86",
-  quilt: "#2d4f86", quiltS: "#1a2f5a", wave: "#dfe8ee", sheet: "#ece6da", sheetS: "#aaa6b2", night: "#152a5c", nightL: "#2f5490", frost: "#cfe4f8", iron: "#4a464e", ironL: "#7d7680", ironD: "#26222c", steel: "#8d93a2", steelL: "#d6dce8", thread: "#b02c30",
+  quilt: "#2d4f86", quiltS: "#1a2f5a", wave: "#dfe8ee", sheet: "#ece6da", sheetS: "#aaa6b2", night: "#152a5c", nightL: "#2f5490", frost: "#cfe4f8", iron: "#5d5a68", ironL: "#a09cac", ironD: "#2a2632", steel: "#8d93a2", steelL: "#eef3fb", thread: "#b02c30",
   altar: "#4a2c22", altarL: "#7c4c30", altarD: "#27150f", bowl: "#c9bda6", sandal: "#b7352f", snow: "#b9cdf0", snowL: "#e8f1ff", snowS: "#7f98cc", snowD: "#4a62a0", cedar: "#1b2a4c", cedarL: "#33497a", cedarD: "#101a34", stone: "#7a86a6", stoneL: "#a9b6d2", stoneD: "#4a5476", lampP: "#ffd88a", box: "#a87a4a", boxS: "#6b4628", boxL: "#d2a56a",
 };
 //            people: multiply, towards, how much          doll                          room

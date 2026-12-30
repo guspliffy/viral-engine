@@ -72,6 +72,7 @@ const WHO = {
   now: { face: NOW, feat: F_NOW, child: true, lash: .6, browW: 1.2, bl: .32, by: .006 }, mama: { face: MAMA, feat: F_MAMA, child: false, lash: .85, browW: .8, bl: .2, by: -.004, lid: 1.06, shadow: true, adult: true },
 };
 export function head(o = {}) {
+  if (o.weep) o = { ...o, tears: o.weep };
   const who = o.who ?? "hana", W = WHO[who]; if (!W) throw new Error(`ok-heads: nobody called "${who}"`);
   const F = frameOf(o), { k, a } = F, X = expression(EXPR, o.expr, who), t = o.t ?? 0, seed = o.seed ?? 3, wind = o.wind ?? 0, col = W.adult ? { f: C.mskin, s: C.mskinS, l: C.mskinL } : { f: C.skin, s: C.skinS, l: C.skinL };
   X.bl *= o.pale ? 1 - .6 * o.pale : 1; if (o.pale) col.f = mix(col.f, "#d8d2dc", .35 * o.pale);
