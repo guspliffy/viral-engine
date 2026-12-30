@@ -44,7 +44,7 @@ function eyeBig(t, x, id, mir, fin, o = {}) {
 }
 function inIris(t, q) { // units: circle r 100
   if (q.who === "elena") return `<rect x="-120" y="-120" width="240" height="240" fill="#3a2f66"/>` + head({ who: "elena", hair: "night", x: 0, y: 6, k: 150, yaw: 4, pitch: 4, expr: "awe", look: [0, .1], t, blink: blinkOf(t, 4) }).front;
-  const z = q.z ?? 1; return `<rect x="-120" y="-120" width="240" height="240" fill="#e79a34"/>` + `<circle r="108" fill="#ffcf62" opacity=".8"/>` + (() => { const h = head({ who: "mama", x: 0, y: 8, k: 158 * z, yaw: 0, pitch: 6, expr: "mirrorMama", fresh: 1, undone: 0, look: [0, .16], t }); return h.back + h.front; })() + `<circle r="104" fill="#ffb028" opacity=".16"/>`;
+  const z = q.z ?? 1; return `<rect x="-120" y="-120" width="240" height="240" fill="#ffdf8e"/>` + `<circle r="96" fill="#fff6d2"/>` + (() => { const h = head({ who: "mama", x: 0, y: 8, k: 158 * z, yaw: 0, pitch: 6, expr: "mirrorMama", fresh: 1, undone: 0, look: [0, .16], t }); return h.back + h.front; })() + `<circle r="104" fill="#ffb028" opacity=".05"/>`;
 }
 
 SH[12] = (t, x) => {
@@ -53,8 +53,8 @@ SH[12] = (t, x) => {
     const m = rp(t, c.mirror12 - .05, c.mirror12 + .5); let s = back(t, V, { ...NIGHT, cradle: false, chair: "none" }, .2);
     s += person({ who: "mama", x: 700, y: 450, k: 520, t, yaw: -6, headYaw: -12, pitch: 32, roll: -8, expr: "asleep", blink: 1, undone: .55 }).front;
     const E = person({ ...N, x: 180, y: 780, k: 600, t, yaw: 60, pitch: 4, roll: 2, expr: "awe", look: [.8, .35], blink: blinkOf(t, 2) }); s += E.front;
-    s += baby({ x: 760, y: 1450, k: 1060, ang: 96, len: 2, t, yaw: -6, roll: 6, expr: "sick", lids: .72, armL: false, armR: false, eye3: E3({ size: 1.2, look: [-.12, .02], ...speak(t, x, "L18"), mirror: m, inside: inIris(t, { who: "mama" }), veins: 1 }) }).svg;
-    const a = armIn({ who: "elenaN", from: [-60, 1900], to: [150, 1420 + 5 * Math.sin(t * 5)], k: 620, pose: "point", ang: -28, side: 1, t }); s += a.svg + glow(740, 1230, 520, "#ffc04a", .3 * m);
+    s += baby({ x: 760, y: 1450, k: 1060, ang: 96, len: 2, t, yaw: -6, roll: 6, expr: "sick", lids: .72, armL: false, armR: false, eye3: E3({ size: 1.36, look: [-.12, .02], ...speak(t, x, "L18"), mirror: m, inside: inIris(t, { who: "mama" }), veins: 1 }) }).svg;
+    const a = armIn({ who: "elenaN", from: [-60, 1900], to: [150, 1420 + 5 * Math.sin(t * 5)], k: 620, pose: "point", ang: -28, side: 1, t }); s += a.svg + glow(740, 1230, 620, "#ffc04a", .13 * m);
     return push(s, x.fu, 1, 1.09, [660, 1130]) + shade(.5, [560, 1000, 520, 1200], dk());
   }
   if (f === "B") { // the real one: grey, asleep
@@ -102,8 +102,9 @@ SH[14] = (t, x) => {
   const f = x.framing;
   if (f === "A") { const V = ES.view(CHV); let s = ES.room(t, V, CHR);
     const H = asleep(t, { x: 640, y: 540, k: 330, hands: { L: { p: [-.25, 1.7], z: -.8, pose: "hold", over: false } }, baby: { lids: .92, eye3: E3({ size: 1.3, open: 1.1, look: [-.85, .6] }) } });
-    const E = person({ ...N, x: 292, y: 1040, k: 290, t, pose: "kneel", low: .6, yaw: 26, pitch: 4, roll: 13 + 1.4 * Math.sin(t * 1.4), expr: "bliss", hands: { L: { free: true }, R: { p: [.62, 1.0], z: .8, pose: "rest", aim: [.8, .2, .1] } } });
-    s += H.front + H.B.svg + E.svg + H.hands + armIn({ who: "mama", from: [486, 800], to: [318, 838 + 4 * Math.sin(t * 1.4)], k: 330, bend: -.12, pose: "cover", ang: 112, side: 1, t }).svg; return push(s, x.fu, 1, 1.1, [430, 1000]) + ES.lightOn(V, { warm: [[.12, 1.6, 2.35, 1.2, .25]], focus: [450, 980, 420, 1100] }); }
+    const lay = rp(t, x.t0 - .1, x.t0 + .85), hd = [lerp(236, 318, lay), lerp(1130, 838, lay) + 4 * Math.sin(t * 1.4)];
+    const E = person({ ...N, x: 292, y: 1040, k: 290, t, pose: "kneel", low: .6, yaw: 26, pitch: 4, roll: 13 + 1.4 * Math.sin(t * 1.4), expr: "bliss", hands: { L: { at: [hd[0] - 44, hd[1] - 6], z: .6, pole: [-1.3, -.2, -.2], pose: "grip", aim: [.5, -1, .1] }, R: { p: [.62, 1.0], z: .8, pose: "rest", aim: [.8, .2, .1] } } });
+    s += H.front + H.B.svg + E.front + H.hands + armIn({ who: "mama", from: [486, 800], to: hd, k: 330, bend: -.12, pose: "cover", ang: 112, side: 1, t }).svg + E.hands; return push(s, x.fu, 1, 1.1, [430, 1000]) + ES.lightOn(V, { warm: [[.12, 1.6, 2.35, 1.2, .25]], focus: [450, 980, 420, 1100] }); }
   const lo = rp(t, x.f0 + .5, x.f0 + 1.5); return push(handOnHair(t, { e3: { look: [lerp(.3, -.8, lo), lerp(-.7, .85, lo)] } }), x.fu, 1, 1.12, [520, 1000]) + shade(.6, [520, 960, 430, 1130], dk());
 };
 
@@ -143,7 +144,7 @@ SH[16] = (t, x) => {
   const V = ES.view({ at: [2.6, 1.25, 4.3], to: [2.3, .92, 0], f: 1450 }), sw = spring(t, c.push16 - .06, .2, .12), fl = rp(t, c.push16 + .06, c.push16 + .62), seat = hit(t, c.push16 + .6, .3), k = shake(t, 8 * hit(t, c.push16 + .05, .3) + 5 * seat), ch = rp(t, c.chair16 - .3, c.chair16);
   let s = ES.room(t, V, { ...NIGHT, cradle: true, chair: "none" }) + ES.chair3(V, { at: [2.95, 1.0], turn: 10, fall: 88 * ch });
   const H = holds({ x: 690, y: 480, k: 270, t, side: 1, u: .5, v: 1.45, yaw: -10, headYaw: -36, pitch: 8, lean: -5 * sw, expr: "alarm", look: [-.8, .5], talk: x.talk("L23", t), undone: .6, hands: { L: { p: [lerp(-.1, -1.35, sw), lerp(1.9, 1.35, sw)], z: 1.0, pose: "palm", aim: [-1, .1, .2], palm: "down" } }, baby: { roll: 14, yaw: -6, expr: "sick", lids: [1, .87], eye3: E3({ size: 1.3, open: 1.12, look: [-.9, .5] }) } });
-  const E = person({ ...N, x: lerp(400, 232, fl), y: lerp(850, 1120, fl) - 90 * Math.sin(fl * Math.PI), k: 236, t, pose: "sit", yaw: 30, lean: -16 * Math.sin(fl * Math.PI) - 8 * fl, roll: -6, expr: "terror", look: [.7, -.4], hands: { L: { p: [lerp(-.8, -.74, fl), lerp(.3, 1.98, fl)], z: .4, pose: "rest", aim: [-.4, lerp(-.8, 1, fl), .1] }, R: { p: [lerp(.9, .8, fl), lerp(.2, 1.5, fl)], z: .8, pose: "palm", aim: [.7, lerp(-.8, .2, fl), .1] } } });
+  const E = person({ ...N, x: lerp(400, 232, fl), y: lerp(850, 1080, rp(fl, .05, .5)) , k: 236, t, pose: fl > .5 ? "kneel" : "stand", low: .6, yaw: 30, lean: -20 * Math.sin(fl * Math.PI) - 8 * fl, roll: -6, expr: "terror", look: [.7, -.4], hands: { L: { p: [lerp(-.8, -.74, fl), lerp(.3, 1.98, fl)], z: .4, pose: "rest", aim: [-.4, lerp(-.8, 1, fl), .1] }, R: { p: [lerp(.9, .8, fl), lerp(.2, 1.5, fl)], z: .8, pose: "palm", aim: [.7, lerp(-.8, .2, fl), .1] } } });
   s += H.svg + E.svg; void sh; return cam(s, [540, 940], 1.02 + .04 * x.fu, k[0], k[1]) + ES.lightOn(V, { focus: [520, 860, 500, 1200] });
 };
 
@@ -157,7 +158,7 @@ SH[17] = (t, x) => {
   // B, C: Mama's three looks; Grandma behind her in the door
   const V = ES.view({ at: [2.2, 1.45, 4.0], to: [3.4, 1.2, 0], f: 1400 }), a = x.t0 + 3.05, l1 = K(t, [[a, -.75], [a + .5, -.75], [a + .72, .55], [a + 1.12, .55], [a + 1.34, -.7], [99, -.7]]), y1 = K(t, [[a, .55], [a + .5, .55], [a + .72, .85], [a + 1.12, .85], [a + 1.34, .5]]), gIn = rp(t, x.f0 - .1, x.f0 + .35);
   let s = ES.room(t, V, { ...NIGHT, door: 1, chair: "none", cradle: false }) + ES.lightOn(V, { cold: .5, dark: 0 }); const gp = V.man(3.6, .3, "gran");
-  if (f === "B") { const G = person({ who: "gran", ...gp, x: gp.x + 40, k: gp.k, t, yaw: -30, lean: -4, expr: "alarm", look: [-.6, .1], y: gp.y + 5 * Math.sin(t * 9), hands: { R: { p: [.62, .5], z: .4, pose: "hold", aim: [.1, -1, .1] }, L: { p: [-.66, 1.6], z: .6, pose: "grip", aim: [0, 1, .1] } } }); s += G.svg + ES.lantern(gp.x + 40 - .66 * gp.k, gp.y + 1.85 * gp.k, gp.k * 1.0, t, 1, 10 * Math.sin(t * 7)) + glow(gp.x, gp.y + 2 * gp.k, 260, LIT().key, .4); void gIn; }
+  if (f === "B") { const G = person({ who: "gran", ...gp, x: gp.x + 200, k: gp.k, t, yaw: -30, lean: -4, expr: "alarm", look: [-.6, .1], y: gp.y + 5 * Math.sin(t * 9), hands: { R: { p: [.62, .5], z: .4, pose: "hold", aim: [.1, -1, .1] }, L: { p: [-.66, 1.6], z: .6, pose: "grip", aim: [0, 1, .1] } } }); s += G.svg + ES.lantern(gp.x + 200 - .66 * gp.k, gp.y + 1.85 * gp.k, gp.k * 1.0, t, 1, 10 * Math.sin(t * 7)) + glow(gp.x + 160, gp.y + 2 * gp.k, 260, LIT().key, .4); void gIn; }
   const k = f === "C" ? 560 : 430, z = f === "C" ? { x: 560, y: 720 } : { x: 420, y: 640 };
   s += holds({ ...z, k, t, side: 1, u: .56, v: 1.4, yaw: f === "C" ? -8 : 10, headYaw: 22 * l1, pitch: 8 + 10 * (y1 - .5), expr: "alarm", look: [l1, y1], talk: 0, undone: .6, baby: { roll: 12, yaw: -6, expr: "sick", lids: [1, .9], eye3: E3({ size: 1.24, open: 1.12, look: [-.9, .3] }) } }).svg;
   return push(s, x.fu, 1, f === "C" ? 1.1 : 1.04, [f === "C" ? 560 : 480, 760]) + shade(.5, [540, 820, 480, 1180], dk());
@@ -211,8 +212,8 @@ SH[20] = (t, x) => {
   const f = x.framing, c = x.cue, V = ES.view({ at: [2.4, 1.3, 3.8], to: [1.9, 1.08, 0], f: 1450 });
   const lift = rp(t, x.t0 + .1, x.t0 + .6), st = rp(t, x.at("L28") + .5, c.whimper20 - .1), stop = t > c.whimper20, down = rp(t, c.whimper20 + .22, c.whimper20 + .45), ba = rp(t, c.turn20, c.turn20 + .6), lean = rp(t, x.at("L28") + .9, c.whimper20 - .2);
   const z = f === "A" ? 0 : 1; let s = back(t, V, { ...NIGHT, chair: "none", cradle: true }, .06) + ES.lightOn(V, { warm: [[1.9, 1.2, .4, 1.6, .5]], dark: 0 });
-  const X = 330, hand = [lerp(lerp(470, 572, st), 480, ba), lerp(lerp(1130, 850, st), 1180, ba)];
-  const E = person({ ...N, x: 866 - 14 * lean, y: 800, k: 390, t, yaw: lerp(-46, -40, lean), pitch: lerp(-12, -4, lean), roll: -10 * lean, lean: -4 * lean, expr: lean > .55 ? "bliss" : "wait", look: [-.7, lean > .2 ? 0 : -.4], hands: { L: { free: true }, R: { free: true } }, eye3: undefined });
+  const X = 330, hand = [lerp(lerp(470, 530, st), 480, ba), lerp(lerp(1130, 850, st), 1180, ba)];
+  const E = person({ ...N, x: 866 - 14 * lean, y: 800, k: 390, t, yaw: lerp(-46, -40, lean), pitch: lerp(-12, -4, lean), roll: -10 * lean, lean: -4 * lean, expr: lean > .55 && ba < .5 ? "bliss" : "wait", look: [lerp(-.7, -.8, ba), ba > .4 ? .75 : lean > .2 ? 0 : -.4], hands: { L: { free: true }, R: { free: true } }, eye3: ba > .5 ? E3({ size: 1.12, open: 0, lump: { x: 22 * Math.sin(t * 2.6), y: 14 * Math.sin(t * 3.6), r: 40, a: rp(t, x.t1 - 1.3, x.t1 - .7) }, press: 0, seam: 0, look: [0, 0], dead: 0, veins: 0, lid: 0 }) : undefined });
   const H = holds({ x: X, y: lerp(640, 600, lift), k: 440, t, side: -1, u: .2, v: 1.52, tilt: 24, yaw: 24, headYaw: lerp(lerp(-6, 38, lift), 2, down), pitch: lerp(lerp(26, 6, lift), 26, down), roll: 2, expr: down > .5 ? "tender" : "love", look: [lerp(lerp(-.3, .75, lift), -.1, down), lerp(lerp(.8, .15, lift), .9, down)], talk: x.talk("L28", t), tear: .5, undone: .65, blink: hit(t, c.whimper20 + .24, .2), hands: { R: { at: hand, z: 1.2, pose: ba > .5 ? "cover" : "palm", aim: [lerp(.85, -.6, ba), lerp(-.5, .1, ba), .1], palm: ba > .5 ? "away" : "us" } }, baby: { size: .74, roll: -8, yaw: 10, expr: t > c.whimper20 - .1 && ba < .8 ? "sick" : "coo", talk: t > c.whimper20 - .05 && t < c.whimper20 + .6 ? .7 : 0, look: [.2, -.3], blink: blinkOf(t, 2) } });
   void stop; s += E.svg + H.svg; if (f === "B") return cam(s, [650, 850], lerp(1.35, 1.5, x.fu)) + shade(.35, [560, 860, 520, 1200], dk());
   return push(s, x.fu, 1 + .04 * z, 1.08 + .04 * z, [600, 840]) + shade(.3, [560, 860, 540, 1250], dk());
@@ -244,10 +245,10 @@ SH[22] = (t, x) => {
     const st = t < c.step22[1] + .3 ? (t - x.t0) * 1.1 : (c.step22[1] + .3 - x.t0) * 1.1, away = rp(t, c.air22 - .75, c.air22 - .1), up = rp(t, x.at("L30") + .5, x.at("L30") + 1.2), cl = rp(t, c.air22 - .12, c.air22 + .12), sway = 3 * Math.sin(t * 3);
     let s = back(t, V, { ...BR, chair: "none" }, .1);
     s += goldBack(t, { x: lerp(905, 1080, away), y: 520, k: 285, pose: away > .02 && away < .98 ? "walk" : "stand", step: away * .9, rock: 2 * Math.sin(t * 1.9) });
-    s += person({ ...N, x: lerp(190, 262, rp(t, x.t0, c.step22[1] + .3)), y: 830, k: 330, t, pose: st < (c.step22[1] + .3 - x.t0) * 1.1 ? "walk" : "stand", step: st, stride: .6, yaw: 40, headYaw: 34, pitch: -12, roll: 4 + sway, lean: sway, expr: "beg", tear: 0, lids: .25 + .1 * Math.sin(t * 1.7), look: [.6, -.5], talk: x.talk("L30", t), hands: { R: { p: [lerp(.5, .78, up), lerp(1.2, .5, up)], z: 1.0, pose: "palm", to: "fist", u: cl, aim: [1, -.3, .1], palm: "up" }, L: { free: true } }, eye3: E3({ size: 1.24, open: op, look: [.7, -.4], veins: .85, lid: .6 }) }).svg;
+    s += person({ ...N, x: lerp(190, 262, rp(t, x.t0, c.step22[1] + .3)), y: 790, k: 365, t, pose: st < (c.step22[1] + .3 - x.t0) * 1.1 ? "walk" : "stand", step: st, stride: .6, yaw: 40, headYaw: 34, pitch: -12, roll: 4 + sway, lean: sway, expr: "beg", tear: 0, lids: .25 + .1 * Math.sin(t * 1.7), look: [.6, -.5], talk: x.talk("L30", t), hands: { R: { p: [lerp(.5, .78, up), lerp(1.2, .5, up)], z: 1.0, pose: "palm", to: "fist", u: cl, aim: [1, -.3, .1], palm: "up" }, L: { free: true } }, eye3: E3({ size: 1.24, open: op, look: [.7, -.4], veins: .85, lid: .6 }) }).svg;
     return push(s, x.fu, 1, 1.08, [520, 860]) + shade(.55, [500, 880, 470, 1160], dk()); }
   const lo = lerp(.25, .55, x.fu); let s = back(t, V, { ...BR, chair: "none", cradle: false }, .15);
-  s += goldPair(t, { x: 830, y: 470, k: 250, yaw: 26, headYaw: 36, pitch: 38, lids: .34, baby: { expr: "asleep", lids: 1 } });
+  s += goldPair(t, { x: 815 + 13 * Math.sin(t * 1.9), y: 470, k: 250, yaw: 44, headYaw: 58, pitch: 40, roll: 8 + 3 * Math.sin(t * 1.9), lean: 2.4 * Math.sin(t * 1.9), lids: .5, baby: { expr: "asleep", lids: 1 } });
   s += person({ ...N, x: 440, y: 800, k: 520, t, yaw: 16, pitch: 8, roll: lerp(3, 12, x.fu), expr: "empty", tear: 0, lids: lo, look: [.5, -.1], talk: x.talk("L30", t), hands: { L: { at: [250, 1500], z: .9, pose: "onBar", aim: [.1, 1, .1] }, R: { at: [680, 1520], z: .9, pose: "onBar", aim: [-.1, 1, .1] } }, eye3: E3({ size: 1.2, open: op, look: [.3, .5], veins: .9, lid: .8 }) }).svg.replace(/$/, "");
   s += ES.railFront(-60, 1560, 1140, 1600, 100, { n: 8, len: 500 }); return push(s, x.fu, 1, 1.06, [480, 880]) + shade(.6, [480, 880, 470, 1150], dk());
 };
@@ -255,12 +256,12 @@ SH[22] = (t, x) => {
 SH[23] = (t, x) => {
   const f = x.framing, c = x.cue, V = ES.view({ at: [2.7, 1.3, 4.3], to: [2.1, 1.06, 0], f: 1350 }), words = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => x.word("L32", i)).filter((v) => v !== null), nn = words.length || 1, su = words.reduce((a, w) => a + rp(t, w + .05, w + .4), 0) / nn, low = lerp(.5, 1, su), us = rp(t, c.look23, c.look23 + .55), slack = rp(t, c.look23 - 1.2, c.look23 - .5);
   let s = back(t, V, { ...BR, cradle: false }, .05);
-  s += goldPair(t, { x: 640 + 13 * Math.sin(t * 1.9), y: 420 + 4 * Math.cos(t * 3.8), k: 238, yaw: 26, headYaw: 36, pitch: 38, lids: .34, roll: 3 + 3 * Math.sin(t * 1.9), lean: 2.4 * Math.sin(t * 1.9), expr: "tender", talk: x.talk("L31", t) + x.talk("L32", t), baby: { roll: 8, expr: "asleep", lids: 1 } });
+  s += goldPair(t, { x: 640 + 13 * Math.sin(t * 1.9), y: 420 + 4 * Math.cos(t * 3.8), k: 238, yaw: 44, headYaw: 58, pitch: 40, lids: .5, roll: 8 + 3 * Math.sin(t * 1.9), lean: 2.4 * Math.sin(t * 1.9), expr: "tender", talk: x.talk("L31", t) + x.talk("L32", t), baby: { roll: 8, expr: "asleep", lids: 1 } });
   s += ES.railFront(-60, 1420, 1140, 1470, 110, { n: 7, len: 700 });
   const E = head({ ...N, x: 470, y: 1190, k: 700, t, yaw: 6, pitch: 2, roll: 62, expr: su > .9 ? "asleep" : "empty", tear: 0, lids: low, look: [.3, .3], eye3: E3({ size: 1.22, open: 1.04, look: [lerp(-.7, 0, us), lerp(-.35, 0, us)], veins: .95, lid: 1, blink: hit(t, c.look23 - .5, .26) }) });
   s += E.back + E.front;
-  s += armIn({ who: "elenaN", from: [1300, 1800], to: [900, lerp(1440, 1462, slack)], k: 640, pose: "palm", pose2: "rest", u: slack, ang: lerp(196, 170, slack), side: -1, view: "palm", t }).svg; void f;
-  return push(s, rp(t, x.t0, x.t1), 1, 1.13, [470, 1010]) + shade(.55, [500, 960, 520, 1200], dk());
+  s += armIn({ who: "elenaN", from: [1330, lerp(1560, 1800, slack)], to: [lerp(1000, 930, slack), lerp(1010, 1560, slack) + 6 * Math.sin(t * 5) * (1 - slack)], k: 560, pose: "palm", pose2: "rest", u: slack, ang: lerp(232, 160, slack), side: -1, view: "palm", t }).svg; void f;
+  return push(s, .3 * rp(t, x.t0, x.t1) + .7 * rp(t, c.look23 - .2, x.t1), 1, 1.4, [540, 940]) + shade(.55, [500, 960, 520, 1200], dk());
 };
 
 export const draw = (n, t, x) => SH[n](t, x);

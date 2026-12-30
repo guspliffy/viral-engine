@@ -16,7 +16,7 @@ export function armIn(o) {
   const sl = tube([a, m, e], [W * 1.15, W * 1.06, W * .74], c.f, { w: Math.max(4, .012 * k), cap: false, inner });
   const lw = Math.max(4, .012 * k), q = (p, r) => [e[0] + u[0] * p * W + n[0] * r * W, e[1] + u[1] * p * W + n[1] * r * W], cuff = who === "elena" ? "" : `<path d="${cv([q(-.16, -.42), q(.06, -.4), q(.1, 0), q(.06, .4), q(-.16, .42), q(-.1, 0)], [0, 1, 3, 4])}" fill="${mix(c.f, c.d, .35)}" stroke="${INK}" stroke-width="${R1(lw)}" stroke-linejoin="round"/>`;
   const fa = Math.atan2(dy, dx) * 180 / Math.PI, side = o.side ?? 1, ang = o.ang ?? fa, h = bodyHand({ x: b[0], y: b[1], ang: ang - (side < 0 ? 180 : 0), side, k, len: o.len ?? .55, pose, to: o.pose2, u: o.u ?? 0, skin: skinOf(who === "elenaN" ? "elena" : who), fdir: fa, view: o.view ?? "back", child: who.startsWith("elena"), old: who === "gran" ? .7 : who === "g3" ? .8 : 0, scale: o.scale, t, ...(o.more ?? {}) });
-  return { sleeve: sl, under: h.under, over: h.over + cuff, at: h.at, svg: sl + h.under + h.over + cuff };
+  return { sleeve: sl, under: h.under, over: h.over + cuff, at: h.at, svg: h.under + h.over + sl + cuff };
 }
 export const mv = (g, dx, dy, r = 0, c = [540, 960]) => `<g transform="translate(${R1(dx)} ${R1(dy)})${r ? ` rotate(${r.toFixed(2)} ${c[0]} ${c[1]})` : ""}">${g}</g>`;
 // rim of candle light or blue on one side is in the figures already; this lays the mood of the place over all of them
