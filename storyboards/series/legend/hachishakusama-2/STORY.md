@@ -1,3 +1,41 @@
+# Hachishakusama, version s = the film (30 Dec 2026, night)
+Jonny, 22:16 Berlin on the first cut: "somehow the videofeel really unlogical to me i dont get it". He picked "Clear rule and new ending" 22:35.
+**The rule:** she lost a child, exactly as tall as the thick red line, and takes every child who fits it. **Why bent:** Grandma escaped by bending her knees and stayed small all her life. **The turn:** her back has bent lower every year, now SHE fits the line. **Who wins:** she stands up straight, far above the line: "I grew up." She is no child any more; the thing goes, the line crumbles.
+Gone: the narrator's 2008 block (Grandma tells it herself), the moved line, "Don't cry", "Then measure me."
+A cold reader (words + three picture notes): told rule, reason and winner back correctly; logic 7, ending 8 of 10 (first cut 4 and 5).
+
+| picture | words | new picture |
+|---|---|---|
+| 1 | **H:** Grandma? Why are you so tall at night? | as before |
+| 2 | **G:** So I can measure you, darling. Stand up straight. One more finger, and I can take you with me. | as before |
+| 3 | **H:** Where to? / **G:** Where nobody calls you small. | as before |
+| 4 | **N:** Haru was the smallest in his class. Every night, Grandma drew a new line on his door. And he couldn't wait to reach the last one. | as before |
+| 5 | **N:** By breakfast, he was almost tall enough to go. / **H:** Look, Grandma! Only one more finger! | as before |
+| 6 | **R:** Until what, darling? / **H:** Until I reach your line. Upstairs. | as before |
+| 7 | **R:** Haru... I haven't been up those stairs in three years. | as before |
+| 8 | **H:** Then who comes every night? | as before |
+| 9 | **R:** Hachishakusama. All over Japan, people write about her online. Eight feet tall. She calls children in a voice they love. | The name over her face on the dark stairs; somebody types at night and her head goes by over the hedge; she comes down on her hands |
+| 10 | **R:** She lost a child once, exactly as tall as that line. Now she takes every child who fits it. / **R:** She came to us, too. With Mama's voice. My brother reached the line. We never found him. | She holds an empty little kimono against a post, its collar exactly at the thick red line; Haru under the pencil; then Mama's double, the brother, two sandals |
+| 11 | **H:** And you? / **R:** I bent my knees. / **R:** Stay small, and she can't take you. | Haru asks; the girl behind the window glass bends her knees; Grandma pushes Haru's head down |
+| 12 | **N:** So Grandma had stayed small. All her life. | She tries to get up from the stool and stays bent; her shadow |
+| 13 | **N:** She would find him wherever he slept. So that night, Grandma climbed the stairs. It took her an hour. | Haru asleep in another bed, the same hand; Grandma climbs |
+| 14 | **N:** She hid in the closet and held Haru's hand through the gap. | as before |
+| 15 | **R:** Stay small, darling. | as before |
+| 16 | **N:** At midnight, something bent down to get through the door. | as before |
+| 17 | **G:** Stand up straight, darling. | as before |
+| 18 | **N:** So Haru bent his knees, just like she had, seventy years ago. | as before |
+| 19 | **G:** You've shrunk. | as before |
+| 20 | **H:** I didn't eat my rice. | as before |
+| 21 | **N:** The steps went back to the door. And stopped. | Relief in the closet; bare feet go to the door; stop |
+| 22 | **G:** And you, darling? You never grew. / **N:** Every year, her back had bent a little lower. And now she was exactly as tall as the line. | The face at the closet beside Grandma's; Grandma bent at the post, the pencil on her headcloth, exactly at the line |
+| 23 | **H:** Grandma! Stand up straight! | Haru, knees bent, sees it and shouts |
+| 24 | **N:** And for the first time in seventy years, Grandma stood up straight. / **R:** I grew up. | Her back comes up bone by bone, far above the line; the pencil falls; the smile goes out |
+| 25 | **N:** And nobody ever measured Haru again. | She folds back into the dark; the thick line crumbles off the post; Haru stands straight beside straight Grandma |
+
+---
+
+(The first cut, replaced:)
+
 # Hachishakusama, version r (LOCKED)
 Rule: whoever reaches the line on the door is taken; stay small. Big question: who measures Haru at night, and what happens at the line? Smaller ones: who comes if not Grandma, why is Grandma bent, will the bent knees work.
 Small want: Haru, the smallest in his class, wants to be tall.

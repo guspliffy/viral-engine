@@ -62,7 +62,7 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 
 // ---------------------------------------------------------------- captions (band y 150-420; CAPY per shot, default 285)
 const CAPY = {};   // default 285
-const KEY = /^(tall|measure|straight|finger|take|small|smallest|line|last|only|years|stairs|who|night|2008|online|thing|eight|voice|hachishakusama|takes|children|mama's|brother|never|bent|knees|again|hour|closet|hand|midnight|door|seventy|shrunk|rice|trick|stopped|pencil|cry|moved|stood|me)\W*$/i;
+const KEY = /^(tall|measure|straight|finger|take|small|smallest|line|last|only|years|stairs|who|night|2008|online|thing|eight|voice|hachishakusama|takes|children|mama's|brother|never|bent|knees|again|hour|closet|hand|midnight|door|seventy|shrunk|rice|trick|stopped|stood|lost|exactly|fits|slept|lower|grew|up|nobody|love|anymore)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc23c", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
 const CAPF = {};   // a face at the top: the words go elsewhere
 const optAt = (n, t) => { const q = t === undefined ? null : TIM.shots.find((v) => v.shot === n), f = q && (q.framings ?? []).filter((v) => t >= v[1] - 1e-6).pop(), y = (f && CAPF[n + f[0]]) ?? CAPY[n]; return y ? { ...OPT, y } : OPT; };
@@ -81,8 +81,8 @@ export const CUTS = TIM.shots.flatMap((q) => (q.framings ?? []).slice(1).map((f)
 export const CUE = TIM.cues;
 export const SUBS = { on: true };
 
-const MOODF = { "4B": "warm", "4C": "warm", "10B": "past", "10C": "past", "10D": "past", "11A": "gold", "18C": "past", "7C": "school" };
-const moodFor = (s, t, f) => { const m = MOODF[s.n + (f ?? "")] ?? SH[s.n].mood; if (s.n === 13) return ["dusk", "cold", ease((t - s.at) / (s.end - s.at)) * .8]; return [m, m, 0]; };
+const MOODF = { "10L": "cold", "10M": "warm", "11C": "gold", "13Z": "cold", "4B": "warm", "4C": "warm", "10B": "past", "10C": "past", "10D": "past", "11A": "gold", "18C": "past", "7C": "school" };
+const moodFor = (s, t, f) => { const m = MOODF[s.n + (f ?? "")] ?? SH[s.n].mood; if (s.n === 13 && f !== "Z") return ["dusk", "cold", ease((t - s.at) / (s.end - s.at)) * .8]; return [m, m, 0]; };
 export function kitAt(time) {
   const t = Math.min(time, DUR - 1e-6), s = shotAt(t), sh = SH[s.n];
   let framing = null, f0 = null, f1 = null;

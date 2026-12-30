@@ -7,8 +7,7 @@
 #   nice -n 19 python3 storyboards/series/legend/hachishakusama-2/sound/score.py [out/instruments]
 # -> sound/{orch,drum,pluck,box}.ogg + score.json. EVERY position comes from timing.json; then run ../ha-mix.mjs.
 # THE CHILDREN'S HEIGHT (our own): five notes that climb, F G A C# D in D minor: the C# wants home to the D. Bright version (4, 5): the same steps with C natural, F major.
-#   1 whole | 4 bright, one note per line | 5 bright | 10 breaks off before the D | 12 cello, first three | 22 climbs down C# A G F E, never home | 25 strings F G A C#, the D alone from the music box at note25.
-#   Between 10 and 25 no top voice plays that D.
+#   1 whole | 4 bright, one note per line | 5 bright | 10 breaks off before the D | 12 cello, first three | 22 climbs down C# A G F E, never home | 24 strings F G A C# | 25 music box F G A C# and, at note25, the D.
 import importlib.util, json, os, subprocess, sys, warnings
 import numpy as np
 from scipy.io import wavfile
@@ -207,8 +206,8 @@ for k, t in enumerate(T):
     d.drum(hc.BD % ("f_1" if k < len(T) - 3 else "ff_1"), t - .008, .9, dur=min(1.2, L), fade=.2); d.drum(hc.TIMP % (2, "v3"), t - .006, .4, dur=min(1.2, L), fade=.2)
     if k + 1 < len(T): d.drum(hc.BD % "mp_1", t + .5 * L - .008, .3, dur=.4, fade=.2)
 s.end(); d.end()
-s = Seg("9 brass at the name", nm - .012, -15, z, damp=.012, stem="drum", pres=1.3, dense=1.4)
-for k, (n, i) in enumerate((("D2", "tuba"), ("A2", "tbn"), ("D#3", "tbn"), ("G#3", "horn"))): s.note(i, n, nm - .012, z - nm + .02, g=.75, swell=(1.3, .7), att=.006, rel=.03, loud=True, pan=(-.2, .2, .35, -.4)[k])
+zn = nm + 1.7; s = Seg("9 brass at the name", nm - .012, -15, zn, damp=.7, stem="drum", pres=1.3, dense=1.4)
+for k, (n, i) in enumerate((("D2", "tuba"), ("A2", "tbn"), ("D#3", "tbn"), ("G#3", "horn"))): s.note(i, n, nm - .012, zn - nm + .02, g=.75, swell=(1.3, .7), att=.006, rel=.03, loud=True, pan=(-.2, .2, .35, -.4)[k])
 s.drum(hc.GIANT % "ff_1", nm - .012, .7, dur=1.4, rate=.75, fade=.4); s.end()
 f9 = FR(9, "F"); s = Seg("9F the swell", f9, -13, z, damp=.008, pres=1.2)
 for n, i, gl in (("D3", "vc", 3), ("G#3", "vla", 4), ("D4", "vla", 5), ("D#5", "vln", 6), ("A5", "vln", 5)): s.note(i, n, f9, z - f9, g=.5, swell=(.12, 1.4), glide=gl, att=.1, rel=.008, loud=True, pan=.35 * rnd())
@@ -231,7 +230,8 @@ a, h, z = S(12), Q["stop12"], S(13); q = (h - a) / 2
 solo("12 solo cello, three notes", a - .05, [("F3", a - .05, q + .05, .9), ("G3", a + q, q, 1.), ("A3", h, max(.4, .55 * (z - h)), 1.1), ("G3", h + .55 * (z - h), .22 * (z - h), .8), ("F3", h + .77 * (z - h), .23 * (z - h) + XF, .7)], -21, pres=.8)
 chords("12 under it", a, z, -30, [(h - a, LO("D2") + MD("A3")), (z - h, LO("A#1", "F2") + MD("D3"))], pres=.8)
 # ==== 13: brave and warm: the strings climb one step with each of hers, the fullest moment
-a, z, ST = S(13), S(14), Q["steps13"]; c = [ST[0], ST[1], ST[2], ST[3], z]; seqs = [LO("D2", "A2") + MD("F3", "A3") + HI("F4"), LO("A#1", "F2") + MD("G3", "D4") + HI("G4"), LO("F2", "C3") + MD("A3", "F4") + HI("A4"), LO("G2", "D3") + MD("A#3", "G4") + HI("A#4")]
+a0, a = S(13), FR(13, "A"); chords("13Z any bed", a0, a, -23, [(1, LO("D2", "A2") + CB("D2") + MD("F3")), (1, LO("D#2", "A2") + CB("D#2") + MD("F#3"))], pres=1.4); thin("13Z the hand", Q["creep13"], a + .1, "G#5", -29, bend=.8, att=.5, damp=.15)
+a, z, ST = FR(13, "A"), S(14), Q["steps13"]; c = [ST[0], ST[1], ST[2], ST[3], z]; seqs = [LO("D2", "A2") + MD("F3", "A3") + HI("F4"), LO("A#1", "F2") + MD("G3", "D4") + HI("G4"), LO("F2", "C3") + MD("A3", "F4") + HI("A4"), LO("G2", "D3") + MD("A#3", "G4") + HI("A#4")]
 chords("13 the climb", a, z, -20, [(max(.05, c[1] - a), seqs[0]), (c[2] - c[1], seqs[1]), (c[3] - c[2], seqs[2]), (c[4] - c[3], seqs[3])], pres=.7, step=1.2)
 for i, t in enumerate(ST): PL(t, ("D3", "G3", "F3", "G3")[i], -24, 1.4, body=.6); PL(t + .33, ("A3", "D4", "C4", "D4")[i], -27, 1.2, p=.3)
 solo("13 cello sings", a, [("A3", a, c[1] - a, .8), ("A#3", c[1], c[2] - c[1], .9), ("C4", c[2], c[3] - c[2], 1.), ("D4", c[3], .5 * (z - c[3]), 1.), ("A#3", c[3] + .5 * (z - c[3]), .5 * (z - c[3]) + XF, .8)], -22, pres=.6)
@@ -263,34 +263,44 @@ s = Seg("19 deep", a, -26, z + XF, damp=XF, pres=1.8); s.note("cbs", "D2", a, .5
 pizz("19-20 pulse, far apart", grid(a + .15, S(21), 1.4)[0], ("D2", "A1"), -23, 1.0)
 a, z = S(20), S(21); solo("20 one cello note", a - .05, [("A2", a - .05, z - a + .05 + XF, 1.)], -25, pres=1.2)
 # ==== 21: NOT relief yet (no false ending): an open fifth that is only held, a dark step under "went back", the pulse goes on; at stop21 all of it stops but one very high string
-a, h, z = S(21), Q["stop21"], Q["new22"][0]; w = max(.8, h - a)
+a, h, z = S(21), Q["stop21"], S(22) + .25; w = max(.8, h - a)
 chords("21 held, uneasy", a, h, -22, [(1, LO("D2", "A2") + MD("D3", "A3")), (1, LO("D2", "A2") + MD("D3", "G3")), (.9, LO("D2", "A#2") + MD("D3", "G3"))], pres=.6, over=.02, damp=.03)
 pizz("21 the pulse does not let go", grid(a + .1, h - .2, 1.1)[0], ("D2", "A1"), -22, .9)
 thin("21C-22 one very high string, it waits", h - .4, z + .3, "A6", -26, damp=.6, att=.35, step=2.2)
-# ==== 22: only the music box, it climbs DOWN with the pencil: C# A G F E, not home.  A breath of bass so that the music doesn't end
-q = .46; T = [z + .1 + i * q for i in range(5)]; phrase("22 music box climbs down", T, ("C#6", "A5", "G5", "F5", "E5"), -20)
-s = Seg("22 a breath of bass", z - .2, -31, S(23) + XF, damp=XF, pres=1.6); s.note("vcs", "C#2", z - .2, S(23) + XF - z + .2, g=.5, swell=(.4, 1.), att=.4, loud=True); s.end()
-# ==== 23: the solo cello weeps; at sob23 one small string sigh
-a, sb, z = S(23), Q["sob23"], S(24); w = z - a; solo("23 solo cello", a - .05, [("A#3", a - .05, .24 * w + .05, .9), ("A3", a + .24 * w, .22 * w, .9), ("F3", a + .46 * w, .2 * w, .8), ("E3", a + .66 * w, .34 * w + XF, 1.)], -21, pres=.7, porta=.22)
-chords("23 under it", a, z, -29, [(1, LO("G2") + MD("D3")), (1, LO("A2") + MD("C#3", "E3"))], pres=.8)
-solo("23 the sigh", sb - .02, [("C#5", sb - .02, .16, .9), ("A4", sb + .14, .42, 1.)], -25, pick=pick_vno, pres=.2, damp=.25, porta=.3, att=.05)
-# ==== 24: the tender wrong lullaby again, lower and slower; from "This time" the cello rises: it is not the end
-a, c, z = S(24), FR(24, "C"), S(25); lullaby("24 the lullaby, lower", a, z, -22, down=5, beat=.8); thin("24 the wrong note", a, z, "D#6", -31, att=.3, damp=.25)
-q = (z - c) / 4; solo("24 cello rises", c, [(n, c + i * q, q + (XF if i == 3 else 0), .7 + .15 * i) for i, n in enumerate(("A2", "A#2", "C#3", "E3"))], -21, pres=.9)
-for t, n in ((Q["po24"][1] + .55, "A5"), (c + .1, "F5"), (c + .1 + .8, "E5")): box(t, n, -24, cents=-18)
-# ==== 25: a low drum quietly; the strings climb the height one by one with her back: F, G, A, C#; they hold their breath under "Then measure me."; at smile25 minor turns to an open fifth; the FIFTH NOTE from the music box alone
-a, (r0, r1), sm, nt = S(25), Q["rise25"], Q["smile25"][0], Q["note25"]; L = r1 - r0; J = [r0 + L * k / 4 for k in range(5)]; hold = V0("L30") - .12
-chords("25A bent, low", a, r0, -25, [(1, LO("D2", "A2") + CB("D2") + MD("F3"))], pres=1.3)
+# ==== 22: she looks into the closet: the tender wrong lullaby, lower and slower; at the post the music box climbs DOWN the height (C# A G F E) while low strings creep up; on the line a deep stroke and the pulse
+a, b, c, d, z = S(22), FR(22, "B"), FR(22, "C"), FR(22, "D"), S(23)
+lullaby("22 the lullaby, lower", a + .1, c + .1, -21, down=5, beat=.8); thin("22 the wrong note", a, c + .2, "D#6", -29, att=.3, damp=.25); chords("22 under it", a, c, -28, [(1, LO("D2", "A2") + CB("D2")), (1, LO("D2", "G#2") + CB("D2"))], pres=1.4)
+q = (Q["line22"] - c - .2) / 5; phrase("22 music box climbs down", [c + .1 + i * q for i in range(5)], ("C#6", "A5", "G5", "F5", "E5"), -20)
+W = ["D2", "D#2", "E2", "F2", "F#2", "G#2"]; L = (z - c) / 6; s = Seg("22 creeping up to the line", c - .02, -20, z + .05, damp=.05, pres=1.8)
+for k, n in enumerate(W): s.note("vcs", n, c + k * L, L + .2, g=.45 + .07 * k, swell=(.6, 1.2), glide=.5, att=.1, loud=True, pan=-.2); s.note("cbs", n, c + k * L, L + .2, g=.5, swell=(.6, 1.2), att=.1, loud=True, pan=.2); s.note("vla", midi(n) + 13, c + k * L, L + .2, g=.12 + .05 * k, swell=(.5, 1.1), att=.12, pan=.35)
+s.end(); l = Q["line22"]; s = Seg("22 on the line", l - .012, -17, z + .3, damp=.3, stem="drum", pres=1.2); s.drum(hc.GIANT % "ff_1", l - .012, .6, dur=1.6, rate=.75, fade=.6); s.drum(hc.TIMP % (2, "v3"), l - .01, .5, dur=1.4, fade=.4)
+for t in grid(l + .55, z, .55)[0]: s.drum(hc.BD % "mp_1", t - .008, .5, dur=.4, fade=.2)
+s.end()
+# ==== 23: he shouts: everything pulls upwards and is cut off
+a, z = S(23), S(24); s = Seg("23 strings pull up", a, -18, z, damp=.03, pres=1.2)
+for n, i, g, gl, p in (("D3", "vc", .5, 4, -.2), ("A3", "vla", .4, 5, .2), ("G#4", "vln", .4, 6, -.35), ("D5", "vln", .35, 6, .35)): s.note(i, n, a, z - a, g=g, swell=(.4, 1.35), glide=gl, att=.06, rel=.03, loud=True, pan=p)
+s.end(); s = Seg("23 the pulse tightens", a, -21, z, damp=.03, stem="drum", pres=1.)
+for i, t in enumerate(grid(a + .02, z, .3)[0]): s.drum(hc.BD % "mp_1", t - .008, .4 + .08 * i, dur=.4, fade=.2)
+s.end()
+# ==== 24: the strings climb the height one by one with her back: F, G, A, C#; they hold their breath under "I grew up."; then an open fifth
+a, (r0, r1), sm, nt = S(24), Q["rise24"], Q["smile24"][0], Q["note25"]; L = r1 - r0; J = [r0 + L * k / 4 for k in range(5)]; hold = V0("L30") - .12; e25 = S(25)
+chords("24A bent, low", a, r0, -25, [(1, LO("D2", "A2") + CB("D2") + MD("F3"))], pres=1.3)
 CH = [(LO("D2", "A2") + CB("D2") + MD("F3", "A3"), "F4"), (LO("A#1", "G2") + CB("G2") + MD("G3", "D4"), "G4"), (LO("F2", "C3") + CB("F2") + MD("A3", "F4"), "A4"), (LO("A2", "E3") + CB("A1") + MD("G4", "E4"), "C#5")]
 for k, (c, top) in enumerate(CH):
-    u, v = J[k], (J[k + 1] if k < 3 else hold); chords(f"25 the back rises, {k + 1}: {top}", u, v, -21 + 1.7 * k, [(1, c + [("vns", top, .55, -.3), ("vns", midi(top) - 12, .4, .3)] + ([("horn", midi(top) - 12, .3, .2)] if k > 1 else []))], pres=.8, step=1.4, over=.1 if k < 3 else .12, damp=.1 if k < 3 else .12)
-s = Seg("25 low drum under it", r0, -25, hold, damp=.15, stem="drum", pres=.8); T, q = grid(r0, hold - .1, L / 8)
+    u, v = J[k], (J[k + 1] if k < 3 else hold); chords(f"24 the back rises, {k + 1}: {top}", u, v, -21 + 1.7 * k, [(1, c + [("vns", top, .55, -.3), ("vns", midi(top) - 12, .4, .3)] + ([("horn", midi(top) - 12, .3, .2)] if k > 1 else []))], pres=.8, step=1.4, over=.1 if k < 3 else .12, damp=.1 if k < 3 else .12)
+s = Seg("24 low drum under it", r0, -25, hold, damp=.15, stem="drum", pres=.8); T, q = grid(r0, hold - .1, L / 8)
 for i, t in enumerate(T): s.drum(hc.BD % "mp_1", t - .008, .35 + .5 * i / len(T), dur=.7, fade=.3)
 s.end()
-s = Seg("25 the strings hold their breath", hold - .05, -33, sm + .25, damp=.25, pres=1.); s.note("vcs", "A2", hold - .05, sm + .3 - hold, g=.4, swell=(.8, .8), att=.08, pan=-.2); s.note("vns", "C#5", hold - .05, sm + .3 - hold, g=.25, swell=(.9, .7), att=.05, pan=.3); s.note("vas", "F3", hold - .05, sm + .3 - hold, g=.25, swell=(.8, .7), att=.05, pan=.2); s.end()
-s = Seg("25 the open fifth", sm - .02, -26, END, damp=min(.9, END - nt - .1), pres=1.3)
-for n, i, g, p in (("D2", "vcs", .55, -.2), ("A2", "vcs", .5, .2), ("D2", "cbs", .5, .05), ("A3", "vas", .28, .3)): s.note(i, n, sm, END - sm, g=g, swell=(.9, .45), att=.14, rel=.3, loud=True, pan=p)
-s.end(); box(nt, "D6", -20, L=3.2); ROWS.append(("25 THE FIFTH NOTE", nt, END, -20))
+s = Seg("24 the strings hold their breath", hold - .05, -33, sm + .25, damp=.25, pres=1.); s.note("vcs", "A2", hold - .05, sm + .3 - hold, g=.4, swell=(.8, .8), att=.08, pan=-.2); s.note("vns", "C#5", hold - .05, sm + .3 - hold, g=.25, swell=(.9, .7), att=.05, pan=.3); s.note("vas", "F3", hold - .05, sm + .3 - hold, g=.25, swell=(.8, .7), att=.05, pan=.2); s.end()
+s = Seg("24 the open fifth", sm - .02, -24, e25 + .3, damp=.3, pres=1.3)
+for n, i, g, p in (("D2", "vcs", .55, -.2), ("A2", "vcs", .5, .2), ("D2", "cbs", .5, .05), ("A3", "vas", .28, .3)): s.note(i, n, sm, e25 + .3 - sm, g=g, swell=(.9, .7), att=.14, rel=.3, loud=True, pan=p)
+s.end()
+# ==== 25: she folds away: the low strings sink with her; then it gets warm, the music box climbs the height at last, and the FIFTH NOTE comes home
+b = FR(25, "B"); s = Seg("25A she goes, strings sink", e25, -21, b + .15, damp=.35, pres=1.5)
+for n, i, g, gl, p in (("A3", "vla", .4, -9, .3), ("D3", "vc", .5, -9, -.2), ("D#5", "vln", .25, -7, .2)): s.note(i, n, e25, b + .1 - e25, g=g, swell=(1.2, .25), glide=gl, att=.08, rel=.2, loud=True, pan=p)
+s.note("cbs", "D2", e25, b + .1 - e25, g=.5, swell=(1., .6), att=.1, loud=True); s.end()
+chords("25 warm", b, END, -22, [(1, LO("A#1", "F2") + MD("D3", "F3", "A#3")), (1, LO("C2", "G2") + MD("E3", "G3", "C4")), (1.6, LO("D2", "A2") + CB("D2") + MD("F#3", "A3", "D4") + [("vns", "F#4", .35, -.2)])], pres=.6, damp=.9, over=.0)
+q = (nt - b - .1) / 4; phrase("25 the height, whole", [b + .1 + i * q for i in range(4)], HEIGHT[:4], -20); box(nt, "D6", -18, L=3.2); ROWS.append(("25 THE FIFTH NOTE", nt, END, -20))
 
 SC = {}; TMP = f"{ROOT}/out/legend-ha/a1/stems"; os.makedirs(TMP, exist_ok=True)
 for k, o in STEMS.items():

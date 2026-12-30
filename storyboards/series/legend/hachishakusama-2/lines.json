@@ -13,9 +13,11 @@
   "L10": 7,
   "L11": 8,
   "L12": 9,
+  "L31": 10,
   "L13": 10,
   "L14": 11,
   "L15": 11,
+  "L32": 11,
   "L16": 12,
   "L17": 13,
   "L18": 14,
@@ -27,10 +29,11 @@
   "L24": 20,
   "L25": 21,
   "L26": 22,
-  "L27": 23,
-  "L28": 24,
-  "L29": 25,
-  "L30": 25
+  "L27": 22,
+  "L28": 23,
+  "L29": 24,
+  "L30": 24,
+  "L33": 25
  },
  "voices": {
   "N": {
@@ -115,8 +118,14 @@
   ],
   [
    "L12",
-   "N",
-   "In 2008, somebody in Japan wrote online about the thing that came for him as a boy. Eight feet tall. It called him in his grandfather's voice. They call her Hachishakusama. And she takes children.",
+   "R",
+   "Hachishakusama. All over Japan, people write about her online. Eight feet tall. She calls children in a voice they love.",
+   ""
+  ],
+  [
+   "L31",
+   "R",
+   "She lost a child once, exactly as tall as that line. Now she takes every child who fits it.",
    ""
   ],
   [
@@ -138,15 +147,21 @@
    ""
   ],
   [
+   "L32",
+   "R",
+   "Stay small, and she can't take you.",
+   ""
+  ],
+  [
    "L16",
    "N",
-   "And she had never dared to stand up straight again.",
+   "So Grandma had stayed small. All her life.",
    ""
   ],
   [
    "L17",
    "N",
-   "That night, Grandma climbed the stairs. It took her an hour.",
+   "She would find him wherever he slept. So that night, Grandma climbed the stairs. It took her an hour.",
    ""
   ],
   [
@@ -194,25 +209,25 @@
   [
    "L25",
    "N",
-   "That trick had saved Grandma. The steps went back to the door. And stopped.",
+   "The steps went back to the door. And stopped.",
    ""
   ],
   [
    "L26",
-   "N",
-   "Then they heard the pencil again.",
+   "G",
+   "And you, darling? You never grew.",
    ""
   ],
   [
    "L27",
    "N",
-   "Grandma knew what that meant. She began to cry.",
+   "Every year, her back had bent a little lower. And now she was exactly as tall as the line.",
    ""
   ],
   [
    "L28",
-   "G",
-   "Don't cry, darling. This time, I've moved the line.",
+   "H",
+   "Grandma! Stand up straight!",
    ""
   ],
   [
@@ -224,7 +239,13 @@
   [
    "L30",
    "R",
-   "Then measure me.",
+   "I'm not a child anymore. I grew up.",
+   ""
+  ],
+  [
+   "L33",
+   "N",
+   "And nobody ever measured Haru again.",
    ""
   ]
  ]
