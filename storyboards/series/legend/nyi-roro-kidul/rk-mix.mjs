@@ -122,7 +122,6 @@ surf(Q.wave26, DUR, -12, { every: 2.4 });
 
 // ==== 1: 0.00 LOUD: a big wave breaks and is chopped off at 0.10. Silence. The voice. Then the sea; water running close to the ear
 to("drop"); one("open-crash", 0, -1.5, 0.1, { on: true, fo: 0.006 }); hit("crash 0.00", 0.004, "drop");
-for (const [a] of ST.slice(1)) one("drip-3", a + 0.2, -20, 0.4, { p: 0.15 });                 // the one drop in her silence
 to("re"); one("wring", ST[0][1] + 0.48, -20, S(2) - ST[0][1] - 0.48, { on: true, fi: 0.5, fo: 0.4, p: 0.55 });
 // ==== 2: her sleeve torn forward; a girl's fast breath
 one("tear-1", Q.tear2, -11, 0.8, { p: 0.1 }); hit("tear2", Q.tear2, "re"); one("flap", Q.tear2 + 0.05, -20, 0.7, { on: true, fi: 0.02 });
@@ -138,7 +137,6 @@ one("break5", Q.break5, -2, Q.up6 - Q.break5 + 0.4, { fo: 0.45, stop: Q.up6 - 0.
 // ==== 6: NO MUSIC. up, gasp; wet cloth creaks; a second of nothing but water from a slack arm
 one("splash-1", Q.up6, -11, 0.8, { p: -0.1 }); hit("up6", Q.up6, "re"); one("gasp", Q.up6 + 0.05, -13, 0.57, { on: true, fi: 0.01, r: 1.08, p: -0.1 });
 one("leather", Q.strain6, -19, Q.loose6 - Q.strain6 - 0.02, { on: true, fi: 0.05, fo: 0.1, p: 0.2 }); one("wring", Q.strain6 + 0.05, -26, 0.6, { on: true, from: 3 });
-to("drop"); [[0.02, 1, -13], [0.24, 4, -17], [0.41, 2, -15], [0.66, 5, -19], [0.82, 1, -16]].forEach(([d, k, db]) => one(`drip-${k}`, Q.loose6 + d, db - 5, 0.4, { p: 0.25 })); to("re");
 // ==== 7, 8: fingers on wet hair; cloth; fingers closing
 { const [a, z] = Q.stroke7; for (let t = a, i = 0; t < z - 0.4; t += 1.15, i++) { one("rubs", t, -28, 0.75, { on: true, fi: 0.25, fo: 0.3, from: 0.3 + 0.6 * (i % 3), p: -0.15, r: 0.85 }); one("wring", t + 0.1, -33, 0.5, { on: true, fi: 0.15, from: 1 + i, p: -0.15 }); } }
 one("flap", Q.tug8, -19, 0.4, { r: 1.1 }); hit("tug8", Q.tug8, "re"); one("pat-3", Q.close8, -17, 0.4, { r: 0.85 }); one("leather", Q.close8 + 0.02, -24, 0.7, { on: true, from: 1.2, fi: 0.05 });
@@ -150,9 +148,10 @@ one("pat-2", Q.hide10, -20, 0.3, { r: 0.8, pre: "lowpass=f=2500," });
 // ==== 11: a far fire; dead dry silence; single drops on dry sand; under the green shirt
 one("fire", Q.look11, -31, B11[1] - Q.look11, { on: true, fi: 0.2, fo: 0.02, pre: "lowpass=f=3500,", p: 0.6 });
 one("under", C11[1], -23, D11[1] - C11[1], { on: true, fi: 0.01, fo: 0.01 }); one("bubbles-2", C11[1], -30, D11[1] - C11[1], { on: true, fi: 0.05, fo: 0.02, pre: "lowpass=f=900,", from: 1 });
-to("drop"); Q.drip11.forEach((t, i) => { one(`drip-${[1, 2, 4, 5, 6][i % 5]}`, t, -14 - (i % 2) * 2, 0.4, { p: 0.2, pre: "lowpass=f=4500," }); hit(`drip11.${i + 1}`, t, "drop"); }); to("re");
 // ==== 12: wet hands slap on sleeves
 one("pat-1", Q.wrists12, -7, 0.45, { p: -0.3, r: 0.95 }); one("pat-2", Q.wrists12 + 0.16, -9, 0.45, { p: 0.3 }); one("flap", Q.wrists12, -20, 0.8, { on: true }); hit("wrists12", Q.wrists12, "re"); one("flap", Q.point12, -20, 0.45, { r: 1.2, p: 0.35 });
+// ==== a very soft calm water under 6's slack arm and the boy on the beach: never a dead hole (the single drips there sounded like dry clicks and are gone)
+{ const calm = (a, z, db) => one("calm", a, db, z - a, { on: true, fi: 0.12, fo: 0.12, from: 2, p: -0.2, pre: "lowpass=f=2600," }); calm(Q.loose6, Q.loose6 + 1, -25); calm(B11[1], C11[1], -27); calm(D11[1], D11[2], -27); }
 // ==== 13: low sea; many very soft bare breaths out
 for (let i = 0; i < 16; i++) { const t = Q.rise13 + 0.7 + i * Math.max(0.1, (Q.step13 - Q.rise13 - 1.2) / 16); one(`breath-${[2, 4, 1, 5][i % 4]}`, t, -31 + 3 * rnd(), 1.6, { on: true, fi: 0.25, fo: 0.6, from: 0.1, r: 0.78 + 0.4 * rnd(), p: -0.8 + 1.6 * rnd(), pre: "highpass=f=300,lowpass=f=4500,", stop: ST[2][0] }); }
 // ==== 14: the second wave, deeper; under water; many bodies move at once, bubbles
@@ -191,7 +190,6 @@ one("breath-1", Q.breath23, -13, 1.8, { on: true, fi: 0.05, fo: 0.3, r: 1.05, p:
 { to("sea"); const L = Math.min(FI.swell.sec, Q.lift24 + 0.4 - Q.open24); one("swell", Q.open24, -10, L, { on: true, from: FI.swell.sec - L - 0.4, fi: 0.2, fo: 0.5 }); to("re"); }
 one("breath-4", Q.open24, -22, Math.min(2.0, Q.back24 - Q.open24 - 0.05), { on: true, fi: 0.4, r: 0.45, pre: "lowpass=f=900," }); hit("open24", Q.open24, "metal");
 [0, 0.42, 0.84].forEach((d, i) => one(`step-${1 + 2 * i}`, Q.back24 + d, -19 - i, 0.4, { r: 0.9, p: -0.1 - 0.15 * i })); hit("back24", Q.back24, "re");
-to("drop"); [[0.05, 1, -15], [0.55, 4, -18], [1.25, 2, -17], [3.3, 5, -19]].forEach(([d, k, db]) => one(`drip-${k}`, Q.lift24 + d, db - 5, 0.4, { p: -0.25 })); to("re");
 // ==== 25: NO MUSIC: the thread's one note (score); the wet knot gets tighter
 { const [a, z] = Q.pull25; one("rope-2", a, -19, z - a, { on: true, fi: 0.15, r: 1.2 }); one("leather", a + 0.05, -22, z - a, { on: true, fi: 0.1, r: 1.1 }); [0.25, 0.8, 1.25].forEach((d, i) => { if (a + d < z) one(`pop-${[2, 3, 6][i]}`, a + d, -23, 0.07); }); }
 // ==== 26: the deep sea stands up behind her; arms close; the boy's muffled sob
@@ -202,7 +200,7 @@ one("sob", Q.arms26 + 0.15, -21, 2.6, { on: true, fi: 0.05, fo: 0.5, pre: "lowpa
 // ---- mix, master
 const O = ["-ar", "44100", "-ac", "2", "-c:a", "pcm_f32le"], END = `atrim=0:${DUR.toFixed(4)},asetpts=PTS-STARTPTS`;
 const win = ([a, b], ms = 0.008) => `min(clip((t-${a.toFixed(3)})/${ms},0,1),clip((${b.toFixed(3)}-t)/${ms},0,1))`;
-const gate = (H) => `asetnsamples=64,volume='${H.filter(([a, b]) => b - a > 0.02).map((h) => `(1-${win(h)})`).join("*")}':eval=frame`;
+const gate = (H, ms = 0.022) => `asetnsamples=64,volume='${H.filter(([a, b]) => b - a > 0.02).map((h) => `(1-${win(h, ms)})`).join("*")}':eval=frame`;
 const STILL = ST.map(([a, b], i) => [i ? a : 0.1, b]);
 const QUIET = [...STILL, SNAPQ], SEAOFF = [...QUIET, [Q.loose6, Q.loose6 + 1], [B11[1], C11[1]], [D11[1], D11[2]], STOP18, [END_SEA, DUR + 1]];
 // under water: low-pass on the sea only

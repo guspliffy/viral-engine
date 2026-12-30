@@ -117,7 +117,7 @@ a, z = Q["step13"], ST[2][0]; s = Seg("13 one high string", a, -22, z, damp=.008
 # ==== 14: THE SECOND WAVE: gong, the five notes a third lower, low strings under it; aside14 one deep gong
 u = ST[2][1]; drumhit("14 the wave", Q["under14"], Q["under14"] + 1.6, -10, low=("A#1",), brass=("A#1",))
 gong("14 gong of the second wave", u, -18, ST[2][1] + 6, hard="f", ring=4.)
-step = min(.55, (Q["bite15"] - Q["under14"]) / 4.2); metal("14 five notes", [Q["under14"] + .15 + step * k for k in range(5)], -17, up=-3, stop=Q["stitch15"][0] + 2.)
+step = min(.55, (Q["bite15"] - Q["under14"]) / 4.2); metal("14 five notes", [Q["under14"] + .15 + step * k for k in range(5)], -25, up=-15, stop=Q["bite15"])
 a, z = Q["under14"] + .1, Q["bite15"] + .3; s = Seg("14 low strings", a, -20, z, damp=.3, pres=1.4); s.note("cbs", "B1", a, z - a, g=.7, swell=(1, .8), att=.1, rel=.3, loud=True); s.note("vcs", "B2", a, z - a, g=.45, swell=(.6, 1), att=.3, rel=.3, pan=-.25); s.note("vcs", "F#2", a + .2, z - a - .2, g=.4, swell=(.6, 1), att=.3, rel=.3, pan=.25); s.end()
 gong("14 they step aside", Q["aside14"], -17, Q["bite15"] + 1.2, hard="mf", ring=3.)
 # ==== 15: drums 140.  Each stitch pops: the string a quarter tone higher.  16: tear16 higher, nearly unbearable.  17: SNAP
