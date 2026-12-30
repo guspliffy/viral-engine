@@ -8,9 +8,9 @@ SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-
 GAP = {"L03": [0.34, 0.34], "L05": [0.3], "L06": [0.34], "L15": [0.3, 0.5], "L16": [0.34, 0.34], "L19": [0.34], "L22": [0.4]}
 # shot: (n, view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, d) | ("line", line, d) | ("after", line, s))])
 S = [
- (1, "BED", "moon", 3.6, .3, [("L01", .3)], [("A", 0)]),
- (2, "SIDE", "moon", 3.2, .5, [("L02", .25)], [("A", 0)]),
- (3, "HILL", "fog", 6.4, .75, [("L03", .15)], [("A", 0), ("B", ("line", "L03", 3.6))]),
+ (1, "BED", "moon", 3.6, .3, [("L01", .3)], [("A", 0), ("B", ("word", "L01", 4, -.06))]),
+ (2, "SIDE", "moon", 3.2, .5, [("L02", .25)], [("A", 0), ("B", ("word", "L02", 3, -.1))]),
+ (3, "HILL", "fog", 6.4, .75, [("L03", .15)], [("A", 0), ("C", ("word", "L03", 7, -.1)), ("B", ("line", "L03", 3.6))]),
  (4, "TABLE", "morn", 5.2, .35, [("L04", .5)], [("A", 0)]),
  (5, "TOES", "morn", 1.9, 0, [], [("A", 0)]),
  (6, "DRAG", "morn", 4.8, .9, [("L05", .1)], [("A", 0)]),

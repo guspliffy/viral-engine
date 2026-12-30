@@ -5,7 +5,7 @@ import * as A from "./legend-pp-acts.mjs";
 import { phead, throat, arm, gown, tent } from "./folklore/cast/pp-piper.mjs";
 const { M, R, C, INK, lerp, clamp, mix, R1, brush, ln, ss, sm, B, L2, glow, shade, cam, rect, K, TAU, hit, shake, oval, poly, gradV, hash } = PP, { person, head, armTo, foot, stand, steps, tapU, cloth, tap3, hemBand, hum } = A;
 export const HAS = [3, 7, 8, 9, 10];
-export const draw = (n, t, x) => ({ 3: s3, 7: (t, x) => (x.framing === "B" ? s7b(t, x) : s7a(t, x)), 8: s8, 9: (t, x) => (x.framing === "B" ? s9b(t, x) : s9a(t, x)), 10: s10 })[n](t, x);
+export const draw = (n, t, x) => ({ 3: (t, x) => (x.framing === "C" ? cam(s3(t, x), [540, 760], 1.7 + .12 * x.fu) : s3(t, x)), 7: (t, x) => (x.framing === "B" ? s7b(t, x) : s7a(t, x)), 8: s8, 9: (t, x) => (x.framing === "B" ? s9b(t, x) : s9a(t, x)), 10: s10 })[n](t, x);
 // ---------- 3: feet awake, heads asleep, a mother in every door
 const FOG = "#a9c2a8";
 // from far and from behind: a tall thin man with a red hat; where his feet should be there is fog
@@ -133,7 +133,7 @@ function s10(t, x) {
   // the breath that carries it
   const m = L.at.mouth, e = [598, 1000]; for (let i = 0; i < 5; i++) { const v = ((t - x.t0) / 1.6 + i / 5) % 1, p = [lerp(m[0], e[0], v), lerp(m[1], e[1], v) - 60 * Math.sin(Math.PI * v) + 12 * Math.sin(v * 9 + t * 4)], g = Math.sin(Math.PI * v); s += oval(p[0], p[1], 10 + 26 * v, 7 + 14 * v, "#d6f2f0", .34 * g) + oval(p[0], p[1], 4, 4, "#ffffff", .8 * g); }
   s += S.quilt([[-120, 2100], [1220, 2100], [1140, 1360], [-60, 1390]], { n: 8, m: 5, w: 5, persp: 1.3, wob: (p, q) => [0, (20 * Math.sin(p * 8 + 1) + br * 2) * (1 - q * .4)] });
-  const h = armTo({ who: "ma", a: [980, 1310], b: [470, 1470 + br], k: 384, elbow: [830, 1560 + br], sleeve: 1, hand: { ang: 188, pose: "rest", view: "back", side: -1 } }); s += h.svg;
+  const h = armTo({ who: "ma", a: [980, 1310], b: [470, 1470 + br], k: 384, round: true, elbow: [830, 1560 + br], sleeve: 1, hand: { ang: 188, pose: "rest", view: "back", side: -1 } }); s += h.svg;
   return cam(s, [545, 1010], z) + shade(.45, [540, 980, 520, 1200], "#02161e") + glow(250, 760, 560, PP.LIT.cool, .22);
 }
 void steps; void sm; void TAU;
