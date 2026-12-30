@@ -44,7 +44,7 @@ const F = {
     const hm = inHam(t, 300, 1640, 1.75); return cam(H.corner(t, {}).all({ noHammock: true }), [620, 760], 1.35) + hm.back + hm.front + b.front + b.hands + r.front + inFront(hm.front, 690) + r.hands;
   },
   5(t, x) {
-    if (x.framing === "A") return push(H.post(t, { glow: .62 * rp(t, x.cue.glow5 + .1, x.f1 + .05) ** 1.4, which: 0 }).all(), x.fu, 1, 1.25, [470, 1450]);
+    if (x.framing === "A") { const g = rp(t, x.cue.glow5 + .05, x.f1 + .05); return push(H.post(t, { glow: .26 * g, which: 0 }).all() + glow(470, 1490, 200 + 1500 * g ** 1.6, "#ffdc96", .95 * g ** 1.4), x.fu, 1, 1.25, [470, 1450]); }
     const s = (t - x.t0) * .8;
     if (x.framing === "B") return push(P.goldDay(t).all({ people: PP.carry({ kind: "shoulders", x: 520 + 40 * x.fu, y: 760, k: 150, yaw: 34, t, step: s, floor: 1610 }).svg }), x.fu, 1.1, 1.18, [540, 1000]);
     if (x.framing === "C") return push(P.goldGrass(t, { scroll: 160 * (t - x.f0) }).all({ people: PP.carry({ kind: "back", x: 560, y: 660, k: 158, yaw: 38, t, step: s, floor: 1560, age: 4 }).svg }), x.fu, 1.1, 1.18, [560, 1000]);

@@ -120,7 +120,7 @@ export function mouth(wt, o = {}) {
   const rimArt = `<clipPath id="${id}"><path d="${ringD}" clip-rule="evenodd"/></clipPath><path d="${oD}" fill="none" stroke="${INK}" stroke-width="13"/><path d="${ringD}" fill="${mix(M.sack, M.sackL, .3)}" fill-rule="evenodd" stroke="${INK}" stroke-width="7"/><g clip-path="url(#${id})">${fillP(tl, M.sackL, .7)}${fillP(tw, INK, .65)}${weave(BOX, .3, 24)}</g>`, thr = fillP(th, M.rope);
   const half = (y0, y1, s) => { const c = uid("hf"); return `<clipPath id="${c}"><rect x="-200" y="${y0}" width="1480" height="${y1 - y0}"/></clipPath><g clip-path="url(#${c})">${s}</g>`; }, cut = y - ry * .1;
   const at = { L: [x - rx * .66 + pl * 26, y - ry * .86 - 46 * u], R: [x + rx * .66 + pl * 26, y - ry * .86 - 46 * u] };
-  return { back: half(-200, cut, ins + rimArt + thr), front: half(cut, 2100, bodySvg + ins + rimArt + thr), all: bodySvg + ins + rimArt + thr, at };
+  return { back: half(-200, cut + 3, ins + rimArt + thr), front: half(cut, 2100, bodySvg + ins + rimArt + thr), all: bodySvg + ins + rimArt + thr, at };
 }
 
 // ---------------------------------------------------------------- TEETH THROUGH THE CLOTH: a real dog's muzzle, seen from inside
