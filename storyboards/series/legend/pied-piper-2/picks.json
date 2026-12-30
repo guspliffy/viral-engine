@@ -1,0 +1,3 @@
+{ "_note": "30 Dec 2026. L15 = terror of L115 + happy half of L415 (join.py). L22 is slower and smaller than L01, same child, same pitch. L09 cut out of a longer sentence.",
+  "L01": "L301", "L02": "L102", "L03": "L103", "L04": "L104", "L05": "L105", "L06": "L206", "L07": "L207", "L08": "L208", "L09": ["L709", [2.31, 3.6]], "L10": "L110", "L11": ["L711", [1.94, 2.64]], "L12": "L212", "L13": "L113", "L14": ["L814", [0.0, 0.95]],
+  "L15": "J815", "L16": "L216", "L17": "L117", "L18": "L118", "L19": "L119", "L20": "L120", "L21": "L121", "L22": "L422" }

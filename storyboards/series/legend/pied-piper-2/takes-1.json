@@ -1,0 +1,580 @@
+{
+ "_about": "voice run 1: L<take><line>; 6-9 = the line inside a longer sentence; F = P read by father; H = humming and breath stuff for resynthesis",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "L": {
+   "cast": "girl"
+  },
+  "M": {
+   "cast": "mother"
+  },
+  "P": {
+   "cast": "deep-monster"
+  },
+  "F": {
+   "cast": "father"
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "L",
+   "Hold my feet, Mama. They want to go back.",
+   ""
+  ],
+  [
+   "L201",
+   "L",
+   "Hold my feet, Mama. They want to go back.",
+   ""
+  ],
+  [
+   "L301",
+   "L",
+   "Hold my feet, Mama. They want to go back.",
+   ""
+  ],
+  [
+   "L401",
+   "L",
+   "Hold my feet, Mama. They want to go back.",
+   ""
+  ],
+  [
+   "L102",
+   "M",
+   "I've got you. I won't let go.",
+   ""
+  ],
+  [
+   "L202",
+   "M",
+   "I've got you. I won't let go.",
+   ""
+  ],
+  [
+   "L302",
+   "M",
+   "I've got you. I won't let go.",
+   ""
+  ],
+  [
+   "L103",
+   "N",
+   "The town never paid the Pied Piper. So he took every child. Only Lena came home.",
+   ""
+  ],
+  [
+   "L203",
+   "N",
+   "The town never paid the Pied Piper. So he took every child. Only Lena came home.",
+   ""
+  ],
+  [
+   "L104",
+   "L",
+   "His tune is still in my head. It starts with one toe, tapping.",
+   ""
+  ],
+  [
+   "L204",
+   "L",
+   "His tune is still in my head. It starts with one toe, tapping.",
+   ""
+  ],
+  [
+   "L304",
+   "L",
+   "His tune is still in my head. It starts with one toe, tapping.",
+   ""
+  ],
+  [
+   "L105",
+   "N",
+   "Then both feet. Then they dance you into the hill.",
+   ""
+  ],
+  [
+   "L205",
+   "N",
+   "Then both feet. Then they dance you into the hill.",
+   ""
+  ],
+  [
+   "L106",
+   "N",
+   "The first night, Mama tied Lena's feet to the bed. By morning, the bed stood at the door.",
+   ""
+  ],
+  [
+   "L206",
+   "N",
+   "The first night, Mama tied Lena's feet to the bed. By morning, the bed stood at the door.",
+   ""
+  ],
+  [
+   "L107",
+   "N",
+   "The second night, the Piper stood outside their window.",
+   ""
+  ],
+  [
+   "L207",
+   "N",
+   "The second night, the Piper stood outside their window.",
+   ""
+  ],
+  [
+   "L108",
+   "M",
+   "I'll pay you! Just leave her!",
+   ""
+  ],
+  [
+   "L208",
+   "M",
+   "I'll pay you! Just leave her!",
+   ""
+  ],
+  [
+   "L308",
+   "M",
+   "I'll pay you! Just leave her!",
+   ""
+  ],
+  [
+   "L408",
+   "M",
+   "I'll pay you! Just leave her!",
+   ""
+  ],
+  [
+   "L109",
+   "P",
+   "You're paying already.",
+   ""
+  ],
+  [
+   "L209",
+   "P",
+   "You're paying already.",
+   ""
+  ],
+  [
+   "L309",
+   "P",
+   "You're paying already.",
+   ""
+  ],
+  [
+   "L110",
+   "L",
+   "Mama? What are you humming?",
+   ""
+  ],
+  [
+   "L210",
+   "L",
+   "Mama? What are you humming?",
+   ""
+  ],
+  [
+   "L310",
+   "L",
+   "Mama? What are you humming?",
+   ""
+  ],
+  [
+   "L111",
+   "M",
+   "Was I humming?",
+   ""
+  ],
+  [
+   "L211",
+   "M",
+   "Was I humming?",
+   ""
+  ],
+  [
+   "L311",
+   "M",
+   "Was I humming?",
+   ""
+  ],
+  [
+   "L112",
+   "L",
+   "He only let me go so I'd sing it to you.",
+   ""
+  ],
+  [
+   "L212",
+   "L",
+   "He only let me go so I'd sing it to you.",
+   ""
+  ],
+  [
+   "L312",
+   "L",
+   "He only let me go so I'd sing it to you.",
+   ""
+  ],
+  [
+   "L113",
+   "M",
+   "Did you?",
+   ""
+  ],
+  [
+   "L213",
+   "M",
+   "Did you?",
+   ""
+  ],
+  [
+   "L313",
+   "M",
+   "Did you?",
+   ""
+  ],
+  [
+   "L114",
+   "L",
+   "Only in my sleep.",
+   ""
+  ],
+  [
+   "L214",
+   "L",
+   "Only in my sleep.",
+   ""
+  ],
+  [
+   "L314",
+   "L",
+   "Only in my sleep.",
+   ""
+  ],
+  [
+   "L115",
+   "M",
+   "Then we must run! We must... It's only a little tune, my darling.",
+   ""
+  ],
+  [
+   "L215",
+   "M",
+   "Then we must run! We must... It's only a little tune, my darling.",
+   ""
+  ],
+  [
+   "L315",
+   "M",
+   "Then we must run! We must... It's only a little tune, my darling.",
+   ""
+  ],
+  [
+   "L415",
+   "M",
+   "Then we must run! We must... It's only a little tune, my darling.",
+   ""
+  ],
+  [
+   "L515",
+   "M",
+   "Then we must run! We must... It's only a little tune, my darling.",
+   ""
+  ],
+  [
+   "L615",
+   "M",
+   "Then we must run! We must... It's only a little tune, my darling.",
+   ""
+  ],
+  [
+   "L116",
+   "N",
+   "The third night, Lena's feet ran for the door. So Mama picked her up. Feet can't run on air.",
+   ""
+  ],
+  [
+   "L216",
+   "N",
+   "The third night, Lena's feet ran for the door. So Mama picked her up. Feet can't run on air.",
+   ""
+  ],
+  [
+   "L117",
+   "L",
+   "They've stopped, Mama! They've stopped!",
+   ""
+  ],
+  [
+   "L217",
+   "L",
+   "They've stopped, Mama! They've stopped!",
+   ""
+  ],
+  [
+   "L317",
+   "L",
+   "They've stopped, Mama! They've stopped!",
+   ""
+  ],
+  [
+   "L417",
+   "L",
+   "They've stopped, Mama! They've stopped!",
+   ""
+  ],
+  [
+   "L118",
+   "M",
+   "You see? I won't let go.",
+   ""
+  ],
+  [
+   "L218",
+   "M",
+   "You see? I won't let go.",
+   ""
+  ],
+  [
+   "L318",
+   "M",
+   "You see? I won't let go.",
+   ""
+  ],
+  [
+   "L119",
+   "N",
+   "Lena looked over Mama's shoulder. Their house was getting smaller.",
+   ""
+  ],
+  [
+   "L219",
+   "N",
+   "Lena looked over Mama's shoulder. Their house was getting smaller.",
+   ""
+  ],
+  [
+   "L120",
+   "L",
+   "Please stop walking.",
+   ""
+  ],
+  [
+   "L220",
+   "L",
+   "Please stop walking.",
+   ""
+  ],
+  [
+   "L320",
+   "L",
+   "Please stop walking.",
+   ""
+  ],
+  [
+   "L121",
+   "M",
+   "I'm not walking, my darling.",
+   ""
+  ],
+  [
+   "L221",
+   "M",
+   "I'm not walking, my darling.",
+   ""
+  ],
+  [
+   "L321",
+   "M",
+   "I'm not walking, my darling.",
+   ""
+  ],
+  [
+   "L421",
+   "M",
+   "I'm not walking, my darling.",
+   ""
+  ],
+  [
+   "L122",
+   "L",
+   "Mama? Who is holding your feet?",
+   ""
+  ],
+  [
+   "L222",
+   "L",
+   "Mama? Who is holding your feet?",
+   ""
+  ],
+  [
+   "L322",
+   "L",
+   "Mama? Who is holding your feet?",
+   ""
+  ],
+  [
+   "L422",
+   "L",
+   "Mama? Who is holding your feet?",
+   ""
+  ],
+  [
+   "F109",
+   "F",
+   "You're paying already.",
+   ""
+  ],
+  [
+   "F209",
+   "F",
+   "You're paying already.",
+   ""
+  ],
+  [
+   "L609",
+   "P",
+   "Keep your money, dear mother. You're paying already.",
+   ""
+  ],
+  [
+   "L709",
+   "P",
+   "Keep your money, dear mother. You're paying already.",
+   ""
+  ],
+  [
+   "L611",
+   "M",
+   "I was only cleaning the floor, sweetheart. Was I humming?",
+   ""
+  ],
+  [
+   "L711",
+   "M",
+   "I was only cleaning the floor, sweetheart. Was I humming?",
+   ""
+  ],
+  [
+   "L613",
+   "M",
+   "You sang it to me? Did you?",
+   ""
+  ],
+  [
+   "L713",
+   "M",
+   "Oh. Did you?",
+   ""
+  ],
+  [
+   "L814",
+   "L",
+   "Only in my sleep. I didn't mean to.",
+   ""
+  ],
+  [
+   "L815",
+   "M",
+   "Then we must run! We must...",
+   ""
+  ],
+  [
+   "L915",
+   "M",
+   "Then we must run! We must, we must run now!",
+   ""
+  ],
+  [
+   "A115",
+   "M",
+   "It's only a little tune, my darling.",
+   ""
+  ],
+  [
+   "A215",
+   "M",
+   "Oh, it's only a little tune, my darling.",
+   ""
+  ],
+  [
+   "A315",
+   "M",
+   "It's only a little tune, my darling. Listen.",
+   ""
+  ],
+  [
+   "L820",
+   "L",
+   "Mama, please. Please stop walking.",
+   ""
+  ],
+  [
+   "L920",
+   "L",
+   "Please stop walking. Please!",
+   ""
+  ],
+  [
+   "H101",
+   "L",
+   "Mmmmmm, mmmmmmm, mmmmmm.",
+   ""
+  ],
+  [
+   "H201",
+   "L",
+   "Hmmmmmm. Mmmmmmmmm.",
+   ""
+  ],
+  [
+   "H301",
+   "L",
+   "Laaaa, laaaaa, laaaaaa.",
+   ""
+  ],
+  [
+   "H102",
+   "M",
+   "Mmmmmm, mmmmmmm, mmmmmm.",
+   ""
+  ],
+  [
+   "H202",
+   "M",
+   "Hmmmmmm. Mmmmmmmmm.",
+   ""
+  ],
+  [
+   "H302",
+   "M",
+   "Laaaa, laaaaa, laaaaaa.",
+   ""
+  ],
+  [
+   "H103",
+   "L",
+   "Ah! No, no! Aah!",
+   ""
+  ],
+  [
+   "H203",
+   "M",
+   "Lena! No!",
+   ""
+  ],
+  [
+   "H303",
+   "L",
+   "Haah... haah...",
+   ""
+  ]
+ ]
+}

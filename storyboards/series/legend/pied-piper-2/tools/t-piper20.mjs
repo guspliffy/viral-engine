@@ -1,0 +1,5 @@
+import * as PP from "../../../../../tools/svg2d/lib/legend-pp-look.mjs"; import { piper } from "../../../../../tools/svg2d/lib/folklore/cast/pp-piper.mjs"; import { snap } from "./snap.mjs";
+const T = +(process.argv[3] ?? .3); PP.resetIds(); PP.mood("street"); let s = `<rect width="1080" height="1920" fill="#0a2028"/>`;
+const k = 400; const p = piper({ x: 620, y: 1560, k, t: T, coat: { w: 1.95, h: 3.1, lean: 0 }, neck: [[680, 500], [600, 470], [500, 530], [440, 650], [400, 760]], neckW: .4, holes: .1, head: { x: 320, y: 900, yaw: -14, pitch: 4, roll: -16, hatRoll: -10, pipe: { yaw: -40, drop: 50 } }, look: [.5, .6], puff: .25, jaw: .6, lap: [[-.22, -.42, 30, 0], [.16, -.46, -6, 1], [.42, -.2, -26, 3]],
+  arms: [{ P: [[880, 760], [930, 1060], [800, 1090], [690, 900], [585, 690]], W: .36, sleeve: .45, top: true, hand: { ang: -140, view: "back", pose: "relax", hand: "R" } }, { P: [[400, 1100], [260, 1180], [170, 1300], [150, 1420]], back: true, W: .36, sleeve: .4, hand: { ang: 100, view: "back", pose: "spread", hand: "L" } }] });
+s += p.svg; await snap([{ svg: s, label: "piper" }], process.argv[2], { w: 1080, cols: 1 });

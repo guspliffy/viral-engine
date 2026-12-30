@@ -1,0 +1,7 @@
+// his parts, second version, on dark ground: node …/t-him.mjs out.jpg
+import * as H from "../../../../../tools/svg2d/lib/folklore/cast/pp-him.mjs"; import * as PP from "../../../../../tools/svg2d/lib/legend-pp-look.mjs"; import { snap } from "./snap.mjs";
+PP.resetIds(); PP.mood?.("street", "street", 0); const bg = `${PP.defs()}<rect width="1080" height="1920" fill="#0c2027"/>`, W = (s) => `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1920" viewBox="0 0 1080 1920">${bg}${s}</svg>`;
+const a = W(H.throat([[150, 260], [160, 420], [240, 560], [330, 640]], 230, { play: 1, t: .3, side: .1 }).svg + H.phead({ x: 520, y: 620, k: 520, roll: 27, look: [.1, .2], jaw: 1, t: .7 }).svg + H.phead({ x: 300, y: 1450, k: 300, dir: -1, roll: -10, look: [.2, .4], jaw: .8, puff: 1, t: .3 }).svg + H.phead({ x: 850, y: 1500, k: 90, roll: 5, t: .3 }).svg);
+const b = W(H.claw({ x: 200, y: 400, k: 300, ang: -20, bend: .5 }) + H.claw({ x: 700, y: 480, k: 300, ang: -90, view: "palm", spread: 1.6 }) + H.arm([[900, 700], [980, 1000], [760, 1150], [560, 1020], [420, 860]], 260, { ang: -140, bend: .6, side: -1 }, { sleeve: .5 }).svg + H.arm([[200, 1100], [140, 1400], [260, 1640]], 240, { ang: 70, bend: .1, view: "palm" }, { sleeve: .5 }).svg);
+const him = (await import("../../../../../tools/svg2d/lib/legend-pp-scene-d.mjs")).him; const c = W(him(.4, { play: 1 })), d = W(him(.9, { play: 1, fog: ["#1b5058", .5] }));
+await snap([{ svg: b }, { svg: c }, { svg: d }], process.argv[2], { w: 660, cols: 3 });
