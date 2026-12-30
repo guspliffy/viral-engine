@@ -6,6 +6,7 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(HERE + "/../../../..")
 SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-legend/bloody-mary/new-story-2026-12-30/vo"; OUT = ROOT + "/out/legend-bm/vo"; os.makedirs(OUT, exist_ok=True)
 GAP = {"L01": [.3], "L05": [.34], "L06": [.26], "L07": [.36], "L08": [.34], "L10": [.24, .3], "L11": [.34], "L12": [.2, .34, .2, .42, .4], "L14": [.4], "L17": [.34], "L18": [.2], "L19": [.38, .34], "L21": [.36], "L22": [.36], "L23": [.46], "L27": [.36, .36], "L28": [.34, .34], "L29": [.3]}
+HANDED = {"L18": 1.13}
 # shot: (n, view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, d) | ("line", line, d) | ("after", line, s))])
 S = [
  (1, "EXAM", "candle", 3.0, .22, [("L01", .06)], [("A", 0), ("B", ("word", "L01", 4, -.1))]),
@@ -57,7 +58,14 @@ def take(i):   # -> dur, voiced runs, words (all relative to the take's start)
         mp.append((p0/100, p1/100, t + (p0 - c0)/100)); parts.append(x); t += len(x)/r
         if q < len(seg) - 1:
             orig = (seg[q+1][0] - p1) / 100; G = GAP.get(i, []); g = max(0.0, (G[q] if q < len(G) else min(orig, 0.35)) - 0.13); parts.append(np.zeros((int(g*r), ch))); t += int(g*r)/r
-    y = np.concatenate(parts).astype(np.int16); o = wave.open(f"{OUT}/{i}.wav", "wb"); o.setnchannels(ch); o.setsampwidth(2); o.setframerate(r); o.writeframes(y.tobytes()); o.close()
+    y = np.concatenate(parts)
+    if i in HANDED:   # his hand closes over her mouth here: what is left of the word is only a dull hum behind his palm
+        n = int(HANDED[i] * r); u = y[n:].copy(); g = np.exp(-2 * np.pi * 380 / r)
+        for _ in range(3):
+            z = np.zeros(ch)
+            for q in range(len(u)): z = g * z + (1 - g) * u[q]; u[q] = z
+        f = int(.03 * r); w = np.minimum(1, np.arange(len(u)) / f)[:, None]; y[n:] = y[n:] * (1 - w) + u * w * .5; mp = [(a0, a0 + min(a1 - a0, HANDED[i] - m0), m0) for a0, a1, m0 in mp]
+    y = y.astype(np.int16); o = wave.open(f"{OUT}/{i}.wav", "wb"); o.setnchannels(ch); o.setsampwidth(2); o.setframerate(r); o.writeframes(y.tobytes()); o.close()
     W = []
     raw = json.load(open(f"{SRC}/{i}.words.json"))
     for word, w0, w1 in raw:
