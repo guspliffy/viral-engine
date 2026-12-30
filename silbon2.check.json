@@ -1,0 +1,464 @@
+{
+ "faults": [
+  {
+   "by": "eye+ear",
+   "t": 5.0,
+   "to": 6.0,
+   "kind": "picture",
+   "what": "Rosa's left arm detaches onto the middle of her chest and stretches sideways so her hand merges into the brother's ear under his hat.",
+   "sure": 90.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 14.9,
+   "to": 15.7,
+   "kind": "picture",
+   "what": "The brother's body simply ends in the open below his shirt and rope belt, with no pants or legs although nothing hides them.",
+   "sure": 100.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 17.2,
+   "to": 19.5,
+   "kind": "picture",
+   "what": "The brother's body again ends in the open below his shirt and rope belt, with no pants or legs although nothing hides them.",
+   "sure": 100.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 21.7,
+   "to": 23.1,
+   "kind": "picture",
+   "what": "A blue patch with white flowers abruptly pops onto the father's solid red right sleeve while he wades in the river.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 23.1,
+   "to": 26.5,
+   "kind": "picture",
+   "what": "The brother's white right sleeve is drawn in front of his lower face, covering his mouth and chin.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 23.1,
+   "to": 26.5,
+   "kind": "picture",
+   "what": "The brother is drawn standing barefoot directly on top of the lit glass lantern.",
+   "sure": 90.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 31.0,
+   "to": 32.2,
+   "kind": "sound",
+   "what": "A loud water-splashing sound plays during the dry indoor floor and burlap sack scene where there is no water.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 34.9,
+   "to": 36.3,
+   "kind": "sound",
+   "what": "A loud farting sound plays as the brother pulls the sack opening shut.",
+   "sure": 98.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 36.8,
+   "to": 37.5,
+   "kind": "picture",
+   "what": "The brother's left collar and sleeve distort into a loose white cloth bulge sticking out in front of his chest and neck.",
+   "sure": 80.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 37.8,
+   "to": 39.4,
+   "kind": "picture",
+   "what": "The chasing dog's white lower legs and paws repeatedly detach from its body and float loose in the grass.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 43.5,
+   "to": 44.3,
+   "kind": "picture",
+   "what": "A stray dark blue rectangular patch of cloth clips across the front of the girl's floral dress.",
+   "sure": 75.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 50.3,
+   "to": 52.1,
+   "kind": "picture",
+   "what": "The dog disappears from the torn hole in the sack, leaving only the moon visible while it still growls, then pops back inside the sack on the next cut.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 52.7,
+   "to": 53.1,
+   "kind": "picture",
+   "what": "The girl's left shoulder detaches and bulges forward in front of her blue dress strap onto her chest.",
+   "sure": 92.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 54.0,
+   "to": 54.1,
+   "kind": "picture",
+   "what": "Both of the girl's forearms and hands disappear for two frames, leaving short broken arm stumps before popping back in.",
+   "sure": 98.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 54.6,
+   "to": 57.0,
+   "kind": "picture",
+   "what": "The girl's right upper arm detaches and sticks across her chest in front of her dress strap, and on the closer shot both upper arms detach and stick across her chest in front of her straps.",
+   "sure": 98.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 62.3,
+   "to": 66.0,
+   "kind": "picture",
+   "what": "A stray dark blue rectangular patch of cloth clips across the front of the girl's floral dress.",
+   "sure": 75.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 66.1,
+   "to": 67.0,
+   "kind": "picture",
+   "what": "Streaming tears abruptly pop onto the girl's dry face mid-sentence on the cut.",
+   "sure": 65.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 73.0,
+   "to": 74.5,
+   "kind": "sound",
+   "what": "A loud water splashing noise plays even though the girl is sitting inside a dry burlap sack with no water in the scene.",
+   "sure": 92.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 73.1,
+   "to": 75.3,
+   "kind": "picture",
+   "what": "A stray dark blue rectangular patch of cloth clips across the front of the girl's floral dress.",
+   "sure": 75.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 78.3,
+   "to": 86.1,
+   "kind": "picture",
+   "what": "The seated woman's right arm and white sleeve form a detached V-shaped loop in her lap with an extra vertical sleeve segment against her chest instead of connecting properly to her right shoulder.",
+   "sure": 90.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 86.1,
+   "to": 86.9,
+   "kind": "sound",
+   "what": "A loud water-splashing and bubbling sound plays over the cut to Rosa inside the dry burlap sack even though there is no liquid in the scene.",
+   "sure": 92.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 101.2,
+   "to": 102.0,
+   "kind": "sound",
+   "what": "The same loud water-splashing and bubbling sound plays over the cut back to Rosa inside the dry burlap sack with no liquid present.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 101.2,
+   "to": 101.9,
+   "kind": "picture",
+   "what": "Rosa sits hugging her knees floating high in mid-air above the floor of the sack and slides diagonally downward through empty space until she reaches the ground.",
+   "sure": 95.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 110.5,
+   "to": 112.2,
+   "kind": "picture",
+   "what": "Both tears on Rosa's cheeks abruptly pop out and disappear in two frames while her left shoulder jumps upward into a rounded lump over her dress strap even though her left hand stays flat in her lap.",
+   "sure": 80.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 112.3,
+   "to": 120.2,
+   "kind": "picture",
+   "what": "In both the close-up and the wide shot inside the sack, Papa's upright red shirt simply ends in the open above the floor with no legs, feet, or sticks below it and no head inside the collar beneath the floating straw hat.",
+   "sure": 92.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 116.0,
+   "to": 116.1,
+   "kind": "picture",
+   "what": "The entire wide shot inside the sack abruptly jumps outward in scale in a single frame, revealing the full torn hole and making Rosa's reaching arm jump forward.",
+   "sure": 85.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 116.4,
+   "to": 116.9,
+   "kind": "sound",
+   "what": "A sharp startled gasp sounds while Rosa is gently reaching toward the shirt with her mouth completely closed.",
+   "sure": 78.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 118.5,
+   "to": 119.1,
+   "kind": "sound",
+   "what": "A sudden harsh cough or snort sound cuts into the whistling even though nothing on screen makes that noise and Rosa's mouth is closed.",
+   "sure": 70.0
+  },
+  {
+   "by": "eye+ear",
+   "t": 119.1,
+   "to": 120.2,
+   "kind": "picture",
+   "what": "A small extra brown hand with curled fingers suddenly pops onto Rosa's upper chest under her chin in a single frame while both of her arms remain wrapped around her knees.",
+   "sure": 92.0
+  }
+ ],
+ "lines": {
+  "ear": [
+   {
+    "t": 0.0,
+    "words": "Get in the sack, little one. El Silbón is here."
+   },
+   {
+    "t": 4.0,
+    "words": "He sounds so far away."
+   },
+   {
+    "t": 6.0,
+    "words": "That means he's right beside you."
+   },
+   {
+    "t": 8.0,
+    "words": "On the plains of Venezuela, they warn you. The further away he whistles, the closer he is."
+   },
+   {
+    "t": 14.0,
+    "words": "But Papa's still out there."
+   },
+   {
+    "t": 16.0,
+    "words": "I'll carry you to him."
+   },
+   {
+    "t": 20.0,
+    "words": "Her big brother had carried her all her life, so Rosa climbed in."
+   },
+   {
+    "t": 26.0,
+    "words": "Only the dog wouldn't let go of her."
+   },
+   {
+    "t": 32.0,
+    "words": "It's full of sticks."
+   },
+   {
+    "t": 34.0,
+    "words": "Make yourself small."
+   },
+   {
+    "t": 36.0,
+    "words": "He tied it shut and ran."
+   },
+   {
+    "t": 42.0,
+    "words": "Faster! He still sounds so far away."
+   },
+   {
+    "t": 46.0,
+    "words": "Then teeth came through the sack."
+   },
+   {
+    "t": 49.0,
+    "words": "He's got me! He's got me!"
+   },
+   {
+    "t": 54.0,
+    "words": "That was our dog. You kicked our dog."
+   },
+   {
+    "t": 57.0,
+    "words": "They say El Silbón runs from dogs."
+   },
+   {
+    "t": 61.0,
+    "words": "He wanted to take you home."
+   },
+   {
+    "t": 65.0,
+    "words": "Put me down, please."
+   },
+   {
+    "t": 70.0,
+    "words": "I can't, little one. I can never put him down."
+   },
+   {
+    "t": 75.0,
+    "words": "Put who down?"
+   },
+   {
+    "t": 78.0,
+    "words": "They say he killed his own father, over a deer, so his grandfather cursed him to carry him, forever."
+   },
+   {
+    "t": 86.0,
+    "words": "Rosa wanted to see how far they had run, but the palm trees were far below her."
+   },
+   {
+    "t": 93.0,
+    "words": "Then she looked up. Her brother was whistling."
+   },
+   {
+    "t": 102.0,
+    "words": "You said you'd carry me to Papa?"
+   },
+   {
+    "t": 106.0,
+    "words": "I did, little one. He kept asking for you. He's right beside you."
+   },
+   {
+    "t": 112.0,
+    "words": "And the sticks were wearing Papa's shirt."
+   }
+  ],
+  "parts": [
+   {
+    "t": 0.3,
+    "words": "Get in the sack, little one. El Silbón is here."
+   },
+   {
+    "t": 4.4,
+    "words": "But he sounds so far away."
+   },
+   {
+    "t": 6.0,
+    "words": "That means he's right beside you."
+   },
+   {
+    "t": 8.5,
+    "words": "On the plains of Venezuela, they warn you: the further away he whistles, the closer he is."
+   },
+   {
+    "t": 15.0,
+    "words": "But Papa's still out there."
+   },
+   {
+    "t": 16.7,
+    "words": "I'll carry you to him."
+   },
+   {
+    "t": 20.2,
+    "words": "Her big brother had carried her all her life."
+   },
+   {
+    "t": 23.2,
+    "words": "So Rosa climbed in."
+   },
+   {
+    "t": 26.6,
+    "words": "Only the dog wouldn't let go of her."
+   },
+   {
+    "t": 32.3,
+    "words": "It's full of sticks."
+   },
+   {
+    "t": 34.0,
+    "words": "Make yourself small."
+   },
+   {
+    "t": 36.5,
+    "words": "He tied it shut, and ran."
+   },
+   {
+    "t": 38.0,
+    "words": "ran."
+   },
+   {
+    "t": 42.7,
+    "words": "Faster! He still sounds so far away!"
+   },
+   {
+    "t": 46.7,
+    "words": "Then teeth came through the sack."
+   },
+   {
+    "t": 48.9,
+    "words": "He's got me! He's got me!"
+   },
+   {
+    "t": 54.6,
+    "words": "That was our dog! You kicked our dog!"
+   },
+   {
+    "t": 57.2,
+    "words": "They say El Silbón runs from dogs."
+   },
+   {
+    "t": 61.2,
+    "words": "He wanted to take you home."
+   },
+   {
+    "t": 65.6,
+    "words": "Put me down, please."
+   },
+   {
+    "t": 70.2,
+    "words": "I can't, little one. I can never put him down."
+   },
+   {
+    "t": 75.8,
+    "words": "Put who down?"
+   },
+   {
+    "t": 76.0,
+    "words": "who down?"
+   },
+   {
+    "t": 78.8,
+    "words": "They say he killed his own father over a deer, so his grandfather cursed him to carry him forever."
+   },
+   {
+    "t": 86.8,
+    "words": "Rosa wanted to see how far they had run, but the palm trees were far below her."
+   },
+   {
+    "t": 93.9,
+    "words": "Then she looked up. Her brother was whistling."
+   },
+   {
+    "t": 102.4,
+    "words": "You said you'd carry me to Papa?"
+   },
+   {
+    "t": 106.6,
+    "words": "I did, little one. He kept asking for you. He's right beside you."
+   },
+   {
+    "t": 113.0,
+    "words": "And the sticks were wearing Papa's shirt."
+   }
+  ]
+ },
+ "tokens": 1121900,
+ "missing": []
+}
