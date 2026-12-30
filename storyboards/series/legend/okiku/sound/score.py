@@ -123,15 +123,15 @@ def toy(n, sec=1.4):
 TUNE = ((74, 1), (81, 1), (79, 1), (82, 2), (81, 1), (75, 1), (79, 1), (74, 2))
 GONE = [6, 3, 5, 2, 7, 1, 4, 0]                    # the order in which the cuts take them
 TUNES = []
-def tune(name, t0, q, count=8, db=-21, stop=None, koto=True, warm=False):
+def tune(name, t0, q, count=8, db=-21, stop=None, koto=True, warm=False, low=0):
     keep = set(range(8)) - set(GONE[:8 - count]); u = 0
     for k, (m, d) in enumerate(TUNE):
         t = t0 + u * q; u += d
         if k not in keep or (stop and t > stop - .05): continue
         L = min(1.5, stop - t) if stop else 1.5
-        x = toy(m, 1.5)[:int(L * SR)]; z = min(len(x), int(.03 * SR)); x[-z:] *= np.linspace(1, 0, z)[:, None]
+        x = toy(m - low, 1.5)[:int(L * SR)]; z = min(len(x), int(.03 * SR)); x[-z:] *= np.linspace(1, 0, z)[:, None]
         lay("tune", t - .002, lvl(x, db + (1.5 if k in (0, 3) else 0)))
-        if koto and k in (0, 3, 4, 7): y = pluck(m - 12, min(.9, L), q="mf")[:int(L * SR)]; lay("tune", t - front(y), lvl(y, db - 7))
+        if koto and k in (0, 3, 4, 7): y = pluck(m - 12, max(.3, min(.9, L)), q="mf"); f = front(y); y = y[:int(L * SR)]; lay("tune", t - f, lvl(y, db - 7))
         if warm and k in (0, 3, 6): y = pluck(m - 24, min(1.2, L), q="mf"); lay("tune", t - front(y), lvl(y, db - 8))
     TUNES.append((name, count, round(t0, 3))); ROWS.append((name, t0, t0 + 10 * q, db))
 
@@ -163,7 +163,7 @@ for k, (t, v) in enumerate(zip(a, a[1:])):
     bed_(f"7 step {k + 1}", t, v + .02, -27 + 1.6 * k, (("vcs", n - 12, .6, 0, 1, (.8, 1.2), 0, -.2), ("vas", n, .45, 0, 1, (.6, 1.2), 0, .25), ("vas", n + 7, .3, 0, 1, (.4, 1.2), 0, -.3)), damp=.01)
 for k, t in enumerate(Q["snip7"]):
     v = Q["snip7"][k + 1] if k + 1 < len(Q["snip7"]) else S(8)
-    tune(f"7 tune, {6 - k}", t + .14, min(.12, (v - t - .25) / 9), 6 - k, -22, stop=v - .03, koto=False)
+    tune(f"7 tune, {6 - k}", t + .1, min(.15, (v - t - .15) / 8), 6 - k, -26, stop=v - .03, koto=True, low=12)
 # ==== 9: one low plucked note
 KP("9 one low pluck", Q["point9"] + .019, pluck("G2", 1.5, body=1.1, q="mf"), -21)
 # ==== 10: a high bowed harmonic
