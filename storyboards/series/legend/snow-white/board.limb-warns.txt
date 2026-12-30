@@ -82,3 +82,4 @@ intended S26 HAND_IN_FACE d6.R the seven hold their hands before their eyes on p
 intended S26 HAND_IN_FACE d6.L the seven hold their hands before their eyes on purpose
 intended S26 HAND_POP qu.L the shadow dances wildly on purpose
 intended S30 HAND_IN_FACE d1.R a lantern man far behind her head, not touching her
+intended S25 WRIST_BEND br.L first moment of the lift: her hand hangs under the heavy tongs at her hip; looked at enlarged
