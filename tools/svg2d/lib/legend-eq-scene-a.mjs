@@ -1,7 +1,7 @@
 // Eglė, Queen of Serpents, pictures 1 to 14: the kind uncle, the secret, the beach fills with scythes. Opus 5.6, 31 Dec 2026.
 import { INK, R1, R2, T, soft, sp, pl, fill, line, clip, br, shp, limb, five, lerp, clamp, ss, hash, inMood } from "./legend-eq-ink.mjs";
 import { girl, uncle, bro, hand } from "./legend-eq-people.mjs"; import * as S from "./legend-eq-set.mjs"; import { side, coil } from "./legend-eq-snake.mjs";
-import { mv, bg, dark, pulse, go, thru, blinkAt, el, uHand, reaper, seaCut, froth, wade, WL } from "./legend-eq-stage.mjs";
+import { mv, bg, dark, pulse, go, thru, blinkAt, el, uHand, reaper, seaCut, froth, dripWet, wade, WL } from "./legend-eq-stage.mjs";
 export const HAS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
 const beat = (t, p = 1.15) => { const u = (t % p) / p; return Math.exp(-u * 7) + .6 * Math.exp(-((u - .28) ** 2) * 260); };
 const handleHand = (K, x, y, a = 90) => ({ x, y, pose: "hold", ang: a, elbow: [K.x + 1.72 * K.k, K.y + 1.3 * K.k] });
@@ -55,7 +55,7 @@ function s7(t, x) {
   const b = x.framing === "B", tk = x.talk("L07", t), bl = pulse(t, x.cue.blow7 + (b ? 9 : 0), .4), k = b ? 400 : 320, X = b ? 470 : 420, Y = b ? 700 : 800, hy = Y + 1.62 * k, w = wiper(t, x, b ? 830 : 800, b ? 470 : 560, b ? 200 : 186, { u: b ? lerp(.55, 1, x.fu) : lerp(.05, .5, x.fu) });
   const G = girl({ x: X, y: Y, k, dir: .22, t, armL: { x: X - .3 * k, y: hy + 6 * Math.sin(t * 2), pose: "flat", ang: -58, elbow: [X - .95 * k, Y + 1.5 * k], flip: true }, armR: { x: X + .46 * k, y: hy + 6 * Math.sin(t * 2), pose: "flat", ang: 58, elbow: [X + 1.08 * k, Y + 1.46 * k], flip: false }, armsOver: true, head: { yaw: 14, pitch: 10, expr: "secret", talk: tk, look: [.4 - .3 * (b ? 1 : 0), b ? .1 : .5], roll: -4 + 3 * Math.sin(x.s * 2.2), blink: blinkAt(x.s, 1.2) } });
   const fly = bl > 0 ? froth(X + 130, hy - 130 - 60 * bl, 34, t, { n: 7, seed: 9 }) + froth(X - 40, hy - 170 - 40 * bl, 22, t, { n: 6, seed: 12 }) : "";
-  return mv(x, b ? [530, 900, 1.0] : [540, 960, 1.0], b ? [520, 930, 1.1] : [545, 960, 1.06], bg(S.shore({ view: "A", t }), [500, 860, 1.1], { blur: 2 }) + wade(t, 1190, [700, 900], 120, { op: .8 }) + soft(w.all, b ? 2.4 : 0) + G.all + froth(X + .08 * k, hy + 6 * Math.sin(t * 2) - .02 * k, .42 * k, t, { n: 34, seed: 2, sq: .42 }) + fly);
+  return mv(x, b ? [530, 900, 1.0] : [540, 960, 1.0], b ? [520, 930, 1.1] : [545, 960, 1.06], bg(S.shore({ view: "A", t }), [500, 860, 1.1], { blur: 2 }) + wade(t, 1190, [700, 900], 120, { op: .8 }) + soft(w.all, b ? 2.4 : 0) + G.all + dripWet(X + .06 * k, hy + .1 * k, .6 * k, t) + froth(X + .08 * k, hy + 6 * Math.sin(t * 2) - .02 * k, .42 * k, t, { n: 34, seed: 2, sq: .42 }) + fly);
 }
 // 8: he stops; only the eyes go from the white foam to her
 function s8(t, x) {

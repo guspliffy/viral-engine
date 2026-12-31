@@ -1,0 +1,127 @@
+intended * ARM_SHORT girl the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended * HAND_SIZE girl the size the cast sheet has (small simple hands)
+intended * HAND_SIZE mama the size the cast sheet has (small simple hands)
+intended * LEG_SHORT girl standing in the water or kneeling, the cast proportions of the approved look
+intended * LEG_SHORT uncle standing in the water or kneeling, the cast proportions of the approved look
+intended S01 ARM_SHORT uncle.L the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S01 LEG_RATIO uncle.L he kneels on one knee, the shin lies away from us
+intended S02 ARM_POP girl.L a fast gesture; looked at frame by frame
+intended S02 ARM_POP girl.R a fast gesture; looked at frame by frame
+intended S02 ARM_RATIO girl.L a foreshortened half of the arm (raw), hand held towards us or behind the other body; looked at enlarged
+intended S02 ARM_RATIO girl.R a foreshortened half of the arm (raw), hand held towards us or behind the other body; looked at enlarged
+intended S02 ARM_SHORT uncle.L the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S02 HAND_IN_FACE girl.L hands at the mouth on purpose, or a hand far behind that head, not on it
+intended S02 HAND_IN_FACE girl.R hands at the mouth on purpose, or a hand far behind that head, not on it
+intended S02 HAND_POP girl.L a fast gesture; looked at frame by frame
+intended S02 HAND_POP girl.R a fast gesture; looked at frame by frame
+intended S02 LEG_RATIO uncle.L he kneels on one knee, the shin lies away from us
+intended S03 ARM_RATIO uncle.L a foreshortened half of the arm (raw), hand held towards us or behind the other body; looked at enlarged
+intended S03 ARM_SHORT uncle.L the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S03 LEG_RATIO uncle.L he kneels on one knee, the shin lies away from us
+intended S03 WRIST_BEND uncle.L the hand lies flat on a blade, a hand or a shoulder; looked at enlarged
+intended S04 ELBOW_FLIP girl.L a fast move of a quarter second; looked at frame by frame, no broken arm
+intended S04 ELBOW_FLIP girl.R a fast move of a quarter second; looked at frame by frame, no broken arm
+intended S06 ARM_RATIO uncle.L a foreshortened half of the arm (raw), hand held towards us or behind the other body; looked at enlarged
+intended S06 ARM_SHORT uncle.L the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S06 LEG_RATIO uncle.L he kneels on one knee, the shin lies away from us
+intended S07 ARM_LONG uncle.L he reaches down to the blade for one moment, looked at
+intended S07 ARM_RATIO uncle.L a foreshortened half of the arm (raw), hand held towards us or behind the other body; looked at enlarged
+intended S07 ARM_SHORT uncle.L the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S07 CROSS uncle.L she or he reaches across the own body on purpose (blade, hands, trunk)
+intended S07 LEG_RATIO uncle.L he kneels on one knee, the shin lies away from us
+intended S07 WRIST_BEND uncle.L the hand lies flat on a blade, a hand or a shoulder; looked at enlarged
+intended S08 ARM_RATIO uncle.L a foreshortened half of the arm (raw), hand held towards us or behind the other body; looked at enlarged
+intended S08 ARM_SHORT uncle.L the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S08 WRIST_BEND uncle.L the hand lies flat on a blade, a hand or a shoulder; looked at enlarged
+intended S10 ARM_POP bro0.L a fast gesture; looked at frame by frame
+intended S10 ARM_POP bro0.R a fast gesture; looked at frame by frame
+intended S10 ARM_POP bro2.L a fast gesture; looked at frame by frame
+intended S10 ARM_POP bro2.R a fast gesture; looked at frame by frame
+intended S10 ARM_RATIO uncle.L a foreshortened half of the arm (raw), hand held towards us or behind the other body; looked at enlarged
+intended S10 ARM_SHORT uncle.L the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S10 CROSS uncle.R she or he reaches across the own body on purpose (blade, hands, trunk)
+intended S10 HAND_IN_FACE bro1.R hands at the mouth on purpose, or a hand far behind that head, not on it
+intended S10 LEG_POP bro0.L the men rise behind the dune or walk past close to us
+intended S10 LEG_POP bro0.R the men rise behind the dune or walk past close to us
+intended S10 LEG_POP bro0.foot0 the men rise behind the dune or walk past close to us
+intended S10 LEG_POP bro0.foot1 the men rise behind the dune or walk past close to us
+intended S10 LEG_POP bro2.L the men rise behind the dune or walk past close to us
+intended S10 LEG_POP bro2.R the men rise behind the dune or walk past close to us
+intended S10 LEG_POP bro2.foot0 the men rise behind the dune or walk past close to us
+intended S10 LEG_POP bro2.foot1 the men rise behind the dune or walk past close to us
+intended S10 LEG_RATIO uncle.L he kneels on one knee, the shin lies away from us
+intended S10 WRIST_BEND uncle.L the hand lies flat on a blade, a hand or a shoulder; looked at enlarged
+intended S11 LEG_RATIO uncle.L he kneels on one knee, the shin lies away from us
+intended S12 LEG_RATIO uncle.R he kneels on one knee, the shin lies away from us
+intended S13 ARM_POP uncle.R a fast gesture; looked at frame by frame
+intended S13 ARM_SHORT uncle.L the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S13 ARM_SHORT uncle.R the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S13 HAND_POP uncle.R a fast gesture; looked at frame by frame
+intended S13 LEG_RATIO uncle.R he kneels on one knee, the shin lies away from us
+intended S14 ARM_RATIO girl.L a foreshortened half of the arm (raw), hand held towards us or behind the other body; looked at enlarged
+intended S14 ARM_RATIO girl.R a foreshortened half of the arm (raw), hand held towards us or behind the other body; looked at enlarged
+intended S14 HAND_EDGE bro1.L a man at the picture edge, his hand is outside
+intended S14 HAND_EDGE bro2.R a man at the picture edge, his hand is outside
+intended S14 LEG_POP bro2.L the men rise behind the dune or walk past close to us
+intended S14 LEG_POP bro2.R the men rise behind the dune or walk past close to us
+intended S15 HAND_EDGE bro0.L a man at the picture edge, his hand is outside
+intended S15 HAND_EDGE bro4.R a man at the picture edge, his hand is outside
+intended S16 ARM_RATIO uncle.R a foreshortened half of the arm (raw), hand held towards us or behind the other body; looked at enlarged
+intended S16 HAND_EDGE bro1.R a man at the picture edge, his hand is outside
+intended S16 HAND_EDGE bro4.L a man at the picture edge, his hand is outside
+intended S16 LEG_RATIO uncle.R he kneels on one knee, the shin lies away from us
+intended S18 ELBOW_FLIP girl.L a fast move of a quarter second; looked at frame by frame, no broken arm
+intended S18 ELBOW_FLIP girl.R a fast move of a quarter second; looked at frame by frame, no broken arm
+intended S18 HAND_IN_FACE girl.L hands at the mouth on purpose, or a hand far behind that head, not on it
+intended S18 HAND_IN_FACE girl.R hands at the mouth on purpose, or a hand far behind that head, not on it
+intended S20 ARM_SHORT uncle.L the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S20 LEG_RATIO uncle.L he kneels on one knee, the shin lies away from us
+intended S21 ARM_RATIO uncle.L a foreshortened half of the arm (raw), hand held towards us or behind the other body; looked at enlarged
+intended S21 ARM_SHORT uncle.L the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S21 LEG_RATIO uncle.L he kneels on one knee, the shin lies away from us
+intended S21 WRIST_BEND bro2.L the hand lies flat on a blade, a hand or a shoulder; looked at enlarged
+intended S21 WRIST_BEND bro4.L the hand lies flat on a blade, a hand or a shoulder; looked at enlarged
+intended S21 WRIST_BEND bro5.L the hand lies flat on a blade, a hand or a shoulder; looked at enlarged
+intended S22 ARM_RATIO uncle.L a foreshortened half of the arm (raw), hand held towards us or behind the other body; looked at enlarged
+intended S22 ARM_SHORT uncle.L the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S22 LEG_RATIO uncle.L he kneels on one knee, the shin lies away from us
+intended S22 WRIST_BEND bro2.L the hand lies flat on a blade, a hand or a shoulder; looked at enlarged
+intended S22 WRIST_BEND bro4.L the hand lies flat on a blade, a hand or a shoulder; looked at enlarged
+intended S22 WRIST_BEND bro5.L the hand lies flat on a blade, a hand or a shoulder; looked at enlarged
+intended S23 ELBOW_FLIP girl.R a fast move of a quarter second; looked at frame by frame, no broken arm
+intended S23 LEG_RATIO uncle.L he kneels on one knee, the shin lies away from us
+intended S24 ARM_RATIO uncle.L a foreshortened half of the arm (raw), hand held towards us or behind the other body; looked at enlarged
+intended S24 ARM_SHORT uncle.L the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S24 HAND_IN_FACE bro2.L hands at the mouth on purpose, or a hand far behind that head, not on it
+intended S24 LEG_RATIO uncle.L he kneels on one knee, the shin lies away from us
+intended S24 WRIST_BEND bro2.L the hand lies flat on a blade, a hand or a shoulder; looked at enlarged
+intended S24 WRIST_BEND bro4.L the hand lies flat on a blade, a hand or a shoulder; looked at enlarged
+intended S24 WRIST_BEND bro5.L the hand lies flat on a blade, a hand or a shoulder; looked at enlarged
+intended S25 HAND_IN_FACE bro0.R hands at the mouth on purpose, or a hand far behind that head, not on it
+intended S25 LEG_RATIO uncle.R he kneels on one knee, the shin lies away from us
+intended S27 ARM_POP girl.R a fast gesture; looked at frame by frame
+intended S27 ARM_SHORT uncle.L the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S27 HAND_POP girl.R a fast gesture; looked at frame by frame
+intended S27 LEG_RATIO uncle.L he kneels on one knee, the shin lies away from us
+intended S28 ARM_SHORT mama.R the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S28 ARM_SHORT uncle.R the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S29 ARM_SHORT uncle.L the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S29 ARM_SHORT uncle.R the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S30 ARM_SHORT mama.R the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S30 ARM_SHORT uncle.L the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S30 ARM_SHORT uncle.R the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S30 HAND_EDGE uncle.R a man at the picture edge, his hand is outside
+intended S34 ARM_SHORT mama.L the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S36 ARM_RATIO mama.L a foreshortened half of the arm (raw), hand held towards us or behind the other body; looked at enlarged
+intended S36 ARM_SHORT mama.L the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S37 ARM_POP girl.L a fast gesture; looked at frame by frame
+intended S37 ARM_POP girl.R a fast gesture; looked at frame by frame
+intended S37 HAND_EDGE mama.R a man at the picture edge, his hand is outside
+intended S38 WRIST_BEND mama.L the hand lies flat on a blade, a hand or a shoulder; looked at enlarged
+intended S39 CROSS mama.R she or he reaches across the own body on purpose (blade, hands, trunk)
+intended S40 CROSS mama.R she or he reaches across the own body on purpose (blade, hands, trunk)
+intended S41 ARM_RATIO uncle.L a foreshortened half of the arm (raw), hand held towards us or behind the other body; looked at enlarged
+intended S41 ARM_SHORT uncle.L the bent arm is foreshortened towards us or passes behind another body; looked at enlarged, joined at shoulder and wrist
+intended S41 LEG_RATIO uncle.L he kneels on one knee, the shin lies away from us
+intended S42 ARM_RATIO uncle.L a foreshortened half of the arm (raw), hand held towards us or behind the other body; looked at enlarged
+intended S42 LEG_RATIO uncle.L he kneels on one knee, the shin lies away from us
