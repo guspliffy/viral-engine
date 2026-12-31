@@ -9,10 +9,11 @@ import * as B from "./folklore/cast/curupira-body.mjs";
 import { mane } from "./folklore/cast/curupira-fire.mjs";
 import { hunterHead } from "./folklore/cast/cu-heads.mjs";
 import { C, P, O, fill, line, form, clip, r2, jit } from "./legend-cu-yard.mjs";
-import { arm, ember, halo, licks, ease, brush, SHIRT, GREY } from "./legend-c2-kit.mjs";
+import { fireLit, arm, ember, halo, licks, ease, brush, SHIRT, GREY } from "./legend-c2-kit.mjs";
 import { logLeg } from "./limbs.mjs";
 const { M, E, INK, lerp, clamp, hash, mix } = CU;
-export const hat = (o) => { const h = hunterHead({ expr: "calm", t: 0, light: -1, layers: true, owner: "hat", ...o }); return h.hatB + h.hatF; };
+export const hat = (o) => fireLit(.65, () => hat_(o));
+const hat_ = (o) => { const h = hunterHead({ expr: "calm", t: 0, light: -1, layers: true, owner: "hat", ...o }); return h.hatB + h.hatF; };
 export function walker(o) {
   const { x, y, k = 1, t = 0, step = 0, wear = "hat", hot = 1, side = 1 } = o, ph = step % 2, sd = wear === "hat" ? 11 : 47, j = Math.floor(step), u = step - j, L = (j % 2 === 0) ? 1 : -1, e = ease(clamp((u - .12) / .7)), bob = Math.sin(Math.PI * u) * 12 * k, sway = L * Math.sin(Math.PI * u) * 12 * k + (o.lean ?? 0) * k, T = ([a, b]) => [x + (a + sway * (b < -300 ? 1 : Math.max(0, -b / 300)) / k) * k, y + b * k - bob * (b < -60 ? 1 : 0)];
   // the two feet: one stands, one swings; the swinging one goes away from us (up the screen), heel first
@@ -32,7 +33,7 @@ export function walker(o) {
   { const c = wear === "shirt" ? { f: M.trous, s: M.trousS } : GREY(), R = [[-80, -590], [0, -574], [80, -590], [96, -500], [104, -400], [78, -430], [60, -340], [38, -420], [8, -360], [-14, -430], [-44, -330], [-62, -420], [-100, -370], [-98, -500]].map(T); s += form(P(C2(R)), mix(c.f, M.dark, .15), 6 * k + 1, fill(C([[10, -600], [120, -600], [130, -320], [50, -320], [30, -470]].map(T)), c.s, .75) + [[-50, -570, -60, -420], [0, -565, 4, -430], [48, -570, 62, -430]].map(([a, b, g, h]) => brush([[a, b], [g, h]].map(T), [6 * k, 2 * k], c.s)).join(""), 5); }
   // the head from behind: burnt skull, hair of fire that falls over it
   const hy = -1040, H = T([0 + (o.turn ?? 0) * .5, hy]), nk = form(C([[-34, -930], [-26, -1000], [26, -1000], [34, -930]].map(T)), M.bark, 6 * k), sk = form(C([[-58, -1030], [-52, -1090], [0, -1118], [52, -1090], [58, -1030], [40, -970], [0, -952], [-40, -970]].map((p) => T([p[0] + (o.turn ?? 0) * .5, p[1]]))), M.barkS, 7 * k), m = mane({ x: H[0], y: H[1] + 26 * k, h: 200 * k, yaw: 0, pitch: 0, roll: (o.turn ?? 0) * .2, t, len: wear === "hat" ? .85 : 1.05, lod: 1 });
-  s += halo(...T([0, -1010]), 300 * k, .32) + nk + m.back + sk + `<g opacity=".97">${m.back.replace(/id="[^"]*"/g, "")}</g>`; if (wear === "hat") s += licks(H[0] - 90 * k, H[1] - 30 * k, H[0] + 90 * k, H[1] - 30 * k, 70 * k, t, 6, 3) + hat({ x: H[0], y: H[1] + 14 * k, k: 190 * k, yaw: 176 + (o.turn ?? 0), roll: (o.turn ?? 0) * .12, pitch: -8 }); else s += licks(H[0] - 50 * k, H[1] - 50 * k, H[0] + 50 * k, H[1] - 50 * k, 90 * k, t, 6, 9);
+  s += halo(...T([0, -1010]), 300 * k, .32) + nk + m.back + sk + `<g opacity=".97">${m.back.replace(/id="[^"]*"/g, "")}</g>`; if (wear === "hat") s += licks(H[0] - 90 * k, H[1] - 30 * k, H[0] + 90 * k, H[1] - 30 * k, 70 * k, t, 6, 3) + hat({ x: H[0], y: H[1] + 26 * k, k: 222 * k, yaw: 176 + (o.turn ?? 0), roll: (o.turn ?? 0) * .12, pitch: -8 }); else s += licks(H[0] - 50 * k, H[1] - 50 * k, H[0] + 50 * k, H[1] - 50 * k, 90 * k, t, 6, 9);
 
   return { svg: s, light: halo(x, y - 30 * k, 330 * k, .3 * hot + .1), at: { feet, head: H, hands, shL, shR } };
 }

@@ -1,13 +1,14 @@
 // The Curupira, film 2: what the three scene files share. Opus 5.6, 31 Dec 2026.
 import * as CU from "./legend-cu-look.mjs"; import * as CP from "./legend-cu-plan.mjs"; import * as PP from "./legend-cu-people.mjs";
 import * as K2 from "./legend-c2-kit.mjs"; import * as S from "./legend-c2-set.mjs"; import * as BE from "./legend-c2-beast.mjs"; import { clay, boards } from "./legend-cu-room.mjs"; import { it as IT } from "./folklore/cast/curupira.mjs"; import { smokeOf } from "./legend-cu-prints.mjs";
+import { TUNE } from "./folklore/base/limbs.mjs"; TUNE.hook = false;   // no small hook in the armpit of a raised sleeve
 const { M, E, INK, lerp, clamp, mix, hash } = CU, { ease, st, C, P, O, fill, line, form, quad, oval, brush, seg } = K2;
 export const mixV = (a, b, u) => (Array.isArray(a) ? a.map((v, i) => mixV(v, b[i], u)) : lerp(a, b, u));
 // value at t between keys [[t, value], ..], eased; over = a little too far, then back
 export function tk(t, K, over = 0) { if (t <= K[0][0]) return K[0][1]; for (let i = 1; i < K.length; i++) if (t < K[i][0]) { const u = (t - K[i - 1][0]) / (K[i][0] - K[i - 1][0]); return mixV(K[i - 1][1], K[i][1], ease(u) + over * Math.sin(Math.PI * u) * u); } return K[K.length - 1][1]; }
 export function ex(t, K, dur = .22) { let i = 0; while (i < K.length - 1 && t >= K[i + 1][0]) i++; if (!i) return K[0][1]; const u = (t - K[i][0]) / dur; return u >= 1 ? K[i][1] : { from: K[i - 1][1], to: K[i][1], u: ease(u) }; }
 export const push = (body, z, at = [540, 960], dx = 0, dy = 0) => `<g transform="${CP.push(z, at, dx, dy)}">${body}</g>`;
-export const slow = (x, a = 1, b = 1.05) => lerp(a, b, x.fu);
+export const slow = (x, a = 1, b = 1.05) => lerp(a, a + (b - a) * 1.9, x.fu);   // the camera always travels in (motioncheck MOVEMENT)
 // Nina's faces
 export const N = { look: { name: "wait", open: 1.1, mo: .0 }, scared: { name: "wait", open: 1.3, low: -.1, iris: .82, bi: .056, mo: .035, mw: .7, ms: -.3 }, still: { name: "wait", open: 1.24, iris: .9, press: .4, ms: -.24, bi: .05 }, ask: { name: "wait", open: 1.1, bi: .05, ms: -.1 }, brave: { name: "wait", open: 1.0, bi: .0, bo: -.01, kn: .5, press: .35, ms: -.1, mw: .75 }, sweet: { name: "calm", open: 1.12, bi: .03, ms: .5, mw: 1 }, shout: { name: "call", open: 1.05, bi: -.01, bo: .0, kn: .8, mo: .13, ms: -.1, mw: 1.1, lau: 0 }, scream: { name: "call", open: 1.42, low: -.2, iris: .68, bi: .062, mo: .19, ms: -.15, mw: 1.15, lau: 0, te: .7 }, horror: { name: "wait", open: 1.5, low: -.2, iris: .64, bi: .06, bo: .01, ms: -.3, mw: .7, press: .2 }, relief: { name: "calm", open: .9, bi: .045, ms: .35, mo: .03 } };
 export const nina = (o) => PP.person("nina", { light: { from: [120, 1500], a: 0 }, ...o });
