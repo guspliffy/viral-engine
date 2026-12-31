@@ -1,6 +1,6 @@
 # HANDOFF: legend-satori ("The Satori", Japan; recipe A, all code)
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
-**STATUS 31 Dec 2026: STORY LOCKED by Jonny 00:54 Berlin (card "Lock it, start the look") = version h. LOOK APPROVED by Jonny 31 Dec 10:41 Berlin (card "Yes, build it like this"): BUILD MAY START. He was promised: a less even grin, no fangs, the jaws really around the husband's neck. Doc he read: https://claude.ai/artifact/ArPX6rr6ywiReyL9VrsuS1**
+**DELIVERED 31 Dec 2026, 12:40 Berlin: see DELIVERY.md.** Before that: **STATUS 31 Dec 2026: STORY LOCKED by Jonny 00:54 Berlin (card "Lock it, start the look") = version h. LOOK APPROVED by Jonny 31 Dec 10:41 Berlin (card "Yes, build it like this"): BUILD MAY START. He was promised: a less even grin, no fangs, the jaws really around the husband's neck. Doc he read: https://claude.ai/artifact/ArPX6rr6ywiReyL9VrsuS1**
 **If a spoken line would have to change, ask him first.**
 ## Files (this folder)
 STORY.md (41 pictures, 114 s, posted 106 s, estimates) · ACTING.md (READ BEFORE ANY SHOT) · lines.json (voices by name) · design/DESIGN.md (wins over every picture) · design/look/ (chosen paintings) · facts/FACTS.md · POST-PACK.md (saved, never shown unless he asks). Not for the build: stories/, film/, spoken/, rating/, gemini/, design/google/.
