@@ -6,6 +6,12 @@ H = os.path.dirname(os.path.abspath(__file__)) + "/.."; SRC = sys.argv[1]; OUT =
 P = json.load(open(H + "/picks.json")); T = {l[0]: l for l in json.load(open(H + "/lines.json"))["lines"]}
 for i, p in P.items():
     if i[0] != "L": continue
+    if isinstance(p, dict):                                                  # his copy of her voice: her take, 2 semitones deeper, throat a little longer, slower
+        import parselmouth
+        from parselmouth.praat import call
+        SEMI, SLOW, THROAT = -2, 1.14, .95; s0 = parselmouth.Sound(f"{OUT}/{p['from']}.wav"); m = call(s0.to_pitch(), "Get quantile", 0, 0, .5, "Hertz")
+        s1 = call(s0, "Change gender", 100, 500, THROAT, m * 2 ** (SEMI / 12), 1, SLOW); s1.save(f"{OUT}/{i}.wav", "WAV"); W = json.load(open(f"{OUT}/{p['from']}.words.json"))
+        json.dump([[x, round(a * SLOW, 3), round(b * SLOW, 3)] for x, a, b in W], open(f"{OUT}/{i}.words.json", "w")); print(i, "copy of", p["from"], round(m), "Hz ->", round(m * 2 ** (SEMI / 12))); continue
     take, first, skip = (p, None, 0) if isinstance(p, str) else (*p, 0)[:3];   # skip = seconds more to cut at the start (L14: the end of "Grandma" hung on it)
     w = wave.open(f"{SRC}/{take}.wav"); r = w.getframerate(); a = np.frombuffer(w.readframes(w.getnframes()), np.int16).reshape(-1, w.getnchannels()).mean(1); W = json.load(open(f"{SRC}/{take}.words.json"))
     if first is not None:
