@@ -8,37 +8,37 @@ SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-
 GAP = {"L01": [.28], "L02": [.4], "L03": [.3], "L05": [.3, .4], "L08": [.35], "L10": [.4], "L14": [.4], "L15": [.4], "L18": [.42, .45], "L22": [.2], "L24": [.25], "L26": [.35], "L28": [.4], "L29": [.4, .4, .45]}
 # shot: (n, view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, d) | ("line", line, d) | ("after", line, s))])
 S = [
- (1, "WIN", "room", 2.7, .25, [("L01", .1)], [("A", 0), ("B", ("word", "L01", 1, -.12))]),
+ (1, "WIN", "room", 2.7, .25, [("L01", .1)], [("A", 0), ("B", ("word", "L01", 3, -.08))]),
  (2, "WIN", "room", 2.8, .3, [("L02", .3)], [("A", 0), ("B", ("word", "L02", 2, -.1))]),
- (3, "SHUTTER", "room", 3.2, .3, [("L03", .35)], [("A", 0), ("B", ("word", "L03", 4, -.12))]),
- (4, "WIN", "room", 2.6, .3, [("L04", .3)], [("A", 0)]),
- (5, "WIN", "room", 5.0, .45, [("L05", .15)], [("A", 0), ("B", ("word", "L05", 3, -.1)), ("C", ("word", "L05", 9, -.15))]),
+ (3, "SHUTTER", "room", 3.2, .3, [("L03", .35)], [("A", 0), ("B", ("word", "L03", 4, -.4))]),
+ (4, "WIN", "room", 2.6, .3, [("L04", .3)], [("A", 0), ("B", ("word", "L04", 5, .0))]),
+ (5, "WIN", "room", 5.0, .45, [("L05", .15)], [("A", 0), ("B", ("word", "L05", 3, -.1)), ("C", ("word", "L05", 9, -.15)), ("D", ("word", "L05", 13, -.05))]),
  (6, "WIN", "room", 2.1, .2, [("L06", .5)], [("A", 0)]),
  (7, "SHUTTER", "room", 2.4, .45, [("L07", .35)], [("A", 0), ("B", ("word", "L07", 5, -.2))]),
- (8, "WIN", "room", 4.0, .35, [("L08", .3)], [("A", 0), ("B", ("word", "L08", 4, -.12))]),
- (9, "TABLE", "room", 2.9, .55, [("L09", .75)], [("A", 0), ("B", ("word", "L09", 5, .1))]),
- (10, "LOW", "room", 1.7, 0, [], [("A", 0), ("B", .75)]),
+ (8, "WIN", "room", 4.0, .35, [("L08", .3)], [("A", 0), ("B", ("word", "L08", 4, -.12)), ("C", ("word", "L08", 10, .1))]),
+ (9, "TABLE", "room", 2.9, .55, [("L09", .75)], [("A", 0), ("B", ("word", "L09", 5, -.35))]),
+ (10, "LOW", "room", 2.0, 0, [], [("A", 0), ("B", .9)]),
  (11, "FLOOR", "room", 3.6, .45, [("L10", .45)], [("A", 0), ("B", ("word", "L10", 5, .1))]),
  (12, "FACE", "room", 2.1, .5, [("L11", .45)], [("A", 0)]),
- (13, "DOOR", "room", 1.9, .4, [("L12", .45)], [("A", 0), ("B", ("word", "L12", 3, -.05))]),
- (14, "DOOR", "room", 2.6, .75, [("L13", .3)], [("A", 0), ("B", ("word", "L13", 3, -.1))]),
+ (13, "DOOR", "room", 2.1, .4, [("L12", .45)], [("A", 0), ("B", ("word", "L12", 1, .05))]),
+ (14, "DOOR", "room", 2.9, .95, [("L13", .3)], [("A", 0), ("B", ("word", "L13", 4, -.12))]),
  (15, "WALL", "room", 3.0, .35, [("L14", .35)], [("A", 0), ("B", ("word", "L14", 2, -.12))]),
- (16, "WALL", "room", 4.8, .55, [("L15", .2)], [("A", 0), ("B", ("word", "L15", 7, -.15)), ("C", ("word", "L15", 11, .1))]),
+ (16, "WALL", "room", 5.2, .85, [("L15", .2)], [("A", 0), ("B", ("word", "L15", 7, -.15)), ("C", ("word", "L15", 11, .1))]),
  (17, "TABLE", "room", 2.0, .45, [("L16", .3)], [("A", 0)]),
  (18, "DOOR", "room", 2.1, .8, [("L17", .4)], [("A", 0), ("B", ("after", "L17", .1))]),
  (19, "KNOTS", "room", 3.9, .55, [("L18", .1)], [("A", 0), ("B", ("word", "L18", 4, -.12)), ("C", ("word", "L18", 6, -.12))]),
- (20, "LOW", "room", 2.4, 0, [], [("A", 0), ("B", 1.15)]),
+ (20, "LOW", "room", 2.8, 0, [], [("A", 0), ("B", 1.3)]),
  (21, "FACE", "room", 2.1, .35, [("L19", .35)], [("A", 0)]),
  (22, "DOOR", "room", 2.0, .4, [("L20", .3)], [("A", 0)]),
- (23, "KNOTS", "room", 1.7, .7, [("L21", .3)], [("A", 0)]),
+ (23, "KNOTS", "room", 2.0, .9, [("L21", .3)], [("A", 0)]),
  (24, "YARD", "night", 3.1, .5, [("L22", .5)], [("A", 0), ("B", ("word", "L22", 2, -.1))]),
  (25, "YARD", "night", 2.2, .45, [("L23", .5)], [("A", 0)]),
  (26, "GATE", "night", 3.0, .7, [("L24", .35)], [("A", 0), ("B", ("after", "L24", -.05))]),
  (27, "DOORWAY", "night", 3.5, .7, [("L25", 1.75)], [("A", 0), ("B", ("line", "L25", -.1))]),
- (28, "GATE", "night", 3.5, .5, [("L26", 1.0)], [("A", 0), ("B", ("word", "L26", 4, .1))]),
+ (28, "GATE", "night", 3.8, .7, [("L26", 1.15)], [("A", 0), ("B", ("word", "L26", 4, .1))]),
  (29, "GATE", "night", 2.9, .3, [("L27", .2)], [("A", 0), ("B", ("after", "L27", -.35))]),
- (30, "GATE", "night", 3.8, .75, [("L28", .55)], [("A", 0), ("B", ("word", "L28", 3, -.12))]),
- (31, "LAST", "night", 8.0, 1.6, [("L29", .15)], [("A", 0), ("B", ("word", "L29", 6, -.15)), ("C", ("word", "L29", 10, -.15)), ("D", ("word", "L29", 14, -.2))])]
+ (30, "GATE", "night", 4.0, .95, [("L28", .55)], [("A", 0), ("B", ("word", "L28", 4, -.2))]),
+ (31, "LAST", "night", 8.2, 1.9, [("L29", .15)], [("A", 0), ("B", ("word", "L29", 6, -.15)), ("C", ("word", "L29", 10, -.15)), ("D", ("word", "L29", 14, -.2))])]
 F = lambda t: round(round(t * 30) / 30, 4)
 lines = {l[0]: l for l in json.load(open(HERE + "/lines.json"))["lines"]}
 def take(i):   # -> dur, voiced runs, words (all relative to the take's start)
@@ -100,7 +100,7 @@ END = t0
 T0 = {q["shot"]: q["t0"] for q in sh}; T1 = {q["shot"]: q["t1"] for q in sh}; f0 = lambda n, name: next(q[1] for s_ in sh if s_["shot"] == n for q in s_["framings"] if q[0] == name); wd = lambda i, n: L[i]["words"][n][1]; vo = lambda i: L[i]["voEnd"]
 # CUES: one list for picture and sound (board seconds)
 fr = f0; A = lambda n: T0[n]; we = lambda i, n: L[i]["words"][n][2]
-cues = dict(turn1=A(1), lean2=A(2) + .1, cover2=A(2) + .45, feet3=wd("L03", 6), pull3=wd("L03", 6) - .15, shut4=A(4) + .75, toes5=wd("L05", 14), slip6=A(6) + .1, pull6=A(6) + .55, close7=A(7) + .3, hand8=wd("L08", 9) - .1, stop9=wd("L09", 0), drop10=A(10) + .45, land10=fr(10, "B") + .3, crack12=vo("L11") + .05, knees13=fr(13, "B"), reach14=fr(14, "B") - .1, cup14=fr(14, "B") + .35, stop14=fr(14, "B") + .75, wall15=A(15) + .15, find16=A(16) + .75, see16=fr(16, "B") + .35, lay17=wd("L16", 2), knot18=fr(18, "B") + .35,
+cues = dict(turn1=A(1), lean2=A(2) + .1, cover2=A(2) + .45, feet3=wd("L03", 6), pull3=wd("L03", 6) - .15, shut4=A(4) + .75, toes5=wd("L05", 11), slip6=A(6) + .1, pull6=A(6) + .55, close7=A(7) + .3, hand8=wd("L08", 9) - .1, stop9=wd("L09", 0), drop10=A(10) + .45, land10=fr(10, "B") + .3, crack12=vo("L11") + .05, knees13=fr(13, "B"), reach14=fr(14, "B") - .1, cup14=fr(14, "B") + .35, stop14=fr(14, "B") + .75, wall15=A(15) + .15, find16=A(16) + .75, see16=fr(16, "B") + .35, lay17=wd("L16", 2), knot18=fr(18, "B") + .35,
   knots19=[fr(19, "A") + .35, fr(19, "A") + .85, fr(19, "B") + .35], drop20=A(20) + .35, feet20=fr(20, "B") + .3, tick21=[A(21) + .3, A(21) + 1.1, A(21) + 1.8], bolt22=A(22) + .5, three23=A(23) + .25, dark23=vo("L21") + .1, open24=A(24), kneel24=A(24) + .9, stop25=A(25) + .2, hand26=A(26) + .5, vine27=A(27) + .35, step27=A(27) + .75, grab27=vo("L25") - .1, fingers28=[A(28) + .15 + i * .16 for i in range(5)], pull28=fr(28, "B") + .1, light29=A(29) + .1, hat30=A(30) + .1, nod30=fr(30, "B") + .45, hat31=wd("L29", 9), shirt31=wd("L29", 13), look31=wd("L29", 19) - .05)
 cues = {k: [round(x, 3) for x in v] if isinstance(v, list) else round(v, 3) for k, v in cues.items()}
 json.dump(dict(_about="1x board clock; posted = 1x / 1.08. make-timing.py. Tightened takes in out/legend-c2/vo. Lines listed in draft have no voice yet: guessed.", draft=draft, end=END, cues=cues, shots=sh, lines=L), open(HERE + "/timing.json", "w"), indent=1, ensure_ascii=False)
