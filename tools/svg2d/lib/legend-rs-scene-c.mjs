@@ -103,7 +103,7 @@ function s29(t, x) {
   // the jug goes down as if it could wake somebody; he sits laughing behind her
   const d = go(x.s, .1, 1.1), jy = lerp(TB - 60, TB + 6, d), W = queenAt(t, { x: 640, y: 560, k: 350, head: { yaw: -30, pitch: 5, look: [lerp(-.2, -.9, go(x.s, .5, .3)), .2], expr: "pale", talk: x.talk("L27", t), blink: blinkAt(x.s, 1.3) }, armL: { x: 470, y: jy - 62, pose: "flat", ang: -84, elbow: [330, 1090] }, armR: { x: 706, y: jy - 118, pose: "hold", ang: 84, elbow: [900, 1090] } });
   const K = P.king({ x: 150, y: 640, k: 210, t, dir: .4, legs: false, head: { yaw: 40, pitch: -8, roll: 8, expr: "laughsK", look: [.6, 0], talk: .35 + .3 * Math.sin(t * 15) }, armL: { x: 130, y: 1100 }, armR: { x: 300, y: 1140, pose: "rest" } });
-  return mv(x, [540, 960, 1.0], [560, 950, 1.08], room(t, [560, 860, 1.25], 4) + dark(560, 860, 980, .35) + K.all + W.back + W.body + W.top + table() + W.armR + S.jug(590, jy, 1.7) + clip(`M380 600H640V${R1(jy + 30)}H380Z`, W.armL));
+  return mv(x, [540, 960, 1.0], [560, 950, 1.08], room(t, [560, 860, 1.25], 4) + dark(560, 860, 980, .35) + K.all + W.back + W.body + W.top + W.armL + table() + W.armR + S.jug(590, jy, 1.7) + clip(`M-200 600H640V${TB - 4}H-200Z`, W.armL));
 }
 function s30(t, x) {
   const tk = x.talk("L28", t);
