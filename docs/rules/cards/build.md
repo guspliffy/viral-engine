@@ -38,7 +38,7 @@ draft card. **Same turn:** the cover Codex job.
 Slice builders only: `triage.mjs` writes one items file per slice, one fresh builder per file; a fault in 2+
 slices: ONE Opus builder fixes the helper (`opus-rule: lib-root`).
 
-**5. Draft = final.** A mix builder; `node tools/svg2d/farm.mjs <board.mjs> --name <video>`; precheck +
+**5. Draft = final.** A mix builder, then `node tools/sound/stemcheck.mjs <mix.mjs> <stem folder>` (no silent stem); `node tools/svg2d/farm.mjs <board.mjs> --name <video>`; precheck +
 `framematch.mjs` clean; `tools/svg2d/speed.mjs <final-1x.mp4>` (1.08x). Jonny's card: video, the
 opening guess, named departures, taste items.
 
