@@ -1,0 +1,108 @@
+{
+ "_about": "voice run 2: the scream (L34) in six readings, and a few spares",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "R": {
+   "cast": "grandpa",
+   "_note": "small, old, tender; if he sounds like a real grandfather, take a drier take, not an effect"
+  },
+  "X": {
+   "cast": "young-woman"
+  },
+  "G": {
+   "cast": "young-woman"
+  },
+  "K": {
+   "cast": "father",
+   "_note": "must sound about 30, warm, amused"
+  }
+ },
+ "lines": [
+  [
+   "L134",
+   "R",
+   "The devil told you that! The devil told you that!",
+   ""
+  ],
+  [
+   "L234",
+   "R",
+   "No! No! No! The devil told you that!",
+   ""
+  ],
+  [
+   "L334",
+   "R",
+   "THE DEVIL TOLD YOU THAT!!!",
+   ""
+  ],
+  [
+   "L434",
+   "R",
+   "Liar! Who told you? The devil told you that! THE DEVIL!",
+   ""
+  ],
+  [
+   "L534",
+   "R",
+   "Aaah! The DEVIL told you that!!",
+   ""
+  ],
+  [
+   "L634",
+   "R",
+   "You cheated! You cheated! THE DEVIL told you that!",
+   ""
+  ],
+  [
+   "L729",
+   "N",
+   "She said nothing. She couldn't tell him. He still thought she could spin.",
+   ""
+  ],
+  [
+   "L829",
+   "N",
+   "She couldn't tell him. He still thought she could spin.",
+   ""
+  ],
+  [
+   "L929",
+   "N",
+   "She couldn't tell him. He still thought she could spin.",
+   ""
+  ],
+  [
+   "L712",
+   "G",
+   "Please! Take the gold! Take all of it!",
+   ""
+  ],
+  [
+   "L812",
+   "G",
+   "Take the gold! Take all of it!",
+   ""
+  ],
+  [
+   "L735",
+   "N",
+   "He never came back. That's where the Brothers Grimm end the story.",
+   ""
+  ],
+  [
+   "L725",
+   "K",
+   "I saw a funny little man in the forest, my dear. Dancing round a fire.",
+   ""
+  ],
+  [
+   "L710",
+   "N",
+   "A year later, she had a son.",
+   ""
+  ]
+ ]
+}
