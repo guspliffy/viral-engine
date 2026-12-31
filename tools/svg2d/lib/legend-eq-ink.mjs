@@ -5,6 +5,7 @@ export * from "./legend-ft-ink.mjs";
 const T3 = (n, f, s, l) => ({ [n]: f, [n + "S"]: s, [n + "L"]: l });
 Object.assign(F.MOODS, {
   dawn: [["#eeeceb", "#2c4a64", .08], ["#c4d4dc", "#0e2430", .1], ["#a9bfd0", "#12283c", .14]],        // 1 to 20: before the sun, cold blue-black, pale mist
+  deepL: [["#d8ece8", "#2a6478", .16], ["#cfe4e4", "#1f5468", .06], ["#a6c6cc", "#123c4c", .1]],   // under water, near the light: the two men under the boat must read on a phone
   deep: [["#a8c4cc", "#0a2a38", .3], ["#a6c6cc", "#06202a", .12], ["#7a9ca6", "#041a24", .3]],          // under water
   rise: [["#c9d6e2", "#16304a", .18], ["#c6dae2", "#0a2030", .06], ["#8aa6bc", "#0a1e32", .24]],        // 21 to 26: the whole sea stands up
   grey: [["#dde1e4", "#3c5164", .15], ["#cad6da", "#1c3240", .12], ["#b4c0ca", "#2a3c4c", .16]],        // 27: flat and grey

@@ -12,6 +12,8 @@ import { go } from "./legend-ft-stage.mjs";
 export const el = (x, y, rx, ry, f, op = 1, w = 0) => `<ellipse cx="${R1(x)}" cy="${R1(y)}" rx="${R1(rx)}" ry="${R1(ry)}" fill="${f}"${w ? ` stroke="${INK}" stroke-width="${R1(w)}"` : ""}${op < 1 ? ` opacity="${R2(op)}"` : ""}/>`;
 // a loose hand of somebody whose arm is hidden behind another body
 export const uHand = (x, y, ang, s, pose = "flat", o = {}) => { const h = hand(x, y, ang, s, pose, { S: five(o.skin ?? "skUn"), owner: o.owner ?? "uncle.L", ...o }); return h.ink + h.body; };
+// an arm laid round her shoulders: the sleeve passes behind her neck, the hand hangs over the far shoulder. back = draw before her, hand = after her
+export const hug = (g, K, o = {}) => { const k = g.k, F = five(o.skin === "skMa" ? "blouse" : "shirt"), W = [g.x - .5 * k, g.y + .6 * k], r = .14 * K, b = o.bob ?? 0, L = limb([[g.x + .35 * k, g.y + .62 * k], [g.x - .12 * k, g.y + .5 * k], [W[0] + .04 * k, W[1] - .02 * k]], [[0, r * 1.25], [1, r]], { S: F, side: 1, w: Math.max(3.2, K / 36), step: 10, cap: 0 }); return { back: L.ink + L.body, hand: uHand(W[0] - .02 * k, W[1] + .06 * k + b, 10, K / 190 * .92, "flat", { flip: false, skin: o.skin ?? "skUn", owner: o.owner ?? "uncle.L" }) }; };
 // water the legs stand in: everything below y is seen through the sea; rings round each leg
 export const wade = (t, y, xs, r = 90, o = {}) => { const c = T("#1c4256", 2); let s = fill(pl([[-600, y], [1700, y], [1700, 2400], [-600, 2400]]), c, o.op ?? .72); for (const x of xs) s += S.rings(x, y + 6, r, t, { n: 3, op: .8 }); return s; };
 // a man far off in the mist with his scythe over the shoulder
@@ -22,8 +24,8 @@ export function kneelPair(t, o = {}) { // same places, same hand in 1, 34 and (w
   const hb = o.hb ?? 0, G = { x: 392, y: 596, k: 152 }, K = o.who === "mama" ? { x: 592, y: 520, k: 154 } : { x: 596, y: 486, k: 166 }, hx = 330, hy = 596 + 1.02 * 152 + 14 * hb, arm = { x: hx + 16, y: hy - 6, pose: "flat", ang: 20, elbow: [K.x - 1.05 * K.k, K.y + 1.55 * K.k] };
   let back = ""; const u = o.who === "mama" ? mama({ ...K, t, dir: -.42, pose: "kneel", armL: arm, armR: o.armR, head: { yaw: -30, expr: "kindAs", ...o.head } }) : uncle({ ...K, t, dir: -.42, pose: "kneel", hat: o.hat, wet: o.wet, armL: arm, armR: o.armR, head: { yaw: -30, expr: "kind", ...o.head } });
   if (o.scythe) back += S.scythe({ hand: [K.x + 1.42 * K.k, K.y + 2.0 * K.k], ang: -91 + (o.turn ?? 0), up: 470, down: 300, s: 1.02, flip: true, tilt: -9 + (o.tilt ?? 0), shine: o.shine ?? .3 }).svg;
-  const g = girl({ ...G, t, dir: .3, legs: [[-.2, 0], [.17, 0]], ...o.girl, head: { yaw: 12, expr: "sweet", ...(o.girl?.head ?? {}) } }), H = o.noHand ? "" : uHand(hx, hy, 6, K.k / 190 * .92, "flat", { flip: false, skin: o.who === "mama" ? "skMa" : "skUn", owner: `${o.who ?? "uncle"}.L` });
-  return { back, u, g, H, all: back + u.all + g.all + H };
+  const g = girl({ ...G, t, dir: .3, legs: [[-.2, 0], [.17, 0]], ...o.girl, head: { yaw: 12, expr: "sweet", ...(o.girl?.head ?? {}) } }), HG = o.noHand ? { back: "", hand: "" } : hug(G, K.k, { bob: 8 * hb, skin: o.who === "mama" ? "skMa" : "skUn", owner: `${o.who ?? "uncle"}.L` }), H = HG.hand;
+  return { back, u, g, H, all: back + u.all + HG.back + g.all + H };
 }
 // a wet rope end under his coat-tail: the first time nobody asks why
 function ropeEnd(x, y, s, t) {
