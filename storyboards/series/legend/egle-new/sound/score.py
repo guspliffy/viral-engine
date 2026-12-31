@@ -84,7 +84,8 @@ CB = lambda n, g=.5: [("cbs", n, g, .05)]
 def ogg(n): return np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", f"{HERE}/../../frau-trude/sound/fx/{n}.ogg", "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout, np.float32).astype(float)
 VC = [(m, ogg(n)) for m, n in ((36.13, "vc-c2"), (41.86, "vc-fs2"), (48.13, "vc-c3"), (51.10, "vc-ds3"), (67.12, "vc-g4"), (72.08, "vc-c5"))]
 VC = [(m, x / (np.sqrt((x[int(.4 * SR):int(2.4 * SR)] ** 2).mean()) + 1e-9) * .1) for m, x in VC]
-def pick_vc(m): k, x = VC[1 if m < 49 else 4 if m < 70 else 5]; return SR, x, k, .02   # only the three samples that hold their own first and second partial: c2, c3 and ds3 are nearly all high partials and sound like a warbling synth
+VC_G = sosfiltfilt(butter(2, 700, "low", fs=SR, output="sos"), VC[4][1])[int(.35 * SR):] * 1.4   # its bow noise and 4th, 5th partial are louder than its tone: taken off
+def pick_vc(m): k, x = VC[1] if m < 47 else (VC[4][0], VC_G) if m < 69 else VC[5]; return SR, x, k, .02   # c2, c3 and ds3 have hardly any first partial and sound like a warbling synth: not used
 def pick_vno(m):
     z = [z for z in bank.notes["vno"] if z[1] == "p"]; b = min(z, key=lambda z: abs(z[0] - m)); r, a = bank.load(b[2], True); return r, a.mean(1), b[0], .02
 def pick_rec(m):
