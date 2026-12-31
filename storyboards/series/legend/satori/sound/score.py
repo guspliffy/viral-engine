@@ -277,7 +277,7 @@ z = V0("L30") - GAPS; under("34 one low bow", V0("L28") - .05, S(35), -28, "D2",
 sings("34 the cello asks", ASK[1:], V0("L28") + .05, .27, -24, pick_vc, stop=S(35) + .1)
 chords("35 nearly tender", S(35), z, -27, [(1, LO("D2", "A2") + MD("F3")), (1, LO("D#2", "A#2") + MD("G3"))], pres=1., over=0, damp=.1); koto("35 the answer", ANS, V0("L29") + .05, .24, -19, stop=z)
 # ==== 36: it speaks: nothing; then the drum. 37: one thread that climbs, a heart that slows; it waits. 38: higher; her eyes close, and it stops
-p_ = Q["stop36"]; drums("36 his hand stops", VE("L30") + .05, -18, giant=.8); under("36 low", VE("L30") + .02, S(37) + .2, -24, "D2", "D#2", loud=True)
+p_ = Q["stop36"]; drums("36 his hand stops", VE("L30") + .05, -23, giant=.8); under("36 low", VE("L30") + .02, S(37) + .2, -24, "D2", "D#2", loud=True)
 a, z = S(37), Q["shut39"]; under("37 its voice", a, S(38) + .1, -26, "C#2", "G#2")
 steps("37 one heart", [a + d for d in (.3, 1.25, 2.3, 3.45, 4.7) if a + d < S(38) - .1], -23, .9)
 thin("37-38 one thread climbs", a + .4, z, "A5", -29, bend=5., att=.6, damp=.01, step=2.2)

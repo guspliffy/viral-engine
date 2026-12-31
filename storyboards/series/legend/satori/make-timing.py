@@ -8,7 +8,7 @@ SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-
 GAP = {"L03": [.4, .3], "L05": [.35], "L07": [.35], "L08": [.42, .3, .3], "L09": [.35, .3], "L11": [.45], "L14": [.4], "L17": [.4], "L24": [.45], "L27": [.45], "L30": [.45], "L31": [.4, .4], "L32": [.5]}
 # shot: (n, view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, d) | ("line", line, d) | ("after", line, s))])
 S = [
- (1, "WINDOW", "hut", 3.0, .12, [("L01", .06), ("L02", .22)], [("A", 0)]),
+ (1, "WINDOW", "hut", 3.0, .12, [("L01", .06), ("L02", .22)], [("A", 0), ("B", 1.7)]),
  (2, "LIPS", "hut", 3.4, .25, [("L03", .3)], [("A", 0), ("B", ("word", "L03", 3, -.1))]),
  (3, "PUSHME", "hut", 1.8, .25, [("L04", .75)], [("A", 0)]),
  (4, "LATCH", "hut", 2.6, .4, [("L05", .15)], [("A", 0), ("B", ("word", "L05", 2, -.1))]),
@@ -32,7 +32,7 @@ S = [
  (22, "NOBODY", "crack", 2.6, .4, [("L20", .3)], [("A", 0)]),
  (23, "SEARCH", "crack", 3.7, 0, [], [("A", 0), ("B", 1.75)]),
  (24, "BANG", "crack", 1.1, 0, [], [("A", 0)]),
- (25, "KNEW", "crack", 2.5, .6, [("L21", .1)], [("A", 0), ("B", ("after", "L21", -.25))]),
+ (25, "KNEW", "crack", 2.7, .6, [("L21", .1)], [("A", 0), ("B", ("after", "L21", .02))]),
  (26, "BLOWOUT", "storm", 2.7, 0, [], [("A", 0), ("B", 1.1)]),
  (27, "ITLIED", "storm", 2.8, .3, [("L22", .3)], [("A", 0)]),
  (28, "OFCOURSE", "storm", 2.9, .35, [("L23", 1.35)], [("A", 0), ("B", 1.0)]),

@@ -21,7 +21,7 @@ function s1(t, x) {
   const lamp = S.lantern(1010, 1700, .8, t, { lit: 0, ang: 0, halo: 0 });
   const kn = S.knife(352, 1640, -100, 1.0), nut = S.chestnut(494, 1680, 38, 10, { cross: 1, L: 0 });
   const p = w.s.replace("</g>", "</g>"); void p; const room = window1(t, up, F.all);
-  return mv(x, [560, 1010, 1.06], [566, 960, 1.18], room.s + `<g>${G}</g>` + room.sill + dark(560, 900, 1050, .32) + lamp + M.back + M.body + W.back + W.body + W.armR + nut + kn + W.armL + W.top + M.armR + M.armL + M.top + S.hearth(560, 1985, 1.35, t, 1, {}) + S.bowl(196, 1868, 1.25) + ember(560, 1960, 900, .34, t));
+  return mv(x, ...(x.framing === "B" ? [[600, 800, 1.42], [612, 770, 1.52]] : [[560, 1010, 1.06], [566, 975, 1.14]]), room.s + `<g>${G}</g>` + room.sill + dark(560, 900, 1050, .32) + lamp + M.back + M.body + W.back + W.body + W.armR + nut + kn + W.armL + W.top + M.armR + M.armL + M.top + S.hearth(560, 1985, 1.35, t, 1, {}) + S.bowl(196, 1868, 1.25) + ember(560, 1960, 900, .34, t));
   void c;
 }
 // the same window, closer: what stands behind it is given in picture px
