@@ -16,7 +16,7 @@ function vineMan(t, o) {
 // the vine very close, two hands at it. c = middle of the vine
 function fingers(t, o) {
   const { op, kinds = ["skin", "skin"], glow = 0, shown = [3, 1, 0, 2, 4], tw = 1, y = 1130 } = o, j = (i) => [Math.sin(t * 21 + i * 2.2) * 12 * tw, Math.sin(t * 17 + i * 1.3) * 13 * tw], F = K2.inside({ x: 560, y: -250, k: 640, t, yaw: 0, pitch: 14, split: o.split ?? null, open: 0, hot: .8, look: [0, 1] });
-  const T = [[215, y + 150], [865, y + 150]].map(([a, b], i) => [a + j(i)[0], b + j(i)[1]]), arm = (i) => K2.arm({ from: [i ? 1230 : -150, 620], to: T[i], bend: i ? -1 : 1, l1: 440, l2: 440, k: 560, t, owner: `inside.${i ? "R" : "L"}`, kind: kinds[i], w: [110, 92, 66], sleeve: kinds[i] === "bark" ? null : { u: .9, f: 1.6 }, hand: { ang: i ? 184 : -4, side: i ? -1 : 1, open: .28 + .16 * tw * Math.sin(t * 19 + i * 1.7), S: 390, claw: .5 } }), L = arm(0), R = arm(1);
+  const T = [[215, y + 150], [865, y + 150]].map(([a, b], i) => [a + j(i)[0], b + j(i)[1]]), arm = (i) => K2.arm({ from: [i ? 1230 : -150, 620], to: T[i], bend: i ? -1 : 1, l1: 440, l2: 440, k: 560, t, owner: `inside.${i ? "R" : "L"}`, kind: kinds[i], w: [110, 92, 66], sleeve: null, hand: { ang: i ? 184 : -4, side: i ? -1 : 1, open: .28 + .16 * tw * Math.sin(t * 19 + i * 1.7), S: 390, claw: .5 } }), L = arm(0), R = arm(1);
   return push(S.win({ t, shut: 1, crack: .7 }).back, 1.6, [540, 300]) + F.back + F.front + K2.table({ t, y0: 800, y1: 2000, y2: 2100, in0: 190, in1: 190, lit: [300, 1000], seed: 6 }) + K2.contact(540, y + 270, 420, .35) + L.under + R.under + K2.vine({ t, w: 38, pts: [[-80, y + 220], [160, y + 60], [350, y - 10], [540, y - 24 + 9 * Math.sin(t * 13) * tw], [730, y - 10], [920, y + 60], [1160, y + 230]], knots: shown.map((q, i) => [[.17, .335, .5, .665, .83][i], op[q], false]) }) + L.thumb + R.thumb + (glow ? K2.halo(540, 260, 900, glow, E.ember) : "");
 }
 const splitAt = (t, c) => tk(t, [[c.knots19[0] - .1, .62], [c.knots19[1] - .05, .45], [c.knots19[2], .3], [c.drop20, .1], [c.tick21[0], .02], [c.tick21[1], -.1], [c.tick21[2], -.22], [c.dark23, -.75]]);
@@ -77,7 +77,7 @@ const SH = {
   },
   23(t, x) {
     const c = x.cue, k3 = [0, 0, 0], y = 1250, z = K2.halo, dk = 1 - st(t, c.dark23, c.dark23 + .12), W = S.win({ t, shut: 1, crack: dk }), bark = K2.BARK(), T = [[180, y + 130], [900, y + 130]], A = (i) => K2.arm({ from: [i ? 1230 : -150, 800], to: [T[i][0] + 9 * Math.sin(t * 19 + i), T[i][1] + 10 * Math.sin(t * 17 + i)], bend: i ? -1 : 1, l1: 420, l2: 420, k: 560, t, owner: `inside.${i ? "R" : "L"}`, kind: "bark", w: [110, 92, 66], hand: { ang: i ? 176 : 4, side: i ? -1 : 1, open: .3 + .12 * Math.sin(t * 19 + i * 1.7), S: 420, claw: .6 } }), L = A(0), R = A(1); void bark;
-    const F = K2.inside({ x: 590, y: 560, k: 520, t, yaw: 0, pitch: 14, split: -.75, open: 1, hot: 1, look: [0, 1] });
+    const F = K2.inside({ x: 590, y: 695, k: 440, t, yaw: 0, pitch: 14, split: -.75, open: 1, hot: 1, look: [0, 1] });
     return push(W.back + F.back + F.front + K2.table({ t, y0: 1080, y1: 2010, y2: 2100, in0: 190, in1: 190, lit: [540, 1100] }) + L.under + R.under + K2.vine({ t, w: 46, pts: [[-80, y + 220], [160, y + 60], [350, y - 10], [540, y - 24], [730, y - 10], [920, y + 60], [1160, y + 230]], knots: [[.33, k3[0]], [.5, k3[1], true], [.67, k3[2]]] }) + L.thumb + R.thumb + z(590, 500, 900, .22, E.ember) + S.night(540, 1000, 640, 1300, .45), slow(x, 1, 1.09), [540, 1100]);
   },
 };

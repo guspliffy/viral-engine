@@ -30,6 +30,6 @@ for i, p in P.items():
         t0 = q((W[first-1][1] + W[first-1][2]) / 2, W[first][1] + .12) if first else 0; last = first + n - 1; t1 = q(W[last][2] - .12, W[last+1][1] + .12) if last + 1 < len(W) else len(a) / r; t0 += skip
         a = a[int(t0 * r):int(t1 * r)].copy(); f = int(.01 * r); a[:f] *= np.linspace(0, 1, f); a[-f:] *= np.linspace(1, 0, f); W = [[x, round(max(0, s - t0), 3), round(min(t1, z) - t0, 3)] for x, s, z in W[first:last+1]]; print(i, take, round(t0, 2), round(t1, 2), [x[0] for x in W])
     for z in range(len(W)):                                                   # the recogniser writes the name as three words
-        if W[z][0].lower().startswith("kuru"): W[z:z+3] = [["Curupira", W[z][1], W[z+2][2]]]; break
+        if W[z][0].lower().startswith("kuru") and z + 2 < len(W) and W[z+1][0].lower().startswith("p"): W[z:z+3] = [["Curupira", W[z][1], W[z+2][2]]]; break
     a = a / max(1, np.abs(a).max()) * 28000
     o = wave.open(f"{OUT}/{i}.wav", "wb"); o.setnchannels(1); o.setsampwidth(2); o.setframerate(r); o.writeframes(a.astype(np.int16).tobytes()); o.close(); json.dump(W, open(f"{OUT}/{i}.words.json", "w"))

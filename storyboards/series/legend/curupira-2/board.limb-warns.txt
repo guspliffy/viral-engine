@@ -50,3 +50,4 @@ intended S29 FOOT_UP hunter.R seen from behind or in a run, the sole is turned; 
 intended S30 LEGLESS inside the beast has its own drawn legs, or the picture ends at the waist behind Nina; looked at enlarged
 intended S31 FOOT_UP nina.L seen from behind or in a run, the sole is turned; feet below the picture or right in the enlarged look
 intended S22 ARM_SHORT nina.R both arms are up at the bolt and bent toward us; joined at shoulder and wrist, looked at enlarged
+intended S23 LEGLESS inside he sits behind the table, the table top covers him from the chest down; looked at enlarged
