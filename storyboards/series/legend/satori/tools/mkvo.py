@@ -2,7 +2,7 @@
 # picks -> /mnt/.../vo/Lxx.wav + words.json. A short line inside a longer take is cut out at the pauses round it. python3 mkvo.py <folder with the takes>
 import json, os, sys, wave
 import numpy as np
-H = os.path.dirname(os.path.abspath(__file__)) + "/.."; SRC = sys.argv[1]; OUT = "/mnt/project-files/videos/folklore-legend/rumpelstiltskin/vo"; os.makedirs(OUT, exist_ok=True)
+H = os.path.dirname(os.path.abspath(__file__)) + "/.."; SRC = sys.argv[1]; OUT = "/mnt/project-files/videos/folklore-legend/satori/vo"; os.makedirs(OUT, exist_ok=True)
 P = json.load(open(H + "/picks.json")); T = {l[0]: l for l in json.load(open(H + "/lines.json"))["lines"]}
 for i, p in P.items():
     if i[0] != "L": continue
