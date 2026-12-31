@@ -176,7 +176,7 @@ at("chest-lid", Q.turn38 - 0.1, -17, 0.4, { r: 1.2 }); at("coin-wood", Q.turn38 
 // ==== 39: the big door; straw up to the ceiling; he whistles
 air(S(39), DUR, -46); bus_("re", () => on("fx:whistle-door", Q.whistle39, -20, 1.8, { fi: 0.01, fo: 0.2, p: 0.2 })); at("bs-latch", Q.open39 - 0.08, -15, 0.4, { take: 1 }); on("wood-door-creak", Q.open39, -15, 1.7, { take: 1, r: 0.72, fi: 0.03, fo: 0.4 }); BOOT(S(39, 0.7), -20, 2); BOOT(S(39, 1.25), -20, 3); STRAW(S(39, 0.9), -20, 1.0, 0, { p: 0.2 }); STRAW(S(39, 1.35), -24, 0.6, 1, { p: -0.3 });
 // ==== 40: her knees in the straw. 41: one stalk slides down. 42: both arms to the elbows
-at("sack-thump", Q.kneel40 + 0.15, -19, 0.4, { take: 1, r: 1.1 }); on("run-wet-grass", Q.kneel40 + 0.12, -23, 0.5, { fi: 0.02 }); STRAW(Q.kneel40 + 0.15, -20, 0.7, 1); on("bb-breath", VE("L37") + 0.1, -27, 0.5, { take: 2, fi: 0.05, fo: 0.2 });
+at("door-slam", S(40, 0.5), -17, 1.0, { r: 0.85, p: -0.4 }); BOOT(VE("L35") - 0.85, -23, 1); BOOT(VE("L35") - 0.3, -21, 2); at("sack-thump", Q.kneel40 + 0.15, -19, 0.4, { take: 1, r: 1.1 }); on("run-wet-grass", Q.kneel40 + 0.12, -23, 0.5, { fi: 0.02 }); STRAW(Q.kneel40 + 0.15, -20, 0.7, 1); on("bb-breath", VE("L37") + 0.1, -27, 0.5, { take: 2, fi: 0.05, fo: 0.2 });
 on("dry-rustle", Q.slide41, -21, 0.7, { take: 1, r: 1.3, pre: "highpass=f=700,", fi: 0.03, fo: 0.3 }); TICK(Q.slide41 + 0.05, -25, 1);
 { let t = Q.dig42 - 0.08, i = 0; while (t < S(43) - 0.1) { STRAW(t, -11 - (i % 2), Math.min(0.42, S(43) - t), i, { fi: 0.02, p: i % 2 ? 0.3 : -0.3 }); t += 0.27; i++; } } on("breath-panic", S(42), -21, S(43) - S(42), { take: 1, fi: 0.05, fo: 0.05 });
 // ==== 43 = 1: a thumb on a cheek; the child laughs; the key turns, once; the wheel stands still

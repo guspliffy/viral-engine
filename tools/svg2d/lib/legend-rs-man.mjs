@@ -35,6 +35,8 @@ function fibres(n) {   // [ [[a, y], ..], width, seed ]
   FL.set(n, R); return R;
 }
 const xy = (L) => L.map((p) => [p[0], p[1]]);
+// the name is what holds him together: when it is asked for, a few strands spring out of the winding and lie down again
+export function loosen(cx, cy, r, t, t0, seed = 1, n = 9) { const d = t - t0; if (d <= 0 || d > 1.5) return ""; const S = STRAW(), k = Math.min(1, d / .07) * (1 + .35 * Math.exp(-d * 9) * Math.sin(d * 60)) * (1 - Math.max(0, Math.min(1, (d - .75) / .7))); let s = ""; for (let i = 0; i < n; i++) { const a = -Math.PI * (.06 + .88 * (i + .5 * hash(seed + i)) / n), l = r * (.45 + .4 * hash(seed + i * 3)) * k, b = a + (hash(seed + i * 5) - .5) * 1.6, p = [cx + Math.cos(a) * r * .84, cy + Math.sin(a) * r * .98], q = [p[0] + Math.cos(a) * l * .6, p[1] + Math.sin(a) * l * .6], e = [q[0] + Math.cos(b) * l * .6, q[1] + Math.sin(b) * l * .6 + .12 * l]; s += br([p, q, e], r * .085, "#1a0f0a", 1, .35) + br([p, q, e], r * .05, S[4 + i % 2] ?? S[4], 1, .35); } return s; }
 export function face(o = {}) {
   const k = o.k ?? 300, t = o.t ?? 0, yaw = clamp(o.yaw ?? 0, -72, 72) * D, pit = clamp(o.pitch ?? 0, -30, 30) * D, rl = (o.roll ?? 0) * D, S = STRAW(), un = clamp(o.un ?? 0), smile = o.smile ?? 1, tk = clamp(o.talk ?? 0), lw = Math.max(3, .016 * k), n = o.det ?? Math.round(clamp(k * .95, 90, 560)), lt = o.lit ?? [.5, -.7], look = o.look ?? [0, 0];
   const cr = Math.cos(rl), sr = Math.sin(rl), jaw = .1 * tk + .34 * ss(clamp((un - .12) / .5)), Y = (y, w = 1) => y + jaw * w * sm(.24, .4, y), scr = (X, y) => [o.x + (X * cr - y * sr) * k, o.y + (X * sr + y * cr) * k];
