@@ -1,0 +1,628 @@
+{
+ "_about": "voice run 1: L<take><line>; 5-9 = the line inside a longer sentence; M = the baker as grandpa",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "G": {
+   "cast": "grandma"
+  },
+  "E": {
+   "cast": "girl"
+  },
+  "A": {
+   "cast": "little-boy"
+  },
+  "B": {
+   "cast": "father",
+   "_note": "about 45, tired; grandpa if he sounds too young"
+  },
+  "B2": {
+   "cast": "grandpa"
+  }
+ },
+ "say": {
+  "L110": "Ay-lin only wanted to be sure Grandma wasn't there.",
+  "L210": "Ay-lin only wanted to be sure Grandma wasn't there.",
+  "L310": "Ay-lin only wanted to be sure Grandma wasn't there.",
+  "L119": "And Ay-lin had never asked for her real one.",
+  "L219": "And Ay-lin had never asked for her real one.",
+  "L319": "And Ay-lin had never asked for her real one."
+ },
+ "lines": [
+  [
+   "L101",
+   "G",
+   "Come in, child. We kept your seat.",
+   ""
+  ],
+  [
+   "L201",
+   "G",
+   "Come in, child. We kept your seat.",
+   ""
+  ],
+  [
+   "L301",
+   "G",
+   "Come in, child. We kept your seat.",
+   ""
+  ],
+  [
+   "L102",
+   "E",
+   "That's not my seat.",
+   ""
+  ],
+  [
+   "L202",
+   "E",
+   "That's not my seat.",
+   ""
+  ],
+  [
+   "L302",
+   "E",
+   "That's not my seat.",
+   ""
+  ],
+  [
+   "L103",
+   "G",
+   "Then whose is it, darling?",
+   ""
+  ],
+  [
+   "L203",
+   "G",
+   "Then whose is it, darling?",
+   ""
+  ],
+  [
+   "L303",
+   "G",
+   "Then whose is it, darling?",
+   ""
+  ],
+  [
+   "L104",
+   "E",
+   "Nobody's!",
+   ""
+  ],
+  [
+   "L204",
+   "E",
+   "Nobody's!",
+   ""
+  ],
+  [
+   "L304",
+   "E",
+   "Nobody's!",
+   ""
+  ],
+  [
+   "L105",
+   "G",
+   "Nobody isn't a name.",
+   ""
+  ],
+  [
+   "L205",
+   "G",
+   "Nobody isn't a name.",
+   ""
+  ],
+  [
+   "L305",
+   "G",
+   "Nobody isn't a name.",
+   ""
+  ],
+  [
+   "L106",
+   "G",
+   "Every seat must be filled tonight. Say a name, or it takes you.",
+   ""
+  ],
+  [
+   "L206",
+   "G",
+   "Every seat must be filled tonight. Say a name, or it takes you.",
+   ""
+  ],
+  [
+   "L306",
+   "G",
+   "Every seat must be filled tonight. Say a name, or it takes you.",
+   ""
+  ],
+  [
+   "L107",
+   "E",
+   "But... you're at home, Grandma. Asleep, next to my brother.",
+   ""
+  ],
+  [
+   "L207",
+   "E",
+   "But... you're at home, Grandma. Asleep, next to my brother.",
+   ""
+  ],
+  [
+   "L307",
+   "E",
+   "But... you're at home, Grandma. Asleep, next to my brother.",
+   ""
+  ],
+  [
+   "L108",
+   "G",
+   "Tonight, yes. In here, it's already next year.",
+   ""
+  ],
+  [
+   "L208",
+   "G",
+   "Tonight, yes. In here, it's already next year.",
+   ""
+  ],
+  [
+   "L308",
+   "G",
+   "Tonight, yes. In here, it's already next year.",
+   ""
+  ],
+  [
+   "L109",
+   "N",
+   "On New Year's night in Sweden, the church fills up. Whoever has a name on a bench dies in the new year.",
+   ""
+  ],
+  [
+   "L209",
+   "N",
+   "On New Year's night in Sweden, the church fills up. Whoever has a name on a bench dies in the new year.",
+   ""
+  ],
+  [
+   "L309",
+   "N",
+   "On New Year's night in Sweden, the church fills up. Whoever has a name on a bench dies in the new year.",
+   ""
+  ],
+  [
+   "L110",
+   "N",
+   "Elin only wanted to be sure Grandma wasn't there.",
+   ""
+  ],
+  [
+   "L210",
+   "N",
+   "Elin only wanted to be sure Grandma wasn't there.",
+   ""
+  ],
+  [
+   "L310",
+   "N",
+   "Elin only wanted to be sure Grandma wasn't there.",
+   ""
+  ],
+  [
+   "L111",
+   "E",
+   "Baker? Who named you?",
+   ""
+  ],
+  [
+   "L211",
+   "E",
+   "Baker? Who named you?",
+   ""
+  ],
+  [
+   "L311",
+   "E",
+   "Baker? Who named you?",
+   ""
+  ],
+  [
+   "L112",
+   "B",
+   "My wife was here before you.",
+   ""
+  ],
+  [
+   "L212",
+   "B",
+   "My wife was here before you.",
+   ""
+  ],
+  [
+   "L312",
+   "B",
+   "My wife was here before you.",
+   ""
+  ],
+  [
+   "L113",
+   "G",
+   "She didn't mean to. But a name is a name.",
+   ""
+  ],
+  [
+   "L213",
+   "G",
+   "She didn't mean to. But a name is a name.",
+   ""
+  ],
+  [
+   "L313",
+   "G",
+   "She didn't mean to. But a name is a name.",
+   ""
+  ],
+  [
+   "L114",
+   "E",
+   "Then old Nils, the bell ringer!",
+   ""
+  ],
+  [
+   "L214",
+   "E",
+   "Then old Nils, the bell ringer!",
+   ""
+  ],
+  [
+   "L314",
+   "E",
+   "Then old Nils, the bell ringer!",
+   ""
+  ],
+  [
+   "L115",
+   "G",
+   "He died last spring, darling. Nobody dies twice.",
+   ""
+  ],
+  [
+   "L215",
+   "G",
+   "He died last spring, darling. Nobody dies twice.",
+   ""
+  ],
+  [
+   "L315",
+   "G",
+   "He died last spring, darling. Nobody dies twice.",
+   ""
+  ],
+  [
+   "L116",
+   "G",
+   "There must be someone nobody would miss.",
+   ""
+  ],
+  [
+   "L216",
+   "G",
+   "There must be someone nobody would miss.",
+   ""
+  ],
+  [
+   "L316",
+   "G",
+   "There must be someone nobody would miss.",
+   ""
+  ],
+  [
+   "L117",
+   "E",
+   "You're in here already, Grandma. You take it!",
+   ""
+  ],
+  [
+   "L217",
+   "E",
+   "You're in here already, Grandma. You take it!",
+   ""
+  ],
+  [
+   "L317",
+   "E",
+   "You're in here already, Grandma. You take it!",
+   ""
+  ],
+  [
+   "L118",
+   "G",
+   "Grandma isn't a name, darling.",
+   ""
+  ],
+  [
+   "L218",
+   "G",
+   "Grandma isn't a name, darling.",
+   ""
+  ],
+  [
+   "L318",
+   "G",
+   "Grandma isn't a name, darling.",
+   ""
+  ],
+  [
+   "L119",
+   "N",
+   "And Elin had never asked for her real one.",
+   ""
+  ],
+  [
+   "L219",
+   "N",
+   "And Elin had never asked for her real one.",
+   ""
+  ],
+  [
+   "L319",
+   "N",
+   "And Elin had never asked for her real one.",
+   ""
+  ],
+  [
+   "L120",
+   "E",
+   "Alma! Your name is Alma!",
+   ""
+  ],
+  [
+   "L220",
+   "E",
+   "Alma! Your name is Alma!",
+   ""
+  ],
+  [
+   "L320",
+   "E",
+   "Alma! Your name is Alma!",
+   ""
+  ],
+  [
+   "L121",
+   "G",
+   "Clever child. I'll move over.",
+   ""
+  ],
+  [
+   "L221",
+   "G",
+   "Clever child. I'll move over.",
+   ""
+  ],
+  [
+   "L321",
+   "G",
+   "Clever child. I'll move over.",
+   ""
+  ],
+  [
+   "L122",
+   "G",
+   "And who sits in mine?",
+   ""
+  ],
+  [
+   "L222",
+   "G",
+   "And who sits in mine?",
+   ""
+  ],
+  [
+   "L322",
+   "G",
+   "And who sits in mine?",
+   ""
+  ],
+  [
+   "L124",
+   "G",
+   "A name is a name, child. We kept your seat.",
+   ""
+  ],
+  [
+   "L224",
+   "G",
+   "A name is a name, child. We kept your seat.",
+   ""
+  ],
+  [
+   "L324",
+   "G",
+   "A name is a name, child. We kept your seat.",
+   ""
+  ],
+  [
+   "L410",
+   "N",
+   "Elin only wanted to be sure Grandma wasn't there.",
+   ""
+  ],
+  [
+   "L419",
+   "N",
+   "And Elin had never asked for her real one.",
+   ""
+  ],
+  [
+   "L501",
+   "G",
+   "Look who's here. Come in, child. We kept your seat.",
+   ""
+  ],
+  [
+   "L601",
+   "G",
+   "Look who's here. Come in, child. We kept your seat.",
+   ""
+  ],
+  [
+   "L504",
+   "E",
+   "Nobody's! It's nobody's! Nobody's!",
+   ""
+  ],
+  [
+   "L604",
+   "E",
+   "Nobody's! It's nobody's! Nobody's!",
+   ""
+  ],
+  [
+   "L704",
+   "E",
+   "No! Nobody's!",
+   ""
+  ],
+  [
+   "L804",
+   "E",
+   "No! Nobody's!",
+   ""
+  ],
+  [
+   "L505",
+   "G",
+   "No, no. Nobody isn't a name. You know that.",
+   ""
+  ],
+  [
+   "L605",
+   "G",
+   "No, no. Nobody isn't a name. You know that.",
+   ""
+  ],
+  [
+   "L511",
+   "E",
+   "Baker? Who named you? Tell me, please.",
+   ""
+  ],
+  [
+   "L611",
+   "E",
+   "Baker? Who named you? Tell me, please.",
+   ""
+  ],
+  [
+   "L518",
+   "G",
+   "Oh no, no. Grandma isn't a name, darling. It isn't.",
+   ""
+  ],
+  [
+   "L618",
+   "G",
+   "Oh no, no. Grandma isn't a name, darling. It isn't.",
+   ""
+  ],
+  [
+   "L520",
+   "E",
+   "That's it! Alma! Your name is Alma! I found it!",
+   ""
+  ],
+  [
+   "L620",
+   "E",
+   "That's it! Alma! Your name is Alma! I found it!",
+   ""
+  ],
+  [
+   "L720",
+   "E",
+   "It's Alma! Alma! Your name is Alma!",
+   ""
+  ],
+  [
+   "L820",
+   "E",
+   "It's Alma! Alma! Your name is Alma!",
+   ""
+  ],
+  [
+   "L522",
+   "G",
+   "There. And who sits in mine? Hm?",
+   ""
+  ],
+  [
+   "L622",
+   "G",
+   "There. And who sits in mine? Hm?",
+   ""
+  ],
+  [
+   "L503",
+   "G",
+   "No? Then whose is it, darling?",
+   ""
+  ],
+  [
+   "L603",
+   "G",
+   "No? Then whose is it, darling?",
+   ""
+  ],
+  [
+   "L423",
+   "A",
+   "Ay-lin? Where are you? Ay-lin? I'm cold.",
+   ""
+  ],
+  [
+   "L723",
+   "A",
+   "Ay-lin? Where are you? Ay-lin? I'm cold.",
+   ""
+  ],
+  [
+   "L523",
+   "A",
+   "I woke up and you were gone. Ay-lin?",
+   ""
+  ],
+  [
+   "L823",
+   "A",
+   "I woke up and you were gone. Ay-lin?",
+   ""
+  ],
+  [
+   "L623",
+   "A",
+   "It's so dark in here. Ay-lin? Are you there?",
+   ""
+  ],
+  [
+   "L923",
+   "A",
+   "It's so dark in here. Ay-lin? Are you there?",
+   ""
+  ],
+  [
+   "M112",
+   "B2",
+   "My wife was here before you.",
+   ""
+  ],
+  [
+   "M212",
+   "B2",
+   "My wife was here before you.",
+   ""
+  ]
+ ]
+}
