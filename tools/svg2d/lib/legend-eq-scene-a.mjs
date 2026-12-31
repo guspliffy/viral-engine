@@ -106,7 +106,7 @@ function s13(t, x) {
     const G = girl({ x: X, y: Y, k, dir: .4, t, head: { yaw: lerp(8, 56, s), look: [lerp(-.3, .9, go(t, x.cue.seen13 - .1, .15)), -.1], expr: { from: "sweet", to: "joy", u: j } } });
     return mv(x, [540, 960, 1.0], [570, 930, 1.08], bg(S.shore({ view: "A", t }), [600, 820, 1.2], { blur: 4 }) + U.all + G.all);
   }
-  const u = x.fu, G = girl({ x: 330, y: 1400, k: 330, back: true, dir: .2, t, legs: false, head: { yaw: 172 } }), U = uncle({ x: 860, y: 1250, k: 360, back: true, dir: -.2, pose: false, t, armL: { x: 676, y: 1068, pose: "point", ang: 172, elbow: [560, 1420] }, armR: null, head: { yaw: -150, talk: tk } });
+  const u = x.fu, G = girl({ x: 330, y: 1400, k: 330, back: true, dir: .2, t, legs: false, head: { yaw: 172 } }), U = uncle({ x: 860, y: 1250, k: 360, back: true, dir: -.2, pose: false, t, armL: { x: 676, y: 1068, pose: "point", ang: 172, elbow: [560, 1420], flip: true }, armR: null, head: { yaw: -150, talk: tk } });
   return mv(x, [540, 960, 1.0], [540, 920, 1.1], S.shore({ view: "D", t, mist: 1 }) + backOut(t, 560, 912 + 20 * u, .5 + .1 * u, .55 - .3 * u) + G.all + U.all);
 }
 // the long dark back in the mist, a wave before it

@@ -77,7 +77,7 @@ export function castOf(o) {
   if (who === "girl") return { ...wm, who, smooth: 1, G: GI, tones: skin("skGi"), wing: .3, lashes: [[4, .08, -.004]], browC: mix(M.hairGiS, INK, .1), browW: .8, teeth: .04, hair: (e) => childHair(e, o), iris: M.irisGi, marks: (e) => freckles(e, .3) };
   if (who === "mama") return { ...wm, who, smooth: 1, G: MA, tones: skin("skMa"), wing: .5, lashes: [[5, .1, -.005], [4, .09, -.012]], browC: mix(M.hairMaS, INK, .2), browW: 1, teeth: .042, ear: 0, hair: (e) => kerchief(e, o), iris: M.irisMa, marks: (e, W) => lines(.35)(e, W) };
   const b = who === "bro" ? BRO[o.v ?? 0] : { col: "hairUn", beard: 1 };
-  return { who, A: 0, G: UN, old: who === "bro" ? .1 : .34, sk: 0, smooth: 1, tones: skin("skUn"), ear: o.hat ? 0 : .9, hollow: .1, browA: .4, browC: mix(M[b.col + "S"], INK, .25), browW: 1, iris: M.irisUn, marks: lines(who === "bro" ? .4 : .9), smallK: 100, hair: (e) => { const h = shortHair(e, { col: b.col }), q = b.beard ? beard(e, { col: b.col }) : ""; h.top = q + (h.top ?? ""); if (o.hat) h.top += hatOn(e); return h; } };
+  return { who, A: 0, G: UN, old: who === "bro" ? .1 : .34, sk: 0, smooth: 1, tones: skin("skUn"), ear: 0, hollow: .1, browA: .4, browC: mix(M[b.col + "S"], INK, .25), browW: 1, iris: M.irisUn, marks: lines(who === "bro" ? .4 : .9), smallK: 100, hair: (e) => { const h = shortHair(e, { col: b.col }), q = b.beard ? beard(e, { col: b.col }) : ""; h.top = q + (h.top ?? ""); if (o.hat) h.top += hatOn(e); return h; } };
 }
 export const skinOf = (who) => castOf({ who }).tones;
 export function head(o) { return BH.head({ seed: { girl: 3, uncle: 5, mama: 7 }[o.who] ?? 11 + (o.v ?? 0), ...o, cast: castOf(o), X: expression(o.expr ?? (o.who === "girl" ? "sweet" : o.who === "mama" ? "calm" : "kind")) }); }
