@@ -1,0 +1,751 @@
+{
+ "_about": "voice run 1: L<take><line>; 5-8 = the short line inside a longer sentence, cut out by mkvo.py",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "I": {
+   "cast": "father"
+  },
+  "O": {
+   "cast": "father"
+  },
+  "G": {
+   "cast": "little-girl"
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "O",
+   "Nina? Come out to me, darling.",
+   ""
+  ],
+  [
+   "L201",
+   "O",
+   "Nina? Come out to me, darling.",
+   ""
+  ],
+  [
+   "L301",
+   "O",
+   "Nina? Come out to me, darling.",
+   ""
+  ],
+  [
+   "L102",
+   "I",
+   "Don't answer. That's not your papa.",
+   ""
+  ],
+  [
+   "L202",
+   "I",
+   "Don't answer. That's not your papa.",
+   ""
+  ],
+  [
+   "L302",
+   "I",
+   "Don't answer. That's not your papa.",
+   ""
+  ],
+  [
+   "L103",
+   "O",
+   "Nina, that's a Koo-roo-PEE-rah. Look at his feet.",
+   ""
+  ],
+  [
+   "L203",
+   "O",
+   "Nina, that's a Koo-roo-PEE-rah. Look at his feet.",
+   ""
+  ],
+  [
+   "L303",
+   "O",
+   "Nina, that's a Koo-roo-PEE-rah. Look at his feet.",
+   ""
+  ],
+  [
+   "L104",
+   "I",
+   "The one out there is a Koo-roo-PEE-rah, darling.",
+   ""
+  ],
+  [
+   "L204",
+   "I",
+   "The one out there is a Koo-roo-PEE-rah, darling.",
+   ""
+  ],
+  [
+   "L304",
+   "I",
+   "The one out there is a Koo-roo-PEE-rah, darling.",
+   ""
+  ],
+  [
+   "L105",
+   "N",
+   "It takes children, in the voice of somebody they love. But its feet are on backwards.",
+   ""
+  ],
+  [
+   "L205",
+   "N",
+   "It takes children, in the voice of somebody they love. But its feet are on backwards.",
+   ""
+  ],
+  [
+   "L305",
+   "N",
+   "It takes children, in the voice of somebody they love. But its feet are on backwards.",
+   ""
+  ],
+  [
+   "L106",
+   "G",
+   "Papa, where's your shirt?",
+   ""
+  ],
+  [
+   "L206",
+   "G",
+   "Papa, where's your shirt?",
+   ""
+  ],
+  [
+   "L306",
+   "G",
+   "Papa, where's your shirt?",
+   ""
+  ],
+  [
+   "L107",
+   "I",
+   "The one out there is wearing it.",
+   ""
+  ],
+  [
+   "L207",
+   "I",
+   "The one out there is wearing it.",
+   ""
+  ],
+  [
+   "L307",
+   "I",
+   "The one out there is wearing it.",
+   ""
+  ],
+  [
+   "L108",
+   "I",
+   "It can't take you. Not unless you give it your hand.",
+   ""
+  ],
+  [
+   "L208",
+   "I",
+   "It can't take you. Not unless you give it your hand.",
+   ""
+  ],
+  [
+   "L308",
+   "I",
+   "It can't take you. Not unless you give it your hand.",
+   ""
+  ],
+  [
+   "L109",
+   "O",
+   "Then don't give him yours, Nina.",
+   ""
+  ],
+  [
+   "L209",
+   "O",
+   "Then don't give him yours, Nina.",
+   ""
+  ],
+  [
+   "L309",
+   "O",
+   "Then don't give him yours, Nina.",
+   ""
+  ],
+  [
+   "L110",
+   "G",
+   "Papa... why do your footprints go outside?",
+   ""
+  ],
+  [
+   "L210",
+   "G",
+   "Papa... why do your footprints go outside?",
+   ""
+  ],
+  [
+   "L310",
+   "G",
+   "Papa... why do your footprints go outside?",
+   ""
+  ],
+  [
+   "L111",
+   "I",
+   "I only came in.",
+   ""
+  ],
+  [
+   "L211",
+   "I",
+   "I only came in.",
+   ""
+  ],
+  [
+   "L311",
+   "I",
+   "I only came in.",
+   ""
+  ],
+  [
+   "L112",
+   "G",
+   "Show me your feet.",
+   ""
+  ],
+  [
+   "L212",
+   "G",
+   "Show me your feet.",
+   ""
+  ],
+  [
+   "L312",
+   "G",
+   "Show me your feet.",
+   ""
+  ],
+  [
+   "L113",
+   "I",
+   "Give me your hand first.",
+   ""
+  ],
+  [
+   "L213",
+   "I",
+   "Give me your hand first.",
+   ""
+  ],
+  [
+   "L313",
+   "I",
+   "Give me your hand first.",
+   ""
+  ],
+  [
+   "L114",
+   "G",
+   "Papa said... it can't leave a knot alone.",
+   ""
+  ],
+  [
+   "L214",
+   "G",
+   "Papa said... it can't leave a knot alone.",
+   ""
+  ],
+  [
+   "L314",
+   "G",
+   "Papa said... it can't leave a knot alone.",
+   ""
+  ],
+  [
+   "L115",
+   "N",
+   "Hunters in the Amazon carry a knotted vine. Her father had left his at home.",
+   ""
+  ],
+  [
+   "L215",
+   "N",
+   "Hunters in the Amazon carry a knotted vine. Her father had left his at home.",
+   ""
+  ],
+  [
+   "L315",
+   "N",
+   "Hunters in the Amazon carry a knotted vine. Her father had left his at home.",
+   ""
+  ],
+  [
+   "L116",
+   "G",
+   "Can you undo this for me?",
+   ""
+  ],
+  [
+   "L216",
+   "G",
+   "Can you undo this for me?",
+   ""
+  ],
+  [
+   "L316",
+   "G",
+   "Can you undo this for me?",
+   ""
+  ],
+  [
+   "L117",
+   "I",
+   "It's late, darling.",
+   ""
+  ],
+  [
+   "L217",
+   "I",
+   "It's late, darling.",
+   ""
+  ],
+  [
+   "L317",
+   "I",
+   "It's late, darling.",
+   ""
+  ],
+  [
+   "L118",
+   "N",
+   "But his fingers had already started. Nine knots. Six.",
+   ""
+  ],
+  [
+   "L218",
+   "N",
+   "But his fingers had already started. Nine knots. Six.",
+   ""
+  ],
+  [
+   "L318",
+   "N",
+   "But his fingers had already started. Nine knots. Six.",
+   ""
+  ],
+  [
+   "L119",
+   "I",
+   "Where are you going, Nina?",
+   ""
+  ],
+  [
+   "L219",
+   "I",
+   "Where are you going, Nina?",
+   ""
+  ],
+  [
+   "L319",
+   "I",
+   "Where are you going, Nina?",
+   ""
+  ],
+  [
+   "L120",
+   "G",
+   "To get you more knots.",
+   ""
+  ],
+  [
+   "L220",
+   "G",
+   "To get you more knots.",
+   ""
+  ],
+  [
+   "L320",
+   "G",
+   "To get you more knots.",
+   ""
+  ],
+  [
+   "L122",
+   "O",
+   "Run, Nina! Run to me!",
+   ""
+  ],
+  [
+   "L222",
+   "O",
+   "Run, Nina! Run to me!",
+   ""
+  ],
+  [
+   "L322",
+   "O",
+   "Run, Nina! Run to me!",
+   ""
+  ],
+  [
+   "L123",
+   "G",
+   "Show me your feet!",
+   ""
+  ],
+  [
+   "L223",
+   "G",
+   "Show me your feet!",
+   ""
+  ],
+  [
+   "L323",
+   "G",
+   "Show me your feet!",
+   ""
+  ],
+  [
+   "L124",
+   "O",
+   "Come closer, and look.",
+   ""
+  ],
+  [
+   "L224",
+   "O",
+   "Come closer, and look.",
+   ""
+  ],
+  [
+   "L324",
+   "O",
+   "Come closer, and look.",
+   ""
+  ],
+  [
+   "L125",
+   "G",
+   "Papa!",
+   ""
+  ],
+  [
+   "L225",
+   "G",
+   "Papa!",
+   ""
+  ],
+  [
+   "L325",
+   "G",
+   "Papa!",
+   ""
+  ],
+  [
+   "L126",
+   "O",
+   "There. You gave me your hand.",
+   ""
+  ],
+  [
+   "L226",
+   "O",
+   "There. You gave me your hand.",
+   ""
+  ],
+  [
+   "L326",
+   "O",
+   "There. You gave me your hand.",
+   ""
+  ],
+  [
+   "L127",
+   "N",
+   "His footprints were backwards, too.",
+   ""
+  ],
+  [
+   "L227",
+   "N",
+   "His footprints were backwards, too.",
+   ""
+  ],
+  [
+   "L327",
+   "N",
+   "His footprints were backwards, too.",
+   ""
+  ],
+  [
+   "L128",
+   "I",
+   "I told you, darling. That's not your papa.",
+   ""
+  ],
+  [
+   "L228",
+   "I",
+   "I told you, darling. That's not your papa.",
+   ""
+  ],
+  [
+   "L328",
+   "I",
+   "I told you, darling. That's not your papa.",
+   ""
+  ],
+  [
+   "L129",
+   "N",
+   "They had killed her father first. One took his hat. One took his shirt. And neither of them had lied.",
+   ""
+  ],
+  [
+   "L229",
+   "N",
+   "They had killed her father first. One took his hat. One took his shirt. And neither of them had lied.",
+   ""
+  ],
+  [
+   "L329",
+   "N",
+   "They had killed her father first. One took his hat. One took his shirt. And neither of them had lied.",
+   ""
+  ],
+  [
+   "L501",
+   "O",
+   "Are you there, Nina? Come out to me, darling. Come.",
+   ""
+  ],
+  [
+   "L701",
+   "O",
+   "Are you there, Nina? Come out to me, darling. Come.",
+   ""
+  ],
+  [
+   "L509",
+   "O",
+   "Is that so? Then don't give him yours, Nina. Not yet.",
+   ""
+  ],
+  [
+   "L709",
+   "O",
+   "Is that so? Then don't give him yours, Nina. Not yet.",
+   ""
+  ],
+  [
+   "L511",
+   "I",
+   "It's nothing, darling. I only came in. That's all.",
+   ""
+  ],
+  [
+   "L711",
+   "I",
+   "It's nothing, darling. I only came in. That's all.",
+   ""
+  ],
+  [
+   "L512",
+   "G",
+   "Then show me. Show me your feet. Please.",
+   ""
+  ],
+  [
+   "L712",
+   "G",
+   "Then show me. Show me your feet. Please.",
+   ""
+  ],
+  [
+   "L513",
+   "I",
+   "Give me your hand first. Then we'll see.",
+   ""
+  ],
+  [
+   "L713",
+   "I",
+   "Give me your hand first. Then we'll see.",
+   ""
+  ],
+  [
+   "L613",
+   "I",
+   "Yes, darling. Give me your hand first.",
+   ""
+  ],
+  [
+   "L813",
+   "I",
+   "Yes, darling. Give me your hand first.",
+   ""
+  ],
+  [
+   "L516",
+   "G",
+   "Here, take it. Can you undo this for me? Please?",
+   ""
+  ],
+  [
+   "L716",
+   "G",
+   "Here, take it. Can you undo this for me? Please?",
+   ""
+  ],
+  [
+   "L517",
+   "I",
+   "Not now. It's late, darling. Go to bed.",
+   ""
+  ],
+  [
+   "L717",
+   "I",
+   "Not now. It's late, darling. Go to bed.",
+   ""
+  ],
+  [
+   "L519",
+   "I",
+   "What are you doing? Where are you going, Nina? Nina?",
+   ""
+  ],
+  [
+   "L719",
+   "I",
+   "What are you doing? Where are you going, Nina? Nina?",
+   ""
+  ],
+  [
+   "L520",
+   "G",
+   "I'm going out. To get you more knots. Wait here.",
+   ""
+  ],
+  [
+   "L720",
+   "G",
+   "I'm going out. To get you more knots. Wait here.",
+   ""
+  ],
+  [
+   "L521",
+   "N",
+   "Nine knots. Six. Three. And then none.",
+   ""
+  ],
+  [
+   "L721",
+   "N",
+   "Nine knots. Six. Three. And then none.",
+   ""
+  ],
+  [
+   "L621",
+   "N",
+   "Only three were left. Three. Then two.",
+   ""
+  ],
+  [
+   "L821",
+   "N",
+   "Only three were left. Three. Then two.",
+   ""
+  ],
+  [
+   "L522",
+   "O",
+   "Quick! Run, Nina! Run to me! Run!",
+   ""
+  ],
+  [
+   "L722",
+   "O",
+   "Quick! Run, Nina! Run to me! Run!",
+   ""
+  ],
+  [
+   "L523",
+   "G",
+   "Stop! Show me your feet! Show me!",
+   ""
+  ],
+  [
+   "L723",
+   "G",
+   "Stop! Show me your feet! Show me!",
+   ""
+  ],
+  [
+   "L524",
+   "O",
+   "I can't hear you. Come closer, and look. Come.",
+   ""
+  ],
+  [
+   "L724",
+   "O",
+   "I can't hear you. Come closer, and look. Come.",
+   ""
+  ],
+  [
+   "L525",
+   "G",
+   "Help! Papa! Papa, help me!",
+   ""
+  ],
+  [
+   "L725",
+   "G",
+   "Help! Papa! Papa, help me!",
+   ""
+  ],
+  [
+   "L625",
+   "G",
+   "Papa! Papa! He's coming!",
+   ""
+  ],
+  [
+   "L825",
+   "G",
+   "Papa! Papa! He's coming!",
+   ""
+  ],
+  [
+   "L526",
+   "O",
+   "Yes. There. You gave me your hand. Good girl.",
+   ""
+  ],
+  [
+   "L726",
+   "O",
+   "Yes. There. You gave me your hand. Good girl.",
+   ""
+  ],
+  [
+   "L527",
+   "N",
+   "She saw it now. His footprints were backwards, too.",
+   ""
+  ],
+  [
+   "L727",
+   "N",
+   "She saw it now. His footprints were backwards, too.",
+   ""
+  ]
+ ]
+}
