@@ -85,8 +85,8 @@ function s27(t, x) {
 // ---------- 28: the first picture again
 function s28(t, x) {
   const c = x.cue, tk = x.talk("L24", t), up = pat(t, ...c.pat28), p = 10 * clamp((t - c.ELIN28) / 1.15), op = go(t, x.t0 + .9, .35), M = [150, 1192];
-  const w = world(t, x, { head: (r, i) => ({ yaw: 20 * (hash(i * 3) - .5) }), earth: 2, names: [{ ...NAMES2[1], x: 1190 }], p, letters: p > 0 ? [{ s: "ELIN", ...BX, p, curl: p < 10 }] : [], freeA: 1.15, inga: { head: { yaw: -20, expr: "friendlyD" } }, lantern: [150, 1456, 1.02], breath: { a: .55 },
-    gran: { neck: 1, armL: patHand(742, 1376, up, { ang: 8 - 6 * up }), floor: 1376, left: { x: 985, y: 1402, ang: 14, elbow: [1050, 1175], ice: { sq: .84, up: [0, 0, 1, 1] } }, head: { yaw: -25, roll: -8 - 2 * go(t, c.pat28[0], .5), pitch: 4, look: [-.75, .25], expr: "loving", talk: tk, crack: { cheek: 1, eye: 1, hole: 1, end: 1 } } },
+  const w = world(t, x, { head: (r, i) => ({ yaw: 20 * (hash(i * 3) - .5) }), earth: 0, names: [{ ...NAMES2[1], x: 1190 }], p, letters: [{ s: "ALMA", x: 832, y: .28, size: 62, sy: .0044, p: 12 }, ...(p > 0 ? [{ s: "ELIN", ...BX, p, curl: p < 10 }] : [])], freeA: 1.15, inga: { head: { yaw: -20, expr: "friendlyD" } }, lantern: [150, 1456, 1.02], breath: { a: .55 },
+    gran: { neck: 1, armL: patHand(703, 1376, up, { ang: 8 - 6 * up }), floor: 1376, left: { x: 1180, y: 1420, ang: 4, elbow: [1190, 1175], ice: { sq: .84, up: [0, 0, 1, 1] } }, head: { yaw: -25, roll: -8 - 2 * go(t, c.pat28[0], .5), pitch: 4, look: [-.75, .25], expr: "loving", talk: tk, crack: { cheek: 1, eye: 1, hole: 1, end: 1 } } },
     elin: { x: 312, dir: .35, bare: true, armOver: 1, armL: { x: M[0] + 14, y: M[1], ang: 118, elbow: [246, 1236], pose: "fist", mitten: false }, armR: null, head: { yaw: 14, pitch: 14, look: [.35, .95], expr: op > .5 ? "looksDown" : "shutE" } }, boy: { x: 112, y: 968, k: 186, noBreath: 1, dir: .4, armL: null, armR: { x: M[0] - 22, y: M[1] + 26, ang: 200, elbow: [96, 1262], pose: "fist" }, head: { yaw: 22, pitch: -8, look: [.7, -.5], expr: "trusts" } } });
   return mv(x, [508, 935, 1.08], [516, 950, 1.13], w);
 }
