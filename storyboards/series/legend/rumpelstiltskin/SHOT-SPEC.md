@@ -31,7 +31,7 @@ STATE: necklace + ring on him 4-36, on the sill 37. Straw room night 1-10, day 1
 | 24 | 67.03-69.37 | A 67.03 | HE rises beside the mattress, slowly, cheek on the sheet, face to face |
 | 25 | 69.37-71.27 | A 69.37 | she tears her hand away, falls back over the baby, throws the blanket off, her hands search |
 | 26 | 71.27-74.00 | A 71.27, B 72.63 | she has the baby against her neck. HE sinks backwards under the bed, one finger still waves |
-| 27 | 74.00-78.27 | A 74.00, B 77.07 | THE KING throws himself into a chair, boots on the table, shows with his hand how small he was |
+| 27 | 74.00-78.27 | A 74.00, B 77.07 | THE KING drops into his chair behind the table, shows with his hand how small he was |
 | 28 | 78.27-81.67 | A 78.27, B 79.80 | HE jumps on one leg, arms far too long above his head; at each landing he pats the pillow of the small bed |
 | 29 | 81.67-83.27 | A 81.67 | SHE sets a jug down very carefully so that it doesn't clatter |
 | 30 | 83.27-86.07 | A 83.27, B 84.10 | THE KING slaps his thigh, wipes his eyes, and then the hand stays in the air: he looks at her |

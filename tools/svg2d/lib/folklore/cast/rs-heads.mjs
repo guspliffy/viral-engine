@@ -83,7 +83,7 @@ const wm = { woman: true, noSpot: true, ear: 1, sk: 0, A: 0, old: 0, smallK: 90 
 export function castOf(o) {
   const who = o.who ?? "she";
   if (who === "she") return { ...wm, who, smooth: 1, G: SHF, tones: skin("skSh"), wing: .56, lashes: [[5, .11, -.005], [4, .1, -.014]], browC: mix(M.hairShS, INK, .25), browW: 1, teeth: .042, hair: (e) => { const h = girlHair(e, o, "hairSh"); if (o.crown) { const c = crown(e, { y: -.36, h: .13 }); h.back = (h.back ?? "") + c.back; h.top = (h.top ?? "") + c.front; } return h; }, iris: M.irisS, marks: (e) => freckles(e, .55) };
-  if (who === "king") return { who, A: 0, G: KIF, old: .12, sk: 0, smooth: 1, tones: skin("skKi"), ear: 1, hollow: 0, browA: 0, browC: mix(M.hairKiS, INK, .3), browW: 1, iris: M.irisK, marks: dimples, smallK: 100, hair: (e) => { const h = tufts(e, {}), b = shortBeard(e); h.top = b + (h.top ?? ""); if (o.crown !== false) { const c = crown(e, { y: -.31, h: .19 }); h.back = c.back + (h.back ?? ""); h.top += c.front; } return h; } };
+  if (who === "king") return { who, A: 0, G: KIF, old: .12, sk: 0, smooth: 1, tones: skin("skKi"), ear: 0, hollow: 0, browA: 0, browC: mix(M.hairKiS, INK, .3), browW: 1, iris: M.irisK, marks: dimples, smallK: 100, hair: (e) => { const h = tufts(e, {}), b = shortBeard(e); h.top = b + (h.top ?? ""); if (o.crown !== false) { const c = crown(e, { y: -.31, h: .19 }); h.back = c.back + (h.back ?? ""); h.top += c.front; } return h; } };
   if (who === "baby") { const c = eeCast({ who: "baby" }); return { ...c, tones: skin("skBa"), iris: M.irisS, browC: mix(M.hairShS, M.skBa, .3), hair: (e) => (o.cap === false ? c.hair(e) : capHair(e, o)) }; }
   throw new Error(`rs-heads: nobody called ${who}`);
 }
