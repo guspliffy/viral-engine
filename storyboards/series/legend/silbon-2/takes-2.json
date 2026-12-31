@@ -1,0 +1,12 @@
+{
+ "_about": "voice run 2 (new opening, 30 Dec 2026): Rosa's new first line, five takes; 6 = with the old spelling of the name, 7 = with but",
+ "voices": { "R": { "cast": "girl" } },
+ "lines": [
+  ["L102", "R", "El Silbón sounds so far away.", ""],
+  ["L202", "R", "El Silbón sounds so far away.", ""],
+  ["L302", "R", "El Silbón sounds so far away!", ""],
+  ["L402", "R", "El Silbón sounds so far away!", ""],
+  ["L502", "R", "El Silbón sounds so far away...", ""],
+  ["L602", "R", "El Seel-bon sounds so far away.", ""]
+ ]
+}
