@@ -26,3 +26,4 @@ jobs:
       - run: node tools/svg2d/voices-missing-selftest.mjs
       - run: node tools/svg2d/gapcheck-selftest.mjs
       - run: node tools/svg2d/emptycheck-selftest.mjs
+      - run: node tools/svg2d/clipcheck-selftest.mjs
