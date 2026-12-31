@@ -92,7 +92,7 @@ function s9(t, x) {
   const tk = x.talk("L09", t);
   if (x.framing === "A") { const st = go(t, x.cue.step9, .4), M = man({ x: lerp(700, 760, st), y: 640, k: 420, dir: -.12, t, pose: false, head: { yaw: -20, look: thru(x.s, [.8, [-.5, .2]], [1.1, [-1, -.15]]), expr: "sweats", sweat: 1, blink: blinkAt(x.s, .6) }, armL: { x: lerp(330, 520, st), y: lerp(1210, 1680, st), pose: "rest", elbow: [lerp(430, 520, st), lerp(1400, 1250, st)], ang: lerp(60, 6, st) } }), W = hana({ x: 250, y: 860, k: 380, dir: -.1, t, pose: false, head: { yaw: -30, look: [-.8, 0], expr: "press" } }); return mv(x, [540, 960, 1.0], [580, 930, 1.08], back(t, [1600, 700, 1.4], {}, { blur: 4 }) + M.all + W.all + ember(100, 2000, 1000, .42, t)); }
   // what he sees: the way out, right behind its back
-  const cam = [980, 830, 1.7], room = bg(S.hut({ t, door: 1, shut: 1, tracks: 1, kettle: false }), cam), F = inDoor(t, 250, 1010, 300, { hump: [-.2, -.05], ears: { aim: [900, 1300], u: 1 }, face: { yaw: 12, look: [.7, .4], smile: .85, show: .16, talk: tk } });
+  const cam = [980, 830, 1.7], room = bg(S.hut({ t, door: 1, shut: 1, tracks: 1, kettle: false }), cam), F = inDoor(t, 250, 1010, 300, { legs: { L: [[100, 1355], [-100, 960], [0, 1600]], R: [[280, 1355], [484, 965 + 9 * Math.sin(t * 1.5)], [372, 1600]] }, hump: [-.2, -.05], ears: { aim: [900, 1300], u: 1 }, face: { yaw: 12, look: [.7, .4], smile: .85, show: .16, talk: tk } });
   return mv(x, [560, 960, 1.0], [680, 930, 1.16], room + S.snow(t, { n: 30, x0: 400, w: 700, y0: 200, h: 1300, size: 1.6, wind: -1.2, a: .8 }) + dark(700, 900, 900, .35) + F.all + ember(100, 2000, 900, .3, t));
 }
 // ---------- 10 + 11: they look at each other. behind them the door is empty

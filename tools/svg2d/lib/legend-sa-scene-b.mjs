@@ -22,7 +22,7 @@ function s14(t, x) {
   if (x.framing === "B") return mv(x, [540, 940, 1.0], [560, 1010, 1.12], mountains(t) + S.snow(t, { n: 90, size: 1.3, wind: -.9 }) + dark(560, 1000, 1100, .42));
   const u = go(t, x.cue.sit14 - .85, 1.1), h = go(t, x.cue.sit14, .45), cam = [760, 1010, 1.12], X = lerp(500, 640, u), Y = lerp(1010, 830, u), k = lerp(330, 250, u);
   const F = satori({ x: X, y: Y, k, t, legs: "squat", armL: { x: X - lerp(1.3, .52, h) * k, y: Y + 2.35 * k, elbow: [X - 1.62 * k, Y + .7 * k], pose: "floor", ang: lerp(20, -6, h) }, armR: { x: X + lerp(1.2, .52, h) * k, y: Y + 2.35 * k, elbow: [X + 1.62 * k, Y + .7 * k], pose: "floor", ang: lerp(-20, 6, h) }, ears: { aim: [200, 1200], u: 1 }, face: { yaw: lerp(-26, -10, h), look: [-.7, .15], smile: .85, show: .12, pitch: lerp(0, 8, pulse(x.s, 1.25, .8)) } });
-  return mv(x, [540, 960, 1.0], [550, 980, 1.08], bg(S.hut({ t, ...room }), cam) + dark(600, 950, 900, .3) + F.all + ember(320, 1600, 800, .3, t));
+  return mv(x, [540, 960, 1.0], [550, 980, 1.08], bg(S.hut({ t, ...room, hearth: false }), cam) + dark(600, 950, 900, .3) + F.all + S.hearth(430, 1850, 1.15, t, .8) + ember(430, 1850, 800, .3, t));
 }
 // ---------- 15: it looks from one to the other and waits
 function s15(t, x) {

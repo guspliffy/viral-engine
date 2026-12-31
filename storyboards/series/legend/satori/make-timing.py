@@ -48,7 +48,7 @@ S = [
  (38, "PLEASE", "bridge", 1.7, 0, [], [("A", 0)]),
  (39, "SNAP", "alone", 2.9, 0, [], [("A", 0)]),
  (40, "EMPTY", "alone", 2.3, 0, [], [("A", 0)]),
- (41, "EAR", "alone", 3.6, 1.5, [("L32", .85)], [("A", 0)])]
+ (41, "EAR", "alone", 3.6, 1.55, [("L32", .85)], [("A", 0)])]
 F = lambda t: round(round(t * 30) / 30, 4)
 lines = {l[0]: l for l in json.load(open(HERE + "/lines.json"))["lines"]}
 def take(i):   # -> dur, voiced runs, words (all relative to the take's start)
