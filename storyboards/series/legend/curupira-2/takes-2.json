@@ -1,0 +1,103 @@
+{
+"_about": "voice run 2: the name said as one word",
+"voices": {
+"N": {
+"cast": "narrator"
+},
+"I": {
+"cast": "father"
+},
+"O": {
+"cast": "father"
+},
+"G": {
+"cast": "little-girl"
+}
+},
+"lines": [
+[
+"L103",
+"O",
+"Nina, that's a Kurupeera. Look at his feet.",
+""
+],
+[
+"L104",
+"I",
+"The one out there is a Kurupeera, darling.",
+""
+],
+[
+"L203",
+"O",
+"Nina, that's a Curupira. Look at his feet.",
+""
+],
+[
+"L204",
+"I",
+"The one out there is a Curupira, darling.",
+""
+],
+[
+"L303",
+"O",
+"Nina, that's a Koorupeera. Look at his feet.",
+""
+],
+[
+"L304",
+"I",
+"The one out there is a Koorupeera, darling.",
+""
+],
+[
+"L403",
+"O",
+"Nina, that's a Kuru-peera. Look at his feet.",
+""
+],
+[
+"L404",
+"I",
+"The one out there is a Kuru-peera, darling.",
+""
+],
+[
+"L503",
+"O",
+"Nina, that's a Kurupeera. Look at his feet.",
+""
+],
+[
+"L504",
+"I",
+"The one out there is a Kurupeera, darling.",
+""
+],
+[
+"L603",
+"O",
+"Nina, that's a Curupira. Look at his feet.",
+""
+],
+[
+"L604",
+"I",
+"The one out there is a Curupira, darling.",
+""
+],
+[
+"L120",
+"G",
+"To get you more knots, Papa.",
+""
+],
+[
+"L220",
+"G",
+"To get you some more knots. Okay?",
+""
+]
+]
+}
