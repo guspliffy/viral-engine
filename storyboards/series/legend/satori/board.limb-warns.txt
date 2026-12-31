@@ -1,0 +1,66 @@
+intended S01 ARM_SHORT hana.L the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S01 ARM_SHORT hana.R the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S01 ARM_SHORT man.L the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S01 ARM_SHORT man.R the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S01 HAND_SIZE hana.R the hand is half hidden by the chestnut or is turned to its edge
+intended S01 LEG_RATIO man.L he sits cross-legged behind the hearth
+intended S01 LEG_RATIO man.R he sits cross-legged behind the hearth
+intended S03 ARM_SHORT hana.L the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S03 ARM_SHORT hana.R the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S04 ARM_SHORT man.L the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S05 ARM_SHORT man.L the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S05 ARM_SHORT man.R the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S05 WRIST_BEND man.R his hands grip her shoulders from behind
+intended S08 ARM_SHORT hana.L the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S08 ARM_SHORT hana.R the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S09 ARM_SHORT man.L the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S18 ARM_SHORT man.L the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S18 ARM_SHORT man.R the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S20 ARM_SHORT man.R the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S20 CROSS man.R he pulls his arm up in front of his eyes
+intended S26 ARM_SHORT man.R the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S27 ARM_SHORT man.R the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S28 ARM_SHORT hana.R the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S28 HAND_SIZE hana.R the hand is half hidden by the chestnut or is turned to its edge
+intended S28 ARM_SHORT man.L the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S28 ARM_SHORT man.R the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S28 HAND_POP hana.R a quick hand to his chest
+intended S29 ARM_RATIO hana.L upper arm under the blanket, only the hand shows
+intended S29 ARM_RATIO hana.R upper arm under the blanket, only the hand shows
+intended S29 ARM_SHORT hana.L the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S29 ARM_SHORT hana.R the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S29 ARMLESS hana her arms are inside the blanket she holds shut from within, that is the picture
+intended S30 ARM_SHORT man.L the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S30 ARM_SHORT man.R the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S30 ARMLESS hana her arms are inside the blanket she holds shut from within, that is the picture
+intended S31 ARM_SHORT man.R the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S31 ARM_SHORT man.L the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S31 ARMLESS hana her arms are inside the blanket she holds shut from within, that is the picture
+intended S32 ARM_SHORT hana.R the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S32 ARMLESS hana her arms are inside the blanket she holds shut from within, that is the picture
+intended S33 ARMLESS hana her arms are inside the blanket she holds shut from within, that is the picture
+intended S34 ARM_SHORT man.R the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S34 ARM_SHORT man.L the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S34 ARMLESS hana her arms are inside the blanket she holds shut from within, that is the picture
+intended S35 ARM_SHORT man.L the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S35 ARMLESS hana her arms are inside the blanket she holds shut from within, that is the picture
+intended S36 ARM_SHORT man.L the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S36 HAND_EDGE man.R his hand comes in from the edge to her chest; the sleeve is in the picture
+intended S36 ARMLESS hana her arms are inside the blanket she holds shut from within, that is the picture
+intended S37 ARM_SHORT man.L the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S37 ARMLESS hana her arms are inside the blanket she holds shut from within, that is the picture
+intended S39 ARM_SHORT man.L the bent arm is foreshortened towards us or lies under a sleeve; looked at enlarged, joined at shoulder and wrist
+intended S39 ARMLESS hana her arms are inside the blanket she holds shut from within, that is the picture
+intended S40 ARMLESS hana her arms are inside the blanket she holds shut from within, that is the picture
+intended S41 ARMLESS hana her arms are inside the blanket she holds shut from within, that is the picture
+intended S28 ELBOW_UP man.R close on the axe: his arm comes in from above the picture, elbow and shoulder lie far outside it
+intended S28 HAND_SIZE man.R close on the axe: hand a little smaller than her fist beside it (0.39 head heights), looked at enlarged
+intended S26 ARM_SHORT man.L he kneels with his fist at his chin, elbow far bent (1.83 of 1.9), looked at enlarged
+# the Satori logs its own arms since the fix pass (31 Dec 2026, 43 findings; three were real: a loose hand at the left edge in 12 and 13, a hand turned round in 24, a claw at the edge in 36, all repaired)
+intended * ARM_RATIO satori* a beast with far too long arms, half of each arm lies in its own fur; every shot looked at
+intended * ARM_SHORT satori* the shoulder lies in the fur or the arm points at us; every shot looked at
+intended S04 HAND_EDGE satori.R the hand comes in from the edge past his neck, that is the shock
+intended S05 HAND_IN_FACE satori.L it squats far behind him, his head only covers its fingers
+intended S09 HAND_EDGE satori.L it creeps out of the picture, hand last
+intended S24 ARM_POP satori.L burnt, its hand shoots up to the eye
+intended S24 HAND_POP satori.L burnt, its hand shoots up to the eye

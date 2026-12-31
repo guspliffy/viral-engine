@@ -1,0 +1,5 @@
+intended S16 ARM_SHORT mei.*  folded paper arms, no elbow (design key-I4)
+intended S16 CUFF_GAP mei.*  bamboo stick and bangle show between sleeve and glove by design
+intended S24 ARM_SHORT mei.*  folded paper arms; the offered one is foreshortened under the lace cape
+intended S24 CUFF_GAP mei.*  bamboo stick and bangle show between sleeve and glove by design
+intended S17 HAND_IN_FACE lin*  the picture is mirrored after the hand is logged; on screen the hand is right of and below her face

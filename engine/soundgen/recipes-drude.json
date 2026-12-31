@@ -1,0 +1,384 @@
+{
+ "_note": "The Drude legend (29 Nov 2026): beds follow Sol's brief (storyboards/series/legend/drude/SOL-MUSIC.md): zither, nylon guitar, Hackbrett + close small string section, D major / D Phrygian. The exact motif notes (F#4 A4 E4 D4 at 80 BPM zither, altered 60 BPM Hackbrett with the last note 25 cents flat), the guitar D-A dyad and the D(add6) chord are synthesised in dr-synth.py (a generative model can not hold a pitch).",
+ "sfx": [
+  {
+   "id": "dr-breath",
+   "kind": "oneshot",
+   "len": [
+    2,
+    5
+   ],
+   "duration": 10,
+   "tags": [
+    "breath",
+    "close"
+   ],
+   "prompts": [
+    "a slow dry human breath in and out, very close to the microphone, centred, quiet bedroom at night, realistic, no music, no voice",
+    "a person breathing slowly through the mouth, close microphone, long inhale and long exhale, dry, ominous, realistic, no music"
+   ],
+   "seeds": [
+    6101,
+    6102,
+    6103
+   ],
+   "gain": 0.5,
+   "label": "a slow dry breath very close to the microphone"
+  },
+  {
+   "id": "dr-hair-hiss",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 10,
+   "tags": [
+    "hair",
+    "silk",
+    "hiss"
+   ],
+   "prompts": [
+    "a bundle of silk thread dragged slowly across cotton fabric, soft dry hiss, close microphone, realistic, no music",
+    "fine silk threads sliding over a cotton bedsheet, one slow pass, quiet, close, realistic, no music"
+   ],
+   "seeds": [
+    6111,
+    6112,
+    6113
+   ],
+   "gain": 0.5,
+   "label": "silk thread dragged slowly across cotton"
+  },
+  {
+   "id": "dr-mattress-creak",
+   "kind": "oneshot",
+   "len": [
+    2,
+    5
+   ],
+   "duration": 10,
+   "tags": [
+    "mattress",
+    "creak",
+    "cloth"
+   ],
+   "prompts": [
+    "someone slowly leaning their weight into an old mattress under a heavy quilt, wooden bed frame creak and cloth strain, close, realistic, no music",
+    "an old wooden bed creaking slowly as weight presses down on the quilt, soft cloth strain, quiet room, realistic, no music"
+   ],
+   "seeds": [
+    6121,
+    6122,
+    6123
+   ],
+   "gain": 0.5,
+   "label": "a mattress and quilt creaking under slow leaning weight"
+  },
+  {
+   "id": "dr-keyhole-click",
+   "kind": "oneshot",
+   "len": [
+    0.2,
+    1.2
+   ],
+   "duration": 8,
+   "tags": [
+    "click",
+    "key",
+    "metal"
+   ],
+   "prompts": [
+    "a single small metal click of a lock mechanism turning in an old door keyhole, close, dry, quiet room, realistic, no music",
+    "one metallic key click in an old iron lock, dry and clear, silence around it, realistic, no music"
+   ],
+   "seeds": [
+    6131,
+    6132,
+    6133
+   ],
+   "gain": 0.5,
+   "label": "a single dry metal click in an old keyhole"
+  },
+  {
+   "id": "dr-knock",
+   "kind": "split",
+   "len": [
+    0.3,
+    1.5
+   ],
+   "duration": 10,
+   "tags": [
+    "knock",
+    "door",
+    "dry"
+   ],
+   "prompts": [
+    "three dry knocks with a knuckle on a heavy wooden front door, evenly spaced, indoor hallway, no echo, realistic, no music",
+    "a single dry knock on an old wooden door, close, quiet hallway, realistic, no music"
+   ],
+   "seeds": [
+    6141,
+    6142,
+    6143
+   ],
+   "gain": 0.5,
+   "label": "a single dry knock with a knuckle on a wooden door"
+  },
+  {
+   "id": "dr-brush-scrape",
+   "kind": "oneshot",
+   "len": [
+    2,
+    6
+   ],
+   "duration": 10,
+   "tags": [
+    "brush",
+    "scrape"
+   ],
+   "prompts": [
+    "a paintbrush scraping and brushing slowly over rough wood, thick paint, close, realistic, no music",
+    "a wide house-paint brush dragged across a wooden door in long slow strokes, close microphone, realistic, no music"
+   ],
+   "seeds": [
+    6151,
+    6152,
+    6153
+   ],
+   "gain": 0.5,
+   "label": "a paintbrush scraping slowly over a wooden door"
+  },
+  {
+   "id": "dr-gate-creak",
+   "kind": "oneshot",
+   "len": [
+    1,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "gate",
+    "creak"
+   ],
+   "prompts": [
+    "an old wooden garden gate creaking open on dry hinges, outdoors, quiet, realistic, no music",
+    "a single slow creak of a wooden picket gate hinge, close, realistic, no music"
+   ],
+   "seeds": [
+    6161,
+    6162,
+    6163
+   ],
+   "gain": 0.5,
+   "label": "a wooden garden gate creaking open"
+  },
+  {
+   "id": "dr-birds",
+   "kind": "oneshot",
+   "len": [
+    5,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "birds",
+    "garden"
+   ],
+   "prompts": [
+    "gentle garden birdsong in the morning, a few small birds, soft light breeze, countryside Bavaria, realistic, no music, no voice",
+    "distant songbirds in a farm garden, quiet morning ambience, realistic, no music"
+   ],
+   "seeds": [
+    6171,
+    6172
+   ],
+   "gain": 0.5,
+   "label": "soft garden birds in the morning"
+  },
+  {
+   "id": "dr-room-tone",
+   "kind": "oneshot",
+   "len": [
+    5,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "room",
+    "tone",
+    "quiet"
+   ],
+   "prompts": [
+    "quiet empty room tone, a very faint low hum, close, almost silent, realistic, no music, no voice",
+    "the near-silence of an old wooden farmhouse room at night, faint air, no music, no voice"
+   ],
+   "seeds": [
+    6181,
+    6182
+   ],
+   "gain": 0.5,
+   "label": "near-silent room tone"
+  },
+  {
+   "id": "dr-wind",
+   "kind": "oneshot",
+   "len": [
+    4,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "wind",
+    "light"
+   ],
+   "prompts": [
+    "a light soft wind moving through grass and a farmhouse garden, gentle, realistic, no music",
+    "faint breeze outdoors in the mountains, quiet, realistic, no music"
+   ],
+   "seeds": [
+    6191,
+    6192
+   ],
+   "gain": 0.5,
+   "label": "a light wind outdoors"
+  },
+  {
+   "id": "dr-cloth-rasp",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    1.2
+   ],
+   "duration": 8,
+   "tags": [
+    "cloth",
+    "rasp"
+   ],
+   "prompts": [
+    "a small dry rasp of a strand of hair drawn across a cotton pillowcase and skin, tiny, very close, realistic, no music",
+    "a faint dry cloth rasp, one short pass, close microphone, quiet, realistic, no music"
+   ],
+   "seeds": [
+    6201,
+    6202,
+    6203
+   ],
+   "gain": 0.5,
+   "label": "a tiny dry cloth rasp"
+  }
+ ],
+ "music": [
+  {
+   "id": "dr-cello",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "dread",
+   "free": true,
+   "prompts": [
+    "A single soft bowed cello holding a low D3, no vibrato, very quiet, slow pressure, dry close-recorded room, nothing else. No synth, no vocals, no percussion.",
+    "One cello sustaining D3 with a slow bow, dark and bare, no vibrato, close microphone, small dry room. No synth, no vocals, no percussion."
+   ],
+   "seeds": [
+    6301,
+    6302,
+    6303
+   ]
+  },
+  {
+   "id": "dr-viola",
+   "bpm": 48,
+   "bars": 3,
+   "mood": "dread",
+   "free": true,
+   "prompts": [
+    "A solo viola creeping very slowly between E4 and E-flat 4, no vibrato, quiet bow pressure, thin and uneasy, dry close room. No synth, no vocals, no percussion.",
+    "Two bowed strings, a low cello drone on D3 and a viola creeping on E-flat 4, no vibrato, D Phrygian, 48 BPM, sparse and tense, close dry room. No synth, no vocals, no percussion."
+   ],
+   "seeds": [
+    6311,
+    6312,
+    6313
+   ]
+  },
+  {
+   "id": "dr-strings",
+   "bpm": 48,
+   "bars": 4,
+   "mood": "dread",
+   "free": true,
+   "prompts": [
+    "48 BPM, D Phrygian. Close small string section, two violins two violas two cellos, only one or two bows sounding at a time, slow creeping pressure, no vibrato, dry room, very sparse. No synth, no vocals, no percussion.",
+    "Bavarian night dread: low bowed strings, a sustained D3 cello and a high thin violin note, no vibrato, 48 BPM, close microphone, dry. No synth, no vocals, no percussion."
+   ],
+   "seeds": [
+    6321,
+    6322,
+    6323
+   ]
+  },
+  {
+   "id": "dr-guitar",
+   "bpm": 80,
+   "bars": 4,
+   "mood": "folk",
+   "prompts": [
+    "80 BPM, 4/4, D major. Fingerpicked nylon-string guitar, one quiet open voicing per bar that rings and moves, very sparse, warm Bavarian Stubenmusik, close-recorded, small dry room. No synth, no vocals, no percussion.",
+    "80 BPM, D major. Solo nylon guitar, slow gentle fingerpicking, sparse, quiet, a farmhouse morning, free of dance accents, dry room. No synth, no vocals, no percussion."
+   ],
+   "seeds": [
+    6331,
+    6332,
+    6333
+   ]
+  },
+  {
+   "id": "dr-guitar-add6",
+   "bpm": 64,
+   "bars": 2,
+   "mood": "folk",
+   "free": true,
+   "prompts": [
+    "One soft nylon guitar chord, D major add 6, plucked slowly once and left to decay, quiet, close, dry room. No synth, no vocals, no percussion.",
+    "A single gently strummed D6 chord on a nylon guitar, long decay into silence, dry close room. No synth, no vocals, no percussion."
+   ],
+   "seeds": [
+    6341,
+    6342,
+    6343
+   ]
+  },
+  {
+   "id": "dr-hackbrett",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "eerie",
+   "free": true,
+   "prompts": [
+    "60 BPM, D major implied. Solo Hackbrett (Bavarian hammered dulcimer) with felt hammers, single courses, sparse slow notes with long gaps, cold and domestic, close dry room. No synth, no vocals, no percussion.",
+    "Solo hammered dulcimer, a few isolated soft notes in D major, quiet, hollow, slow, close microphone. No synth, no vocals, no percussion."
+   ],
+   "seeds": [
+    6351,
+    6352,
+    6353
+   ]
+  },
+  {
+   "id": "dr-zither",
+   "bpm": 80,
+   "bars": 4,
+   "mood": "folk",
+   "free": true,
+   "prompts": [
+    "80 BPM, D major. Solo Bavarian concert zither, a few slow plucked notes, soft attack, legato, long gaps, intimate, dry close room. No synth, no vocals, no percussion.",
+    "A single zither playing sparse slow notes in D major, warm and quiet, close microphone. No synth, no vocals, no percussion."
+   ],
+   "seeds": [
+    6361,
+    6362,
+    6363
+   ]
+  }
+ ]
+}

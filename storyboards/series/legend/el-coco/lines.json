@@ -1,0 +1,132 @@
+{
+ "_about": "Legend: El Coco (Spain; the bogeyman of the lullaby 'Duermete nino'). Picks 30 Nov: O1 + F1 + S1 ending (Grandma isn't Grandma). Story STORY-v2.md (bored check). Speakers: N narrator, G Abuela (also the fake Abuela at dawn and the real one from the hall), L Lucia (8), C El Coco (dry whisper). Jonny 1 Dec 01:38 Berlin: command opening L00 added before the name ('go, the rest is good too' = story OK).",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious, slow storyteller"
+  },
+  "G": {
+   "ref": "engine/voice/targets/drude-grandma-1-clean.wav",
+   "style": "an old Spanish grandmother, warm, soft, low slightly raspy voice, slow"
+  },
+  "L": {
+   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
+   "style": "an eight-year-old girl, natural child actor, clear diction",
+   "gain_db": 3.5
+  },
+  "C": {
+   "ref": "engine/voice/targets/wizard-ref.wav",
+   "style": "a very old creature, dry thin whisper, close, slow and patient"
+  }
+ },
+ "say": {
+  "L01": "In Spain, they call him El Coco.",
+  "L04": "Dwermetay neenya, dwermetay ya.",
+  "L05": "But Loo-see-ah wanted to finish her book.",
+  "L13": "Dwermetay neenya, dwermetay ya.",
+  "L14": "Loo-see-ah? Who's singing in there?"
+ },
+ "lines": [
+  [
+   "L00",
+   "N",
+   "If you hear tapping on your roof tonight... close your eyes.",
+   "low, ominous, close"
+  ],
+  [
+   "L01",
+   "N",
+   "In Spain, they call him El Coco.",
+   "low, ominous"
+  ],
+  [
+   "L02",
+   "N",
+   "Every night he sits on your roof. Listening.",
+   "quiet, slow"
+  ],
+  [
+   "L03",
+   "N",
+   "Spanish grandmas sing a song about him. If you're still awake when it ends...",
+   "hushed, trailing off"
+  ],
+  [
+   "L04",
+   "G",
+   "Duérmete niña, duérmete ya.",
+   "softly singing a lullaby, tender"
+  ],
+  [
+   "L05",
+   "N",
+   "But Lucía wanted to finish her book.",
+   "light, a little playful"
+  ],
+  [
+   "L06",
+   "N",
+   "Then the tapping moved... to the window.",
+   "tense, slow"
+  ],
+  [
+   "L07",
+   "L",
+   "Just a cat.",
+   "relieved, a small nervous laugh"
+  ],
+  [
+   "L08",
+   "C",
+   "Who's still awake?",
+   "whisper, sweet and dry"
+  ],
+  [
+   "L09",
+   "N",
+   "She did the only thing that works.",
+   "tense, quiet"
+  ],
+  [
+   "L10",
+   "C",
+   "I can hear your heart.",
+   "whisper, very soft, close"
+  ],
+  [
+   "L11",
+   "N",
+   "She didn't move. She breathed like a sleeping child.",
+   "slow, held breath"
+  ],
+  [
+   "L12",
+   "N",
+   "And at the door... he looked back.",
+   "quiet, ominous"
+  ],
+  [
+   "L13",
+   "G",
+   "Duérmete niña, duérmete ya.",
+   "softly singing a lullaby, tender, morning"
+  ],
+  [
+   "L14",
+   "G",
+   "Lucía? Who's singing in there?",
+   "calling from another room, puzzled"
+  ]
+ ],
+ "captions": {
+  "L00": "If you hear tapping on your roof|tonight...|close your eyes.",
+  "L03": "Spanish grandmas sing a song about him.|If you're|still awake when it ends...",
+  "L04": "Duérmete niña,|duérmete ya.",
+  "L05": "But Lucía wanted to|finish her book.",
+  "L06": "Then the tapping|moved... to the window.",
+  "L09": "She did the only|thing that works.",
+  "L12": "And at the door...|he looked back.",
+  "L13": "Duérmete niña,|duérmete ya.",
+  "L14": "Lucía? Who's singing|in there?"
+ }
+}

@@ -1,0 +1,15 @@
+# Until one o'clock: every limb finding looked at enlarged (fix pass, 24 Dec 2026)
+intended S01 ARM_RATIO lady.L long upper arm: her elbow hangs low behind the hats, seen as one hairy arm with one bend
+intended S10 ARM_RATIO lady.L same arm as shot 1, bowed over him
+intended S03 HAND_ALONE lady.L seen from straight above: the arm comes out from under her mantle, the wrist sits on it (the drawing joins, the log has no arm)
+intended S07 ARM_SHORT boy.R cartoon child, big head: the far arm hangs behind the body, only cuff and hand look out
+intended S08 ARM_SHORT boy.R same arm, hangs at the far side while he waves with the other
+intended S09 ARM_SHORT boy.* both arms reach down to the flax toward us, foreshortened
+intended S22 ARM_SHORT boy.* arms thrown up, child proportions, fists above the crown
+intended S07 HAND_POP r2.L a running man swings his fist, 77 px once in a run
+intended S07 LEG_POP r1.R running knee under the skirt, nobody sees it
+intended S07 FOOT_UP r2.R running: the back foot just leaves the ground, heel first
+intended S07 FOOT_UP farmer.* he sits on the cart, his boots hang, nothing is planted
+intended S08 FOOT_UP farmer.* he sits on the cart, his boots hang, nothing is planted
+intended S10 FOOT_UP boy.L his feet are far below the picture, we see head and back
+intended S16 WRIST_BEND lady.R the long finger comes from the right edge; elbow and wrist are outside the picture

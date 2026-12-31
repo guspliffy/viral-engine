@@ -1,0 +1,27 @@
+// Proof of Pesta in the REAL rooms (F1): beside the paintings.   node tools/svg2d/lib/folklore/cast/pesta-doors-proof.mjs <a | b | turn | leave | face | vs | kb> [--out dir]      T, MAX as env
+import { createRequire } from "node:module";
+import { writeFileSync, mkdtempSync, mkdirSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { execFileSync } from "node:child_process";
+import * as PE from "../../legend-pe-look.mjs";
+import * as PL from "../../legend-pe-plan.mjs";
+import * as HO from "../../legend-pe-house.mjs";
+import * as TL from "./pesta-tools.mjs";
+import * as BO from "./pesta-body.mjs";
+import * as HF from "./pesta-face.mjs";
+import * as PG from "./pe-girl.mjs";
+import * as PH from "./pe-home.mjs";
+const REF = "/home/user/viral-engine/storyboards/series/legend/pesta/design/ref/", arg = process.argv.slice(2), oi = arg.indexOf("--out"), OUT = oi >= 0 ? arg.splice(oi, 2)[1] : "/mnt/project-files/videos/folklore-legend/pesta/sheets", V = PL.VIEWS, kb = (s) => `${Math.round(s.length / 1024)} KB`;
+const img = (f, h = 1920, w = 1080) => `<image href="file://${REF}${f}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid slice"/>`, cell = (x, y, w, h, inner, name = "", vb = [0, 0, 1080, 1920]) => `<svg x="${x}" y="${y}" width="${w - 4}" height="${h - 4}" viewBox="${vb.join(" ")}" preserveAspectRatio="xMidYMid slice">${inner}</svg>` + (name ? `<text x="${x + 8}" y="${y + 22}" font-family="sans-serif" font-size="17" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">${name}</text>` : "");
+export async function sheet(name, W, H, body, max = 1200) { mkdirSync(OUT, { recursive: true }); const dir = mkdtempSync(`${tmpdir()}/pd-`); writeFileSync(dir + "/p.html", `<body style="margin:0;background:#111"><svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}">${PE.defs()}${body}</svg></body>`); const { chromium } = createRequire("/home/user/viral-engine/x.js")("playwright"), b = await chromium.launch(), p = await b.newPage({ viewport: { width: W, height: H } }); await p.goto("file://" + dir + "/p.html"); await p.screenshot({ path: dir + "/p.png" }); await b.close(); execFileSync("convert", [dir + "/p.png", "-resize", `${max}x${max}>`, "-quality", "88", `${OUT}/${name}.jpg`]); console.log(`${OUT}/${name}.jpg`); }
+export function frameA(t, st = {}, head = {}, girl = {}) { PE.mood("hearth"); const R = HO.room("DOOR_A", { t }), z = BO.body("door", { t, ...st }, head), g = girl === null ? "" : PG.girl("crouchHush", { t, ...girl }).all; frameA.kb = kb(z.svg); return R.out + R.back + R.glow + z.floor + z.svg + R.mid + g + R.front + R.light + PE.grade() + PE.vignette(); }
+export function frameB(t, st = {}, turn = 1.4, head = {}) { PE.mood("dread"); const R = HO.room("DOOR_B", { t }), z = BO.body("stand3", { t, ...st }, head), m = PH.mum("sweepDoor", { t, turn }), b = TL.broom(m.at.broom, { t, rimCol: PE.M.rimW }), f = PH.boy("danglingFeet", { t }), f2 = PH.tot("danglingFeet", { t }), g = PG.girl("crouchHush", { t, view: "DOOR_B" }); frameB.kb = kb(z.svg); return R.out + z.floor + z.svg + R.back + R.glow + m.back + b.svg + m.hands + f.back + f2.back + R.mid + g.all + R.front + R.light + PE.grade() + PE.vignette(); }
+const S = {
+  async kb() { for (const [m, p, st] of [["hearth", "door", {}], ["hearth", "door", { turn: 1.5 }], ["dread", "stand3", {}]]) { PE.mood(m); const z = BO.body(p, { t: 1, ...st }); console.log(p, kb(z.svg), "back", kb(z.back), "front", kb(z.front), "tools", kb(z.tools), "hands", kb(z.hands), "dust", kb(z.dust)); } PE.mood("hearth"); const h = HF.herHead({ x: 500, y: 900, k: 305, t: 1 }); console.log("head", kb(h.back), kb(h.front)); },
+  async a() { const w = 450, h = 800; await sheet("her-frame0", w * 3, h, cell(0, 0, w, h, img("key-i1-v1.jpg"), "the painting") + cell(w, 0, w, h, frameA(1), `frame 0, ${frameA.kb}`) + cell(2 * w, 0, w, h, frameA(2.4, { turn: 1.5 }), "after the turn"), 1350); },
+  async b() { const w = 450, h = 800; await sheet("her-door-b", w * 3, h, cell(0, 0, w, h, img("key-i7-v1.jpg"), "the painting") + cell(w, 0, w, h, frameB(1), `shot 33, ${frameB.kb}`) + cell(2 * w, 0, w, h, frameB(2.4, { close: 1, nod: 0.5 }), "hand closed, nod"), 1350); },
+  async turn() { const n = 12, w = 150, h = 267; let s = ""; for (let i = 0; i < n; i++) { const t = i / 12; s += cell(i * w, 0, w, h, frameA(t, { step: t / 0.38, turn: (t - 0.1) / TL.TURN }), i ? "" : "12 fps"); } await sheet("her-turn", n * w, h, s, 1800); },
+  async leave() { const n = 12, w = 150, h = 267; let s = ""; for (let i = 0; i < n; i++) { const u = i / (n - 1); s += cell(i * w, 0, w, h, frameB(1 + u * 1.4, { leave: u }), i ? "" : "leave, 1.4 s"); } await sheet("her-leave", n * w, h, s, 1800); },
+  async face() { PE.mood("hearth"); const c = (i, j, o, n, vb = [0, 0, 1000, 1000]) => cell(i * 400, j * 400, 400, 400, `<rect width="1080" height="1920" fill="${PE.M.wallD}"/>` + ((z) => z.back + z.front + z.dust + z.pour)(HF.herHead({ x: 500, y: 480, k: 720, t: 1, ...o })), n, vb); let s = cell(0, 0, 400, 400, img("pesta-face-v2.jpg", 1080, 1080 * 1), "", [0, 0, 1080, 540]); s += c(1, 0, { light: { side: -1 } }, "shut") + c(2, 0, { light: { side: -1, dark: 0 } }, "shut, dark 0") + c(0, 1, { open: 0.35 }, "open .35") + c(1, 1, { open: 1, pourAmt: 0 }, "open, no pour") + c(2, 1, { open: 1 }, "open + pour"); await sheet("her-face-new", 1200, 800, s, 1200); },
+};
+if (process.argv[1]?.endsWith("pesta-doors-proof.mjs")) for (const n of arg) await S[n]();

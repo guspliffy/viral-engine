@@ -1,0 +1,64 @@
+# director, 26 Dec 2026: looked at every finding enlarged (limbgate --look), real faults went into fix/FRAME-CHECK.md
+intended S04 HAND_EDGE gran#0 the arm leaves the frame or goes behind rail or sleeve, looked at enlarged
+intended S05 ARM_POP girl#0 quick take, entry or exit on a cue, looked at enlarged
+intended S05 HAND_EDGE gran#0 the arm leaves the frame or goes behind rail or sleeve, looked at enlarged
+intended S05 HAND_POP girl#0 quick take, entry or exit on a cue, looked at enlarged
+intended S08 ARM_POP gran#0 quick take, entry or exit on a cue, looked at enlarged
+intended S08 HAND_EDGE gran#0 the arm leaves the frame or goes behind rail or sleeve, looked at enlarged
+intended S08 HAND_POP gran#0 quick take, entry or exit on a cue, looked at enlarged
+intended S09 ARM_POP boy#0 quick take, entry or exit on a cue, looked at enlarged
+intended S09 HAND_POP boy#0 quick take, entry or exit on a cue, looked at enlarged
+intended S09 HAND_POP gran#0 quick take, entry or exit on a cue, looked at enlarged
+intended S10 ARM_POP gran#0 quick take, entry or exit on a cue, looked at enlarged
+intended S10 ARM_SHORT girl.L#0 small child, short arms by design (sheet k1), looked at enlarged
+intended S10 ARM_SHORT girl.R#0 small child, short arms by design (sheet k1), looked at enlarged
+intended S10 HAND_EDGE gran#0 the arm leaves the frame or goes behind rail or sleeve, looked at enlarged
+intended S10 HAND_POP gran#0 quick take, entry or exit on a cue, looked at enlarged
+intended S11 HAND_EDGE gran#0 the arm leaves the frame or goes behind rail or sleeve, looked at enlarged
+intended S12 ARM_POP boy#0 quick take, entry or exit on a cue, looked at enlarged
+intended S12 HAND_POP boy#0 quick take, entry or exit on a cue, looked at enlarged
+intended S13 ARM_SHORT girl.L#0 small child, short arms by design (sheet k1), looked at enlarged
+intended S13 ARM_SHORT girl.R#0 small child, short arms by design (sheet k1), looked at enlarged
+intended S14 HAND_IN_FACE boy.L#0 14 bites the tail and wipes his tongue, 22 feeds her with his fingers
+intended S15 ARM_POP gran#0 quick take, entry or exit on a cue, looked at enlarged
+intended S15 ARM_SHORT girl.R#0 small child, short arms by design (sheet k1), looked at enlarged
+intended S15 HAND_POP gran#0 quick take, entry or exit on a cue, looked at enlarged
+intended S16 ARM_SHORT girl.L#0 small child, short arms by design (sheet k1), looked at enlarged
+intended S16 HAND_EDGE gran#0 the arm leaves the frame or goes behind rail or sleeve, looked at enlarged
+intended S17 HAND_EDGE gran#1 the arm leaves the frame or goes behind rail or sleeve, looked at enlarged
+intended S19 ARM_POP gran#0 quick take, entry or exit on a cue, looked at enlarged
+intended S19 ARM_SHORT boy.L#0 small child, short arms by design (sheet k1), looked at enlarged
+intended S19 ARM_SHORT boy.R#0 small child, short arms by design (sheet k1), looked at enlarged
+intended S19 HAND_EDGE gran#0 the arm leaves the frame or goes behind rail or sleeve, looked at enlarged
+intended S20 ARM_POP boy#0 quick take, entry or exit on a cue, looked at enlarged
+intended S20 ARM_POP gran#0 quick take, entry or exit on a cue, looked at enlarged
+intended S20 HAND_POP boy#0 quick take, entry or exit on a cue, looked at enlarged
+intended S21 ARM_SHORT boy.R#0 small child, short arms by design (sheet k1), looked at enlarged
+intended S21 HAND_POP gran#0 quick take, entry or exit on a cue, looked at enlarged
+intended S22 ARM_POP boy#0 quick take, entry or exit on a cue, looked at enlarged
+intended S22 HAND_IN_FACE boy#0 14 bites the tail and wipes his tongue, 22 feeds her with his fingers
+intended S22 HAND_POP boy#0 quick take, entry or exit on a cue, looked at enlarged
+intended S23 ARM_SHORT boy.R#0 small child, short arms by design (sheet k1), looked at enlarged
+intended S25 ARM_POP gran#0 quick take, entry or exit on a cue, looked at enlarged
+intended S25 HAND_POP gran#0 quick take, entry or exit on a cue, looked at enlarged
+intended S26 ARM_POP gran#0 quick take, entry or exit on a cue, looked at enlarged
+intended S26 HAND_EDGE gran#0 the arm leaves the frame or goes behind rail or sleeve, looked at enlarged
+intended S26 HAND_POP gran#0 quick take, entry or exit on a cue, looked at enlarged
+intended S27 ARM_POP boy#0 quick take, entry or exit on a cue, looked at enlarged
+intended S27 HAND_POP boy#0 quick take, entry or exit on a cue, looked at enlarged
+intended S28 WRIST_BEND boy.L#0 one first frame, hands hang or rest on the floor
+intended S28 WRIST_BEND boy.R#0 one first frame, hands hang or rest on the floor
+intended S29 LEG_POP girl.L#0 running or skidding to a stop
+intended S30 LEG_POP girl.L#0 running or skidding to a stop
+intended S30 LEG_POP girl.R#0 running or skidding to a stop
+intended S31 WRIST_BEND girl.L#0 one first frame, hands hang or rest on the floor
+intended S34 ARM_SHORT girl.L#0 small child, short arms by design (sheet k1), looked at enlarged
+intended S34 ARM_SHORT girl.R#0 small child, short arms by design (sheet k1), looked at enlarged
+intended S35 HAND_EDGE gran#0 the arm leaves the frame or goes behind rail or sleeve, looked at enlarged
+intended S37 WRIST_BEND boy.L#0 one first frame, hands hang or rest on the floor
+intended S38 ARM_SHORT boy.R#0 small child, short arms by design (sheet k1), looked at enlarged
+intended S38 ARM_SHORT girl.R#0 small child, short arms by design (sheet k1), looked at enlarged
+intended S38 HAND_EDGE gran#0 the arm leaves the frame or goes behind rail or sleeve, looked at enlarged
+intended S13 ARM_POP boy.L#0 he starts to crawl right on the cut, looked at 12 fps
+intended S13 LEG_POP boy.R#0 he starts to crawl right on the cut, looked at 12 fps
+intended S29 LEG_POP girl.R#0 she runs, looked at 12 fps

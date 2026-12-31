@@ -1,0 +1,16 @@
+# SB scene-room board: decisions after looking at the strips (21 Dec 2026)
+intended S08 ARM_POP girl.* she stumbles back 300 px in half a second
+intended S17 ARM_LONG girl.near only the forearm is in the picture, her shoulder is below the frame
+intended S17 ARM_POP girl.near a quick hand: lid, cloth, finger
+intended S19 ARM_LONG girl.near only the forearm is in the picture, her shoulder is below the frame
+intended S19 ARM_SHORT girl.near only the forearm is in the picture, her shoulder is below the frame
+intended S19 ARM_POP girl.near the hand shoots to the last nail in 10 frames
+intended S11 ARM_RATIO girl.near three frames while the elbow swings under the arm as she reaches for the door
+intended S08 HAND_POP girl.* the same stumble
+intended S08 HAND_EDGE girl.far she stumbles in from the edge, two frames
+intended S08 LEG_POP girl.* the same stumble; her feet are below the frame
+intended S27 HAND_POP kun.* the whole ghost slides down into the picture in 6 frames
+intended S28 HAND_IN_FACE kun.far her far hand comes from behind the girl's head, drawn under it
+intended S28 HAND_IN_FACE girl.far the hand holds the back of her mother's head, on the nail spot
+intended S16 LEG_RATIO mama.R 0.01 over, under the skirt
+intended S22 ARM_POP kun.* the whole ghost flies up to the beams

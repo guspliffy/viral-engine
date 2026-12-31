@@ -1,0 +1,11 @@
+# Hide your teeth: post pack
+- Title: His last words: hide your teeth
+- Caption line 1: His last words: hide your teeth. 🔥 In Brazil, they call her the Headless Mule.
+- Caption line 2: Which one are you: the one who stays face down, or the one who smiles at it?
+- Hashtags: #folklore #animation #headlessmule
+- Poll: It walks away. You are safe. / I stay down / I smile at it
+- Other titles: Would you smile at it? / Grandma was never free
+- Playlist: Folklore. Slot: 11:00-15:00 Berlin. Not next to The Dullahan or The Deacon of Dark River (night riders).
+- First comment (optional): The fire instead of a head, the bridle, hiding teeth and nails, and "free only while he lives" are from the Brazilian legend (Mula sem cabeça). The smile, the covered mouth and the granddaughter are ours.
+- YouTube Shorts and Instagram Reels: the same subtitled file, staggered.
+- Cover: painted whole by Google's tool on the PC, title as red-hot iron hanging from the bridle.

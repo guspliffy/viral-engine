@@ -1,0 +1,227 @@
+{
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "M": {
+   "cast": "girl"
+  },
+  "Y": {
+   "cast": "teen-girl"
+  }
+ },
+ "say": {
+  "L110": "Mee-oh, your...",
+  "L115": "That's the lie! Mee-oh, that's the lie!",
+  "L124": "Yoo-ee didn't.",
+  "L210": "Mee-oh, your...",
+  "L215": "That's the lie! Mee-oh, that's the lie!",
+  "L223": "I... had to leave.",
+  "L224": "Yoo-ee didn't.",
+  "L226": "No...",
+  "L315": "That's the lie! Mee-oh, that's the lie!",
+  "L323": "I, had to leave.",
+  "L324": "Yoo-ee didn't.",
+  "L326": "No. No."
+ },
+ "lines": [
+  [
+   "L101",
+   "M",
+   "Is there something behind me?",
+   "frightened, full voice"
+  ],
+  [
+   "L102",
+   "Y",
+   "No.",
+   "too quick, forced calm"
+  ],
+  [
+   "L105",
+   "Y",
+   "Don't let go.",
+   "whispered through clenched teeth but full voice, terrified"
+  ],
+  [
+   "L110",
+   "Y",
+   "Mio, your...",
+   "urgent, cut off"
+  ],
+  [
+   "L112",
+   "N",
+   "It can't open your hand. You have to let go yourself.",
+   "dark"
+  ],
+  [
+   "L115",
+   "Y",
+   "That's the lie! Mio, that's the lie!",
+   "too late, too loud"
+  ],
+  [
+   "L121",
+   "Y",
+   "The third one was true. I was four. I'm so...",
+   "crying, fast, cut off"
+  ],
+  [
+   "L122",
+   "N",
+   "So the last one was the lie.",
+   "the same storyteller voice, a little too pleased"
+  ],
+  [
+   "L123",
+   "N",
+   "I had to leave.",
+   "plain, he stops for a breath before it, the weight is on I"
+  ],
+  [
+   "L124",
+   "N",
+   "Yui didn't.",
+   "warm, that is the horror"
+  ],
+  [
+   "L125",
+   "M",
+   "Is there something behind me?",
+   "alone, very small, full voice"
+  ],
+  [
+   "L126",
+   "Y",
+   "No.",
+   "kind, right behind her"
+  ],
+  [
+   "L106",
+   "N",
+   "It answers four questions. And one of the answers will be a lie.",
+   "dark, as if telling a secret; a small pause before \"And\""
+  ],
+  [
+   "L201",
+   "M",
+   "Is there something behind me?",
+   "frightened, full voice"
+  ],
+  [
+   "L202",
+   "Y",
+   "No.",
+   "too quick, forced calm"
+  ],
+  [
+   "L205",
+   "Y",
+   "Don't let go.",
+   "whispered through clenched teeth but full voice, terrified"
+  ],
+  [
+   "L210",
+   "Y",
+   "Mio, your...",
+   "urgent, cut off"
+  ],
+  [
+   "L212",
+   "N",
+   "It can't open your hand. You have to let go yourself.",
+   "dark"
+  ],
+  [
+   "L215",
+   "Y",
+   "That's the lie! Mio, that's the lie!",
+   "too late, too loud"
+  ],
+  [
+   "L221",
+   "Y",
+   "The third one was true. I was four. I'm so...",
+   "crying, fast, cut off"
+  ],
+  [
+   "L222",
+   "N",
+   "So the last one was the lie.",
+   "the same storyteller voice, a little too pleased"
+  ],
+  [
+   "L223",
+   "N",
+   "I had to leave.",
+   "plain, he stops for a breath before it, the weight is on I"
+  ],
+  [
+   "L224",
+   "N",
+   "Yui didn't.",
+   "warm, that is the horror"
+  ],
+  [
+   "L225",
+   "M",
+   "Is there something behind me?",
+   "alone, very small, full voice"
+  ],
+  [
+   "L226",
+   "Y",
+   "No.",
+   "kind, right behind her"
+  ],
+  [
+   "L206",
+   "N",
+   "It answers four questions. And one of the answers will be a lie.",
+   "dark, as if telling a secret; a small pause before \"And\""
+  ],
+  [
+   "L302",
+   "Y",
+   "No.",
+   "too quick, forced calm"
+  ],
+  [
+   "L305",
+   "Y",
+   "Don't let go.",
+   "whispered through clenched teeth but full voice, terrified"
+  ],
+  [
+   "L315",
+   "Y",
+   "That's the lie! Mio, that's the lie!",
+   "too late, too loud"
+  ],
+  [
+   "L321",
+   "Y",
+   "The third one was true. I was four. I'm so...",
+   "crying, fast, cut off"
+  ],
+  [
+   "L323",
+   "N",
+   "I had to leave.",
+   "plain, he stops for a breath before it, the weight is on I"
+  ],
+  [
+   "L324",
+   "N",
+   "Yui didn't.",
+   "warm, that is the horror"
+  ],
+  [
+   "L326",
+   "Y",
+   "No.",
+   "kind, right behind her"
+  ]
+ ]
+}

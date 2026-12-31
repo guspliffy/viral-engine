@@ -1,0 +1,54 @@
+{
+ "_note": "Tiktik retry 2 Dec: tik + bolo-swing (first recipes gave no usable cut)",
+ "sfx": [
+  {
+   "id": "tk-tik",
+   "kind": "split",
+   "len": [
+    0.08,
+    0.5
+   ],
+   "duration": 10,
+   "tags": [
+    "tick",
+    "tap"
+   ],
+   "prompts": [
+    "sharp dry wooden ticks, a hard fingernail clicking on dry bamboo, slow irregular ticks with pauses, close microphone, quiet room, realistic, no music",
+    "pairs of dry clicks, tick tick, pause, tick tick, a claw tapping on wood, close, realistic, no music"
+   ],
+   "seeds": [
+    8101,
+    8102,
+    8103
+   ],
+   "gain": 0.5,
+   "label": "a sharp dry tick of a claw on wood"
+  },
+  {
+   "id": "tk-bolo-swing",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    1.5
+   ],
+   "duration": 10,
+   "tags": [
+    "whoosh",
+    "blade"
+   ],
+   "prompts": [
+    "a fast sword swing whoosh through the air, single swish, close, realistic, no music",
+    "a machete slashing through air then a hard chop into wood, single, realistic, no music"
+   ],
+   "seeds": [
+    8111,
+    8112,
+    8113
+   ],
+   "gain": 0.5,
+   "label": "a fast blade swish through the air"
+  }
+ ],
+ "music": []
+}

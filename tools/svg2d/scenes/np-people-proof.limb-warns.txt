@@ -1,0 +1,70 @@
+# Was it like this?, people (24 Dec 2026, P-FIX). Looked at enlarged, one or more moments per line; lines that say "below the frame edge" are out of the picture and were judged by their place only. Ratios are screen lengths: an arm that points at us is seen short.
+intended haru_WATER1_hold ARM_RATIO haru.L  one moment of the reach to his sleeve, forearm toward him, one outline with the hand
+intended shiro_SLEEVE ARM_RATIO shiro.R  the lantern arm in front of the belly points at us
+intended shiro_SLEEVE_tear ARM_RATIO shiro.R  the same lantern arm, he leans back
+intended shiro_LANEBACK ARM_RATIO shiro.L  running at us, the bare forearm swings toward us
+intended shiro_LANEBACK ARM_RATIO shiro.R  running at us, the sleeve swings toward us, fist in front of the chest
+intended shiro_LANEBACK ARM_POP shiro.L  a sprint, 0.28 s a step: the arm swings through evenly from frame to frame
+intended shiro_LANEBACK ARM_POP shiro.R  the other arm of the same sprint, even swing
+intended shiro_LANEBACK HAND_POP shiro.L  the hand of the swinging arm, even
+intended shiro_LANEBACK HAND_POP shiro.R  the hand of the swinging sleeve arm, even
+intended shiro_LANEBACK LEG_POP shiro.*  the feet run 800 px below the frame edge
+intended haru_LANEBACK ARM_RATIO haru.L  she stretches this arm out toward us from far away
+intended haru_LANEBACK ARM_RATIO haru.R  and this one
+intended shiro_LANEFWD ARM_RATIO shiro.L  run from behind, the bare forearm is in front of the body
+intended shiro_LANEFWD ARM_RATIO shiro.R  run from behind, the sleeve arm bends away from us
+intended shiro_LANEFWD ARM_POP shiro.L  sprint, 0.27 s a step, even swing
+intended shiro_LANEFWD ARM_POP shiro.R  sprint, 0.27 s a step, even swing
+intended shiro_LANEFWD HAND_POP shiro.*  the fists of the same swing
+intended shiro_LANEFWD LEG_POP shiro.*  a running step seen from behind, shin folds up and comes down
+intended shiro_LANEFWD FOOT_UP shiro.*  the foot is seen from behind and lies below the frame edge
+intended shiro_FIST ARM_POP shiro.L  the small runner behind her fist, even swing
+intended shiro_FIST ARM_RATIO shiro.L  bare forearm in front of the running body
+intended shiro_FIST ARM_RATIO shiro.R  sleeve arm bent away from us in the run
+intended shiro_FIST HAND_POP shiro.*  the fists of the small runner
+intended shiro_FIST FOOT_UP shiro.*  sole from behind: heel near us, toes away; reads as a planted bare foot
+intended guard_CLOTHLANE ARM_POP guard.L  sprint, 0.26 s a step, even swing
+intended guard_CLOTHLANE ARM_POP guard.R  sprint, 0.26 s a step, even swing
+intended guard_CLOTHLANE ARM_RATIO guard.L  run from behind, forearm in front of the body
+intended guard_CLOTHLANE ARM_RATIO guard.R  run from behind, forearm in front of the body
+intended guard_CLOTHLANE HAND_POP guard.*  the hands of the same swing
+intended guard_CLOTHLANE LEG_POP guard.*  a running step seen from behind
+intended guard_CLOTHLANE FOOT_UP guard.R  the foot lies below the frame edge
+intended old_COUNTER ARM_RATIO old.L  the forearm lies on the counter, elbow a little back
+intended old_COUNTER ARM_POP old.R  he lifts the lamp out in 0.6 s, one even arc
+intended old_COUNTER HAND_POP old.R  the hand of that lift
+intended shiro_COUNTER ARM_RATIO shiro.R  the far forearm rests on the counter behind the near one
+intended old_NECK ARM_RATIO old.R  he leans on the counter, the hand toward us
+intended old_NECK ARM_RATIO old.L  he leans on the counter, elbow back
+intended shiro_HANDFACE ARM_RATIO shiro.R  the hand comes up toward his own eyes, forearm toward us
+intended shiro_HANDFACE ARM_POP shiro.R  it comes up in 0.6 s, one arc
+intended shiro_REACH ARM_RATIO shiro.L  he leans away, seen from behind, the bare arm goes back toward us
+intended shiro_LEGS ARM_POP shiro.*  he slaps the hand on his mouth (0.2 s) and later drops both hands to crawl
+intended shiro_LEGS HAND_POP shiro.*  the hands of the slap and of the drop
+intended shiro_LEGS LEG_POP shiro.*  sitting to all fours in 0.6 s, the knees lie below the frame edge
+intended shiro_DOOR ARM_RATIO shiro.L  the raised fist at the door, upper arm away from us
+intended shiro_DOOR_relief ARM_RATIO shiro.R  the arm sinks from the door, forearm toward the door
+intended wife_DOOR ARM_RATIO wife.L  both hands lie hidden in the sleeves in front of the belly
+intended wife_DOOR ARM_RATIO wife.R  the other sleeve, the same fold
+intended shiro_ENTRY ARM_RATIO shiro.R  the near sleeve reaches past us to her face
+intended wife_ENTRY ARM_RATIO wife.L  one frame before she lifts it, sleeve in front of the belly
+intended shiro_TEA ARM_RATIO shiro.L  marks turned to us, the bare forearm lies on the table
+intended shiro_TEA ARM_RATIO shiro.R  the far forearm lies on the table toward us
+intended wife_TEA ARM_RATIO wife.L  the hand holds back the other sleeve, elbow back
+intended wife_TEA ARM_RATIO wife.R  the pouring hand comes out of the long sleeve toward us
+intended wife_CLOTH ARM_RATIO wife.R  the stroking hand comes toward us out of the sleeve
+intended shiro_PUSHOUT ARM_RATIO shiro.L  he is thrown out with open arms, forearm toward us
+intended shiro_PUSHOUT ARM_RATIO shiro.R  the other open arm, toward us
+intended shiro_PUSHOUT ARM_POP shiro.*  both hands go to the smooth face in 0.4 s, one arc
+intended shiro_PUSHOUT HAND_POP shiro.*  the hands of that arc
+intended shiro_PUSHOUT WRIST_BEND shiro.R  the open hand is thrown back by the push, 1 degree over the limit
+intended shiro_BENCH ARM_RATIO shiro.L  the arm before it crosses the lap
+intended shiro_BENCH ARM_RATIO shiro.R  this arm lies behind her, only the hand under hers is seen
+intended haru_BENCH ARM_RATIO haru.R  traced from key-i7: the wide sleeve hides the upper arm, forearm short toward us
+intended guard_CLAPPERS ARM_RATIO guard.L  the clappers are held toward us
+intended guard_COUPLE ARM_RATIO guard.R  he points away from us at the two in the door
+intended wife_COUPLE ARM_RATIO wife.R  the hand lies on the watchman's shoulder, toward us
+intended shiro_RISE FOOT_UP shiro.L  the feet lie below the frame edge
+intended haru_CLAPPERS FOOT_UP haru.L  only the head is in the picture
+intended shiro_CLAPPERS FOOT_UP shiro.L  only the head is in the picture
+intended guard_COUPLE FOOT_UP guard.L  the feet lie below the frame edge

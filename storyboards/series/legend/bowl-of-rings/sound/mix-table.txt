@@ -1,0 +1,254 @@
+        0.500  NEAR clink               -4
+    1.00-4.70  bed gh-rain              -39
+    1.00-4.70  bed rain-attic           -43
+        1.300  NEAR spin-short          -14
+         1.35  gh-wetstep               -16
+         1.95  gh-wetstep               -20
+   4.70-10.27  bed gh-rain              -34
+   4.70-10.27  bed rain-attic           -38
+         4.80  steps-mud                -17
+         4.80  lt-run-mud               -22
+         4.90  breath-panic             -22
+         5.07  steps-mud                -18
+         5.10  iz-cloth                 -26
+         5.32  steps-mud                -17
+         5.60  steps-mud                -18
+         5.87  steps-mud                -17
+         5.92  gh-wetstep               -15
+         6.18  gh-wetstep               -16
+         6.42  gh-wetstep               -15
+         6.69  gh-wetstep               -16
+         6.89  mp-rustle                -24
+         6.95  gh-wetstep               -15
+         7.19  gh-wetstep               -16
+         7.29  pearls-rattle            -13
+         7.41  coin-jar                 -25
+         8.12  NEAR pearls-rattle       -33
+         8.31  NEAR pearls-rattle       -32
+         8.53  NEAR pearls-rattle       -33
+         8.72  NEAR pearls-rattle       -32
+         8.94  NEAR pearls-rattle       -33
+         9.18  pearls-rattle            -17
+         9.18  dr-cloth-rasp            -26
+         9.55  NEAR pearls-rattle       -22
+         9.63  NEAR sizzle              -10
+         9.63  NEAR hiss-mouth          -13
+         9.80  gasp                     -20
+  10.27-18.73  bed gh-rain              -38
+  10.27-18.73  bed rain-attic           -42
+        11.59  breath-scared            -26
+        12.40  vl-cloth-throw           -27
+        13.79  breath-scared            -25
+        13.97  match-candle             -30
+  14.02-18.73  bed torch-flame          -47
+        14.02  vl-cloth-throw           -15
+        14.12  gh-wetstep               -22
+        14.42  breath-scared            -26
+  18.73-70.27  bed hk-room              -49
+        19.23  iz-robe                  -26
+        19.68  dr-cloth-rasp            -25
+        20.13  iz-cloth                 -26
+        20.58  iz-robe                  -25
+        21.03  dr-cloth-rasp            -26
+        23.43  iz-cloth                 -15
+        23.88  gh-wetstep               -14
+        24.13  bowl-scrape              -13
+        24.13  pearls-rattle            -9
+        24.43  pearls-rattle            -15
+        24.58  pearls-rattle            -17
+        24.60  iz-handlaid              -17
+        24.68  bowl-scrape              -22
+        25.33  breath-heavy             -25
+        26.43  sigh-man                 -29
+        27.89  iz-handlaid              -17
+        27.89  dr-cloth-rasp            -24
+        28.53  sigh-man                 -29
+        29.59  iz-cloth                 -22
+        32.03  bb-cloth                 -23
+        34.03  mp-rustle                -22
+        35.72  sizzle                   -11
+        35.72  hiss-mouth               -14
+        35.82  gasp                     -18
+        36.73  breath-panic             -22
+        36.83  gh-wetstep               -15
+        37.07  gh-wetstep               -16
+        37.33  gh-wetstep               -15
+        37.58  gh-wetstep               -16
+        37.82  gh-wetstep               -15
+        38.08  gh-wetstep               -16
+        38.33  gh-wetstep               -15
+        38.57  gh-wetstep               -16
+        38.83  gh-wetstep               -15
+        39.04  NEAR breath-panic        -24
+        39.08  NEAR gh-wetstep          -18
+        39.32  NEAR gh-wetstep          -17
+        39.58  NEAR gh-wetstep          -18
+        39.83  NEAR gh-wetstep          -17
+        40.07  NEAR gh-wetstep          -18
+        40.33  NEAR gh-wetstep          -17
+        40.58  NEAR gh-wetstep          -18
+        40.82  NEAR gh-wetstep          -17
+        41.08  NEAR gh-wetstep          -18
+        41.22  bb-cloth                 -22
+        41.33  NEAR gh-wetstep          -17
+        41.57  NEAR gh-wetstep          -18
+        41.83  NEAR gh-wetstep          -17
+        42.08  NEAR gh-wetstep          -18
+  42.43-61.23  bed torch-flame          -48
+        42.45  hs-shoji-slide           -26
+        42.48  cloth-flap               -8
+        42.48  dr-cloth-rasp            -14
+        42.73  gasp                     -20
+        45.91  iz-cloth                 -28
+        47.43  iz-hairfinger            -21
+        49.33  s2-ring                  -28
+        49.93  iz-knuckle               -19
+        49.93  dr-cloth-rasp            -24
+        51.83  dr-hair-hiss             -22
+        52.93  hands-rub-real           -20
+        52.93  mp-rustle                -23
+        53.11  iz-knuckle               -22
+        53.18  lt-hair                  -21
+        53.23  breath-heavy             -26
+        53.73  hands-rub-real           -20
+        53.73  bb-cloth                 -23
+        53.91  iz-knuckle               -21
+        54.03  breath-heavy             -26
+        54.08  iz-hairfinger            -22
+        54.63  hands-rub-real           -20
+        54.63  vl-cloth-throw           -23
+        54.81  iz-knuckle               -20
+        54.93  breath-heavy             -26
+        55.03  dr-hair-hiss             -21
+        55.83  s2-skirt                 -15
+        55.83  dr-cloth-rasp            -20
+        55.88  hs-knee-creak            -22
+        58.88  sigh-man                 -30
+        59.58  iz-nailskin              -27
+        60.68  NEAR dr-keyhole-click    -9
+        61.50  NEAR sizzle              -17
+        61.50  NEAR hiss-mouth          -20
+        61.83  dr-cloth-rasp            -23
+        62.23  cloth-tear               -23
+        62.77  NEAR kr-roar             -11
+       62.783  NEAR scream              -1.5
+        63.98  broom-sweep              -22
+        65.08  broom-sweep              -22
+        67.08  broom-sweep              -21
+        67.67  iz-handsfeet             -22
+        67.72  breath-panic             -17
+        67.77  foot-drag                -12
+        67.77  vl-cloth-throw           -14
+        67.79  broom-sweep              -18
+        68.02  gh-wetstep               -17
+        68.37  foot-drag                -12
+        68.37  iz-cloth                 -14
+        68.39  broom-sweep              -18
+        68.62  gh-wetstep               -17
+        68.97  foot-drag                -12
+        68.97  dr-cloth-rasp            -14
+        68.99  broom-sweep              -18
+        69.22  gh-wetstep               -17
+        69.57  foot-drag                -12
+        69.57  mp-rustle                -14
+        69.59  broom-sweep              -18
+        69.82  gh-wetstep               -17
+  70.27-83.67  bed gh-rain              -36
+  70.27-83.67  bed rain-attic           -40
+        70.57  breath-heavy             -26
+        71.17  gh-wetstep               -26
+        73.20  hs-knee-creak            -21
+        73.20  iz-cloth                 -19
+        73.72  pearls-rattle            -9
+        73.77  bowl-scrape              -17
+        73.92  dr-cloth-rasp            -29
+        73.97  iz-barestep              -26
+        75.17  NEAR hs-knee-creak       -26
+        76.82  NEAR iz-barestep         -21
+        77.47  NEAR iz-barestep         -20
+        78.17  NEAR iz-stonethud        -22
+        78.17  NEAR iz-barestep         -14
+        78.87  sigh-man                 -28
+        79.37  iz-handlaid              -16
+        79.37  vl-cloth-throw           -21
+        79.57  iz-handlaid              -16
+        79.57  iz-cloth                 -21
+        80.66  iz-handlaid              -17
+        80.66  dr-cloth-rasp            -21
+        80.66  dr-hair-hiss             -26
+        81.15  iz-handlaid              -17
+        81.15  mp-rustle                -21
+        81.54  iz-handlaid              -17
+        81.54  bb-cloth                 -21
+  83.67-95.60  bed bs-wind              -42
+        83.97  steps-mud                -23
+        83.97  iz-handsfeet             -26
+        84.18  iz-barestep              -26.2
+        84.42  steps-mud                -23.4
+        84.69  iz-barestep              -26.7
+        84.90  steps-mud                -23.9
+        85.14  iz-barestep              -27.1
+        85.41  steps-mud                -24.4
+        85.62  iz-barestep              -27.6
+        85.86  steps-mud                -24.8
+        86.13  iz-barestep              -28.1
+        86.34  steps-mud                -25.3
+        86.58  iz-barestep              -28.5
+        86.85  steps-mud                -25.7
+        87.06  iz-barestep              -28.9
+        87.30  steps-mud                -26.2
+        87.57  iz-barestep              -29.4
+        87.78  steps-mud                -26.6
+        88.02  iz-barestep              -29.9
+        88.07  kr-church-bell           -29
+        88.29  steps-mud                -27.1
+        88.50  iz-barestep              -30.3
+        88.74  steps-mud                -27.6
+        89.01  iz-barestep              -30.8
+        89.22  steps-mud                -28
+        89.46  iz-barestep              -31.2
+        89.73  steps-mud                -28.5
+        89.94  iz-barestep              -31.7
+        90.18  steps-mud                -28.9
+        90.45  iz-barestep              -32.2
+        90.66  steps-mud                -29.4
+        90.90  iz-barestep              -32.6
+        91.17  steps-mud                -29.9
+  91.70-95.60  bed bells-church         -46
+        92.20  kr-church-bell           -33
+       92.550  NEAR clink               -9
+       93.600  NEAR clink               -12.5
+       94.650  NEAR clink               -16
+ 95.60-102.00  bed torch-flame          -49
+ 95.60-114.50  bed iz-nightwind         -49
+        95.80  s2-sleep                 -30
+ 96.10-106.45  bed iz-cricket           -50
+        97.32  iz-nailskin              -27
+        97.32  iz-cloth                 -26
+        97.90  iz-nailskin              -27
+        97.90  dr-cloth-rasp            -26
+        98.15  s2-sleep                 -30
+        98.35  iz-nailskin              -27
+        98.35  mp-rustle                -26
+        98.72  iz-handlaid              -19
+        98.77  pearls-rattle            -28
+       100.65  s2-sleep                 -30
+       102.30  NEAR bs-knock            -3
+       102.33  pearls-rattle            -21
+       102.85  NEAR bs-knock            -3
+       102.88  pearls-rattle            -20
+       103.00  NEAR dr-cloth-rasp       -12
+       103.02  NEAR s2-skirt            -17
+       103.10  NEAR gasp                -20
+       103.40  NEAR bs-knock            -3
+       103.43  pearls-rattle            -19
+       104.50  mp-rustle                -26
+106.45-114.50  bed iz-cricket           -43
+       106.45  vl-door-creak            -16
+       106.75  wood-door-creak          -24
+       109.22  iz-cloth                 -26
+       110.30  iz-barestep              -24
+       111.30  breath-scared            -28
+       112.40  iz-handrub               -25
+      114.820  NEAR clink               -4
+      114.960  NEAR spin-long           -9

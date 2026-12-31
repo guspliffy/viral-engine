@@ -1,0 +1,8 @@
+# Lock it twice, the wolf's proof board (25 Dec 2026). Looked at: sheets wolf-new, wolf-old, strips step + feel12
+intended * ELBOW_UP wolf.L  the wolf's elbow stands higher than its shoulder, as in the old film and wolf-v2.jpg
+intended yard WRIST_BEND *  17a: the claws come out of the door and lie round the posts, the forearm is behind the wall
+intended yard ARM_POP wolf.L  17b: the foreleg unfolds, one stride in 0.6 s
+intended yard HAND_POP wolf.L  17b: the foreleg flies over the yard, one stride in 0.6 s
+intended grip HAND_EDGE wolf.L  16b: a close-up, the arm comes in from the upper right corner
+intended feel HAND_EDGE wolf.L  20a: the door cuts the arm off, only hand and wrist are inside
+intended feel HAND_POP wolf.L  20a: it pulls the claws out backwards in 0.6 s

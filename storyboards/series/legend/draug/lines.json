@@ -1,0 +1,170 @@
+{
+ "_about": "Wake the dead (draug, Norway), folklore recipe A, 24 Dec 2026. N the usual storyteller, O Ola (12), L Liv (5), G Grandma. Voice base names.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "O": {
+   "cast": "boy"
+  },
+  "L": {
+   "cast": "little-girl"
+  },
+  "G": {
+   "cast": "grandma"
+  }
+ },
+ "say": {
+  "L03": "Never call the dead, Oh-la. They'll help you. But never for free.",
+  "L12": "Oh-la... he's got my foot.",
+  "L21": "Wake up, Oh-la! It's Christmas!",
+  "L10": "Oh-la ran. And behind him, the whole beach stood up.",
+  "L04": "It was Christmas Eve, and Leev had seen a man in the boathouse."
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "He woke the whole churchyard.",
+   "low, close, plain"
+  ],
+  [
+   "L02",
+   "N",
+   "Because the drowned wanted his little sister.",
+   "dark, clear"
+  ],
+  [
+   "L03",
+   "G",
+   "Never call the dead, Ola. They'll help you. But never for free.",
+   "serious, warm, a hundred times said"
+  ],
+  [
+   "L04",
+   "N",
+   "It was Christmas Eve, and Liv had seen a man in the boathouse.",
+   ""
+  ],
+  [
+   "L05",
+   "L",
+   "He's all alone. On Christmas!",
+   "sorry for him, bright"
+  ],
+  [
+   "L06",
+   "L",
+   "Merry Christmas. Are you cold?",
+   "friendly, polite, small"
+  ],
+  [
+   "L07",
+   "N",
+   "He turned around. And he had no face.",
+   ""
+  ],
+  [
+   "L08",
+   "N",
+   "A draug. A drowned man. And he never goes back alone.",
+   ""
+  ],
+  [
+   "L09",
+   "O",
+   "Let go of her!",
+   "shouts, furious and afraid"
+  ],
+  [
+   "L10",
+   "N",
+   "Ola ran. And behind him, the whole beach stood up.",
+   ""
+  ],
+  [
+   "L11",
+   "N",
+   "They came the way waves come. And every wave came higher.",
+   ""
+  ],
+  [
+   "L12",
+   "L",
+   "Ola... he's got my foot.",
+   "quiet, frightened"
+  ],
+  [
+   "L13",
+   "N",
+   "The only way home went through the churchyard.",
+   ""
+  ],
+  [
+   "L14",
+   "N",
+   "He knew there was a price. He didn't ask who would pay it.",
+   ""
+  ],
+  [
+   "L15",
+   "O",
+   "Get up! All of you! Help us!",
+   "shouts with all he has"
+  ],
+  [
+   "L16",
+   "N",
+   "And all twelve got up.",
+   ""
+  ],
+  [
+   "L17",
+   "N",
+   "They set their coffin lids side by side, and the sea broke on them.",
+   ""
+  ],
+  [
+   "L18",
+   "N",
+   "Then the dead opened their eyes.",
+   ""
+  ],
+  [
+   "L19",
+   "O",
+   "Not her. Please. Not her.",
+   "begging, broken"
+  ],
+  [
+   "L20",
+   "N",
+   "All night, he held her hand. And all night, something hammered.",
+   ""
+  ],
+  [
+   "L21",
+   "L",
+   "Wake up, Ola! It's Christmas!",
+   "laughing, happy"
+  ],
+  [
+   "L22",
+   "N",
+   "They hadn't taken her. So he said thank you, and gave the dead their lids back.",
+   ""
+  ],
+  [
+   "L23",
+   "L",
+   "Ten. Eleven. Twelve... There's one left!",
+   "counting, then surprised"
+  ],
+  [
+   "L24",
+   "L",
+   "That one's your size!",
+   "laughing, innocent"
+  ]
+ ]
+}

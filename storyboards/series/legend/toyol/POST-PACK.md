@@ -1,0 +1,11 @@
+# One drop, one coin (the Toyol): post pack
+- Title: It only wants one drop.
+- Caption line 1: It only wants one drop. 🩸 In Malaysia, they call it the Toyol: it brings you money, and it lives on your blood.
+- Caption line 2: It comes back with one coin. Which one are you, the one who pays or the one who asks where the coin came from?
+- Hashtags: #folklore #animation #toyol
+- Poll: Your family has no money left. Do you open the jar? / I open it / Never
+- Other titles: Never open Grandma's jar / It counted his toes
+- Playlist: Folklore. Slot: 11:00-15:00 Berlin (evening in Malaysia and Indonesia).
+- YouTube Shorts and Instagram Reels: the same subtitled file.
+- Cover: cover/toyol-cover-9x16.jpg (painted whole by Google's tool, every letter struck into its own coin).
+- If someone asks: real legend = the jar handed down in the family, the blood from the toe, that it turns on the family when nobody feeds it, marbles against it, the sea. Ours = one toe more each night, the coins in both bowls, the ending.

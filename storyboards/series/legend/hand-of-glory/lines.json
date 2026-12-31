@@ -1,0 +1,199 @@
+{
+ "_about": "Hand of Glory (folklore, recipe A, all code), lines v2 (swipe review 1 applied: no flashback, thumb irony, aftermath cut) for STORY.md, 10 Dec 2026. Hook H1. Speakers: N narrator, T2 the thief's own voice (low man, whispering), G the girl (~12). VoxCPM2 only.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster"
+  },
+  "T2": {
+   "ref": "engine/voice/targets/viking-ref.wav",
+   "style": "a low man's voice, whispering, cold, unhurried"
+  },
+  "G": {
+   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
+   "style": "a girl of twelve, desperate shout, clear"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Ever pretended to be asleep?",
+   "hushed, close, a secret"
+  ],
+  [
+   "L02",
+   "N",
+   "Her life depended on it.",
+   "low, final"
+  ],
+  [
+   "L03",
+   "N",
+   "That's a Hand of Glory. Cut from a hanged man.",
+   "quiet dread"
+  ],
+  [
+   "L03b",
+   "N",
+   "While its fingers burn, nobody in the house can wake.",
+   "slow on 'nobody'"
+  ],
+  [
+   "L04",
+   "T2",
+   "Let those who sleep, sleep deeper still.",
+   "whispered rhyme, sing-song"
+  ],
+  [
+   "L05",
+   "N",
+   "But the thumb won't light...",
+   "suspense"
+  ],
+  [
+   "L06",
+   "N",
+   "...while someone in the house is still awake.",
+   "the twist, quiet"
+  ],
+  [
+   "L07",
+   "N",
+   "She had let an old woman sleep by the fire tonight.",
+   "storyteller, quicker"
+  ],
+  [
+   "L08",
+   "N",
+   "Then she saw the boots.",
+   "cold on 'boots'"
+  ],
+  [
+   "L09",
+   "N",
+   "So she shut her eyes. And kept them shut.",
+   "firm"
+  ],
+  [
+   "L10",
+   "T2",
+   "Who's awake?",
+   "whisper, right at her ear"
+  ],
+  [
+   "L11",
+   "N",
+   "He held the flame under her nose.",
+   "tense"
+  ],
+  [
+   "L12",
+   "N",
+   "Then under her bare foot.",
+   "tenser"
+  ],
+  [
+   "L13",
+   "N",
+   "She didn't move.",
+   "almost a whisper"
+  ],
+  [
+   "L14",
+   "T2",
+   "Damp old thumb. She's sleeping like the dead.",
+   "a frown, then a satisfied whisper"
+  ],
+  [
+   "L15",
+   "N",
+   "He opened the door and whistled for his gang.",
+   "quicker, danger"
+  ],
+  [
+   "L16",
+   "N",
+   "Now she opened her eyes.",
+   "sharp turn"
+  ],
+  [
+   "L17",
+   "T2",
+   "Open the door, girl!",
+   "shouting through wood, no longer whispering"
+  ],
+  [
+   "L18",
+   "G",
+   "Father! Wake up!",
+   "desperate shout"
+  ],
+  [
+   "L19",
+   "N",
+   "He couldn't. Not while the fingers burned.",
+   "grim"
+  ],
+  [
+   "L20",
+   "N",
+   "Water. They hissed, and burned on.",
+   "fast"
+  ],
+  [
+   "L21",
+   "N",
+   "Beer. They roared to the ceiling.",
+   "fast, bigger"
+  ],
+  [
+   "L22",
+   "N",
+   "Five men at the windows. One jug left.",
+   "breathless"
+  ],
+  [
+   "L23",
+   "N",
+   "Milk.",
+   "one word, hard"
+  ],
+  [
+   "L24",
+   "N",
+   "Upstairs, her father opened his eyes, and reached for his gun.",
+   "relief rising"
+  ],
+  [
+   "L25",
+   "N",
+   "The gang ran. The old woman didn't get far.",
+   "dry"
+  ],
+  [
+   "L26",
+   "N",
+   "They hanged him at the crossroads.",
+   "flat, grave"
+  ],
+  [
+   "L27",
+   "N",
+   "Next morning, his right hand was gone.",
+   "slow, the chill"
+  ],
+  [
+   "L28",
+   "N",
+   "And this time, the thumb was burning too.",
+   "quiet, final"
+  ],
+  [
+   "L29",
+   "T2",
+   "Let those who sleep, sleep deeper still.",
+   "whisper from nowhere"
+  ]
+ ]
+}

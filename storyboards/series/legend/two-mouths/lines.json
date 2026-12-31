@@ -1,0 +1,207 @@
+{
+ "_about": "The wife who never eats (Futakuchi-onna / kuwazu nyobo, Japan), folklore recipe A, 22 Dec 2026. Speakers: N narrator, W the wife (about 25), B the mouth in the back of her head, H the husband (about 38), G the old neighbour. VoxCPM2. Never write quiet, close, small or the word 'whisper' in a tone. v2 (v1 + swipe review 1).",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster"
+  },
+  "W": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a real young woman of about 25, normal speaking voice at full volume, sweet and polite",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "B": {
+   "ref": "engine/voice/targets/drude-woman-3-clean.wav",
+   "style": "an older, deeper woman, full chesty voice, slow, greedy, enjoying every word",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "H": {
+   "ref": "engine/voice/targets/ryn-ref.wav",
+   "style": "a real man of about 38, normal speaking voice at full volume, nervous, thin",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "G": {
+   "ref": "engine/voice/targets/legend-grandma-ref.wav",
+   "style": "a real woman of about 70, strong clear voice",
+   "steps": 30,
+   "cfg": 2.0
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "His wife never eats. Her hair does.",
+   "plain first, dark and amused on the second sentence"
+  ],
+  [
+   "L02",
+   "B",
+   "Salty.",
+   "slow, tasting, pleased"
+  ],
+  [
+   "L03",
+   "N",
+   "Futakuchi-onna. The woman with two mouths.",
+   "dark, clear on the name"
+  ],
+  [
+   "L04",
+   "B",
+   "Mmm. Fish.",
+   "satisfied"
+  ],
+  [
+   "L05",
+   "N",
+   "The rice was gone. He was next.",
+   "low, plain"
+  ],
+  [
+   "L06",
+   "W",
+   "Dear? Is that you?",
+   "sweet, calling through the house"
+  ],
+  [
+   "L07",
+   "W",
+   "Dinner is ready.",
+   "bright, sweet"
+  ],
+  [
+   "L08",
+   "H",
+   "Aren't you... eating?",
+   "careful, voice tight"
+  ],
+  [
+   "L09",
+   "W",
+   "Me? I never eat.",
+   "light, laughing a little"
+  ],
+  [
+   "L10",
+   "W",
+   "Eat, dear. You're so thin.",
+   "tender, caring"
+  ],
+  [
+   "L11",
+   "W",
+   "You're sweating.",
+   "tender, surprised"
+  ],
+  [
+   "L12",
+   "B",
+   "Salty.",
+   "slow, sure, delighted"
+  ],
+  [
+   "L13",
+   "W",
+   "So it wasn't the fish.",
+   "friendly, calm, cold underneath"
+  ],
+  [
+   "L14",
+   "H",
+   "I'll... get some water.",
+   "polite, terrified"
+  ],
+  [
+   "L15",
+   "W",
+   "Don't be long.",
+   "sweet"
+  ],
+  [
+   "L16",
+   "G",
+   "Inside! Quick!",
+   "shouting, urgent"
+  ],
+  [
+   "L17",
+   "G",
+   "She can't pass the iris. You're safe.",
+   "out of breath, warm"
+  ],
+  [
+   "L18",
+   "H",
+   "My money!",
+   "calling out loud, shocked, full bright voice"
+  ],
+  [
+   "L19",
+   "G",
+   "Leave it!",
+   "shouting, angry"
+  ],
+  [
+   "L20",
+   "N",
+   "She didn't chase him. She knew he'd come back for it.",
+   "low, sure"
+  ],
+  [
+   "L21",
+   "B",
+   "Dinner. Dinner. Dinner.",
+   "in the rhythm of slow steps, happy"
+  ],
+  [
+   "L22",
+   "N",
+   "The mouth couldn't see him. But it could hear the money.",
+   "tense"
+  ],
+  [
+   "L23",
+   "B",
+   "Not... salty.",
+   "disappointed, puzzled"
+  ],
+  [
+   "L24",
+   "W",
+   "Keep it fresh, dear.",
+   "sweet and friendly, full round voice, a promise"
+  ],
+  [
+   "L25",
+   "N",
+   "In Japan, they still hang iris over the door on the fifth of May. He was the first to sell it.",
+   "warm, then dry"
+  ],
+  [
+   "L26",
+   "G",
+   "And yours?",
+   "worried"
+  ],
+  [
+   "L27",
+   "H",
+   "One is enough.",
+   "cheerful, greedy"
+  ],
+  [
+   "L28",
+   "W",
+   "Dinner is ready.",
+   "bright, sweet, exactly as the first time"
+  ]
+ ],
+ "say": {
+  "L03": "Foota-koochi onna. The woman with two mouths.",
+  "L23": "Not, salty."
+ }
+}

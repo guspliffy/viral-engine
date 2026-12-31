@@ -1,0 +1,3 @@
+# W1 shared-falls proof board: the waterfall pool set + its water helpers, NO people (limbs are the people builders' proof boards)
+intended * NO_ARMS * a set board: no person is drawn here, so no arm exists to log
+intended * NO_LEGS * a set board: no person is drawn here, so no leg exists to log

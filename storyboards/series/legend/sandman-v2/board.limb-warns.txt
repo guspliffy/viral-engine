@@ -1,0 +1,34 @@
+intended S16 ARM_SHORT mina.R only the forearm is out of the quilt, the rest lies under it
+intended S16 ELBOW_UP mina.R she lies down, the arm goes up over the bed's edge and falls to the sack
+intended S16 HAND_SIZE mina.R tug pose: curled fingers round the string
+intended S22 ARM_RATIO * hers comes out of the quilt; his is a bony folded arm by design
+intended S22 ARM_SHORT mina.R comes out of the quilt
+intended S22 ELBOW_UP * hers goes over the bed's edge, his elbow stands up by design
+intended S22 ARM_POP * the yank: one pull of 5 frames, the fist comes free
+intended S22 HAND_POP * the yank: one pull of 5 frames, the fist comes free
+intended S22 HAND_SIZE mina.R a fist round the marble
+intended S23 HAND_SIZE mina.L fingers pinched on the marble
+intended S24 ARM_RATIO * his long arms: one leaves the frame at the left, one holds the sack
+intended S26 ARM_RATIO * forearms rise out of the quilt, upper arms hidden
+intended S27 ARM_RATIO * forearms rise out of the quilt, upper arms hidden
+intended S28 HAND_EDGE mina.L her hand on his cheek, the sleeve leaves at the right edge
+intended S29 ARM_SHORT * arms under the quilt
+intended S04 * mina.L  her hand lies over his eyes, the arm comes out from under the quilt
+intended S05 * *  his tips rest on every lid, her hand on Emil's eyes
+intended S09 * sandman.L  finger at the hammer, arm comes from below the left edge
+intended S10 ARM_RATIO sandman.R  arm comes in from outside the frame
+intended S11 * mina.L  the hand lifts off his eyes
+intended S13 * sandman.L  the elbow stands above the hump, spider arm
+intended S15 HAND_IN_FACE sandman.R  finger tips on her lids are the shot
+intended S01 ARM_RATIO sandman.*  spider arms by design: unequal halves, several folds
+intended S01 HAND_IN_FACE sandman.R  the finger tip on her lashes is the shot
+intended S07 ARM_RATIO sandman.*  spider arms by design: long upper arm, short forearm
+intended S08 * sandman.L  his sleeve wipes over her lids, then leaves upward fast
+intended S08 ARM_RATIO sandman.R  spider arm by design, it leaves the frame
+intended S14 ARM_RATIO sandman.*  spider arms by design, the elbows stand high
+intended S14 HAND_IN_FACE sandman.R  the hand holds the headboard above her head, it does not touch her
+intended S14 * emil.*  sits up, elbows out, both hands feel over the quilt in front of him: arms foreshortened toward us
+intended S26 HAND_SIZE *  small folded hands lying under each other
+intended S27 HAND_SIZE *  small folded hands lying under each other
+intended S06 * *  finger at his lips, on tiptoe; her hand has slipped off half way
+intended S09 ARM_RATIO sandman.R  spider arm by design: long upper arm, one sharp elbow, short straight forearm

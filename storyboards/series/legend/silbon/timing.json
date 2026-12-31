@@ -1,0 +1,602 @@
+{
+ "_about": "El Silbon timing at 1x (board clock); posted = 1x / 1.08. Spec helper 11 Dec 2026. Voice takes out/legend-silbon/vo (no lead silence: trim {}). voEnd = last voiced frame of each take (RMS > 8 pct of peak): the mouth closes there even where words.json runs longer (L04, L16 'Two hundred and five' words.json says 2.35, voice ends 1.21). END 85.10 = 78.80 s posted (incl. 0.85 s black from 84.25, the last note rings over it to 84.45).",
+ "end": 85.1,
+ "shots": [
+  {
+   "shot": 1,
+   "t0": 0.0,
+   "t1": 2.1,
+   "dur": 2.1
+  },
+  {
+   "shot": 2,
+   "t0": 2.1,
+   "t1": 3.7,
+   "dur": 1.6
+  },
+  {
+   "shot": 3,
+   "t0": 3.7,
+   "t1": 6.65,
+   "dur": 2.95
+  },
+  {
+   "shot": 4,
+   "t0": 6.65,
+   "t1": 8.75,
+   "dur": 2.1
+  },
+  {
+   "shot": 5,
+   "t0": 8.75,
+   "t1": 10.8,
+   "dur": 2.05
+  },
+  {
+   "shot": 6,
+   "t0": 10.8,
+   "t1": 12.4,
+   "dur": 1.6
+  },
+  {
+   "shot": 7,
+   "t0": 12.4,
+   "t1": 15.1,
+   "dur": 2.7
+  },
+  {
+   "shot": 8,
+   "t0": 15.1,
+   "t1": 19.2,
+   "dur": 4.1
+  },
+  {
+   "shot": 9,
+   "t0": 19.2,
+   "t1": 21.4,
+   "dur": 2.2
+  },
+  {
+   "shot": 10,
+   "t0": 21.4,
+   "t1": 28.9,
+   "dur": 7.5
+  },
+  {
+   "shot": 11,
+   "t0": 28.9,
+   "t1": 31.6,
+   "dur": 2.7
+  },
+  {
+   "shot": 12,
+   "t0": 31.6,
+   "t1": 33.4,
+   "dur": 1.8
+  },
+  {
+   "shot": 13,
+   "t0": 33.4,
+   "t1": 35.7,
+   "dur": 2.3
+  },
+  {
+   "shot": 14,
+   "t0": 35.7,
+   "t1": 38.1,
+   "dur": 2.4
+  },
+  {
+   "shot": 15,
+   "t0": 38.1,
+   "t1": 40.1,
+   "dur": 2.0
+  },
+  {
+   "shot": 16,
+   "t0": 40.1,
+   "t1": 44.6,
+   "dur": 4.5
+  },
+  {
+   "shot": 17,
+   "t0": 44.6,
+   "t1": 47.0,
+   "dur": 2.4
+  },
+  {
+   "shot": 18,
+   "t0": 47.0,
+   "t1": 50.8,
+   "dur": 3.8
+  },
+  {
+   "shot": 19,
+   "t0": 50.8,
+   "t1": 53.1,
+   "dur": 2.3
+  },
+  {
+   "shot": 20,
+   "t0": 53.1,
+   "t1": 57.2,
+   "dur": 4.1
+  },
+  {
+   "shot": 21,
+   "t0": 57.2,
+   "t1": 59.4,
+   "dur": 2.2
+  },
+  {
+   "shot": 22,
+   "t0": 59.4,
+   "t1": 63.6,
+   "dur": 4.2
+  },
+  {
+   "shot": 23,
+   "t0": 63.6,
+   "t1": 65.4,
+   "dur": 1.8
+  },
+  {
+   "shot": 24,
+   "t0": 65.4,
+   "t1": 67.5,
+   "dur": 2.1
+  },
+  {
+   "shot": 25,
+   "t0": 67.5,
+   "t1": 70.1,
+   "dur": 2.6
+  },
+  {
+   "shot": 26,
+   "t0": 70.1,
+   "t1": 73.7,
+   "dur": 3.6
+  },
+  {
+   "shot": 27,
+   "t0": 73.7,
+   "t1": 75.9,
+   "dur": 2.2
+  },
+  {
+   "shot": 28,
+   "t0": 75.9,
+   "t1": 77.5,
+   "dur": 1.6
+  },
+  {
+   "shot": 29,
+   "t0": 77.5,
+   "t1": 81.7,
+   "dur": 4.2
+  },
+  {
+   "shot": 30,
+   "t0": 81.7,
+   "t1": 85.1,
+   "dur": 3.4
+  }
+ ],
+ "lines": [
+  [
+   "L01",
+   0.62
+  ],
+  [
+   "L02",
+   3.78
+  ],
+  [
+   "L03",
+   6.75
+  ],
+  [
+   "L04",
+   8.85
+  ],
+  [
+   "L05",
+   13.8
+  ],
+  [
+   "L06",
+   16.6
+  ],
+  [
+   "L07",
+   21.55
+  ],
+  [
+   "L08",
+   24.95
+  ],
+  [
+   "L09",
+   30.3
+  ],
+  [
+   "L10",
+   32.55
+  ],
+  [
+   "L11",
+   38.25
+  ],
+  [
+   "L12",
+   40.75
+  ],
+  [
+   "L13",
+   44.75
+  ],
+  [
+   "L14",
+   47.15
+  ],
+  [
+   "L15",
+   53.2
+  ],
+  [
+   "L16",
+   65.8
+  ],
+  [
+   "L17",
+   73.85
+  ],
+  [
+   "L18",
+   77.65
+  ]
+ ],
+ "who": {
+  "L01": "N",
+  "L02": "K",
+  "L03": "N",
+  "L04": "N",
+  "L05": "G",
+  "L06": "G",
+  "L07": "G",
+  "L08": "G",
+  "L09": "K",
+  "L10": "G",
+  "L11": "N",
+  "L12": "N",
+  "L13": "G",
+  "L14": "K",
+  "L15": "K",
+  "L16": "K",
+  "L17": "K",
+  "L18": "G"
+ },
+ "onScreen": {
+  "L02": 3,
+  "L05": 7,
+  "L06": 8,
+  "L07": 10,
+  "L08": 10,
+  "L09": 11,
+  "L10": 12,
+  "L13": 17,
+  "L14": 18,
+  "L16": 24,
+  "L17": 27,
+  "L18": 29
+ },
+ "voEnd": {
+  "L01": 1.36,
+  "L02": 2.63,
+  "L03": 1.62,
+  "L04": 1.56,
+  "L05": 1.05,
+  "L06": 2.13,
+  "L07": 2.96,
+  "L08": 3.52,
+  "L09": 1.15,
+  "L10": 0.68,
+  "L11": 1.05,
+  "L12": 3.6,
+  "L13": 1.74,
+  "L14": 3.34,
+  "L15": 3.36,
+  "L16": 1.21,
+  "L17": 1.64,
+  "L18": 3.58
+ },
+ "trim": {},
+ "cues": {
+  "_about": "sound cue times (1x board clock) for the mix builder. Music (arpa llanera + cuatro + soft maracas + low strings, never hum) runs 0.00-END. WHISTLE = one real recorded human whistle; each whistle entry = the note start times of the scale do-re-mi-fa-sol-la-si (0.18 s a note) and its LEVEL: loud = far (0 dB ref), soft -8 dB, almostGone -16 dB, faint = he is RIGHT HERE (-20 dB, dry, close, no reverb tail). Never mix the levels up: loud = far, faint = near.",
+  "whistle_girl": {
+   "notes": [
+    0.0,
+    0.2,
+    0.4
+   ],
+   "level": "her own 3 notes, close, clear"
+  },
+  "whistle": [
+   {
+    "shot": 2,
+    "notes": [
+     2.18,
+     2.38,
+     2.58,
+     2.78,
+     2.98,
+     3.18,
+     3.38
+    ],
+    "level": "faint"
+   },
+   {
+    "shot": 8,
+    "notes": [
+     15.15,
+     15.35,
+     15.55,
+     15.75,
+     15.95,
+     16.15,
+     16.35
+    ],
+    "level": "loud"
+   },
+   {
+    "shot": 11,
+    "notes": [
+     28.95,
+     29.15,
+     29.35,
+     29.55,
+     29.75,
+     29.95,
+     30.15
+    ],
+    "level": "soft"
+   },
+   {
+    "shot": 12,
+    "notes": [
+     31.65,
+     31.85,
+     32.05,
+     32.25
+    ],
+    "level": "almostGone",
+    "stop": 32.45
+   },
+   {
+    "shot": 22,
+    "notes_from": 59.5,
+    "loop_to": 67.5,
+    "step": 0.2,
+    "phrase_gap": 0.6,
+    "level": "faint",
+    "stop": 67.5
+   },
+   {
+    "shot": 28,
+    "notes_from": 76.05,
+    "loop_to": 84.15,
+    "step": 0.2,
+    "phrase_gap": 0.6,
+    "level": "faint"
+   },
+   {
+    "shot": 30,
+    "last_note_si": [
+     84.15,
+     84.45
+    ],
+    "level": "faint",
+    "then": "cut to black on it"
+   }
+  ],
+  "rope_creak": [
+   2.4
+  ],
+  "sack_rattle": [
+   8.1
+  ],
+  "string_stab": [
+   8.1
+  ],
+  "bare_feet": [
+   9.05,
+   9.3,
+   9.55,
+   9.8,
+   10.05
+  ],
+  "pulse": [
+   8.75
+  ],
+  "door_slam": [
+   10.95
+  ],
+  "dust": [
+   10.95
+  ],
+  "bar_drop": [
+   11.6
+  ],
+  "fingers_in_crack": [
+   12.5
+  ],
+  "aji_rip": [
+   13.35
+  ],
+  "aji_slap_hiss": [
+   13.6
+  ],
+  "rattle_outside": [
+   14.6
+  ],
+  "creak_thatch": [
+   29.7,
+   33.5
+  ],
+  "dust_fall": [
+   33.5
+  ],
+  "silence_whistle_stops": [
+   32.45
+  ],
+  "THUD_sack": [
+   36.0
+  ],
+  "cord_pull": [
+   38.65
+  ],
+  "bones_shift": [
+   39.2
+  ],
+  "CLACK": [
+   40.65,
+   45.0,
+   46.05,
+   47.15,
+   47.95,
+   49.92,
+   52.6,
+   53.16,
+   53.83,
+   54.5,
+   56.26,
+   57.7,
+   60.3,
+   61.0,
+   61.7,
+   64.0,
+   64.67,
+   65.34,
+   65.65
+  ],
+  "candle_out": [
+   51.05
+  ],
+  "breath": [
+   58.2,
+   73.7
+  ],
+  "plate_scrape": [
+   [
+    63.7,
+    64.3
+   ]
+  ],
+  "silence": [
+   [
+    67.5,
+    73.7
+   ]
+  ],
+  "tiny_clack": [
+   73.2
+  ],
+  "black": [
+   84.25
+  ]
+ },
+ "bones": {
+  "_about": "bone count n (bones lying) per CLACK; drawn row = SP.boneRow(n, view, { age: t - clack, highlight: true }); n jumps on the hard cuts (20, 22). Director decision D1 in SLICES.md.",
+  "n_at": [
+   [
+    40.65,
+    1
+   ],
+   [
+    45.0,
+    2
+   ],
+   [
+    46.05,
+    3
+   ],
+   [
+    47.15,
+    4
+   ],
+   [
+    47.95,
+    5
+   ],
+   [
+    49.92,
+    6
+   ],
+   [
+    52.6,
+    7
+   ],
+   [
+    53.1,
+    98
+   ],
+   [
+    53.16,
+    99
+   ],
+   [
+    53.83,
+    100
+   ],
+   [
+    54.5,
+    101
+   ],
+   [
+    56.26,
+    102
+   ],
+   [
+    57.7,
+    103
+   ],
+   [
+    59.4,
+    198
+   ],
+   [
+    60.3,
+    199
+   ],
+   [
+    61.0,
+    200
+   ],
+   [
+    61.7,
+    201
+   ],
+   [
+    64.0,
+    202
+   ],
+   [
+    64.67,
+    203
+   ],
+   [
+    65.34,
+    204
+   ],
+   [
+    65.65,
+    205
+   ],
+   [
+    73.2,
+    206
+   ]
+  ]
+ }
+}

@@ -1,0 +1,92 @@
+{
+"voices": {
+"N": {
+"cast": "narrator"
+},
+"M": {
+"cast": "girl"
+},
+"Y": {
+"cast": "teen-girl"
+}
+},
+"say": {
+"L841": "So it gave Mee-oh the next question.",
+"L842": "So it gave Mee-oh the next question."
+},
+"lines": [
+[
+"L811",
+"Y",
+"The wish was true. I was four.",
+"crying, honest, fast"
+],
+[
+"L812",
+"Y",
+"The wish was true. I was four.",
+"crying, honest, fast"
+],
+[
+"L813",
+"Y",
+"The wish was true. I was four.",
+"crying, honest, fast"
+],
+[
+"L821",
+"Y",
+"I'm not leaving you.",
+"crying but smiling, soft and very sure, full voice"
+],
+[
+"L822",
+"Y",
+"I'm not leaving you.",
+"crying but smiling, soft and very sure, full voice"
+],
+[
+"L823",
+"Y",
+"I'm not leaving you.",
+"crying but smiling, soft and very sure, full voice"
+],
+[
+"L824",
+"Y",
+"I'm not leaving you.",
+"crying but smiling, soft and very sure, full voice"
+],
+[
+"L831",
+"N",
+"It answers four questions. One answer is a lie.",
+"dark, as if telling a secret"
+],
+[
+"L832",
+"N",
+"It answers four questions. One answer is a lie.",
+"dark, as if telling a secret"
+],
+[
+"L833",
+"N",
+"It answers four questions. One answer is a lie.",
+"dark, as if telling a secret"
+],
+[
+"L841",
+"N",
+"So it gave Mio the next question.",
+"dark"
+],
+[
+"L842",
+"N",
+"So it gave Mio the next question.",
+"dark"
+]
+],
+"_about": "extra takes, clearer lines (25 Dec 2026)"
+}

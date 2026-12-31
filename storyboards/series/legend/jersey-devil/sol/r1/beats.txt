@@ -1,0 +1,29 @@
+0.00-2.50 | shot S01 | N: "Never call a baby a little devil." | picture: -
+2.50-6.45 | shot S02 | N: "Never call a baby a little devil." / M: "Thirteen... Let this one be the devil." | picture: -
+6.45-7.50 | shot S03 | - | picture: -
+7.50-9.85 | shot S04 | N: "They call him the Jersey Devil." | picture: -
+9.85-11.65 | shot S05 | N: "They call him the Jersey Devil." | picture: -
+11.65-14.65 | shot S06 | M: "What have I done..." | picture: -
+14.65-21.20 | shot S07 | M: "What have I done..." / N: "A devil always comes home... to the one who made it." / N: "And takes whoever stands between them." | picture: -
+21.20-25.75 | shot S08 | M: "Iron on the door. Fire in the chimney." | picture: -
+25.75-30.55 | shot S09 | M: "And whatever he sounds like... we don't open." | picture: -
+30.55-34.00 | shot S10 | M: "And whatever he sounds like... we don't open." / N: "He tried the roof." | picture: -
+34.00-36.70 | shot S11 | N: "He tried the roof." / N: "Then the window." | picture: -
+36.70-38.40 | shot S12 | N: "Then the window." | picture: -
+38.40-41.20 | shot S13 | - | picture: -
+41.20-43.30 | shot S14 | K: "Mama, don't!" | picture: -
+43.30-46.55 | shot S15 | - | picture: -
+46.55-48.60 | shot S16 | N: "Then the door." | picture: -
+48.60-50.00 | shot S17 | N: "Then the door." / M: "He's cold." | picture: -
+50.00-53.30 | shot S18 | M: "He's cold." / K: "You said, whatever he sounds like!" | picture: -
+53.30-54.90 | shot S19 | - | picture: -
+54.90-56.40 | shot S20 | - | picture: -
+56.40-59.00 | shot S21 | - | picture: -
+59.00-63.40 | shot S22 | K: "Mama!" / M: "He's my child." | picture: -
+63.40-65.60 | shot S23 | M: "He's my child." | picture: -
+65.60-68.70 | shot S24 | - | picture: -
+68.70-71.10 | shot S25 | - | picture: -
+71.10-73.20 | shot S26 | - | picture: -
+73.20-75.00 | shot S27 | M: "Let him come." | picture: -
+75.00-77.40 | shot S28 | M: "Let him come." | picture: -
+77.40-82.30 | shot S29 | - | picture: -

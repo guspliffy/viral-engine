@@ -1,0 +1,482 @@
+{
+ "_note": "Legend: The Tiger at the Door (28 Nov 2026). Music direction from Codex gpt-6.2-sol high (project files videos/folklore-legend/tiger-door/sol-music/answer-summary.md): Korean gayageum lullaby motif A3 D4 F#4 D4 (12/8, 58 BPM; mother = gayageum, tiger = same rhythm on solo haegeum with a bent F and a sagging last D, apartment = gayageum once, dry), live violas/cellos for dread (A3/Bb3 over D, tension without swells), muted janggu + short cello bows for the escape, one airy daegeum phrase over high D-A harmonics for the sky. Music cuts: empty basket, first retreating footstep, rope snap (all audio out), modern knock. Free-time beds (door-dread, tiger-haegeum, sky) have no beat: pick.py keeps whole takes. Sounds: 3 dry knocks ~0.2/1.7/3.4 s (frame 0), knock-modern the same three at the apartment.",
+ "sfx": [
+  {
+   "id": "knock-wood-paper",
+   "kind": "split",
+   "len": [
+    0.15,
+    0.7
+   ],
+   "duration": 10,
+   "prompts": [
+    "three dry knocks with a knuckle on a wooden lattice door covered in paper, hollow, close, spaced apart, quiet room",
+    "single dry knuckle knocks on a traditional Korean paper door with a wooden frame, close, slow"
+   ],
+   "seeds": [
+    6001,
+    6002,
+    6003
+   ],
+   "tags": [
+    "knock",
+    "door",
+    "wood",
+    "paper"
+   ],
+   "gain": 0.55,
+   "label": "a single dry knock on a wooden door covered with paper"
+  },
+  {
+   "id": "paper-pop",
+   "kind": "split",
+   "len": [
+    0.1,
+    0.8
+   ],
+   "duration": 10,
+   "prompts": [
+    "a finger poking through a sheet of thin paper, small tearing pop, close, quiet foley",
+    "wet fingertip pushing a hole in stretched rice paper, soft pop and tear, close"
+   ],
+   "seeds": [
+    6011,
+    6012,
+    6013
+   ],
+   "tags": [
+    "paper",
+    "pop",
+    "tear"
+   ],
+   "gain": 0.5,
+   "label": "a finger poking a hole through thin paper"
+  },
+  {
+   "id": "footsteps-leave",
+   "kind": "oneshot",
+   "len": [
+    2,
+    9
+   ],
+   "duration": 10,
+   "prompts": [
+    "soft footsteps on packed dirt walking away slowly and fading into the distance, outdoors at night, quiet",
+    "slow soft steps on dry earth path moving away, fading out, quiet night"
+   ],
+   "seeds": [
+    6021,
+    6022,
+    6023
+   ],
+   "tags": [
+    "steps",
+    "dirt",
+    "fade"
+   ],
+   "gain": 0.4,
+   "label": "soft footsteps on dirt walking away"
+  },
+  {
+   "id": "breath-out",
+   "kind": "oneshot",
+   "len": [
+    0.4,
+    3
+   ],
+   "duration": 10,
+   "prompts": [
+    "a small child exhaling a long shaky breath of relief, close, quiet, natural recording",
+    "a young child breathing out slowly after holding their breath, soft sigh, close"
+   ],
+   "seeds": [
+    6031,
+    6032,
+    6033
+   ],
+   "tags": [
+    "breath",
+    "child",
+    "relief"
+   ],
+   "gain": 0.45,
+   "label": "a child breathing out in relief"
+  },
+  {
+   "id": "latch-slide",
+   "kind": "oneshot",
+   "len": [
+    0.2,
+    1.8
+   ],
+   "duration": 10,
+   "prompts": [
+    "a wooden latch bolt sliding open on an old wooden door, one slide and a soft click, close foley",
+    "old wooden door bar sliding back with a dry wood scrape and a click, close"
+   ],
+   "seeds": [
+    6041,
+    6042,
+    6043
+   ],
+   "tags": [
+    "latch",
+    "wood",
+    "click"
+   ],
+   "gain": 0.5,
+   "label": "a wooden latch sliding open with a click"
+  },
+  {
+   "id": "cloth-rustle",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3
+   ],
+   "duration": 10,
+   "prompts": [
+    "soft cloth rustling and fabric being pulled and dragged, close foley, quiet",
+    "a linen garment being tugged and rustling, close, dry"
+   ],
+   "seeds": [
+    6051,
+    6052,
+    6053
+   ],
+   "tags": [
+    "cloth",
+    "rustle"
+   ],
+   "gain": 0.4,
+   "label": "cloth rustling and fabric being pulled"
+  },
+  {
+   "id": "wind-hills",
+   "kind": "oneshot",
+   "len": [
+    4,
+    9
+   ],
+   "duration": 10,
+   "prompts": [
+    "quiet evening wind over grassy hills, soft gusts, no rain, field recording",
+    "gentle dusk breeze across open hillside, distant, calm, natural field recording"
+   ],
+   "seeds": [
+    6061,
+    6062
+   ],
+   "tags": [
+    "wind",
+    "hills",
+    "evening"
+   ],
+   "gain": 0.35,
+   "label": "soft evening wind over hills"
+  },
+  {
+   "id": "running-dirt",
+   "kind": "oneshot",
+   "len": [
+    3,
+    9
+   ],
+   "duration": 10,
+   "prompts": [
+    "two children running barefoot on a dirt path, fast light footfalls, quick breathing, outdoors at night",
+    "kids running fast on dry earth, soft patter of bare feet, close"
+   ],
+   "seeds": [
+    6071,
+    6072,
+    6073
+   ],
+   "tags": [
+    "run",
+    "dirt",
+    "feet"
+   ],
+   "gain": 0.45,
+   "label": "children running barefoot on dirt"
+  },
+  {
+   "id": "bark-scratch",
+   "kind": "split",
+   "len": [
+    0.15,
+    1.2
+   ],
+   "duration": 10,
+   "prompts": [
+    "sharp claws scratching and digging into rough tree bark, climbing a tree trunk, close, dry",
+    "big cat claws raking tree bark, scrape and tear of wood, close"
+   ],
+   "seeds": [
+    6081,
+    6082,
+    6083
+   ],
+   "tags": [
+    "claw",
+    "bark",
+    "scratch"
+   ],
+   "gain": 0.5,
+   "label": "claws scratching on tree bark"
+  },
+  {
+   "id": "rope-snap",
+   "kind": "oneshot",
+   "len": [
+    0.2,
+    1.5
+   ],
+   "duration": 10,
+   "prompts": [
+    "an old frayed rope snapping with a sharp crack, fibers tearing, close, dry",
+    "a thin old rope breaking under tension, one loud snap and fray, close foley"
+   ],
+   "seeds": [
+    6091,
+    6092,
+    6093
+   ],
+   "tags": [
+    "rope",
+    "snap",
+    "crack"
+   ],
+   "gain": 0.55,
+   "label": "an old rope snapping with a crack"
+  },
+  {
+   "id": "knock-modern",
+   "kind": "split",
+   "len": [
+    0.1,
+    0.7
+   ],
+   "duration": 10,
+   "prompts": [
+    "three firm knocks with a knuckle on a modern apartment door, solid wood or metal door, indoor hallway, close",
+    "single knock on a modern apartment door from inside, dull thud, hallway room tone"
+   ],
+   "seeds": [
+    6101,
+    6102,
+    6103
+   ],
+   "tags": [
+    "knock",
+    "door",
+    "modern"
+   ],
+   "gain": 0.55,
+   "label": "a single knock on a modern apartment door"
+  },
+  {
+   "id": "mailslot-flap",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    2.5
+   ],
+   "duration": 10,
+   "prompts": [
+    "a metal letterbox flap lifting up with a creak and a scrape, then a clank, close, indoor",
+    "brass mail slot flap pushed open with a metallic scrape and spring squeak, close foley"
+   ],
+   "seeds": [
+    6111,
+    6112,
+    6113
+   ],
+   "tags": [
+    "mailslot",
+    "metal",
+    "flap"
+   ],
+   "gain": 0.5,
+   "label": "a metal letterbox flap lifting with a scrape"
+  },
+  {
+   "id": "tiger-purr-growl",
+   "kind": "oneshot",
+   "len": [
+    1,
+    6
+   ],
+   "duration": 10,
+   "prompts": [
+    "a large tiger purring and growling very low and quietly, deep chest rumble, close, natural animal recording",
+    "low gentle big cat growl and purr, soft rumbling, close, quiet"
+   ],
+   "seeds": [
+    6121,
+    6122,
+    6123
+   ],
+   "tags": [
+    "tiger",
+    "growl",
+    "purr"
+   ],
+   "gain": 0.45,
+   "label": "a tiger purring and growling softly"
+  },
+  {
+   "id": "birds-dawn",
+   "kind": "oneshot",
+   "len": [
+    4,
+    9
+   ],
+   "duration": 10,
+   "prompts": [
+    "small birds singing at dawn in the countryside, calm, quiet, field recording",
+    "early morning birdsong outside a village house, soft and distant, natural"
+   ],
+   "seeds": [
+    6131,
+    6132
+   ],
+   "tags": [
+    "birds",
+    "dawn"
+   ],
+   "gain": 0.35,
+   "label": "birds singing at dawn"
+  }
+ ],
+ "music": [
+  {
+   "id": "door-dread",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "Free time, no pulse. Live divided violas playing a quiet dissonant minor second, A3 against B-flat 3, over a low sustained D from cellos, bowed near the bridge, staggered entrances, tense, sparse, no swell. Real orchestral strings. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
+    "Quiet live string orchestra, two violas grinding softly on A and B-flat over a held low D cello, slow, airless, unsettling, no melody, no crescendo. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+   ],
+   "seeds": [
+    7001,
+    7002,
+    7003
+   ],
+   "label": "quiet divided violas on A and B-flat over a low D, dissonant dread"
+  },
+  {
+   "id": "mother-lullaby",
+   "bpm": 58,
+   "bars": 4,
+   "mood": "warm",
+   "prompts": [
+    "58 BPM in 12/8, D major. Solo gayageum, a real Korean 12-string zither, soft plucked jajangga lullaby rocking phrase A D F-sharp D, gentle, close and dry, warm, tender, sparse. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
+    "58 BPM, D major. Solo Korean gayageum playing a slow soft lullaby, rocking compound meter, last D note ringing and decaying, intimate, dry close recording. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+   ],
+   "seeds": [
+    7011,
+    7012,
+    7013
+   ],
+   "label": "solo gayageum soft lullaby in D major"
+  },
+  {
+   "id": "hills",
+   "bpm": 66,
+   "bars": 4,
+   "mood": "dread",
+   "prompts": [
+    "66 BPM, D minor. Low plucked gayageum notes, one slow pluck per bar, with divided live cellos sustaining a dark D minor drone, dusk, uneasy, sparse. Real Korean zither and orchestral cellos. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
+    "66 BPM, D minor. Sparse low gayageum plucks over soft bowed cello chords, evening, foreboding, quiet, dry close recording. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+   ],
+   "seeds": [
+    7021,
+    7022,
+    7023
+   ],
+   "label": "low gayageum plucks over divided cellos in D minor"
+  },
+  {
+   "id": "lamp",
+   "bpm": 52,
+   "bars": 4,
+   "mood": "still",
+   "prompts": [
+    "52 BPM, open fifth D and A. Two soft gayageum plucks, widely spaced, ringing and decaying in a quiet room, held breath, very sparse, Korean zither, dry and close. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
+    "52 BPM. A real gayageum, two quiet plucked notes D and A, long silence between, lamp-lit stillness, minimal. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+   ],
+   "seeds": [
+    7031,
+    7032,
+    7033
+   ],
+   "label": "two soft gayageum plucks, open fifth D and A, sparse"
+  },
+  {
+   "id": "tiger-haegeum",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "Free time. Solo haegeum, the Korean two-string fiddle, a slow bent lullaby phrase A D then a scooped F sliding to F-sharp and a final D sagging flat, nasal, close, dry, with divided violas holding a quiet D and E-flat underneath. Real recorded instruments. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
+    "Solo Korean haegeum playing a bent, sagging lullaby phrase in D, slow slides, uncanny, with soft live violas on D and E-flat, quiet and close. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+   ],
+   "seeds": [
+    7041,
+    7042,
+    7043
+   ],
+   "label": "solo haegeum bent sagging lullaby phrase with violas"
+  },
+  {
+   "id": "escape",
+   "bpm": 116,
+   "bars": 4,
+   "mood": "chase",
+   "prompts": [
+    "116 BPM, D minor. Muted janggu hourglass drum pulse, soft dry hand hits, with short staccato live cello bows driving a D minor ostinato, running, urgent, no melody, real instruments. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
+    "116 BPM, D minor. Korean janggu drum muffled and quiet, short sharp cello bow strokes, tense chase, dry close recording, no cymbals. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+   ],
+   "seeds": [
+    7051,
+    7052,
+    7053
+   ],
+   "label": "muted janggu drum with short cello bows, urgent D minor"
+  },
+  {
+   "id": "sky",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "wonder",
+   "prompts": [
+    "Free time, D major. A single airy daegeum, a Korean bamboo transverse flute with its buzzing membrane, one slow rising phrase, over high bowed string harmonics on D and A, shimmering, wonder, relief, real recorded instruments. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
+    "D major. Solo daegeum phrase, breathy and open, floating over very high violin harmonics D and A, soft, luminous, dry and close, not a pastiche. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+   ],
+   "seeds": [
+    7061,
+    7062,
+    7063
+   ],
+   "label": "airy daegeum flute phrase over high string harmonics, wonder"
+  },
+  {
+   "id": "apartment",
+   "bpm": 58,
+   "bars": 4,
+   "mood": "warm",
+   "prompts": [
+    "58 BPM in 12/8, D major. Solo gayageum, dry and very close, a slow quiet recalled lullaby phrase A D F-sharp D, a grandmother's tune, single instrument, no reverb, intimate, simple. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room.",
+    "58 BPM, D major. Solo Korean gayageum, close microphone, dry, soft rocking lullaby, last D ringing out, nostalgic, sparse. No synth, no vocals, no drum kit. Close-recorded real instruments, small dry room."
+   ],
+   "seeds": [
+    7071,
+    7072,
+    7073
+   ],
+   "label": "solo gayageum dry and close, quiet lullaby in D major"
+  }
+ ]
+}

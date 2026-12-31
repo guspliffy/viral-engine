@@ -1,0 +1,552 @@
+{
+ "_about": "Painted Skin timing at 1x (board clock; VoxCPM2 reads in out/legend-painted-skin/vo/, every wav measured with ffprobe 11 Dec; posted = 1x / 1.08). Spec helper H1, 11 Dec 2026. END 102.95 = 95.32 s posted (incl. 0.80 s black after the candle). Line `at` = where the wav starts (no trims: every take starts on its first word within 0.03 s).",
+ "end": 102.95,
+ "shots": [
+  {
+   "shot": 1,
+   "t0": 0,
+   "t1": 2.1,
+   "dur": 2.1
+  },
+  {
+   "shot": 2,
+   "t0": 2.1,
+   "t1": 4.05,
+   "dur": 1.95
+  },
+  {
+   "shot": 3,
+   "t0": 4.05,
+   "t1": 6.45,
+   "dur": 2.4
+  },
+  {
+   "shot": 4,
+   "t0": 6.45,
+   "t1": 8.45,
+   "dur": 2
+  },
+  {
+   "shot": 5,
+   "t0": 8.45,
+   "t1": 9.75,
+   "dur": 1.3
+  },
+  {
+   "shot": 6,
+   "t0": 9.75,
+   "t1": 11.95,
+   "dur": 2.2
+  },
+  {
+   "shot": 7,
+   "t0": 11.95,
+   "t1": 16.3,
+   "dur": 4.35
+  },
+  {
+   "shot": 8,
+   "t0": 16.3,
+   "t1": 19.1,
+   "dur": 2.8
+  },
+  {
+   "shot": 9,
+   "t0": 19.1,
+   "t1": 22.95,
+   "dur": 3.85
+  },
+  {
+   "shot": 10,
+   "t0": 22.95,
+   "t1": 26.7,
+   "dur": 3.75
+  },
+  {
+   "shot": 11,
+   "t0": 26.7,
+   "t1": 29.05,
+   "dur": 2.35
+  },
+  {
+   "shot": 12,
+   "t0": 29.05,
+   "t1": 30.65,
+   "dur": 1.6
+  },
+  {
+   "shot": 13,
+   "t0": 30.65,
+   "t1": 32.45,
+   "dur": 1.8
+  },
+  {
+   "shot": 14,
+   "t0": 32.45,
+   "t1": 34.65,
+   "dur": 2.2
+  },
+  {
+   "shot": 15,
+   "t0": 34.65,
+   "t1": 36.3,
+   "dur": 1.65
+  },
+  {
+   "shot": 16,
+   "t0": 36.3,
+   "t1": 39.3,
+   "dur": 3
+  },
+  {
+   "shot": 17,
+   "t0": 39.3,
+   "t1": 40.8,
+   "dur": 1.5
+  },
+  {
+   "shot": 18,
+   "t0": 40.8,
+   "t1": 42.4,
+   "dur": 1.6
+  },
+  {
+   "shot": 19,
+   "t0": 42.4,
+   "t1": 43.6,
+   "dur": 1.2
+  },
+  {
+   "shot": 20,
+   "t0": 43.6,
+   "t1": 46.3,
+   "dur": 2.7
+  },
+  {
+   "shot": 21,
+   "t0": 46.3,
+   "t1": 47.6,
+   "dur": 1.3
+  },
+  {
+   "shot": 22,
+   "t0": 47.6,
+   "t1": 49.8,
+   "dur": 2.2
+  },
+  {
+   "shot": 23,
+   "t0": 49.8,
+   "t1": 51.75,
+   "dur": 1.95
+  },
+  {
+   "shot": 24,
+   "t0": 51.75,
+   "t1": 53.75,
+   "dur": 2
+  },
+  {
+   "shot": 25,
+   "t0": 53.75,
+   "t1": 56.4,
+   "dur": 2.65
+  },
+  {
+   "shot": 26,
+   "t0": 56.4,
+   "t1": 57.9,
+   "dur": 1.5
+  },
+  {
+   "shot": 27,
+   "t0": 57.9,
+   "t1": 59.7,
+   "dur": 1.8
+  },
+  {
+   "shot": 28,
+   "t0": 59.7,
+   "t1": 62.1,
+   "dur": 2.4
+  },
+  {
+   "shot": 29,
+   "t0": 62.1,
+   "t1": 63.6,
+   "dur": 1.5
+  },
+  {
+   "shot": 30,
+   "t0": 63.6,
+   "t1": 65.3,
+   "dur": 1.7
+  },
+  {
+   "shot": 31,
+   "t0": 65.3,
+   "t1": 67.3,
+   "dur": 2
+  },
+  {
+   "shot": 32,
+   "t0": 67.3,
+   "t1": 69.05,
+   "dur": 1.75
+  },
+  {
+   "shot": 33,
+   "t0": 69.05,
+   "t1": 73.75,
+   "dur": 4.7
+  },
+  {
+   "shot": 34,
+   "t0": 73.75,
+   "t1": 76.3,
+   "dur": 2.55
+  },
+  {
+   "shot": 35,
+   "t0": 76.3,
+   "t1": 79,
+   "dur": 2.7
+  },
+  {
+   "shot": 36,
+   "t0": 79,
+   "t1": 81.2,
+   "dur": 2.2
+  },
+  {
+   "shot": 37,
+   "t0": 81.2,
+   "t1": 83.3,
+   "dur": 2.1
+  },
+  {
+   "shot": 38,
+   "t0": 83.3,
+   "t1": 85.45,
+   "dur": 2.15
+  },
+  {
+   "shot": 39,
+   "t0": 85.45,
+   "t1": 87.6,
+   "dur": 2.15
+  },
+  {
+   "shot": 40,
+   "t0": 87.6,
+   "t1": 90.4,
+   "dur": 2.8
+  },
+  {
+   "shot": 41,
+   "t0": 90.4,
+   "t1": 93.3,
+   "dur": 2.9
+  },
+  {
+   "shot": 42,
+   "t0": 93.3,
+   "t1": 95.9,
+   "dur": 2.6
+  },
+  {
+   "shot": 43,
+   "t0": 95.9,
+   "t1": 98.35,
+   "dur": 2.45
+  },
+  {
+   "shot": 44,
+   "t0": 98.35,
+   "t1": 102.95,
+   "dur": 4.6
+  }
+ ],
+ "lines": [
+  [
+   "L01",
+   0.1
+  ],
+  [
+   "L02",
+   2.2
+  ],
+  [
+   "L03",
+   4.1
+  ],
+  [
+   "L04",
+   7.25
+  ],
+  [
+   "L05",
+   12.1
+  ],
+  [
+   "L06",
+   16.4
+  ],
+  [
+   "L07",
+   19.2
+  ],
+  [
+   "L08",
+   23.05
+  ],
+  [
+   "L09",
+   27.15
+  ],
+  [
+   "L10",
+   36.4
+  ],
+  [
+   "L11",
+   47.7
+  ],
+  [
+   "L12",
+   49.9
+  ],
+  [
+   "L13",
+   53.9
+  ],
+  [
+   "L14",
+   58
+  ],
+  [
+   "L15",
+   67.65
+  ],
+  [
+   "L16",
+   69.15
+  ],
+  [
+   "L17",
+   76.45
+  ],
+  [
+   "L18",
+   80.45
+  ],
+  [
+   "L19",
+   91.6
+  ],
+  [
+   "L20",
+   100.05
+  ]
+ ],
+ "trim": {
+  "_about": "none needed (all takes start within 0.03 s)"
+ },
+ "cues": {
+  "_about": "sound cue times (1x board s) for the mix builder (M1-mix.md); music runs 0.00-END (Chinese orchestra: erhu, guzheng, pipa, low strings, big drum on hits, woodblock clock; never hum). SWISH = a real soft brush on paper, the legend's sound. NEW = no line or library sound named yet: the mix builder searches tools/sound/find.mjs; Jonny judges.",
+  "SWISH": [
+   0.3,
+   0.9,
+   41.6,
+   93.35,
+   96.3,
+   97.6,
+   102.25,
+   102.55,
+   102.9
+  ],
+  "cloth_whump": [
+   2.75,
+   3.08
+  ],
+  "silk_slide": [
+   4.38
+  ],
+  "string_high": [
+   4.4
+  ],
+  "sting": [
+   8.8,
+   56.65
+  ],
+  "feet_run": [
+   9.8,
+   52
+  ],
+  "breath_run": [
+   12
+  ],
+  "low_drum": [
+   22.31
+  ],
+  "guzheng_pluck": [
+   23.4
+  ],
+  "woodblock_ticks": [
+   29.1,
+   29.6,
+   30.1,
+   30.6,
+   31.1,
+   31.6,
+   32.1
+  ],
+  "steps_soft": [
+   30.85,
+   31.3,
+   31.75,
+   32.15
+  ],
+  "hiss_sizzle": [
+   33.1
+  ],
+  "teeth_grind": [
+   33.55
+  ],
+  "breath_out_woman": [
+   34.75
+  ],
+  "laugh_nervous_man": [
+   35.3
+  ],
+  "rip": [
+   39.55
+  ],
+  "drum_hit": [
+   39.55,
+   51.1,
+   60.17
+  ],
+  "door_slide": [
+   40.8
+  ],
+  "scream_woman": [
+   42.55
+  ],
+  "lamp_clatter": [
+   42.85
+  ],
+  "heartbeat_pair": [
+   44.75,
+   45.55
+  ],
+  "low_brass": [
+   44.3
+  ],
+  "heartbeat_far": [
+   46.35
+  ],
+  "crack_wood": [
+   60.17
+  ],
+  "brush_clack": [
+   60.9
+  ],
+  "pig_grunt": [
+   61.45,
+   61.78,
+   62.05
+  ],
+  "whoosh": [
+   62.6
+  ],
+  "cork_pop": [
+   63.65
+  ],
+  "howl_into_gourd": [
+   63.8
+  ],
+  "cork_in": [
+   64.95
+  ],
+  "silk_roll": [
+   65.3
+  ],
+  "low_string": [
+   67.35
+  ],
+  "madman_song": [
+   74.5
+  ],
+  "thwack": [
+   78.45
+  ],
+  "crowd_laugh": [
+   78.55
+  ],
+  "hawk": [
+   79.05
+  ],
+  "spit": [
+   79.6
+  ],
+  "gulp": [
+   82.65
+  ],
+  "madman_laugh": [
+   83.35
+  ],
+  "retch": [
+   87.05
+  ],
+  "thump": [
+   88.2
+  ],
+  "heartbeat": [
+   88.25,
+   89.05,
+   89.85,
+   90.65,
+   91.45,
+   92.25
+  ],
+  "sob_laugh_woman": [
+   92.5
+  ],
+  "music": {
+   "0.00": "low erhu + strings",
+   "6.45": "thins",
+   "8.80": "sting",
+   "9.75": "big drum pulse (to 16.30)",
+   "16.30": "tense strings low",
+   "22.31": "low drum on 'heart'",
+   "23.40": "guzheng pluck",
+   "29.05": "woodblock clock, strings hold",
+   "33.10": "hiss hit",
+   "34.65": "warm erhu: relief (1.6 s)",
+   "36.30": "strings darken",
+   "39.55": "drum hit",
+   "41.20": "music out",
+   "44.30": "low brass + heartbeat",
+   "47.60": "pulse returns",
+   "51.10": "drum",
+   "56.65": "one string, sting",
+   "58.00": "roar: full",
+   "62.60": "whoosh, strings swirl",
+   "65.30": "falls away (silk roll)",
+   "67.35": "one low string",
+   "69.15": "low strings, heavy",
+   "74.50": "thin, grey (dawn)",
+   "80.45": "tension",
+   "82.60": "music out",
+   "85.45": "low erhu, sad",
+   "88.25": "heartbeat + strings rise",
+   "90.95": "first warm chord",
+   "93.30": "out; brush SWISH alone",
+   "95.90": "one high string held",
+   "100.05": "under the voice, very low",
+   "102.15": "out: SWISH only",
+   "END": "cut on the third SWISH"
+  }
+ }
+}

@@ -1,0 +1,63 @@
+{
+  "_about": "The Yule Cat v5 (Jólakötturinn, Iceland, folklore recipe A, all code, v6 storytelling + relatable Icelandic Christmas folklore hook + unbroken BUT/THEREFORE causal chain locked by Jonny, 21 Dec 2026). Speakers: N narrator (reaper-ref.wav, tempo 1.15), K Sól (10-year-old girl, pronounced 'Soul', drude-kid-2-clean.wav, +3.5 dB, denoised), G Amma / Grandma (~70, drude-grandma-1-clean.wav, denoised).",
+  "tempo": 1.15,
+  "voices": {
+    "N": {
+      "ref": "engine/voice/targets/reaper-ref.wav",
+      "style": "intrigued, mysterious storyteller, close, low, tense"
+    },
+    "K": {
+      "ref": "engine/voice/targets/drude-kid-2-clean.wav",
+      "style": "a girl of ten, clear, small and scared, not cute",
+      "gain_db": 3.5,
+      "af": "afftdn=nf=-42:tn=1,highshelf=f=6500:g=-3"
+    },
+    "G": {
+      "ref": "engine/voice/targets/drude-grandma-1-clean.wav",
+      "style": "an old Icelandic grandmother, weathered, urgent, fiercely protective",
+      "af": "highpass=f=70,afftdn=nf=-42:tn=1"
+    }
+  },
+  "say": {
+    "L03": "Soul, get back!",
+    "L07": "The glass shattered—so Grandma locked the new cape tight around Soul.",
+    "L08": "He lunged through the frame—but stopped an inch from Soul's throat.",
+    "L14": "Because Soul was safe in new wool, but Grandma was still wearing old brown cloth.",
+    "L15": "And right as Soul realized it—the Christmas clock struck twelve.",
+    "L23": "Soul, don't! That cape only fits one!",
+    "L24": "But Soul tore her only new cape off her shoulders.",
+    "L25": "And locked it tight around Grandma instead.",
+    "L27": "Grandma was safe now, which left Soul standing alone in her old worn dress.",
+    "L28": "Soul—NO!"
+  },
+  "lines": [
+    ["L01", "N", "Wear old clothes on Christmas night—and the Yule Cat eats you.", "low, close, ominous warning"],
+    ["L02", "N", "That's why, even today, families in Iceland gift new clothes before dark.", "intrigued storyteller, real folklore fact"],
+    ["L03", "G", "Sól, get back!", "sharp, terrified shout"],
+    ["L04", "N", "Giant claws tore Grandma's yarn ball out into the snow.", "fast, tense, breathless"],
+    ["L05", "N", "In Iceland's dark winters, families had to finish their wool—but Grandma only finished one cape.", "hushed, creeping gravity"],
+    ["L06", "K", "It itched! I thought parents just made him up so we'd finish our chores!", "hushed, guilty, panicked whisper"],
+    ["L07", "N", "The glass shattered—so Grandma locked the new cape tight around Sól.", "fast, sharp impact"],
+    ["L08", "N", "He lunged through the frame—but stopped an inch from Sól's throat.", "tight, rising terror"],
+    ["L09", "N", "Because in Icelandic folklore, fresh new wool is the one scent he cannot stand.", "hushed, suspended dread"],
+    ["L10", "N", "One breath of her new cape forced him hissing back.", "sharp turn, stunned"],
+    ["L11", "N", "So they jammed the heavy table over the broken window.", "fast, desperate effort"],
+    ["L12", "K", "It worked!", "breathless, tearful relief"],
+    ["L13", "N", "Nothing pounded on the wood—but one pale eye slid to the crack.", "quiet, ice-cold creep"],
+    ["L14", "N", "Because Sól was safe in new wool... but Grandma was still wearing old brown cloth.", "hushed, chilling dread"],
+    ["L15", "N", "And right as Sól realized it—the Christmas clock struck twelve.", "cold, sinking realization"],
+    ["L16", "G", "Twelve stitches left—if I finish in time, we both live!", "frantic, shaking resolve"],
+    ["L17", "N", "But giant claws tore the heavy table out of the way.", "urgent, driving terror"],
+    ["L18", "N", "Nine stitches. Six. Because he stole her yarn, only a short tail was left.", "tight, accelerating countdown"],
+    ["L19", "N", "Three stitches left—as the whole wooden frame burst open in snow.", "breathless, frantic escalation"],
+    ["L20", "N", "Two stitches left... but the cut thread ran out and slipped from Grandma's fingers.", "crushing, heartbreaking snap"],
+    ["L21", "N", "With nothing new to stop him, the Yule Cat stepped inside.", "dark, towering dread"],
+    ["L22", "N", "In the old tales, nobody in worn clothes escapes—so his claws closed in on Grandma.", "ice-cold, deadly whisper"],
+    ["L23", "G", "Sól, don't! That cape only fits one!", "terrified, fierce pleading"],
+    ["L24", "N", "But Sól tore her only new cape off her shoulders—", "urgent, decisive heartbreak"],
+    ["L25", "N", "—and locked it tight around Grandma instead.", "aching, selfless courage"],
+    ["L26", "N", "He lunged—smelled fresh wool on Grandma—and jerked back.", "fast, breathless turn"],
+    ["L27", "N", "Grandma was safe now... which left Sól standing alone in her old worn dress.", "ice-cold, razor-sharp dread"],
+    ["L28", "G", "Sól—NO!", "raw, horrified scream"]
+  ]
+}

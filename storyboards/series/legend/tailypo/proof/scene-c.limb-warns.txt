@@ -1,0 +1,32 @@
+# Triage of proof/scene-c.mjs (SC, shots 19a-29). Looked at in scene-c-01..03.jpg (3 fps) and at 12 fps for 21a-22b and 28a-29.
+intended * ELBOW_UP * spider arms: its elbows stand high above the back by design (DESIGN.md)
+intended S19b ARM_RATIO * seen from behind: his upper arm lies along the view, foreshortened
+intended S19b FOOT_UP * the feet are far under the picture
+intended S20a ARM_POP * he throws his arms open on "I ate it": 0.42 s
+intended S20a HAND_POP * same move; and its claws take the axe in 7 frames
+intended S20a ARM_RATIO * his forearm comes toward us, foreshortened
+intended S20a HAND_EDGE it.L its hand comes in from the right edge, first frame
+intended S20a WRIST_BEND it.L the claws hang from the wrist before they close on the haft
+intended S21a ARM_RATIO * lying on his back, arms flung toward us and away
+intended S21a ARM_SHORT ada.R she holds her arm close, turned away from us
+intended S21a CROSS * he scrabbles at the boards on both sides, lying
+intended S21a HAND_EDGE it.R its far hand works at the picture edge (PL.DRAG)
+intended S21a * it.R the planted hand comes after the body too late, then snaps
+intended S21a FOOT_UP * the foot is in its fist
+intended S21a KNEE_BACK * dragged by the ankle: the knee falls outward
+intended S21b ARM_POP ada.R the fists shoot down with the shout, 4 frames
+intended S22a * * the jump: 4 frames to the full picture, by the spec
+intended S22b ARM_RATIO * seen from above, foreshortened
+intended S22b CROSS * he hangs with both hands in its fur; its claw stands beside her head, under its own chest
+intended S22b LEG_POP * his whole weight swings; legs under the picture
+intended S24a * * the last claw lets go and is gone in 3 frames
+intended S24b ARM_RATIO * his arm lies round her, toward us
+intended S24b ARM_SHORT * her arms are folded between them
+intended S24b WRIST_BEND pa.R the hand lies flat round her shoulder
+intended S25a ARM_RATIO * both arms reach over the dogs toward us
+intended S25a WRIST_BEND * the hands lie on the dogs' backs
+intended S28a * pa.R a hand alone comes in from the lower left in 0.36 s
+intended S28a ARM_RATIO ada.L asleep, the arm lies toward us
+intended S28b * * she jerks up in 5 frames: it hurt; one arm goes behind her back
+intended S29 ARM_RATIO * hands on the hem in front of her, upper arms along the view
+intended S29 WRIST_BEND ada.L the fist lies on the hem, first frames of the lift

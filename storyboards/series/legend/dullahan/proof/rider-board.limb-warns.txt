@@ -1,0 +1,3 @@
+# D1 proof board: decisions after looking at the motion sheet (22 Dec 2026)
+intended ride KNEE_BACK horse.* a horse's hind leg folds backwards at the hock
+intended ride LEG_POP horse.* gallop at 14 frames a stride, hooves fly 80 px a frame at this size

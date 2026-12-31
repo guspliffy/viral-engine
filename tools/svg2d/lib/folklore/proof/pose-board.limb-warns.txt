@@ -1,0 +1,27 @@
+intended away ARM_POP girl.L a sprint: arms and legs swing this fast in filmed runners (poses-selftest checks joint jerk, foot slide and flips); looked at frame by frame 21 Dec 2026.
+intended away ARM_POP girl.R a sprint: arms and legs swing this fast in filmed runners (poses-selftest checks joint jerk, foot slide and flips); looked at frame by frame 21 Dec 2026.
+intended away HAND_POP girl.R a sprint: arms and legs swing this fast in filmed runners (poses-selftest checks joint jerk, foot slide and flips); looked at frame by frame 21 Dec 2026.
+intended away HAND_SIZE girl.L the stock child fist (grip) at its normal size, 0.44 of the head; not scaled.
+intended away HAND_SIZE girl.R the stock child fist (grip) at its normal size, 0.44 of the head; not scaled.
+intended away LEG_POP girl.L a sprint: arms and legs swing this fast in filmed runners (poses-selftest checks joint jerk, foot slide and flips); looked at frame by frame 21 Dec 2026.
+intended hands ARM_POP kid.L a sprint: arms and legs swing this fast in filmed runners (poses-selftest checks joint jerk, foot slide and flips); looked at frame by frame 21 Dec 2026.
+intended hands ARM_POP kid.R a sprint: arms and legs swing this fast in filmed runners (poses-selftest checks joint jerk, foot slide and flips); looked at frame by frame 21 Dec 2026.
+intended hands ARM_POP mum.L a sprint: arms and legs swing this fast in filmed runners (poses-selftest checks joint jerk, foot slide and flips); looked at frame by frame 21 Dec 2026.
+intended hands ARM_POP mum.R a sprint: arms and legs swing this fast in filmed runners (poses-selftest checks joint jerk, foot slide and flips); looked at frame by frame 21 Dec 2026.
+intended hands HAND_POP mum.L a sprint: arms and legs swing this fast in filmed runners (poses-selftest checks joint jerk, foot slide and flips); looked at frame by frame 21 Dec 2026.
+intended hands LEG_POP kid.L a sprint: arms and legs swing this fast in filmed runners (poses-selftest checks joint jerk, foot slide and flips); looked at frame by frame 21 Dec 2026.
+intended hands LEG_POP kid.R a sprint: arms and legs swing this fast in filmed runners (poses-selftest checks joint jerk, foot slide and flips); looked at frame by frame 21 Dec 2026.
+intended hands LEG_POP mum.L a sprint: arms and legs swing this fast in filmed runners (poses-selftest checks joint jerk, foot slide and flips); looked at frame by frame 21 Dec 2026.
+intended hands LEG_POP mum.R a sprint: arms and legs swing this fast in filmed runners (poses-selftest checks joint jerk, foot slide and flips); looked at frame by frame 21 Dec 2026.
+intended hug LEG_POP mumIn.L she goes down on her knees at 0.5 hh in 1/12 s, a normal speed; the limit is in px and the figure is large.
+intended side ARM_POP girl.L a sprint: arms and legs swing this fast in filmed runners (poses-selftest checks joint jerk, foot slide and flips); looked at frame by frame 21 Dec 2026.
+intended side ARM_POP girl.R a sprint: arms and legs swing this fast in filmed runners (poses-selftest checks joint jerk, foot slide and flips); looked at frame by frame 21 Dec 2026.
+intended side HAND_POP girl.R a sprint: arms and legs swing this fast in filmed runners (poses-selftest checks joint jerk, foot slide and flips); looked at frame by frame 21 Dec 2026.
+intended side HAND_SIZE girl.L the stock child fist (grip) at its normal size, 0.44 of the head; not scaled.
+intended side HAND_SIZE girl.R the stock child fist (grip) at its normal size, 0.44 of the head; not scaled.
+intended side LEG_POP girl.L a sprint: arms and legs swing this fast in filmed runners (poses-selftest checks joint jerk, foot slide and flips); looked at frame by frame 21 Dec 2026.
+intended side LEG_POP girl.R a sprint: arms and legs swing this fast in filmed runners (poses-selftest checks joint jerk, foot slide and flips); looked at frame by frame 21 Dec 2026.
+intended toward ARM_POP man.L a sprint: arms and legs swing this fast in filmed runners (poses-selftest checks joint jerk, foot slide and flips); looked at frame by frame 21 Dec 2026.
+intended toward ARM_POP man.R a sprint: arms and legs swing this fast in filmed runners (poses-selftest checks joint jerk, foot slide and flips); looked at frame by frame 21 Dec 2026.
+intended toward HAND_POP man.L a sprint: arms and legs swing this fast in filmed runners (poses-selftest checks joint jerk, foot slide and flips); looked at frame by frame 21 Dec 2026.
+intended toward HAND_POP man.R a sprint: arms and legs swing this fast in filmed runners (poses-selftest checks joint jerk, foot slide and flips); looked at frame by frame 21 Dec 2026.

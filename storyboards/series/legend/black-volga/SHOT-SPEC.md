@@ -1,0 +1,41 @@
+# What time is it?: shot spec (director, 24 Dec 2026). Times + cues: timing.json; screen numbers: BP.VIEWS; clocks: BP.TIME; state: BP.STATE. STORY.md is locked.
+Every shot: something moves from its first frame; slow camera 3-6 %; falling snow outside; breath clouds outdoors; ticking hands run. HIS moves: small even steps (4-5 a second), stop between; people: ease, lead, settle. T5 = threat visible in the picture.
+| shot | what moves, on which cue | must / not |
+|---|---|---|
+| 1 HOOK | Frame 0: four fingers already hang over the glass (gap .16), Lena bends, wrist held out, smile of a helpful girl. From `unroll` the fingers unroll towards her one after the other (0.12 s apart) and stop a finger's width before her watch. Her eyes go from the watch to the gap | watch 9:10, tower 9:15, both readable. The gap itself pure black. NOT worried |
+| 2 WATCH | the watch, second hand runs; she turns the wrist a little to us; on `lay` one fingertip comes in (2 steps), lies down on the glass; ice needles grow out from under it over the upper left of the dial | minute hand stays readable |
+| 3a GAP | she, very close; the words come from the black gap: her smile stops, eyes slowly widen, breath cloud breaks off; the curtain hem stirs | black gap at the left, two fingertips on its edge |
+| 3b WRIST | on `ring[0..4]` four fingers and the thumb close round her wrist, one after the other; hold; on "die" they tighten 3 px and her hand trembles; `letgo` they open together | watch visible between them |
+| 4 PASS | the car rolls from right to left past her, soundless, fingers trail along her coat; it leaves the picture by about 1.6 s; she turns her head after it. The snow where it drove is untouched. `bell`: snow dust falls from the tower's ledge | no tracks, really look at it |
+| 5a INCAR | fingers tap on the glass edge on `taps` one after the other; from `turnHead` she (small, in the lit window) turns her head to us | curtains frame it |
+| 5b SCHOOL | close: she stops writing, pencil sinks; in the pane's reflection the long black car | school jumper, no cap |
+| 6 ARM | `armOut`: the arm comes out in steps and does not stop coming, over the door, towards us, growing bigger to the wrist (hand almost cut by the frame at the end); `slip`: the sleeve slides back, watches come out from the wrist to above the elbow | THE image of the part: arm at least 700 px long, watches big enough for a phone |
+| 7 ARMBIG | slow drift along the arm; all second hands run out of step; `push` two fingers of his other hand push the watches up by one place: the bare pale place at the wrist | read: that place is for hers |
+| 8a DOORWAY | she runs in from the right, `stop`: stops dead, breath; the car stands pressed before her door | |
+| 8b SQUEEZE | sideways, back to the wall, small steps, holds her breath, eyes on the black window; fingers lie on the glass edge and turn after her | |
+| 9 SLEEVE | `grip` two fingers take her cuff; `sleeveUp` push it up, turn the watch to the window; the long chin bends down out of the black, holds still while he reads; L09: the thin mouth hardly moves; `release` he lets go, chin goes back up | window .75; watch 15:40 |
+| 10 KITCHEN | from `beam` the headlights throw the window onto the wall and slide a little; spoons stop; grandpa sees the ice print on her watch and lifts his eyes; father looks from one to the other | grandpa speaks (talk L10) |
+| 11 TELL | grandpa takes her shoulders, urgent; from "Say" (`shadowOpens`) the shadow of a huge hand opens in the patch of light behind them, finger by finger, to the end of the line closes slowly over both heads. Camera pushes in a little on the hand | both don't see it. No face covered |
+| 12 SHOUT | `tear`: casements fly open, curtain and snow blow; she leans out, shouts down (talk L12), hair flies; hope | car small below, lights on |
+| 13a SHOUT | same picture, quick move down to the car: snow hangs still in the air; `sink` the window glass goes down a step (black) | all silent |
+| 13b GAP | her face at the dark window, very close; on L13 only her eyes move sideways to her ear; frost creeps along the hair at her ear; behind her ear nothing but black. No car here | nobody visible beside her, that is the horror |
+| 14 HALL | father pushes the cupboard before the door until `pushDone` (slide 1 -> 0, his soles slip); Lena, Tomek, grandpa behind; clock 9:08; `lightsOut`: the patch of car light goes out, they all lift their heads | |
+| 15 STAIRS | the light climbs in the cage over two floors, pattern of the wire runs over walls, rope runs; camera tilts up with it | |
+| 16 SHOES | cold gap; first the two shadows grow, `shoe1`, `shoe2` step in, stand; snow falls off, does not melt; a little push of the door; hold | cupboard legs in front |
+| 17 CLOCKHUG | second hand to twelve, `jump`: the minute hand jumps to ten past; under it the four squeeze tighter, one shiver; `hold`: one of them opens an eye | |
+| 18 FLOOR | starts close on the family (cam zoom about 2.6 on them): eyes open, laughing, crying, Tomek jumps; `pullBack`: the camera goes back along the floor and the two huge shoes come in from both sides, still there. They stand dead still, one snow crumb falls | the reveal must be finished 0.8 s before the cut |
+| 19 SLOW | Tomek holds her wrist, `looksUp` looks to the wall and back; `smileGoes`: her smile goes; warm light drains | their contact clear: his hands ON her wrist |
+| 20 TWO | camera pushes slowly in between; watch 9:09, wall 9:14, both second hands run; the light trembles | read in one second |
+| 21 HOOK | shot 1 again (fingers out), but `up`: camera goes past her head straight up to the church clock, zoom about 3.2, 9:15; `bell2` snow falls off the ledge | Lena's part at the start 0.4 s only |
+| 22 HALL | `slide`: the cupboard moves away from the door by itself, father leans against it and is pushed back, soles slip; the door opens inwards by itself; `fingers`: long fingers come round its edge one after the other, watches behind them in the black | others press together |
+| 23 WATCH | her watch: second hand from 50 to 59; in the glass a reflection of the long arm grows; her hand trembles | |
+| 24 WATCH | her other hand takes the little wheel; `wheel`: rips it out, tiny jolt of the whole picture; the second hand stands one stroke before twelve. Then nothing moves any more except her trembling | stands dead still to the cut |
+| 25 THROAT | fingers a hand's width before her throat, frozen; `feel` they sink to the watch in her hands, feel round it, `taps2` tap on the glass twice, `back` go back into the dark, slowly; she breathes out | never touch her skin |
+| 26 TIN | `layIn`, `lidShut`, `keyTurn`; outside below the black car, snow falls on it | morning |
+| 27a YARDDAY | children run, a snowball flies against the snowed-in car; old Lena at the window watches; snow | |
+| 27b MITTEN | the mitten reaches up, stops a finger's width below the hanging fingers; one finger bends one step towards it; the mitten is pulled away at the very end (a snowball, laughing) | never touches |
+| 28 FIXED | boy lifts the watch up to us, beaming (talk L23), pushes the little wheel in with his thumb | tin open, screwdriver |
+| 28b WATCH | very big in his hands: the second hand trembles, `tick`: jumps over the top, minute hand on ten past; runs | |
+| 29 OLD | she looks at the watch (down), up to him, tears come, she smiles (talk L24); `fingersDoor`: behind her the fingers come round the door frame, one by one; sun goes out of the room; her smile stays, her eyes know | clock 15:45 |
+| 30 DUSK | he stamps out into the snow, proud, a hop; `kitchenOut`: above him the kitchen light goes out; long narrow footprints lead past him to the car at the left | he sees nothing |
+| 31 HOOK | camera of shot 1, boy in Lena's place, looks at the window, window shut. `down[0..1]`: the glass goes down in steps, all the way, eyes at the top, the face gets longer and longer; the arm with the watches hangs out over the door, Lena's brown strap at the wrist; camera pushes in to about 1.28; L26: the cog mouth speaks (talk), cogs turn one notch; `looks`: the boy pushes up his sleeve and bends his head to his own watch. `black` | the boy never answers; hold the face free of captions |

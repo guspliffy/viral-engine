@@ -1,0 +1,1102 @@
+{
+ "_note": "Izanami, the wrong hand (22 Dec 2026): close dry foley, monsters, stone, weather. ids iz-*.",
+ "sfx": [
+  {
+   "id": "iz-wetbreath",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    5
+   ],
+   "duration": 8,
+   "tags": [
+    "breath",
+    "wet",
+    "held"
+   ],
+   "prompts": [
+    "a person holding a wet shaky breath through the nose and mouth, in jerks, very close to the microphone, dry room, no music, no speech",
+    "close wet inhale in short jerks, someone trying not to cry with joy, breath through a wet mouth, no music, no speech"
+   ],
+   "seeds": [
+    700,
+    701
+   ],
+   "gain": 0.8,
+   "label": "a held wet breath in jerks, very close"
+  },
+  {
+   "id": "iz-nailskin",
+   "kind": "oneshot",
+   "len": [
+    0.8,
+    3
+   ],
+   "duration": 6,
+   "tags": [
+    "nail",
+    "skin",
+    "stroke"
+   ],
+   "prompts": [
+    "a long hard fingernail slowly stroking down human skin, quiet dry scratchy slide, very close, no music, no speech",
+    "slow fingernail dragged over a cheek, faint dry skin rasp, close microphone, no music, no speech"
+   ],
+   "seeds": [
+    702,
+    703
+   ],
+   "gain": 0.8,
+   "label": "a long nail slowly stroking skin"
+  },
+  {
+   "id": "iz-clawclose",
+   "kind": "oneshot",
+   "len": [
+    0.6,
+    3
+   ],
+   "duration": 6,
+   "tags": [
+    "claw",
+    "nail",
+    "close",
+    "ear"
+   ],
+   "prompts": [
+    "long hard nails slowly closing round something soft with a creak of skin, tight close squeeze, no music, no speech",
+    "slow squeezing grip of a bony hand on skin and hair, creaking, close, no music, no speech"
+   ],
+   "seeds": [
+    704,
+    705
+   ],
+   "gain": 0.8,
+   "label": "claws closing slowly on an ear"
+  },
+  {
+   "id": "iz-noselaugh",
+   "kind": "oneshot",
+   "len": [
+    0.8,
+    3
+   ],
+   "duration": 6,
+   "tags": [
+    "laugh",
+    "nose",
+    "snort"
+   ],
+   "prompts": [
+    "someone pressing a hoarse laugh down through the nose, shaking silent snorting chuckle, old woman, very close, no music, no speech",
+    "suppressed snickering through the nose, wet breathy snorts, close microphone, no music, no speech"
+   ],
+   "seeds": [
+    706,
+    707
+   ],
+   "gain": 0.8,
+   "label": "laughter pressed through the nose"
+  },
+  {
+   "id": "iz-sniff",
+   "kind": "split",
+   "len": [
+    0.1,
+    0.6
+   ],
+   "duration": 6,
+   "tags": [
+    "sniff",
+    "nose"
+   ],
+   "prompts": [
+    "short wet animal sniffs, sniff sniff sniff, a creature smelling skin, very close, dry room, no music, no speech"
+   ],
+   "seeds": [
+    708
+   ],
+   "gain": 0.8,
+   "label": "one short wet sniff"
+  },
+  {
+   "id": "iz-sleepbreath",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "sleep",
+    "breath",
+    "snore"
+   ],
+   "prompts": [
+    "many people breathing slowly in their sleep in a stone hall, rasping slow wet breaths, distant, no music, no speech",
+    "a sleeping old woman breathing deeply with a faint wet rattle, close, no music, no speech"
+   ],
+   "seeds": [
+    710,
+    711
+   ],
+   "gain": 0.8,
+   "label": "sleepers breathing slowly"
+  },
+  {
+   "id": "iz-handrub",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    2.5
+   ],
+   "duration": 6,
+   "tags": [
+    "rub",
+    "hands",
+    "skin"
+   ],
+   "prompts": [
+    "two dry hands rubbing together slowly, skin on skin, close, no music, no speech"
+   ],
+   "seeds": [
+    712
+   ],
+   "gain": 0.8,
+   "label": "two hands rubbing"
+  },
+  {
+   "id": "iz-ricepalm",
+   "kind": "oneshot",
+   "len": [
+    0.4,
+    2
+   ],
+   "duration": 6,
+   "tags": [
+    "rice",
+    "grain",
+    "palm"
+   ],
+   "prompts": [
+    "a small handful of cooked rice laid into a palm, soft sticky grains settling, close, no music, no speech"
+   ],
+   "seeds": [
+    714
+   ],
+   "gain": 0.8,
+   "label": "rice laid in a palm"
+  },
+  {
+   "id": "iz-stickyfold",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    2.5
+   ],
+   "duration": 6,
+   "tags": [
+    "sticky",
+    "rice",
+    "fold",
+    "wet"
+   ],
+   "prompts": [
+    "wet sticky rice pressed and folded in fingers, squelchy close foley, no music, no speech",
+    "fingers closing one by one round a soft sticky rice ball, tacky wet squeeze, no music, no speech"
+   ],
+   "seeds": [
+    716,
+    717
+   ],
+   "gain": 0.8,
+   "label": "sticky rice pressed in fingers"
+  },
+  {
+   "id": "iz-crawl",
+   "kind": "oneshot",
+   "len": [
+    2,
+    6
+   ],
+   "duration": 8,
+   "tags": [
+    "crawl",
+    "insects",
+    "dry"
+   ],
+   "prompts": [
+    "thousands of tiny insects crawling on dry grains, faint dry skittering and ticking, very close, no music, no speech",
+    "a pile of rice grains moving by itself, tiny dry crawling scratching, no music, no speech"
+   ],
+   "seeds": [
+    718,
+    719
+   ],
+   "gain": 0.8,
+   "label": "tiny dry crawling"
+  },
+  {
+   "id": "iz-jawclick",
+   "kind": "oneshot",
+   "len": [
+    0.2,
+    1.2
+   ],
+   "duration": 6,
+   "tags": [
+    "jaw",
+    "click",
+    "wet",
+    "mouth"
+   ],
+   "prompts": [
+    "a mouth opening slowly with a soft wet click of the jaw, saliva threads, very close, no music, no speech"
+   ],
+   "seeds": [
+    720
+   ],
+   "gain": 0.8,
+   "label": "a jaw opening, soft wet click"
+  },
+  {
+   "id": "iz-grainfall",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    2.5
+   ],
+   "duration": 6,
+   "tags": [
+    "rice",
+    "fall",
+    "stone"
+   ],
+   "prompts": [
+    "rice grains falling and bouncing on a stone floor, scattering, dry, no music, no speech"
+   ],
+   "seeds": [
+    722
+   ],
+   "gain": 0.8,
+   "label": "rice falling on stone"
+  },
+  {
+   "id": "iz-knuckle",
+   "kind": "split",
+   "len": [
+    0.03,
+    0.5
+   ],
+   "duration": 6,
+   "tags": [
+    "knuckle",
+    "crack",
+    "finger"
+   ],
+   "prompts": [
+    "a dry hard crack of a finger joint, a single knuckle pop, very close microphone, quiet room, no music, no speech",
+    "someone cracking their knuckles one at a time, dry bone pops, close, no music, no speech"
+   ],
+   "seeds": [
+    1301,
+    1302
+   ],
+   "gain": 0.8,
+   "label": "one knuckle cracking"
+  },
+  {
+   "id": "iz-hairfinger",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    2.5
+   ],
+   "duration": 6,
+   "tags": [
+    "hair",
+    "fingers",
+    "rustle"
+   ],
+   "prompts": [
+    "fingers moving slowly through long dry hair, soft rustle, close, no music, no speech"
+   ],
+   "seeds": [
+    726
+   ],
+   "gain": 0.8,
+   "label": "fingers in hair"
+  },
+  {
+   "id": "iz-combsnap",
+   "kind": "oneshot",
+   "len": [
+    0.05,
+    0.8
+   ],
+   "duration": 6,
+   "tags": [
+    "snap",
+    "comb",
+    "wood",
+    "tooth"
+   ],
+   "prompts": [
+    "one thin dry snap of a small wooden comb tooth breaking off, quiet crisp crack, close, no music, no speech",
+    "a tiny brittle twig snapping once, close, dry, no music, no speech"
+   ],
+   "seeds": [
+    728,
+    729
+   ],
+   "gain": 0.8,
+   "label": "a comb tooth snapping"
+  },
+  {
+   "id": "iz-drool",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3
+   ],
+   "duration": 6,
+   "tags": [
+    "drool",
+    "wet",
+    "saliva",
+    "mouth"
+   ],
+   "prompts": [
+    "thick saliva dripping and stretching from a mouth, slow wet drool, very close, no music, no speech"
+   ],
+   "seeds": [
+    730,
+    731
+   ],
+   "gain": 0.8,
+   "label": "drool"
+  },
+  {
+   "id": "iz-flame",
+   "kind": "oneshot",
+   "len": [
+    0.4,
+    3
+   ],
+   "duration": 6,
+   "tags": [
+    "flame",
+    "fire",
+    "catch",
+    "breath"
+   ],
+   "prompts": [
+    "breathing on a tiny ember until a small flame catches with a soft whuff and a quiet flicker, close, no music, no speech"
+   ],
+   "seeds": [
+    732,
+    733
+   ],
+   "gain": 0.8,
+   "label": "a small flame catching"
+  },
+  {
+   "id": "iz-flamehiss",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    2
+   ],
+   "duration": 6,
+   "tags": [
+    "hiss",
+    "flame",
+    "pinch",
+    "fire"
+   ],
+   "prompts": [
+    "a small flame snuffed out between two fingers, short wet hiss, close, no music, no speech"
+   ],
+   "seeds": [
+    734
+   ],
+   "gain": 0.8,
+   "label": "a flame pinched out, hiss"
+  },
+  {
+   "id": "iz-scream",
+   "kind": "oneshot",
+   "len": [
+    0.8,
+    3
+   ],
+   "duration": 6,
+   "tags": [
+    "scream",
+    "monster",
+    "inhuman",
+    "metal"
+   ],
+   "prompts": [
+    "an inhuman monstrous scream, a woman screaming and an animal shriek with a scraping metal screech layered, raw and loud, no music, no speech",
+    "a hag screaming, shrill and tearing, throat shredded, with metal scraping on metal, no music, no speech"
+   ],
+   "seeds": [
+    736,
+    737
+   ],
+   "gain": 0.8,
+   "label": "an inhuman scream, woman and animal and metal"
+  },
+  {
+   "id": "iz-claw-stone",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3
+   ],
+   "duration": 6,
+   "tags": [
+    "claws",
+    "stone",
+    "scrape"
+   ],
+   "prompts": [
+    "long hard claws dragging slowly over rough stone, harsh scraping, close, no music, no speech"
+   ],
+   "seeds": [
+    738,
+    739
+   ],
+   "gain": 0.8,
+   "label": "claws scraping stone"
+  },
+  {
+   "id": "iz-dust",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "dust",
+    "fall",
+    "grit"
+   ],
+   "prompts": [
+    "a trickle of dust and fine grit falling from a ceiling onto stone, soft pattering, no music, no speech"
+   ],
+   "seeds": [
+    740
+   ],
+   "gain": 0.8,
+   "label": "dust falling"
+  },
+  {
+   "id": "iz-arcs",
+   "kind": "oneshot",
+   "len": [
+    2,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "electric",
+    "lightning",
+    "crackle",
+    "arc"
+   ],
+   "prompts": [
+    "a quiet electric purr with small real sparks and arcs crackling, a dormant storm, close, no music, no speech",
+    "faint static arcing, soft electrical crackle and snapping, no hum, no music, no speech"
+   ],
+   "seeds": [
+    742,
+    743
+   ],
+   "gain": 0.8,
+   "label": "quiet electric crackle, real arcs"
+  },
+  {
+   "id": "iz-thunder-far",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "thunder",
+    "far",
+    "rumble"
+   ],
+   "prompts": [
+    "distant thunder rolling slowly over mountains, deep long rumble, no music, no speech"
+   ],
+   "seeds": [
+    744
+   ],
+   "gain": 0.8,
+   "label": "far thunder"
+  },
+  {
+   "id": "iz-thunder-near",
+   "kind": "oneshot",
+   "len": [
+    2,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "thunder",
+    "near",
+    "crack",
+    "rumble"
+   ],
+   "prompts": [
+    "close violent thunderclap with a crack and a long rolling rumble after it, no music, no speech"
+   ],
+   "seeds": [
+    746,
+    747
+   ],
+   "gain": 0.8,
+   "label": "near thunder"
+  },
+  {
+   "id": "iz-handsfeet",
+   "kind": "oneshot",
+   "len": [
+    2,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "crowd",
+    "crawl",
+    "rock",
+    "feet",
+    "hands"
+   ],
+   "prompts": [
+    "hundreds of hands and bare feet scrabbling and slapping over rock, a swarm climbing, chaotic, no music, no speech"
+   ],
+   "seeds": [
+    748,
+    749
+   ],
+   "gain": 0.8,
+   "label": "hundreds of hands and feet on rock"
+  },
+  {
+   "id": "iz-hairrip",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    2
+   ],
+   "duration": 6,
+   "tags": [
+    "hair",
+    "rip",
+    "tear"
+   ],
+   "prompts": [
+    "a clump of hair being ripped out and a vine torn off, sharp tearing, close, no music, no speech"
+   ],
+   "seeds": [
+    750
+   ],
+   "gain": 0.8,
+   "label": "hair ripped"
+  },
+  {
+   "id": "iz-vine",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "vine",
+    "swell",
+    "creak",
+    "wet"
+   ],
+   "prompts": [
+    "a green vine swelling and creaking, wet organic stretching and squeaking, close, no music, no speech"
+   ],
+   "seeds": [
+    752,
+    753
+   ],
+   "gain": 0.8,
+   "label": "a vine swelling"
+  },
+  {
+   "id": "iz-grapeburst",
+   "kind": "split",
+   "len": [
+    0.1,
+    0.7
+   ],
+   "duration": 6,
+   "tags": [
+    "grape",
+    "burst",
+    "juice",
+    "wet"
+   ],
+   "prompts": [
+    "one fat grape bursting between teeth, juicy wet pop, close, no music, no speech"
+   ],
+   "seeds": [
+    754
+   ],
+   "gain": 0.8,
+   "label": "a grape bursting"
+  },
+  {
+   "id": "iz-smackslurp",
+   "kind": "oneshot",
+   "len": [
+    1,
+    6
+   ],
+   "duration": 8,
+   "tags": [
+    "smack",
+    "slurp",
+    "eat",
+    "wet"
+   ],
+   "prompts": [
+    "a pack of hungry creatures smacking and slurping and gulping wet food, messy, many mouths, no music, no speech"
+   ],
+   "seeds": [
+    756,
+    757
+   ],
+   "gain": 0.8,
+   "label": "smacking and slurping"
+  },
+  {
+   "id": "iz-bodyfall",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    2
+   ],
+   "duration": 6,
+   "tags": [
+    "fall",
+    "body",
+    "grass",
+    "thud"
+   ],
+   "prompts": [
+    "a man falling heavily onto grass, thump and rustle and a grunt of breath, close, no music, no speech"
+   ],
+   "seeds": [
+    758
+   ],
+   "gain": 0.8,
+   "label": "a body falling in grass"
+  },
+  {
+   "id": "iz-strike",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3
+   ],
+   "duration": 6,
+   "tags": [
+    "lightning",
+    "strike",
+    "crack"
+   ],
+   "prompts": [
+    "a sharp lightning strike, one brutal electric crack and a short thunder after, no music, no speech"
+   ],
+   "seeds": [
+    760
+   ],
+   "gain": 0.8,
+   "label": "a lightning strike"
+  },
+  {
+   "id": "iz-birds",
+   "kind": "oneshot",
+   "len": [
+    2,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "birds",
+    "morning",
+    "chirp"
+   ],
+   "prompts": [
+    "real small birds chirping in calm morning air, no wind, no music, no speech"
+   ],
+   "seeds": [
+    762,
+    763
+   ],
+   "gain": 0.8,
+   "label": "birds, calm air"
+  },
+  {
+   "id": "iz-barestep",
+   "kind": "split",
+   "len": [
+    0.1,
+    0.6
+   ],
+   "duration": 6,
+   "tags": [
+    "step",
+    "bare",
+    "foot",
+    "stone"
+   ],
+   "prompts": [
+    "one bare foot stepping slowly on cold stone, soft slap, dry, close, no music, no speech"
+   ],
+   "seeds": [
+    764
+   ],
+   "gain": 0.8,
+   "label": "one bare step on stone"
+  },
+  {
+   "id": "iz-robe",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "robe",
+    "cloth",
+    "trail",
+    "stone"
+   ],
+   "prompts": [
+    "a long silk robe trailing slowly over stone floor, soft whisper of cloth dragging, no music, no speech"
+   ],
+   "seeds": [
+    766
+   ],
+   "gain": 0.8,
+   "label": "a robe trailing"
+  },
+  {
+   "id": "iz-rockgrind",
+   "kind": "oneshot",
+   "len": [
+    4,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "rock",
+    "grind",
+    "stone",
+    "heavy"
+   ],
+   "prompts": [
+    "a giant boulder grinding slowly over stone, deep heavy scraping and groaning, gravel crunching, powerful, no music, no speech",
+    "huge stone slab sliding closed, grinding rumble and cracking grit, no music, no speech"
+   ],
+   "seeds": [
+    768,
+    769
+   ],
+   "gain": 0.8,
+   "label": "a huge rock grinding slowly"
+  },
+  {
+   "id": "iz-stonethud",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3
+   ],
+   "duration": 6,
+   "tags": [
+    "stone",
+    "thud",
+    "boom",
+    "heavy"
+   ],
+   "prompts": [
+    "a giant stone slamming shut with one deep heavy thud, short rumble and dust, no music, no speech"
+   ],
+   "seeds": [
+    770
+   ],
+   "gain": 0.8,
+   "label": "last stone thud"
+  },
+  {
+   "id": "iz-stonecrack",
+   "kind": "oneshot",
+   "len": [
+    1,
+    5
+   ],
+   "duration": 8,
+   "tags": [
+    "cracks",
+    "stone",
+    "crack",
+    "run"
+   ],
+   "prompts": [
+    "cracks running through rock, a series of dry stone cracking and snapping, close, no music, no speech"
+   ],
+   "seeds": [
+    772,
+    773
+   ],
+   "gain": 0.8,
+   "label": "cracks running in stone"
+  },
+  {
+   "id": "iz-newborn",
+   "kind": "oneshot",
+   "len": [
+    1,
+    4
+   ],
+   "duration": 8,
+   "tags": [
+    "newborn",
+    "baby",
+    "cry"
+   ],
+   "prompts": [
+    "a real newborn baby's first cry, thin and wet, no music, no speech",
+    "one newborn baby crying, close, no music, no speech"
+   ],
+   "seeds": [
+    774,
+    775
+   ],
+   "gain": 0.8,
+   "label": "a newborn's cry"
+  },
+  {
+   "id": "iz-nightwind",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "wind",
+    "night",
+    "dark"
+   ],
+   "prompts": [
+    "cold night wind over a valley and house walls, soft gusts through gaps, no hum, no music, no speech"
+   ],
+   "seeds": [
+    776
+   ],
+   "gain": 0.8,
+   "label": "wind of the dark"
+  },
+  {
+   "id": "iz-woodtick",
+   "kind": "split",
+   "len": [
+    0.1,
+    0.8
+   ],
+   "duration": 6,
+   "tags": [
+    "wood",
+    "tick",
+    "floor",
+    "creak"
+   ],
+   "prompts": [
+    "one dry tick and small creak of an old wooden floor in a quiet night room, no music, no speech"
+   ],
+   "seeds": [
+    778
+   ],
+   "gain": 0.8,
+   "label": "a wood tick"
+  },
+  {
+   "id": "iz-cricket",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    5
+   ],
+   "duration": 8,
+   "tags": [
+    "cricket",
+    "night",
+    "insect"
+   ],
+   "prompts": [
+    "a single cricket chirping in a quiet night room, close, dry, no music, no speech"
+   ],
+   "seeds": [
+    780
+   ],
+   "gain": 0.8,
+   "label": "a single cricket"
+  },
+  {
+   "id": "iz-handlaid",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    2
+   ],
+   "duration": 6,
+   "tags": [
+    "hand",
+    "skin",
+    "touch",
+    "soft"
+   ],
+   "prompts": [
+    "one hand laid softly into another hand, soft skin contact and a faint slide, close, no music, no speech"
+   ],
+   "seeds": [
+    782
+   ],
+   "gain": 0.8,
+   "label": "hand laid in hand"
+  },
+  {
+   "id": "iz-cloth",
+   "kind": "oneshot",
+   "len": [
+    0.2,
+    2.5
+   ],
+   "duration": 6,
+   "tags": [
+    "cloth",
+    "sleeve",
+    "rustle"
+   ],
+   "prompts": [
+    "a linen sleeve rustling softly as an arm moves, quiet cloth movement, close, no music, no speech",
+    "fabric brushing and sliding against fabric, soft rustle, close, dry, no music, no speech"
+   ],
+   "seeds": [
+    1303,
+    1304
+   ],
+   "gain": 0.8,
+   "label": "a sleeve moving"
+  },
+  {
+   "id": "iz-kiss",
+   "kind": "oneshot",
+   "len": [
+    0.2,
+    1.5
+   ],
+   "duration": 6,
+   "tags": [
+    "kiss",
+    "lips",
+    "wet",
+    "hand"
+   ],
+   "prompts": [
+    "a soft wet kiss pressed to the back of a hand, lips parting, very close, no music, no speech"
+   ],
+   "seeds": [
+    786
+   ],
+   "gain": 0.8,
+   "label": "a kiss on a hand"
+  },
+  {
+   "id": "iz-claw-tap",
+   "kind": "split",
+   "len": [
+    0.05,
+    0.5
+   ],
+   "duration": 6,
+   "tags": [
+    "nail",
+    "tap",
+    "tick",
+    "claw"
+   ],
+   "prompts": [
+    "one hard fingernail tick on a bone, dry click, close, no music, no speech"
+   ],
+   "seeds": [
+    788
+   ],
+   "gain": 0.8,
+   "label": "a nail tick"
+  },
+  {
+   "id": "iz-gasp",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    2
+   ],
+   "duration": 6,
+   "tags": [
+    "gasp",
+    "breath",
+    "fear"
+   ],
+   "prompts": [
+    "a sharp frightened gasp in, then breath held, close, no music, no speech"
+   ],
+   "seeds": [
+    790
+   ],
+   "gain": 0.8,
+   "label": "a gasp then held breath"
+  },
+  {
+   "id": "iz-breath-out",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    2.5
+   ],
+   "duration": 6,
+   "tags": [
+    "breath",
+    "exhale",
+    "soft"
+   ],
+   "prompts": [
+    "a soft long breath blown out gently, close, no music, no speech"
+   ],
+   "seeds": [
+    792
+   ],
+   "gain": 0.8,
+   "label": "a breath blown out softly"
+  }
+ ],
+ "music": [],
+ "negative": ""
+}

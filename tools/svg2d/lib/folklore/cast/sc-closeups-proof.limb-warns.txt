@@ -1,0 +1,9 @@
+# A5 close-ups, 23 Dec 2026: every finding is a speed, looked at on closeups-motion (no pop, no jump of shape)
+intended cuffScratch * girl.R  she reaches in fast from the frame's edge; quick back strokes of the scraping thumb
+intended postHand * girl.R  the hand leaves the post in 0.3 s
+intended fingersWalk * girl.R  the hand comes down from the top; walking lobes lift and swing
+intended armLift * *  he pulls her arm out of the soup in one move (0.7 s here, 1.0 s in the film)
+intended swap * *  hands arrive and leave through the frame's edge, one swap a second (shot 29)
+intended swapBack * *  hands arrive and leave through the frame's edge (shot 29)
+intended swapOld * *  hands arrive and leave through the frame's edge (shot 29)
+intended oldHands * boy.R  his hand comes in from the frame's edge

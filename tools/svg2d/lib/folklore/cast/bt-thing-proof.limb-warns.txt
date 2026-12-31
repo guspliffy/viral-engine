@@ -1,0 +1,7 @@
+# The thing in the ice (A1, 23 Dec 2026). Looked at on thing-hook, thing-poses, thing-motion.
+intended * ARM_SHORT thing.*  the monster's design: its head is as big as Mio's upper body, so arms of 1.3-1.8 heads hang to its knees
+intended hook HAND_EDGE thing.R  key I1: the claw reaches in from the edge; the straw shoulder it belongs to stands in the same edge
+intended hookNear HAND_EDGE thing.R  the same claw as shot hook, 40 px nearer; its shoulder stands in the edge
+intended step HAND_EDGE thing.R  the insert is the claw alone behind her heel (BP STEP)
+intended rise HAND_POP thing.R  one pull past the eaves in 1.2 s: the fist flies on one arc
+intended rise ARM_POP thing.R  the same pull: the elbow follows the fist round the shoulder

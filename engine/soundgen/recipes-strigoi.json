@@ -1,0 +1,115 @@
+{
+ "_note": "Strigoi legend (30 Nov 2026): recorded-style string/folk beds for draft 2 after Jonny 'the humm in scary moments is a bit annoying' (draft 1 used additive synth drones). Cue jobs follow storyboards/series/legend/strigoi/SOL-MUSIC.md; exact-pitch motifs stay in st-synth.py (lullaby, twisted violin, tambal, stings).",
+ "sfx": [],
+ "music": [
+  {
+   "id": "st-dread-low",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "dread",
+   "free": true,
+   "prompts": [
+    "Low string quartet in D Phrygian, very quiet, slow uneven bow swells that rise and fall, breathy bow noise, a cello and viola leaning on E-flat against D, never a steady drone, creeping dread, folk horror. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals.",
+    "Two cellos and a viola playing slow quiet swells in D Phrygian, each note bowed with changing pressure and audible rosin, uneasy, no sustained hum, eerie Eastern European folk horror. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals."
+   ],
+   "seeds": [
+    7301,
+    7302,
+    7303
+   ]
+  },
+  {
+   "id": "st-calm-doina",
+   "bpm": 64,
+   "bars": 4,
+   "mood": "warm",
+   "prompts": [
+    "A gentle Romanian lullaby: soft cobza plucking a slow arpeggio in D major with a tender solo violin in doina style above it, warm candlelit room, intimate, sad and loving, 64 BPM. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals.",
+    "Warm Transylvanian folk lullaby, cobza and soft violin, D major, slow 64 BPM, tender, nostalgic, a grandmother's song, close and quiet. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals."
+   ],
+   "seeds": [
+    7311,
+    7312,
+    7313
+   ]
+  },
+  {
+   "id": "st-night-tremolo",
+   "bpm": 72,
+   "bars": 4,
+   "mood": "tension",
+   "free": true,
+   "prompts": [
+    "String quartet playing quiet sul ponticello tremolo in D Phrygian, glassy and nervous, the tremolo swells and fades, a single cimbalom note ringing now and then, night, something outside the door, folk horror. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals.",
+    "Nervous quiet string tremolo near the bridge, D Phrygian, uneven dynamics, whispering texture, occasional plucked cimbalom note, suspense, Romanian village at midnight. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals."
+   ],
+   "seeds": [
+    7321,
+    7322,
+    7323
+   ]
+  },
+  {
+   "id": "st-build-pulse",
+   "bpm": 96,
+   "bars": 4,
+   "mood": "tension",
+   "prompts": [
+    "Low frame drum pulse with col legno strings tapping and a viola scraping short accents, D Phrygian, tense and driving, 96 BPM, rising dread, Eastern European folk horror. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals.",
+    "Driving tense folk horror cue: frame drum, tapping col legno strings, short harsh cello stabs, D Phrygian, 96 BPM, urgent. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals."
+   ],
+   "seeds": [
+    7331,
+    7332,
+    7333
+   ]
+  },
+  {
+   "id": "st-build-fast",
+   "bpm": 132,
+   "bars": 4,
+   "mood": "panic",
+   "prompts": [
+    "Fast frantic string ostinato with frame drum and cimbalom repeated notes, D Phrygian, 132 BPM, panic, the door is opening, folk horror climax. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals.",
+    "Frantic Romanian folk horror chase cue, cimbalom tremolo, fast frame drum, agitated short string stabs, D Phrygian, 132 BPM. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals."
+   ],
+   "seeds": [
+    7341,
+    7342,
+    7343
+   ]
+  },
+  {
+   "id": "st-dawn-release",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "relief",
+   "free": true,
+   "prompts": [
+    "Dawn after a terrible night: a soft breathy pan flute (nai) long note over a gentle cello and viola open fifth on D and A, warm, relief, quiet, slow. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals.",
+    "Gentle relief at sunrise, Romanian nai pan flute breathing a slow melody over soft warm strings on D and A, calm, tender, sparse. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals."
+   ],
+   "seeds": [
+    7351,
+    7352,
+    7353
+   ]
+  },
+  {
+   "id": "st-grave-dark",
+   "bpm": 56,
+   "bars": 4,
+   "mood": "dread",
+   "free": true,
+   "prompts": [
+    "Sparse dark cue: single cimbalom notes ringing out in D Phrygian, a low viola entering on E-flat with slow uneven bowing, cold morning mist, a grave being opened, folk horror. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals.",
+    "Cold eerie morning in a village graveyard, cimbalom single notes with long decay, quiet low viola swell on E-flat, D Phrygian, sparse and ominous. Recorded acoustic instruments, close microphones, small dry room. No synth, no electronic drone, no hum, no vocals."
+   ],
+   "seeds": [
+    7361,
+    7362,
+    7363
+   ]
+  }
+ ]
+}

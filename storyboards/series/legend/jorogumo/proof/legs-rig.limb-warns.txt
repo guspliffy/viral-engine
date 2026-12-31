@@ -1,0 +1,3 @@
+# F2 leg rig board: spider legs only (joroLeg logs hip / knee 1 / knee 2 as a creature leg)
+intended * NO_ARMS * the board draws spider legs only, no person
+# (legcheck --every only) intended rig-reach LEG_POP reach.* the test sweeps the IK target across the whole reach in 1.5 s on purpose

@@ -1,0 +1,172 @@
+{
+ "_about": "The empty seat (year walk, Sweden), folklore recipe A, 24 Dec 2026, v2 (after swipe review 1 + stranger check). Speakers: N the usual storyteller, E Elin (11, only one sigh), A Axel (6), G Grandma. VoxCPM2, voice base names.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "E": {
+   "cast": "girl"
+  },
+  "A": {
+   "cast": "little-boy"
+  },
+  "G": {
+   "cast": "grandma"
+  }
+ },
+ "say": {
+  "L19": "Ay-lin? I'm hungry."
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Everyone in there dies this year.",
+   "low, close, plain"
+  ],
+  [
+   "L02",
+   "N",
+   "They can't see her. But they can hear her.",
+   "dark, careful"
+  ],
+  [
+   "L03",
+   "N",
+   "One sound, and they keep a seat for her.",
+   "clear, a warning"
+  ],
+  [
+   "L04",
+   "N",
+   "But she has to know if her brother is in there.",
+   "warmer, worried"
+  ],
+  [
+   "L05",
+   "G",
+   "Through the keyhole. And not one sound, child.",
+   "tired, kind, serious"
+  ],
+  [
+   "L06",
+   "N",
+   "In Sweden, they call it the year walk.",
+   "intrigued"
+  ],
+  [
+   "L07",
+   "N",
+   "A ghost sow guards the church.",
+   "dark, surprised"
+  ],
+  [
+   "L08",
+   "N",
+   "If Elin screams, it kills her.",
+   "slow, close"
+  ],
+  [
+   "L09",
+   "N",
+   "Midnight. And the church is full.",
+   "clear, uneasy"
+  ],
+  [
+   "L10",
+   "N",
+   "She sees only backs. And one of them is small.",
+   "tense, the end very plain"
+  ],
+  [
+   "L11",
+   "N",
+   "The baker. The teacher.",
+   "one after the other, cold"
+  ],
+  [
+   "L12",
+   "N",
+   "Grandma, who is asleep at home.",
+   "quiet but full, sad"
+  ],
+  [
+   "L13",
+   "N",
+   "And the small one?",
+   "held back"
+  ],
+  [
+   "L14",
+   "N",
+   "Only the old bell ringer. Axel is not in there.",
+   "relieved, warm"
+  ],
+  [
+   "L15",
+   "E",
+   "Haah...",
+   "one small sigh of relief"
+  ],
+  [
+   "L16",
+   "N",
+   "She listens. Nothing happens.",
+   "careful, then easy"
+  ],
+  [
+   "L17",
+   "N",
+   "But inside, they move over.",
+   "very plain, dark"
+  ],
+  [
+   "L18",
+   "N",
+   "Whoever sits there dies this year.",
+   "slow, plain"
+  ],
+  [
+   "L19",
+   "A",
+   "Elin? I'm hungry.",
+   "awake, happy"
+  ],
+  [
+   "L20",
+   "G",
+   "I'll go ahead, and keep you a seat.",
+   "warm, kind, in passing"
+  ],
+  [
+   "L21",
+   "A",
+   "Come on! Everyone's in there!",
+   "laughing, impatient"
+  ],
+  [
+   "L22",
+   "N",
+   "The same people. The same seats.",
+   "plain, colder"
+  ],
+  [
+   "L23",
+   "G",
+   "Come in, child. We kept your seat.",
+   "warm, kind, nothing scary"
+  ],
+  [
+   "L24",
+   "A",
+   "Mine! I'm sitting here!",
+   "laughing, loud"
+  ],
+  [
+   "L25",
+   "N",
+   "Everyone in there dies this year.",
+   "slow, plain, exactly like the first line"
+  ]
+ ]
+}

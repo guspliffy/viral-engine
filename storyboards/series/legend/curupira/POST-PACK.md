@@ -1,0 +1,12 @@
+# The footprints (Curupira, Brazil): post pack
+- Title: Its footprints lead away. Run.
+- Caption line 1: Its footprints lead away. Run. 👣 In Brazil they call it the Curupira, and its feet are on backwards. In our version, it gives a hunter a gun that never misses.
+- Caption line 2: It only asked him to take what he needs. Which one are you, one shot or just one more?
+- Hashtags: #folklore #animation #curupira
+- Poll: A gun that never misses. / One shot is enough / Just one more
+- Other titles: Its feet are on backwards / The gun that never misses
+- Playlist: Folklore. Slot: 11:00-15:00 Berlin.
+- First comment (optional): In the old stories, the children it takes come back after seven years. The hunter, Nina and the promise are ours.
+- Not next to After you (footsteps) or Come tomorrow (a copied voice at the door): two other videos between them.
+- YouTube Shorts and Instagram Reels: the same subtitled file, staggered.
+- Cover: painted whole by Google's tool on the PC (cover/cover-prompt.txt), title burnt into the sole.

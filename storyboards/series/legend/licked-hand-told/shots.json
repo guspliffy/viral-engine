@@ -1,0 +1,17 @@
+{
+ "_about": "Second cut: only the rows of make-timing.py's S that differ (CUT=licked-hand-told). shot: min seconds, tail after the last word, lines with their offset.",
+ "gap": { "L34": [0.4], "L08": [0.2], "L28": [0.2], "L14": [0.2], "L25": [0.2] },
+ "shots": {
+  "7": { "min": 1.8, "tail": 0.35, "lines": [["L04", 0.2]] },
+  "10": { "min": 2.6, "tail": 0.4, "lines": [["L06", 0.85]] },
+  "11": { "min": 3.4, "tail": 0.7, "lines": [["L07", 0.3]] },
+  "13": { "min": 2.5, "tail": 0.3, "lines": [["L08", 0.6]] },
+  "15": { "min": 3.8, "tail": 0.35, "lines": [["L10", 1.2]] },
+  "18": { "min": 2.4, "tail": 0.3, "lines": [["L34", 0.45]] },
+  "20": { "min": 2.4, "tail": 0.45, "lines": [["L12", 0.25]] },
+  "42": { "min": 2.6, "tail": 0.3, "lines": [["L28", 0.15]] },
+  "22": { "min": 3.4, "tail": 0.9, "lines": [["L14", 0.35]] },
+  "32": { "min": 3.0, "tail": 0.55, "lines": [["L25", 0.5]] },
+  "35": { "min": 2.8, "tail": 0.6, "lines": [["L22", 1.25]] }
+ }
+}

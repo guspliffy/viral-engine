@@ -1,0 +1,10 @@
+# twins, 25 Dec 2026: looked at on twin-shots.jpg, twin-arms.jpg and the 12 fps strip
+intended * ARM_RATIO twin.L  the elbow is under the poncho or comes toward us (foreshortened), as in the old film
+intended * ARM_RATIO twin.R  the elbow is under the poncho or comes toward us (foreshortened), as in the old film
+intended FORE ARM_SHORT twin.R  his right arm lies under the blanket, not drawn
+intended sARM ARM_POP twin.L  the arm shoots out of the gap (the scare of 9b), first frames
+intended sARM HAND_POP twin.L  the arm shoots out of the gap (the scare of 9b), first frames
+intended sARM WRIST_BEND twin.L  first frame: the hand is still behind the door
+intended sTEAR ARM_POP twin.R  the second hand comes out and goes back quickly, eased
+intended sTEAR HAND_POP twin.R  the second hand comes out and goes back quickly, eased
+intended sTEAR WRIST_BEND twin.R  first frame: the hand is still behind the door

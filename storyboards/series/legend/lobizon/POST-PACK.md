@@ -1,0 +1,12 @@
+# Count the brothers: post pack
+- Title: Every Friday, they lock him in
+- Caption line 1: Every Friday, they lock him in. 🐺 In Argentina, they call it the Lobizón: the seventh son. This is our version. Count the brothers.
+- Caption line 2: Which one are you: the one who asks to be locked in, or the one who stays with him?
+- Hashtags: #folklore #animation #lobizon
+- Poll: He asks you to lock him in. / I lock it twice / I stay with him
+- Other titles: Count the brothers / He was never the seventh
+- Playlist: Folklore. Slot: 11:00-15:00 Berlin. Not next to: White foam, red foam / Come tomorrow / The empty seat.
+- First comment (optional): Did you count? The cross is number one.
+- YouTube Shorts and Instagram Reels: the same subtitled file, staggered.
+- Cover: painted whole by Google's tool on the PC, title embroidered in red wool on the blanket.
+- Never write: that the president becomes godfather because of the werewolf (historians deny it).

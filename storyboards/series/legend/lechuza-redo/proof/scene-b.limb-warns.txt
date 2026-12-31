@@ -1,0 +1,20 @@
+intended S09a ARM_RATIO gma forearms point at the camera (fists before the chest), the shawl hides the shoulder
+intended S12b ARM_RATIO gma forearms point at the camera (fists before the chest), the shawl hides the shoulder
+intended S10c ARM_POP luz.L she runs into the frame from below
+intended S10c ARM_POP luz.R she runs into the frame from below
+intended S10c HAND_EDGE luz.L her first frames rise over the bottom edge, the arms follow in 2 frames
+intended S10c HAND_EDGE luz.R her first frames rise over the bottom edge, the arms follow in 2 frames
+intended S10c HAND_POP luz.L she runs into the frame from below
+intended S10c HAND_POP luz.R she runs into the frame from below
+intended S10c LEG_POP luz.Lf out of frame, she runs in
+intended S10c LEG_POP luz.Rf out of frame, she runs in
+intended S10d ARM_POP luz.L slides in on her knees from the right (0.35 s); folds the blanket open in 0.5 s
+intended S10d ARM_POP luz.R slides in on her knees from the right (0.35 s); folds the blanket open in 0.5 s
+intended S10d HAND_POP luz.L slides in on her knees from the right (0.35 s); folds the blanket open in 0.5 s
+intended S10d HAND_POP luz.R slides in on her knees from the right (0.35 s); folds the blanket open in 0.5 s
+intended S10d HAND_EDGE luz.R first frame of the slide, she comes from the right edge
+intended S09b LEG_POP owl.L the claw is torn off the roof
+intended S11 LEG_POP owl.L she falls into the yard in 7 frames
+intended S11 LEG_POP owl.R she falls into the yard in 7 frames
+intended S10d WRIST_BEND luz.L last 0.05 s only: the forearm points at the camera, so its drawn direction flips; the picture is the same as at 45.1 s, which passes
+intended S10d WRIST_BEND luz.R last 0.05 s only: the forearm points at the camera, so its drawn direction flips; the picture is the same as at 45.1 s, which passes

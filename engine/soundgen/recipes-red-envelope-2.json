@@ -1,0 +1,364 @@
+{
+ "_note": "The Red Envelope, second sound round (22 Dec 2026, Jonny on La Tunda: more sound effects, more horrific music that supports the picture): a warped ghost-wedding tune, scraped strings, stabs, risers + bamboo joints, paper feet, lantern street.",
+ "music": [
+  {
+   "id": "re-h-open",
+   "bpm": 60,
+   "bars": 3,
+   "free": true,
+   "mood": "dread",
+   "prompts": [
+    "Horror opening, one huge deep drum hit, then a waterphone wail and scraped high erhu harmonics over a dark low cello cluster, terrifying, a ghost right behind you Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad.",
+    "Bowed metal screech, one deep drum boom, low trembling double basses, an erhu sliding sickly downwards, pure dread, ghost story Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad."
+   ],
+   "seeds": [
+    2001
+   ],
+   "gain": 0.5,
+   "label": "Horror opening"
+  },
+  {
+   "id": "re-h-wedding",
+   "bpm": 60,
+   "bars": 3.5,
+   "free": true,
+   "mood": "dread",
+   "prompts": [
+    "A Chinese suona and small hand drum play a festive wedding tune out of tune and too slow, eerie ghost wedding, minor key, low dissonant strings underneath Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad.",
+    "Creepy ghost bride wedding procession, a lone nasal suona melody bending off pitch, slow drum, small cymbals, cold low cello drone in dissonance Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad."
+   ],
+   "seeds": [
+    2003
+   ],
+   "gain": 0.5,
+   "label": "A Chinese suona and small hand drum play a festive wedding tune out of tune and too slow"
+  },
+  {
+   "id": "re-h-warn",
+   "bpm": 60,
+   "bars": 3,
+   "free": true,
+   "mood": "dread",
+   "prompts": [
+    "Very low trembling double basses, a quiet scraped erhu, single dry wooden clicks, a terrible warning, growing threat, horror Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad.",
+    "Whispering tremolo strings close to the bridge, one low piano-like string thud now and then, horror suspense, somebody will come for you Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad."
+   ],
+   "seeds": [
+    2005
+   ],
+   "gain": 0.5,
+   "label": "Very low trembling double basses"
+  },
+  {
+   "id": "re-h-floor",
+   "bpm": 60,
+   "bars": 3,
+   "free": true,
+   "mood": "dread",
+   "prompts": [
+    "Quiet horror suspense, high violins hold a thin icy cluster while a low cello crawls slowly upwards in half steps, something slides across the floor Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad.",
+    "Creeping pizzicato and icy violin harmonics, a low cello crawling, horror suspense, something is in the room Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad."
+   ],
+   "seeds": [
+    2007
+   ],
+   "gain": 0.5,
+   "label": "Quiet horror suspense"
+  },
+  {
+   "id": "re-h-unfold",
+   "bpm": 60,
+   "bars": 3,
+   "free": true,
+   "mood": "dread",
+   "prompts": [
+    "Terrifying orchestral horror rise, string section glissando clusters climbing louder and louder, pounding deep drums, scraping erhu shriek, a monster stands up Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad.",
+    "Horror crescendo, screaming violin glissandos upward, low brass growl, heavy barrel drum hits getting faster, ends at full volume Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad."
+   ],
+   "seeds": [
+    2009
+   ],
+   "gain": 0.5,
+   "label": "Terrifying orchestral horror rise"
+  },
+  {
+   "id": "re-h-panic",
+   "bpm": 60,
+   "bars": 3,
+   "free": true,
+   "mood": "dread",
+   "prompts": [
+    "Horror panic, stabbing dissonant strings, fast deep drums, erhu scraping in terror, a body is changing, relentless Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad.",
+    "Violent string stabs and pounding barrel drums, dissonant tremolo, fast horror chase energy, terror Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad."
+   ],
+   "seeds": [
+    2011
+   ],
+   "gain": 0.5,
+   "label": "Horror panic"
+  },
+  {
+   "id": "re-h-plead",
+   "bpm": 60,
+   "bars": 3,
+   "free": true,
+   "mood": "sad",
+   "prompts": [
+    "A lonely erhu weeps very slowly over icy glass-like bowed harmonics and a deep dark cello, a marriage vow to a ghost, tragic horror Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad.",
+    "Sorrowful solo erhu with a sick dissonant string cluster breathing underneath, tragic ghost romance, slow, dark Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad."
+   ],
+   "seeds": [
+    2013
+   ],
+   "gain": 0.5,
+   "label": "A lonely erhu weeps very slowly over icy glass-like bowed harmonics and a deep dark cello"
+  },
+  {
+   "id": "re-h-procession",
+   "bpm": 60,
+   "bars": 3.5,
+   "free": true,
+   "mood": "dread",
+   "prompts": [
+    "A slow heavy funeral wedding march, deep drum on every step, warped suona wailing, low strings walking down, a ghost bride leads her groom away, terrifying Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad.",
+    "Horror procession, big slow drum, dissonant low brass and strings, a shrill suona melody bending off pitch, louder and louder Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad."
+   ],
+   "seeds": [
+    2015
+   ],
+   "gain": 0.5,
+   "label": "A slow heavy funeral wedding march"
+  },
+  {
+   "id": "re-h-fire",
+   "bpm": 60,
+   "bars": 2.5,
+   "free": true,
+   "mood": "dread",
+   "prompts": [
+    "Full orchestral horror climax, shrieking strings, thundering drums, wild erhu screaming, everything burns, maximum intensity Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad.",
+    "Chaotic horror climax, rolling thunder drums, dissonant brass, violins screaming upwards, fire and terror Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad."
+   ],
+   "seeds": [
+    2017
+   ],
+   "gain": 0.5,
+   "label": "Full orchestral horror climax"
+  },
+  {
+   "id": "re-h-end",
+   "bpm": 60,
+   "bars": 3.5,
+   "free": true,
+   "mood": "dread",
+   "prompts": [
+    "A tender fragile erhu note goes sour, icy violins creep in, a low dark cluster swells slowly into terror, horror ending Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad.",
+    "Very quiet cold violin harmonics, then a low cello cluster grows and grows into a horrifying dissonant swell, final horror reveal Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad."
+   ],
+   "seeds": [
+    2019
+   ],
+   "gain": 0.5,
+   "label": "A tender fragile erhu note goes sour"
+  },
+  {
+   "id": "re-h-stab",
+   "bpm": 60,
+   "bars": 2,
+   "free": true,
+   "mood": "dread",
+   "prompts": [
+    "One single sudden loud horror stab, full string orchestra dissonant shriek with a deep drum hit, long decay into silence Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad.",
+    "A single jump scare hit, violins shriek and a huge low drum, then silence Acoustic East Asian horror film score, close recording, no vocals, no humming, no synth pad."
+   ],
+   "seeds": [
+    2021
+   ],
+   "gain": 0.5,
+   "label": "One single sudden loud horror stab"
+  }
+ ],
+ "sfx": [
+  {
+   "id": "re-bamboo-creak",
+   "kind": "split",
+   "len": [
+    0.3,
+    1.4
+   ],
+   "duration": 8,
+   "tags": [
+    "bamboo",
+    "creak"
+   ],
+   "prompts": [
+    "dry bamboo sticks bending and creaking slowly, one creak at a time with silence between, very close, no music",
+    "old dry bamboo frame joints creaking and cracking as it bends, eerie, close recording, quiet room"
+   ],
+   "seeds": [
+    2101,
+    2102
+   ],
+   "gain": 0.5,
+   "label": "a dry bamboo frame bending and creaking"
+  },
+  {
+   "id": "re-bamboo-snap",
+   "kind": "split",
+   "len": [
+    0.15,
+    0.6
+   ],
+   "duration": 8,
+   "tags": [
+    "bamboo",
+    "snap",
+    "crack"
+   ],
+   "prompts": [
+    "thin dry bamboo stick cracking sharply, single snaps with silence between, close, no music",
+    "single dry joint cracks like knuckles and bamboo, sharp, close recording, silence between"
+   ],
+   "seeds": [
+    2103,
+    2104
+   ],
+   "gain": 0.5,
+   "label": "a thin dry bamboo stick cracking"
+  },
+  {
+   "id": "re-paper-steps",
+   "kind": "split",
+   "len": [
+    0.2,
+    0.7
+   ],
+   "duration": 8,
+   "tags": [
+    "paper",
+    "step"
+   ],
+   "prompts": [
+    "light footsteps made of stiff paper on wooden floorboards, slow, one crisp tap at a time, close, no music",
+    "a stiff cardboard foot tapping down on a wooden floor, slow single steps, dry"
+   ],
+   "seeds": [
+    2105,
+    2106
+   ],
+   "gain": 0.5,
+   "label": "a paper foot on a wooden floor"
+  },
+  {
+   "id": "re-paper-flutter",
+   "kind": "oneshot",
+   "len": [
+    1.2,
+    3.0
+   ],
+   "duration": 8,
+   "tags": [
+    "paper",
+    "flutter",
+    "whoosh"
+   ],
+   "prompts": [
+    "a huge sheet of paper unfurling fast with a deep flapping whoosh, close, no music",
+    "big paper banner flapping violently once in the wind, heavy crisp flutter, close"
+   ],
+   "seeds": [
+    2107
+   ],
+   "gain": 0.5,
+   "label": "a huge sheet of paper unfurling with a whoosh"
+  },
+  {
+   "id": "re-lane-wind",
+   "kind": "oneshot",
+   "len": [
+    6,
+    8
+   ],
+   "duration": 8,
+   "tags": [
+    "wind",
+    "ambience"
+   ],
+   "prompts": [
+    "cold night wind in a narrow old street, paper lanterns swaying and creaking softly, eerie, no music, no voices",
+    "low hollow wind through an old alley at night, faint creaking wood, lonely"
+   ],
+   "seeds": [
+    2109
+   ],
+   "gain": 0.5,
+   "label": "cold wind in an old lantern lane"
+  },
+  {
+   "id": "re-gasp",
+   "kind": "split",
+   "len": [
+    0.3,
+    1.2
+   ],
+   "duration": 8,
+   "tags": [
+    "breath",
+    "gasp"
+   ],
+   "prompts": [
+    "a young woman gasps in fear, short sharp inhale, very close, silence between, no words",
+    "a frightened young woman breathing in shakily, trembling breaths, close microphone, no words"
+   ],
+   "seeds": [
+    2111,
+    2112
+   ],
+   "gain": 0.5,
+   "label": "a frightened gasp"
+  },
+  {
+   "id": "re-dark-whoosh",
+   "kind": "oneshot",
+   "len": [
+    0.8,
+    2.5
+   ],
+   "duration": 8,
+   "tags": [
+    "whoosh"
+   ],
+   "prompts": [
+    "a deep dark cinematic whoosh rushing past the camera, low rumble, short, no music",
+    "heavy low air rush sweeping past, horror transition, short"
+   ],
+   "seeds": [
+    2113
+   ],
+   "gain": 0.5,
+   "label": "a deep dark whoosh"
+  },
+  {
+   "id": "re-skin-crackle",
+   "kind": "oneshot",
+   "len": [
+    1.2,
+    3.5
+   ],
+   "duration": 8,
+   "tags": [
+    "paper",
+    "crackle"
+   ],
+   "prompts": [
+    "thin ice and dry paper crackling and creeping, tiny fast crackles spreading, very close, no music",
+    "dry crackling spreading over a surface, brittle paper stiffening, tiny crisp cracks, close"
+   ],
+   "seeds": [
+    2115
+   ],
+   "gain": 0.5,
+   "label": "paper crackling as it spreads"
+  }
+ ]
+}

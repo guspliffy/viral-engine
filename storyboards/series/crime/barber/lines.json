@@ -1,0 +1,124 @@
+{
+ "_about": "SomeOnesCrime: The Phantom Barber (Pascagoula, Mississippi, June-August 1942), ROUGH DRAFT 1 (30 Nov 2026). Story v2 = project files videos/old-cartoon/crime-phantom-barber/options-v1.md (starred picks + boredom pass; fact guard Mental Floss 2014, Morbidology 2022, Grunge 2022). Tempo 1.15 in read-lines; video sped up 1.15x after.",
+ "tempo": 1.15,
+ "say": {
+  "L16": "Weeks later, police searched the home of a fifty-seven-year-old chemist. William Dolan. Behind his house, they found a bundle of human hair.",
+  "L17": "The F B I said some of it was the little girl's."
+ },
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious true crime storyteller, low and close, steady pace, not slow"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "She woke up to the sound of scissors. Right next to her ear.",
+   "low, close, a quiet shiver, intimate"
+  ],
+  [
+   "L02",
+   "N",
+   "A town in Mississippi called him the Phantom Barber.",
+   "low, steady, the name lands"
+  ],
+  [
+   "L03",
+   "N",
+   "He climbed into girls' bedrooms at night. And took only their hair.",
+   "matter of fact, chilling"
+  ],
+  [
+   "L04",
+   "N",
+   "She screamed. He went straight out the window.",
+   "fast, sharp"
+  ],
+  [
+   "L05",
+   "N",
+   "And he had already cut her friend's hair too. They were sleeping in a convent.",
+   "a quiet reveal, unsettled"
+  ],
+  [
+   "L06",
+   "N",
+   "Three nights later, a mother tucked in her six-year-old twins. Window open. Just a screen against the night.",
+   "warm, slow, calm"
+  ],
+  [
+   "L07",
+   "N",
+   "In the morning, there was a slit in the screen.",
+   "quiet, a chill"
+  ],
+  [
+   "L08",
+   "N",
+   "Her curl was gone. And on her bed, a sandy footprint.",
+   "hushed, holding breath"
+  ],
+  [
+   "L09",
+   "N",
+   "He had stood right over her. Her twin brother never woke up.",
+   "low, close, creeping"
+  ],
+  [
+   "L10",
+   "N",
+   "Days later, he stopped cutting.",
+   "flat, ominous"
+  ],
+  [
+   "L11",
+   "N",
+   "A couple woke up to an iron bar. He beat them both in their bed. He took nothing.",
+   "tense, clipped"
+  ],
+  [
+   "L12",
+   "N",
+   "Now every man in town slept with a gun. Even the Army let the town turn its lights back on.",
+   "steady, a town on edge"
+  ],
+  [
+   "L13",
+   "N",
+   "Then one Sunday night, Mrs. Taylor fell asleep beside her husband. Their two girls close by.",
+   "soft, calm, slow"
+  ],
+  [
+   "L14",
+   "N",
+   "She woke to a sickening smell. Something passing over her face.",
+   "close, rising dread"
+  ],
+  [
+   "L15",
+   "N",
+   "Then he was gone. And so was a piece of her new perm.",
+   "quiet, unsettled"
+  ],
+  [
+   "L16",
+   "N",
+   "Weeks later, police searched the home of a fifty-seven-year-old chemist. William Dolan. Behind his house, they found a bundle of human hair.",
+   "building, then hushed on the last words"
+  ],
+  [
+   "L17",
+   "N",
+   "The FBI said some of it was the little girl's.",
+   "low, heavy"
+  ],
+  [
+   "L18",
+   "N",
+   "He swore he never touched anyone's hair. He got ten years. For the iron bar. Never for the scissors.",
+   "measured, final, the last words land"
+  ]
+ ]
+}

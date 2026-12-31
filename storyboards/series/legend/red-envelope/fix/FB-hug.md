@@ -1,0 +1,10 @@
+# FB: LIB/legend-re-scene-hug.mjs (shots 11-24) and view GAP in LIB/legend-re-home.mjs. You own only these two files.
+(FD changes re-closeups.mjs at the same time: `pull` gets a red sleeve and a full paper hand, `burnBoth` gets slanted arms from both sides, the human hand gets one more small finger lobe; exports and arguments stay.)
+1. 11 (30.7-33.3): the blue jar stands on Jun's head like a hat: move that shelf 140 px left or leave the jar out in GAP. The couple is small: scale them (and table) up about 15 % if the red corner stays big in front; keep Lin's raised hand clear of the lamp glass.
+2. 14A (37.9-39.4): he lies, but both arms just hang: one hand goes up and rubs the back of his neck for the lie.
+3. 17-18 -> cut at 48.4: the hand shrinks and the wrist jumps from lower left to upper left while lamp and shelf stay: match ring position, hand size and wrist angle over the cut (within 40 px and 10 %), or make 18 a clearly closer camera (background scaled with it).
+4. 21 (55.1-57.1): paper state. In 18-19 Lin's whole arm is paper and red; so it must be here: use FD's `pull` with the paper hand and red sleeve (argument names in its header; if FD has not committed yet, pass `paper: 1, sleeve: "red"` and check at the end).
+5. 22 (57.2-59.9): after FD's new `burnBoth`: check the framing (two slanted arms meet over the table, his lamp hand between them; the bare flame touches Mei's hem BEFORE it starts to burn, Lin's sleeve catches 3 frames later). Last 0.7 s on "me too": cut to Lin's face (FACE, k 560, `fright`, half-paper state as 23 at p .35).
+6. 23: nothing to change. 24 (62.6-65.2): the offered glove is the point but sticks out small at the left edge without an arm. Hand to about [330, 1230], glove 1.4 times as big, sleeve drawn in front of veil and cape: shoulder, sleeve and glove make one line toward us.
+7. Lin's sleeve: fully red on the paper side in 19, 21, 22, 23 (never blue again before 28B).
+8. 19 (52.4): Mei slides 60 px in 1/12 s: that is her paper slide; give it one ease frame at both ends.

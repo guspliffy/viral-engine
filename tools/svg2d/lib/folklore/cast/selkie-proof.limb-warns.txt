@@ -1,0 +1,3 @@
+# proof board of the skin (W1): one second per hide kind / pose
+intended * NO_LEGS * a seal's hide: it has no legs, only flippers
+intended water HAND_EDGE selkie.near the shoulder is under the sea on purpose, the waterline cuts the arm

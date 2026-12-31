@@ -1,0 +1,14 @@
+# B2 proof board (Mama, Mateo, sleepers). Mama's arms are 3-D with fixed bones: a drawn length off the ratio is an arm coming toward us
+intended fore ARM_RATIO mama.R  forearm comes toward us onto his forehead
+intended tie ARM_RATIO mama.R  forearm comes toward us over the bed, elbow kept off his face
+intended cross ARM_RATIO mama.R  she reaches forward and down to the cross
+intended run ARM_RATIO mama.L  hand folded in front of the belt
+intended over ARM_RATIO mama.L  hand folded in front of the belt
+intended over ARM_RATIO mama.R  starts folded in front of the belt, then reaches out
+intended standMama ARM_RATIO mama.*  hands folded in front of the belt
+intended sleep3 ARM_RATIO br3.L  arm lies over the hill of the blanket
+intended sleep6 ARM_RATIO mateo.L  arm lies over the hill of the blanket
+intended fore HAND_IN_FACE mama.R  her hand on his forehead is the action
+intended tie WRIST_BEND mama.R  one sample at tie = 0, before the ribbon shows
+intended hold HAND_EDGE mama.*  close-up, sleeves run out of the frame edge
+intended bolt HAND_EDGE mama.R  close-up, sleeve runs out of the frame edge

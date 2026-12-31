@@ -1,0 +1,208 @@
+{
+ "_about": "SomeOnesCrime ep 2: The Watcher (Westfield NJ, 2014), ROUGH DRAFT 1 (29 Nov). Picks Jonny 11:17 Berlin: H1 hook, F1 frame 0 (gloved hand writing under the streetlamp, house behind), A1 anchor (bedrooms quote), E1 ending (names quote, hard cut). Story v1 = project files videos/old-cartoon/the-watcher/story-v1.md. Hinterkaifeck lessons: hook done by 6 s posted, every line in the first 8 s raises the threat, danger on screen, travelling camera. Watcher lines W are publicly reported letter quotes only (letter order not claimed). No suspect named; the Woods only for what is on record. Tempo 1.15 in read-lines.",
+ "say": {
+  "L04": "Look at all the windows you can see from six fifty-seven Boulevard. Maybe I am in one.",
+  "L05": "Westfield, New Jersey. Twenty fourteen. Derek and Maria Broh-dus pay about one point three million dollars for their dream house.",
+  "L09": "Six fifty-seven Boulevard has been the subject of my family for decades now.",
+  "L25": "The Broh-duses never moved in. Not for one night.",
+  "L27": "In twenty nineteen, they sold it. For about four hundred thousand dollars less than they paid."
+ },
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious true crime storyteller, low and close, steady pace, not slow"
+  },
+  "W": {
+   "ref": "engine/voice/targets/wizard-ref.wav",
+   "style": "a calm, close whisper reading a letter aloud, polite and cold, unhurried, right by your ear",
+   "af": "highpass=f=110,treble=g=7:f=2500,equalizer=f=5000:t=q:w=1:g=4"
+  },
+  "Nb": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious true crime storyteller, low and close, steady pace, not slow",
+   "af": "highpass=f=90,treble=g=8:f=2500,equalizer=f=5000:t=q:w=1:g=4"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "They bought their dream house. They never slept in it.",
+   "low, close, certain, quick"
+  ],
+  [
+   "L02",
+   "W",
+   "Who has the bedrooms facing the street?",
+   "a whisper, slow on the last words"
+  ],
+  [
+   "L03",
+   "N",
+   "That's from a letter. Signed... The Watcher.",
+   "low, quick, a small pause before the name"
+  ],
+  [
+   "L04",
+   "W",
+   "Look at all the windows you can see from 657 Boulevard. Maybe I am in one.",
+   "a whisper, almost amused"
+  ],
+  [
+   "L05",
+   "N",
+   "Westfield, New Jersey. 2014. Derek and Maria Broaddus pay about 1.3 million dollars for their dream house.",
+   "calm storyteller"
+  ],
+  [
+   "L06",
+   "N",
+   "Room for their three kids to grow up.",
+   "warm"
+  ],
+  [
+   "L07",
+   "N",
+   "Three days after they got the keys, Derek checked the mailbox.",
+   "easy, then slower"
+  ],
+  [
+   "L08",
+   "N",
+   "To the new owner.",
+   "reading, quiet"
+  ],
+  [
+   "L09",
+   "W",
+   "657 Boulevard has been the subject of my family for decades now.",
+   "a whisper"
+  ],
+  [
+   "L10",
+   "W",
+   "Do you know what lies within the walls?",
+   "a whisper, close"
+  ],
+  [
+   "L11",
+   "W",
+   "Why are you here? I will find out.",
+   "a whisper, colder"
+  ],
+  [
+   "L12",
+   "N",
+   "Derek called the police.",
+   "flat, quick"
+  ],
+  [
+   "L13",
+   "W",
+   "I asked the Woods to bring me young blood.",
+   "a slow whisper"
+  ],
+  [
+   "L14",
+   "N",
+   "The Woods. The family who sold them the house.",
+   "low, uneasy"
+  ],
+  [
+   "L15",
+   "N",
+   "Then more letters came. And they knew their children. By their nicknames.",
+   "tense, slower on the last words"
+  ],
+  [
+   "L16",
+   "W",
+   "Will the young blood play in the basement? If you were upstairs, you would never hear them scream.",
+   "a whisper, gentle, which makes it worse"
+  ],
+  [
+   "L17",
+   "N",
+   "Honestly? I wouldn't have let my kids near that house again.",
+   "personal, quiet"
+  ],
+  [
+   "L18",
+   "N",
+   "They didn't either.",
+   "quiet, short"
+  ],
+  [
+   "L19",
+   "Nb",
+   "Then they found out something worse.",
+   "low, a turn"
+  ],
+  [
+   "L20",
+   "N",
+   "The Woods had lived there twenty-three years. Days before the sale... they got a letter too.",
+   "steady, then slower"
+  ],
+  [
+   "L21",
+   "N",
+   "One letter in twenty-three years. They threw it away. They never told the buyers.",
+   "matter of fact, cold"
+  ],
+  [
+   "L22",
+   "N",
+   "So the Watcher knew a new family was coming. Before they even had the keys.",
+   "low, intrigued"
+  ],
+  [
+   "L23",
+   "N",
+   "Police looked at the neighbours. Then they tested an envelope for DNA.",
+   "faster"
+  ],
+  [
+   "L24",
+   "N",
+   "It was a woman's. It matched no one they suspected.",
+   "flat, a reveal"
+  ],
+  [
+   "L25",
+   "N",
+   "The Broadduses never moved in. Not for one night.",
+   "quiet"
+  ],
+  [
+   "L26",
+   "N",
+   "Years later, another letter came. Angrier.",
+   "low, close"
+  ],
+  [
+   "L27",
+   "N",
+   "In 2019, they sold it. For about four hundred thousand dollars less than they paid.",
+   "matter of fact"
+  ],
+  [
+   "L28",
+   "N",
+   "Nobody was ever charged. The case is still open.",
+   "slow, heavy"
+  ],
+  [
+   "L29",
+   "Nb",
+   "The family living there now keeps out of the news.",
+   "quiet, careful"
+  ],
+  [
+   "L30",
+   "W",
+   "Once I know their names... I will call to them.",
+   "a near whisper, right at the ear"
+  ]
+ ]
+}

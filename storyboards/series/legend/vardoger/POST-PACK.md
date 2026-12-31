@@ -1,0 +1,11 @@
+# He is already home: post pack
+- Title: Dad is home. So who's on the stairs?
+- Caption line 1: Dad is home. So who's on the stairs? 🕯️ In Norway they call it the vardøger: you hear someone come home before they do.
+- Caption line 2: Two dads, one door. Would you have opened it?
+- Hashtags: #folklore #animation #vardoger
+- Poll: Two dads, one door. / I'd open it / I'd listen to him
+- Other titles: He was guarding us / Don't open
+- Playlist: Folklore. Slot: 11:00-15:00 Berlin.
+- First comment (optional): The steps, the cough and the key before someone comes home are from the Norwegian belief. The ten minutes, the good spirit at the table and the thing in the boots are ours.
+- Not back to back with The Doppelgänger, Come tomorrow or The Black-Eyed Children: two other videos between them.
+- YouTube Shorts and Instagram Reels: the same subtitled file, staggered.

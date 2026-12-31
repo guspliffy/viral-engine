@@ -1,0 +1,14 @@
+# A3, 22 Dec 2026: looked at in him-motion.jpg (12 fps) and him-poses.jpg
+intended S15 ARM_POP * a wild run toward us, 18 frames a cycle: the arms pump
+intended S15 HAND_POP * a wild run toward us, 18 frames a cycle: the fists pump
+intended S15 LEG_POP * a wild run toward us, 18 frames a cycle
+intended S15 ARM_RATIO * forearm points at the camera in the pump
+intended S16 ARM_POP * running up the slope, 18 frames a cycle
+intended S16 HAND_POP * running up the slope, 18 frames a cycle
+intended S16 LEG_POP * running up the slope, 18 frames a cycle
+intended S16 ARM_RATIO * forearm points away from the camera in the pump
+intended S17 ARM_POP * he dives out of the cave onto his hands
+intended S14 LEG_POP him.R the foot swings one step back in 0.6 s, close up
+intended S18 LEG_POP him.L the kick itself, 1.2 s here for the whole move
+intended S19 HAND_EDGE him.L the plan puts him at the right edge, the hanging arm is cut by the frame
+# headcheck S17 HEAD_TILT / NECK_POP: intended: he dives and lies on his belly with his head up; the neck is bent back (69 deg), the body falls 2 hh in 0.4 s

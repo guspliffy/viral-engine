@@ -1,0 +1,108 @@
+{
+"clog": {
+"sec": 0.471
+},
+"crack-1": {
+"sec": 0.194
+},
+"crack-2": {
+"sec": 0.267
+},
+"crack-3": {
+"sec": 0.303
+},
+"crack-4": {
+"sec": 0.241
+},
+"crack-5": {
+"sec": 0.545
+},
+"crack-6": {
+"sec": 0.735
+},
+"crack-7": {
+"sec": 0.857
+},
+"crack-8": {
+"sec": 0.531
+},
+"crack-deep": {
+"sec": 0.66
+},
+"gulp": {
+"sec": 0.465
+},
+"hum-a": {
+"sec": 2.6,
+"midi": 57.163
+},
+"hum-c": {
+"sec": 3.7,
+"midi": 60.131
+},
+"hum-d": {
+"sec": 3.5,
+"midi": 62.185
+},
+"jerk-1": {},
+"jerk-2": {},
+"jerk-3": {},
+"jerk-4": {},
+"jerk-5": {},
+"jerk-6": {},
+"robin": {
+"sec": 1.15
+},
+"robin-2": {
+"sec": 0.45
+},
+"rope-1": {},
+"rope-2": {},
+"rope-3": {},
+"rope-4": {},
+"rope-5": {},
+"rope-6": {},
+"rope-7": {},
+"squeak-glass": {
+"sec": 0.34
+},
+"squeak-glass-2": {
+"sec": 0.28
+},
+"squeak-iron-1": {
+"sec": 0.25
+},
+"squeak-iron-2": {
+"sec": 0.225
+},
+"squeak-iron-3": {
+"sec": 0.45
+},
+"squeak-iron-4": {
+"sec": 0.275
+},
+"tear-1": {
+"sec": 1.346
+},
+"tear-2": {
+"sec": 0.725
+},
+"tick-1": {
+"sec": 0.1
+},
+"tick-2": {
+"sec": 0.112
+},
+"tick-3": {
+"sec": 0.175
+},
+"tick-4": {
+"sec": 0.125
+},
+"tick-5": {
+"sec": 0.1
+},
+"tick-6": {
+"sec": 0.15
+}
+}

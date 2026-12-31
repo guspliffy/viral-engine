@@ -1,0 +1,232 @@
+{
+ "_about": "Legend: Ghost Month night (Taiwan). Jonny 29 Nov 07:41 Berlin picked H1 + F1 (boy from behind, three flames on head + shoulders, pale hand in a red sleeve reaching) + anchor A + E1 (grown narrator, red envelope, hand on shoulder 'tonight'). Speakers: N narrator (the boy grown up, first person), G Ah-ma, K the boy (~10), W the girl in red (one whisper). Respect: spirits = good brothers, offerings never mocked, no gore.",
+ "say": {
+  "L05": "That month, I stayed with my Ah-mah.",
+  "L14": "Ah-mah said never. I said, just once.",
+  "L23": "Ah-mah found me with one fire left.",
+  "L26": "The gates closed. Ah-mah said she went back with the others."
+ },
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, steady pace, not slow"
+  },
+  "G": {
+   "ref": "engine/voice/targets/legend-grandma-ref.wav",
+   "style": "an old Taiwanese grandmother in her eighties, warm but stern, low slightly raspy voice, calm"
+  },
+  "K": {
+   "ref": "engine/voice/targets/legend-kid-ref.wav",
+   "style": "a ten-year-old boy from a film, natural child actor, clearly a boy, voice not broken yet, brave on the outside, scared underneath, crisp diction",
+   "steps": 25,
+   "cfg": 3.0,
+   "af": "highpass=f=110,equalizer=f=650:t=q:w=1.2:g=-5,treble=g=12:f=2200,equalizer=f=5000:t=q:w=1:g=4",
+   "gain_db": 3.5
+  },
+  "W": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a young woman speaking very softly and slowly, breathy, sad, intimate, close to the ear",
+   "gain_db": 2
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "If someone taps your shoulder tonight... don't turn your head.",
+   "low, certain, close to the mic, a warning"
+  ],
+  [
+   "L02",
+   "N",
+   "You carry three little fires. Turn your head, and one goes out.",
+   "quiet, intimate, the secret"
+  ],
+  [
+   "L03",
+   "N",
+   "In Taiwan, the seventh month is Ghost Month. The gates of the underworld open.",
+   ""
+  ],
+  [
+   "L04",
+   "N",
+   "The dead come home. People leave them food.",
+   "respectful, calm"
+  ],
+  [
+   "L05",
+   "N",
+   "That month, I stayed with my Ah-ma.",
+   "a little warmer, remembering"
+  ],
+  [
+   "L06",
+   "G",
+   "At night, don't whistle. Stay away from the water. Never pick up money from the street.",
+   "stern, counting the rules on her fingers"
+  ],
+  [
+   "L07",
+   "G",
+   "If something taps your shoulder, turn your whole body. Never just your head.",
+   "low, very serious"
+  ],
+  [
+   "L08",
+   "K",
+   "What if I forget?",
+   "cheeky, half joking"
+  ],
+  [
+   "L09",
+   "G",
+   "Then don't forget.",
+   "flat, dry, no smile"
+  ],
+  [
+   "L10",
+   "N",
+   "I just wanted to see the river lanterns. So I sneaked out.",
+   ""
+  ],
+  [
+   "L11",
+   "N",
+   "I was bored. So I whistled.",
+   "a small guilty admission"
+  ],
+  [
+   "L12",
+   "N",
+   "Footsteps started behind me. When I stopped... they stopped.",
+   "slower, uneasy"
+  ],
+  [
+   "L13",
+   "N",
+   "Then I saw a red envelope on the street. Money inside... and a long black hair.",
+   "quiet, drawn in"
+  ],
+  [
+   "L14",
+   "N",
+   "Ah-ma said never. I said, just once.",
+   "foreshadowing, regret"
+  ],
+  [
+   "L15",
+   "W",
+   "Thank you.",
+   "soft, breathy, half-whispered, sad"
+  ],
+  [
+   "L16",
+   "N",
+   "The fire on my head went out.",
+   "flat, cold"
+  ],
+  [
+   "L17",
+   "N",
+   "In the river, a girl in red stood right behind me.",
+   "wonder turning to dread"
+  ],
+  [
+   "L18",
+   "N",
+   "I didn't turn. I ran home.",
+   "fast, breathless"
+  ],
+  [
+   "L19",
+   "N",
+   "Until something tapped my shoulder.",
+   "a hush, slow"
+  ],
+  [
+   "L20",
+   "N",
+   "I turned my whole body. Nothing.",
+   "tense, then a breath of relief"
+  ],
+  [
+   "L21",
+   "N",
+   "Then it tapped the other one.",
+   "very quiet"
+  ],
+  [
+   "L22",
+   "N",
+   "I knew the rule. I just wanted to see who it was.",
+   "honest, ashamed, close"
+  ],
+  [
+   "L23",
+   "N",
+   "Ah-ma found me with one fire left.",
+   "sober, gentle"
+  ],
+  [
+   "L24",
+   "G",
+   "He's too young. Please, go home.",
+   "soft, polite, pleading to a guest, bowing"
+  ],
+  [
+   "L25",
+   "N",
+   "The girl in red bowed, and was gone.",
+   "quiet, sad"
+  ],
+  [
+   "L26",
+   "N",
+   "The gates closed. Ah-ma said she went back with the others.",
+   ""
+  ],
+  [
+   "L27",
+   "N",
+   "But I still have the red envelope.",
+   "slower"
+  ],
+  [
+   "L28",
+   "N",
+   "And tonight... someone tapped my shoulder.",
+   "a whisper, last line, chilling"
+  ]
+ ],
+ "captions": {
+  "L01": "If someone taps|your shoulder tonight...|don't turn your head.",
+  "L02": "You carry|three little fires.|Turn your head,|and one goes out.",
+  "L03": "In Taiwan,|the seventh month|is Ghost Month.|The gates of the underworld|open.",
+  "L04": "The dead come home.|People leave them food.",
+  "L05": "That month,|I stayed with my Ah-ma.",
+  "L06": "At night,|don't whistle.|Stay away|from the water.|Never pick up money|from the street.",
+  "L07": "If something|taps your shoulder,|turn your whole body.|Never just your head.",
+  "L08": "What if I forget?",
+  "L09": "Then don't forget.",
+  "L10": "I just wanted to see|the river lanterns.|So I sneaked out.",
+  "L11": "I was bored.|So I whistled.",
+  "L12": "Footsteps started|behind me.|When I stopped...|they stopped.",
+  "L13": "Then I saw|a red envelope|on the street.|Money inside...|and a long black hair.",
+  "L14": "Ah-ma said never.|I said, just once.",
+  "L15": "Thank you.",
+  "L16": "The fire on my head|went out.",
+  "L17": "In the river,|a girl in red|stood right behind me.",
+  "L18": "I didn't turn.|I ran home.",
+  "L19": "Until something|tapped my shoulder.",
+  "L20": "I turned|my whole body.|Nothing.",
+  "L21": "Then it tapped|the other one.",
+  "L22": "I knew the rule.|I just wanted to see|who it was.",
+  "L23": "Ah-ma found me|with one fire left.",
+  "L24": "He's too young.|Please, go home.",
+  "L25": "The girl in red|bowed,|and was gone.",
+  "L26": "The gates closed.|Ah-ma said she went back|with the others.",
+  "L27": "But I still have|the red envelope.",
+  "L28": "And tonight...|someone tapped|my shoulder."
+ }
+}

@@ -1,0 +1,37 @@
+# Looked at in scene-b-1.jpg, scene-b-2.jpg, scene-b-hands.jpg (every held thing at full size) and at 12 fps (13a, 13b, 13c, 9b, 18a)
+intended S09b ARM_POP it.R  the claw comes into the picture in 0.3 s and stops dead: its way of moving
+intended S09b HAND_EDGE it.R  one huge claw in front, its arm is out of the picture at the right
+intended S09b ARM_RATIO ada.L  the forearm comes toward us round the bowl: foreshortened
+intended S10b ARM_RATIO ada.L  the forearm comes toward us round the bowl: foreshortened
+intended S10b ARM_RATIO ada.R  the forearm comes toward us round the bowl: foreshortened
+intended S10b FOOT_UP pa.L  only his shoulder and the back of his head are in the picture
+intended S11a ARM_POP it.R  the hand is pulled under the boards: tar, fast
+intended S11a HAND_POP it.R  the hand is pulled under the boards: tar, fast
+intended S12b ARM_RATIO pa.R  arm toward us, foreshortened
+intended S12b ARM_RATIO ada.L  arm behind her back, under the blanket
+intended S12b ARM_RATIO ada.R  arm toward us round the blanket, foreshortened
+intended S12b WRIST_BEND ada.L  the scratching hand is behind her back, not seen
+intended S12b ARM_POP pa.L  one quick frame of his hand on its way to her blanket
+intended S12b HAND_POP pa.L  one quick frame of his hand on its way to her blanket
+intended S13a ARM_POP it.R  the elbows snap up behind the resting hand
+intended S13b ARM_POP it.L  claws come in and the hand turns away in one pull
+intended S13b HAND_POP it.L  claws come in and the hand turns away in one pull
+intended S13b HAND_EDGE it.L  it comes in from the lower left edge
+intended S13c ARM_POP it.R  it takes the bowl down out of the picture in 0.25 s
+intended S13c HAND_POP it.R  it takes the bowl down out of the picture in 0.25 s
+intended S13c HAND_EDGE it.R  it walks in from the right edge
+intended S13c HAND_SNAP it.R  walk to grip is blended over 0.12 s, looked at at 12 fps
+intended S14a ELBOW_UP it.L  elbows high like a spider: the design
+intended S14a ELBOW_UP it.R  elbows high like a spider: the design
+intended S15b ARM_RATIO ada.L  the hand at her mouth comes toward us, foreshortened
+intended S15b ARM_RATIO ada.R  arm toward us round the blanket, foreshortened
+intended S15c HAND_EDGE ada.R  her hand from our side of the bed, the arm is behind the camera
+intended S17 ARM_RATIO ada.L  arms round the dog, foreshortened
+intended S17 ARM_RATIO ada.R  arms round the dog, foreshortened
+intended S18a ARM_RATIO ada.L  she reaches toward us and right, foreshortened
+intended S18a ARM_SHORT ada.R  the far arm, foreshortened behind the near one
+intended S18a HAND_IN_FACE pa.R  his fist is in the collar behind the dog's ear
+intended S18a FOOT_UP ada.L  she kneels, feet out of the picture
+intended S18a FOOT_UP ada.R  she kneels, feet out of the picture
+intended S18b ARM_POP pa.R  his hand comes with the door leaf
+# headcheck: HEAD_TILT of hound1, hound2, calico = four-legged necks lie level; it = 9a neck comes level from the right, 11a head first down the hole, 16a the eyes one above the other. NECK_POP = 9a the drop, 9b the pans, 11a the pour, 16a the tip.

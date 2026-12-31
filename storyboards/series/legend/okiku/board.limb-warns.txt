@@ -1,0 +1,20 @@
+# looked at on limbs-00/01.jpg, 30 Dec 2026, director
+intended S07 ARM_SHORT hana.R back view, her right hand rests on her hip, foreshortened; looked at
+intended S08 FOOT_UP hana.R feet are below the picture
+intended S09 FOOT_UP hana.L feet are below the picture
+intended S13 LEGLESS hana sits with her knees up: gown, both feet drawn by kneesUp()
+intended S15 LEGLESS hana sits with her knees up: gown, both feet drawn by kneesUp()
+intended S17 LEGLESS hana sits with her knees up: gown, both feet drawn by kneesUp()
+intended S19 LEG_POP mama.R Mama falls on her knees in a quarter of a second
+intended S19 LEG_POP mama.L Mama falls on her knees in a quarter of a second
+intended S23 LEGLESS girl seen from the floor, Mama has the girl in her arms, bodies run out of the picture
+intended S23 LEGLESS mama seen from the floor, Mama has the girl in her arms, bodies run out of the picture
+intended S24 ARM_SHORT girl.R one hand in Mamas hand, the other up for the snowflakes
+intended S24 LEG_POP mama.R almost running, quick steps
+intended S24 LEG_POP girl.L almost running, quick steps
+intended S27 FOOT_UP girl.L first frame of a walking step
+intended S26 LEG_POP mama.R quick walking step, looked at in motion
+intended S30 FOOT_UP now.L she walks away from us, heel up in the step
+intended S29 ARM_SHORT girl.L seen from behind, arm swings in the walk
+intended S29 FOOT_UP mama.R walking away, heel up in the step
+intended S29 FOOT_UP girl.L walking away, heel up in the step

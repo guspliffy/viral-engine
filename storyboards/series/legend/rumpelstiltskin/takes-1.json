@@ -1,0 +1,1056 @@
+{
+ "_about": "voice run 1: L<take><line>; 1-3 plain, 4 one more, 5-8 the short line inside a longer sentence, 9 = spelled by ear",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "R": {
+   "cast": "grandpa",
+   "_note": "small, old, tender; if he sounds like a real grandfather, take a drier take, not an effect"
+  },
+  "X": {
+   "cast": "young-woman"
+  },
+  "G": {
+   "cast": "young-woman"
+  },
+  "K": {
+   "cast": "father",
+   "_note": "must sound about 30, warm, amused"
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "K",
+   "Gold by morning, my dear. Or you die.",
+   ""
+  ],
+  [
+   "L201",
+   "K",
+   "Gold by morning, my dear. Or you die.",
+   ""
+  ],
+  [
+   "L301",
+   "K",
+   "Gold by morning, my dear. Or you die.",
+   ""
+  ],
+  [
+   "L102",
+   "G",
+   "My father lied! I can't spin gold!",
+   ""
+  ],
+  [
+   "L202",
+   "G",
+   "My father lied! I can't spin gold!",
+   ""
+  ],
+  [
+   "L302",
+   "G",
+   "My father lied! I can't spin gold!",
+   ""
+  ],
+  [
+   "L103",
+   "R",
+   "I can. What will you give me tonight?",
+   ""
+  ],
+  [
+   "L203",
+   "R",
+   "I can. What will you give me tonight?",
+   ""
+  ],
+  [
+   "L303",
+   "R",
+   "I can. What will you give me tonight?",
+   ""
+  ],
+  [
+   "L104",
+   "G",
+   "You have my necklace. You have my ring. I have nothing left.",
+   ""
+  ],
+  [
+   "L204",
+   "G",
+   "You have my necklace. You have my ring. I have nothing left.",
+   ""
+  ],
+  [
+   "L304",
+   "G",
+   "You have my necklace. You have my ring. I have nothing left.",
+   ""
+  ],
+  [
+   "L105",
+   "R",
+   "Then give me your first child.",
+   ""
+  ],
+  [
+   "L205",
+   "R",
+   "Then give me your first child.",
+   ""
+  ],
+  [
+   "L305",
+   "R",
+   "Then give me your first child.",
+   ""
+  ],
+  [
+   "L106",
+   "G",
+   "I have no child!",
+   ""
+  ],
+  [
+   "L206",
+   "G",
+   "I have no child!",
+   ""
+  ],
+  [
+   "L306",
+   "G",
+   "I have no child!",
+   ""
+  ],
+  [
+   "L107",
+   "R",
+   "Not yet.",
+   ""
+  ],
+  [
+   "L207",
+   "R",
+   "Not yet.",
+   ""
+  ],
+  [
+   "L307",
+   "R",
+   "Not yet.",
+   ""
+  ],
+  [
+   "L108",
+   "G",
+   "Yes! Just spin!",
+   ""
+  ],
+  [
+   "L208",
+   "G",
+   "Yes! Just spin!",
+   ""
+  ],
+  [
+   "L308",
+   "G",
+   "Yes! Just spin!",
+   ""
+  ],
+  [
+   "L109",
+   "N",
+   "The king got his gold, and she became his queen.",
+   ""
+  ],
+  [
+   "L209",
+   "N",
+   "The king got his gold, and she became his queen.",
+   ""
+  ],
+  [
+   "L309",
+   "N",
+   "The king got his gold, and she became his queen.",
+   ""
+  ],
+  [
+   "L110",
+   "N",
+   "A year later, she had a son.",
+   ""
+  ],
+  [
+   "L210",
+   "N",
+   "A year later, she had a son.",
+   ""
+  ],
+  [
+   "L310",
+   "N",
+   "A year later, she had a son.",
+   ""
+  ],
+  [
+   "L111",
+   "R",
+   "He has your eyes. He's mine.",
+   ""
+  ],
+  [
+   "L211",
+   "R",
+   "He has your eyes. He's mine.",
+   ""
+  ],
+  [
+   "L311",
+   "R",
+   "He has your eyes. He's mine.",
+   ""
+  ],
+  [
+   "L112",
+   "G",
+   "Take the gold! Take all of it!",
+   ""
+  ],
+  [
+   "L212",
+   "G",
+   "Take the gold! Take all of it!",
+   ""
+  ],
+  [
+   "L312",
+   "G",
+   "Take the gold! Take all of it!",
+   ""
+  ],
+  [
+   "L113",
+   "R",
+   "I can make gold. I can't make something warm.",
+   ""
+  ],
+  [
+   "L213",
+   "R",
+   "I can make gold. I can't make something warm.",
+   ""
+  ],
+  [
+   "L313",
+   "R",
+   "I can make gold. I can't make something warm.",
+   ""
+  ],
+  [
+   "L114",
+   "R",
+   "Don't cry. Three days. Find out my name, and you can keep him.",
+   ""
+  ],
+  [
+   "L214",
+   "R",
+   "Don't cry. Three days. Find out my name, and you can keep him.",
+   ""
+  ],
+  [
+   "L314",
+   "R",
+   "Don't cry. Three days. Find out my name, and you can keep him.",
+   ""
+  ],
+  [
+   "L115",
+   "G",
+   "Hush, my darling. Mama's here.",
+   ""
+  ],
+  [
+   "L215",
+   "G",
+   "Hush, my darling. Mama's here.",
+   ""
+  ],
+  [
+   "L315",
+   "G",
+   "Hush, my darling. Mama's here.",
+   ""
+  ],
+  [
+   "L117",
+   "R",
+   "I'm practising. Found my name yet?",
+   ""
+  ],
+  [
+   "L217",
+   "R",
+   "I'm practising. Found my name yet?",
+   ""
+  ],
+  [
+   "L317",
+   "R",
+   "I'm practising. Found my name yet?",
+   ""
+  ],
+  [
+   "L118",
+   "G",
+   "Caspar? Melchior?",
+   ""
+  ],
+  [
+   "L218",
+   "G",
+   "Caspar? Melchior?",
+   ""
+  ],
+  [
+   "L318",
+   "G",
+   "Caspar? Melchior?",
+   ""
+  ],
+  [
+   "L119",
+   "R",
+   "No. Two days left.",
+   ""
+  ],
+  [
+   "L219",
+   "R",
+   "No. Two days left.",
+   ""
+  ],
+  [
+   "L319",
+   "R",
+   "No. Two days left.",
+   ""
+  ],
+  [
+   "L120",
+   "G",
+   "Every door is locked, my darling. Give me your hand.",
+   ""
+  ],
+  [
+   "L220",
+   "G",
+   "Every door is locked, my darling. Give me your hand.",
+   ""
+  ],
+  [
+   "L320",
+   "G",
+   "Every door is locked, my darling. Give me your hand.",
+   ""
+  ],
+  [
+   "L121",
+   "G",
+   "You're so cold.",
+   ""
+  ],
+  [
+   "L221",
+   "G",
+   "You're so cold.",
+   ""
+  ],
+  [
+   "L321",
+   "G",
+   "You're so cold.",
+   ""
+  ],
+  [
+   "L122",
+   "R",
+   "That's my hand.",
+   ""
+  ],
+  [
+   "L222",
+   "R",
+   "That's my hand.",
+   ""
+  ],
+  [
+   "L322",
+   "R",
+   "That's my hand.",
+   ""
+  ],
+  [
+   "L123",
+   "G",
+   "Where's my baby?",
+   ""
+  ],
+  [
+   "L223",
+   "G",
+   "Where's my baby?",
+   ""
+  ],
+  [
+   "L323",
+   "G",
+   "Where's my baby?",
+   ""
+  ],
+  [
+   "L124",
+   "R",
+   "Right beside you. One day left.",
+   ""
+  ],
+  [
+   "L224",
+   "R",
+   "Right beside you. One day left.",
+   ""
+  ],
+  [
+   "L324",
+   "R",
+   "Right beside you. One day left.",
+   ""
+  ],
+  [
+   "L125",
+   "K",
+   "I saw a funny little man in the forest, my dear. Dancing round a fire.",
+   ""
+  ],
+  [
+   "L225",
+   "K",
+   "I saw a funny little man in the forest, my dear. Dancing round a fire.",
+   ""
+  ],
+  [
+   "L325",
+   "K",
+   "I saw a funny little man in the forest, my dear. Dancing round a fire.",
+   ""
+  ],
+  [
+   "L126",
+   "K",
+   "He sang: tomorrow I fetch my child!",
+   ""
+  ],
+  [
+   "L226",
+   "K",
+   "He sang: tomorrow I fetch my child!",
+   ""
+  ],
+  [
+   "L326",
+   "K",
+   "He sang: tomorrow I fetch my child!",
+   ""
+  ],
+  [
+   "L127",
+   "G",
+   "What else did he sing?",
+   ""
+  ],
+  [
+   "L227",
+   "G",
+   "What else did he sing?",
+   ""
+  ],
+  [
+   "L327",
+   "G",
+   "What else did he sing?",
+   ""
+  ],
+  [
+   "L128",
+   "K",
+   "His own name! Why are you so pale, my dear?",
+   ""
+  ],
+  [
+   "L228",
+   "K",
+   "His own name! Why are you so pale, my dear?",
+   ""
+  ],
+  [
+   "L328",
+   "K",
+   "His own name! Why are you so pale, my dear?",
+   ""
+  ],
+  [
+   "L129",
+   "N",
+   "She couldn't tell him. He still thought she could spin.",
+   ""
+  ],
+  [
+   "L229",
+   "N",
+   "She couldn't tell him. He still thought she could spin.",
+   ""
+  ],
+  [
+   "L329",
+   "N",
+   "She couldn't tell him. He still thought she could spin.",
+   ""
+  ],
+  [
+   "L130",
+   "R",
+   "What's my name, my queen?",
+   ""
+  ],
+  [
+   "L230",
+   "R",
+   "What's my name, my queen?",
+   ""
+  ],
+  [
+   "L330",
+   "R",
+   "What's my name, my queen?",
+   ""
+  ],
+  [
+   "L131",
+   "G",
+   "I don't know. Let me say goodbye.",
+   ""
+  ],
+  [
+   "L231",
+   "G",
+   "I don't know. Let me say goodbye.",
+   ""
+  ],
+  [
+   "L331",
+   "G",
+   "I don't know. Let me say goodbye.",
+   ""
+  ],
+  [
+   "L132",
+   "R",
+   "Be quick.",
+   ""
+  ],
+  [
+   "L232",
+   "R",
+   "Be quick.",
+   ""
+  ],
+  [
+   "L332",
+   "R",
+   "Be quick.",
+   ""
+  ],
+  [
+   "L133",
+   "G",
+   "Rumpelstiltskin.",
+   ""
+  ],
+  [
+   "L233",
+   "G",
+   "Rumpelstiltskin.",
+   ""
+  ],
+  [
+   "L333",
+   "G",
+   "Rumpelstiltskin.",
+   ""
+  ],
+  [
+   "L134",
+   "R",
+   "The devil told you that!",
+   ""
+  ],
+  [
+   "L234",
+   "R",
+   "The devil told you that!",
+   ""
+  ],
+  [
+   "L334",
+   "R",
+   "The devil told you that!",
+   ""
+  ],
+  [
+   "L135",
+   "N",
+   "He never came back. That's where the Brothers Grimm end the story.",
+   ""
+  ],
+  [
+   "L235",
+   "N",
+   "He never came back. That's where the Brothers Grimm end the story.",
+   ""
+  ],
+  [
+   "L335",
+   "N",
+   "He never came back. That's where the Brothers Grimm end the story.",
+   ""
+  ],
+  [
+   "L136",
+   "K",
+   "All the gold is spent, my dear.",
+   ""
+  ],
+  [
+   "L236",
+   "K",
+   "All the gold is spent, my dear.",
+   ""
+  ],
+  [
+   "L336",
+   "K",
+   "All the gold is spent, my dear.",
+   ""
+  ],
+  [
+   "L137",
+   "G",
+   "Rumpelstiltskin?",
+   ""
+  ],
+  [
+   "L237",
+   "G",
+   "Rumpelstiltskin?",
+   ""
+  ],
+  [
+   "L337",
+   "G",
+   "Rumpelstiltskin?",
+   ""
+  ],
+  [
+   "L138",
+   "G",
+   "Rumpelstiltskin, please!",
+   ""
+  ],
+  [
+   "L238",
+   "G",
+   "Rumpelstiltskin, please!",
+   ""
+  ],
+  [
+   "L338",
+   "G",
+   "Rumpelstiltskin, please!",
+   ""
+  ],
+  [
+   "L139",
+   "K",
+   "Gold by morning, my dear.",
+   ""
+  ],
+  [
+   "L239",
+   "K",
+   "Gold by morning, my dear.",
+   ""
+  ],
+  [
+   "L339",
+   "K",
+   "Gold by morning, my dear.",
+   ""
+  ],
+  [
+   "L401",
+   "K",
+   "Gold by morning, my dear. Or you die.",
+   ""
+  ],
+  [
+   "L404",
+   "G",
+   "You have my necklace. You have my ring. I have nothing left.",
+   ""
+  ],
+  [
+   "L411",
+   "R",
+   "He has your eyes. He's mine.",
+   ""
+  ],
+  [
+   "L413",
+   "R",
+   "I can make gold. I can't make something warm.",
+   ""
+  ],
+  [
+   "L414",
+   "R",
+   "Don't cry. Three days. Find out my name, and you can keep him.",
+   ""
+  ],
+  [
+   "L415",
+   "G",
+   "Hush, my darling. Mama's here.",
+   ""
+  ],
+  [
+   "L420",
+   "G",
+   "Every door is locked, my darling. Give me your hand.",
+   ""
+  ],
+  [
+   "L434",
+   "R",
+   "The devil told you that!",
+   ""
+  ],
+  [
+   "L435",
+   "N",
+   "He never came back. That's where the Brothers Grimm end the story.",
+   ""
+  ],
+  [
+   "L439",
+   "K",
+   "Gold by morning, my dear.",
+   ""
+  ],
+  [
+   "L505",
+   "R",
+   "You poor thing. Then give me your first child.",
+   ""
+  ],
+  [
+   "L605",
+   "R",
+   "You poor thing. Then give me your first child.",
+   ""
+  ],
+  [
+   "L506",
+   "G",
+   "What do you mean? I have no child!",
+   ""
+  ],
+  [
+   "L606",
+   "G",
+   "What do you mean? I have no child!",
+   ""
+  ],
+  [
+   "L507",
+   "R",
+   "No child? No. Not yet.",
+   ""
+  ],
+  [
+   "L607",
+   "R",
+   "No child? No. Not yet.",
+   ""
+  ],
+  [
+   "L707",
+   "R",
+   "You have no child, my dear. Not yet.",
+   ""
+  ],
+  [
+   "L807",
+   "R",
+   "You have no child, my dear. Not yet.",
+   ""
+  ],
+  [
+   "L508",
+   "G",
+   "Please, he's coming! Yes! Just spin!",
+   ""
+  ],
+  [
+   "L608",
+   "G",
+   "Please, he's coming! Yes! Just spin!",
+   ""
+  ],
+  [
+   "L517",
+   "R",
+   "Oh, don't be frightened. I'm practising. Found my name yet?",
+   ""
+  ],
+  [
+   "L617",
+   "R",
+   "Oh, don't be frightened. I'm practising. Found my name yet?",
+   ""
+  ],
+  [
+   "L518",
+   "G",
+   "Is it Caspar? Melchior?",
+   ""
+  ],
+  [
+   "L618",
+   "G",
+   "Is it Caspar? Melchior?",
+   ""
+  ],
+  [
+   "L718",
+   "G",
+   "Kaspar? Melkior?",
+   ""
+  ],
+  [
+   "L818",
+   "G",
+   "Kaspar? Melkior?",
+   ""
+  ],
+  [
+   "L519",
+   "R",
+   "Balthazar? No. Two days left.",
+   ""
+  ],
+  [
+   "L619",
+   "R",
+   "Balthazar? No. Two days left.",
+   ""
+  ],
+  [
+   "L521",
+   "G",
+   "Come here, my darling. You're so cold.",
+   ""
+  ],
+  [
+   "L621",
+   "G",
+   "Come here, my darling. You're so cold.",
+   ""
+  ],
+  [
+   "L522",
+   "R",
+   "Oh, my dear. That's my hand.",
+   ""
+  ],
+  [
+   "L622",
+   "R",
+   "Oh, my dear. That's my hand.",
+   ""
+  ],
+  [
+   "L722",
+   "R",
+   "No, no. That's my hand.",
+   ""
+  ],
+  [
+   "L822",
+   "R",
+   "No, no. That's my hand.",
+   ""
+  ],
+  [
+   "L523",
+   "G",
+   "Where is he? Where's my baby?",
+   ""
+  ],
+  [
+   "L623",
+   "G",
+   "Where is he? Where's my baby?",
+   ""
+  ],
+  [
+   "L527",
+   "G",
+   "That is funny. What else did he sing?",
+   ""
+  ],
+  [
+   "L627",
+   "G",
+   "That is funny. What else did he sing?",
+   ""
+  ],
+  [
+   "L530",
+   "R",
+   "Good evening. What's my name, my queen?",
+   ""
+  ],
+  [
+   "L630",
+   "R",
+   "Good evening. What's my name, my queen?",
+   ""
+  ],
+  [
+   "L532",
+   "R",
+   "Of course, my dear. Be quick.",
+   ""
+  ],
+  [
+   "L632",
+   "R",
+   "Of course, my dear. Be quick.",
+   ""
+  ],
+  [
+   "L732",
+   "R",
+   "Very well. Be quick.",
+   ""
+  ],
+  [
+   "L832",
+   "R",
+   "Very well. Be quick.",
+   ""
+  ],
+  [
+   "L533",
+   "G",
+   "Your name is Rumpelstiltskin.",
+   ""
+  ],
+  [
+   "L633",
+   "G",
+   "Your name is Rumpelstiltskin.",
+   ""
+  ],
+  [
+   "L733",
+   "G",
+   "I know who you are. Rumpelstiltskin.",
+   ""
+  ],
+  [
+   "L833",
+   "G",
+   "I know who you are. Rumpelstiltskin.",
+   ""
+  ],
+  [
+   "L537",
+   "G",
+   "Are you there? Rumpelstiltskin?",
+   ""
+  ],
+  [
+   "L637",
+   "G",
+   "Are you there? Rumpelstiltskin?",
+   ""
+  ],
+  [
+   "L737",
+   "G",
+   "Hello? Rumpelstiltskin?",
+   ""
+  ],
+  [
+   "L837",
+   "G",
+   "Hello? Rumpelstiltskin?",
+   ""
+  ],
+  [
+   "L538",
+   "G",
+   "Please, come back! Rumpelstiltskin, please!",
+   ""
+  ],
+  [
+   "L638",
+   "G",
+   "Please, come back! Rumpelstiltskin, please!",
+   ""
+  ],
+  [
+   "L933",
+   "G",
+   "Rumple-stilt-skin.",
+   ""
+  ],
+  [
+   "L937",
+   "G",
+   "Rumple-stilt-skin?",
+   ""
+  ],
+  [
+   "L938",
+   "G",
+   "Rumple-stilt-skin, please!",
+   ""
+  ],
+  [
+   "L918",
+   "G",
+   "Kasspar? Mell-kee-or?",
+   ""
+  ]
+ ]
+}

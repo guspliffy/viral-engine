@@ -1,0 +1,13 @@
+# Inga's proof board (P1): every pose runs through its whole range in ONE second, on purpose faster than the film does it.
+intended * ARM_SHORT * an eight-year-old with a big head; hands work close to her body (rim, quilt, tub, lips), forearms point toward us
+intended * ARM_RATIO * forearm foreshortened toward us, its lower half is under the quilt, behind the rim or in the water
+intended bedUp ARM_POP * both arms fly up round Mom's neck in 0.6 s, eased, one arc
+intended bedUp HAND_POP * both arms fly up round Mom's neck in 0.6 s, eased, one arc
+intended rim ARM_POP * she bursts out of the water and slaps both hands on the rim
+intended rim HAND_POP * she bursts out of the water and slaps both hands on the rim
+intended stand ARM_POP * the test swings both arms from the roof to her sides in one second, the film cuts between the two
+intended stand HAND_POP * the test swings both arms from the roof to her sides in one second, the film cuts between the two
+intended tub LEG_SHORT * seen from straight above, only her bare feet look out of the gown
+intended tubLay LEG_SHORT * seen from straight above, only her bare feet look out of the gown
+intended stand LEG_RATIO * thighs are inside the long gown, only the shins are drawn
+intended stand LEG_SHORT * a child's legs inside a long gown, only the shins are drawn

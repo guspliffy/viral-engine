@@ -1,0 +1,121 @@
+{
+ "_about": "The Jersey Devil (Leeds Devil), folklore, recipe A, all code. Lines v2 (= v1 + swipe review 1), 11 Dec 2026. Hook H1 starred (HOOKS.md). Speakers: N narrator, K the girl (9, the twelfth child), M Mother Leeds. The Devil never speaks: only the cry-into-scream sound. VoxCPM2; narrator read 15 % faster.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster"
+  },
+  "K": {
+   "ref": "engine/voice/targets/drude-kid-2-clean.wav",
+   "style": "a girl of nine, clear, small, brave, scared but not crying, not cute"
+  },
+  "M": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a worn-out mother, low and tired, then broken and soft, never shrill"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Never call a baby a little devil.",
+   "low, close, slow"
+  ],
+  [
+   "L02",
+   "M",
+   "Thirteen... Let this one be the devil.",
+   "exhausted, bitter, face to the wall"
+  ],
+  [
+   "L03",
+   "N",
+   "They call him the Jersey Devil.",
+   "flat, certain"
+  ],
+  [
+   "L04",
+   "M",
+   "What have I done...",
+   "broken, quiet, spoken not whispered"
+  ],
+  [
+   "L05",
+   "N",
+   "A devil always comes home... to the one who made it.",
+   "slow, quiet threat"
+  ],
+  [
+   "L06",
+   "N",
+   "And takes whoever stands between them.",
+   "lower, slower"
+  ],
+  [
+   "L07",
+   "M",
+   "Iron on the door. Fire in the chimney.",
+   "flat, tired, not looking up"
+  ],
+  [
+   "L08",
+   "M",
+   "And whatever he sounds like... we don't open.",
+   "looking up at her, dead serious"
+  ],
+  [
+   "L09",
+   "N",
+   "He tried the roof.",
+   "low"
+  ],
+  [
+   "L10",
+   "N",
+   "Then the window.",
+   "low"
+  ],
+  [
+   "L11",
+   "K",
+   "Mama, don't!",
+   "sharp, scared"
+  ],
+  [
+   "L12",
+   "N",
+   "Then the door.",
+   "low"
+  ],
+  [
+   "L13",
+   "M",
+   "He's cold.",
+   "soft, wet eyes"
+  ],
+  [
+   "L14",
+   "K",
+   "You said, whatever he sounds like!",
+   "pleading, fast"
+  ],
+  [
+   "L15",
+   "K",
+   "Mama!",
+   "a shout"
+  ],
+  [
+   "L16",
+   "M",
+   "He's my child.",
+   "calm, sad"
+  ],
+  [
+   "L17",
+   "M",
+   "Let him come.",
+   "very soft"
+  ]
+ ]
+}

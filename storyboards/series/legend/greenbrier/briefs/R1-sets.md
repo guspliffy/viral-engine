@@ -1,0 +1,13 @@
+# R1: FIVE PLACES and their things
+stage: design
+You design AND code them yourself, once and properly. Read whole: CLIP/briefs/COMMON.md, CLIP/design/DESIGN.md ("Sets"), CLIP/design/RESULTS.md, CLIP/SHOT-SPEC.md; look at CLIP/design/ref/key-i2-v2.jpg (bedroom) and key-i1-v2.jpg (coffin room). Worked example of rooms with several views: LIB/legend-tu-hut.mjs (USAGE header + structure). Snow, candle: LIB/folklore/elements/README.md. Structure may come from the bank (unquiet-grave-home, sandman-attic), the design is new.
+WHY: poor, clean, loved rooms in a snowy mountain valley about 1900. Everything is snow, wood and blue night, so the yellow and the blue scarf burn in it.
+OWN: LIB/legend-gb-rooms.mjs (coffin room, bedroom, cell), LIB/legend-gb-outside.mjs (church hill, street + shop), LIB/legend-gb-props.mjs, LIB/legend-gb-sets-proof.mjs.
+FIRST grey boxes of BED beside key-i2-v2 and COFFIN beside key-i1-v2 (camera: from the side and closer than the key, SHOT-SPEC), detail only when they match GP.VIEWS.
+BUILD, in this order, commit each
+1. props: coffin (side view with pillow and the hollow of a head; `inside` view from below: four plank edges, lid with `open` 0..1, `sky: "ceiling" | "grey"`, thread of light round it, nail tips), candle, hairbrush on the floor, hammer, nail, spade, hand mirror none, quilt (blue, cream, brown), handkerchief on the chair.
+2. `room(view, o) -> { back, mid (furniture people stand behind), front, light, at }` for COFFIN, BOW, FACE (his / her face in candle light), INSIDE; BED (night 1-4: `moon`, `candle`, `dawn` 0..1, `clock` stopped), WINDOW (20: dark glass that mirrors, valley with church and small lights), SHEET (27: white sheet at sunrise), QUILT (10: under the blanket: weave from inside, light through it, `sink` 0..1 tips the whole picture, shadow of somebody who sits down), CELL (brick, bars, moon stripes, iron bed, `door` 0..1).
+3. `outside(view, o)`: HILL (7: slow pan `pan` 0..1 from the church past the graves to the gate), STREET (11: wooden shop front, big window with two people's places in it), SHOP (15-16: standing mirror whose inside is a picture area `at.mirror`, window behind with `bright` 0..1), SNOW (26: open door behind us, blue hour, deep snow, lit church far down), STEPS (28: church door with flowers, steps, two rows of village people's places), GRAVE (29: frozen ground, men with spades small).
+Snow falls or drifts in every outside view. Winter light: grey-blue day, one warm window somewhere.
+PROOFS (sheets folder): rooms-1.jpg (BED beside key-i2-v2 in moon / candle / dawn), rooms-2.jpg, outside.jpg, props.jpg.
+BUDGET: a view <= 200 KB, close views <= 100 KB. OUT OF SCOPE: people, Clara, scarves, shots.

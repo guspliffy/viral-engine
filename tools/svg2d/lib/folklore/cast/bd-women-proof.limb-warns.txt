@@ -1,0 +1,4 @@
+# A3, 23 Dec 2026. Looked at on sheets/women-motion.jpg (12 fps) and sheets/girl.jpg. Her bones are 0.57 and 0.52 heads (ratio 1.1); what is measured is the picture of an arm that points partly at the camera.
+intended wave ARM_RATIO girl.* a sitting child, forearm foreshortened: rests on the blanket or comes up through the front
+intended drop ARM_RATIO girl.* the hand sinks through the front into her lap, forearm foreshortened
+intended lean ARM_RATIO girl.* the arm reaches past the lens (she holds the phone herself), the other rests in her lap

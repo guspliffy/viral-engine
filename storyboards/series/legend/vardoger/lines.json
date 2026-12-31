@@ -1,0 +1,33 @@
+{
+ "_about": "He is already home (vardøger, Norway), folklore recipe A, 24 Dec 2026, v2 (after swipe review 1 + stranger check 1). N the usual storyteller, D the man at the table, X the one at the door (the SAME voice as D on purpose), M mother, A Astrid (10), B Nils (5). VoxCPM2, voice base names.",
+ "voices": {"N": {"cast": "narrator"}, "D": {"cast": "father"}, "X": {"cast": "father"}, "M": {"cast": "mother"}, "A": {"cast": "girl"}, "B": {"cast": "little-boy"}},
+ "say": {
+  "L06": "That's his vardur-ger. It walks ahead of him and guards us. You hardly ever see it."
+ },
+ "lines": [
+  ["L01", "N", "Dad is home. So who's on the stairs?", "low, close, matter of fact"],
+  ["L02", "A", "Dad... that's your cough.", "quiet but full voice, scared"],
+  ["L03", "D", "Don't open.", "calm, very serious"],
+  ["L04", "N", "Every night, they heard him before he came.", "telling, warmer"],
+  ["L05", "N", "Boots. A cough. The key. And nobody there.", "counting, dry"],
+  ["L06", "M", "That's his vardøger. It walks ahead of him and guards us. You hardly ever see it.", "loving, a smile"],
+  ["L07", "B", "Dad will be home in ten minutes!", "joy, proud"],
+  ["L08", "N", "And ten minutes later, he always was.", "warm"],
+  ["L09", "N", "But tonight, they heard nothing. And there he sat.", "slower, the warmth goes"],
+  ["L10", "N", "Then came the boots. And this time, somebody was in them.", "low, dark"],
+  ["L11", "N", "One of them wasn't Dad. Let the wrong one in, and the real one comes home to an empty house.", "dark, plain"],
+  ["L12", "A", "Dad? We didn't hear you come in.", "careful"],
+  ["L13", "N", "He didn't answer. His soup was full. And his boots were dry.", "low, one step closer each time"],
+  ["L14", "A", "Nils. Come here.", "as calm as she can"],
+  ["L15", "X", "Astrid? It's me. The key is frozen.", "freezing, tired, exactly Dad"],
+  ["L16", "D", "Don't open.", "the same two words, harder"],
+  ["L17", "X", "Astrid. Who is that in there with you?", "quiet, suddenly afraid for her"],
+  ["L18", "N", "First you hear him. Then he comes. And nobody had heard the man inside.", "certain"],
+  ["L19", "D", "Astrid. Don't.", "hoarse, as if speaking hurts"],
+  ["L20", "A", "You're not my dad.", "crying, brave"],
+  ["L21", "X", "I'm home. I'm home.", "warm, laughing and crying"],
+  ["L22", "M", "Now we're all home.", "relief, close to tears"],
+  ["L23", "A", "He was guarding us.", "very quiet, she understands"],
+  ["L24", "B", "Dad will be home in ten minutes!", "exactly the same joy as L07"]
+ ]
+}

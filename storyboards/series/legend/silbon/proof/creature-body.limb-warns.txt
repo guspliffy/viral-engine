@@ -1,0 +1,9 @@
+# K1 El Silbon proof board 1: limb findings that are the design (DESIGN.md section 3), looked at on the motion sheets
+intended rise ARM_POP * the whole body unfolds 6 hh in 28 f (DESIGN rise); both arms ride the trunk rigidly, no limb changes shape
+intended rise HAND_POP * the hands ride the rising trunk (rise is 36 f by design)
+intended swipe ARM_POP silbon.R the swipe is a fast grab by design: the near hand shoots out in 8 f
+intended swipe HAND_POP silbon.R the swipe is a fast grab by design: the near hand shoots out in 8 f
+intended swipe ARM_POP silbon.L the swipe is a lunge by design: the far arm rides the trunk as the shoulders drop 1.0 hh in 8 f
+intended eaveBend30 HAND_IN_FACE silbon.L the far fist holds the sack neck on his back; at yaw 30 that is behind the head and hat, drawn under them (looked at creature-move-eaveBend30)
+intended rise ELBOW_UP silbon.L one sample mid-unfold seen from low behind (elev -25): the far elbow passes the shoulder line as the trunk comes up
+# facecheck --every 0.1: eaveBend30 FACE_CROSS silbon.L / .R = intended: at yaw 30 the bent head hangs in front of the chest, both upper arms start behind it (far arm drawn under, near arm passes under the chin); rise FACE_CROSS silbon.R at f 0 = intended: the same pose from low behind

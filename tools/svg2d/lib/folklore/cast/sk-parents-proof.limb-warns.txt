@@ -1,0 +1,10 @@
+# P2 proof board (sk-parents-proof.mjs), looked at in mom-bodies.jpg, dad.jpg, parents-motion.jpg, 22 Dec 2026
+intended * ARM_SHORT * figures are 3.9 heads tall (SP: door, room), arms 1.1-1.8 hh + the hand; bent arms point at the camera
+intended kneelBed ARM_RATIO mom.L the upper arm goes down behind the bed edge, the hand comes back over it
+intended run ARM_RATIO dad.* falling: the arms point at the camera
+intended run * dad.* 1.6 s for run, trip and fall: fast by design, looked at in parents-motion.jpg
+intended hammer ARM_POP dad.R a hammer blow: 0.17 s down
+intended hammer HAND_POP dad.R a hammer blow: 0.17 s down
+intended bigHands HAND_EDGE dad.* two hands come in from the top edge, the arms start outside the picture
+intended taste ARM_RATIO mom.R 0.01 over the limit while she bends, the forearm lies on the quilt
+intended taste HAND_POP mom.R 5 px over the limit in one step: the hand sinks back onto the quilt, looked at in parents-motion.jpg

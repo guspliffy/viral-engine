@@ -1,0 +1,7 @@
+# designer T, 23 Dec 2026: strips looked at (fy-father-motion.jpg)
+intended S24 ARM_POP father.R the scoop is the fastest thing in the film: one smooth closed path, 0.88 s, no snap
+intended S24 HAND_POP father.R the scoop is the fastest thing in the film: one smooth closed path, 0.88 s, no snap
+intended S26 ARM_POP father.R the elbow swings once per scoop on a closed smooth path
+intended S27 ARM_RATIO father.R the upper arm points at us (three-quarter, he reaches forward): drawn foreshortened, the same all shot
+intended S29a ARM_RATIO father.R the same foreshortened upper arm as in S27 opens while the hand comes back
+intended * NO_LEGS * he stands or kneels in water to the belly, no leg is ever drawn

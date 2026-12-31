@@ -1,0 +1,10 @@
+# K3 proof board (MOVES of tunda-family-proof.mjs), looked at in kids-motion.jpg and family.jpg, 22 Dec 2026
+intended runpair ARM_POP * full sprint, the free fist swings through once every 0.3 s
+intended runpair HAND_POP * full sprint, the free fist swings through once every 0.3 s
+intended runin ARM_POP luz.* full sprint, arms swing through once every 0.3 s
+intended runin HAND_POP luz.* full sprint, arms swing through once every 0.3 s
+intended runin LEG_POP luz.* full sprint, 6 steps in two seconds, the swinging leg is that fast
+intended drum ARM_POP abuela.* the drum stroke: 5 frames from the raised stick to the skin
+intended drum HAND_POP abuela.* the drum stroke: 5 frames from the raised stick to the skin
+intended back LEG_SHORT luz.* walking backwards, the lifted foot, knees hidden under the skirt
+intended back WRIST_BEND luz.* one sample before the hands start: they come up palm first

@@ -1,0 +1,525 @@
+{
+ "_note": "The buried school bus (SomeOnesCrime ep 4, 29 Nov 2026). Music is a TENSION TOOL planned per shot (cue column in storyboards/series/crime/bus/SHOTS.md): build / hold / drop to silence / sting / release. D minor dread in the truck; two felt CALMS (bus guitar; the rest = fans + breathing only) with no danger sound under them; the first major chord only at L20 release; cue plan from Sol's story review (story-v3.md). 30 Nov: drone/bass/harmonic re-made as MOVING ORCHESTRA cues (Jonny on 2 other drafts: held hum/drone in scary moments annoying, wants orchestra-like music).",
+ "music": [
+  {
+   "id": "bus-drone",
+   "bpm": 66,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "66 BPM, D minor. Tense orchestral underscore: low strings play a slow creeping motif that moves note to note, soft pizzicato basses, a muffled timpani heartbeat, a clarinet answers Full recorded symphony orchestra, cinematic thriller film score, moving parts, no drone, no held hum, no synth pad, no vocals.",
+    "66 BPM, D minor. Suspenseful orchestra, cellos and violas in a slow stepping figure, quiet harp plucks, soft timpani pulses, uneasy and alive Full recorded symphony orchestra, cinematic thriller film score, moving parts, no drone, no held hum, no synth pad, no vocals."
+   ],
+   "seeds": [
+    9801,
+    9802,
+    9803
+   ],
+   "label": "a tense creeping orchestral underscore"
+  },
+  {
+   "id": "bus-calm",
+   "bpm": 96,
+   "bars": 4,
+   "mood": "calm",
+   "prompts": [
+    "96 BPM, G major. A warm 1970s acoustic guitar strumming an easy country tune with soft bass, sunny summer afternoon, carefree, like a car radio No vocals. Close-recorded, intimate, cinematic true crime documentary score, recorded orchestra, not synth.",
+    "96 BPM, G major. Light folk acoustic guitar and gentle harmonica, warm and simple, a happy summer road trip, 1970s No vocals. Close-recorded, intimate, cinematic true crime documentary score, recorded orchestra, not synth."
+   ],
+   "seeds": [
+    9711,
+    9712,
+    9713
+   ],
+   "label": "a warm easy 1970s acoustic guitar tune"
+  },
+  {
+   "id": "bus-build",
+   "bpm": 92,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "92 BPM, D minor. A muted cello pattern of short repeated notes that climbs steadily, violas join, rising urgency, no drums at first then soft timpani No vocals. Close-recorded, intimate, cinematic true crime documentary score, recorded orchestra, not synth.",
+    "92 BPM, D minor. Muted staccato cellos repeating and climbing bar by bar, a tight rising suspense cue No vocals. Close-recorded, intimate, cinematic true crime documentary score, recorded orchestra, not synth."
+   ],
+   "seeds": [
+    9731,
+    9732,
+    9733
+   ],
+   "label": "a muted climbing cello pattern"
+  },
+  {
+   "id": "bus-release",
+   "bpm": 70,
+   "bars": 4,
+   "mood": "calm",
+   "prompts": [
+    "70 BPM, D major. Warm full strings swell into a bright major chord, relief and sunlight, slow and emotional, french horn joins softly No vocals. Close-recorded, intimate, cinematic true crime documentary score, recorded orchestra, not synth.",
+    "70 BPM, D major. A tender relieved string orchestra melody, warm and open like dawn after a long night, gentle No vocals. Close-recorded, intimate, cinematic true crime documentary score, recorded orchestra, not synth."
+   ],
+   "seeds": [
+    9741,
+    9742,
+    9743
+   ],
+   "label": "warm relieved strings in a major key"
+  },
+  {
+   "id": "bus-bass",
+   "bpm": 72,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "72 BPM, D minor. A dark orchestral journey cue: low strings in a steady walking pulse, muted horns with a short ominous phrase, soft timpani, moving forward Full recorded symphony orchestra, cinematic thriller film score, moving parts, no drone, no held hum, no synth pad, no vocals.",
+    "72 BPM, D minor. Ominous orchestra, pizzicato double basses walking, low bassoons and muted brass, a slow march into darkness Full recorded symphony orchestra, cinematic thriller film score, moving parts, no drone, no held hum, no synth pad, no vocals."
+   ],
+   "seeds": [
+    9861,
+    9862,
+    9863
+   ],
+   "label": "a dark walking orchestral pulse"
+  },
+  {
+   "id": "bus-harmonic",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "60 BPM, A minor. Fragile orchestral suspense: violins play soft tremolo that rises in small steps, a solo flute line above, quiet harp, holding its breath Full recorded symphony orchestra, cinematic thriller film score, moving parts, no drone, no held hum, no synth pad, no vocals.",
+    "60 BPM, A minor. Delicate uncertain orchestra, high strings tremolo moving slowly upward, a lonely oboe, very quiet Full recorded symphony orchestra, cinematic thriller film score, moving parts, no drone, no held hum, no synth pad, no vocals."
+   ],
+   "seeds": [
+    9871,
+    9872,
+    9873
+   ],
+   "label": "fragile rising orchestral suspense"
+  }
+ ],
+ "sfx": [
+  {
+   "id": "bus-fan",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "fan",
+    "motor",
+    "hum"
+   ],
+   "prompts": [
+    "a small battery powered electric fan whirring steadily inside a metal box, close, realistic, no music",
+    "a little cheap desk fan motor humming and ticking in a small enclosed metal room, realistic, no music"
+   ],
+   "seeds": [
+    9801,
+    9802,
+    9803
+   ],
+   "gain": 0.35,
+   "label": "a small electric fan whirring"
+  },
+  {
+   "id": "bus-fanstop",
+   "kind": "oneshot",
+   "len": [
+    2,
+    6
+   ],
+   "duration": 10,
+   "tags": [
+    "fan",
+    "stop",
+    "motor"
+   ],
+   "prompts": [
+    "a small electric fan slowing down and stopping as its battery dies, the motor winding down to silence, close, realistic, no music",
+    "a cheap fan motor stuttering, losing power and spinning to a stop, realistic, no music"
+   ],
+   "seeds": [
+    9811,
+    9812,
+    9813
+   ],
+   "gain": 0.5,
+   "label": "a small fan winding down and stopping"
+  },
+  {
+   "id": "bus-heart",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "heartbeat",
+    "body"
+   ],
+   "prompts": [
+    "a slow deep human heartbeat heard from inside, muffled, steady, close, realistic, no music",
+    "a slow muffled heartbeat thumping in silence, low, cinematic, realistic, no music"
+   ],
+   "seeds": [
+    9821,
+    9822,
+    9823
+   ],
+   "gain": 0.5,
+   "label": "a slow muffled heartbeat"
+  },
+  {
+   "id": "bus-lid",
+   "kind": "split",
+   "len": [
+    0.6,
+    2
+   ],
+   "duration": 10,
+   "tags": [
+    "metal",
+    "hatch",
+    "slam"
+   ],
+   "prompts": [
+    "a heavy steel hatch lid slamming shut on a metal box, loud clang that rings in a small space, realistic, no music",
+    "a heavy metal trapdoor dropping closed with a deep boom, echo inside a steel container, realistic, no music"
+   ],
+   "seeds": [
+    9831,
+    9832,
+    9833
+   ],
+   "gain": 0.5,
+   "label": "a heavy steel hatch slamming shut"
+  },
+  {
+   "id": "bus-thud",
+   "kind": "split",
+   "len": [
+    0.5,
+    1.5
+   ],
+   "duration": 10,
+   "tags": [
+    "thud",
+    "metal",
+    "heavy"
+   ],
+   "prompts": [
+    "a very heavy object dropped onto a steel roof heard from inside, deep dull thud, realistic, no music",
+    "heavy car batteries set down hard on a metal lid, deep muffled thump from below, realistic, no music"
+   ],
+   "seeds": [
+    9841,
+    9842,
+    9843
+   ],
+   "gain": 0.5,
+   "label": "a heavy thud on a metal roof from below"
+  },
+  {
+   "id": "bus-shovel",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "dirt",
+    "shovel",
+    "buried"
+   ],
+   "prompts": [
+    "shovels of dirt and gravel poured onto a metal roof, heard from inside, muffled pattering and thumps, realistic, no music",
+    "dirt being shovelled over a buried steel container, heard from underneath, muffled rain of soil, realistic, no music"
+   ],
+   "seeds": [
+    9851,
+    9852,
+    9853
+   ],
+   "gain": 0.5,
+   "label": "dirt shovelled onto a metal roof heard from below"
+  },
+  {
+   "id": "bus-creak",
+   "kind": "oneshot",
+   "len": [
+    2,
+    6
+   ],
+   "duration": 10,
+   "tags": [
+    "creak",
+    "metal",
+    "wood",
+    "crack"
+   ],
+   "prompts": [
+    "a steel roof groaning and bending under heavy weight, deep metal creaks, in a small enclosed space, realistic, no music",
+    "a wooden support beam cracking and splitting under load, sharp wood crack then metal groan, realistic, no music"
+   ],
+   "seeds": [
+    9861,
+    9862,
+    9863
+   ],
+   "gain": 0.5,
+   "label": "a metal roof groaning and a wooden post cracking"
+  },
+  {
+   "id": "bus-dust",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "dust",
+    "dirt",
+    "trickle"
+   ],
+   "prompts": [
+    "fine dirt and sand trickling down through a crack onto a metal floor, quiet, close, realistic, no music",
+    "soil sifting and sprinkling down in a silent room, faint and continuous, realistic, no music"
+   ],
+   "seeds": [
+    9871,
+    9872,
+    9873
+   ],
+   "gain": 0.5,
+   "label": "fine dirt trickling down through a crack"
+  },
+  {
+   "id": "bus-crash",
+   "kind": "split",
+   "len": [
+    0.6,
+    2
+   ],
+   "duration": 10,
+   "tags": [
+    "crash",
+    "metal",
+    "bang"
+   ],
+   "prompts": [
+    "two heavy objects crashing down into a steel container, a huge metal bang and clatter, realistic, no music",
+    "a heavy lid breaking free and big batteries smashing onto a metal floor, loud crash, realistic, no music"
+   ],
+   "seeds": [
+    9881,
+    9882,
+    9883
+   ],
+   "gain": 0.5,
+   "label": "heavy objects crashing down into a metal box"
+  },
+  {
+   "id": "bus-dig",
+   "kind": "oneshot",
+   "len": [
+    3,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "dig",
+    "dirt",
+    "hands"
+   ],
+   "prompts": [
+    "hands digging frantically through loose dirt and gravel, clods falling, close, realistic, no music",
+    "scraping and pushing up through loose soil, dirt crumbling and pouring, close, realistic, no music"
+   ],
+   "seeds": [
+    9891,
+    9892,
+    9893
+   ],
+   "gain": 0.5,
+   "label": "hands digging through loose dirt"
+  },
+  {
+   "id": "bus-wind",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "wind",
+    "dawn",
+    "quarry"
+   ],
+   "prompts": [
+    "open quarry at dawn, soft wind over gravel, a far bird, wide empty silence, realistic, no music",
+    "early morning wind in an empty gravel pit, gentle gusts, very quiet, realistic, no music"
+   ],
+   "seeds": [
+    9901,
+    9902,
+    9903
+   ],
+   "gain": 0.5,
+   "label": "soft dawn wind in an empty quarry"
+  },
+  {
+   "id": "bus-bus",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "bus",
+    "engine",
+    "road"
+   ],
+   "prompts": [
+    "inside an old 1970s school bus driving on a country road, diesel engine rumble, rattling windows open, wind, realistic, no music",
+    "an old school bus engine and road noise from inside, windows down, summer, realistic, no music"
+   ],
+   "seeds": [
+    9911,
+    9912,
+    9913
+   ],
+   "gain": 0.5,
+   "label": "inside an old school bus driving with windows open"
+  },
+  {
+   "id": "bus-van",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "van",
+    "engine",
+    "road"
+   ],
+   "prompts": [
+    "inside a closed van driving for hours, muffled engine drone and road rumble, dark, realistic, no music",
+    "the steady rumble of a van on a highway heard from the back cargo area, realistic, no music"
+   ],
+   "seeds": [
+    9921,
+    9922,
+    9923
+   ],
+   "gain": 0.5,
+   "label": "the muffled rumble inside a closed van"
+  },
+  {
+   "id": "bus-night",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "night",
+    "crickets"
+   ],
+   "prompts": [
+    "a quiet gravel quarry at night in summer, crickets, far wind, nothing else, realistic, no music",
+    "night in a dry California field, crickets and a faint breeze, very still, realistic, no music"
+   ],
+   "seeds": [
+    9931,
+    9932,
+    9933
+   ],
+   "gain": 0.5,
+   "label": "crickets in a quiet quarry at night"
+  },
+  {
+   "id": "bus-wood",
+   "kind": "split",
+   "len": [
+    0.4,
+    1.5
+   ],
+   "duration": 10,
+   "tags": [
+    "wood",
+    "knock",
+    "box"
+   ],
+   "prompts": [
+    "a fist hitting thick wooden planks from inside a narrow box, dull heavy knocks, close, realistic, no music",
+    "pounding on a wooden board overhead, splintering a little, close, realistic, no music"
+   ],
+   "seeds": [
+    9971,
+    9972,
+    9973
+   ],
+   "gain": 0.5,
+   "label": "a fist hitting a wooden board overhead"
+  },
+  {
+   "id": "bus-brake",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    4
+   ],
+   "duration": 10,
+   "tags": [
+    "brake",
+    "bus"
+   ],
+   "prompts": [
+    "an old school bus braking hard on a dusty road, squealing air brakes and tires, realistic, no music",
+    "a heavy bus skidding to a sudden stop, brakes hissing and squealing, realistic, no music"
+   ],
+   "seeds": [
+    9981,
+    9982,
+    9983
+   ],
+   "gain": 0.5,
+   "label": "a bus braking hard"
+  },
+  {
+   "id": "bus-breath",
+   "kind": "oneshot",
+   "len": [
+    4,
+    9
+   ],
+   "duration": 10,
+   "tags": [
+    "breath",
+    "people"
+   ],
+   "prompts": [
+    "many people breathing slowly in a small dark enclosed space, quiet, close, realistic, no music",
+    "children breathing softly while resting in the dark, a few sniffles, very quiet, realistic, no music"
+   ],
+   "seeds": [
+    9991,
+    9992,
+    9993
+   ],
+   "gain": 0.5,
+   "label": "many people breathing quietly in the dark"
+  }
+ ]
+}

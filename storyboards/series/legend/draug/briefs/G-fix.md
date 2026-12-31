@@ -1,0 +1,7 @@
+# G: the leftovers of the design check, while the composers work
+stage: fix
+READ: briefs/COMMON.md, fix/DESIGN-CHECK.md. The patch (items 1-7, 9) is IN. Yours: 8, 10, 12, the bands of 5, the man in 5, the hands of 3.
+OWN: CAST/dr2-dead.mjs, CAST/dr2-draug-crowd.mjs, LIB/legend-dr2-yard.mjs, LIB/legend-dr2-home.mjs, LIB/legend-dr2-shore.mjs. Signatures stand (five composers call them this minute); every commit must parse and draw (`node --check` and one frame before each commit). Order:
+1. (first, 10 minutes) **The hands out of the graves** (groundHand): they look like gloves or antlers, all three alike. A longer thin forearm out of the snow, wrist, a broad palm, short curled fingers that grip, about 35 % smaller hand against the arm; variants v 0 / 1 / 2 with really different turns; grey-brown earth skin (the look table's ghand is final: never a rich brown). Snow crumbs falling off, a sleeve edge. Must read as "a dead hand comes out" at 180 px.
+2. Item 10 `vary` in crowd (default off). 3. Item 12: the blink light bigger. 4. The man in the boathouse 1.5 x. 5. Item 8: frames under 700 KB (measure 18, 18E, 19A, 19, 21, 13 with proof/frames.mjs before and after; the picture may not get poorer where one looks). 6. Woven bands on the blanket: the function is in moves-draug.mjs: you may edit only the blanket there.
+Look at frames 1, 3, 5, 4B, 13, 18, 19 before / after at 540 px. SHEET: sheets/fix-g.jpg. REPORT <= 130 words: item / done / KB before and after / still weak.

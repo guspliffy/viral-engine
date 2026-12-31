@@ -1,0 +1,18 @@
+{
+ "gibbet th.3 (29)": {
+  "lum": 42.2,
+  "black": 2
+ },
+ "gibbet z1.3 crow w1 (29b)": {
+  "lum": 46.2,
+  "black": 1.9
+ },
+ "arm th.6 hide 1 (30)": {
+  "lum": 38,
+  "black": 20
+ },
+ "arm hide 0 push 1.12": {
+  "lum": 37.9,
+  "black": 19.6
+ }
+}

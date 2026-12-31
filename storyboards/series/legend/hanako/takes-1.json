@@ -1,0 +1,753 @@
+{
+ "_about": "voice run 1: L<take><line>; 5-8 = the short line inside a longer sentence; 9 = names by ear; B = Aiko, second voice",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "H": {
+   "cast": "little-girl"
+  },
+  "M": {
+   "cast": "girl"
+  },
+  "K": {
+   "cast": "boy"
+  },
+  "A": {
+   "cast": "teen-girl",
+   "_note": "must sound 8 and different from Mio: test teen-girl against girl raised by 2 semitones, take the more childlike one"
+  },
+  "A2": {
+   "cast": "girl",
+   "pitch": 2
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "H",
+   "What shall we play?",
+   ""
+  ],
+  [
+   "L201",
+   "H",
+   "What shall we play?",
+   ""
+  ],
+  [
+   "L301",
+   "H",
+   "What shall we play?",
+   ""
+  ],
+  [
+   "L102",
+   "K",
+   "Statues!",
+   ""
+  ],
+  [
+   "L202",
+   "K",
+   "Statues!",
+   ""
+  ],
+  [
+   "L302",
+   "K",
+   "Statues!",
+   ""
+  ],
+  [
+   "L103",
+   "N",
+   "Ken is still standing there.",
+   ""
+  ],
+  [
+   "L203",
+   "N",
+   "Ken is still standing there.",
+   ""
+  ],
+  [
+   "L303",
+   "N",
+   "Ken is still standing there.",
+   ""
+  ],
+  [
+   "L104",
+   "H",
+   "What shall we play?",
+   ""
+  ],
+  [
+   "L204",
+   "H",
+   "What shall we play?",
+   ""
+  ],
+  [
+   "L304",
+   "H",
+   "What shall we play?",
+   ""
+  ],
+  [
+   "L105",
+   "A",
+   "Hide and seek!",
+   ""
+  ],
+  [
+   "L205",
+   "A",
+   "Hide and seek!",
+   ""
+  ],
+  [
+   "L305",
+   "A",
+   "Hide and seek!",
+   ""
+  ],
+  [
+   "L106",
+   "N",
+   "Aiko is still hiding.",
+   ""
+  ],
+  [
+   "L206",
+   "N",
+   "Aiko is still hiding.",
+   ""
+  ],
+  [
+   "L306",
+   "N",
+   "Aiko is still hiding.",
+   ""
+  ],
+  [
+   "L107",
+   "H",
+   "And you, Mio?",
+   ""
+  ],
+  [
+   "L207",
+   "H",
+   "And you, Mio?",
+   ""
+  ],
+  [
+   "L307",
+   "H",
+   "And you, Mio?",
+   ""
+  ],
+  [
+   "L108",
+   "M",
+   "Let them go, Hanako!",
+   ""
+  ],
+  [
+   "L208",
+   "M",
+   "Let them go, Hanako!",
+   ""
+  ],
+  [
+   "L308",
+   "M",
+   "Let them go, Hanako!",
+   ""
+  ],
+  [
+   "L109",
+   "H",
+   "Nobody goes home until the game is over.",
+   ""
+  ],
+  [
+   "L209",
+   "H",
+   "Nobody goes home until the game is over.",
+   ""
+  ],
+  [
+   "L309",
+   "H",
+   "Nobody goes home until the game is over.",
+   ""
+  ],
+  [
+   "L110",
+   "N",
+   "Mio looked at the clock. Five minutes to five. She only had to last until five.",
+   ""
+  ],
+  [
+   "L210",
+   "N",
+   "Mio looked at the clock. Five minutes to five. She only had to last until five.",
+   ""
+  ],
+  [
+   "L310",
+   "N",
+   "Mio looked at the clock. Five minutes to five. She only had to last until five.",
+   ""
+  ],
+  [
+   "L111",
+   "M",
+   "Let's play... who can be quiet the longest.",
+   ""
+  ],
+  [
+   "L211",
+   "M",
+   "Let's play... who can be quiet the longest.",
+   ""
+  ],
+  [
+   "L311",
+   "M",
+   "Let's play... who can be quiet the longest.",
+   ""
+  ],
+  [
+   "L112",
+   "H",
+   "Oh, I'm good at that! I hid in here, behind the third door, when the bombs came. I was so quiet that everybody forgot me.",
+   ""
+  ],
+  [
+   "L212",
+   "H",
+   "Oh, I'm good at that! I hid in here, behind the third door, when the bombs came. I was so quiet that everybody forgot me.",
+   ""
+  ],
+  [
+   "L312",
+   "H",
+   "Oh, I'm good at that! I hid in here, behind the third door, when the bombs came. I was so quiet that everybody forgot me.",
+   ""
+  ],
+  [
+   "L113",
+   "H",
+   "Ready? First one to speak stays.",
+   ""
+  ],
+  [
+   "L213",
+   "H",
+   "Ready? First one to speak stays.",
+   ""
+  ],
+  [
+   "L313",
+   "H",
+   "Ready? First one to speak stays.",
+   ""
+  ],
+  [
+   "L114",
+   "N",
+   "Hanako didn't even need to breathe.",
+   ""
+  ],
+  [
+   "L214",
+   "N",
+   "Hanako didn't even need to breathe.",
+   ""
+  ],
+  [
+   "L314",
+   "N",
+   "Hanako didn't even need to breathe.",
+   ""
+  ],
+  [
+   "L115",
+   "A",
+   "Mio? I don't want to hide anymore.",
+   ""
+  ],
+  [
+   "L215",
+   "A",
+   "Mio? I don't want to hide anymore.",
+   ""
+  ],
+  [
+   "L315",
+   "A",
+   "Mio? I don't want to hide anymore.",
+   ""
+  ],
+  [
+   "L116",
+   "A",
+   "Mio? Are you still there?",
+   ""
+  ],
+  [
+   "L216",
+   "A",
+   "Mio? Are you still there?",
+   ""
+  ],
+  [
+   "L316",
+   "A",
+   "Mio? Are you still there?",
+   ""
+  ],
+  [
+   "L117",
+   "N",
+   "Mio couldn't say yes.",
+   ""
+  ],
+  [
+   "L217",
+   "N",
+   "Mio couldn't say yes.",
+   ""
+  ],
+  [
+   "L317",
+   "N",
+   "Mio couldn't say yes.",
+   ""
+  ],
+  [
+   "L118",
+   "N",
+   "And then, over the rooftops, a tune.",
+   ""
+  ],
+  [
+   "L218",
+   "N",
+   "And then, over the rooftops, a tune.",
+   ""
+  ],
+  [
+   "L318",
+   "N",
+   "And then, over the rooftops, a tune.",
+   ""
+  ],
+  [
+   "L119",
+   "N",
+   "All over Japan, at five o'clock, it tells the children: the game is over.",
+   ""
+  ],
+  [
+   "L219",
+   "N",
+   "All over Japan, at five o'clock, it tells the children: the game is over.",
+   ""
+  ],
+  [
+   "L319",
+   "N",
+   "All over Japan, at five o'clock, it tells the children: the game is over.",
+   ""
+  ],
+  [
+   "L120",
+   "M",
+   "The game is over! Everybody goes home!",
+   ""
+  ],
+  [
+   "L220",
+   "M",
+   "The game is over! Everybody goes home!",
+   ""
+  ],
+  [
+   "L320",
+   "M",
+   "The game is over! Everybody goes home!",
+   ""
+  ],
+  [
+   "L121",
+   "K",
+   "Run!",
+   ""
+  ],
+  [
+   "L221",
+   "K",
+   "Run!",
+   ""
+  ],
+  [
+   "L321",
+   "K",
+   "Run!",
+   ""
+  ],
+  [
+   "L122",
+   "H",
+   "Everybody?",
+   ""
+  ],
+  [
+   "L222",
+   "H",
+   "Everybody?",
+   ""
+  ],
+  [
+   "L322",
+   "H",
+   "Everybody?",
+   ""
+  ],
+  [
+   "L123",
+   "N",
+   "In eighty years, nobody had ever said that to Hanako.",
+   ""
+  ],
+  [
+   "L223",
+   "N",
+   "In eighty years, nobody had ever said that to Hanako.",
+   ""
+  ],
+  [
+   "L323",
+   "N",
+   "In eighty years, nobody had ever said that to Hanako.",
+   ""
+  ],
+  [
+   "L124",
+   "N",
+   "Three children had knocked on the third door. Four went home.",
+   ""
+  ],
+  [
+   "L224",
+   "N",
+   "Three children had knocked on the third door. Four went home.",
+   ""
+  ],
+  [
+   "L324",
+   "N",
+   "Three children had knocked on the third door. Four went home.",
+   ""
+  ],
+  [
+   "L125",
+   "H",
+   "What shall we play at your house?",
+   ""
+  ],
+  [
+   "L225",
+   "H",
+   "What shall we play at your house?",
+   ""
+  ],
+  [
+   "L325",
+   "H",
+   "What shall we play at your house?",
+   ""
+  ],
+  [
+   "L412",
+   "H",
+   "Oh, I'm good at that! I hid in here, behind the third door, when the bombs came. I was so quiet that everybody forgot me.",
+   ""
+  ],
+  [
+   "L420",
+   "M",
+   "The game is over! Everybody goes home!",
+   ""
+  ],
+  [
+   "L410",
+   "N",
+   "Mio looked at the clock. Five minutes to five. She only had to last until five.",
+   ""
+  ],
+  [
+   "L501",
+   "H",
+   "Hello! What shall we play?",
+   ""
+  ],
+  [
+   "L701",
+   "H",
+   "Hello! What shall we play?",
+   ""
+  ],
+  [
+   "L601",
+   "H",
+   "I'm Hanako. What shall we play?",
+   ""
+  ],
+  [
+   "L801",
+   "H",
+   "I'm Hanako. What shall we play?",
+   ""
+  ],
+  [
+   "L525",
+   "H",
+   "Oh, how lovely. What shall we play at your house?",
+   ""
+  ],
+  [
+   "L725",
+   "H",
+   "Oh, how lovely. What shall we play at your house?",
+   ""
+  ],
+  [
+   "L502",
+   "K",
+   "Oh! I know, I know! Statues! Let's do that one!",
+   ""
+  ],
+  [
+   "L702",
+   "K",
+   "Oh! I know, I know! Statues! Let's do that one!",
+   ""
+  ],
+  [
+   "L602",
+   "K",
+   "Statues! Ha ha, look at me!",
+   ""
+  ],
+  [
+   "L802",
+   "K",
+   "Statues! Ha ha, look at me!",
+   ""
+  ],
+  [
+   "L505",
+   "A",
+   "I don't know. I don't know! Hide and seek! Please.",
+   ""
+  ],
+  [
+   "L705",
+   "A",
+   "I don't know. I don't know! Hide and seek! Please.",
+   ""
+  ],
+  [
+   "L507",
+   "H",
+   "That was fun. And you, Mio? What do you want to play?",
+   ""
+  ],
+  [
+   "L707",
+   "H",
+   "That was fun. And you, Mio? What do you want to play?",
+   ""
+  ],
+  [
+   "L515",
+   "A",
+   "It's dark in here, Mio. Mio? I don't want to hide anymore.",
+   ""
+  ],
+  [
+   "L715",
+   "A",
+   "It's dark in here, Mio. Mio? I don't want to hide anymore.",
+   ""
+  ],
+  [
+   "L516",
+   "A",
+   "I can't see you. Mio? Are you still there?",
+   ""
+  ],
+  [
+   "L716",
+   "A",
+   "I can't see you. Mio? Are you still there?",
+   ""
+  ],
+  [
+   "L521",
+   "K",
+   "Come on! Run! Run! Don't stop!",
+   ""
+  ],
+  [
+   "L721",
+   "K",
+   "Come on! Run! Run! Don't stop!",
+   ""
+  ],
+  [
+   "L621",
+   "K",
+   "The door is open! Run!",
+   ""
+  ],
+  [
+   "L821",
+   "K",
+   "The door is open! Run!",
+   ""
+  ],
+  [
+   "L522",
+   "H",
+   "Wait. Everybody? Do you mean me too?",
+   ""
+  ],
+  [
+   "L722",
+   "H",
+   "Wait. Everybody? Do you mean me too?",
+   ""
+  ],
+  [
+   "L622",
+   "H",
+   "Everybody? Really everybody?",
+   ""
+  ],
+  [
+   "L822",
+   "H",
+   "Everybody? Really everybody?",
+   ""
+  ],
+  [
+   "L517",
+   "N",
+   "She opened her mouth. Mio couldn't say yes. Not one word.",
+   ""
+  ],
+  [
+   "L717",
+   "N",
+   "She opened her mouth. Mio couldn't say yes. Not one word.",
+   ""
+  ],
+  [
+   "B105",
+   "A2",
+   "Hide and seek!",
+   ""
+  ],
+  [
+   "B205",
+   "A2",
+   "Hide and seek!",
+   ""
+  ],
+  [
+   "B305",
+   "A2",
+   "Hide and seek!",
+   ""
+  ],
+  [
+   "B115",
+   "A2",
+   "Mio? I don't want to hide anymore.",
+   ""
+  ],
+  [
+   "B215",
+   "A2",
+   "Mio? I don't want to hide anymore.",
+   ""
+  ],
+  [
+   "B315",
+   "A2",
+   "Mio? I don't want to hide anymore.",
+   ""
+  ],
+  [
+   "B116",
+   "A2",
+   "Mio? Are you still there?",
+   ""
+  ],
+  [
+   "B216",
+   "A2",
+   "Mio? Are you still there?",
+   ""
+  ],
+  [
+   "B316",
+   "A2",
+   "Mio? Are you still there?",
+   ""
+  ],
+  [
+   "L908",
+   "M",
+   "Let them go, Hah-nah-ko!",
+   ""
+  ],
+  [
+   "L914",
+   "N",
+   "Hah-nah-ko didn't even need to breathe.",
+   ""
+  ],
+  [
+   "L923",
+   "N",
+   "In eighty years, nobody had ever said that to Hah-nah-ko.",
+   ""
+  ],
+  [
+   "L910",
+   "N",
+   "Mee-oh looked at the clock. Five minutes to five. She only had to last until five.",
+   ""
+  ],
+  [
+   "L917",
+   "N",
+   "Mee-oh couldn't say yes.",
+   ""
+  ],
+  [
+   "L915",
+   "A",
+   "Mee-oh? I don't want to hide anymore.",
+   ""
+  ]
+ ]
+}

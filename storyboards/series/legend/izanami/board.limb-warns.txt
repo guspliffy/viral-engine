@@ -1,0 +1,54 @@
+# SB, the hall (14-19, 24), looked at in strips at 10-12 fps
+intended S14 ARM_POP *  the cut 14A -> 14B at 38.6
+intended S14 HAND_POP *  the cut 14A -> 14B at 38.6
+intended S14 LEG_POP *  the cut 14A -> 14B at 38.6
+intended S14 ELBOW_UP him.L  he holds the flame up at his chest, k 114
+intended * ARM_SHORT izanami.*  1.78 hh: her arm lies in a wide sleeve, looked at
+intended * ARM_RATIO hag.*  arms too long and foreshortened by design
+intended * ELBOW_UP hag.*  spider elbows above her back
+intended S19 ARM_RATIO him.R  forearm raised with the flame, seen from behind
+intended S15 HAND_EDGE izanami.R  only her sleeve hangs at the picture's edge
+intended S24 HAND_IN_FACE hag.*  they fall on their faces between their hands
+intended S17 HAND_EDGE him.R  his hand carries the flame in from below, the cord is in the picture
+# SA, the cave (1-12, 35, 36), looked at in strips at 8-12 fps
+intended S02 HAND_EDGE hag.far.*  the grey hand comes out of the lower right corner and cups ear and jaw
+intended S03 HAND_POP hag.R  she waves fast before his blind eyes, smooth, the wrist stays
+intended S03 HAND_EDGE hag.R  the forearm leaves the picture right behind the wrist, her body is in the picture
+intended S04 WRIST_BEND hag.*  the sleepers' hands hang limp, k 80-140, far away
+intended S05 HAND_EDGE hag.*  the forearm runs out at the right edge, her body is in the picture
+intended S08 ARM_RATIO him.L  only hand and forearm in the picture, the elbow is under the lower edge
+intended S08 ARM_SHORT him.L  only hand and forearm in the picture, the elbow is under the lower edge
+intended S08 HAND_EDGE hag.R  close-up of the two hands
+intended S09 ARM_RATIO him.R  the arm goes up to the comb, foreshortened, from behind
+intended S10 ARM_SHORT him.L  only wrist and hand in the picture under her claws, shoulder and elbow are beyond the left edge
+intended S11 ARM_POP him.R  the cut 11A -> 11B at 31.4
+intended S11 HAND_POP him.R  the cut 11A -> 11B at 31.4
+intended S11 HAND_EDGE him.R  the hand with the flame, his body is in the picture
+intended S12 WRIST_BEND hag.edge*  her hands hook round the slab's edge
+intended S35 ARM_POP hag.R  her hand comes down out of the dark, smooth ease
+intended S35 HAND_POP hag.R  her hand comes down out of the dark, smooth ease
+intended S35 HAND_EDGE hag.R  it comes from beyond the edge
+intended S35 WRIST_BEND hag.R  at 94.42 the elbow is still outside the picture
+intended S36 ARM_RATIO him.*  at 96.12 the hands are still under the lower edge
+# SC, out (20-23, 25, 28-34), looked at in strips at 12 fps
+intended S20 HAND_POP *  18 f run cycle toward the camera, the fists pump; the hags are the 14 f crawl
+intended S20 ARM_POP *  18 f run cycle toward the camera; the hags are the 14 f crawl
+intended S20 LEG_POP *  18 f run cycle; the hags are the 14 f crawl down the tunnel
+intended S20 ARM_RATIO him.*  forearms point at the camera
+intended S20 HAND_IN_FACE *  overlaps in depth: the hags are metres behind him
+intended S21 ARM_POP him.*  running, then he falls on his hands and tears loose at 58.1
+intended S21 HAND_POP him.*  running, then he falls on his hands
+intended S21 LEG_POP him.*  18 f run cycle up the steps
+intended S21 ARM_RATIO him.*  forearms point away from us
+intended S21 ARM_POP hag.R  she snatches his hair in 5 frames and rips the vine off
+intended S21 HAND_POP hag.R  she snatches his hair in 5 frames and rips the vine off
+intended S21 HAND_IN_FACE hag.R  her claw is in his hair, story
+intended S22 ARM_POP hag.*  the pile falls in on the grapes, fast
+intended S23 ARM_POP him.*  he dives out of the black
+intended S23 HAND_POP him.*  he dives out of the black
+intended S25 ARM_POP him.*  he throws himself at the rock from the frame edge
+intended S25 HAND_POP him.*  he throws himself at the rock from the frame edge
+intended S25 LEG_POP him.*  he runs in, then the kick
+intended S30 ARM_RATIO him.R  arm reaches away from us to the valley
+intended S33 WRIST_BEND him.L  only the hand and cuff that hold the comb, elbow under the frame
+intended S21 HAND_IN_FACE him.R  the hag is drawn mirrored (on screen she is left, his hand is right): only the logged numbers meet

@@ -1,0 +1,11 @@
+# The White Lady's arms are twisted air roots without bones (A1). Looked at on lady-hands.jpg, lady-I1.jpg and lady-motion.jpg.
+intended * NO_LEGS * she has no legs: shoulders of root in a mirror, nothing below
+intended seat WRIST_BEND lady.*  key-I1: elbows out, the root hand hangs down over the seat edge inside the glass
+intended seat_talk WRIST_BEND lady.*  key-I1: elbows out, the root hand hangs down over the seat edge inside the glass
+intended swap WRIST_BEND lady.*  the same seat pose as frame 0, three frames long
+intended seat ARM_RATIO lady.*  the elbow lies in the corner of the glass as in key-I1, a root arm has no bone lengths
+intended seat_talk ARM_RATIO lady.*  the elbow lies in the corner of the glass as in key-I1, a root arm has no bone lengths
+intended swap ARM_RATIO lady.*  the same seat pose as frame 0, three frames long
+intended behind WRIST_BEND lady.*  the hands come up from behind the headrest and bend over its top edge
+intended beside WRIST_BEND lady.R*  the root arm runs behind his back and folds down over his far shoulder (key-I9)
+intended creepIn HAND_EDGE lady.in*  brief 26: only three root fingers come in from the edge of the picture

@@ -1,0 +1,39 @@
+{
+ "_about": "Legend: The Drude (Bavaria / Austria). Jonny 29 Nov 11:19 Berlin picked H1 + A1 + E1 ('all sound good to me'). FIRST TEST of story tension T1-T6 (#379) + opening O1-O4 (#380). Speakers: N narrator (deep storyteller; third person, the last two lines first person), G Grandma (Oma), A Anni (10, one whisper), B Frau Brandl (the neighbour). Refs cleaned per the 29 Nov clean-voices rule (highpass 70 + afftdn + agate).",
+ "say": {
+  "L02": "In Bavaria, they call her the Droo-deh. By day... she's someone you know."
+ },
+ "voices": {
+  "N": { "ref": "engine/voice/targets/reaper-ref.wav", "style": "intrigued, mysterious storyteller, low and close, steady pace, not slow" },
+  "G": { "ref": "engine/voice/targets/drude-grandma-1-clean.wav", "style": "an old Bavarian grandmother in her eighties, warm but grave, low slightly raspy voice, calm and certain", "steps": 30, "cfg": 2.6, "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5" },
+  "A": { "ref": "engine/voice/targets/drude-kid-2-clean.wav", "style": "a ten-year-old girl, a trembling breathy whisper, terrified, barely moving her lips", "steps": 30, "cfg": 2.6, "af": "highpass=f=110,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5,treble=g=6:f=2600", "gain_db": 3.5 },
+  "B": { "ref": "engine/voice/targets/drude-woman-3-clean.wav", "style": "a warm round friendly woman in her fifties, cosy and kind, smiling while she talks", "steps": 30, "cfg": 2.6, "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5" }
+ },
+ "lines": [
+  ["L01", "N", "Don't look at your chest tonight. If you can't move... she's already there.", "low, close, urgent, almost a whisper"],
+  ["L02", "N", "In Bavaria, they call her the Drude. By day... she's someone you know.", "hushed, the last words land slowly"],
+  ["L03", "N", "Doctors call it sleep paralysis. One in thirteen people have felt it.", "matter of fact"],
+  ["L04", "N", "Anni felt it the week her family moved into Grandma's old farmhouse.", "warmer, a story begins"],
+  ["L05", "N", "On her bedroom door, someone had carved a strange star.", "curious"],
+  ["L06", "N", "Anni thought it was ugly. So she painted over it.", "light, a little amused"],
+  ["L07", "N", "That day, the neighbour brought honey cake.", "warm"],
+  ["L08", "B", "Welcome. Sleep well.", "very warm and sweet, smiling"],
+  ["L09", "N", "That night, something clicked in the keyhole.", "quiet, slower"],
+  ["L10", "N", "Then a breath. Close to her face. Not hers.", "very quiet, close"],
+  ["L11", "N", "Then the weight. She couldn't move. She couldn't scream.", "tense, pressing"],
+  ["L12", "N", "At breakfast, she said nothing. Grandma just looked at the door.", "calm, heavy"],
+  ["L13", "G", "That star kept her out for a hundred years. You let her in.", "grave, not angry, certain"],
+  ["L14", "G", "Next time, tell her to come back in the morning. Say you'll lend her something.", "firm, teaching, slow"],
+  ["L15", "G", "She has to come. Whoever knocks first... is her.", "low, ominous, slow"],
+  ["L16", "N", "The second night, the weight came early. And this time, Anni opened her eyes.", "building tension"],
+  ["L17", "N", "Two eyes. Right above hers. Long hair on her face.", "slow, frightened, each phrase separate"],
+  ["L18", "N", "She could only move her lips.", "a whisper"],
+  ["L19", "A", "Come back in the morning... I'll lend you something.", "a shaking whisper"],
+  ["L20", "N", "The weight was gone.", "quiet relief, soft"],
+  ["L21", "N", "At seven, someone knocked.", "flat, ominous"],
+  ["L22", "N", "It was Frau Brandl. With honey cake.", "slow, chilling"],
+  ["L23", "B", "I don't know why I came... Can I borrow something?", "smiling too much, confused, a little hollow"],
+  ["L24", "N", "Last night, I couldn't move.", "first person, quiet, personal"],
+  ["L25", "N", "This morning, my neighbour knocked.", "first person, very quiet, final"]
+ ]
+}

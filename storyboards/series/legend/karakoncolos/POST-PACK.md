@@ -1,0 +1,11 @@
+# Say "black" (Karakoncolos, Turkey): post pack
+- Title: Say the word black
+- Caption line 1: Say the word black, or it combs your hair. ❄️ In Turkey, they call it the Karakoncolos.
+- Caption line 2: Someone you love calls you in the storm. Which one are you, the one who answers or the one who hides?
+- Hashtags: #folklore #animation #karakoncolos
+- Poll: Your mother calls you in the storm. / I answer / I hide
+- Other titles: Hide your combs tonight / Don't answer her
+- Playlist: Folklore. Slot: 11:00-15:00 Berlin. Post by mid January: the old stories put it in the coldest weeks of winter.
+- First comment (optional): The questions, the word "black", the copied voices and the hidden combs are from Turkish folklore. Gül, her mother and the ending are our version.
+- Not back to back with "Come tomorrow" or "We don't have a clown".
+- YouTube Shorts and Instagram Reels: the same subtitled file, staggered.

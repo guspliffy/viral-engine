@@ -1,0 +1,12 @@
+# SA proof board of the mat shots: decisions after looking at the frames (21 Dec 2026)
+intended * NO_LEGS * everybody sits or kneels under a sarong, or is cut at the waist
+intended * ARM_RATIO girl.near the comb forearm points at the camera, typed off key-I1
+intended S13 ARM_RATIO mama.near her upper arm comes toward us while the hand goes to the child's cheek
+intended S15A ARM_RATIO mama.* both hands rise toward the camera before her face, upper arms foreshortened
+intended S15B ARM_RATIO mama.* the same raised hands, one turns to point
+intended S12 ARM_POP girl.near two quick comb strokes
+intended S02 HAND_EDGE neck.hand close-up: the forearm enters from the left edge
+intended S29 HAND_EDGE neck.hand close-up: the forearm enters from the left edge
+intended S29 ARM_POP neck.hand fingers feel for the place, then set the nail, in 0.8 s, at 4x size
+intended S29 HAND_POP neck.hand fingers feel for the place, then set the nail, in 0.8 s, at 4x size
+intended S31 HAND_ALONE neck.hand Mama's arm is outside the left edge

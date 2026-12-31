@@ -1,0 +1,22 @@
+# decided by M1 (Opus) 21 Dec 2026 after looking at the 9-frame strips (sheets/bek-moves*.jpg); open hands all pass (>= 0.45), only closed ones are listed
+intended S1 HAND_SIZE boy.L closed small hand in hers, fingers folded
+intended S1 HAND_SIZE girl.R closed small hand round his, fingers folded
+intended S2 HAND_SIZE boy.L closed small hand in hers, fingers folded
+intended S2 HAND_SIZE girl.R closed small hand round his, fingers folded
+intended S3 HAND_SIZE boy.L closed small hand in hers, fingers folded
+intended S3 HAND_SIZE girl.R closed small hand round his, fingers folded
+intended S7 HAND_SIZE * half closed hands drawn up to the chest
+intended S8 HAND_SIZE * lap hand half closed; the other one closes round June's hand
+intended S9 HAND_SIZE * lap hand half closed; the other one starts closed and opens
+intended S11 HAND_SIZE boy.R closed like a receiver at his ear
+intended S12 HAND_SIZE boy.L closes over the small fingers
+intended S13 HAND_SIZE girl.L closes round the waiting hand
+intended S14 HAND_SIZE girl.L holds and squeezes, fingers folded
+intended S15 HAND_SIZE boy.R closed round Sam's hand
+intended S16 HAND_SIZE girl.L holds June's hand, fingers folded
+intended S17 HAND_SIZE girl.L holds June's hand, fingers folded
+intended S15 FOOT_UP * back view: the foot points away from us, so its toe lies higher on the screen
+# the other gates (no ledger of their own), decided by M1 21 Dec 2026:
+# headcheck S1 HEAD_TILT girl: her face is bowed to the floor before faceLift
+# armcheck S4 girl.L, S11 boy.R ARM_POP: one quick single raise, close to the lens (k 260, 340)
+# legcheck S10, S15 LEG_POP: steps toward / away from the lens, k grows fast; S15 FOOT_UP: back view, the toe points away from us

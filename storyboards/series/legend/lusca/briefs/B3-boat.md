@@ -1,0 +1,17 @@
+TASK B3: the boat as a small 3D prop that tilts, what lies in it, and the rope between them.
+stage: design
+WHY: 18 shots happen in or at this boat; it must sit IN the water with people inside it from any side, and stand up on its end.
+READ whole: CLIP/briefs/COMMON.md, CLIP/design/DESIGN.md section 5, LIB/legend-lusca-plan.mjs + -look.mjs headers; images CLIP/design/ref/key-I1.jpg, key-I7.jpg (boat from above), key-I8.jpg (boat side). By slices: LIB/legend-joro-thread.mjs lines 1-60 (rope lines and loops: import what fits), LIB/folklore/stock/hold.mjs header (holdProp spec), LIB/folklore/props/index.mjs lines 1-60.
+OWN: LIB/legend-lusca-boat.mjs, LIB/legend-lusca-rope.mjs, LIB/legend-lusca-boat-proof.mjs, LIB/folklore/props/lusca.mjs + its lines in props/index.mjs, CLIP/proof/boat-*.mjs.
+BUILD:
+1. `boat(cam, pose, t, o)` -> { back, inside, front, at(name) }: a lofted hull from BOAT (7 stations: pointed raised bow, flat narrow transom, 3 lapped planks a side, coral stripe under the gunwale, 6 ribs, floor boards, 3 thwarts, breasthook, cleat, 2 oarlocks, lantern pole). Points go boatPoint -> cam.project, faces sorted by depth, near-clipped (cam.poly).
+   back = far side + floor + thwarts (people are drawn after it), front = near side + near gunwale over them. at() = screen { x, y, k } of: seatStern, seatMid, seatBow, gunNear(X), gunFar(X), cleat, lockN, lockS, lantern, bowTop, transom, floor(X, Y). Works at pitch -80..+80, roll -25..25, from the side, the stern, the bow, above (HIGH: simple at k < 25) and below (UNDER: the bottom planks, keel).
+   The SPLIT view is flat: cam.project ignores y: draw it side-on. Patches of worn paint, a mended plank, a child's scratched fish on the inside of the stern (a detail out of love), wet dark band at the waterline.
+2. `lantern(at, t, o)` (hangs plumb with a follow() swing, warm flame, light level 0..1, `glow` = nested hand-cut lightBlobs in screen blend), `oars(cam, pose, u, o)` (stroke phase u 0..1 over 40 f: catch, pull, lift, return; returns the two grip points for the rower's hands; `idle` = shipped), `netHeap`, `bucket` (tips and slides), `fish(list, tilt, t)` (6 silver fish that slide and flap toward the low end),
+   `knife` (holdProp spec), `anchorLine` (cleat -> down; slack / taut / cut and whipping away).
+3. `rope(pts, mode, t, o)` in E.rope / E.ropeD, 3-strand ticks, 8-10 px at k 120 (a hero, bolder than the Jorōgumo thread): modes slack, taut, trail (over sand with small bends, slides along itself by o.run cm), coil (the spare coil lying in the boat / over an arm), tug (u: a 5 f jerk that runs along the line + drops flying off), cutEnd (frayed), and `wristLoop(person, pose, at, side)` = 2 turns + a knot
+   on a stock wrist { back, front } with its line start point; `between(personA, sideA, personB, sideB, ...)` = the rope wrist to wrist with a natural sag clear of both faces.
+BUDGET: boat <= 60 KB, rope <= 8 KB.
+DONE WHEN: sheets boatA.jpg (the boat in every BOAT / UNDER / HIGH / RIM / SHAFT / SPLIT view with two grey stock sitters between back and front; pitch -80, -35, 0, 35, 80; SPLIT beside key-I1), boatB.jpg (every prop at hero size, the oar stroke in 8 phases with the rower's grips marked, the rope in every mode at k 60, 120, 220, wrist loops both sides). Boat lines straight, nothing pokes through the hull,
+  sitters' legs hidden by the near side; contact points on the wood. A usage header for each lib (slice builders use ONLY it).
+OUT OF SCOPE: water, creature, people's moves, shots.

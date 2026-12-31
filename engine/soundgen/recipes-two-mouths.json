@@ -1,0 +1,181 @@
+{
+ "_note": "The Two Mouths (22 Dec 2026): wet mouth sounds, the shamisen, hair on wood. ids tm-*; 2 prompts x 2 seeds.",
+ "sfx": [
+  {
+   "id": "tm-chew",
+   "kind": "split",
+   "len": [
+    0.15,
+    0.7
+   ],
+   "duration": 8,
+   "tags": [
+    "chew",
+    "wet",
+    "mouth",
+    "eat"
+   ],
+   "prompts": [
+    "a person chewing sticky rice with their mouth open, wet close-up chewing, single bites, dry room, no music, no speech",
+    "wet sloppy chewing of cooked rice, very close to the microphone, each chew separate, no music"
+   ],
+   "seeds": [
+    611,
+    612
+   ],
+   "gain": 0.8,
+   "label": "one wet close-up chew of sticky rice with the mouth open"
+  },
+  {
+   "id": "tm-lick",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    2.5
+   ],
+   "duration": 8,
+   "tags": [
+    "lick",
+    "tongue",
+    "wet",
+    "mouth"
+   ],
+   "prompts": [
+    "a big wet tongue slowly licking lips once, very close, wet mouth sound, dry room, no music",
+    "one slow wet lick of the lips, close up, slurpy, no music, no speech"
+   ],
+   "seeds": [
+    621,
+    622
+   ],
+   "gain": 0.8,
+   "label": "a big wet tongue licking lips once, slow"
+  },
+  {
+   "id": "tm-smack",
+   "kind": "oneshot",
+   "len": [
+    0.1,
+    0.7
+   ],
+   "duration": 8,
+   "tags": [
+    "smack",
+    "lips",
+    "wet",
+    "mouth"
+   ],
+   "prompts": [
+    "lips smacking once, a wet mouth smack, close up, dry, no music",
+    "one wet lip smack, close microphone, no speech, no music"
+   ],
+   "seeds": [
+    631,
+    632
+   ],
+   "gain": 0.8,
+   "label": "one wet smack of the lips"
+  },
+  {
+   "id": "tm-burp",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    1.6
+   ],
+   "duration": 8,
+   "tags": [
+    "burp",
+    "belch",
+    "body",
+    "funny"
+   ],
+   "prompts": [
+    "one short deep human burp, a low wet belch, close, dry, no speech, no music",
+    "a single deep belch, short, low, wet, close microphone, no music"
+   ],
+   "seeds": [
+    641,
+    642
+   ],
+   "gain": 0.8,
+   "label": "one short deep human burp"
+  },
+  {
+   "id": "tm-hairwood",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    5.0
+   ],
+   "duration": 8,
+   "tags": [
+    "hair",
+    "wood",
+    "drag",
+    "rope"
+   ],
+   "prompts": [
+    "long dry hair slowly dragged over a wooden post, soft dry rustling scrape, close, no music",
+    "a thick rope dragged slowly along a rough wooden beam, dry slow scraping, no music"
+   ],
+   "seeds": [
+    651,
+    652
+   ],
+   "gain": 0.8,
+   "label": "long dry hair or rope dragged slowly over a wooden post"
+  },
+  {
+   "id": "tm-shamisen",
+   "kind": "oneshot",
+   "len": [
+    0.8,
+    3.0
+   ],
+   "duration": 6,
+   "tags": [
+    "shamisen",
+    "pluck",
+    "string"
+   ],
+   "prompts": [
+    "one single shamisen pluck, a dry bright plucked string note, one note only, no music, no other instruments",
+    "a single plucked note on a japanese shamisen, dry, short ring, one note, no melody"
+   ],
+   "seeds": [
+    661,
+    662
+   ],
+   "gain": 0.8,
+   "label": "one single dry plucked shamisen note"
+  },
+  {
+   "id": "tm-crunch",
+   "kind": "oneshot",
+   "len": [
+    0.2,
+    1.3
+   ],
+   "duration": 8,
+   "tags": [
+    "crunch",
+    "wood",
+    "bite",
+    "crack"
+   ],
+   "prompts": [
+    "big teeth cracking and crunching through a thin wooden box, close, dry, one bite, no music",
+    "a thin wooden box bitten and splintering with a loud crunch, close, one bite, no music"
+   ],
+   "seeds": [
+    671,
+    672
+   ],
+   "gain": 0.8,
+   "label": "big teeth cracking a thin wooden box"
+  }
+ ],
+ "music": [],
+ "negative": ""
+}

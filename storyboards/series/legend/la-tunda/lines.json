@@ -1,0 +1,218 @@
+{
+ "_about": "La Tunda (Pacific coast of Colombia and Ecuador), folklore recipe A, v3 22 Dec 2026 (hook 2). N narrator, K Nilo (6), L Luz (10), M the real Mama (about 32), T La Tunda = Mama's voice, a little too calm. VoxCPM2; narrator read 15 % faster. Numbers are Spanish. Say lah TOON-dah. Never write the word 'whisper' in a tone.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster",
+   "steps": 30
+  },
+  "K": {
+   "ref": "engine/voice/targets/zoe-girl-A.wav",
+   "style": "a real little boy of six, normal speaking voice at full volume, natural pauses",
+   "steps": 30
+  },
+  "L": {
+   "ref": "engine/voice/targets/zoe-girl-C.wav",
+   "style": "a real girl of ten, brave, normal speaking voice at full volume, natural pauses",
+   "steps": 30
+  },
+  "M": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a mother of about 32, warm, lively",
+   "steps": 30
+  },
+  "T": {
+   "ref": "engine/voice/targets/legend-woman-ref.wav",
+   "style": "a mother of about 32, warm and gentle, very calm",
+   "steps": 30
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "That's Mom's voice, but not Mom's leg.",
+   "close, certain, the first half almost warm, a short pause, then lower and colder with weight on 'not'"
+  ],
+  [
+   "L02",
+   "T",
+   "Open wide, my love.",
+   "tender, feeding her little son, unhurried"
+  ],
+  [
+   "L03",
+   "N",
+   "They call her La Tunda.",
+   "dark, a little proud of the name"
+  ],
+  [
+   "L04",
+   "K",
+   "Mama... why do you have three hands?",
+   "puzzled, curious, a little afraid"
+  ],
+  [
+   "L05",
+   "T",
+   "How many should I have?",
+   "loving, truly curious, unhurried"
+  ],
+  [
+   "L06",
+   "N",
+   "She can be anyone you love. Almost.",
+   "intrigued, a pause before the last word"
+  ],
+  [
+   "L07",
+   "N",
+   "He should run. But he broke Mama's whisk today, and she shouted.",
+   "sympathetic, quick"
+  ],
+  [
+   "L08",
+   "T",
+   "I'm not angry, my love.",
+   "tender, very sweet"
+  ],
+  [
+   "L09",
+   "N",
+   "One shrimp, and he forgot the way home. After three, nobody comes back.",
+   "grim, clear"
+  ],
+  [
+   "L10",
+   "N",
+   "At home, Mama counts her family. Nilo always shouts the last one.",
+   "warm, smiling"
+  ],
+  [
+   "L11",
+   "M",
+   "Uno... dos... tres...",
+   "cheerful, counting, then waiting for an answer"
+  ],
+  [
+   "L12",
+   "N",
+   "Mama ran left. Luz ran right.",
+   "urgent"
+  ],
+  [
+   "L13",
+   "L",
+   "Mama? How did you get here first?",
+   "out of breath, surprised"
+  ],
+  [
+   "L14",
+   "T",
+   "I'm fast, my love.",
+   "sweet, amused"
+  ],
+  [
+   "L15",
+   "L",
+   "Nilo, come home.",
+   "relieved, firm"
+  ],
+  [
+   "L16",
+   "K",
+   "Who are you?",
+   "friendly, polite, no idea"
+  ],
+  [
+   "L17",
+   "L",
+   "Mama... count us.",
+   "suspicious, holding herself together"
+  ],
+  [
+   "L18",
+   "T",
+   "Uno... tres.",
+   "cheerful, sure of herself, a clear gap between the words"
+  ],
+  [
+   "L19",
+   "L",
+   "She can't count. Nilo, look at her leg!",
+   "alarmed, loud"
+  ],
+  [
+   "L20",
+   "K",
+   "I know.",
+   "calm, sad"
+  ],
+  [
+   "L21",
+   "K",
+   "But she isn't angry.",
+   "simple, honest, close to tears"
+  ],
+  [
+   "L22",
+   "T",
+   "Nobody is ever angry here.",
+   "loving, very calm"
+  ],
+  [
+   "L23",
+   "L",
+   "Wait! How many hands do you have?",
+   "shouting, a sudden idea"
+  ],
+  [
+   "L24",
+   "T",
+   "Uno... tres... no. Uno...",
+   "friendly, then confused, starting again"
+  ],
+  [
+   "L25",
+   "L",
+   "Uno... dos... tres...",
+   "begging, slow, clear"
+  ],
+  [
+   "L26",
+   "K",
+   "Cuatro!",
+   "shouting happily"
+  ],
+  [
+   "L27",
+   "T",
+   "Cuatro.",
+   "delighted, learning a new word"
+  ],
+  [
+   "L28",
+   "T",
+   "Nilo! Luz!",
+   "calling, overjoyed, relieved"
+  ],
+  [
+   "L29",
+   "T",
+   "Uno, dos, tres, cuatro.",
+   "cheerful, perfect, proud"
+  ],
+  [
+   "L30",
+   "M",
+   "Nilo! I'm not angry!",
+   "calling from far away, crying, full voice"
+  ],
+  [
+   "L31",
+   "T",
+   "How many should I have?",
+   "loving, truly curious, unhurried"
+  ]
+ ]
+}

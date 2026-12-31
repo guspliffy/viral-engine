@@ -1,0 +1,999 @@
+{
+ "_about": "voice run 1: L<take><line>; 5-8 = the short line inside a longer sentence; 9 = the name by ear; M = husband as young-man; G = Satori as grandpa",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "S": {
+   "cast": "deep-monster",
+   "_note": "warm; if he sounds too much like the narrator in L02 and L10, take grandpa instead, one voice for the whole film"
+  },
+  "H": {
+   "cast": "woman"
+  },
+  "M": {
+   "cast": "father",
+   "_note": "must sound about 30, gentle"
+  },
+  "M2": {
+   "cast": "young-man"
+  },
+  "S2": {
+   "cast": "grandpa"
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "H",
+   "What are you thinking?",
+   ""
+  ],
+  [
+   "L201",
+   "H",
+   "What are you thinking?",
+   ""
+  ],
+  [
+   "L301",
+   "H",
+   "What are you thinking?",
+   ""
+  ],
+  [
+   "L102",
+   "M",
+   "Nothing, my love.",
+   ""
+  ],
+  [
+   "L202",
+   "M",
+   "Nothing, my love.",
+   ""
+  ],
+  [
+   "L302",
+   "M",
+   "Nothing, my love.",
+   ""
+  ],
+  [
+   "L103",
+   "S",
+   "He's thinking: tomorrow I'll push her off the bridge.",
+   ""
+  ],
+  [
+   "L203",
+   "S",
+   "He's thinking: tomorrow I'll push her off the bridge.",
+   ""
+  ],
+  [
+   "L303",
+   "S",
+   "He's thinking: tomorrow I'll push her off the bridge.",
+   ""
+  ],
+  [
+   "L104",
+   "H",
+   "Push me?",
+   ""
+  ],
+  [
+   "L204",
+   "H",
+   "Push me?",
+   ""
+  ],
+  [
+   "L304",
+   "H",
+   "Push me?",
+   ""
+  ],
+  [
+   "L105",
+   "S",
+   "He's thinking: she can't swim.",
+   ""
+  ],
+  [
+   "L205",
+   "S",
+   "He's thinking: she can't swim.",
+   ""
+  ],
+  [
+   "L305",
+   "S",
+   "He's thinking: she can't swim.",
+   ""
+  ],
+  [
+   "L106",
+   "M",
+   "Hana! Don't listen to it!",
+   ""
+  ],
+  [
+   "L206",
+   "M",
+   "Hana! Don't listen to it!",
+   ""
+  ],
+  [
+   "L306",
+   "M",
+   "Hana! Don't listen to it!",
+   ""
+  ],
+  [
+   "L107",
+   "S",
+   "She's thinking: the axe.",
+   ""
+  ],
+  [
+   "L207",
+   "S",
+   "She's thinking: the axe.",
+   ""
+  ],
+  [
+   "L307",
+   "S",
+   "She's thinking: the axe.",
+   ""
+  ],
+  [
+   "L108",
+   "H",
+   "The Satori! Grandma warned me: it bites when nobody's watching.",
+   ""
+  ],
+  [
+   "L208",
+   "H",
+   "The Satori! Grandma warned me: it bites when nobody's watching.",
+   ""
+  ],
+  [
+   "L308",
+   "H",
+   "The Satori! Grandma warned me: it bites when nobody's watching.",
+   ""
+  ],
+  [
+   "L109",
+   "S",
+   "He's thinking: while it eats her, I can run.",
+   ""
+  ],
+  [
+   "L209",
+   "S",
+   "He's thinking: while it eats her, I can run.",
+   ""
+  ],
+  [
+   "L309",
+   "S",
+   "He's thinking: while it eats her, I can run.",
+   ""
+  ],
+  [
+   "L110",
+   "H",
+   "You'd leave me here?",
+   ""
+  ],
+  [
+   "L210",
+   "H",
+   "You'd leave me here?",
+   ""
+  ],
+  [
+   "L310",
+   "H",
+   "You'd leave me here?",
+   ""
+  ],
+  [
+   "L111",
+   "S",
+   "She's thinking: where is it?",
+   ""
+  ],
+  [
+   "L211",
+   "S",
+   "She's thinking: where is it?",
+   ""
+  ],
+  [
+   "L311",
+   "S",
+   "She's thinking: where is it?",
+   ""
+  ],
+  [
+   "L112",
+   "N",
+   "For centuries it has come to lonely huts in Japan's mountains.",
+   ""
+  ],
+  [
+   "L212",
+   "N",
+   "For centuries it has come to lonely huts in Japan's mountains.",
+   ""
+  ],
+  [
+   "L312",
+   "N",
+   "For centuries it has come to lonely huts in Japan's mountains.",
+   ""
+  ],
+  [
+   "L113",
+   "N",
+   "The Satori never lied. It only needed them to look at each other.",
+   ""
+  ],
+  [
+   "L213",
+   "N",
+   "The Satori never lied. It only needed them to look at each other.",
+   ""
+  ],
+  [
+   "L313",
+   "N",
+   "The Satori never lied. It only needed them to look at each other.",
+   ""
+  ],
+  [
+   "L114",
+   "S",
+   "He's thinking: her sister is waiting for me.",
+   ""
+  ],
+  [
+   "L214",
+   "S",
+   "He's thinking: her sister is waiting for me.",
+   ""
+  ],
+  [
+   "L314",
+   "S",
+   "He's thinking: her sister is waiting for me.",
+   ""
+  ],
+  [
+   "L115",
+   "H",
+   "My sister?",
+   ""
+  ],
+  [
+   "L215",
+   "H",
+   "My sister?",
+   ""
+  ],
+  [
+   "L315",
+   "H",
+   "My sister?",
+   ""
+  ],
+  [
+   "L116",
+   "M",
+   "It's lying!",
+   ""
+  ],
+  [
+   "L216",
+   "M",
+   "It's lying!",
+   ""
+  ],
+  [
+   "L316",
+   "M",
+   "It's lying!",
+   ""
+  ],
+  [
+   "L117",
+   "S",
+   "He's thinking: now she knows.",
+   ""
+  ],
+  [
+   "L217",
+   "S",
+   "He's thinking: now she knows.",
+   ""
+  ],
+  [
+   "L317",
+   "S",
+   "He's thinking: now she knows.",
+   ""
+  ],
+  [
+   "L118",
+   "M",
+   "The chestnuts! They'll burst!",
+   ""
+  ],
+  [
+   "L218",
+   "M",
+   "The chestnuts! They'll burst!",
+   ""
+  ],
+  [
+   "L318",
+   "M",
+   "The chestnuts! They'll burst!",
+   ""
+  ],
+  [
+   "L119",
+   "S",
+   "When?",
+   ""
+  ],
+  [
+   "L219",
+   "S",
+   "When?",
+   ""
+  ],
+  [
+   "L319",
+   "S",
+   "When?",
+   ""
+  ],
+  [
+   "L120",
+   "H",
+   "Nobody knows. Not even you.",
+   ""
+  ],
+  [
+   "L220",
+   "H",
+   "Nobody knows. Not even you.",
+   ""
+  ],
+  [
+   "L320",
+   "H",
+   "Nobody knows. Not even you.",
+   ""
+  ],
+  [
+   "L121",
+   "S",
+   "Nobody knew!",
+   ""
+  ],
+  [
+   "L221",
+   "S",
+   "Nobody knew!",
+   ""
+  ],
+  [
+   "L321",
+   "S",
+   "Nobody knew!",
+   ""
+  ],
+  [
+   "L122",
+   "M",
+   "It lied. You know that, don't you?",
+   ""
+  ],
+  [
+   "L222",
+   "M",
+   "It lied. You know that, don't you?",
+   ""
+  ],
+  [
+   "L322",
+   "M",
+   "It lied. You know that, don't you?",
+   ""
+  ],
+  [
+   "L123",
+   "H",
+   "Of course, my love.",
+   ""
+  ],
+  [
+   "L223",
+   "H",
+   "Of course, my love.",
+   ""
+  ],
+  [
+   "L323",
+   "H",
+   "Of course, my love.",
+   ""
+  ],
+  [
+   "L124",
+   "H",
+   "But we'll freeze here. Take me over the bridge.",
+   ""
+  ],
+  [
+   "L224",
+   "H",
+   "But we'll freeze here. Take me over the bridge.",
+   ""
+  ],
+  [
+   "L324",
+   "H",
+   "But we'll freeze here. Take me over the bridge.",
+   ""
+  ],
+  [
+   "L125",
+   "N",
+   "This time, nobody said what she was thinking.",
+   ""
+  ],
+  [
+   "L225",
+   "N",
+   "This time, nobody said what she was thinking.",
+   ""
+  ],
+  [
+   "L325",
+   "N",
+   "This time, nobody said what she was thinking.",
+   ""
+  ],
+  [
+   "L126",
+   "M",
+   "After you, my love.",
+   ""
+  ],
+  [
+   "L226",
+   "M",
+   "After you, my love.",
+   ""
+  ],
+  [
+   "L326",
+   "M",
+   "After you, my love.",
+   ""
+  ],
+  [
+   "L127",
+   "H",
+   "You go first with the light. I'll watch for the Satori.",
+   ""
+  ],
+  [
+   "L227",
+   "H",
+   "You go first with the light. I'll watch for the Satori.",
+   ""
+  ],
+  [
+   "L327",
+   "H",
+   "You go first with the light. I'll watch for the Satori.",
+   ""
+  ],
+  [
+   "L128",
+   "M",
+   "What are you thinking?",
+   ""
+  ],
+  [
+   "L228",
+   "M",
+   "What are you thinking?",
+   ""
+  ],
+  [
+   "L328",
+   "M",
+   "What are you thinking?",
+   ""
+  ],
+  [
+   "L129",
+   "H",
+   "Nothing, my love.",
+   ""
+  ],
+  [
+   "L229",
+   "H",
+   "Nothing, my love.",
+   ""
+  ],
+  [
+   "L329",
+   "H",
+   "Nothing, my love.",
+   ""
+  ],
+  [
+   "L130",
+   "S",
+   "He's thinking: now.",
+   ""
+  ],
+  [
+   "L230",
+   "S",
+   "He's thinking: now.",
+   ""
+  ],
+  [
+   "L330",
+   "S",
+   "He's thinking: now.",
+   ""
+  ],
+  [
+   "L131",
+   "S",
+   "She's thinking: if I close my eyes, nobody's watching.",
+   ""
+  ],
+  [
+   "L231",
+   "S",
+   "She's thinking: if I close my eyes, nobody's watching.",
+   ""
+  ],
+  [
+   "L331",
+   "S",
+   "She's thinking: if I close my eyes, nobody's watching.",
+   ""
+  ],
+  [
+   "L132",
+   "S",
+   "She's thinking: where is it?",
+   ""
+  ],
+  [
+   "L232",
+   "S",
+   "She's thinking: where is it?",
+   ""
+  ],
+  [
+   "L332",
+   "S",
+   "She's thinking: where is it?",
+   ""
+  ],
+  [
+   "L501",
+   "H",
+   "You're so quiet tonight. What are you thinking?",
+   ""
+  ],
+  [
+   "L701",
+   "H",
+   "You're so quiet tonight. What are you thinking?",
+   ""
+  ],
+  [
+   "L601",
+   "H",
+   "Hey. What are you thinking?",
+   ""
+  ],
+  [
+   "L801",
+   "H",
+   "Hey. What are you thinking?",
+   ""
+  ],
+  [
+   "L504",
+   "H",
+   "Off the bridge? Push me? What does it mean?",
+   ""
+  ],
+  [
+   "L704",
+   "H",
+   "Off the bridge? Push me? What does it mean?",
+   ""
+  ],
+  [
+   "L506",
+   "M",
+   "Hana! Don't listen to it! It's only a trick!",
+   ""
+  ],
+  [
+   "L706",
+   "M",
+   "Hana! Don't listen to it! It's only a trick!",
+   ""
+  ],
+  [
+   "L510",
+   "H",
+   "While it eats me? You'd leave me here? Alone?",
+   ""
+  ],
+  [
+   "L710",
+   "H",
+   "While it eats me? You'd leave me here? Alone?",
+   ""
+  ],
+  [
+   "L515",
+   "H",
+   "My sister? My own sister?",
+   ""
+  ],
+  [
+   "L715",
+   "H",
+   "My sister? My own sister?",
+   ""
+  ],
+  [
+   "L615",
+   "H",
+   "Waiting for you? My sister?",
+   ""
+  ],
+  [
+   "L815",
+   "H",
+   "Waiting for you? My sister?",
+   ""
+  ],
+  [
+   "L516",
+   "M",
+   "No! No, Hana, it's lying! It's lying to you!",
+   ""
+  ],
+  [
+   "L716",
+   "M",
+   "No! No, Hana, it's lying! It's lying to you!",
+   ""
+  ],
+  [
+   "L616",
+   "M",
+   "It's lying! Look at me!",
+   ""
+  ],
+  [
+   "L816",
+   "M",
+   "It's lying! Look at me!",
+   ""
+  ],
+  [
+   "L518",
+   "M",
+   "Look out! The chestnuts! They'll burst!",
+   ""
+  ],
+  [
+   "L718",
+   "M",
+   "Look out! The chestnuts! They'll burst!",
+   ""
+  ],
+  [
+   "L519",
+   "S",
+   "They will burst? When? Tell me, when?",
+   ""
+  ],
+  [
+   "L719",
+   "S",
+   "They will burst? When? Tell me, when?",
+   ""
+  ],
+  [
+   "L619",
+   "S",
+   "When? Please, tell me. When?",
+   ""
+  ],
+  [
+   "L819",
+   "S",
+   "When? Please, tell me. When?",
+   ""
+  ],
+  [
+   "L521",
+   "S",
+   "No! Nobody knew! Nobody knew that!",
+   ""
+  ],
+  [
+   "L721",
+   "S",
+   "No! Nobody knew! Nobody knew that!",
+   ""
+  ],
+  [
+   "L621",
+   "S",
+   "Nobody knew! Aaah! Nobody knew!",
+   ""
+  ],
+  [
+   "L821",
+   "S",
+   "Nobody knew! Aaah! Nobody knew!",
+   ""
+  ],
+  [
+   "L523",
+   "H",
+   "Of course, my love. I know that.",
+   ""
+  ],
+  [
+   "L723",
+   "H",
+   "Of course, my love. I know that.",
+   ""
+  ],
+  [
+   "L502",
+   "M",
+   "Me? Nothing, my love. Nothing at all.",
+   ""
+  ],
+  [
+   "L702",
+   "M",
+   "Me? Nothing, my love. Nothing at all.",
+   ""
+  ],
+  [
+   "L529",
+   "H",
+   "Me? Nothing, my love. Nothing at all.",
+   ""
+  ],
+  [
+   "L729",
+   "H",
+   "Me? Nothing, my love. Nothing at all.",
+   ""
+  ],
+  [
+   "L526",
+   "M",
+   "Here we are. After you, my love.",
+   ""
+  ],
+  [
+   "L726",
+   "M",
+   "Here we are. After you, my love.",
+   ""
+  ],
+  [
+   "L528",
+   "M",
+   "Stop for a moment. What are you thinking?",
+   ""
+  ],
+  [
+   "L728",
+   "M",
+   "Stop for a moment. What are you thinking?",
+   ""
+  ],
+  [
+   "L530",
+   "S",
+   "He's thinking: now. Now he will do it.",
+   ""
+  ],
+  [
+   "L730",
+   "S",
+   "He's thinking: now. Now he will do it.",
+   ""
+  ],
+  [
+   "M102",
+   "M2",
+   "Nothing, my love.",
+   ""
+  ],
+  [
+   "M202",
+   "M2",
+   "Nothing, my love.",
+   ""
+  ],
+  [
+   "M302",
+   "M2",
+   "Nothing, my love.",
+   ""
+  ],
+  [
+   "M106",
+   "M2",
+   "Hana! Don't listen to it!",
+   ""
+  ],
+  [
+   "M206",
+   "M2",
+   "Hana! Don't listen to it!",
+   ""
+  ],
+  [
+   "M306",
+   "M2",
+   "Hana! Don't listen to it!",
+   ""
+  ],
+  [
+   "M116",
+   "M2",
+   "It's lying!",
+   ""
+  ],
+  [
+   "M216",
+   "M2",
+   "It's lying!",
+   ""
+  ],
+  [
+   "M316",
+   "M2",
+   "It's lying!",
+   ""
+  ],
+  [
+   "M118",
+   "M2",
+   "The chestnuts! They'll burst!",
+   ""
+  ],
+  [
+   "M218",
+   "M2",
+   "The chestnuts! They'll burst!",
+   ""
+  ],
+  [
+   "M318",
+   "M2",
+   "The chestnuts! They'll burst!",
+   ""
+  ],
+  [
+   "M122",
+   "M2",
+   "It lied. You know that, don't you?",
+   ""
+  ],
+  [
+   "M222",
+   "M2",
+   "It lied. You know that, don't you?",
+   ""
+  ],
+  [
+   "M322",
+   "M2",
+   "It lied. You know that, don't you?",
+   ""
+  ],
+  [
+   "M126",
+   "M2",
+   "After you, my love.",
+   ""
+  ],
+  [
+   "M226",
+   "M2",
+   "After you, my love.",
+   ""
+  ],
+  [
+   "M326",
+   "M2",
+   "After you, my love.",
+   ""
+  ],
+  [
+   "M128",
+   "M2",
+   "What are you thinking?",
+   ""
+  ],
+  [
+   "M228",
+   "M2",
+   "What are you thinking?",
+   ""
+  ],
+  [
+   "M328",
+   "M2",
+   "What are you thinking?",
+   ""
+  ],
+  [
+   "G103",
+   "S2",
+   "He's thinking: tomorrow I'll push her off the bridge.",
+   ""
+  ],
+  [
+   "G111",
+   "S2",
+   "She's thinking: where is it?",
+   ""
+  ],
+  [
+   "L908",
+   "H",
+   "The Sah-toh-ree! Grandma warned me: it bites when nobody's watching.",
+   ""
+  ],
+  [
+   "L913",
+   "N",
+   "The Sah-toh-ree never lied. It only needed them to look at each other.",
+   ""
+  ],
+  [
+   "L927",
+   "H",
+   "You go first with the light. I'll watch for the Sah-toh-ree.",
+   ""
+  ]
+ ]
+}

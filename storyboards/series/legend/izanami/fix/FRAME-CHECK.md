@@ -1,0 +1,23 @@
+# Izanami: the one frame check (director, whole film at 3 fps + stills, 22 Dec 2026)
+Gates: limbgate PASS (217 triaged), headcheck only planned poses, framecheck 1 FAIL (caption L02 early: the director fixes captions himself in board.mjs). Below = everything that goes into the ONE fix pass. Look at any time with
+`node tools/svg2d/film.mjs storyboards/series/legend/izanami/board.mjs /tmp/iz-<id>/x --fps 12 --w 220 --cols 5 --rows 3 --from a --to b`.
+B = must be right, L = only if quick. Leave alone what is not listed: the film is good.
+
+## FA: legend-iz-scene-cave.mjs, iz-hag.mjs, legend-iz-under.mjs
+- **A1 B, shot 2 (2.3-4.1 s):** her claws lie ACROSS his far eye and the bridge of his nose: his face, the thing the shot is for, is scribbled over. The hand cups cheek and ear from outside: claw tips end on the cheekbone, below the lower lid, or in the hair beside the temple; both his eyes free all the time. The three claws may still close one by one (round the ear and jaw).
+- **A2 B, shot 8B (21.75-23.3):** the grey hand has a square step where the lobes meet the palm (22.2 on) and a gap / step at the wrist to the forearm; at 22.9 the claws pile up as a black knot. One clean silhouette: hand and forearm joined, three claws lying round the wrist side by side. Frame it closer (the two hands fill 60 % of the width; now half the picture is empty rock).
+- **A3 B, 11A (30.0-31.4):** the side strands of her hair end in square cut corners at the top (left x 30 %, right x 85 % of the head) when she is seen from the front: strands must come out of the parting / scalp in one flow. Same head in 22 (58.4-60.4).
+- **A4 B, 4B (8.85-10.75):** her lower body is a purple box with a straight hem and her feet are the hag HANDS again. Torn hanging strips of uneven length, a bent knee pushing through, long narrow feet with three claws, mostly in the dark. It is the picture that shows how big she is.
+- **A5 B, 12 (32.6-34.4):** (a) right of the door the wall reads as a desert at dusk (flat sky + hills with an orange edge): it must be cave: rock folds, cracks, a ceiling, like KISS's back wall in flame light. (b) At 33.2-33.8 he turns transparent like a ghost: he goes on INTO the light instead (smaller, a dark warm silhouette, opaque), gone before the claws come.
+- **A6 B, 10 (28.65-30.1):** his left hand stands beside his neck like a loose mitten above her grip: lower both by ~200 px so that only her claws round his wrist show at the lower edge.
+- **A7 L, 9B-9C (24.95-28.65):** the comb lies over his forehead and eyebrow: further out into the hair, higher. 9A: the snapped tooth 1.6x bigger, with two splinters.
+- **A8 L, 14B crowd (iz-hag-crowd rim):** the ring round the lovers is a grey tangle at phone size: bodies darker, eyes (yellow pinpoints) and teeth brighter and bigger, so one sees EYES all round the light.
+
+## FB: legend-iz-scene-hall.mjs, legend-iz-scene-out.mjs, iz-izanami.mjs, iz-snake.mjs
+- **B1 B, 17-18B (45.5-51.3) and wherever she is `broken`:** the sleeping lightning reads as an eight-cornered spiral, a logo. It must read as a SNAKE of light asleep: two or three loose loops lying over each other (over / under seen), body thick to thin, its head resting on the top loop with shut eyes, breathing. Smooth curves with a few lightning kinks, not a regular polygon spiral. In 17 the eyes open, then it uncurls.
+- **B2 B, 45.5 and 49.5:** with one eye visible a blink is a WINK. No blink of hers from 45.0 to 51.3 (her lid may sink half for a slow look down to the foot). 48.6-50.6: her smile is smug and one-sided; it must be the last hope: mouth small and soft, inner brow raised, wet eye with a light in it; then it goes out as written (cheek, corner of the mouth, eye).
+- **B3 B, 23 (61.1-61.4):** the first 6 frames of the meadow are painted blue-night: it is day from the first frame (a white-out from the dark is fine: 3 frames of light). He starts INSIDE the black opening (clip him to the mouth until he is out); now his legs lie over the rock on the left.
+- **B4 B, 21 (56.6-58.3):** after he slips he hangs in the air, upright, hands in the sky, feet on nothing. He must climb on all fours: body leaning up the steps, hands flat ON a higher step, knee and toes ON lower steps (hide the feet behind a step edge if the pose lacks it). When she grabs, his head goes back clearly.
+- **B5 L, 25 (65.6-66.3):** he stands calmly before he kicks: come in leaning, both palms and shoulder against the rock, one heave, then the kick.
+- **B6 L, 32 (85.4-86.4):** the last island of light round the house has a splash-shaped spiky edge: a soft shrinking pool with a few lights left.
+- **B7 L, 24 (63.2-65.6):** steps must be seen: with each of cues.stepsHer the body dips and the hem swings.

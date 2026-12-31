@@ -1,0 +1,11 @@
+# K2, 22 Dec 2026: looked at in tunda-kneel / poses / wreath / roots.jpg
+intended kneel ARM_* tunda*  her arms' roots lie hidden under the shawl, the logged "shoulder" is where the arm slides out, not a shoulder
+intended fold ARM_* tunda*  the same: root hidden under the shawl; the third arm slides back
+intended stand ARM_* tunda*  the same: root hidden under the shawl
+intended sitRoot ARM_* tunda*  the same: root hidden under the shawl
+intended table ARM_* tunda*  the same: root hidden under the shawl
+intended roots ARM_* tunda*  the same: root hidden under the shawl
+intended wreath ARM_RATIO tunda*  the same: root hidden under the shawl
+intended wreath ARM_SHORT tunda*  the same: root hidden under the shawl
+intended wreath *_POP tunda*  story: the arms come up one after the other in 11 f each, and all fall at once in shot 27 (12 f)
+intended * NO_LEGS *  only one bare shin and foot show under a long skirt; the other leg is the whisk

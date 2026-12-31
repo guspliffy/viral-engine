@@ -1,0 +1,138 @@
+{
+ "_about": "SomeOnesCrime ep 4: The buried school bus (Chowchilla CA, 15-16 July 1976), story v3 (29 Nov, after Sol's story review) = project files videos/old-cartoon/crime-ep04/story-v3.md. Facts from CBS News 18 Mar 2023 (Begnaud: Marshall, Park, Hyde quotes), Wikipedia, Mental Floss. No dialog; kidnappers never named or shown with faces. Tempo 1.15 in read-lines.",
+ "say": {},
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious true crime storyteller, low and close, steady pace, not slow"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Breathe slow. How do you get a busload of kids out of the ground?",
+   "low, close, urgent but quiet, a real question"
+  ],
+  [
+   "L02",
+   "N",
+   "Listen. Those little fans are their only air.",
+   "a whisper, close"
+  ],
+  [
+   "L03",
+   "N",
+   "And one of them just stumbled.",
+   "quieter, slow on stumbled"
+  ],
+  [
+   "L04",
+   "N",
+   "That afternoon, Ed Ray was driving the kids home from summer school. Windows down. A hot, ordinary day.",
+   "warm, easy, ordinary, a little smile"
+  ],
+  [
+   "L05",
+   "N",
+   "Ed hit the brakes. A masked man came to his door. With a gun.",
+   "quick, then hard stops"
+  ],
+  [
+   "L06",
+   "N",
+   "Almost twelve hours in dark vans. A five-year-old held on to fourteen-year-old Mike the whole way.",
+   "low, tender"
+  ],
+  [
+   "L07",
+   "N",
+   "When the doors opened, he had to pull her hands from his.",
+   "slow, sad"
+  ],
+  [
+   "L08",
+   "N",
+   "Then a ladder. Down into a truck, buried in the ground.",
+   "steady, darker at the end"
+  ],
+  [
+   "L09",
+   "N",
+   "The ladder went up. Then the lid came down.",
+   "slow, each sentence lands"
+  ],
+  [
+   "L10",
+   "N",
+   "Ed and Mike pushed on the hatch. It wouldn't move.",
+   "tense, low"
+  ],
+  [
+   "L11",
+   "N",
+   "So Ed told the children to rest.",
+   "soft, gentle, almost a lullaby"
+  ],
+  [
+   "L12",
+   "N",
+   "Then the fans stopped.",
+   "a whisper, flat"
+  ],
+  [
+   "L13",
+   "N",
+   "And the roof began to give.",
+   "tense, slower on give"
+  ],
+  [
+   "L14",
+   "N",
+   "Ed thought the men might still be up there. He grabbed a mattress anyway.",
+   "low, then firm"
+  ],
+  [
+   "L15",
+   "N",
+   "They stacked mattresses under the sagging roof. The hatch shifted.",
+   "building, quicker"
+  ],
+  [
+   "L16",
+   "N",
+   "Ed boosted Mike up. There was wood above him.",
+   "tense, a beat before wood"
+  ],
+  [
+   "L17",
+   "N",
+   "He kept digging.",
+   "quiet, determined"
+  ],
+  [
+   "L18",
+   "N",
+   "Then a ray of light. Catching the dust.",
+   "breathless, a long pause before light"
+  ],
+  [
+   "L19",
+   "N",
+   "He checked for the men. Nothing.",
+   "a whisper"
+  ],
+  [
+   "L20",
+   "N",
+   "Then he reached back down.",
+   "soft"
+  ],
+  [
+   "L21",
+   "N",
+   "All twenty-seven made it out.",
+   "warm, relieved, final"
+  ]
+ ]
+}

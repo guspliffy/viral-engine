@@ -1,0 +1,32 @@
+intended S18b ARM_POP bruno.R the hand lets go of the key's ring and takes hold again for the second turn
+intended S19a ARM_SHORT bruno.R he hangs on the door with his back to us, the far arm is foreshortened
+intended S20b ARM_RATIO twin.R sits, arms under the poncho, hands on his knees toward us
+intended S21b ARM_RATIO twin.L sits, arms under the poncho, hands on his knees toward us
+intended S21b ARM_RATIO twin.R sits, arms under the poncho, hands on his knees toward us
+intended S22a ARM_RATIO twin.L sits, arms under the poncho, hands on his knees toward us
+intended S22a ARM_RATIO twin.R sits, arms under the poncho, hands on his knees toward us
+intended S22a2 ARM_RATIO twin.L sits, arms under the poncho, hands on his knees toward us
+intended S22a2 ARM_RATIO twin.R sits, arms under the poncho, hands on his knees toward us
+intended S24 ARM_RATIO twin.R his hand comes up toward us to her sleeve, foreshortened, one sample
+intended S22a2 ARM_POP mama.L she jumps up past the lens
+intended S22a2 ARM_POP mama.R she jumps up past the lens
+intended S22a2 HAND_POP mama.L she jumps up past the lens
+intended S22a2 HAND_POP mama.R she jumps up past the lens
+intended S22a2 HAND_IN_FACE mama.L she stands before Bruno, his head is behind her
+intended S20b FOOT_UP bruno.R sits with the heels in the straw, toes up
+intended S20b FOOT_UP bruno.L sits with the heels in the straw, toes up
+intended S20b FOOT_UP mama.R sits with the heels in the straw, toes up
+intended S20b FOOT_UP mama.L sits with the heels in the straw, toes up
+intended S21b FOOT_UP bruno.R sits with the heels in the straw, toes up
+intended S21b FOOT_UP bruno.L sits with the heels in the straw, toes up
+intended S21b FOOT_UP mama.R sits with the heels in the straw, toes up
+intended S21b FOOT_UP mama.L sits with the heels in the straw, toes up
+intended S22a FOOT_UP bruno.R sits with the heels in the straw, toes up
+intended S22a FOOT_UP bruno.L sits with the heels in the straw, toes up
+intended S22a FOOT_UP mama.R sits with the heels in the straw, toes up
+intended S22a FOOT_UP mama.L sits with the heels in the straw, toes up
+intended S22a2 FOOT_UP bruno.R sits with the heels in the straw, toes up
+intended S22a2 FOOT_UP bruno.L sits with the heels in the straw, toes up
+intended S22a2 FOOT_UP mama.R sits with the heels in the straw, toes up
+intended S22a2 FOOT_UP mama.L sits with the heels in the straw, toes up
+intended S20b ARM_RATIO twin.L sits, arms under the poncho, hands on his knees toward us

@@ -1,0 +1,193 @@
+{
+ "_about": "We don't have a clown (USA), folklore recipe A, 24 Dec 2026, v2 (after swipe review + stranger check). N the usual storyteller, J Jess the babysitter (17), M Toby's mother on the phone, T Toby (5), P the policeman. VoxCPM2, voice base names.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "J": {
+   "cast": "teen-girl"
+  },
+  "M": {
+   "cast": "mother"
+  },
+  "T": {
+   "cast": "little-boy"
+  },
+  "P": {
+   "cast": "father"
+  }
+ },
+ "say": {
+  "L14": "No! We can't see him!"
+ },
+ "lines": [
+  [
+   "L01",
+   "J",
+   "Can I cover up your clown statue?",
+   "natural"
+  ],
+  [
+   "L02",
+   "M",
+   "Jess... we don't have a clown.",
+   "phone, afraid"
+  ],
+  [
+   "L03",
+   "N",
+   "She turned around. He wasn't in the corner anymore.",
+   "low, close"
+  ],
+  [
+   "L04",
+   "N",
+   "He only moves when nobody looks at him.",
+   "low, close"
+  ],
+  [
+   "L05",
+   "M",
+   "Toby keeps dreaming about a clown... Get him out! I'm calling the police!",
+   "phone, afraid"
+  ],
+  [
+   "L06",
+   "N",
+   "So she climbed the stairs backwards, and never took her eyes off him.",
+   "low, close"
+  ],
+  [
+   "L07",
+   "N",
+   "Until the stairs turned.",
+   "low, close"
+  ],
+  [
+   "L08",
+   "T",
+   "Is he on the stairs already?",
+   "quiet, serious"
+  ],
+  [
+   "L09",
+   "T",
+   "He came to my birthday. He waits until I fall asleep.",
+   "quiet, serious"
+  ],
+  [
+   "L10",
+   "T",
+   "Move! I can't see the door!",
+   "quiet, serious"
+  ],
+  [
+   "L11",
+   "N",
+   "His suit was sewn from children's blankets.",
+   "low, close"
+  ],
+  [
+   "L12",
+   "N",
+   "And there was room for one more.",
+   "low, close"
+  ],
+  [
+   "L13",
+   "J",
+   "If he can't see us...",
+   "natural"
+  ],
+  [
+   "L14",
+   "T",
+   "No! We can't see HIM!",
+   "quiet, serious"
+  ],
+  [
+   "L15",
+   "N",
+   "And the blanket took a step.",
+   "low, close"
+  ],
+  [
+   "L16",
+   "N",
+   "She pulled it off his face. And he stopped.",
+   "low, close"
+  ],
+  [
+   "L17",
+   "J",
+   "Close your eyes. I'm looking.",
+   "natural"
+  ],
+  [
+   "L18",
+   "N",
+   "But with a child in her arms, she couldn't walk down backwards.",
+   "low, close"
+  ],
+  [
+   "L19",
+   "N",
+   "So she let her phone look.",
+   "low, close"
+  ],
+  [
+   "L20",
+   "N",
+   "And then his mother called back.",
+   "low, close"
+  ],
+  [
+   "L21",
+   "N",
+   "She waited for the hand on her neck.",
+   "low, close"
+  ],
+  [
+   "L22",
+   "P",
+   "The house is empty, miss. But what is that in your collar?",
+   "kind, calm"
+  ],
+  [
+   "L23",
+   "J",
+   "But my phone was dead. Why did he stop?",
+   "natural"
+  ],
+  [
+   "L24",
+   "T",
+   "Because I was looking. Like every night.",
+   "quiet, serious"
+  ],
+  [
+   "L25",
+   "T",
+   "Can I stop now?",
+   "quiet, serious"
+  ],
+  [
+   "L26",
+   "J",
+   "Close your eyes. I'm looking now.",
+   "natural"
+  ],
+  [
+   "L27",
+   "N",
+   "And she really did look.",
+   "low, close"
+  ],
+  [
+   "L28",
+   "N",
+   "She only closed her eyes for a second.",
+   "low, close"
+  ]
+ ]
+}

@@ -1,0 +1,20 @@
+# SA, shots 1-18: looked at in scene-a-1..4.jpg, shots 6 and 17-18 at 12 fps, 13 frame by frame
+intended * NO_LEGS * nobody shows a leg inside the car: dash, bench or frame edge covers them
+intended * ARM_RATIO him.L driver from the front: the forearm points at the camera (foreshortened, as key-I4)
+intended * ARM_RATIO him.R driver from the front: the forearm points at the camera (foreshortened, as key-I4)
+intended * ARM_RATIO girl.L bent arms round the doll / on the seat back, typed by their owner with one half foreshortened
+intended * ARM_RATIO girl.R bent arms round the doll / on the seat back, typed by their owner with one half foreshortened
+intended * HAND_EDGE him.R his left hand on the wheel, cut by the frame edge on purpose in the tight FRONT framings
+intended * HAND_EDGE girl.L the girl's own free hand out of the picture (11), only the reaching one is played
+intended S11 HAND_EDGE girl.R the hand is just coming in from the corner
+intended S02 HAND_POP him.L the hand draws back fast after it lets the ring go
+intended S06 HAND_POP him.L he grabs the wheel with the other hand while the near one shoots up (0.25 s, spec)
+intended S06 HAND_POP him.R he shoots his hand up to the mirror (0.25 s, spec)
+intended S13 HAND_POP him.R two fast strokes of the sleeve over the glass
+intended S13 ARM_POP him.R two fast strokes of the sleeve over the glass, elbow on one smooth arc
+intended S17 ARM_POP girl.R the arm swings up to the mirror fast, one smooth arc
+intended S17 HAND_POP girl.R the arm swings up to the mirror fast, one smooth arc
+intended S06 ARM_POP him.L the far arm comes up from behind the seat back to take the wheel; it was hidden before
+intended S06 ARM_POP him.R he shoots his hand up to the mirror (0.25 s, spec)
+intended S02 ARM_POP him.L the hand draws back fast after it lets the ring go
+intended S18 ARM_POP him.R he jerks back at the orchestra hit

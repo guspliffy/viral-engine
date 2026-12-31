@@ -1,0 +1,648 @@
+{
+"cuts": {
+"lift-motor": {
+"source": "https://freesound.org/s/263829/",
+"by": "edhutschek",
+"title": "Elevator goes up",
+"licence": "CC0 1.0",
+"seconds": [
+7.5,
+19.5
+]
+},
+"lift-gate-open": {
+"source": "https://freesound.org/s/272438/",
+"by": "ryanharding95",
+"title": "Opening Old Elevator Door.wav",
+"licence": "CC0 1.0",
+"seconds": [
+0.4,
+3.85
+]
+},
+"gate-clank": {
+"source": "https://freesound.org/s/399449/",
+"by": "celadon_noise",
+"title": "cemeterygate16.aif",
+"licence": "CC0 1.0",
+"seconds": [
+0.3,
+1.5
+]
+},
+"latch": {
+"source": "https://freesound.org/s/202604/",
+"by": "RobinScemama",
+"title": "Opening an elevator door sample.wav",
+"licence": "CC0 1.0",
+"seconds": [
+2.12,
+2.5
+]
+},
+"car-window": {
+"source": "https://freesound.org/s/162537/",
+"by": "Chippy569",
+"title": "50DriversWindowNT1a.wav",
+"licence": "CC0 1.0",
+"seconds": [
+10.0,
+13.6
+]
+},
+"watch-wind": {
+"source": "https://freesound.org/s/353108/",
+"by": "Kinoton",
+"title": "Analog Stopwatch Winding",
+"licence": "CC0 1.0",
+"seconds": [
+0.1,
+3.7
+]
+},
+"watch-wind-slow": {
+"source": "https://freesound.org/s/353108/",
+"by": "Kinoton",
+"title": "Analog Stopwatch Winding",
+"licence": "CC0 1.0",
+"seconds": [
+10.6,
+15.8
+]
+},
+"kettle": {
+"source": "https://freesound.org/s/171248/",
+"by": "Oddworld",
+"title": "KettleBoiling",
+"licence": "CC0 1.0",
+"seconds": [
+1.0,
+8.4
+]
+},
+"tea-things": {
+"source": "https://freesound.org/s/378328/",
+"by": "13F_Panska_Tlolkova_Matilda",
+"title": "making_tea.wav",
+"licence": "CC0 1.0",
+"seconds": [
+4.5,
+11.2
+]
+},
+"snow-pass": {
+"source": "https://freesound.org/s/422630/",
+"by": "Aurelon",
+"title": "Steps on snow passing by",
+"licence": "CC0 1.0",
+"seconds": [
+0.5,
+6.4
+]
+},
+"snow-run": {
+"source": "https://freesound.org/s/94345/",
+"by": "Ryding",
+"title": "småspring i djupsnö 1.wav",
+"licence": "CC0 1.0",
+"seconds": [
+0,
+6.2
+]
+},
+"snow-deep": {
+"source": "https://freesound.org/s/379212/",
+"by": "13F_Panska_Petruzelova_Anna",
+"title": "walking in the deep snow",
+"licence": "CC0 1.0",
+"seconds": [
+0,
+6.5
+]
+},
+"leather": {
+"source": "https://freesound.org/s/127555/",
+"by": "romulofs",
+"title": "Leather.wav",
+"licence": "CC0 1.0",
+"seconds": [
+0.5,
+4.4
+]
+},
+"jacket": {
+"source": "https://freesound.org/s/97167/",
+"by": "Ryding",
+"title": "Skinnjacka.wav",
+"licence": "CC0 1.0",
+"seconds": [
+4.4,
+5.9
+]
+},
+"jacket-2": {
+"source": "https://freesound.org/s/97167/",
+"by": "Ryding",
+"title": "Skinnjacka.wav",
+"licence": "CC0 1.0",
+"seconds": [
+7.5,
+8.5
+]
+},
+"glass-one": {
+"source": "https://freesound.org/s/427389/",
+"by": "zembacraftworks",
+"title": "Glass Tap",
+"licence": "CC0 1.0",
+"seconds": [
+0.05,
+0.5
+]
+},
+"kids": {
+"source": "https://freesound.org/s/416703/",
+"by": "FunWithSound",
+"title": "Laugh Group of Children.wav",
+"licence": "CC0 1.0",
+"seconds": [
+0.3,
+6.4
+]
+},
+"class": {
+"source": "https://freesound.org/s/341509/",
+"by": "PaSoul",
+"title": "Sound inside school.wav",
+"licence": "CC0 1.0",
+"seconds": [
+2,
+13
+]
+},
+"dresser": {
+"source": "https://freesound.org/s/108516/",
+"by": "bsmacbride",
+"title": "Big Dresser.wav",
+"licence": "CC0 1.0",
+"seconds": [
+1.2,
+9.4
+]
+},
+"tin": {
+"source": "https://freesound.org/s/109122/",
+"by": "SenseiTG",
+"title": "Memo.wav",
+"licence": "CC0 1.0",
+"seconds": [
+0,
+3.2
+]
+},
+"ratchet-short": {
+"source": "https://freesound.org/s/386207/",
+"by": "ldezem",
+"title": "Ratchet - Stahlwille - Tighten 1 short",
+"licence": "CC0 1.0",
+"seconds": [
+0,
+0.74
+]
+},
+"small-metal": {
+"source": "https://freesound.org/s/259553/",
+"by": "nicktermer",
+"title": "small metal object fall ",
+"licence": "CC0 1.0",
+"seconds": [
+0.1,
+1.2
+]
+},
+"metal-links": {
+"source": "https://freesound.org/s/421154/",
+"by": "GiocoSound",
+"title": "Metal_Rattling_Small.wav",
+"licence": "CC0 1.0",
+"seconds": [
+2,
+12
+]
+},
+"light-switch": {
+"source": "https://freesound.org/s/249931/",
+"by": "hintringer",
+"title": "pressing a light toggle switch",
+"licence": "CC0 1.0",
+"seconds": [
+0.62,
+1.3
+]
+},
+"clasp": {
+"source": "https://freesound.org/s/431533/",
+"by": "supersound23",
+"title": "Ballisong Click",
+"licence": "CC0 1.0",
+"seconds": [
+4.0,
+4.6
+]
+},
+"clasp-2": {
+"source": "https://freesound.org/s/431533/",
+"by": "supersound23",
+"title": "Ballisong Click",
+"licence": "CC0 1.0",
+"seconds": [
+1.6,
+2.2
+]
+},
+"shed-door": {
+"source": "https://freesound.org/s/334683/",
+"by": "Yoyodaman234",
+"title": "Metal Shed Door Close 1",
+"licence": "CC0 1.0",
+"seconds": [
+0.75,
+2.4
+]
+}
+},
+"ticks": {
+"w1": {
+"kind": "w",
+"slots": [
+0,
+1,
+2,
+3,
+4,
+5
+],
+"sec": [
+0.025,
+0.025,
+0.028,
+0.028,
+0.026,
+0.026
+],
+"source": "https://freesound.org/s/329047/",
+"by": "apolloaiello",
+"title": "Clock",
+"licence": "CC0 1.0"
+},
+"w2": {
+"kind": "w",
+"slots": [
+6,
+7,
+8,
+9,
+10,
+11
+],
+"sec": [
+0.148,
+0.027,
+0.028,
+0.023,
+0.023,
+0.025
+],
+"source": "https://freesound.org/s/268185/",
+"by": "andychristen",
+"title": "Wristwatch.Tic-Tac.wav",
+"licence": "CC0 1.0"
+},
+"w4": {
+"kind": "w",
+"slots": [
+12,
+13,
+14,
+15
+],
+"sec": [
+0.038,
+0.042,
+0.041,
+0.05
+],
+"source": "https://freesound.org/s/238679/",
+"by": "srar9800",
+"title": "Tick tock",
+"licence": "CC0 1.0"
+},
+"w5": {
+"kind": "w",
+"slots": [
+16,
+17,
+18,
+19,
+20,
+21
+],
+"sec": [
+0.02,
+0.025,
+0.025,
+0.024,
+0.02,
+0.02
+],
+"source": "https://freesound.org/s/237210/",
+"by": "Mortifreshman",
+"title": "Clock ticking",
+"licence": "CC0 1.0"
+},
+"w6": {
+"kind": "w",
+"slots": [
+22,
+23,
+24,
+25
+],
+"sec": [
+0.133,
+0.135,
+0.064,
+0.072
+],
+"source": "https://freesound.org/s/198965/",
+"by": "photog123",
+"title": "mantelclock.wav",
+"licence": "CC0 1.0"
+},
+"w7": {
+"kind": "w",
+"slots": [
+26,
+27,
+28,
+29
+],
+"sec": [
+0.101,
+0.104,
+0.097,
+0.096
+],
+"source": "https://freesound.org/s/170383/",
+"by": "finalCrystine",
+"title": "Cuckoo clock",
+"licence": "CC0 1.0"
+},
+"w8": {
+"kind": "w",
+"slots": [
+30,
+31,
+32,
+33
+],
+"sec": [
+0.042,
+0.039,
+0.041,
+0.044
+],
+"source": "https://freesound.org/s/81973/",
+"by": "Monkay",
+"title": "ticking clock 2.WAV",
+"licence": "CC0 1.0"
+},
+"w9": {
+"kind": "w",
+"slots": [
+34,
+35,
+36,
+37
+],
+"sec": [
+0.093,
+0.094,
+0.094,
+0.084
+],
+"source": "https://freesound.org/s/321582/",
+"by": "Sevin7",
+"title": "clock ticking",
+"licence": "CC0 1.0"
+},
+"q1": {
+"kind": "q",
+"slots": [
+38,
+39,
+40,
+41
+],
+"sec": [
+0.036,
+0.035,
+0.035,
+0.045
+],
+"source": "https://freesound.org/s/256213/",
+"by": "hannagreen",
+"title": "wristwatch-ticking-KMi84_stereo.wav",
+"licence": "CC0 1.0"
+},
+"q2": {
+"kind": "q",
+"slots": [
+42,
+43,
+44,
+45
+],
+"sec": [
+0.062,
+0.08,
+0.084,
+0.062
+],
+"source": "https://freesound.org/s/398999/",
+"by": "Anthousai",
+"title": "clock.wav",
+"licence": "CC0 1.0"
+},
+"q3": {
+"kind": "q",
+"slots": [
+46,
+47,
+48,
+49
+],
+"sec": [
+0.044,
+0.044,
+0.045,
+0.044
+],
+"source": "https://freesound.org/s/418216/",
+"by": "SamuelGremaud",
+"title": "WATCH",
+"licence": "CC0 1.0"
+},
+"q4": {
+"kind": "q",
+"slots": [
+50,
+51,
+52
+],
+"sec": [
+0.106,
+0.119,
+0.119
+],
+"source": "https://freesound.org/s/339069/",
+"by": "cabled_mess",
+"title": "Wall clock [loop]",
+"licence": "CC0 1.0"
+},
+"q5": {
+"kind": "q",
+"slots": [
+53,
+54
+],
+"sec": [
+0.051,
+0.038
+],
+"source": "https://freesound.org/s/403001/",
+"by": "Skullfire2099",
+"title": "Clock Tick (Tik Tak)",
+"licence": "CC0 1.0"
+},
+"q6": {
+"kind": "q",
+"slots": [
+55
+],
+"sec": [
+0.064
+],
+"source": "https://freesound.org/s/418896/",
+"by": "Lynx_5969",
+"title": "Clock Tick-Tock.wav",
+"licence": "CC0 1.0"
+},
+"q7": {
+"kind": "q",
+"slots": [
+56
+],
+"sec": [
+0.074
+],
+"source": "https://freesound.org/s/372883/",
+"by": "morganpurkis",
+"title": "2X Clock Tick.wav",
+"licence": "CC0 1.0"
+},
+"c1": {
+"kind": "c",
+"slots": [
+57,
+58,
+59,
+60
+],
+"sec": [
+0.102,
+0.101,
+0.114,
+0.11
+],
+"source": "https://freesound.org/s/408741/",
+"by": "straget",
+"title": "Alarm clock ticking.wav",
+"licence": "CC0 1.0"
+},
+"c2": {
+"kind": "c",
+"slots": [
+61,
+62,
+63,
+64
+],
+"sec": [
+0.054,
+0.059,
+0.058,
+0.052
+],
+"source": "https://freesound.org/s/96718/",
+"by": "claudius9uk",
+"title": "5_gustav_becker_westminster_ticking.wav",
+"licence": "CC0 1.0"
+},
+"c3": {
+"kind": "c",
+"slots": [
+65,
+66,
+67,
+68
+],
+"sec": [
+0.054,
+0.044,
+0.041,
+0.032
+],
+"source": "https://freesound.org/s/414469/",
+"by": "giddster",
+"title": "Old clock ticking",
+"licence": "CC0 1.0"
+},
+"c4": {
+"kind": "c",
+"slots": [
+69,
+70,
+71,
+72
+],
+"sec": [
+0.12,
+0.085,
+0.123,
+0.058
+],
+"source": "https://freesound.org/s/417593/",
+"by": "ZoeVixen",
+"title": "Clock ticking.wav",
+"licence": "CC0 1.0"
+},
+"c5": {
+"kind": "c",
+"slots": [
+73,
+74,
+75
+],
+"sec": [
+0.078,
+0.064,
+0.073
+],
+"source": "https://freesound.org/s/204003/",
+"by": "UKEPHT",
+"title": "Clock.wav",
+"licence": "CC0 1.0"
+}
+}
+}

@@ -1,0 +1,38 @@
+{
+ "_about": "SomeOnesCrime: The Sodder children (Fayetteville, West Virginia, Christmas 1945), ROUGH DRAFT 1 (30 Nov 2026). Story v1 = project files videos/old-cartoon/crime-sodder/options-v1.md (fact guard: Smithsonian 'The Children Who Went Up in Smoke', Wikipedia). Starred picks H1/F1/E1. Tempo 1.15 in read-lines; the video is sped up 1.15x after. M = the man's warning (low, close).",
+ "tempo": 1.15,
+ "say": {},
+ "voices": {
+  "N": { "ref": "engine/voice/targets/reaper-ref.wav", "style": "intrigued, mysterious true crime storyteller, low and close, steady pace, not slow" },
+  "M": { "ref": "engine/voice/targets/gunslinger-ref.wav", "style": "a cold, low, threatening man, close to the ear, slow" }
+ },
+ "lines": [
+  ["L01", "N", "Her house was burning. The phone was dead.", "tense, urgent but low"],
+  ["L02", "N", "Five of her kids were upstairs. They were never found.", "low, chilling"],
+  ["L03", "N", "But years later, a photo came in the mail.", "quiet, a secret"],
+  ["L04", "N", "Hours earlier, their big sister brought them new toys.", "warm, soft, Christmas"],
+  ["L05", "N", "Five of them begged to stay up late. Their mom said yes.", "warm, a small smile"],
+  ["L06", "N", "After midnight, the phone rang.", "low, a hint of unease"],
+  ["L07", "N", "A woman asked for a name she didn't know. Behind her: laughing. Glasses clinking.", "quiet, uneasy, slow on the last words"],
+  ["L08", "N", "Every light downstairs was still on. The curtains, open. The front door, unlocked.", "low, each item a step"],
+  ["L09", "N", "The kids always locked up.", "puzzled, quiet"],
+  ["L10", "N", "She went back to bed.", "soft, calm"],
+  ["L11", "N", "Then something hit the roof. Hard. And rolled.", "sharp, then hushed"],
+  ["L12", "N", "She went back to sleep.", "very quiet, dread"],
+  ["L13", "N", "She woke to smoke.", "sudden, urgent"],
+  ["L14", "N", "Four kids got out. The stairs to the other five were on fire.", "urgent, fast"],
+  ["L15", "N", "George ran for his ladder. It always leaned on the house. It was gone.", "urgent, the last words flat"],
+  ["L16", "N", "His two coal trucks ran fine the day before. Neither would start.", "urgent, tight"],
+  ["L17", "N", "He climbed the wall and smashed a window with his bare hand.", "urgent, rising"],
+  ["L18", "N", "The rain barrel was frozen solid.", "flat, hopeless"],
+  ["L19", "N", "The fire crew came at eight in the morning.", "slow, tired, sad"],
+  ["L20", "N", "They searched the ashes. Not one bone.", "low, chilling"],
+  ["L21", "N", "And the phone line wasn't burned. Someone had cut it.", "low, a secret"],
+  ["L22", "N", "Months before, a man had warned George:", "low, close"],
+  ["L23", "M", "Your house will go up in smoke. And your children will be destroyed.", "cold, slow, threatening"],
+  ["L24", "N", "During the fire, a woman saw children's faces in a passing car.", "low, chilling"],
+  ["L25", "N", "Over twenty years later, an envelope came. Inside, a photo of a young man.", "quiet, slow"],
+  ["L26", "N", "On the back: Louis Sodder. I love brother Frankie.", "very quiet, soft, slow"],
+  ["L27", "N", "They sent a detective to find him. He was never heard from again.", "low, final"]
+ ]
+}

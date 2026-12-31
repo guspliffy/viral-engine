@@ -1,0 +1,622 @@
+{
+"_about": "voice run 1: L<take><line>; 6-9 = the line inside a longer sentence; H = humming, breath, shouts",
+"voices": {
+"N": {
+"cast": "narrator"
+},
+"L": {
+"cast": "girl"
+},
+"P": {
+"cast": "father"
+},
+"R": {
+"cast": "deep-monster"
+},
+"K": {
+"cast": "little-boy"
+},
+"M": {
+"cast": "mother"
+},
+"F": {
+"cast": "woman"
+}
+},
+"lines": [
+[
+"L101",
+"L",
+"Hold my hand, Papa! He's pulling me!",
+""
+],
+[
+"L201",
+"L",
+"Hold my hand, Papa! He's pulling me!",
+""
+],
+[
+"L301",
+"L",
+"Hold my hand, Papa! He's pulling me!",
+""
+],
+[
+"L401",
+"L",
+"Hold my hand, Papa! He's pulling me!",
+""
+],
+[
+"L102",
+"N",
+"But Papa couldn't close his fingers. No grown-up in town could move.",
+""
+],
+[
+"L202",
+"N",
+"But Papa couldn't close his fingers. No grown-up in town could move.",
+""
+],
+[
+"L103",
+"N",
+"When the Pied Piper plays, parents turn to wood. And children dance.",
+""
+],
+[
+"L203",
+"N",
+"When the Pied Piper plays, parents turn to wood. And children dance.",
+""
+],
+[
+"L104",
+"L",
+"He can't take me if you hold me, Papa. You just have to hold me!",
+""
+],
+[
+"L204",
+"L",
+"He can't take me if you hold me, Papa. You just have to hold me!",
+""
+],
+[
+"L304",
+"L",
+"He can't take me if you hold me, Papa. You just have to hold me!",
+""
+],
+[
+"L105",
+"N",
+"The piper had drowned every rat in town, for a thousand coins. Papa was the mayor. He paid him one.",
+""
+],
+[
+"L205",
+"N",
+"The piper had drowned every rat in town, for a thousand coins. Papa was the mayor. He paid him one.",
+""
+],
+[
+"L106",
+"L",
+"Papa, will you hold my hand?",
+""
+],
+[
+"L206",
+"L",
+"Papa, will you hold my hand?",
+""
+],
+[
+"L306",
+"L",
+"Papa, will you hold my hand?",
+""
+],
+[
+"L107",
+"P",
+"Later, Lena. I'm counting.",
+""
+],
+[
+"L207",
+"P",
+"Later, Lena. I'm counting.",
+""
+],
+[
+"L307",
+"P",
+"Later, Lena. I'm counting.",
+""
+],
+[
+"L407",
+"P",
+"Later, Lena. I'm counting.",
+""
+],
+[
+"L108",
+"L",
+"Pay him, Papa! Please!",
+""
+],
+[
+"L208",
+"L",
+"Pay him, Papa! Please!",
+""
+],
+[
+"L308",
+"L",
+"Pay him, Papa! Please!",
+""
+],
+[
+"L408",
+"L",
+"Pay him, Papa! Please!",
+""
+],
+[
+"L109",
+"N",
+"He'd have given everything now. But he couldn't open his mouth.",
+""
+],
+[
+"L209",
+"N",
+"He'd have given everything now. But he couldn't open his mouth.",
+""
+],
+[
+"L110",
+"K",
+"Come on, Lena! My mama's calling us!",
+""
+],
+[
+"L210",
+"K",
+"Come on, Lena! My mama's calling us!",
+""
+],
+[
+"L310",
+"K",
+"Come on, Lena! My mama's calling us!",
+""
+],
+[
+"L410",
+"K",
+"Come on, Lena! My mama's calling us!",
+""
+],
+[
+"L111",
+"L",
+"It sounds like you, Papa. Only nicer.",
+""
+],
+[
+"L211",
+"L",
+"It sounds like you, Papa. Only nicer.",
+""
+],
+[
+"L311",
+"L",
+"It sounds like you, Papa. Only nicer.",
+""
+],
+[
+"L112",
+"L",
+"I'll tie my ribbon to your fingers. Now you're holding me.",
+""
+],
+[
+"L212",
+"L",
+"I'll tie my ribbon to your fingers. Now you're holding me.",
+""
+],
+[
+"L312",
+"L",
+"I'll tie my ribbon to your fingers. Now you're holding me.",
+""
+],
+[
+"L113",
+"N",
+"The ribbon held. A hundred and twenty-nine children danced past them. Then the music stopped.",
+""
+],
+[
+"L213",
+"N",
+"The ribbon held. A hundred and twenty-nine children danced past them. Then the music stopped.",
+""
+],
+[
+"L114",
+"L",
+"Is it over, Papa?",
+""
+],
+[
+"L214",
+"L",
+"Is it over, Papa?",
+""
+],
+[
+"L314",
+"L",
+"Is it over, Papa?",
+""
+],
+[
+"L115",
+"N",
+"The piper had counted them. One was missing.",
+""
+],
+[
+"L215",
+"N",
+"The piper had counted them. One was missing.",
+""
+],
+[
+"L116",
+"L",
+"You can't have me. Papa's holding me.",
+""
+],
+[
+"L216",
+"L",
+"You can't have me. Papa's holding me.",
+""
+],
+[
+"L316",
+"L",
+"You can't have me. Papa's holding me.",
+""
+],
+[
+"L117",
+"R",
+"Is he?",
+""
+],
+[
+"L217",
+"R",
+"Is he?",
+""
+],
+[
+"L317",
+"R",
+"Is he?",
+""
+],
+[
+"L118",
+"N",
+"And then Papa's little finger moved.",
+""
+],
+[
+"L218",
+"N",
+"And then Papa's little finger moved.",
+""
+],
+[
+"L119",
+"L",
+"Papa! You can do it!",
+""
+],
+[
+"L219",
+"L",
+"Papa! You can do it!",
+""
+],
+[
+"L319",
+"L",
+"Papa! You can do it!",
+""
+],
+[
+"L419",
+"L",
+"Papa! You can do it!",
+""
+],
+[
+"L120",
+"R",
+"I brought your coin back.",
+""
+],
+[
+"L220",
+"R",
+"I brought your coin back.",
+""
+],
+[
+"L320",
+"R",
+"I brought your coin back.",
+""
+],
+[
+"L420",
+"R",
+"I brought your coin back.",
+""
+],
+[
+"L121",
+"N",
+"And Papa's hand did what it always did. It closed around the coin.",
+""
+],
+[
+"L221",
+"N",
+"And Papa's hand did what it always did. It closed around the coin.",
+""
+],
+[
+"L122",
+"N",
+"The hill at Hamelin opened for a hundred and thirty children. And only then could Papa run.",
+""
+],
+[
+"L222",
+"N",
+"The hill at Hamelin opened for a hundred and thirty children. And only then could Papa run.",
+""
+],
+[
+"L123",
+"P",
+"Lena! Take my hand!",
+""
+],
+[
+"L223",
+"P",
+"Lena! Take my hand!",
+""
+],
+[
+"L323",
+"P",
+"Lena! Take my hand!",
+""
+],
+[
+"L423",
+"P",
+"Lena! Take my hand!",
+""
+],
+[
+"L124",
+"L",
+"Later, Papa.",
+""
+],
+[
+"L224",
+"L",
+"Later, Papa.",
+""
+],
+[
+"L324",
+"L",
+"Later, Papa.",
+""
+],
+[
+"L424",
+"L",
+"Later, Papa.",
+""
+],
+[
+"L624",
+"L",
+"Take your hand? Later, Papa. I'm dancing.",
+""
+],
+[
+"L724",
+"L",
+"Not now. Later, Papa.",
+""
+],
+[
+"L824",
+"L",
+"Later, Papa. We're dancing.",
+""
+],
+[
+"L924",
+"L",
+"Mm, later, Papa.",
+""
+],
+[
+"L607",
+"P",
+"Not now, sweetheart. Later, Lena. I'm counting.",
+""
+],
+[
+"L707",
+"P",
+"Mm? Later, Lena. I'm counting.",
+""
+],
+[
+"L614",
+"L",
+"The music stopped. Is it over, Papa?",
+""
+],
+[
+"L617",
+"R",
+"You say he is holding you. Is he?",
+""
+],
+[
+"L717",
+"R",
+"Oh? Is he?",
+""
+],
+[
+"L620",
+"R",
+"Good morning, Mister Mayor. I brought your coin back.",
+""
+],
+[
+"L720",
+"R",
+"Look. I brought your coin back.",
+""
+],
+[
+"L601",
+"L",
+"Papa! Papa! Hold my hand, Papa! He's pulling me!",
+""
+],
+[
+"L608",
+"L",
+"Papa, please! Pay him, Papa! Please!",
+""
+],
+[
+"L619",
+"L",
+"It moved! Papa! You can do it!",
+""
+],
+[
+"L623",
+"P",
+"No! Lena! Take my hand!",
+""
+],
+[
+"L723",
+"P",
+"Lena! Lena! Take my hand!",
+""
+],
+[
+"L616",
+"L",
+"No. You can't have me. Papa's holding me.",
+""
+],
+[
+"H101",
+"P",
+"Mmmmmm, mmmmmmm, mmmmmm.",
+""
+],
+[
+"H201",
+"P",
+"Hmmmmmm. Mmmmmmmmm.",
+""
+],
+[
+"H102",
+"M",
+"Laaaa, laaaaa, laaaaaa.",
+""
+],
+[
+"H103",
+"L",
+"Ah! No, no! Aah!",
+""
+],
+[
+"H203",
+"L",
+"Haah... haah...",
+""
+],
+[
+"H303",
+"P",
+"Haah... haah... Lena!",
+""
+],
+[
+"H104",
+"F",
+"Lena!",
+""
+],
+[
+"H204",
+"F",
+"Hans! Hans, no! Come back!",
+""
+],
+[
+"H304",
+"P",
+"Greta! Greta! Come back!",
+""
+],
+[
+"H105",
+"K",
+"Hahaha! Hahaha!",
+""
+],
+[
+"H205",
+"K",
+"Come on! Come on! Hahaha!",
+""
+]
+]
+}

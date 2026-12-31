@@ -1,0 +1,65 @@
+intended S05 ELBOW_UP kara.R it raises its long arm to point at the gate, elbow high on purpose
+intended S12 ARM_POP kara.R fast leap between the roofs and her pumping arms, smooth in the 12 fps strip
+intended S12 ARM_POP kara.L fast leap between the roofs and her pumping arms, smooth in the 12 fps strip
+intended S12 ARM_POP gul.R fast leap between the roofs and her pumping arms, smooth in the 12 fps strip
+intended S14 ARM_POP kara.L it shoots up out of the cloth in half a second
+intended S15 ARM_POP gul she stumbles in from the left edge, one sample
+intended S15 ARM_RATIO gul forearm comes toward us to her mouth
+intended S17 ARM_POP gul both hands fly to her mouth in fright
+intended S17 ARM_RATIO gul both hands pressed over her mouth, forearms toward us
+intended S18 ARM_RATIO gul both hands pressed over her mouth, forearms toward us
+intended S18 ARM_SHORT shape arm bent over the wood, foreshortened
+intended S19 ARM_RATIO gul both hands pressed over her mouth, forearms toward us
+intended S20 ARM_POP gul.L she runs to the door, one sample
+intended S20 ARM_POP gul.R she runs to the door, one sample
+intended S21 ARM_RATIO gul one sample at the cut, arm toward us at the door
+intended S21 CROSS gul one sample at the cut, arm toward us at the door
+intended S22 ARM_POP gul.R she sits down and wipes the snow from her face
+intended S22 ARM_SHORT gul.L she kneels, the arm hangs a little toward us
+intended S29 ARM_POP kara.R the comb comes down fast on the last word
+intended S01 HAND_EDGE kara.R its forearm runs out of the picture on the right, hand and wrist are whole
+intended S05 WRIST_BEND kara.R copies her pointing with a loose hanging wrist, its odd joints
+intended S05 WRIST_BEND kara.L copies her pointing with a loose hanging wrist, its odd joints
+intended S06 WRIST_BEND mother.L the mother turns the comb over to lay it in the chest
+intended S08 HAND_EDGE kara.R the forearm leaves the picture at the edge, the hand is whole
+intended S09 HAND_EDGE kara.R the forearm leaves the picture at the edge, the hand is whole
+intended S10 HAND_EDGE kara.R the forearm leaves the picture at the edge, the hand is whole
+intended S11 HAND_EDGE kara.L the forearm leaves the picture at the edge, the hand is whole
+intended S12 HAND_POP gul.L fast leap / running, smooth in the strip
+intended S12 HAND_POP gul.R fast leap / running, smooth in the strip
+intended S12 WRIST_BEND gul.L fist loose at the end of the run swing
+intended S12 HAND_POP kara.R fast leap / running, smooth in the strip
+intended S12 HAND_POP kara.L fast leap / running, smooth in the strip
+intended S13 WRIST_BEND gul.R she holds out an open palm for the mittens
+intended S13 WRIST_BEND gul.L she holds out an open palm for the mittens
+intended S14 HAND_POP kara.L it shoots up out of the cloth in half a second
+intended S17 HAND_IN_FACE gul both hands pressed over her mouth, forearms toward us
+intended S17 HAND_POP gul both hands fly to her mouth in fright
+intended S18 HAND_IN_FACE gul both hands pressed over her mouth, forearms toward us
+intended S19 HAND_IN_FACE gul both hands pressed over her mouth, forearms toward us
+intended S20 HAND_POP gul.L she runs to the door, one sample
+intended S20 HAND_POP gul.R she runs to the door, one sample
+intended S20 WRIST_BEND gul.L loose fist in the run
+intended S21 HAND_EDGE gul one sample at the cut, arm toward us at the door
+intended S22 HAND_POP gul.R she sits down and wipes the snow from her face
+intended S22 WRIST_BEND gul.R palm held to the fire
+intended S24 HAND_EDGE kara.R the forearm leaves the picture at the edge, the hand is whole
+intended S26 HAND_EDGE kara.R the forearm leaves the picture at the edge, the hand is whole
+intended S28 HAND_EDGE kara.R the forearm leaves the picture at the edge, the hand is whole
+intended S29 HAND_EDGE kara.R the forearm leaves the picture at the edge, the hand is whole
+intended S29 HAND_POP kara.R the comb comes down fast on the last word
+intended S05 KNEE_BACK kara.leg0 the creature's legs bend the wrong way by design
+intended S06 KNEE_BACK kara.leg0 the creature's legs bend the wrong way by design
+intended S12 FOOT_UP kara.leg0 it crouches on the roof edge like a bird, toes up
+intended S12 LEG_POP gul.R fast leap / running, smooth in the strip
+intended S12 LEG_POP kara.leg0 fast leap / running, smooth in the strip
+intended S12 LEG_POP kara.leg1 fast leap / running, smooth in the strip
+intended S12 LEG_POP gul.L fast leap / running, smooth in the strip
+intended S12 FOOT_UP kara.leg1 it crouches on the roof edge like a bird, toes up
+intended S13 KNEE_BACK kara.leg0 the folded creature's legs, hidden under the cloth
+intended S14 KNEE_BACK kara.leg0 the creature's legs bend the wrong way by design
+intended S14 LEG_POP gul.L cut from the close-up to the wide picture
+intended S20 LEG_POP gul.L she runs to the door; the cut to the top view of the boots
+intended S20 LEG_POP gul.R she runs to the door; the cut to the top view of the boots
+intended S20 LEG_POP gul she runs to the door; the cut to the top view of the boots
+intended S08 HAND_POP kara.R last tenth before the cut: the hand with the comb starts down, one sample

@@ -1,0 +1,155 @@
+{
+ "_about": "Who is crying? (The Unquiet Grave redo, England), folklore recipe A, v7 proposal (twist one step at a time), 25 Dec 2026. N the usual storyteller, R Rose the dead sweetheart (about 22), T Tom (about 24), K Nell his little sister (9). Voices from the voice base; T keeps the voice of the first film.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "R": {
+   "cast": "young-woman"
+  },
+  "T": {
+   "ref": "engine/voice/targets/ryn-ref.wav",
+   "style": "a real young man of about 24 in love, normal speaking voice at full volume, sincere",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "K": {
+   "cast": "girl"
+  }
+ },
+ "say": {},
+ "lines": [
+  [
+   "L01",
+   "R",
+   "Stop crying, my love. I can't sleep.",
+   "tired, tender, a plea"
+  ],
+  [
+   "L02",
+   "T",
+   "I'm not crying.",
+   "startled, honest"
+  ],
+  [
+   "L03",
+   "N",
+   "Never cry for the dead. Every tear wakes them up.",
+   "dark, plain"
+  ],
+  [
+   "L04",
+   "N",
+   "But Tom hadn't cried for a week.",
+   "lower, a pause after it"
+  ],
+  [
+   "L05",
+   "R",
+   "Then who is it?",
+   "tender, too interested"
+  ],
+  [
+   "L06",
+   "R",
+   "Let me kiss them. They'll never cry again.",
+   "loving, as if it were a kindness"
+  ],
+  [
+   "L07",
+   "T",
+   "It was me!",
+   "loud, desperate"
+  ],
+  [
+   "L08",
+   "R",
+   "Then cry.",
+   "soft, at once"
+  ],
+  [
+   "L10",
+   "R",
+   "Not one tear.",
+   "tender, she knows why"
+  ],
+  [
+   "L11",
+   "T",
+   "Nell! Don't cry for her!",
+   "shout, full voice"
+  ],
+  [
+   "L12",
+   "K",
+   "I'm not crying for Rose.",
+   "worn out, plain, to the waistcoat"
+  ],
+  [
+   "L19",
+   "K",
+   "I'm crying for Tom.",
+   "crying quietly, very sad, plain and clear"
+  ],
+  [
+   "L20",
+   "R",
+   "They buried you on top of me, Tom. Every tear for you wakes me.",
+   "close at his ear, tender, she knows it already"
+  ],
+  [
+   "L15",
+   "R",
+   "One more tear before sunrise, and I kiss her goodnight.",
+   "tender, as to a child"
+  ],
+  [
+   "L16",
+   "N",
+   "Nell went to sleep in her brother's bed. Right between them.",
+   "warm, then cold on the last three words"
+  ],
+  [
+   "L17",
+   "T",
+   "Don't cry, Nell. Please, don't cry.",
+   "begging, loving"
+  ],
+  [
+   "L18",
+   "K",
+   "Tom?",
+   "breathless with joy, never frightened"
+  ],
+  [
+   "L21",
+   "N",
+   "She had until sunrise.",
+   "calm and dark, tense, a warning"
+  ],
+  [
+   "L22",
+   "T",
+   "Nell. Not a sound.",
+   "hushed and urgent, a full voice"
+  ],
+  [
+   "L23",
+   "R",
+   "I can hear you.",
+   "sweet, sing-song, dangerous"
+  ],
+  [
+   "L24",
+   "R",
+   "There you are.",
+   "delighted, tender, very close"
+  ],
+  [
+   "L26",
+   "R",
+   "Cry for him, little one.",
+   "tender, coaxing, close, dangerous"
+  ]
+ ]
+}

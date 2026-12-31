@@ -1,0 +1,12 @@
+# X1..X4: the one fix batch after the design check
+stage: fix
+READ: CLIP/fix/DESIGN-CHECK.md (your items whole), CLIP/briefs/COMMON.md, the keys in CLIP/design/ref for your things. Paths as in COMMON.md. `node CLIP/proof/frames.mjs <VIEWS> /tmp/xN/a.jpg 4 440` puts whole frames together: that is your look, once before and once after. What the checker marked "tried" is a proven number: use it.
+There is NO second round: after this the shots are built on your parts. Contracts (names, arguments, `at`) stay as they are; new options get defaults.
+**X1 WOLF** (own: CAST/lb-wolf*.mjs). Items 2, 3, 9. OVER is the film's strongest picture: the arm must come visibly from its body behind the post, long, thin, wrong, the ribbon red and easy to see, the claws hooked round the wood toward us. BOLTS: bony, hooked, never hoses. HOLD at u 1 stays exactly as good as it is.
+  Also hand over motion strips (8 stills each, small) of RUN `unfold` 0..6 and OVER coming over the door: no pop between two states, no part that shrinks. One strip each, fix what jumps.
+**X2 BOYS** (own: BASE/people/lobizon-boys.mjs, CAST/lb-boys*.mjs). Items 1, 5, 7, 8, 14. Frame 0 (BARN) is yours: the boy with the key must read at 240 px and be loved at once. Hands are simple: one clean silhouette, clear thumb, at most 3 lobes, no knuckles. Tuft: hair, never horns.
+**X3 MAMA** (own: BASE/people/lobizon-mama.mjs, CAST/lb-mama*.mjs). Items 4, 12, 13.
+**X4 SETS + THINGS** (own: LIB/legend-lb-look.mjs, legend-lb-animals.mjs, legend-lb-props.mjs, legend-lb-farm*.mjs, legend-lb-barn.mjs, legend-lb-house.mjs, legend-lb-room.mjs, CLIP/proof/frames.mjs). Item 6 FIRST (commit it within 5 minutes, the others look at their work in it), then 10, 11, 15. After 6: the moodcheck command in the header of legend-lb-look.mjs must say PASS; look at all night views once. In CLIP/proof/frames.mjs delete `keyB`. X1..X3 send you nothing: if their new option needs another call in frames.mjs, THEY edit that one call and commit only that file.
+Commit own paths often, no push. After the fix: limbgate + headcheck on your own proof board, only what you changed.
+Write your call notes (new options, new default numbers) as 2-6 lines under your own heading in CLIP/fix/CALLS.md (append, commit).
+SHEET: /mnt/project-files/videos/folklore-legend/lobizon/sheets/fix-x1.jpg (x2, x3, x4). REPORT <= 130 words: item / done / still weak / call notes for the scene writers.

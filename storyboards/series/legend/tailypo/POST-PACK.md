@@ -1,0 +1,12 @@
+# Tailypo: post pack
+- Title: That's not the dog
+- Caption line 1: That's not the dog. 🐾 In Appalachia, they call it the Tailypo, and it wants its tail back.
+- Caption line 2: Pa knew who ate it. Would you have told it, or kept quiet?
+- Hashtags: #folklore #animation #appalachia
+- Poll: Pa knew who ate the tail. / I'd tell it / I'd keep quiet
+- Other titles: Who's got my tailypo? / There never was any rabbit
+- Playlist: Folklore. Slot: 11:00-15:00 Berlin.
+- First comment (optional): The hungry winter, the axe, the eaten tail and the three lost dogs are from the old Appalachian tale. Ada, the deal and the ending are ours.
+- Not back to back with The Wendigo or Black-Eyed Children (a North American night cabin, a thing at the door): two other videos between them.
+- YouTube Shorts and Instagram Reels: the same subtitled file, staggered.
+- Cover: painted whole by Google's tool on the PC (design/cover-prompt.md), title written by the tail.

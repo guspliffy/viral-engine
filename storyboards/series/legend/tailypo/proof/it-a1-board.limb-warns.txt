@@ -1,0 +1,8 @@
+# The Tailypo's build IS the high elbow (DESIGN.md: "the elbows stand up HIGH above the back like spider legs"), looked at in it-busts.jpg and it-motion.jpg
+intended * ELBOW_UP it.L  elbows high above the back like a spider: the design
+intended * ELBOW_UP it.R  elbows high above the back like a spider: the design
+intended under HAND_EDGE it.R  the claw rises out of the dark at the lower edge, black on black
+intended * ARM_POP *  fast pulls and dead stops are its way of moving, seen in it-motion.jpg
+intended * HAND_POP *  fast pulls and dead stops are its way of moving, seen in it-motion.jpg
+intended fingers HAND_EDGE it.L  the hand comes in from the lower left edge, its arm is far away in the dark
+intended walk HAND_EDGE it.R  it walks in from the right edge, the arm follows it

@@ -1,0 +1,34 @@
+# La Tunda: decisions after looking at the film sheets + 12 fps strips of every spot (director, 22 Dec 2026)
+intended * ARM_SHORT tunda* her arms come out from under the shawl: the shoulder joint is hidden, only the visible part is measured; typed off the keys
+intended * ARM_RATIO tunda* the same, the upper arm is under the shawl
+intended * ARM_LONG tunda* the creature's extra arm reaches too far on purpose (shot 21)
+intended * ARM_SHORT mama* puffed blouse sleeves, elbows bent toward us, as in the key
+intended * ARM_RATIO mama* puffed blouse sleeves; elbow hidden in the puff
+intended * HAND_IN_FACE tunda* she holds, feeds, strokes or taps the child's face: that is the shot
+intended S21 ELBOW_UP tunda* the arm goes over Nilo's head on purpose: one arm too many
+intended S02 ARM_POP nilo* camera whip from the leg up to the faces (3.0-3.5 s)
+intended S02 LEG_POP nilo* the same camera whip
+intended S14 ARM_POP luz* she runs into the picture
+intended S14 HAND_POP luz* she runs into the picture
+intended S14 LEG_POP luz* she runs into the picture
+intended S25 LEG_SHORT luz* her knees are under the long dress, she bends to him
+intended S26 LEG_SHORT luz* the same, cut by the frame
+intended S27 ARM_POP tunda* her nine hands fold away in half a second: the horror beat
+intended S27 HAND_POP tunda* the same fold
+intended S30 LEG_POP nilo* both children run for their life
+intended S31 LEG_POP luz* she runs through the water
+intended S31 HAND_IN_FACE * the hug: arms cross close to the faces
+# after the fix pass, every spot looked at again as a strip
+intended S11 ARM_POP mama* her finger swings from Luz down to the empty place, one smooth arc over 5 frames
+intended S11 HAND_POP mama* her finger swings from Luz down to the empty place, one smooth arc
+intended S14 ELBOW_UP tunda* she combs from above, elbow high under the shawl
+intended S15 ELBOW_UP tunda* she combs from above, elbow high under the shawl
+intended S17 ELBOW_UP tunda* she counts down on the child's forehead from behind him
+intended S30 HAND_POP nilo* both children run for their life
+intended S33 ARM_POP tunda* cup swap hidden under the shawl fringe
+intended S33 HAND_POP tunda* cup swap hidden under the shawl fringe
+intended S33 WRIST_BEND tunda* first frame, the hand is still under the shawl
+intended S33 HAND_EDGE abuela* she laughs behind her hand at the picture edge, arm under the cape
+intended S34 HAND_EDGE abuela* she laughs behind her hand at the picture edge, arm under the cape
+intended S04 HAND_EDGE tunda* close-up: sleeve and cuff come in from the edge, as in the key
+intended S32 HAND_EDGE tunda* last frame of the glide up the skirt, the hand leaves the picture

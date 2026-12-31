@@ -1,0 +1,12 @@
+# Fix pass A: the ride, the last shot, the deacon
+OWN: LIB/legend-dr-scene-ride.mjs, LIB/legend-dr-ride.mjs, CAST/deacon-head.mjs, deacon-body.mjs, dr-hands.mjs, dr-hug.mjs, dr-water.mjs, faxi.mjs, CLIP/board.mjs (CAPY only). Fixer B edits yard, room, gudrun, coat, grave, room set at the same time: don't touch those.
+**First, as written (tried edits, exact numbers): CLIP/DESIGN-CHECK.md items 1, 3, 9, 12, 13, 14, 15, 16, 17, 19, 20.** Item 3 (dr-hands palms) first and commit it at once, B needs it.
+Then:
+1. Shot 1, frame 0: his fringe and side hair hide the skull. In the side view keep the hair on top and at the brow (key-I1-v2): bone from the temple to the nape free, all main cracks, cheek arch and the hole visible. 3-4 thin strands may cross.
+2. Shot 1: the near ice edge cuts the horse in a ruler line (y ~1790). Lower it ~70 px and let a splash of 5-7 big teal spray shapes with drops jump in front of it at the gallop beat (key-I1-v2 bottom).
+3. Shot 2, 4.5-5.2: his two hands lie over HER two hands (raise them half a palm; a thumb over her knuckles).
+4. Shot 3: the spade reads as a muddy foot. Blade clear of the boot (swing it ~60 px right), wider shoulders, a pale metal cutting edge with a glint, earth only in the middle of the blade.
+5. Shot 7: pupil stays aimed at the viewer until the cut (no slide at 19.6-20.1). Moon disc as bright and warm as in key-I2-v2 (it looks grey now).
+6. Shot 9B + 10A + 10B: his near elbow starts beside his own ribs at 24.6 and the hands spring open first. From 26.05 his hands come back; during the leap (26.4-27.8) they lie over hers on his chest; 10B opens with them already resting there, they press down (thumbs on her knuckles, short curved soft fingers, no long spread mitts), then the frost.
+7. Shot 18B (deacon `mute`, 55.0 / 55.7 / 56.3): three separate tries: lips closed between them, jaw opens first, then water: a dribble, a spill, a gush. No water from the mouth before 55.0.
+8. Shot 25: his cheek settles on her back as he speaks (87.35-88.7) and her braid / collar leave his eye, cheek row of teeth and smile free (his head ~30 px left and up). Her hand strains toward the church. BELLEND 88.9: a real pull: both jerk back and down together (first stroke ~140 px down-left in 0.25 s, then they slide on toward the grave until 90.0, ~320 px in all, coat and her arm trailing, her feet lifted); the near grave lip covers their lower bodies more and more. Reads as "it takes both".

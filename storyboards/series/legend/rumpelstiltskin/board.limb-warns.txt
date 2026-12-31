@@ -1,0 +1,52 @@
+# Rumpelstiltskin, 31 Dec 2026. All 66 framings looked at (whole film at 4 fps, every framing below enlarged at 270 to 480 px), arms traced to the fingertip.
+intended * HAND_SIZE * the look board's small simple hands; the little man has the wax hands of a child (approved 31 Dec)
+intended S12 HAND_SIZE she.R his pointing finger beside the baby is drawn big in front
+intended * LEG_SHORT * he is as tall as a child of six (look board)
+intended * ARM_SHORT * wide sleeves and folded arms: the check measures shoulder to wrist in a straight line, the elbows stand out to the sides
+intended * ARM_RATIO * the upper arm starts under fur collar, sleeve or coat, only the lower part is seen
+intended * ARMLESS baby wrapped tight in a blanket, only the face looks out (look board)
+intended S12 LEGLESS baby wrapped tight in a blanket, no legs to see (look board)
+intended S13 LEGLESS baby wrapped tight in a blanket, no legs to see (look board)
+intended S15 LEGLESS baby wrapped tight in a blanket, no legs to see (look board)
+intended S16 LEGLESS baby wrapped tight in a blanket, no legs to see (look board)
+intended S19 LEGLESS baby wrapped tight in a blanket, no legs to see (look board)
+intended S20 LEGLESS baby wrapped tight in a blanket, no legs to see (look board)
+intended S25 LEGLESS baby wrapped tight in a blanket, no legs to see (look board)
+intended S26 LEGLESS baby wrapped tight in a blanket, no legs to see (look board)
+intended S32 LEGLESS baby wrapped tight in a blanket, no legs to see (look board)
+intended S34 LEGLESS baby wrapped tight in a blanket, no legs to see (look board)
+intended S35 LEGLESS baby wrapped tight in a blanket, no legs to see (look board)
+intended S37 LEGLESS baby wrapped tight in a blanket, no legs to see (look board)
+intended S43 LEGLESS baby wrapped tight in a blanket, no legs to see (look board)
+intended * ARMLESS man his arms are drawn beside the figure in the scene code (arm3, rope): cradle, bed, under the bed
+intended * LEG_RATIO she.L ankle-long nightgown, only the bare toes look out under the hem
+intended * LEG_RATIO she.R ankle-long nightgown, only the bare toes look out under the hem
+intended S03 LEG_RATIO man.R he crawls out on all fours, knees up like a spider
+intended S13 LEG_RATIO man.leg he sits on the floor and rocks the cradle with one toe
+intended S14 LEG_RATIO man.leg only his lower legs stand at the right edge
+intended S15 LEG_RATIO man.leg one foot pushes the gold away
+intended S15 LEG_SHORT man.leg one foot pushes the gold away
+intended S10 LEG_LONG man.R at the wheel his knees stand above his head (ACTING 10)
+intended S01 LEGLESS king behind the straw hill, legs covered
+intended S11 LEGLESS king behind her chair of straw, legs covered
+intended S27 LEGLESS king behind the table; his boots lie on it
+intended S29 LEGLESS king behind the table
+intended S30 LEGLESS king behind the table
+intended S31 LEGLESS king behind the table
+intended S43 LEGLESS king behind the straw, legs covered (= picture 1)
+intended S01 HAND_IN_FACE she.L the king's thumb wipes her tear
+intended S11 HAND_IN_FACE * both hands set the crown on her head
+intended S20 HAND_IN_FACE man.hand he lays the baby down, his hand passes in front
+intended S16 ARM_POP man.L he takes the tear off with one quick touch
+intended S28 * * he jumps on one leg round the fire: fast on purpose, looked at in a strip
+intended S34 ARM_POP * he gives the baby away, one quick reach
+intended S34 HAND_POP * he gives the baby away, one quick reach
+intended S38 ARM_POP * the king reaches up for the straw in her hair
+intended S38 HAND_POP * the king reaches up for the straw in her hair
+intended S39 HAND_POP * the bow with the open hand
+intended S33 HAND_POP * her folded hands open
+intended S42 ARM_POP * she digs with both arms
+intended S42 HAND_POP * she digs with both arms
+intended S25 ELBOW_UP she.R she lies on her back, arm flung out over the mattress
+intended S43 CROSS king.L his thumb strokes the baby on his other arm (= picture 1)
+intended * WRIST_BEND * hands that hold, pour or point; looked at enlarged

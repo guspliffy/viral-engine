@@ -1,0 +1,30 @@
+intended S05 ARM_RATIO rose* stage 1 pose, wide sleeves hide the elbow
+intended S01 HAND_POP rose.R* the hand closes on his mouth by +0.3
+intended S06 HAND_EDGE rose.R* first frame, before the hand rises
+intended S09 HAND_EDGE rose.R* first frame, before the hand rises
+intended S07 HAND_SIZE tom* his fist round her fingers, 0.43
+intended S09 HAND_IN_FACE rose.R* her hand between the two mouths is the shot
+intended S10 ARM_RATIO rose* her arms are too long by design
+intended S12 ARM_RATIO rose* her arms are too long by design
+intended S15 ARM_RATIO rose* her arms are too long by design
+intended S18 ARM_RATIO rose* her arms are too long by design
+intended S20 ARM_RATIO rose* her arms are too long by design
+intended S13 ARM_POP nell.near* quick wipe of the tear
+intended S13 HAND_POP nell.near* quick wipe of the tear
+intended S14 ARM_POP nell* body swap hidden behind her lantern light
+intended S14 LEG_POP nell* ankles are below the frame edge
+intended S15 HAND_IN_FACE tom.near* he wipes his own eyes
+intended S15 ARM_POP tom* hand sets the onion down fast
+intended S15 HAND_POP tom* hand sets the onion down fast
+intended S16 ARM_POP tom.R* one fast knife cut
+intended S16 HAND_POP tom.R* one fast knife cut
+intended S16 HAND_SIZE tom* close-up hand size by design
+intended S18 HAND_EDGE tom.R* his hand sinks out of the frame
+intended S18 FOOT_UP rose.R* foot just torn out of the earth
+intended S19 HAND_IN_FACE nell.near* her hand passes before her own face
+intended S19 WRIST_BEND nell.near* fist bent back holding the hem
+intended S20 WRIST_BEND nell* hand at the bread, 92 degrees
+intended S20 WRIST_BEND tom* hand at the bread, 85 degrees
+intended S24 ARM_POP rose* her hand leaves his mouth after the last finger lifts
+intended S24 HAND_POP rose* the same move
+intended S24 ELBOW_UP tom.near* his hand drops as he lies under her

@@ -1,0 +1,19 @@
+# What time is it? (the black car): what every brief shares (director, 24 Dec 2026)
+Paths from the repo root /home/user/viral-engine. CLIP = storyboards/series/legend/black-volga. LIB = tools/svg2d/lib. CAST = LIB/folklore/cast. BASE = LIB/folklore/base. SHEETS = /mnt/project-files/videos/folklore-legend/black-volga/sheets. Branch black-volga-video, one shared checkout.
+- **Truth:** CLIP/STORY.md (LOCKED), CLIP/design/DESIGN.md (wins over every picture), CLIP/design/ref/*.jpg (the two paintings Jonny said yes to). Contracts in code, import them, never copy a number: LIB/legend-bv-look.mjs (BV: moods, every colour), LIB/legend-bv-plan.mjs (BP: every view in screen numbers, clock times, state, his 14 watches), LIB/legend-bv-clock.mjs (clock(), watch(): ready, every dial comes from there). Read their headers first.
+- **THE BAR IS THE PAINTINGS:** hand-cut curves, layered back to front, 2-3 flat cel tones with a hand-cut shadow side, one dark ink line that swells and thins, a thin ice-blue or lamp-warm rim, small loving detail. Not vector-flat, no straight tubes, no perfect circles, no glow blobs, no soft blur on people. Every joint overlaps its neighbour under the ink; nothing pops, scales or swims between two frames.
+- **Jonny on monsters:** "really dangerous and close to even disturbing", "more rich in detail and a bit scarier". No gore, no blood.
+- **SIMPLE HANDS for people** (said four times): one clean silhouette, clear thumb, at most 3 short rounded lobes, no nails, knuckles, joint lines or thin fingers. Only HE has long fingers (DESIGN 1).
+- **Ordinary people = the movement base** (BASE/README.md). Never an own body or arm for them. The driver is never on the base.
+- **Movement:** eyes lead, head 3-4 frames later, shoulders, arm, hand; hair and cloth last (lag 5-8 f) with one small overshoot; breath 3-4 s, seeded blinks. HIS movement is the opposite: small even steps like a second hand, move, stop, move, stop, no ease, no overshoot. Every state is a pure function of numbers and t; no Math.random, no wall clock. chain() / follow(): LIB/folklore/stock/life.mjs.
+- Screen px everywhere; k = px per head height (crown to chin) of the owner; yaw + faces screen right (0 front, 35 three-quarter, 85 profile, 180 behind); pitch + looks down; roll + tips clockwise.
+- Falling snow only from LIB/folklore/elements/weather.mjs `snow()`; the SCENES add it, sets don't.
+- No lettering anywhere: no signs, numbers, plates, brands, badges, uniforms, stars, crosses as threat.
+- Size: a whole frame stays under 700 KB svg, better 450; your share is in your brief. Repeat with <use> / <pattern>. Ids only through BV.uid().
+- Limbs and heads are logged with logArm / logHand / logLeg / logHead of LIB/limbs.mjs (the base does it itself), owner = the person's name or "driver".
+- **LEAN (a hard budget this time: about $6 per agent).** Read only what your brief names; never whole files over 30 KB; at most 8 looks at pictures (sheets with many cells, long edge <= 1200, never single stills); no side tools; when it is good, stop. 4 cores for four agents: small stills, nothing over 60 s.
+- Screenshot way: node script with createRequire("/home/user/viral-engine/")("playwright") (works), svg in a page with BV.defs(), several cells in one page.
+- FIRST 15 MINUTES: commit your full export contract with simple right-sized drawings, so others can place it; then make it beautiful.
+- Commit after the first write and after each item: `git add <own>; git commit -m "wip <task>" -- <own>`; on .git/index.lock wait 2 s, retry. Never push, never `git add -A`, never touch HANDOFF.md. End commit messages with `Co-Authored-By: Claude Opus 5.6 <noreply@anthropic.com>`.
+- Each lib starts with a usage HEADER (every export, every option with default, what it returns, draw order): the scene writers use ONLY it.
+- Report: STATUS / FILES / CHECKS / NOTES (what scene writers must know) / what is still below the painting, at most 150 words.

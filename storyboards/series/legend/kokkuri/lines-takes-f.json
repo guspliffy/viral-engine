@@ -1,0 +1,151 @@
+{
+"voices": {
+"N": {
+"cast": "narrator"
+},
+"M": {
+"cast": "girl"
+},
+"Y": {
+"cast": "teen-girl"
+},
+"A": {
+"cast": "mother"
+}
+},
+"say": {
+"L911": "Ko-koo-ree-sahn, please go home.",
+"L912": "Ko-koo-ree-sahn, please go home.",
+"L913": "Ko-koo-ree-sahn, please go home.",
+"L951": "Mee-oh. We only asked two.",
+"L952": "Mee-oh. We only asked two.",
+"L953": "Mee-oh. We only asked two.",
+"L961": "Let go, Mee-oh.",
+"L962": "Let go, Mee-oh.",
+"L963": "Let go, Mee-oh.",
+"L964": "Let go, Mee-oh."
+},
+"lines": [
+[
+"L911",
+"Y",
+"Kokkuri-san, please go home.",
+"crying, begging, full voice"
+],
+[
+"L912",
+"Y",
+"Kokkuri-san, please go home.",
+"crying, begging, full voice"
+],
+[
+"L913",
+"Y",
+"Kokkuri-san, please go home.",
+"crying, begging, full voice"
+],
+[
+"L921",
+"M",
+"It's gone.",
+"amazed, relieved, breathing out"
+],
+[
+"L922",
+"M",
+"It's gone.",
+"amazed, relieved, breathing out"
+],
+[
+"L923",
+"M",
+"It's gone.",
+"amazed, relieved, breathing out"
+],
+[
+"L931",
+"A",
+"Girls? I'm home. You can let go now.",
+"a warm, loving mother calling through a door"
+],
+[
+"L932",
+"A",
+"Girls? I'm home. You can let go now.",
+"a warm, loving mother calling through a door"
+],
+[
+"L933",
+"A",
+"Girls? I'm home. You can let go now.",
+"a warm, loving mother calling through a door"
+],
+[
+"L934",
+"A",
+"Girls? I'm home. You can let go now.",
+"a warm, loving mother calling through a door"
+],
+[
+"L941",
+"M",
+"Mama!",
+"overjoyed"
+],
+[
+"L942",
+"M",
+"Mama!",
+"overjoyed"
+],
+[
+"L943",
+"M",
+"Mama!",
+"overjoyed"
+],
+[
+"L951",
+"Y",
+"Mio. We only asked two.",
+"frozen with fear, low, clear"
+],
+[
+"L952",
+"Y",
+"Mio. We only asked two.",
+"frozen with fear, low, clear"
+],
+[
+"L953",
+"Y",
+"Mio. We only asked two.",
+"frozen with fear, low, clear"
+],
+[
+"L961",
+"N",
+"Let go, Mio.",
+"dark, tender, dangerous"
+],
+[
+"L962",
+"N",
+"Let go, Mio.",
+"dark, tender, dangerous"
+],
+[
+"L963",
+"N",
+"Let go, Mio.",
+"dark, tender, dangerous"
+],
+[
+"L964",
+"N",
+"Let go, Mio.",
+"dark, tender, dangerous"
+]
+],
+"_about": "extra takes, clearer lines (25 Dec 2026)"
+}

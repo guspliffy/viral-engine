@@ -1,0 +1,10 @@
+# Pictures of Only in the mirror (Google agy, 23 Dec 2026; seen and judged by the thread). STORY.md + DESIGN.md win over every picture
+| picture | take | NOT |
+|---|---|---|
+| `monster-A2.jpg` = THE LOOK of the woman in the mirror | bone-pale wooden mask in two halves standing apart, crawling roots in the black gap, roots out of the torn mouth, broken yellow headlight with chrome ring in one half, lidless eye with pinpoint pupil in the other, neck = twisted trunk from above, scrap of white dress with tyre track | middle parting and hair look (it must read as hanging roots); knuckles and nails on the hands (simple shape, thumb + three root fingers); both halves lit (one half stays black) |
+| `key-I1-v2.jpg` = shot 1, frame 0 | layout, camera, mirror size, driver, eyes up, towel round his neck, empty turquoise seat under plastic, yellow beam onto his forehead | roots hang over the mirror frame: until the end she stays INSIDE the glass |
+| `key-I5-v1.jpg` = shots 14-17 | phone layout, girl, warm room, his frightened small picture | this is the BLINK state (wooden face). First the small picture shows the young woman of I10. The towel must cover the whole mirror; he has no towel round his neck here |
+| `key-I7-v1.jpg` = shots 21-22 | taxi, tree, shoe grown into the roots, broken headlight and crumpled front, blank plate | he stands at the DENTED side, hand on the dent, looks at the shoe; the beam reaches the shoe; no towel |
+| `key-I10-v1.jpg` = shot 28 | the young woman: wet black hair, leaf, white dress, sad eyes, root forearm | he stands outside, not in the seat; wrong second shoe (sneaker): she has ONE flat white shoe on, one foot bare; no finger lines; no towel |
+| `key-I9-v2.jpg` = shot 31, last picture | same camera as shot 1, night, beam on the empty seat, both in the mirror, her root arm round him | cake belongs on the FRONT passenger seat; crown is paper; the phone (dash) stays out of frame |
+`key-I1-v1`, `key-I9-v1`, `monster-A-roots-v1`, `monster-B-glass-v1`: history, not for the build.

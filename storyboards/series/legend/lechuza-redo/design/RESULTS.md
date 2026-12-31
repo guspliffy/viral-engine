@@ -1,0 +1,11 @@
+# La Lechuza look pictures (22 Dec 2026, 19:30-20:18 Berlin, gpt-6-luna low; looked at by the story thread)
+Sheet = try 2 (try 1 `lechuza-sheet-try1.png` was too tame: a mannequin). Keys: one try each. All ~941 x 1672, prompts arrived unchanged. ChatGPT week 95 -> 96 % (with other threads' jobs). Not repainted; the numbers below and STORY.md win over the pictures.
+| picture | take from it | NOT |
+|---|---|---|
+| lechuza-sheet | feather layers and spots, bald patches, quills, ribs, wrung neck, legs and claws, socks + rattle on strings, cry head, breath head, back view, flying view | human arm and hand in the open-wing pose; the plain profile at the door (normal woman); the painted door |
+| key-I1 (shot 1, frame 0) | framing: window, shutters, cradle, baby, Luz + candle, tile band, candlelight against violet | her face is too small (14 %): make it ~22-25 % of the height and turn it more to us; the toothy smile stays as painted; both wing joints higher than the head; room darker, more violet; Luz's profile clean |
+| key-I8 (shot 23) | THE reference for her: low back, wrung neck, quills on end, teeth, claws forward; lit shutter with cradle + hand shadows | socks and ribs on her BACK (they hang in front); tongue (it is the small beak) |
+| key-I3 (shot 6) | long neck from above, socks swinging, baby, sheets, warm door | her face is the right way up: turn it UPSIDE DOWN, chin up, forehead down, eye to eye with Nico |
+| key-I4 (shots 11-12) | size against Luz, wing joints above the head, moon, cord with knots, Grandma's pull | wings must be CLOSED like a coat, two clear bumps that stand out in tone; one small baby blanket, not a sheet |
+| key-I6 (shot 18) | both faces large, Luz's relief, Grandma far away in horror | body turned AWAY, head round over the back, coming round the edge of the sheet, eyes on Luz; one bare foot on Nico until she has put the sock back on (she has: both socks are right here); cord with twelve knots |
+**LOOK OK by Jonny 22 Dec 20:28 Berlin: "Yes, exactly like this"** (he took it over the starred "a more human face"). Her face stays the smooth, ash-white, mask-like face of the pictures, round black eyes, toothy smile. Do NOT make it more human, prettier or softer. The "NOT" column is staging the story needs, never a change of her design.

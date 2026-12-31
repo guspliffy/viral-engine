@@ -1,0 +1,181 @@
+{
+ "_about": "Hide your teeth (Headless Mule, Brazil), folklore recipe A, 24 Dec 2026. N the usual storyteller, G Grandpa, R Rosa young, K the granddaughter (12). The Mule's crying = sound work with Rosa's voice, not a line.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "G": {
+   "cast": "grandpa"
+  },
+  "R": {
+   "cast": "young-woman"
+  },
+  "K": {
+   "cast": "girl"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "His last words were:",
+   "low, plain"
+  ],
+  [
+   "L02",
+   "G",
+   "Hide your teeth.",
+   "urgent, hoarse but full and clear"
+  ],
+  [
+   "L03",
+   "N",
+   "He died on a Monday. On Thursday, his granddaughter found out why.",
+   "the usual storyteller"
+  ],
+  [
+   "L04",
+   "N",
+   "This is why. It stood over him once, when he was young.",
+   "the usual storyteller"
+  ],
+  [
+   "L05",
+   "N",
+   "It has no head. But it sees what shines, and it tramples it.",
+   "the usual storyteller"
+  ],
+  [
+   "L06",
+   "N",
+   "Eyes. Nails. Teeth.",
+   "the usual storyteller"
+  ],
+  [
+   "L07",
+   "N",
+   "Then it was gone. And it was crying. Like a woman.",
+   "the usual storyteller"
+  ],
+  [
+   "L08",
+   "N",
+   "In the morning, he told Rosa. The girl he loved.",
+   "the usual storyteller"
+  ],
+  [
+   "L09",
+   "N",
+   "He had never seen her smile. She always covered her mouth.",
+   "the usual storyteller"
+  ],
+  [
+   "L10",
+   "N",
+   "Two burns, where a bridle sits.",
+   "the usual storyteller"
+  ],
+  [
+   "L11",
+   "N",
+   "Thursday, at sunset, he asked her.",
+   "the usual storyteller"
+  ],
+  [
+   "L12",
+   "R",
+   "I loved someone I wasn't allowed to love.",
+   "close, clear, full voice"
+  ],
+  [
+   "L13",
+   "R",
+   "Take off the bridle, and I'm free. Everyone who tried is dead.",
+   "close, clear, full voice"
+  ],
+  [
+   "L14",
+   "R",
+   "I won't know you. Hide your teeth.",
+   "close, clear, full voice"
+  ],
+  [
+   "L15",
+   "N",
+   "That night, the whole village lay face down.",
+   "the usual storyteller"
+  ],
+  [
+   "L16",
+   "N",
+   "He didn't.",
+   "the usual storyteller"
+  ],
+  [
+   "L17",
+   "N",
+   "She had told him what to hide. So he showed it.",
+   "the usual storyteller"
+  ],
+  [
+   "L18",
+   "N",
+   "The iron was red hot. He held on.",
+   "the usual storyteller"
+  ],
+  [
+   "L19",
+   "N",
+   "And for the first time, he saw her smile.",
+   "the usual storyteller"
+  ],
+  [
+   "L20",
+   "K",
+   "Grandpa, how did you get Grandma?",
+   "cheeky"
+  ],
+  [
+   "L21",
+   "G",
+   "I smiled at her. And then I held on.",
+   "warm, amused"
+  ],
+  [
+   "L22",
+   "N",
+   "But he never left the village again. And he never told Rosa why.",
+   "the usual storyteller"
+  ],
+  [
+   "L23",
+   "N",
+   "Not even on his last night. He only warned the girl.",
+   "the usual storyteller"
+  ],
+  [
+   "L24",
+   "G",
+   "Hide your teeth.",
+   "same take as L02"
+  ],
+  [
+   "L25",
+   "N",
+   "She was only free while he was near. And alive.",
+   "the usual storyteller"
+  ],
+  [
+   "L26",
+   "K",
+   "Grandma?",
+   "unsure"
+  ],
+  [
+   "L27",
+   "G",
+   "I smiled at her. And then I held on.",
+   "same take as L21"
+  ]
+ ]
+}

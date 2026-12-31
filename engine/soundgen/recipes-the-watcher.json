@@ -1,0 +1,279 @@
+{
+ "_note": "The Watcher (SomeOnesCrime ep 2, 29 Nov 2026): suburban dread, no gore. Family = a slightly detuned music box + felt piano in A minor; letters = cold bowed glass + low drone 100-300 Hz (phones drop sub-bass); basement = creeping low strings; music OUT for L16 'scream' beat, L18, L24 reveal, L30.",
+ "sfx": [
+  {
+   "id": "wa-pen",
+   "kind": "oneshot",
+   "len": [
+    2,
+    6
+   ],
+   "duration": 10,
+   "tags": [
+    "pen",
+    "writing",
+    "paper"
+   ],
+   "prompts": [
+    "a fountain pen scratching slowly across thick paper, very close to the microphone, rough nib, quiet room, realistic, no music",
+    "slow handwriting with a ballpoint pen on an envelope, close, scratchy, deliberate strokes, realistic, no music"
+   ],
+   "seeds": [
+    9501,
+    9502,
+    9503
+   ],
+   "gain": 0.5,
+   "label": "a pen scratching slowly on paper close up"
+  },
+  {
+   "id": "wa-mailbox",
+   "kind": "split",
+   "len": [
+    0.4,
+    1.5
+   ],
+   "duration": 10,
+   "tags": [
+    "mailbox",
+    "metal",
+    "hinge"
+   ],
+   "prompts": [
+    "a metal curbside mailbox lid creaking open and shut, small metal hinge, outdoors, realistic, no music",
+    "opening a tin mailbox door, metal squeak and clank, suburban street, realistic, no music"
+   ],
+   "seeds": [
+    9511,
+    9512,
+    9513
+   ],
+   "gain": 0.5,
+   "label": "a metal mailbox lid opening"
+  },
+  {
+   "id": "wa-night",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "night",
+    "crickets",
+    "suburb"
+   ],
+   "prompts": [
+    "a quiet American suburban street at night in summer, crickets, a far car passing, faint wind in big trees, realistic, no music",
+    "summer night ambience in a residential neighbourhood, crickets and katydids, very distant traffic, realistic, no music"
+   ],
+   "seeds": [
+    9521,
+    9522,
+    9523
+   ],
+   "gain": 0.5,
+   "label": "crickets on a quiet suburban street at night"
+  },
+  {
+   "id": "wa-day",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "day",
+    "birds",
+    "suburb"
+   ],
+   "prompts": [
+    "a sunny suburban street in summer, birds singing, a lawnmower far away, light breeze in leaves, realistic, no music",
+    "summer morning in an American neighbourhood, songbirds, distant kids, far lawnmower, realistic, no music"
+   ],
+   "seeds": [
+    9531,
+    9532,
+    9533
+   ],
+   "gain": 0.5,
+   "label": "birds and a far lawnmower on a sunny suburban street"
+  },
+  {
+   "id": "wa-paper",
+   "kind": "split",
+   "len": [
+    0.5,
+    2
+   ],
+   "duration": 10,
+   "tags": [
+    "paper",
+    "letter",
+    "envelope"
+   ],
+   "prompts": [
+    "unfolding a sheet of letter paper slowly, crisp paper crinkle, close, realistic, no music",
+    "opening an envelope and pulling out a folded letter, paper tearing softly, close, realistic, no music"
+   ],
+   "seeds": [
+    9541,
+    9542,
+    9543
+   ],
+   "gain": 0.5,
+   "label": "a letter being unfolded"
+  },
+  {
+   "id": "wa-chain",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    4
+   ],
+   "duration": 10,
+   "tags": [
+    "basement",
+    "bulb",
+    "chain"
+   ],
+   "prompts": [
+    "a bare light bulb pull chain swinging and ticking against a bulb in a basement, faint electrical hum, realistic, no music",
+    "a basement light switching on with a click and a faint buzz, metal chain tapping, realistic, no music"
+   ],
+   "seeds": [
+    9551,
+    9552,
+    9553
+   ],
+   "gain": 0.5,
+   "label": "a basement bulb chain swinging with a faint hum"
+  },
+  {
+   "id": "wa-bin",
+   "kind": "split",
+   "len": [
+    0.5,
+    2
+   ],
+   "duration": 10,
+   "tags": [
+    "bin",
+    "lid",
+    "kitchen"
+   ],
+   "prompts": [
+    "a kitchen pedal bin lid snapping shut, plastic and metal clack, realistic, no music",
+    "stepping on a pedal trash can, the lid flips up and slams down, realistic, no music"
+   ],
+   "seeds": [
+    9561,
+    9562,
+    9563
+   ],
+   "gain": 0.5,
+   "label": "a pedal bin lid slamming shut"
+  }
+ ],
+ "music": [
+  {
+   "id": "wa-drone",
+   "bpm": 50,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "A minor. A low dark drone at 100 to 300 Hz, bowed cello and a soft synth pad breathing slowly, uneasy, almost still, very quiet No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "A minor. Low sustained bowed strings, a dark hum, slowly swelling and fading, cold and patient No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9601,
+    9602,
+    9603
+   ],
+   "label": "a low dark sustained string drone",
+   "free": true
+  },
+  {
+   "id": "wa-family",
+   "bpm": 72,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "72 BPM, A minor. A slightly detuned music box playing a gentle lullaby, warm felt piano chords underneath, tender with something wrong No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "72 BPM, A minor. Soft felt piano and a music box, a sweet simple melody that turns a little sour, intimate No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9611,
+    9612,
+    9613
+   ],
+   "label": "a slightly detuned music box lullaby with felt piano"
+  },
+  {
+   "id": "wa-letter",
+   "bpm": 56,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "56 BPM, A minor. Cold bowed glass and high violin harmonics, a single slow felt piano note every bar, a letter being read in the dark No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "56 BPM, A minor. Glassy high string harmonics, eerie and still, sparse low piano No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9621,
+    9622,
+    9623
+   ],
+   "label": "cold glassy string harmonics with sparse piano"
+  },
+  {
+   "id": "wa-creep",
+   "bpm": 64,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "64 BPM, A minor. Creeping low pizzicato double bass and a slow cello line descending, tension rising, a basement in the dark No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "64 BPM, A minor. Low strings creeping downward step by step, tense and quiet No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9631,
+    9632,
+    9633
+   ],
+   "label": "creeping low strings descending"
+  },
+  {
+   "id": "wa-turn",
+   "bpm": 80,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "80 BPM, A minor. A tense ticking felt piano ostinato with low strings rising underneath, a discovery, investigative No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "80 BPM, A minor. Pulsing muted piano eighth notes, low cello swells, suspense building No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9641,
+    9642,
+    9643
+   ],
+   "label": "a tense ticking piano ostinato with rising strings"
+  },
+  {
+   "id": "wa-end",
+   "bpm": 60,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "60 BPM, A minor. A music box playing the lullaby alone, slowing and slightly out of tune, a low drone under it, lonely and unresolved No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score.",
+    "60 BPM, A minor. A lonely music box melody that winds down, faint low hum, open ending No percussion, no vocals. Close-recorded, intimate, cinematic true crime documentary score."
+   ],
+   "seeds": [
+    9651,
+    9652,
+    9653
+   ],
+   "label": "a lonely music box winding down"
+  }
+ ]
+}

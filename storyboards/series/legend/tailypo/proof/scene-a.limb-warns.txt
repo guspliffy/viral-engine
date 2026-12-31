@@ -1,0 +1,25 @@
+# Tailypo part A (SA): every finding looked at in 12 fps strips and full-size crops, 23 Dec 2026
+intended S01 ELBOW_UP it.L  key I1: the elbow stands high in front of the door, the hand hooks down over the headboard
+intended S03a ARM_POP ada.R  the hand slides along the whole fur in 0.7 s and stops dead on the bone (spec)
+intended S03a HAND_POP ada.R  the same slide along the fur
+intended S03a HAND_EDGE ada.R  one frame: the hand enters from the left edge, the sleeve follows
+intended S04a ARM_RATIO ada.*  fists at the quilt's edge, forearms point at us (foreshortened, under the quilt)
+intended S05a CROSS pa.L  both hands on the haft, swung across to the right
+intended S05a ELBOW_UP it.L  the arm comes down from the roof beams on to the haft
+intended S05a HAND_EDGE it.L  before the catch the arm is not drawn at all
+intended S05a WRIST_BEND it.L  same frame, not drawn
+intended S05b ARM_RATIO ada.*  arms reach away from us to his braces
+intended S05b ARM_RATIO pa.L  arm spread toward the back, foreshortened
+intended S05b ELBOW_UP it.R  key I9: the elbow stands up behind the back
+intended S05b ARM_POP it.R  it catches itself on the beam 3 frames too late (spec)
+intended S05b HAND_POP it.R  the same catch on the beam
+intended S05b HAND_IN_FACE it.L  crouched on the bed far behind him, his head covers its fist
+intended S05b FOOT_UP pa.L  his feet are out of the picture
+intended S06a ARM_RATIO *  forearms on the table point at us
+intended S06a WRIST_BEND ada.L  forearm points at us, hand round the bowl
+intended S06b * pa.*  he steps in and chops within 6 frames (spec); fists on the haft, forearms leave the picture at the top
+intended S06d ARM_RATIO ada.*  forearms on the table point at us
+intended S07 ARM_RATIO ada.*  forearms point at us round the bowl
+intended S07 WRIST_BEND ada.L  forearm points at us, hand round the bowl
+# headcheck, 8 WARN, all intended: HEAD_TILT calico (four legs: the neck lies level) and it (its neck comes from behind or above, keys I1, I9; 7 hangs from the roof);
+#   NECK_POP S05b it (it unfolds from the crouch in 1 s), S06b pa (he steps in within 6 frames, his head is out of the picture)

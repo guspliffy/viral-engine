@@ -1,0 +1,191 @@
+{
+ "_about": "Nobody touches her neck (Greenbrier Ghost, USA), folklore recipe A, 24 Dec 2026. N the usual storyteller, M the mother, C Clara (dead daughter), H her husband, S the sheriff. Voice base names.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "M": {
+   "cast": "mother-2"
+  },
+  "C": {
+   "cast": "young-woman"
+  },
+  "H": {
+   "cast": "father"
+  },
+  "S": {
+   "cast": "grandpa"
+  }
+ },
+ "say": {},
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Every time he lets go, her head turns.",
+   "low, close, plain"
+  ],
+  [
+   "L02",
+   "N",
+   "Clara is dead. He says she fell.",
+   "dry, a pause between the two"
+  ],
+  [
+   "L03",
+   "H",
+   "Don't touch her neck!",
+   "sharp"
+  ],
+  [
+   "L04",
+   "H",
+   "It's her favorite scarf.",
+   "suddenly soft"
+  ],
+  [
+   "L05",
+   "N",
+   "Her mother had never seen it before.",
+   "cold, plain"
+  ],
+  [
+   "L06",
+   "N",
+   "They nailed the coffin shut, with the scarf inside.",
+   "dark"
+  ],
+  [
+   "L07",
+   "N",
+   "In West Virginia, people still tell this as a true story.",
+   "plain, sure"
+  ],
+  [
+   "L08",
+   "N",
+   "Four weeks later, somebody was standing in her room.",
+   "low, tense"
+  ],
+  [
+   "L09",
+   "S",
+   "Dead people don't visit, ma'am.",
+   "tired, not unkind"
+  ],
+  [
+   "L10",
+   "C",
+   "Mama?",
+   "small, clear"
+  ],
+  [
+   "L11",
+   "M",
+   "Clara! Turn around.",
+   "laughing and crying"
+  ],
+  [
+   "L12",
+   "C",
+   "Don't ask me to turn around, Mama. You'd never forget it.",
+   "gentle, afraid for her"
+  ],
+  [
+   "L13",
+   "H",
+   "It'll be your favorite.",
+   "charming"
+  ],
+  [
+   "L14",
+   "N",
+   "Clara was his third wife. He wanted seven.",
+   "cold"
+  ],
+  [
+   "L15",
+   "N",
+   "The third night, she brushed her daughter's hair, like she used to.",
+   "warm"
+  ],
+  [
+   "L16",
+   "M",
+   "Did I hurt you?",
+   "startled, tender"
+  ],
+  [
+   "L17",
+   "C",
+   "Not you, Mama.",
+   "very quiet, full"
+  ],
+  [
+   "L18",
+   "N",
+   "The fourth night was the night before his wedding.",
+   "dark, plain"
+  ],
+  [
+   "L19",
+   "M",
+   "Turn around, my girl. I never want to forget you.",
+   "steady, loving"
+  ],
+  [
+   "L20",
+   "C",
+   "Then untie it.",
+   "gives in"
+  ],
+  [
+   "L21",
+   "C",
+   "I didn't fall, Mama.",
+   "tender"
+  ],
+  [
+   "L22",
+   "N",
+   "In the morning, the scarf was lying on her bed.",
+   "plain, slow"
+  ],
+  [
+   "L23",
+   "S",
+   "I nailed that coffin shut myself.",
+   "shaken"
+  ],
+  [
+   "L24",
+   "H",
+   "You can't prove a thing.",
+   "amused, quiet but full"
+  ],
+  [
+   "L25",
+   "S",
+   "Her neck is broken. And those are finger marks.",
+   "hard"
+  ],
+  [
+   "L26",
+   "N",
+   "He got life.",
+   "calm"
+  ],
+  [
+   "L27",
+   "H",
+   "Please. Don't turn around.",
+   "begging"
+  ],
+  [
+   "L28",
+   "N",
+   "But every time he lets go...",
+   "low, close, as L01, left open"
+  ]
+ ]
+}

@@ -1,0 +1,11 @@
+# Wake the dead (draug, Norway): post pack
+- Title: Wake the dead
+- Caption line 1: On Christmas Eve in Norway, the drowned come out of the sea. They are called draugr. Only the dead in the churchyard can stop them. In our version, they don't do it for free. 🌊
+- Caption line 2: Your little sister is down there with them. Which one are you, do you wake the dead or run on alone?
+- Hashtags: #folklore #animation #draugr
+- Poll: Which one are you? / I wake the dead / I run on alone
+- Other titles: The dead don't help for free / That one is your size
+- Playlist: Folklore. Slot: 11:00-15:00 Berlin. Fits best on 24 or 25 December, it plays on Christmas Eve.
+- Not next to The ladle, The Lusca or The empty seat.
+- First comment, if you like: In the old legend he gets away. The thirteenth lid is ours.
+- The same subtitled file for TikTok, Instagram Reels and YouTube Shorts, not on the same day.

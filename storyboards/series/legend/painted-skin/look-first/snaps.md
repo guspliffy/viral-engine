@@ -1,0 +1,10 @@
+FIX 1 shot S19 42.43-42.60 s pose jump, diff 22.8
+FIX 2 shot S19 42.87-42.90 s pose jump, diff 15.86
+FIX 3 shot S18 40.83-41.00 s pose jump, diff 10.45
+FIX 4 shot S31 66.33-66.60 s pose jump, diff 9.25
+FIX 5 shot S03 4.57-4.63 s pose jump, diff 8.48
+FIX 6 shot S28 60.17-60.23 s pose jump, diff 8.28
+FIX 7 shot S29 62.57-62.60 s pose jump, diff 8.23
+FIX 8 shot S40 88.80-89.07 s pose jump, diff 8.11
+FIX 9 shot S26 56.60-56.77 s pose jump, diff 7.49
+FIX 10 shot S03 4.37-4.53 s pose jump, diff 6.46

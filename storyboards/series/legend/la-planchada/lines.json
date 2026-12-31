@@ -1,0 +1,277 @@
+{
+ "_about": "La Planchada, story v4, LOCKED 29 Dec 2026 by the story thread on Jonny's word of 28 Dec 23:50 Berlin (he picked hook + ending himself). Shot 5 has no words. Cast names = engine/voice/cast.json.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "P": {
+   "cast": "mother"
+  },
+  "L": {
+   "cast": "young-woman"
+  },
+  "A": {
+   "cast": "grandpa"
+  },
+  "B": {
+   "cast": "father"
+  },
+  "C": {
+   "cast": "grandma"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "P",
+   "Has anyone taken care of you?",
+   ""
+  ],
+  [
+   "L02",
+   "N",
+   "Say no, and she will.",
+   ""
+  ],
+  [
+   "L03",
+   "A",
+   "No. I rang all night.",
+   ""
+  ],
+  [
+   "L04",
+   "P",
+   "Then I will.",
+   ""
+  ],
+  [
+   "L05",
+   "N",
+   "When she let go, the bed was made without a single crease.",
+   ""
+  ],
+  [
+   "L06",
+   "N",
+   "He was still in it.",
+   ""
+  ],
+  [
+   "L07",
+   "N",
+   "In Mexico, they say she's the kindest nurse you'll ever meet.",
+   ""
+  ],
+  [
+   "L08",
+   "N",
+   "La Planchada. The ironed one.",
+   ""
+  ],
+  [
+   "L09",
+   "N",
+   "It was the silence that woke Lucía.",
+   ""
+  ],
+  [
+   "L10",
+   "N",
+   "Her third night in a row. Just five minutes, she had told herself.",
+   ""
+  ],
+  [
+   "L11",
+   "P",
+   "Has anyone taken care of you?",
+   ""
+  ],
+  [
+   "L12",
+   "B",
+   "Yes.",
+   ""
+  ],
+  [
+   "L13",
+   "P",
+   "Who?",
+   ""
+  ],
+  [
+   "L14",
+   "B",
+   "The... the doctor.",
+   ""
+  ],
+  [
+   "L15",
+   "N",
+   "A doctor had promised to marry her. He married someone else.",
+   ""
+  ],
+  [
+   "L16",
+   "N",
+   "She stopped hearing the bells. And her patients died waiting.",
+   ""
+  ],
+  [
+   "L17",
+   "P",
+   "The doctor went home.",
+   ""
+  ],
+  [
+   "L18",
+   "N",
+   "Lucía could have run. But three beds were still breathing.",
+   ""
+  ],
+  [
+   "L19",
+   "N",
+   "And only a true name could save them.",
+   ""
+  ],
+  [
+   "L20",
+   "L",
+   "I'm here. I'm here.",
+   ""
+  ],
+  [
+   "L21",
+   "P",
+   "Has anyone taken care of you?",
+   ""
+  ],
+  [
+   "L22",
+   "C",
+   "Yes.",
+   ""
+  ],
+  [
+   "L23",
+   "P",
+   "Who?",
+   ""
+  ],
+  [
+   "L24",
+   "C",
+   "Lucía.",
+   ""
+  ],
+  [
+   "L25",
+   "P",
+   "Lucía. Bed one rang for you all night.",
+   ""
+  ],
+  [
+   "L26",
+   "N",
+   "Every patient she saved gave away her name.",
+   ""
+  ],
+  [
+   "L27",
+   "N",
+   "Bed four couldn't speak. So Lucía answered for him.",
+   ""
+  ],
+  [
+   "L28",
+   "P",
+   "Anyone?",
+   ""
+  ],
+  [
+   "L29",
+   "L",
+   "Yes.",
+   ""
+  ],
+  [
+   "L30",
+   "P",
+   "Who?",
+   ""
+  ],
+  [
+   "L31",
+   "N",
+   "He only wanted to thank her. So he pointed under the bed.",
+   ""
+  ],
+  [
+   "L32",
+   "P",
+   "Where is Lucía?",
+   ""
+  ],
+  [
+   "L33",
+   "N",
+   "They didn't tell her. But they all looked at the last bed.",
+   ""
+  ],
+  [
+   "L34",
+   "P",
+   "Has anyone taken care of you?",
+   ""
+  ],
+  [
+   "L35",
+   "L",
+   "Yes.",
+   ""
+  ],
+  [
+   "L36",
+   "P",
+   "Who?",
+   ""
+  ],
+  [
+   "L37",
+   "L",
+   "Lucía.",
+   ""
+  ],
+  [
+   "L38",
+   "P",
+   "Lucía was asleep.",
+   ""
+  ],
+  [
+   "L39",
+   "N",
+   "Everyone in that room could name her.",
+   ""
+  ],
+  [
+   "L40",
+   "P",
+   "Who?",
+   ""
+  ],
+  [
+   "L41",
+   "A",
+   "Nobody.",
+   ""
+  ],
+  [
+   "L42",
+   "P",
+   "Then I will.",
+   ""
+  ]
+ ]
+}

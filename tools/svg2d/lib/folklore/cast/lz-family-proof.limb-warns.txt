@@ -1,0 +1,9 @@
+# task C: decisions on the proof board (looked at in sheets nico, gma, family-motion, 22 Dec 2026)
+intended * ARM_SHORT nico.* a baby of 10 months: arms are 1.2 of his big heads by design
+intended * ARM_RATIO nico.* arms foreshortened toward the floor or the basket rim, seen from the front or behind
+intended * ARM_RATIO gma forearms point at the camera (hands before the breast), elbows typed per pose
+intended n-pullUp * nico.* falls onto his hands when the basket tips, reaches from floor to rim in half a second
+intended n-clap * nico.* one real clap, hands travel from over his head to his chest
+intended g-throw * gma flings the shutter leaves shut in a few frames, meant to be too fast
+intended g-pull * gma one long hard pull of the cord off her waist
+intended g-handIn HAND_EDGE gma the hand comes in from off screen, first frame only

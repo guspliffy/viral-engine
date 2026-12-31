@@ -1,0 +1,20 @@
+{
+ "_note": "The Jiangshi, new takes `ai/js-*` (22 Dec 2026). NOT RUN YET: sa3.cpp could not be cloned on the build box (github 403), so jiangshi-mix.mjs uses processed library takes instead (substitutions listed in its report). Run: generate.py + pick.py as in engine/soundgen/README.md, then swap the SUBSTITUTE lines in jiangshi-mix.mjs (sniff/hungry/neck/joint/thud/swallow helpers) to these ids. 'horror' words in every prompt, one seed x two prompts per cue, ~30 s a take.",
+ "music": [],
+ "sfx": [
+  {"id": "js-hungry-breath", "kind": "oneshot", "len": [1.2, 2.2], "duration": 8, "tags": ["breath", "horror"],
+   "prompts": ["one long slow hungry breath drawn in through a dry open throat, rising and raspy, an animal inhaling a person's breath, very close, horror, no voice, no music", "a dead thing slowly sucking air in through an open mouth, long rattling inhale that gets louder, close microphone, horror, no music"], "seeds": [3101], "gain": 0.5, "label": "one long hungry breath in"},
+  {"id": "js-sniff", "kind": "split", "len": [0.2, 0.7], "duration": 8, "tags": ["sniff", "animal", "horror"],
+   "prompts": ["a dry animal sniff through big nostrils, close, short sharp snuffles with pauses, horror, no voice, no music", "a creature sniffing the air close to a face, dry wet-less snuffs one at a time, silence between, horror, no music"], "seeds": [3103], "gain": 0.5, "label": "dry animal sniff"},
+  {"id": "js-joint-crack", "kind": "split", "len": [0.1, 0.4], "duration": 8, "tags": ["bone", "wood", "horror"],
+   "prompts": ["stiff dead joints cracking one at a time, dry bone and old wood snapping, close, silence between, horror, no music", "a rigid arm bending with a dry wooden crack and a small bone click, single events, close recording, no music"], "seeds": [3105], "gain": 0.5, "label": "dry wood and bone joint crack"},
+  {"id": "js-neck-crack", "kind": "split", "len": [0.1, 0.4], "duration": 8, "tags": ["neck", "crack", "horror"],
+   "prompts": ["a stiff dead neck snapping round with one loud dry crack of wood and bone, close, single hits with silence between, horror, no music", "a head turning on a rigid neck, a sharp dry snap and a short creak, close, one at a time, no music"], "seeds": [3107], "gain": 0.5, "label": "dry neck crack"},
+  {"id": "js-landing", "kind": "split", "len": [0.4, 1.4], "duration": 10, "tags": ["thud", "stool", "horror"],
+   "prompts": ["one heavy stiff body landing with both feet on an earth floor, one deep thud and then a wooden stool and a clay bowl rattle and settle, close, horror, no music", "a stiff giant landing hard on packed earth in a small cottage, a deep thump then crockery and a stool rattling, one landing at a time, no music"], "seeds": [3109], "gain": 0.5, "label": "one landing with a stool rattle"},
+  {"id": "js-swallow", "kind": "split", "len": [0.2, 0.6], "duration": 8, "tags": ["swallow", "breath"],
+   "prompts": ["a frightened child swallowing hard in a silent room, one dry gulp, very close, no voice, no music", "a small dry nervous swallow and a tiny shaky breath, close, silence between, no music"], "seeds": [3111], "gain": 0.5, "label": "a frightened swallow"},
+  {"id": "js-stool-scrape", "kind": "oneshot", "len": [1.0, 2.2], "duration": 8, "tags": ["stool", "scrape"],
+   "prompts": ["a small wooden stool dragged slowly over a hard packed earth floor by a child, rough scrape and a creak, close, quiet room, no music", "a rough wooden stool pushed across dirt, slow grating scrape then a soft stop, close, no music"], "seeds": [3113], "gain": 0.5, "label": "stool pushed over an earth floor"}
+ ]
+}

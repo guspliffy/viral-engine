@@ -1,0 +1,196 @@
+{
+ "_about": "The empty seat, new story v5, LOCKED 31 Dec 2026. Fourth field empty on purpose: style text spoils the voice. G is LOVING in every line, as if she tucked a child in; never whispery, never a witch; clear and full. E answers fast and quietly at first, then louder; the two shouts are 'Nobody's!' and 'Alma! ...'. A is sleepy and trusting, one small question. B flat, tired, ashamed. G's last 'We kept your seat.' = the same reading as in L01.",
+ "say": {
+  "_note": "Elin is spoken AY-lin, as in the first film; the boy's one word must be clear as glass"
+ },
+ "shot_of_line": {
+  "L01": 1,
+  "L02": 2,
+  "L03": 3,
+  "L04": 4,
+  "L05": 5,
+  "L06": 6,
+  "L07": 7,
+  "L08": 8,
+  "L09": 9,
+  "L10": 10,
+  "L11": 12,
+  "L12": 13,
+  "L13": 14,
+  "L14": 15,
+  "L15": 16,
+  "L16": 17,
+  "L17": 19,
+  "L18": 20,
+  "L19": 21,
+  "L20": 23,
+  "L21": 24,
+  "L22": 25,
+  "L23": 26,
+  "L24": 28
+ },
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "G": {
+   "cast": "grandma"
+  },
+  "E": {
+   "cast": "girl"
+  },
+  "A": {
+   "cast": "little-boy"
+  },
+  "B": {
+   "cast": "father",
+   "_note": "about 45, tired; grandpa if he sounds too young"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "G",
+   "Come in, child. We kept your seat.",
+   ""
+  ],
+  [
+   "L02",
+   "E",
+   "That's not my seat.",
+   ""
+  ],
+  [
+   "L03",
+   "G",
+   "Then whose is it, darling?",
+   ""
+  ],
+  [
+   "L04",
+   "E",
+   "Nobody's!",
+   ""
+  ],
+  [
+   "L05",
+   "G",
+   "Nobody isn't a name.",
+   ""
+  ],
+  [
+   "L06",
+   "G",
+   "Every seat must be filled tonight. Say a name, or it takes you.",
+   ""
+  ],
+  [
+   "L07",
+   "E",
+   "But... you're at home, Grandma. Asleep, next to my brother.",
+   ""
+  ],
+  [
+   "L08",
+   "G",
+   "Tonight, yes. In here, it's already next year.",
+   ""
+  ],
+  [
+   "L09",
+   "N",
+   "On New Year's night in Sweden, the church fills up. Whoever has a name on a bench dies in the new year.",
+   ""
+  ],
+  [
+   "L10",
+   "N",
+   "Elin only wanted to be sure Grandma wasn't there.",
+   ""
+  ],
+  [
+   "L11",
+   "E",
+   "Baker? Who named you?",
+   ""
+  ],
+  [
+   "L12",
+   "B",
+   "My wife was here before you.",
+   ""
+  ],
+  [
+   "L13",
+   "G",
+   "She didn't mean to. But a name is a name.",
+   ""
+  ],
+  [
+   "L14",
+   "E",
+   "Then old Nils, the bell ringer!",
+   ""
+  ],
+  [
+   "L15",
+   "G",
+   "He died last spring, darling. Nobody dies twice.",
+   ""
+  ],
+  [
+   "L16",
+   "G",
+   "There must be someone nobody would miss.",
+   ""
+  ],
+  [
+   "L17",
+   "E",
+   "You're in here already, Grandma. You take it!",
+   ""
+  ],
+  [
+   "L18",
+   "G",
+   "Grandma isn't a name, darling.",
+   ""
+  ],
+  [
+   "L19",
+   "N",
+   "And Elin had never asked for her real one.",
+   ""
+  ],
+  [
+   "L20",
+   "E",
+   "Alma! Your name is Alma!",
+   ""
+  ],
+  [
+   "L21",
+   "G",
+   "Clever child. I'll move over.",
+   ""
+  ],
+  [
+   "L22",
+   "G",
+   "And who sits in mine?",
+   ""
+  ],
+  [
+   "L23",
+   "A",
+   "Elin?",
+   ""
+  ],
+  [
+   "L24",
+   "G",
+   "A name is a name, child. We kept your seat.",
+   ""
+  ]
+ ]
+}

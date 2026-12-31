@@ -1,0 +1,342 @@
+{
+ "_note": "The Changeling (4 Dec 2026): sounds with no library fit (see storyboards/series/legend/changeling/SOUND.md). Irish pipes/fiddle/bodhran in a recorded acoustic orchestra, never synth. cg-pipetune = THE PIPE TUNE (one file, reused faint in m01, through the wall in m06, full in m07, hummed in m13: the tune is identical because it is the same audio).",
+ "sfx": [
+  {
+   "id": "cg-cry-far",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    6
+   ],
+   "duration": 10,
+   "tags": [
+    "cry",
+    "baby",
+    "far"
+   ],
+   "prompts": [
+    "a newborn baby's thin cry heard outside across a dark field at night, far away, faint, wavering, a hungry infant wail breaking and fading, windy, realistic, no music",
+    "far away infant crying outdoors at night, thin and distant, a few weak cries, realistic, no music"
+   ],
+   "seeds": [
+    9301,
+    9302
+   ],
+   "gain": 0.5,
+   "label": "a distant newborn baby crying outdoors at night, realistic, no music"
+  },
+  {
+   "id": "cg-scream",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    5
+   ],
+   "duration": 10,
+   "tags": [
+    "scream",
+    "baby",
+    "voice"
+   ],
+   "prompts": [
+    "a hoarse loud infant screaming without stopping, raw rasping baby scream, close, one long furious scream with ragged breaths, realistic, no music",
+    "a baby screaming and screeching hoarsely in a stone cottage, close, relentless, realistic, no music"
+   ],
+   "seeds": [
+    9311,
+    9312
+   ],
+   "gain": 0.5,
+   "label": "a hoarse screaming baby, close, realistic, no music"
+  },
+  {
+   "id": "cg-egg-crack",
+   "kind": "oneshot",
+   "len": [
+    0.2,
+    1.5
+   ],
+   "duration": 8,
+   "tags": [
+    "egg",
+    "crack",
+    "shell"
+   ],
+   "prompts": [
+    "one hen's egg cracked sharply against the rim of a wooden bowl, a dry crack then a soft wet plop, close, quiet, realistic, no music",
+    "a single eggshell cracking open on a kitchen table, a dry brittle crack, close, realistic, no music"
+   ],
+   "seeds": [
+    9321,
+    9322
+   ],
+   "gain": 0.5,
+   "label": "one egg cracking on a wooden bowl, realistic, no music"
+  },
+  {
+   "id": "cg-bubble",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "bubble",
+    "water",
+    "simmer",
+    "ambience"
+   ],
+   "prompts": [
+    "many small pots of water gently bubbling and simmering over a hearth fire, soft low plops and bubbles, steady, quiet, indoors, no voices, realistic, no music",
+    "a dozen tiny pots simmering softly, small water bubbles popping, close, steady, realistic, no music"
+   ],
+   "seeds": [
+    9331,
+    9332
+   ],
+   "gain": 0.5,
+   "label": "water simmering and bubbling softly in small pots, realistic, no music"
+  },
+  {
+   "id": "cg-iron-hiss",
+   "kind": "oneshot",
+   "len": [
+    1,
+    5
+   ],
+   "duration": 10,
+   "tags": [
+    "iron",
+    "hiss",
+    "hot",
+    "steam"
+   ],
+   "prompts": [
+    "a red-hot iron bar hissing and sizzling as it is plunged into water, a short burst of steam hiss then a steady fading sizzle, close, realistic, no music",
+    "hot glowing iron scissors hissing in cold water with a steady steam sizzle, close, realistic, no music"
+   ],
+   "seeds": [
+    9341,
+    9342
+   ],
+   "gain": 0.5,
+   "label": "red-hot iron hissing and sizzling in steam, realistic, no music"
+  },
+  {
+   "id": "cg-cackle",
+   "kind": "oneshot",
+   "len": [
+    0.8,
+    4
+   ],
+   "duration": 10,
+   "tags": [
+    "laugh",
+    "cackle",
+    "old"
+   ],
+   "prompts": [
+    "a dry cracked old man's cackle, a short wheezing sneering laugh, hoarse and thin, close, realistic, no music",
+    "an old man laughing a dry rasping evil chuckle, three short wheezy ha-ha-ha, close, realistic, no music"
+   ],
+   "seeds": [
+    9351,
+    9352
+   ],
+   "gain": 0.5,
+   "label": "a dry old man's wheezing cackle, realistic, no music"
+  },
+  {
+   "id": "cg-iron-ting",
+   "kind": "oneshot",
+   "len": [
+    0.4,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "iron",
+    "ting",
+    "scissors"
+   ],
+   "prompts": [
+    "one tiny cold iron scissors ringing with a short thin metallic ting when flicked with a fingernail, close, dry, quiet, realistic, no music",
+    "a small iron blade struck once, a clear small metallic ring that fades, close, realistic, no music"
+   ],
+   "seeds": [
+    9361,
+    9362
+   ],
+   "gain": 0.5,
+   "label": "one small cold iron ting, realistic, no music"
+  }
+ ],
+ "music": [
+  {
+   "id": "cg-pipetune",
+   "bpm": 96,
+   "bars": 3.6,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "Solo Irish uilleann pipes playing one clear traditional-style jig tune in D Dorian, 6/8, dotted-quarter = 96, mezzo-piano. Chanter with a soft bodhran frame drum keeping the jig beat underneath. Start the tune on the first beat with a plain eight-bar melody of running eighth notes (D5 E5 F5 E5 D5 A4, then a rising answer), repeat the first phrase once at the same pitch. Dry uilleann chanter, light regulators, folk session sound, a little eerie. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics.",
+    "A single uilleann piper plays a simple haunting Irish jig melody in D Dorian, 6/8 at 96, with a quiet bodhran. The same short eight-bar tune is played twice, clearly phrased, steady tempo, from the first beat. Chanter tone, a little drone underneath, Irish folk. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    9101,
+    9102
+   ]
+  },
+  {
+   "id": "cg-m01-low",
+   "bpm": 80,
+   "bars": 2.0,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "Close-recorded low cello and double bass in D Phrygian, ppp. Almost nothing at the start, one slow low bowed D2, then from about 3.0 s a slow swell of dark low strings that grows to mp by 8 s and holds. Unease, cold, a cottage at night. Dry, no melody. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    9111,
+    9112,
+    9113
+   ]
+  },
+  {
+   "id": "cg-m02-fiddle",
+   "bpm": 80,
+   "bars": 1.75,
+   "mood": "calm",
+   "free": true,
+   "prompts": [
+    "Solo acoustic Irish fiddle alone, a slow tired lullaby air in D Dorian, 3/4, quarter = 80, pp to p. Sparse unhurried notes with long rests: D5, F5, E5 held, then A4, G4 quarter, leaving clean space. Gentle, weary, a little sad, still warm. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    9121,
+    9122,
+    9123
+   ]
+  },
+  {
+   "id": "cg-held-note",
+   "bpm": 80,
+   "bars": 0.3333,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "One single held acoustic viola note, A3, bowed softly from 0.3 s, held steady about 4 s and fading out, pp. Cold, lonely, nothing else. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    9131,
+    9132,
+    9133
+   ]
+  },
+  {
+   "id": "cg-m03-build",
+   "bpm": 80,
+   "bars": 2.0,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "Slow rocking 3/4 figure on low cellos, violas and double basses in D Phrygian, a cradle rocking, starting ppp and building in a fast clean crescendo with timpani rolls and high tremolo violins to ff at 4.0 s, orchestra swelling as something unnatural happens. Dry hall. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    9141,
+    9142,
+    9143
+   ]
+  },
+  {
+   "id": "cg-m06-bodhran",
+   "bpm": 66,
+   "bars": 1.1,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "Irish bodhran frame drum alone keeping a slow steady pulse, quarter = 66, one dull deep beat per beat, from the first beat, with low cello and viola long notes in D Phrygian underneath, pp to p, watchful dread. Dry small room, no melody, no pipes. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    9161,
+    9162,
+    9163
+   ]
+  },
+  {
+   "id": "cg-pipe-squeal",
+   "bpm": 80,
+   "bars": 0.3333,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "A uilleann pipe chanter alone, one shrill sour squealing high note over-blown and cracking upward, about 0.8 s, then a clean stop and silence. Chanter only, drones off, regulators off, startling and wrong. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    9171,
+    9172,
+    9173
+   ]
+  },
+  {
+   "id": "cg-pipe-note",
+   "bpm": 80,
+   "bars": 0.3333,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "A single soft D5 note on a uilleann pipe chanter, played from 0.3 s, held about 0.8 s with a clean cut off, pp, then silence. Chanter only, drones off, regulators off. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    9181,
+    9182,
+    9183
+   ]
+  },
+  {
+   "id": "cg-fiddle-hope",
+   "bpm": 80,
+   "bars": 0.6667,
+   "mood": "warm",
+   "free": true,
+   "prompts": [
+    "Solo acoustic Irish fiddle, 3/4, quarter = 80, D major, p. A light hopeful lilting melody, bright and relieved, with a gentle first note played against open D4: D5 eighth, E5 eighth, F-sharp5 quarter, A5 quarter, then B4 eighth, A4 eighth, D5 half note. Plain, warm, steady, nothing else. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    9191,
+    9192,
+    9193
+   ]
+  },
+  {
+   "id": "cg-fiddle-note",
+   "bpm": 80,
+   "bars": 0.3333,
+   "mood": "warm",
+   "free": true,
+   "prompts": [
+    "A single high note on a solo acoustic Irish fiddle, D6, played softly from 0.3 s, held about 3 s with gentle vibrato and fading, pp. Lonely, tender, nothing else. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    9201,
+    9202,
+    9203
+   ]
+  },
+  {
+   "id": "cg-m10-chord",
+   "bpm": 80,
+   "bars": 0.6667,
+   "mood": "horror",
+   "free": true,
+   "prompts": [
+    "One single held orchestral chord, D minor with a flat second, played by low strings and low brass together, from the first beat at mp, swelling very slightly and held steady about 5 s, tense, dark, no melody, no drums. Recorded live orchestra. No synth, no drone, no pad, no hum, no beeps, no voices. Recorded acoustic orchestra, close mics, dry small room, no electronics."
+   ],
+   "seeds": [
+    9211,
+    9212,
+    9213
+   ]
+  }
+ ]
+}

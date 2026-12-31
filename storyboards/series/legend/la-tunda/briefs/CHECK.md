@@ -1,0 +1,17 @@
+stage: design
+# TASK: compose the first eight pictures, the one design check, its fix batch (fresh creative-director, one run)
+You did not make any of this. Read whole: CLIP/briefs/COMMON.md, headers of TL, TW, CAST/tunda-heads, tunda-hands, tunda-leg, tunda, tunda-roots, tunda-kids, tunda-family, LIB/legend-tunda-mangrove, -landing, -kitchen (headers only); DESIGN.md 1, 4, 8; SHOT-SPEC.md rules + the eight shots.
+## 1. The common stage: LIB/legend-tunda-scene.mjs (the three shot composers after you import it; its header is all they read)
+What every shot shares, once: layer order (set.back, ground, mid, people back to front, front, light), contact shadows, sun spots on people that match the set's light (cheap: clipped shapes, never a veil on a face), one warm sun rim, helpers that place a person from TW.VIEWS through cam (`put("nilo", view, cam, { pose, head, st })` with head + body joined, look targets given as a SCREEN POINT (`lookAt: [x, y]`), blink / breath / head-follows-eyes built in), a keyed-motion helper (`track(t, v0, [t1, v1, frames, overshoot], ...)`), camera shake, and the whole **I1 group** (`feedGroup(cam, state)`: Mama kneeling + Nilo + chin hand, shrimp hand, hair hand on the head's real points; used by shots 2, 8, 36). LIB/legend-dg-scene.mjs and storyboards/series/legend/doppelganger/shared.mjs show working patterns: copy ideas, don't import.
+Known: Nilo in CLOSE / HANDS needs `tall: 4.0`; Mama's kneel head sits at [602, 537]; PULL: move Luz right; LETGO: shrimp after `front`.
+## 2. Compose eight frames with it (LIB/legend-tunda-scene-proof.mjs): shot 1 (t 0), 2 (three hands), 5 (FACE), 13, 20 (the letting go), 23 (wreath n 9), 28 (roots), 34 (kitchen, third hand with the shrimp). 1080x1920 rendered at 540 px, one montage 4x2, <= 1200 px: sheets/scene-1.jpg; 2, 20, 23, 28, 34 beside their keys: sheets/scene-keys-1.jpg.
+## 3. Check: write design/DESIGN-CHECK.md: first line `DESIGN: PASS` or `DESIGN: FIX <n>`, at most 12 items, each BLOCKING or LATER, file + the change. Judge as the producer will: beside the keys, at phone size. Weird-looking limbs, hands, necks, feet come first; then what pulls below the key; then readability in one second.
+The director's own findings (add yours):
+a. ROOTS (28): far too small and frontal. Key-I7: she towers over us, seen from below, face at the top, the skirt a huge bell across the whole width, thick legs coming down and FORWARD past the children, star feet as big as a child, two lifted. Legs in front bigger than legs behind.
+b. WREATH (23): 30 % closer than the key; her face a third of the frame's width; the skirt may run out of the frame. The nine hands must read as nine at 360 px.
+c. Mama's smile in 3/4 (K1's own note): more styled, a bit smirking; key-I1's is wide, soft, all love. Same corners on both sides.
+d. The third arm in 34 and 36: is it read as "one too many" within half a second?
+e. Weight: a frame over 700 KB is too heavy; find what is wasted.
+f. The mud and water behind people: calm enough? the people the brightest and clearest thing?
+## 4. Fix the BLOCKING items yourself in one batch, in whatever lib file they sit (all owners have finished). Signatures and named points stay. Render the two sheets once more (scene-2.jpg, scene-keys-2.jpg), look once, correct what is plainly off, stop.
+Commit your files by path. Report: at most 12 lines: verdict, what is still below the key, what the composers must know.

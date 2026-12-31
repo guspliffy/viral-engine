@@ -1,0 +1,184 @@
+{
+ "_about": "Count the brothers (Lobizon, Argentina), folklore recipe A, v2 24 Dec 2026, LOCKED 24 Dec 10:25 Berlin. N the usual storyteller, C Nico (8), T Mateo (13), B Bruno (20), M Mama.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "C": {
+   "cast": "boy"
+  },
+  "T": {
+   "cast": "teen-boy",
+   "style": "a thirteen year old boy, just woken up, weak and sleepy, natural clear full voice"
+  },
+  "B": {
+   "cast": "father",
+   "pitch": 1.5
+  },
+  "M": {
+   "cast": "mother"
+  }
+ },
+ "say": {
+  "L08": "Sick again, Mah-tay-oh? Every Saturday.",
+  "L24": "One. Two. Three, four, five, six... seven. Mah-tay-oh."
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Every Friday, they lock him in.",
+   "low, close, plain"
+  ],
+  [
+   "L02",
+   "C",
+   "Lock it twice.",
+   ""
+  ],
+  [
+   "L03",
+   "N",
+   "Because he's the seventh son. And the seventh son becomes the wolf.",
+   "serious, clear"
+  ],
+  [
+   "L04",
+   "N",
+   "In the morning, the lock is still shut.",
+   "quiet, puzzled"
+  ],
+  [
+   "L05",
+   "N",
+   "And the sheep are dead.",
+   "dark, plain"
+  ],
+  [
+   "L06",
+   "C",
+   "How did I get out?",
+   ""
+  ],
+  [
+   "L07",
+   "N",
+   "The wolf knows no one. And in the morning, it remembers nothing.",
+   "dark, slow"
+  ],
+  [
+   "L08",
+   "M",
+   "Sick again, Mateo? Every Saturday.",
+   ""
+  ],
+  [
+   "L09",
+   "T",
+   "I'm cold, Mama.",
+   ""
+  ],
+  [
+   "L10",
+   "C",
+   "Mama, who is that for?",
+   ""
+  ],
+  [
+   "L11",
+   "M",
+   "He came before all of you.",
+   ""
+  ],
+  [
+   "L12",
+   "N",
+   "Next Friday, the men went out to guard the sheep.",
+   "calm"
+  ],
+  [
+   "L13",
+   "B",
+   "I don't believe in wolves. I'm staying with you.",
+   ""
+  ],
+  [
+   "L14",
+   "C",
+   "If I change, you have to run.",
+   ""
+  ],
+  [
+   "L15",
+   "B",
+   "Then I'll run.",
+   ""
+  ],
+  [
+   "L16",
+   "N",
+   "Eleven. Half past. Midnight.",
+   "tense, three separate beats"
+  ],
+  [
+   "L17",
+   "B",
+   "You snore. That's all you do.",
+   ""
+  ],
+  [
+   "L18",
+   "C",
+   "I'm not the wolf?",
+   ""
+  ],
+  [
+   "L19",
+   "N",
+   "Then they heard it. It came from the house.",
+   "sudden, tense"
+  ],
+  [
+   "L20",
+   "N",
+   "That door only locks from the inside.",
+   "dark, heavy"
+  ],
+  [
+   "L21",
+   "M",
+   "Stay outside, my loves.",
+   ""
+  ],
+  [
+   "L22",
+   "C",
+   "Mama! But I'm the seventh!",
+   ""
+  ],
+  [
+   "L23",
+   "M",
+   "There were eight of you.",
+   ""
+  ],
+  [
+   "L24",
+   "C",
+   "One. Two. Three, four, five, six... seven. Mateo.",
+   ""
+  ],
+  [
+   "L25",
+   "N",
+   "That night, not one sheep died.",
+   "very calm, dark"
+  ],
+  [
+   "L26",
+   "T",
+   "Mama? Why is the door locked?",
+   ""
+  ]
+ ]
+}

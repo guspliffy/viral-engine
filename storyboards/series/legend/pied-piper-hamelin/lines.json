@@ -1,0 +1,192 @@
+{
+ "_about": "The Pied Piper, the real legend, text locked by Jonny 30 Dec 2026 12:47 Berlin. Order = order in this list. Fourth field empty on purpose: style text spoils the voice. L = Lena, 7. P = Papa, the mayor. R = the piper, warm and polite. K = neighbour boy, 6. 'Later, Lena. I'm counting.' and the last line 'Later, Papa.' must have the same tune in the voice: friendly, absent, no hurry.",
+ "shot_of_line": {
+  "L01": 1,
+  "L02": 2,
+  "L03": 3,
+  "L04": 4,
+  "L05": 5,
+  "L06": 6,
+  "L07": 6,
+  "L08": 7,
+  "L09": 7,
+  "L10": 8,
+  "L11": 9,
+  "L12": 10,
+  "L13": 11,
+  "L14": 12,
+  "L15": 13,
+  "L16": 14,
+  "L17": 14,
+  "L18": 15,
+  "L19": 15,
+  "L20": 16,
+  "L21": 17,
+  "L22": 18,
+  "L23": 19,
+  "L24": 20
+ },
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "L": {
+   "cast": "girl"
+  },
+  "P": {
+   "cast": "father"
+  },
+  "R": {
+   "cast": "deep-monster"
+  },
+  "K": {
+   "cast": "little-boy"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "L",
+   "Hold my hand, Papa! He's pulling me!",
+   ""
+  ],
+  [
+   "L02",
+   "N",
+   "But Papa couldn't close his fingers. No grown-up in town could move.",
+   ""
+  ],
+  [
+   "L03",
+   "N",
+   "When the Pied Piper plays, parents turn to wood. And children dance.",
+   ""
+  ],
+  [
+   "L04",
+   "L",
+   "He can't take me if you hold me, Papa. You just have to hold me!",
+   ""
+  ],
+  [
+   "L05",
+   "N",
+   "The piper had drowned every rat in town, for a thousand coins. Papa was the mayor. He paid him one.",
+   ""
+  ],
+  [
+   "L06",
+   "L",
+   "Papa, will you hold my hand?",
+   ""
+  ],
+  [
+   "L07",
+   "P",
+   "Later, Lena. I'm counting.",
+   ""
+  ],
+  [
+   "L08",
+   "L",
+   "Pay him, Papa! Please!",
+   ""
+  ],
+  [
+   "L09",
+   "N",
+   "He'd have given everything now. But he couldn't open his mouth.",
+   ""
+  ],
+  [
+   "L10",
+   "K",
+   "Come on, Lena! My mama's calling us!",
+   ""
+  ],
+  [
+   "L11",
+   "L",
+   "It sounds like you, Papa. Only nicer.",
+   ""
+  ],
+  [
+   "L12",
+   "L",
+   "I'll tie my ribbon to your fingers. Now you're holding me.",
+   ""
+  ],
+  [
+   "L13",
+   "N",
+   "The ribbon held. A hundred and twenty-nine children danced past them. Then the music stopped.",
+   ""
+  ],
+  [
+   "L14",
+   "L",
+   "Is it over, Papa?",
+   ""
+  ],
+  [
+   "L15",
+   "N",
+   "The piper had counted them. One was missing.",
+   ""
+  ],
+  [
+   "L16",
+   "L",
+   "You can't have me. Papa's holding me.",
+   ""
+  ],
+  [
+   "L17",
+   "R",
+   "Is he?",
+   ""
+  ],
+  [
+   "L18",
+   "N",
+   "And then Papa's little finger moved.",
+   ""
+  ],
+  [
+   "L19",
+   "L",
+   "Papa! You can do it!",
+   ""
+  ],
+  [
+   "L20",
+   "R",
+   "I brought your coin back.",
+   ""
+  ],
+  [
+   "L21",
+   "N",
+   "And Papa's hand did what it always did. It closed around the coin.",
+   ""
+  ],
+  [
+   "L22",
+   "N",
+   "The hill at Hamelin opened for a hundred and thirty children. And only then could Papa run.",
+   ""
+  ],
+  [
+   "L23",
+   "P",
+   "Lena! Take my hand!",
+   ""
+  ],
+  [
+   "L24",
+   "L",
+   "Later, Papa.",
+   ""
+  ]
+ ]
+}

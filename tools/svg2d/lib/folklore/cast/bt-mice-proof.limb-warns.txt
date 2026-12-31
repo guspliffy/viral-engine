@@ -1,0 +1,4 @@
+# Mio of ice = a girl of 11, 5.7 of her own heads tall, own body (not on the movement base); the gate's limits are those of a 7-head adult
+intended * ARM_SHORT * a child's arms in a padded jacket: they reach the hem, as on key I8
+intended roar ARM_SHORT * the arm lies bent on the chest, its shoulder is behind the scarf (key I7)
+intended chase LEG_POP * legs come down like posts, a stamp every 0.5 s; path checked on mice-motion.jpg, no knee flip

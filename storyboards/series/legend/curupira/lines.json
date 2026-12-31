@@ -1,0 +1,181 @@
+{
+ "_about": "The footprints (Curupira, Brazil), 24 Dec 2026, v2, LOCKED 10:27 Berlin. N the usual storyteller, H the hunter, C the creature in H's voice (same cast on purpose), G Nina (~6), G2 the creature in Nina's voice (same cast on purpose).",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "H": {
+   "cast": "father"
+  },
+  "C": {
+   "cast": "father"
+  },
+  "G": {
+   "cast": "little-girl"
+  },
+  "G2": {
+   "cast": "little-girl"
+  }
+ },
+ "say": {
+  "L02": "The Koo-roo-PEE-rah. Its feet are on backwards."
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "If its footprints lead away from you, run.",
+   "low, close, a warning"
+  ],
+  [
+   "L02",
+   "N",
+   "The Curupira. Its feet are on backwards.",
+   ""
+  ],
+  [
+   "L03",
+   "N",
+   "It once gave him a gun that never misses.",
+   ""
+  ],
+  [
+   "L04",
+   "H",
+   "I'll only take what I need.",
+   ""
+  ],
+  [
+   "L05",
+   "C",
+   "Only... what I need.",
+   "the hunter's voice, a bit too slow and too low"
+  ],
+  [
+   "L06",
+   "N",
+   "One shot. One dinner.",
+   ""
+  ],
+  [
+   "L07",
+   "H",
+   "Nina! Come and see!",
+   ""
+  ],
+  [
+   "L08",
+   "C",
+   "Nina... come and see.",
+   "nearly right"
+  ],
+  [
+   "L09",
+   "N",
+   "One was enough. But it was so easy.",
+   ""
+  ],
+  [
+   "L10",
+   "G",
+   "Papa! Wait for me!",
+   ""
+  ],
+  [
+   "L11",
+   "N",
+   "That night, the forest went quiet.",
+   ""
+  ],
+  [
+   "L12",
+   "N",
+   "The footprints pointed left. So he ran right. Straight to it.",
+   ""
+  ],
+  [
+   "L13",
+   "N",
+   "New ones. Leading away from him. He felt safe.",
+   ""
+  ],
+  [
+   "L14",
+   "N",
+   "But he had a gun that never misses.",
+   ""
+  ],
+  [
+   "L15",
+   "G2",
+   "Papa...? Wait for me.",
+   "weak, very close"
+  ],
+  [
+   "L16",
+   "H",
+   "Nina? Nina!",
+   ""
+  ],
+  [
+   "L17",
+   "N",
+   "Nobody was there. For the first time, the gun had missed.",
+   ""
+  ],
+  [
+   "L18",
+   "N",
+   "And the toes show where it came from.",
+   ""
+  ],
+  [
+   "L19",
+   "N",
+   "It came from his house.",
+   ""
+  ],
+  [
+   "L20",
+   "G",
+   "Papa? You're all wet.",
+   ""
+  ],
+  [
+   "L21",
+   "N",
+   "He threw the gun back into the trees. And the rain washed the footprints away.",
+   ""
+  ],
+  [
+   "L22",
+   "C",
+   "Nina. Come and see.",
+   "exactly the hunter's voice, soft"
+  ],
+  [
+   "L23",
+   "N",
+   "In the morning, her bed was empty.",
+   ""
+  ],
+  [
+   "L24",
+   "N",
+   "Small footprints, leading away. And right beside them, long ones, leading to the door.",
+   ""
+  ],
+  [
+   "L25",
+   "N",
+   "It took only what it needed.",
+   ""
+  ],
+  [
+   "L26",
+   "G2",
+   "Papa! Wait for me!",
+   "happy, far away, the same take as L10"
+  ]
+ ]
+}

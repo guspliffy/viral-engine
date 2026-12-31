@@ -1,0 +1,31 @@
+# Was it like this?, part A (composer SA, 24 Dec 2026). Every line looked at at 290 px in the film's own frame.
+intended 4a ARM_POP shiro.L  the rip: his bare arm flies free of her fist in 3 frames, 60 px is the jerk itself
+intended 4a HAND_POP shiro.L  the same jerk
+intended 4b ARM_POP shiro.L  running away, a full arm swing in 0.27 s
+intended 4b HAND_POP shiro.L  running arm swing
+intended 4b HAND_POP shiro.R  running arm swing with the lantern
+intended 4b LEG_POP shiro.L  running step, small figure
+intended 4b FOOT_UP shiro.R  running, the foot rolls off
+intended 5a ARM_POP shiro.L  he runs at us at k 330, one arm swing in 0.28 s
+intended 5a ARM_POP shiro.R  the same run, lantern arm
+intended 5a HAND_POP shiro.L  the same run
+intended 5a HAND_POP shiro.R  the same run, lantern hand
+intended 5a LEG_POP shiro.L  running step, the feet are below the frame edge
+intended 5a LEG_POP shiro.R  running step, the feet are below the frame edge
+intended 5b ARM_POP shiro.L  running arm swing seen from behind
+intended 5b ARM_POP shiro.R  running arm swing with the lantern
+intended 5b HAND_POP shiro.L  running arm swing
+intended 5b HAND_POP shiro.R  running arm swing with the lantern
+intended 5b LEG_POP shiro.L  a fast running step toward the stall, seen from behind
+intended 5b LEG_POP shiro.R  a fast running step toward the stall, seen from behind
+intended 5b FOOT_UP shiro.L  running, the foot rolls off
+intended 5b FOOT_UP shiro.R  running, the foot rolls off
+intended 2 LEG_POP shiro.R  stumbling back, the feet are below the frame edge
+intended 25 ARM_RATIO haru.L  one moment of the reach to his sleeve, the arm comes toward us, one outline with the hand
+intended 25 ARM_POP shiro.L  he runs out of the picture to the right in 0.5 s
+intended 25 ARM_POP shiro.R  he runs out of the picture to the right in 0.5 s
+intended 25 LEG_POP shiro.L  running out, below the frame edge
+intended 25 LEG_POP shiro.R  running out, below the frame edge
+intended 29b ARM_RATIO haru.R  traced off the painting: the upper arm is inside the wide sleeve
+intended 30a FOOT_UP haru.L  sits with her back to us, the feet are below the frame edge
+intended 30a FOOT_UP shiro.L  sits with his back to us, the feet are below the frame edge

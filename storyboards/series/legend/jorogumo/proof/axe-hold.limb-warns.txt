@@ -1,0 +1,2 @@
+intended strike ARM_POP tomas.L the blow of the stock A.strike (hand overhead -> forward in 6 f, README/ACTIONS: ARM_POP / PROP_POP at the blow is that move's own); the axe follows the hand exactly
+intended strike HAND_POP tomas.L the same 6 f blow (stock A.strike), prop stays pinned to the grip (holdProp)

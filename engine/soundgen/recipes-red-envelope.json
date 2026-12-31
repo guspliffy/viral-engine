@@ -1,0 +1,385 @@
+{
+ "_note": "The Red Envelope (22 Dec 2026): own score in sections (used by red-envelope-mix.mjs) + real paper, ring and temple drum sounds.",
+ "sfx": [
+  {
+   "id": "re-paper-slide",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    1.4
+   ],
+   "duration": 8,
+   "tags": [
+    "paper"
+   ],
+   "prompts": [
+    "a stiff sheet of thick paper sliding slowly over a wooden floor, dry scratchy paper rustle, close, quiet room, no music",
+    "thick dry craft paper dragged a short way across wooden boards, papery scrape, close recording, no voice"
+   ],
+   "seeds": [
+    1101,
+    1102
+   ],
+   "gain": 0.5,
+   "label": "a sheet of thick paper sliding over a wooden floor"
+  },
+  {
+   "id": "re-paper-fold",
+   "kind": "split",
+   "len": [
+    0.25,
+    0.8
+   ],
+   "duration": 8,
+   "tags": [
+    "paper",
+    "fold"
+   ],
+   "prompts": [
+    "crisp thick paper being folded and unfolded sharply, one snap at a time with gaps between, close, dry, no music",
+    "single crisp unfolding snaps of a big stiff sheet of paper, silence between them, close recording"
+   ],
+   "seeds": [
+    1103,
+    1104
+   ],
+   "gain": 0.5,
+   "label": "a stiff sheet of paper snapping open"
+  },
+  {
+   "id": "re-paper-rustle",
+   "kind": "split",
+   "len": [
+    0.4,
+    1.2
+   ],
+   "duration": 8,
+   "tags": [
+    "paper",
+    "rustle"
+   ],
+   "prompts": [
+    "a short dry rustle of tissue paper and stiff paper, delicate, close, with silence between, no music",
+    "dry paper flowers rustling once, delicate crisp crinkle, very close, quiet room"
+   ],
+   "seeds": [
+    1105,
+    1106
+   ],
+   "gain": 0.5,
+   "label": "a short dry paper rustle"
+  },
+  {
+   "id": "re-paper-tear",
+   "kind": "split",
+   "len": [
+    0.3,
+    0.8
+   ],
+   "duration": 8,
+   "tags": [
+    "paper",
+    "tear"
+   ],
+   "prompts": [
+    "a thick sheet of paper torn a very short way, one slow small rip, close, dry, silence after, no music",
+    "one short careful tear in stiff handmade paper, close recording, quiet"
+   ],
+   "seeds": [
+    1107,
+    1108
+   ],
+   "gain": 0.5,
+   "label": "a short rip in thick paper"
+  },
+  {
+   "id": "re-paper-crumple",
+   "kind": "oneshot",
+   "len": [
+    0.8,
+    2.2
+   ],
+   "duration": 8,
+   "tags": [
+    "paper",
+    "crumple"
+   ],
+   "prompts": [
+    "a letter crumpled slowly in a fist and then smoothed out again, crisp paper crumple, close, quiet room, no music",
+    "one sheet of thick paper being crumpled up slowly by hand, close, dry"
+   ],
+   "seeds": [
+    1109,
+    1110
+   ],
+   "gain": 0.5,
+   "label": "a sheet of paper crumpled in a fist"
+  },
+  {
+   "id": "re-paper-burn",
+   "kind": "oneshot",
+   "len": [
+    2.5,
+    5.0
+   ],
+   "duration": 8,
+   "tags": [
+    "paper",
+    "fire"
+   ],
+   "prompts": [
+    "paper burning close by, dry crackling flames eating thin paper and bamboo sticks, small roar, no music",
+    "a big paper figure catches fire, fast crackling flames, thin bamboo popping, close, no voice"
+   ],
+   "seeds": [
+    1111,
+    1112
+   ],
+   "gain": 0.5,
+   "label": "paper and thin bamboo burning"
+  },
+  {
+   "id": "re-ring-floor",
+   "kind": "oneshot",
+   "len": [
+    1.2,
+    3.0
+   ],
+   "duration": 8,
+   "tags": [
+    "ring",
+    "metal",
+    "coin"
+   ],
+   "prompts": [
+    "a small gold ring dropped on wooden floorboards, two tiny bounces, then it spins on its edge faster and faster and lies still, close, quiet room, no music",
+    "a metal ring falls on a wooden floor, rolls and spins like a coin until it stops, close recording"
+   ],
+   "seeds": [
+    1113,
+    1114
+   ],
+   "gain": 0.5,
+   "label": "a small metal ring falling and spinning on a wooden floor"
+  },
+  {
+   "id": "re-ring-tik",
+   "kind": "split",
+   "len": [
+    0.15,
+    0.5
+   ],
+   "duration": 8,
+   "tags": [
+    "ring",
+    "metal"
+   ],
+   "prompts": [
+    "one tiny soft metallic tick of a thin gold ring touching a fingernail, very close, dry, with silence between, no music",
+    "a small gold ring set down gently once on wood, tiny clear tick, close"
+   ],
+   "seeds": [
+    1115,
+    1116
+   ],
+   "gain": 0.5,
+   "label": "a tiny tick of a gold ring"
+  },
+  {
+   "id": "re-temple-drum",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    3.5
+   ],
+   "duration": 8,
+   "tags": [
+    "drum",
+    "temple",
+    "hit"
+   ],
+   "prompts": [
+    "one single hit on a big old Chinese temple barrel drum, deep skin sound, wooden shell, natural decay in a courtyard, no music",
+    "a single slow deep strike on a large wooden temple drum, round low boom, then silence"
+   ],
+   "seeds": [
+    1117,
+    1118
+   ],
+   "gain": 0.5,
+   "label": "one deep temple drum hit"
+  }
+ ],
+ "music": [
+  {
+   "id": "re-open",
+   "bpm": 60,
+   "bars": 3,
+   "free": true,
+   "mood": "dread",
+   "prompts": [
+    "One deep temple drum hit, then a close solo erhu in the low register, slow sliding uneasy notes over quiet low bowed strings, a lantern street at night, ghost story, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong.",
+    "Solo erhu, low, wavering slowly between two notes, a single soft deep barrel drum, low cello long bows, someone is standing behind you, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong."
+   ],
+   "seeds": [
+    1001,
+    1002
+   ],
+   "gain": 0.5,
+   "label": "One deep temple drum hit"
+  },
+  {
+   "id": "re-joy",
+   "bpm": 60,
+   "bars": 3,
+   "free": true,
+   "mood": "dread",
+   "prompts": [
+    "A bamboo dizi flute plays a tender hopeful folk melody a little too sweet, sparse guzheng plucks, a low string underneath that does not fit, a joyful family with a sad secret. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong.",
+    "Gentle bamboo flute and guzheng, festive but slow, slightly wrong, one low cello note held under it, uneasy celebration. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong."
+   ],
+   "seeds": [
+    1003,
+    1004
+   ],
+   "gain": 0.5,
+   "label": "A bamboo dizi flute plays a tender hopeful folk melody a little too sweet"
+  },
+  {
+   "id": "re-warn",
+   "bpm": 60,
+   "bars": 3,
+   "free": true,
+   "mood": "dread",
+   "prompts": [
+    "Sparse low bowed cello, single guzheng plucks with silence between, a serious warning told quietly, slow erhu slide at the end, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong.",
+    "Very sparse, low strings and a wooden block, a slow warning, tension held back, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong."
+   ],
+   "seeds": [
+    1005,
+    1006
+   ],
+   "gain": 0.5,
+   "label": "Sparse low bowed cello"
+  },
+  {
+   "id": "re-warm",
+   "bpm": 60,
+   "bars": 3,
+   "free": true,
+   "mood": "calm",
+   "prompts": [
+    "Warm tender solo erhu love melody in D major with soft bamboo flute and gentle guzheng, two young lovers in a small lamplit room, intimate, sincere. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong.",
+    "A warm close erhu plays a simple loving melody in D major over soft plucked guzheng, a marriage proposal, tender, happy. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong."
+   ],
+   "seeds": [
+    1007,
+    1008
+   ],
+   "gain": 0.5,
+   "label": "Warm tender solo erhu love melody in D major with soft bamboo flute and gentle guzheng"
+  },
+  {
+   "id": "re-unfold",
+   "bpm": 60,
+   "bars": 3,
+   "free": true,
+   "mood": "dread",
+   "prompts": [
+    "Low strings rise step by step, each step answered by one deep temple drum hit, erhu tremolo climbing higher, something huge unfolds behind you, dread, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong.",
+    "Slow stepwise rising tremolo strings with four single deep drum hits, erhu glissando upwards, growing horror, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong."
+   ],
+   "seeds": [
+    1009,
+    1010
+   ],
+   "gain": 0.5,
+   "label": "Low strings rise step by step"
+  },
+  {
+   "id": "re-dread",
+   "bpm": 60,
+   "bars": 4,
+   "free": true,
+   "mood": "dread",
+   "prompts": [
+    "A slow deep drum like a heartbeat under dark low cello and bass tremolo, erhu scraping softly, cold fear in a small room, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong.",
+    "Dark low bowed strings, slow barrel drum pulse, tense pipa tremolo far away, dread, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong."
+   ],
+   "seeds": [
+    1011,
+    1012
+   ],
+   "gain": 0.5,
+   "label": "A slow deep drum like a heartbeat under dark low cello and bass tremolo"
+  },
+  {
+   "id": "re-offer",
+   "bpm": 60,
+   "bars": 3,
+   "free": true,
+   "mood": "sad",
+   "prompts": [
+    "One lonely solo erhu, long crying notes with silence between them, a sad surrender, a proposal without love, bare, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong.",
+    "Bare sorrowful solo erhu, very slow, single notes, grief and pity, almost no accompaniment, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong."
+   ],
+   "seeds": [
+    1013,
+    1014
+   ],
+   "gain": 0.5,
+   "label": "One lonely solo erhu"
+  },
+  {
+   "id": "re-lead",
+   "bpm": 60,
+   "bars": 3,
+   "free": true,
+   "mood": "dread",
+   "prompts": [
+    "Low strings walk slowly downwards, a soft temple drum on every step, an erhu calls after someone who is being led away, tension rising, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong.",
+    "Slow procession drum, low cello, erhu line rising in alarm, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong."
+   ],
+   "seeds": [
+    1015,
+    1016
+   ],
+   "gain": 0.5,
+   "label": "Low strings walk slowly downwards"
+  },
+  {
+   "id": "re-fire",
+   "bpm": 60,
+   "bars": 2.5,
+   "free": true,
+   "mood": "dread",
+   "prompts": [
+    "Full force: fast bowed strings, pipa tremolo, fast temple drums, erhu crying high, a fire, a rescue, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong.",
+    "Urgent swirling strings, rolling barrel drums, shrieking erhu, everything burns, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong."
+   ],
+   "seeds": [
+    1017,
+    1018
+   ],
+   "gain": 0.5,
+   "label": "Full force: fast bowed strings"
+  },
+  {
+   "id": "re-end",
+   "bpm": 60,
+   "bars": 3.5,
+   "free": true,
+   "mood": "sad",
+   "prompts": [
+    "Very quiet: one warm long erhu note of relief, a soft low string, then the harmony slowly turns cold and uneasy and stays open, D minor. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong.",
+    "After a fire: a single tender erhu line, very bare, then one low wrong note underneath that grows, unresolved. Acoustic Taiwanese folk film score, close recording, 60 BPM, no vocals, no humming, no synth, no gong."
+   ],
+   "seeds": [
+    1019,
+    1020
+   ],
+   "gain": 0.5,
+   "label": "Very quiet: one warm long erhu note of relief"
+  }
+ ]
+}

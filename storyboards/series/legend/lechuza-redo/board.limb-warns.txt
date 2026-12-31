@@ -1,0 +1,56 @@
+intended * ARM_SHORT nico.L a baby's arm: 1.2 of his own big head, typed off the keys
+intended * ARM_SHORT nico.R a baby's arm: 1.2 of his own big head, typed off the keys
+intended S03a ARM_POP gma she runs in in 5 frames and slams the leaves, as the spec asks
+intended S03a HAND_POP gma she runs in in 5 frames and slams the leaves, as the spec asks
+intended S03a LEG_POP gma.legL the same run in, her feet are hidden behind the cradle
+intended S03a LEG_POP gma.legR the same run in, her feet are hidden behind the cradle
+intended S03b ARM_POP gma.R her fist shoots in from the corner to the bolt
+intended S03b HAND_EDGE gma.R first frame of the entry from the lower corner
+intended S03b HAND_POP gma.R her fist shoots in from the corner to the bolt
+intended S03c ARM_RATIO nico.L crawls toward us, the forearm points at the camera
+intended S03c ARM_RATIO nico.R crawls toward us, the forearm points at the camera
+intended S05a ARM_POP gma her hand comes down hard on Luz's hands in 5 frames
+intended S05a ARM_RATIO gma her upper arm is under the shawl, only the forearm shows
+intended S05a HAND_POP gma her hand comes down hard on Luz's hands in 5 frames
+intended S05b ARM_RATIO gma her upper arm is under the shawl, the hand is cupped at Luz's ear
+intended S05b HAND_IN_FACE gma the cupped hand hides her whispering mouth, as the spec asks
+intended S05c ARM_RATIO nico.R from behind, his upper arm is hidden by his own shirt
+intended S05c ELBOW_UP nico.L first frame of the crawl, the shoulder dips below the elbow
+intended S05c HAND_EDGE gma her hand rests on Luz's back, dark and from behind
+intended S07a ARM_POP luz.L the leap through the door, arms flung out
+intended S07a ARM_POP luz.R the leap through the door, arms flung out
+intended S07a HAND_POP luz.L the leap through the door, arms flung out
+intended S09a ARM_RATIO gma forearms point at the camera (fists before the chest), the shawl hides the shoulder
+intended S09b LEG_POP owl.L the claw is torn off the roof
+intended S10c ARM_POP luz.L she runs into the frame from below
+intended S10c ARM_POP luz.R she runs into the frame from below
+intended S10c HAND_EDGE luz.L her first frames rise over the bottom edge, the arms follow in 2 frames
+intended S10c HAND_EDGE luz.R her first frames rise over the bottom edge, the arms follow in 2 frames
+intended S10c HAND_POP luz.L she runs into the frame from below
+intended S10c HAND_POP luz.R she runs into the frame from below
+intended S10c LEG_POP luz.Lf out of frame, she runs in
+intended S10c LEG_POP luz.Rf out of frame, she runs in
+intended S10d ARM_POP luz.L slides in on her knees from the right (0.35 s); folds the blanket open in 0.5 s
+intended S10d ARM_POP luz.R slides in on her knees from the right (0.35 s); folds the blanket open in 0.5 s
+intended S10d HAND_EDGE luz.R first frame of the slide, she comes from the right edge
+intended S10d HAND_POP luz.L slides in on her knees from the right (0.35 s); folds the blanket open in 0.5 s
+intended S10d HAND_POP luz.R slides in on her knees from the right (0.35 s); folds the blanket open in 0.5 s
+intended S10d WRIST_BEND luz.L last 0.05 s only: the forearm points at the camera, so its drawn direction flips; the picture is the same as at 45.1 s, which passes
+intended S10d WRIST_BEND luz.R last 0.05 s only: the forearm points at the camera, so its drawn direction flips; the picture is the same as at 45.1 s, which passes
+intended S11 LEG_POP owl.L she falls into the yard in 7 frames
+intended S11 LEG_POP owl.R she falls into the yard in 7 frames
+intended S12b ARM_RATIO gma forearms point at the camera (fists before the chest), the shawl hides the shoulder
+intended S14a ARM_POP luz.*   she runs into the frame and falls against the wing in 0.3 s, body and arms travel together
+intended S14a HAND_POP luz.*   the same run into the frame, the hand travels with her body
+intended S14b HAND_EDGE luz.*   very close shot, the palm lies flat on the feathers, the arm is cut by the lower frame edge
+intended S15a ARM_RATIO gma*   tiny far figure, the shawl hides the upper arm
+intended S15a ARM_RATIO luz.*   both arms are inside the wing, the forearm is hidden by the mask
+intended S15a HAND_IN_FACE gma*   Grandma stands far behind, Luz's head is in front of her hands
+intended S15a WRIST_BEND luz.*   one frame, flat palms on the feathers just before the arms go in
+intended S15c ARM_POP nico.*   he is carried in her arms while she falls back in 0.4 s
+intended S15c HAND_POP nico.*   he is carried in her arms while she falls back in 0.4 s
+intended S15c LEG_POP nico.*   he is carried in her arms while she falls back in 0.4 s
+intended S18a ARM_RATIO gma*   tiny far figure from the front, the forearms point at the camera
+intended S18b ARM_RATIO gma*   tiny far figure from the front, the forearms point at the camera
+intended S19b ARM_RATIO gma*   front view, forearms come forward to the cord, the shawl covers the upper arm
+intended S20 ARM_RATIO gma her arms are folded round Nico, the upper arms are under the shawl

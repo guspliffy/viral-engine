@@ -1,0 +1,10 @@
+# FA: LIB/legend-re-scene-lane.mjs (shots 1-10). You own only this file.
+1. BLOCKING, 8 (19.7-22.4): the whole gold ring sits outside on his fist in front of the mother: it looks as if he shows it, and the reveal in 10B is spent. `ringR: 0`; only a gold sliver between two fingers (about 30 x 12 px) with one glint of 0.7 s on "ring"; her eyes stay on his face.
+2. 9 end (26.65-27.25): he tips sideways like a cardboard cutout. Head balanced over the shoulders, turn the shoulders to the exit first, then two steps out (body rises and sinks 14 px per step), about 0.7 s.
+3. 5B + 6A (10.1-14.9): Mei is washed out (brown hair, orange dress). Draw her after the light and dim with a warm rim only: hair as dark as in 6B, dress as red as in shot 1.
+4. 5B: her glove must be held out to us, open, palm up; the father stands 0.3 hh further out so it is free.
+5. 6B (14.9-17.4): her head floats over the bowl with a bare neck stub. Use the bust (`MEI.bride("stand", { left/right: { pose: "none" } })`, same x 600, y 705, k 420) behind the bowl, lace and red dress going down into the flames.
+6. 7 (17.5-19.6): her sleeve reads as a red box. Bring the arm in from higher (`from` about [1240, 1300]), sleeve hangs DOWN from the wrist as in shot 1, dark opening under 40 px; the mother's far hand on her own heart, so that the white glove lies alone on his sleeve.
+7. 3 (5.2-7.5): (a) the lock of hair hangs over the gap it was cut from: move his raised hand and the lock about 120 px away into the clear night sky, so lock and gap stand side by side, same shape, both readable at 360x640; (b) neck and collar stick out left of his jaw like another hand: cover the strip or move the neck 60 px right; (c) his raised forearm looks long: keep it at 1.05 x the upper arm.
+8. 1 (0-2.3): his near forearm / sleeve corner under Mei's cuff has small jagged spikes: one clean curve. Let a piece of his ear show as in key-I1b. This is the first picture of the film: compare with the key at 1080 px width cut in halves.
+9. 6 (14.85): Mei jumps 86 px in 1/12 s at the change A -> B if that is not simply the cut; if it is the cut, leave it.

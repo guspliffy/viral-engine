@@ -1,0 +1,189 @@
+{
+ "_about": "Legend: The Sandman (Germany; E.T.A. Hoffmann's 1816 nanny's tale), H1+E1 (Jonny picked 28 Nov 15:59 Berlin). STUDY-RULES TRIAL (saves+RWJ 28 Nov): first-person grown-up narrator N tells his one night at Oma's. Speakers: N narrator (grown-up boy), K kid (the boy at ten), G Oma, S the Sandman (one whisper). Frame 0 = glowing sand trickling through a keyhole onto a pillow beside closed eyes.",
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious, slow storyteller"
+  },
+  "G": {
+   "ref": "engine/voice/targets/legend-grandma-ref.wav",
+   "style": "an old woman in her eighties, warm but stern, low slightly raspy voice, slow and calm"
+  },
+  "K": {
+   "ref": "engine/voice/targets/legend-kid-ref.wav",
+   "style": "a twelve-year-old boy from a film, natural child actor, clearly a boy, voice not broken yet, curious and quietly worried, speaks clearly with crisp diction",
+   "steps": 25,
+   "cfg": 3.0,
+   "af": "highpass=f=110,equalizer=f=650:t=q:w=1.2:g=-5,treble=g=12:f=2200,equalizer=f=5000:t=q:w=1:g=4",
+   "_af": "ep1 kid EQ, applied up front (wolf video: 7 of its kid takes read MUFFLED)",
+   "gain_db": 3.5
+  },
+  "S": {
+   "ref": "engine/voice/targets/wizard-ref.wav",
+   "style": "a very old man, dry thin whisper, close to the ear, slow and patient"
+  }
+ },
+ "say": {
+  "L03": "They call him dare Sandmann. At nine, you hear him on the stairs.",
+  "L06": "That's a nanny's bedtime story, written down in eighteen sixteen."
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "In Germany, if you feel sand on your eyelids tonight, don't open your eyes.",
+   "low, close, urgent, a warning"
+  ],
+  [
+   "L02",
+   "N",
+   "The old Sandman doesn't bring dreams. He takes eyes.",
+   "slow, cold, dead serious"
+  ],
+  [
+   "L03",
+   "N",
+   "They call him der Sandmann. At nine, you hear him on the stairs.",
+   "hushed, mysterious"
+  ],
+  [
+   "L04",
+   "N",
+   "He comes to children who won't sleep. Sand in their eyes, until the eyes jump out.",
+   ""
+  ],
+  [
+   "L05",
+   "N",
+   "Into his sack, up to the moon, for his children with crooked owl beaks.",
+   "eerie, slow"
+  ],
+  [
+   "L06",
+   "N",
+   "That's a nanny's bedtime story, written down in 1816.",
+   "matter of fact"
+  ],
+  [
+   "L07",
+   "N",
+   "One way to survive: keep your eyes shut until the sand stops.",
+   "slow, grave"
+  ],
+  [
+   "L08",
+   "N",
+   "When I was ten, at my Oma's, I wanted to see him.",
+   "warmer, a memory"
+  ],
+  [
+   "L09",
+   "K",
+   "Is the Sandman real?",
+   "curious, a little cheeky, clear and bright"
+  ],
+  [
+   "L10",
+   "G",
+   "Real enough. When the sand comes, eyes shut. Whatever you hear.",
+   "low, stern, slow"
+  ],
+  [
+   "L11",
+   "N",
+   "I kept that rule for about a minute.",
+   "dry, a little guilty"
+  ],
+  [
+   "L12",
+   "N",
+   "Nine o'clock. Steps on the stairs.",
+   "tense, slow"
+  ],
+  [
+   "L13",
+   "N",
+   "Then sand, hissing under the door.",
+   "whisper, tense"
+  ],
+  [
+   "L14",
+   "K",
+   "Just one look.",
+   "tiny whisper, curious and scared"
+  ],
+  [
+   "L15",
+   "N",
+   "A tall grey man. And a sack that moved.",
+   "slow, frightened"
+  ],
+  [
+   "L16",
+   "K",
+   "Okay, I'm not brave. I just couldn't move.",
+   "honest, small, a little embarrassed"
+  ],
+  [
+   "L17",
+   "N",
+   "Eyes shut. The steps went away.",
+   "tense, then relief"
+  ],
+  [
+   "L18",
+   "N",
+   "I thought it was over.",
+   "relieved, quiet"
+  ],
+  [
+   "L19",
+   "N",
+   "Until the sack thumped down, right next to my bed.",
+   "slow, dread"
+  ],
+  [
+   "L20",
+   "N",
+   "Sand on my eyelids. A cold thumb, pulling them open.",
+   "whisper, terror"
+  ],
+  [
+   "L21",
+   "S",
+   "Just one look.",
+   "a dry old man's whisper, very close to the ear, slow"
+  ],
+  [
+   "L22",
+   "G",
+   "Eyes shut, child!",
+   "shouting from the next room, sharp"
+  ],
+  [
+   "L23",
+   "N",
+   "I didn't open them.",
+   "tight, determined"
+  ],
+  [
+   "L24",
+   "N",
+   "In the morning: sand on my pillow, and two dents in the blanket where something knelt.",
+   "quiet, uneasy"
+  ],
+  [
+   "L25",
+   "N",
+   "I'm grown up now. Every morning, there's still sand in my eyes.",
+   "calm, uneasy"
+  ],
+  [
+   "L26",
+   "N",
+   "And tonight, at nine, I heard heavy steps on my stairs.",
+   "quiet, final, chilling"
+  ]
+ ],
+ "captions": {}
+}

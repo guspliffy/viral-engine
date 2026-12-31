@@ -1,0 +1,24 @@
+intended S10 ARM_POP kuchi.R unmask wrist on the design timing (FIX-1 p1d Sol 7 smooths the grip; pop stays on the drop)
+intended S10 HAND_POP kuchi.R unmask fingertip on the design timing
+intended S20 HAND_IN_FACE kuchi.R fingertip on her own mask (touch kuchi)
+intended S23 CROSS girl.L back-view run: the midline is measured from behind
+intended S23 CROSS girl.R back-view run: the midline is measured from behind
+intended S25 CROSS girl.L back-view run from behind (yaw 180)
+intended S25 CROSS girl.R back-view run from behind (yaw 180)
+intended S03 HAND_EDGE kuchi the mitten arm enters from the frame edge
+intended S04 HAND_EDGE girl.R the glove reach enters from the frame edge
+intended S04 HAND_EDGE woman the glove reach enters from the frame edge
+intended S32 HAND_EDGE girl the hand enters from the frame edge
+intended S32 HAND_POP girl the hand enters from the frame edge
+intended S16 ARM_POP girl.R run, 61 px (limit 60)
+intended S20 ARM_POP kuchi.L the lunge onto the glass: camera push k 440->515 in 0.26 s (director ramp)
+intended S20 LEG_POP kuchi.L the lunge onto the glass: camera push (director ramp)
+intended S20 LEG_POP kuchi.R the lunge onto the glass: camera push (director ramp)
+intended S24 ARM_POP pinch the pinch hand swipes out/in between picks (>= 5 frames each way)
+intended S24 HAND_POP pinch the pinch hand swipes out/in between picks (>= 5 frames each way)
+intended S24 HAND_EDGE pinch the pinch hand leaves through the top edge
+intended S26 ARM_POP gran.R the reach is already moving at the cut (first frame)
+intended S27 ARM_POP gran.R the reach is already moving at the cut (first frame)
+intended S16 HAND_IN_FACE kuchi.R one frame at the cut: the girl runs in front of her reaching hand
+intended S34 FOOT_SLIDE gran.L camera push on a world-fixed foot (no foot motion in the pose)
+intended S34 FOOT_SLIDE gran.R camera push on a world-fixed foot (no foot motion in the pose)

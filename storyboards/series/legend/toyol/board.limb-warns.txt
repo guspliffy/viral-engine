@@ -1,0 +1,33 @@
+# The director looked at each of these enlarged (300 px) and at 12 frames a second, 23 Dec 2026.
+intended * ELBOW_UP toy.armR it crouches like an insect: elbows above the shoulders are the design (key monster v2b)
+intended * ELBOW_UP toy.armL it crouches like an insect: elbows above the shoulders are the design (key monster v2b)
+intended S06 LEG_POP toy.legL the knee shoots out of the jar; the ankle is still inside, not seen
+intended S15 LEG_POP toy.legR folds itself up in 0.6 s, one continuous fold in the strip
+intended S21 CROSS toy.L the tapping hand goes to the other foot
+intended S21 WRIST_BEND toy.R this hand holds the blanket up, the wrist lies behind the cloth
+intended S07a ARM_RATIO adi.R arm bent toward us, foreshortened, reads as a lifted boy
+intended S07a ARM_RATIO adi.L arm bent toward us, foreshortened
+intended S07a ARM_RATIO mom.L she lifts him, forearm behind his back
+intended S07a ARM_RATIO mom.R she lifts him, forearm behind his back
+intended S12 ARM_RATIO mom.R forearms point at us, hands in each other
+intended S12 ARM_RATIO adi.L forearms point at us, hands in each other
+intended S13 ARM_RATIO adi.R sleeps on his arm, 1.37 against 1.33
+intended S15 ELBOW_UP adi.L he lies over the jar, the arm goes round it
+intended S16 ARM_RATIO adi.L arm reaches away over the lid
+intended S16 ARM_POP adi.L quick grab for the stone, 5 px over the limit, clean in the strip
+intended S16 HAND_POP adi.L the same quick grab
+intended S16 WRIST_BEND adi.L the hand lies flat on the stone
+intended S22b ARM_SHORT adi.R upper arm hangs toward us, foreshortened
+intended S22b ARM_SHORT adi.L upper arm hangs toward us, foreshortened
+intended S22b ARM_RATIO adi.R fist at his chest, forearm toward us
+intended S22b ARM_RATIO adi.L fist at his chest, forearm toward us
+intended S22b ARM_POP adi.R he snatches at the tearing bag in two frames, a reflex
+intended S22b HAND_POP adi.R he snatches at the tearing bag in two frames, a reflex
+intended S24a HAND_SIZE adi.L 0.45, on the limit, a child's hand
+intended S24c HAND_SIZE adi.L 0.45, on the limit, a child's hand
+intended S24c HAND_SIZE adi.R 0.45, on the limit, a child's hand
+intended S24c ARM_RATIO adi.R one frame before the cut, leaning on his hand
+intended S25a ARM_RATIO mom.R first frame, she lets the jar go, forearm toward the water
+intended S25a ARM_SHORT adi.R first frame, his arm is behind hers
+intended S32b ARM_POP adi.R he pulls the cloth off, fast and in one arc
+intended S32b HAND_POP adi.R he pulls the cloth off, fast and in one arc

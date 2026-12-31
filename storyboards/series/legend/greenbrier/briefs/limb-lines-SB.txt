@@ -1,0 +1,20 @@
+intended S17 ARM_RATIO clara.R  forearm comes toward us, hand under her chin
+intended S17 * mother.L  arm bent in front of her chest with the brush, small fist round the handle; quick way back up between two strokes
+intended S18 ARM_RATIO clara.*  both arms up, forearms toward us, hands hold the head
+intended S18 * mother.L  same brush arm as in 17
+intended S19 ARM_RATIO mother.R  hanging, seen from behind, foreshortened
+intended S19 * mother.L  reaches away from us, then sinks in an arc; hand turns with the fall
+intended S21 ARM_SHORT mother.L  reaches away from us to the stool
+intended S21 ARM_RATIO mother.R  hanging, seen from behind, foreshortened
+intended S21 WRIST_BEND mother.L  her hand is at her own collar
+intended S21 FOOT_UP mother.L  feet are below the frame
+intended S22 * mother.*  close-up arms come in from the frame edges
+intended S23 * mother.*  close-up arms, sleeves leave the frame; the hands let go and leave
+intended S24 ARM_RATIO mother.R  hanging, seen from behind, foreshortened
+intended S25 * mother.*  the planned catch: both hands shoot in from the edges
+intended S28 ARM_RATIO *  arms bent toward us, hands folded, hat held
+intended S28 ARM_SHORT *  raised arm seen from behind; mourner in the background
+intended S28 HAND_IN_FACE guest4.L  he stands far behind the mother, hidden by her head
+intended S30 * girl.*  both hands at her own throat, foreshortened
+intended S31 ARM_RATIO husband.L  arm lies under the blanket
+intended S32 * husband.L  comes out from under the blanket, planned lunge

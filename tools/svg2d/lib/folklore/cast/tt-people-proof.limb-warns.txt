@@ -1,0 +1,8 @@
+intended * ARM_SHORT * the puppet proportions of the key crop-girls (cuff at the hip pocket), the same arm on everybody
+intended hug LEG_SHORT * legs of the key's length, she stands on her toes (1.94 against 2.0)
+intended hall FOOT_BACK gran.* she sits on her heels, the soles lie behind her
+intended run * * a sprint at 3.2 steps a second, front view, smooth curve
+intended runSide * * a sprint at 3.2 steps a second, smooth curve, planted foot checked in the strip
+intended point * mika.near* the mitten comes up fast on purpose, k 680, 0.45 s, eased
+intended across * mika.far* the hand carries the scarf round her neck, eased, slower in the film
+intended wipe * mika.near* quick wipe of a tear in 0.4 s, the pose is blended point by point

@@ -1,0 +1,10 @@
+intended S26 ARM_SHORT mei*  paper puppet: short stiff sleeve arm as on the bride sheet
+intended S26 CUFF_GAP mei*  bamboo forearm and bangle show between sleeve and glove (bride sheet)
+intended S29 ARM_SHORT mei*  her arm is folded to his hand, the sleeve lies over both
+intended S29 CUFF_GAP mei*  bamboo forearm and bangle show between sleeve and glove (bride sheet)
+intended S30 ARM_POP lin.near  the throw of the lamp, a fast swing in the last 0.3 s
+intended S30 HAND_POP lin.near  the throw of the lamp, a fast swing in the last 0.3 s
+intended S31 ARM_SHORT *  the mother's raised arm is bent (1.8 hh); Mei's paper arm is folded to his wrist
+intended S31 CUFF_GAP mei*  bamboo forearm and bangle show between sleeve and glove (bride sheet)
+intended S32 ARM_SHORT *  the mother's raised arm is bent (1.8 hh); Mei's paper arm is folded to his wrist
+intended S32 CUFF_GAP mei*  bamboo forearm and bangle show between sleeve and glove (bride sheet)

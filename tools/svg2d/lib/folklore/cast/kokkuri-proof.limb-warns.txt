@@ -1,0 +1,5 @@
+# Kokkuri (C1). Looked at on sheets/c1-motion.jpg (12 fps) and out/c1/t6.jpg
+intended hush ARM_POP kokkuri.hush  the arm comes up from below the frame and lays one finger across its teeth in half a second (shot spec .6 to 1.1 s)
+intended hush HAND_POP kokkuri.hush  the same move, seen at the fingertip
+intended hush HAND_EDGE kokkuri.hush  first frame of the same move: the hand rises over the lower edge, its arm follows
+intended * NO_LEGS *  it has no legs anybody ever sees: neck and body come out of the smoke hole

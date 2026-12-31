@@ -1,0 +1,2496 @@
+{
+ "made": "K3 builder A, 10 Dec 2026 (viewTable of legend-kuchi-world.mjs)",
+ "units": "px on 1080x1920; cm in ANCHORS",
+ "notReproduced": [],
+ "compare": [
+  {
+   "view": "A-SIDE",
+   "anchor": "she1Feet",
+   "design": [
+    300,
+    null
+   ],
+   "here": [
+    295,
+    1847
+   ],
+   "d": [
+    -5,
+    null
+   ],
+   "k": 4.8,
+   "within10pct": true
+  },
+  {
+   "view": "A-SIDE",
+   "anchor": "mask1",
+   "design": [
+    680,
+    1338
+   ],
+   "here": [
+    680,
+    1338
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 4.66,
+   "within10pct": true
+  },
+  {
+   "view": "A-SIDE",
+   "anchor": "girl1Feet",
+   "design": [
+    828,
+    1847
+   ],
+   "here": [
+    828,
+    1847
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 4.8,
+   "within10pct": true
+  },
+  {
+   "view": "A-SIDE",
+   "anchor": "girl1Head",
+   "design": [
+    828,
+    1244
+   ],
+   "here": [
+    818,
+    1244
+   ],
+   "d": [
+    -10,
+    0
+   ],
+   "k": 4.63,
+   "within10pct": true
+  },
+  {
+   "view": "A-SIDE",
+   "anchor": "lampL1",
+   "design": [
+    674,
+    115
+   ],
+   "here": [
+    674,
+    115
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 3.35,
+   "within10pct": true
+  },
+  {
+   "view": "A-MASK",
+   "anchor": "mask2",
+   "design": [
+    540,
+    965
+   ],
+   "here": [
+    540,
+    965
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 21.59,
+   "within10pct": true
+  },
+  {
+   "view": "A-GIRL",
+   "anchor": "face3",
+   "design": [
+    540,
+    1129
+   ],
+   "here": [
+    540,
+    1129
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 20.88,
+   "within10pct": true
+  },
+  {
+   "view": "A-RUN",
+   "anchor": "girl5Feet",
+   "design": [
+    379,
+    1449
+   ],
+   "here": [
+    379,
+    1449
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 2.4,
+   "within10pct": true
+  },
+  {
+   "view": "A-RUN",
+   "anchor": "girl5Head",
+   "design": [
+    379,
+    1152
+   ],
+   "here": [
+    381,
+    1152
+   ],
+   "d": [
+    2,
+    0
+   ],
+   "k": 2.36,
+   "within10pct": true
+  },
+  {
+   "view": "A-RUN",
+   "anchor": "she5Feet",
+   "design": [
+    581,
+    1415
+   ],
+   "here": [
+    580,
+    1415
+   ],
+   "d": [
+    -1,
+    0
+   ],
+   "k": 1.64,
+   "within10pct": true
+  },
+  {
+   "view": "A-TRACK",
+   "anchor": "girl6Feet",
+   "design": [
+    540,
+    1449
+   ],
+   "here": [
+    540,
+    1449
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 3.61,
+   "within10pct": true
+  },
+  {
+   "view": "A-TRACK",
+   "anchor": "girl6Head",
+   "design": [
+    540,
+    999
+   ],
+   "here": [
+    540,
+    999
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 3.57,
+   "within10pct": true
+  },
+  {
+   "view": "A-BACK",
+   "anchor": "girl7Head",
+   "design": [
+    818,
+    1110
+   ],
+   "here": [
+    818,
+    1110
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 14.63,
+   "within10pct": true
+  },
+  {
+   "view": "A-BACK",
+   "anchor": "she7Mask",
+   "design": [
+    517,
+    934
+   ],
+   "here": [
+    517,
+    941
+   ],
+   "d": [
+    0,
+    7
+   ],
+   "k": 0.75,
+   "within10pct": true
+  },
+  {
+   "view": "A-BACK",
+   "anchor": "lampL4",
+   "design": [
+    464,
+    738
+   ],
+   "here": [
+    464,
+    738
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 0.75,
+   "within10pct": true
+  },
+  {
+   "view": "A-FRONT",
+   "anchor": "mask8",
+   "design": [
+    360,
+    900
+   ],
+   "here": [
+    360,
+    900
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 18,
+   "within10pct": true
+  },
+  {
+   "view": "A-FRONT",
+   "anchor": "face8",
+   "design": [
+    810,
+    936
+   ],
+   "here": [
+    810,
+    936
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 18,
+   "within10pct": true
+  },
+  {
+   "view": "A-WALL",
+   "anchor": "girl9Feet",
+   "design": [
+    540,
+    1102
+   ],
+   "here": [
+    540,
+    1102
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 4.51,
+   "within10pct": true
+  },
+  {
+   "view": "A-WALL",
+   "anchor": "girl9Head",
+   "design": [
+    540,
+    647
+   ],
+   "here": [
+    540,
+    556
+   ],
+   "d": [
+    0,
+    -91
+   ],
+   "k": 7.75,
+   "within10pct": true
+  },
+  {
+   "view": "A-TALL",
+   "anchor": "she10Head",
+   "design": [
+    540,
+    972
+   ],
+   "here": [
+    540,
+    972
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 6.89,
+   "within10pct": true
+  },
+  {
+   "view": "A-TALL",
+   "anchor": "she10Hip",
+   "design": [
+    540,
+    1747
+   ],
+   "here": [
+    540,
+    1806
+   ],
+   "d": [
+    0,
+    59
+   ],
+   "k": 11.87,
+   "within10pct": true
+  },
+  {
+   "view": "A-TALL",
+   "anchor": "lampL3",
+   "design": [
+    540,
+    0
+   ],
+   "here": [
+    540,
+    -45
+   ],
+   "d": [
+    0,
+    -45
+   ],
+   "k": 4.16,
+   "within10pct": true
+  },
+  {
+   "view": "A-SHADOW",
+   "anchor": "girl16Feet",
+   "design": [
+    757,
+    981
+   ],
+   "here": [
+    757,
+    981
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 4.35,
+   "within10pct": true
+  },
+  {
+   "view": "A-SHADOW",
+   "anchor": "she16Feet",
+   "design": [
+    657,
+    900
+   ],
+   "here": [
+    657,
+    900
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 2.34,
+   "within10pct": true
+  },
+  {
+   "view": "A-SHADOW",
+   "anchor": "she16Head",
+   "design": [
+    657,
+    441
+   ],
+   "here": [
+    664,
+    407
+   ],
+   "d": [
+    7,
+    -34
+   ],
+   "k": 2.48,
+   "within10pct": true
+  },
+  {
+   "view": "P-OUT",
+   "anchor": "boxBase",
+   "design": [
+    466,
+    1499
+   ],
+   "here": [
+    465,
+    1493
+   ],
+   "d": [
+    -1,
+    -6
+   ],
+   "k": 3.95,
+   "within10pct": true
+  },
+  {
+   "view": "P-OUT",
+   "anchor": "boxTop",
+   "design": [
+    466,
+    641
+   ],
+   "here": [
+    465,
+    644
+   ],
+   "d": [
+    -1,
+    3
+   ],
+   "k": 3.95,
+   "within10pct": true
+  },
+  {
+   "view": "P-OUT",
+   "anchor": "girlBoxHead",
+   "design": [
+    506,
+    1052
+   ],
+   "here": [
+    504,
+    1051
+   ],
+   "d": [
+    -2,
+    -1
+   ],
+   "k": 3.95,
+   "within10pct": true
+  },
+  {
+   "view": "P-OUT",
+   "anchor": "she17Feet",
+   "design": [
+    373,
+    1180
+   ],
+   "here": [
+    372,
+    1180
+   ],
+   "d": [
+    -1,
+    0
+   ],
+   "k": 1.63,
+   "within10pct": true
+  },
+  {
+   "view": "P-OUT",
+   "anchor": "she17Head",
+   "design": [
+    373,
+    877
+   ],
+   "here": [
+    372,
+    856
+   ],
+   "d": [
+    -1,
+    -21
+   ],
+   "k": 1.63,
+   "within10pct": true
+  },
+  {
+   "view": "P-GLASS",
+   "anchor": "grin20",
+   "design": [
+    542,
+    765
+   ],
+   "here": [
+    542,
+    765
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 14.96,
+   "within10pct": true
+  },
+  {
+   "view": "P-THROW",
+   "anchor": "boxDoorBase",
+   "design": [
+    580,
+    1291
+   ],
+   "here": [
+    580,
+    1291
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 2.42,
+   "within10pct": true
+  },
+  {
+   "view": "P-THROW",
+   "anchor": "boxDoorTop",
+   "design": [
+    580,
+    770
+   ],
+   "here": [
+    580,
+    770
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 2.42,
+   "within10pct": true
+  },
+  {
+   "view": "C-KNEEL",
+   "anchor": "she22Feet",
+   "design": [
+    579,
+    1216
+   ],
+   "here": [
+    578,
+    1216
+   ],
+   "d": [
+    -1,
+    0
+   ],
+   "k": 3.68,
+   "within10pct": true
+  },
+  {
+   "view": "C-KNEEL",
+   "anchor": "she22Head",
+   "design": [
+    579,
+    696
+   ],
+   "here": [
+    579,
+    700
+   ],
+   "d": [
+    0,
+    4
+   ],
+   "k": 3.74,
+   "within10pct": true
+  },
+  {
+   "view": "C-KNEEL",
+   "anchor": "boxTop",
+   "design": [
+    224,
+    706
+   ],
+   "here": [
+    224,
+    706
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 1.59,
+   "within10pct": true
+  },
+  {
+   "view": "C-KNEEL",
+   "anchor": "girl22Feet",
+   "design": [
+    950,
+    1111
+   ],
+   "here": [
+    950,
+    1111
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 2.37,
+   "within10pct": true
+  },
+  {
+   "view": "C-KNEEL",
+   "anchor": "girl22Head",
+   "design": [
+    950,
+    813
+   ],
+   "here": [
+    954,
+    813
+   ],
+   "d": [
+    4,
+    0
+   ],
+   "k": 2.39,
+   "within10pct": true
+  },
+  {
+   "view": "R-LANE",
+   "anchor": "girl24Feet",
+   "design": [
+    540,
+    1549
+   ],
+   "here": [
+    540,
+    1549
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 4.7,
+   "within10pct": true
+  },
+  {
+   "view": "R-LANE",
+   "anchor": "girl24Head",
+   "design": [
+    540,
+    961
+   ],
+   "here": [
+    540,
+    961
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 4.67,
+   "within10pct": true
+  },
+  {
+   "view": "R-LANE",
+   "anchor": "doorBase",
+   "design": [
+    540,
+    1032
+   ],
+   "here": [
+    540,
+    1034
+   ],
+   "d": [
+    0,
+    2
+   ],
+   "k": 0.41,
+   "within10pct": true
+  },
+  {
+   "view": "R-LANE",
+   "anchor": "doorTop",
+   "design": [
+    540,
+    958
+   ],
+   "here": [
+    540,
+    960
+   ],
+   "d": [
+    0,
+    2
+   ],
+   "k": 0.41,
+   "within10pct": true
+  },
+  {
+   "view": "R-LANE",
+   "anchor": "lampL5",
+   "design": [
+    496,
+    847
+   ],
+   "here": [
+    494,
+    842
+   ],
+   "d": [
+    -2,
+    -5
+   ],
+   "k": 0.46,
+   "within10pct": true
+  },
+  {
+   "view": "H-OUT",
+   "anchor": "frontL",
+   "design": [
+    990,
+    1390
+   ],
+   "here": [
+    990,
+    1390
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 3,
+   "within10pct": true
+  },
+  {
+   "view": "H-OUT",
+   "anchor": "frontR",
+   "design": [
+    90,
+    1390
+   ],
+   "here": [
+    90,
+    1390
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 3,
+   "within10pct": true
+  },
+  {
+   "view": "H-OUT",
+   "anchor": "doorTop",
+   "design": [
+    540,
+    850
+   ],
+   "here": [
+    540,
+    850
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 3,
+   "within10pct": true
+  },
+  {
+   "view": "H-OUT",
+   "anchor": "doorBase",
+   "design": [
+    540,
+    1390
+   ],
+   "here": [
+    540,
+    1390
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 3,
+   "within10pct": true
+  },
+  {
+   "view": "H-DOOR",
+   "anchor": "frontL",
+   "design": [
+    215,
+    1231
+   ],
+   "here": [
+    215,
+    1231
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 2.17,
+   "within10pct": true
+  },
+  {
+   "view": "H-DOOR",
+   "anchor": "frontR",
+   "design": [
+    865,
+    1231
+   ],
+   "here": [
+    865,
+    1231
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 2.17,
+   "within10pct": true
+  },
+  {
+   "view": "H-DOOR",
+   "anchor": "doorTop",
+   "design": [
+    540,
+    841
+   ],
+   "here": [
+    540,
+    841
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 2.17,
+   "within10pct": true
+  },
+  {
+   "view": "H-DOOR",
+   "anchor": "sill",
+   "design": [
+    540,
+    1231
+   ],
+   "here": [
+    540,
+    1231
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 2.17,
+   "within10pct": true
+  },
+  {
+   "view": "H-DOOR",
+   "anchor": "girl26Feet",
+   "design": [
+    540,
+    1299
+   ],
+   "here": [
+    540,
+    1299
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 2.71,
+   "within10pct": true
+  },
+  {
+   "view": "H-DOOR",
+   "anchor": "girl26Head",
+   "design": [
+    540,
+    960
+   ],
+   "here": [
+    540,
+    960
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 2.71,
+   "within10pct": true
+  },
+  {
+   "view": "H-GAP",
+   "anchor": "gap",
+   "design": [
+    540,
+    1076
+   ],
+   "here": [
+    540,
+    1072
+   ],
+   "d": [
+    0,
+    -4
+   ],
+   "k": 15.57,
+   "within10pct": true
+  },
+  {
+   "view": "H-SHADOW",
+   "anchor": "girlDoorHead",
+   "design": [
+    540,
+    960
+   ],
+   "here": [
+    540,
+    960
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 2.64,
+   "within10pct": true
+  },
+  {
+   "view": "C-HANDS",
+   "anchor": "palm",
+   "design": [
+    540,
+    960
+   ],
+   "here": [
+    540,
+    937
+   ],
+   "d": [
+    0,
+    -23
+   ],
+   "k": 16.4,
+   "within10pct": true
+  },
+  {
+   "view": "A-BLADES",
+   "anchor": "mouth12",
+   "design": [
+    540,
+    960
+   ],
+   "here": [
+    540,
+    960
+   ],
+   "d": [
+    0,
+    0
+   ],
+   "k": 24.96,
+   "within10pct": true
+  }
+ ],
+ "views": [
+  {
+   "view": "A-SIDE",
+   "C": [
+    -40,
+    360,
+    125
+   ],
+   "yaw": -90,
+   "pitch": -6,
+   "F": 1750,
+   "cy": 1060,
+   "placeholder": false,
+   "anchors": [
+    [
+     "girl1Feet",
+     828,
+     1847,
+     4.8
+    ],
+    [
+     "girl1Head",
+     818,
+     1244,
+     4.6
+    ],
+    [
+     "she1Feet",
+     295,
+     1847,
+     4.8
+    ],
+    [
+     "mask1",
+     680,
+     1338,
+     4.7
+    ],
+    [
+     "lampL1",
+     674,
+     115,
+     3.4
+    ]
+   ],
+   "moon": null,
+   "line": "A-SIDE     C[-40,360,125] yaw -90 pit -6 F 1750 cy 1060 | girl1Feet 828,1847 k4.8 | girl1Head 818,1244 k4.6 | she1Feet 295,1847 k4.8 | mask1 680,1338 k4.7 | lampL1 674,115 k3.4"
+  },
+  {
+   "view": "A-MASK",
+   "C": [
+    30,
+    -20,
+    100
+   ],
+   "yaw": 180,
+   "pitch": -5,
+   "F": 1300,
+   "cy": 960,
+   "placeholder": false,
+   "anchors": [
+    [
+     "mask2",
+     540,
+     965,
+     21.6
+    ]
+   ],
+   "moon": null,
+   "line": "A-MASK     C[30,-20,100] yaw 180 pit -5 F 1300 cy 960 | mask2 540,965 k21.6"
+  },
+  {
+   "view": "A-GIRL",
+   "C": [
+    -50,
+    -20,
+    118
+   ],
+   "yaw": 0,
+   "pitch": 8,
+   "F": 1500,
+   "cy": 960,
+   "placeholder": false,
+   "anchors": [
+    [
+     "face3",
+     540,
+     1129,
+     20.9
+    ]
+   ],
+   "moon": null,
+   "line": "A-GIRL     C[-50,-20,118] yaw 0 pit 8 F 1500 cy 960 | face3 540,1129 k20.9"
+  },
+  {
+   "view": "A-RUN",
+   "C": [
+    700,
+    60,
+    45
+   ],
+   "yaw": 184,
+   "pitch": -4,
+   "F": 1300,
+   "cy": 1250,
+   "placeholder": false,
+   "anchors": [
+    [
+     "girl5Feet",
+     379,
+     1449,
+     2.4
+    ],
+    [
+     "girl5Head",
+     381,
+     1152,
+     2.4
+    ],
+    [
+     "she5Feet",
+     580,
+     1415,
+     1.6
+    ]
+   ],
+   "moon": null,
+   "line": "A-RUN      C[700,60,45] yaw 184 pit -4 F 1300 cy 1250 | girl5Feet 379,1449 k2.4 | girl5Head 381,1152 k2.4 | she5Feet 580,1415 k1.6"
+  },
+  {
+   "view": "A-TRACK",
+   "C": [
+    3060,
+    420,
+    110
+   ],
+   "yaw": -90,
+   "pitch": -2,
+   "F": 1500,
+   "cy": 1000,
+   "placeholder": false,
+   "anchors": [
+    [
+     "girl6Feet",
+     540,
+     1449,
+     3.6
+    ],
+    [
+     "girl6Head",
+     540,
+     999,
+     3.6
+    ]
+   ],
+   "moon": null,
+   "line": "A-TRACK    C[3060,420,110] yaw -90 pit -2 F 1500 cy 1000 | girl6Feet 540,1449 k3.6 | girl6Head 540,999 k3.6"
+  },
+  {
+   "view": "A-BACK",
+   "C": [
+    4870,
+    -29,
+    120
+   ],
+   "yaw": 0,
+   "pitch": -1,
+   "F": 1900,
+   "cy": 960,
+   "placeholder": false,
+   "anchors": [
+    [
+     "girl7Head",
+     818,
+     1110,
+     14.6
+    ],
+    [
+     "she7Mask",
+     517,
+     941,
+     0.8
+    ],
+    [
+     "lampL4",
+     464,
+     738,
+     0.7
+    ],
+    [
+     "poolL4",
+     464,
+     1083,
+     0.8
+    ]
+   ],
+   "moon": null,
+   "line": "A-BACK     C[4870,-29,120] yaw 0 pit -1 F 1900 cy 960 | girl7Head 818,1110 k14.6 | she7Mask 517,941 k0.8 | lampL4 464,738 k0.7 | poolL4 464,1083 k0.8"
+  },
+  {
+   "view": "A-FRONT",
+   "C": [
+    5035,
+    80,
+    108
+   ],
+   "yaw": -90,
+   "pitch": 0,
+   "F": 1800,
+   "cy": 900,
+   "placeholder": false,
+   "anchors": [
+    [
+     "mask8",
+     360,
+     900,
+     18
+    ],
+    [
+     "face8",
+     810,
+     936,
+     18
+    ]
+   ],
+   "moon": null,
+   "line": "A-FRONT    C[5035,80,108] yaw -90 pit 0 F 1800 cy 900 | mask8 360,900 k18 | face8 810,936 k18"
+  },
+  {
+   "view": "A-WALL",
+   "C": [
+    5000,
+    -40,
+    186
+   ],
+   "yaw": -90,
+   "pitch": 48,
+   "F": 1000,
+   "cy": 960,
+   "placeholder": false,
+   "anchors": [
+    [
+     "girl9Feet",
+     540,
+     1102,
+     4.5
+    ],
+    [
+     "girl9Head",
+     540,
+     556,
+     7.8
+    ]
+   ],
+   "moon": null,
+   "line": "A-WALL     C[5000,-40,186] yaw -90 pit 48 F 1000 cy 960 | girl9Feet 540,1102 k4.5 | girl9Head 540,556 k7.8"
+  },
+  {
+   "view": "A-TALL",
+   "C": [
+    5000,
+    -150,
+    95
+   ],
+   "yaw": 90,
+   "pitch": -38,
+   "F": 1000,
+   "cy": 1100,
+   "placeholder": false,
+   "anchors": [
+    [
+     "she10Head",
+     540,
+     972,
+     6.9
+    ],
+    [
+     "she10Hip",
+     540,
+     1806,
+     11.9
+    ],
+    [
+     "lampL3",
+     540,
+     -45,
+     4.2
+    ]
+   ],
+   "moon": {
+    "x": 727,
+    "y": 1541,
+    "R": 100
+   },
+   "line": "A-TALL     C[5000,-150,95] yaw 90 pit -38 F 1000 cy 1100 | she10Head 540,972 k6.9 | she10Hip 540,1806 k11.9 | lampL3 540,-45 k4.2 | moon 727,1541 R100"
+  },
+  {
+   "view": "A-UNMASK",
+   "C": [
+    5000,
+    -150,
+    95
+   ],
+   "yaw": 90,
+   "pitch": -38,
+   "F": 2000,
+   "cy": 1100,
+   "placeholder": false,
+   "anchors": [
+    [
+     "she10Head",
+     540,
+     845,
+     13.8
+    ]
+   ],
+   "moon": {
+    "x": 914,
+    "y": 1982,
+    "R": 150
+   },
+   "line": "A-UNMASK   C[5000,-150,95] yaw 90 pit -38 F 2000 cy 1100 | she10Head 540,845 k13.8 | moon 914,1982 R150"
+  },
+  {
+   "view": "A-BLADES",
+   "C": [
+    5085,
+    30,
+    106
+   ],
+   "yaw": -135,
+   "pitch": 0,
+   "F": 900,
+   "cy": 960,
+   "placeholder": false,
+   "anchors": [
+    [
+     "mouth12",
+     540,
+     960,
+     25
+    ]
+   ],
+   "moon": null,
+   "line": "A-BLADES   C[5085,30,106] yaw -135 pit 0 F 900 cy 960 | mouth12 540,960 k25"
+  },
+  {
+   "view": "A-TWO",
+   "C": [
+    5030,
+    220,
+    100
+   ],
+   "yaw": -90,
+   "pitch": -4,
+   "F": 1300,
+   "cy": 960,
+   "placeholder": false,
+   "anchors": [
+    [
+     "mask8",
+     513,
+     1007,
+     5.4
+    ],
+    [
+     "face8",
+     648,
+     1018,
+     5.4
+    ]
+   ],
+   "moon": null,
+   "line": "A-TWO      C[5030,220,100] yaw -90 pit -4 F 1300 cy 960 | mask8 513,1007 k5.4 | face8 648,1018 k5.4"
+  },
+  {
+   "view": "A-SHADOW",
+   "C": [
+    6250,
+    60,
+    40
+   ],
+   "yaw": 180,
+   "pitch": 8,
+   "F": 1100,
+   "cy": 960,
+   "placeholder": false,
+   "anchors": [
+    [
+     "girl16Feet",
+     757,
+     981,
+     4.3
+    ],
+    [
+     "she16Feet",
+     657,
+     900,
+     2.3
+    ],
+    [
+     "she16Head",
+     664,
+     407,
+     2.5
+    ]
+   ],
+   "moon": null,
+   "line": "A-SHADOW   C[6250,60,40] yaw 180 pit 8 F 1100 cy 960 | girl16Feet 757,981 k4.3 | she16Feet 657,900 k2.3 | she16Head 664,407 k2.5"
+  },
+  {
+   "view": "P-OUT",
+   "C": [
+    8330,
+    -319,
+    135
+   ],
+   "yaw": 180,
+   "pitch": 0,
+   "F": 1500,
+   "cy": 960,
+   "placeholder": false,
+   "anchors": [
+    [
+     "boxBase",
+     465,
+     1493,
+     3.9
+    ],
+    [
+     "boxTop",
+     465,
+     644,
+     3.9
+    ],
+    [
+     "girlBoxHead",
+     504,
+     1051,
+     3.9
+    ],
+    [
+     "she17Feet",
+     372,
+     1180,
+     1.6
+    ],
+    [
+     "she17Head",
+     372,
+     856,
+     1.6
+    ]
+   ],
+   "moon": null,
+   "line": "P-OUT      C[8330,-319,135] yaw 180 pit 0 F 1500 cy 960 | boxBase 465,1493 k3.9 | boxTop 465,644 k3.9 | girlBoxHead 504,1051 k3.9 | she17Feet 372,1180 k1.6 | she17Head 372,856 k1.6"
+  },
+  {
+   "view": "P-CLOSE",
+   "C": [
+    7950,
+    -340,
+    115
+   ],
+   "yaw": 90,
+   "pitch": 0,
+   "F": 720,
+   "cy": 960,
+   "placeholder": false,
+   "anchors": [
+    [
+     "faceBox",
+     540,
+     960,
+     18
+    ]
+   ],
+   "moon": {
+    "x": 667,
+    "y": 778,
+    "R": 100
+   },
+   "line": "P-CLOSE    C[7950,-340,115] yaw 90 pit 0 F 720 cy 960 | faceBox 540,960 k18 | moon 667,778 R100"
+  },
+  {
+   "view": "P-GLASS",
+   "C": [
+    7985,
+    -290,
+    140
+   ],
+   "yaw": 200,
+   "pitch": 2,
+   "F": 1300,
+   "cy": 960,
+   "placeholder": false,
+   "anchors": [
+    [
+     "grin20",
+     542,
+     765,
+     15
+    ]
+   ],
+   "moon": null,
+   "line": "P-GLASS    C[7985,-290,140] yaw 200 pit 2 F 1300 cy 960 | grin20 542,765 k15"
+  },
+  {
+   "view": "P-THROW",
+   "C": [
+    7700,
+    220,
+    120
+   ],
+   "yaw": -64,
+   "pitch": 0,
+   "F": 1300,
+   "cy": 1000,
+   "placeholder": false,
+   "anchors": [
+    [
+     "boxDoorBase",
+     580,
+     1291,
+     2.4
+    ],
+    [
+     "boxDoorTop",
+     580,
+     770,
+     2.4
+    ]
+   ],
+   "moon": null,
+   "line": "P-THROW    C[7700,220,120] yaw -64 pit 0 F 1300 cy 1000 | boxDoorBase 580,1291 k2.4 | boxDoorTop 580,770 k2.4"
+  },
+  {
+   "view": "C-KNEEL",
+   "C": [
+    7050,
+    60,
+    80
+   ],
+   "yaw": -10,
+   "pitch": 3,
+   "F": 1500,
+   "cy": 1000,
+   "placeholder": false,
+   "anchors": [
+    [
+     "she22Feet",
+     578,
+     1216,
+     3.7
+    ],
+    [
+     "she22Head",
+     579,
+     700,
+     3.7
+    ],
+    [
+     "boxTop",
+     224,
+     706,
+     1.6
+    ],
+    [
+     "girl22Feet",
+     950,
+     1111,
+     2.4
+    ],
+    [
+     "girl22Head",
+     954,
+     813,
+     2.4
+    ]
+   ],
+   "moon": null,
+   "line": "C-KNEEL    C[7050,60,80] yaw -10 pit 3 F 1500 cy 1000 | she22Feet 578,1216 k3.7 | she22Head 579,700 k3.7 | boxTop 224,706 k1.6 | girl22Feet 950,1111 k2.4 | girl22Head 954,813 k2.4"
+  },
+  {
+   "view": "C-HANDS",
+   "C": [
+    7380,
+    40,
+    70
+   ],
+   "yaw": 0,
+   "pitch": 45,
+   "F": 1600,
+   "cy": 960,
+   "placeholder": false,
+   "anchors": [
+    [
+     "palm",
+     540,
+     937,
+     16.4
+    ]
+   ],
+   "moon": null,
+   "line": "C-HANDS    C[7380,40,70] yaw 0 pit 45 F 1600 cy 960 | palm 540,937 k16.4"
+  },
+  {
+   "view": "R-LANE",
+   "C": [
+    7600,
+    1000,
+    120
+   ],
+   "yaw": 90,
+   "pitch": -1,
+   "F": 1400,
+   "cy": 960,
+   "placeholder": false,
+   "anchors": [
+    [
+     "girl24Feet",
+     540,
+     1549,
+     4.7
+    ],
+    [
+     "girl24Head",
+     540,
+     961,
+     4.7
+    ],
+    [
+     "doorBase",
+     540,
+     1034,
+     0.4
+    ],
+    [
+     "doorTop",
+     540,
+     960,
+     0.4
+    ],
+    [
+     "lampL5",
+     494,
+     842,
+     0.5
+    ]
+   ],
+   "moon": {
+    "x": 786,
+    "y": 631,
+    "R": 140
+   },
+   "line": "R-LANE     C[7600,1000,120] yaw 90 pit -1 F 1400 cy 960 | girl24Feet 540,1549 k4.7 | girl24Head 540,961 k4.7 | doorBase 540,1034 k0.4 | doorTop 540,960 k0.4 | lampL5 494,842 k0.5 | moon 786,631 R140"
+  },
+  {
+   "view": "H-OUT",
+   "C": [
+    7600,
+    3900,
+    130
+   ],
+   "yaw": 90,
+   "pitch": 0,
+   "F": 1500,
+   "cy": 1000,
+   "placeholder": false,
+   "anchors": [
+    [
+     "frontL",
+     990,
+     1390,
+     3
+    ],
+    [
+     "frontR",
+     90,
+     1390,
+     3
+    ],
+    [
+     "doorBase",
+     540,
+     1390,
+     3
+    ],
+    [
+     "doorTop",
+     540,
+     850,
+     3
+    ],
+    [
+     "lampL5",
+     -460,
+     -2000,
+     10
+    ]
+   ],
+   "moon": {
+    "x": 804,
+    "y": 620,
+    "R": 150
+   },
+   "line": "H-OUT      C[7600,3900,130] yaw 90 pit 0 F 1500 cy 1000 | frontL 990,1390 k3 | frontR 90,1390 k3 | doorBase 540,1390 k3 | doorTop 540,850 k3 | lampL5 -460,-2000 k10 | moon 804,620 R150"
+  },
+  {
+   "view": "H-DOOR",
+   "C": [
+    7600,
+    5000,
+    125
+   ],
+   "yaw": -90,
+   "pitch": 0,
+   "F": 1300,
+   "cy": 960,
+   "placeholder": false,
+   "anchors": [
+    [
+     "frontL",
+     215,
+     1231,
+     2.2
+    ],
+    [
+     "frontR",
+     865,
+     1231,
+     2.2
+    ],
+    [
+     "doorTop",
+     540,
+     841,
+     2.2
+    ],
+    [
+     "sill",
+     540,
+     1231,
+     2.2
+    ],
+    [
+     "girl26Feet",
+     540,
+     1299,
+     2.7
+    ],
+    [
+     "girl26Head",
+     540,
+     960,
+     2.7
+    ]
+   ],
+   "moon": null,
+   "line": "H-DOOR     C[7600,5000,125] yaw -90 pit 0 F 1300 cy 960 | frontL 215,1231 k2.2 | frontR 865,1231 k2.2 | doorTop 540,841 k2.2 | sill 540,1231 k2.2 | girl26Feet 540,1299 k2.7 | girl26Head 540,960 k2.7"
+  },
+  {
+   "view": "H-WIDE",
+   "C": [
+    7380,
+    5100,
+    150
+   ],
+   "yaw": -70,
+   "pitch": 6,
+   "F": 1000,
+   "cy": 960,
+   "placeholder": false,
+   "anchors": [
+    [
+     "pendant",
+     648,
+     700,
+     2.1
+    ],
+    [
+     "doorBase",
+     496,
+     1057,
+     1.3
+    ]
+   ],
+   "moon": null,
+   "line": "H-WIDE     C[7380,5100,150] yaw -70 pit 6 F 1000 cy 960 | pendant 648,700 k2.1 | doorBase 496,1057 k1.3"
+  },
+  {
+   "view": "H-GAP",
+   "C": [
+    7600,
+    4470,
+    12
+   ],
+   "yaw": -90,
+   "pitch": 5,
+   "F": 1100,
+   "cy": 1000,
+   "placeholder": false,
+   "anchors": [
+    [
+     "gap",
+     540,
+     1072,
+     15.6
+    ]
+   ],
+   "moon": null,
+   "line": "H-GAP      C[7600,4470,12] yaw -90 pit 5 F 1100 cy 1000 | gap 540,1072 k15.6"
+  },
+  {
+   "view": "H-SHADOW",
+   "C": [
+    7600,
+    4900,
+    110
+   ],
+   "yaw": -90,
+   "pitch": 0,
+   "F": 1300,
+   "cy": 960,
+   "placeholder": false,
+   "anchors": [
+    [
+     "paperTop",
+     540,
+     799,
+     2.6
+    ],
+    [
+     "paperBot",
+     540,
+     1181,
+     2.6
+    ],
+    [
+     "girlDoorHead",
+     540,
+     960,
+     2.6
+    ]
+   ],
+   "moon": null,
+   "line": "H-SHADOW   C[7600,4900,110] yaw -90 pit 0 F 1300 cy 960 | paperTop 540,799 k2.6 | paperBot 540,1181 k2.6 | girlDoorHead 540,960 k2.6"
+  },
+  {
+   "view": "H-PHONE",
+   "C": [
+    7650,
+    4620,
+    112
+   ],
+   "yaw": 26.6,
+   "pitch": 0.9,
+   "F": 1704,
+   "cy": 960,
+   "placeholder": true,
+   "anchors": [
+    [
+     "phone",
+     440,
+     1069,
+     11.2
+    ]
+   ],
+   "moon": null,
+   "line": "H-PHONE    C[7650,4620,112] yaw 26.6 pit 0.9 F 1704 cy 960 | phone 440,1069 k11.2"
+  },
+  {
+   "view": "H-GIRL",
+   "C": [
+    7600,
+    4650,
+    105
+   ],
+   "yaw": -90,
+   "pitch": 0,
+   "F": 1905,
+   "cy": 960,
+   "placeholder": true,
+   "anchors": [],
+   "moon": null,
+   "line": "H-GIRL     C[7600,4650,105] yaw -90 pit 0 F 1905 cy 960 | "
+  },
+  {
+   "view": "H-GRAN",
+   "C": [
+    7500,
+    4750,
+    120
+   ],
+   "yaw": -161.6,
+   "pitch": -1.8,
+   "F": 2009,
+   "cy": 960,
+   "placeholder": true,
+   "anchors": [],
+   "moon": null,
+   "line": "H-GRAN     C[7500,4750,120] yaw -161.6 pit -1.8 F 2009 cy 960 | "
+  }
+ ],
+ "anchors3d": {
+  "lampL1": [
+   0,
+   -130,
+   460
+  ],
+  "lampL2": [
+   2500,
+   -130,
+   460
+  ],
+  "lampL3": [
+   5000,
+   -130,
+   460
+  ],
+  "lampL4": [
+   7400,
+   -130,
+   460
+  ],
+  "lampL5": [
+   7700,
+   4050,
+   430
+  ],
+  "poolL4": [
+   7400,
+   -130,
+   0
+  ],
+  "boxTop": [
+   7950,
+   -300,
+   215
+  ],
+  "boxBase": [
+   7950,
+   -300,
+   0
+  ],
+  "boxDoorBase": [
+   7950,
+   -255,
+   0
+  ],
+  "boxDoorTop": [
+   7950,
+   -255,
+   215
+  ],
+  "doorBase": [
+   7600,
+   4400,
+   0
+  ],
+  "doorTop": [
+   7600,
+   4400,
+   180
+  ],
+  "doorMid": [
+   7600,
+   4400,
+   90
+  ],
+  "frontL": [
+   7450,
+   4400,
+   0
+  ],
+  "frontR": [
+   7750,
+   4400,
+   0
+  ],
+  "frontTop": [
+   7600,
+   4400,
+   180
+  ],
+  "sill": [
+   7600,
+   4400,
+   0
+  ],
+  "gap": [
+   7600,
+   4400,
+   1.25
+  ],
+  "paperTop": [
+   7600,
+   4400,
+   172
+  ],
+  "paperBot": [
+   7600,
+   4400,
+   25
+  ],
+  "pendant": [
+   7600,
+   4650,
+   225
+  ],
+  "phone": [
+   7790,
+   4680,
+   100
+  ],
+  "mirror": [
+   -150,
+   -260,
+   250
+  ],
+  "girl1Feet": [
+   20,
+   -20,
+   0
+  ],
+  "girl1Head": [
+   20,
+   -20,
+   125
+  ],
+  "she1Feet": [
+   -91,
+   -20,
+   0
+  ],
+  "mask1": [
+   -10,
+   -20,
+   105
+  ],
+  "mask2": [
+   -30,
+   -20,
+   105
+  ],
+  "face3": [
+   20,
+   -20,
+   100
+  ],
+  "girl5Feet": [
+   150,
+   89,
+   0
+  ],
+  "girl5Head": [
+   150,
+   89,
+   125
+  ],
+  "she5Feet": [
+   -93,
+   -20,
+   0
+  ],
+  "girl6Feet": [
+   3060,
+   0,
+   0
+  ],
+  "girl6Head": [
+   3060,
+   0,
+   125
+  ],
+  "girl7Head": [
+   5000,
+   -10,
+   112
+  ],
+  "she7Mask": [
+   7400,
+   -60,
+   190
+  ],
+  "mask8": [
+   5025,
+   -20,
+   108
+  ],
+  "face8": [
+   5050,
+   -20,
+   106
+  ],
+  "girl9Feet": [
+   5000,
+   -165,
+   0
+  ],
+  "girl9Head": [
+   5000,
+   -165,
+   125
+  ],
+  "she10Head": [
+   5000,
+   -47,
+   199
+  ],
+  "she10Hip": [
+   5000,
+   -47,
+   100
+  ],
+  "mouth12": [
+   5059.5,
+   4.5,
+   106
+  ],
+  "girl16Feet": [
+   6000,
+   10,
+   0
+  ],
+  "she16Feet": [
+   5780,
+   10,
+   0
+  ],
+  "she16Head": [
+   5780,
+   10,
+   199
+  ],
+  "girlBoxHead": [
+   7950,
+   -310,
+   112
+  ],
+  "she17Feet": [
+   7410,
+   -216,
+   0
+  ],
+  "she17Head": [
+   7410,
+   -216,
+   199
+  ],
+  "faceBox": [
+   7950,
+   -300,
+   115
+  ],
+  "grin20": [
+   7903,
+   -320,
+   150
+  ],
+  "she22Feet": [
+   7450,
+   0,
+   0
+  ],
+  "she22Head": [
+   7450,
+   0,
+   139
+  ],
+  "girl22Feet": [
+   7700,
+   121,
+   0
+  ],
+  "girl22Head": [
+   7700,
+   121,
+   125
+  ],
+  "palm": [
+   7450,
+   40,
+   2
+  ],
+  "girl24Feet": [
+   7600,
+   1300,
+   0
+  ],
+  "girl24Head": [
+   7600,
+   1300,
+   125
+  ],
+  "girl26Feet": [
+   7600,
+   4520,
+   0
+  ],
+  "girl26Head": [
+   7600,
+   4520,
+   125
+  ],
+  "girlDoorHead": [
+   7600,
+   4408,
+   110
+  ]
+ },
+ "plan": {
+  "ROAD": {
+   "w": 380,
+   "gutterY": 215,
+   "bendR": 1100,
+   "bendCentre": [
+    0,
+    -1100
+   ],
+   "bendFrom": [
+    -1100,
+    -1100
+   ],
+   "end": [
+    0,
+    0
+   ],
+   "cornerX": [
+    7400,
+    7800
+   ],
+   "blockWallY": -205,
+   "blockWallH": 150
+  },
+  "LAMPS": {
+   "L1": {
+    "pole": [
+     0,
+     -240
+    ],
+    "head": [
+     0,
+     -130,
+     460
+    ],
+    "kind": "bulb"
+   },
+   "L2": {
+    "pole": [
+     2500,
+     -240
+    ],
+    "head": [
+     2500,
+     -130,
+     460
+    ],
+    "kind": "bulb"
+   },
+   "L3": {
+    "pole": [
+     5000,
+     -240
+    ],
+    "head": [
+     5000,
+     -130,
+     460
+    ],
+    "kind": "bulb"
+   },
+   "L4": {
+    "pole": [
+     7400,
+     -240
+    ],
+    "head": [
+     7400,
+     -130,
+     460
+    ],
+    "kind": "bulb"
+   },
+   "L5": {
+    "pole": [
+     7700,
+     4050
+    ],
+    "head": [
+     7700,
+     4050,
+     430
+    ],
+    "kind": "tube"
+   }
+  },
+  "BOX": {
+   "c": [
+    7950,
+    -300
+   ],
+   "size": 90,
+   "h": 215,
+   "doorY": -255,
+   "shelfH": 95,
+   "W_GLASS_FACES": "corner"
+  },
+  "LANE": {
+   "x": 7600,
+   "w": 340,
+   "y0": 190,
+   "y1": 4400
+  },
+  "HOME": {
+   "x": [
+    7200,
+    8400
+   ],
+   "frontY": 4400,
+   "doorX": 7600,
+   "doorW": 300,
+   "doorH": 180,
+   "fixed": 60,
+   "leaf": 90,
+   "gap": 2.5,
+   "ridgeH": 520,
+   "genkanY": [
+    4400,
+    4580
+   ],
+   "stepUp": 35,
+   "pendant": [
+    7600,
+    4650,
+    225
+   ],
+   "phone": [
+    7790,
+    4680
+   ],
+   "phoneCalendarH": 19,
+   "bar": {
+    "size": [
+     6,
+     4,
+     120
+    ],
+    "acrossH": 95
+   }
+  },
+  "PROPS_S1": {
+   "mirror": [
+    -150,
+    -260
+   ],
+   "mirrorD": 60,
+   "mirrorH": 250,
+   "vending": [
+    1200,
+    235
+   ],
+   "dagashi": [
+    2600,
+    3100
+   ],
+   "postBox": [
+    3800,
+    225
+   ],
+   "tricycle": [
+    4300,
+    -230
+   ],
+   "wallX": 5000,
+   "transformer": "on L2"
+  },
+  "CANDY_SCATTER": {
+   "c": [
+    7480,
+    20
+   ],
+   "r": 250,
+   "n": 9,
+   "dt": 0.15
+  },
+  "MOON_AZ": 100,
+  "SPOTS": {
+   "girl1": [
+    20,
+    -20
+   ],
+   "she1": [
+    -91,
+    -20
+   ],
+   "girl5": [
+    150,
+    89
+   ],
+   "she5": [
+    -93,
+    -20
+   ],
+   "girl6y": 0,
+   "girl7": [
+    5000,
+    -10
+   ],
+   "she7": [
+    7400,
+    -60
+   ],
+   "girl8": [
+    5050,
+    -20
+   ],
+   "mask8": [
+    5025,
+    -20
+   ],
+   "girl9": [
+    5000,
+    -165
+   ],
+   "she10": [
+    5000,
+    -47
+   ],
+   "girl16": [
+    6000,
+    10
+   ],
+   "she16": [
+    5780,
+    10
+   ],
+   "she17": [
+    7410,
+    -216
+   ],
+   "girlBox": [
+    7950,
+    -310
+   ],
+   "she22": [
+    7450,
+    0
+   ],
+   "girl22": [
+    7700,
+    121
+   ],
+   "girl24": [
+    7600,
+    1300
+   ],
+   "girl26": [
+    7600,
+    4520
+   ]
+  }
+ }
+}

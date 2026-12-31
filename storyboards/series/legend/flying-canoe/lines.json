@@ -1,0 +1,192 @@
+{
+ "_about": "The flying canoe (La Chasse-galerie, Quebec), 24 Dec 2026, v2, LOCKED 10:42 Berlin. N the usual storyteller, L Louis, A Adele, P old Pierre, T Tom (18), C the canoe. Leon never speaks.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "L": {
+   "cast": "father"
+  },
+  "A": {
+   "cast": "young-woman"
+  },
+  "P": {
+   "cast": "grandpa"
+  },
+  "T": {
+   "cast": "teen-boy"
+  },
+  "C": {
+   "cast": "deep-monster"
+  }
+ },
+ "say": {
+  "L03": "Loo-ee only wants to kiss his girl at midnight.",
+  "L09": "Three knocks. Only Loo-ee knocks like that.",
+  "L17": "Loo-ee! Come back!"
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Say one wrong word, and they all fall.",
+   "low, close, a warning"
+  ],
+  [
+   "L02",
+   "N",
+   "The canoe is listening.",
+   "very close, plain"
+  ],
+  [
+   "L03",
+   "N",
+   "Louis only wants to kiss his girl at midnight.",
+   ""
+  ],
+  [
+   "L04",
+   "N",
+   "An hour ago he was snowed in, far away from her.",
+   ""
+  ],
+  [
+   "L05",
+   "N",
+   "Then a canoe lay outside. No river. No tracks.",
+   ""
+  ],
+  [
+   "L06",
+   "P",
+   "The devil's canoe. It takes you anywhere, for one night.",
+   ""
+  ],
+  [
+   "L07",
+   "P",
+   "But no cross. And nobody says God's name.",
+   ""
+  ],
+  [
+   "L08",
+   "N",
+   "Leon curses all day. With church words.",
+   ""
+  ],
+  [
+   "L09",
+   "N",
+   "Three knocks. Only Louis knocks like that.",
+   ""
+  ],
+  [
+   "L10",
+   "N",
+   "New Year's Eve, midnight. He gets his kiss.",
+   ""
+  ],
+  [
+   "L11",
+   "A",
+   "How did you get here?",
+   ""
+  ],
+  [
+   "L12",
+   "L",
+   "Don't ask.",
+   ""
+  ],
+  [
+   "L13",
+   "N",
+   "So she hides her cross in his coat. To keep him safe.",
+   ""
+  ],
+  [
+   "L14",
+   "N",
+   "Before sunrise they must be back. And everybody watches Leon.",
+   ""
+  ],
+  [
+   "L15",
+   "N",
+   "She follows his tracks. They just stop.",
+   ""
+  ],
+  [
+   "L16",
+   "N",
+   "Every child here knows that canoe. And he has her cross.",
+   ""
+  ],
+  [
+   "L17",
+   "A",
+   "Louis! Come back!",
+   "shouting across a field, full voice"
+  ],
+  [
+   "L18",
+   "P",
+   "Then who?",
+   ""
+  ],
+  [
+   "L19",
+   "N",
+   "He knows at once who put it there. And why.",
+   ""
+  ],
+  [
+   "L20",
+   "T",
+   "Throw it away!",
+   ""
+  ],
+  [
+   "L21",
+   "N",
+   "And the canoe flies calmly again.",
+   ""
+  ],
+  [
+   "L22",
+   "L",
+   "Thank God.",
+   "soft, warm, relieved, smiling"
+  ],
+  [
+   "L23",
+   "C",
+   "What did you say?",
+   "slow, deep, creaking, no anger"
+  ],
+  [
+   "L24",
+   "N",
+   "A year later, on New Year's Eve, she hears paddles.",
+   ""
+  ],
+  [
+   "L25",
+   "A",
+   "Give him back.",
+   "firm, loud, not crying"
+  ],
+  [
+   "L26",
+   "N",
+   "She finds only bark.",
+   ""
+  ],
+  [
+   "L27",
+   "A",
+   "Thank...",
+   "crying and laughing; record \"Thank God, you came back!\" and cut after \"Thank\""
+  ]
+ ]
+}

@@ -1,0 +1,33 @@
+// The Evil Eye: THE BABY, 5 months: head from ee-heads, a long white christening gown, two small arms, bare feet at the hem. Opus 5.6, 30 Dec 2026.
+// ============================== USAGE ==============================
+//   baby({ x, y (middle of the head), k (px per HIS head height; about .74 of Mama's k), roll (the head), ang (way from head to feet, deg, 90 = down, 0 = to the right), len (gown, 2.2), kick 0..1, t, wrap 0..1 (the blanket round him),
+//          armL, armR: [u, v] = where the hand is, in head heights, u across (+ = screen right at ang 90), v along the body from the head's middle | null (rest, he moves them a little), fist, ...all of head(): yaw pitch expr lids eye3 look teeth })
+//   -> { back (hair behind), body, head, arms, svg, at (of the head) + at.hip, at.back, at.feet, at.handL, at.handR }     order: back, body, head, arms (= svg)
+// ===================================================================
+import * as EL from "./legend-ee-look.mjs";
+import { head } from "./folklore/cast/ee-heads.mjs";
+const { M, INK, mix, lerp, clamp, cv, brush, oval, clipTo, fillP, R1, tube } = EL, D = Math.PI / 180;
+const tri = (k) => ({ f: M[k], d: M[k + "S"], l: M[k + "L"] });
+export function baby(o) {
+  const { x, y, k, t = 0 } = o, a = ((o.ang ?? 90) - 90) * D, ca = Math.cos(a), sa = Math.sin(a), T = (u, v) => [x + (u * ca - v * sa) * k, y + (u * sa + v * ca) * k], P = (L) => L.map(([u, v]) => T(u, v)), g = tri("gown"), la = tri("lace"), sk = tri("skBa"), w = Math.max(2.6, .02 * k), L = o.len ?? 2.2, kk = o.kick ?? .3, br = .012 * Math.sin(t * 2.1), ink = (d, f, q = w) => `<path d="${d}" fill="${f}" stroke="${INK}" stroke-width="${R1(q * 2)}" stroke-linejoin="round" paint-order="stroke"/>`;
+  const f1 = .06 * kk * Math.sin(t * 5.1), f2 = .06 * kk * Math.sin(t * 5.1 + 2.2); let b = "";
+  // feet first: they look out under the hem
+  const foot = (u, v, r) => { const F = [[-.1, -.2], [.1, -.2], [.12, .02], [.15, .16], [.05, .26], [-.1, .24], [-.15, .1]].map(([p, q]) => { const c = Math.cos(r), n = Math.sin(r); return T(u + p * c - q * n, v + p * n + q * c); }); return ink(cv(F), sk.f) + brush(P([[u - .06, v + .16], [u + .02, v + .19], [u + .08, v + .15]]), [1, .04 * k, 1], sk.l); };
+  if (o.feet !== false) b += foot(-.17 + f1, L - .02 + f1, .2) + foot(.19 + f2, L - .02 + f2, -.25);
+  // the gown
+  const hem = Array.from({ length: 9 }, (_, i) => { const u = 1 - i / 4; return [u * (.62 + .02 * Math.sin(i * 2)), L - .06 * u * u + (i % 2 ? .035 : -.02) + (u > 0 ? f2 : f1) * .4]; }), G = [[-.2, .4], [.2, .4], [.36 + br, .56], [.42 + br, .86], [.47, 1.25], [.56, 1.7], ...hem, [-.56, 1.7], [-.47, 1.25], [-.42 - br, .86], [-.36 - br, .56]], d = cv(P(G), [0, 1, 6, 14]); let i0 = brush(P([[-.34, .6], [-.38, 1.1], [-.46, 1.7], [-.54, L]]), [.05, .16, .2, .22].map((v) => v * k), g.d, .75);
+  for (const [u0, v0, u1, z] of [[-.14, 1.0, -.24, 1], [.1, .95, .16, 1], [.26, 1.1, .4, .8], [-.02, 1.35, -.02, .7], [-.28, 1.3, -.42, .8]]) i0 += brush(P([[u0, v0], [lerp(u0, u1, .5) + .02, lerp(v0, L, .5)], [u1, L - .06]]), [1, .035 * k * z, .06 * k * z], mix(g.d, g.f, .25), .9); i0 += brush(P([[.2, .7], [.3, 1.2], [.4, 1.8]]), [1, .06 * k, .08 * k], g.l, .9);
+  // tucks and small white flowers sewn on: his feast
+  for (const v of [L - .22, L - .29]) i0 += `<path d="${cv(P([[-.7, v + .02], [-.3, v + .05], [.2, v + .05], [.7, v + .02]])).replace(/Z$/, "").replace(/C[^C]*$/, "")}" fill="none" stroke="${g.d}" stroke-width="${R1(w * .7)}"/>`; for (const u of [-.4, -.2, 0, .2, .4]) for (let j = 0; j < 5; j++) { const h = j / 5 * 6.283, p = T(u + Math.cos(h) * .035, L - .13 + Math.sin(h) * .035); i0 += oval(p[0], p[1], .02 * k, .02 * k, mix(g.d, g.f, .3)); }
+  b += ink(d, g.f) + clipTo(d, i0);
+  if (o.wrap > .02) { const c = tri("lace"), W = P([[-.52, .62], [-.2, .72], [.22, 1.0], [.58, .86], [.66, 1.4], [.6, 1.95], [.3, L + .12], [-.3, L + .14], [-.62, 1.9], [-.66, 1.3]]), dw = cv(W); b += ink(dw, c.f) + clipTo(dw, brush(P([[-.5, .8], [-.52, 1.5], [-.4, 2.1]]), [.1 * k, .22 * k, .2 * k], c.d, .7) + brush(P([[-.4, .74], [.1, 1.2], [.5, 1.9]]), [1, .05 * k, 1], c.d) + brush(P([[-.2, .9], [.16, 1.5], [.3, 2.2]]), [1, .04 * k, 1], c.d) + brush(P([[.3, 1.06], [.44, 1.5], [.42, 2.0]]), [1, .06 * k, 1], c.l)); }
+  // collar of lace
+  const col = Array.from({ length: 11 }, (_, i) => { const u = i / 5 - 1; return [u * .37, .62 + .09 * Math.sqrt(Math.max(0, 1 - u * u)) + (i % 2 ? .025 : 0)]; }); b += ink(cv(P([[.24, .42], [-.24, .42], ...col]), [0, 1]), la.f, w * .8);
+  // arms: soft short sleeves with a small hand that only knows how to grab
+  const at = {}, arm = (S, q) => { const s = S === "L" ? -1 : 1, wv = .05 * (o.move ?? 1), h = q ?? [s * (.52 + wv * Math.sin(t * 2.3 + s)), .98 + wv * Math.cos(t * 1.9 + s * 2)], sh = [s * .33, .64], e = [(sh[0] + h[0]) / 2 + s * .12, (sh[1] + h[1]) / 2 + .06], N = [lerp(e[0], h[0], .62), lerp(e[1], h[1], .62)], hp = T(...h), wr = T(...N); at["hand" + S] = hp; const an = Math.atan2(hp[1] - wr[1], hp[0] - wr[0]), H = (p, r) => [hp[0] + (p * Math.cos(an) - r * Math.sin(an)) * k, hp[1] + (p * Math.sin(an) + r * Math.cos(an)) * k], fi = o.fist ?? 1, hand = fi > .5 ? [[-.13, -.09], [.02, -.13], [.12, -.08], [.14, .04], [.05, .12], [-.12, .1]] : [[-.13, -.08], [0, -.12], [.13, -.15], [.18, -.09], [.2, .0], [.17, .1], [.04, .12], [-.12, .09]];
+    let r = ink(cv(hand.map(([p, q2]) => H(p, q2))), sk.f, w * .9) + (fi > .5 ? [-.04, .03].map((v) => brush([H(.05, v), H(.12, v)], [w * .6, w * .8], mix(sk.d, INK, .4))).join("") : [-.05, .03].map((v) => brush([H(.06, v), H(.18, v * 1.4)], [w * .6, w * .7], mix(sk.d, INK, .4))).join("")) + ink(cv([[-.06, s * -.1], [.06, s * -.17], [.1, s * -.1], [.0, s * -.03]].map(([p, q2]) => H(p, q2))), sk.f, w * .7);
+    r += tube([T(...sh), T(...e), wr], [.3, .3, .21].map((v) => v * k), g.f, { w, cap: false, cap0: true, inner: brush([T(sh[0], sh[1] + .1), T(e[0], e[1] + .1), [wr[0], wr[1] + .07 * k]], [.05, .12, .08].map((v) => v * k), g.d, .8) }); const cu = (p) => [wr[0] + (Math.cos(an) * p[0] - Math.sin(an) * p[1]) * k, wr[1] + (Math.sin(an) * p[0] + Math.cos(an) * p[1]) * k]; return r + ink(cv([[-.03, -.13], [.05, -.14], [.07, 0], [.05, .14], [-.03, .13], [-.01, 0]].map(cu), [0, 1, 3, 4]), la.f, w * .8); };
+  const arms = o.wrap > .5 && !o.armL && !o.armR ? "" : (o.armL === false ? "" : arm("L", o.armL)) + (o.armR === false ? "" : arm("R", o.armR));
+  const h = head({ who: "baby", owner: "baby", ...o, x, y, k }); Object.assign(at, h.at, { hip: T(0, 1.35), back: T(0, .8), feet: T(0, L), T }); return { back: h.back, body: b, head: h.front, arms, svg: h.back + b + h.front + arms, at };
+}
+void clamp; void fillP;

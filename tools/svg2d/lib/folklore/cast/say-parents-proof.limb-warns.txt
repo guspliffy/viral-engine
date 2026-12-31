@@ -1,0 +1,5 @@
+# A2: the parents' proof board
+intended * NO_LEGS * nobody shows a leg in this film: seated behind a dash or table, or cut by the frame edge at the hip
+intended * ARM_RATIO him.L front views: the forearm points at the camera (foreshortened on purpose, as key-I4), upper arm at full length
+intended * ARM_RATIO him.R front views: the forearm points at the camera (foreshortened on purpose, as key-I4), upper arm at full length
+intended w-sitRing ARM_RATIO wife.L the raised forearm leans toward the camera with the ring

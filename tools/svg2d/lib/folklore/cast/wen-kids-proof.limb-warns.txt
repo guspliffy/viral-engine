@@ -1,0 +1,3 @@
+# C, 22 Dec 2026. Looked at on kids-1, kids-3 and the kids-motion strips.
+intended * ARM_RATIO *  the elbow is drawn, not solved: hands that work in front of the chest (table, spoon, pot, lid, ring) have a forearm that comes toward us and is foreshortened
+intended S01 LEG_RATIO *  she sits: the thighs point at us under the table, only the shins are seen

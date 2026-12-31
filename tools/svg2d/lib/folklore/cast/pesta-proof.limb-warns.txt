@@ -1,0 +1,6 @@
+# Pesta's busts (A1): every move is one of SHOT-SPEC.md
+intended airIn ARM_POP her.L the long arm comes into the frame, top speed of one eased move
+intended airIn HAND_EDGE her.L the arm is just entering at the frame edge, shot 10
+intended airClose HAND_POP her.L the hand closes on air in 3 frames, SHOT-SPEC 10
+intended * NO_LEGS * only heads, arms and hands here, her legs are in pesta-body
+intended * ELBOW_UP her.L her elbows stand up higher than the back, DESIGN.md spider build

@@ -1,0 +1,175 @@
+# Wake the dead: limb findings decided by the director (24 Dec 2026). Each looked at enlarged in the board (fix/FRAME-CHECK.md; limbgate --look).
+intended S01 ARM_RATIO ola*  foreshortened: this arm comes towards us or goes away from us
+intended S01 ARM_RATIO liv*  foreshortened: this arm comes towards us or goes away from us
+intended S01 ARM_RATIO draug*  foreshortened: this arm comes towards us or goes away from us
+intended S02 ARM_RATIO ola*  foreshortened: this arm comes towards us or goes away from us
+intended S02 ARM_SHORT ola*  arm folded or pointing into depth, sleeve whole
+intended S03 ARM_POP ola*  both run through the picture behind the grave
+intended S03 ARM_POP liv*  both run through the picture behind the grave
+intended S04A ARM_RATIO gran*  foreshortened: this arm comes towards us or goes away from us
+intended S04A ARM_SHORT liv*  arm folded or pointing into depth, sleeve whole
+intended S04B ARM_RATIO gran*  foreshortened: this arm comes towards us or goes away from us
+intended S04B ARM_SHORT liv*  arm folded or pointing into depth, sleeve whole
+intended S06 ARM_RATIO liv*  foreshortened: this arm comes towards us or goes away from us
+intended S07 ARM_RATIO liv*  foreshortened: this arm comes towards us or goes away from us
+intended S08 ARM_RATIO ola*  foreshortened: this arm comes towards us or goes away from us
+intended S09A ARM_RATIO liv*  foreshortened: this arm comes towards us or goes away from us
+intended S09B ARM_POP draug*  the picture starts, he bends down
+intended S09B ARM_RATIO draug*  foreshortened: this arm comes towards us or goes away from us
+intended S10 ELBOW_UP draug*  elbow lifted by the load on the back
+intended S11A ARM_RATIO liv*  foreshortened: this arm comes towards us or goes away from us
+intended S11A CROSS draug*  both hands hold the lid in front
+intended S11B ARM_RATIO liv*  foreshortened: this arm comes towards us or goes away from us
+intended S11B ARM_SHORT ola*  arm folded or pointing into depth, sleeve whole
+intended S12A ARM_POP ola*  fast snatch and throw
+intended S12A ARM_SHORT ola*  arm folded or pointing into depth, sleeve whole
+intended S12A ARM_RATIO ola*  foreshortened: this arm comes towards us or goes away from us
+intended S12B ARM_POP liv*  Liv is pulled out of the picture
+intended S13 ARM_RATIO ola*  foreshortened: this arm comes towards us or goes away from us
+intended S13 ARM_RATIO liv*  foreshortened: this arm comes towards us or goes away from us
+intended S13 ELBOW_UP ola*  elbow lifted by the load on the back
+intended S13 ARM_SHORT liv*  arm folded or pointing into depth, sleeve whole
+intended S14 ARM_SHORT ola*  arm folded or pointing into depth, sleeve whole
+intended S15 ARM_RATIO ola*  foreshortened: this arm comes towards us or goes away from us
+intended S15 ARM_RATIO draug*  foreshortened: this arm comes towards us or goes away from us
+intended S15 ELBOW_UP ola*  elbow lifted by the load on the back
+intended S16 ARM_POP ola*  jump down from the wall
+intended S16 ARM_POP liv*  jump down from the wall
+intended S16 ARM_RATIO ola*  foreshortened: this arm comes towards us or goes away from us
+intended S16 ARM_SHORT ola*  arm folded or pointing into depth, sleeve whole
+intended S16 ELBOW_UP ola*  elbow lifted by the load on the back
+intended S16 ARM_RATIO liv*  foreshortened: this arm comes towards us or goes away from us
+intended S17A ARM_RATIO draug*  foreshortened: this arm comes towards us or goes away from us
+intended S17A ARM_RATIO ola*  foreshortened: this arm comes towards us or goes away from us
+intended S17A ARM_SHORT draug*  arm folded or pointing into depth, sleeve whole
+intended S17A ARM_SHORT ola*  arm folded or pointing into depth, sleeve whole
+intended S17A ELBOW_UP draug*  elbow lifted by the load on the back
+intended S17B ARM_RATIO ola*  foreshortened: this arm comes towards us or goes away from us
+intended S17B ARM_RATIO liv*  foreshortened: this arm comes towards us or goes away from us
+intended S17C ARM_RATIO ola*  foreshortened: this arm comes towards us or goes away from us
+intended S17C ARM_RATIO liv*  foreshortened: this arm comes towards us or goes away from us
+intended S17C ARM_RATIO draug*  foreshortened: this arm comes towards us or goes away from us
+intended S17C ARM_POP draug*  the claw strikes
+intended S17D ARM_RATIO ola*  foreshortened: this arm comes towards us or goes away from us
+intended S17D ARM_RATIO liv*  foreshortened: this arm comes towards us or goes away from us
+intended S17D ARM_RATIO draug*  foreshortened: this arm comes towards us or goes away from us
+intended S18A ARM_POP dead*  the dead shoot up like boards
+intended S18A ARM_RATIO dead*  foreshortened: this arm comes towards us or goes away from us
+intended S18A ARM_RATIO ola*  foreshortened: this arm comes towards us or goes away from us
+intended S18A ARM_RATIO liv*  foreshortened: this arm comes towards us or goes away from us
+intended S18A CROSS dead*  both hands hold the lid in front
+intended S18E CROSS dead*  both hands hold the lid in front
+intended S18E ARM_RATIO dead*  foreshortened: this arm comes towards us or goes away from us
+intended S19A ARM_POP draug*  the claw recoils from the slammed lid
+intended S19A ARM_RATIO ola*  foreshortened: this arm comes towards us or goes away from us
+intended S19A ARM_RATIO liv*  foreshortened: this arm comes towards us or goes away from us
+intended S19A ARM_RATIO draug*  foreshortened: this arm comes towards us or goes away from us
+intended S19B ARM_RATIO dead*  foreshortened: this arm comes towards us or goes away from us
+intended S19B ARM_RATIO ola*  foreshortened: this arm comes towards us or goes away from us
+intended S19B ARM_RATIO liv*  foreshortened: this arm comes towards us or goes away from us
+intended S19B ARM_SHORT ola*  arm folded or pointing into depth, sleeve whole
+intended S20A ARM_RATIO ola*  foreshortened: this arm comes towards us or goes away from us
+intended S20A ARM_RATIO liv*  foreshortened: this arm comes towards us or goes away from us
+intended S20B ARM_POP draug*  shadow falls after the blow
+intended S21A ARM_RATIO ola*  foreshortened: this arm comes towards us or goes away from us
+intended S21A ARM_RATIO liv*  foreshortened: this arm comes towards us or goes away from us
+intended S21A ARM_POP dead*  they turn in one piece, all at once
+intended S21C ARM_POP dead*  first frame only: the head is measured off picture
+intended S22 ARM_SHORT ola*  arm folded or pointing into depth, sleeve whole
+intended S22 ARM_RATIO liv*  foreshortened: this arm comes towards us or goes away from us
+intended S23A ARM_RATIO ola*  foreshortened: this arm comes towards us or goes away from us
+intended S23A ARM_RATIO liv*  foreshortened: this arm comes towards us or goes away from us
+intended S23A CROSS dead*  both hands hold the lid in front
+intended S23A ARM_POP dead*  he bends down fast
+intended S23B ARM_POP dead*  first frame only: the head is measured off picture
+intended S23B ARM_SHORT ola*  arm folded or pointing into depth, sleeve whole
+intended S24 ARM_RATIO ola*  foreshortened: this arm comes towards us or goes away from us
+intended S25 ARM_RATIO ola*  foreshortened: this arm comes towards us or goes away from us
+intended S25 ARM_RATIO liv*  foreshortened: this arm comes towards us or goes away from us
+intended S25 ARM_RATIO gran*  foreshortened: this arm comes towards us or goes away from us
+intended S26 ARM_RATIO ola*  foreshortened: this arm comes towards us or goes away from us
+intended S26 ARM_RATIO liv*  foreshortened: this arm comes towards us or goes away from us
+intended S26 ARM_SHORT ola*  arm folded or pointing into depth, sleeve whole
+intended S27 ARM_RATIO ola*  foreshortened: this arm comes towards us or goes away from us
+intended S28A ARM_POP liv*  she steps to the next cross
+intended S28A ARM_RATIO liv*  foreshortened: this arm comes towards us or goes away from us
+intended S28B ARM_RATIO liv*  foreshortened: this arm comes towards us or goes away from us
+intended S28B ARM_SHORT ola*  arm folded or pointing into depth, sleeve whole
+intended S28B ARM_SHORT liv*  arm folded or pointing into depth, sleeve whole
+intended S29 ARM_SHORT ola*  arm folded or pointing into depth, sleeve whole
+intended S30 ARM_SHORT liv*  arm folded or pointing into depth, sleeve whole
+intended S31 ARM_SHORT ola*  arm folded or pointing into depth, sleeve whole
+intended S01 WRIST_BEND ola*  mitten or hand grips, wrist hidden in the cuff
+intended S01 HAND_ALONE deadground*  dead arm out of the snow, drawn as one piece with the hand
+intended S03 HAND_POP ola*  both run through the picture behind the grave
+intended S03 HAND_POP liv*  both run through the picture behind the grave
+intended S03 WRIST_BEND ola*  mitten or hand grips, wrist hidden in the cuff
+intended S03 HAND_ALONE deadground*  dead arm out of the snow, drawn as one piece with the hand
+intended S03 HAND_POP deadground*  both run through the picture behind the grave
+intended S07 WRIST_BEND liv*  mitten or hand grips, wrist hidden in the cuff
+intended S10 WRIST_BEND draug*  mitten or hand grips, wrist hidden in the cuff
+intended S10 HAND_EDGE draug*  claw enters from the left picture edge
+intended S11A WRIST_BEND draug*  mitten or hand grips, wrist hidden in the cuff
+intended S11B WRIST_BEND draug*  mitten or hand grips, wrist hidden in the cuff
+intended S11B HAND_IN_FACE ola*  overlap in depth, the hand is far before or behind the head
+intended S12A HAND_POP ola*  fast snatch and throw
+intended S12A WRIST_BEND draug*  mitten or hand grips, wrist hidden in the cuff
+intended S12A WRIST_BEND ola*  mitten or hand grips, wrist hidden in the cuff
+intended S12B HAND_POP liv*  Liv is pulled out of the picture
+intended S13 WRIST_BEND ola*  mitten or hand grips, wrist hidden in the cuff
+intended S14 WRIST_BEND ola*  mitten or hand grips, wrist hidden in the cuff
+intended S14 WRIST_BEND liv*  mitten or hand grips, wrist hidden in the cuff
+intended S15 WRIST_BEND ola*  mitten or hand grips, wrist hidden in the cuff
+intended S15 WRIST_BEND liv*  mitten or hand grips, wrist hidden in the cuff
+intended S16 WRIST_BEND ola*  mitten or hand grips, wrist hidden in the cuff
+intended S16 WRIST_BEND liv*  mitten or hand grips, wrist hidden in the cuff
+intended S16 HAND_POP ola*  jump down from the wall
+intended S17A WRIST_BEND ola*  mitten or hand grips, wrist hidden in the cuff
+intended S17A WRIST_BEND liv*  mitten or hand grips, wrist hidden in the cuff
+intended S17B WRIST_BEND ola*  mitten or hand grips, wrist hidden in the cuff
+intended S17C HAND_IN_FACE draug*  overlap in depth, the hand is far before or behind the head
+intended S17C WRIST_BEND ola*  mitten or hand grips, wrist hidden in the cuff
+intended S17D WRIST_BEND ola*  mitten or hand grips, wrist hidden in the cuff
+intended S17D HAND_POP deadground*  fingers break the snow
+intended S17D HAND_ALONE deadground*  dead arm out of the snow, drawn as one piece with the hand
+intended S18A HAND_POP dead*  the dead shoot up like boards
+intended S18A WRIST_BEND dead*  mitten or hand grips, wrist hidden in the cuff
+intended S18A WRIST_BEND ola*  mitten or hand grips, wrist hidden in the cuff
+intended S18E WRIST_BEND dead*  mitten or hand grips, wrist hidden in the cuff
+intended S19A HAND_POP draug*  the claw recoils from the slammed lid
+intended S19A WRIST_BEND liv*  mitten or hand grips, wrist hidden in the cuff
+intended S19B HAND_IN_FACE dead*  overlap in depth, the hand is far before or behind the head
+intended S19B WRIST_BEND liv*  mitten or hand grips, wrist hidden in the cuff
+intended S20A WRIST_BEND liv*  mitten or hand grips, wrist hidden in the cuff
+intended S20B HAND_POP draug*  shadow falls after the blow
+intended S21A HAND_POP dead*  they turn in one piece, all at once
+intended S22 WRIST_BEND liv*  mitten or hand grips, wrist hidden in the cuff
+intended S23A WRIST_BEND liv*  mitten or hand grips, wrist hidden in the cuff
+intended S23A HAND_POP dead*  he bends down fast
+intended S26 WRIST_BEND liv*  mitten or hand grips, wrist hidden in the cuff
+intended S28A HAND_POP liv*  she steps to the next cross
+intended S28B WRIST_BEND liv*  mitten or hand grips, wrist hidden in the cuff
+intended S01 LEG_POP ola*  running stride at real speed
+intended S02 LEG_POP ola*  Ola runs, legs out of the picture
+intended S03 LEG_POP ola*  running stride at real speed
+intended S03 LEG_POP liv*  running stride at real speed
+intended S04A FOOT_UP liv*  seen from behind or in a stride, sole lies in the snow
+intended S04B FOOT_UP liv*  seen from behind or in a stride, sole lies in the snow
+intended S05 FOOT_UP liv*  seen from behind or in a stride, sole lies in the snow
+intended S06 FOOT_UP liv*  seen from behind or in a stride, sole lies in the snow
+intended S12A LEG_POP ola*  running stride at real speed
+intended S12B LEG_POP liv*  Liv is pulled out of the picture
+intended S13 LEG_POP ola*  running stride at real speed
+intended S14 LEG_POP ola*  running stride at real speed
+intended S16 LEG_POP liv*  jump down from the wall
+intended S16 LEG_POP ola*  jump down from the wall
+intended S17A LEG_POP ola*  running stride at real speed
+intended S17B LEG_POP ola*  running stride at real speed
+intended S17C LEG_POP ola*  running stride at real speed
+intended S17D LEG_POP ola*  running stride at real speed
+intended S21A FOOT_UP ola*  seen from behind or in a stride, sole lies in the snow
+intended S21A FOOT_UP liv*  seen from behind or in a stride, sole lies in the snow
+intended S27 FOOT_UP ola*  seen from behind or in a stride, sole lies in the snow
+intended S28A LEG_POP liv*  she steps to the next cross
+intended S28B FOOT_UP liv*  seen from behind or in a stride, sole lies in the snow
+intended S31 FOOT_UP ola*  seen from behind or in a stride, sole lies in the snow

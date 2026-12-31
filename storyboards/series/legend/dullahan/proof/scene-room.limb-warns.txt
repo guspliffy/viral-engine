@@ -1,0 +1,21 @@
+# SB's shots (13-19, 20B, 21, 22, 24-33): decisions after the 12 fps strips and the 3 fps film sheets, 22 Dec 2026
+intended S14 ARM_POP rider.R* the fist sinks into the picture in 0.9 s (spec), read on the 12 fps strip
+intended S18 ARM_POP rider.R* the head is pulled up and out in 8 frames (spec)
+intended S20 ARM_POP tom.near* he lifts the hand off the floor to the spark in half a second
+intended S20 HAND_POP tom.near* he lifts the hand off the floor to the spark in half a second
+intended S20 HAND_EDGE kate.near* the first frames of crawling in from the lower edge
+intended S20 FOOT_OFF * on hands and knees, feet trail behind
+intended S21 ARM_RATIO gran* the forearms point at us while she buttons, so they are drawn short
+intended S21 HAND_EDGE rider.L* the long hand feels its way in from the picture's edge
+intended S25 ARM_POP rider.R* the fist lays the head on her chest in 12 frames (spec)
+intended S25 HAND_POP rider.R* the fist lays the head on her chest in 12 frames (spec)
+intended S29 ARM_POP * the cut from 29A to 29B at 71.0 (another camera), no move
+intended S29 LEG_POP * the cut from 29A to 29B at 71.0 (another camera), her legs are below the frame
+intended S30 KNEE_BACK horse.* a horse's hind leg folds backwards at the hock
+intended S31 KNEE_BACK horse.* a horse's hind leg folds backwards at the hock
+intended S31 FOOT_BACK horse.* gallop, the hoof folds under in the air
+intended S31 LEG_POP * gallop; at 77.8 they are already out of the picture
+intended S31 ARM_POP * they leave the picture at a gallop, already outside at 77.8
+intended S32 ARM_POP * Tom runs in two steps and throws his arms round her
+intended S32 HAND_POP tom* Tom runs in two steps and throws his arms round her
+intended S32 LEG_POP tom* Tom runs in, one leg swings per step

@@ -1,0 +1,558 @@
+{
+ "_note": "Krampus legend (3 Dec 2026): Sol's pieces M01-M13 (storyboards/series/legend/krampus/SOL-MUSIC.md) as whole free-time takes (free: true, take = ceil(window/bar) bars + 6 s; trim each to its 1x window from SHOT-SPEC), plus the missing sfx. Orchestral, acoustic, no synth/drone.",
+ "sfx": [
+  {
+   "id": "kr-iron-bell",
+   "kind": "split",
+   "len": [
+    0.4,
+    3
+   ],
+   "duration": 10,
+   "tags": [
+    "bell",
+    "iron",
+    "rusty"
+   ],
+   "prompts": [
+    "a single rusty iron hand bell struck once, dull clanking metal ring, dry old iron, close, realistic, no music",
+    "old rusty cast-iron bells clanking one at a time, dull metallic strikes with short decay, realistic, no music"
+   ],
+   "seeds": [
+    8784,
+    8785,
+    8786
+   ],
+   "gain": 0.5,
+   "label": "one rusty iron bell stroke, dull clank"
+  },
+  {
+   "id": "kr-chain-wood",
+   "kind": "split",
+   "len": [
+    0.2,
+    1.2
+   ],
+   "duration": 10,
+   "tags": [
+    "chain",
+    "wood"
+   ],
+   "prompts": [
+    "a heavy iron chain dragged slowly over wooden floorboards, links clinking and scraping, close, realistic, no music",
+    "an iron chain pulled link by link across a wooden stair, rattling and knocking, realistic, no music"
+   ],
+   "seeds": [
+    8791,
+    8792,
+    8793
+   ],
+   "gain": 0.5,
+   "label": "iron chain links dragging on wood"
+  },
+  {
+   "id": "kr-chain-snow",
+   "kind": "oneshot",
+   "len": [
+    1,
+    5
+   ],
+   "duration": 10,
+   "tags": [
+    "chain",
+    "snow"
+   ],
+   "prompts": [
+    "a heavy iron chain dragged through crunchy snow, soft scraping and dull link clinks, quiet winter night, realistic, no music",
+    "an iron chain trailing and hissing across deep snow, muffled links, realistic, no music"
+   ],
+   "seeds": [
+    8791,
+    8792,
+    8793
+   ],
+   "gain": 0.5,
+   "label": "iron chain dragged in snow, muffled links"
+  },
+  {
+   "id": "kr-chain-snap",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    2
+   ],
+   "duration": 8,
+   "tags": [
+    "chain",
+    "taut"
+   ],
+   "prompts": [
+    "a heavy iron chain suddenly snapping taut, one sharp metallic clank and a short ring, close, realistic, no music",
+    "a loose iron chain pulled tight with a single hard metal jerk, realistic, no music"
+   ],
+   "seeds": [
+    8791,
+    8792,
+    8793
+   ],
+   "gain": 0.5,
+   "label": "one iron chain snapping taut, hard metal clank"
+  },
+  {
+   "id": "kr-hoof-stairs",
+   "kind": "split",
+   "len": [
+    0.15,
+    0.8
+   ],
+   "duration": 10,
+   "tags": [
+    "hoof",
+    "stairs",
+    "wood"
+   ],
+   "prompts": [
+    "hard cloven hooves clopping slowly up old wooden stairs, heavy hollow clacks, one step at a time, close, realistic, no music",
+    "a goat-like animal with hooves climbing creaking wooden steps, slow heavy clops on wood, realistic, no music"
+   ],
+   "seeds": [
+    8798,
+    8799,
+    8800
+   ],
+   "gain": 0.5,
+   "label": "a single hard hoof clop on a wooden stair"
+  },
+  {
+   "id": "kr-cowbells",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    5
+   ],
+   "duration": 10,
+   "tags": [
+    "cowbell",
+    "bells"
+   ],
+   "prompts": [
+    "several cowbells shaken and clanking together, alpine festival costume, clanging metal bells, realistic, no music",
+    "a bunch of big brass cow bells rattling loudly as someone runs, realistic, no music"
+   ],
+   "seeds": [
+    8777,
+    8778,
+    8779
+   ],
+   "gain": 0.5,
+   "label": "cowbells shaking and clanging together"
+  },
+  {
+   "id": "kr-door-burst",
+   "kind": "oneshot",
+   "len": [
+    1,
+    5
+   ],
+   "duration": 10,
+   "tags": [
+    "door",
+    "wind",
+    "burst"
+   ],
+   "prompts": [
+    "a heavy wooden door bursting open with a bang and a gust of freezing winter wind rushing in, realistic, no music",
+    "a farmhouse door flung open hard against the wall, wood crash, icy wind howling in, realistic, no music"
+   ],
+   "seeds": [
+    8791,
+    8792,
+    8793
+   ],
+   "gain": 0.5,
+   "label": "a heavy wooden door bursts open, wind rushes in"
+  },
+  {
+   "id": "kr-wind-door",
+   "kind": "oneshot",
+   "len": [
+    5,
+    10
+   ],
+   "duration": 10,
+   "tags": [
+    "wind",
+    "winter"
+   ],
+   "prompts": [
+    "cold winter wind howling at a cracked open door, soft, steady, gusting, realistic, no music",
+    "freezing wind blowing through a doorway into a house at night, whistling, realistic, no music"
+   ],
+   "seeds": [
+    8784,
+    8785,
+    8786
+   ],
+   "gain": 0.3,
+   "label": "cold winter wind at a door"
+  },
+  {
+   "id": "kr-growl",
+   "kind": "oneshot",
+   "len": [
+    0.8,
+    4
+   ],
+   "duration": 10,
+   "tags": [
+    "growl",
+    "creature"
+   ],
+   "prompts": [
+    "a low animal growl, deep throaty rumble of a large beast, close, realistic, no music",
+    "a big dangerous creature growling low and rough in the dark, realistic, no music"
+   ],
+   "seeds": [
+    8756,
+    8757,
+    8758
+   ],
+   "gain": 0.5,
+   "label": "a low animal growl, deep and throaty"
+  },
+  {
+   "id": "kr-roar",
+   "kind": "oneshot",
+   "len": [
+    0.8,
+    4
+   ],
+   "duration": 10,
+   "tags": [
+    "roar",
+    "creature"
+   ],
+   "prompts": [
+    "one loud roar of a huge monstrous beast, deep and raw, close, realistic, no music",
+    "a short furious monster roar with deep guttural rasp, realistic, no music"
+   ],
+   "seeds": [
+    8749,
+    8750,
+    8751
+   ],
+   "gain": 0.5,
+   "label": "one loud beast roar"
+  },
+  {
+   "id": "kr-breath-wet",
+   "kind": "oneshot",
+   "len": [
+    0.8,
+    4
+   ],
+   "duration": 10,
+   "tags": [
+    "breath",
+    "wet",
+    "steam"
+   ],
+   "prompts": [
+    "a huge beast breathing slowly out through wet nostrils, steam snorting, heavy wet exhale, close, realistic, no music",
+    "slow heavy wet breaths of a large animal in the cold, snorts and moist exhales, realistic, no music"
+   ],
+   "seeds": [
+    8791,
+    8792,
+    8793
+   ],
+   "gain": 0.5,
+   "label": "heavy wet steaming breath of a large animal"
+  },
+  {
+   "id": "kr-basket-creak",
+   "kind": "oneshot",
+   "len": [
+    0.5,
+    3
+   ],
+   "duration": 8,
+   "tags": [
+    "basket",
+    "creak",
+    "wicker"
+   ],
+   "prompts": [
+    "an old wicker basket creaking and straining as it is picked up, dry woven reed creak, close, realistic, no music",
+    "a large wicker basket on someone's back creaking, reed straps rubbing, realistic, no music"
+   ],
+   "seeds": [
+    8805,
+    8806,
+    8807
+   ],
+   "gain": 0.5,
+   "label": "a wicker basket creaking"
+  },
+  {
+   "id": "kr-page-turn",
+   "kind": "oneshot",
+   "len": [
+    0.3,
+    2
+   ],
+   "duration": 8,
+   "tags": [
+    "page",
+    "book",
+    "paper"
+   ],
+   "prompts": [
+    "one thick old book page slowly turning, heavy paper rustle, quiet room, realistic, no music",
+    "a large book opened and a page turned, stiff parchment, close, realistic, no music"
+   ],
+   "seeds": [
+    8784,
+    8785,
+    8786
+   ],
+   "gain": 0.5,
+   "label": "one heavy book page turning"
+  },
+  {
+   "id": "kr-church-bell",
+   "kind": "oneshot",
+   "len": [
+    1.5,
+    8
+   ],
+   "duration": 10,
+   "tags": [
+    "church",
+    "bell",
+    "far"
+   ],
+   "prompts": [
+    "a church bell tolling once far away across a snowy valley, deep bronze toll with long fade, realistic, no music",
+    "a distant village chapel bell ringing slowly, soft, in cold air, realistic, no music"
+   ],
+   "seeds": [
+    8798,
+    8799,
+    8800
+   ],
+   "gain": 0.4,
+   "label": "a church bell tolling far away"
+  }
+ ],
+ "music": [
+  {
+   "id": "kr-m01",
+   "bpm": 100,
+   "bars": 5,
+   "mood": "horror",
+   "prompts": [
+    "Sparse chamber horror underscore, 100 BPM, 4/4, D with flat second and flat fifth (E-flat, A-flat). A short motif: cello and bass trombone in unison play D, A-flat, rest, E-flat, with a rusty iron bell struck and choked on the first notes, then long gaps of silence, one choked iron bell answering a short viola E-flat, cello bow strokes D, E-flat, A-flat with an iron chain rattling on alternate eighths, a dead silent gap in the middle, two soft cello and viola eighths at the end. Quiet, creeping, a creature on the stairs. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Folk horror cue, 100 BPM, D with flat second and flat fifth (E-flat, A-flat). Bass trombone and cello in unison on a three-note creeping motif, rusty iron hand bells choked short, short viola E-flat, iron chain links dragging, cello short bow strokes climbing, lots of rests and one full stop of silence, mezzo-piano. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    8411,
+    8412
+   ],
+   "free": true,
+   "label": "window 10.97 s on the 1x timeline (take = 5 bars = 12.0 s + 6 s; trim to the window)"
+  },
+  {
+   "id": "kr-m02",
+   "bpm": 75,
+   "bars": 4,
+   "mood": "calm",
+   "prompts": [
+    "Gentle alpine Advent scene turning uneasy, 75 BPM, 3/4, D major. One mezzo-forte horn and viola open fifth D and A attack, then a close finger-plucked concert zither plays a small rising tune D, F-sharp, A, D, stopped on beat three, then sparse open D and A zither plucks with long silences, one soft chain stroke with a short horn D at the end. Piano, intimate. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Quiet Alpine folk chamber music in D major, 75 BPM, slow waltz feel, close plucked concert zither carrying a tiny Advent tune, a single warm horn open fifth, soft viola, spaced plucks, a single metallic chain clink, room for narration. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    8421,
+    8422
+   ],
+   "free": true,
+   "label": "window 12.61 s on the 1x timeline (take = 4 bars = 12.8 s + 6 s; trim to the window)"
+  },
+  {
+   "id": "kr-m03",
+   "bpm": 100,
+   "bars": 1,
+   "mood": "horror",
+   "prompts": [
+    "One single distant rusty iron bell stroke over a clipped low cello E-flat bow stroke, 100 BPM, D with flat second and flat fifth (E-flat, A-flat), piano, dark, short decay and then silence. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "A lone far-away iron bell and a short cello E-flat note, then silence, horror sting, quiet. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    8431,
+    8432
+   ],
+   "free": true,
+   "label": "window 1.26 s on the 1x timeline (take = 1 bars = 2.4 s + 6 s; trim to the window)"
+  },
+  {
+   "id": "kr-m04",
+   "bpm": 75,
+   "bars": 4,
+   "mood": "calm",
+   "prompts": [
+    "Sparse chamber music, 75 BPM, 3/4, D major then D minor then D major again. Strings drop out, a single soft concert zither D, one pizzicato viola F over a low cello D, then zither D and F as two separate plucks with silence between, then a falling zither line F-sharp, E, D over a soft cello A that releases. Pianissimo, guilt, gentle, a lantern walking away. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Very quiet Alpine zither phrases with long rests, close finger-plucked, a pizzicato viola note, a low cello, 75 BPM, D major turning D minor and back to D major, solemn and tender. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    8441,
+    8442
+   ],
+   "free": true,
+   "label": "window 11.51 s on the 1x timeline (take = 4 bars = 12.8 s + 6 s; trim to the window)"
+  },
+  {
+   "id": "kr-m05",
+   "bpm": 100,
+   "bars": 2,
+   "mood": "horror",
+   "prompts": [
+    "One loud full creature motif then a dry stop, 100 BPM, D with flat second and flat fifth (E-flat, A-flat). Cello and bass trombone in unison play D, A-flat, rest, E-flat with a rusty iron bell hit, mezzo-piano, then two short falling cello notes E-flat, D against two quiet iron chain strokes, dying away to silence. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Horror sting with bass trombone and cello in unison, rusty bell struck and choked, short dry tail, then two quiet chain clinks and two falling cello notes, 100 BPM. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    8451,
+    8452
+   ],
+   "free": true,
+   "label": "window 4.12 s on the 1x timeline (take = 2 bars = 4.8 s + 6 s; trim to the window)"
+  },
+  {
+   "id": "kr-m06",
+   "bpm": 75,
+   "bars": 1,
+   "mood": "calm",
+   "prompts": [
+    "Two soft zither chords only, A dominant seventh then D major, 75 BPM, pianissimo, the D chord settles and stops. Close finger-plucked concert zither, tender reassurance. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "A single quiet concert zither cadence, A7 chord resolving to a D major chord, gentle, then silence. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    8461,
+    8462
+   ],
+   "free": true,
+   "label": "window 2.34 s on the 1x timeline (take = 1 bars = 3.2 s + 6 s; trim to the window)"
+  },
+  {
+   "id": "kr-m07",
+   "bpm": 100,
+   "bars": 8,
+   "mood": "tense",
+   "prompts": [
+    "Chamber horror build, 100 BPM, D with flat second and flat fifth (E-flat, A-flat). The creature motif D, A-flat, rest, E-flat on cello with its upper octave on viola, saved iron, a rest at the threshold, bass clarinet and cello alternating short D and E-flat, two dry viola down-bows A-flat and E-flat spaced apart with silence, then cello D, A-flat answered by viola E-flat, alternating cello and viola eighths with rests, finally measured rising violin tremolo A-flat to A natural over cello D to E-flat, growing mezzo-forte. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Slow creeping string tension, 100 BPM, cello and viola trading short notes on D, E-flat and A-flat with rests between cells, bass clarinet shadowing the cello, dry down-bow viola attacks near the face, ending in a rising measured violin tremolo, a monster in the hall. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    8471,
+    8472
+   ],
+   "free": true,
+   "label": "window 17.44 s on the 1x timeline (take = 8 bars = 19.2 s + 6 s; trim to the window)"
+  },
+  {
+   "id": "kr-m08",
+   "bpm": 150,
+   "bars": 4,
+   "mood": "horror",
+   "prompts": [
+    "Fast horror charge, 150 BPM, D with flat second and flat fifth (E-flat, A-flat). A compressed creature motif forte attack falling to piano: cello and bass trombone in unison, rusty bell strokes, viola octave on the final E-flat, then descending violin and viola spiccato sixteenth notes E-flat, D, A-flat, E-flat with a bass drum hit and a low bowed double bass E-flat on the first bow attack, a dry chain stroke, then rising cello and viola sixteenths, cut off mid-run. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Orchestral horror rush, 150 BPM, descending violin and viola spiccato sixteenths, bass drum, bowed double bass, bass trombone tongued attacks, rusty iron bells, chain stroke, rising cello run that stops abruptly. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    8481,
+    8482
+   ],
+   "free": true,
+   "label": "window 4.85 s on the 1x timeline (take = 4 bars = 6.4 s + 6 s; trim to the window)"
+  },
+  {
+   "id": "kr-m09",
+   "bpm": 100,
+   "bars": 3,
+   "mood": "tense",
+   "prompts": [
+    "Uneven slow procession, 100 BPM, D with flat second and flat fifth (E-flat, A-flat) turning to D major. Pizzicato cello and soft horn trade two bars of the creature motif D, A-flat, rest, E-flat, one iron chain stroke and a short D timpani hit with a bowed viola on the jerk, then one soft viola and cello D, A, F-sharp chord, pianissimo, released within a second. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Quiet stalking chamber music, pizzicato cello, soft horn answering, a single chain clank, one dull timpani hit, bowed viola, then a gentle D major chord fading out, 100 BPM. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    8491,
+    8492
+   ],
+   "free": true,
+   "label": "window 4.91 s on the 1x timeline (take = 3 bars = 7.2 s + 6 s; trim to the window)"
+  },
+  {
+   "id": "kr-m10",
+   "bpm": 75,
+   "bars": 4,
+   "mood": "calm",
+   "prompts": [
+    "Warm zither lullaby that breaks, 75 BPM, 3/4. Close concert zither plays one rising Advent tune D, F-sharp, A, D in D major, then the tune turned upside down in D minor, dry hand-damped plucks with a missing note, one short cello D, E-flat answer, then one dry iron chain stroke and silence. Pianissimo, a child holding a chain at night. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Tender Alpine zither tune in D major that turns minor and broken, dry damped plucks, a gap where a note should be, a low cello answer, a single chain clink, 75 BPM, sparse and quiet. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    8501,
+    8502
+   ],
+   "free": true,
+   "label": "window 10.7 s on the 1x timeline (take = 4 bars = 12.8 s + 6 s; trim to the window)"
+  },
+  {
+   "id": "kr-m11",
+   "bpm": 75,
+   "bars": 2,
+   "mood": "calm",
+   "prompts": [
+    "One complete small Advent tune on close concert zither, D, F-sharp, A, D, 75 BPM, D major, warm, with a soft cello A arriving on the top D, the phrase finishes and rings, pink morning. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "A single warm plucked zither phrase rising to a high D with a soft low cello note under it, gentle sunrise, D major, then silence. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    8511,
+    8512
+   ],
+   "free": true,
+   "label": "window 3.34 s on the 1x timeline (take = 2 bars = 6.4 s + 6 s; trim to the window)"
+  },
+  {
+   "id": "kr-m12",
+   "bpm": 100,
+   "bars": 2,
+   "mood": "horror",
+   "prompts": [
+    "One distant rusty iron bell with a short cello E-flat and its viola octave, 100 BPM, D with flat second and flat fifth (E-flat, A-flat), pianissimo, the answer decays into stillness. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "A far-off iron bell, a quiet bowed cello E-flat and viola octave, empty and cold, then decay into silence. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    8521,
+    8522
+   ],
+   "free": true,
+   "label": "window 3.02 s on the 1x timeline (take = 2 bars = 4.8 s + 6 s; trim to the window)"
+  },
+  {
+   "id": "kr-m13",
+   "bpm": 100,
+   "bars": 3,
+   "mood": "tense",
+   "prompts": [
+    "Approaching rhythmic metal, 100 BPM, D with flat second and flat fifth (E-flat, A-flat). Rusty iron bells, an iron chain and pizzicato cello play the creature rhythm D, A-flat, rest, E-flat, attacks coming closer and louder, a short horn answer on E-flat, then two short viola D strokes, an E-flat answer, and one dry chain stroke with a clipped viola E-flat choked short. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals.",
+    "Horror build outside a door, iron bells and chain links ringing on a creeping rhythm, pizzicato cello, a short horn answer, two short viola notes, then one clipped viola note and a chain clank, 100 BPM, piano rising to mezzo-piano. Recorded acoustic chamber orchestra, close mics, dry small room, no synth, no electronic sounds, no drone, no beeps, no vocals."
+   ],
+   "seeds": [
+    8531,
+    8532
+   ],
+   "free": true,
+   "label": "window 5.82 s on the 1x timeline (take = 3 bars = 7.2 s + 6 s; trim to the window)"
+  }
+ ]
+}

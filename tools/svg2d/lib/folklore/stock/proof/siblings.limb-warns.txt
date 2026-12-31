@@ -1,0 +1,3 @@
+# siblings proof board: limb-gate triage (FX4, 22 Dec 2026). Every line was looked at on the 6-frame sheet of the move.
+intended * ARM_SHORT * the fine finish's own arm geometry: the sleeved arm of the fine finish measures 1.83-1.89 head heights, the pose is a relaxed or bent arm, not a reach that falls short
+intended * HAND_SIZE * the fine finish's own geometry: its mitten is 0.44 head heights (limit 0.45)

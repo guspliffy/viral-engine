@@ -1,0 +1,12 @@
+# Slice builder brief (the same for all twelve; your prompt names the slice)
+stage: board
+TASK: build `storyboards/series/legend/doppelganger/<slice>.mjs` = your shots, exactly from the shot spec. No creative choice of your own: staging, camera, acting, timing come from the spec. If something in the spec cannot work, take the smallest change that keeps its meaning and name it in your report.
+WHY: a still, beautiful, uneasy film. People must move like people: something leads, the rest follows late, everything settles, nobody is frozen.
+READ (only these): your shots in `SHOT-SPEC-P<n>.md`, your row in `SLICES.md`, the header of `board.mjs` (kit x) and of `shared.mjs`, the USAGE headers (leading // lines) of `tools/svg2d/lib/legend-dg-scene.mjs` and of the libs your row names; libs otherwise only by grep + slices of 60 lines.
+OWN: only `<slice>.mjs`. Never edit a lib, shared.mjs, board.mjs or another slice: a missing thing = say BLOCKED for that item and go on with the rest.
+SHAPE: `export const shots = [{ shot: n, draw: (t, x) => svg }]`, t = 1x board seconds. The board has set the mood, adds defs, grade, vignette, grain, captions. Pure functions of (t, x): no Math.random, no clock, no state between frames. Cues from x.cues, words from x.word(id, n), mouths from x.talk(id, t); never a raw second.
+MOTION: ease everything; eyes 3-4 frames before the head, head before the body; settle after each move; sway, plaits (`past`) and fringe follow late; breath and blinks run in every person on screen (the double never blinks unless the spec says so). No position may jump more than ~40 px between two neighbouring frames except at a blow or a cut.
+CHECK, per shot: `node tools/svg2d/slicecheck.mjs storyboards/series/legend/doppelganger/board.mjs --slice storyboards/series/legend/doppelganger/<slice>.mjs`; then ONE contact sheet of your slice, 5 frames a shot (first, last, and the key moments), at most 1200 px on the long edge, saved as `/mnt/project-files/videos/folklore-legend/doppelganger/sheets/<slice>.jpg`; look at it ONCE beside the key picture if your row names one, fix what is plainly wrong (a hand off its target, a face under a caption, a person cut wrongly, wrong side), look once more, stop.
+WRITE FIRST: the first version of the file within ~10 tool calls.
+COMMIT: `git add <own>` then `git commit -m "dg <slice>" -- <own>` after each shot; on .git/index.lock wait 2 s and retry; never push, never git add -A, stash or checkout.
+Report back at most 120 words: STATUS / CHECKS / changes to the spec / what is below it / LEARNED.

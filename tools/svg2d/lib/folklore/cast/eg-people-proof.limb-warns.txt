@@ -1,0 +1,16 @@
+# Proof board of designer P. Children's arms are 1.0-1.3 head heights long (the gate's 1.9 is for grown-ups); ratios are bones of the base (ua 0.222, fa 0.198 of the body) seen foreshortened.
+intended * ARM_SHORT girl.* a child of five: her whole arm is 1.0-1.1 of her head heights
+intended * ARM_SHORT oldest.* a child, arm partly towards the camera
+intended * ARM_SHORT third.* a child, arm partly towards the camera
+intended * ARM_RATIO * one half of the arm points at the camera: fixed bone lengths of the base, seen foreshortened
+intended S04 CROSS girl.* she lies on her side of the picture: both arms rest on the blanket in front of her
+intended S05 WRIST_BEND egle.* palm flat on his snout, arm from below: 75 deg in space
+intended S16 WRIST_BEND * the base's own closed hug (hugAdults): hands flat on the other one's back
+intended S05 FOOT_UP egle.* she kneels, toes tucked under, under the skirt
+intended S10 KNEE_BACK second.* he sits astride, knees out to the sides
+intended S17 FOOT_UP second.* foot seen from behind and from above: the toes point away from us
+intended S18 FOOT_UP girl.* foot seen from behind and from above: the toes point away from us
+intended S11 ARM_POP young.* he pushes himself up from the sand, k 330
+intended S11 LEG_POP young.* he runs, k 330: the foot that swings; the standing foot stays put (measured)
+intended S20 LEG_POP * they run: the foot that swings; the standing foot stays put (measured)
+intended S03 WRIST_BEND egle.L* the forearm comes towards us: 103 deg in the picture, 75 at most in space (easeWrist); looked at in the LAST framing at k 300

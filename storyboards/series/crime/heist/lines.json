@@ -1,0 +1,230 @@
+{
+ "_about": "SomeOnesCrime: the Gardner Museum heist (Boston, 18 Mar 1990). No murder (Jonny 3 Dec). Story v1 LOCKED 3 Dec 01:33 Berlin (STORY.md, 38 shots). Speakers: N narrator, C the shorter fake cop (calm, cold). The guard is never named or accused. v2 3 Dec ~01:45 Berlin (Jonny: weak points): L19 + L33 cut, L18/L21/L31/L32/L35 rewritten, L28 moved after L34 (order in file = play order).",
+ "tempo": 1.15,
+ "say": {},
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious true crime storyteller, low and close, steady pace, not slow"
+  },
+  "C": {
+   "ref": "engine/voice/targets/gunslinger-ref.wav",
+   "style": "a calm, cold Boston man in his forties, quiet and close, almost polite",
+   "steps": 30,
+   "cfg": 2.6,
+   "af": "highpass=f=70,afftdn=nr=16:nf=-40:tn=1,agate=threshold=0.012:ratio=5"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Never open the door to police at night.",
+   "low, close, a warning, power on 'Never'"
+  ],
+  [
+   "L02",
+   "N",
+   "He did.",
+   "flat, heavy"
+  ],
+  [
+   "L03",
+   "N",
+   "In the next eighty-one minutes, half a billion dollars disappeared from a Boston museum.",
+   "tense, quick, weight on 'half a billion'"
+  ],
+  [
+   "L04",
+   "N",
+   "And the strangest part still hangs on the wall today.",
+   "quiet, a secret"
+  ],
+  [
+   "L05",
+   "C",
+   "You look familiar.",
+   "calm, cold, friendly on the surface"
+  ],
+  [
+   "L06",
+   "N",
+   "Under that desk was the only alarm button.",
+   "low, tense"
+  ],
+  [
+   "L07",
+   "C",
+   "There's a warrant for you. Step out here.",
+   "calm order, no hurry"
+  ],
+  [
+   "L08",
+   "N",
+   "He stepped away from it.",
+   "flat, sinking"
+  ],
+  [
+   "L09",
+   "N",
+   "Then his partner came back from his round.",
+   "tense, quick"
+  ],
+  [
+   "L10",
+   "C",
+   "This is a robbery.",
+   "quiet, close, almost polite"
+  ],
+  [
+   "L11",
+   "N",
+   "They taped over their eyes...",
+   "low"
+  ],
+  [
+   "L12",
+   "N",
+   "and handcuffed them to pipes in the basement.",
+   "low, dark"
+  ],
+  [
+   "L13",
+   "C",
+   "We know where you live.",
+   "slow, cold, close"
+  ],
+  [
+   "L14",
+   "C",
+   "Keep quiet... and in a year, you get a reward.",
+   "calm, almost friendly, creepy"
+  ],
+  [
+   "L15",
+   "N",
+   "Down in the basement, the guards could only listen.",
+   "hushed"
+  ],
+  [
+   "L16",
+   "N",
+   "Glass. Breaking. Right above them.",
+   "sharp, each word a hit"
+  ],
+  [
+   "L17",
+   "N",
+   "They didn't even take the frames. They cut the paintings out with a knife.",
+   "tense, disbelief"
+  ],
+  [
+   "L18",
+   "N",
+   "One forty-eight. With every crash, the guards wondered... are we next?",
+   "low, tense, a held breath before 'are we next'"
+  ],
+  [
+   "L20",
+   "N",
+   "Then they did something strange. They left a giant Rembrandt behind... and took a tiny one, the size of a stamp.",
+   "curious, slow down on 'strange'"
+  ],
+  [
+   "L21",
+   "N",
+   "They took their time. How did they know nobody would come?",
+   "slow, suspicious, weight on 'nobody'"
+  ],
+  [
+   "L22",
+   "N",
+   "Instead they unscrewed a flag... and took only the little eagle on top.",
+   "puzzled, a little dry"
+  ],
+  [
+   "L23",
+   "N",
+   "And then the strangest one.",
+   "hushed, a secret"
+  ],
+  [
+   "L24",
+   "N",
+   "Downstairs, a Manet vanished from this room.",
+   "tense"
+  ],
+  [
+   "L25",
+   "N",
+   "But the motion sensors say the thieves never walked in here.",
+   "slow, weight on 'never'"
+  ],
+  [
+   "L26",
+   "N",
+   "The only footsteps in that room all night... were the guard's. On his round.",
+   "low, suspicious"
+  ],
+  [
+   "L27",
+   "N",
+   "Earlier that night, he had opened that same side door. Just for a moment.",
+   "low, suspicious, slow"
+  ],
+  [
+   "L29",
+   "C",
+   "You guys comfortable?",
+   "close, quiet, creepy friendly"
+  ],
+  [
+   "L30",
+   "N",
+   "They took the camera tapes. And left the Manet's empty frame on the security chief's desk.",
+   "tense, then slow on 'empty frame'"
+  ],
+  [
+   "L31",
+   "N",
+   "At two forty-five, they drove away.",
+   "calm, final"
+  ],
+  [
+   "L32",
+   "N",
+   "In the morning, the guards were found still taped to the pipe. The walls upstairs: empty.",
+   "quiet, then cold on 'empty'"
+  ],
+  [
+   "L34",
+   "N",
+   "The FBI says it knows who the two men were. Both are dead.",
+   "matter of fact, then low"
+  ],
+  [
+   "L28",
+   "N",
+   "The guard always said he had nothing to do with it.",
+   "neutral, fair"
+  ],
+  [
+   "L35",
+   "N",
+   "Not one painting has ever been found. Remember the reward they promised? Today it's ten million dollars... for whoever finds them.",
+   "slow, a payoff, weight on 'ten million'"
+  ],
+  [
+   "L36",
+   "N",
+   "And Isabella Gardner's will says nothing in her museum may ever be moved.",
+   "slow, a secret"
+  ],
+  [
+   "L37",
+   "N",
+   "So the empty frames still hang there... waiting.",
+   "very quiet, last word almost a whisper but voiced"
+  ]
+ ]
+}

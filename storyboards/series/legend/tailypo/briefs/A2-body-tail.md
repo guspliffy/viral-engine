@@ -1,0 +1,15 @@
+# A2: the Tailypo: whole bodies, its way of moving, the stump, the tail
+stage: design
+You design AND code it yourself, once and properly. Read whole: CLIP/briefs/COMMON.md, CLIP/SHOT-SPEC.md, CLIP/design/DESIGN.md. Look at ref/creature-ref.jpg, key-I9.jpg, key-I1.jpg, key-I8.jpg.
+WHY: it has lost its tail and with it its balance: that is why it is horrible to watch and why it wants the tail back. Nobody has seen anything move like this.
+You use A1's kit and head: CAST/tailypo-fur.mjs (committed in ~15 minutes; until then sketch with your own simple shapes), CAST/tailypo.mjs itHead(). Read their headers; ask nothing, report a missing thing.
+OWN: CAST/tailypo-body.mjs, CAST/tailypo-tail.mjs, CAST/tailypo-body-proof.mjs.
+BUILD tailypo-body.mjs: **body(pose, st, head)** -> { back, front, svg, at: { head, handL, handR, footL, footR, stump, chest } }, x, y = head centre from PL
+1. `stand` (5b, 19b): thin as a rake, bent forward, waist as thin as an arm, too many ribs, long legs with a dog's high heel, hanging arms to the shins; `rise` 0..1 unfolds joint after joint from a crouch behind a bed or footboard; `tip` deg: hips go one way, chest the other, a too-late foot or hand (point given) catches it; views three-quarter from behind Pa (I9) and front (19b).
+2. `pour` (11a, 24a): from a crouch it falls flat and runs over the floor plane like tar into a hole at a point: u 0..1; one black shape with ribs, spine and hands travelling in it; the arms go last; `back: true` = backwards with the face to us, eyes last (24a). Floor perspective from the view's hz.
+3. `drag` (21a): low, backwards, elbows high above the spine, one fist forward round Pa's ankle or braces (point given), legs reach back to the hole; phase-driven, stop and go.
+4. `jump` (22a): 5 f from small to full frame, front, arms wide, claws, belly ribs. 5. `over` (22b: from above and behind over its shoulder: back with spine and fur in which Pa hangs, two arms down to two given claw points, head from A1 in profile at the top right).
+6. `lookBack` (23a): head big in front, long body going away in perspective, stump far back; `wag`. 7. `ribsPan` (3b): a strip 1900 px long of flank: ribs, hollow, hip bone, then the stump with its dry fur end against wood; `u` = the travel, `knock` 0..1.
+tailypo-tail.mjs: **tail(points | chain state, o)**: black fur, thick as a child's arm, spiky clumps, tapers to a soft tip, thin rims: `feel` (6b: alive like an arm: pats, searches, curls), `cut` (6c: lies there and curls; cut end = only fur, turned away), `strip` (26, 28a, 29: the same tail, younger: softer, shinier, comes from under a sheet edge; `tight` 0..1, `tipLift`), and **hair(o)** one long black hair with a bright rim (8, 15b): hangs, swings, gets longer.
+DONE WHEN: sheets it-bodies.jpg (each pose in its view's numbers), it-stand.jpg (beside key-I9 at the same size), it-tail.jpg, it-moves.jpg (12 fps: rise + tip + catch, pour, drag, jump, tail feel + chop, strip pulled tight). limbgate + headcheck on a proof board: 0 or "intended: <why>". One body <= 200 KB.
+OUT OF SCOPE: heads, busts, hands close-up (A1), people, set, shots.

@@ -1,0 +1,21 @@
+TASK W2: design and code the breath made visible and the one set `lusca-hole`: sea, hole, sand, sky, shore, in all twelve views.
+stage: design
+You design AND build this set (it carries every shot). READ whole: CLIP/briefs/COMMON.md, CLIP/design/DESIGN.md sections 2, 3, 5 (moods), 6, 7, CLIP/STORY.md; both plan + look libs; images CLIP/design/ref/key-I1.jpg, key-I7.jpg, key-I8.jpg, lusca-sheet.try1.jpg (reef, coral). By slices: LIB/legend-joro-falls.mjs lines 1-58 (header) + 685-805
+  (rings, waterLine, swell, layer order), docs/rules/design-guide.md A0-A3, A8-A11.
+WHY: "the sea is breathing" must be SEEN without a word: it swells, holds, then drops and turns into the hole. And the shallows after the dark must feel like being saved (the brightest frames of the film).
+OWN: LIB/legend-lusca-sea.mjs, LIB/legend-lusca-sea-proof.mjs, LIB/legend-lusca-plan.mjs (VIEWS numbers + sandH only; names and all other exports stay; say what you changed), LIB/folklore/sets/bank/lusca.mjs + its line in bank/index.mjs, CLIP/proof/sea-*.mjs. (LU table: small tunes allowed, you own LIB/legend-lusca-look.mjs TABLE + GRADE; keys stay.)
+ROUGH BEFORE DETAIL: grey boxes of all twelve views first (people as black stock silhouettes at PLACES, the boat as a box from BOAT + boatPoint), sheet seaA-grey.jpg, SPLIT / SHAFT / FLAT beside their keys; only when the layout matches go on to detail. Commit VIEWS at that point: four other agents wait for them.
+KEY TARGETS (1080x1920): SPLIT = key-I1 with the waterline moved to y 960: moon centre (760, 130) r 105, hull band y 735-960 across the frame, bow with the lantern at the right x 930-1030; below it 5-6 light shafts, the pale sand ring with the hole's mouth centre (540, 1660) rx 440 ry 105, reefs + coral in the lower corners x < 170 and > 910;
+  no eye, no arms (K1's). SHAFT = key-I7: rock rings closing on the middle, eye place centre (540, 1500) w 480 (K1 draws it), light at depth d. FLAT = key-I8 as corrected: no boat, hole flat and black behind them with the moon road broken at its edge, sand visible in a 4 m pool of moonlight, far shore + palms + the one window.
+BUILD:
+1. `sea(view, t, o)` -> { back, water, mid, front, light, cam, wl(x), at } : back = sky, moon, clouds, stars, shore, far water, hole; water = moving surface; front = what lies over people's legs / the hull (near wavelets, foam lip); light = screen blend. o = { breath (default breath(t)), mood args, dx, dy, over, seed, shelf }.
+   Every layer is a function of t (wavelets, glints, moon road, caustic net on the sand, drifting clouds). Calm water still moves 6-12 px a second somewhere in every 300 px square.
+2. The breath: `bubbles(view, t, b, o)` (30-60 rolling lumps round the boat, from pin-heads to fists, bursting into rings), the swell (the whole surface domes, highlights slide off it), the sink (the surface drops, a turning ring of foam, bent glints and dragged sand lines tightens on the hole; speed rises toward the hole), `pull(p, t)` -> [dx, dy] cm = how a loose thing
+   drifts toward the hole (props, rope and hair use it).
+3. `cut(view, svg, { x0, x1, h })` = a body or a hull cut at the moving waterline with its refracted part below, wet dark band and reflection; `under(svg, view, t)` = things seen THROUGH clear water (CLEAR, FLAT legs, the arm on the sand: tinted, wavering 2-4 px, caustics over them). `split(above, below, t)` = the two halves joined at the wavy pale meniscus, first thing the eye sees at 45-50 %.
+4. `shaft(d, t, o)` (22-23: ring walls lit only near the light, light radius shrinking with d) returning the light's place + radius per d for K1's arms and B3's boat.
+5. Bank entry `lusca-hole`.
+BUDGET: a full set frame <= 230 KB (SPLIT <= 200).
+DONE WHEN: seaA-grey.jpg; seaB.jpg (all twelve views at full finish in their shots' moods, phone-size readable, SPLIT / SHAFT / FLAT beside the keys); seaC.jpg (8 fps strips: SPLIT and BOAT-S and FLAT through out -> hold -> in; the breath reads with the sound off); mean luminance of SPLIT, LINE, BOAT-B >= 25 %, FLAT the brightest. You looked at each once beside the keys and fixed what is below them.
+  A complete usage header (Sonnet slice builders use ONLY the header).
+OUT OF SCOPE: creature, boat, rope, people, shots, sound.

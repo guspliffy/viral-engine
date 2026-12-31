@@ -1,0 +1,5 @@
+# p3b (shots 29-31), in the closet
+- 29 D: the hand really lies over her mouth and sinks to her chin when she speaks (75.0), back at 77.0.
+- S29 + BLOCKING S30 29: no tilt: hard cut at 77.02 to a tight close-up of the two hands (clasp at least 300 px wide, centre of the frame): the small hand squeezes hard enough at 77.60 to draw June's wrist 15-20 px, holds, June's thumb strokes over it once. The small hand is no grey mitten: four small fingers and a thumb, pale-dim, cut at the wrist by a plain dark sleeve; no clue whose.
+- BLOCKING D 30: the shadow outside is a box with a ball. A real small child in silhouette: K.sil of the real Sam figure walking (messy hair, thin neck, narrow shoulders, arms), one hand feeling along the slats, head turning as he calls; steps, does not slide. No tail or dinosaur spikes to see (it must stay possible that it is the boy playing Sam).
+- BLOCKING D 31: June slides out at the left: large and whole-faced (head centre x 400-520) to the cut; eyes closed on "Don't listen", OPEN from "It even sounds": doubt: inner brows up, eyes to the slats, then slowly toward the shape beside her; hand sinks to the chin to speak.

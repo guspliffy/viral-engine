@@ -1,0 +1,119 @@
+{
+"voices": {
+"N": {
+"cast": "narrator"
+},
+"M": {
+"cast": "girl"
+},
+"Y": {
+"cast": "teen-girl"
+}
+},
+"say": {
+"L422": "So the lie was that Yoo-ee would leave.",
+"L522": "So the lie was that Yoo-ee would leave.",
+"L622": "So the lie was that Yoo-ee would leave.",
+"L424": "Yoo-ee didn't.",
+"L524": "Yoo-ee didn't."
+},
+"lines": [
+[
+"L407",
+"Y",
+"Three questions left, then it has to go. Ask it something we know.",
+"quick, trying to sound calm"
+],
+[
+"L507",
+"Y",
+"Three questions left, then it has to go. Ask it something we know.",
+"quick, trying to sound calm"
+],
+[
+"L607",
+"Y",
+"Three questions left, then it has to go. Ask it something we know.",
+"quick, trying to sound calm"
+],
+[
+"L412",
+"N",
+"It can't pull you off the coin. Only your sister can.",
+"dark, a small pause before 'Only'"
+],
+[
+"L512",
+"N",
+"It can't pull you off the coin. Only your sister can.",
+"dark, a small pause before 'Only'"
+],
+[
+"L612",
+"N",
+"It can't pull you off the coin. Only your sister can.",
+"dark, a small pause before 'Only'"
+],
+[
+"L421",
+"Y",
+"It was true. I did wish it. I was four. I'm so...",
+"crying, fast, cut off"
+],
+[
+"L521",
+"Y",
+"It was true. I did wish it. I was four. I'm so...",
+"crying, fast, cut off"
+],
+[
+"L621",
+"Y",
+"It was true. I did wish it. I was four. I'm so...",
+"crying, fast, cut off"
+],
+[
+"L422",
+"N",
+"So the lie was that Yui would leave.",
+"the same storyteller voice, a little too pleased"
+],
+[
+"L522",
+"N",
+"So the lie was that Yui would leave.",
+"the same storyteller voice, a little too pleased"
+],
+[
+"L622",
+"N",
+"So the lie was that Yui would leave.",
+"the same storyteller voice, a little too pleased"
+],
+[
+"L424",
+"N",
+"Yui didn't.",
+"warm, that is the horror"
+],
+[
+"L524",
+"N",
+"Yui didn't.",
+"warm, that is the horror"
+],
+[
+"L423",
+"N",
+"I had to leave.",
+"plain, he stops for a breath before it, the weight is on I"
+],
+[
+"L523",
+"N",
+"I had to leave.",
+"plain, he stops for a breath before it, the weight is on I"
+]
+],
+"_about": "extra takes, clearer lines (25 Dec 2026)"
+}

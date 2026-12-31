@@ -1,0 +1,25 @@
+# Director, 23 Dec 2026, after looking at every one enlarged (Death is wax: he pours, tears and stretches)
+intended S01 HAND_EDGE death.L his far hand holds the door side
+intended S03 ARM_POP jakob.* the heavy fast pulls of the bed, seen from above
+intended S03 ELBOW_UP jakob.* seen from straight above
+intended S08 HAND_EDGE death.L the arm runs behind the boy
+intended S09 HAND_EDGE death.L the arm runs behind Jakob
+intended S09 HAND_IN_FACE death.L he strokes his hair
+intended S10 ARM_RATIO jakob.R bent shoving arm, at the limit
+intended S10 FOOT_UP jakob.* braced foot, mostly out of the frame
+intended S10 HAND_POP death.R the lobes unfold over the board
+intended S12 CROSS jakob.R both hands on the rail
+intended S13 CROSS jakob.R both hands on the rail
+intended S12 HAND_POP death.* wax hands pour out of the arms
+intended S13 ARM_POP death.* the arms tear
+intended S13 HAND_POP death.* the arms tear
+intended S17 ELBOW_UP baby.L arm curled before he reaches
+intended S21 HAND_IN_FACE death.L hangs behind her in the door
+intended S22 HAND_IN_FACE death.L hangs behind her in the door
+intended S24 HAND_EDGE death.R the arm comes in from the frame edge
+intended S26 HAND_EDGE death.R the arm comes in from the frame edge
+intended S27 HAND_EDGE * arms enter and leave the frame
+intended S27 ARM_POP jakob.L he pulls the upper hand back quickly out of the frame
+intended S27 HAND_POP jakob.L he pulls the upper hand back quickly out of the frame
+intended S02 ELBOW_UP jakob.L elbow stays high for two frames while he leans into the pull
+intended S25 WRIST_BEND death.R the empty hand stays open while Jakob walks away

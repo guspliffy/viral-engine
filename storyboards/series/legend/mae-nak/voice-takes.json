@@ -1,0 +1,583 @@
+{
+ "_about": "voice run 1: takes, picked by measurement",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "W": {
+   "cast": "young-woman"
+  },
+  "H": {
+   "ref": "engine/voice/targets/re-jun.wav",
+   "ref_text": "I walked home by the old lane tonight. I only wanted to see you, and to ask you something.",
+   "steps": 30,
+   "cfg": 2.0
+  },
+  "F": {
+   "ref": "engine/voice/targets/ryn-ref.wav",
+   "ref_text": "We grew up on these streets. Nobody tells me where I belong, not today, not ever.",
+   "steps": 30,
+   "cfg": 2.0,
+   "pitch": 1.5
+  },
+  "G": {
+   "cast": "father",
+   "pitch": 2
+  },
+  "J": {
+   "ref": "engine/voice/targets/fisher-son-ref.wav",
+   "ref_text": "We went out in the boat before the sun was up. Papa let me hold the lantern and I counted eleven fish. Can we go again tomorrow?",
+   "steps": 30,
+   "cfg": 2.0,
+   "pitch": -3
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Never tell his wife that she's dead.",
+   ""
+  ],
+  [
+   "L101",
+   "N",
+   "Never tell his wife that she's dead.",
+   ""
+  ],
+  [
+   "L02",
+   "W",
+   "Why are you shaking, my love?",
+   ""
+  ],
+  [
+   "L102",
+   "W",
+   "Why are you shaking, my love?",
+   ""
+  ],
+  [
+   "L202",
+   "W",
+   "Why are you shaking, my love?",
+   ""
+  ],
+  [
+   "L03",
+   "N",
+   "He came home from the war tonight. Then the wind opened the window. Two graves. Hers, and their baby's.",
+   ""
+  ],
+  [
+   "L103",
+   "N",
+   "He came home from the war tonight. Then the wind opened the window. Two graves. Hers, and their baby's.",
+   ""
+  ],
+  [
+   "L04",
+   "W",
+   "Eat. It's still warm.",
+   ""
+  ],
+  [
+   "L104",
+   "W",
+   "Eat. It's still warm.",
+   ""
+  ],
+  [
+   "L204",
+   "W",
+   "Eat. It's still warm.",
+   ""
+  ],
+  [
+   "L05",
+   "F",
+   "Psst! Don't say it! The midwife talked. She was dead by morning.",
+   ""
+  ],
+  [
+   "L105",
+   "F",
+   "Psst! Don't say it! The midwife talked. She was dead by morning.",
+   ""
+  ],
+  [
+   "L205",
+   "F",
+   "Psst! Don't say it! The midwife talked. She was dead by morning.",
+   ""
+  ],
+  [
+   "L405",
+   "G",
+   "Psst! Don't say it! The midwife talked. She was dead by morning.",
+   ""
+  ],
+  [
+   "L505",
+   "G",
+   "Psst! Don't say it! The midwife talked. She was dead by morning.",
+   ""
+  ],
+  [
+   "L605",
+   "J",
+   "Psst! Don't say it! The midwife talked. She was dead by morning.",
+   ""
+  ],
+  [
+   "L705",
+   "J",
+   "Psst! Don't say it! The midwife talked. She was dead by morning.",
+   ""
+  ],
+  [
+   "L06",
+   "F",
+   "Run to the temple. The dead can't pass the gate.",
+   ""
+  ],
+  [
+   "L106",
+   "F",
+   "Run to the temple. The dead can't pass the gate.",
+   ""
+  ],
+  [
+   "L206",
+   "F",
+   "Run to the temple. The dead can't pass the gate.",
+   ""
+  ],
+  [
+   "L406",
+   "G",
+   "Run to the temple. The dead can't pass the gate.",
+   ""
+  ],
+  [
+   "L506",
+   "G",
+   "Run to the temple. The dead can't pass the gate.",
+   ""
+  ],
+  [
+   "L606",
+   "J",
+   "Run to the temple. The dead can't pass the gate.",
+   ""
+  ],
+  [
+   "L706",
+   "J",
+   "Run to the temple. The dead can't pass the gate.",
+   ""
+  ],
+  [
+   "L07",
+   "W",
+   "Who are you talking to?",
+   ""
+  ],
+  [
+   "L107",
+   "W",
+   "Who are you talking to?",
+   ""
+  ],
+  [
+   "L207",
+   "W",
+   "Who are you talking to?",
+   ""
+  ],
+  [
+   "L08",
+   "H",
+   "A rat. Just a rat.",
+   ""
+  ],
+  [
+   "L108",
+   "H",
+   "A rat. Just a rat.",
+   ""
+  ],
+  [
+   "L208",
+   "H",
+   "A rat. Just a rat.",
+   ""
+  ],
+  [
+   "L09",
+   "N",
+   "In Bangkok, people still bring Mae Nak dresses. And toys for the baby.",
+   ""
+  ],
+  [
+   "L109",
+   "N",
+   "In Bangkok, people still bring Mae Nak dresses. And toys for the baby.",
+   ""
+  ],
+  [
+   "L10",
+   "H",
+   "You're... you're so beautiful.",
+   ""
+  ],
+  [
+   "L110",
+   "H",
+   "You're, you're so beautiful.",
+   ""
+  ],
+  [
+   "L210",
+   "H",
+   "You're, you're so beautiful.",
+   ""
+  ],
+  [
+   "L11",
+   "W",
+   "Am I?",
+   ""
+  ],
+  [
+   "L111",
+   "W",
+   "Am I?",
+   ""
+  ],
+  [
+   "L211",
+   "W",
+   "Am I?",
+   ""
+  ],
+  [
+   "L13",
+   "N",
+   "For a moment, he forgot she was dead.",
+   ""
+  ],
+  [
+   "L113",
+   "N",
+   "For a moment, he forgot she was dead.",
+   ""
+  ],
+  [
+   "L14",
+   "W",
+   "Oh. My lime.",
+   ""
+  ],
+  [
+   "L114",
+   "W",
+   "Oh! My lime.",
+   ""
+  ],
+  [
+   "L214",
+   "W",
+   "Oh! My lime.",
+   ""
+  ],
+  [
+   "L15",
+   "W",
+   "Your rat has five toes.",
+   ""
+  ],
+  [
+   "L115",
+   "W",
+   "Your rat has five toes.",
+   ""
+  ],
+  [
+   "L215",
+   "W",
+   "Your rat has five toes.",
+   ""
+  ],
+  [
+   "L16",
+   "H",
+   "Look at me. I missed you. Every single day.",
+   ""
+  ],
+  [
+   "L116",
+   "H",
+   "Look at me. I missed you. Every single day.",
+   ""
+  ],
+  [
+   "L216",
+   "H",
+   "Look at me. I missed you. Every single day.",
+   ""
+  ],
+  [
+   "L17",
+   "N",
+   "It was the only thing he didn't lie about.",
+   ""
+  ],
+  [
+   "L117",
+   "N",
+   "It was the only thing he didn't lie about.",
+   ""
+  ],
+  [
+   "L18",
+   "W",
+   "Then hold your son. He never cries. Isn't he good?",
+   ""
+  ],
+  [
+   "L118",
+   "W",
+   "Then hold your son. He never cries. Isn't he good?",
+   ""
+  ],
+  [
+   "L218",
+   "W",
+   "Then hold your son. He never cries. Isn't he good?",
+   ""
+  ],
+  [
+   "L19",
+   "H",
+   "He's so cold. I'll get some wood.",
+   ""
+  ],
+  [
+   "L119",
+   "H",
+   "He's so cold. I'll get some wood.",
+   ""
+  ],
+  [
+   "L219",
+   "H",
+   "He's so cold. I'll get some wood.",
+   ""
+  ],
+  [
+   "L20",
+   "W",
+   "Promise you'll come back.",
+   ""
+  ],
+  [
+   "L120",
+   "W",
+   "Promise you'll come back.",
+   ""
+  ],
+  [
+   "L220",
+   "W",
+   "Promise you'll come back.",
+   ""
+  ],
+  [
+   "L21",
+   "H",
+   "I promise.",
+   ""
+  ],
+  [
+   "L121",
+   "H",
+   "I promise.",
+   ""
+  ],
+  [
+   "L221",
+   "H",
+   "I promise.",
+   ""
+  ],
+  [
+   "L22",
+   "N",
+   "Don't run. Not while she's watching.",
+   ""
+  ],
+  [
+   "L122",
+   "N",
+   "Don't run. Not while she's watching.",
+   ""
+  ],
+  [
+   "L23",
+   "W",
+   "You didn't eat.",
+   ""
+  ],
+  [
+   "L123",
+   "W",
+   "You didn't eat.",
+   ""
+  ],
+  [
+   "L223",
+   "W",
+   "You didn't eat.",
+   ""
+  ],
+  [
+   "L24",
+   "H",
+   "You're dead! You're both dead!",
+   ""
+  ],
+  [
+   "L124",
+   "H",
+   "You're dead! You're both dead!",
+   ""
+  ],
+  [
+   "L224",
+   "H",
+   "You're dead! You're both dead!",
+   ""
+  ],
+  [
+   "L25",
+   "W",
+   "I know.",
+   ""
+  ],
+  [
+   "L125",
+   "W",
+   "I know.",
+   ""
+  ],
+  [
+   "L225",
+   "W",
+   "I know.",
+   ""
+  ],
+  [
+   "L26",
+   "W",
+   "I only hoped nobody would tell you.",
+   ""
+  ],
+  [
+   "L126",
+   "W",
+   "I only hoped nobody would tell you.",
+   ""
+  ],
+  [
+   "L226",
+   "W",
+   "I only hoped nobody would tell you.",
+   ""
+  ],
+  [
+   "L27",
+   "W",
+   "You promised.",
+   ""
+  ],
+  [
+   "L127",
+   "W",
+   "You promised.",
+   ""
+  ],
+  [
+   "L227",
+   "W",
+   "You promised.",
+   ""
+  ],
+  [
+   "L424",
+   "H",
+   "No! You're dead! You're both dead!",
+   ""
+  ],
+  [
+   "L524",
+   "H",
+   "You're dead! You're both dead!",
+   ""
+  ],
+  [
+   "L426",
+   "W",
+   "I only hoped nobody would tell you.",
+   ""
+  ],
+  [
+   "L526",
+   "W",
+   "I only hoped nobody would tell you.",
+   ""
+  ],
+  [
+   "L427",
+   "W",
+   "You promised.",
+   ""
+  ],
+  [
+   "L527",
+   "W",
+   "But you promised.",
+   ""
+  ],
+  [
+   "L425",
+   "W",
+   "I know. I know.",
+   ""
+  ],
+  [
+   "L525",
+   "W",
+   "I know.",
+   ""
+  ],
+  [
+   "L415",
+   "W",
+   "Your rat has five toes.",
+   ""
+  ],
+  [
+   "L402",
+   "W",
+   "Why are you shaking, my love?",
+   ""
+  ],
+  [
+   "L502",
+   "W",
+   "Why are you shaking, my love?",
+   ""
+  ]
+ ]
+}

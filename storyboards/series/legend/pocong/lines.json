@@ -1,0 +1,266 @@
+{
+ "_about": "The Pocong (Indonesia), version j, LOCKED 29 Dec 2026 23:32 Berlin. Order = order in this list. Fourth field empty on purpose: style text spoils the voice. G = Grandma, pressed and hoarse as an effect in the mix until picture 28; L30 is the same voice without any effect. M = Mama, always kind, also at the worst lines.",
+ "shot_of_line": {
+  "L01": 1,
+  "L02": 2,
+  "L03": 3,
+  "L04": 4,
+  "L05": 5,
+  "L06": 6,
+  "L07": 7,
+  "L08": 8,
+  "L09": 9,
+  "L10": 10,
+  "L11": 11,
+  "L12": 12,
+  "L13": 13,
+  "L14": 14,
+  "L15": 15,
+  "L16": 16,
+  "L17": 17,
+  "L18": 18,
+  "L19": 19,
+  "L20": 20,
+  "L21": 21,
+  "L22": 22,
+  "L23": 23,
+  "L24": 24,
+  "L25": 25,
+  "L26": 26,
+  "L27": 27,
+  "L28": 28,
+  "L29": 29,
+  "L30": 30,
+  "L31": 31,
+  "L32": 32,
+  "L33": 33,
+  "L34": 34,
+  "L35": 35
+ },
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "G": {
+   "cast": "grandma"
+  },
+  "A": {
+   "cast": "girl"
+  },
+  "M": {
+   "cast": "mother"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "G",
+   "Untie me, darling. I can't breathe.",
+   ""
+  ],
+  [
+   "L02",
+   "A",
+   "Grandma? But... we buried you.",
+   ""
+  ],
+  [
+   "L03",
+   "N",
+   "A pocong. The dead, still tied into their white cloth.",
+   ""
+  ],
+  [
+   "L04",
+   "A",
+   "Mama said, never touch the knots.",
+   ""
+  ],
+  [
+   "L05",
+   "G",
+   "Is Mama asleep? Then help me, darling. It hurts.",
+   ""
+  ],
+  [
+   "L06",
+   "N",
+   "Five knots. The first. Her feet came free.",
+   ""
+  ],
+  [
+   "L07",
+   "N",
+   "In Indonesia, the family opens them in the grave.",
+   ""
+  ],
+  [
+   "L08",
+   "N",
+   "If they forget, the dead come home.",
+   ""
+  ],
+  [
+   "L09",
+   "A",
+   "Mama said she forgot.",
+   ""
+  ],
+  [
+   "L10",
+   "G",
+   "Did she?",
+   ""
+  ],
+  [
+   "L11",
+   "N",
+   "The second. The third. Her hands came free. And closed round Ayu's.",
+   ""
+  ],
+  [
+   "L12",
+   "G",
+   "You're coming with me, darling.",
+   ""
+  ],
+  [
+   "L13",
+   "A",
+   "Grandma, you're hurting me!",
+   ""
+  ],
+  [
+   "L14",
+   "G",
+   "Sorry, darling. We have to hurry.",
+   ""
+  ],
+  [
+   "L15",
+   "A",
+   "What happened to your forehead?",
+   ""
+  ],
+  [
+   "L16",
+   "G",
+   "I was knocking. Nobody opened.",
+   ""
+  ],
+  [
+   "L17",
+   "M",
+   "Ayu? Who are you talking to, my angel?",
+   ""
+  ],
+  [
+   "L18",
+   "A",
+   "Nobody, Mama!",
+   ""
+  ],
+  [
+   "L19",
+   "G",
+   "Ssh. Never call her at night.",
+   ""
+  ],
+  [
+   "L20",
+   "A",
+   "Why? She always comes.",
+   ""
+  ],
+  [
+   "L21",
+   "N",
+   "The fourth. Only one left, round her throat.",
+   ""
+  ],
+  [
+   "L22",
+   "A",
+   "Who tied it so tight?",
+   ""
+  ],
+  [
+   "L23",
+   "N",
+   "It wasn't Grandma who answered.",
+   ""
+  ],
+  [
+   "L24",
+   "M",
+   "I did, my angel. She wouldn't stop calling me.",
+   ""
+  ],
+  [
+   "L25",
+   "M",
+   "Eleven years in that bed. Every night. Water. Blanket. Come here.",
+   ""
+  ],
+  [
+   "L26",
+   "A",
+   "But she was dead, Mama. Wasn't she?",
+   ""
+  ],
+  [
+   "L27",
+   "M",
+   "Nearly.",
+   ""
+  ],
+  [
+   "L28",
+   "M",
+   "I heard her knocking.",
+   ""
+  ],
+  [
+   "L29",
+   "N",
+   "Mama reached to tie it tighter. Ayu pulled it open first.",
+   ""
+  ],
+  [
+   "L30",
+   "G",
+   "Run, Ayu. And don't call her!",
+   ""
+  ],
+  [
+   "L31",
+   "N",
+   "The cloth fell empty. Ayu ran into the dark.",
+   ""
+  ],
+  [
+   "L32",
+   "N",
+   "But she was seven. And when she was scared, she called her mother.",
+   ""
+  ],
+  [
+   "L33",
+   "A",
+   "Mama! Mama! Mama!",
+   ""
+  ],
+  [
+   "L34",
+   "N",
+   "And Mama always comes.",
+   ""
+  ],
+  [
+   "L35",
+   "M",
+   "Ssh. Not you, too.",
+   ""
+  ]
+ ]
+}

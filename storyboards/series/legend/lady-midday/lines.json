@@ -1,0 +1,187 @@
+{
+ "_about": "Until one o'clock (Lady Midday, Sorbs), folklore recipe A, v3 24 Dec 2026. N the usual storyteller, J the boy (12), W Lady Midday, F the farmer. One- and two-word lines (L12, L19, L24): read inside a longer sentence and cut out.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "J": {
+   "cast": "boy"
+  },
+  "W": {
+   "cast": "dark-woman"
+  },
+  "F": {
+   "cast": "father"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "N",
+   "Keep talking. If you stop, she cuts.",
+   "low, close, plain"
+  ],
+  [
+   "L02",
+   "J",
+   "And then... and then you pull it out, with the roots...",
+   "breathless, fast, afraid"
+  ],
+  [
+   "L03",
+   "N",
+   "She is Lady Midday. And she stays until one o'clock.",
+   "the usual storyteller"
+  ],
+  [
+   "L04",
+   "N",
+   "Every summer, she takes one child. The one who runs out of words.",
+   "quiet, dark"
+  ],
+  [
+   "L05",
+   "N",
+   "At half past eleven, the bell struck once. And the farmer gave him a shirt.",
+   "light, warm"
+  ],
+  [
+   "L06",
+   "N",
+   "Nobody had ever given him anything.",
+   "warm, quiet"
+  ],
+  [
+   "L07",
+   "N",
+   "At twelve, everyone ran home.",
+   "quick"
+  ],
+  [
+   "L08",
+   "F",
+   "Finish your row. Then you eat with us.",
+   "friendly, a little too fast"
+  ],
+  [
+   "L09",
+   "W",
+   "Tell me about flax. Only flax. Until one o'clock.",
+   "kind, soft, slow, full clear voice"
+  ],
+  [
+   "L10",
+   "J",
+   "You sow it. And then... and then you pull it out, with the roots.",
+   "stammering"
+  ],
+  [
+   "L11",
+   "J",
+   "Then you drown it, until it goes soft.",
+   "talking himself into it"
+  ],
+  [
+   "L12",
+   "W",
+   "And then?",
+   "kind, curious"
+  ],
+  [
+   "L13",
+   "J",
+   "Then you break it. And comb it through nails.",
+   "faster"
+  ],
+  [
+   "L14",
+   "J",
+   "And theeeen... you spiiiin it...",
+   "stretching every word"
+  ],
+  [
+   "L15",
+   "J",
+   "And then... And...",
+   "nothing left"
+  ],
+  [
+   "L16",
+   "J",
+   "A shirt! You sew a shirt! This shirt!",
+   "bursting out"
+  ],
+  [
+   "L17",
+   "W",
+   "Who gave it to you?",
+   "gentle"
+  ],
+  [
+   "L18",
+   "J",
+   "The farmer. But he couldn't look at me.",
+   "proud, then unsure"
+  ],
+  [
+   "L19",
+   "W",
+   "And then?",
+   "very soft"
+  ],
+  [
+   "L20",
+   "J",
+   "Then he told me... to stay.",
+   "slower and slower"
+  ],
+  [
+   "L21",
+   "N",
+   "The farmer knew she takes one child. So he brought one that wasn't his.",
+   "quiet, hard"
+  ],
+  [
+   "L22",
+   "J",
+   "One! It's one o'clock!",
+   "laughing and crying"
+  ],
+  [
+   "L23",
+   "N",
+   "The bell also strikes once at half past twelve.",
+   "plain, slow"
+  ],
+  [
+   "L24",
+   "W",
+   "And then?",
+   "as friendly as the first time"
+  ],
+  [
+   "L25",
+   "J",
+   "The shirt... the farmer...",
+   "helpless"
+  ],
+  [
+   "L26",
+   "W",
+   "You told me that.",
+   "almost sorry"
+  ],
+  [
+   "L27",
+   "N",
+   "Then the little one came back. He only wanted to bring him water.",
+   "quiet, warm"
+  ],
+  [
+   "L28",
+   "J",
+   "The farmer has a son... Behind you.",
+   "very quiet, clear"
+  ]
+ ]
+}

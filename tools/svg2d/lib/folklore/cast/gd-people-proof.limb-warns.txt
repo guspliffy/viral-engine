@@ -1,0 +1,5 @@
+intended J10 CROSS * the near forearm rests across his own raised knee
+intended J13 CROSS * three quarter view: both hands grip the board on his far side
+intended J3 ELBOW_UP * seen from straight above, there is no up
+intended J10A ARM_RATIO * foreshortened upper arm in the push, one frame
+intended J10A FOOT_UP * deep lunge: he pushes off the ball of the foot

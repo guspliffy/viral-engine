@@ -1,0 +1,14 @@
+# The girl (P1), gate board of pe-girl-proof.mjs. The arms are 3-D (base/): the bones never change length, basecheck measures them; these numbers are their pictures.
+intended * ARM_RATIO *  an arm that points at us is short in the picture (3-D foreshortening)
+intended * ARM_SHORT *  the hand is under the frame or the arm points at us
+intended hush HAND_IN_FACE *  she holds her own mouth shut: that is the pose
+intended hush33 HAND_IN_FACE *  she holds her own mouth shut: that is the pose
+intended * WRIST_BEND *  the fist lies across the handle or the hand lies flat; in 3-D the wrist stops at 48-76 deg
+intended turn CROSS *  one hand passes over the other while the broom turns (THE GESTURE)
+intended table ARM_POP *  she reaches for the handle, a quick child's hand
+intended stroke ARM_POP *  the one stroke, 0.35 s: it is meant to be fast
+intended stroke HAND_POP *  the one stroke, 0.35 s: it is meant to be fast
+intended bed FOOT_UP *  kneeling, toes turned under; her feet are behind the bed
+intended trudge FOOT_UP *  seen from behind and above: the toes are farther away, so higher in the picture
+intended stop FOOT_UP *  seen from behind and above: the toes are farther away, so higher in the picture
+intended lift LEG_POP *  her legs kick
