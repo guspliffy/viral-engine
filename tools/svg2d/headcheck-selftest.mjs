@@ -13,6 +13,8 @@ eq("NECK_SHORT", kinds({ ...base, neckBase: [0, -81], neckTop: [0, -88] }), "NEC
 eq("hidden neck is not short", kinds({ ...base, neckBase: [0, -81], hidden: true }), "");
 eq("HEAD_TILT (a tilted head on an upright neck also gaps)", kinds({ ...base, rot: 60 }), "NECK_GAP,HEAD_TILT");
 eq("HEAD_TILT alone (head turned 60 on an upright neck, jaw follows)", kinds({ ...base, rot: 60, jaw: [-17.32, -90], neckTop: [-11.26, -93.5], neckBase: [0, -70] }), "HEAD_TILT");
+eq("HEAD_GHOST: a face half faded out", kinds({ ...base, fade: .5 }), "HEAD_GHOST");
+eq("a whole face, only hair: no ghost", kinds({ ...base, fade: 0 }) + kinds({ ...base, fade: 1 }), "");
 eq("k scales (headH in units, k 2)", kinds({ ...base, k: 2, neckTop: [0, -88] }), "");
 const A = { head: [0, -100], neckBase: [0, -70], k: 1 }, B = (dx, bx) => ({ head: [dx, -100], neckBase: [bx, -70], k: 1 });
 eq("HEAD_POP", popJudge(A, B(60, 5)).map((f) => f.kind).join(","), "HEAD_POP");
