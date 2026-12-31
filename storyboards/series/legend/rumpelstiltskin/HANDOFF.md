@@ -1,5 +1,6 @@
 # HANDOFF: legend-rumpelstiltskin ("Rumpelstiltskin", Germany, Grimm 55; recipe A, all code)
 A new thread reads this file + `docs/rules/cards/build.md`; the folklore paper by section when a step needs it.
+**DELIVERED 31 Dec 2026, 02:40 Berlin: see DELIVERY.md in the project folder. Nothing left to build.**
 **STATUS 30 Dec 2026: STORY LOCKED by Jonny 22:30 Berlin (card "Lock it as it is"), five places changed with his yes 31 Dec 00:25 (card "Yes, change the five lines") = version l. LOOK APPROVED by Jonny 31 Dec 00:25 Berlin (card "Yes, build it like this", board design/look/look-board.jpg). BUILD MAY START. Doc he read (before the five changes): https://claude.ai/artifact/7Zftcme3dqRrc1X4cJJLkG**
 **If a spoken line would have to change, ask him first.**
 ## Files (this folder)
