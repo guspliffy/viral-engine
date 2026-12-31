@@ -56,3 +56,11 @@ intended S41 ARMLESS hana her arms are inside the blanket she holds shut from wi
 intended S28 ELBOW_UP man.R close on the axe: his arm comes in from above the picture, elbow and shoulder lie far outside it
 intended S28 HAND_SIZE man.R close on the axe: hand a little smaller than her fist beside it (0.39 head heights), looked at enlarged
 intended S26 ARM_SHORT man.L he kneels with his fist at his chin, elbow far bent (1.83 of 1.9), looked at enlarged
+# the Satori logs its own arms since the fix pass (31 Dec 2026, 43 findings; three were real: a loose hand at the left edge in 12 and 13, a hand turned round in 24, a claw at the edge in 36, all repaired)
+intended * ARM_RATIO satori* a beast with far too long arms, half of each arm lies in its own fur; every shot looked at
+intended * ARM_SHORT satori* the shoulder lies in the fur or the arm points at us; every shot looked at
+intended S04 HAND_EDGE satori.R the hand comes in from the edge past his neck, that is the shock
+intended S05 HAND_IN_FACE satori.L it squats far behind him, his head only covers its fingers
+intended S09 HAND_EDGE satori.L it creeps out of the picture, hand last
+intended S24 ARM_POP satori.L burnt, its hand shoots up to the eye
+intended S24 HAND_POP satori.L burnt, its hand shoots up to the eye

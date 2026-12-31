@@ -107,7 +107,7 @@ function s11(t, x) {
 }
 // ---------- 12 + 13: it is between them, its jaws close round her shoulder. her eyes; it stops
 const bite = (t, x, o) => { const { gp, by, bx = 372, look, ex, hy, lookH, smile, show } = o, W = hana({ x: 610, y: 1010, k: 400, dir: .3, t, pose: false, head: { yaw: hy, look: lookH, expr: ex, roll: -2 } }), M = man({ x: 968, y: 880, k: 430, dir: -.6, t, pose: false, head: { yaw: -62, look: o.lookM ?? [-.8, .1], expr: "sweats", sweat: .7 } });
-  const F = satori({ x: bx, y: by, k: 700, t, hump: [-.14, -.2], wide: 1.0, n: 130, armL: { x: 60, y: 1790, elbow: [-150, 1100], pose: "floor", ang: 8 }, armR: { x: 800, y: 1830, elbow: [1000, 1000], pose: "floor", ang: -8 }, ears: { aim: [600, 1100], u: 1 }, face: { yaw: 22, roll: lerp(12, 5, 1 - gp), look, gape: gp, smile, show, lid: .8, inMouth: gp > .12 ? W.body + W.armL : null } });
+  const F = satori({ x: bx, y: by, k: 700, t, hump: [-.14, -.2], wide: 1.0, n: 130, armL: null, armR: { x: 800, y: 1830, elbow: [1000, 1000], pose: "floor", ang: -8 }, ears: { aim: [600, 1100], u: 1 }, face: { yaw: 22, roll: lerp(12, 5, 1 - gp), look, gape: gp, smile, show, lid: .8, inMouth: gp > .12 ? W.body + W.armL : null } });
   return { W, M, F, all: F.back + F.armL + F.armR + F.neck + F.ears + W.back + W.body + W.armR + W.armL + (gp > .12 ? F.face : "") + M.all + (gp > .12 ? W.scarf + W.face : W.top), late: gp <= .12 }; };
 function s12(t, x) {
   const u = ss(clamp(x.s / 1.8)), a = go(x.s, .1, 1.0), z = ss(clamp((x.s - 1.0) / .8)), B = bite(t, x, { gp: lerp(lerp(.2, 1, a), .72, z), bx: lerp(300, 372, a), by: lerp(lerp(560, 740, a), 822, z), look: [.5, .9], ex: "hurt", hy: 58, lookH: [.8, -.1], smile: .4, show: .3 });
