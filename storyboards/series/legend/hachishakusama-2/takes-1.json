@@ -1,0 +1,781 @@
+{
+ "_about": "voice run 1: L<take><line>; 5-8 = the short line inside a longer sentence",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "H": {
+   "cast": "little-boy"
+  },
+  "G": {
+   "cast": "grandma"
+  },
+  "R": {
+   "cast": "grandma"
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "H",
+   "Grandma? Why are you so tall at night?",
+   ""
+  ],
+  [
+   "L201",
+   "H",
+   "Grandma? Why are you so tall at night?",
+   ""
+  ],
+  [
+   "L301",
+   "H",
+   "Grandma? Why are you so tall at night?",
+   ""
+  ],
+  [
+   "L102",
+   "G",
+   "So I can measure you, darling. Stand up straight. One more finger, and I can take you with me.",
+   ""
+  ],
+  [
+   "L202",
+   "G",
+   "So I can measure you, darling. Stand up straight. One more finger, and I can take you with me.",
+   ""
+  ],
+  [
+   "L302",
+   "G",
+   "So I can measure you, darling. Stand up straight. One more finger, and I can take you with me.",
+   ""
+  ],
+  [
+   "L103",
+   "H",
+   "Where to?",
+   ""
+  ],
+  [
+   "L203",
+   "H",
+   "Where to?",
+   ""
+  ],
+  [
+   "L303",
+   "H",
+   "Where to?",
+   ""
+  ],
+  [
+   "L104",
+   "G",
+   "Where nobody calls you small.",
+   ""
+  ],
+  [
+   "L204",
+   "G",
+   "Where nobody calls you small.",
+   ""
+  ],
+  [
+   "L304",
+   "G",
+   "Where nobody calls you small.",
+   ""
+  ],
+  [
+   "L105",
+   "N",
+   "Haru was the smallest in his class. Every night, Grandma drew a new line on his door. And he couldn't wait to reach the last one.",
+   ""
+  ],
+  [
+   "L205",
+   "N",
+   "Haru was the smallest in his class. Every night, Grandma drew a new line on his door. And he couldn't wait to reach the last one.",
+   ""
+  ],
+  [
+   "L305",
+   "N",
+   "Haru was the smallest in his class. Every night, Grandma drew a new line on his door. And he couldn't wait to reach the last one.",
+   ""
+  ],
+  [
+   "L106",
+   "N",
+   "By breakfast, he was almost tall enough to go.",
+   ""
+  ],
+  [
+   "L206",
+   "N",
+   "By breakfast, he was almost tall enough to go.",
+   ""
+  ],
+  [
+   "L306",
+   "N",
+   "By breakfast, he was almost tall enough to go.",
+   ""
+  ],
+  [
+   "L107",
+   "H",
+   "Look, Grandma! Only one more finger!",
+   ""
+  ],
+  [
+   "L207",
+   "H",
+   "Look, Grandma! Only one more finger!",
+   ""
+  ],
+  [
+   "L307",
+   "H",
+   "Look, Grandma! Only one more finger!",
+   ""
+  ],
+  [
+   "L108",
+   "R",
+   "Until what, darling?",
+   ""
+  ],
+  [
+   "L208",
+   "R",
+   "Until what, darling?",
+   ""
+  ],
+  [
+   "L308",
+   "R",
+   "Until what, darling?",
+   ""
+  ],
+  [
+   "L109",
+   "H",
+   "Until I reach your line. Upstairs.",
+   ""
+  ],
+  [
+   "L209",
+   "H",
+   "Until I reach your line. Upstairs.",
+   ""
+  ],
+  [
+   "L309",
+   "H",
+   "Until I reach your line. Upstairs.",
+   ""
+  ],
+  [
+   "L110",
+   "R",
+   "Haru... I haven't been up those stairs in three years.",
+   ""
+  ],
+  [
+   "L210",
+   "R",
+   "Haru... I haven't been up those stairs in three years.",
+   ""
+  ],
+  [
+   "L310",
+   "R",
+   "Haru... I haven't been up those stairs in three years.",
+   ""
+  ],
+  [
+   "L111",
+   "H",
+   "Then who comes every night?",
+   ""
+  ],
+  [
+   "L211",
+   "H",
+   "Then who comes every night?",
+   ""
+  ],
+  [
+   "L311",
+   "H",
+   "Then who comes every night?",
+   ""
+  ],
+  [
+   "L112",
+   "N",
+   "In 2008, somebody in Japan wrote online about the thing that came for him as a boy. Eight feet tall. It called him in his grandfather's voice. They call her Hachishakusama. And she takes children.",
+   ""
+  ],
+  [
+   "L212",
+   "N",
+   "In 2008, somebody in Japan wrote online about the thing that came for him as a boy. Eight feet tall. It called him in his grandfather's voice. They call her Hachishakusama. And she takes children.",
+   ""
+  ],
+  [
+   "L312",
+   "N",
+   "In 2008, somebody in Japan wrote online about the thing that came for him as a boy. Eight feet tall. It called him in his grandfather's voice. They call her Hachishakusama. And she takes children.",
+   ""
+  ],
+  [
+   "L113",
+   "R",
+   "She came to us, too. With Mama's voice. My brother reached the line. We never found him.",
+   ""
+  ],
+  [
+   "L213",
+   "R",
+   "She came to us, too. With Mama's voice. My brother reached the line. We never found him.",
+   ""
+  ],
+  [
+   "L313",
+   "R",
+   "She came to us, too. With Mama's voice. My brother reached the line. We never found him.",
+   ""
+  ],
+  [
+   "L114",
+   "H",
+   "And you?",
+   ""
+  ],
+  [
+   "L214",
+   "H",
+   "And you?",
+   ""
+  ],
+  [
+   "L314",
+   "H",
+   "And you?",
+   ""
+  ],
+  [
+   "L115",
+   "R",
+   "I bent my knees.",
+   ""
+  ],
+  [
+   "L215",
+   "R",
+   "I bent my knees.",
+   ""
+  ],
+  [
+   "L315",
+   "R",
+   "I bent my knees.",
+   ""
+  ],
+  [
+   "L116",
+   "N",
+   "And she had never dared to stand up straight again.",
+   ""
+  ],
+  [
+   "L216",
+   "N",
+   "And she had never dared to stand up straight again.",
+   ""
+  ],
+  [
+   "L316",
+   "N",
+   "And she had never dared to stand up straight again.",
+   ""
+  ],
+  [
+   "L117",
+   "N",
+   "That night, Grandma climbed the stairs. It took her an hour.",
+   ""
+  ],
+  [
+   "L217",
+   "N",
+   "That night, Grandma climbed the stairs. It took her an hour.",
+   ""
+  ],
+  [
+   "L317",
+   "N",
+   "That night, Grandma climbed the stairs. It took her an hour.",
+   ""
+  ],
+  [
+   "L118",
+   "N",
+   "She hid in the closet and held Haru's hand through the gap.",
+   ""
+  ],
+  [
+   "L218",
+   "N",
+   "She hid in the closet and held Haru's hand through the gap.",
+   ""
+  ],
+  [
+   "L318",
+   "N",
+   "She hid in the closet and held Haru's hand through the gap.",
+   ""
+  ],
+  [
+   "L119",
+   "R",
+   "Stay small, darling.",
+   ""
+  ],
+  [
+   "L219",
+   "R",
+   "Stay small, darling.",
+   ""
+  ],
+  [
+   "L319",
+   "R",
+   "Stay small, darling.",
+   ""
+  ],
+  [
+   "L120",
+   "N",
+   "At midnight, something bent down to get through the door.",
+   ""
+  ],
+  [
+   "L220",
+   "N",
+   "At midnight, something bent down to get through the door.",
+   ""
+  ],
+  [
+   "L320",
+   "N",
+   "At midnight, something bent down to get through the door.",
+   ""
+  ],
+  [
+   "L121",
+   "G",
+   "Stand up straight, darling.",
+   ""
+  ],
+  [
+   "L221",
+   "G",
+   "Stand up straight, darling.",
+   ""
+  ],
+  [
+   "L321",
+   "G",
+   "Stand up straight, darling.",
+   ""
+  ],
+  [
+   "L122",
+   "N",
+   "So Haru bent his knees, just like she had, seventy years ago.",
+   ""
+  ],
+  [
+   "L222",
+   "N",
+   "So Haru bent his knees, just like she had, seventy years ago.",
+   ""
+  ],
+  [
+   "L322",
+   "N",
+   "So Haru bent his knees, just like she had, seventy years ago.",
+   ""
+  ],
+  [
+   "L123",
+   "G",
+   "You've shrunk.",
+   ""
+  ],
+  [
+   "L223",
+   "G",
+   "You've shrunk.",
+   ""
+  ],
+  [
+   "L323",
+   "G",
+   "You've shrunk.",
+   ""
+  ],
+  [
+   "L124",
+   "H",
+   "I didn't eat my rice.",
+   ""
+  ],
+  [
+   "L224",
+   "H",
+   "I didn't eat my rice.",
+   ""
+  ],
+  [
+   "L324",
+   "H",
+   "I didn't eat my rice.",
+   ""
+  ],
+  [
+   "L125",
+   "N",
+   "That trick had saved Grandma. The steps went back to the door. And stopped.",
+   ""
+  ],
+  [
+   "L225",
+   "N",
+   "That trick had saved Grandma. The steps went back to the door. And stopped.",
+   ""
+  ],
+  [
+   "L325",
+   "N",
+   "That trick had saved Grandma. The steps went back to the door. And stopped.",
+   ""
+  ],
+  [
+   "L126",
+   "N",
+   "Then they heard the pencil again.",
+   ""
+  ],
+  [
+   "L226",
+   "N",
+   "Then they heard the pencil again.",
+   ""
+  ],
+  [
+   "L326",
+   "N",
+   "Then they heard the pencil again.",
+   ""
+  ],
+  [
+   "L127",
+   "N",
+   "Grandma knew what that meant. She began to cry.",
+   ""
+  ],
+  [
+   "L227",
+   "N",
+   "Grandma knew what that meant. She began to cry.",
+   ""
+  ],
+  [
+   "L327",
+   "N",
+   "Grandma knew what that meant. She began to cry.",
+   ""
+  ],
+  [
+   "L128",
+   "G",
+   "Don't cry, darling. This time, I've moved the line.",
+   ""
+  ],
+  [
+   "L228",
+   "G",
+   "Don't cry, darling. This time, I've moved the line.",
+   ""
+  ],
+  [
+   "L328",
+   "G",
+   "Don't cry, darling. This time, I've moved the line.",
+   ""
+  ],
+  [
+   "L129",
+   "N",
+   "And for the first time in seventy years, Grandma stood up straight.",
+   ""
+  ],
+  [
+   "L229",
+   "N",
+   "And for the first time in seventy years, Grandma stood up straight.",
+   ""
+  ],
+  [
+   "L329",
+   "N",
+   "And for the first time in seventy years, Grandma stood up straight.",
+   ""
+  ],
+  [
+   "L130",
+   "R",
+   "Then measure me.",
+   ""
+  ],
+  [
+   "L230",
+   "R",
+   "Then measure me.",
+   ""
+  ],
+  [
+   "L330",
+   "R",
+   "Then measure me.",
+   ""
+  ],
+  [
+   "L401",
+   "H",
+   "Grandma? Why are you so tall at night?",
+   ""
+  ],
+  [
+   "L402",
+   "G",
+   "So I can measure you, darling. Stand up straight. One more finger, and I can take you with me.",
+   ""
+  ],
+  [
+   "L424",
+   "H",
+   "I didn't eat my rice.",
+   ""
+  ],
+  [
+   "L428",
+   "G",
+   "Don't cry, darling. This time, I've moved the line.",
+   ""
+  ],
+  [
+   "L430",
+   "R",
+   "Then measure me.",
+   ""
+  ],
+  [
+   "L413",
+   "R",
+   "She came to us, too. With Mama's voice. My brother reached the line. We never found him.",
+   ""
+  ],
+  [
+   "L410",
+   "R",
+   "Haru... I haven't been up those stairs in three years.",
+   ""
+  ],
+  [
+   "L503",
+   "H",
+   "Where to, Grandma? Where are we going? Where to?",
+   ""
+  ],
+  [
+   "L703",
+   "H",
+   "Where to, Grandma? Where are we going? Where to?",
+   ""
+  ],
+  [
+   "L603",
+   "H",
+   "Oh. Where to? I want to know.",
+   ""
+  ],
+  [
+   "L803",
+   "H",
+   "Oh. Where to? I want to know.",
+   ""
+  ],
+  [
+   "L514",
+   "H",
+   "She took your brother. And you? What did you do?",
+   ""
+  ],
+  [
+   "L714",
+   "H",
+   "She took your brother. And you? What did you do?",
+   ""
+  ],
+  [
+   "L614",
+   "H",
+   "I'm sorry, Grandma. And you?",
+   ""
+  ],
+  [
+   "L814",
+   "H",
+   "I'm sorry, Grandma. And you?",
+   ""
+  ],
+  [
+   "L515",
+   "R",
+   "I was seven years old. I bent my knees. And I stayed very small.",
+   ""
+  ],
+  [
+   "L715",
+   "R",
+   "I was seven years old. I bent my knees. And I stayed very small.",
+   ""
+  ],
+  [
+   "L615",
+   "R",
+   "What could I do? I bent my knees.",
+   ""
+  ],
+  [
+   "L815",
+   "R",
+   "What could I do? I bent my knees.",
+   ""
+  ],
+  [
+   "L523",
+   "G",
+   "Let me see, darling. You've shrunk. How strange.",
+   ""
+  ],
+  [
+   "L723",
+   "G",
+   "Let me see, darling. You've shrunk. How strange.",
+   ""
+  ],
+  [
+   "L623",
+   "G",
+   "My, my. You've shrunk.",
+   ""
+  ],
+  [
+   "L823",
+   "G",
+   "My, my. You've shrunk.",
+   ""
+  ],
+  [
+   "L530",
+   "R",
+   "You want somebody tall? Then measure me. I'm not afraid of you.",
+   ""
+  ],
+  [
+   "L730",
+   "R",
+   "You want somebody tall? Then measure me. I'm not afraid of you.",
+   ""
+  ],
+  [
+   "L630",
+   "R",
+   "Leave the boy alone. Then measure me.",
+   ""
+  ],
+  [
+   "L830",
+   "R",
+   "Leave the boy alone. Then measure me.",
+   ""
+  ],
+  [
+   "L524",
+   "H",
+   "Um... I didn't eat my rice. I'm sorry.",
+   ""
+  ],
+  [
+   "L724",
+   "H",
+   "Um... I didn't eat my rice. I'm sorry.",
+   ""
+  ],
+  [
+   "L519",
+   "R",
+   "Listen to me. Stay small, darling. Stay very small.",
+   ""
+  ],
+  [
+   "L719",
+   "R",
+   "Listen to me. Stay small, darling. Stay very small.",
+   ""
+  ],
+  [
+   "L521",
+   "G",
+   "There you are. Stand up straight, darling. Let me measure you.",
+   ""
+  ],
+  [
+   "L721",
+   "G",
+   "There you are. Stand up straight, darling. Let me measure you.",
+   ""
+  ],
+  [
+   "L412",
+   "N",
+   "In two thousand eight, somebody in Japan wrote online about the thing that came for him as a boy. Eight feet tall. It called him in his grandfather's voice. They call her Hachi-shaku-sama. And she takes children.",
+   ""
+  ],
+  [
+   "L512",
+   "N",
+   "In two thousand eight, somebody in Japan wrote online about the thing that came for him as a boy. Eight feet tall. It called him in his grandfather's voice. They call her Hah-chee-shah-koo-sah-mah. And she takes children.",
+   ""
+  ],
+  [
+   "L612",
+   "N",
+   "In two thousand eight, somebody in Japan wrote online about the thing that came for him as a boy. Eight feet tall. It called him in his grandfather's voice. They call her Hatchi Shaku Sama. And she takes children.",
+   ""
+  ],
+  [
+   "L712",
+   "N",
+   "In two thousand eight, somebody in Japan wrote online about the thing that came for him as a boy. Eight feet tall. It called him in his grandfather's voice. They call her Hachishaku-sama. And she takes children.",
+   ""
+  ]
+ ]
+}
