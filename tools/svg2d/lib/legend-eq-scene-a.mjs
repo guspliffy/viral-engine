@@ -29,10 +29,10 @@ function s3(t, x) {
 }
 // 4: both hands over the mouth; behind her a second blade comes up over the dune
 function s4(t, x) {
-  const b = x.framing === "B", u = go(t, x.cue.clap4, .24), tk = x.talk("L04", t), sh = b ? 1 : go(x.s, .3, .2), sw = 15 * Math.sin(x.s * 8.2) * sh * Math.exp(-(((x.s % 1.9) - .5) ** 2) * 3), k = 330, X = 470 + 20 * Math.sin(x.s * .8), Y = 880, off = b ? go(t, x.f0 + .02, .3) * 2.05 : 0;
+  const cl = x.framing === "C", b = x.framing !== "A", u = go(t, x.cue.clap4, .24), tk = x.talk("L04", t), sh = b ? 1 : go(x.s, .3, .2), sw = 15 * Math.sin(x.s * 8.2) * sh * Math.exp(-(((x.s % 1.9) - .5) ** 2) * 3), k = 330, X = 470 + 20 * Math.sin(x.s * .8), Y = 880, off = cl ? 2.05 : b ? go(t, x.f0 + .02, .3) * 2.05 : 0;
   const D = S.duneTop({ t, y: 980, slope: .02 }), rise = b ? go(t, x.cue.blade4, 1.0) : 0, sc = inMood("far", () => S.scythe({ hand: [930, 1560 - 400 * rise], ang: -84, up: 560, down: 200, s: 1.12, flip: true, tilt: -12, shine: clamp((t - x.cue.blade4 - .6) / .8) }).svg);
   const ow = .72 * Math.sin(Math.PI * off / 2.05) * (1 - off / 2.05), mY = Y + .36 * k + off * .36 * k, G = girl({ x: X, y: Y, k, dir: .15, t, armL: { x: lerp(X - 200, X - (.2 + ow) * k, u), y: lerp(Y + 1.4 * k, mY + .1 * k, u), pose: "flat", ang: lerp(10, 226, u), elbow: [X - 1.0 * k, Y + lerp(1.2, 1.5, off / 2.05) * k] }, armR: { x: lerp(X + 200, X + (.28 + ow) * k, u), y: lerp(Y + 1.4 * k, mY + .12 * k, u), pose: "flat", ang: lerp(-10, 134, u), elbow: [X + 1.04 * k, Y + lerp(1.2, 1.5, off / 2.05) * k] }, armsOver: true, head: { yaw: 6 + sw, expr: b ? { from: "hush", to: "secret", u: .35 } : "hush", talk: tk, look: [clamp(.5 - sw / 30, -1, 1), -.1], swing: sw / 45, blink: blinkAt(x.s, 1.7, 3.4) } });
-  return mv(x, b ? [560, 940, 1.1] : [500, 1010, 1.12], b ? [600, 930, 1.18] : [500, 1000, 1.2], D.back + sc + D.front + dark(480, 1200, 800, .25) + G.all);
+  return mv(x, cl ? [480, 940, 1.62] : b ? [560, 940, 1.1] : [500, 1010, 1.12], cl ? [480, 930, 1.78] : b ? [600, 930, 1.18] : [500, 1000, 1.2], D.back + sc + D.front + dark(480, 1200, 800, .25) + G.all);
 }
 // 5: Papa asleep, coil on coil
 function s5(t, x) {
