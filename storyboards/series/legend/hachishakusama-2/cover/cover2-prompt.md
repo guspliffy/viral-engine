@@ -1,0 +1,6 @@
+PROMPT START
+Repaint this cover (reference 1) as the same picture with the same idea, the same layout, the same painted cartoon style, and only these changes:
+1. The fourteen red pencil letters become much bigger and bolder: every letter is as WIDE as the red lines are now, stretched wide, drawn with four or five thick rough pencil strokes on top of each other, so that the word fills the post and can be read on a tiny thumbnail. Read from the top to the bottom they stay exactly: H A C H I S H A K U S A M A, one letter on each line, fourteen lines, none missing, none twice, no other text anywhere.
+2. The wood of the post is paler behind the letters, also at the top, so the red stands out everywhere.
+3. The two long fingers at the top are no bare bones: they are living, bone white, wet old skin stretched over far too many knuckles (like the hand in reference 2), brighter, thicker, almost touching each other, and longer: they come out of the black at the top right and reach down beside the letters to the fourth letter, tender, as if they were measuring. A few long black wet hairs hang down from the dark above beside them.
+Everything else stays: the dark blue room, the warm lantern light from below, the small child's hand with the blue fish sleeve and the red pencil at the bottom, one drop of water. No face, no frame, no logo.

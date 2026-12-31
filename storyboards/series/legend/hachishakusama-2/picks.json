@@ -1,0 +1,52 @@
+{
+ "_": "take per line: qa/voicenatural.py + even pitch per voice + recogniser, 30 Dec 2026. [take, n] = the line starts at word n of a longer sentence. Lines 12, 16, 17, 26 to 28, 30 to 33: voice run 2 (takes-2.json). L133f = L133 at 1.066x (same words, narrator pitch), with the word times of L233 (within 0.05 s).",
+ "L01": "L301",
+ "L02": "L202",
+ "L03": "L303",
+ "L04": "L104",
+ "L05": "L305",
+ "L06": "L306",
+ "L07": "L207",
+ "L08": "L108",
+ "L09": "L109",
+ "L10": "L110",
+ "L11": "L311",
+ "L12": "L612",
+ "L13": "L413",
+ "L14": [
+  "L614",
+  3,
+  0.36
+ ],
+ "L15": [
+  "L615",
+  4
+ ],
+ "L16": "L216",
+ "L17": "L317",
+ "L18": "L218",
+ "L19": "L319",
+ "L20": "L220",
+ "L21": "L121",
+ "L22": "L222",
+ "L23": [
+  "L823",
+  2
+ ],
+ "L24": ["L524", 1],
+ "L25": [
+  "L325",
+  5
+ ],
+ "L26": "L326",
+ "L27": "L327",
+ "L28": "L328",
+ "L29": "L329",
+ "L30": "L230",
+ "L31": "L131",
+ "L32": [
+  "L332",
+  4
+ ],
+ "L33": "L133f"
+}

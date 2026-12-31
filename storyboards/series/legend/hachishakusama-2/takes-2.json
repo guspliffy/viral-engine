@@ -1,0 +1,289 @@
+{
+ "_about": "voice run 2",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "H": {
+   "cast": "little-boy"
+  },
+  "G": {
+   "cast": "grandma"
+  },
+  "R": {
+   "cast": "grandma"
+  }
+ },
+ "lines": [
+  [
+   "L112",
+   "R",
+   "Hah-chee-shah-koo-sah-mah. All over Japan, people write about her online. Eight feet tall. She calls children in a voice they love.",
+   ""
+  ],
+  [
+   "L212",
+   "R",
+   "Hah-chee-shah-koo-sah-mah. All over Japan, people write about her online. Eight feet tall. She calls children in a voice they love.",
+   ""
+  ],
+  [
+   "L312",
+   "R",
+   "Hachi-shaku-sama. All over Japan, people write about her online. Eight feet tall. She calls children in a voice they love.",
+   ""
+  ],
+  [
+   "L412",
+   "R",
+   "Hachishaku-sama. All over Japan, people write about her online. Eight feet tall. She calls children in a voice they love.",
+   ""
+  ],
+  [
+   "L512",
+   "R",
+   "Hatchi Shaku Sama. All over Japan, people write about her online. Eight feet tall. She calls children in a voice they love.",
+   ""
+  ],
+  [
+   "L612",
+   "R",
+   "Hah-chee-shah-koo-sah-mah. All over Japan, people write about her online. Eight feet tall. She calls children in a voice they love.",
+   ""
+  ],
+  [
+   "L131",
+   "R",
+   "She lost a child once, exactly as tall as that line. Now she takes every child who fits it.",
+   ""
+  ],
+  [
+   "L231",
+   "R",
+   "She lost a child once, exactly as tall as that line. Now she takes every child who fits it.",
+   ""
+  ],
+  [
+   "L331",
+   "R",
+   "She lost a child once, exactly as tall as that line. Now she takes every child who fits it.",
+   ""
+  ],
+  [
+   "L431",
+   "R",
+   "She lost a child once, exactly as tall as that line. Now she takes every child who fits it.",
+   ""
+  ],
+  [
+   "L132",
+   "R",
+   "I bent my knees. Stay small, and she can't take you.",
+   ""
+  ],
+  [
+   "L232",
+   "R",
+   "I bent my knees. Stay small, and she can't take you.",
+   ""
+  ],
+  [
+   "L332",
+   "R",
+   "I bent my knees. Stay small, and she can't take you.",
+   ""
+  ],
+  [
+   "L432",
+   "R",
+   "I bent my knees. Stay small, and she can't take you.",
+   ""
+  ],
+  [
+   "L116",
+   "N",
+   "So Grandma had stayed small. All her life.",
+   ""
+  ],
+  [
+   "L216",
+   "N",
+   "So Grandma had stayed small. All her life.",
+   ""
+  ],
+  [
+   "L316",
+   "N",
+   "So Grandma had stayed small. All her life.",
+   ""
+  ],
+  [
+   "L117",
+   "N",
+   "She would find him wherever he slept. So that night, Grandma climbed the stairs. It took her an hour.",
+   ""
+  ],
+  [
+   "L217",
+   "N",
+   "She would find him wherever he slept. So that night, Grandma climbed the stairs. It took her an hour.",
+   ""
+  ],
+  [
+   "L317",
+   "N",
+   "She would find him wherever he slept. So that night, Grandma climbed the stairs. It took her an hour.",
+   ""
+  ],
+  [
+   "L126",
+   "G",
+   "And you, darling? You never grew.",
+   ""
+  ],
+  [
+   "L226",
+   "G",
+   "And you, darling? You never grew.",
+   ""
+  ],
+  [
+   "L326",
+   "G",
+   "And you, darling? You never grew.",
+   ""
+  ],
+  [
+   "L426",
+   "G",
+   "And you, darling? You never grew.",
+   ""
+  ],
+  [
+   "L526",
+   "G",
+   "And you, darling? You never grew.",
+   ""
+  ],
+  [
+   "L127",
+   "N",
+   "Every year, her back had bent a little lower. And now she was exactly as tall as the line.",
+   ""
+  ],
+  [
+   "L227",
+   "N",
+   "Every year, her back had bent a little lower. And now she was exactly as tall as the line.",
+   ""
+  ],
+  [
+   "L327",
+   "N",
+   "Every year, her back had bent a little lower. And now she was exactly as tall as the line.",
+   ""
+  ],
+  [
+   "L128",
+   "H",
+   "Grandma! Stand up straight!",
+   ""
+  ],
+  [
+   "L228",
+   "H",
+   "Grandma! Stand up straight!",
+   ""
+  ],
+  [
+   "L328",
+   "H",
+   "Grandma! Stand up straight!",
+   ""
+  ],
+  [
+   "L428",
+   "H",
+   "Grandma! Stand up straight!",
+   ""
+  ],
+  [
+   "L528",
+   "H",
+   "Oh no! Grandma! Stand up straight! Please!",
+   ""
+  ],
+  [
+   "L628",
+   "H",
+   "Oh no! Grandma! Stand up straight! Please!",
+   ""
+  ],
+  [
+   "L728",
+   "H",
+   "Oh no! Grandma! Stand up straight! Please!",
+   ""
+  ],
+  [
+   "L828",
+   "H",
+   "Oh no! Grandma! Stand up straight! Please!",
+   ""
+  ],
+  [
+   "L130",
+   "R",
+   "I'm not a child anymore. I grew up.",
+   ""
+  ],
+  [
+   "L230",
+   "R",
+   "I'm not a child anymore. I grew up.",
+   ""
+  ],
+  [
+   "L330",
+   "R",
+   "Look at me. I grew up.",
+   ""
+  ],
+  [
+   "L430",
+   "R",
+   "Look at me. I grew up.",
+   ""
+  ],
+  [
+   "L530",
+   "R",
+   "I grew up. A long time ago.",
+   ""
+  ],
+  [
+   "L630",
+   "R",
+   "I grew up. A long time ago.",
+   ""
+  ],
+  [
+   "L133",
+   "N",
+   "And nobody ever measured Haru again.",
+   ""
+  ],
+  [
+   "L233",
+   "N",
+   "And nobody ever measured Haru again.",
+   ""
+  ],
+  [
+   "L333",
+   "N",
+   "And nobody ever measured Haru again.",
+   ""
+  ]
+ ]
+}

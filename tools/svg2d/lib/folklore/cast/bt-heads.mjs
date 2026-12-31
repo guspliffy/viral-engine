@@ -385,4 +385,4 @@ function hatArt(F, o, g) {
   return { back, front: out + snow, at: { hatTop: P2(H3(0, 0, HAT.top)), hatL: P2(H3(HAT.R, -90 - F.yaw, HAT.y)), hatR: P2(H3(HAT.R, 90 - F.yaw, HAT.y)) } };
 }
 // the inner parts, for heads of other films (ok-heads.mjs)
-export { frameOf, faceArt, expression, hairPt, lockArt, locksSvg, rimOf, lagOf, snowClumps, hull, mapT, cheek, keyed, MIO_FACE, FEAT, HR };
+export { frameOf, faceArt, expression, hairPt, lockArt, locksSvg, rimOf, lagOf, snowClumps, hull, mapT, cheek, keyed, MIO_FACE, FEAT, HR, TARO_FACE, TARO_FEAT, MAN_FACE, MAN_FEAT, SK, skullD, scalpD, onSkull };
