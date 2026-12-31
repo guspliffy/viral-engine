@@ -21,7 +21,7 @@ function s11(t, x) {
 const bk = (o) => ({ dir: .3, x: 100, y: 815, ...o });
 function s12(t, x) {
   const tk = x.talk("L11", t), u = go(x.s, 0, .6), B = x.framing === "B";
-  const w = world(t, x, late({ gran: { head: { look: [-.9, .3], yaw: -30 } }, elin: { x: 486 - 34 * u, y: 832 + 30 * u, dir: -.6, lean: 0, bare: true, armL: { x: 330, y: 1190, ang: 70, elbow: [330, 1240] }, armR: null, head: { yaw: -30, pitch: 8 * u, roll: -7 * u, look: [-.7, B ? .1 : .5], expr: "asksSoft", talk: tk } }, baker: bk({ head: { yaw: 12, pitch: 16, look: [.1, .8], expr: "ashamedD" } }) }));
+  const w = world(t, x, late({ gran: { head: { look: [-.9, .3], yaw: -30 } }, elin: { x: 486 - 34 * u, y: 832 + 30 * u, dir: -.6, lean: 0, bare: true, armL: { x: 439 - 34 * u, y: 1134 + 30 * u, ang: 215, elbow: [389 - 34 * u, 1269 + 30 * u] }, armR: null, head: { yaw: -30, pitch: 8 * u, roll: -7 * u, look: [-.7, B ? .1 : .5], expr: "asksSoft", talk: tk } }, baker: bk({ head: { yaw: 12, pitch: 16, look: [.1, .8], expr: "ashamedD" } }) }));
   return B ? mv(x, [200, 1010, 1.55], [180, 1015, 1.66], w) : mv(x, [330, 965, 1.4], [310, 975, 1.46], w);
 }
 function flour(x, y, t, n = 16) { let s = ""; for (let i = 0; i < n; i++) { const u = (t * .8 + hash(i * 3)) % 1; s += `<ellipse cx="${R1(x + (hash(i * 7) - .5) * 130)}" cy="${R1(y + 110 * u * u)}" rx="${R1(1.6 + 2.4 * hash(i))}" ry="${R1(1.4 + 2 * hash(i * 5))}" fill="#f4f6f2" opacity="${R2(.9 * (1 - u))}"/>`; } return s; }
@@ -47,22 +47,22 @@ function s15(t, x) {
 // ---------- 16: nobody dies twice: I
 function s16(t, x) {
   const c = x.cue, tk = x.talk("L15", t), sk = go(t, c.I16 + .25, .6), lau = 5 * Math.abs(Math.sin(t * 9)) * go(t, x.t0 + .1, .2) * (1 - go(t, x.t0 + 1.0, .4));
-  const w = world(t, x, late({ gran: { y: 640 - lau, armL: { x: 700, y: 1395, ang: 20 }, head: { yaw: -30, roll: -10, talk: tk, expr: "proudG", look: [-.85, .15] } }, elin: { x: 440, y: 830 + 20 * sk, dir: .1, bare: true, armL: { x: lerp(262, 318, sk), y: lerp(840, 1200, sk), ang: lerp(140, 10, sk), elbow: [lerp(270, 300, sk), lerp(1010, 1090, sk)], pose: sk > .6 ? "rest" : "point" }, armR: null, head: { yaw: lerp(20, 8, sk), pitch: lerp(-4, 16, sk), look: [lerp(.7, .1, sk), lerp(-.3, .9, sk)], expr: sk > .3 ? "sinks" : "gotYou" } } }));
+  const w = world(t, x, late({ gran: { y: 640 - lau, armL: { x: 700, y: 1395, ang: 20 }, head: { yaw: -30, roll: -10, talk: tk, expr: "proudG", look: [-.85, .15] } }, elin: { x: 440, y: 830 + 20 * sk, dir: .1, bare: true, armL: { x: lerp(262, 318, sk), y: lerp(840, 1480, sk), ang: lerp(140, 10, sk), elbow: [lerp(270, 296, sk), lerp(1010, 1225, sk)], pose: sk > .6 ? "rest" : "point" }, armR: null, head: { yaw: lerp(20, 8, sk), pitch: lerp(-4, 16, sk), look: [lerp(.7, .1, sk), lerp(-.3, .9, sk)], expr: sk > .3 ? "sinks" : "gotYou" } } }));
   return x.framing === "A" ? mv(x, [770, 830, 1.5], [785, 815, 1.62], w) : mv(x, [500, 1130, 1.62], [500, 1165, 1.8], w);
 }
 // ---------- 17, 18: the wreath of faces
 const RING = [ // who, x, y, k, turn of the whole person, yaw, delay
   ["teacher", 120, 330, 250, 196, 20, .35], ["oskar", 410, 250, 262, 183, 6, .2], ["mother", 700, 255, 262, 176, -8, .3], ["farmer", 985, 340, 250, 163, -20, .1],
-  ["inga", 118, 760, 280, 24, 34, .25], ["smith", 962, 760, 290, -24, -34, .3], ["farmer", 300, 560, 225, 10, 24, .45], ["teacher", 785, 560, 225, -10, -24, .4],
+  ["inga", 118, 760, 280, 24, 34, .25, 5], ["smith", 962, 760, 290, -24, -34, .3, 5], ["farmer", 300, 560, 225, 10, 24, .45, 6.5], ["teacher", 785, 560, 225, -10, -24, .4, 6.5],
   ["mother", 128, 1180, 330, 14, 42, .1], ["baker", 955, 1180, 330, -14, -42, .15], ["smith", 170, 1590, 400, 10, 40, 0], ["oskar", 925, 1600, 400, -10, -40, .05]];
 function wreath(t, x, o) {
-  const inn = o.inn, mo = o.mouth ?? 0, W = (q, i) => { const [who, X, Y, k, rot, yaw, dl] = q, u = clamp((inn - dl * .5) / .6), v = ss(u), f = lerp(1.62, 1, v), px = 540 + (X - 540) * f, py = 960 + (Y - 960) * f, w = 8 * Math.sin(t * .9 + i); const h = P.dead({ who, x: 0, y: 0, k, t, low: 2.6, noArms: 1, lit: X < 540 ? 1 : -1, dir: yaw / 60, head: { yaw, roll: 0, look: [clamp((540 - X) / 500, -1, 1) * (Math.abs(rot) > 90 ? -1 : 1), Math.abs(rot) > 90 ? -.6 : .1], expr: mo > .02 ? { from: "friendlyD", to: "gape", u: clamp(mo * 1.2 - .1 * hash(i)) } : "friendlyD" } }); return `<g transform="translate(${R1(px)} ${R1(py + w)}) rotate(${R1(rot + 2 * Math.sin(t * .7 + i * 2))})">${h.all}</g>`; };
+  const inn = o.inn, mo = o.mouth ?? 0, W = (q, i) => { const [who, X, Y, k, rot, yaw, dl, low = 2.6] = q, u = clamp((inn - dl * .5) / .6), v = ss(u), f = lerp(1.62, 1, v), px = 540 + (X - 540) * f, py = 960 + (Y - 960) * f, w = 8 * Math.sin(t * .9 + i); const h = P.dead({ who, x: 0, y: 0, k, t, low, noArms: 1, lit: X < 540 ? 1 : -1, dir: yaw / 60, head: { yaw, roll: 0, look: [clamp((540 - X) / 500, -1, 1) * (Math.abs(rot) > 90 ? -1 : 1), Math.abs(rot) > 90 ? -.6 : .1], expr: mo > .02 ? { from: "friendlyD", to: "gape", u: clamp(mo * 1.2 - .1 * hash(i)) } : "friendlyD" } }); return `<g transform="translate(${R1(px)} ${R1(py + w)}) rotate(${R1(rot + 2 * Math.sin(t * .7 + i * 2))})">${h.all}</g>`; };
   return bg(S.nave({ t }), [540, 860, 1.3]) + tint("#04090b", .6) + RING.slice(0, 8).map(W).join("") + dark(540, 900, 760, .45) + (o.gran ?? "") + o.elin + RING.slice(8).map((q, i) => W(q, i + 8)).join("");
 }
-const E17 = (t, k, o) => P.elin({ x: 540, y: 960, k, t, dir: 0, legs: false, bare: true, armL: { x: 505, y: 1390, ang: 205, elbow: [330, 1500], pose: "fist" }, armR: { x: 600, y: 1400, ang: 160, elbow: [770, 1500] }, ...o });
+const E17 = (t, k, o) => P.elin({ x: 540, y: 960, k, t, dir: 0, bare: true, armL: { x: 505, y: 1390, ang: 205, elbow: [330, 1500], pose: "fist" }, armR: { x: 600, y: 1400, ang: 160, elbow: [770, 1500] }, ...o });
 function s17(t, x) {
   const u = clamp((t - x.cue.lean17) / (x.d - .5)), E = E17(t, 290, { head: { yaw: thru(x.s, [0, 0], [.8, -22], [1.6, 20], [2.4, 0]), look: [thru(x.s, [0, 0], [.6, -.9], [1.5, .9], [2.3, 0]), -.3], expr: "looksFor", pitch: -4 } });
-  return mv(x, [540, 960, 1.0], [540, 975, 1.1], wreath(t, x, { inn: u, elin: E.all + puff(E, 290, t, 8) }));
+  return mv(x, [540, 945, 1.05], [540, 965, 1.13], wreath(t, x, { inn: u, elin: E.all + puff(E, 290, t, 8) }));
 }
 function s18(t, x) {
   const c = x.cue, f = x.framing;

@@ -13,7 +13,7 @@ export const wide = [612, 912, 1.18];
 function s1(t, x) {
   const c = x.cue, up = pat(t, ...c.pat1), tk = x.talk("L01", t), B = x.framing === "B";
   const W = world(t, x, { p: 0, ...NB, nv: [540, 890, 1.5], gran: { armL: patHand(585, 1372, up), floor: 1372, head: { yaw: -25, roll: -7 - 2 * go(t, c.pat1[0], .5), pitch: 4, look: [-.75, .25], expr: "loving", talk: tk } }, elin: { dir: .7, armR: chest(222, 800, 232, { up: .1 }), head: { yaw: 34, pitch: -6, look: [.7, -.25], expr: "stares" } } });
-  return B ? mv(x, [715, 960, 1.36], [728, 945, 1.44], W) : mv(x, wide, [622, 905, 1.22], W);
+  return B ? mv(x, [715, 940, 1.36], [728, 915, 1.44], W) : mv(x, wide, [622, 905, 1.22], W);
 }
 // ---------- 2: she shakes her head; behind her every head comes round
 function s2(t, x) {
@@ -29,26 +29,26 @@ function gripW(t, x, o = {}) { const W = o.W ?? W3; return world(t, x, { ...NB, 
 export const trickle = (P0, y1, t, a, n = 12) => { let s = ""; if (t < a) return s; for (let i = 0; i < n; i++) { const per = .9, u = ((t - a) / per + hash(i * 3)) % 1; if (t - a < per * (1 - hash(i * 3)) * .4) continue; const y = lerp(P0[1], y1, u * u), X = P0[0] + (hash(i * 7) - .5) * 16 + 9 * u * (hash(i) - .5); s += `<ellipse cx="${R1(X)}" cy="${R1(y)}" rx="${R1(2.2 + 2.6 * hash(i * 5))}" ry="${R1(3 + 3 * hash(i * 9))}" fill="${D(i % 3 ? "#22170f" : "#5a3e28")}"/>`; } return s; };
 function s3(t, x) {
   const c = x.cue, u = go(t, c.crack3, .55), tk = x.talk("L03", t), g = go(t, c.grip3 - .28, .24), W = [lerp(350, W3[0], go(t, c.grip3 + .02, .3)), lerp(1160, W3[1], go(t, c.grip3 + .02, .3))], sk = pulse(t, c.crack3, .5) * 3;
-  const w = gripW(t, x, { p: 0, W, u: g, earth: .5 * u, top: (G) => (G ? trickle([G.at.N[0] + 30, 760], 1330, t, c.crack3 + .3) : ""), gran: { x: 800 + sk * Math.sin(t * 60), head: { yaw: -25, roll: -7 - 4 * u, pitch: 4, look: [-.8, .3], expr: { from: "loving", to: "lovingWide", u }, talk: tk, crack: { cheek: u } } }, elin: { dir: .7, lean: -.1 * g, armL: { x: W[0], y: W[1], ang: lerp(-60, -40, go(t, c.grip3 + .02, .3)), elbow: [W[0] - 200, W[1] + 6] }, head: { yaw: lerp(34, 26, g), pitch: lerp(-6, 8, go(t, c.grip3 + .3, .25)), look: lerp(0, 1, g) > .9 ? [.5, .7] : [.7, -.3], expr: "sees" } } });
-  return x.framing === "A" ? mv(x, [815, 745, 1.75], [830, 735, 2.05], w) : mv(x, [470, 1000, 1.5], [474, 1010, 1.56], w);
+  const w = gripW(t, x, { p: 0, W, u: g, earth: .5 * u, top: (G) => (G ? trickle([G.at.N[0] + 30, 760], 1330, t, c.crack3 + .3) : ""), gran: { ...(x.framing === "A" ? { armL: null } : {}), x: 800 + sk * Math.sin(t * 60), head: { yaw: -25, roll: -7 - 4 * u, pitch: 4, look: [-.8, .3], expr: { from: "loving", to: "lovingWide", u }, talk: tk, crack: { cheek: u } } }, elin: { dir: .7, lean: -.1 * g, armL: { x: W[0], y: W[1], ang: lerp(-60, -40, go(t, c.grip3 + .02, .3)), elbow: [W[0] - 200, W[1] + 6] }, head: { yaw: lerp(34, 26, g), pitch: lerp(-6, 8, go(t, c.grip3 + .3, .25)), look: lerp(0, 1, g) > .9 ? [.5, .7] : [.7, -.3], expr: "sees" } } });
+  return x.framing === "A" ? mv(x, [815, 745, 1.75], [830, 735, 2.05], w) : mv(x, [452, 1000, 1.5], [458, 1010, 1.56], w);
 }
 // ---------- 4: she pulls with her whole weight, Grandma sets the hand down like a plate
 function s4(t, x) {
   const c = x.cue, d = go(t, c.press4, .5), pl_ = go(t, x.t0 + .1, .3) * (1 - d * .5), tk = x.talk("L04", t), j = 5 * Math.sin(t * 34) * pl_ * (1 - d), W = [lerp(382 - 26 * pl_, 432, d) + j, lerp(1196, 1345, d)];
-  return mv(x, [480, 1060, 1.5], [474, 1100, 1.62], gripW(t, x, { p: 0, W, gran: { head: { yaw: -26, roll: -10, pitch: 8, look: [-.7, .5], expr: "lovingTeeth", crack: { cheek: 1 } } }, elin: { dir: .55, lean: -.42 * pl_, x: 235 - 40 * pl_, head: { yaw: 30, pitch: 4, roll: -9 * pl_, look: [.7, -.1], expr: tk > .05 ? "shoutsE" : "pulls", talk: tk }, armL: { x: W[0], y: W[1], ang: lerp(-60, -8, d), bend: -1, long: 1 } } }));
+  return mv(x, [578, 1000, 1.24], [566, 1020, 1.3], gripW(t, x, { p: 0, W, gran: { head: { yaw: -26, roll: -10, pitch: 8, look: [-.7, .5], expr: "lovingTeeth", crack: { cheek: 1 } } }, elin: { dir: .55, lean: -.42 * pl_, x: 235 - 40 * pl_, head: { yaw: 30, pitch: 4, roll: -9 * pl_, look: [.7, -.1], expr: tk > .05 ? "shoutsE" : "pulls", talk: tk }, armL: { x: W[0], y: W[1], ang: lerp(-60, -8, d), bend: -1, long: 1 } } }));
 }
 // ---------- 5: something scratches under her fingers: E
 function s5(t, x) {
   const c = x.cue, u = go(t, c.lift5, .5), tr = (1 - u) * 3 * Math.sin(t * 47), W = [lerp(400, 352, u) + tr, lerp(1318, 1212, u) + tr * .6], B = x.framing === "B";
   const w = gripW(t, x, { W, u: 1, gran: { head: { yaw: -26, roll: -10, pitch: 8, look: [-.7, .6], expr: "lovingTeeth", crack: { cheek: 1 }, talk: x.talk("L05", t) }, armL: grip(W, 1) }, elin: { dir: .6, lean: .06, armL: { x: W[0], y: W[1], ang: lerp(-6, -44, u), bend: -1, long: 1 }, head: { yaw: 22, pitch: 20, look: [.35, .9], expr: u > .3 ? "sees" : "feels" } } });
-  return B ? mv(x, [640, 985, 1.36], [660, 960, 1.44], w) : mv(x, [440, 1330, 2.7], [440, 1345, 2.95], w);
+  return B ? mv(x, [640, 960, 1.36], [660, 925, 1.44], w) : mv(x, [440, 1330, 2.7], [440, 1345, 2.95], w);
 }
 // ---------- 6: the rule
 function s6(t, x) {
   const c = x.cue, tk = x.talk("L06", t), f = x.framing, st = Math.sin((x.s - .2) * 2.6), W = [470 + 34 * st, 1318];
   const w = world(t, x, { ...NB, earth: .7, head: (r, i) => ({ yaw: 26 * (hash(i * 3) - .5) }), gran: { armL: { x: W[0], y: W[1], ang: 30, ice: { sq: .85, curl: [0, .5, .6, .6] } }, head: { yaw: -26, roll: -8 + 3 * Math.sin(x.s * 1.4), pitch: 6, look: f === "A" ? [-.6, .7] : [-.8, .2], expr: "tells", crack: { cheek: 1 }, talk: tk } }, elin: { dir: .5, x: 205, head: { yaw: 24, pitch: 16, look: [.3, .9], expr: f === "C" ? "looksFor" : "sees" }, armR: chest(205, 800, 232) } });
   if (f === "B") return mv(x, [815, 745, 1.8], [825, 738, 1.95], w); if (f === "C") return mv(x, [330, 1010, 1.75], [345, 1040, 1.9], w);
-  return mv(x, [610, 1010, 1.42], [600, 1030, 1.5], w);
+  return mv(x, [610, 975, 1.42], [600, 975, 1.48], w);
 }
 // ---------- 7: is that my Grandma?
 function s7(t, x) {
@@ -60,7 +60,7 @@ function s7(t, x) {
 function s8(t, x) {
   const c = x.cue, tk = x.talk("L08", t);
   if (x.framing === "A") { const n = pulse(t, c.nod8, .5); return mv(x, [805, 780, 1.6], [815, 770, 1.7], world(t, x, { ...NB, earth: .8, head: (r, i) => ({ yaw: 26 * (hash(i * 3) - .5) }), gran: { neck: 1, armL: patHand(600, 1372, 0), head: { yaw: -26, roll: -8, pitch: 4 + 14 * n, look: [-.75, .2], expr: "lovingTeeth", crack: { cheek: 1 }, talk: tk } }, elin: { dir: .6, head: { yaw: 28, look: [.7, -.3], expr: "looksFor" } } })); }
-  const u = x.fu, yw = thru(t, [x.f0 + .1, 150], [x.f0 + .6, 120], [x.f0 + 1.2, 120], [x.f0 + 1.7, 205]), k = 300, E = P.elin({ x: 540, y: 1330, k, t, dir: 0, back: 1, legs: false, armL: null, armR: null, head: { yaw: yw, expr: "sees" } });
+  const u = x.fu, yw = thru(t, [x.f0 + .1, 156], [x.f0 + .6, 160], [x.f0 + 1.2, 160], [x.f0 + 1.7, 205]), k = 300, E = P.elin({ x: 540, y: 1330, k, t, dir: 0, back: 1, legs: false, armL: null, armR: null, head: { yaw: yw, expr: "sees" } });
   const cr = crowd(t, { rows: [[-1, 6, 590, 120], [0, 5, 760, 178], [1, 4, 985, 250]], head: (r, i, X) => ({ yaw: (540 - X) / 22 + 8 * Math.sin(i * 5 + r), roll: 5 * (hash(i * 7 + r) - .5) - 5, look: [(540 - X) / 700, .35], expr: i % 2 ? "friendlyD" : "blankD" }) });
   return mv(x, [500, 930, 1.12], [590, 930, 1.18], bg(S.nave({ t, rows: [] }), [540, 760, 1.5]) + dark(540, 900, 1100, .3) + cr + dark(540, 760, 900, .25) + E.all + (Math.cos(yw / 57.3) > -.75 ? breath(540 + 300 * .5 * Math.sin(yw / 57.3), 1330 + 100, k, t, { d: Math.sign(Math.sin(yw / 57.3)) }) : ""));
 }
@@ -75,7 +75,7 @@ function s9(t, x) {
   if (f === "B") { const n = 34, d = x.fd; return mv(x, [540, 980, 1.5], [540, 940, 1.75], bg(S.nave({ t, head: (r, i) => { const a = x.f0 + .02 + (i * 13 % n) / n * d * .72, u = go(t, a, .3); return { dy: .5 * (1 - u), none: u <= .02, yaw: 180 }; } }), [540, 800, 1.25])); }
   if (f === "C") { const u = ss(clamp((t - x.f0) / x.fd)) , L = [["KARL", 60, "baker"], ["BRITA", 860, "mother"], ["OSKAR", 1700, "oskar"], ["INGA", 2560, "inga"]], b = namesBoard(t, L.map(([q, X]) => [q, X]), { cx: 1300 }), cxOf = ([q, X]) => 1300 + (X + S.widthOf(q) * 75 - 1300) * .88;
     return bg(S.nave({ t, rows: [] }), [540, 760, 1.5]) + tint("#050b0d", .45) + mv(x, [470, 900, 1.12], [1850, 900, 1.12], L.map((q, i) => P.dead({ who: q[2], x: cxOf(q), y: 400, k: 270, t, head: { yaw: (i - 1) * 6, pitch: 14, expr: "blankD", look: [0, .7] } }).all).join("") + b.svg, { u }); }
-  const tw = Math.sin((t - x.f0) * 5.2), W = [436 + 7 * tw, 1330 + 4 * tw]; return mv(x, [440, 1080, 1.6], [440, 1100, 1.72], gripW(t, x, { W, gran: { neck: 1, head: { yaw: -26, roll: -8, pitch: 5, look: [-.7, .3], expr: "lovingTeeth", crack: { cheek: 1 } } }, elin: { dir: .55, lean: -.12, armL: { x: W[0], y: W[1], ang: -10 + 26 * tw, bend: -1, long: 1 }, head: { yaw: 24, pitch: 15, look: [.4, .9], expr: "pulls" } } }));
+  const tw = Math.sin((t - x.f0) * 5.2), W = [436 + 7 * tw, 1330 + 4 * tw]; return mv(x, [428, 1080, 1.6], [430, 1100, 1.72], gripW(t, x, { W, gran: { neck: 1, head: { yaw: -26, roll: -8, pitch: 5, look: [-.7, .3], expr: "lovingTeeth", crack: { cheek: 1 } } }, elin: { dir: .55, lean: -.12, armL: { x: W[0], y: W[1], ang: -10 + 26 * tw, bend: -1, long: 1 }, head: { yaw: 24, pitch: 15, look: [.4, .9], expr: "pulls" } } }));
 }
 // ---------- 10: tears, and the hand goes on working
 export function outOf(t, x, u, o = {}) {   // u = how far the bare hand has slipped out of the mitten that Grandma holds

@@ -62,12 +62,12 @@ export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
 function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.end + 1e-9) s = q; return s ?? ALL[ALL.length - 1]; }
 
 // ---------------------------------------------------------------- captions (band y 150-420; CAPY per shot, default 285)
-const CAPY = { 1: 205, 5: 205, 6: 205 };
+const CAPY = { 1: 185, 5: 185, 6: 185 };
 const CAPX = {};   // [x, width]: beside a face
 const ONEROW = {};
 const KEY = /^(seat|whose|nobody's|nobody|name|filled|takes|home|asleep|next|year|sweden|church|bench|dies|grandma|named|wife|nils|twice|miss|you|alma|clever|over|mine|elin|kept)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc23c", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
-const CAPF = {};
+const CAPF = { "7B": 200, "9C": 200, "9D": 215, "14B": 205, "16A": 205, "16B": 165, "20A": 205, "25A": 205 };
 const optAt = (n, t) => { const q = t === undefined ? null : TIM.shots.find((v) => v.shot === n), f = q && (q.framings ?? []).filter((v) => t >= v[1] - 1e-6).pop(), y = (f && CAPF[n + f[0]]) ?? CAPY[n]; const cx = f && CAPX[n + f[0]]; return { ...OPT, ...(cx ? { x: cx[0], width: cx[1] } : {}), ...(y ? { y } : {}), ...(ONEROW[n] ? { wrapAt: 40 } : {}) }; };
 const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, ...TIM.shots.flatMap((q) => [q.t0, ...(q.framings ?? []).map((f) => f[1])]).filter((v) => v >= LINE[ORDER[i]].end - 0.06));
 const lineAt = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; if (t >= ln.at - 0.04 && t < holdEnd(i)) k = ln; }); return k; };

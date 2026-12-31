@@ -161,8 +161,8 @@ BENCH(Q.slide24[0], -21, Q.slide24[1] - Q.slide24[0], 1); on("s2-skirt", Q.slide
 PAT(Q.pat25, -16); NECKS(Q.look25, -15, 7, 0.3); on("iz-gasp", Q.look25 + 0.6, -25, 0.4, { take: 1 }); on("heartbeat", Q.look25 + 0.75, -20, 0.8, { take: 2 });
 // ==== 26: the benches make way, very politely; wind; small boots in snow; a lantern
 Q.open26.forEach((t, i) => BENCH(t, -20, 1.2, i + 1, { p: i ? 0.4 : -0.4 })); on("wood-door-creak", S(26, 0.6), -24, 1.8, { take: 1, r: 0.8, fi: 0.1, fo: 0.6 }); on("wind-gust", S(26, 0.3), -21, 2.6, { fi: 0.4, fo: 1.0 }); [0.95, 1.4].forEach((d, i) => at("steps-snow-real", S(26, d), -21, 0.35, { take: 1 + i, r: 1.2 })); at("s2-lid", Q.lift26, -25, 0.25, { take: 1, r: 1.0 }); at("wl-steps", F(26, "B") + 0.12, -24, 0.4, { take: 2, r: 1.3 });
-// ==== 27: her hand on his mouth; nothing; then it scratches; the lantern shivers; the door
-on("bb-cloth", Q.hand27 - 0.05, -19, 0.4, { take: 1, fi: 0.01 }); on("iz-gasp", Q.hand27 + 0.1, -23, 0.35, { take: 1 }); LETTER(Q.scratch27, [0.42, 0.2, 0.18, 0.24, 0.34], -8); hit("scratch27", Q.scratch27, "slow"); at("door-slam", Q.shut27 + 0.35, -10, 0.9, { take: 0, r: 0.75, fo: 0.6 }); hit("shut27", Q.shut27 + 0.35, "slow");
+// ==== 27: her hand on his mouth; nothing; then it scratches; she shuts her eyes
+on("bb-cloth", Q.hand27 - 0.05, -19, 0.4, { take: 1, fi: 0.01 }); on("iz-gasp", Q.hand27 + 0.1, -23, 0.35, { take: 1 }); LETTER(Q.scratch27, [0.42, 0.2, 0.18, 0.24, 0.34], -8); hit("scratch27", Q.scratch27, "slow");
 // ==== 28 = 1: ELIN, in one go; she pats twice. The last sound is one more small crack of ice under the ringing string
 LETTER(Q.ELIN28 - 0.05, [0.12, 0.09, 0.09, 0.12, 0.14, 0.1, 0.2, 0.16, 0.18, 0.18], -14); hit("ELIN28", Q.ELIN28, "slow"); PAT(Q.pat28, -17); BREATH(VE("L24") + 0.15, -31, 0); ICE(VE("L24") + 0.55, -21, 2); EARTH(VE("L24") + 0.3, -30, Math.max(0.3, DUR - VE("L24") - 0.35), 0);
 
@@ -189,7 +189,7 @@ const rms = (a, t0, t1, sr = SR) => { let s = 0, n = 0; for (let i = Math.max(0,
 const pk = (a, t0, t1, sr = SR) => { let v = 0; for (let i = Math.max(0, Math.round(t0 * sr)); i < Math.min(a.length, Math.round(t1 * sr)); i++) v = Math.max(v, Math.abs(a[i])); return dB(v); };
 const bp = ["-af", "highpass=f=1000,lowpass=f=4000"], KW = ["-af", "highshelf=f=1682:g=4:t=q:w=0.7,highpass=f=38"], over = (x, id) => { let s = 0, n = 0; for (const [a, b] of TJ.lines[id].voiced) for (let i = Math.round(a * SR); i < Math.min(x.length, Math.round(b * SR)); i++) { s += x[i] * x[i]; n++; } return dB(Math.sqrt(s / Math.max(1, n))); };
 // THE MUSIC UNDER THE VOICES: one gain per line, so that the music (strings, drum, plucks and box together, loudness-weighted) lies MUSDB under THIS voice; between two lines it comes back to the score's own level. 
-const MUSDB = 8.3, LOW = {}, mixdown = (...n) => { const p = `${TMP}/sum.wav`; ff(...n.flatMap((b) => ["-i", `${TMP}/${b}.wav`]), "-filter_complex", `amix=inputs=${n.length}:normalize=0[o]`, "-map", "[o]", ...O, p); return p; };
+const MUSDB = 8.3, LOW = { L23: 17 }, mixdown = (...n) => { const p = `${TMP}/sum.wav`; ff(...n.flatMap((b) => ["-i", `${TMP}/${b}.wav`]), "-filter_complex", `amix=inputs=${n.length}:normalize=0[o]`, "-map", "[o]", ...O, p); return p; };
 const kvo = pcm(`${TMP}/vo.wav`, KW), kmu = pcm(mixdown("mus", "solo"), KW);
 const MG = Object.fromEntries(ORDER.map((id) => [id, Math.max(-14, Math.min(9, over(kvo, id) - (LOW[id] ?? MUSDB) - over(kmu, id)))]));
 // a long line goes sentence by sentence: half of the way to its own level, so that a march may still grow under it.  Between two lines the music comes forward by up to 4.5 dB; into the cut after the name (9 -> 10) by 9

@@ -12,7 +12,7 @@ function s19(t, x) {
     return mv(x, [540, 900, 1.08], [540, 890, 1.16], bg(S.nave({ t, rows: [] }), [540, 760, 1.5]) + dark(540, 900, 1100, .3) + cr + dark(540, 1000, 700, .3) + G.all);
   }
   const u = go(t, c.point19, .28), w = world(t, x, late({ gran: { armL: rest, head: { yaw: -30, look: [-.85, .2] } }, elin: { dir: .5, x: 232, bare: true, armOver: 1, lean: .06 * u, armL: { x: lerp(200, 452, u), y: lerp(1190, 1012, u), ang: lerp(-20, -86, u), elbow: [lerp(110, 262, u), lerp(1130, 1160, u)], pose: "point", mitten: false }, armR: null, head: { yaw: 30, pitch: -3, roll: -3 * u, look: [.75, -.25], expr: "points", talk: tk, tear: .5 } } }));
-  return f === "A" ? mv(x, [500, 900, 1.32], [510, 895, 1.4], w) : mv(x, [270, 890, 2.05], [282, 885, 2.25], w);
+  return f === "A" ? mv(x, [500, 900, 1.32], [510, 895, 1.4], w) : mv(x, [306, 890, 1.95], [312, 885, 2.08], w);
 }
 // ---------- 20: Grandma isn't a name. The crack reaches her eye
 function s20(t, x) {
@@ -71,13 +71,13 @@ function s26(t, x) {
   if (f === "A") { const d = go(t, c.open26[0], .9), k0 = 40, B = d > .15 ? boyAt(t, x, 540, 758, k0, { shadow: 1 }) : null, E = P.elin({ x: 330, y: 1330, k: 330, t, back: 1, dir: .1, legs: false, bare: true, armL: null, armR: null, head: { yaw: 196, expr: "sees" } });
     return mv(x, [540, 960, 1.05], [545, 900, 1.42], S.aisle({ t, door: d, shut: (r) => 1 - op(r), head: side, far: B ? glow(540, 860, 260, "#ffb350", .4) + B.all : "" }) + E.all); }
   if (f === "B") { const B = boyAt(t, x, 540, 800, 150, {}); return mv(x, [540, 960, 1.02], [540, 945, 1.12], bg(S.aisle({ t, door: 1, shut: () => 0, head: side, rowsZ: [7.6, 6.2, 5.0] }), [540, 830, 2.35]) + glow(540, 1340, 420, "#ffb350", .35) + soft(`<ellipse cx="540" cy="${R1(800 + 3.72 * 150)}" rx="110" ry="16" fill="#02060c" opacity=".7"/>`, 8) + B.all + puff(B.b, 150, t, 0) + S.flakes(t, 26, .7)); }
-  const l = go(t, c.lift26, .45), B = boyAt(t, x, 560, 830, 330, { lift: l, legs: false, head: { yaw: -4, pitch: -3, roll: 5 * l, look: [-.1, -.1], expr: tk > .02 || t > x.at("L23") ? "asksB" : "sleepyB", talk: tk, blink: pulse(t, x.f0 + .15, .2) } });
+  const l = go(t, c.lift26, .45), B = boyAt(t, x, 560, 830, 330, { lift: l, head: { yaw: -4, pitch: -3, roll: 5 * l, look: [-.1, -.1], expr: tk > .02 || t > x.at("L23") ? "asksB" : "sleepyB", talk: tk, blink: pulse(t, x.f0 + .15, .2) } });
   return mv(x, [540, 960, 1.04], [545, 950, 1.14], bg(S.aisle({ t, door: 1, shut: () => 0, head: side, rowsZ: [7.6, 6.2, 5.0] }), [540, 800, 3.2], { blur: 3 }) + dark(560, 900, 900, .25) + B.all + puff(B.b, 330, t, 6) + S.flakes(t, 22, .8));
 }
 // ---------- 27: her hand on his mouth, too late
 function s27(t, x) {
   const c = x.cue, u = go(t, c.hand27, .22), sh = go(t, c.shut27, .3), B = P.boy({ x: 372, y: 1050, k: 300, t, dir: .2, legs: false, armL: { x: 205, y: 1590, pose: "fist", ang: 0, elbow: [168, 1430] }, head: { yaw: 10, roll: -3, pitch: -7, look: [.55, -.8], expr: "overHand" } }), l = P.lantern(B.at.wristL[0], B.at.wristL[1] + 58, 1.4, t), H = [lerp(700, 520, u), lerp(1330, 1176, u)];
-  const E = P.elin({ x: 800, y: 740 - 8 * (1 - u), k: 330, t, dir: -.5, legs: false, bare: true, lean: -.08 * u, armL: { x: H[0], y: H[1], ang: lerp(120, 98, u), elbow: [708, 1330], pose: "flat", mitten: false }, armR: null, head: { yaw: -26, pitch: 12, roll: -5, look: [lerp(-.5, -.8, u), .5], expr: sh > .5 ? "shutE" : "horror", blink: 0 } });
+  const E = P.elin({ x: 800, y: 740 - 8 * (1 - u), k: 330, t, dir: -.5, bare: true, lean: -.08 * u, armL: { x: H[0], y: H[1], ang: lerp(120, 98, u), elbow: [708, 1330], pose: "flat", mitten: false }, armR: null, head: { yaw: -26, pitch: 12, roll: -5, look: [lerp(-.5, -.8, u), .5], expr: sh > .5 ? "shutE" : "horror", blink: 0 } });
   return mv(x, [540, 960, 1.08], [530, 985, 1.2], bg(S.aisle({ t, door: 1, shut: () => 0, head: (r, i, X, g) => ({ yaw: -g * 24, look: [0, .1] }), rowsZ: [7.6, 6.2, 5.0, 4.0] }), [540, 830, 1.9], { blur: 2 }) + dark(560, 960, 1000, .3) + E.all.replace(E.armL, "") + B.all + l.glow + l.svg + B.aL.bareHand + E.armL + (t < c.hand27 + .3 ? puff(E, 330, t, -26) : ""));
 }
 // ---------- 28: the first picture again
