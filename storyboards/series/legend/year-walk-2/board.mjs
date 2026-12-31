@@ -63,7 +63,7 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 
 // ---------------------------------------------------------------- captions (band y 150-420; CAPY per shot, default 285)
 const CAPY = { 1: 185, 5: 185, 6: 185 };
-const CAPX = {};   // [x, width]: beside a face
+const CAPX = { "4A": [420, 700] };   // [x, width]: beside a face
 const ONEROW = {};
 const KEY = /^(seat|whose|nobody's|nobody|name|filled|takes|home|asleep|next|year|sweden|church|bench|dies|grandma|named|wife|nils|twice|miss|you|alma|clever|over|mine|elin|kept)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc23c", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
