@@ -15,7 +15,6 @@ intended S24 ARM_POP nina.L first frames of a quick reach or run; motioncheck fi
 intended S27 ARMLESS hat his arms are under the blanket, below the table, or he is Curupira with his own drawn limbs; looked at enlarged
 intended S28 ARM_SHORT nina.R the arm is bent toward or away from us; joined at shoulder and wrist, looked at enlarged
 intended S31 ARM_SHORT nina.R the arm is bent toward or away from us; joined at shoulder and wrist, looked at enlarged
-intended S02 WRIST_BEND nina.L the hand is closed round a thing or a fist turned to its edge, the angle is measured on the grip; looked at enlarged
 intended S06 WRIST_BEND nina.L the hand is closed round a thing or a fist turned to its edge, the angle is measured on the grip; looked at enlarged
 intended S07 HAND_EDGE inside.R the arm comes in from outside the picture and the forearm shows; looked at enlarged
 intended S09 HAND_EDGE nina.R the arm comes in from outside the picture and the forearm shows; looked at enlarged
@@ -51,3 +50,5 @@ intended S30 LEGLESS inside the beast has its own drawn legs, or the picture end
 intended S31 FOOT_UP nina.L seen from behind or in a run, the sole is turned; feet below the picture or right in the enlarged look
 intended S22 ARM_SHORT nina.R both arms are up at the bolt and bent toward us; joined at shoulder and wrist, looked at enlarged
 intended S23 LEGLESS inside he sits behind the table, the table top covers him from the chest down; looked at enlarged
+intended S02 HAND_EDGE inside.R his hand comes in from the right edge, the forearm follows at once; looked at enlarged
+intended S04 HAND_EDGE inside.R his hand comes in from the right edge, the forearm follows at once; looked at enlarged

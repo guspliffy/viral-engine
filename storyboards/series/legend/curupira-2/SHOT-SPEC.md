@@ -6,9 +6,9 @@ STATE: blanket round his shoulders until 20, on the floor from 20B. The shutter 
 | Shot | Times (1x s) | Framings | Picture | BUILT |
 |---|---|---|---|---|
 | 1 | 0.00-2.70 | A 0.00, B 0.73 | Frame 0: candle-lit clay room, close. Nina (6, yellow dress) on the bench, both hands round Papa's tin cup, her head just whipped round to the dark window. Right beside her, big, the man in Papa's straw hat, a grey blanket round his shoulders down to the floor: his mouth is very big in the picture and SHUT while his voice speaks from outside. In the window, between the trees, two tiny lights. | as told |
-| 2 | 2.70-5.50 | A 2.70, B 3.77 | He bends down to her until the brim touches her hair and lays his hand over her cup. Now his mouth moves: the same voice. She holds her breath and looks up at him. | as told |
+| 2 | 2.70-5.50 | A 2.70, B 3.77 | From above on the table: her two small hands round the tin cup, and his big hand slides over it. Then close on his face: now his mouth moves, the same voice. She looks up at him. | as told |
 | 3 | 5.50-8.90 | A 5.50, B 7.70 | The window, big: the shutter swings in the wind, behind it the two lights are nearer. On "feet" Nina looks down. Under the table a hand has just pulled the blanket down over something. | as told |
-| 4 | 8.90-12.13 | A 8.90, B 10.63 | His arm pushes the shutter closed over her head, she has to duck under it. He doesn't look at her. | as told |
+| 4 | 8.90-12.13 | A 8.90, B 10.63 | At the window: two lights outside, his arm comes across over her head and pushes the shutter to, she ducks under it. | as told |
 | 5 | 12.13-17.27 | A 12.13, B 13.23, C 14.53, D 15.77 | Nina between the two: on the left the shutter with light in its cracks, on the right the man. She looks from one to the other. On "backwards" she curls up her own bare toes and looks at the hem of his blanket. It hides everything. | as told |
 | 6 | 17.27-19.40 | A 17.27 | The blanket slips off a bare shoulder. She pulls it up for him with two fingers, like a child looking after her father, and asks. | as told |
 | 7 | 19.40-21.80 | A 19.40, B 20.57 | He takes the blanket out of her fingers and closes it at his throat, his face to the shutter. In the crack of the shutter: a strip of blue collar. | B: the gap in the shutter, very close: his open collar and the blue shirt with its buttons |
