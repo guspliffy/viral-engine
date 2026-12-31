@@ -63,9 +63,9 @@ export const inDoor = (t, X, Y, k, o = {}) => satori({ x: X, y: Y, k, t, hump: [
 function s5(t, x) {
   if (x.framing === "A") {
     const u = go(t, x.cue.slam5, .16), z = pulse(t, x.cue.slam5 + .12, .25), up = go(x.s, .15, .5), cam = [760, 900, 1.12], P = wp(cam, [960, 720]);
-    const room = bg(S.hut({ t, shut: 1, door: u, tracks: 1, kettle: true, swing: 14 * Math.sin(x.s * 9) * Math.exp(-x.s) }), cam), F = inDoor(t, P[0] + 40, lerp(P[1] + 60, P[1] + 20, u), 218, { ears: { aim: [500, 1500], u: go(x.s, .3, .6) }, face: { look: [-.3, .8], smile: .8, show: .14, yaw: -8 }, lit: T("#ff8a3c", 1), litA: .25 });
+    const room = bg(S.hut({ t, shut: 1, door: u, wood: false, tracks: 1, kettle: true, swing: 14 * Math.sin(x.s * 9) * Math.exp(-x.s) }), cam), F = inDoor(t, P[0] + 40, lerp(P[1] + 60, P[1] + 20, u), 218, { ears: { aim: [500, 1500], u: go(x.s, .3, .6) }, face: { look: [-.3, .8], smile: .8, show: .14, yaw: -8 }, lit: T("#ff8a3c", 1), litA: .25 });
     const M = man({ x: 640, y: lerp(1460, 1300, up), k: 330, back: true, dir: -.3, t, pose: false, head: { yaw: 152 }, armL: { x: 330, y: lerp(1920, 1700, up), pose: "flat", ang: 120, elbow: [400, 1960] } }), W = hana({ x: 300, y: lerp(1520, 1370, up), k: 300, back: true, dir: .3, t, pose: false, head: { yaw: 158 } });
-    const [a, b] = shake(t, 14 * z); return mv(x, [540 + a, 960 + b, 1.0], [560, 930, 1.08], room + F.all + S.snow(t, { n: 40, x0: 300, w: 900, y0: 300, h: 1300, size: 1.5, wind: -1.4, a: .8 * u }) + dark(620, 1000, 1000, .35) + W.all + M.all);
+    const [a, b] = shake(t, 14 * z); return mv(x, [540 + a, 960 + b, 1.0], [560, 930, 1.08], room + (u > .5 ? F.all : "") + S.snow(t, { n: 40, x0: 300, w: 900, y0: 300, h: 1300, size: 1.5, wind: -1.4, a: .8 * u }) + dark(620, 1000, 1000, .35) + W.all + M.all);
   }
   const tk = x.talk("L06", t), q = pulse(x.fs, .0, .25), M = man({ x: 640 - 10 * q, y: 560, k: 330, dir: .2, t, pose: false, head: { yaw: 26, roll: -4, look: [.8, .1], expr: "shouts", talk: tk, sweat: .5 }, armL: { x: 372, y: 1035, pose: "hold", ang: -8, elbow: [300, 1080], noFore: 1 }, armR: { x: 690, y: 1040, pose: "hold", ang: 14, elbow: [930, 1130], noFore: 1 } }), W = hana({ x: 520 - 14 * q, y: 800, k: 310, dir: .25, t, pose: false, head: { yaw: 34, look: [.9, .1], expr: "press", blink: 0 }, });
   // his hands hold her shoulders: they lie over her jacket
@@ -115,7 +115,7 @@ function s12(t, x) {
 }
 function s13(t, x) {
   const c = x.cue, e = go(t, c.stop13 - .2, .1), h = go(t, c.stop13, .22), cl = go(t, c.shut13, .7), W2 = { gp: lerp(.72, 0, cl), bx: lerp(372, 300, cl), by: lerp(822, 610, cl), look: thru(x.s, [.3, [.5, .9]], [.5, [.9, .5]]), ex: { from: "hurt", to: "sees", u: e }, hy: lerp(58, -30, h), lookH: [lerp(.8, -.95, e), lerp(-.1, -.7, e)], smile: lerp(.4, .95, cl), show: lerp(.3, .18, cl) }, B = bite(t, x, W2);
-  return mv(x, [530, 1040, 1.12], [510, 930, 1.04], back(t, [560, 700, 1.05], { door: 1, shut: 1, kettle: false }, { blur: 3, a: .6 }) + (B.late ? B.F.back + B.F.armL + B.F.armR + B.F.front + B.M.all + B.W.all : B.all) + ember(980, 1950, 900, .4, t), { u: ss(x.fu) });
+  return mv(x, [530, 1040, 1.12], [510, 930, 1.04], back(t, [560, 700, 1.05], { door: 1, shut: 1, kettle: false }, { blur: 3, a: .6 }) + (B.late ? B.F.back + B.F.armL + B.F.armR + B.F.front + B.W.back + B.W.body + B.W.armR + B.W.armL + B.M.all + B.W.scarf + B.W.face : B.all) + ember(980, 1950, 900, .4, t), { u: ss(x.fu) });
 }
 const DRAW = { 1: s1, 2: s2, 3: s3, 4: s4, 5: s5, 6: s6, 7: s7, 8: s8, 9: s9, 10: s10, 11: s11, 12: s12, 13: s13 };
 export const draw = (n, t, x) => DRAW[n](t, x);
