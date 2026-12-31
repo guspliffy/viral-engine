@@ -77,7 +77,7 @@ function s6(t, x) { const g = go(t, x.cue.eyes6, .12), W = hana({ x: 540, y: 880
 function s7(t, x) {
   const u = go(t, x.cue.slide7, 1.4), X = lerp(430, 700, u), Y = lerp(1300, 1180, u), gl = `<ellipse cx="${R1(X)}" cy="${R1(Y + 230)}" rx="470" ry="40" fill="#080405" opacity=".5"/>`;
   const A = longArm([[1420, 250], [1120, 420], [X + 150, Y - 120]], 760, { pose: "grip", side: -1, ang: 34, t, fat: .92, flip: true }), F = satori({ x: 960, y: 250, k: 400, t, hump: [.3, -.1], armL: null, armR: null, legs: false, ears: { aim: [100, 400], u: 1 }, face: { yaw: -34, look: [-1, -.1], smile: .8, show: .16 } });
-  return mv(x, [540, 960, 1.04], [560, 940, 1.1], bg(S.hut({ t, axe: false, kettle: false, shut: 1, door: 1 }), [640, 1150, 1.75]) + dark(600, 1000, 1000, .45) + F.all + gl + S.axe(X - 330, Y + 190, -78, 3.0, { flip: true }) + A.svg + ember(100, 2000, 900, .4, t));
+  return mv(x, [540, 960, 1.04], [560, 940, 1.1], bg(S.hut({ t, axe: false, kettle: false, shut: 1, door: 1, hearth: false }), [640, 1150, 1.75]) + dark(600, 1000, 1000, .45) + F.all + gl + S.axe(X - 330, Y + 190, -78, 3.0, { flip: true }) + A.svg + ember(100, 2000, 900, .4, t));
 }
 // ---------- 8: she does not blink; it moves its lips along with hers
 export const wallHana = (t, o) => hana({ x: 540, y: 620, k: 330, dir: 0, t, pose: false, armL: { x: 210, y: 1190, pose: "flat", ang: 34, elbow: [250, 1040] }, armR: { x: 870, y: 1190, pose: "flat", ang: -34, elbow: [830, 1040] }, ...o });
@@ -110,7 +110,7 @@ const bite = (t, x, o) => { const { gp, by, bx = 372, look, ex, hy, lookH, smile
   const F = satori({ x: bx, y: by, k: 700, t, hump: [-.14, -.2], wide: 1.0, n: 130, armL: { x: 60, y: 1790, elbow: [-150, 1100], pose: "floor", ang: 8 }, armR: { x: 800, y: 1830, elbow: [1000, 1000], pose: "floor", ang: -8 }, ears: { aim: [600, 1100], u: 1 }, face: { yaw: 22, roll: lerp(12, 5, 1 - gp), look, gape: gp, smile, show, lid: .8, inMouth: gp > .12 ? W.body + W.armL : null } });
   return { W, M, F, all: F.back + F.armL + F.armR + F.neck + F.ears + W.back + W.body + W.armR + W.armL + (gp > .12 ? F.face : "") + M.all + (gp > .12 ? W.scarf + W.face : W.top), late: gp <= .12 }; };
 function s12(t, x) {
-  const u = ss(clamp(x.s / 1.8)), B = bite(t, x, { gp: lerp(1, .72, u), by: lerp(700, 822, u), look: [.5, .9], ex: "hurt", hy: 58, lookH: [.8, -.1], smile: .4, show: .3 });
+  const u = ss(clamp(x.s / 1.8)), a = go(x.s, .1, 1.0), z = ss(clamp((x.s - 1.0) / .8)), B = bite(t, x, { gp: lerp(lerp(.2, 1, a), .72, z), bx: lerp(300, 372, a), by: lerp(lerp(560, 740, a), 822, z), look: [.5, .9], ex: "hurt", hy: 58, lookH: [.8, -.1], smile: .4, show: .3 });
   return mv(x, [560, 980, 1.0], [530, 1040, 1.12], back(t, [560, 700, 1.05], { door: 1, shut: 1, kettle: false }, { blur: 3, a: .6 }) + B.all + ember(980, 1950, 900, .4, t));
 }
 function s13(t, x) {
