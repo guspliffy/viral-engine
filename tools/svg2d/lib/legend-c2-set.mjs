@@ -43,7 +43,7 @@ export const candle = (x, y, k, t, a = 1, lean = 0) => stub(x, y, k, a, t, 5.5, 
 
 // ================================================================ WIN: the table side of the room, window left
 export function win(o = {}) { const t = o.t ?? 0, fl = flick(t), ca = o.candle ?? [150, 1530]; let s = clay(-300, 120, 1380, 2220, { seed: 5, n: 11, brick: [930, 330, 100, 56], cracks: [[520, 330], [985, 560]] }) + pool(ca[0] + 120, ca[1] - 330, 900, .9 * fl, 3) + beams(172); const W = windowHole(70, 470, 380, 900, o); s += W.svg;
-  return { back: s, light: night(ca[0] + 330, ca[1] - 560, 560, 1500, .62) + halo(ca[0], ca[1] - 70, 420, .34 * fl, E.lamp), at: { win: W.at, candle: ca } }; }
+  return { back: s, light: night(ca[0] + 330, ca[1] - 560, 560, 1500, .62) + halo((o.halo ?? ca)[0], (o.halo ?? ca)[1] - 70, 420, .34 * fl, E.lamp), at: { win: W.at, candle: ca } }; }
 // ================================================================ DOOR: the blue door and the nail with the vine
 export function door(o = {}) { const t = o.t ?? 0, fl = flick(t), F = 1340, X0 = 150, X1 = 480, Y0 = 560, ca = o.candle ?? [170, 1530]; let s = clay(-300, 120, 1380, F + 6, { seed: 23, n: 10, brick: [880, 560, 90, 60], cracks: [[620, 420], [40, 700]] }) + pool(420, 1080, 900, .75 * fl, 4) + beams(172) + boards(F, { n: 9, far: .72, vx: 540 });
   const fr = (x0, y0, x1, y1, k) => form(P([[x0, y0], [x1, y0 + 2], [x1 - 1, y1], [x0 + 1, y1]]), M.frame, 6, fill(quad(x0 + (x1 - x0) * .6, y0 - 9, x1 + 9, y1 + 9), M.frameD, .8) + line(seg([x0 + 9, y0 + 24], [x0 + 9, y1 - 30]), M.bedL, 4, .6), k), op = clamp(o.open ?? 0);

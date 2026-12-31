@@ -15,9 +15,9 @@ export const nina = (o) => PP.person("nina", { light: { from: [120, 1500], a: 0 
 export const steam = (x, y, t, a = .7) => smokeOf(x - 12, y, 170, t, 2, a) + smokeOf(x + 16, y, 130, t, 6, a * .8);
 // the table side: window, him, her, table, cup, candle. o.man / o.girl = what kit.inside / PP.person want; over = what lies on top of all
 export function side(t, o) {
-  const R = S.win({ t, ...o.set }), F = o.man ? K2.inside({ t, k: 420, ...o.man }) : null, G = o.girl ? nina({ t, k: 250, legs: false, ...o.girl }) : null, cu = o.cup === undefined ? [o.girl?.x ?? 350, 1645, 1.2] : o.cup;
-  const tb = K2.table({ t, ...(o.table ?? {}) }), can = o.candle === null ? "" : S.candle(...(o.candle ?? [120, 1580, 1.5]), t), bk = o.bz ? push(R.back, ...o.bz) : R.back;
-  const s = bk + (o.behind?.(F, G) ?? "") + (F ? F.back + (o.mid?.(F, G) ?? "") + F.front : "") + (o.between?.(F, G) ?? "") + (G ? G.front : "") + (o.afterGirl?.(F, G) ?? "") + tb + (cu ? K2.contact(cu[0], cu[1], 52 * cu[2], .4) + K2.cup(...cu) + (o.steam === false ? "" : steam(cu[0], cu[1] - 96 * cu[2], t)) : "") + can + (G ? G.hands : "") + (o.over?.(F, G) ?? "") + (o.light ?? R.light);
+  const R = S.win({ t, ...(o.candle ? { halo: [o.candle[0], o.candle[1] - 50] } : {}), ...o.set }), F = o.man ? K2.inside({ t, k: 420, ...o.man }) : null, G = o.girl ? nina({ t, k: 250, legs: false, ...o.girl }) : null, cu = o.cup === undefined ? [o.girl?.x ?? 350, 1645, 1.2] : o.cup;
+  const tb = K2.table({ t, ...(o.candle ? { lit: [o.candle[0], o.candle[1] - 20] } : {}), ...(o.table ?? {}) }), can = o.candle === null ? "" : S.candle(...(o.candle ?? [120, 1580, 1.5]), t), bk = o.bz ? push(R.back, ...o.bz) : R.back;
+  const s = bk + (o.behind?.(F, G) ?? "") + (F ? F.back + (o.mid?.(F, G) ?? "") + F.front : "") + (o.between?.(F, G) ?? "") + (G ? G.front : "") + (o.afterGirl?.(F, G) ?? "") + tb + (cu ? K2.contact(cu[0], cu[1], 52 * cu[2], .4) + K2.cup(...cu) + (o.steam === false ? "" : steam(cu[0], cu[1] - 96 * cu[2], t)) : "") + (o.candleTop ? "" : can) + (G ? G.hands : "") + (o.over?.(F, G) ?? "") + (o.candleTop ? can : "") + (o.light ?? R.light);
   return { svg: s, F, G };
 }
 // the hem of his blanket on the boards: a bell of cloth from above, lift px = the edge is up on the side of the hand

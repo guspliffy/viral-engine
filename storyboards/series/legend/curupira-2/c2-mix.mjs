@@ -188,7 +188,7 @@ on("fire-whoosh", Q.light29, -16, 1.8, { r: 0.8, fi: 0.03, fo: 0.8 }); on("cg-ir
 // ==== 31: three pairs of feet walk into the forest; the embers flare on hat and shirt; the frogs come back, one by one
 { let i = 0; for (let t = S(31, 0.35); t < DUR - 1.2; t += 0.78, i++) { at("golem-attic-thud", t, -22 - 0.5 * i, 0.35, { r: 0.8, p: -0.2 }); at("steps-mud", t + 0.02, -21 - 0.7 * i, 0.35, { take: 0, r: 0.62, p: -0.2 }); at("steps-mud", t + 0.31, -27 - 0.7 * i, 0.2, { take: 0, r: 1.15 }); at("steps-mud", t + 0.42, -22 - 0.7 * i, 0.35, { take: 0, r: 0.68, p: 0.25 }); } }
 [Q.hat31, Q.shirt31].forEach((t, i) => { bus_("her", () => on("iz-flame", t, -14, 0.9, { take: i ? 2 : 0, r: 0.75, fi: 0.02, fo: 0.4, p: i ? 0.35 : -0.35 })); hit(i ? "shirt31" : "hat31", t, "slow"); });
-on("nightjar", S(31, 0.9), -30, 1.4, { fi: 0.1, fo: 0.5, p: 0.5 }); FROGS(WD("L29", "neither") - 0.3, DUR, -38, { fi: 2.4, fo: 0.05, take: 1 }); bus_("her", () => at("crickets-one", Q.look31, -25, 0.8, { take: 1, p: -0.5 })); BREATH(Q.look31 + 0.1, -22, 1.6, 0, { p: -0.3 });
+on("nightjar", S(31, 0.9), -30, 1.4, { fi: 0.1, fo: 0.5, p: 0.5 }); FROGS(WD("L29", "neither") - 0.3, DUR, -39, { fi: 2.4, fo: 0.05, take: 0, lp: 2600 }); bus_("her", () => at("crickets-one", Q.look31, -25, 0.8, { take: 1, p: -0.5 })); BREATH(Q.look31 + 0.1, -22, 1.6, 0, { p: -0.3 });
 
 // ---- the score
 for (const k of ["orch", "drum", "pluck"]) { BUS = "mus"; add(`${D}sound/${k}.ogg`, 0, `volume=${(1 / SC.scale[k]).toFixed(4)}`, "st"); } BUS = "solo"; add(`${D}sound/solo.ogg`, 0, `volume=${(1 / SC.scale.solo).toFixed(4)}`, "st");
