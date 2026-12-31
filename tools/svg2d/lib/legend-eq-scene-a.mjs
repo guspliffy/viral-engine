@@ -102,7 +102,7 @@ function s12(t, x) {
 function s13(t, x) {
   const tk = x.talk("L13", t);
   if (x.framing === "A") {
-    const a = go(t, x.cue.point13, .22), s = go(t, x.cue.seen13, .35), j = go(t, x.cue.seen13 + .3, .22), k = 350, X = 470, Y = 860, U = uncle({ x: 300, y: 620, k: 380, dir: .5, pose: "kneel", t, armL: null, armR: { x: lerp(600, 880, a), y: lerp(1200, 760, a), pose: "point", ang: lerp(-20, -100, a), elbow: [700, 1160] }, head: { yaw: 50, look: [.8, -.1], expr: "kindTalk", talk: tk } });
+    const a = go(t, x.cue.point13, .22), s = go(t, x.cue.seen13, .35), j = go(t, x.cue.seen13 + .3, .22), k = 350, X = 470, Y = 860, U = uncle({ x: 300, y: 620, k: 380, dir: .5, pose: "kneel", t, armL: null, armR: { x: lerp(850, 880, a), y: lerp(1190, 760, a), pose: "point", ang: lerp(-20, -100, a), elbow: [700, 1160] }, head: { yaw: 50, look: [.8, -.1], expr: "kindTalk", talk: tk } });
     const G = girl({ x: X, y: Y, k, dir: .4, t, head: { yaw: lerp(8, 56, s), look: [lerp(-.3, .9, go(t, x.cue.seen13 - .1, .15)), -.1], expr: { from: "sweet", to: "joy", u: j } } });
     return mv(x, [540, 960, 1.0], [570, 930, 1.08], bg(S.shore({ view: "A", t }), [600, 820, 1.2], { blur: 4 }) + U.all + G.all);
   }
