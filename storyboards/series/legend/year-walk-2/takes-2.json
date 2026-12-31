@@ -1,0 +1,87 @@
+{
+ "_about": "voice run 2: only the boy: \"Elin?\", small, sleepy, first word of a sentence",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "G": {
+   "cast": "grandma"
+  },
+  "E": {
+   "cast": "girl"
+  },
+  "A": {
+   "cast": "little-boy"
+  },
+  "B": {
+   "cast": "father",
+   "_note": "about 45, tired; grandpa if he sounds too young"
+  },
+  "B2": {
+   "cast": "grandpa"
+  }
+ },
+ "say": {},
+ "lines": [
+  [
+   "L113",
+   "A",
+   "Ay-lin? Is it morning yet?",
+   ""
+  ],
+  [
+   "L213",
+   "A",
+   "Ay-lin? Is it morning yet?",
+   ""
+  ],
+  [
+   "L123",
+   "A",
+   "Ay-lin? I followed you. My feet are cold.",
+   ""
+  ],
+  [
+   "L223",
+   "A",
+   "Ay-lin? I followed you. My feet are cold.",
+   ""
+  ],
+  [
+   "L133",
+   "A",
+   "Ay-lin? Can we go home now?",
+   ""
+  ],
+  [
+   "L233",
+   "A",
+   "Ay-lin? Can we go home now?",
+   ""
+  ],
+  [
+   "L143",
+   "A",
+   "Hello? ... Ay-lin?",
+   ""
+  ],
+  [
+   "L243",
+   "A",
+   "Hello? ... Ay-lin?",
+   ""
+  ],
+  [
+   "L153",
+   "A",
+   "Ay-lin? What are you doing in here?",
+   ""
+  ],
+  [
+   "L253",
+   "A",
+   "Ay-lin? What are you doing in here?",
+   ""
+  ]
+ ]
+}
