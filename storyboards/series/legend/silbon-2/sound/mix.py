@@ -43,7 +43,7 @@ gate[int(S(20) * SR):int(S(21) * SR)] *= 0; w *= gate[:, None]
 
 # ==== THE WORLD: night, wind, lamp. Inside the sack it goes dull the moment the mouth closes
 d7, ins = Q["shut7"], -9
-night = curve([(0, -1), (S(2), 0), (S(2) + .1, 4), (S(3), 0), (S(5) - .05, -1), (S(5), -14), (FR(5, "E") - .05, -14), (FR(5, "E"), -1), (S(8), 0), (S(8) + .1, 4), (S(9), 3), (S(12), -2), (S(16) - .02, -4), (S(16), 0), (E(16), -2), (S(17, 1.), -12), (S(18), -16), (S(19), -16), (S(20), -20), (END, -18)])
+night = curve([(0, -1), (S(2), 0), (S(2) + .1, 4), (S(3), 0), (S(5), -1), (S(8), 0), (S(8) + .1, 4), (S(9), 3), (S(12), -2), (S(16) - .02, -4), (S(16), 0), (E(16), -2), (S(17, 1.), -12), (S(18), -16), (S(19), -16), (S(20), -20), (END, -18)])
 B1 = bed("crickets-01", 0, None, 900, 9000) * .8 + bed("cicada-01", 0, None, 900, 8000) * .3
 wind = curve([(0, -11), (S(2) - .03, -11), (S(2), -2), (S(3), -6), (S(3) + .1, -13), (S(8) - .02, -14), (S(8), 1), (S(9), 0), (KQ := Q["kick11"], 0), (KQ + .1, 3), (KQ + 3, 0), (S(12, 1), -5), (S(16) - .02, -6), (S(16), -3), (S(17), -6), (Q["creep17"], -5), (Q["see17"] - .05, 0), (Q["see17"] + .1, 5), (S(18), 4), (FR(18, "B"), 7), (Q["whistle18"], 1), (S(19), 0), (S(19) + .1, -6), (Q["dark20"] - .1, -6), (Q["dark20"] + .3, -16), (E(20) - .2, -16), (S(21, .2), -5), (END, -5)])
 B2 = bed("wind-grass-01", 1, 9, 90, 7000)
@@ -54,7 +54,7 @@ m_in = np.zeros(N)
 for a, z in ((d7, S(8)), (S(9), FR(9, "C")), (FR(9, "D"), S(16)), (S(17), S(18)), (S(19), END)): m_in = np.maximum(m_in, np.clip(np.minimum((T - a + .02) / .04, (z + .01 - T) / .02), 0, 1))
 hole = np.clip((T - Q["teeth10"]) / .3, 0, 1) * (T < S(16)) * .25 + (T >= S(17)) * .5                                        # after the bite a little of the night comes through the hole
 STEMS["world"] += world * (1 - m_in * (1 - hole))[:, None] + lp(world, 420) * (m_in * (1 - hole) * 1.3)[:, None]
-lamp = bed(826338, 0, 1.2, 90, 5000) * db(-46) + bed("fire-crackle-01", 0, None, 1200, 9000) * db(-54); lg = curve([(0, 0), (S(2), 0), (S(2) + .1, -8), (S(3), 0), (S(5), 0), (S(5) + .05, -30), (FR(5, "E"), -3), (S(7), 0), (d7, -4), (d7 + .1, -14), (S(8), -6), (FR(8, "B"), -30), (S(16) - .02, None), (S(16), 0), (E(16) - .02, 0), (E(16), None), (END, None)]); STEMS["world"] += lamp * lg[:, None]
+lamp = bed(826338, 0, 1.2, 90, 5000) * db(-46) + bed("fire-crackle-01", 0, None, 1200, 9000) * db(-54); lg = curve([(0, 0), (S(2), 0), (S(2) + .1, -8), (S(3), 0), (S(7), 0), (d7, -4), (d7 + .1, -14), (S(8), -6), (FR(8, "B"), -30), (S(16) - .02, None), (S(16), 0), (E(16) - .02, 0), (E(16), None), (END, None)]); STEMS["world"] += lamp * lg[:, None]
 gf = bed("fire-crackle-01", 1, None, 200, 2500) * db(-52); STEMS["world"] += gf * curve([(0, None), (S(2) - .02, None), (S(2), 0), (S(3), 0), (S(3) + .02, None), (S(16) - .02, None), (S(16), 0), (E(16), 0), (E(16) + .02, None), (S(18, 1), None), (FR(18, "B"), 4), (S(19), 2), (S(19) + .02, None), (END, None)])[:, None]
 
 # ==== HIS STEPS. 8 to 11: bare feet on dry earth and grass, heavier from step to step. From slow12: a tower that walks. Quiet from stop13 until he has lifted the sack, from the moment she speaks to him, and while his face is at the hole
@@ -105,10 +105,8 @@ fx(Y + .2, "gust", -30, -.2, a=.8, b=1.4, hi=1500); fx(FR(18, "B") + .35, "barkf
 # ==== THE THINGS IN THE PICTURES
 fx(.02, "rustle3", -33, -.1, a=.03, b=.3); fx(S(3, .02), "door", -31, .3, a=.05, b=.5, r=.9); fx(S(3, .15), "rustle2", -28, .15, a=.05, b=.3); fx(S(3, .62), "sack", -25, .25, True); fx(S(3, 1.5), "rope", -34, .25, a=.05, b=.3); fx(S(4, .15), "hammock", -33, -.2, a=.05, b=.4)
 fx(Q["grab4"], "sack2", -28, 0, True); fx(Q["grab4"] + .1, "rustle", -30, 0, a=.03, b=.3); fx(FR(4, "P") + .1, "cup", -36, .5, True, .3); fx(Q["down4"], "leather2", -34, .1, a=.05, b=.3); fx(Q["hand4"], "rustle3", -33, .1, a=.05, b=.3)
-C5 = FR(5, "C"); D5 = FR(5, "D"); birds = bed("birds-bush-01", 0, None, 1200, 9000); g = curve([(0, None), (S(5) - .02, None), (S(5) + .15, 0), (FR(5, "E") - .1, 0), (FR(5, "E"), None), (END, None)]); STEMS["world"] += birds * db(-45) * g[:, None]
-river = bed("stream-01", 1, 14, 150, 9000); STEMS["world"] += river * db(-37) * curve([(0, None), (C5, None), (C5 + .01, -14), (D5 - .03, -10), (D5, 0), (FR(5, "E") - .06, 0), (FR(5, "E"), None), (END, None)])[:, None]
-fx(FR(5, "B") - .32, "laugh", -23, .1, a=.02, b=.12, plain=.1, name="laugh5"); fx(D5 + .02, "wade", -25, 0, a=.05, b=.5)
-fx(FR(5, "E"), "rustle", -29, 0, a=.03, b=.3); [(fx(t, "sack", -26 - i, (-.15, .15)[i], True, name=f"foot5{'ab'[i]}"), fx(t + .05, "rustle2", -29, .1, a=.02, b=.4)) for i, t in enumerate(Q["foot5"])]
+fx(FR(5, "A") + .06, "pat", -31, -.2, True, .1); fx(FR(5, "A") + .1, speed(C["tree"], .62)[int(2.3 * SR):int(3.9 * SR)], -27, .3, a=.2, b=.5, plain=.3); fx(FR(5, "E") + .1, "sack2", -29, .1, a=.02, b=.3)   # her hand on the wall; old wood creaks as his shadow comes over the drawing
+fx(FR(5, "E1"), "rustle", -29, 0, a=.03, b=.3); [(fx(t, "sack", -26 - i, (-.15, .15)[i], True, name=f"foot5{'ab'[i]}"), fx(t + .05, "rustle2", -29, .1, a=.02, b=.4)) for i, t in enumerate(Q["foot5"])]
 fx(Q["rip6"], "ripshort", -21, 0, True, .1, .002, name="rip6"); fx(Q["rip6"] + .1, "ripshort", -26, .1, r=.9); fx(E(6) - .5, "sack2", -28, .1, a=.02, b=.2)
 fx(S(7), "rustle", -28, 0, a=.02, b=.3); fx(d7 - .12, "draw", -25, 0, a=.03, b=.2); fx(d7 + .3, "draw", -25, .1, a=.03, b=.2, r=1.12); fx(d7 + .62, "cinch", -21, 0, True, .02, name="shut7"); fx(d7 + .6, "small", -33, 0, a=.1, b=.4)
 SW = Q["swing8"]; fx(SW, "flap", -20, .2, True, .08, name="swing8"); fx(SW + .05, "rope2", -24, .1, a=.02, b=.3); fx(SW + .3, "kick2", -23, .1, True, r=.8); fx(SW + .35, "door", -27, -.3, a=.02, b=.5, r=1.15); [fx(FR(8, "B") + .3 + .4 * i, "whip", -30, (.4, -.4)[i % 2], a=.05, b=.2) for i in range(int((S(9) - FR(8, "B") - .3) / .4))]

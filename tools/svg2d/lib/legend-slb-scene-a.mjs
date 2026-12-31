@@ -43,14 +43,11 @@ const F = {
     const hm = inHam(t, 300, 1640, 1.75); return cam(H.corner(t, {}).all({ noHammock: true }), [620, 760], 1.35) + hm.back + hm.front + b.front + b.hands + r.front + inFront(hm.front, 690) + r.hands;
   },
   5(t, x) {
-    if (x.framing === "A") { const g = rp(t, x.cue.glow5 + .05, x.f1 + .05); return push(H.post(t, { glow: .26 * g, which: 0 }).all() + glow(470, 1490, 200 + 1500 * g ** 1.6, "#ffdc96", .95 * g ** 1.4), x.fu, 1, 1.25, [470, 1450]); }
-    const s = (t - x.t0) * .8;
-    if (x.framing === "B") return push(P.goldDay(t).all({ people: PP.carry({ kind: "shoulders", x: 520 + 40 * x.fu, y: 760, k: 150, yaw: 34, t, step: s, floor: 1610 }).svg }), x.fu, 1.1, 1.18, [540, 1000]);
-    if (x.framing === "C") return push(P.goldGrass(t, { scroll: 160 * (t - x.f0) }).all({ people: PP.carry({ kind: "back", x: 560, y: 660, k: 158, yaw: 38, t, step: s, floor: 1560, age: 4 }).svg }), x.fu, 1.1, 1.18, [560, 1000]);
-    if (x.framing === "D") {
-      const wy = 1395, q = PP.carry({ kind: "back", x: 690 - 26 * x.fu, y: 730, k: 158, yaw: -46, t, step: s * .8, water: wy, age: 6 }), pw = 1290, px = 300 - 34 * x.fu, lk = rp(t, x.f0 - .3, x.f0 + .22), pa = P_("papa", px, 640, 152, t, { straps: false, pose: "walk", step: s * .8, yaw: -40 + 82 * lk, expr: LL.F("looksBack", "laugh", lk), look: [.8, .1], hands: { R: { at: [px + 1.05 * 152, 640 + 1.1 * 152], z: .4, pose: "flat", aim: [.6, -.75, .2], palm: "away" } } });
-      const id = LL.uid("pw"), pcut = `<clipPath id="${id}"><rect x="-200" y="-200" width="1500" height="${pw + 200}"/></clipPath><g clip-path="url(#${id})">${pa.front}</g>${pa.hands}`, L = [[px - 30, pw, 62], [px + 44, pw, 62]], legs = [[...q.at.waterL, 60], [...q.at.waterR, 60]], fo = P.ford(t, { legs: [...L, ...legs] });
-      return push(fo.all({ people: pcut + fo.frontOf(L) + q.svg }), x.fu, 1.06, 1.12, [500, 1000]);
+    // 31 Dec 2026: no look back any more (viewers left there). Her own drawing on the wall of the hut tells it, and his shadow comes over it
+    if (x.framing === "A") {
+      const u = clamp((t - x.f0) / (x.f1 - x.f0)), sx = lerp(1240, 640, LL.ss(clamp(u * 1.05))), sh = `<path d="${GI.shadowBody((q, v) => [sx - q * 620 + 12 * Math.sin(t * 1.4 + v * 3), 2050 - v * 1720], { step: .2 + .25 * u, sack: true })}" fill="#000"/>`;
+      const r = P_("rosa", 235, 1590, 400, t, { yaw: 34, headYaw: 14, pitch: -10, expr: LL.F("afraidPapa", "trust", rp(t, x.f0 + .2, x.f0 + 1)), look: [.7, -.75], legs: false, hands: { L: { at: [90, 2150], z: .4, pose: "relax", aim: [0, 1, .1] }, R: { at: [655, 1150 + 5 * Math.sin(t * 2)], z: .9, pose: "flat", aim: [.35, -.9, .1], palm: "away" } } });
+      return push(H.drawing(t).all({ shadow: sh, people: x.cut === "A" ? all(r) : "" }), x.fu, 1, 1.05, [560, 800]);
     }
     const a = x.cue.foot5, u = rp(t, a[0], a[0] + .6), v = rp(t, a[1] - .1, a[1] + .7), w = rp(t, a[1] + .7, a[1] + 1.4), sx = 640, sy = 1650, k = 205, S0 = 640, ry = lerp(760, 905, v) + 55 * w;
     const sk = (part) => H.sackEmpty(sx, sy, S0, { kind: "stand", part, full: .55 }), r = P_("rosa", lerp(400, 630, clamp(u * .5 + v * .5)), ry, k, t, { pose: "stand", yaw: 40, expr: "trust", look: [.7, lerp(-.2, .5, u)], hem: false, hands: { R: { at: [lerp(520, 740, v), lerp(1080, 1130, v) + 60 * w], z: .8, pose: "grip", aim: [.5, .8, .3] }, L: { at: [lerp(360, 545, v), lerp(1150, 1150, v) + 60 * w], z: .7, pose: "grip", aim: [.2, .95, .3] } } });

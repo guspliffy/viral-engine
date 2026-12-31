@@ -27,7 +27,7 @@ import * as LL from "./legend-slb-look.mjs";
 import * as T from "./legend-slb-hut-things.mjs";
 const { N, M, cv, fillP, oval, mix, lerp, clamp, hash, uid, R1, R2, ss, TAU, glow } = LL;
 const { INK, X0, X1, Y0, Y1, keep, clipS, P2, bag, st, wood, woodS, bark, pole, blob, hatch, hatRing, rope, crack, clay, earth, thatchIn, fringe, night, lampOf, moths, dust, wash, warm, poolOf, breathe, inkD, jit, nz, fray, op, pen } = T;
-export * from "./legend-slb-hut-things.mjs"; export * from "./legend-slb-hut-cane.mjs";
+export * from "./legend-slb-hut-things.mjs"; export * from "./legend-slb-hut-cane.mjs"; export * from "./legend-slb-hut-drawing.mjs";
 
 // ===================== 1. THE ROOM (k01) =====================
 const V1 = [1952, 740], V2 = [-1822, 740], C0 = 504;                                    // left wall runs to V1, door wall to V2; eyes at y 740
