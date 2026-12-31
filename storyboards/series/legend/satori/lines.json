@@ -1,0 +1,247 @@
+{
+ "_about": "The Satori, version h, LOCKED 31 Dec 2026. Order = order in this list. Fourth field empty on purpose: style text spoils the voice. S is WARM and polite in every line, like a friend who finishes your sentence; never growling, never whispery; only 'When?' is small and unsure and 'Nobody knew!' is a scream. S repeats the thoughts of others as a fact, short pause after the colon. M is loving in every line except L06 and L16. H's last 'Nothing, my love.' = the reading of his first one. L10 and the last line are the same reading, the last one closer to the ear and slower. Names: HAH-nah, sah-TOH-ree.",
+ "shot_of_line": {
+  "L01": 1,
+  "L02": 1,
+  "L03": 2,
+  "L04": 3,
+  "L05": 4,
+  "L06": 5,
+  "L07": 6,
+  "L08": 8,
+  "L09": 9,
+  "L10": 10,
+  "L11": 11,
+  "L12": 14,
+  "L13": 15,
+  "L14": 16,
+  "L15": 17,
+  "L16": 18,
+  "L17": 19,
+  "L18": 20,
+  "L19": 21,
+  "L20": 22,
+  "L21": 25,
+  "L22": 27,
+  "L23": 28,
+  "L24": 29,
+  "L25": 30,
+  "L26": 31,
+  "L27": 32,
+  "L28": 34,
+  "L29": 35,
+  "L30": 36,
+  "L31": 37,
+  "L32": 41
+ },
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "S": {
+   "cast": "deep-monster",
+   "_note": "warm; if he sounds too much like the narrator in L02 and L10, take grandpa instead, one voice for the whole film"
+  },
+  "H": {
+   "cast": "woman"
+  },
+  "M": {
+   "cast": "father",
+   "_note": "must sound about 30, gentle"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "H",
+   "What are you thinking?",
+   ""
+  ],
+  [
+   "L02",
+   "M",
+   "Nothing, my love.",
+   ""
+  ],
+  [
+   "L03",
+   "S",
+   "He's thinking: tomorrow I'll push her off the bridge.",
+   ""
+  ],
+  [
+   "L04",
+   "H",
+   "Push me?",
+   ""
+  ],
+  [
+   "L05",
+   "S",
+   "He's thinking: she can't swim.",
+   ""
+  ],
+  [
+   "L06",
+   "M",
+   "Hana! Don't listen to it!",
+   ""
+  ],
+  [
+   "L07",
+   "S",
+   "She's thinking: the axe.",
+   ""
+  ],
+  [
+   "L08",
+   "H",
+   "The Satori! Grandma warned me: it bites when nobody's watching.",
+   ""
+  ],
+  [
+   "L09",
+   "S",
+   "He's thinking: while it eats her, I can run.",
+   ""
+  ],
+  [
+   "L10",
+   "H",
+   "You'd leave me here?",
+   ""
+  ],
+  [
+   "L11",
+   "S",
+   "She's thinking: where is it?",
+   ""
+  ],
+  [
+   "L12",
+   "N",
+   "For centuries it has come to lonely huts in Japan's mountains.",
+   ""
+  ],
+  [
+   "L13",
+   "N",
+   "The Satori never lied. It only needed them to look at each other.",
+   ""
+  ],
+  [
+   "L14",
+   "S",
+   "He's thinking: her sister is waiting for me.",
+   ""
+  ],
+  [
+   "L15",
+   "H",
+   "My sister?",
+   ""
+  ],
+  [
+   "L16",
+   "M",
+   "It's lying!",
+   ""
+  ],
+  [
+   "L17",
+   "S",
+   "He's thinking: now she knows.",
+   ""
+  ],
+  [
+   "L18",
+   "M",
+   "The chestnuts! They'll burst!",
+   ""
+  ],
+  [
+   "L19",
+   "S",
+   "When?",
+   ""
+  ],
+  [
+   "L20",
+   "H",
+   "Nobody knows. Not even you.",
+   ""
+  ],
+  [
+   "L21",
+   "S",
+   "Nobody knew!",
+   ""
+  ],
+  [
+   "L22",
+   "M",
+   "It lied. You know that, don't you?",
+   ""
+  ],
+  [
+   "L23",
+   "H",
+   "Of course, my love.",
+   ""
+  ],
+  [
+   "L24",
+   "H",
+   "But we'll freeze here. Take me over the bridge.",
+   ""
+  ],
+  [
+   "L25",
+   "N",
+   "This time, nobody said what she was thinking.",
+   ""
+  ],
+  [
+   "L26",
+   "M",
+   "After you, my love.",
+   ""
+  ],
+  [
+   "L27",
+   "H",
+   "You go first with the light. I'll watch for the Satori.",
+   ""
+  ],
+  [
+   "L28",
+   "M",
+   "What are you thinking?",
+   ""
+  ],
+  [
+   "L29",
+   "H",
+   "Nothing, my love.",
+   ""
+  ],
+  [
+   "L30",
+   "S",
+   "He's thinking: now.",
+   ""
+  ],
+  [
+   "L31",
+   "S",
+   "She's thinking: if I close my eyes, nobody's watching.",
+   ""
+  ],
+  [
+   "L32",
+   "S",
+   "She's thinking: where is it?",
+   ""
+  ]
+ ]
+}
