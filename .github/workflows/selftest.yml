@@ -22,6 +22,7 @@ jobs:
       - run: node qa/selftest.mjs
       - run: python3 qa/pickvoices-selftest.py
       - run: python3 qa/readlines-selftest.py
+      - run: python3 qa/voicesplit-selftest.py
       - run: python3 tools/filmcheck/selftest.py
       - run: node tools/sound/stemcheck-selftest.mjs
       - run: node tools/svg2d/voices-missing-selftest.mjs
