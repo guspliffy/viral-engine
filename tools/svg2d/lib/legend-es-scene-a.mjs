@@ -6,7 +6,7 @@ const NB = { inga: { back: true, head: { yaw: 178 } } };                    // b
 // Grandma's right hand pats the free place: up = 0..1
 export const patHand = (x, y, up, o = {}) => ({ x: x + 6 * up, y: y - 74 * up, ang: 34 - 14 * up, ice: { sq: lerp(.82, .95, up), spread: .9 }, ...o });
 // her grip: the fingers close round the wrist W from the right
-export const grip = (W, u = 1, o = {}) => ({ x: W[0] + lerp(170, 88, u), y: W[1] + lerp(-50, -20, u), ang: lerp(64, 84, u), ice: { curl: [.55 * u, .6 * u, .6 * u, .55 * u], thumbIn: 0, spread: .7 }, ...o });
+export const grip = (W, u = 1, o = {}) => ({ x: W[0] + lerp(170, 88, u), y: W[1] + lerp(-90, -62, u), ang: lerp(64, 84, u), ice: { curl: [.55 * u, .6 * u, .6 * u, .55 * u], thumbIn: 0, spread: .7 }, ...o });
 // Elin's left hand, in its mitten, before her chest: x, y = her eyes, k; up = higher
 export const chest = (x, y, k, o = {}) => ({ x: x + (.2 + (o.dx ?? 0)) * k, y: y + (1.32 - (o.up ?? 0)) * k, elbow: [x + .66 * k, y + 1.82 * k], ang: 138, ...o });
 export const wide = [612, 912, 1.18];
@@ -53,7 +53,7 @@ function s6(t, x) {
 // ---------- 7: is that my Grandma?
 function s7(t, x) {
   const c = x.cue, tk = x.talk("L07", t), u = go(t, c.stroke7, .6), fl = go(t, c.stroke7 + .75, .2), y = 20 * Math.sin(clamp((t - c.stroke7 - .4) / 1.1) * Math.PI);
-  const w = world(t, x, { ...NB, earth: .8, head: (r, i) => ({ yaw: 26 * (hash(i * 3) - .5) }), gran: { neck: go(t, c.neck7, .7), armL: { x: lerp(560, 420 + 12 * fl, u), y: lerp(1150, 992 + y, u), ang: 148, elbow: [600, 1150], ice: { spread: .75 } }, head: { yaw: -26, roll: -9, pitch: 5, look: [-.75, .2], expr: "lovingTeeth", crack: { cheek: 1 } } }, elin: { dir: .6, head: { yaw: 26, pitch: -8, roll: 6 * u - 10 * fl, look: [.6, -.4], expr: "looksFor", talk: tk, tear: .3 * fl }, armR: chest(222, 800, 232) }, top: (G, E) => { if (!E || !fl) return ""; const q = E.at.N; let s = ""; for (let i = 0; i < 34 * fl; i++) { const a = hash(i * 3) * 6.283, r = Math.sqrt(hash(i * 5)); s += `<ellipse cx="${R1(q[0] + 78 + 24 * r * Math.cos(a))}" cy="${R1(q[1] - 92 + 34 * r * Math.sin(a))}" rx="${R1(1.6 + 2.4 * hash(i))}" ry="${R1(1.4 + 1.6 * hash(i * 9))}" fill="#eefaff" opacity=".9"/>`; } return s; } });
+  const w = world(t, x, { ...NB, earth: .8, head: (r, i) => ({ yaw: 26 * (hash(i * 3) - .5) }), gran: { neck: go(t, c.neck7, .7), armL: { x: lerp(590, 462 + 10 * fl, u), y: lerp(1150, 985 + y, u), ang: 157, elbow: [610, 1160], ice: { spread: .75 } }, head: { yaw: -26, roll: -9, pitch: 5, look: [-.75, .2], expr: "lovingTeeth", crack: { cheek: 1 } } }, elin: { dir: .6, head: { yaw: 26, pitch: -8, roll: 6 * u - 10 * fl, look: [.6, -.4], expr: "looksFor", talk: tk, tear: .3 * fl }, armR: chest(222, 800, 232) }, top: (G, E) => { if (!E || !fl) return ""; const q = E.at.N; let s = ""; for (let i = 0; i < 34 * fl; i++) { const a = hash(i * 3) * 6.283, r = Math.sqrt(hash(i * 5)); s += `<ellipse cx="${R1(q[0] + 78 + 24 * r * Math.cos(a))}" cy="${R1(q[1] - 92 + 34 * r * Math.sin(a))}" rx="${R1(1.6 + 2.4 * hash(i))}" ry="${R1(1.4 + 1.6 * hash(i * 9))}" fill="#eefaff" opacity=".9"/>`; } return s; } });
   return x.framing === "B" ? mv(x, [820, 790, 1.7], [830, 800, 1.85], w) : mv(x, [330, 890, 1.95], [330, 880, 2.1], w);
 }
 // ---------- 8: in here it is already next year

@@ -37,9 +37,9 @@ export function world(t, x, o = {}) {
   if (o.lantern) { const [lx, ly, ls] = o.lantern, l = P.lantern(lx, ly - 200 * ls, ls, t, { sw: 0 }); s += shadowOn(lx, ly, 60 * ls, 14 * ls) + l.svg; after += l.glow; }
   // what lies on the wood in front of them
   let hands = ""; if (E && o.elin.armOver) hands += E.armL; if (E && o.elin.rOver) hands += clip(below, E.armR);
-  if (G) { const lw = G.aR?.wrist, rw = G.aL?.wrist; if (lw && !o.gran.noLeft) hands += clip(below, shadowOn(lw[0] - 10, lw[1] + 60, 96, 40, .6) + G.armR); if (rw && (o.gran.right ?? "board") !== "body") hands += rw && !o.gran.armL?.none ? clip(reach(G, gk), (rw[1] > Y0 - 40 ? shadowOn(rw[0] - 14, Math.max(rw[1], o.gran.floor ?? rw[1]) + 60, 90, 34, .5) : "") + G.armL) + (o.gran.under ? "" : clip(reach(G, gk), G.aL.sleeve) + ((q, w) => w[1] > Y0 + 8 ? "" : clip(`M${R1(w[0] - 185)} ${R1(w[1])}a185 185 0 1 0 370 0a185 185 0 1 0 -370 0z`, clip(q.d, G.aL.sleeve) + clip(G.aL.L.D, line(pl(q.l, false), 9, INK))))(lifted(G, gk), rw) + G.aL.bareHand) : ""; }
+  if (G) { const lw = G.aR?.wrist, rw = G.aL?.wrist; if (lw && !o.gran.noLeft) hands += clip(below, shadowOn(lw[0] - 10, lw[1] + 60, 96, 40, .6) + G.armR); if (rw && (o.gran.right ?? "board") !== "body") hands += rw && !o.gran.armL?.none ? clip(reach(G, gk), (rw[1] > Y0 - 40 ? shadowOn(rw[0] - 14, Math.max(rw[1], o.gran.floor ?? rw[1]) + 60, 90, 34, .5) : "") + G.armL) + (o.gran.under ? "" : clip(reach(G, gk), G.aL.sleeve) + ((q, w) => w[1] > Y0 - 14 ? "" : clip(`M${R1(w[0] - 185)} ${R1(w[1])}a185 185 0 1 0 370 0a185 185 0 1 0 -370 0z`, clip(q.d, G.aL.sleeve) + clip(G.aL.L.D, line(pl(q.l, false), 9, INK))))(lifted(G, gk), rw) + G.aL.bareHand) : ""; }
   s += hands + after + (o.top ? o.top(G, E, B) : "");
-  if (E && !o.elin.noBreath) s += puff(E, E.k ?? 232, t, o.elin.head?.yaw ?? 24, o.breath); if (B) s += puff(B, 190, t + 1.1, o.boy.head?.yaw ?? 15, o.breath);
+  if (E && !o.elin.noBreath) s += puff(E, E.k ?? 232, t, o.elin.head?.yaw ?? 24, o.breath); if (B && !o.boy.noBreath) s += puff(B, 190, t + 1.1, o.boy.head?.yaw ?? 15, o.breath);
   return s + S.motes(t, 18, 3, .35);
 }
 // ---------- a crowd close by: rows of the dead of our size, their bodies to the altar, their heads where yaw(r, i) says

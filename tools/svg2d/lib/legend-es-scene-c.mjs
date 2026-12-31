@@ -37,7 +37,7 @@ function fingers(t, x, o = {}) {   // b1, b2: how far the two fingers are bent u
 const G22 = (L, o = {}) => ({ armL: { x: 2000, y: 1400, none: 1, elbow: [900, 1100] }, left: L, ...o, head: { ...eye1, yaw: -14, roll: -6, pitch: 12, look: [-.35, .7], expr: "watches", ...o.head } });
 function s22(t, x) {
   const c = x.cue, b1 = ss(clamp((t - c.bend22[0]) / .9)), b2 = ss(clamp((t - c.bend22[1]) / .8)), st = .5 + .5 * Math.sin(t * 38), F = fingers(t, x, { b: [b1, b2] }), i = t < x.f1 && x.framing === "C" ? 1 : 0, tp = F.tip(i), jy = 3 * st * ((b1 > 0 && b1 < 1) || (b2 > 0 && b2 < 1) ? 1 : 0), f = x.framing;
-  const w = world(t, x, late({ noMit: 0, names: NM({ p: 12 * 1 }), gran: G22(F.L), elin: { x: 640, y: 850, k: 232, dir: .55, bare: true, lean: .2, armL: { x: tp[0] - 92, y: tp[1] + 4 - jy, ang: -84, elbow: [640, 1330], pose: "bit", mitten: false, long: 1 }, armR: { x: F.L.x - 40, y: F.L.y - 126, ang: -62, elbow: [840, 1160], long: 1 }, armOver: 1, armsBare: 1, head: { yaw: 20, pitch: 17, roll: 7, look: [.5, .9], expr: "strains" } }, top: (G, E) => (E ? E.armR + E.armL : "") + chips(F.L, t, c.bend22, tp) }));
+  const w = world(t, x, late({ noMit: 0, names: NM({ p: 12 * 1 }), gran: G22(F.L), elin: { x: 640, y: 850, k: 232, dir: .55, bare: true, lean: .2, armL: { x: tp[0] - 92, y: tp[1] + 4 - jy, ang: -84, elbow: [676, 1300], pose: "bit", mitten: false, long: 1 }, armR: { x: F.L.x - 40, y: F.L.y - 126, ang: -62, elbow: [840, 1160], long: 1 }, armOver: 1, armsBare: 1, head: { yaw: 20, pitch: 17, roll: 7, look: [.5, .9], expr: "strains" } }, top: (G, E) => (E ? E.armR + E.armL : "") + chips(F.L, t, c.bend22, tp) }));
   return f === "A" ? mv(x, [868, 1280, 1.55], [872, 1300, 1.62], w) : f === "B" ? mv(x, [735, 830, 1.72], [735, 820, 1.84], w) : mv(x, [838, 1420, 1.82], [838, 1425, 1.88], w);
 }
 const chips = (L, t, A, p) => { let s = ""; for (const a of A) for (let i = 0; i < 16; i++) { const u = (t - a - .1 - .05 * (i % 5)) / .7; if (u < 0 || u > 1) continue; const an = -2.7 + 2.3 * hash(i * 3 + a), v = 150 + 190 * hash(i * 7), X = p[0] + Math.cos(an) * v * u, Y = p[1] + 40 + Math.sin(an) * v * u + 320 * u * u, r = 5 + 8 * hash(i * 5); s += shp([[X - r, Y, 1], [X, Y - r * .8, 1], [X + r * .8, Y + r * .3, 1], [X - r * .1, Y + r * .7, 1]], D(i % 4 ? "#bfe0ec" : "#2e2015"), 2.4); } return s; };
@@ -55,7 +55,7 @@ function s24(t, x) {
   const c = x.cue, u = ss(clamp((t - c.slide24[0]) / (c.slide24[1] - c.slide24[0]))), hop = 10 * Math.abs(Math.sin(u * Math.PI * 3)) * (u > 0 && u < 1 ? 1 : 0), X = lerp(MOVE[0], MOVE[1], u), q = go(t, c.turn24, .9), g = go(t, c.turn24 + .3, .9), fd = go(t, c.turn24, 1.3), tk = x.talk("L21", t);
   const w = world(t, x, late({ ...oldMit, dk: [560, 1000, .34], free: u < .5 ? FREE : FR2, freeA: u < .5 ? 1 - clamp(u * 2) : clamp(u * 2 - 1), names: [NAMES2[0], { ...NAMES2[1], x: 1190 }, { ...AL, old: 0, heal: fd }], letters: [...(q < 1 ? [{ s: "ELIN", ...BX, p: 9.86, heal: q }] : []), ...(g > 0 ? [{ s: "ALMA", x: 338, y: .16, size: 92, sy: .0044, p: 12 * g, curl: g > 0 && g < 1 }] : [])],
     gran: { x: X, y: 640 + hop, hip: .1 * Math.sin(u * Math.PI), armL: { x: X - 190, y: 1398, ang: 24, elbow: [X - 222, 1180] }, left: { x: X + lerp(284, 262, u), y: 1376 + 18 * u, ang: 8, elbow: [X + 300, 1175], ice: { sq: .84, up: [0, 0, 1, 1] } }, head: { ...hd, yaw: lerp(-26, -20, u), roll: -9 + 5 * Math.sin(u * Math.PI), pitch: 5, look: [-.7, .2], expr: "proudG", talk: tk } }, elin: { x: lerp(222, 42, go(t, c.slide24[0] - .1, .9)), y: 800, dir: .5, bare: true, armL: null, armR: chest(lerp(222, 42, go(t, c.slide24[0] - .1, .9)), 800, 232), head: { yaw: 28, pitch: 4, look: [.6, .5], expr: "breathes" } }, baker: null }));
-  return mv(x, [590, 930, 1.12], [570, 960, 1.16], w);
+  return mv(x, [590, 930, 1.12], [560, 1030, 1.42], w);
 }
 function s25(t, x) {
   const c = x.cue, tk = x.talk("L22", t);
@@ -82,10 +82,10 @@ function s27(t, x) {
 }
 // ---------- 28: the first picture again
 function s28(t, x) {
-  const c = x.cue, tk = x.talk("L24", t), up = pat(t, ...c.pat28), p = 10 * clamp((t - c.ELIN28) / 1.15), op = go(t, x.t0 + .9, .35), M = [216, 1236];
+  const c = x.cue, tk = x.talk("L24", t), up = pat(t, ...c.pat28), p = 10 * clamp((t - c.ELIN28) / 1.15), op = go(t, x.t0 + .9, .35), M = [150, 1192];
   const w = world(t, x, { head: (r, i) => ({ yaw: 20 * (hash(i * 3) - .5) }), earth: 2, names: [{ ...NAMES2[1], x: 1190 }], p, letters: p > 0 ? [{ s: "ELIN", ...BX, p, curl: p < 10 }] : [], freeA: 1.15, inga: { head: { yaw: -20, expr: "friendlyD" } }, lantern: [150, 1456, 1.02], breath: { a: .55 },
     gran: { neck: 1, armL: patHand(742, 1376, up, { ang: 8 - 6 * up }), floor: 1376, left: { x: 985, y: 1402, ang: 14, elbow: [1050, 1175], ice: { sq: .84, up: [0, 0, 1, 1] } }, head: { yaw: -25, roll: -8 - 2 * go(t, c.pat28[0], .5), pitch: 4, look: [-.75, .25], expr: "loving", talk: tk, crack: { cheek: 1, eye: 1, hole: 1, end: 1 } } },
-    elin: { x: 312, dir: .35, bare: true, armOver: 1, armL: { x: M[0] + 10, y: M[1], ang: 60, elbow: [216, 1130], pose: "fist", mitten: false }, armR: null, head: { yaw: 14, pitch: 14, look: [.35, .95], expr: op > .5 ? "looksDown" : "shutE" } }, boy: { x: 112, y: 968, k: 186, dir: .4, armL: null, armR: { x: M[0] - 26, y: M[1] + 6, ang: -72, elbow: [146, 1235], pose: "fist" }, head: { yaw: 22, pitch: -8, look: [.7, -.5], expr: "trusts" } } });
+    elin: { x: 312, dir: .35, bare: true, armOver: 1, armL: { x: M[0] + 14, y: M[1], ang: 118, elbow: [246, 1236], pose: "fist", mitten: false }, armR: null, head: { yaw: 14, pitch: 14, look: [.35, .95], expr: op > .5 ? "looksDown" : "shutE" } }, boy: { x: 112, y: 968, k: 186, noBreath: 1, dir: .4, armL: null, armR: { x: M[0] - 22, y: M[1] + 26, ang: 200, elbow: [96, 1262], pose: "fist" }, head: { yaw: 22, pitch: -8, look: [.7, -.5], expr: "trusts" } } });
   return mv(x, [508, 935, 1.08], [516, 950, 1.13], w);
 }
 export function draw(n, t, x) { return [s19, s20, s21, s22, s23, s24, s25, s26, s27, s28][n - 19](t, x); }
