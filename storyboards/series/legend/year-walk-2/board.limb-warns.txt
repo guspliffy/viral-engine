@@ -268,7 +268,6 @@ intended S26 ARM_RATIO boy.L the arm is bent towards us, so one half is foreshor
 intended S26 WRIST_BEND boy.L the hand hangs open beside the nightshirt; looked at enlarged, no kink
 intended S27 ARM_SHORT boy.L arms bent towards us or folded; looked at enlarged, joined at shoulder and wrist
 intended S27 LEGLESS boy the frame ends at his nightshirt, his boots are below it
-intended S28 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
 intended S28 ARM_RATIO elin.L the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
 intended S28 ARM_RATIO boy.R the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
 intended S28 ARM_SHORT elin.L arms bent towards us or folded; looked at enlarged, joined at shoulder and wrist
