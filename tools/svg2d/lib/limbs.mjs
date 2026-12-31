@@ -248,6 +248,15 @@ export function logHead(e) {
   L.push(entry);
   return entry;
 }
+// A plait or a loose strand drawn IN FRONT of the face (30 Dec 2026: Frau Trude's braid and Hanako-san's plait slid over an eye when
+// the head turned; Gemini or the builder's own eyes found it, no check did). Call it right after logHead(), once per strand drawn in
+// the front layer (not for the fringe): headcheck.mjs then warns HAIR_OVER_EYE. All in the same units as logHead's head / headH.
+//   logHair({ owner: "aiko", eyes: [at.eyeL, at.eyeR] (only eyes that show), pts: [[x, y], ...] (the strand's middle line), w (half its width) })
+export function logHair({ owner, eyes = [], pts = [], w = 0 }) {
+  const L = globalThis.__HEADLOG; if (!Array.isArray(L)) return null;
+  for (let i = L.length - 1; i >= 0; i--) if ((L[i].owner ?? "head") === (owner ?? "head")) { (L[i].strands ??= []).push({ eyes, pts, w }); return L[i]; }
+  return null;
+}
 export function attachedNeck(o = {}) {
   const { bx, by, tx, ty } = neckPoints(o);
   if (o.owner && Array.isArray(globalThis.__HEADLOG)) {

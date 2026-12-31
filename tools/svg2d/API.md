@@ -35,7 +35,7 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 105 fn stopAt(d, o) // the nearest body position at or after d where both feet are planted (end a walk there, or a foot stays in the air)
 ```
 
-### lib/limbs.mjs (26 KB)
+### lib/limbs.mjs (27 KB)
 ```
 28 const POSES = ["open", "grip", "palm", "point", "pinch", "hold"];
 40 fn logArm(e) // Arm log for tools/svg2d/armcheck.mjs (2 Dec 2026, from Setagaya: 17 of Sol's 40 round-1 items were arm / body joins no check saw).
@@ -53,7 +53,8 @@ Do not edit by hand: `node tools/svg2d/apiindex.mjs --write` regenerates it (`--
 190 fn attachedArm(o = {})
 231 fn neckPoints(o = {}) // A head is NEVER placed alone either: attachedNeck() draws the neck from the collar point to the jaw of a head drawn
 244 fn logHead(e) // Head log for tools/svg2d/headcheck.mjs (2 Dec 2026, from Perchta / Strigoi / Villisca: heads not attached to bodies). Same pattern as logAr…
-251 fn attachedNeck(o = {})
+255 fn logHair({ owner, eyes = [], pts = [], w = 0 }) // A plait or a loose strand drawn IN FRONT of the face (30 Dec 2026: Frau Trude's braid and Hanako-san's plait slid over an eye when
+260 fn attachedNeck(o = {})
 ```
 
 ### lib/legend.mjs (58 KB)
