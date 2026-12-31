@@ -1,6 +1,6 @@
 // Selftest for headcheck.mjs: synthetic head entries, one per finding kind and one clean case.   node tools/svg2d/headcheck-selftest.mjs
 import { judge, popJudge, matchHeads, overCut, frontJudge } from "./headcheck.mjs";
-import { logHead, attachedNeck } from "./lib/limbs.mjs";
+import { logHead, logHair, attachedNeck } from "./lib/limbs.mjs";
 const base = { owner: "t", head: [0, -100], rot: 0, headH: 40, jaw: [0, -80], neckTop: [0, -88], neckBase: [0, -70], k: 1, view: "front" };
 const kinds = (h) => judge(h).map((f) => f.kind).join(",");
 let bad = 0;
@@ -13,6 +13,8 @@ eq("NECK_SHORT", kinds({ ...base, neckBase: [0, -81], neckTop: [0, -88] }), "NEC
 eq("hidden neck is not short", kinds({ ...base, neckBase: [0, -81], hidden: true }), "");
 eq("HEAD_TILT (a tilted head on an upright neck also gaps)", kinds({ ...base, rot: 60 }), "NECK_GAP,HEAD_TILT");
 eq("HEAD_TILT alone (head turned 60 on an upright neck, jaw follows)", kinds({ ...base, rot: 60, jaw: [-17.32, -90], neckTop: [-11.26, -93.5], neckBase: [0, -70] }), "HEAD_TILT");
+eq("HEAD_GHOST: a face half faded out", kinds({ ...base, fade: .5 }), "HEAD_GHOST");
+eq("a whole face, only hair: no ghost", kinds({ ...base, fade: 0 }) + kinds({ ...base, fade: 1 }), "");
 eq("k scales (headH in units, k 2)", kinds({ ...base, k: 2, neckTop: [0, -88] }), "");
 const A = { head: [0, -100], neckBase: [0, -70], k: 1 }, B = (dx, bx) => ({ head: [dx, -100], neckBase: [bx, -70], k: 1 });
 eq("HEAD_POP", popJudge(A, B(60, 5)).map((f) => f.kind).join(","), "HEAD_POP");
@@ -43,6 +45,12 @@ const svg2 = attachedNeck({ base: { x: 0, y: 0 }, head: { x: 0, y: -30 }, rot: 5
 eq("attachedNeck logs with owner", String(globalThis.__HEADLOG.length), "1");
 eq("attachedNeck svg identical", String(svg === svg2), "true");
 eq("logged neck is clean", kinds(globalThis.__HEADLOG[0]), "");
+// a plait over an eye (Hanako-san, Frau Trude, 30 Dec 2026)
+const plait = (x) => { globalThis.__HEADLOG = []; logHead({ owner: "aiko", head: [0, 0], headH: 100 }); logHair({ owner: "aiko", eyes: [[-15, 0], [15, 0]], pts: [[x, -10], [x + 2, 20], [x + 4, 50]], w: 6 }); return kinds(globalThis.__HEADLOG[0]); };
+eq("plait over an eye", plait(14), "HAIR_OVER_EYE");
+eq("plait beside the cheek", plait(38), "");
+eq("strand between two samples of its line still counts", (() => { globalThis.__HEADLOG = []; logHead({ owner: "a", head: [0, 0], headH: 100 }); logHair({ owner: "a", eyes: [[0, 0]], pts: [[0, -60], [0, 60]], w: 5 }); return kinds(globalThis.__HEADLOG[0]); })(), "HAIR_OVER_EYE");
+eq("logHair for an owner without a head", String(logHair({ owner: "nobody" })), "null");
 globalThis.__HEADLOG = null;
 console.log(bad ? `headcheck-selftest: ${bad} FAILED` : "headcheck-selftest: all ok");
 process.exit(bad ? 1 : 0);

@@ -12,6 +12,10 @@
 //   HEAD_POP   the head origin moves more than 45 px between two samples 1/12 s apart in one shot while the neck base moves less than a third of
 //              that (the head jumps alone)
 //   NECK_POP   the neck base moves more than 60 px between two samples 1/12 s apart in one shot
+//   HAIR_OVER_EYE  a plait or loose strand in the front layer lies over an eye (only for rigs that call limbs.mjs's logHair())
+//   HEAD_GHOST a head turned away (112 to 146 deg) STANDS there for 4 samples or more: the shared heads fade the face out over that turn, so a
+//              head that stops half way shows a see-through face beside its ear (Bloody Mary, 30 Dec 2026: 4 pictures, no check named it).
+//              Turn it to 112 deg or less (the face is there) or 146 and more (only hair). Heads that log `fade` 0..1 are judged
 //   HEAD_FRONT (whole film, one line per person) the body is turned 20 deg or more, but the face looks straight out of the picture in over 60 % of
 //              those samples, in 3 shots or more. `headYaw` in legend-br-people.mjs is ABSOLUTE, not added to the body's turn: a small headYaw
 //              meant as "a little further" turns every face to the viewer. La Llorona (30 Dec 2026) lost a farm render to it; on El Silbon every head faced the viewer
@@ -24,8 +28,9 @@ import { resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 
-export const FRAME_W = 1080, SWAP_FRAC = 0.5, NECK_GAP = 0.12, NECK_LONG = 0.8, NECK_SHORT = 0.05, HEAD_TILT = 40, HEAD_POP = 45, NECK_POP = 60, POP_DT = 1 / 12;
+export const FRAME_W = 1080, SWAP_FRAC = 0.5, NECK_GAP = 0.12, NECK_LONG = 0.8, NECK_SHORT = 0.05, HEAD_TILT = 40, HEAD_POP = 45, NECK_POP = 60, HAIR_EYE = 0.03, GHOST = [0.08, 0.92], GHOST_N = 4, POP_DT = 1 / 12;
 const dist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]);
+const segDist = (p, a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = dx * dx + dy * dy, u = l ? Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l)) : 0; return dist(p, [a[0] + dx * u, a[1] + dy * u]); };
 const f2 = (v) => (Math.round(v * 100) / 100).toString();
 
 // one head entry -> findings [{ kind, text, v }]
@@ -36,6 +41,7 @@ export function judge(h) {
     const along = dx * ux + dy * uy, perp = Math.abs(dx * uy - dy * ux), gap = Math.hypot(perp, Math.max(0, -along)) * k;
     if (gap > NECK_GAP * H) out.push({ kind: "NECK_GAP", text: `neck top ${f2(gap)} px from the jaw = ${f2(gap / H)} head heights (limit ${NECK_GAP})`, v: gap / H });
   }
+  if (h.fade > GHOST[0] && h.fade < GHOST[1]) out.push({ kind: "HEAD_GHOST", text: `a face ${Math.round(100 * h.fade)} % see-through stands beside the ear of a head turned away: turn it to 112 deg or less, or 146 and more`, v: h.fade });
   if (H && jaw && neckBase && !h.hidden) {
     const len = dist(neckBase, jaw) * k;
     if (len > NECK_LONG * H) out.push({ kind: "NECK_LONG", text: `neck ${f2(len)} px = ${f2(len / H)} head heights (limit ${NECK_LONG})`, v: len / H });
@@ -46,6 +52,11 @@ export function judge(h) {
     const d = Math.abs(((h.rot - nd + 540) % 360) - 180);
     if (d > HEAD_TILT) out.push({ kind: "HEAD_TILT", text: `head ${f2(h.rot)} deg, neck ${f2(nd)} deg: ${f2(d)} deg apart (limit ${HEAD_TILT})`, v: d });
   }
+  let near = null;
+  for (const s of h.strands ?? []) for (const e of s.eyes) if (e) for (let i = 0; i < s.pts.length; i++) {
+    const d = segDist(e, s.pts[Math.max(0, i - 1)], s.pts[i]) * k - s.w * k; if (H && d < HAIR_EYE * H && (near === null || d < near)) near = d;
+  }
+  if (near !== null) out.push({ kind: "HAIR_OVER_EYE", text: `a plait or strand in front of the face lies ${near < 0 ? "over" : f2(near) + " px from"} the middle of an eye (limit ${HAIR_EYE} head heights): draw it behind the cheek when the head turns`, v: -near });
   return out;
 }
 
@@ -123,7 +134,7 @@ export async function headcheck(boardPath, { fps = 12, libs = [], frameW = FRAME
   }
   for (const f of frontJudge(faces)) found.set(`*|HEAD_FRONT|${f.who}`, { id: "*", kind: "HEAD_FRONT", owner: f.who, t0: S.TIMELINE[0].at, t1: S.TIMELINE.at(-1).end, n: f.n, v: f.share,
     text: `turned body, but the face looks out of the picture in ${Math.round(f.share * 100)} % of the samples (${f.shots} shots): headYaw is absolute, add the body's yaw` });
-  const rows = [...found.values()].sort((a, b) => a.t0 - b.t0 || a.kind.localeCompare(b.kind));
+  const rows = [...found.values()].filter((f) => f.kind !== "HEAD_GHOST" || f.n >= GHOST_N).sort((a, b) => a.t0 - b.t0 || a.kind.localeCompare(b.kind));
   const lines = rows.map((f) => `${f.t0.toFixed(2)}-${f.t1.toFixed(2)} s  WARN ${f.kind}  shot ${f.id}  ${f.owner}  ${f.text}  (${f.n} sample${f.n > 1 ? "s" : ""})`);
   const notes = [...swaps].map(([id, n]) => `${n.t0.toFixed(2)}-${n.t1.toFixed(2)} s  NOTE POSE_SWAP  shot ${id}  ${[...n.owners].join(", ")}  moves up to ${f2(n.v)} px in 1/12 s (over ${SWAP_FRAC} frame width = ${frameW * SWAP_FRAC}): a planned swap or a hard cut inside the shot, not judged as a pop`);
   const drawsHead = /function\s+\w*[hH]ead\w*|\b\w*[hH]ead\w*\s*=\s*(?:async\s*)?(?:\(|function|\w+\s*=>)/;

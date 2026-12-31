@@ -1,0 +1,15 @@
+{
+ "_about": "voice run 3 (31 Dec 2026): three other first lines for picture 1, three takes each; Jonny picks one",
+ "voices": { "N": {"cast": "narrator"}, "B": {"cast": "teen-boy"}, "R": {"cast": "girl"} },
+ "lines": [
+  ["L131", "B", "Don't turn around, little one.", ""],
+  ["L231", "B", "Don't turn around, little one.", ""],
+  ["L331", "B", "Don't turn around... little one.", ""],
+  ["L132", "R", "I think he's gone.", ""],
+  ["L232", "R", "I think he's gone.", ""],
+  ["L332", "R", "I think he's gone...", ""],
+  ["L133", "N", "If you can barely hear him, it's too late.", ""],
+  ["L233", "N", "If you can barely hear him, it's too late.", ""],
+  ["L333", "N", "If you can barely hear him... it's too late.", ""]
+ ]
+}
