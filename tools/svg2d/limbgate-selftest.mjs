@@ -9,7 +9,7 @@ import { judge, pairJudge, popJudge, legless } from "./legcheck.mjs";
 import { logFeet } from "./lib/limbs.mjs";
 import { execFileSync } from "node:child_process";
 import { mkdirSync } from "node:fs";
-import { gate, parseWarns, triage, lookCells, openList, fingerprint, codeTree, passKey, writePass, readPass, stampFile } from "./limbgate.mjs";
+import { gate, parseWarns, triage, lookCells, openList, fingerprint, codeTree, passKey, writePass, readPass, stampFile, handDrawers, silentFiles } from "./limbgate.mjs";
 import { lightTimeline } from "./lib/lighttime.mjs";
 import { cutTable } from "./lib/cutstate.mjs";
 
@@ -145,5 +145,14 @@ t("the stamp: only the same key reads it, and no key (--lib, --warns, no git) ne
     writePass(b, null, "limbgate: PASS"); assert.equal(readPass(b, null), null);
     writePass(b, "T", "limbgate: PASS  3\nmore"); assert.equal(readPass(b, "T"), "limbgate: PASS  3"); assert.equal(readPass(b, "U"), null); assert.equal(readPass(b, null), null);
   } finally { rmSync(f, { force: true }); }
+});
+t("SILENT_HANDS: a file that draws hands and tells nobody is named; one that logs, or is drawn by a rig that logs, is not", () => {
+  const draw = 'export function sHand(x, y) {\n  return shp([[x, y]], "#777", 3);\n}\n', by = (o) => silentFiles(new Map(Object.entries(o))).map((x) => `${x.f} ${x.names}`);
+  assert.deepEqual(by({ "/l/beast.mjs": draw, "/l/scene.mjs": 'import { sHand } from "./beast.mjs";\nimport { man } from "./man.mjs";\n', "/l/man.mjs": "logArm({});\n" }), ["/l/beast.mjs sHand"]);   // the man logs, the beast does not
+  assert.deepEqual(by({ "/l/beast.mjs": draw + "export function longArm(P) { logArm({ shoulder: P[0] }); }\n" }), []);
+  assert.deepEqual(by({ "/l/part.mjs": draw, "/l/rig.mjs": 'import { sHand,\n  more } from "./part.mjs";\nlogHand({});\n' }), []);
+  assert.deepEqual(by({ "/l/part.mjs": draw, "/l/rig.mjs": 'import { sHand } from "./part.mjs";\nimport { arm } from "./arm.mjs";\n', "/l/arm.mjs": "logArm({});\n" }), []);   // the rig's arm logs
+  assert.deepEqual(by({ "/l/part.mjs": draw, "/l/look.mjs": 'export { sHand } from "./part.mjs";\n', "/l/rig.mjs": 'import { sHand } from "./look.mjs";\nlogArm({});\n' }), []);   // passed on by a look file
+  assert.deepEqual(handDrawers("const hand = 3;\nconst clawAt = [1, 2];\n// function paw(x) { return shp(x); }\nconst gripHand = (t) => man({ x: t });\n"), []);
 });
 console.log(`limbgate-selftest: ${ok} ok`);
