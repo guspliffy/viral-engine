@@ -83,7 +83,7 @@ export const CUTS = TIM.shots.flatMap((q) => (q.framings ?? []).slice(1).map((f)
 export const CUE = TIM.cues;
 export const SUBS = { on: true };
 
-const MOODF = { "5B": "gold", "5C": "gold", "5D": "gold", "8A": "lamp", "17A": "sack", "9C": "plain", "18A": "giant" };
+const MOODF = { "8A": "lamp", "17A": "sack", "9C": "plain", "18A": "giant" };
 const moodFor = (s, t, f) => { const m = MOODF[s.n + (f ?? "")] ?? SH[s.n].mood; return [m, m, 0]; };
 export function kitAt(time) {
   const t = Math.min(time, DUR - 1e-6), s = shotAt(t), sh = SH[s.n];
