@@ -20,7 +20,7 @@ NEVER: what is in the sack (no bones, no hand, no foot); a mean look on the brot
 | 2 | plain from below, tiny hut | he stands over the hut, head out of the picture | A, travelling out |
 | 3 | door / sack mouth right in front / dog | brother stoops in with the sack, smiles; holds the rim; the dog pulls his shirt | A, B, B2, C |
 | 4 | hammock, empty peg | she pulls at his arm; he looks down; she lays her hand in his | A, peg, face, B |
-| 5 | door post, three memories, sack | he carries her: 2, 4, 6 years old; Papa in red in the river; she climbs in | 6 pictures |
+| 5 | her drawing on the clay wall, sack | (31 Dec 2026, was three golden memories) Papa in red, the brother carries her; his shadow slides over it; his face over the sack; she climbs in | 5 pictures |
 | 6 | floor by the door | the dog drags at her hem, it rips | 4 pictures |
 | 7 | in the sack | she feels an edge under the blanket, a dry knock; his face in the round opening, shut | 3 pictures |
 | 8 | hut, plain with moon | swings the sack up, runs; the dog after him | 3 pictures |

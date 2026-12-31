@@ -3,7 +3,7 @@
 #   /tmp/vv/bin/python score.py      -> out/legend-slb-sound/music.npy + music-cuatro.ogg / music-orchestra.ogg here. All seconds come from timing.json.
 # Instruments (all CC0): see cuts.py. CUATRO = ukulele samples, the low ones from the nylon guitar, tuned like a cuatro, its B string LOOSE (a little flat, and it buzzes), with single strums of a real Venezuelan cuatro in the joropo.
 # THE LULLABY (our own, 8 bars of 3/4, D major): a call that jumps up a sixth and comes down by steps. Its last note is the D. That D is what is missing in 19 to 21; at the word "shirt" it comes, as D sharp.
-#   1 to 4 cuatro alone, worry under it | 5 everybody | 6 the chords are gone | 7 one bow, one loose string | 8 to 11 joropo in 6/8, locked to his feet (two feet = one bar), fuller at every cut | kick11 it breaks apart
+#   1 to 4 cuatro alone, worry under it | 5 her drawing, the same tune in the minor | 6 the chords are gone | 7 one bow, one loose string | 8 to 11 joropo in 6/8, locked to his feet (two feet = one bar), fuller at every cut | kick11 it breaks apart
 #   12 to 15 single notes with holes, 14 one held string | 16 low strings and one drum | 17 everything slides up, see17 wide and cold | 18 two swells, a hole for the whistle between them | 19 to 21 the lullaby with half of it missing
 from cuts import *
 I = hc.INST; I.clear()
@@ -65,15 +65,14 @@ orch("2 he stands over the hut", S(2), S(3, .15), -16.5, [Z("cb", "B1", S(2), S(
 orch("3 he stands in the door", S(3), FR(3, "C") + .05, -28, [Z("cb", "G1", S(3), FR(3, "B"), .7, (.6, .9), {}), Z("vc", "D2", S(3), FR(3, "B"), .4, (.5, .8), dict(pan=-.2)), Z("va", "B3", S(3, .4), FR(3, "B"), .22, (.2, .9), dict(att=.8, pan=.3)), Z("cb", "A1", FR(3, "B"), FR(3, "C"), .7, (.7, 1.), {}), Z("vc", "E2", FR(3, "B"), FR(3, "C"), .4, (.6, 1.), dict(pan=-.2)), Z("va", "A#3", FR(3, "B2"), FR(3, "C"), .3, (.2, 1.1), dict(att=.3, pan=.3))], .1, 4500)
 orch("3C the dog holds him", FR(3, "C"), S(4, .1), -23.5, [Z("cb", "D#2", FR(3, "C"), S(4, .1), .9, (1.15, .7), dict(att=.02, rel=.5)), Z("vct", "D#3", FR(3, "C"), S(4, .05), .3, (.7, .3), dict(att=.04, pan=.2)), Z("va", "A3", FR(3, "C") + .2, S(4, .1), .25, (.2, .8), dict(att=.4, pan=-.3))], .4)
 orch("4 the empty peg", S(4), S(5, .2), -26, [Z("cb", "E2", S(4), FR(4, "B"), .7, (.6, 1.), {}), Z("vc", "B2", S(4), FR(4, "B"), .45, (.5, 1.), dict(pan=-.2)), Z("va", "F#3", FR(4, "P"), FR(4, "B"), .4, (.3, 1.1), dict(att=.3, pan=.3)), Z("cb", "A1", FR(4, "B"), S(5, .2), .7, (.7, .9), {}), Z("vc", "E2", FR(4, "B"), S(5, .2), .45, (.6, 1.), dict(pan=-.2)), Z("va", "C#4", FR(4, "B"), S(5, .2), .35, (.4, 1.), dict(att=.3, pan=.25)), Z("vno", "E5", FR(4, "C"), S(5, .2), .3, (.2, 1.), dict(att=.6, pan=.2))], .25, 6500, .08)
-# ---- 5: golden. Everybody plays: tune on cuatro and violins, second guitar in eighths, harp, light maracas
-q5 = (S(6) - S(5)) / 12; a = S(5); BR = ("Em", "D", "A", "D")
-cuatro("5 cuatro", a, q5, lull(4, 8, 1., .45), -18.5, S(6, .05))
-cuatro("5 second guitar", a, q5, [(3 * i + j * .5, midi(CH[c][(0, 1, 2, 1, 2, 1)[j]]) + (12, 12, 12, 24, 12, 12)[j], .9, .7 if j else 1.) for i, c in enumerate(BR) for j in range(6)], -24, S(6, .05), .16, .4, False, GT)
-orch("5 strings", a, S(6, .1), -20.5, sing("vn", 0, a, q5, 4, 8, .55, pan=.2) + sing("vc", -1, a, q5, 4, 8, .5, pan=-.2) + pads(a, q5, BR, .42), .15, 7500, .12)
-orch("5 harp", a, S(6), -27, [Z("hp", midi(n) + 24, a + 3 * q5 * i + .09 * j, a + 3 * q5 * (i + 1) + .3, .6, (1, 1), dict(pan=.5)) for i, c in enumerate(BR) for j, n in enumerate((CH[c][0], CH[c][1], CH[c][2]))], .1)
+# ---- 5: her drawing on the wall (31 Dec 2026: no golden memories any more). The same tune goes on, warm, cuatro and strings, but its chords have turned to the minor and something low leans in with his shadow
+q5 = (S(6) - S(5)) / 9; a = S(5); BR = ("Bm", "A", "G"); B5 = BASS[:5] + [("B2", "F#3", "D4"), ("A2", "E3", "C#4"), ("G2", "D3", "B3")]
+cuatro("5 cuatro", a, q5, lull(5, 8, 1., .45, bars=B5), -19.5, S(6, .05))
+cuatro("5 second guitar", a, q5, [(3 * i + j * .5, midi(CH[c][(0, 1, 2, 1, 2, 1)[j]]) + (12, 12, 12, 24, 12, 12)[j], .9, .7 if j else 1.) for i, c in enumerate(BR) for j in range(6)], -26, S(6, .05), .16, .4, False, GT)
+orch("5 strings", a, S(6, .1), -21.5, sing("vn", 0, a, q5, 5, 8, .4, pan=.2) + sing("vc", -1, a, q5, 5, 8, .5, pan=-.2) + pads(a, q5, BR, .42), .15, 6500, .12)
+orch("5 his shadow", a, S(6, .1), -27, [Z("cb", "B1", a, FR(5, "E"), .8, (.3, 1.1), dict(att=.3)), Z("vct", "F#2", FR(5, "A2"), FR(5, "E"), .5, (.2, 1.2), dict(att=.2, pan=.3)), Z("cb", "A#1", FR(5, "E1"), S(6, .1), .6, (.3, 1.), dict(att=.3))], .2, 3500)
 MAR = [rd(INST + f"vsco/VSCO 1 Percussion/varWood/maraca{k}.wav") for k in (1, 2, 3, 4, 5)]; MAR = [hp(m, 500) / np.abs(m).max() for m in MAR]
 def maracas(name, hits, d, pan=.45): x = np.zeros((N, 2)); [lay(x, t - rise(MAR[k % 5]), st(MAR[k % 5] * g, pan)) for t, k, g in hits]; i, j = int(max(0, hits[0][0] - .1) * SR), int(min(END, hits[-1][0] + .5) * SR); lay(CU, i / SR, lv(x[i:j], d)); ROWS.append((name, round(i / SR, 2), round(j / SR, 2), d))
-maracas("5 maracas", [(a + q5 * (b + h), 2 + b % 3, g) for b in range(12) for h, g in ((0, .8 if b % 3 == 0 else .5), (.5, .3))], -33)
 # ---- 6: the tune goes on, but its chords are gone
 q6 = (E(6) - S(6)) / 9
 cuatro("6 alone", S(6), q6, [(t, n, k, g) for t, n, k, g in lull(0, 3, .9, 0.) if g > .1], -23.5, E(6, .3), .3)
