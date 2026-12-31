@@ -46,8 +46,10 @@ function s15(t, x) {
 }
 // ---------- 16: nobody dies twice: I
 function s16(t, x) {
+  // the pointing arm sinks: the forearm turns round the elbow, over the outside, the hand goes with it
   const c = x.cue, tk = x.talk("L15", t), sk = go(t, c.I16 + .25, .6), lau = 5 * Math.abs(Math.sin(t * 9)) * go(t, x.t0 + .1, .2) * (1 - go(t, x.t0 + 1.0, .4));
-  const w = world(t, x, late({ gran: { y: 640 - lau, armL: { x: 700, y: 1395, ang: 20 }, head: { yaw: -30, roll: -10, talk: tk, expr: "proudG", look: [-.85, .15] } }, elin: { x: 440, y: 830 + 20 * sk, dir: .1, bare: true, armL: { x: lerp(296, 318, sk), y: lerp(760, 1480, sk), ang: lerp(134, 10, sk), elbow: [lerp(250, 296, sk), lerp(1010, 1225, sk)], pose: sk > .6 ? "rest" : "point" }, armR: null, head: { yaw: lerp(20, 8, sk), pitch: lerp(-4, 16, sk), look: [lerp(.7, .1, sk), lerp(-.3, .9, sk)], expr: sk > .3 ? "sinks" : "gotYou" } } }));
+  const EL = [lerp(250, 300, sk), lerp(1010, 1225, sk)], fa = lerp(190, -4, sk) * Math.PI / 180, L = 254 - 70 * Math.sin(Math.PI * sk);
+  const w = world(t, x, late({ gran: { y: 640 - lau, armL: { x: 700, y: 1395, ang: 20 }, head: { yaw: -30, roll: -10, talk: tk, expr: "proudG", look: [-.85, .15] } }, elin: { x: 440, y: 830 + 20 * sk, dir: .1, bare: true, armL: { x: EL[0] - L * Math.sin(fa), y: EL[1] + L * Math.cos(fa), ang: lerp(134, 6, sk), elbow: EL, pose: sk > .6 ? "rest" : "point" }, armR: null, head: { yaw: lerp(20, 8, sk), pitch: lerp(-4, 16, sk), look: [lerp(.7, .1, sk), lerp(-.3, .9, sk)], expr: sk > .3 ? "sinks" : "gotYou" } } }));
   return x.framing === "A" ? mv(x, [770, 830, 1.5], [785, 815, 1.62], w) : mv(x, [500, 1130, 1.62], [500, 1165, 1.8], w);
 }
 // ---------- 17, 18: the wreath of faces
