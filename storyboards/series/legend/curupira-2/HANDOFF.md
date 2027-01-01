@@ -1,5 +1,5 @@
 # HANDOFF: The Curupira, "two Papas" (Brazil; recipe A, all code)
-**STATUS: FILM DELIVERED 31 Dec 2026, about 18:00 Berlin: see DELIVERY.md. Film pull request waits for "merge it".**
+**STATUS: FILM DELIVERED 31 Dec 2026, about 18:00 Berlin: see DELIVERY.md. Jonny 1 Jan 2027, 13:23 Berlin: "merge them" (film pull request #705).**
 **Before that: STORY + LOOK LOCKED, BUILD ORDERED by Jonny 31 Dec 2026, 15:52 Berlin (card "Look OK, build it").** A new thread reads this file, STORY.md, design/DESIGN.md and docs/rules/cards/build.md in the repo.
 ## Decisions (Jonny, cards, 31 Dec 2026, Berlin time)
 15:06 "lets do all three" · 15:15 two Papas · 15:16 neither is real, both told the truth · 15:16 the voice first · 15:40 STORY LOCKED ("Lock it") · 15:52 "Look OK, build it"
