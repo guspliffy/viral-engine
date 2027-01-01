@@ -13,6 +13,8 @@ export const at = (svg, x, y, s = 1, r = 0) => `<g transform="translate(${R1(x)}
 export const overTable = (A, y) => (A ? clip(`M-900 ${R1(y - 13)}H2000V3200H-900Z`, A.bare ?? A.svg) : "");
 // the brush in a pinching hand: the handle runs through thumb and finger, the wet tip lies len px further
 export const held = (H, ang, s, len, o = {}) => { const a = ang * Math.PI / 180, p = [(H.tips[3][0] + H.tips[4][0]) / 2, (H.tips[3][1] + H.tips[4][1]) / 2], q = [p[0] - Math.cos(a) * len, p[1] - Math.sin(a) * len]; return { svg: S.brush(q[0], q[1], ang, s, o) + (H.thumb ?? ""), tip: q }; };
+// an arm that is lifted past the outside of the body without the elbow jumping: S = shoulder, a -> b the wrist, g = 1 her right side on the screen
+export const lift = (S, a, b, u, g = 1) => { const x = lerp(a[0], b[0], u), y = lerp(a[1], b[1], u), dx = x - S[0], dy = y - S[1], l = Math.hypot(dx, dy) || 1; return { x, y, elbow: [(x + S[0]) / 2 - g * dy / l * 110, (y + S[1]) / 2 + g * dx / l * 110] }; };
 // one knock: 0 .. 1 .. 0 in d seconds, up fast, down hard
 export const knock = (t, a, d = .2) => { const u = (t - a) / d; return u <= 0 || u >= 1 ? 0 : Math.sin(Math.PI * u ** .8); };
 export const knocks = (t, A, d = .2) => Math.max(0, ...(Array.isArray(A) ? A : [A]).map((a) => knock(t, a, d)));

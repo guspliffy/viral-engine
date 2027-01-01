@@ -1,6 +1,6 @@
 // The Waterman, pictures 38 to 44. Opus 5.6, 1 Jan 2027. draw(n, t, x) as in scene b.
 import { INK, R1, R2, mix, lerp, clamp, hash, ss, T, sp, pl, fill, line, clip, br, strand, shp, limb, soft, five, glow, shade, el, bow, BOW, BLUE, drip } from "./legend-wm-ink.mjs";
-import * as P from "./legend-wm-people.mjs"; import * as M from "./legend-wm-man.mjs"; import * as S from "./legend-wm-set.mjs"; import { mv, bg, dark, tint, shake, knocks, across, overTable, pulse, go, thru, blinkAt, sleeper, mist } from "./legend-wm-stage.mjs";
+import * as P from "./legend-wm-people.mjs"; import * as M from "./legend-wm-man.mjs"; import * as S from "./legend-wm-set.mjs"; import { mv, bg, dark, tint, shake, knocks, across, overTable, lift, pulse, go, thru, blinkAt, sleeper, mist } from "./legend-wm-stage.mjs";
 export const HAS = [38, 39, 40, 41, 42, 43, 44];
 const BL = [BLUE.f, BLUE.d, BLUE.l];
 function s38(t, x) {
@@ -11,9 +11,9 @@ function s38(t, x) {
   return mv(x, [540, 940, 1.0], [560, 980, 1.14], bg(S.room({ t, win: [330, 420, 400] }), [540, 880, 1.1], { blur: 4 }) + glow(330, 200, 700, "#ffe9a6", .25 * (1 - clamp(x.s / 2))) + so + m.all + a.all + K1.svg);
 }
 function s39(t, x) { // seen from inside: the wall of the blue cup comes down around her like an evening
-  const d = clamp((t - x.cue.cup39) / 1.7), q = d * d * (3 - 2 * d), ry = lerp(-60, 1700, q), pa = go(x.s, 1.15, .5), cur = (y) => Array.from({ length: 13 }, (_, i) => { const u = i / 6 - 1; return [540 + u * 820, y - 190 * (1 - Math.sqrt(Math.max(0, 1 - (u * .86) ** 2))) + 40]; });
-  const a = P.anna({ x: 470, y: 900, k: 400, t, dir: .05, head: { yaw: lerp(2, 12, pa), pitch: lerp(-16, -4, q), look: [lerp(0, .5, pa), lerp(-1, -.15, q)], expr: "quiet", plaitLen: 1, bow: false }, armR: pa > .02 ? { x: lerp(690, 800, pa), y: lerp(1480, 1010, pa), pose: "flat", ang: lerp(6, 174, pa), elbow: [850, 1350] } : undefined, armsOver: true });
-  const m = (o) => M.man({ x: 610, y: 470, k: 330, t, dir: -.1, head: { yaw: -8, pitch: 14, look: [-.2, .9], smile: 1, open: .2 }, armL: { x: 300, y: Math.max(120, ry - 620), pose: "spread", ang: 20, elbow: [60, 760] }, armR: { x: 860, y: Math.max(120, ry - 620), pose: "spread", ang: -20, elbow: [1120, 760] }, noDrip: true, ...o }).all;
+  const d = clamp((t - x.cue.cup39) / 1.7), q = d * d * (3 - 2 * d), ry = lerp(-60, 1700, q), pa = go(x.s, 1.05, .65), cur = (y) => Array.from({ length: 13 }, (_, i) => { const u = i / 6 - 1; return [540 + u * 820, y - 190 * (1 - Math.sqrt(Math.max(0, 1 - (u * .86) ** 2))) + 40]; });
+  const a = P.anna({ x: 470, y: 900, k: 400, t, dir: .05, head: { yaw: lerp(2, 12, pa), pitch: lerp(-16, -4, q), look: [lerp(0, .5, pa), lerp(-1, -.15, q)], expr: "quiet", plaitLen: 1, bow: false }, armR: pa > 0 ? { ...lift([622, 1236], [706, 1905], [800, 1010], pa), pose: "flat", ang: lerp(0, 174, pa) } : undefined, armsOver: true });
+  const m = (o) => M.man({ x: 610, y: 470, k: 330, t, dir: -.1, head: { yaw: -8, pitch: 14, look: [-.2, .9], smile: 1, open: .2 }, armL: { x: 330, y: clamp(ry + 30, 90, 640), pose: "flat", ang: 168, elbow: [90, 700] }, armR: { x: 860, y: clamp(ry + 30, 90, 640), pose: "flat", ang: -168, elbow: [1110, 700] }, noDrip: true, ...o }).all;
   const I = S.incup(t, { wl: 2900, bow: .5 }), D = pl([[-400, -900], [1500, -900], [1500, ry], ...cur(ry).reverse(), [-400, ry]]), tb = across(t, 1330, 2300, { hy: 860, h: 7 }), edge = sp(cur(ry), false);
   return mv(x, [540, 960, 1.0], [540, 940, 1.1], bg(S.room({ t, win: [540, 480, 420] }), [540, 880, 1.1], { blur: 4 }) + m({}) + tb.svg + soft(line(sp(cur(ry + 50), false), 90, "#071226", .6), 22) + clip(D, `<g opacity="${R2(lerp(.99, .97, q))}">${I.back}</g>` + `<g opacity=".3">${soft(el(600, 560, 250, 330, "#0b1c44") + el(540, 1180, 420, 420, "#0b1c44"), 46)}</g>`) + line(edge, 34, INK) + line(edge, 22, "#c99a3c") + line(sp(cur(ry - 5), false), 6, "#f6dc98") + a.all + tint("#04102a", .16 * q));
 }
@@ -49,7 +49,7 @@ function s42(t, x) {
   return mv(x, C ? [540, 960, 1.02] : [480, 860, 1.24], C ? [560, 990, 1.1] : [480, 860, 1.3], jetty(t, y, 380, 150, soft(el(430, 1315, 360, 30, "#0a0e10", .55), 12) + b.back + b.low + b.body + b.top + herRib(t, 965, y + 150, 940, y, .74, 1.15) + b.armL + b.armR) + (C ? clip(`M-400 ${y + 190}H1500V2400H-400Z`, lurk(t, 640, 1740, 300, { a: .8 }) + `<g opacity=".4">${S.water(1500, 2300, t, { n: 14 })}</g>`) : ""));
 }
 function s43(t, x) {
-  const u = go(t, x.cue.fist43 - .1, .5), I = S.incup(t, { wl: 1480, bow: .5 }), a = P.anna({ x: 480, y: 830, k: 430, t, dir: .1, pose: "stand", head: { yaw: lerp(6, 14, u), pitch: lerp(-11, -2, u), look: [lerp(.1, .6, u), lerp(-1, -.1, u)], expr: { from: "quiet", to: "sure", u }, wet: 1, plaitLen: 1, plaitSide: -1, bow: false, blink: blinkAt(x.s, .7) }, armL: undefined, armR: u < .01 ? undefined : { x: lerp(700, 800, u), y: lerp(1480, 1010, u), pose: "fist", ang: lerp(0, 165, u), elbow: [850, 1360] }, armsOver: true });
+  const u = go(t, x.cue.fist43 - .15, .6), I = S.incup(t, { wl: 1480, bow: .5 }), a = P.anna({ x: 480, y: 830, k: 430, t, dir: .1, pose: "stand", head: { yaw: lerp(6, 14, u), pitch: lerp(-11, -2, u), look: [lerp(.1, .6, u), lerp(-1, -.1, u)], expr: { from: "quiet", to: "sure", u }, wet: 1, plaitLen: 1, plaitSide: -1, bow: false, blink: blinkAt(x.s, .7) }, armL: undefined, armR: u <= 0 ? undefined : { ...lift([635, 1191], [738, 1913], [800, 1010], u), pose: "fist", ang: lerp(0, 165, u) }, armsOver: true });
   return mv(x, [540, 960, 1.0], [550, 940, 1.1], I.back + a.all + I.front + glow(540, 300, 700, "#cfe4ff", .12));
 }
 function s44(t, x) { // one knock: rings, and his fingers stop a hair before the ribbon
