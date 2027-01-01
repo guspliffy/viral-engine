@@ -1,0 +1,278 @@
+intended * ARM_SHORT gran her arms come out from under the shawl, only the lower part is seen
+intended * ARM_SHORT elin arms bent towards us or folded; looked at enlarged, joined at shoulder and wrist
+intended * ARM_SHORT baker arms bent towards us or folded; looked at enlarged, joined at shoulder and wrist
+intended * ARM_SHORT boy arms bent towards us or folded; looked at enlarged, joined at shoulder and wrist
+intended * LEG_SHORT elin child in a long coat or nightshirt and boots, only the lower legs are drawn
+intended S01 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S01 HAND_SIZE gran.R simple hand of the approved look, 0.01 under the limit
+intended S01 LEGLESS gran sits behind the desk board, which hides the lap and legs
+intended S01 LEGLESS elin sits behind the desk board, which hides the lap and legs
+intended S01 ARM_RATIO gran.L the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S02 ARMLESS teacher both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S02 ARMLESS smith both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S02 ARMLESS baker both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S02 ARMLESS mother both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S02 ARMLESS oskar both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S02 ARMLESS farmer both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S02 ARMLESS inga both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S02 LEGLESS elin the frame ends at her coat, she stands
+intended S02 LEGLESS teacher sits in a church bench, the bench front hides everything below the chest
+intended S02 LEGLESS smith sits in a church bench, the bench front hides everything below the chest
+intended S02 LEGLESS baker sits in a church bench, the bench front hides everything below the chest
+intended S02 LEGLESS mother sits in a church bench, the bench front hides everything below the chest
+intended S02 LEGLESS oskar sits in a church bench, the bench front hides everything below the chest
+intended S02 LEGLESS farmer sits in a church bench, the bench front hides everything below the chest
+intended S02 LEGLESS inga sits in a church bench, the bench front hides everything below the chest
+intended S03 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S03 ARM_RATIO elin.L the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
+intended S03 CROSS elin.L reaches across on purpose, to the mitten or to the hand on the board
+intended S03 HAND_SIZE gran.R simple hand of the approved look, 0.01 under the limit
+intended S03 LEGLESS gran sits behind the desk board, which hides the lap and legs
+intended S03 LEGLESS elin sits behind the desk board, which hides the lap and legs
+intended S03 ARM_RATIO gran.L the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S03 ARM_SHORT gran.L her arms come out from under the shawl, only the lower part is seen
+intended S04 ARM_RATIO gran.L the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S04 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S04 ARM_SHORT gran.L her arms come out from under the shawl, only the lower part is seen
+intended S04 CROSS elin.L reaches across on purpose, to the mitten or to the hand on the board
+intended S04 ELBOW_UP elin.L she pulls with the whole shoulder, the elbow is lifted for a moment
+intended S04 HAND_SIZE gran.R simple hand of the approved look, 0.01 under the limit
+intended S04 ARM_POP elin.L she pulls hard at the held mitten; looked at frame by frame
+intended S04 LEGLESS gran sits behind the desk board, which hides the lap and legs
+intended S04 LEGLESS elin sits behind the desk board, which hides the lap and legs
+intended S05 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S05 ARM_SHORT gran.L her arms come out from under the shawl, only the lower part is seen
+intended S05 CROSS elin.L reaches across on purpose, to the mitten or to the hand on the board
+intended S05 HAND_SIZE gran.R simple hand of the approved look, 0.01 under the limit
+intended S05 LEGLESS gran sits behind the desk board, which hides the lap and legs
+intended S05 LEGLESS elin sits behind the desk board, which hides the lap and legs
+intended S05 ARM_RATIO gran.L the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S06 ARM_RATIO gran.L the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S06 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S06 ARM_RATIO elin.R the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
+intended S06 HAND_SIZE gran.R simple hand of the approved look, 0.01 under the limit
+intended S06 LEGLESS gran sits behind the desk board, which hides the lap and legs
+intended S06 LEGLESS elin sits behind the desk board, which hides the lap and legs
+intended S07 ARM_RATIO gran.L the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S07 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S07 HAND_SIZE gran.R simple hand of the approved look, 0.01 under the limit
+intended S07 LEGLESS gran sits behind the desk board, which hides the lap and legs
+intended S07 LEGLESS elin sits behind the desk board, which hides the lap and legs
+intended S08 ARM_RATIO gran.L the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S08 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S08 HAND_SIZE gran.R simple hand of the approved look, 0.01 under the limit
+intended S08 LEGLESS gran sits in a church bench, the bench front hides everything below the chest
+intended S08 LEGLESS elin the frame ends at her coat, she stands
+intended S08 ARMLESS elin both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S08 ARMLESS teacher both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S08 ARMLESS smith both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S08 ARMLESS baker both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S08 ARMLESS mother both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S08 ARMLESS oskar both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S08 ARMLESS farmer both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S08 ARMLESS inga both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S08 LEGLESS teacher sits in a church bench, the bench front hides everything below the chest
+intended S08 LEGLESS smith sits in a church bench, the bench front hides everything below the chest
+intended S08 LEGLESS baker sits in a church bench, the bench front hides everything below the chest
+intended S08 LEGLESS mother sits in a church bench, the bench front hides everything below the chest
+intended S08 LEGLESS oskar sits in a church bench, the bench front hides everything below the chest
+intended S08 LEGLESS farmer sits in a church bench, the bench front hides everything below the chest
+intended S08 LEGLESS inga sits in a church bench, the bench front hides everything below the chest
+intended S09 ARMLESS teacher both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S09 ARMLESS smith both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S09 ARMLESS baker both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S09 ARMLESS mother both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S09 ARMLESS oskar both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S09 ARMLESS farmer both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S09 ARMLESS inga both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S09 LEGLESS teacher sits in a church bench, the bench front hides everything below the chest
+intended S09 LEGLESS smith sits in a church bench, the bench front hides everything below the chest
+intended S09 LEGLESS baker sits in a church bench, the bench front hides everything below the chest
+intended S09 LEGLESS mother sits in a church bench, the bench front hides everything below the chest
+intended S09 LEGLESS oskar sits in a church bench, the bench front hides everything below the chest
+intended S09 LEGLESS farmer sits in a church bench, the bench front hides everything below the chest
+intended S09 LEGLESS inga sits in a church bench, the bench front hides everything below the chest
+intended S09 LEGLESS gran sits in a church bench, the bench front hides everything below the chest
+intended S09 LEGLESS elin sits behind the desk board, which hides the lap and legs
+intended S09 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S09 ARM_SHORT gran.L her arms come out from under the shawl, only the lower part is seen
+intended S09 CROSS elin.L reaches across on purpose, to the mitten or to the hand on the board
+intended S09 HAND_SIZE gran.R simple hand of the approved look, 0.01 under the limit
+intended S10 ARM_RATIO gran.L the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S10 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S10 CROSS elin.L reaches across on purpose, to the mitten or to the hand on the board
+intended S10 HAND_SIZE gran.R simple hand of the approved look, 0.01 under the limit
+intended S10 LEGLESS gran sits behind the desk board, which hides the lap and legs
+intended S10 LEGLESS elin sits behind the desk board, which hides the lap and legs
+intended S11 ARM_RATIO gran.L the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S11 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S11 CROSS elin.L reaches across on purpose, to the mitten or to the hand on the board
+intended S11 HAND_SIZE gran.R simple hand of the approved look, 0.01 under the limit
+intended S11 LEGLESS gran sits behind the desk board, which hides the lap and legs
+intended S11 LEGLESS elin sits behind the desk board, which hides the lap and legs
+intended S11 ARMLESS elin both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S11 ARMLESS baker both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S11 LEGLESS baker sits behind the desk board, which hides the lap and legs
+intended S12 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S12 ARM_RATIO elin.L the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
+intended S12 HAND_SIZE gran.R simple hand of the approved look, 0.01 under the limit
+intended S12 ARMLESS baker both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S12 LEGLESS baker sits behind the desk board, which hides the lap and legs
+intended S12 LEGLESS gran sits behind the desk board, which hides the lap and legs
+intended S12 LEGLESS elin sits behind the desk board, which hides the lap and legs
+intended S13 ARM_RATIO baker.L the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
+intended S13 ARM_RATIO baker.R the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
+intended S13 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S13 HAND_EDGE baker.L folded hands of the baker, the other hand lies over it
+intended S13 HAND_SIZE gran.R simple hand of the approved look, 0.01 under the limit
+intended S13 LEGLESS baker sits behind the desk board, which hides the lap and legs
+intended S13 LEGLESS gran sits behind the desk board, which hides the lap and legs
+intended S14 ARM_RATIO baker.L the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
+intended S14 ARM_RATIO baker.R the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
+intended S14 ARM_RATIO elin.L the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
+intended S14 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S14 HAND_EDGE baker.L folded hands of the baker, the other hand lies over it
+intended S14 HAND_SIZE gran.R simple hand of the approved look, 0.01 under the limit
+intended S14 LEGLESS baker sits behind the desk board, which hides the lap and legs
+intended S14 LEGLESS elin sits behind the desk board, which hides the lap and legs
+intended S14 LEGLESS gran sits behind the desk board, which hides the lap and legs
+intended S14 ARMLESS baker both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S15 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S15 ARM_RATIO elin.L the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
+intended S15 HAND_SIZE gran.R simple hand of the approved look, 0.01 under the limit
+intended S15 ARMLESS baker both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S15 LEGLESS baker sits behind the desk board, which hides the lap and legs
+intended S15 LEGLESS gran sits behind the desk board, which hides the lap and legs
+intended S15 LEGLESS elin sits behind the desk board, which hides the lap and legs
+intended S16 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S16 ARM_RATIO elin.L the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
+intended S16 HAND_SIZE gran.R simple hand of the approved look, 0.01 under the limit
+intended S16 ARMLESS baker both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S16 LEGLESS baker sits behind the desk board, which hides the lap and legs
+intended S16 LEGLESS gran sits behind the desk board, which hides the lap and legs
+intended S16 LEGLESS elin sits behind the desk board, which hides the lap and legs
+intended S17 ARM_RATIO elin.R the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
+intended S17 ARMLESS teacher both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S17 ARMLESS oskar both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S17 ARMLESS mother both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S17 ARMLESS farmer both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S17 ARMLESS inga both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S17 ARMLESS smith both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S17 ARMLESS baker both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S17 LEGLESS teacher leans into the picture as part of the ring of faces, the frame edge or a nearer head hides the rest
+intended S17 LEGLESS oskar leans into the picture as part of the ring of faces, the frame edge or a nearer head hides the rest
+intended S17 LEGLESS mother leans into the picture as part of the ring of faces, the frame edge or a nearer head hides the rest
+intended S17 LEGLESS farmer leans into the picture as part of the ring of faces, the frame edge or a nearer head hides the rest
+intended S17 LEGLESS inga leans into the picture as part of the ring of faces, the frame edge or a nearer head hides the rest
+intended S17 LEGLESS smith leans into the picture as part of the ring of faces, the frame edge or a nearer head hides the rest
+intended S17 LEGLESS baker leans into the picture as part of the ring of faces, the frame edge or a nearer head hides the rest
+intended S17 ARM_RATIO elin.L the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
+intended S18 ARM_RATIO elin.L the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
+intended S18 ARM_RATIO elin.R the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
+intended S18 ARMLESS teacher both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S18 ARMLESS oskar both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S18 ARMLESS mother both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S18 ARMLESS farmer both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S18 ARMLESS inga both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S18 ARMLESS smith both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S18 ARMLESS baker both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S18 LEGLESS teacher leans into the picture as part of the ring of faces, the frame edge or a nearer head hides the rest
+intended S18 LEGLESS oskar leans into the picture as part of the ring of faces, the frame edge or a nearer head hides the rest
+intended S18 LEGLESS mother leans into the picture as part of the ring of faces, the frame edge or a nearer head hides the rest
+intended S18 LEGLESS farmer leans into the picture as part of the ring of faces, the frame edge or a nearer head hides the rest
+intended S18 LEGLESS inga leans into the picture as part of the ring of faces, the frame edge or a nearer head hides the rest
+intended S18 LEGLESS smith leans into the picture as part of the ring of faces, the frame edge or a nearer head hides the rest
+intended S18 LEGLESS baker leans into the picture as part of the ring of faces, the frame edge or a nearer head hides the rest
+intended S18 LEGLESS gran leans into the picture as part of the ring of faces, the frame edge or a nearer head hides the rest
+intended S18 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S18 HAND_SIZE gran.R simple hand of the approved look, 0.01 under the limit
+intended S19 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S19 HAND_SIZE gran.R simple hand of the approved look, 0.01 under the limit
+intended S19 ARMLESS baker both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S19 LEGLESS baker sits behind the desk board, which hides the lap and legs
+intended S19 LEGLESS gran sits behind the desk board, which hides the lap and legs
+intended S19 LEGLESS elin sits behind the desk board, which hides the lap and legs
+intended S19 ARM_RATIO elin.L the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
+intended S19 ARMLESS teacher both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S19 ARMLESS smith both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S19 ARMLESS mother both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S19 ARMLESS oskar both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S19 ARMLESS farmer both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S19 ARMLESS inga both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S19 ARMLESS gran both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S19 LEGLESS teacher sits in a church bench behind Grandma, the bench front hides the legs
+intended S19 LEGLESS smith sits in a church bench behind Grandma, the bench front hides the legs
+intended S19 LEGLESS mother sits in a church bench behind Grandma, the bench front hides the legs
+intended S19 LEGLESS oskar sits in a church bench behind Grandma, the bench front hides the legs
+intended S19 LEGLESS farmer sits in a church bench behind Grandma, the bench front hides the legs
+intended S19 LEGLESS inga sits in a church bench behind Grandma, the bench front hides the legs
+intended S20 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S20 HAND_SIZE gran.R simple hand of the approved look, 0.01 under the limit
+intended S20 ARMLESS baker both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S20 LEGLESS baker sits behind the desk board, which hides the lap and legs
+intended S20 LEGLESS gran sits behind the desk board, which hides the lap and legs
+intended S21 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S21 HAND_SIZE gran.R simple hand of the approved look, 0.01 under the limit
+intended S21 ARMLESS baker both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S21 LEGLESS baker sits behind the desk board, which hides the lap and legs
+intended S21 LEGLESS gran sits behind the desk board, which hides the lap and legs
+intended S21 LEGLESS elin sits behind the desk board, which hides the lap and legs
+intended S22 ARM_RATIO gran.L the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S22 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S22 ARM_RATIO elin.R the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
+intended S22 ARM_SHORT elin.R arms bent towards us or folded; looked at enlarged, joined at shoulder and wrist
+intended S22 CROSS gran.L reaches across on purpose, to the mitten or to the hand on the board
+intended S22 CROSS elin.L reaches across on purpose, to the mitten or to the hand on the board
+intended S22 ARMLESS baker both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S22 LEGLESS baker sits behind the desk board, which hides the lap and legs
+intended S22 LEGLESS gran sits behind the desk board, which hides the lap and legs
+intended S22 LEGLESS elin sits behind the desk board, which hides the lap and legs
+intended S23 ARM_RATIO gran.L the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S23 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S23 ARM_SHORT elin.L arms bent towards us or folded; looked at enlarged, joined at shoulder and wrist
+intended S23 CROSS gran.L reaches across on purpose, to the mitten or to the hand on the board
+intended S23 ARMLESS baker both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S23 LEGLESS baker sits behind the desk board, which hides the lap and legs
+intended S23 LEGLESS gran sits behind the desk board, which hides the lap and legs
+intended S23 LEGLESS elin sits behind the desk board, which hides the lap and legs
+intended S24 ARM_RATIO gran.L the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S24 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S24 LEGLESS gran sits behind the desk board, which hides the lap and legs
+intended S24 LEGLESS elin sits behind the desk board, which hides the lap and legs
+intended S24 ARM_RATIO elin.R the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
+intended S25 ARM_RATIO gran.L the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S25 ARM_RATIO gran.R the upper arm lies under the shawl or is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S25 LEGLESS gran sits behind the desk board, which hides the lap and legs
+intended S25 LEGLESS elin the frame ends at her coat, she stands
+intended S25 ARM_RATIO elin.L the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
+intended S25 ARM_RATIO elin.R the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
+intended S25 ARM_SHORT elin.L arms bent towards us or folded; looked at enlarged, joined at shoulder and wrist
+intended S25 ARMLESS teacher both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S25 ARMLESS smith both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S25 ARMLESS baker both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S25 ARMLESS mother both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S25 ARMLESS oskar both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S25 ARMLESS farmer both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S25 ARMLESS inga both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S25 LEGLESS teacher sits in a church bench behind Elin, the bench front hides the legs
+intended S25 LEGLESS smith sits in a church bench behind Elin, the bench front hides the legs
+intended S25 LEGLESS baker sits in a church bench behind Elin, the bench front hides the legs
+intended S25 LEGLESS mother sits in a church bench behind Elin, the bench front hides the legs
+intended S25 LEGLESS oskar sits in a church bench behind Elin, the bench front hides the legs
+intended S25 LEGLESS farmer sits in a church bench behind Elin, the bench front hides the legs
+intended S25 LEGLESS inga sits in a church bench behind Elin, the bench front hides the legs
+intended S26 ARMLESS elin both arms hang down behind the bench board or below the frame edge; coat shoulders are drawn, looked at enlarged
+intended S26 LEG_SHORT boy.L child in a long coat or nightshirt and boots, only the lower legs are drawn
+intended S26 LEG_SHORT boy.R child in a long coat or nightshirt and boots, only the lower legs are drawn
+intended S26 ARM_RATIO boy.L the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
+intended S26 WRIST_BEND boy.L the hand hangs open beside the nightshirt; looked at enlarged, no kink
+intended S27 ARM_SHORT boy.L arms bent towards us or folded; looked at enlarged, joined at shoulder and wrist
+intended S27 LEGLESS boy the frame ends at his nightshirt, his boots are below it
+intended S28 ARM_RATIO elin.L the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
+intended S28 ARM_RATIO boy.R the arm is bent towards us, so one half is foreshortened; looked at enlarged, joined at shoulder and wrist
+intended S28 ARM_SHORT elin.L arms bent towards us or folded; looked at enlarged, joined at shoulder and wrist
+intended S28 ARM_SHORT boy.R arms bent towards us or folded; looked at enlarged, joined at shoulder and wrist
+intended S28 LEGLESS gran sits behind the desk board, which hides the lap and legs
+intended S28 LEGLESS elin sits behind the desk board, which hides the lap and legs
+intended S28 LEGLESS boy sits behind the desk board, which hides the lap and legs
+intended S15 ELBOW_FLIP elin.L the hand swings from her chest up past the shoulder to point, three quick frames; looked at frame by frame

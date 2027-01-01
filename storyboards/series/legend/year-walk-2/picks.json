@@ -1,0 +1,54 @@
+{
+"_about": "take, or [take, index of the line's first word in it, seconds more to cut at the start]. Chosen by qa/voicenatural.py, likeness to the role's own long lines (speaker embedding), a speech recogniser",
+"L01": [
+"L501",
+3
+],
+"L02": "L302",
+"L03": [
+"L503",
+1
+],
+"L04": [
+"L704",
+1
+],
+"L05": [
+"L605",
+2
+],
+"L06": "L106",
+"L07": "L107",
+"L08": "L108",
+"L09": "L309",
+"L10": "L310",
+"L11": [
+"L611",
+0
+],
+"L12": "L312",
+"L13": "L113",
+"L14": "L114",
+"L15": "L115",
+"L16": "L316",
+"L17": "L117",
+"L18": [
+"L618",
+3
+],
+"L19": "L219",
+"L20": [
+"L620",
+2
+],
+"L21": "L121",
+"L22": [
+"L522",
+1
+],
+"L23": [
+"L243",
+1
+],
+"L24": "L324"
+}
