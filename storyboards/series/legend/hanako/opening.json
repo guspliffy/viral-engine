@@ -1,0 +1,159 @@
+{
+ "id": "d",
+ "name": "Hanako? Are you there?",
+ "lines": [
+  [
+   "L01",
+   "K",
+   "Hanako? Are you there?",
+   ""
+  ],
+  [
+   "L01b",
+   "H",
+   "I'm up here! What shall we play?",
+   ""
+  ],
+  [
+   "L02",
+   "K",
+   "Statues!",
+   ""
+  ],
+  [
+   "L03",
+   "N",
+   "Ken is still standing there.",
+   ""
+  ]
+ ],
+ "shots": [
+  {
+   "n": 1,
+   "view": "KNOCK",
+   "tail": 0.06,
+   "lines": [
+    [
+     "L01",
+     0.05
+    ],
+    [
+     "L01b",
+     0.1
+    ]
+   ],
+   "framings": [
+    [
+     "A",
+     0,
+     [
+      "KNOCK",
+      {
+       "id": "L01"
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "line",
+      "L01b",
+      -0.05
+     ],
+     [
+      "TURNED",
+      {
+       "id": "L01b"
+      }
+     ]
+    ],
+    [
+     "C",
+     [
+      "word",
+      "L01b",
+      3,
+      -0.05
+     ],
+     [
+      "HER",
+      {
+       "id": "L01b"
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "n": 2,
+   "view": "POSE",
+   "tail": 0.06,
+   "lines": [
+    [
+     "L02",
+     0.04
+    ]
+   ],
+   "framings": [
+    [
+     "A",
+     0,
+     [
+      "POSE",
+      {
+       "id": "L02",
+       "fright": 1
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "n": 3,
+   "view": "STONE",
+   "lines": [
+    [
+     "L03",
+     0.6
+    ]
+   ],
+   "framings": [
+    [
+     "A",
+     0,
+     [
+      "FACE",
+      {}
+     ]
+    ],
+    [
+     "B",
+     [
+      "line",
+      "L03",
+      -0.1
+     ],
+     [
+      "EYE",
+      {
+       "expr": "scared"
+      }
+     ]
+    ],
+    [
+     "C",
+     [
+      "line",
+      "L03",
+      0.55
+     ],
+     [
+      "GIRLS"
+     ]
+    ]
+   ]
+  }
+ ],
+ "end": 7.0,
+ "statue": "scared"
+}
