@@ -14,7 +14,7 @@ const FEAR = (t, i) => ({ L: { d: [.2, .22], pose: "fist", fold: .13, ang: 168 }
 
 // ---- A1: he can't move. The stork pose is a trap now; the grey stands at his belt and climbs; her face, the wrong way up, beside his
 function stuck(t, x, o = {}) {
-  const s = x.fs, V = S.view({ z: .55, x: .35, y: 1.0, hy: 1120 }), q = { x: 680, y: 2130, k: 330 }, tug = Math.sin(s * 24) * .5 + Math.sin(s * 15) * .5, K = KEN(1, .55 * tug), hd = { expr: "scared", roll: 5 * tug, yaw: -16, pitch: -4, look: [-.75, -.55], talk: (o.id ? x.talk(o.id, t) : 0), tears: .15 };
+  const s = x.fs, V = S.view({ z: .55, x: .35, y: 1.0, hy: 1120 }), q = { x: 680, y: 2130, k: 330 }, tug = Math.sin(s * 24) * .5 + Math.sin(s * 15) * .5, K = KEN(1, .55 * tug), hd = { expr: "scared", roll: 5 * tug, yaw: 6, pitch: -4, look: [-.75, -.55], talk: (o.id ? x.talk(o.id, t) : 0), tears: .15 };
   const live = per({ ...q, t, ...K, lean: .03 * tug, head: hd }).all, dead = stoneKen(q, { t, ...K, lean: .03 * tug, head: hd }).all, lv = lerp(1600, 1380, x.fu);
   const h = H({ x: 290, y: -985, k: 520, t, turn: 180, vw: .1, face: { yaw: -22, roll: keys(s, [[0, -6], [.5, 7], [1.2, -2]]), smile: 1.1, look: [-.8, .2], heat: .6 }, L: { d: [-.3, 1.0], pose: "open", bend: 1 }, R: { d: [.3, .9], pose: "open", under: 1 } });
   return mv(x, [560, 985, 1.05, -1.6], [585, 965, 1.16, 1.4], S.room(V, { t, d3: .5, h: 4, m: 50, bar: .1 }) + put(V, -.5, 4.3, { who: "mio", t, vw: .3, ...FEAR(t, 0) }) + put(V, 1.18, 4.2, { who: "aiko", t, vw: -.3, ...FEAR(t, 1) }) + S.motes(t, 14, [100, 300, 1000, 1700]) + h.all + climb(live, dead, lv, t, 1, [q.x - 130, q.x + 130, 0]) + chips(q.x, lv + 20, 150, s) + ash(t, [120, 420, 700, 900], 24, 520, { s: 1.5, seed: 2 })) + S.vign(.45);
@@ -27,7 +27,7 @@ function her(t, x, o = {}) {
 }
 // ---- A3: the grey climbs over his face, mid-shout
 function face(t, x, o = {}) {
-  const s = x.fs, k = 1080, g = ss(x.fu * 1.12), V = S.view({ z: 1.6, x: .5, y: 1.1, hy: 1000 }), tk = (o.id ? x.talk(o.id, t) : 0), hd = { expr: o.laugh ? { from: "tongue", to: "scared", u: ss(x.fu / .45) } : "scared", tongue: o.laugh ? 1 - ss(x.fu / .45) : 0, yaw: -8, pitch: -5, roll: -5 + 3 * Math.sin(s * 21) * (1 - g), look: [lerp(.8, -.5, ss(s / .35)), lerp(-.1, -.5, g)], talk: tk * (1 - g) + .7 * g, tears: o.laugh ? 0 : .6, wetEye: .5 };
+  const s = x.fs, k = 1080, g = ss(x.fu * 1.12), V = S.view({ z: 1.6, x: .5, y: 1.1, hy: 1000 }), tk = (o.id ? x.talk(o.id, t) : 0), hd = { expr: o.laugh ? { from: "tongue", to: "scared", u: ss(x.fu / .45) } : "scared", tongue: o.laugh ? 1 - ss(x.fu / .45) : 0, yaw: 8, pitch: -5, roll: -5 + 3 * Math.sin(s * 21) * (1 - g), look: [lerp(.8, -.5, ss(s / .35)), lerp(-.1, -.5, g)], talk: tk * (1 - g) + .7 * g, tears: o.laugh ? 0 : .6, wetEye: .5 };
   const B = { who: "ken", x: 560, y: 3330, k, t, L: null, R: null, legs: [null, null], H: [560, 2560], N: [560, 1590] }, live = per({ ...B, head: hd }).all; stone(1); const dead = per({ ...B, stone: 1, head: hd }).all; stone(0); const lv = lerp(1700, 360, g);
   return mv(x, [560, 1060, .92, 2], [560, 1020, 1.06, -1], S.room(V, { t, h: 4, m: 50, bar: .12 }) + climb(live, dead, lv, t, 2.2, [170, 950, 520]) + chips(560, lv + 20, 420, s, 16)) + S.vign(.5);
 }
