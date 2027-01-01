@@ -203,6 +203,24 @@
    "W",
    "That is your brother, too.",
    ""
+  ],
+  [
+   "W40",
+   "W",
+   "Your brother is sleeping.",
+   ""
+  ],
+  [
+   "W41",
+   "W",
+   "Shh, your brother is sleeping.",
+   ""
+  ],
+  [
+   "W42",
+   "W",
+   "Quiet, little one. Your brother is sleeping.",
+   ""
   ]
  ]
 }
