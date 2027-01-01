@@ -417,3 +417,4 @@ function fringe(env) {
 
 // opt-in tools for the next film's heads (cast/bn-heads.mjs): head({ cast, X }) takes a person made there; nothing above changes without them
 export const KIT = { thin, clip, onShell, prof, meanZ, bandD, tab, tabS, tone, keyed, SKULL, HEM_W, MAN, WOMAN, flower, fringe, tones, stubble, nrm, wrap, L2, YAWS };
+export const PARTS = { nose, eye, brow, mouth, beard };
