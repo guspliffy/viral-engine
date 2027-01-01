@@ -32,6 +32,9 @@ S = [
  (25, "YOURHOUSE", "road", 0, .75, [("L25", .7)], [("A", 0), ("B", .6)])]
 # THE OPENING (1 Jan 2027, Jonny: the first 5 to 6 s lose the most viewers): shots 1 to 3 come from opening.json (one of open/*.json); they last OPEN_END together, as long as the first version, so everything after it stays where it was
 OP = json.load(open(HERE + "/opening.json")); OPEN_END = OP.get("end", 6.2); TUP = lambda f: tuple(f) if isinstance(f, list) else f
+if OP.get("ending") == "fast":   # 1 Jan: no silent holds between "Hanako." and the last line
+    GAP["L24"] = [.45]; R = {23: dict(mn=3.95), 24: dict(tail=.25, at=.2), 25: dict(tail=.45, at=.5)}
+    S = [(r[0], r[1], r[2], R[r[0]].get("mn", r[3]), R[r[0]].get("tail", r[4]), [(l, R[r[0]].get("at", v)) for l, v in r[5]], [(k, .4 if (r[0], k) == (25, "B") else v) for k, v in r[6]]) if r[0] in R else r for r in S]
 S = [(q["n"], q["view"], "gold", q.get("min", 0), q.get("tail", 0), [tuple(v) for v in q["lines"]], [(f[0], TUP(f[1])) for f in q["framings"]]) for q in OP["shots"]] + S; VIEWS = {q["n"]: {f[0]: f[2] for f in q["framings"]} for q in OP["shots"]}
 F = lambda t: round(round(t * 30) / 30, 4)
 lines = {**{l[0]: l for l in json.load(open(HERE + "/lines.json"))["lines"]}, **{l[0]: l for l in OP["lines"]}}
