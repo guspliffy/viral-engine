@@ -12,6 +12,8 @@ const DIR = "storyboards/series/legend/hanako";
 const TIM = JSON.parse(readFileSync(`${DIR}/timing.json`, "utf8")), SPEC = JSON.parse(readFileSync(`${DIR}/lines.json`, "utf8"));
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+// "stop": 24 in opening.json = the film stops after that picture (Jonny, 1 Jan 2027: it ends on the fourth shadow). The timing, score and mix keep the cut scene; mux cuts the mix at DUR
+{ const k = JSON.parse(readFileSync(`${DIR}/opening.json`, "utf8")).stop, q = k && TIM.shots.find((v) => v.shot === k); if (q) { TIM.end = q.t1; TIM.shots = TIM.shots.filter((v) => v.shot <= k); for (const id of Object.keys(TIM.lines)) if (TIM.lines[id].at >= q.t1) delete TIM.lines[id]; } }
 export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
