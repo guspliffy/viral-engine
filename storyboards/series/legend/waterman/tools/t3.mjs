@@ -1,0 +1,10 @@
+import * as I from "../../../../../tools/svg2d/lib/legend-wm-ink.mjs"; import * as S from "../../../../../tools/svg2d/lib/legend-wm-set.mjs"; import * as M from "../../../../../tools/svg2d/lib/legend-wm-man.mjs"; import { snap } from "./snap.mjs";
+const L = [], ad = (label, f, m = "room") => { I.resetIds(); I.mood(m); const s = f(); L.push({ label, svg: I.defs() + s + I.vignette() }); };
+ad("room", () => S.room({ t: 1 }));
+ad("table", () => { const E = S.eye({ f: 1250, h: 9, hy: 560, cx: 1.5 }); return S.room({ t: 1 }) + S.table(E, { t: 1 }) + S.rows(E, S.hundred(), {}); });
+ad("host", () => { const E = S.eye({ f: 1000, h: 8, hy: 700 }); return S.room({ t: 1 }) + M.man({ x: 540, y: 600, k: 330, t: 1, dir: 0, head: { open: .7 }, armL: { x: 250, y: 1180, pose: "spread", ang: 10 }, armR: { x: 830, y: 1180, pose: "spread", ang: -10 } }).all + S.table(E, { x0: -20, x1: 20, zn: 9, zf: 19, t: 1 }) + S.rows(E, S.hundred({ nx: 9, nz: 4, dz: 2.6, z0: 10.6 }), {}); });
+ad("cups", () => `<rect width="1080" height="1920" fill="#c9ccb8"/>` + S.cup(540, 900, 320, { col: "red", hand: -1 }) + S.cup(250, 1400, 120, { col: "red", chip: true, j: 1 }) + S.cup(560, 1400, 120, { white: true, paint: .5 }) + S.cup(860, 1400, 120, { white: true, paint: 1 }) + S.spill(250, 1700, 110, 100, -.4, { light: 1 }) + S.spill(560, 1700, 110, 60, .5) + S.teapot(840, 300, 1.4, -24, 1, { pour: [540, 500] }) + S.brush(300, 300, -60, 1.4) + S.pot(200, 500, 60, "blue"));
+ad("below", () => { const b = S.below(1); return b.pic + b.frame; }, "below");
+ad("jetty", () => S.sky(620, 1) + S.water(600, 1920, 1) + S.reeds(-40, 420, 760, 420, 16, 3, 1, ["#39444a", "#4c585c"]) + S.post(200, 1000, 1400, 44, 1) + S.post(880, 1000, 1400, 44, 1) + S.deck(1050, 260), "jetty");
+ad("incup", () => { const b = S.incup(1); return b.back + b.front; }, "incup");
+await snap(L, "/tmp/w/t3.jpg", { w: 330, cols: 6 });
