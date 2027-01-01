@@ -114,5 +114,13 @@
    ]
   }
  ],
- "statue": "scared"
+ "statue": "scared",
+ "picks": {
+  "L01": [
+   "KB2",
+   3,
+   5
+  ],
+  "L02": "HA4"
+ }
 }

@@ -1,23 +1,17 @@
 {
- "id": "d",
- "name": "Hanako? Are you there?",
+ "id": "a",
+ "name": "But you said statues!",
  "lines": [
   [
    "L01",
    "K",
-   "Hanako? Are you there?",
-   ""
-  ],
-  [
-   "L01b",
-   "H",
-   "I'm up here! What shall we play?",
+   "I can't move!",
    ""
   ],
   [
    "L02",
-   "K",
-   "Statues!",
+   "H",
+   "But you said statues!",
    ""
   ],
   [
@@ -30,15 +24,34 @@
  "shots": [
   {
    "n": 1,
-   "view": "KNOCK",
-   "tail": 0.06,
+   "view": "STUCK",
+   "tail": 0.22,
    "lines": [
     [
      "L01",
-     0.05
-    ],
+     0.12
+    ]
+   ],
+   "framings": [
     [
-     "L01b",
+     "A",
+     0,
+     [
+      "STUCK",
+      {
+       "id": "L01"
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "n": 2,
+   "view": "HER",
+   "tail": 0.2,
+   "lines": [
+    [
+     "L02",
      0.1
     ]
    ],
@@ -47,62 +60,9 @@
      "A",
      0,
      [
-      "KNOCK",
-      {
-       "id": "L01"
-      }
-     ]
-    ],
-    [
-     "B",
-     [
-      "line",
-      "L01b",
-      -0.05
-     ],
-     [
-      "TURNED",
-      {
-       "id": "L01b"
-      }
-     ]
-    ],
-    [
-     "C",
-     [
-      "word",
-      "L01b",
-      3,
-      -0.05
-     ],
-     [
       "HER",
       {
-       "id": "L01b"
-      }
-     ]
-    ]
-   ]
-  },
-  {
-   "n": 2,
-   "view": "POSE",
-   "tail": 0.06,
-   "lines": [
-    [
-     "L02",
-     0.04
-    ]
-   ],
-   "framings": [
-    [
-     "A",
-     0,
-     [
-      "POSE",
-      {
-       "id": "L02",
-       "fright": 1
+       "id": "L02"
       }
      ]
     ]
@@ -114,7 +74,7 @@
    "lines": [
     [
      "L03",
-     0.6
+     1.1
     ]
    ],
    "framings": [
@@ -154,6 +114,13 @@
    ]
   }
  ],
- "end": 7.0,
- "statue": "scared"
+ "statue": "scared",
+ "picks": {
+  "L01": [
+   "KB2",
+   3,
+   5
+  ],
+  "L02": "HA4"
+ }
 }
