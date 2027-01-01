@@ -6,10 +6,10 @@ const upright = (x, y, r, tea) => S.spill(x, y - .6 * r, r, 180, -.34, { col: "g
 function s1(t, x) {
   const tk = Math.max(x.talk("L01", t), x.talk("L02", t)), st = Math.sin(t * 2.1), B = { x: 262, y: 420, k: 205, ang: -82 };
   const boy = sleeper(t, { ...B, roll: 46, yaw: -10, armL: { x: 150 + 8 * Math.sin(t), y: 735, pose: "rest" }, armR: { x: 372 + 8 * Math.sin(t * .9), y: 755, pose: "rest" } });
-  const m = M.man({ x: 752, y: 925, k: 400, t, dir: -.25, lean: .12, head: { yaw: -30, pitch: -5, roll: -6, look: [-.75, -.9], smile: 1, open: .3 + .35 * tk }, armR: { x: 690 + 10 * st, y: 640, pose: "flat", ang: 148 + 5 * st, elbow: [1160, 980], hs: .85, wave: .4, behind: true }, armL: { x: 712, y: 1262, pose: "point", ang: 176, elbow: [420, 1500], hs: .62, dry: true }, armsOver: true });
+  const m = M.man({ x: 752, y: 925, k: 400, t, dir: -.25, lean: .12, head: { yaw: -30, pitch: -5, roll: -6, look: [-.75, -.9], smile: 1, open: .3 + .35 * tk }, armR: { x: 690 + 10 * st, y: 640, pose: "flat", ang: 148 + 5 * st, elbow: [1180, 860], hs: .85, wave: .4, behind: true }, armL: { x: 712, y: 1262, pose: "point", ang: 176, elbow: [420, 1500], hs: .62, dry: true }, armsOver: true });
   const a = P.anna({ x: 236, y: 1035, k: 268, t, dir: .18, lean: -.12, pose: false, head: { yaw: 24, pitch: -13, roll: -7, look: [.25, -1], expr: "upFear" } });
   const tb = across(t, 1560, 2050, { hy: 1180 });
-  return mv(x, [540, 960, 1.03], [540, 940, 1.09], bg(S.room({ t, win: [470, 560, 590], weeds: 14 }), [540, 960, 1]) + dark(900, 1700, 700, .4) + glow(330, 430, 520, "#7fd0b6", .34) + boy + m.R.svg + m.back + m.body + m.head + m.armL + a.all + tb.svg + tb.cup(330, 1740, { white: true, hand: 1, glow: 0, r: .9 }) + tb.cup(690, 1790, { col: "red", hand: 1, glow: .7 }) + tb.cup(960, 1700, { col: "red", hand: 1, glow: .5 }) + tb.cup(60, 1830, { col: "yellow", hand: 1, glow: .5 }));
+  return mv(x, [540, 960, 1.03], [540, 940, 1.09], bg(S.room({ t, win: [470, 560, 590], weeds: 14 }), [540, 960, 1]) + dark(900, 1700, 700, .4) + glow(330, 430, 520, "#7fd0b6", .34) + boy + m.back + m.R.bare + m.body + m.head + m.armL + a.all + tb.svg + tb.cup(330, 1740, { white: true, hand: 1, glow: 0, r: .9 }) + tb.cup(690, 1790, { col: "red", hand: 1, glow: .7 }) + tb.cup(960, 1700, { col: "red", hand: 1, glow: .5 }) + tb.cup(60, 1830, { col: "yellow", hand: 1, glow: .5 }));
 }
 function s2(t, x) {
   const st = ss(x.s / .9), D0 = "M-300 -300H1380V2300H-300Z", w = S.pond(D0, [540, 960, 1250], t, { weeds: 7, bub: 10 }), B = { x: 500, y: 830, k: 600, ang: -70 };
@@ -86,7 +86,7 @@ function s9(t, x) {
   }
   // C: she comes toward us, he is right behind her
   const u = x.fu, a = P.anna({ x: 430 + 8 * Math.sin(t * 7), y: 900 - 16 * Math.abs(Math.sin(t * 7)), k: lerp(330, 372, u), t, dir: -.16, head: { yaw: -16, pitch: 4, look: thru(x.fs, [0, [-.7, .5]], [.6, [-.5, .6]], [.9, [.2, .1]], [2, [.3, .0]]), expr: "sideFear" } });
-  const m = M.man({ x: 715, y: lerp(600, 585, u), k: lerp(385, 436, u), t, dir: -.15, head: { yaw: -15, look: [-.65, .5], open: lerp(.3, .6, u), roll: -6 + 2 * Math.sin(t) }, armL: { x: 560, y: 1330, pose: "cup" }, armR: { x: 1010, y: 1420, pose: "cup" } });
+  const m = M.man({ x: 715, y: lerp(600, 585, u), k: lerp(385, 436, u), t, dir: -.15, head: { yaw: -15, look: [-.65, .5], open: lerp(.3, .6, u), roll: -6 + 2 * Math.sin(t) }, armL: { x: 400, y: 1560, pose: "rest", ang: 0 }, armR: { x: 1010, y: 1420, pose: "cup" } });
   return mv(x, [540, 960, 1.02], [550, 930, 1.1], bg(S.room({ t, win: [260, 470, 360] }), [540, 900, 1.15], { blur: 3 }) + dark(760, 900, 800, .4) + m.all + a.all, { k: 1.3 });
 }
 const CUPBR = (t, x, cx, cy, r, paint, br0, o = {}) => S.cup(cx, cy, r, { white: true, paint, t, hand: o.hand ?? -1, glow: 0, puddle: false, tilt: o.tilt ?? 0 }) + br0;
