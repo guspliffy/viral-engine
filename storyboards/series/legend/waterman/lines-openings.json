@@ -1,0 +1,184 @@
+{
+ "_about": "The Waterman, lines for six opening tries, 1 Jan 2027, not the locked film.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "W": {
+   "cast": "grandpa"
+  },
+  "A": {
+   "cast": "girl"
+  }
+ },
+ "lines": [
+  [
+   "W01",
+   "W",
+   "Don't mind the knocking.",
+   ""
+  ],
+  [
+   "W02",
+   "W",
+   "More tea, little one?",
+   ""
+  ],
+  [
+   "W03",
+   "W",
+   "Only his body. The rest of him is under a cup.",
+   ""
+  ],
+  [
+   "W04",
+   "W",
+   "Shh. Your brother is sleeping.",
+   ""
+  ],
+  [
+   "W05",
+   "W",
+   "That's your brother, too.",
+   ""
+  ],
+  [
+   "W06",
+   "W",
+   "Out there is only his body. His soul is under a cup.",
+   ""
+  ],
+  [
+   "W07",
+   "W",
+   "Take it, little one.",
+   ""
+  ],
+  [
+   "W08",
+   "W",
+   "More tea?",
+   ""
+  ],
+  [
+   "W09",
+   "W",
+   "Under a cup, little one.",
+   ""
+  ],
+  [
+   "W10",
+   "W",
+   "Lift a cup, and the soul goes home.",
+   ""
+  ],
+  [
+   "W11",
+   "W",
+   "But one stays.",
+   ""
+  ],
+  [
+   "W12",
+   "W",
+   "Lift one cup, little one. Just one.",
+   ""
+  ],
+  [
+   "W13",
+   "W",
+   "Your brother is under one of them.",
+   ""
+  ],
+  [
+   "W14",
+   "W",
+   "The one you lift goes home.",
+   ""
+  ],
+  [
+   "W15",
+   "W",
+   "And one stays.",
+   ""
+  ],
+  [
+   "W16",
+   "W",
+   "This one is yours, little one.",
+   ""
+  ],
+  [
+   "W17",
+   "W",
+   "Your brother didn't want one, either.",
+   ""
+  ],
+  [
+   "W18",
+   "W",
+   "Lift one, and the soul goes home.",
+   ""
+  ],
+  [
+   "A01",
+   "A",
+   "That's my brother!",
+   ""
+  ],
+  [
+   "A02",
+   "A",
+   "Which one?",
+   ""
+  ],
+  [
+   "A03",
+   "A",
+   "Then who is knocking?",
+   ""
+  ],
+  [
+   "A04",
+   "A",
+   "Tomas!",
+   ""
+  ],
+  [
+   "A05",
+   "A",
+   "Which one is my brother?",
+   ""
+  ],
+  [
+   "A06",
+   "A",
+   "Where's my brother?!",
+   ""
+  ],
+  [
+   "A07",
+   "A",
+   "Where's Tomas?!",
+   ""
+  ],
+  [
+   "A08",
+   "A",
+   "I don't want a cup.",
+   ""
+  ],
+  [
+   "A09",
+   "A",
+   "Tomas?",
+   ""
+  ],
+  [
+   "N01",
+   "N",
+   "That morning, Tomas had reached for a ribbon on the pond. Anna jumped in after him.",
+   ""
+  ]
+ ]
+}
