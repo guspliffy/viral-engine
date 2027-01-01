@@ -63,7 +63,7 @@ export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
 function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.end + 1e-9) s = q; return s ?? ALL[ALL.length - 1]; }
 
 // ---------------------------------------------------------------- captions (band y 150-420; CAPY per shot, default 285)
-const CAPY = { 1: 130, 2: 150, 3: 190, 4: 150, 5: 150, 6: 190, 7: 200, 8: 170, 9: 180, 10: 200, 11: 200, 12: 330, 13: 200, 16: 200, 17: 200, 18: 200, 22: 180, 24: 180 };
+const CAPY = { 1: 130, 2: 150, 3: 190, 4: 150, 5: 150, 6: 190, 7: 200, 8: 170, 9: 180, 10: 200, 11: 200, 12: 330, 13: 200, 16: 200, 17: 200, 18: 200, 22: 180, 24: 180, 41: 130 };
 const CAPX = {};   // [x, width]: beside a face
 const ONEROW = {};
 const KEY = /^(sleeping|knocking|too|soul|cup|one|home|stays|stay|ribbon|pond|finished|waterman|his|red|yes|no|here|hundred|dry|heard|all|anna|own|word|left)\W*$/i;
