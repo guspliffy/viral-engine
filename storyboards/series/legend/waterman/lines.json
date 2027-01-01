@@ -1,0 +1,220 @@
+{
+ "_about": "The Waterman, version h. STORY, OPENING AND LOOK LOCKED by Jonny 1 Jan 2027, 16:33 Berlin (card \"Lock it and build it\"). Every spoken word stays. Order = order in this list. Fourth field empty on purpose: style text spoils the voice. W is a warm old host, tender with the cups, never growling, never whispery, never in a hurry; only L23 is a cry, and L24 is the friendliest line of the film. L01 + L02 are one breath (take W41 in openings/work/vo). A: L03 quiet and shaking, L12 laughs with relief, L18 softly, as at home in the dark, L21 + L22 calm and clear, no shouting before 'all'. T says L25 hoarse, L27 glad. N's last line slow, a real pause before the knock. Names: TOH-mahsh is right but hard for the voice: say TOH-mahs everywhere; AH-nah; boh-HEE-mee-uh.",
+ "shot_of_line": {
+  "L01": 1,
+  "L02": 2,
+  "L03": 3,
+  "L04": 4,
+  "L05": 6,
+  "L06": 7,
+  "L07": 8,
+  "L08": 9,
+  "L09": 10,
+  "L10": 11,
+  "L11": 12,
+  "L12": 13,
+  "L13": 16,
+  "L14": 17,
+  "L15": 18,
+  "L16": 22,
+  "L17": 24,
+  "L18": 25,
+  "L19": 29,
+  "L20": 30,
+  "L21": 34,
+  "L22": 35,
+  "L23": 36,
+  "L24": 38,
+  "L25": 40,
+  "L26": 41,
+  "L27": 42,
+  "L28": 43
+ },
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "W": {
+   "cast": "grandpa",
+   "_note": "chosen and heard by Jonny in the three previews"
+  },
+  "A": {
+   "cast": "girl",
+   "_note": "same as in the previews"
+  },
+  "T": {
+   "cast": "little-boy",
+   "_note": "only L25 and L27: one or two words, read them inside a longer sentence and cut (qa/pickvoices.py)"
+  }
+ },
+ "lines": [
+  [
+   "L01",
+   "W",
+   "Shh.",
+   ""
+  ],
+  [
+   "L02",
+   "W",
+   "Your brother is sleeping.",
+   ""
+  ],
+  [
+   "L03",
+   "A",
+   "Then who is knocking?",
+   ""
+  ],
+  [
+   "L04",
+   "W",
+   "That's your brother, too.",
+   ""
+  ],
+  [
+   "L05",
+   "W",
+   "His soul is under a cup.",
+   ""
+  ],
+  [
+   "L06",
+   "A",
+   "Which one?",
+   ""
+  ],
+  [
+   "L07",
+   "W",
+   "Find his cup, and he goes home. But one of you stays.",
+   ""
+  ],
+  [
+   "L08",
+   "N",
+   "That morning, Tomas had reached for a ribbon on the pond. Anna jumped in after him.",
+   ""
+  ],
+  [
+   "L09",
+   "A",
+   "Who is that one for?",
+   ""
+  ],
+  [
+   "L10",
+   "W",
+   "It isn't finished yet.",
+   ""
+  ],
+  [
+   "L11",
+   "N",
+   "In Bohemia, the Waterman hangs ribbons over the ponds. Whoever takes one is his.",
+   ""
+  ],
+  [
+   "L12",
+   "A",
+   "Tomas took the red one!",
+   ""
+  ],
+  [
+   "L13",
+   "W",
+   "They all take the red one.",
+   ""
+  ],
+  [
+   "L14",
+   "A",
+   "Tomas! Two knocks for yes, one for no. Like at home.",
+   ""
+  ],
+  [
+   "L15",
+   "A",
+   "Are you here?",
+   ""
+  ],
+  [
+   "L16",
+   "W",
+   "They all want to go home. Some have waited three hundred years.",
+   ""
+  ],
+  [
+   "L17",
+   "W",
+   "Choose, little one. The paint is nearly dry.",
+   ""
+  ],
+  [
+   "L18",
+   "A",
+   "Tomas... do you want to come home?",
+   ""
+  ],
+  [
+   "L19",
+   "A",
+   "No? Tomas, please!",
+   ""
+  ],
+  [
+   "L20",
+   "W",
+   "He heard me, little one. If he goes, you stay.",
+   ""
+  ],
+  [
+   "L21",
+   "A",
+   "If I stay...",
+   ""
+  ],
+  [
+   "L22",
+   "A",
+   "...then they all go!",
+   ""
+  ],
+  [
+   "L23",
+   "W",
+   "No! Not all of them!",
+   ""
+  ],
+  [
+   "L24",
+   "W",
+   "And one stays.",
+   ""
+  ],
+  [
+   "L25",
+   "T",
+   "Anna?",
+   ""
+  ],
+  [
+   "L26",
+   "N",
+   "That day, Anna sent a hundred souls home. All but her own.",
+   ""
+  ],
+  [
+   "L27",
+   "T",
+   "Her ribbon!",
+   ""
+  ],
+  [
+   "L28",
+   "N",
+   "Under her cup, Anna had one word left.",
+   ""
+  ]
+ ]
+}
