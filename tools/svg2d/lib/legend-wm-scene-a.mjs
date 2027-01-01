@@ -51,7 +51,7 @@ function s6(t, x) {
   const L = XY.map(([X, Z], i) => ({ X, Z, col: "red", i, hand: 1, o: { glow: .45 } })), W = (i) => E.p(XY[i][0], XY[i][1], 1.1), hs = act ?? [pos.indexOf(0), pos.indexOf(1)], pr = hs.map(W).sort((p, q) => p[0] - q[0]), wr = (g, p) => ({ x: p[0] + g * 34, y: p[1] - 262, ang: g * 9 });
   const a1 = wr(-1, pr[0]), a2 = wr(1, pr[1]), H1 = M.warm([a1.x * .5 - 20, -180], { ...a1, pose: "cup", elbow: [-200, 300], hs: .86 }, 470, { t, owner: "waterman.L", flip: true }), H2 = M.warm([a2.x * .5 + 560, -180], { ...a2, pose: "cup", elbow: [1300, 300], hs: .86 }, 470, { t, owner: "waterman.R" });
   const ot = [-2, -1, 0, 1, 2].flatMap((a) => [[27, 0], [35, 10], [46, 20], [62, 30]].map(([Z, o]) => ({ X: a * 2.7 * (Z / 27) ** .55 + .4 * (hash(a + Z) - .5), Z, i: 100 + a + o, col: hash(a * 3 + Z) > .74 ? "yellow" : "red", hand: 1 })));
-  void n; return mv(x, [540, 950, 1.0], [540, 960, 1.06], S.table(E, { x0: -60, x1: 60, zn: 13, zf: 130, t, side: false, folds: 40 }) + S.rows(E, [...ot, ...L], { glow: .4 }) + H1.svg + H2.svg);
+  void n; return mv(x, [540, 860, 1.14], [540, 885, 1.2], S.table(E, { x0: -60, x1: 60, zn: 13, zf: 130, t, side: false, folds: 40 }) + S.rows(E, [...ot, ...L], { glow: .4 }) + H1.svg + H2.svg + S.cup(170, 1640, 190, { e: .34, col: "red", hand: -1, glow: .45, t }) + S.cup(925, 1665, 196, { e: .34, col: "red", hand: 1, glow: .45, t }));
 }
 export const ENDLESS = (t, o = {}) => { const E = S.eye({ f: 1150, h: 10.5, hy: 640, cx: o.cx ?? -3.5, sx: 560 }); return { E, svg: S.table(E, { x0: -8.4, x1: 8.4, zn: 13, zf: 118, t, drop: 12, folds: 10 }), L: S.hundred({ z0: 15.2, nz: 21, dz: 4.4 }) }; };
 const farEyes = (x, y, s) => soft(el(x, y + 14 * s, 74 * s, 110 * s, "#030908", .9), 8) + glow(x, y, 120 * s, "#f3dc8a", .35) + [-1, 1].map((g) => el(x + g * 17 * s, y, 8.5 * s, 8.5 * s, "#f6e6a4") + el(x + g * 17 * s, y, 2 * s, 2 * s, "#0b0a08")).join("");
@@ -66,7 +66,7 @@ function s8(t, x) {
   if (x.framing === "B") { const lk = thru(x.fs, [0, [-.8, -.7]], [.35, [-.8, -.7]], [.75, [0, .1]], [3, [0, .1]]), u = go(x.fs, .7, 1.2), m = M.man({ x: 540, y: 850, k: 700, t, dir: 0, head: { look: lk, yaw: lerp(-10, 0, go(x.fs, .35, .5)), roll: -3, open: lerp(.35, .75, u) + .4 * tk, smile: 1, pitch: 3 } }); return mv(x, [540, 940, 1.0], [540, 890, 1.13], bg(S.room({ t, win: [540, 700, 520] }), [540, 820, 1.25], { blur: 3 }) + m.all); }
   const sp0 = go(x.s, .05, 1.1), Q = HOST(t), w = (g) => ({ x: 540 + g * lerp(190, 405, sp0), y: lerp(1215, 1160, sp0) + 6 * Math.sin(t * 1.3 + g), pose: { from: "flat", to: "spread", u: sp0 }, ang: -g * lerp(30, 10, sp0), elbow: [540 + g * 620, 1060], wave: .5, hs: 1.05 });
   const m = M.man({ x: 540, y: 640, k: 330, t, dir: 0, head: { look: [.25 * Math.sin(t * .8), .55], roll: 3 * Math.sin(t * .9), open: .3 + .45 * tk, pitch: 4 }, armL: w(-1), armR: w(1) }), bk = Q.L.filter((q) => q.Z > 12), fr = Q.L.filter((q) => q.Z <= 12);
-  return mv(x, [540, 960, 1.0], [540, 920, 1.1], bg(S.room({ t, win: [540, 620, 470] }), [540, 960, 1]) + m.all + Q.svg + S.rows(Q.E, bk, { glow: .5 }) + overTable(m.L, Q.yb) + overTable(m.R, Q.yb) + S.rows(Q.E, fr, { glow: .5 }));
+  return mv(x, [540, 960, 1.0], [540, 920, 1.1], bg(S.room({ t, win: [540, 620, 470] }), [540, 960, 1]) + m.all + Q.svg + S.rows(Q.E, bk, { glow: .5 }) + overTable(m.L, Q.yb - 75) + overTable(m.R, Q.yb - 75) + S.rows(Q.E, fr, { glow: .5 }));
 }
 function s9(t, x) {
   if (x.framing === "A") { // along the table: she runs, he drifts behind her, always at the same distance

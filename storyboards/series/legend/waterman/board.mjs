@@ -109,4 +109,4 @@ export function probe(time) {
   const talks = Object.fromEntries(ORDER.map((id) => [id, talk(id, time)]));
   return { shot: p.shot, faces: [], props: [], caption, captionLine, talks };
 }
-export function draw(time) { const p = parts(time); return p.pic + (SUBS.on ? p.cap : "") + "</svg>"; }
+export function draw(time) { const p = parts(time); return p.pic.replace(/^<svg[^>]*>/, (m) => m + `<rect x="-60" y="-60" width="${W + 120}" height="${H + 120}" fill="#14110c"/>`) + (SUBS.on ? p.cap : "") + "</svg>"; }

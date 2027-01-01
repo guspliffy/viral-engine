@@ -10,7 +10,8 @@ export const tint = (col, a) => (a <= .004 ? "" : `<rect x="-600" y="-600" width
 export const shake = (t, a) => [a * Math.sin(t * 71), a * Math.sin(t * 57 + 1)];
 export const at = (svg, x, y, s = 1, r = 0) => `<g transform="translate(${R1(x)} ${R1(y)}) rotate(${R1(r)}) scale(${R2(s * 100) / 100})">${svg}</g>`;
 // his arms lie over the table: the part of the sleeve and the hand below the far edge of the cloth (y) is drawn again on top of it
-export const overTable = (A, y) => (A ? clip(`M-900 ${R1(y - 13)}H2000V3200H-900Z`, A.bare ?? A.svg) : "");
+// Anna's arms come whole over the table (no cut line, the plait hangs behind the arm); his are cut at the edge, the shoulder stays under his hair
+export const overTable = (A, y) => (A ? clip(`M-900 ${R1(A.bare ? y - 13 : -900)}H2000V3200H-900Z`, A.bare ?? A.svg) : "");
 // the brush in a pinching hand: the handle runs through thumb and finger, the wet tip lies len px further
 export const held = (H, ang, s, len, o = {}) => { const a = ang * Math.PI / 180, p = [(H.tips[3][0] + H.tips[4][0]) / 2, (H.tips[3][1] + H.tips[4][1]) / 2], q = [p[0] - Math.cos(a) * len, p[1] - Math.sin(a) * len]; return { svg: S.brush(q[0], q[1], ang, s, o) + (H.thumb ?? ""), tip: q }; };
 // an arm that is lifted past the outside of the body without the elbow jumping: S = shoulder, a -> b the wrist, g = 1 her right side on the screen
