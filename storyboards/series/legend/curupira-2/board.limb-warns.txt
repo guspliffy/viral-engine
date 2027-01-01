@@ -1,0 +1,54 @@
+intended S01 ARMLESS inside his arms are under the blanket, below the table, or he is Curupira with his own drawn limbs; looked at enlarged
+intended S02 ARMLESS inside his arms are under the blanket, below the table, or he is Curupira with his own drawn limbs; looked at enlarged
+intended S04 ARMLESS inside his arms are under the blanket, below the table, or he is Curupira with his own drawn limbs; looked at enlarged
+intended S05 ARMLESS inside his arms are under the blanket, below the table, or he is Curupira with his own drawn limbs; looked at enlarged
+intended S06 ARMLESS inside his arms are under the blanket, below the table, or he is Curupira with his own drawn limbs; looked at enlarged
+intended S08 ARMLESS inside his arms are under the blanket, below the table, or he is Curupira with his own drawn limbs; looked at enlarged
+intended S09 ARMLESS inside his arms are under the blanket, below the table, or he is Curupira with his own drawn limbs; looked at enlarged
+intended S11 ARMLESS hat his arms are under the blanket, below the table, or he is Curupira with his own drawn limbs; looked at enlarged
+intended S11 ARMLESS inside his arms are under the blanket, below the table, or he is Curupira with his own drawn limbs; looked at enlarged
+intended S13 ARMLESS inside his arms are under the blanket, below the table, or he is Curupira with his own drawn limbs; looked at enlarged
+intended S22 CROSS nina.L the arm reaches across on purpose; looked at enlarged
+intended S24 ARM_POP out.L first frames of a quick reach or run; motioncheck finds no snap
+intended S24 ARM_POP out.R first frames of a quick reach or run; motioncheck finds no snap
+intended S24 ARM_POP nina.L first frames of a quick reach or run; motioncheck finds no snap
+intended S27 ARMLESS hat his arms are under the blanket, below the table, or he is Curupira with his own drawn limbs; looked at enlarged
+intended S28 ARM_SHORT nina.R the arm is bent toward or away from us; joined at shoulder and wrist, looked at enlarged
+intended S31 ARM_SHORT nina.R the arm is bent toward or away from us; joined at shoulder and wrist, looked at enlarged
+intended S06 WRIST_BEND nina.L the hand is closed round a thing or a fist turned to its edge, the angle is measured on the grip; looked at enlarged
+intended S07 HAND_EDGE inside.R the arm comes in from outside the picture and the forearm shows; looked at enlarged
+intended S09 HAND_EDGE nina.R the arm comes in from outside the picture and the forearm shows; looked at enlarged
+intended S13 WRIST_BEND nina.L the hand is closed round a thing or a fist turned to its edge, the angle is measured on the grip; looked at enlarged
+intended S15 HAND_EDGE inside.L the arm comes in from outside the picture and the forearm shows; looked at enlarged
+intended S16 WRIST_BEND nina.R the hand is closed round a thing or a fist turned to its edge, the angle is measured on the grip; looked at enlarged
+intended S16 HAND_EDGE inside.L the arm comes in from outside the picture and the forearm shows; looked at enlarged
+intended S17 HAND_EDGE inside.L the arm comes in from outside the picture and the forearm shows; looked at enlarged
+intended S17 WRIST_BEND nina.L the hand is closed round a thing or a fist turned to its edge, the angle is measured on the grip; looked at enlarged
+intended S20 WRIST_BEND nina.L the hand is closed round a thing or a fist turned to its edge, the angle is measured on the grip; looked at enlarged
+intended S20 WRIST_BEND nina.R the hand is closed round a thing or a fist turned to its edge, the angle is measured on the grip; looked at enlarged
+intended S22 WRIST_BEND nina.L the hand is closed round a thing or a fist turned to its edge, the angle is measured on the grip; looked at enlarged
+intended S22 WRIST_BEND nina.R the hand is closed round a thing or a fist turned to its edge, the angle is measured on the grip; looked at enlarged
+intended S24 HAND_POP out.L first frames of a quick reach or run; motioncheck finds no snap
+intended S24 HAND_POP out.R first frames of a quick reach or run; motioncheck finds no snap
+intended S24 HAND_POP nina.R first frames of a quick reach or run; motioncheck finds no snap
+intended S26 WRIST_BEND nina.L the hand is closed round a thing or a fist turned to its edge, the angle is measured on the grip; looked at enlarged
+intended S26 WRIST_BEND nina.R the hand is closed round a thing or a fist turned to its edge, the angle is measured on the grip; looked at enlarged
+intended S28 HAND_EDGE out.L the arm comes in from outside the picture and the forearm shows; looked at enlarged
+intended S03 FOOT_UP nina.L seen from behind or in a run, the sole is turned; feet below the picture or right in the enlarged look
+intended S11 FOOT_UP nina.L seen from behind or in a run, the sole is turned; feet below the picture or right in the enlarged look
+intended S11 FOOT_UP nina.R seen from behind or in a run, the sole is turned; feet below the picture or right in the enlarged look
+intended S11 LEGLESS hat the beast has its own drawn legs, or the picture ends at the waist behind Nina; looked at enlarged
+intended S24 FOOT_UP nina.L seen from behind or in a run, the sole is turned; feet below the picture or right in the enlarged look
+intended S24 LEG_POP nina.L running step; motioncheck finds no snap
+intended S24 LEG_POP nina.R running step; motioncheck finds no snap
+intended S25 LEG_POP nina.L running step; motioncheck finds no snap
+intended S25 LEG_POP nina.R running step; motioncheck finds no snap
+intended S27 LEGLESS hat the beast has its own drawn legs, or the picture ends at the waist behind Nina; looked at enlarged
+intended S29 FOOT_UP hunter.L seen from behind or in a run, the sole is turned; feet below the picture or right in the enlarged look
+intended S29 FOOT_UP hunter.R seen from behind or in a run, the sole is turned; feet below the picture or right in the enlarged look
+intended S30 LEGLESS inside the beast has its own drawn legs, or the picture ends at the waist behind Nina; looked at enlarged
+intended S31 FOOT_UP nina.L seen from behind or in a run, the sole is turned; feet below the picture or right in the enlarged look
+intended S22 ARM_SHORT nina.R both arms are up at the bolt and bent toward us; joined at shoulder and wrist, looked at enlarged
+intended S23 LEGLESS inside he sits behind the table, the table top covers him from the chest down; looked at enlarged
+intended S02 HAND_EDGE inside.R his hand comes in from the right edge, the forearm follows at once; looked at enlarged
+intended S04 HAND_EDGE inside.R his hand comes in from the right edge, the forearm follows at once; looked at enlarged
