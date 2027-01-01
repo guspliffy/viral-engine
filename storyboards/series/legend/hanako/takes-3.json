@@ -1,0 +1,226 @@
+{
+ "_about": "voice run 3 (1 Jan 2027): new lines for four drafts of a stronger opening",
+ "voices": {
+  "K": {
+   "cast": "boy"
+  },
+  "H": {
+   "cast": "little-girl"
+  },
+  "M": {
+   "cast": "girl"
+  }
+ },
+ "lines": [
+  [
+   "KA1",
+   "K",
+   "I can't move!",
+   ""
+  ],
+  [
+   "KA2",
+   "K",
+   "I can't move!",
+   ""
+  ],
+  [
+   "KA3",
+   "K",
+   "I can't move!",
+   ""
+  ],
+  [
+   "KA4",
+   "K",
+   "I can't move!",
+   ""
+  ],
+  [
+   "KB1",
+   "K",
+   "Hanako, stop it! I can't move!",
+   ""
+  ],
+  [
+   "KB2",
+   "K",
+   "Hanako, stop it! I can't move!",
+   ""
+  ],
+  [
+   "KB3",
+   "K",
+   "Hanako, stop it! I can't move!",
+   ""
+  ],
+  [
+   "HA1",
+   "H",
+   "But you said statues!",
+   ""
+  ],
+  [
+   "HA2",
+   "H",
+   "But you said statues!",
+   ""
+  ],
+  [
+   "HA3",
+   "H",
+   "But you said statues!",
+   ""
+  ],
+  [
+   "HA4",
+   "H",
+   "But you said statues!",
+   ""
+  ],
+  [
+   "HB1",
+   "H",
+   "But you said statues! So stand still.",
+   ""
+  ],
+  [
+   "HB2",
+   "H",
+   "But you said statues! So stand still.",
+   ""
+  ],
+  [
+   "HB3",
+   "H",
+   "But you said statues! So stand still.",
+   ""
+  ],
+  [
+   "MA1",
+   "M",
+   "Ken, don't answer her!",
+   ""
+  ],
+  [
+   "MA2",
+   "M",
+   "Ken, don't answer her!",
+   ""
+  ],
+  [
+   "MA3",
+   "M",
+   "Ken, don't answer her!",
+   ""
+  ],
+  [
+   "MA4",
+   "M",
+   "Ken, don't answer her!",
+   ""
+  ],
+  [
+   "MB1",
+   "M",
+   "No! Ken, don't answer her!",
+   ""
+  ],
+  [
+   "MB2",
+   "M",
+   "No! Ken, don't answer her!",
+   ""
+  ],
+  [
+   "HC1",
+   "H",
+   "Ken is so good at statues! He can't even blink.",
+   ""
+  ],
+  [
+   "HC2",
+   "H",
+   "Ken is so good at statues! He can't even blink.",
+   ""
+  ],
+  [
+   "HC3",
+   "H",
+   "Ken is so good at statues! He can't even blink.",
+   ""
+  ],
+  [
+   "HC4",
+   "H",
+   "Ken is so good at statues! He can't even blink.",
+   ""
+  ],
+  [
+   "KC1",
+   "K",
+   "Hanako? Are you there?",
+   ""
+  ],
+  [
+   "KC2",
+   "K",
+   "Hanako? Are you there?",
+   ""
+  ],
+  [
+   "KC3",
+   "K",
+   "Hanako? Are you there?",
+   ""
+  ],
+  [
+   "KC4",
+   "K",
+   "Hanako? Are you there?",
+   ""
+  ],
+  [
+   "HD1",
+   "H",
+   "I'm up here! What shall we play?",
+   ""
+  ],
+  [
+   "HD2",
+   "H",
+   "I'm up here! What shall we play?",
+   ""
+  ],
+  [
+   "HD3",
+   "H",
+   "I'm up here! What shall we play?",
+   ""
+  ],
+  [
+   "HD4",
+   "H",
+   "I'm up here! What shall we play?",
+   ""
+  ],
+  [
+   "MC1",
+   "M",
+   "Ken? Ken! Say something!",
+   ""
+  ],
+  [
+   "MC2",
+   "M",
+   "Ken? Ken! Say something!",
+   ""
+  ],
+  [
+   "MC3",
+   "M",
+   "Ken? Ken! Say something!",
+   ""
+  ]
+ ]
+}
