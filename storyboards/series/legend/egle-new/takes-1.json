@@ -1,0 +1,940 @@
+{
+ "_about": "voice run 1: L<take><line>; 5-8 = the short line inside a longer sentence; G = the girl in the older girl's voice, to compare",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "U": {
+   "cast": "father",
+   "_note": "must sound about 45, a warm farmer"
+  },
+  "G": {
+   "cast": "little-girl",
+   "_note": "if weak in qa/voicenatural.py take girl, one voice for the whole film"
+  },
+  "M": {
+   "cast": "mother"
+  },
+  "S": {
+   "cast": "deep-monster",
+   "_note": "must not sound like the narrator; only two lines"
+  },
+  "G2": {
+   "cast": "girl"
+  }
+ },
+ "lines": [
+  [
+   "L101",
+   "U",
+   "Call your papa, sweetheart.",
+   ""
+  ],
+  [
+   "L201",
+   "U",
+   "Call your papa, sweetheart.",
+   ""
+  ],
+  [
+   "L301",
+   "U",
+   "Call your papa, sweetheart.",
+   ""
+  ],
+  [
+   "L102",
+   "G",
+   "Papa!",
+   ""
+  ],
+  [
+   "L202",
+   "G",
+   "Papa!",
+   ""
+  ],
+  [
+   "L302",
+   "G",
+   "Papa!",
+   ""
+  ],
+  [
+   "L103",
+   "U",
+   "He can't hear Papa. What does Mama call him?",
+   ""
+  ],
+  [
+   "L203",
+   "U",
+   "He can't hear Papa. What does Mama call him?",
+   ""
+  ],
+  [
+   "L303",
+   "U",
+   "He can't hear Papa. What does Mama call him?",
+   ""
+  ],
+  [
+   "L104",
+   "G",
+   "I'm not allowed, Uncle. Mama says whoever tells it will tremble. Forever.",
+   ""
+  ],
+  [
+   "L204",
+   "G",
+   "I'm not allowed, Uncle. Mama says whoever tells it will tremble. Forever.",
+   ""
+  ],
+  [
+   "L304",
+   "G",
+   "I'm not allowed, Uncle. Mama says whoever tells it will tremble. Forever.",
+   ""
+  ],
+  [
+   "L105",
+   "N",
+   "Her papa was the giant snake that slept under the sea. Only his name could wake him.",
+   ""
+  ],
+  [
+   "L205",
+   "N",
+   "Her papa was the giant snake that slept under the sea. Only his name could wake him.",
+   ""
+  ],
+  [
+   "L305",
+   "N",
+   "Her papa was the giant snake that slept under the sea. Only his name could wake him.",
+   ""
+  ],
+  [
+   "L106",
+   "U",
+   "Good girl.",
+   ""
+  ],
+  [
+   "L206",
+   "U",
+   "Good girl.",
+   ""
+  ],
+  [
+   "L306",
+   "U",
+   "Good girl.",
+   ""
+  ],
+  [
+   "L107",
+   "G",
+   "When Mama calls and the foam is white, he's alive.",
+   ""
+  ],
+  [
+   "L207",
+   "G",
+   "When Mama calls and the foam is white, he's alive.",
+   ""
+  ],
+  [
+   "L307",
+   "G",
+   "When Mama calls and the foam is white, he's alive.",
+   ""
+  ],
+  [
+   "L108",
+   "U",
+   "And when it's red?",
+   ""
+  ],
+  [
+   "L208",
+   "U",
+   "And when it's red?",
+   ""
+  ],
+  [
+   "L308",
+   "U",
+   "And when it's red?",
+   ""
+  ],
+  [
+   "L109",
+   "G",
+   "It's never red.",
+   ""
+  ],
+  [
+   "L209",
+   "G",
+   "It's never red.",
+   ""
+  ],
+  [
+   "L309",
+   "G",
+   "It's never red.",
+   ""
+  ],
+  [
+   "L110",
+   "U",
+   "Don't you want Mama to stay here with us?",
+   ""
+  ],
+  [
+   "L210",
+   "U",
+   "Don't you want Mama to stay here with us?",
+   ""
+  ],
+  [
+   "L310",
+   "U",
+   "Don't you want Mama to stay here with us?",
+   ""
+  ],
+  [
+   "L111",
+   "G",
+   "But Papa would cry.",
+   ""
+  ],
+  [
+   "L211",
+   "G",
+   "But Papa would cry.",
+   ""
+  ],
+  [
+   "L311",
+   "G",
+   "But Papa would cry.",
+   ""
+  ],
+  [
+   "L112",
+   "U",
+   "Not for long.",
+   ""
+  ],
+  [
+   "L212",
+   "U",
+   "Not for long.",
+   ""
+  ],
+  [
+   "L312",
+   "U",
+   "Not for long.",
+   ""
+  ],
+  [
+   "L113",
+   "U",
+   "Look! He's awake already.",
+   ""
+  ],
+  [
+   "L213",
+   "U",
+   "Look! He's awake already.",
+   ""
+  ],
+  [
+   "L313",
+   "U",
+   "Look! He's awake already.",
+   ""
+  ],
+  [
+   "L114",
+   "G",
+   "Papa! Go back!",
+   ""
+  ],
+  [
+   "L214",
+   "G",
+   "Papa! Go back!",
+   ""
+  ],
+  [
+   "L314",
+   "G",
+   "Papa! Go back!",
+   ""
+  ],
+  [
+   "L115",
+   "U",
+   "He can't hear Papa.",
+   ""
+  ],
+  [
+   "L215",
+   "U",
+   "He can't hear Papa.",
+   ""
+  ],
+  [
+   "L315",
+   "U",
+   "He can't hear Papa.",
+   ""
+  ],
+  [
+   "L116",
+   "G",
+   "Zhil-vee-nas! Go back!",
+   ""
+  ],
+  [
+   "L216",
+   "G",
+   "Zhil-vee-nas! Go back!",
+   ""
+  ],
+  [
+   "L316",
+   "G",
+   "Zhil-vee-nas! Go back!",
+   ""
+  ],
+  [
+   "L117",
+   "U",
+   "It's only a boat, sweetheart. Thank you.",
+   ""
+  ],
+  [
+   "L217",
+   "U",
+   "It's only a boat, sweetheart. Thank you.",
+   ""
+  ],
+  [
+   "L317",
+   "U",
+   "It's only a boat, sweetheart. Thank you.",
+   ""
+  ],
+  [
+   "L118",
+   "S",
+   "You called me, little one?",
+   ""
+  ],
+  [
+   "L218",
+   "S",
+   "You called me, little one?",
+   ""
+  ],
+  [
+   "L318",
+   "S",
+   "You called me, little one?",
+   ""
+  ],
+  [
+   "L119",
+   "U",
+   "Don't swim away. She's so small.",
+   ""
+  ],
+  [
+   "L219",
+   "U",
+   "Don't swim away. She's so small.",
+   ""
+  ],
+  [
+   "L319",
+   "U",
+   "Don't swim away. She's so small.",
+   ""
+  ],
+  [
+   "L120",
+   "N",
+   "One blow would have killed them all. And her.",
+   ""
+  ],
+  [
+   "L220",
+   "N",
+   "One blow would have killed them all. And her.",
+   ""
+  ],
+  [
+   "L320",
+   "N",
+   "One blow would have killed them all. And her.",
+   ""
+  ],
+  [
+   "L121",
+   "S",
+   "Close your eyes, little one.",
+   ""
+  ],
+  [
+   "L221",
+   "S",
+   "Close your eyes, little one.",
+   ""
+  ],
+  [
+   "L321",
+   "S",
+   "Close your eyes, little one.",
+   ""
+  ],
+  [
+   "L122",
+   "U",
+   "Papa swam home.",
+   ""
+  ],
+  [
+   "L222",
+   "U",
+   "Papa swam home.",
+   ""
+  ],
+  [
+   "L322",
+   "U",
+   "Papa swam home.",
+   ""
+  ],
+  [
+   "L123",
+   "M",
+   "I heard the sea! Where's Papa?",
+   ""
+  ],
+  [
+   "L223",
+   "M",
+   "I heard the sea! Where's Papa?",
+   ""
+  ],
+  [
+   "L323",
+   "M",
+   "I heard the sea! Where's Papa?",
+   ""
+  ],
+  [
+   "L124",
+   "U",
+   "Call him, sister. I won't listen.",
+   ""
+  ],
+  [
+   "L224",
+   "U",
+   "Call him, sister. I won't listen.",
+   ""
+  ],
+  [
+   "L324",
+   "U",
+   "Call him, sister. I won't listen.",
+   ""
+  ],
+  [
+   "L125",
+   "M",
+   "Zhil-vee-nas!",
+   ""
+  ],
+  [
+   "L225",
+   "M",
+   "Zhil-vee-nas!",
+   ""
+  ],
+  [
+   "L325",
+   "M",
+   "Zhil-vee-nas!",
+   ""
+  ],
+  [
+   "L126",
+   "M",
+   "It's red.",
+   ""
+  ],
+  [
+   "L226",
+   "M",
+   "It's red.",
+   ""
+  ],
+  [
+   "L326",
+   "M",
+   "It's red.",
+   ""
+  ],
+  [
+   "L127",
+   "M",
+   "Only you and I knew his name.",
+   ""
+  ],
+  [
+   "L227",
+   "M",
+   "Only you and I knew his name.",
+   ""
+  ],
+  [
+   "L327",
+   "M",
+   "Only you and I knew his name.",
+   ""
+  ],
+  [
+   "L128",
+   "M",
+   "Tell me, sweetheart. I won't be angry.",
+   ""
+  ],
+  [
+   "L228",
+   "M",
+   "Tell me, sweetheart. I won't be angry.",
+   ""
+  ],
+  [
+   "L328",
+   "M",
+   "Tell me, sweetheart. I won't be angry.",
+   ""
+  ],
+  [
+   "L129",
+   "G",
+   "I said it.",
+   ""
+  ],
+  [
+   "L229",
+   "G",
+   "I said it.",
+   ""
+  ],
+  [
+   "L329",
+   "G",
+   "I said it.",
+   ""
+  ],
+  [
+   "L130",
+   "M",
+   "You gave him away. Then tremble. Forever.",
+   ""
+  ],
+  [
+   "L230",
+   "M",
+   "You gave him away. Then tremble. Forever.",
+   ""
+  ],
+  [
+   "L330",
+   "M",
+   "You gave him away. Then tremble. Forever.",
+   ""
+  ],
+  [
+   "L131",
+   "G",
+   "Mama! My feet won't move! I only wanted to...",
+   ""
+  ],
+  [
+   "L231",
+   "G",
+   "Mama! My feet won't move! I only wanted to...",
+   ""
+  ],
+  [
+   "L331",
+   "G",
+   "Mama! My feet won't move! I only wanted to...",
+   ""
+  ],
+  [
+   "L132",
+   "U",
+   "She wanted to save him.",
+   ""
+  ],
+  [
+   "L232",
+   "U",
+   "She wanted to save him.",
+   ""
+  ],
+  [
+   "L332",
+   "U",
+   "She wanted to save him.",
+   ""
+  ],
+  [
+   "L133",
+   "M",
+   "I can't take it back.",
+   ""
+  ],
+  [
+   "L233",
+   "M",
+   "I can't take it back.",
+   ""
+  ],
+  [
+   "L333",
+   "M",
+   "I can't take it back.",
+   ""
+  ],
+  [
+   "L134",
+   "M",
+   "You wanted me to stay, brother.",
+   ""
+  ],
+  [
+   "L234",
+   "M",
+   "You wanted me to stay, brother.",
+   ""
+  ],
+  [
+   "L334",
+   "M",
+   "You wanted me to stay, brother.",
+   ""
+  ],
+  [
+   "L135",
+   "U",
+   "Don't be afraid, sweetheart.",
+   ""
+  ],
+  [
+   "L235",
+   "U",
+   "Don't be afraid, sweetheart.",
+   ""
+  ],
+  [
+   "L335",
+   "U",
+   "Don't be afraid, sweetheart.",
+   ""
+  ],
+  [
+   "L136",
+   "N",
+   "In Lithuania they say that's why the aspen trembles. Even without wind.",
+   ""
+  ],
+  [
+   "L236",
+   "N",
+   "In Lithuania they say that's why the aspen trembles. Even without wind.",
+   ""
+  ],
+  [
+   "L336",
+   "N",
+   "In Lithuania they say that's why the aspen trembles. Even without wind.",
+   ""
+  ],
+  [
+   "L502",
+   "G",
+   "Papa! Papa! Where are you?",
+   ""
+  ],
+  [
+   "L702",
+   "G",
+   "Papa! Papa! Where are you?",
+   ""
+  ],
+  [
+   "L602",
+   "G",
+   "I will call him. Papa! Can you hear me?",
+   ""
+  ],
+  [
+   "L802",
+   "G",
+   "I will call him. Papa! Can you hear me?",
+   ""
+  ],
+  [
+   "L506",
+   "U",
+   "Good girl. You are such a good girl.",
+   ""
+  ],
+  [
+   "L706",
+   "U",
+   "Good girl. You are such a good girl.",
+   ""
+  ],
+  [
+   "L606",
+   "U",
+   "That's right. Good girl. Very good.",
+   ""
+  ],
+  [
+   "L806",
+   "U",
+   "That's right. Good girl. Very good.",
+   ""
+  ],
+  [
+   "L509",
+   "G",
+   "No, Uncle. It's never red. Never ever.",
+   ""
+  ],
+  [
+   "L709",
+   "G",
+   "No, Uncle. It's never red. Never ever.",
+   ""
+  ],
+  [
+   "L512",
+   "U",
+   "Oh, a little bit. Not for long. Not for long at all.",
+   ""
+  ],
+  [
+   "L712",
+   "U",
+   "Oh, a little bit. Not for long. Not for long at all.",
+   ""
+  ],
+  [
+   "L514",
+   "G",
+   "No, no! Papa! Go back! Go away from here!",
+   ""
+  ],
+  [
+   "L714",
+   "G",
+   "No, no! Papa! Go back! Go away from here!",
+   ""
+  ],
+  [
+   "L614",
+   "G",
+   "Papa! Go back! Please, Papa!",
+   ""
+  ],
+  [
+   "L814",
+   "G",
+   "Papa! Go back! Please, Papa!",
+   ""
+  ],
+  [
+   "L516",
+   "G",
+   "No, no, no! Zhil-vee-nas! Go back! Go back!",
+   ""
+  ],
+  [
+   "L716",
+   "G",
+   "No, no, no! Zhil-vee-nas! Go back! Go back!",
+   ""
+  ],
+  [
+   "L616",
+   "G",
+   "Zhil-vee-nas! Zhil-vee-nas! Go back!",
+   ""
+  ],
+  [
+   "L816",
+   "G",
+   "Zhil-vee-nas! Zhil-vee-nas! Go back!",
+   ""
+  ],
+  [
+   "L522",
+   "U",
+   "Shh. It's all right. Papa swam home. He swam home.",
+   ""
+  ],
+  [
+   "L722",
+   "U",
+   "Shh. It's all right. Papa swam home. He swam home.",
+   ""
+  ],
+  [
+   "L525",
+   "M",
+   "I'm here, my love! Zhil-vee-nas! Come up, I'm here!",
+   ""
+  ],
+  [
+   "L725",
+   "M",
+   "I'm here, my love! Zhil-vee-nas! Come up, I'm here!",
+   ""
+  ],
+  [
+   "L625",
+   "M",
+   "Zhil-vee-nas! Where are you?",
+   ""
+  ],
+  [
+   "L825",
+   "M",
+   "Zhil-vee-nas! Where are you?",
+   ""
+  ],
+  [
+   "L526",
+   "M",
+   "No. No, that can't be. It's red. The foam is red.",
+   ""
+  ],
+  [
+   "L726",
+   "M",
+   "No. No, that can't be. It's red. The foam is red.",
+   ""
+  ],
+  [
+   "L529",
+   "G",
+   "Mama. I said it. I said his name.",
+   ""
+  ],
+  [
+   "L729",
+   "G",
+   "Mama. I said it. I said his name.",
+   ""
+  ],
+  [
+   "L629",
+   "G",
+   "I'm sorry. I said it.",
+   ""
+  ],
+  [
+   "L829",
+   "G",
+   "I'm sorry. I said it.",
+   ""
+  ],
+  [
+   "L533",
+   "M",
+   "Oh no. I can't take it back. I can't.",
+   ""
+  ],
+  [
+   "L733",
+   "M",
+   "Oh no. I can't take it back. I can't.",
+   ""
+  ],
+  [
+   "L530",
+   "M",
+   "You told him the name. You gave him away. Then tremble. Forever.",
+   ""
+  ],
+  [
+   "L730",
+   "M",
+   "You told him the name. You gave him away. Then tremble. Forever.",
+   ""
+  ],
+  [
+   "L535",
+   "U",
+   "Shh. Don't be afraid, sweetheart. I'm here.",
+   ""
+  ],
+  [
+   "L735",
+   "U",
+   "Shh. Don't be afraid, sweetheart. I'm here.",
+   ""
+  ],
+  [
+   "G104",
+   "G2",
+   "I'm not allowed, Uncle. Mama says whoever tells it will tremble. Forever.",
+   ""
+  ],
+  [
+   "G204",
+   "G2",
+   "I'm not allowed, Uncle. Mama says whoever tells it will tremble. Forever.",
+   ""
+  ],
+  [
+   "G107",
+   "G2",
+   "When Mama calls and the foam is white, he's alive.",
+   ""
+  ],
+  [
+   "G207",
+   "G2",
+   "When Mama calls and the foam is white, he's alive.",
+   ""
+  ],
+  [
+   "G116",
+   "G2",
+   "Zhil-vee-nas! Go back!",
+   ""
+  ],
+  [
+   "G216",
+   "G2",
+   "Zhil-vee-nas! Go back!",
+   ""
+  ]
+ ]
+}

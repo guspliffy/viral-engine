@@ -1,0 +1,283 @@
+{
+ "_about": "Egle, Queen of Serpents, version f, LOCKED 31 Dec 2026. Fourth field empty on purpose: style text spoils the voice. U (the uncle) is warm, patient and loving in EVERY line, never sly, never quiet-evil; both 'He can't hear Papa.' = the same reading. G is five: quick, serious, proud of her secret; her Zhilvinas is a scream (2-3 takes, natural before loud). M says 'Tell me, sweetheart. I won't be angry.' with the uncle's melody from line 1; 'Then tremble. Forever.' is quiet and slow, not shouted. S speaks deep and tender, never growling. 'I only wanted to...' breaks off.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "U": {
+   "cast": "father",
+   "_note": "must sound about 45, a warm farmer"
+  },
+  "G": {
+   "cast": "little-girl",
+   "_note": "if weak in qa/voicenatural.py take girl, one voice for the whole film"
+  },
+  "M": {
+   "cast": "mother"
+  },
+  "S": {
+   "cast": "deep-monster",
+   "_note": "must not sound like the narrator; only two lines"
+  }
+ },
+ "say": {
+  "L16": "Zhil-vee-nas! Go back!",
+  "L25": "Zhil-vee-nas!"
+ },
+ "shot_of_line": {
+  "L01": 1,
+  "L02": 2,
+  "L03": 3,
+  "L04": 4,
+  "L05": 5,
+  "L06": 6,
+  "L07": 7,
+  "L08": 8,
+  "L09": 9,
+  "L10": 10,
+  "L11": 11,
+  "L12": 12,
+  "L13": 13,
+  "L14": 15,
+  "L15": 16,
+  "L16": 18,
+  "L17": 20,
+  "L18": 22,
+  "L19": 23,
+  "L20": 24,
+  "L21": 25,
+  "L22": 27,
+  "L23": 28,
+  "L24": 29,
+  "L25": 30,
+  "L26": 31,
+  "L27": 32,
+  "L28": 34,
+  "L29": 35,
+  "L30": 36,
+  "L31": 37,
+  "L32": 38,
+  "L33": 39,
+  "L34": 40,
+  "L35": 41,
+  "L36": 42
+ },
+ "lines": [
+  [
+   "L01",
+   "U",
+   "Call your papa, sweetheart.",
+   ""
+  ],
+  [
+   "L02",
+   "G",
+   "Papa!",
+   ""
+  ],
+  [
+   "L03",
+   "U",
+   "He can't hear Papa. What does Mama call him?",
+   ""
+  ],
+  [
+   "L04",
+   "G",
+   "I'm not allowed, Uncle. Mama says whoever tells it will tremble. Forever.",
+   ""
+  ],
+  [
+   "L05",
+   "N",
+   "Her papa was the giant snake that slept under the sea. Only his name could wake him.",
+   ""
+  ],
+  [
+   "L06",
+   "U",
+   "Good girl.",
+   ""
+  ],
+  [
+   "L07",
+   "G",
+   "When Mama calls and the foam is white, he's alive.",
+   ""
+  ],
+  [
+   "L08",
+   "U",
+   "And when it's red?",
+   ""
+  ],
+  [
+   "L09",
+   "G",
+   "It's never red.",
+   ""
+  ],
+  [
+   "L10",
+   "U",
+   "Don't you want Mama to stay here with us?",
+   ""
+  ],
+  [
+   "L11",
+   "G",
+   "But Papa would cry.",
+   ""
+  ],
+  [
+   "L12",
+   "U",
+   "Not for long.",
+   ""
+  ],
+  [
+   "L13",
+   "U",
+   "Look! He's awake already.",
+   ""
+  ],
+  [
+   "L14",
+   "G",
+   "Papa! Go back!",
+   ""
+  ],
+  [
+   "L15",
+   "U",
+   "He can't hear Papa.",
+   ""
+  ],
+  [
+   "L16",
+   "G",
+   "Zhilvinas! Go back!",
+   ""
+  ],
+  [
+   "L17",
+   "U",
+   "It's only a boat, sweetheart. Thank you.",
+   ""
+  ],
+  [
+   "L18",
+   "S",
+   "You called me, little one?",
+   ""
+  ],
+  [
+   "L19",
+   "U",
+   "Don't swim away. She's so small.",
+   ""
+  ],
+  [
+   "L20",
+   "N",
+   "One blow would have killed them all. And her.",
+   ""
+  ],
+  [
+   "L21",
+   "S",
+   "Close your eyes, little one.",
+   ""
+  ],
+  [
+   "L22",
+   "U",
+   "Papa swam home.",
+   ""
+  ],
+  [
+   "L23",
+   "M",
+   "I heard the sea! Where's Papa?",
+   ""
+  ],
+  [
+   "L24",
+   "U",
+   "Call him, sister. I won't listen.",
+   ""
+  ],
+  [
+   "L25",
+   "M",
+   "Zhilvinas!",
+   ""
+  ],
+  [
+   "L26",
+   "M",
+   "It's red.",
+   ""
+  ],
+  [
+   "L27",
+   "M",
+   "Only you and I knew his name.",
+   ""
+  ],
+  [
+   "L28",
+   "M",
+   "Tell me, sweetheart. I won't be angry.",
+   ""
+  ],
+  [
+   "L29",
+   "G",
+   "I said it.",
+   ""
+  ],
+  [
+   "L30",
+   "M",
+   "You gave him away. Then tremble. Forever.",
+   ""
+  ],
+  [
+   "L31",
+   "G",
+   "Mama! My feet won't move! I only wanted to...",
+   ""
+  ],
+  [
+   "L32",
+   "U",
+   "She wanted to save him.",
+   ""
+  ],
+  [
+   "L33",
+   "M",
+   "I can't take it back.",
+   ""
+  ],
+  [
+   "L34",
+   "M",
+   "You wanted me to stay, brother.",
+   ""
+  ],
+  [
+   "L35",
+   "U",
+   "Don't be afraid, sweetheart.",
+   ""
+  ],
+  [
+   "L36",
+   "N",
+   "In Lithuania they say that's why the aspen trembles. Even without wind.",
+   ""
+  ]
+ ]
+}
