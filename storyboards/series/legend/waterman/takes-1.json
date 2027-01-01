@@ -1,0 +1,640 @@
+{
+ "_about": "voice run 1: L<take><line>; 5-8 = the short line inside a longer sentence; S = the name as written",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "W": {
+   "cast": "grandpa",
+   "_note": "chosen and heard by Jonny in the three previews"
+  },
+  "A": {
+   "cast": "girl",
+   "_note": "same as in the previews"
+  },
+  "T": {
+   "cast": "little-boy",
+   "_note": "only L25 and L27: one or two words, read them inside a longer sentence and cut (qa/pickvoices.py)"
+  }
+ },
+ "lines": [
+  [
+   "L107",
+   "W",
+   "Find his cup, and he goes home. But one of you stays.",
+   ""
+  ],
+  [
+   "L207",
+   "W",
+   "Find his cup, and he goes home. But one of you stays.",
+   ""
+  ],
+  [
+   "L307",
+   "W",
+   "Find his cup, and he goes home. But one of you stays.",
+   ""
+  ],
+  [
+   "L109",
+   "A",
+   "Who is that one for?",
+   ""
+  ],
+  [
+   "L209",
+   "A",
+   "Who is that one for?",
+   ""
+  ],
+  [
+   "L309",
+   "A",
+   "Who is that one for?",
+   ""
+  ],
+  [
+   "L110",
+   "W",
+   "It isn't finished yet.",
+   ""
+  ],
+  [
+   "L210",
+   "W",
+   "It isn't finished yet.",
+   ""
+  ],
+  [
+   "L310",
+   "W",
+   "It isn't finished yet.",
+   ""
+  ],
+  [
+   "L111",
+   "N",
+   "In Bohemia, the Waterman hangs ribbons over the ponds. Whoever takes one is his.",
+   ""
+  ],
+  [
+   "L211",
+   "N",
+   "In Bohemia, the Waterman hangs ribbons over the ponds. Whoever takes one is his.",
+   ""
+  ],
+  [
+   "L311",
+   "N",
+   "In Bohemia, the Waterman hangs ribbons over the ponds. Whoever takes one is his.",
+   ""
+  ],
+  [
+   "L112",
+   "A",
+   "Toh-mahs took the red one!",
+   ""
+  ],
+  [
+   "L212",
+   "A",
+   "Toh-mahs took the red one!",
+   ""
+  ],
+  [
+   "L312",
+   "A",
+   "Toh-mahs took the red one!",
+   ""
+  ],
+  [
+   "L113",
+   "W",
+   "They all take the red one.",
+   ""
+  ],
+  [
+   "L213",
+   "W",
+   "They all take the red one.",
+   ""
+  ],
+  [
+   "L313",
+   "W",
+   "They all take the red one.",
+   ""
+  ],
+  [
+   "L114",
+   "A",
+   "Toh-mahs! Two knocks for yes, one for no. Like at home.",
+   ""
+  ],
+  [
+   "L214",
+   "A",
+   "Toh-mahs! Two knocks for yes, one for no. Like at home.",
+   ""
+  ],
+  [
+   "L314",
+   "A",
+   "Toh-mahs! Two knocks for yes, one for no. Like at home.",
+   ""
+  ],
+  [
+   "L115",
+   "A",
+   "Are you here?",
+   ""
+  ],
+  [
+   "L215",
+   "A",
+   "Are you here?",
+   ""
+  ],
+  [
+   "L315",
+   "A",
+   "Are you here?",
+   ""
+  ],
+  [
+   "L116",
+   "W",
+   "They all want to go home. Some have waited three hundred years.",
+   ""
+  ],
+  [
+   "L216",
+   "W",
+   "They all want to go home. Some have waited three hundred years.",
+   ""
+  ],
+  [
+   "L316",
+   "W",
+   "They all want to go home. Some have waited three hundred years.",
+   ""
+  ],
+  [
+   "L117",
+   "W",
+   "Choose, little one. The paint is nearly dry.",
+   ""
+  ],
+  [
+   "L217",
+   "W",
+   "Choose, little one. The paint is nearly dry.",
+   ""
+  ],
+  [
+   "L317",
+   "W",
+   "Choose, little one. The paint is nearly dry.",
+   ""
+  ],
+  [
+   "L118",
+   "A",
+   "Toh-mahs... do you want to come home?",
+   ""
+  ],
+  [
+   "L218",
+   "A",
+   "Toh-mahs... do you want to come home?",
+   ""
+  ],
+  [
+   "L318",
+   "A",
+   "Toh-mahs... do you want to come home?",
+   ""
+  ],
+  [
+   "L119",
+   "A",
+   "No? Toh-mahs, please!",
+   ""
+  ],
+  [
+   "L219",
+   "A",
+   "No? Toh-mahs, please!",
+   ""
+  ],
+  [
+   "L319",
+   "A",
+   "No? Toh-mahs, please!",
+   ""
+  ],
+  [
+   "L120",
+   "W",
+   "He heard me, little one. If he goes, you stay.",
+   ""
+  ],
+  [
+   "L220",
+   "W",
+   "He heard me, little one. If he goes, you stay.",
+   ""
+  ],
+  [
+   "L320",
+   "W",
+   "He heard me, little one. If he goes, you stay.",
+   ""
+  ],
+  [
+   "L121",
+   "A",
+   "If I stay...",
+   ""
+  ],
+  [
+   "L221",
+   "A",
+   "If I stay...",
+   ""
+  ],
+  [
+   "L321",
+   "A",
+   "If I stay...",
+   ""
+  ],
+  [
+   "L122",
+   "A",
+   "...then they all go!",
+   ""
+  ],
+  [
+   "L222",
+   "A",
+   "...then they all go!",
+   ""
+  ],
+  [
+   "L322",
+   "A",
+   "...then they all go!",
+   ""
+  ],
+  [
+   "L123",
+   "W",
+   "No! Not all of them!",
+   ""
+  ],
+  [
+   "L223",
+   "W",
+   "No! Not all of them!",
+   ""
+  ],
+  [
+   "L323",
+   "W",
+   "No! Not all of them!",
+   ""
+  ],
+  [
+   "L124",
+   "W",
+   "And one stays.",
+   ""
+  ],
+  [
+   "L224",
+   "W",
+   "And one stays.",
+   ""
+  ],
+  [
+   "L324",
+   "W",
+   "And one stays.",
+   ""
+  ],
+  [
+   "L125",
+   "T",
+   "Anna?",
+   ""
+  ],
+  [
+   "L225",
+   "T",
+   "Anna?",
+   ""
+  ],
+  [
+   "L325",
+   "T",
+   "Anna?",
+   ""
+  ],
+  [
+   "L126",
+   "N",
+   "That day, Anna sent a hundred souls home. All but her own.",
+   ""
+  ],
+  [
+   "L226",
+   "N",
+   "That day, Anna sent a hundred souls home. All but her own.",
+   ""
+  ],
+  [
+   "L326",
+   "N",
+   "That day, Anna sent a hundred souls home. All but her own.",
+   ""
+  ],
+  [
+   "L127",
+   "T",
+   "Her ribbon!",
+   ""
+  ],
+  [
+   "L227",
+   "T",
+   "Her ribbon!",
+   ""
+  ],
+  [
+   "L327",
+   "T",
+   "Her ribbon!",
+   ""
+  ],
+  [
+   "L128",
+   "N",
+   "Under her cup, Anna had one word left.",
+   ""
+  ],
+  [
+   "L228",
+   "N",
+   "Under her cup, Anna had one word left.",
+   ""
+  ],
+  [
+   "L328",
+   "N",
+   "Under her cup, Anna had one word left.",
+   ""
+  ],
+  [
+   "S112",
+   "A",
+   "Tomas took the red one!",
+   ""
+  ],
+  [
+   "S212",
+   "A",
+   "Tomas took the red one!",
+   ""
+  ],
+  [
+   "S114",
+   "A",
+   "Tomas! Two knocks for yes, one for no. Like at home.",
+   ""
+  ],
+  [
+   "S214",
+   "A",
+   "Tomas! Two knocks for yes, one for no. Like at home.",
+   ""
+  ],
+  [
+   "S118",
+   "A",
+   "Tomas... do you want to come home?",
+   ""
+  ],
+  [
+   "S218",
+   "A",
+   "Tomas... do you want to come home?",
+   ""
+  ],
+  [
+   "S119",
+   "A",
+   "No? Tomas, please!",
+   ""
+  ],
+  [
+   "S219",
+   "A",
+   "No? Tomas, please!",
+   ""
+  ],
+  [
+   "L510",
+   "W",
+   "No, no, little one. It isn't finished yet. Not quite.",
+   ""
+  ],
+  [
+   "L710",
+   "W",
+   "No, no, little one. It isn't finished yet. Not quite.",
+   ""
+  ],
+  [
+   "L515",
+   "A",
+   "Please, listen to me. Are you here? Can you hear me?",
+   ""
+  ],
+  [
+   "L715",
+   "A",
+   "Please, listen to me. Are you here? Can you hear me?",
+   ""
+  ],
+  [
+   "L615",
+   "A",
+   "Are you here? Please, are you here?",
+   ""
+  ],
+  [
+   "L815",
+   "A",
+   "Are you here? Please, are you here?",
+   ""
+  ],
+  [
+   "L519",
+   "A",
+   "What? No? Toh-mahs, please! Please come home with me!",
+   ""
+  ],
+  [
+   "L719",
+   "A",
+   "What? No? Toh-mahs, please! Please come home with me!",
+   ""
+  ],
+  [
+   "L521",
+   "A",
+   "But what if I stay... then you can go home.",
+   ""
+  ],
+  [
+   "L721",
+   "A",
+   "But what if I stay... then you can go home.",
+   ""
+  ],
+  [
+   "L621",
+   "A",
+   "If I stay... if I stay here, then he goes home.",
+   ""
+  ],
+  [
+   "L821",
+   "A",
+   "If I stay... if I stay here, then he goes home.",
+   ""
+  ],
+  [
+   "L522",
+   "A",
+   "If I stay, then they all go! All of them!",
+   ""
+  ],
+  [
+   "L722",
+   "A",
+   "If I stay, then they all go! All of them!",
+   ""
+  ],
+  [
+   "L622",
+   "A",
+   "Then they all go! All of them go home!",
+   ""
+  ],
+  [
+   "L822",
+   "A",
+   "Then they all go! All of them go home!",
+   ""
+  ],
+  [
+   "L523",
+   "W",
+   "Stop! No! Not all of them! Not all of them!",
+   ""
+  ],
+  [
+   "L723",
+   "W",
+   "Stop! No! Not all of them! Not all of them!",
+   ""
+  ],
+  [
+   "L623",
+   "W",
+   "No! No! Not all of them! Put them back!",
+   ""
+  ],
+  [
+   "L823",
+   "W",
+   "No! No! Not all of them! Put them back!",
+   ""
+  ],
+  [
+   "L524",
+   "W",
+   "There, there, little one. They may go. And one stays.",
+   ""
+  ],
+  [
+   "L724",
+   "W",
+   "There, there, little one. They may go. And one stays.",
+   ""
+  ],
+  [
+   "L525",
+   "T",
+   "Where are you? Anna? Where are you, Anna?",
+   ""
+  ],
+  [
+   "L725",
+   "T",
+   "Where are you? Anna? Where are you, Anna?",
+   ""
+  ],
+  [
+   "L625",
+   "T",
+   "It's so cold. Anna? Are you there?",
+   ""
+  ],
+  [
+   "L825",
+   "T",
+   "It's so cold. Anna? Are you there?",
+   ""
+  ],
+  [
+   "L527",
+   "T",
+   "Look! Look there! Her ribbon! It's Anna's!",
+   ""
+  ],
+  [
+   "L727",
+   "T",
+   "Look! Look there! Her ribbon! It's Anna's!",
+   ""
+  ],
+  [
+   "L627",
+   "T",
+   "Her ribbon! That's her ribbon!",
+   ""
+  ],
+  [
+   "L827",
+   "T",
+   "Her ribbon! That's her ribbon!",
+   ""
+  ],
+  [
+   "L509",
+   "A",
+   "Wait. Who is that one for? It's new.",
+   ""
+  ],
+  [
+   "L709",
+   "A",
+   "Wait. Who is that one for? It's new.",
+   ""
+  ]
+ ]
+}

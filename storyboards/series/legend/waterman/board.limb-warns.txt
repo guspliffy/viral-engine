@@ -1,0 +1,86 @@
+intended * ARM_SHORT anna child proportions of the approved look, or the bent arm is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended * ARM_SHORT tomas child proportions of the approved look, or the bent arm is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended * HAND_SIZE anna the size the design sheet has (small simple hands)
+intended * HAND_SIZE tomas the size the design sheet has (small simple hands)
+intended * LEG_SHORT tomas child proportions of the approved look
+intended S01 CROSS waterman.R he reaches across his own body on purpose; looked at enlarged
+intended S01 LEGLESS anna sits or kneels behind the table, or stands cut by the picture edge; on the jetty he sits on his heels, both knees are drawn; looked at enlarged
+intended S02 ARMLESS tomas a close picture of the sleeping head, the shoulder runs out of the picture
+intended S02 ARM_RATIO waterman.R his arm comes from outside the picture, one half is foreshortened; looked at enlarged
+intended S02 HAND_EDGE waterman.R his arm comes in from the edge or the sleeve covers the wrist on purpose; looked at enlarged
+intended S03 LEGLESS anna sits or kneels behind the table, or stands cut by the picture edge; on the jetty he sits on his heels, both knees are drawn; looked at enlarged
+intended S04 LEGLESS anna sits or kneels behind the table, or stands cut by the picture edge; on the jetty he sits on his heels, both knees are drawn; looked at enlarged
+intended S05 ARM_RATIO waterman.R his arm comes from outside the picture, one half is foreshortened; looked at enlarged
+intended S05 ARM_SHORT tomas.R child proportions of the approved look, or the bent arm is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S05 HAND_EDGE waterman.R his arm comes in from the edge or the sleeve covers the wrist on purpose; looked at enlarged
+intended S05 LEGLESS anna sits or kneels behind the table, or stands cut by the picture edge; on the jetty he sits on his heels, both knees are drawn; looked at enlarged
+intended S06 ARM_POP waterman.L a fast gesture or the first step of a camera move; looked at frame by frame
+intended S06 ARM_POP waterman.R a fast gesture or the first step of a camera move; looked at frame by frame
+intended S06 HAND_EDGE waterman.L his arm comes in from the edge or the sleeve covers the wrist on purpose; looked at enlarged
+intended S06 HAND_EDGE waterman.R his arm comes in from the edge or the sleeve covers the wrist on purpose; looked at enlarged
+intended S06 HAND_POP waterman.L a fast gesture or the first step of a camera move; looked at frame by frame
+intended S06 HAND_POP waterman.R a fast gesture or the first step of a camera move; looked at frame by frame
+intended S08 ELBOW_UP waterman.L arms spread or lifted over the cups on purpose; looked at enlarged, no broken arm
+intended S08 ELBOW_UP waterman.R arms spread or lifted over the cups on purpose; looked at enlarged, no broken arm
+intended S08 WRIST_BEND waterman.L the hands lie flat on the table for a moment before they spread; looked at enlarged
+intended S08 WRIST_BEND waterman.R the hands lie flat on the table for a moment before they spread; looked at enlarged
+intended S09 HAND_EDGE waterman.R his arm comes in from the edge or the sleeve covers the wrist on purpose; looked at enlarged
+intended S09 LEGLESS anna sits or kneels behind the table, or stands cut by the picture edge; on the jetty he sits on his heels, both knees are drawn; looked at enlarged
+intended S09 LEG_POP anna.L she runs into the picture; looked at frame by frame
+intended S09 LEG_POP anna.R she runs into the picture; looked at frame by frame
+intended S09 LEG_POP anna.foot0 she runs into the picture; looked at frame by frame
+intended S09 LEG_POP anna.foot1 she runs into the picture; looked at frame by frame
+intended S11 ARM_RATIO waterman.L his arm comes from outside the picture, one half is foreshortened; looked at enlarged
+intended S13 ARM_POP anna.L a fast gesture or the first step of a camera move; looked at frame by frame
+intended S13 ARM_POP anna.R a fast gesture or the first step of a camera move; looked at frame by frame
+intended S13 HAND_POP anna.L a fast gesture or the first step of a camera move; looked at frame by frame
+intended S13 HAND_POP anna.R a fast gesture or the first step of a camera move; looked at frame by frame
+intended S14 LEGLESS anna sits or kneels behind the table, or stands cut by the picture edge; on the jetty he sits on his heels, both knees are drawn; looked at enlarged
+intended S15 ARM_POP anna.L a fast gesture or the first step of a camera move; looked at frame by frame
+intended S15 ARM_POP anna.R a fast gesture or the first step of a camera move; looked at frame by frame
+intended S15 HAND_POP anna.L a fast gesture or the first step of a camera move; looked at frame by frame
+intended S16 LEGLESS anna sits or kneels behind the table, or stands cut by the picture edge; on the jetty he sits on his heels, both knees are drawn; looked at enlarged
+intended S17 HAND_IN_FACE anna.R she wipes her face with the sleeve, as in ACTING.md
+intended S17 LEGLESS anna sits or kneels behind the table, or stands cut by the picture edge; on the jetty he sits on his heels, both knees are drawn; looked at enlarged
+intended S19 LEGLESS anna sits or kneels behind the table, or stands cut by the picture edge; on the jetty he sits on his heels, both knees are drawn; looked at enlarged
+intended S20 ARM_SHORT anna.L child proportions of the approved look, or the bent arm is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S20 LEGLESS anna sits or kneels behind the table, or stands cut by the picture edge; on the jetty he sits on his heels, both knees are drawn; looked at enlarged
+intended S21 ARM_SHORT anna.L child proportions of the approved look, or the bent arm is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S21 LEGLESS anna sits or kneels behind the table, or stands cut by the picture edge; on the jetty he sits on his heels, both knees are drawn; looked at enlarged
+intended S22 ARM_RATIO waterman.R his arm comes from outside the picture, one half is foreshortened; looked at enlarged
+intended S22 ELBOW_UP waterman.R arms spread or lifted over the cups on purpose; looked at enlarged, no broken arm
+intended S23 ARM_RATIO waterman.R his arm comes from outside the picture, one half is foreshortened; looked at enlarged
+intended S23 LEGLESS anna sits or kneels behind the table, or stands cut by the picture edge; on the jetty he sits on his heels, both knees are drawn; looked at enlarged
+intended S24 CROSS waterman.L he reaches across his own body on purpose; looked at enlarged
+intended S24 ELBOW_UP waterman.L arms spread or lifted over the cups on purpose; looked at enlarged, no broken arm
+intended S24 HAND_EDGE waterman.R his arm comes in from the edge or the sleeve covers the wrist on purpose; looked at enlarged
+intended S24 LEGLESS anna sits or kneels behind the table, or stands cut by the picture edge; on the jetty he sits on his heels, both knees are drawn; looked at enlarged
+intended S26 LEGLESS anna sits or kneels behind the table, or stands cut by the picture edge; on the jetty he sits on his heels, both knees are drawn; looked at enlarged
+intended S29 ARM_SHORT anna.L child proportions of the approved look, or the bent arm is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S29 ARM_SHORT anna.R child proportions of the approved look, or the bent arm is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S30 ARM_SHORT anna.L child proportions of the approved look, or the bent arm is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S30 ARM_SHORT anna.R child proportions of the approved look, or the bent arm is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S30 HAND_EDGE waterman.R his arm comes in from the edge or the sleeve covers the wrist on purpose; looked at enlarged
+intended S30 LEGLESS anna sits or kneels behind the table, or stands cut by the picture edge; on the jetty he sits on his heels, both knees are drawn; looked at enlarged
+intended S31 ELBOW_UP anna.R arms spread or lifted over the cups on purpose; looked at enlarged, no broken arm
+intended S31 LEGLESS anna sits or kneels behind the table, or stands cut by the picture edge; on the jetty he sits on his heels, both knees are drawn; looked at enlarged
+intended S32 LEGLESS anna sits or kneels behind the table, or stands cut by the picture edge; on the jetty he sits on his heels, both knees are drawn; looked at enlarged
+intended S33 ARM_SHORT anna.L child proportions of the approved look, or the bent arm is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S33 ARM_SHORT anna.R child proportions of the approved look, or the bent arm is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S33 LEGLESS anna sits or kneels behind the table, or stands cut by the picture edge; on the jetty he sits on his heels, both knees are drawn; looked at enlarged
+intended S36 ELBOW_UP waterman.L arms spread or lifted over the cups on purpose; looked at enlarged, no broken arm
+intended S36 ELBOW_UP waterman.R arms spread or lifted over the cups on purpose; looked at enlarged, no broken arm
+intended S37 ARM_POP waterman.R a fast gesture or the first step of a camera move; looked at frame by frame
+intended S37 ARM_SHORT anna.L child proportions of the approved look, or the bent arm is foreshortened towards us; looked at enlarged, joined at shoulder and wrist
+intended S37 ELBOW_UP tomas.L arms spread or lifted over the cups on purpose; looked at enlarged, no broken arm
+intended S37 HAND_POP waterman.R a fast gesture or the first step of a camera move; looked at frame by frame
+intended S38 ARM_RATIO waterman.R his arm comes from outside the picture, one half is foreshortened; looked at enlarged
+intended S38 HAND_EDGE waterman.R his arm comes in from the edge or the sleeve covers the wrist on purpose; looked at enlarged
+intended S39 ARM_POP anna.R a fast gesture or the first step of a camera move; looked at frame by frame
+intended S40 LEGLESS tomas sits or kneels behind the table, or stands cut by the picture edge; on the jetty he sits on his heels, both knees are drawn; looked at enlarged
+intended S41 FOOT_BACK tomas.L he sits on the boards with the legs folded to one side
+intended S41 FOOT_BACK tomas.R he sits on the boards with the legs folded to one side
+intended S41 LEG_RATIO tomas.L he sits on the boards with the legs folded to one side
+intended S42 LEGLESS tomas sits or kneels behind the table, or stands cut by the picture edge; on the jetty he sits on his heels, both knees are drawn; looked at enlarged
+intended S44 LEGLESS tomas sits or kneels behind the table, or stands cut by the picture edge; on the jetty he sits on his heels, both knees are drawn; looked at enlarged
+intended S13 LEG_POP * legs stand behind the table, never seen: the body is only whole so that no wall shows under her bodice
