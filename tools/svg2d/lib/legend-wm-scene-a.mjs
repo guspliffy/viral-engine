@@ -1,5 +1,5 @@
 // The Waterman, pictures 1 to 11. Opus 5.6, 1 Jan 2027. 1 to 8 keep the cuts of openings/opening-1.mp4. draw(n, t, x): t = board seconds, x = the kit of board.mjs (s since the shot's start, fs since the framing's).
-import { INK, R1, R2, mix, lerp, clamp, hash, ss, T, sp, pl, fill, line, clip, br, shp, limb, soft, five, glow, shade, el, bow, drip } from "./legend-wm-ink.mjs";
+import { INK, R1, R2, mix, lerp, clamp, hash, ss, T, sp, pl, fill, line, clip, br, strand, shp, limb, soft, five, glow, shade, el, bow, drip } from "./legend-wm-ink.mjs";
 import * as P from "./legend-wm-people.mjs"; import * as M from "./legend-wm-man.mjs"; import * as S from "./legend-wm-set.mjs"; import { mv, bg, wp, dark, tint, shake, at, knocks, across, sleeper, overTable, held, pulse, go, thru, blinkAt } from "./legend-wm-stage.mjs";
 export const HAS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
 const upright = (x, y, r, tea) => S.spill(x, y - .6 * r, r, 180, -.34, { col: "green", hand: 1 }) + (tea > 0 ? el(x, y - 1.17 * r, r * .86 * (.6 + .4 * tea), r * .26 * (.6 + .4 * tea), "#8dbb52") + el(x - r * .2, y - 1.22 * r, r * .3, r * .07, "#d6ef9c", .8) : "");
@@ -9,13 +9,15 @@ function s1(t, x) {
   const m = M.man({ x: 752, y: 925, k: 400, t, dir: -.25, lean: .12, head: { yaw: -30, pitch: -5, roll: -6, look: [-.75, -.9], smile: 1, open: .3 + .35 * tk }, armR: { x: 690 + 10 * st, y: 640, pose: "flat", ang: 148 + 5 * st, elbow: [1160, 980], hs: .85, wave: .4, behind: true }, armL: { x: 712, y: 1262, pose: "point", ang: 176, elbow: [420, 1500], hs: .62, dry: true }, armsOver: true });
   const a = P.anna({ x: 236, y: 1035, k: 268, t, dir: .18, lean: -.12, pose: false, head: { yaw: 24, pitch: -13, roll: -7, look: [.25, -1], expr: "upFear" } });
   const tb = across(t, 1560, 2050, { hy: 1180 });
-  return mv(x, [540, 960, 1.03], [540, 940, 1.09], bg(S.room({ t, win: [470, 560, 590], weeds: 14 }), [540, 960, 1]) + boy + dark(900, 1700, 700, .45) + m.R.svg + m.back + m.body + m.head + m.armL + a.all + tb.svg + tb.cup(330, 1740, { white: true, hand: 1, glow: 0, r: .9 }) + tb.cup(690, 1790, { col: "red", hand: 1, glow: .7 }) + tb.cup(960, 1700, { col: "red", hand: 1, glow: .5 }) + tb.cup(60, 1830, { col: "yellow", hand: 1, glow: .5 }));
+  return mv(x, [540, 960, 1.03], [540, 940, 1.09], bg(S.room({ t, win: [470, 560, 590], weeds: 14 }), [540, 960, 1]) + dark(900, 1700, 700, .4) + glow(330, 430, 520, "#7fd0b6", .34) + boy + m.R.svg + m.back + m.body + m.head + m.armL + a.all + tb.svg + tb.cup(330, 1740, { white: true, hand: 1, glow: 0, r: .9 }) + tb.cup(690, 1790, { col: "red", hand: 1, glow: .7 }) + tb.cup(960, 1700, { col: "red", hand: 1, glow: .5 }) + tb.cup(60, 1830, { col: "yellow", hand: 1, glow: .5 }));
 }
 function s2(t, x) {
   const st = ss(x.s / .9), D0 = "M-300 -300H1380V2300H-300Z", w = S.pond(D0, [540, 960, 1250], t, { weeds: 7, bub: 10 }), B = { x: 500, y: 830, k: 600, ang: -70 };
-  const boy = sleeper(t, { ...B, roll: 48, yaw: -8, head: { wild: .04 }, p: { armR: null, armL: null } }), H = M.warm([1180, 1980], { x: 1010 - 16 * st, y: 1500 + 46 * st, pose: "flat", ang: 158, raw: true, elbow: [1210, 1830], wave: .5, hs: 1.15 }, 430, { t, owner: "waterman.R", flip: true });
+  // his hair floats: long soft strands that wave behind the head, like weed
+  const HC = five("hairTo"), fl = Array.from({ length: 22 }, (_, i) => { const a = (-176 + 168 * (i * 5 % 22) / 21) * Math.PI / 180, l = 230 + 190 * hash(i * 3 + 1), sd = a < -1.5 ? -1 : 1, P = [0, .2, .4, .6, .8, 1].map((u) => { const q = 130 + l * u, w2 = a + sd * .34 * u * u + .2 * u * Math.sin(t * 1.3 + i * .5 - 2.4 * u); return [515 + Math.cos(w2) * q, 850 + Math.sin(w2) * q]; }), w = 46 + 20 * hash(i * 5); return strand(P, w + 15, INK) + strand(P, w, HC[1 + i % 3]) + strand(P.map(([p, q]) => [p - 5, q - 5]), w * .24, HC[4]); }).join("");
+  const boy = sleeper(t, { ...B, roll: 48, yaw: -8, head: { wild: 0 }, p: { armR: null, armL: null } }), H = M.warm([1180, 1980], { x: 1010 - 16 * st, y: 1500 + 46 * st, pose: "flat", ang: 158, raw: true, elbow: [1210, 1830], wave: .5, hs: 1.15 }, 430, { t, owner: "waterman.R", flip: true });
   const u = clamp((x.s - .25) / 1.1), b = u > 0 ? [0, 1, 2].map((i) => { const q = clamp(u * 1.25 - i * .12), r = (20 - 5 * i) * Math.min(1, q * 6); return r > 1 ? `<circle cx="${R1(600 + 250 * q + 22 * Math.sin(q * 7 + i) + 18 * i)}" cy="${R1(1062 - 620 * q)}" r="${R1(r)}" fill="#dff5ee" fill-opacity=".15" stroke="#eafff8" stroke-width="5"/>` + el(593 + 250 * q + 22 * Math.sin(q * 7 + i) + 18 * i, 1055 - 620 * q, r * .25, r * .2, "#ffffff") : ""; }).join("") : "";
-  return mv(x, [500, 930, 1.0], [505, 915, 1.07], w + boy + H.svg + b);
+  return mv(x, [500, 930, 1.0], [505, 915, 1.07], w + fl + boy + H.svg + b);
 }
 function s3(t, x) {
   const tk = x.talk("L03", t), j = knocks(t, x.cue.k3, .21), dn = thru(x.s, [0, [0, .1]], [.1, [0, 1]], [.55, [0, 1]], [.8, [.85, .1]], [1.6, [.85, .05]]), sh = j > 0 ? shake(t, 5) : [0, 0], k = 440;
@@ -36,7 +38,7 @@ function s5(t, x) {
   const boy = P.tomas({ x: 600 + 8 * Math.sin(t * .8), y: 480 + 10 * Math.sin(t * .6), k: 185, t, pose: "float", dir: .25 + .25 * Math.sin(t * .7), lean: .03 * Math.sin(t), legs: [[-.28, .1, .5], [.16, -.04, .5]], head: { expr: "sleepT", roll: -9, pitch: 10, yaw: 14 + 10 * Math.sin(t * .7), wild: 1 }, armL: { x: 430 + 8 * Math.sin(t), y: 800, pose: "rest", elbow: [460, 690] }, armR: { x: 770 + 8 * Math.sin(t + 1), y: 760, pose: "rest", elbow: [740, 700] } });
   const H = M.warm([1330, 1210], { x: 965, y: 800, pose: "spread", ang: 118 + 3 * Math.sin(t * 1.5), raw: true, elbow: [1250, 980], wave: .4, hs: 1.0 }, 360, { t, owner: "waterman.R", flip: true });
   const j = knocks(x.s, [.06], .2), a = P.anna({ x: 190, y: 1120, k: 300, t, dir: .5, lean: -.12, pose: false, head: { yaw: 50, pitch: lerp(12, -8, go(x.s, .2, .25)), look: lk, expr: "upFear", plaitSide: 1, plaitLen: 1.2 } }), tb = across(t, 1610, 2100, { hy: 1230 });
-  return mv(x, [560, 900, 1.08], [550, 880, 1.02], bg(S.room({ t, win: wn, inside: boy.all }), [540, 960, 1]) + H.svg + dark(100, 1500, 500, .4) + a.all + tb.svg + tb.cup(640, 1790, { col: "red", glow: .7, j, hand: 1, r: 1.1 }) + tb.cup(930, 1720, { col: "red", glow: .4, hand: 1 }) + tb.cup(380, 1880, { white: true, glow: 0, hand: -1, r: .9 }));
+  return mv(x, [560, 900, 1.08], [550, 880, 1.02], bg(S.room({ t, win: wn, inside: glow(600, 640, 480, "#7fd0b6", .3) + boy.all }), [540, 960, 1]) + H.svg + dark(100, 1500, 500, .1) + a.all + tb.svg + tb.cup(640, 1790, { col: "red", glow: .7, j, hand: 1, r: 1.1 }) + tb.cup(930, 1720, { col: "red", glow: .4, hand: 1 }) + tb.cup(380, 1880, { white: true, glow: 0, hand: -1, r: .9 }));
 }
 // the card trick: four swaps, each cup on its own way
 const SWAP = [[0, 2, 1], [1, 3, -1], [0, 1, 1]];
