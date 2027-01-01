@@ -16,6 +16,9 @@
 // heads and hands in this video"), so a rig that is silent to the checks can't slip through.
 // LEGLESS (a figure with room below it and no legs) needs a line per shot: "intended * ..." does not count for it. The Yellow Weasel (29 Dec
 // 2026) went out with nine such pictures behind one "intended * NO_LEGS *" line.
+// SILENT_HANDS (The Satori, 31 Dec 2026: the gate said PASS while the monster's own hands were logged nowhere; once logged, 43 findings and
+// 3 real faults came up: a loose hand at the edge, a hand turned round, a claw at the edge): a file of the film draws hands, paws or claws
+// and calls no logArm / logHand. Log them (a creature: judge its findings by eye), or a line per file: "intended * SILENT_HANDS <file> <why>".
 // Result: PASS when every finding has an "intended" line and no "real" line matches; otherwise FAIL with the untriaged list and
 // the strips command to look at them. REMEMBERS (24 Dec 2026, Egle: the same 8 minutes ran three times, the last time inside farm.mjs):
 // the findings are kept in out/.limbgate/ under a fingerprint of every source file the board can reach (tools/svg2d + the board's
@@ -124,10 +127,44 @@ export function fingerprint(board, libs = []) {
   h.update(resolve(board) + "\0" + libs.join("\0") + "\0"); walk(SVG2D); walk(dirname(resolve(board))); add(resolve(board)); libs.forEach((l) => add(resolve(l)));
   return h.digest("hex").slice(0, 24);
 }
+// a file's code -> the names of the functions that draw a hand, paw or claw; and does the file tell the checks about limbs at all?
+const LOGS = /\blog(Arm|Hand|Leg|Limb|Big|A)\b|\b(attachedArm|mittHand)\b/, bare = (code) => code.replace(/^\s*\/\/.*$/gm, "");
+export function handDrawers(code) {
+  const s = bare(code), at = [...s.matchAll(/^(?:export )?(?:function|const) (\w+)/gm)];
+  return at.filter((m, i) => /^\w*([Hh]and|[Pp]aw|[Cc]law)s?$/.test(m[1]) && /\b(limb|shp|fill|line|brush|sp)\(|<path/.test(s.slice(m.index, at[i + 1]?.index))).map((m) => m[1]);
+}
+// files = Map(path -> code) of one film: which hand drawers does nobody log? A file counts as heard when it logs, or builds on a part that
+// does, or when a RIG that imports it is heard. A scene, board or stage that imports it proves nothing: the people beside the beast log too.
+export function silentFiles(files) {
+  const deps = new Map([...files].map(([f, c]) => [f, [...c.matchAll(/^\s*(?:import|export)\b[^"'`;]*?["'](\.[^"']+\.mjs)["']/gm)].map((m) => resolve(dirname(f), m[1]))])), own = new Set([...files].filter(([, c]) => LOGS.test(bare(c))).map(([f]) => f));
+  const logs = (f) => own.has(f) || (deps.get(f) ?? []).some((d) => own.has(d));   // one step only: over many steps every look file reaches some rig that logs
+  const rigs = new Map(); for (const [f, D] of deps) if (!/scene|board|stage|film/.test(basename(f))) for (const d of D) rigs.set(d, [...(rigs.get(d) ?? []), f]);
+  const heard = (f, seen = new Set()) => logs(f) || (rigs.get(f) ?? []).some((r) => !seen.has(r) && (seen.add(r), heard(r, seen)));   // up through look files that only pass it on
+  return [...files].filter(([f]) => !heard(f)).map(([f, c]) => ({ f, names: handDrawers(c) })).filter((x) => x.names.length);
+}
+// Which of them does the film really call? Node counts the calls itself (precise coverage), in three moments of every shot.
+export async function silentcheck(board) {
+  const { Session } = await import("node:inspector/promises"), S = new Session(); S.connect();
+  await S.post("Profiler.enable"); await S.post("Profiler.startPreciseCoverage", { callCount: true, detailed: false });
+  const B = await import(pathToFileURL(resolve(board)).href), url = (r) => r.url.startsWith("file:") && !r.url.includes("/node_modules/");
+  const take = async () => (await S.post("Profiler.takePreciseCoverage")).result.filter(url), files = new Map(), rows = new Map(); let silent = null;
+  if (B.SUBS && "on" in B.SUBS) B.SUBS.on = false;
+  for (const r of await take()) files.set(fileURLToPath(r.url), "");
+  for (const f of files.keys()) files.set(f, readFileSync(f, "utf8"));
+  silent = new Map(silentFiles(files).map((x) => [x.f, new Set(x.names)])); if (!silent.size) return { rows: [] };
+  for (const sh of B.TIMELINE) for (const u of [.1, .5, .9]) {
+    const t = sh.at + (sh.end - sh.at) * u; B.draw(t);
+    for (const r of await take()) { const N = silent.get(fileURLToPath(r.url)); if (!N) continue;
+      for (const q of r.functions) if (N.has(q.functionName) && q.ranges[0].count > 0) { const k = `${sh.id}|${r.url}`, w = rows.get(k) ?? { id: sh.id, kind: "SILENT_HANDS", owner: basename(fileURLToPath(r.url), ".mjs"), t0: t, t1: t, names: new Set() }; w.t1 = t; w.names.add(q.functionName); rows.set(k, w); } }
+  }
+  S.disconnect();
+  return { rows: [...rows.values()].map(({ names, ...w }) => ({ ...w, text: `${[...names].join(", ")} draws here and no arm or hand is logged: no check has judged it` })) };
+}
+
 // The checks don't need each other, so they run in threads side by side, the slow one (armcheck's walk along every elbow) in parts (30 Dec 2026,
 // Nyi Roro Kidul: one after the other the gate took 3 min 43, and it runs again after every change of the drawing). Each thread loads the
 // board itself: the same moments, the same findings.
-const CHECKS = { armcheck, handcheck, legcheck, contactcheck };
+const CHECKS = { armcheck, handcheck, legcheck, contactcheck, silentcheck: (b) => silentcheck(b) };
 const aside = ([check, opts]) => new Promise((ok, no) => {
   const w = new Worker(new URL(import.meta.url), { workerData: { limbgate: { check, opts } }, execArgv: [] });
   w.once("message", (json) => ok(JSON.parse(json))); w.once("error", no); w.once("exit", () => no(new Error(`limbgate: ${check} ended without an answer`)));
@@ -135,15 +172,16 @@ const aside = ([check, opts]) => new Promise((ok, no) => {
 if (!isMainThread && workerData?.limbgate) { const { check, opts: { board, ...o } } = workerData.limbgate; parentPort.postMessage(JSON.stringify(await CHECKS[check](board, o))); }
 
 async function measure(board, libs) {
-  const n = Math.max(1, Math.min(6, availableParallelism())), jobs = [["handcheck", { libs }], ["contactcheck", { libs }], ["armcheck", { libs, flips: false }], ["legcheck", { libs }], ...Array.from({ length: n }, (_, i) => ["armcheck", { libs, flips: [i, n] }])], got = [];
+  const n = Math.max(1, Math.min(6, availableParallelism())), jobs = [["handcheck", { libs }], ["contactcheck", { libs }], ["armcheck", { libs, flips: false }], ["legcheck", { libs }], ["silentcheck", {}], ...Array.from({ length: n }, (_, i) => ["armcheck", { libs, flips: [i, n] }])], got = [];
   const next = async () => { while (got.length < jobs.length) { const i = got.push(null) - 1; got[i] = await aside([jobs[i][0], { board, ...jobs[i][1] }]); } };
   await Promise.all(Array.from({ length: n }, next));
-  const [H, C, A, L, ...flips] = got; A.rows = [...A.rows, ...flips.flatMap((f) => f.rows)].sort((a, b) => a.t0 - b.t0 || a.kind.localeCompare(b.kind));
+  const [H, C, A, L, Q, ...flips] = got; A.rows = [...A.rows, ...flips.flatMap((f) => f.rows)].sort((a, b) => a.t0 - b.t0 || a.kind.localeCompare(b.kind));
   const rows = [
     ...A.rows.map((r) => ({ ...r, check: "armcheck" })), ...H.rows.map((r) => ({ ...r, check: "handcheck" })), ...L.rows.map((r) => ({ ...r, check: "legcheck" })),
     ...C.rows.filter((r) => FOOT_KINDS.test(r.kind)).map((r) => ({ ...r, owner: r.key, check: "contactcheck" })),
   ];
   if (!A.nArms) rows.push({ id: "*", kind: "NO_ARMS", owner: "*", t0: 0, t1: 0, text: "no arm was logged: armcheck judged nothing", check: "limbgate" });
+  rows.push(...Q.rows.map((r) => ({ ...r, check: "limbgate" })));
   if (!L.nLegs) rows.push({ id: "*", kind: "NO_LEGS", owner: "*", t0: 0, t1: 0, text: "no leg was logged: legcheck judged nothing", check: "limbgate" });
   return rows;
 }
