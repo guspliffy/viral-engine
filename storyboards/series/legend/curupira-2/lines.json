@@ -1,0 +1,197 @@
+{
+ "_about": "The Curupira, new story (Two Papas), v4, LOCKED 31 Dec 2026 15:40 Berlin. N usual storyteller, I the one inside and O the one outside = SAME cast father on purpose (O far away and outdoors), G Nina 6.",
+ "voices": {
+  "N": {
+   "cast": "narrator"
+  },
+  "I": {
+   "cast": "father"
+  },
+  "O": {
+   "cast": "father"
+  },
+  "G": {
+   "cast": "little-girl"
+  }
+ },
+ "say": {
+  "L03": "Nina, that's a Koo-roo-PEE-rah. Look at his feet.",
+  "L04": "The one out there is a Koo-roo-PEE-rah, darling."
+ },
+ "lines": [
+  [
+   "L01",
+   "O",
+   "Nina? Come out to me, darling.",
+   ""
+  ],
+  [
+   "L02",
+   "I",
+   "Don't answer. That's not your papa.",
+   ""
+  ],
+  [
+   "L03",
+   "O",
+   "Nina, that's a Curupira. Look at his feet.",
+   ""
+  ],
+  [
+   "L04",
+   "I",
+   "The one out there is a Curupira, darling.",
+   ""
+  ],
+  [
+   "L05",
+   "N",
+   "It takes children, in the voice of somebody they love. But its feet are on backwards.",
+   ""
+  ],
+  [
+   "L06",
+   "G",
+   "Papa, where's your shirt?",
+   ""
+  ],
+  [
+   "L07",
+   "I",
+   "The one out there is wearing it.",
+   ""
+  ],
+  [
+   "L08",
+   "I",
+   "It can't take you. Not unless you give it your hand.",
+   ""
+  ],
+  [
+   "L09",
+   "O",
+   "Then don't give him yours, Nina.",
+   ""
+  ],
+  [
+   "L10",
+   "G",
+   "Papa... why do your footprints go outside?",
+   ""
+  ],
+  [
+   "L11",
+   "I",
+   "I only came in.",
+   ""
+  ],
+  [
+   "L12",
+   "G",
+   "Show me your feet.",
+   ""
+  ],
+  [
+   "L13",
+   "I",
+   "Give me your hand first.",
+   ""
+  ],
+  [
+   "L14",
+   "G",
+   "Papa said... it can't leave a knot alone.",
+   ""
+  ],
+  [
+   "L15",
+   "N",
+   "Hunters in the Amazon carry a knotted vine. Her father had left his at home.",
+   ""
+  ],
+  [
+   "L16",
+   "G",
+   "Can you undo this for me?",
+   ""
+  ],
+  [
+   "L17",
+   "I",
+   "It's late, darling.",
+   ""
+  ],
+  [
+   "L18",
+   "N",
+   "But his fingers had already started. Nine knots. Six.",
+   ""
+  ],
+  [
+   "L19",
+   "I",
+   "Where are you going, Nina?",
+   ""
+  ],
+  [
+   "L20",
+   "G",
+   "To get you more knots.",
+   ""
+  ],
+  [
+   "L21",
+   "N",
+   "Three.",
+   ""
+  ],
+  [
+   "L22",
+   "O",
+   "Run, Nina! Run to me!",
+   ""
+  ],
+  [
+   "L23",
+   "G",
+   "Show me your feet!",
+   ""
+  ],
+  [
+   "L24",
+   "O",
+   "Come closer, and look.",
+   ""
+  ],
+  [
+   "L25",
+   "G",
+   "Papa!",
+   ""
+  ],
+  [
+   "L26",
+   "O",
+   "There. You gave me your hand.",
+   ""
+  ],
+  [
+   "L27",
+   "N",
+   "His footprints were backwards, too.",
+   ""
+  ],
+  [
+   "L28",
+   "I",
+   "I told you, darling. That's not your papa.",
+   ""
+  ],
+  [
+   "L29",
+   "N",
+   "They had killed her father first. One took his hat. One took his shirt. And neither of them had lied.",
+   ""
+  ]
+ ]
+}
