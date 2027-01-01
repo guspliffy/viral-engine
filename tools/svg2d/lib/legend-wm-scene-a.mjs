@@ -13,7 +13,7 @@ function s1(t, x) {
 }
 function s2(t, x) {
   const st = ss(x.s / .9), D0 = "M-300 -300H1380V2300H-300Z", w = S.pond(D0, [540, 960, 1250], t, { weeds: 7, bub: 10 }), B = { x: 500, y: 830, k: 600, ang: -70 };
-  const boy = sleeper(t, { ...B, roll: 48, yaw: -8, p: { armR: null, armL: null } }), H = M.warm([1180, 1980], { x: 1010 - 16 * st, y: 1500 + 46 * st, pose: "flat", ang: 158, raw: true, elbow: [1210, 1830], wave: .5, hs: 1.15 }, 430, { t, owner: "waterman.R", flip: true });
+  const boy = sleeper(t, { ...B, roll: 48, yaw: -8, head: { wild: .04 }, p: { armR: null, armL: null } }), H = M.warm([1180, 1980], { x: 1010 - 16 * st, y: 1500 + 46 * st, pose: "flat", ang: 158, raw: true, elbow: [1210, 1830], wave: .5, hs: 1.15 }, 430, { t, owner: "waterman.R", flip: true });
   const u = clamp((x.s - .25) / 1.1), b = u > 0 ? [0, 1, 2].map((i) => { const q = clamp(u * 1.25 - i * .12), r = (20 - 5 * i) * Math.min(1, q * 6); return r > 1 ? `<circle cx="${R1(600 + 250 * q + 22 * Math.sin(q * 7 + i) + 18 * i)}" cy="${R1(1062 - 620 * q)}" r="${R1(r)}" fill="#dff5ee" fill-opacity=".15" stroke="#eafff8" stroke-width="5"/>` + el(593 + 250 * q + 22 * Math.sin(q * 7 + i) + 18 * i, 1055 - 620 * q, r * .25, r * .2, "#ffffff") : ""; }).join("") : "";
   return mv(x, [500, 930, 1.0], [505, 915, 1.07], w + boy + H.svg + b);
 }
