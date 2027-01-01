@@ -192,7 +192,7 @@ jobs:
       - name: Name the muffled and cut takes (TAKES.txt)
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg python3-numpy > /dev/null
-          bash qa/voicetakes.sh out/voices
+          bash qa/voicetakes.sh out/voices "${{ needs.plan.outputs.lines_path }}"
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
