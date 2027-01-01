@@ -9,14 +9,14 @@ export const W = 1080, H = 1920, FPS = 30;
 // The farm has no Inter: without this the captions fall back to a serif face and the page gets a black line on top.
 export const HEAD = `<style>@font-face { font-family: Inter; font-weight: 900; src: url(data:font/otf;base64,${readFileSync("assets/fonts/Inter-Black.otf").toString("base64")}); }</style>`;
 const DIR = "storyboards/series/legend/rumpelstiltskin";
-const TIM = JSON.parse(readFileSync(`${DIR}/timing.json`, "utf8")), SPEC = JSON.parse(readFileSync(`${DIR}/lines.json`, "utf8"));
+const TIM = JSON.parse(readFileSync(`${DIR}/${process.env.RS_TIMING ?? "timing.json"}`, "utf8")), SPEC = JSON.parse(readFileSync(`${DIR}/lines.json`, "utf8"));
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
 export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
 const BREAKS = JSON.parse(readFileSync(`${DIR}/breaks.json`, "utf8"));
-const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
+const rows = [...(SPEC.lines ?? SPEC), ...(TIM.extra ?? [])].filter((r) => Array.isArray(r));
 export const LINE = {};
 for (const [id, who, text] of rows) {
   const tl = TIM.lines[id]; if (!tl) continue;
@@ -55,8 +55,9 @@ import * as SA from "../../../../tools/svg2d/lib/legend-rs-scene-a.mjs";   // li
 import * as SB from "../../../../tools/svg2d/lib/legend-rs-scene-b.mjs";
 import * as SC from "../../../../tools/svg2d/lib/legend-rs-scene-c.mjs";
 import * as SD from "../../../../tools/svg2d/lib/legend-rs-scene-d.mjs";
+import * as SO from "../../../../tools/svg2d/lib/legend-rs-open2.mjs";
 const DRAW = {};
-for (const m of [SA, SB, SC, SD]) for (const n of m.HAS) DRAW[n] = (t, x) => m.draw(n, t, x);
+for (const m of [SA, SB, SC, SD, SO]) for (const n of m.HAS) DRAW[n] = (t, x) => m.draw(n, t, x);
 const SH = Object.fromEntries(TIM.shots.map((s) => [s.shot, s]));
 const ALL = TIM.shots.map((s, i) => ({ id: "S" + String(s.shot).padStart(2, "0"), n: s.shot, at: s.t0, end: i === TIM.shots.length - 1 ? TIM.end : s.t1 }));
 export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
