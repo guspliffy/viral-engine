@@ -1,0 +1,153 @@
+{
+ "id": "b",
+ "name": "Ken, don't answer her!",
+ "lines": [
+  [
+   "L01",
+   "M",
+   "Ken, don't answer her!",
+   ""
+  ],
+  [
+   "L01b",
+   "H",
+   "What shall we play?",
+   ""
+  ],
+  [
+   "L02",
+   "K",
+   "Statues!",
+   ""
+  ],
+  [
+   "L03",
+   "N",
+   "Ken is still standing there.",
+   ""
+  ]
+ ],
+ "shots": [
+  {
+   "n": 1,
+   "view": "WARN",
+   "tail": 0.1,
+   "lines": [
+    [
+     "L01",
+     0.05
+    ],
+    [
+     "L01b",
+     0.15
+    ]
+   ],
+   "framings": [
+    [
+     "A",
+     0,
+     [
+      "WARN",
+      {
+       "id": "L01"
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "line",
+      "L01b",
+      -0.06
+     ],
+     [
+      "HER",
+      {
+       "id": "L01b"
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "n": 2,
+   "view": "POSE",
+   "tail": 0.1,
+   "lines": [
+    [
+     "L02",
+     0.05
+    ]
+   ],
+   "framings": [
+    [
+     "A",
+     0,
+     [
+      "POSE",
+      {
+       "id": "L02"
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "n": 3,
+   "view": "STONE",
+   "lines": [
+    [
+     "L03",
+     0.85
+    ]
+   ],
+   "framings": [
+    [
+     "A",
+     0,
+     [
+      "FACE",
+      {
+       "laugh": 1
+      }
+     ]
+    ],
+    [
+     "B",
+     [
+      "line",
+      "L03",
+      -0.1
+     ],
+     [
+      "EYE",
+      {
+       "expr": "scared"
+      }
+     ]
+    ],
+    [
+     "C",
+     [
+      "line",
+      "L03",
+      0.55
+     ],
+     [
+      "GIRLS"
+     ]
+    ]
+   ]
+  }
+ ],
+ "statue": "scared",
+ "picks": {
+  "L01": [
+   "MB1",
+   1,
+   4
+  ],
+  "L01b": "/mnt/project-files/videos/folklore-legend/hanako/vo/L01",
+  "L02": "/mnt/project-files/videos/folklore-legend/hanako/vo/L02"
+ }
+}

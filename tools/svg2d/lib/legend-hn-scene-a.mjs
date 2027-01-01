@@ -5,9 +5,10 @@ const c = (h) => T(h, 2), shade = (x, y, rx, ry, a = .45) => `<ellipse cx="${Mat
 const ground = (q, m = 1) => shade(q.x, q.y + .02 * q.k, .62 * q.k * m, .1 * q.k);
 // a person in the room, with the shadow under the feet
 const put = (V, X, Z, o) => { const q = S.at(V, X, Z); return { svg: ground(q) + per({ ...q, ...o }).all, q }; };
-export const stoneKen = (q, o = {}) => { stone(1); const r = per({ ...KEN(1), ...q, ...o, stone: 1, who: "ken" }); stone(0); return r; };
+let STAT = {}; export const setStatue = (e) => { STAT = e ? { expr: e, tongue: 0 } : {}; }, statueHead = (h) => ({ ...h, ...STAT });   // the face he froze with in the opening (opening.json "statue"): the same in every later picture
+export const stoneKen = (q, o = {}) => { stone(1); const K = KEN(1), r = per({ ...K, head: statueHead(K.head), ...q, ...o, stone: 1, who: "ken" }); stone(0); return r; };
 // the stork: u 0 standing .. 1 in the pose
-const KEN = (u, w = 0) => ({ who: "ken", legs: [{ d: [-.1, 0], dir: 1, view: .5 }, { d: [lerp(.17, .4, u), lerp(0, -.56, u)], bend: -1, ang: lerp(0, 24, u) + w * 8, view: .8, dir: 1 }], lean: .04 * u + w * .05, L: { d: [lerp(-.1, -.82, u), lerp(1.06, -.32 + w * .12, u)], pose: { from: "rest", to: "splay", u }, ang: lerp(4, 116, u), bend: 1 }, R: { d: [lerp(.1, .82, u), lerp(1.06, -.32 - w * .12, u)], pose: { from: "rest", to: "splay", u }, ang: lerp(-4, -116, u), bend: -1 }, head: { expr: { from: "up", to: "tongue", u }, tongue: clamp(u * 1.6 - .5), roll: 6 * u + w * 7, yaw: 10 } });
+export const KEN = (u, w = 0) => ({ who: "ken", legs: [{ d: [-.1, 0], dir: 1, view: .5 }, { d: [lerp(.17, .4, u), lerp(0, -.56, u)], bend: -1, ang: lerp(0, 24, u) + w * 8, view: .8, dir: 1 }], lean: .04 * u + w * .05, L: { d: [lerp(-.1, -.82, u), lerp(1.06, -.32 + w * .12, u)], pose: { from: "rest", to: "splay", u }, ang: lerp(4, 116, u), bend: 1 }, R: { d: [lerp(.1, .82, u), lerp(1.06, -.32 - w * .12, u)], pose: { from: "rest", to: "splay", u }, ang: lerp(-4, -116, u), bend: -1 }, head: { expr: { from: "up", to: "tongue", u }, tongue: clamp(u * 1.6 - .5), roll: 6 * u + w * 7, yaw: 10 } });
 const GIG = (t, i) => ({ L: { d: [.27, -.1], pose: "flat", ang: 160, fold: .1, over: 1 }, R: { d: [-.27, -.12], pose: "flat", ang: -160, fold: .1, over: 1 }, head: { expr: "giggle", pitch: 6 + 5 * Math.sin(t * 13 + i * 2), dy: .02 * Math.sin(t * 13 + i * 2), yaw: i ? -22 : 20 }, up: .012 + .012 * Math.sin(t * 13 + i * 2) });
 
 // ---------------------------------------------------------------- 1: what shall we play?

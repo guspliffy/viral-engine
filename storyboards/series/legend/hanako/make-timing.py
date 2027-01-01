@@ -8,9 +8,6 @@ SRC = sys.argv[1] if len(sys.argv) > 1 else "/mnt/project-files/videos/folklore-
 GAP = {"L09": [.5, .28], "L10": [.55, .5], "L11": [.4], "L12": [.4, .22, .25, .45], "L13": [.45], "L15": [.5], "L16": [.45], "L20": [.35], "L24": [1.0]}
 # shot: (n, view, mood, min seconds, tail after the last word, [(line, offset after the shot start or after the line before it)], [framings: (name, seconds | ("word", line, n, d) | ("line", line, d) | ("after", line, s) | ("end", line, n, d))])
 S = [
- (1, "HANGS", "gold", 2.0, .35, [("L01", .1)], [("A", 0), ("B", ("word", "L01", 3, .05))]),
- (2, "STATUES", "gold", 1.3, .45, [("L02", .1)], [("A", 0)]),
- (3, "STONE", "gold", 2.9, .75, [("L03", .3)], [("A", 0), ("B", ("word", "L03", 3, .0)), ("C", ("after", "L03", .05))]),
  (4, "HOPS", "gold", 2.7, .35, [("L04", .95)], [("A", 0), ("B", ("line", "L04", -.05))]),
  (5, "BLURTS", "gold", 1.6, .4, [("L05", .2)], [("A", 0)]),
  (6, "HIDING", "gold", 3.8, 1.0, [("L06", 1.0)], [("A", 0), ("B", .95), ("C", ("after", "L06", -.35))]),
@@ -31,10 +28,16 @@ S = [
  (21, "RUN", "tune", 3.6, 2.0, [("L21", .75)], [("A", 0), ("B", ("after", "L21", .05)), ("C", ("after", "L21", .95))]),
  (22, "EVERYBODY", "tune", 4.0, 1.0, [("L22", 1.9)], [("A", 0), ("B", 1.3)]),
  (23, "THRESHOLD", "tune", 5.0, .75, [("L23", .4)], [("A", 0), ("B", ("word", "L23", 3, .0)), ("C", ("word", "L23", 7, .15))]),
- (24, "FOUR", "road", 6.4, .9, [("L24", .5)], [("A", 0), ("B", ("word", "L24", 3, .1))]),
- (25, "YOURHOUSE", "road", 4.6, 1.5, [("L25", 1.35)], [("A", 0), ("B", 1.05)])]
+ (24, "FOUR", "road", 0, .5, [("L24", .5)], [("A", 0), ("B", ("word", "L24", 3, .1))]),
+ (25, "YOURHOUSE", "road", 0, .75, [("L25", .7)], [("A", 0), ("B", .6)])]
+# THE OPENING (1 Jan 2027, Jonny: the first 5 to 6 s lose the most viewers): shots 1 to 3 come from opening.json (one of open/*.json); they last OPEN_END together, as long as the first version, so everything after it stays where it was
+OP = json.load(open(HERE + "/opening.json")); OPEN_END = OP.get("end", 6.2); TUP = lambda f: tuple(f) if isinstance(f, list) else f
+if OP.get("ending") == "fast":   # 1 Jan: no silent holds between "Hanako." and the last line
+    GAP["L24"] = [.45]; R = {23: dict(mn=3.95), 24: dict(tail=.25, at=.2), 25: dict(tail=.45, at=.5)}
+    S = [(r[0], r[1], r[2], R[r[0]].get("mn", r[3]), R[r[0]].get("tail", r[4]), [(l, R[r[0]].get("at", v)) for l, v in r[5]], [(k, .4 if (r[0], k) == (25, "B") else v) for k, v in r[6]]) if r[0] in R else r for r in S]
+S = [(q["n"], q["view"], "gold", q.get("min", 0), q.get("tail", 0), [tuple(v) for v in q["lines"]], [(f[0], TUP(f[1])) for f in q["framings"]]) for q in OP["shots"]] + S; VIEWS = {q["n"]: {f[0]: f[2] for f in q["framings"]} for q in OP["shots"]}
 F = lambda t: round(round(t * 30) / 30, 4)
-lines = {l[0]: l for l in json.load(open(HERE + "/lines.json"))["lines"]}
+lines = {**{l[0]: l for l in json.load(open(HERE + "/lines.json"))["lines"]}, **{l[0]: l for l in OP["lines"]}}
 def take(i):   # -> dur, voiced runs, words (all relative to the take's start)
     who, text = lines[i][1], lines[i][2]
     if not os.path.exists(f"{SRC}/{i}.wav"):
@@ -80,7 +83,9 @@ for s in S:
     for i, off in ls:
         d, voiced, W, dr = take(i); at = round(t + off, 3); draft += [i] if dr else []
         L[i] = dict(who=lines[i][1], text=lines[i][2], at=at, dur=d, voEnd=round(at + voiced[-1][1], 3), voiced=[[round(at+p, 3), round(at+q, 3)] for p, q in voiced], words=[[w, round(at+p, 3), round(at+q, 3)] for w, p, q in W]); t = L[i]["voEnd"]
-    t1 = F(max(t0 + mn, L[tail[1]]["words"][tail[2]][1] + tail[3] if isinstance(tail, tuple) else t + tail if ls else 0)); q = dict(shot=n, t0=F(t0), t1=t1, mood=mood, view=view)
+    t1 = F(max(t0 + mn, L[tail[1]]["words"][tail[2]][1] + tail[3] if isinstance(tail, tuple) else t + tail if ls else 0)); 
+    if n == 3: assert t + .1 < OPEN_END, f"the opening is {t - OPEN_END + .1:.2f} s too long"; t1 = OPEN_END
+    q = dict(shot=n, t0=F(t0), t1=t1, mood=mood, view=view, **({"views": VIEWS[n]} if n in VIEWS else {}))
     if len(s) > 6:
         def at_(f):
             if not isinstance(f, tuple): return t0 + f
@@ -94,7 +99,8 @@ END = t0
 T0 = {q["shot"]: q["t0"] for q in sh}; T1 = {q["shot"]: q["t1"] for q in sh}; f0 = lambda n, name: next(q[1] for s_ in sh if s_["shot"] == n for q in s_["framings"] if q[0] == name); wd = lambda i, n: L[i]["words"][n][1]; vo = lambda i: L[i]["voEnd"]
 # CUES: one list for picture and sound (board seconds)
 fr = f0; A = lambda n: T0[n]; we = lambda i, n: L[i]["words"][n][2]
-cues = dict(knock1=A(1) + .02, pose2=A(2) + .12, stone3=[A(3) + .02, A(3) + .75], fly3=[fr(3, "B"), T1[3]], hop4=[A(4) + .12, A(4) + .42], tap4=A(4) + .27, run6=[A(6) + .05, A(6) + .22, A(6) + .39, A(6) + .56], slam6=A(6) + .72, open6=fr(6, "B") + .1, palms6=[fr(6, "C") + .22, fr(6, "C") + .5], turn7=A(7) + .1, back7=fr(7, "B") + .05, step8=A(8) + .3, key8=[fr(8, "B") + .05, T1[8] - .2], up9=A(9) + .45, tick9=[fr(9, "B") + .1, fr(9, "B") + 1.1], idea9=fr(9, "C") + .5, home9=[round(fr(9, "D") + .12 + .22 * i, 3) for i in range(3)], finger10=fr(10, "C") + .2, clap11=[A(11) + .15, A(11) + .5], sit11=A(11) + 1.0, war11=[fr(11, "B"), fr(11, "D")], legs11=[fr(11, "C"), fr(11, "D")], finger12=A(12) + .15, zip12=[fr(12, "B") + .7, T1[12] - .45], tick13=fr(13, "B") + .45, fore14=A(14) + .15, dust14=A(14) + .8, chest14=fr(14, "B") + .35, open14=fr(14, "C") + .25, shut14=fr(14, "C") + .95, slide15=[A(15) + .1, L["L15"]["words"][1][1]], palm15=vo("L15") - .5, smile15=fr(15, "B") + .25, palm16=A(16) + .75, lips16=fr(16, "B") + .35, strap16=fr(16, "C") + .1, bite16=fr(16, "C") + .55, tick17=[A(17) + .2, A(17) + .9, fr(17, "B") + .9, fr(17, "B") + 2.1, fr(17, "C") + .9], walk17=[fr(17, "B") + .2, fr(17, "B") + .75, fr(17, "B") + 1.3], finger17=[fr(17, "C"), T1[17]], jump18=A(18) + .1, drop18=A(18) + .3, five18=fr(18, "B") + .12, tune=fr(18, "B") + .2, turn18=fr(18, "C") + .25, stop19=fr(19, "B") + .5, jump20=A(20) + .1, foot21=A(21) + .5, fall21=fr(21, "B") + .15, out21=fr(21, "C"), toes22=A(22), tear22=wd("L22", 0) - .3, lift23=fr(23, "B") + .3, over23=fr(23, "C") - .1, fire23=fr(23, "C") + .5, count24=[round(fr(24, "B") + .3 + (wd("L24", 8) - fr(24, "B") - .3) * i / 3, 3) for i in range(4)], grey25=A(25) + .4, lean25=fr(25, "B") + .1, cut25=T1[25] - .7)
+eye3 = next((f for z in sh if z["shot"] == 3 for f in z["framings"] if VIEWS[3][f[0]][0] == "EYE"), [0, T1[3], T1[3]])
+cues = dict(knock=([A(1) + .02, A(1) + .36] if VIEWS[1]["A"][0] == "KNOCK" else []), pose2=A(2) + .05, stone3=[A(3) + .02, fr(3, "B") - .04], fly3=[eye3[1], eye3[2]], hop4=[A(4) + .12, A(4) + .42], tap4=A(4) + .27, run6=[A(6) + .05, A(6) + .22, A(6) + .39, A(6) + .56], slam6=A(6) + .72, open6=fr(6, "B") + .1, palms6=[fr(6, "C") + .22, fr(6, "C") + .5], turn7=A(7) + .1, back7=fr(7, "B") + .05, step8=A(8) + .3, key8=[fr(8, "B") + .05, T1[8] - .2], up9=A(9) + .45, tick9=[fr(9, "B") + .1, fr(9, "B") + 1.1], idea9=fr(9, "C") + .5, home9=[round(fr(9, "D") + .12 + .22 * i, 3) for i in range(3)], finger10=fr(10, "C") + .2, clap11=[A(11) + .15, A(11) + .5], sit11=A(11) + 1.0, war11=[fr(11, "B"), fr(11, "D")], legs11=[fr(11, "C"), fr(11, "D")], finger12=A(12) + .15, zip12=[fr(12, "B") + .7, T1[12] - .45], tick13=fr(13, "B") + .45, fore14=A(14) + .15, dust14=A(14) + .8, chest14=fr(14, "B") + .35, open14=fr(14, "C") + .25, shut14=fr(14, "C") + .95, slide15=[A(15) + .1, L["L15"]["words"][1][1]], palm15=vo("L15") - .5, smile15=fr(15, "B") + .25, palm16=A(16) + .75, lips16=fr(16, "B") + .35, strap16=fr(16, "C") + .1, bite16=fr(16, "C") + .55, tick17=[A(17) + .2, A(17) + .9, fr(17, "B") + .9, fr(17, "B") + 2.1, fr(17, "C") + .9], walk17=[fr(17, "B") + .2, fr(17, "B") + .75, fr(17, "B") + 1.3], finger17=[fr(17, "C"), T1[17]], jump18=A(18) + .1, drop18=A(18) + .3, five18=fr(18, "B") + .12, tune=fr(18, "B") + .2, turn18=fr(18, "C") + .25, stop19=fr(19, "B") + .5, jump20=A(20) + .1, foot21=A(21) + .5, fall21=fr(21, "B") + .15, out21=fr(21, "C"), toes22=A(22), tear22=wd("L22", 0) - .3, lift23=fr(23, "B") + .3, over23=fr(23, "C") - .1, fire23=fr(23, "C") + .5, count24=[round(fr(24, "B") + .3 + (wd("L24", 8) - fr(24, "B") - .3) * i / 3, 3) for i in range(4)], grey25=A(25) + .22, lean25=fr(25, "B") + .03, cut25=T1[25] - .4)
 cues = {k: [round(x, 3) for x in v] if isinstance(v, list) else round(v, 3) for k, v in cues.items()}
 json.dump(dict(_about="1x board clock; posted = 1x / 1.08. make-timing.py. Tightened takes in out/legend-hn/vo. Lines listed in draft have no voice yet: guessed.", draft=draft, end=END, cues=cues, shots=sh, lines=L), open(HERE + "/timing.json", "w"), indent=1, ensure_ascii=False)
 print("end", END, "posted", round(END/1.08, 2), "draft lines", len(draft)); print(" ".join(f"{q['shot']}:{q['t0']}({round(q['t1']-q['t0'],2)})" for q in sh))

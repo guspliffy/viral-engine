@@ -12,11 +12,14 @@ const DIR = "storyboards/series/legend/hanako";
 const TIM = JSON.parse(readFileSync(`${DIR}/timing.json`, "utf8")), SPEC = JSON.parse(readFileSync(`${DIR}/lines.json`, "utf8"));
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
 const ease = (u) => { u = clamp(u); return u * u * (3 - 2 * u); };
+// "stop": 24 in opening.json = the film stops after that picture (Jonny, 1 Jan 2027: it ends on the fourth shadow). The timing, score and mix keep the cut scene; mux cuts the mix at DUR
+{ const k = JSON.parse(readFileSync(`${DIR}/opening.json`, "utf8")).stop, q = k && TIM.shots.find((v) => v.shot === k); if (q) { TIM.end = q.t1; TIM.shots = TIM.shots.filter((v) => v.shot <= k); for (const id of Object.keys(TIM.lines)) if (TIM.lines[id].at >= q.t1) delete TIM.lines[id]; } }
 export const DUR = TIM.end;
 export const T = Object.assign(Object.fromEntries(TIM.shots.map((s) => [s.shot, s.t0])), { END: TIM.end });
 
 const BREAKS = JSON.parse(readFileSync(`${DIR}/breaks.json`, "utf8"));
-const rows = (SPEC.lines ?? SPEC).filter((r) => Array.isArray(r));
+const OPENING = JSON.parse(readFileSync(`${DIR}/opening.json`, "utf8")).lines, OPID = new Set(OPENING.map((r) => r[0]));   // the new opening (1 Jan 2027)
+const rows = [...OPENING, ...(SPEC.lines ?? SPEC).filter((r) => Array.isArray(r) && !OPID.has(r[0]))];
 export const LINE = {};
 for (const [id, who, text] of rows) {
   const tl = TIM.lines[id]; if (!tl) continue;
@@ -54,8 +57,11 @@ const word = (id, n) => { const ln = LINE[id]; if (!ln) return null; const i = t
 import * as SA from "../../../../tools/svg2d/lib/legend-hn-scene-a.mjs";   // literal imports: the render snapshot follows only these
 import * as SB from "../../../../tools/svg2d/lib/legend-hn-scene-b.mjs";
 import * as SC from "../../../../tools/svg2d/lib/legend-hn-scene-c.mjs";
+import * as SO from "../../../../tools/svg2d/lib/legend-hn-scene-o.mjs";
+SA.setStatue(JSON.parse(readFileSync(`${DIR}/opening.json`, "utf8")).statue);
 const DRAW = {};
 for (const m of [SA, SB, SC]) for (const n of m.HAS) DRAW[n] = (t, x) => m.draw(n, t, x);
+for (const q of TIM.shots) if (q.views) DRAW[q.shot] = (t, x) => { const [v, o] = q.views[x.framing]; return SO.draw(v, t, x, o ?? {}); };
 const SH = Object.fromEntries(TIM.shots.map((s) => [s.shot, s]));
 const ALL = TIM.shots.map((s, i) => ({ id: "S" + String(s.shot).padStart(2, "0"), n: s.shot, at: s.t0, end: i === TIM.shots.length - 1 ? TIM.end : s.t1 }));
 export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
@@ -65,7 +71,7 @@ function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.e
 const CAPY = {};   // default 285
 const KEY = /^(play|statues|standing|hide|seek|hiding|you|nobody|over|five|quiet|longest|third|bombs|forgot|speak|stays|breathe|hide|there|yes|tune|five|everybody|run|eighty|hanako|four|house|clock)\W*$/i;
 const OPT = { key: KEY, keyColor: "#ffc23c", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 285 };
-const CAPF = { "8B": 200, "8C": 200, "18C": 235, "20A": 190, "20B": 200 };   // a face at the top: the words go elsewhere
+const CAPF = { ...Object.fromEntries(TIM.shots.filter((q) => q.views).flatMap((q) => Object.entries(q.views).filter(([, v]) => v[0] === "GIRLS").map(([k]) => [q.shot + k, 770]))), "8B": 200, "8C": 200, "18C": 235, "20A": 190, "20B": 200 };   // a face at the top: the words go elsewhere
 const optAt = (n, t) => { const q = t === undefined ? null : TIM.shots.find((v) => v.shot === n), f = q && (q.framings ?? []).filter((v) => t >= v[1] - 1e-6).pop(), y = (f && CAPF[n + f[0]]) ?? CAPY[n]; return y ? { ...OPT, y } : OPT; };
 const holdEnd = (i) => Math.min(i + 1 < ORDER.length ? LINE[ORDER[i + 1]].at - 0.13 : 1e9, LINE[ORDER[i]].end + 0.3, ...TIM.shots.flatMap((q) => [q.t0, ...(q.framings ?? []).map((f) => f[1])]).filter((v) => v >= LINE[ORDER[i]].end - 0.06));
 const lineAt = (t) => { let k = null; ORDER.forEach((id, i) => { const ln = LINE[id]; if (t >= ln.at - 0.04 && t < holdEnd(i)) k = ln; }); return k; };

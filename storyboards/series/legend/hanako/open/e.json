@@ -1,0 +1,128 @@
+{
+ "id": "a",
+ "name": "But you said statues!",
+ "lines": [
+  [
+   "L01",
+   "K",
+   "I can't move!",
+   ""
+  ],
+  [
+   "L02",
+   "H",
+   "But you said statues!",
+   ""
+  ],
+  [
+   "L03",
+   "N",
+   "Ken is still standing there.",
+   ""
+  ]
+ ],
+ "shots": [
+  {
+   "n": 1,
+   "view": "STUCK",
+   "tail": 0.22,
+   "lines": [
+    [
+     "L01",
+     0.12
+    ]
+   ],
+   "framings": [
+    [
+     "A",
+     0,
+     [
+      "STUCK",
+      {
+       "id": "L01"
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "n": 2,
+   "view": "HER",
+   "tail": 0.2,
+   "lines": [
+    [
+     "L02",
+     0.1
+    ]
+   ],
+   "framings": [
+    [
+     "A",
+     0,
+     [
+      "HER",
+      {
+       "id": "L02"
+      }
+     ]
+    ]
+   ]
+  },
+  {
+   "n": 3,
+   "view": "STONE",
+   "lines": [
+    [
+     "L03",
+     1.1
+    ]
+   ],
+   "framings": [
+    [
+     "A",
+     0,
+     [
+      "FACE",
+      {}
+     ]
+    ],
+    [
+     "B",
+     [
+      "line",
+      "L03",
+      -0.1
+     ],
+     [
+      "EYE",
+      {
+       "expr": "scared"
+      }
+     ]
+    ],
+    [
+     "C",
+     [
+      "line",
+      "L03",
+      0.55
+     ],
+     [
+      "GIRLS"
+     ]
+    ]
+   ]
+  }
+ ],
+ "statue": "scared",
+ "picks": {
+  "L01": [
+   "KB2",
+   3,
+   5
+  ],
+  "L02": "HA4"
+ },
+ "ending": "fast",
+ "stop": 24
+}
