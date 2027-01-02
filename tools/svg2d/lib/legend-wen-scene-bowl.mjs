@@ -41,7 +41,8 @@ export function bowlDad(t, x) {
   const body = B.dadBody("kneelTable", { x: 700, y: 560 + 5 * wav(t, 3.4) + 10 * jolt, k: 560, light: -1, t, tableY: 975, near: { pose: "flat", grip: rim } });
   const H = body.at.headAt, h = dadHead({ ...H, x: 455 + 3 * wav(t, 4.1), y: 800 + 6 * wav(t, 3.4) + 16 * jolt, g: 1, seed: 1, t, light: -1, yaw: track(t, -24, [[g + 0.1, -16, 0.4], [up, -8, 0.5]]), roll: track(t, -26, [[g + 0.12, -20, 0.4], [up + 0.05, -30, 0.6]]) + 0.6 * wav(t, 3.7), pitch: track(t, 6, [[g + 0.08, 18, 0.3], [up, 7, 0.5]]) + 2 * jolt,
     look: track(t, [0.1, 0.45], [[g + 0.06, [0.25, 1], 0.16], [up - 0.05, [0.05, 0.25], 0.22]]), expr: { from: { name: "smile", ms: 1.1 }, to: { name: "smile", ms: 1.35, mw: 1.12, low: 0.2 }, u: on(t, up + 0.1, 0.5) }, talk: x.talk("L02", t), blink: bump(t, up - 0.12, 0.3) });
-  return shake(WX.bowlShot({ t, u: x.u, growl: clamp((t - g) / 1.25), dy: DY, wall: R.back + R.mid, mid: shade(470, 1110, 300, 60) + over(h.back + body.back + body.front) + h.front, bowl: b, over: body.overTable }), t, g);
+  const zo = 1 + 0.16 * ez((t - up + 0.05) / 0.7);   // he looks at us, and we come closer
+  return `<g transform="translate(${(455 - 455 * zo).toFixed(2)} ${(900 - 900 * zo).toFixed(2)}) scale(${zo.toFixed(4)})">` + shake(WX.bowlShot({ t, u: x.u, growl: clamp((t - g) / 1.25), dy: DY, wall: R.back + R.mid, mid: shade(470, 1110, 300, 60) + over(h.back + body.back + body.front) + h.front, bowl: b, over: body.overTable }), t, g) + "</g>";
 }
 
 // 32: the same camera in the morning, and Josie sits where he sat

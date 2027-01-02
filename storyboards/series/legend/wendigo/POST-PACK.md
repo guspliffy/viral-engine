@@ -1,6 +1,6 @@
 # The Wendigo: post pack
 
-POST THIS FILE: /mnt/project-files/videos/folklore-legend/wendigo/top-hit-2027-01-02/the-wendigo-top-hit-1.08x.mp4
+POST THIS FILE: /mnt/project-files/videos/folklore-legend/wendigo/top-hit-2027-01-02/the-wendigo-top-hit-2-1.08x.mp4
 COVER: cover/wendigo-cover-9x16.jpg
 
 TITLE: The Wendigo

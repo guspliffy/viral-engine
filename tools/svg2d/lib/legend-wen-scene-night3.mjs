@@ -4,6 +4,7 @@
 // 30A and 30B are ONE scene (morningFrame), two cameras. 32 = WX.bowlShot, the camera of shot 3.
 import * as WL from "./legend-wen-look.mjs";
 import * as WP from "./legend-wen-plan.mjs";
+import { walker } from "./legend-wen-walker.mjs";
 import * as WR from "./legend-wen-room.mjs";
 import * as WX from "./legend-wen-props.mjs";
 import * as WO from "./legend-wen-outside.mjs";
@@ -43,13 +44,20 @@ const STUMPS = (lit = [1, 1, 1, 1, 1]) => ({ n: 5, len: "stump", hide: [3, 4], l
 const potBlanket = (o) => (b) => WX.pot({ ...b.at.pot, blanket: true, ...o }).svg;
 
 // ================================================================ 16 the open door, the print
+// he walks away to the last light, and with each step (cue `grow`) he gets bigger instead of smaller; g = steps done (2 Jan 2027: nobody was in these two pictures)
+const stepsAt = (t, c) => c.reduce((v, a) => v + ez((t - a) / 0.34), 0);
+const night = (fn) => lit(1, fn, "moon");
 function f16A(s) {
   const R = WR.room("DOOR", s.t, { candles: { ...STUMPS(), duck: 0.5, wind: 0.8 }, farLights: 1, door: s.door, blown: 1, moon: 1 });
-  return cam(R.back + WO.snowBlow(s.t, 1, { from: [497, 1050], h: 900 }) + WO.snowBlow(s.t + 3.1, 0.7, { from: [420, 1500], h: 420, seed: 7 }) + R.light, s.u, 1, 1.05, [497, 1250]);
+  const q = stepsAt(s.t, s.grow), G = [330, 430, 640, 940], i = Math.min(2, Math.floor(q)), h = lerp(G[i], G[i + 1], Math.min(1, q - i)), hole = R.openings.door, id = WL.uid("dr");
+  const man = `<clipPath id="${id}"><path d="${hole}"/></clipPath><g clip-path="url(#${id})">${night(() => walker({ x: 392 + 9 * q, y: 1330 - 62 * q, h, g: q / 3, phase: q + 0.16 }))}</g>`;
+  return cam(R.back + man + WO.snowBlow(s.t, 1, { from: [497, 1050], h: 900 }) + WO.snowBlow(s.t + 3.1, 0.7, { from: [420, 1500], h: 420, seed: 7 }) + R.light, s.u, 1, 1.05, [497, 1250]);
 }
 function f16B(s) {
   const R = WR.room("THRESH", s.t, { candles: STUMPS(), farLights: 1, pot: "out", blown: 1, moon: 1, over: { cy: 760 + 210 } });
-  return cam(R.back + WO.snowBlow(s.t, 0.8, { from: [200, 500], h: 1000, len: 1200, seed: 4 }) + R.light, s.u, 1, 1.07, [560, 800], [0, 26]);
+  const q = ez((s.t - s.grow[3]) / 0.4), jolt = s.t > s.grow[3] + 0.36 ? 5 * Math.exp(-(s.t - s.grow[3] - 0.36) * 7) * Math.sin((s.t - s.grow[3]) * 60) : 0;
+  const man = night(() => walker({ x: 262 + 10 * q, y: 560 - 46 * q, h: lerp(2150, 2300, q), g: 1, phase: 3.1 + q }));
+  return cam(R.back + man + WO.snowBlow(s.t, 0.8, { from: [200, 500], h: 1000, len: 1200, seed: 4 }) + R.light, s.u, 1, 1.07, [560, 800], [jolt, 26 + jolt]);
 }
 
 // ================================================================ 17, 18 what the old story says
@@ -163,7 +171,7 @@ function f31B(s) {
 // ================================================================ the states
 export function stateOf(n, t, x) {
   const c = x.cues, w = x.word, L = (id, i) => w(id, i), u = fu(t, x), jb = blinkAt(t, 1), bb = blinkAt(t, 3), base = { t, u }, f = x.framing;
-  if (n === 16) return f === "A" ? { ...base, door: 0.97 - 0.05 * wave(t, 2.6, 1) * (0.6 + 0.4 * wave(t, 1.7)) } : base;
+  if (n === 16) return f === "A" ? { ...base, grow: x.cues.grow, door: 0.97 - 0.05 * wave(t, 2.6, 1) * (0.6 + 0.4 * wave(t, 1.7)) } : { ...base, grow: x.cues.grow };
   if (n === 17) {
     const heart = L("L19", 1), melt = L("L19", 7), once = L("L19", 9), fat = L("L19", 12), ice = L("L19", 5);
     const look = track(t, [0.1, 0], [[heart - 0.1, [-0.45, 0.45], 0.2], [heart + 0.75, [0.35, -0.02], 0.2], [melt - 0.1, [-0.4, 0.4], 0.2], [once - 0.1, [0.9, -0.1], 0.2], [fat - 0.35, [0.95, -0.3], 0.2]]);

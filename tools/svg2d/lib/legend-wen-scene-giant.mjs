@@ -159,7 +159,9 @@ function s27(t, x) {
   // B: near snow with the lump on it, over the white that sinks; behind, in the falling powder, a small dark shape on its knees
   const S = WO.snowField({ t, hor: 640, second: false }), f = S.at.hollow, veil = 1 - ss(t, x.f0 + 0.5, x.f1);
   const d = dad("hug", { x: 668, y: 1395, k: 78, g: 0, t, u: 0, light: -1 }, { expr: "dazed", look: [0, 1], pitch: 26, roll: 18 }), id = WL.uid("fg");
-  const rk = ring(t, 89.55, 1, 1.35, 2.6), I = WX.iceHeart({ x: 470, y: 1630, k: 31, t, light: -1, rock: rk, steam: 0.75 });
+  const rk = ring(t, 89.55, 1, 1.35, 2.6), I0 = WX.iceHeart({ x: 470, y: 1630, k: 31, t, light: -1, rock: rk, steam: 0.75 });
+  // and it still beats (2 Jan 2027: nobody may think that it is over)
+  const bt = c.beats.reduce((v, a) => Math.max(v, t < a ? 0 : Math.exp(-(t - a) * 5) * Math.min(1, (t - a) / 0.05)), 0), sc = 1 + 0.12 * bt, hid = WL.uid("hb"), I = { svg: `<g transform="translate(${r1(470 - 470 * sc)} ${r1(1640 - 1640 * sc)}) scale(${sc.toFixed(4)})">${I0.svg}</g><radialGradient id="${hid}"><stop offset="0" stop-color="${E.iceHeartL}" stop-opacity=".95"/><stop offset=".35" stop-color="${E.iceHeartL}" stop-opacity=".6"/><stop offset="1" stop-color="${E.iceHeartL}" stop-opacity="0"/></radialGradient><circle cx="470" cy="1540" r="${r1(230 + 260 * bt)}" fill="url(#${hid})" opacity="${(0.95 * bt).toFixed(2)}"/>` };
   const fg = WO.drift([[-40, 1560], [140, 1585], [330, 1612], [520, 1622], [700, 1600], [880, 1560], [1120, 1540]], 1990, 5, -1, { k: 0.9 }) + `<ellipse cx="476" cy="1640" rx="196" ry="30" fill="${M.printD}" opacity=".75"/>` ;
   return cam(S.back + d.main + S.front + WO.avalanche({ u: av, t }) + fg + I.svg, 1 + 0.045 * ease(u), 480, 1500) + WO.powder(t, 0.45 + 0.55 * veil, { seed: 5, n: 90, v: 1.1 });
 }
@@ -170,14 +172,14 @@ function s28(t, x) {
   if (x.framing === "A") {
     const S = WO.snowField({ t }), f = S.at.hollow, hu = rng(t, c.hug - 0.45, c.hug + 0.4), sq = ring(t, c.hug + 0.35, 1, 0.9, 2.4), nm = x.word(L, 0);
     const d = dad("hug", { x: f.x - 96, y: f.y + 60, k: 236, light: 1, t, u: hu, lean: 1.5 * sq + 0.7 * Math.sin(t * 1.5 - 0.3) }, { expr: { from: "dazed", to: "human", u: ss(t, nm - 0.3, nm + 0.2) }, look: [keys(t, [[nm - 0.5, -0.5], [nm - 0.2, 0.7]]), keys(t, [[nm - 0.5, 0.2], [nm - 0.2, -0.1]])], talk: x.talk(L, t), blink: dadBlink(t, 2) });
-    const n = d.b.at.neck, j = kid("josie", "hugged", { x: f.x + 214 + 5 * sq, y: f.y + 78, k: 187, sleeve: 0.8, t, flip: true, lean: 1.2 * Math.sin(t * 1.6), near: { grip: [n[0] - 60, n[1] + 84] }, far: { hide: true } }, { expr: "relieved", blink: blinkAt(t, 5) });
+    const n = d.b.at.neck, j = kid("josie", "hugged", { x: f.x + 214 + 5 * sq, y: f.y + 78, k: 187, sleeve: 0.8, cold: 1, t, flip: true, lean: 1.2 * Math.sin(t * 1.6), near: { grip: [n[0] - 60, n[1] + 84] }, far: { hide: true } }, { expr: "relieved", blink: blinkAt(t, 5) });
     return cam(S.back + d.body + d.under + j.svg + d.head + d.over + S.front, 1.02 + 0.045 * u, 540, 1000) + WO.powder(t, 0.35, { seed: 12, n: 40, v: 0.6 });
   }
   // 28B: he holds her, eyes shut, and only we see her hand on his shoulder: it turns his grey, and the fingers grow down his arm (2 Jan 2027: the danger is louder than the happy end; the wick is out)
   const [g0, g1] = c.turns, S = WO.snowField({ t, hor: 760, second: false }), P = { x: 170, y: 2262, k: 430 }, m = B.dadBody("hug", { ...P, u: 1, t: x.f0 }).at.mouth, shut = ss(t, g0 + 0.35, g0 + 0.6);
   const d = dad("hug", { ...P, light: 1, t: x.f0, u: 1, lean: 0.5 * Math.sin((t - x.f0) * 1.6) }, { expr: { from: "human", to: "loving", u: ss(t, g0 + 0.3, g0 + 0.9) }, look: [0.35, 0.1], blink: Math.max(shut, dadBlink(t, 4)), talk: x.talk(L, t), dpitch: 3 * shut, droll: 3 * shut });
   const j = kid("josie", "hugged", { x: P.x + 548, y: P.y + 55, k: 341, sleeve: 0, t, flip: true, near: { grip: [m[0] - 170, m[1] + 40], ang: 184, noPatch: 1 }, far: { hide: true } }, { expr: "relieved", plaitLen: 0.5 });
-  const cold = ss(t, g0, g0 + 0.55), gr = rng(t, g0 + 0.25, g1), jerk = 0.05 * Math.sin(gr * Math.PI * 6) * (1 - gr), long = 2.6 * clamp(ease(gr) + jerk), crawl = 2.2 * Math.sin(t * 5) * gr;
+  const cold = 1, gr = rng(t, g0 + 0.25, g1), jerk = 0.05 * Math.sin(gr * Math.PI * 6) * (1 - gr), long = 2.6 * clamp(ease(gr) + jerk), crawl = 2.2 * Math.sin(t * 5) * gr;
   const hand = kidHand("long", { x: 330 - 10 * gr, y: 968, ang: 146 - 38 * ease(gr) + crawl, side: -1, k: 341, size: lerp(0.5, 0.66, ease(gr)), cold, long }).svg;
   return cam(`<g transform="translate(-16 0)">${S.back}</g>` + j.svg + d.body + d.over + hand + d.head, 1.02 + 0.07 * u, 330, 1080) + WO.powder(t, 0.3, { seed: 14, n: 40, v: 0.6 });
 }

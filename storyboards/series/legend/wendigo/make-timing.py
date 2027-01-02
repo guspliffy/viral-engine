@@ -50,7 +50,7 @@ for q, s in enumerate(SHOTS):
     d = dict(shot=s[0], t0=F(s[1]), t1=F(t1), mood=s[2], view=s[3])
     if len(s) > 4: d["framings"] = [[n, F(a), F(s[4][k+1][1] if k+1 < len(s[4]) else t1)] for k, (n, a) in enumerate(s[4])]
     sh.append(d)
-cues = dict(black=105.7, growl=[0.05, 4.45], growlJosie=103.35, creak=[0.0, 1.2], cut1=7.6, hum=[12.3, 13.7], humStop=16.35, doorOut=18.2, steps=[21.5, 22.1, 22.7, 23.2], lightOut1=25.5, potDown=28.7, crawl=[29.9, 31.6], eat=39.0, breathStop=47.9, candles=[60.3, 61.25, 62.2, 63.05, 63.8], lightOut2=61.25,
+cues = dict(black=105.7, growl=[0.05, 4.45], growlJosie=103.35, grow=[49.35, 49.9, 50.5, 51.85], beats=[90.5, 90.8, 91.4, 91.68], creak=[0.0, 1.2], cut1=7.6, hum=[12.3, 13.7], humStop=16.35, doorOut=18.2, steps=[21.5, 22.1, 22.7, 23.2], lightOut1=25.5, potDown=28.7, crawl=[29.9, 31.6], eat=39.0, breathStop=47.9, candles=[60.3, 61.25, 62.2, 63.05, 63.8], lightOut2=61.25,
   lid=65.0, blink=67.2, doorBreak=70.35, armIn=[70.5, 71.6], boyLetGo=73.0, grab=[73.4, 73.9], lift=[75.7333, 77.6], mouthOpen=77.6, lidOff=81.15, mouthSelf=86.0, pour=[86.55, 87.7], crack=87.95, iceFall=89.0, avalanche=[88.3, 89.6], hug=92.2, turns=[93.45, 94.95], knife=96.15, smileDies=[97.75, 99.2])
 json.dump(dict(_about="1x board clock; posted = 1x / 1.08. Tightened takes in out/legend-kuntilanak/vo (make-timing.py). Mouth closes at voEnd. A black frame from cues.black.", end=END, shots=sh, cues=cues, lines=L), open(HERE + "/timing.json", "w"), indent=1, ensure_ascii=False)
 prev = 0
