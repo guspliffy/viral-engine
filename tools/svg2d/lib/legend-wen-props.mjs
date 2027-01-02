@@ -320,6 +320,8 @@ export function bowlShot(o = {}) {
   const row = (v) => lerp(YB, 1960, v ** 1.25), wv = (y, sd) => { let d = `M-20,${r1(y)}`; for (let i = 1; i <= 9; i++) d += `L${i * 124 - 20},${r1(y + 5 * Math.sin(i * 1.3 + sd) + 4 * Math.sin(i * 0.57 + sd * 2))}`; return d; };
   let s = `<rect x="-20" y="-20" width="1120" height="1960" fill="${mix(M.log, M.logD, 0.45)}"/>`;
   for (let i = 0; i < 4; i++) { const y = -60 + i * 178; s += fill(q([[-20, y + 118], [360, y + 126], [760, y + 116], [1100, y + 124], [1100, y + 172], [-20, y + 172]]), M.logD, 0.8) + fill(q([[-20, y + 22], [500, y + 30], [1100, y + 20], [1100, y + 40], [480, y + 48], [-20, y + 38]]), M.logL, 0.35) + line(wv(y + 174, i), WL.INK, 8, 0.85) + line(wv(y + 66, i + 4) + wv(y + 98, i + 7), WL.INK, 3, 0.4); }
+  // somebody sits behind the table (2 Jan 2027, legend-wen-scene-bowl.mjs): o.wall = the room instead of the logs, o.behind / o.mid = the person behind / over the table, under the bowl, o.dy = the table's edge lower, o.over = hands on the table
+  if (o.dy) { s = (o.wall ?? s) + (o.behind ?? "") + `<g transform="translate(0 ${r1(o.dy ?? 0)})">`; }
   s += `<rect x="-20" y="${YB}" width="1120" height="1300" fill="${M.table}"/>`;
   for (let i = 0; i < 6; i++) { const a = row(i / 6), b = row((i + 1) / 6), h = b - a; s += fill(q([[-20, a], [1100, a], [1100, a + h * 0.2], [500, a + h * 0.28], [-20, a + h * 0.16]]), M.tableL, 0.55) + line(wv(a + h * 0.42, i) + wv(a + h * 0.62, i + 3) + wv(a + h * 0.8, i + 8), M.tableD, 3.4, 0.7) + line(wv(b, i + 1), WL.INK, 6); }
   s += line(`M-20,${YB}H1100`, WL.INK, 9);
@@ -329,6 +331,8 @@ export function bowlShot(o = {}) {
   s += fill(cd, M.check2) + clip(cd, ch + fill(q([[-20, YB], [1100, YB], [1100, YB + 90], [620, YB + 120], [-20, YB + 70]]), M.checkD, 0.45) + fill(q([[-20, 1560], [300, 1640], [620, 1800], [760, 1960], [-20, 1960]]), M.checkD, 0.5) + line("M120,1420C240,1500 260,1640 220,1800M900,1300C960,1420 930,1560 980,1700M700,1700C760,1760 770,1840 750,1930", WL.INK, 4, 0.5)) + inkL(cd, 8, 4);
   // the light lies from the right; the room behind stays quiet
   s += fill(q([[430, 980], [760, 900], [1100, 930], [1100, 1490], [820, 1520], [520, 1440]]), am ? M.checkD : M.steamL, am ? 0 : 0.16);
+  if (o.mid) s += `</g>${o.mid}<g transform="translate(0 ${r1(o.dy ?? 0)})">`;
   s += bowl({ x: 540, y: 1250, k: 47.5, tilt: 0.3, t, light: 1, shadow: true, growl: o.growl ?? 0, bean: o.bean ?? true, ...(o.bowl ?? {}) }).svg;
+  if (o.dy) s += "</g>" + (o.over ?? "");
   return `<g transform="translate(${r1(540 - 540 * z)} ${r1(1190 - 1190 * z)}) scale(${Math.round(z * 1e5) / 1e5})">${s}</g>`;
 }

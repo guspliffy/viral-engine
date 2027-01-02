@@ -10,6 +10,7 @@ import * as WO from "./legend-wen-outside.mjs";
 import * as B from "./folklore/cast/wendigo.mjs";
 import { dadHead, windowEye, blinkAt as dadBlink } from "./folklore/cast/wen-dad-head.mjs";
 import { kid } from "./folklore/cast/wen-kids.mjs";
+import { bowlJosie } from "./legend-wen-scene-bowl.mjs";
 import { blinkAt } from "./folklore/cast/wen-kids-heads.mjs";
 const { M, E, mix, lerp, clamp } = WL;
 export const SHOTS = [16, 17, 18, 19, 20, 21, 22, 23, 29, 30, 31, 32];
@@ -127,6 +128,8 @@ function f23(s) {
 }
 
 // ================================================================ 29, 30 the marks in the morning
+// Josie's face takes the giant's grey, u 0..1 (2 Jan 2027: the danger stays in the picture after the rescue)
+const ashen = (u, fn) => { const was = [M.skin, M.skinS, M.skinL], g = M.dskin(2.2); [M.skin, M.skinS, M.skinL] = was.map((v, i) => mix(v, g[i], u)); const v = fn(); [M.skin, M.skinS, M.skinL] = was; return v; };
 const SH = 240;   // the FRAME camera moved: post x 816..958, the children's marks at 933
 const morningRoom = (t, dx, o = {}) => WR.room("FRAME", t, { over: WP.push("FRAME", 1, [540, 960], [dx, 0]), candles: { n: 0 }, farLights: 0, door: 1, marks: { dad: 3, beam: true, josieToday: 1, josieNew: 0, old: true }, ...o });
 function f29A(s) {
@@ -136,7 +139,7 @@ function f29A(s) {
 }
 function morningFrame(s) {
   const R = morningRoom(s.t, SH, { marks: { dad: 3, beam: true, josieToday: 1, josieNew: 0, old: false } });
-  const j = kid("josie", "standPost", { x: s.jx, y: 2212, k: 239, sleeve: 1, tall: 1, cold: 1, t: s.t, seed: 1, breath: 0.4 }, { expr: s.jexpr, look: s.jlook, blink: s.jblink, dyaw: s.jyaw, pitch: s.jpitch, talk: 0 }), c = at2(j.b.at.crown);
+  const j = ashen(s.ash ?? 0, () => kid("josie", "standPost", { x: s.jx, y: 2212, k: 239, sleeve: 1, tall: 1, cold: 1, long: 1.5, t: s.t, seed: 1, breath: 0.4 }, { expr: s.jexpr, look: s.jlook, blink: s.jblink, dyaw: s.jyaw, pitch: s.jpitch, talk: 0 })), c = at2(j.b.at.crown);
   const m0 = at2(R.at("today")), cutD = `M${m0[0] - 88},${m0[1] - 7}C${m0[0] - 60},${m0[1] - 15} ${m0[0] - 20},${m0[1] - 10} ${m0[0] + 6},${m0[1] - 14}L${m0[0] + 3},${m0[1] + 9}C${m0[0] - 20},${m0[1] + 13} ${m0[0] - 56},${m0[1] + 8} ${m0[0] - 88},${m0[1] + 11}Z`, old = `<path d="${cutD}" fill="${M.cutNew}" stroke="${E.ink}" stroke-width="6" stroke-linejoin="round"/>`;
   // 29B: the knife hangs low in his hand. 30: it comes down from just over her crown (the cut hides the way up), whole arm in front, left of her face
   const top = [c[0] - 44, c[1] - 8], g = s.low ?? [top[0] - 26 * (1 - s.lay), top[1] - 96 * (1 - s.lay)], ang = s.low ? s.lowAng : -13 * (1 - s.lay);
@@ -205,7 +208,7 @@ export function stateOf(n, t, x) {
   if (n === 29 || n === 30) {
     const a = c.knife, s0 = L("L30", 0), bB = n === 30 && f === "B", sd = c.smileDies, die = clamp((t - sd[0]) / (sd[1] - sd[0]));
     const lay = go(t, a - 0.4, 0.42, 0.03), low = n === 29 ? [592 + 7 * wave(t, 3.3), 1560 + 6 * wave(t, 2.7)] : null;
-    const s = { ...base, jx: 738, dx: 318, low, lowAng: 96 + 2 * wave(t, 3.1), lay: clamp(lay, 0, 1.04), cut: on(t, a + 0.45, 0.5), dlean: 0.5 * wave(t, 3.7) + (n === 30 ? 1.5 * on(t, a - 0.4, 0.6) : 0), bro: n === 30 && !bB, bx: 118, lift: 0.5 + 0.5 * wave(t, 1.3) * 0.6 + 0.2, btalk: x.talk("L31", t),
+    const s = { ...base, ash: 0.3 + 0.45 * (bB ? ez((t - sd[0] + 0.1) / 0.9) : 0), jx: 738, dx: 318, low, lowAng: 96 + 2 * wave(t, 3.1), lay: clamp(lay, 0, 1.04), cut: on(t, a + 0.45, 0.5), dlean: 0.5 * wave(t, 3.7) + (n === 30 ? 1.5 * on(t, a - 0.4, 0.6) : 0), bro: n === 30 && !bB, bx: 118, lift: 0.5 + 0.5 * wave(t, 1.3) * 0.6 + 0.2, btalk: x.talk("L31", t),
       jexpr: { from: "smallSmile", to: n === 30 ? "tender" : "relieved", u: on(t, a, 0.4) }, jlook: n === 29 ? track(t, [-0.8, 0.2], [[s0 + 1.0, [0.1, 0.1], 0.2]]) : [0.05, bB ? 0.15 : -0.15], jyaw: n === 29 ? track(t, -30, [[s0 + 1.05, -4, 0.5]]) : -4 + 2 * wave(t, 3.9), jpitch: n === 29 ? track(t, 4, [[s0 + 1.05, -3, 0.5]]) : -3, jblink: jb };
     if (n === 29) return { ...s, expr: { from: "understands", to: "forcedSmile", u: on(t, x.f0 + 0.1, 0.55) }, look: track(t, [-0.75, -0.05], [[x.f0 + 0.02, [0.8, 0.0], 0.2], [s0 + 1.5, [0.75, -0.35], 0.2]]), yaw: track(t, -44, [[x.f0 + 0.05, 4, 0.5]]), pitch: track(t, 5, [[x.f0 + 0.1, 0, 0.5]]), roll: 0.8 * wave(t, 4.1), blink: bump(t, x.f0 + 0.12), talk: x.talk("L30", t) };
     if (!bB) return { ...s, expr: { from: "forcedSmile", to: "loving", u: on(t, x.f0, 0.6) }, look: track(t, [0.8, -0.4], []), yaw: 2, pitch: -4, roll: 0.8 * wave(t, 4.1), blink: 0, talk: 0 };
@@ -221,7 +224,7 @@ export function stateOf(n, t, x) {
 function bump(t, a, f = 8) { const v = (t - a) * 30 / f; return v <= 0 || v >= 1 ? 0 : v < 0.4 ? ez(v / 0.4) : 1 - ez((v - 0.45) / 0.55); }
 
 export function shot(n, t, x) {
-  if (n === 32) return WX.bowlShot({ t, u: x.u, growl: (t - x.cues.growlJosie) / 1.3 }) + `<rect width="1080" height="1920" fill="${mix(M.quilt2, M.iceL, 0.35)}" opacity="${(0.55 * on(t, x.t0 + 0.2, 1.7)).toFixed(3)}" style="mix-blend-mode:multiply"/>`;
+  if (n === 32) return bowlJosie(t, x);
   MOOD = [x.mood, x.moodB, x.moodU];
   const s = stateOf(n, t, x), A = x.framing === "A";
   switch (n) {

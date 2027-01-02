@@ -12,6 +12,7 @@ import * as WO from "./legend-wen-outside.mjs";
 import * as B from "./folklore/cast/wendigo.mjs";
 import { dadHead, eyesInDark, blinkAt as dadBlink } from "./folklore/cast/wen-dad-head.mjs";
 import { kid, bedBlanket, josieBody, broBody } from "./folklore/cast/wen-kids.mjs";
+import { bowlDad } from "./legend-wen-scene-bowl.mjs";
 import { blinkAt as kidBlink } from "./folklore/cast/wen-kids-heads.mjs";
 const { M, E, clamp, lerp } = WL, TAU = Math.PI * 2;
 export const SHOTS = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15];
@@ -67,8 +68,8 @@ function s2(t, x) {
   return cam(R.back + R.mid + d.main + R.front + R.light, push(x), [500, 1080]);
 }
 
-// ================= 3 BOWL (32 is the same call: WX.bowlShot) =================
-const s3 = (t, x) => WX.bowlShot({ t, u: x.u, growl: seg(t, x.cues.growl[1], x.cues.growl[1] + 1.25) });
+// ================= 3 BOWL (32 is the same camera: legend-wen-scene-bowl.mjs) =================
+const s3 = (t, x) => bowlDad(t, x);
 
 // ================= 4 FRAME =================
 function s4A(t, x) {

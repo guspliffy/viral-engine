@@ -84,6 +84,8 @@ export const SUBS = { on: true };
 const moodFor = (s, t) => {
   const m = SH[s.n].mood;
   if (s.n === 19) { const c = TIM.cues.candles, k = c.reduce((q, a) => q + ease((t - a) / 0.35) / c.length, 0); return ["dying", "stove", k]; }   // each candle takes a fifth of the gold away
+  if (s.n === 28) return ["morning", "moon", 0.5];   // the hug is before sunrise: the night isn't over (2 Jan 2027)
+  if (s.n >= 30) return ["morning", "moon", 0.2];                                     // and the day stays pale
   return [m, m, 0];
 };
 export function kitAt(time) {

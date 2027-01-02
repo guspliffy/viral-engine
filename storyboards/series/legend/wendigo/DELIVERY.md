@@ -1,5 +1,15 @@
 # The Wendigo: delivery, 22 Dec 2026
 
+## Top-hit version, 2 Jan 2027 (POST THIS ONE)
+top-hit-2027-01-02/the-wendigo-top-hit-1.08x.mp4, 97.9 s, same story, all older files stay. Board and mix in this folder are now this version.
+- Shot 3 (0:03-0:06): Dad himself behind the bowl (`legend-wen-scene-bowl.mjs`): he gives it to us, says he isn't hungry, his stomach answers.
+- Shots 28-30 (1:25-1:32): hug shorter; only we see Josie's hand on his shoulder turn grey and its fingers grow. Out: the wick on his lip, the look over
+  the lake, "Now stand up straight, Josie." (L30). Under the knife her face turns grey while his smile dies.
+- Shot 32: the same camera as shot 3, and Josie sits where Dad sat. No black after it.
+- Music: the last lullaby is shortened (bars 1, 2, 7), his low octave swells under her hand; note-1c rings to the last frame.
+
+## Delivery of 22 Dec 2026
+
 WATCH AND POST: final/wendigo-1.08x-v2.mp4 (22 Dec evening, Jonny's notes; the first version was wendigo-1.08x.mp4) (102.2 s, 1080x1920, 30 fps, subtitled, posted speed 1.08x). Sheet: sheets/final-sheet.jpg.
 Cover: cover/wendigo-cover-9x16.jpg (Codex painted it whole, title in the picture). Post pack: POST-PACK.md.
 All paths under /mnt/project-files/videos/folklore-legend/wendigo/.

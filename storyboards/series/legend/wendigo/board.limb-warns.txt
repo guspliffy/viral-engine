@@ -19,11 +19,26 @@ intended S25 HAND_EDGE dad.R the cupped hand carries her, the forearm is below t
 intended S26 HAND_EDGE dad.R the cupped hand carries her, the forearm is below the frame
 intended S26 WRIST_BEND dad.R the cupped hand bends up to carry her
 intended S26 HAND_IN_FACE * she pours into his mouth in front of his face
-intended S28 ARM_SHORT dad.R folded, his hand at the wick on his lip
-intended S29 ARM_SHORT dad.L folded arm, knife at rest
-intended S29 WRIST_BEND dad.L knife grip at rest
 intended S30 WRIST_BEND dad.L knife grip on her crown
 intended S30 HAND_IN_FACE dad.L the hand lies on her crown
 intended S30 HAND_EDGE brother.near cut by the picture edge
 intended S14 HAND_POP dad.R the sample spans the picture cut from the girl to the boy at 42.2 s
-intended S28 ARM_SHORT dad.L 28B: his arm is bent toward us, the fist with the wick at his chest; the elbow comes at the camera (Jonny's fix, 22 Dec evening)
+# 2 Jan 2027, top-hit version (shots 3, 28B, 30, 32 new; the gates below are newer than the film and read shots Jonny approved on 22 Dec)
+intended S03 HAND_EDGE dad.L his hand comes in from the picture's edge with its wrist, he kneels to the right of the frame
+intended S32 ARMLESS josie her arms are drawn by the scene (legend-wen-scene-bowl.mjs reach), not by the body
+intended S32 LEGLESS josie she sits behind the table
+intended S31 ARMLESS dad close on his face and shoulders
+intended S15 ARMLESS * under the blanket
+intended S07 CROSS dad.L he squeezes out through the door, one arm first
+intended S19 CROSS josie.near she reaches across for the candles
+intended S27 CROSS dad.L curled up in the snow
+intended S28 CROSS dad.L his arm goes round her
+intended S05 LEGLESS * seated, behind the table or under the blanket, or framed above the feet
+intended S09 LEGLESS * seated, behind the table or under the blanket, or framed above the feet
+intended S10 LEGLESS * seated, behind the table or under the blanket, or framed above the feet
+intended S11 LEGLESS * seated, behind the table or under the blanket, or framed above the feet
+intended S14 LEGLESS * seated, behind the table or under the blanket, or framed above the feet
+intended S15 LEGLESS * seated, behind the table or under the blanket, or framed above the feet
+intended S17 LEGLESS * seated, behind the table or under the blanket, or framed above the feet
+intended S19 LEGLESS * seated, behind the table or under the blanket, or framed above the feet
+intended S20 LEGLESS * seated, behind the table or under the blanket, or framed above the feet

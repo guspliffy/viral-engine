@@ -123,7 +123,7 @@ def gliss(p, chain, t0, dur, curve, lev, env, pan=0., tone=None, seed="", stop=.
     p.add(eq(out, tone) if tone else out, t0, pan)
 
 # ================= THE PIECES
-SIL = [(C["lightOut1"], T["shots"][9]["t0"]), (64.5, C["blink"]), (104.3, C["growlJosie"] - .1)]
+SIL = [(C["lightOut1"], T["shots"][9]["t0"]), (64.5, C["blink"]), (T["lines"]["L32"]["at"] - .1, C["growlJosie"] - .1)]
 def the_note(p, t, d, lev, scratch=0., slide=(-1., .2), pan=0., vc="vc-mf-D2", vib=None, tail=.4, seed=""):
     """THE NOTE: one cello, D2: it slides a semitone up into the pitch, a breath out, and the bow grinds at the end"""
     e = [(0, -9), (.28 * d, 0), (.62 * d, 0), (d, -5), (d + 1, -8)]; y = note(vc, D2, d, lev, fin=.05, slide=slide, env=e, vib=vib, tail=tail, seed=seed)
@@ -220,24 +220,27 @@ p = Piece("one-cello", wet=.26); line(p, [(C["lidOff"] + .12, 45, 1.25)], -25, v
 y0 = C["mouthSelf"]; w = T["lines"]["L26"]["words"]; p = Piece("tune-try", wet=.24, stop=C["crack"], fade=.08)
 line(p, [(w[0][1] + .1, 38, .55)], -23.5, vib=None, seed="1"); line(p, [(w[1][1] + .02, 38, .42), (w[1][1] + .44, 45, .75)], -23, vib=(10, 5, .3), seed="2", port=.3)
 line(p, [(y0 - .98, 38, .47), (y0 - .51, 45, .47), (y0 - .04, 48, .5), (y0 + .46, 47, .72), (y0 + 1.18, 45, .62)], -22, vib=(13, 5, .25), seed="3", port=.35, accents=[0, 0, .5, 1.5, 1])
-# he is Dad again: all of it. One bar flows by; the violins leave when he looks over the lake; at the end the last note does not come.
-def whole(p1, p2, t0, beat, vio=99, lev=-20, last=True, thin=0., harmony=99):
-    ns = beats(TUNE, t0, beat); phr = [0, .5, 1.2, 1.4, .3, -.3, .4, .2, -1.2, 0, .8, 1.8, 1.4, .4, .1, -.3, -.8, -.5]; body = ns if last else ns[:-1]; k0 = next((k for k, n in enumerate(ns) if n[0] >= vio - .01), 99)
+# he is Dad again: the lullaby, shortened to its first bars and its last run (2 Jan 2027). The violins leave when her hand turns grey; at the end the last note does not come.
+def whole(p1, p2, t0, beat, vio=99, lev=-20, last=True, thin=0., harmony=99, tune=TUNE, chord=CHORD, phr=None):
+    ns = beats(tune, t0, beat); phr = phr or [0, .5, 1.2, 1.4, .3, -.3, .4, .2, -1.2, 0, .8, 1.8, 1.4, .4, .1, -.3, -.8, -.5]; body = ns if last else ns[:-1]; k0 = next((k for k, n in enumerate(ns) if n[0] >= vio - .01), 99)
     line(p1, [n for n in body if n[0] < vio - .01], lev, vib=(13, 5.1, .22), port=.35, accents=phr, last="ring" if k0 == 99 and last else "slur")
     if k0 < 99: line(p2, [n for n in body if n[0] >= vio - .01], lev + thin, vib=(10, 4.9, .3), port=.3, accents=phr[k0:], last="slur", seed="thin", dark=[(60, 0), (180, 0), (400, 2.5), (1500, 3), (4000, 1), (9000, -4)])
     for k, (t, m, d) in enumerate(body):
         if t >= vio - .01: break
         lastv = k + 1 == len(body) or ns[k+1][0] >= vio - .01
         for v, (o, dt, pn, lv) in enumerate(((24, .0, -.35, -5.5), (24, .021, .35, -7.5))): p1.add(eq(note(near(m + o, "vns-sus-"), m + o + (.03 if v else -.02), d, lev + lv + phr[k], start=0 if k == 0 else .07, fin=.09, rel="ring" if lastv else "slur", seed=f"v{v}{k}", tail=.35), [(150, -4), (600, 0), (2000, -2), (5000, -8), (10000, -16)]), t + dt, pn)
-    for b, ch in enumerate(CHORD):
+    for b, ch in enumerate(chord):
         t = t0 + 3 * b * beat
         if t >= min(vio, harmony) - .2 or (b == 7 and not last): break
         for v, m in enumerate(ch): p1.add(eq(note(near(m, "vas-sus-"), m, 3 * beat, lev - 9.5, fin=.22, rel=.2, seed=f"h{b}{v}"), [(100, 0), (900, 0), (2500, -7), (6000, -16)]), t, .5 * (v * 2 - 1))
     return ns
-W0 = C["hug"] - .2; SD = C["smileDies"][0]; beat = (SD - W0) / 21; bar4 = W0 + 9 * beat
-a = Piece("tune-whole", wet=.28); b = Piece("tune-thin", wet=.22, stop=SD + .06, fade=.08); whole(a, b, W0, beat, vio=bar4, thin=1.5, last=False)
+W0 = C["hug"] - .2; SD = C["smileDies"][0]; beat = (SD - W0) / 9; bar2 = W0 + 3 * beat; SHORT = TUNE[:5] + TUNE[14:17] + [(38, 3)]
+a = Piece("tune-whole", wet=.28); b = Piece("tune-thin", wet=.22, stop=SD + .06, fade=.08); whole(a, b, W0, beat, vio=bar2, thin=1.5, last=False, tune=SHORT, chord=CHORD[:2], phr=[0, .5, 1.2, 1.4, .3, 0, -.5, -1, 0])
+# her hand on his shoulder: under the tune the monster's octave swells up, with a semitone that doesn't belong there, and goes before the knife
+t0, t1 = C["turns"]; d = t1 - t0 + .55; p = Piece("hand", wet=.3, ir=IRFAR)
+for nm, m, lv, pn in (("cb-sus-E1", 26, -18, 0), ("vcs-trem-E2", 39, -27, -.4), ("vas-trem-D4", 63, -30, .4), ("vns-trem-G5", 80, -35, -.2)): p.add(eq(note(nm, m, d, lv, fin=.5, rel=.35, slide=(-.8, 1.2), env=[(0, -14), (.75 * d, 0), (d, 0)], seed="hand"), [(40, 0), (500, 0), (1500, 3), (6000, 0)]), t0, pn)
 # her bowl: THE NOTE, small. It is the note the tune left out
-note1("note-1c", C["growlJosie"], -23, d=1.05, scratch=.3)
+note1("note-1c", C["growlJosie"], -23, d=1.95, scratch=.3)
 
 # ================= write + check
 def cut(y, t0):      # the asked silences are silent, whatever still rings
@@ -246,7 +249,7 @@ def cut(y, t0):      # the asked silences are silent, whatever still rings
     return y
 # how loud each piece is: its loudest 0.4 s in dB RMS (voices sit near -18). tune-thin follows tune-whole, so the tune has no step where the violins leave
 LOUD = {"note-1a": -20.5, "note-1b": -18.5, "tune-hum": -21.5, "knock-hum": -18, "light-dies": -20, "note-2": -13.5, "crawl": -22, "tune-false": -18.5, "tune-wrong": -19, "breath-cluster": -16.5, "walk": -16.5, "ghost-tune": -23, "five": -18, "blink": -14.5,
-        "bass-words": -19, "stab": -11.5, "climb": -12, "ghost-tune-2": -20.5, "note-3": -8, "one-cello": -22, "tune-try": -19, "tune-whole": -16, "tune-thin": "tune-whole", "note-1c": -21}
+        "bass-words": -19, "stab": -11.5, "climb": -12, "ghost-tune-2": -20.5, "note-3": -8, "one-cello": -22, "tune-try": -19, "tune-whole": -16, "tune-thin": "tune-whole", "hand": -20, "note-1c": -21}
 def loud(y): k = int(.4 * SR); return 10 * np.log10(np.convolve((y ** 2).mean(0), np.ones(k) / k, "valid").max())
 def wav(path, y): subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ar", str(SR), "-ac", "2", "-i", "-", "-c:a", "pcm_f32le", path], input=y.T.astype(np.float32).tobytes(), check=True)
 if __name__ == "__main__":
