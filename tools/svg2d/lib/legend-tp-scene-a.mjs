@@ -65,10 +65,10 @@ export function arm(st = {}) {
   return wrap(o.cam, R.back + R.glow + R.mid + R.front + thrown([[250, [[-80, 1330], [590, 920], [1160, 1290]]]], 0.3) + i.front + (h.wrist ? thrown([[150, [[h.from[0] - 10, h.from[1] + 30], [h.wrist[0] - 6, h.wrist[1] + 34]]]], 0.34) : "") + a.hands + R.vig);
 }
 
-// ---------------------------------------------------------------- 3b: THE STUMP      st: t, u 0..1 (the travel along the flank), knock 0..1
+// ---------------------------------------------------------------- 3b: THE STUMP      st: t, u 0..1 (the travel along the flank), knock 0..1, face 0..1 (its head comes up behind its own back and looks at us), look
 export function stump(st = {}) {
-  const o = { t: 0, u: 1, knock: 0, ...st }, R = CB.set("STUMP", { t: o.t }), b = TB.body("ribsPan", { t: o.t, u: o.u, x: 596, knock: o.knock });
-  return wrap(o.cam, R.back + R.glow + R.mid + b.back + b.front + R.front + R.vig);
+  const o = { t: 0, u: 1, knock: 0, face: 0, look: [0, 0], ...st }, R = CB.set("STUMP", { t: o.t }), b = TB.body("ribsPan", { t: o.t, u: o.u, x: 596, knock: o.knock });
+  return wrap(o.cam, R.back + R.glow + R.mid + (o.face > 0 ? IT.itHead({ x: lerp(430, 452, o.face), y: lerp(930, 590, o.face), k: 385, yaw: lerp(64, 16, o.face), pitch: 8, roll: lerp(26, 9, o.face), look: o.look, light: { c: [-0.7, -0.7], w: [0.7, 0.5], ca: 1, wa: 0.8 } }).svg : "") + b.back + b.front + R.front + R.vig);
 }
 
 // ---------------------------------------------------------------- 4a: TWO FACES      st: t, bend px, talk (its), it { yaw, look ..}, ada { u, look, expr, head }
@@ -173,9 +173,9 @@ const MOVES = {
   "3a"(t, x) {
     const st = x.cues.stops; return arm({ t, cam: PL.cam(1.16 + 0.07 * x.u, [640, 760]), slide: keys(t, [[x.t0 - 0.12, 0.02], [x.t0 + 0.36, 0.46], [st - 0.16, 0.9, "lin"], [st, 1, "out"]]), press: keys(t, [[st + 0.05, 0], [st + 0.14, 1, "out"], [x.t1, 0.75]]), shake: 0 });
   },
-  "3b"(t, x) { const st = x.cues.stumpStop, u = keys(t, [[x.t0 - 0.02, 0], [x.t0 + 0.24, 0.62, "lin"], [st, 1, "out"]]); return stump({ t: t < st ? t : st, u, knock: x.knock, cam: PL.cam(lerp(1.06, 1.42, ramp(t, x.t0 + 0.1, st + 0.1)) + 0.04 * ramp(t, st, x.t1), [760, 860], [lerp(0, -90, ramp(t, x.t0 + 0.1, st + 0.1)), 40 * ramp(t, x.t0, st)]) }); },
+  "3b"(t, x) { const st = x.cues.stumpStop, u = keys(t, [[x.t0 - 0.02, 0], [x.t0 + 0.24, 0.62, "lin"], [st, 1, "out"]]); return stump({ t: t < st ? t : st, u, knock: x.knock, face: keys(t, [[x.t0 + 0.06, 0], [x.t0 + 0.26, 1, "out"]]), look: [0.1, 0.1], cam: PL.cam(lerp(1.06, 1.42, ramp(t, x.t0 + 0.1, st + 0.1)) + 0.04 * ramp(t, st, x.t1), [760, 860], [lerp(0, -90, ramp(t, x.t0 + 0.1, st + 0.1)), 40 * ramp(t, x.t0, st)]) }); },
   "4a"(t, x) {
-    const s = t - x.t0; return two({ t, cam: push(x, 0.045, [510, 980]), talk: 1.25 * x.talk("L03", t), bend: 40 * keys(s, [[0.95, 0], [1.2, 1, "in"]]), it: { roll: keys(s, [[0.95, 0], [1.2, -4, "in"]]) }, ada: { look: keys(s, [[0, [0, 0.1]], [0.45, [0, 0.1]], [0.62, [0.45, -0.25]], [0.7, [0.45, -0.25]], [0.95, [0.6, -0.95]]]), expr: { from: "frozen", to: "scaredUp", u: 0.6 * ramp(s, 0.6, 1.3) }, head: { pitch: keys(s, [[0.7, -4], [1.1, -9]]) }, shake: 1.5 * ramp(s, 0.9, 1.3), breath: 1.6 } });
+    const s = t - x.cues.hush; return two({ t, cam: push(x, 0.06, [510, 980]), talk: 1.25 * x.talk("L03", t), bend: 40 * keys(s, [[x.t0 - x.cues.hush - 0.06, -3.2], [x.t0 - x.cues.hush + 0.42, 0, "out"], [0.95, 0], [1.2, 1, "in"]]), it: { roll: keys(s, [[0.95, 0], [1.2, -4, "in"]]) }, ada: { look: keys(s, [[0, [0, 0.1]], [0.45, [0, 0.1]], [0.62, [0.45, -0.25]], [0.7, [0.45, -0.25]], [0.95, [0.6, -0.95]]]), expr: { from: "frozen", to: "scaredUp", u: 0.6 * ramp(s, 0.6, 1.3) }, head: { pitch: keys(s, [[0.7, -4], [1.1, -9]]) }, shake: 1.5 * ramp(s, 0.9, 1.3), breath: 1.6 } });
   },
   "4b"(t, x) { const W = (i) => x.word("L03", i), a = W(2), my = W(4); return mouth({ t, cam: push(x, 0.06, [540, 1000]), gape: clamp(keys(t, [[a - 0.1, 0.02], [a + 0.12, 0.5, "out"], [x.t1, 0.42]]) * (0.62 + 0.42 * x.talk("L03", t))), look: keys(t, [[my - 0.02, [-0.3, 0.9]], [my + 0.12, [0, 0]]]), head: { roll: keys(t, [[my, -3], [my + 0.1, 0]]) } }); },
   "5a"(t, x) {

@@ -41,7 +41,7 @@ for k, g in SEQ:
 a = lambda k: L[k]["at"]; z = lambda k: L[k]["voEnd"]; wd = lambda k, i: L[k]["words"][i][1]; F = lambda v: round(round(v * 30) / 30, 4)
 CY = json.load(open(HERE + "/capy.json"))
 #  shot, t0, mood, view
-S = [("1",0,"fire","BED"),("2",a("L02")-.12,"fire","ADA"),("3a",M["slide"],"fire","ARM"),("3b",M["slide"]+1.0,"fire","STUMP"),("4a",a("L03")-.2,"fire","TWO"),("4b",wd("L03",2)-.1,"fire","MOUTH"),("5a",M["axe"],"fire","CATCH"),("5b",a("L04")-.1,"fire","RISE"),
+S = [("1",0,"fire","BED"),("2",a("L02")-.12,"fire","ADA"),("3a",M["slide"],"fire","ARM"),("3b",M["slide"]+1.0,"fire","STUMP"),("4a",M["slide"]+1.6,"fire","TWO"),("4b",wd("L03",2)-.1,"fire","MOUTH"),("5a",M["axe"],"fire","CATCH"),("5b",a("L04")-.1,"fire","RISE"),
 ("6a",a("L05")-.12,"eve","TABLE"),("6b",wd("L05",5)-.3,"eve","GAPT"),("6c",M["curl"],"eve","TAIL"),("6d",M["bowl"],"eve","EAT"),("7",a("L06")-.4,"fire","OVER"),("8",a("L07")-.6,"fire","SPOON"),("9a",a("L08")-.25,"fire","DEAL"),("9b",wd("L08",6)-.12,"fire","POINT"),
 ("10a",a("L09")-.3,"fire","PAMOUTH"),("10b",wd("L09",9)-.1,"fire","LAP"),("10c",wd("L09",13)-.15,"fire","PAMOUTH"),("11a",M["pour"],"fire","POUR"),("11b",a("L10")-.2,"fire","ROPE"),("12a",M["trunk"],"grey","TRUNK"),("12b",a("L11")-.15,"grey","WOOL"),
 ("13a",a("L13")-.4,"embers","ELBOWS"),("13b",M["fingers"],"embers","FINGERS"),("13c",a("L13b")-.1,"embers","BOWL2"),("14a",M["lick"],"embers","LICK"),("14b",M["lick"]+1.55,"embers","RIM"),("15a",M["collar"],"embers","COLLAR"),("15b",M["teeth"],"grey","TEETH"),("15c",a("L15b")-.1,"grey","WONT"),
@@ -51,7 +51,7 @@ S = [("1",0,"fire","BED"),("2",a("L02")-.12,"fire","ADA"),("3a",M["slide"],"fire
 END = M["end"]
 shots = [dict(shot=s[0], t0=F(s[1]), t1=F(S[i+1][1] if i + 1 < len(S) else END), mood=s[2], view=s[3], capY=CY[s[3]]) for i, s in enumerate(S)]
 cues = {k: round(v, 3) for k, v in M.items()}
-cues.update(blow=round(wd("L05", 9), 3), stops=round(M["slide"] + .72, 3), stumpStop=round(M["slide"] + 1.45, 3), caught=round(M["axe"] + .42, 3), points=[round(wd("L08", 6) + d, 3) for d in (.35, 1.15, 1.95)], ropeTight=round(wd("L10", 3), 3), me=round(wd("L21", 7), 3), thump0=round(a("L25") - .45, 3))
+cues.update(blow=round(wd("L05", 9), 3), stops=round(M["slide"] + .72, 3), stumpStop=round(M["slide"] + 1.4, 3), hush=round(a("L03") - .2, 3), caught=round(M["axe"] + .42, 3), points=[round(wd("L08", 6) + d, 3) for d in (.35, 1.15, 1.95)], ropeTight=round(wd("L10", 3), 3), me=round(wd("L21", 7), 3), thump0=round(a("L25") - .45, 3))
 json.dump(dict(_about="1x board clock; posted = 1x / 1.08. Mouth closes at voEnd. No black: the film stops on its last picture.", end=F(END), shots=shots, cues=cues, lines=L), open(HERE + "/timing.json", "w"), indent=1, ensure_ascii=False)
 for s in shots: print(s["shot"], s["t0"], round(s["t1"] - s["t0"], 2), s["view"], [k for k in L if s["t0"] - .01 <= L[k]["at"] < s["t1"]])
 print("end", F(END), "posted", round(END / 1.08, 2)); print(json.dumps(cues))
