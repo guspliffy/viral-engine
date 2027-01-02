@@ -207,9 +207,24 @@ FR.edge = (s) => {
   const m = man("overShoulder", { x: h.x - 20, y: h.y + 110 + s.duck, k: 320, t: s.t, dark: 0.45, ...MOON(1), head: { roll: s.roll } });
   return push(S.back + S.mid + contact(890, 1688, 300, 28, 0.4) + tub.svg + all(w) + S.front + all(m) + S.light, s.z, [560, 860]);
 };
-// 33, 34 (28 Dec 2026, no false ending): the danger stays in the bright street. A thick lock of her hair creeps along the eaves after him and hangs down
-// behind his head; at his own door it hangs out of the hole in the roof. pts = its middle line on the page, u = how much of it is out
-const creep = (pts, t, u, k = 160) => u <= 0.01 ? "" : [-2, 2, -1, 1, 0].map((i) => W.strand(pts.map(([x, y], j) => { const f = j / (pts.length - 1), o = i * (17 - 9 * f) + 7 * Math.sin(t * 2.1 + i * 1.7 + j); return [x + o * (j > 1 ? 1 : 0.2), y + o * (j > 1 ? 0.2 : 1)]; }), t, { k, w: 0.2, tip: 0.02, seed: 31 + i, amp: 0.6, len: u * (1 - 0.05 * Math.abs(i)) })).join("");
+// 33, 34 (2 Jan 2027): SHE is on the roof, head first down the thatch: the second mouth in a mound of hair, her kimono behind it. Nobody in the street looks up; her face
+// stays hidden, it belongs to the last shot. c = the middle of the mouth on the page, legs = [[x, y] x 4] where her four strands hold on, feel = the path of the one that comes down for him
+// her crown mouth over time: open = [[t, v] ...], licks = [[from, to] ...]
+const mouthAt = (t, open, licks, smile) => { const l = licks.find(([a, b]) => t > a && t < b); return { open: keys(t, open), smile, ...(l ? { lick: (t - l[0]) / (l[1] - l[0]) } : {}) }; };
+const roofShe = (c, k, t, s) => {
+  const [x, y] = c, P = (u, v) => [x + u * k, y + v * k], br = 0.02 * Math.sin(t * 2.6), w = (i, a = 0.03) => a * Math.sin(t * 2.2 + i * 1.9);
+  // two white socks look out of the hem: a person lies there, not a tail
+  const sock = (u, v, a) => { const q = a * Math.PI / 180, R2 = ([i, j, c]) => { const X = i * 0.34, Y = j * 0.34; return [...P(u + X * Math.cos(q) - Y * Math.sin(q), v + X * Math.sin(q) + Y * Math.cos(q)), c]; }; return W.shape([[-0.25, -0.3, 1], [0.35, -0.42], [0.9, -0.5], [1.28, -0.28], [1.34, 0.1], [1.1, 0.34], [0.5, 0.3], [-0.25, 0.26, 1]].map(R2), M.under, W.lwOf(k)) + W.brush([[1.3, -0.1], [1.05, -0.06], [0.86, -0.04]].map(R2), [0.004 * k, 0.02 * k, 0.006 * k], E.ink); };
+  const bd = W.wife("beam", { x: x - 0.1 * k, y: y + 0.35 * k, k, t }), kick = 7 * Math.sin(t * 5.2);
+  const body = sock(2.66, 0.1, -16 + kick) + sock(2.72, 0.27, 6 - kick) + bd.back;
+  const legs = (s.legs ?? []).map((q, i) => { const r = P([-0.55, -0.3, 0.3, 0.55][i], -0.1), m = [lerp(r[0], q[0], 0.5), Math.min(r[1], q[1]) - (0.34 + 0.1 * (i % 2)) * k]; return W.strand(W.hold({ root: r, at: q, k, via: m }), t, { k, w: 0.34, tip: 0.1, seed: 11 + i, amp: 0.4 }); });
+  const M0 = [[-0.98, 0.5], [-1.04, 0.05], [-0.82, -0.5 + br], [-0.4, -0.78 + br], [0.02, -0.86 + br], [0.44, -0.76 + br], [0.84, -0.46 + br], [1.02, 0.08], [0.96, 0.52], [0.7, 0.66 + w(1)], [0.42, 0.56], [0.14, 0.72 + w(2)], [-0.16, 0.58], [-0.46, 0.74 + w(3)], [-0.72, 0.6]].map(([u, v]) => P(u, v)), d = W.path(M0, true), id = uid("h");
+  const sheen = [[-0.8, 0.3, -0.62, -0.3, -0.24, -0.66], [-0.5, 0.56, -0.42, 0.44, -0.3, 0.4], [0.8, 0.34, 0.64, -0.26, 0.28, -0.62], [0.5, 0.5, 0.46, 0.44, 0.36, 0.4], [-0.06, -0.8, -0.04, -0.64, -0.03, -0.5], [0.94, 0.3, 0.86, 0, 0.72, -0.2], [-0.95, 0.3, -0.9, 0, -0.76, -0.2]].map((q) => W.brush([P(q[0], q[1]), P(q[2], q[3]), P(q[4], q[5])], [0.02 * k, 0.11 * k, 0.03 * k], M.sheen)).join("");
+  const mound = `<path d="${d}" fill="${M.hair}"/><clipPath id="${id}"><path d="${d}"/></clipPath><g clip-path="url(#${id})">${sheen}</g><path d="${d}" fill="none" stroke="${E.ink}" stroke-width="${r1(W.lwOf(k))}" stroke-linejoin="round"/>`;
+  const mouth = W.crownMouth({ view: "top", x, y: y - 0.08 * k, k, t, w: 1.5 * k, ...s.mouth });
+  const feel = s.feel ? W.strand(s.feel, t, { k, w: 0.3, tip: 0.07, seed: 23, amp: 0.7, len: s.feelLen ?? 1, burn: s.burn ?? 0 }) : "";
+  return { back: body + (legs[0] ?? "") + (legs[3] ?? ""), front: mound + (legs[1] ?? "") + (legs[2] ?? "") + feel + mouth.svg, at: mouth.at };
+};
 // ================================================================ 33: five doors
 FR.row = (s) => {
   const S = TO.outside("ROW", s.t, { x: s.X, fresh: s.fresh, slit: s.slit }), k = 160, i = clamp(Math.round(s.phase), 0, 4), d = S.at("door" + (i + 1)), wx = 600 * s.walk - s.X + 540 - 1.2 * k, y = 1880;
@@ -222,8 +237,11 @@ FR.row = (s) => {
   // the buyer: an arm out of the slit at the door's right edge, the coin drops into his palm
   let arm = ""; const bx = d.box; if (s.give > 0.02 && bx) { const x0 = bx[2] - 18, hp = [lerp(x0 + 30, s.palmX - s.X + 540 + 20, s.give), 1092 + 6 * Math.sin(s.t * 5)]; arm = clipR(-200, 0, bx[2] - 12, 2000, buyer(x0 + 40, 1120, hp, [M.obi, M.jacket, M.gkim, M.kim, M.irisD][i], s.t, s.coin >= 0.15) + (s.coin < 0.15 ? TX.coin({ x: hp[0] - 6, y: hp[1] + 4, k: 13, tilt: 0.6 }).svg : "")); }
   let coin = ""; if (s.coin >= 0.15 && s.coin < 1) { const u = (s.coin - 0.15) / 0.85; coin = TX.coin({ x: lerp(s.palmX - s.X + 554, h[0] + 12, u), y: lerp(1096, h[1] - 14, u * u), k: 13, ang: u * 40, tilt: 0.6 }).svg; } else if (s.inHand) coin = TX.coin({ x: h[0] + 10, y: h[1] - 12, k: 13, tilt: 0.5 }).svg;
-  const cr = s.creep, tx = lerp(150, wx - 60, cr), ty = lerp(640, 800, cr) + 16 * Math.sin(s.t * 1.9), lock = creep([[-160, 474], [tx * 0.35 - 60, 480 + 8 * Math.sin(s.t * 3)], [tx - 70, 470], [tx + 6, 560], [tx + 26 * Math.sin(s.t * 1.7), ty - 70], [tx + 50 + 20 * Math.sin(s.t * 2.3), ty]], s.t, 1);
-  return push(S.back + S.mid + lock + contact(wx, y + 4, 130, 16, 0.32) + load.svg + one + arm + m.back + m.front + nb + m.hands + coin + S.front + S.light, s.z, [500, 1000]);
+  // she climbs along the roofs after him: her strands take a new hold on every beat; the one that comes down for his neck flinches from every fresh bunch
+  const [sx, sy] = s.she, hold = [[-290, 130], [-120, 176], [140, 180], [300, 124]].map(([u, v], i) => { const q = s.phase + 0.5 + [0, 0.5, 0.25, 0.75][i], f = q - Math.floor(q), st0 = ss(0.7, 1, f); return [sx + u + 60 * (st0 - f), sy + v - 62 * Math.sin(Math.PI * st0)]; });
+  const hd = xy(m.at.head), tp = [lerp(sx - 150, hd[0] - 118, s.near), lerp(780, hd[1] - 40, s.near)], feel = [[sx - 60, sy + 90], [sx - 110, sy + 190], [lerp(sx - 190, hd[0] - 260, s.near), lerp(690, hd[1] - 210, s.near)], [tp[0] - 70, tp[1] - 66 + 30 * s.near], tp];
+  const she = roofShe(s.she, 200, s.t, { legs: hold, mouth: s.mouth, feel });
+  return push(S.back + S.mid + she.back + she.front + contact(wx, y + 4, 130, 16, 0.32) + load.svg + one + arm + m.back + m.front + nb + m.hands + coin + S.front + S.light, s.z, [500, 1000]);
 };
 // ================================================================ 34: "And yours?" "One is enough."
 FR.one = (s) => {
@@ -231,11 +249,13 @@ FR.one = (s) => {
   const m = reach(man, "leaf", { x: mx, y: my, k, t: s.t, flip: true, light: 1, pat: s.pat, head: { yaw: s.yaw, roll: s.roll, talk: s.mTalk, ...s.expr, look: s.look } }, { far: { to: l2(l2(s.show, [n.x + 6, n.y + 8], s.up), [mx - 0.95 * k, my - 3.75 * k], s.down), u: 1, hand: s.down > 0.3 ? "relax" : "pinch" } }), h = xy(m.at.far);
   const leaf = s.hung ? "" : TI.single({ x: h[0], y: h[1] - 4, k: n.k, age: 0, curl: 0, held: true, ang: lerp(s.leafAng, 180, s.up), t: s.t }).svg;
   const g = granny("folded", { x: 846, y: 1800, k: 152, t: s.t, flip: true, light: -1, head: { yaw: -36, roll: s.gRoll, ...s.gExpr, look: s.gLook, talk: s.gTalk } });
-  const lock = creep([[388, 410], [388, 460], [372 + 6 * Math.sin(s.t * 1.6), 520], [388 + 16 * Math.sin(s.t * 1.9), 610], [350 + 24 * Math.sin(s.t * 2.2), lerp(640, 760, s.creep)]], s.t, lerp(0.75, 1, s.creep));
-  return push(S.back + S.mid + lock + contact(846, 1804, 130, 16, 0.32) + all(g) + contact(mx, my + 4, 130, 16, 0.32) + m.back + m.front + leaf + m.hands + S.front + S.light, s.z, s.at);
+  // she lies over his own door now: a strand tastes the one leaf, burns itself a little, draws back; she can wait
+  const [sx, sy] = s.she, hold = [[-250, 150], [-110, 190], [150, 186], [290, 140]].map(([u, v], i) => [sx + u + 4 * Math.sin(s.t * 1.7 + i), sy + v]), away = [n.x - 190, n.y - 40], tp = l2(away, [n.x - 16, n.y + 84], s.taste), feel = [[sx - 90, sy + 90], [sx - 170, sy + 170], [lerp(away[0] - 50, n.x - 190, s.taste), lerp(n.y - 120, n.y - 30, s.taste)], [tp[0] - 70, tp[1] - 20], tp];
+  const she = roofShe(s.she, 200, s.t, { legs: hold, mouth: s.mouth, feel, burn: s.burn });
+  return push(S.back + S.mid + she.back + she.front + contact(846, 1804, 130, 16, 0.32) + all(g) + contact(mx, my + 4, 130, 16, 0.32) + m.back + m.front + leaf + m.hands + S.front + S.light, s.z, s.at);
 };
 // ================================================================ 35: the leaf lets go
-FR.leaf = (s) => { const S = TO.outside("DOORS", s.t, { door: { his: 0, hers: 0 }, lit: { his: 0.85, hers: 0.3 }, hisLeaf: { age: s.age, curl: s.curl, fall: s.fall }, over: { s: s.z, x: 49, y: s.y } }); return S.back + S.mid + S.front + S.light; };
+FR.leaf = (s) => { const S = TO.outside("DOORS", s.t, { door: { his: 0, hers: 0 }, lit: { his: 0.85, hers: 0.3 }, hisLeaf: { age: s.age, curl: s.curl, fall: s.fall }, over: { s: s.z, x: 49, y: s.y } }); return S.back + S.mid + (s.down > 0.02 ? [[250, 0.2, 0.82], [330, 0.34, 1], [452, 0.16, 0.66], [590, 0.3, 0.9], [668, 0.18, 0.74], [800, 0.24, 0.6]].map(([x, wd, l], i) => W.strand([[x, -80], [x + 34 * Math.sin(i * 2.1), 260], [x - 46 * Math.cos(i * 1.7), 620], [x + 58 * Math.sin(i * 1.3 + 1), 960], [x + 20, 1240], [x + 92 * (i % 2 ? 1 : -1), 1360]], s.t, { k: 330, w: wd, tip: 0.03, seed: 5 + 3 * i, amp: 0.8, len: clamp(s.down * l) })).join("") : "") + S.front + S.light; };
 
 // ---------------------------------------------------------------- time -> state
 const march = (t) => (t - 59.5) / 0.6;
@@ -301,13 +321,13 @@ export function stateOf(shot, t, x) {
     // he stands (both feet down) from .88 to 1.38 of a beat, then patters to the next door; the camera follows the mean of it
     const gw = (q) => { const n = Math.floor(q), v = q - n; return Math.min(4, n + ss(0.4, 0.88, v)); }; let mean = 0; for (let j = -4; j <= 4; j++) mean += gw(p + j * 0.1) / 9;
     const X = 600 * mean, walk = gw(p), slit = [0, 1, 2, 3, 4].map((n) => 0.17 * ss(n + 0.04, n + 0.16, p) * (1 - ss(n + 0.46, n + 0.6, p)));
-    return { fn: "row", st: { t, z: 1.02, X: Math.max(-70, X), phase: p, fresh, hook: Math.max(0, Math.min(w(-0.2, -0.04), 1 - w(0.05, 0.24))), carry: f > 0.02 || (f < -0.3 && i > 0) ? 0 : i > 4 ? 0 : ss(-0.3, -0.06, f), walk, slit, give: i <= 4 ? ss(0.1, 0.24, f) * (1 - ss(0.36, 0.48, f)) : 0, palm: i <= 4 ? w(0.05, 0.24) : 0, palmU: 1 - w(0.44, 0.6), palmX: 600 * walk - 1.2 * 160 + 1.12 * 160, coin: i <= 4 && i >= 0 ? lin(0.26, 0.38, fr) : 0, inHand: fr >= 0.38 && fr < 0.63, sway: 3 * Math.sin(TAU * p), hair: ss(83.2, 84.6, t), creep: ss(81.2, 84.9, t), yaw: 38, roll: -3 * Math.cos(TAU * p), look: [0.6, -0.7 * Math.cos(TAU * fr)], expr: { expr: "greedy" } } };
+    return { fn: "row", st: { t, z: 1.02, X: Math.max(-70, X), phase: p, fresh, hook: Math.max(0, Math.min(w(-0.2, -0.04), 1 - w(0.05, 0.24))), carry: f > 0.02 || (f < -0.3 && i > 0) ? 0 : i > 4 ? 0 : ss(-0.3, -0.06, f), walk, slit, give: i <= 4 ? ss(0.1, 0.24, f) * (1 - ss(0.36, 0.48, f)) : 0, palm: i <= 4 ? w(0.05, 0.24) : 0, palmU: 1 - w(0.44, 0.6), palmX: 600 * walk - 1.2 * 160 + 1.12 * 160, coin: i <= 4 && i >= 0 ? lin(0.26, 0.38, fr) : 0, inHand: fr >= 0.38 && fr < 0.63, sway: 3 * Math.sin(TAU * p), hair: ss(83.2, 84.6, t), she: [318 + 9 * Math.sin(TAU * p), 424 + 7 * Math.sin(TAU * 2 * p)], near: fr < 0.5 ? ss(0.12, 0.5, fr) : 1 - settle(fr, 0.84, 0.95, 0.1), mouth: mouthAt(t, [[81.2, 0.3], [81.9, 0.5], [84.3, 0.42], [84.75, 0.2]], [[84.95, 85.5]], 0.5), yaw: 38, roll: -3 * Math.cos(TAU * p), look: [0.6, -0.7 * Math.cos(TAU * fr)], expr: { expr: "greedy" } } };
   }
   if (shot === 34) {
     const to = ss(86.72, 87.0, t), hung = t >= 87.06, down = ss(87.12, 87.66, t);
-    return { fn: "one", st: { t, creep: ease(x.u), z: 1.05 + 0.06 * ease(x.u), at: [480, 860], hung, show: [300, 1010], up: to, down, leafAng: 172 + 6 * Math.sin(t * 5), pat: ss(87.6, 87.75, t) * (1 - ss(88.45, 88.6, t)), yaw: keys(t, [[86.05, 6], [86.3, 26], [86.62, 26], [86.88, -36], [87.1, -36], [87.36, 28]]), roll: keys(t, [[86.62, 3], [86.9, 9], [87.1, 9], [87.4, 2]]), look: [keys(t, [[86.55, 0.8], [86.72, -0.7], [87.08, -0.7], [87.22, 0.8]]), keys(t, [[86.55, 0], [86.72, -0.9], [87.08, -0.9], [87.22, 0]])], mTalk: talk("L27"), expr: { expr: "proud" }, gTalk: talk("L26"), gRoll: keys(t, [[86.15, 0], [86.45, -6], [87.1, -4], [87.5, 0], [88.1, 0], [88.4, 7]]), gLook: [-0.7, keys(t, [[86.9, 0], [87.05, -0.7], [87.4, -0.1]])], gExpr: mixE("doubt", "angry", ss(88.0, 88.3, t) * 0.6) } };
+    return { fn: "one", st: { t, she: [430, 384 + 5 * Math.sin(t * 2.4)], taste: ss(87.2, 87.72, t) * (1 - settle(t, 87.84, 88.0, 0.1)), burn: 0.3 * lin(87.8, 88.6, t), mouth: mouthAt(t, [[86, 0.2], [86.9, 0.3], [87.7, 0.45], [87.9, 0.1], [88.15, 0.1], [88.5, 0.5]], [], 0.9), z: 1.05 + 0.06 * ease(x.u), at: [480, 860], hung, show: [300, 1010], up: to, down, leafAng: 172 + 6 * Math.sin(t * 5), pat: ss(87.6, 87.75, t) * (1 - ss(88.45, 88.6, t)), yaw: keys(t, [[86.05, 6], [86.3, 26], [86.62, 26], [86.88, -36], [87.1, -36], [87.36, 28]]), roll: keys(t, [[86.62, 3], [86.9, 9], [87.1, 9], [87.4, 2]]), look: [keys(t, [[86.55, 0.8], [86.72, -0.7], [87.08, -0.7], [87.22, 0.8]]), keys(t, [[86.55, 0], [86.72, -0.9], [87.08, -0.9], [87.22, 0]])], mTalk: talk("L27"), expr: { expr: "proud" }, gTalk: talk("L26"), gRoll: keys(t, [[86.15, 0], [86.45, -6], [87.1, -4], [87.5, 0], [88.1, 0], [88.4, 7]]), gLook: [-0.7, keys(t, [[86.9, 0], [87.05, -0.7], [87.4, -0.1]])], gExpr: mixE("doubt", "angry", ss(88.0, 88.3, t) * 0.6) } };
   }
-  if (shot === 35) return { fn: "leaf", st: { t, z: 2.2, y: keys(t, [[89.28, 558], [90.05, 1890]]), age: 1, curl: 0.02 + 0.2 * settle(t, 88.9, 89.2, 0.08), fall: lin(c.leafFall[0], c.leafFall[1], t) } };
+  if (shot === 35) return { fn: "leaf", st: { t, z: 2.2, y: keys(t, [[89.28, 558], [90.05, 1890]]), age: 1, curl: 0.02 + 0.2 * settle(t, 88.9, 89.2, 0.08), fall: lin(c.leafFall[0], c.leafFall[1], t), down: lin(89.45, 90.5, t) ** 0.8 } };
   return null;
 }
 export const SHOTS = [9, 19, 20, 21, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35];

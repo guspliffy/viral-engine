@@ -86,3 +86,8 @@ intended S36 ARM_RATIO man.R coin hand held up toward us, foreshortened upper ar
 intended S37 ARM_RATIO man.R coin hand held up toward us, foreshortened upper arm, typed off key-I6
 intended S38 ARM_RATIO man.R coin hand held up toward us, foreshortened upper arm, typed off key-I6
 intended S11 HAND_EDGE wife.* 11B shows only her lap and sleeve at the right edge (director's staging), the far arm runs out of frame
+# 2 Jan 2027, ending rework: she lies on the roof in 33 and 34, only her kimono back, socks, hair and the crown mouth are drawn (strip looked at)
+intended S33 * wife.R#0  she lies on her belly on the roof, both arms are under her hair and not drawn
+intended S34 * wife.R#0  she lies on her belly on the roof, both arms are under her hair and not drawn
+intended S33 LEGLESS wife  lies on the roof, legs in the kimono, two socks look out of the hem
+intended S34 LEGLESS wife  lies on the roof, legs in the kimono, two socks look out of the hem

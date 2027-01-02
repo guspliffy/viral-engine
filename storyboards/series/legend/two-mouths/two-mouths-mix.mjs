@@ -64,7 +64,7 @@ for (const id of ORDER) { place(voice, V[id].o, V[id].at); place(voiceBand, V[id
 // ---- 3. rest bus, ducked under each line (loop until every line has MARGIN)
 const bandOf = (x) => { wavF32(`${TMP}/x.wav`, x); return pcm(`${TMP}/x.wav`, BAND); };
 const mBand = bandOf(music), sBand = bandOf(sfx);
-const CUT = 96.0;
+const CUT = END;   // 2 Jan 2027: no black any more, the sound rings out under the last picture
 const depth = Object.fromEntries(ORDER.map((id) => [id, 0]));
 const envOf = () => {
   const d = new Float32Array(NS);   // duck depth in dB (<= 0)

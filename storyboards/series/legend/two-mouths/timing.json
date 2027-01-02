@@ -1,5 +1,5 @@
 {
- "_about": "1x board clock; posted = 1x / 1.08. Tightened takes in out/legend-two-mouths/vo (make-timing.py). Mouth closes at voEnd. A black frame from cues.black.",
+ "_about": "1x board clock; posted = 1x / 1.08. Tightened takes in out/legend-two-mouths/vo (make-timing.py). Mouth closes at voEnd.",
  "end": 96.6,
  "shots": [
   {
@@ -267,20 +267,20 @@
   {
    "shot": 24,
    "t0": 58.6,
-   "t1": 59.8,
+   "t1": 59.6667,
    "mood": "embers",
    "view": "BEAM"
   },
   {
    "shot": 25,
-   "t0": 59.8,
+   "t0": 59.6667,
    "t1": 63.1,
    "mood": "moon",
    "view": "ROAD",
    "framings": [
     [
      "A",
-     59.8,
+     59.6667,
      61.9
     ],
     [
@@ -537,8 +537,7 @@
   ],
   "handStop": 91.7,
   "tuneBack": 92.5,
-  "dropLast": 93.3,
-  "black": 96.0
+  "dropLast": 93.3
  },
  "lines": {
   "L01": {
@@ -1480,125 +1479,110 @@
   },
   "L25": {
    "who": "N",
-   "text": "In Japan, they still hang iris over the door on the fifth of May. He was the first to sell it.",
-   "at": 81.4,
-   "dur": 4.51,
-   "voEnd": 85.81,
+   "text": "In Japan, they still hang iris over the door on the fifth of May. He sold his own.",
+   "at": 81.5,
+   "dur": 4.28,
+   "voEnd": 85.56,
    "voiced": [
     [
-     81.4,
-     84.43
+     81.5,
+     84.44
     ],
     [
-     84.78,
-     85.81
+     84.79,
+     85.56
     ]
    ],
    "words": [
     [
      "In",
-     81.4,
-     81.549
+     81.5,
+     81.645
     ],
     [
      "Japan,",
-     81.549,
-     81.827
+     81.645,
+     81.914
     ],
     [
      "they",
-     81.827,
-     82.061
+     81.914,
+     82.142
     ],
     [
      "still",
-     82.061,
-     82.339
+     82.142,
+     82.411
     ],
     [
      "hang",
-     82.339,
-     82.574
+     82.411,
+     82.639
     ],
     [
      "iris",
-     82.574,
-     82.808
+     82.639,
+     82.866
     ],
     [
      "over",
-     82.808,
-     83.043
+     82.866,
+     83.094
     ],
     [
      "the",
-     83.043,
-     83.235
+     83.094,
+     83.281
     ],
     [
      "door",
-     83.235,
-     83.47
+     83.281,
+     83.508
     ],
     [
      "on",
-     83.47,
-     83.619
+     83.508,
+     83.653
     ],
     [
      "the",
-     83.619,
-     83.811
+     83.653,
+     83.84
     ],
     [
      "fifth",
-     83.811,
-     84.089
+     83.84,
+     84.109
     ],
     [
      "of",
-     84.089,
-     84.238
+     84.109,
+     84.254
     ],
     [
      "May.",
-     84.238,
-     84.43
+     84.254,
+     84.44
     ],
     [
      "He",
-     84.78,
-     84.894
+     84.79,
+     84.94
     ],
     [
-     "was",
-     84.894,
-     85.042
+     "sold",
+     84.94,
+     85.175
     ],
     [
-     "the",
-     85.042,
-     85.189
+     "his",
+     85.175,
+     85.367
     ],
     [
-     "first",
-     85.189,
-     85.401
-    ],
-    [
-     "to",
-     85.401,
-     85.516
-    ],
-    [
-     "sell",
-     85.516,
-     85.696
-    ],
-    [
-     "it.",
-     85.696,
-     85.81
+     "own.",
+     85.367,
+     85.56
     ]
    ]
   },

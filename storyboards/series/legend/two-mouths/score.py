@@ -206,13 +206,13 @@ def march_double():    # 74.5-77.0 march at double speed (step 0.3), stops dead 
         taiko(t, .6 if k % 2 == 0 else .4, 520, .8, 77.0); k += 1
 def far_tune():        # 79.2-81.2 the merry tune far away, one bar, music-box small (koto two octaves up)
     play(79.2, 81.2, .25, ID, 24, 0, .22, True, 0, 0, False, .7, bg=0)
-def home():            # 81.2-86.0 HOME: right notes, warm strings under koto, shamisen, flute; the chord holds and fades to 90.2
-    play(81.2, 85.2, .25, ID, 0, 0, .5, True, 2, 2, True, 1.2)
-    koto(B["melody"], 62, 84.7, .5, 3.0); flute(B["melody"], 62, 84.7, 1.6, .4, att=.08, rel=.6)
-    for m, g in ((50, .24), (57, .2), (62, .16), (66, .1)): held(B["strings"], "D", m, 81.2, 5.8, g, att=1.0, rel=3.0)   # to ~90.0 fade
-    held(B["strings"], "D", 38, 81.2, 5.8, .26, att=1.0, rel=3.0)
-def opening_again():   # 92.5-96.0 exactly the opening bars (idx 0-13); the last note (idx 14, 96.0) never plays; hard stop at 96.0
-    play(92.5, 96.0, .25, ID, 0, 0, .5, True, 1, 1, True, .9, until=96.0)
+def home():            # 81.2-88.7 (2 Jan 2027: no homecoming any more, she lies on the roof): the merry tune, bare and too happy, over a deep string that grows; on "One is enough" the tune turns dark
+    play(81.2, 85.7, .25, ID, 0, 0, .46, True, 1, 1, False, .8)
+    play(86.0, 88.6, .25, dark, 0, 16, .4, True, 0, 0, False, 1.1, until=88.7, every=2)
+    bow(B["strings"], 38, 81.2, 7.5, .34, att=.5, rel=.1, until=88.72); bow(B["strings"], 26, 81.2, 7.5, .3, att=.8, rel=.1, until=88.72)
+    bow(B["strings"], 39, 83.6, 5.1, .22, att=1.2, rel=.1, until=88.72); held(B["strings"], "Eb", 51, 87.2, 1.5, .34, att=.9, rel=.05, trem=9.0, depth=.5, until=88.72)
+def opening_again():   # 92.5-96.0 exactly the opening bars (idx 0-13); the last note (idx 14, 96.0) never plays, the strings of the koto ring out under the last picture
+    play(92.5, 96.0, .25, ID, 0, 0, .5, True, 1, 1, True, 1.3)
 
 
 # ---------------------------------------------------------------- horror under and against the tune (orchestra, real notes)
@@ -401,10 +401,15 @@ def sounds():
     for k, t in enumerate(C["sell"]):
         S("coin-jar", t, .45, k % 2, d=.4, buf="sell"); S("dr-cloth-rasp", t, .22, k % 2, d=.5, rate=1.2, buf="sell")   # coin + a bunch of iris
         S("sack-thump", t + .12, .1, k % 2, d=.15, lo=900, pan=.2)                                                     # into the pouch
-    bed("cl-morning", 86.0, 88.8, .3, 0, fi=.5, fo=.12)
+    # she climbs on the thatch: dry straw under her, hair sliding on wood, the wet mouth; the one leaf burns her and she draws back
+    for k, t in enumerate((81.25, 82.05, 83.05, 84.05, 85.05)): S("sack-thump", t, .2, k % 2, d=.3, lo=900, pan=-.3); S("broom-sweep", t, .2, 0, start=.3 * k, d=.55, lo=3500, pan=-.3); creak(t + .1, .12, k, -.3)
+    for k, t in enumerate((81.7, 82.7, 83.7)): H(t, .55, k % 3, .34, -.3, .1)
+    lick(84.95, 85.5); chew(86.35, .8); H(87.15, .65, 1, .4, -.35, .1); SF("cg-iron-hiss", 87.8, 88.35, .42, 0, pan=-.3); H(87.9, .6, 2, .36, -.4, .1); smack(88.2, .4, 0)
+    H(89.5, 1.0, 0, .42, 0, .1)
     bed("night-insects", 88.7, 89.65, .22, 0, fi=.1, fo=.05)
     S("wa-paper", 88.9, .12, 0, start=.2, d=.5, rate=1.4, hi=2500, pan=.1); S("hs-paper-tap", 90.0, .07, 1, d=.15, pan=.1)       # the leaf curls, then lands
     plip(C["dropLast"], .5, coin=True)
+    S("low-breath", 95.95, .5, 0, d=.9, rate=.9, lo=3000); smack(96.05, .45, 1)                                              # last sound: the mouth opens wide
     smack(94.05, .35, 1); S("low-breath", 94.0, .28, 0, d=.8, rate=1.1, lo=2500)                                            # the mouth's wet breath before "Dinner is ready."
     # the house fire, quiet, through every house shot
     bed("bs-fire", 0.0, 17.0, .045, 0, fi=.3, fo=.3, lo=5000); bed("bs-fire", 19.2, 35.2, .06, 1, fi=.3, fo=.05, lo=5000); bed("bs-fire", 39.2, 42.6, .05, 1, fi=.3, fo=.2, lo=5000)

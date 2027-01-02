@@ -63,10 +63,10 @@ const SH = Object.fromEntries(TIM.shots.map((s) => [s.shot, s]));
 const ALL = TIM.shots.map((s, i) => ({ id: "S" + String(s.shot).padStart(2, "0"), n: s.shot, at: s.t0, end: i === TIM.shots.length - 1 ? TIM.end : s.t1 }));
 export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
 function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.end + 1e-9) s = q; return s ?? ALL[ALL.length - 1]; }
-const BLACK_AT = [].concat(TIM.cues.black)[0];
+const BLACK_AT = TIM.cues.black == null ? Infinity : [].concat(TIM.cues.black)[0];   // no black in this film since 2 Jan 2027: it stops on its last real picture
 
 // ---------------------------------------------------------------- captions (upper band y 200-640; capY per shot, default 420)
-const CAPY = { 1: 235, 7: 190, 23: 235, 38: 175 };   // { shot: y }: the BEAM view has a face right under the default band
+const CAPY = { 1: 235, 7: 190, 23: 235, 33: 165, 34: 165, 38: 175 };   // { shot: y }: the BEAM view has a face right under the default band, in 33 and 34 she lies on the roof there
 const KEY = /never|hair|salty|futakuchi|onna|mouths?|fish|rice|next|dinner|ready|eating|eat|thin|sweating|money|iris|safe|inside|leave|chase|knew|hear|fresh|japan|sell|enough|yours/i;
 const OPT = { key: KEY, keyColor: "#ffc04a", maxFs: 74, width: 940, wrapAt: 19, reveal: true, y: 400 };
 const optAt = (n) => (CAPY[n] ? { ...OPT, y: CAPY[n] } : OPT);
