@@ -383,3 +383,4 @@ intended S25 LEG_POP ken.L first frames of the run after the cut; looked at
 intended S25 LEG_POP ken.foot0 first frames of the run after the cut; looked at
 intended S23 LEG_POP hanako.R the one step over the threshold, 1 px over the limit; looked at
 intended S24 LEG_RATIO mio.L a bent running leg, foreshortened; looked at enlarged
+intended S14 ARM_RATIO hanako.R 1.33 at the limit of 1.33, her arm bent towards us; looked at enlarged
