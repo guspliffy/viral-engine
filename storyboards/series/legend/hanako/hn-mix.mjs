@@ -136,6 +136,7 @@ for (const q of TJ.shots.filter((q) => q.views)) q.framings.forEach(([n, a, z], 
   if (v === "WARN") { SHOE(1, a + 0.06, -14); HER(0, a + 0.3, -18, 0.8); }
   if (v === "POSE") { SHOE(0, Q.pose2, -13); SHOE(3, Q.pose2 + 0.12, -16); hit("pose2", Q.pose2); on("bb-cloth", Q.pose2 - 0.05, -22, 0.5, { take: 1 }); }
   if (v === "GIRLS") { HER(2, a + 0.45, -16, 0.9); HER(4, a + 1.1, -18, 0.8); on("bb-cloth", a + 0.05, -24, 0.5, { take: 0 }); } });
+if (!SH[1].views) { HER(0, 0.1, -17, 0.75); HER(3, V0("L01", 0.4), -14, 1); on("giggle-child", S(2, 0.05), -24, 0.9, { take: 0, p: -0.4, fi: 0.1, fo: 0.3 }); SHOE(0, Q.pose2, -13); SHOE(3, Q.pose2 + 0.12, -16); hit("pose2", Q.pose2); on("bb-cloth", Q.pose2 - 0.05, -22, 0.5, { take: 1 }); }   // the first opening: her paper sign, the girls giggle, his feet land in the pose
 { const [a, z] = Q.stone3; on("stone-crush", a, -10, z - a + 0.35, { fi: 0.02, fo: 0.3, pre: "highpass=f=90," }); at("iz-stonecrack", a + 0.1, -13, 0.9, { fo: 0.3 }); at("bone-clack-earth", z, -9, 0.3, { r: 0.8 }); hit("the grey reaches the cap", z); }
 on("vl-fly", Q.fly3[0], -21, Q.fly3[1] - Q.fly3[0], { fi: 0.1, fo: 0.15, p: "0.6*sin(3*t)" });
 // ==== 4: she hops round him, bare; taps his stone nose.  5, 6: shoes run, the stall door slams, a latch; the door creaks open: empty; two palms land on the inside of the wall

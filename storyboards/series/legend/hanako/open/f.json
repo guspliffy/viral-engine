@@ -1,0 +1,102 @@
+{
+ "id": "f",
+ "name": "What shall we play? (the first opening, cut faster; Jonny 2 Jan 2027)",
+ "first": 1,
+ "lines": [
+  [
+   "L01",
+   "H",
+   "What shall we play?",
+   ""
+  ],
+  [
+   "L02",
+   "K",
+   "Statues!",
+   ""
+  ],
+  [
+   "L03",
+   "N",
+   "Ken is still standing there.",
+   ""
+  ]
+ ],
+ "shots": [
+  {
+   "n": 1,
+   "view": "HANGS",
+   "tail": 0.04,
+   "lines": [
+    [
+     "L01",
+     0.1
+    ]
+   ],
+   "framings": [
+    [
+     "A",
+     0
+    ]
+   ]
+  },
+  {
+   "n": 2,
+   "view": "STATUES",
+   "tail": 0.0,
+   "lines": [
+    [
+     "L02",
+     0.03
+    ]
+   ],
+   "framings": [
+    [
+     "A",
+     0
+    ]
+   ]
+  },
+  {
+   "n": 3,
+   "view": "STONE",
+   "lines": [
+    [
+     "L03",
+     0.42
+    ]
+   ],
+   "framings": [
+    [
+     "A",
+     0
+    ],
+    [
+     "B",
+     [
+      "word",
+      "L03",
+      3,
+      0.0
+     ]
+    ],
+    [
+     "C",
+     [
+      "after",
+      "L03",
+      0.05
+     ]
+    ]
+   ]
+  }
+ ],
+ "end": 4.2,
+ "ending": "fast",
+ "stop": 24,
+ "picks": {
+  "L01": "/mnt/project-files/videos/folklore-legend/hanako/vo/L01",
+  "L02": "/mnt/project-files/videos/folklore-legend/hanako/vo/L02",
+  "L03": "/mnt/project-files/videos/folklore-legend/hanako/vo/L03"
+ }
+}

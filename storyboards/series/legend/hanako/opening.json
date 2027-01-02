@@ -1,17 +1,18 @@
 {
- "id": "a",
- "name": "But you said statues!",
+ "id": "f",
+ "name": "What shall we play? (the first opening, cut faster; Jonny 2 Jan 2027)",
+ "first": 1,
  "lines": [
   [
    "L01",
-   "K",
-   "I can't move!",
+   "H",
+   "What shall we play?",
    ""
   ],
   [
    "L02",
-   "H",
-   "But you said statues!",
+   "K",
+   "Statues!",
    ""
   ],
   [
@@ -24,47 +25,35 @@
  "shots": [
   {
    "n": 1,
-   "view": "STUCK",
-   "tail": 0.22,
+   "view": "HANGS",
+   "tail": 0.04,
    "lines": [
     [
      "L01",
-     0.12
-    ]
-   ],
-   "framings": [
-    [
-     "A",
-     0,
-     [
-      "STUCK",
-      {
-       "id": "L01"
-      }
-     ]
-    ]
-   ]
-  },
-  {
-   "n": 2,
-   "view": "HER",
-   "tail": 0.2,
-   "lines": [
-    [
-     "L02",
      0.1
     ]
    ],
    "framings": [
     [
      "A",
-     0,
-     [
-      "HER",
-      {
-       "id": "L02"
-      }
-     ]
+     0
+    ]
+   ]
+  },
+  {
+   "n": 2,
+   "view": "STATUES",
+   "tail": 0.0,
+   "lines": [
+    [
+     "L02",
+     0.03
+    ]
+   ],
+   "framings": [
+    [
+     "A",
+     0
     ]
    ]
   },
@@ -74,55 +63,40 @@
    "lines": [
     [
      "L03",
-     1.1
+     0.42
     ]
    ],
    "framings": [
     [
      "A",
-     0,
-     [
-      "FACE",
-      {}
-     ]
+     0
     ],
     [
      "B",
      [
-      "line",
+      "word",
       "L03",
-      -0.1
-     ],
-     [
-      "EYE",
-      {
-       "expr": "scared"
-      }
+      3,
+      0.0
      ]
     ],
     [
      "C",
      [
-      "line",
+      "after",
       "L03",
-      0.55
-     ],
-     [
-      "GIRLS"
+      0.05
      ]
     ]
    ]
   }
  ],
- "statue": "scared",
- "picks": {
-  "L01": [
-   "KB2",
-   3,
-   5
-  ],
-  "L02": "HA4"
- },
+ "end": 4.2,
  "ending": "fast",
- "stop": 24
+ "stop": 24,
+ "picks": {
+  "L01": "/mnt/project-files/videos/folklore-legend/hanako/vo/L01",
+  "L02": "/mnt/project-files/videos/folklore-legend/hanako/vo/L02",
+  "L03": "/mnt/project-files/videos/folklore-legend/hanako/vo/L03"
+ }
 }
