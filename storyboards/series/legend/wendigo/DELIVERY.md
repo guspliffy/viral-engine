@@ -7,7 +7,8 @@ top-hit-2027-01-02/the-wendigo-top-hit-2-1.08x.mp4, 97.9 s, same story, all olde
   the lake, "Now stand up straight, Josie." (L30). Under the knife her face turns grey while his smile dies.
 - Shot 32: the same camera as shot 3, and Josie sits where Dad sat. No black after it.
 - Shot 16 (0:45-0:49): Dad walks to the last light and grows with every step (`legend-wen-walker.mjs`), then his feet beside the print. Shot 27B (1:23): the lump
-  of ice still beats. Shot 28A: her hand is grey from the first hug picture on. (The file without these three is the-wendigo-top-hit-1.08x.mp4, 72 points.)
+  of ice still beats. Shot 28A: her hand is grey from the first hug picture on. (The file without these three is the-wendigo-top-hit-1.08x.mp4.)
+- Rated blind in one round, 2 Jan: this version 73.8, the one before 71.1, the old film 64.1 (top hit from 74).
 - Music: the last lullaby is shortened (bars 1, 2, 7), his low octave swells under her hand; note-1c rings to the last frame.
 
 ## Delivery of 22 Dec 2026
