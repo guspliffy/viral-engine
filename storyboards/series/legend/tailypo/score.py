@@ -216,12 +216,15 @@ def morning25():
     """the tune in A major, and at the sill the note that would bring it home is missing"""
     s = S["25a"] + .02; b = (C["sill"] - s) / 6; p = Piece("morning25", -17, wet=.26, stop=C["sill"] + .02, fade=.12); fiddle(p, tune(s, b, major=True), seed="m")
     for q, ch, m in ((0, (57, 61, 64), 45), (3, (57, 62, 66), 50), (5, (56, 59, 64), 40)): dd = (3 if q == 0 else 2 if q == 3 else 1) * b; pads(p, "vas", s + q * b, dd, ch, -27, fin=.06, wide=.35); p.add(note("vcs", m, dd, -25, skip=.1, fin=.04), s + q * b, -.2); p.add(note("cbz", m - 12 if m > 41 else m, 1., -19, rel=.3), s + q * b, .1); [p.add(note("pizp", x + 12 + FLAT, .6, -24, rel=.2), s + (q + k + .02) * b, .3) for k, x in enumerate(ch) if q + k < 6]
+def watch25():
+    """version 2: it comes up in the golden picture; the low notes of the last shot lie under the happy tune"""
+    a = S["25a"] + .87; e = C["sill"] + .1; d = e - a; p = Piece("watch25", -19, wet=.3, stop=e - .15, fade=.15); p.add(note("cbs", 33, d, -16, skip=.1, fin=.25, env=[(0, -8), (.7, 0), (d, 1)]), a); p.add(note("vct", 46, d - .5, -24, skip=.2, fin=.5), a + .5, .25); p.add(note("vcp", 45, d, -24, skip=.2, fin=.3), a, -.2)
 def under29():
-    a = C["under"] + .05; e = C["black"]; d = e - a; p = Piece("under29", -20, wet=.3, stop=e, fade=.02); p.add(note("cbs", 33, d, -19, skip=.1, fin=.5, env=[(0, -8), (1, 0), (d, 1)]), a); p.add(note("vcp", 46, d - 1.2, -26, skip=.2, fin=1.2), a + 1.2, .25)
-    q = Piece("last29", -20.5, wet=.3, stop=e, fade=.02); s = at("L28"); fiddle(q, [(s, E5, wd("L28", 2) + .2 - s, "bow"), (wd("L28", 2) + .2, D5, e - wd("L28", 2) - .2, "slur")], flat=-.42, seed="l", inst="fdp")            # its tune now, and sour
+    a = C["under"] + .05; e = C["end"]; d = e - a; p = Piece("under29", -20, wet=.3, stop=e - .45, fade=.45); p.add(note("cbs", 33, d, -19, skip=.1, fin=.5, env=[(0, -8), (1, 0), (d, 1)]), a); p.add(note("vcp", 46, d - 1.2, -26, skip=.2, fin=1.2), a + 1.2, .25)
+    q = Piece("last29", -20.5, wet=.3, stop=e - .45, fade=.45); s = at("L28"); fiddle(q, [(s, E5, wd("L28", 2) + .2 - s, "bow"), (wd("L28", 2) + .2, D5, e - wd("L28", 2) - .2, "slur")], flat=-.42, seed="l", inst="fdp")            # its tune now, and sour
 def render():
     M = np.zeros((2, N + 4 * SR)); w = twobars(); Piece.all.remove(w); a, y = w.render(); t3 = 2 * BAR; bar3("bar3", t3, C["stops"], -19); bar3("bar3-ada", S["26"] + t3, wd("L26", 0) + .22, -19)
-    for f in (harmonic4, low4, caught5, hungry6, harmonic7, deal9, tar11, warm12, dread13, plucks15, sad16, climb19, drag21, jump22, smile23, morning25, under29): f()
+    for f in (harmonic4, low4, caught5, hungry6, harmonic7, deal9, tar11, warm12, dread13, plucks15, sad16, climb19, drag21, jump22, smile23, morning25, watch25, under29): f()
     log = []
     for t in (0., S["26"]): i = int(round(t * SR)); M[:, i:i + y.shape[1]] += y; log.append(("twobars", t, w.lufs))
     for p in Piece.all: a, z = p.render(); n = min(z.shape[1], M.shape[1] - a); M[:, a:a + n] += z[:, :n]; log.append((p.name, a / SR, p.lufs)); print(f"{p.name:10s} {a / SR:7.2f} - {(a + z.shape[1]) / SR:7.2f}  loudest 0.4 s {p.lufs:6.1f} LUFS  peak {20 * np.log10(abs(z).max()):5.1f} dB", flush=True)

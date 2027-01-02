@@ -40,3 +40,17 @@ Cover: `/mnt/project-files/videos/folklore-legend/tailypo/cover/tailypo-cover-9x
 
 The build cost was not measured per phase. Time: 13:59 to about 23:55 Berlin, with two usage limit pauses of about 7 hours together, so close to 3 hours of work.
 One farm render; one of its 20 machines hung while it was being set up and was started again.
+
+# Version 2, 2 Jan 2027: the new ending
+
+WATCH: `/mnt/project-files/videos/folklore-legend/tailypo/final/tailypo-v2-1.08x.mp4` (100.8 s). Version 1 stays beside it. Same 28 spoken lines; everything up to 82.5 s is the same picture and sound.
+- 24b (the two hug, it felt like the end) is out: two eyes stay in the gap, two thumps. 25a: on "it had given" the creature rises in front of Pa and the dogs, its eye turns to the bed. 25b: Calico growls. 26: the tail moves twice before Ada speaks. 29: no black, the last thump rings out.
+- Gates: limbgate PASS, framecheck PASS (the one known caption at 26 s), purecheck 3266 frames PASS, framematch 1089 frames 0 off, mix check PASS (-14.0 LUFS). Farm: `--force` for the 2.7 s picture at 9 s, unchanged from version 1.
+- One fresh viewer before the render. Gemini has not listened to this cut.
+
+# Version 3, 2 Jan 2027: the calm moment at second 4 (the one to post)
+
+WATCH: `/mnt/project-files/videos/folklore-legend/tailypo/final/tailypo-v3-1.08x.mp4` (100.8 s). Versions 1 and 2 stay beside it.
+- 3b: the creature's yellow eyes come up behind its own back and look at us while the bare stump knocks (`face` in `stump()`, legend-tp-scene-a.mjs). 4a starts at 4.6 s posted instead of 5.1; cue `hush` keeps the acting on the old clock. Words and everything after that unchanged.
+- Blind score, all three in one round: v3 76.3, v2 74.5, v1 72.1 (top hit from 74; the round was a bit kind, v1 had 69 and 71 before). Still lost: feels finished too early 3.6, danger never looks gentle in the first 20 s 3.6.
+- Gates: limbgate, framecheck, purecheck (218 frames), framematch (1089 frames, 0 off), mix check PASS. Gemini has not listened to this cut.

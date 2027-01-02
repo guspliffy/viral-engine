@@ -57,7 +57,7 @@ const SH = Object.fromEntries(TIM.shots.map((s) => [s.shot, s]));
 const ALL = TIM.shots.map((s, i) => ({ id: "S" + (String(s.shot).length < 2 || /^\d\D/.test(s.shot) ? "0" : "") + s.shot, n: s.shot, at: s.t0, end: i === TIM.shots.length - 1 ? TIM.end : s.t1 }));
 export const TIMELINE = ALL.map((s) => ({ id: s.id, at: s.at, end: s.end }));
 function shotAt(t) { let s = null; for (const q of ALL) if (t >= q.at && t < q.end + 1e-9) s = q; return s ?? ALL[ALL.length - 1]; }
-const BLACK_AT = [].concat(TIM.cues.black)[0];
+const BLACK_AT = [].concat(TIM.cues.black ?? Infinity)[0];   // version 2 has no black: it stops on its last picture
 
 // ---------------------------------------------------------------- captions (upper band y 200-640; capY per shot, default 420)
 const CAPY = Object.fromEntries(TIM.shots.map((s) => [s.shot, s.capY]));   // the caption centre per shot, from make-timing.py
