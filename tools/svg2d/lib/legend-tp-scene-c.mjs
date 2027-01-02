@@ -129,7 +129,10 @@ export function smile(st = {}) {
 // 24a   u 0..1
 export function gone(st = {}) {
   const t = st.t ?? 0, R = CB.set("GONE", { t }), b = TB.body("pour", { u: st.u ?? 0, t, back: true, gap: V.GONE.gap, hz: V.GONE.hz }, { look: st.look ?? [-0.35, -0.3] });
-  return shot(st, R.back + R.glow + R.mid + b.svg + R.front + R.vig);
+  const e = st.eyes ?? 0, G = V.GONE.gap;
+  // version 2: it has not gone away. Two eyes stay in the black of the gap
+  const i = e > 0 ? `<g opacity="${clamp(e).toFixed(2)}">${clipTo(R.at.gapClip, IT.itHead({ x: G.x + 10, y: G.y + 12, k: 250, yaw: 4, roll: -5, dark: 1, ears: -0.9, glow: 0.5, look: st.eyeLook ?? [0, -0.2] }).svg)}</g>` : "";
+  return shot(st, R.back + R.glow + R.mid + b.svg + i + R.front + R.vig);
 }
 // 24b   fire 0..1, u, breath, pa, ada: their st
 export function hold(st = {}) {
@@ -146,7 +149,7 @@ export function morning(st = {}) {
 }
 // 25b   t = since the cut
 export function sill(st = {}) {
-  const t = st.t ?? 0, R = CB.set("SILL", { t }), c = DG.calico({ act: "stop", t, ...V.SILL.dogs.calico, collar: false, mod: (p, s) => { s.blink = 0; const g = seg(t, 0.85, 1.1); p.snarl = Math.max(p.snarl ?? 0, g * (0.75 + 0.08 * S(t * 40))); p.sad = (p.sad ?? 0) * (1 - g); p.ear = lerp(p.ear, 1, g); } });
+  const t = st.t ?? 0, R = CB.set("SILL", { t }), c = DG.calico({ act: "stop", stopAt: 0.34, pawAt: 0.72, tailAt: 0.6, t, ...V.SILL.dogs.calico, collar: false, mod: (p, s) => { s.blink = 0; const g = seg(t, 0.5, 0.72); p.snarl = Math.max(p.snarl ?? 0, g * (0.75 + 0.08 * S(t * 40))); p.sad = (p.sad ?? 0) * (1 - g); p.ear = lerp(p.ear, 1, g); } });
   return shot(st, R.back + R.glow + R.mid + c.svg + motes(t, { n: 14 }) + R.front + R.vig);
 }
 // 27    u 0..1 (the smile goes), paYaw, paPitch, look, talk
@@ -208,9 +211,9 @@ const SHOTS = {
   "22b": (t, x) => { const s = t - x.t0, w = S(s * 6.5) * Math.exp(-s * 0.5), k = x.talk("L22", t); return above({ t, since: s + 0.03, swing: -4 + 11 * w, pull: clamp(0.35 + 0.35 * S(s * 6.5 + 0.6)), talk: k, paDx: 24 * w, paDy: 18 * Math.abs(w), adaLook: [0.7, -0.8], itY: 10 * seg(s, 0.2, 1.5), look: [-0.3, 0.6], shake: 3, cam: plus(push(x, 1.05, 1.01, [520, 900]), shakeAt(t, x.t0, 15, 0.3)) }); },
   "23a": (t, x) => { const s = t - x.t0, hits = [x.cues.stump + 0.95, x.cues.stump + 1.3]; return back({ t, yaw: lerp(62, 120, snap(lin(s, 0.3, 0.52))), look: s < 0.62 ? [0, 0.2] : [0.7, 0.2], wag: TB.beat(t, hits), cam: plus([1.02 + 0.3 * seg(s, 0.4, 1.25) + 0.03 * lin(s, 1.25, 1.7), [900, 960], [-60 * seg(s, 0.4, 1.25), 0]], hits.map((q) => shakeAt(t, q, 3, 0.12)).reduce((a, b) => [a[0] + b[0], a[1] + b[1]])) }); },
   "23b": (t, x) => smile({ t, talk: x.talk("L23", t), smile: ease(lin(t, x.cues.smile - 0.3, x.cues.smile + 0.5)), cam: push(x, 1.13, 1.2, [540, 900], [0, 10]).map((c, i) => i === 2 ? [c[0], c[1] + 105] : c) }),
-  "24a": (t, x) => gone({ t, u: kf(t - x.t0, [[0, 0.06], [0.32, 0.4], [0.42, 0.42], [0.72, 0.8], [0.84, 0.86], [1.0, 1]]), cam: push(x, 1.02, 1.06, [560, 1200]) }),
+  "24a": (t, x) => gone({ t, u: kf(t - x.t0, [[0, 0.06], [0.32, 0.4], [0.42, 0.42], [0.72, 0.8], [0.84, 0.86], [1.0, 1]]), eyes: lin(t - x.t0, 1.18, 1.3), eyeLook: t - x.t0 < 1.75 ? [0, -0.2] : [-0.8, -0.3], cam: push(x, 1.02, 1.12, [560, 1240]) }),
   "24b": (t, x) => { const s = t - x.t0; return hold({ t, fire: 0.2 + 0.16 * seg(s, 0.5, 1.3), breath: 0.25, dy: 0, embers: true, u: 1, ada: { blink: 0 }, cam: push(x, 1.02, 1.07, [520, 900]) }); },
-  "25a": (t, x) => { const s = t - x.t0; return morning({ t: s, paHead: { yaw: kf(s, [[0, -16], [0.5, -20], [0.85, 18], [1.6, 22], [2.0, -6], [3, -4]]), roll: 6 * S(s * 2.6), pitch: -4 + 5 * S(s * 3.4) + 20 * seg(s, 0.45, 0.8) }, expr: { from: "laughCry", to: { name: "laughCry", open: 0 }, u: seg(s, 0.4, 0.6) }, paLook: kf(s, [[0.4, 0], [0.7, 1], [1.7, 1], [1.95, 0]]) > 0.5 ? [0.5, 0.2] : [-0.3, 0.2], paDx: 8 * S(s * 4.2), paDy: 7 * S(s * 6), watch: kf(s, [[0.7, 0], [0.98, 0.42], [1.14, 0.45], [1.42, 1]]), turn: snap(lin(s, 1.72, 1.9)), itEars: s < 1.9 ? 0.3 : 0.7, cam: push(x, 1.05, 1.0, [540, 900]) }); },
+  "25a": (t, x) => { const s = t - x.t0; return morning({ t: s, paHead: { yaw: kf(s, [[0, -16], [0.5, -20], [0.85, 18], [1.6, 22], [2.0, -6], [3, -4]]), roll: 6 * S(s * 2.6), pitch: -4 + 5 * S(s * 3.4) + 20 * seg(s, 0.45, 0.8) }, expr: { from: "laughCry", to: { name: "laughCry", open: 0 }, u: seg(s, 0.4, 0.6) }, paLook: kf(s, [[0.4, 0], [0.7, 1], [1.7, 1], [1.95, 0]]) > 0.5 ? [0.5, 0.2] : [-0.3, 0.2], paDx: 8 * S(s * 4.2), paDy: 7 * S(s * 6), watch: kf(s, [[0.85, 0], [1.13, 0.42], [1.29, 0.45], [1.57, 1]]), turn: snap(lin(s, 1.95, 2.13)), itEars: s < 2.13 ? 0.3 : 0.7, cam: push(x, 1.05, 1.0, [540, 900]) }); },
   "25b": (t, x) => sill({ t: t - x.t0, cam: push(x, 1.08, 1.13, [540, 760]) }),
   "26": (t, x) => { const th = x.cues.thump, t0 = x.cues.thump0, w = Math.max(0, ...[t0, t0 + 0.3, th - 0.42, th - 0.02, th + 0.32].map((q) => t < q - 0.2 || t > q ? 0 : S(PI * Math.pow(lin(t, q - 0.2, q), 0.6)))); return bedGold({ t, talk: x.talk("L25", t), tipLift: w, pat: 0, cam: push(x, 1, 1.05, [600, 1240]) }); },
   "27": (t, x) => {
