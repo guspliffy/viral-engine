@@ -93,3 +93,28 @@ intended S28b * * she jerks up in 5 frames: it hurt; one arm goes behind her bac
 intended S29 ARM_RATIO * hands on the hem in front of her, upper arms along the view
 intended S29 WRIST_BEND ada.L the fist lies on the hem, first frames of the lift
 intended S12b ARM_SHORT ada.R  her other arm holds the blanket shut in front of her chest: elbow bent, forearm toward us
+
+# version 2 (2 Jan 2027): only 25a is new; the other shots are unchanged pictures of the film Jonny has, named by checks that are younger than it
+intended * ARM_SHORT ada her drawing style (sleeves of a child), unchanged film
+intended S04a ARMLESS it bust or close-up of the creature, its body runs out of the picture or into the dark; unchanged film
+intended S04b ARMLESS it bust or close-up of the creature, its body runs out of the picture or into the dark; unchanged film
+intended S10a ARMLESS it bust or close-up of the creature, its body runs out of the picture or into the dark; unchanged film
+intended S10c ARMLESS it bust or close-up of the creature, its body runs out of the picture or into the dark; unchanged film
+intended S14b ARMLESS it bust or close-up of the creature, its body runs out of the picture or into the dark; unchanged film
+intended S20a ELBOW_FLIP pa.R unchanged: he lets go of the axe
+intended S23b ARMLESS it bust or close-up of the creature, its body runs out of the picture or into the dark; unchanged film
+intended S25a ARM_POP it.L it comes up fast from under the picture, body and shoulders together
+intended S25a ARM_POP it.R it comes up fast from under the picture, body and shoulders together
+intended S04a LEGLESS it bust or close-up of the creature, its body runs out of the picture or into the dark; unchanged film
+intended S05a LEGLESS it bust or close-up of the creature, its body runs out of the picture or into the dark; unchanged film
+intended S09a LEGLESS it bust or close-up of the creature, its body runs out of the picture or into the dark; unchanged film
+intended S10a LEGLESS it bust or close-up of the creature, its body runs out of the picture or into the dark; unchanged film
+intended S10c LEGLESS it bust or close-up of the creature, its body runs out of the picture or into the dark; unchanged film
+intended S14a LEGLESS it bust or close-up of the creature, its body runs out of the picture or into the dark; unchanged film
+intended S14b LEGLESS it bust or close-up of the creature, its body runs out of the picture or into the dark; unchanged film
+intended S20a LEGLESS it bust or close-up of the creature, its body runs out of the picture or into the dark; unchanged film
+intended S20b LEGLESS it bust or close-up of the creature, its body runs out of the picture or into the dark; unchanged film
+intended S21c LEGLESS it bust or close-up of the creature, its body runs out of the picture or into the dark; unchanged film
+intended S22b LEGLESS it bust or close-up of the creature, its body runs out of the picture or into the dark; unchanged film
+intended S23b LEGLESS it bust or close-up of the creature, its body runs out of the picture or into the dark; unchanged film
+intended S29 LEGLESS it bust or close-up of the creature, its body runs out of the picture or into the dark; unchanged film
