@@ -1,0 +1,40 @@
+{
+ "voices": {
+  "N": {
+   "ref": "engine/voice/targets/reaper-ref.wav",
+   "style": "intrigued, mysterious storyteller, close, read 15 % faster"
+  }
+ },
+ "lines": [
+  [
+   "R1",
+   "N",
+   "In Japan, they still hang iris over the door on the fifth of May. He sold his own.",
+   "warm, then dry"
+  ],
+  [
+   "R2",
+   "N",
+   "He sold his own.",
+   "dry, dark, amused"
+  ],
+  [
+   "R3",
+   "N",
+   "He sold his own.",
+   "plain, low, certain"
+  ],
+  [
+   "R4",
+   "N",
+   "In Japan, they still hang iris over the door on the fifth of May. He sold his.",
+   "warm, then dry"
+  ],
+  [
+   "R5",
+   "N",
+   "He sold his.",
+   "dry, dark, amused"
+  ]
+ ]
+}
